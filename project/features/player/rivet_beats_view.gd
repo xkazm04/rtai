@@ -111,6 +111,7 @@ func _poll() -> void:
 	var rolling: bool = _motion != null and _motion.phase == PlayerMotion.Phase.ROLL
 	if rolling != _rolling:
 		feel.on_roll(rolling)
+		_sway.rolled(rolling, _motion.roll_dir)
 		_fresh = true
 	_rolling = rolling
 	_poll_swing(rivet)

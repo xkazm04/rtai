@@ -47,3 +47,16 @@ func test_the_dust_flies_the_way_he_was_going_and_fades() -> void:
 	for i: int in RivetDust.LIFE:
 		dust.step()
 	assert_eq(dust.count(), 0)
+
+
+func test_a_roll_kicks_dust_off_and_throws_more_where_he_lands() -> void:
+	var sway: RivetSway = RivetSway.new()
+	sway.dust = autofree(RivetDust.new())
+	sway.rolled(true, Vector2.RIGHT)
+	var off: int = sway.dust.count()
+	assert_gt(off, 0, "the push-off")
+	sway.rolled(false, Vector2.RIGHT)
+	assert_gt(sway.dust.count() - off, off, "the landing throws more")
+	var bare: RivetSway = RivetSway.new()
+	bare.rolled(true, Vector2.RIGHT)
+	assert_null(bare.dust, "no dust node (a unit of the sim side): nothing to do")

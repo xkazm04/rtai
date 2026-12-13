@@ -488,3 +488,17 @@ Gates for this commit (03:01 - 03:16, no edits meanwhile): `run_unit --changed` 
   the gauntlet, the fall, the front hit, the staged counter stance, the new rows beside the
   guard sheet, the farm table. The three round-1 clips that showed the guard rows at the wrong
   x1.5 were removed.
+
+## R2 cycle 8 (04:05 - 04:20): the roll's ends
+
+- The roll's landing was the faint one of round 1 (16 % low under a figure that is already
+  firing). Now 24 % low and 9 % wide for the same 8 ticks, and his boots answer: a puff behind
+  him where he pushes off, a bigger throw of dust where he lands. Filmed at the arena's own
+  zoom (dodge bot, Kronk seed 1, `--n39=on`, t103-134): the ball leaves a puff at t106 that
+  stays where he was; at t126-134 he comes out low with dust at his boots. Small at this zoom,
+  and it reads as weight, not as an effect.
+- Considered and left: levelling his boss-pitch sheets in code (his walk, run and strike grids
+  draw his head 12-15 % bigger than every standing strip, armed or not: pistol strip 48 px
+  against 51-58 in its walk grid). Either the grids come down (he gets smaller in most of a
+  duel) or the strips go up (every gun's muzzle and held prop moves with them). Both change his
+  size on screen under the owner's eye, so it is a call, with the numbers, not a night fix.

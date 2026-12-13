@@ -15,6 +15,9 @@ const STOP_K: float = 0.35
 const START_MPS: float = 3.0
 const LOOK: int = 6
 const TOP_MPS: float = 9.0
+## The dust of a roll's push-off and of its landing (RivetDust strength, 0..1).
+const ROLL_OFF: float = 0.5
+const ROLL_LAND: float = 0.85
 
 var pos: Vector2 = Vector2.ZERO
 var dust: RivetDust = null
@@ -45,6 +48,12 @@ func step(feel: RivetBeats, rivet: Fighter, ticks: int) -> void:
 	for i: int in ticks:
 		feel.drift(Vector2(acc.x, acc.y * k))
 		boots(step_m / SimClock.TICK_DT)
+
+
+## His roll began (a puff behind him) or ended (he lands: dust thrown on along the roll).
+func rolled(began: bool, along: Vector2) -> void:
+	if dust != null:
+		dust.kick(pos, -along if began else along, ROLL_OFF if began else ROLL_LAND)
 
 
 ## One tick of his ground velocity (m/s): a skid or a start kicks dust once.
