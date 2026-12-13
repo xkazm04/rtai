@@ -11,9 +11,9 @@ const CHILD: NodePath = ^"guard_pose"
 const STRIP: String = "rivet_guard.png"
 const PHASES: int = 4
 const SOLE_PAD: int = 2
-## n39: the boss pitch's guard sheet draws his helmet 63 px wide where the strike and walk sheets
-## he switches from draw it 92 px: filmed, the guard was a robot 2/3 his size (kronk seed 1,
-## t111). The factor that puts the helmets level; the street pitch's sheet already matches.
+## n39: filmed at 64 px/m in the boss pitch (kronk seed 1, t110 -> t111) the guard's helmet came
+## out 46 px wide where the strike and walk cells he switches from draw it 67 to 71: a robot 2/3
+## his size. The factor that puts the helmets level; the street pitch's sheet already matches.
 const FIT: Dictionary[String, float] = {"p55": 1.5}
 
 ## n39 (--rivet-feel): the pose places itself once more after every other node of the frame (a

@@ -189,3 +189,12 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   t111-112 at his size, cross-block with the white collar t113-116, swing from t117. It reads at
   32 px/m.
 - Lesson kept: film at the zoom the owner plays at before the last commit, not only at 64.
+
+## Close (00:41 - 01:15)
+
+- Masters rebuilt on the final code (00:41 - 00:54): the same ten files, same ticks.
+- Last code: the guard row override applies to the drawn Rivet only (a ghost form's rig keeps its
+  own rows: a heavy hit would otherwise have sprawled a ghost body's parts for 10 ticks), and a
+  comment that claimed a sheet measurement I had only inferred now states what was measured.
+- Gates on the final tree (00:56 - 01:13): lint 22 of 22, `run_unit --changed=main` 2480 passed
+  0 failed, `run_scenarios --changed=main` 40 passed (no digest moved with the flag off).
