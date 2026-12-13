@@ -191,3 +191,6 @@ car combat as far as the night goes.
   corner), the bootleg and power-slide clips, the faster chase, five stills, the numbers table,
   `frames.json`. Superseded takes deleted from the scratch folder; no `.avi` left.
 - `REPORT.md` written beside this journal.
+- 01:00: two tests added for the rules cycle 7 left untested (a cruiser brakes for a bend 14 m ahead on
+  the trail and stays on the throttle on a straight one; it lifts bumper to bumper, keeps dropping back
+  for 80 ticks, then comes again), in their own file (the pursuit test file had passed the 200-line soft cap). The six n39 files: 30 passed.
