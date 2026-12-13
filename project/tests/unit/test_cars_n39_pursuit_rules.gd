@@ -52,7 +52,7 @@ func test_a_cruiser_slows_for_a_bend_on_the_trail() -> void:
 		@warning_ignore("return_value_discarded")
 		pursuit.trail.append(Vector2(100.0, 4.0 * k))
 	cop.pos = Vector2(20, 0)
-	cop.vel = Vector2.RIGHT * 25.0
+	cop.vel = Vector2.RIGHT * 20.0
 	pursuit.cursor[cop.id] = 6  # the trail point just ahead of it
 	assert_true(pursuit.drive(cop, svc))
 	assert_gt(pursuit.drive_by.throttle, 0.5, "a straight trail ahead: on the throttle")
@@ -116,3 +116,48 @@ func test_a_cruiser_swerves_round_slow_traffic_and_brakes_only_for_a_wall_of_it(
 	assert_lt(
 		VehiclePursuitAvoid.around(cop, svc, go).y, 0.0, "every line shut close ahead: the brake"
 	)
+	road.cars.clear()
+	for y: float in [-2.4, 0.0, 2.4]:
+		road.add(Vector2(38, y), 0.0)
+	var far: Vector2 = VehiclePursuitAvoid.around(cop, svc, go)
+	assert_lt(far.y, 0.0, "at 24 m/s it brakes for a wall of cars 38 m off")
+	cop.vel = Vector2.RIGHT * 10.0
+	assert_eq(
+		VehiclePursuitAvoid.around(cop, svc, go), go, "at 10 m/s that wall is not yet its business"
+	)
+
+
+## A wall along y 4..5 for x under 96: the inside of a corner at (100, 0).
+class Corner:
+	extends VehicleWorld
+
+	func open_city() -> bool:
+		return true
+
+	func solid(x: float, y: float) -> bool:
+		return x < 96.0 and y >= 4.0 and y < 5.0
+
+
+func test_a_cruiser_cuts_the_trails_corner_only_where_the_road_is_clear() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = _service(bus)
+	var cop: VehicleBody = _hunt(svc, bus, Vector2(100, 60), Vector2.DOWN * 15.0)
+	var pursuit: VehiclePursuit = svc.night.pursuit
+	for k: int in 26:  # he drove east along y 0 to x 100, then south
+		@warning_ignore("return_value_discarded")
+		pursuit.trail.append(Vector2(4.0 * k, 0.0))
+	for k: int in range(1, 15):
+		@warning_ignore("return_value_discarded")
+		pursuit.trail.append(Vector2(100.0, 4.0 * k))
+	cop.pos = Vector2(90, 0)
+	pursuit.cursor[cop.id] = 23  # the point at x 92
+	var open: Vector4 = VehiclePursuitTrail.next(pursuit, cop, svc.driving, svc)
+	assert_eq(
+		Vector2(open.x, open.y), Vector2(100, 8), "open ground: straight at a point past the corner"
+	)
+	svc.world = Corner.new()
+	cop.pos = Vector2(86, 0)
+	pursuit.cursor[cop.id] = 22  # the point at x 88
+	var walled: Vector4 = VehiclePursuitTrail.next(pursuit, cop, svc.driving, svc)
+	assert_eq(Vector2(walled.x, walled.y), Vector2(100, 0), "a wall inside the corner: round it")
+	assert_eq(walled.z, VehiclePursuitTrail.BEND_MPS, "and down to the bend's speed")

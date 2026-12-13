@@ -373,3 +373,20 @@ car that reads as burning, (5) what the car emits (headlights, lamp glow, a sire
   `r2_burn_before_after.mp4`, `r2_dusk_lights_before_after.mp4`, `r2_chase_before_after.mp4`, four stills,
   `chase_numbers.txt`. Round 1's chase and crash clips and the fuse still are removed (superseded).
 - REPORT.md rewritten for the whole night (the close checks are appended at the end of the run).
+
+# Round 3 (Opus, finish)
+
+- 13:05 Took over. Round 2 left six uncommitted files (cycle 8, not journalled): cruisers brake for a
+  wall of traffic as early as their speed needs (`VehiclePursuitAvoid`: BRAKE_S 0.4 + 1 s per 14 m/s over
+  8), a hunting cap of max(22, his speed + 8) m/s (`VehiclePursuitDrive`), and tests for round-2
+  behaviour that had none (spin cue, cruiser screech, stall steam, corner cut, replay determinism).
+  Decision: finish it (run the tests, measure on the ten seeds), not revert.
+- Round 2's cut-off step measured (its run `g5` at 04:54, the same code: seed 1 to 4 rerun now give the
+  same chase to the metre, so the ten seeds were not run again). Against the committed cycle-6 build
+  (`g4`), 10 seeds x 60 s, `--n39=on`, traffic on: the cruisers' own losses 160 -> 103 hp a chase, burning
+  cruisers 0.9 -> 0.1, stalls 3.9 -> 4.1, a police car within 15 m 40 % -> 39 % of the time, rams on
+  Rivet 2.3 -> 2.2, his hp to cruisers 15 -> 16. Ends: caught 5 -> 3, wrecked 4 -> 7 (his hp to walls 2 ->
+  14: with the cruisers no longer pinning him in the first 25 s, the careless test driver goes faster,
+  10.2 m/s against 9.2, into walls). Per seed the chases diverge in the first seconds (chaos, not cause).
+  Kept: a cruiser that does not burn itself out against the back of a queue is what a player sees; the
+  catch rate on ten seeds of a careless bot is noise-level. 51 tests in the touched files green.

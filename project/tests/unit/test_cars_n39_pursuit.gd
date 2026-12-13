@@ -152,3 +152,29 @@ func test_no_cruiser_outside_the_city() -> void:
 	bus.wanted_changed.emit(3)
 	_cruise(svc, 0, 400)
 	assert_eq(svc.night.pursuit.sent, 0, "a quest stage or an arena: no cruiser joins")
+
+
+## The service's hashed state after `ticks` of a wanted drive: a weave at 16 m/s, a hard brake
+## in the middle (the cruisers PIT, stall, pin and let crews out on the way).
+func _chase_state(ticks: int) -> PackedByteArray:
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = _service(true, bus)
+	@warning_ignore("return_value_discarded")
+	_seated(svc)
+	bus.wanted_changed.emit(3)
+	for t: int in ticks:
+		var gas: float = clampf(16.0 - svc.driving.speed(), 0.0, 1.0)
+		var steer: int = 40 if (t / 90) % 2 == 0 else -40
+		var brake: bool = t > 500 and t < 620
+		var buttons: int = (1 << VehicleService.BIT_HANDBRAKE) if brake else 0
+		svc.step(t, TickInput.new(buttons, steer, -roundi(gas * TickInput.AXIS_MAX)))
+	var out: StreamPeerBuffer = StreamPeerBuffer.new()
+	svc.write_state(out)
+	return out.data_array
+
+
+func test_the_same_chase_twice_is_the_same_state() -> void:
+	var first: PackedByteArray = _chase_state(900)
+	var again: PackedByteArray = _chase_state(900)
+	assert_gt(first.size(), 100)
+	assert_eq(first, again, "no draw, no clock, no frame in the cruisers: a replay reproduces them")

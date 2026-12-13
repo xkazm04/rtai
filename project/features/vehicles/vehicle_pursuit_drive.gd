@@ -23,6 +23,9 @@ const JAM_TICKS: int = 50
 const CLOSE_MPS: float = 7.0
 const CLOSE_PER_M: float = 0.35
 const TOUCH_M: float = 5.0
+## Its own top speed while hunting: CRUISE_MPS, or CATCH_MPS over his when that is more.
+const CRUISE_MPS: float = 22.0
+const CATCH_MPS: float = 8.0
 const BACKOFF_TICKS: int = 80
 const REACH_M: float = 5.0
 const ALIGN_COS: float = 0.7
@@ -86,6 +89,8 @@ func stick(
 		return
 	if absf(steer) > 0.9 and vf > 15.0:
 		throttle = -0.4  # a corner on the trail: slow for it
+	if vf > maxf(CRUISE_MPS, p.speed() + CATCH_MPS):
+		throttle = minf(throttle, 0.0)  # no faster than it needs to catch him (traffic is ahead)
 	var shunt: bool = role == Role.TAIL and p.speed() >= PIN_MPS and p.speed() < PIT_FROM
 	if shunt and gap < TOUCH_M and tick >= _backoff.get(b.id, 0):
 		_backoff[b.id] = tick + BACKOFF_TICKS  # it hit him: drop back before the next one

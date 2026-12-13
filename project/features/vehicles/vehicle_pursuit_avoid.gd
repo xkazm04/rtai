@@ -5,14 +5,18 @@ extends RefCounted
 ## stays free: every other car is carried forward on its own velocity with the room its turned
 ## hull takes, so one driving ahead at the same speed is no obstacle and a queue is; solid cells
 ## shut a side line too (it never swerves into a wall). It takes the wheel toward the best
-## line, lifts when the best has under LIFT_S left and brakes under BRAKE_S. Round 1's cruisers
-## drove into the backs of traffic (170 hp a chase on their own); the first round-2 build
-## braked for every car and fell 100 m behind. Sums and products only: a replay reproduces it.
+## line, and brakes when the best has less time left than it needs to come down to traffic's
+## speed (BRAKE_S and a second per SHED m/s above SLOW_MPS; it lifts LIFT_S before that).
+## Round 1's cruisers drove into the backs of traffic (170 hp a chase on their own); the first
+## round-2 build braked for every car and fell 100 m behind. Sums and products only: a replay
+## reproduces it.
 
 const LINES: Array[float] = [0.0, 2.4, -2.4]
-const FREE_CAP: float = 2.0
-const BRAKE_S: float = 0.7
-const LIFT_S: float = 1.2
+const FREE_CAP: float = 2.5
+const BRAKE_S: float = 0.4
+const LIFT_S: float = 0.5
+const SLOW_MPS: float = 8.0
+const SHED: float = 14.0
 const STRAIGHT_BONUS: float = 0.3
 const SWERVE: float = 0.65
 const MIN_MPS: float = 4.0
@@ -37,9 +41,13 @@ static func around(b: VehicleBody, svc: VehicleService, stick: Vector2) -> Vecto
 			pick = off
 	if pick != 0.0:
 		stick.x = clampf(stick.x + signf(pick) * SWERVE, -1.0, 1.0)
-	if left < BRAKE_S:
-		stick.y = minf(stick.y, -0.8)
-	elif left < LIFT_S:
+	if left >= FREE_CAP:
+		return stick
+	# the faster it goes, the sooner it must brake for a road that is shut (traffic does SLOW_MPS)
+	var need: float = BRAKE_S + maxf(v - SLOW_MPS, 0.0) / SHED
+	if left < need:
+		stick.y = minf(stick.y, -1.0)
+	elif left < need + LIFT_S:
 		stick.y = minf(stick.y, 0.0)
 	return stick
 
