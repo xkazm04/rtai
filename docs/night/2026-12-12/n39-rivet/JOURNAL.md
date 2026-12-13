@@ -458,3 +458,33 @@ Gates for this commit (03:01 - 03:16, no edits meanwhile): `run_unit --changed` 
 - Smoke, headless, 1800 frames each, `--n39=on`: quest 1, the prologue, the main menu, the
   gauntlet (legacy controls; `--stance` with the duel style), the arena with Servo and with
   Torque, the melee yard: all exit 0, SCRIPT ERROR 0.
+
+## R2 cycle 7 (03:36 - 04:05): the fall on film, masters, and what the whiff line costs
+
+- Staged takes (the frame grabber's `GTAI_GRAB_HIT`: the tool deals the blow, the game reacts),
+  off | on in the arena:
+  - a kill from his right at frame 60. Off: standing, then the sprawl, one frame apart. On: he
+    topples away from the blow for 5 ticks, lies on his back for 7, then the sprawl. The two
+    fall cells came out 15 % bigger than the sprawl they end on (they took the guard fit);
+    they now keep the standing strip's size, like the sprawl. Re-filmed: one body, three
+    stages.
+  - 22 hp from his front at frame 60: the hit cell, drawn facing the blow and bent away from
+    it, sheared the way it travelled, the impact star on the struck side.
+  - the street pitch's fall is NOT on film: the gauntlet and the melee yard end the run two
+    frames after his death in a dev take, so only the boss pitch's cells were judged falling.
+    (The street pitch's deflect cell is in the gauntlet take.)
+- **The whiff line has a price I did not see in the table.** The humanduel bot's parry at t424
+  (Kronk seed 2, `--n39=on`) was PERFECT before the whiff line and is a plain PARRY with it.
+  Cause, from the beat log and the input half of my own flag: the bot raises the guard, then
+  presses attack under it before the blow comes; the guard gives way to the swing (round 1's
+  attack out of a held block), so that fresh raise turned nothing: a whiff, and the next wait
+  is 48 ticks. A person who guards early and then swings out of it pays the same. Under
+  `--duel-stack` alone (no attack out of block) the eight measured boss fights kept every
+  perfect parry they had (9 to 13 a fight) and their lengths. Left as it is, and written up as
+  a call: it is the same line that stops the blind tap.
+- Masters rebuilt for round 2 (`gtai-masters/n39/rivet`, `frames.json` best first): the boss
+  perfect parry (duel bot seed 1: base parry t113 beside the `--n39=on` deflect t418, each
+  side aligned on its contact), the same at the arena's own zoom, the street perfect parry in
+  the gauntlet, the fall, the front hit, the staged counter stance, the new rows beside the
+  guard sheet, the farm table. The three round-1 clips that showed the guard rows at the wrong
+  x1.5 were removed.

@@ -51,8 +51,9 @@ func _process(_delta: float) -> void:
 		var along: Vector2 = Vector2(
 			hit[2].get_slice(",", 0).to_float(), hit[2].get_slice(",", 1).to_float()
 		)
-		for n: Node in find_children("*", "RivetDust", true, false):
-			var arena: CombatArena = (n as RivetDust).arena
+		for n: Node in find_children("*", "PlayerGuardView", true, false):  # there with n39 off too
+			@warning_ignore("unsafe_cast")
+			var arena: CombatArena = n.get(&"_arena") as CombatArena
 			arena.hit_dir = along.normalized()
 			arena.damage(arena.rivet, hit[1].to_float(), 0, &"cannon")
 

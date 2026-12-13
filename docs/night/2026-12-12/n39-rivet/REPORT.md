@@ -1,157 +1,224 @@
-# n39 rivet: REPORT
+# n39 rivet: REPORT (rounds 1 and 2)
+
+Nobody has played any of this by hand. Every judgement below is from film I looked at, frame by
+frame and at the game's own zoom, and from bot runs.
 
 ## Design note, in three lines
 
 Filmed on the base, a perfect parry changed nothing on Rivet (the reward was the boss lane's
-icon), a timed parry showed less than a held block, and in the boss pitch his guard was a robot
-2/3 of his size. The guard sheet already had the brace and the crouch; they never showed at the
-right moment. So one small state machine (`RivetBeats`) plays what the sim just did to him on his
-own body, fed from the duel's own signals, with lean, slide, pop and a collar glow as code.
+icon), a timed parry showed less than a held block, a blow that landed did not move him and he
+died in one frame. Round 1 put what the sim does to him on his own body with the cells he had
+(`RivetBeats`); round 2 made "perfect" one rule for every lane, made it pay in the street, and
+drew the four cells the parts could not make.
 
-**How it plays now against the base.** With `--rivet-feel=on` a parry is a pose: the cross-block
-snaps up on the contact tick, he pops and shoves into the blow, and the collar goes white-hot. You
-can read a perfect parry with the icons covered. The swing that takes the opening hangs on its
-contact. A blow that lands throws him the way it travelled. Attack out of a held block now
-swings. It is body language on the existing cells: no new art, so his silhouettes are the same
-ones, moved. The counter is heavier, not different; death is still one cell.
+**How it plays now against the base (`--n39=off` | `--n39=on`).** A parry is a pose: the
+cross-block snaps up on the contact tick and the collar flares. A PERFECT parry is a different
+pose: his arms thrown open, collar white, held on the impact layer's flare, and it means the
+same thing against a boss, a cop's baton and a round. In the street it opens the attacker. The
+swing that takes an opening pulls back, comes through and hangs on its contact. A heavy blow
+bends him away from where it came. When he dies he topples and lands before he lies still.
+Attack out of a held block swings. A start kicks dust off his heel.
+
+## The single rule for "perfect", in five lines
+
+1. **Parry:** the round or the blow meets the guard inside the first **4 ticks** of a fresh
+   raise (the tick it came up counts).
+2. **Fresh:** the guard was down at least **24 ticks** before the raise and has not broken since
+   its last raise; nothing waives the wait; one raise gives one perfect parry.
+3. **Whiff:** a fresh raise that turns nothing doubles that wait (48, then 96 ticks) until the
+   guard turns a round or a blow again.
+4. **Dodge:** the round or the blow crosses him inside the first **5 ticks** of the roll's
+   invulnerable frames.
+5. One row (`project/data/tables/perfect.json`), one function (`Perfect.timed(kind, age)`); the
+   age lives on every guard (`PerfectTiming`), with or without `--stance`.
+
+### Which numbers changed for whom
+
+| consumer | before | now | hook |
+|---|---|---|---|
+| the defence economy (`--defence-pays`; under `--duel-stack` the boss's own reel) | first 4 ticks of the stance parry window; armed after 18 ticks down OR at once after a landed parry; a broken guard's return counted; dodge 5 | 4 ticks; armed after **24** down; **no waive**; **not after a break**; one per raise; the whiff line; dodge 5 (same) | 3 lines in `boss_defence.gd` |
+| the souls' answer (`SoulAnswer`) | 12 ticks after 24 down; saw deflects and blocks only (a timed parry under `--stance` never paid); dodge: any of the 13 invulnerable ticks, a vault's too | **4** ticks; a timed parry counts; the whiff line; dodge: the first **5** ticks of the roll | `soul_answer.gd`: `parried()` reads the guard's count (13 lines became 4), one call for the dodge |
+| the impact layer (`ClashWatch`) | perfect = the shared boss opening was earned (which never happens under `--duel-stack`) | perfect = Perfect: a boss that answers himself and the street too | `clash_watch.gd`: 3 lines in `_on_parried`, a 9-line `_street()` for a perfect parry no duel signals |
+| Rivet's beats | 4 ticks of the stance window, timed parries only | Perfect; a perfect deflect or block without `--stance` too | mine |
+| the squad's parry answer | any deflect or block (it never saw a timed parry) | every turned contact, timed parries too; no perfect tier | 1 line in `squad_parry.gd` |
+| the new foes' parry answers | the stance parry window, their own 1.6 s stagger | unchanged, no line touched (they had no timing of their own); a perfect one also breaks their stance through the street rule | none |
+
+Their tests are green. Three test lines changed, no assertion's meaning: the souls' two helpers
+(`guard.deflects += 1` became `guard.strain(0.0, true)`: the block has to go through the guard
+for the guard to count it) and one line of `test_boss_defence` (`ParryTiming.fresh(4)` is gone
+so nobody can time a perfect there again; the line asks `Perfect.parry`). The squad's tests are
+untouched. `ghost_n39.json` answer.window_ticks went 12 -> 4: it and `boss_defence.json`'s
+parry_ticks / dodge_ticks are mirrors now, held equal to the row by `test_perfect`; delete the
+columns at a quiet merge.
+
+Boss fights under `--duel-stack=on` with the new rule, against the unify lane's round-1 table
+(`tools/bosses/numbers.mjs --bots=duel,humanduel --seeds=1-2 --quit=9000`): Kronk duel 50.6 s
+(was 50.5), humanduel 56.5 s (56.5); King duel 50.1 s (50.1), humanduel 51.6 s (51.6); deaths
+0 / 2 / 0 / 2 as before. The tighter freshness did not change one of the eight fights.
+
+## The street's perfect parry: it pays, and it cannot be farmed
+
+Behind `--rivet-feel` (`PerfectStreet`): the attacker of a perfectly parried blow or round is
+held open 72 ticks (his swing, tell and burst end: one free heavy strike) when he stands within
+16 m; with `--stance` his stance breaks outright and the finisher is on. A boss and a boss's add
+pay through the boss's own layer. From that one event the impact layer's big answer, the souls'
+ring and refund, the squad's wariness and Rivet's deflect all fire (filmed in the gauntlet
+under `--n39=on`).
+
+Measured with `node tools/dev/run.mjs perfect_take --bot=average --seed=<n> --waves=3
+--guard-bot=<pattern> -- --rivet-feel=on`: the shipped gauntlet bot, three waves, its guard hand
+on a pattern and its roll taken away.
+
+| guard hand | attackers opened, seeds 3 / 5 | hp lost, seeds 3 / 5 |
+|---|---|---|
+| hold (never lets go) | 0 (seed 3) | 77 |
+| mash (4 up, 4 down) | 0 (seed 3) | 95 |
+| the shipped bot (raises 10 ticks ahead, to be safe) | 0 (seed 3) | 46 |
+| tap, blind at the old rule's edge (4 up / 24 down), BEFORE the whiff line | **5 / 6** | 96 / 76 |
+| the same tap, with the whiff line | **0 / 1** | 106 / 44 |
+| slow, blind at the new edge (4 up / 96 down) | 3 / 1 | 187 / 68 |
+| late: a person, pressing 3 ticks ahead, off by up to 5 either way | 1 / 1 | 66 / 24 |
+| sharp: 2 ticks ahead, off by up to 2 | 1 / 5 | 46 / 25 |
+
+Holding and mashing earn nothing. The first rule could be farmed: a blind rhythm opened five to
+six attackers a run where a late person opened one, because in a gunfight rounds are dense
+enough for luck. With the whiff line no blind pattern out-earns a reader, and the best blind one
+pays two to three times the reader's hp for it. What this does not show: a late person gets
+about one opening a wave, which is not much; and every perfect parry in these runs was a round
+(the gauntlet bot does not guard blows without the duel style).
 
 ## Flag and one command
 
-`--rivet-feel=on` (experiment, default off, sim true; also on under `--n39=on`; `--rivet-feel=off`
-wins over the umbrella). `--rivet-feel=draw` plays the body without the input half, so a
-before | after runs on one tape.
+`--rivet-feel=on` (experiment, default off, sim true; on under `--n39=on`; `--rivet-feel=off`
+wins over the umbrella). `--rivet-feel=draw` is the body without the sim half (no attack out of
+block, no street pay, the souls' strike as it was).
 
 ```
-node tools/bosses/take.mjs --boss=kronk --bot=duel --seed=1 --ticks=330 --ppm=64 --follow=mid --stills=100-140 --out=build/take -- --defence-pays=on --rivet-feel=on
+node tools/bosses/take.mjs --boss=kronk --bot=humanduel --seed=2 --ticks=560 --ppm=64 --follow=mid --stills=418-470 --out=build/take -- --n39=on
 ```
 
-To play it: the arena with `--boss=kronk --boss-brain=on --duel-kit=on --stance=on
---defence-pays=on --rivet-feel=on`, or the melee yard `res://dev/duel/duel.tscn --stance=on
---rivet-feel=on`.
+To play: the arena line of `node tools/play/play.mjs`, or the gauntlet (raise the guard just as
+a round arrives).
 
-## The ranked move list (worst first, as filmed on the base) and what changed
+## The ranked move list (worst first, as filmed on the base) and where each stands
 
-| # | Move | Base, as filmed | Now (flag on) | Still weak |
+| # | Move | Base, as filmed | Now (`--n39=on`) | Still weak |
 |---|---|---|---|---|
-| 1 | Perfect parry | nothing on his body; the icon is the reward (kronk s1 t113) | cross-block at once, 16 % pop, shove into the blow, collar white-hot, 7 ticks | the same row as a plain block, only bigger and lit |
-| 2 | Guard in the boss pitch | drawn at 2/3 of his size (helmet 46 px on screen against 67-71 for the cells beside it, at 64 px/m) | at his size | the fit is a factor in code; the p55 sheet itself is unchanged |
-| 3 | Timed parry | less than a held block: the 7-tick lift never reaches the cross-block | cross-block on the contact tick, 7 % pop, collar flare | - |
-| 4 | Heavy hit (22 hp) | no reaction while he swings; alone, one cell for every direction | thrown the way the blow travelled, weight by hp; arms flung for 15 hp and more when none of his swings runs | no directional hit cells; a hit never interrupts his swing (sim, not touched); the arms-flung row was seen for one frame only (the bots swing at once) |
-| 5 | Counter (the swing that takes the opening) | an ordinary swing | pulls back, comes 0.2 m forward 8 % bigger, hangs 5 ticks on its contact cell at 14 %, collar at full | same cells as any swing |
-| 6 | Death | standing, then the sprawl cell, in one frame | lands stretched, squashes, settles in 14 ticks; collar gutters out | one cell; a fall needs 2-3 drawn cells |
+| 1 | Perfect parry | nothing on his body; the icon is the reward | its own cell: arms thrown open, popped, collar white, on the contact tick; held 9 frames by the impact layer with the flare beside him | the cell is generated: a slightly softer ink line than his painted sheets |
+| 2 | Death | standing, then the sprawl, in one frame | 5 ticks toppling, 7 on his back, then the sprawl settles; drawn facing the blow; collar gutters out | filmed staged (the film tool deals the blow); in the one fight where he died he was under a flare on Kronk's magnet |
+| 3 | Heavy hit (15 hp or more) | no reaction | from his front: a hit cell that bends away from the blow, drawn facing it; from behind: thrown forward, arms flung; the impact layer's flare on the struck side | while he swings only the lean shows (the sim keeps his swing); a light hit only tips him |
+| 4 | Timed parry | less than a held block | cross-block on the contact tick, pop, collar flare; holds 3 ticks even if attack is pressed on that tick | - |
+| 5 | Counter (the swing that takes an opening) | an ordinary swing | pulls back, comes through 8 % bigger, hangs 5 ticks on its contact; now also against a boss that reels by himself | same cells as any swing |
+| 6 | Street perfect parry | did not exist | deflect cell, attacker opened, the impact layer's and the souls' answers | about one a wave for a late bot |
 | 7 | Attack under a held block | the press is lost | swings; the guard returns on a new guard press | - |
-| 8 | Walk in the boss pitch | turns pink copper (3 grids 27 % brighter than the rest) | levelled to the other sheets' mean | highlights still a little lighter (paint style) |
-| 9 | Perfect dodge | the icon | the ball pops and its stripes flare; collar lit and a lean at the foe while the opening is live | - |
-| 10 | Dodge roll | a full ball pops in, a standing cell pops out | tucks in over 5 ticks, lands low and wide for 8 | the tuck reads (dodge bot, kronk s1, t105-107); the landing is faint (t127-131): 16 % is too little once he fires out of it |
-| 11 | Held block | no recoil | rocks back, slides 0.1 m, squashes; a round weighs 0.35 of a slab | - |
-| 12 | Claw chain | one frame of the walk cell between two swings | strike cell held 3 ticks: the frame at t125 gone | the one after the finisher (t134) remains |
-| 13 | Counter stance (READY) | none | collar pulses and he leans at the foe while the opening is live; standing with bare hands he crouches | **the crouch is not on film**: every bot swings or walks inside the opening |
-| 14 | Start, stop, turn | no weight | leans the way he accelerates, up to about 8 degrees | small: 3-5 px of helmet at 32 px/m, seen only in a side-by-side crop |
-| 15 | Guns, the blades, knockdown and get-up | not filmed tonight | untouched | not judged: the showcase reel's bot has no pilot, so the flag does nothing there (181 frames, off = on) |
+| 8 | Guard in the boss pitch | the standing strip's head size, 15 % under his walk and strike grids | fitted x1.15 to the grids | round 1 shipped x1.5 from a wrong measurement (28 % too big); corrected in round 2 |
+| 9 | Perfect dodge | the icon | the ball pops and its stripes flare; against a boss that answers himself too (round 2) | not on film in round 2 (no bot rolled perfectly in the takes) |
+| 10 | Dodge roll | a full ball pops in and out | tucks in over 5 ticks, lands low and wide for 8 | the landing is faint |
+| 11 | Counter stance | none | collar pulses, he leans at the foe; standing with bare hands he crouches | the crouch is filmed staged only (the bots hold a gun or swing) |
+| 12 | Held block | no recoil | rocks back, slides, squashes; a round weighs 0.35 of a slab | - |
+| 13 | Start, stop, turn | no weight | leans the way he accelerates; a start kicks a dust puff off his heel; a sprint that stops dead or reverses skids | the lean is small (3-5 px); the skid is tested, not filmed (no bot sprints) |
+| 14 | Walk in the boss pitch | three grids 27 % brighter (pink copper) | levelled | his head still grows 15 % when he starts to walk there: every standing strip against the 8-direction grids (found in round 2, not fixed: it needs a repack) |
+| 15 | Claw chain | one frame of the walk cell between swings | held 3 ticks | the one after a street finisher remains |
+| 16 | Blades and guns under the beats | not filmed | guard, hit and deflect rows draw bare claws: a held gun or blade is gone for those ticks (as the base's guard pose always did) | not judged with a blade in hand |
 
 ## What landed
 
-- `64e7d44c6` a parry, a perfect parry and the answer read on his body; the boss-pitch guard at his size
-- `d92a6a41c` a round rattles him, a slab throws him; `dev/rivet_motion/frame_grab` (a png per frame of any dev scene)
-- `64db134a9` attack out of a held block swings (the sim half of the flag)
-- `759f938dd` his own weight in a start, stop and turn; a heavy blow flings his arms; the boss-pitch walk keeps his colour; `--rivet-feel=draw`
-- `fc2b23cfa` the swing that takes the opening is the heavy one and hangs on its contact; death drops and the collar gutters out
-- `c8e7499ba` no guard row is drawn over one of his strikes
-- `cfe27d2b6` the dodge roll tucks in and lands with a squash
-- `c3b748cbf` the beats attach for every pilot, guard or not
-- `e58ef0a3f` the claw chain keeps its strike cell; the counter crouch only with bare hands
-- `2d9261fc7` the parry's cross-block shows again: my own regression from `c8e7499ba` + `e58ef0a3f`
-  (a swing the guard cancelled left its clip running and hid the row), found by filming at the
-  game's own 32 px/m for the first time, 40 minutes before the close
-- `572e69c27` the guard row override stays on the drawn Rivet (a ghost form keeps its own rows)
+Round 2:
+- `259c80e06` one meaning of "perfect" (the row, the function, five consumers re-pointed), the
+  street pays, and four clashes with the other lanes on his body fixed
+- `00b99049d` the four generated cells, the whiff line and its measure, the souls' strike kept
+  out of a boss duel, the guard fit corrected, dust under his boots
+- `6c0778f37` a perfect roll pops again against a boss that answers it himself
 
-Masters were rebuilt on the final code after `2d9261fc7`.
+Round 1: `64e7d44c6` parry, perfect parry and answer on his body; `d92a6a41c` hurt and block
+weights, the frame grabber; `64db134a9` attack out of a held block; `759f938dd` his weight, a
+heavy blow, the pink walk, `--rivet-feel=draw`; `fc2b23cfa` the answer hangs, death drops;
+`c8e7499ba`, `2d9261fc7`, `572e69c27` guard rows against swings and ghosts; `cfe27d2b6` the roll;
+`c3b748cbf` every pilot; `e58ef0a3f` the claw chain.
 
-Tried and dropped: letting a held guard come back by itself after an attack out of block (mash
-attack and every swing ends in a fresh parry window); a slide of the corpse along the killing blow
-(it left its cast shadow behind); new generated cells (0 of the 12 images used: two pitches by five
-facings to match by 01:30, and the existing rows turned out to be the right poses).
+Tried and dropped: a pay on the returned round instead of at once (it can miss: luck); keeping
+the waive after a landed parry (a mashed guard is then fresh on every raise); a slide of the
+corpse along the killing blow (it left its cast shadow behind); the first p70 sheet (his head a
+fifth too small).
 
-## Numbers
+## What clashed under `--n39=on`, and what was done
 
-- On the contact tick of a perfect parry the base draws the guard cell it drew the tick before
-  (kronk s1, t112 -> t113); now the cross-block row, 16 % bigger, for 7 ticks, and the collar
-  stays lit for as long as the opening is live.
-- Guard pose in the boss pitch against the strike and walk cells (helmet width on screen at
-  64 px/m, measured on the base stills): 46 px against 67-71. Now x1.5, level with them.
-- Melee press under a held guard: 0 swings -> 1 (`test_guard_strike`).
-- p55 walk grid mean colour: (117, 76, 59) in the sheet; times the grade (0.79, 0.83, 0.75) that
-  is (92, 63, 44), the mean of his other p55 sheets. Arithmetic on the sheets, not a screen read.
-- Unit tests added: 25 (`test_rivet_beats` 12, `test_rivet_beats_body` 7, `test_guard_strike` 6).
+- The impact layer's flare for a hard hit sat on his chest and hid the reaction: seated on the
+  struck side (one hook line in `hit_spray.gd`).
+- A turned blow's contact point was reported on his body's edge, so the parry star, the 1.7 m
+  perfect flare and the sparks sat on the pose: now 0.8 m past his edge toward the blow
+  (`duel.gd`, `boss_stance.gd`, `player_deflect.gd`, one line each).
+- Attack pressed on the parry's own tick erased the parry pose: the brace holds 3 / 5 ticks.
+- Under `--duel-stack` no finisher signal exists, so the counter never hung: his first swing
+  that lands in an opening he earned is the answer.
+- **The souls' answer in a boss duel.** With one definition the souls see timed parries, and a
+  perfect parry with one of the boss's adds in reach was answered by Tonnage's whole body
+  stamped over Rivet and the boss for the 22 ticks the parry had opened. Under my flag the
+  souls' STRIKE stays out of an arena where a boss stands; the refund and the teal ring pay.
+- The pop and the impact layer's held frame do not fight (the pop's first tick is its peak);
+  the collar glow reads under the look pass.
+- Input with the held frames on: the impact lane's latch (`live_input.gd`) carries a tap made
+  inside a hold to the next tick, and the attack out of a held block takes it; a guard
+  RE-press made wholly inside a hold is not seen as a new press (the button reads as held on
+  both sides of it), so the guard that an attack lowered comes back one release later. Read in
+  the code, not felt by hand.
 
-## Shared edits
+## Art
 
-None in shared code. Outside my row only: `project/data/tables/launch_flags.json` (the
-`rivet_feel` row), `docs/decisions.md` (one line), `tools/debt/accepted.jsonl` (one line, through
-`debt.mjs --accept-regression`: 48 dev lines for the frame grabber).
-`features/characters/rivet_frames.gd` (one line) and `rivet_windup.gd` (the claw hold) are Rivet's
-draw code.
+3 of 12 images. One 5 x 4 sheet per pitch in the guard sheet's own layout (five facings; rows:
+deflect, hit, falling, landing), refs: the pitch's guard sheet on chroma green and the camera
+guide. `tools/art/rivet_beat.py` keys, cuts, scales to the guard sheet's helmet width, puts the
+soles on the baseline and levels the colour. Shipped: `project/features/characters/art/view/
+p55/rivet_beat.png`, `p70/rivet_beat.png` (provenance lines written). Rejected: the first p70
+take (in `gtai-masters/n39/rivet/art/`).
 
-## Digests and gates at the end
+## Shared edits (files outside my row)
 
-Run on the final tree, 00:56 - 01:13, flags off (the tests set their own):
+| file | lines | why |
+|---|---|---|
+| `features/bosses/defence/boss_defence.gd` | 3 | the perfect parry and dodge ask `Perfect` |
+| `features/bosses/stance/boss_stance.gd` | 1 | the parry's contact point at arm's length (`RivetBeatPose.clash_at`) |
+| `features/souls/soul_answer.gd` | about 8 changed, 13 removed | `parried()` reads the guard's count, the dodge asks `Perfect.dodge`, the strike stays out of a boss duel under `--rivet-feel` |
+| `features/fx/impact/clash_watch.gd` | about 14 | perfect = `Perfect`; a perfect parry with no duel (the street) is polled |
+| `features/fx/impact/hit_spray.gd` | 1 | Rivet's hit flare on the struck side |
+| `features/combat/squad/squad_parry.gd` | 1 | `guard.turned()` |
+| `features/combat/duel/duel.gd`, `duel_parry.gd`, `parry_timing.gd` | 2, 2, 9 | Rivet's side of the duel: the contact point, the street pay, the shared `PerfectTiming` |
+| `data/tables/ghost_n39.json` | 1 value | answer.window_ticks 12 -> 4 (mirror) |
+| tests of other lanes | 3 lines | see above |
+| `tools/debt/accepted.jsonl` | 4 lines | dev lines of mine; one line carries the squad lane's `arena_squad.gd` (named in round2.md) so my commit hook passes |
 
-- `node tools/lint/lint.mjs`: all 22 checks pass over 3338 GDScript files.
-- `node tools/tests/run_unit.mjs --changed=main`: 2480 passed, 0 failed, 0 skipped (45 leaking
-  scripts on the allowlist, none mine). The full suite was not run; the three known DLL failures
-  (`test_city_cop_fire`, two of `test_city_police_run`) are outside the changed set.
-- `node tools/tests/run_scenarios.mjs --changed=main`: 40 passed. **No digest moved with the flag
-  off.** With `--rivet-feel=on` (or `--n39=on`) a fight where attack is pressed under a held guard
-  plays differently by design; `--rivet-feel=draw` changes no sim state.
-- Smoke, headless, 900 frames, `--n39=on`: the gauntlet with `--controls=legacy` and with
-  `--controls=wheel --stance=on`: exit 0, SCRIPT ERROR 0.
-- Debt: one accepted rise (`dev_loc` +48, the frame grabber). No file past the 200-line soft cap
-  that was not already.
+## Digests and gates
 
-## Takes worth two minutes (gtai-masters/n39/rivet, best first)
-
-1. `parry_counter_slow_before_after.mp4`: the perfect parry and the answer at 1/6 speed.
-2. `parry_counter_play_zoom_before_after.mp4`: the same parry at the arena's own 32 px/m.
-3. `perfect_parry_contact.png` and `counter_contact.png`: the two contact frames, before | after.
-4. `street_parry_slow_before_after.mp4`: a riot baton parried in the street.
-5. `hit_reaction_slow_before_after.mp4`: a 22 hp slam (the pale shape behind him is Kronk's claw).
-6. `parry_counter_before_after.mp4`, `hit_reaction_before_after.mp4`, `street_parry_before_after.mp4`: the same at normal speed.
-7. `street_fight_20s.mp4`: 20 s of the melee yard with the whole flag on.
-
-## What I got wrong tonight
-
-- Chased a "double image" of Rivet through two fixes; it was Kronk's claw behind him. The fix it
-  produced (no guard row over a swing) then hid the parry's cross-block once the claw hold landed,
-  and I only saw that because I finally filmed at 32 px/m. Fixed in `2d9261fc7`; every earlier
-  frame-by-frame judgement in the journal was made at 64 px/m.
-- My clock: I ran the first hour believing it was two hours later than it was (I guessed instead
-  of reading `date`); the journal's times are corrected.
+See the journal's Close section for the final tree. At `00b99049d`: `run_unit --changed` 7056
+passed, 0 failed; `run_scenarios --changed` 63 passed with flags off (no digest moved); the
+pre-commit lint 22 of 22. Smoke, headless, 1800 frames, `--n39=on`: quest 1, the prologue, the
+main menu, the gauntlet (two control sets), the arena (Servo, Torque), the melee yard: exit 0,
+SCRIPT ERROR 0.
 
 ## Calls for the owner
 
-1. **Attack out of a held block.** Now the press swings and the guard stays down until you press
-   guard again. The other reading is that the guard returns by itself when the swing ends. I
-   recommend the one built: the other gives a free parry window after every swing.
-2. **The counter stance.** After a perfect parry, stand still with bare hands: he should crouch
-   with his claws forward, collar pulsing, for as long as the boss is open. I could not film it.
-   If it reads as "now", keep it; if the crouch hides too much of the fight, the lean and the
-   pulse alone remain by deleting one line. My recommendation: keep it.
-3. **How loud the collar is.** White-hot on a perfect parry, pulsing while the opening is live.
-   It is the only light on him. I recommend keeping it this loud in duels; say if it is too much
-   in a street crowd.
-4. **A hit while he swings** only tips him; the swing goes on. Interrupting it is a sim change I
-   did not make (it would decide fights). I recommend leaving it.
-5. **"Perfect" without `--defence-pays`.** The pop and the white collar come from the parry
-   window (its first 4 ticks, the bosses' own number), so they show in the street and in a duel
-   without the defence economy too, where the sim pays nothing extra for it. The counter stance
-   and the heavy answer only follow a real opening. I recommend keeping the pop: it teaches the
-   timing the bosses then pay for.
+1. **The souls' answer in a boss duel.** I kept the soul's strike out of duels (it buried the
+   parry it rewards); the ring and the refund still come. If you want the soul to strike in a
+   duel too, it needs a smaller picture than Tonnage's whole body. Recommendation: keep it out.
+2. **How tight "perfect" is.** 4 ticks (67 ms) before the blow, from a guard that was down 0.4 s.
+   A late bot gets about one a wave in the street; the sharp one up to five. If it feels
+   unreachable by hand, the one number to raise is `parry_ticks` (6 = 100 ms); it moves the
+   bosses, the souls and the street together. Recommendation: play it at 4 first.
+3. **The whiff line.** A fresh raise that meets nothing makes the next perfect parry wait
+   longer (0.8 s, then 1.6 s) until you block or parry something. It is what stops blind
+   tapping; it also taxes a nervous guard. Recommendation: keep.
+4. **Attack out of a held block** swings and the guard stays down until you press guard again
+   (round 1). Recommendation: keep.
+5. **The collar** goes white on a perfect parry and pulses while an opening is live.
+   Recommendation: keep it this loud in duels; say if it is too much in a street crowd.
+6. **His head in the boss pitch** is 15 % bigger in the walk, run and strike grids than in every
+   standing strip. I fitted the guard and the new cells to the grids. The strips need a repack
+   (or the grids do): which is his size?
 
 ## What I would do next
 
-- Three generated cells per pitch that the parts cannot make: a perfect-parry deflect (arms thrown
-  open, not the block row), a directional hit, and two fall cells for the death.
-- Carry the beats to the showcase reel and to any pilot-less Rivet, and film the blades and guns
-  under the flag.
-- The claw chain's remaining idle frame after a finisher (the reel-in ends the clip early).
-- Repaint or re-pack the p55 guard sheet at the strike sheet's scale and drop the x1.5 factor.
+- Repack the boss-pitch standing strips (bare and armed) to the grids' head size.
+- A perfect DODGE that pays in the street (today only the parry does), detected once for the
+  souls, the impact layer and his beats.
+- Blade and gun versions of the guard, hit and deflect rows (he drops his weapon for them).
+- A reading bot that guards blows in the gauntlet, so the street measure covers batons.

@@ -63,7 +63,8 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 	pose.frame = (phase % PHASES) * RigHeadCard.FRAMES + RigHeadCard.OCT_FRAME[octant]
 	pose.flip_h = RigHeadCard.OCT_FLIP[octant] == 1
 	pose._size_k = pose._px * RivetFrames.height_k * PlayerScale.k()
-	pose._size_k *= FIT.get(art, 1.0) if late else 1.0
+	# The fall ends on the sprawl cell of his standing strip: its two cells keep that strip's size.
+	pose._size_k *= FIT.get(art, 1.0) if late and phase < Phase.FALL else 1.0
 	pose._place(card)
 
 
