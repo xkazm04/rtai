@@ -15,7 +15,8 @@ const FENCE: String = "res://features/bosses/krump/art/krump_general_fence.png"
 const TELLS: String = "res://features/bosses/krump/art/krump_general_tells.png"
 ## n39 (--boss-poses; generated: gtai-art/n39-bossart-general): the backhand cut's own wind-up
 ## (the blade wrapped back over his left shoulder: the n38 sheet raised it over the right for
-## both cuts) and its swing out wide, and the REEL of a turned blow or a broken stance.
+## both cuts) and its swing out wide, and the REEL of a turned blow or a broken stance. Its cells
+## are 420 px wide (the fence and tells sheets' are 308): the wide cut stays on his feet.
 const ACTS: String = "res://features/bosses/krump/art/krump_general_acts.png"
 const BACK: StringName = &"sabre_back"
 ## The first Row drawn from the TELLS sheet, and from the ACTS sheet.

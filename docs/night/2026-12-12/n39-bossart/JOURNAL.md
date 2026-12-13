@@ -197,3 +197,7 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   a frame 8 ticks after each blow's window. Where the parry star shows: the suit is in its stagger
   cell, Servo's wings are slapped back into a V, Kronk's trunk is the listing, steaming one. No
   code change. Three stills added to masters (26 files indexed).
+- 01:10-01:15: the general's known flaw fixed. His acts sheet re-packed in 420 px cells (the same
+  image and scale; `--cw=420`): the wide backhand cut is placed by its torso again, so his body
+  no longer steps half a metre for that pose. `KrumpGeneral.draw` takes the cell width from the
+  sheet, so no code moved. Test 16 of 16; filmed from phase 3: the cut swings over planted boots.

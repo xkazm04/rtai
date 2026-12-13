@@ -86,6 +86,6 @@ func test_poses_on_the_backhand_cut_winds_over_the_other_shoulder() -> void:
 func test_the_acts_sheet_is_five_facings_by_three_rows() -> void:
 	var acts: Texture2D = load(KrumpGeneral.ACTS) as Texture2D
 	assert_not_null(acts, KrumpGeneral.ACTS)
-	assert_eq(acts.get_width() / KrumpGeneral.COLS, 308)
+	assert_eq(acts.get_width() / KrumpGeneral.COLS, 420, "wider cells: the wide cut stays centred")
 	assert_eq(acts.get_height() / 3, 192)
 	assert_eq(KrumpGeneral.Row.size() - KrumpGeneral.FIRST_ACT, 3)
