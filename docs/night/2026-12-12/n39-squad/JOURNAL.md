@@ -755,3 +755,9 @@ not a dramatic picture. Refilmed the call on the final code (seed 39, wave 2, `r
 crop `r4_02`): the caller on the street west of the plaza aims at Rivet, the arcs come up, he turns his
 back, then wears chevrons and runs west. The yelp is in the soundtrack but still quiet: the caller is
 the man farthest from Rivet, who is the listener. Gain -3 -> 0 dB (not refilmed).
+
+## Close (round 4), 20:15
+
+Lint 23/23; `run_unit --changed=int-n39` selected every test: 7365 passed, 0 failed, 2 skipped;
+`run_scenarios --changed=int-n39` 39/39, no digest moved. REPORT.md has a `## Round 4` section; the
+masters' `frames.json` has r4_01..r4_05 first and `06_gauge_table.txt` is base -> round 3 -> round 4.
