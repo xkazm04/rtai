@@ -638,3 +638,13 @@ answer through its README, do not edit their bots. Round 4 items, in order:
 - 6 tests (`kept_export.test.mjs`): after a staged edit, an add, a remove, an unstaged edit, a linked binary
   edited in place in the tree, writes into the export, a staged binary, another GIT_INDEX_FILE, an interrupted
   sync, the kept export equals a fresh export file for file, byte for byte, folder for folder. 176 gate tests green.
+- Through the real hook (commit 2 of the round, an untracked scratch file beside it): `linting the staged
+  snapshot (14260 files, kept: 5 file(s) brought up to date, 0 removed)`; the fast tool tier then ran inside the
+  kept export and left nothing in it (the next sync: 0 rewritten, 0 removed, 638 ms).
+
+## 19:00 - : prep for item 2, the round-4 page
+
+- `page.mjs --section="Round 4" --since=<time> --base=<ref>`: reads only that section of each REPORT (sub-sections
+  in; a report without it is read whole and the draft line says `NO "Round 4" section`), leaves out takes whose
+  file is older than the round (a lane that filmed nothing new shows none, not round 1's), counts commits from
+  the base. `close --section=...` forwards it with its own `--since`. 1 page test, 1 close assertion.

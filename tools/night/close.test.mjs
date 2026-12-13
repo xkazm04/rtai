@@ -178,6 +178,9 @@ test('close: bad input is exit 2; the steps without wait need no --since; night.
   const log = say();
   assert.equal(await close(['--night=n7', '--steps=page'], { ...log, ...deps }), 0, log.lines.join('\n'));
   assert.deepEqual(s.seen.map((x) => x.split(' ')[0]), ['page']);
+  const r4 = say();
+  assert.equal(await close(['--night=n7', '--steps=page', '--since=18:10', '--section=Round 4'], { ...r4, ...deps }), 0, r4.lines.join('\n'));
+  assert.ok(s.seen.at(-1).endsWith('--section=Round 4 --since=18:10 (30 min)'), s.seen.at(-1));
   const help = say();
   assert.equal(await night(['help'], help), 0);
   assert.ok(help.lines[0].includes('\n  close '));

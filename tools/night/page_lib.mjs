@@ -27,6 +27,22 @@ export function sectionOf(secs, re) {
   return { title: secs[i].title, body: parts.join('\n\n').trim() };
 }
 
+/** The markdown of the first section whose title matches `re`, its sub-sections included and its heading made the
+ *  h1 (a later round's `## Round 4` read as a report of its own); null when the report has none. */
+export function sectionText(md, re) {
+  const out = [];
+  let fence = false;
+  let level = 0;
+  for (const line of String(md ?? '').replace(/\r\n/g, '\n').split('\n')) {
+    if (/^\s*```/.test(line)) fence = !fence;
+    const m = !fence && /^(#{1,4})\s+(.*?)\s*#*$/.exec(line);
+    if (!level) { if (m && re.test(m[2])) { level = m[1].length; out.push(`# ${m[2]}`); } continue; }
+    if (m && m[1].length <= level) break;
+    out.push(line);
+  }
+  return level ? out.join('\n') : null;
+}
+
 /** Inline markdown to plain text: bold, emphasis and links go, `code` stays (the page shows it as code). */
 export const plain = (s) => String(s ?? '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,;:]|$)/g, '$1$2')
   .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\s+/g, ' ').trim();

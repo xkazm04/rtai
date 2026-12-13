@@ -819,6 +819,9 @@ node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,uni
   stopped resumes from its own record. `<int>/build/night-close/close.md` has each step's verdict line, time
   and log. `--dry-run` reads the lanes' state, runs `merge --dry-run` and prints the smoke and page commands.
   `--lanes` sets the merge order and leaves a lane that will not finish out of both the wait and the merge.
+  `--section="Round 4"` makes the page a later round's: `page --section="Round 4" --since=<the same time>` reads
+  only that section of each REPORT and leaves out takes filmed before the round (`page.mjs` takes both, and
+  `--base=<ref>` to count a lane's commits from the round's base).
   Without `--lanes` it takes every lane of the night, tooling first; a lane is found by its branch, whatever
   its folder is called (`n38-krump` on `n39-squad`), and the command runs from any worktree of the repo, the
   integration worktree included. `--dry-run` prints the order, the command(s) each step would run (with

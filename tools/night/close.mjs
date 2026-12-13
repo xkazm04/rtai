@@ -5,7 +5,7 @@
 //   node tools/night/night.mjs close --night=n39 --since=<HH:MM|ISO> [--lanes=a,b,c] [--int=<worktree>]
 //     [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off]
 //     [--merge-steps=merge,native,gates,debt] [--debt-reason="<why>"] [--smoke=headless|both|soak|all|off]
-//     [--out=<dir>] [--page=<dir>] [--timeout=<min>] [--resume] [--dry-run]
+//     [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--resume] [--dry-run]
 //   wait   `night status --since`: a lane is finished when its REPORT was committed since that time and its
 //          tree is clean. Not all finished: it STOPS and names them, or with --wait=<min> looks again every
 //          --poll minutes (default 5) for at most that long. A lane left out with --lanes is neither waited
@@ -17,6 +17,7 @@
 //          report <out>/smoke.md.
 //   page   `night page --night=<name> --out=<page>` (default <out>/page): the draft from the lanes' REPORTs and
 //          masters. A lanes.json somebody edited is never written over: the step stops and says how to go on.
+//          --section="Round 4": a later round's page (that section of each REPORT, the takes filmed since --since).
 // Every step is recorded in <int>/build/close-state.json as it goes green, and <out>/close.md (default
 // <int>/build/night-close/) says what each step did, its verdict line and log. After a stop: fix (in the
 // integration worktree for the merge), commit, and run the same line with --resume: what is green is skipped, an
@@ -33,9 +34,9 @@ import { git, intBranch, laneBranch, nightTrees, parseFlags } from './lib.mjs';
 import { main as mergeMain } from './merge.mjs';
 import { sinceMs, main as statusMain } from './status.mjs';
 
-const USAGE = 'usage: node tools/night/night.mjs close --night=<name> --since=<HH:MM|ISO> [--lanes=<a,b,c>] [--int=<worktree>] [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off] [--merge-steps=<list>] [--debt-reason="<why>"] [--smoke=headless|both|soak|all|off] [--out=<dir>] [--page=<dir>] [--timeout=<min>] [--resume] [--dry-run]';
+const USAGE = 'usage: node tools/night/night.mjs close --night=<name> --since=<HH:MM|ISO> [--lanes=<a,b,c>] [--int=<worktree>] [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off] [--merge-steps=<list>] [--debt-reason="<why>"] [--smoke=headless|both|soak|all|off] [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--resume] [--dry-run]';
 const SPEC = { night: 'value', since: 'value', lanes: 'value', int: 'value', steps: 'value', wait: 'value', poll: 'value', lint: 'value', 'merge-steps': 'value',
-  'debt-reason': 'value', smoke: 'value', out: 'value', page: 'value', timeout: 'value', resume: 'switch', 'dry-run': 'switch' };
+  'debt-reason': 'value', smoke: 'value', out: 'value', page: 'value', section: 'value', timeout: 'value', resume: 'switch', 'dry-run': 'switch' };
 export const STEPS = ['wait', 'merge', 'smoke', 'page'];
 /** --smoke: the smoke's pass flags and its time limit in minutes (the measured run times, doubled). */
 export const SMOKE = { headless: [[], 40], both: [['--both'], 80], soak: [['--soak'], 50], all: [['--both', '--soak'], 120], off: [null, 0] };
@@ -104,7 +105,7 @@ function childStep(ctx, name, args, minutes, re) {
 export function smokeArgs(ctx) {
   return [tool('smoke'), `--tree=${ctx.int}`, ...SMOKE[ctx.smoke][0], `--report=${join(ctx.outDir, 'smoke.md')}`, `--out=${join(ctx.outDir, 'smoke')}`];
 }
-export const pageArgs = (ctx) => [tool('page'), `--night=${ctx.night}`, `--out=${ctx.page}`];
+export const pageArgs = (ctx) => [tool('page'), `--night=${ctx.night}`, `--out=${ctx.page}`, ...(ctx.section ? [`--section=${ctx.section}`, ...(ctx.since ? [`--since=${ctx.since}`] : [])] : [])];
 
 const RUNNERS = {
   wait: waitStep,
@@ -134,7 +135,7 @@ function dryRun(ctx, steps) {
       const code = ctx.merge(mergeArgs(ctx, ['--dry-run']), { out: ctx.out, err: ctx.err, here: ctx.here, run: ctx.run, env: ctx.env, ...ctx.mergeDeps });
       if (code !== 0) stops++;
     } else if (s === 'smoke') ctx.out(ctx.smoke === 'off' ? 'close: smoke: off' : `close: smoke: node ${smokeArgs(ctx).map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')} (limit ${ctx.timeout ?? SMOKE[ctx.smoke][1]} min)`);
-    else ctx.out(`close: page: node ${pageArgs(ctx).join(' ')}`);
+    else ctx.out(`close: page: node ${pageArgs(ctx).map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')}`);
   }
   ctx.out(`close: DRY RUN: ${stops ? `${stops} step(s) would stop (named above)` : 'every step would run'}; nothing was changed`);
   return stops ? 1 : 0;
@@ -173,7 +174,7 @@ export async function main(argv, { out = console.log, err = console.error, here 
     if (!Array.isArray(state.done) || state.night !== f.night) { err(`close: refused: ${stateFile} is not a close record of ${f.night}: read it, then delete it and start again`); return 2; }
   }
   const save = () => { mkdirSync(join(o.int, 'build'), { recursive: true }); writeFileSync(stateFile, JSON.stringify(state, null, 1)); mkdirSync(o.out, { recursive: true }); writeFileSync(join(o.out, 'close.md'), summary(state)); };
-  const ctx = { night: f.night, since: f.since, int: o.int, lanes: o.lanes, lint: f.lint ?? 'scoped', mergeSteps: f['merge-steps'], debtReason: f['debt-reason'], smoke: f.smoke ?? 'headless',
+  const ctx = { night: f.night, since: f.since, int: o.int, lanes: o.lanes, lint: f.lint ?? 'scoped', mergeSteps: f['merge-steps'], debtReason: f['debt-reason'], smoke: f.smoke ?? 'headless', section: f.section ?? null,
     out, err, here, run, env, now, sleep, merge, mergeDeps, waitMin: o.waitMin, pollMin: o.pollMin, timeout: o.timeout, page: resolve(f.page ?? join(o.out, 'page')),
     done: state.done, started: state.started ?? [], start: (s) => { state.started = [...new Set([...(state.started ?? []), s])]; }, outDir: o.out,
     statusArgs: { night: f.night, since: f.since, branches: o.lanes, here, run, status, statusDeps } };
