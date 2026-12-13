@@ -92,7 +92,7 @@ flag or a moved scene fails lint.
 ## What the rehearsal caught (and the 02:00 merge now avoids)
 
 `night rehearse` really merges all ten lanes on a throwaway worktree, lints after each, runs the tool tests
-once and the debt check, and does not stop at the first red. Three runs tonight:
+once and the debt check, and does not stop at the first red. Five runs tonight; the first two found:
 
 1. Every lane's lint ran the fast tool tier (a flag row is a tool-test input): about 3 min a lane, 25-30 min
    of a 45 min window. Now the per-lane lint is `--no-tool-tests` and they run once. Measured on the real
@@ -105,26 +105,39 @@ Also for the merge: two lanes that add a flag row into the same gap of `launch_f
 and not as a table; `tools/merge/json_merge.mjs` merges tables key by key and stops, naming the value, only
 when both sides changed the same one.
 
-## Commands for the 02:00 merge
+## Commands for the merge
 
-Run from this worktree (the tools exist only on `n39-tooling` until it is merged), Git Bash:
+At 01:15 the merge had already begun by hand (impact, foes and vehicles are in `int-n39`). Everything below
+works on that state; a lane that is already merged is a no-op. Run from this worktree (the tools exist only
+on `n39-tooling` until it is merged), Git Bash:
 
 ```bash
 cd /c/Users/kazda/kiro/gtai-wt/n39-tooling && source C:/Users/kazda/kiro/gtai-cap/gov/env.sh
-L=tooling,unify,bossart,foes,squad,rivet,gfx,impact,ghosts,vehicles     # tooling first: int then has the new lint
 
-node tools/night/night.mjs status  --night=n39                           # who is dirty, who has no REPORT
+# 0. now, before int's next gate: fresh DLLs into int (seconds). The three "known failures" end here.
+node tools/native/sync.mjs --to=C:/Users/kazda/kiro/gtai-wt/n39-int
+
+# 1. where the lanes stand, and what they left for the page
+node tools/night/night.mjs status  --night=n39
 node tools/night/night.mjs collect --night=n39 --out=C:/Users/kazda/kiro/gtai-masters/n39/lanes.md
-node tools/night/night.mjs rehearse --night=n39 --lanes=$L               # 4 min: everything the merge will hit
-node tools/night/night.mjs merge   --night=n39 --lanes=$L --debt-reason="n39: ten upgrade lanes behind --n39"
+
+# 2. everything the rest of the merge will hit, on a throwaway worktree (about 4 min, changes nothing)
+node tools/night/night.mjs rehearse --night=n39
+
+# 3. the rest of the merge: tooling first (int then lints with the caches), then the lanes not merged yet
+L=tooling,bossart,gfx,ghosts,rivet,squad,unify
+node tools/night/night.mjs merge --night=n39 --lanes=$L --debt-reason="n39: ten upgrade lanes behind --n39"
 #   a STOP names the files; fix in gtai-wt/n39-int, commit, then the same line with --resume
-node tools/native/sync.mjs --dry-run && node tools/native/sync.mjs       # fresh DLLs for every worktree (main too)
-node tools/night/night.mjs clean   --night=n39 --older=60                # look, then add --apply
+
+# 4. after: fresh DLLs for every other worktree (main too), Temp, the owner's page
+node tools/native/sync.mjs --dry-run && node tools/native/sync.mjs
+node tools/night/night.mjs clean --night=n39 --older=60            # look, then add --apply
 cd /c/Users/kazda/kiro/gtai-wt/n39-int && node tools/play/play.mjs --out=C:/Users/kazda/kiro/gtai-masters/n39/PLAY.md
 ```
 
-The merge's `native` step syncs the fresh DLLs into int by itself before the gates, so the unit gate has no
-known failures. The gates are the tool tests, the unit suite (7 min here under load) and the scenarios.
+The merge's own steps after the lanes: `native` (sync, skipped when fresh), the tool tests, the unit suite
+(7 min here under load), the scenarios, then the debt fold. The same commands are in masters as
+`MERGE-COMMANDS.txt`.
 
 ## What landed
 
@@ -137,7 +150,11 @@ known failures. The gates are the tool tests, the unit suite (7 min here under l
 | `8772b8358` | a debt-only red lint does not stop the merge; int starts with a warm lint cache |
 | `c2314f0c2` | `night collect`; stale lint spill files removed |
 | `7b7cf9487` | merge and rehearse name lanes with uncommitted work; rehearse takes every lane by default |
-| (close) | `--remove-worktree` on every way out of a mutate run; `run_scenarios` notes stale DLLs; `night help`; this report |
+| `c7bc3dfde` | `--remove-worktree` on every way out of a mutate run; `run_scenarios` notes stale DLLs; `night help` |
+| `33e5210c9` | whole paths in the uncommitted-work note; the rehearsal verdict `NEEDS --debt-reason` |
+| `ae87cfc82` | a new lane's first lint starts from a warm pass cache |
+| `71125e1fa` | `play.mjs --dry-run` |
+| (last) | this report and the journal's close |
 
 Tried and dropped: junctions or hard links to the donor's import cache for snapshots (a snapshot run would
 rewrite a live lane's cache); a lint check that fails commits on a stale DLL (it would block nine lanes for an
@@ -154,15 +171,28 @@ my first probe file for the inner loop (`sim_clock.gd`, reached by 267 files, so
 
 ## Close
 
-CLOSE_PLACEHOLDER
+- Tree: clean at the last commit; nothing under `project/` differs from the base, so no digest can have moved.
+- Lint: `node tools/lint/lint.mjs` at `71125e1fa`: all 22 checks pass (the 203 tool-test files inside it, 200 s).
+- Unit: `run_unit --changed` against main: 11 passed, 0 failed. The whole suite on the rebuilt DLLs, earlier:
+  6780 passed, 0 failed, 4 skipped.
+- Scenarios: `run_scenarios --changed` (the director's `--n39` row reaches 36 of them): 36 passed.
+- The merge as of the last rehearsal (01:11, masters `33`): **10 of 10 lanes merge**, lint green after each
+  (debt ratchet aside), tool tests green on the merged tree, verdict `NEEDS --debt-reason`: the merged debt is
+  over by ONE unaccepted line, `project/features/combat/squad/arena_squad.gd grew from 203 to 211 lines`.
+  Either squad accepts or trims it, or the fold takes it with the reason.
+- What the lanes had left at 01:15 (`35-close-collect-page.md`): 8 of 10 reports committed (gfx and squad not
+  yet), all ten with a `frames.json` whose files exist, 156 takes, 887 MB.
+- Not done, by the brief's own limit: `sync.mjs` and `clean --apply` were never run against other worktrees
+  or other lanes' Temp folders. Every lane but this one still runs the 2026-11-19 DLLs until step 0 above.
 
 ## Takes worth two minutes, best first
 
 1. `00-timing-table.txt`: every number above with its capture.
-2. `23-night-rehearse-2350.txt`: ten lanes merged for real in 3 min 36 s, and the one debt line left.
-3. `24-unit-full-suite-fresh-dlls.txt`: 6780 passed, 0 failed.
-4. `PLAY-n39-tooling-lane.md`: the page the owner starts from (regenerate it on int after the merge).
-5. `26-night-collect-page.md`: what each lane had left at 00:10, with the missing pieces named.
+2. `MERGE-COMMANDS.txt`: the merge as commands.
+3. `33-night-rehearse-0111.txt`: ten lanes merged for real in 3 min 30 s, and the one debt line left.
+4. `24-unit-full-suite-fresh-dlls.txt`: 6780 passed, 0 failed.
+5. `PLAY-n39-tooling-lane.md`: the page the owner starts from (regenerate it on int after the merge).
+6. `35-close-collect-page.md`: what each lane had left at 01:15, with the missing pieces named.
 
 ## Calls for the owner
 

@@ -212,3 +212,11 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   `flag_registry.gd`, so 36 scenarios ran: **36 passed**, 8 min 39 s (masters `32`). No digest can have moved:
   nothing under project/ differs from the base.
 - Lint at ae87cfc82: all 22 checks pass (tool tests 202 s inside it); the hook on that commit 10.0 s.
+- 01:10 commit 71125e1fa (`play.mjs --dry-run`); lint before it: all 22 checks pass, tool tests 200 s.
+- 01:11 fifth rehearsal (masters `33`), 3 min 30 s: `NEEDS --debt-reason`: 10 of 10 merge, tool tests green on
+  the merged tree, the debt is the same one line. The integration branch had moved under it (033b57087): the
+  merge has begun by hand, impact, foes and vehicles are in.
+- 01:15 status and collect (masters `34`, `35`): 8 of 10 reports committed (gfx and squad not yet), every
+  lane's `frames.json` complete, 156 takes, 887 MB. `sync --to=<int> --dry-run`: would copy. The report's
+  commands now start with that sync (step 0), since int's gates are running tonight on the old DLLs.
+- Left as it must be tonight: no other worktree and no other lane's Temp folder was written by this lane.
