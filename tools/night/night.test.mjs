@@ -239,19 +239,20 @@ test('merge --dry-run prints the order and what each step would run, names the c
   assert.match(log.lines[0], /^merge: DRY RUN into int-n3 at .*: merge -> native -> gates -> debt; lint per merge: scoped$/);
   assert.deepEqual(log.lines.slice(1, 7), ['merge:    1. n3-gfx: 1 commit(s) to merge', 'merge:         git merge --no-ff n3-gfx', 'merge:         node tools/lint/lint.mjs --no-tool-tests --scope=build/merge/scope-n3-gfx.txt',
     'merge:    2. n3-foes: 1 commit(s) to merge', 'merge:         git merge --no-ff n3-foes', 'merge:         node tools/lint/lint.mjs --no-tool-tests --scope=build/merge/scope-n3-foes.txt']);
-  for (const want of ['merge:   gates:  node tools/tests/run_tools.mjs --all', 'merge:           node tools/tests/run_unit.mjs', 'merge:           node tools/tests/run_scenarios.mjs', 'merge:   debt:   node tools/debt/debt.mjs --check',
-    'merge:           over the baseline: it STOPS and asks for --debt-reason="<why>" (none given)']) assert.ok(log.lines.includes(want), `${want}\n${log.lines.join('\n')}`);
-  assert.ok(log.lines.some((l) => /^merge: {3}native: node tools\/native\/build\.mjs --check/.test(l)));
+  for (const want of ['merge:   gates:      node tools/tests/run_tools.mjs --all', 'merge:               node tools/tests/run_unit.mjs', 'merge:               node tools/tests/run_scenarios.mjs',
+    'merge:   debt:       node tools/debt/debt.mjs --check; every rise already accepted by its lane: node tools/debt/debt.mjs --update (tightens), then a commit of baseline.json',
+    'merge:               a rise nobody accepted: it STOPS and asks for --debt-reason="<why>" (none given)']) assert.ok(log.lines.includes(want), `${want}\n${log.lines.join('\n')}`);
+  assert.ok(log.lines.some((l) => /^merge: {3}native: {5}node tools\/native\/build\.mjs --check/.test(l)));
   assert.ok(log.lines.some((l) => /project\/same\.gd/.test(l)), log.lines.join('\n'));
   assert.match(log.lines.at(-1), /a lane would STOP on a conflict \(named above\); nothing was changed$/);
   assert.equal(git(r.int, 'rev-parse', 'HEAD'), head);
   assert.equal(git(r.int, 'status', '--porcelain'), '');
   const ok = say();
   assert.equal(merge(['--night=n3', '--lanes=gfx', '--dry-run', '--debt-reason=ten lanes'], { ...ok, here: r.main }), 0);
-  assert.ok(ok.lines.includes('merge:           over the baseline: node tools/debt/debt.mjs --update --accept-regression="ten lanes", then a commit of baseline.json + accepted.jsonl'));
+  assert.ok(ok.lines.includes('merge:               a rise nobody accepted: node tools/debt/debt.mjs --update --accept-regression="ten lanes", then a commit of baseline.json + accepted.jsonl'));
   const gate = say();
   assert.equal(merge(['--night=n3', '--dry-run', '--steps=unit,debt'], { ...gate, here: r.main }), 0);
-  assert.ok(gate.lines.includes('merge:   unit:   node tools/tests/run_unit.mjs') && !gate.lines.some((l) => /git merge/.test(l)), gate.lines.join('\n'));
+  assert.ok(gate.lines.includes('merge:   unit:       node tools/tests/run_unit.mjs') && !gate.lines.some((l) => /git merge/.test(l)), gate.lines.join('\n'));
   for (const argv of [[], ['--night=n3', '--lanes=nope'], ['--night=n3', '--lanes=gfx', '--lint=maybe'], ['--night=n3', '--lanes=gfx', '--steps=export'], ['--night=n7', '--lanes=n3-gfx'], ['--night=n7']]) {
     assert.equal(merge(argv, { ...say(), here: r.main }), 2, argv.join(' '));
   }

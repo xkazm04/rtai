@@ -331,3 +331,27 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   here, half every 6 CRF: 285 s for 40 MB starts at 34), and a page still over gets EVERY clip again at one
   CRF from the size of the miss. Looked at the page in headless Chrome (build/night/look/page-top.png): the
   page-ref's layout holds without its two Google font links; at CRF 35 the hatching is soft but a fight reads.
+
+## Cycle 5 (02:37 - 02:47): the 09:30 merge, done for real on a scratch integration tree
+
+- Scratch tree: `Temp/gtai-rehearse-n39-r2` on `rehearse-n39-r2` from `int-n39`, mine, removed after (masters
+  `42`). The director's sequence, run from INSIDE that tree: `git merge --no-ff n39-tooling` by hand (int holds
+  round 1's tool, which still wants `--lanes`), then the new tool from there.
+- `merge --night=n39 --int=. --dry-run`: the order (tooling first, squad found by its branch in `n38-krump`), two
+  commands a lane, the gates, the debt step, and git merge-tree's verdict: **three conflicts, all with rivet**:
+  `fx/impact/clash_watch.gd` (impact), `souls/soul_answer.gd` (ghosts), `bosses/defence/boss_defence.gd`
+  (unify). They are the "one meaning of perfect" seam: rivet adds hook lines to files their owners also edit in
+  round 2. Written to the director at once: `gtai-n39/reports/merge-preview-0240.md`.
+- The real `--steps=merge`: six lanes merge and lint green in 72 s (the pass cache came from the tooling
+  lane, now also when the tool runs from int itself), then STOPPED at rivet on exactly the two files the dry
+  run named, with the `--resume` line. Aborted that merge in the scratch tree and went on without rivet:
+  squad, unify, vehicles in 31 s.
+- `--steps=tool-tests --resume`: the gate as a step. RED on one test, `godot.test.mjs` "removeStale only
+  deletes explicit files under <repo>/build or the temp dir": the scratch repo is itself inside the temp dir.
+  An artefact of where I rehearsed, not of the merge (green in this worktree). The rehearsal command only
+  runs the fast tier, which is why round 1 never met it.
+- `--steps=debt --resume` with NO reason went green: every lane has accepted its own lines by now (the squad
+  line too, each lane for itself, see 02:12), so the check passes and the step only tightens and commits the
+  baseline. The dry run's debt line now says both cases.
+- `--steps=unit,scenarios --resume --dry-run` prints the two commands; not run here (the director runs them
+  once on the real merge; a scratch tree has no DLLs or bake).

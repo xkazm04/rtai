@@ -133,11 +133,14 @@ export function planLines({ lanes, steps, lint, debtReason, ahead = {}, done = [
   }
   const gateLine = (g) => `node ${g[1]}${g[2].length ? ` ${g[2].join(' ')}` : ''}${was(`gate:${g[0]}`)}`;
   for (const s of steps) {
-    if (s === 'native') out.push(`  native: node tools/native/build.mjs --check; not fresh: the DLLs of a worktree that has them fresh are copied in, else node tools/native/build.mjs${was('native')}`);
-    else if (s === 'gates') GATES.forEach((g, i) => out.push(`  ${i ? '       ' : 'gates: '} ${gateLine(g)}`));
-    else if (s === 'debt') out.push(`  debt:   node tools/debt/debt.mjs --check${was('debt')}`, debtReason ? `          over the baseline: node tools/debt/debt.mjs --update --accept-regression="${debtReason}", then a commit of baseline.json + accepted.jsonl`
-      : '          over the baseline: it STOPS and asks for --debt-reason="<why>" (none given)');
-    else if (s !== 'merge') out.push(`  ${`${s}:`.padEnd(7)} ${gateLine(GATES.find((g) => g[0] === s))}`);
+    const label = (name) => `  ${`${name}:`.padEnd(11)} `;
+    const more = ' '.repeat(14);
+    if (s === 'native') out.push(`${label('native')}node tools/native/build.mjs --check; not fresh: the DLLs of a worktree that has them fresh are copied in, else node tools/native/build.mjs${was('native')}`);
+    else if (s === 'gates') GATES.forEach((g, i) => out.push(`${i ? more : label('gates')}${gateLine(g)}`));
+    else if (s === 'debt') out.push(`${label('debt')}node tools/debt/debt.mjs --check${was('debt')}; every rise already accepted by its lane: node tools/debt/debt.mjs --update (tightens), then a commit of baseline.json`,
+      debtReason ? `${more}a rise nobody accepted: node tools/debt/debt.mjs --update --accept-regression="${debtReason}", then a commit of baseline.json + accepted.jsonl`
+        : `${more}a rise nobody accepted: it STOPS and asks for --debt-reason="<why>" (none given)`);
+    else if (s !== 'merge') out.push(`${label(s)}${gateLine(GATES.find((g) => g[0] === s))}`);
   }
   out.push('  every step is recorded as it goes green: after a red one fix, commit, and run the same line with --resume; one gate alone: --steps=tool-tests | unit | scenarios');
   return out;
