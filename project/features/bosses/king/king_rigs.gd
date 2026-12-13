@@ -4,8 +4,7 @@ extends Node2D
 ## King is KingPlan (Rivet's skeleton, King's parts) at boss size: enthroned on the car in phases
 ## 1-2 (seated, facing its nose), on foot in phase 3. The gang is the robot thug's rig in the rich
 ## dress (GangPlan): two push the car, two ride its sides in phase 1, then the adds fight on foot.
-## A hit shoves the frame; the active window plays the strike; a downed add powers down on its
-## rig. Child of KingBodyView, so it draws over the car (the parent's own _draw).
+## A hit shoves, a strike plays its window, a downed add powers down. KingBodyView's child: on top.
 
 ## King's boss scale over Rivet's skeleton (target: about 1.6x Rivet's bulk; KingPlan.SIZE_K 1.3).
 const KING_SIZE_K: float = 1.55
@@ -77,6 +76,7 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 		r.visible = KingBeats.rider_on(fight, i)
 		_place(r, id, r_at, r_face, Vector2.ZERO if RIDING[i] else Vector2.INF)
 		_riders.pose(r, fight, i, r_at, out)  # n39 r2: the gang tells the car's blow
+	_riders.king_swings(fight, at)  # n39 r3: the boards stripped, King swings the swat himself
 	for f: BossFight in adds.fights if adds != null else []:
 		var g: CutRig = _rig(f.body.id, false, Ink.px(f.body.pos), f.body.facing)
 		_place(g, f.body.id, Ink.px(f.body.pos), f.body.facing, Vector2.INF)

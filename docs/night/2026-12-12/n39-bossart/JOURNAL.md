@@ -418,3 +418,51 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
 - Full lint under the governor's env: 21 of 22. The one failure is `tools/lib/snapshot.test.mjs`
   (the tooling lane's): 5 of its 8 tests fail when `GTAI_SNAPSHOT_KEEP_MIN=15` is inherited
   from the governor env, 8 of 8 pass without it. Not this lane's; noted for the tooling lane.
+
+# Round 3 (Opus, finish)
+
+## Start (13:03)
+
+- Tree clean at `ed0e7877e`; no uncommitted step to finish or revert. The cut-off session's last
+  words ("the Kronk trunk code, and look at the new King toss") were cycle r2-3's work, which
+  landed (30bc116f6, 3e2511edb, ed0e7877e). Checked on disk: every image the generator made
+  tonight (`gtai-art/n39-bossart*/out/`, 36 generated plus two derived cuts) is in a committed
+  sheet; none is generated and unwired. Images: 36 of 40.
+- Round 2's list against the journal: 1 (five duels under `--n39=on`) r2-1; 2 (one 0.6 s
+  parried read, recoil and counter poses on every boss) r2-1, r2-3, r2-5; 3 (the throne) r2-2,
+  r2-4, r2-6; 4 (King's jabs, toss / decree, Kronk's trunks, Torque's three rows, Servo's calls)
+  r2-1, r2-3, r2-5, r2-7; 5 (meter at three ticks, floors) r2-3, r2-5 as a tool, not a lint
+  check. Open: the swat was never re-measured after the chains; REPORT has a placeholder for
+  the close status. Round 3: re-measure King, film the five under `--n39=on`, fix the single
+  worst thing, close.
+
+## Cycle r3-1 (13:05-13:50): filmed the five under `--n39=on`; the swat
+
+- King meter re-run on the last tree (`build/n39/r3/poses_king`): swat against the idle car
+  0.178, unchanged by round 2's chains. The meter's cells show why: the chains are thin loops
+  lying over the car, and an outline measure counts a loop's stroke, not its area.
+- Filmed all five, `humanduel` (a person-like bot), seed 3, 1500 ticks, `--n39=on`, a strip per
+  take (`build/n39/r3/strip_*.png`), looked at every row. Krump, Servo and Kronk: every tell and
+  reel draws, nothing hidden or broken. Torque goes pale in contact cells: traced in the probe,
+  the redrawn hit sheet is the one worn (33 ticks, `art/p70/n39/`); the paleness is a contact
+  flash on BOTH fighters (Rivet whitens with him), the impact layer's, not a sheet. Kronk's rust
+  and Rivet's brown run together in a clinch (colour of Rivet / the look pass, not mine).
+- The worst thing found, King: the board riders are shaken off as the car wears (`KingBeats.
+  rider_on`, 35 % and 70 %), and the swat keeps coming. With both gone it had NO body: no rider,
+  no chain, only King's megaphone row, which is also the decree's. In this take that was three
+  of five swats.
+- Built (render only, flag): (1) the whirl is a blur: a pale gold band round the inside of the
+  loop and two fading trails behind the weight, from 0.9 m radius as it sets (was 0.5), 2.2 m up
+  (was 1.9). First pass filled the whole disc: the far rider's disc lay over King's robe as a
+  muddy smear; a band with a clear centre reads as a spinning chain. (2) `king_swings`: when no
+  rider on the boards swings, King whirls his own chain from the throne, 1.5 m out on Rivet's
+  side, a quarter bigger, at shoulder height, and lashes it round on the blow. First pass at
+  0.9 m out sat on his belt like a ring; at 1.5 m it overhangs the street and Rivet's head.
+- Filmed against the take before at the same seed (render only: positions and states equal on
+  all 1382 ticks): the first swat's tell shows two spinning rings from tick 9 where there were
+  thin lines; the stripped car's swats show King's chain whirling out at Rivet where there was
+  nothing. Meter after: swat against idle 0.18 (the blur is translucent; outlines cannot see
+  it). King's floor holds (least pair 0.20).
+- Keepers: `r3_n39_on_king_swat_whirl_blur_and_king_swings_it_himself_before_LEFT_after_RIGHT_third_speed.mp4`
+  and two same-tick stills. `king_rigs.gd` was 201 lines with the hook: the header doc rewrapped
+  to 200 rather than a debt line.

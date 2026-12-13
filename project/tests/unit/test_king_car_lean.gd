@@ -143,3 +143,46 @@ func test_the_swat_has_a_weapon_the_board_riders_whirl_their_chains() -> void:
 	tells.pose(rig, f, 0, at, Vector2.RIGHT)
 	tells.pose(rig, f, 2, at, Vector2.RIGHT)
 	assert_eq(tells.swings(), 0, "flag off: nothing drawn")
+
+
+func test_the_swat_whirl_is_most_of_a_metre_as_it_sets_and_grows_to_the_lock() -> void:
+	var f: BossFight = _fight()
+	@warning_ignore("return_value_discarded")
+	_lean(f, &"board_swat", BossFight.State.WINDUP, 9)
+	var early: float = KingRiderTells.whirl_m(f)
+	assert_gt(early, 1.0, "at tick 9 the loop is two metres across over the rider's head")
+	f.t = f.attack.windup
+	assert_almost_eq(KingRiderTells.whirl_m(f), KingRiderTells.WHIRL_M.y, 0.01, "full at the lock")
+	assert_gt(KingRiderTells.whirl_m(f), early)
+
+
+func test_with_the_boards_stripped_king_swings_the_swat_himself() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	var rig: CutRig = autofree(CutRig.new())
+	add_child(rig)
+	rig.setup(GangPlan.build(), RigVariant.rivet())
+	var tells: KingRiderTells = autofree(KingRiderTells.new())
+	var king_at: Vector2 = Vector2(300, 200)
+	@warning_ignore("return_value_discarded")
+	_lean(f, &"board_swat", BossFight.State.WINDUP, 12)
+	tells.pose(rig, f, 0, Vector2(100, 50), Vector2.RIGHT)  # a pusher: no chain
+	tells.king_swings(f, king_at)
+	assert_eq(tells.swings(), 1, "no rider on the boards: King's own chain")
+	assert_true(tells.by_king())
+	tells.pose(rig, f, 0, Vector2(100, 50), Vector2.RIGHT)
+	tells.pose(rig, f, 2, Vector2(100, 50), Vector2.RIGHT)  # a rider on the boards swings
+	tells.king_swings(f, king_at)
+	assert_eq(tells.swings(), 1, "a rider left: his chain, not King's")
+	assert_false(tells.by_king())
+	@warning_ignore("return_value_discarded")
+	_lean(f, &"car_spin", BossFight.State.WINDUP, 12)
+	tells.pose(rig, f, 0, Vector2(100, 50), Vector2.RIGHT)
+	tells.king_swings(f, king_at)
+	assert_eq(tells.swings(), 0, "another blow: no chain")
+	BossPoseFlag.forced = 0
+	@warning_ignore("return_value_discarded")
+	_lean(f, &"board_swat", BossFight.State.WINDUP, 12)
+	tells.pose(rig, f, 0, Vector2(100, 50), Vector2.RIGHT)
+	tells.king_swings(f, king_at)
+	assert_eq(tells.swings(), 0, "flag off: nothing")
