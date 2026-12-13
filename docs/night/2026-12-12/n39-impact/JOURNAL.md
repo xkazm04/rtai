@@ -576,3 +576,15 @@ the size), the answer on Kronk unfilmed.
 - Amber still: `r4_one_amber_fire_vs_vermilion.png`: the old vermilion car fire against a vermilion aim line
   and ring (they merge), the amber one against the same (it reads apart), and the crash reel's burning car
   with `--cars-n39=off` (amber now; the ink rim holds on the pale pavement).
+
+## R4 cycle 3 (19:45-20:30): Kronk's answer on film, and the close
+
+- Kronk, duel bot, 1800 ticks, 48 px/m, `--n39=on --warm-kills=on`, with the ghosts lane's one-ring file
+  (`f52b641b5`) applied for this take only (reverted after): perfect 112/187/454/791/1254/1418, answer 458 and
+  1258, break_boss 704, 0 script errors. The answer reads (a heavier cream burst with plates on his chest
+  four ticks after the flare), but he stands right behind Rivet, so it lands over Rivet's own body. Two teal
+  rings still come on the perfect beat: Rivet's closing "paid" ring and a dashed ring at Kronk's feet (a
+  different souls view). Masters: `r4_kronk_perfect_answer_halfspeed.mp4`, `r4_kronk_perfect_and_answer_stills.png`.
+- Close: lint 23/23; `run_unit --changed=int-n39` 7359 passed, 0 failed, 2 skipped (it reached the whole
+  suite through the flag table); `run_scenarios --changed=int-n39` 71 passed, no digest moved. Takes,
+  frame dumps and staged copies deleted. REPORT has a `## Round 4` section; frames.json has round 4 on top.
