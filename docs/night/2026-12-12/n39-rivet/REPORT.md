@@ -141,7 +141,7 @@ Round 2:
 - `41c5d8abf` a roll pushes off with a puff and lands low in its own dust
 - `f7f828567` his claw chain keeps its strike cell from one swing to the next
 - `1eb7fcfef` tests that every lane hears the same perfect parry
-- (last) the deflect is drawn over the flares that answer it
+- `2c96bdb87` the deflect is drawn over the flares that answer it
 
 Round 1: `64e7d44c6` parry, perfect parry and answer on his body; `d92a6a41c` hurt and block
 weights, the frame grabber; `64db134a9` attack out of a held block; `759f938dd` his weight, a

@@ -459,7 +459,7 @@ Gates for this commit (03:01 - 03:16, no edits meanwhile): `run_unit --changed` 
   gauntlet (legacy controls; `--stance` with the duel style), the arena with Servo and with
   Torque, the melee yard: all exit 0, SCRIPT ERROR 0.
 
-## R2 cycle 7 (03:36 - 04:05): the fall on film, masters, and what the whiff line costs
+## R2 cycle 7 (03:36 - 03:56): the fall on film, masters, and what the whiff line costs
 
 - Staged takes (the frame grabber's `GTAI_GRAB_HIT`: the tool deals the blow, the game reacts),
   off | on in the arena:
@@ -489,7 +489,7 @@ Gates for this commit (03:01 - 03:16, no edits meanwhile): `run_unit --changed` 
   guard sheet, the farm table. The three round-1 clips that showed the guard rows at the wrong
   x1.5 were removed.
 
-## R2 cycle 8 (04:05 - 04:20): the roll's ends
+## R2 cycle 8 (03:56 - 04:02): the roll's ends
 
 - The roll's landing was the faint one of round 1 (16 % low under a figure that is already
   firing). Now 24 % low and 9 % wide for the same 8 ticks, and his boots answer: a puff behind
@@ -530,7 +530,7 @@ Then `test_perfect_consumers` (4 tests: the impact layer hears a perfect parry w
 without a duel and never twice, a late parry stays plain, the souls and the squad see a timed
 parry): green. REPORT.md is the night's one report.
 
-## R2 cycle 10 (04:42 - 05:00): the street pitch, and a clinch
+## R2 cycle 10 (04:42 - 04:50): the street pitch, and a clinch
 
 - The street pitch's hit cell, staged in the melee yard (22 hp from his right while he stood
   with his back to the camera): the cell that faces the blow, thrown left, the flare on the
@@ -546,3 +546,17 @@ parry): green. REPORT.md is the night's one report.
   layer) still sits on his legs; the impact lane's switch to the small star is its round-2
   work. Checked against Kronk (t418-419): the deflect in front, the souls' ring passing behind
   him, nothing else changed.
+
+# Round 3 (Opus, finish)
+
+Started 13:04. The tree held two uncommitted edits: the journal's corrected cycle times and the
+report's hash for `2c96bdb87`. The pose fit for the fall and the staged-hit tool named as the
+cut-off step are already in `fef658b69` (`player_guard_pose.gd`, `frame_grab.gd`). Committed
+the two edits as they were.
+
+Round-2 list against the journal: 1 done (R2 cycles 1, 5, 10; counter stance staged on film);
+2 done (`259c80e06`, `1eb7fcfef`); 3 done (`259c80e06`, `00b99049d`, the farm table); 4 done
+(3 of 12 images: deflect, directional hit, two fall cells per pitch); 5 partly: the claw chain
+(`f7f828567`), the p55 guard scale (x1.15, `00b99049d`), lean and skid (round 1-2) are done.
+Open: blades and guns under the beats (never judged; the rows draw bare claws), a footfall bob
+(not built), the skid on film. Those three, in that order.
