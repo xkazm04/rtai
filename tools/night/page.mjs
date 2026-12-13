@@ -207,6 +207,8 @@ export async function main(argv, { out = console.log, err = console.error, here 
   const problems = [...enc.failed, ...outside.map((u) => `the page would fetch ${u}`), ...(bytes > capMb * 1048576 ? [`${(bytes / 1048576).toFixed(1)} MB is over the ${capMb} MB cap`] : [])];
   for (const pr of problems) err(`page: ${pr}`);
   for (const l of page.lanes) if (!f.from && l.problems?.length) err(`page: note: ${l.id}: ${l.problems.join('; ')}`);
+  // Where a person's pass is needed most: one line a lane with what each part was drafted from.
+  if (!f.from) for (const l of page.lanes) err(`page: draft ${l.id.padEnd(9)} verdict <- ${l.sources?.verdict ?? 'NOTHING'}; gets (${l.got?.length ?? 0}) <- ${l.sources?.got ?? 'NOTHING'}; weak (${l.weak?.length ?? 0}) <- ${l.sources?.weak ?? 'NOTHING'}; ${l.calls?.length ?? 0} call(s); ${l.media?.length ?? 0} media`);
   out(`page: ${problems.length ? 'FAIL' : 'OK'}: ${page.night}: ${page.lanes.length} lane card(s), ${page.lanes.reduce((a, l) => a + (l.calls?.length ?? 0), 0)} call(s), `
     + `${f['no-media'] ? 'no media (--no-media)' : `${count('video')} clip(s) and ${count('img')} still(s)`}, ${(bytes / 1048576).toFixed(1)} MB of ${capMb}, ${outside.length} outside request(s)`
     + `${empty.length ? `; no text drafted for: ${empty.join(', ')}` : ''}; ${join(outDir, 'index.html')}`
