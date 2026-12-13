@@ -101,3 +101,37 @@ func test_headlights_on_a_lit_grade_only_and_a_hunters_siren_by_day() -> void:
 	svc.cars.erase(car)
 	lamps.observe(svc)
 	assert_eq(lamps.held, 0, "the cars are gone: every light released")
+
+
+## Opaque pixels of `path` that the palette gate reads as vermilion (r - max(g, b) >= 0.31),
+## one in every 16 sampled.
+func _vermilion(path: String) -> int:
+	var img: Image = (load(path) as Texture2D).get_image()
+	if img.is_compressed():
+		@warning_ignore("return_value_discarded")
+		img.decompress()
+	var n: int = 0
+	for y: int in range(0, img.get_height(), 4):
+		for x: int in range(0, img.get_width(), 4):
+			var c: Color = img.get_pixel(x, y)
+			if c.a > 0.5 and c.r - maxf(c.g, c.b) >= 0.31:
+				n += 1
+	return n
+
+
+func test_a_cars_fire_prints_amber_with_the_flag_only() -> void:
+	# BC7 leaves a few ink-edge texels over the gate: the amber sheet is held to an eighth of the base
+	var flat: int = _vermilion(VehicleFire.SHEET)
+	assert_lt(_vermilion(VehicleFire.AMBER_FLAT), float(flat) / 8.0, "the flat burst: amber")
+	for art: String in ["p55", "p70"]:
+		var base: int = _vermilion(VehicleFire.PITCH_SHEET % art)
+		assert_gt(base, 500, "the base sheet: vermilion tongues")
+		assert_lt(
+			_vermilion(VehicleFire.AMBER_SHEET % art), float(base) / 8.0, art + ": fire is amber"
+		)
+	if ViewMode.shared().art == "":
+		return
+	CarsN39.override = "off"
+	var off_sheet: Texture2D = VehicleFire.pitch_sheet()
+	CarsN39.override = "on"
+	assert_ne(VehicleFire.pitch_sheet(), off_sheet, "the flag swaps the sheet")

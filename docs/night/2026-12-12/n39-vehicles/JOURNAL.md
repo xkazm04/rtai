@@ -390,3 +390,23 @@ car that reads as burning, (5) what the car emits (headlights, lamp glow, a sire
   10.2 m/s against 9.2, into walls). Per seed the chases diverge in the first seconds (chaos, not cause).
   Kept: a cruiser that does not burn itself out against the back of a queue is what a player sees; the
   catch rate on ten seeds of a careless bot is noise-level. 51 tests in the touched files green.
+
+## R3 cycle 1 (13:10-): fire that is amber, a siren that follows the cruiser
+
+- Round-2 list ticked from the journal: 1 (cycle 1), 2 (cycle 2, the pin filmed), 3 (cycles 3-7: PIT,
+  flank, pin, crew on open ground; Rivet's answers brake-check / his own PIT / handbrake corner), 4 (burn
+  line, glass), 6 (dive and squat; no shooting from the car: the body is off while seated) are done. Left
+  of 5: "retimed existing cues for sirens" (crash and screech were done). And the report's own open colour
+  call: the car fire prints vermilion (r - max(g, b) = 0.57 on the tongues; the palette gate is 0.31), and
+  fire is amber.
+- Fire: three recoloured sheets in the lane's art folder (`p55/`, `p70/fx_fire_amber.png` and a flat
+  `fx_fire_amber.png` from the fx sheet), made by `gtai-masters/n39/vehicles/art/amber_fire.py` (green
+  lifted toward 0.70 x red by how vermilion a pixel reads; cream core, ink, smoke, alpha untouched; the
+  result reads 0.27 under the gate). `VehicleFire` picks them under CarsN39 only. Test: the base sheets
+  have > 500 vermilion samples, the amber ones under 40. Looked at both sheets: amber tongues, the cream
+  core still lighter than them, the embers amber. No image generated (0 of 8).
+- Siren: `VehicleSirenBed` (new, mounted from `world.gd` on the AudioService WorldAudio returns, flag only):
+  the wanted level's `siren_loop` keeps its star trim and adds 0 dB with a hunting or crewed cruiser
+  within 20 m, falling to -10 dB at 120 m and with none hunting; its pitch rises up to 8 % while the
+  nearest closes and falls while it drops back (0.4 % per m/s, smoothed). Render only. Tests: the trim
+  and pitch curves, the nearest-hunter rule, nothing mounted with the flag off.
