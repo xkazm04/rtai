@@ -142,14 +142,15 @@ them: they are in `roster_exclude` and `in_pipeline`.
 
 ## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\foes\`, best first)
 
-All filmed on `425f2b6d2`, one commit before the freeze fix. In the contact sheets I looked at
-(every per-kind take and the mixed fight) no kind stands frozen.
+The per-kind takes and the wave 4 pair were filmed on `425f2b6d2`, one commit before the freeze
+fix; the mixed fight on the final code. In the contact sheets I looked at (every per-kind take and
+the mixed fight) no kind stands frozen.
 
 1. `pouncer_parry.mp4`: fold, glint, leap, parry, thrown back, killed (9 s).
 2. `winch_dodge_punish.mp4`: arm back, hook thrown past Rivet, shot while it reels the cable in.
 3. `lobber_parry_back.mp4`: a canister batted back onto the lobber.
-4. `mixed_three_kinds.mp4`: the game's bot against all three and three cops (28 s; it loses 22 hp
-   and is on the hook for 1 s).
+4. `mixed_three_kinds.mp4`: the game's bot against all three and three cops (28 s, filmed on the
+   final code; it takes 3 hits for 3.6 hp and kills all three by 21 s).
 5. `wave4_before.mp4` | `wave4_after.mp4`: the same seed and bot, flag off | on.
 6. `winch_ignored.mp4`: what ignoring it costs. Then `pouncer_dodge_punish`, `winch_parry`,
    `lobber_leave_punish`, and `still_three_kinds_poses.png` for the cards.
