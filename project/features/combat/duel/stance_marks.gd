@@ -169,7 +169,7 @@ func _px(at: Vector2, off: Vector2) -> Vector2:
 
 func _on_parried(foe: Fighter) -> void:
 	var r: Fighter = arena.rivet
-	_burst(r.pos + r.pos.direction_to(foe.pos) * (r.radius_m + 0.2), 0.9, false)
+	_burst(r.pos + r.pos.direction_to(foe.pos) * (r.radius_m + 0.2), ImpactFlag.star(0.9), false)
 	_feel(&"stance_parry", &"melee_heavy", foe.pos)
 
 

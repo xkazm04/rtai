@@ -44,7 +44,8 @@ func test_a_parry_without_an_earned_opening_is_plain() -> void:
 	var w: ClashWatch = _watch(arena)
 	arena.duel.parried.emit(Vector2(1.0, 0.0), Vector2.RIGHT)
 	assert_eq(_seen, [ClashWatch.PARRY] as Array[StringName])
-	assert_null(w.defence())
+	assert_null(PerfectRead.defence(arena))
+	assert_not_null(w)
 
 
 func test_a_parry_that_earned_an_opening_is_perfect_once() -> void:
@@ -52,7 +53,10 @@ func test_a_parry_that_earned_an_opening_is_perfect_once() -> void:
 	var d: BossDefence = _defence(arena)
 	var w: ClashWatch = _watch(arena)
 	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
-	assert_eq(w.defence(), d)
+	foe.kind = Fighter.Kind.BOSS
+	foe.brain_owned = true
+	assert_eq(PerfectRead.defence(arena), d)
+	assert_not_null(w)
 	d.earned = 40
 	arena.duel.stance.tally.parried.emit(foe)  # BossStance tells the tally first
 	arena.duel.parried.emit(Vector2(1.0, 0.0), Vector2.RIGHT)
@@ -83,6 +87,7 @@ func test_the_counter_strike_points_from_rivet_to_the_struck() -> void:
 	@warning_ignore("return_value_discarded")
 	w.clashed.connect(func(_k: StringName, _at: Vector2, dir: Vector2) -> void: got.append(dir))
 	foe.kind = Fighter.Kind.BOSS
+	foe.brain_owned = true
 	arena.duel.stance.tally.finished.emit(foe, foe.pos)
 	assert_eq(_seen, [ClashWatch.RIPOSTE] as Array[StringName])
 	assert_almost_eq(got[0].x, 1.0, 0.001)
@@ -116,10 +121,11 @@ func test_the_layer_answers_with_a_burst_a_held_frame_and_the_cues() -> void:
 	assert_eq(fx.answered[ClashWatch.PERFECT], 1)
 	assert_eq(fx.cam().kicks, 1)
 	assert_almost_eq(clock.held(), row.stop_ticks * SimClock.TICK_DT, 1e-6, "the held frame")
-	assert_eq(played, row.cues)
+	assert_eq(played, [row.cues[0]] as Array[StringName], "the low layer waits for the release")
 	arena.tick = 55  # the counter lands inside the camera's stop cooldown: it still holds
 	clock.hold(0.0)
 	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(2.0, 0.0), 300.0)
+	boss.brain_owned = true
 	arena.duel.stance.tally.finished.emit(boss, boss.pos)
 	assert_eq(fx.answered[ClashWatch.RIPOSTE], 1)
 	assert_gt(clock.held(), 0.0)

@@ -1,0 +1,139 @@
+{
+  "$defs": {
+    "beat": {
+      "additionalProperties": false,
+      "properties": {
+        "along_m": {
+          "maximum": 2,
+          "minimum": -2,
+          "type": "number"
+        },
+        "at_ticks": {
+          "maximum": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "row": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "side_m": {
+          "maximum": 2,
+          "minimum": -2,
+          "type": "number"
+        }
+      },
+      "required": [
+        "along_m",
+        "at_ticks",
+        "row",
+        "side_m"
+      ],
+      "type": "object"
+    },
+    "row": {
+      "additionalProperties": false,
+      "properties": {
+        "beats": {
+          "items": {
+            "$ref": "#/$defs/beat"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "beats",
+        "doc",
+        "id"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "gtai.fx_wreck_beats/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "max_due": {
+      "maximum": 200,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "rows": {
+      "additionalProperties": {
+        "$ref": "#/$defs/row"
+      },
+      "type": "object"
+    },
+    "rubble": {
+      "additionalProperties": false,
+      "properties": {
+        "delay_ticks": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "min_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "row": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "delay_ticks",
+        "max_m",
+        "min_m",
+        "row"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.fx_wreck_beats/1"
+    },
+    "skip": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "skip_kinds": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "doc",
+    "max_due",
+    "rows",
+    "rubble",
+    "schema",
+    "skip",
+    "skip_kinds"
+  ],
+  "title": "gtai.fx_wreck_beats/1",
+  "type": "object"
+}

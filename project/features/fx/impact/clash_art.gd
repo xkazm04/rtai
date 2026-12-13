@@ -26,6 +26,13 @@ static func draw(ci: CanvasItem, b: ClashBurst, px: float, tick: int) -> void:
 		_flare(ci, b, px, float(age) / b.row.flash_ticks)
 
 
+## Resting plating lies on the street: over the bodies' cast shadows, under every body (on film
+## the pieces of a long duel were drawn on top of the boss and of Rivet as they walked over them).
+static func under_bodies(ground: Node2D) -> void:
+	ground.z_as_relative = false
+	ground.z_index = RenderLayers.z(&"actors") - 1 + RigDepthSort.ground_dz()
+
+
 ## One flat shape of three or four corners (no triangulation, no antialiasing: a frame can hold
 ## hundreds; draw_colored_polygon and an antialiased polyline cost 5 ms for 28 bursts).
 static func shape(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:
@@ -82,12 +89,18 @@ static func _sparks(ci: CanvasItem, b: ClashBurst, px: float, age: int) -> void:
 
 
 ## An ink ring leaving the contact on the ground: it thins to nothing instead of fading (a faded
-## cream over ink reads as a grey smear on the asphalt).
+## cream over ink reads as a grey smear on the asphalt). A row with ring_arc under a whole turn
+## draws only the front that leaves along the blow, and only for a contact moved to the body's
+## far side (the attacker is next to it: a whole ring there circled Rivet and read as his).
 static func _ring(ci: CanvasItem, b: ClashBurst, px: float, t: float) -> void:
 	var r: float = b.row.ring_m * px * (0.3 + 0.7 * (1.0 - pow(1.0 - t, 3.0)))
 	var w: float = 4.5 * (1.0 - t)
-	ci.draw_arc(b.ground * px, r, 0.0, TAU, 40, ink, w + 3.0 * (1.0 - t * t))
-	ci.draw_arc(b.ground * px, r, 0.0, TAU, 40, cream, w)
+	var arc: float = b.row.ring_arc if b.shift != Vector2.ZERO else TAU
+	var from: float = b.shift.angle() - arc * 0.5
+	var to: float = from + arc
+	var steps: int = maxi(roundi(40.0 * arc / TAU), 6)
+	ci.draw_arc(b.ground * px, r, from, to, steps, ink, w + 3.0 * (1.0 - t * t))
+	ci.draw_arc(b.ground * px, r, from, to, steps, cream, w)
 
 
 ## Focus lines: wedges pointing at the contact from outside the bodies (LINE_IN_M and out), for
@@ -115,7 +128,7 @@ static func chips(ci: CanvasItem, b: ClashBurst, px: float, age: int) -> void:
 	for i: int in b.row.chips:
 		var c: Vector4 = b.chip(i, age)
 		var mid: Vector2 = Vector2(c.x, c.y - c.z) * px
-		var size: float = (0.16 + 0.18 * b.rnd(i, 12)) * px
+		var size: float = (0.16 + 0.18 * b.rnd(i, 12)) * px * b.row.chip_size_k
 		var squash: Vector2 = Vector2(1.0, 0.62 + 0.3 * b.rnd(i, 14))
 		var pts: PackedVector2Array = PackedVector2Array()
 		for corner: int in 4:

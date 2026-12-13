@@ -15,6 +15,9 @@ var tick: int
 var key: int
 ## The struck robot while the burst is seated on its drawn plate (HitSpray), else null.
 var follow: Fighter = null
+## The contact's shift to the far side of the struck body (m; the row's far_m along the way from
+## the attacker): in the tilted view a body struck from the south stands behind Rivet's card.
+var shift: Vector2 = Vector2.ZERO
 var _way: PackedVector2Array = PackedVector2Array()
 var _speed: PackedFloat32Array = PackedFloat32Array()
 var _life: PackedFloat32Array = PackedFloat32Array()
@@ -34,8 +37,8 @@ static func make(p_row: ImpactTable.Row, p_at: Vector2, p_dir: Vector2, p_tick: 
 
 ## Moves the contact to `chest` (m): the plate as drawn this frame (the row's lift is in it).
 func seat(chest: Vector2) -> void:
-	at = chest
-	ground = chest + Vector2(0.0, row.lift_m)
+	at = chest + shift
+	ground = at + Vector2(0.0, row.lift_m)
 
 
 ## A repeatable draw in 0..1 for piece `i` of this burst (`salt` picks the property).
@@ -97,3 +100,18 @@ func chips_moving(age: int, fade: int) -> bool:
 
 func done(age: int) -> bool:
 	return age > maxi(row.live_ticks(), row.chip_stay_ticks if row.chips > 0 else 0)
+
+
+## More bursts than `keep`, or more chips on the ground than `chip_cap`: the oldest go first
+## (never the newest, never a burst without chips for the chips' sake). True when chips left.
+static func trim(bursts: Array[ClashBurst], keep: int, chip_cap: int) -> bool:
+	while bursts.size() > keep:
+		bursts.remove_at(0)
+	var chips: int = 0
+	var cut: bool = false
+	for i: int in range(bursts.size() - 1, -1, -1):
+		chips += bursts[i].row.chips
+		if chips > chip_cap and bursts[i].row.chips > 0 and i < bursts.size() - 1:
+			bursts.remove_at(i)
+			cut = true
+	return cut

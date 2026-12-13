@@ -1,16 +1,13 @@
 class_name ImpactFx
 extends Node2D
-## n39 impact (--impact, --n39): the layer that answers a contact where it happened. Earned ones:
-## a perfect parry, a perfect roll, the counter-strike they open (ClashWatch names them). Plain
-## ones: a hit that costs a robot or Rivet hp (HitSpray). fx_impact.json says what each gives.
-## Drawn over the fight in the fx view's space; the camera's kick, shake and held frame go through
-## FeelCam. View only: made by the view, never read by the sim, and a held frame is SimClock.hold
-## (wall time; every tick is unchanged).
+## n39 impact (--impact, --n39): the layer that answers a contact where it happened. Earned ones
+## (ClashWatch): a perfect parry or roll, the answer and the counter-strike they open. Plain ones
+## (HitSpray): a hit that costs a robot or Rivet hp. A wreck's second after the kill (WreckBeats).
+## fx_impact.json says what each gives. Drawn over the fight in the fx view's space; the held
+## frame is HeldFrame's. View only: never read by the sim (SimClock.hold is wall time).
 
 ## Live bursts at most (a gatling on a crowd of robots).
 const KEEP: int = 28
-
-const SEAT_TICKS: int = 2
 const DRIP_TICKS: int = 7
 const NODE: StringName = &"ImpactFx"
 const CAM_KEY: StringName = &"impact_feel_cam"
@@ -19,14 +16,18 @@ var arena: CombatArena
 var table: ImpactTable
 var watch: ClashWatch
 var spray: HitSpray
+var wrecks: WreckBeats
 ## The canvas's px per metre.
 var px: float = 48.0
 var bursts: Array[ClashBurst] = []
-## The plating on the ground: its own canvas item, drawn under the live marks and redrawn only
-## while a chip flies or fades (resting chips cost nothing a frame).
+## The plating on the ground: its own item under the bodies, redrawn only while a chip moves.
 var ground: Node2D = Node2D.new()
 ## Evidence: contacts answered since the mount, by kind.
 var answered: Dictionary[StringName, int] = {}
+## The held frame's one owner (two contacts landing together, the street's budget).
+var frame: HeldFrame = HeldFrame.new()
+var sound: ImpactSound = ImpactSound.new()
+var meter: ImpactMeter = ImpactMeter.new()
 var _was_live: bool = false
 var _chips_dirty: bool = false
 var _drip_tick: int = -1
@@ -66,17 +67,24 @@ static func attach(host: Node, p_arena: CombatArena, p_px: float) -> ImpactFx:
 	fx.watch = ClashWatch.new(p_arena)
 	fx.use_parent_material = true
 	@warning_ignore("return_value_discarded")
-	fx.watch.clashed.connect(fx.land)
+	fx.watch.clashed.connect(fx._on_clashed)
 	fx.spray = HitSpray.attach(p_arena, fx.table)
 	@warning_ignore("return_value_discarded")
 	fx.spray.sprayed.connect(fx._on_sprayed)
+	fx.wrecks = WreckBeats.attach(p_arena, WreckTable.shipped())
+	@warning_ignore("return_value_discarded")
+	fx.wrecks.beat.connect(fx._on_wreck)
 	fx.ground.use_parent_material = true
-	fx.ground.show_behind_parent = true
+	ClashArt.under_bodies(fx.ground)
 	@warning_ignore("return_value_discarded")
 	fx.ground.draw.connect(fx._draw_ground)
 	fx.add_child(fx.ground)
 	host.add_child(fx)
 	return fx
+
+
+func _exit_tree() -> void:
+	meter.report(self)
 
 
 func cam() -> FeelCam:
@@ -87,11 +95,14 @@ func cam() -> FeelCam:
 
 
 func _process(_delta: float) -> void:
+	meter.frame()
 	LiveInput.latch_latest()  # a tap made inside a held frame reaches the sim when it ends
 	watch.bind()
 	spray.body.find(get_parent())
 	var now: int = arena.tick
 	_drip(now)
+	wrecks.step(now)
+	sound.step(arena)
 	var live: bool = false
 	var chips: bool = false
 	for b: ClashBurst in bursts:
@@ -103,37 +114,55 @@ func _process(_delta: float) -> void:
 		ground.queue_redraw()
 	_was_live = live
 	_chips_dirty = false
+	meter.close()
 
 
 func _draw() -> void:
+	meter.open()
 	var now: int = arena.tick
 	for i: int in range(bursts.size() - 1, -1, -1):
 		if bursts[i].done(now - bursts[i].tick):
 			bursts.remove_at(i)
 			_chips_dirty = true
 	for b: ClashBurst in bursts:
-		_seat(b, now - b.tick)
+		spray.seat(b, now - b.tick)
 		ClashArt.draw(self, b, px, now)
+	meter.close()
 
 
 func _draw_ground() -> void:
+	meter.open()
 	for b: ClashBurst in bursts:
 		ClashArt.chips(ground, b, px, arena.tick - b.tick)
+	meter.close()
 
 
-## One contact of `kind` at `at` (m) along `dir`: the burst, the camera, the sound.
-func land(kind: StringName, at: Vector2, dir: Vector2) -> void:
-	var row: ImpactTable.Row = table.rows.get(kind)
-	if row == null:
-		return
-	answered[kind] = answered.get(kind, 0) + 1
-	bursts.append(ClashBurst.make(row, at, dir, arena.tick))
-	_trim()
-	_feel(row, dir)
+## One contact of `kind` at `at` (m) along `dir`: the burst, the camera, the sound. `away` (unit,
+## or zero) is the way from the attacker through the struck body: the row's far_m moves the
+## contact that far, to the body's far side.
+func land(kind: StringName, at: Vector2, dir: Vector2, away: Vector2 = Vector2.ZERO) -> void:
 	@warning_ignore("return_value_discarded")
-	ImpactSound.play(arena, row.cues, at)
+	place(kind, at, dir, away)
+
+
+## land(), handing back the burst (null when the row is unknown or the frame has a heavier owner).
+func place(kind: StringName, at: Vector2, dir: Vector2, away: Vector2) -> ClashBurst:
+	var row: ImpactTable.Row = table.rows.get(kind)
+	if row == null or not frame.owns(row, arena.tick, bursts):
+		return null
+	answered[kind] = answered.get(kind, 0) + 1
+	var far: Vector2 = away * row.far_m
+	bursts.append(ClashBurst.make(row, at + far, dir, arena.tick))
+	bursts[-1].shift = far
+	frame.take(bursts[-1], arena.tick)
+	_chips_dirty = ClashBurst.trim(bursts, KEEP, table.chip_cap) or _chips_dirty
+	@warning_ignore("return_value_discarded")
+	frame.feel(cam(), row, dir, arena.tick)
+	@warning_ignore("return_value_discarded")
+	sound.play(arena, row, at)
 	_chips_dirty = true
 	queue_redraw()
+	return bursts[-1]
 
 
 ## While a perfect answer's opening lasts the opened foe shorts out: a few sparks off his chest
@@ -143,48 +172,29 @@ func _drip(now: int) -> void:
 		return
 	_drip_tick = now
 	var foe: Fighter = watch.open_foe()
-	if foe != null:
-		land(ClashWatch.OPENING, ClashWatch.chest(foe), Vector2.UP.rotated(sin(now * 1.7) * 0.6))
+	if foe != null and HitSpray.robot(foe):  # a human held open does not spark
+		land(ClashWatch.OPENING, ClashKind.chest(foe), Vector2.UP.rotated(sin(now * 1.7) * 0.6))
+
+
+## An earned contact (ClashWatch): its direction is the way from Rivet through it. A parry's
+## flare goes to the edge of his card toward the attacker; its ring stays at his guard.
+func _on_clashed(kind: StringName, at: Vector2, dir: Vector2) -> void:
+	var b: ClashBurst = place(watch.sized(kind), at, dir, dir)
+	if b != null and RivetCard.at_guard(kind):
+		b.at = RivetCard.guard_edge(arena.rivet, dir, ClashKind.boss_of(arena) != null)
+
+
+## A wreck's beat lands unless it would be drawn on Rivet's card (he is standing on the wreck).
+func _on_wreck(kind: StringName, at: Vector2, dir: Vector2) -> void:
+	var row: ImpactTable.Row = table.rows.get(kind)
+	if row != null and not RivetCard.on_rivet(arena.rivet, at - Vector2(0.0, row.lift_m)):
+		land(kind, at, dir)
 
 
 func _on_sprayed(kind: StringName, at: Vector2, dir: Vector2) -> void:
-	var before: int = answered.get(kind, 0)
-	land(kind, at, dir)
-	if answered.get(kind, 0) > before and not bursts.is_empty():
-		bursts[-1].follow = spray.struck
-
-
-## A live contact can shove the chassis before its next draw (TypeSparks.follow_plate): for its
-## first SEAT_TICKS a spray sits on the plate of the card on screen, then its sparks leave it.
-func _seat(b: ClashBurst, age: int) -> void:
-	if b.follow == null or age > SEAT_TICKS:
-		b.follow = null
-		return
-	var plate: Vector3 = spray.body.plate(b.follow)
-	if plate.z > 0.0:
-		b.seat(Vector2(plate.x, plate.y))
-
-
-## Chips on the ground past the table's cap, or more bursts than KEEP: the oldest go first.
-func _trim() -> void:
-	while bursts.size() > KEEP:
-		bursts.remove_at(0)
-	var chips: int = 0
-	for i: int in range(bursts.size() - 1, -1, -1):
-		chips += bursts[i].row.chips
-		if chips > table.chip_cap and bursts[i].row.chips > 0 and i < bursts.size() - 1:
-			bursts.remove_at(i)
-			_chips_dirty = true
-
-
-## The camera's answer: the row's hit_feel class (kick, shake, stop), then the held frame topped
-## up to stop_ticks whatever the stop cooldown and the per-second cap said: an earned beat is rare
-## by design and its reward must be felt. SimClock.hold keeps the longer hold: it never adds up.
-func _feel(row: ImpactTable.Row, dir: Vector2) -> void:
-	var c: FeelCam = cam()
-	if c == null or row.feel_class == &"":
-		return
-	@warning_ignore("return_value_discarded")
-	c.hit(&"", row.feel_class, dir, false, arena.tick)
-	if c.feel.enabled and not c.reduced_motion and c.clock != null and row.stop_ticks > 0:
-		c.clock.hold(row.stop_ticks * SimClock.TICK_DT)
+	if watch.answers(spray.struck):  # the first hit in the window a perfect answer earned
+		kind = ClashWatch.ANSWER
+		at = ClashKind.chest(spray.struck)  # a big boss's chest, not his feet
+	var b: ClashBurst = place(kind, at, dir, spray.away)
+	if b != null:
+		b.follow = spray.struck

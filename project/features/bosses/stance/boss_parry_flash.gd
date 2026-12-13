@@ -36,7 +36,7 @@ func _draw() -> void:
 	var at: Vector2 = stance.parry_at * px
 	var grow: float = 1.0 - pow(1.0 - k, 3.0)
 	var r: float = REACH_M * px * (0.35 + 0.65 * grow)
-	if stance.defence != null and not perfect(stance):
+	if (stance.defence != null and not perfect(stance)) or ImpactFlag.small_star():
 		r *= 0.45
 	var fade: float = 1.0 - k * k
 	draw_arc(at, r * 1.25, 0.0, TAU, 40, Color(_ink, fade), 12.0 * (1.0 - k) + 3.0, true)
