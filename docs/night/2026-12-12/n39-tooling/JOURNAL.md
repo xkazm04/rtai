@@ -468,3 +468,9 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   the report (the numbers are still worth a look side by side), with that warning in its header. Changed: only
   a median that doubles and gains 3 ms is called dearer. Not claimed anywhere: that the night costs frames, or
   that it does not. A real answer is min-of-k on a quiet machine.
+- 04:05 six off/on pairs in all (the same two cases, 600 frames, windowed, interleaved over 15 minutes), CPU
+  median of a frame in ms: gauntlet off 8.5 8.8 7.1 7.3 8.6 12.0, on 12.4 6.3 8.2 5.9 7.8 7.7 (medians 8.6 and
+  7.8, minima 7.1 and 5.9); King off 8.6 9.8 10.4 13.2 10.8 7.5, on 11.4 10.2 17.0 6.9 12.2 9.9 (medians 10.4
+  and 11.4, minima 7.5 and 6.9). Read honestly: in the first ten seconds of a wave and of a duel the night's
+  price is inside the noise of this machine tonight; a single pair can say anything. Later waves (more bodies,
+  more FX) were not measured.
