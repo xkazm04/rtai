@@ -9,6 +9,12 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ensureSnapshot, keepMinutes, leasesOf, markerInfo, markerOf, reapIdle, releaseSnapshot, snapshotPath } from './snapshot.mjs';
 
+// The governor's env sets GTAI_SNAPSHOT_KEEP_MIN=15 for the lanes' film queues (n39 round 2). These tests are
+// about the default (0: the last user out removes the snapshot), in this process and in the children it
+// spawns, so the caller's value must not reach them: with it inherited five of them failed in every lane's
+// full lint under the governor.
+delete process.env.GTAI_SNAPSHOT_KEEP_MIN;
+
 const LIB = fileURLToPath(new URL('./snapshot.mjs', import.meta.url)).replace(/\\/g, '/');
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 

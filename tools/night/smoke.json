@@ -1,0 +1,42 @@
+{
+  "arms": {
+    "off": ["--n39=off"],
+    "on": ["--n39=on"],
+    "on+stance": ["--n39=on", "--stance=on"]
+  },
+  "dev": [
+    { "arms": ["off", "on"], "entry": "res://dev/arena/arena.tscn", "flags": ["--bot=pit"], "id": "arena-pit", "title": "the arena's pit fight (street enemies, the pit bot)" },
+    { "arms": ["off", "on"], "entry": "res://dev/arena/arena.tscn", "flags": ["--bot=gunplay"], "id": "arena-gunplay", "title": "the pit with guns (the gunplay bot)" },
+    { "arms": ["off", "on"], "entry": "res://dev/arena/arena.tscn", "flags": ["--bot=range", "--arena=city"], "id": "arena-city", "title": "the arena on the city street (crowd, police)" }
+  ],
+  "frames": 600,
+  "hitch_ms": 50,
+  "modes": {
+    "arena": { "arms": ["off", "on"], "bot": ["--bot=boss"] },
+    "city_drive": { "bot": [] },
+    "game": { "bot": [] },
+    "gauntlet": { "bot": ["--bot=average", "--waves=1", "--seed=1"], "ends": "The headless gauntlet steps the whole run inside _ready (no frames): the bot plays one wave to its end." },
+    "prologue": { "bot": ["--bot=skipper"] },
+    "quest1": { "bot": ["--autostart"] },
+    "range": { "bot": ["--demo"] },
+    "survival": { "bot": ["--bot=average", "--waves=1", "--seed=1"], "ends": "The headless survival run steps inside _ready like the gauntlet." },
+    "test_menu": { "bot": [] }
+  },
+  "note": "The cases of tools/night/smoke.mjs. The modes come from tools/play/modes.json (the play page); this table adds only what a smoke needs: the flags that put a bot on a mode, the arms a case runs under (default: all three), and the main dev entries. owners: path patterns to the n39 lane that owns a file (briefs/common.md), used when git blame does not name a lane.",
+  "owners": [
+    ["^project/features/bosses/.*(art|draw|view|pose|sheet|dressing)", "bossart"],
+    ["^project/(features/bosses|dev/bosses|dev/duel)/|^project/data/tables/boss", "unify"],
+    ["^project/dev/boss_poses/", "bossart"],
+    ["^project/(dev/n39_foes|features/foes)/", "foes"],
+    ["^project/(features/combat/squad|features/combat/ai|features/police|dev/n39_squad)/|guard_", "squad"],
+    ["^project/(features/player|features/combat/moves)/|rivet_", "rivet"],
+    ["^project/(core/render|features/city|features/view_pitch)/", "gfx"],
+    ["^project/(features/fx|features/combat/hit_feel|features/bodies|dev/n39_impact)/|/(kills|react|decay)/", "impact"],
+    ["^project/(features/souls|dev/n39_ghosts)/|ghost_", "ghosts"],
+    ["^project/(features/vehicles|dev/n39_vehicles)/|vehicle_", "vehicles"],
+    ["^tools/", "tooling"]
+  ],
+  "schema": "gtai.night-smoke/1",
+  "timeout_s": 240,
+  "warmup_frames": 120
+}

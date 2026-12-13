@@ -49,7 +49,9 @@ export function registry(tree) {
 export function tonight(rows) {
   const date = rows.map((r) => r.added ?? '').sort().at(-1) ?? '';
   const added = rows.filter((r) => r.added === date && r.default === 'off' && (r.values ?? []).includes('on'));
-  const umbrella = added.filter((r) => /umbrella/i.test(r.note ?? ''));
+  // An umbrella row SAYS it is one ("night n39 umbrella: on = ..."); a lane's note that only mentions the
+  // umbrella ("an explicit off wins over the umbrella") is a lane row, and its flag is not on every line.
+  const umbrella = added.filter((r) => /\bumbrella\s*:/i.test(r.note ?? ''));
   return { date, rows: added, on: (umbrella.length ? umbrella : added).map((r) => `${r.flag}=on`) };
 }
 

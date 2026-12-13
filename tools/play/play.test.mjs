@@ -38,6 +38,8 @@ test('tonight: the off/on rows of the newest date; an umbrella row alone turns t
   const t = tonight(rows);
   assert.deepEqual([t.date, t.rows.map((r) => r.flag), t.on], ['2026-12-12', ['--n9', '--lane-a'], ['--n9=on']]);
   assert.deepEqual(tonight(rows.filter((r) => r.flag !== '--n9')).on, ['--lane-a=on']);
+  const mention = [...rows, { flag: '--lane-b', added: '2026-12-12', default: 'off', values: ['off', 'on'], note: 'lane b: on (an explicit off wins over the umbrella)' }];
+  assert.deepEqual(tonight(mention).on, ['--n9=on'], 'a note that mentions the umbrella is not the umbrella');
   assert.deepEqual(tonight([]), { date: '', rows: [], on: [] });
   const live = registry(ROOT);
   assert.ok(live.length > 100 && live.every((r) => r.status === 'live' && r.flag.startsWith('--')));

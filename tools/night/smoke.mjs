@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+// The umbrella smoke: every game mode of the play page (tools/play/modes.json: the menu, the prologue,
+// quest 1, the gauntlet, the arena once per boss, survival, the range, the city, the test menu) and the main dev
+// entries (tools/night/smoke.json), each launched for a short fixed number of frames with a bot where the mode
+// has one, once per arm: the night off (`--n39=off`), on (`--n39=on`) and on with `--stance=on`. One Godot at a
+// time, through the one launcher (governor, run ledger, tree-kill timeout).
+//   node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance]
+//     [--frames=<n>] [--windowed] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
+// What a run is judged on: a crash (a crash handler line or an NTSTATUS exit), a timeout, SCRIPT ERROR / Parse
+// Error / Compile Error lines (warnings are errors in this project, so a warning in a script is a parse error),
+// a flag the game refuses, a non-zero exit, every ERROR / WARNING line the `off` arm of the same case does not
+// print, and the frames over 25 ms the game's own hitch recorder logs (`--hitch-log`), read after a warm-up and
+// against the `off` arm. The owner of a failing line is the lane of the commit that last wrote it (git blame),
+// else the folder's lane (smoke.json owners).
+// HEADLESS (the default) builds no views (World skips them) and the gauntlet and survival step the whole run
+// inside _ready, so it proves the sim, the tables and every script that loads; it does NOT run drawing code.
+// --windowed runs the same lines in a window on the second screen (`--position 0,1440`): the draw code runs and
+// the frame times include the render.
+// --rev=<ref> runs a throwaway snapshot of that commit (tools/lib/snapshot.mjs: removed when this process ends).
+// --night=<name> runs what the night's merge WOULD produce now: every lane's committed head merged, tooling
+// first, onto int-<name> in a throwaway worktree (branch rehearse-<name>-smoke<pid>, both removed at the end)
+// that gets the DLLs, the bake and the import cache of a worktree that has them. A lane that conflicts is left
+// out and named; uncommitted work is in no lane's head and so not in the run. Nothing else is written.
+// --again=<dir> judges an earlier run's <dir>/smoke.json, logs and hitch files again and launches nothing (a
+// changed threshold or rule, or the report in another file).
+// Output: <out>/<case>@<arm>.log, <out>/smoke.json, the report when --report names one (--append adds this pass
+// under the report already there: a headless pass, then a windowed one, one file), ONE verdict line last.
+// Exit: 0 PASS, 1 FAIL, 2 usage.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve as resolvePath } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { resolve as resolveEntry } from '../dev/entries.mjs';
+import { describe, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
+import { ROOT } from '../lib/repo.mjs';
+import { copyRuntime, donorsOf, ensureSnapshot } from '../lib/snapshot.mjs';
+import { eachValues } from '../play/play.mjs';
+import { defaultOrder, dirtyLanes, git as nightGit, intBranch, nightTrees, parseFlags } from './lib.mjs';
+import { rehearseLane } from './rehearse.mjs';
+import { adoptNewErrors, compare, hitchSummary, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
+
+const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
+const here = (name) => fileURLToPath(new URL(name, import.meta.url));
+const SCREEN = ['--position', '0,1440'];
+
+const gitOut = (tree, args) => { try { return execFileSync('git', ['-C', tree, ...args], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
+
+/** The subject of the commit that last wrote `file:line` in `tree`, or null. */
+export function blameSubject(tree, file, line) {
+  const text = gitOut(tree, ['blame', '-L', `${line},${line}`, '--porcelain', '--', file]);
+  return /^summary (.*)$/m.exec(text ?? '')?.[1] ?? null;
+}
+
+/** What the night's merge would produce now, able to run the game: every lane's committed head merged (tooling
+ *  first) onto int-<night> in a throwaway worktree. {tree, branch, covers: [lines for the report], remove()} or {error}. */
+export function mergedTree({ night, root, tmp = tmpdir(), pid = process.pid, run = nightGit, copy = copyRuntime, donors = donorsOf, date = new Date().toISOString().slice(0, 10) }) {
+  const trees = nightTrees(root, night, run);
+  const base = intBranch(night);
+  const short = (ref) => run(root, ['rev-parse', '--short', ref]).stdout.trim();
+  if (!trees.lanes.length) return { error: `no worktree is on a ${night}-* branch` };
+  if (!run(root, ['rev-parse', '--verify', '-q', `${base}^{commit}`]).ok) return { error: `git does not know ${base}` };
+  const tree = join(tmp, `gtai-rehearse-${night}-smoke${pid}`);
+  const branch = `rehearse-${night}-smoke${pid}`;
+  const added = run(root, ['worktree', 'add', '-q', '-b', branch, tree, base]);
+  if (!added.ok) return { error: `could not make the throwaway worktree: ${added.out.trim().split('\n').at(-1)}` };
+  const remove = () => {
+    if (!run(root, ['worktree', 'remove', '--force', tree]).ok) rmSync(tree, { recursive: true, force: true });
+    run(root, ['worktree', 'prune']);
+    run(root, ['branch', '-D', branch]);
+  };
+  try {
+    const lanes = defaultOrder(trees);
+    const rows = lanes.map((lane) => rehearseLane({ tree, lane, lintMode: 'off', date }));
+    const out = rows.filter((r) => r.merge === 'CONFLICT');
+    const dirty = dirtyLanes(trees, lanes, run);
+    copy(donors(root), tree);
+    return { tree, branch, remove, covers: [
+      `what the merge would produce now: ${base} (${short(base)}) + the committed heads of ${rows.filter((r) => r.merge !== 'CONFLICT').map((r) => `${r.lane.slice(night.length + 1)} ${short(r.lane)}`).join(', ')}, merged in a throwaway worktree; ${base} itself was not touched`,
+      ...(out.length ? [`LEFT OUT, the lane conflicts with the ones before it: ${out.map((r) => `${r.lane} (${r.note})`).join('; ')}`] : []),
+      ...(dirty.length ? [`not in this run (uncommitted in the lane's worktree): ${dirty.map((d) => `${d.branch.slice(night.length + 1)} ${d.files} file(s)`).join(', ')}`] : [])] };
+  } catch (e) { remove(); return { error: String(e.message).split('\n')[0] }; }
+}
+
+/** One case launched: the judged result with its log path. `runner` is runGodot (tests inject one). */
+export async function runCase(c, { tree, outDir, frames, timeoutMs, windowed, warmup, runner }) {
+  const hitchFile = join(outDir, `${c.key.replace(/[:@+]/g, '_')}.hitches.jsonl`);
+  rmSync(hitchFile, { force: true });
+  const flags = [`--quit-after=${frames}`, '--fixed-fps=60', ...c.flags, `--hitch-log=${hitchFile.replace(/\\/g, '/')}`];
+  const r = resolveEntry(c.scene, flags, { projectDir: join(tree, 'project'), literals: false });
+  const args = r.ok ? [...(windowed ? SCREEN : []), ...r.godotArgs] : [];
+  const command = `godot ${windowed ? '' : '--headless '}--path project ${args.join(' ')}`.replace(/ --hitch-log=\S+/, '');
+  const res = r.ok ? await runner(args, { cwd: tree, headless: !windowed, timeoutMs, name: `smoke-${c.id}`, stopOn: SCRIPT_ERROR })
+    : { status: 2, out: `smoke: ${r.error}`, timedOut: false, durationMs: 0 };
+  const log = join(outDir, `${c.key.replace(/[:@+]/g, '_')}.log`);
+  writeFileSync(log, `# ${command}\n# ${describe(res)}\n${res.out}`);
+  const hitches = hitchSummary(existsSync(hitchFile) ? readFileSync(hitchFile, 'utf8') : null, warmup);
+  return { ...c, ...judge(res), command, status: res.status, seconds: Number((res.durationMs / 1000).toFixed(1)), hitches, log };
+}
+
+const stamp = (d) => d.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
+
+export async function main(argv, deps = {}) {
+  const { err = console.error, root = ROOT, merged = mergedTree } = deps;
+  const { flags, error } = parseFlags(argv, SPEC, 'smoke');
+  if (error || [flags.tree, flags.rev, flags.night].filter(Boolean).length > 1) { err(`${error ?? 'smoke: one of --tree, --rev, --night'}\n${USAGE}`); return 2; }
+  if (flags.again) return again(flags, deps);
+  if (!flags.night || flags.list) return run(flags, deps, {});
+  const m = merged({ night: flags.night, root });
+  if (m.error) { err(`smoke: --night=${flags.night}: ${m.error}\n${USAGE}`); return 2; }
+  for (const c of m.covers) err(`smoke: ${c}`);
+  const onSignal = () => { m.remove(); process.exit(130); };
+  process.once('SIGINT', onSignal);
+  try { return await run(flags, deps, { tree: m.tree, covers: m.covers }); } finally { process.removeListener('SIGINT', onSignal); m.remove(); }
+}
+
+/** --again: the saved results of <dir> with their hitch files read again, compared and reported; no Godot. */
+function again(flags, { out = console.log, err = console.error }) {
+  const dir = resolvePath(flags.again);
+  let saved;
+  try { saved = JSON.parse(readFileSync(join(dir, 'smoke.json'), 'utf8')); } catch (e) { err(`smoke: --again: no readable smoke.json in ${dir} (${e.message.split('\n')[0]})`); return 2; }
+  const cfg = JSON.parse(readFileSync(here('./smoke.json'), 'utf8'));
+  const results = saved.results.map((r) => {
+    const file = join(dir, `${r.key.replace(/[:@+]/g, '_')}.hitches.jsonl`);
+    return { ...r, hitches: hitchSummary(existsSync(file) ? readFileSync(file, 'utf8') : null, cfg.warmup_frames) };
+  });
+  return finish({ flags, cfg, results, head: saved.head, outDir: dir, covers: saved.covers ?? [], out, err, blameTree: saved.head.tree });
+}
+
+/** Compares the arms, names the owners, writes smoke.json and the report, prints the verdict: the exit code. */
+function finish({ flags, cfg, results, head, outDir, covers, out, err, blameTree }) {
+  const diff = compare(results, { hitchMs: cfg.hitch_ms });
+  adoptNewErrors(results, diff);
+  for (const r of results) if (r.state !== 'ok' || diff[r.key].newErrors.length) r.owner = ownerOf(r.at, { owners: cfg.owners, blame: (file, line) => blameSubject(blameTree, file, line) });
+  const owner = (at) => ownerOf(at, { owners: cfg.owners, blame: (file, line) => blameSubject(blameTree, file, line) });
+  const shared = sharedErrors(results).map((e) => ({ ...e, owner: owner(e.at) }));
+  const v = verdict(results, diff, shared);
+  writeFileSync(join(outDir, 'smoke.json'), `${JSON.stringify({ schema: 'gtai.night-smoke-result/1', head, covers, verdict: v.line, shared, results, diff }, null, 1)}\n`);
+  if (flags.report) {
+    const file = resolvePath(flags.report);
+    mkdirSync(dirname(file), { recursive: true });
+    const text = report({ results, diff, head, covers, shared });
+    writeFileSync(file, flags.append && existsSync(file) ? `${readFileSync(file, 'utf8').trimEnd()}\n\n---\n\n${text}` : text);
+    err(`smoke: report ${file}`);
+  }
+  err(`smoke: logs ${outDir}`);
+  out(v.line);
+  return v.ok ? 0 : 1;
+}
+
+async function run(flags, { out = console.log, err = console.error, runner = runGodot, now = () => new Date(), root = ROOT, snapshot = ensureSnapshot }, given) {
+  const cfg = JSON.parse(readFileSync(here('./smoke.json'), 'utf8'));
+  const { modes } = JSON.parse(readFileSync(here('../play/modes.json'), 'utf8'));
+  let tree = resolvePath(given.tree ?? flags.tree ?? root);
+  if (flags.rev && !flags.list) {
+    const snap = snapshot({ root, rev: flags.rev, kind: 'smoke' });
+    tree = snap.path;
+    err(`smoke: ${snap.created ? 'made' : 'reusing'} the snapshot of ${flags.rev} (${snap.sha.slice(0, 9)}) at ${tree}; it is removed when this run ends`);
+  }
+  if (!existsSync(join(tree, 'project', 'project.godot'))) { err(`smoke: no project at ${tree}\n${USAGE}`); return 2; }
+  const frames = Number(flags.frames ?? cfg.frames);
+  const arms = flags.arms?.split(',').filter(Boolean) ?? null;
+  if (!(frames > 0) || arms?.some((a) => !cfg.arms[a])) { err(`smoke: --frames takes a count, --arms any of ${Object.keys(cfg.arms).join(',')}\n${USAGE}`); return 2; }
+  const cases = plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: flags.only?.split(',').filter(Boolean) ?? null, arms, dev: !flags['no-dev'] });
+  if (!cases.length) { err(`smoke: nothing matches --only=${flags.only}; ids: ${[...new Set(plan({ modes, cfg, eachValues: (each) => eachValues(tree, each) }).map((c) => c.id))].join(', ')}`); return 2; }
+  if (flags.list) { for (const c of cases) out(`${c.key.padEnd(28)} ${c.scene} -- ${c.flags.join(' ')}`); out(`smoke: ${cases.length} run(s) planned, nothing launched`); return 0; }
+  const t0 = now();
+  const outDir = resolvePath(flags.out ?? join(root, 'build', 'night', 'smoke', stamp(t0)));
+  mkdirSync(outDir, { recursive: true });
+  const results = [];
+  for (const c of cases) {
+    const r = await runCase(c, { tree, outDir, frames, timeoutMs: cfg.timeout_s * 1000, windowed: Boolean(flags.windowed), warmup: cfg.warmup_frames, runner });
+    results.push(r);
+    err(`smoke: ${String(results.length).padStart(2)}/${cases.length} ${r.key.padEnd(28)} ${r.state}${r.first ? `: ${r.first.slice(0, 110)}` : ''} (${r.seconds} s)`);
+  }
+  const head = { when: `${t0.toTimeString().slice(0, 5)}, ${new Date(t0.getTime() - t0.getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, tree, branch: gitOut(tree, ['rev-parse', '--abbrev-ref', 'HEAD']) ?? '?', sha: gitOut(tree, ['rev-parse', '--short', 'HEAD']) ?? '?',
+    display: flags.windowed ? 'WINDOWED (views built, draw code runs, frame times include the render)' : 'HEADLESS (World builds no views and the gauntlet steps inside _ready: the sim, the tables, every script that loads; little drawing code)',
+    frames, seconds: Math.round((now() - t0) / 1000) };
+  const covers = [...(given.covers ?? []), ...(flags.windowed ? [] : Object.entries(cfg.modes).filter(([, m]) => m.ends).map(([id, m]) => `${id}: ${m.ends}`))];
+  return finish({ flags, cfg, results, head, outDir, covers, out, err, blameTree: tree });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exit(await main(process.argv.slice(2)));
+}

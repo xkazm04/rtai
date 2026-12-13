@@ -1,0 +1,269 @@
+// The umbrella smoke (n39 round 2): the plan against the real tree, every judgement on a planted log, the
+// comparison of arms, the owner of a failing line, the report, and the CLI with an injected Godot.
+// Run: node --test tools/night/smoke.test.mjs
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import test from 'node:test';
+import { resolve as resolveEntry } from '../dev/entries.mjs';
+import { ROOT } from '../lib/repo.mjs';
+import { eachValues } from '../play/play.mjs';
+import { main, mergedTree } from './smoke.mjs';
+import { adoptNewErrors, compare, crashed, hitchSummary, judge, location, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
+
+const CFG = JSON.parse(readFileSync(join(ROOT, 'tools/night/smoke.json'), 'utf8'));
+const MODES = JSON.parse(readFileSync(join(ROOT, 'tools/play/modes.json'), 'utf8')).modes;
+const say = () => { const lines = []; return { lines, out: (l) => lines.push(l), err: (l) => lines.push(l) }; };
+const run = (out, status = 0, more = {}) => ({ status, out, timedOut: false, stopped: null, durationMs: 1200, ...more });
+const CLEAN = 'Godot Engine v4.7.2\n[INFO] arena: open\nWARNING: 440 ObjectDB instances were leaked at exit\nERROR: 121 resources still in use at exit\n';
+
+test('the guard: every planned line is a scene this tree has, with flags its entry or the registry knows', () => {
+  const cases = plan({ modes: MODES, cfg: CFG, eachValues: (each) => eachValues(ROOT, each) });
+  assert.ok(cases.length >= 30, `${cases.length} runs`);
+  for (const id of Object.keys(CFG.modes)) assert.ok(MODES.some((m) => m.id === id), `smoke.json names the mode ${id}, tools/play/modes.json does not`);
+  const bad = [];
+  for (const c of cases) {
+    const r = resolveEntry(c.scene, c.flags, { projectDir: join(ROOT, 'project'), literals: false });
+    if (!r.ok) bad.push(`${c.key}: ${r.error}`);
+    else for (const p of r.problems.filter((x) => !x.values || !x.flag.startsWith('--boss'))) bad.push(`${c.key}: ${p.arg}`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('plan: three arms a mode, the arena once per boss off and on, --only and --arms narrow, dev entries last', () => {
+  const cfg = { arms: CFG.arms, modes: { arena: { arms: ['off', 'on'], bot: ['--bot=boss'] }, gauntlet: { bot: ['--bot=average'] } }, dev: [{ id: 'pit', entry: 'res://dev/arena/arena.tscn', flags: ['--bot=pit'], arms: ['on'] }] };
+  const modes = [{ id: 'gauntlet', scene: 'res://g.tscn', title: 'G', flags: [] }, { id: 'arena', scene: 'res://a.tscn', title: 'A', flags: ['--stance=on'], each: { flag: '--boss' } }];
+  const all = plan({ modes, cfg, eachValues: (each) => (each ? ['king', 'servo'] : []) });
+  assert.deepEqual(all.map((c) => c.key), ['gauntlet@off', 'gauntlet@on', 'gauntlet@on+stance', 'arena:king@off', 'arena:king@on', 'arena:servo@off', 'arena:servo@on', 'pit@on']);
+  assert.deepEqual(all[2].flags, ['--bot=average', '--n39=on', '--stance=on']);
+  assert.deepEqual(all[4].flags, ['--boss=king', '--stance=on', '--bot=boss', '--n39=on']);
+  assert.deepEqual(plan({ modes, cfg, eachValues: (each) => (each ? ['king', 'servo'] : []), only: ['arena'], arms: ['on'] }).map((c) => c.key), ['arena:king@on', 'arena:servo@on']);
+  assert.deepEqual(plan({ modes, cfg, only: ['arena:servo'], eachValues: (each) => (each ? ['king', 'servo'] : []) }).map((c) => c.key), ['arena:servo@off', 'arena:servo@on']);
+  assert.equal(plan({ modes, cfg, dev: false }).some((c) => c.id === 'pit'), false);
+});
+
+test('judge: a clean run is ok; the leak lines every Godot exit prints are kept as lines, not as a failure', () => {
+  const j = judge(run(CLEAN));
+  assert.equal(j.state, 'ok');
+  assert.equal(j.first, null);
+  assert.equal(j.errors.length, 1);
+  assert.equal(j.warnings.length, 1);
+});
+
+test('judge: a script error names its first line and location; a parse error (a warning as an error) is one too', () => {
+  const j = judge(run(`${CLEAN}SCRIPT ERROR: Invalid access to property 'hp' on a base object of type 'Nil'.\n          at: Impact._on_hit (res://features/fx/impact/impact_answer.gd:47)\n`));
+  assert.deepEqual([j.state, j.at, j.scriptErrors], ['SCRIPT ERROR', 'res://features/fx/impact/impact_answer.gd:47', 1]);
+  assert.match(j.first, /^SCRIPT ERROR: Invalid access/);
+  const p = judge(run('SCRIPT ERROR: Parse Error: The variable "x" is declared but never used (Warning treated as error.)\n   at: GDScript::reload (res://features/souls/soul_file.gd:12)\n', -1, { stopped: 'SCRIPT ERROR: Parse Error' }));
+  assert.deepEqual([p.state, p.at], ['SCRIPT ERROR', 'res://features/souls/soul_file.gd:12']);
+});
+
+test('judge: a crash by its handler line or by an NTSTATUS exit, a timeout, a refused flag, a plain non-zero exit', () => {
+  assert.equal(judge(run('CrashHandlerException: Program crashed with signal 11\n', 1)).state, 'CRASH');
+  assert.equal(judge(run('', 3221225477)).state, 'CRASH');
+  assert.equal(crashed(run('', -1, { timedOut: true })), false);
+  assert.equal(judge(run('', -1, { timedOut: true })).state, 'TIMEOUT');
+  const refused = judge(run('[ERROR] gauntlet: invalid argument --bot=clever\n', 2));
+  assert.deepEqual([refused.state, refused.first], ['REFUSED', '[ERROR] gauntlet: invalid argument --bot=clever']);
+  assert.equal(judge(run('[WARN] boot: unknown launch arg --n39x=on\n', 0)).state, 'REFUSED');
+  const exit = judge(run('[ERROR] quest1: no city bake\n   at: start (res://boot/quest1_game.gd:80)\n', 1));
+  assert.deepEqual([exit.state, exit.first, exit.at], ['EXIT 1', '[ERROR] quest1: no city bake', 'res://boot/quest1_game.gd:80']);
+});
+
+test('judge: the headless tick cap is the smoke\'s own cut-off, not a failure of the build', () => {
+  const j = judge(run('[ERROR] gauntlet: headless tick cap reached before run ended\n', 1));
+  assert.deepEqual([j.state, j.capped, j.errors], ['ok', true, []]);
+});
+
+test('hitchSummary: the game\'s own frames over 25 ms after the warm-up, the worst with its tick and cause; the compositor\'s are counted apart', () => {
+  const text = ['{"kind":"session","session":"s"}', '{"frame":3,"tick":3,"wall_ms":410.5,"cause":"script"}', '{"frame":130,"tick":130,"wall_ms":31,"cause":"game"}',
+    '{"frame":400,"tick":398,"wall_ms":88.25,"cause":"flush"}', '{"frame":500,"tick":498,"wall_ms":140,"cause":"present"}', '{"frame":501,"tick":499,"wall_ms":300,"cause":"outside"}', 'torn line'].join('\n');
+  assert.deepEqual(hitchSummary(text, 120), { count: 5, settled: 2, foreign: 2, worst: { ms: 88.25, frame: 400, tick: 398, cause: 'flush' } });
+  assert.deepEqual(hitchSummary('{"kind":"session"}\n', 120), { count: 0, settled: 0, foreign: 0, worst: null });
+  assert.equal(hitchSummary(null), null);
+});
+
+test('compare: an error line only the night prints is new (numbers aside); the base\'s own failure is the base\'s', () => {
+  const off = { id: 'g', arm: 'off', key: 'g@off', state: 'ok', errors: ['ERROR: 121 resources still in use at exit'], warnings: [], hitches: { settled: 1, worst: { ms: 30 } } };
+  const on = { id: 'g', arm: 'on', key: 'g@on', state: 'ok', errors: ['ERROR: 137 resources still in use at exit', 'ERROR: Condition "!x" is true.'], warnings: ['WARNING: no art'], hitches: { settled: 9, worst: { ms: 140 } } };
+  const d = compare([off, on], { hitchMs: 50 });
+  assert.deepEqual(d['g@on'].newErrors, ['ERROR: Condition "!x" is true.']);
+  assert.deepEqual(d['g@on'].newWarnings, ['WARNING: no art']);
+  assert.equal(d['g@on'].slow, true);
+  assert.deepEqual(d['g@off'], { newErrors: [], newWarnings: [], slow: false, baseFails: false });
+  const both = compare([{ ...off, state: 'SCRIPT ERROR' }, { ...on, state: 'SCRIPT ERROR', errors: [] }]);
+  assert.equal(both['g@on'].baseFails, true);
+  assert.equal(compare([off, { ...on, hitches: { settled: 2, worst: { ms: 45 } } }], { hitchMs: 50 })['g@on'].slow, false, 'under the threshold is not an outlier');
+});
+
+test('sharedErrors: an error line the night-off arm prints is the base\'s, unless a lane of the night wrote the line: then it is not gated and the smoke fails', () => {
+  const line = 'ERROR: Parent node is busy setting up children, `add_child()` failed.';
+  const leak = 'ERROR: 121 resources still in use at exit (run with --verbose for details).';
+  const mk = (id, arm, errors, at) => ({ id, arm, key: `${id}@${arm}`, state: 'ok', errors, errorAt: Object.fromEntries(errors.map((e) => [e, at])), warnings: [], hitches: null, title: id, status: 0, seconds: 1, scriptErrors: 0, command: 'c', log: 'l' });
+  const results = [mk('city', 'off', [line, leak], 'res://features/city/view/city_textures.gd:69'), mk('city', 'on', [line, leak], 'res://features/city/view/city_textures.gd:69'), mk('menu', 'on', ['ERROR: only on'], null)];
+  const shared = sharedErrors(results);
+  assert.deepEqual(shared, [{ line, at: 'res://features/city/view/city_textures.gd:69', runs: ['city@off', 'city@on'] }]);
+  const diff = compare(results);
+  const base = verdict(results.slice(0, 2), diff, shared.map((e) => ({ ...e, owner: ownerOf(e.at, { owners: CFG.owners, blame: () => 'n15 item 6: no worker-thread texture decode' }) })));
+  assert.deepEqual([base.ok, base.line], [true, 'smoke: PASS: 2 run(s), 0 failed (0 only with the night on), 0 with a frame-time outlier against the base, 1 error line(s) the base prints too']);
+  const lane = shared.map((e) => ({ ...e, owner: ownerOf(e.at, { owners: CFG.owners, blame: () => 'n39(gfx): the road is drawn' }) }));
+  const v = verdict(results.slice(0, 2), diff, lane);
+  assert.deepEqual([v.ok, v.line], [false, 'smoke: FAIL: 2 run(s), 0 failed (0 only with the night on), 0 with a frame-time outlier against the base, 1 error line(s) of the night printed with the night OFF (gfx)']);
+  const text = report({ results: results.slice(0, 2), diff, shared: lane, head: { when: 'w', tree: 't', branch: 'b', sha: 's', display: 'd', frames: 1, seconds: 1 } });
+  assert.match(text, /## Error lines printed with the night off too\n\n.*\n\n- `ERROR: Parent node is busy setting up children, 'add_child\(\)' failed\.` at `res:\/\/features\/city\/view\/city_textures\.gd:69`: \*\*NOT GATED, gfx\*\* \(the line's last commit: n39\(gfx\): the road is drawn\); in 2 run\(s\): city@off, city@on\n/);
+});
+
+test('ownerOf: the lane of the commit that last wrote the line, else the folder\'s lane, else the base', () => {
+  const owners = CFG.owners;
+  assert.deepEqual(location('res://features/fx/impact/a.gd:47'), { file: 'project/features/fx/impact/a.gd', line: 47 });
+  const blamed = ownerOf('res://features/combat/fighter.gd:12', { owners, blame: () => 'n39(rivet): the parry snap reads the single window' });
+  assert.equal(blamed.lane, 'rivet');
+  assert.equal(ownerOf('res://features/combat/fighter.gd:12', { owners, blame: () => 'Merge n39-squad: night n39, round 1' }).lane, 'squad');
+  assert.equal(ownerOf('res://features/fx/impact/a.gd:47', { owners, blame: () => 'n33 fight: last kill hold' }).lane, 'impact');
+  assert.equal(ownerOf('res://features/vehicles/car.gd:3', { owners }).lane, 'vehicles');
+  assert.equal(ownerOf('res://boot/main.gd:3', { owners, blame: () => 'd9: boot' }).lane, 'base');
+  assert.equal(ownerOf(null, { owners }).lane, null);
+});
+
+test('verdict and report: the failing run with its first line, location, owner and log; a new error line fails a green run', () => {
+  const results = [
+    { id: 'gauntlet', arm: 'off', key: 'gauntlet@off', title: 'The gauntlet', state: 'ok', status: 0, seconds: 12, scriptErrors: 0, errors: [], warnings: [], hitches: null, command: 'godot g', log: 'g-off.log' },
+    { id: 'gauntlet', arm: 'on', key: 'gauntlet@on', title: 'The gauntlet', state: 'SCRIPT ERROR', status: -1, seconds: 9, scriptErrors: 1, errors: [], warnings: [], hitches: null, command: 'godot g --n39=on', log: 'g-on.log',
+      first: 'SCRIPT ERROR: Invalid call', at: 'res://features/combat/squad/slots.gd:88', owner: { lane: 'squad', how: 'its folder' } },
+    { id: 'arena:king', arm: 'off', key: 'arena:king@off', title: 'The arena (king)', state: 'ok', status: 0, seconds: 16, scriptErrors: 0, errors: [], warnings: [], hitches: { settled: 0, worst: null, count: 2 }, command: 'godot a', log: 'a-off.log' },
+    { id: 'arena:king', arm: 'on', key: 'arena:king@on', title: 'The arena (king)', state: 'ok', status: 0, seconds: 16, scriptErrors: 0, errors: ['ERROR: Condition "!samplers" is true.'], errorAt: { 'ERROR: Condition "!samplers" is true.': 'res://features/combat/kills/kill_char_fx.gd:189' },
+      warnings: [], hitches: { settled: 2, foreign: 3, worst: { ms: 34.2, frame: 128, tick: 128, cause: 'script' }, count: 9 }, command: 'godot a --n39=on', log: 'a-on.log' },
+  ];
+  const diff = compare(results);
+  assert.deepEqual(adoptNewErrors(results, diff).map((r) => [r.key, r.at]), [['arena:king@on', 'res://features/combat/kills/kill_char_fx.gd:189']]);
+  const v = verdict(results, diff);
+  assert.equal(v.ok, false);
+  assert.match(v.line, /^smoke: FAIL: 4 run\(s\), 2 failed \(2 only with the night on\), 0 with a frame-time outlier against the base; first: gauntlet@on SCRIPT ERROR at res:\/\/features\/combat\/squad\/slots\.gd:88 \(squad\)$/);
+  const text = report({ results, diff, head: { when: '02:00', tree: 't', branch: 'b', sha: 'abc', display: 'HEADLESS', frames: 600, seconds: 99 }, covers: ['gauntlet: steps inside _ready'] });
+  assert.match(text, /### gauntlet@on: SCRIPT ERROR\n\n- mode: The gauntlet\n- line: `godot g --n39=on`\n- first error: `SCRIPT ERROR: Invalid call`\n- where: `res:\/\/features\/combat\/squad\/slots\.gd:88`\n- owner: \*\*squad\*\* \(its folder\)\n- log: `g-on\.log`/);
+  assert.match(text, /### arena:king@on: NEW ERROR LINE/);
+  assert.match(text, /\| arena:king@on \| ok \| 0 \| 16 \| 0 \| 1 \| 0 \| 2 over 25 ms, worst 34 ms \(tick 128, script\); \+3 by the compositor or the machine \|/);
+  assert.match(text, /\| gauntlet@off \| ok \| 0 \| 12 \| 0 \| 0 \| 0 \| none logged \|/);
+  const green = verdict(results.slice(0, 1), compare(results.slice(0, 1)));
+  assert.deepEqual([green.ok, green.line], [true, 'smoke: PASS: 1 run(s), 0 failed (0 only with the night on), 0 with a frame-time outlier against the base']);
+});
+
+test('the CLI: one Godot per planned run, logs and smoke.json written, the report, one verdict line, exit 1 on a failure', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const calls = [];
+  const runner = async (args, opts) => {
+    calls.push({ args, opts });
+    const on = args.includes('--n39=on');
+    const hitch = args.find((a) => a.startsWith('--hitch-log='))?.slice(12);
+    writeFileSync(hitch, `{"kind":"session"}\n{"frame":200,"tick":200,"wall_ms":${on ? 130 : 30},"cause":"script"}\n`);
+    return run(on && args.includes('--boss=king') ? `${CLEAN}SCRIPT ERROR: Invalid call. Nonexistent function 'reel'.\n   at: KingDuel.step (res://features/bosses/king/king_duel.gd:5)\n` : CLEAN, 0);
+  };
+  const log = say();
+  const code = await main(['--only=arena:king,test_menu', '--frames=90', `--out=${join(dir, 'out')}`, `--report=${join(dir, 'smoke.md')}`], { ...log, runner });
+  assert.equal(code, 1, log.lines.join('\n'));
+  assert.equal(calls.length, 5, 'test_menu x3 arms, arena:king off and on');
+  assert.ok(calls.every((c) => c.opts.headless === true && c.opts.cwd === ROOT && c.opts.timeoutMs === CFG.timeout_s * 1000));
+  const king = calls.find((c) => c.args.includes('--boss=king') && c.args.includes('--n39=on')).args;
+  assert.deepEqual(king.slice(0, 5), ['--fixed-fps', '60', '--quit-after', '90', 'res://dev/arena/arena.tscn']);
+  assert.ok(king.includes('--bot=boss') && king.includes('--stance=on'));
+  assert.match(log.lines.at(-1), /^smoke: FAIL: 5 run\(s\), 1 failed \(1 only with the night on\), 3 with a frame-time outlier against the base; first: arena:king@on SCRIPT ERROR at res:\/\/features\/bosses\/king\/king_duel\.gd:5 \(\w+\)$/);
+  const saved = JSON.parse(readFileSync(join(dir, 'out', 'smoke.json'), 'utf8'));
+  assert.equal(saved.results.length, 5);
+  assert.ok(existsSync(join(dir, 'out', 'arena_king_on.log')));
+  assert.match(readFileSync(join(dir, 'smoke.md'), 'utf8'), /## What failed\n\n### arena:king@on: SCRIPT ERROR/);
+  assert.match(readFileSync(join(dir, 'smoke.md'), 'utf8'), /## Frame-time outliers against the base/);
+});
+
+test('the CLI: --list launches nothing; --windowed opens on the second screen; a bad flag and an unknown id are usage', async () => {
+  const log = say();
+  const none = async () => { throw new Error('launched'); };
+  assert.equal(await main(['--list', '--only=gauntlet'], { ...log, runner: none }), 0);
+  assert.match(log.lines[0], /^gauntlet@off\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n39=off$/);
+  assert.match(log.lines.at(-1), /^smoke: 3 run\(s\) planned, nothing launched$/);
+  assert.equal(await main(['--only=no_such_mode'], { ...say(), runner: none }), 2);
+  assert.equal(await main(['--arms=sideways'], { ...say(), runner: none }), 2);
+  assert.equal(await main(['--tree=x', '--rev=y'], { ...say(), runner: none }), 2);
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  const calls = [];
+  try {
+    await main(['--only=test_menu', '--arms=on', '--windowed', `--out=${dir}`], { ...say(), runner: async (args, opts) => { calls.push({ args, opts }); return run(CLEAN); } });
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  assert.deepEqual([calls[0].args.slice(0, 2), calls[0].opts.headless], [['--position', '0,1440'], false]);
+});
+
+test('the CLI: --again judges a saved run again from its files and launches nothing', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const runner = async (args) => { writeFileSync(args.find((a) => a.startsWith('--hitch-log=')).slice(12), `{"frame":300,"tick":300,"wall_ms":${args.includes('--n39=on') ? 190 : 30},"cause":"present"}\n`); return run(CLEAN); };
+  const first = say();
+  assert.equal(await main(['--only=test_menu', '--arms=off,on', `--out=${dir}`], { ...first, runner }), 0);
+  assert.match(first.lines.at(-1), /0 with a frame-time outlier against the base$/, 'a frame the compositor held is not the night\'s');
+  writeFileSync(join(dir, 'test_menu_on.hitches.jsonl'), '{"frame":300,"tick":300,"wall_ms":190,"cause":"script"}\n');
+  const second = say();
+  assert.equal(await main([`--again=${dir}`, `--report=${join(dir, 'again.md')}`], { ...second, runner: async () => { throw new Error('launched'); } }), 0);
+  assert.match(second.lines.at(-1), /^smoke: PASS: 2 run\(s\), 0 failed \(0 only with the night on\), 1 with a frame-time outlier against the base$/);
+  assert.match(readFileSync(join(dir, 'again.md'), 'utf8'), /- test_menu@on: 1 over 25 ms, worst 190 ms \(tick 300, script\); the base: 0 over 25 ms; \+1 by the compositor or the machine/);
+  assert.equal(await main([`--again=${join(dir, 'nowhere')}`], { ...say() }), 2);
+});
+
+test('the CLI: --append puts a second pass under the first in one report', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const runner = async () => run(CLEAN);
+  const file = join(dir, 'smoke.md');
+  await main(['--only=test_menu', '--arms=on', `--out=${join(dir, 'a')}`, `--report=${file}`], { ...say(), runner });
+  await main(['--only=test_menu', '--arms=on', '--windowed', `--out=${join(dir, 'b')}`, `--report=${file}`, '--append'], { ...say(), runner });
+  const text = readFileSync(file, 'utf8');
+  assert.equal(text.match(/^# Smoke /gm).length, 2);
+  assert.ok(text.indexOf('HEADLESS') < text.indexOf('WINDOWED'));
+});
+
+const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const put = (root, rel, text, msg) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); if (msg) { git(root, 'add', rel); git(root, 'commit', '-q', '-m', msg); } };
+
+test('--night: every lane\'s committed head merged onto int in a throwaway worktree; a conflicting lane is left out and named; all of it is removed', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const root = join(dir, 'gtai');
+  mkdirSync(root);
+  git(root, 'init', '-q', '-b', 'main');
+  git(root, 'config', 'user.email', 't@t'); git(root, 'config', 'user.name', 't'); git(root, 'config', 'commit.gpgsign', 'false');
+  put(root, 'project/project.godot', '', 'base');
+  git(root, 'worktree', 'add', '-q', '-b', 'int-n5', join(dir, 'n5-int'));
+  for (const [lane, folder, file, text] of [['gfx', 'n5-gfx', 'project/same.gd', 'gfx'], ['squad', 'n4-krump', 'project/same.gd', 'squad'], ['tooling', 'n5-tooling', 'tools/t.mjs', 't']]) {
+    git(root, 'worktree', 'add', '-q', '-b', `n5-${lane}`, join(dir, folder));
+    put(join(dir, folder), file, text, `n5(${lane}): ${file}`);
+  }
+  put(join(dir, 'n5-gfx'), 'project/wip.gd', 'not committed');
+  const copies = [];
+  const m = mergedTree({ night: 'n5', root, tmp: dir, pid: 7, copy: (donors, tree) => copies.push([donors.length, tree]), donors: () => ['a', 'b'] });
+  assert.equal(m.error, undefined);
+  assert.equal(m.branch, 'rehearse-n5-smoke7');
+  assert.ok(existsSync(join(m.tree, 'tools/t.mjs')) && readFileSync(join(m.tree, 'project/same.gd'), 'utf8') === 'gfx', 'tooling and gfx are in; squad conflicts with gfx and is out');
+  assert.deepEqual(copies, [[2, m.tree]], 'the runtime (DLLs, bake, import cache) is copied in');
+  assert.match(m.covers[0], /^what the merge would produce now: int-n5 \([0-9a-f]+\) \+ the committed heads of tooling [0-9a-f]+, gfx [0-9a-f]+, merged in a throwaway worktree; int-n5 itself was not touched$/);
+  assert.match(m.covers[1], /^LEFT OUT, the lane conflicts with the ones before it: n5-squad \(on project\/same\.gd\)$/);
+  assert.equal(m.covers[2], 'not in this run (uncommitted in the lane\'s worktree): gfx 1 file(s)');
+  assert.equal(git(root, 'rev-parse', 'int-n5'), git(root, 'rev-parse', 'main'), 'the integration branch did not move');
+  m.remove();
+  assert.equal(existsSync(m.tree), false);
+  assert.equal(git(root, 'branch', '--list', 'rehearse-*'), '');
+  assert.match(mergedTree({ night: 'n6', root, tmp: dir }).error, /^no worktree is on a n6-\* branch$/);
+});
+
+test('the CLI: --night runs the merged tree, says what it covers in the report, and removes it also when a run fails', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  let removed = 0;
+  const merged = ({ night }) => ({ tree: ROOT, branch: 'b', covers: [`what the merge would produce now: int-${night} (abc) + the committed heads of gfx def`], remove: () => { removed += 1; } });
+  const seen = [];
+  const log = say();
+  const code = await main(['--night=n5', '--only=test_menu', '--arms=on', `--out=${join(dir, 'o')}`, `--report=${join(dir, 'r.md')}`], { ...log, merged, runner: async (args, opts) => { seen.push(opts.cwd); return run('SCRIPT ERROR: boom\n   at: f (res://boot/main.gd:1)\n', -1, { stopped: 'x' }); } });
+  assert.deepEqual([code, removed, seen], [1, 1, [ROOT]]);
+  assert.match(readFileSync(join(dir, 'r.md'), 'utf8'), /\n- what the merge would produce now: int-n5 \(abc\) \+ the committed heads of gfx def\n/);
+  assert.equal(await main(['--night=n5', '--only=test_menu'], { ...say(), merged: () => ({ error: 'no worktree is on a n5-* branch' }) }), 2);
+  assert.equal(await main(['--night=n5', '--rev=main'], { ...say(), merged }), 2);
+});

@@ -231,22 +231,76 @@ test('merge: stale DLLs are synced from a worktree with fresh ones before the ga
   assert.deepEqual(run2.seen, ['native tools/native/build.mjs --jobs=4']);
 });
 
-test('merge --dry-run names the conflict a lane would stop on and changes nothing; bad input and a missing int worktree are exit 2', (t) => {
+test('merge --dry-run prints the order and what each step would run, names the conflict a lane would stop on and changes nothing; bad input is exit 2', (t) => {
   const r = nightRepo(t, { gfx: { 'project/same.gd': 'gfx side' }, foes: { 'project/same.gd': 'foes side' } });
   const head = git(r.int, 'rev-parse', 'HEAD');
   const log = say();
   assert.equal(merge(['--night=n3', '--lanes=gfx,foes', '--dry-run'], { ...log, here: r.main }), 1);
   assert.match(log.lines[0], /^merge: DRY RUN into int-n3 at .*: merge -> native -> gates -> debt; lint per merge: scoped$/);
-  assert.ok(log.lines.includes('merge:   n3-gfx: 1 commit(s) not in int-n3'));
+  assert.deepEqual(log.lines.slice(1, 7), ['merge:    1. n3-gfx: 1 commit(s) to merge', 'merge:         git merge --no-ff n3-gfx', 'merge:         node tools/lint/lint.mjs --no-tool-tests --scope=build/merge/scope-n3-gfx.txt',
+    'merge:    2. n3-foes: 1 commit(s) to merge', 'merge:         git merge --no-ff n3-foes', 'merge:         node tools/lint/lint.mjs --no-tool-tests --scope=build/merge/scope-n3-foes.txt']);
+  for (const want of ['merge:   gates:  node tools/tests/run_tools.mjs --all', 'merge:           node tools/tests/run_unit.mjs', 'merge:           node tools/tests/run_scenarios.mjs', 'merge:   debt:   node tools/debt/debt.mjs --check',
+    'merge:           over the baseline: it STOPS and asks for --debt-reason="<why>" (none given)']) assert.ok(log.lines.includes(want), `${want}\n${log.lines.join('\n')}`);
+  assert.ok(log.lines.some((l) => /^merge: {3}native: node tools\/native\/build\.mjs --check/.test(l)));
   assert.ok(log.lines.some((l) => /project\/same\.gd/.test(l)), log.lines.join('\n'));
   assert.match(log.lines.at(-1), /a lane would STOP on a conflict \(named above\); nothing was changed$/);
   assert.equal(git(r.int, 'rev-parse', 'HEAD'), head);
   assert.equal(git(r.int, 'status', '--porcelain'), '');
   const ok = say();
-  assert.equal(merge(['--night=n3', '--lanes=gfx', '--dry-run'], { ...ok, here: r.main }), 0);
-  for (const argv of [[], ['--night=n3'], ['--night=n3', '--lanes=nope'], ['--night=n3', '--lanes=gfx', '--lint=maybe'], ['--night=n3', '--lanes=gfx', '--steps=export'], ['--night=n7', '--lanes=n3-gfx']]) {
+  assert.equal(merge(['--night=n3', '--lanes=gfx', '--dry-run', '--debt-reason=ten lanes'], { ...ok, here: r.main }), 0);
+  assert.ok(ok.lines.includes('merge:           over the baseline: node tools/debt/debt.mjs --update --accept-regression="ten lanes", then a commit of baseline.json + accepted.jsonl'));
+  const gate = say();
+  assert.equal(merge(['--night=n3', '--dry-run', '--steps=unit,debt'], { ...gate, here: r.main }), 0);
+  assert.ok(gate.lines.includes('merge:   unit:   node tools/tests/run_unit.mjs') && !gate.lines.some((l) => /git merge/.test(l)), gate.lines.join('\n'));
+  for (const argv of [[], ['--night=n3', '--lanes=nope'], ['--night=n3', '--lanes=gfx', '--lint=maybe'], ['--night=n3', '--lanes=gfx', '--steps=export'], ['--night=n7', '--lanes=n3-gfx'], ['--night=n7']]) {
     assert.equal(merge(argv, { ...say(), here: r.main }), 2, argv.join(' '));
   }
+});
+
+test('merge without --lanes takes every lane of the night, tooling first, each found by its branch whatever its folder is called', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' }, tooling: { 'tools/t.mjs': 't' } });
+  git(r.main, 'worktree', 'add', '-q', '-b', 'n3-squad', join(r.dir, 'n2-krump'));
+  commit(join(r.dir, 'n2-krump'), 'project/s.gd', 's', 'n3(squad): slots');
+  const dry = say();
+  assert.equal(merge(['--night=n3', '--dry-run'], { ...dry, here: r.int }), 0, dry.lines.join('\n'));
+  assert.match(dry.lines[0], /; no --lanes: every lane, tooling first$/);
+  assert.deepEqual(dry.lines.filter((l) => /^merge: +\d+\. /.test(l)).map((l) => l.replace(/^merge: +/, '')), ['1. n3-tooling: 1 commit(s) to merge', '2. n3-gfx: 1 commit(s) to merge', '3. n3-squad: 1 commit(s) to merge']);
+  const run = runner({});
+  const log = say();
+  assert.equal(merge(['--night=n3', '--steps=merge', '--lint=off'], { ...log, here: r.int, runner: run, env: { GTAI_CAP_STATUS: 'x' } }), 0, log.lines.join('\n'));
+  assert.ok(log.lines.includes('merge: no --lanes: every lane of n3, tooling first: n3-tooling -> n3-gfx -> n3-squad'));
+  assert.ok(existsSync(join(r.int, 'project/s.gd')) && existsSync(join(r.int, 'tools/t.mjs')), 'run from the integration worktree itself, the squad lane in a folder of another name');
+  const after = say();
+  assert.equal(merge(['--night=n3', '--dry-run', '--resume'], { ...after, here: r.int }), 0);
+  assert.ok(after.lines.includes('merge:         git merge --no-ff n3-squad [done]') && after.lines.includes('merge:    3. n3-squad: 0 commit(s) to merge (already in: a no-op)'), after.lines.join('\n'));
+});
+
+test('merge: the gates are resumable one by one: a red unit gate, --resume skips the green tool tests; one gate can be a step of its own', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' } });
+  const script = { unit: { status: 1, out: 'unit-tests: 1 failing (8 passed, 1 failed, 0 skipped)\n' } };
+  const run = runner(script);
+  const base = { here: r.main, runner: run, env: { GTAI_CAP_STATUS: 'x' }, deps: { fresh: () => ({ state: 'fresh' }) } };
+  const argv = ['--night=n3', '--lanes=gfx', '--lint=off'];
+  assert.equal(merge(argv, { ...say(), ...base }), 1);
+  assert.deepEqual(run.seen.map((s) => s.split(' ')[0]), ['tool-tests', 'unit']);
+  assert.deepEqual(JSON.parse(readFileSync(join(r.int, 'build/merge-state.json'), 'utf8')).done, ['merge:n3-gfx', 'merge', 'native', 'gate:tool-tests']);
+  // the unit gate alone, still red, then green: the record keeps what was green before
+  const alone = say();
+  assert.equal(merge([...argv, '--steps=unit', '--resume'], { ...alone, ...base }), 1);
+  assert.match(alone.lines.at(-1), /^merge: STOPPED at unit /);
+  delete script.unit;
+  assert.equal(merge([...argv, '--steps=unit', '--resume'], { ...say(), ...base }), 0);
+  assert.deepEqual(run.seen.map((s) => s.split(' ')[0]), ['tool-tests', 'unit', 'unit', 'unit']);
+  // the whole line again with --resume: only what is not green yet runs
+  const rest = say();
+  script['debt-check'] = { status: 1, out: 'debt-ratchet: FAIL files_past_soft_cap 114 -> 115\n' };
+  assert.equal(merge([...argv, '--resume'], { ...rest, ...base }), 1);
+  assert.deepEqual(run.seen.slice(4).map((s) => s.split(' ')[0]), ['scenarios', 'debt-check'], 'tool tests and unit are not run again');
+  assert.ok(rest.lines.includes('merge: tool-tests: green earlier, skipped') && rest.lines.includes('merge: unit: green earlier, skipped'));
+  assert.ok(rest.lines.some((l) => /run again with --debt-reason=/.test(l)), rest.lines.join('\n'));
+  const fold = say();
+  assert.equal(merge([...argv, '--resume', '--debt-reason=ten lanes'], { ...fold, ...base }), 0, fold.lines.join('\n'));
+  assert.deepEqual(run.seen.slice(6).map((s) => s.split(' ')[0]), ['debt-check', 'debt-accept'], 'only the debt fold was left');
 });
 
 test('clean: lists runs in the int worktree, the sweep\'s leftovers and old raw avi; nothing changes without --apply', (t) => {

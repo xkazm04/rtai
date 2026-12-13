@@ -220,3 +220,67 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   lane's `frames.json` complete, 156 takes, 887 MB. `sync --to=<int> --dry-run`: would copy. The report's
   commands now start with that sync (step 0), since int's gates are running tonight on the old DLLs.
 - Left as it must be tonight: no other worktree and no other lane's Temp folder was written by this lane.
+
+# Round 2 (01:27 - )
+
+## Design note (01:30)
+
+The merged tree is mine to look at first (the lanes merge only at the end). What I checked before building:
+
+1. The smoke. The play page's modes (`tools/play/modes.json`) are the list the owner starts from, so the smoke
+   plans from it and adds only bot flags and arms (`tools/night/smoke.json`). Checked in the code what "headless"
+   proves: `World` skips its views when the display is headless (`boot/world.gd:63`), the gauntlet and survival
+   step the whole run inside `_ready` (`dev/gauntlet/gauntlet.gd` `_run_headless`), the arena builds its views
+   even headless. So a headless pass proves the sim and every script that loads, not the drawing code the gfx,
+   impact, bossart and rivet lanes added. Chosen: headless by default as the brief says, a `--windowed` pass of
+   the same lines for the draw code, both in one report. Frame times: the game already has a hitch recorder in
+   every World (`core/log/hitch_recorder.gd`, `--hitch-log=<file>`): frames over 25 ms with tick and cause. Used
+   as it is; no new project code. Rejected: a wrapper scene with its own frame probe (a second definition of a
+   hitch, and it would change what is launched).
+2. The page. The reports are free-form (ten authors), so the tool drafts and a person edits: `lanes.json` is
+   the page as data, `--from` builds from the edited file, encoded media are not encoded twice. The style is
+   the director's page-ref minus its two Google font links (no outside request).
+3. The merge. `night merge` needed `--lanes`; the dry run printed conflicts but not what the steps run; the
+   gates were resumable only as a block.
+
+## Cycle 1 (01:30 - 02:05): the umbrella smoke
+
+- `tools/night/smoke.mjs` + `smoke_lib.mjs` + `smoke.json`, 13 tests (the plan against the real tree, every
+  judgement on a planted log, the CLI with an injected Godot).
+- 01:34 - 01:46 headless on the merged tree (`d71fe9fec`): **PASS, 40 runs, 0 failed**, 709 s including the
+  governor's waits (the machine was at 96 % cpu when it began). No script error, crash, timeout or refused flag
+  with the night off, on, or on with `--stance=on`; all five bosses under `--n39=on`; no error line the base
+  does not print; no frame-time outlier (arena worst 37 ms off, 31 ms on).
+- 01:47 windowed pass started (32 runs, 900 frames, off and on).
+- Found while planning: the play page put `--cars-n39=on` on every line beside `--n39=on`, because the
+  vehicles row's note mentions "the umbrella". An umbrella row now has to SAY it is one (`umbrella:`). Tested.
+- 01:47 - 02:01 windowed on the same tree, 32 runs (off and on, 900 frames, the second screen): **PASS, 0 failed**.
+  Its first verdict called two runs slow (the menu and quest 1 under `--n39=on`: 50 and 63 ms against 32 and 30),
+  both frames the hitch recorder blames on `present` (the compositor held the swap chain) while nine lanes filmed
+  on the same GPU. The rule now leaves `present` and `outside` frames out of "the build's own" and counts them
+  apart; `--again=<dir>` judges a finished run again without launching anything. After that: 0 outliers.
+- Reading the logs by hand found two engine ERROR lines printed with the night OFF as well, so "new with the
+  night" did not see them: `add_child() failed, parent busy` at `features/city/view/city_textures.gd:69` (every
+  windowed run that builds the city) and a shader-compiler condition at `kills/kill_char_fx.gd:189` (headless
+  arena). Both lines are from November (git blame). The report now lists such lines with their owner, and an
+  error printed with the night off on a line a commit of THIS night wrote fails the smoke as "not gated".
+  My first version of that rule called both "NOT GATED" because it fell back to the folder's lane: only the
+  line's own commit decides now (tested).
+- 02:04 `gtai-n39/reports/smoke-0200.md` written (masters `40`). 72 runs, about 26 min of wall time for both passes.
+- `--night=<name>`: the smoke on what the merge would produce NOW (every lane's committed head merged onto
+  int in a throwaway worktree with the runtime copied in). For 05:00 and 08:30: int's own head does not move
+  until the end, so this is the run that says something new.
+
+## Cycle 2 (01:50 - ): the merge command, `-s` scripts
+
+- `night merge`: `--lanes` optional (every lane, tooling first), `--dry-run` prints the order and every command
+  of every step (`[done]` marks under `--resume`), each gate is also a step (`--steps=unit`). Real dry run against
+  tonight's lanes: squad is found in `n38-krump` by its branch; 10 of 10 merge clean. Tests: 3 new, 23 in the file.
+- `film.mjs quest1`: the gfx lane already fixed `quest1_clip.gd` in round 1 (567e1577b, in the merged tree).
+  The cause is general, so I looked for the rest: lint check `main-script-autoload` (an `-s` main script may not
+  name an autoload; 318 ms over the tree) found FOUR more with the same line since wk 09 CH-01b:
+  `dev/bench/quest1_frames.gd`, `dev/enemy_ai/fight_probe.gd`, `dev/enemy_ai/foe_duel.gd`,
+  `dev/ground_n32/yard_rounds.gd`. Run before the fix: each dies with 2 SCRIPT ERRORs on exactly the line the
+  check names. Fixed with `DevFlagRows.is_known` (`project/dev/flag_rows.gd`: reads the table itself, by
+  `FlagRegistry.is_known`'s rule; unit test compares it with the registry on every row). After: 0 script errors,
+  each reaches its own usage check (masters `41`).
