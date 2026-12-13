@@ -779,3 +779,94 @@ from other lanes at 13:41; my probe runs waited it out; nothing of mine ran in p
 - Masters: `r3-umbrella-four-souls.mp4` added to `frames.json` (39 entries, 7th place); the
   raw AVI deleted; the probe frames stay in the git-ignored `build/n39/r3/` (62 MB).
 - REPORT.md rewritten as one report for rounds 1-3. Nothing of mine is running.
+
+# Round 4 (verdict)
+
+18:10. Fresh Opus session. The owner approved every recommended call. Mine, in order:
+1. Find and fix Ohm's 25 m teal bands on his drop (the first thing a player sees of Ohm).
+2. Play one run `--n39=on --stance=on --street-cars=on`; if the street reads well and the smoke
+   modes stay clean, make `--n39=on` imply `--street-cars=on` through `DuelStack.imply` (hook line).
+3. One teal ring on a parry that pays (impact's ask): drop one of the souls' two rings.
+4. Keep (no change): one perfect definition, Tonnage's circle, Ohm's line, the duel hold, the
+   last-struck soul answers.
+5. Then the next weakness in the report; the cut list stays a list.
+
+## R4 step 1 (18:10-18:25): Ohm's teal bands found and fixed
+
+Looked first at round 1's `base-ohm.mp4` frame by frame: the bands are 5 jagged inked teal
+strokes from off-screen left into the arriving Ohm, during his fade-in, before his discharge.
+A throwaway probe in `GhostDeployEffects._bolt` (start, target, body, fade per tick), the base
+(`soul_take`, seed 3, Ohm alone, `--soul-eager`, windowed): the third press at tick 1200 drew
+bolts at age 463 from Ohm at x 2534 px to targets at x 1620-1730 px, i.e. the previous drop's
+victims (release 737) 25-28 m back. Cause: the strike's `release_tick` still names the last
+release while the next drop charges (18 ticks), and the draw only checked `_hit_tick ==
+release`, which the old hits satisfy. Ohm's bolt fade holds a floor (`glow_age` cap) times the
+body's alpha, so the stale bolts faded IN with his body; Kerf's cut and Dent's ram marks were
+already faded at that age (same bug, invisible). The predecessor's probes missed it because the
+drawing node is this file's own `_fx`, not the body, flight or tail.
+Fix: `GhostDeployEffects.shows_hits(hit_tick, release, start_tick)`: hits show only when they
+landed on this deploy's own release (`release >= start_tick`). Unconditional (a base bug, view
+only). Test `test_ghost_deploy_stale_hits.gd` (4). Filmed before | after at the same tick
+(`r4-ohm-bands-before-after.mp4`, `r4-ohm-bands-stills.png`): the bands are gone, the drop's own
+discharge is the same frame for frame.
+
+## R4 step 2 (18:25-18:50): the street cars under the umbrella
+
+Played (bot) one run, seed 3, all four souls, `--n39=on --stance=on --warm-kills=on
+--street-cars=on`: SCRIPT ERROR 0, the bot reaches wave 5 (round 2 without the cars: 5 on
+seed 3). Filmed wave 4 into wave 5 (`r4-umbrella-street-cars.mp4`, 20 s; still
+`r4-umbrella-street-cars.png`) and looked: the sedan and the taxi read as inked parked cars at
+the curbs at Rivet's scale, two a segment, none on a crossing; the squad's "COVER" happens at
+them; Ohm, Tonnage and Kerf play over them without a clash. Wave 4's segment has barricades and
+no cars, so Dent's car bomb did not fire in this run (the bot pressed Dent once, 0 kills, no
+car in reach): the bot still does not aim along a car (known since round 2).
+Landed: `DuelStack.imply` (the unify lane's file) parks the cars under `--n39=on` unless
+`--street-cars=off`; `--duel-stack` alone parks none. Test `test_n39_street_cars.gd` (4).
+Smoke, windowed, 420 frames, `--n39=on --stance=on --warm-kills=on` (cars implied): quest 1,
+prologue, survival, gauntlet: SCRIPT ERROR 0 in all four; each prints the two exit-time leak
+notices the base gauntlet prints too.
+Seam: the commit hook's merge-clash check said my lines in `duel_stack.gd` conflict with
+`n39-unify`, which rewrote `imply` this round (an `UMBRELLA_SIDE` list that turns the stance book
+on under the umbrella). Moved off their lines: `duel_stack.gd` is back to int-n39, the rule is a
+new souls file `SoulsStreetCars.imply`, called by one line in `LaunchArgs.parse` right after
+`DuelStack.imply`. The director can later fold `--street-cars` into unify's `UMBRELLA_SIDE` and
+drop the line.
+
+## R4 step 3 (18:50-19:05): one teal ring on a parry that pays
+
+The two rings on the paid tick: `SoulAnswerView`'s ring closing onto Rivet (the souls paid) and
+`SoulReadyView`'s ring opening out (a soul is back), which the refund itself set off when it
+brought a cooling soul back on that tick. Kept the closing one; `SoulReadyView` now skips a return
+that falls in the same step as a payment (`by_refund(paid_tick, seen, tick)`), so a cooldown the
+refund ends opens no second ring; one that runs out on its own still rings. Test added to
+`test_soul_ready_view.gd`. Filmed (street, seed 3, `--guard-bot=timed`, `--n39=on`, the paid
+parry at tick 3013 whose refund brings a soul back): before, a thinner teal ring inside the
+closing one for the first frames; after, only the closing ring (frames diverge from the paid
+tick on, by that ring only). `r4-one-ring-before-after.mp4` (crop, half speed),
+`r4-one-ring-stills.png`. In a duel the same rule holds (the duel beat's second ring was this
+one when a refund brought a soul back); the chain round the boss is not a ring on Rivet and stays.
+
+## R4 step 5 (19:05-19:40): the next weakness, Dent's car bomb in real waves
+
+With the cars now under the umbrella, Dent alone (`--soul-eager`, `--n39=on --stance=on
+--warm-kills=on`, cars implied), seeds 3, 4, 5: 14, 13, 17 presses, **0 cars blown** (round 2
+without the umbrella's cars: 1 in 21). The bot already values a car on the lane
+(`GhostDeployBotSpot._car_worth`), so I asked the street, not the bot: the soul log's press line
+now carries the nearest live car's distance from Rivet and the hostiles within Dent's blast
+radius (4.5 m) of it (`SoulTakeLog._cars`, dev). Seeds 3 and 4, 27 presses: a car within his
+8 m reach on 7 presses, with nobody beside it every time; bodies by a car on 2 presses (4 and
+3), both times that car 11.4 m away. So the cars sit at the curbs (two a segment, y 4.7-4.9 m,
+none in some segments) and the fights in the road: the car bomb needs a player who takes the
+fight to a car on purpose, and the bot does not. Not this lane's to change: more cars is the
+vehicles lane's `street_cars` table, men holding a car as cover is the squad's. No game change;
+it goes to the report as a finding with the numbers.
+
+## R4 close
+
+- Lint: 23 of 23.
+- `run_unit --changed=int-n39`: 7362 passed, 0 failed, 2 skipped. FULL, because the diff reaches
+  the `LaunchArgs` autoload. The governor held it for a while: the machine was at 93-99 % CPU
+  and 93-99 GB of RAM from the other lanes.
+- `run_scenarios --changed=int-n39`, flags off: 71 of 71, no digest moved.
+- The REPORT has a `## Round 4` section; `frames.json` has the round-4 takes on top. Raw takes in
+  `build/n39/r4` deleted. Nothing of mine is running.

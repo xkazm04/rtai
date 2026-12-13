@@ -108,7 +108,7 @@ func _draw() -> void:
 	if ghost.form == HaulerStage.GHOST:
 		_slam(ghost, sec, release)
 		return
-	if _hit_tick != release:
+	if not shows_hits(_hit_tick, release, ghost.start_tick):
 		return
 	for i: int in _hits.size():
 		match ghost.form:
@@ -120,6 +120,13 @@ func _draw() -> void:
 				_bolt(ghost, _hits[i], i, age)
 			DentStage.GHOST:
 				RamMarks.draw(self, _hits[i], ghost.facing, sec, PPM)
+
+
+## n39 r4: the cached hits belong to this deploy only when they landed on its own release. While
+## the next drop charges, the strike still names the last press's release, whose hits stood
+## 25 m back: Ohm drew his bolts to them as teal bands across the screen and over Rivet.
+static func shows_hits(hit_tick: int, release: int, start_tick: int) -> bool:
+	return hit_tick == release and release >= start_tick
 
 
 ## A drop-mode deploy draws its own ground (TonnageDropMarks: the charge's crack front reaches

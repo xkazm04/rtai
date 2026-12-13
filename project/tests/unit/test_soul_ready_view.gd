@@ -28,6 +28,13 @@ func test_the_ring_lives_for_its_ticks_and_never_before() -> void:
 	assert_eq(SoulReadyView.ring_k(SoulReadyView.RING_TICKS), 0.0)
 
 
+func test_a_soul_back_by_a_paid_refund_opens_no_second_ring() -> void:
+	assert_true(SoulReadyView.by_refund(500, 499, 500), "paid on this tick: the closing ring only")
+	assert_true(SoulReadyView.by_refund(500, 497, 501), "a skipped frame still finds the payment")
+	assert_false(SoulReadyView.by_refund(500, 500, 501), "a payment already seen")
+	assert_false(SoulReadyView.by_refund(-1, 10, 11), "never paid: a cooldown that ran out rings")
+
+
 func test_the_answer_views_clocks_end() -> void:
 	assert_eq(SoulAnswerView.ring_k(0), 1.0)
 	assert_eq(SoulAnswerView.ring_k(SoulAnswerView.RING_TICKS), 0.0)
