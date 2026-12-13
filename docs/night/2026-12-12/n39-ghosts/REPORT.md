@@ -22,22 +22,25 @@ sections marked (pending) are filled at the close.
 How it plays now against the base: Kerf is worth aiming (he shows the three bodies he will take),
 a knot of cops breaks when a soul kills beside it, Ohm shows his reach before he fires and his
 current runs on through Rivet to the men at his back, Tonnage clamps the machine he lands on,
-Dent's seized car has a fuse that grows from a 2.7 m to a 6.75 m blast while its bonnet pulses,
-a timed parry or roll brings the souls back sooner and makes the last soul step out and strike
-back, and in a boss duel that soul chains the boss for 0.4 s more of the window Rivet earned.
-Next to the new foes the souls are what carries the bot past wave 2 (below).
+Dent's seized car has a fuse that grows from a 2.7 m to a 6.75 m blast while the car bucks and
+its bonnet pulses, and on a street with parked cars his one-press ram blows the car on its lane
+and takes the men behind it. A timed parry or roll brings the souls back sooner and makes the
+last soul step out and strike back (a small teal mote circling Rivet says a soul is listening),
+and in a boss duel that soul chains the boss for 0.4 s more of the window Rivet earned. Next to
+the new foes the souls are what carries the bot past wave 2 (below).
 
 ## Ranking of the four as mechanics, weakest first (base -> round 1 -> final)
 
 Base: 1 Kerf, 2 Dent, 3 Ohm, 4 Tonnage. Round 1: 1 Dent, 2 Ohm, 3 Kerf, 4 Tonnage.
-Final: 1 Dent (in the gauntlet), 2 Tonnage, 3 Ohm, 4 Kerf.
+Final: 1 Dent (in the gauntlet as the owner will launch it: no cars), 2 Tonnage, 3 Ohm, 4 Kerf.
+With `--street-cars=on` beside the umbrella Dent's drop has its car and moves above Tonnage.
 
 | Soul | Base | Round 1 | Final (round 2) |
 |---|---|---|---|
 | Kerf | one cut, one cop, neighbours carry on; no reason to pick him over the claw | cuts through a file of three with brackets in the wind-up; the knot flinches; 0.9 -> 2.2 kills a press when the bot gives him a file | unchanged in round 2; the one soul whose result depends on where Rivet stands at every press: the strongest as a mechanic (not in kills) |
 | Ohm | a 5 m ring with no preview; a button with the best look | the humans at the rim run | a teal dashed ring shows the reach through the charge; the current runs from Ohm through Rivet and as far again behind him and takes what stands on that line (staged: 5 -> 7 kills); the answer to a pouncer or a winch (it frees Rivet from the cable on that tick) |
 | Tonnage | a 7 m circle that ends waves; nobody reacts | the crowd breaks 13 ticks before the dump, the rim gets clear | he pins for 1.5 s the body that survives inside his 2 m crush circle (brackets in the charge, a clamp after); still the strongest in kills and still mostly a button |
-| Dent | a ram lane, 2 kills; in the full form a car that blows at one size on its first contact | thrown bodies hit the men they land on (0.68 a press) | the full form: brackets on the car a seize will take, the lane the car will drive, a fuse to ride (2.7 m -> 6.75 m), a pulsing bonnet. The gauntlet drop is round 1's, and the gauntlet has no cars: where the owner will meet him he is still the weakest |
+| Dent | a ram lane, 2 kills; in the full form a car that blows at one size on its first contact | thrown bodies hit the men they land on (0.68 a press) | the full form: brackets on the car a seize will take, the lane the car will drive, a fuse to ride (2.7 m -> 6.75 m), a bucking car with a pulsing bonnet. The drop: on a street with cars (`--street-cars=on`) the ram blows the car within 2.8 m of its lane, with brackets on the car in the wind-up (staged: 2 -> 5 kills). Under `--n39=on` alone the gauntlet parks no cars and the drop is round 1's: there he is still the weakest |
 
 ## The mechanic's rules (`SoulAnswer`, table `ghost_n39.json` answer and duel)
 
@@ -55,10 +58,16 @@ Final: 1 Dent (in the gauntlet), 2 Tonnage, 3 Ohm, 4 Kerf.
    the soul holds his recovery clock for 24 more ticks inside the punish window, after the boss's
    own hold has run out. No hp. A blocked blow, a roll, an add's round: nothing.
 6. A held or mashed guard never arms the window, and a broken guard coming back does not.
+7. Which blows count for a dodge is the souls' own list: a hostile round passing within 0.45 m,
+   a swing's last tick within 2.4 m, and (round 2) a pouncer's leap reaching Rivet or a lobber's
+   canister landing on him. The dodged attacker is the one the soul answers.
 
 Seen without a HUD icon: a teal ring closes onto Rivet when it is paid, the soul's own body
 stands where its strike lands with a teal stroke back to Rivet, a ring opens out from him when a
-soul is back; on a boss a chain of teal links closes round him while his clock stands.
+soul is back; on a boss the soul leaves Rivet as a teal streak and a chain of teal links closes
+round the boss while his clock stands (no soul body in a duel: filmed, Tonnage's covered both
+fighters). While a soul would answer, a small teal mote circles Rivet; it is gone for the 2.5 s
+after a paid defence.
 
 ## The farm measurement
 
@@ -107,9 +116,9 @@ it is also where a bot gets shot.
 - A canister in flight: nothing of the souls touches it (it is state in the lobber's brain).
 - Fear and the squad's slots: a routed cop keeps his slot for the 0.8 s he runs and walks back
   to it; nothing fills the gap and nothing needs to at that length.
-- Not fixed, the rivet lane's to decide: a roll through a pounce or through a canister's
-  landing is not a perfect dodge for the souls (they look at rounds and at a swing's last tick
-  within 2.4 m).
+- A roll through a pounce or through a canister's landing was not a dodge for the souls (they
+  looked at rounds and at a swing's last tick). Fixed in the souls' own list of blows
+  (`SoulFoes.crossing`); the winch's hook is not in it (a rolled hook takes no hp either way).
 - The impact lane's cream flare and damage number sit on every body a soul strikes: six "1" on
   one Tonnage dump. Teal against the print look reads; the numbers are the busiest thing there.
 - The vehicles lane: Dent's car steers by `GearboxLink`, not by the handling preset, and the
@@ -134,7 +143,12 @@ Round 2:
 - `07e87644d` Ohm's circuit and reach preview (`OhmCircuit`, `OhmCircuitView`), Tonnage's pin
   (`TonnagePin`, `TonnagePinView`), the staged take `soul_stage`.
 - `14fdeb3d6` the merge of `n39-rivet@259c80e06`: the souls ask the single definition.
-- LANDED-LATE (pending)
+- `b65f7a8a0`, `b770bcc33` the hold in a boss duel (`SoulDuel`, `SoulDuelView`: a streak and a
+  chain, no soul body over a boss), the riding mote (`SoulRideView`), Dent's drop sets off the
+  car on its lane (`DentCarBomb`, `DentCarBombView`), the held car bucks, `--guard-bot=timed`.
+- `ff66d27d0` a roll through a pounce or a canister's landing pays the souls
+  (`SoulFoes.crossing`), humans run from a full form's strike, the pin only on a squad body,
+  no boss in the car bomb, `tests/integration/test_souls_n39_replay.gd`, the ghosts doc.
 
 Tried and replaced or reduced (both rounds):
 - Fear as a stun plus a recoil: the cops wore Ohm's yellow stun marks. Replaced by the squad's
@@ -155,10 +169,14 @@ Tried and replaced or reduced (both rounds):
 - Dent's car and its fuse: `node tools/dev/run.mjs arena --windowed --any-flag --bot=ghosts
   --ghost=dent-ride --arena=city --cam=car --n39=on` (`dent-early` blows it on the first armed
   tick; `dent` is the old beat).
-- Ohm's line and Tonnage's pin, staged: `node tools/dev/run.mjs soul_stage --windowed
-  --case=ohm --n39=on` (`--case=tonnage`).
-- To play: the gauntlet with `--n39=on --stance=on`, pick a soul card, keys 1-4; raise the guard
-  as the round arrives, or roll through it.
+- Ohm's line, Tonnage's pin and Dent's car bomb, staged: `node tools/dev/run.mjs soul_stage
+  --windowed --case=ohm --n39=on` (`--case=tonnage`; `--case=dent --street-cars=on`).
+- The hold in a duel: `node tools/dev/run.mjs arena --windowed --any-flag --rigs --boss-cam
+  --boss=torque --boss-brain=on --duel-kit=on --stance=on --bot=boss --bot-style=duel --n39=on`.
+- To play: the gauntlet with `--n39=on --stance=on --street-cars=on`, pick a soul card, keys
+  1-4; raise the guard as the round arrives, or roll through it; with Dent, aim the ram along a
+  parked car. The seized car by hand (untried): the arena with `--arena=city --film-form=dent
+  --n39=on`, G to Dent, Q, fire on a car, melee blows it.
 
 ## Numbers, baseline -> final
 
@@ -171,7 +189,28 @@ Tried and replaced or reduced (both rounds):
 | Dent's car, reel on the city block (10 cops, 3 riot cops, a pair) | blast 4.5 m on the first contact | - | blown early: 2.7 m, 9 of 12 down, 26 hp lost; fuse ridden: 6.75 m, 10 of 12 down, 37 hp lost |
 | average bot, all four souls, `--n39=on --stance=on`, waves (seeds 3-8) | - | 2, 2, 2, 2, 2, 2 with `--souls-n39=off` (the bot holds Ohm back and dies beside the pouncer) | 5, 5, 3, 3, 5, 6 |
 
-DUEL-TABLE (pending)
+Boss duels, souls on against `--souls-n39=off` (`tools/bosses/numbers.mjs`, `--n39=on` with the
+arena's duel flags, seeds 1-5 for the two defenders, 1-2 for `press`; fight length in seconds
+with Rivet's restarts, Rivet's deaths summed):
+
+| boss | bot | souls on | souls off |
+|---|---|---|---|
+| Torque | duel (perfect defender) | 5/5 won, 87.7 s, 14 deaths | 5/5 won, 86.5 s, 14 deaths |
+| Torque | humanduel (reads late) | 5/5 won, 90.3 s, 15 deaths | 5/5 won, 83.7 s, 13 deaths |
+| Torque | press (never defends) | 0/2, boss at 14 %, 25 deaths | the same two fights tick for tick |
+| King | duel | 5/5 won, 61.0 s, 5 deaths | 5/5 won, 62.5 s, 5 deaths |
+| King | humanduel | 5/5 won, 62.4 s, 8 deaths | 5/5 won, 59.9 s, 7 deaths |
+| King | press | 1/2 won | the same two fights tick for tick |
+
+Holds a fight: about 10 on Torque and 5 on the King for a defender, 0 for `press`. Read: the
+hold is not a way to win without defending (a bot that never defends plays identical fights);
+it gives the perfect defender nothing (+1.2 s, -1.5 s) and the late reader ends 2.5 to 6.6 s
+later (4 of 5 Torque seeds). The hold puts about 4 s (Torque) and 2 s (the King) of boss
+recovery into a fight, and these bots cannot turn that into anything: the duel style holds the
+blade down whenever it reaches (`BossBotStyle.fires`), in a window or out of one, so a longer
+window gives it no extra swing. What the hold changes for a bot is only when the boss's next
+blow comes. A player who hits in windows and backs off between them is who it is for, and no
+bot here plays like that.
 
 ## Shared edits
 
@@ -201,14 +240,27 @@ CLOSE-STATUS (pending)
 
 ## Takes (in `C:\Users\kazda\kiro\gtai-masters\n39\ghosts\`)
 
-TAKES (pending: `frames.json` at the close)
+Best first; `frames.json` lists all 38 with a line each. A pair is `--n39=off | --n39=on` at
+the same staged set-up or seed unless its label says otherwise.
+1. `r2-dent-carbomb-before-after.mp4` (5 s): Dent's ram | the car on his lane goes up.
+2. `r2-ohm-circuit-before-after.mp4` (5 s): a ring with no preview | the reach shown, the bolt
+   through Rivet to the men at his back.
+3. `r2-dent-fuse-early-vs-ride.mp4` (9 s): the seized car blown early | the fuse ridden.
+4. `r2-duel-hold-torque.mp4` (10 s): a perfect parry on Torque, the streak, the chain, the mote.
+5. `n39-answer-kerf.mp4` and `kerf-before-after.mp4` (round 1): the answer; Kerf's file of three.
+6. `r2-umbrella-wave2-souls-and-foes.mp4` (25 s): all ten lanes on, four souls among the new foes.
+7. `r2-tonnage-pin-before-after.mp4`, `r2-dent-before-after.mp4`, `tonnage-before-after.mp4`.
+Stills: `r2-dent-carbomb-stills.png`, `r2-ohm-circuit-stills.png`, `r2-dent-fuse-stills.png`,
+`r2-duel-hold-stills.png`, `r2-tonnage-pin-stills.png`, and round 1's.
 
 ## Calls for the owner
 
-1. **Where do you meet Dent's car?** The form with the car runs only in the dev arena; the
-   gauntlet has no cars and quest 1 locks him. Recommendation: let the gauntlet park its street
-   cars for a run that owns Dent (`--street-cars` exists) and let his one-press drop throw the
-   car on the lane: his idea in the place you play. It crosses the vehicles and gauntlet lanes.
+1. **Should the gauntlet park its cars under `--n39=on`?** Dent's drop now blows the car on its
+   lane, and it only shows with `--street-cars=on` (a w07 flag, off by default, two cars a
+   segment as low cover). The form with the seized car runs only in the dev arena (quest 1
+   locks him). Recommendation: play one run with `--n39=on --stance=on --street-cars=on`; if
+   the street reads well with the cars, put them under the umbrella. It changes the street's
+   cover for the squad and the new foes, so it is not this lane's switch to flip.
 2. **The perfect window is 4 ticks now** (67 ms) for everything, the souls too. The shipped bots
    hardly ever earn the souls' answer with it. Recommendation: keep one definition; play it, and
    if you cannot earn it by hand either, widen the ONE row, not the souls' copy.
@@ -217,7 +269,9 @@ TAKES (pending: `frames.json` at the close)
 4. **Ohm's line through Rivet.** It reads and it pays when you stand between two groups; the bot
    never stands like that. Recommendation: keep it one night; cut it if you never use it.
 5. **The hold in a boss duel is 24 ticks**, the same as the duel stack's own bonus for a perfect
-   parry. Recommendation: keep it that small until the duel stack is judged by hand.
+   parry, and with the bots it buys nothing (table above). Recommendation: judge it by hand in
+   one Torque fight: if the chain does not feel like an opening you can use, set
+   `duel.hold_ticks` to 0 (one row) and the soul only shows that it rides.
 6. **Which soul answers.** The one that struck last (no extra input). Unchanged from round 1.
 
 ## What I would cut
@@ -225,12 +279,20 @@ TAKES (pending: `frames.json` at the close)
 - `DentBowl` if you do not feel it (0.68 bodies a press, a detail inside a bloody ram).
 - The rattle marks at the possessed car's corners: nobody will see them at 32 px/m.
 - Ohm's circuit line if call 4 goes against it (keep the reach ring).
-- `SoulReadyView` if two rings on Rivet at a paid parry are noise.
+- `SoulReadyView` if two rings on Rivet at a paid parry are noise; on a boss the perfect parry's
+  tick already carries the rivet and impact lanes' star, my paid ring and the chain.
+- The hold in a duel (`duel.hold_ticks` 0) if call 5 goes against it.
+- The riding mote if a teal point circling Rivet in every fight with a soul is one thing too
+  many: it is the only tell for "a soul is listening" and it is small.
 - The appearance rout for Ohm (the humans run for 4 ticks before the discharge: invisible).
 
 ## Where it is still mediocre
 
-- Dent in the gauntlet: the drop is round 1's.
+- Dent in the gauntlet as launched by `--n39=on`: no cars, so the drop is round 1's.
+- The three aimed rules (Ohm's line, Tonnage's pin, Dent's car) pay in staged takes and the wave
+  bot finds none of them by itself: 0 line hits in 26 presses, 1 car in 21, 1 to 3 pins in 6 to
+  10. Whether a person finds them is unmeasured.
+- The hold in a duel is a feeling, not an advantage (the duel table).
 - Tonnage is still a button with a big circle.
 - The mechanic's pay is rare on the single definition and nothing shows it wins waves.
 - Dent's fuse is a real decision against heavies and nearly free against cops: the car kills a
@@ -239,7 +301,13 @@ TAKES (pending: `frames.json` at the close)
 ## What I would do next
 
 1. Play it by hand for an hour: the 4 tick window with souls owned, Ohm between two groups, the
-   fuse on a street with machines.
-2. Dent's car in the gauntlet (call 1).
-3. The full transformations have none of the reactions (a human should run from a 3 m Tonnage).
-4. A scenario that runs the lane's flag on (unit tests do; no digest covers it).
+   fuse on a street with machines, Dent's ram along a parked car.
+2. The seized car in the gauntlet: the full form with the street's cars (a driven car leaves its
+   cover box behind today), and the cars under the umbrella if call 1 says yes.
+3. A duel bot that hits only in the boss's open windows (as a careful player does), then the
+   hold measured again: today's bots swing whenever the blade reaches, so a longer window is
+   worth nothing to them.
+4. A longer rout for the full forms (they use the drops' 0.8 s), with the squad lane: its slots
+   should skip a panicking member once a rout lasts seconds.
+5. A scenario with a digest for the lane's flag on (the integration test checks determinism,
+   nothing pins the numbers).

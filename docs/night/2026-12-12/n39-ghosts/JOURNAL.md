@@ -708,3 +708,37 @@ length. It stays because the owner's question is how it feels, and it is one row
   takes its InputMap actions out again, so it needs no line in the leak allowlist.
 - Smoke, windowed, 420 frames each, `--n39=on --stance=on --street-cars=on`, nobody at the
   controls: quest 1, the prologue, survival, the gauntlet: SCRIPT ERROR 0 in all four.
+
+Correction (04:45) to "what the hold is worth" above: I wrote that the bots read the window
+from `BossDuelState.window_left` and wait my 24 ticks out. I had not read the bot. It does not
+read a window at all: the duel style holds the blade down whenever it reaches
+(`BossBotStyle.fires` -> `BossBotDuel.fires`), in a window or out of one. So a longer window
+gives these bots no extra swing; the hold only moves when the boss's next blow comes, which is
+why the perfect defender ends level and the late reader (who dies to blows it misreads) ends a
+little later. The conclusion is the same and the cause is this one. The report says it this
+way.
+
+Committed `ff66d27d0` (04:39). Two tests had grown past 200 lines; split instead of accepted
+(`test_souls_round2_dent.gd`, `test_souls_dodge_foes.gd`). Early gate on it (04:40-04:49):
+`node tools/tests/run_scenarios.mjs --changed=main`, flags off: 64 of 64 scenarios passed, no
+digest moved (the selection grew from round 1's 43 because the branch now carries the rivet
+lane's single-definition commit).
+
+# Round 3 (Opus, finish; 2026-12-13 13:05-)
+
+Read: the three briefs, this journal, the report, `git log int-n39..HEAD` (8 commits, last
+`ff66d27d0`). Left uncommitted by the cut session: the journal's 04:45 correction and the
+report's round-2 fill-in (the duel table, the takes, the calls, what next). Both are finished
+text, not a half step: committed as they stand. The "measurement queue in the background" was
+not running (no Godot process, governor at cpu 51 / ram 23); nothing to kill.
+
+The round-2 list against this journal:
+1. The wave under `--n39=on --stance=on`: done (R2 cycle 1; the winch and stance clashes fixed,
+   a rolled pounce or canister fixed in cycle 8; the canister in flight is the lobber's own state,
+   left to the foes lane; Dent's car beside the vehicles lane: no clash, cycle 2).
+2. Dent in a real street: done (cycles 2 and 6: aim view, lane, fuse, buck, the car bomb).
+3. Ohm and Tonnage: done (cycle 3).
+4. Souls in a boss duel: done and measured (cycles 5, 7, the five-seed table).
+5. One function: done (cycle 4, the rivet lane's `Perfect` merged).
+So the list is done. Round 3 does what the brief says for a done list: film the area under
+`--n39=on`, fix the single worst thing a player would notice, then the close.
