@@ -95,6 +95,15 @@ static func lane_open(e: EnemyAgent, pit: EnemyPit) -> bool:
 	return pit.tactics == null or pit.tactics.clear(e, pit)
 
 
+## True when the round a sweeping turret is about to fire along its barrel would go through a
+## mate: the sweep goes on, that round is skipped. False with the flag off.
+static func sweeps_mate(e: EnemyAgent, arena: CombatArena) -> bool:
+	var pit: EnemyPit = arena.squad_ai.pit if arena.squad_ai != null else null
+	if pit == null or pit.tactics == null:
+		return false
+	return SquadLanes.on_ray(e, pit, e.facing, e.arch.attack_m)
+
+
 static func lane_in(e: EnemyAgent, arena: CombatArena) -> bool:
 	return arena.squad_ai == null or lane_open(e, arena.squad_ai.pit)
 

@@ -132,6 +132,17 @@ func test_every_kind_holds_its_round_with_a_mate_on_the_line() -> void:
 	assert_true(SquadTactics.lane_open(gunner, pit), "flag off: as before")
 
 
+func test_a_sweeping_turret_skips_the_round_that_would_go_through_a_mate() -> void:
+	var pit: EnemyPit = _pit()
+	var turret: EnemyAgent = _foe(pit, &"sentry_turret", Vector2(10, 0))
+	var cop: EnemyAgent = _foe(pit, &"patrol_cop", Vector2(6, 0.2))
+	assert_true(SquadLanes.on_ray(turret, pit, Vector2.LEFT, 18.0), "the barrel points at his back")
+	assert_false(SquadLanes.on_ray(turret, pit, Vector2.LEFT.rotated(0.4), 18.0), "past him")
+	assert_false(SquadLanes.on_ray(turret, pit, Vector2.RIGHT, 18.0), "away from him")
+	cop.pos = Vector2(6, 3)
+	assert_false(SquadLanes.on_ray(turret, pit, Vector2.LEFT, 18.0), "he stepped out of the sweep")
+
+
 func test_the_shield_still_screens_the_guns() -> void:
 	var pit: EnemyPit = _pit()
 	var gunner: EnemyAgent = _foe(pit, &"robot_gunner", Vector2(12, 0))

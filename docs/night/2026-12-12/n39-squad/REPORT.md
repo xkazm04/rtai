@@ -48,6 +48,7 @@ the gun low) and the bot loses 8 % less hp than on the base. It is harder to kee
 | `8f247b458` (r2) | nobody is ordered to run past Rivet; the riot wall holds the street for the fallback; `SquadCar`; the parry answer behind one function (`SquadParry.parries`) |
 | `ebadf1360` (r2) | the cordon makes room for the hunting cruisers; `chase_probe` reads both police systems in one chase |
 | `f30aaf827` (r2) | the fallback and the search are drawn over the head (`SquadMarksView`); the entry keeps to streets; the prologue's staged squad takes no tactics |
+| `bfb2ea150`, the closing commit (r2) | the cordon slows for the hunting cruisers only while he drives; a sweeping turret skips the round that would go through a mate |
 
 Tried and reverted or changed, round 2:
 - Flankers that WALK in from behind: against a Rivet who runs at the front (the bot does, at up to
@@ -118,16 +119,21 @@ three seeds, four waves, `--rivet-floor=30`), foes on both sides of him in those
 Round 1's "0.84 against 0.59" came from one scripted take that was not kept; with a pilot for it the
 base does not wrap a turtle in the street at all.
 
-The late waves (one 14-wave run, bot `expert`, seed 5: a pointer, not a result), where round 1 steered
-one foe-tick in six and the ring went down:
+The late waves (14-wave runs, bot `expert`, `--rivet-floor=30`, seeds 5 7 11: 42 waves an arm), where
+round 1 steered one foe-tick in six and the ring went down:
 
 | what | base | `--n39=on`, squad off | `--n39=on` |
 |---|---|---|---|
-| both sides, 9 / 14 / 19 m | 0.154 / 0.171 / 0.177 | 0.187 / 0.188 / 0.166 | 0.248 / 0.261 / 0.271 |
-| rounds through a mate, all kinds | 0.216 | 0.307 | 0.101 |
-| ... contractor / patrol cop / SWAT pair / planted gunner / turret | 0.25 / 0.21 / 0.24 / 0.35 / 0.14 | 0.31 / 0.32 / 0.41 / 0.40 / 0.25 | 0.00 / 0.02 / 0.07 / 0.00 / 0.21 |
-| idle: planted gunner / SWAT pair / rocket trooper / turret | 0.38 / 0.17 / 0.21 / 0.43 | 0.34 / 0.10 / 0.19 / 0.46 | 0.18 / 0.12 / 0.10 / 0.57 |
-| rounds per 100 armed ticks | 1.90 | 2.09 | 1.45 |
+| both sides, 9 / 14 / 19 m | 0.106 / 0.110 / 0.107 | 0.182 / 0.165 / 0.161 | 0.224 / 0.254 / 0.286 |
+| rounds through a mate, all kinds | 0.213 | 0.266 | 0.063 |
+| ... SWAT pair / planted gunner / turret | 0.24 / 0.41 / 0.12 | 0.35 / 0.33 / 0.19 | 0.05 / 0.00 / 0.13 |
+| idle: planted gunner / SWAT pair / rocket trooper / turret | 0.35 / 0.16 / 0.20 / 0.51 | 0.32 / 0.15 / 0.19 / 0.55 | 0.23 / 0.17 / 0.14 / 0.59 |
+| rounds into the guard within 0.8 s of a deflect | 276 / 270 | 156 / 175 | 29 / 163 |
+| rounds per 100 armed ticks | 1.97 | 1.96 | 1.52 |
+| Rivet hp lost | 1646 | 1511 | 1477 |
+
+After that table the turret got its own rule (a sweep skips the round that would go through a mate);
+seed 5 alone, before -> after: the turret's rounds through a mate 0.21 -> 0.12, all kinds 0.10 -> 0.05.
 
 The city police (`cordon_probe`: heat 3 forced, Rivet on the police probe's scripted route, 3 seeds x
 90 s; the probe has no hunting cruisers in it):
@@ -197,8 +203,9 @@ Seams with other lanes, as built:
 - The fallback reads weakly on film: four heads get chevrons, the cops are out of frame two seconds
   later and the bot is among them a second after that. There is no shout and no hand signal (no pose
   art for it), and the line they form 13 m back is usually off screen.
-- The turret cannot move: it holds only the start of a sweep, still fires through a mate a fifth of the
-  time in the late run and stands more (0.46 -> 0.57).
+- The turret cannot move: it holds the start of a sweep and skips the rounds a mate stands in, still
+  sends one round in eight through a mate (the mate walks into a round already on its way) and stands
+  more than on the base (0.51 -> 0.59 of its ticks in sight).
 - The riot wall's "wait for the guns" almost never fires (23 ticks in 40 waves): by the time the rank is
   5.5 m from him the guns have had him in range for seconds. Its second rule (hold the street during a
   fallback) fires once a wave when there is a wall.
@@ -275,6 +282,5 @@ State of the last code commit, `bfb2ea150` (04:32):
   view, not 13 m back).
 - Cover that knows about slots: a cop picks the barricade on ITS side of the ring, so the turtle is
   circled and not only flanked.
-- The turret: a sweep that stops when a mate walks into it.
 - Film the guard's search in quest 1 and tune its three numbers there.
 - The native foot cops: they need brains, which is `native/`'s work, not a hook's.

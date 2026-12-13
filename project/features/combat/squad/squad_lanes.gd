@@ -37,6 +37,19 @@ static func blocker(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
 	return best
 
 
+## True when a living mate's body lies on the ray from `e` along `dir` inside `reach` metres (a
+## turret's sweep points where its barrel is, not at Rivet).
+static func on_ray(e: EnemyAgent, pit: EnemyPit, dir: Vector2, reach: float) -> bool:
+	for o: EnemyAgent in pit.agents:
+		if o == e or not o.alive() or o.arch.id == SCREEN:
+			continue
+		var rel: Vector2 = o.pos - e.pos
+		var along: float = rel.dot(dir)
+		if along > NEAR_M and along < reach and absf(rel.cross(dir)) < o.radius() + PAD_M:
+			return true
+	return false
+
+
 ## Round 2: the other half of the rule. A member that strafes and stands on the line of a gun
 ## that cannot step aside (a planted, paired or mounted kind holding a fire token) steps off
 ## that line, away from it, at its strafing speed. Zero when it is on nobody's line.

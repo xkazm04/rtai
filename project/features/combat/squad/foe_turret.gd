@@ -89,6 +89,8 @@ func _sweep(e: EnemyAgent, h: Fighter, arena: CombatArena) -> Shot:
 	if _gap > 0:
 		_gap -= 1
 		return null
+	if SquadTactics.sweeps_mate(e, arena):  # n39: not this round: a mate stands in the sweep
+		return null
 	var w: EnemyWeapon = e.arch.weapon
 	_rounds += 1
 	var interval: int = w.burst_gap_ticks
