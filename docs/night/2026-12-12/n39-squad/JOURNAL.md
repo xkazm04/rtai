@@ -259,6 +259,14 @@ City police, final code (8 s between blocks), 3 seeds x 90 s: car 12 blocks set,
 12.7 % (base 5.7), a police car within 15 m 15.6 % (6.0); foot 10 set, 7 met (base 2, 0), seen 10.9 %
 (9.0), car near 15.8 % (7.4).
 
-## Close (01:05-)
+The 14-wave run again with the final code and gauge (the shield robot is cover, not a mate), seed 5,
+rounds through a mate base -> on: patrol cop 0.21 -> 0.06, contractor 0.25 -> 0.12, SWAT pair 0.24 -> 0.22,
+turret 0.14 -> 0.21, planted gunner 0.35 -> 0.51, all kinds 0.22 -> 0.19; foes on both sides 0.15 -> 0.11.
+So most of the cycle 8 table above was rounds fired past the screen, which is the design; the held kinds
+improved, the kinds that are not held did not, and the late waves have no ring to speak of.
 
-`run_unit.mjs --changed`, `run_scenarios.mjs --changed`, lint in the commit hook: results in REPORT.md.
+## Close (01:05-01:30)
+
+`run_unit.mjs --changed` on the final code: 2279 passed, 2 failed (the known `test_city_police_run` pair,
+stale native DLL). `run_scenarios.mjs --changed`, flag off: 56 selected, 56 passed, no digest moved. Lint:
+all 22 checks in the hook of the last code commit. REPORT.md beside this file.
