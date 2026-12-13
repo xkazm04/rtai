@@ -1,7 +1,8 @@
 extends GutTest
-## Night n39 round 4, a car that sits still is a target (sim, under CarsN39.on()): a police round
-## inside the hull of Rivet's stopped car hits it once, as the cop pistol through the car rules; a
-## moving car is missed; a round outside the hull is missed; a hit that would wreck the car lights
+## Night n39 round 4, a pinned car with a crew at the door is a target (sim, under CarsN39.on()): a
+## police round inside the hull of Rivet's stopped car with a crewed cruiser by it hits it once, as
+## the cop pistol through the car rules; a moving car, a still car with no crew by it and a round
+## outside the hull are missed; a hit that would wreck the car lights
 ## its fuse instead (the pin's countdown); the city's snapshot parse finds the rounds.
 
 
@@ -31,6 +32,10 @@ func _seated(vel: Vector2) -> VehicleService:
 	@warning_ignore("return_value_discarded")
 	svc.try_enter(car.pos)
 	car.vel = vel
+	var cop: VehicleBody = svc.spawn_parked(
+		VehiclePursuit.KIND, Vector2(0, 4), Vector2.RIGHT, VehiclePursuit.ART
+	)
+	svc.night.pursuit.crew.parked[cop.id] = true  # a cruiser that let its crew out, at his door
 	return svc
 
 
@@ -68,6 +73,14 @@ func test_a_moving_car_and_a_round_outside_the_hull_are_missed() -> void:
 	svc.night.rounds.settle(svc)
 	assert_eq(svc.night.rounds.hits, 0, "beside or past the hull: missed")
 	assert_eq(svc.driving.hp_lost, 0.0)
+
+
+func test_a_still_car_with_no_crew_by_it_is_missed() -> void:
+	var svc: VehicleService = _seated(Vector2.ZERO)
+	svc.night.pursuit.crew.parked.clear()
+	_shoot(svc, 5, Vector2(0.5, 0.0))
+	svc.night.rounds.settle(svc)
+	assert_eq(svc.night.rounds.hits, 0, "a car in a jam or at a junction: the rounds pass")
 
 
 func test_a_round_that_would_wreck_the_pinned_car_lights_its_fuse() -> void:

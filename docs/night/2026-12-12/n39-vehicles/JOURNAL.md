@@ -479,3 +479,60 @@ countdown on the flat top view; a careful driver profile on `BotHand` if cheap.
   profile, `--chase-driver=careful` (`CarEscapeDriver.careful` on BotHand `average`: 20 m/s cap, brakes
   early, almost no handbrake or flat-out corners, reads the police 21 ticks late and 30 % of the time not
   at all). The careful driver is the still-weak list's "careful profile on BotHand".
+- Committed `ca24e2917` (lint 23/23, 41 tests in the touched files green; two debt accepts for the boot
+  hook lines and the dev probe).
+- Filmed (`--n39=on --stance=on --warm-kills=on`, 720p, from 14 s): `r4_pin_stay_burns.mp4`: two
+  cruisers across the sedan on the pavement, four officers out round it; the sedan lights (amber flame on
+  the bonnet, the burn line crawling) a second after they open fire and blows four seconds later: the
+  wreck burning, a cruiser beside it charred by the chain, one officer dead in the blast, Rivet standing
+  by the wreck. `r4_pin_get_out_fight.mp4`: key 1 a second after the crew is out, Rivet on the pavement
+  among the four blue officers, running into them; they go down and get up. Stills:
+  `r4_pin_stay_sequence.png`, `r4_pin_out_sequence.png` (3 frames each). What still reads weakly: the
+  tackle is the whole of the free-roam fight (no hp, no weapon in that World), so "fight on foot" looks
+  like a scrum, not a fight; their rounds are harmless to him on foot. That is the free-roam sandbox, not
+  this lane's to give Rivet a weapon there.
+- The first ten-seed arm caught a mistake: with the round rule as committed (any still car), all ten of
+  the escape driver's chases ended wrecked at 23 s, 10 round hits a chase: a car in a jam or at a junction
+  is still often, and the city's foot cops and the cordon fire at it. That is not the approved call (the
+  pin with a crew at the door) and it would have rewritten the whole chase. Stopped the batch; the rule now
+  also needs a cruiser that let its crew out within 14 m (`VehicleRoundHits.crew_at_door`); test added (a
+  still car with no crew by it is missed).
+- Ten seeds, the escape driver, `--n39=on`, wanted 3, traffic on, 60 s, round-4 build with the scoped
+  round rule; `--chase-thin=1.0` (the round-3 street) | 0.4 (the default now):
+  - Rivet's hp to traffic 48.8 | 22.8; to cruisers 14.0 | 29.5; to parked cruisers 18.5 | 11.6; to the
+    sim's police cars 13.2 | 13.7; to walls 4.6 | 17.2. The police's share of his losses 46 | 55 hp
+    against traffic's 49 | 23: the police now decide more than the traffic.
+  - ends wrecked 8 | 9, still running 2 | 1; seconds until it ends (the ended ones) 20.1 | 33.4; the
+    driver's mean speed 9.8 | 14.9 m/s; PITs 0.0 | 0.7 a chase (the PIT happens in traffic now); pins
+    0.7 | 0.0, crews out 4.0 | 0.8, round hits 9.8 | 1.6 (with the street thinned he is pinned less).
+  - the cruisers' own losses 90 | 182 hp a chase (72 hits alone at 9-22 m/s on ten seeds against 37):
+    a faster chase, harder crashes of their own. Worse, and on the still-weak list.
+  - live traffic cars at the end 120 | 48. Self-wrecks: walls 4.6 | 17.2 hp (the careless driver goes
+    50 % faster on an emptier street and hits more kerbs).
+  - With the round rule a pinned car with a crew by it is wrecked, not "caught": the bot never gets out.
+    (Round 3's table: 7 wrecked, 3 caught, 35 s.)
+- The same ten seeds with the careful driver (`--chase-driver=careful`), thin 1.0 | 0.4: his hp to
+  traffic 59.9 | 3.8; to cruisers 16.4 | 39.4; parked 2.9 | 5.2; the sim's police cars 18.1 | 24.6;
+  walls 0.8 | 22.4. Ends wrecked 8 | 8, caught 1 | 2, running 1 | 0; seconds (the ended) 31.5 | 32.6;
+  mean speed 8.4 | 12.2 m/s; PITs 0.2 | 0.7; round hits 9.2 | 7.2; the cruisers' own losses 154 | 132.
+  The careful driver loses more to traffic than the careless one on the full street (60 against 49: slow
+  in traffic, it is struck from the side at junctions at 9-10 m/s) and almost nothing on the thinned one.
+  Bracket: on the thinned street the police take 55 (careless) to 69 (careful) of the 100 hp, traffic 4
+  to 23. Walls rise on both (faster on an emptier street).
+- The box: `box_s` was 0.0 in 39 of the 40 runs (0.5 s once): in traffic the flank almost never gets in
+  front of him at all, so its one-second brake-check was not even the problem there. Changed the box
+  itself anyway (still-weak list: "a box that holds"): in front, the flank now squeezes, 1.5 m/s slower
+  than him at 8 m, giving back 0.3 m/s per m he closes, so it settles on his bumper at about 0.5 m/s
+  instead of braking 3.5 m/s under him (a brake-check he rammed or drove round). Measured on the open
+  road (6 seeds, traffic off), new | old file.
+- Open road, 6 seeds, new | old box: identical to the metre (box_s 0.0 in all twelve; the same ends at
+  the same seconds). The flank never reaches the box branch in any bot chase (46 runs, 0.5 s once), so the
+  squeeze changes nothing a run can show. Reverted (a reverted idea is a result). The real gap is earlier:
+  the flank cruiser does not get past him (it trails, then pins a stopped car). A box that holds needs
+  the flank to overtake on a free lane first: larger than this round, written as next.
+- Filmed the thinned street, seed 2, `--n39=on --stance=on --warm-kills=on`, the same driver and seed,
+  thin 1.0 | 0.4 side by side (`r4_traffic_thin_before_after.mp4`, still `r4_traffic_thin_still.png`):
+  before, the sedan runs into a knot of five cars at the first junction, a cruiser arrives, the crew gets
+  out by the jammed car and it is wrecked at 25.5 s (the tally books it to traffic); after, the same
+  street has a car every block, he drives through at speed with the police in the side streets and is
+  still running at 29 s. The headless run of the same seed matched the film to the tenth of a second.
