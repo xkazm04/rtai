@@ -30,6 +30,8 @@ var spot: Vector2 = Vector2.INF
 ## Fallbacks ordered so far, and the tick of the last one (the gauge, SquadMarksView).
 var calls: int = 0
 var ordered_tick: int = -1
+## Members let go of the order on the way back, this run (round 4, SquadPick.release).
+var released: int = 0
 var push: SquadPush = SquadPush.new()
 ## Round 4: the cop who calls the order, and the beat before the line moves (SquadCall).
 var call: SquadCall = SquadCall.new()
@@ -42,6 +44,7 @@ var _next_soul: int = 0
 ## Members already ordered: their morale break is spent, a PANIC now can only be a soul's.
 var _marked: Dictionary[int, bool] = {}
 var _tick: int = 0
+var _released_before: int = 0
 
 
 func active() -> bool:
@@ -129,6 +132,7 @@ func _order(pit: EnemyPit, map: GuardRouteMap) -> bool:
 		who[k].broke = true
 		_marked[who[k].id] = true
 	call.give(who, pit.rivet_pos, spot, pit.tick)
+	_released_before = released
 	_until = pit.tick + MAX_TICKS + SquadCall.SIGNAL_TICKS
 	_hold_until = -1
 	ordered_tick = pit.tick
@@ -175,6 +179,8 @@ func _cover(at: Vector2, away: Vector2, pit: EnemyPit, map: GuardRouteMap) -> Ve
 
 
 func _progress(pit: EnemyPit) -> void:
+	if not call.signalling(pit.tick):
+		released += SquadPick.release(_place, pit)  # round 4: caught on the way, he fights
 	var left: int = 0
 	var arrived: int = 0
 	for e: EnemyAgent in pit.agents:
@@ -186,7 +192,8 @@ func _progress(pit: EnemyPit) -> void:
 	if left == 0 or pit.tick >= _until or (_hold_until >= 0 and pit.tick >= _hold_until):
 		if arrived >= LINE_MIN:
 			push.start(_place, spot, pit)
-		Log.info("squad", "fall back ends: %d of %d on the line at %d" % [arrived, left, pit.tick])
+		var say: String = "fall back ends: %d of %d on the line at %d, %d let go"
+		Log.info("squad", say % [arrived, left, pit.tick, released - _released_before])
 		_place.clear()
 		spot = Vector2.INF
 		_until = -1

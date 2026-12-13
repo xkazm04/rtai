@@ -68,6 +68,7 @@ func counts() -> Dictionary:
 		"fallbacks": rally.calls,
 		"pushes": rally.push.calls,
 		"calls": rally.call.calls + rally.push.call.calls,
+		"let_go": rally.released,
 		"searches": sight.searches,
 		"wall_wait_ticks": kinds.wall_wait_total,
 		"reel_hold_ticks": allies.reel_ticks,

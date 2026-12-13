@@ -4,7 +4,8 @@ extends RefCounted
 ## way back did not pass him; against a Rivet who runs at one of them, that man turned his back
 ## and died on the way (in 7 of 18 fallbacks every man ordered back died). Now the man Rivet is
 ## running at, or standing over, is NOT ordered: he fights on where he stands. He goes with the
-## others only when a mate covers him (a body between him and Rivet).
+## others only when a mate covers him (a body between him and Rivet). And a man Rivet catches on
+## the way back (CAUGHT_M) is let go of the order: he turns and fights rather than die running.
 
 ## A Rivet slower than this chases nobody.
 const CHASE_MPS: float = 1.5
@@ -14,6 +15,8 @@ const CHASE_DEG: float = 30.0
 const REACH_M: float = 4.0
 ## A mate this close to the line Rivet -> man (and nearer Rivet) covers him.
 const COVER_M: float = 1.2
+## A man on the way back that Rivet is on, this close, is let go of the order.
+const CAUGHT_M: float = 7.0
 
 
 ## The gunmen near Rivet that are ordered back: their way back does not pass him, and he is not
@@ -55,3 +58,17 @@ static func covered(e: EnemyAgent, pit: EnemyPit) -> bool:
 		if on.distance_to(m.pos) <= COVER_M and m.pos.distance_to(rivet) > 1.0:
 			return true
 	return false
+
+
+## Lets go of every ordered member (`place`) Rivet has caught on the way back: within CAUGHT_M,
+## hunted and not covered. Returns how many were let go.
+static func release(place: Dictionary[int, Vector2], pit: EnemyPit) -> int:
+	var n: int = 0
+	for e: EnemyAgent in pit.agents:
+		if not place.has(e.id) or e.pos.distance_to(pit.rivet_pos) > CAUGHT_M:
+			continue
+		if hunted(e, pit) and not covered(e, pit):
+			@warning_ignore("return_value_discarded")
+			place.erase(e.id)
+			n += 1
+	return n

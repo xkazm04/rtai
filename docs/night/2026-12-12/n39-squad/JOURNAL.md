@@ -644,3 +644,44 @@ then they walk east together. The soundtrack has the yelp at the call (two sweep
 0.55 s) at a third of the gunfire's level: gain raised -7 -> -3 dB. Takes: `r4_01_call_wave2_s39.mp4`,
 `r4_02_call_crop_sheet.png`, `r4_03_push_call_sheet.jpg`. Unit: `test_squad_call` (6) new;
 `test_squad_rally`, `test_squad_push` moved by the 0.5 s beat; 75 squad + tell-cue tests green. Lint 23/23.
+
+## Cycle R4-2 (18:45-19:05): the fallback's deaths measured; item 6 answered; item 5's wall read
+
+Eight seeds x five waves, `--n39=on` (label `R4_on`, the round-4 code at `ff6a0ae6b`): both sides inside
+9 / 14 / 19 m 0.193 / 0.216 / 0.258 (round 3 final 0.153 / 0.195 / 0.271), idle in sight 0.073 (0.079),
+idle a second or more 0.005 (0.019), through a mate 0.037 (0.044), hp lost 944 (993); 22 fallbacks, 27
+calls, 5 pushes. But the deaths on the way did not fall: 9 of 22 fallbacks ended with nobody left on the
+line (round 3: 7 of 18). Picking at the order is not enough: the bot kills the man it was on, then turns
+and runs down the others, who run gun low with their backs to it. Next step: a man Rivet catches on the
+way back (within 7 m, in his run or reach, no mate between) is let go of the order and turns to fight
+(`SquadPick.release`, the log line now says how many were let go). Measuring as `R4b_on`.
+
+Item 6, `--car-seat`: it is NOT the game's car entry. In the city Rivet gets into cars through
+`VehicleService.try_enter` (the vehicles lane's cars, no flag). `--car-seat` (w07 VC-07, an experiment
+awaiting the owner) seats Rivet in a COMBAT STAGE's parked cars: quest 1's ghost cars, the powers pad,
+and the gauntlet's street cars, which exist only under `--street-cars=on` (the owner's call in the ghosts
+section: play with street cars first, "not this lane's switch to flip"). Under `--n39=on` the gauntlet has
+no stage cars, so implying `--car-seat` would change nothing there and would open a driver's seat in
+quest 1's ghost cars (a scope change to the quest). Decision: do not add it to the umbrella; it belongs
+with the street-cars call (if the street parks cars under `--n39`, the seat should come with them, or the
+squad's scatter never fires). No code changed.
+
+Item 5, the riot wall's "wait for the guns" (23 ticks in 40 waves in round 3): the rule waits only while
+NO gun pins Rivet, and `SquadKinds.note` counts as pinning every gun that fired in the last second or holds
+a fire token with a shot. A street wave arrives together and its pistols have him in range seconds before
+the slow rank is 5.5 m off, so by then some gun nearly always pins. The rule answers a case (the guns not
+yet there) that the street almost never makes. Not a bug; no change (the hold-the-street half during a
+fallback is the one that fires).
+
+## Cycle R4-3 (19:00-19:10): let go of the man Rivet catches on the way back
+
+`R4b_on` (8 seeds x 5 waves, `--n39=on`, with `SquadPick.release`): fallbacks that ended with every man
+ordered back dead on the way: 1 of 20 (R4 without the release 9 of 22; round 3 7 of 18). In 8 more the
+bot came at the men and all of them were let go to fight (38 men let go in 40 waves). The line still
+formed and pushed 5 times. Both sides inside 9 / 14 / 19 m 0.232 / 0.264 / 0.319 (R4 0.193 / 0.216 /
+0.258; round 3 0.153 / 0.195 / 0.271): men who turn and fight stay round him. The cost: idle in sight
+0.073 -> 0.085, idle a second or more 0.005 -> 0.011, hp lost 944 -> 1003 (round 3 993); through a mate
+0.041. Kept: the verdict's worry was "they run away and I chase them"; now a chased man turns round.
+The gauge gained `gauge_flight.gd`: per weapon, the rounds whose path crossed a living mate in flight
+(what the picture shows; rounds pass through mates). Job `4a` (the before arm for the turret and the
+turtle: 3 turtle seeds, 3 fourteen-wave expert seeds) running.

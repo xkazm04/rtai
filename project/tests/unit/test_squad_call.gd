@@ -153,3 +153,24 @@ func test_the_call_is_heard_once_at_the_caller_and_drawn_over_him_alone() -> voi
 	var late: int = SquadMarksView.SHOUT_TICKS
 	assert_lt(SquadMarksView.shouting(pit.tactics, cops[1].agent.id, late), 0.0, "it fades")
 	assert_not_null(AudioTables.shipped().cue(SquadShoutCue.CUE), "the cue row exists")
+
+
+func test_a_man_rivet_catches_on_the_way_back_is_let_go_and_fights() -> void:
+	var arena: CombatArena = _arena()
+	var pit: EnemyPit = arena.squad_ai.pit
+	var cops: Array[SquadMind] = _three(arena)
+	var rally: SquadRally = pit.tactics.rally
+	rally.note(pit, map, 0.5, 0)
+	assert_true(rally.active())
+	pit.rivet_pos = Vector2(2, -1)
+	pit.rivet_vel = (cops[0].agent.pos - pit.rivet_pos).normalized() * 5.0
+	pit.tick = 1
+	rally.note(pit, map, 0.5, 0)
+	assert_true(rally.ordered(cops[0].agent.id), "not while the call is given")
+	pit.tick = SquadCall.SIGNAL_TICKS
+	rally.note(pit, map, 0.5, 0)
+	assert_false(rally.ordered(cops[0].agent.id), "caught on the way: let go")
+	assert_eq(rally.velocity(cops[0], map), Vector2.INF, "his own brain turns and fights")
+	assert_true(rally.ordered(cops[1].agent.id), "in the run's cone but 7 m off: still going")
+	assert_true(rally.ordered(cops[2].agent.id))
+	assert_eq(rally.released, 1)
