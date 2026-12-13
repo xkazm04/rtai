@@ -171,6 +171,8 @@ func _turn(vf: float, steer: float, handbrake: bool, throttle: float, dt: float)
 		var cap: float = tu.grip_yaw * profile.grip / a
 		if throttle > 0.9:
 			cap *= tu.power_yaw
+		elif throttle < -0.5 and vf > 0.0:
+			cap *= tu.brake_yaw  # n39: braking puts the weight on the nose (turn-in bites)
 		yaw = clampf(yaw, -cap, cap)
 	if vf < 0.0 and not spin_on:
 		yaw = -yaw

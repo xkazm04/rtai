@@ -23,9 +23,9 @@ func begin(svc: VehicleService) -> void:
 ## A cruiser's stick over the parked-car controls.
 func drive(b: VehicleBody, svc: VehicleService) -> void:
 	if pursuit.drive(b, svc):  # no cruiser outside the city: nothing to drive
-		svc.controls.throttle = pursuit.throttle
-		svc.controls.steer = pursuit.steer
-		svc.controls.handbrake = pursuit.handbrake
+		svc.controls.throttle = pursuit.drive_by.throttle
+		svc.controls.steer = pursuit.drive_by.steer
+		svc.controls.handbrake = pursuit.drive_by.handbrake
 
 
 func settle(svc: VehicleService, contacts: VehicleContacts) -> void:

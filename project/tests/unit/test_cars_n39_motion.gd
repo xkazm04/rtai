@@ -124,3 +124,20 @@ func test_a_scrape_sparks_and_a_badly_hurt_engine_smokes() -> void:
 		fx.advance(cars)
 	assert_eq(fx.live(VehicleCrashFx.Kind.SPARK), 0)
 	assert_eq(fx.live(VehicleCrashFx.Kind.SOOT), 4, "a puff every fifth frame off the nose")
+
+
+func test_a_stalled_cruiser_steams_off_its_bonnet() -> void:
+	CarsN39.override = "on"
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = VehicleService.new()
+	svc.setup(World.build_context(bus, DataStore.new(), 1))
+	var cop: VehicleBody = svc.spawn_parked(VehiclePursuit.KIND, Vector2.ZERO, Vector2.RIGHT, 8)
+	var smoke: VehicleMotion = autofree(VehicleMotion.new())
+	smoke.service = svc
+	for k: int in 20:
+		smoke.advance(svc.cars)
+	assert_eq(smoke.live_puffs(), 0, "a parked cruiser: nothing")
+	svc.night.pursuit.stall_until[cop.id] = 999
+	for k: int in 20:
+		smoke.advance(svc.cars)
+	assert_gt(smoke.live_puffs(), 4, "stalled: steam")

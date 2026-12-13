@@ -11,7 +11,7 @@ const FIELDS: Array[String] = [
 ]
 
 const OPTIONAL: Array[String] = [
-	"corner_grip", "power_yaw", "slide_visc", "restore_slide", "hb_spin"
+	"corner_grip", "power_yaw", "slide_visc", "restore_slide", "hb_spin", "brake_yaw"
 ]
 
 ## A menu mode's pick (the DamageResist.mode pattern); "" reads the flag.
@@ -32,9 +32,11 @@ var kerb_bump_mps: float = 4.0
 var kerb_bump_k: float = 0.94
 ## n39 (optional in a preset row; these defaults are the old model exactly): the grip multiplier
 ## while the tyres hold, the yaw cap multiplier at full throttle, the slide grip per m/s of slip,
-## the slip-restoring yaw while sliding (-1 = restore), the handbrake yaw off the total speed.
+## the slip-restoring yaw while sliding (-1 = restore), the handbrake yaw off the total speed,
+## the yaw cap multiplier under the brake (the weight is on the nose: it turns in harder).
 var corner_grip: float = 1.0
 var power_yaw: float = 1.0
+var brake_yaw: float = 1.0
 var slide_visc: float = 0.0
 var restore_slide: float = -1.0
 var hb_spin: bool = false

@@ -58,7 +58,7 @@ func _register_features(with_views: bool) -> void:
 	var vworld: CityVehicleWorld = CityVehicleWorld.new(city)
 	vworld.yield_to_rivet = LaunchArgs.has("--traffic-yields")  # d9 seams: Call 4 (dev, filming)
 	vehicles.world = vworld
-	add_system(HeatZoneCue.track(CityHeat.new(city)))  # n18 police: heat, after city + vehicles
+	add_system(HeatZoneCue.track(CityChase.heat(city, vehicles)))  # n18 heat, after city + vehicles
 	DriveStart.apply(city, vehicles)  # w07 VC-18: --drive-start
 	if with_views and DisplayServer.get_name() != "headless":
 		var view: CityView = CityView.new()
@@ -75,8 +75,8 @@ func _register_features(with_views: bool) -> void:
 		var rivet_px: Callable = func() -> Vector2: return city.target * SimConst.PX_PER_M
 		view.fx_triggers.player_id = CityCharacters.RIVET_ID
 		view.fx_triggers.listen(Events, _ctx.clock, rivet_px)
-		@warning_ignore("return_value_discarded")
-		WorldAudio.attach(self, _ctx, view, city)
+		# n39 vehicles: under --cars-n39 the siren bed follows the hunting cruisers
+		VehicleSirenBed.mount(WorldAudio.attach(self, _ctx, view, city), vehicles, _ctx.events)
 		var characters: CityCharacters = CityCharacters.new(city, view, _ctx)
 		vworld.characters = characters
 		view.actor_layer().add_child(CityVehicleWorld.make_view(vehicles, view))

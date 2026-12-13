@@ -28,6 +28,10 @@ const STAND: Vector2 = Vector2(0.7, 1.4)
 ## n8: the pitch's standing fire (art/<view art key>/fx_fire.png, the library's fx_fire 4 x 2
 ## cells: row 0 a standing flame loop, row 1 smoke, a big smoke, embers, a dying flame).
 const PITCH_SHEET: String = "res://features/vehicles/art/%s/fx_fire.png"
+## n39 (CarsN39): the same sheets with the vermilion tongues moved to the amber ink (fire is
+## amber, vermilion is danger), made from them by gtai-masters/n39/vehicles/art/amber_fire.py.
+const AMBER_SHEET: String = "res://features/vehicles/art/%s/fx_fire_amber.png"
+const AMBER_FLAT: String = "res://features/vehicles/art/fx_fire_amber.png"
 ## The drawn flame's base in its cell (0 top, 1 bottom): it stands on the bonnet there.
 const PITCH_FOOT: float = 0.88
 ## A smoke puff's rise (m) over one cycle, and cycles per second.
@@ -87,7 +91,7 @@ func _draw() -> void:
 	if service == null:
 		return
 	if _tex == null:
-		_tex = load(SHEET) as Texture2D
+		_tex = load(AMBER_FLAT if CarsN39.on() else SHEET) as Texture2D
 	for b: VehicleBody in service.cars:
 		VehicleFuseLook.debris(self, b, service.wrecks.alpha(b.id))  # wk 05 GA-21 (car combat)
 		if not on_fire(b):
@@ -121,7 +125,7 @@ static func pitch_sheet() -> Texture2D:
 	var art: String = ViewMode.shared().art
 	if not pitch_art or art == "":
 		return null
-	var path: String = PITCH_SHEET % art
+	var path: String = (AMBER_SHEET if CarsN39.on() else PITCH_SHEET) % art
 	if not _pitch.has(path):
 		_pitch[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	return _pitch[path]

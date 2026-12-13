@@ -141,6 +141,10 @@ func open_city() -> bool:
 	return true
 
 
+func crew_out(at: Vector2, head: Vector2, toward: Vector2, squad: bool) -> int:
+	return CityChase.crew_out(_city.sim, at, head, toward, squad)
+
+
 func set_focus(at: Vector2, in_car: bool) -> void:
 	_city.steer_by_input = not in_car
 	_city.focus = at

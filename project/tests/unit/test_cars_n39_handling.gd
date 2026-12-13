@@ -106,3 +106,23 @@ func test_a_scripted_driver_lifts_in_a_corner_only_at_night() -> void:
 		on, Vector2(1.0, VehicleAutopilot.CORNER_GAS), "no power slide for arrivals and cruisers"
 	)
 	assert_eq(pilot.steer_throttle(b, Vector2(40.0, 1.0), 99.0).y, 1.0, "flat out on the straight")
+
+
+func test_a_braked_turn_in_is_tighter_and_does_not_let_go() -> void:
+	VehicleTuning.override = "n39"
+	var n39: VehicleTuning = VehicleTuning.active()
+	assert_gt(n39.brake_yaw, 1.0, "the night preset carries the weight transfer")
+	var braked: VehicleBody = _car(24.0)
+	var turned: float = _swing(braked, 30, -1.0, 1.0, false)
+	assert_false(braked.sliding, "half a second of brake and full lock: the tyres still hold")
+	var was: float = n39.brake_yaw
+	n39.brake_yaw = 1.0
+	var plain: VehicleBody = _car(24.0)
+	var flat: float = _swing(plain, 30, -1.0, 1.0, false)
+	n39.brake_yaw = was
+	gut.p(
+		"braked turn-in, 0.5 s from 24 m/s: %.1f deg with brake_yaw, %.1f without" % [turned, flat]
+	)
+	assert_gt(turned, flat * 1.04, "the nose turns in further under the brake")
+	VehicleTuning.override = "shipped"
+	assert_eq(VehicleTuning.active().brake_yaw, 1.0, "the shipped car has none of it")

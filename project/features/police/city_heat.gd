@@ -31,6 +31,8 @@ var stage_seen: bool = false
 ## Quest 1: Rivet is in a hide spot (the stage's hidden_in): the sim hears heat 0 (its cops walk on
 ## and hold fire; the sim's sight knows no hides), the stage's meter keeps its level.
 var stage_hidden: bool = false
+## n39 --cars-n39: true when a hunting police car has Rivet in sight (boot wires it; unset = no).
+var also_seen: Callable = Callable()
 ## Wall time this system's steps took, us (item 7's cost probe, dev/sim/heat_cost.gd).
 var cost_us: int = 0
 ## wk 02 CL-15/CL-16 (sandbox only): crime points and the search zone; null when their flag is off.
@@ -101,6 +103,7 @@ func _step(tick: int) -> void:
 		seen = stage_seen  # the stage's sight (hides; --sim-police adds the sim cops' there)
 	else:
 		seen = cop_sees(city.sim, city.target, meter.sight_m)
+		seen = seen or (also_seen.is_valid() and also_seen.call() == true)
 	if seen:
 		last_seen = city.target
 		ever_seen = true

@@ -2,7 +2,8 @@ class_name CarReelInput
 extends InputSource
 ## The drive reel's scripted stick: a list of steps, each held until its `until` is met. A step
 ## aims at a point (`aim`: the autopilot's steer, no braking) or forces the wheel (`lock` -1..1),
-## with `gas` (default 1) and `hb` (the handbrake). `until`: ["x_lt" | "x_gt" | "y_lt" | "y_gt",
+## with `gas` (default 1; `mps` holds that speed instead) and `hb` (the handbrake).
+## `until`: ["x_lt" | "x_gt" | "y_lt" | "y_gt",
 ## metres], ["head", unit vector, cos] (the nose within that angle of the vector), ["mps_lt",
 ## m/s], ["ticks", n] or ["never"]. Collects the take's numbers: top speed, peak slip angle, hp
 ## lost, the tick each step ended, the corner's widest point.
@@ -68,6 +69,9 @@ func sample(tick: int) -> TickInput:
 		var aim: Vector2 = step["aim"]
 		steer = _pilot.steer_throttle(car, aim - car.pos, 99.0).x
 	var gas: float = step.get("gas", 1.0)
+	if step.has("mps"):  # hold a speed instead of a pedal
+		var hold: float = step["mps"]
+		gas = clampf(hold - car.vel.dot(car.head), 0.0, 1.0)
 	var buttons: int = (1 << VehicleService.BIT_HANDBRAKE) if step.get("hb", false) else 0
 	return TickInput.new(buttons, _axis(steer), _axis(-gas))
 
@@ -78,6 +82,8 @@ func summary() -> Dictionary:
 	return {
 		"cruisers_sent": night.pursuit.sent if night != null else 0,
 		"fuses_blown": night.fuse.blown if night != null else 0,
+		"pits": night.pursuit.drive_by.pits if night != null else 0,
+		"crew_out": night.pursuit.crew.out if night != null else 0,
 		"top_mps": snappedf(top_mps, 0.1),
 		"peak_slip_deg": snappedf(peak_slip, 0.1),
 		"hp_lost": snappedf(car.hp_lost if car != null else -1.0, 0.1),
