@@ -6,6 +6,8 @@ extends RefCounted
 ## line: its centre walks at Rivet at PACE_MPS, each member keeps its place on it (the line
 ## turns to face him), the guns fire as they walk. It ends STOP_M from him, after MAX_TICKS, or
 ## when fewer than MIN_LEFT are left on it; then every member's own brain carries on.
+## Round 4: it opens with a call (SquadCall): the man at one end of the line turns along it
+## toward its middle and shouts, the line holds SIGNAL_TICKS, then walks.
 
 const S := EnemyAgent.State
 const PACE_MPS: float = 2.0
@@ -21,6 +23,8 @@ const ROUTE_M: float = 2.5
 var centre: Vector2 = Vector2.INF
 var calls: int = 0
 var started_tick: int = -1
+var call: SquadCall = SquadCall.new()
+var _tick: int = 0
 var _offset: Dictionary[int, float] = {}
 var _until: int = -1
 var _rivet: Vector2 = Vector2.ZERO
@@ -45,15 +49,17 @@ func start(places: Dictionary[int, Vector2], spot: Vector2, pit: EnemyPit) -> vo
 		end()
 		return
 	centre = spot
+	_call(places, spot, pit)
 	_rivet = pit.rivet_pos
 	_bounds = pit.bounds
-	_until = pit.tick + MAX_TICKS
+	_until = pit.tick + MAX_TICKS + SquadCall.SIGNAL_TICKS
 	started_tick = pit.tick
 	calls += 1
 
 
 ## Once per tick: the centre walks on, or the push ends.
 func note(pit: EnemyPit) -> void:
+	_tick = pit.tick
 	if not active():
 		return
 	_rivet = pit.rivet_pos
@@ -63,7 +69,8 @@ func note(pit: EnemyPit) -> void:
 	if left < MIN_LEFT or pit.tick >= _until or centre.distance_to(_rivet) <= STOP_M:
 		end()
 		return
-	centre += centre.direction_to(_rivet) * PACE_MPS * SimClock.TICK_DT
+	if not call.signalling(pit.tick):
+		centre += centre.direction_to(_rivet) * PACE_MPS * SimClock.TICK_DT
 
 
 ## The place of `id` on the line this tick (INF: not on it).
@@ -81,6 +88,8 @@ func velocity(mind: SquadMind, map: GuardRouteMap) -> Vector2:
 	var at: Vector2 = place(e.id)
 	if not at.is_finite():
 		return Vector2.INF
+	if call.holds(e.id, _tick):
+		return call.hold(mind)
 	mind.strafing = false
 	mind.motion = S.ENGAGE
 	e.state = S.ENGAGE
@@ -90,6 +99,22 @@ func velocity(mind: SquadMind, map: GuardRouteMap) -> Vector2:
 		mind.forget_route()
 	var on: Vector2 = centre.direction_to(_rivet) * PACE_MPS + (at - e.pos) * GAIN
 	return on.limit_length(e.arch.speed_mps)
+
+
+## The living man at the line's end (the larger offset; ties to the lower id) calls it, turned
+## toward the line's middle.
+func _call(places: Dictionary[int, Vector2], spot: Vector2, pit: EnemyPit) -> void:
+	var end_id: int = -1
+	for e: EnemyAgent in pit.agents:
+		if not _offset.has(e.id):
+			continue
+		var d: float = absf(_offset[e.id])
+		var best: float = absf(_offset[end_id]) if end_id >= 0 else -1.0
+		if d > best or (d == best and e.id < end_id):
+			end_id = e.id
+	if end_id >= 0:
+		var mid: bool = places[end_id].is_equal_approx(spot)
+		call.give_by(end_id, Vector2.INF if mid else spot, pit.tick)
 
 
 func end() -> void:

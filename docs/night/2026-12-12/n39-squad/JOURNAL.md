@@ -607,3 +607,157 @@ So the squad flag only moves the first kill from tick 402 to 458 (its cops stand
 the bot kills later), into the window the smoke looked at. Not this lane's; nothing changed in the
 squad code. The answer is `--warm-kills` (the kills folder: tonight the impact lane's; flipping its
 default is a base decision), plus a canvas pipeline warm for the death draw.
+
+# Round 4 (verdict)
+
+A fresh Claude Opus 5.5 session, 2026-12-13 18:10, on `int-n39` `79fecb14a`. The owner approved every
+recommended call. Mine, in order: (1) the fallback stays and gets its own tell (a shout cue from existing
+audio, a hand signal or posture on the cop who calls it, filmed); (2) men from behind, hold fire for the
+winch, lost guards, the cordon: keep, change nothing; then the weaknesses: (3) the turtle, a ring plan
+that counts cover members in; (4) pick who falls back (not the bot's target, not a man a mate covers),
+the push's tell to match; (5) the turret's one round in eight and the wall's rare wait, find why;
+(6) `--car-seat`: what it is and whether `--n39=on` should imply it; (7) the gauge bot on `BotHand` if
+cheap. Governor at 18:09: cpu 73 %, so reading and code first.
+
+## Cycle R4-1 (18:10-18:45): the fallback's call (item 1) and who is ordered back (item 4)
+
+Looked first: in the shipped `combo` view the cops are cast cards (walk, run, attack, strike, hit, fall
+rows; no signal row), so a raised-arm rig pose would not show in play. What a card can show is where the
+body faces. So the tell is a posture: one cop CALLS the order. `SquadCall`: the ordered man farthest from
+Rivet stands for 0.5 s (`SIGNAL_TICKS` 30), turns his back on Rivet toward the way back, holds his fire;
+his mates keep fighting for that beat, and only then does the line move. Over his head two pairs of
+blue sound arcs, "(( ))", ripple out for 0.7 s (`SquadMarksView`, instead of his chevrons: the first take
+had arcs and chevrons on one head and they read as one blot). The sound is `squad_call`: two whoops cut
+from the police siren take (`squad_yelp_01.wav`, siren_loop_01 0.12-0.78 s, faded; no audio generated),
+played at the caller by `SquadShoutCue` (one hook in `TellCues.foe_tells`). The push opens the same way:
+the living man at one end of the line turns along it toward its middle and calls, the line holds 0.5 s,
+then walks.
+Item 4 in the same step (both live in the order): `SquadPick` replaces `SquadRally._called`. The man
+Rivet stands over (inside 4 m) or runs at (Rivet faster than 1.5 m/s, the man within 30 degrees of his
+run) is not ordered back unless a mate stands between them (within 1.2 m of the line). If that leaves
+fewer than three, the order is tried again next tick instead of being spent for the wave.
+Filmed (seed 39, wave 2, `--n39=on --stance=on --warm-kills=on`, windowed movie, 60 fps): at wave time
+9.3 s the cop at the west barricade stops aiming at Rivet, turns his back (the card shows the back of his
+head by the 5th frame at 8 fps) with the arcs over him, his mate already wears chevrons; at 12.6 s the
+line of two at the north-west kerb opens with the end man's arcs, his mate's chevrons point at Rivet,
+then they walk east together. The soundtrack has the yelp at the call (two sweeps 775 -> 1440 Hz,
+0.55 s) at a third of the gunfire's level: gain raised -7 -> -3 dB. Takes: `r4_01_call_wave2_s39.mp4`,
+`r4_02_call_crop_sheet.png`, `r4_03_push_call_sheet.jpg`. Unit: `test_squad_call` (6) new;
+`test_squad_rally`, `test_squad_push` moved by the 0.5 s beat; 75 squad + tell-cue tests green. Lint 23/23.
+
+## Cycle R4-2 (18:45-19:05): the fallback's deaths measured; item 6 answered; item 5's wall read
+
+Eight seeds x five waves, `--n39=on` (label `R4_on`, the round-4 code at `ff6a0ae6b`): both sides inside
+9 / 14 / 19 m 0.193 / 0.216 / 0.258 (round 3 final 0.153 / 0.195 / 0.271), idle in sight 0.073 (0.079),
+idle a second or more 0.005 (0.019), through a mate 0.037 (0.044), hp lost 944 (993); 22 fallbacks, 27
+calls, 5 pushes. But the deaths on the way did not fall: 9 of 22 fallbacks ended with nobody left on the
+line (round 3: 7 of 18). Picking at the order is not enough: the bot kills the man it was on, then turns
+and runs down the others, who run gun low with their backs to it. Next step: a man Rivet catches on the
+way back (within 7 m, in his run or reach, no mate between) is let go of the order and turns to fight
+(`SquadPick.release`, the log line now says how many were let go). Measuring as `R4b_on`.
+
+Item 6, `--car-seat`: it is NOT the game's car entry. In the city Rivet gets into cars through
+`VehicleService.try_enter` (the vehicles lane's cars, no flag). `--car-seat` (w07 VC-07, an experiment
+awaiting the owner) seats Rivet in a COMBAT STAGE's parked cars: quest 1's ghost cars, the powers pad,
+and the gauntlet's street cars, which exist only under `--street-cars=on` (the owner's call in the ghosts
+section: play with street cars first, "not this lane's switch to flip"). Under `--n39=on` the gauntlet has
+no stage cars, so implying `--car-seat` would change nothing there and would open a driver's seat in
+quest 1's ghost cars (a scope change to the quest). Decision: do not add it to the umbrella; it belongs
+with the street-cars call (if the street parks cars under `--n39`, the seat should come with them, or the
+squad's scatter never fires). No code changed.
+
+Item 5, the riot wall's "wait for the guns" (23 ticks in 40 waves in round 3): the rule waits only while
+NO gun pins Rivet, and `SquadKinds.note` counts as pinning every gun that fired in the last second or holds
+a fire token with a shot. A street wave arrives together and its pistols have him in range seconds before
+the slow rank is 5.5 m off, so by then some gun nearly always pins. The rule answers a case (the guns not
+yet there) that the street almost never makes. Not a bug; no change (the hold-the-street half during a
+fallback is the one that fires).
+
+## Cycle R4-3 (19:00-19:10): let go of the man Rivet catches on the way back
+
+`R4b_on` (8 seeds x 5 waves, `--n39=on`, with `SquadPick.release`): fallbacks that ended with every man
+ordered back dead on the way: 1 of 20 (R4 without the release 9 of 22; round 3 7 of 18). In 8 more the
+bot came at the men and all of them were let go to fight (38 men let go in 40 waves). The line still
+formed and pushed 5 times. Both sides inside 9 / 14 / 19 m 0.232 / 0.264 / 0.319 (R4 0.193 / 0.216 /
+0.258; round 3 0.153 / 0.195 / 0.271): men who turn and fight stay round him. The cost: idle in sight
+0.073 -> 0.085, idle a second or more 0.005 -> 0.011, hp lost 944 -> 1003 (round 3 993); through a mate
+0.041. Kept: the verdict's worry was "they run away and I chase them"; now a chased man turns round.
+The gauge gained `gauge_flight.gd`: per weapon, the rounds whose path crossed a living mate in flight
+(what the picture shows; rounds pass through mates). Job `4a` (the before arm for the turret and the
+turtle: 3 turtle seeds, 3 fourteen-wave expert seeds) running.
+
+## Cycle R4-4 (19:10-19:30): the turret's "one round in eight" (item 5) found; rounds led
+
+The before arm (`L4a`: fourteen waves, bot expert, `--rivet-floor=30`, seeds 5 7 11, `--n39=on`): the
+gauge's old reading for the sentry turret, a mate on the line from the turret to RIVET on the fire tick,
+gives 0.093. But a sweep fires along its barrel, 25 degrees either side of him, not at him: that reading
+counts mates the round never comes near and misses the ones it does. The new `gauge_flight` follows
+every hostile round in flight and counts the rounds whose path crossed a living mate:
+
+| weapon | rounds | crossed a mate in flight |
+|---|---|---|
+| turret_gun | 710 | 0.058 |
+| pistol | 575 | 0.099 |
+| rifle | 676 | 0.107 |
+| cannon (gunner) | 113 | 0.053 |
+| rocket | 63 | 0.429 |
+
+So the turret is not the worst gun; in flight it crosses a mate one round in 17. What is left everywhere
+is the mate who walks into a round already on its way: every lane check (the strafers', the planted
+kinds', the rocket's, the turret's sweep) looked at where the mates stood on the fire tick. The rocket
+is slow and crosses the most. Change: `SquadLanes.blocker` and `on_ray` also test where each mate will
+stand when the round reaches him (his walk times the round's flight to him, `speed_mps` of the weapon).
+Test `test_squad_lead` (2). Measuring as `L4b`.
+
+`L4b` (the same three fourteen-wave runs with the lead in both checks): turret rounds crossing a mate in
+flight 41/710 = 0.058 -> 17/518 = 0.033 (the gauge's old line-to-Rivet reading 0.093 -> 0.055), rockets
+0.429 -> 0.311 (63 and 61 rounds), pistols 0.099 -> 0.089, but rifles 0.107 -> 0.149 and all guns
+together 0.095 -> 0.100; turret idle in sight 0.601 -> 0.581. Kept the lead for the turret's sweep only;
+the general lane lead is reverted (not better). What is left for the rifles and pistols is a mate who
+changes his walk after the round left; the rocket is the gun that crosses most.
+
+## Cycle R4-5 (19:20-19:35): the turtle's ring counts the men in cover (item 3); `--bot-hand` (item 7)
+
+`SquadRing`: every member in cover within 16 m of Rivet holds its bearing. `SquadSlots` no longer offers
+the strafers the open bearings within 0.5 rad of a held one (unless that leaves fewer bearings than
+strafers), and a cover holder takes no slot of its own (before: one hidden behind a box that saw Rivet
+took a slot it never walked to). So round a Rivet who stands behind his guard with the front at the two
+east barricades, the three or four that strafe are spread over north, west and south instead of half of
+them being planned into the east arc the barricades already hold. Test `test_squad_ring` (2).
+`--bot-hand=on` (row `bot_hand`, lane n39-squad, off, sim true; NOT under the umbrella: it is the bot):
+`BotDefence` reads each tell through `BotHand` named after its `--bot` profile (`BotDefenceHand`: the
+reaction's spread, a fumbled roll, panic below its health share). Five hook lines in `bot_defence.gd`,
+the rest in a new file. Off: no hand, no RNG stream drawn (the 72 bot tests unchanged). Test
+`test_bot_defence_hand` (2). Job C running: the turtle with the ring (`T4c`), eight seeds with the ring
+(`R4c`), and the same with the hand (`R4h`).
+
+The ring, always on (`T4c`, `R4c`): the turtle's both sides while he stands 9 / 14 / 19 m 0.421 / 0.678 /
+0.921 -> 0.538 / 0.746 / 0.907 (seeds 39 and 2026 up, 7 down 0.418 -> 0.369), idle in sight there 0.143 ->
+0.117, sectors covered 3.50 -> 3.65. But in the ordinary eight-seed run both sides 0.232 / 0.264 / 0.319
+-> 0.198 / 0.224 / 0.265 and hp lost 1003 -> 1167 (the runs scatter about 0.03, the lean is the wrong
+way). So the ring now holds the cover arcs only round a Rivet who has stood as long as SquadSpin waits
+(48 ticks under 0.6 m/s); round one who moves it is as before. My slip: I made that edit while job C's
+`--bot-hand` arm was still reading the tree, so I stopped job C (TaskStop on my own task; no squad gauge
+of mine was left running), threw its `R4h` files away and run it again in job D after `T4d` and `R4d`.
+
+## Cycle R4-6 (19:45-20:05): the hand measured, the turtle and the call filmed again
+
+`R4h` (eight seeds, `--n39=on --bot-hand=on`): no script error; within the scatter of `R4d` (both sides
+0.177 / 0.226 / 0.278 against 0.219 / 0.258 / 0.320, hp lost 940 against 1029, parries 168 against 173).
+The street's big wind-ups are few, and the per-round dodges are not routed through the hand (one more
+hook if a lane wants it). The gauge bot is on the hand when asked; nothing changes without the flag.
+`T4d`/`R4d` (the ring only round a Rivet who stands): turtle 0.526 / 0.730 / 0.905 (none 0.421 / 0.678 /
+0.921), ordinary eight seeds 0.219 / 0.258 / 0.320 (R4b 0.232 / 0.264 / 0.319), hp lost 1029 (1003). Kept.
+Filmed the turtle (seed 39, wave 1, `r4_04_turtle_ring_s39.mp4`, sheet `r4_05`): at 9.6 s the east front
+still knots at the box with three men west, much as round 2's take at 8.7 s; at 13.4 and 17.2 s the east
+group fans from north-east to south-east and men hold north-west, west and south-west. A looser ring,
+not a dramatic picture. Refilmed the call on the final code (seed 39, wave 2, `r4_01_call_wave2_s39.mp4`,
+crop `r4_02`): the caller on the street west of the plaza aims at Rivet, the arcs come up, he turns his
+back, then wears chevrons and runs west. The yelp is in the soundtrack but still quiet: the caller is
+the man farthest from Rivet, who is the listener. Gain -3 -> 0 dB (not refilmed).
+
+## Close (round 4), 20:15
+
+Lint 23/23; `run_unit --changed=int-n39` selected every test: 7365 passed, 0 failed, 2 skipped;
+`run_scenarios --changed=int-n39` 39/39, no digest moved. REPORT.md has a `## Round 4` section; the
+masters' `frames.json` has r4_01..r4_05 first and `06_gauge_table.txt` is base -> round 3 -> round 4.

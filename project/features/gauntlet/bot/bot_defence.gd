@@ -27,15 +27,18 @@ var _profile: BotProfile
 var _rng: RandomNumberGenerator
 var _tells: Dictionary[int, Tell] = {}
 var _dodges: Dictionary[int, bool] = {}
+var _hand: BotHand = null  # n39 squad `--bot-hand`: a person's reaction (BotDefenceHand)
 
 
 func _init(profile: BotProfile, registry: RngRegistry) -> void:
 	_profile = profile
 	_rng = registry.stream(&"test_player_defence")
+	_hand = BotDefenceHand.make(profile, registry)
 
 
 func choose(view: BotView, tick: int) -> Choice:
 	var me: BotView.Player = view.player()
+	BotDefenceHand.feel(_hand, me)
 	var tell: BotView.Hostile = _notice(view, tick)
 	var large: BotView.Round = null
 	var small: BotView.Round = null
@@ -111,17 +114,25 @@ func _notice(view: BotView, tick: int) -> BotView.Hostile:
 		if not foe.alive or foe.tell != &"large":
 			continue
 		var tell: Tell = _tells.get(foe.id)
-		if tell == null:
+		var fresh: bool = tell == null
+		if fresh:
 			tell = Tell.new()
 			tell.noticed = _rng.randf() < _profile.tells_read
 			tell.ready_at = tick + _profile.reaction_ticks
 			tell.dodge = _rng.randf() < _profile.roll_skill
+			if _hand != null:
+				tell.dodge = tell.dodge and _hand.presses()  # the press can fumble
 		seen[foe.id] = tell
-		if not tell.noticed or tick < tell.ready_at:
+		var late: bool = not tell.noticed or tick < tell.ready_at
+		if _hand != null:
+			late = not BotDefenceHand.ready(_hand, foe.id, tick, fresh)
+		if late:
 			continue
 		var at: Vector2 = view.player().pos
 		if nearest == null or at.distance_to(foe.pos) < at.distance_to(nearest.pos):
 			nearest = foe
+	if _hand != null:
+		BotDefenceHand.forget_gone(_hand, _tells, seen)
 	_tells = seen
 	return nearest
 

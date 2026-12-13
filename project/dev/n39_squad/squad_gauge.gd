@@ -5,6 +5,7 @@ extends "res://dev/gauntlet/gauntlet.gd"
 
 const Tally = preload("res://dev/n39_squad/gauge_tally.gd")
 const Turtle = preload("res://dev/n39_squad/turtle_pilot.gd")
+const Flight = preload("res://dev/n39_squad/gauge_flight.gd")
 const OUT_FLAG: String = "--gauge-out"
 const TURTLE_FLAG: String = "--turtle"
 const TRACE_FLAG: String = "--gauge-trace"
@@ -14,6 +15,7 @@ const TIMING_FLAG: String = "--gauge-timing"
 var _out_path: String = ""
 var _tally: Tally = Tally.new()
 var _stood: Tally = Tally.new()
+var _flight: Flight = Flight.new()  # round 4: rounds that cross a mate in flight, per weapon
 var _turtle: bool = false
 var _stand: bool = false
 var _trace: bool = false
@@ -51,6 +53,7 @@ func _run_headless() -> void:
 			_kills = session.stage.arena.kills
 			Log.info("gauge-timing", "tick %d kill %d" % [session.tick(), _kills])
 		_tally.observe(session.stage)
+		_flight.observe(session.stage.arena)
 		if _trace and session.tick() % 30 == 0:
 			_trace_line(session.stage.arena)
 		if pilot is Turtle and (pilot as Turtle).turtling:
@@ -90,6 +93,7 @@ func _write_gauge() -> void:
 	out["seed"] = run.seed
 	var tactics: SquadTactics = session.stage.arena.squad_ai.pit.tactics
 	out["squad"] = tactics.counts() if tactics != null else {}
+	out["flight"] = _flight.to_dict()
 	if _turtle:
 		out["turtle"] = _stood.to_dict()
 	out["waves"] = run.wave

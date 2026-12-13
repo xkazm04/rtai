@@ -56,7 +56,7 @@ func test_the_line_walks_at_rivet_and_keeps_its_order() -> void:
 	var before: Array[float] = []
 	for mind: SquadMind in cops:
 		before.append(push.place(mind.agent.id).y)
-	for tick: int in SimClock.TICK_RATE:
+	for tick: int in SimClock.TICK_RATE + SquadCall.SIGNAL_TICKS:  # round 4: the call first
 		pit.tick = tick
 		push.note(pit)
 	assert_almost_eq(push.centre.x, 13.0 - SquadPush.PACE_MPS, 0.05, "a walk, not a run")
@@ -118,7 +118,7 @@ func test_a_fallback_that_timed_out_does_not_push() -> void:
 		mind.agent.pos = Vector2(7.0, mind.agent.pos.y)
 	pit.tick = 10
 	rally.note(pit, map, 0.5, 0)
-	pit.tick = 10 + SquadRally.MAX_TICKS
+	pit.tick = 10 + SquadRally.MAX_TICKS + SquadCall.SIGNAL_TICKS
 	rally.note(pit, map, 0.5, 0)
 	assert_false(rally.active())
 	assert_false(rally.push.active(), "they never stood as a line")

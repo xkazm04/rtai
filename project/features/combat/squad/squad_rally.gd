@@ -5,7 +5,8 @@ extends RefCounted
 ## half of it down, the gunmen near him that can break (falls_back) are ordered back together to
 ## ONE spot BACK_M off on the side they hold (behind a prop, or at the next arrivals). A token
 ## holder backs off firing as the rearguard, the rest run gun low. They hold a line HOLD_TICKS,
-## then come on as that line (round 3: SquadPush). Nobody is ordered past him. The same order
+## then come on as that line (round 3: SquadPush). Nobody is ordered past him. Round 4: one cop
+## calls it first (SquadCall), and the man Rivet is on stays and fights (SquadPick). The same order
 ## answers a soul (n39 ghosts): SOUL_ROUTED members sent running by one regroup after the flinch.
 
 const S := EnemyAgent.State
@@ -29,7 +30,11 @@ var spot: Vector2 = Vector2.INF
 ## Fallbacks ordered so far, and the tick of the last one (the gauge, SquadMarksView).
 var calls: int = 0
 var ordered_tick: int = -1
+## Members let go of the order on the way back, this run (round 4, SquadPick.release).
+var released: int = 0
 var push: SquadPush = SquadPush.new()
+## Round 4: the cop who calls the order, and the beat before the line moves (SquadCall).
+var call: SquadCall = SquadCall.new()
 var _place: Dictionary[int, Vector2] = {}
 var _until: int = -1
 var _hold_until: int = -1
@@ -38,6 +43,8 @@ var _was_fallen: float = 0.0
 var _next_soul: int = 0
 ## Members already ordered: their morale break is spent, a PANIC now can only be a soul's.
 var _marked: Dictionary[int, bool] = {}
+var _tick: int = 0
+var _released_before: int = 0
 
 
 func active() -> bool:
@@ -74,14 +81,14 @@ func note(pit: EnemyPit, map: GuardRouteMap, fallen: float, scared: int) -> void
 		_spent = false
 		_marked.clear()
 	_was_fallen = fallen
+	_tick = pit.tick
 	push.note(pit)
 	if active():
 		_progress(pit)
 		return
 	var lost: bool = not _spent and fallen >= LOST
 	if lost or (scared >= SOUL_ROUTED and pit.tick >= _next_soul):
-		_spent = _spent or lost
-		_order(pit, map)
+		_spent = _order(pit, map) and lost or _spent  # round 4: tried again while too few may go
 
 
 ## Where an ordered member (or one on the push) goes this tick (INF: its own brain decides).
@@ -89,6 +96,8 @@ func velocity(mind: SquadMind, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
 	if not _place.has(e.id):
 		return push.velocity(mind, map)
+	if call.signalling(_tick):  # round 4: the call first, then the line moves
+		return call.hold(mind) if e.id == call.caller else Vector2.INF
 	var at: Vector2 = _place[e.id]
 	var there: bool = e.pos.distance_to(at) <= ARRIVED_M
 	mind.strafing = false
@@ -103,11 +112,11 @@ func velocity(mind: SquadMind, map: GuardRouteMap) -> Vector2:
 	return mind.walk_to(at, map)
 
 
-func _order(pit: EnemyPit, map: GuardRouteMap) -> void:
+func _order(pit: EnemyPit, map: GuardRouteMap) -> bool:
 	var away: Vector2 = _side(pit)
-	var who: Array[EnemyAgent] = _called(pit, away)
+	var who: Array[EnemyAgent] = SquadPick.called(pit, away)
 	if who.size() < MIN_LEFT:
-		return
+		return false
 	push.end()
 	spot = _cover(pit.rivet_pos + away * BACK_M, away, pit, map)
 	var across: Vector2 = away.orthogonal()
@@ -122,11 +131,14 @@ func _order(pit: EnemyPit, map: GuardRouteMap) -> void:
 		_place[who[k].id] = at.clamp(pit.bounds.position, pit.bounds.end)
 		who[k].broke = true
 		_marked[who[k].id] = true
-	_until = pit.tick + MAX_TICKS
+	call.give(who, pit.rivet_pos, spot, pit.tick)
+	_released_before = released
+	_until = pit.tick + MAX_TICKS + SquadCall.SIGNAL_TICKS
 	_hold_until = -1
 	ordered_tick = pit.tick
 	calls += 1
 	Log.info("squad", "fall back: %d to %s at tick %d" % [who.size(), spot.round(), pit.tick])
+	return true
 
 
 ## The way back: toward the members still walking in, else the middle of the gunmen near him.
@@ -148,21 +160,6 @@ func _side(pit: EnemyPit) -> Vector2:
 	return away if away != Vector2.ZERO else Vector2.RIGHT
 
 
-## The gunmen near Rivet whose way back does not pass him: nobody is ordered to run through
-## his reach, the members on his other side fight on from there.
-func _called(pit: EnemyPit, away: Vector2) -> Array[EnemyAgent]:
-	var rivet: Vector2 = pit.rivet_pos
-	var back: Vector2 = rivet + away * BACK_M
-	var who: Array[EnemyAgent] = []
-	for e: EnemyAgent in pit.agents:
-		if e.pos.distance_to(rivet) > NEAR_M or not falls_back(e, pit.roster):
-			continue
-		var near: Vector2 = Geometry2D.get_closest_point_to_segment(rivet, e.pos, back)
-		if near.distance_to(rivet) >= PASS_M:
-			who.append(e)
-	return who
-
-
 ## `at` moved behind the nearest prop within COVER_M (seen from Rivet), else `at` in bounds.
 func _cover(at: Vector2, away: Vector2, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var best: Vector2 = at.clamp(pit.bounds.position, pit.bounds.end)
@@ -182,6 +179,8 @@ func _cover(at: Vector2, away: Vector2, pit: EnemyPit, map: GuardRouteMap) -> Ve
 
 
 func _progress(pit: EnemyPit) -> void:
+	if not call.signalling(pit.tick):
+		released += SquadPick.release(_place, pit)  # round 4: caught on the way, he fights
 	var left: int = 0
 	var arrived: int = 0
 	for e: EnemyAgent in pit.agents:
@@ -193,7 +192,8 @@ func _progress(pit: EnemyPit) -> void:
 	if left == 0 or pit.tick >= _until or (_hold_until >= 0 and pit.tick >= _hold_until):
 		if arrived >= LINE_MIN:
 			push.start(_place, spot, pit)
-		Log.info("squad", "fall back ends: %d of %d on the line at %d" % [arrived, left, pit.tick])
+		var say: String = "fall back ends: %d of %d on the line at %d, %d let go"
+		Log.info("squad", say % [arrived, left, pit.tick, released - _released_before])
 		_place.clear()
 		spot = Vector2.INF
 		_until = -1

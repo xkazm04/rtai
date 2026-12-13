@@ -31,6 +31,7 @@ var _bolt_seen: int = -1
 var _struck_seen: int = 0
 var _foe_windups: Dictionary[int, int] = {}
 var _foe_tick: int = -1
+var _squad_shout: SquadShoutCue = SquadShoutCue.new()  # n39 squad: a cop calls the fallback
 
 
 static func make(play: Callable) -> TellCues:
@@ -76,6 +77,7 @@ func foe_tells(arena: CombatArena) -> void:
 	if arena == null or arena.squad_ai == null or arena.tick == _foe_tick:
 		return
 	_foe_tick = arena.tick
+	_squad_shout.step(arena, _fire)
 	var active: Dictionary[int, int] = {}
 	for h: Fighter in arena.hostiles:
 		var mind: SquadMind = arena.squad_ai.minds.get(h.id)

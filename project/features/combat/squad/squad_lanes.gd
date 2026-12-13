@@ -38,16 +38,25 @@ static func blocker(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
 
 
 ## True when a living mate's body lies on the ray from `e` along `dir` inside `reach` metres (a
-## turret's sweep points where its barrel is, not at Rivet).
-static func on_ray(e: EnemyAgent, pit: EnemyPit, dir: Vector2, reach: float) -> bool:
+## turret's sweep points where its barrel is, not at Rivet). Round 4: with the round's `speed`,
+## also where the mate will stand when the round gets to him (he walks into it on its way).
+static func on_ray(
+	e: EnemyAgent, pit: EnemyPit, dir: Vector2, reach: float, speed: float = 0.0
+) -> bool:
 	for o: EnemyAgent in pit.agents:
 		if o == e or not o.alive() or o.arch.id == SCREEN:
 			continue
-		var rel: Vector2 = o.pos - e.pos
-		var along: float = rel.dot(dir)
-		if along > NEAR_M and along < reach and absf(rel.cross(dir)) < o.radius() + PAD_M:
+		if _on(o.pos - e.pos, dir, reach, o.radius()):
+			return true
+		var t: float = maxf((o.pos - e.pos).dot(dir), 0.0) / speed if speed > 0.0 else 0.0
+		if t > 0.0 and _on(o.pos + o.vel * t - e.pos, dir, reach, o.radius()):
 			return true
 	return false
+
+
+static func _on(rel: Vector2, dir: Vector2, reach: float, radius: float) -> bool:
+	var along: float = rel.dot(dir)
+	return along > NEAR_M and along < reach and absf(rel.cross(dir)) < radius + PAD_M
 
 
 ## Round 2: the other half of the rule. A member that strafes and stands on the line of a gun

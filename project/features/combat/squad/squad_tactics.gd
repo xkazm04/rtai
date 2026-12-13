@@ -7,7 +7,8 @@ extends RefCounted
 ##   SquadParry  a parry is answered: the members in the guard's arc stop feeding it and step out;
 ##   SquadEntry  a part of a street wave comes up behind him (the wave arrives from two sides);
 ##   SquadKinds  one squad-level decision for each kind that keeps its own ground;
-##   SquadRally  half the wave down: the gunmen fall back to one spot together and come again;
+##   SquadRally  half the wave down: one cop calls it (SquadCall), the gunmen fall back to one
+##               spot together and come again;
 ##   SquadSight  the squad shares a last-seen spot and searches it when nobody has a line;
 ##   SquadCar    the squad scatters from the line of a car Rivet drives;
 ##   SquadAllies the n39 kinds are used: no round at a Rivet on a winch's cable, the ring closes
@@ -47,6 +48,7 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
 	kinds.covering = rally.active()
 	car.note(arena)
+	slots.held.note(squad, pit)  # round 4: the men in cover hold their arc of the ring
 	slots.plan(pit, map)
 
 
@@ -66,6 +68,8 @@ func counts() -> Dictionary:
 		"entry_sent": entry.total,
 		"fallbacks": rally.calls,
 		"pushes": rally.push.calls,
+		"calls": rally.call.calls + rally.push.call.calls,
+		"let_go": rally.released,
 		"searches": sight.searches,
 		"wall_wait_ticks": kinds.wall_wait_total,
 		"reel_hold_ticks": allies.reel_ticks,
@@ -82,9 +86,10 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 
 
 ## A member on an order of its own (running in from behind, falling back, on the line that
-## comes again): it takes no slot.
+## comes again) or holding cover near Rivet (SquadRing): it takes no slot.
 func busy(id: int) -> bool:
-	return entry.inbound.has(id) or rally.ordered(id) or rally.push.has(id)
+	var ordered: bool = entry.inbound.has(id) or rally.ordered(id) or rally.push.has(id)
+	return ordered or slots.held.ids.has(id)
 
 
 ## True when `e` may send a round down its line: no mate on it, no winch hauling Rivet in.
@@ -103,7 +108,7 @@ static func sweeps_mate(e: EnemyAgent, arena: CombatArena) -> bool:
 	var pit: EnemyPit = arena.squad_ai.pit if arena.squad_ai != null else null
 	if pit == null or pit.tactics == null:
 		return false
-	return SquadLanes.on_ray(e, pit, e.facing, e.arch.attack_m)
+	return SquadLanes.on_ray(e, pit, e.facing, e.arch.attack_m, e.arch.weapon.speed_mps)
 
 
 static func lane_in(e: EnemyAgent, arena: CombatArena) -> bool:
@@ -123,4 +128,9 @@ func waypoint(e: EnemyAgent, pit: EnemyPit) -> Vector2:
 ## stands between `e` and Rivet: the round waits. (Round 1 held only the members that strafe;
 ## now the others have a way off a blocked line too: SquadKinds.)
 func may_fire(e: EnemyAgent, pit: EnemyPit) -> bool:
-	return not parry.wary(e, pit) and clear(e, pit)
+	return not parry.wary(e, pit) and clear(e, pit) and not calling(e.id, pit.tick)
+
+
+## True for the cop who is calling the fallback or the push (round 4, SquadCall): he holds fire.
+func calling(id: int, tick: int) -> bool:
+	return rally.call.holds(id, tick) or rally.push.call.holds(id, tick)
