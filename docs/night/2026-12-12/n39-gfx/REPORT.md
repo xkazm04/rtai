@@ -196,25 +196,38 @@ look); with the flags off the hooks return before doing anything.
 
 ## Status at the close
 
-PENDING (lint, `run_unit.mjs --changed=main`, `run_scenarios.mjs --changed=main`). Last known:
-`run_scenarios.mjs --changed=main` at `798a1fdad`: 63 passed, no digest moved.
+Round 3, at `4823b3436` (code as of `300a0385b`):
+- `node tools/lint/lint.mjs`: all 22 checks pass. (Run under the governor's `env.sh`, five snapshot
+  tool tests fail because it sets `GTAI_SNAPSHOT_KEEP_MIN=15` and they expect the default 0; with that
+  variable unset they pass. An environment clash, not code; the tooling lane may want the tests to
+  clear it themselves.)
+- `node tools/tests/run_unit.mjs --changed=main`: **7061 passed, 0 failed, 2 skipped** (core/render is
+  under everything, so this is in effect the full suite).
+- `node tools/tests/run_scenarios.mjs --changed=main`: **63 passed, no digest moved.** (Its notes call
+  some added tests "deleted test, nothing to run", e.g. `test_street_wear.gd`, which exists and is
+  added against main: a label slip in the runner's notes, not a missing test.)
+- Flag proof (round 2, unchanged since: round 3 only adds under `LookN39.on()`): quest 1's stills with
+  the flags off against `d71fe9fec`: 0 px differ.
 
 ## Takes
 
-`C:\Users\kazda\kiro\gtai-masters\n39\gfx\` (`frames.json`, 29 entries, best first; round 2 is in
-`r2\`). The two minutes:
+`C:\Users\kazda\kiro\gtai-masters\n39\gfx\` (`frames.json`, 31 entries, best first; round 2 is in
+`r2\`, round 3 in `r3\`). The two minutes:
 1. `r2\gauntlet_dusk_added_vs_ground.mp4` (20 s): the same dusk wave with lights added over the page
    and with lights printed into the ground. This is the round's main change.
 2. `r2\gauntlet_day_off_on.mp4` (20 s): `--n39=off | --n39=on` by day, the default the owner will play.
 3. `r2\chase_dusk.mp4` (15 s) and `r2\chase_rain.mp4` (15 s): headlights, sirens, the tyre wake.
-4. `r2\poster_vs_game_final.png`, `r2\pair_gauntlet_fight_n39.png`, `r2\muzzle_pool_day_6frames.png`,
-   `r2\pair_plaza_pavement_dirt.png`.
+4. **R3** `r3\pair_dock9_dusk_windows.png`: quest 1's Dock 9 at dusk before | after the windows: the
+   pavement under the front lifts to the day page, the three people on it go from dim grey to full ink.
+5. `r2\poster_vs_game_final.png`, `r2\pair_gauntlet_fight_n39.png`, `r2\muzzle_pool_day_6frames.png`,
+   `r2\pair_plaza_pavement_dirt.png`, `r3\pair_payphone_dusk_windows.png`.
 
 ## Calls for the owner
 
 1. **Should the look be the default?** Yes, by day, after a frame-time run on a quiet machine and on the
-   Deck (tonight: +5 % of a 2.3 ms frame at 48 px/m on a 4090, the machine busy). It only adds; with it off the game is byte for byte the base.
-2. **Which sky?** Day stays the default. Dusk is the better picture and now the better read inside
+   Deck. Two busy-machine runs agree on the GPU: +0.06 ms at 48 px/m on a 4090 (0.21 -> 0.27 ms), about
+   +5 % of a 2.3 ms frame. It only adds; with it off the game is byte for byte the base.
+2. **Which sky?** Day stays the default (dusk costs +0.16 ms GPU, about two and a half times the look). Dusk is the better picture and now the better read inside
    the light, but it is a darker page everywhere else; I recommend it per place (a later gauntlet
    block, a night chase, a quest beat), not as the game's default. Rain as weather on top of dusk.
 3. **A cool road.** It is further from the poster's warm charcoal and nearer to readable fighters.

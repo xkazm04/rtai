@@ -530,3 +530,14 @@ Read: the GPU column is the one that holds under CPU contention, and it repeats 
 the noise. p50 at 48 px/m: dusk +0.26 ms against round 2's +0.37; the look's two runs straddle the base.
 The riot's p50 carries no claim (its dusk arm has the stall). A quiet machine did not happen in either round;
 that number, and the Deck, are still owed before a default.
+
+## 13:50-14:15: the close
+
+- `run_scenarios.mjs --changed=main`: 63 passed, no digest moved. `run_unit.mjs --changed=main`: 7061 passed,
+  0 failed, 2 skipped. Lint: 22 of 22 (the five snapshot tool tests fail only with the governor's
+  `GTAI_SNAPSHOT_KEEP_MIN=15` in the environment; unset, they pass).
+- Removed my own idle `--rev` film snapshot (`gtai-film-021a8b63de18`, 5.8 GB, no live lease) with the
+  snapshot module's `removeSnapshot`; nothing of mine is running.
+- REPORT.md rewritten for the whole night; `frames.json` has the two round-3 pairs near the top (31 entries).
+- The round-2 list is done as far as it can be: items 1-4 in round 2, the window step and the second
+  frame-time table in round 3. Still owed and not mine to make happen tonight: a quiet machine, and the Deck.
