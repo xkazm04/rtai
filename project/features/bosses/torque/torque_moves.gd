@@ -26,6 +26,7 @@ var hurt_seen: int = -1000000
 ## The kick-off point of the wall-kick being told (INF: no car in reach, a plain leap).
 var kick_at: Vector2 = Vector2.INF
 var lot: TorqueLot = TorqueLot.new()
+var reel: TorqueReel = TorqueReel.new()
 var _kick_from: Vector2 = Vector2.ZERO
 var _dashes_seen: int = 0
 var _reg: RngRegistry = null
@@ -83,7 +84,7 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 		phrase.step(true, false)  # the breath's clock runs through a hop
 		hop.fly(f, read)
 		return
-	if hop.wants(f, read, reeling()):
+	if hop.wants(f, read, reeling() or reel.winded):
 		hop.begin(f.now(), heat.hot(), phrase.slip(tuning.hop_side_p, tuning.hop_side_deg))
 		heat.add(tuning.heat_per_dash, f.phase)
 		return
@@ -153,6 +154,7 @@ func telemetry() -> Dictionary:
 		"warded": ward.turned,
 		"read": mind.top(),
 		"opened": mind.opened.duplicate(),
+		"reels": reel.count,
 	}
 
 
@@ -168,6 +170,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(feet.detours)
 		ward.write_state(out)
 		mind.write_state(out)
+		reel.write_state(out)
 
 
 ## A blow recovered: it counts in the phrase (a parried one was cut short of its window).

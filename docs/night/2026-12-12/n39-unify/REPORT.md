@@ -301,3 +301,171 @@ Tried and reverted (numbers in the journal):
 3. Seeds 1-10 on the final rows for every cell (most cells use one or two seeds).
 4. Retire the two-owner paths once the stack is the default: `boss_track.json`, `boss_defence.json` and
    `boss_duel.json` become one row per boss.
+
+## Round 4 (the owner's verdict)
+
+Opus 5.5, 2026-12-13 18:05-21:00, on `int-n39` `79fecb14a`. The owner approved every recommended
+call. Four approved actions were mine, plus the "still weak" list. Still nobody has played any of it
+by hand: every number below is from bots, every look from takes.
+
+### What landed
+
+| commit | what the player gets |
+|---|---|
+| 10a8fd8e7 | `--n39=on` alone turns the stance book on, in the street too |
+| 20dca461c | a death gives the boss back his phase in a duel; the bots count clean wins |
+| c66b4d3f7 | Torque reels from a perfect parry and vents on his feet (state for the art lane) |
+| 2d740456f | the duel bots read tells with the shared `BotHand` (`average` row) |
+| (last commit) | this section, the journal, `frames.json` |
+
+### 1. The umbrella plays the street with the stance book
+
+- `DuelStack.UMBRELLA_SIDE = ["--stance"]`. It is applied in `DuelStack.imply` whenever `--n39=on` is
+  given, with or without the stack. An explicit `--stance=off` wins. With `--n39` off nothing changes
+  (test, and the scenario digests below).
+- Every CombatArena builds its book from `Duel.from_flags()`: the gauntlet, quest 1's collect-call
+  stage and survival. So one line reaches all of them.
+- Gauntlet bot (duel style, average, seed 1, 3 waves) under `--n39=on` alone: the stance block is
+  written and reads 1 parry, 1 break and 1 finisher by wave 3. Before, the gauntlet had no stance
+  block under the umbrella.
+- Quest 1: covered by the unit test, which checks that the book exists under the umbrella. It was not
+  run with a bot: there is no quest-1 bot, and the scripted clip needs a window.
+
+### 2. A death gives the boss back his phase
+
+- `BossPhaseBack` works under the stack only. When Rivet dies, the boss's hp goes back to what his
+  current phase began at: all of it in phase 1.
+- A phase line already crossed stays crossed. Nothing is tuned: the hp comes back to the phase
+  table's own value.
+- Telemetry: `phase_resets`, `hp_given_back`.
+- What a win means for the bots now: `versus.mjs` shows "2/2 (1 clean)" when a won fight had a death,
+  carries `back` (the boss hp given back per fight), and its `life` column counts that hp.
+  `numbers.mjs` adds `clean_downs`.
+
+Re-measured once under the stack (old bot hand; `duel` and `humanduel` on seeds 1-2, Torque on 1-4;
+`press` on seed 1), round 3 -> round 4:
+
+| boss | `duel` | `humanduel` (wins, ttk, deaths, hp taken) | `press`: boss hp left |
+|---|---|---|---|
+| King | 50.1 -> 50.1 s | 2/2 (1 clean), 54.3 s, 1, 109 -> 2/2 (1 clean), 54.5 s, 1, 111 | 71 -> 100 % |
+| Servo | 49.5 -> 49.5 s | 2/2 (0 clean), 63.0 s, 2, 135 -> 2/2 (0 clean), 85.3 s, 3, 217 | 48 -> 100 % |
+| Torque | 61.5 -> 61.5 s | 4/4 (2 clean), 64.7 s, 2, 111 -> 4/4 (2 clean), 71.5 s, 3, 136 | 56 -> 87 % |
+| Kronk | 50.5 -> 50.5 s | 2/2 (1 clean), 54.0 s, 1, 93 -> 2/2 (1 clean), 75.3 s, 2, 148 | 56 -> 100 % |
+| Krump | 58.8 -> 58.8 s | 2/2 (1 clean), 53.3 s, 1, 102 -> 2/2 (1 clean), 58.1 s, 1, 125 | 18 -> 95 % |
+
+Krump's round-3 figures are from the `--n39=on` cells on seeds 1-2, the same seeds as round 4.
+
+- The perfect defender never dies, so none of his numbers move.
+- A person-like fight with a death now costs that phase again: up to 22 s longer.
+- The presser's chip is gone: he dies 7-9 times and leaves the boss at 87-100 %.
+- Every `humanduel` fight is still won.
+
+### 3. Torque's reel, and his vent on his feet
+
+**The reel.** The state is `TorqueReel` at `TorqueMoves.reel`. Views find it with `TorqueReel.of(f)`
+and read `active()`, `k()` (1 at the parry, falling to 0), `stumbling()`, `away` (the throw's
+direction) and `winded`. The bossart lane draws "Torque's reel" from it. Do not confuse it with the
+existing `TorqueMoves.reeling()`, which is the rebuffed breath after a turned phrase.
+
+What a perfect parry does under the stack:
+- His row's `perfect_hold_s` is 0.7 (was 0). For that long his recovery is set back: the punish window
+  stays open and `BossDuelState` reads STAGGERED and opened.
+- For the first 14 ticks he is driven 0.5 m back along the throw, with his facing frozen.
+- His breath step is spent: until his next tell begins he cannot hop out of Rivet's chain.
+
+**The vent walk.** `TorqueVentWalk`: in his 1.4 s vent, with Rivet inside one of his bands, he
+staggers back out of his steam at 0.8 m/s, facing Rivet. He still takes x1.5 from every hit there.
+
+**A new reason in the idle count.** `BossGaps.idle_why` now has a `dazed` reason (telemetry only).
+It shows that his standing still in reach was mostly his vent and the intro: 16 % dazed against
+7 % plain standing.
+
+Before -> after, on Torque under the stack (`duel` on 8 seeds, `humanduel` on 8):
+
+| | before (no reel, no vent walk) | the reel alone (vent walk on in both arms) | round 4 final |
+|---|---|---|---|
+| `duel` ttk / hp taken | 61.8 s / 20.2 | 62.2 -> 61.3 s / 19.9 -> 16.3 | 61.3 s / 16.3 |
+| `humanduel` ttk / deaths | 71.5 s / 3 (4 seeds) | 76.3 -> 79.4 s / 7 -> 8 | 79.4 s / 8 |
+| idle in reach, `duel` | 23.4 % (7.1 standing + 16.3 dazed) | - | 16.2 % (6.8 + 9.4) |
+| idle in reach, `humanduel` | 26.2 % (11.8 + 14.3) | - | 12.6 % (2.6 + 10.0) |
+
+- In a 21 s take (`duel` seed 1, `--n39=on --stance=on --warm-kills=on`), the opening after each
+  perfect parry grew from 50 to 73 ticks. The boss lost 14.2 -> 18.0 hp in the 2 s after each
+  perfect parry. Both takes still end at 228 hp.
+- **Honest result: the reel does not buy time.** It is about a second faster for the perfect defender
+  and three seconds slower for the late reader, both inside the seed spread. It buys the perfect
+  defender 18 % less hp taken.
+- I kept it because it is the approved design, it is the state the art lane draws from, and it costs
+  nothing I could measure.
+- Tried and reverted (numbers in the journal):
+  - a 0.9 m throw with the following breath cut by the reel (75.0 s);
+  - no "winded" (68.0 s);
+  - his perfect parry at stance x2 (62.7 s; breaks stay one per phase);
+  - a sway between blows (`TorqueSway`). It never fired: between blows the brain's walk already
+    strafes him at 5 m/s. Deleted.
+- Idle in reach is down from 23-26 % to 12-16 %. That is still above the other four (1-5 %), because
+  the vent's remaining stand and the 0.9 s intro still count.
+- Under `--n39=on` (seed 1): 14 and 8 reels a fight, 0 script errors.
+
+### 4. The duel bots on `BotHand`
+
+- It took a few lines, so it is done. `BossBotRead` asks `BotHand.named(&"average")` whether a tell
+  was seen and when the bot reacts. It keeps the duel's guard lead and its aim sway.
+- Panic (`feel`) is not fed: that call belongs in `boss_bot.gd`, which is at 247 lines.
+- `humanduel` under the stack, old hand -> `BotHand` (seeds 1-2, Torque 1-4):
+
+  | boss | old hand | `BotHand` |
+  |---|---|---|
+  | King | 54.5 s, 1 death | 83.0 s, 3 deaths |
+  | Servo | 85.3 s, 3 deaths | 82.8 s, 3 deaths |
+  | Torque | 72.4 s, 3 deaths | 88.3 s, 5 deaths |
+  | Kronk | 75.3 s, 2 deaths | 94.6 s, 3 deaths |
+  | Krump | 58.1 s, 1 death | 67.5 s, 2 deaths |
+
+- All fights are still won. The shared hand reacts sooner (16-26 ticks against 18-32) and still dies
+  more: the duel bot's answers were tuned around the old lateness.
+- Every number above section 4 used the old hand.
+
+### Still weak
+
+- **Torque's perfect parry still does not buy fight time** with the bots. What could pay is his
+  stance, but he breaks once per phase whatever the factor. The next step is hand play, not a number.
+- **Torque's idle in reach is 12-16 %.** The rest of it is the end of his vent and his intro.
+- **The frame-perfect hugger** still takes no damage from Torque. Not worked: it is the bot's ceiling
+  (it dodges every told blow), and a person-like hugger dies.
+- **The person-like bot dies more on `BotHand`.** The duel bot's answer timing (when it starts a
+  roll) was tuned for the old hand. Whether the "average" row is the right person for a boss duel is
+  the owner's call when he plays.
+
+### Shared edits (round 4)
+
+- `project/data/tables/launch_flags.json`: the note of my own row `duel_stack` (the umbrella implies
+  `--stance`).
+- Everything else is in my row: `features/bosses/`, `boss_duel.json`, `tools/bosses/`, and the tests.
+
+### Checks at the close, stated exactly
+
+- Lint: full `node tools/lint/lint.mjs`: **all 23 checks pass** over 3600 GDScript files.
+- Unit: `node tools/tests/run_unit.mjs --changed=int-n39` (it selected the whole suite):
+  **7365 passed, 0 failed, 2 skipped**.
+- Scenarios: `node tools/tests/run_scenarios.mjs --changed=int-n39`, flags off: **56 passed**, no
+  digest moved. No default was flipped. Torque's reel writes nothing to the replay state before his
+  first reel, and everything else in round 4 runs only under the stack or the umbrella.
+- Script errors in every measured fight and take of round 4: 0.
+
+### Takes (`C:\Users\kazda\kiro\gtai-masters\n39\unify\`, round 4 at the top of `frames.json`)
+
+1. `r4_torque_duel_n39_before_vs_reel.mp4`: Torque and the perfect defender under the owner's play
+   line, before | round 4, same seed, 25 s, cropped 2x. The reel holds him open longer after each
+   perfect parry, and in his vent he backs out of the steam.
+2. `r4_torque_reel_strip.png`: one perfect parry and the reel, four frames over 0.75 s.
+
+### Calls for the owner
+
+1. **Torque's reel does not shorten his fight for the bots.** Should a perfect parry on him buy fight
+   time at all, or is a longer open window enough? Recommendation: play him under `--n39=on` first.
+   If the reel reads but feels like nothing, let the next lever be his stance (breaks per phase), not
+   hp.
+2. **The shared "average" hand dies more in boss duels than the duel bot's old hand** (1-2 more
+   deaths a fight, every fight still won). Which one is the player we balance for? Recommendation:
+   keep the shared row and judge it against your own play.

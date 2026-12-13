@@ -484,3 +484,143 @@ is design (call 5), not something to start here.
 Close: `run_scenarios --changed=main` 63 passed (flags off); `run_unit --changed=main` 7028 passed,
 0 failed, 2 skipped; full lint 21/22 (the tooling lane's `snapshot.test.mjs`, which passes alone).
 `REPORT.md` rewritten for the whole night; `frames.json` rewritten best first. Nothing of mine is running.
+
+# Round 4 (verdict)
+
+Opus 5.5, 2026-12-13 from 18:05. The owner approved every recommended call. My approved actions, in
+order: (1) the umbrella plays the street with the stance book, (2) a death gives the boss back his
+current phase, (3) Torque's designed reel, (4) the duel bots' human profile on `BotHand`; then the
+"still weak" list. Worktree was clean on `79fecb14a`.
+
+## 1. `--n39=on` implies `--stance=on` (18:10-18:25)
+
+`DuelStack.imply` now has `UMBRELLA_SIDE = ["--stance"]`, added whenever `--n39=on` is on the line,
+with or without the stack (`--n39=on --duel-stack=off` still has the book); an explicit `--stance=off`
+wins (the implied value is only written when the flag is not named). Every CombatArena (the gauntlet,
+quest 1's collect-call stage, survival) builds its `duel` from `Duel.from_flags()`, which reads
+`--stance`, so one line reaches both. Test: `test_the_umbrella_alone_turns_the_stance_book_on_in_the_street_too`
+(the book is built under the umbrella, absent with `[]`, `--n39=off`, `--duel-stack=on` alone).
+Gauntlet bot, `--bot-style=duel`, average, seed 1, 3 waves, `--entry-flags="--n39=on"`: the run's
+`style.stance` block exists (it is written only when the book is on) and reads 1 parry, 1 break,
+1 finisher by wave 3. `test_duel_stack`: 9 passed.
+
+## 2. A death gives the boss back his phase (18:25-18:45)
+
+`BossPhaseBack` (new, `features/bosses/boss_phase_back.gd`), owned by `BossRespawn` and stepped on
+the tick a death is counted (the arena's respawn; before the embedded check, so the gauntlet's boss
+wave gets it too). Under the stack only: the boss's hp goes back to `spec.hp * phases[phase].hp_below`,
+the hp his current phase began at (phase 1: all of it). A line already crossed stays crossed (held
+at the next line, changing phase, defeated: nothing given). Nothing tuned: the value is the phase
+table's own. Telemetry rides the brain block (`BossMeter.telemetry`: `phase_resets`,
+`hp_given_back` as a share of his bar). Tests: `test_boss_phase_back.gd` (5).
+The bots' meaning of a win: `versus.mjs` cells now carry `clean` (wins with no death, shown beside
+the wins when a won fight had one) and `back` (boss hp % given back a fight), and `life` counts what
+a death gave back; `numbers.mjs` adds `clean_downs` and `given_back_mean`. Under the stack a win with
+deaths means the last life took his phase from its start; in the lane column he keeps his damage.
+
+Re-measured once under the stack (`build/unify/r4/m1`, 18:28-19:11; `duel` and `humanduel` seeds 1-2,
+Torque seeds 1-4, `press` seed 1; all wins kept, 0 script errors), against round 3's stack column:
+
+| boss | `duel` r3 -> r4 | `humanduel` r3 -> r4 (wins, clean, ttk, deaths, taken) | `press` boss hp left r3 -> r4 |
+|---|---|---|---|
+| King | 50.1 -> 50.1 s | 2/2 (1 clean) 54.3 s 1 109 -> 2/2 (1 clean) 54.5 s 1 111 | 71 -> 100 % |
+| Servo | 49.5 -> 49.5 s | 2/2 (0 clean) 63.0 s 2 135 -> 2/2 (0 clean) 85.3 s 3 217 | 48 -> 100 % |
+| Torque | 61.5 -> 61.5 s | 4/4 (2 clean) 64.7 s 2 111 -> 4/4 (2 clean) 71.5 s 3 136 | 56 -> 87 % |
+| Kronk | 50.5 -> 50.5 s | 2/2 (1 clean) 54.0 s 1 93 -> 2/2 (1 clean) 75.3 s 2 148 | 56 -> 100 % |
+| Krump | 58.8 -> 58.8 s (seeds 1-2) | 2/2 (1 clean) 53.3 s 1 102 (r3 n39, s1-2) -> 2/2 (1 clean) 58.1 s 1 125 | 18 -> 95 % |
+
+The perfect defender never dies, so nothing moves for him. A person-like fight with a death now costs
+that phase again: Servo +22 s, Kronk +21 s, Torque +7 s; the resets gave back 12-28 % of his bar a
+death. The presser, who dies 7-9 times, now leaves the boss at 87-100 % (each death undoes his chip):
+the "win by attrition" is gone. Every `humanduel` fight is still won.
+
+## 3. Torque's reel and his sway (19:10-)
+
+Built (`features/bosses/torque/torque_reel.gd`, `torque_sway.gd`, hook lines in `torque_moves.gd`,
+`torque_duel.gd`, `boss_defence_own.gd`; Torque's row `perfect_hold_s` 0 -> 0.7):
+- `TorqueReel`: a perfect parry's hand-over (`BossDefenceOwn._reel_more`, as Kronk's) starts it. For
+  the row's 0.7 s his recovery is set back (RECOVER, punish window open, `BossDuelState` STAGGERED /
+  opened); the first 14 ticks he is driven back along the throw, facing frozen; no ward, no breath,
+  no hop and no tell can start inside a recovery anyway.
+- `TorqueSway`: in IDLE with Rivet within his keep + 1 m and nothing else moving him, he rocks
+  across the line at 1.1 m/s, swapping sides every 0.4 s (no drift; stateless).
+- `BossGaps.idle_why` gains `dazed` (telemetry only): a daze, his vent, the intro's squaring up were
+  counted as `free` before.
+
+Measured (stack, perfect defender `duel`, mean of seeds 1-4; base = round 4's reset cells, 61.5 s):
+- A, reel 0.9 m + the breath after it cut by the reel: 75.0 s, idle in reach 27-35 %; the person-like
+  bot 109.6 / 101.8 s on seeds 1-2. Worse: the rebuffed breath (he holds his ground and takes every
+  hit) was the bot's best window, and cutting it let him hop away sooner.
+- B, reel 0.5 m, no cut: 68.0 s. In a 21 s take the opening after a perfect parry grew 50 -> 76 ticks
+  and the boss lost 7.2 -> 10.8 hp in it, but the fight still lengthened.
+- C, B with his perfect parry costing stance x2: 62.7 s (breaks stay 3 a fight: one a phase).
+- The split of idle in reach (B): almost all of it is now `dazed` (his vent: 1.4 s x 3-5 overheats,
+  every hit x1.5 there, and the intro); standing with nothing to do (`free` + `gap` + `held`) is
+  18-45 ticks, 1.5-3 % of his free ticks in reach. The sway does what it should.
+- F, B plus "his breath step spent": from the reel until his next tell begins he cannot hop out of
+  Rivet's chain (`TorqueReel.winded`): 59.5 s (52.3 / 68.1 / 63.3 / 54.1), hp taken 13.8 (base 19.3).
+  This reads the brief's "breath step suppressed" as the hop back he takes to breathe. Extending to
+  seeds 1-8 and measuring a sway-only base (reel off) to decide.
+
+F over 8 seeds against a base measured the same way (reel off, `build/unify/r4/m7`): `duel` 61.8 ->
+59.2 s, hp taken 20.2 -> 16.4; `humanduel` seeds 1-4: 71.5 -> 77.0 s, 3 -> 3 deaths (noise-sized,
+a little worse for the late reader). The base run with the sway built in was tick-identical to the
+cells without it: **the sway never fired**. Between blows the brain's walk always strafes him (strafe
+0.7 at 7.5 m/s inside 7 m), so he is never still for the walk's reason; it is reverted (deleted).
+What does stand: with the `dazed` reason split out, his idle in reach is 23.4 % = 16.3 % dazed (his
+vent, 1.4 s x 3-5 a fight, and the 2 s intro) + 7.1 % standing (pinned on cover while strafing, the
+phrase's delayed beat, a turn). The vent is the big one, so his own move goes there:
+`TorqueVentWalk`: in the vent, with Rivet in reach, he staggers back out of his steam at 0.8 m/s,
+facing Rivet, still open to x1.5 hits; Rivet steps after him. Measuring F + the vent walk on 8 + 4
+seeds.
+
+F + the vent walk inside his reach band only (keep + 1 m): the dazed share fell 14.4 -> 12.1 %; the
+meter's "in reach" is any of his blows' bands (the cross reaches 3.8 m), so the walk now runs while
+Rivet is inside one of them (`BossGaps.in_reach`). Final cells (`m9`, duel seeds 1-8, humanduel 1-4)
+against the reel-off base (`m7`):
+
+| | base `duel` | final `duel` | base `humanduel` | final `humanduel` |
+|---|---|---|---|---|
+| ttk | 61.8 s | 61.3 s | 71.5 s | 72.4 s |
+| deaths | 0 | 0 | 3 | 3 |
+| hp taken | 20.2 | 16.3 | 135.6 | 154.1 |
+| idle in reach (stand + dazed) | 7.1 + 16.3 = 23.4 % | 6.8 + 9.4 = 16.2 % | 11.8 + 14.3 = 26.2 % | 2.4 + 9.1 = 11.5 % |
+
+Queued: humanduel seeds 5-8 for the final, and the reel off (vent walk on) over 8 + 8 seeds, to
+judge the reel alone.
+
+The reel alone (both arms with the vent walk, 8 + 8 seeds; off = `m11`, on = `m9` + `m10`):
+`duel` 62.2 -> 61.3 s, hp taken 19.9 -> 16.3; `humanduel` 76.3 -> 79.4 s, 7 -> 8 deaths, 157.9 ->
+162.7 taken. **The reel does not buy time** for either bot: about a second for the perfect defender,
+three seconds the other way for the late reader, both inside the seed spread (52-73 s, 57-110 s).
+It buys the perfect defender 18 % less hp taken. Kept because it is the approved design and the state
+the bossart lane draws from, and it costs nothing measurable; judged by hand next.
+
+## 4. The duel bots' human profile on `BotHand` (20:25-20:35)
+
+A few lines, so done: `BossBotRead` now holds `hand = BotHand.named(&"average", rng)` (the tooling
+lane's shared table `bot_hands.json`) and asks it the two questions: `sees` on the tick a tell
+begins (keyed on the fight, counted in ticks into the tell) and `reacts` (in the tell: noticed and
+past its reaction time; in the blow: noticed at all, as before). The duel keeps its own two habits:
+the guard's lead (`GUARD_EARLY`) and the slow aim sway. Panic (`feel`) is not fed: the call would
+go in `boss_bot.gd` (247 lines). Tests: `test_boss_bot_read.gd` reads the hand's own numbers
+(+1 test: the hand is the shared `average` row); `test_boss_bot_duel` unchanged and green.
+Every bot that reads with `--bot-human` moves (`humanduel`, `humanhug`, `humankite`).
+
+`humanduel` under the stack, old reader -> `BotHand` average (seeds 1-2, Torque 1-4; `m12`):
+King 54.5 s / 1 death -> 83.0 / 3; Servo 85.3 / 3 -> 82.8 / 3; Torque 72.4 / 3 -> 88.3 / 5; Kronk
+75.3 / 2 -> 94.6 / 3; Krump 58.1 / 1 -> 67.5 / 2. Every fight is still won. The shared hand reacts
+sooner (16-26 ticks against 18-32) and still dies more: the duel bot's answers were tuned around the
+old lateness (a roll that starts sooner ends before the blow). The shared "average" is a harder
+player for the duels than the duel's own hand was; numbers before this commit used the old hand.
+
+## Round 4 close (20:35-20:50)
+
+Torque under `--n39=on` (seed 1): `duel` 69.9 s, 14 reels; `humanduel` 67.9 s, 1 death, 8 reels;
+0 script errors. Film: `r4_torque_duel_n39_before_vs_reel.mp4` (before = this round's tree before the
+reel was applied, after = final, both under the owner's play line, duel seed 1) and the reel strip.
+Full lint: 23/23. `run_unit --changed=int-n39` (whole suite): 7365 passed, 0 failed, 2 skipped.
+`run_scenarios --changed=int-n39`: 56 passed, flags off, no digest moved. REPORT `## Round 4`
+written; `frames.json` has the round-4 takes on top. Nothing of mine is running.
+Process note: one queue (`q9`) was started with a shell `&` instead of the tool's background
+mode; it ran alone (nothing else of mine at the time) and finished.

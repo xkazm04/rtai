@@ -185,7 +185,7 @@ static func _reel_more(f: BossFight, ticks: int) -> bool:
 	if king != null:
 		king.wits.stagger.left += ticks
 		return true
-	if f.moves is KronkMoves:
+	if f.moves is KronkMoves or TorqueReel.begins(f, ticks):  # Torque: his reel (round 4)
 		f.t -= ticks
 		return true
 	return false

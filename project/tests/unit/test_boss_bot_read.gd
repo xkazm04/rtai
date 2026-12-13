@@ -1,6 +1,6 @@
 extends GutTest
-## The human-like boss bot: it reads about READ_P of the tells, never before its reaction time,
-## and the same seed reads the same tells (the fight replays).
+## The human-like boss bot: it reads about 7 in 10 tells, never before its reaction time, and the
+## same seed reads the same tells (the fight replays). Since n39 round 4 its hand is BotHand's.
 
 
 func _fight() -> BossFight:
@@ -27,7 +27,7 @@ func _reads(seed_value: int, n: int) -> Array[bool]:
 func test_reads_about_seven_in_ten_tells() -> void:
 	var reads: Array[bool] = _reads(3, 400)
 	var n: int = reads.count(true)
-	assert_between(n, 250, 310, "about READ_P of 400 tells read (%d)" % n)
+	assert_between(n, 250, 310, "about read_chance of 400 tells read (%d)" % n)
 
 
 func test_the_same_seed_reads_the_same_tells() -> void:
@@ -38,6 +38,14 @@ func test_never_reacts_before_its_reaction_time() -> void:
 	var read: BossBotRead = BossBotRead.new(RngRegistry.new(1).stream(&"boss_bot"))
 	var f: BossFight = _fight()
 	f.state = BossFight.State.WINDUP
-	f.t = BossBotRead.REACT_TICKS - 1
+	f.t = read.hand.reaction_ticks - 1
 	read.see(f)
-	assert_false(read.reacts(f), "no read in the first REACT_TICKS of a windup")
+	assert_false(read.reacts(f), "no read in the first reaction_ticks of a windup")
+
+
+func test_its_hand_is_the_shared_average_row() -> void:
+	var read: BossBotRead = BossBotRead.new(RngRegistry.new(1).stream(&"boss_bot"))
+	var row: BotHand = BotHand.named(&"average", RngRegistry.new(1).stream(&"x"))
+	assert_eq(read.hand.id, BossBotRead.HAND)
+	assert_eq(read.hand.reaction_ticks, row.reaction_ticks)
+	assert_eq(read.hand.read_chance, row.read_chance)

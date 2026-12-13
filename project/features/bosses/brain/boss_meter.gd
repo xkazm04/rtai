@@ -59,6 +59,8 @@ func telemetry(brain: BossBrain) -> Dictionary:
 	out["far_share"] = snappedf(float(far) / float(maxi(ticks, 1)), 0.001)
 	out["idle_longest"] = idle_longest
 	out["idle_share"] = snappedf(float(idle_total) / float(maxi(ticks, 1)), 0.001)
+	if brain != null:
+		out.merge(brain.respawn.back.telemetry())  # n39 unify: the phase a death gave back
 	var gauge: Dictionary = feel.telemetry(_idle)
 	if brain != null:  # the instant layer's latency rides the feel block (tools/bosses/feel.mjs)
 		gauge.merge(brain.reactions.telemetry())

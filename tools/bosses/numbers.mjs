@@ -137,7 +137,10 @@ export function summarize(rows) {
     }
     for (const v of Object.values(per)) v.hit_rate = v.late ? null : +(v.landed / Math.max(v.tries, 1)).toFixed(2);
     sum[b] = {
-      n: rs.length, downed: done.length, ttk_mean_s: mean(done.map((r) => r.down_s)),
+      // n39 round 4: under the stack a death gives the boss his phase back (brain.hp_given_back), so a down with
+      // deaths is no free chip; `clean_downs` are the downs with no death.
+      n: rs.length, downed: done.length, clean_downs: done.filter((r) => !r.deaths).length,
+      given_back_mean: mean(rs.map((r) => +(((r.brain?.hp_given_back ?? 0) * 100).toFixed(1)))), ttk_mean_s: mean(done.map((r) => r.down_s)),
       ttk_range_s: done.length ? [Math.min(...done.map((r) => r.down_s)), Math.max(...done.map((r) => r.down_s))] : null,
       taken_mean: mean(rs.map((r) => r.taken)), deaths: rs.reduce((a, r) => a + r.deaths, 0),
       fights_with_death: rs.filter((r) => r.deaths > 0).length,
