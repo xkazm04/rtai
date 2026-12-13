@@ -1,0 +1,204 @@
+# n39 bossart: journal
+
+Lane: the boss's body tells the attack (look only). Flag `--boss-poses=on` (also on under `--n39=on`).
+
+## Design note (22:40)
+
+What I saw. I filmed the five duels with the floor zones off (`take.mjs`, humanduel bot, seed 1,
+48 px/m, `--follow=boss`) and cut a sheet per boss with one row per blow: wind-up at tick 9, the
+lock, the strike, the recovery (`tools/bossart/strip.mjs`). Then I built the n38 x-tells outline
+measure for every boss (`tools/bossart/poses.mjs` + `project/dev/boss_poses/pose_meter.tscn`): the
+boss's own body view alone on a clear canvas in the 55 degree boss view, 8 facings, the pixels in
+only one of two wind-up outlines over their union.
+
+Base, wind-up against wind-up at tick 9 (mean over pairs; closest pair):
+- King 0.097; closest 0.014. On foot, every blow starts from ONE generated coil: slam / crush /
+  sweep / coin toss share 87-96 % of their outline (pairs 0.04-0.15). On the car the car is the
+  outline and the blows differ by 4-8 %.
+- Servo 0.25; closest 0.10 (led dash against vault).
+- Krump 0.35; but the jab and the shield charge share the cocked-fist cell (0.05).
+- Kronk 0.46 (his claw, jib and magnet are big moving parts; the number is honest but he is 8 m tall
+  and the fight camera shows his legs).
+- Torque 0.56 (the n38 code poses).
+
+The worst three things a player would notice:
+1. King on foot: he coils the same way before every blow, so the plates on their pistons are the
+   only tell, and they are thin at 32-48 px/m.
+2. Krump's jab and charge start alike; Servo's dash and vault start alike.
+3. Nobody but King and Krump LOOKS hurt when a parry lands or the stance breaks.
+
+Approaches weighed. (a) A whole new sheet for Servo (approved follow-up): he is a procedural
+top-down part rig with legs, pads, racks and drones, so a card sheet means replacing the rig and
+its walk in one night; too big to finish and film. (b) Code poses everywhere (lean, limb offsets):
+cheap, but King's body is a painted card and cannot bend. (c) Generated pose rows for the worst
+boss with the proven n38 pipeline (5 facings in a row on green, keyed and cut to cells, drawn in
+place of the bust card), then code poses on the rig bosses.
+
+Chosen: (c). King first, because he measures worst by a factor of two and his pipeline is proven:
+one generated row per blow family (slam, sweep, charge, crush, decree, coin toss wind-ups; slam,
+sweep, decree strikes), then Krump's shared cell and Servo's shared start, then hurt poses.
+
+## Cycle 1 (21:57-22:40): measure and film the base
+
+- Takes of all five bosses in `build/n39/base/<boss>/` (not committed: build/), sheets looked at.
+- The pose meter: three fixes before its numbers meant anything. (1) King's stalled car is drawn
+  where the phase began, so the boss stands 60 m from the start point. (2) The combo view only
+  eases to 55 degrees on `boss_engaged`; alone it is 70 degrees and King has no pose sheet there,
+  so the meter runs `--view=tilt` (55 degrees, p55 art: what the fight shows). (3) A rig is built on
+  sim ticks, so the idle stand steps ten brainless idle ticks; every cell starts from the same
+  tick so Kronk's orbiting scrap is not counted as a tell.
+- Art round `gtai-art/n39-bossart`: 9 King rows asked for (9 of 40 images).
+
+## Cycle 2 (22:40-23:05): King, a body per blow
+
+- Worst thing: King on foot coils the same way before every blow (base pairs 0.04-0.15).
+- Cause checked in code: `KingPoseCard.pose_of` returns one WINDUP / STRIKE / RECOVER for every
+  attack; only the code-drawn plates differ.
+- Built: `king_bust_blows.png` (5 facings x 9 rows, 360 x 420 cells, hem anchor 180,400), generated
+  with the n38 refs (bust card + the n38 wind-up and strike rows as style and scale anchors), one
+  row per image, 9 images, all 9 kept at first try: slam wind-up (both arms straight up), slam
+  strike (bent double, arms in the floor), sweep wind-up (twisted, both arms to one side), sweep
+  strike (a spinning top, the cape a disc), charge wind-up (bull, head down), crush wind-up (a T),
+  decree wind-up and strike (megaphone swung to the face), coin toss wind-up (one arm up).
+  `KingBlowPoses.row_of` picks the row; `KingPoseCard.step` draws it in place of the n38 pose. The
+  jab keeps the n38 coil. The slam's strike is held 60 % of its recovery (stuck in the floor = the
+  opening). Packer `gtai-art/n39-bossart/pack.py`: the n38 crown-width measure fails when arms
+  rise over the crown, so each row's scale is set from its crown width read off the image and
+  checked on a contact sheet against the n38 wind-up row.
+- Filmed off | on at seed 1 from phase 2 (`take.mjs -- --phase=2 --boss-poses=off|on`): the fights
+  are tick for tick the same (hp 87 / Rivet 18 at 1371 ticks both), so the flag is render only.
+  What I see: the slam is now unmistakable (a tall goalpost, then folded in half); the crush's T
+  and the charge's bull hump read at 48 px/m from any side; the sweep's wind-up is the weakest of
+  the new ones (arms to one side is a small change against the cape), its strike (the disc) is
+  strong. The slam wind-up first drew 1.6x his standing height: too much, re-packed at 0.88
+  (crown 12 % smaller for that row only).
+- Meter, King on foot, the six pairs of four filmed blows: mean 0.112 -> 0.331; closest 0.041
+  (toss / crush) -> 0.181.
+- Tests: `test_king_blow_poses` (5), `test_king_pose_card` still green.
+
+## Cycle 3 (23:05-23:25): Krump's shared cell, Servo's shared start, a parry shows
+
+- Krump. Worst: the jab and the shield charge wind up in the same cocked-fist cell (pair 0.046);
+  the cross (phase 2) uses it too; a blow has no recovery pose, he just walks again. One image
+  (`gtai-art/n39-bossart-krump`, the n38 suit refs and layout, 5 facing bands x 3 poses, kept at
+  first try, packed with the n38 packer and column factors): BRACE (crouched low behind a dropped
+  shoulder: the charge), HAMMER (a fist straight up: the cross), SPENT (bent double, the fist stuck
+  in the floor: the rest of a jab's, cross's, backhand's or charge's recovery after the held
+  blow). `KrumpSuitSheet.cell` picks them under the flag. Meter: pairs 0.347 -> 0.409, closest
+  0.027 -> 0.289; jab / charge 0.046 -> 0.412.
+- A parry shows on the suit: `BossHurt` (new, `features/bosses/poses/`) reads the stance's last
+  perfect parry; for 0.6 s after it the suit is drawn in its STAGGER cell. Before, only the cross
+  and the backhand (KrumpReel -> DOWN) staggered him; a parried jab left him walking.
+  Checked the other four in code: King (reel row on stagger and DOWN), Torque (reel), Servo
+  (thrown back, the choked pad smoking, kneel on DOWN) and Kronk (reels back off the blow, kneels
+  on DOWN) already draw it.
+- Servo. Worst: the led dash and the vault both tuck the pads (pair 0.108 at tick 9), and every
+  tell grows over the whole 0.9 s wind-up (sqrt easing), so at 150 ms a pose has hardly begun.
+  Code poses (he is a rig; no image can help): the tell is struck in 12 ticks and held; the
+  vault swings both pads back and out and crouches back; the dash leans further in; and the rack
+  wings, his biggest shape, now sweep about their roots: back like a dart for the dash, cocked
+  forward for the vault and the slam, one wing back with the drawn pad for the swipe, backhand
+  and thrust, wound like a pinwheel for the spin. The docked drones ride the wing.
+  Meter: pairs 0.252 -> 0.377, closest 0.133 -> 0.261; wind-up against idle 0.237 -> 0.401.
+- Filmed off | on at seed 1: Krump and Servo fights are tick for tick the same with the flag on.
+  What I see. Krump: the brace is the best new cell (he gets low and you know the charge is
+  coming); the hammer reads; the spent cell makes the opening obvious. Servo: the dash's swept
+  wings are the clearest change of the night on him; the vault's forward wings read; the thrust's
+  single wing is small.
+- King again: on the throne each car blow now has his gesture from the same sheet (arm up for
+  the volley, the bull for the ram, the T for the shunt, the coil for the spin, the megaphone for
+  the running-board swat), and the shrug throws both arms wide when it bursts.
+
+## Cycle 4 (23:25-23:50): Krump's last three blows, Servo's parry, the meter's phases
+
+- The meter over EVERY row of a boss's pools (no probe) showed what the humanduel takes had not
+  thrown. Krump: the airstrike and the megaphone both wind up in the bellow cell (pair 0.014), and
+  the stomp and the charge have no strike cell at all (he walks through them). Second Krump
+  image (11 of 40): POINT (an arm stretched out, calling the strike in), STOMP DOWN (the foot
+  driven in, crouched over it), CHARGE (sprinting shoulder first). Wired in `KrumpSuitSheet._own`.
+  Filmed: the stomp now lands (the crouch over the planted foot is the frame you see at the
+  shockwave) and the charge is a sprint, not a walk cycle sliding on jets.
+  Flaw kept for now: POINT points to the picture's right in every facing, so facing the camera or
+  away he points sideways, not at the mark. A retry that asks for the arm along his facing is
+  running (12 of 40); it replaces the row only if it is right in all five facings.
+- Meter bug found and fixed on the way: the idle cells of all phases were shot first on ONE
+  fight, so Krump's phase 3 (out of the suit) leaked into the phase 1 cells of the no-probe run
+  (every suit blow drew the general on foot). A fresh fight and body view per phase now. The
+  probe-mode numbers above were not affected (their idle phases were 0 and 1 only, checked in
+  cells.json: every blow reached wind-up, strike and recovery, states 1 2 3).
+- Servo, reward body language: a perfect parry slaps both rack wings back (0.8 rad at the parry,
+  easing home over 0.6 s, `BossHurt.parry_k`), on top of n38's throw-back and smoking pad.
+- King: the shrug's burst shows the T row (filmed: arms wide as the ring goes out).
+- Tests: `test_boss_pose_flag` (the umbrella rule: --n39=on switches it on, --boss-poses=off
+  wins), Krump acts, Servo parry flop.
+- The POINT retry came back right (the arm along his facing in all five bands; stomp and charge
+  as before): it replaced the first acts image (kept in masters `art/` as a reject).
+- The general on foot (Krump phase 3): the all-rows meter showed sabre_cut / sabre_back at 0.008:
+  both cuts wind up with the blade over the right shoulder. One image (13 of 40,
+  `gtai-art/n39-bossart-general`, the n38 general refs): WIND_BACK (the blade wrapped back over
+  the LEFT shoulder), CUT_BACK (the arm flung out wide) and REEL (knocked back on his heels, both
+  arms up, the cap in the air): a turned blow or a broken stance now shows on him too.
+  Known flaw: the wide cut is placed off-centre in its cell (the packer shifts a figure that would
+  leave the cell), so his body steps about half a metre for that pose.
+- Final all-rows meter (fresh fight per phase), wind-up pairs mean / closest, off -> on:
+  King 0.192 / 0 -> 0.302 / 0 (the 0 is coin_shot against coin_shot_b, the same cannon shot);
+  Servo 0.280 / 0.056 -> 0.388 / 0.133; Krump 0.329 / 0 -> 0.370 / 0 (before the general's sheet:
+  the 0 was his two sabre cuts); Kronk 0.463 / 0.082 and Torque 0.592 / 0.390 unchanged (no work
+  on them). Reports kept in `docs/night/2026-12-12/n39-bossart/poses/`.
+
+## Cycle 5 (23:50-00:20): Kronk looks broken, King's last gestures, game zoom
+
+- Kronk, reward body language. In code he already dips on a broken stance and reels off a parried
+  blow, but on a giant a dip of the same trunk card is a small change and his lamps stay lit. One
+  image (14 of 40, `gtai-art/n39-bossart-kronk`, ref: the n37 trunk row): the same five views
+  BROKEN (listing 20 degrees, the three lamps out, a shoulder plate hanging from one bolt, the
+  chains slack and long, steam off the turret ring). `KronkTrunk.is_broken` (DOWN, the parry's
+  long recovery, or a fresh parry) swaps the trunk texture. Cut: a fixed split into fifths clipped
+  a plate, so figures are taken by connected islands (the King cutter's) and scaled so the body is
+  as wide as the shipped trunk's. Filmed (seed 1, tick ~560): on a broken stance the whole upper
+  body sags and goes dark; it is the clearest hurt read of the five.
+- King on the throne: the cannon's single shots and the gang's leap get the volley's and the
+  swat's gesture (one gesture per family: cannon, ram, shunt, spin, gang).
+- Game zoom check (32 px/m, boss camera, zones off, poses on, whole duels of all five filmed;
+  mosaics of the lock frame looked at half size): King's throne gestures and the slam read; the
+  megaphone is the clearest; Servo's wing shapes separate the dash, the spin and the vault;
+  Krump's cells are the biggest and clearest of all.
+- Final all-rows meter after the general's sheet: Krump 0.329 -> 0.379, closest 0 -> 0.165, pairs
+  under 0.25: 3 -> 0 of 21. King 0.192 -> 0.300, pairs under 0.25: 39 -> 13 of 56 (the 13 left are
+  the cannon's three rows against each other, the jab's two hands, the car's spin / volley /
+  leap and shunt / ram, and toss / decree at 0.238). Servo 0.280 -> 0.388, under 0.25: 13 -> 2 of 35.
+- A test of mine failed to parse (`assert_eq(seen.get(...))`, an untyped Variant): fixed before the
+  commit; the unit run that caught it is `build/n39/unit8.txt`.
+
+## Close (00:20-)
+
+- `run_unit.mjs --changed=main`: 305 passed, 0 failed (00:19). `run_scenarios.mjs --changed=main`:
+  37 of 37 passed (00:33): no digest moved. Lint 22/22 in the hook of abce4c066.
+- The machine sat at 94-100 % CPU from 00:17: every Godot launch waited minutes for the governor.
+- Report written (`REPORT.md`); masters indexed in `gtai-masters/n39/bossart/frames.json` (20 files, 174 MB).
+- 00:25-00:40, while the scenarios queued: Servo's four drone calls got one shared pose (both
+  wings eased back 0.3 rad, the pads spread 1 m wide: "the racks are open"); the wing tables moved
+  to `ServoWingPose` so `ServoStrike` stays under the size cap. Meter: Servo pairs 0.388 -> 0.406,
+  closest 0.133 -> 0.174, wind-up against idle 0.339 -> 0.383; a call against the nearest rotor
+  blow 0.33. Looked at the swarm call's cells off | on: arms wide, wings in a shallow V. Tests 19
+  of 19 (Servo and King selects) at 00:37.
+- King's pose placement takes its scale factor as a parameter (it was derived by a division that
+  would be 0 / 0 for a card not yet placed).
+- 00:40-00:46: the worst-ranked phase once more. On the throne King's gesture is drawn 18 %
+  bigger from the hem up (`KingBlowPoses.RIDE_GROW`): he rises into it. Filmed from phase 1
+  (700 ticks, seed 1): the megaphone, the T and the raised arm now clear the car's roof line.
+  Meter: shunt / ram 0.156 -> 0.169, spin / volley 0.112 -> 0.142. Still the weakest phase.
+- Final checks on the last code tree (c13e2742e): scenarios `--changed=main` 37 of 37 (00:57);
+  unit `--changed=main` 307 passed (00:47); the full unit suite 6806 passed, 3 failed, 4 skipped
+  (01:05; the 3 known old-DLL city tests and no others); full lint 22 of 22 (00:50).
+- Takes and meter sheets deleted from `build/n39` (1.7 GB -> 0.3 GB); keepers are in masters.
+- 01:06-01:12: the parry looks seen in film (they were only unit-tested and seen on DOWN before):
+  Krump, Servo and Kronk against the perfect-parry bot (`take.mjs --bot=duel`, 900 ticks, flag on),
+  a frame 8 ticks after each blow's window. Where the parry star shows: the suit is in its stagger
+  cell, Servo's wings are slapped back into a V, Kronk's trunk is the listing, steaming one. No
+  code change. Three stills added to masters (26 files indexed).
+- 01:10-01:15: the general's known flaw fixed. His acts sheet re-packed in 420 px cells (the same
+  image and scale; `--cw=420`): the wide backhand cut is placed by its torso again, so his body
+  no longer steps half a metre for that pose. `KrumpGeneral.draw` takes the cell width from the
+  sheet, so no code moved. Test 16 of 16; filmed from phase 3: the cut swings over planted boots.
+- 01:14: `run_unit.mjs --changed=main` on the last tree (74a58c509): 307 passed, 0 failed. Done.

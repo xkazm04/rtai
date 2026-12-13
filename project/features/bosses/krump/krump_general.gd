@@ -8,13 +8,20 @@ extends RefCounted
 ## TELLS sheet (same cells; the sabre raised for a cut, the point aimed for a lunge, the pistol
 ## aimed) is his body through each wind-up, so with the floor zones off the tell is the pose.
 
-enum Row { GUARD, CUT, LUNGE, PARRY, WIND_CUT, WIND_LUNGE, AIM }
+enum Row { GUARD, CUT, LUNGE, PARRY, WIND_CUT, WIND_LUNGE, AIM, WIND_BACK, CUT_BACK, REEL }
 
 const WALK: String = "res://features/bosses/krump/art/krump_general_walk.png"
 const FENCE: String = "res://features/bosses/krump/art/krump_general_fence.png"
 const TELLS: String = "res://features/bosses/krump/art/krump_general_tells.png"
-## The first Row drawn from the TELLS sheet.
+## n39 (--boss-poses; generated: gtai-art/n39-bossart-general): the backhand cut's own wind-up
+## (the blade wrapped back over his left shoulder: the n38 sheet raised it over the right for
+## both cuts) and its swing out wide, and the REEL of a turned blow or a broken stance. Its cells
+## are 420 px wide (the fence and tells sheets' are 308): the wide cut stays on his feet.
+const ACTS: String = "res://features/bosses/krump/art/krump_general_acts.png"
+const BACK: StringName = &"sabre_back"
+## The first Row drawn from the TELLS sheet, and from the ACTS sheet.
 const FIRST_TELL: int = Row.WIND_CUT
+const FIRST_ACT: int = Row.WIND_BACK
 const COLS: int = 5
 const ROWS: int = 4
 ## A cell's drawn height (m), and where the soles sit in it (share of its height, as packed).
@@ -29,6 +36,7 @@ const NO_ROW: int = -1
 var _walk: Texture2D = null
 var _fence: Texture2D = null
 var _tells: Texture2D = null
+var _acts: Texture2D = null
 
 
 func _init() -> void:
@@ -36,11 +44,16 @@ func _init() -> void:
 	_fence = load(FENCE) as Texture2D
 	if ResourceLoader.exists(TELLS):
 		_tells = load(TELLS) as Texture2D
+	if ResourceLoader.exists(ACTS):
+		_acts = load(ACTS) as Texture2D
 
 
 ## The fence pose of fight `f` now, or NO_ROW = he walks (or stands at ease). `near`: Rivet's
 ## distance (m); `moving`: his feet are stepping.
 static func row(f: BossFight, fence: KrumpFence, near: float, moving: bool) -> int:
+	var own: int = _own(f) if BossPoseFlag.on() else NO_ROW
+	if own != NO_ROW:
+		return own
 	if fence.covered():
 		return Row.PARRY
 	var a: BossAttack = f.attack
@@ -59,21 +72,42 @@ static func row(f: BossFight, fence: KrumpFence, near: float, moving: bool) -> i
 	return NO_ROW
 
 
+## n39: the acts sheet's row for this beat (a broken stance reels; the backhand cut winds up
+## and swings in its own cells), or NO_ROW.
+static func _own(f: BossFight) -> int:
+	if f.state == BossFight.State.DOWN:
+		return Row.REEL
+	if f.attack == null or f.attack.id != BACK:
+		return NO_ROW
+	if f.state == BossFight.State.WINDUP:
+		return Row.WIND_BACK
+	var held: bool = f.state == BossFight.State.RECOVER and f.t <= HOLD_TICKS
+	return Row.CUT_BACK if f.state == BossFight.State.ACTIVE or held else NO_ROW
+
+
+## The sheet and its line for fence pose `pose` (a missing later sheet falls back a sheet).
+func _sheet_of(pose: int) -> Array:
+	if pose >= FIRST_ACT and _acts != null:
+		return [_acts, pose - FIRST_ACT, Row.size() - FIRST_ACT]
+	if pose >= FIRST_ACT:  # no acts sheet: the n38 cells
+		pose = [Row.WIND_CUT, Row.CUT, Row.GUARD][pose - FIRST_ACT]
+	if pose >= FIRST_TELL and _tells != null:
+		return [_tells, pose - FIRST_TELL, FIRST_ACT - FIRST_TELL]
+	return [_fence, Row.GUARD if pose >= FIRST_TELL else pose, ROWS]
+
+
 ## One cell standing on `at` (m) facing `facing`: `cell` = (fence pose or NO_ROW, walk frame).
 func draw(ci: CanvasItem, at: Vector2, facing: Vector2, cell_of: Vector2i, tint: Color) -> void:
 	var pose: int = cell_of.x
-	if pose >= FIRST_TELL and _tells == null:
-		pose = Row.GUARD  # no tells sheet: en garde, as before n38
-	var sheet: Texture2D = _walk if pose == NO_ROW else (_fence if pose < FIRST_TELL else _tells)
+	var of: Array = [_walk, cell_of.y, ROWS] if pose == NO_ROW else _sheet_of(pose)
+	var sheet: Texture2D = of[0]
 	if sheet == null:
 		return
-	var rows: int = ROWS if pose < FIRST_TELL else Row.size() - FIRST_TELL
+	var line: int = of[1]
+	var rows: int = of[2]
 	var cell: Vector2 = Vector2(sheet.get_width() / float(COLS), sheet.get_height() / float(rows))
 	var h: float = CELL_M * KrumpDraw.PX
 	var w: float = h * cell.x / cell.y
-	var line: int = cell_of.y if pose == NO_ROW else pose
-	if pose >= FIRST_TELL:
-		line = pose - FIRST_TELL
 	var src: Rect2 = Rect2(Vector2(KrumpBodyView.column(facing), line) * cell, cell)
 	ci.draw_set_transform(KrumpDraw.px(at), 0.0, Vector2(-1.0 if facing.x < 0.0 else 1.0, 1.0))
 	ci.draw_texture_rect_region(

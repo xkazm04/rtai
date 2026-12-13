@@ -65,3 +65,27 @@ func test_the_pistol_is_fired_from_the_guard_and_the_parry_wins() -> void:
 	_fight.brain.feed(_fight, _fight.body.pos + Vector2(2.0, 0))
 	assert_true(_fence.parry(_fight, _fight.brain.seen))
 	assert_eq(_row(&"sabre_cut", BossFight.State.ACTIVE, 1), KrumpGeneral.Row.PARRY)
+
+
+## n39 bossart (--boss-poses): the backhand cut has its own wind-up and swing, a broken stance
+## reels (the acts sheet); off, the n38 rows.
+func test_poses_on_the_backhand_cut_winds_over_the_other_shoulder() -> void:
+	BossPoseFlag.forced = 1
+	assert_eq(_row(&"sabre_back", BossFight.State.WINDUP, 3), KrumpGeneral.Row.WIND_BACK)
+	assert_eq(_row(&"sabre_back", BossFight.State.ACTIVE, 1), KrumpGeneral.Row.CUT_BACK)
+	var held: int = KrumpGeneral.HOLD_TICKS
+	assert_eq(_row(&"sabre_back", BossFight.State.RECOVER, held), KrumpGeneral.Row.CUT_BACK)
+	assert_eq(_row(&"sabre_cut", BossFight.State.WINDUP, 3), KrumpGeneral.Row.WIND_CUT)
+	assert_eq(_row(&"sabre_cut", BossFight.State.DOWN, 3), KrumpGeneral.Row.REEL)
+	BossPoseFlag.forced = 0
+	assert_eq(_row(&"sabre_back", BossFight.State.WINDUP, 3), KrumpGeneral.Row.WIND_CUT)
+	assert_ne(_row(&"sabre_cut", BossFight.State.DOWN, 3), KrumpGeneral.Row.REEL)
+	BossPoseFlag.forced = -1
+
+
+func test_the_acts_sheet_is_five_facings_by_three_rows() -> void:
+	var acts: Texture2D = load(KrumpGeneral.ACTS) as Texture2D
+	assert_not_null(acts, KrumpGeneral.ACTS)
+	assert_eq(acts.get_width() / KrumpGeneral.COLS, 420, "wider cells: the wide cut stays centred")
+	assert_eq(acts.get_height() / 3, 192)
+	assert_eq(KrumpGeneral.Row.size() - KrumpGeneral.FIRST_ACT, 3)

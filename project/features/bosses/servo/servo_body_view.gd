@@ -30,6 +30,7 @@ func _ready() -> void:
 	_rig.px = Ink.PX_PER_M
 	_paint.saw = stance != null
 	_rig.fight = fight
+	_rig.stance = stance  # n39: a parry shows on his wings (BossHurt)
 	_rig.rack = moves().swarm.rack
 	add_child(_ground)
 	add_child(_rig)

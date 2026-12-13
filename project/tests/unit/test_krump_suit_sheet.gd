@@ -59,3 +59,61 @@ func test_a_broken_stance_staggers() -> void:
 	_fight.state = BossFight.State.DOWN
 	var stagger: Vector2i = Vector2i(KrumpSuitSheet.Sheet.HURT, KrumpSuitSheet.Hurt.STAGGER)
 	assert_eq(KrumpSuitSheet.cell(_fight, 0), stagger)
+
+
+## n39 bossart (--boss-poses): the charge, the cross and a spent blow have cells of their own.
+func test_poses_on_the_charge_braces_and_the_cross_hammers() -> void:
+	BossPoseFlag.forced = 1
+	var tells: int = KrumpSuitSheet.Sheet.TELLS
+	var w: BossFight.State = BossFight.State.WINDUP
+	assert_eq(_in(&"shield_charge", w), Vector2i(tells, KrumpSuitSheet.Tell.BRACE))
+	assert_eq(_in(&"fist_cross", w), Vector2i(tells, KrumpSuitSheet.Tell.HAMMER))
+	var coil: Vector2i = Vector2i(KrumpSuitSheet.Sheet.HURT, KrumpSuitSheet.Hurt.COIL)
+	assert_eq(_in(&"fist_jab", w), coil, "the jab keeps the cocked fist")
+	var r: BossFight.State = BossFight.State.RECOVER
+	var punch: Vector2i = Vector2i(KrumpSuitSheet.Sheet.MOVES, KrumpSuitSheet.Move.PUNCH)
+	assert_eq(_in(&"fist_jab", r, KrumpSuitSheet.HOLD_TICKS), punch, "the arm still out")
+	var spent: Vector2i = Vector2i(tells, KrumpSuitSheet.Tell.SPENT)
+	assert_eq(_in(&"fist_jab", r, KrumpSuitSheet.HOLD_TICKS + 1), spent, "then stuck: the opening")
+	assert_eq(_in(&"shield_charge", r, KrumpSuitSheet.HOLD_TICKS + 1), spent)
+	assert_eq(_in(&"stomp", r, KrumpSuitSheet.HOLD_TICKS + 1).x, KrumpSuitSheet.Sheet.WALK)
+	BossPoseFlag.forced = -1
+
+
+func test_poses_on_the_stomp_and_the_charge_strike_and_the_airstrike_points() -> void:
+	BossPoseFlag.forced = 1
+	var acts: int = KrumpSuitSheet.Sheet.ACTS
+	var a: BossFight.State = BossFight.State.ACTIVE
+	assert_eq(_in(&"stomp", a), Vector2i(acts, KrumpSuitSheet.Act.STOMP_DOWN), "the foot is down")
+	assert_eq(_in(&"shield_charge", a), Vector2i(acts, KrumpSuitSheet.Act.CHARGE))
+	var point: Vector2i = Vector2i(acts, KrumpSuitSheet.Act.POINT)
+	assert_eq(_in(&"airstrike", BossFight.State.WINDUP), point, "not the megaphone's bellow")
+	var bellow: Vector2i = Vector2i(KrumpSuitSheet.Sheet.MOVES, KrumpSuitSheet.Move.BELLOW)
+	assert_eq(_in(&"megaphone", BossFight.State.WINDUP), bellow)
+	var tex: Texture2D = load(KrumpSuitSheet.ACTS) as Texture2D
+	assert_not_null(tex, KrumpSuitSheet.ACTS)
+	assert_eq(tex.get_width() / 5, 576)
+	assert_eq(tex.get_height() / 3, 288)
+	BossPoseFlag.forced = -1
+
+
+func test_poses_off_the_n38_cells_stand() -> void:
+	BossPoseFlag.forced = 0
+	var coil: Vector2i = Vector2i(KrumpSuitSheet.Sheet.HURT, KrumpSuitSheet.Hurt.COIL)
+	assert_eq(_in(&"shield_charge", BossFight.State.WINDUP), coil)
+	assert_eq(_in(&"fist_cross", BossFight.State.WINDUP), coil)
+	var after: Vector2i = _in(&"fist_jab", BossFight.State.RECOVER, KrumpSuitSheet.HOLD_TICKS + 1)
+	assert_eq(after.x, KrumpSuitSheet.Sheet.WALK)
+	assert_eq(_in(&"stomp", BossFight.State.ACTIVE).x, KrumpSuitSheet.Sheet.WALK)
+	var bellow: Vector2i = Vector2i(KrumpSuitSheet.Sheet.MOVES, KrumpSuitSheet.Move.BELLOW)
+	assert_eq(_in(&"airstrike", BossFight.State.WINDUP), bellow)
+	BossPoseFlag.forced = -1
+
+
+func test_a_parried_suit_staggers_and_the_tells_sheet_is_three_rows() -> void:
+	var stagger: Vector2i = Vector2i(KrumpSuitSheet.Sheet.HURT, KrumpSuitSheet.Hurt.STAGGER)
+	assert_eq(KrumpSuitSheet.cell(_fight, 2, true), stagger)
+	var tex: Texture2D = load(KrumpSuitSheet.TELLS) as Texture2D
+	assert_not_null(tex, KrumpSuitSheet.TELLS)
+	assert_eq(tex.get_width() / 5, 576)
+	assert_eq(tex.get_height() / 3, 288)

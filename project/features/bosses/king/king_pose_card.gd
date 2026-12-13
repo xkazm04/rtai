@@ -75,16 +75,25 @@ static func sheet(pitch: int, dir: String = DIR) -> Texture2D:
 	return _tex[path]
 
 
+## The n38 pose of the fight's beat, or under --boss-poses the blow's own row (n39).
+static func show(rig: CutRig, f: BossFight, riding: bool = false) -> void:
+	var row: int = KingBlowPoses.row_of(f, riding)
+	step(rig, pose_of(f, riding), row, KingBlowPoses.grow_of(row, riding))
+
+
 ## After the bust card is placed, dressed and posed (KingFooting.drive): the pose card over it.
-static func step(rig: CutRig, pose: Pose) -> void:
+## `blow` (n39, --boss-poses): the blow's own row of KingBlowPoses' sheet, or -1; `grow`: that
+## row's scale over the n38 poses' (KingBlowPoses.grow_of).
+static func step(rig: CutRig, pose: Pose, blow: int = -1, grow: float = 1.0) -> void:
 	var card: Sprite2D = rig.head_card
 	if card == null:
 		return
 	var spr: Sprite2D = card.get_parent().get_node_or_null(NodePath(NAME)) as Sprite2D
 	var pitch: int = roundi(ViewMode.shared().art_pitch())
-	var reel: Texture2D = sheet(pitch, REEL_DIR) if pose == Pose.REEL else null
+	var own: Texture2D = KingBlowPoses.sheet(pitch) if blow >= 0 else null
+	var reel: Texture2D = sheet(pitch, REEL_DIR) if pose == Pose.REEL and own == null else null
 	pose = Pose.RECOVER if pose == Pose.REEL and reel == null else pose
-	var tex: Texture2D = reel if reel != null else sheet(pitch)
+	var tex: Texture2D = own if own != null else (reel if reel != null else sheet(pitch))
 	var shown: bool = tex != null and pose != Pose.NONE and card.visible
 	var scale: Vector2 = (
 		card.scale if card.scale != Vector2.ZERO else card.get_meta(META, card.scale)
@@ -98,18 +107,30 @@ static func step(rig: CutRig, pose: Pose) -> void:
 	if spr == null:
 		spr = _make(card)
 	spr.texture = tex
-	spr.vframes = 1 if reel != null else ROWS
-	var card_cell_h: float = card.texture.get_height()
-	var hem_below: float = card_cell_h + card.offset.y  # the card's hem under its origin (px)
 	var k: float = POSE_K * (REEL_K if reel != null else 1.0)
-	spr.offset = -ANCHOR + Vector2(0.0, hem_below / k)
+	if own != null:
+		spr.vframes = KingBlowPoses.ROWS.size()
+		spr.frame = blow * COLS + card.frame % COLS
+		_place(spr, card, scale, k * grow, KingBlowPoses.ANCHOR)
+	else:
+		spr.vframes = 1 if reel != null else ROWS
+		spr.frame = (0 if reel != null else int(pose)) * COLS + card.frame % COLS
+		_place(spr, card, scale, k, ANCHOR)
+	card.scale = Vector2.ZERO  # hidden: its print ignores alpha, and others read its `visible`
+
+
+## The pose cell's hem (`anchor`, px in its cell) on the bust card's hem, drawn at the card's
+## `scale` x `k`.
+static func _place(
+	spr: Sprite2D, card: Sprite2D, scale: Vector2, k: float, anchor: Vector2
+) -> void:
+	var hem_below: float = card.texture.get_height() + card.offset.y  # under the card's origin
+	spr.offset = -anchor + Vector2(0.0, hem_below / k)
 	spr.position = card.position
 	spr.rotation = card.rotation
 	spr.scale = scale * k
-	card.scale = Vector2.ZERO  # hidden: its print ignores alpha, and others read its `visible`
 	spr.flip_h = card.flip_h
 	spr.material = card.material  # the print look (and the hit flash) as the card's
-	spr.frame = (0 if reel != null else int(pose)) * COLS + card.frame % COLS
 	spr.visible = true
 
 

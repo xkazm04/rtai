@@ -1,0 +1,31 @@
+king: pairs 0.192 -> 0.303; closest 0 -> 0; vs idle 0.335 -> 0.327; pairs under 0.10: 13 -> 7 of 56; under 0.25: 39 -> 13
+  coin_toss / decree_blast: 0.025 -> 0.238
+  duel_slam / press_crush: 0.127 -> 0.427
+  duel_slam / turn_sweep: 0.144 -> 0.503
+  press_crush / turn_sweep: 0.167 -> 0.351
+  duel_slam / royal_charge: 0.133 -> 0.496
+  press_crush / press_jab: 0.143 -> 0.32
+  coin_toss / press_crush: 0.075 -> 0.253
+  bumper_shunt / hunt_ram: 0.118 -> 0.169
+  car_spin / coin_volley: 0.083 -> 0.142
+  board_swat / coin_volley: 0.336 -> 0.373
+  board_swat / hunt_ram: 0.379 -> 0.39
+  strike vs wind-up mean 0.345 -> 0.344; recovery vs strike mean 0.256 -> 0.260
+krump: pairs 0.329 -> 0.379; closest 0 -> 0.165; vs idle 0.432 -> 0.428; pairs under 0.10: 3 -> 0 of 21; under 0.25: 3 -> 0
+  fist_jab / shield_charge: 0.046 -> 0.412
+  airstrike / megaphone: 0.005 -> 0.329
+  sabre_back / sabre_cut: 0.008 -> 0.338
+  backhand / fist_jab: 0.407 -> 0.407
+  fist_jab / stomp: 0.406 -> 0.406
+  strike vs wind-up mean 0.506 -> 0.528; recovery vs strike mean 0.382 -> 0.440
+servo: pairs 0.28 -> 0.406; closest 0.056 -> 0.174; vs idle 0.243 -> 0.383; pairs under 0.10: 0 -> 0 of 35; under 0.25: 13 -> 1
+  rotor_dash_lead / rotor_vault: 0.153 -> 0.394
+  rotor_vault / swarm_call: 0.151 -> 0.361
+  rotor_spin / rotor_vault: 0.241 -> 0.338
+  rotor_dash_lead / rotor_swipe: 0.284 -> 0.412
+  pad_slam / rotor_dash_lead: 0.167 -> 0.366
+  rotor_lance / rotor_swipe: 0.237 -> 0.382
+  carpet_call / rack_spit: 0.243 -> 0.235
+  strike vs wind-up mean 0.388 -> 0.463; recovery vs strike mean 0.253 -> 0.283
+kronk: pairs 0.463; closest 0.082; vs idle 0.478; pairs under 0.25: 0 of 21
+torque: pairs 0.592; closest 0.39; vs idle 0.662; pairs under 0.25: 0 of 18

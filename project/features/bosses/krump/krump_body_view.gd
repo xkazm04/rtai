@@ -110,7 +110,9 @@ func _draw_body() -> void:
 	var flash: bool = fight.now() - m.shield.last_tick <= FLASH_FRAMES
 	if b.facing.y < 0.0:  # his back to the camera: the shield is behind the body
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
-	_suit.draw(_body, b.pos, b.facing, KrumpSuitSheet.cell(fight, m.gait.frame()), _tint)
+	var parried: bool = BossHurt.parried(fight, stance)  # n39: a turned blow staggers him
+	var cell: Vector2i = KrumpSuitSheet.cell(fight, m.gait.frame(), parried)
+	_suit.draw(_body, b.pos, b.facing, cell, _tint)
 	if b.facing.y >= 0.0:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	if flash:
@@ -132,6 +134,8 @@ func _draw_general(m: KrumpMoves, b: Fighter) -> void:
 	var moving: bool = m.gait.pose != KrumpGait.Pose.STAND
 	var near: float = fight.brain.seen.dist if fight.brain != null else INF
 	var pose: int = KrumpGeneral.row(fight, m.fence, near, moving)
+	if BossHurt.parried(fight, stance):  # n39: a turned blow knocks him back on his heels
+		pose = KrumpGeneral.Row.REEL
 	var cell: Vector2i = Vector2i(pose if fly == Vector2.ZERO else -1, m.gait.frame())
 	_man.draw(_body, b.pos + fly, b.facing, cell, _tint)
 	if _eject >= KrumpEject.FRAMES:
