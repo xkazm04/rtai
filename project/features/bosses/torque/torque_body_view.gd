@@ -63,6 +63,7 @@ func _process(_delta: float) -> void:
 	super._process(0.0)  # the base reads no delta (render only)
 	if fight == null or moves() == null:
 		return
+	BossHurt.note(fight, stance)  # n39 r2: his card asks BossHurt with the fight alone
 	if arena != null and not ViewMode.shared().is_flat():  # nearer the camera than Rivet: over him
 		var walls: ArenaWalls = arena.walls if fight.brain != null else null
 		z_index = _base_z + depth(fight.body.pos, arena.rivet.pos, walls)

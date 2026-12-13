@@ -114,14 +114,16 @@ func _low() -> int:
 
 func _draw() -> void:
 	var fwd: Vector2 = ServoKneel.topple(fight, ServoStrike.turn(fight, fight.body.facing))
+	fwd = ServoRecoil.facing(fight, fwd)  # n39 r2: the counter-strike spins him
 	var dt: int = _down()
 	var low: int = _low()
 	if low < 0:
 		fwd = fwd.rotated(ServoHover.ROCK_RAD * legs.rock())
 	var o: Vector2 = fight.body.pos + fwd * (_lean() if low < 0 else ServoFall.slump_m(low))
 	o += hover.lean if dt < 0 else Vector2.ZERO  # n37: a hit rocks him while he kneels too
+	o += BossRecoilPose.shove_m(fight, stance)  # n39 r2: thrown back off the guard
 	_k = 1.0 + ServoHover.TOP_SCALE_K * hover.level if low < 0 else ServoFall.scale_k(low)
-	_k *= ServoShift.lift_k(fight)
+	_k *= ServoShift.lift_k(fight) * ServoRecoil.scale_k(fight)
 	_tint_now = ServoKneel.tint(fight, _tint()) if dt < 0 else ServoFall.tint(dt)
 	var hk: float = hover.height_k(fight, fight.now()) if low < 0 else ServoFall.stand_k(low)
 	hk -= ServoHover.THUD_K * legs.thud(fight.now(), ServoHover.THUD_TICKS) if low < 0 else 0.0
@@ -143,6 +145,7 @@ func _pads(o: Vector2, fwd: Vector2, low: int) -> void:
 	_pad.tint = _tint_now
 	for s: float in [-1.0, 1.0]:
 		var pad_at: Vector2 = o + ServoStrike.pad(fight, s * pad_w, fwd, side)
+		pad_at += ServoRecoil.pad(fight, stance, s, fwd)
 		hover.draw_wash(self, pad_at, px, fight, s)
 		var pad: Vector2 = pad_at + up * 0.5 + up1 / ServoArt.STAND_M * high
 		_pad.read(fight, s)
@@ -173,8 +176,9 @@ func _upper(o: Vector2, fwd: Vector2, dt: int, low: int) -> void:
 	var head_rot: float = (fight.aim if _stage(&"windup", false) else fwd).angle() - PI / 2
 	if low >= 0:
 		head_rot += ServoFall.head_droop(low)
-	_part(&"head", o + fwd * (1.2 if low < 0 else 1.0), head_rot, k, tint)
-	_visor(o + fwd * 1.2, head_rot)
+	var head_m: float = (1.2 if low < 0 else 1.0) + ServoRecoil.head_m(fight, stance)
+	_part(&"head", o + fwd * head_m, head_rot, k, tint)
+	_visor(o + fwd * (head_m if low < 0 else 1.2), head_rot)
 	if dt >= 0:
 		_fall.smoke(self, rack, dt)
 

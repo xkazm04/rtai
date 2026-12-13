@@ -49,3 +49,17 @@ func test_the_broken_sheet_is_the_trunk_sheet_again() -> void:
 	var trunk: KronkTrunk = KronkTrunk.new()
 	trunk.load_art()
 	assert_not_null(trunk.torso_broken)
+
+
+func test_a_parry_throws_the_trunk_back_off_the_guard() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	var stance: BossStance = BossStance.new()
+	assert_eq(KronkCarriage.recoil(f, stance), Vector3.ZERO, "nothing to show")
+	stance.parry_tick = f.now()
+	stance.parry_at = f.body.pos - Vector2(3.0, 0.0)
+	var thrown: Vector3 = KronkCarriage.recoil(f, stance)
+	assert_almost_eq(thrown.x, KronkCarriage.RECOIL_PX * BossHurt.PLAIN_K, 0.01, "a plain parry")
+	assert_gt(thrown.z, 0.0, "and sinks onto the legs")
+	BossPoseFlag.forced = 0
+	assert_eq(KronkCarriage.recoil(f, stance), Vector3.ZERO, "flag off: the n38 carriage")

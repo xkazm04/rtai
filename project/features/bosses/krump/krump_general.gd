@@ -33,6 +33,9 @@ const GUARD_M: float = 6.0
 const HOLD_TICKS: int = 14
 const NO_ROW: int = -1
 
+## n39 r2: the next draw's shear about the feet (BossRecoilPose.bend: thrown by a parry, folded
+## by the counter-strike); the body view sets it each frame.
+var bend: Transform2D = Transform2D.IDENTITY
 var _walk: Texture2D = null
 var _fence: Texture2D = null
 var _tells: Texture2D = null
@@ -109,7 +112,14 @@ func draw(ci: CanvasItem, at: Vector2, facing: Vector2, cell_of: Vector2i, tint:
 	var h: float = CELL_M * KrumpDraw.PX
 	var w: float = h * cell.x / cell.y
 	var src: Rect2 = Rect2(Vector2(KrumpBodyView.column(facing), line) * cell, cell)
-	ci.draw_set_transform(KrumpDraw.px(at), 0.0, Vector2(-1.0 if facing.x < 0.0 else 1.0, 1.0))
+	var flip: float = -1.0 if facing.x < 0.0 else 1.0
+	ci.draw_set_transform_matrix(
+		(
+			Transform2D(0.0, KrumpDraw.px(at))
+			* bend
+			* Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
+		)
+	)
 	ci.draw_texture_rect_region(
 		sheet, Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h)), src, tint
 	)

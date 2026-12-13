@@ -61,7 +61,7 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 			a != null and a.id == km.duel.spin and fight.state == BossFight.State.ACTIVE
 		)
 		car.step(fight, km.drive, steps, spin)
-		KingCarWalls.sway = car.sway
+		KingCarWalls.sway = car.sway + KingCarLean.of(fight)  # n39 r2: the blow's own lean
 		fx.take(car.marks, fight.now())
 	if riding:
 		king.set_meta(KingLegsCard.META_FORCE, -1)

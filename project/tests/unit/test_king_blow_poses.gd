@@ -26,11 +26,17 @@ func test_the_sheet_is_five_facings_by_one_row_per_pose() -> void:
 	var tex: Texture2D = KingBlowPoses.sheet(55)
 	assert_not_null(tex, "art/p55/king_bust_blows.png")
 	assert_eq(tex.get_width() % KingBlowPoses.COLS, 0)
-	assert_eq(tex.get_height() % KingBlowPoses.ROWS.size(), 0)
+	assert_eq(tex.get_height() % KingBlowPoses.SHEET_ROWS, 0)
 	var cell: Vector2 = Vector2(
 		tex.get_width() / float(KingBlowPoses.COLS),
-		tex.get_height() / float(KingBlowPoses.ROWS.size())
+		tex.get_height() / float(KingBlowPoses.SHEET_ROWS)
 	)
+	var last: int = KingBlowPoses.ROWS.size() - 1
+	var more: Texture2D = KingBlowPoses.sheet(55, last)
+	assert_not_null(more, "art/p55/king_bust_blows_b.png: round 2's rows")
+	assert_eq(more.get_height() / float(KingBlowPoses.lines_of(last)), cell.y, "the same cells")
+	assert_eq(KingBlowPoses.line_of(last), KingBlowPoses.lines_of(last) - 1)
+	assert_lte(maxi(tex.get_height(), more.get_height()), 4096, "AST-05: no side over 4096 px")
 	assert_lt(KingBlowPoses.ANCHOR.x, cell.x, "the hem anchor is inside a cell")
 	assert_lt(KingBlowPoses.ANCHOR.y, cell.y)
 	assert_null(KingBlowPoses.sheet(90), "straight down there is no card, so no poses")
@@ -55,7 +61,32 @@ func test_on_each_family_winds_up_in_its_own_row() -> void:
 		assert_gte(row, 0, "%s has a wind-up row" % id)
 		assert_false(seen.has(row), "%s shares a row with %s" % [id, seen.get(row, &"")])
 		seen[row] = id
-	assert_eq(_row(f, &"press_jab", BossFight.State.WINDUP), -1, "the jab keeps the n38 coil")
+	var left: int = _row(f, &"press_jab", BossFight.State.WINDUP)
+	var right: int = _row(f, &"press_jab_b", BossFight.State.WINDUP)
+	assert_eq(
+		left, KingBlowPoses.ROWS.find("jab_b/windup"), "his left plate: away from the megaphone"
+	)
+	assert_eq(
+		right, KingBlowPoses.ROWS.find("jab_a/windup"), "his right plate: the megaphone's side"
+	)
+	assert_eq(_row(f, &"press_jab", BossFight.State.ACTIVE), -1, "the plate itself is the strike")
+
+
+func test_a_perfect_parry_and_the_counter_strike_have_their_own_rows() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	f.brain = BossBrain.new(f, RngRegistry.new(5).stream(&"brain"))
+	var cfg: BossDefenceTable.Row = BossDefenceTable.shipped().rows.get(f.spec.id)
+	f.brain.defence = BossDefence.new(cfg, f.body.id)
+	f.brain.defence.earned = f.now()
+	var thrown: int = _row(f, &"duel_slam", BossFight.State.RECOVER, 1)
+	assert_eq(thrown, KingBlowPoses.ROWS.find("hurt/recoil"), "thrown back off the perfect parry")
+	f.brain.defence.earned = f.now() - 3
+	assert_eq(KingBlowPoses.row_of(f, false), thrown, "open, not yet struck: still the recoil")
+	f.body.hurt_tick = f.now()
+	var struck: int = KingBlowPoses.row_of(f, false)
+	assert_eq(struck, KingBlowPoses.ROWS.find("hurt/struck"), "the counter-strike folds him")
+	assert_eq(KingBlowPoses.row_of(f, true), -1, "on the throne the car's rows stand")
 
 
 func test_the_slam_strikes_and_stays_stuck_in_the_floor() -> void:

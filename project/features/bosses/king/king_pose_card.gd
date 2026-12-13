@@ -31,6 +31,8 @@ const POSE_K: float = 1.0
 const REEL_K: float = 91.1 / 87.1
 ## The strike holds this many ticks into the recovery (the follow-through), then he sags.
 const FOLLOW_TICKS: int = 8
+## n39 r2: his card's shear under BossRecoilPose (he is half Krump's height: 1 hardly shows).
+const RECOIL_GAIN: float = 1.5
 
 static var _tex: Dictionary[String, Texture2D] = {}
 
@@ -46,6 +48,8 @@ static func pose_of(f: BossFight, riding: bool) -> Pose:
 	var km: KingMoves = f.moves as KingMoves
 	if f.state == BossFight.State.DOWN or km != null and km.wits.stagger.reeling():
 		return Pose.REEL  # n38: a parry staggered him, or his stance broke
+	if BossHurt.parried(f, null) or BossHurt.counter_age(f) >= 0:
+		return Pose.REEL  # n39 r2: a turned blow shows 0.6 s on him as on the other four
 	var a: BossAttack = f.attack
 	if a == null or a.shape == BossAttack.Shape.NONE:
 		return Pose.NONE
@@ -79,6 +83,35 @@ static func sheet(pitch: int, dir: String = DIR) -> Texture2D:
 static func show(rig: CutRig, f: BossFight, riding: bool = false) -> void:
 	var row: int = KingBlowPoses.row_of(f, riding)
 	step(rig, pose_of(f, riding), row, KingBlowPoses.grow_of(row, riding))
+	if not riding:
+		_recoil(rig, f)
+
+
+## n39 r2: the shown pose card is thrown back off Rivet's guard and folded by the counter-strike
+## (BossRecoilPose): sheared over its hem, which stays on the legs, and slid with the blow.
+static func _recoil(rig: CutRig, f: BossFight) -> void:
+	var card: Sprite2D = rig.head_card
+	if card == null:
+		return
+	var spr: Sprite2D = card.get_parent().get_node_or_null(NodePath(NAME)) as Sprite2D
+	if spr == null:
+		return
+	spr.skew = 0.0
+	if not spr.visible or not BossRecoilPose.on(f, null):
+		return
+	var bend: Transform2D = BossRecoilPose.bend(f, null, RECOIL_GAIN)
+	var card_scale: Vector2 = card.get_meta(META, card.scale)
+	var hem: float = (card.texture.get_height() + card.offset.y) * card_scale.y
+	spr.skew = atan2(-bend.y.x, bend.y.y)
+	spr.scale *= Vector2(bend.x.x, bend.y.length())
+	var held: Vector2 = Vector2(-bend.y.x, 1.0 - bend.y.y) * hem  # the hem stays where it was
+	var slide: Vector2 = BossView.ink_px(BossRecoilPose.shove_m(f, null))
+	var from: Node2D = rig.get_parent() as Node2D
+	var into: Node2D = spr.get_parent() as Node2D
+	if from != null and into != null:
+		slide = from.global_transform.basis_xform(slide)
+		slide = into.global_transform.affine_inverse().basis_xform(slide)
+	spr.position += held + slide
 
 
 ## After the bust card is placed, dressed and posed (KingFooting.drive): the pose card over it.
@@ -90,7 +123,7 @@ static func step(rig: CutRig, pose: Pose, blow: int = -1, grow: float = 1.0) -> 
 		return
 	var spr: Sprite2D = card.get_parent().get_node_or_null(NodePath(NAME)) as Sprite2D
 	var pitch: int = roundi(ViewMode.shared().art_pitch())
-	var own: Texture2D = KingBlowPoses.sheet(pitch) if blow >= 0 else null
+	var own: Texture2D = KingBlowPoses.sheet(pitch, blow) if blow >= 0 else null
 	var reel: Texture2D = sheet(pitch, REEL_DIR) if pose == Pose.REEL and own == null else null
 	pose = Pose.RECOVER if pose == Pose.REEL and reel == null else pose
 	var tex: Texture2D = own if own != null else (reel if reel != null else sheet(pitch))
@@ -109,8 +142,8 @@ static func step(rig: CutRig, pose: Pose, blow: int = -1, grow: float = 1.0) -> 
 	spr.texture = tex
 	var k: float = POSE_K * (REEL_K if reel != null else 1.0)
 	if own != null:
-		spr.vframes = KingBlowPoses.ROWS.size()
-		spr.frame = blow * COLS + card.frame % COLS
+		spr.vframes = KingBlowPoses.lines_of(blow)
+		spr.frame = KingBlowPoses.line_of(blow) * COLS + card.frame % COLS
 		_place(spr, card, scale, k * grow, KingBlowPoses.ANCHOR)
 	else:
 		spr.vframes = 1 if reel != null else ROWS

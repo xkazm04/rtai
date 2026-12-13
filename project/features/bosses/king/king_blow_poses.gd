@@ -12,10 +12,17 @@ extends RefCounted
 ##   the crush: both arms spread wide, a T;
 ##   the decree: the megaphone swung to his face, the chest blown up; then pitched into the bellow;
 ##   the coin toss: one arm wound up high.
-## The jab keeps the n38 coil (one plate draws back beside the shoulder: it is that pose). A blow
-## with no row here, or a pitch with no sheet, shows the n38 pose as before.
+##   the jab (round 2): a boxer's cocked elbow on the side that throws, jab_a the megaphone's
+##   side (press_jab_b, his right plate), jab_b the other (press_jab), so the two hands differ;
+##   hurt (round 2): thrown back off a perfect parry, the crown jumped off his head (recoil), and
+##   folded double round the counter-strike, the crown flying (struck). KingPoseCard shears them.
+## A blow with no row here, or a pitch with no sheet, shows the n38 pose as before.
 
 const DIR: String = "res://features/bosses/king/art/p%d/king_bust_blows.png"
+## Round 2's rows are a second sheet (one of 13 rows is over the 4096 px texture cap, AST-05):
+## the rows of ROWS from SHEET_ROWS on, same cells and anchor.
+const DIR_B: String = "res://features/bosses/king/art/p%d/king_bust_blows_b.png"
+const SHEET_ROWS: int = 9
 const COLS: int = 5
 ## The hem's bottom centre in a cell (px; the art round's anchor), and the rows' scale over the
 ## n38 pose rows (cut to the same crown width: 1.0).
@@ -34,6 +41,8 @@ const STYLE: Dictionary[StringName, StringName] = {
 	&"decree": &"decree",
 	&"coin_toss": &"toss",
 	&"coin_fan": &"toss",
+	&"press_jab": &"jab_b",
+	&"press_jab_b": &"jab_a",
 }
 ## On the throne the car's rows show on him too: he throws an arm up for the cannon (a volley or
 ## a shot), ducks behind his crown before the ram, braces wide for the shunt, coils with the spin
@@ -65,19 +74,27 @@ const ROWS: Array[String] = [
 	"decree/windup",
 	"decree/strike",
 	"toss/windup",
+	"hurt/recoil",
+	"hurt/struck",
+	"jab_a/windup",
+	"jab_b/windup",
 ]
 ## The slam's strike (bent double, the plates in the floor) is held this share of its recovery:
 ## stuck in the ground IS the opening. Other blows follow through KingPoseCard.FOLLOW_TICKS.
 const SLAM_STUCK_K: float = 0.6
+const NO_HURT: int = -2
 
 
 ## The row of the blows sheet the fight shows now, or -1: the n38 pose (or no pose at all).
 static func row_of(f: BossFight, riding: bool) -> int:
-	if f == null or f.attack == null or not BossPoseFlag.on():
+	if f == null or not BossPoseFlag.on():
 		return -1
+	var hurt: int = NO_HURT if riding else _hurt(f)
+	if hurt != NO_HURT or f.attack == null:
+		return maxi(hurt, -1)
 	var km: KingMoves = f.moves as KingMoves
 	var reeling: bool = km != null and km.wits != null and km.wits.stagger.reeling()
-	if f.state == BossFight.State.DOWN or reeling:
+	if f.state == BossFight.State.DOWN or reeling or BossHurt.parried(f, null):
 		return -1  # the reel wins
 	var striking: bool = f.state == BossFight.State.ACTIVE
 	if not riding and STRIKES_AS.has(f.attack.id):
@@ -93,6 +110,14 @@ static func row_of(f: BossFight, riding: bool) -> int:
 	return ROWS.find("%s/strike" % style) if striking else -1
 
 
+## n39 r2: the counter-strike folds him (hurt/struck) and a perfect parry throws him back
+## (hurt/recoil); NO_HURT: neither shows, or the sheet has no such row yet (-1: the n38 reel).
+static func _hurt(f: BossFight) -> int:
+	if BossHurt.counter_age(f) >= 0:
+		return ROWS.find("hurt/struck")
+	return ROWS.find("hurt/recoil") if BossHurt.perfect_age(f) >= 0 else NO_HURT
+
+
 ## The scale of row `row` over the n38 poses': he rises on the throne, stands as drawn on foot.
 static func grow_of(row: int, riding: bool) -> float:
 	return K * (RIDE_GROW if riding and row >= 0 else 1.0)
@@ -104,5 +129,15 @@ static func _follow(f: BossFight, style: StringName) -> int:
 	return KingPoseCard.FOLLOW_TICKS
 
 
-static func sheet(pitch: int) -> Texture2D:
-	return KingPoseCard.sheet(pitch, DIR)
+## The sheet that holds row `row` for a pitch (null: none), and the row's line in it.
+static func sheet(pitch: int, row: int = 0) -> Texture2D:
+	return KingPoseCard.sheet(pitch, DIR if row < SHEET_ROWS else DIR_B)
+
+
+static func line_of(row: int) -> int:
+	return row if row < SHEET_ROWS else row - SHEET_ROWS
+
+
+## How many rows the sheet that holds `row` has.
+static func lines_of(row: int) -> int:
+	return SHEET_ROWS if row < SHEET_ROWS else ROWS.size() - SHEET_ROWS

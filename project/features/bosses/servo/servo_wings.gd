@@ -53,7 +53,7 @@ func _root(o: Vector2, fwd: Vector2, s: float) -> Vector2:
 ## The canvas angle a wing on side `s` turns by now (ServoStrike.sweep: + is swept back).
 func _turn(fwd: Vector2, s: float) -> float:
 	var out: Vector2 = fwd.orthogonal() * s
-	var back: float = ServoStrike.sweep(fight, s) + PARRY_FLOP * BossHurt.parry_k(fight, stance)
+	var back: float = ServoStrike.sweep(fight, s) + ServoRecoil.wings(fight, stance, PARRY_FLOP)
 	return back * signf(out.cross(-fwd))
 
 

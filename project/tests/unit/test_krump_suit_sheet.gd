@@ -117,3 +117,46 @@ func test_a_parried_suit_staggers_and_the_tells_sheet_is_three_rows() -> void:
 	assert_not_null(tex, KrumpSuitSheet.TELLS)
 	assert_eq(tex.get_width() / 5, 576)
 	assert_eq(tex.get_height() / 3, 288)
+
+
+func test_rivets_defence_has_its_own_cells_on_the_reels_sheet() -> void:
+	BossPoseFlag.forced = 1
+	var reels: Texture2D = load(KrumpSuitSheet.REELS) as Texture2D
+	assert_not_null(reels, KrumpSuitSheet.REELS)
+	assert_eq(reels.get_width() / 5, 576, "wide cells, as the tells")
+	assert_eq(reels.get_height() / 3, 288)
+	var sheet: int = KrumpSuitSheet.Sheet.REELS
+	_fight.brain = BossBrain.new(_fight, RngRegistry.new(5).stream(&"brain"))
+	var cfg: BossDefenceTable.Row = BossDefenceTable.shipped().rows.get(_fight.spec.id)
+	_fight.brain.defence = BossDefence.new(cfg, _fight.body.id)
+	var d: BossDefence = _fight.brain.defence
+	d.earned = _fight.now()
+	var thrown: Vector2i = _in(&"fist_jab", BossFight.State.RECOVER)
+	assert_eq(
+		thrown, Vector2i(sheet, KrumpSuitSheet.Reel.RECOIL), "a perfect parry throws him back"
+	)
+	d.earned = _fight.now() - 3
+	_fight.body.hurt_tick = _fight.now()
+	var struck: Vector2i = KrumpSuitSheet.cell(_fight, 2)
+	assert_eq(struck, Vector2i(sheet, KrumpSuitSheet.Reel.STRUCK), "the counter-strike folds him")
+	BossPoseFlag.forced = 0
+	assert_ne(KrumpSuitSheet.cell(_fight, 2).x, sheet, "flag off: the n38 cells")
+	BossPoseFlag.forced = -1
+
+
+func test_he_covers_up_when_a_hit_glances_off_his_brace_between_blows() -> void:
+	BossPoseFlag.forced = 1
+	_fight.brain = BossBrain.new(_fight, RngRegistry.new(5).stream(&"brain"))
+	var cfg: BossDefenceTable.Row = BossDefenceTable.shipped().rows.get(_fight.spec.id)
+	_fight.brain.defence = BossDefence.new(cfg, _fight.body.id)
+	var d: BossDefence = _fight.brain.defence
+	var guard: Vector2i = Vector2i(KrumpSuitSheet.Sheet.REELS, KrumpSuitSheet.Reel.GUARD)
+	assert_ne(KrumpSuitSheet.cell(_fight, 2), guard, "not braced: he walks")
+	d.braced = true
+	d.glanced = _fight.now()
+	assert_eq(KrumpSuitSheet.cell(_fight, 2), guard, "the hit glanced off: covered up")
+	assert_ne(_in(&"stomp", BossFight.State.WINDUP), guard, "a tell is never hidden by the guard")
+	_fight.state = BossFight.State.IDLE
+	d.glanced = _fight.now() - KrumpSuitSheet.GUARD_TICKS
+	assert_ne(KrumpSuitSheet.cell(_fight, 2), guard, "and he opens up again")
+	BossPoseFlag.forced = -1

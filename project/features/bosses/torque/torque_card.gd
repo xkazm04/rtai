@@ -69,6 +69,8 @@ func _select_pose(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	pose.attack = pose_row(f, gait.kind, coiled or f.now() - moves.ward.turn_tick < WARD_TICKS)
 	if tell.row >= 0:
 		pose.attack = tell.row
+	if BossHurt.parried(f, null) or BossHurt.counter_age(f) >= 0:
+		pose.attack = TorquePose.LOW  # n39 r2: a turned blow shows 0.6 s, the chest open
 	if moves.reeling() and f.state == BossFight.State.IDLE:
 		pose.attack = -1  # rebuffed: the guard is down (the walk sheet's standing drawing)
 	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)
@@ -85,9 +87,11 @@ func _place_card(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	if moves.reeling():
 		gait.lean = REEL_LEAN * sin(float(f.now()) * REEL_RATE)
 	var bend: Vector2 = Vector2(2.0 - gait.squash, gait.squash * sag)
+	var thrown: Vector2 = BossRecoilPose.shove_m(f, null) * SimConst.PX_PER_M  # n39 r2
 	transform = (
-		Transform2D(gait.lean + _topple.angle_now(down), bend, 0.0, ground + up)
+		Transform2D(gait.lean + _topple.angle_now(down), bend, 0.0, ground + up + thrown)
 		* tell.bend()
+		* BossRecoilPose.bend(f, null, 2.0)
 		* Transform2D(0.0, -ground)
 		* transform
 	)

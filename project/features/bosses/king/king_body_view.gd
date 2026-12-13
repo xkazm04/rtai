@@ -1,11 +1,9 @@
 class_name KingBodyView
 extends BossView
-## King from straight above, after the 90-degree panel of boss_king.jpg: phase 1 the gilded
-## throne-car (a long black stretch body, gold trim and grille, the hood cannon forward, the throne
-## mid-car with King under a vermilion fur-trimmed cape); phases 2-3 King on foot (squat grey
-## press body, two gold press plates, the jewelled crown, the cape behind). King and the gang are
-## the cutout rigs (KingRigs, a child: drawn over the car and the cape); `--boss-shapes` keeps the
-## first-pass drawn shapes (A/B). The car, the cape, the coins stay drawn here.
+## King from straight above (boss_king.jpg's 90-degree panel): phase 1 the gilded throne-car (a
+## black stretch body, the hood cannon forward, the throne mid-car, King under a vermilion cape);
+## phases 2-3 King on foot. King and the gang are cutout rigs (KingRigs, a child, over the car
+## and the cape); `--boss-shapes` keeps the first-pass drawn shapes. The car, cape and coins: here.
 
 const GOLD: Color = Color("#D9A933")
 const GOLD_DARK: Color = Color("#8A6418")
@@ -14,8 +12,7 @@ const STEEL: Color = Color("#8E8B86")
 const CAR_LEN_M: float = 6.6
 const CAR_W_M: float = 2.5
 const WINDUP_BACK_M: float = 0.6
-## it10: 48 coins (was 30), staggered over the first LAUNCH_SPREAD of the window, scattered in 2D
-## by the R2 sequence constants (1/g and 1/g^2, g = 1.3247, the plastic number).
+## it10: 48 coins staggered over LAUNCH_SPREAD of the window, scattered by R2 (1/g, 1/g^2).
 const COINS: int = 48
 const LAUNCH_SPREAD: float = 0.45
 const R2_A1: float = 0.7548777
@@ -35,6 +32,7 @@ func _process(_delta: float) -> void:
 	super._process(0.0)
 	if fight == null:
 		return
+	BossHurt.note(fight, stance)  # n39 r2: his pose card has the fight alone
 	if _rigs == null and not OS.get_cmdline_user_args().has("--boss-shapes"):
 		_rigs = KingRigs.new()
 		add_child(_rigs)
@@ -88,7 +86,7 @@ func windup_px() -> Vector2:
 func _windup_px() -> Vector2:
 	var a: BossAttack = fight.attack
 	if a == null or fight.state != BossFight.State.WINDUP or a.shape != BossAttack.Shape.CHARGE:
-		return KingCarTells.spin_rock(fight)  # n38: the spin rocks the car up to speed
+		return KingCarTells.spin_rock(fight) + KingCarLean.body_px(fight)  # n38 rock; n39 hop
 	var k: float = float(fight.t) / float(maxi(a.windup, 1))
 	var shake: Vector2 = fight.aim.orthogonal() * sin(float(fight.t) * 1.9) * 2.5 * k
 	return Ink.px(-fight.aim * WINDUP_BACK_M * k) + shake
@@ -165,6 +163,8 @@ func _wreck() -> void:
 	var hood: Vector2 = Ink.px(at + dir * CAR_LEN_M * 0.36)
 	var drift: Vector2 = (-dir + dir.orthogonal() * 0.35).normalized()
 	KingBeats.smoke(self, hood, drift, fight.now(), KingBeats.smoke_amount(fight))
+	hood = Ink.px(at - dir * CAR_LEN_M * 0.52)  # n39 r2: the tail, the ram revs on the brake
+	KingBeats.smoke(self, hood, -dir, fight.now() * 3, KingCarLean.exhaust(fight))
 
 
 ## The hood cannon about its mount `p` (car px), swivelled `rot` off the car's nose.

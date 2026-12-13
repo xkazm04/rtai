@@ -146,7 +146,7 @@ func carriage() -> Vector3:
 	var from: Vector2 = Vector2.ZERO
 	if arena != null:
 		from = (fight.body.pos - arena.rivet.pos).normalized()
-	return KronkCarriage.of(fight, from)
+	return KronkCarriage.of(fight, from) + KronkCarriage.recoil(fight, stance)
 
 
 ## The trunk's lean (px): it hangs back as he starts, carries on as he stops, tips into a walk.

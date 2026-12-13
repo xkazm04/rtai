@@ -28,8 +28,7 @@ const GOLD_SWAP: int = 5
 ## The target's flat press plates (tools/art/king_press_parts.py): the left hand cell and the right
 ## forearm's end. false = Rivet's claw (left) and the megaphone forearm (right), iterations 1-7.
 const PRESS_PLATES: bool = true
-## The target's shoulder megaphone (the horn cut from the old megaphone forearm), on the right
-## shoulder pointing forward and a touch out, over the arms: rig px, radians, scale, z.
+## The shoulder megaphone (cut from the old megaphone forearm): rig px, radians, scale, z.
 const HORN_AT: Vector2 = Vector2(10.0, 215.0)
 const HORN_TURN: float = 0.35
 ## n7-king it12: 2.2 (was 1.6, a dark smudge under the plate at 32 px/m; 2.6 covers the plate).
@@ -40,10 +39,10 @@ const RAISE_IN_TELL: Array[StringName] = KingPoses.RAISE_IN_TELL
 ## arena's CorpseFade look: never alpha, the part print discards it), then leaves the floor.
 const ADD_LINGER_S: float = 6.0
 const ADD_FADE_S: float = 1.5
-## Pose steps caught up in one frame at most (a hitch never fast-forwards a long clip).
-const MAX_STEPS: int = 4
+const MAX_STEPS: int = 4  # pose steps caught up in one frame at most
 
 var footing: KingFooting = KingFooting.new()  # n37: his lean, hop, skid and dust on foot
+var _riders: KingRiderTells = KingRiderTells.new()
 var _rigs: Dictionary[int, CutRig] = {}
 var _last: Dictionary[int, Vector2] = {}
 var _hurt_seen: Dictionary[int, int] = {}
@@ -77,6 +76,7 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 		var r: CutRig = _rig(id, false, r_at, r_face)
 		r.visible = KingBeats.rider_on(fight, i)
 		_place(r, id, r_at, r_face, Vector2.ZERO if RIDING[i] else Vector2.INF)
+		_riders.pose(r, fight, i, r_at, out)  # n39 r2: the gang tells the car's blow
 	for f: BossFight in adds.fights if adds != null else []:
 		var g: CutRig = _rig(f.body.id, false, Ink.px(f.body.pos), f.body.facing)
 		_place(g, f.body.id, Ink.px(f.body.pos), f.body.facing, Vector2.INF)
