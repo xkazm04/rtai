@@ -44,7 +44,7 @@ import { copyRuntime, donorsOf, ensureSnapshot } from '../lib/snapshot.mjs';
 import { eachValues } from '../play/play.mjs';
 import { defaultOrder, dirtyLanes, git as nightGit, intBranch, nightTrees, parseFlags } from './lib.mjs';
 import { nodeIn, rehearseLane } from './rehearse.mjs';
-import { adoptNewErrors, compare, hitchSummary, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
+import { adoptNewErrors, compare, frameCost, hitchSummary, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
 const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
 const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', gates: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
@@ -92,17 +92,23 @@ export function mergedTree({ night, root, tmp = tmpdir(), pid = process.pid, run
 /** One case launched: the judged result with its log path. `runner` is runGodot (tests inject one). */
 export async function runCase(c, { tree, outDir, frames, timeoutMs, windowed, warmup, runner }) {
   const hitchFile = join(outDir, `${c.key.replace(/[:@+]/g, '_')}.hitches.jsonl`);
-  rmSync(hitchFile, { force: true });
-  const flags = [`--quit-after=${frames}`, '--fixed-fps=60', ...c.flags, `--hitch-log=${hitchFile.replace(/\\/g, '/')}`];
+  const framesFile = join(outDir, `${c.key.replace(/[:@+]/g, '_')}.frames.json`);
+  for (const f of [hitchFile, framesFile]) rmSync(f, { force: true });
+  // Both are the game's own instruments and registry rows every entry accepts: the hitch log wherever a World
+  // runs, the fight frame log in the arena, the gauntlet, survival and the range.
+  const flags = [`--quit-after=${frames}`, '--fixed-fps=60', ...c.flags, `--hitch-log=${hitchFile.replace(/\\/g, '/')}`, `--frames=${framesFile.replace(/\\/g, '/')}`];
   const r = resolveEntry(c.scene, flags, { projectDir: join(tree, 'project'), literals: false });
   const args = r.ok ? [...(windowed ? SCREEN : []), ...r.godotArgs] : [];
-  const command = `godot ${windowed ? '' : '--headless '}--path project ${args.join(' ')}`.replace(/ --hitch-log=\S+/, '');
+  const command = `godot ${windowed ? '' : '--headless '}--path project ${args.join(' ')}`.replace(/ --(hitch-log|frames)=\S+/g, '');
   const res = r.ok ? await runner(args, { cwd: tree, headless: !windowed, timeoutMs, name: `smoke-${c.id}`, stopOn: SCRIPT_ERROR })
     : { status: 2, out: `smoke: ${r.error}`, timedOut: false, durationMs: 0 };
   const log = join(outDir, `${c.key.replace(/[:@+]/g, '_')}.log`);
   writeFileSync(log, `# ${command}\n# ${describe(res)}\n${res.out}`);
   const hitches = hitchSummary(existsSync(hitchFile) ? readFileSync(hitchFile, 'utf8') : null, warmup);
-  return { ...c, ...judge(res), command, status: res.status, seconds: Number((res.durationMs / 1000).toFixed(1)), hitches, log };
+  let cost = null;
+  try { if (existsSync(framesFile)) cost = frameCost(JSON.parse(readFileSync(framesFile, 'utf8')), warmup); } catch { /* a torn log prices nothing */ }
+  rmSync(framesFile, { force: true }); // twelve series a run: only the summary is kept
+  return { ...c, ...judge(res), command, status: res.status, seconds: Number((res.durationMs / 1000).toFixed(1)), hitches, cost, log };
 }
 
 const stamp = (d) => d.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');

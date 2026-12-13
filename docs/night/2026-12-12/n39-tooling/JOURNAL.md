@@ -460,3 +460,11 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
 - The page prints, lane by lane, what each part of a card was drafted from (`page: draft foes verdict <- the
   first sentence of "Design note, ..."`), so the person editing `lanes.json` sees where the draft is weakest.
 - Nine DECISION lines for round 2 in `docs/decisions.md`.
+- 03:52 tried to make the smoke price a frame, night off against on, from the game's own fight frame log
+  (`--frames`: per-frame process, flush, render CPU and GPU series; the arena, gauntlet, survival, range). First
+  windowed probe: gauntlet CPU median 8.5 -> 12.4 ms, King 8.6 -> 11.4 ms, both flagged "dearer". Ran the same
+  four runs again five minutes later: gauntlet 8.8 -> **6.3**, King 9.8 -> 10.2. So the first result was the
+  neighbours, not the night: one run an arm cannot price a frame on this machine tonight. Kept: the table in
+  the report (the numbers are still worth a look side by side), with that warning in its header. Changed: only
+  a median that doubles and gains 3 ms is called dearer. Not claimed anywhere: that the night costs frames, or
+  that it does not. A real answer is min-of-k on a quiet machine.

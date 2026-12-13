@@ -845,6 +845,11 @@ node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list  
   files again without launching anything.
 - The owner of a failing line is the lane named by the commit that last wrote it (`git blame`: `n39(<lane>):`
   or `Merge n39-<lane>`), else the folder's lane, else `base`.
+- Where the game writes a fight frame log (`--frames`: the arena, the gauntlet, survival, the range) the
+  report also has "what a frame costs": the CPU work of a frame and the GPU time, median and p99, off beside
+  on. It is one run an arm, and on a machine other builders share that is not a measurement: the same
+  gauntlet pair read 8.5 -> 12.4 ms and five minutes later 8.8 -> 6.3 ms. So only a median that doubles and
+  gains 3 ms is called dearer; a real price is min-of-k on a quiet machine (`tools/perf`).
 - **Headless builds few views**: `World` skips its own, and the gauntlet and survival step the whole run
   inside `_ready`. It proves the sim, the tables and every script that loads; the arena builds its views
   even headless. `--windowed` runs the draw code and its frame times include the render; run both.

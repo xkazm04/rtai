@@ -89,6 +89,31 @@ export function hitchSummary(text, warmup = 120) {
   return { count: recs.length, settled: own.length, foreign: late.length - own.length, worst: top ? { ms: top.wall_ms, frame: top.frame, tick: top.tick, cause: top.cause ?? '?' } : null };
 }
 
+const pct = (sorted, q) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : 0);
+const round1 = (x) => Math.round(x * 10) / 10;
+
+/** What a frame costs in one run, from the fight frame log (`--frames=<json>`, dev/bench/fight_frames.gd: the
+ *  arena, the gauntlet, survival and the range write one), after the warm-up: the CPU work of a frame (every
+ *  node's _process, the flush with script _draw, the render server's CPU share) and the GPU time, median and
+ *  p99 in ms. These do not depend on vsync, so off against on is the night's price. null = no log. */
+export function frameCost(doc, warmup = 120) {
+  const n = doc?.process_ms?.length ?? 0;
+  if (!doc || n <= warmup + 30) return null;
+  const at = (key, i) => Number(doc[key]?.[i] ?? 0);
+  const cpu = [];
+  const gpu = [];
+  for (let i = warmup; i < n; i++) { cpu.push(at('process_ms', i) + at('flush_ms', i) + at('render_cpu_ms', i)); gpu.push(at('render_gpu_ms', i)); }
+  cpu.sort((a, b) => a - b);
+  gpu.sort((a, b) => a - b);
+  return { frames: n - warmup, cpu_p50: round1(pct(cpu, 0.5)), cpu_p99: round1(pct(cpu, 0.99)), gpu_p50: round1(pct(gpu, 0.5)), gpu_p99: round1(pct(gpu, 0.99)) };
+}
+
+/** Does `on` cost clearly more a frame than `off`: the median at least DOUBLE and 3 ms more, CPU or GPU. Nothing
+ *  finer can be said from one run an arm on a machine ten builders share: measured 2026-12-13 03:50, the same
+ *  gauntlet pair read 8.5 -> 12.4 ms (+46 %) and, five minutes later, 8.8 -> 6.3 ms (-28 %). A real price is
+ *  min-of-k on a quiet machine (tools/perf). */
+export const costsMore = (off, on) => Boolean(off && on && ((on.cpu_p50 >= off.cpu_p50 * 2 && on.cpu_p50 - off.cpu_p50 >= 3) || (on.gpu_p50 >= off.gpu_p50 * 2 && on.gpu_p50 - off.gpu_p50 >= 3)));
+
 /** What an arm shows that the `off` arm of the same case does not. Mutates nothing: returns
  *  {key: {newErrors, newWarnings, baseFails, slow}}. */
 export function compare(results, { hitchMs = 50, isBase = () => false } = {}) {
@@ -109,7 +134,7 @@ export function compare(results, { hitchMs = 50, isBase = () => false } = {}) {
     const worst = r.hitches?.worst?.ms ?? 0;
     const offWorst = off?.hitches?.worst?.ms ?? 0;
     const slow = Boolean(off && r.hitches && off.hitches && worst > hitchMs && (worst > 2 * offWorst || r.hitches.settled > 2 * off.hitches.settled + 5));
-    out[r.key] = { newErrors, newWarnings, slow, baseFails: Boolean(off && off.state !== 'ok' && off.state === r.state) };
+    out[r.key] = { newErrors, newWarnings, slow, dearer: costsMore(off?.cost, r.cost), baseFails: Boolean(off && off.state !== 'ok' && off.state === r.state) };
   }
   return out;
 }
@@ -173,9 +198,11 @@ export function verdict(results, diff, shared = []) {
   const bad = results.filter((r) => r.state !== 'ok' || diff[r.key]?.newErrors.length);
   const night = bad.filter((r) => r.arm !== 'off' && !diff[r.key]?.baseFails);
   const slow = results.filter((r) => diff[r.key]?.slow);
+  const dearer = results.filter((r) => diff[r.key]?.dearer);
   const first = night[0] ?? bad[0];
   const line = `smoke: ${bad.length || ungated.length ? 'FAIL' : 'PASS'}: ${results.length} run(s), ${bad.length} failed (${night.length} only with the night on), `
     + `${slow.length} with a frame-time outlier against the base`
+    + (dearer.length ? `, ${dearer.length} where a frame costs clearly more (${dearer.slice(0, 3).map((r) => `${r.key} CPU ${results.find((x) => x.id === r.id && x.arm === 'off')?.cost?.cpu_p50} -> ${r.cost.cpu_p50} ms`).join(', ')})` : '')
     + (ungated.length ? `, ${ungated.length} error line(s) of the night printed with the night OFF (${[...new Set(ungated.map((e) => e.owner.lane))].join(', ')})` : '')
     + (shared.length > ungated.length ? `, ${shared.length - ungated.length} error line(s) the base prints too` : '')
     + (first ? `; first: ${first.key} ${first.state === 'ok' ? 'NEW ERROR' : first.state}${first.at ? ` at ${first.at}` : ''}${first.owner?.lane ? ` (${first.owner.lane})` : ''}` : '');
@@ -208,6 +235,13 @@ export function report({ results, diff, head, covers = [], line, shared = [] }) 
   if (v.slow.length) {
     p.push('## Frame-time outliers against the base', '');
     for (const r of v.slow) p.push(`- ${r.key}: ${ms(r.hitches)}; the base: ${ms(results.find((x) => x.id === r.id && x.arm === 'off')?.hitches)}`);
+    p.push('');
+  }
+  const priced = results.filter((r) => r.cost);
+  if (priced.length) {
+    p.push('## What a frame costs, the night off against on', '', 'From the fight frame log, after the warm-up, in ms: the CPU work of a frame (every `_process`, the flush with script `_draw`, the render server\'s CPU share) and the GPU time. Neither waits for vsync. ONE run an arm: on a machine other builders share the same pair has read +46 % and then -28 %, so only a median that doubles and gains 3 ms is called **dearer**; anything finer needs min-of-k on a quiet machine.', '',
+      '| run | frames | CPU median | CPU p99 | GPU median | GPU p99 | |', '|---|---|---|---|---|---|---|');
+    for (const r of priced) p.push(`| ${r.key} | ${r.cost.frames} | ${r.cost.cpu_p50} | ${r.cost.cpu_p99} | ${r.cost.gpu_p50} | ${r.cost.gpu_p99} | ${diff[r.key]?.dearer ? '**dearer**' : ''} |`);
     p.push('');
   }
   p.push('## Every run', '', '| run | state | exit | s | script errors | new error lines | new warnings | frames over 25 ms |', '|---|---|---|---|---|---|---|---|');

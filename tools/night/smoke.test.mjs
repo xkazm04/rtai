@@ -11,7 +11,7 @@ import { resolve as resolveEntry } from '../dev/entries.mjs';
 import { ROOT } from '../lib/repo.mjs';
 import { eachValues } from '../play/play.mjs';
 import { main, mergedTree } from './smoke.mjs';
-import { adoptNewErrors, compare, crashed, hitchSummary, judge, location, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
+import { adoptNewErrors, compare, costsMore, crashed, frameCost, hitchSummary, judge, location, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
 const CFG = JSON.parse(readFileSync(join(ROOT, 'tools/night/smoke.json'), 'utf8'));
 const MODES = JSON.parse(readFileSync(join(ROOT, 'tools/play/modes.json'), 'utf8')).modes;
@@ -85,6 +85,22 @@ test('hitchSummary: the game\'s own frames over 25 ms after the warm-up, the wor
   assert.equal(hitchSummary(null), null);
 });
 
+test('frameCost: the CPU work and the GPU time of a frame after the warm-up; dearer is double and 3 ms more, nothing finer', () => {
+  const series = (n, v) => Array.from({ length: n }, (_, i) => (i < 120 ? 40 : v + (i % 100 === 99 ? 10 : 0)));
+  const doc = (cpu, gpu) => ({ process_ms: series(400, cpu - 1.5), flush_ms: series(400, 1), render_cpu_ms: series(400, 0.5), render_gpu_ms: series(400, gpu) });
+  assert.deepEqual(frameCost(doc(3, 2)), { frames: 280, cpu_p50: 3, cpu_p99: 33, gpu_p50: 2, gpu_p99: 12 });
+  assert.equal(frameCost({ process_ms: [1, 2, 3] }), null, 'too short to price');
+  assert.equal(frameCost(null), null);
+  const [off, a, b, c] = [frameCost(doc(3, 2)), frameCost(doc(4.4, 2)), frameCost(doc(6.5, 2)), frameCost(doc(3, 5.2))];
+  assert.deepEqual([costsMore(off, a), costsMore(off, b), costsMore(off, c), costsMore(null, b)], [false, true, true, false], '+46 % is noise on a shared machine; double and 3 ms is not');
+  const results = [{ id: 'g', arm: 'off', key: 'g@off', state: 'ok', errors: [], warnings: [], hitches: null, cost: off, title: 'G', status: 0, seconds: 1, scriptErrors: 0, command: 'c', log: 'l' },
+    { id: 'g', arm: 'on', key: 'g@on', state: 'ok', errors: [], warnings: [], hitches: null, cost: b, title: 'G', status: 0, seconds: 1, scriptErrors: 0, command: 'c', log: 'l' }];
+  const diff = compare(results);
+  assert.equal(diff['g@on'].dearer, true);
+  assert.match(verdict(results, diff).line, /^smoke: PASS: 2 run\(s\), 0 failed .*, 1 where a frame costs clearly more \(g@on CPU 3 -> 6\.5 ms\)$/);
+  assert.match(report({ results, diff, head: { when: 'w', tree: 't', branch: 'b', sha: 's', display: 'd', frames: 1, seconds: 1 } }), /## What a frame costs, the night off against on\n\n.*\n\n\| run \| frames \| CPU median \| CPU p99 \| GPU median \| GPU p99 \| \|\n\|---\|---\|---\|---\|---\|---\|---\|\n\| g@off \| 280 \| 3 \| 33 \| 2 \| 12 \|  \|\n\| g@on \| 280 \| 6\.5 \| 36\.5 \| 2 \| 12 \| \*\*dearer\*\* \|/);
+});
+
 test('compare: an error line only the night prints is new (numbers aside); the base\'s own failure is the base\'s', () => {
   const off = { id: 'g', arm: 'off', key: 'g@off', state: 'ok', errors: ['ERROR: 121 resources still in use at exit'], warnings: [], hitches: { settled: 1, worst: { ms: 30 } } };
   const on = { id: 'g', arm: 'on', key: 'g@on', state: 'ok', errors: ['ERROR: 137 resources still in use at exit', 'ERROR: Condition "!x" is true.'], warnings: ['WARNING: no art'], hitches: { settled: 9, worst: { ms: 140 } } };
@@ -92,7 +108,7 @@ test('compare: an error line only the night prints is new (numbers aside); the b
   assert.deepEqual(d['g@on'].newErrors, ['ERROR: Condition "!x" is true.']);
   assert.deepEqual(d['g@on'].newWarnings, ['WARNING: no art']);
   assert.equal(d['g@on'].slow, true);
-  assert.deepEqual(d['g@off'], { newErrors: [], newWarnings: [], slow: false, baseFails: false });
+  assert.deepEqual(d['g@off'], { newErrors: [], newWarnings: [], slow: false, dearer: false, baseFails: false });
   const both = compare([{ ...off, state: 'SCRIPT ERROR' }, { ...on, state: 'SCRIPT ERROR', errors: [] }]);
   assert.equal(both['g@on'].baseFails, true);
   assert.equal(compare([off, { ...on, hitches: { settled: 2, worst: { ms: 45 } } }], { hitchMs: 50 })['g@on'].slow, false, 'under the threshold is not an outlier');
