@@ -46,6 +46,7 @@ func test_the_opened_foe_drips_sparks_while_his_opening_lasts() -> void:
 	var fx: ImpactFx = ImpactFx.attach(host, arena, 48.0)
 	fx.watch.bind()
 	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
+	foe.kind = Fighter.Kind.BOSS
 	arena.tick = 70
 	d.earned = 70
 	arena.duel.stance.tally.parried.emit(foe)
@@ -68,6 +69,7 @@ func test_the_counter_strike_ends_the_drip() -> void:
 	var d: BossDefence = _defence(arena)
 	var w: ClashWatch = _watch(arena)
 	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
+	foe.kind = Fighter.Kind.BOSS
 	d.earned = 5
 	arena.duel.stance.tally.broke.emit(foe)  # a perfect roll opened him
 	d.riposte = true

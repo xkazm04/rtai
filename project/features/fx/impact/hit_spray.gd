@@ -16,6 +16,13 @@ const KILL: StringName = &"robot_kill"
 const KILL_BLADE: StringName = &"robot_kill_blade"
 const RIVET: StringName = &"rivet_hit"
 const RIVET_HARD: StringName = &"rivet_hit_hard"
+## A soul's strike (Tonnage's stomp and ram, a deploy, Dent's blast): the soul draws its own
+## teal frame (cracks, a shock ring), so the struck robot only throws sparks and plating.
+const SOUL: StringName = &"robot_hit_soul"
+const KILL_SOUL: StringName = &"robot_kill_soul"
+## The attacker stands this close (m): the contact goes to the body's far side (the row's far_m),
+## because in the tilted view the near side is under the attacker's own card.
+const NEAR_M: float = 2.6
 ## A hit that costs Rivet this share of his hp or more is a hard one (FeelCam shakes from here).
 const HARD_SHARE: float = 0.15
 const CLAW: StringName = &"claw"
@@ -27,6 +34,8 @@ var table: ImpactTable
 var body: SparkBody = SparkBody.new()
 ## The robot the last spray came off (null: Rivet): the layer seats the burst on its drawn plate.
 var struck: Fighter = null
+## The way from the attacker through the struck body (unit), zero for a hit from range.
+var away: Vector2 = Vector2.ZERO
 var _last: Dictionary[int, int] = {}
 
 
@@ -41,6 +50,8 @@ static func attach(p_arena: CombatArena, p_table: ImpactTable) -> HitSpray:
 
 ## The row a surviving hit by `weapon` on a robot asks for (&"" = none: fire does not spark).
 static func kind_of(weapon: StringName) -> StringName:
+	if DamageTypes.GHOSTS.has(weapon):
+		return SOUL
 	var cls: StringName = RobotHitJolt.shipped().class_of(weapon)
 	if cls == &"burn":
 		return &""
@@ -56,7 +67,7 @@ static func kind_of(weapon: StringName) -> StringName:
 ## tier harder.
 static func tier(weapon: StringName, k: float) -> StringName:
 	var kind: StringName = kind_of(weapon)
-	if kind == &"":
+	if kind == &"" or kind == SOUL:
 		return kind
 	match RobotHitJolt.shipped().read(k):
 		RobotHitJolt.RESISTED:
@@ -69,6 +80,8 @@ static func tier(weapon: StringName, k: float) -> StringName:
 ## The row a killing hit by `weapon` on a robot asks for: one answer bigger than any surviving hit,
 ## so the last blow never reads smaller than the ones before it. Fire and blasts have their own.
 static func kill_of(weapon: StringName) -> StringName:
+	if DamageTypes.GHOSTS.has(weapon):
+		return KILL_SOUL
 	var cls: StringName = RobotHitJolt.shipped().class_of(weapon)
 	if cls in [&"burn", &"blast"]:
 		return &""
@@ -104,4 +117,14 @@ func _on_damaged(v: Fighter, amount: float, weapon: StringName, _at: Vector2, k:
 	if drawn.z > 0.0:  # the chest of the card on screen: the row's lift is already in it
 		at = Vector2(drawn.x, drawn.y + row.lift_m)
 	struck = null if mine else v
-	sprayed.emit(kind, at, dir if mine or follows(weapon) else -dir)
+	away = _away(v, dir, mine)
+	sprayed.emit(kind, at, dir if mine or follows(weapon) or away != Vector2.ZERO else -dir)
+
+
+## The way through the struck body to its far side: along the blow for Rivet's own hurt, from
+## Rivet through a robot he stands next to; zero from range (the plate facing the shooter shows).
+func _away(v: Fighter, dir: Vector2, mine: bool) -> Vector2:
+	if mine:
+		return dir
+	var from: Vector2 = arena.rivet.pos
+	return from.direction_to(v.pos) if from.distance_to(v.pos) <= NEAR_M else Vector2.ZERO

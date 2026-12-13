@@ -15,3 +15,10 @@ static func on() -> bool:
 	if LaunchArgs.has(FLAG):
 		return LaunchArgs.value(FLAG) != "off"
 	return LaunchArgs.on(UMBRELLA)
+
+
+## The director's seam decision (n39 round 2): with the impact pass on, the boss's parry star
+## (BossParryFlash, 1.9 m for 16 ticks over his body) is always the small one, so the contact's
+## own answer (ImpactFx: the flare, the sparks, the held frame) is what the player sees.
+static func small_star() -> bool:
+	return on()

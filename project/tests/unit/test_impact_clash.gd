@@ -44,7 +44,8 @@ func test_a_parry_without_an_earned_opening_is_plain() -> void:
 	var w: ClashWatch = _watch(arena)
 	arena.duel.parried.emit(Vector2(1.0, 0.0), Vector2.RIGHT)
 	assert_eq(_seen, [ClashWatch.PARRY] as Array[StringName])
-	assert_null(w.defence())
+	assert_null(PerfectRead.defence(arena))
+	assert_not_null(w)
 
 
 func test_a_parry_that_earned_an_opening_is_perfect_once() -> void:
@@ -52,7 +53,9 @@ func test_a_parry_that_earned_an_opening_is_perfect_once() -> void:
 	var d: BossDefence = _defence(arena)
 	var w: ClashWatch = _watch(arena)
 	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
-	assert_eq(w.defence(), d)
+	foe.kind = Fighter.Kind.BOSS
+	assert_eq(PerfectRead.defence(arena), d)
+	assert_not_null(w)
 	d.earned = 40
 	arena.duel.stance.tally.parried.emit(foe)  # BossStance tells the tally first
 	arena.duel.parried.emit(Vector2(1.0, 0.0), Vector2.RIGHT)

@@ -189,3 +189,51 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   lift. Refilmed Krump (tick 521) and Torque (317): the counter's flare is on the body of both. Impact tests: 37
   passed.
 - `node tools/evidence/cites.mjs` on the report: 14 paths, 14 ok.
+
+# Round 2
+
+## Cycle 9 (01:26-02:05): the layer next to the other nine lanes (`--n39=on`)
+
+- Filmed a Torque duel under `--n39=on` (duel bot, 48 px/m). **The layer answered no perfect parry at all.**
+  Cause, read in the code: under `--duel-stack` (the umbrella turns it on) a boss answers a perfect parry
+  himself (`BossDefenceOwn.pays`: no knock-down, no finisher) and `BossDefence.earned`, the only thing my
+  `ClashWatch` read, never moves. Every perfect parry was a plain one (3-tick stop), no drip, no counter.
+- Built `PerfectRead.at(arena)`: the ONE function the layer asks (the later of the shared opening and the
+  boss's own `perfect_at`); the rivet lane re-points this one function to the single definition. A perfect
+  roll under the stack has no signal: found by its date in `ClashWatch.bind`. A real stance break inside the
+  window is its own beat again (`break_boss`); it was swallowed as "the opening's own knock-down".
+- The counter-strike does not exist under the stack (no finisher). New contact `answer`: the FIRST hit Rivet
+  lands in the window a perfect parry earned (once per perfect answer; 6-tick hold).
+- First film of it: the duel bot answers 5 ticks after the parry: a 9-tick hold then a 6-tick hold, 15 of 20
+  frames frozen. `stop_gap_ticks` (new row field): the answer's top-up is refused inside 14 ticks of the last
+  one; the camera's own stop and the burst still play.
+- One owner for the held frame (`HeldFrame`): two held contacts within 3 ticks: the longer stop keeps the
+  frame, the other is dropped whole (flare, lines, cues). Another lane's stop on the same tick (the car
+  crash's 4 ticks, a soul's stomp) is never added to: `SimClock.hold` keeps the longer one (test).
+- Director's seam: `BossParryFlash` is the small star (0.45) whenever the pass is on
+  (`ImpactFlag.small_star()`, one hook line in the unify lane's file).
+- Second film (ticks 183-196): the frame holds on the flare between the bodies with rivet's cross-block and
+  white collar on the same tick, the small star sits inside my ring, the focus lines survive the gfx look
+  pass (cream on the halftone ground, ink edge intact). The answer 5 ticks later is a second flare on
+  Torque. Log line at exit: `impact: answered {perfect: 4, answer: 2, break_boss: 1, opening: 23, ...}`.
+- A real gauntlet wave, cheaply: `project/dev/n39_impact/street_take` now renders nothing outside the tick
+  windows asked for, saves a jpg per frame inside them, logs every kill, and quits. Waves 1-7 of the real
+  run (7000 ticks, seed 1, average bot, `--n39=on`) with seven windows: 3 minutes, against 18 minutes of
+  Movie Maker for one window in round 1.
+- What the real wave showed (32 px/m, 1280x720, the game's own view):
+  1. A claw kill on a pouncer that had jumped Rivet: my flare, ring and sparks were centred ON RIVET (the
+     pouncer's card is behind his). The whole ring read as his.
+  2. Tonnage's stomp killing three robots: a cream star and a ring on the teal soul's body, three more
+     rings inside the soul's own shock ring.
+  3. A machine-pistol kill on a winch from range: reads well (flare on the plate, sparks back at the muzzle).
+- Fixed 1: `far_m` (new row field): a contact struck from one step away is moved to the body's FAR side,
+  its sparks leave away from Rivet (a point-blank round no longer glances back over his card), and
+  `ring_arc_deg`: such a kill's ring is only the 200 degree front that leaves along the blow.
+- Fixed 2: a soul's strike (`DamageTypes.GHOSTS`) gets `robot_hit_soul` / `robot_kill_soul`: sparks and
+  plating thrown away from the soul, no flare, no ring.
+- Refilmed both windows: the pouncer kill's fan and arc are up and right of Rivet, his body is clear; the
+  stomp frame is teal with small cream sparks at the wrecks.
+- New foes: all three are `machine`: they spark (359 robot sprays in the run), no red on any of them.
+- In the gauntlet under `--n39=on` alone the stance book is off (`Duel.from_flags`): no street parry, break
+  or finisher happens there until the rivet lane's street window lands. Mine are ready (`perfect_street`:
+  5-tick hold, at most one top-up per 40 ticks, a flare 1.1 m, no plating).

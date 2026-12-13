@@ -27,6 +27,8 @@ var bursts: Array[ClashBurst] = []
 var ground: Node2D = Node2D.new()
 ## Evidence: contacts answered since the mount, by kind.
 var answered: Dictionary[StringName, int] = {}
+## The held frame's one owner (two contacts landing together, the street's budget).
+var frame: HeldFrame = HeldFrame.new()
 var _was_live: bool = false
 var _chips_dirty: bool = false
 var _drip_tick: int = -1
@@ -66,7 +68,7 @@ static func attach(host: Node, p_arena: CombatArena, p_px: float) -> ImpactFx:
 	fx.watch = ClashWatch.new(p_arena)
 	fx.use_parent_material = true
 	@warning_ignore("return_value_discarded")
-	fx.watch.clashed.connect(fx.land)
+	fx.watch.clashed.connect(fx._on_clashed)
 	fx.spray = HitSpray.attach(p_arena, fx.table)
 	@warning_ignore("return_value_discarded")
 	fx.spray.sprayed.connect(fx._on_sprayed)
@@ -77,6 +79,11 @@ static func attach(host: Node, p_arena: CombatArena, p_px: float) -> ImpactFx:
 	fx.add_child(fx.ground)
 	host.add_child(fx)
 	return fx
+
+
+func _exit_tree() -> void:
+	if not answered.is_empty():  # evidence for a take's log: which contacts were answered
+		Log.info("impact", "answered %s, holds %d" % [answered, frame.topped])
 
 
 func cam() -> FeelCam:
@@ -121,15 +128,21 @@ func _draw_ground() -> void:
 		ClashArt.chips(ground, b, px, arena.tick - b.tick)
 
 
-## One contact of `kind` at `at` (m) along `dir`: the burst, the camera, the sound.
-func land(kind: StringName, at: Vector2, dir: Vector2) -> void:
+## One contact of `kind` at `at` (m) along `dir`: the burst, the camera, the sound. `away` (unit,
+## or zero) is the way from the attacker through the struck body: the row's far_m moves the
+## contact that far, to the body's far side.
+func land(kind: StringName, at: Vector2, dir: Vector2, away: Vector2 = Vector2.ZERO) -> void:
 	var row: ImpactTable.Row = table.rows.get(kind)
-	if row == null:
+	if row == null or not frame.owns(row, arena.tick, bursts):
 		return
 	answered[kind] = answered.get(kind, 0) + 1
-	bursts.append(ClashBurst.make(row, at, dir, arena.tick))
+	var far: Vector2 = away * row.far_m
+	bursts.append(ClashBurst.make(row, at + far, dir, arena.tick))
+	bursts[-1].shift = far
+	frame.take(bursts[-1], arena.tick)
 	_trim()
-	_feel(row, dir)
+	@warning_ignore("return_value_discarded")
+	frame.feel(cam(), row, dir, arena.tick)
 	@warning_ignore("return_value_discarded")
 	ImpactSound.play(arena, row.cues, at)
 	_chips_dirty = true
@@ -147,9 +160,16 @@ func _drip(now: int) -> void:
 		land(ClashWatch.OPENING, ClashWatch.chest(foe), Vector2.UP.rotated(sin(now * 1.7) * 0.6))
 
 
+## An earned contact (ClashWatch): its direction is the way from Rivet through the contact.
+func _on_clashed(kind: StringName, at: Vector2, dir: Vector2) -> void:
+	land(kind, at, dir, dir)
+
+
 func _on_sprayed(kind: StringName, at: Vector2, dir: Vector2) -> void:
+	if watch.answers(spray.struck):  # the first hit in the window a perfect answer earned
+		kind = ClashWatch.ANSWER
 	var before: int = answered.get(kind, 0)
-	land(kind, at, dir)
+	land(kind, at, dir, spray.away)
 	if answered.get(kind, 0) > before and not bursts.is_empty():
 		bursts[-1].follow = spray.struck
 
@@ -175,16 +195,3 @@ func _trim() -> void:
 		if chips > table.chip_cap and bursts[i].row.chips > 0 and i < bursts.size() - 1:
 			bursts.remove_at(i)
 			_chips_dirty = true
-
-
-## The camera's answer: the row's hit_feel class (kick, shake, stop), then the held frame topped
-## up to stop_ticks whatever the stop cooldown and the per-second cap said: an earned beat is rare
-## by design and its reward must be felt. SimClock.hold keeps the longer hold: it never adds up.
-func _feel(row: ImpactTable.Row, dir: Vector2) -> void:
-	var c: FeelCam = cam()
-	if c == null or row.feel_class == &"":
-		return
-	@warning_ignore("return_value_discarded")
-	c.hit(&"", row.feel_class, dir, false, arena.tick)
-	if c.feel.enabled and not c.reduced_motion and c.clock != null and row.stop_ticks > 0:
-		c.clock.hold(row.stop_ticks * SimClock.TICK_DT)

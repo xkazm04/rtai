@@ -1,0 +1,89 @@
+extends GutTest
+## n39 impact, round 2: the held frame has one owner (HeldFrame). Two held contacts landing
+## together share one frame and one stack of cues (the heavier keeps it), the street's perfect
+## parry is budgeted for a crowd, another lane's longer stop is never added to, and the boss's
+## parry star is the small one while the pass is on.
+
+
+func before_each() -> void:
+	ImpactFlag.mode = &"on"
+
+
+func after_each() -> void:
+	ImpactFlag.mode = &""
+
+
+func _arena() -> CombatArena:
+	var bus: EventBus = autofree(EventBus.new())
+	var reg: RngRegistry = RngRegistry.new(3)
+	var arena: CombatArena = CombatArena.new(CombatTuning.shipped(), bus, reg.stream(&"combat"))
+	arena.duel = Duel.make(true, false)
+	return arena
+
+
+func _fx(arena: CombatArena, clock: SimClock) -> ImpactFx:
+	var host: Node2D = autofree(Node2D.new())
+	ImpactFx.offer_cam(arena, FeelCam.attach(arena, clock))
+	return ImpactFx.attach(host, arena, 48.0)
+
+
+func test_two_held_contacts_on_one_tick_have_one_owner_the_heavier() -> void:
+	var arena: CombatArena = _arena()
+	var clock: SimClock = SimClock.new()
+	var fx: ImpactFx = _fx(arena, clock)
+	var played: Array[StringName] = []
+	ImpactSound.offer(arena, func(id: StringName, _at: Vector2, _t: int) -> void: played.append(id))
+	arena.tick = 100
+	fx.land(ClashWatch.PERFECT, Vector2.ZERO, Vector2.RIGHT)  # stop 9
+	var cues: int = played.size()
+	fx.land(ClashWatch.BREAK_BOSS, Vector2.ZERO, Vector2.RIGHT)  # stop 7: dropped whole
+	assert_eq(fx.bursts.size(), 1)
+	assert_eq(fx.bursts[0].row.id, ClashWatch.PERFECT)
+	assert_eq(played.size(), cues, "no second stack of cues")
+	assert_false(fx.answered.has(ClashWatch.BREAK_BOSS))
+	arena.tick = 102
+	fx.land(ClashWatch.RIPOSTE, Vector2.ZERO, Vector2.RIGHT)  # stop 10: takes the frame
+	assert_eq(fx.bursts.size(), 1)
+	assert_eq(fx.bursts[0].row.id, ClashWatch.RIPOSTE)
+	fx.land(HitSpray.PLAIN, Vector2.ZERO, Vector2.RIGHT)  # no hold of its own: always lands
+	assert_eq(fx.bursts.size(), 2)
+	arena.tick = 106
+	fx.land(ClashWatch.BREAK_BOSS, Vector2.ZERO, Vector2.RIGHT)  # a later beat: its own frame
+	assert_eq(fx.bursts.size(), 3)
+	var longest: int = fx.table.rows[ClashWatch.RIPOSTE].stop_ticks
+	assert_almost_eq(clock.held(), longest * SimClock.TICK_DT, 1e-6, "holds never add up")
+
+
+func test_the_street_s_held_frame_is_budgeted() -> void:
+	var arena: CombatArena = _arena()
+	var clock: SimClock = SimClock.new()
+	var fx: ImpactFx = _fx(arena, clock)
+	var row: ImpactTable.Row = fx.table.rows[ClashWatch.PERFECT_STREET]
+	assert_gt(row.stop_gap, 0)
+	assert_lt(row.stop_ticks, fx.table.rows[ClashWatch.PERFECT].stop_ticks)
+	assert_lt(row.flash_m, fx.table.rows[ClashWatch.PERFECT].flash_m)
+	arena.tick = 200
+	fx.land(ClashWatch.PERFECT_STREET, Vector2.ZERO, Vector2.RIGHT)
+	assert_eq(fx.frame.topped, 1)
+	arena.tick = 200 + row.stop_gap - 1  # a second cop parried inside the gap: no second hold
+	fx.land(ClashWatch.PERFECT_STREET, Vector2.ZERO, Vector2.RIGHT)
+	assert_eq(fx.frame.topped, 1)
+	assert_eq(fx.bursts.size(), 2, "its burst still draws")
+	arena.tick = 200 + row.stop_gap * 2
+	fx.land(ClashWatch.PERFECT_STREET, Vector2.ZERO, Vector2.RIGHT)
+	assert_eq(fx.frame.topped, 2)
+
+
+func test_another_lane_s_longer_stop_on_the_same_tick_is_not_added_to() -> void:
+	var arena: CombatArena = _arena()
+	var clock: SimClock = SimClock.new()
+	var fx: ImpactFx = _fx(arena, clock)
+	clock.hold(20 * SimClock.TICK_DT)  # a car crash, a soul's stomp
+	fx.land(ClashWatch.PERFECT, Vector2.ZERO, Vector2.RIGHT)
+	assert_almost_eq(clock.held(), 20 * SimClock.TICK_DT, 1e-6)
+
+
+func test_the_boss_s_parry_star_is_the_small_one_with_the_pass_on() -> void:
+	assert_true(ImpactFlag.small_star())
+	ImpactFlag.mode = &"off"
+	assert_false(ImpactFlag.small_star())

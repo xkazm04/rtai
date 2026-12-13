@@ -82,12 +82,18 @@ static func _sparks(ci: CanvasItem, b: ClashBurst, px: float, age: int) -> void:
 
 
 ## An ink ring leaving the contact on the ground: it thins to nothing instead of fading (a faded
-## cream over ink reads as a grey smear on the asphalt).
+## cream over ink reads as a grey smear on the asphalt). A row with ring_arc under a whole turn
+## draws only the front that leaves along the blow, and only for a contact moved to the body's
+## far side (the attacker is next to it: a whole ring there circled Rivet and read as his).
 static func _ring(ci: CanvasItem, b: ClashBurst, px: float, t: float) -> void:
 	var r: float = b.row.ring_m * px * (0.3 + 0.7 * (1.0 - pow(1.0 - t, 3.0)))
 	var w: float = 4.5 * (1.0 - t)
-	ci.draw_arc(b.ground * px, r, 0.0, TAU, 40, ink, w + 3.0 * (1.0 - t * t))
-	ci.draw_arc(b.ground * px, r, 0.0, TAU, 40, cream, w)
+	var arc: float = b.row.ring_arc if b.shift != Vector2.ZERO else TAU
+	var from: float = b.shift.angle() - arc * 0.5
+	var to: float = from + arc
+	var steps: int = maxi(roundi(40.0 * arc / TAU), 6)
+	ci.draw_arc(b.ground * px, r, from, to, steps, ink, w + 3.0 * (1.0 - t * t))
+	ci.draw_arc(b.ground * px, r, from, to, steps, cream, w)
 
 
 ## Focus lines: wedges pointing at the contact from outside the bodies (LINE_IN_M and out), for

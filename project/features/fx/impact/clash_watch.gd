@@ -1,10 +1,11 @@
 class_name ClashWatch
 extends RefCounted
 ## n39 impact: names the earned contacts of a duel from the signals the duel already sends (view
-## only, nothing written back). A parry is `perfect` when the boss's defence earned an opening on
-## that very blow (BossDefence.earned moved before Duel.parried went out); an opening earned with
-## no parry is a perfect roll (`slip`); StanceTally.finished is the counter-strike landing on a
-## boss, a finisher on a street enemy.
+## only, nothing written back). A parry is `perfect` when PerfectRead.at moved on that very blow
+## (before Duel.parried went out); a perfect answer with no parry is a perfect roll (`slip`);
+## StanceTally.finished is the counter-strike landing on a boss, a finisher on a street enemy.
+## Under --duel-stack a boss answers a perfect parry himself (no knock-down, no finisher): the
+## first hit Rivet lands in the window it earned is the `answer`.
 ## The duel can be made after the view (BossDefence.enrol at the boss's mount), so bind() is
 ## called every frame and connects once per duel and per tally.
 
@@ -12,6 +13,9 @@ signal clashed(kind: StringName, at: Vector2, dir: Vector2)
 
 const PARRY: StringName = &"parry"
 const PERFECT: StringName = &"perfect"
+## A perfect parry of a street enemy: the same answer sized and budgeted for a crowd.
+const PERFECT_STREET: StringName = &"perfect_street"
+const ANSWER: StringName = &"answer"
 const SLIP: StringName = &"slip"
 const RIPOSTE: StringName = &"riposte"
 const OPENING: StringName = &"opening"
@@ -26,12 +30,14 @@ const FINISHER_HUMAN: StringName = &"finisher_human"
 var arena: CombatArena
 var _duel: Duel = null
 var _tally: StanceTally = null
-var _earned_seen: int = -1000000
+var _perfect_seen: int = PerfectRead.NEVER
 ## The foe whose blow was last parried (StanceTally.parried comes before Duel.parried).
 var _parried: Fighter = null
 ## The foe a perfect answer opened, while his opening lasts.
 var _opened: Fighter = null
 var _open_tick: int = 0
+## The opening came from a perfect answer and its first hit has not landed yet (answers()).
+var _owed: bool = false
 
 
 func _init(p_arena: CombatArena) -> void:
@@ -55,13 +61,8 @@ func bind() -> void:
 		tally.broke.connect(_on_broke)
 		tally.finished.connect(_on_finished)
 		@warning_ignore_restore("return_value_discarded")
-
-
-## The boss defence the duel asks before a contact (Duel.brace is its absorb), or null.
-func defence() -> BossDefence:
-	if _duel == null or not _duel.brace.is_valid():
-		return null
-	return _duel.brace.get_object() as BossDefence
+	if PerfectRead.own_answer(arena) and _fresh_perfect():
+		_slipped()  # a perfect roll the boss answers himself: no signal, the date moved
 
 
 ## The foe a perfect answer or a stance break opened, while the opening lasts (BossDefence.riposte,
@@ -70,30 +71,51 @@ func defence() -> BossDefence:
 func open_foe() -> Fighter:
 	if _opened == null:
 		return null
-	var d: BossDefence = defence()
-	var book: StanceBook = _duel.stance
-	var down: bool = (d != null and d.riposte) or (book != null and book.broken(_opened.id))
-	if not _opened.alive() or not (down or arena.tick - _open_tick <= 2):
+	var open: bool = PerfectRead.open(arena, _opened) or arena.tick - _open_tick <= 2
+	if not (_opened.alive() and open):
 		_opened = null
+		_owed = false
 	return _opened
 
 
+## True once per perfect opening, for the first hit Rivet lands on the foe it opened: the
+## answering blow. Only where the boss answers a perfect parry himself; with the shared opening
+## that hit is the finisher (StanceTally.finished: the counter-strike).
+func answers(foe: Fighter) -> bool:
+	if not _owed or foe == null or foe != open_foe() or not PerfectRead.own_answer(arena):
+		return false
+	_owed = false
+	return true
+
+
 func _on_parried(at: Vector2, back: Vector2) -> void:
-	var perfect: bool = _fresh_earn()
-	if perfect:
-		_open(_parried)
-	clashed.emit(PERFECT if perfect else PARRY, at, back)
+	var perfect: bool = _fresh_perfect()
+	var street: bool = _parried != null and _parried.kind != Fighter.Kind.BOSS
+	if perfect and not street:
+		_open(_parried, true)
+	clashed.emit((PERFECT_STREET if street else PERFECT) if perfect else PARRY, at, back)
+	_parried = null
+
+
+## A perfect roll with no stance signal behind it (bind's poll): the ring off Rivet's heel.
+func _slipped() -> void:
+	var foe: Fighter = arena.boss
+	if foe == null or not foe.alive():
+		return
+	_open(foe, true)
+	clashed.emit(SLIP, arena.rivet.pos, arena.rivet.pos.direction_to(foe.pos))
 
 
 func _on_broke(foe: Fighter) -> void:
 	var from: Vector2 = arena.rivet.pos
 	var dir: Vector2 = from.direction_to(foe.pos)
-	if _fresh_earn():  # a perfect roll: no blades met
-		_open(foe)
+	var own: bool = PerfectRead.own_answer(arena)
+	if not own and _fresh_perfect():  # a perfect roll into the shared opening: no blades met
+		_open(foe, true)
 		clashed.emit(SLIP, from, dir)
-	elif foe != _opened:  # an ordinary stance break (a perfect parry answered a tick ago)
+	elif own or foe != _opened:  # an ordinary break (not the shared opening's own knock-down)
 		if foe.kind == Fighter.Kind.BOSS:
-			_open(foe)
+			_open(foe, false)
 		clashed.emit(break_kind(foe), chest(foe), dir)
 
 
@@ -112,13 +134,15 @@ static func break_kind(foe: Fighter) -> StringName:
 	return BREAK_ROBOT if foe.machine else BREAK_HUMAN
 
 
-func _open(foe: Fighter) -> void:
+func _open(foe: Fighter, perfect: bool) -> void:
 	_opened = foe
 	_open_tick = arena.tick
+	_owed = perfect
 
 
 func _on_finished(foe: Fighter, at: Vector2) -> void:
 	_opened = null
+	_owed = false
 	var dir: Vector2 = arena.rivet.pos.direction_to(foe.pos)
 	var where: Vector2 = chest(foe) if foe.kind == Fighter.Kind.BOSS else at
 	clashed.emit(finish_kind(foe), where, dir if dir != Vector2.ZERO else Vector2.RIGHT)
@@ -133,10 +157,10 @@ static func finish_kind(foe: Fighter) -> StringName:
 	return FINISHER_ROBOT if foe.machine else FINISHER_HUMAN
 
 
-## True once per opening the defence earned.
-func _fresh_earn() -> bool:
-	var d: BossDefence = defence()
-	if d == null or d.earned <= _earned_seen:
+## True once per perfect answer: PerfectRead's date moved since the last one seen.
+func _fresh_perfect() -> bool:
+	var at: int = PerfectRead.at(arena)
+	if at <= _perfect_seen:
 		return false
-	_earned_seen = d.earned
+	_perfect_seen = at
 	return true

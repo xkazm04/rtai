@@ -30,6 +30,11 @@
           "minLength": 1,
           "type": "string"
         },
+        "far_m": {
+          "maximum": 1.5,
+          "minimum": 0,
+          "type": "number"
+        },
         "feel_class": {
           "type": "string"
         },
@@ -62,6 +67,11 @@
           "minimum": 0,
           "type": "integer"
         },
+        "ring_arc_deg": {
+          "maximum": 360,
+          "minimum": 30,
+          "type": "number"
+        },
         "ring_m": {
           "maximum": 6,
           "minimum": 0,
@@ -92,6 +102,11 @@
           "minimum": 0,
           "type": "integer"
         },
+        "stop_gap_ticks": {
+          "maximum": 240,
+          "minimum": 0,
+          "type": "integer"
+        },
         "stop_ticks": {
           "maximum": 12,
           "minimum": 0,
@@ -104,6 +119,7 @@
         "chips",
         "cues",
         "doc",
+        "far_m",
         "feel_class",
         "flash_m",
         "flash_ticks",
@@ -111,12 +127,14 @@
         "lift_m",
         "lines",
         "lines_ticks",
+        "ring_arc_deg",
         "ring_m",
         "ring_ticks",
         "spark_cone_deg",
         "spark_reach_m",
         "spark_ticks",
         "sparks",
+        "stop_gap_ticks",
         "stop_ticks"
       ],
       "type": "object"
