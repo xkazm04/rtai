@@ -5,12 +5,19 @@ extends RefCounted
 ##   - The fallback: for SHOW_TICKS after the order every ordered member wears two chevrons
 ##     that point the way back. Four heads marked in the same tick read as an order given.
 ##   - The push (round 3): the same chevrons, pointing at Rivet, when that line comes again.
+##   - The call (round 4, SquadCall): the cop who gives the order wears two pairs of sound arcs
+##     either side of his head, rippling out, for SHOUT_TICKS: "(( ))" beside the one man who
+##     stands turned away while his mates still face Rivet.
 ##   - The search: a member or a station guard that has lost Rivet and is looking for him wears
 ##     a question hook until it sees him again.
 ## Police blue with an ink edge (the palette's small-marks blue). FoeOrdnanceView paints it;
 ## with the flag off there is no order and no search, so nothing is drawn.
 
 const SHOW_TICKS: int = 72
+const SHOUT_TICKS: int = 42
+## The arcs' radii (px) and half span (radians) either side of the head.
+const SHOUT_R: Array[float] = [13.0, 21.0]
+const SHOUT_SPAN: float = 0.6
 const HEAD_M: float = 1.95
 const HOOK: PackedVector2Array = [
 	Vector2(-4, -11),
@@ -29,6 +36,10 @@ static func paint(view: Node2D, arena: CombatArena) -> void:
 		if not h.alive():
 			continue
 		var at: Vector2 = FoeStunView.px(h.pos + Vector2.UP * HEAD_M)
+		var shout: float = shouting(tactics, h.id, arena.tick)
+		if shout >= 0.0:  # the caller wears the call alone: arcs and chevrons read as one blot
+			_shout(view, at, shout)
+			continue
 		if tactics != null and ordered(tactics.rally, h.id, arena.tick):
 			_chevrons(view, at, h.pos.direction_to(tactics.rally.spot))
 		elif tactics != null and pushing(tactics.rally.push, h.id, arena.tick):
@@ -40,6 +51,17 @@ static func paint(view: Node2D, arena: CombatArena) -> void:
 ## True while `id` wears the fallback's mark.
 static func ordered(rally: SquadRally, id: int, tick: int) -> bool:
 	return rally.ordered(id) and tick - rally.ordered_tick < SHOW_TICKS
+
+
+## How far into its call `id` is (0..1) while it wears the shout arcs; -1: it does not.
+static func shouting(tactics: SquadTactics, id: int, tick: int) -> float:
+	if tactics == null:
+		return -1.0
+	for call: SquadCall in [tactics.rally.call, tactics.rally.push.call]:
+		var age: int = tick - call.since
+		if call.caller == id and call.since >= 0 and age >= 0 and age < SHOUT_TICKS:
+			return float(age) / SHOUT_TICKS
+	return -1.0
 
 
 ## True while `id` wears the mark of the line that comes again (the chevrons point at Rivet).
@@ -65,6 +87,18 @@ static func _chevrons(view: Node2D, at: Vector2, back: Vector2) -> void:
 		_stroke(
 			view, PackedVector2Array([tip + side * 8 - back * 8, tip, tip - side * 8 - back * 8])
 		)
+
+
+## Two arcs each side of the head that ripple out over the call (k 0..1).
+static func _shout(view: Node2D, at: Vector2, k: float) -> void:
+	var pal: PaletteTokens = PaletteTokens.shared()
+	var grow: float = 1.0 + 0.35 * fmod(k * 3.0, 1.0)
+	for side: float in [0.0, PI]:
+		for r: float in SHOUT_R:
+			var a0: float = side - SHOUT_SPAN
+			var a1: float = side + SHOUT_SPAN
+			view.draw_arc(at, r * grow, a0, a1, 10, pal.color(&"ink"), 6.0, true)
+			view.draw_arc(at, r * grow, a0, a1, 10, pal.color(&"cop_blue_hi"), 3.0, true)
 
 
 static func _hook(view: Node2D, at: Vector2) -> void:

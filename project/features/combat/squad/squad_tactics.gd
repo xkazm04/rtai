@@ -7,7 +7,8 @@ extends RefCounted
 ##   SquadParry  a parry is answered: the members in the guard's arc stop feeding it and step out;
 ##   SquadEntry  a part of a street wave comes up behind him (the wave arrives from two sides);
 ##   SquadKinds  one squad-level decision for each kind that keeps its own ground;
-##   SquadRally  half the wave down: the gunmen fall back to one spot together and come again;
+##   SquadRally  half the wave down: one cop calls it (SquadCall), the gunmen fall back to one
+##               spot together and come again;
 ##   SquadSight  the squad shares a last-seen spot and searches it when nobody has a line;
 ##   SquadCar    the squad scatters from the line of a car Rivet drives;
 ##   SquadAllies the n39 kinds are used: no round at a Rivet on a winch's cable, the ring closes
@@ -66,6 +67,7 @@ func counts() -> Dictionary:
 		"entry_sent": entry.total,
 		"fallbacks": rally.calls,
 		"pushes": rally.push.calls,
+		"calls": rally.call.calls + rally.push.call.calls,
 		"searches": sight.searches,
 		"wall_wait_ticks": kinds.wall_wait_total,
 		"reel_hold_ticks": allies.reel_ticks,
@@ -123,4 +125,9 @@ func waypoint(e: EnemyAgent, pit: EnemyPit) -> Vector2:
 ## stands between `e` and Rivet: the round waits. (Round 1 held only the members that strafe;
 ## now the others have a way off a blocked line too: SquadKinds.)
 func may_fire(e: EnemyAgent, pit: EnemyPit) -> bool:
-	return not parry.wary(e, pit) and clear(e, pit)
+	return not parry.wary(e, pit) and clear(e, pit) and not calling(e.id, pit.tick)
+
+
+## True for the cop who is calling the fallback or the push (round 4, SquadCall): he holds fire.
+func calling(id: int, tick: int) -> bool:
+	return rally.call.holds(id, tick) or rally.push.call.holds(id, tick)

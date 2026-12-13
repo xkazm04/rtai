@@ -84,6 +84,8 @@ func test_the_token_holder_covers_and_the_rest_run() -> void:
 	var cops: Array[SquadMind] = _line(arena, 3)
 	var rally: SquadRally = SquadRally.new()
 	rally.note(pit, map, 0.5, 0)
+	pit.tick = SquadCall.SIGNAL_TICKS  # round 4: after the call
+	rally.note(pit, map, 0.5, 0)
 	cops[0].agent.token = true
 	var cover: Vector2 = rally.velocity(cops[0], map)
 	assert_eq(cops[0].motion, EnemyAgent.State.ENGAGE, "gun up: the gait may fire")
@@ -104,11 +106,11 @@ func test_they_hold_the_line_a_second_and_are_released_together() -> void:
 	rally.note(pit, map, 0.5, 0)
 	for mind: SquadMind in cops:
 		mind.agent.pos = rally.place(mind.agent.id)
-	pit.tick = 101
+	pit.tick = 100 + SquadCall.SIGNAL_TICKS
 	rally.note(pit, map, 0.5, 0)
 	assert_true(rally.active(), "arrived: the hold begins")
 	assert_eq(rally.velocity(cops[0], map), Vector2.ZERO, "standing on the line")
-	pit.tick = 101 + SquadRally.HOLD_TICKS
+	pit.tick = 100 + SquadCall.SIGNAL_TICKS + SquadRally.HOLD_TICKS
 	rally.note(pit, map, 0.5, 0)
 	assert_false(rally.active(), "released")
 	assert_true(rally.push.active(), "released as a line that comes again (SquadPush)")
@@ -122,7 +124,7 @@ func test_a_fallback_that_never_arrives_ends_by_itself_and_only_one_a_wave() -> 
 	var rally: SquadRally = SquadRally.new()
 	pit.tick = 10
 	rally.note(pit, map, 0.5, 0)
-	pit.tick = 10 + SquadRally.MAX_TICKS
+	pit.tick = 10 + SquadRally.MAX_TICKS + SquadCall.SIGNAL_TICKS
 	rally.note(pit, map, 0.5, 0)
 	assert_false(rally.active())
 	pit.tick += 1
@@ -145,7 +147,7 @@ func test_a_soul_that_routs_two_brings_the_regroup_and_not_twice_in_a_row() -> v
 	assert_false(rally.active(), "one frightened cop is not a rout")
 	rally.note(pit, map, 0.0, 2)
 	assert_true(rally.active())
-	pit.tick += SquadRally.MAX_TICKS
+	pit.tick += SquadRally.MAX_TICKS + SquadCall.SIGNAL_TICKS
 	rally.note(pit, map, 0.0, 0)
 	assert_false(rally.active())
 	pit.tick += 1

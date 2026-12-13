@@ -607,3 +607,40 @@ So the squad flag only moves the first kill from tick 402 to 458 (its cops stand
 the bot kills later), into the window the smoke looked at. Not this lane's; nothing changed in the
 squad code. The answer is `--warm-kills` (the kills folder: tonight the impact lane's; flipping its
 default is a base decision), plus a canvas pipeline warm for the death draw.
+
+# Round 4 (verdict)
+
+A fresh Claude Opus 5.5 session, 2026-12-13 18:10, on `int-n39` `79fecb14a`. The owner approved every
+recommended call. Mine, in order: (1) the fallback stays and gets its own tell (a shout cue from existing
+audio, a hand signal or posture on the cop who calls it, filmed); (2) men from behind, hold fire for the
+winch, lost guards, the cordon: keep, change nothing; then the weaknesses: (3) the turtle, a ring plan
+that counts cover members in; (4) pick who falls back (not the bot's target, not a man a mate covers),
+the push's tell to match; (5) the turret's one round in eight and the wall's rare wait, find why;
+(6) `--car-seat`: what it is and whether `--n39=on` should imply it; (7) the gauge bot on `BotHand` if
+cheap. Governor at 18:09: cpu 73 %, so reading and code first.
+
+## Cycle R4-1 (18:10-18:45): the fallback's call (item 1) and who is ordered back (item 4)
+
+Looked first: in the shipped `combo` view the cops are cast cards (walk, run, attack, strike, hit, fall
+rows; no signal row), so a raised-arm rig pose would not show in play. What a card can show is where the
+body faces. So the tell is a posture: one cop CALLS the order. `SquadCall`: the ordered man farthest from
+Rivet stands for 0.5 s (`SIGNAL_TICKS` 30), turns his back on Rivet toward the way back, holds his fire;
+his mates keep fighting for that beat, and only then does the line move. Over his head two pairs of
+blue sound arcs, "(( ))", ripple out for 0.7 s (`SquadMarksView`, instead of his chevrons: the first take
+had arcs and chevrons on one head and they read as one blot). The sound is `squad_call`: two whoops cut
+from the police siren take (`squad_yelp_01.wav`, siren_loop_01 0.12-0.78 s, faded; no audio generated),
+played at the caller by `SquadShoutCue` (one hook in `TellCues.foe_tells`). The push opens the same way:
+the living man at one end of the line turns along it toward its middle and calls, the line holds 0.5 s,
+then walks.
+Item 4 in the same step (both live in the order): `SquadPick` replaces `SquadRally._called`. The man
+Rivet stands over (inside 4 m) or runs at (Rivet faster than 1.5 m/s, the man within 30 degrees of his
+run) is not ordered back unless a mate stands between them (within 1.2 m of the line). If that leaves
+fewer than three, the order is tried again next tick instead of being spent for the wave.
+Filmed (seed 39, wave 2, `--n39=on --stance=on --warm-kills=on`, windowed movie, 60 fps): at wave time
+9.3 s the cop at the west barricade stops aiming at Rivet, turns his back (the card shows the back of his
+head by the 5th frame at 8 fps) with the arcs over him, his mate already wears chevrons; at 12.6 s the
+line of two at the north-west kerb opens with the end man's arcs, his mate's chevrons point at Rivet,
+then they walk east together. The soundtrack has the yelp at the call (two sweeps 775 -> 1440 Hz,
+0.55 s) at a third of the gunfire's level: gain raised -7 -> -3 dB. Takes: `r4_01_call_wave2_s39.mp4`,
+`r4_02_call_crop_sheet.png`, `r4_03_push_call_sheet.jpg`. Unit: `test_squad_call` (6) new;
+`test_squad_rally`, `test_squad_push` moved by the 0.5 s beat; 75 squad + tell-cue tests green. Lint 23/23.
