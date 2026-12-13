@@ -20,6 +20,8 @@ var kind: StringName = &""
 ## Lights held now (tests and the cost probe read it).
 var held: int = 0
 var last_us: int = 0
+## n39 gfx (--look-n39): the baked city's lit windows, held beside the lamps; null otherwise
+var windows: CityWindowLights = null
 ## texture id -> the head offset in the sprite frame (metres)
 var _by_tex: Dictionary[int, Vector2] = {}
 var _heads: Dictionary[Vector2i, Array] = {}
@@ -61,6 +63,8 @@ func _init(layer: LightLayer, textures_table: Dictionary) -> void:
 
 ## Holds the lamps around `focus_m` from the resident chunks of `res` at sim tick `tick`.
 func update(res: CityResidency, focus_m: Vector2, tick: int) -> void:
+	if windows != null:
+		windows.update(res, focus_m, tick)
 	var on: bool = grades.has(String(lights.grade))
 	if not on and held == 0:
 		return

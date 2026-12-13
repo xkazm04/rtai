@@ -79,6 +79,7 @@ func setup(city: CitySystem) -> void:
 	CityOpeningArt.bind(city.gen)  # wk 05 (--city-openings-art)
 	CityParapets.attach(chunks, textures)  # wk 05 (--city-parapets): 07's roof hook
 	prop_lights = CityPropLights.new(lights, tex_table)
+	prop_lights.windows = CityWindowLights.make(lights, tex_table)  # n39 gfx: null unless --look-n39
 	CityOcclusion.attach(self, city, _item_mat)
 	city.sim.set_render(crowd.rids(), CrowdLayers.placeholder_clips())
 	set_look_enabled(look_enabled)

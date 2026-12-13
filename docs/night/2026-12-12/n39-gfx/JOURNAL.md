@@ -478,3 +478,33 @@ Read honestly:
   a day-bright disc of pavement; the sedan and the cruiser throw their cones along the road between them.
 - Honest about quest 1 at dusk: the Toner Room street has no lamp post and no car light, and its line-drawn
   NPC ghosts are faint on the dark road. Dusk is a sky for places with light in them; that scene is not one.
+
+# Round 3 (Opus, finish)
+
+## 13:03: what was left
+
+- The round-2 list by the journal: 1 (every mode under `--n39=on`), 2 (the poster again), 3 (light as play),
+  4 (the rain profile) are done; 5 has the frame-time table, but from a busy machine, and the accent recount.
+- The cut-off session left one unfinished step: `CityWindowLights` (new, with its test) and a 4-line hook in
+  `city_view.gd`. It is the report's own "next": the baked city had light only at its lamp-post props and cars,
+  so quest 1's Toner Room street at dusk was a dim street with nothing lit. Finishing it, not reverting.
+- Two changes to the predecessor's step: the `window_spill` pool was built in code by copying `shop_window` and
+  overriding radius and intensity (rule 6: balance is data), now a `lights.json` row (4.5 m, 0.5, three bands);
+  and the hook pushed `city_view.gd` 261 -> 262 against the debt baseline, so the windows hang off
+  `CityPropLights` (my file, `windows`, updated beside the lamps) and `city_view.gd` takes one setup line.
+
+## 13:10-14:10: lit windows in the baked city (finished)
+
+- First film (quest 1, `--n39=on --sky-n39=dusk`, stills 2000/4000/7000/10000, HEAD `--rev` against the tree):
+  the payphone street changed, the Toner Room (t7000), the reason for the step, not at all.
+- A probe line said why: the six held pools lay 12-15 m from the focus, off screen. A wall had one candidate
+  at its middle, so a long front had one pool or none. Walls are now cut into windows about 6 m wide
+  (`SEG_M`), each lit one in two by its own hash: a long front has lit and dark windows (test).
+- Still nothing at the Toner Room, and the probe's rectangles show why: two 8.4 m building tiles south of
+  the spot, both fronts dark by the hash, and any pool there would lie under the dialog box. Not tuning the
+  hash to one still; that street stays a dark street (the report's call 5 already says dark blocks are fine).
+- Twelve quest-1 moments at dusk, before | after: windows show in 6 (the payphone street t1000-5000, Dock 9
+  t13700 and t14500). Dock 9 pair: the pavement under the bonded-storage front lifts to the day page and the
+  three pedestrians on it go from dim grey to full ink; Rivet, the car and the crates are unchanged.
+  Masters: `r3/pair_dock9_dusk_windows.png`, `r3/pair_payphone_dusk_windows.png`.
+- Budget: lamps 8 + cars up to 18 + windows 6 = 32 held of `max_lights` 40, eight left for timed lights.
