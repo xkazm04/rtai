@@ -5,6 +5,7 @@
       "brace_hits": 8,
       "check": "own",
       "id": "king",
+      "parried_s": 0.6,
       "perfect": "own",
       "perfect_hold_s": 0.4,
       "perfect_k": 2,
@@ -16,6 +17,7 @@
       "brace_hits": 9,
       "check": "own",
       "id": "kronk",
+      "parried_s": 0.6,
       "perfect": "own",
       "perfect_hold_s": 0.4,
       "perfect_k": 2,
@@ -27,6 +29,7 @@
       "brace_hits": 8,
       "check": "own",
       "id": "krump",
+      "parried_s": 0.6,
       "perfect": "own",
       "perfect_hold_s": 0.4,
       "perfect_k": 2,
@@ -38,6 +41,7 @@
       "brace_hits": 8,
       "check": "own",
       "id": "servo",
+      "parried_s": 0.6,
       "perfect": "own",
       "perfect_hold_s": 0.4,
       "perfect_k": 2,
@@ -49,6 +53,7 @@
       "brace_hits": 8,
       "check": "own",
       "id": "torque",
+      "parried_s": 0.6,
       "perfect": "own",
       "perfect_hold_s": 0,
       "perfect_k": 1,
@@ -56,6 +61,6 @@
       "windup": "own"
     }
   },
-  "doc": "n39 unify, under --duel-stack: one owner per concern per boss. windup: who aims and locks a tell (own = the boss script and its per-blow locks, shared = BossTrack follows and plants at boss_track.json lock_s). check: who drops a swing Rivet has left (own = the boss script, shared = BossTrack at its plant time). between: who moves him in a recovery and between blows when his own script stands still (own = nobody else, shared = BossTrackWalk). perfect: what a perfectly timed parry or roll does (own = the boss's own reel, held perfect_hold_s longer with its punish window open, and a perfect parry costs his stance perfect_k times the parry cost of his own stance block; opening = the shared knock-down and riposte of boss_defence.json). stream: who answers a stream of hits (own = the boss's own stance block and break-out, no shared brace; brace = the shared brace of boss_defence.json as poise through his own blows: only a hit that lands while he tells or strikes counts toward it, a hit between his blows is fair and wears his stance by his own stance block, and in a window Rivet earned, a blow of his that was parried or hit nothing through its punish window and his reel, the brace is down; once up it glances everything until Rivet defends). The shared layers supply the mechanism, this row says whose feel it is. brace_hits: the hits through one stream of his tells and strikes (inside boss_defence.json gap_ticks of each other, the hits between his blows keep the stream alive without counting) that raise the brace on this boss under the stack: eight is about three of his blows traded through with no defence between them (a late reader who misses one tell is not braced, a presser is within five seconds); the King's sits above his own shrug's count (king.json defence.shrug.hits = 4), so his told shove answers first; Kronk's tells are the longest, so his is nine.",
+  "doc": "n39 unify, under --duel-stack: one owner per concern per boss. windup: who aims and locks a tell (own = the boss script and its per-blow locks, shared = BossTrack follows and plants at boss_track.json lock_s). check: who drops a swing Rivet has left (own = the boss script, shared = BossTrack at its plant time). between: who moves him in a recovery and between blows when his own script stands still (own = nobody else, shared = BossTrackWalk). perfect: what a perfectly timed parry or roll does (own = the boss's own reel, held perfect_hold_s longer with its punish window open, and a perfect parry costs his stance perfect_k times the parry cost of his own stance block; opening = the shared knock-down and riposte of boss_defence.json). stream: who answers a stream of hits (own = the boss's own stance block and break-out, no shared brace; brace = the shared brace of boss_defence.json as poise through his own blows: only a hit that lands while he tells or strikes counts toward it, a hit between his blows is fair and wears his stance by his own stance block, and in a window Rivet earned, a blow of his that was parried or hit nothing through its punish window and his reel, the brace is down; once up it glances everything until Rivet defends). The shared layers supply the mechanism, this row says whose feel it is. brace_hits: the hits through one stream of his tells and strikes (inside boss_defence.json gap_ticks of each other, the hits between his blows keep the stream alive without counting) that raise the brace on this boss under the stack: eight is about three of his blows traded through with no defence between them (a late reader who misses one tell is not braced, a presser is within five seconds); the King's sits above his own shrug's count (king.json defence.shrug.hits = 4), so his told shove answers first; Kronk's tells are the longest, so his is nine. parried_s: the reel floor (round 2). After a timed parry, perfect or not, his recovery lasts at least this long, so no new tell begins while a view still draws him parried (BossDuelState.PARRIED_TICKS, 0.6 s, the same read on all five); a longer recovery or reel of his own is not touched and the perfect hold comes on top. 0 = his own recovery length.",
   "schema": "gtai.boss_duel/1"
 }

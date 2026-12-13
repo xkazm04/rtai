@@ -111,16 +111,16 @@ func step(f: BossFight, d: BossDefence = null, touched: bool = false) -> bool:
 	return stream or earned(f)
 
 
-## Every boss reels BossDuelState.PARRIED_TICKS (0.6 s) from a timed parry: his recovery does
-## not end inside it (a quick jab's is 0.25 s), so no new tell begins while a view still draws
-## him parried. A longer recovery or a reel of his own (the King's stagger) is not touched; the
-## hold a perfect parry earns comes on top (its ticks do not count toward the floor).
+## Every boss reels boss_duel.json parried_s (0.6 s, the views' PARRIED_TICKS) from a timed
+## parry: his recovery does not end inside it (a quick jab's is 0.25 s), so no new tell begins
+## while a view still draws him parried. A longer recovery or a reel of his own (the King's
+## stagger) is not touched; a perfect parry's hold comes on top (not counted toward the floor).
 func _reel_floor(f: BossFight, turned: int) -> void:
 	if f.state != BossFight.State.RECOVER or f.attack == null:
 		_reel = 0
 		return
 	if turned == f.now():
-		_reel = BossDuelState.PARRIED_TICKS
+		_reel = row.parried
 	_reel = maxi(_reel - (0 if _held > 0 else 1), 0)
 	if _reel > 0 and f.t >= f.attack.recovery - 1:
 		f.t -= 1

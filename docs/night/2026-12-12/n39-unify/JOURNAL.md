@@ -347,3 +347,69 @@ Measured (02:00-02:06, seed 1 unless noted; `life` = boss hp one Rivet life remo
   70.7 / 66.7 s, 4 deaths, 252 taken; stack 76.5 / 77.3 s, 3 deaths, 178 taken, 3 and 6 braces.
 - The new human bot is weaker everywhere, as meant: of 15-17 parries a fight 9-13 are perfect (before
   all), and one tell in eight is guarded too late.
+
+Commit 4d6e7df01 (trades, the human guard, `BossCrowd`, `humanhug` / `humankite`).
+
+## Cycle 3 (02:10-02:50): the matrix on the new bots (King, Servo, Kronk, Krump), and who gets behind
+
+Canary first: `king` lane-best `duel` seed 1 on the merged base is round 1's fight to the tick (60.9 s,
+3771 ticks, 31.6 hp taken): with every n39 flag off the other nine lanes change nothing in a duel, so
+round 1's lane cells for `duel`, `press`, `hug` and `kite` stand. `humanduel` was re-run in both
+columns (the bot changed) and `humanhug` is new.
+
+The hugger, with a person's reads (`humanhug`, seed 1, 150 s; "behind" = inside 2 m of the skin AND in
+the boss's rear 120 degrees; hits = ticks one of Rivet's hits landed):
+
+| boss | lane: behind | hits from behind | deaths | boss hp per life | stack: behind | hits from behind | deaths | per life |
+|---|---|---|---|---|---|---|---|---|
+| King | 22.8 % | 102 of 256 | 4 (down in 143 s) | 20 % | 1.3 % | 10 of 246 | 5 (not down) | 16 % |
+| Servo | 14.7 % | 59 of 279 | 3 | 19 % | 0.6 % | 3 of 281 | 5 | 12 % |
+| Kronk | 23.5 % | 82 of 275 | 3 | 21 % | 6.7 % | 19 of 240 | 5 | 12 % |
+| Krump | 7.2 % | 33 of 198 | 6 | 11 % | 0 % | 1 of 157 | 7 | 7 % |
+| Torque | 1.8 % | 8 of 294 | 5 | 12 % | (re-run without the hop) | | | |
+
+So the hugger IS answered under the stack, by the bodies: the shared walk between blows keeps every
+boss turned to Rivet (in the lanes King, Servo and Kronk stood while he walked round them: a fifth of
+the fight at their backs, a third of his hits from there), the hugger ends in front of the blows and
+dies 5-7 times. Nobody hugging gets a boss down in 150 s any more. The rear blows of each table
+(turn_sweep, claw_back, backhand, rotor_backhand) stay as the answer for the 1-7 % that is left.
+Round 1's sentence "no boss answers a hug with his own move" was wrong; what was missing was the
+number that shows it.
+
+The other cells (seeds 1-2 `duel` / `humanduel`, seed 1 the rest; lane -> stack):
+- `humanduel` (new bot): King 55.3 + 58.3 s, 1 death, 126 taken -> 48.6 + 60.0 s, 1 death, 109;
+  Servo 65.9 + 63.0 s, 3 deaths, 206 -> 59.8 + 66.2 s, 2 deaths, 135; Kronk 56.3 + 57.3 s, 2 deaths,
+  156 -> 51.8 + 56.3 s, 1 death, 94; Krump 50.3 + 55.9 s, 1 death, 111 -> 50.3 + 56.4 s, 1 death, 102.
+  The person-like defender is nowhere punished more than in the lane; Servo and Kronk are clearly kinder.
+- `press` with trades counted: King 71 % left, 9 deaths (round 1: 55 %); Servo 48 % (42); Kronk 56 %
+  (51); Krump 18 % left and 8 deaths (round 1: down in 100 s).
+- `duel` with the reel floor against round 1 without it: King 50.1 -> 50.1 s, Kronk 50.5 -> 50.6,
+  Servo 46.8 -> 49.5, Krump 45.0 -> **58.8** (48.3 and 69.3). One Krump seed is 25 s longer, with 6
+  stance breaks against 4 and 26 blows against 19. Two seeds cannot say whether the floor did that:
+  running Krump `duel` seeds 1-6 with the floor at 0.6 s and at 0 (it is a row value now,
+  `boss_duel.json` `parried_s`), and Torque's row with the hold and the stance factor back on four seeds.
+
+## Cycle 4 (02:50-03:15): what a longer reel costs, measured on six and four seeds
+
+Krump `duel`, seeds 1-6, the reel floor at 0.6 s against 0 (`parried_s`): 48.3, 69.3, 40.7, 47.6, 42.5,
+47.1 s (mean 49.3, median 47.4) against 45.3, 44.6, 44.0, 44.9, 45.1, 45.1 s (mean 44.8). Four seeds
+2-3 s slower, two 3 s faster, one 25 s slower (the general's last stand on foot dragged: 12 sabre
+blows against 4, 6 of Rivet's swings dodged). Cause, as far as the rows explain it: for the perfect
+defender the parry itself is the weapon (a perfect parry costs Krump 32 of 50 stance, two break him),
+so a boss who starts his next blow later gives the perfect bot fewer parries a second.
+**Kept on all five** for what it is for: no tell begins while a body is still drawn parried (without it
+the first 0.25 s of Krump's next jab would be drawn under the reel), and the person-like defender is
+not slower on any boss and takes 8-40 % less (cycle 3). The price is 2-3 s on the frame-perfect bot on
+Krump and Servo; he is still the fastest on all five.
+
+Torque, four seeds, his row with the hold and the stance factor back (`perfect_hold_s` 0.4,
+`perfect_k` 2) on top of the floor: `duel` 72.3, 65.1, 66.1, 67.7 s (mean 67.8) against 59.7, 60.4,
+66.3, 59.8 (mean 61.6) on the kept row: slower on three seeds of four, the same on one. `humanduel`
+71.3 s / 3 deaths / 133 taken against 72.2 / 4 / 139: no difference. **Not kept** (the third time a
+hold on Torque measured slower: round 1 twice on two seeds, now on four). On Torque a reel buys
+Rivet nothing in time: he is hit between blows anyway (hits in a reel are worth 1.25), a parry costs
+5 of his 60 stance, and his own tempo is what the fight runs on. What defence buys on him is hp:
+the perfect defender takes 19 a fight, the person-like one 139, the presser dies seven times.
+The floor itself is good to the person on Torque: `humanduel` under the stack 72.2 s, 1.0 death and
+139 hp a fight (four seeds) against the lane's 68.7 s, 2.0 deaths and 252 hp (two seeds): after a
+parried jab there is 0.6 s before the next blow of the phrase instead of 0.25.

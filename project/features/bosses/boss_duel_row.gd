@@ -30,6 +30,8 @@ var perfect_k: float = 1.0
 ## the contacts in a row that raise the brace on THIS boss (his own number, not a global).
 var stream: StringName = BRACE
 var brace_hits: int = 3
+## Ticks his recovery lasts at least after a timed parry (the reel floor; 0 = his own length).
+var parried: int = 0
 
 
 ## The boss's row under the stack; null with the stack off or for a boss without a row (the
@@ -59,6 +61,7 @@ static func read(t: DataTable) -> Dictionary[StringName, BossDuelRow]:
 		row.perfect_k = t.num(data, "perfect_k")
 		row.stream = _one(t, data, "stream", [OWN, BRACE])
 		row.brace_hits = t.integer(data, "brace_hits")
+		row.parried = BossAttack.ticks(t.num(data, "parried_s"))
 		if String(row.id) != key:
 			Log.warn("bosses", "boss_duel.json: row %s carries id %s" % [key, row.id])
 			return {}
