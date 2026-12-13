@@ -78,6 +78,7 @@ func test_the_riding_soul_answers_the_nearest_attacker() -> void:
 	assert_false(near.alive(), "Kerf cuts him")
 	assert_true(far.alive())
 	assert_eq(answer.answers, 1)
+	assert_false(answer.paid_held, "the street holds no boss: Rivet's paid ring is the one ring")
 	assert_eq(answer.answer_kills, 1)
 	assert_eq(answer.answer_form, &"kerf")
 	assert_eq(answer.answer_to.size(), 1)

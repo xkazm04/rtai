@@ -21,6 +21,8 @@ var answer_kills: int = 0
 var refunded: int = 0
 ## View: the last paid defence and the last answer (tick, soul, Rivet's spot, the struck spots).
 var paid_tick: int = -1
+## View (round 4): the last payment began a duel hold, whose chain on the boss is its one ring.
+var paid_held: bool = false
 var paid_kind: StringName = &""
 var answer_tick: int = -1
 var answer_form: StringName = &""
@@ -102,6 +104,7 @@ func pay(ghosts: GhostPilot, kind: StringName) -> void:
 	_gap = tuning.answer_gap_ticks
 	paid += 1
 	paid_tick = ghosts.deploy.dump.stage_now.tick
+	paid_held = false
 	paid_kind = kind
 	var cooldowns: Dictionary[StringName, int] = ghosts.deploy.cooldowns
 	for id: StringName in GhostAttacks.GHOSTS:
@@ -114,6 +117,7 @@ func pay(ghosts: GhostPilot, kind: StringName) -> void:
 			cooldowns.erase(id)
 	var form: StringName = riding(ghosts)
 	if form != &"" and kind == PARRY and duel.begin(ghosts, tuning):
+		paid_held = true
 		return  # his own blow was parried: the soul holds him (SoulDuelView), it answers no add
 	var foe: Fighter = _strikes.attacker(ghosts, from_id, tuning.answer_reach_m)
 	if form == &"" or foe == null or PerfectStreet.duelling(arena):  # n39 rivet: see there
