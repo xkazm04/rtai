@@ -595,3 +595,21 @@ The reel alone (both arms with the vent walk, 8 + 8 seeds; off = `m11`, on = `m9
 three seconds the other way for the late reader, both inside the seed spread (52-73 s, 57-110 s).
 It buys the perfect defender 18 % less hp taken. Kept because it is the approved design and the state
 the bossart lane draws from, and it costs nothing measurable; judged by hand next.
+
+## 4. The duel bots' human profile on `BotHand` (20:25-20:35)
+
+A few lines, so done: `BossBotRead` now holds `hand = BotHand.named(&"average", rng)` (the tooling
+lane's shared table `bot_hands.json`) and asks it the two questions: `sees` on the tick a tell
+begins (keyed on the fight, counted in ticks into the tell) and `reacts` (in the tell: noticed and
+past its reaction time; in the blow: noticed at all, as before). The duel keeps its own two habits:
+the guard's lead (`GUARD_EARLY`) and the slow aim sway. Panic (`feel`) is not fed: the call would
+go in `boss_bot.gd` (247 lines). Tests: `test_boss_bot_read.gd` reads the hand's own numbers
+(+1 test: the hand is the shared `average` row); `test_boss_bot_duel` unchanged and green.
+Every bot that reads with `--bot-human` moves (`humanduel`, `humanhug`, `humankite`).
+
+`humanduel` under the stack, old reader -> `BotHand` average (seeds 1-2, Torque 1-4; `m12`):
+King 54.5 s / 1 death -> 83.0 / 3; Servo 85.3 / 3 -> 82.8 / 3; Torque 72.4 / 3 -> 88.3 / 5; Kronk
+75.3 / 2 -> 94.6 / 3; Krump 58.1 / 1 -> 67.5 / 2. Every fight is still won. The shared hand reacts
+sooner (16-26 ticks against 18-32) and still dies more: the duel bot's answers were tuned around the
+old lateness (a roll that starts sooner ends before the blow). The shared "average" is a harder
+player for the duels than the duel's own hand was; numbers before this commit used the old hand.
