@@ -354,3 +354,22 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   trace line showed why: his stomp locks at tick 1 and the charge at tick 0. Under the stack
   every boss owns his tell; the three with a lock inside it already show it (King's coil,
   Servo's visor, Torque's pose). No uniform moment exists, so nothing to draw. Code restored.
+
+## Cycle r2-5 (03:20-03:50): is the guard ever seen, and Torque's flinch
+
+- The guard poses had only been unit-tested. Filmed all five against the hit-stream bot
+  (`hug`) with a trace line in `BossHurt.guarding`: it never fired, on any boss, in 13 s each.
+  unify's report says why (the brace never builds on the hugger). Against the pressing bot
+  (`press`) the trace on Torque showed the brace up in all four states with a glance every
+  3-9 ticks, and my rule ("between blows only") threw away the recovery, where a braced boss's
+  spent pose reads as an opening that is not one. Rule now: between blows and through a
+  recovery, never a tell or a live blow. Filmed: Kronk sits hunched in the brace trunk beside
+  unify's shield icon and still rears up for his slam; King is a closed mound with the crown
+  low between his blows; Torque holds his tuck. **Not seen in film:** Krump's GUARD cell and
+  the general's COVER: in 40 s of pressing his brace never came up (unify: once in 100 s).
+- Torque's flinch (image 30). In the pressing takes he flickered between two robots: his hit
+  sheet was drawn (n37) as a paler, thinner machine than his attack sheet. Regenerated from his
+  own attack cells; it lives in `art/p70/n39/` and `TorqueWardrobe` wears it only under the
+  flag (the file name is kept, so the cast's anchors hold; flag off the shipped sheet). First
+  cut drew him a tenth bigger than he walks: 0.9. A changed png needs an import before a take
+  (the first re-film showed the old cut): `run_unit --select` does it.

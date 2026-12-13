@@ -175,8 +175,12 @@ func test_he_covers_up_when_a_hit_glances_off_his_brace_between_blows() -> void:
 	assert_eq(KronkTrunk.pose_of(f), &"brace", "Kronk hunches behind his shoulders")
 	assert_eq(TorqueActs.hurt_row(f, -1), TorqueCard.TUCK, "Torque's guard comes up")
 	assert_lt(ServoRecoil.wings(f, null, 0.8), 0.0, "Servo's racks close in front of him")
+	f.state = BossFight.State.RECOVER
+	assert_true(BossHurt.guarding(f), "braced, his recovery is no opening: he stays covered")
 	f.state = BossFight.State.WINDUP
 	assert_false(BossHurt.guarding(f), "a tell is never hidden by the guard")
+	f.state = BossFight.State.ACTIVE
+	assert_false(BossHurt.guarding(f), "nor a live blow")
 	f.state = BossFight.State.IDLE
 	d.glanced = 500 - BossHurt.GUARD_TICKS
 	assert_false(BossHurt.guarding(f), "and he opens up again")

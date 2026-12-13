@@ -76,3 +76,17 @@ func test_a_cell_is_only_dressed_over_his_own_attack_sheet() -> void:
 	assert_eq(card.frame_coords, Vector2i(2, int(TorqueActs.Act.STRUCK)), "the same facing column")
 	var room: float = TorqueActs.sheet().get_height() / 4.0 - 256.0
 	assert_eq(card.offset, Vector2(-190.0, -200.0 - room), "the feet stay on the foot point")
+
+
+## Round 2: his flinch redrawn in the attack sheet's look stands in under the flag only.
+func test_the_redrawn_hit_sheet_is_worn_under_the_flag_only() -> void:
+	var base: CastCards.Sheets = CastCards.shipped().lookup(TorqueCard.ID, "p55")
+	var on: CastCards.Sheets = TorqueWardrobe.dressed(base)
+	assert_true(on.hit.contains("/" + TorqueWardrobe.N39_DIR), "flag on: %s" % on.hit)
+	assert_eq(on.hit.get_file(), base.hit.get_file(), "the file name is kept: the cast's anchors")
+	var redrawn: Texture2D = load(on.hit) as Texture2D
+	BossPoseFlag.forced = 0
+	var off: CastCards.Sheets = TorqueWardrobe.dressed(base)
+	assert_false(off.hit.contains("/" + TorqueWardrobe.N39_DIR), "flag off: the shipped sheet")
+	assert_eq(redrawn.get_size(), (load(off.hit) as Texture2D).get_size(), "the same grid")
+	assert_eq(on.attack, off.attack, "only the hit sheet was redrawn")

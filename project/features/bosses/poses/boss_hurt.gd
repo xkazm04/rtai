@@ -91,11 +91,15 @@ static func opening(f: BossFight) -> int:
 	return f.now() - age if open and age >= 0 and age <= OPEN_TICKS else NEVER
 
 
-## Between his blows a hit has just glanced off his brace (the duel stack's poise), or it has
-## just come up: he covers up, and the player sees why the hit did not count. Never through a
-## tell or a blow: those poses are the fight's information.
+## A hit has just glanced off his brace (the duel stack's poise), or it has just come up: he
+## covers up, and the player sees why the hit did not count. Between his blows and through a
+## blow's recovery (braced, that recovery is no opening, and its spent pose would lie); never
+## through a tell or a live blow: those poses are the fight's information. Traced against the
+## pressing bot on Torque: the brace is up in all four states, a glance every 3-9 ticks.
 static func guarding(f: BossFight) -> bool:
-	if f == null or f.brain == null or f.state != BossFight.State.IDLE or not BossPoseFlag.on():
+	if f == null or f.brain == null or not BossPoseFlag.on():
+		return false
+	if f.state != BossFight.State.IDLE and f.state != BossFight.State.RECOVER:
 		return false
 	var d: BossDefence = f.brain.defence
 	return d != null and d.braced and f.now() - maxi(d.glanced, d.raised) < GUARD_TICKS
