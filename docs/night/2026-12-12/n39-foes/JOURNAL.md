@@ -574,3 +574,35 @@ Five seeds: the snapper takes 54 hp from the wary reader and 97 from the reflex 
 8); in all 288 against 313. The roll it taxes is the pouncer's answer: on seed 4 the wary reader
 lost more to leaps it would not roll (72 vs 54) than the reflex one lost to the jaw. That is the
 designed tension (step or parry the leap beside it), and a late person does not always win it.
+
+## R3 step 3: filmed; the register's matrix and the snapper's tells
+
+**Takes** (`gtai-masters/n39/foes/`): `r3_snapper_reader.mp4` and `r3_snapper_reflex.mp4` (the
+snapper_pair lab, seed 1, 48 px/m, `--n39=on --stance=on`; wary: 1 strike of 4 lands, 29 hp;
+reflex: 2 catches, 22 hp), `r3_wave6_snapper_n39_on.mp4` (the gauntlet's wave 6 at 32 px/m,
+seed 1, the reader). Looked at as frames: the dark snapper with its white jaw reads apart from
+the white pouncers and the blue cops at 48 and 32 px/m; the coil (neck back, jaw up, the cream
+lock glint) and the clamp on its lazy tongs shooting past a Rivet who stepped off are clear at
+normal speed (`r3_still_snapper_coil_and_clamp.png`). Wave 6 is a crowd in a plaza under the
+souls' answers and lasts 12 s: the snapper is in it and visible, its question is not the
+story of that wave (the lab is where it shows). The thin red ring that closes on it during its
+tell is the `--stance` lab's parry-timing ring (StanceMarks), on every parryable attacker, the
+same in round 2's takes: not a clash.
+
+**React matrix (item 4).** Round 2's note guessed the winch's punch shoved Rivet out of reach.
+Wrong: the matrix holds the whole squad still (`MatrixInput.StandSquad` replaces its step). The
+cause is the electro baton: on a `machine` kind its first contact only overloads (primes, 0
+damage), and the matrix primes first only for `shield_robot` and `sentry_turret`. My kinds are
+machines. One hook line in `project/dev/fight_n33/matrix/matrix_take.gd` adds them
+(`NewFoes.is_kind`). `react_matrix.mjs --kinds=winch,pouncer,lobber,snapper
+--game-flags=--new-foes=on --ppm=64` now captures 56 of 56 cells (14 weapons x 4 kinds, hit and
+death strips; `evidence/n39/foes/matrix/`, 62 MB, LFS). By eye on the sheet every hit flashes and
+moves the body and every death is its weapon's robot type death. The stages still fail on their
+own terms: every cell wants a 0-3 score by a fresh judge, and I do not score my own kinds. The
+register's notes say so (react_matrix, hit_react, deaths_by_type for all four).
+
+**Tells (snapper).** `foe_tell_stills` now runs the snapper's strike too (`snapper_snap`, 4.5 m):
+mid-tell 1818 px changed against the standing cell at 32 px/m (bar 300); idle (jaw open), coil
+(neck back, jaw up) and strike (tongs out) are three drawings. The row is merged into
+`evidence/n36/tells/tells.json`; `register.mjs --sync`: the snapper's `tells` passes (2 of 14,
+like the other three). `register.mjs --check`: 0 issues, 17 waivers (unchanged).

@@ -321,6 +321,86 @@
         "strike": 51
       }
     },
+    "snapper_snap": {
+      "archetype": "snapper",
+      "cells": {
+        "idle": "snapper.png#1,0",
+        "mid": "snapper.png#1,4",
+        "strike": "snapper.png#1,4"
+      },
+      "diff": {
+        "idle_32_mid": {
+          "bbox_growth_px": [
+            -6,
+            1
+          ],
+          "bbox_idle": [
+            54,
+            66
+          ],
+          "bbox_other": [
+            48,
+            67
+          ],
+          "changed_px": 1818
+        },
+        "idle_32_strike": {
+          "bbox_growth_px": [
+            8,
+            1
+          ],
+          "bbox_idle": [
+            54,
+            66
+          ],
+          "bbox_other": [
+            62,
+            67
+          ],
+          "changed_px": 2242
+        },
+        "idle_64_mid": {
+          "bbox_growth_px": [
+            -10,
+            3
+          ],
+          "bbox_idle": [
+            109,
+            133
+          ],
+          "bbox_other": [
+            99,
+            136
+          ],
+          "changed_px": 7284
+        },
+        "idle_64_strike": {
+          "bbox_growth_px": [
+            18,
+            3
+          ],
+          "bbox_idle": [
+            109,
+            133
+          ],
+          "bbox_other": [
+            127,
+            136
+          ],
+          "changed_px": 9018
+        }
+      },
+      "dist_m": 4.5,
+      "forced_state": false,
+      "state": "FIRE",
+      "tell_s": 0.75,
+      "tell_ticks": 45,
+      "ticks": {
+        "mid": 50,
+        "onset": 29,
+        "strike": 74
+      }
+    },
     "winch_hook": {
       "archetype": "winch",
       "cells": {

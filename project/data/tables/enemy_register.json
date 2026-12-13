@@ -663,7 +663,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "note": "react matrix captured for 2 of its 14 weapons (claw, chainsaw: evidence/n39/foes/matrix); the run stops at the electro baton with no kill after its one press, most likely the kind's close blow reaching Rivet first (the matrix cannot hold a kind still). By eye on the claw strips: the hit flashes and the body recoils, the death is the robot cut in two. Not scored: the stage needs all 14",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "dots": {
@@ -683,11 +683,11 @@
           "state": "fail"
         },
         "hit_react": {
-          "note": "react matrix captured for 2 of its 14 weapons (claw, chainsaw: evidence/n39/foes/matrix); the run stops at the electro baton with no kill after its one press, most likely the kind's close blow reaching Rivet first (the matrix cannot hold a kind still). By eye on the claw strips: the hit flashes and the body recoils, the death is the robot cut in two. Not scored: the stage needs all 14",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "react_matrix": {
-          "note": "react matrix captured for 2 of its 14 weapons (claw, chainsaw: evidence/n39/foes/matrix); the run stops at the electro baton with no kill after its one press, most likely the kind's close blow reaching Rivet first (the matrix cannot hold a kind still). By eye on the claw strips: the hit flashes and the body recoils, the death is the robot cut in two. Not scored: the stage needs all 14",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "sheets": {
@@ -724,7 +724,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "note": "react matrix captured for 2 of its 14 weapons (claw, chainsaw: evidence/n39/foes/matrix); the run stops at the electro baton with no kill after its one press, most likely the kind's close blow reaching Rivet first (the matrix cannot hold a kind still). By eye on the claw strips: the hit flashes and the body recoils, the death is the robot cut in two. Not scored: the stage needs all 14",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "dots": {
@@ -744,11 +744,11 @@
           "state": "fail"
         },
         "hit_react": {
-          "note": "react matrix captured for 2 of its 14 weapons (claw, chainsaw: evidence/n39/foes/matrix); the run stops at the electro baton with no kill after its one press, most likely the kind's close blow reaching Rivet first (the matrix cannot hold a kind still). By eye on the claw strips: the hit flashes and the body recoils, the death is the robot cut in two. Not scored: the stage needs all 14",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "react_matrix": {
-          "note": "react matrix captured for 2 of its 14 weapons (claw, chainsaw: evidence/n39/foes/matrix); the run stops at the electro baton with no kill after its one press, most likely the kind's close blow reaching Rivet first (the matrix cannot hold a kind still). By eye on the claw strips: the hit flashes and the body recoils, the death is the robot cut in two. Not scored: the stage needs all 14",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "sheets": {
@@ -785,7 +785,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "note": "not captured: the react matrix was run for the winch and the pouncer only",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "dots": {
@@ -805,11 +805,11 @@
           "state": "fail"
         },
         "hit_react": {
-          "note": "not captured: the react matrix was run for the winch and the pouncer only",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "react_matrix": {
-          "note": "not captured: the react matrix was run for the winch and the pouncer only",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "sheets": {
@@ -846,7 +846,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "dots": {
@@ -866,11 +866,11 @@
           "state": "fail"
         },
         "hit_react": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "react_matrix": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "sheets": {
@@ -882,8 +882,7 @@
           "state": "fail"
         },
         "tells": {
-          "note": "not started",
-          "state": "fail"
+          "state": "pass"
         },
         "ttk_band": {
           "note": "not started",

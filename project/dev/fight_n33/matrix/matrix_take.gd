@@ -91,7 +91,8 @@ func _place() -> void:
 	victim.facing = toward if flank else -toward
 	victim.max_hp = maxf(victim.max_hp, 8.0)
 	victim.hp = 0.001 if lethal else victim.max_hp
-	if lethal and weapon == &"electro_baton" and kind in [&"shield_robot", &"sentry_turret"]:
+	var machine: bool = kind in [&"shield_robot", &"sentry_turret"] or NewFoes.is_kind(kind)
+	if lethal and weapon == &"electro_baton" and machine:  # n39 foes: their kinds are machines
 		primed = pilot.prime(session, victim)
 		if not primed:
 			error = "first baton strike did not prime the machine"

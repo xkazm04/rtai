@@ -1,0 +1,282 @@
+{
+  "claw/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "claw/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "claw/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "claw/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "chainsaw/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "chainsaw/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "chainsaw/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "chainsaw/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "electro_baton/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "electro_baton/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "electro_baton/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "electro_baton/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "flamethrower/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "flamethrower/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "flamethrower/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "flamethrower/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "gatling/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "gatling/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "gatling/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "gatling/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "gloria/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "gloria/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "gloria/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "gloria/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "hand_cannon/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "hand_cannon/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "hand_cannon/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "hand_cannon/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "katana/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "katana/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "katana/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "katana/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "machine_pistol/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "machine_pistol/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "machine_pistol/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "machine_pistol/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "pistol/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "pistol/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "pistol/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "pistol/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "plasma_rifle/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "plasma_rifle/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "plasma_rifle/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "plasma_rifle/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "plasma_sword/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "plasma_sword/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "plasma_sword/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "plasma_sword/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "rocket_launcher/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "rocket_launcher/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "rocket_launcher/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "rocket_launcher/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "assault-rifle/winch": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "assault-rifle/pouncer": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "assault-rifle/lobber": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  },
+  "assault-rifle/snapper": {
+    "hit": null,
+    "reaction": null,
+    "death": null
+  }
+}

@@ -1,11 +1,12 @@
 extends "res://dev/gauntlet/gauntlet.gd"
 ## n39 foes: the new kinds on the real gauntlet street, alone or mixed, against a scripted Rivet.
 ##   node tools/dev/run.mjs foe_lab --lab=pouncer --answer=dodge --seed=3
-##   --lab=pouncer|pouncers|winch|lobber|mixed (FoeLabComposer.LABS) or wave (the game's own
-##     waves; add --new-foes=on and --lab-wave=<n> to stop after that wave)
+##   --lab=pouncer|pouncers|winch|lobber|snapper|snapper_pair|mixed (FoeLabComposer.LABS) or wave
+##     (the game's own waves; add --new-foes=on and --lab-wave=<n> to stop after that wave)
 ##   --answer=ignore|dodge|roll|guard|parry (FoeLabPilot; parry needs --stance=on), bot (the
 ##     game's own bot, which reads none of their tells), reader | reader-parry (that bot with a
-##     person's late eyes for the tells: FoeReaderPilot)
+##     person's late eyes for the tells: FoeReaderPilot), reader-reflex (that reader, but he rolls
+##     near an armed snapper as near anything else)
 ##   --fire=always|punish|never (punish: he only attacks a new kind that is open)
 ##   --lab-s=<seconds> the run's length from the first new kind's spawn (default 40)
 ##   --lab-from=<wave> (with --lab=wave) starts a take with that wave; --lab-trace logs positions

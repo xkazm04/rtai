@@ -14,6 +14,7 @@ const KINDS: Array = [
 	["pouncer_rake", &"pouncer", 1.4],
 	["lobber_lob", &"lobber", 8.0],
 	["lobber_swat", &"lobber", 2.0],
+	["snapper_snap", &"snapper", 4.5],
 ]
 
 

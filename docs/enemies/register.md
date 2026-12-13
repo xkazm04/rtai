@@ -22,7 +22,7 @@ Kinds: 16. Waivers: 17. Open issues: 0.
 | pouncer | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
 | winch | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
 | lobber | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
-| snapper | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** |
+| snapper | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
 
 ## Stages
 
@@ -353,7 +353,7 @@ Kinds: 16. Waivers: 17. Open issues: 0.
 | Attack sound | fail | snap: no attack sound of its own (StageAudio.shot_cue) | `project/features/audio/stage_audio.gd` |
 | Flat silhouette | fail | not in the silhouette pack | `evidence/n35/shapes/silhouette/after` |
 | Dot path | fail | not in the dots pack | `evidence/n35/judges/dots/merged` |
-| Attack tell | fail | not in tell_stills | `evidence/n36/tells/tells.json` |
+| Attack tell | pass | snapper_snap 1818 px | `evidence/n36/tells/tells.json` |
 | TTK band | fail | no front rows for this kind | `evidence/n36/soften/ttk.json` |
 | React matrix coverage | fail | 0 of 14 weapons scored | `evidence/week/register/scores_wk.json` |
 | Feet and scale | fail | not started |  |
