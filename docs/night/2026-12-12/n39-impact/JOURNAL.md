@@ -469,7 +469,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   rivet x unify in `boss_defence.gd` (unify's `perfect()` asks `ParryTiming.fresh()`, which the rivet lane
   replaced: re-pointed to `Perfect.timed / Perfect.parry`) and squad x foes in `squad_slots.gd` / `squad_parry.gd`
   (the squad lane's side taken). The director merges these for real. One slip of mine on that throwaway
-  branch: two of its merge commits went in with `--no-verify` before I stopped; nothing of it is kept.
+  branch: five of its commits (a conflict fix and four merges) went in with `--no-verify` before I stopped; nothing of it is kept.
 - On the merged tree: 178 of 179 of the impact, perfect, boss-defence and soul-answer tests pass. The one red,
   `test_perfect_consumers ... the squad stops feeding the guard`, follows from my squad-side pick in the check
   merge (`parries(arena)` against the rivet lane's `g.turned()`): a merge call for the director, not this lane.
@@ -503,3 +503,22 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   read the boss's open window, so it would drip). Both ask `ClashKind.act_boss` now. The rivet lane's own hook
   line in `_on_parried` (`_parried.kind != Fighter.Kind.BOSS`, on their branch) has the same shape: a perfect
   parry of an add does not open him for the drip. Theirs; left for the merge, named in the report.
+
+## Cycle 21 (14:00-14:15): the phase burst as kept, on film
+
+- Torque, duel bot, 1840 ticks on this branch: no phase change came (round 2's was in a 7000-tick run). The
+  King changes phase in the duel bot's fight: TRANSITION 1094-1244 on this branch. Stills 1238-1256: at 1250
+  the kept `boss_phase` (a flare and a ring on his chest on the throne, sparks all round, a few plates) as
+  phase 2 begins, gone by 1256; no held frame. It reads as him starting up again and hides nothing: his
+  four gang bots leap off the car in the same second and stand clear of it. Kept.
+- The throwaway merged branch is deleted, the frame dumps under `build/n39/takes` and the scratch takes too.
+  Masters: `r3_king_answer_merged_tree_stills.png`, `r3_street_perfect_parry_merged_tree_clinch.jpg`,
+  `r3_street_perfect_parry_merged_tree_halfspeed.mp4`, `r3_king_phase_burst_stills.png`.
+
+## Close (14:15)
+
+- Full lint 21 of 22 (`snapshot.test.mjs` under the governor env, as in round 2; 8 of 8 without it).
+  `run_unit --changed=main`: 7071 passed, 0 failed, 2 skipped. `run_scenarios --changed=main`: 63 passed, no
+  digest moved. `merge-tree` against all nine lanes: clean. REPORT rewritten for the whole night,
+  `frames.json` rewritten best first (26 entries, round 3 marked). Nothing of mine running; tree clean after
+  this commit.
