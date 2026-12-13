@@ -502,3 +502,19 @@ Gates for this commit (03:01 - 03:16, no edits meanwhile): `run_unit --changed` 
   against 51-58 in its walk grid). Either the grids come down (he gets smaller in most of a
   duel) or the strips go up (every gun's muzzle and held prop moves with them). Both change his
   size on screen under the owner's eye, so it is a call, with the numbers, not a night fix.
+
+## R2 cycle 9 (04:02 - 04:16): the claw chain, and blows in the gauntlet
+
+- The one-frame walk cell between chained claw swings was back in every take (a cell log of
+  the duel bot's chain: strike, strike, `rivet_walk8` for one frame, strike; twice in 20
+  frames). Round 1's 3-tick hold never held: the bare claw's clip is ended by its reel-in
+  (`RivetStrike.reeled_in`, a fixed number of ticks past the last cut) whatever the clip's own
+  hold says. Under the flag the reel-in waits for the hold, the claw holds with a gun in the
+  other hand too (the duel kit's usual state; round 1 tested bare hands only), and an answer's
+  hang adds its 5 ticks. Cell log after: strike cells from f508 to f543 without a break, then
+  the run. Looked at as stills (f514-547): one flow. `run_unit --changed` 7062 passed.
+- The gauntlet bot that guards BLOWS (`--bot-style=duel`, presses 4 ticks ahead, off by up to
+  5), three waves, with the final rule: seed 3: 21 turned, 1 perfect, 1 opened (18 / 0 / 0 with
+  `--stance`); seed 5: 14 turned, 0. So a shipped person-like bot gets at most one street
+  opening in three waves. It is a rare reward as built; whether that is right is the owner's
+  call on the 4 ticks.

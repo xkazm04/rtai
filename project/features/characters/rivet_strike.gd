@@ -68,8 +68,8 @@ static func reeled_in(rig: CutRig) -> bool:
 		MeleeSweep.on
 		and shows(rig.head_card)
 		and RivetFrames.weapon_of(rig) == &""
-		and _past_cut(rig.clips) > REEL_TICKS
-	)
+		and _past_cut(rig.clips) > REEL_TICKS + roundi(rig.clips.strike_hold / SimClock.TICK_DT)
+	)  # n39: the claw's own hold (RivetWindup.hold_s; 0 with --rivet-feel off) outlasts the reel
 
 
 ## Poses a drawn whole-figure strip (a knock, a strike); false: the caller poses a facing strip.

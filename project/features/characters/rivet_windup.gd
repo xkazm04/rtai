@@ -102,12 +102,17 @@ static func _strikes_left(rig: CutRig, weapon: StringName) -> bool:
 ## Seconds `rig`'s strike holds past its recovery: HOLD_TICKS for a blade out, else 0.
 ## n39 (--rivet-feel): the bare claw holds CLAW_HOLD_TICKS too. Its chain's next swing reaches the
 ## rig a tick after the last one's clip ends, and for that frame he stood in his walk cell.
+## The answer's hang (RivetBeats IMPACT) runs under the clip: its ticks are held on top, or the
+## clip ends with the hang and he stands one frame in his walk cell before the chain goes on.
 static func hold_s(rig: CutRig) -> float:
-	if RivetFrames.weapon_of(rig) == &"" and RivetBeatsDraw.of(rig) != null:
-		return float(CLAW_HOLD_TICKS) * SimClock.TICK_DT
-	if not hold or not BLADE_LEFT.has(RivetFrames.weapon_of(rig)):
+	var feel: RivetBeats = RivetBeatsDraw.of(rig)
+	var hang: int = RivetBeats.IMPACT_HOLD if feel != null and feel.open_left > 0 else 0
+	var blade: bool = BLADE_LEFT.has(RivetFrames.weapon_of(rig))
+	if feel != null and not blade:  # the claw, bare or with a gun in the other hand
+		return float(CLAW_HOLD_TICKS + hang) * SimClock.TICK_DT
+	if not hold or not blade:
 		return 0.0
-	return float(HOLD_TICKS) * SimClock.TICK_DT
+	return float(HOLD_TICKS + hang) * SimClock.TICK_DT
 
 
 ## True while the view's strike clip is inside its wind-up phase.
