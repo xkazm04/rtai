@@ -1,5 +1,5 @@
 {
-  "doc": "n39 foes (--new-foes): the timings and distances of the two new street kinds, in seconds and metres. pouncer: circles at ring_m, folds down for crouch_s (the aim follows Rivet until the last lock_s), leaps along the locked line at leap_mps and overshoots by overshoot_m; land_miss_s is the window a sidestep earns, land_block_s a raised guard (which the landing strains by block_strain on top of the block's own drain), land_hit_s what it needs after a hit; a hit on it while it circles provokes a leap provoke_s later; a round of Rivet's coming down its line inside juke_see_m makes it hop juke_m aside in juke_s, once per juke_cooldown_s (it cannot while folded, in the air or landed); inside rake_m it answers with a rake (rake_tell_s, a step of rake_step_m, rake_recover_s). winch: holds ring_m, winds the hook arm for windup_s (locked for the last lock_s), the hook flies at hook_mps to hook_reach_m; a latched Rivet is reeled at reel_mps to reel_stop_m (reel_max_s at most) and punched after haul_tell_s; a missed hook leaves it reeling the cable in for retract_s; a hit on it while it reels cuts the cable (cut_stagger_s); inside punch_m it rears back (punch_tell_s) and punches. parry_stagger_s: how long a perfect parry of any of their blows leaves the body open. lobber: holds ring_m and needs no line of sight; between lob_min_m and lob_max_m it swings the sling arm back for windup_s (the landing point follows Rivet, led by lead_k of the walk he will have made, until the last lock_s), the canister flies flight_s and bursts with the lob weapon's splash; a parry of the landing sends it back in bat_back_s for bat_damage and the stagger; a Rivet who has stood still for camp_s is lobbed at after camp_cooldown_k of the usual wait; inside swat_m it swats (swat_tell_s, swat_recover_s, swat_damage).",
+  "doc": "n39 foes (--new-foes): the timings and distances of the new street kinds, in seconds and metres. pouncer: circles at ring_m, folds down for crouch_s (the aim follows Rivet until the last lock_s), leaps along the locked line at leap_mps and overshoots by overshoot_m; land_miss_s is the window a sidestep earns, land_block_s a raised guard (which the landing strains by block_strain on top of the block's own drain), land_hit_s what it needs after a hit; a hit on it while it circles provokes a leap provoke_s later; a round of Rivet's coming down its line inside juke_see_m makes it hop juke_m aside in juke_s, once per juke_cooldown_s (it cannot while folded, in the air or landed); inside rake_m it answers with a rake (rake_tell_s, a step of rake_step_m, rake_recover_s). winch: holds ring_m, winds the hook arm for windup_s (locked for the last lock_s), the hook flies at hook_mps to hook_reach_m; a latched Rivet is reeled at reel_mps to reel_stop_m (reel_max_s at most) and punched after haul_tell_s; a missed hook leaves it reeling the cable in for retract_s; a hit on it while it reels cuts the cable (cut_stagger_s); inside punch_m it rears back (punch_tell_s) and punches for punch_damage (the close answer to a rush, the same as the pouncer's rake and the lobber's swat: it pushes him off more than it hurts); the punch after a reel is the weapon row's full blow. parry_stagger_s: how long a perfect parry of any of their blows leaves the body open. lobber: holds ring_m and needs no line of sight; between lob_min_m and lob_max_m it swings the sling arm back for windup_s (the landing point follows Rivet, led by lead_k of the walk he will have made, until the last lock_s), the canister flies flight_s and bursts with the lob weapon's splash; a parry of the landing sends it back in bat_back_s for bat_damage and the stagger; a Rivet who has stood still for camp_s is lobbed at after camp_cooldown_k of the usual wait; inside swat_m it swats (swat_tell_s, swat_recover_s, swat_damage). pace: what the kinds share. No two of their first attacks (leap, hook, canister) are due to reach Rivet inside gap_s of each other; a pouncer with a mate inside 14 m of Rivet circles away from it and holds its own leap until the two stand pair_rad apart round him, pair_wait_s at most (a hit on it still provokes the leap). snapper: holds ring_m with its jaw open; between lunge_min_m and lunge_max_m it coils the neck back for windup_s (locked for the last lock_s) and the jaw flies the line at jaw_mps to jaw_reach_m, shutting on anything inside bite_r_m; while armed, a roll begun inside watch_m (under its tell and through its strike too) is followed for snap_s at most and bitten on the first tick he can be hurt; a bite holds him for hold_s (a hit on it or a roll lets go: cut_stagger_s; a raised guard saves the hp and is held all the same); after every snap it re-cocks for recock_s, disarmed.",
   "lobber": {
     "bat_back_s": 0.6,
     "bat_damage": 2,
@@ -19,6 +19,11 @@
     "swat_tell_s": 0.45,
     "windup_s": 0.9
   },
+  "pace": {
+    "gap_s": 0.65,
+    "pair_rad": 1,
+    "pair_wait_s": 2.5
+  },
   "pouncer": {
     "block_strain": 40,
     "contact_m": 0.55,
@@ -33,7 +38,7 @@
     "leap_max_m": 8,
     "leap_min_m": 2.5,
     "leap_mps": 15,
-    "lock_s": 0.22,
+    "lock_s": 0.34,
     "overshoot_m": 1.6,
     "parry_stagger_s": 1.6,
     "provoke_s": 0.15,
@@ -45,6 +50,22 @@
     "ring_m": 6
   },
   "schema": "gtai.new_foes/1",
+  "snapper": {
+    "bite_r_m": 0.45,
+    "cut_stagger_s": 0.6,
+    "hold_s": 0.7,
+    "jaw_mps": 15,
+    "jaw_reach_m": 6.5,
+    "lock_s": 0.4,
+    "lunge_max_m": 5.5,
+    "lunge_min_m": 2.2,
+    "parry_stagger_s": 1.6,
+    "recock_s": 1.4,
+    "ring_m": 4.5,
+    "snap_s": 0.6,
+    "watch_m": 6,
+    "windup_s": 0.75
+  },
   "winch": {
     "cut_stagger_s": 0.7,
     "haul_tell_s": 0.3,
@@ -53,6 +74,7 @@
     "hook_reach_m": 10,
     "lock_s": 0.25,
     "parry_stagger_s": 1.6,
+    "punch_damage": 3.6,
     "punch_m": 2.6,
     "punch_recover_s": 0.8,
     "punch_tell_s": 0.5,

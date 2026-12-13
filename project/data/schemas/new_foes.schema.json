@@ -99,6 +99,29 @@
       ],
       "type": "object"
     },
+    "pace": {
+      "additionalProperties": false,
+      "properties": {
+        "gap_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "pair_rad": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "pair_wait_s": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "gap_s",
+        "pair_rad",
+        "pair_wait_s"
+      ],
+      "type": "object"
+    },
     "pouncer": {
       "additionalProperties": false,
       "properties": {
@@ -225,6 +248,84 @@
     "schema": {
       "const": "gtai.new_foes/1"
     },
+    "snapper": {
+      "additionalProperties": false,
+      "properties": {
+        "bite_r_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "cut_stagger_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "hold_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "jaw_mps": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "jaw_reach_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "lock_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "lunge_max_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "lunge_min_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "parry_stagger_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "recock_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "snap_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "watch_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "windup_s": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "bite_r_m",
+        "cut_stagger_s",
+        "hold_s",
+        "jaw_mps",
+        "jaw_reach_m",
+        "lock_s",
+        "lunge_max_m",
+        "lunge_min_m",
+        "parry_stagger_s",
+        "recock_s",
+        "ring_m",
+        "snap_s",
+        "watch_m",
+        "windup_s"
+      ],
+      "type": "object"
+    },
     "winch": {
       "additionalProperties": false,
       "properties": {
@@ -253,6 +354,10 @@
           "type": "number"
         },
         "parry_stagger_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "punch_damage": {
           "minimum": 0,
           "type": "number"
         },
@@ -309,6 +414,7 @@
         "hook_reach_m",
         "lock_s",
         "parry_stagger_s",
+        "punch_damage",
         "punch_m",
         "punch_recover_s",
         "punch_tell_s",
@@ -327,8 +433,10 @@
   "required": [
     "doc",
     "lobber",
+    "pace",
     "pouncer",
     "schema",
+    "snapper",
     "winch"
   ],
   "type": "object"

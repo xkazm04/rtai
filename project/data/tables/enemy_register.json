@@ -652,58 +652,57 @@
       "id": "pouncer",
       "stages": {
         "audio": {
-          "note": "not started",
+          "note": "plays cues of its own, foe_pounce and foe_pounce_rake (existing samples at their own pitch, heard by nobody yet); the stage's judge reads round cues only",
           "state": "fail"
         },
         "behaviour": {
-          "note": "not started",
+          "note": "its movement is its own brain, not a FoeSigRow: circles at 6 m, hops off the line of a round, takes a squad slot under --squad-tactics and opens a pair to 1 rad before a leap (NewFoePace); no enemies.json `signature`",
           "state": "fail"
         },
         "data": {
           "state": "pass"
         },
         "deaths_by_type": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "dots": {
-          "note": "not started",
+          "note": "not judged: no fresh judges tonight; no dot clips cut",
           "state": "fail"
         },
         "facings": {
-          "note": "not started",
+          "note": "five drawn facings mirrored to eight on its one card; one pitch (about 55)",
           "state": "fail"
         },
         "fatality": {
-          "note": "not started",
+          "note": "no kill drawn or tuned for it; it dies the robot type deaths",
           "state": "fail"
         },
         "feet_scale": {
-          "note": "not started",
+          "note": "own measure on the card at 32 px/m, not cast_feet.py: soles planted within 0.34 px; the walk's body jump 0.5-12.0 px by facing (the up-right walk is at the 12 px bar)",
           "state": "fail"
         },
         "hit_react": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "react_matrix": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "sheets": {
-          "note": "not started",
+          "note": "draws one card of 5 facings x 8 poses of its own (project/features/combat/foes/art/pouncer.png, NewFoeCard), not a cast_cards row: one pitch, no run, no fall cell",
           "state": "fail"
         },
         "silhouette": {
-          "note": "not started",
+          "note": "not judged: the stage wants three fresh judges and a builder spawns none tonight. Own outline measure at 32 px/m (flat black, feet aligned, the share of the union only one outline covers): 0.54-0.58 from the winch, 0.49-0.70 from the lobber, standing",
           "state": "fail"
         },
         "tells": {
-          "note": "not started",
-          "state": "fail"
+          "state": "pass"
         },
         "ttk_band": {
-          "note": "not started",
+          "note": "no type rows: every weapon type costs it the same. Left alone on purpose",
           "state": "fail"
         }
       },
@@ -714,58 +713,57 @@
       "id": "winch",
       "stages": {
         "audio": {
-          "note": "not started",
+          "note": "plays cues of its own, foe_winch_throw and foe_winch_punch (audio_cues.json: existing samples at their own pitch, heard by nobody yet); this stage's judge reads round cues in StageAudio.shot_cue and a melee blow is no round",
           "state": "fail"
         },
         "behaviour": {
-          "note": "not started",
+          "note": "its movement is its own brain, not a FoeSigRow, so the table judge has no `signature` to read: it holds 7 m and stands behind the wave's melee line (NewFoeGround.behind_line); behind the line on 69 % of the ticks it had one (60 flag-on runs of 20 seeds, docs/night/2026-12-12/n39-foes/JOURNAL.md)",
           "state": "fail"
         },
         "data": {
           "state": "pass"
         },
         "deaths_by_type": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "dots": {
-          "note": "not started",
+          "note": "not judged: no fresh judges tonight; no dot clips cut",
           "state": "fail"
         },
         "facings": {
-          "note": "not started",
+          "note": "five drawn facings mirrored to eight on its one card; one pitch (about 55), so not the two-pitch audit this stage asks for",
           "state": "fail"
         },
         "fatality": {
-          "note": "not started",
+          "note": "no kill drawn or tuned for it; it dies the robot type deaths (parts, oil, a wreck) and sparks under --impact",
           "state": "fail"
         },
         "feet_scale": {
-          "note": "not started",
+          "note": "own measure on the card at 32 px/m, not cast_feet.py (one pitch, no run): soles planted within 0.37 px over stand and both walk cells, the walk's body jump at most 7.2 px, standing 69-73 px for 2.2 m",
           "state": "fail"
         },
         "hit_react": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "react_matrix": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "sheets": {
-          "note": "not started",
+          "note": "draws one card of 5 facings x 8 poses of its own (project/features/combat/foes/art/winch.png, NewFoeCard), not a cast_cards row: one pitch, no run, no fall cell (it dies the robot type deaths)",
           "state": "fail"
         },
         "silhouette": {
-          "note": "not started",
+          "note": "not judged: the stage wants three fresh judges and a builder spawns none tonight. Own outline measure at 32 px/m (flat black, feet aligned, the share of the union only one outline covers): 0.54-0.58 from the pouncer, 0.53-0.57 from the lobber, standing",
           "state": "fail"
         },
         "tells": {
-          "note": "not started",
-          "state": "fail"
+          "state": "pass"
         },
         "ttk_band": {
-          "note": "not started",
+          "note": "no type rows: every weapon type costs it the same. Left alone on purpose (the night's doctrine: no hp / damage / TTK tuning)",
           "state": "fail"
         }
       },
@@ -774,6 +772,67 @@
     {
       "art": "lobber",
       "id": "lobber",
+      "stages": {
+        "audio": {
+          "note": "plays cues of its own, foe_lob and foe_lob_swat (existing samples at their own pitch, heard by nobody yet); the stage's judge reads round cues only",
+          "state": "fail"
+        },
+        "behaviour": {
+          "note": "its movement is its own brain, not a FoeSigRow: holds 9 m without needing sight and takes a prop that hides it when one is in range (NewFoeGround.den_box; out of sight on 16-36 % of its ticks in the lab); no enemies.json `signature`",
+          "state": "fail"
+        },
+        "data": {
+          "state": "pass"
+        },
+        "deaths_by_type": {
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
+          "state": "fail"
+        },
+        "dots": {
+          "note": "not judged: no fresh judges tonight; no dot clips cut",
+          "state": "fail"
+        },
+        "facings": {
+          "note": "five drawn facings mirrored to eight on its one card; one pitch",
+          "state": "fail"
+        },
+        "fatality": {
+          "note": "no kill drawn or tuned for it; it dies the robot type deaths, or by its own canister batted back",
+          "state": "fail"
+        },
+        "feet_scale": {
+          "note": "own measure on the card at 32 px/m, not cast_feet.py: soles planted; the walk's body jump 2.6-3.7 px, but 22 px in the up-right facing (the sling arm swings across): over the 12 px bar",
+          "state": "fail"
+        },
+        "hit_react": {
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
+          "state": "fail"
+        },
+        "react_matrix": {
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
+          "state": "fail"
+        },
+        "sheets": {
+          "note": "draws one card of 5 facings x 8 poses of its own (project/features/combat/foes/art/lobber.png), not a cast_cards row",
+          "state": "fail"
+        },
+        "silhouette": {
+          "note": "not judged: the stage wants three fresh judges and a builder spawns none tonight. Own outline measure at 32 px/m (flat black, feet aligned, the share of the union only one outline covers): 0.49-0.70 from the pouncer, 0.53-0.57 from the winch, standing",
+          "state": "fail"
+        },
+        "tells": {
+          "state": "pass"
+        },
+        "ttk_band": {
+          "note": "no type rows; left alone on purpose",
+          "state": "fail"
+        }
+      },
+      "status": "in_pipeline"
+    },
+    {
+      "art": "snapper",
+      "id": "snapper",
       "stages": {
         "audio": {
           "note": "not started",
@@ -787,7 +846,7 @@
           "state": "pass"
         },
         "deaths_by_type": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "dots": {
@@ -807,11 +866,11 @@
           "state": "fail"
         },
         "hit_react": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "react_matrix": {
-          "note": "not started",
+          "note": "react matrix captured for all 14 weapons on the four new kinds (evidence/n39/foes/matrix, 64 px/m, 56 cells, hit and death strips; round 2's stop at the electro baton was the matrix priming only shield_robot and sentry_turret: a machine's first baton contact overloads, the second kills). Not scored: the stage wants every cell scored 0-3 by eye by a fresh judge, and a builder does not score its own kind. By eye on the sheet: every weapon's hit flashes and moves the body, every death is the robot type death of its weapon",
           "state": "fail"
         },
         "sheets": {
@@ -823,8 +882,7 @@
           "state": "fail"
         },
         "tells": {
-          "note": "not started",
-          "state": "fail"
+          "state": "pass"
         },
         "ttk_band": {
           "note": "not started",

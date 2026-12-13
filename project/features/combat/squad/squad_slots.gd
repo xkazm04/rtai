@@ -108,7 +108,7 @@ func waypoint(e: EnemyAgent, pit: EnemyPit) -> Vector2:
 ## A member that goes where its slot is: it strafes (no signature of its own), or its signature
 ## asks the slots (the thug's waiting circle, the contractor's shift). The planted, walled,
 ## paired and mounted kinds keep their own ground and take no slot from the others; nor do the
-## n39 kinds (pouncer, winch, lobber), whose own brains move them.
+## n39 kinds whose own brains move them (all but the pouncer).
 static func steerable(e: EnemyAgent, roster: EnemyRoster) -> bool:
 	return steers(e.arch, roster)
 
@@ -116,8 +116,8 @@ static func steerable(e: EnemyAgent, roster: EnemyRoster) -> bool:
 static func steers(a: EnemyRoster.Archetype, roster: EnemyRoster) -> bool:
 	if a.speed_mps <= 0.0 or a.id == &"shield_robot" or a.weapon.id in OWN_GROUND:
 		return false
-	if NewFoes.is_kind(a.id):
-		return false
+	if NewFoes.is_kind(a.id):  # n39 foes: only the pouncer walks to a slot
+		return NewFoes.takes_slot(a.id)
 	if a.sig == null or not FoeSig.on(roster, a.id):
 		return true
 	return a.sig.kind == &"charge" or a.sig.kind == &"shift"

@@ -8,6 +8,8 @@ const SCHEMA: String = "gtai.new_foes/1"
 static var _shipped: NewFoeTable = null
 
 var rows: Dictionary[StringName, Row] = {}
+## What the kinds share: the gap between their blows and the pouncers' pair (NewFoePace).
+var pace: Row = Row.new()
 var errors: Array[String] = []
 
 
@@ -37,6 +39,9 @@ static func from_table(t: DataTable) -> NewFoeTable:
 		for key: String in raw:
 			kind.values[key] = t.num(raw, key)
 		out.rows[id] = kind
+	var shared: Dictionary = t.object(t.raw, "pace")
+	for key: String in shared:
+		out.pace.values[key] = t.num(shared, key)
 	out.errors = t.errors()
 	if not out.errors.is_empty():
 		Log.error("new_foes", str(out.errors))

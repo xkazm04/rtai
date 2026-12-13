@@ -1,11 +1,15 @@
 extends "res://dev/gauntlet/gauntlet.gd"
 ## n39 foes: the new kinds on the real gauntlet street, alone or mixed, against a scripted Rivet.
 ##   node tools/dev/run.mjs foe_lab --lab=pouncer --answer=dodge --seed=3
-##   --lab=pouncer|pouncers|winch|lobber|mixed (FoeLabComposer.LABS) or wave (the game's own
-##     waves; add --new-foes=on and --lab-wave=<n> to stop after that wave)
-##   --answer=ignore|dodge|roll|guard|parry (FoeLabPilot; parry needs --stance=on)
+##   --lab=pouncer|pouncers|winch|lobber|snapper|snapper_pair|mixed (FoeLabComposer.LABS) or wave
+##     (the game's own waves; add --new-foes=on and --lab-wave=<n> to stop after that wave)
+##   --answer=ignore|dodge|roll|guard|parry (FoeLabPilot; parry needs --stance=on), bot (the
+##     game's own bot, which reads none of their tells), reader | reader-parry (that bot with a
+##     person's late eyes for the tells: FoeReaderPilot), reader-reflex (that reader, but he rolls
+##     near an armed snapper as near anything else)
 ##   --fire=always|punish|never (punish: he only attacks a new kind that is open)
 ##   --lab-s=<seconds> the run's length from the first new kind's spawn (default 40)
+##   --lab-from=<wave> (with --lab=wave) starts a take with that wave; --lab-trace logs positions
 ##   windowed, with --frames-out=<abs dir>: writes --lab-s seconds of 1920x1080 jpg frames at
 ##     --zoom-ppm=<32|48|64> following the nearest new kind (--pick-view is required for a take).
 ## Ends with one `foe-lab: {json}` tally line (FoeLabTally.row).
@@ -26,15 +30,19 @@ const KNOWN: PackedStringArray = [
 	"--zoom-ppm",
 	"--fire",
 	"--lab-trace",
+	"--lab-from",
 ]
 const OWN_FIRST: int = 8
 const FRAME: Vector2i = Vector2i(1920, 1080)
-const ANSWERS: PackedStringArray = ["ignore", "dodge", "roll", "guard", "parry", "bot"]
+const ANSWERS: PackedStringArray = [
+	"ignore", "dodge", "roll", "guard", "parry", "bot", "reader", "reader-parry", "reader-reflex"
+]
 
 var _lab: String = "pouncer"
 var _answer: String = "ignore"
 var _ticks: int = 40 * SimClock.TICK_RATE
 var _lab_wave: int = 0
+var _from: int = 0
 var _frames_out: String = ""
 var _fire: String = "always"
 var _tracing: bool = false
@@ -53,6 +61,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	_answer = args.text("--answer", "ignore")
 	_ticks = roundi(args.text("--lab-s", "40").to_float() * SimClock.TICK_RATE)
 	_lab_wave = args.text("--lab-wave", "0").to_int()
+	_from = args.text("--lab-from", "0").to_int()
 	_frames_out = args.text("--frames-out")
 	_fire = args.text("--fire", "always")
 	_tracing = args.has("--lab-trace")
@@ -67,6 +76,8 @@ func _invalid_arg(args: ArenaArgs) -> String:
 func _bot() -> GauntletPilot:
 	if _answer == "bot":
 		return super._bot()
+	if _answer.begins_with("reader"):  # the game's bot with a person's late eyes for the tells
+		return FoeReaderPilot.over(super._bot(), _answer)
 	var scripted: FoeLabPilot = FoeLabPilot.new()
 	scripted.answer = _answer
 	scripted.fire = _fire
@@ -91,7 +102,6 @@ func _run_headless() -> void:
 	get_tree().quit(0)
 
 
-## --lab-trace: once a second, where Rivet and every new kind stand and what the kind is doing.
 func _trace() -> void:
 	if not _tracing or session.tick() % SimClock.TICK_RATE != 0:
 		return
@@ -117,7 +127,7 @@ func _over() -> bool:
 
 func _open_view(film: bool) -> void:
 	_swap_roster()
-	while _tally.first_tick < 0 and not waves.done and session.tick() < RUN_TICKS:
+	while not _started() and not waves.done and session.tick() < RUN_TICKS:
 		session.step()
 		_tally.observe(session.stage.arena)
 	super._open_view(film)
@@ -126,6 +136,10 @@ func _open_view(film: bool) -> void:
 	get_window().size = FRAME
 	@warning_ignore("return_value_discarded")
 	RenderingServer.frame_post_draw.connect(_on_drawn)
+
+
+func _started() -> bool:
+	return run.wave >= _from if _from > 0 else _tally.first_tick >= 0
 
 
 func _physics_process(_delta: float) -> void:
@@ -178,4 +192,7 @@ func _report() -> void:
 	var row: Dictionary = _tally.row(_lab, _answer, session.stage.arena.rivet)
 	row["seed"] = run.seed
 	row["frames"] = _written
+	row["wave"] = run.wave
+	if pilot is FoeReaderPilot:
+		row["reader"] = (pilot as FoeReaderPilot).stats
 	Log.info("foe-lab", JSON.stringify(row))

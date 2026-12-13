@@ -36,10 +36,11 @@ func _cop(pit: EnemyPit, at: Vector2) -> EnemyAgent:
 	return e
 
 
-func test_the_new_kinds_take_no_slot() -> void:
+func test_only_the_new_kinds_that_ask_for_a_slot_take_one() -> void:
 	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
 	for id: StringName in NewFoes.KINDS:
-		assert_false(SquadSlots.steers(roster.archetype(id), roster), String(id))
+		var a: EnemyRoster.Archetype = roster.archetype(id)
+		assert_eq(SquadSlots.steers(a, roster), NewFoes.takes_slot(id), String(id))
 	assert_true(SquadSlots.steers(roster.archetype(&"patrol_cop"), roster))
 
 

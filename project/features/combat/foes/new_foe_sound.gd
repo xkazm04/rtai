@@ -1,13 +1,18 @@
 class_name NewFoeSound
 extends RefCounted
-## The strike sounds of the n39 street kinds, from cues the cast already has (no new audio
-## tonight): the pouncer's launch and rake take the claw's swipe, the winch's throw the catcher
-## pole's cue and its punch the shield slab's. StageAudio asks once a tick per living kind.
+## The strike sounds of the n39 street kinds: cues of their own in audio_cues.json, each an
+## existing sample at its own pitch (no new recordings: a spring let go for the leap, the
+## nailgun's air shot dropped low for the hook leaving the tube, the kill punch dropped for the
+## piston fist, flexing sheet metal for the sling arm). StageAudio asks once a tick per kind.
 
-const LEAP: StringName = &"foe_claw"
-const RAKE: StringName = &"foe_claw"
-const THROW: StringName = &"foe_warden"
-const PUNCH: StringName = &"foe_shield"
+const LEAP: StringName = &"foe_pounce"
+const RAKE: StringName = &"foe_pounce_rake"
+const THROW: StringName = &"foe_winch_throw"
+const PUNCH: StringName = &"foe_winch_punch"
+const LOB: StringName = &"foe_lob"
+const SWAT: StringName = &"foe_lob_swat"
+const SNAP: StringName = &"foe_snap"
+const CATCH: StringName = &"foe_snap_catch"
 
 
 ## The cue of the blow `brain` let go on its agent's shot_tick ("" = none of ours).
@@ -16,8 +21,10 @@ static func cue_for(brain: NewFoeBrain) -> StringName:
 		return LEAP if brain.phase == PouncerBrain.P_LEAP else RAKE
 	if brain is WinchBrain:
 		return THROW if brain.phase == WinchBrain.P_THROW else PUNCH
+	if brain is SnapperBrain:
+		return CATCH if brain.phase == SnapperBrain.P_CATCH else SNAP
 	if brain is LobberBrain:
-		return THROW if brain.struck_pose == NewFoeBrain.STRIKE_A else PUNCH
+		return LOB if brain.struck_pose == NewFoeBrain.STRIKE_A else SWAT
 	return &""
 
 

@@ -3,20 +3,17 @@ extends NewFoeBrain
 ## The winch asks: where are you standing? It winds the hook arm back (the tell; locked for the
 ## last lock_s), throws along the locked line and reels a caught Rivet in to a piston punch. He
 ## answers by rolling the throw, parrying the hook, hitting the robot to cut the cable, or
-## parrying the punch on arrival. A raised guard does not stop the hook (it takes the arm) nor the
-## punch that follows a reel, a
-## missed hook leaves the winch reeling its cable in, and a rush meets the punch.
+## parrying the punch on arrival. A raised guard stops neither the hook nor the punch after a
+## reel; a missed hook leaves it reeling in. It stands behind a melee line (NewFoeGround).
 
 const P_WINDUP: int = 10
 const P_THROW: int = 11
 const P_REEL: int = 12
 const P_RETRACT: int = 13
 const P_PUNCH: int = 14
-## Metres ahead of the body the hook leaves the arm.
-const HAND_M: float = 0.7
+const HAND_M: float = 0.7  # metres ahead of the body the hook leaves the arm
 ## Ticks at the end of the punch's wind-up with the aim locked.
 const PUNCH_LOCK: int = 8
-
 ## The hook's head in metres while `hook_out` (the cable view draws from the arm to here).
 var hook_at: Vector2 = Vector2.ZERO
 var hook_out: bool = false
@@ -53,15 +50,26 @@ func interrupt(tick: int, h: Fighter, mind: SquadMind) -> void:
 
 func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
-	roam(mind, h, arena, map, row.num("ring_m"))
+	var pit: EnemyPit = arena.squad_ai.pit
+	var spot: Vector2 = NewFoeGround.behind_line(e, pit, row)  # the reel drags him into the line
+	if NewFoePace.faces(self, mind, h, arena, row.num("punch_m")):
+		pass
+	elif spot.is_finite():
+		walk(mind, h, arena, map, NewFoeGround.to_spot(e, pit, spot))
+	else:
+		roam(mind, h, arena, map, row.num("ring_m"))
 	if not e.sees or not arena.rivet.alive():
 		return
 	var dist: float = h.pos.distance_to(arena.rivet.pos)
-	if dist <= row.num("punch_m"):
+	if NewFoePace.close_ready(self, e, arena.tick, dist <= row.num("punch_m")):
 		_rear_back(row.ticks("punch_tell_s"), mind, h, arena)
 		_hauled = false
 	elif arena.tick >= cooldown_until and e.token:
-		if dist >= row.num("throw_min_m") and dist <= row.num("throw_max_m"):
+		var eta: int = (
+			row.ticks("windup_s") + ceili(dist / (row.num("hook_mps") * SimClock.TICK_DT))
+		)
+		var in_range: bool = dist >= row.num("throw_min_m") and dist <= row.num("throw_max_m")
+		if in_range and book(arena, h, eta):
 			wind_up(P_WINDUP, row.ticks("windup_s"), mind, h, arena)
 			pose = TELL_A
 			arena.announce_tell(e.arch.weapon.id)
@@ -77,8 +85,9 @@ func _windup(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 	var e: EnemyAgent = mind.agent
 	if winding(TELL_A, row.ticks("lock_s"), mind, h, arena):
 		return
-	var flight: float = row.num("hook_reach_m") / (row.num("hook_mps") * SimClock.TICK_DT)
-	begin(P_THROW, arena.tick, ceili(flight))
+	var step_m: float = row.num("hook_mps") * SimClock.TICK_DT
+	begin(P_THROW, arena.tick, ceili(row.num("hook_reach_m") / step_m))
+	lands_at = arena.tick + ceili((h.pos.distance_to(arena.rivet.pos) - HAND_M) / step_m)
 	hook_at = h.pos + aim * HAND_M
 	hook_out = true
 	latched = false
@@ -176,7 +185,7 @@ func _punch(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 	var to: Vector2 = arena.rivet.pos - h.pos
 	var parried: bool = false
 	if w.strikes(aim, to, arena.rivet.radius_m) and map.sight_line(h.pos, arena.rivet.pos):
-		var amount: float = e.arch.production_damage
+		var amount: float = e.arch.production_damage if _hauled else row.num("punch_damage")
 		var got: NewFoeStrike.Result = (
 			NewFoeStrike.land_past_guard(e, arena, map, w, amount)
 			if _hauled

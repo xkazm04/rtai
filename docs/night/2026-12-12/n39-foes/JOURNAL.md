@@ -241,3 +241,415 @@ The game's bot, 6 waves, flag off -> on at `b2a61b2e7`: seed 1 138 -> 100 hp; se
 
 `run_unit.mjs --changed=main` after the fix (`b2a61b2e7`): 2265 passed, 0 failed. Masters were filmed one commit before the
 fix; the contact sheets I looked at show no frozen kind. Not re-filmed after it.
+
+# Round 2
+
+## R2 cycle 1 (01:25 - 02:15): the kinds next to the other nine lanes
+
+Ran and filmed the gauntlet and the mixed lab under `--n39=on --stance=on` (32 and 48 px/m).
+
+**What holds.** The impact layer treats the kinds as the robots they are (`HitSpray.robot` asks
+`machine`): a round on a pouncer throws the flare and the spark fan, the kill is the robot type
+death with plating left on the ground. The souls' fear leaves them alone (`SoulDread.fears`
+skips machines) and a soul answer after a perfect parry lands on a pouncer and kills it like any
+foe (seen at 4.2 s in the parry take: Tonnage's stamp under Rivet, the pouncer in pieces). Rivet's
+parry beat plays on their blows: they go through `FoeAttacks.strike_hit`, so `duel.parried` fires.
+
+**What broke, verified in code, and the fix.**
+1. *The squad's slots and my brains did fight over a body.* `SquadSlots.steerable` is true for
+   every kind without a signature, so all three were given a bearing round Rivet that none of
+   them walked to: a place on the circle taken from a cop. Now only the pouncer takes a slot and
+   walks to it (`pit.tactics.strafe`); the winch and the lobber are left out (one hook line in
+   `squad_slots.gd`).
+2. *Under `--stance` a blow costs three times its row* (`stance.json blow_k` 3 for every
+   parryable blow: the lab's rule that a blow he fails to read hurts). Round 1 measured without
+   it. A pounce is 18 hp and the punch 24 of his 100. The game's bot, which reads none of the
+   tells, died in the mixed lab in 12 s (haul punch 48, swat 21, pounce 18 of the 100) and in
+   wave 3 of the gauntlet at seed 3 (with `--new-foes=off` it clears 5 waves for 116 hp). Not
+   tuned tonight: the rows keep their ratio to the cast (claw 3.6, baton 2.4 before the factor);
+   whether it is fair is item 3's question (a bot that answers late).
+3. *Two blows could arrive on the same tick* (two pouncers on one token each). `NewFoePace`: no
+   two first attacks are due inside 0.65 s of each other; a pouncer with a mate circles away
+   from it and holds its leap until the two stand 1 rad apart (2.5 s at most).
+4. The lab pilot watched only the nearest new kind; it now answers the blow that is due first.
+   The tally says who hurt him (`by`: hp per weapon id).
+
+**Lab, pair of pouncers, seed 3, `--n39=on --stance=on`, 40 s** (hits of leaps):
+
+| answer | before the pace (0.45 s gap, pilot on the nearest) | now (0.65 s, pilot on the most urgent) |
+|---|---|---|
+| ignores | dead at 14 s (6 of 6) | not rerun |
+| holds the guard up | dead at 30 s (6 of 14) | dead at 31 s (6 of 14) |
+| sidesteps the lock | 6 of 13, 108 hp | 1 of 12, 18 hp, 5 kills |
+| rolls | 5 of 12, 90 hp | 1 of 12, 18 hp, 5 kills |
+| parries | 0 of 7, 6 kills | 0 of 7, 6 kills |
+
+## R2 cycle 2 (02:00 - 02:15): the paint
+
+The director's decision: brighten the cards. Measured the three bodies first: all warm (hue
+15-60), saturation about 0.35, the winch's median value 0.28. `tools/art/new_foe_grade.py`
+re-paints the warm body plates only (ink lines, steel and shapes untouched): **pouncer white,
+winch yellow, lobber green**. Looked at the cells (the first green was neon and took the
+canisters and the arm: narrowed to the saturated plates and toned down) and at a 32 px/m take
+under `--n39=on` (`c2_paint_32`): each kind is told from the blue cops, from copper Rivet and
+from the other two at a glance. The first take showed no change at all: a game run does not
+re-import a changed png; `godot --headless --import` first. The unpainted round-1 cards are in
+`gtai-masters/n39/foes/art/`.
+
+## R2 cycle 3 (02:15 - 02:45): a place in the wave, and ground of their own
+
+**Verified first.** `NewFoeWaves.mix` replaced the composer's last picks whatever they were, so a
+winch could arrive in a wave of pistols only (nothing to be dragged into) and a lone pouncer was
+one more body. Both brains took any ground: the winch strafed its ring, the lobber stopped
+wherever it lost sight of Rivet.
+
+**Built.**
+- *Waves* (`new_foe_waves.gd`): pouncers come as a pair (wave 2); the winch (wave 3) takes a
+  gunman's place, keeps the batons and turns gunmen into riot cops until the wave has 2 melee
+  members; the lobber (wave 4) takes a melee member's place and keeps 3 shooters. From wave 6 two
+  units come together in turn, from wave 9 all three, a second pair from wave 12, 6 bodies at
+  most. A boss wave is left alone (round 1 put two kinds beside Torque in wave 5).
+- *The winch's ground* (`NewFoeGround.behind_line`): behind the melee members still walking at
+  Rivet, on their bearing, so the reel drags him into the batons. Alone it holds its ring as
+  before. It is slow (1.8 m/s): it keeps a place behind a line it arrived with, it does not
+  race round the street to one.
+- *The lobber's den* (`NewFoeGround.den_box`): the nearest prop that hides it from Rivet inside
+  its range; it shuffles round the prop as he moves and lobs over it. Cover is no answer to it
+  and a gun is no answer to it: he has to walk round. No prop in range: its ring as before.
+- *Pace* (cycle 1) is what keeps the three fair together.
+
+Tests: `test_new_foe_ground` (4), `test_new_foe_seams` (5), the wave tests in `test_new_foes`
+(pairs, a line for every winch, gunmen for every lobber on 3 seeds x 13 waves, boss rosters
+untouched). 55 tests of the new kinds pass.
+
+First look at the result (seed 3, the game's bot, `--n39=on --stance=on`): it clears waves 1-4
+(before: dead in wave 3) for 104 hp, 36 of it two pounces. One seed: the 20-seed batch is next.
+
+## R2 cycle 4 (02:45 - ): a bot that answers late, like a person
+
+Round 1's one-line attempt made the game's bot roll on the wind-up, before the lock, and play
+worse. `FoeReaderPilot` wraps the game's bot instead: it plays as that bot plays and lays an
+answer over its input only when a cue a player can see has shown (`FoeReaderCue`: the lock of a
+leap or a hook, a canister leaving the scoop, a close blow's wind-up, the hook biting). It reacts
+10-20 ticks after the cue (0.17-0.33 s), misses 15 % of cues outright, steps off the line
+keeping the side it was already moving to, rolls when the blow is under 9 ticks away, walks off
+a landing spot, rolls out of a reel. `reader-parry` raises the guard about 4 ticks before the
+blow, 5 early or late (so some are plain blocks and some land). The brains now refine `lands_at`
+at the launch (the leap's and the hook's real length), so the parry bot times the blow a player
+sees, not the one booked at the wind-up.
+`tools/film/foe_lab_batch.mjs` runs the waves on many seeds (off | ignore | reader | parry),
+one run at a time, resumable.
+
+**First nine runs of the batch (seeds 1-3) named the worst thing.** The winch's wave killed the
+bot on seeds 2 and 3, with and without the reader: 85-94 hp of the 100 went to `haul_punch` with
+0-1 hooks thrown. It was the rush punch, not the reel: under `--stance` the bot walks up to an
+8 hp robot to hit it and the punch costs 8 x 3 = 24 a time. The pouncer's rake and the lobber's
+swat cost 3.6; the winch's close answer was the outlier (round 1 set one figure for both of its
+punches). Now the rush punch is `punch_damage` 3.6 and pushes him 1.6 m off, the punch after a
+reel keeps the full 8. The batch was stopped and restarted on that build; the nine old rows are
+kept as `build/n39/r2/batch_before_punch.jsonl`.
+
+Reader, mixed lab, seed 3, 40 s, `--n39=on --stance=on` (before the punch change): the game's
+bot dead at 10.2 s; the reader alive with 4 kills (19 cues seen, 13 answered, 4 missed); the
+parry reader alive with 7 kills (27 seen, 18 answered).
+
+Kills pay the kinds' own tier under the flag (`NewFoeWaves.score`: pouncer 2, winch 3, lobber 3;
+they paid as tier 1 because the composer's tier map does not hold them).
+
+Outline check of the three cards at 32 px/m (flat black, feet aligned; the share of the union
+only one outline covers): standing 0.49-0.70 between any two kinds, in the first tell 0.54-0.72;
+a kind's own tell changes 1565-1804 px against its standing cell. My own measure, not the
+register's judges.
+
+**Second partial batch (21 runs, seeds 1-7, after the punch's cost) named the next thing.** Still
+3 of 7 dead in the winch's wave: seed 2, nine rush punches in a row and not one hook. Verified in
+the brain: the close answer wound up on the tick Rivet came into reach and again on the tick its
+recovery ended (no beat, no cooldown): a 1.3 s loop, where the robot thug waits 0.6 s and then
+tells for 0.8. `NewFoePace.close_ready` / `faces`: the three kinds' close answers now wait the
+kind's own reaction beat, planted and facing him, and the beat starts over after every attack
+(tell 0.5, blow, recovery 0.8, beat 0.6). First try of it broke six tests, rightly: during the
+beat the kind walked off to its ring and never answered at all; it has to stand. The 21 rows are
+kept as `build/n39/r2/batch_before_close_beat.jsonl`; the batch runs again on this build.
+
+## R2 cycle 5 (03:00 - 03:35): the batch says the leap is not answerable by a late person; fixed
+
+First full batch (20 seeds, waves 1-6, `--n39=on --stance=on`, the game's average bot;
+`build/n39/r2/batch_final_lock022.jsonl`):
+
+| config | survived | died in wave | hp lost median | hp to the new kinds (mean) |
+|---|---|---|---|---|
+| off (`--new-foes=off`) | 10 of 20 | w3 1, w4 1, w5 8 | 136 | 0 |
+| ignore (the game's bot) | 12 | w3 2, w4 1, w5 4, w6 1 | 177 | 68 |
+| reader (answers late) | 13 | w3 3, w5 3, w6 1 | 163 | 45 |
+
+Two things in it. (1) The kinds make a run cost about 40 hp more over six waves and do not make
+it deadlier: more runs survive with them on (the boss wave kills fewer; my guess, not measured,
+is the purse: their kills pay tier 2 and 3 now). (2) Answering barely helped against the
+pouncer: 28.8 hp a run against 31.5 for ignoring it, while the haul punch halved (21.7 -> 11.7).
+
+Traced one seed tick by tick (a temporary log in the reader, removed). Two causes: his walk
+takes about 10 ticks to turn and 13 more to clear the line, and the lock gave 13 before the
+leap; and the reader's panic roll never fired, because the leap's arrival tick was booked at the
+wind-up and went stale when he closed in (it said 29 ticks, the blow came in 7). Fixed both
+sides: the lock is 0.34 s, the brain keeps `lands_at` true through the crouch, the reader rolls
+when under 20 ticks are left. Pair against the reader, 4 seeds, hits of cues: 20 of 37 ->
+12 of 32 (lock alone) -> 6 of 36; the 4 cues it missed outright are most of what still lands.
+The batch runs again with these (ignore, reader, and the parry reader).
+
+Where they stood over the 40 flag-on runs of that batch: the winch behind its melee line on 65 %
+of the ticks it had one; the lobber out of Rivet's sight on 36 % of its ticks (it walks to its
+prop at 1.6 m/s and the street does not always have one in range).
+
+## R2 cycle 6 (03:35 - 03:55): the mixed waves on 20 seeds, final build
+
+`node tools/film/foe_lab_batch.mjs --out=build/n39/r2/batch_d.jsonl --seeds=1-20 --waves=6
+--configs=off,ignore,reader,parry` (waves 1-6, `--n39=on --stance=on --bot=average`, greedy
+picks; 80 runs, 0 script errors; rows kept in `gtai-masters/n39/foes/r2_waves_20_seeds.jsonl`):
+
+| config | survived | died in wave | hp lost median (mean) | hp to the new kinds (mean) | cues seen / answered / missed |
+|---|---|---|---|---|---|
+| off (`--new-foes=off`) | 10 of 20 | w3 1, w4 1, w5 8 | 136 (144) | 0 | - |
+| ignore (the game's bot) | 10 | w3 5, w5 3, w6 2 | 149 (172) | 52 | - |
+| reader (answers late) | 16 | w2 1, w3 3 | 128 (138) | 29 | 333 / 270 / 40 |
+| parry reader | 9 | w3 4, w4 1, w5 4, w6 2 | 151 (163) | 26 | 277 / 206 / 43 |
+
+Per seed: the reader loses less hp to the new kinds than the ignoring bot on 16 seeds of 20
+(median 28 hp less) and less hp in all on 14 of 20. Flag on against off for the bot that ignores
+them: more hp lost on 12 seeds of 20 (median +27), the same 10 survivors, but the deaths move
+from the boss wave to wave 3. By weapon (hp a run, ignore -> reader): pounce 20.7 -> 12.6, the
+haul punch 22.0 -> 6.1, the canister 7.4 -> 3.5; the hook itself costs no hp.
+
+**What it says.** There is a direction now: answering the tells pays (16 survivors against 10),
+which the three-seed runs of round 1 could not show. The winch's wave is the dangerous one for
+a player who ignores it: 5 of 20 die in wave 3 (1 of 20 with the kinds off), and in those runs
+the hp went to the batons he was dragged into (50-94) and to rush punches, not to the hook. The
+parry reader takes as little from the kinds as the dodge reader but survives no better than the
+bot: its guard is up for 6-11 ticks around every cue with the wave's rounds still coming, and
+nine of its deaths are in waves where the kinds played no part. I did not chase that further.
+The winch stood behind its melee line on 69 % of the ticks it had one; the lobber was out of
+Rivet's sight on 35 % of its ticks.
+
+## Design note for a fourth kind (written 03:55, built only after items 1-4 are filmed)
+
+**The question still missing.** The three kinds ask "are you watching me", "where are you
+standing", "are you standing still". All three are answered by a roll: it passes through the
+leap, lets the hook through, clears the canister's landing. With the late reader the roll is in
+fact the answer a person falls back on (it fires whenever a blow is under a third of a second
+away). Nothing in the street makes the roll a decision.
+
+**Weighed.** (a) A guard for another kind (a robot that stands in front of the lobber and takes
+his rounds): the shield robot already stands in front of the guns, and it asks nothing of the
+player's hands. (b) A long sweep that outlasts the roll's 13 safe ticks: a floor-time trick, and
+it teaches "roll later", not "do not roll". (c) A trap that follows a roll and bites as it ends.
+
+**Chosen: the snapper** (c). A tall stilt-legged robot whose head is a bear-trap jaw on a crane
+neck; matte black with bone-white teeth (the dark one beside white, yellow and green). It
+stands close (4.5 m) with the jaw held open: armed, and the open jaw is the standing tell.
+- Its strike is told (the neck coils back for 0.75 s, the aim locked for the last 0.3 s): step
+  off the line or parry it. A raised guard is strained, not held.
+- While armed it watches. A roll begun inside 5.5 m of it, for any reason, is followed by the
+  jaw and bitten on the first tick the roll's safe frames end; a roll through its own strike
+  turns the strike into that. So its strike is the bait and the reflex roll is the one wrong
+  answer; beside pouncers it turns "roll the leap" into "step off the leap or parry it".
+- A bite costs what a rake costs and holds him where he stands for 0.7 s (a hit on the snapper
+  or a roll lets go): the price is being pinned among the others.
+- After every snap, hit or miss, the jaw hangs shut while it cranks its spring (1.4 s): disarmed
+  and planted. That is when rolling is free and when to kill it (5 hp, no close answer of its
+  own: walk up to it, do not roll up to it).
+The neck's reach is drawn as struts by code, like the winch's cable; the body and its eight
+poses are a generated card (2 sheets; a third replaced the attack sheet, whose front and back
+bands had turned the figure sideways). Rejected: a floor marker for its watch range (the body
+tells: jaw open or shut), more damage for the bite.
+
+## R2 cycle 7 (03:55 - 04:25): the takes, and two things they showed
+
+Twelve takes filmed on `1cbeef17c` (all `--n39=on --stance=on`, seed 3), looked at as contact
+sheets: the pair (two white pouncers from two sides, the fold with the glint, robot deaths with
+sparks and plating), the winch with its line (yellow, unmistakable at 32 px/m; Rivet reeled into
+two riot cops, 98 hp gone in 12 s when he ignores it), wave 3 off | on at one seed (the winch is
+the one yellow body in a dozen blue ones).
+
+1. **The lobber's den did not exist in the game.** The den take showed it standing in the open:
+   hidden on 0 of 788 ticks. Verified: the gauntlet's `pit.cover` is empty (the street's props
+   live in the route map), and my unit test had filled `pit.cover` by hand, so it tested my
+   assumption and not the game. (The 35 % "out of sight" of the batch was props getting in the
+   way by chance.) `NewFoeGround.props` now reads the route map's raw faces near the lobber, a
+   prop's size only, and hands the read back to the squad's cover-search count; the test builds
+   its box into the map. Measured after it: out of sight on 36 %, 0.4 % and 10 % of its ticks in
+   three lab runs, 16 % in its wave at seed 1. It takes a prop when Rivet is busy elsewhere and
+   cannot when he hunts it (the spot swings round the prop faster than 1.6 m/s can follow).
+   Kept, as a small thing: it is not the lobber's main trait.
+2. **The reader ate close blows** (7 of 10 swats in one run): stepping out of a 0.45 s tell at
+   arm's length is not what a person does. It now gets its guard up for a close blow (a block,
+   sometimes a parry): 1 of 4 swats landed in the same lab.
+Both change what the 20-seed batch measured for the flag-on rows; it is rerun at the end.
+
+## R2 cycle 8 (04:20 - 04:40): the register's stages, as far as they go
+
+**Tell stills: pass for all three kinds** (2 of 14 stages each now). `node tools/dev/run.mjs
+foe_tell_stills --windowed --out=<abs dir>` runs the n33 tell studio on the six attacks. Three
+things stood between the studio and the kinds, none of them in the kinds: the studio reads a
+cell only off the cast's view sheets (a plate subclass reads their card), a parked wave held
+the squad's attack tokens (each kind stands alone), and the studio holds a melee kind's first
+swing by a cooldown that the cast's swing counts down and my brains never read, so no token was
+ever offered (counted down in the studio subclass). First run: every first attack "forced", 0 px.
+Now, mid-tell against idle at 32 px/m (the bar is 300 px and a different cell): winch hook
+3678, punch 4196; pouncer leap 1946, rake 2046; lobber lob 2460, swat 2976. The six rows are
+merged into the stage's evidence file; the plates are `evidence/n39/foes/tells/`.
+
+**React matrix: not passed, and why.** `react_matrix.mjs --kinds=winch,pouncer` captured the claw
+and the chainsaw (the strips are in `evidence/n39/foes/matrix/`: the claw's hit flashes and the
+winch recoils, its death is the robot cut in two; the chainsaw takes the pouncer apart) and
+stopped at the electro baton: no kill after its one press on the winch. Most likely the winch's
+rush punch reaches Rivet first and shoves him out of reach (the two that worked made contact at
+ticks 55-60, the punch lands at 66); not verified further. The stage needs all 14 weapons, so
+hit_react, react_matrix and deaths_by_type stay failed with that note.
+
+**The rest, stated in the rows' notes rather than waived:** behaviour (their movement is their
+own brain, not a FoeSigRow; the winch stood behind its line on 69 % of the ticks it had one),
+sheets and facings (one card, one pitch), fatality (the robot type deaths), audio (cues of their
+own now, but the judge reads round cues), feet (own measure: soles planted, the winch's walk
+jump 7.2 px; the lobber's up-right walk 22 px, over the bar), silhouette and dots (need fresh
+judges; a builder spawns none), ttk band (no type rows, left alone on purpose).
+`register.mjs --check`: 0 issues, 17 waivers (unchanged).
+
+# Round 3 (Opus, finish)
+
+## R3 step 1 (13:05): the cut-off session's tree was the snapper, finished
+
+The tree held 34 uncommitted files: not a refactor and not the paint, but item 5, the fourth
+kind of the 03:55 design note, built almost to the end (round 2's items 1-3 were filmed by then,
+so it was allowed). Read the diff against the note: brain (`snapper_brain.gd`: stalk with the
+jaw armed, a told strike, a catch that follows a roll begun inside `watch_m`, a hold, a
+re-cock), the clamp on lazy tongs drawn by code (`snapper_neck.gd`), its card (2 generated
+sheets kept + 1 rejected, provenance line present, sha matches), rows in `enemies.json` (archetype
+and the `snap` / `snap_catch` weapons), `enemy_register.json`, `stance.json`, `new_foes.json`
+(+ schema), `audio_cues.json` (two cues on existing sounds), `gauntlet.json` roster_exclude,
+the waves (met in wave 6 beside a pair; from wave 7 units in turn of four), the lab
+(`--lab=snapper|snapper_pair`, `--answer=reader-reflex`: a reader who rolls near an armed
+snapper as near anything else; the default reader is wary), two test files (15 tests) and the
+kind counts in three tests. Nothing was missing in the hooks the last words named (NewFoes,
+card, sound, waves, lab, tally, reader are all in the diff). Finished rather than reverted:
+- the batch tool knows the snapper (`reflex` config, `snap` / `snap_catch` counted as the new
+  kinds' blows) and its test says so;
+- two `.uid` files the import had not made (`godot --import`);
+- `run_unit --changed` (it ran the full suite, launch_args is in the diff to main): 7049 passed,
+  0 failed, 2 skipped; the 15 snapper tests among them.
+- lint: 20 of 22 at first; `debt-ratchet` was the lab folder's growth (817 lines; accepted with
+  a reason), `tool-tests` is `tools/lib/snapshot.test.mjs` (tooling lane), red only under the
+  governor env (`GTAI_SNAPSHOT_KEEP_MIN=15` leaks into its expectation; 8 of 8 pass without it).
+Committed as the snapper's landing; filming and the batch next.
+
+## R3 step 2: the snapper's strike could not be stepped by a late person; fixed
+
+First look (snapper_pair lab: one snapper and a pair of pouncers, seed 3, `--n39=on --stance=on`):
+the wary reader (who never rolls by an armed jaw) was hit by 3 of 3 told strikes, and did no
+better than the reflex one. A tick trace (temporary log, removed) named it: the game's bot walks
+*into* the coiled snapper during its 0.75 s tell (5.5 m -> 1.0 m), so at release the jaw starts
+on top of him; and the arrival tick booked at the coil's start stayed stale (the reader was told
+27 ticks left when 1 was). Also, lock 0.3 s + a 22 m/s jaw gave 28 ticks from lock to contact,
+where the pouncer gives about 44 and a late person needs 33-43 to turn and clear a line.
+Fixed, as the pouncer was in round 2:
+- `new_foes.json` snapper: `lock_s` 0.3 -> 0.4, `jaw_mps` 22 -> 15 (lock to contact at 4.5 m:
+  28 -> 39 ticks; the clamp's flight is also easier to see). Timings, not damage.
+- the brain keeps `lands_at` true through the coil (he may walk in), like the pouncer's crouch.
+- the reader sees the coil itself (`FoeReaderCue.COIL`, before the lock) and, after his
+  reaction, stops walking toward that snapper until its strike has come; at the lock he steps
+  off the line as before. Both readers do this; only the roll differs. (Coil cues now count in
+  the reader's seen / answered / missed.)
+Test: `test_a_rivet_who_walks_into_the_coil_is_told_the_blow_is_nearer` (arrival follows him in,
+the cue before the lock is COIL). 21 snapper / new-foe tests and 9 reader-cue / seam tests pass.
+
+snapper_pair lab, 40 s, `--n39=on --stance=on`, hp lost (of it, the snapper's: strike + catch):
+
+| seed | game's bot | wary reader | reflex reader | parry reader |
+|---|---|---|---|---|
+| 3 | 144 (43 + 0) | 54 (0) | 54 (0) | 86 (22 + 11) |
+| 1 | - | 29 (11 + 0) | 40 (0 + 22) | - |
+| 2 | - | 58 (11 + 11) | 90 (11 + 43) | - |
+| 4 | - | 83 (11 + 0) | 65 (0 + 11) | - |
+| 5 | - | 65 (11 + 0) | 65 (11 + 0) | - |
+
+Five seeds: the snapper takes 54 hp from the wary reader and 97 from the reflex one (catches 1 vs
+8); in all 288 against 313. The roll it taxes is the pouncer's answer: on seed 4 the wary reader
+lost more to leaps it would not roll (72 vs 54) than the reflex one lost to the jaw. That is the
+designed tension (step or parry the leap beside it), and a late person does not always win it.
+
+## R3 step 3: filmed; the register's matrix and the snapper's tells
+
+**Takes** (`gtai-masters/n39/foes/`): `r3_snapper_reader.mp4` and `r3_snapper_reflex.mp4` (the
+snapper_pair lab, seed 1, 48 px/m, `--n39=on --stance=on`; wary: 1 strike of 4 lands, 29 hp;
+reflex: 2 catches, 22 hp), `r3_wave6_snapper_n39_on.mp4` (the gauntlet's wave 6 at 32 px/m,
+seed 1, the reader). Looked at as frames: the dark snapper with its white jaw reads apart from
+the white pouncers and the blue cops at 48 and 32 px/m; the coil (neck back, jaw up, the cream
+lock glint) and the clamp on its lazy tongs shooting past a Rivet who stepped off are clear at
+normal speed (`r3_still_snapper_coil_and_clamp.png`). Wave 6 is a crowd in a plaza under the
+souls' answers and lasts 12 s: the snapper is in it and visible, its question is not the
+story of that wave (the lab is where it shows). The thin red ring that closes on it during its
+tell is the `--stance` lab's parry-timing ring (StanceMarks), on every parryable attacker, the
+same in round 2's takes: not a clash.
+
+**React matrix (item 4).** Round 2's note guessed the winch's punch shoved Rivet out of reach.
+Wrong: the matrix holds the whole squad still (`MatrixInput.StandSquad` replaces its step). The
+cause is the electro baton: on a `machine` kind its first contact only overloads (primes, 0
+damage), and the matrix primes first only for `shield_robot` and `sentry_turret`. My kinds are
+machines. One hook line in `project/dev/fight_n33/matrix/matrix_take.gd` adds them
+(`NewFoes.is_kind`). `react_matrix.mjs --kinds=winch,pouncer,lobber,snapper
+--game-flags=--new-foes=on --ppm=64` now captures 56 of 56 cells (14 weapons x 4 kinds, hit and
+death strips; `evidence/n39/foes/matrix/`, 62 MB, LFS). By eye on the sheet every hit flashes and
+moves the body and every death is its weapon's robot type death. The stages still fail on their
+own terms: every cell wants a 0-3 score by a fresh judge, and I do not score my own kinds. The
+register's notes say so (react_matrix, hit_react, deaths_by_type for all four).
+
+**Tells (snapper).** `foe_tell_stills` now runs the snapper's strike too (`snapper_snap`, 4.5 m):
+mid-tell 1818 px changed against the standing cell at 32 px/m (bar 300); idle (jaw open), coil
+(neck back, jaw up) and strike (tongs out) are three drawings. The row is merged into
+`evidence/n36/tells/tells.json`; `register.mjs --sync`: the snapper's `tells` passes (2 of 14,
+like the other three). `register.mjs --check`: 0 issues, 17 waivers (unchanged).
+
+## R3 step 4: the mixed waves on 20 seeds, final build (item 3's rerun)
+
+`node tools/film/foe_lab_batch.mjs --out=build/n39/r3/batch_r3.jsonl --seeds=1-20 --waves=6
+--configs=off,ignore,reader,reflex,parry` (waves 1-6, `--n39=on --stance=on --bot=average`;
+100 runs, 0 script errors; rows in `gtai-masters/n39/foes/r3_waves_20_seeds.jsonl`). The `off`
+rows were first checked against round 2's on two seeds: identical, as they must be.
+
+| config | survived | died in wave | hp lost median (mean) | hp to the new kinds (mean) | cues seen / answered / missed |
+|---|---|---|---|---|---|
+| off (`--new-foes=off`) | 10 of 20 | w3 1, w4 1, w5 8 | 136 (144) | 0 | - |
+| ignore (the game's bot) | 6 | w3 5, w5 4, w6 5 | 178 (179) | 70 | - |
+| reader (answers late, wary of the jaw) | 10 | w3 4, w5 4, w6 2 | 152 (156) | 35 | 326 / 264 / 50 |
+| reflex (the reader, rolls by the jaw) | 8 | w3 4, w5 4, w6 4 | 154 (161) | 38 | 314 / 252 / 46 |
+| parry reader | 6 | w3 4, w5 5, w6 5 | 171 (173) | 44 | 307 / 240 / 43 |
+
+Per seed: the reader loses less to the new kinds than the ignoring bot on 16 of 20 seeds
+(median 29 hp less) and less in all on 14 of 20. Flag on against off for the ignoring bot: more
+hp lost on 14 of 20 (median +39), 6 survivors against 10. By weapon (ignore -> reader, hp a run):
+pounce 38.5 -> 24.3, haul punch 15.1 -> 0.5, canister 4.1 -> 1.0, the snapper's strike 6.0 ->
+4.9 and its catch 4.3 -> 1.9; the reflex reader's catch is 8.4 (the snapper takes 10.6 a run from
+him against 6.8 from the wary one) and 4 of them die in wave 6 against 2.
+
+**What it says.** A late person who answers the tells ends six waves as often as with the kinds
+off (10 of 20), for about 16 hp more; one who ignores them dies more (6 of 20) and earlier (wave 3
+is the winch's, wave 6 the snapper's beside a pair). The snapper's question shows, modestly: the
+reflex reader takes 1.6 times its toll and dies twice as often in its wave. The parry reader again
+does no better than the bot overall (its guard is up with the wave's rounds still coming).
+
+**Against round 2's batch** (16 reader survivors, 10 ignoring): round 2's numbers predate its
+own last cycle (the lobber's den on real props, the reader's guard against close blows). A
+reader run over waves 1-5 only (`batch_r3_w5.jsonl`: 12 of 20 survive; dead in w3 x4, w5 x4;
+pounce 13.5 a run against round 2's 12.6) puts the drop before the snapper's wave: the extra deaths
+are in the winch's wave and the boss wave, with only 16 hp a run to the kinds, so most likely the
+reader's held guard (no fire while it is up) costs it time against the cops. Not chased: it is
+the bot's model of a person, not the game; noted in the report. The doubled pounce share of the
+six-wave run is wave 6's new pair.
+
+## R3 close
+
+Round-2 list: 1 done (round 2); 2 done (round 2); 3 done (round 2's bot, round 3's rerun on
+the final build); 4 as far as it goes honestly (tells pass for all four kinds; the matrix is
+captured for all four on all 14 weapons but unscored, since it needs a fresh judge; the other
+stages are named in the register's notes); 5 done (the snapper, finished, tuned to be steppable,
+filmed). Gate: lint 22 of 22 (commit hook), unit `--changed=main` 7050 / 0 / 2 skipped, scenarios
+`--changed=main` 63 passed, register 0 issues. REPORT.md rewritten for the whole night;
+`frames.json` rewritten best first.

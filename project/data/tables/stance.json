@@ -90,6 +90,12 @@
       "refill_per_s": 8,
       "size": 130
     },
+    "snapper": {
+      "broken_ticks": 120,
+      "finish_share": 1,
+      "refill_per_s": 12,
+      "size": 60
+    },
     "swat": {
       "broken_ticks": 120,
       "finish_share": 1,

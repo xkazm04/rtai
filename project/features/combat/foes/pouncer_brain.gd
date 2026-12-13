@@ -17,6 +17,8 @@ const BOUNCE_M: float = 0.9
 var leap_left_m: float = 0.0
 var landed: NewFoeStrike.Result = NewFoeStrike.Result.MISS
 var provoked_at: int = -1
+## The tick it began waiting for its mate to stand apart (-1 = not waiting; NewFoePace).
+var pair_since: int = -1
 var _touched: bool = false
 var _juke_until: int = -1
 var _juke_ready: int = 0
@@ -46,7 +48,7 @@ func interrupt(tick: int, h: Fighter, mind: SquadMind) -> void:
 func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
 	var tick: int = arena.tick
-	if not _juke(h, arena, map):
+	if not _juke(h, arena, map) and not NewFoePace.faces(self, mind, h, arena, row.num("rake_m")):
 		roam(mind, h, arena, map, row.num("ring_m"))
 	e.pos = h.pos
 	if h.hurt_tick > _hurt_seen:
@@ -58,16 +60,27 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 	if tick < cooldown_until or not e.sees or not arena.rivet.alive():
 		return
 	var dist: float = h.pos.distance_to(arena.rivet.pos)
-	if dist <= row.num("rake_m"):
+	if NewFoePace.close_ready(self, e, tick, dist <= row.num("rake_m")):
 		wind_up(P_RAKE, row.ticks("rake_tell_s"), mind, h, arena)
 		pose = TELL_B
 		arena.announce_tell(e.arch.alt_weapon.id)
 	elif dist >= row.num("leap_min_m") and dist <= row.num("leap_max_m"):
-		if e.token or (provoked_at >= 0 and tick >= provoked_at):
+		var step_m: float = row.num("leap_mps") * SimClock.TICK_DT
+		var eta: int = row.ticks("crouch_s") + ceili(_gap(arena, dist) / step_m)
+		var provoked: bool = provoked_at >= 0 and tick >= provoked_at
+		var holds: bool = NewFoePace.pair_holds(self, e, h, arena)
+		if provoked or (e.token and not holds and book(arena, h, eta)):
 			provoked_at = -1
+			pair_since = -1
+			lands_at = tick + eta
 			wind_up(P_CROUCH, row.ticks("crouch_s"), mind, h, arena)
 			pose = TELL_A
 			arena.announce_tell(e.arch.weapon.id)
+
+
+## The metres of a leap of `reach` before the body touches him.
+func _gap(arena: CombatArena, reach: float) -> float:
+	return maxf(reach - row.num("contact_m") - arena.rivet.radius_m, 0.0)
 
 
 ## The hop aside from a round of Rivet's coming down its line: true while it is hopping.
@@ -107,12 +120,14 @@ func _incoming(h: Fighter, arena: CombatArena) -> Vector2:
 func _crouch(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 	var e: EnemyAgent = mind.agent
 	var lock: int = row.ticks("lock_s")
+	var step_m: float = row.num("leap_mps") * SimClock.TICK_DT
 	if until - arena.tick > lock:
 		var reach: float = minf(h.pos.distance_to(arena.rivet.pos), row.num("leap_max_m"))
 		leap_left_m = reach + row.num("overshoot_m")
+		lands_at = until + ceili(_gap(arena, reach) / step_m)  # he may have closed in since
 	if winding(TELL_A, lock, mind, h, arena):
 		return
-	begin(P_LEAP, arena.tick, ceili(leap_left_m / (row.num("leap_mps") * SimClock.TICK_DT)))
+	begin(P_LEAP, arena.tick, ceili(leap_left_m / step_m))
 	_touched = false
 	landed = NewFoeStrike.Result.MISS
 	e.enter(EnemyAgent.State.FIRE, until - began)

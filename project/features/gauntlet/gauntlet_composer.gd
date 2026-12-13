@@ -59,7 +59,7 @@ func scoring_tiers() -> Dictionary[StringName, int]:
 	var out: Dictionary[StringName, int] = tiers.duplicate()
 	for id: StringName in boss_rotation:
 		out[id] = tiers.get(BOSS, 1)
-	return out
+	return NewFoeWaves.score(out)  # n39 foes: their kills pay their own tier (--new-foes)
 
 
 @warning_ignore("integer_division")

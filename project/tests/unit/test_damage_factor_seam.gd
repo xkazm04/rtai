@@ -48,7 +48,7 @@ func _n36(kind: StringName, weapon: StringName, plate: float, dk: float) -> floa
 
 func test_the_grid_is_the_size_the_plan_names() -> void:
 	assert_true(_weapons().size() >= 18, "weapons %d" % _weapons().size())
-	assert_eq(_kinds().size(), 15)  # n39 foes: + pouncer, winch, lobber
+	assert_eq(_kinds().size(), 16)  # n39 foes: + pouncer, winch, lobber, snapper
 
 
 func test_factor_equals_the_n36_formula_everywhere() -> void:

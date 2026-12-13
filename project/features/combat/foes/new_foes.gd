@@ -1,6 +1,6 @@
 class_name NewFoes
 extends RefCounted
-## n39 foes: the three new street kinds behind --new-foes (also on under the night's umbrella
+## n39 foes: the new street kinds behind --new-foes (also on under the night's umbrella
 ## --n39; an explicit --new-foes=off wins). ArenaSquad hands each of their fighters to its own
 ## brain here; with the flag off nothing spawns them, so nothing here runs.
 
@@ -9,7 +9,8 @@ const UMBRELLA: String = "--n39"
 const POUNCER: StringName = &"pouncer"
 const WINCH: StringName = &"winch"
 const LOBBER: StringName = &"lobber"
-const KINDS: Array[StringName] = [POUNCER, WINCH, LOBBER]
+const SNAPPER: StringName = &"snapper"
+const KINDS: Array[StringName] = [POUNCER, WINCH, LOBBER, SNAPPER]
 const BRAIN: StringName = &"new_foe_brain"
 
 
@@ -20,7 +21,14 @@ static func on() -> bool:
 
 
 static func is_kind(id: StringName) -> bool:
-	return id == POUNCER or id == WINCH or id == LOBBER
+	return id == POUNCER or id == WINCH or id == LOBBER or id == SNAPPER
+
+
+## True for a kind that walks to the squad's slot round Rivet (--squad-tactics): the pouncer, so
+## a pair comes from two sides. The winch and the lobber choose their own ground and take no
+## bearing from the cops.
+static func takes_slot(id: StringName) -> bool:
+	return id == POUNCER
 
 
 ## The brain of squad member `mind` (made on first use; null for every other kind).
@@ -40,6 +48,8 @@ static func _make(id: StringName) -> NewFoeBrain:
 			return PouncerBrain.new()
 		WINCH:
 			return WinchBrain.new()
+		SNAPPER:
+			return SnapperBrain.new()
 	return LobberBrain.new()
 
 

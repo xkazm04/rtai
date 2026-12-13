@@ -70,7 +70,9 @@ func test_the_windup_is_planted_and_the_hook_reels_a_standing_rivet_into_the_pun
 	assert_false(_brain().hook_out, "the cable lets go for the punch's tell")
 	assert_eq(_brain().pose, NewFoeBrain.TELL_B)
 	_until(NewFoeBrain.P_RECOVER, row.ticks("haul_tell_s") + 2)
-	assert_lt(arena.rivet.hp, hp, "the punch lands on a Rivet who stays")
+	var full: float = arena.squad_ai.pit.roster.archetype(ID).production_damage
+	assert_almost_eq(hp - arena.rivet.hp, full, 0.01, "the punch after a reel is the full blow")
+	assert_gt(full, row.num("punch_damage") * 2.0, "and it hurts more than the rush's answer")
 
 
 func test_a_sidestep_inside_the_lock_leaves_it_reeling_the_cable_in() -> void:
@@ -146,7 +148,7 @@ func test_a_rush_meets_a_told_punch_that_knocks_him_back() -> void:
 	assert_eq(foe.swing_left, row.ticks("punch_tell_s"))
 	var hp: float = arena.rivet.hp
 	_until(NewFoeBrain.P_RECOVER, row.ticks("punch_tell_s") + 2)
-	assert_lt(arena.rivet.hp, hp)
+	assert_almost_eq(hp - arena.rivet.hp, row.num("punch_damage"), 0.01, "a close answer's cost")
 	assert_gt(arena.rivet.pos.x, 1.8 + 1.0, "knocked back out of reach")
 	assert_eq(_brain().pose, NewFoeBrain.STRIKE_B)
 
