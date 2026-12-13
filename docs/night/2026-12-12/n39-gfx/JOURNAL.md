@@ -188,3 +188,20 @@ frame and 1 % of a 16.7 ms one. The riot's p50 does read +0.6 ms (15 %) under th
   812 ms. Stopped it at 00:26: numbers taken under that are not measurements, and my runs only added load
   above the owner's cap. So the frame-time table in the report is the 23:44 run (wear + hatch + rain), and
   the pavement dirt's cost (eight screen taps on paper pixels) is NOT measured. Said so in the report.
+
+## 00:30-01:05: the close found a real cost, and cut it
+
+- `run_unit.mjs --changed=main`: 2058 passed, 0 failed, 2 skipped. `run_scenarios.mjs --changed=main` at the
+  final sim-relevant state: 46 passed (no digest moved).
+- Quest 1 under `--sky-n39=dusk`: the city page is re-inked darker and reads fine; no lamp post stands in the
+  filmed frames, so it is honestly just a dimmer street there (still in the masters, said in the report).
+- The machine went quiet for ten minutes (cpu 33 %), so I measured the final look: **riotc 3.58 / 4.34 ->
+  4.80 / 5.11 ms p50, about +1.0 ms (+25 %)**; GPU +0.17, render CPU +0.17. Not "a few percent".
+- Causes read from the code: (1) the pavement dirt branch does eight screen taps on every paper pixel, and at
+  the riot's 32 px/m the paper is most of the screen while the dirt is too fine to see; (2) `LookN39.on()`
+  went to the flag registry for every rig's shadow, every frame (`ContactHatch.slide_k()` in the draw loop).
+- Fix: the dirt is zoom-gated (`StreetWear.grime_at`: 0 up to 36 px/m, 1 from 46; the shader skips the whole
+  branch at 0), and both flag reads are cached. Re-measured, 3 pairs: base 4.67 / 4.81 / 4.11 vs look
+  4.35 / 4.48 / 4.43 ms; GPU 0.30 -> 0.39; render CPU 0.73 -> 0.71. Inside the spread.
+- Consequence for the picture: at 32 px/m (the gauntlet stills, the fight clip) the pavement is clean again,
+  at 48 px/m (quest 1, arena, city block) it is dirty as filmed. Gauntlet stills and all three clips re-shot.

@@ -65,3 +65,11 @@ func test_px_per_m_follows_zoom_and_stretch() -> void:
 	var final_xf: Transform2D = Transform2D(0.0, Vector2(2.0, 2.0), 0.0, Vector2.ZERO)
 	var inv: Transform2D = (final_xf * canvas).affine_inverse()
 	assert_almost_eq(StreetWear.px_per_m(inv), FxPool.PX_PER_M * 3.0, 0.001)
+
+
+func test_the_pavement_dirt_is_off_at_the_gameplay_zoom_and_full_up_close() -> void:
+	assert_eq(StreetWear.grime_at(32.0), 0.0)
+	assert_eq(StreetWear.grime_at(48.0), 1.0)
+	assert_eq(StreetWear.grime_at(64.0), 1.0)
+	assert_gt(StreetWear.grime_at(41.0), 0.0)
+	assert_lt(StreetWear.grime_at(41.0), 1.0)

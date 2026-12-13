@@ -8,6 +8,8 @@ extends Control
 ## move), under the actors (nothing a fight needs is covered). Only mounted when LookN39.on().
 
 const SHADER: String = "res://assets/shaders/street_wear.gdshader"
+const GRIME_FROM_PPM: float = 36.0
+const GRIME_FULL_PPM: float = 46.0
 
 ## The share of the street under water, 0..1 (a rain look raises it; every layer reads it).
 static var wet: float = 0.0
@@ -67,9 +69,18 @@ func _lock() -> void:
 	_mat.set_shader_parameter(&"inv_x", inv.x)
 	_mat.set_shader_parameter(&"inv_y", inv.y)
 	_mat.set_shader_parameter(&"world_px", lock_px(fc))
-	_mat.set_shader_parameter(&"px_per_m", px_per_m(inv))
+	var ppm: float = px_per_m(inv)
+	_mat.set_shader_parameter(&"px_per_m", ppm)
+	_mat.set_shader_parameter(&"grime_amt", grime_at(ppm))
 	_mat.set_shader_parameter(&"wet", clampf(wet, 0.0, 1.0))
 	_mat.set_shader_parameter(&"rain", 1.0 if SkyN39.raining() else 0.0)
+
+
+## The pavement dirt's share at `ppm` render px per metre: none at the 32 px/m gameplay zoom (it
+## is too fine to read there and the paper is most of the screen: measured +0.6 ms on the city
+## riot), all of it from GRIME_FULL_PPM up (quest 1 and the arena at 48 px/m).
+static func grime_at(ppm: float) -> float:
+	return smoothstep(GRIME_FROM_PPM, GRIME_FULL_PPM, ppm)
 
 
 ## The print shaders' lock under `fc` (world canvas -> fragment): FRAGCOORD + this is the world

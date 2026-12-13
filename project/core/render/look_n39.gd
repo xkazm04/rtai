@@ -9,14 +9,19 @@ const UMBRELLA: String = "--n39"
 
 ## A test or a dev scene pins the answer here: 1 on, 0 off, -1 = read the launch flags.
 static var forced: int = -1
+## The launch flags' answer, read once (flags do not change in a run; shadows ask every frame).
+static var _read: int = -1
 
 
 static func on() -> bool:
 	if forced >= 0:
 		return forced == 1
-	return decide(
-		LaunchArgs.on(FLAG), LaunchArgs.on(UMBRELLA), LaunchArgs.has(FLAG), LaunchArgs.value(FLAG)
-	)
+	if _read < 0:
+		var own: bool = LaunchArgs.on(FLAG)
+		_read = int(
+			decide(own, LaunchArgs.on(UMBRELLA), LaunchArgs.has(FLAG), LaunchArgs.value(FLAG))
+		)
+	return _read == 1
 
 
 ## The rule on plain values: the lane flag on, or the umbrella on and no explicit `=off`.

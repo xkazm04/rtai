@@ -31,6 +31,8 @@ uniform float oil_k = 0.6;
 uniform float puddle_k = 0.7;
 uniform float grit_k = 0.4;
 uniform float grime_k = 0.85;      // dirt along the ink lines on the paper (0 = the clean pavement)
+uniform float grime_amt = 1.0;     // its share at this zoom (StreetWear.grime_at: 0 at 32 px/m, 1 from 46 px/m): the
+                                   // whole paper branch, eight taps a pixel, is skipped at 0
 uniform float paper_hi = 0.2;      // print density below which a pixel is paper (the pavement reads 0.05-0.07)
 uniform float grime_near_m = 0.06; // the near ring's reach in metres
 uniform float grime_far = 3.4;     // the far ring's reach, x the near one (diagonal)
@@ -117,7 +119,7 @@ void fragment() {
 	vec3 c = texture(screen_tex, uv).rgb;
 	float b0 = band(c) * amount;
 	float d0 = dens(c);
-	if (d0 < paper_hi && grime_k > 0.0) {
+	if (d0 < paper_hi && grime_k * grime_amt > 0.0) {
 		// the pavement: dirt gathers along what is drawn on the paper (tile joints, cracks, the foot of a prop or a
 		// wall). A ring of near taps and a ring of far taps ask "is ink within reach?"; where it is, a blotchy
 		// world-anchored lattice lays a neutral grey-brown wash, heaviest right at the line.
@@ -137,7 +139,7 @@ void fragment() {
 			// hard-edged blots: the lattice passes its threshold easily at the line, hardly a hand's width away
 			float blot = smoothstep(grime_cut, grime_cut + 0.04, n - 0.2 * (1.0 - e_near));
 			float dirt = edge * blot * (1.0 - smoothstep(paper_hi - 0.06, paper_hi, d0));
-			o = mix(c, c * grime_tone, dirt * grime_k * amount);
+			o = mix(c, c * grime_tone, dirt * grime_k * grime_amt * amount);
 		}
 		COLOR = vec4(o, 1.0);
 	} else if (b0 <= 0.0) {

@@ -15,12 +15,16 @@ const RAIN_WET: float = 0.55
 
 ## A test or a dev scene pins the sky here; empty = read the launch flag.
 static var forced: StringName = &""
+## The launch flag's answer, read once (the wear layer asks every frame).
+static var _read: StringName = &""
 
 
 static func id() -> StringName:
 	if forced != &"":
 		return forced
-	return of(LaunchArgs.value(FLAG) if LaunchArgs.has(FLAG) else "")
+	if _read == &"":
+		_read = of(LaunchArgs.value(FLAG) if LaunchArgs.has(FLAG) else "")
+	return _read
 
 
 ## The sky a flag value names; anything else is day.
