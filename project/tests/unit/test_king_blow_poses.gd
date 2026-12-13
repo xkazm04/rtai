@@ -98,7 +98,13 @@ func test_the_slam_strikes_and_stays_stuck_in_the_floor() -> void:
 	var stuck: int = roundi(float(a.recovery) * KingBlowPoses.SLAM_STUCK_K)
 	assert_eq(_row(f, &"duel_slam", BossFight.State.RECOVER, stuck), strike, "the opening")
 	assert_eq(_row(f, &"duel_slam", BossFight.State.RECOVER, stuck + 1), -1, "then he sags")
-	assert_eq(_row(f, &"press_crush", BossFight.State.ACTIVE), -1, "the crush lunges as in n38")
+	var clap: int = KingBlowPoses.ROWS.find("crush/strike")
+	assert_eq(_row(f, &"press_crush", BossFight.State.ACTIVE), clap, "the crush claps (round 2)")
+	var comet: int = KingBlowPoses.ROWS.find("ram/strike")
+	assert_eq(_row(f, &"royal_charge", BossFight.State.ACTIVE), comet, "the charge is a comet")
+	var release: int = KingBlowPoses.ROWS.find("toss/strike")
+	assert_eq(_row(f, &"coin_toss", BossFight.State.ACTIVE), release, "the javelin's release")
+	assert_gt(mini(clap, mini(comet, release)), 0, "all three are rows of the sheet")
 
 
 func test_riding_and_reeling_never_take_a_blow_row() -> void:

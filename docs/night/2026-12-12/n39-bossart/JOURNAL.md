@@ -402,3 +402,19 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   4 px gold line on a gold car; third pass 7 px pale gold with a 5 px ink rim and a weight on
   the end: two growing loops beside the car, plain in the frames. It is an FX on the body, in
   the air, never a shape on the floor.
+
+## Cycle r2-7 (04:27-04:45): King's missing strikes; flag combinations; the full lint
+
+- Images 34-36 (King, kept at first try): strike rows for the three blows that still threw the
+  one n38 lunge. The crush CLAPS (both arms together ahead, a narrow wedge after the T), the
+  charge is a COMET (crown leading, the cape a tail twice his length; packed with `fit` so the
+  tail is never clipped: the figure gives way along his facing), the coin toss RELEASES (the
+  javelin's diagonal tipped the other way). The generator painted coins beside the release;
+  they were keyed out as small islands (the game throws its own, and they dragged the hem
+  anchor). Filmed on foot: wind-up and release read as one throw; the clap lines up with the
+  code-drawn plates on their pistons.
+- Smoke runs, 300 ticks each, script errors 0 in all four: `--n39=on --boss-poses=off` (King,
+  Torque), `--n39=off` (Kronk), `--n39=off --boss-poses=on` (Krump).
+- Full lint under the governor's env: 21 of 22. The one failure is `tools/lib/snapshot.test.mjs`
+  (the tooling lane's): 5 of its 8 tests fail when `GTAI_SNAPSHOT_KEEP_MIN=15` is inherited
+  from the governor env, 8 of 8 pass without it. Not this lane's; noted for the tooling lane.

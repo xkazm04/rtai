@@ -17,6 +17,9 @@ extends RefCounted
 ##   hurt (round 2): thrown back off a perfect parry, the crown jumped off his head (recoil), and
 ##   folded double round the counter-strike, the crown flying (struck). KingPoseCard shears them.
 ##   And guard: covered up behind crossed arms when a hit glances off his brace between blows.
+##   Strikes (round 2): the crush claps both arms together ahead of him (a narrow wedge after
+##   the T), the charge is a comet (the crown leading, the cape a long tail), the coin toss is
+##   the javelin's release (the diagonal tipped the other way).
 ## A blow with no row here, or a pitch with no sheet, shows the n38 pose as before.
 
 const DIR: String = "res://features/bosses/king/art/p%d/king_bust_blows.png"
@@ -83,6 +86,9 @@ const ROWS: Array[String] = [
 	"jab_a/windup",
 	"jab_b/windup",
 	"hurt/guard",
+	"crush/strike",
+	"ram/strike",
+	"toss/strike",
 ]
 ## The slam's strike (bent double, the plates in the floor) is held this share of its recovery:
 ## stuck in the ground IS the opening. Other blows follow through KingPoseCard.FOLLOW_TICKS.

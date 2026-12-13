@@ -50,13 +50,17 @@ looked at, and from the outline meter.
   hops; the spin rolls side to side; the cannon kicks the body back off its aim (a single shot
   half as far as the volley); the gang's swat or leap heels it over at Rivet. The four riders
   pose with it: they duck under the volley, throw their hands up on the shunt, the two on the
-  boards hang out and the two pushers step back off the tail before the spin, and the swat is
-  swung by the riders who throw it. King's own gesture: both arms straight up for the volley,
+  boards hang out and the two pushers step back off the tail before the spin, and the swat has
+  a weapon: the two on the boards whirl their gold chains over their heads through the tell (a
+  loop growing to three metres across) and lash them out round the car on the blow. King's own gesture: both arms straight up for the volley,
   a javelin thrower's diagonal for a shot. A parried swat throws him in his seat and rocks the
   whole car.
 - **King on foot.** Round 1's rows (slam, sweep, charge, crush, decree) plus: the two jabs wind
-  up with a boxer's cocked elbow on the side that throws (they were one shape), and the coin
-  toss is a javelin throw with the cape a flag (the round-1 arm-up row is replaced).
+  up with a boxer's cocked elbow on the side that throws (they were one shape), the coin
+  toss is a javelin throw with the cape a flag (the round-1 arm-up row is replaced) and
+  releases with the diagonal tipped the other way, the crush claps both arms together ahead of
+  him after its T, and the charge is a comet, the crown leading and the cape a long tail (those
+  three strikes showed the one n38 lunge before).
 - **Krump.** Round 1's cells (brace, hammer, spent, point, stomp down, charge, the general's
   backhand and reel) plus the reels sheet above. Still the clearest of the five.
 - **Servo.** Round 1's snapped tells and wing sweeps, plus each drone call its own look: the
@@ -92,6 +96,9 @@ Round 2:
   gang's leap shows King's gesture (round 1 gave it a row the pose card never showed).
 - 4738b2aeb a braced boss stays covered through his recovery (the guard had never fired in
   film: traced, the rule widened); Torque's redrawn flinch sheet, worn under the flag only.
+- 3e2511edb Kronk's recoil and struck trunks. a3b84d7db Torque's spin wind-up row; the floors.
+- 9a341c777 the gang whirl and lash their gold chains for the swat.
+- King's strike rows for the crush, the charge and the coin toss.
 - the last commits: the report, the journal, the meter's reports.
 
 Tried and replaced, round 2:
@@ -99,7 +106,9 @@ Tried and replaced, round 2:
   the stronger wins, with a gain per boss.
 - The car's lean at 14-16 px, then 20-24: lost under King's bust at game zoom. Now 22-36.
 - The rider tells alone: at 32 px/m four small rigs with their hands up do not carry a read.
-  They stay, but the car carries it. The swat is still mostly King's megaphone.
+  They stay, but the car carries it; and the swat, which only the riders throw, got a weapon
+  drawn over them (first pass 90 m up the screen: `lift_px` takes metres; second a 4 px gold
+  line on a gold car; third 7 px pale gold with an ink rim).
 - King's sheet at 13 rows was 5460 px tall (AST-05): round 2's rows are a second sheet.
 - King's guard row packed at 0.42 drew him a third small: 0.54.
 - Torque's acts in 256 px cells clipped the dive and the recoil at the top: 352 px cells, the
@@ -115,8 +124,9 @@ Tried and replaced, round 2:
   the tell already show it their own way (King's coil sets, Servo's visor flares, Torque's
   pose catches). There is no uniform moment to draw.
 
-Images: 33 of 40 (round 1: 14, 13 kept; round 2: 19, all kept at first try: King 6, Krump 1,
-the general 1, Kronk 6, Torque 5; one round-1 King row replaced). Provenance: one line per kept image in
+Images: 36 of 40 (round 1: 14, 13 kept; round 2: 22, all kept at first try: King 9, Krump 1,
+the general 1, Kronk 6, Torque 5; one round-1 King row replaced; the coins the generator
+painted beside the coin release were keyed out, the game throws its own). Provenance: one line per kept image in
 `steam/ai-provenance/2026-12.jsonl`.
 
 ## See it in one command
@@ -182,9 +192,10 @@ against the idle car is 0.18: the weakest tell of the five bosses. The floor che
 
 ## Honest ranking: who still cannot be read without zones
 
-1. **King on the throne.** Better (the spin and the volley are now unmistakable in film) and
-   still the weakest: the car is most of the outline, and the swat against idle is 0.18. The
-   rider who swings it is behind King's card from most sides.
+1. **King on the throne.** Better (the spin and the volley are now unmistakable in film, the
+   swat has its whirling chains) and still the weakest by the meter: the car is most of the
+   outline. The swat against idle was 0.18 before the chains (not re-measured after them); a
+   single cannon shot against the gang's leap is 0.20.
 2. **Torque at the parry**, not for his art: he is Rivet's size, and the base's 1.9 m parry
    star covers all of him for 16 ticks. His recoil shows over it only as the X of his arms.
    The director gave the star to the impact lane (0.45 under `--impact`); until that is in,
@@ -216,7 +227,7 @@ against the idle car is 0.18: the weakest tell of the five bosses. The floor che
 
 - `project/data/tables/launch_flags.json`: the `boss_poses` row (round 1).
 - `docs/decisions.md`: round 1 four lines, round 2 eight. `steam/ai-provenance/2026-12.jsonl`:
-  32 lines.
+  35 lines.
 - `tools/debt/accepted.jsonl`: round 1 two lines (the meter scene); round 2 two: the meter
   scene's two more lines, and **`arena_squad.gd` 203 -> 211, which is the squad lane's open
   line on the round-2 base, not mine**: the commit hook fails every lane on it, so I accepted
@@ -260,8 +271,8 @@ See `frames.json` (round 2 items first). The first five:
 ## What I would do next
 
 - Play the five duels by hand with zones off, late and early parries: nobody has.
-- The swat: give the two board riders a generated bust card that swings (they are part rigs;
-  the read has to come from a body big enough to see at 32 px/m).
+- The gang as a generated card (a bust, like King's): they are part rigs with a head card, so
+  their own poses stay small at 32 px/m; the chains and the car carry their tells today.
 - Torque's WALK sheet redrawn as the attack sheet's robot: he still changes build between a step and a blow (the flinch no
   longer does).
 - Put `floor.mjs --run` in the evidence runner once the tooling lane agrees to a windowed step.
