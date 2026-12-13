@@ -1,0 +1,44 @@
+# n40 tooling: journal (Opus 5.5, 2026-12-14)
+
+## Design note
+
+What I saw first (00:38-00:47, `n40-tooling` = main + the `--n40` row, windowed gauntlet `--n40=on` by the smoke tool):
+- **The "second screen asleep" cause of n39's present throttle is wrong as stated.** Windows' own log (System,
+  Kernel-Power 566, readable without admin) says the screens went off for idle at 20:39 on 2026-12-13 and came on at
+  23:12: last night's whole smoke (20:53-22:33) ran with the screens off. Tonight they went off at 00:35:56; three
+  windowed runs at 00:39-00:44 with the screens off (a probe of `GUID_CONSOLE_DISPLAY_STATE` read `off` before,
+  during and after) show 0-2 `present` frames in 600-1500, and 900 frames take 28 s, not 90 s. A topmost window
+  over the second screen did not throttle either. `SetThreadExecutionState(ES_DISPLAY_REQUIRED)` does not wake a
+  screen that is off. What is left: how LONG the screens had been off (14 min before n39's first run, 50+ before its
+  windowed pass; 5-10 min tonight). I re-test that later in the night, with the same probe.
+- The smoke tool's arms say `--n39=off/on`: run tonight it would not turn n40 on at all. The night name is
+  hard-wired in smoke.json, the owners table names last night's lanes.
+- A soak killed at frame 5359 of 5400 by a wall-clock limit is a tool fault: a run that still advances is not hung.
+
+The worst things for the director (my "player"): (1) a close at 05:45 that stops or runs past an hour; (2) a smoke
+that measures the wrong night; (3) no early warning of a lane's anomaly while lanes can still act.
+
+Weighed: wake the screen with synthetic input (works, but lights two screens in the owner's room at night: rejected);
+a longer soak limit (cheap, kept); a soak limit that follows progress (better, if the frame log can be read live);
+recording the screen state and the present share in every windowed report (so the next throttle names itself: kept).
+Chosen order: smoke speaks the night it is given (arms from `--<night>`), records the screen, soak finishes; then the
+soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-pass tool (bots, anomaly table) at
+~03:30 on the merged lanes; `night.test.mjs` speed last.
+
+## Cycles
+
+### Cycle 1 (00:38-01:00): the smoke speaks tonight's night and says what the screens did
+
+- `smoke.json` has `night: "n40"`; an arm's `{night}` becomes it (`forNight`, `--night=<name>` overrides). The
+  off arm is the shipped play line (`--n39=on --n40=off`), on is `--n40=on`: off against on is tonight's work only.
+  The owners table names tonight's lanes (roam, duel, bossart, ..., souls). `ownerOf` gets the night from the table.
+- A windowed or soak report now opens with two lines: the screens' state from Windows' Kernel-Power 566
+  (`tools/lib/screen_state.mjs`, 0.6 s, no admin) and whether presentation throttled (runs where a tenth of the
+  settled frames waited on the compositor; `presentLine`).
+- The soak's limit is 1200 s a run (was 480: a throttled display cut n39's soak at frame 5359 of 5400).
+- Evidence for the cause (00:39-00:46): Kernel-Power 566 says the screens were off for idle 20:39-23:12 on
+  12-13, i.e. through n39's whole smoke; tonight off since 00:35:56. Windowed gauntlet `--n40=on` with the screens
+  off (probe read `off` before, during, after): 600 frames 23 s, 1500 frames, 900 frames under a topmost cover
+  window 28 s; 0-2 `present` frames each. So "the screen was asleep" alone does not throttle. Open: how long they
+  had been off (50+ min in n39). Re-measured later tonight by the soak's own line.
+- Tests: smoke 22 -> 25 (forNight, presentLine, parseState); all green.

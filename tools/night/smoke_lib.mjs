@@ -13,6 +13,14 @@ const EXPECTED = [/headless tick cap reached/];
 /** What every Godot exit prints in this project: not an error of a run. */
 const EXIT_NOISE = /still in use at exit|Pages in use exist at exit|were leaked at exit|was leaked\./;
 
+/** smoke.json for one night: `{night}` in an arm's flags becomes the night's name (`--{night}=on` -> `--n40=on`),
+ *  so the arms follow the night the table (or `--night`) names instead of a name written into each row. */
+export function forNight(cfg, night = cfg.night) {
+  if (!night) return cfg;
+  const arms = Object.fromEntries(Object.entries(cfg.arms).map(([k, flags]) => [k, flags.map((f) => f.replaceAll('{night}', night))]));
+  return { ...cfg, night, arms };
+}
+
 /** The runs of a smoke: one per case and arm, in the order they run (a case's arms together). */
 export function plan({ modes, cfg, eachValues = () => [], only = null, arms = null, dev = true }) {
   const out = [];
@@ -87,6 +95,16 @@ export function hitchSummary(text, warmup = 120) {
   const own = late.filter((r) => !NOT_OURS.includes(r.cause));
   const top = [...own].sort((a, b) => b.wall_ms - a.wall_ms)[0];
   return { count: recs.length, settled: own.length, foreign: late.length - own.length, worst: top ? { ms: top.wall_ms, frame: top.frame, tick: top.tick, cause: top.cause ?? '?' } : null };
+}
+
+/** One line on presentation for a windowed pass: the runs where at least one settled frame in ten waited on the
+ *  compositor (`present` / `outside`), which makes every wall time of the pass the display's, not the game's
+ *  (n39 round 4: 900 frames took 90 s instead of 15). */
+export function presentLine(results, frames, warmup = 120) {
+  const span = Math.max(1, frames - warmup);
+  const hit = results.filter((r) => r.hitches && r.hitches.foreign >= span / 10);
+  if (!hit.length) return `presentation: not throttled (no run had one settled frame in ten waiting on the compositor)`;
+  return `presentation THROTTLED in ${hit.length} of ${results.length} run(s): ${hit.slice(0, 6).map((r) => `${r.key} ${Math.round((100 * r.hitches.foreign) / span)} %`).join(', ')} of the settled frames waited on the compositor; wall times are the display's, not the game's`;
 }
 
 const pct = (sorted, q) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : 0);
