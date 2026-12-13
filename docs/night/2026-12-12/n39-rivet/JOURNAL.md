@@ -656,3 +656,15 @@ scale factor; 5. `--n39=on` now implies `--stance=on`: a gauntlet wave under the
 - Masters: `r4_blade_guard_slow_before_after.mp4`, `r4_blade_guard_cells.png`.
 - Test: `test_rivet_guard_prop` (rows, the pincer and its mirror, drawn over the pose, the part's
   own look back off the guard, flag off inert).
+
+## R4 cycle 3 (19:25 - 19:35): the counter stance and the beats with a blade, filmed
+
+- Staged in the street (gauntlet, no bot, `--n39=on --stance=on --warm-kills=on`): the counter
+  stance at f320 (`GTAI_GRAB_OPEN`), a 22 hp blow from his left at f400 (`GTAI_GRAB_HIT`), bare
+  and with the katana. Bare: the crouch row for the 65 ticks, collar lit; the blow throws his arms
+  with the impact flare on the struck side. Katana: the blow keeps his katana cell (round 3's
+  rule holds), but the counter stance was only a collar glow: the crouch was bare-handed only.
+- Fix: a held blade takes the crouch too (`RivetBeatsView`: posed = bare or a blade out); the
+  crouch row now carries the blade raised in the pincer (cycle 2's prop). Re-filmed: crouched,
+  collar lit, blade up, then the hit on his katana cell.
+- Masters: `r4_counter_stance_and_hit_street.mp4`, `r4_counter_stance_and_hit_cells.png`.

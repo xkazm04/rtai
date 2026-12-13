@@ -60,6 +60,15 @@ static func held(guard: PlayerGuard, wielding: bool) -> bool:
 	return RivetBeats.on() and wielding and guard.up() and not guard.broken()
 
 
+## A blade is in his hand (its held part rides the guard rows' pincer: the counter stance's
+## crouch takes it too). A blade is a weapon with a drawn wind-up strip (RivetWindup).
+static func blade_out(rig: CutRig) -> bool:
+	var weapon: StringName = RivetFrames.weapon_of(rig)
+	var art: String = ViewMode.shared().art
+	var eq: String = RivetStrips.DIR + art + "/rivet_eq_" + String(weapon) + RivetWindup.FILE
+	return weapon != &"" and RivetStrips.has_file(eq)
+
+
 ## RivetHeldView: the guard pose stands over the drawn card with a row that holds the weapon
 ## (the card's own weapon is hidden under it), so the held sprite is wanted.
 static func shows(rig: CutRig) -> bool:

@@ -89,3 +89,17 @@ func test_with_the_flag_off_nothing_moves() -> void:
 	RivetGuardProp.place(rig, blade)
 	assert_false(blade.visible)
 	assert_false(RivetGuardProp.shows(rig))
+
+
+func test_a_blade_is_a_weapon_with_a_drawn_wind_up() -> void:
+	ViewMode.shared().art = "p70"
+	var rig: CutRig = autofree(CutRig.new())
+	rig.gun_out = true
+	for w: String in ["katana", "chainsaw", "electro_baton", "plasma_sword"]:
+		rig.set_meta(RivetFrames.WEAPON, w)
+		assert_true(RivetGuardProp.blade_out(rig), w)
+	rig.set_meta(RivetFrames.WEAPON, "pistol")
+	assert_false(RivetGuardProp.blade_out(rig), "a gun keeps the base")
+	rig.set_meta(RivetFrames.WEAPON, "katana")
+	rig.gun_out = false
+	assert_false(RivetGuardProp.blade_out(rig), "nothing in hand")
