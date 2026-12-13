@@ -3,7 +3,7 @@
 // Run: node --test tools/night/page.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -246,6 +246,19 @@ test('the command: lanes.json, index.html and v/ from the reports and the master
   assert.match(text, /<b>Hits finally answer\.<\/b>/);
   assert.equal(existsSync(join(out, 'v/impact-1.mp4')), false, 'the clip the edit dropped is removed from v/');
   assert.equal(JSON.parse(readFileSync(join(out, 'lanes.json'), 'utf8')).lanes[0].id, 'squad', '--from leaves the edited file as it is');
+
+  // a first run may not write over the edited file
+  const third = say();
+  assert.equal(await main(['--night=n9', `--out=${out}`, `--masters=${n.masters}`], { ...third, here: n.root, tools, howToPlay: () => [] }), 2);
+  assert.match(third.lines[0], /lanes\.json was edited since this tool wrote it: build from it with --from=.* or add --fresh to draft again/);
+  assert.equal(JSON.parse(readFileSync(join(out, 'lanes.json'), 'utf8')).lanes[0].id, 'squad');
+  const fresh = say();
+  assert.equal(await main(['--night=n9', `--out=${out}`, `--masters=${n.masters}`, '--fresh'], { ...fresh, here: n.root, tools, howToPlay: () => [] }), 0, fresh.lines.join('\n'));
+  assert.equal(JSON.parse(readFileSync(join(out, 'lanes.json'), 'utf8')).lanes[0].id, 'impact', 'drafted again');
+  const kept = readdirSync(out).filter((x) => /^lanes\.edited-\d+\.json$/.test(x));
+  assert.equal(kept.length, 1);
+  assert.equal(JSON.parse(readFileSync(join(out, kept[0]), 'utf8')).lanes[0].id, 'squad', 'the person\'s file is kept');
+  assert.equal(await main(['--night=n9', `--out=${out}`, `--masters=${n.masters}`], { ...say(), here: n.root, tools, howToPlay: () => [] }), 0, 'an untouched draft is drafted again without a word');
 });
 
 test('the command: over the cap every clip is encoded again at one harder CRF; still over is a FAIL that says so; usage errors are exit 2', async (t) => {

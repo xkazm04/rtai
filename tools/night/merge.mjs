@@ -179,7 +179,11 @@ export function main(argv, { out = console.log, err = console.error, here = film
     out(`merge: DRY RUN: ${code === 0 ? 'every lane would merge without a person' : code === 1 ? 'a lane would STOP on a conflict (named above)' : 'the preview could not run'}; nothing was changed`);
     return code === 0 ? 0 : code === 1 ? 1 : 2;
   }
-  if (resolve(int) !== resolve(here) && lint !== 'off' && warmLintCache(here, int).length) out(`merge: lint pass cache copied from ${here} (keyed by file bytes: the first lint there does not start cold)`);
+  // The integration worktree's first lint should not judge every script again: it gets the gdformat/gdlint pass
+  // cache of the worktree this runs from, or, run from the integration worktree itself, of a lane (tooling first).
+  const warm = resolve(int) !== resolve(here) ? [here] : [...trees.lanes].sort((a, b) => (b.lane === 'tooling') - (a.lane === 'tooling')).map((w) => w.path);
+  const from = lint === 'off' ? null : warm.find((d) => warmLintCache(d, int).length);
+  if (from) out(`merge: lint pass cache copied from ${from} (keyed by file bytes: the first lint there does not start cold)`);
   if (!env.GTAI_CAP_STATUS) out('merge: note: GTAI_CAP_STATUS is not set: the gates run without the governor (source gtai-cap/gov/env.sh first)');
   const args = [`--worktree=${int}`, `--lanes=${lanes.join(',')}`, `--date=${f.date ?? today()}`, `--steps=${steps.join(',')}`,
     ...(f['debt-reason'] ? [`--debt-reason=${f['debt-reason']}`] : []), ...(f.timeout ? [`--timeout=${f.timeout}`] : []), ...(f.resume ? ['--resume'] : [])];

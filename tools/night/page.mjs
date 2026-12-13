@@ -2,7 +2,7 @@
 // The owner's morning page as a command (the director built it by hand from ten reports and ten masters
 // folders): one self-contained page with a card per lane (media, a one-line verdict, what the player gets, what
 // is still weak, the calls with a recommendation to tick) and a copy-verdict button.
-//   node tools/night/page.mjs --night=n39 --out=<dir> [--masters=<dir>] [--max=3] [--cap-mb=40] [--title="..."] [--no-media]
+//   node tools/night/page.mjs --night=n39 --out=<dir> [--masters=<dir>] [--max=3] [--cap-mb=40] [--title="..."] [--no-media] [--fresh]
 //   node tools/night/page.mjs --from=<dir>/lanes.json --out=<dir> [--cap-mb=40] [--no-media]
 // First run: reads every lane's REPORT.md in its worktree (docs/night/<date>/<branch>/REPORT.md: "Calls for the
 // owner", how it plays now, what is still weak; verbatim but trimmed) and its masters folder
@@ -13,12 +13,15 @@
 //                      with a poster jpg; stills as jpg; a .txt take as a table in the page.
 // Second run: --from=<dir>/lanes.json builds the page from the edited file; a medium that is already encoded
 // from the same source is not encoded again, so a pass on the wording takes seconds.
+// A first run never writes over a lanes.json somebody edited: it stops and says so (--fresh drafts again and
+// keeps the edited file beside it as lanes.edited-<time>.json).
 // The page fetches nothing from anywhere else (checked: every src / href / poster is a relative path) and the
 // folder stays under --cap-mb (default 40): over it, every clip is encoded again at one higher CRF computed from the miss.
 // Nothing is published or uploaded. ffmpeg waits while the governor's status shows cpu or ram at 70 or more.
 // Exit: 0 written, 1 the page is over the cap, names an outside URL or a medium failed (each named), 2 usage.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { filmedRoot } from '../film/side.mjs';
@@ -29,8 +32,9 @@ import { laneLeft } from './collect.mjs';
 import { git, nightTrees, parseFlags } from './lib.mjs';
 import { externalRequests, html, nextCrf, pickMedia, posterArgs, readReport, startCrf, stillArgs, videoArgs } from './page_lib.mjs';
 
-const USAGE = 'usage: node tools/night/page.mjs (--night=<name> | --from=<lanes.json>) --out=<dir> [--masters=<dir>] [--max=3] [--cap-mb=40] [--title="..."] [--no-media]';
-const SPEC = { night: 'value', out: 'value', from: 'value', masters: 'value', max: 'value', 'cap-mb': 'value', title: 'value', 'no-media': 'switch' };
+const USAGE = 'usage: node tools/night/page.mjs (--night=<name> | --from=<lanes.json>) --out=<dir> [--masters=<dir>] [--max=3] [--cap-mb=40] [--title="..."] [--no-media] [--fresh]';
+const SPEC = { night: 'value', out: 'value', from: 'value', masters: 'value', max: 'value', 'cap-mb': 'value', title: 'value', 'no-media': 'switch', fresh: 'switch' };
+const sha = (text) => createHash('sha1').update(text).digest('hex');
 const NOTE = 'The morning page as data (tools/night/page.mjs). Edit anything here, then: node tools/night/page.mjs --from=<this file> --out=<its folder>. '
   + 'lanes[] is the order of the cards; media[] the order of the tabs (src: a file in the lane\'s masters folder, type video|img|text). '
   + 'Text in backticks is shown as code. sources says where each field was read from in the REPORT; it is not shown.';
@@ -178,13 +182,25 @@ export async function main(argv, { out = console.log, err = console.error, here 
     try { page.how_to_play = (howToPlay ?? playLines)(g.int ?? here); } catch (e) { err(`page: note: no "how to play" lines (${e.message.split('\n')[0]})`); }
   }
   mkdirSync(outDir, { recursive: true });
+  // The draft is the tool's until a person edits it: then it is theirs, and a first run may not replace it.
+  const lanesFile = join(outDir, 'lanes.json');
+  const stampFile = join(outDir, 'lanes.sha1');
+  if (!f.from && existsSync(lanesFile)) {
+    const mine = existsSync(stampFile) && readFileSync(stampFile, 'utf8').trim() === sha(readFileSync(lanesFile, 'utf8'));
+    if (!mine && !f.fresh) { err(`page: ${lanesFile} was edited since this tool wrote it: build from it with --from=${lanesFile} --out=${outDir}, or add --fresh to draft again (the edited file is then kept beside it)`); return 2; }
+    if (!mine) { const kept = join(outDir, `lanes.edited-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}.json`); renameSync(lanesFile, kept); err(`page: the edited lanes.json is kept as ${kept}`); }
+  }
   loadText(page);
   const enc = f['no-media'] ? { files: [], failed: [] } : await encode(page, outDir, { capBytes: capMb * 1048576 - 262144, err, ...tools });
   // --no-media: the page shows only the tables; lanes.json keeps every medium for the full run.
   const text = html(f['no-media'] ? { ...page, lanes: page.lanes.map((l) => ({ ...l, media: (l.media ?? []).filter((m) => m.type === 'text') })) } : page);
   const outside = externalRequests(text);
   writeFileSync(join(outDir, 'index.html'), text);
-  if (!f.from) writeFileSync(join(outDir, 'lanes.json'), `${JSON.stringify(page, null, 1)}\n`);
+  if (!f.from) {
+    const json = `${JSON.stringify(page, null, 1)}\n`;
+    writeFileSync(lanesFile, json);
+    writeFileSync(stampFile, `${sha(json)}\n`);
+  }
   const bytes = enc.files.reduce((a, x) => a + x.bytes, 0) + Buffer.byteLength(text);
   const count = (t) => enc.files.filter((x) => x.type === t).length;
   const empty = page.lanes.filter((l) => !l.verdict || !l.got?.length).map((l) => l.id);

@@ -480,6 +480,16 @@ test('merge: the integration worktree gets this worktree\'s gdformat/gdlint pass
   assert.equal(git(r.int, 'status', '--porcelain'), '', 'build/ is ignored: the tree stays clean for the merge');
 });
 
+test('merge run from the integration worktree itself warms its lint cache from a lane, tooling first', (t) => {
+  const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' }, tooling: { 'tools/t.mjs': 't' } });
+  write(join(r.dir, 'n3-gfx'), 'build/lint-cache/gdformat.json', '{"from":"gfx"}');
+  write(join(r.dir, 'n3-tooling'), 'build/lint-cache/gdformat.json', '{"from":"tooling"}');
+  const log = say();
+  assert.equal(merge(['--night=n3', '--steps=merge'], { ...log, here: r.int, runner: runner({}), env: { GTAI_CAP_STATUS: 'x' } }), 0, log.lines.join('\n'));
+  assert.equal(readFileSync(join(r.int, 'build/lint-cache/gdformat.json'), 'utf8'), '{"from":"tooling"}');
+  assert.ok(log.lines.some((l) => /^merge: lint pass cache copied from .*n3-tooling /.test(l)), log.lines.join('\n'));
+});
+
 test('a lint whose only red check is the debt ratchet does not stop the merge (the debt step folds once); with another red check it does', (t) => {
   const r = nightRepo(t, { gfx: { 'project/a.gd': 'a' }, foes: { 'project/b.gd': 'b' } });
   const debtRed = { status: 1, out: 'ok   layers\nFAIL debt-ratchet\n     files_past_soft_cap: 114 -> 115\nlint: 1 of 22 checks failed (debt-ratchet)\n' };
