@@ -84,8 +84,15 @@ Holding and mashing earn nothing. The first rule could be farmed: a blind rhythm
 six attackers a run where a late person opened one, because in a gunfight rounds are dense
 enough for luck. With the whiff line no blind pattern out-earns a reader, and the best blind one
 pays two to three times the reader's hp for it. What this does not show: a late person gets
-about one opening a wave, which is not much; and every perfect parry in these runs was a round
-(the gauntlet bot does not guard blows without the duel style).
+about one opening a wave, which is not much; and every perfect parry in these runs was a round.
+The shipped bot that guards BLOWS (`--bot-style=duel`, pressing 4 ticks ahead, off by up to 5)
+got 1 opening in three waves on seed 3 and 0 on seed 5 (0 and 0 with `--stance`), from 14 to 21
+turned contacts: the street's perfect parry is a rare reward as built.
+
+**What the whiff line costs a person.** The humanduel bot's parry of Kronk at t424 was perfect
+before the line and is a plain parry with it: it had raised the guard early and then attacked
+out of the held block (round 1's input), so that fresh raise turned nothing. Whoever guards
+early and swings out of it waits 0.8 s, not 0.4 s, for the next perfect parry.
 
 ## Flag and one command
 
@@ -105,7 +112,7 @@ a round arrives).
 | # | Move | Base, as filmed | Now (`--n39=on`) | Still weak |
 |---|---|---|---|---|
 | 1 | Perfect parry | nothing on his body; the icon is the reward | its own cell: arms thrown open, popped, collar white, on the contact tick; held 9 frames by the impact layer with the flare beside him | the cell is generated: a slightly softer ink line than his painted sheets |
-| 2 | Death | standing, then the sprawl, in one frame | 5 ticks toppling, 7 on his back, then the sprawl settles; drawn facing the blow; collar gutters out | filmed staged (the film tool deals the blow); in the one fight where he died he was under a flare on Kronk's magnet |
+| 2 | Death | standing, then the sprawl, in one frame | 5 ticks toppling, 7 on his back, then the sprawl settles; drawn facing the blow; collar gutters out | filmed staged in the boss pitch (the film tool deals the blow); the street pitch's two cells are NOT on film falling (the gauntlet and the yard end a dev take two frames after his death) |
 | 3 | Heavy hit (15 hp or more) | no reaction | from his front: a hit cell that bends away from the blow, drawn facing it; from behind: thrown forward, arms flung; the impact layer's flare on the struck side | while he swings only the lean shows (the sim keeps his swing); a light hit only tips him |
 | 4 | Timed parry | less than a held block | cross-block on the contact tick, pop, collar flare; holds 3 ticks even if attack is pressed on that tick | - |
 | 5 | Counter (the swing that takes an opening) | an ordinary swing | pulls back, comes through 8 % bigger, hangs 5 ticks on its contact; now also against a boss that reels by himself | same cells as any swing |
@@ -113,12 +120,12 @@ a round arrives).
 | 7 | Attack under a held block | the press is lost | swings; the guard returns on a new guard press | - |
 | 8 | Guard in the boss pitch | the standing strip's head size, 15 % under his walk and strike grids | fitted x1.15 to the grids | round 1 shipped x1.5 from a wrong measurement (28 % too big); corrected in round 2 |
 | 9 | Perfect dodge | the icon | the ball pops and its stripes flare; against a boss that answers himself too (round 2) | not on film in round 2 (no bot rolled perfectly in the takes) |
-| 10 | Dodge roll | a full ball pops in and out | tucks in over 5 ticks, lands low and wide for 8 | the landing is faint |
+| 10 | Dodge roll | a full ball pops in and out | tucks in over 5 ticks with a puff where he pushed off; lands 24 % low and wide for 8 ticks in his own dust | small at the arena's zoom: weight, not an effect |
 | 11 | Counter stance | none | collar pulses, he leans at the foe; standing with bare hands he crouches | the crouch is filmed staged only (the bots hold a gun or swing) |
 | 12 | Held block | no recoil | rocks back, slides, squashes; a round weighs 0.35 of a slab | - |
 | 13 | Start, stop, turn | no weight | leans the way he accelerates; a start kicks a dust puff off his heel; a sprint that stops dead or reverses skids | the lean is small (3-5 px); the skid is tested, not filmed (no bot sprints) |
 | 14 | Walk in the boss pitch | three grids 27 % brighter (pink copper) | levelled | his head still grows 15 % when he starts to walk there: every standing strip against the 8-direction grids (found in round 2, not fixed: it needs a repack) |
-| 15 | Claw chain | one frame of the walk cell between swings | held 3 ticks | the one after a street finisher remains |
+| 15 | Claw chain | one frame of the walk cell between every two chained swings | the strike cell holds from swing to swing, with a gun in the other hand too, and through an answer's hang | round 1's fix never held (the claw's reel-in ended the clip); found by a cell log in round 2 |
 | 16 | Blades and guns under the beats | not filmed | guard, hit and deflect rows draw bare claws: a held gun or blade is gone for those ticks (as the base's guard pose always did) | not judged with a blade in hand |
 
 ## What landed
@@ -129,6 +136,10 @@ Round 2:
 - `00b99049d` the four generated cells, the whiff line and its measure, the souls' strike kept
   out of a boss duel, the guard fit corrected, dust under his boots
 - `6c0778f37` a perfect roll pops again against a boss that answers it himself
+- `fef658b69` his fall keeps the size of the sprawl it ends on; a hit or a kill can be staged
+  for film with `--n39` off too
+- `41c5d8abf` a roll pushes off with a puff and lands low in its own dust
+- `f7f828567` his claw chain keeps its strike cell from one swing to the next
 
 Round 1: `64e7d44c6` parry, perfect parry and answer on his body; `d92a6a41c` hurt and block
 weights, the frame grabber; `64db134a9` attack out of a held block; `759f938dd` his weight, a
@@ -185,15 +196,41 @@ take (in `gtai-masters/n39/rivet/art/`).
 | `features/combat/duel/duel.gd`, `duel_parry.gd`, `parry_timing.gd` | 2, 2, 9 | Rivet's side of the duel: the contact point, the street pay, the shared `PerfectTiming` |
 | `data/tables/ghost_n39.json` | 1 value | answer.window_ticks 12 -> 4 (mirror) |
 | tests of other lanes | 3 lines | see above |
-| `tools/debt/accepted.jsonl` | 4 lines | dev lines of mine; one line carries the squad lane's `arena_squad.gd` (named in round2.md) so my commit hook passes |
+| `tools/debt/accepted.jsonl` | 5 lines in round 2 | dev lines of mine; one line carries the squad lane's `arena_squad.gd` (named in round2.md) so my commit hook passes |
 
 ## Digests and gates
 
-See the journal's Close section for the final tree. At `00b99049d`: `run_unit --changed` 7056
-passed, 0 failed; `run_scenarios --changed` 63 passed with flags off (no digest moved); the
-pre-commit lint 22 of 22. Smoke, headless, 1800 frames, `--n39=on`: quest 1, the prologue, the
+On the tree at `f7f828567` (04:16 - 04:37, nothing edited meanwhile; the test file added after
+it ran green by itself):
+
+- `node tools/tests/run_unit.mjs --changed=main`: 7062 passed, 0 failed, 2 skipped. The full
+  suite was not run (round2.md: the director runs it on the merge).
+- `node tools/tests/run_scenarios.mjs --changed=main`: 63 passed with flags off. **No digest
+  moved.** With `--rivet-feel=on` (or `--n39=on`) a fight plays differently by design (attack
+  out of block, the street's pay, the souls' strike kept out of a boss duel);
+  `--rivet-feel=draw` changes no sim state.
+- `node tools/lint/lint.mjs`: 21 of 22. The red check is `tool-tests`: five cases of
+  `tools/lib/snapshot.test.mjs`, the tooling lane's, red only under the governor's
+  `GTAI_SNAPSHOT_KEEP_MIN=15` (8 of 8 pass with the variable unset; they were red on the
+  untouched round-1 tree at 01:33 too). Every pre-commit lint of mine passed 22 of 22.
+- Debt: accepted rises only for dev lines of mine (`project/dev/rivet_motion`); no file of mine
+  past the 200-line soft cap (`rivet_beats_view.gd` 177, `rivet_beats.gd` 193,
+  `player_motion.gd` 200). Smoke, headless, 1800 frames, `--n39=on`: quest 1, the prologue, the
 main menu, the gauntlet (two control sets), the arena (Servo, Torque), the melee yard: exit 0,
 SCRIPT ERROR 0.
+
+## Takes worth two minutes (`gtai-masters/n39/rivet`, `frames.json` best first)
+
+1. `r2_perfect_parry_boss_slow_before_after.mp4`: the perfect parry against Kronk, base | n39.
+2. `r2_street_perfect_slow_before_after.mp4`: the street pays: a round met by a fresh guard.
+3. `r2_death_slow_before_after.mp4` and `r2_death_cells.png`: he falls when he dies (staged).
+4. `r2_perfect_parry_play_zoom.mp4`: the same parry at the zoom you play at.
+5. `r2_hit_slow_before_after.mp4`: a heavy hit from his front (staged).
+6. `r2_counter_stance.mp4`: the counter stance (staged).
+7. `r2_new_cells_beside_the_guard_sheet.png`, `r2_street_farm_measure.txt`.
+The base side of each pair is `--n39=off`; the two fights of a pair are not the same fight
+(ten lanes change it), each side is aligned on its own event. Three round-1 clips that showed
+the guard rows at the wrong x1.5 were removed; four round-1 clips remain, marked.
 
 ## Calls for the owner
 

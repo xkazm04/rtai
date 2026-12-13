@@ -518,3 +518,14 @@ Gates for this commit (03:01 - 03:16, no edits meanwhile): `run_unit --changed` 
   `--stance`); seed 5: 14 turned, 0. So a shipped person-like bot gets at most one street
   opening in three waves. It is a rare reward as built; whether that is right is the owner's
   call on the 4 ticks.
+
+## Close, first pass (04:16 - 04:42)
+
+Gates on the tree at `f7f828567`, nothing edited while they ran:
+- `run_unit --changed=main`: 7062 passed, 0 failed, 2 skipped.
+- `run_scenarios --changed=main`: 63 passed, flags off, no digest moved.
+- `lint`: 21 of 22; red: `tool-tests`, five `tools/lib/snapshot.test.mjs` cases. Checked: 8 of
+  8 pass with `GTAI_SNAPSHOT_KEEP_MIN` unset, 5 fail with the governor's 15. Not mine.
+Then `test_perfect_consumers` (4 tests: the impact layer hears a perfect parry with and
+without a duel and never twice, a late parry stays plain, the souls and the squad see a timed
+parry): green. REPORT.md is the night's one report.
