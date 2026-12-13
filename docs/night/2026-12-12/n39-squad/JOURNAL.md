@@ -450,3 +450,22 @@ him is open before cars 40 m back reach it) and the next waits 14 s, not 8: two 
 chase must not add up to a wall. The film's last seconds (`r2_07_...`, `r2_08_...png`): two cruisers
 across the west arm of the junction, the post on the corner, a third car coming up from the south, the
 sedan taking the only open arm.
+
+## Cycle 12 (03:45-04:20): the final table, marks over the head, two guards against the other modes
+
+Final code, eight seeds x five waves (the full table is in REPORT.md): foes on both sides of Rivet
+inside 9 / 14 / 19 m, base 0.087 / 0.074 / 0.106, `--n39=on` squad off 0.100 / 0.072 / 0.095, final
+0.169 / 0.191 / 0.250; rounds through a mate 0.266 -> 0.046; idle 0.095 -> 0.069; rounds into the guard
+after a deflect 120 of 193 -> 8 of 155; Rivet hp lost 1040 -> 955. The base arm reproduces round 1's base
+to the digit (the flag-off tree is unchanged). The turtle, final: 0.475 inside 9 m (base 0.056).
+
+`SquadMarksView` (drawn by `FoeOrdnanceView`): blue double chevrons over every cop ordered back, for
+1.2 s, pointing the way back; a question hook over a member or a station guard that searches. Filmed
+(`r2_06_...mp4`, `r2_09_...png`): four heads marked in the same tick; small, but it is what makes the
+fallback an order instead of four cops leaving.
+
+Two guards found by reading, not by a run: `GauntletWaves._fill` is also survival's (it extends it and
+places its own ring of spawns), so `SquadEntry` now sends nobody when the wave has its own spawn points
+or the pit is not a street; and the prologue's `PrologueSquad` is an `ArenaSquad`, so under `--n39=on`
+the staged arrival would have been given slots and a fallback: one line in `prologue_squad.gd` keeps it
+as staged (test in `test_prologue_game.gd`).
