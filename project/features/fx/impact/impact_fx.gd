@@ -10,7 +10,6 @@ extends Node2D
 ## Live bursts at most (a gatling on a crowd of robots).
 const KEEP: int = 28
 
-const SEAT_TICKS: int = 2
 const DRIP_TICKS: int = 7
 const NODE: StringName = &"ImpactFx"
 const CAM_KEY: StringName = &"impact_feel_cam"
@@ -19,6 +18,7 @@ var arena: CombatArena
 var table: ImpactTable
 var watch: ClashWatch
 var spray: HitSpray
+var wrecks: WreckBeats
 ## The canvas's px per metre.
 var px: float = 48.0
 var bursts: Array[ClashBurst] = []
@@ -72,6 +72,9 @@ static func attach(host: Node, p_arena: CombatArena, p_px: float) -> ImpactFx:
 	fx.spray = HitSpray.attach(p_arena, fx.table)
 	@warning_ignore("return_value_discarded")
 	fx.spray.sprayed.connect(fx._on_sprayed)
+	fx.wrecks = WreckBeats.attach(p_arena, WreckTable.shipped())
+	@warning_ignore("return_value_discarded")
+	fx.wrecks.beat.connect(fx._on_wreck)
 	fx.ground.use_parent_material = true
 	fx.ground.show_behind_parent = true
 	@warning_ignore("return_value_discarded")
@@ -84,6 +87,7 @@ static func attach(host: Node, p_arena: CombatArena, p_px: float) -> ImpactFx:
 func _exit_tree() -> void:
 	if not answered.is_empty():  # evidence for a take's log: which contacts were answered
 		Log.info("impact", "answered %s, holds %d" % [answered, frame.topped])
+		Log.info("impact", "wrecks %s" % [wrecks.booked])
 
 
 func cam() -> FeelCam:
@@ -99,6 +103,7 @@ func _process(_delta: float) -> void:
 	spray.body.find(get_parent())
 	var now: int = arena.tick
 	_drip(now)
+	wrecks.step(now)
 	var live: bool = false
 	var chips: bool = false
 	for b: ClashBurst in bursts:
@@ -119,7 +124,7 @@ func _draw() -> void:
 			bursts.remove_at(i)
 			_chips_dirty = true
 	for b: ClashBurst in bursts:
-		_seat(b, now - b.tick)
+		spray.seat(b, now - b.tick)
 		ClashArt.draw(self, b, px, now)
 
 
@@ -176,20 +181,16 @@ func _on_clashed(kind: StringName, at: Vector2, dir: Vector2) -> void:
 		b.at = ClashWatch.guard_edge(arena.rivet, dir)
 
 
+## A wreck's beat lands unless it would be drawn on Rivet's card (he is standing on the wreck).
+func _on_wreck(kind: StringName, at: Vector2, dir: Vector2) -> void:
+	var row: ImpactTable.Row = table.rows.get(kind)
+	if row != null and not ClashWatch.on_rivet(arena.rivet, at - Vector2(0.0, row.lift_m)):
+		land(kind, at, dir)
+
+
 func _on_sprayed(kind: StringName, at: Vector2, dir: Vector2) -> void:
 	if watch.answers(spray.struck):  # the first hit in the window a perfect answer earned
 		kind = ClashWatch.ANSWER
 	var b: ClashBurst = place(kind, at, dir, spray.away)
 	if b != null:
 		b.follow = spray.struck
-
-
-## A live contact can shove the chassis before its next draw (TypeSparks.follow_plate): for its
-## first SEAT_TICKS a spray sits on the plate of the card on screen, then its sparks leave it.
-func _seat(b: ClashBurst, age: int) -> void:
-	if b.follow == null or age > SEAT_TICKS:
-		b.follow = null
-		return
-	var plate: Vector3 = spray.body.plate(b.follow)
-	if plate.z > 0.0:
-		b.seat(Vector2(plate.x, plate.y))

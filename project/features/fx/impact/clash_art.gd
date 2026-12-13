@@ -121,7 +121,7 @@ static func chips(ci: CanvasItem, b: ClashBurst, px: float, age: int) -> void:
 	for i: int in b.row.chips:
 		var c: Vector4 = b.chip(i, age)
 		var mid: Vector2 = Vector2(c.x, c.y - c.z) * px
-		var size: float = (0.16 + 0.18 * b.rnd(i, 12)) * px
+		var size: float = (0.16 + 0.18 * b.rnd(i, 12)) * px * b.row.chip_size_k
 		var squash: Vector2 = Vector2(1.0, 0.62 + 0.3 * b.rnd(i, 14))
 		var pts: PackedVector2Array = PackedVector2Array()
 		for corner: int in 4:

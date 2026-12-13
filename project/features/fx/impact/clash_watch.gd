@@ -26,6 +26,8 @@ const BODY_UP: float = 0.6
 ## toward the attacker (guard_edge), not on his chest.
 const RIVET_MID_M: float = 1.15
 const RIVET_EDGE_M: Vector2 = Vector2(0.9, 1.5)
+## The half extents of the card itself (no margin): on_rivet.
+const RIVET_HALF_M: Vector2 = Vector2(0.6, 1.3)
 const BREAK_BOSS: StringName = &"break_boss"
 const BREAK_ROBOT: StringName = &"break_robot"
 const BREAK_HUMAN: StringName = &"break_human"
@@ -136,6 +138,13 @@ static func chest(foe: Fighter) -> Vector2:
 ## it is ON his card whenever the attacker stands north of him in the tilted view.
 static func guard_edge(rivet: Fighter, toward: Vector2) -> Vector2:
 	return rivet.pos - Vector2(0.0, RIVET_MID_M) + toward * RIVET_EDGE_M
+
+
+## True when `point` (m, as drawn) lies on Rivet's card: a mark that is not his own does not
+## belong there (a wreck he is standing on shorts under his boots, not on his chest).
+static func on_rivet(rivet: Fighter, point: Vector2) -> bool:
+	var off: Vector2 = (point - rivet.pos + Vector2(0.0, RIVET_MID_M)).abs()
+	return off.x < RIVET_HALF_M.x and off.y < RIVET_HALF_M.y
 
 
 ## The contact is met at Rivet's guard (a parry of any timing): its flare goes to guard_edge.

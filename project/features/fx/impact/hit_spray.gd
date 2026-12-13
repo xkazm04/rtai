@@ -23,6 +23,8 @@ const KILL_SOUL: StringName = &"robot_kill_soul"
 ## The attacker stands this close (m): the contact goes to the body's far side (the row's far_m),
 ## because in the tilted view the near side is under the attacker's own card.
 const NEAR_M: float = 2.6
+## A spray sits on the plate of the card on screen for its first ticks, then its sparks leave it.
+const SEAT_TICKS: int = 2
 ## A hit that costs Rivet this share of his hp or more is a hard one (FeelCam shakes from here).
 const HARD_SHARE: float = 0.15
 const CLAW: StringName = &"claw"
@@ -128,3 +130,14 @@ func _away(v: Fighter, dir: Vector2, mine: bool) -> Vector2:
 		return dir
 	var from: Vector2 = arena.rivet.pos
 	return from.direction_to(v.pos) if from.distance_to(v.pos) <= NEAR_M else Vector2.ZERO
+
+
+## A live contact can shove the chassis before its next draw (TypeSparks.follow_plate): for its
+## first SEAT_TICKS burst `b` sits on the plate of the card on screen, then its sparks leave it.
+func seat(b: ClashBurst, age: int) -> void:
+	if b.follow == null or age > SEAT_TICKS:
+		b.follow = null
+		return
+	var drawn: Vector3 = body.plate(b.follow)
+	if drawn.z > 0.0:
+		b.seat(Vector2(drawn.x, drawn.y))

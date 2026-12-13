@@ -33,6 +33,7 @@ class Row:
 	var chips: int
 	var chip_reach_m: float
 	var chip_stay_ticks: int
+	var chip_size_k: float
 	var cues: Array[StringName] = []
 
 	## The ticks after which nothing of this contact moves (the chips rest until chip_stay_ticks).
@@ -86,6 +87,7 @@ static func _row(t: DataTable, data: Dictionary) -> Row:
 	row.chips = t.integer(data, "chips")
 	row.chip_reach_m = t.num(data, "chip_reach_m")
 	row.chip_stay_ticks = t.integer(data, "chip_stay_ticks")
+	row.chip_size_k = t.num(data, "chip_size_k")
 	for cue: Variant in t.array(data, "cues"):
 		row.cues.append(StringName(str(cue)))
 	return row

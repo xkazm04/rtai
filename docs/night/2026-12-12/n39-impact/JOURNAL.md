@@ -244,3 +244,25 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   pitch, not the 1.9 I assumed: first try still sat on his chest). Refilmed: the flare is at his shoulder
   between him and Krump, his cross-block and the white collar are in the clear; the ring still leaves his
   guard. Krump's own batted-arm recoil (bossart) starts on the same frame (t453).
+
+## Cycle 10 (02:13-02:38): a robot's death by its kind (the wreck's second after the kill)
+
+- Looked first: the reaction matrix (64 px/m, `--n39=on`, claw and pistol on thug / gunner / shield robot /
+  pouncer / winch / lobber, 12 cells in 48 s). The death by WEAPON is there (`robot_deaths.json`: cut,
+  riddled, crumpled, burnt, blown, melted, torn), and every kind plays the same one: by +30 ticks each wreck
+  is a still picture. That is the gap: nothing tells a gunner's wreck from a pouncer's.
+- Built `WreckBeats` + `fx_wreck_beats.json`: beats booked on `kill_landed` per robot kind, each landing an
+  `fx_impact.json` row at the wreck: the thug SAGS (a thud ring and plating at +9, two coughs), the gunner
+  SPINS DOWN (sputters at 5, 11, 19, 31, 49: growing gaps), the shield robot DROPS its plate (two big pieces
+  thrown aside at +4, `chip_size_k` 2, then the thud), the pouncer SHORTS OUT (an uneven stutter), the winch's
+  spool lets go, the lobber's feed shorts. Not for humans, bosses, the war machine (its own finishes) or a
+  body blown apart. No RNG; at most 48 beats waiting.
+- Matrix film: the gunner's thud ring at +30 with plating round the wreck and a sputter at +50; the shield
+  robot's two big plates lie beside it. The pouncer's shorts were too small to find in the stills (a 0.4 m
+  glint): rows grown (short 0.6 m / 9 sparks / 2 m, sputter 0.45 m).
+- Real wave film (32 px/m, the pouncer kill at 1720 and the stomp at 6066): the beats read as small
+  flickers at the wrecks once Rivet has walked on, and on the pale pavement the ink edge carries them. But
+  while he stood on the pouncer's wreck four of them popped ON HIS CARD. `ClashWatch.on_rivet`: a beat that
+  would be drawn on his card is dropped.
+- Honest size of this: it is aftermath, not a statement. At speed a wreck now coughs for a second and the
+  kinds differ in rhythm and in what is left on the ground; the kill frame itself is unchanged by it.

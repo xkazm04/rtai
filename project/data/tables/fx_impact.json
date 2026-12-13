@@ -1,9 +1,10 @@
 {
   "chip_cap": 40,
-  "doc": "n39 impact (features/fx/impact, --impact / --n39): what an earned contact gives the player in its first frames, one row per contact. feel_class names a hit_feel.json class (kick, shake, stop); stop_ticks tops the held frame up to that many ticks past the camera's cooldown (an earned beat is rare by design); stop_gap_ticks refuses that top-up inside so many ticks of the last one (a crowd can feed parries faster than a boss: the frame must not stutter). When two held contacts land within 3 ticks the longer stop owns the frame and the other is dropped whole. flash: the clash flare on the contact frame (m, ticks). sparks: streaks thrown in a cone around the contact's direction (count, cone degrees, reach m, ticks). ring: an ink ring leaving the contact. lines: focus lines around the pair, outside the bodies, for the held frame. chips: plating that flies along the direction, lands inside chip_reach_m and stays chip_stay_ticks (chip_cap pieces at most on the ground, the oldest go first). lift_m raises the contact from the feet to the struck chest (a parry's flare ignores it: it is drawn on the edge of Rivet's card toward the attacker, ClashWatch.guard_edge, and its ring leaves his guard). far_m moves the contact that far along the way from the attacker through the struck body, to its far side, when the attacker stands next to it (HitSpray.NEAR_M) and for every earned contact: in the tilted view a body struck from the south is drawn behind Rivet's card, and a flare on its near side sat on Rivet. ring_arc_deg under 360 draws only the front of the ring that leaves along the blow, and only for a contact that was moved to the far side (a whole ring off a body one step away circled Rivet and read as his). cues: audio_cues.json ids played together at the contact. Colour law: cream, ink and steel; amber only as the heat at a spark's head. View only.",
+  "doc": "n39 impact (features/fx/impact, --impact / --n39): what an earned contact gives the player in its first frames, one row per contact. feel_class names a hit_feel.json class (kick, shake, stop); stop_ticks tops the held frame up to that many ticks past the camera's cooldown (an earned beat is rare by design); stop_gap_ticks refuses that top-up inside so many ticks of the last one (a crowd can feed parries faster than a boss: the frame must not stutter). When two held contacts land within 3 ticks the longer stop owns the frame and the other is dropped whole. flash: the clash flare on the contact frame (m, ticks). sparks: streaks thrown in a cone around the contact's direction (count, cone degrees, reach m, ticks). ring: an ink ring leaving the contact. lines: focus lines around the pair, outside the bodies, for the held frame. chips: plating that flies along the direction, lands inside chip_reach_m and stays chip_stay_ticks (chip_cap pieces at most on the ground, the oldest go first). lift_m raises the contact from the feet to the struck chest (a parry's flare ignores it: it is drawn on the edge of Rivet's card toward the attacker, ClashWatch.guard_edge, and its ring leaves his guard). far_m moves the contact that far along the way from the attacker through the struck body, to its far side, when the attacker stands next to it (HitSpray.NEAR_M) and for every earned contact: in the tilted view a body struck from the south is drawn behind Rivet's card, and a flare on its near side sat on Rivet. ring_arc_deg under 360 draws only the front of the ring that leaves along the blow, and only for a contact that was moved to the far side (a whole ring off a body one step away circled Rivet and read as his). cues: audio_cues.json ids played together at the contact. Colour law: cream, ink and steel; amber only as the heat at a spark's head. View only. chip_size_k scales the plating's size (a dropped limb or shield plate is one big piece). The wreck_* rows are the beats of fx_wreck_beats.json (what a robot's wreck does in the second after the kill, by its kind).",
   "rows": {
     "answer": {
       "chip_reach_m": 2.8,
+      "chip_size_k": 1,
       "chip_stay_ticks": 1200,
       "chips": 5,
       "cues": [
@@ -30,6 +31,7 @@
     },
     "break_boss": {
       "chip_reach_m": 2.6,
+      "chip_size_k": 1,
       "chip_stay_ticks": 1200,
       "chips": 7,
       "cues": [
@@ -56,6 +58,7 @@
     },
     "break_human": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [],
@@ -80,6 +83,7 @@
     },
     "break_robot": {
       "chip_reach_m": 1.6,
+      "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 2,
       "cues": [],
@@ -104,6 +108,7 @@
     },
     "finisher_human": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [],
@@ -128,6 +133,7 @@
     },
     "finisher_robot": {
       "chip_reach_m": 2.6,
+      "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 5,
       "cues": [],
@@ -152,6 +158,7 @@
     },
     "opening": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [],
@@ -176,6 +183,7 @@
     },
     "parry": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [],
@@ -200,6 +208,7 @@
     },
     "perfect": {
       "chip_reach_m": 2.2,
+      "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 5,
       "cues": [
@@ -227,6 +236,7 @@
     },
     "perfect_street": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [
@@ -253,6 +263,7 @@
     },
     "riposte": {
       "chip_reach_m": 3.4,
+      "chip_size_k": 1,
       "chip_stay_ticks": 1500,
       "chips": 11,
       "cues": [
@@ -280,6 +291,7 @@
     },
     "rivet_hit": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [],
@@ -304,6 +316,7 @@
     },
     "rivet_hit_hard": {
       "chip_reach_m": 2.2,
+      "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 4,
       "cues": [],
@@ -328,6 +341,7 @@
     },
     "robot_hit": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [],
@@ -352,6 +366,7 @@
     },
     "robot_hit_heavy": {
       "chip_reach_m": 2.4,
+      "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 3,
       "cues": [],
@@ -376,6 +391,7 @@
     },
     "robot_hit_light": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [],
@@ -400,6 +416,7 @@
     },
     "robot_hit_soul": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [],
@@ -424,6 +441,7 @@
     },
     "robot_kill": {
       "chip_reach_m": 2.6,
+      "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 4,
       "cues": [],
@@ -448,6 +466,7 @@
     },
     "robot_kill_blade": {
       "chip_reach_m": 2.6,
+      "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 4,
       "cues": [],
@@ -472,6 +491,7 @@
     },
     "robot_kill_soul": {
       "chip_reach_m": 2.4,
+      "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 3,
       "cues": [],
@@ -496,6 +516,7 @@
     },
     "slip": {
       "chip_reach_m": 0,
+      "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
       "cues": [
@@ -519,6 +540,106 @@
       "sparks": 0,
       "stop_gap_ticks": 0,
       "stop_ticks": 4
+    },
+    "wreck_plate": {
+      "chip_reach_m": 1.9,
+      "chip_size_k": 2,
+      "chip_stay_ticks": 1200,
+      "chips": 2,
+      "cues": [],
+      "doc": "A wreck beat: a limb or a carried plate drops off: two big pieces of plating (chip_size_k 2) are thrown to the side, land and stay, with a few sparks at the joint that let go.",
+      "far_m": 0,
+      "feel_class": "",
+      "flash_m": 0,
+      "flash_ticks": 0,
+      "id": "wreck_plate",
+      "lift_m": 0.8,
+      "lines": 0,
+      "lines_ticks": 0,
+      "ring_arc_deg": 360,
+      "ring_m": 0,
+      "ring_ticks": 0,
+      "spark_cone_deg": 80,
+      "spark_reach_m": 1.4,
+      "spark_ticks": 10,
+      "sparks": 5,
+      "stop_gap_ticks": 0,
+      "stop_ticks": 0
+    },
+    "wreck_short": {
+      "chip_reach_m": 0,
+      "chip_size_k": 1,
+      "chip_stay_ticks": 0,
+      "chips": 0,
+      "cues": [],
+      "doc": "A wreck beat: a short circuit. A brighter glint and a wide crackle of sparks low over the wreck, amber at the heads. Played at uneven gaps it reads as a twitching, shorting frame.",
+      "far_m": 0,
+      "feel_class": "",
+      "flash_m": 0.6,
+      "flash_ticks": 3,
+      "id": "wreck_short",
+      "lift_m": 0.45,
+      "lines": 0,
+      "lines_ticks": 0,
+      "ring_arc_deg": 360,
+      "ring_m": 0,
+      "ring_ticks": 0,
+      "spark_cone_deg": 200,
+      "spark_reach_m": 2,
+      "spark_ticks": 13,
+      "sparks": 9,
+      "stop_gap_ticks": 0,
+      "stop_ticks": 0
+    },
+    "wreck_sputter": {
+      "chip_reach_m": 0,
+      "chip_size_k": 1,
+      "chip_stay_ticks": 0,
+      "chips": 0,
+      "cues": [],
+      "doc": "A wreck beat: a dying actuator or gun motor coughs: a glint and a few sparks straight up off the wreck. Played in slower and slower steps it reads as a spin-down.",
+      "far_m": 0,
+      "feel_class": "",
+      "flash_m": 0.45,
+      "flash_ticks": 3,
+      "id": "wreck_sputter",
+      "lift_m": 0.6,
+      "lines": 0,
+      "lines_ticks": 0,
+      "ring_arc_deg": 360,
+      "ring_m": 0,
+      "ring_ticks": 0,
+      "spark_cone_deg": 55,
+      "spark_reach_m": 1.7,
+      "spark_ticks": 12,
+      "sparks": 5,
+      "stop_gap_ticks": 0,
+      "stop_ticks": 0
+    },
+    "wreck_thud": {
+      "chip_reach_m": 1.3,
+      "chip_size_k": 1,
+      "chip_stay_ticks": 900,
+      "chips": 3,
+      "cues": [],
+      "doc": "A wreck beat (fx_wreck_beats.json): the body lands. A thin ring off the ground where it fell and plating knocked loose. No sparks, no camera: the weight is the ring and the pieces.",
+      "far_m": 0,
+      "feel_class": "",
+      "flash_m": 0,
+      "flash_ticks": 0,
+      "id": "wreck_thud",
+      "lift_m": 0,
+      "lines": 0,
+      "lines_ticks": 0,
+      "ring_arc_deg": 360,
+      "ring_m": 1.3,
+      "ring_ticks": 10,
+      "spark_cone_deg": 300,
+      "spark_reach_m": 0,
+      "spark_ticks": 0,
+      "sparks": 0,
+      "stop_gap_ticks": 0,
+      "stop_ticks": 0
     }
   },
   "schema": "gtai.fx_impact/1"

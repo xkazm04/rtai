@@ -8,6 +8,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "chip_size_k": {
+          "maximum": 3,
+          "minimum": 0.5,
+          "type": "number"
+        },
         "chip_stay_ticks": {
           "maximum": 3600,
           "minimum": 0,
@@ -115,6 +120,7 @@
       },
       "required": [
         "chip_reach_m",
+        "chip_size_k",
         "chip_stay_ticks",
         "chips",
         "cues",
