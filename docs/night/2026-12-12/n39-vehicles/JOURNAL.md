@@ -536,3 +536,15 @@ countdown on the flat top view; a careful driver profile on `BotHand` if cheap.
   out by the jammed car and it is wrecked at 25.5 s (the tally books it to traffic); after, the same
   street has a car every block, he drives through at speed with the police in the side streets and is
   still running at 29 s. The headless run of the same seed matched the film to the tenth of a second.
+
+## R4 cycle 3: the cruisers' own losses
+
+- The tally now names what a cruiser hit away from him (dev: `cruiser_hits` carry the cause). Five seeds,
+  thinned street, escape driver: 218 hp a chase of their own: walls 141 (25 hits at 5-26 m/s, most 12-20),
+  traffic 54, other cruisers 14, parked cars 6.
+- Guess tried: the trail's bend look starts 5 points (20 m) out, so a braked-for bend would drop out of
+  sight before the corner. Wrong on reading it again: the points past the corner stay off the nose, so the
+  bend is seen to the end. Measured anyway (look from 2 points): 219 hp, walls 168. Reverted, test too.
+- So the wall hits are not the trail's corners; the likely places are the avoid swerve and the off-trail
+  run at his car (`_aim` leaves the trail on his street), at speeds the emptier street now allows. Not
+  found tonight: still weak, now with numbers that say where to look.
