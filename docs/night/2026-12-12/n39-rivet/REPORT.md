@@ -111,11 +111,12 @@ Run on the final tree, 00:56 - 01:13, flags off (the tests set their own):
 ## Takes worth two minutes (gtai-masters/n39/rivet, best first)
 
 1. `parry_counter_slow_before_after.mp4`: the perfect parry and the answer at 1/6 speed.
-2. `perfect_parry_contact.png` and `counter_contact.png`: the two contact frames, before | after.
-3. `street_parry_slow_before_after.mp4`: a riot baton parried in the street.
-4. `hit_reaction_slow_before_after.mp4`: a 22 hp slam (the pale shape behind him is Kronk's claw).
-5. `parry_counter_before_after.mp4`, `hit_reaction_before_after.mp4`, `street_parry_before_after.mp4`: the same at normal speed.
-6. `street_fight_20s.mp4`: 20 s of the melee yard with the whole flag on.
+2. `parry_counter_play_zoom_before_after.mp4`: the same parry at the arena's own 32 px/m.
+3. `perfect_parry_contact.png` and `counter_contact.png`: the two contact frames, before | after.
+4. `street_parry_slow_before_after.mp4`: a riot baton parried in the street.
+5. `hit_reaction_slow_before_after.mp4`: a 22 hp slam (the pale shape behind him is Kronk's claw).
+6. `parry_counter_before_after.mp4`, `hit_reaction_before_after.mp4`, `street_parry_before_after.mp4`: the same at normal speed.
+7. `street_fight_20s.mp4`: 20 s of the melee yard with the whole flag on.
 
 ## What I got wrong tonight
 

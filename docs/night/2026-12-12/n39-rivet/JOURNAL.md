@@ -198,3 +198,7 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   comment that claimed a sheet measurement I had only inferred now states what was measured.
 - Gates on the final tree (00:56 - 01:13): lint 22 of 22, `run_unit --changed=main` 2480 passed
   0 failed, `run_scenarios --changed=main` 40 passed (no digest moved with the flag off).
+- After the gates, no code: one more master at the arena's own 32 px/m
+  (`parry_counter_play_zoom_before_after.mp4`), where the before | after is starkest (the base
+  guard is a small robot beside Kronk). Looked for a plain roll to film the landing squash
+  (humanduel seed 2, t120-380, every third tick): the bot never rolls there. Not on film.
