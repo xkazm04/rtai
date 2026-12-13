@@ -13,6 +13,8 @@ const GRIME_FULL_PPM: float = 46.0
 ## The road's multiply (round 2): a slightly cool charcoal. Rivet and most machines are warm
 ## (orange-brown to olive); round 1's warm road moved the ground into their hue.
 const ROAD_TINT: Vector3 = Vector3(0.97, 1.0, 1.05)
+## The wear shader's wake arrays (points per tyre track).
+const WAKE_MAX: int = 12
 
 ## The mounted layer (one host draws at a time), or null: LightLayer hands it its lights.
 static var live: StreetWear = null
@@ -21,6 +23,8 @@ static var wet: float = 0.0
 
 ## How many lights the ground print carries this tick.
 var lights: int = 0
+## How many wake points per tyre track it carries.
+var wake: int = 0
 var _mat: ShaderMaterial = ShaderMaterial.new()
 ## The grade material that follows this layer's lights and world lock (set_lights), or null.
 var _grade: ShaderMaterial = null
@@ -108,6 +112,23 @@ func set_lights(rows: Array[PackedVector4Array], grade: ShaderMaterial = null) -
 			m.set_shader_parameter(&"light_a", full[0])
 			m.set_shader_parameter(&"light_b", full[1])
 			m.set_shader_parameter(&"light_c", full[2])
+
+
+## The driven car's wake in the rain: its two rear tyres' recent track, WAKE_MAX points each as
+## (x m, y m, fade 1..0, 0), oldest first; two empty arrays clear it.
+func set_wake(left: PackedVector4Array, right: PackedVector4Array) -> void:
+	wake = mini(left.size(), right.size())
+	_mat.set_shader_parameter(&"wake_n", wake)
+	if wake < 2:
+		return
+	var l: PackedVector4Array = left.duplicate()
+	var r: PackedVector4Array = right.duplicate()
+	@warning_ignore("return_value_discarded")
+	l.resize(WAKE_MAX)
+	@warning_ignore("return_value_discarded")
+	r.resize(WAKE_MAX)
+	_mat.set_shader_parameter(&"wake_l", l)
+	_mat.set_shader_parameter(&"wake_r", r)
 
 
 ## The pavement dirt's share at `ppm` render px per metre: none at the 32 px/m gameplay zoom (it

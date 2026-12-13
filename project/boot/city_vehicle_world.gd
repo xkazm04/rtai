@@ -174,6 +174,8 @@ static func make_view(svc: VehicleService, view: CityView) -> VehicleView:
 	v.fire.lights = view.lights
 	@warning_ignore("return_value_discarded")
 	CarLamps.attach(v, svc, view.lights)  # n39 gfx: the driven car's headlights at dusk (--look-n39)
+	@warning_ignore("return_value_discarded")
+	CarWake.attach(v, svc)  # n39 gfx: its tyre wake on the wet road (--sky-n39=rain)
 	return v
 
 

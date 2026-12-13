@@ -36,6 +36,7 @@ uniform float grit_k = 0.4;
 uniform float grime_k = 0.85;      // dirt along the ink lines on the paper (0 = the clean pavement)
 uniform float grime_amt = 1.0;     // its share at this zoom (StreetWear.grime_at: 0 at 32 px/m, 1 from 46 px/m): the
                                    // whole paper branch, eight taps a pixel, is skipped at 0
+uniform vec3 wet_paper = vec3(0.86, 0.87, 0.9); // wet paper's multiply at wet = 1
 uniform float paper_hi = 0.2;      // print density below which a pixel is paper (the pavement reads 0.05-0.07)
 uniform float grime_near_m = 0.06; // the near ring's reach in metres
 uniform float grime_far = 3.4;     // the far ring's reach, x the near one (diagonal)
@@ -46,6 +47,17 @@ uniform vec3 ink_tone = vec3(0.090, 0.075, 0.106);
 
 // round 2: the light model's lights, printed into the ground under the actors (ground_light.gdshaderinc)
 #include "res://assets/shaders/ground_light.gdshaderinc"
+
+// rain: the wake of the car the player drives (features/city/view/car_wake.gd): its two rear tyres' recent track as
+// points (x m, y m, fade 1..0, 0), newest last. The tyres push the water aside: two dry-brushed pale lines that fade.
+uniform int wake_n = 0;
+uniform vec4 wake_l[12];
+uniform vec4 wake_r[12];
+uniform float wake_w = 0.1;      // a track's half-width in metres
+uniform float wake_k = 0.55;
+uniform float glint_rows = 4.0;  // rows of light glints per metre on wet ground
+uniform float glint_cut = 0.6;   // the lattice threshold: lower = more of each row is a dash
+uniform float glint_k = 1.0;
 
 float vnoise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
@@ -124,15 +136,35 @@ float tyre(vec2 m) {
 	return track * tread * skip * fade;
 }
 
+// the faded distance mask of one tyre track (wake_l or wake_r is copied in by the caller's index) at m
+float track_seg(vec2 m, vec4 a, vec4 b, float px) {
+	vec2 ab = b.xy - a.xy;
+	float t = clamp(dot(m - a.xy, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0);
+	float sd = length(m - a.xy - ab * t);
+	return (1.0 - smoothstep(wake_w, wake_w + 1.5 * px, sd)) * mix(a.z, b.z, t);
+}
+
+float wake(vec2 m, float px) {
+	float w = 0.0;
+	for (int i = 0; i + 1 < wake_n; i++) {
+		w = max(w, max(track_seg(m, wake_l[i], wake_l[i + 1], px), track_seg(m, wake_r[i], wake_r[i + 1], px)));
+	}
+	return w;
+}
+
 // every live light's bands over ground colour o at fragment fw (FRAGCOORD + world_px). An accent on the ground
 // (a blood pool, a vermilion cue, a teal soul) keeps its own ink: light never turns red into pink.
-vec3 lit(vec3 o, vec2 fw) {
+// On wet ground (sheen > 0: the rain's road, a puddle) the strongest light also breaks into short flat dashes of its
+// own ink in world-anchored rows: the reflection as a printed shape, not a gloss.
+vec3 lit(vec3 o, vec2 fw, float sheen) {
 	float keep = 1.0 - smoothstep(0.26, 0.36, max(o.r, max(o.g, o.b)) - min(o.r, min(o.g, o.b)));
 	if (keep <= 0.0) {
 		return o;
 	}
 	vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
 	float hatch = light_hatch(fw);
+	float top = 0.0;
+	vec3 top_ink = paper_tone;
 	for (int i = 0; i < light_n; i++) {
 		float band = light_band(i, m, hatch);
 		if (band <= 0.0) {
@@ -141,7 +173,18 @@ vec3 lit(vec3 o, vec2 fw) {
 		vec4 cc = light_c[i];
 		vec3 alt = vec3(floor(cc.w / 65536.0), mod(floor(cc.w / 256.0), 256.0), mod(cc.w, 256.0)) / 255.0;
 		vec3 ink = mix(cc.rgb, alt, light_b[i].w * step(band, 1.0));
-		o = mix(o, ink, light_share(i, band) * keep);
+		float share = light_share(i, band);
+		o = mix(o, ink, share * keep);
+		if (share > top) {
+			top = share;
+			top_ink = ink;
+		}
+	}
+	if (sheen > 0.0 && top > 0.0) {
+		float row = floor(m.y * glint_rows);
+		float dash = step(glint_cut, vnoise(vec2(m.x * 1.1 + row * 0.37, row * 5.7)))
+			* (1.0 - smoothstep(0.1, 0.2, abs(fract(m.y * glint_rows) - 0.5)));
+		o = mix(o, top_ink, dash * sqrt(top) * sheen * glint_k * keep);
 	}
 	return o;
 }
@@ -152,27 +195,32 @@ void fragment() {
 	float b0 = band(c) * amount;
 	float d0 = dens(c);
 	vec3 o = c;
-	if (d0 < paper_hi && grime_k * grime_amt > 0.0) {
-		// the pavement: dirt gathers along what is drawn on the paper (tile joints, cracks, the foot of a prop or a
-		// wall). A ring of near taps and a ring of far taps ask "is ink within reach?"; where it is, a blotchy
-		// world-anchored lattice lays a neutral grey-brown wash, heaviest right at the line.
-		vec2 r = SCREEN_PIXEL_SIZE * grime_near_m * px_per_m;
-		float near = max(max(inkd(texture(screen_tex, uv + vec2(r.x, 0.0)).rgb), inkd(texture(screen_tex, uv - vec2(r.x, 0.0)).rgb)),
-			max(inkd(texture(screen_tex, uv + vec2(0.0, r.y)).rgb), inkd(texture(screen_tex, uv - vec2(0.0, r.y)).rgb)));
-		vec2 q = r * grime_far;
-		float far = max(max(inkd(texture(screen_tex, uv + q).rgb), inkd(texture(screen_tex, uv - q).rgb)),
-			max(inkd(texture(screen_tex, uv + vec2(q.x, -q.y)).rgb), inkd(texture(screen_tex, uv + vec2(-q.x, q.y)).rgb)));
-		float e_near = smoothstep(0.24, 0.5, near);
-		float edge = max(e_near, smoothstep(0.24, 0.5, far));
-		if (edge > 0.0) {
-			vec2 fw = FRAGCOORD.xy + world_px;
-			vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
-			float n = vnoise(m * 1.9 + 13.0) * 0.6 + vnoise(m * 6.5 + 4.0) * 0.4;
-			// hard-edged blots: the lattice passes its threshold easily at the line, hardly a hand's width away
-			float blot = smoothstep(grime_cut, grime_cut + 0.04, n - 0.2 * (1.0 - e_near));
-			float dirt = edge * blot * (1.0 - smoothstep(paper_hi - 0.06, paper_hi, d0));
-			o = mix(c, c * grime_tone, dirt * grime_k * grime_amt * amount);
+	float sheen = 0.0; // how wet this ground pixel is, 0..1: a light on it breaks into glints (lit())
+	if (d0 < paper_hi) {
+		if (grime_k * grime_amt > 0.0) {
+			// the pavement: dirt gathers along what is drawn on the paper (tile joints, cracks, the foot of a prop or a
+			// wall). A ring of near taps and a ring of far taps ask "is ink within reach?"; where it is, a blotchy
+			// world-anchored lattice lays a neutral grey-brown wash, heaviest right at the line.
+			vec2 r = SCREEN_PIXEL_SIZE * grime_near_m * px_per_m;
+			float near = max(max(inkd(texture(screen_tex, uv + vec2(r.x, 0.0)).rgb), inkd(texture(screen_tex, uv - vec2(r.x, 0.0)).rgb)),
+				max(inkd(texture(screen_tex, uv + vec2(0.0, r.y)).rgb), inkd(texture(screen_tex, uv - vec2(0.0, r.y)).rgb)));
+			vec2 q = r * grime_far;
+			float far = max(max(inkd(texture(screen_tex, uv + q).rgb), inkd(texture(screen_tex, uv - q).rgb)),
+				max(inkd(texture(screen_tex, uv + vec2(q.x, -q.y)).rgb), inkd(texture(screen_tex, uv + vec2(-q.x, q.y)).rgb)));
+			float e_near = smoothstep(0.24, 0.5, near);
+			float edge = max(e_near, smoothstep(0.24, 0.5, far));
+			if (edge > 0.0) {
+				vec2 fw = FRAGCOORD.xy + world_px;
+				vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
+				float n = vnoise(m * 1.9 + 13.0) * 0.6 + vnoise(m * 6.5 + 4.0) * 0.4;
+				// hard-edged blots: the lattice passes its threshold easily at the line, hardly a hand's width away
+				float blot = smoothstep(grime_cut, grime_cut + 0.04, n - 0.2 * (1.0 - e_near));
+				float dirt = edge * blot * (1.0 - smoothstep(paper_hi - 0.06, paper_hi, d0));
+				o = mix(c, c * grime_tone, dirt * grime_k * grime_amt * amount);
+			}
 		}
+		// rain: wet paper prints a shade darker and cooler (the pavement, the kerb, a roof), so the page reads soaked
+		o *= mix(vec3(1.0), wet_paper, wet);
 	} else if (b0 > 0.0) {
 		// flatness: the four neighbours flat_m away are charcoal too (else this is a line, a prop or an edge)
 		vec2 r = SCREEN_PIXEL_SIZE * flat_m * px_per_m;
@@ -221,6 +269,7 @@ void fragment() {
 				float glint = step(0.72, vnoise(vec2(m.x * 1.4, row * 5.7))) * (1.0 - smoothstep(0.0, 1.5 * px * 3.2, abs(fract(m.y * 3.2) - 0.5)));
 				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.22 * puddle_k * k);
 			}
+			sheen = k * max(wet * 0.6, inside * (0.4 + 0.6 * wet));
 			// rain: one drop ring per 0.9 m cell, born on its own phase, widening and fading; bolder on water
 			if (rain > 0.0) {
 				vec2 rc = floor(m / 0.9);
@@ -233,6 +282,11 @@ void fragment() {
 				float ring = 1.0 - smoothstep(0.004, 0.004 + 1.5 * px, abs(dist - 0.03 - age * 0.27));
 				o = mix(o, paper_tone, ring * struck * (1.0 - age) * (1.0 - age) * (0.3 + 0.45 * inside) * rain * k);
 			}
+			if (wake_n > 1) {
+				// dry-brushed: the line breaks where the lattice says the tyre skipped
+				float brush = 0.55 + 0.45 * step(0.3, vnoise(m * 9.0 + 2.0));
+				o = mix(o, paper_tone, wake(m, px) * brush * wake_k * k);
+			}
 			// grit: sparse light and dark specks, one per 6 cm cell
 			float hv = cellv(floor(m * 16.0), 11.0);
 			o = mix(o, paper_tone, step(0.988, hv) * 0.3 * grit_k * k);
@@ -240,7 +294,7 @@ void fragment() {
 		}
 	}
 	if (light_n > 0) {
-		o = lit(o, FRAGCOORD.xy + world_px);
+		o = lit(o, FRAGCOORD.xy + world_px, sheen);
 	}
 	COLOR = vec4(o, 1.0);
 }

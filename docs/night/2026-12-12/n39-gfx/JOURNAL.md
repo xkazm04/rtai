@@ -327,3 +327,23 @@ the city's cars. It is a small thing per prop and the frame reads less pasted fo
 - Bug caught by the take, not by the tests: `set_lights` with zero lights assigned an untyped `[]` to a typed
   array (script error on the first frame of a scene with no light yet). Fixed, and a test now steps a layer
   down to zero lights.
+
+## R2 cycle 5 (02:55-03:05): the rain as a profile
+
+The base held up (strokes, drop rings, standing water, and now the ground lights), so three more pieces, all in
+the wear pass or fed to it:
+- **Reflections as printed shapes.** On wet ground (`sheen`: the rain's road, more inside a puddle) the
+  strongest light on a pixel also breaks into short flat dashes of its own ink in world-anchored rows
+  (`glint_rows` 4 per metre). A lamp pool, a headlight cone or a siren's blue reads as light ON water; nothing
+  is glossy or blurred.
+- **Wet paper.** Every paper pixel of the world prints x (0.86, 0.87, 0.9) at `wet` 1 (the rain's 0.55 gives
+  about -7 %): the pavement and the roofs read soaked instead of dry under falling strokes. The paper branch is
+  now entered at every zoom; its eight dirt taps still only run above the zoom gate.
+- **The ground's answer to a car.** `CarWake` (features/city/view, one hook line in `boot/city_vehicle_world.gd`)
+  keeps the last 12 points of the driven car's two rear tyres (a point every 0.7 m above 3 m/s, 110 frames of
+  life, ages count drawn frames) and the wear pass prints them as two dry-brushed pale lines that fade.
+  Frame (the chase's junction in the rain): the sedan's two curved tracks cross the zebra behind it, its
+  cones glint on the road, the roadblock sits in blue.
+- Not built: mirrored bodies in the puddles. The wear pass sees the world canvas, not the actors, and a
+  mirrored prop needs its base line; a ghost copy at a fixed offset looked like a printing error in my head
+  and I did not spend the hour.
