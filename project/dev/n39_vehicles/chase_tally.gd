@@ -40,7 +40,8 @@ var peak_heat: int = 0
 var hits: Array[Array] = []
 ## What the driver was doing last tick (it writes this; a hit keeps it).
 var note: String = ""
-## The cruisers' first HITS_CAP losses of 4 hp or more: [id, hp, near / alone, speed, x, y].
+## The cruisers' first HITS_CAP losses of 4 hp or more: [id, hp, near (him) or what it hit away from
+## him (cruiser, parked, sim_police, traffic, wall), speed, x, y].
 var cruiser_hits: Array[Array] = []
 var _was_v: float = 0.0
 var _cruiser_v: Dictionary[int, float] = {}
@@ -170,8 +171,9 @@ func _cruisers(svc: VehicleService, car: VehicleBody) -> void:
 			var at: Vector2 = b.pos.round()
 			var v_was: float = _cruiser_v.get(b.id, 0.0)
 			var was: float = snappedf(v_was, 0.1)
+			var why: String = _cause(svc, b)
 			cruiser_hits.append(
-				[b.id, snappedf(lost, 0.1), "near" if near else "alone", was, at.x, at.y]
+				[b.id, snappedf(lost, 0.1), why if not near else "near", was, at.x, at.y]
 			)
 		_cruiser_v[b.id] = b.speed()
 		if b.fire_t >= 0.0:

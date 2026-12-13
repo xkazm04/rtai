@@ -11,6 +11,8 @@ const CAR_STRIDE: int = 8
 const PERSON_STRIDE: int = 4
 ## w07 VC-16 breakables_near() record: an id triple (chunk x, chunk y, command), x, y, reach (m).
 const BREAK_STRIDE: int = 6
+## Night n39 rounds_near() record: the round's id (a slot: reused once it is spent), x, y.
+const ROUND_STRIDE: int = 3
 
 
 ## Called once per tick before any query (a subclass drops its cached snapshot here).
@@ -96,6 +98,18 @@ func open_city() -> bool:
 ## `toward` (`squad`: wanted level 3). Returns the officers let out. Base: nobody.
 func crew_out(_door: Vector2, _head: Vector2, _toward: Vector2, _squad: bool) -> int:
 	return 0
+
+
+## Night n39: the police rounds in the air within `radius` of `at` (ROUND_STRIDE records). Base:
+## none.
+func rounds_near(_at: Vector2, _radius: float) -> PackedFloat64Array:
+	return PackedFloat64Array()
+
+
+## Night n39 round 4: keep `share` (0..1) of the street's traffic round `at` (1.0: the world's own
+## number again). Base: no traffic, nothing to thin.
+func thin_traffic(_share: float, _at: Vector2) -> void:
+	pass
 
 
 ## Where the player stands on foot.

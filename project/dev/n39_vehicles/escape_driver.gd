@@ -6,10 +6,14 @@ extends InputSource
 ## then), cuts the corner across the centre line, takes some corners on the handbrake, floors
 ## it through others (a slide), pulls round traffic it reads late, backs out when it is stuck,
 ## and answers the police cars on its tail (CarEscapeThreat: brake-check, dodge, ram). Every
-## draw comes from its own seeded generator; nothing here is sim state.
+## draw comes from its own seeded generator; nothing here is sim state. careful() turns it into
+## the careful profile (round 4): a person on BotHand's `average` hand who keeps to 20 m/s.
 
 const HOLD_TICKS: int = 45
 const VMAX: float = 29.0
+## The careful profile (careful()): its top speed, braking estimate and corner habits.
+const CAREFUL_VMAX: float = 20.0
+const CAREFUL_BRAKE_G: float = 7.5
 const TURN_IN_M: float = 7.5
 const V_RIGHT: float = 10.0
 const V_LEFT: float = 13.0
@@ -33,6 +37,7 @@ var brake_g: float = 11.0
 var mistake: float = 0.12
 var handbrake_share: float = 0.35
 var floor_share: float = 0.3
+var vmax: float = VMAX
 var last_tick: int = 0
 ## Logs the road sense and the stick every quarter second (--chase-trace=on).
 var trace: bool = false
@@ -61,6 +66,20 @@ func _init(svc: VehicleService, sim: CitySimBackend, rng: RandomNumberGenerator)
 	brake_g = _rng.randf_range(9.5, 13.0)
 	handbrake_share = _rng.randf_range(0.15, 0.6)
 	floor_share = _rng.randf_range(0.1, 0.45)
+
+
+## The careful profile: no late braking, a gentle braking estimate (it brakes early), almost no
+## handbrake or flat-out corners, few misjudged ones, a 20 m/s cap; it reads the police on its
+## tail as `hand` does (BotHand: its reaction plus half its spread, and its read chance).
+func careful(hand: BotHand) -> void:
+	vmax = CAREFUL_VMAX
+	late_m = 0.0
+	brake_g = CAREFUL_BRAKE_G
+	handbrake_share = 0.05
+	floor_share = 0.0
+	mistake = 0.04
+	threat.react = hand.reaction_ticks + floori(hand.reaction_spread_ticks / 2.0)
+	threat.miss = 1.0 - hand.read_chance
 
 
 func sample(tick: int) -> TickInput:
@@ -131,7 +150,7 @@ func _drive(car: VehicleBody, tick: int) -> Vector2:
 
 
 func _gas(v: float, d: float, steer: float) -> float:
-	var want: float = VMAX
+	var want: float = vmax
 	if nav.turning():
 		var v_turn: float = V_RIGHT if nav.next_dir == (nav.dir + 1) % 4 else V_LEFT
 		v_turn = V_HANDBRAKE if _corner_hb else v_turn
