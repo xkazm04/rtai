@@ -8,8 +8,8 @@ extends RefCounted
 ## A held or mashed guard never opens the window, and a broken guard coming back does not
 ## either; ghost_n39.json answer; off with the flag.
 
-const PARRY: StringName = &"parry"
-const DODGE: StringName = &"dodge"
+const PARRY: StringName = SoulPerfect.PARRY
+const DODGE: StringName = SoulPerfect.DODGE
 
 var enabled: bool = SoulsN39.on()
 var tuning: SoulsN39 = SoulsN39.shipped()
@@ -27,16 +27,9 @@ var answer_tick: int = -1
 var answer_form: StringName = &""
 var answer_from: Vector2 = Vector2.ZERO
 var answer_to: PackedVector2Array = PackedVector2Array()
-## The body whose round or blow the dodge slipped (0 = unknown: a parry).
-var from_id: int = 0
+## The lane's one definition of a perfect defence (and whose round or blow a dodge slipped).
+var perfect: SoulPerfect = SoulPerfect.new()
 var _strikes: SoulAnswerStrike = SoulAnswerStrike.new()
-var _was_up: bool = false
-var _down: int = 1000
-var _fresh: int = 0
-var _blocks: int = 0
-var _roll_paid: bool = false
-## The guard broke since it was last raised: its next raise is not a parry.
-var _spoiled: bool = false
 var _gap: int = 0
 
 
@@ -47,61 +40,11 @@ func step(ghosts: GhostPilot) -> void:
 		return
 	_gap = maxi(0, _gap - 1)
 	var arena: CombatArena = ghosts.deploy.dump.stage_now.arena
-	from_id = 0
-	var kind: StringName = &""
-	if parried(ghosts.deploy.dump.stage_now.pilot.guard):
-		perfect_parries += 1
-		kind = PARRY
-	elif dodged(arena, ghosts.deploy.dump.stage_now.pilot.motion.invulnerable()):
-		perfect_dodges += 1
-		kind = DODGE
+	var kind: StringName = perfect.kind(ghosts)  # the ONE definition of a perfect defence
+	perfect_parries += int(kind == PARRY)
+	perfect_dodges += int(kind == DODGE)
 	if kind != &"" and _gap == 0 and arena.rivet.alive():
 		pay(ghosts, kind)
-
-
-## True on the tick a block or deflect is seen that landed inside a fresh raise's window.
-func parried(guard: PlayerGuard) -> bool:
-	if guard == null:
-		return false
-	var up: bool = guard.up()
-	var blocks: int = guard.deflects + guard.melee_blocks
-	var perfect: bool = blocks > _blocks and _fresh > 0
-	_blocks = blocks
-	_fresh = 0 if perfect or not up else maxi(0, _fresh - 1)
-	_spoiled = _spoiled or guard.broken()
-	if up and not _was_up:
-		if _down >= tuning.answer_rearm_ticks and not _spoiled:
-			_fresh = tuning.answer_window_ticks
-		_spoiled = false
-	_down = 0 if up else mini(_down + 1, 1000)
-	_was_up = up
-	return perfect
-
-
-## True once per roll when a hostile round or a landing blow crosses Rivet's invulnerable body.
-func dodged(arena: CombatArena, invulnerable: bool) -> bool:
-	if not invulnerable:
-		_roll_paid = false
-		return false
-	if _roll_paid:
-		return false
-	var r: Fighter = arena.rivet
-	for s: Shot in arena.shots:
-		if s.from_rivet:
-			continue
-		var before: Vector2 = s.pos - s.vel * SimClock.TICK_DT
-		var near: Vector2 = Geometry2D.get_closest_point_to_segment(r.pos, before, s.pos)
-		if near.distance_to(r.pos) <= r.radius_m + tuning.answer_graze_m:
-			from_id = s.shooter_id
-			_roll_paid = true
-			return true
-	for h: Fighter in arena.hostiles:
-		var close: bool = h.pos.distance_to(r.pos) <= tuning.answer_blow_m
-		if h.alive() and h.swing_left == 1 and close:
-			from_id = h.id
-			_roll_paid = true
-			return true
-	return false
 
 
 ## Pays one perfect defence: the refund, then the riding soul's answer (starts the gap).
@@ -121,7 +64,7 @@ func pay(ghosts: GhostPilot, kind: StringName) -> void:
 			@warning_ignore("return_value_discarded")
 			cooldowns.erase(id)
 	var form: StringName = riding(ghosts)
-	var foe: Fighter = _strikes.attacker(ghosts, from_id, tuning.answer_reach_m)
+	var foe: Fighter = _strikes.attacker(ghosts, perfect.from_id, tuning.answer_reach_m)
 	if form == &"" or foe == null:
 		return
 	answers += 1
@@ -152,8 +95,6 @@ func write_state(ghosts: GhostPilot, out: StreamPeerBuffer) -> void:
 		return
 	out.put_utf8_string("soul_answer")
 	out.put_32(_gap)
-	out.put_32(_fresh)
-	out.put_32(_down)
-	out.put_8(int(_roll_paid) | (int(_spoiled) << 1))
+	perfect.write_state(out)
 	ghosts.deploy.dump.kerf.chain.write_state(out)
 	ghosts.deploy.dump.dread.write_state(out)

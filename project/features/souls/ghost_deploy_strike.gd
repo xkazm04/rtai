@@ -103,7 +103,7 @@ func _ohm(stage: CollectCallStage, ghost: GhostDeploy) -> void:
 	for foe: Fighter in foes:
 		if not foe.alive() or not _in_ohm(row, ghost.spot, foe):
 			continue
-		if OhmShortCircuit.short_machine(arena, foe, stage.tick):
+		if SoulFoes.short(arena, foe, stage.tick):
 			release_stuns += 1
 			_shorts[foe] = arena.squad_ai.mind_for(foe).stun_until
 			applied = true

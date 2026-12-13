@@ -53,7 +53,7 @@ func _guard(held: bool, ticks: int, block_on: int = -1) -> int:
 	var perfect: int = 0
 	for i: int in ticks:
 		guard.step(held, true)
-		perfect += int(answer.parried(guard))
+		perfect += int(answer.perfect.parried(guard))
 		if i == block_on:
 			guard.deflects += 1
 	return perfect

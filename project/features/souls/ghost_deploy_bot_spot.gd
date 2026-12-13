@@ -114,6 +114,7 @@ func _score(face: Vector2, spot: Vector2) -> int:
 func _special(foe: BotView.Hostile) -> bool:
 	return (
 		(_form == OhmStage.GHOST and foe.archetype == &"sentry_turret")
+		or (_form == OhmStage.GHOST and SoulsN39.on() and NewFoes.is_kind(foe.archetype))
 		or (_form == HaulerStage.GHOST and foe.archetype == &"war_machine")
 	)
 

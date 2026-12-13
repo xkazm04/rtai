@@ -59,3 +59,4 @@ static func stagger(arena: CombatArena, foe: Fighter, ticks: int) -> void:
 	mind.stun_until = maxi(mind.stun_until, arena.tick + ticks)
 	mind.agent.token = false
 	mind.agent.vel = Vector2.ZERO
+	SoulFoes.drop(arena, foe)  # n39: a held pouncer or winch ends its attack now

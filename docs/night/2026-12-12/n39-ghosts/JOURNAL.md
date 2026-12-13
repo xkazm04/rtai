@@ -312,3 +312,63 @@ Seeds 6 7 8, average bot, six waves, headless:
   Six seeds together: waves 5, 5, 3, 3, 6, 5 off and 3, 5, 3, 5, 6, 5 on: the same sum (27).
   The mechanic fires 28 times in 22006 ticks (4.6 a minute, 21 paid) and does not carry the
   average bot further.
+
+# Round 2 (2026-12-13, 01:26 -> 09:00; a fresh session on the merge `d71fe9fec`)
+
+Read first: `briefs/common.md`, `briefs/round2.md`, this journal, the round-1 report.
+The "three small answer fixes" the round-1 session was said to be about to make: they are
+cycle 6 above (Ohm's forks hold instead of kill, the bolts leave from Ohm, the answering body
+stays solid) and they landed in `9bef84d29`, which is in the merge. Checked in the code
+(`SoulAnswerStrike._ohm`, `SoulAnswerBody`): nothing left to redo, nothing wanted twice.
+
+## R2 cycle 1 (01:26-02:00): the souls next to the other nine lanes (`--n39=on --stance=on`)
+
+Run: the gauntlet, average bot, all four souls owned, six waves, headless, then filmed (seed 3).
+
+**The first thing the umbrella showed is not mine, and it decides every measurement.** With
+`--n39=on --stance=on` the average bot died in wave 2 on four of four seeds (3 4 5 6), by the
+pouncer or by a patrol cop while the pouncer stood on him. Isolated on seed 4, one flag at a
+time: base wave 5, `--squad-tactics` 5, `--rivet-feel` 5, `--souls-n39` 6, `--new-foes` wave 2,
+`--n39=on --souls-n39=off` wave 2. Filmed: the bot stands in the plaza with the pouncer at his
+shoulder, alternates REST and ADVANCE for 15 s, never spends a soul (four chips lit) and dies.
+The shipped bot does not read the new kinds (the foes lane's report says so).
+
+What a person with souls would do is drop Ohm on the machine. The bot's own rule (mine:
+`GhostDeployBotSpot._fits`) held Ohm back for two machines or a turret. One line: with the
+lane's flag on, a pouncer, a winch or a lobber in reach is worth Ohm by itself. Same seeds,
+same flags, after: seed 3 wave 5 (9 soul presses), seed 4 wave 5 (8 presses). So next to the
+new foes the souls are not a bonus any more: they are what gets the bot past wave 2.
+
+**The questions of the brief, answered by tests** (`tests/unit/test_souls_meet_foes.gd`, 7):
+- A pouncer in the air: Kerf's cut kills it (4 robot damage on 4 hp); Dent's shove and
+  Tonnage's stamp hold it, and a held kind's attack is cancelled, so the leap never lands.
+- A winch hauling Rivet: any soul's hit cuts the cable (the winch's own rule: a hit on it).
+  **Clash found:** Ohm's short circuit did NOT. The stun skips the winch's step, so the cable
+  stayed taut on Rivet (drawn, not pulling) until the stun ran out, and the machine killer was
+  the one soul that did not free him at once. Fixed on my side (`SoulFoes.drop`): a soul that
+  holds a new kind (short circuit, shove, stamp) ends its attack on that tick.
+- Fear: the three kinds are machines; they never run from a soul (as built in round 1).
+- A canister in flight: nothing of mine touches it (it is state inside the lobber's brain, not
+  a round in `arena.shots`); kill or hold the lobber and it still lands. Left to the foes lane.
+- **Clash found:** under `--stance` a timed parry of a blow is taken by the stance's own parry
+  (`DuelParry.takes`) before the guard counts a block, so my detector (which reads the guard's
+  block count) never saw it: a perfectly parried pounce, hook or canister paid the souls
+  nothing. Now the stance's parry counts (`SoulPerfect.turned`, the tally's own counter).
+- Not fixed, handed to the rivet lane's single definition: a roll through a pounce or a
+  canister's landing is not a perfect dodge for me (I look at rounds and at `swing_left == 1`
+  within 2.4 m; a pouncer's blow lands from its leap, a canister is no round).
+
+**One function.** The whole detection moved out of `SoulAnswer` into `SoulPerfect`
+(`features/souls/soul_perfect.gd`); `SoulAnswer.step` asks `perfect.kind(stage)` in ONE line,
+marked. The rivet lane replaces that line and the file goes.
+
+**The squad's tactics next to the rout.** Read in `SquadSlots._members`: a member in my 48
+tick panic is still alive and still sees Rivet, so it keeps its slot while it runs and walks
+back to it. Nothing fills the gap and nothing needs to: 0.8 s is a flinch. A long rout (the
+full forms) would need the slots to skip a panicking member; that line is the squad lane's.
+
+**On film** (`r2-umbrella-s3.mp4`, the print look, all lanes on): Ohm's discharge on the
+pouncer's knot is the yellow ring, teal bolts, and on every struck body the impact lane's cream
+flare plus a white damage number. Tonnage's dump shows six "1" in one frame. Teal against
+cream reads (teal is the only cold colour on the paper); the numbers are the busiest thing in
+the frame and they are the impact lane's.
