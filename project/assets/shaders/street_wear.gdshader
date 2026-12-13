@@ -44,6 +44,17 @@ uniform vec3 grime_tone = vec3(0.77, 0.74, 0.7); // the dirt's multiply: a neutr
 uniform vec3 paper_tone = vec3(0.949, 0.910, 0.835);
 uniform vec3 ink_tone = vec3(0.090, 0.075, 0.106);
 
+// round 2: the lights of the 2D light model, printed into the ground (core/render/ground_light.gd). One row per live
+// light: a = (x m, y m, radius m, strength), b = (heading rad, cone half-angle rad or 0, bands, rim), c = (ink rgb,
+// packed alt ink). The same bands and world-locked hatched fringe as light_ink.gdshader, but mixed INTO the world frame
+// under the actors: a body in a lamp pool or beside a muzzle flash keeps its ink and stands on lit ground.
+uniform int light_n = 0;
+uniform vec4 light_a[40];
+uniform vec4 light_b[40];
+uniform vec4 light_c[40];
+uniform float light_k = 1.5;        // gain on a light's strength (its share of the ground, clamped at 1 per light)
+uniform float light_hatch_px = 5.0; // the band-edge hatch period in screen px
+
 float vnoise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
 	return texture(grime_tex, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 128.0).r;
@@ -121,11 +132,45 @@ float tyre(vec2 m) {
 	return track * tread * skip * fade;
 }
 
+// every live light's bands over ground colour o at fragment fw (FRAGCOORD + world_px). An accent on the ground
+// (a blood pool, a vermilion cue, a teal soul) keeps its own ink: light never turns red into pink.
+vec3 lit(vec3 o, vec2 fw) {
+	float keep = 1.0 - smoothstep(0.26, 0.36, max(o.r, max(o.g, o.b)) - min(o.r, min(o.g, o.b)));
+	if (keep <= 0.0) {
+		return o;
+	}
+	vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
+	float hatch = abs(fract((fw.x - fw.y) / light_hatch_px) - 0.5) * 2.0;
+	for (int i = 0; i < light_n; i++) {
+		vec4 a = light_a[i];
+		vec2 d = m - a.xy;
+		float r2 = dot(d, d);
+		if (r2 >= a.z * a.z) {
+			continue;
+		}
+		vec4 b = light_b[i];
+		float v = 1.0 - sqrt(r2) / a.z;
+		if (b.y > 0.0) {
+			float cs = cos(b.x), sn = sin(b.x);
+			float ang = abs(atan(d.y * cs - d.x * sn, d.x * cs + d.y * sn));
+			v *= 1.0 - smoothstep(b.y * 0.8, b.y, ang);
+		}
+		float k = v * b.z;
+		float band = floor(k) + step(hatch, smoothstep(0.6, 1.0, fract(k)));
+		vec4 cc = light_c[i];
+		vec3 alt = vec3(floor(cc.w / 65536.0), mod(floor(cc.w / 256.0), 256.0), mod(cc.w, 256.0)) / 255.0;
+		vec3 ink = mix(cc.rgb, alt, b.w * step(band, 1.0));
+		o = mix(o, ink, clamp(band / b.z * a.w * light_k, 0.0, 1.0) * keep);
+	}
+	return o;
+}
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec3 c = texture(screen_tex, uv).rgb;
 	float b0 = band(c) * amount;
 	float d0 = dens(c);
+	vec3 o = c;
 	if (d0 < paper_hi && grime_k * grime_amt > 0.0) {
 		// the pavement: dirt gathers along what is drawn on the paper (tile joints, cracks, the foot of a prop or a
 		// wall). A ring of near taps and a ring of far taps ask "is ink within reach?"; where it is, a blotchy
@@ -138,7 +183,6 @@ void fragment() {
 			max(inkd(texture(screen_tex, uv + vec2(q.x, -q.y)).rgb), inkd(texture(screen_tex, uv + vec2(-q.x, q.y)).rgb)));
 		float e_near = smoothstep(0.24, 0.5, near);
 		float edge = max(e_near, smoothstep(0.24, 0.5, far));
-		vec3 o = c;
 		if (edge > 0.0) {
 			vec2 fw = FRAGCOORD.xy + world_px;
 			vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
@@ -148,10 +192,7 @@ void fragment() {
 			float dirt = edge * blot * (1.0 - smoothstep(paper_hi - 0.06, paper_hi, d0));
 			o = mix(c, c * grime_tone, dirt * grime_k * grime_amt * amount);
 		}
-		COLOR = vec4(o, 1.0);
-	} else if (b0 <= 0.0) {
-		COLOR = vec4(c, 1.0);
-	} else {
+	} else if (b0 > 0.0) {
 		// flatness: the four neighbours flat_m away are charcoal too (else this is a line, a prop or an edge)
 		vec2 r = SCREEN_PIXEL_SIZE * flat_m * px_per_m;
 		vec3 n1 = texture(screen_tex, uv + vec2(r.x, 0.0)).rgb;
@@ -160,7 +201,6 @@ void fragment() {
 		vec3 n4 = texture(screen_tex, uv - vec2(0.0, r.y)).rgb;
 		float flatness = (band(n1) + band(n2) + band(n3) + band(n4)) * 0.25;
 		float k = b0 * smoothstep(0.7, 0.98, flatness);
-		vec3 o = c;
 		if (k > 0.0) {
 			vec2 fw = FRAGCOORD.xy + world_px;
 			vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
@@ -217,6 +257,9 @@ void fragment() {
 			o = mix(o, paper_tone, step(0.988, hv) * 0.3 * grit_k * k);
 			o = mix(o, ink_tone, step(hv, 0.01) * 0.6 * grit_k * k);
 		}
-		COLOR = vec4(o, 1.0);
 	}
+	if (light_n > 0) {
+		o = lit(o, FRAGCOORD.xy + world_px);
+	}
+	COLOR = vec4(o, 1.0);
 }

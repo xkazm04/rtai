@@ -1,6 +1,8 @@
 extends GutTest
 ## n39 gfx: the sky switch, the rain layer and the contact hatch material.
 
+const ROAD: Rect2 = Rect2(0.0, -5.0, 300.0, 10.0)
+
 
 func after_each() -> void:
 	SkyN39.forced = &""
@@ -70,24 +72,45 @@ func test_the_contact_hatch_is_one_shared_material_under_the_look() -> void:
 	assert_gt(ContactHatch.slide_k(), 1.0)
 
 
-func test_lamp_pools_line_both_kerbs_half_a_step_apart() -> void:
-	var road: Rect2 = Rect2(0.0, -5.0, 42.0, 10.0)
-	var spots: PackedVector2Array = StreetLampPools.spots(road)
-	assert_eq(spots.size(), 7, "four on the near kerb (0, 14, 28, 42), three on the far one")
-	assert_almost_eq(spots[0], Vector2(0.0, -5.0 + StreetLampPools.INSET_M), Vector2(0.01, 0.01))
-	assert_almost_eq(spots[1], Vector2(7.0, 5.0 - StreetLampPools.INSET_M), Vector2(0.01, 0.01))
+func test_a_shop_block_spills_window_light_on_both_pavements() -> void:
+	var deck: Dictionary = {"front": "retail", "lots": 2, "sidewalk_m": 2.5, "fixtures": []}
+	var rows: Array[Array] = StreetLampPools.block_lights(deck, 30.0, 30.0, ROAD)
+	assert_eq(rows.size(), 4, "two lots, a pool before each front on both sides")
+	var first: StringName = rows[0][0]
+	assert_eq(first, StreetLampPools.WINDOW_KIND)
+	var north: Vector2 = rows[0][1]
+	var south: Vector2 = rows[1][1]
+	assert_almost_eq(north, Vector2(37.5, -5.0 - StreetLampPools.KERB_M), Vector2(0.01, 0.01))
+	assert_almost_eq(south, Vector2(37.5, 5.0 + StreetLampPools.KERB_M), Vector2(0.01, 0.01))
 
 
-func test_lamp_pools_hold_nothing_by_day_and_light_at_dusk() -> void:
+func test_a_warehouse_block_is_dark_but_for_its_lamp_posts() -> void:
+	var deck: Dictionary = {
+		"front": "depot",
+		"lots": 3,
+		"sidewalk_m": 1.7,
+		"fixtures": [{"art": "lamp_post", "at": [26, -6.5]}, {"art": "bench", "at": [4, 7.0]}]
+	}
+	var rows: Array[Array] = StreetLampPools.block_lights(deck, 60.0, 30.0, ROAD)
+	assert_eq(rows.size(), 1, "no window light; the bench is no lamp")
+	var kind: StringName = rows[0][0]
+	assert_eq(kind, StreetLampPools.KIND)
+	var at: Vector2 = rows[0][1]
+	assert_almost_eq(at, Vector2(86.0, -5.0 + StreetLampPools.INSET_M), Vector2(0.01, 0.01))
+
+
+func test_the_street_lights_hold_nothing_by_day_and_light_at_dusk() -> void:
 	var layer: LightLayer = autofree(LightLayer.new())
 	var pools: StreetLampPools = StreetLampPools.new(layer)
-	pools.lay(Rect2(0.0, -5.0, 42.0, 10.0), 0)
+	var deck: Dictionary = {"front": "arcade", "lots": 2, "sidewalk_m": 2.0, "fixtures": []}
+	var rows: Array[Array] = StreetLampPools.block_lights(deck, 0.0, 30.0, ROAD)
+	pools.lay(rows, 0)
 	assert_eq(pools.held.size(), 0, "day: no lamps")
 	layer.set_grade(&"dusk")
-	pools.lay(Rect2(0.0, -5.0, 42.0, 10.0), 0)
-	assert_eq(pools.held.size(), 7)
+	pools.lay(rows, 0)
+	assert_eq(pools.held.size(), 4)
 	layer.set_grade(&"day")
-	pools.lay(Rect2(0.0, -5.0, 42.0, 10.0), 0)
+	pools.lay(rows, 0)
 	assert_eq(pools.held.size(), 0, "back to day: every pool removed")
 
 

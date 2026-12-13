@@ -66,19 +66,27 @@ func write(mm: MultiMesh, kinds: Dictionary[StringName, Dictionary], tick: int) 
 			used[i] = 0
 			continue
 		var k: Dictionary = kinds[kind[i]]
-		var fade: float = 1.0 - float(age) / float(life[i]) if life[i] > 0 else 1.0
-		var hz: float = k["flicker_hz"]
-		var alt: bool = hz > 0.0 and floori(age * SimClock.TICK_DT * hz * 2.0) % 2 == 1
-		var col: Color = k["alt_color"] if alt else k["color"]
+		var col: Color = ink_at(i, k, tick)
 		var radius: float = k["radius_m"]
-		var strength: float = k["intensity"]
-		col.a = strength * fade
 		mm.set_instance_transform_2d(n, xf[i].scaled_local(Vector2.ONE * radius * PX_PER_M))
 		mm.set_instance_color(n, col)
 		mm.set_instance_custom_data(n, custom_data(k))
 		n += 1
 	mm.visible_instance_count = n
 	return n
+
+
+## Light `i`'s ink at `tick` for its kind row `k`: the token colour (the alt ink on a flicker's
+## off beat), alpha = intensity x the linear fade over its life (1 for a held light).
+func ink_at(i: int, k: Dictionary, tick: int) -> Color:
+	var age: int = tick - born[i]
+	var fade: float = 1.0 - float(age) / float(life[i]) if life[i] > 0 else 1.0
+	var hz: float = k["flicker_hz"]
+	var alt: bool = hz > 0.0 and floori(age * SimClock.TICK_DT * hz * 2.0) % 2 == 1
+	var col: Color = k["alt_color"] if alt else k["color"]
+	var strength: float = k["intensity"]
+	col.a = strength * fade
+	return col
 
 
 ## A colour as one float the light shader unpacks (r8 * 65536 + g8 * 256 + b8; exact in a float32).

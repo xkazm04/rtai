@@ -146,6 +146,9 @@ func step(tick: int, world_px: Vector2) -> void:
 		_rain.step(tick, world_px)
 	if tick != _last_tick or _dirty:
 		active = _pool.write(_mm, kinds, tick)
+		if StreetWear.live != null:  # n39 gfx: under the look the lights lie on the ground print
+			StreetWear.live.set_lights(GroundLight.rows(_pool, kinds, tick))
+			_mm.visible_instance_count = 0
 		_last_tick = tick
 		_dirty = false
 	last_us = Time.get_ticks_usec() - t0

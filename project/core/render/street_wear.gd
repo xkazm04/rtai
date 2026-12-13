@@ -14,9 +14,13 @@ const GRIME_FULL_PPM: float = 46.0
 ## (orange-brown to olive); round 1's warm road moved the ground into their hue.
 const ROAD_TINT: Vector3 = Vector3(0.97, 1.0, 1.05)
 
+## The mounted layer (one host draws at a time), or null: LightLayer hands it its lights.
+static var live: StreetWear = null
 ## The share of the street under water, 0..1 (a rain look raises it; every layer reads it).
 static var wet: float = 0.0
 
+## How many lights the ground print carries this tick.
+var lights: int = 0
 var _mat: ShaderMaterial = ShaderMaterial.new()
 
 
@@ -54,11 +58,14 @@ func _build() -> void:
 
 
 func _ready() -> void:
+	live = self
 	@warning_ignore("return_value_discarded")
 	RenderingServer.frame_pre_draw.connect(_lock)
 
 
 func _exit_tree() -> void:
+	if live == self:
+		live = null
 	if RenderingServer.frame_pre_draw.is_connected(_lock):
 		RenderingServer.frame_pre_draw.disconnect(_lock)
 
@@ -78,6 +85,18 @@ func _lock() -> void:
 	_mat.set_shader_parameter(&"grime_amt", grime_at(ppm))
 	_mat.set_shader_parameter(&"wet", clampf(wet, 0.0, 1.0))
 	_mat.set_shader_parameter(&"rain", 1.0 if SkyN39.raining() else 0.0)
+
+
+## The lights printed into the ground this tick (GroundLight.rows: a, b, c per light).
+func set_lights(rows: Array[PackedVector4Array]) -> void:
+	lights = rows[0].size()
+	_mat.set_shader_parameter(&"light_n", lights)
+	if lights == 0:
+		return
+	var full: Array[PackedVector4Array] = GroundLight.padded(rows)
+	_mat.set_shader_parameter(&"light_a", full[0])
+	_mat.set_shader_parameter(&"light_b", full[1])
+	_mat.set_shader_parameter(&"light_c", full[2])
 
 
 ## The pavement dirt's share at `ppm` render px per metre: none at the 32 px/m gameplay zoom (it

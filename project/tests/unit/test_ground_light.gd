@@ -1,0 +1,84 @@
+extends GutTest
+## n39 gfx round 2: under the look the light model's lights are printed into the ground
+## (GroundLight -> StreetWear) instead of added over the whole page.
+
+
+func after_each() -> void:
+	LookN39.forced = -1
+	SkyN39.forced = &""
+
+
+func _layer() -> LightLayer:
+	var layer: LightLayer = LightLayer.new()
+	add_child_autofree(layer)
+	return layer
+
+
+func test_a_live_light_becomes_one_row_in_metres() -> void:
+	var layer: LightLayer = _layer()
+	var h: int = layer.add(&"headlight", Vector2(320.0, 64.0), PI * 0.5, 0)
+	assert_gt(h, -1)
+	var rows: Array[PackedVector4Array] = GroundLight.rows(layer._pool, layer.kinds, 0)
+	assert_eq(rows[0].size(), 1)
+	var k: Dictionary = layer.kinds[&"headlight"]
+	var radius: float = k["radius_m"]
+	var strength: float = k["intensity"]
+	var steps: float = k["steps"]
+	assert_almost_eq(
+		rows[0][0], Vector4(10.0, 2.0, radius, strength), Vector4(0.01, 0.01, 0.01, 0.01)
+	)
+	assert_almost_eq(rows[1][0].x, PI * 0.5, 0.001, "the cone's heading")
+	assert_gt(rows[1][0].y, 0.0, "a cone")
+	assert_eq(rows[1][0].z, steps)
+
+
+func test_a_timed_light_fades_and_then_leaves_the_rows() -> void:
+	var layer: LightLayer = _layer()
+	@warning_ignore("return_value_discarded")
+	layer.add(&"muzzle_flash", Vector2.ZERO, 0.0, 10)
+	var k: Dictionary = layer.kinds[&"muzzle_flash"]
+	var life_ticks: float = k["life_ticks"]
+	var life: int = int(life_ticks)
+	var first: float = GroundLight.rows(layer._pool, layer.kinds, 10)[0][0].w
+	var later: float = GroundLight.rows(layer._pool, layer.kinds, 10 + life - 1)[0][0].w
+	assert_gt(first, later)
+	assert_gt(later, 0.0)
+	assert_eq(GroundLight.rows(layer._pool, layer.kinds, 10 + life)[0].size(), 0)
+
+
+func test_the_rows_are_padded_to_the_shader_array() -> void:
+	var rows: Array[PackedVector4Array] = [
+		PackedVector4Array([Vector4.ONE]), PackedVector4Array(), PackedVector4Array()
+	]
+	for r: PackedVector4Array in GroundLight.padded(rows):
+		assert_eq(r.size(), GroundLight.MAX)
+
+
+func test_without_the_look_the_lights_stay_additive_quads() -> void:
+	LookN39.forced = 0
+	assert_null(StreetWear.live)
+	var layer: LightLayer = _layer()
+	@warning_ignore("return_value_discarded")
+	layer.add(&"fire", Vector2.ZERO, 0.0, 0)
+	layer.step(1, Vector2.ZERO)
+	assert_eq(layer._mm.visible_instance_count, 1)
+
+
+func test_under_the_look_the_ground_takes_the_lights_and_the_quads_hide() -> void:
+	LookN39.forced = 1
+	var host: Node = Node.new()
+	add_child_autofree(host)
+	var wear: StreetWear = StreetWear.mount(host)
+	assert_eq(StreetWear.live, wear)
+	var layer: LightLayer = _layer()
+	@warning_ignore("return_value_discarded")
+	layer.add(&"fire", Vector2.ZERO, 0.0, 0)
+	layer.step(1, Vector2.ZERO)
+	assert_eq(layer.active, 1, "the pool still counts it")
+	assert_eq(layer._mm.visible_instance_count, 0, "nothing is added over the actors")
+	assert_eq(wear.lights, 1)
+	var n: int = wear._mat.get_shader_parameter(&"light_n")
+	assert_eq(n, 1)
+	host.remove_child(wear)
+	wear.free()
+	assert_null(StreetWear.live, "a freed layer lets go")

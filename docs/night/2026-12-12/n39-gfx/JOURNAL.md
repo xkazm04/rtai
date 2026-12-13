@@ -274,3 +274,33 @@ furniture (cover_low 0.36 m, cover_high 0.6 m, the city's cast distances; walls 
 `ArenaFloorView._cast` asks `PropShadowInk.sweep` first and keeps its flat sweep when the look is off.
 Frames: the kiosk, the bench and the arena's crate stacks now sit on the same pen shadow as the fighters and
 the city's cars. It is a small thing per prop and the frame reads less pasted for it.
+
+## R2 cycle 3 (02:14-02:42): light lies on the ground
+
+- Filmed the gauntlet under `--n39=on --sky-n39=dusk` first. What round 1 called "a cop inside a pool reads
+  better" is wrong on the frame: `LightLayer`'s quads are ADDITIVE over the whole page, actors included, so a
+  cop in a lamp pool printed pale and washed out. The light flattened the bodies it should have shown.
+- Checked what a shot lights today (temporary log lines, removed): `ArenaCombatLights` does start the
+  `muzzle_flash` fan, but `FlashBudget.spend_light` allows one light a second (photosensitivity, WCAG 2.3.1), it
+  lasts 3 stepped ticks, and in a wave the enemies' rounds take it: 5 lights in 700 frames, all the cops'.
+  That budget is a safety rule and stays exactly as it is.
+- Built `GroundLight` (core/render): under the look every light of the 2D model (same pool, same budget, same
+  ticks and flicker) is handed to the street wear pass, which prints it into the world frame in metres, under
+  the actors: bands and a world-locked hatched fringe as `light_ink.gdshader`, mixed toward the light's ink. The
+  additive quads hide while a wear layer is live (`LightLayer.step`, three lines); with the look off nothing
+  changes. Accents on the ground keep their ink (no pink blood in a lamp pool). Under a tilted view the pool is
+  a ground ellipse, which the screen-space quad never was.
+  Frame (dusk, wave 1): the cops inside the light are now the crispest figures on the page, full ink on a lit
+  road. This is the first frame of the night where light helps the player read the fight.
+- The street's own lights (`StreetLampPools`, rewritten): round 1 laid a synthetic lamp every 14 m. The art has
+  three lamp posts in eight block kinds. Now a block with shop windows (`retail`, `arcade`, `glass`, `office`)
+  spills a `shop_window` pool from each lot's kerb on both sides (new lights.json kind: 6 m, three bands, 0.6);
+  a `lamp_post` fixture holds a `lamp_pool` over the road; a warehouse block stays dark. First try (pool on
+  the facade's foot, 0.4) was invisible on the road; moved to the kerb and strengthened. Dusk now has lit and
+  unlit blocks; in the dark ones the accents (`accent_keep` 0.9) and the muzzle pools carry the fight.
+- `RivetMuzzlePool` (features/combat/weapons, new file + 6 hook lines in `ArenaCombatLights`): under the look
+  an enemy round yields the budgeted light for 90 ticks after a round of Rivet's, and Rivet's pool is its own
+  kind (2.2 m, 6 ticks instead of 1.6 m, 4). Still at most one light a second. One pool is at most 13,500 px2 at
+  48 px/m on a 1280 px frame, under the 21,800 px2 general-flash area.
+- Honest: by day a muzzle pool is a small pale fan for a tenth of a second, once a second. It is right and it
+  is not much. The gain of this cycle is dusk.

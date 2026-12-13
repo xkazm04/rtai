@@ -1,14 +1,22 @@
 class_name StreetLampPools
 extends RefCounted
-## n39 gfx (--sky-n39=dusk|rain): lamp pools along a street that has no lamp-post props (the
-## gauntlet's rolling blocks). On a grade the table's prop_lights lists, a `street_lamp` light is
-## held every SPACING_M along both kerbs, the two sides half a step apart, over the x range the
-## host names; re-laid when that range changes. By day it holds nothing. Render only.
+## n39 gfx (--sky-n39=dusk|rain): the gauntlet street's own lights at dusk, held where its art
+## has them. A block whose frontage has shop windows (LIT_FRONTS) spills a `shop_window` pool
+## from each lot's front over the pavement and into the road, on both sides of the street; a
+## `lamp_post` fixture holds a `lamp_pool` under its head, over the road. A block of warehouses
+## with no lamp stays dark: dusk has lit and unlit places instead of one dimmer street. (Round 1
+## laid a synthetic lamp every 14 m; the street's art has three lamp posts in eight blocks.)
+## Re-laid when the street rolls on; by day it holds nothing. Render only.
 
-const SPACING_M: float = 14.0
-## How far inside the kerb line the pool's centre sits (m): the lamp head leans over the road.
+## How far inside the kerb line a lamp's pool sits (m): the head leans over the road.
 const INSET_M: float = 2.0
+## A shopfront's spill is centred this far outside the road's edge (m): on the kerb.
+const KERB_M: float = 0.4
 const KIND: StringName = &"lamp_pool"
+const WINDOW_KIND: StringName = &"shop_window"
+const LAMP_ART: String = "lamp_post"
+## The frontages (gauntlet.json dressing.front) with lit windows at street level.
+const LIT_FRONTS: Array[String] = ["retail", "arcade", "glass", "office"]
 
 var lights: LightLayer
 var held: PackedInt32Array = PackedInt32Array()
@@ -18,45 +26,67 @@ func _init(layer: LightLayer) -> void:
 	lights = layer
 
 
-## The gauntlet's hook: pools along `street`'s retained blocks, re-laid as the street rolls on.
+## The gauntlet's hook: the lights of `street`'s retained blocks, re-laid as the street rolls on.
 ## Null by day (nothing is connected, nothing is held).
 static func follow(layer: LightLayer, street: GauntletStreet) -> StreetLampPools:
 	if layer == null or SkyN39.id() == SkyN39.DAY:
 		return null
 	var pools: StreetLampPools = StreetLampPools.new(layer)
 	var relay: Callable = func() -> void:
-		var first: Rect2 = street.window[0].road_bounds(0.0)
-		pools.lay(first.merge(street.window[-1].road_bounds(0.0)), 0)
+		var all: Array[Array] = []
+		for block: GauntletSegment in street.window:
+			all.append_array(
+				block_lights(block.dressing, block.start_x, block.length_m, block.road_bounds(0.0))
+			)
+		pools.lay(all, 0)
 	@warning_ignore("return_value_discarded")
 	street.window_changed.connect(relay)
 	relay.call()
 	return pools
 
 
-## The lamp positions (m) for a road `road` (the inside faces of its side walls).
-static func spots(road: Rect2) -> PackedVector2Array:
-	var out: PackedVector2Array = PackedVector2Array()
-	var first: int = ceili(road.position.x / SPACING_M)
-	var last: int = floori(road.end.x / SPACING_M)
-	for i: int in range(first, last + 1):
-		var x: float = i * SPACING_M
-		@warning_ignore("return_value_discarded")
-		out.append(Vector2(x, road.position.y + INSET_M))
-		if x + SPACING_M * 0.5 <= road.end.x:
-			@warning_ignore("return_value_discarded")
-			out.append(Vector2(x + SPACING_M * 0.5, road.end.y - INSET_M))
+## One block's lights as [kind, at (m)] rows: `deck` is its dressing, `road` the inside faces of
+## its side walls, the block running `length_m` east from `start_x`.
+static func block_lights(
+	deck: Dictionary, start_x: float, length_m: float, road: Rect2
+) -> Array[Array]:
+	var out: Array[Array] = []
+	var front: String = deck.get("front", "")
+	if LIT_FRONTS.has(front):
+		var lot_count: float = deck.get("lots", 1.0)
+		var lots: int = maxi(roundi(lot_count), 1)
+		for i: int in lots:
+			var x: float = start_x + (i + 0.5) * length_m / lots
+			out.append([WINDOW_KIND, Vector2(x, road.position.y - KERB_M)])
+			out.append([WINDOW_KIND, Vector2(x, road.end.y + KERB_M)])
+	var fixtures: Array = deck.get("fixtures", [])
+	for row: Dictionary in fixtures:
+		if row.get("art", "") != LAMP_ART:
+			continue
+		var at: Array = row["at"]
+		var x: float = at[0]
+		var y: float = at[1]
+		var north: bool = y < road.get_center().y
+		out.append(
+			[
+				KIND,
+				Vector2(start_x + x, road.position.y + INSET_M if north else road.end.y - INSET_M)
+			]
+		)
 	return out
 
 
-## Re-lays the pools over `road` at sim tick `tick`; nothing on a grade without lamps.
-func lay(road: Rect2, tick: int) -> void:
+## Re-lays `rows` ([kind, at m]) at sim tick `tick`; nothing on a grade without lamps.
+func lay(rows: Array[Array], tick: int) -> void:
 	for h: int in held:
 		lights.remove(h)
 	held.clear()
 	if not lit(lights.grade):
 		return
-	for at: Vector2 in spots(road):
-		var h: int = lights.add(KIND, at * FxPool.PX_PER_M, 0.0, tick)
+	for row: Array in rows:
+		var kind: StringName = row[0]
+		var at: Vector2 = row[1]
+		var h: int = lights.add(kind, at * FxPool.PX_PER_M, 0.0, tick)
 		if h >= 0:
 			@warning_ignore("return_value_discarded")
 			held.append(h)
