@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { acceptRegression, check, update } from './debt.mjs';
+import { execFileSync } from 'node:child_process';
+import { acceptRegression, check, ownChanges, update } from './debt.mjs';
 import { readLedger, toV2 } from './ledger.mjs';
 import { LANE_NAME } from './metrics.mjs';
 
@@ -28,8 +29,9 @@ function fixture() {
       if (r.ok) writeFileSync(f.baselinePath, JSON.stringify(r.baseline));
       return r;
     },
-    check: () => check({ root, baselinePath: f.baselinePath, ledgerPath: f.ledgerPath }),
-    accept: (reason) => acceptRegression({ root, baselinePath: f.baselinePath, ledgerPath: f.ledgerPath, reason, now: '2026-01-03', branch: 'wk-lane' }),
+    // own: null = not a lane of a night: every rise is its own (the fixture is no git repo; said, not guessed)
+    check: (own = null) => check({ root, baselinePath: f.baselinePath, ledgerPath: f.ledgerPath, own }),
+    accept: (reason, opts = { own: null }) => acceptRegression({ root, baselinePath: f.baselinePath, ledgerPath: f.ledgerPath, reason, now: '2026-01-03', branch: 'wk-lane', ...opts }),
   };
   f.gd('project/features/a/big.gd', 275);
   f.gd('project/features/a/mid.gd', 220);
@@ -218,4 +220,54 @@ test('a v1 baseline converts to numbers plus legacy ledger lines, keeping every 
 test('LANE_NAME knows lane prefixes and lane suffixes, not functional names', () => {
   for (const d of ['n7_melee', 'foes_n31', 'routes_n36', 'fight-n33', 'night', '2026-11-30']) assert.ok(LANE_NAME.test(d), d);
   for (const d of ['gauntlet', 'arena', 'bench', 'ghost-forms', 'test_menu']) assert.ok(!LANE_NAME.test(d), d);
+});
+
+test('a lane answers for its own debt: a rise in a file it did not change is inherited, named, and does not fail; its own still fails', () => {
+  const f = GREEN(fixture());
+  f.gd('project/features/a/mid.gd', 231);          // came with the merge the lane stands on
+  f.put('project/dev/tool/extra.gd', 'extends Node\n'.repeat(30));   // dev_loc is keyed by the folder
+  const mine = new Set(['project/dev', 'project/dev/tool', 'project/dev/tool/extra.gd']);
+  const own = (p) => mine.has(p);
+  const c = f.check(own);
+  assert.equal(c.ok, false);
+  assert.ok(c.issues.join('\n').includes('project/dev/tool grew from'), c.issues.join('\n'));
+  assert.equal(c.issues.join('\n').includes('mid.gd'), false, 'the inherited line is not an issue');
+  assert.ok(c.notes.some((n) => /^inherited, not this lane's .*: files_past_soft_cap: project\/features\/a\/mid\.gd grew from 220 to 231 lines$/.test(n)), c.notes.join('\n'));
+  assert.match(c.note, /^1 inherited rise\(s\) left for the merge: files_past_soft_cap: project\/features\/a\/mid\.gd grew from 220 to 231/);
+  // the lane signs for its own line only
+  const a = f.accept('the extra dev file is deliberate', { own });
+  assert.deepEqual(a.issues, ['accepted: dev_loc project/dev/tool 4 -> 34', 'not accepted, inherited (--all signs for it too): files_past_soft_cap: project/features/a/mid.gd grew from 220 to 231 lines']);
+  assert.deepEqual(readLedger(f.ledgerPath).map((l) => l.file), ['project/dev/tool']);
+  assert.equal(f.check(own).ok, true, 'the lane can commit: what is left is the merge\'s');
+  assert.equal(f.check(null).ok, false, 'on the integration branch the same tree is still red: the fold has to answer');
+  const all = f.accept('the merge folds it', { all: true });
+  assert.deepEqual(all.issues, ['accepted: files_past_soft_cap project/features/a/mid.gd 220 -> 231']);
+  assert.equal(f.check(null).ok, true);
+});
+
+test('ownChanges: what a lane changed since its night\'s integration branch (committed, staged, edited, untracked), folders included; null off a lane', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-debt-fixture-'));
+  made.push(dir);
+  const git = (...args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const put = (path, text) => { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), text); };
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.email', 't@t'); git('config', 'user.name', 't'); git('config', 'commit.gpgsign', 'false');
+  for (const p of ['project/features/squad/arena_squad.gd', 'project/features/fx/a.gd', 'project/dev/frames/x.gd', 'project/features/fx/b.gd']) put(p, 'base\n');
+  git('add', '.'); git('commit', '-q', '-m', 'the merge every lane stands on');
+  git('branch', 'int-n7');
+  assert.equal(ownChanges(dir), null, 'main is no lane');
+  git('checkout', '-q', '-b', 'n7-impact');
+  put('project/features/fx/a.gd', 'committed\n'); git('add', '.'); git('commit', '-q', '-m', 'n7(impact): a');
+  put('project/features/fx/b.gd', 'staged\n'); git('add', 'project/features/fx/b.gd');
+  put('project/dev/frames/x.gd', 'edited, not staged\n');
+  put('project/dev/n7_impact/new.gd', 'untracked\n');
+  const own = ownChanges(dir);
+  assert.deepEqual(['project/features/fx/a.gd', 'project/features/fx/b.gd', 'project/dev/frames/x.gd', 'project/dev/n7_impact/new.gd', 'project/dev/frames', 'project/dev/n7_impact', 'project/features/squad/arena_squad.gd', 'project/features/squad'].map(own),
+    [true, true, true, true, true, true, false, false]);
+  git('checkout', '-q', '-b', 'rehearse-n7-123');
+  assert.equal(ownChanges(dir), null, 'a rehearsal branch is judged whole');
+  git('checkout', '-q', 'int-n7');
+  assert.equal(ownChanges(dir), null, 'the integration branch is judged whole: the fold answers');
+  git('checkout', '-q', '-b', 'n8-solo');
+  assert.equal(ownChanges(dir), null, 'a lane with no int-<night> branch answers for everything');
 });

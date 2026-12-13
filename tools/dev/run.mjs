@@ -17,7 +17,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve as resolvePath } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
-import { describe, HEADLESS_TIMEOUT_MS, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
+import { describe, HEADLESS_TIMEOUT_MS, placed, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
 import { verdict } from '../lib/dev_verdict.mjs';
 import { importErrors, staleAssets, touchStale } from '../lib/asset_cache.mjs';
 import { resolve } from './entries.mjs';
@@ -109,7 +109,8 @@ export async function main(argv, { runner = runGodot, out = console.log, err = c
     err(`run: ${r.path} renders frames (const NEEDS_WINDOW) and headless draws nothing: add --windowed (the look goldens' evidence path is node tools/selftest/run.mjs); nothing launched`);
     return 2;
   }
-  out(`run: godot ${opts.windowed ? '' : '--headless '}--path project ${r.godotArgs.join(' ')}`);
+  // The launcher puts a window on the second screen (lib/godot.mjs `placed`): the line says what is launched.
+  out(`run: godot ${opts.windowed ? '' : '--headless '}--path project ${(opts.windowed ? placed(r.godotArgs) : r.godotArgs).join(' ')}`);
   if (opts.dryRun) { out(`run: dry run, nothing launched; ${r.specNote}`); return 0; }
   const fresh = await freshAssets(projectDir ?? join(ROOT, 'project'), { runner, err, assets, touch, timeoutMs: opts.timeoutMs });
   if (fresh !== 0) return fresh;

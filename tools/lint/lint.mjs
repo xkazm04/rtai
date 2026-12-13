@@ -21,7 +21,7 @@ import { check as debtCheck } from '../debt/debt.mjs';
 import { lintCheck as enemyRegisterCheck } from '../enemy/register.mjs';
 import { narrow, readScope, toolTestInputs } from './scope.mjs';
 import { loadPlugins, runPlugins } from './plugins.mjs';
-import { readTiers, split, toolTests } from '../tests/run_tools.mjs';
+import { oneProcess, readTiers, split, toolTests } from '../tests/run_tools.mjs';
 import { cacheDir, configKey, load, partition, rcBytes, save } from './pass_cache.mjs';
 import * as toolStamp from './tool_test_stamp.mjs';
 
@@ -196,7 +196,24 @@ function autoloadBudget() {
 export const withoutGitEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k)));
 /** The tool tests' environment: no GIT_* of a hook, and not the caller's lint cache (a test that lints must
  *  use its own temp folder: with the hook's GTAI_LINT_CACHE_DIR inherited, pass_cache.test.mjs wrote into the real one). */
-export const toolTestEnv = (env = process.env) => Object.fromEntries(Object.entries(withoutGitEnv(env)).filter(([k]) => k !== 'GTAI_LINT_CACHE_DIR'));
+export const toolTestEnv = (env = process.env) => Object.fromEntries(Object.entries(withoutGitEnv(env)).filter(([k]) => !['GTAI_LINT_CACHE_DIR', 'GTAI_DEBT_WORKTREE'].includes(k)));
+
+/** The tool tests as lint runs them (n39 round 2): the fast tier in ONE node process when this node can
+ *  (run_tools.mjs `oneProcess`: most of its 193 files cost more to start than to run), and a red run there is
+ *  run again a process per file, which is the verdict; the slow tier always a process per file. */
+function toolTestRun(node, files, conc, { one = oneProcess(), slowSet = new Set(Object.keys(readTiers().slow ?? {})) } = {}) {
+  const fast = files.filter((f) => !slowSet.has(f));
+  const slow = files.filter((f) => slowSet.has(f));
+  const go = (flags, list) => tool('tool-tests', node, ['--test', '--test-reporter=spec', ...flags, ...list], null, toolTestEnv());
+  const parts = [];
+  if (fast.length) {
+    const first = one.length ? go(one, fast) : null;
+    parts.push(first?.ok ? first : go(conc, fast));
+  }
+  if (slow.length) parts.push(go(conc, slow));
+  const failing = parts.flatMap((p) => p.failing ?? []);
+  return { name: 'tool-tests', ok: parts.every((p) => p.ok), issues: parts.flatMap((p) => p.issues), ...(failing.length ? { failing } : {}) };
+}
 
 /** The tool tests lint runs (09 CH-05b): EVERY tools/**\/*.test.mjs, tiered by tools/tests/tool_tiers.json.
  *  The commit hook (a --scope run) takes the fast tier; a full lint (gates, evidence) takes fast + slow. */
@@ -263,7 +280,7 @@ export function runLint(scope = null, { toolTier = 'all', cache = false, toolTes
       const d = cache && !scope ? toolStamp.decide(cacheDir(ROOT), { root: ROOT, tier: toolTier, allGd: all,
         inputs: toolTestInputs(files.map((f) => readFileSync(join(ROOT, f), 'utf8'))) }) : null;
       if (d?.skip) return { name: 'tool-tests', ok: true, issues: [], note: `not run: ${d.reason}` };
-      const r = tool('tool-tests', node, ['--test', '--test-reporter=spec', ...conc, ...files], null, toolTestEnv());
+      const r = toolTestRun(node, files, conc);
       if (d && r.ok) toolStamp.save(cacheDir(ROOT), d.state, toolTier);
       return r;
     }]),

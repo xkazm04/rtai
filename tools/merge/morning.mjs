@@ -37,7 +37,7 @@ export function git(cwd, args, spawnGit = spawnSync) {
   return { ok: r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}`, stdout: (r.stdout ?? '').trim(), raw: r.stdout ?? '' };
 }
 
-export function parseArgs(argv) {
+export function parseArgs(argv, known = STEPS) {
   const o = { worktree: null, lanes: [], date: null, debtReason: null, steps: STEPS, resume: false, dryRun: false, timeoutMin: 45 };
   for (const a of argv) {
     const m = /^--([a-z-]+)(?:=(.*))?$/.exec(a);
@@ -56,8 +56,8 @@ export function parseArgs(argv) {
   if (!o.worktree) return { error: 'morning: --worktree=<the integration worktree> is required' };
   if (!o.lanes.length) return { error: 'morning: --lanes=<a,b,c> (in merge order) is required' };
   if (!o.date || !/^\d{4}-\d{2}-\d{2}$/.test(o.date)) return { error: 'morning: --date=<yyyy-mm-dd> is required (the folder under docs/day/)' };
-  const bad = o.steps.filter((s) => !STEPS.includes(s));
-  if (bad.length) return { error: `morning: unknown step ${bad.join(', ')}; the steps are ${STEPS.join(', ')}` };
+  const bad = o.steps.filter((s) => !known.includes(s));
+  if (bad.length) return { error: `morning: unknown step ${bad.join(', ')}; the steps are ${known.join(', ')}` };
   return o;
 }
 
@@ -300,7 +300,8 @@ function loadState(cwd) {
 
 /** The whole run. {code}. `spawnGit`, `run` and `steps` are injected by tests. */
 export function main(argv, { out = console.log, err = console.error, spawnGit = spawnSync, run: runner = null, runners = STEP_RUNNERS } = {}) {
-  const o = parseArgs(argv);
+  // A caller with steps of its own (tools/night/merge.mjs: one gate as a step) names them by its runners.
+  const o = parseArgs(argv, runners === STEP_RUNNERS ? STEPS : Object.keys(runners));
   if (o.error) { err(`${o.error}\n${USAGE}`); return { code: 2 }; }
   const cwd = o.worktree;
   const g = (args) => git(cwd, args, spawnGit);

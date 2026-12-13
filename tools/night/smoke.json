@@ -1,0 +1,287 @@
+{
+  "arms": {
+    "off": [
+      "--n39=off"
+    ],
+    "on": [
+      "--n39=on"
+    ],
+    "on+rain": [
+      "--n39=on",
+      "--sky-n39=rain"
+    ],
+    "on+stance": [
+      "--n39=on",
+      "--stance=on"
+    ]
+  },
+  "dev": [
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/arena/arena.tscn",
+      "flags": [
+        "--bot=pit"
+      ],
+      "id": "arena-pit",
+      "title": "the arena's pit fight (street enemies, the pit bot)"
+    },
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/arena/arena.tscn",
+      "flags": [
+        "--bot=gunplay"
+      ],
+      "id": "arena-gunplay",
+      "title": "the pit with guns (the gunplay bot)"
+    },
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/arena/arena.tscn",
+      "flags": [
+        "--bot=range",
+        "--arena=city"
+      ],
+      "id": "arena-city",
+      "title": "the arena on the city street (crowd, police)"
+    },
+    {
+      "arms": [
+        "on"
+      ],
+      "entry": "res://dev/n39_foes/foe_lab.tscn",
+      "flags": [
+        "--lab=mixed",
+        "--answer=dodge",
+        "--seed=3"
+      ],
+      "id": "foes-lab",
+      "title": "the foes lane's lab: the three new kinds mixed, a Rivet who dodges"
+    },
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/n39_ghosts/soul_take.tscn",
+      "flags": [
+        "--start-loadout=ghost_kerf",
+        "--pick-filter=ghost",
+        "--bot=average",
+        "--seed=3",
+        "--waves=2"
+      ],
+      "id": "souls-take",
+      "title": "the ghosts lane's take: the gauntlet bot with Kerf alone"
+    },
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/n39_impact/street_take.tscn",
+      "flags": [
+        "--seed=1",
+        "--bot=average",
+        "--pick-view"
+      ],
+      "id": "impact-street",
+      "title": "the impact lane's crowded street: robots dropped round Rivet"
+    },
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/n39_vehicles/car_reel.tscn",
+      "flags": [
+        "--car-reel=handbrake"
+      ],
+      "id": "cars-reel",
+      "title": "the vehicles lane's drive reel: the handbrake corner"
+    }
+  ],
+  "frames": 600,
+  "hitch_ms": 50,
+  "modes": {
+    "arena": {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "bot": [
+        "--bot=boss"
+      ]
+    },
+    "city_drive": {
+      "arms": [
+        "off",
+        "on",
+        "on+stance",
+        "on+rain"
+      ],
+      "bot": []
+    },
+    "game": {
+      "arms": [
+        "off",
+        "on",
+        "on+stance"
+      ],
+      "bot": []
+    },
+    "gauntlet": {
+      "arms": [
+        "off",
+        "on",
+        "on+stance",
+        "on+rain"
+      ],
+      "bot": [
+        "--bot=average",
+        "--waves=1",
+        "--seed=1"
+      ],
+      "ends": "The headless gauntlet steps the whole run inside _ready (no frames): the bot plays one wave to its end."
+    },
+    "prologue": {
+      "arms": [
+        "off",
+        "on",
+        "on+stance"
+      ],
+      "bot": [
+        "--bot=skipper"
+      ]
+    },
+    "quest1": {
+      "arms": [
+        "off",
+        "on",
+        "on+stance",
+        "on+rain"
+      ],
+      "bot": [
+        "--autostart"
+      ]
+    },
+    "range": {
+      "arms": [
+        "off",
+        "on",
+        "on+stance"
+      ],
+      "bot": [
+        "--demo"
+      ]
+    },
+    "survival": {
+      "arms": [
+        "off",
+        "on",
+        "on+stance"
+      ],
+      "bot": [
+        "--bot=average",
+        "--waves=1",
+        "--seed=1"
+      ],
+      "ends": "The headless survival run steps inside _ready like the gauntlet."
+    },
+    "test_menu": {
+      "arms": [
+        "off",
+        "on",
+        "on+stance"
+      ],
+      "bot": []
+    }
+  },
+  "note": "The cases of tools/night/smoke.mjs. The modes come from tools/play/modes.json (the play page); this table adds only what a smoke needs: the flags that put a bot on a mode, the arms a case runs under (named per mode; on+rain is the sky the umbrella does not turn on), and the main dev entries. owners: path patterns to the n39 lane that owns a file (briefs/common.md), used when git blame does not name a lane. windowed: the arms and the frames of the second pass of --both (the draw code; on+stance changes no drawing a headless run does not already load). soak: the long windowed pass of --soak (90 s a run with the night on: a boss's second phase, the third wave), the cases it takes and the flags it swaps.",
+  "owners": [
+    [
+      "^project/features/bosses/.*(art|draw|view|pose|sheet|dressing)",
+      "bossart"
+    ],
+    [
+      "^project/(features/bosses|dev/bosses|dev/duel)/|^project/data/tables/boss",
+      "unify"
+    ],
+    [
+      "^project/dev/boss_poses/",
+      "bossart"
+    ],
+    [
+      "^project/(dev/n39_foes|features/foes)/",
+      "foes"
+    ],
+    [
+      "^project/(features/combat/squad|features/combat/ai|features/police|dev/n39_squad)/|guard_",
+      "squad"
+    ],
+    [
+      "^project/(features/player|features/combat/moves)/|rivet_",
+      "rivet"
+    ],
+    [
+      "^project/(core/render|features/city|features/view_pitch)/",
+      "gfx"
+    ],
+    [
+      "^project/(features/fx|features/combat/hit_feel|features/bodies|dev/n39_impact)/|/(kills|react|decay)/",
+      "impact"
+    ],
+    [
+      "^project/(features/souls|dev/n39_ghosts)/|ghost_",
+      "ghosts"
+    ],
+    [
+      "^project/(features/vehicles|dev/n39_vehicles)/|vehicle_",
+      "vehicles"
+    ],
+    [
+      "^tools/",
+      "tooling"
+    ]
+  ],
+  "schema": "gtai.night-smoke/1",
+  "soak": {
+    "arms": [
+      "on"
+    ],
+    "frames": 5400,
+    "only": [
+      "gauntlet",
+      "arena",
+      "survival",
+      "quest1",
+      "city_drive",
+      "foes-lab",
+      "souls-take",
+      "impact-street"
+    ],
+    "swap": {
+      "--waves=1": "--waves=5",
+      "--waves=2": "--waves=5"
+    },
+    "timeout_s": 480
+  },
+  "timeout_s": 240,
+  "warmup_frames": 120,
+  "windowed": {
+    "arms": [
+      "off",
+      "on",
+      "on+rain"
+    ],
+    "frames": 900
+  }
+}

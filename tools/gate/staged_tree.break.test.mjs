@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
   copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
-  realpathSync, rmSync, writeFileSync,
+  realpathSync, rmSync, statSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, sep } from 'node:path';
@@ -10,7 +10,7 @@ import test from 'node:test';
 import { isInert } from '../evidence/scope.mjs';
 import { withoutGitEnv } from '../lint/lint.mjs';
 import { lintTarget, main } from './precommit.mjs';
-import { driftPaths, exportIndex, PREFIX, removeExport, wanted } from './staged_tree.mjs';
+import { changedLinks, discardExport, driftPaths, exportIndex, PARALLEL, PREFIX, removeExport, wanted } from './staged_tree.mjs';
 
 const ok = (stdout = '') => ({ status: 0, stdout });
 const inert = ['docs/nested/a.gd', 'evidence/a.json', 'JOURNAL.md', 'REPORT.md', 'ASSETS-REPLIES.md'];
@@ -379,5 +379,82 @@ test('the hook lints a snapshot that holds a staged PNG when an unrelated path d
     assert.equal(code, 0);
     assert.deepEqual(seen.png, PNG, 'the staged PNG is real bytes in the snapshot');
     assert.equal(seen.other, 'export const x = 1;\n', 'the staged copy of the unrelated path');
+  });
+});
+
+// n39 round 2: the export costs less (parallel checkout, a link for an unchanged binary, a detached remover).
+test('exportIndex links an unchanged binary to the tree\'s file instead of copying it, and checks text out on git\'s parallel workers', () => {
+  inRepo(({ dir, run, adapter }) => {
+    put(dir, 'project/art/same.png', PNG);
+    put(dir, 'project/a.gd', 'extends Node\n');
+    run('add', '--', 'project/art/same.png', 'project/a.gd');
+    put(dir, 'project/a.gd', 'extends Node\n# an unstaged edit\n');
+    const calls = [];
+    const real = adapter();
+    const spy = (cmd, args, options) => { calls.push(args); return real(cmd, args, options); };
+    let out;
+    try {
+      out = exportIndex(dir, spy);
+      assert.equal(statSync(join(out.dir, 'project/art/same.png')).nlink, 2, 'a hard link: the tree\'s file has a second name, no bytes were copied');
+      assert.deepEqual(readFileSync(join(out.dir, 'project/art/same.png')), PNG);
+      assert.equal(readFileSync(join(out.dir, 'project/a.gd'), 'utf8'), 'extends Node\n', 'text is the staged bytes, never a link to the edited tree file');
+      assert.equal(statSync(join(out.dir, 'project/a.gd')).nlink, 1);
+      const checkout = calls.find((a) => a.includes('checkout-index'));
+      assert.deepEqual(checkout.slice(0, PARALLEL.length), PARALLEL);
+      assert.ok(PARALLEL.includes('checkout.workers=4'));
+    } finally { if (out) erase(out.dir); }
+    assert.deepEqual(readFileSync(join(dir, 'project/art/same.png')), PNG, 'removing the export leaves the tree\'s file');
+    assert.equal(statSync(join(dir, 'project/art/same.png')).nlink, 1);
+  });
+});
+
+test('discardExport moves the export out of the way at once and a detached process removes it; a foreign path is refused untouched', async () => {
+  const dir = mkdtempSync(join(tmpdir(), PREFIX));
+  put(dir, 'project/a.gd');
+  assert.equal(discardExport(dir), 'detached');
+  assert.equal(existsSync(dir), false, 'gone for the caller the moment it returns');
+  for (let i = 0; i < 100 && existsSync(`${dir}.gone`); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.equal(existsSync(`${dir}.gone`), false, 'the detached remover finished');
+  const other = mkdtempSync(join(tmpdir(), 'gtai-break-other-'));
+  try {
+    assert.throws(() => discardExport(other), /refuses to remove/);
+    assert.throws(() => discardExport(join(other, `${PREFIX}x`)), /refuses to remove/);
+    assert.equal(existsSync(other), true);
+  } finally { erase(other); }
+});
+
+test('discardExport removes the export itself when the rename or the launch fails', () => {
+  for (const broken of ['rename', 'launch']) {
+    const dir = mkdtempSync(join(tmpdir(), PREFIX));
+    put(dir, 'project/a.gd');
+    const opts = broken === 'rename' ? { rename: () => { throw new Error('EPERM'); } } : { launch: () => { throw new Error('ENOENT'); } };
+    assert.equal(discardExport(dir, tmpdir(), opts), 'removed', broken);
+    assert.equal(existsSync(dir) || existsSync(`${dir}.gone`), false, broken);
+  }
+});
+
+test('a write through a linked binary of the snapshot is named and refuses the commit; an untouched snapshot refuses nothing', () => {
+  inRepo(({ dir, run, adapter }) => {
+    put(dir, 'project/art/same.png', PNG);
+    put(dir, 'project/art/other.png', PNG);
+    put(dir, 'project/a.gd', 'extends Node\n');
+    run('add', '--', 'project/art/same.png', 'project/art/other.png', 'project/a.gd');
+    put(dir, 'project/a.gd', 'extends Node\n# an unstaged edit\n');
+    const out = exportIndex(dir, adapter());
+    try {
+      assert.deepEqual(out.linked.map((l) => l.path).sort(), ['project/art/other.png', 'project/art/same.png']);
+      assert.deepEqual(changedLinks(dir, out.linked), []);
+      writeFileSync(join(out.dir, 'project/art/same.png'), Buffer.concat([PNG, Buffer.from('a check "fixed" the snapshot')]));
+      assert.deepEqual(changedLinks(dir, out.linked), ['project/art/same.png'], 'the tree file changed with it: that is what is caught');
+    } finally { erase(out.dir); }
+    // the hook: lint writes through the snapshot -> exit 1 with the file named, whatever lint itself said
+    const said = [];
+    const code = main({ cwd: dir, git: adapter(), err: (l) => said.push(l), clash: () => [],
+      lint: (cmd, args, options) => { writeFileSync(join(options.cwd, 'project/art/other.png'), 'overwritten'); return { status: 0 }; } });
+    assert.equal(code, 1);
+    assert.ok(said.some((l) => /^pre-commit: a lint check or tool test WROTE 1 binary file\(s\) of the staged snapshot, and the snapshot shares them with your tree: project\/art\/other\.png\./.test(l)), said.join('\n'));
+    const quiet = [];
+    put(dir, 'project/art/other.png', PNG);
+    assert.equal(main({ cwd: dir, git: adapter(), err: (l) => quiet.push(l), clash: () => [], lint: () => ({ status: 0 }) }), 0, quiet.join('\n'));
   });
 });

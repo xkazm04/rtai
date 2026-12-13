@@ -34,7 +34,9 @@ const SCENARIOS = [
 const EXE = join(ROOT, 'build', 'export', 'windows-bench', 'RTAI-bench.exe');
 const NATIVE_DLL = join(ROOT, 'project', 'native', 'bin', 'gtai_sim.windows.template_release.x86_64.dll');
 
-const godot = (args, opts = {}) => runGodot(args, { headless: false, ...opts });
+// place: false: the bench's numbers were taken where its window opens by default; moving it to the second
+// screen (another refresh rate) is a change of baseline, not of this line.
+const godot = (args, opts = {}) => runGodot(args, { headless: false, place: false, ...opts });
 
 async function prepare(headless) {
   const bake = await godot(['--headless', '-s', 'res://dev/bake_city.gd']);

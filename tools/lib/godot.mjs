@@ -210,6 +210,18 @@ export function ensureImport({ projectDir = join(ROOT, 'project'), timeoutMs = I
   return importChecks.get(key);
 }
 
+/** Where a windowed run opens: the owner's SECOND screen, never the main display (a standing rule; forty tools
+ *  launch a window and half of them forgot, the dev front door's --windowed and film.mjs among them). A run
+ *  that names its own --position, or is fullscreen, or is not a window at all (--headless, an export, an
+ *  import) is left as it is. GTAI_WINDOW_POSITION=<x,y> moves the spot on another machine, =off leaves the
+ *  window to the OS. */
+export function placed(args, env = process.env) {
+  const spot = env.GTAI_WINDOW_POSITION ?? '0,1440';
+  if (spot === 'off' || !/^-?\d+,-?\d+$/.test(spot)) return args;
+  if (args.some((a) => /^--(position|headless|fullscreen|maximized|import|export-[a-z]+)$/.test(a) || a === '-f')) return args;
+  return ['--position', spot, ...args];
+}
+
 /** Ledger label when the caller gave no `name`: the script basename or the first flag. */
 const kindOf = (args) => {
   const i = args.indexOf('-s');
@@ -217,15 +229,16 @@ const kindOf = (args) => {
 };
 
 /** Runs the resolved Godot. `headless` (default) prepends --headless; `--path project` is always
- *  added. `name` is only a label for callers' logs. `env` replaces the child environment (default:
- *  inherit). `ensure` (default: on unless the args contain --import) first refreshes a stale class
+ *  added, and a windowed run is placed on the second screen (`placed`; `place: false` opts out). `name` is
+ *  only a label for callers' logs. `env` replaces the child environment (default: inherit). `ensure` (default: on unless the args contain --import) first refreshes a stale class
  *  cache once per process via ensureImport. */
 export async function runGodot(args, { timeoutMs = HEADLESS_TIMEOUT_MS, cwd = ROOT, name, headless = true, env,
-  ensure = !args.includes('--import'), stopOn = null, onLine = null } = {}) {
+  ensure = !args.includes('--import'), stopOn = null, onLine = null, place = true } = {}) {
   const g = resolveGodot();
   if (!g.ok) return { status: -1, out: g.message, timedOut: false, durationMs: 0, notFound: true, name };
   if (ensure) await ensureImport({ projectDir: join(cwd, 'project') });
-  const full = [...(headless ? ['--headless'] : []), '--path', 'project', ...args];
+  // A window goes to the second screen (`placed`); `place: false` is for a run that measures where it opens.
+  const full = [...(headless ? ['--headless'] : []), '--path', 'project', ...(headless || !place ? args : placed(args, env ?? process.env))];
   // Soft RAM budget (mem_budget.mjs): a no-op unless GTAI_CAP_STATUS names a live cap status file.
   // The nested --import waits too: nothing holds a lock across it, it only delays its caller.
   await waitForBudget({ estMB: godotEstMB(), label: `godot ${args.join(' ')}`.slice(0, 120) });

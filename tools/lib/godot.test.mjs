@@ -209,3 +209,15 @@ test('an onLine that throws changes neither the run nor its stop (n11t-break-sto
     onLine: (l) => { if (l === 'one') throw new Error('hostile viewer'); } });
   assert.equal(r.stopped, 'SCRIPT ERROR: after a bad viewer');
 });
+
+test('placed: a windowed run opens on the second screen unless it names its own spot, is fullscreen, or is no window at all', async () => {
+  const { placed } = await import('./godot.mjs');
+  assert.deepEqual(placed(['res://dev/arena/arena.tscn', '--', '--boss=king'], {}), ['--position', '0,1440', 'res://dev/arena/arena.tscn', '--', '--boss=king']);
+  assert.deepEqual(placed(['--resolution', '1280x800', '-s', 'res://dev/frames/quest1_clip.gd'], {}).slice(0, 2), ['--position', '0,1440'], 'an -s film script too');
+  for (const own of [['--position', '100,100', 'res://a.tscn'], ['--fullscreen', 'res://a.tscn'], ['-f', 'res://a.tscn'], ['--headless', '--export-release', 'Windows', 'x.exe'], ['--import']]) {
+    assert.deepEqual(placed(own, {}), own, own.join(' '));
+  }
+  assert.deepEqual(placed(['res://a.tscn'], { GTAI_WINDOW_POSITION: '1920,0' }), ['--position', '1920,0', 'res://a.tscn'], 'another machine names its own second screen');
+  assert.deepEqual(placed(['res://a.tscn'], { GTAI_WINDOW_POSITION: 'off' }), ['res://a.tscn']);
+  assert.deepEqual(placed(['res://a.tscn'], { GTAI_WINDOW_POSITION: 'left' }), ['res://a.tscn'], 'a value that is no spot places nothing');
+});

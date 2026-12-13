@@ -220,3 +220,319 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
   lane's `frames.json` complete, 156 takes, 887 MB. `sync --to=<int> --dry-run`: would copy. The report's
   commands now start with that sync (step 0), since int's gates are running tonight on the old DLLs.
 - Left as it must be tonight: no other worktree and no other lane's Temp folder was written by this lane.
+
+# Round 2 (01:27 - )
+
+## Design note (01:30)
+
+The merged tree is mine to look at first (the lanes merge only at the end). What I checked before building:
+
+1. The smoke. The play page's modes (`tools/play/modes.json`) are the list the owner starts from, so the smoke
+   plans from it and adds only bot flags and arms (`tools/night/smoke.json`). Checked in the code what "headless"
+   proves: `World` skips its views when the display is headless (`boot/world.gd:63`), the gauntlet and survival
+   step the whole run inside `_ready` (`dev/gauntlet/gauntlet.gd` `_run_headless`), the arena builds its views
+   even headless. So a headless pass proves the sim and every script that loads, not the drawing code the gfx,
+   impact, bossart and rivet lanes added. Chosen: headless by default as the brief says, a `--windowed` pass of
+   the same lines for the draw code, both in one report. Frame times: the game already has a hitch recorder in
+   every World (`core/log/hitch_recorder.gd`, `--hitch-log=<file>`): frames over 25 ms with tick and cause. Used
+   as it is; no new project code. Rejected: a wrapper scene with its own frame probe (a second definition of a
+   hitch, and it would change what is launched).
+2. The page. The reports are free-form (ten authors), so the tool drafts and a person edits: `lanes.json` is
+   the page as data, `--from` builds from the edited file, encoded media are not encoded twice. The style is
+   the director's page-ref minus its two Google font links (no outside request).
+3. The merge. `night merge` needed `--lanes`; the dry run printed conflicts but not what the steps run; the
+   gates were resumable only as a block.
+
+## Cycle 1 (01:30 - 02:05): the umbrella smoke
+
+- `tools/night/smoke.mjs` + `smoke_lib.mjs` + `smoke.json`, 13 tests (the plan against the real tree, every
+  judgement on a planted log, the CLI with an injected Godot).
+- 01:34 - 01:46 headless on the merged tree (`d71fe9fec`): **PASS, 40 runs, 0 failed**, 709 s including the
+  governor's waits (the machine was at 96 % cpu when it began). No script error, crash, timeout or refused flag
+  with the night off, on, or on with `--stance=on`; all five bosses under `--n39=on`; no error line the base
+  does not print; no frame-time outlier (arena worst 37 ms off, 31 ms on).
+- 01:47 windowed pass started (32 runs, 900 frames, off and on).
+- Found while planning: the play page put `--cars-n39=on` on every line beside `--n39=on`, because the
+  vehicles row's note mentions "the umbrella". An umbrella row now has to SAY it is one (`umbrella:`). Tested.
+- 01:47 - 02:01 windowed on the same tree, 32 runs (off and on, 900 frames, the second screen): **PASS, 0 failed**.
+  Its first verdict called two runs slow (the menu and quest 1 under `--n39=on`: 50 and 63 ms against 32 and 30),
+  both frames the hitch recorder blames on `present` (the compositor held the swap chain) while nine lanes filmed
+  on the same GPU. The rule now leaves `present` and `outside` frames out of "the build's own" and counts them
+  apart; `--again=<dir>` judges a finished run again without launching anything. After that: 0 outliers.
+- Reading the logs by hand found two engine ERROR lines printed with the night OFF as well, so "new with the
+  night" did not see them: `add_child() failed, parent busy` at `features/city/view/city_textures.gd:69` (every
+  windowed run that builds the city) and a shader-compiler condition at `kills/kill_char_fx.gd:189` (headless
+  arena). Both lines are from November (git blame). The report now lists such lines with their owner, and an
+  error printed with the night off on a line a commit of THIS night wrote fails the smoke as "not gated".
+  My first version of that rule called both "NOT GATED" because it fell back to the folder's lane: only the
+  line's own commit decides now (tested).
+- 02:04 `gtai-n39/reports/smoke-0200.md` written (masters `40`). 72 runs, about 26 min of wall time for both passes.
+- `--night=<name>`: the smoke on what the merge would produce NOW (every lane's committed head merged onto
+  int in a throwaway worktree with the runtime copied in). For 05:00 and 08:30: int's own head does not move
+  until the end, so this is the run that says something new.
+
+## Cycle 2 (01:50 - ): the merge command, `-s` scripts
+
+- `night merge`: `--lanes` optional (every lane, tooling first), `--dry-run` prints the order and every command
+  of every step (`[done]` marks under `--resume`), each gate is also a step (`--steps=unit`). Real dry run against
+  tonight's lanes: squad is found in `n38-krump` by its branch; 10 of 10 merge clean. Tests: 3 new, 23 in the file.
+- `film.mjs quest1`: the gfx lane already fixed `quest1_clip.gd` in round 1 (567e1577b, in the merged tree).
+  The cause is general, so I looked for the rest: lint check `main-script-autoload` (an `-s` main script may not
+  name an autoload; 318 ms over the tree) found FOUR more with the same line since wk 09 CH-01b:
+  `dev/bench/quest1_frames.gd`, `dev/enemy_ai/fight_probe.gd`, `dev/enemy_ai/foe_duel.gd`,
+  `dev/ground_n32/yard_rounds.gd`. Run before the fix: each dies with 2 SCRIPT ERRORs on exactly the line the
+  check names. Fixed with `DevFlagRows.is_known` (`project/dev/flag_rows.gd`: reads the table itself, by
+  `FlagRegistry.is_known`'s rule; unit test compares it with the registry on every row). After: 0 script errors,
+  each reaches its own usage check (masters `41`).
+- 02:12 the first commit of round 2 was REFUSED by the hook, twice, on things that are not this lane's and
+  that every lane meets on the merged base. (1) The debt ratchet: `arena_squad.gd 203 -> 211`, the merge's one
+  open line, is in `d71fe9fec`, so every lane's commit is red until that lane accepts it. Accepted here with a
+  reason that says so. (`--accept-regression` takes every open line under one reason: my first try put the
+  squad's line under the DevFlagRows reason; taken out and accepted apart.) (2) The full lint: five tests of
+  my own `snapshot.test.mjs` are red under the governor env, because `GTAI_SNAPSHOT_KEEP_MIN=15` (which I
+  asked for in round 1) reaches tests that are about the default. The test file now clears it. Both written to
+  the director as `gtai-n39/reports/tooling-note-0215.md`.
+- 02:14 commit 600380e48. Hook 50 s (the fast tool tier ran: tools changed).
+
+## Cycle 3 (02:15 - ): the hook's index export
+
+- Measured in parts on this tree (13.9 k files; 2510 of them binaries, 982 MB): drift 0.5 s, `git
+  checkout-index` of 11.4 k text files 3.8-4.2 s, copying the binaries 2.0 s, removing it all 1.7 s: 8.3 s.
+- Tried: hard links for text too (no gain: 0.4 ms a name either way, NTFS metadata is the cost); a kept export
+  updated by index diff (the only way under 1 s, but a stale export would lint the wrong bytes and it parks
+  1 GB a worktree in Temp: not tonight); junctions per unchanged folder (rejected as in round 1: a recursive
+  remove through a junction can eat the tree).
+- Landed: `-c checkout.workers=4` on the checkout (3.8 s -> 1.8 s, the same 11,414 files), a hard link for a
+  binary the tree holds unchanged (2.0 s -> 1.0 s and 1 GB less written per commit; a copy when the link is
+  refused), the finished export renamed and removed by a detached process (1.7 s the commit does not wait
+  for), the drift passed on instead of asked twice. **8.3 s -> 3.2 s** (two runs: 3182, 3364 ms). The tree's
+  binaries are untouched after (`git status` clean, link count back to 1); Temp is empty 4 s later.
+  3 new tests (the link, the parallel flag, the detached remover and its two fallbacks), 165 in tools/gate green.
+
+## Cycle 4 (02:20 - ): the tool tests, the page
+
+- Every tool test file alone, one at a time (`build/night/tool-test-times-before.txt`, under the night's load):
+  212 files, 210 s: fast tier 193 files 64.7 s, slow 19 files 145 s. The twenty slowest are 150 s. The fast
+  tier's median file is 151 ms, i.e. node starting up.
+- Landed: the fast tier in one node process (`--test-isolation=none`), in lint and in `run_tools`: the same 1595
+  tests, 44.2 s -> 35.2 s idle and 64.7 s -> 39 s at 85 % machine load. Because one process shares globals, a
+  red one-process run is run again a process per file and only that counts (tested with two files where the
+  second fails only after the first in the same process). `run_tools --times` is the measurement as a command.
+- Not done, said plainly: the two outliers. `night.test.mjs` is 36 s of real git (23 tests, mine) and
+  `kill_reel_scout.break.test.mjs` 27 s (one 20 s test, another area's). Both are slow tier, so they cost a
+  full lint and the merge gate, not a commit. A shared repo fixture would take about 8 s off the first.
+- Found on the way: a `node --test` started from inside a test inherits `NODE_TEST_CONTEXT` and exits 0 whatever
+  happens in it. My new test strips it; the older `runFiles(...).status === 0` assertion in the same file was
+  true for that reason.
+- The page, first real build from round 1's masters (02:14 - 02:23, most of it waiting for cpu under 70):
+  `page: OK: 10 lane card(s), 40 call(s), 21 clip(s) and 6 still(s), 36.1 MB of 40, 0 outside request(s)`.
+  It took three encode rounds (78.5 MB at CRF 27, 51.3 MB, then under) and left a mix of CRF 27 / 31 / 35.
+  Changed: the first pass starts at the CRF the cap allows for that much film (2.2 Mbit/s at CRF 27 measured
+  here, half every 6 CRF: 285 s for 40 MB starts at 34), and a page still over gets EVERY clip again at one
+  CRF from the size of the miss. Looked at the page in headless Chrome (build/night/look/page-top.png): the
+  page-ref's layout holds without its two Google font links; at CRF 35 the hatching is soft but a fight reads.
+
+## Cycle 5 (02:37 - 02:47): the 09:30 merge, done for real on a scratch integration tree
+
+- Scratch tree: `Temp/gtai-rehearse-n39-r2` on `rehearse-n39-r2` from `int-n39`, mine, removed after (masters
+  `42`). The director's sequence, run from INSIDE that tree: `git merge --no-ff n39-tooling` by hand (int holds
+  round 1's tool, which still wants `--lanes`), then the new tool from there.
+- `merge --night=n39 --int=. --dry-run`: the order (tooling first, squad found by its branch in `n38-krump`), two
+  commands a lane, the gates, the debt step, and git merge-tree's verdict: **three conflicts, all with rivet**:
+  `fx/impact/clash_watch.gd` (impact), `souls/soul_answer.gd` (ghosts), `bosses/defence/boss_defence.gd`
+  (unify). They are the "one meaning of perfect" seam: rivet adds hook lines to files their owners also edit in
+  round 2. Written to the director at once: `gtai-n39/reports/merge-preview-0240.md`.
+- The real `--steps=merge`: six lanes merge and lint green in 72 s (the pass cache came from the tooling
+  lane, now also when the tool runs from int itself), then STOPPED at rivet on exactly the two files the dry
+  run named, with the `--resume` line. Aborted that merge in the scratch tree and went on without rivet:
+  squad, unify, vehicles in 31 s.
+- `--steps=tool-tests --resume`: the gate as a step. RED on one test, `godot.test.mjs` "removeStale only
+  deletes explicit files under <repo>/build or the temp dir": the scratch repo is itself inside the temp dir.
+  An artefact of where I rehearsed, not of the merge (green in this worktree). The rehearsal command only
+  runs the fast tier, which is why round 1 never met it.
+- `--steps=debt --resume` with NO reason went green: every lane has accepted its own lines by now (the squad
+  line too, each lane for itself, see 02:12), so the check passes and the step only tightens and commits the
+  baseline. The dry run's debt line now says both cases.
+- `--steps=unit,scenarios --resume --dry-run` prints the two commands; not run here (the director runs them
+  once on the real merge; a scratch tree has no DLLs or bake).
+
+## Cycle 6 (02:47 - 03:05): what a film costs, and a cheaper take
+
+- Measured (masters `43`): the gauntlet with the average bot, 600 frames, startup (10.6 s) taken off, the
+  machine at about 70 %. No film: 8 ms a frame at 1280x720, 20 ms at 1920x1080. `--write-movie` .avi 70 ms,
+  .ogv 76-95 ms, a .png sequence 340 ms and 1 GB. `--fixed-fps 30` halves the frames for the same play (last
+  tick 575 against 576). And a finding nobody had written down: **Movie Maker ignores `--resolution`**: both
+  the "720" and the "1080" case wrote 1280x800 files of the same size (a 1080p take exists only because
+  `gauntlet_take.gd` resizes the window itself).
+- So the impact lane's 18 minutes a side were 4909 frames of pre-roll written one by one, at 1080p, in Theora
+  (a take over 4000 frames falls back to .ogv).
+- Built `tools/film/take.mjs` + `project/dev/frames/take.tscn`: the scene as a child of a wrapper, the render
+  loop OFF until 30 frames before the window, each drawn frame of the window read back and saved as a JPEG on
+  a worker thread, ffmpeg to H.264. `--unit=tick --from=4909` is the game's own number (the first World in the
+  tree). First run worked: 300 frames in 21.2 s at a true 1280x720.
+- The check that matters: is a take with a skipped pre-roll the same film? Tick 1500, 600 frames, skipped
+  against every frame drawn (`--settle=1500`): **identical on all 600 frames** (ffmpeg psnr: inf; the stills
+  are the same bytes). Blood and bodies from the skipped part are on the ground.
+- **The lane's case: a 25 s take from tick 4909: 182 s** (pre-roll 96.7 s, the 1500 kept frames 77 s, encode
+  7.8 s) against 18 minutes. Looked at the frame at 12 s (masters `44`): wave 6, robots, a soul on cooldown,
+  the weapon wheel. The pre-roll is 19 ms a tick by then: the late waves' own `_process` cost, not drawing.
+- `film.mjs quest1` on the merged tree: PASS (the gfx lane's round-1 fix holds); the four other `-s` scripts
+  with the same line are fixed in 600380e48 and lint now refuses the next one.
+- My mistake: I started `run_unit --select=test_bot_hand` (40 s) while the film-cost run was still going in
+  the background: two Godot jobs of mine at once, against the machine rule. The governor held one back; the
+  avi rows of the table were measured before it, the ogv rows may carry a little of it.
+
+## Cycle 7 (02:55 - 03:10): one set of hands for the bots (item 6; 1-3 were done)
+
+- Read first: the gauntlet bot rolls `tells_read` and adds a fixed `reaction_ticks` (`test_player.json`:
+  30 / 16 / 8 ticks, 0.3 / 0.65 / 0.9), the boss bot's `--bot-human` reads 70 % and reacts 18 to 32 ticks
+  late with its own constants, the driving probes use a scripted stick. Nothing has a fumbled press or panic.
+- Offered, not wired (each bot belongs to a lane): `features/test_player/bot_hand.gd` (`BotHand`: `sees` /
+  `reacts` / `forget`, `presses`, `aim`, `stick`, `feel`) with `data/tables/bot_hands.json` (novice,
+  average, expert, and perfect for the machine) and its schema; 7 unit tests (read share, never before the
+  reaction time, the same seed replays, panic slows and fumbles, the error stays inside the row).
+  `project/dev/bots/README.md` says how the street, duel and driving bots would each call it. No existing
+  file reads it, so no digest can move.
+
+## Cycle 8 (03:11 - 03:30): what the 05:00 smoke should also see; a guard for the hook's links
+
+- The smoke's plan grew to 51 runs: each lane's own showcase scene (the foes lab, the soul take, the impact
+  lane's crowded street, the drive reel; all four run headless with the flags their headers give) and an
+  `on+rain` arm for the three modes that draw the city, because `--sky-n39` is not under the umbrella and the
+  owner may try it. Probe of the seven new dev runs: PASS (the foes lab is 60 s headless: it plays its 40 s).
+- `smoke --night=n39` end to end on two cases (03:17): the merged tree was made (ten lanes onto int, import
+  109 s), ran, and was removed (no worktree, no branch, no folder left). It reported the lanes' state at that
+  minute: **squad and unify left out** (conflicts on `squad_parry.gd`, `squad_slots.gd`, `boss_defence.gd`),
+  rivet now merges. The conflicts move as the lanes commit; the 05:00 report carries the current ones.
+- That probe was narrowed to `--arms=on`, and my new rule ("a case with no off arm excuses no error line")
+  failed it on the base's old shader line. Wrong: only a case whose OWN row has no off arm lacks a base, and
+  even there a line whose last commit is not the night's is the base's (blame). A narrowed run claims nothing.
+- The play page did not mention `--sky-n39` at all (it is a choice, not an off/on switch, so "tonight's
+  switches" skipped it): the page now lists the night's choices that no line turns on.
+- The hook's snapshot links unchanged binaries to the tree's files since cycle 3. A check or a tool test that
+  wrote a tracked binary would now write the TREE's file. Nothing does (169 gate tests, `git status` clean after
+  every commit tonight), but silently is the wrong way to find out: after the lint the hook stats every linked
+  file against what it was when linked and refuses the commit naming any that changed.
+
+## Cycle 9 (03:28 - 03:45): `--both`, and the debt line that stopped ten lanes
+
+- `smoke --both`: the headless pass then the windowed one on ONE tree (with `--night` the lanes are merged
+  once, and both passes see the same heads), one report, a last line for the two. The windowed pass takes
+  off / on / on+rain at 900 frames (smoke.json `windowed`).
+- A real commit beside an untracked file (13fa2c8ac): the hook took the snapshot path, 13,936 files, the whole
+  lint with every tool test ran inside it against linked binaries, green, 48 s; Temp empty after, tree clean.
+- The next worst thing in my area was something I met at 02:12: one debt line left open by a merge makes the
+  hook refuse every lane's first commit, and `--accept-regression` then signs for every open line under one
+  reason. Nine lanes accepted a file that is not theirs tonight. Now: on a lane branch of a night the ratchet
+  fails only on rises in files the lane changed since `int-<night>`; an inherited rise is named on the check
+  line and left for the merge's fold; `--accept-regression` signs own rises only (`--all` for the rest). On
+  the integration branch the check is whole. The real case, the squad line without my acceptance
+  (build/night/debt-inherited-probe.txt): `as this lane: ok | 1 inherited rise(s) left for the merge:
+  ... arena_squad.gd grew from 203 to 211 lines`, `as int (whole): FAIL`. 2 new tests (17 in the file), one of
+  them a real repo with int / lane / rehearsal branches.
+- The third time tonight a variable set for the hook would have reached tests that must not see it
+  (`GTAI_DEBT_WORKTREE` after `GTAI_LINT_CACHE_DIR` and `GTAI_SNAPSHOT_KEEP_MIN`): stripped from the tool tests'
+  environment before it could bite, and the fixtures now say `own: null` instead of relying on where they run.
+- 03:32 checked what I had written in the debt README ("nine lanes signed"): `git show n39-<lane>:tools/debt/
+  accepted.jsonl` has a 2026-12-13 line for `arena_squad.gd` in bossart, foes, gfx, ghosts, impact, rivet,
+  unify, vehicles and tooling (some two or three), none in squad, which trimmed the file to 200 lines. So nine
+  acceptances for a rise that no longer exists.
+- 03:34 the owner's standing rule is "a Godot window always on the second screen"; forty tools open a window
+  through the launcher and about half did not place it (`dev/run.mjs --windowed`, `film.mjs` for every shot but
+  one). The launcher places it now (`placed`: own `--position`, fullscreen and non-windows left alone;
+  `GTAI_WINDOW_POSITION` for another machine). The bench opts out: its baseline was measured where it opens.
+  Checked that goldens do not care where the window is: `node tools/selftest/run.mjs` with the windows on the
+  1920x1080 second screen: look goldens 11/11 within mean 4 (worst 2.06).
+- 03:40 REPORT.md rewritten as a draft of the whole night (the session can be cut): the 09:30 commands first.
+
+## Cycle 10 (03:40 - 04:25): early gates, a second look at my own slowest test
+
+- `smoke --night=<n> --gates`: after the smoke, the merge's two long gates (`run_unit.mjs`, `run_scenarios.mjs`)
+  on the same merged tree, their verdict lines in the report. A clash between two lanes' tests, or a digest
+  that moves with every flag off, is then known at 05:00 with the lanes awake and not at 09:30. It is one
+  suite from one lane under the governor; the round-2 rule against full suites is about ten at the close.
+- Tried and reverted: `night.test.mjs` on a shared base repo (a copy instead of seven git calls a test):
+  37.7 s and 38.4 s against 36 to 39 s before. The time is the commands under test (worktree add, merge, lint
+  doubles) on a loaded machine, not the fixture. Left as it is; the "8 s" I estimated in the report was wrong.
+- `take.mjs` on two more kinds of scene (not only the gauntlet): the King duel from tick 600, 600 frames in
+  56 s; quest 1 under `--n39=on --sky-n39=rain`, 300 frames in 30 s. Looked at the quest frame: the opening
+  dialogue over a wet street with lamp pools and rain strokes, the HUD in place.
+- The page prints, lane by lane, what each part of a card was drafted from (`page: draft foes verdict <- the
+  first sentence of "Design note, ..."`), so the person editing `lanes.json` sees where the draft is weakest.
+- Nine DECISION lines for round 2 in `docs/decisions.md`.
+- 03:52 tried to make the smoke price a frame, night off against on, from the game's own fight frame log
+  (`--frames`: per-frame process, flush, render CPU and GPU series; the arena, gauntlet, survival, range). First
+  windowed probe: gauntlet CPU median 8.5 -> 12.4 ms, King 8.6 -> 11.4 ms, both flagged "dearer". Ran the same
+  four runs again five minutes later: gauntlet 8.8 -> **6.3**, King 9.8 -> 10.2. So the first result was the
+  neighbours, not the night: one run an arm cannot price a frame on this machine tonight. Kept: the table in
+  the report (the numbers are still worth a look side by side), with that warning in its header. Changed: only
+  a median that doubles and gains 3 ms is called dearer. Not claimed anywhere: that the night costs frames, or
+  that it does not. A real answer is min-of-k on a quiet machine.
+- 04:05 six off/on pairs in all (the same two cases, 600 frames, windowed, interleaved over 15 minutes), CPU
+  median of a frame in ms: gauntlet off 8.5 8.8 7.1 7.3 8.6 12.0, on 12.4 6.3 8.2 5.9 7.8 7.7 (medians 8.6 and
+  7.8, minima 7.1 and 5.9); King off 8.6 9.8 10.4 13.2 10.8 7.5, on 11.4 10.2 17.0 6.9 12.2 9.9 (medians 10.4
+  and 11.4, minima 7.5 and 6.9). Read honestly: in the first ten seconds of a wave and of a duel the night's
+  price is inside the noise of this machine tonight; a single pair can say anything. Later waves (more bodies,
+  more FX) were not measured.
+
+## Cycle 11 (04:05 - ): the 05:00 run, and what the director sees first
+
+- 04:05 started `smoke --night=n39 --both --gates` (masters and `smoke-0500.md` when it ends). The merged tree at
+  04:06 holds int + tooling, bossart, foes, gfx, ghosts, rivet, vehicles. Left out: impact (`hit_spray.gd`),
+  squad (`squad_parry.gd`, `squad_slots.gd`), unify (`boss_defence.gd`). 50 headless runs (not 51: I had counted
+  the verdict line of `--list`), 42 windowed.
+- 04:09 pair by pair (`merge --dry-run`): `hit_spray.gd` impact against rivet and ghosts; `squad_parry.gd` squad
+  against rivet and ghosts; `squad_slots.gd` squad against foes; `boss_defence.gd` unify against rivet and ghosts.
+  The ghosts lane carries rivet's lines because it merged `n39-rivet` into itself (its commit 14fdeb3d6).
+  Written to the director: `gtai-n39/reports/merge-preview-0410.md`.
+- `night status` now has a `conflicts with` column (the same pairs, about 4 s): the first command of the
+  morning shows them without a second one. 04:13 on the real lanes: 5 lanes conflict with another.
+- The page takes `.gif`, `.avi` and `.ogv` takes as clips too (ffmpeg reads them); the lanes' current lists
+  are all mp4 and png, none missing.
+- 04:30 the page draft driven in headless Chrome (a harness page with the draft in a frame, its own throwaway
+  profile): 10 cards; clicking the second media tab of the first card leaves exactly one figure visible;
+  ticking "Play first" on its first call and typing a note, then "Copy verdict": 6383 characters, the lane's
+  name, the call with `-> Play first`, the other calls `(no answer)`, the note, and the status line "Copied.
+  Paste it into the session." So the buttons work in a browser, not only in the markup tests.
+
+# Round 3 (Opus, finish)
+
+13:05. Fresh Opus 5.5 session. The tree was clean (the cut-off came after 372f39795, before the whole-night report):
+nothing of the predecessor's to finish or revert. Items 2-6 of round 2 are done per the journal (6 as an offer).
+Left: item 1's final run (rehearse all ten heads once the lanes close round 3, smoke off / on / on+stance / each
+boss, `gtai-n39/reports/smoke-final.md`), the page draft rebuilt from the final masters, item 4's two slow test
+files, and the whole-night report. `smoke-0500.md` stayed INTERIM: the windowed pass and the gates of that run
+were cut off with the session at about 04:50.
+
+13:04 `night status`: every lane's round-3 session began at 13:05; 7 dirty, 5 conflict with another.
+
+## Cycle 1 (13:05 - 13:30): "finished" as a column; a lane's scratch merge is not the lane
+
+- Item 1 says to wait until every lane has closed round 3 (REPORT rewritten since 13:05, tree clean). That was ten
+  journals to open per look. `night status --since=13:05`: a report committed before the time reads `old`, and a
+  lane whose report was committed since and whose tree is clean is `finished`; the verdict line names the rest.
+- The first such look found `impact-mergecheck` as an eleventh lane, 122 commits ahead: the impact lane checked
+  its merge on a side branch `n39-impact-mergecheck` in its own worktree, with scratch merges of eight lanes in
+  it. Every night command found lanes by the worktree's branch, so a bare `night merge`, `rehearse` or `smoke
+  --night` would have merged that branch as "impact", and with it the eight lanes' scratch merges (one marked
+  "(ours)"). Now a worktree on `<night>-<lane>-<x>` where `<night>-<lane>` exists stands for the lane: its
+  branch is the lane's (the side one is shown, `n39-impact (tree on n39-impact-mergecheck)`), the counts read
+  the lane's branch, and it is never `finished`; beside the lane's own worktree it is not a lane at all.
+  Tests: 2 new (64 in tools/night green).
+- The hook's `merge-clash` (every commit of every lane) had the same blind spot: it listed
+  `n39-impact-mergecheck` as a sibling. It now compares the lane's own branch, once (`siblings`, 1 test).
+
+## Cycle 2 (13:35 - 14:05): the second of the two slow test files
+
+- `kill_reel_scout.break.test.mjs`: one test was 22.6 s of 32.8. Profiled (`--cpu-prof`): not images. `film.plan()`
+  checks its flags against the tree twice (`knownFlags`: every `"--flag` literal of 3.5 k .gd files, 400-700 ms;
+  `projectIndex`, 200 ms), and the reel calls `plan()` about four times a film: 8 films, ~64 whole-project reads.
+  The real reel pays the same (~20 s of reading per 8 films, before any Godot).
+- Landed: `perTreeState(kind, tree, compute)` in `film/shots.mjs`: the scan is kept per tree and redone when any
+  .gd file's path, size or mtime differs (a stat walk, ~100 ms). Test: the same tree scans once; an edited
+  script and a new script are seen at once. The test 22.6 s -> 6.9 s, its file 32.8 s -> 13.1 s alone (18.4 s in
+  the loaded census). What is left in it is the fingerprint, which is the price of never serving a stale scan.
+- `night.test.mjs` (47.6 s in today's census, 27 tests of 1-5 s, every one real git): no outlier to take. Splitting
+  the file would run its halves in parallel, but `run_tools` runs one file at a time under the governor env
+  (`--test-concurrency=1`), which is every run on this machine: no gain here. Left as it is, said in the report.
+- Census after (`run_tools --all --times`, machine at ~50 %): 213 files, 218 s, red 0 (masters `49`).

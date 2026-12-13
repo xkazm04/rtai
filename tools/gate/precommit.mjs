@@ -21,7 +21,7 @@ import { pathToFileURL } from 'node:url';
 import { isInert } from '../evidence/scope.mjs';
 import { ROOT } from '../lib/repo.mjs';
 import { withoutGitEnv } from '../lint/lint.mjs';
-import { driftPaths, exportIndex, removeExport, sample } from './staged_tree.mjs';
+import { changedLinks, discardExport, driftPaths, exportIndex, sample } from './staged_tree.mjs';
 import { lines as clashLines, newClashes } from '../merge/clash.mjs';
 
 /** The merge-clash warning lines for the commit being made, through the hook's own git runner. */
@@ -51,7 +51,7 @@ export function stagedPaths(cwd = ROOT, git = spawnSync) {
 
 /** Where lint should run: {dir, line, cleanup}. The tree when it holds exactly the commit, else an
  *  export of the index; when neither can be known, the tree, saying it is not the commit. */
-export function lintTarget(cwd, { git = spawnSync, exporter = exportIndex, remover = removeExport } = {}) {
+export function lintTarget(cwd, { git = spawnSync, exporter = exportIndex, remover = discardExport } = {}) {
   const drift = driftPaths(cwd, git);
   if (drift && !drift.length) return { dir: cwd, line: null, cleanup: () => {} };
   const tries = [];
@@ -61,10 +61,12 @@ export function lintTarget(cwd, { git = spawnSync, exporter = exportIndex, remov
   // unstaged paths lint then reads, so a failure on one of them is not mistaken for the commit's.
   for (let i = 0; drift && i < 2; i++) {
     try {
-      const { dir, count } = exporter(cwd, git);
+      // The drift is passed on: the export need not ask git for it a second time (0.5 s).
+      const { dir, count, linked } = exporter(cwd, git, undefined, drift);
       const again = tries.length ? ` (export retried after: ${tries[0]})` : '';
       const line = `pre-commit: ${drift.length} path(s) in your tree differ from what you commit (${sample(drift)}): linting the staged snapshot (${count} files) in ${dir}${again}`;
-      return { dir, line, cleanup: () => remover(dir) };
+      // An unchanged binary is a hard link to the tree's file: `written` names any that lint wrote through.
+      return { dir, line, cleanup: () => remover(dir), written: () => changedLinks(cwd, linked) };
     } catch (e) { tries.push(e.message); }
   }
   const unstaged = drift ? `; it reads your unstaged ${sample(drift)}: a failure there is not in the commit` : '';
@@ -98,6 +100,8 @@ export function main({ cwd = ROOT, git = spawnSync, lint = spawnSync, err = cons
   // n39: lint's per-file pass cache lives in the worktree, also when lint runs on an export of the index.
   // Set on this process so both env shapes below carry it (staged_tree.break.test.mjs pins those shapes).
   process.env.GTAI_LINT_CACHE_DIR ??= join(cwd, 'build', 'lint-cache');
+  // The debt ratchet asks git which files this lane changed; in an export of the index there is no git.
+  process.env.GTAI_DEBT_WORKTREE ??= cwd;
   const env = t.dir === cwd ? process.env : withoutGitEnv();
   const scopeDir = paths ? mkdtempSync(join(tmpdir(), 'gtai-lintscope-')) : null;
   const scopeArg = [];
@@ -107,6 +111,12 @@ export function main({ cwd = ROOT, git = spawnSync, lint = spawnSync, err = cons
   }
   try {
     const r = lint(process.execPath, [join(t.dir, 'tools', 'lint', 'lint.mjs'), ...scopeArg], { cwd: t.dir, stdio: 'inherit', windowsHide: true, env });
+    const written = t.written ? t.written() : [];
+    if (written.length) {
+      err(`pre-commit: a lint check or tool test WROTE ${written.length} binary file(s) of the staged snapshot, and the snapshot shares them with your tree: ${sample(written)}. `
+        + `Look at them (git status) and restore with \`git checkout -- <path>\`; the check that writes a tracked binary must write a copy. Commit refused.`);
+      return 1;
+    }
     return typeof r.status === 'number' ? r.status : 1;
   } finally {
     try { t.cleanup(); } catch (e) { err(`pre-commit: ${e.message}`); }

@@ -10,6 +10,7 @@ Run these from the root of your worktree. Exit codes are shared: `0` pass, `1` f
 | When you want to | Run |
 |---|---|
 | film or still a named shot (arena, street, quest 1, a chapter, a weapon) | `node tools/film/film.mjs <shot>` |
+| a clip of any scene from a late tick without paying for the pre-roll (no Movie Maker) | `node tools/film/take.mjs <scene> --out=<file.mp4> --unit=tick --from=<tick> --seconds=<s> -- <game flags>` |
 | film every signature death: weapons x victim kinds x directions, 32 and 64 px/m, a sheet per weapon | `node tools/film/kill_reel.mjs --out=<dir> --weapons=all` |
 | how long each death's aftermath stays on the street (body ~7 s, stains ~16 s): a measured curve per film | `node tools/film/kill_reel.mjs --out=<dir> --weapons=all --quick --after=600` |
 | show before and after at the same tick | `node tools/film/compare.mjs <shot> --a=<commit> --b=<commit>` |
@@ -32,6 +33,8 @@ Run these from the root of your worktree. Exit codes are shared: `0` pass, `1` f
 | check every lane left a REPORT and a complete frames.json, and get them on one page | `node tools/night/night.mjs collect --night=<n> --out=<file.md>` |
 | know everything the night's merge will hit, before the merge window | `node tools/night/night.mjs rehearse --night=<n> --lanes=<a,b,c>` |
 | do the night's merge (lint per lane, gates once, debt fold) and clean up after | `node tools/night/night.mjs merge --night=<n> --lanes=<a,b,c>`, `... clean --night=<n>` |
+| know whether every mode still runs with the night's switch off and on (errors, crashes, slow frames, the lane that owns the line) | `node tools/night/smoke.mjs [--windowed] [--rev=<ref>] --report=<file.md>` |
+| build the owner's morning page from the lanes' reports and masters | `node tools/night/page.mjs --night=<n> --out=<dir>`, edit `<dir>/lanes.json`, `... --from=<dir>/lanes.json --out=<dir>` |
 | do the morning merge | `node tools/merge/morning.mjs --worktree=<integration> --lanes=<a,b> --date=<yyyy-mm-dd>` |
 | see what the morning merge will meet (no worktree, no ref written; does my change clash with a lane?) | `node tools/merge/preview.mjs --lanes=<a,b,c> [--base=main]` |
 | does MY commit make a new conflict with a sibling lane? | (automatic in the hook and `quick.mjs`; by hand `node tools/merge/clash.mjs [--repo=<worktree>]`) |
@@ -132,6 +135,49 @@ a different subject position.
 asked for, a subject (`--subject=rivet|hostile|dead|id:<n>`) off screen at a still, or an `--on` event
 that never happened (`--on fire:3 never happened: 1 fire event(s) in 900 ticks`).
 Quest 1 has no numbers and no locked camera; a still that exists is all it can claim.
+
+## tools/film/take.mjs: the cheap standard take, and what a film costs (n39)
+
+A lane's take of gauntlet wave 6 was 18 minutes a side under Movie Maker (n39 impact). Measured where the
+time goes, the gauntlet with the average bot, 600 frames, 2026-12-13, the machine at about 70 %, startup
+(10.6 s) taken off:
+
+| how the frames are written | a frame | 600 frames | note |
+|---|---|---|---|
+| no film, window 1280x720 | 8 ms | 5 s | what the scene itself costs |
+| no film, window 1920x1080 | 20 ms | 12 s | |
+| `--write-movie x.avi` | 70 ms | 42 s | **`--resolution` is ignored under Movie Maker**: both "1280x720" and "1920x1080" wrote 1280x800, the project's size. A 1080p film needs the scene to size its window (`gauntlet_take.gd` does), and then costs about 2.2 times this |
+| `--write-movie x.ogv` (what a take over 4000 frames falls back to) | 76 to 95 ms | 46 to 57 s | Theora on the main thread |
+| `--write-movie x.png` | 340 ms | 204 s | and 1 GB on disk |
+| `--write-movie x.avi --fixed-fps 30` | 68 ms | 20 s for the same 10 s of play | half the frames; the sim still steps every tick (last tick 575 against 576) |
+| `tools/film/take.mjs` (below) | 20 ms | 12 s | no Movie Maker |
+
+So the 18 minutes were: 80 s of pre-roll written frame by frame (4909 of the 6400 frames), at 1080p, in
+Theora. The morning page shows 720p. **The standard take for a night is now:**
+
+```
+node tools/film/take.mjs gauntlet --out=<file.mp4> --unit=tick --from=4909 --seconds=25 -- --bot=average --waves=8 --seed=1 --n39=on
+# take: OK: 1500 frame(s), tick 4909 to 6362, 1280x720, in 182.4 s (pre-roll 96.7 s, the run 174.1 s, encode 7.8 s); <file.mp4> 26.5 MB
+node tools/film/take.mjs gauntlet --out=<file.mp4> --from=300 --frames=300 -- --bot=average --seed=1      # frames of the run, not ticks
+node tools/film/take.mjs arena --out=<file.mp4> --seconds=20 --res=960x540 --dry-run -- --boss=king --bot=boss
+```
+
+That wave-6 take is 3 minutes instead of 18. How: the scene runs as a child of `dev/frames/take.tscn` with
+the render loop OFF up to the window (the sim and every `_process` run, nothing is drawn), the last 30
+frames before it are drawn (`--settle`) so particles and trails are live, then each drawn frame is read back
+and saved as a JPEG on a worker thread, and ffmpeg writes H.264 at 60 fps. The JPEGs are deleted in the same
+step (`--keep-frames` keeps them). Checked on a gauntlet take from tick 1500: the 600 frames are identical,
+frame for frame, to the same take with every pre-roll frame drawn (`--settle=1500`; PSNR infinite): the
+blood and the bodies on the ground are all there. `--unit=tick` reads the first `World` in the tree, so
+`--from` is the number the game's own log prints ("wave 6 tick 4909"); the default unit is the run's frame.
+The game flags after `--` are checked against the scene's list and the registry before anything launches.
+
+It does not give you: audio; a 1:1 frame-to-tick mapping (a pick card that holds the sim still draws
+frames); the tick-exact stills and per-tick numbers of `film.mjs`, which stays the tool for a before | after
+at one tick. A scene that waits for a drawn frame during the pre-roll would hang until `--timeout`:
+`--settle=<from>` draws everything and still skips Movie Maker. When a Movie Maker file is what you need:
+AVI not OGV or PNG, `--fixed-fps 30` for half the frames, the project's own size unless the scene resizes,
+and never more pre-roll than the take needs.
 
 ## tools/film/kill_reel.mjs: every signature death, one command (n16)
 
@@ -316,7 +362,11 @@ inside a hook git points `GIT_DIR` at your repo, and a test's `git -C <tmp>` onc
 
 **It lints the commit, not your tree** (`tools/gate/staged_tree.mjs`). When a path lint could read has
 an unstaged edit, or an untracked file sits in the tree, the hook writes the index out to
-`%TEMP%/gtai-precommit-*` (text files only, about 2 s) and lints that, then removes it:
+`%TEMP%/gtai-precommit-*` and lints that, then removes it (13.9 k files with their binaries: 8.3 s until
+n39, 3.2 s now: the text is checked out on git's four parallel workers, a binary the tree holds unchanged is
+a hard link to the tree's file and not a copy of 1 GB of art, and the finished export is renamed to
+`gtai-precommit-*.gone` and removed by a detached process the commit does not wait for; the export is only
+ever read):
 `pre-commit: 2 path(s) in your tree differ from what you commit (project/x.gd, project/y.gd): linting
 the staged snapshot (5064 files) in ...`. So a half-edited file you did not stage no longer blocks
 the commit, and a broken staged file no longer passes because its fixed copy is unstaged. A clean tree
@@ -401,6 +451,17 @@ cause. That is neither a pass nor a FAIL: the run says so, shows up to 6 other l
 and asks you to check the dependencies one by one or run the unit tests that load the file (hero n11,
 an unchanged file the tests load fine). A real FAIL in the same run still exits 1.
 **Never a pass:** that cascade; a run killed at its 60 s budget.
+
+## Every window opens on the second screen (`tools/lib/godot.mjs` `placed`, n39)
+
+The owner's rule is "windowed Godot always at `--position 0,1440`, never on the main display". Forty tools
+launch a window through `runGodot`, and about half did not place it, `tools/dev/run.mjs --windowed` and
+`tools/film/film.mjs` among them (n39 impact: "move it to the second screen by hand"). The launcher now
+places every windowed run itself. A run that names its own `--position`, is `--fullscreen`, or is no window
+(`--headless`, an export, an import) is left alone; `GTAI_WINDOW_POSITION=<x,y>` names another machine's
+spot and `=off` leaves the window to the OS; `runGodot(args, { place: false })` is for a run that measures
+where it opens (`tools/bench/run.mjs`: its baseline was taken there). A tool that spawns Godot without
+`runGodot` (the perf gate's exported exe, `tools/handheld/sim.mjs`) still places its own.
 
 ## A soft memory budget before every Godot launch (`tools/lib/mem_budget.mjs`)
 
@@ -697,15 +758,15 @@ Use `node tools/film/ghost_films.mjs --all --look=spectral --out=build/ghosts --
 ## The night run: `tools/night/`, `tools/native/`, the Temp sweep (n39)
 
 A night is a name (`n40`): lanes are the worktrees on `<night>-<lane>` branches, the integration worktree
-is the one on `int-<night>`. Six commands replace the director's hand work; each ends with one verdict
+is the one on `int-<night>`. Eight commands replace the director's hand work; each ends with one verdict
 line, changes nothing under `--dry-run` (clean: without `--apply`), and never touches `main`.
 
 ```
 node tools/night/night.mjs setup  --night=n40 --lanes=unify,gfx,foes --int [--base=main] [--reuse=<idle worktree,...>] [--donor=<worktree>] [--dry-run]
-node tools/night/night.mjs status --night=n40                 # per lane: ahead, behind, last commit, dirty, REPORT, DLLs, live runs
+node tools/night/night.mjs status --night=n40 [--since=13:05]  # per lane: ahead, behind, last commit, dirty, REPORT, DLLs, live runs, conflicts; `finished` = report committed since, tree clean
 node tools/night/night.mjs collect --night=n40 [--masters=<dir>] [--out=<file.md>] [--json]   # reports, flags and takes per lane, checked
 node tools/night/night.mjs rehearse --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--keep]   # the merge, on a throwaway worktree
-node tools/night/night.mjs merge  --night=n40 --lanes=unify,gfx,foes [--lint=scoped|full|off] [--debt-reason="<why>"] [--dry-run] [--resume]
+node tools/night/night.mjs merge  --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--steps=...] [--debt-reason="<why>"] [--dry-run] [--resume]
 node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
 ```
 
@@ -713,7 +774,10 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
   `--reuse` worktree to the new branch (the 1 GB checkout and import cache stay), adds the rest, then runs
   `wt_init` on each, copies fresh DLLs in and gives the lane this worktree's gdformat/gdlint pass cache (its
   first lint does not re-judge every script). It only adds, switches and fast-forwards.
-- **status** defaults `--base` to `int-<night>`, so a merged lane reads 0 ahead. `--json` for a page.
+- **status** defaults `--base` to `int-<night>`, so a merged lane reads 0 ahead. `--json` for a page. Its
+  `conflicts with` column names, for each lane, the lanes whose committed head it would conflict with and the
+  files (`git merge-tree`, pair by pair, about 4 s for ten lanes): the one thing in the table a lane can still
+  fix before the merge window.
 - **collect** gathers what each lane left for the morning page: its REPORT, its commits since the lanes
   forked, the flag rows it added, and the takes its `frames.json` lists in `gtai-masters/<night>/<lane>/`
   (best first). It names a lane with no committed REPORT, no or a broken `frames.json`, a take the list
@@ -734,7 +798,14 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
   tool-test input, so they were 3 min after every lane), and a lint whose only red check is the debt ratchet
   does not stop the merge: each lane accepted its own debt, the merged sums are for the debt step to fold
   once (`--debt-reason`). The integration worktree gets this worktree's gdformat/gdlint pass cache.
-  `--dry-run` prints `git merge-tree`'s conflicts per lane and lane pair.
+  Without `--lanes` it takes every lane of the night, tooling first; a lane is found by its branch, whatever
+  its folder is called (`n38-krump` on `n39-squad`), and the command runs from any worktree of the repo, the
+  integration worktree included. `--dry-run` prints the order, the command(s) each step would run (with
+  `--resume`: `[done]` on what the record already holds) and `git merge-tree`'s conflicts per lane and lane
+  pair. Every merged lane, linted lane, gate and step is recorded in `<int>/build/merge-state.json` as it
+  goes green, so after a red one the same line with `--resume` goes on from there and runs nothing green
+  twice. One gate alone is a step: `--steps=tool-tests`, `--steps=unit`, `--steps=scenarios`
+  (`--steps=debt --debt-reason="..."` for the fold); add `--resume` to keep the record.
   A data table (`project/data/tables/*.json`) that conflicts only as text, as when two lanes each added a
   flag row into the same gap of `launch_flags.json`, is merged key by key (`tools/merge/json_merge.mjs`) and
   written canonical; a value both sides changed stops the merge and is named (`flags.alpha.default`). The
@@ -742,6 +813,93 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
 - **clean** lists (and with `--apply` ends) the Godot runs the ledger knows in the integration worktree,
   runs the Temp sweep, lists raw `.avi` under the night's `build/` folders and any `rehearse-<night>-*`
   branch a killed rehearsal left.
+
+**The umbrella smoke** (`tools/night/smoke.mjs`, also `night.mjs smoke`; n39 round 2). When the lanes share
+one tree, every mode a person will play is launched once per arm, one Godot at a time, through the launcher:
+
+```
+node tools/night/smoke.mjs --both --report=<file.md>       # this tree: headless (50 runs, about 15 min), then windowed (42 runs, about 20 min), one report
+node tools/night/smoke.mjs [--report=<file.md>]            # the headless pass alone
+node tools/night/smoke.mjs --windowed --report=<file.md> --append   # the windowed pass alone, on the second screen
+node tools/night/smoke.mjs --rev=int-n39 --report=<file.md>         # a throwaway snapshot of that commit (removed at exit)
+node tools/night/smoke.mjs --night=n39 --both --soak --gates --report=<file.md>   # what the merge WOULD produce now: every lane's head merged, throwaway; all three passes, then its unit and scenario gates
+node tools/night/smoke.mjs --soak --report=<file.md> --append        # 90 s a fight, windowed, the night on: a boss's second phase, the third wave (12 runs, about 20 min)
+node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list   # narrow it; --list launches nothing
+# smoke: FAIL: 40 run(s), 1 failed (1 only with the night on), 0 with a frame-time outlier against the base; first: arena:king@on SCRIPT ERROR at res://features/bosses/king/king_duel.gd:5 (unify)
+```
+
+- The cases are the play page's modes (`tools/play/modes.json`, the arena once per boss) plus what
+  `tools/night/smoke.json` adds: the flags that put a bot on a mode, the arms (`off` = `--n39=off`, `on` =
+  `--n39=on`, `on+stance`, and `on+rain` = the `--sky-n39` the umbrella does not turn on, for the modes that
+  draw the city), the dev entries (the arena's pit, gunplay and city fights, and each lane's own showcase
+  scene: the foes lab, the soul take, the crowded street, the drive reel), and the folder-to-lane table. A
+  new night edits `arms` and `dev` there; 50 headless runs as of n39.
+- A run fails on a crash (a crash handler line or an NTSTATUS exit code), a timeout, a `SCRIPT ERROR` / parse /
+  compile error (warnings are errors here, so a script warning is a parse error), a flag the game refuses, a
+  non-zero exit, or an `ERROR` line its `off` arm does not print (numbers aside; a case with no `off` arm
+  has nothing to excuse an error line). Warnings only the night
+  prints are listed, not failed. The headless tick cap of the gauntlet is the smoke's own cut-off.
+- An `ERROR` line the `off` arm prints too is listed with its owner and fails nothing, unless the commit
+  that last wrote that line is one of the night's (`n39(<lane>): ...`): then the night's code runs with the
+  night off, the line is "not gated", and the smoke fails.
+- Frame times are the game's own hitch log (`--hitch-log`, every frame over 25 ms with its tick and cause),
+  read after a 120-frame warm-up. An outlier is a worst frame over 50 ms that is also twice the `off` arm's.
+  Frames the recorder blames on `present` or `outside` (the compositor, the whole machine: the neighbours on
+  a shared night) are counted apart and never called the build's. `--again=<dir>` judges a finished run's
+  files again without launching anything.
+- The owner of a failing line is the lane named by the commit that last wrote it (`git blame`: `n39(<lane>):`
+  or `Merge n39-<lane>`), else the folder's lane, else `base`.
+- Where the game writes a fight frame log (`--frames`: the arena, the gauntlet, survival, the range) the
+  report also has "what a frame costs": the CPU work of a frame and the GPU time, median and p99, off beside
+  on. It is one run an arm, and on a machine other builders share that is not a measurement: the same
+  gauntlet pair read 8.5 -> 12.4 ms and five minutes later 8.8 -> 6.3 ms. So only a median that doubles and
+  gains 3 ms is called dearer; a real price is min-of-k on a quiet machine (`tools/perf`).
+- **Headless builds few views**: `World` skips its own, and the gauntlet and survival step the whole run
+  inside `_ready`. It proves the sim, the tables and every script that loads; the arena builds its views
+  even headless. `--windowed` runs the draw code and its frame times include the render; run both.
+- `--night=<name>` is the check before the merge window: every lane's committed head is merged, tooling
+  first, onto `int-<name>` in a throwaway worktree (branch `rehearse-<name>-smoke<pid>`, both removed at the
+  end, also on Ctrl-C) that is given the DLLs, the bake and the import cache, and the smoke runs there. A lane
+  that conflicts is left out and named, and the report says which lanes hold uncommitted work (it is in no
+  head, so not in the run). `int-<name>` is not touched. `--gates` then runs the merge's two long gates there,
+  `run_unit.mjs` and `run_scenarios.mjs` (about 16 min), and adds their verdict lines to the report: a clash
+  between two lanes' tests, or a digest that moves with every flag off, is known while the lanes are still
+  awake and not in the merge window. One suite, run by one lane; the lanes' own closes stay `--changed`.
+- `--soak` is the long look: the fights a person will play (the gauntlet, each boss, survival, quest 1, the
+  city, the lanes' fight scenes) windowed with the night on, 5400 frames with the bot and five waves instead
+  of one (`smoke.json` `soak`). The short passes stop after a few blows; this one reaches a boss's second
+  phase and the third wave. It has no `off` arm: an error line is the night's unless git names an older
+  commit for its line.
+- Logs: `build/night/smoke/<stamp>/<case>_<arm>.log` and `smoke.json` beside them.
+
+**The morning page** (`tools/night/page.mjs`, also `night.mjs page`; n39 round 2). The owner's verdict page
+from the lanes' reports and masters, in two steps so a person's pass on the wording is cheap:
+
+```
+node tools/night/page.mjs --night=n39 --out=<dir>            # reads reports + frames.json, encodes, writes <dir>
+#   edit <dir>/lanes.json: the verdict lines, the order of lanes and media, the lede, shared_calls
+node tools/night/page.mjs --from=<dir>/lanes.json --out=<dir>   # the page from the edited file; nothing is encoded twice
+node tools/night/page.mjs --night=n39 --out=<dir> --no-media    # only the text, in a second
+# page: OK: n39: 10 lane card(s), 40 call(s), 18 clip(s) and 9 still(s), 31.4 MB of 40, 0 outside request(s); <dir>\index.html; edit <dir>\lanes.json and run again with --from=
+```
+
+- Per lane, from its `REPORT.md` in its worktree, verbatim but trimmed to whole sentences: the calls ("Calls
+  for the owner", split at `Recommendation:` / `Recommend:` / `I recommend`), what the player gets (the "how
+  it plays now against the base" section or bold paragraph, else the opening, the design note, the commit
+  table), what is still weak (the "still mediocre / weak / wrong" section). The one-line verdict is the
+  report's subtitle or the first sentence of what the player gets: **drafted, meant to be rewritten**.
+  `sources` in `lanes.json` says where each field came from.
+- Media: the first `--max` (3) takes of `gtai-masters/<night>/<lane>/frames.json` that exist. Clips are
+  re-encoded inside 1280x720, 30 fps, H.264, no audio, 30 s at most, with a poster jpg; stills become
+  jpg (1600 px wide at most); a `.txt` take is shown as a table. The first pass starts at the CRF the cap
+  allows for that much film (n39: 285 s for 40 MB starts at CRF 34; measured 2.2 Mbit/s at CRF 27, half that
+  every 6 CRF), so the clips are encoded once; a page still over `--cap-mb` gets every clip again at one
+  harder CRF computed from the miss, and a page that cannot fit is a FAIL that says by how much.
+- The page is one `index.html` beside `v/`: relative paths only, system fonts, no request to anywhere (the
+  command checks every `src` / `href` / `poster` / `url()` and fails on an outside one). Its structure and
+  style are the director's hand-made page (lane cards, the calls as radios, a copy-verdict button that also
+  keeps the answers in `localStorage`). It publishes nothing.
+- ffmpeg waits while the governor's status file shows cpu or ram at 70 or more.
 
 **Native DLLs.** They are git-ignored and copied between worktrees, so a build stamps them
 (`project/native/bin/gtai_sim.stamp.json`: the git tree object of `native/` and each DLL's hash):
@@ -803,6 +961,17 @@ runs them, and the gates always do. The commit hook still narrows by its staged 
 full lint (a path outside project/ is staged) and lints the worktree in place, the same record applies, so
 a lint that was green on these very bytes a minute before the commit is not paid twice (measured on a
 tooling commit: 3 min 54 s -> 10 s).
+
+When they do run (n39 round 2): the fast tier, 193 of the 212 files, runs in ONE node process
+(`--test-isolation=none`): most of those files cost more to start than to test (median 151 ms a file under
+load). Measured, the same 1595 tests: 64.7 s a process a file under the night's load and 44 s idle, against
+39 s and 35 s in one process. One process shares globals between files, so a red run there proves nothing
+alone: the tier is run again a process per file and only that verdict counts (a green run is never run
+twice). The slow tier (process trees, timers, real git) keeps a process per file. `node
+tools/tests/run_tools.mjs --all --times` runs every file alone and prints the twenty slowest. At 02:20 on
+2026-12-13 they were 150 s of the 210 s: `night.test.mjs` 36 s and `film/kill_reel_scout.break.test.mjs`
+27 s (one test of it is 20 s), then `film/kill_reel.test.mjs` 9 s and eight files between 5 and 7 s that
+each spawn real git or a process tree.
 
 ## `run_unit` imports only when an import would read the change (`tools/tests/import_stamp.mjs`, n39)
 

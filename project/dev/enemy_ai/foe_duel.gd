@@ -19,7 +19,7 @@ func _run() -> void:
 		quit(2)
 		return
 	var known: bool = args.values.keys().all(
-		func(key: String) -> bool: return key in KNOWN_FLAGS or LaunchArgs.is_known(key)
+		func(key: String) -> bool: return key in KNOWN_FLAGS or DevFlagRows.is_known(key)
 	)
 	if not known or not seeds.is_valid_int() or seeds.to_int() < 1 or not path.is_absolute_path():
 		printerr("foe_duel needs --enemy=<id> --seeds=<positive integer> --out=<absolute.json>")

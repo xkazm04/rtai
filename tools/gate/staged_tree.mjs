@@ -11,8 +11,13 @@
 // them (08's textures check, the props audit), and an export without them failed every pathspec commit made
 // beside other staged paths. A binary the tree holds unchanged is copied from the tree; one that differs is
 // checked out of the index with Git LFS smudging it from the local object store.
-import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+// Cost (n39 round 2, 13.9 k files, 982 MB of them binaries; measured on one tree: 8.3 s before, per commit made
+// beside unstaged edits): the text checkout runs on git's parallel checkout workers (3.8 s -> 1.8 s), an
+// unchanged binary is a hard link to the tree's file instead of a 1 GB copy (2.0 s -> 1.0 s; a copy when the
+// link is refused, e.g. across volumes), and the hook hands the finished export to a detached remover
+// (discardExport: 1.7 s the commit no longer waits for). The export lives for one lint and is only read.
+import { spawn, spawnSync } from 'node:child_process';
+import { copyFileSync, linkSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 import { isInert } from '../evidence/scope.mjs';
@@ -53,7 +58,8 @@ export function exportIndex(cwd, git = spawnSync, base = tmpdir(), drift = null)
   if (!paths) throw new Error('git ls-files failed');
   const keep = paths.filter(wanted);
   const dir = mkdtempSync(`${base}/${PREFIX}`);
-  if (!keep.length) return { dir, count: 0 };
+  const linked = [];
+  if (!keep.length) return { dir, count: 0, linked };
   try {
     const binaries = keep.filter((p) => BINARY.test(p));
     const differs = new Set(binaries.length ? (drift ?? driftPaths(cwd, git) ?? keep) : []);
@@ -62,16 +68,36 @@ export function exportIndex(cwd, git = spawnSync, base = tmpdir(), drift = null)
     const smudged = binaries.filter((p) => differs.has(p));
     checkout(git, cwd, dir, text, { GIT_LFS_SKIP_SMUDGE: '1' });
     checkout(git, cwd, dir, smudged, {});
+    const made = new Set();
     for (const p of copied) {
-      mkdirSync(dirname(join(dir, p)), { recursive: true });
-      copyFileSync(join(cwd, p), join(dir, p));
+      const to = join(dir, p);
+      if (!made.has(dirname(to))) { mkdirSync(dirname(to), { recursive: true }); made.add(dirname(to)); }
+      // The same bytes as the tree's file, which is what the index holds for this path: a link costs no
+      // copy. Lint and the tool tests only read the export; `changedLinks` proves afterwards that nothing
+      // wrote through one (a write in the export would be a write in the tree).
+      try {
+        linkSync(join(cwd, p), to);
+        const st = statSync(to);
+        linked.push({ path: p, size: st.size, mtimeMs: st.mtimeMs });
+      } catch { copyFileSync(join(cwd, p), to); }
     }
   } catch (e) {
     removeExport(dir, base);
     throw e;
   }
-  return { dir, count: keep.length };
+  return { dir, count: keep.length, linked };
 }
+
+/** The linked binaries of an export whose tree file is no longer what it was when the link was made (written
+ *  through the export, or gone): [] is the rule. `linked` is exportIndex's list. */
+export function changedLinks(cwd, linked = []) {
+  return linked.filter((l) => {
+    try { const st = statSync(join(cwd, l.path)); return st.size !== l.size || st.mtimeMs !== l.mtimeMs; } catch { return true; }
+  }).map((l) => l.path);
+}
+
+/** git's parallel checkout for the export (11.4 k small files: 3.8 s on one worker, 1.8 s on four). */
+export const PARALLEL = ['-c', 'checkout.workers=4', '-c', 'checkout.thresholdForParallelism=100'];
 
 /** `git checkout-index` of `paths` into `dir`; throws with git's first stderr line. */
 function checkout(git, cwd, dir, paths, env) {
@@ -80,7 +106,7 @@ function checkout(git, cwd, dir, paths, env) {
   let r;
   try {
     // Without the flag checkout-index refuses a skip-worktree entry (combat's probe.sh sets one).
-    r = git('git', ['checkout-index', '--ignore-skip-worktree-bits', '-z', '--stdin', `--prefix=${prefix}`], {
+    r = git('git', [...PARALLEL, 'checkout-index', '--ignore-skip-worktree-bits', '-z', '--stdin', `--prefix=${prefix}`], {
       cwd, input: `${paths.join(NUL)}${NUL}`, encoding: 'utf8', windowsHide: true, env: { ...process.env, ...env },
     });
   } catch (e) { r = { status: null, stderr: e.message }; }
@@ -93,6 +119,27 @@ export function removeExport(dir, base = tmpdir()) {
     throw new Error(`staged_tree refuses to remove ${dir}: not a ${PREFIX}* dir in ${base}`);
   }
   rmSync(dir, { recursive: true, force: true });
+}
+
+/** The hook is done with an export: it is renamed out of the way at once and removed by a detached process, so
+ *  the commit does not wait for 14 k unlinks. The same refusals as removeExport, checked before anything moves;
+ *  when the rename or the spawn fails the export is removed here and now. What a killed remover leaves is a
+ *  `gtai-precommit-*.gone` folder for the Temp sweep. Returns 'detached' | 'removed'. */
+export function discardExport(dir, base = tmpdir(), { launch = spawn, rename = renameSync } = {}) {
+  if (!isAbsolute(dir) || !basename(dir).startsWith(PREFIX) || realpathSync(dirname(dir)) !== realpathSync(base)) {
+    throw new Error(`staged_tree refuses to remove ${dir}: not a ${PREFIX}* dir in ${base}`);
+  }
+  const gone = `${dir}.gone`;
+  try {
+    rename(dir, gone);
+    const child = launch(process.execPath, ['-e', 'require("node:fs").rmSync(process.argv[1], { recursive: true, force: true })', gone], { detached: true, stdio: 'ignore', windowsHide: true });
+    child.on?.('error', () => {});
+    child.unref?.();
+    return 'detached';
+  } catch {
+    for (const d of [gone, dir]) rmSync(d, { recursive: true, force: true });
+    return 'removed';
+  }
 }
 
 /** "a, b, c, +4" for a line. */

@@ -28,7 +28,7 @@ func _parse() -> bool:
 	selected = ENCOUNTERS if args.has("--all") else PackedStringArray([args.text("--encounter")])
 	return (
 		args.values.keys().all(
-			func(key: String) -> bool: return key in KNOWN_FLAGS or LaunchArgs.is_known(key)
+			func(key: String) -> bool: return key in KNOWN_FLAGS or DevFlagRows.is_known(key)
 		)
 		and args.has("--all") != args.has("--encounter")
 		and args.text("--all") == ""
