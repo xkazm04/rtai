@@ -32,8 +32,26 @@ func test_a_fresh_raise_is_perfect_for_its_first_ticks_only() -> void:
 	var t: PerfectTiming = PerfectTiming.new()
 	assert_eq(_perfect_ticks(t, 30), Perfect.row().parry_ticks)
 	assert_false(Perfect.parry(t), "a held guard is a block")
+	assert_false(t.land(), "the block it turns is no perfect parry")
 	_steps(t, false, Perfect.row().rearm_ticks)
 	assert_eq(_perfect_ticks(t, 30), Perfect.row().parry_ticks, "and again after the rearm")
+
+
+func test_a_whiff_doubles_the_wait_until_the_guard_turns_something() -> void:
+	var row: Perfect = Perfect.row()
+	var t: PerfectTiming = PerfectTiming.new()
+	_steps(t, true, 3)  # a fresh raise that meets nothing
+	_steps(t, false, row.rearm_ticks)
+	assert_eq(_perfect_ticks(t, 3), 0, "the usual wait is not enough after a whiff")
+	_steps(t, false, row.rearm_ticks * 2)
+	assert_eq(_perfect_ticks(t, 3), 3, "twice the wait is")
+	_steps(t, false, row.rearm_ticks * 2)
+	assert_eq(_perfect_ticks(t, 3), 0, "a second whiff doubled it again")
+	_steps(t, false, row.whiff_max_ticks)
+	assert_eq(_perfect_ticks(t, 1), 1, "fresh at the cap")
+	assert_true(t.land(), "and a parry that lands")
+	_steps(t, false, row.rearm_ticks)
+	assert_eq(_perfect_ticks(t, 1), 1, "puts the wait back")
 
 
 func test_one_tick_short_of_the_rearm_never_arms() -> void:
@@ -44,7 +62,8 @@ func test_one_tick_short_of_the_rearm_never_arms() -> void:
 
 
 func test_mashing_and_tapping_never_qualify() -> void:
-	for period: Vector2i in [Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(4, 20)]:
+	var edge: Vector2i = Vector2i(Perfect.row().parry_ticks, Perfect.row().rearm_ticks)
+	for period: Vector2i in [Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(4, 20), edge]:
 		var t: PerfectTiming = PerfectTiming.new()
 		_steps(t, true, 6)  # the first raise of a fight is fresh; it is spent here
 		var seen: int = 0
@@ -151,4 +170,4 @@ func test_the_timing_is_hashed_only_once_the_sim_asked() -> void:
 	base.perfect.asked()
 	var after: StreamPeerBuffer = StreamPeerBuffer.new()
 	base.write_state(after)
-	assert_eq(after.get_size() - before.get_size(), 25, "six ints and a byte, once asked")
+	assert_eq(after.get_size() - before.get_size(), 29, "seven ints and a byte, once asked")

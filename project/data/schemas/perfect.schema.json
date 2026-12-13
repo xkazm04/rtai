@@ -38,6 +38,11 @@
               "maximum": 240,
               "minimum": 0,
               "type": "integer"
+            },
+            "whiff_max_ticks": {
+              "maximum": 600,
+              "minimum": 1,
+              "type": "integer"
             }
           },
           "required": [
@@ -46,7 +51,8 @@
             "parry_ticks",
             "rearm_ticks",
             "street_reach_m",
-            "street_stagger_ticks"
+            "street_stagger_ticks",
+            "whiff_max_ticks"
           ],
           "type": "object"
         }

@@ -110,7 +110,15 @@ static func phase(rig: CutRig, base: int) -> int:
 	var feel: RivetBeats = of(rig)
 	if feel == null or not RivetFrames.drawn(rig):  # a ghost form or the parts rig: as before
 		return base
-	return feel.guard_phase(base)
+	feel.falls = ViewMode.shared().art in ["p55", "p70"]
+	return RivetBeatRows.fitted(feel, feel.guard_phase(base), RivetFrames.oct_of(rig))
+
+
+## The facing the row is drawn in: his own, or the one that faces the blow (a hit, the fall).
+static func oct(rig: CutRig, row: int) -> int:
+	var feel: RivetBeats = of(rig)
+	var own: int = RivetFrames.oct_of(rig)
+	return RivetBeatRows.oct(feel, row, own) if feel != null else own
 
 
 ## The guard pose PlayerGuardView just placed over the card: the same lean, and the collar.

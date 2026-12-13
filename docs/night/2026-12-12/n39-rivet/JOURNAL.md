@@ -256,7 +256,7 @@ row is drawn about 1.5 x his bare-handed idle cell (helmet 38 px against 25; a s
 Not seen under n39: a parry by the `duel` bot (it took the hits in 420 ticks), a street parry
 (the gauntlet's default has no `--stance`), the answer's hang (built after the takes).
 
-## R2 cycle 2 (01:55 - ): one meaning of "perfect"
+## R2 cycle 2 (01:55 - 02:31): one meaning of "perfect"
 
 Read the three definitions in the code before building:
 - the defence economy (`BossDefence`): `ParryTiming.fresh(4)`, the first 4 ticks of the stance
@@ -311,3 +311,127 @@ every flag off hashes as before; a view never asks.
 The street's pay (`PerfectStreet`, sim, behind `--rivet-feel`): the attacker of a perfectly
 parried blow or round is held open 72 ticks (swing, tell and burst ended) when within 16 m; with
 `--stance` his stance breaks outright (finisher on). Not a boss, not a boss's add.
+
+Gates for the commit (`259c80e06`, 02:31): `run_unit --changed` 7042 passed, 3 failed: the
+squad's parry tests, because my first re-point read a counter their tests do not move; fixed
+(`PlayerGuard.turned()` adds the timed parries to the two counters they poke), then the 14
+consumer and Perfect test files green (86 tests). `run_scenarios --changed`: 63 passed, flags
+off, no digest moved. The pre-commit lint passed all 22 after one definition-order fix.
+Lesson, twice in one hour: a gate that runs in the background reads the tree as I edit it (one
+scenario run failed on a half-written file, one was thrown away). No project edits while a
+Godot queue of mine runs; staged edits wait in `build/n39/stage_in/`.
+
+## R2 cycle 3 (02:07 - 02:45, beside cycle 2): the cells the parts cannot make
+
+Generator: 3 of 12 images used. One 5 x 4 sheet per pitch, in the guard sheet's own layout
+(five facings by four rows) so it drops into the same draw path: arms thrown open (a perfect
+parry), a hit from the front, falling, landing on his back. Refs: the pitch's guard sheet on
+chroma green and the camera guide. Both first takes came back as clean grids with the right
+robot, claw and drill on the right sides, visor dark on the ground, and the collar a rigid
+striped ring. p70's first take drew his head a fifth smaller than the sheet beside it
+(rejected, kept in masters/art); the second take with the proportions spelled out is used.
+`tools/art/rivet_beat.py` keys the green, finds the twenty figures, levels the deflect row's
+dome width with the guard sheet's standing row (p55 x0.651; p70 x0.717 measured, x0.75 used:
+his head still reads a little small at the measured value), puts the soles on the baseline and
+levels the colour means to the guard sheet (p55 green x0.93; p70 within 4 %).
+
+Wired: `PlayerGuardPose` draws rows past STAGGER from `rivet_beat.png` (same grid, same figure
+scale, so the same placement); `RivetBeatRows` says which row a beat takes and in which facing:
+- PERFECT: the deflect row (a plain parry keeps the cross-block), so a perfect parry is now a
+  different silhouette, not the same block bigger and lit;
+- a heavy hit (15 hp or more) from his front half: the hit row, drawn in the facing that looks
+  at the blow (it bends away from it); from behind he keeps his own facing and his arms fly;
+- death: 5 ticks falling, 7 on his back, then the sprawl cell he keeps (its squash waits for
+  it); drawn facing the blow.
+
+Filmed under `--n39=on` (Kronk, humanduel seed 2, 64 px/m) and what it showed:
+- t425: the deflect cell came out three times his size. The sheet was not in `RivetRes.X15`
+  (the guard sheet is drawn at 1.5 x resolution); added. Then: arms thrown open, collar lit,
+  the flare and double ring beside him, held 9 frames by the impact layer. It reads as its
+  own move.
+- t426-447: **Tonnage stood on the duel.** With one definition the souls' answer now sees a
+  timed parry, so a perfect parry in a boss duel with an add in reach is answered by the riding
+  soul's strike: Tonnage's whole body stamped beside Rivet, over him and the boss, for exactly
+  the 22 ticks the parry had opened (the reel, READY, the counter: unseen). Under my flag the
+  souls' STRIKE stays out of an arena where a boss stands (`PerfectStreet.duelling`, one hook
+  line in `soul_answer.gd`); the refund and the teal ring on Rivet still pay. Re-filmed: deflect
+  t425-429, the teal ring closing on him (thin, hides nothing), his swing from t430, the hang
+  at t443.
+- My round-1 fit of the boss-pitch guard pose was wrong. A cell log (`GTAI_GRAB_CELLS=1` on
+  the frame grabber: sheet, cell and drawn scale of every Rivet card) and the sheets' own
+  helmet chords: his standing strip 46 px, the guard sheet 45, walk8 53, run8 52, strike 53-56,
+  all drawn at one scale. So the guard was never "2/3 of his size": it has the standing strip's
+  head, and his walk, run and strike grids draw the head 1.17 x wider. Round 1 compared two
+  stills cropped at different zooms and set x1.5, which made every guard row 28 % bigger than
+  his own swings (the staged crouch showed it: helmet 38 px against 25 idle). Now x1.15: the
+  rows match the grids he guards out of. Re-filmed in the arena: crouch and idle have one head.
+  Left as found, for a repack: in the boss pitch his head grows 15 % when he starts to walk
+  (every standing strip, armed or not, against the 8-direction grids). The street pitch's
+  sheets agree with each other (65-68 px everywhere).
+- Death (press bot seed 1, t665): the fall plays, but he died on Kronk's magnet under a flare
+  with the camera moving; no clean film of it yet.
+
+## R2 cycle 4 (02:31 - 02:52): can the street's perfect parry be farmed?
+
+Measure: `node tools/dev/run.mjs perfect_take --bot=average --seed=<n> --waves=3
+--guard-bot=<pattern> -- --rivet-feel=on` (the shipped gauntlet bot, headless, three waves of
+cops; its guard hand replaced by a pattern, its roll taken away; `PerfectTakeLog` counts).
+The gauntlet's default has no `--stance`: the perfect parries here are deflected rounds.
+
+First with the rule as committed (4 ticks of a raise after 24 down):
+
+| guard hand | seed | ticks | turned | perfect | attackers opened | hp lost |
+|---|---|---|---|---|---|---|
+| hold (never lets go) | 3 | 3627 | 2 | 0 | 0 | 77 |
+| mash (4 up, 4 down) | 3 | 5129 | 11 | 0 | 0 | 95 |
+| the shipped bot (raises 10 ticks ahead, to be safe) | 3 | 2904 | 15 | 0 | 0 | 46 |
+| **tap: blind, 4 up / 24 down** | 3 | 3726 | 6 | 5 | **5** | 96 |
+| **tap** | 5 | 3000 | 6 | 6 | **6** | 76 |
+| late: a person, 3 ticks ahead, off by up to 5 | 3 | 2999 | 17 | 1 | 1 | 66 |
+| late | 5 | 2582 | 13 | 2 | 1 | 24 |
+| sharp: 2 ticks ahead, off by up to 2 | 3 | 2788 | 13 | 2 | 1 | 46 |
+| sharp | 5 | 2409 | 10 | 5 | 5 | 25 |
+
+Holding and mashing earn nothing, as built. But a blind rhythm at the rule's own edge (every
+raise fresh, 4 ticks of every 28 covered) opened 5 to 6 attackers a run where a person's late
+read opened 1: in a gunfight the rounds are dense enough that luck beats reading. It could be
+farmed. No timing rule can tell a lucky tap from a read on the tick it lands, but a blind
+tapper WHIFFS nearly every raise and a reader does not. So the definition gained one line: **a
+fresh raise that turns nothing doubles the wait before the next fresh one (48, then 96 ticks)
+until the guard turns a round or a blow again.** The same runs with it:
+
+| guard hand | seed | turned | perfect | opened | hp lost |
+|---|---|---|---|---|---|
+| tap, 4 up / 24 down | 3 | 7 | 0 | **0** | 106 |
+| tap | 5 | 4 | 1 | **1** | 44 |
+| slow: blind at the new edge, 4 up / 96 down | 3 | 2 | 2 | 3 | 187 |
+| slow | 5 | 1 | 1 | 1 | 68 |
+| late | 3 | 17 | 1 | 1 | 66 |
+| late | 5 | 13 | 2 | 1 | 24 |
+| sharp | 3 | 13 | 2 | 1 | 46 |
+| sharp | 5 | 10 | 5 | 5 | 25 |
+
+No blind pattern now out-earns a reader: the old rhythm drops to 0-1, the slowest blind rhythm
+gets 1-3 while taking two to three times the damage of the late bot (it stands unguarded 96 of
+every 100 ticks), and the readers are untouched (1 for the late bot in about 45 s of fighting,
+1-5 for the sharp one). What the measure does not say: a late person gets about one opening a
+wave, which is little; and every "perfect" here was a round, not a blow (the gauntlet bot does
+not guard blows without the duel style). The consumers' tests stayed green with the whiff line
+(99 tests in 13 files).
+
+## R2 cycle 5 (02:52 - 03:00): the street on film, his boots
+
+- The gauntlet under `--n39=on` alone (sharp bot, seed 5, the game's own zoom): a round met at
+  tick 516. The deflect cell (he is seen from behind there: arms flung open, collar lit), the
+  impact layer's star and focus lines held 9 frames, the shooter up the street sparking in his
+  stagger, then the souls' teal ring closing on Rivet. All four lanes' answers fire in the
+  street from the one event. The star sat on his right half; the clash point is now 0.8 m past
+  his edge (was 0.55): re-filmed, it is at his shoulder and the figure is clear.
+- His boots (`RivetSway.boots`, `RivetDust`): a sprint (over 8 m/s) that stops inside 6 ticks or
+  reverses kicks dust streaks the way he was going; a start out of standing kicks a smaller
+  puff behind his heel. First film: nothing to see (3 streaks 2 px wide under the look pass).
+  Doubled the size: the start puff reads at the game's zoom (f642-652) and is gone in 14 ticks.
+  The skid is unit-tested and NOT on film: the gauntlet bot never sprints.
+
+Gates for this commit (03:01 - 03:16, no edits meanwhile): `run_unit --changed` 7056 passed,
+0 failed; `run_scenarios --changed` 63 passed, flags off, no digest moved.

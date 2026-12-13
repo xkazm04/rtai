@@ -39,7 +39,7 @@ static func attach(layer: Node, arena: CombatArena, rigs: CharacterRigs) -> Rive
 	view._arena = arena
 	view._rigs = rigs
 	view._hp = arena.rivet.hp
-	view._sway.pos = arena.rivet.pos
+	view._sway.bind(layer, arena, rigs.z_index + 1)
 	@warning_ignore("return_value_discarded")
 	arena.damaged.connect(view._on_damaged)
 	view.process_priority = 10  # before PlayerGuardView (11) asks for the guard's row
@@ -95,17 +95,17 @@ func _listen() -> void:
 
 func _poll() -> void:
 	var rivet: Fighter = _arena.rivet
+	var blow: Vector2 = rivet.hurt_dir if rivet.hurt_dir != Vector2.ZERO else -rivet.facing
 	if rivet.alive() != _alive:
 		_alive = rivet.alive()
-		var blow: Vector2 = rivet.hurt_dir if rivet.hurt_dir != Vector2.ZERO else -rivet.facing
 		if _alive:
 			feel.start(RivetBeats.Beat.NONE)
 		else:
-			feel.on_death(_screen(blow))
+			feel.on_death(_screen(blow), RivetBeatRows.facing(blow))
 		_fresh = true
 	if rivet.hp < _hp - 0.001 and rivet.alive():
-		var along: Vector2 = rivet.hurt_dir if rivet.hurt_dir != Vector2.ZERO else -rivet.facing
-		feel.on_hurt(_screen(along), clampf((_hp - rivet.hp) / HEAVY_HP, LIGHT, 1.0))
+		var hard: float = clampf((_hp - rivet.hp) / HEAVY_HP, LIGHT, 1.0)
+		feel.on_hurt(_screen(blow), hard, RivetBeatRows.facing(blow))
 		_fresh = true
 	_hp = rivet.hp
 	if _guard != null:

@@ -1,13 +1,35 @@
 class_name RivetSway
 extends RefCounted
-## n39 rivet: his own weight in motion, for RivetBeats.drift: his acceleration over the tick, read
-## from where the sim put him (RivetBeatsView steps it; render only).
+## n39 rivet: his own weight in motion, read from where the sim put him (RivetBeatsView steps
+## it; render only). His acceleration leans the figure (RivetBeats.drift), and his boots answer
+## the ground (RivetDust): a run that stops hard or reverses skids, a start out of standing
+## kicks a puff behind him.
 
 ## A step longer than this in one tick is a respawn or a warp, not motion (m).
 const WARP_M: float = 1.0
+## The skid: he was sprinting (m/s; his walk is 6.75, his sprint 9.3) LOOK ticks ago and has since
+## lost all but STOP_K of that speed, or goes the other way. The start: from standing to
+## START_MPS inside LOOK ticks.
+const RUN_MPS: float = 8.0
+const STOP_K: float = 0.35
+const START_MPS: float = 3.0
+const LOOK: int = 6
+const TOP_MPS: float = 9.0
 
 var pos: Vector2 = Vector2.ZERO
+var dust: RivetDust = null
+## Skids and starts kicked (telemetry and tests).
+var skids: int = 0
+var starts: int = 0
 var _step: Vector2 = Vector2.ZERO
+var _past: Array[Vector2] = []
+var _kicked: bool = false
+
+
+## Starts at his spot, with the dust under the figures of `layer`.
+func bind(layer: Node, arena: CombatArena, z: int) -> void:
+	pos = arena.rivet.pos
+	dust = RivetDust.attach(layer, arena, z)
 
 
 func step(feel: RivetBeats, rivet: Fighter, ticks: int) -> void:
@@ -16,8 +38,29 @@ func step(feel: RivetBeats, rivet: Fighter, ticks: int) -> void:
 	if step_m.length() > WARP_M:
 		step_m = Vector2.ZERO
 		_step = Vector2.ZERO
+		_past.clear()
 	var acc: Vector2 = (step_m - _step) / (SimClock.TICK_DT * SimClock.TICK_DT)
 	_step = step_m
 	var k: float = ViewMode.shared().ground_k()
 	for i: int in ticks:
 		feel.drift(Vector2(acc.x, acc.y * k))
+		boots(step_m / SimClock.TICK_DT)
+
+
+## One tick of his ground velocity (m/s): a skid or a start kicks dust once.
+func boots(vel: Vector2) -> void:
+	_past.append(vel)
+	if _past.size() <= LOOK:
+		return
+	var then: Vector2 = _past.pop_front()
+	var was: float = then.length()
+	var now: float = vel.length()
+	var skid: bool = was >= RUN_MPS and (now <= was * STOP_K or vel.dot(then) < 0.0)
+	var start: bool = was <= 0.5 and now >= START_MPS
+	if (skid or start) and not _kicked:
+		skids += int(skid)
+		starts += int(start and not skid)
+		if dust != null:
+			var strength: float = clampf(was / TOP_MPS, 0.4, 1.0) if skid else 0.6
+			dust.kick(pos, then if skid else -vel, strength)
+	_kicked = skid or start

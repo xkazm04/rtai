@@ -131,3 +131,14 @@ func test_with_the_stance_on_a_perfect_parry_breaks_him_outright() -> void:
 	arena.damage(arena.rivet, 10.0, foe.id, &"baton", &"melee")
 	assert_true(arena.duel.stance.broken(foe.id), "the finisher is on")
 	assert_eq(guard.perfect.paid, 1)
+
+
+func test_a_boss_in_the_arena_is_a_duel_only_under_the_flag() -> void:
+	assert_false(PerfectStreet.duelling(arena), "a street enemy is no duel")
+	foe.kind = Fighter.Kind.BOSS
+	assert_true(PerfectStreet.duelling(arena))
+	foe.hp = 0.0
+	assert_false(PerfectStreet.duelling(arena), "a dead boss neither")
+	foe.hp = 10.0
+	LaunchArgs.parse([])
+	assert_false(PerfectStreet.duelling(arena), "flag off: the souls answer as they did")

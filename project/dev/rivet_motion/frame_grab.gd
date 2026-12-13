@@ -6,6 +6,10 @@ extends Node
 ##   GTAI_GRAB_OUT=<abs dir>          f<frame>.png go there
 ##   GTAI_GRAB_FRAMES=<a-b>           the frames to save (--fixed-fps 60: one frame = one tick)
 ##   GTAI_GRAB_EVERY=<n>              save every nth frame of the range (default 1)
+##   GTAI_GRAB_CELLS=1                log the sheet, cell and drawn scale of every Rivet card on
+##                                    each saved frame (which sheets disagree on his size)
+##   GTAI_GRAB_HIT=<frame>:<hp>:<x>,<y>  staging: at this frame Rivet takes <hp> from a blow
+##                                    travelling along <x>,<y> (ground axes); 999 kills him
 ##   GTAI_GRAB_OPEN=<frame>           staging: at this frame Rivet is told a foe was opened (the
 ##                                    counter stance, which no bot ever stands still for)
 
@@ -42,12 +46,37 @@ func _process(_delta: float) -> void:
 	if _frame == OS.get_environment("GTAI_GRAB_OPEN").to_int():
 		for n: Node in find_children("*", "RivetBeatsView", true, false):
 			(n as RivetBeatsView).feel.on_opening(false, Vector2.RIGHT)
+	var hit: PackedStringArray = OS.get_environment("GTAI_GRAB_HIT").split(":")
+	if hit.size() == 3 and _frame == hit[0].to_int():
+		var along: Vector2 = Vector2(
+			hit[2].get_slice(",", 0).to_float(), hit[2].get_slice(",", 1).to_float()
+		)
+		for n: Node in find_children("*", "RivetDust", true, false):
+			var arena: CombatArena = (n as RivetDust).arena
+			arena.hit_dir = along.normalized()
+			arena.damage(arena.rivet, hit[1].to_float(), 0, &"cannon")
 
 
 func _drawn() -> void:
 	if out_dir == "" or _frame < _from or _frame > _to or (_frame - _from) % _every != 0:
 		return
+	if OS.get_environment("GTAI_GRAB_CELLS") != "":
+		_cells()
 	var image: Image = get_viewport().get_texture().get_image()
 	var err: Error = image.save_png(out_dir.path_join("f%05d.png" % _frame))
 	if err != OK:
 		Log.error("grab", "frame %d: %s" % [_frame, error_string(err)])
+
+
+## One line per visible Rivet card and guard pose: the sheet it draws from, the cell, its scale.
+func _cells() -> void:
+	for n: Node in find_children("*", "Sprite2D", true, false):
+		var card: Sprite2D = n as Sprite2D
+		var path: String = str(card.get_meta(RivetFrames.ON, ""))
+		if card is PlayerGuardPose and card.texture != null:
+			path = card.texture.resource_path
+		if path == "" or not card.is_visible_in_tree() or card.self_modulate.a == 0.0:
+			continue
+		var grid: Vector2i = Vector2i(card.hframes, card.vframes)
+		var where: String = "f=%d sheet=%s cell=%d grid=%s" % [_frame, path, card.frame, grid]
+		Log.info("grab", "%s scale=%.4f" % [where, card.global_scale.y])

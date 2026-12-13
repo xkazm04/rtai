@@ -8,7 +8,7 @@ const DYING: PackedFloat32Array = [
 	1.0, 1.0, 0.9, 0.0, 0.0, 0.0, 0.7, 0.7, 0.6, 0.0, 0.0, 0.0, 0.0, 0.4, 0.3
 ]
 ## A turned blow's contact point lies this far past his body's edge (m): at his crossed claws.
-const CLASH_OUT_M: float = 0.55
+const CLASH_OUT_M: float = 0.8
 const STRUCK_OUT_M: float = 0.15
 
 
@@ -96,7 +96,9 @@ static func scale(f: RivetBeats) -> Vector2:
 		RivetBeats.Beat.HURT:
 			size.y = 1.0 - 0.10 * out(f, 6) * f.weight
 		RivetBeats.Beat.DEATH:
-			size = Vector2(1.0 + 0.10 * out(f, 8), drop(f))
+			size = (
+				Vector2(1.0 + 0.10 * out(f, 8), drop(f)) if not f.falls else Vector2(1.0, drop(f))
+			)
 		RivetBeats.Beat.TUCK:
 			size.x = 1.0 - 0.14 * out(f, 5)
 		RivetBeats.Beat.LAND:
@@ -127,6 +129,9 @@ static func glow(f: RivetBeats) -> float:
 
 ## DEATH's height: he lands stretched, squashes flat, and settles (ticks 0..14).
 static func drop(f: RivetBeats) -> float:
+	if f.falls:  # the fall is drawn (RivetBeatRows): only the sprawl settles, when it appears
+		var rows: float = RivetBeatRows.FALL_TICKS + RivetBeatRows.LAND_TICKS
+		return 1.0 if f.age < rows else lerpf(0.88, 1.0, smoothstep(rows, rows + 8.0, float(f.age)))
 	if f.age < 5:
 		return lerpf(1.30, 0.86, f.age / 5.0)
 	return lerpf(0.86, 1.0, smoothstep(5.0, 14.0, float(f.age)))

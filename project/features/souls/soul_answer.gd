@@ -109,7 +109,7 @@ func pay(ghosts: GhostPilot, kind: StringName) -> void:
 			cooldowns.erase(id)
 	var form: StringName = riding(ghosts)
 	var foe: Fighter = _strikes.attacker(ghosts, from_id, tuning.answer_reach_m)
-	if form == &"" or foe == null:
+	if form == &"" or foe == null or PerfectStreet.duelling(arena):  # n39 rivet: see there
 		return
 	answers += 1
 	answer_tick = paid_tick

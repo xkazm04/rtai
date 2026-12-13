@@ -32,6 +32,20 @@ static func pay(arena: CombatArena, t: PerfectTiming, attacker_id: int) -> bool:
 	return true
 
 
+## A boss stands in this arena (--rivet-feel): the souls' answering STRIKE stays out of a duel;
+## its refund and its ring still pay. Filmed under --n39=on (Kronk, t426-447): the answer to a
+## perfect parry was Tonnage's whole body stamped on an add beside Rivet, over him and over the
+## boss for the 22 ticks the parry had opened, the reel and the counter unseen. The street keeps
+## the strike: there it IS the picture.
+static func duelling(arena: CombatArena) -> bool:
+	if not RivetBeats.strikes():
+		return false
+	for h: Fighter in arena.hostiles:
+		if h.kind == Fighter.Kind.BOSS and h.alive():
+			return true
+	return false
+
+
 ## A living street enemy (no boss, no body a boss's script owns).
 static func _foe(arena: CombatArena, id: int) -> Fighter:
 	for h: Fighter in arena.hostiles:

@@ -19,7 +19,7 @@ func test_a_round_tips_him_less_than_a_slab() -> void:
 func test_a_heavy_blow_flings_his_arms_unless_he_is_swinging() -> void:
 	var feel: RivetBeats = RivetBeats.new()
 	feel.on_hurt(Vector2.RIGHT, 1.0)
-	assert_eq(feel.guard_phase(-1), 3)
+	assert_eq(feel.guard_phase(-1), RivetBeatRows.HIT)
 	feel.swinging = true
 	assert_eq(feel.guard_phase(-1), -1, "the swing keeps its cells")
 	feel.on_guard(true, true, Vector2.RIGHT)
@@ -27,7 +27,7 @@ func test_a_heavy_blow_flings_his_arms_unless_he_is_swinging() -> void:
 	assert_eq(feel.guard_phase(-1), -1, "nor a parry's cross-block, once its brace let go")
 	assert_eq(feel.guard_phase(3), -1, "nor the broken guard's own row")
 	feel.swinging = false
-	assert_eq(feel.guard_phase(-1), 2)
+	assert_eq(feel.guard_phase(-1), RivetBeatRows.DEFLECT)
 	feel.on_hurt(Vector2.RIGHT, 1.0)
 	_run(feel, RivetBeats.STAGGER_TICKS)
 	assert_eq(feel.guard_phase(-1), -1)
@@ -140,5 +140,6 @@ func test_the_clash_point_is_at_arms_length_only_under_the_flag() -> void:
 	var out: Vector2 = RivetBeatPose.clash_at(r, edge)
 	assert_almost_eq(out.y - r.pos.y, 0.4 + RivetBeatPose.CLASH_OUT_M, 0.001)
 	assert_almost_eq(out.x, r.pos.x, 0.001, "along the line from him to the contact")
-	assert_eq(RivetBeatPose.clash_at(r, r.pos), r.pos + r.facing * 0.95, "no line: his facing")
+	var reach: float = 0.4 + RivetBeatPose.CLASH_OUT_M
+	assert_eq(RivetBeatPose.clash_at(r, r.pos), r.pos + r.facing * reach, "no line: his facing")
 	LaunchArgs.parse([])

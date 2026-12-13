@@ -5,22 +5,28 @@ extends Sprite2D
 ## 05 GA-09: the sheet is a grid (a row per phase, AST-05's 4,096 px), each cell padded with
 ## SOLE_PAD empty rows under the soles (tools/art/rivet_guard.py).
 
-enum Phase { REST = -1, LOW, MID, HELD, STAGGER }
+enum Phase { REST = -1, LOW, MID, HELD, STAGGER, DEFLECT, HIT, FALL, LAND }
 
 const CHILD: NodePath = ^"guard_pose"
 const STRIP: String = "rivet_guard.png"
+## n39 (--rivet-feel, RivetBeatRows): the rows past STAGGER live on a second sheet in this
+## sheet's own layout and figure scale (tools/art/rivet_beat.py).
+const BEAT_STRIP: String = "rivet_beat.png"
 const PHASES: int = 4
 const SOLE_PAD: int = 2
-## n39: filmed at 64 px/m in the boss pitch (kronk seed 1, t110 -> t111) the guard's helmet came
-## out 46 px wide where the strike and walk cells he switches from draw it 67 to 71: a robot 2/3
-## his size. The factor that puts the helmets level; the street pitch's sheet already matches.
-const FIT: Dictionary[String, float] = {"p55": 1.5}
+## n39: the guard sheet's helmets match his standing strips, and his walk, run and strike grids
+## draw the helmet about 1.17 times wider (the widest chord in the top seventh of the figure,
+## in sheet pixels at one drawn scale: stand 46, guard 45, walk8 53, run8 52, strike 53-56). He
+## guards out of a walk or a swing, so the pose takes the grids' size. (Round 1 had 1.5 here,
+## read off two stills cropped at different zooms: 28 % too big beside his own swing.)
+const FIT: Dictionary[String, float] = {"p55": 1.15}
 
 ## n39 (--rivet-feel): the pose places itself once more after every other node of the frame (a
 ## card re-posed after PlayerGuardView would carry its child along), and takes FIT.
 static var late: bool = false
 
 var _art: String
+var _strip: String
 var _px: float
 var _size_k: float = 0.0
 
@@ -39,8 +45,9 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 		pose.centered = false
 		pose.hide()
 		card.add_child(pose)
-	if pose._art != art:
-		pose._set_strip(art)
+	var strip: String = BEAT_STRIP if phase >= Phase.DEFLECT else STRIP
+	if pose._art != art or pose._strip != strip:
+		pose._set_strip(art, strip)
 	# Hit flashes apply to both sheets. The recoil material samples only the gun card's cell.
 	pose.use_parent_material = (
 		not card.has_meta(RivetRecoilDraw.MAT)
@@ -53,7 +60,7 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 	if late:  # n39: the card's sheet grade (RivetBeatsDraw.GRADE) is not this sheet's
 		pose.self_modulate = Color(1.0, 1.0, 1.0, pose.self_modulate.a)
 	pose.show()
-	pose.frame = phase * RigHeadCard.FRAMES + RigHeadCard.OCT_FRAME[octant]
+	pose.frame = (phase % PHASES) * RigHeadCard.FRAMES + RigHeadCard.OCT_FRAME[octant]
 	pose.flip_h = RigHeadCard.OCT_FLIP[octant] == 1
 	pose._size_k = pose._px * RivetFrames.height_k * PlayerScale.k()
 	pose._size_k *= FIT.get(art, 1.0) if late else 1.0
@@ -76,9 +83,10 @@ func _place(card: Sprite2D) -> void:
 	global_transform = Transform2D(0.0, Vector2.ONE * _size_k, 0.0, card.global_position)
 
 
-func _set_strip(art: String) -> void:
+func _set_strip(art: String, strip: String) -> void:
 	_art = art
-	var path: String = RivetStrips.DIR.path_join(art).path_join(STRIP)
+	_strip = strip
+	var path: String = RivetStrips.DIR.path_join(art).path_join(strip)
 	texture = StreetStrips.get_tex(path)
 	hframes = RigHeadCard.FRAMES
 	vframes = PHASES

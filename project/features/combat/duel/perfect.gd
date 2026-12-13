@@ -4,7 +4,8 @@ extends RefCounted
 ## shows a perfect parry or a perfect dodge asks timed(): the defence economy (BossDefence), the
 ## souls (SoulAnswer), the impact layer (ClashWatch), Rivet's beats, the street (PerfectStreet).
 ##   parry: the round or blow met a FRESH guard in its first parry_ticks (PerfectTiming keeps the
-##          age: fresh = down rearm_ticks before the raise, not broken since; one per raise).
+##          age: fresh = down rearm_ticks before the raise, not broken since; one per raise; a
+##          fresh raise that turned nothing doubles that wait until the guard turns something).
 ##   dodge: it crossed him in the first dodge_ticks of the roll's invulnerable frames.
 ## Do not time a perfect anywhere else: read the row here, or ask.
 
@@ -17,6 +18,8 @@ static var _shared: Perfect
 
 var parry_ticks: int = 4
 var rearm_ticks: int = 24
+## A fresh raise that turned nothing doubles the wait before the next one, up to this.
+var whiff_max_ticks: int = 96
 var dodge_ticks: int = 5
 ## The street (--rivet-feel): ticks the attacker of a perfectly parried blow or round stands
 ## open, and how far away he may be (m).
@@ -31,6 +34,7 @@ static func row() -> Perfect:
 		var data: Dictionary = t.object(t.object(t.raw, "rows"), "defence")
 		_shared.parry_ticks = t.integer(data, "parry_ticks")
 		_shared.rearm_ticks = t.integer(data, "rearm_ticks")
+		_shared.whiff_max_ticks = t.integer(data, "whiff_max_ticks")
 		_shared.dodge_ticks = t.integer(data, "dodge_ticks")
 		_shared.street_stagger_ticks = t.integer(data, "street_stagger_ticks")
 		_shared.street_reach_m = t.num(data, "street_reach_m")

@@ -29,9 +29,8 @@ const LENGTH: Dictionary[int, int] = {
 	Beat.TUCK: 5,
 	Beat.LAND: 8,
 }
-## A blow at least this heavy (RivetBeats.weight) flings his arms wide for STAGGER_TICKS.
-const HEAVY: float = 0.75
-const STAGGER_TICKS: int = 10
+const HEAVY: float = RivetBeatRows.HEAVY
+const STAGGER_TICKS: int = RivetBeatRows.STAGGER_TICKS
 ## His weight in motion: the lean per m/s2 he gains or loses (m at RivetLean.SNAP_REF), its cap,
 ## and how much of the way to it he goes each tick.
 const SWAY_PER_ACC: float = 0.006
@@ -62,6 +61,10 @@ var open_left: int = 0
 var held_frame: int = -1
 var held_cells: int = 0
 var held_flip: bool = false
+## HURT, DEATH: the octant that faces where the blow came from (RivetBeatRows.facing), -1 none.
+var blow_oct: int = -1
+## The view: the drawn fall cells are on this figure (DEATH's squash waits for the sprawl).
+var falls: bool = false
 ## An answer began behind the brace: its wind-up starts when the brace lets go.
 var _wind: bool = false
 
@@ -140,9 +143,10 @@ func on_finish(toward: Vector2) -> void:
 
 
 ## A blow cost him hp; `along` is the way it travelled, `hard` its weight (0..1).
-func on_hurt(along: Vector2, hard: float = 1.0) -> void:
+func on_hurt(along: Vector2, hard: float = 1.0, facing: int = -1) -> void:
 	weight = hard
 	open_left = 0
+	blow_oct = facing
 	start(Beat.HURT, along)
 
 
@@ -156,8 +160,9 @@ func drift(acc: Vector2) -> void:
 
 ## The blow that killed him: he drops with a bounce and the collar flickers out. Holds until the
 ## view sees him alive again.
-func on_death(along: Vector2) -> void:
+func on_death(along: Vector2, facing: int = -1) -> void:
 	open_left = 0
+	blow_oct = facing
 	start(Beat.DEATH, along)
 
 
@@ -183,14 +188,6 @@ func drop_ready() -> void:
 		start(Beat.NONE)
 
 
-## The guard sheet's row this beat forces (PlayerGuardPose.Phase as int), else `base`.
+## The drawn row this beat forces (PlayerGuardPose.Phase as int), else `base`.
 func guard_phase(base: int) -> int:
-	if swinging and not bracing():
-		return -1  # REST: a swing's cells are his, and a guard row over them could draw him twice
-	if beat in [Beat.BLOCK, Beat.PARRY, Beat.PERFECT]:
-		return 2  # HELD: the cross-block, at once, however late the guard came up
-	if beat == Beat.READY and posed:
-		return 1  # MID: crouched, claws forward
-	if beat == Beat.HURT and weight >= HEAVY and age < STAGGER_TICKS:
-		return 3  # STAGGER: arms flung wide by a heavy blow
-	return base
+	return RivetBeatRows.row(self, base)
