@@ -116,6 +116,8 @@ test('readReport: a report with no "how it plays" falls back to its opening, the
   assert.deepEqual([design.got, design.sources.got], [['A soul is a one-press drop in the gauntlet today.'], '"Design note"']);
   const landed = readReport('# n9 tooling: report\n\n## What landed\n\n| commit | what |\n|---|---|\n| `a` | a faster lint |\n');
   assert.deepEqual(landed.got, ['a faster lint']);
+  const mixed = readReport('# n9 foes: REPORT\n\nThree new kinds are in the gauntlet behind a flag. Each has two body-told attacks.\n\n## Design note, and how the street plays now\n\n- **Base.** Rivet stands in the lane and shoots.\n- **Chosen.** Three machines.\n');
+  assert.deepEqual([mixed.got, mixed.sources.got], [['Three new kinds are in the gauntlet behind a flag.', 'Each has two body-told attacks.'], 'the report\'s opening paragraph'], 'a heading that is also the design note yields to the opening');
   assert.deepEqual(readReport('').got, []);
 });
 

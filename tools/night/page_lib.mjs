@@ -121,8 +121,11 @@ export function readReport(md, { maxItems = 4 } = {}) {
   const calls = sectionOf(secs, TITLE.calls);
   const sources = {};
   let got = [];
+  // A heading that is the design note AND "how it plays now" opens with the note's bullets (what was wrong on
+  // the base): the report's own opening says what the player gets better than those do.
+  const mixed = plays && TITLE.design.test(plays.title) && intro.length >= 2;
   if (inline) { got = sentences(inline).filter((p) => !META.test(p)); sources.got = 'the bold "how it plays now" paragraph'; }
-  else if (plays && items(plays.body).length) { got = items(plays.body); sources.got = `"${plays.title}"`; }
+  else if (plays && items(plays.body).length && !mixed) { got = items(plays.body); sources.got = `"${plays.title}"`; }
   else if (intro.length >= 2) { got = intro; sources.got = 'the report\'s opening paragraph'; }
   else if (design && items(design.body).length) { got = items(design.body); sources.got = `"${design.title}"`; }
   else if (landed) { got = tableRows(landed.body).length ? tableRows(landed.body) : items(landed.body); sources.got = `"${landed.title}"`; }
