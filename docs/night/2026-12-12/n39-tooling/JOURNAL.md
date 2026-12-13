@@ -413,3 +413,23 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   wrote a tracked binary would now write the TREE's file. Nothing does (169 gate tests, `git status` clean after
   every commit tonight), but silently is the wrong way to find out: after the lint the hook stats every linked
   file against what it was when linked and refuses the commit naming any that changed.
+
+## Cycle 9 (03:28 - 03:45): `--both`, and the debt line that stopped ten lanes
+
+- `smoke --both`: the headless pass then the windowed one on ONE tree (with `--night` the lanes are merged
+  once, and both passes see the same heads), one report, a last line for the two. The windowed pass takes
+  off / on / on+rain at 900 frames (smoke.json `windowed`).
+- A real commit beside an untracked file (13fa2c8ac): the hook took the snapshot path, 13,936 files, the whole
+  lint with every tool test ran inside it against linked binaries, green, 48 s; Temp empty after, tree clean.
+- The next worst thing in my area was something I met at 02:12: one debt line left open by a merge makes the
+  hook refuse every lane's first commit, and `--accept-regression` then signs for every open line under one
+  reason. Nine lanes accepted a file that is not theirs tonight. Now: on a lane branch of a night the ratchet
+  fails only on rises in files the lane changed since `int-<night>`; an inherited rise is named on the check
+  line and left for the merge's fold; `--accept-regression` signs own rises only (`--all` for the rest). On
+  the integration branch the check is whole. The real case, the squad line without my acceptance
+  (build/night/debt-inherited-probe.txt): `as this lane: ok | 1 inherited rise(s) left for the merge:
+  ... arena_squad.gd grew from 203 to 211 lines`, `as int (whole): FAIL`. 2 new tests (17 in the file), one of
+  them a real repo with int / lane / rehearsal branches.
+- The third time tonight a variable set for the hook would have reached tests that must not see it
+  (`GTAI_DEBT_WORKTREE` after `GTAI_LINT_CACHE_DIR` and `GTAI_SNAPSHOT_KEEP_MIN`): stripped from the tool tests'
+  environment before it could bite, and the fixtures now say `own: null` instead of relying on where they run.

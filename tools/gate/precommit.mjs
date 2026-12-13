@@ -100,6 +100,8 @@ export function main({ cwd = ROOT, git = spawnSync, lint = spawnSync, err = cons
   // n39: lint's per-file pass cache lives in the worktree, also when lint runs on an export of the index.
   // Set on this process so both env shapes below carry it (staged_tree.break.test.mjs pins those shapes).
   process.env.GTAI_LINT_CACHE_DIR ??= join(cwd, 'build', 'lint-cache');
+  // The debt ratchet asks git which files this lane changed; in an export of the index there is no git.
+  process.env.GTAI_DEBT_WORKTREE ??= cwd;
   const env = t.dir === cwd ? process.env : withoutGitEnv();
   const scopeDir = paths ? mkdtempSync(join(tmpdir(), 'gtai-lintscope-')) : null;
   const scopeArg = [];

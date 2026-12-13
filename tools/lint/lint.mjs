@@ -196,7 +196,7 @@ function autoloadBudget() {
 export const withoutGitEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k)));
 /** The tool tests' environment: no GIT_* of a hook, and not the caller's lint cache (a test that lints must
  *  use its own temp folder: with the hook's GTAI_LINT_CACHE_DIR inherited, pass_cache.test.mjs wrote into the real one). */
-export const toolTestEnv = (env = process.env) => Object.fromEntries(Object.entries(withoutGitEnv(env)).filter(([k]) => k !== 'GTAI_LINT_CACHE_DIR'));
+export const toolTestEnv = (env = process.env) => Object.fromEntries(Object.entries(withoutGitEnv(env)).filter(([k]) => !['GTAI_LINT_CACHE_DIR', 'GTAI_DEBT_WORKTREE'].includes(k)));
 
 /** The tool tests as lint runs them (n39 round 2): the fast tier in ONE node process when this node can
  *  (run_tools.mjs `oneProcess`: most of its 193 files cost more to start than to run), and a red run there is

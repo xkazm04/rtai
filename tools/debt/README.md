@@ -59,6 +59,16 @@ strings, moved there on 2026-12-02; they accept nothing.
   (`tools/merge/morning.mjs`) runs `--update`. Lanes do not commit `baseline.json`.
 - A deliberate increase (rare): `node tools/debt/debt.mjs --accept-regression="reason"` and commit
   `tools/debt/accepted.jsonl`. The debt stays visible in review, one line per metric and file.
+- **Inherited rises (n39).** On a lane branch of a night (`<night>-<lane>`, with an `int-<night>` branch) the
+  check fails only on rises in files (for `dev_loc`: folders) the lane has changed since it left the
+  integration branch, uncommitted work included. A rise that came with the base it stands on is printed as
+  `inherited, not this lane's ...` and on lint's `ok   debt-ratchet (1 inherited rise(s) left for the merge: ...)`
+  line; `--accept-regression` does not sign for it (`--all` does). On `int-<night>`, `main` or any other
+  branch every rise counts, so the merge's debt step still has to answer for what nobody accepted. Why: the
+  one open line of n39's first merge (`arena_squad.gd 203 -> 211`) made the commit hook refuse the first
+  round-2 commit of every lane standing on that merge, and nine lanes each signed for a file that was not
+  theirs. In the commit hook the check asks git through `GTAI_DEBT_WORKTREE` (the hook sets it: lint may be
+  running in an export of the index, where there is no git).
 - Merge conflict in `baseline.json` (only a branch that still rewrites it): `node tools/debt/merge_baseline.mjs`
   (inside the conflicted merge) writes the looser of both sides per metric and file as v2, moves a v1
   side's accepted reasons to the ledger, and stages both
