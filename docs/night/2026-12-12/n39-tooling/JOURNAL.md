@@ -621,3 +621,20 @@ answer through its README, do not edit their bots. Round 4 items, in order:
 - 7 tests on throwaway repos (real merges into a real int worktree; lint, gates, smoke, page stubbed), 23 s,
   slow tier. Dry run on the real night: wait would stop (0 of 10 finished), all ten would merge clean.
 - Lint green (23 checks).
+
+## 18:50 - 19:30: item 3, the hook's export kept between commits
+
+- Measured on this tree (14.3 k wanted files, machine at 65 %): drift 1.0 s, fresh export 6.1 s (+ the detached
+  removal). The idea round 2 left ("a kept export updated by index diff; a stale one would lint the wrong
+  bytes") made safe: `tools/gate/kept_export.mjs`, `%TEMP%/gtai-hookkeep-<id>/tree` per worktree. A file stays
+  only when its blob id is the index's AND size + mtime are what the last sync recorded; everything the index
+  does not hold is removed (what tool tests write into the export); the manifest is deleted at the start of a
+  sync and written at its end (an interrupted sync starts over); a lock (15 min stale) sends a second commit to
+  the fresh export. Only the hook's CLI entry uses it (tests that call `main()` keep the fresh export).
+- Kept sync on the real tree: first 4.6 s (full), then 0.7-1.1 s. First real run showed `synced 1` every time:
+  the gitlink `native/godot-cpp` is checked out as an empty folder, which the walk saw as a folder, not a file.
+  Fixed (a gitlink counts as present when its folder exists, and its folder is never pruned), and the test
+  fixture now has a gitlink.
+- 6 tests (`kept_export.test.mjs`): after a staged edit, an add, a remove, an unstaged edit, a linked binary
+  edited in place in the tree, writes into the export, a staged binary, another GIT_INDEX_FILE, an interrupted
+  sync, the kept export equals a fresh export file for file, byte for byte, folder for folder. 176 gate tests green.

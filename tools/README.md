@@ -378,6 +378,16 @@ because git does not compare it, and is exported with its index bytes (so a film
 `.gitattributes` apply (LF here). **Refuses** to pretend: if git cannot list the drift or the export fails, it
 lints the working tree and says `linting the WORKING TREE, which is not exactly what you commit`. It
 removes only a `gtai-precommit-*` dir directly in the temp dir.
+**The hook keeps that export** (n39 round 4, `tools/gate/kept_export.mjs`): `%TEMP%/gtai-hookkeep-<id>/tree`,
+one per worktree, brought up to date at each commit instead of written anew: a file stays only when its blob
+id is the index's and its size and mtime are what the last sync left (so an edit in the export, or in place
+through a linked binary, is rewritten), anything the index does not hold goes (a removed path, what a check or
+tool test wrote), the rest is written as the fresh export writes it. On this tree (14.3 k files, the machine
+at 65 %): fresh 6.1 s, kept 0.7-1.1 s. The line says `kept: N file(s) brought up to date, M removed`. A sync
+that did not finish leaves no manifest (the next starts over); a second commit of the same worktree while one
+lints finds the lock and takes a fresh export; the Temp sweep removes a kept export unused for 6 h.
+`GTAI_HOOK_EXPORT=fresh` turns it off. The tests compare it byte for byte with a fresh export after every
+kind of change (`kept_export.test.mjs`).
 
 **A commit wholly under `project/` lints its own `.gd` files** (n15; `tools/lint/scope.mjs`, `lint.mjs
 --scope=<file>`). The hook hands lint the staged list; when every non-inert staged path is under
