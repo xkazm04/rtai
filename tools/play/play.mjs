@@ -49,10 +49,13 @@ export function registry(tree) {
 export function tonight(rows) {
   const date = rows.map((r) => r.added ?? '').sort().at(-1) ?? '';
   const added = rows.filter((r) => r.added === date && r.default === 'off' && (r.values ?? []).includes('on'));
+  // A row of the same night that is a choice, not a switch (`--sky-n39=day|dusk|rain`): on no line by itself
+  // and under no umbrella, so the page has to say it exists.
+  const choices = rows.filter((r) => r.added === date && !added.includes(r) && (r.values ?? []).length > 1 && !(r.values ?? []).includes('on'));
   // An umbrella row SAYS it is one ("night n39 umbrella: on = ..."); a lane's note that only mentions the
   // umbrella ("an explicit off wins over the umbrella") is a lane row, and its flag is not on every line.
   const umbrella = added.filter((r) => /\bumbrella\s*:/i.test(r.note ?? ''));
-  return { date, rows: added, on: (umbrella.length ? umbrella : added).map((r) => `${r.flag}=on`) };
+  return { date, rows: added, choices, on: (umbrella.length ? umbrella : added).map((r) => `${r.flag}=on`) };
 }
 
 /** The values a mode is listed for (one line each), e.g. the boss ids: [] when the mode has no `each`. */
@@ -128,6 +131,10 @@ export function render({ tree, exe, shell, modes, rows, entries, extra = [], hea
     p.push('| flag | lane | what it does |', '|---|---|---|');
     for (const r of night.rows) p.push(`| \`${r.flag}=on\` | ${r.lane ?? ''} | ${(r.note ?? '').replace(/\|/g, '/')} |`);
   } else p.push('None.');
+  if (night.choices?.length) {
+    p.push('', 'Not switched on by any line above: add one to a line to try it.', '', '| flag | lane | what it does |', '|---|---|---|');
+    for (const r of night.choices) p.push(`| \`${r.flag}=${r.values.filter((v) => v !== r.default).join(' / ')}\` (default \`${r.default}\`) | ${r.lane ?? ''} | ${(r.note ?? '').replace(/\|/g, '/')} |`);
+  }
   p.push('', `## Dev entries (${entries.length})`, '', 'Through the front door, which checks the flags before launch: `node tools/dev/run.mjs <entry> [--windowed] [flags]` (`--dry-run` shows the command).', '');
   let folder = null;
   for (const e of entries) {

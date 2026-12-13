@@ -130,11 +130,14 @@ function again(flags, { out = console.log, err = console.error }) {
 
 /** Compares the arms, names the owners, writes smoke.json and the report, prints the verdict: the exit code. */
 function finish({ flags, cfg, results, head, outDir, covers, out, err, blameTree }) {
-  const diff = compare(results, { hitchMs: cfg.hitch_ms });
+  const owners = new Map();
+  const owner = (at) => { if (!owners.has(at)) owners.set(at, ownerOf(at, { owners: cfg.owners, blame: (file, line) => blameSubject(blameTree, file, line) })); return owners.get(at); };
+  // A line with a known place whose last commit is not the night's is the base's, also where no `off` arm ran.
+  const isBase = (at) => Boolean(at) && owner(at).by !== 'commit';
+  const diff = compare(results, { hitchMs: cfg.hitch_ms, isBase });
   adoptNewErrors(results, diff);
-  for (const r of results) if (r.state !== 'ok' || diff[r.key].newErrors.length) r.owner = ownerOf(r.at, { owners: cfg.owners, blame: (file, line) => blameSubject(blameTree, file, line) });
-  const owner = (at) => ownerOf(at, { owners: cfg.owners, blame: (file, line) => blameSubject(blameTree, file, line) });
-  const shared = sharedErrors(results).map((e) => ({ ...e, owner: owner(e.at) }));
+  for (const r of results) if (r.state !== 'ok' || diff[r.key].newErrors.length) r.owner = owner(r.at);
+  const shared = sharedErrors(results, { isBase }).map((e) => ({ ...e, owner: owner(e.at) }));
   const v = verdict(results, diff, shared);
   writeFileSync(join(outDir, 'smoke.json'), `${JSON.stringify({ schema: 'gtai.night-smoke-result/1', head, covers, verdict: v.line, shared, results, diff }, null, 1)}\n`);
   if (flags.report) {

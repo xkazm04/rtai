@@ -96,8 +96,11 @@ test('compare: an error line only the night prints is new (numbers aside); the b
   const both = compare([{ ...off, state: 'SCRIPT ERROR' }, { ...on, state: 'SCRIPT ERROR', errors: [] }]);
   assert.equal(both['g@on'].baseFails, true);
   assert.equal(compare([off, { ...on, hitches: { settled: 2, worst: { ms: 45 } } }], { hitchMs: 50 })['g@on'].slow, false, 'under the threshold is not an outlier');
-  const alone = compare([{ ...on, id: 'lab', key: 'lab@on', errors: ['ERROR: 137 resources still in use at exit', 'ERROR: Condition "!x" is true.'] }]);
-  assert.deepEqual(alone['lab@on'].newErrors, ['ERROR: Condition "!x" is true.'], 'a case with no off arm: every error line but the exit noise is new');
+  const lab = { ...on, id: 'lab', key: 'lab@on', based: false, errors: ['ERROR: 137 resources still in use at exit', 'ERROR: Condition "!x" is true.', 'ERROR: old shader'], errorAt: { 'ERROR: old shader': 'res://a.gd:1' } };
+  const isBase = (at) => at === 'res://a.gd:1';
+  assert.deepEqual(compare([lab], { isBase })['lab@on'].newErrors, ['ERROR: Condition "!x" is true.'], 'a case with no off arm of its own: every error line is new but exit noise and a line older than the night');
+  assert.deepEqual(sharedErrors([lab], { isBase }).map((e) => e.line), ['ERROR: old shader'], 'and that old line is listed as the base\'s');
+  assert.deepEqual(compare([{ ...lab, based: true }], { isBase })['lab@on'].newErrors, [], 'a run narrowed with --arms=on has no base and claims nothing');
 });
 
 test('sharedErrors: an error line the night-off arm prints is the base\'s, unless a lane of the night wrote the line: then it is not gated and the smoke fails', () => {

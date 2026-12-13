@@ -19,7 +19,9 @@ export function plan({ modes, cfg, eachValues = () => [], only = null, arms = nu
   const armsOf = (row) => (row?.arms ?? Object.keys(cfg.arms)).filter((a) => !arms || arms.includes(a));
   const push = (id, title, scene, flags, row) => {
     if (only && !only.some((o) => id === o || id.startsWith(`${o}:`))) return;
-    for (const arm of armsOf(row)) out.push({ id, arm, key: `${id}@${arm}`, title, scene, flags: [...flags, ...cfg.arms[arm]] });
+    // `based`: the case has an `off` arm by its own row (whether or not this run was narrowed to leave it out).
+    const based = (row?.arms ?? Object.keys(cfg.arms)).includes('off');
+    for (const arm of armsOf(row)) out.push({ id, arm, key: `${id}@${arm}`, title, scene, based, flags: [...flags, ...cfg.arms[arm]] });
   };
   for (const mode of modes) {
     const row = cfg.modes?.[mode.id] ?? {};
@@ -89,16 +91,19 @@ export function hitchSummary(text, warmup = 120) {
 
 /** What an arm shows that the `off` arm of the same case does not. Mutates nothing: returns
  *  {key: {newErrors, newWarnings, baseFails, slow}}. */
-export function compare(results, { hitchMs = 50 } = {}) {
+export function compare(results, { hitchMs = 50, isBase = () => false } = {}) {
   const out = {};
   const base = new Map(results.filter((r) => r.arm === 'off').map((r) => [r.id, r]));
   for (const r of results) {
     const off = r.arm === 'off' ? null : base.get(r.id);
     const seen = (list) => new Set((list ?? []).map(norm));
-    // With no `off` arm in the plan (a scene that only exists with the night on) nothing excuses an error
-    // line: every one that is not exit noise is new. The `off` arm itself has nothing to be compared with.
-    const alone = r.arm !== 'off' && !base.has(r.id);
-    const fresh = (mine, theirs) => (off ? mine.filter((l) => !seen(theirs).has(norm(l))) : alone ? mine.filter((l) => !EXIT_NOISE.test(l)) : []);
+    // A case with no `off` arm of its own (a scene that only exists with the night on) has no base run to
+    // excuse an error line: every one is new, except exit noise and a line `isBase` knows is older than the
+    // night (its last commit is not the night's). A run merely narrowed to leave `off` out (--arms=on) cannot
+    // be judged this way and claims nothing.
+    const alone = r.arm !== 'off' && r.based === false;
+    const fresh = (mine, theirs) => (off ? mine.filter((l) => !seen(theirs).has(norm(l)))
+      : alone ? mine.filter((l) => !EXIT_NOISE.test(l) && !isBase(r.errorAt?.[l] ?? null)) : []);
     const newErrors = fresh(r.errors ?? [], off?.errors);
     const newWarnings = fresh(r.warnings ?? [], off?.warnings);
     const worst = r.hitches?.worst?.ms ?? 0;
@@ -112,7 +117,7 @@ export function compare(results, { hitchMs = 50 } = {}) {
 /** The error lines a run with the night OFF prints (exit noise aside), one entry a distinct line and place:
  *  [{line, at, runs: [keys]}]. They are not new, so `compare` passes them: either the base's own (said, with its
  *  owner) or a line the night added and did not gate (`sharedErrors` + `ownerOf` tell which). */
-export function sharedErrors(results) {
+export function sharedErrors(results, { isBase = () => false } = {}) {
   const seen = new Map();
   for (const r of results) {
     for (const line of r.errors ?? []) {
@@ -122,7 +127,8 @@ export function sharedErrors(results) {
       if (!seen.has(key)) seen.set(key, { line, at, runs: [], off: false });
       const e = seen.get(key);
       e.runs.push(r.key);
-      e.off = e.off || r.arm === 'off';
+      // also a line of a case with no `off` arm when the line is older than the night
+      e.off = e.off || r.arm === 'off' || (r.based === false && isBase(at));
     }
   }
   return [...seen.values()].filter((e) => e.off).map(({ line, at, runs }) => ({ line, at, runs }));
