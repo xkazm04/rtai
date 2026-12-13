@@ -739,3 +739,19 @@ way). So the ring now holds the cover arcs only round a Rivet who has stood as l
 (48 ticks under 0.6 m/s); round one who moves it is as before. My slip: I made that edit while job C's
 `--bot-hand` arm was still reading the tree, so I stopped job C (TaskStop on my own task; no squad gauge
 of mine was left running), threw its `R4h` files away and run it again in job D after `T4d` and `R4d`.
+
+## Cycle R4-6 (19:45-20:05): the hand measured, the turtle and the call filmed again
+
+`R4h` (eight seeds, `--n39=on --bot-hand=on`): no script error; within the scatter of `R4d` (both sides
+0.177 / 0.226 / 0.278 against 0.219 / 0.258 / 0.320, hp lost 940 against 1029, parries 168 against 173).
+The street's big wind-ups are few, and the per-round dodges are not routed through the hand (one more
+hook if a lane wants it). The gauge bot is on the hand when asked; nothing changes without the flag.
+`T4d`/`R4d` (the ring only round a Rivet who stands): turtle 0.526 / 0.730 / 0.905 (none 0.421 / 0.678 /
+0.921), ordinary eight seeds 0.219 / 0.258 / 0.320 (R4b 0.232 / 0.264 / 0.319), hp lost 1029 (1003). Kept.
+Filmed the turtle (seed 39, wave 1, `r4_04_turtle_ring_s39.mp4`, sheet `r4_05`): at 9.6 s the east front
+still knots at the box with three men west, much as round 2's take at 8.7 s; at 13.4 and 17.2 s the east
+group fans from north-east to south-east and men hold north-west, west and south-west. A looser ring,
+not a dramatic picture. Refilmed the call on the final code (seed 39, wave 2, `r4_01_call_wave2_s39.mp4`,
+crop `r4_02`): the caller on the street west of the plaza aims at Rivet, the arcs come up, he turns his
+back, then wears chevrons and runs west. The yelp is in the soundtrack but still quiet: the caller is
+the man farthest from Rivet, who is the listener. Gain -3 -> 0 dB (not refilmed).

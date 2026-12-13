@@ -229,7 +229,7 @@
       "bus": "sfx",
       "cooldown_ticks": 30,
       "doc": "n39 squad (round 4): a cop calls the fallback or the push (SquadCall, played by SquadShoutCue): two whoops of the police siren cut from siren_loop_01 (0.12-0.78 s, faded), at the caller. No new audio was generated.",
-      "gain_db": -3,
+      "gain_db": 0,
       "id": "squad_call",
       "loop": false,
       "max_m": 50,
