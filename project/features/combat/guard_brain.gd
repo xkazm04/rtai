@@ -8,6 +8,11 @@ extends RefCounted
 static func step(
 	g: Fighter, target: Vector2, tuning: CombatTuning, rng: RandomNumberGenerator
 ) -> Shot:
+	if SquadTactics.enabled():  # n39: a guard that lost him searches where it last saw him
+		var hunt: Vector2 = GuardSearch.target(g, target)
+		if hunt != target:
+			GuardSearch.walk(g, hunt, tuning)
+			return null
 	if approach(g, target, tuning):
 		return null
 	if g.burst_left == 0 and g.cooldown <= 0 and not GuardCellSight.clear(g, target):

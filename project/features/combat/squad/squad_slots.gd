@@ -27,6 +27,7 @@ const OWN_GROUND: Array[StringName] = [&"rocket", &"turret_gun", &"war_cannon"]
 
 var _bearing: Dictionary[int, float] = {}
 var _runs: Dictionary[int, bool] = {}
+var _spin: SquadSpin = SquadSpin.new()
 
 
 func bearing(id: int) -> float:
@@ -40,7 +41,7 @@ func plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 	_bearing.clear()
 	var at: Dictionary[int, float] = {}
 	var members: Array[EnemyAgent] = _members(pit, at)
-	var open: PackedFloat32Array = open_bearings(pit, map)
+	var open: PackedFloat32Array = _spin.turn(open_bearings(pit, map), pit)
 	if members.size() < 2 or open.is_empty():
 		_runs.clear()
 		return
@@ -106,10 +107,16 @@ func waypoint(e: EnemyAgent, pit: EnemyPit) -> Vector2:
 
 ## A member that goes where its slot is: it strafes (no signature of its own), or its signature
 ## asks the slots (the thug's waiting circle, the contractor's shift). The planted, walled,
-## paired and mounted kinds keep their own ground and take no slot from the others.
+## paired and mounted kinds keep their own ground and take no slot from the others; nor do the
+## n39 kinds (pouncer, winch, lobber), whose own brains move them.
 static func steerable(e: EnemyAgent, roster: EnemyRoster) -> bool:
-	var a: EnemyRoster.Archetype = e.arch
+	return steers(e.arch, roster)
+
+
+static func steers(a: EnemyRoster.Archetype, roster: EnemyRoster) -> bool:
 	if a.speed_mps <= 0.0 or a.id == &"shield_robot" or a.weapon.id in OWN_GROUND:
+		return false
+	if NewFoes.is_kind(a.id):
 		return false
 	if a.sig == null or not FoeSig.on(roster, a.id):
 		return true
@@ -132,6 +139,8 @@ static func _members(pit: EnemyPit, at: Dictionary[int, float]) -> Array[EnemyAg
 	var found: Array[EnemyAgent] = []
 	for e: EnemyAgent in pit.agents:
 		if not e.alive() or not e.sees or not steerable(e, pit.roster):
+			continue
+		if pit.tactics != null and pit.tactics.busy(e.id):
 			continue
 		if e.pos.distance_to(pit.rivet_pos) <= RANGE_M:
 			found.append(e)
@@ -173,6 +182,9 @@ static func open_bearings(pit: EnemyPit, map: GuardRouteMap) -> PackedFloat32Arr
 ## and walk the arc to the bearing (a long way round at up to walking speed), then weave.
 func strafe(e: EnemyAgent, pit: EnemyPit, ring: float) -> Vector2:
 	if not _bearing.has(e.id):
+		if SquadApproach.street(pit) and e.pos.distance_to(pit.rivet_pos) > RANGE_M:
+			if not e.melee() and steerable(e, pit.roster):
+				return SquadApproach.velocity(e, pit)
 		return EnemyBrain.strafe(e, pit.rivet_pos, ring)
 	var to: Vector2 = pit.rivet_pos - e.pos
 	var dist: float = maxf(to.length(), 0.001)

@@ -11,7 +11,7 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
 	e.state = mind.motion
 	if not e.sees:
-		return mind.walk_to(pit.rivet_pos, map)
+		return mind.walk_to(SquadSight.where(e, pit), map)  # n39: the last seen spot
 	if mind.destination().is_finite():
 		mind.forget_route()
 	if pit.tactics != null and pit.tactics.parry.wary(e, pit):  # n39: out of the guard's arc

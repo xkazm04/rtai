@@ -175,6 +175,7 @@ func _fill(stage: ArenaStage, tick: int) -> void:
 		var starting: bool = wave.start_tick < 0
 		var block: GauntletSegment = _street.current() if _street != null else null
 		slots -= wave.spawn(stage, block, slots, tick, _run)
+		SquadEntry.flank(wave, stage.arena)  # n39 --squad-tactics: some come up behind him
 		if starting:
 			(stage.arena as GauntletCombat).wave_live = true
 			# Keep this deadline if a younger roster falls before an older survivor.

@@ -66,25 +66,12 @@ func destination() -> Vector2:
 func velocity(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> Vector2:
 	var e: EnemyAgent = agent
 	_blind = 0 if e.sees else _blind + 1
-	var panic_ticks: int = pit.roster.panic_ticks
-	if not e.melee():
-		panic_ticks = roundi(panic_ticks * FoePress.panic_scale(pit.roster))
-	if fallen > e.arch.morale and EnemyBrain.break_morale(e, fallen, panic_ticks):
-		motion = S.PANIC
-		_hold.clear(SquadCoverHold.PANIC)
-	if motion == S.PANIC:
-		e.timer -= 1
-		if e.timer > 0:
-			if e.timer == panic_ticks - 1 or (pit.tick + e.id) % PLAN_TICKS == 0:
-				_set_goal(e.pos + pit.rivet_pos.direction_to(e.pos) * 4.0, map)
-			return _walk()
-		motion = S.ENGAGE
-		_destination = Vector2.INF
+	if _panics(pit, map, fallen):
+		return _walk()
 	_update_peek(pit.tick, pit.rivet_pos)
-	if sig != null:
-		var desired: Vector2 = sig.velocity(self, pit, map)
-		if desired.is_finite():
-			return desired
+	var led: Vector2 = _led(pit, map)
+	if led.is_finite():
+		return led
 	if plan_pending or (pit.tick + e.id - _plan_offset) % PLAN_TICKS == 0:
 		var overdue: bool = plan_pending
 		if not (pit.roster.cover_sticky and _keeps(pit)):
@@ -103,6 +90,36 @@ func velocity(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> Vector2:
 			return pit.tactics.strafe(e, pit, ring)
 		return EnemyBrain.strafe(e, pit.rivet_pos, ring)
 	return _walk()
+
+
+## A morale break and the flee that follows it: true while this member runs from Rivet.
+func _panics(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> bool:
+	var e: EnemyAgent = agent
+	var panic_ticks: int = pit.roster.panic_ticks
+	if not e.melee():
+		panic_ticks = roundi(panic_ticks * FoePress.panic_scale(pit.roster))
+	if fallen > e.arch.morale and EnemyBrain.break_morale(e, fallen, panic_ticks):
+		motion = S.PANIC
+		_hold.clear(SquadCoverHold.PANIC)
+	if motion != S.PANIC:
+		return false
+	e.timer -= 1
+	if e.timer > 0:
+		if e.timer == panic_ticks - 1 or (pit.tick + e.id) % PLAN_TICKS == 0:
+			_set_goal(e.pos + pit.rivet_pos.direction_to(e.pos) * 4.0, map)
+		return true
+	motion = S.ENGAGE
+	_destination = Vector2.INF
+	return false
+
+
+## The squad's order (n39: out of a car's line, the fallback) or the kind's own signature move;
+## INF when neither moves this member and its plan decides.
+func _led(pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	var out: Vector2 = pit.tactics.order(self, pit, map) if pit.tactics != null else Vector2.INF
+	if out.is_finite():
+		return out
+	return sig.velocity(self, pit, map) if sig != null else Vector2.INF
 
 
 ## Count the peek while the holder can engage. Distant sight alone can spend the entire peek
@@ -161,7 +178,7 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 		_destination = Vector2.INF
 		route_pending = false
 	else:
-		_set_goal(pit.rivet_pos, map, true)
+		_set_goal(SquadSight.where(e, pit), map, true)  # n39: the last seen spot (off = Rivet)
 
 
 func _flanks(pit: EnemyPit, blind_limit: float) -> bool:

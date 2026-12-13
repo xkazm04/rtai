@@ -31,4 +31,6 @@ static func can_cover(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
 	var gait: FoeSigPairGait = e.gait as FoeSigPairGait
 	if gait.unavailable(pit.tick) or e.pos.distance_to(pit.rivet_pos) > e.arch.attack_m:
 		return false
+	if pit.tactics != null and SquadLanes.blocker(e, pit) != null:  # n39: a mate on its lane
+		return false
 	return map.sight_line(e.pos, pit.rivet_pos) if map != null else e.sees

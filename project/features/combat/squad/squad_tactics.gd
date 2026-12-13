@@ -4,13 +4,26 @@ extends RefCounted
 ## before): the wave fights Rivet as a group. Each behaviour is its own small file:
 ##   SquadSlots  a bearing around Rivet per member, so the wave surrounds instead of queueing;
 ##   SquadLanes  nobody fires through a mate: the trigger waits and the shooter sidesteps;
-##   SquadParry  a parry is answered: the members in the guard's arc stop feeding it and step out.
+##   SquadParry  a parry is answered: the members in the guard's arc stop feeding it and step out;
+##   SquadEntry  a part of a street wave comes up behind him (the wave arrives from two sides);
+##   SquadKinds  one squad-level decision for each kind that keeps its own ground;
+##   SquadRally  half the wave down: the gunmen fall back to one spot together and come again;
+##   SquadSight  the squad shares a last-seen spot and searches it when nobody has a line;
+##   SquadCar    the squad scatters from the line of a car Rivet drives;
+##   SquadAllies the n39 kinds are used: no round at a Rivet on a winch's cable, the ring closes
+##               while a lobber's canister makes him move.
 ## ArenaSquad plans once per tick; SquadMind asks `strafe` where it used to orbit.
 
 const FLAG: String = "--squad-tactics"
 
 var slots: SquadSlots = SquadSlots.new()
 var parry: SquadParry = SquadParry.new()
+var allies: SquadAllies = SquadAllies.new()
+var entry: SquadEntry = SquadEntry.new()
+var kinds: SquadKinds = SquadKinds.new()
+var rally: SquadRally = SquadRally.new()
+var sight: SquadSight = SquadSight.new()
+var car: SquadCar = SquadCar.new()
 
 
 ## Null when the flag is off: every hook is `if tactics != null`.
@@ -26,6 +39,14 @@ static func enabled() -> bool:
 
 func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	parry.note(arena)
+	allies.note(arena)
+	entry.note(pit)
+	kinds.note(pit)
+	sight.note(pit)
+	var squad: ArenaSquad = arena.squad_ai
+	rally.note(pit, map, squad.fallen(), rally.routed(squad))
+	kinds.covering = rally.active()
+	car.note(arena)
 	slots.plan(pit, map)
 
 
@@ -33,24 +54,73 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 func strafe(e: EnemyAgent, pit: EnemyPit, ring: float) -> Vector2:
 	if parry.wary(e, pit):
 		return parry.leave(e, pit, ring, slots.bearing(e.id))
-	var v: Vector2 = slots.strafe(e, pit, ring)
+	var v: Vector2 = slots.strafe(e, pit, allies.ring(ring))
 	if not e.melee() and e.token:
 		v += SquadLanes.sidestep(e, pit)
-	return v
+	return v + SquadLanes.give_way(e, pit)
+
+
+## What the layer did in this run, for the gauge and a report.
+func counts() -> Dictionary:
+	return {
+		"entry_sent": entry.total,
+		"fallbacks": rally.calls,
+		"pushes": rally.push.calls,
+		"searches": sight.searches,
+		"wall_wait_ticks": kinds.wall_wait_total,
+		"reel_hold_ticks": allies.reel_ticks,
+		"lob_close_ticks": allies.lob_ticks,
+		"car_scatter_ticks": car.scatter_ticks,
+	}
+
+
+## A squad order that overrides a member's own brain this tick: out of the line of a car Rivet
+## drives, then the fallback. INF: none.
+func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	var out: Vector2 = car.scatter(mind.agent, pit)
+	return out if out.is_finite() else rally.velocity(mind, map)
+
+
+## A member on an order of its own (running in from behind, falling back, on the line that
+## comes again): it takes no slot.
+func busy(id: int) -> bool:
+	return entry.inbound.has(id) or rally.ordered(id) or rally.push.has(id)
+
+
+## True when `e` may send a round down its line: no mate on it, no winch hauling Rivet in.
+func clear(e: EnemyAgent, pit: EnemyPit) -> bool:
+	return not allies.reeling and SquadLanes.blocker(e, pit) == null
+
+
+## The same for a kind with its own trigger (plant, turret, rocket): true with the flag off.
+static func lane_open(e: EnemyAgent, pit: EnemyPit) -> bool:
+	return pit.tactics == null or pit.tactics.clear(e, pit)
+
+
+## True when the round a sweeping turret is about to fire along its barrel would go through a
+## mate: the sweep goes on, that round is skipped. False with the flag off.
+static func sweeps_mate(e: EnemyAgent, arena: CombatArena) -> bool:
+	var pit: EnemyPit = arena.squad_ai.pit if arena.squad_ai != null else null
+	if pit == null or pit.tactics == null:
+		return false
+	return SquadLanes.on_ray(e, pit, e.facing, e.arch.attack_m)
+
+
+static func lane_in(e: EnemyAgent, arena: CombatArena) -> bool:
+	return arena.squad_ai == null or lane_open(e, arena.squad_ai.pit)
 
 
 ## True for a gunman whose slot lies far round Rivet: SquadMind sends it running to `waypoint`.
 func runs(e: EnemyAgent) -> bool:
-	return slots.runs(e.id)
+	return entry.inbound.has(e.id) or slots.runs(e.id)
 
 
 func waypoint(e: EnemyAgent, pit: EnemyPit) -> Vector2:
-	return slots.waypoint(e, pit)
+	return entry.waypoint(e, pit) if entry.inbound.has(e.id) else slots.waypoint(e, pit)
 
 
-## False into a guard that just parried, and for a member that can step aside (`strafes`)
-## while a mate stands between it and Rivet: the round waits.
-func may_fire(e: EnemyAgent, pit: EnemyPit, strafes: bool = true) -> bool:
-	if parry.wary(e, pit):
-		return false
-	return not strafes or SquadLanes.blocker(e, pit) == null
+## False into a guard that just parried, at a Rivet a winch is hauling in, and while a mate
+## stands between `e` and Rivet: the round waits. (Round 1 held only the members that strafe;
+## now the others have a way off a blocked line too: SquadKinds.)
+func may_fire(e: EnemyAgent, pit: EnemyPit) -> bool:
+	return not parry.wary(e, pit) and clear(e, pit)

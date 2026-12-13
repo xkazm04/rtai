@@ -3,6 +3,11 @@ extends RefCounted
 ## Body-local, short electrical discharges. All motion comes from the display tick.
 
 
+## Stage metres to this view's pixels (for the squad's other overhead marks).
+static func px(m: Vector2) -> Vector2:
+	return Ink.px(m)
+
+
 static func place_shield(view: Node2D, at: Vector2, h: Fighter, mind: SquadMind, tick: int) -> void:
 	var scale: Vector2 = Vector2.ONE * FoeShieldView.LOOK_SCALE
 	var angle: float = h.facing.angle()

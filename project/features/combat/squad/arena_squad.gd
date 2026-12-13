@@ -42,24 +42,7 @@ func spawn_member(arena: CombatArena, at: Vector2, id: StringName = &"") -> Figh
 	if arena.guard_map != _map:
 		h.pursuit = GuardPursuit.new(_map)
 	_wave[h] = true
-	var a: EnemyRoster.Archetype = pit.roster.archetype(id)
-	h.archetype = a.id
-	h.machine = a.body == &"robot"
-	if h.machine:
-		h.max_hp = a.hp
-		h.hp = a.hp
-	h.weapon = &"" if a.weapon.melee else a.production_weapon
-	if a.explicit_spawn and not a.weapon.melee:
-		h.weapon = a.weapon.id
-	if a.weapon.id in [&"rocket", &"turret_gun", &"war_cannon"]:
-		FoeRocket.enable_lines(arena, pit.roster)
-	if a.explicit_spawn and h.machine:
-		h.body_class = &"robot"
-	if a.id == &"sentry_turret":
-		mounts.pin(h)
-	elif a.id == &"shield_robot":
-		shield_cover.carriers.append(h)
-	h.cooldown = mini(h.cooldown, arena.tuning.weapon(a.production_weapon).cooldown_ticks)
+	SquadEnroll.dress(self, arena, h, pit.roster.archetype(id))
 	return h
 
 
@@ -116,9 +99,9 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 	minds = active
 	_schedule()
 	EnemySquad.assign(shooters, pit.rivet_pos, pit.roster, EnemySquad.ranged(pit.agents))
+	_update_morale()
 	if pit.tactics != null:
 		pit.tactics.plan(pit, _map, arena)
-	_update_morale()
 	ordered.append_array(others)
 	return ordered
 
@@ -140,6 +123,11 @@ func _update_morale() -> void:
 	for h: Fighter in _wave:
 		lost += int(not h.alive())
 	_fallen = float(lost) / _wave.size() if not _wave.is_empty() else 0.0
+
+
+## The share of the enrolled wave that is down.
+func fallen() -> float:
+	return _fallen
 
 
 func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
@@ -166,6 +154,7 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 		shot = (mind.sig as FoeSigPlant).step(mind, h, pit, _map)
 	elif not gaits.close.step(mind, h, arena, _map, pit):
 		var desired: Vector2 = shield_cover.velocity(mind, self, _map, _fallen)
+		desired = SquadEntry.paced(pit, e, desired)  # n39: an entry flanker's closing run
 		if h.swing_left > 0:
 			desired = Vector2.ZERO
 		if not plant_no_separation and not mind.mobile_goal.is_finite():
@@ -187,7 +176,7 @@ func _ranged(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberG
 	var e: EnemyAgent = mind.agent
 	var open: bool = gaits.may_fire(mind, pit.tick, h)
 	if open and pit.tactics != null:  # n39: not through a mate, not into a fresh parry
-		open = pit.tactics.may_fire(e, pit, mind.strafing)
+		open = pit.tactics.may_fire(e, pit)
 	if e.arch.explicit_spawn:
 		return FoeAttacks.trigger(e, h, arena, open)
 	var ready: bool = e.token and e.has_shot_at(pit.rivet_pos) and open

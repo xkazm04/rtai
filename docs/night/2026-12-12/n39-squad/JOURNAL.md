@@ -270,3 +270,317 @@ improved, the kinds that are not held did not, and the late waves have no ring t
 `run_unit.mjs --changed` on the final code: 2279 passed, 2 failed (the known `test_city_police_run` pair,
 stale native DLL). `run_scenarios.mjs --changed`, flag off: 56 selected, 56 passed, no digest moved. Lint:
 all 22 checks in the hook of the last code commit. REPORT.md beside this file.
+
+# Round 2 (01:25 -> 09:00)
+
+A fresh session on `d71fe9fec` (all ten lanes merged). Order from the director: the debt line and the
+lanes meeting under `--n39=on`; the turtle case; the ring through the wave's ARRIVAL; the signature
+kinds; decisions a player can see; cops spawned mid-fight.
+
+## Cycle 9 (01:25-02:00): the debt line, the n39 kinds, the turtle, the entry
+
+Debt. `arena_squad.gd` 211 -> 194: the member's dressing from its archetype row (18 lines of
+`spawn_member`) moved unchanged into `squad_enroll.gd`. `_ranged` stays where it is (the gauntlet's
+`StreetSquad` overrides it).
+
+Under `--n39=on` the gauge ran clean (no script error, five waves, seed 39). Two things were wrong at the
+seam with the foes lane: the pouncer, the winch and the lobber have no signature row, so `steerable` handed
+each of them a slot they never walk to (a hole in the ring per new foe), and nothing in the squad read what
+they do. Now `SquadSlots.steers` skips them and `SquadAllies` reads their brains once a tick: while a winch
+hauls Rivet in (`WinchBrain.P_REEL`) every gun holds its fire (he cannot dodge on the cable; the punch is
+the winch's and it is told), and while a lobber winds or its canister is in the air the strafers' ring
+closes to 0.7 of its radius (he has to leave his spot: the ground he runs to is taken).
+
+The turtle. Round 1's "0.84 against 0.59" came from one scripted take that is gone. The gauge now has a
+pilot for it (`--turtle=cycle`: the bot stands behind its guard every other 10 s of a fight;
+`--turtle=stand`: from the tick a wave is seen it stands 20 s, so the wave walks up to a Rivet who never
+moved; `--rivet-floor=30`). Foes on both sides of him in the turtle ticks, 3 seeds x 4 waves:
+
+| run | cycle | stand |
+|---|---|---|
+| base (`--n39=off`) | 0.079 | 0.056 |
+| `--n39=on --squad-tactics=off` | 0.078 | 0.242 |
+| `--n39=on`, slots as in round 1 | 0.303 | 0.260 |
+| `--n39=on`, the ring turns (kept) | - | 0.374 |
+
+So the base does not wrap a turtle in the street at all (0.06-0.08); under the umbrella the pouncers'
+own circling lifts the squad-off number to 0.24, and round 1's slots only matched that. `SquadSpin`: after
+0.8 s of Rivet standing the whole ring of slots turns round him at a cop's strafing pace (0.17 rad/s), so
+nobody stays in front of the guard and the gap behind him is walked into; it stops the plan he moves.
+The old orbit is still what a member without a slot does.
+
+The entry. `SquadEntry` (one hook line in `GauntletWaves._fill`): one in three of a wave's slot-taking
+gunmen, three at most, comes up the street BEHIND Rivet, 22 m back (out of view at 32 px a metre) along
+the two kerbs; never in the first block, never a wave under four. They walk in like any far member and
+fire from their own range with their own tell.
+
+### The entry, measured (02:00-02:30): one revert inside it, one more idea
+
+The gauge got a position trace (`--gauge-trace`) and two wider rings beside round 1's 9 m one: `wide`
+(inside 14 m with a clear line: where the pistols stand off) and `screen` (inside 19 m: what is on the
+player's screen at 33 px a metre). All under `--n39=on`, bot `average`, five waves:
+
+| run | seeds | both sides, 9 m | 14 m | 19 m | Rivet hp lost |
+|---|---|---|---|---|---|
+| `--squad-tactics=off` | 4 | 0.085 | 0.061 | 0.093 | 546 |
+| slots as in round 1 (no entry) | 4 | 0.173 | 0.144 | 0.147 | 539 |
+| entry, first version | 4 | 0.116 | 0.113 | - | 562 |
+| entry + a closing run, flankers slotted | 4 | 0.052 | 0.124 | 0.220 | 557 |
+| entry + closing run, flankers take no slot while they run in | 8 | 0.147 | 0.195 | 0.246 | 1073 |
+| the same + the wave walks in down both kerbs (kept) | 8 | 0.199 | 0.210 | 0.276 | 906 |
+
+What the trace showed. The bot does not hold ground: it runs east INTO the wave at up to 6.75 m/s, and a
+cop walks 3.2 m/s. So the three men behind him trailed at 15-25 m for the ten seconds the bot needed to
+kill the front, and arrived as a second clump from the other end. Worse, once they were inside 13 m they
+took the west slots, so nobody from the front went round him any more: the 9 m ring fell to a third
+(0.173 -> 0.052). Two fixes: a flanker runs in (1.4 of its speed, gun low, the squad's FLANK run) until
+it is 9 m behind him, and it takes no slot while it runs. That gives the 9 m ring back and adds men
+behind him on screen (19 m: 0.147 -> 0.246).
+
+The second idea came from the same trace: the front of the wave walks straight at Rivet from three
+spawn points, so it arrives as a clump on the centre line and a Rivet who runs in has all of it in front
+of him. `SquadApproach`: a gunman that takes a slot comes down the KERB on its side of the street (kerb
+first, then along it) until it is inside the slots' range; the middle stays open for the riot wall and
+the shield. A Rivet who runs in has cops on both sides when he arrives. Only in a street (a corridor 2.5
+times as long as wide). Alone it measured worse on four seeds (0.113), with the entry better on eight
+(0.199 against 0.147): kept together, and the honest reading is that the 9 m ring moved from 0.17 to 0.20
+while what is on screen moved from 0.15 to 0.28.
+
+Film (`build/n39/takes/e_on_s39`, wave 1, seed 39): at 6 s the front is six cops right of Rivet and the
+three flankers are on screen left of him, one at 13 m and two at the screen's edge.
+
+Tooling note: `tools/lib/snapshot.test.mjs` fails five tests whenever the governor env is loaded
+(`GTAI_SNAPSHOT_KEEP_MIN=15` changes what a release removes); without that variable all eight pass. Lint
+and commits from this lane run with it unset.
+
+## Cycle 10 (02:30-): the kinds that keep their ground, the fallback, the search
+
+Hooks for all of it are in (one script, then tests):
+- `SquadKinds` + `SquadLanes.give_way`: every kind holds its round with a mate on the line. The planted
+  gunner steps off the line with its own side step, the SWAT holder hands the lane to its partner
+  (`FoeSigPairLeg.can_cover`), the turret and the rocket wait, and a strafer standing on the line of a
+  gun that cannot step aside walks off it. The riot wall waits 5.5 m off Rivet while the squad has guns
+  that are not on him yet (4 s at most), and comes on while they pin him or when none is left.
+- `SquadRally`: half the wave down, once a wave: the gunmen that can break and stand inside 12 m go back
+  to ONE line 13 m from Rivet (behind a prop when one is near, at the late arrivals when some are still
+  walking in). A token holder backs off facing him and keeps firing, the others run with the gun low;
+  they hold the line a second and come again together. It replaces the 1.5 s panic run for those cops
+  (`broke` is set by the order). Two members sent running by a soul bring the same regroup.
+- `SquadSight` / `GuardSearch`: the squad shares one last-seen spot; when nobody has had a line for 0.75 s
+  the blind members walk to that spot, on along his heading and to both sides, a new spot every 2 s, and
+  after 8 s they hear him and come as before. A station guard (quest 1's dock) does the same for itself
+  and fires at nothing while it searches.
+
+Checks at commit `ff232024e` (02:50): the full unit suite ran once by accident (`run_unit --changed` with
+a boot autoload in the diff means FULL): 7064 passed, 1 failed (my own new wall test, fixed before the
+commit), 2 skipped. `run_scenarios --changed=d71fe9fec`, flags off: 20 selected, 20 passed. Lint: 22 of 22.
+
+Cycle 10 measured (eight seeds x five waves, `--n39=on`), before it (kerbs + entry) -> with it:
+
+| what | kerbs + entry | + kinds, fallback, search |
+|---|---|---|
+| both sides, 9 m / 14 m / 19 m | 0.199 / 0.210 / 0.276 | 0.145 / 0.191 / 0.246 |
+| rounds through a mate, all / SWAT pair / contractor | 0.068 / 0.141 / 0.007 | 0.043 / 0.042 / 0.030 |
+| idle in sight, all / a second or longer | 0.093 / 0.022 | 0.082 / 0.011 |
+| idle, SWAT pair / contractor / rocket trooper | 0.267 / 0.211 / 0.188 | 0.182 / 0.122 / 0.223 |
+| Rivet hp lost | 906 | 1017 |
+
+And what the layer did in those 40 waves: 65 flankers sent, 19 fallbacks, 9 searches, the guns held
+203 ticks for a winch's haul, the ring closed 4760 ticks (9 % of the time) for a lobber, the riot wall
+waited 9 ticks. Read: holding every kind's round did NOT make them stand this time (round 1's result
+turned over: the SWAT pair fires through a mate a third as often and stands less, because a blocked
+holder now hands the lane over). The wall's wait is a rule that almost never fires: by the time the rank
+is 5.5 m from him the guns have had him in range for seconds. The ring paid for the fallback (0.199 ->
+0.145): 19 times the survivors left it for one line.
+
+The trace of a fallback (seed 39, tick 2279) showed a real fault: three cops stood 1-4 m EAST of Rivet,
+four west, the line was set 13 m west, and the three were ordered to run past him; all three died on the
+way. Now nobody is ordered whose way back comes within 3 m of Rivet: those fight on from their side.
+Added with it: while the gunmen fall back the riot wall holds the street 6 m off him (its second squad
+rule, and one that does fire), and `SquadCar` (a member in the lane a car Rivet drives will sweep in the
+next 1.2 s runs out of it sideways; only on a stage with `--car-seat=on`, so unit tests only).
+
+After the fallback fix, eight seeds again: both sides 0.152 / 0.193 / 0.254 (9 / 14 / 19 m), rounds
+through a mate 0.049, 15 fallbacks in 39 waves, Rivet hp lost 960. The rocket trooper stood more when its
+line was blocked (idle 0.19 -> 0.31): it now steps off the line like the others.
+
+The late waves (one 14-wave run, bot `expert`, seed 5, `--rivet-floor=30`), where round 1 steered one
+foe-tick in six and the ring went DOWN (0.15 -> 0.11):
+
+| what | base | `--n39=on`, squad off | `--n39=on` |
+|---|---|---|---|
+| both sides, 9 / 14 / 19 m | 0.154 / 0.171 / 0.177 | 0.187 / 0.188 / 0.166 | 0.248 / 0.261 / 0.271 |
+| rounds through a mate, all kinds | 0.216 | 0.307 | 0.101 |
+| ... contractor / patrol cop / SWAT pair / planted gunner / turret | 0.25 / 0.21 / 0.24 / 0.35 / 0.14 | 0.31 / 0.32 / 0.41 / 0.40 / 0.25 | 0.00 / 0.02 / 0.07 / 0.00 / 0.21 |
+| idle in sight: planted gunner / SWAT pair / rocket trooper / turret | 0.38 / 0.17 / 0.21 / 0.43 | 0.34 / 0.10 / 0.19 / 0.46 | 0.18 / 0.12 / 0.10 / 0.57 |
+| rounds per 100 armed ticks | 1.90 | 2.09 | 1.45 |
+| Rivet hp lost | 477 | 523 | 453 |
+
+One seed: a pointer. The turret is the kind left behind: it cannot move, it holds only the start of a
+sweep, and it stands more (0.46 -> 0.57). The wave fires 30 % fewer rounds with the layer on.
+
+## Cycle 11 (03:15-03:45): films, and the city chase next to the vehicles lane's cruisers
+
+Films (seed 39, wave 1, the same ticks, `--n39=off` | `--n39=on`): `r2_01_before_after_wave1_s39.mp4`.
+Base: ten cops in one clump right of Rivet until the bot has killed them (11.7 s). On: at 3 s the front
+is spread over the street's width at the north kerb and the east, at 6 s three cops stand 6-8 m WEST of
+him and the front is on three bearings, at 9 s there are cops west, north, east and south-west; at 12 s
+the survivors still hold both ends. The turtle (`r2_04_...`, the bot stands behind its guard for 20 s):
+base, every cop east of him for the whole take; on, three men behind him from 5 s. Honest: the front does
+not circle him. Most of those cops sit behind the block's two barricades (the squad's sticky cover,
+n32), and a member in cover is not a member at a slot: the ring that turns is the three or four that
+strafe.
+
+The fallback on film (`r2_06_...`, 12-19 s of that wave): four cops left of Rivet turn and go at 13.5 s
+and the bot runs after them; in a 2 s window it reads as cops backing out of the frame more than as an
+order. No shout, no gesture: the body language is a gun lowered and a walk backwards. A call for the
+owner whether it wants a tell of its own.
+
+The city chase. `project/dev/n39_squad/chase_probe.tscn` is the vehicles lane's chase reel (heat 3, the
+sedan on its autopilot round one block) with one log line a second. What it says, `--n39=on` against
+`--n39=on --squad-tactics=off`: the two hunting cruisers trail 40-65 m behind the autopilot in BOTH arms,
+to the second the same until 24 s, so the cordon does not hold them off (my first reading of the film was
+wrong: in the squad-off arm the sedan wrecks itself on traffic at 30 s and the cruisers then arrive). The
+cordon's own part is thin on this loop: one block at 4 s, given up a second later (he turned off that
+road), the next at 33 s, because the junction search finds nothing ahead of a car that turns every few
+seconds. The reel's hull numbers (the autopilot rams what stands in its way): squad off 51 hp lost,
+cordon with round 1's pace (a block 8 s after the last, given up 40 m past) 100, with the pace below 65.
+Decision: next to the hunting cruisers (`CarsN39.on()`) a block is given up 24 m past (the road behind
+him is open before cars 40 m back reach it) and the next waits 14 s, not 8: two systems that each make a
+chase must not add up to a wall. The film's last seconds (`r2_07_...`, `r2_08_...png`): two cruisers
+across the west arm of the junction, the post on the corner, a third car coming up from the south, the
+sedan taking the only open arm.
+
+## Cycle 12 (03:45-04:20): the final table, marks over the head, two guards against the other modes
+
+Final code, eight seeds x five waves (the full table is in REPORT.md): foes on both sides of Rivet
+inside 9 / 14 / 19 m, base 0.087 / 0.074 / 0.106, `--n39=on` squad off 0.100 / 0.072 / 0.095, final
+0.169 / 0.191 / 0.250; rounds through a mate 0.266 -> 0.046; idle 0.095 -> 0.069; rounds into the guard
+after a deflect 120 of 193 -> 8 of 155; Rivet hp lost 1040 -> 955. The base arm reproduces round 1's base
+to the digit (the flag-off tree is unchanged). The turtle, final: 0.475 inside 9 m (base 0.056).
+
+`SquadMarksView` (drawn by `FoeOrdnanceView`): blue double chevrons over every cop ordered back, for
+1.2 s, pointing the way back; a question hook over a member or a station guard that searches. Filmed
+(`r2_06_...mp4`, `r2_09_...png`): four heads marked in the same tick; small, but it is what makes the
+fallback an order instead of four cops leaving.
+
+Two guards found by reading, not by a run: `GauntletWaves._fill` is also survival's (it extends it and
+places its own ring of spawns), so `SquadEntry` now sends nobody when the wave has its own spawn points
+or the pit is not a street; and the prologue's `PrologueSquad` is an `ArenaSquad`, so under `--n39=on`
+the staged arrival would have been given slots and a fallback: one line in `prologue_squad.gd` keeps it
+as staged (test in `test_prologue_game.gd`).
+
+## Cycle 13 (04:20-05:00): the police numbers, the turret, three seeds of late waves
+
+The police probe under `--n39=on` gave a runner LESS police than the squad flag alone (a cop sees him
+6.1 % of the chase against 10.9): the pace I had just given the cordon next to the hunting cruisers
+applied on foot too, where nothing hunts him but this unit. It now applies only while he drives (the
+cordon measures his pace itself: more than 9 m/s in a straight line over half a second). On foot under
+the umbrella again: 9 blocks set, 5 met, seen 9.4 %, a police car within 15 m 12.2 %; by car 12 set, 12
+met, 13.4 %, 17.0 %.
+
+The late waves on three seeds (5 7 11, 42 waves an arm; the table is in REPORT.md): foes on both sides
+inside 9 m base 0.106, `--n39=on` squad off 0.182, on 0.224; rounds through a mate 0.213 / 0.266 / 0.063;
+rounds into the guard after a deflect 276 of 270 deflects / 156 of 175 / 29 of 163. The turret was the
+kind left behind (0.13 through a mate, standing 0.59 of its ticks): a sweep now skips the round that
+would go through a mate (`SquadLanes.on_ray` along the barrel, not along the line to Rivet). Seed 5
+alone: 0.21 -> 0.12 for the turret, 0.10 -> 0.05 for all kinds.
+
+## Close (05:00)
+
+On the last code commit `9bc9bb46b`: the unit selection (this lane's 19 test files, the tests of the
+kinds it hooks, the prologue, the souls' dread, the new foes, quest 1 with the flag on) and
+`run_scenarios --changed=main` (63 scenarios, flags off); results in REPORT.md. The full unit suite ran
+once tonight (02:41: 7064 passed, the one failure this lane's own new test, fixed) and not again.
+Stopped before 09:00: the session's context was nearly used up, and a report that does not get written
+is worth less than the last cycle. What is left for the next hand is in REPORT.md under "Next".
+
+# Round 3 (Opus, finish)
+
+A fresh Claude Opus 5.5 session (13:03, 2026-12-13). The cut-off session had left only this journal's
+cycle 13 and close uncommitted; no code was open. Its close checks, run now on the last code commit
+`9bc9bb46b`: `run_unit --changed=bfb2ea150` (the turret commit's reach) 867 passed, 0 failed, 0 skipped;
+`run_scenarios --changed=main` (flags off) 63 selected, 63 passed. (The scenario run overlapped the
+first round-3 edits in the tree; those are behind the flag and the flag was off.)
+
+The round-2 list against the journal: 1 (debt, the n39 foes, the souls' fear, the cruisers) done;
+2 (the turtle) done, 0.475 against the base's 0.056, but flanked rather than circled; 3 (the arrival)
+done; 4 (the signature kinds) done; 5 fallback, search and the car done, the soul's answer is the
+regroup; the fallback reads weakly and the line it forms breaks up the tick it is released;
+6 (cops spawned mid-fight) done for the street (`test_squad_join`); the vehicles lane's cruiser crews in
+the city are native sim cops (`CityChase.crew_out` spawns through `sim.spawn`), which no hook of this
+lane steers. Left to finish: the fallback's second half (the regroup comes on as a line), the turtle
+circled and not only flanked, and the guard's search filmed in quest 1.
+
+## Cycle 14 (13:15-13:50): the regroup comes on as a line
+
+The fallback's second half was missing. Round 2's line held a second and was released: every member
+went back to its own slot at its own pace, so "they come again together" read as a trickle. Now
+`SquadPush`: when the hold ends, the line walks at Rivet as a line (its centre at 2 m/s, each member
+keeps its place across it and the line turns to face him, gun up, firing as it walks) until it is 8 m
+from him, 4 s have passed or fewer than two are left on it. The same blue chevrons that sent them back
+now point at Rivet over each head for 1.2 s. Hooks: three lines in `SquadRally` (the file is still 200),
+`busy()` in `SquadTactics` (a member on the push takes no slot), one branch in `SquadMarksView`.
+
+The first gauge run (eight seeds x five waves, `--n39=on`) found 1 push in 15 fallbacks: the hold waited
+for EVERY ordered member to stand on its place, and one straggler (or the rearguard still backing off)
+was enough to run the order out of time. A log line at the end of each fallback says why (`fall back
+ends: N of M on the line`): of 18 fallbacks, 7 ended with nobody left on the line (the bot chases the
+men who fall back and kills them on the way), the rest with one or two short. Now the line forms when
+all but one stand on it (two at least), the straggler walks with the push, and an order that runs out
+of time pushes too when two stand. Eight seeds again: 6 pushes in 18 fallbacks; both sides inside
+9 / 14 / 19 m 0.153 / 0.195 / 0.271 (round 2 final 0.169 / 0.191 / 0.250, noise: the runs part ways at
+the first fallback), rounds through a mate 0.044, Rivet hp lost 993 (955).
+
+Filmed (seed 39 is not a push seed; seed 404, wave 2, `r3_01_push_wave2_s404.mp4`, `r3_02_push_sheet.png`):
+four cops back at the box on the north kerb, chevrons pointing west at Rivet over three heads, then the
+four walk west together. Honest: at 33 px a metre four men 1.4 m apart read as a group that advances,
+not as a drilled line; the chevrons do most of the telling.
+
+## Cycle 15 (13:50-14:25): a turtle's front off the barricades. REVERTED
+
+Round 2's honest note: round a Rivet who stands behind his guard, most of the front sits at the
+block's two barricades (sticky cover, n32) and only three or four men circle. `SquadCover` tried the
+obvious answer: once he has stood 0.8 s, a cover hold in an arc round him that two mates already hold
+(0.45 rad) is let go, a holder whose peek ended does not walk back into such an arc, and new cover is
+taken only in an open arc (none near: it strafes to its slot like the rest). The first version hooked
+only the hold's reasons and fired twice in twelve waves: the barricade men are peekers, and a peek
+ends with a walk back to the remembered hide by another path (`walks_back`). With that hooked too it
+fired 33 times.
+
+Turtle gauge (`--turtle=stand`, three seeds x four waves, `--n39=on`), foes on both sides inside
+9 / 14 / 19 m while he stands: round 2 final 0.475 / 0.681 / 0.860; cover rule, first 0.447 / 0.660 /
+0.808; with the walk back 0.462 / 0.664 / 0.859; idle in sight 0.121 -> 0.140. Filmed at the round-2
+take's seed and ticks (`build/n39/takes/r3_turtle_pairs.png`, `tp_1184.png`): the east front loosens
+from two knots at the barricades into one column 6-8 m east of him, three or four men west, as in
+round 2. Nobody new goes round him: the men who leave cover stand at the same bearings, a few metres
+out of it. Not better on the gauge, not better on film: reverted (the file, its test, three hook lines
+in `SquadMind`, three in `SquadTactics`). The turtle stays at round 2's result. What would work is
+probably a slot plan that counts cover holders in (today a member hidden behind a box takes no slot,
+so the ring is planned for the strafers only); that is a change to the slot match, not a hook, and
+the gain on the gauge is unproven.
+
+## Cycle 16 (14:25-14:45): the guard's search in quest 1, looked for and not found
+
+`project/dev/n39_squad/quest_search_probe.tscn` plays quest 1 with its bot (`CollectCallPlay`, the
+scenario's seed) and reads `GuardSearch` on every living hostile each tick. `--n39=on`: 19308 ticks,
+7002 guard-ticks, 0 searches. With `--city-cover=on --quest1-places=on` as well: the same, 0. The
+reason is in `GuardSearch._sees`: a guard without a pursuit always sees, and the bot fights the dock
+in the open; it never stands behind a building line for 45 ticks. So the station guard's search is a
+rule only a hand that hides will meet; it cannot be filmed from bot play, and its three numbers
+(45 ticks to lose him, two looks 5 m apart, 8 s to give up) stay untuned. A scripted hide would need a
+pilot on the dock stage's cells; not built (round3.md: no new directions).
+
+Item 6 again, for the record: the vehicles lane's round-2 crews (`VehiclePursuitCrew` ->
+`CityChase.crew_out` -> `sim.spawn`) are native sim officers with the dispatch's flags; they are in
+that lane's branch, not in this tree, and no hook of this lane steers native officers. The squad side
+of "cops spawned mid-fight join" is the street's (`test_squad_join`).
+
+## Close (round 3)
+
+On `245d40c44`: the hook's full lint 22 of 22; `run_unit --changed=int-n39` fell through to the full
+suite (int-n39 moved past this branch; a boss file no test names), 7081 passed, 0 failed, 2 skipped;
+`run_scenarios --changed=main`, flags off, 63 of 63. REPORT.md rewritten for the three rounds;
+`gtai-masters/n39/squad/frames.json` has the round-3 push second, after round 2's before | after.
+The round-2 list: 1-4 done; 5 done except the station guard's search, which no bot run reaches; 6
+done for the street, the city crews are native sim officers. The turtle stays at round 2's result.

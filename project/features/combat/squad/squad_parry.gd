@@ -21,13 +21,21 @@ func note(arena: CombatArena) -> void:
 	_facing = Vector2.ZERO
 	if g == null:
 		return
-	var turned: int = g.turned()  # n39 rivet: every turned contact, a timed parry too
+	var turned: int = parries(arena)
 	if turned > _turned:
 		_until = arena.tick + HOLD_TICKS
 		_half = deg_to_rad(g.tuning.arc_deg * 0.5) + EDGE_PAD_RAD
 	_turned = turned
 	if arena.tick < _until and g.up():
 		_facing = arena.rivet.facing
+
+
+## The ONE place this layer reads "Rivet parried": how many rounds and blows his guard has
+## turned so far. (n39: the rivet lane owns the single definition of a perfect parry; to answer
+## only those, re-point this function.)
+static func parries(arena: CombatArena) -> int:
+	var g: PlayerGuard = arena.guard
+	return g.turned() if g != null else 0  # n39 rivet: every turned contact, a timed parry too
 
 
 func holding() -> bool:

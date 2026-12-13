@@ -53,6 +53,9 @@ func step(
 		_reposition(e, pit, map)
 	elif not e.has_shot_at(pit.rivet_pos):
 		EnemyMotor.steer(e, mind.velocity(pit, map, 0.0), pit.rivet_pos, pit)
+	elif not SquadTactics.lane_open(e, pit):  # n39: no rocket through a mate's back: step off
+		EnemyMotor.steer(e, SquadLanes.sidestep(e, pit), pit.rivet_pos, pit)
+		e.enter(EnemyAgent.State.ENGAGE)
 	elif e.token and h.cooldown == 0 and squad.rockets.count() < pit.roster.max_shooters:
 		e.vel = Vector2.ZERO
 		h.tell_left = e.arch.telegraph_ticks

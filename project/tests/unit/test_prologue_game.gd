@@ -103,3 +103,10 @@ func test_play_view_follows_the_active_rivet_and_reads_the_encounters_dialogue()
 		if child is PrologueCommandView:
 			command_view = child as PrologueCommandView
 	assert_not_null(command_view, "The commander's order and exposure cues attach to the play view")
+
+
+func test_the_staged_squad_takes_no_squad_tactics_with_the_n39_flag_on() -> void:
+	LaunchArgs.parse(["--n39=on"])
+	assert_true(SquadTactics.enabled())
+	var game: PrologueGame = _open()
+	assert_null(game.stage.arena.squad_ai.pit.tactics, "the prologue's beats stay as staged")
