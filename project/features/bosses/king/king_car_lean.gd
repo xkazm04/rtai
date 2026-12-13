@@ -14,22 +14,23 @@ extends RefCounted
 ## KingRiderTells poses the gang with it. ZERO with the flag off or off the car.
 
 const SET_TICKS: float = 12.0
-## Roof travel over the wheels (px at Ink's 32 px/m: 24 is three quarters of a metre). The first
-## pass was 14-16 and could not be seen under his bust at game zoom.
-const RAM_PX: float = 24.0
-const RAM_SHAKE_PX: float = 3.0
-const SHUNT_PX: float = 20.0
-const SHUNT_HOP_PX: float = 20.0
+## Roof travel over the wheels (px on Ink's 48 px/m canvas: 36 is three quarters of a metre on
+## a body 1.45 m tall). The first pass was 14-16 and the second 20-24: at the game's 32 px/m
+## that is 10-16 px, lost under his bust.
+const RAM_PX: float = 36.0
+const RAM_SHAKE_PX: float = 4.0
+const SHUNT_PX: float = 30.0
+const SHUNT_HOP_PX: float = 28.0
 const SHUNT_RATE: float = 0.42
-const SPIN_PX: float = 22.0
+const SPIN_PX: float = 32.0
 const SPIN_RATE: float = 0.55
-const CANNON_PX: float = 14.0
-const GANG_PX: float = 15.0
+const CANNON_PX: float = 22.0
+const GANG_PX: float = 24.0
 ## The wide volley against a single shot of the same cannon: the shot kicks this share.
 const VOLLEY: StringName = &"coin_volley"
 const SHOT_K: float = 0.5
 ## A parried blow or the counter-strike rocks the body away from Rivet (BossHurt), easing home.
-const RECOIL_PX: float = 20.0
+const RECOIL_PX: float = 30.0
 ## The ram's engine held on the brake: how hard the tail smokes through its tell (KingBeats.smoke).
 const RAM_SMOKE: float = 0.9
 ## The blow's lean stays through its strike and eases home over this share of the recovery.

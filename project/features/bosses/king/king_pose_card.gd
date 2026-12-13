@@ -69,6 +69,9 @@ static func _riding(f: BossFight) -> Pose:
 	if BossHurt.parried(f, null) or BossHurt.counter_age(f) >= 0:
 		return Pose.REEL  # n39 r2: a turned swat or the counter shows on him on the throne too
 	var shaped: bool = f.attack != null and f.attack.shape != BossAttack.Shape.NONE
+	# n39 r2: a call with no shape (the gang's leap) has his gesture too; round 1 gave it a row
+	# and this line never let the pose card show it.
+	shaped = shaped or KingBlowPoses.row_of(f, true) >= 0
 	if not shaped or not KingFooting.armed(f):
 		return Pose.NONE
 	if f.state == BossFight.State.WINDUP:
