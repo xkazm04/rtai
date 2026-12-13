@@ -7,6 +7,9 @@ extends CanvasLayer
 ## never on a frame delta. Render only. Usage: add_child(LightLayer.new()), then add() /
 ## remove() and step(tick) per frame.
 
+## n39 gfx round 4: the grade the lamps answer changed (a fade passed half-way).
+signal grade_changed(id: StringName)
+
 const TABLE: String = "res://data/tables/lights.json"
 const SHADER: String = "res://assets/shaders/light_ink.gdshader"
 const GRADE_SHADER: String = "res://assets/shaders/grade_ink.gdshader"
@@ -84,14 +87,15 @@ func set_grade(id: StringName) -> void:
 	_grade.visible = _grade_draws()
 
 
-## n39 gfx round 4: falls to grade `id` over `ticks` sim ticks (a place's sky inside a run); the
-## lit-lamp answers (`grade`) switch at once, the page darkens under them.
+## n39 gfx round 4: falls to grade `id` over `ticks` sim ticks (GradeFade: the lamps answer
+## half-way down, grade_changed). The grade rect's material: grade_material().
 func fade_grade(id: StringName, ticks: int) -> void:
-	var from: Dictionary = grades.get(grade, {})
-	set_grade(id)
-	var to: Dictionary = grades.get(grade, {})
-	_fade = GradeFade.new(from, to, ticks)
-	_fade.write(_grade.material as ShaderMaterial, 0.0)
+	_fade = GradeFade.begin(self, id, ticks)
+	_grade.visible = true
+
+
+func grade_material() -> ShaderMaterial:
+	return _grade.material as ShaderMaterial
 
 
 ## The D5 aged paper over the whole page (LookOverlay.page_age_of: the world, the actors, the
@@ -155,7 +159,7 @@ func step(tick: int, world_px: Vector2) -> void:
 	_mat.set_shader_parameter(&"world_px", world_px)
 	if _rain != null:
 		_rain.step(tick, world_px)
-	if _fade != null and _fade.step(_grade.material as ShaderMaterial, tick):
+	if _fade != null and _fade.advance(self, tick):
 		_fade = null
 	if tick != _last_tick or _dirty:
 		active = _pool.write(_mm, kinds, tick)

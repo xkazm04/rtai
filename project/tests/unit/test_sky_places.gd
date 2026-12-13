@@ -52,24 +52,48 @@ func test_the_grade_falls_over_its_ticks() -> void:
 	assert_almost_eq(_level(mat), 0.5, 0.001)
 
 
-func test_the_light_layer_falls_to_dusk_and_lamps_answer_at_once() -> void:
-	var layer: LightLayer = autofree(LightLayer.new())
-	layer.fade_grade(&"dusk", 240)
-	assert_eq(layer.grade, &"dusk", "the lit-lamp answers switch at once")
+func test_the_lamps_come_on_half_way_down_the_fall() -> void:
+	var layer: LightLayer = LightLayer.new()
+	add_child_autofree(layer)
+	watch_signals(layer)
+	layer.fade_grade(&"dusk", 60)
+	layer.step(100, Vector2.ZERO)
+	layer.step(120, Vector2.ZERO)
+	assert_eq(layer.grade, &"day", "no pool lights a day page")
+	layer.step(131, Vector2.ZERO)
+	assert_eq(layer.grade, &"dusk")
+	assert_signal_emit_count(layer, "grade_changed", 1)
 	assert_true(StreetLampPools.lit(layer.grade))
 
 
+func test_the_light_layer_grade_darkens_over_its_steps() -> void:
+	var layer: LightLayer = LightLayer.new()
+	add_child_autofree(layer)
+	layer.step(500, Vector2.ZERO)
+	layer.fade_grade(&"dusk", 60)
+	var mat: ShaderMaterial = layer._grade.material as ShaderMaterial
+	layer.step(501, Vector2.ZERO)
+	assert_almost_eq(_level(mat), 1.0, 0.02, "the fall starts at the day page")
+	layer.step(561, Vector2.ZERO)
+	var dusk: float = layer.grades[&"dusk"]["paper_level"]
+	assert_almost_eq(_level(mat), dusk, 0.001, "and ends at the dusk row")
+	assert_true(layer._grade.visible)
+
+
 func test_the_street_sky_falls_once_at_its_block() -> void:
-	var layer: LightLayer = autofree(LightLayer.new())
+	var layer: LightLayer = LightLayer.new()
+	add_child_autofree(layer)
 	var sky: StreetSky = StreetSky.new()
 	sky.lights = layer
 	sky.from_block = 5
 	sky.sky = SkyN39.DUSK
+	sky.fade_ticks = 0
 	sky.reach(4)
-	assert_eq(layer.grade, &"day")
+	assert_false(sky.fallen)
 	sky.reach(5)
-	assert_eq(layer.grade, &"dusk")
 	assert_true(sky.fallen)
+	layer.step(1, Vector2.ZERO)
+	assert_eq(layer.grade, &"dusk")
 
 
 func test_no_street_sky_by_default() -> void:

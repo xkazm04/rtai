@@ -585,3 +585,17 @@ frame/rig look:base = 0.96 / 1.02 (median of 3 pairs at 32 / 48 px/m). A few per
 Quiet-machine CPU pairs: cpu never went under 30 in this hour (31 lowest); still watching. The Deck: not here.
 Unit, the 80 test scripts that reach the print stage, city view, light layer, shadows and cards: 546 passed.
 - Selftest after the flip: look goldens 5/11 and block 0/5 within mean 4 (worst 11.7); with the look pinned off (a local, reverted arg in look_golden.gd) 11/11 pass, so the flip moved them. Re-blessed both sites with the look on (16 PNG, LFS) and re-ran: both pass (worst 0.00003). The selftest's other finding, "NEW off-doctrine: 64 px/m vermilion on vehicles: 4 px", is a flicker-class audit row of the cars, beside the known 8 px debts; not a look ink.
+
+## R4 19:00-19:30: the gauntlet's later blocks fall to dusk (filmed)
+
+- The bot (average, seed 7, the owner's play line `--n39=on --stance=on --warm-kills=on`) enters block 5 at
+  wave 5, tick 5174 (headless log). First take from tick 5050: the fall works (paper 220 -> 181 over about
+  3 s, the dusk row's level), but the lamp and shop pools came on at the first tick of the fall, so for a
+  second grey discs lay on a day road. Fixed: the lamps answer half-way down (`LightLayer.grade_changed`,
+  `GradeFade.LAMPS_AT` 0.5), StreetSky re-lays the pools on that signal. Test: no lamp grade at 20 of 60
+  ticks, dusk at 31, one signal.
+- Second take (same seed and tick): 0.3 s and 1.5 s into wave 5 a plain day street; at 2.8 s the shop
+  windows and lamps are on and the page is darkening; by 4 s the boss wave plays under the street lights,
+  the warehouse block to the east stays dark. Masters `r4/gauntlet_dusk_falls.mp4` (24 s) and
+  `r4/gauntlet_dusk_falls_3frames.jpg`.
+- Honest: the dusk grade is mild (the round-2 row); the fall is the event, not a night.

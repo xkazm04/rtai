@@ -2,8 +2,8 @@ class_name StreetSky
 extends RefCounted
 ## n39 gfx round 4 (owner verdict: dusk per place, day the default): the gauntlet street's sky by
 ## place. sky_places.json `gauntlet_late` names the block index from which dusk falls; when the
-## street rolls into it the light layer's grade falls over `fade_s` (GradeFade), the lamp posts and
-## shop windows come on (StreetLampPools re-lays), warehouse blocks stay dark. Behind
+## street rolls into it the light layer's grade falls over `fade_s` (GradeFade); half-way down the
+## lamp posts and shop windows come on (StreetLampPools re-lays), warehouse blocks stay dark. Behind
 ## SkyN39.places_on() (`--sky-n39=place`, or `--n39=on` with no sky named); an explicit
 ## `--sky-n39=day|dusk|rain` keeps its sky the whole run. Render only: it reads the street's block
 ## index, never writes the sim.
@@ -53,6 +53,13 @@ func reach(index: int) -> void:
 	if fallen or index < from_block or sky == SkyN39.DAY:
 		return
 	fallen = true
+	Log.info("sky", "block %d: %s falls over %d ticks" % [index, sky, fade_ticks])
+	@warning_ignore("return_value_discarded")
+	lights.grade_changed.connect(_lamps_on, CONNECT_ONE_SHOT)
 	lights.fade_grade(SkyN39.grade_of(sky), fade_ticks)
+
+
+## Half-way down the fall: the street's lamps and shop windows come on.
+func _lamps_on(_grade: StringName) -> void:
 	if pools != null and pools.refresh.is_valid():
 		pools.refresh.call()
