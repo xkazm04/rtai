@@ -1,0 +1,46 @@
+{
+  "doc": "One set of hands for every bot that stands in for a person (BotHand): street, duel and driving. reaction_ticks + 0..reaction_spread_ticks after a stimulus begins (60 ticks a second); read_chance = the share of tells noticed at all; miss_chance = a decided press that does not come out; aim_error_deg = the widest error of an aim or a stick; below panic_below_hp of health the reaction is multiplied by panic_reaction_factor and panic_miss_add is added to miss_chance. perfect is the machine: use it as the ceiling, never as the player.",
+  "hands": {
+    "average": {
+      "aim_error_deg": 7,
+      "miss_chance": 0.08,
+      "panic_below_hp": 0.3,
+      "panic_miss_add": 0.12,
+      "panic_reaction_factor": 1.4,
+      "reaction_spread_ticks": 10,
+      "reaction_ticks": 16,
+      "read_chance": 0.7
+    },
+    "expert": {
+      "aim_error_deg": 3,
+      "miss_chance": 0.02,
+      "panic_below_hp": 0.15,
+      "panic_miss_add": 0.04,
+      "panic_reaction_factor": 1.15,
+      "reaction_spread_ticks": 5,
+      "reaction_ticks": 10,
+      "read_chance": 0.9
+    },
+    "novice": {
+      "aim_error_deg": 14,
+      "miss_chance": 0.2,
+      "panic_below_hp": 0.5,
+      "panic_miss_add": 0.2,
+      "panic_reaction_factor": 1.7,
+      "reaction_spread_ticks": 16,
+      "reaction_ticks": 26,
+      "read_chance": 0.4
+    },
+    "perfect": {
+      "aim_error_deg": 0,
+      "miss_chance": 0,
+      "panic_below_hp": 0,
+      "panic_miss_add": 0,
+      "panic_reaction_factor": 1,
+      "reaction_spread_ticks": 0,
+      "reaction_ticks": 0,
+      "read_chance": 1
+    }
+  },
+  "schema": "gtai.bot_hands/1"
+}

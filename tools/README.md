@@ -10,6 +10,7 @@ Run these from the root of your worktree. Exit codes are shared: `0` pass, `1` f
 | When you want to | Run |
 |---|---|
 | film or still a named shot (arena, street, quest 1, a chapter, a weapon) | `node tools/film/film.mjs <shot>` |
+| a clip of any scene from a late tick without paying for the pre-roll (no Movie Maker) | `node tools/film/take.mjs <scene> --out=<file.mp4> --unit=tick --from=<tick> --seconds=<s> -- <game flags>` |
 | film every signature death: weapons x victim kinds x directions, 32 and 64 px/m, a sheet per weapon | `node tools/film/kill_reel.mjs --out=<dir> --weapons=all` |
 | how long each death's aftermath stays on the street (body ~7 s, stains ~16 s): a measured curve per film | `node tools/film/kill_reel.mjs --out=<dir> --weapons=all --quick --after=600` |
 | show before and after at the same tick | `node tools/film/compare.mjs <shot> --a=<commit> --b=<commit>` |
@@ -134,6 +135,49 @@ a different subject position.
 asked for, a subject (`--subject=rivet|hostile|dead|id:<n>`) off screen at a still, or an `--on` event
 that never happened (`--on fire:3 never happened: 1 fire event(s) in 900 ticks`).
 Quest 1 has no numbers and no locked camera; a still that exists is all it can claim.
+
+## tools/film/take.mjs: the cheap standard take, and what a film costs (n39)
+
+A lane's take of gauntlet wave 6 was 18 minutes a side under Movie Maker (n39 impact). Measured where the
+time goes, the gauntlet with the average bot, 600 frames, 2026-12-13, the machine at about 70 %, startup
+(10.6 s) taken off:
+
+| how the frames are written | a frame | 600 frames | note |
+|---|---|---|---|
+| no film, window 1280x720 | 8 ms | 5 s | what the scene itself costs |
+| no film, window 1920x1080 | 20 ms | 12 s | |
+| `--write-movie x.avi` | 70 ms | 42 s | **`--resolution` is ignored under Movie Maker**: both "1280x720" and "1920x1080" wrote 1280x800, the project's size. A 1080p film needs the scene to size its window (`gauntlet_take.gd` does), and then costs about 2.2 times this |
+| `--write-movie x.ogv` (what a take over 4000 frames falls back to) | 76 to 95 ms | 46 to 57 s | Theora on the main thread |
+| `--write-movie x.png` | 340 ms | 204 s | and 1 GB on disk |
+| `--write-movie x.avi --fixed-fps 30` | 68 ms | 20 s for the same 10 s of play | half the frames; the sim still steps every tick (last tick 575 against 576) |
+| `tools/film/take.mjs` (below) | 20 ms | 12 s | no Movie Maker |
+
+So the 18 minutes were: 80 s of pre-roll written frame by frame (4909 of the 6400 frames), at 1080p, in
+Theora. The morning page shows 720p. **The standard take for a night is now:**
+
+```
+node tools/film/take.mjs gauntlet --out=<file.mp4> --unit=tick --from=4909 --seconds=25 -- --bot=average --waves=8 --seed=1 --n39=on
+# take: OK: 1500 frame(s), tick 4909 to 6362, 1280x720, in 182.4 s (pre-roll 96.7 s, the run 174.1 s, encode 7.8 s); <file.mp4> 26.5 MB
+node tools/film/take.mjs gauntlet --out=<file.mp4> --from=300 --frames=300 -- --bot=average --seed=1      # frames of the run, not ticks
+node tools/film/take.mjs arena --out=<file.mp4> --seconds=20 --res=960x540 --dry-run -- --boss=king --bot=boss
+```
+
+That wave-6 take is 3 minutes instead of 18. How: the scene runs as a child of `dev/frames/take.tscn` with
+the render loop OFF up to the window (the sim and every `_process` run, nothing is drawn), the last 30
+frames before it are drawn (`--settle`) so particles and trails are live, then each drawn frame is read back
+and saved as a JPEG on a worker thread, and ffmpeg writes H.264 at 60 fps. The JPEGs are deleted in the same
+step (`--keep-frames` keeps them). Checked on a gauntlet take from tick 1500: the 600 frames are identical,
+frame for frame, to the same take with every pre-roll frame drawn (`--settle=1500`; PSNR infinite): the
+blood and the bodies on the ground are all there. `--unit=tick` reads the first `World` in the tree, so
+`--from` is the number the game's own log prints ("wave 6 tick 4909"); the default unit is the run's frame.
+The game flags after `--` are checked against the scene's list and the registry before anything launches.
+
+It does not give you: audio; a 1:1 frame-to-tick mapping (a pick card that holds the sim still draws
+frames); the tick-exact stills and per-tick numbers of `film.mjs`, which stays the tool for a before | after
+at one tick. A scene that waits for a drawn frame during the pre-roll would hang until `--timeout`:
+`--settle=<from>` draws everything and still skips Movie Maker. When a Movie Maker file is what you need:
+AVI not OGV or PNG, `--fixed-fps 30` for half the frames, the project's own size unless the scene resizes,
+and never more pre-roll than the take needs.
 
 ## tools/film/kill_reel.mjs: every signature death, one command (n16)
 

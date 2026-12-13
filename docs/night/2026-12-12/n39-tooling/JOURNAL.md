@@ -355,3 +355,41 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   baseline. The dry run's debt line now says both cases.
 - `--steps=unit,scenarios --resume --dry-run` prints the two commands; not run here (the director runs them
   once on the real merge; a scratch tree has no DLLs or bake).
+
+## Cycle 6 (02:47 - 03:05): what a film costs, and a cheaper take
+
+- Measured (masters `43`): the gauntlet with the average bot, 600 frames, startup (10.6 s) taken off, the
+  machine at about 70 %. No film: 8 ms a frame at 1280x720, 20 ms at 1920x1080. `--write-movie` .avi 70 ms,
+  .ogv 76-95 ms, a .png sequence 340 ms and 1 GB. `--fixed-fps 30` halves the frames for the same play (last
+  tick 575 against 576). And a finding nobody had written down: **Movie Maker ignores `--resolution`**: both
+  the "720" and the "1080" case wrote 1280x800 files of the same size (a 1080p take exists only because
+  `gauntlet_take.gd` resizes the window itself).
+- So the impact lane's 18 minutes a side were 4909 frames of pre-roll written one by one, at 1080p, in Theora
+  (a take over 4000 frames falls back to .ogv).
+- Built `tools/film/take.mjs` + `project/dev/frames/take.tscn`: the scene as a child of a wrapper, the render
+  loop OFF until 30 frames before the window, each drawn frame of the window read back and saved as a JPEG on
+  a worker thread, ffmpeg to H.264. `--unit=tick --from=4909` is the game's own number (the first World in the
+  tree). First run worked: 300 frames in 21.2 s at a true 1280x720.
+- The check that matters: is a take with a skipped pre-roll the same film? Tick 1500, 600 frames, skipped
+  against every frame drawn (`--settle=1500`): **identical on all 600 frames** (ffmpeg psnr: inf; the stills
+  are the same bytes). Blood and bodies from the skipped part are on the ground.
+- **The lane's case: a 25 s take from tick 4909: 182 s** (pre-roll 96.7 s, the 1500 kept frames 77 s, encode
+  7.8 s) against 18 minutes. Looked at the frame at 12 s (masters `44`): wave 6, robots, a soul on cooldown,
+  the weapon wheel. The pre-roll is 19 ms a tick by then: the late waves' own `_process` cost, not drawing.
+- `film.mjs quest1` on the merged tree: PASS (the gfx lane's round-1 fix holds); the four other `-s` scripts
+  with the same line are fixed in 600380e48 and lint now refuses the next one.
+- My mistake: I started `run_unit --select=test_bot_hand` (40 s) while the film-cost run was still going in
+  the background: two Godot jobs of mine at once, against the machine rule. The governor held one back; the
+  avi rows of the table were measured before it, the ogv rows may carry a little of it.
+
+## Cycle 7 (02:55 - 03:10): one set of hands for the bots (item 6; 1-3 were done)
+
+- Read first: the gauntlet bot rolls `tells_read` and adds a fixed `reaction_ticks` (`test_player.json`:
+  30 / 16 / 8 ticks, 0.3 / 0.65 / 0.9), the boss bot's `--bot-human` reads 70 % and reacts 18 to 32 ticks
+  late with its own constants, the driving probes use a scripted stick. Nothing has a fumbled press or panic.
+- Offered, not wired (each bot belongs to a lane): `features/test_player/bot_hand.gd` (`BotHand`: `sees` /
+  `reacts` / `forget`, `presses`, `aim`, `stick`, `feel`) with `data/tables/bot_hands.json` (novice,
+  average, expert, and perfect for the machine) and its schema; 7 unit tests (read share, never before the
+  reaction time, the same seed replays, panic slows and fumbles, the error stays inside the row).
+  `project/dev/bots/README.md` says how the street, duel and driving bots would each call it. No existing
+  file reads it, so no digest can move.

@@ -1,0 +1,80 @@
+{
+  "$id": "gtai.bot_hands/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "hands": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "aim_error_deg": {
+            "maximum": 45,
+            "minimum": 0,
+            "type": "number"
+          },
+          "miss_chance": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "panic_below_hp": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "panic_miss_add": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "panic_reaction_factor": {
+            "maximum": 4,
+            "minimum": 1,
+            "type": "number"
+          },
+          "reaction_spread_ticks": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reaction_ticks": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "read_chance": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "aim_error_deg",
+          "miss_chance",
+          "panic_below_hp",
+          "panic_miss_add",
+          "panic_reaction_factor",
+          "reaction_spread_ticks",
+          "reaction_ticks",
+          "read_chance"
+        ],
+        "type": "object"
+      },
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.bot_hands/1"
+    }
+  },
+  "required": [
+    "doc",
+    "hands",
+    "schema"
+  ],
+  "type": "object"
+}
