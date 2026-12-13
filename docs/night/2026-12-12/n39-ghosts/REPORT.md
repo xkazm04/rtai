@@ -73,16 +73,25 @@ Round 1, on the lane's own 12 tick rule (all four souls, six waves, seeds 3 4 5,
 | guard mashed (4 up, 4 down), no roll | 1 in 235718 ticks | 0.015 | 1 | 1 |
 | guard held all run, no roll | 1 in 32116 ticks | 0.11 | 1 | 1 |
 
-FARM-FINAL (pending: the same arms on the single definition, plus `--guard-bot=timed`)
+Final, on the night's single definition (4 ticks; the same arms, `--souls-n39=on` alone, seeds
+3 4 5, plus the bot that parries on purpose):
 
-First numbers on the single definition (average bot, all four souls, seeds 3 4 5):
-`--n39=on --stance=on` 2 perfect defences in 11452 ticks (0.6 a minute); `--souls-n39=on` alone 6
-in 13870 (1.6 a minute); a bot that raises the guard 3 ticks before a round lands
-(`--guard-bot=timed`, under the umbrella) 12 in 8485 (5.1 a minute, 10 paid, 8 answers), and it
-reaches waves 3, 5, 3 where the shipped average bot reaches 5, 5, 3. Read: the mechanic now pays
-a truly timed parry and nothing else; the shipped bots raise 5 to 18 ticks early and almost
-never earn it; the bot that plays for it gets shot more. Not shown, in either round: that the
-mechanic makes a run go further.
+| arm | perfect defences | per minute | paid | answers | waves |
+|---|---|---|---|---|---|
+| average bot | 6 in 13870 ticks | 1.6 | 5 | 4 | 5, 5, 6 |
+| guard raised 3 ticks before a round lands (`--guard-bot=timed`) | 15 in 12180 ticks | 4.4 | 12 | 10 | 5, 6, 3 |
+| guard mashed (4 up, 4 down), no roll | 1 in 235718 ticks | 0.015 | 1 | 1 | 6, 5, 3 |
+| guard held all run, no roll | 0 in 32562 ticks | 0 | 0 | 0 | 4, 3, 4 |
+
+Read: mashing is 290 times rarer than playing for it and holding earns nothing; the shipped
+average bot (it raises the guard 10 ticks early) earns a third of what a timed guard does. The
+rivet lane has since added a whiff rule to the definition (a fresh raise that turns nothing
+doubles the wait); it is not in this branch and can only lower the mash arm further.
+Under the umbrella (`--n39=on --stance=on`, average bot, seeds 3-8) the souls' answer fires 3
+times in 23218 ticks (0.5 a minute): the shipped bot does not play for it.
+Not shown, in either round: that the mechanic makes a run go further. The timed bot reaches
+waves 5, 6, 3 against the average bot's 5, 5, 6: raising late is what a perfect parry asks and
+it is also where a bot gets shot.
 
 ## The souls next to the other nine lanes (`--n39=on --stance=on`)
 
@@ -160,7 +169,7 @@ Tried and replaced or reduced (both rounds):
 | Ohm's drop, kills per press | 3.7 | 3.9 | staged, two knots on one axis: 5 -> 7 |
 | Tonnage's drop, kills per press | 4.8 | 4.1 | 1 to 3 pins in 6 to 10 presses when the bot values a pin |
 | Dent's car, reel on the city block (10 cops, 3 riot cops, a pair) | blast 4.5 m on the first contact | - | blown early: 2.7 m, 9 of 12 down, 26 hp lost; fuse ridden: 6.75 m, 10 of 12 down, 37 hp lost |
-| average bot, all four souls, `--n39=on --stance=on`, waves | - | 2, 2, 2, 2 (seeds 3 4 5 6, before the bot's Ohm line) | 5, 5, 3 (seeds 3 4 5) |
+| average bot, all four souls, `--n39=on --stance=on`, waves (seeds 3-8) | - | 2, 2, 2, 2, 2, 2 with `--souls-n39=off` (the bot holds Ohm back and dies beside the pouncer) | 5, 5, 3, 3, 5, 6 |
 
 DUEL-TABLE (pending)
 

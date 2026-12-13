@@ -3,11 +3,11 @@ extends RefCounted
 ## n39 ghosts, round 2: Dent's one-press drop on a street that has cars. A live car his ram
 ## lane touches (its centre within reach_m of the lane: the lane's half-width and the car's own)
 ## goes up as his car bomb on the ram tick: the dent block's own blast (blast_radius_m,
-## blast_damage, weapon dent_blast: hostiles only, never Rivet) at the car, and the car is a
-## wreck. Parked cars are where a squad takes cover, so the men behind it are the ones it
-## takes: aim the lane ALONG a car, not at a man. One car per ram (the nearest to the lane).
-## Nothing on a stage without cars (the gauntlet parks them under --street-cars), nothing with
-## the lane's flag off. ghost_n39.json dent_car.
+## blast_damage, weapon dent_blast) at the car, on hostiles only: never Rivet, never a boss.
+## The car is a wreck. Parked cars are where a squad takes cover, so the men behind it are the
+## ones it takes: aim the lane ALONG a car, not at a man. One car per ram (the nearest to the
+## lane). Nothing on a stage without cars (the gauntlet parks them under --street-cars),
+## nothing with the lane's flag off. ghost_n39.json dent_car.
 
 ## Cars blown and the kills their blasts made (a run's count).
 var blasts: int = 0
@@ -51,6 +51,8 @@ func run(ghost: GhostDeploy, dent: DentStage) -> int:
 		var to: Vector2 = h.pos - car.pos
 		if not h.alive() or not h.exposed or to.length() > r + h.radius_m:
 			continue
+		if ghost.strike.is_boss(dump.stage_now, h):
+			continue  # a soul's new strikes never touch a boss
 		var dir: Vector2 = to.normalized() if to.length() > 0.01 else ghost.facing
 		arena.hit_dir = dir
 		arena.hit_at = h.pos

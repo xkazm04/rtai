@@ -33,8 +33,11 @@ func run(ghost: GhostDeploy) -> void:
 	if not dump.dread.enabled or ghost.form != HaulerStage.GHOST:
 		return
 	var arena: CombatArena = dump.stage_now.arena
-	last = under(ghost, ghost.spot)
+	last.clear()
 	last_tick = dump.stage_now.tick
-	for foe: Fighter in last:
+	for foe: Fighter in under(ghost, ghost.spot):
+		if arena.squad_ai == null or not arena.squad_ai.owns(foe):
+			continue  # nothing to hold a body the squad does not own with: no clamp either
 		DentLane.stagger(arena, foe, dump.dread.tuning.pin_hold_ticks)
+		last.append(foe)
 		pins += 1

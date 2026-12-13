@@ -91,7 +91,9 @@ func dodged(arena: CombatArena, invulnerable: bool) -> bool:
 			from_id = h.id
 			_roll_paid = true
 			return true
-	return false
+	from_id = SoulFoes.crossing(arena) if enabled else 0  # n39: a pounce, a canister's landing
+	_roll_paid = from_id != 0
+	return _roll_paid
 
 
 ## Pays one perfect defence: the refund, then the riding soul's answer (starts the gap).

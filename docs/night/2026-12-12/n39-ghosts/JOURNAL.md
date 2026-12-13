@@ -601,3 +601,110 @@ along the car, not at a man.
   the cars, and switching them on for every lane is not this lane's call (it changes the
   street's cover for the squad and the new foes). `--n39=on --stance=on --street-cars=on` ran
   three seeds with no script error (waves 5, 5, 3).
+
+Committed `b65f7a8a0` (03:39, lint 22/22) and `b770bcc33` (03:49).
+
+## R2 cycle 7 (03:40-04:00): looking at the duel hold, and what I saw was wrong
+
+Filmed Torque against the perfect-defender bot under `--n39=on` (`r2-duel-hold-torque.mp4`).
+First version reused the street answer's views: the riding soul's own body at the boss. The
+riding soul in the arena is Tonnage, and Tonnage is three times Rivet: for half a second his
+teal body covered the boss AND Rivet. In a duel the boss's body is what the player reads, so
+that is the one place a soul's body must not stand. Second look: the chain was drawn on
+`arena.boss`, which is the quest's boss, not the arena fight's (`BossFight.body`): no chain at
+all on the first take, then a 0.7 m ring at his waist (his hit circle; his drawn body is three
+times that). Now: no body in a duel; the riding soul leaves Rivet as a teal streak, and ten
+teal links close round at least 1.15 m of the boss, drawn over the rigs, shut while the clock
+stands, springing open after. On film it reads as "something teal has him" for 0.4 s; with the
+rivet and impact lanes' parry star and my paid ring on Rivet the perfect parry's tick itself
+is crowded (three effects on one tick), the half second after it is clean.
+
+The mote (`SoulRideView`): in the 2x crop it is there, a teal point with a short tail at
+Rivet's feet, gone after a paid parry. At 32 px/m it is small; I made it a third larger and
+left it. It moves, which is what makes a 9 px thing findable.
+
+Masters and `frames.json` rewritten best first for the whole night (16 round-2 entries on top,
+round 1's after them): the car bomb pair, Ohm's circuit pair, the fuse pair, the duel hold,
+round 1's answer and Kerf pairs, the umbrella wave, the pin pair.
+
+The other lanes at 03:55 (read from their branches, nothing merged): the rivet lane added a
+whiff rule to the single definition (a fresh raise that turns nothing doubles the wait) and one
+more hook line in `soul_answer.gd` (`PerfectStreet.duelling`: no street answer while a boss
+lives); `git merge-tree` says it still merges cleanly onto my file and it agrees with my rule
+(the hold comes first, a soul never strikes in a duel). The foes lane taught the shipped bot to
+roll a pounce, so the wave-2 death I found is being answered from their side too. Every symbol
+my lane reads in another lane's files (`BossDefenceOwn.earned/held`, `BossFight.t/body`,
+`NewFoeBrain.interrupt`, `SquadMind.stun_until`) still exists at that lane's head.
+
+Running since 03:50, one Godot at a time: the farm census on the single definition (average,
+timed, hold, mash; seeds 3 4 5), the umbrella with the souls off against on (seeds 3-8), then
+three more duel seeds (3 4 5) for the late-reading and the perfect defender on Torque and the
+King. No code of the lane is edited while it runs.
+
+Found by re-reading my own diff while it runs, to fix after it: `TonnagePin` counts and draws a
+pin on a body the squad does not own (the stagger does nothing there: a clamp on a free body);
+`DentCarBomb` does not skip a boss (a parked car beside a boss would be 6 damage of a soul's on
+him; the lane's rule is that a soul's new strikes never touch a boss).
+
+## The farm measurement on the single definition (03:50-04:05)
+
+All four souls owned, six waves, seeds 3 4 5, headless, `--souls-n39=on` alone (round 1's arms):
+| arm | perfect | per minute | paid | answers | waves |
+|---|---|---|---|---|---|
+| average bot | 6 in 13870 ticks | 1.6 | 5 | 4 | 5, 5, 6 |
+| `--guard-bot=timed` (guard 3 ticks before a round) | 15 in 12180 | 4.4 | 12 | 10 | 5, 6, 3 |
+| guard mashed 4 up / 4 down, no roll | 1 in 235718 | 0.015 | 1 | 1 | 6, 5, 3 |
+| guard held, no roll | 0 in 32562 | 0 | 0 | 0 | 4, 3, 4 |
+Mashing: the same single event as in round 1 (the guard forced down long enough by something
+else, then the pattern raising it as a round arrived). Holding: nothing at all now.
+
+The umbrella, souls off against on (`--n39=on --stance=on`, average bot, seeds 3-8): waves
+2, 2, 2, 2, 2, 2 with `--souls-n39=off` and 5, 5, 3, 3, 5, 6 with the lane on; 3 perfect
+defences in 23218 ticks. The difference in waves is the bot spending Ohm on the pouncer (that
+line is behind the lane's flag), not the answer mechanic.
+
+## More duel seeds (04:05-04:25) and what the hold is worth
+
+Five seeds each defender now (1-5), fight length in seconds (ticks / 60, Rivet's restarts
+included), souls on against off:
+| boss | bot | on | off |
+|---|---|---|---|
+| Torque | duel | 87.7 (5120, 3932, 6163, 6016, 5070 ticks) | 86.5 (4832, 4775, 6020, 5119, 5192) |
+| Torque | humanduel | 90.3 (5743, 5956, 5200, 5387, 4812) | 83.7 (5492, 4448, 5380, 5027, 4748) |
+| King | duel | 61.0 | 62.5 |
+| King | humanduel | 62.4 | 59.9 |
+| both | press | identical fights | identical fights |
+Holds a fight: about 10 on Torque, 5 on the King; each is 24 ticks of the boss standing in his
+recovery, so the hold itself puts about 4 s (Torque) and 2 s (the King) of boss recovery into
+the fight. The perfect defender ends level (+1.2 s, -1.5 s); the late reader ends 6.6 s and
+2.5 s later, slower on 4 of 5 Torque seeds. Reading: the bots do not use the longer window.
+They read the window from `BossDuelState.window_left`, which knows the boss's own hold and not
+mine, so they stop hitting when the boss's own window would have closed and then wait out my
+24 ticks. A person sees the chain and keeps hitting; a bot does not. So, by the bots: not a way
+to win without defending (proved), no gain for a defender (measured), a small cost in fight
+length. It stays because the owner's question is how it feels, and it is one row to turn off
+(`duel.hold_ticks` 0); if it does not feel like an opening by hand, cut it.
+
+## R2 cycle 8 (04:25-04:40): fixes from the re-read, a pounce rolled, the forms' rout
+
+- `TonnagePin` pins only a body the squad owns (no clamp on a body nothing can hold).
+- `DentCarBomb` skips a boss.
+- `SoulFoes.crossing`: a pouncer whose leap reaches Rivet on this tick (still coming at him,
+  nothing landed yet) and a lobber whose canister lands on him now are blows that cross him:
+  `SoulAnswer.dodged` asks it after rounds and swings, so a roll through either inside the
+  night's dodge window (the first 5 ticks of the roll's invulnerable frames) pays the souls,
+  and the answering soul strikes that pouncer or lobber. This was the item I had handed to the
+  rivet lane in cycle 1; their definition is about WHEN (the 5 ticks), which blows count is the
+  caller's list, and that list is in my file. First version counted the whole fly-past (10
+  ticks, the leap overshoots by 1.6 m): a roll begun after the pouncer had passed would have
+  paid. Now only while it is still coming and has not touched.
+- Humans run from a full form's strike too (`GhostPilot.drive`: watch before the four forms'
+  drives, react after): a slam of Tonnage's full form that kills a man sends the man beside
+  him running, as a drop does. It was round 1's "next" item 3; a mastered soul in a long
+  gauntlet run is where a player meets it.
+- `tests/integration/test_souls_n39_replay.gd`: all four souls dropped by a scripted pad in the
+  gauntlet street, twice with the flag on: the same world state hash; once with it off: another
+  hash and no rout. (No scenario runs the lane's flag on; this is the determinism check.) It
+  takes its InputMap actions out again, so it needs no line in the leak allowlist.
+- Smoke, windowed, 420 frames each, `--n39=on --stance=on --street-cars=on`, nobody at the
+  controls: quest 1, the prologue, survival, the gauntlet: SCRIPT ERROR 0 in all four.

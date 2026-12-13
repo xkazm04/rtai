@@ -77,6 +77,9 @@ func drive(
 		return move_by
 	powers.tick()
 	forms.tick()
+	var formed: bool = forms.settled() and forms.current() != GhostForms.BASE
+	if formed:
+		deploy.dump.dread.watch(stage.arena)  # n39: humans run from a full form's strike too
 	var tonnage: bool = settled_in(HaulerStage.GHOST)
 	move_by = hauler.drive(stage, false, press and tonnage, move_by)
 	var in_dent: bool = settled_in(DentStage.GHOST)
@@ -93,6 +96,8 @@ func drive(
 		move_by = Vector2.ZERO  # he rides the car (DentStage puts him on its roof)
 	move_by = kerf.drive(stage, false, press and settled_in(KerfStage.GHOST), c.aim, move_by)
 	ohm.drive(stage, false, press and settled_in(OhmStage.GHOST), c.aim)
+	if formed:
+		deploy.dump.dread.react(deploy, stage.arena.rivet.pos, [] as Array[Fighter])
 	var walk: float = stage.arena.tuning.rivet["walk_mps"]
 	return move_by * _move_k(walk)
 
