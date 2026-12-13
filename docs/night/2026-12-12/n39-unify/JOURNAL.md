@@ -413,3 +413,30 @@ the perfect defender takes 19 a fight, the person-like one 139, the presser dies
 The floor itself is good to the person on Torque: `humanduel` under the stack 72.2 s, 1.0 death and
 139 hp a fight (four seeds) against the lane's 68.7 s, 2.0 deaths and 252 hp (two seeds): after a
 parried jab there is 0.6 s before the next blow of the phrase instead of 0.25.
+
+## Cycle 5 (03:00-): the `--n39=on` column, and the first real clash
+
+King under `--n39=on` (seeds 1-2) against the stack alone: `duel` 61.9 s / 1 death / 118 taken and
+69.9 s / 2 deaths / 242 against 51.5 / 0 / 5 and 48.7 / 0 / 54; `humanduel` 76.6 s / 2 / 254 and 82.5 s
+/ 3 / 359 against 48.6 / 0 / 68 and 60.0 / 1 / 150. The perfect defender DIES under the umbrella, parries
+6-7 blows instead of 10-11 and is braced 4-8 times a fight instead of never.
+Cause, read in the code (not a guess): the rivet lane's sim half of `--rivet-feel` (64db134a9): "a melee
+press under the raised guard starts the swing; the guard gives way and comes back on a new guard
+press". The duel bot presses melee every 4th tick whatever it does, also on the ticks it holds the
+guard for a parry (`BossBot._read`: the melee bit, then `|=` the guard bit). On the base that press was
+lost; under `--rivet-feel` it throws the guard away two ticks before the blow lands. A person who
+means to parry does not mash attack under the guard, so this is the bot, not the game: the bot drops
+its melee press on a tick it guards, only when the rivet lane's rule is on (`RivetBeats.strikes()`), so
+the lane and stack columns keep their fights tick for tick. The `press`, `hug`, `humanhug` and `kite`
+bots never guard: their n39 cells of the running queue stand; `duel` and `humanduel` are re-run.
+
+Before the fix the clash was on all five (seeds 1-2, `--n39=on`): the perfect defender died on King
+(3 deaths in two fights), Servo (1), Krump (2) and Torque (4, 76 and 80 s); the person-like defender
+needed 122 and 126 s on Torque with 9 deaths. After it (04:05, the same seeds) `--n39=on` plays the
+stack's own fights: King 51.5 / 48.7 s, Servo 48.5 / 50.5, Torque 59.7 / 60.4, Krump 48.3 / 69.3 with
+no death, `humanduel` to the same digits; only Kronk differs a little (56.0 and 51.0 s against 50.1
+and 51.0; `humanduel` 53.7 s / 170 taken on seed 2 against 56.3 / 148). The canary (`king` stack
+`duel` seed 1) is unchanged by the bot edit: 51.5 s, 5 hp. The four exploit styles gave the same cells
+under `--n39=on` as under the stack alone before and after (they never guard).
+For the owner's hands this means: under `--n39=on` a press of attack while the guard is held is a
+swing and the guard is gone until guard is pressed again. Parry first, then swing.

@@ -134,8 +134,8 @@ func _read(f: BossFight, aim: Vector2, tick: int) -> Vector2:
 		return r.pos.direction_to(f.body.pos)
 	if _style != null:
 		_guard = (1 << actions.bit(&"melee")) if _style.swings(f, r.pos, tick) else 0
-		if _style.guards(f, DuelParry.on(stage.arena)):
-			_guard |= 1 << actions.bit(&"guard")
+		if _style.guards(f, DuelParry.on(stage.arena)):  # n39: no swing out of a guard he means
+			_guard = (0 if RivetBeats.strikes() else _guard) | 1 << actions.bit(&"guard")
 			return r.pos.direction_to(f.body.pos)
 	if _human == null:
 		return aim
