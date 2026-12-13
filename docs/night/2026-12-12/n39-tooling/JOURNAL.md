@@ -583,3 +583,12 @@ were cut off with the session at about 04:50.
   reports; masters `51`; the director told at once.
 - 16:01 - 16:03 page draft rebuilt from the final masters and reports: 10 cards, 53 calls, 21 clips, 6 stills,
   27.3 MB of 40, 0 outside requests.
+
+## Close (16:40)
+
+- `node tools/lint/lint.mjs`: all 23 checks pass. `run_unit.mjs --changed=main`: 7032 passed, 0 failed, 2 skipped
+  (main predates the night, so `--changed=main` reaches nearly the whole suite). `run_scenarios.mjs --changed=main`:
+  63 passed. No file a replay hashes changed on this branch; no digest moved.
+- Page draft refreshed after the final report (no re-encode): 10 cards, 53 calls, 21 clips, 6 stills, 27.3 MB.
+- Temp: my smoke snapshot reaped by the snapshot tool's own reaper; no rehearsal worktree or branch left; nothing
+  of mine running. Masters `49`-`51` added, `frames.json` best first (the final smoke on top).
