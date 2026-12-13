@@ -860,3 +860,13 @@ none in some segments) and the fights in the road: the car bomb needs a player w
 fight to a car on purpose, and the bot does not. Not this lane's to change: more cars is the
 vehicles lane's `street_cars` table, men holding a car as cover is the squad's. No game change;
 it goes to the report as a finding with the numbers.
+
+## R4 close
+
+- Lint: 23 of 23.
+- `run_unit --changed=int-n39`: 7362 passed, 0 failed, 2 skipped. FULL, because the diff reaches
+  the `LaunchArgs` autoload. The governor held it for a while: the machine was at 93-99 % CPU
+  and 93-99 GB of RAM from the other lanes.
+- `run_scenarios --changed=int-n39`, flags off: 71 of 71, no digest moved.
+- The REPORT has a `## Round 4` section; `frames.json` has the round-4 takes on top. Raw takes in
+  `build/n39/r4` deleted. Nothing of mine is running.

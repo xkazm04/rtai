@@ -6,9 +6,102 @@ One report for the whole night: round 1 (2026-12-12 21:58 to 01:15, base `a333ec
 default, on under `--n39=on`, an explicit `--souls-n39=off` wins). Nobody has played any of this
 by hand: every claim below is a bot run, a staged take or a unit test, and says which.
 
-Status: closed in round 3. All five round-2 items were already landed when round 2 was cut
+Status: round 4 (the owner's verdict) worked and closed; its section comes first below. Round 3: closed. All five round-2 items were already landed when round 2 was cut
 off (the journal shows each); round 3 committed the report and journal that session left,
 filmed the area once more under the umbrella, found no lane clash, and ran the close.
+
+## Round 4
+
+Round 4 (2026-12-13, from 18:10) was a fresh Opus session working the owner's verdict. Every
+recommended call was approved. Branch `n39-ghosts` on int-n39 `79fecb14a`. As in every round,
+nobody has played this by hand.
+
+**1. Ohm's teal bands are fixed (a base bug).** Before: on every Ohm drop after the first, five
+inked teal bands ran from off-screen into him while he faded in, about 25 m long, over Rivet,
+for about half a second. This happened with all flags off too. Cause, found with a probe in
+the base: during the next drop's 18-tick charge, `GhostDeployStrike.release_tick` still names
+the last release. `GhostDeployEffects._draw` only checked that the cached hits landed on that
+tick, so it redrew the last drop's bolts from the new Ohm to the old victims (x 2534 px to
+1620-1730 px). Ohm's bolt keeps a faint floor, multiplied by his body's alpha, so the bands
+faded in with him. Kerf's and Dent's marks had the same stale draw, but they had already faded
+at that age, so nobody saw them. After: `GhostDeployEffects.shows_hits` draws only the hits of
+this deploy's own release. The fix is unconditional: view only, no sim, no digest (DECISION
+line). Filmed at the same tick: the bands are gone and the discharge is unchanged
+(`r4-ohm-bands-before-after.mp4`). Commit `899a3c16d`.
+
+**2. The street cars are parked under the umbrella.** I ran and filmed one run: seed 3, all
+four souls, `--n39=on --stance=on --warm-kills=on --street-cars=on`. SCRIPT ERROR 0. The bot
+reaches wave 5, the same as without the cars. The sedan and the taxi read as inked parked cars
+at the curbs, at Rivet's scale. The squad takes cover at them, and the souls play over them
+with no clash (`r4-umbrella-street-cars.mp4`). So `--n39=on` now implies `--street-cars=on`. An
+explicit `--street-cars=off` wins, and `--duel-stack` alone parks no cars. Smoke, windowed, 420
+frames, under the umbrella: quest 1, the prologue, survival and the gauntlet all ran with SCRIPT
+ERROR 0. Each printed the two exit-time leak notices the base gauntlet prints too.
+- **Seam:** the hook first went into `DuelStack.imply`, as the brief said. The commit hook
+  reported a conflict with `n39-unify`, which rewrote `imply` this round (its `UMBRELLA_SIDE`
+  list turns the stance book on under the umbrella). So the rule moved off their lines, into a
+  new souls file `SoulsStreetCars.imply`, called by one line in `LaunchArgs.parse` right after
+  `DuelStack.imply`. The director can later fold `--street-cars` into unify's `UMBRELLA_SIDE`
+  and drop that line. Commits `864040f62`, `4314cb95f`.
+- **Digest note:** the cars sit behind the umbrella only. With flags off nothing changes.
+
+**3. A parry that pays now shows one teal ring.** Before: on the paid tick the souls drew two
+rings next to the impact lane's flare and the rivet lane's deflect. One was `SoulAnswerView`'s
+ring closing onto Rivet ("the souls paid"). The other was `SoulReadyView`'s ring opening out
+("a soul is back"), set off by the payment's own refund. After: the closing ring stays.
+`SoulReadyView` ignores a soul that came back through that refund (`by_refund`). A cooldown that
+runs out on its own still opens its ring. Filmed: street, seed 3, `--n39=on`, timed guard bot,
+the paid parry at tick 3013 whose refund brings a soul back. The frames differ only by that
+inner ring (`r4-one-ring-before-after.mp4`). Commit `f52b641b5`.
+
+**4. Kept as approved, unchanged:** the one definition of "perfect" (4 ticks), Tonnage's circle,
+Ohm's line, the hold in a duel, and the rule that the last soul to strike answers.
+
+**5. Next weakness worked: Dent's car bomb in real waves (measured, no game change).** With the
+cars now parked, Dent alone on seeds 3, 4 and 5 blew 0 cars in 44 presses (round 2: 1 in 21).
+The bot already values a car on its lane, so I checked the street instead. The soul log now
+records the nearest car at every press (`SoulTakeLog._cars`, dev). Over 27 presses on seeds 3
+and 4:
+- a car was within Dent's 8 m reach on 7 presses, and nobody stood beside it any of those times;
+- bodies stood within the 4.5 m blast of a car on 2 presses, and both times that car was 11.4 m
+  away.
+
+The cars sit at the curbs, two to a segment (none in some segments), and the fights happen in
+the road. The car bomb needs a player who takes the fight to a car on purpose. Changing that is
+for the vehicles lane (more cars in `street_cars`) or the squad lane (men holding a car as
+cover), not this lane. The extra dev log lines were accepted in the debt ledger. Commit
+`26f9969f5`.
+
+The cut list stays a list (not approved to cut).
+
+**Shared edits (round 4):**
+- `project/boot/launch_args.gd`: one line, `SoulsStreetCars.imply(args, _values)`, after
+  `DuelStack.imply` (the umbrella parks the cars).
+- `project/features/bosses/duel_stack.gd`: touched in `864040f62` and restored to int-n39 in
+  `4314cb95f`, so it is unchanged against int-n39.
+- `tools/debt/accepted.jsonl`: one line for the lane's dev log.
+- `docs/decisions.md`: three DECISION lines.
+
+**Gates at the close (on `26f9969f5`):**
+- `node tools/lint/lint.mjs`: all 23 checks pass.
+- `node tools/tests/run_unit.mjs --changed=int-n39`: 7362 passed, 0 failed, 2 skipped. The diff
+  reaches the `LaunchArgs` autoload, so the map ran the whole suite.
+- `node tools/tests/run_scenarios.mjs --changed=int-n39`, flags off: 71 of 71 passed (also FULL,
+  for the same reason). No digest moved.
+
+**Still weak:**
+- Dent's car bomb needs a fight at a car (numbers above). In a bot run it is still Dent's round 1
+  drop.
+- The three aimed rules (Ohm's line, Tonnage's pin, Dent's car) are still unfound by the wave
+  bot. Whether a person finds them is unmeasured.
+- The pay from a perfect defence is still rare at 4 ticks (kept as approved: play first).
+- Tonnage is still a button with a big circle (kept as approved).
+
+**Takes (in `C:\Users\kazda\kiro\gtai-masters\n39\ghosts\`, top of `frames.json`):**
+- `r4-ohm-bands-before-after.mp4`
+- `r4-one-ring-before-after.mp4`
+- `r4-umbrella-street-cars.mp4`
+- stills `r4-ohm-bands-stills.png`, `r4-one-ring-stills.png`, `r4-umbrella-street-cars.png`
 
 ## Design note in three lines
 
@@ -314,10 +407,11 @@ Stills: `r2-dent-carbomb-stills.png`, `r2-ohm-circuit-stills.png`, `r2-dent-fuse
 
 ## Where it is still mediocre
 
-- Ohm's drop arrives with a 25 m bundle of teal bands across the screen and over Rivet (base,
-  n31; not from this lane, drawing node not found).
+- (Fixed in round 4: Ohm's 25 m teal bands were the last drop's bolts redrawn during the next
+  drop's charge; see Round 4.)
 
-- Dent in the gauntlet as launched by `--n39=on`: no cars, so the drop is round 1's.
+- Dent in the gauntlet: since round 4 the umbrella parks the cars, but no body stands by a car
+  in his reach in the bot's waves (2 of 27 presses had bodies by a car, both 11.4 m off).
 - The three aimed rules (Ohm's line, Tonnage's pin, Dent's car) pay in staged takes and the wave
   bot finds none of them by itself: 0 line hits in 26 presses, 1 car in 21, 1 to 3 pins in 6 to
   10. Whether a person finds them is unmeasured.
@@ -329,8 +423,7 @@ Stills: `r2-dent-carbomb-stills.png`, `r2-ohm-circuit-stills.png`, `r2-dent-fuse
 
 ## What I would do next
 
-0. Find what draws Ohm's arrival bands (base n31) and cut them to his body's length: on a
-   second drop they cover Rivet for half a second.
+0. (Done in round 4: Ohm's bands.)
 
 1. Play it by hand for an hour: the 4 tick window with souls owned, Ohm between two groups, the
    fuse on a street with machines, Dent's ram along a parked car.
