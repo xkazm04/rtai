@@ -60,6 +60,14 @@ static func held(guard: PlayerGuard, wielding: bool) -> bool:
 	return RivetBeats.on() and wielding and guard.up() and not guard.broken()
 
 
+## The arena's rig feed: his drawn claw strike is still running though the sim's swing ended
+## (a finisher cuts its swing short, StanceFinish.step), so the claw keeps the stage and the gun
+## stays stowed. Filmed (round 4, gauntlet seed 5): between two chained finishers the gun's aim
+## cell came back for 15 frames.
+static func claw_clip(rig: CutRig, wielding: bool) -> bool:
+	return RivetBeats.on() and rig != null and not wielding and rig.clips.strike_t >= 0.0
+
+
 ## A blade is in his hand (its held part rides the guard rows' pincer: the counter stance's
 ## crouch takes it too). A blade is a weapon with a drawn wind-up strip (RivetWindup).
 static func blade_out(rig: CutRig) -> bool:

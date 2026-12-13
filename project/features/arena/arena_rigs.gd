@@ -279,6 +279,7 @@ func _rivet_clips(f: RigFeed) -> void:
 			f.clip_arg[0] = RigInput.pack_strike(THROW.x, THROW.y, THROW.z, BodyPlan.L)
 	_shots_seen = gun.shots_fired if gun != null else 0
 	var claws: bool = (pilot.melee.busy() and not pilot.wielding()) or pilot.shock.busy()
+	claws = claws or RivetGuardProp.claw_clip(rigs.rig_for(stage.arena.rivet.id), pilot.wielding())
 	if claws or pilot.motion.phase == PlayerMotion.Phase.ROLL or not _gun_shown(pilot):
 		f.flags[0] = 0
 

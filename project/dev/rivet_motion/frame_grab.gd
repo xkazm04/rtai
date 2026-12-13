@@ -3,7 +3,7 @@ extends Node
 ## per frame is not, and ffmpeg turns the run into an mp4). The scene runs as always, with its own
 ## flags after `--`; this node only reads the viewport. Environment:
 ##   GTAI_GRAB_SCENE=<res:// scene>   the scene to run (the gauntlet, the arena, ...)
-##   GTAI_GRAB_OUT=<abs dir>          f<frame>.png go there
+##   GTAI_GRAB_OUT=<abs dir>          f<frame>.png go there (unset: no pngs, the cell log only)
 ##   GTAI_GRAB_FRAMES=<a-b>           the frames to save (--fixed-fps 60: one frame = one tick)
 ##   GTAI_GRAB_EVERY=<n>              save every nth frame of the range (default 1)
 ##   GTAI_GRAB_CELLS=1                log the sheet, cell and drawn scale of every Rivet card on
@@ -100,10 +100,12 @@ func _axis(neg: StringName, pos: StringName, v: float) -> void:
 
 
 func _drawn() -> void:
-	if out_dir == "" or _frame < _from or _frame > _to or (_frame - _from) % _every != 0:
+	if _frame < _from or _frame > _to or (_frame - _from) % _every != 0:
 		return
 	if OS.get_environment("GTAI_GRAB_CELLS") != "":
 		_cells()
+	if out_dir == "":  # the cell log alone (a whole wave, no pngs)
+		return
 	var image: Image = get_viewport().get_texture().get_image()
 	var err: Error = image.save_png(out_dir.path_join("f%05d.png" % _frame))
 	if err != OK:

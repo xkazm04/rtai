@@ -103,3 +103,15 @@ func test_a_blade_is_a_weapon_with_a_drawn_wind_up() -> void:
 	rig.set_meta(RivetFrames.WEAPON, "katana")
 	rig.gun_out = false
 	assert_false(RivetGuardProp.blade_out(rig), "nothing in hand")
+
+
+func test_a_claw_strike_still_drawn_keeps_the_gun_stowed() -> void:
+	var rig: CutRig = autofree(CutRig.new())
+	rig.clips.strike_t = 0.3  # a finisher's cut ended the sim's swing; his drawn swing runs on
+	assert_true(RivetGuardProp.claw_clip(rig, false))
+	assert_false(RivetGuardProp.claw_clip(rig, true), "a blade's swing is the blade's")
+	rig.clips.strike_t = -1.0
+	assert_false(RivetGuardProp.claw_clip(rig, false), "the clip is over: the gun comes back")
+	rig.clips.strike_t = 0.3
+	LaunchArgs.parse([])
+	assert_false(RivetGuardProp.claw_clip(rig, false), "flag off: the base")

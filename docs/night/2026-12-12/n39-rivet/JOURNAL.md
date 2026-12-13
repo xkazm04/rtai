@@ -668,3 +668,23 @@ scale factor; 5. `--n39=on` now implies `--stance=on`: a gauntlet wave under the
   crouch row now carries the blade raised in the pincer (cycle 2's prop). Re-filmed: crouched,
   collar lit, blade up, then the hit on his katana cell.
 - Masters: `r4_counter_stance_and_hit_street.mp4`, `r4_counter_stance_and_hit_cells.png`.
+
+## R4 cycle 4 (19:35 - 20:15): the claw chain after a finisher
+
+- Real waves, no staging: the gauntlet, `--bot=average --bot-style=duel`, `--n39=on --stance=on
+  --warm-kills=on`, the frame grabber logging every frame's cell without pngs (new: no
+  `GTAI_GRAB_OUT` = the cell log alone) plus, for the hunt only, the combo's hit, tick and
+  finisher state. Seed 3, three waves: no finisher (two perfect parries, one answer whose hang
+  held its strike cell into his run: clean). Seed 5, five waves: six finishers, two chains.
+- Cause, in the log: a finisher cuts its swing short (`StanceFinish.step`: tick_in 12 -> 25, the
+  combo ends the next tick) while his drawn claw clip runs on. Bare-handed that is fine (the
+  strike cell holds until the next finisher, f1007-1014). With a gun carried the combo's end gives
+  the gun back (`ArenaRigs`: claws only while the melee is busy), and the card showed the gloria's
+  aim cell for 15 frames between two claw finishers (f4974-4988).
+- Fix (`RivetGuardProp.claw_clip`, one hook line in `arena_rigs.gd`): under the flag the claw keeps
+  the stage while his drawn claw strike runs. Same seed again: the follow-through holds to f4980,
+  he runs to the next foe with the gun out, the next finisher at f4989. The general seam (after an
+  ordinary claw swing he shows his idle cell during the sim's recovery) is n33 04h's reel-in, the
+  drawing following the sim: left as decided.
+- Brief item 4's second half (the guard sheet's own scale factor) went in cycle 1.
+- Master: `r4_finisher_chain_cells.png` (after; the before is the cell log above).
