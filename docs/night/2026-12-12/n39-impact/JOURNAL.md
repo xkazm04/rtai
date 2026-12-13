@@ -432,3 +432,17 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
 - `merge-tree` at 04:38: a conflict with the foes lane in `audio_cues.json` (both appended at the table's
   end). My two wreck cues moved up beside the layer's other cues; all nine pairwise merges are clean at
   `2b266d3bc`, and the merged cue table parses with 92 unique ids.
+
+## Cycle 18 (04:41-05:00): a boss coming back in his next phase
+
+- On the long Torque film his change from cold to running hot (tick 1728, a second of his own animation,
+  the new phase begins at 1799) carried nothing of mine but a plain claw spray. The fight keeps no
+  arena-level event for it (`BossFight.phase_changed` is heard by `BossHook`, 299 lines: a hook line there
+  put it at the 300 hard stop and moved the debt ratchet, reverted). One hook line in `BossStance.enrol`
+  instead (`ImpactFlag.watch_phases(arena, f)`: with the pass on the layer listens and notes the phase on
+  the arena as a meta).
+- First version: a 7-tick held frame with focus lines when the new phase begins. On film that is a stop the
+  player did not cause (his last hit was 71 ticks earlier). Now `boss_phase` is a burst only: a flare on his
+  chest as he starts up again, 28 sparks all round, a ring, six plates; no hold, no camera, no lines, no
+  cue. The film I looked at (ticks 1798-1836) is the held version; the kept one differs by the hold and the
+  lines only and is unit-tested, not refilmed.

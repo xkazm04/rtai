@@ -27,6 +27,7 @@ var _blades: Array[StringName] = MeleeTable.weapon_ids()
 ## Null with --stance off.
 static func enrol(arena: CombatArena, f: BossFight) -> BossStance:
 	BossDefence.enrol(arena, f)
+	ImpactFlag.watch_phases(arena, f)  # n39 impact (--impact): its burst as a phase begins
 	if arena.duel == null or arena.duel.stance == null:
 		return null
 	var s: BossStance = BossStance.new()

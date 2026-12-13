@@ -5,6 +5,7 @@ extends RefCounted
 
 const FLAG: String = "--impact"
 const UMBRELLA: String = "--n39"
+const PHASE_KEY: StringName = &"impact_boss_phase"
 
 static var mode: StringName = &""  # tests: &"on" / &"off" overrides the flags
 
@@ -22,3 +23,26 @@ static func on() -> bool:
 ## own answer (ImpactFx: the flare, the sparks, the held frame) is what the player sees.
 static func small_star() -> bool:
 	return on()
+
+
+## The layer hears a boss change phase (BossStance.enrol calls this at the boss's mount; the
+## fight has no arena-level event for it): the phase index and the tick go on the arena as a
+## meta. Nothing with the pass off. View side: a meta is not sim state, and the listener only
+## writes it.
+static func watch_phases(arena: CombatArena, fight: BossFight) -> void:
+	if arena == null or fight == null or not on():
+		return
+	@warning_ignore("return_value_discarded")
+	fight.phase_changed.connect(func(index: int, _id: StringName) -> void: phase(arena, index))
+
+
+## A boss entered phase `index` (0 = the phase a fight opens in: no beat).
+static func phase(arena: CombatArena, index: int) -> void:
+	if arena != null and index > 0 and on():
+		arena.set_meta(PHASE_KEY, Vector2i(index, arena.tick))
+
+
+## The last phase change noted on `arena` as (index, tick); (0, 0) when there is none.
+static func phase_of(arena: CombatArena) -> Vector2i:
+	var noted: Vector2i = arena.get_meta(PHASE_KEY, Vector2i.ZERO)
+	return noted

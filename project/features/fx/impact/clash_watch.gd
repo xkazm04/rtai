@@ -17,6 +17,8 @@ const PERFECT: StringName = &"perfect"
 ## A perfect parry of a street enemy: the same answer sized and budgeted for a crowd.
 const PERFECT_STREET: StringName = &"perfect_street"
 const ANSWER: StringName = &"answer"
+## A boss comes back in his next phase (ImpactFlag.watch_phases): he sheds plating and sparks.
+const BOSS_PHASE: StringName = &"boss_phase"
 const SLIP: StringName = &"slip"
 const RIPOSTE: StringName = &"riposte"
 const OPENING: StringName = &"opening"
@@ -32,6 +34,7 @@ var _tally: StanceTally = null
 ## The opening came from a perfect answer and its first hit has not landed yet (answers()).
 var _owed: bool = false
 var _counter_seen: int = PerfectRead.NEVER
+var _phase_seen: int = 0
 var _earned_seen: int = -1000000
 ## The foe whose blow was last parried (StanceTally.parried comes before Duel.parried).
 var _parried: Fighter = null
@@ -61,6 +64,7 @@ func bind() -> void:
 		tally.broke.connect(_on_broke)
 		tally.finished.connect(_on_finished)
 		@warning_ignore_restore("return_value_discarded")
+	_phase()
 	if PerfectRead.own_answer(arena):
 		if _fresh_earn():
 			_slipped()  # a perfect roll the boss answers himself: no signal, the date moved
@@ -105,6 +109,15 @@ func answers(foe: Fighter) -> bool:
 		return false
 	_owed = false
 	return true
+
+
+## A boss changed phase since the last look: one burst on his chest.
+func _phase() -> void:
+	var noted: Vector2i = ImpactFlag.phase_of(arena)
+	var foe: Fighter = ClashKind.boss_of(arena) if noted.x > _phase_seen else null
+	_phase_seen = maxi(_phase_seen, noted.x)
+	if foe != null:
+		clashed.emit(BOSS_PHASE, ClashKind.chest(foe), arena.rivet.pos.direction_to(foe.pos))
 
 
 ## The duel booked Rivet's counter (PerfectRead.counter_at moved): the answer lands on that tick,

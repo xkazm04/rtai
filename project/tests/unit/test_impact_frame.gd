@@ -133,3 +133,24 @@ func test_resting_plating_lies_under_the_bodies() -> void:
 	assert_false(fx.ground.z_as_relative)
 	assert_lt(fx.ground.z_index, RenderLayers.z(&"actors"))
 	assert_eq(fx.table.rows[ClashWatch.PERFECT].chips, 0, "a parry strikes no plating off")
+
+
+func test_a_boss_coming_back_in_his_next_phase_sheds_sparks_once() -> void:
+	var arena: CombatArena = _arena()
+	var clock: SimClock = SimClock.new()
+	var fx: ImpactFx = _fx(arena, clock)
+	var boss: Fighter = arena.spawn_guard(arena.rivet.pos + Vector2(2.0, 0.0))
+	boss.kind = Fighter.Kind.BOSS
+	boss.brain_owned = true
+	ImpactFlag.phase(arena, 0)  # the phase the fight opens in: nothing
+	fx.watch.bind()
+	assert_eq(fx.bursts.size(), 0)
+	arena.tick = 300
+	ImpactFlag.phase(arena, 1)
+	fx.watch.bind()
+	fx.watch.bind()
+	assert_eq(fx.answered[ClashWatch.BOSS_PHASE], 1, "once")
+	assert_eq(clock.held(), 0.0, "not Rivet's contact: nothing holds")
+	ImpactFlag.mode = &"off"
+	ImpactFlag.phase(arena, 2)
+	assert_eq(ImpactFlag.phase_of(arena).x, 1, "nothing is noted with the pass off")

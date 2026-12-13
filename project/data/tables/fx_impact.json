@@ -98,6 +98,33 @@
       "stop_gap_ticks": 0,
       "stop_ticks": 12
     },
+    "boss_phase": {
+      "base_cues": [],
+      "chip_reach_m": 2.8,
+      "chip_size_k": 1.2,
+      "chip_stay_ticks": 900,
+      "chips": 6,
+      "cue_delay_ticks": [],
+      "cues": [],
+      "doc": "A boss comes back in his next phase (BossFight.phase_changed, heard through ImpactFlag.watch_phases): he sheds plating and sparks as he starts up again: a flare on his chest, sparks all round, a ring, six plates that lie 15 s. It is not a contact of Rivet's (the change runs for a second after the hit that broke the phase), so no held frame, no camera, no focus lines, no cue. Two or three times a fight.",
+      "far_m": 0,
+      "feel_class": "",
+      "flash_m": 1.2,
+      "flash_ticks": 6,
+      "id": "boss_phase",
+      "lift_m": 1,
+      "lines": 0,
+      "lines_ticks": 0,
+      "ring_arc_deg": 360,
+      "ring_m": 3,
+      "ring_ticks": 14,
+      "spark_cone_deg": 340,
+      "spark_reach_m": 3.6,
+      "spark_ticks": 22,
+      "sparks": 28,
+      "stop_gap_ticks": 0,
+      "stop_ticks": 0
+    },
     "break_boss": {
       "base_cues": [
         "stance_break"
