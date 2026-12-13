@@ -1,7 +1,7 @@
-# n39 gfx: REPORT (the whole night: rounds 1, 2 and 3)
+# n39 gfx: REPORT (the whole night: rounds 1, 2 and 3; round 4 at the end)
 
 The city's look sits behind `--look-n39=on` (also on under `--n39=on`; an explicit `--look-n39=off`
-wins), render only. The sky is a separate opt-in, `--sky-n39=day|dusk|rain`, never switched by `--n39`.
+wins), render only. **Since round 4 it is the default by day** (see `## Round 4`). The sky is a separate opt-in, `--sky-n39=day|dusk|rain`, never switched by `--n39`.
 Nobody has played any of this by hand; everything below is from filmed takes and stills I looked at.
 Round 3 (Opus, finish) found the round-2 list done except the last cut-off step (lit windows in the
 baked city), finished that, and re-ran the frame-time table; items marked **R3** below are its work.
@@ -251,3 +251,121 @@ By day the gain of round 2 is modest: shadows under cover, a cooler road, a fan 
 a second long. The frames that changed most are dusk and rain, and those are opt-in. The scenery
 (facades, roofs) is still the heaviest tone on the page. The dusk street has dark blocks by
 design, and nobody has fought in one by hand.
+
+## Round 4
+
+The owner approved every recommended call. Round 4 (Claude Opus 5.5) did the four approved actions, then the
+facade and roof weakness. Nobody has played any of it by hand: what follows comes from filmed takes and
+measured frames.
+
+### Per approved action
+
+1. **The look is now the default by day** (`76535a618`, goldens `49ed6c1fd`). `look_n39` is an arm, default on;
+   `--look-n39=off` gives the before and beats `--n39=on`. The frame-time run (`ab.mjs`, 3 ABBA pairs,
+   `build/evidence/perf/n39r4b`, 4090, d3d12, fixed 60): GPU **+0.046 ms at 32 px/m** (0.337 -> 0.383) and
+   **+0.054 ms at 48 px/m** (0.217 -> 0.271), the same as rounds 2 and 3. The machine was busy the whole time
+   (cpu 31-97 %, 10 of 12 runs CONTENDED). The p50 at 48 px/m read +0.3 to +0.6 ms in every pair, but the
+   rig script, blood and spawn costs (none of which the look touches) rose by the same 13-26 %. Using rig ms
+   as the control, frame/rig look:base comes out at **0.96 (32 px/m) and 1.02 (48 px/m)**: a few percent at
+   most, so I flipped it. Before -> after: the default game had a flat road with blob shadows; it now has the
+   drawn cool road, hatched shadows and printed light.
+   - **Not done:** the CPU pairs on a quiet machine. cpu was under 30 once (21.7 %, 19:52), while my own
+     close scenarios were running; a 10-minute wait after them found 53-74 %. The
+     Steam Deck run cannot be done here; it is still owed before release.
+   - Render only, so no scenario digest may move (see Status).
+   - Tests changed: `test_street_wear.gd` (default is now on; `LookN39.asked()` added), and the 16
+     `tests/golden/look` frames, re-blessed. With the look on, 6/11 junction and 5/5 block frames failed;
+     with it pinned off, 11/11 pass, so the flip alone moved them. After the bless both sites pass.
+   - Round-4 additions under the look use `LookN39.asked()` (`--look-n39=on` by name, or `--n39=on`), so the
+     default stays exactly what was measured.
+2. **Dusk per place, day stays the default** (`166a03f5d`, `f1091a2d0`). The sky now comes from data,
+   `sky_places.json`:
+   - `gauntlet_late`: dusk falls over 4 s when the street reaches block index 5, which is wave 5, after the
+     first boss.
+   - `city_chase`: dusk from the start. Today the car reel's chase takes enter it.
+   - Places apply under `--sky-n39=place`, or under `--n39=on` when no sky is named. An explicit
+     `--sky-n39=day|dusk|rain` wins. With no flag the game is day everywhere.
+   - On film the first take had the lamp pools switch on at the first tick of the fall, which put grey discs
+     on a day road. Fixed: the lamps now come on half-way down (`LightLayer.grade_changed`).
+   - Filmed (seed 7, the play line): block 5 opens as day, by 2.8 s the shop windows and lamps are on, and the
+     boss wave plays under the street lights while the warehouse block stays dark.
+   - Chase with only `--n39=on`: dusk with headlights and lamp discs.
+   - A mode or quest beat that starts a chase calls `SkyN39.enter(&"city_chase")`. No shipped mode does yet.
+3. **The paper keyline** (`166a03f5d`, `c4eaec42a`), `--keyline-n39`, on under `--n39=on`.
+   - What it is: a one-screen-pixel paper line round whole-figure actor cards only (the street foes, the new
+     machines, Rivet's figure card). It is handed out as the cards' resting material in
+     `CastFarCard.tint_of`, so the hit flash still wins. The cut rigs' halved rim is not touched.
+   - The first film found a bug of mine: Godot's canvas `COLOR` already carries the texture, so the cards
+     drew darker and the line drew nothing. Fixed.
+   - Off | on, same frames: Rivet and the navy cops now hold a paper edge against the charcoal, and card
+     colours are unchanged. **Kept.**
+   - Not checked: the olive winch and lobber were not in the filmed window.
+4. **The cool road and the dark warehouse blocks: kept.** I did not touch them. The roof lift keeps the
+   warehouses the darkest buildings.
+
+### Weaknesses
+
+- **Facade and roof weight** (`f5da3e599`, `RoofLift`, behind `LookN39.asked()`):
+  - City: the `roofs` band takes a luminance gamma of 0.7 with pen lines kept.
+  - Gauntlet: its roofs and fronts share one canvas item, so they take a lighter modulate instead.
+  - Same frame, before -> after (mean luma):
+
+    | where | before | after |
+    |---|---|---|
+    | gauntlet east warehouse block | 79 | 93 |
+    | gauntlet masonry front | 64 | 75 |
+    | gauntlet corrugated roof | 86 | 104 |
+    | road | 70 | 70 |
+    | city facade strip | 83 | 99 |
+
+  - The heaviest blocks no longer print darker than the road. Still heavier than the poster's cream roofs:
+    that gap is the art itself.
+- **The Toner Room street at dusk: not changed.** Under the approved plan quest 1 is not a dusk place (it
+  plays by day; that street is dusk only with an explicit `--sky-n39=dusk`). Its two fronts lie south of the
+  spot, where any pool falls under the dialog box. Lighting it would mean a quest-specific light, tuned to
+  one still, for a sky the quest does not use. Listed, not tuned.
+
+### Also
+
+- Images: 0 of 8. Nothing on the list needed a texture.
+- A void run: my first `ab.mjs` run is void (`n39r4a`) because I edited `core/render` while it read the
+  tree. It was redone with the tree frozen.
+- Debt: `dev_loc` +3 (car reel hook) accepted in `tools/debt/accepted.jsonl`. `chunk_view.gd` went from
+  200 to 201 lines and passed the ratchet.
+
+### Shared edits (round 4)
+
+| file | lines | why |
+|---|---|---|
+| `features/characters/cast_far_card.gd` | 1 | `tint_of(false)` hands out the keyline (null when off) |
+| `features/characters/rig_head_card.gd` | 2 | an untinted raw card takes `tint_of(false)` at creation |
+| `features/characters/rivet_recoil_draw.gd` | 1 | the recoil's rest gives back the keyline, not null (rivet lane's file) |
+| `features/gauntlet/gauntlet_view.gd` | 2 | `StreetSky.follow` |
+| `features/gauntlet/gauntlet_frontage.gd` | 3 | roofs/fronts modulate through `RoofLift` |
+| `features/city/view/chunk_view.gd` | 2 | the roofs band's material through `RoofLift` |
+| `dev/n39_vehicles/car_reel.gd` | 3 | the chase takes enter the `city_chase` place (vehicles lane's file) |
+
+### Status at the round-4 close
+
+- `node tools/lint/lint.mjs`: all 23 checks pass.
+- `node tools/tests/run_unit.mjs --changed=int-n39`: **7372 passed, 0 failed, 2 skipped**. `core/render` sits
+  under everything, so this is in effect the full suite.
+- `node tools/tests/run_scenarios.mjs --changed=int-n39`: **41 passed, no digest moved.** The look's default
+  flip is render only and moved none.
+- `node tools/selftest/run.mjs` before the re-bless: look goldens 5/11, block 0/5. After the bless both sites
+  pass (worst mean 0.00003).
+
+### Round-4 takes (`gtai-masters/n39/gfx/r4/`, top of `frames.json`)
+
+1. `gauntlet_dusk_falls.mp4` (24 s): dusk falls over block 5 under the play line.
+2. `pair_keyline_rivet_cops_2x.png`: the keyline off | on.
+3. `pair_gauntlet_roof_lift.jpg` and `pair_city_facade_lift.jpg`: the roof lift off | on.
+4. `chase_place_dusk.mp4` (15 s): the chase at dusk by place, `--n39=on` only.
+
+### Still weak
+
+- No quiet-machine CPU pairs and no Deck number behind the default.
+- The dusk grade is mild. In the gauntlet the fall is an event, not a night.
+- The keyline is unchecked on the olive machines.
+- The roofs are lighter but still drawn as dense engraving.
+- The Toner Room is dark at dusk.

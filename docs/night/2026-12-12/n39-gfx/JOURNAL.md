@@ -625,3 +625,13 @@ Unit, the 80 test scripts that reach the print stage, city view, light layer, sh
   still dark. Quest 1's two stills and the city fight shot have no roof in frame (48 px/m, plazas).
   Masters `r4/pair_gauntlet_roof_lift.jpg`, `r4/pair_city_facade_lift.jpg`.
 - My first car-reel pair was void: its base arm had `--cars-n39=on` and the lift arm not (a different sim).
+
+## R4 20:20-21:15: the close
+
+- Lint 23/23. `run_unit --changed=int-n39`: 7372 passed, 0 failed, 2 skipped. `run_scenarios --changed=int-n39`:
+  41 passed, no digest moved.
+- A quiet CPU pair: the governor read 21.7 % once (19:52), during my own scenario close; a 10-minute
+  wait afterwards found 53-74 %. Not taken; the flip stands on the GPU column and the rig-normalised pairs.
+- Toner Room at dusk: not tuned (quest 1 is not a dusk place under the approved plan; its fronts are south
+  of the spot, under the dialog). In the report.
+- REPORT.md `## Round 4` written; `frames.json` has the nine round-4 entries at the top. Images 0 of 8.
