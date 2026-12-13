@@ -584,3 +584,4 @@ frame/rig look:base = 0.96 / 1.02 (median of 3 pairs at 32 / 48 px/m). A few per
 `look_n39` is an arm, default on, before off; `LookN39.asked()` (named or umbrella) gates round-4 additions.
 Quiet-machine CPU pairs: cpu never went under 30 in this hour (31 lowest); still watching. The Deck: not here.
 Unit, the 80 test scripts that reach the print stage, city view, light layer, shadows and cards: 546 passed.
+- Selftest after the flip: look goldens 5/11 and block 0/5 within mean 4 (worst 11.7); with the look pinned off (a local, reverted arg in look_golden.gd) 11/11 pass, so the flip moved them. Re-blessed both sites with the look on (16 PNG, LFS) and re-ran: both pass (worst 0.00003). The selftest's other finding, "NEW off-doctrine: 64 px/m vermilion on vehicles: 4 px", is a flicker-class audit row of the cars, beside the known 8 px debts; not a look ink.
