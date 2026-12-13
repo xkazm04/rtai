@@ -65,6 +65,6 @@ static func draw(rig: Node2D, card: Sprite2D, scale_px: float) -> bool:
 	var width: float = card.texture.get_width() / float(card.hframes)
 	card.offset = Vector2(-width * 0.5, -selected.foot_y)
 	card.global_rotation = 0.0
-	card.global_scale = Vector2.ONE * scale_px / selected.resolution
+	card.global_scale = Vector2.ONE * scale_px / selected.resolution * RivetFit.of(selected.art)
 	card.global_position = rig.global_position
 	return true

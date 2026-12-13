@@ -595,3 +595,37 @@ Committed `585af6b69` (the hook's lint: 22 of 22). Gates on that tree: `run_unit
 moved. The round-2 list is done: items 1-4 in round 2, item 5 finished here (blades and guns
 under the beats, the skid on film and fixed, the bob declined by decision). REPORT.md is the
 night's one report; `frames.json` carries the round-3 takes. Nothing of mine is running.
+
+# Round 4 (verdict)
+
+Fresh Claude Opus 5.5 session, 18:07. The owner approved every call (all "keep"). Brief order:
+1. one size in the boss pitch; 2. guard and deflect keep a held weapon; 3. film the counter stance
+and the blades under the beats; 4. the claw chain's idle frame after a finisher, the guard's own
+scale factor; 5. `--n39=on` now implies `--stance=on`: a gauntlet wave under the umbrella alone.
+
+## R4 cycle 1 (18:09 - 18:30): one size in the boss pitch
+
+- **Sheet census** (every sheet's alpha figures, helmet = 90th percentile chord of the top fifth,
+  silhouette = sqrt of the area, in sheet px at one drawn scale; then x the pitch's height / 110 / res
+  for metres). p55: standing strip helmet 50, guard 50, armed strips 51-56; walk8 59, run8 58, armed
+  walk grids 60; figure height 159 (strip) against 165 (grids). Silhouette bare 81 against 97
+  (x1.20). p70 agrees with itself: helmet 73-78 everywhere, silhouette 110-113. In p70-equivalent
+  units the p55 grids are 5 % over the street, the p55 strips 13 % under. Looked at side by side
+  (`gtai-masters/n39/rivet/r4_one_size_boss_pitch_cells.png` is the in-game version): the p55
+  strips are a slimmer build with longer legs, not a smaller copy; the grids are the street's build.
+- **Decision**: his size is the grids'. Every p55 one-row card is drawn x1.15 (`RivetFit`, one
+  number): helmet within 2 % of the grids', standing figure about 10 % taller (the legs). Previewed
+  x1.0 / 1.10 / 1.14 / 1.17 beside the walk cell first; 1.14-1.17 read as one robot, 1.10 still
+  small-headed. A draw scale on the card, not RivetRes.of: that density also maps the muzzle,
+  foot-pad and recoil tables in sheet px, and every published point (HeldMuzzle, the smear) is
+  card-local, so it rides the card's scale.
+- Hooks: `rivet_frames.gd` (the card scale line), `rivet_thrust.gd` (two lines), `move_cells.gd`
+  (one), `player_guard_pose.gd` (FIT gone: the guard and every beat row take RivetFit, the fall rows
+  too: they end on the standing strip's sprawl cell, now x1.15 as well). Brief item 4's "guard
+  sheet's own factor" is folded in here.
+- Filmed Kronk humanduel seed 2, `--n39=on --stance=on --warm-kills=on`, `--rivet-feel=off | on`:
+  off, the standing cell at t384/t472 is the small pink figure between big-headed walk and strike
+  cells; on, every standing, guard, walk and strike cell has one head. Masters:
+  `r4_one_size_boss_pitch_slow_before_after.mp4`, `r4_one_size_boss_pitch_cells.png`.
+- Test: `test_rivet_fit` (base 1.0; p55 1.15 under the flag and the umbrella; explicit off wins;
+  a grid keeps its size). Selected tests 30/30.

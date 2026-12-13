@@ -14,15 +14,9 @@ const STRIP: String = "rivet_guard.png"
 const BEAT_STRIP: String = "rivet_beat.png"
 const PHASES: int = 4
 const SOLE_PAD: int = 2
-## n39: the guard sheet's helmets match his standing strips, and his walk, run and strike grids
-## draw the helmet about 1.17 times wider (the widest chord in the top seventh of the figure,
-## in sheet pixels at one drawn scale: stand 46, guard 45, walk8 53, run8 52, strike 53-56). He
-## guards out of a walk or a swing, so the pose takes the grids' size. (Round 1 had 1.5 here,
-## read off two stills cropped at different zooms: 28 % too big beside his own swing.)
-const FIT: Dictionary[String, float] = {"p55": 1.15}
 
 ## n39 (--rivet-feel): the pose places itself once more after every other node of the frame (a
-## card re-posed after PlayerGuardView would carry its child along), and takes FIT.
+## card re-posed after PlayerGuardView would carry its child along).
 static var late: bool = false
 
 var _art: String
@@ -63,8 +57,8 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 	pose.frame = (phase % PHASES) * RigHeadCard.FRAMES + RigHeadCard.OCT_FRAME[octant]
 	pose.flip_h = RigHeadCard.OCT_FLIP[octant] == 1
 	pose._size_k = pose._px * RivetFrames.height_k * PlayerScale.k()
-	# The fall ends on the sprawl cell of his standing strip: its two cells keep that strip's size.
-	pose._size_k *= FIT.get(art, 1.0) if late and phase < Phase.FALL else 1.0
+	# n39 round 4: every row takes his standing strips' fit (the fall ends on their sprawl cell).
+	pose._size_k *= RivetFit.of(art)
 	pose._place(card)
 
 

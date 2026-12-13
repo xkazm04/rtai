@@ -141,7 +141,7 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 	walk = 0.0 if c.x in [Cell.ROLL, Cell.DEATH] or drawn_walk or RivetLean.held(rig) else walk
 	var stride: float = sin(TAU * rig.phase)
 	card.global_rotation = stride * SWAY * walk + _roll_spin(rig, c.x) + RivetLean.rad(rig)
-	card.global_scale = Vector2(s, s * RivetBob.stretch(card)) / RivetWalk.res_of(card)
+	card.global_scale = Vector2(s, s * RivetBob.stretch(card)) * RivetFit.texel(card)
 	RivetLean.snap_card(rig, card, h)  # n33 04c: the round snaps him back along the barrel
 	var k: float = ROLL_SHADOW if c.x == Cell.ROLL else RigTilt.hip_h(rig) / rig.plan.hip_z
 	var hip: float = h * CharacterRigs.PX_PER_M * k / RigCastShadows.BODY_IN_HIPS
