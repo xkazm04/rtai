@@ -399,3 +399,54 @@ way. Now nobody is ordered whose way back comes within 3 m of Rivet: those fight
 Added with it: while the gunmen fall back the riot wall holds the street 6 m off him (its second squad
 rule, and one that does fire), and `SquadCar` (a member in the lane a car Rivet drives will sweep in the
 next 1.2 s runs out of it sideways; only on a stage with `--car-seat=on`, so unit tests only).
+
+After the fallback fix, eight seeds again: both sides 0.152 / 0.193 / 0.254 (9 / 14 / 19 m), rounds
+through a mate 0.049, 15 fallbacks in 39 waves, Rivet hp lost 960. The rocket trooper stood more when its
+line was blocked (idle 0.19 -> 0.31): it now steps off the line like the others.
+
+The late waves (one 14-wave run, bot `expert`, seed 5, `--rivet-floor=30`), where round 1 steered one
+foe-tick in six and the ring went DOWN (0.15 -> 0.11):
+
+| what | base | `--n39=on`, squad off | `--n39=on` |
+|---|---|---|---|
+| both sides, 9 / 14 / 19 m | 0.154 / 0.171 / 0.177 | 0.187 / 0.188 / 0.166 | 0.248 / 0.261 / 0.271 |
+| rounds through a mate, all kinds | 0.216 | 0.307 | 0.101 |
+| ... contractor / patrol cop / SWAT pair / planted gunner / turret | 0.25 / 0.21 / 0.24 / 0.35 / 0.14 | 0.31 / 0.32 / 0.41 / 0.40 / 0.25 | 0.00 / 0.02 / 0.07 / 0.00 / 0.21 |
+| idle in sight: planted gunner / SWAT pair / rocket trooper / turret | 0.38 / 0.17 / 0.21 / 0.43 | 0.34 / 0.10 / 0.19 / 0.46 | 0.18 / 0.12 / 0.10 / 0.57 |
+| rounds per 100 armed ticks | 1.90 | 2.09 | 1.45 |
+| Rivet hp lost | 477 | 523 | 453 |
+
+One seed: a pointer. The turret is the kind left behind: it cannot move, it holds only the start of a
+sweep, and it stands more (0.46 -> 0.57). The wave fires 30 % fewer rounds with the layer on.
+
+## Cycle 11 (03:15-03:45): films, and the city chase next to the vehicles lane's cruisers
+
+Films (seed 39, wave 1, the same ticks, `--n39=off` | `--n39=on`): `r2_01_before_after_wave1_s39.mp4`.
+Base: ten cops in one clump right of Rivet until the bot has killed them (11.7 s). On: at 3 s the front
+is spread over the street's width at the north kerb and the east, at 6 s three cops stand 6-8 m WEST of
+him and the front is on three bearings, at 9 s there are cops west, north, east and south-west; at 12 s
+the survivors still hold both ends. The turtle (`r2_04_...`, the bot stands behind its guard for 20 s):
+base, every cop east of him for the whole take; on, three men behind him from 5 s. Honest: the front does
+not circle him. Most of those cops sit behind the block's two barricades (the squad's sticky cover,
+n32), and a member in cover is not a member at a slot: the ring that turns is the three or four that
+strafe.
+
+The fallback on film (`r2_06_...`, 12-19 s of that wave): four cops left of Rivet turn and go at 13.5 s
+and the bot runs after them; in a 2 s window it reads as cops backing out of the frame more than as an
+order. No shout, no gesture: the body language is a gun lowered and a walk backwards. A call for the
+owner whether it wants a tell of its own.
+
+The city chase. `project/dev/n39_squad/chase_probe.tscn` is the vehicles lane's chase reel (heat 3, the
+sedan on its autopilot round one block) with one log line a second. What it says, `--n39=on` against
+`--n39=on --squad-tactics=off`: the two hunting cruisers trail 40-65 m behind the autopilot in BOTH arms,
+to the second the same until 24 s, so the cordon does not hold them off (my first reading of the film was
+wrong: in the squad-off arm the sedan wrecks itself on traffic at 30 s and the cruisers then arrive). The
+cordon's own part is thin on this loop: one block at 4 s, given up a second later (he turned off that
+road), the next at 33 s, because the junction search finds nothing ahead of a car that turns every few
+seconds. The reel's hull numbers (the autopilot rams what stands in its way): squad off 51 hp lost,
+cordon with round 1's pace (a block 8 s after the last, given up 40 m past) 100, with the pace below 65.
+Decision: next to the hunting cruisers (`CarsN39.on()`) a block is given up 24 m past (the road behind
+him is open before cars 40 m back reach it) and the next waits 14 s, not 8: two systems that each make a
+chase must not add up to a wall. The film's last seconds (`r2_07_...`, `r2_08_...png`): two cruisers
+across the west arm of the junction, the post on the corner, a third car coming up from the south, the
+sedan taking the only open arm.

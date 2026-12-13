@@ -14,6 +14,10 @@ extends RefCounted
 ##   The cars close both ends of his road. The dispatcher took any bearing round the last-seen
 ##   point; now its first car comes in ahead of the way he was last seen running, the next behind
 ##   him, and so on, SPREAD_RAD either side.
+## Round 2, next to the vehicles lane's cruisers (--cars-n39: two cars that hunt the car he
+## drives along his own trail): the block must not stop them, and two systems must not add up to
+## a wall. With them in the game a block is given up CRUISER_ESCAPED_M past (the road behind him
+## is open again before they reach it) and the next waits CRUISER_REBLOCK_TICKS.
 ## Deterministic: no draws of its own (the dispatcher's draw is passed in).
 
 const FLAG: String = "--squad-tactics"
@@ -21,6 +25,8 @@ const MAX_BLOCKS: int = 4
 ## The least time between giving a block up and the next one standing (the table's delay if longer).
 const REBLOCK_TICKS: int = 8 * SimClock.TICK_RATE
 const ESCAPED_M: float = 40.0
+const CRUISER_ESCAPED_M: float = 24.0
+const CRUISER_REBLOCK_TICKS: int = 14 * SimClock.TICK_RATE
 const OFF_ROAD_M: float = 20.0
 const SPREAD_RAD: float = 0.5
 const ART_COP: int = 7
@@ -62,11 +68,16 @@ func gives_up(at: Vector2, rivet: Vector2, dir: int) -> bool:
 	if blocks >= MAX_BLOCKS or dir < 0:
 		return false
 	var to: Vector2 = at - rivet
-	if to.length() < ESCAPED_M:
+	if to.length() < (CRUISER_ESCAPED_M if CarsN39.on() else ESCAPED_M):
 		return false
 	var ahead: float = to.x * DX[dir] + to.y * DY[dir]
 	var off: float = absf(to.x * DY[dir] - to.y * DX[dir])
 	return ahead < 0.0 or off > OFF_ROAD_M
+
+
+## Ticks before the next block may be set.
+static func reblock_ticks() -> int:
+	return CRUISER_REBLOCK_TICKS if CarsN39.on() else REBLOCK_TICKS
 
 
 ## Where the junction search starts: Rivet's own spot when he is on a road tile along `dir`, else

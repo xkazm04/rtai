@@ -16,6 +16,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	LaunchArgs.parse()
+	CarsN39.override = ""
 
 
 func _map() -> CitySimRef:
@@ -68,6 +69,19 @@ func test_a_block_ahead_on_his_road_stands_and_one_behind_or_off_it_is_given_up(
 	assert_false(c.gives_up(Vector2(140.0, 324.0), rivet, -1), "no heading yet")
 	c.blocks = CityCordon.MAX_BLOCKS
 	assert_false(c.gives_up(Vector2(140.0, 324.0), rivet, 0), "the episode's last block stays")
+
+
+func test_next_to_the_hunting_cruisers_a_passed_block_opens_sooner_and_the_next_waits() -> void:
+	var c: CityCordon = CityCordon.new()
+	var rivet: Vector2 = Vector2(200.0, 324.0)
+	var passed: Vector2 = Vector2(170.0, 324.0)  # 30 m behind him on his road
+	CarsN39.override = "off"
+	assert_false(c.gives_up(passed, rivet, 0), "alone, the block stands until he is 40 m past")
+	assert_eq(CityCordon.reblock_ticks(), CityCordon.REBLOCK_TICKS)
+	CarsN39.override = "on"
+	assert_true(c.gives_up(passed, rivet, 0), "the road behind him opens for the cars on his trail")
+	assert_eq(CityCordon.reblock_ticks(), CityCordon.CRUISER_REBLOCK_TICKS)
+	assert_gt(CityCordon.CRUISER_REBLOCK_TICKS, CityCordon.REBLOCK_TICKS)
 
 
 func test_without_the_cordon_one_block_is_all_the_episode_gets() -> void:

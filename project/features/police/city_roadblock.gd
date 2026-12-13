@@ -40,7 +40,7 @@ func step(sim: CitySimBackend, tick: int, level: int, rivet: Vector2) -> int:
 	var n: int = cars[mini(level, cars.size() - 1)]
 	if placed > 0 and follow != null and follow.gives_up(at, rivet, _dir):
 		placed = 0  # n39: the block follows the chase
-		_due = tick + maxi(delay_ticks, CityCordon.REBLOCK_TICKS)
+		_due = tick + maxi(delay_ticks, CityCordon.reblock_ticks())
 	if placed > 0 or n <= 0:
 		return 0
 	if _due < 0:
