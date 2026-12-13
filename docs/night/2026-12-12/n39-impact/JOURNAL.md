@@ -298,3 +298,25 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   ring, focus lines, nine plates that stay. Filmed against Torque (stand bot, tick 1298): the frame stops on
   the hit, his plating is round the spot where he drops (the rivet lane's fall plays under it). In the
   gauntlet the run ends on the death tick, so there it is one held frame before the result.
+
+## Cycle 12 (03:00-03:25): the merge with the rivet lane, the layer's own cost, masters
+
+- The rivet lane's single definition is on its branch (`259c80e06`, `Perfect`, `PerfectTiming`, the street
+  window `PerfectStreet`) with hook lines in MY `clash_watch.gd` and `hit_spray.gd`, written against the
+  round-1 file. `git merge-tree HEAD n39-rivet`: a content conflict in `clash_watch.gd` (the ghosts branch
+  carries the same commit). My rewrite had touched the very lines they hooked.
+- Rebuilt `ClashWatch` from the round-1 text so their hunks apply untouched: `_on_parried`, `_fresh_earn`
+  and `_open(foe)` keep their names and lines; my additions live elsewhere (`sized()` picks the crowd row
+  for a perfect parry outside a boss duel, AFTER the name is emitted, so their `_street()` emit is sized
+  too; `answers()`, the roll poll at the end of `bind`). `merge-tree` now gives a clean tree; I read the
+  merged file: 193 lines, their `Perfect.parry(t)` and my `PerfectRead.at` are OR-ed in one place.
+- Two things their hooks imply: a street enemy can now be "opened" by a perfect parry, and a HUMAN must not
+  drip sparks while he is: the drip asks `HitSpray.robot`. They place Rivet's own hurt on the side the blow
+  came from (`RivetBeatPose.struck_at`): my far-side shift for his rows is 0 again so the two do not fight.
+- Geometry about his card moved to `RivetCard` (ClashWatch was at 202 lines, 221 after the merge).
+- `ImpactMeter`: the layer brackets its own `_process` and draws and logs one line at exit. The real run,
+  waves 1-7 under `--n39=on` (7322 frames): **mean 100.9 us a frame, worst 2462 us**: 0.6 % of a 60 Hz frame
+  on average. This is the layer's CPU side only, but it does not depend on how loaded the machine is.
+- Masters filmed: the duel `--n39=off | --n39=on` (the perfect parry and the answer), the real wave 6
+  `--n39=off | --n39=on`, the street parry / break / finisher with the pass off | on (the same fight), the
+  claw kill before | after the far-side rule, the soul stomp before | after, Rivet's death, Krump's parry.
