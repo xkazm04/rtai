@@ -245,7 +245,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   between him and Krump, his cross-block and the white collar are in the clear; the ring still leaves his
   guard. Krump's own batted-arm recoil (bossart) starts on the same frame (t453).
 
-## Cycle 10 (02:13-02:38): a robot's death by its kind (the wreck's second after the kill)
+## Cycle 10 (02:13-02:34): a robot's death by its kind (the wreck's second after the kill)
 
 - Looked first: the reaction matrix (64 px/m, `--n39=on`, claw and pistol on thug / gunner / shield robot /
   pouncer / winch / lobber, 12 cells in 48 s). The death by WEAPON is there (`robot_deaths.json`: cut,
@@ -267,7 +267,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
 - Honest size of this: it is aftermath, not a statement. At speed a wreck now coughs for a second and the
   kinds differ in rhythm and in what is left on the ground; the kill frame itself is unchanged by it.
 
-## Cycle 11 (02:38-03:00): sound made checkable, blasts, the street finisher on film
+## Cycle 11 (02:34-02:50): sound made checkable, blasts, the street finisher on film
 
 - Sound. I cannot listen, so the mix is counted instead. Each `fx_impact.json` row now declares the cues the
   game already plays on that contact (`base_cues`: StanceSound's `stance_parry` / `stance_break` /
@@ -299,7 +299,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   the hit, his plating is round the spot where he drops (the rivet lane's fall plays under it). In the
   gauntlet the run ends on the death tick, so there it is one held frame before the result.
 
-## Cycle 12 (03:00-03:25): the merge with the rivet lane, the layer's own cost, masters
+## Cycle 12 (02:50-03:14): the merge with the rivet lane, the layer's own cost, masters
 
 - The rivet lane's single definition is on its branch (`259c80e06`, `Perfect`, `PerfectTiming`, the street
   window `PerfectStreet`) with hook lines in MY `clash_watch.gd` and `hit_spray.gd`, written against the
@@ -321,7 +321,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   `--n39=off | --n39=on`, the street parry / break / finisher with the pass off | on (the same fight), the
   claw kill before | after the far-side rule, the soul stomp before | after, Rivet's death, Krump's parry.
 
-## Cycle 13 (03:15-03:40): the other three bosses, and the duel's own book for the opening and the counter
+## Cycle 13 (03:14-03:26): the other three bosses, and the duel's own book for the opening and the counter
 
 - `run_unit.mjs --changed=main` at `b39b5b16b` (03:14): the map calls for the FULL suite (the branch's diff
   against main holds the LaunchArgs autoload): 7057 passed, 0 failed, 2 skipped, 265 s.
@@ -342,7 +342,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
 - `ClashKind` took the three static row pickers out of `ClashWatch` (167 lines now, 186 once the rivet
   lane's hooks merge in).
 
-## Cycle 14 (03:40-04:05): rubble that stays, two quiet wreck cues, the status so far
+## Cycle 14 (03:26-03:45): rubble that stays, two quiet wreck cues, the status so far
 
 - `node tools/tests/run_scenarios.mjs --changed=main` (03:40, tree of `0c58ba978` plus table edits): the map
   asks for all 63 scenarios: 63 passed (headless), no digest moved.
