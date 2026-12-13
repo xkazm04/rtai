@@ -16,7 +16,8 @@ import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
-import { autoResolved, gitIn, mergeTree } from './preview.mjs';
+import { autoResolved, gitIn, mergeTree, tableVerdicts } from './preview.mjs';
+import { isTable } from './json_merge.mjs';
 
 const ID = ['-c', 'user.name=merge-clash', '-c', 'user.email=merge-clash@example.invalid'];
 
@@ -34,7 +35,15 @@ export function siblings(git, branch, env = process.env) {
     .filter((b) => b !== branch && b.startsWith(prefix));
 }
 
-const code = (m) => (m.files ?? []).filter((f) => !autoResolved(f));
+/** The files of a merge a person must resolve. A data table that conflicts only as text (each side added
+ *  a row) is not one: the merge step merges it row by row (n39, tools/merge/json_merge.mjs). */
+const code = (git, m, a, b) => {
+  const files = (m.files ?? []).filter((f) => !autoResolved(f));
+  const tables = files.filter(isTable);
+  if (!tables.length) return files;
+  const stop = new Set(tableVerdicts(git, a, b, tables).filter((v) => v.why).map((v) => v.file));
+  return files.filter((f) => !isTable(f) || stop.has(f));
+};
 
 /** {branch, lanes, clashes: [{lane, files}], known, error}: the code conflicts the staged commit adds. */
 export function newClashes(git, env = process.env) {
@@ -53,9 +62,9 @@ export function newClashes(git, env = process.env) {
     const before = mergeTree(git, 'HEAD', lane);
     const after = mergeTree(git, staged, lane);
     if (before.error || after.error) return { branch, lanes, clashes, known, error: before.error ?? after.error };
-    const had = new Set(code(before));
+    const had = new Set(code(git, before, 'HEAD', lane));
     known += had.size;
-    const files = code(after).filter((f) => !had.has(f));
+    const files = code(git, after, staged, lane).filter((f) => !had.has(f));
     if (files.length) clashes.push({ lane, files });
   }
   return { branch, lanes, clashes, known };

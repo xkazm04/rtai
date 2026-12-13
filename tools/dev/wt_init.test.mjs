@@ -75,14 +75,52 @@ test('a partly copied dir is not treated as present: a bake short of its chunks 
   assert.equal(entries.find((e) => e.id === 'baked city').state, 'missing');
 });
 
-test('an artifact built from different code says so instead of looking current', (t) => {
+test('a bake built from different code says so; a DLL from different code is refused unless --allow-stale', (t) => {
+  const objects = (fresh, donor) => ({ [`${fresh}|HEAD:native`]: 'a', [`${donor}|HEAD:native`]: 'b', [`${fresh}|HEAD:project/data/generated/city_chunks.sha256`]: 'x', [`${donor}|HEAD:project/data/generated/city_chunks.sha256`]: 'y' });
   const fresh = tree(t, FRESH);
   const donor = tree(t, allFiles, 'donor');
-  const git = fakeGit({ [`${fresh}|HEAD:native`]: 'a', [`${donor}|HEAD:native`]: 'b', [`${fresh}|HEAD:project/data/generated/city_chunks.sha256`]: 'same', [`${donor}|HEAD:project/data/generated/city_chunks.sha256`]: 'same' });
   const log = logger();
-  assert.equal(main([fresh, `--donor=${donor}`], { ...log, git }), EXIT.pass);
-  assert.ok(log.lines.some((l) => /native DLLs.*different code.*native/.test(l)));
-  assert.ok(!log.lines.some((l) => /baked city.*different code/.test(l)));
+  assert.equal(main([fresh, `--donor=${donor}`], { ...log, git: fakeGit(objects(fresh, donor)) }), EXIT.unverifiable);
+  assert.ok(log.lines.some((l) => /REFUSED native DLLs.*another native\/.*tools\/native\/build\.mjs/.test(l)), log.lines.join('\n'));
+  assert.ok(log.lines.some((l) => /copy +baked city.*different code/.test(l)));
+  assert.equal(existsSync(join(fresh, 'project/native/bin')), false, 'the stale DLLs were not copied');
+  const again = logger();
+  assert.equal(main([fresh, `--donor=${donor}`, '--allow-stale'], { ...again, git: fakeGit(objects(fresh, donor)) }), EXIT.pass);
+  assert.ok(again.lines.some((l) => /copy +native DLLs.*STALE, copied because of --allow-stale/.test(l)));
+  assert.ok(existsSync(join(fresh, 'project/native/bin/gtai_sim.windows.template_debug.x86_64.dll')));
+});
+
+const STAMPED = { schema: 'gtai.native-stamp/1', native_tree: 'n1', dirty: false, built_at: '2026-12-12T21:00:00Z',
+  targets: { template_debug: { sha1: '3c363836cf4e16666669a25da280a1865c2d2874' }, template_release: { sha1: '4dc7c9ec434ed06502767136789763ec11d2c4b7' } } };
+const stamp = (root, over = {}) => writeFileSync(join(root, 'project/native/bin/gtai_sim.stamp.json'), JSON.stringify({ ...STAMPED, ...over }));
+
+test('a donor with stamped fresh DLLs is preferred over an earlier donor whose DLLs prove nothing', (t) => {
+  const fresh = tree(t, FRESH);
+  const [old, good] = [tree(t, allFiles, 'old'), tree(t, allFiles, 'good')];
+  stamp(good);
+  const git = fakeGit({ [`${fresh}|HEAD:native`]: 'n1', [`${old}|HEAD:native`]: 'n1', [`${good}|HEAD:native`]: 'n1' });
+  const entry = plan(fresh, [old, good], { git }).find((e) => e.id === 'native DLLs');
+  assert.deepEqual([entry.state, entry.from, entry.stale, entry.note], ['copy', good, false, null]);
+  const unproven = plan(fresh, [old], { git }).find((e) => e.id === 'native DLLs');
+  assert.equal(unproven.state, 'copy');
+  assert.match(unproven.note, /no build stamp/);
+});
+
+test('a stamp for other code, or beside swapped DLLs, is stale: refused from a donor, and exit 3 when already here', (t) => {
+  const fresh = tree(t, FRESH);
+  const donor = tree(t, allFiles, 'donor');
+  stamp(donor, { native_tree: 'older' });
+  const git = fakeGit({ [`${fresh}|HEAD:native`]: 'n1', [`${donor}|HEAD:native`]: 'n1' });
+  const entry = plan(fresh, [donor], { git }).find((e) => e.id === 'native DLLs');
+  assert.equal(entry.state, 'refused');
+  assert.match(entry.why, /built from native\/ older, this tree's is n1/);
+  const here = tree(t, allFiles, 'here');
+  stamp(here);
+  writeFileSync(join(here, 'project/native/bin/gtai_sim.windows.template_debug.x86_64.dll'), 'another build');
+  const log = logger();
+  assert.equal(main([here, `--donor=${donor}`], { ...log, git: fakeGit({ [`${here}|HEAD:native`]: 'n1' }) }), EXIT.unverifiable);
+  assert.ok(log.lines.some((l) => /STALE +native DLLs already here: .*not the file the stamp describes/.test(l)), log.lines.join('\n'));
+  assert.match(log.lines.at(-1), /UNVERIFIABLE: usable, but the native DLLs are stale/);
 });
 
 test('nothing to copy from is unverifiable and copies nothing', (t) => {

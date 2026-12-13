@@ -16,7 +16,7 @@ the real engine as a child) and keep the partial log. The shell commands below s
 
 | Command | `just` recipe | What it does |
 |---|---|---|
-| `node tools/lint/lint.mjs [--timing]` | `just lint` | every lint check, plus plug-ins in `tools/lint/checks/` (`checks/README.md`) and the tool tests (fast tier in the commit hook, all otherwise) |
+| `node tools/lint/lint.mjs [--timing] [--no-cache]` | `just lint` | every lint check, plus plug-ins in `tools/lint/checks/` (`checks/README.md`) and the tool tests (fast tier in the commit hook, all otherwise); gdformat/gdlint skip files that already passed with the same bytes, and the tool tests are not re-run when nothing they read changed since they passed (`--no-cache` judges all; the gates always do) |
 | `node tools/tests/run_unit.mjs` | `just test` | headless import, then GUT over `tests/unit` + `tests/integration` |
 | `node tools/tests/run_unit.mjs --changed` / `--select=<basenames>` / `--test=<name>` / `--fast` / `--failed` | | the inner loop: `--changed` maps your diff to the tests that reach it (`tools/tests/test_map.mjs`); a red run writes `build/test-results/unit-triage.json`; a leaking test script fails unless `tools/tests/leak_allow.json` lists it |
 | `node tools/tests/run_scenarios.mjs [--changed[=<ref>]] [--only=<names>]` | `just scenarios` | the scenario suite; `--changed` runs only what the diff reaches (`tools/tests/scenario_map.mjs`) |
@@ -25,6 +25,10 @@ the real engine as a child) and keep the partial log. The shell commands below s
 | `node tools/tests/run_tools.mjs [--fast\|--slow\|--all] [--changed] [--list]` | | the Node tooling's own tests: EVERY `tools/**/*.test.mjs` (a new dir is gated with no edit here), tiered by `tools/tests/tool_tiers.json` (slow and quarantine need a reason). The commit hook runs the fast tier, a full lint all of them |
 | `node tools/dev/run.mjs <entry> [--windowed] [--timeout=<s>] [--dry-run] [entry flags]` | `just dev` | one front door for a dev scene or -s script; flags are checked against the entry's own list plus the flag registry; ends with one verdict line to paste into a REPORT |
 | `node tools/evidence/cites.mjs <REPORT.md>...` | `just cites` | resolves every backtick path a REPORT cites (MISSING / UNTRACKED / ...); run it at REPORT time |
+| `node tools/native/build.mjs [--check]`, then `node tools/native/sync.mjs [--dry-run]` | | the native DLLs: built from this tree's `native/` only when stale, stamped; `sync` copies them into every worktree on the same `native/`. `wt_init` refuses a stale donor DLL; `run_unit` notes stale ones |
+| `node tools/night/night.mjs setup\|status\|collect\|rehearse\|merge\|clean --night=<name>` | | a night run's lanes: worktrees from a base, the status table, what each lane left for the page (REPORT, flags, `frames.json` takes; missing ones named), a rehearsal of the merge on a throwaway worktree (every conflict, red lint and the debt check in one run), the ordered merge (lint per lane, unit + scenario gate, debt fold; `--dry-run`, `--resume`), the cleanup |
+| `node tools/play/play.mjs [--check]` | | "how to play this build": ready-to-paste launch lines for every mode and dev entry with the night's switches, from the entry list and the flag registry; writes `build/play/PLAY.md` |
+| `node tools/merge/sweep.mjs [--older=<min>] [--apply]` | | `gtai-*` Temp leftovers no live process owns; film and gate snapshots remove themselves when their last user exits (`GTAI_SNAPSHOT_KEEP_MIN` keeps one) |
 
 Lint's `layers` check: boot/core/features never name a `dev/` or `tests/` class or an unguarded
 `res://dev` path (a release export drops them), core never names a features class, features never

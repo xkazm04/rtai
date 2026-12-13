@@ -2,7 +2,8 @@
 // The morning merge in one command, the recipe of docs/day/2026-11-09 and the Director's: lanes merged
 // in the order given, each lane's JOURNAL and REPORT moved to docs/day/<date>/<lane>/, the debt
 // ratchet with an explicit reason, both DLLs, the bake, the gates, the reel gate, the export. It stops
-// at the first red and says what to do; --resume carries on from there.
+// at the first red and says what to do; --resume carries on from there. A data table that conflicts only
+// as text (two lanes each added a row) is merged row by row (tools/merge/json_merge.mjs, n39).
 // It works only on a named integration worktree, never on main, and it never pushes: every git call
 // goes through `git()`, which accepts a short list of verbs and throws on anything else.
 //   node tools/merge/morning.mjs --worktree=<dir> --lanes=<a,b,c> --date=<yyyy-mm-dd> --debt-reason="<why>"
@@ -17,6 +18,7 @@ import { gateLines } from './gate_lines.mjs';
 import { checkBaked } from '../export/check_baked.mjs';
 import { LEDGER_REL, baselineText, mergeSides } from '../debt/merge_baseline.mjs';
 import { appendLedger } from '../debt/ledger.mjs';
+import { isTable, mergeTexts } from './json_merge.mjs';
 
 /** The tree's chunks against its tracked hash list (the export's own check, run where the bake ran). */
 export const bakedIn = (cwd) => checkBaked({ list: join(cwd, 'project/data/generated/city_chunks.sha256'), city: join(cwd, 'project/data/generated/city') });
@@ -84,6 +86,7 @@ export function conflictAdvice(lane, files) {
     if (FLAG_LISTS.includes(f)) return `  ${f}: keep the registry side (no flag list), then node tools/flags/migrate.mjs --adopt (moves the other side's flags into project/data/tables/launch_flags.json rows)`;
     if (/decisions\.md$/.test(f)) return `  ${f}: union-merged by .gitattributes; if it still conflicts, keep both sides`;
     if (/\.uid$/.test(f)) return `  ${f}: keep either side, one id per file`;
+    if (isTable(f)) return `  ${f}: a data table; it is merged row by row when only data tables, the lane docs and the debt baseline conflict (here code conflicts too: resolve that first, or merge the rows by hand)`;
     return `  ${f}`;
   });
   return [`STOPPED: merging ${lane} conflicted on ${files.length} file(s):`, ...hints,
@@ -127,14 +130,37 @@ function mergeBaselineConflict(g, cwd, lane) {
   return added.ok ? null : stop(`git add failed: ${added.out.trim().slice(0, 200)}`);
 }
 
-function mergeLane(g, cwd, lane, date, out) {
+/** A conflicted data table merged key by key from its three index stages (n39): null when settled and
+ *  staged, else a red result naming the values both sides changed. */
+function mergeTableConflict(g, cwd, lane, f, out = () => {}) {
+  const [base, ours, theirs] = [1, 2, 3].map((stage) => g(['show', `:${stage}:${f}`]));
+  const stop = (why) => ({ ok: false, advice: [`STOPPED: ${f} conflicted merging ${lane} and ${why}`,
+    'Resolve it by hand (keep the table canonical: sorted keys, 2 spaces), `git add` it and `git commit` in the integration worktree, then run this again with --resume.'] });
+  if (!ours.ok || !theirs.ok) return stop('one side deleted it');
+  const m = mergeTexts(base.ok ? base.raw : null, ours.raw, theirs.raw);
+  if (m.error) return stop(m.error);
+  if (m.conflicts.length) return stop(`both sides changed the same value: ${m.conflicts.slice(0, 8).join(', ')}${m.conflicts.length > 8 ? ` and ${m.conflicts.length - 8} more` : ''}`);
+  writeFileSync(join(cwd, f), m.text);
+  const added = g(['add', f]);
+  if (!added.ok) return stop(`git add failed: ${added.out.trim().slice(0, 200)}`);
+  out(`morning: ${f} conflicted merging ${lane} as text only: merged row by row (no value was changed by both sides)`);
+  return null;
+}
+
+export function mergeLane(g, cwd, lane, date, out) {
   const subject = g(['log', '-1', '--format=%s', lane]).stdout.slice(0, 110);
   const merged = g(['merge', '--no-ff', '--no-edit', '-m', `merge ${lane}: ${subject}`, lane]);
   if (!merged.ok) {
     const files = conflicted(g(['status', '--porcelain']).stdout);
     if (!files.length) return { ok: false, advice: [`STOPPED: git merge ${lane} failed: ${merged.out.trim().slice(0, 400)}`, 'Fix it and run again with --resume.'] };
-    if (!files.every((f) => DOCS.includes(f) || f === BASELINE)) return { ok: false, advice: conflictAdvice(lane, files) };
-    const taken = takeTheirDocs(g, cwd, lane, files, out);
+    const tables = files.filter(isTable);
+    const rest = files.filter((f) => !isTable(f));
+    if (!rest.every((f) => DOCS.includes(f) || f === BASELINE)) return { ok: false, advice: conflictAdvice(lane, files) };
+    for (const f of tables) {
+      const stopped = mergeTableConflict(g, cwd, lane, f, out);
+      if (stopped) return stopped;
+    }
+    const taken = takeTheirDocs(g, cwd, lane, rest, out);
     if (taken) return taken;
   }
   const moved = [];
@@ -181,12 +207,14 @@ export const STEP_RUNNERS = {
     if (!c.ok && !/nothing to commit/.test(c.out)) return { ok: false, advice: [`STOPPED: the baseline commit failed: ${c.out.slice(-400)}`, 'Fix it and run again with --resume.'] };
     return { ok: true };
   },
+  // n39: through tools/native/build.mjs, which builds nothing when the DLLs are already this tree's,
+  // waits for the governor, and writes the build stamp wt_init and sync judge freshness by.
   native: (ctx) => {
+    const r = ctx.run('native', 'node', ['tools/native/build.mjs', '--jobs=4']);
+    if (r.status !== 0) return { ok: false, advice: [`STOPPED: the native DLLs did not build; log ${r.log}`, 'Fix it and run again with --resume.'] };
     for (const target of ['template_debug', 'template_release']) {
-      const r = ctx.run(`native-${target}`, 'scons', ['platform=windows', 'arch=x86_64', `target=${target}`, '-j4'], { cwd: join(ctx.cwd, 'native') });
-      if (r.status !== 0) return { ok: false, advice: [`STOPPED: the ${target} DLL did not build; log ${r.log}`, 'Fix it and run again with --resume.'] };
       const dll = join(ctx.cwd, `project/native/bin/gtai_sim.windows.${target}.x86_64.dll`);
-      if (!existsSync(dll)) return { ok: false, advice: [`STOPPED: scons exited 0 but ${dll} is not there`] };
+      if (!existsSync(dll)) return { ok: false, advice: [`STOPPED: the build exited 0 but ${dll} is not there`] };
     }
     return { ok: true };
   },

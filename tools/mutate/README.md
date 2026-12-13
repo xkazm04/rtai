@@ -130,11 +130,14 @@ the worktree. `GODOT_BIN` is passed on from the main checkout's discovery.
   are repaired with `git -C <wt> checkout -- <path>`, other untracked files are left alone and named.
 - One run per worktree (`.gtai-mutate-lock`, a pid lock; a dead pid's lock is taken over). Use
   `--worktree=<other path under tmp>` for a second parallel run. `--keep-worktree` is accepted and is
-  the default; `--remove-worktree` deletes it at the end.
+  the default; `--remove-worktree` deletes it at the end, since n39 also when the run ends on an error
+  or Ctrl-C. Keeping stays the default on a measurement (2026-12-13): a fresh worktree paid a 277 s
+  baseline for one small test (the import), a kept one pays seconds.
 - A kept worktree costs disk: about 1.7 GB each (checkout plus its `.godot` cache; `du`, 2026-11-10,
   both `%TEMP%\gtai-mutate-874f1762` and `-a1e1f612`). There is one per checkout root that ran mutate
   (the suffix hashes that root), so mutating from several lane worktrees keeps several. Pass
-  `--remove-worktree` on your last run of the night; the run prints the path at its start.
+  `--remove-worktree` on your last run of the night; the run prints the path at its start and what it
+  did with it at its end. `node tools/night/night.mjs clean` (the Temp sweep) removes idle ones.
 - Startup sweep (`sweep.mjs`, n33 disk incident 2026-11-27/28: kept worktrees from every sub-agent root and
   `--scratch` copies of runs killed by an outer `timeout` took C: from 94 GB to 9 GB free). Every run first removes
   other checkouts' `%TEMP%/gtai-mutate-*` worktrees with no live lock that sat idle over `GTAI_MUTATE_STALE_H` hours

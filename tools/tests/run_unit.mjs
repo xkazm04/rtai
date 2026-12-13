@@ -31,6 +31,7 @@ import { classifyRerun, flakeEntry, recordFlake } from './flakes.mjs';
 import { changedFiles, mapChanges, realIndex } from './test_map.mjs';
 import { TRIAGE_NAME, blockLines, triage, writeTriage } from './triage.mjs';
 import { didYouMean } from '../dev/entries.mjs';
+import { staleNote } from '../native/stamp.mjs';
 
 export const JUNIT_NAME = 'unit-tests.junit.xml';
 export const LOG_NAME = 'unit-tests.log';
@@ -180,6 +181,9 @@ export async function runUnit(outDir, opts = {}) {
   const o = { select: [], test: null, changed: false, all: false, fast: false, rerun: true, failed: false, ...opts };
   const index = realIndex();
   const plan = buildPlan(o, index);
+  // n39: three tests were red in every worktree for a month on DLLs older than native/; the run now says so
+  const dll = staleNote(ROOT);
+  if (dll) plan.notes.push(dll);
   if (plan.files && plan.files.length === 0) {
     return { ok: true, counts: NONE, summary: `unit-tests: ${plan.notes.at(-1)}; 0 passed, 0 failed, 0 skipped`,
       artifacts: [], notes: plan.notes, digest: [], slowest: [], ran: 0 };

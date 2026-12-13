@@ -21,8 +21,10 @@ evidence:
 import:
     {{godot}} --headless --path project --import
 
+# n39: through tools/native/build.mjs so the DLL carries its build stamp (wt_init, sync and run_unit judge
+# freshness by it). `just native template_debug,template_release` builds both.
 native target="template_debug":
-    cd native && scons platform=windows arch=x86_64 target={{target}}
+    node tools/native/build.mjs --force --targets={{target}}
 
 parity:
     node tools/tests/run_parity.mjs

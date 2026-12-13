@@ -136,3 +136,24 @@ test('worktreeLines (quick.mjs): an UNSTAGED edit on the sibling\'s line warns; 
     assert.deepEqual(worktreeLines(join(a, '..', 'not-a-repo'), f.env), []);
   } finally { f.done(); }
 });
+
+// n39: every lane of a night adds a row to the flag registry. Rows that land in the same gap conflict as
+// text and are merged row by row at merge time, so a commit that only adds a row is no clash to warn about.
+test('a data table both lanes add different rows to is no clash; the same row set two ways is one', () => {
+  const f = fleet();
+  try {
+    const T = 'project/data/tables/launch_flags.json';
+    const text = (rows) => `${JSON.stringify({ flags: rows }, null, 2)}\n`;
+    const [a, b] = [f.wt['n9-a'], f.wt['n9-b']];
+    for (const wt of [a, b]) mkdirSync(join(wt, 'project/data/tables'), { recursive: true });
+    f.put(b, T, text({ foes_shield: { default: 'off' } }));
+    f.ok(f.gitAt(b), 'commit', '-q', '-m', 'b flag');
+    f.put(a, T, text({ gfx_rim: { default: 'off' } }));
+    const rows = newClashes(f.gitAt(a), {});
+    assert.deepEqual(rows.clashes, [], 'git conflicts on the file; the rows do not');
+    assert.match(lines(rows)[0], /^merge-clash: no new code conflict with n9-b/);
+    f.put(a, T, text({ foes_shield: { default: 'on' } }));
+    const same = newClashes(f.gitAt(a), {});
+    assert.deepEqual(same.clashes, [{ lane: 'n9-b', files: [T] }]);
+  } finally { f.done(); }
+});

@@ -50,6 +50,7 @@ function harness({ checkout = true, different = false } = {}) {
     if (args[0] === 'rev-parse' && args[1] === '--is-inside-work-tree') return String(checkout);
     if (args[0] === 'rev-parse') return different ? `${cwd}:${args[1]}` : args[1];
     if (args[0] === 'config') return '';
+    if (args[0] === 'log' && args.includes('--format=%ct')) return '0'; // n39: the age of native/ for an unstamped DLL (read only)
     assert.fail(`unexpected git operation: ${args.join(' ')}`);
   };
   return { git, calls, lines, out: (s) => lines.push(s), err: (s) => lines.push(s) };
@@ -180,15 +181,26 @@ test('a comments-only donor golden list cannot prove a target bake with required
   assert.equal(run(target, donor, harness({ different: true })), EXIT.unverifiable);
 });
 
-for (const id of ['native DLLs', 'baked city']) {
-  test(`a copied ${id} built from different code discloses its provenance`, (t) => {
-    const target = tree(t, true);
-    const donor = tree(t, true);
-    const item = ITEMS.find((entry) => entry.id === id);
-    rmSync(join(target, item.rel), { recursive: true });
-    const h = harness({ different: true });
-    assert.equal(run(target, donor, h), EXIT.pass);
-    assert.ok(item.has(target));
-    assert.ok(h.lines.some((line) => line.includes(id) && /different code/i.test(line)), 'copied item must be identified as built from different code');
-  });
-}
+test('a copied baked city built from different code discloses its provenance', (t) => {
+  const target = tree(t, true);
+  const donor = tree(t, true);
+  const item = ITEMS.find((entry) => entry.id === 'baked city');
+  rmSync(join(target, item.rel), { recursive: true });
+  const h = harness({ different: true });
+  assert.equal(run(target, donor, h), EXIT.pass);
+  assert.ok(item.has(target));
+  assert.ok(h.lines.some((line) => line.includes('baked city') && /different code/i.test(line)), 'copied item must be identified as built from different code');
+});
+
+// n39: a DLL from another native/ is no longer copied with a note (that note was read by nobody and the
+// stale pair spread to every worktree); it is refused, and only --allow-stale copies it, loudly.
+test('native DLLs built from different code are refused, and nothing is copied', (t) => {
+  const target = tree(t, true);
+  const donor = tree(t, true);
+  const item = ITEMS.find((entry) => entry.id === 'native DLLs');
+  rmSync(join(target, item.rel), { recursive: true });
+  const h = harness({ different: true });
+  assert.equal(run(target, donor, h), EXIT.unverifiable);
+  assert.equal(item.has(target), false, 'a stale DLL must not arrive');
+  assert.ok(h.lines.some((line) => /REFUSED native DLLs/.test(line) && /tools\/native\/build\.mjs/.test(line)), 'the refusal names the rebuild');
+});

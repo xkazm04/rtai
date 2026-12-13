@@ -1,0 +1,222 @@
+# n39 tooling: journal
+
+## Design note (22:05)
+
+What I saw on the base, each cause checked in the tree before building:
+
+1. Stale DLLs. Every worktree (main, int, ten lanes) holds the same two DLLs dated 2026-11-19 16:22; `native/`
+   last changed 2026-12-02 (6283f3a23, e93e59b1b: `FS_BODY_STOPS`, flow_stats index 6). The three red tests die on
+   `Out of bounds get index '6' (on base: 'PackedInt32Array')`: the old DLL returns a shorter array. `wt_init`'s
+   stale check compares `HEAD:native` of the donor and the tree, which says nothing about what the DLL was BUILT
+   from, so it called these fresh. No tree has a built godot-cpp either, so the rebuild is a full one.
+   Chosen: a build stamp beside the DLLs (`native tree object + DLL hashes`), written only by a build command;
+   wt_init / sync / the night tools judge freshness from the stamp, and an unstamped DLL older than the last
+   `native/` commit is stale. Rejected: mtime alone (a copy keeps or loses it), hashing the DLL against nothing.
+2. Temp. A film snapshot is a 1 GB checkout + the 1.1 GB import cache, keyed by commit, kept "for the next
+   compare" by default (`compare.mjs` prints "kept ... --clean removes it"; the gate the same). Ten lanes times
+   a few filmed commits is the 77 GB. The existing `tools/merge/sweep.mjs` only fires after 6 h.
+   Chosen: leases (one pid file per user of a snapshot) in `tools/lib/snapshot.mjs`; the process that ensured a
+   snapshot releases it at exit and the last one out removes it; a killed owner leaves a dead lease that the next
+   ensure or the sweep reaps. `--keep` stays possible. Rejected: junctions to the donor's cache (a snapshot run
+   would rewrite a live lane's import cache; a forced worktree remove through a junction could eat the donor).
+3. The night. `tools/merge/morning.mjs` already merges in order with resume; nothing sets lanes up, shows their
+   state, or lints per merge. Chosen: `tools/night/` as thin tested commands over wt_init, morning and the sweep.
+4. Inner loop: measure first (below). 5. Play page: generate from `tools/dev/entries.mjs` + the flag registry.
+
+Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
+
+## Cycle 1 (21:59 - )
+
+- 22:01 before: `run_unit --select=test_city_cop_fire,test_city_police_run` on the lane's DLLs: 1 passed, 3 failed
+  (masters `01-before-stale-dll-unit.txt`).
+- 22:02 `scons target=template_debug -j4`: full godot-cpp + sim, 4 min 06 s (governor cpu 46 % before).
+- 22:07 after: the same `run_unit --select`: 4 passed, 0 failed (masters `02-after-rebuilt-dll-unit.txt`). Cause confirmed.
+- 22:12 `node tools/native/build.mjs --jobs=4` (the new tool): release target built, both stamped, 241 s
+  (masters `03-native-build.txt`); `--check` says FRESH; `sync.mjs --dry-run` would copy into 11 worktrees
+  (masters `04-native-sync-dry-run.txt`). Not run for real: the lanes are in use tonight.
+- Landed: `tools/native/{stamp,build,sync}.mjs` + tests (9), `wt_init` refuses a stale donor DLL, prefers a
+  fresh donor, exits 3 on its own stale DLLs (`--allow-stale`), `run_unit` notes a stale/missing pair,
+  `morning.mjs`'s native step goes through `build.mjs`.
+
+## Cycle 2 (22:13 - 22:20): Temp
+
+- Cause checked: `compare.mjs` printed "kept the temp checkout ... (about 1.7 GB; --clean removes it)" and the
+  gate only removed with `--clean`; nothing else ever removed a `gtai-film-<sha>`. Tonight Temp holds 10
+  orphan `gtai-film-*.gtai-snapshot` markers from last night (their folders were deleted by hand).
+- Landed: leases in `tools/lib/snapshot.mjs` (the last user out removes the snapshot at process exit or
+  Ctrl-C; `GTAI_SNAPSHOT_KEEP_MIN` keeps an idle one; dead leases reaped by the next ensure), 8 tests incl.
+  a child killed with SIGKILL and two processes on one snapshot. compare / film / gate messages say what
+  happens to the checkout. `tools/merge/sweep.mjs`: `--older=<minutes>`, lease + command-line ownership,
+  orphan markers, a verdict line; 5 tests.
+- Measured on this tree: snapshot create 40.6 s, release 9.6 s (masters `06-...timing.txt`). That is the
+  price of "remove at exit" per `--rev` take; a lane that films a queue of one commit sets
+  `GTAI_SNAPSHOT_KEEP_MIN=15`. Default stays 0: tonight's rule is delete in the same step.
+- Not touched: `tools/bosses/take.mjs` (unify's; it uses no snapshot and already deletes its avi).
+- Mixed versions tonight: the other nine lanes run the old snapshot code (no leases). A snapshot made by old
+  code has a one-line marker; the new code neither reaps nor removes those (the sweep's age rule does). I ran
+  no film/gate snapshot on a shared commit; the timing probe used its own kind (`gtai-n39probe-*`).
+
+## Cycle 3 (22:20 - 22:40): the night commands
+
+- `tools/night/night.mjs setup|status|merge|clean` + `lib.mjs`, 12 tests on real throwaway repos.
+  merge is `morning.mjs` with night steps (lint per merged lane, DLL sync before build, unit + scenarios
+  once, debt fold), so its conflict advice, resume state and step guard are reused, not copied.
+- Real dry runs against tonight's ten lanes: status 3.8 s (masters `07`), merge `--dry-run` (masters `08`),
+  clean dry run (`09`; it kept a `gtai-lintscope-*` folder because another lane's hook was running in it:
+  "keep: a running process names it"), setup `--dry-run` (`10`).
+- Baseline for item 4: full `node tools/lint/lint.mjs --timing` here: 5 min 35 s; tool-tests 154 s,
+  gdlint 93 s, gdformat 82 s, everything else under 6 s together.
+- 22:33 commit a1bcdd005 (items 1-3). The hook on this tooling commit: 3 min 54 s (full lint because a
+  path outside project/ is staged; masters `11-precommit-hook-before-cache.txt`).
+
+## Cycle 4 (22:33 - ): the play page, then the inner loop
+
+- `tools/play/play.mjs` + `modes.json` + 6 tests: 9 modes (one line per boss for the arena), tonight's
+  switches from the registry's newest `added` date (umbrella `--n39=on` on every line), 127 dev entries
+  with their own flags. The guard test runs `problems()` on the real tree, so a retired flag or a moved
+  scene in `modes.json` fails lint.
+- Inner loop, measured before touching anything:
+  full lint 5 min 35 s = tool-tests 154 s + gdlint 93 s + gdformat 82 s + 6 s of everything else;
+  `run_unit` map building (`realIndex`) 90 ms, `changedFiles` 0.5 s: not the cost.
+  `import_stamp.mjs` re-imports whenever project/ differs from the last import OR HEAD moved, so every
+  edit and every commit pays an `--import` before GUT even when only a script changed.
+- 22:39 `tools/lint/pass_cache.mjs`: gdformat 86.4 s -> 0.25 s, gdlint 90.8 s -> 0.26 s on an unchanged
+  tree (masters `12`). A red batch records nothing. The hook's lint child gets the worktree's cache dir
+  through `GTAI_LINT_CACHE_DIR` (set on the hook's own process: `staged_tree.break.test.mjs` pins the env
+  shapes, and my first version, a new env object, broke four of its tests; fixed before the commit).
+- 22:45 wrong probe: I edited `core/clock/sim_clock.gd` as "one file"; it is reached by 267 files, so
+  `--changed` ran 4678 tests (4 min 17 s). Useful by accident: 4678 passed, 0 failed, 4 skipped on the
+  rebuilt DLLs (masters `13`). Re-did the probe on a leaf (`features/hud/hud_vitals.gd`, 25 tests).
+- 22:52 `tools/tests/import_stamp.mjs`: `run_unit --changed` after a leaf script edit 33.6 s -> 13.9 s
+  (the import was 20.1 s of it; masters `14`). Control: a syntax error planted in the edited script with
+  the import skipped is still caught (`Parse Error: Could not parse global class "HudVitals"`, exit 1).
+  The probe lines are out of the tree again (`git status project` clean).
+- 22:53 the hook on one staged project script: 17.1 s (masters `15`); nothing cut there.
+- 22:58 `tools/lint/tool_test_stamp.mjs`: the full lint does not re-run the tool tests when nothing they
+  read changed since they passed (the hook's `narrow()` over the diff since the green run). All 203 tool
+  test files green before this (176 s).
+- 23:08 commit 1d3303f08 (inner loop + play page). Full lint with nothing changed: 5 min 35 s -> 6.8 s; the
+  hook on that tooling commit, lint green just before: 3 min 54 s -> 10.1 s (masters `16`, `18`).
+  Fast tool tier alone (what a tooling commit pays with no green lint before it): 52 s, 187 files.
+
+## Cycle 5 (23:08 - ): what the 02:00 merge will hit
+
+- `just native` built with scons directly and would leave an unstamped DLL beside a stamp: it now goes
+  through `build.mjs --force --targets=<t>`; a one-target build stamps that target only and carries the
+  other's record over only when it is still the stamped file of the same `native/` (shared edit: justfile).
+- The flag rule makes all ten lanes add rows to `launch_flags.json`. Rows added into the same gap of the
+  sorted file conflict as text. `tools/merge/json_merge.mjs`: a key-wise three-way merge, canonical output,
+  a value both sides changed is named and stops. Wired into `morning.mjs` `mergeLane` (so `night merge`),
+  the preview (`--dry-run` builds the merged table into its preview tree with a throwaway index, so the
+  third lane is judged on the first two's rows), and `clash.mjs` (no commit-time warning for a row-only
+  conflict). Tests: 6 pure, 2 end to end on real repos (three lanes into one gap; same value two ways), 1 clash.
+- 23:21 commit bd58621d0 (table merge, `just native`). Hook 10.4 s.
+- 23:22 smoke of three generated play lines through the dev front door, headless, 240 frames: survival exit
+  0; the gauntlet launches with 0 script errors and exits 1 on its own "headless tick cap reached" (nobody
+  played); the arena line is refused by the front door in THIS lane only, because no script here reads
+  `--n39` yet (masters `20`). The page prints direct Godot lines, which the game accepts.
+- 23:23 lanes now have commits (22 ahead of int). `merge --dry-run`: every lane merges without a person, 6 s.
+
+## Cycle 6 (23:24 - ): rehearse the merge
+
+- `night rehearse`: the real merges, in order, on a throwaway worktree in Temp (branch `rehearse-<night>-<pid>`,
+  not an `n39-*` name so the lanes' commit-time clash check does not see it), the per-lane lint, then the
+  debt check; it goes on past a conflict (lane left out, named) and past a red lint. 2 tests.
+- 23:27 first real run, and it found two things in MY work within two lanes; stopped it by hand (pid 10300,
+  mine), removed its worktree and branch:
+  1. every lane's lint ran the fast tool tier (a data table is a tool-test input and every lane adds a flag
+     row): about 3 min per lane, 25-30 min of a 45 min merge. Now `lint --no-tool-tests` after each lane and
+     the tool tests once in the gates (merge) / once at the end (rehearse).
+  2. `pass_cache.test.mjs` failed inside the rehearsal: it inherited `GTAI_LINT_CACHE_DIR` and wrote into the
+     caller's cache instead of its temp folder. The commit hook sets the same variable, so the next tooling
+     commit whose hook really ran the tool tests would have gone red on my own test. The test now names its
+     folder, and lint strips the variable from the tool tests' environment (`toolTestEnv`, tested).
+- Also: a file committed with the bytes the tool tests passed on (or the size/mtime the import saw) no longer
+  counts as changed in either stamp: a commit after a green lint does not cost the next lint its tool tests.
+- 23:41 commit 2b8896f52 (rehearse; lint per lane without the tool tests). Hook 11.4 s.
+- 23:42 second real rehearsal, 3 min 54 s for ten lanes (masters `22`): all ten merge; lint green through
+  foes; from squad on the lint is red on the debt ratchet only. So the real merge would have STOPPED after
+  squad, and again after each of the five lanes behind it, for something the debt step exists to fold once.
+  Fixed: a lint whose only red check is `debt-ratchet` does not stop `night merge` (it says so and goes on);
+  the rehearsal calls that `debt`, not RED, and prints the unaccepted debt lines instead of the last twelve.
+- 23:48 third rehearsal, 3 min 36 s (masters `23`): 10 of 10 merge, tool tests green on the merged tree, and
+  the debt the fold has to answer for is ONE line: `project/features/combat/squad/arena_squad.gd grew from
+  203 to 211 lines` (files_past_soft_cap 114 -> 115); 17 other lines are already accepted by their lanes.
+- `night merge` now also copies this worktree's gdformat/gdlint pass cache into the integration worktree
+  when it has none (keyed by bytes, so true there): the first lane's lint does not start cold.
+- 23:56 commit 8772b8358. Its hook really ran the fast tool tier (README changed after the lint began):
+  60 s, green, with the hook's `GTAI_LINT_CACHE_DIR` set: the env fix holds where it broke.
+- 00:03 the whole unit suite on the rebuilt DLLs: 6780 passed, 0 failed, 4 skipped, 7 min 18 s under load
+  (masters `24`). No known failures left to carry.
+- 00:04 the REAL `night merge` on a scratch integration worktree of my own (Temp, branch
+  `rehearse-n39-manual` from `int-n39`, removed after): tooling, rivet, squad merged and linted through
+  morning's own step guard in 40.7 s, about 13 s a lane (masters `25`).
+
+## Cycle 7 (00:05 - ): what the lanes left
+
+- `night collect`: per lane its REPORT, commits since the lanes forked, its flag rows, and the takes its
+  `frames.json` lists, each file checked. First real run, 0.9 s, mid-night (masters `26`): gfx's list names a
+  take that is not on disk (`rain_gauntlet_first_look.png`), unify and vehicles have no `frames.json` yet,
+  impact wrapped its list in an object (now read too). 715 MB of takes over ten lanes.
+- lint removes a green check's spill file (`build/lint/tool-tests.txt` listed four FAILED tests through
+  three green lints and cost me a look).
+- 00:13 commit c2314f0c2 (collect, spill files, the report draft). Hook 12.4 s.
+- 00:14 the REAL `night setup` for a scratch night (`zz39t`, one lane, under my own Temp folder, removed
+  after): a worktree from `int-n39` ready in 32.9 s with the fresh DLLs synced in (`build.mjs --check`:
+  FRESH), bake, import cache, godot-cpp and the hooks path; a second run keeps it (masters `27`). So every
+  night command has now run for real at least once: setup (one lane), status, collect, rehearse (ten
+  lanes, three times), merge (three lanes on a scratch int), clean (dry run only: nothing of mine to remove).
+- `merge` and `rehearse` now say which lanes hold uncommitted work (a builder cut off mid-step leaves that,
+  and only committed work is merged); `rehearse` without `--lanes` takes every lane, tooling first.
+- 00:21 commit 7b7cf9487 (dirty-lane notes, rehearse's default lanes). Hook 9.6 s.
+
+## Cycle 8 (00:22 - ): the last snapshot maker
+
+- The brief names mutate among the tools that leave folders in Temp; I had left it ("bounded, swept"). Checked
+  again: keeping was its DEFAULT (`--keep-worktree` "is the default"), one worktree of about 2 GB per
+  checkout root, removed only by a later run's 2 h sweep, and nothing sweeps after the last run of a night.
+  Now the run removes its worktree as it ends (in the same `finally` that restores the mutated file, so also
+  on an error or Ctrl-C) unless `--keep-worktree` or `GTAI_SNAPSHOT_KEEP_MIN > 0`. Unit test for the rule;
+  one real mutation run for the path (masters `28`).
+- 00:28 the real run (masters `28`): the worktree was removed at the end as built, and the run showed why
+  that is the wrong default: **baseline green in 276.7 s** for one small test in the fresh worktree (the
+  import), then the mutant in 31 s. A kept worktree pays seconds. REVERTED the default: mutate keeps its
+  worktree as before; what stays is that `--remove-worktree` now removes on every way out (error, Ctrl-C).
+  The copy is 2 GB per checkout root, locked, and the sweep / `night clean` take an idle one.
+- 00:31 the same question for film snapshots, measured (masters `29`): in a fresh snapshot the first Godot
+  run of a scene takes 27.6 s, the second 12.4 s, so the hidden cost is 15 s, not minutes. A `--rev` take on
+  a fresh snapshot costs about 30 s create + 15 s first run + 10 s remove. They stay removed at exit; the
+  keep switch is one environment line.
+- Also: `run_scenarios` prints the same stale-DLL note as `run_unit`; `night help` lists the six commands.
+- 00:37 commit c7bc3dfde. Hook 10.8 s.
+- 00:39 the real film tool end to end (masters `30`): `film.mjs arena --rev=a1bcdd005` (a commit only this
+  lane has, so no other lane's old code can be in that snapshot): snapshot made, film PASS, exit, and Temp
+  holds no folder, marker or lease of it. The lease code had only run under tests and my probe until now.
+- 00:40 fourth rehearsal, now with no `--lanes` (masters `31`), 3 min 37 s: 10 of 10 merge, tool tests green,
+  the debt is still the one line (`arena_squad.gd` 203 -> 211). It named eight lanes with uncommitted work,
+  and showed a bug of mine in that note: the first path of each list had lost a letter ("roject/...",
+  "ocs/..."), because the git helper trims its output and the first porcelain line arrives one column short.
+  Fixed (`porcelainPath`, tested on every status shape); `status` used the same slice for "is the REPORT
+  committed" and now uses the helper too.
+- The rehearsal's verdict for "everything merges, only the merged debt is over" now reads
+  `NEEDS --debt-reason`, not `WOULD STOP`: the merge folds it when given a reason.
+- 00:50 commit 33e5210c9. Its hook ran the fast tool tier (README edited after the lint began): 59.6 s.
+- `night setup` gives each lane this worktree's gdformat/gdlint pass cache (one helper, `copyPassCache`, shared
+  with the merge): a new lane's first lint and first commit hook do not start by judging 3330 files.
+- 00:56 commit ae87cfc82 (warm pass cache for new lanes). Hook 10.0 s. `MERGE-COMMANDS.txt` in masters.
+
+## Close
+
+- 00:56 `run_unit --changed` against main: 11 passed, 0 failed (the lane changes no file under project/; the
+  eleven come from the director's `--n39` row). `run_scenarios --changed`: that row reaches
+  `flag_registry.gd`, so 36 scenarios ran: **36 passed**, 8 min 39 s (masters `32`). No digest can have moved:
+  nothing under project/ differs from the base.
+- Lint at ae87cfc82: all 22 checks pass (tool tests 202 s inside it); the hook on that commit 10.0 s.
+- 01:10 commit 71125e1fa (`play.mjs --dry-run`); lint before it: all 22 checks pass, tool tests 200 s.
+- 01:11 fifth rehearsal (masters `33`), 3 min 30 s: `NEEDS --debt-reason`: 10 of 10 merge, tool tests green on
+  the merged tree, the debt is the same one line. The integration branch had moved under it (033b57087): the
+  merge has begun by hand, impact, foes and vehicles are in.
+- 01:15 status and collect (masters `34`, `35`): 8 of 10 reports committed (gfx and squad not yet), every
+  lane's `frames.json` complete, 156 takes, 887 MB. `sync --to=<int> --dry-run`: would copy. The report's
+  commands now start with that sync (step 0), since int's gates are running tonight on the old DLLs.
+- Left as it must be tonight: no other worktree and no other lane's Temp folder was written by this lane.

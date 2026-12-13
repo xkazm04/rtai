@@ -1,0 +1,70 @@
+{
+  "modes": [
+    {
+      "flags": [],
+      "id": "game",
+      "scene": "res://boot/main.tscn",
+      "title": "The game from the main menu"
+    },
+    {
+      "flags": [],
+      "id": "prologue",
+      "scene": "res://boot/prologue/prologue.tscn",
+      "title": "The prologue"
+    },
+    {
+      "flags": [],
+      "id": "quest1",
+      "scene": "res://boot/quest1.tscn",
+      "title": "Quest 1 in the city"
+    },
+    {
+      "flags": [],
+      "id": "gauntlet",
+      "scene": "res://dev/gauntlet/gauntlet.tscn",
+      "title": "The gauntlet: street fights in waves"
+    },
+    {
+      "each": {
+        "flag": "--boss",
+        "has": "script",
+        "key": "bosses",
+        "table": "project/data/tables/bosses.json"
+      },
+      "flags": [
+        "--boss-brain=on",
+        "--duel-kit=on",
+        "--stance=on"
+      ],
+      "id": "arena",
+      "scene": "res://dev/arena/arena.tscn",
+      "title": "The arena: a boss duel"
+    },
+    {
+      "flags": [],
+      "id": "survival",
+      "scene": "res://dev/survival/survival.tscn",
+      "title": "Survival: the open yard"
+    },
+    {
+      "flags": [],
+      "id": "range",
+      "scene": "res://dev/range/range.tscn",
+      "title": "The range: weapons on targets"
+    },
+    {
+      "flags": [],
+      "id": "city_drive",
+      "scene": "res://dev/sim/city_drive.tscn",
+      "title": "The city: drive and walk"
+    },
+    {
+      "flags": [],
+      "id": "test_menu",
+      "scene": "res://dev/test_menu/test_menu.tscn",
+      "title": "The test menu: pick a mode in the game"
+    }
+  ],
+  "note": "The playable modes of tools/play/play.mjs. Only what cannot be derived lives here: which scenes are modes a person plays, and the flags a mode needs to be worth playing. play.mjs checks every scene exists and every flag is a live registry row or the entry's own KNOWN_FLAGS, and its test runs that check on the real project, so a retired flag or a moved scene fails lint instead of printing a dead line.",
+  "schema": "gtai.play-modes/1"
+}

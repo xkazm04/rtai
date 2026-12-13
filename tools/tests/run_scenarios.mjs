@@ -21,6 +21,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
 import { describe, removeStale, runGodot } from '../lib/godot.mjs';
 import { contention, parseContended, settleContended } from '../lib/run_ledger.mjs';
+import { staleNote } from '../native/stamp.mjs';
 
 export const LOG_NAME = 'scenario-tests.log';
 // the suite takes ~8 min on a loaded machine; a hang past this is a parse error or a deadlock
@@ -166,6 +167,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       opts.only = [...new Set([...(opts.only ?? []), ...m.names])];
     }
   }
+  // n39: scenarios run the native sim; on DLLs that are not this tree's they judge other code (as run_unit says)
+  const dll = staleNote(ROOT);
+  if (dll) console.log(`run_scenarios: note: ${dll}`);
   const r = await runScenarios(join(ROOT, 'build', 'test-results'), opts);
   console.log(r.summary);
   process.exit(r.ok ? 0 : 1);

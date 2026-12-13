@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { filmedRoot, nativeDiffers } from '../film/side.mjs';
 import { killTree } from '../lib/godot.mjs';
-import { ensureSnapshot, removeSnapshot, revParse } from '../lib/snapshot.mjs';
+import { ensureSnapshot, releaseSnapshot, revParse } from '../lib/snapshot.mjs';
 
 const USAGE = 'usage: node tools/gate/run.mjs [--rev=HEAD] [--reels[=top,tilt70,combo]] [--bench] [--no-parity] [--no-selftest] [--clean] [--timeout=<min>]';
 export const REEL_VIEWS = ['top', 'tilt70', 'combo'];
@@ -165,7 +165,9 @@ export async function main(argv, { out = console.log, err = console.error, here 
     if (!reelOk && outcome === 'pass') outcome = 'fail';
   }
   writeFileSync(join(results, 'gate.json'), `${JSON.stringify({ schema: 'gtai.gate/1', sha, outcome, lines: judged.lines, code, reels: o.reels ? (o.reelViews ?? 'all') : 'none', timing }, null, 1)}\n`);
-  if (o.clean) removeSnapshot(ROOT, snap.path);
+  // n39: the snapshot (about 2 GB) goes when the gate ends, --clean or not; GTAI_SNAPSHOT_KEEP_MIN keeps it
+  const left = releaseSnapshot(ROOT, snap.path);
+  if (left !== 'removed') out(`gate: the snapshot ${snap.path} was ${left}`);
   out(`gate: ${outcome.toUpperCase()}; ${join(results, 'gate.json')}`);
   return { pass: 0, fail: 1, unverifiable: 3 }[outcome];
 }

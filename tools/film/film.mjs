@@ -211,7 +211,7 @@ export function pinRev(flags, resolveSide = null) {
   const side = (resolveSide ?? sideOf)(flags.rev, { native: flags.native });
   if (side.error) return { error: side.error.replace(/^compare:/, 'film:') };
   flags.tree = side.tree;
-  const where = side.snapshot ? `snapshot ${side.label} at ${side.tree} (kept for the next film of it)` : `the worktree ${side.tree}`;
+  const where = side.snapshot ? `snapshot ${side.label} at ${side.tree} (removed when the last run using it ends; GTAI_SNAPSHOT_KEEP_MIN=<n> keeps it n minutes for a queue of films)` : `the worktree ${side.tree}`;
   return { line: `film: --rev=${flags.rev} films ${where}` };
 }
 

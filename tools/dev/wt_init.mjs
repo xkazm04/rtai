@@ -2,18 +2,22 @@
 // Makes a fresh git worktree able to run the game: the git-ignored things a checkout lacks (native
 // DLLs, the baked city, the import cache, godot-cpp) come from a sibling worktree, never overwriting
 // what is already there (FRICTION: empty godot-cpp, no DLL, no bake, a 300 s cold import, 12+ lanes).
-//   node tools/dev/wt_init.mjs [<worktree>] [--donor=<worktree>] [--dry-run]
-// Exit: 0 ready, 2 usage (not a worktree, nothing touched), 3 unverifiable (no donor has something it needs).
-// A copied DLL or bake can be from different code than this branch: the run says so, by comparing
-// the git objects each came from, rather than letting a stale artifact look like this tree's.
+//   node tools/dev/wt_init.mjs [<worktree>] [--donor=<worktree>] [--allow-stale] [--dry-run]
+// Exit: 0 ready, 2 usage (not a worktree, nothing touched), 3 unverifiable (no donor has something it
+// needs, or the native DLLs here or on offer are not this tree's `native/`).
+// A copied bake can be from different code than this branch: the run says so by comparing git objects.
+// The DLLs are judged by their build stamp (tools/native/stamp.mjs), never by where they sit: a donor's
+// stale DLL is REFUSED (n39: one stale pair, copied on, kept three tests red in every worktree) unless
+// --allow-stale, and a donor with fresh ones is preferred over an earlier donor without.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { donorsOf } from '../lib/snapshot.mjs';
+import { REBUILD, freshness } from '../native/stamp.mjs';
 
 export const EXIT = { pass: 0, usage: 2, unverifiable: 3 };
-const USAGE = 'usage: node tools/dev/wt_init.mjs [<worktree>] [--donor=<worktree>] [--dry-run]';
+const USAGE = 'usage: node tools/dev/wt_init.mjs [<worktree>] [--donor=<worktree>] [--allow-stale] [--dry-run]';
 const DLLS = ['template_debug', 'template_release'].map((t) => `gtai_sim.windows.${t}.x86_64.dll`);
 
 const realGit = (cwd, ...args) => {
@@ -43,14 +47,38 @@ export const ITEMS = [
     has: (t) => existsSync(join(t, 'native/godot-cpp/SConstruct')) },
 ];
 
-/** One entry per item: {id, state: 'ok'|'copy'|'missing', from?, stale?, fix}. Reads, copies nothing. */
-export function plan(tree, donors, { git = realGit } = {}) {
+/** Are `donor`'s DLLs `tree`'s native/? {ok} | {stale: why} | {unknown: why} (no stamp, same native/ commit). */
+export function dllVerdict(tree, donor, git = realGit) {
+  const f = freshness(donor, { git });
+  const want = git(tree, 'rev-parse', 'HEAD:native');
+  const short = (id) => String(id ?? '?').slice(0, 8);
+  if (f.state === 'fresh') return f.built === want ? { ok: true } : { stale: `built from native/ ${short(f.built)}, this tree's is ${short(want)}` };
+  if (f.state === 'stale') return { stale: f.why };
+  if (f.want !== want) return { stale: `no build stamp, and ${donor} is on another native/ (${short(f.want)}, this tree's is ${short(want)})` };
+  return { unknown: f.why };
+}
+
+function planDlls(item, tree, donors, git, allowStale) {
+  const have = donors.filter((d) => resolve(d) !== resolve(tree) && item.has(d)).map((d) => ({ d, v: dllVerdict(tree, d, git) }));
+  if (!have.length) return { ...item, state: 'missing' };
+  const pick = have.find((h) => h.v.ok) ?? have.find((h) => h.v.unknown) ?? have[0];
+  if (pick.v.stale && !allowStale) return { ...item, state: 'refused', from: pick.d, why: pick.v.stale };
+  return { ...item, state: 'copy', from: pick.d, stale: Boolean(pick.v.stale), note: pick.v.stale ?? pick.v.unknown ?? null };
+}
+
+/** One entry per item: {id, state: 'ok'|'copy'|'missing'|'refused', from?, stale?, note?, fix}. Reads, copies nothing. */
+export function plan(tree, donors, { git = realGit, allowStale = false } = {}) {
   return ITEMS.map((item) => {
-    if (item.has(tree)) return { ...item, state: 'ok' };
+    const dlls = item.id === 'native DLLs';
+    if (item.has(tree)) {
+      const f = dlls ? freshness(tree, { git }) : null;
+      return { ...item, state: 'ok', stale: f?.state === 'stale', note: f && f.state !== 'fresh' ? f.why : null };
+    }
+    if (dlls) return planDlls(item, tree, donors, git, allowStale);
     const donor = donors.find((d) => resolve(d) !== resolve(tree) && item.has(d));
     if (!donor) return { ...item, state: 'missing' };
     const stale = Boolean(item.built) && git(tree, 'rev-parse', `HEAD:${item.built}`) !== git(donor, 'rev-parse', `HEAD:${item.built}`);
-    return { ...item, state: 'copy', from: donor, stale };
+    return { ...item, state: 'copy', from: donor, stale, note: stale ? `built from different code: ${item.fix}` : null };
   });
 }
 
@@ -73,8 +101,9 @@ export function parseArgv(argv) {
   const flags = {};
   let tree = null;
   for (const a of argv) {
-    const m = /^--(donor|dry-run)(?:=(.+))?$/.exec(a);
+    const m = /^--(donor|dry-run|allow-stale)(?:=(.+))?$/.exec(a);
     if (m && m[1] === 'dry-run' && m[2] === undefined) flags.dryRun = true;
+    else if (m && m[1] === 'allow-stale' && m[2] === undefined) flags.allowStale = true;
     else if (m && m[1] === 'donor' && m[2]) flags.donor = m[2];
     else if (!a.startsWith('-') && tree === null) tree = a;
     else return { error: `wt_init: bad argument ${a}` };
@@ -92,19 +121,24 @@ export function main(argv, { out = console.log, err = console.error, git = realG
   }
   if (parsed.flags.donor && !existsSync(parsed.flags.donor)) { err(`wt_init: no such donor ${parsed.flags.donor}\n${USAGE}`); return EXIT.usage; }
   const donors = parsed.flags.donor ? [resolve(parsed.flags.donor)] : donorsOf(tree);
-  const entries = plan(tree, donors, { git });
+  const entries = plan(tree, donors, { git, allowStale: parsed.flags.allowStale });
   for (const e of entries) {
-    if (e.state === 'ok') out(`wt_init: ok      ${e.id}`);
-    else if (e.state === 'copy') out(`wt_init: ${parsed.flags.dryRun ? 'would copy' : 'copy'}    ${e.id} from ${e.from}${e.stale ? ` (built from different code: ${e.fix})` : ''}`);
+    if (e.state === 'ok') out(`wt_init: ${e.stale ? `STALE   ${e.id} already here: ${e.note}; rebuild: ${REBUILD}` : `ok      ${e.id}${e.note ? ` (${e.note})` : ''}`}`);
+    else if (e.state === 'copy') out(`wt_init: ${parsed.flags.dryRun ? 'would copy' : 'copy'}    ${e.id} from ${e.from}${e.note ? ` (${e.stale ? 'STALE, copied because of --allow-stale: ' : ''}${e.note})` : ''}`);
+    else if (e.state === 'refused') out(`wt_init: REFUSED ${e.id}: ${e.from}'s are stale for this tree (${e.why}). Build them once (${REBUILD}, in a worktree on this native/) and sync (node tools/native/sync.mjs), or pass --allow-stale`);
     else out(`wt_init: MISSING ${e.id}: no donor has it; ${e.fix}`);
   }
-  if (parsed.flags.dryRun) return entries.some((e) => e.state === 'missing') ? EXIT.unverifiable : EXIT.pass;
+  const unproven = (list) => list.filter((e) => e.state === 'refused' || (e.state === 'ok' && e.stale));
+  if (parsed.flags.dryRun) return entries.some((e) => e.state === 'missing') || unproven(entries).length ? EXIT.unverifiable : EXIT.pass;
   apply(tree, entries, { copy });
   if (git(tree, 'config', 'core.hooksPath') !== '.githooks') { git(tree, 'config', 'core.hooksPath', '.githooks'); out('wt_init: set core.hooksPath to .githooks'); }
   // Judged on the tree after the copy: a donor's bake can be whole for its own list and short for this one.
   const unready = entries.filter((e) => !e.has(tree));
-  out(`wt_init: ${unready.length ? `UNVERIFIABLE: still not usable: ${unready.map((e) => e.id).join(', ')}` : 'ready'}`);
-  return unready.length ? EXIT.unverifiable : EXIT.pass;
+  const staleHere = unproven(entries).filter((e) => e.has(tree));
+  if (unready.length) out(`wt_init: UNVERIFIABLE: still not usable: ${unready.map((e) => e.id).join(', ')}`);
+  else if (staleHere.length) out(`wt_init: UNVERIFIABLE: usable, but the native DLLs are stale: the sim tests judge other code until ${REBUILD}`);
+  else out('wt_init: ready');
+  return unready.length || staleHere.length ? EXIT.unverifiable : EXIT.pass;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

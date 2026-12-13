@@ -95,3 +95,28 @@ test('lint gets the staged list as --scope, and the scope file is gone after', (
   assert.equal(seen.text, 'project/a.gd\nJOURNAL.md\n');
   assert.throws(() => readFileSync(seen.arg.slice(8)), /ENOENT/);
 });
+
+// n39: the hook's lint may run on an export of the index in Temp; its pass cache must still be the worktree's.
+test('the lint child is pointed at the worktree\'s pass cache, in place and on an index export alike', async () => {
+  const { main: hook } = await import('./precommit.mjs');
+  const { join: joinPath } = await import('node:path');
+  const saved = process.env.GTAI_LINT_CACHE_DIR;
+  try {
+    for (const drift of [false, true]) {
+      delete process.env.GTAI_LINT_CACHE_DIR;
+      let seen = null;
+      const git = (cmd, args) => {
+        const a = args.join(' ');
+        if (a.includes('diff --cached --name-only')) return { status: 0, stdout: 'project/a.gd\0' };
+        if (a.includes('ls-files') || a.includes('diff --name-only') || a.includes('status')) return { status: 0, stdout: drift ? 'project/b.gd\0' : '' };
+        return { status: 0, stdout: '' };
+      };
+      const code = hook({ cwd: '/lane/tree', git, err: () => {}, clash: () => [], exporter: () => ({ dir: '/tmp/export', count: 1 }), remover: () => {},
+        lint: (cmd, args, options) => { seen = options.env.GTAI_LINT_CACHE_DIR; return { status: 0 }; } });
+      assert.equal(code, 0);
+      assert.equal(seen, joinPath('/lane/tree', 'build', 'lint-cache'), drift ? 'on an export' : 'in place');
+    }
+  } finally {
+    if (saved === undefined) delete process.env.GTAI_LINT_CACHE_DIR; else process.env.GTAI_LINT_CACHE_DIR = saved;
+  }
+});

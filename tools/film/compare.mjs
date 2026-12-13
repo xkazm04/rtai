@@ -8,14 +8,15 @@
 // --victim goes to both sides' film.mjs, which checks the kind exists in each tree (combat n15 REQUEST).
 // A commit gets a throwaway snapshot (tools/lib/snapshot.mjs) with the probe injected when it is
 // older than the kit; a worktree is filmed where it stands and must already have the probe. The
-// snapshot is kept for the next compare of that commit and named at the end; --clean removes it.
+// snapshot is removed when the last process using it ends (n39; GTAI_SNAPSHOT_KEEP_MIN=<n> keeps it idle
+// n minutes for the next compare of that commit); --clean removes it before the run returns.
 // Exit: 0 pass, 1 fail, 2 usage, 3 unverifiable.
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
-import { removeSnapshot } from '../lib/snapshot.mjs';
+import { keepMinutes, releaseSnapshot } from '../lib/snapshot.mjs';
 import { resolveSide } from './side.mjs';
 import { EXIT, filmOne, plan } from './film.mjs';
 import { subjectRow } from './subject.mjs';
@@ -167,14 +168,21 @@ export async function main(argv, { out = console.log, err = console.error, runne
   return EXIT[report.outcome];
 }
 
-/** After the run: each commit side's temp checkout is removed (--clean) or named as kept, never left
- *  unseen (each holds a copied import cache, about 1.7 GB). Returns the lines to print. */
-export function snapshotLines(sides, clean, remove = (path) => removeSnapshot(ROOT, path)) {
+/** After the run: each commit side's temp checkout (about 2 GB with its copied import cache) is
+ *  released now (--clean) or at process exit, and what became of it is said, never left unseen.
+ *  `release` returns 'removed' or 'kept: <why>' (tools/lib/snapshot.mjs). Returns the lines to print. */
+export function snapshotLines(sides, clean, release = (path) => releaseSnapshot(ROOT, path), keepMin = keepMinutes()) {
   const lines = [];
   for (const tree of new Set(sides.filter((s) => s.snapshot).map((s) => s.tree))) {
-    if (!clean) { lines.push(`compare: kept the temp checkout ${tree} for the next compare of that commit (about 1.7 GB; --clean removes it)`); continue; }
-    try { remove(tree); lines.push(`compare: removed the temp checkout ${tree}`); }
-    catch (e) { lines.push(`compare: could not remove the temp checkout ${tree}: ${e.message}`); }
+    if (!clean) {
+      lines.push(keepMin > 0 ? `compare: the temp checkout ${tree} stays ${keepMin} min for the next compare of that commit (GTAI_SNAPSHOT_KEEP_MIN; about 2 GB)`
+        : `compare: the temp checkout ${tree} is removed as this run ends, unless another run is using it (GTAI_SNAPSHOT_KEEP_MIN=<n> keeps it n minutes)`);
+      continue;
+    }
+    try {
+      const what = release(tree);
+      lines.push(what === 'removed' ? `compare: removed the temp checkout ${tree}` : `compare: the temp checkout ${tree} was ${what}`);
+    } catch (e) { lines.push(`compare: could not remove the temp checkout ${tree}: ${e.message}`); }
   }
   return lines;
 }
