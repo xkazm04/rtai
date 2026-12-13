@@ -59,7 +59,7 @@ Ranked weakest first on the base. "Stop" is the hit-stop in ticks, "kick" the ca
 | `ea14aa48c` | the struck robot's body bends away from the blow |
 | `dceca2afe` | a blade kill keeps its own slash streak under a smaller flare |
 | `1accb97c7` | the plating cap trims only bursts that hold plating (found in the closing review) |
-| (last) | a boss's rows lift with his size: Krump's counter-strike flare sat at his shins, now on his body |
+| `018f83cfa` | a boss's rows lift with his size: Krump's counter-strike flare sat at his shins, now on his body |
 
 ## Tried and reverted (each is a result)
 
