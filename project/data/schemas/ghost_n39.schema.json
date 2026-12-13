@@ -1,0 +1,210 @@
+{
+  "$id": "gtai.ghost_n39/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "answer": {
+      "additionalProperties": false,
+      "properties": {
+        "blow_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "gap_ticks": {
+          "maximum": 600,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "graze_m": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ohm_hold_ticks": {
+          "maximum": 180,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reach_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "rearm_ticks": {
+          "maximum": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "refund_ticks": {
+          "maximum": 600,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "ring_damage": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring_m": {
+          "maximum": 6,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring_push_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ring_stagger_ticks": {
+          "maximum": 180,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "window_ticks": {
+          "maximum": 30,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "blow_m",
+        "gap_ticks",
+        "graze_m",
+        "ohm_hold_ticks",
+        "reach_m",
+        "rearm_ticks",
+        "refund_ticks",
+        "ring_damage",
+        "ring_m",
+        "ring_push_m",
+        "ring_stagger_ticks",
+        "window_ticks"
+      ],
+      "type": "object"
+    },
+    "dent_bowl": {
+      "additionalProperties": false,
+      "properties": {
+        "damage": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "push_m": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "reach_m": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "stagger_ticks": {
+          "maximum": 180,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "damage",
+        "push_m",
+        "reach_m",
+        "stagger_ticks"
+      ],
+      "type": "object"
+    },
+    "doc": {
+      "type": "string"
+    },
+    "dread": {
+      "additionalProperties": false,
+      "properties": {
+        "behold_ticks": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "flee_m": {
+          "maximum": 8,
+          "minimum": 0,
+          "type": "number"
+        },
+        "flee_ticks": {
+          "maximum": 180,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reach_m": {
+          "maximum": 8,
+          "minimum": 0,
+          "type": "number"
+        },
+        "react_ticks": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "behold_ticks",
+        "flee_m",
+        "flee_ticks",
+        "reach_m",
+        "react_ticks"
+      ],
+      "type": "object"
+    },
+    "kerf_chain": {
+      "additionalProperties": false,
+      "properties": {
+        "cuts": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "gap_ticks": {
+          "maximum": 30,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "half_m": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        },
+        "hold_ticks": {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reach_m": {
+          "maximum": 12,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "cuts",
+        "gap_ticks",
+        "half_m",
+        "hold_ticks",
+        "reach_m"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.ghost_n39/1"
+    }
+  },
+  "required": [
+    "answer",
+    "dent_bowl",
+    "doc",
+    "dread",
+    "kerf_chain",
+    "schema"
+  ],
+  "type": "object"
+}

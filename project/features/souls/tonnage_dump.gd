@@ -11,6 +11,11 @@ extends RefCounted
 var ticks_left: int = -1
 ## Kerf's locked target (n31 ghost 21); reset with the dump.
 var kerf: KerfDrop = KerfDrop.new()
+## n39: this tick's stage (GhostPilot.drive sets it) for the lane's classes, and the humans
+## who fear a soul (SoulDread; nothing with the flag off).
+var stage_now: CollectCallStage = null
+var dread: SoulDread = SoulDread.new()
+var bowl: DentBowl = DentBowl.new()
 
 
 func pending() -> bool:
@@ -54,6 +59,7 @@ func press(
 		ghost.clear()
 		return
 	ghost.activate(row, stage.tick)
+	dread.behold(ghost, row)
 	if id == DentStage.GHOST:
 		# n31 ghost 15: Dent's ram lane is laid now; a foe can step out during the wind-up.
 		@warning_ignore("return_value_discarded")
@@ -65,6 +71,8 @@ func press(
 ## Each later tick: count the charge down. Rivet's death cancels the dump and dismisses the
 ## ghost (cooldown stays spent); the dump tick resolves the strike and records the bond.
 func step(ghost: GhostDeploy, stage: CollectCallStage, forms: GhostForms) -> void:
+	kerf.chain.step(ghost, forms)
+	dread.step(ghost)
 	if not pending():
 		return
 	if not stage.arena.rivet.alive():
@@ -82,10 +90,14 @@ func strike_age(ghost: GhostDeploy, tick: int) -> int:
 
 func _land(ghost: GhostDeploy, stage: CollectCallStage, forms: GhostForms) -> void:
 	var strike: GhostDeployStrike = ghost.strike
+	dread.watch(stage.arena)
 	strike.land(stage, ghost)
+	strike.release_kills += bowl.run(ghost)
 	forms.bond.record(
 		ghost.form, strike.release_kills, strike.release_stuns, strike.release_boss_cuts
 	)
+	kerf.chain.begin(ghost)
+	dread.react(ghost, ghost.spot, kerf.chain.queue)
 
 
 ## Live hostiles whose body reaches inside radius_m of the spot, in the arena's list order.

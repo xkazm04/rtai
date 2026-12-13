@@ -1,0 +1,314 @@
+# JOURNAL - n39 lane ghosts (branch `n39-ghosts`)
+
+## Design note (22:25, after the base runs and four filmed takes)
+
+What I ran: the gauntlet with the `average` bot, seed 3, six waves, one soul per run
+(`--start-loadout=ghost_<id> --pick-filter=ghost`), through a new dev entry `soul_take` that logs
+every soul press and release. In the gauntlet a soul is a one-press "drop" (keys 1-4): the soul
+stands in for under a second, strikes once and goes on cooldown (8-10 s). The full transformation
+needs mastery and is rare. So "the four powers in a real fight" are the four drops.
+
+Base numbers (kills per press, seed 3, waves 1-6, headless):
+- Tonnage (7 m dump, 8 s): 4, 3, 9, 10, 3, 0 = 29 kills in 6 presses. It ends waves.
+- Ohm (5 m discharge, 8 s; the bot only casts it on machines, so `--soul-eager`): 3, 4, 9, 0, 4, 1, 1 = 22 in 7.
+- Dent (8 m ram lane, 8 s): 2, 3, 2, 0, 2, 2, 2, 0 = 13 in 8.
+- Kerf (one cut, 10 s; `--soul-eager`): 1 per press, 6 in 6, and the bot died in wave 3.
+
+What a player would notice first, worst first:
+1. Kerf is a 10 s cooldown for one cop the claw also kills in one swing. In the take the cut cop
+   stands in a knot of four; the other three walk on and keep shooting as if nothing happened.
+   The brief describes Kerf as "blinks through up to three targets in a line"; the drop cuts one.
+2. Nobody reacts to a soul. A robot three times Rivet's height lands among six cops with the
+   ground cracking under them and they keep their stride until the dump kills them; the cops next
+   to Kerf's victim do not flinch.
+3. Defence and the souls do not talk to each other: a soul comes back on a clock, whatever the
+   player does. The parry and the roll earn nothing a soul player wants.
+
+Approaches weighed: (a) raise Kerf's damage or cut his cooldown - that is table tuning and leaves
+him a button; (b) let the cut carry on through bodies standing in a line - that is his own idea,
+it rewards where the player stands and whom he picks, and a lone target stays one cut; (c) fear as
+a new brain state - the `squad` lane owns the brains; (d) fear as a short recoil plus the squad
+mind's existing stun, written from my side - small hook, visible, safe.
+Chosen: (b) for Kerf, (d) for the reaction, then the defence mechanic on top (a perfect parry or
+dodge pays the souls). Tonnage's size is a call for the owner, not a table I touch tonight.
+
+## Ranking before (weakest first, as mechanics)
+
+| # | Soul | Ready / what it hits | Feels powerful | Enemies react | Reason to pick | Skill |
+|---|---|---|---|---|---|---|
+| 1 | Kerf | bracket + thin line on one body: clear | no: one small split | no | none over the claw, except a far shooter | picking the target |
+| 2 | Dent | no preview; the lane is where you aim | a shove, 2 kills | the shoved stagger | a file of cops down a street | lining the lane |
+| 3 | Ohm | no preview of the 5 m ring | yes: ring, X-ray kills | machines short out | machines, knots | where to drop it |
+| 4 | Tonnage | cracks spread in the charge | yes: the screen shakes | no (they die) | always | none: a button |
+
+## Cycle 1 (22:05-22:40): Kerf's chain, and enemies that answer a soul
+
+Worst thing: Kerf (see the design note). Cause checked in the code, not the brief:
+`GhostDeployStrike._kerf` hits exactly one `Fighter` (the lock) and nothing after it; no code
+anywhere makes a hostile react to a soul except Dent's stagger on the bodies he shoves.
+
+Built (all behind `--souls-n39`, table `ghost_n39.json`):
+- `KerfChain`: after the first cut Kerf blinks on through up to 2 more bodies standing within
+  1.2 m of the line from his wind-up spot through the first victim, at most 5 m past it, one
+  every 7 ticks. A lone target is still one cut. Bosses are never chained into.
+- `KerfChainView`: in the wind-up the sight line carries on through the planned victims with a
+  small bracket on each; after the cuts a teal streak joins the bodies and fades.
+- `SoulDread`: a living human within 3.5 m of a body a soul just struck breaks into the squad's
+  own panic run (48 ticks, no shooting); the humans under a landing Tonnage or Ohm run after
+  14 ticks of taking it in. Machines and bosses do not fear.
+- The bot (`GhostDeployBotSpot._kerf`) now values a file: with the flag on it spends Kerf on
+  ordinary cops when the cut will carry on through two more.
+
+Tried and replaced: the first dread was a stun plus a scripted 1.3 m recoil. On film the held
+cops wore the squad's yellow electric stun marks (that view belongs to Ohm's short circuit), so
+it read as "electrocuted", not "afraid". Replaced by the squad's PANIC state, which has its own
+flee pose. Tried and reduced: the appearance rout on the press tick let the whole rim outrun
+Tonnage's dump (seed 3: his 9 and 10 kill dumps became 7 and 3). With a 14 tick reaction the
+crowd breaks just before the dump and only the rim gets clear.
+
+Numbers (average bot, seeds 3 4 5, six waves, headless; kills per soul press, waves reached):
+| soul | flag off | flag on |
+|---|---|---|
+| Kerf, bot presses on any body | 16 kills / 16 presses = 1.0; waves 3, 3, 3 (died each time) | 32 / 20 = 1.6; waves 6, 6, 3 |
+| Kerf, bot waits for a file | (never pressed on plain cops) | 35 / 14 = 2.5; waves 3, 6, 3 |
+| Tonnage | 101 / 21 = 4.8; waves 5, 5, 6 | 95 / 23 = 4.1; waves 5, 5, 6 |
+| Ohm, any body | 71 / 19 = 3.7; waves 5, 5, 5 | 74 / 19 = 3.9; waves 5, 5, 5 |
+Routs per run with the flag on: Kerf 6-15, Tonnage 33-37, Ohm 28-29.
+
+What I see on film (`n39-kerf.mp4`, seed 3, the press at tick 560, normal speed): the line runs
+through three brackets before the cut, so it is clear which three will fall; the cut is three
+beats in a quarter of a second with a teal zigzag left between the bodies; the cops beside them
+turn their backs and run about 2.5 m, then come back (frame +45: backs to Rivet, spread; frame
++70: aiming again). The run is short: it reads as a flinch of the whole knot, not as a rout. It reads as an assassin going through a patrol, where the
+base take reads as one cop dropping for no visible reason. Not better: with a single cop in
+reach Kerf is exactly as before (one cut, 10 s), and the bot shows that without a file he is
+still the weakest drop.
+
+## Cycle 2 (22:40-23:10): defence pays the souls (`SoulAnswer`)
+
+Design question: the owner cares that defence pays; the souls come back on a clock whatever the
+player does. Can a perfect parry or dodge be the way a soul comes back sooner, and can the soul
+itself be the reward the player sees, without a HUD icon and without a way to farm it?
+
+Rules as built (`ghost_n39.json` answer):
+1. A perfect parry is a round deflected or a blow blocked inside the first 12 ticks of a guard
+   that was down for at least 24 ticks. A perfect dodge is a round or a landing blow that
+   crosses Rivet during the roll's invulnerable ticks, once per roll.
+2. At most one perfect defence per 150 ticks (2.5 s) is paid.
+3. Pay 1: every cooling soul comes back 150 ticks sooner.
+4. Pay 2: the soul that struck last answers the attacker (the dodged shooter when known, else
+   the nearest hostile within 9 m in sight) with its own short strike: Kerf one cut, Ohm a
+   forked bolt, Dent a shove and stagger, Tonnage a stamp on everything within 2.6 m of Rivet.
+5. Never against a boss; a held or mashed guard never opens the window (the window closes when
+   the guard drops and needs 24 ticks down to open again).
+Readable without an icon: a teal ring closes onto Rivet on the paid tick, and the answer is a
+teal stroke from him to the struck body in the soul's own hand (cut, bolt, heavy bar, ring).
+
+
+What I see on film (`n39-answer-kerf.mp4`, seed 3, tick 1015, normal speed): Rivet raises the
+guard into a rifle volley, a round is turned, a thin teal ring closes on him and in the same
+frame a teal cut runs from him to a cop 8 m away, who splits. Kerf's chip on the HUD goes from
+dim to lit two frames later (the refund ended his cooldown) and the bot drops Kerf on the next
+file at once. The stroke reads; the ring is thin and easy to miss at 32 px/m.
+
+First play numbers (average bot, seed 3, Kerf alone, six waves, 4766 ticks = 79 s): 5 perfect
+parries, 4 paid (one fell in the gap, 2 ticks after a paid one), 4 Kerf answers, 4 kills by
+answers, 595 ticks of cooldown refunded (Kerf's cooldown is 600). The run reached the end of wave 6 at 84 hp; the
+same seed with the flag off died in wave 3.
+
+Lint taught me two things I then fixed before the commit: new feature files may not name the
+boot classes `CollectCallStage` / `StagePilot` (LAY-05 ratchet), so the lane's classes take the
+stage from `TonnageDump.stage_now` (set each tick by `GhostPilot.drive`); and the two deploy
+files were at the 200 line cap, so the hooks went into `TonnageDump._land` and `GhostPilot`
+instead (`ghost_deploy.gd` is untouched, `ghost_deploy_strike.gd` only renames `_boss`).
+
+Committed `c102c23a5` (23:07; full lint 22/22 in the hook).
+
+## Cycle 3 (23:10-): Dent, the next weakest: thrown bodies are missiles
+
+Worst thing after Kerf: Dent. His ram shoves bodies 2.6 m out of the lane and they simply land;
+2 kills a press, and nothing in it says "bomber". Cause in code: `GhostDeployStrike._dent` moves
+each rammed body with `push_out` and stops there. Dent's idea is that he turns what is on the
+street into missiles (cars in the full form). In the drop there are no cars, but there are the
+cops he just threw.
+
+Built: `DentBowl` (table `ghost_n39.json` dent_bowl): a body the ram shoves hits every hostile
+standing within 0.9 m of where it lands: 1 damage once per hostile per ram (the kill is Dent's,
+it plays his own blowback death), a survivor is knocked 1.2 m on and held 45 ticks. Aim the lane
+along the edge of a crowd and the shove carries into it. Dent's seized-car side is untouched
+(the `vehicles` lane's seam).
+
+Film (`n39-dent.mp4`, seed 3, the press at tick 1386, flag on; `base-dent.mp4` is the base's
+press at tick 719 of the same seed, the runs diverge after the first soul): four cops go down in
+one ram with a hit star on each; two of them stood beside the lane, not in it. The two survivors
+at the top turn and run. At normal speed I cannot tell a bowled body from a rammed one: they
+fall in the same frame with the same blowback. It reads as "Dent hit a bigger group", which is
+the point, but there is no moment that says "that one was hit by a thrown cop".
+
+Numbers, Dent alone (average bot, seeds 3 4 5, six waves): flag off 50 kills in 21 presses
+(2.4 a press, waves 5, 5, 5); flag on 68 kills in 32 presses (2.1 a press, waves 5, 6, 6). Kills
+per press did not rise: with the flag on the runs last longer, the refund brings Dent back
+sooner and the bot spends him on thinner groups, and the running survivors spread the wave.
+The bowl itself is counted from the next census on (`bowled=` in the soul log).
+
+Also in this cycle:
+- `SoulAnswer`: a broken guard coming back never opens the parry window (the first raise after a
+  break is spoiled). Found by reading `PlayerGuard`: holding the button through a break raised
+  the guard again after the refill delay, which looked like a fresh raise to my detector.
+- `SoulAnswerView`: the paid ring is heavier (ink 9 px, teal 5 px, eight short spokes, 18 ticks):
+  the first one was easy to miss on film.
+- `SoulReadyView`: when a soul's cooldown ends a teal ring opens out from Rivet with one tick
+  mark per returned soul (in = the souls took it, out = one is back).
+- `project/dev/bots/soul_guard_bot.gd`: the shipped bot with its guard hand on a fixed pattern
+  (`--guard-bot=mash|hold`, no roll), to measure farming.
+
+## Measurement of the mechanic (23:27-23:45): is it used, is it degenerate
+
+All four souls owned from wave 1 (`--start-loadout=ghost_kerf,ghost_ohm,ghost_dent,ghost_tonnage`),
+six waves, seeds 3 4 5, headless, `--souls-n39=on` unless said. Per run: perfect defences seen /
+paid / answers / kills by answers / ticks refunded; soul presses; last wave reached; ticks.
+
+| arm (bot) | perfect / paid / answers / answer kills | refunded ticks | soul presses | kills by drops | waves | ticks |
+|---|---|---|---|---|---|---|
+| flag off, average | - | - | 8, 4, 1 | 30, 28, 7 | 5, 5, 3 | 4200, 3900, 2636 |
+| on, average | 2/1/1/1, 4/3/3/2, 2/2/2/2 | 145, 393, 0 | 4, 9, 4 | 16, 32, 16 | 3, 5, 3 | 2761, 3659, 2559 |
+| on, expert | 4/2/2/1, 4/3/3/2, 3/3/1/1 | 287, 357, 173 | 9, 8, 13 | 30, 36, 44 | 5, 5, 6 | 3972, 3796, 6629 |
+| on, novice | 5/4/4/4, 5/3/2/0, 8/6/6/5 | 600, 269, 300 | 6, 4, 4 | 19, 17, 27 | 5, 5, 5 | 3415, 3654, 3651 |
+| on, guard mashed 4 up / 4 down, no roll | 1/1/1/1, 0, 0 | 0, 0, 0 | 9, 10, 4 | 40, 36, 21 | 6, 5, 3 | 216000 (tick cap), 11812, 7906 |
+| on, guard held for the whole run, no roll | 1/1/1/0, 0, 0 | 150, 0, 0 | 4, 6, 7 | 28, 27, 32 | 3, 3, 4 | 9048, 9182, 13886 |
+
+Read:
+- Used: the three shipped bots earn 8 (average), 11 (expert) and 18 (novice) perfect defences
+  in 8979, 14397 and 10720 ticks: 3.2, 2.8 and 6.0 a minute, about two thirds of them paid, and
+  the paid ones return 0 to 600 ticks of cooldown a run.
+- The novice earns the most. Not skill at the game: his profile raises the guard 5 ticks before
+  a round lands (the average 10, the expert 18), and a raise that late is exactly the timed
+  parry; the expert raises early and holds, which is safe blocking and by the rules does not
+  pay. A bot that parried on purpose would do better than all three; none exists.
+- Not farmable by the guard alone: mashing earned 1 perfect defence in 235718 ticks (65 minutes
+  of play: 0.015 a minute), holding 1 in 32116 ticks (0.11 a minute). Both single events come
+  from the guard being forced down for more than 24 ticks by something else (a soul drop, a
+  melee swing) and the pattern raising it again as a round arrived.
+- Not shown: that the mechanic makes the run go further. Waves reached with all four souls are
+  5, 5, 3 off and 3, 5, 3 on (average bot): three seeds cannot tell these apart, and seed 3 is
+  worse with the flag on. The Kerf-alone gain in cycle 1 (3, 3, 3 -> 6, 6, 3) is the chain and
+  the rout, not the answer.
+- Dent's bowl with reach 0.9 m bowled 9 bodies in 28 presses (0.32 a press): too rare to be
+  felt. Raised to 1.4 m (the mechanic's own number): 17 in 25 presses (0.68 a press), kills per
+  press 2.5 (off 2.4). Still a small effect; it needs a tight crowd beside the lane.
+
+Committed `028575db6` (23:50, full lint 22/22 in the hook). Takes re-filmed with
+the heavier ring and the "soul is back" ring: `n39-answer-kerf.mp4` now shows two rings on
+Rivet at the paid parry (the paid ring closing, Kerf's return ring opening with one tick mark).
+
+Note for whoever runs lanes side by side: the session scratchpad is shared by all ten
+builders. Another lane overwrote my `films.sh` there (and I may have overwritten a file of
+theirs with the same name before I noticed). From 23:50 my scripts live in
+`scratchpad/n39_ghosts/`.
+
+## Ranking after (weakest first, as mechanics; flag on)
+
+| # | Soul | What changed | Why it sits here |
+|---|---|---|---|
+| 1 | Dent | thrown bodies hit the men they land on (0.68 bowled a press) | still about 2.5 kills a press for an 8 s cooldown; the bowl cannot be told from the ram on film; the reason to pick him is a file of cops along a street, which the gauntlet's knots rarely give |
+| 2 | Ohm | the humans at the rim run | unchanged as a power: a button with the best look of the four and a real role against machines; nothing to aim but the spot |
+| 3 | Kerf | cuts through a file of three, shows the three before the cut, the knot breaks | from 1.0 to 2.5 kills a press when the player gives him a file; the only soul whose result depends on where Rivet stands |
+| 4 | Tonnage | the crowd breaks a third of a second before the dump, the rim gets clear (4.8 -> 4.1 kills a press) | still the strongest and still a button; placement matters a little now |
+
+Scenarios with the flag off (`node tools/tests/run_scenarios.mjs --changed=main`, 23:54-00:05, on
+`028575db6`): 43 of 43 passed, no digest moved (ghost_attacks, city_replay, moves_replay,
+react_line and the smoke set among them).
+
+## Cycle 4 (00:06-): the soul itself answers
+
+Worst thing left in the new mechanic: the answer was a teal line. Nothing on screen said a soul
+did it; it could have been a beam weapon. The souls are bodies in this game.
+
+Built: `SoulAnswerBody` (view only). On an answer the soul's real deploy body
+(`GhostDeployBody`, the same rig and wash the drops use) stands for 26 ticks where the answer
+lands, in its strike pose: Kerf past the body he cut, Dent at the end of his shove, Ohm at
+Rivet's side, Tonnage in front of him. A puppet `GhostDeploy` only carries the pose; the sim
+never sees it.
+
+Film (`n39-answer-kerf.mp4`, same seed and tick as before): two frames after the parry the
+spectral Kerf is behind the cop in his cut pose with the teal line running back to Rivet, and
+two rings on Rivet. Now it reads as "Kerf stepped out of him and cut the man who shot".
+
+The other three souls' answers, filmed to check the bodies (no script error in any log):
+- `n39-answer-ohm.mp4`: a perfect dodge (Rivet is in his roll), Ohm stands at his side for
+  half a second and the bolt forks to three cops who die his X-ray death. Three kills for one
+  dodge is a lot; the bolts start at Rivet's middle, not at Ohm's hand.
+- `n39-answer-tonnage.mp4`: Tonnage stands in front of Rivet, half faded from the first frame
+  (his fade is a third of his 81 tick life), the ring knocks one cop down. In this take the
+  bot's own Tonnage drop stands two metres away at the same time: two Tonnages in one frame.
+- `n39-answer-dent.mp4`: Dent punches out beside Rivet with the heavy teal bar; one cop falls.
+
+## Cycle 5 (00:20-): the bowl gets its frame
+
+`DentBowlView`: where a thrown body hit a standing man, seven ink rays and two tan dust puffs
+fan out along the knock for 14 ticks (Dent's own ground palette: dust, soot, ink, no teal).
+`DentBowl` records the spots for it (view data only). Film pending: at 00:26 the machine sat at
+86-99 GB against the 75 GB cap and the launcher held my Godot back.
+
+Committed `2f7c3e26a` (00:26). At 00:27 I stopped my own two waiting film processes (pids 42256
+and 32372, both mine, both still held by the memory governor, no Godot started) so that the
+next edits could not land under a launching Godot.
+
+## Cycle 6 (00:27-): three fixes to the answer, from the films
+
+- Ohm's answer killed three cops for one dodge (his bolt forked with full damage). An answer is
+  one strike: now the attacker takes the bolt and the two forks only hold the bodies beside him
+  (a machine shorts out, a human is held 45 ticks). Kerf, Dent and Tonnage were already one
+  body or a small ring.
+- Ohm's bolts started at Rivet's middle; they now leave from where Ohm stands.
+- Tonnage's answering body was half faded from its first frame (the deploy body fades over a
+  third of the soul's own life, 27 ticks for him): the puppet now holds every soul solid until
+  its last 10 ticks.
+
+Films after the fixes (00:31-00:40, the machine above its memory cap for most of it, so each
+launch waited): `n39-answer-ohm.mp4` now shows Ohm solid at Rivet's side, three bolts leaving
+him, the shooter dead in his X-ray, two cops beside him wearing the yellow stun marks (the
+right marks this time: it is Ohm). `n39-answer-tonnage.mp4`: Tonnage solid in front of Rivet
+with his fists down, one cop thrown. `n39-dent.mp4` (the press at tick 739, bowled=1): the
+third man, outside the lane, falls with a hit star and a tan dust puff; zoomed 2x in
+`dent-n39-bowl-zoom.png`. At normal speed the puff is there if you know where to look. Honest
+verdict on the bowl's frame: better than nothing, still a detail.
+
+Committed `9bef84d29` (00:41). The umbrella alone (`--n39=on`, no lane flag) filmed as
+`build/n39/takes/n39-umbrella-kerf.mp4`: the chain at tick 560 and the paid parry at tick 1015,
+the same ticks as with `--souls-n39=on`, no script error.
+
+## Close (00:42-)
+
+On `9bef84d29`: `run_unit.mjs --changed=main` 849 passed, 0 failed; `run_scenarios.mjs
+--changed=main` 43 of 43 passed with the flag off (no digest moved). Full lint ran 22/22 in
+the hooks of the first two commits, the staged-scope lint in the last two.
+
+## Cycle 7 (00:54-01:10): smoke with the umbrella in other modes, and the bowl's frame again
+
+- Smoke, headless, 240 s each, `--n39=on` alone: `arena --bot=ghosts --ghost=kerf`, `arena
+  --bot=ghosts --ghost=dent`, and a boss duel `arena --boss=torque --boss-brain=on --duel-kit=on
+  --stance=on --bot=boss --ghost=kerf` (Torque defeated at tick 5482+). SCRIPT ERROR 0 in all
+  three. (The runner reports FAIL timeout: the headless arena never quits by itself.)
+- The bowl's frame was a dust puff nobody would find. `DentBowlView` now draws a cream ring
+  with an ink edge on the bowled man for 5 ticks, nine longer rays and the dust for 20 ticks.
+  Re-filmed (`n39-dent.mp4`, zoom in `dent-n39-bowl-zoom.png`): the third man now carries a
+  mark the lane's own victims do not have. It reads at 2x; at 32 px/m and full speed it is a
+  flash, which is what an impact should be.
+
+Committed `213949bfe` (01:10). Final check on it: `run_unit.mjs --changed=main` 849 passed,
+0 failed (01:12). The scenarios were not run again: the only code change since `9bef84d29`
+(43 of 43, flag off) is the view-only `dent_bowl_view.gd`. None of my processes is left running;
+no raw `.avi` remains in `build/n39/takes` (330 MB of mp4, stills and logs).
+
+## Three more seeds (01:13-01:16, on the final code)
+
+Seeds 6 7 8, average bot, six waves, headless:
+- Kerf alone, flag off (bot presses on any body): 18 kills in 20 presses, waves 3, 4, 5.
+  Flag on (bot waits for a file): 35 kills in 18 presses, waves 3, 6, 6.
+  Six seeds together: 0.9 -> 2.2 kills a press; waves 3, 3, 3, 3, 4, 5 -> 3, 6, 3, 3, 6, 6.
+- All four souls, flag off: waves 3, 6, 5. Flag on: waves 5, 6, 5, with 11 / 4 / 5 perfect
+  defences, 9 / 3 / 3 paid, 9 / 1 / 2 answers, 450 / 491 / 300 ticks refunded.
+  Six seeds together: waves 5, 5, 3, 3, 6, 5 off and 3, 5, 3, 5, 6, 5 on: the same sum (27).
+  The mechanic fires 28 times in 22006 ticks (4.6 a minute, 21 paid) and does not carry the
+  average bot further.

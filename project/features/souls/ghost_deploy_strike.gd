@@ -54,7 +54,7 @@ func _kerf(stage: CollectCallStage, ghost: GhostDeploy) -> void:
 	var robot: bool = foe.machine or foe.kind == Fighter.Kind.BOSS
 	var damage: float = attacks.num(ghost.form, &"robot_damage" if robot else &"human_damage")
 	var hurts_boss: bool = false
-	if _boss(stage, foe):
+	if is_boss(stage, foe):
 		# CombatArena applies the plate and run bonus after _hit. Limit the HP actually lost.
 		var arena: CombatArena = stage.arena
 		var plate: float = FoeArmor.k(
@@ -69,7 +69,7 @@ func _kerf(stage: CollectCallStage, ghost: GhostDeploy) -> void:
 		release_boss_cuts += 1
 
 
-func _boss(stage: CollectCallStage, foe: Fighter) -> bool:
+func is_boss(stage: CollectCallStage, foe: Fighter) -> bool:
 	if foe == stage.arena.boss or foe.kind == Fighter.Kind.BOSS or foe.body_class == &"boss":
 		return true
 	if foe.archetype != &"":

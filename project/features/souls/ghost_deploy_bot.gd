@@ -4,6 +4,9 @@ extends RefCounted
 
 const RETRY_TICKS: int = 30
 
+## Dev takes only (n39 soul_take --soul-eager): deploy on any body, not only on a fitting group.
+static var eager: bool = false
+
 var _view: BotView
 var _stage: ArenaStage
 var _spots: GhostDeployBotSpot
@@ -55,7 +58,7 @@ func _try_deploy(
 	var me: BotView.Player = _view.player()
 	if form_use <= 0.0 or not _ready(pilot, me, target):
 		return buttons
-	var cursor: Vector2 = _spots.best(target, intent.aim, _view.hostiles(), true)
+	var cursor: Vector2 = _spots.best(target, intent.aim, _view.hostiles(), not eager)
 	if cursor == Vector2.ZERO:
 		return buttons
 	if form_use < 1.0 and _rng.randf() >= form_use:

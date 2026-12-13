@@ -25,7 +25,8 @@ func sample(stage: CollectCallStage) -> void:
 	var strike: GhostDeployStrike = stage.pilot.ghosts.deploy.strike
 	if strike.release_tick == stage.tick:
 		var form: StringName = strike.release_form
-		_casts[form] = _casts.get(form, 0) + 1
+		var chain: KerfChain = stage.pilot.ghosts.deploy.dump.kerf.chain
+		_casts[form] = _casts.get(form, 0) + int(not chain.cut_at(stage.tick))
 		_kills[form] = _kills.get(form, 0) + strike.release_kills
 		stuns[form] = stuns.get(form, 0) + strike.release_stuns
 	_stun_ticks += strike.stunned_count(stage.arena, stage.tick)
