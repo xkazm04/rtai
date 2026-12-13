@@ -104,3 +104,18 @@ func test_the_pose_sheets_are_the_trunk_sheet_again() -> void:
 		assert_eq(tex.get_size(), own.get_size(), "%s: five cells of the trunk's size" % id)
 	for id: StringName in KronkTrunk.TELL_POSE.values() + KronkTrunk.BLOW_POSE.values():
 		assert_true(KronkTrunk.POSES.has(id), "%s names a pose sheet" % id)
+
+
+func test_a_perfect_parry_and_the_counter_have_their_own_trunks() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	f.brain = BossBrain.new(f, RngRegistry.new(5).stream(&"brain"))
+	var cfg: BossDefenceTable.Row = BossDefenceTable.shipped().rows.get(f.spec.id)
+	f.brain.defence = BossDefence.new(cfg, f.body.id)
+	f.brain.defence.earned = f.now()
+	assert_eq(_pose(f, &"claw_jab", BossFight.State.RECOVER, -5), &"recoil", "thrown back")
+	f.brain.defence.earned = f.now() - 3
+	f.body.hurt_tick = f.now()
+	assert_eq(KronkTrunk.pose_of(f), &"struck", "the counter-strike caves him in")
+	for id: StringName in KronkTrunk.HURT_POSES:
+		assert_true(KronkTrunk.POSES.has(id), "%s has a sheet" % id)

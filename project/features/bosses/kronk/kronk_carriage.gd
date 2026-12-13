@@ -45,9 +45,9 @@ const NOTICE_PX: float = 26.0
 const NOTICE_TICKS: float = 12.0
 ## n39 r2 (--boss-poses): a perfect parry throws the trunk back off Rivet's guard this far (a
 ## plain parry BossHurt.PLAIN_K of it) and the counter-strike folds it further, shuddering (px).
-const RECOIL_PX: float = 70.0
+const RECOIL_PX: float = 40.0  # was 70 before his recoil trunk: the row leans by itself
 const RECOIL_SINK_PX: float = 18.0
-const BLOW_PX: float = 96.0
+const BLOW_PX: float = 56.0
 const BLOW_SINK_PX: float = 46.0
 const BLOW_SHAKE_PX: float = 12.0
 

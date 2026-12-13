@@ -373,3 +373,8 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   flag (the file name is kept, so the cast's anchors hold; flag off the shipped sheet). First
   cut drew him a tenth bigger than he walks: 0.9. A changed png needs an import before a take
   (the first re-film showed the old cut): `run_unit --select` does it.
+- Kronk's recoil and struck trunks (images 31-32, kept at first try, `cut_row.py`): he was the
+  one painted body with a single hurt look for all three reads. RECOIL: flung back, both
+  shoulder plates flown up like wings, the lamps blown white. STRUCK: caved in and folded
+  forward, the turret ring knocked off-centre, lamps out, rivets in the air. They win over
+  the broken trunk, which stays for a plain parry and a broken stance.

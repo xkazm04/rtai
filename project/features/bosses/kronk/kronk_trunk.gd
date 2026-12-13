@@ -29,7 +29,11 @@ const BROKEN: String = "res://features/bosses/kronk/art/kronk_trunk_broken.png"
 ## both shoulder plates raised like peaks. WIND: wound round and leaning, the cloth streaming.
 ## BRACE: squat and wide, hunched, hauling back.
 const POSE_DIR: String = "res://features/bosses/kronk/art/kronk_trunk_%s.png"
-const POSES: Array[StringName] = [&"reach", &"rear", &"wind", &"brace"]
+const POSES: Array[StringName] = [&"reach", &"rear", &"wind", &"brace", &"recoil", &"struck"]
+## What Rivet's defence does to him has rows too (as on the other four): RECOIL, thrown back
+## off a perfect parry with both shoulder plates flown up; STRUCK, caved in and folded by the
+## counter-strike. They win over the broken trunk (a plain parry, a broken stance).
+const HURT_POSES: Array[StringName] = [&"recoil", &"struck"]
 ## The pose a blow's tell shows, and the pose its strike shows (held HOLD_TICKS into the
 ## recovery). The jab coils low and lunges; the pull throws the magnet out and hauls; the slams
 ## and the stomp rear up and drop; the sweep and the backhand wind; the hurl only lunges.
@@ -90,6 +94,10 @@ func load_art() -> void:
 static func pose_of(f: BossFight) -> StringName:
 	if f == null or not BossPoseFlag.on():
 		return &""
+	if BossHurt.counter_age(f) >= 0:
+		return &"struck"
+	if BossHurt.perfect_age(f) >= 0:
+		return &"recoil"
 	if BossHurt.guarding(f):
 		return &"brace"  # a hit glanced off his brace: he hunches behind his shoulders
 	if f.attack == null:
@@ -158,7 +166,8 @@ func _torso(ci: CanvasItem, hip: Vector2, k: float) -> void:
 	var tl: Vector2 = hip - TORSO_HIP * k
 	var side: float = TORSO_CELL * k
 	var art: Texture2D = poses.get(pose, torso)
-	art = torso_broken if broken and torso_broken != null else art
+	if broken and torso_broken != null and not (pose in HURT_POSES and poses.has(pose)):
+		art = torso_broken
 	var n: float = art.get_size().x / TORSO_CELL
 	var u0: float = (float(view) + (1.0 if flip else 0.0)) / n
 	var u1: float = (float(view) + (0.0 if flip else 1.0)) / n
