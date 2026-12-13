@@ -53,7 +53,8 @@ base; final = under `--n39=on` next to the other lanes.
 | 10 | An explosion | the rocket's ink burst, slabs, the body in six pieces | unchanged, but my heavy spray put a cream star inside the burst | the star is gone (a blast hit: sparks only). New: a rocket-sized blast leaves **rubble that stays** (8 pieces round the scorch for 30 s; they come out of the smoke 4 ticks in, not on top of the burst's core). The burst itself is untouched: it is the strongest contact in the game on film |
 | 11 | **A stance break or a finisher on a street enemy** | the base's ring and burst | built, unit-tested, unfilmed | **filmed**: the break's sparks all round a robot, the finisher's flare, fan and plating along the blow with an arc ring; a human gets a flare and a ring only |
 | 12 | **The blow that defeats a boss** | the boss's own slump and steam | a claw kill's answer (a boss counts as a robot): a 0.75 m flare, like any street robot | `boss_down`: stop 12 (the longest in the table) on a 1.9 m flare on his chest, 40 sparks all round, a whole ring, 14 focus lines, 14 plates that lie a minute, the two counter cues |
-| 13 | A perfect parry in the street | did not exist | did not exist | `perfect_street`, sized and budgeted for a crowd: stop 5, at most one topped-up hold per 40 ticks, a 1.1 m flare, 16 sparks, no plating. Fires through the rivet lane's street window once merged; unit-tested here, not filmed (no bot of this branch earns one) |
+| 13 | A boss comes back in his next phase | his own change, a second long | a plain claw spray on the hit that broke the phase | `boss_phase`: as the new phase begins he sheds sparks all round, a ring and six plates off his chest. No held frame, no camera, no lines (it is not Rivet's contact: his last hit was a second earlier; the held version was filmed and dropped) |
+| 14 | A perfect parry in the street | did not exist | did not exist | `perfect_street`, sized and budgeted for a crowd: stop 5, at most one topped-up hold per 40 ticks, a 1.1 m flare, 16 sparks, no plating. Fires through the rivet lane's street window once merged; unit-tested here, not filmed (no bot of this branch earns one) |
 
 ## What landed
 
@@ -79,6 +80,7 @@ Round 2 (on `d71fe9fec`):
 | `5afb2269b` | the blow that defeats a boss is the heaviest contact of the fight; resting plating lies under the bodies, a parry sheds none |
 | `dbbd334a0` | quest 1's human quartermaster no longer sparks or dies a boss's death (a round 1 bug: "every boss is a robot"); the parry flare clears Rivet's taller card in a boss arena |
 | `efcfaf92a` | a car that rams or blows up a robot keeps its own crash frame |
+| `44dc79db2` | a boss coming back in his next phase sheds sparks and plating as he starts up |
 
 ## The seams, as built
 
@@ -170,6 +172,8 @@ flesh sample (`impact_flesh` at 1.3).
 - Wreck beats on Rivet's card: the pouncer dies under his boots and four of its shorts popped on his chest. A
   beat that would be drawn on his card is dropped (`RivetCard.on_rivet`).
 - The full 10-tick counter on every hit of the window: a held frame per claw swipe. Once per perfect parry.
+- A held frame when a boss's next phase begins: a stop the player did not cause (his last hit was 71 ticks
+  earlier). Kept as a burst only.
 - A heavier kill row for heavy rounds: only the hand cannon is `heavy`; not worth a row.
 - "No blast event to hang rubble on": my own first verdict, and wrong: `FightAreas.blasts` is a list the
   views already read. Rubble built from it, no shared edit. Its first version stacked the eight pieces on the
@@ -182,6 +186,7 @@ flesh sample (`impact_flesh` at 1.3).
 | file | lines | why |
 |---|---|---|
 | `project/features/bosses/stance/boss_parry_flash.gd` (unify's) | 1 | the director's seam: the small star whenever the pass is on (`ImpactFlag.small_star()`) |
+| `project/features/bosses/stance/boss_stance.gd` (unify's) | 1 | `ImpactFlag.watch_phases(arena, f)` in `enrol`: with the pass on the layer hears `BossFight.phase_changed` (the fight has no arena-level event; `BossHook`, the natural place, is at 299 lines) |
 | `project/features/audio/stage_audio.gd` | 1 | `ImpactSound.offer(...)`: the stage's cue player offered to the layer |
 | `project/features/player/live_input.gd` (the rivet lane's) | about 35 | `latch_presses` / `latch_latest`: a button that went down during a held frame rides the next sampled tick once |
 | `tools/debt/accepted.jsonl` | 6 ledger lines | `project/dev/n39_impact` (now 208 lines: the cost probe and the street take that films a real wave); and **one line that is the squad lane's**: `arena_squad.gd` 203 -> 211 came in with the round-1 merge and the commit hook's ratchet blocked every commit of this lane until it was accepted. Theirs to trim |
@@ -191,7 +196,7 @@ Lane-owned files that carry a hook: `project/features/combat/hit_feel/type_spark
 `project/features/combat/react/melee_feel.gd` (offers the FeelCam),
 `project/features/combat/react/robot_hit_answer.gd` (the plate snap), `project/data/tables/hit_feel.json`
 (3 classes), `project/data/tables/audio_cues.json` (8 cues). New tables: `project/data/tables/fx_impact.json`
-(28 rows), `project/data/tables/fx_wreck_beats.json`.
+(30 rows), `project/data/tables/fx_wreck_beats.json`.
 
 ## Status at the end, stated exactly
 
@@ -239,7 +244,7 @@ Lane-owned files that carry a hook: `project/features/combat/hit_feel/type_spark
    but nobody has pressed it.
 2. **Should `--n39=on` turn the stance book on in the street?** Today the gauntlet under the umbrella alone has
    no timed parry, no stance break and no finisher (`--stance` is implied only with `--boss`): rows 7, 11 and
-   most of 13 of the table above never happen there unless you add `--stance=on`. Recommendation: yes, for
+   most of 14 of the table above never happen there unless you add `--stance=on`. Recommendation: yes, for
    the morning play at least add `--stance=on`; whether it ships on is yours and the rivet lane's.
 3. **The sound**: the four listening questions in the sound section. Recommendation: listen to the perfect
    parry and the boss's defeat first; everything else is quiet by construction.
@@ -267,7 +272,7 @@ street's perfect parry is smaller than a boss's.
 
 1. Play it; retune `stop_ticks` and the kill flare by hand feel.
 2. On the merged tree: film the answer on King and Kronk and the street perfect parry; fix what the merge shows.
-3. A boss's phase change (Torque's "running hot") as a beat of its own: the layer cannot see it without the
-   BossFight; one meta on the arena would do.
+3. Film the phase burst as kept (I looked at its held first version only) and the answer on the hit that
+   BREAKS a phase, which is the contact a player feels.
 4. A spin-down sound (a servo whine that falls in pitch needs a new sample or a pitch ramp in the cue player).
 5. Give the gauntlet bot a parry habit (late reads, missed ones), so the street's defence loop is on film.

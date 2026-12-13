@@ -433,7 +433,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   end). My two wreck cues moved up beside the layer's other cues; all nine pairwise merges are clean at
   `2b266d3bc`, and the merged cue table parses with 92 unique ids.
 
-## Cycle 18 (04:41-05:00): a boss coming back in his next phase
+## Cycle 18 (04:41-04:46): a boss coming back in his next phase
 
 - On the long Torque film his change from cold to running hot (tick 1728, a second of his own animation,
   the new phase begins at 1799) carried nothing of mine but a plain claw spray. The fight keeps no
