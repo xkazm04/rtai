@@ -119,6 +119,7 @@ func test_nothing_for_a_human_a_boss_or_a_body_blown_apart() -> void:
 	_kill(arena, blown, &"blown")
 	var boss: Fighter = _robot(arena, &"robot_thug")
 	boss.kind = Fighter.Kind.BOSS
+	boss.brain_owned = true
 	_kill(arena, boss)
 	_kill(arena, _robot(arena, &"war_machine"))
 	assert_true(w.due.is_empty())

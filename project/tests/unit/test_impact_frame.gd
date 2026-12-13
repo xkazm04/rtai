@@ -112,6 +112,7 @@ func test_the_blow_that_defeats_a_boss_is_the_heaviest_contact_of_all() -> void:
 	var fx: ImpactFx = _fx(arena, clock)
 	var boss: Fighter = arena.spawn_guard(arena.rivet.pos + Vector2(2.0, 0.0))
 	boss.kind = Fighter.Kind.BOSS
+	boss.brain_owned = true
 	boss.radius_m = 1.5
 	arena.hit_dir = Vector2.RIGHT
 	arena.tick = 80

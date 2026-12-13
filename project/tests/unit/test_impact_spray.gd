@@ -132,6 +132,7 @@ func test_a_boss_is_a_robot_and_sprays() -> void:
 	var arena: CombatArena = _arena()
 	var s: HitSpray = _spray(arena)
 	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(3.0, 0.0), 300.0)
+	boss.brain_owned = true
 	arena.tick = 30
 	arena.damaged.emit(boss, 1.0, &"claw", boss.pos, 1.0)
 	assert_eq(_got, [HitSpray.PLAIN] as Array[StringName])

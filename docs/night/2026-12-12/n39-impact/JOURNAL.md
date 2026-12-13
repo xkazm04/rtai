@@ -383,3 +383,22 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   side, a fan with amber heads up and away from Rivet, the body's own flash. Small, clear of him. Left.
 - A rocket hitting a kiosk in the real wave 3: the pieces lie round it afterwards; at 32 px/m they were 10 px:
   rubble size 1.4 -> 1.8.
+
+## Cycle 16 (04:02-04:20): the King and Kronk on film, and a human who was sparking
+
+- A perfect parry on the King (Rivet stands on the throne car, the King north-west) and on Kronk (east),
+  48 px/m. Kronk: the flare sits between them, his drip is on his chest, the scrap-strewn floor stays
+  readable. The King: the flare still crossed Rivet's head: in a boss arena he is drawn on the boss-pitch
+  sheet, 2.8 m tall, and `RivetCard` measured the street's 2.3 m. `guard_edge(.., tall)` scales by 1.22
+  where an act boss is in the fight. Refilmed: the flare is over his left shoulder toward the King.
+- Looking for "is a boss in this fight" I found `CombatArena.boss` is NOT the act boss: it is quest 1's
+  quartermaster, a HUMAN with `Kind.BOSS`. Two consequences in my own code:
+  1. round 1's `HitSpray.robot` said "every boss is a robot": **the quartermaster sparked when hit, and since
+     an hour ago his death was a `boss_down`** (40 sparks, plating). A human. Quest 1 is what the owner plays.
+  2. this round's `_slipped` and `_counter` looked for the boss in `arena.boss` and would never have found
+     Torque (the act bosses live in `hostiles`, `brain_owned`).
+  `ClashKind.act_boss(v)` (Kind.BOSS and run by its own script) and `ClashKind.boss_of(arena)` replace both
+  reads everywhere in the layer. Test: the quartermaster takes a hit and dies with no burst at all, and his
+  stance rows are the human ones.
+- `node tools/film/film.mjs quest1 --stills=600,1200 -- --n39=on`: PASS (the tool works again since the gfx
+  lane's round-1 fix; 0 script errors with the layer on in the quest's own view).

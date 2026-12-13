@@ -47,6 +47,7 @@ func test_the_opened_foe_drips_sparks_while_his_opening_lasts() -> void:
 	fx.watch.bind()
 	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
 	foe.kind = Fighter.Kind.BOSS
+	foe.brain_owned = true
 	arena.tick = 70
 	d.earned = 70
 	arena.duel.stance.tally.parried.emit(foe)
@@ -70,6 +71,7 @@ func test_the_counter_strike_ends_the_drip() -> void:
 	var w: ClashWatch = _watch(arena)
 	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
 	foe.kind = Fighter.Kind.BOSS
+	foe.brain_owned = true
 	d.earned = 5
 	arena.duel.stance.tally.broke.emit(foe)  # a perfect roll opened him
 	d.riposte = true
@@ -100,6 +102,7 @@ func test_an_ordinary_stance_break_is_answered_by_who_broke() -> void:
 	var arena: CombatArena = _arena()
 	var w: ClashWatch = _watch(arena)
 	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(2.0, 0.0), 300.0)
+	boss.brain_owned = true
 	var robot: Fighter = arena.spawn_guard(Vector2(3.0, 0.0))
 	robot.machine = true
 	var human: Fighter = arena.spawn_guard(Vector2(4.0, 0.0))
@@ -120,6 +123,7 @@ func test_a_broken_boss_drips_while_the_stance_book_holds_him_down() -> void:
 	var arena: CombatArena = _arena()
 	var w: ClashWatch = _watch(arena)
 	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(2.0, 0.0), 300.0)
+	boss.brain_owned = true
 	arena.duel.stance.enrol(boss.id, 1.0, 60, 0.0)
 	assert_true(arena.duel.stance.hit(boss.id, 5.0), "broken")
 	arena.duel.stance.tally.broke.emit(boss)
@@ -132,6 +136,7 @@ func test_a_broken_boss_drips_while_the_stance_book_holds_him_down() -> void:
 
 func test_a_bosss_rows_lift_with_his_size() -> void:
 	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(2.0, 5.0), 300.0)
+	boss.brain_owned = true
 	boss.radius_m = 1.5
 	assert_almost_eq(ClashKind.chest(boss).y, 5.0 - 1.5 * ClashKind.BODY_UP, 0.001)
 	var guard: Fighter = Fighter.make(Fighter.Kind.GUARD, 3, Vector2(2.0, 5.0), 8.0)

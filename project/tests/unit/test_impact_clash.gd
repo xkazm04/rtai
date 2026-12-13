@@ -54,6 +54,7 @@ func test_a_parry_that_earned_an_opening_is_perfect_once() -> void:
 	var w: ClashWatch = _watch(arena)
 	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
 	foe.kind = Fighter.Kind.BOSS
+	foe.brain_owned = true
 	assert_eq(PerfectRead.defence(arena), d)
 	assert_not_null(w)
 	d.earned = 40
@@ -86,6 +87,7 @@ func test_the_counter_strike_points_from_rivet_to_the_struck() -> void:
 	@warning_ignore("return_value_discarded")
 	w.clashed.connect(func(_k: StringName, _at: Vector2, dir: Vector2) -> void: got.append(dir))
 	foe.kind = Fighter.Kind.BOSS
+	foe.brain_owned = true
 	arena.duel.stance.tally.finished.emit(foe, foe.pos)
 	assert_eq(_seen, [ClashWatch.RIPOSTE] as Array[StringName])
 	assert_almost_eq(got[0].x, 1.0, 0.001)
@@ -123,6 +125,7 @@ func test_the_layer_answers_with_a_burst_a_held_frame_and_the_cues() -> void:
 	arena.tick = 55  # the counter lands inside the camera's stop cooldown: it still holds
 	clock.hold(0.0)
 	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(2.0, 0.0), 300.0)
+	boss.brain_owned = true
 	arena.duel.stance.tally.finished.emit(boss, boss.pos)
 	assert_eq(fx.answered[ClashWatch.RIPOSTE], 1)
 	assert_gt(clock.held(), 0.0)

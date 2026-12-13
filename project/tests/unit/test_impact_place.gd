@@ -133,3 +133,30 @@ func test_a_parry_s_flare_sits_on_the_edge_of_rivet_s_card_toward_the_attacker()
 	arena.tick = 60
 	arena.duel.parried.emit(r.pos + Vector2.DOWN * r.radius_m, Vector2.DOWN)
 	assert_gt(fx.bursts[2].at.y, r.pos.y, "in front of his feet")
+
+
+func test_in_a_boss_arena_the_flare_clears_his_taller_card() -> void:
+	var r: Fighter = _arena().rivet
+	var street: Vector2 = RivetCard.guard_edge(r, Vector2.UP)
+	var pitch: Vector2 = RivetCard.guard_edge(r, Vector2.UP, true)
+	assert_lt(pitch.y, street.y - 0.4, "higher: he is drawn 2.8 m tall there")
+	assert_lt(pitch.y, r.pos.y - 2.8)
+
+
+func test_quest_one_s_quartermaster_is_a_boss_and_a_human_he_never_sparks() -> void:
+	var arena: CombatArena = _arena()
+	var host: Node2D = autofree(Node2D.new())
+	var fx: ImpactFx = ImpactFx.attach(host, arena, 32.0)
+	var mertz: Fighter = arena.spawn_boss(arena.rivet.pos + Vector2(2.0, 0.0))
+	assert_eq(mertz.kind, Fighter.Kind.BOSS)
+	assert_false(ClashKind.act_boss(mertz))
+	assert_false(HitSpray.robot(mertz))
+	assert_null(ClashKind.boss_of(arena))
+	arena.tick = 10
+	arena.damaged.emit(mertz, 1.0, &"claw", mertz.pos, 1.0)
+	mertz.hp = 0.0
+	arena.tick = 30
+	arena.damaged.emit(mertz, 1.0, &"claw", mertz.pos, 1.0)
+	assert_eq(fx.bursts.size(), 0, "no spray, no boss_down: he bleeds")
+	assert_eq(ClashKind.of_break(mertz), ClashWatch.BREAK_HUMAN)
+	assert_eq(ClashKind.of_finish(mertz), ClashWatch.FINISHER_HUMAN)

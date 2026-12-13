@@ -7,17 +7,32 @@ extends RefCounted
 const BODY_UP: float = 0.6
 
 
+## An act boss: a robot run by its own script (BossHook: Torque, Krump, the King, Servo, Kronk).
+## Quest 1's quartermaster is Kind.BOSS too and a HUMAN: he bleeds, he never sparks, and his
+## death is not a boss's defeat.
+static func act_boss(v: Fighter) -> bool:
+	return v != null and v.kind == Fighter.Kind.BOSS and v.brain_owned
+
+
+## The living act boss of this fight, or null (CombatArena.boss is only the quest's human one).
+static func boss_of(arena: CombatArena) -> Fighter:
+	for h: Fighter in arena.hostiles:
+		if act_boss(h) and h.alive():
+			return h
+	return null
+
+
 ## A boss's contact point for a row that lifts from the feet: a big body's chest is higher than
 ## a row's fixed lift (Krump's counter-strike flare sat at his shins). Street bodies: their feet.
 static func chest(foe: Fighter) -> Vector2:
-	var up: float = foe.radius_m * BODY_UP if foe.kind == Fighter.Kind.BOSS else 0.0
+	var up: float = foe.radius_m * BODY_UP if act_boss(foe) else 0.0
 	return foe.pos - Vector2(0.0, up)
 
 
 ## What a stance broken by ordinary parries and hits gives: the boss's is the duel's big beat when
 ## perfect answers are not in play; a street enemy's is small (the finisher is the big one).
 static func of_break(foe: Fighter) -> StringName:
-	if foe.kind == Fighter.Kind.BOSS:
+	if act_boss(foe):
 		return ClashWatch.BREAK_BOSS
 	return ClashWatch.BREAK_ROBOT if foe.machine else ClashWatch.BREAK_HUMAN
 
@@ -26,6 +41,6 @@ static func of_break(foe: Fighter) -> StringName:
 ## chain every few ticks, so it gets a shorter answer inside the camera's own caps: sparks and
 ## plating off a robot, a flare and a ring only off a human (humans bleed, they do not spark).
 static func of_finish(foe: Fighter) -> StringName:
-	if foe.kind == Fighter.Kind.BOSS:
+	if act_boss(foe):
 		return ClashWatch.RIPOSTE
 	return ClashWatch.FINISHER_ROBOT if foe.machine else ClashWatch.FINISHER_HUMAN

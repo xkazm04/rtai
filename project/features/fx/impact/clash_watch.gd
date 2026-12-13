@@ -115,15 +115,15 @@ func _counter() -> void:
 		return
 	_counter_seen = at
 	_owed = false
-	var foe: Fighter = arena.boss
-	if foe != null and foe.alive():
+	var foe: Fighter = ClashKind.boss_of(arena)
+	if foe != null:
 		clashed.emit(ANSWER, ClashKind.chest(foe), arena.rivet.pos.direction_to(foe.pos))
 
 
 ## A perfect roll with no stance signal behind it (bind's poll): the ring off Rivet's heel.
 func _slipped() -> void:
-	var foe: Fighter = arena.boss
-	if foe == null or not foe.alive():
+	var foe: Fighter = ClashKind.boss_of(arena)
+	if foe == null:
 		return
 	_open(foe)
 	clashed.emit(SLIP, arena.rivet.pos, arena.rivet.pos.direction_to(foe.pos))
@@ -137,7 +137,7 @@ func _on_broke(foe: Fighter) -> void:
 		_open(foe)
 		clashed.emit(SLIP, from, dir)
 	elif own or foe != _opened:  # an ordinary break (not the shared opening's own knock-down)
-		if foe.kind == Fighter.Kind.BOSS:
+		if ClashKind.act_boss(foe):
 			_open(foe)
 			_owed = false  # a broken stance owes the finisher, not the answer
 		clashed.emit(ClashKind.of_break(foe), ClashKind.chest(foe), dir)
@@ -154,7 +154,7 @@ func _on_finished(foe: Fighter, at: Vector2) -> void:
 	_opened = null
 	_owed = false
 	var dir: Vector2 = arena.rivet.pos.direction_to(foe.pos)
-	var where: Vector2 = ClashKind.chest(foe) if foe.kind == Fighter.Kind.BOSS else at
+	var where: Vector2 = ClashKind.chest(foe) if ClashKind.act_boss(foe) else at
 	clashed.emit(ClashKind.of_finish(foe), where, dir if dir != Vector2.ZERO else Vector2.RIGHT)
 
 

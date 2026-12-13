@@ -38,7 +38,7 @@ func _stack(arena: CombatArena) -> BossDefence:
 func _boss(arena: CombatArena) -> Fighter:
 	var foe: Fighter = arena.spawn_guard(arena.rivet.pos + Vector2(2.0, 0.0))
 	foe.kind = Fighter.Kind.BOSS
-	arena.boss = foe
+	foe.brain_owned = true
 	return foe
 
 

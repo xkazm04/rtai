@@ -122,6 +122,7 @@ func test_a_perfect_parry_s_tick_as_the_stage_plays_it() -> void:
 	fx.watch.bind()
 	var foe: Fighter = arena.spawn_guard(Vector2(2.0, 0.0))
 	foe.kind = Fighter.Kind.BOSS
+	foe.brain_owned = true
 	arena.tick = 40
 	d.earned = 40
 	arena.duel.stance.tally.note_parry(foe, 40)

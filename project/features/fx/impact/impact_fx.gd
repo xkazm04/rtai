@@ -181,7 +181,7 @@ func _drip(now: int) -> void:
 func _on_clashed(kind: StringName, at: Vector2, dir: Vector2) -> void:
 	var b: ClashBurst = place(watch.sized(kind), at, dir, dir)
 	if b != null and RivetCard.at_guard(kind):
-		b.at = RivetCard.guard_edge(arena.rivet, dir)
+		b.at = RivetCard.guard_edge(arena.rivet, dir, ClashKind.boss_of(arena) != null)
 
 
 ## A wreck's beat lands unless it would be drawn on Rivet's card (he is standing on the wreck).

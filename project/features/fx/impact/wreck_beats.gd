@@ -56,7 +56,7 @@ func step(now: int) -> void:
 func _on_kill(
 	v: Fighter, _weapon: StringName, dir: Vector2, _at: Vector2, kind: StringName
 ) -> void:
-	if not v.machine or v.kind == Fighter.Kind.BOSS or table.skip_kinds.has(kind):
+	if not v.machine or ClashKind.act_boss(v) or table.skip_kinds.has(kind):
 		return
 	var plan: Array[WreckTable.Beat] = table.plan(v.archetype)
 	if plan.is_empty():

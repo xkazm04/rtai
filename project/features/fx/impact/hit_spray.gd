@@ -97,9 +97,9 @@ static func kill_of(weapon: StringName) -> StringName:
 	return KILL_BLADE if follows(weapon) else KILL
 
 
-## A machine, or an act boss (every boss is a robot: sparks, never red).
+## A machine, or an act boss (a robot: sparks, never red). Not quest 1's human quartermaster.
 static func robot(v: Fighter) -> bool:
-	return v.machine or v.kind == Fighter.Kind.BOSS
+	return v.machine or ClashKind.act_boss(v)
 
 
 ## True when a blade or a fist dealt it: its sparks follow the blow; a round's glance back.
@@ -112,7 +112,7 @@ func _on_damaged(v: Fighter, amount: float, weapon: StringName, _at: Vector2, k:
 	if not (mine or robot(v)):
 		return
 	var kind: StringName = tier(weapon, k) if v.alive() else kill_of(weapon)
-	var boss: bool = v.kind == Fighter.Kind.BOSS
+	var boss: bool = ClashKind.act_boss(v)
 	kind = BOSS_DOWN if boss and not v.alive() else kind
 	if mine:
 		kind = RIVET_HARD if amount >= HARD_SHARE * v.max_hp else RIVET
