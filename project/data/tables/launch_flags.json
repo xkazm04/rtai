@@ -416,6 +416,24 @@
       "sim": false,
       "status": "live"
     },
+    "bot_hand": {
+      "added": "2026-12-13",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-13 DECISION n39 squad bot hand",
+      "default": "off",
+      "flag": "--bot-hand",
+      "kind": "experiment",
+      "lane": "n39-squad",
+      "note": "n39 squad round 4: the gauntlet bot (BotDefence) reads tells through the tooling lane's BotHand row named after its --bot profile (bot_hands.json: the spread of a reaction, panic at low health); off = one fixed reaction and one roll, as before. Not under --n39 (a bot, not the game).",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "bot_human": {
       "added": "2026-12-02",
       "area": "03",

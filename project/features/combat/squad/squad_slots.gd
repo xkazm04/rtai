@@ -19,12 +19,12 @@ const RUN_RAD: float = 0.6
 const ARRIVED_RAD: float = 0.3
 const RUN_STEP_RAD: float = 0.8
 const RUN_MIN_M: float = 5.0
-## What a change of a member's slot costs in the match, per radian, next to a radian of walking:
-## a runner half-way round is not turned back because a mate fell or Rivet took two steps.
+## A slot change's cost per radian next to walking's (a runner half-way round is not turned back).
 const KEEP_GAIN: float = 1.0
 ## Weapons whose carrier is driven by its own step (FoeRocket, FoeTurret, FoeWalker).
 const OWN_GROUND: Array[StringName] = [&"rocket", &"turret_gun", &"war_cannon"]
 
+var held: SquadRing = SquadRing.new()
 var _bearing: Dictionary[int, float] = {}
 var _runs: Dictionary[int, bool] = {}
 var _spin: SquadSpin = SquadSpin.new()
@@ -41,7 +41,7 @@ func plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 	_bearing.clear()
 	var at: Dictionary[int, float] = {}
 	var members: Array[EnemyAgent] = _members(pit, at)
-	var open: PackedFloat32Array = _spin.turn(open_bearings(pit, map), pit)
+	var open: PackedFloat32Array = held.thin(_spin.turn(open_bearings(pit, map), pit), members)
 	if members.size() < 2 or open.is_empty():
 		_runs.clear()
 		return

@@ -685,3 +685,26 @@ formed and pushed 5 times. Both sides inside 9 / 14 / 19 m 0.232 / 0.264 / 0.319
 The gauge gained `gauge_flight.gd`: per weapon, the rounds whose path crossed a living mate in flight
 (what the picture shows; rounds pass through mates). Job `4a` (the before arm for the turret and the
 turtle: 3 turtle seeds, 3 fourteen-wave expert seeds) running.
+
+## Cycle R4-4 (19:10-19:30): the turret's "one round in eight" (item 5) found; rounds led
+
+The before arm (`L4a`: fourteen waves, bot expert, `--rivet-floor=30`, seeds 5 7 11, `--n39=on`): the
+gauge's old reading for the sentry turret, a mate on the line from the turret to RIVET on the fire tick,
+gives 0.093. But a sweep fires along its barrel, 25 degrees either side of him, not at him: that reading
+counts mates the round never comes near and misses the ones it does. The new `gauge_flight` follows
+every hostile round in flight and counts the rounds whose path crossed a living mate:
+
+| weapon | rounds | crossed a mate in flight |
+|---|---|---|
+| turret_gun | 710 | 0.058 |
+| pistol | 575 | 0.099 |
+| rifle | 676 | 0.107 |
+| cannon (gunner) | 113 | 0.053 |
+| rocket | 63 | 0.429 |
+
+So the turret is not the worst gun; in flight it crosses a mate one round in 17. What is left everywhere
+is the mate who walks into a round already on its way: every lane check (the strafers', the planted
+kinds', the rocket's, the turret's sweep) looked at where the mates stood on the fire tick. The rocket
+is slow and crosses the most. Change: `SquadLanes.blocker` and `on_ray` also test where each mate will
+stand when the round reaches him (his walk times the round's flight to him, `speed_mps` of the weapon).
+Test `test_squad_lead` (2). Measuring as `L4b`.

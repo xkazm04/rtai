@@ -48,6 +48,7 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
 	kinds.covering = rally.active()
 	car.note(arena)
+	slots.held.note(squad, pit)  # round 4: the men in cover hold their arc of the ring
 	slots.plan(pit, map)
 
 
@@ -85,9 +86,10 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 
 
 ## A member on an order of its own (running in from behind, falling back, on the line that
-## comes again): it takes no slot.
+## comes again) or holding cover near Rivet (SquadRing): it takes no slot.
 func busy(id: int) -> bool:
-	return entry.inbound.has(id) or rally.ordered(id) or rally.push.has(id)
+	var ordered: bool = entry.inbound.has(id) or rally.ordered(id) or rally.push.has(id)
+	return ordered or slots.held.ids.has(id)
 
 
 ## True when `e` may send a round down its line: no mate on it, no winch hauling Rivet in.
@@ -106,7 +108,7 @@ static func sweeps_mate(e: EnemyAgent, arena: CombatArena) -> bool:
 	var pit: EnemyPit = arena.squad_ai.pit if arena.squad_ai != null else null
 	if pit == null or pit.tactics == null:
 		return false
-	return SquadLanes.on_ray(e, pit, e.facing, e.arch.attack_m)
+	return SquadLanes.on_ray(e, pit, e.facing, e.arch.attack_m, e.arch.weapon.speed_mps)
 
 
 static func lane_in(e: EnemyAgent, arena: CombatArena) -> bool:
