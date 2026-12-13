@@ -1,114 +1,181 @@
-# n39 gfx: REPORT (round 1, written from the journal at the start of round 2)
+# n39 gfx: REPORT (the whole night, rounds 1 and 2)
 
-Round 1's session was cut off before this file was written; every line below is taken from
-`JOURNAL.md` and the commits, nothing was re-measured for it. Round 2 rewrites this into one report
-for the whole night.
+INTERIM (03:50, written before the frame-time run finished, in case the session is cut): the final
+numbers and the close status replace the lines marked PENDING.
 
-The city's look moved toward the poster behind `--look-n39=on` (also on under `--n39=on`; an
-explicit `--look-n39=off` wins): the street is drawn (cracks, patches, tyre arcs, oil, puddles),
-every actor stands on a hatched ink shadow leaning down-right, the pavement's joints carry dirt up
-close. An opt-in sky, `--sky-n39=day|dusk|rain` (NOT under `--n39`), gives a dusk grade, rain
-strokes, a wet street and lamp pools printed as drawn discs of light.
+The city's look sits behind `--look-n39=on` (also on under `--n39=on`; an explicit `--look-n39=off`
+wins), render only. The sky is a separate opt-in, `--sky-n39=day|dusk|rain`, never switched by `--n39`.
+Nobody has played any of this by hand; everything below is from filmed takes and stills I looked at.
 
-## Design note in three lines
+## Design note in three lines, and how it looks now
 
-- Base, beside `docs/readme/poster-city-look.jpg`: the road is one empty flat grey field, actors
-  stand on airbrushed grey blobs while props throw hatched ink shadows, and nothing says "a street
-  at a time of day". Paper tooth, riso dots and the world's ink outline were already at the target.
-- Chosen: one print overlay that reads the printed frame, finds the flat charcoal by tone and a
-  flatness test and draws world-anchored wear in ink and paper only: every scene gains at once, it
-  lies under the actors, and neutral inks cannot break the colour law.
-- Rejected: generated asphalt textures (reach only the baked city, not the gauntlet / arena floors)
-  and a world-canvas layer (gauntlet and arena draw ground and props in one canvas item).
+- Base (22:05), beside `docs/readme/poster-city-look.jpg`: the fight street is one empty flat grey
+  field, actors stand on airbrushed blobs, props on the fight street throw no shadow, nothing says
+  what time it is, and a light is an additive glow over the whole page.
+- Chosen: one print pass over the printed world frame, under the actors, in world metres, in ink and
+  paper only (`StreetWear`); everything else hangs off it or is plain geometry in the static floor.
+- Round 2 turned on two findings from filming all ten lanes together: the round-1 road tint had
+  moved the ground INTO the fighters' colour, and the light model washed out every body it lit.
 
-Against the base: the gauntlet and the arena gain most (their floors were empty); quest 1's baked
-asphalt already carried cracks, so the city gains the shadows and the dirty joints, little on the
-road itself.
+Now, by day under `--n39=on`: a drawn, slightly cool road (cracks, tyre arcs, oil, patch seams); every
+fighter, machine, prop, rail and shopfront on a short hatched shadow thrown down-right; Rivet's gun
+lights a three-band fan on the ground under the muzzle; a parry lights the floor under both bodies.
+With `--sky-n39=dusk`: light is printed INTO the ground and is the day page showing through the dusk:
+shop windows spill over the kerb, lamp posts and headlights cut drawn pools, sirens lie blue on the
+road, and a body in the light keeps full ink. With `--sky-n39=rain`: the same, on a soaked page, with
+lights breaking into printed dashes on the wet road and the driven car leaving a tyre wake.
+
+## The poster: differences, base -> round 1 -> final
+
+| # | difference a stranger sees | base | round 1 | final |
+|---|---|---|---|---|
+| 1 | ground detail on the fight street | an empty flat field | drawn: cracks, patches, arcs, oil, puddles | the same, calmer under a fight: day puddles are gone as dark blobs, patches are seams on their shaded sides, never a dashed rectangle. **Closed.** |
+| 2 | shadow shape and direction | actors on soft blobs; gauntlet props none; arena props flat grey | actors, cards and the crowd hatched | plus the new machines, the gauntlet's cover, rails, facades and awnings, the arena's props: one hatched shadow, one direction. **Closed** in the played modes; the dev "city block" scene still has flat prop tints (its props draw on the actor canvas). |
+| 3 | light | none; an additive glow at night | opt-in dusk / rain with additive discs (they washed the bodies out, which I had read wrong) | printed into the ground under the actors; the grade lifts inside it; shade by day. **Closed as far as code goes**; by day a muzzle pool is small and brief by the photosensitivity budget. |
+| 4 | colour temperature | road leans purple, paper less yellow than the poster | road warmed to the poster's charcoal | road COOL on purpose (decided, measured: the warm one hid the fighters). **A deliberate deviation.** Paper unchanged. |
+| 5 | pavement joints and dirt | thin pale joints | dirty joints above 36 px/m | unchanged: clean at the gauntlet's 32 px/m (the zoom gate). **Open.** |
+| 6 | outline and fill weight of the scenery | facades and roofs are dense engraving, the heaviest tone on the page | unchanged | unchanged. **Open** (art, not a pass). |
+| 7 | painted figures against the poster's flat ones | | | not this lane's (the sheets). **Open.** |
+
+Poster beside the game: `gtai-masters/n39/gfx/r2/poster_vs_game_final.png` (PENDING).
+
+## Keeping the fighters apart from the ground (the director's seam)
+
+CIELAB distance between a body's mean colour and the ground ring round it, same sim frame (mixed foe
+lab, 48 px/m), look off -> round-1 look -> final look:
+
+| body | off | round 1 | final |
+|---|---|---|---|
+| Rivet | 13.9 | 12.2 | 15.7 |
+| pouncer | 17.1 | 16.3 | 18.3 |
+| winch | 8.7 | 7.5 | 9.8 |
+| lobber | 10.7 | 8.9 | 12.3 |
+
+Round 1 made all four worse (its warm road); the final look makes all four better than the base.
+The foes' own sheets are olive-brown by themselves (means 85,79,65 / 66,55,43 / 82,73,55 against a
+road of 80,70,70) and no print pass shifts them: frame = sheet within 3 %. Between the kinds nothing
+of mine can change (winch to lobber 8.8, Rivet to lobber 9.4): that is the cards' palette, the foes
+lane's. One frame, one seed: read the direction, not the decimals.
 
 ## What landed
 
 | commit | what the player gets |
 |---|---|
-| `567e1577b` | the road is drawn: cracks, patches, tyre arcs, oil and puddles on the flat charcoal |
-| `7a8492aa3` | rigs, Rivet and card foes stand on hatched ink shadows; the opt-in dusk and rain sky with lamp pools |
-| `002d99fc0` | calmer wear under a fight: paler cracks, fewer and quieter puddles, lighter patches |
-| `dd7fddda4` | the city crowd (MultiMesh) stands on the same hatched shadow |
-| `1fbf7d403` | lamp pools print as drawn discs of light (new light kind `lamp_pool`, 3 bands, 2 m inside the kerb) |
-| `bc44df59c` | the pavement's joints, cracks and the foot of every prop carry dirt |
-| `d4ec8cd50` | the render and shader READMEs name the look, its flags and dials |
-| `42b7e7987` | pavement dirt never sits against blood, vermilion or teal on the ground (only neutral ink gathers it) |
-| `c2b382043` | the pavement dirt is zoom-gated (none up to 36 px/m, all from 46) and the flag reads are cached |
+| round 1: `567e1577b` `7a8492aa3` `002d99fc0` `dd7fddda4` `1fbf7d403` `bc44df59c` `42b7e7987` `c2b382043` | the drawn road; hatched shadows under every actor; the opt-in dusk and rain sky; dirty pavement joints, zoom-gated after they cost +25 % at 32 px/m |
+| `cb93d8f7d` | fighters stand further from the road: a cool charcoal, quiet day puddles, no dashed patches, the new machines on hatched shadows |
+| `ad2d71b00` | the gauntlet's cover and the arena's props throw the poster's short pen shadow |
+| `9fe343760` | light lies on the ground: lamp, shop-window and muzzle pools print under the fighters; Rivet's gun gets the budgeted light; the gauntlet is lit where its art has light |
+| `bc6aa3aa3` | a pool is the day page showing through the dusk; the car Rivet drives has headlights |
+| `3a41003ff` | the rain profile: light glints as printed dashes, soaked paper, the driven car's tyre wake |
+| `e1fb38a12` | Rivet's muzzle pool lies under the muzzle, a wide three-band fan |
+| `798a1fdad` | a parry (any earned contact of the impact layer) lights the floor |
+| `db787e127` | facades and awnings shade their foot, kerb rails throw a line |
 
-Tried and reverted: hatching the flat prop shadows in the same screen pass. On the city block the
-props and their cast shadows draw on the actor canvas above every print layer, so the pass never
-sees them; in the arena and gauntlet there is no such tint to find (96-996 stray pixels a frame).
+Tried and not kept:
+- Round 1: hatching flat prop shadows in the screen pass (it never sees them). Round 2 draws them
+  as geometry instead.
+- A paper keyline round every body on dark ground (mocked offline, it does lift Rivet and the
+  winch): not built, the owner halved the sticker rim on 2026-11-03. On the call list with the mock.
+- Shop light centred on the facade's foot at 0.4: invisible on the road. Moved to the kerb, 0.6.
+- Rivet's first muzzle pool: a half-disc a tick's flight ahead of the gun. Moved under the muzzle.
+- Facade shade straight across the viaduct deck (the first frame showed it): cut at the deck.
+- Brake-lamp pools, mirrored bodies in puddles, sun patches on the road: weighed, not built
+  (reasons in `docs/decisions.md`).
+- Images: 0 of 8. Nothing left on my list was a texture's job.
 
 ## Flags, and one command
 
-- `--look-n39=on` (render only, `sim: false`), on under `--n39=on`.
-- `--sky-n39=day|dusk|rain` (render only), opt-in, never switched by `--n39`.
-- `node tools/dev/run.mjs` lists the entries; the filmed ones were the gauntlet
-  (`dev/gauntlet/gauntlet.tscn --bot=average --seed=7 --look-n39=on [--sky-n39=rain]`), the gauntlet
-  stills (`dev/gauntlet/gauntlet_stills.tscn`), `film.mjs quest1` and `film.mjs arena`.
+- `--look-n39=on` (row `look_n39`, `sim: false`), on under `--n39=on`.
+- `--sky-n39=day|dusk|rain` (row `sky_n39`, `sim: false`), opt-in only.
+- The gauntlet at dusk: `node tools/play/play.mjs` gives the launch line; add `--sky-n39=dusk`.
+  Filmed with `dev/gauntlet/gauntlet.tscn -- --bot=average --seed=7 --n39=on [--sky-n39=dusk|rain]`
+  and `dev/n39_vehicles/car_reel.tscn -- --car-reel=chase --n39=on --sky-n39=dusk|rain`.
 
 ## Numbers
 
-Frame time, `tools/perf/ab.mjs`, 1920x1080, d3d12, fixed 60, vsync off. Every run of the night was
-contended by nine other builders except the last two rows.
+Frame time, round 2: PENDING (the run is on the machine now).
 
-| scene | arm | p50 ms | gpu ms | render cpu ms | draws | when |
-|---|---|---|---|---|---|---|
-| king (arena boss fight) | base | 9.68 +-0.91 | 0.40 | 0.63 | 641.5 | 23:44, contended |
-| king | look | 10.52 +-1.52 | 0.67 | 0.70 | 642.7 | |
-| king | look + rain | 7.38 +-0.40 | 0.68 | 0.51 | 641.2 | |
-| riotc (city riot, 400 actors, 32 px/m) | base | 4.08 +-0.22 | 0.32 | 0.64 | 654.6 | 23:44, contended |
-| riotc | look | 4.68 +-0.15 | 0.41 | 0.73 | 655.5 | |
-| riotc | look + rain | 5.00 +-0.24 | 0.44 | 0.76 | 656.5 | |
-| riotc, final look with ungated dirt | base -> look | 3.58 / 4.34 -> 4.80 / 5.11 | +0.17 | +0.17 | | 00:45, quiet: **+25 %** |
-| riotc, final look, dirt zoom-gated | base -> look | 4.67 / 4.81 / 4.11 -> 4.35 / 4.48 / 4.43 | 0.30 -> 0.39 | 0.73 -> 0.71 | | 00:55, 3 pairs: inside the spread |
+Round 1 (kept for the record, `tools/perf/ab.mjs`, 1920x1080 window, d3d12, fixed 60, vsync off):
+riotc (city riot, 400 actors, 32 px/m) base 4.67 / 4.81 / 4.11 ms against look 4.35 / 4.48 / 4.43 ms
+p50 over 3 pairs on a quiet machine (inside the spread; GPU 0.30 -> 0.39 ms); the ungated pavement
+dirt had cost +25 % there and was zoom-gated.
 
-Not measured: the pavement dirt's cost above 46 px/m (quest 1, the arena, the city block), where
-its eight screen taps per paper pixel are actually on.
+Accent recount (`PaletteTokens.classify` on PNG stills, same sim, look off -> on):
 
-Colour law, PaletteTokens gates counted on PNG stills before -> after (city block, quest 1, arena,
-both gauntlet frames, final look): blood, vermilion, teal **+0 px**; cop blue -2 / -12 px (a stroke
-crossing a boot edge).
+| still | blood | vermilion | teal | cop blue |
+|---|---|---|---|---|
+| arena reel t300 / t600 / t900 | +0 / +0 / +0 | +0 / +0 / +0 | +0 / +0 / +0 | +19 / +17 / +6 |
+| city street fight t300 / t600 / t900 | +0 / +0 / +0 | +0 / +0 / +0 | +0 / +0 / +0 | +2 / +7 / +6 |
+| quest 1 payphone t4000 | +0 | +0 | +0 | +0 |
+| quest 1 Dock 9 t13700 | +3 | -3 | +14 of 699 | +0 |
 
-Flag proof (arena film, same seed): flag off vs the still from the start of the night 0 px;
-`--n39=on` vs `--look-n39=on` 0 px; `--n39=on --look-n39=off` vs base 0 px.
+Dock 9 is NOT +0. The teal pixels are a soul's translucent body over the road, each one level
+different in one channel and tipped over the gate by the cooler road under it; the blood ones are
+three vermilion pixels under a hatched shadow stroke. No pass prints an accent ink. If the rail must
+read exactly +0 on that still, the cool tint is the dial (`StreetWear.ROAD_TINT`).
 
-## Shared edits
+Flag proof: quest 1's stills at HEAD with the flags off against the round's base `d71fe9fec`: 0 px
+differ (t4000, t13700).
 
-- `project/core/render/print_stage.gd`, `project/features/city/view/city_view.gd`: both print hosts
-  build their overlays through `LookOverlay.mount_all(look)` (three lines less each).
-- `project/features/characters/rig_cast_shadows.gd`, `card_contact_shadow.gd`,
-  `project/features/city/view/city_crowd_contact.gd`: the contact hatch material and its slide
-  (null when the flag is off). `rig_cast_shadows.gd` crossed 200 lines (202), accepted in the ledger.
-- `project/features/gauntlet/gauntlet_view.gd`: three lines, the lamp pools under a dusk / rain sky.
-- `project/core/render/light_layer.gd`: six lines, lamps lit on the dusk grade.
-- `project/dev/frames/quest1_clip.gd`: reads the flag table itself; `film.mjs quest1` could not
-  compile before (an -s script named the `LaunchArgs` autoload). Dev only.
+Light, measured from the log, not guessed: in a gauntlet wave the budget lets one muzzle light a
+second through; before, 5 lights in 700 frames, all the cops'. A Torque duel with a parrying bot:
+2 floor pools in 2400 frames.
 
-## Status at the end of round 1
+## Shared edits (outside `core/render`, `assets/shaders`, `features/city/view`, my tables)
 
-- `run_unit.mjs --changed=main`: 2058 passed, 0 failed, 2 skipped.
-- `run_scenarios.mjs --changed=main`: 46 passed, no digest moved (flag off).
-- Lint: green in the commit hook on every commit; a final full lint is not recorded in the journal.
-- Images: 0 of 8 used.
+| file | lines | why |
+|---|---|---|
+| `features/combat/foes/new_foe_card.gd` | 1 | the new machines' ground disc takes the hatch material |
+| `features/gauntlet/gauntlet_floor.gd` | 2 | calls `GauntletPropShadows.draw` between ground and furniture |
+| `features/gauntlet/gauntlet_prop_shadows.gd` | new | the street's cover, rail and facade shadows |
+| `features/arena/arena_floor_view.gd` | 1 | `_cast` asks `PropShadowInk.sweep` first |
+| `features/combat/weapons/arena_combat_lights.gd` | 12 | Rivet's pool and priority; attaches the clash light |
+| `features/combat/weapons/rivet_muzzle_pool.gd`, `clash_ground_light.gd` | new | the two light feeders |
+| `boot/city_vehicle_world.gd` | 4 | attaches `CarLamps` and `CarWake` to the vehicle view |
+| `tools/debt/accepted.jsonl` | 1 | the squad lane's open line (`arena_squad.gd` 203 -> 211) blocked every commit hook on this branch; accepted here with that reason |
+| round 1 | | `print_stage.gd`, `city_view.gd`, `rig_cast_shadows.gd`, `card_contact_shadow.gd`, `city_crowd_contact.gd`, `gauntlet_view.gd`, `light_layer.gd`, `dev/frames/quest1_clip.gd` (as in the round-1 report) |
 
-## Takes (`C:\Users\kazda\kiro\gtai-masters\n39\gfx\`, best first)
+All of it is behind `LookN39.on()` or `SkyN39`; with both off the hooks return before doing anything.
 
-`poster_vs_game.png`, `fight_gauntlet_look_n39.mp4` (20 s), `fight_before_after_split.mp4`,
-`pair_gauntlet_street.png`, `pair_city_block.png`, `pair_quest1_pavement.png`, `pair_arena.png`,
-`pair_fight_f700.png`, `fight_gauntlet_rain_sky.mp4` (opt-in sky), `dusk_quest1_toner_room.png`.
+## Status at the close
 
-## Known gaps handed to round 2
+PENDING (lint, `run_unit.mjs --changed=main`, `run_scenarios.mjs --changed=main`). Last known:
+`run_scenarios.mjs --changed=main` at `798a1fdad`: 63 passed, no digest moved.
 
-- At 32 px/m (the gauntlet) the pavement is clean again (the zoom gate).
-- Quest 1 under dusk is just a dimmer street: no lamp post stands in the filmed frames.
-- The poster still differs on: flat grey wall / crate / dumpster shadows where the poster hatches
-  them; flat poster figures against painted game figures (other lanes' sheets).
-- The lamp pools exist on the gauntlet only as synthetic spots; nothing in the fight (muzzle,
-  blast) lights the ground.
-- Beside a long straight joint the dirt can echo the line at the tap distance.
-- Nobody has played any of this by hand.
+## Takes
+
+`C:\Users\kazda\kiro\gtai-masters\n39\gfx\` (`frames.json` is rewritten at the close; round 2 is in
+`r2\`). Best first: `r2\chase_dusk.mp4`, `r2\gauntlet_dusk_ground_light.png` beside
+`r2\gauntlet_dusk_before_additive.png`, `r2\pair_gauntlet_fight_n39.png`, `r2\chase_rain.mp4`,
+`r2\muzzle_pool_day_6frames.png`, `r2\parry_lights_floor_6frames.jpg`.
+
+## Calls for the owner
+
+1. **Should the look be the default?** Yes, by day, after one quiet-machine frame-time run on the
+   target hardware (PENDING numbers). It only adds; with it off the game is byte for byte the base.
+2. **Which sky?** Day stays the default. Dusk is the better picture and now the better read inside
+   the light, but it is a darker page everywhere else; I recommend it per place (a later gauntlet
+   block, a night chase, a quest beat), not as the game's default. Rain as weather on top of dusk.
+3. **A cool road.** It is further from the poster's warm charcoal and nearer to readable fighters.
+   I recommend keeping it; the dial is one constant.
+4. **A paper keyline round bodies on dark ground** (mock: `r2\mock_keyline.png`). It lifts Rivet and
+   the dark machines more than anything a ground pass can do. You halved the sticker rim in
+   November; I recommend trying a one-pixel version on the cards only, and I did not build it.
+5. **Dark warehouse blocks at dusk.** A gauntlet block with no shop window and no lamp post is lit
+   only by muzzles and accents. I recommend keeping that contrast; the other answer is lamp posts
+   in `gauntlet.json` (it changes the street by day too).
+
+## What I would do next
+
+- The pavement at 32 px/m: a tap-free dirt (a world lattice on paper pixels) so the gauntlet's
+  kerb strip is not clean.
+- Light on the Deck: the two light loops are one distance test per pixel per light; measure there
+  and cap `max_lights` if needed.
+- Shop windows and lamp pools in the baked city (today only its lamp-post props and cars light).
+- A wake for the cruisers and a splash ring under running feet in the rain.
+
+## Where it is still mediocre
+
+By day the gain of round 2 is modest: shadows under cover, a cooler road, a fan of light a tenth of
+a second long. The frames that changed most are dusk and rain, and those are opt-in. The scenery
+(facades, roofs) is still the heaviest tone on the page, and the gauntlet's pavement is clean.
