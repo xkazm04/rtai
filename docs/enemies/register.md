@@ -19,10 +19,10 @@ Kinds: 16. Waivers: 17. Open issues: 0.
 | war_machine | deployed | pass | waived | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | sergeant_mulroney | deployed | pass | waived | pass | pass | pass | pass | pass | pass | waived | waived | pass | pass | pass | pass |
 | appliance_warden | deployed | pass | waived | pass | pass | pass | pass | pass | pass | pass | waived | pass | pass | pass | pass |
-| pouncer | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
-| winch | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
-| lobber | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
-| snapper | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
+| pouncer | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
+| winch | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
+| lobber | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
+| snapper | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
 
 ## Stages
 
@@ -293,7 +293,7 @@ Kinds: 16. Waivers: 17. Open issues: 0.
 | Hit and reaction | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Death per damage type | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Fatality | fail | no signature_kills.json row names this kind in `variants` | `project/data/tables/signature_kills.json` |
-| Attack sound | fail | pounce: no attack sound of its own (StageAudio.shot_cue) | `project/features/audio/stage_audio.gd` |
+| Attack sound | pass | pounce has its own strike cue (NewFoeSound) | `project/features/combat/foes/new_foe_sound.gd` |
 | Flat silhouette | fail | not in the silhouette pack | `evidence/n35/shapes/silhouette/after` |
 | Dot path | fail | not in the dots pack | `evidence/n35/judges/dots/merged` |
 | Attack tell | pass | pouncer_leap 1946 px, pouncer_rake 2046 px | `evidence/n36/tells/tells.json` |
@@ -312,7 +312,7 @@ Kinds: 16. Waivers: 17. Open issues: 0.
 | Hit and reaction | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Death per damage type | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Fatality | fail | no signature_kills.json row names this kind in `variants` | `project/data/tables/signature_kills.json` |
-| Attack sound | fail | hook: no attack sound of its own (StageAudio.shot_cue) | `project/features/audio/stage_audio.gd` |
+| Attack sound | pass | hook has its own strike cue (NewFoeSound) | `project/features/combat/foes/new_foe_sound.gd` |
 | Flat silhouette | fail | not in the silhouette pack | `evidence/n35/shapes/silhouette/after` |
 | Dot path | fail | not in the dots pack | `evidence/n35/judges/dots/merged` |
 | Attack tell | pass | winch_hook 3678 px, winch_punch 4196 px | `evidence/n36/tells/tells.json` |
@@ -331,7 +331,7 @@ Kinds: 16. Waivers: 17. Open issues: 0.
 | Hit and reaction | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Death per damage type | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Fatality | fail | no signature_kills.json row names this kind in `variants` | `project/data/tables/signature_kills.json` |
-| Attack sound | fail | lob: no attack sound of its own (StageAudio.shot_cue) | `project/features/audio/stage_audio.gd` |
+| Attack sound | pass | lob has its own strike cue (NewFoeSound) | `project/features/combat/foes/new_foe_sound.gd` |
 | Flat silhouette | fail | not in the silhouette pack | `evidence/n35/shapes/silhouette/after` |
 | Dot path | fail | not in the dots pack | `evidence/n35/judges/dots/merged` |
 | Attack tell | pass | lobber_lob 2460 px, lobber_swat 2976 px | `evidence/n36/tells/tells.json` |
@@ -350,7 +350,7 @@ Kinds: 16. Waivers: 17. Open issues: 0.
 | Hit and reaction | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Death per damage type | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Fatality | fail | no signature_kills.json row names this kind in `variants` | `project/data/tables/signature_kills.json` |
-| Attack sound | fail | snap: no attack sound of its own (StageAudio.shot_cue) | `project/features/audio/stage_audio.gd` |
+| Attack sound | pass | snap has its own strike cue (NewFoeSound) | `project/features/combat/foes/new_foe_sound.gd` |
 | Flat silhouette | fail | not in the silhouette pack | `evidence/n35/shapes/silhouette/after` |
 | Dot path | fail | not in the dots pack | `evidence/n35/judges/dots/merged` |
 | Attack tell | pass | snapper_snap 1818 px | `evidence/n36/tells/tells.json` |

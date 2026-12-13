@@ -7,7 +7,8 @@
 // appended to --out, and a (config, seed) already in the file is skipped, so a cut batch resumes.
 // Game flags default to --n39=on --stance=on --bot=average. Configs: off = --new-foes=off with the game's bot;
 // ignore = the kinds on, the game's bot (it reads none of their tells); reader = the bot that sidesteps or rolls
-// late; parry = the bot that parries late; reflex = the reader who rolls near an armed snapper as near anything else.
+// late; parry = the bot that parries late; reflex = the reader who rolls near an armed snapper as near anything else;
+// backoff = the reader who backs off a close blow, still firing, instead of raising his guard (round 2's reader).
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
@@ -20,6 +21,7 @@ export const CONFIGS = {
   reader: ['--answer=reader'],
   parry: ['--answer=reader-parry'],
   reflex: ['--answer=reader-reflex'],
+  backoff: ['--answer=reader-backoff'],
 };
 const NEW_WEAPONS = ['pounce', 'rake', 'hook', 'haul_punch', 'lob', 'swat', 'snap', 'snap_catch'];
 

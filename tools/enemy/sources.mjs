@@ -11,6 +11,7 @@ export const ENEMIES = 'project/data/tables/enemies.json';
 export const KILLS = 'project/data/tables/signature_kills.json';
 export const ART = 'project/features/characters/art/view';
 export const STAGE_AUDIO = 'project/features/audio/stage_audio.gd';
+export const NEW_FOE_SOUND = 'project/features/combat/foes/new_foe_sound.gd';
 export const PITCHES = ['p70', 'p55'];
 
 const json = (root, path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
@@ -22,6 +23,12 @@ export function hostileCueWeapons(src) {
   const out = new Set();
   for (const m of src.matchAll(/not s\.from_rivet and s\.weapon == &"([\w-]+)"/g)) out.add(m[1]);
   return out;
+}
+
+/** The n39 street kinds' weapons with a strike cue of their own (NewFoeSound.WEAPON_CUES: `&"weapon": CUE`). */
+export function ownCueWeapons(src) {
+  const block = /WEAPON_CUES[^{]*\{([^}]*)\}/.exec(src)?.[1] ?? '';
+  return new Set([...block.matchAll(/&"([\w-]+)":/g)].map((m) => m[1]));
 }
 
 /** Code and data only (lint-safe). `register` overrides the table (tests, the first build). */
@@ -36,6 +43,7 @@ export function loadTables(root, register = json(root, REGISTER)) {
     kills: json(root, KILLS).kills,
     art: Object.fromEntries(PITCHES.map((p) => [p, pngs(join(root, ART, p))])),
     audioWeapons: existsSync(audioPath) ? hostileCueWeapons(readFileSync(audioPath, 'utf8')) : new Set(),
+    ownCueWeapons: existsSync(join(root, NEW_FOE_SOUND)) ? ownCueWeapons(readFileSync(join(root, NEW_FOE_SOUND), 'utf8')) : new Set(),
     types: loadTypes(root, register.route_types ?? {}),
     table: (name) => maybeJson(root, `project/data/tables/${name}.json`),
   };

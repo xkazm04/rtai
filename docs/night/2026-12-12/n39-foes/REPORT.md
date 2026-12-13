@@ -1,4 +1,4 @@
-# n39 foes: REPORT (rounds 1, 2 and 3)
+# n39 foes: REPORT (rounds 1 to 4; round 4 at the end)
 
 Four new street enemy kinds are in the gauntlet behind `--new-foes` (also on under `--n39=on`):
 the **pouncer**, the **winch**, the **lobber** (round 1) and the **snapper** (built in round 2,
@@ -219,3 +219,176 @@ the tell studio), `tools/art/new_foe_pack.py`, `tools/art/new_foe_grade.py`,
 - Watch a person play waves 2-6 under `--n39=on --stance=on`. The reader bot is a model of a late
   player, not a player.
 - Give the snapper's armed jaw an audible tick: a cue that tells without a mark on the floor.
+
+## Round 4
+
+The owner approved: keep the snapper's rule (first met in wave 6) and keep all four kinds until he
+has played. Neither was tuned. Everything below is under the play line
+`--n39=on --stance=on --warm-kills=on` unless a line says otherwise. Nobody has played it by hand.
+
+### 1. The late reader's drop: the street changed, not the bot (nothing to fix)
+
+- **Same bot, today's tree.** The round-3 reader, unchanged, over waves 1-5 on 20 seeds: **17 of
+  20** pass wave 5 (round 3: 12, round 2: 16). Mean hp lost hardly moves (125 -> 127). The other
+  lanes' round 3 has moved the street under it. Survival is a threshold on 20 seeds, and a few hp
+  move it from 12 to 17.
+- **The guard, measured** (an A/B against the same reader who backs off a close blow while still
+  firing, round 2's answer; new lab answer `reader-backoff`, batch config `backoff`):
+
+  | reader | past wave 5 | hp lost median (mean) | close-blow hp a run | guard up, ticks a run | shots held back, 20 runs |
+  |---|---|---|---|---|---|
+  | guards (as shipped) | 17 of 20 | 124 (127) | 4.0 | 24.7 (max 82) | 17 ticks |
+  | backs off, firing | 16 of 20 | 143 (129) | 8.8 | 0 | 0 |
+
+  Seed by seed: 7 worse, 7 better, 6 the same. The guard is up about 0.4 s a run. The bot almost
+  never wanted to shoot then, because at arm's length it is swinging. The guard halves what the
+  close blows cost. **It is neither the bot nor the game's no-fire-while-guarding rule.** The guard
+  stays. A block of a rake, punch or swat pays a little, as a defence should.
+  (`gtai-masters/n39/foes/r4_reader_guard_ab.txt`)
+
+### 2. Their own sounds, and the snapper's armed jaw
+
+- Before, every one of their cues was another kind's sample: the warden's hinge (leap), the thug's
+  tines (rake), the shield's sheet metal (lob), the riot baton (swat) and the baton draw (snap).
+- Now each kind has its own **tell** on the tick its first attack starts winding. Each is pitched
+  to last about as long as the wind-up:
+  - pouncer: a thin spring wind, 0.73 s;
+  - winch: a motor winding the arm, 0.8 s;
+  - lobber: a slow sling whirr;
+  - snapper: the tongs' squeal as the neck coils, 0.78 s.
+- Each kind also has its own **strikes**, two samples layered where one read thin:
+  - leap: a push-off thump plus a spring pop;
+  - hook: an air shot plus the cable paying out;
+  - punch: a piston punch plus a low clank;
+  - lob: a hollow knock;
+  - swat: a dull swipe;
+  - snap: a dry clack plus the jaw's high clap;
+  - catch: a short punch plus the clap.
+- **The snapper's armed jaw**: a dry ratchet tick every 0.4 s while the jaw is set and Rivet is
+  inside its 6 m watch. It goes silent while the jaw re-cocks, so the silence says a roll is safe.
+  It is your fallback for "they never learn why they were bitten", heard rather than painted on
+  the floor.
+- All of it comes from the existing library, by pitch and layer. No audio was generated.
+  `test_new_foe_tells` holds: no sample another kind uses, and no cue of theirs within 0.15 pitch
+  of any other cue on its sample.
+- **Proof it fires:** the takes now carry sound (`foe_lab_take.mjs --audio`), and the lab's tally
+  names the cues that played.
+  - `r4_three_kinds_sound.mp4`: pounce tell 2 / leap 2, winch tell 2 / throw 2 / punch 2, lob tell 3 / lob 3.
+  - `r4_snapper_pair_sound.mp4`: snap tell 3 / snap 3, armed tick 5, pounce tell 4 / leap 4.
+- I cannot listen on this machine. Whether each sound reads as its kind is for your ear.
+
+### 3. The register: 3 of 14 stages each, and what is left
+
+- **audio now passes for all four** (2 -> 3 of 14). The stage only knew `StageAudio.shot_cue`, and
+  their blows are not Shots. It now also reads `NewFoeSound.WEAPON_CUES`, the map the game plays
+  from. `register.mjs --check`: 0 issues, 17 waivers.
+- **Still open, honestly:**
+  - **behaviour**: the movement signature is the squad's `FoeSigRow` system. These kinds move by
+    their own brains, so a signature row would be a label that nothing runs.
+  - **silhouette, dots, hit_react, deaths_by_type, react_matrix**: each needs scores from fresh
+    judges. The tooling has no judge runner, and lanes spawn no sub-agents. The matrix capture
+    (56 cells) has waited for its judges since round 3.
+  - **sheets, facings, feet_scale**: these want two pitches. The cards have one.
+  - **fatality**: no signature kill is drawn for them.
+  - **ttk_band**: no damage tuning.
+- The winch and the snapper stand where the other two do.
+
+### 4. A reward tier for their kills: already paid, now read from the data
+
+- They have paid their own tier since round 2: pouncer 2, the others 3, which is 2 / 4 / 4 / 4
+  scrap through `run_economy.kill_value_by_tier`. The brief's "tier 1" predates that.
+- The tiers were a copy in code. They are read from `enemies.json`'s `tier` now. Nothing pays
+  differently, so it is no balance change.
+
+### 5. The reader on the shared BotHand
+
+- The reader asks the `BotHand` row of its `--bot` profile:
+  - `sees` and `reacts` replace its own 10-20 ticks and 15 % misses;
+  - `presses` comes before a roll or a guard (fumbles are counted);
+  - `feel` runs once a tick (panic at low health).
+- Under `--bot=average` he is now the shared average person: 16-26 ticks late, notices 70 % and
+  fumbles 8 %. That makes him a slower, more forgetful reader than in rounds 2-3.
+- **Six waves, 20 seeds, on the BotHand reader** (today's tree; rows in
+  `gtai-masters/n39/foes/r4_waves_20_seeds.jsonl`):
+
+  | config | survived 6 waves | died in wave | hp lost median (mean) | hp to the new kinds (mean) |
+  |---|---|---|---|---|
+  | off (`--new-foes=off`) | 14 of 20 | w3 1, w4 2, w5 3 | 124 (132) | 0 |
+  | ignore (the game's bot) | 9 | w3 2, w5 4, w6 5 | 203 (200) | 80 |
+  | reader (BotHand average, wary of the jaw) | 14 | w3 2, w5 2, w6 2 | 178 (170) | 50 |
+  | reflex (the same, rolls near the jaw) | 12 | w3 2, w5 2, w6 4 | 179 (174) | 55 |
+
+- **Answering still pays.** The reader loses less to the kinds than the ignoring bot on 14 of 20
+  seeds (median 26 hp less). He survives as often as with the kinds off (14), though for about
+  45 hp more.
+- **By weapon** (ignore -> reader, hp a run): pounce 43.0 -> 27.6, haul punch 14.9 -> 6.4, lob
+  5.8 -> 2.5, snapper catch 6.5 -> 1.6.
+- **The snapper's question still shows.** The reflex reader gives it 17.1 hp a run against the
+  wary reader's 10.8 (catches 13.9 against 1.6), and 4 reflex readers die in wave 6 against 2.
+
+### The coordinator's note: "the foe lab spawns no enemies on int-n39"
+
+- I merged int-n39 into the branch (`e45cfd7c3`). Every lab spawns and fights with
+  `--n39=on --bot=average`. It was not another lane's change.
+- The lab had **two silent traps of its own**:
+  - with neither `--new-foes=on` nor `--n39=on`, the kinds are off;
+  - with no `--bot`, the gauntlet's `human` profile waits for a person and no wave starts.
+- Both printed a tally of zeros and exited 0. Fixed (`8a3d5a69f`): a named lab now refuses to run
+  with its kinds off (exit 2, with the reason), and `--bot` defaults to `average`.
+
+### Round 4 commits
+
+| commit | what |
+|---|---|
+| `c15a289cb` | each kind's own tell and strike sounds, the snapper's armed tick, the reader's guard A/B and counters, the reader on BotHand, kill tiers from the data, the register's audio stage |
+| `a8b9e1a20` | takes with sound (`--audio`), the tally names the cues that played |
+| `e45cfd7c3` | merge of int-n39 (to check the lab on the merged state) |
+| `8a3d5a69f` | the foe lab refuses with its kinds off; its bot defaults to average |
+| (closing) | report, journal, masters |
+
+### Shared edits (round 4)
+
+| file | lines | why |
+|---|---|---|
+| `project/features/audio/stage_audio.gd` | 3 | the new kinds' tell sounds (`NewFoeTells`, render side) |
+| `tools/enemy/sources.mjs`, `tools/enemy/stages.mjs` (+ test) | 9 + 2 | the register's audio stage reads `NewFoeSound.WEAPON_CUES` |
+| `project/data/tables/audio_cues.json` | rows | their 8 strike rows changed, 9 new rows (4 tells, the armed tick, 4 layers) |
+| `project/data/tables/enemy_register.json`, `docs/enemies/register.md` | synced | audio passes for the four |
+| `tools/debt/accepted.jsonl` | 3 lines | the lab folder grew (834 -> 885 lines) |
+
+New files: `project/features/combat/foes/new_foe_tells.gd`, `project/tests/unit/test_new_foe_tells.gd`, `project/tests/unit/test_new_foe_reader_hand.gd`.
+
+### Gate (round 4)
+
+- `node tools/lint/lint.mjs`: 23 of 23 checks pass. That was the commit hook's full lint on
+  `8a3d5a69f`, and the closing commit runs it again.
+- `node tools/tests/run_unit.mjs --changed=int-n39`: **7409 passed, 0 failed, 2 skipped**. It ran
+  the whole suite, because the diff touches `stage_audio.gd` and the data tables.
+- `node tools/tests/run_scenarios.mjs --changed=int-n39`: **45 passed**. With the flag off, no
+  digest moved. The sounds are render-side, the kill tiers keep their values, and the lab is dev only.
+- `node tools/enemy/register.mjs --check`: 0 issues, 17 waivers.
+- Note: int-n39 moved again during the close (squad and ghosts round 4, `04137333f`). My branch
+  holds int-n39 up to `9e5381050` (the rivet round-4 merge). The diff against the newer head
+  therefore also shows their files, which are not mine.
+
+### Images
+
+None used in round 4 (0 of 8). Nothing on the list needed new art. The register's art stages want
+a second pitch, and that is a card-system job, not one sheet.
+
+### Still weak
+
+- No one has heard the sounds. They fire, but whether the four read apart by ear is unproven.
+  The armed tick is quiet (-15 dB, 14 m) and may drown in a wave's gunfire.
+- The register stands at 3 of 14 for each kind. The rest need judges, a second pitch or a drawn kill.
+- The BotHand reader makes all the numbers softer than in round 3. That is by design: the old
+  reader was a sharper person than the shared average.
+- With the kinds on, the reader survives as often as with them off but loses about 45 hp more a
+  run. The kinds cost a late person something. Whether that is too much is for your play.
+
+### Calls for the owner (round 4)
+
+1. **Is the armed jaw's tick loud enough to learn from, and quiet enough to live with?** I
+   recommend playing wave 6 with sound on. If you never notice the tick, raise its row's
+   `gain_db` (-15) rather than add a floor mark.
+2. (unchanged) Keep all four through your play, then cut the one you notice least.

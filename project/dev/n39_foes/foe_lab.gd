@@ -1,18 +1,16 @@
 extends "res://dev/gauntlet/gauntlet.gd"
 ## n39 foes: the new kinds on the real gauntlet street, alone or mixed, against a scripted Rivet.
-##   node tools/dev/run.mjs foe_lab --lab=pouncer --answer=dodge --seed=3
-##   --lab=pouncer|pouncers|winch|lobber|snapper|snapper_pair|mixed (FoeLabComposer.LABS) or wave
-##     (the game's own waves; add --new-foes=on and --lab-wave=<n> to stop after that wave)
+##   node tools/dev/run.mjs foe_lab --lab=pouncer --answer=dodge --seed=3 --new-foes=on
+##   --lab=pouncer|pouncers|winch|lobber|snapper|snapper_pair|mixed (FoeLabComposer.LABS; refused
+##     without --new-foes=on or --n39=on) or wave (the game's waves; --lab-wave=<n> stops after n)
 ##   --answer=ignore|dodge|roll|guard|parry (FoeLabPilot; parry needs --stance=on), bot (the
 ##     game's own bot, which reads none of their tells), reader | reader-parry (that bot with a
-##     person's late eyes for the tells: FoeReaderPilot), reader-reflex (that reader, but he rolls
-##     near an armed snapper as near anything else)
-##   --fire=always|punish|never (punish: he only attacks a new kind that is open)
-##   --lab-s=<seconds> the run's length from the first new kind's spawn (default 40)
-##   --lab-from=<wave> (with --lab=wave) starts a take with that wave; --lab-trace logs positions
-##   windowed, with --frames-out=<abs dir>: writes --lab-s seconds of 1920x1080 jpg frames at
-##     --zoom-ppm=<32|48|64> following the nearest new kind (--pick-view is required for a take).
-## Ends with one `foe-lab: {json}` tally line (FoeLabTally.row).
+##     person's late eyes: FoeReaderPilot), reader-reflex (he rolls by an armed snapper too),
+##     reader-backoff (he backs off a close blow, firing, instead of guarding: an A/B arm)
+##   --fire=always|punish|never (punish: only a new kind that is open); --bot defaults to average
+##   --lab-s=<s> from the first spawn (default 40); --lab-from=<wave> (--lab=wave); --lab-trace
+##   windowed, --frames-out=<abs dir>: --lab-s seconds of 1920x1080 jpg frames at --zoom-ppm=
+##     <32|48|64> on the nearest new kind (needs --pick-view). Ends with a `foe-lab: {json}` line.
 const KNOWN: PackedStringArray = [
 	"--seed",
 	"--bot",
@@ -34,9 +32,8 @@ const KNOWN: PackedStringArray = [
 ]
 const OWN_FIRST: int = 8
 const FRAME: Vector2i = Vector2i(1920, 1080)
-const ANSWERS: PackedStringArray = [
-	"ignore", "dodge", "roll", "guard", "parry", "bot", "reader", "reader-parry", "reader-reflex"
-]
+const ANSWERS: PackedStringArray = ["ignore", "dodge", "roll", "guard", "parry", "bot"]
+const READERS: PackedStringArray = ["reader", "reader-parry", "reader-reflex", "reader-backoff"]
 
 var _lab: String = "pouncer"
 var _answer: String = "ignore"
@@ -53,6 +50,8 @@ var _done: bool = false
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
+	if not args.has("--bot"):  # a bot lab: the default "human" waits for a person and fights nothing
+		args.values["--bot"] = "average"
 	var rest: ArenaArgs = ArenaArgs.new()
 	for flag: String in args.values:
 		if KNOWN.find(flag) < OWN_FIRST:
@@ -68,7 +67,9 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	camera_ppm = args.text("--zoom-ppm", "48").to_float()
 	if _lab != "wave" and not FoeLabComposer.LABS.has(_lab):
 		return "--lab=%s" % _lab
-	if not ANSWERS.has(_answer) or _ticks <= 0:
+	if _lab != "wave" and not NewFoes.on():  # its kinds are off: it would fight nothing
+		return "--lab=%s needs --new-foes=on or --n39=on" % _lab
+	if not (ANSWERS.has(_answer) or READERS.has(_answer)) or _ticks <= 0:
 		return "--answer=%s" % _answer
 	return super._invalid_arg(rest)
 
@@ -193,6 +194,7 @@ func _report() -> void:
 	row["seed"] = run.seed
 	row["frames"] = _written
 	row["wave"] = run.wave
+	row["cues"] = FoeLabTally.cues(self)
 	if pilot is FoeReaderPilot:
 		row["reader"] = (pilot as FoeReaderPilot).stats
 	Log.info("foe-lab", JSON.stringify(row))

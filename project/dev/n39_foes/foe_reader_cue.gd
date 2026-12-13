@@ -50,3 +50,27 @@ static func of(brain: NewFoeBrain, h: Fighter, tick: int) -> FoeReaderCue:
 
 static func _locked(brain: NewFoeBrain, tick: int) -> bool:
 	return brain.pose != NewFoeBrain.TELL_A or brain.until - tick <= brain.row.ticks("lock_s")
+
+
+## True when a snapper near `me` would bite a roll begun now: its jaw armed (or coiled, or out)
+## and he is inside its watch.
+static func jaw_set(arena: CombatArena, me: Vector2, tick: int) -> bool:
+	for h: Fighter in arena.hostiles:
+		var snapper: SnapperBrain = NewFoes.brain_for(arena, h) as SnapperBrain
+		var out: bool = (
+			snapper != null and snapper.phase in [SnapperBrain.P_WIND, SnapperBrain.P_LUNGE]
+		)
+		if snapper != null and h.alive() and (snapper.armed(tick) or out):
+			if h.pos.distance_to(me) <= snapper.row.num("watch_m"):
+				return true
+	return false
+
+
+## True while a lobber's canister is still in the air toward `landing`.
+static func shell_flies(arena: CombatArena, landing: Vector2) -> bool:
+	for h: Fighter in arena.hostiles:
+		var lobber: LobberBrain = NewFoes.brain_for(arena, h) as LobberBrain
+		if lobber != null and h.alive() and lobber.shell_lands >= 0 and not lobber.shell_back:
+			if lobber.shell_to.distance_to(landing) < 0.5:
+				return true
+	return false

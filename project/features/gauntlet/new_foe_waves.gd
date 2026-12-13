@@ -16,12 +16,13 @@ const GUNS: int = 3
 const LINE_KIND: StringName = &"riot_cop"
 const GUN_KIND: StringName = &"patrol_cop"
 const MELEE: Array[StringName] = [&"riot_cop", &"robot_thug", &"shield_robot"]
-## What a kill of each pays (its enemies.json tier; they are not in the composer's tier_map).
-const TIERS: Dictionary[StringName, int] = {&"pouncer": 2, &"winch": 3, &"lobber": 3, &"snapper": 3}
 ## The units a wave is given, in turn: a pair of pouncers, a winch, a lobber, a snapper.
 const UNITS: Array[Array] = [[&"pouncer", &"pouncer"], [&"winch"], [&"lobber"], [&"snapper"]]
 ## The wave the snapper is first met in, beside a pair (its question needs something to roll from).
 const SNAPPER_WAVE: int = 6
+
+## enemies.json's tiers of the new kinds, read once (kill_tiers).
+static var _kill_tiers: Dictionary[StringName, int] = {}
 
 
 static func mix(roster: Array[StringName], wave: int) -> Array[StringName]:
@@ -60,8 +61,21 @@ static func plan(wave: int) -> Array[StringName]:
 ## The scoring tiers with the new kinds' own added (flag off: `tiers` as given).
 static func score(tiers: Dictionary[StringName, int]) -> Dictionary[StringName, int]:
 	if NewFoes.on():
-		tiers.merge(TIERS)
+		tiers.merge(kill_tiers())
 	return tiers
+
+
+## What a kill of each kind pays: the tier of its enemies.json row (run_economy's
+## kill_value_by_tier). The composer skips them (gauntlet.json roster_exclude), so its tiers
+## lack them.
+static func kill_tiers() -> Dictionary[StringName, int]:
+	if _kill_tiers.is_empty():
+		var t: DataTable = DataTable.open(EnemyRoster.TABLE, EnemyRoster.SCHEMA)
+		for row: Dictionary in t.array(t.raw, "archetypes"):
+			var id: StringName = StringName(t.text(row, "id"))
+			if NewFoes.is_kind(id):
+				_kill_tiers[id] = t.integer(row, "tier")
+	return _kill_tiers.duplicate()
 
 
 static func has_boss(roster: Array[StringName]) -> bool:

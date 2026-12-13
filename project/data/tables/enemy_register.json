@@ -652,8 +652,7 @@
       "id": "pouncer",
       "stages": {
         "audio": {
-          "note": "plays cues of its own, foe_pounce and foe_pounce_rake (existing samples at their own pitch, heard by nobody yet); the stage's judge reads round cues only",
-          "state": "fail"
+          "state": "pass"
         },
         "behaviour": {
           "note": "its movement is its own brain, not a FoeSigRow: circles at 6 m, hops off the line of a round, takes a squad slot under --squad-tactics and opens a pair to 1 rad before a leap (NewFoePace); no enemies.json `signature`",
@@ -713,8 +712,7 @@
       "id": "winch",
       "stages": {
         "audio": {
-          "note": "plays cues of its own, foe_winch_throw and foe_winch_punch (audio_cues.json: existing samples at their own pitch, heard by nobody yet); this stage's judge reads round cues in StageAudio.shot_cue and a melee blow is no round",
-          "state": "fail"
+          "state": "pass"
         },
         "behaviour": {
           "note": "its movement is its own brain, not a FoeSigRow, so the table judge has no `signature` to read: it holds 7 m and stands behind the wave's melee line (NewFoeGround.behind_line); behind the line on 69 % of the ticks it had one (60 flag-on runs of 20 seeds, docs/night/2026-12-12/n39-foes/JOURNAL.md)",
@@ -774,8 +772,7 @@
       "id": "lobber",
       "stages": {
         "audio": {
-          "note": "plays cues of its own, foe_lob and foe_lob_swat (existing samples at their own pitch, heard by nobody yet); the stage's judge reads round cues only",
-          "state": "fail"
+          "state": "pass"
         },
         "behaviour": {
           "note": "its movement is its own brain, not a FoeSigRow: holds 9 m without needing sight and takes a prop that hides it when one is in range (NewFoeGround.den_box; out of sight on 16-36 % of its ticks in the lab); no enemies.json `signature`",
@@ -835,8 +832,7 @@
       "id": "snapper",
       "stages": {
         "audio": {
-          "note": "not started",
-          "state": "fail"
+          "state": "pass"
         },
         "behaviour": {
           "note": "not started",
