@@ -452,6 +452,17 @@ and asks you to check the dependencies one by one or run the unit tests that loa
 an unchanged file the tests load fine). A real FAIL in the same run still exits 1.
 **Never a pass:** that cascade; a run killed at its 60 s budget.
 
+## Every window opens on the second screen (`tools/lib/godot.mjs` `placed`, n39)
+
+The owner's rule is "windowed Godot always at `--position 0,1440`, never on the main display". Forty tools
+launch a window through `runGodot`, and about half did not place it, `tools/dev/run.mjs --windowed` and
+`tools/film/film.mjs` among them (n39 impact: "move it to the second screen by hand"). The launcher now
+places every windowed run itself. A run that names its own `--position`, is `--fullscreen`, or is no window
+(`--headless`, an export, an import) is left alone; `GTAI_WINDOW_POSITION=<x,y>` names another machine's
+spot and `=off` leaves the window to the OS; `runGodot(args, { place: false })` is for a run that measures
+where it opens (`tools/bench/run.mjs`: its baseline was taken there). A tool that spawns Godot without
+`runGodot` (the perf gate's exported exe, `tools/handheld/sim.mjs`) still places its own.
+
 ## A soft memory budget before every Godot launch (`tools/lib/mem_budget.mjs`)
 
 When a wrapper caps the whole run's RAM (a Job Object that rewrites a status JSON every 5 s), set `GTAI_CAP_STATUS` to that file and `runGodot` waits before spawning until `usedMB + GTAI_GODOT_EST_MB` (default 1200) fits `GTAI_MEM_BUDGET_MB` (default 80 % of `capMB`). It logs one `mem-budget: waiting for ...` line, polls every 10 s, and after `GTAI_MEM_WAIT_MAX_S` (default 1800) logs `mem-budget: waited <n> s, starting anyway` and runs. An unset, missing, finished (`done`) or older-than-60-s status file means no cap: no wait. The class-cache `--import` waits too.
