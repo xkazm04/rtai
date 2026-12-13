@@ -24,6 +24,7 @@
     "tools/mutate/bake_process.test.mjs": "spawns the bake process (4 s)",
     "tools/native/native.test.mjs": "real git repos and worktrees for the DLL stamp and sync (5 s)",
     "tools/night/night.test.mjs": "real git repos, worktrees and merges for setup/status/collect/rehearse/merge/clean (30 s)",
+    "tools/night/close.test.mjs": "real git repos, worktrees and merges for the round close (wait, merge, resume; 23 s)",
     "tools/night/page.test.mjs": "real git repos and worktrees for the morning page from reports and masters (4 s)",
     "tools/night/smoke.test.mjs": "real git repos and worktrees for the smoke of the merged lanes (3 s)"
   }

@@ -592,3 +592,32 @@ were cut off with the session at about 04:50.
 - Page draft refreshed after the final report (no re-encode): 10 cards, 53 calls, 21 clips, 6 stills, 27.3 MB.
 - Temp: my smoke snapshot reaped by the snapshot tool's own reaper; no rehearsal worktree or branch left; nothing
   of mine running. Masters `49`-`51` added, `frames.json` best first (the final smoke on top).
+
+# Round 4 (verdict)
+
+Opus 5.5, fresh session, started 18:10 on `79fecb14a`. Approved for this lane: the bench window moves the next
+time its baseline is re-measured (not now); `BotHand` wiring is the game lanes' (unify, foes, squad, vehicles):
+answer through its README, do not edit their bots. Round 4 items, in order:
+1. `night close --night=n39 --since=<hh:mm>`: wait for the lanes, merge in order (tables row by row), lint per
+   merge, the gates once, the debt fold, the smoke, the page; stops at the first conflict or red step with the
+   files named and a `--resume`; `--dry-run` everywhere; tested on throwaway repos.
+2. When the nine game lanes have closed round 4 (`status --since=18:10`): `rehearse` on all ten heads ->
+   `gtai-n39/reports/rehearse-r4.md`; the smoke on the rehearsed tree -> `smoke-r4.md`; the page data into
+   `gtai-n39/page-r4/`. No merge into int-n39.
+3. While waiting: the hook's index export when the tree has unstaged edits.
+
+18:09 `night status --since=18:10`: 0 of 10 finished (every lane just started on 79fecb14a).
+
+## 18:15 - 18:50: item 1, `night close`
+
+- `tools/night/close.mjs` (+ `night.mjs close`): steps `wait` (status --since, in-process; `--wait=<min>` looks
+  again every `--poll` min), `merge` (the real `night merge` in-process: lint per merge, DLLs, gates once, debt),
+  `smoke --tree=<int>` (`--smoke=headless|both|soak|all|off`) and `page --night` as guarded child processes
+  (morning's runner: log, tree-kill timeout). Stops at the first red step: the merge's STOPPED lines (the
+  conflicting files), the smoke's FAIL lines, the page's refusal; last line `close: STOPPED at <step> ... Then:
+  <same line> --resume`. Record `<int>/build/close-state.json`; `--resume` skips green steps and passes
+  `--resume` to a merge that had started. `<out>/close.md` = step, state, seconds, verdict, log.
+  `--dry-run`: the status read, `merge --dry-run` (plan + merge-tree conflicts), the smoke and page lines.
+- 7 tests on throwaway repos (real merges into a real int worktree; lint, gates, smoke, page stubbed), 23 s,
+  slow tier. Dry run on the real night: wait would stop (0 of 10 finished), all ten would merge clean.
+- Lint green (23 checks).
