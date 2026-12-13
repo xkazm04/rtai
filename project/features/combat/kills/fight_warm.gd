@@ -8,7 +8,7 @@ extends Node
 ## StreetStrips when the kind first stands in the fight (a scan of the arena's hostiles every
 ## SCAN_FRAMES frames), so the death finds them decoded. Rivet's strike and gait strips warm at the
 ## attach. Only WHEN a decode runs moves (StreetStrips.get_tex returns the same texture), never a
-## pixel. `-- --warm-kills=on` arms it (default off: the before, until the PF-06 bar is met);
+## pixel. On by default (an arm since the n39 owner verdict); `-- --warm-kills=off` is the before;
 ## `--strip-prefetch=off` turns every prefetch off.
 
 const SCAN_FRAMES: int = 20
@@ -45,7 +45,7 @@ var _intel: Script = null
 
 
 static func enabled() -> bool:
-	return LaunchArgs.value("--warm-kills") == "on"
+	return LaunchArgs.on("--warm-kills")
 
 
 ## The fight entries' hook (FightFrames.attach): warms Rivet now and each foe kind as it first
