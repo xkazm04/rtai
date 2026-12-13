@@ -58,3 +58,24 @@ func test_cover_reaches_by_height_and_walls_and_piers_throw_none() -> void:
 		GauntletPropShadows.reach_m("cover_high", true), 0.0, "a viaduct pier is a deck above"
 	)
 	assert_gt(GauntletPropShadows.reach_m("cover_low", true), 0.0)
+
+
+func test_each_lot_shades_the_pavement_at_its_foot_deeper_under_an_awning() -> void:
+	var road: Rect2 = Rect2(0.0, -6.0, 300.0, 12.0)
+	var deck: Dictionary = {"front": "retail", "lots": 2, "sidewalk_m": 2.5}
+	var faces: Array[Rect2] = GauntletPropShadows.fronts(deck, 30.0, 30.0, road)
+	assert_eq(faces.size(), 2)
+	assert_almost_eq(faces[0].position.x, 30.0 + GauntletPropShadows.LOT_GAP_M, 0.001)
+	assert_almost_eq(faces[0].end.y, -8.5, 0.001, "the pavement's back edge")
+	assert_almost_eq(faces[1].end.x, 60.0 - GauntletPropShadows.LOT_GAP_M, 0.001)
+	assert_eq(GauntletPropShadows.front_m(deck), GauntletPropShadows.AWNING_M)
+	assert_eq(GauntletPropShadows.front_m({"front": "depot"}), GauntletPropShadows.FRONT_M)
+
+
+func test_a_viaducts_deck_covers_the_fronts_under_it() -> void:
+	var road: Rect2 = Rect2(0.0, -6.0, 32.0, 12.0)
+	var deck: Dictionary = {"front": "masonry", "lots": 2, "sidewalk_m": 2.5, "landmark": "viaduct"}
+	var faces: Array[Rect2] = GauntletPropShadows.fronts(deck, 0.0, 32.0, road)
+	assert_eq(faces.size(), 2, "one stretch each side of the 12 m deck")
+	assert_almost_eq(faces[0].end.x, 10.0, 0.001)
+	assert_almost_eq(faces[1].position.x, 22.0, 0.001)

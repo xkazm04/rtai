@@ -367,3 +367,16 @@ the wear pass or fed to it:
 - Torque duel, `--defence-pays=on --n39=on`, parrying bot, 2400 frames: 2 pools (frames 763 and 1974). Six
   frames of the first: a pale disc opens on the floor under both bodies as the impact lane's ring and star
   land, and is gone in a sixth of a second. Small on that arena's wide camera; it is there.
+
+## 03:20-03:35: light by day is shade; the close checks so far
+
+- `run_scenarios.mjs --changed=main` at `798a1fdad`: 63 passed, no digest moved.
+- By day the street's light is now told by its shade: every north facade of the gauntlet shades the pavement
+  at its foot (0.7 m; 1.2 m under a shopfront's awning) and the kerb rails throw a thin line, drawn by the
+  same `PropShadowInk` into the static floor. First frame had a hatched line straight across a road: the
+  underpass block's viaduct deck lies over two of its lots. The fronts now stop at the deck's rails (test).
+  Frame: the shop row stands on the pavement; before it lay beside it.
+- Sun patches on the road were weighed and not built (two ground values under a fight).
+- Correction to earlier entries: my gauntlet takes are 1280x800 (the project's viewport), not 1080p.
+- Pairs for the morning page, `--n39=off | --n39=on`, same seed and frame: the empty street (frame 200) and
+  wave 1 (frame 700; the fights differ, other lanes change the sim).
