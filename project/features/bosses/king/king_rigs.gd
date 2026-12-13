@@ -1,19 +1,17 @@
 class_name KingRigs
 extends Node2D
 ## King and his gang on the cutout rigs (render only, SIM-03: posed from the fights every frame).
-## King is KingPlan (Rivet's skeleton, King's parts, art/d5/king) at boss size: enthroned on the
-## car in phases 1-2 (seated: no stride, facing the car's nose), on foot in phase 3. The gang is the
-## robot thug's rig in the rich dress (GangPlan): two push the throne-car, two ride its sides in
-## phase 1 (they stride with the car), then the adds fight on foot. A hit shoves the frame (never
-## cancels an attack); the active window plays the strike; a downed add powers down on its rig.
-## Child of KingBodyView, so it draws over the car (the parent's own _draw).
+## King is KingPlan (Rivet's skeleton, King's parts) at boss size: enthroned on the car in phases
+## 1-2 (seated, facing its nose), on foot in phase 3. The gang is the robot thug's rig in the rich
+## dress (GangPlan): two push the car, two ride its sides in phase 1, then the adds fight on foot.
+## A hit shoves the frame; the active window plays the strike; a downed add powers down on its
+## rig. Child of KingBodyView, so it draws over the car (the parent's own _draw).
 
 ## King's boss scale over Rivet's skeleton (target: about 1.6x Rivet's bulk; KingPlan.SIZE_K 1.3).
 const KING_SIZE_K: float = 1.55
 const HIT_SHOVE: float = 30.0
 ## The gang's places on the car in phase 1, metres from its centre along (nose, right): two push
-## from the back corners (they stride with the car), two ride the running boards mid-car, still and
-## facing out to the street (the target's gang hanging off the sides).
+## from the back corners, two ride the running boards mid-car, still and facing out.
 const RIDERS: Array[Vector2] = [
 	Vector2(-2.9, -1.55), Vector2(-2.9, 1.55), Vector2(0.7, -1.6), Vector2(0.7, 1.6)
 ]
@@ -54,6 +52,8 @@ var _steps: int = 0
 
 ## Poses every body: one drive step per sim tick since the last frame; `windup_px` = car tell.
 func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
+	if _riders.get_parent() == null:
+		add_child(_riders)  # n39 r2: it draws the swat's chains over the rigs
 	_steps = 0 if _tick < 0 else clampi(fight.now() - _tick, 0, MAX_STEPS)
 	_tick = fight.now()
 	var b: Fighter = fight.body

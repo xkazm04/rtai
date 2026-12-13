@@ -389,3 +389,16 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
 - Later phases filmed with a strip per blow (Krump 2, Servo 3, Kronk 2, Torque 2 and 3,
   `humanduel`, `--n39=on`): every row draws, nothing broken. Servo's dive and carpet calls did
   not come up in those takes: their looks are tested and metered, not filmed.
+
+## Cycle r2-6 (04:15-04:40): the swat gets a weapon
+
+- The worst thing left by my own measure: the swat, King's weakest tell (0.18 against the idle
+  car), thrown by riders too small to read. A generated rider pose is not possible tonight
+  (the gang's card is a head; their bodies are part rigs). But `KingAccents` already draws the
+  gang's gold chains in code, so the weapon can be code too: each rider on the boards whirls
+  his chain over his head through the tell (a loop growing from 1 to 3 m across, an ink rim)
+  and lashes it out round the car on the blow (`KingRiderTells`, now a node under `KingRigs`).
+  First pass invisible (I gave `lift_px` pixels, it takes metres: drawn 90 m up); second pass a
+  4 px gold line on a gold car; third pass 7 px pale gold with a 5 px ink rim and a weight on
+  the end: two growing loops beside the car, plain in the frames. It is an FX on the body, in
+  the air, never a shape on the floor.

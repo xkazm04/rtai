@@ -87,7 +87,7 @@ func test_the_riders_pose_with_the_blow() -> void:
 	var rig: CutRig = autofree(CutRig.new())
 	add_child(rig)
 	rig.setup(GangPlan.build(), RigVariant.rivet())
-	var tells: KingRiderTells = KingRiderTells.new()
+	var tells: KingRiderTells = autofree(KingRiderTells.new())
 	var stand: Vector2 = Vector2.ONE * CutRig.SC * rig.plan.size_k
 	var at: Vector2 = Vector2(100, 50)
 	var board: int = 2
@@ -116,3 +116,30 @@ func test_the_riders_pose_with_the_blow() -> void:
 	assert_eq(rig.position, at, "between blows he stands where the car carries him")
 	assert_eq(rig.scale, stand)
 	assert_false(rig.clips.fleeing)
+
+
+func test_the_swat_has_a_weapon_the_board_riders_whirl_their_chains() -> void:
+	BossPoseFlag.forced = 1
+	var f: BossFight = _fight()
+	var rig: CutRig = autofree(CutRig.new())
+	add_child(rig)
+	rig.setup(GangPlan.build(), RigVariant.rivet())
+	var tells: KingRiderTells = autofree(KingRiderTells.new())
+	var at: Vector2 = Vector2(100, 50)
+	@warning_ignore("return_value_discarded")
+	_lean(f, &"board_swat", BossFight.State.WINDUP, 12)
+	tells.pose(rig, f, 0, at, Vector2.RIGHT)
+	assert_eq(tells.swings(), 0, "a pusher at the tail swings nothing")
+	tells.pose(rig, f, 2, at, Vector2.RIGHT)
+	assert_eq(tells.swings(), 1, "a rider on the boards whirls his chain")
+	@warning_ignore("return_value_discarded")
+	_lean(f, &"car_spin", BossFight.State.WINDUP, 20)
+	tells.pose(rig, f, 0, at, Vector2.RIGHT)
+	tells.pose(rig, f, 2, at, Vector2.RIGHT)
+	assert_eq(tells.swings(), 0, "no chain for another blow")
+	BossPoseFlag.forced = 0
+	@warning_ignore("return_value_discarded")
+	_lean(f, &"board_swat", BossFight.State.WINDUP, 12)
+	tells.pose(rig, f, 0, at, Vector2.RIGHT)
+	tells.pose(rig, f, 2, at, Vector2.RIGHT)
+	assert_eq(tells.swings(), 0, "flag off: nothing drawn")
