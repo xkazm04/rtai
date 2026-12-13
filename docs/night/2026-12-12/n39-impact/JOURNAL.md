@@ -361,7 +361,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
 - The answer on a big boss sat at his feet when it came from a spray (`v.pos`): now his chest.
 - The shield robot's dropped plates at 2x read as grey paper at 64 px/m: 1.6x.
 
-## Cycle 15 (03:46-04:10): the blow that defeats a boss, and the plating over the bodies
+## Cycle 15 (03:46-04:02): the blow that defeats a boss, and the plating over the bodies
 
 - Went looking for the next worst thing and ran a whole Torque duel under `--n39=on` (duel bot, 7000 ticks:
   17 perfect parries, 11 answers, 2 stance breaks, defeated at tick 4713). Two things on the film:
@@ -384,7 +384,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
 - A rocket hitting a kiosk in the real wave 3: the pieces lie round it afterwards; at 32 px/m they were 10 px:
   rubble size 1.4 -> 1.8.
 
-## Cycle 16 (04:02-04:20): the King and Kronk on film, and a human who was sparking
+## Cycle 16 (04:02-04:09): the King and Kronk on film, and a human who was sparking
 
 - A perfect parry on the King (Rivet stands on the throne car, the King north-west) and on Kronk (east),
   48 px/m. Kronk: the flare sits between them, his drip is on his chest, the scrap-strewn floor stays
@@ -403,7 +403,7 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
 - `node tools/film/film.mjs quest1 --stills=600,1200 -- --n39=on`: PASS (the tool works again since the gfx
   lane's round-1 fix; 0 script errors with the layer on in the quest's own view).
 
-## Cycle 17 (04:10-04:30): masters on the final build, cars, the cost again
+## Cycle 17 (04:09-04:17): masters on the final build, cars, the cost again
 
 - The rivet lane hooks the line `var at: Vector2 = v.pos` in `HitSpray`; I had rewritten it for the boss's
   chest and `merge-tree` showed the conflict within minutes. The line is theirs again, the chest is two
