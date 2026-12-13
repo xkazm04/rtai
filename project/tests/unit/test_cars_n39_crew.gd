@@ -147,3 +147,24 @@ func test_a_parked_cruiser_holds_its_place_until_rivet_is_away() -> void:
 	)
 	assert_eq(pursuit.crew.holding(svc, car.pos + Vector2(60, 0)), 0, "he got away: it is let go")
 	assert_false(pursuit.crew.parked.has(cop.id))
+
+
+func test_the_crew_gets_out_on_open_ground_never_on_a_car() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = _service(bus)
+	var car: VehicleBody = _wanted(svc, bus, Vector2(50, 0), Vector2.ZERO)
+	var cop: VehicleBody = _cop(svc, Vector2(50, 6), Vector2.ZERO)
+	assert_eq(
+		VehiclePursuitCrew.door(cop, svc, car.pos), Vector2(50, 4), "Rivet's side when it is open"
+	)
+	cop.pos = Vector2(50, 3.4)
+	assert_eq(
+		VehiclePursuitCrew.door(cop, svc, car.pos), Vector2(50, 5.4), "hull to hull: the far door"
+	)
+	var other: VehicleBody = _cop(svc, Vector2(50, 6.6), Vector2.ZERO)
+	assert_eq(
+		VehiclePursuitCrew.door(cop, svc, car.pos), Vector2(46, 3.4), "boxed both sides: behind it"
+	)
+	assert_ne(
+		VehiclePursuitCrew.door(other, svc, car.pos), Vector2(50, 4.6), "nor onto the first cruiser"
+	)
