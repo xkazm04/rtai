@@ -52,10 +52,10 @@ func _draw() -> void:
 	for i: int in TAIL:
 		var at: Vector2 = c + orbit(0 if still else tick - i * 2) * ppm * (2.0 - k)
 		var fade: float = k * (1.0 - float(i) / TAIL)
-		draw_circle(at, 3.0 - i * 0.3, Color(TEAL, 0.8 * fade))
+		draw_circle(at, 4.0 - i * 0.4, Color(TEAL, 0.8 * fade))
 		if still:
 			break
 	var head: Vector2 = c + orbit(0 if still else tick) * ppm * (2.0 - k)
-	draw_circle(head, 5.0, Color(INK, 0.5 * k))
-	draw_circle(head, 3.5, Color(TEAL, k))
-	draw_circle(head, 1.5, Color(1.0, 1.0, 1.0, 0.9 * k))
+	draw_circle(head, 6.5, Color(INK, 0.5 * k))
+	draw_circle(head, 4.5, Color(TEAL, k))
+	draw_circle(head, 2.0, Color(1.0, 1.0, 1.0, 0.9 * k))

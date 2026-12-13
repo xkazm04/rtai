@@ -112,11 +112,7 @@ func pay(ghosts: GhostPilot, kind: StringName) -> void:
 			cooldowns.erase(id)
 	var form: StringName = riding(ghosts)
 	if form != &"" and kind == PARRY and duel.begin(ghosts, tuning):
-		answer_tick = paid_tick  # the views: the soul stands at the boss, a stroke from Rivet
-		answer_form = form
-		answer_from = arena.rivet.pos
-		answer_to = PackedVector2Array([arena.boss.pos if arena.boss != null else answer_from])
-		return  # his own blow was parried: the soul holds him, it answers no add
+		return  # his own blow was parried: the soul holds him (SoulDuelView), it answers no add
 	var foe: Fighter = _strikes.attacker(ghosts, from_id, tuning.answer_reach_m)
 	if form == &"" or foe == null:
 		return

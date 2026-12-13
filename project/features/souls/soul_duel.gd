@@ -11,9 +11,11 @@ extends RefCounted
 ## Holds begun and the ticks the clock stood (a run's count).
 var holds: int = 0
 var held_ticks: int = 0
-## View: the tick the running hold began (-1 = none) and the ticks it still owes.
+## View: the tick the running hold began (-1 = none), the ticks it still owes, and where Rivet
+## stood when it began (the soul leaves him from there).
 var began: int = -1
 var left: int = 0
+var from: Vector2 = Vector2.ZERO
 var _wait: int = 0
 var _recovering: bool = false
 
@@ -33,6 +35,7 @@ static func fight_of(ghosts: GhostPilot) -> BossFight:
 ## SoulAnswer.pay, for a paid perfect PARRY with no street body to answer: true when the boss's
 ## blow is the one that was parried (he strikes, or his recovery has only just begun).
 func begin(ghosts: GhostPilot, tuning: SoulsN39) -> bool:
+	from = ghosts.deploy.dump.stage_now.arena.rivet.pos
 	return begin_on(fight_of(ghosts), tuning)
 
 
