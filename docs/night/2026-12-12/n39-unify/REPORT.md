@@ -103,16 +103,17 @@ Read against the targets:
   did not move it.
 - **`hug` loses**: not changed by the stack, and not everywhere. The brace never builds on the hugger
   (0 braces in all five fights), and I do not know why: making a missed blow count as earned only when
-  Rivet was not shooting into it changed nothing for him (see "tried and reverted"). Where he loses it is the lanes' own doing: on Servo, Kronk and Krump he does not get the
-  boss down in 150 s and dies 4-5 times. He still downs King (140 s, 3 deaths; lane 135 s, 2 deaths), and
+  Rivet was not shooting into it changed nothing for him (see "tried and reverted"). Where he loses it
+  is the lanes' own doing: on Servo, Kronk and Krump he does not get the boss down in 150 s and dies 4-5
+  times. He still downs King (140 s, 3 deaths; lane 135 s, 2 deaths), and
   behind Torque he takes no damage at all in either configuration (boss at 20 % after 150 s): the n37
   follow-up "a point-blank answer to the gun-hugger" is still open on Torque.
 - **`humanduel` not punished more than lane-best**: deaths are equal or lower on all five. Hp taken per
   fight: King 123 -> 120, Kronk 145 -> 127, Krump 183 -> 165, Servo 192 -> 206, Torque 180 -> 200. Fight
   length: King and Krump shorter, Kronk equal, Servo +3.5 s, Torque +5.6 s. So: not punished more on
   three, slightly more on Servo and Torque (the brace), inside what two seeds can show.
-- **`kite`**: as in the lanes (0 braces: the kiter's shots land while the boss's blows miss). King down in
-  145 s (lane 144 s), nobody else in 150 s; Kronk at 36 % (lane 37 %): kiting is still the slow way.
+- **`kite`**: as in the lanes (0 braces in all five fights). King down in 145 s (lane 144 s), nobody else
+  in 150 s; Kronk at 36 % (lane 37 %): kiting is still the slow way.
 - **No stun-lock**: the n38 opening that floored a boss after every blow is in no row. The longest
   streak of Rivet's hits on a boss with no tell of his in between (two fights, `duel` / `humanduel`):
   King 2.35 / 2.35 s (lane 1.85 / 2.0), Servo 1.68 / 2.67 (lane the same), Kronk 2.0 / 2.0 (lane 1.5 /
