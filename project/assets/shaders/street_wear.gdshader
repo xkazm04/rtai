@@ -23,7 +23,10 @@ uniform float rain = 0.0;        // 1 while it rains: drop rings on the street, 
 uniform float band_lo = 0.52;    // the charcoal's print density band (dens(): street 0.71-0.86, arena floor 0.6-0.72)
 uniform float band_hi = 0.93;
 uniform float flat_m = 0.22;     // the flatness taps' reach in metres
-uniform vec3 warm = vec3(1.035, 1.0, 0.945); // the poster's warm charcoal (82,75,67) against the game's (78,69,70)
+// the road's own tint. Round 1 warmed it toward the poster's charcoal (82,75,67); measured under --n39=on that moved the
+// ground INTO the fighters' hue (Rivet and the three new machines are orange-brown to olive: CIELAB distance to the
+// road fell 8-17 %). A slightly cool charcoal is the complement of every warm body on it: +15-22 % against the base.
+uniform vec3 road_tint = vec3(0.97, 1.0, 1.05);
 uniform float crack_k = 0.72;
 uniform float patch_k = 0.75;
 uniform float tyre_k = 0.7;
@@ -76,7 +79,7 @@ float crack(vec2 m, vec2 dir, float seed, float px) {
 	return ln * smoothstep(0.56, 0.62, vnoise(q * 1.3 + seed * 3.1 + floor(x) * 7.3));
 }
 
-// a repair patch: 0 outside; x = fill, y = outline. One candidate per 8 m cell.
+// a repair patch: 0 outside; x = fill, y = seam. One candidate per 8 m cell.
 vec2 patch(vec2 m, float px) {
 	vec2 cell = floor(m / 8.0);
 	if (cellv(cell, 1.0) < 0.6) {
@@ -88,7 +91,11 @@ vec2 patch(vec2 m, float px) {
 	vec2 dq = abs(f - ctr) - half;
 	float sd = max(dq.x, dq.y) + 0.06 * (vnoise(m * 2.6 + cell) - 0.5);
 	float fill = 1.0 - smoothstep(-px, px, sd);
-	float line = (1.0 - smoothstep(1.2 * px, 2.4 * px, abs(sd))) * step(0.22, vnoise(m * 1.7 + cell * 3.0));
+	// the tar seam is inked on the two sides away from the light (right and bottom) with a wandering pressure: a slab
+	// set into the road. A closed dashed rectangle read as a painted marking, or a zone on an arena floor.
+	vec2 e = f - ctr;
+	float shade = dq.x > dq.y ? step(0.0, e.x) : step(0.0, e.y);
+	float line = (1.0 - smoothstep(1.2 * px, 2.4 * px, abs(sd))) * shade * (0.35 + 0.65 * smoothstep(0.2, 0.5, vnoise(m * 1.7 + cell * 3.0)));
 	return vec2(fill, line);
 }
 
@@ -158,7 +165,7 @@ void fragment() {
 			vec2 fw = FRAGCOORD.xy + world_px;
 			vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
 			float px = 1.0 / px_per_m;
-			o = mix(o, clamp(o * warm, 0.0, 1.0), k);
+			o = mix(o, clamp(o * road_tint, 0.0, 1.0), k);
 			// repair patches: a darker, cooler slab in a broken ink outline
 			vec2 pt = patch(m, px);
 			o = mix(o, o * 0.84, pt.x * patch_k * k);
@@ -184,8 +191,10 @@ void fragment() {
 				vec2 m2 = m + vec2(0.2, 0.2);
 				float p2 = vnoise(m2 * 0.22 + 50.3) * 0.7 + vnoise(m2 * 0.6 + 9.1) * 0.3;
 				float lit = step(p, p2);
-				vec3 calm = (c + n1 + n2 + n3 + n4) * 0.2 * warm;
-				o = mix(o, calm * 0.82, inside * puddle_k * k);
+				vec3 calm = (c + n1 + n2 + n3 + n4) * 0.2 * road_tint;
+				// by day the sheet is hardly darker than the road (a body-sized dark blob under a fight hid the dark machines);
+				// the wet street keeps its darker water
+				o = mix(o, calm * mix(0.93, 0.82, wet), inside * puddle_k * k);
 				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * puddle_k * k);
 				float row = floor(m.y * 3.2);
 				float glint = step(0.72, vnoise(vec2(m.x * 1.4, row * 5.7))) * (1.0 - smoothstep(0.0, 1.5 * px * 3.2, abs(fract(m.y * 3.2) - 0.5)));

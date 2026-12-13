@@ -10,6 +10,9 @@ extends Control
 const SHADER: String = "res://assets/shaders/street_wear.gdshader"
 const GRIME_FROM_PPM: float = 36.0
 const GRIME_FULL_PPM: float = 46.0
+## The road's multiply (round 2): a slightly cool charcoal. Rivet and most machines are warm
+## (orange-brown to olive); round 1's warm road moved the ground into their hue.
+const ROAD_TINT: Vector3 = Vector3(0.97, 1.0, 1.05)
 
 ## The share of the street under water, 0..1 (a rain look raises it; every layer reads it).
 static var wet: float = 0.0
@@ -45,6 +48,7 @@ func _build() -> void:
 	var paper: Color = PaletteTokens.shared().color(&"paper")
 	_mat.set_shader_parameter(&"ink_tone", Vector3(ink.r, ink.g, ink.b))
 	_mat.set_shader_parameter(&"paper_tone", Vector3(paper.r, paper.g, paper.b))
+	_mat.set_shader_parameter(&"road_tint", ROAD_TINT)
 	rect.material = _mat
 	add_child(rect)
 

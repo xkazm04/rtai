@@ -211,3 +211,39 @@ frame and 1 % of a 16.7 ms one. The riot's p50 does read +0.6 ms (15 %) under th
 ## 01:25: round 1 REPORT.md written from the journal
 
 Round 1 was cut before its report; `REPORT.md` now holds it (from the journal and the commits, nothing re-measured).
+
+## R2 cycle 1 (01:27-01:55): every mode under `--n39=on`, and where the look flattened the fighters
+
+Filmed with all ten lanes on: the mixed foe lab (pouncer, winch, lobber and cops against the bot, 48 px/m,
+`foe_lab_take.mjs`, look off | on at the same sim), a King duel (`arena --bot=boss --bot-human --bot-style=duel`,
+bossart's poses, the impact ring and star), the vehicles lane's chase reel (`car_reel --car-reel=chase`, brake
+lamps, two cruisers) and the souls' take (Kerf's teal chain through eight cops). Nothing broke; no script error.
+
+What I saw, worst first:
+1. **The look moved the road INTO the fighters' colour.** Measured, not guessed: CIELAB distance between a body's
+   mean colour and the ground ring around it, same frame, look off -> on: Rivet 13.9 -> 12.2, pouncer 17.1 -> 16.3,
+   winch 8.7 -> 7.5, lobber 10.7 -> 8.9. Cause in the code: round 1's `warm` multiply (1.035, 1, 0.945), there to
+   match the poster's charcoal, raised the road's b* from +1.3 to +3.3; Rivet and all three machines are
+   orange-brown to olive (hue 21-42 deg). The poster match cost readability.
+2. The foes' sheets are olive-brown by themselves (means 85,79,65 / 66,55,43 / 82,73,55 against a road of
+   80,70,70): the print look does NOT shift them (frame = sheet within 3 %). That part is the foes lane's cards.
+3. Day puddles were body-sized dark blobs (x 0.82) exactly where the winch stood.
+4. The repair patches' broken outline printed as dashed rectangles on the arena floor: a painted zone, on a
+   floor where the doctrine wants no zones.
+5. The three new machines stood on the foes lane's own soft grey disc while everything else stands on hatching.
+
+Built:
+- `StreetWear.ROAD_TINT` (0.97, 1, 1.05): a slightly cool charcoal, the complement of the warm bodies. Same
+  frame, look off -> on now: Rivet 13.9 -> 15.7, pouncer 17.1 -> 18.3, winch 8.7 -> 9.8, lobber 10.7 -> 12.3
+  (+7 to +15 % over the base instead of -5 to -17 %). Cops lose a little hue distance on paper (computed
+  22.3 -> 19.9 from their sheet mean) and stay the most separate thing on the road. The cream pavement beside a
+  cool road reads warmer, which the frame likes.
+- Day puddles: the sheet is x 0.93 (the wet street keeps 0.82); what stays is the drawn rim and the glints.
+- Patch seams are inked on the two sides away from the light with a wandering pressure, never a closed
+  rectangle.
+- `NewFoeCard`'s ground disc takes `ContactHatch.material()` (one hook line, null with the flag off).
+- Considered and NOT built: a paper keyline round every body on dark ground (mocked offline: it does lift Rivet
+  and the winch). The owner halved the sticker rim on 2026-11-03 (decisions.md 175); a new rim on every enemy
+  re-opens that verdict, so it goes to the call list with the mock, not into the build.
+- Between the kinds nothing of mine changes: winch-lobber 8.8, Rivet-lobber 9.4 (both below every body-to-ground
+  distance). That is the cards' own palette; the look pass leaves the bodies alone by construction.

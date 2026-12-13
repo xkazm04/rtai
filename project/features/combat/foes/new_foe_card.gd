@@ -64,6 +64,7 @@ func setup(p_kind: StringName) -> void:
 	_k = HEIGHT_M[kind] * SimConst.PX_PER_M / STAND_PX
 	_shadow = NewFoeMarks.new()
 	_shadow.show_behind_parent = true
+	_shadow.material = ContactHatch.material()  # n39 gfx: pen strokes under --look-n39, else null
 	_shadow.shadow_r = (0.62 if kind == NewFoes.WINCH else 0.5) * SimConst.PX_PER_M
 	add_child(_shadow)
 	_marks = NewFoeMarks.new()
