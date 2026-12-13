@@ -9,6 +9,12 @@ uniform vec4 paper : source_color = vec4(0.949, 0.910, 0.835, 1.0);  // palette.
 uniform float width_px = 1.0;  // the keyline's width in screen pixels
 uniform float strength = 0.9;  // the keyline's opacity at a solid neighbour
 
+varying vec4 modulate;  // the vertex colour alone: in fragment() COLOR already carries the texture
+
+void vertex() {
+	modulate = COLOR;
+}
+
 void fragment() {
 	// Branchless: derivatives and implicit-LOD taps stay in uniform control flow.
 	vec4 c = texture(TEXTURE, UV);
@@ -22,5 +28,5 @@ void fragment() {
 	float k = smoothstep(0.35, 0.65, a) * strength * (1.0 - smoothstep(0.35, 0.65, c.a));
 	c.rgb = mix(c.rgb, paper.rgb, k * (1.0 - c.a));
 	c.a = max(c.a, k);
-	COLOR = c * COLOR;
+	COLOR = c * modulate;
 }

@@ -599,3 +599,17 @@ Unit, the 80 test scripts that reach the print stage, city view, light layer, sh
   the warehouse block to the east stays dark. Masters `r4/gauntlet_dusk_falls.mp4` (24 s) and
   `r4/gauntlet_dusk_falls_3frames.jpg`.
 - Honest: the dusk grade is mild (the round-2 row); the fall is the event, not a night.
+
+## R4 19:30-19:55: the keyline, filmed (one bug, then kept)
+
+- Gauntlet, seed 7, the play line, ticks 1500-1884, 1920x1080, `--keyline-n39=off|on`, same frames.
+- First on-arm: no line at all, and every card darker and more saturated. Cause: in a Godot 4 canvas
+  fragment `COLOR` already carries the texture sample; I multiplied the texture in again (texture squared,
+  and the keyline's alpha times a transparent texel = 0). Fixed with the vertex colour in a varying.
+- Second on-arm, against the same off frames: Rivet's figure has a thin paper edge round the body, legs
+  and arm where it was rust on charcoal; the cops' navy reads as figures, not holes in the road; the
+  pouncer and the snapper (pale) get a line they do not need but it does not hurt. Card colours equal the
+  off arm. Kept (`--keyline-n39`, on under `--n39=on`). The olive winch and lobber were not in this
+  window; the darkest bodies on the street in it were Rivet and the cops.
+- Masters: `r4/pair_keyline_rivet_cops_2x.png`, `r4/pair_keyline_pouncer_snapper_2x.png` (2x crops),
+  `r4/pair_keyline_full_frame.jpg` (normal size, off over on).
