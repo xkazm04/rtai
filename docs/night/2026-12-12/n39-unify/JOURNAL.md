@@ -473,3 +473,14 @@ worse way for a person. What stays weak on him is listed in the report.
 Checks for this step: `run_unit.mjs --changed` (it ran the suite): 7028 passed, 0 failed, 2 skipped.
 Full lint: 21 of 22 checks pass; `tool-tests` failed on five `tools/lib/snapshot.test.mjs` tests (the
 tooling lane's snapshot leases, timing under load); the same file alone: 8 pass, 0 fail. Not mine.
+
+## Round 3 close
+
+The film under `--n39=on` at brace 10 (Torque, humanduel seed 1, 25 s): the shield is up 71 ticks against
+218 in the round-2 take at brace 8, and Torque ends at 241 hp against 253. Encoded beside the round-2
+take as `r3_torque_humanbot_n39_brace8_vs_brace10.mp4`, raw take deleted. Round 2's list is done. The
+single worst thing left in my area is Torque's perfect parry, which has no body to pay through, and that
+is design (call 5), not something to start here.
+Close: `run_scenarios --changed=main` 63 passed (flags off); `run_unit --changed=main` 7028 passed,
+0 failed, 2 skipped; full lint 21/22 (the tooling lane's `snapshot.test.mjs`, which passes alone).
+`REPORT.md` rewritten for the whole night; `frames.json` rewritten best first. Nothing of mine is running.
