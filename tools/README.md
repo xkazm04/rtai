@@ -819,7 +819,7 @@ node tools/night/smoke.mjs --both --report=<file.md>       # this tree: headless
 node tools/night/smoke.mjs [--report=<file.md>]            # the headless pass alone
 node tools/night/smoke.mjs --windowed --report=<file.md> --append   # the windowed pass alone, on the second screen
 node tools/night/smoke.mjs --rev=int-n39 --report=<file.md>         # a throwaway snapshot of that commit (removed at exit)
-node tools/night/smoke.mjs --night=n39 --both --report=<file.md>    # what the merge WOULD produce now: every lane's head merged, throwaway
+node tools/night/smoke.mjs --night=n39 --both --gates --report=<file.md>   # what the merge WOULD produce now: every lane's head merged, throwaway; then its unit and scenario gates
 node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list   # narrow it; --list launches nothing
 # smoke: FAIL: 40 run(s), 1 failed (1 only with the night on), 0 with a frame-time outlier against the base; first: arena:king@on SCRIPT ERROR at res://features/bosses/king/king_duel.gd:5 (unify)
 ```
@@ -852,7 +852,10 @@ node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list  
   first, onto `int-<name>` in a throwaway worktree (branch `rehearse-<name>-smoke<pid>`, both removed at the
   end, also on Ctrl-C) that is given the DLLs, the bake and the import cache, and the smoke runs there. A lane
   that conflicts is left out and named, and the report says which lanes hold uncommitted work (it is in no
-  head, so not in the run). `int-<name>` is not touched.
+  head, so not in the run). `int-<name>` is not touched. `--gates` then runs the merge's two long gates there,
+  `run_unit.mjs` and `run_scenarios.mjs` (about 16 min), and adds their verdict lines to the report: a clash
+  between two lanes' tests, or a digest that moves with every flag off, is known while the lanes are still
+  awake and not in the merge window. One suite, run by one lane; the lanes' own closes stay `--changed`.
 - Logs: `build/night/smoke/<stamp>/<case>_<arm>.log` and `smoke.json` beside them.
 
 **The morning page** (`tools/night/page.mjs`, also `night.mjs page`; n39 round 2). The owner's verdict page

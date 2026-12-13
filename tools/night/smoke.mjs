@@ -5,7 +5,7 @@
 // has one, once per arm: the night off (`--n39=off`), on (`--n39=on`) and on with `--stance=on`. One Godot at a
 // time, through the one launcher (governor, run ledger, tree-kill timeout).
 //   node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance]
-//     [--frames=<n>] [--windowed|--both] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
+//     [--frames=<n>] [--windowed|--both] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
 // What a run is judged on: a crash (a crash handler line or an NTSTATUS exit), a timeout, SCRIPT ERROR / Parse
 // Error / Compile Error lines (warnings are errors in this project, so a warning in a script is a parse error),
 // a flag the game refuses, a non-zero exit, every ERROR / WARNING line the `off` arm of the same case does not
@@ -23,6 +23,10 @@
 // first, onto int-<name> in a throwaway worktree (branch rehearse-<name>-smoke<pid>, both removed at the end)
 // that gets the DLLs, the bake and the import cache of a worktree that has them. A lane that conflicts is left
 // out and named; uncommitted work is in no lane's head and so not in the run. Nothing else is written.
+// --gates (with --night) then runs the merge's two long gates on that same merged tree, `run_unit.mjs` and
+// `run_scenarios.mjs`, one after the other, and adds their verdict lines to the report: a clash between two
+// lanes' tests, or a digest that moved with every flag off, is known hours before the merge window instead of
+// in it. About 16 minutes more. It is ONE suite run by one lane; the lanes' own closes still run --changed only.
 // --again=<dir> judges an earlier run's <dir>/smoke.json, logs and hitch files again and launches nothing (a
 // changed threshold or rule, or the report in another file).
 // Output: <out>/<case>@<arm>.log, <out>/smoke.json, the report when --report names one (--append adds this pass
@@ -39,11 +43,11 @@ import { ROOT } from '../lib/repo.mjs';
 import { copyRuntime, donorsOf, ensureSnapshot } from '../lib/snapshot.mjs';
 import { eachValues } from '../play/play.mjs';
 import { defaultOrder, dirtyLanes, git as nightGit, intBranch, nightTrees, parseFlags } from './lib.mjs';
-import { rehearseLane } from './rehearse.mjs';
+import { nodeIn, rehearseLane } from './rehearse.mjs';
 import { adoptNewErrors, compare, hitchSummary, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
-const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
-const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
+const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', gates: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const SCREEN = ['--position', '0,1440'];
 
@@ -109,6 +113,7 @@ export async function main(argv, deps = {}) {
   if (error || [flags.tree, flags.rev, flags.night].filter(Boolean).length > 1) { err(`${error ?? 'smoke: one of --tree, --rev, --night'}\n${USAGE}`); return 2; }
   if (flags.again) return again(flags, deps);
   if (flags.both && flags.windowed) { err(`smoke: --both already has the windowed pass\n${USAGE}`); return 2; }
+  if (flags.gates && !flags.night) { err(`smoke: --gates runs the merge's gates on the merged lanes: it needs --night=<name>\n${USAGE}`); return 2; }
   const go = flags.both && !flags.list ? both : run;
   if (!flags.night || flags.list) return go(flags, deps, {});
   const m = merged({ night: flags.night, root });
@@ -116,7 +121,32 @@ export async function main(argv, deps = {}) {
   for (const c of m.covers) err(`smoke: ${c}`);
   const onSignal = () => { m.remove(); process.exit(130); };
   process.once('SIGINT', onSignal);
-  try { return await go(flags, deps, { tree: m.tree, covers: m.covers }); } finally { process.removeListener('SIGINT', onSignal); m.remove(); }
+  try {
+    const code = await go(flags, deps, { tree: m.tree, covers: m.covers });
+    return flags.gates && code !== 2 ? Math.max(code, gates(flags, deps, m.tree)) : code;
+  } finally { process.removeListener('SIGINT', onSignal); m.remove(); }
+}
+
+/** --gates: the merge's unit and scenario gates on the merged tree, early. Their verdict lines go to the report. */
+function gates(flags, { out = console.log, err = console.error, node = nodeIn }, tree) {
+  const rows = [];
+  for (const [name, script, re] of [['unit', 'tools/tests/run_unit.mjs', /^unit-tests:/], ['scenarios', 'tools/tests/run_scenarios.mjs', /^scenario-tests:/]]) {
+    err(`smoke: the ${name} gate on the merged tree (as the merge will run it) ...`);
+    const t0 = Date.now();
+    const r = node(tree, [script], process.env, 40 * 60000);
+    const lines = r.out.split(/\r?\n/);
+    const line = lines.filter((l) => re.test(l)).at(-1) ?? `${name}: exit ${r.status}, no verdict line`;
+    const failing = lines.filter((l) => /^\s+FAIL |^\s+DIVERGED |digest/i.test(l) && !/passed/.test(l)).slice(0, 12).map((l) => l.trim());
+    rows.push({ name, ok: r.status === 0, line, failing, seconds: Math.round((Date.now() - t0) / 1000) });
+    out(`smoke: gate ${name}: ${r.status === 0 ? 'green' : 'RED'} in ${rows.at(-1).seconds} s: ${line}`);
+  }
+  if (flags.report) {
+    const file = resolvePath(flags.report);
+    const text = ['', '---', '', '# The merge\'s gates, early, on the same merged tree', '',
+      ...rows.flatMap((r) => [`- **${r.name}: ${r.ok ? 'green' : 'RED'}** (${r.seconds} s): \`${r.line.replace(/`/g, "'")}\``, ...r.failing.map((f) => `  - \`${f.replace(/`/g, "'").slice(0, 220)}\``)]), ''].join('\n');
+    writeFileSync(file, `${existsSync(file) ? readFileSync(file, 'utf8').trimEnd() : ''}\n${text}`);
+  }
+  return rows.every((r) => r.ok) ? 0 : 1;
 }
 
 /** --both: the headless pass, then the windowed one, on the same tree; one report, one last line for the two. */

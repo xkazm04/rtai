@@ -293,3 +293,24 @@ test('the CLI: --night runs the merged tree, says what it covers in the report, 
   assert.equal(await main(['--night=n5', '--only=test_menu'], { ...say(), merged: () => ({ error: 'no worktree is on a n5-* branch' }) }), 2);
   assert.equal(await main(['--night=n5', '--rev=main'], { ...say(), merged }), 2);
 });
+
+test('the CLI: --gates runs the unit and scenario gates on the merged tree after the smoke and adds their verdicts to the report', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  let removed = 0;
+  const merged = () => ({ tree: ROOT, branch: 'b', covers: ['what the merge would produce now'], remove: () => { removed += 1; } });
+  const ran = [];
+  const node = (cwd, args) => { ran.push([cwd, args[0]]); return args[0].includes('run_unit')
+    ? { status: 1, out: 'unit-tests: 1 failing (6790 passed, 1 failed, 4 skipped)\n  FAIL res://tests/unit/test_soul_answer.gd:31 test_perfect_window - expected 12, got 4\n' }
+    : { status: 0, out: 'scenario-tests: 67 passed (headless)\n' }; };
+  const log = say();
+  const file = join(dir, 'r.md');
+  const code = await main(['--night=n5', '--gates', '--only=test_menu', '--arms=on', `--out=${join(dir, 'o')}`, `--report=${file}`], { ...log, merged, node, runner: async () => run(CLEAN) });
+  assert.deepEqual([code, removed], [1, 1], 'the smoke was green, the unit gate was not');
+  assert.deepEqual(ran, [[ROOT, 'tools/tests/run_unit.mjs'], [ROOT, 'tools/tests/run_scenarios.mjs']], 'both gates, one after the other, in the merged tree');
+  assert.ok(log.lines.some((l) => /^smoke: gate unit: RED in \d+ s: unit-tests: 1 failing \(6790 passed, 1 failed, 4 skipped\)$/.test(l)), log.lines.join('\n'));
+  assert.ok(log.lines.some((l) => /^smoke: gate scenarios: green in \d+ s: scenario-tests: 67 passed \(headless\)$/.test(l)));
+  const text = readFileSync(file, 'utf8');
+  assert.match(text, /# The merge's gates, early, on the same merged tree\n\n- \*\*unit: RED\*\* \(\d+ s\): `unit-tests: 1 failing \(6790 passed, 1 failed, 4 skipped\)`\n  - `FAIL res:\/\/tests\/unit\/test_soul_answer\.gd:31 test_perfect_window - expected 12, got 4`\n- \*\*scenarios: green\*\*/);
+  assert.equal(await main(['--gates', '--only=test_menu'], { ...say(), merged, node }), 2, '--gates needs --night');
+});
