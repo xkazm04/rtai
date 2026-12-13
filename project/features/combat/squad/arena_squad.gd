@@ -24,6 +24,7 @@ var _fallen: float = 0.0
 
 func _init(map: GuardRouteMap) -> void:
 	set_route_map(map)
+	pit.tactics = SquadTactics.shipped()  # n39 --squad-tactics (null = off)
 
 
 func set_route_map(map: GuardRouteMap) -> void:
@@ -115,6 +116,8 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 	minds = active
 	_schedule()
 	EnemySquad.assign(shooters, pit.rivet_pos, pit.roster, EnemySquad.ranged(pit.agents))
+	if pit.tactics != null:
+		pit.tactics.plan(pit, _map, arena)
 	_update_morale()
 	ordered.append_array(others)
 	return ordered
@@ -182,9 +185,12 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 
 func _ranged(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 	var e: EnemyAgent = mind.agent
+	var open: bool = gaits.may_fire(mind, pit.tick, h)
+	if open and pit.tactics != null:  # n39: not through a mate, not into a fresh parry
+		open = pit.tactics.may_fire(e, pit, mind.strafing)
 	if e.arch.explicit_spawn:
-		return FoeAttacks.trigger(e, h, arena, gaits.may_fire(mind, pit.tick, h))
-	var ready: bool = e.token and e.has_shot_at(pit.rivet_pos) and gaits.may_fire(mind, pit.tick, h)
+		return FoeAttacks.trigger(e, h, arena, open)
+	var ready: bool = e.token and e.has_shot_at(pit.rivet_pos) and open
 	ready = ready and (mind.sig == null or mind.sig.may_fire(mind, pit.tick))
 	if not ready or not _map.sight_line(h.pos, pit.rivet_pos):
 		FoePress.gate(h, mind, pit.roster)

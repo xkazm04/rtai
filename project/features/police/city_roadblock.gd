@@ -23,6 +23,8 @@ var past_m: float = 6.0
 var placed: int = 0
 ## Where the block stands (the road centre between its cars); valid once placed > 0.
 var at: Vector2 = Vector2.ZERO
+## n39 --squad-tactics: the unit that gives up a block Rivet got away from (null = one block).
+var follow: CityCordon = null
 var _due: int = -1
 var _anchor: Vector2 = Vector2.INF
 var _dir: int = -1
@@ -36,18 +38,30 @@ func step(sim: CitySimBackend, tick: int, level: int, rivet: Vector2) -> int:
 		_due = -1
 		return 0
 	var n: int = cars[mini(level, cars.size() - 1)]
+	if placed > 0 and follow != null and follow.gives_up(at, rivet, _dir):
+		placed = 0  # n39: the block follows the chase
+		_due = tick + maxi(delay_ticks, CityCordon.REBLOCK_TICKS)
 	if placed > 0 or n <= 0:
 		return 0
 	if _due < 0:
 		_due = tick + delay_ticks
 	if tick < _due or _dir < 0:
 		return 0
-	var spot: Vector3 = find(sim, rivet, _dir, ahead_m, past_m)
+	var from: Vector2 = CityCordon.origin(sim, rivet, _dir) if follow != null else rivet
+	var spot: Vector3 = find(sim, from, _dir, ahead_m, past_m)
 	if spot.z < 0.0:
 		return 0
 	at = Vector2(spot.x, spot.y)
 	placed = _park(sim, at, int(spot.z), n)
+	if follow != null and placed > 0:
+		@warning_ignore("return_value_discarded")
+		follow.stood(sim, at, int(spot.z))
 	return placed
+
+
+## His heading as the block reads it (0..3 east, south, west, north; -1 until he has moved).
+func heading() -> int:
+	return _dir
 
 
 ## The block's centre (x, y) and the axis of its road (z: the street direction 0..3), or z -1:
@@ -114,3 +128,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_8(_dir)
 	out.put_double(at.x)
 	out.put_double(at.y)
+	if follow != null:
+		follow.write_state(out)

@@ -28,6 +28,9 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	mind.strafing = true
 	if e.shot_tick == pit.tick - 1 and _fighter.burst_left == 0 and mind.paused_rounds == 0:
 		_spot = _next_spot(e, pit, map)
+	elif not _spot.is_finite() and pit.tactics != null and e.token:
+		if not pit.tactics.may_fire(e, pit):  # n39: no line (a mate, a fresh parry): shift now
+			_spot = _next_spot(e, pit, map)
 	if _spot.is_finite() and e.pos.distance_to(_spot) > ARRIVAL_M:
 		return _shift(mind, pit, map)
 	_spot = Vector2.INF
@@ -44,6 +47,8 @@ static func _next_spot(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> Vect
 	var ring: float = e.arch.preferred_m
 	var arm: Vector2 = offset.normalized() * clampf(offset.length(), ring - 1.0, ring + 1.0)
 	var angle: float = deg_to_rad(e.arch.sig.shift_deg) * e.strafe_sign
+	if pit.tactics != null:  # n39 --squad-tactics: shift toward its slot
+		angle = absf(angle) * pit.tactics.slots.side(e, pit)
 	for turn: float in [angle, -angle]:
 		var spot: Vector2 = pit.rivet_pos + arm.rotated(turn)
 		if pit.bounds.has_point(spot) and map.clear_line(spot, pit.rivet_pos):

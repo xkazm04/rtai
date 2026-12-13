@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "04",
+  "purpose": "n39 squad: the group gauge. The gauntlet with a read-only observer (idle share, arcs covered round Rivet, rounds fired through a mate, answers to Rivet's actions) for --squad-tactics before and after.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}

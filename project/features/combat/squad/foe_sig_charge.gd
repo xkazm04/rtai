@@ -14,7 +14,11 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		return mind.walk_to(pit.rivet_pos, map)
 	if mind.destination().is_finite():
 		mind.forget_route()
+	if pit.tactics != null and pit.tactics.parry.wary(e, pit):  # n39: out of the guard's arc
+		return pit.tactics.strafe(e, pit, e.arch.attack_m + RING_OFFSET_M)
 	if not e.token and e.pos.distance_to(pit.rivet_pos) <= e.arch.attack_m + RING_BAND_M:
+		if pit.tactics != null and pit.tactics.slots.slotted(e.id):  # n39: wait at its own slot
+			return pit.tactics.strafe(e, pit, e.arch.attack_m + RING_OFFSET_M)
 		return _circle(e, pit.rivet_pos)
 	return e.pos.direction_to(pit.rivet_pos) * e.arch.speed_mps
 

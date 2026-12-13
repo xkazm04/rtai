@@ -63,6 +63,12 @@ static func strike_hit(
 			arena.rivet.pos = end
 
 
+## n39 --squad-tactics: no new swing into the guard that just parried (SquadParry).
+static func _wary(e: EnemyAgent, arena: CombatArena) -> bool:
+	var pit: EnemyPit = arena.squad_ai.pit if arena.squad_ai != null else null
+	return pit != null and pit.tactics != null and pit.tactics.parry.wary(e, pit)
+
+
 ## Plant for the row's tell, then resolve the locked arc (EnemyWeapon.strikes) against Rivet now.
 static func swing(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
@@ -73,7 +79,7 @@ static func swing(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRou
 	var to: Vector2 = arena.rivet.pos - h.pos
 	if h.swing_left == 0:
 		var reach: float = e.arch.weapon.reach_m + arena.rivet.radius_m
-		if not e.sees or to.length() > reach or e.cooldown > 0:
+		if not e.sees or to.length() > reach or e.cooldown > 0 or _wary(e, arena):
 			return
 		h.swing_tick = arena.tick
 		h.swing_left = e.arch.telegraph_ticks
