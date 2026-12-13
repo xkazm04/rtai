@@ -17,6 +17,8 @@ static func setup(crowd: CrowdLayers, sim: CitySimBackend) -> void:
 		shadow.texture = null
 		# The rings carry the rig's own ink. Keep the city's item print from tinting it twice.
 		shadow.material = CanvasItemMaterial.new()
+		if ContactHatch.material() != null:  # n39 gfx: the crowd on the same pen work
+			shadow.material = ContactHatch.material()
 		hips = Vector2(standing_hip(BodyPlan.Kind.PED), standing_hip(BodyPlan.Kind.COP))
 		hips *= view.crowd_contact_hip_scale
 		_ensure_rig_shadows(shadow.get_parent())

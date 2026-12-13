@@ -1,0 +1,99 @@
+class_name StreetWear
+extends Control
+## n39 gfx: the street's wear as a print layer (assets/shaders/street_wear.gdshader). It reads the
+## printed world frame, finds the flat charcoal field (the road, the arena floor) by tone and a
+## flatness test, and draws what the poster's asphalt has and the game's did not: cracks, repair
+## patches, tyre arcs, oil blots, puddles, grit. Anchored in world metres through the canvas
+## transform (stable under any zoom or tilt), drawn in ink and paper only (the colour law cannot
+## move), under the actors (nothing a fight needs is covered). Only mounted when LookN39.on().
+
+const SHADER: String = "res://assets/shaders/street_wear.gdshader"
+const GRIME_FROM_PPM: float = 36.0
+const GRIME_FULL_PPM: float = 46.0
+
+## The share of the street under water, 0..1 (a rain look raises it; every layer reads it).
+static var wet: float = 0.0
+
+var _mat: ShaderMaterial = ShaderMaterial.new()
+
+
+## The layer under `parent` (a host's print CanvasLayer), or null when the look is off.
+static func mount(parent: Node) -> StreetWear:
+	if not LookN39.on() or not ResourceLoader.exists(SHADER):
+		return null
+	wet = SkyN39.wet_of(SkyN39.id())
+	var s: StreetWear = StreetWear.new()
+	s._build()
+	parent.add_child(s)
+	return s
+
+
+## As LookOverlay.create: sized and filled before it enters the tree.
+func _build() -> void:
+	z_index = RenderLayers.z(&"print_overlay")
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var copy: BackBufferCopy = BackBufferCopy.new()
+	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	add_child(copy)
+	var rect: ColorRect = ColorRect.new()
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_mat.shader = load(SHADER)
+	_mat.set_shader_parameter(&"grime_tex", GrimeLattice.texture())
+	var ink: Color = PaletteTokens.shared().color(&"ink")
+	var paper: Color = PaletteTokens.shared().color(&"paper")
+	_mat.set_shader_parameter(&"ink_tone", Vector3(ink.r, ink.g, ink.b))
+	_mat.set_shader_parameter(&"paper_tone", Vector3(paper.r, paper.g, paper.b))
+	rect.material = _mat
+	add_child(rect)
+
+
+func _ready() -> void:
+	@warning_ignore("return_value_discarded")
+	RenderingServer.frame_pre_draw.connect(_lock)
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_lock):
+		RenderingServer.frame_pre_draw.disconnect(_lock)
+
+
+## Just before the frame draws: the world lock for the camera as it stands now.
+func _lock() -> void:
+	var vp: Viewport = get_viewport()
+	if vp == null:
+		return
+	var fc: Transform2D = vp.get_final_transform() * vp.canvas_transform
+	var inv: Transform2D = fc.affine_inverse()
+	_mat.set_shader_parameter(&"inv_x", inv.x)
+	_mat.set_shader_parameter(&"inv_y", inv.y)
+	_mat.set_shader_parameter(&"world_px", lock_px(fc))
+	var ppm: float = px_per_m(inv)
+	_mat.set_shader_parameter(&"px_per_m", ppm)
+	_mat.set_shader_parameter(&"grime_amt", grime_at(ppm))
+	_mat.set_shader_parameter(&"wet", clampf(wet, 0.0, 1.0))
+	_mat.set_shader_parameter(&"rain", 1.0 if SkyN39.raining() else 0.0)
+
+
+## The pavement dirt's share at `ppm` render px per metre: none at the 32 px/m gameplay zoom (it
+## is too fine to read there and the paper is most of the screen: measured +0.6 ms on the city
+## riot), all of it from GRIME_FULL_PPM up (quest 1 and the arena at 48 px/m).
+static func grime_at(ppm: float) -> float:
+	return smoothstep(GRIME_FROM_PPM, GRIME_FULL_PPM, ppm)
+
+
+## The print shaders' lock under `fc` (world canvas -> fragment): FRAGCOORD + this is the world
+## point in screen px, and `fc`'s inverse basis turns that into world px.
+static func lock_px(fc: Transform2D) -> Vector2:
+	return -fc.origin
+
+
+## The world px of fragment `frag` under `fc` (what the shader computes).
+static func world_of(frag: Vector2, fc: Transform2D) -> Vector2:
+	return fc.affine_inverse().basis_xform(frag + lock_px(fc))
+
+
+## Render px per world metre along x under `inv` (line widths and the flatness radius).
+static func px_per_m(inv: Transform2D) -> float:
+	return FxPool.PX_PER_M / maxf(inv.x.length(), 0.0001)

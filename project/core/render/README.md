@@ -185,6 +185,29 @@ car-shaped. An unprinted look uses crowd_atlas.gdshader for the cell lookup. A f
 load (an LFS pointer) keeps the placeholder. `CrowdLayers.apply_print` owns every crowd layer's
 material and leaves a layer someone else re-materialed (the baked crowd atlas) alone.
 
+## The n39 street look (`look_n39.gd`, `street_wear.gd`, `contact_hatch.gd`, `sky_n39.gd`, `rain_layer.gd`)
+
+Night n39 gfx, all behind launch flags, render only (docs/night/2026-12-12/n39-gfx):
+
+- `--look-n39=on` (also on under `--n39=on`; an explicit `=off` wins; `LookN39.on()`):
+  - **Street wear** (`StreetWear`, `street_wear.gdshader`): a print layer `LookOverlay.mount_all` adds above
+    the table overlays in both hosts (PrintStage, CityView). It reads the printed frame, finds the flat
+    charcoal field (density band + neutral chroma + four taps 0.22 m away) and draws cracks, repair patches,
+    tyre arcs, oil blots, puddles and grit; on the paper it lays dirt along the drawn lines. World metres come
+    from the canvas transform (`world_px` = the print lock, `inv_x` / `inv_y` its inverse basis), so nothing
+    swims under zoom or tilt. Ink, paper and neutral multiplies only: the accent counts cannot move.
+  - **Contact hatch** (`ContactHatch`, `contact_hatch.gdshader`): one shared material on `RigCastShadows`,
+    `CardContactShadow` and the crowd's contact MultiMesh; the n31 rings print as pen strokes and slide
+    `SLIDE_K` further down-light. `material()` is null when the flag is off.
+- `--sky-n39=day|dusk|rain` (default day; NOT switched by `--n39`; `SkyN39`): `LightLayer` takes the `dusk`
+  grade row at build, so lamp props and headlights light (lights.json `grades` lists) and
+  `StreetLampPools` (features/city/view) lays `lamp_pool` lights along the gauntlet's kerbs; `rain` also
+  mounts `RainLayer` above the lights and sets `StreetWear.wet` (more standing water, drop rings).
+
+Dials, all shader uniforms with their meaning beside them: `crack_k`, `patch_k`, `tyre_k`, `oil_k`,
+`puddle_k`, `grit_k`, `grime_k` (street_wear), `period` / `gap_k` / `stroke_k` (contact_hatch), `density` /
+`paper_k` / `ink_k` (rain_ink).
+
 ## The colour doctrine (`palette_tokens.gd`, `data/tables/palette.json`)
 
 Base tokens (`paper` #F2E8D5, `paper_2`, `ink` #1B1517, `ink_2` charcoal, `wash` #6C6161, `steel`) and the

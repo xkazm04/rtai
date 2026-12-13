@@ -54,6 +54,7 @@ static func attach(layer: Node) -> void:
 	s._layer = layer
 	s.z_index = RenderLayers.z(&"actors") - 2 + RigDepthSort.ground_dz()
 	s.process_priority = 100  # after the rigs have posed this frame
+	s.material = ContactHatch.material()  # n39 gfx: pen strokes under --look-n39, else null
 	layer.add_child(s)
 
 
@@ -72,7 +73,8 @@ func _draw() -> void:
 			_fill(figure(Vector2.ZERO, view.cast_dir(), hip * view.cast_k), SHADOW)
 			_place(Vector2.ZERO)
 		elif not rig.dead or STANDS_DYING and stands_dying(rig):  # a body: its own (StreetDeadRest)
-			_contact(feet + view.cast_dir() * hip * CONTACT_SLIDE_HIPS, hip, lift_answer(rig, hip))
+			var slide: float = CONTACT_SLIDE_HIPS * ContactHatch.slide_k()
+			_contact(feet + view.cast_dir() * hip * slide, hip, lift_answer(rig, hip))
 
 
 ## The soft ink ellipse under a standing body (hip height `hip`) at `at`; `k`: lift_answer.

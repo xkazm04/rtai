@@ -35,6 +35,7 @@ var _pool: LightPool = null
 var _last_tick: int = -1
 ## A light was added, moved or removed since the last write.
 var _dirty: bool = true
+var _rain: RainLayer = null
 
 
 func _init() -> void:
@@ -66,6 +67,9 @@ func _init() -> void:
 	_mat.shader = load(SHADER)
 	_node.material = _mat
 	add_child(_node)
+	_rain = RainLayer.mount(self)  # n39 gfx --sky-n39: null unless it rains
+	if SkyN39.id() != SkyN39.DAY:
+		set_grade(SkyN39.grade_of(SkyN39.id()))
 
 
 ## The grade by id (`day`, `night`); unknown ids grade as day. An identity grade (paper_level 1,
@@ -138,6 +142,8 @@ func step(tick: int, world_px: Vector2) -> void:
 	var t0: int = Time.get_ticks_usec()
 	_node.transform = get_viewport().get_canvas_transform() if is_inside_tree() else Transform2D()
 	_mat.set_shader_parameter(&"world_px", world_px)
+	if _rain != null:
+		_rain.step(tick, world_px)
 	if tick != _last_tick or _dirty:
 		active = _pool.write(_mm, kinds, tick)
 		_last_tick = tick

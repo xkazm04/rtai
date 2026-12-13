@@ -209,10 +209,7 @@ func _build_layers() -> void:
 	_look_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_look_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	look.add_child(_look_rect)
-	for row: Dictionary in LookProfiles.shared().overlays:
-		var o: LookOverlay = LookOverlay.create(row)
-		_overlays.append(o)
-		look.add_child(o)
+	_overlays = LookOverlay.mount_all(look)
 	add_child(look)
 	var actors: CanvasLayer = CanvasLayer.new()
 	_actors = actors
