@@ -316,3 +316,77 @@ See `frames.json` (best first, round 3 item marked). The first six:
   longer does).
 - Put `floor.mjs --run` in the evidence runner once the tooling lane agrees to a windowed step.
 - A `counter_tick` from unify, then delete `BossHurtMark`'s watcher.
+
+## Round 4 (verdict)
+
+The owner's calls for this lane were all "keep" (the crown knocked off, the throw distance,
+the cover-up, the lowrider hop, King's own chain swat): none of them changed. Render only, behind
+`--boss-poses` / `--n39=on`; every take filmed with the poses on ran tick for tick like the same
+take with them off. Nobody has played this by hand: the reads below are from bot takes and the
+outline meter.
+
+**1. Torque's reel (unify's longer state, keyed today).** Three generated rows on his acts sheet
+(gtai-art/n39-bossart-r4-torque, edited from his own recovery cells, all kept at first try):
+two beats of a reel (back on one leg with one gun up and one low behind; sagging low and
+knock-kneed with his guns dangling) and a plain parry's stumble (a half step back, both guns
+swung aside, the chest open). `TorqueActs.hurt_act`: the counter's fold 24 ticks, a perfect
+parry's recoil 12, then the reel's beats (9 ticks each) for as long as the duel holds him open
+(`BossHurt.opened_age`, from `BossDuelState.opened`), and the stumble on a plain parry
+(`BossHurt.turned_age`, from `BossDuelState.parried_age`). Keyed on the state, not a length, so
+unify's longer reel shows to its end (tested at 4 x 0.6 s). Found in the probe and fixed: the
+counter's cell ran 42 ticks whatever the fight did, so it stood over the first 6-8 ticks of his
+next tell (twice in one take); no hurt cell stands over a tell or a live blow now. Under
+`--n39=on` the impact lane's star is the small one, and on the held frame his recoil X stands
+clear above it. Before -> after (same ticks): the low cell / an attack cell after the fold ->
+the recoil X, then the reel; the plain parry's low cell -> the stumble.
+
+**2. King on the throne.** The swat slews the car up to 0.6 rad toward broadside on Rivet
+(`KingCarLean.slew`, one hook in `KingBeats.car_dir`), so the gang's blow turns a body the size of
+the car: swat vs idle **0.18 -> 0.30**. The gang leap gets the charge's comet row on the throne
+and sinks the car 20 px on its springs under the crouching gang (it springs up as they go):
+shot vs leap **0.18 -> 0.24** (0.249 at its best tick). King's pairs under 0.25 by best tick: 5
+of 56 (the same shot twice, shot / volley twice at 0.23, shot / leap at 0.249). Floor in
+`floors.json` 0.17 -> 0.20. Filmed: three swats, each a drift from square to a steep diagonal as
+the chains start. The leap did not come up in a take (meter cells only).
+
+**3. Krump's general.** His hurt cells (reel, struck, kneel, cover) wear a 4 px brush-ink rim,
+and his reel holds while the duel keeps him opened (the counter's fold and a broken stance win;
+never over a tell). Filmed at 32 px/m: the small green figure under the flare is now a dark-
+rimmed body thrown back, then folded. Scale left alone (DECISION): a body that grows when hit
+reads as a size change. No broken stance in the take: the kneel's rim is tested, not filmed.
+
+**4. Kronk's head under the HUD bar.** Not reproduced on today's tree: the boss camera (phase
+1) and the owner's desktop arena (no boss camera, the view follows Rivet; phases 1 and 2), 1500
+ticks each, a strip of the screen's top every 30 frames. The head never enters the bar's band;
+the closest is his crane arm's tip at the start of phase 2, about 10 px under it. No code change.
+If it comes back the owners are unify: `features/bosses/boss_cam.gd` (`hold_top`),
+`boss_body.json` (`drawn_h_m` 8), `kronk_tuning.gd` (`headroom_m` 6.5).
+
+Landed: ff14fcba0 (Torque's rows and reel, the slew and the sink, the general's rim and hold,
+tests, provenance), ad31ef185 (films, King's floor, Kronk checked), and the close commit.
+Images: 3 of 8 (provenance lines in `steam/ai-provenance/2026-12.jsonl`).
+
+Shared edits (round 4): `docs/decisions.md` (three lines), `steam/ai-provenance/2026-12.jsonl`
+(three lines), `tools/bossart/floors.json`. Every code file touched is a boss view file or this
+lane's own (`king_beats.gd`, `king_car_lean.gd`, `king_blow_poses.gd`, `krump_general.gd`,
+`krump_body_view.gd` one line, `torque_acts.gd`, `poses/boss_hurt.gd`); no fight logic.
+
+Still weak, honestly ranked:
+1. **King on the throne** is still the weakest by outline (four pairs at 0.23-0.25), but no
+   longer by much; its tells now all have a body bigger than King's.
+2. **Torque and the general in a clinch.** The art is right; at Rivet's size they stand behind
+   Rivet in most contact frames (the camera looks down Rivet's back), so a good part of each
+   reel is hidden. The general's rim helps him; Torque has none (a rim on his sprite card
+   would need a shader; not built).
+3. The general's kneel and the leap's comet are seen only in tests and meter cells.
+
+Close (round 4, under the governor env): `node tools/lint/lint.mjs` all 23 checks pass (the
+commit hook's full run on ad31ef185); `run_unit.mjs --changed=int-n39` 190 passed, 0 failed,
+0 skipped; `run_scenarios.mjs --changed=int-n39` 71 of 71 passed. No digest moved (render only;
+flags off nothing changes). No debt line added (the round-4 car test is its own file).
+
+Takes (`gtai-masters/n39/bossart/`, top of `frames.json`):
+`r4_torque_reel_and_stumble_poses_off_LEFT_on_RIGHT_n39_on_48ppm_third_speed.mp4`,
+`r4_king_throne_swat_slews_the_car_broadside_poses_off_LEFT_on_RIGHT_half_speed.mp4`,
+`r4_krump_general_reel_and_struck_inked_poses_off_LEFT_on_RIGHT_game_zoom_third_speed.mp4`, and
+four stills.

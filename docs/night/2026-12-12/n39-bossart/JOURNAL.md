@@ -556,3 +556,9 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   Krump's suit standing at the top wall. No code change. If it comes back, the owners are
   unify (`features/bosses/boss_cam.gd`, `boss_body.json`'s `drawn_h_m`, `kronk_tuning.gd`'s
   `headroom_m`); this lane draws inside the height those give.
+
+## Close (r4)
+
+- Lint 23 of 23 (commit hook, full); `run_unit --changed=int-n39` 190 passed, 0 failed;
+  `run_scenarios --changed=int-n39` 71 of 71. REPORT.md has a `## Round 4` section; round-4
+  takes at the top of `frames.json`. Scratch takes in `build/n39/r4/` deleted; nothing running.
