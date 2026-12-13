@@ -33,6 +33,7 @@ Run these from the root of your worktree. Exit codes are shared: `0` pass, `1` f
 | check every lane left a REPORT and a complete frames.json, and get them on one page | `node tools/night/night.mjs collect --night=<n> --out=<file.md>` |
 | know everything the night's merge will hit, before the merge window | `node tools/night/night.mjs rehearse --night=<n> --lanes=<a,b,c>` |
 | do the night's merge (lint per lane, gates once, debt fold) and clean up after | `node tools/night/night.mjs merge --night=<n> --lanes=<a,b,c>`, `... clean --night=<n>` |
+| close a round in one line: wait for the lanes, merge, gates, debt, smoke, page; stop at the first red with `--resume` | `node tools/night/night.mjs close --night=<n> --since=<hh:mm> [--dry-run]` |
 | know whether every mode still runs with the night's switch off and on (errors, crashes, slow frames, the lane that owns the line) | `node tools/night/smoke.mjs [--windowed] [--rev=<ref>] --report=<file.md>` |
 | build the owner's morning page from the lanes' reports and masters | `node tools/night/page.mjs --night=<n> --out=<dir>`, edit `<dir>/lanes.json`, `... --from=<dir>/lanes.json --out=<dir>` |
 | do the morning merge | `node tools/merge/morning.mjs --worktree=<integration> --lanes=<a,b> --date=<yyyy-mm-dd>` |
@@ -377,6 +378,16 @@ because git does not compare it, and is exported with its index bytes (so a film
 `.gitattributes` apply (LF here). **Refuses** to pretend: if git cannot list the drift or the export fails, it
 lints the working tree and says `linting the WORKING TREE, which is not exactly what you commit`. It
 removes only a `gtai-precommit-*` dir directly in the temp dir.
+**The hook keeps that export** (n39 round 4, `tools/gate/kept_export.mjs`): `%TEMP%/gtai-hookkeep-<id>/tree`,
+one per worktree, brought up to date at each commit instead of written anew: a file stays only when its blob
+id is the index's and its size and mtime are what the last sync left (so an edit in the export, or in place
+through a linked binary, is rewritten), anything the index does not hold goes (a removed path, what a check or
+tool test wrote), the rest is written as the fresh export writes it. On this tree (14.3 k files, the machine
+at 65 %): fresh 6.1 s, kept 0.7-1.1 s. The line says `kept: N file(s) brought up to date, M removed`. A sync
+that did not finish leaves no manifest (the next starts over); a second commit of the same worktree while one
+lints finds the lock and takes a fresh export; the Temp sweep removes a kept export unused for 6 h.
+`GTAI_HOOK_EXPORT=fresh` turns it off. The tests compare it byte for byte with a fresh export after every
+kind of change (`kept_export.test.mjs`).
 
 **A commit wholly under `project/` lints its own `.gd` files** (n15; `tools/lint/scope.mjs`, `lint.mjs
 --scope=<file>`). The hook hands lint the staged list; when every non-inert staged path is under
@@ -758,7 +769,7 @@ Use `node tools/film/ghost_films.mjs --all --look=spectral --out=build/ghosts --
 ## The night run: `tools/night/`, `tools/native/`, the Temp sweep (n39)
 
 A night is a name (`n40`): lanes are the worktrees on `<night>-<lane>` branches, the integration worktree
-is the one on `int-<night>`. Eight commands replace the director's hand work; each ends with one verdict
+is the one on `int-<night>`. Nine commands replace the director's hand work; each ends with one verdict
 line, changes nothing under `--dry-run` (clean: without `--apply`), and never touches `main`.
 
 ```
@@ -768,6 +779,7 @@ node tools/night/night.mjs collect --night=n40 [--masters=<dir>] [--out=<file.md
 node tools/night/night.mjs rehearse --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--keep]   # the merge, on a throwaway worktree
 node tools/night/night.mjs merge  --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--steps=...] [--debt-reason="<why>"] [--dry-run] [--resume]
 node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
+node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,unify,gfx] [--wait=240] [--smoke=headless|both|soak|all|off] [--page=<dir>] [--resume] [--dry-run]
 ```
 
 - **setup** keeps a lane that exists (fast-forwarding a clean one with no commits), re-points its folder or a
@@ -798,6 +810,18 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
   tool-test input, so they were 3 min after every lane), and a lint whose only red check is the debt ratchet
   does not stop the merge: each lane accepted its own debt, the merged sums are for the debt step to fold
   once (`--debt-reason`). The integration worktree gets this worktree's gdformat/gdlint pass cache.
+- **close** is the director's whole after-round in one line: `wait` (`status --since`: every lane's REPORT
+  committed since the round began and its tree clean; not yet: it stops and names them, or `--wait=<min>`
+  looks again every `--poll` minutes), `merge` (the command above, all its steps: lint per merge, DLLs, the
+  gates once, the debt fold), `smoke --tree=<int>` (`--smoke`: headless by default) and `page --night`
+  (`--page=<dir>`, else `<int>/build/night-close/page`). It stops at the first conflict or red step with the
+  files or failures named and prints the same line with `--resume`: green steps are skipped and a merge that
+  stopped resumes from its own record. `<int>/build/night-close/close.md` has each step's verdict line, time
+  and log. `--dry-run` reads the lanes' state, runs `merge --dry-run` and prints the smoke and page commands.
+  `--lanes` sets the merge order and leaves a lane that will not finish out of both the wait and the merge.
+  `--section="Round 4"` makes the page a later round's: `page --section="Round 4" --since=<the same time>` reads
+  only that section of each REPORT and leaves out takes filmed before the round (`page.mjs` takes both, and
+  `--base=<ref>` to count a lane's commits from the round's base).
   Without `--lanes` it takes every lane of the night, tooling first; a lane is found by its branch, whatever
   its folder is called (`n38-krump` on `n39-squad`), and the command runs from any worktree of the repo, the
   integration worktree included. `--dry-run` prints the order, the command(s) each step would run (with

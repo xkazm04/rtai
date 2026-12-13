@@ -7,7 +7,8 @@
 // alone made about 40 journal commits a night).
 //   node tools/gate/precommit.mjs        (from .githooks/pre-commit)
 // When the tree differs from the index on a path lint could read, lint runs on an export of the
-// index instead (tools/gate/staged_tree.mjs), so it judges the commit and not your unstaged edits.
+// index instead (tools/gate/staged_tree.mjs), so it judges the commit and not your unstaged edits. The hook keeps
+// that export between commits and brings it up to date (tools/gate/kept_export.mjs: about 1 s instead of 3 to 8).
 // Lint gets the staged list (--scope): a commit wholly under project/ lints its own .gd files and
 // skips the tool tests unless it stages a file they read (tools/lint/scope.mjs); the gates lint all.
 // Every commit (inert ones too: docs/decisions.md stops the morning merge as well) first asks
@@ -21,6 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { isInert } from '../evidence/scope.mjs';
 import { ROOT } from '../lib/repo.mjs';
 import { withoutGitEnv } from '../lint/lint.mjs';
+import { hookExporter } from './kept_export.mjs';
 import { changedLinks, discardExport, driftPaths, exportIndex, sample } from './staged_tree.mjs';
 import { lines as clashLines, newClashes } from '../merge/clash.mjs';
 
@@ -62,11 +64,13 @@ export function lintTarget(cwd, { git = spawnSync, exporter = exportIndex, remov
   for (let i = 0; drift && i < 2; i++) {
     try {
       // The drift is passed on: the export need not ask git for it a second time (0.5 s).
-      const { dir, count, linked } = exporter(cwd, git, undefined, drift);
+      const x = exporter(cwd, git, undefined, drift);
       const again = tries.length ? ` (export retried after: ${tries[0]})` : '';
-      const line = `pre-commit: ${drift.length} path(s) in your tree differ from what you commit (${sample(drift)}): linting the staged snapshot (${count} files) in ${dir}${again}`;
-      // An unchanged binary is a hard link to the tree's file: `written` names any that lint wrote through.
-      return { dir, line, cleanup: () => remover(dir), written: () => changedLinks(cwd, linked) };
+      const kept = x.release ? `, kept: ${x.full ? 'written in full' : `${x.synced} file(s) brought up to date, ${x.removed} removed`}` : '';
+      const line = `pre-commit: ${drift.length} path(s) in your tree differ from what you commit (${sample(drift)}): linting the staged snapshot (${x.count} files${kept}) in ${x.dir}${again}`;
+      // An unchanged binary is a hard link to the tree's file: `written` names any that lint wrote through. A kept
+      // export (kept_export.mjs) is not removed after: its lock is released.
+      return { dir: x.dir, line, cleanup: () => (x.release ? x.release() : remover(x.dir)), written: () => changedLinks(x.root ?? cwd, x.linked) };
     } catch (e) { tries.push(e.message); }
   }
   const unstaged = drift ? `; it reads your unstaged ${sample(drift)}: a failure there is not in the commit` : '';
@@ -125,5 +129,6 @@ export function main({ cwd = ROOT, git = spawnSync, lint = spawnSync, err = cons
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exit(main());
+  // The hook (and only the hook) keeps its export of the index between commits; GTAI_HOOK_EXPORT=fresh turns it off.
+  process.exit(main({ exporter: hookExporter({ fresh: exportIndex, note: console.error }) }));
 }

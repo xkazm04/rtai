@@ -592,3 +592,77 @@ were cut off with the session at about 04:50.
 - Page draft refreshed after the final report (no re-encode): 10 cards, 53 calls, 21 clips, 6 stills, 27.3 MB.
 - Temp: my smoke snapshot reaped by the snapshot tool's own reaper; no rehearsal worktree or branch left; nothing
   of mine running. Masters `49`-`51` added, `frames.json` best first (the final smoke on top).
+
+# Round 4 (verdict)
+
+Opus 5.5, fresh session, started 18:10 on `79fecb14a`. Approved for this lane: the bench window moves the next
+time its baseline is re-measured (not now); `BotHand` wiring is the game lanes' (unify, foes, squad, vehicles):
+answer through its README, do not edit their bots. Round 4 items, in order:
+1. `night close --night=n39 --since=<hh:mm>`: wait for the lanes, merge in order (tables row by row), lint per
+   merge, the gates once, the debt fold, the smoke, the page; stops at the first conflict or red step with the
+   files named and a `--resume`; `--dry-run` everywhere; tested on throwaway repos.
+2. When the nine game lanes have closed round 4 (`status --since=18:10`): `rehearse` on all ten heads ->
+   `gtai-n39/reports/rehearse-r4.md`; the smoke on the rehearsed tree -> `smoke-r4.md`; the page data into
+   `gtai-n39/page-r4/`. No merge into int-n39.
+3. While waiting: the hook's index export when the tree has unstaged edits.
+
+18:09 `night status --since=18:10`: 0 of 10 finished (every lane just started on 79fecb14a).
+
+## 18:15 - 18:50: item 1, `night close`
+
+- `tools/night/close.mjs` (+ `night.mjs close`): steps `wait` (status --since, in-process; `--wait=<min>` looks
+  again every `--poll` min), `merge` (the real `night merge` in-process: lint per merge, DLLs, gates once, debt),
+  `smoke --tree=<int>` (`--smoke=headless|both|soak|all|off`) and `page --night` as guarded child processes
+  (morning's runner: log, tree-kill timeout). Stops at the first red step: the merge's STOPPED lines (the
+  conflicting files), the smoke's FAIL lines, the page's refusal; last line `close: STOPPED at <step> ... Then:
+  <same line> --resume`. Record `<int>/build/close-state.json`; `--resume` skips green steps and passes
+  `--resume` to a merge that had started. `<out>/close.md` = step, state, seconds, verdict, log.
+  `--dry-run`: the status read, `merge --dry-run` (plan + merge-tree conflicts), the smoke and page lines.
+- 7 tests on throwaway repos (real merges into a real int worktree; lint, gates, smoke, page stubbed), 23 s,
+  slow tier. Dry run on the real night: wait would stop (0 of 10 finished), all ten would merge clean.
+- Lint green (23 checks).
+
+## 18:50 - 19:30: item 3, the hook's export kept between commits
+
+- Measured on this tree (14.3 k wanted files, machine at 65 %): drift 1.0 s, fresh export 6.1 s (+ the detached
+  removal). The idea round 2 left ("a kept export updated by index diff; a stale one would lint the wrong
+  bytes") made safe: `tools/gate/kept_export.mjs`, `%TEMP%/gtai-hookkeep-<id>/tree` per worktree. A file stays
+  only when its blob id is the index's AND size + mtime are what the last sync recorded; everything the index
+  does not hold is removed (what tool tests write into the export); the manifest is deleted at the start of a
+  sync and written at its end (an interrupted sync starts over); a lock (15 min stale) sends a second commit to
+  the fresh export. Only the hook's CLI entry uses it (tests that call `main()` keep the fresh export).
+- Kept sync on the real tree: first 4.6 s (full), then 0.7-1.1 s. First real run showed `synced 1` every time:
+  the gitlink `native/godot-cpp` is checked out as an empty folder, which the walk saw as a folder, not a file.
+  Fixed (a gitlink counts as present when its folder exists, and its folder is never pruned), and the test
+  fixture now has a gitlink.
+- 6 tests (`kept_export.test.mjs`): after a staged edit, an add, a remove, an unstaged edit, a linked binary
+  edited in place in the tree, writes into the export, a staged binary, another GIT_INDEX_FILE, an interrupted
+  sync, the kept export equals a fresh export file for file, byte for byte, folder for folder. 176 gate tests green.
+- Through the real hook (commit 2 of the round, an untracked scratch file beside it): `linting the staged
+  snapshot (14260 files, kept: 5 file(s) brought up to date, 0 removed)`; the fast tool tier then ran inside the
+  kept export and left nothing in it (the next sync: 0 rewritten, 0 removed, 638 ms).
+
+## 19:00 - : prep for item 2, the round-4 page
+
+- `page.mjs --section="Round 4" --since=<time> --base=<ref>`: reads only that section of each REPORT (sub-sections
+  in; a report without it is read whole and the draft line says `NO "Round 4" section`), leaves out takes whose
+  file is older than the round (a lane that filmed nothing new shows none, not round 1's), counts commits from
+  the base. `close --section=...` forwards it with its own `--since`. 1 page test, 1 close assertion.
+
+## 20:45 - 22:55: item 2 as the director changed it
+
+- 20:45 the director had merged all nine game lanes' round 4 into int-n39 (`b48b24aa2`, no conflicts) before
+  unify and vehicles had closed: no rehearsal needed (director). Asked: smoke of int's head, the round-4 page.
+- 20:53 - 22:33 `smoke.mjs --rev=b48b24aa2 --both --soak`: headless 50 PASS, windowed 42 PASS (1 shader-compile
+  frame on arena-gunplay@on). The soak did not finish: the hitch log says `present` waits ~245 ms one frame in
+  three, off and on alike (game work < 1 ms, canary 2.5 ms): the second screen asleep, most likely. A 90 s soak
+  took ~8 min against its 480 s limit; my own 100-min limit cut it at Kronk. Gauntlet 5 waves ok, quest1 and
+  King at frames 5359 / 5338 of 5400 with 0 errors (King reached phase 2; the phase reset after a death shows in
+  the log). `gtai-n39/reports/smoke-r4.md`.
+- Page: `page.mjs --section="Round 4" --since=18:10 --base=79fecb14a` drafted 10 cards; the reader missed inline
+  "Still weak:" lists (bossart, ghosts, rivet) and a "still-weak" heading (vehicles, impact): taught both, plus
+  sub-section titles as the gets and more meta lines (who/when/approved) left out; 1 test. Still, six cards
+  opened with preamble: I rewrote verdict + gets of eight cards by hand from their round-4 sections (marked
+  `sources.edited`). Media build: 15 clips, 10 stills, 38.9 MB of 40 (CRF 30), 0 outside requests.
+- Close: `run_unit --changed=79fecb14a`: no unit tests needed (tools only); `run_scenarios --changed`: none reached.
+- Lint at the close: all 23 checks pass.

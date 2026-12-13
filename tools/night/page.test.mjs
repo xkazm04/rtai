@@ -3,12 +3,12 @@
 // Run: node --test tools/night/page.test.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { main, ownCommits, playLines } from './page.mjs';
-import { externalRequests, firstSentence, html, items, kindOf, pickMedia, plain, nextCrf, readReport, sectionOf, sections, sentences, splitCall, startCrf, stillArgs, tableRows, trim, videoArgs } from './page_lib.mjs';
+import { externalRequests, firstSentence, html, items, kindOf, pickMedia, plain, nextCrf, readReport, sectionOf, sections, sectionText, sentences, splitCall, startCrf, stillArgs, tableRows, trim, videoArgs } from './page_lib.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const write = (root, rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
@@ -307,4 +307,42 @@ test('playLines: the play page\'s lines for the tree, the night switched on by i
     assert.ok(lines.some((l) => /res:\/\/dev\/arena\/arena\.tscn -- --boss=king .*--n9=on$/.test(l)), lines.join('\n'));
     assert.ok(lines.every((l) => l.startsWith('#') || l.includes('--position 0,1440')));
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a later round\'s page: --section reads only that section of each report, --since leaves out older takes, --base counts from it', async (t) => {
+  const n = night(t);
+  const r4 = `${REPORT}\n## Round 4\n\nThe parry now lands on every boss. The reel holds one beat longer.\n\n### Still weak\n\n- The King's reel is long.\n\n### Calls for the owner\n\n1. Keep the beat? Recommendation: keep it.\n\n## Round 1 notes\n\n- old stuff\n`;
+  write(n.a, 'docs/night/2026-01-01/n9-impact/REPORT.md', r4);
+  git(n.a, 'add', '.'); git(n.a, 'commit', '-q', '-m', 'n9(impact): round 4 report');
+  const old = (Date.now() - 3 * 3600000) / 1000;
+  for (const f of ['parry.mp4', 'table.txt']) utimesSync(join(n.masters, 'impact', f), old, old);
+  const out = join(n.dir, 'page-r4');
+  const log = say();
+  const tools = { run: fakeFfmpeg([]), probe: () => 10, wait: async () => {} };
+  const since = new Date(Date.now() - 3600000).toISOString();
+  assert.equal(await main(['--night=n9', `--out=${out}`, `--masters=${n.masters}`, '--section=Round 4', `--since=${since}`, '--base=n9-impact~1'], { ...log, here: n.root, tools, howToPlay: () => [] }), 0, log.lines.join('\n'));
+  const [impact, squad] = JSON.parse(readFileSync(join(out, 'lanes.json'), 'utf8')).lanes;
+  assert.deepEqual(impact.got, ['The parry now lands on every boss.', 'The reel holds one beat longer.']);
+  assert.deepEqual(impact.weak, ['The King\'s reel is long.']);
+  assert.deepEqual(impact.calls, [['Keep the beat?', 'Keep it.']]);
+  assert.equal(impact.sources.section, '"Round 4" only');
+  assert.deepEqual(impact.media.map((m) => m.src.split('/').pop()), ['stills.png', 'fourth.mp4'], 'the takes older than --since are left out');
+  assert.equal(impact.sources.media, '2 take(s) older than --since left out');
+  assert.equal(impact.commits, 1, 'counted from --base');
+  assert.ok(log.lines.some((l) => /^page: draft impact +\["Round 4" only\] verdict/.test(l)), log.lines.join('\n'));
+  assert.equal(squad.sources.report, 'NO REPORT.md in this lane\'s worktree');
+  assert.equal(sectionText('# R\n## Round 4 (verdict)\ntext\n### Sub\nmore\n## Next\nno', /^Round 4\b/), '# Round 4 (verdict)\ntext\n### Sub\nmore');
+  assert.equal(sectionText('# R\n## Round 3\n', /^Round 4\b/), null);
+  assert.equal(await main(['--night=n9', `--out=${out}`, '--since=later'], { ...say(), here: n.root, tools }), 2);
+});
+
+test('readReport on round sections: an inline "Still weak:" list, a "still-weak" heading, sub-section titles as the gets, meta lines left out', () => {
+  const inline = readReport('# Round 4 (verdict)\n\nFresh session on `int-n39`. The owner approved every call. The parry lands on every boss now. The reel reads.\n\n**1. A thing.** Text.\n\n**Still weak:**\n- The King is slow.\n- The rim is thin.\n\n**Takes:** none\n');
+  assert.deepEqual(inline.weak, ['The King is slow.', 'The rim is thin.']);
+  assert.equal(inline.sources.weak, 'the "Still weak" list in the text');
+  const opening = readReport('# Round 4\n\nFresh session on `int-n39`. The owner approved every call. The parry lands on every boss now. The reel reads at play speed.\n');
+  assert.deepEqual(opening.got, ['The parry lands on every boss now.', 'The reel reads at play speed.'], 'who wrote it and the approvals are not what the player gets');
+  const subs = readReport('# Round 4 (the verdict)\n\n### Approved action 1: a pinned car is a fight on foot\n\ntext\n\n### Approved action 2: the traffic thins\n\ntext\n\n### The still-weak list\n\n- A box that holds.\n\n### See it\n\nx\n');
+  assert.deepEqual(subs.got, ['Approved action 1: a pinned car is a fight on foot', 'Approved action 2: the traffic thins']);
+  assert.deepEqual(subs.weak, ['A box that holds.']);
 });

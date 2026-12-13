@@ -1,4 +1,4 @@
-# n39 tooling: report (the whole night, rounds 1, 2 and 3)
+# n39 tooling: report (the whole night, rounds 1 to 4)
 
 Lane `n39-tooling`, worktree `C:\Users\kazda\kiro\gtai-wt\n39-tooling`. Tooling, no game flag. In `project/`:
 two dev helpers, one library nothing calls yet (`BotHand`) with a data table nothing reads, a one-word fix in
@@ -9,6 +9,71 @@ Nobody played anything by hand tonight; where a judgement here is about the game
 with every lane on (the smoke), what does the owner look at in the morning (the page), and does ten lanes' merge
 go through without a person (the merge). Round 1 made the night commands; round 2 made the smoke, the page and the
 resumable merge, and made the inner loop cheaper; round 3 ran the final smoke and fixed what the end of the night showed.
+
+## Round 4 (Opus 5.5, the verdict)
+
+Approved for this lane: move the bench window "the next time its baseline is re-measured" (not now: untouched);
+`BotHand` wiring is the game lanes' (unify, foes, squad and vehicles all put a bot on it this round; nobody asked a
+question its README did not answer, so the README is unchanged).
+
+| item | state | evidence |
+|---|---|---|
+| 1. the night as one command | **done**: `night close` | `tools/night/close.mjs`, 7 tests on throwaway repos; masters `52` |
+| 2. rehearse, smoke, page after the lanes | rehearse **not needed** (the director merged all nine with no conflicts before the lanes had all closed); smoke **done** (headless + windowed PASS, soak cut by the display); page **done** | `gtai-n39/reports/smoke-r4.md`, `gtai-n39/page-r4/` |
+| 3. the hook's export beside unstaged edits | **done**: kept between commits, 6.1 s -> about 1 s | `tools/gate/kept_export.mjs`, 6 tests |
+
+**1. `night close`.** `node tools/night/night.mjs close --night=n39 --since=18:10` runs the director's after-round:
+`wait` (`status --since`: every lane's REPORT committed since then and its tree clean; not yet: it stops and names
+each lane and why, or `--wait=<min>` looks again every `--poll` minutes), `merge` (the existing `night merge`, all
+its steps: lanes in order with tables merged row by row, a lint per merge, DLLs, the tool tests + unit + scenario
+gates once, the debt fold), `smoke --tree=<int>` (`--smoke=headless|both|soak|all|off`) and `page`. It stops at the
+first conflict or red step with the files or failures named and prints the same line with `--resume`: green steps
+are skipped and a merge that stopped resumes from its own record. `<int>/build/night-close/close.md` lists each
+step's verdict, time and log. `--dry-run` reads the lanes, runs `merge --dry-run` (every command and the conflicts
+git sees) and prints the smoke and page lines; on the real night at 18:20 it said: wait would stop (0 of 10
+finished), all ten would merge clean. Tests: real merges into a real integration worktree on throwaway repos
+(lint, gates, smoke and page stubbed): all green, a lane not finished, `--wait` until it is, `--lanes` leaving one
+out, a conflict and `--resume` after the fix (no lane merged twice), a red smoke and `--resume` (only smoke and
+page again), an edited page, the dry run changing nothing, bad input. Not run on the real night: the director
+merged round 4 by hand while the last two lanes were closing.
+
+**3. The hook's kept export.** A commit made beside unstaged edits lints an export of the index. That was a fresh
+14.3 k-file export for every such commit: 6.1 s on this tree with the machine at 65 % (3.2 s idle). Now
+`%TEMP%/gtai-hookkeep-<id>/tree` is kept per worktree and brought up to date: a file stays only when its blob id
+is the index's and its size and mtime are what the last sync recorded; anything the index does not hold is
+removed (what a check or tool test wrote into it); the manifest is deleted at the start of a sync and written at
+its end, so an interrupted sync starts over; a lock sends a second commit of the same worktree to the fresh
+export. Measured: first sync 4.6 s, then **0.6-1.1 s**. Through the real hook: `linting the staged snapshot (14260
+files, kept: 5 file(s) brought up to date, 0 removed)`; the fast tool tier ran inside it and left nothing there.
+The first real run rewrote one entry every time: the gitlink `native/godot-cpp` (an empty folder, which the walk
+read as a folder). Fixed, and the test fixture has a gitlink now. Tests compare the kept export with a fresh
+one file for file, byte for byte and folder for folder after a staged edit, an add, a remove, an unstaged edit, a
+linked binary edited in place, writes into the export, a staged binary, another `GIT_INDEX_FILE` and an
+interrupted sync. Only the hook's own entry uses it; `GTAI_HOOK_EXPORT=fresh` turns it off; the Temp sweep
+removes one unused for 6 h.
+
+**2. Smoke of int-n39 at `b48b24aa2`** (all nine game lanes' round 4): headless 50 runs **PASS**, windowed 42 runs
+**PASS**: no script error, crash, refused flag or error line only the night prints; the night adds about 0.3 to
+1 ms of CPU a frame. The soak did **not** finish: every windowed frame waited about 245 ms in present one frame in
+three (game work under 1 ms), off and on alike, most likely the second screen asleep at night, so a 90 s soak
+needed 8 minutes. Gauntlet 5 waves ok; quest 1 and the King timed out at frames 5359 and 5338 of 5400 with 0
+errors (the King reached phase 2, and unify's "a death gives back the phase" shows in the log); Kronk was cut by
+my own 100-min limit; five not reached. The command to finish it is in `smoke-r4.md`.
+
+**The round-4 page** (`gtai-n39/page-r4/`, not published): 10 cards, 9 calls, 15 clips and 10 stills, 38.9 MB of
+40, 0 outside requests. Built by `page.mjs` with three new options: `--section="Round 4"` (each REPORT's round-4
+section only), `--since=18:10` (takes filmed before the round are left out: 310 older ones were), `--base=79fecb14a`
+(commits this round). The reader now also takes an inline "Still weak:" list, a "still-weak" heading, and a
+section's sub-section titles. Its first draft still read meta sentences as "what the player gets" for six lanes,
+so I rewrote the verdict and gets of eight cards by hand from their round-4 sections (marked in `sources.edited`);
+the lanes' own text is in the weak lists and the calls.
+
+**Still weak.** `night close` has not run a real night end to end. The soak of round 4 is three fights of eight.
+The page reader cannot tell a lane's news from its preamble when a report opens with who and when; the cards
+need a person (or a fixed heading the lanes are told to write). `night.test.mjs` is still 47 s.
+
+Gates at the close: see the last journal lines. No file a replay hashes changed on this branch; no digest moved.
+Shared edits this round: none outside `tools/`, `AGENTS.md` (the command table) and this lane's docs.
 
 ## Round 3 (Opus 5.5, finish)
 

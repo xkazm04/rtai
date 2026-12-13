@@ -100,7 +100,7 @@ export function changedLinks(cwd, linked = []) {
 export const PARALLEL = ['-c', 'checkout.workers=4', '-c', 'checkout.thresholdForParallelism=100'];
 
 /** `git checkout-index` of `paths` into `dir`; throws with git's first stderr line. */
-function checkout(git, cwd, dir, paths, env) {
+export function checkout(git, cwd, dir, paths, env) {
   if (!paths.length) return;
   const prefix = `${dir.split('\\').join('/')}/`;
   let r;

@@ -3,6 +3,7 @@
 // folders): one self-contained page with a card per lane (media, a one-line verdict, what the player gets, what
 // is still weak, the calls with a recommendation to tick) and a copy-verdict button.
 //   node tools/night/page.mjs --night=n39 --out=<dir> [--masters=<dir>] [--max=3] [--cap-mb=40] [--title="..."] [--no-media] [--fresh]
+//     [--section="Round 4"] [--since=<HH:MM|ISO>] [--base=<ref>]
 //   node tools/night/page.mjs --from=<dir>/lanes.json --out=<dir> [--cap-mb=40] [--no-media]
 // First run: reads every lane's REPORT.md in its worktree (docs/night/<date>/<branch>/REPORT.md: "Calls for the
 // owner", how it plays now, what is still weak; verbatim but trimmed) and its masters folder
@@ -11,6 +12,9 @@
 //   <out>/index.html   the page,
 //   <out>/v/           at most --max media a lane: clips inside 1280x720, H.264, 30 fps, no audio, 30 s at most,
 //                      with a poster jpg; stills as jpg; a .txt take as a table in the page.
+// A later round's page: --section="Round 4" reads only that section of each REPORT (its sub-sections included; a
+// report without one is read whole and its card says so), --since=<time> leaves out takes whose file is older (a
+// lane that filmed nothing new shows none rather than last round's), --base=<ref> counts the lane's commits from it.
 // Second run: --from=<dir>/lanes.json builds the page from the edited file; a medium that is already encoded
 // from the same source is not encoded again, so a pass on the wording takes seconds.
 // A first run never writes over a lanes.json somebody edited: it stops and says so (--fresh drafts again and
@@ -30,10 +34,11 @@ import { readStatus } from '../lib/mem_budget.mjs';
 import { eachValues, launchLine, playExe, registry, tonight } from '../play/play.mjs';
 import { laneLeft } from './collect.mjs';
 import { git, nightTrees, parseFlags } from './lib.mjs';
-import { externalRequests, html, nextCrf, pickMedia, posterArgs, readReport, startCrf, stillArgs, videoArgs } from './page_lib.mjs';
+import { externalRequests, html, nextCrf, pickMedia, posterArgs, readReport, sectionText, startCrf, stillArgs, videoArgs } from './page_lib.mjs';
+import { sinceMs } from './status.mjs';
 
-const USAGE = 'usage: node tools/night/page.mjs (--night=<name> | --from=<lanes.json>) --out=<dir> [--masters=<dir>] [--max=3] [--cap-mb=40] [--title="..."] [--no-media] [--fresh]';
-const SPEC = { night: 'value', out: 'value', from: 'value', masters: 'value', max: 'value', 'cap-mb': 'value', title: 'value', 'no-media': 'switch', fresh: 'switch' };
+const USAGE = 'usage: node tools/night/page.mjs (--night=<name> | --from=<lanes.json>) --out=<dir> [--masters=<dir>] [--max=3] [--cap-mb=40] [--title="..."] [--section="Round 4"] [--since=<HH:MM|ISO>] [--base=<ref>] [--no-media] [--fresh]';
+const SPEC = { night: 'value', out: 'value', from: 'value', masters: 'value', max: 'value', 'cap-mb': 'value', title: 'value', section: 'value', since: 'value', base: 'value', 'no-media': 'switch', fresh: 'switch' };
 const sha = (text) => createHash('sha1').update(text).digest('hex');
 const NOTE = 'The morning page as data (tools/night/page.mjs). Edit anything here, then: node tools/night/page.mjs --from=<this file> --out=<its folder>. '
   + 'lanes[] is the order of the cards; media[] the order of the tabs (src: a file in the lane\'s masters folder, type video|img|text). '
@@ -80,19 +85,26 @@ export function ownCommits(tree, base, w, night, run = git) {
 }
 
 /** The page data from the lanes' reports and masters. */
-export function gather({ night, here, mastersRoot, max, title, run = git }) {
+export function gather({ night, here, mastersRoot, max, title, section = null, since = null, base = null, run = git }) {
   const trees = nightTrees(here, night, run);
   if (!trees.lanes.length) return { error: `no worktree is on a ${night}-* branch (git worktree list)` };
   const fork = trees.lanes.length > 1 ? run(here, ['merge-base', '--octopus', ...trees.lanes.map((w) => w.branch)]).stdout : '';
   // Where the night began: where its integration branch left main (the lanes may stand on the merge by now).
-  const start = run(here, ['merge-base', 'main', `int-${night}`]).stdout.trim() || fork || 'main';
+  const start = base ?? (run(here, ['merge-base', 'main', `int-${night}`]).stdout.trim() || fork || 'main');
+  const escaped = section ? new RegExp(`^${section.replace(/[.*+?^${}()|[\]\\]/g, (c) => `\\${c}`)}\\b`, 'i') : null;
   const root = resolve(mastersRoot ?? join(dirname(trees.all[0].path), 'gtai-masters', night));
   const order = [...trees.lanes].sort((a, b) => (a.lane === 'tooling') - (b.lane === 'tooling') || a.lane.localeCompare(b.lane));
   const lanes = order.map((w) => {
     const left = laneLeft(w, fork || 'main', root, run);
-    const text = left.report ? readReport(readFileSync(left.report, 'utf8')) : { title: '', verdict: '', got: [], weak: [], calls: [], sources: { report: 'NO REPORT.md in this lane\'s worktree' } };
+    const md = left.report ? readFileSync(left.report, 'utf8') : null;
+    const part = md && escaped ? sectionText(md, escaped) : null;
+    const text = md ? readReport(part ?? md) : { title: '', verdict: '', got: [], weak: [], calls: [], sources: { report: 'NO REPORT.md in this lane\'s worktree' } };
+    if (md && escaped) text.sources.section = part ? `"${section}" only` : `NO "${section}" section: the whole report`;
+    const fresh = (f) => since === null || f.missing || (existsSync(join(left.masters.dir, f.file)) && statSync(join(left.masters.dir, f.file)).mtimeMs >= since);
+    const frames = left.masters.frames.filter(fresh);
+    if (frames.length < left.masters.frames.length) text.sources.media = `${left.masters.frames.length - frames.length} take(s) older than --since left out`;
     const commits = ownCommits(w.path, start, w, night, run);
-    const media = pickMedia(w.lane, left.masters.frames, max).map((m) => ({ ...m, src: join(left.masters.dir, m.src).replace(/\\/g, '/') }));
+    const media = pickMedia(w.lane, frames, max).map((m) => ({ ...m, src: join(left.masters.dir, m.src).replace(/\\/g, '/') }));
     return { id: w.lane, short: w.lane, name: w.lane[0].toUpperCase() + w.lane.slice(1), commits, who: [`\`${w.branch}\``, `${commits} commit(s)`, left.flags.length ? left.flags.map((f) => `\`${f.split(' ')[0]}\``).join(' ') : 'no flag'].join(' · '),
       verdict: text.verdict, got: text.got, weak: text.weak, calls: text.calls,
       report: left.report ? relative(w.path, left.report).replace(/\\/g, '/') : null, media, sources: text.sources, problems: left.problems };
@@ -176,7 +188,9 @@ export async function main(argv, { out = console.log, err = console.error, here 
     if (page.schema !== 'gtai.night-page/1' || !Array.isArray(page.lanes)) { err(`page: ${f.from} is not a gtai.night-page/1 file (written by a first run with --night)`); return 2; }
     for (const m of page.lanes.flatMap((l) => l.media ?? [])) if (m.type !== 'text' && !isAbsolute(m.src ?? '')) { err(`page: ${f.from}: media ${m.id} needs an absolute src (a file in the lane's masters folder)`); return 2; }
   } else {
-    const g = gather({ night: f.night, here, mastersRoot: f.masters, max, title: f.title, run });
+    const since = f.since ? sinceMs(f.since) : null;
+    if (Number.isNaN(since)) { err(`page: --since takes HH:MM or an ISO time, not ${f.since}\n${USAGE}`); return 2; }
+    const g = gather({ night: f.night, here, mastersRoot: f.masters, max, title: f.title, section: f.section ?? null, since, base: f.base ?? null, run });
     if (g.error) { err(`page: ${g.error}\n${USAGE}`); return 2; }
     page = g.page;
     try { page.how_to_play = (howToPlay ?? playLines)(g.int ?? here); } catch (e) { err(`page: note: no "how to play" lines (${e.message.split('\n')[0]})`); }
@@ -208,7 +222,7 @@ export async function main(argv, { out = console.log, err = console.error, here 
   for (const pr of problems) err(`page: ${pr}`);
   for (const l of page.lanes) if (!f.from && l.problems?.length) err(`page: note: ${l.id}: ${l.problems.join('; ')}`);
   // Where a person's pass is needed most: one line a lane with what each part was drafted from.
-  if (!f.from) for (const l of page.lanes) err(`page: draft ${l.id.padEnd(9)} verdict <- ${l.sources?.verdict ?? 'NOTHING'}; gets (${l.got?.length ?? 0}) <- ${l.sources?.got ?? 'NOTHING'}; weak (${l.weak?.length ?? 0}) <- ${l.sources?.weak ?? 'NOTHING'}; ${l.calls?.length ?? 0} call(s); ${l.media?.length ?? 0} media`);
+  if (!f.from) for (const l of page.lanes) err(`page: draft ${l.id.padEnd(9)} ${l.sources?.section ? `[${l.sources.section}] ` : ''}verdict <- ${l.sources?.verdict ?? 'NOTHING'}; gets (${l.got?.length ?? 0}) <- ${l.sources?.got ?? 'NOTHING'}; weak (${l.weak?.length ?? 0}) <- ${l.sources?.weak ?? 'NOTHING'}; ${l.calls?.length ?? 0} call(s); ${l.media?.length ?? 0} media${l.sources?.media ? ` (${l.sources.media})` : ''}`);
   out(`page: ${problems.length ? 'FAIL' : 'OK'}: ${page.night}: ${page.lanes.length} lane card(s), ${page.lanes.reduce((a, l) => a + (l.calls?.length ?? 0), 0)} call(s), `
     + `${f['no-media'] ? 'no media (--no-media)' : `${count('video')} clip(s) and ${count('img')} still(s)`}, ${(bytes / 1048576).toFixed(1)} MB of ${capMb}, ${outside.length} outside request(s)`
     + `${empty.length ? `; no text drafted for: ${empty.join(', ')}` : ''}; ${join(outDir, 'index.html')}`
