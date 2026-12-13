@@ -153,8 +153,8 @@ func _begin(stage: ArenaStage, tick: int) -> void:
 	if stage.follow != null:  # the city block: the city's body holds Rivet where it last saw him
 		stage.follow.focus = _anchor
 		stage.follow.target = _anchor
-	if ghost == &"dent":
-		dent_beat = DentBeat.new()
+	if String(ghost).begins_with("dent"):  # dent, or n39's dent-early / dent-ride (the fuse)
+		dent_beat = DentBeat.new(String(ghost).trim_prefix("dent").trim_prefix("-"))
 		dent_beat.begin(self, stage, _anchor)
 		Log.info("ghosts", "ghost reel: dent beat at tick %d" % tick)
 		return

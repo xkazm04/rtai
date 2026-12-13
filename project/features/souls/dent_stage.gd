@@ -5,9 +5,8 @@ extends RefCounted
 ## (pick_on_line; the teal tether: the car's soul plate shows), and the car drives where he aims
 ## (Steer: GearboxLink.step, turn-limited; the arena's walls stop it). Every fighter the car hits
 ## is struck (car_damage, thrown along its nose). Overload: the car heats over overload_s while
-## seized; once past arm_k it blows on the next impact (a body or a wall), on a melee press (the
-## command) or at full heat: a car-bomb blast of blast_radius_m (blast_damage, weapon dent_blast:
-## the gib kill) and the car is wrecked. Tuning: ghost_attacks.json `dent` + powers.json `gearbox`.
+## seized; past arm_k it blows on the next impact, on a melee press or at full heat (n39:
+## DentFuse): blast_radius_m, blast_damage, weapon dent_blast. ghost_attacks.json `dent`, powers.
 
 const ID: StringName = &"gearbox"
 const GHOST: StringName = &"dent"
@@ -16,6 +15,7 @@ const HOP_CLEAR_M: float = 2.6
 
 var powers: SoulPowers
 var link: GearboxLink
+var fuse: DentFuse = DentFuse.new()
 var attacks: GhostAttacks
 ## The seized car (null = none), its heat 0..1, and the last blast (tick -1 = none, where).
 var car: VehicleBody = null
@@ -94,7 +94,7 @@ func drive(
 		rivet.pos = car.pos  # the bucking-bull ride: Dent sits on the roof it steers
 		rides += 1
 	heat = minf(1.0, heat + SimClock.TICK_DT / maxf(0.1, num(&"overload_s")))
-	var hit: bool = _strike(stage) or wall
+	var hit: bool = fuse.sets_off(self, _strike(stage), wall)
 	if heat >= 1.0 or (heat >= num(&"arm_k") and (hit or melee)):
 		_blast(stage)
 
@@ -191,7 +191,7 @@ func _blast(stage: CollectCallStage) -> void:
 	blast_tick = stage.tick
 	blast_at = car.pos
 	blasts += 1
-	var r: float = num(&"blast_radius_m")
+	var r: float = fuse.blow(self)
 	for h: Fighter in stage.arena.hostiles:
 		var to: Vector2 = h.pos - blast_at
 		if not h.alive() or to.length() > r:

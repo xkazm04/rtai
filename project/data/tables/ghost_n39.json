@@ -19,13 +19,25 @@
     "reach_m": 1.4,
     "stagger_ticks": 45
   },
-  "doc": "Night n39 ghosts (--souls-n39=on, also under --n39=on). kerf_chain: after the drop cut Kerf carries on through the file behind the first victim: up to cuts more live exposed hostiles (no boss) whose body lies within half_m of the line from Kerf wind-up spot through the first victim, at most reach_m past it, nearest first, one every gap_ticks; hold_ticks is the least he stays after each chained cut. dread: a living human (no machine, no boss) breaks into the squad own panic run, away from the soul and without shooting: for flee_ticks when a soul strikes a body within reach_m of him (not the bodies Kerf chain is about to cut), and from react_ticks after an area soul (Tonnage, Ohm) lands with him inside its circle until behold_ticks past its dump (he has to see it first, so only the rim gets clear); flee_m is how far the first goal lies. answer (defence pays the souls): a perfect parry is a round deflected or a blow blocked inside the first window_ticks of a guard raised after at least rearm_ticks down (a held or mashed guard never opens the window); a perfect dodge is a hostile round passing within graze_m of Rivet body, or a blow about to land from within blow_m, during the roll invulnerable ticks (once per roll). At most one perfect defence per gap_ticks is paid: every cooling soul drop comes back refund_ticks sooner, and the soul that struck last (else the selected, else the first owned) answers the attacker (the dodged shooter when known, else the nearest live exposed non-boss hostile within reach_m with a clear line) with its own strike: Kerf one cut, Ohm a bolt on the attacker whose forks only hold the bodies round him (a machine shorts out, a human is held ohm_hold_ticks), Dent his shove and stagger, Tonnage a stamp on every body within ring_m of Rivet (ring_damage, thrown ring_push_m, held ring_stagger_ticks). dent_bowl: a body Dent drop shoves out of the lane hits every live exposed hostile (no boss) whose body is within reach_m of where it lands: damage once per hostile per ram (the kill is Dent kill), and a survivor is knocked push_m on and held stagger_ticks.",
+  "dent_car": {
+    "reach_m": 2.8
+  },
+  "dent_fuse": {
+    "lane_ticks": 50,
+    "max_k": 1.5,
+    "min_k": 0.6
+  },
+  "doc": "Night n39 ghosts (--souls-n39=on, also under --n39=on). kerf_chain: after the drop cut Kerf carries on through the file behind the first victim: up to cuts more live exposed hostiles (no boss) whose body lies within half_m of the line from Kerf wind-up spot through the first victim, at most reach_m past it, nearest first, one every gap_ticks; hold_ticks is the least he stays after each chained cut. dread: a living human (no machine, no boss) breaks into the squad own panic run, away from the soul and without shooting: for flee_ticks when a soul strikes a body within reach_m of him (not the bodies Kerf chain is about to cut), and from react_ticks after an area soul (Tonnage, Ohm) lands with him inside its circle until behold_ticks past its dump (he has to see it first, so only the rim gets clear); flee_m is how far the first goal lies. answer (defence pays the souls): a perfect parry is a round deflected or a blow blocked inside the first window_ticks of a guard raised after at least rearm_ticks down (a held or mashed guard never opens the window); a perfect dodge is a hostile round passing within graze_m of Rivet body, or a blow about to land from within blow_m, during the roll invulnerable ticks (once per roll). At most one perfect defence per gap_ticks is paid: every cooling soul drop comes back refund_ticks sooner, and the soul that struck last (else the selected, else the first owned) answers the attacker (the dodged shooter when known, else the nearest live exposed non-boss hostile within reach_m with a clear line) with its own strike: Kerf one cut, Ohm a bolt on the attacker whose forks only hold the bodies round him (a machine shorts out, a human is held ohm_hold_ticks), Dent his shove and stagger, Tonnage a stamp on every body within ring_m of Rivet (ring_damage, thrown ring_push_m, held ring_stagger_ticks). dent_bowl: a body Dent drop shoves out of the lane hits every live exposed hostile (no boss) whose body is within reach_m of where it lands: damage once per hostile per ram (the kill is Dent kill), and a survivor is knocked push_m on and held stagger_ticks. dent_fuse (round 2, Dent's full form with a seized car): an armed car ploughs through bodies without blowing and goes off on a wall, on the melee command or at full heat; the blast radius is the dent block's blast_radius_m times min_k on the tick the fuse arms (arm_k) growing to max_k at full heat, the damage is unchanged; lane_ticks is how far ahead (60 Hz ticks) the view draws the lane the seized car will drive. ohm_circuit (round 2, Ohm's drop): on the discharge the current also runs along the straight line from Ohm to Rivet and takes every live exposed hostile (no boss) whose body lies within half_m of it and outside the ring, as the ring takes its own (the ohm block's bolt_damage, a machine shorted). tonnage_pin (round 2, Tonnage's drop): a live exposed hostile (no boss) that survives the dump with its centre inside the tonnage block's crush_m of the landing spot is held hold_ticks (the squad's stun) and its attack is ended. duel (round 2, a boss fight): a soul never strikes a boss. When a perfect parry of the boss's own blow is paid (the same gap as on the street), the soul that rode last holds him in the window Rivet has just earned: the boss's recovery clock stands for hold_ticks more inside its punish window, after any hold of the boss's own has run out; wait_ticks is how long the soul waits for that window before it lets go. dent_car (round 2, Dent's one-press drop on a stage with cars): the live car nearest his ram lane with its centre within reach_m of it goes up on the ram tick as his car bomb (the dent block's blast_radius_m and blast_damage at the car, hostiles only; the car is a wreck); one car per ram.",
   "dread": {
     "behold_ticks": 6,
     "flee_m": 4,
     "flee_ticks": 48,
     "reach_m": 3.5,
     "react_ticks": 14
+  },
+  "duel": {
+    "hold_ticks": 24,
+    "wait_ticks": 150
   },
   "kerf_chain": {
     "cuts": 2,
@@ -34,5 +46,11 @@
     "hold_ticks": 22,
     "reach_m": 5
   },
-  "schema": "gtai.ghost_n39/1"
+  "ohm_circuit": {
+    "half_m": 0.9
+  },
+  "schema": "gtai.ghost_n39/1",
+  "tonnage_pin": {
+    "hold_ticks": 90
+  }
 }

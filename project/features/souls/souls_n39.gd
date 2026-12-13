@@ -38,6 +38,14 @@ var answer_ring_damage: float = 0.0
 var answer_ring_push_m: float = 0.0
 var answer_ring_stagger_ticks: int = 0
 var answer_ohm_hold_ticks: int = 0
+var fuse_min_k: float = 1.0
+var fuse_max_k: float = 1.0
+var fuse_lane_ticks: int = 0
+var circuit_half_m: float = 0.0
+var pin_hold_ticks: int = 0
+var duel_hold_ticks: int = 0
+var duel_wait_ticks: int = 0
+var car_reach_m: float = 0.0
 var _errors: Array[String] = []
 
 
@@ -93,6 +101,20 @@ static func _answer(t: DataTable, s: SoulsN39) -> void:
 	s.answer_ring_push_m = t.num(answer, "ring_push_m")
 	s.answer_ring_stagger_ticks = t.integer(answer, "ring_stagger_ticks")
 	s.answer_ohm_hold_ticks = t.integer(answer, "ohm_hold_ticks")
+	_round2(t, s)
+
+
+## Round 2's blocks: Dent's fuse, Ohm's circuit, Tonnage's pin, the hold in a boss duel.
+static func _round2(t: DataTable, s: SoulsN39) -> void:
+	var fuse: Dictionary = t.object(t.raw, "dent_fuse")
+	s.fuse_min_k = t.num(fuse, "min_k")
+	s.fuse_max_k = t.num(fuse, "max_k")
+	s.fuse_lane_ticks = t.integer(fuse, "lane_ticks")
+	s.circuit_half_m = t.num(t.object(t.raw, "ohm_circuit"), "half_m")
+	s.pin_hold_ticks = t.integer(t.object(t.raw, "tonnage_pin"), "hold_ticks")
+	s.duel_hold_ticks = t.integer(t.object(t.raw, "duel"), "hold_ticks")
+	s.duel_wait_ticks = t.integer(t.object(t.raw, "duel"), "wait_ticks")
+	s.car_reach_m = t.num(t.object(t.raw, "dent_car"), "reach_m")
 
 
 func ok() -> bool:

@@ -52,7 +52,7 @@ func _wound(victim: Fighter, weapon: StringName) -> void:
 		_tick = dent.blast_tick
 		_contact_m.clear()
 		_landed_m.clear()
-	var radius: float = dent.num(&"blast_radius_m")
+	var radius: float = dent.fuse.shown_m(dent)
 	var knock: float = dent.num(&"car_knock_m")
 	var travel: Vector2 = victim.pos - dent.blast_at
 	# DentStage applied a radial shove of knock * (1 - distance / radius) before damage.
@@ -130,7 +130,7 @@ func shock(canvas: CanvasItem, c: Vector2, radius: float, age: int) -> void:
 func _draw() -> void:
 	if dent == null:
 		return
-	var r: float = dent.num(&"blast_radius_m") * ppm
+	var r: float = dent.fuse.shown_m(dent) * ppm
 	if dent.car != null:
 		var c: Vector2 = dent.car.pos * ppm
 		if not still and dent.heat > 0.0:

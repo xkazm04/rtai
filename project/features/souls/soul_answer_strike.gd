@@ -66,7 +66,7 @@ func _ohm(
 	var hold: int = SoulsN39.shipped().answer_ohm_hold_ticks
 	var reach: float = attacks.num(OhmStage.GHOST, &"fork_radius_m")
 	var forks: int = int(attacks.num(OhmStage.GHOST, &"forks"))
-	var stuns: int = int(OhmShortCircuit.short_machine(arena, foe, arena.tick))
+	var stuns: int = int(SoulFoes.short(arena, foe, arena.tick))
 	var dir: Vector2 = TonnageDump.push_dir(arena.rivet.pos, foe.pos, arena.rivet.facing)
 	_hit(arena, foe, dir, attacks.num(OhmStage.GHOST, &"bolt_damage"), &"deploy_ohm")
 	for other: Fighter in arena.hostiles:
@@ -77,7 +77,7 @@ func _ohm(
 		if other.pos.distance_to(foe.pos) <= reach:
 			@warning_ignore("return_value_discarded")
 			struck.append(other.pos)
-			if OhmShortCircuit.short_machine(arena, other, arena.tick):
+			if SoulFoes.short(arena, other, arena.tick):
 				stuns += 1
 			else:
 				DentLane.stagger(arena, other, hold)

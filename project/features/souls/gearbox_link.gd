@@ -68,6 +68,11 @@ func linked() -> bool:
 	return car != NONE and not crashed
 
 
+## The point the car was last told to drive to (the aim point while steered).
+func order() -> Vector2:
+	return _order
+
+
 ## True while Rivet steers the car himself (not coasting).
 func steered() -> bool:
 	return linked() and coast_ticks == 0

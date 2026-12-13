@@ -56,7 +56,7 @@ func _process(_delta: float) -> void:
 	):
 		_top_car = DentCarTop.new(self)
 	if _top_car != null:
-		_top_car.sync(stage.cars(), ppm)
+		_top_car.sync(stage.cars(), ppm, dent.fuse.buck(dent, stage.tick, reduced_motion))
 	if _tether != null:
 		_tether.strap.advance(dent.car, stage.tick, dent.link.speed, dent.blast_tick)
 	if _overload != null:
@@ -105,7 +105,7 @@ func _debris(age: int) -> void:
 		return
 	var at: Vector2 = dent.blast_at
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * debris_scale())
-	WeaponFxDebris.draw(self, Vector3(at.x, at.y, dent.num(&"blast_radius_m")), age)
+	WeaponFxDebris.draw(self, Vector3(at.x, at.y, dent.fuse.shown_m(dent)), age)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -117,7 +117,7 @@ func _blast(c: Vector2, k: float) -> void:
 	if _legacy != null:
 		_legacy.blast(self, c, k)
 		return
-	var radius: float = dent.num(&"blast_radius_m") * ppm
+	var radius: float = dent.fuse.shown_m(dent) * ppm
 	_overload.shock(self, c, radius, stage.tick - dent.blast_tick)
 	if reduced_motion:
 		return

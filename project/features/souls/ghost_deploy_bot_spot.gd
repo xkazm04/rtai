@@ -86,7 +86,7 @@ func _score(face: Vector2, spot: Vector2) -> int:
 	for foe: BotView.Hostile in _nearby:
 		match _form:
 			OhmStage.GHOST:
-				if spot.distance_to(foe.pos) > _row.radius_m:
+				if spot.distance_to(foe.pos) > _row.radius_m and not _on_circuit(spot, foe.pos):
 					continue
 			HaulerStage.GHOST:
 				if _row.drops():
@@ -94,6 +94,7 @@ func _score(face: Vector2, spot: Vector2) -> int:
 					var at: Vector2 = r.pos if _row.drop_at == &"rivet" else spot
 					if at.distance_to(foe.pos) > _row.radius_m:
 						continue
+					bodies += _pin_worth(at, foe)
 				elif (
 					(foe.pos - spot).dot(face) < 0.0
 					or (spot + face * _ahead).distance_to(foe.pos) > _radius
@@ -106,14 +107,45 @@ func _score(face: Vector2, spot: Vector2) -> int:
 		bodies += 1
 		machines += int(foe.robot)
 		special = special or _special(foe)
+	bodies += _car_worth(side, spot)
 	if _require_fit and not _fits(bodies, machines, special):
 		return 0
 	return bodies + (10 * machines if _form == OhmStage.GHOST else 0)
 
 
+## n39: the bodies the car on Dent's lane would take when the ram sets it off (DentCarBomb).
+func _car_worth(from: Vector2, spot: Vector2) -> int:
+	if _form != DentStage.GHOST or not SoulsN39.on() or _stage.vehicles == null:
+		return 0
+	var reach: float = SoulsN39.shipped().car_reach_m
+	var car: VehicleBody = DentCarBomb.pick(_stage.cars(), from, spot, reach)
+	var worth: int = 0
+	for foe: BotView.Hostile in _nearby if car != null else ([] as Array[BotView.Hostile]):
+		worth += int(foe.pos.distance_to(car.pos) <= _attacks.num(_form, &"blast_radius_m"))
+	return worth
+
+
+## n39: a body on the line from Ohm at `spot` through Rivet is struck too (OhmCircuit).
+func _on_circuit(spot: Vector2, at: Vector2) -> bool:
+	if not SoulsN39.on():
+		return false
+	var from: Vector2 = _stage.arena.rivet.pos
+	var far: Vector2 = OhmCircuit.far_end(spot, from)
+	var near: Vector2 = Geometry2D.get_closest_point_to_segment(at, far, spot)
+	return near.distance_to(at) <= SoulsN39.shipped().circuit_half_m
+
+
+## n39: a body the dump will not kill is worth two more when he lands on it (TonnagePin).
+func _pin_worth(at: Vector2, foe: BotView.Hostile) -> int:
+	if not SoulsN39.on() or foe.hp <= _row.dump_damage:
+		return 0
+	return 2 * int(at.distance_to(foe.pos) <= _attacks.num(HaulerStage.GHOST, &"crush_m"))
+
+
 func _special(foe: BotView.Hostile) -> bool:
 	return (
 		(_form == OhmStage.GHOST and foe.archetype == &"sentry_turret")
+		or (_form == OhmStage.GHOST and SoulsN39.on() and NewFoes.is_kind(foe.archetype))
 		or (_form == HaulerStage.GHOST and foe.archetype == &"war_machine")
 	)
 

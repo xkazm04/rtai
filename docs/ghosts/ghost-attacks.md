@@ -106,3 +106,26 @@ soul's drops per press):
 The log behind these numbers: `node tools/dev/run.mjs soul_take --bot=average --seed=3
 --start-loadout=ghost_kerf --pick-filter=ghost --waves=6 [--soul-eager] [--souls-n39=on]`
 (one `soul-take:` line per press and release, one `soul-n39:` line per perfect defence and answer).
+
+### Round 2 of night n39 (2026-12-13), the same flag, the same table
+
+| Soul | Rule (class, `ghost_n39.json` block) | What it reads |
+|---|---|---|
+| Ohm (drop) | `OhmCircuit`, `ohm_circuit`: on the discharge the current also runs along the straight line from Ohm through Rivet and as far again behind him, and takes every live exposed hostile (no boss) within half_m 0.9 of it that the ring does not hold, as the ring takes its own. Read from where Rivet stands on the discharge tick | `OhmCircuitView`: through the charge a teal dashed ring at the reach, the thread through Rivet, brackets on its bodies; then the bolt |
+| Tonnage (drop) | `TonnagePin`, `tonnage_pin`: a squad body (no boss) that lives through the dump with its centre inside the tonnage block's crush_m of the landing spot is held hold_ticks 90 and its attack ended | `TonnagePinView`: heavy brackets in the charge on a body the dump will not kill, a clamp while it is held |
+| Dent (drop) | `DentCarBomb`, `dent_car`: the live car nearest his ram lane with its centre within reach_m 2.8 of it goes up on the ram tick: the dent block's blast_radius_m and blast_damage at the car, hostiles only, never a boss; the car is a wreck. Needs a stage with cars (the gauntlet: `--street-cars=on`) | `DentAimView`: brackets on the car in the wind-up; `DentCarBombView`: the blast |
+| Dent (full form) | `DentFuse`, `dent_fuse`: an armed car ploughs through bodies and blows on a wall, on the melee command or at full heat; the blast is min_k 0.6 of blast_radius_m when it arms and max_k 1.5 at full heat | `DentAimView`: brackets on the car a seize would take, the lane of the next lane_ticks 50; `DentFuseView`: the full-size ring, the arm flash, the bonnet pulse; the held car bucks (`DentFuse.buck`) |
+| all, in a boss fight | `SoulDuel`, `duel`: a paid perfect parry of the boss's own blow stands his recovery clock hold_ticks 24 longer inside the punish window, after his own hold; no strike, no hp | `SoulDuelView`: a teal streak from Rivet, a chain of links round the boss |
+| all | `SoulRideView`: a teal mote circles Rivet while a soul would answer a perfect defence | - |
+| all | `SoulFoes`: a soul that holds a pouncer, winch or lobber ends its attack on that tick; a roll through a pounce or a canister's landing is a blow that crossed Rivet (a perfect dodge when the roll is timed) | - |
+| all (full forms) | `SoulDread` also answers a full form's strike: humans beside a body it wounds run from Rivet | - |
+
+A perfect parry or dodge is the night's single definition (`Perfect`, `perfect.json`); the
+souls' `window_ticks` and `rearm_ticks` in `ghost_n39.json` are no longer read by the
+detection.
+
+Staged takes (`node tools/dev/run.mjs soul_stage --case=ohm|tonnage|dent [--street-cars=on]`,
+flag off -> on): Ohm between two groups 5 -> 7 kills; Dent beside a parked sedan with three men
+behind it 2 -> 5 kills; Tonnage on a winch: 5 kills both ways, the winch pinned. The wave bot
+finds none of the three situations by itself (0 line hits in 26 presses, 1 car in 21, 1 to 3
+pins in 6 to 10 once it values a pin).
