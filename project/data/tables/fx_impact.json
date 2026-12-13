@@ -1,6 +1,6 @@
 {
   "chip_cap": 40,
-  "doc": "n39 impact (features/fx/impact, --impact / --n39): what an earned contact gives the player in its first frames, one row per contact. feel_class names a hit_feel.json class (kick, shake, stop); stop_ticks tops the held frame up to that many ticks past the camera's cooldown (an earned beat is rare by design); stop_gap_ticks refuses that top-up inside so many ticks of the last one (a crowd can feed parries faster than a boss: the frame must not stutter). When two held contacts land within 3 ticks the longer stop owns the frame and the other is dropped whole. flash: the clash flare on the contact frame (m, ticks). sparks: streaks thrown in a cone around the contact's direction (count, cone degrees, reach m, ticks). ring: an ink ring leaving the contact. lines: focus lines around the pair, outside the bodies, for the held frame. chips: plating that flies along the direction, lands inside chip_reach_m and stays chip_stay_ticks (chip_cap pieces at most on the ground, the oldest go first). lift_m raises the contact from the feet to the struck chest. far_m moves the contact that far along the way from the attacker through the struck body, to its far side, when the attacker stands next to it (HitSpray.NEAR_M) and for every earned contact: in the tilted view a body struck from the south is drawn behind Rivet's card, and a flare on its near side sat on Rivet. ring_arc_deg under 360 draws only the front of the ring that leaves along the blow, and only for a contact that was moved to the far side (a whole ring off a body one step away circled Rivet and read as his). cues: audio_cues.json ids played together at the contact. Colour law: cream, ink and steel; amber only as the heat at a spark's head. View only.",
+  "doc": "n39 impact (features/fx/impact, --impact / --n39): what an earned contact gives the player in its first frames, one row per contact. feel_class names a hit_feel.json class (kick, shake, stop); stop_ticks tops the held frame up to that many ticks past the camera's cooldown (an earned beat is rare by design); stop_gap_ticks refuses that top-up inside so many ticks of the last one (a crowd can feed parries faster than a boss: the frame must not stutter). When two held contacts land within 3 ticks the longer stop owns the frame and the other is dropped whole. flash: the clash flare on the contact frame (m, ticks). sparks: streaks thrown in a cone around the contact's direction (count, cone degrees, reach m, ticks). ring: an ink ring leaving the contact. lines: focus lines around the pair, outside the bodies, for the held frame. chips: plating that flies along the direction, lands inside chip_reach_m and stays chip_stay_ticks (chip_cap pieces at most on the ground, the oldest go first). lift_m raises the contact from the feet to the struck chest (a parry's flare ignores it: it is drawn on the edge of Rivet's card toward the attacker, ClashWatch.guard_edge, and its ring leaves his guard). far_m moves the contact that far along the way from the attacker through the struck body, to its far side, when the attacker stands next to it (HitSpray.NEAR_M) and for every earned contact: in the tilted view a body struck from the south is drawn behind Rivet's card, and a flare on its near side sat on Rivet. ring_arc_deg under 360 draws only the front of the ring that leaves along the blow, and only for a contact that was moved to the far side (a whole ring off a body one step away circled Rivet and read as his). cues: audio_cues.json ids played together at the contact. Colour law: cream, ink and steel; amber only as the heat at a spark's head. View only.",
   "rows": {
     "answer": {
       "chip_reach_m": 2.8,
@@ -180,7 +180,7 @@
       "chips": 0,
       "cues": [],
       "doc": "A blow turned aside inside the parry window but not at its start: a flare at the guard, a short fan of sparks toward the attacker, a 3-tick stop and a kick along the repel (hit_feel.json parry) over the marks the duel already draws.",
-      "far_m": 0.25,
+      "far_m": 0,
       "feel_class": "parry",
       "flash_m": 0.7,
       "flash_ticks": 5,
@@ -207,7 +207,7 @@
         "impact_perfect_thud"
       ],
       "doc": "A PERFECT parry (BossDefence earned: the guard met the blow in its first ticks): the contact frame is held on a long clash flare across the blow, a wide spray of sparks goes out toward the attacker, a double ring leaves the contact, focus lines ring the pair for the held frame and the camera is pushed along the repel. The answer is at the blades, not above the head.",
-      "far_m": 0.3,
+      "far_m": 0,
       "feel_class": "parry_perfect",
       "flash_m": 1.7,
       "flash_ticks": 9,
@@ -233,7 +233,7 @@
         "impact_perfect_ring"
       ],
       "doc": "A PERFECT parry of a street enemy's blow (the street's perfect window: PerfectRead.at): the boss answer sized and budgeted for a crowd. A shorter held frame (5 ticks, and at most one topped-up hold every 40 ticks: three cops can feed parries faster than a boss), a flare half the size so the next tell beside it stays readable, sparks toward the attacker, one ring, six focus lines, no plating (a baton sheds none).",
-      "far_m": 0.3,
+      "far_m": 0,
       "feel_class": "parry",
       "flash_m": 1.1,
       "flash_ticks": 6,

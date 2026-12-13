@@ -21,6 +21,11 @@ const RIPOSTE: StringName = &"riposte"
 const OPENING: StringName = &"opening"
 ## How far up a boss's body (in radii) his rows lift on top of their own lift_m.
 const BODY_UP: float = 0.6
+## Rivet's card as drawn (m; about 2.3 m tall in the street view, 2.8 in the boss pitch): its
+## middle above his feet and its half extents plus a margin. A parry's flare sits on its edge
+## toward the attacker (guard_edge), not on his chest.
+const RIVET_MID_M: float = 1.15
+const RIVET_EDGE_M: Vector2 = Vector2(0.9, 1.5)
 const BREAK_BOSS: StringName = &"break_boss"
 const BREAK_ROBOT: StringName = &"break_robot"
 const BREAK_HUMAN: StringName = &"break_human"
@@ -124,6 +129,18 @@ func _on_broke(foe: Fighter) -> void:
 static func chest(foe: Fighter) -> Vector2:
 	var up: float = foe.radius_m * BODY_UP if foe.kind == Fighter.Kind.BOSS else 0.0
 	return foe.pos - Vector2(0.0, up)
+
+
+## Where a parry's flare is drawn: the edge of Rivet's card toward the attacker (`toward`, unit).
+## The guard point itself is a ground point half a body from his feet: lifted to chest height
+## it is ON his card whenever the attacker stands north of him in the tilted view.
+static func guard_edge(rivet: Fighter, toward: Vector2) -> Vector2:
+	return rivet.pos - Vector2(0.0, RIVET_MID_M) + toward * RIVET_EDGE_M
+
+
+## The contact is met at Rivet's guard (a parry of any timing): its flare goes to guard_edge.
+static func at_guard(kind: StringName) -> bool:
+	return kind in [PARRY, PERFECT, PERFECT_STREET]
 
 
 ## What a stance broken by ordinary parries and hits gives: the boss's is the duel's big beat when

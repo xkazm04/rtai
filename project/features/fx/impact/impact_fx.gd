@@ -132,21 +132,28 @@ func _draw_ground() -> void:
 ## or zero) is the way from the attacker through the struck body: the row's far_m moves the
 ## contact that far, to the body's far side.
 func land(kind: StringName, at: Vector2, dir: Vector2, away: Vector2 = Vector2.ZERO) -> void:
+	@warning_ignore("return_value_discarded")
+	place(kind, at, dir, away)
+
+
+## land(), handing back the burst (null when the row is unknown or the frame has a heavier owner).
+func place(kind: StringName, at: Vector2, dir: Vector2, away: Vector2) -> ClashBurst:
 	var row: ImpactTable.Row = table.rows.get(kind)
 	if row == null or not frame.owns(row, arena.tick, bursts):
-		return
+		return null
 	answered[kind] = answered.get(kind, 0) + 1
 	var far: Vector2 = away * row.far_m
 	bursts.append(ClashBurst.make(row, at + far, dir, arena.tick))
 	bursts[-1].shift = far
 	frame.take(bursts[-1], arena.tick)
-	_trim()
+	_chips_dirty = ClashBurst.trim(bursts, KEEP, table.chip_cap) or _chips_dirty
 	@warning_ignore("return_value_discarded")
 	frame.feel(cam(), row, dir, arena.tick)
 	@warning_ignore("return_value_discarded")
 	ImpactSound.play(arena, row.cues, at)
 	_chips_dirty = true
 	queue_redraw()
+	return bursts[-1]
 
 
 ## While a perfect answer's opening lasts the opened foe shorts out: a few sparks off his chest
@@ -161,17 +168,20 @@ func _drip(now: int) -> void:
 
 
 ## An earned contact (ClashWatch): its direction is the way from Rivet through the contact.
+## A parry's flare goes to the edge of Rivet's card toward the attacker; its ring stays at his
+## guard.
 func _on_clashed(kind: StringName, at: Vector2, dir: Vector2) -> void:
-	land(kind, at, dir, dir)
+	var b: ClashBurst = place(kind, at, dir, dir)
+	if b != null and ClashWatch.at_guard(kind):
+		b.at = ClashWatch.guard_edge(arena.rivet, dir)
 
 
 func _on_sprayed(kind: StringName, at: Vector2, dir: Vector2) -> void:
 	if watch.answers(spray.struck):  # the first hit in the window a perfect answer earned
 		kind = ClashWatch.ANSWER
-	var before: int = answered.get(kind, 0)
-	land(kind, at, dir, spray.away)
-	if answered.get(kind, 0) > before and not bursts.is_empty():
-		bursts[-1].follow = spray.struck
+	var b: ClashBurst = place(kind, at, dir, spray.away)
+	if b != null:
+		b.follow = spray.struck
 
 
 ## A live contact can shove the chassis before its next draw (TypeSparks.follow_plate): for its
@@ -183,15 +193,3 @@ func _seat(b: ClashBurst, age: int) -> void:
 	var plate: Vector3 = spray.body.plate(b.follow)
 	if plate.z > 0.0:
 		b.seat(Vector2(plate.x, plate.y))
-
-
-## Chips on the ground past the table's cap, or more bursts than KEEP: the oldest go first.
-func _trim() -> void:
-	while bursts.size() > KEEP:
-		bursts.remove_at(0)
-	var chips: int = 0
-	for i: int in range(bursts.size() - 1, -1, -1):
-		chips += bursts[i].row.chips
-		if chips > table.chip_cap and bursts[i].row.chips > 0 and i < bursts.size() - 1:
-			bursts.remove_at(i)
-			_chips_dirty = true

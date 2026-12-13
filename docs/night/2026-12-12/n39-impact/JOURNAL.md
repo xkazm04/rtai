@@ -237,3 +237,10 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
 - In the gauntlet under `--n39=on` alone the stance book is off (`Duel.from_flags`): no street parry, break
   or finisher happens there until the rivet lane's street window lands. Mine are ready (`perfect_street`:
   5-tick hold, at most one top-up per 40 ticks, a flare 1.1 m, no plating).
+- Krump under `--n39=on` (he stands north of Rivet, 48 px/m, ticks 452-462 and 556): the perfect parry's
+  flare sat on Rivet's chest (the guard point is a ground point half a body from his feet; lifted 0.8 m it
+  is on his card whenever the attacker is north). `ClashWatch.guard_edge`: a parry's flare is drawn on the
+  edge of his card toward the attacker (his card measures 2.3 m in the street view and 2.8 m in the boss
+  pitch, not the 1.9 I assumed: first try still sat on his chest). Refilmed: the flare is at his shoulder
+  between him and Krump, his cross-block and the white collar are in the clear; the ring still leaves his
+  guard. Krump's own batted-arm recoil (bossart) starts on the same frame (t453).

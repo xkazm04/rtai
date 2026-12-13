@@ -100,3 +100,18 @@ func chips_moving(age: int, fade: int) -> bool:
 
 func done(age: int) -> bool:
 	return age > maxi(row.live_ticks(), row.chip_stay_ticks if row.chips > 0 else 0)
+
+
+## More bursts than `keep`, or more chips on the ground than `chip_cap`: the oldest go first
+## (never the newest, never a burst without chips for the chips' sake). True when chips left.
+static func trim(bursts: Array[ClashBurst], keep: int, chip_cap: int) -> bool:
+	while bursts.size() > keep:
+		bursts.remove_at(0)
+	var chips: int = 0
+	var cut: bool = false
+	for i: int in range(bursts.size() - 1, -1, -1):
+		chips += bursts[i].row.chips
+		if chips > chip_cap and bursts[i].row.chips > 0 and i < bursts.size() - 1:
+			bursts.remove_at(i)
+			cut = true
+	return cut

@@ -112,3 +112,22 @@ func test_a_soul_s_strike_only_throws_sparks() -> void:
 		assert_eq(row.stop_ticks, 0)
 		assert_gt(row.sparks, 0)
 		assert_true(row.cues.is_empty())
+
+
+func test_a_parry_s_flare_sits_on_the_edge_of_rivet_s_card_toward_the_attacker() -> void:
+	var arena: CombatArena = _arena()
+	arena.duel = Duel.make(true, false)
+	var host: Node2D = autofree(Node2D.new())
+	var fx: ImpactFx = ImpactFx.attach(host, arena, 32.0)
+	fx.watch.bind()
+	var r: Fighter = arena.rivet
+	arena.duel.parried.emit(r.pos + Vector2.UP * r.radius_m, Vector2.UP)  # the attacker: north
+	var b: ClashBurst = fx.bursts[0]
+	assert_lt(b.at.y, r.pos.y - 2.3, "above his head, not on his chest")
+	assert_almost_eq(b.ground.y, r.pos.y - r.radius_m, 1e-5, "the ring still leaves his guard")
+	arena.tick = 30
+	arena.duel.parried.emit(r.pos + Vector2.RIGHT * r.radius_m, Vector2.RIGHT)
+	assert_gt(fx.bursts[1].at.x, r.pos.x + 0.8, "beside him")
+	arena.tick = 60
+	arena.duel.parried.emit(r.pos + Vector2.DOWN * r.radius_m, Vector2.DOWN)
+	assert_gt(fx.bursts[2].at.y, r.pos.y, "in front of his feet")
