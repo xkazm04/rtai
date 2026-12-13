@@ -809,3 +809,19 @@ landed on this deploy's own release (`release >= start_tick`). Unconditional (a 
 only). Test `test_ghost_deploy_stale_hits.gd` (4). Filmed before | after at the same tick
 (`r4-ohm-bands-before-after.mp4`, `r4-ohm-bands-stills.png`): the bands are gone, the drop's own
 discharge is the same frame for frame.
+
+## R4 step 2 (18:25-18:50): the street cars under the umbrella
+
+Played (bot) one run, seed 3, all four souls, `--n39=on --stance=on --warm-kills=on
+--street-cars=on`: SCRIPT ERROR 0, the bot reaches wave 5 (round 2 without the cars: 5 on
+seed 3). Filmed wave 4 into wave 5 (`r4-umbrella-street-cars.mp4`, 20 s; still
+`r4-umbrella-street-cars.png`) and looked: the sedan and the taxi read as inked parked cars at
+the curbs at Rivet's scale, two a segment, none on a crossing; the squad's "COVER" happens at
+them; Ohm, Tonnage and Kerf play over them without a clash. Wave 4's segment has barricades and
+no cars, so Dent's car bomb did not fire in this run (the bot pressed Dent once, 0 kills, no
+car in reach): the bot still does not aim along a car (known since round 2).
+Landed: `DuelStack.imply` (the unify lane's file) parks the cars under `--n39=on` unless
+`--street-cars=off`; `--duel-stack` alone parks none. Test `test_n39_street_cars.gd` (4).
+Smoke, windowed, 420 frames, `--n39=on --stance=on --warm-kills=on` (cars implied): quest 1,
+prologue, survival, gauntlet: SCRIPT ERROR 0 in all four; each prints the two exit-time leak
+notices the base gauntlet prints too.
