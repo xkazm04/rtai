@@ -484,3 +484,22 @@ is design (call 5), not something to start here.
 Close: `run_scenarios --changed=main` 63 passed (flags off); `run_unit --changed=main` 7028 passed,
 0 failed, 2 skipped; full lint 21/22 (the tooling lane's `snapshot.test.mjs`, which passes alone).
 `REPORT.md` rewritten for the whole night; `frames.json` rewritten best first. Nothing of mine is running.
+
+# Round 4 (verdict)
+
+Opus 5.5, 2026-12-13 from 18:05. The owner approved every recommended call. My approved actions, in
+order: (1) the umbrella plays the street with the stance book, (2) a death gives the boss back his
+current phase, (3) Torque's designed reel, (4) the duel bots' human profile on `BotHand`; then the
+"still weak" list. Worktree was clean on `79fecb14a`.
+
+## 1. `--n39=on` implies `--stance=on` (18:10-18:25)
+
+`DuelStack.imply` now has `UMBRELLA_SIDE = ["--stance"]`, added whenever `--n39=on` is on the line,
+with or without the stack (`--n39=on --duel-stack=off` still has the book); an explicit `--stance=off`
+wins (the implied value is only written when the flag is not named). Every CombatArena (the gauntlet,
+quest 1's collect-call stage, survival) builds its `duel` from `Duel.from_flags()`, which reads
+`--stance`, so one line reaches both. Test: `test_the_umbrella_alone_turns_the_stance_book_on_in_the_street_too`
+(the book is built under the umbrella, absent with `[]`, `--n39=off`, `--duel-stack=on` alone).
+Gauntlet bot, `--bot-style=duel`, average, seed 1, 3 waves, `--entry-flags="--n39=on"`: the run's
+`style.stance` block exists (it is written only when the book is on) and reads 1 parry, 1 break,
+1 finisher by wave 3. `test_duel_stack`: 9 passed.

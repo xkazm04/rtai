@@ -1086,7 +1086,7 @@
       "flag": "--duel-stack",
       "kind": "experiment",
       "lane": "n39-unify",
-      "note": "n39 unify: one switch for the whole boss duel (DuelStack). on (or --n39=on without --duel-stack=off) implies --boss-brain, --boss-track and --defence-pays, plus --duel-kit and --stance when --boss=<id> is given; an implied flag given explicitly keeps its own value. Under it each concern has one owner per boss (boss_duel.json): who aims a tell, who answers a perfect parry, who answers a stream of hits",
+      "note": "n39 unify: one switch for the whole boss duel (DuelStack). on (or --n39=on without --duel-stack=off) implies --boss-brain, --boss-track and --defence-pays, plus --duel-kit and --stance when --boss=<id> is given; an implied flag given explicitly keeps its own value; the umbrella --n39=on alone also implies --stance everywhere, the street too (round 4, the owner's verdict; --stance=off wins). Under it each concern has one owner per boss (boss_duel.json): who aims a tell, who answers a perfect parry, who answers a stream of hits",
       "retire": "owner verdict",
       "sim": true,
       "status": "live",

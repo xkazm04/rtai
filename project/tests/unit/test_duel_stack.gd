@@ -166,3 +166,20 @@ func _tell(f: BossFight, id: StringName) -> Array[Vector3]:
 		var aim: float = snappedf(f.aim.angle(), 0.0001)
 		out.append(Vector3(aim, snappedf(f.origin.length(), 0.001), float(f.locked)))
 	return out
+
+
+func test_the_umbrella_alone_turns_the_stance_book_on_in_the_street_too() -> void:
+	LaunchArgs.parse(["--n39=on"])
+	assert_true(LaunchArgs.on("--stance"), "the street gets timed parries, breaks and finishers")
+	assert_false(LaunchArgs.on("--duel-kit"), "the duel kit stays the arena's")
+	assert_not_null(Duel.from_flags().stance, "every CombatArena (gauntlet, quest 1) has the book")
+	LaunchArgs.parse(["--n39=on", "--stance=off"])
+	assert_false(LaunchArgs.on("--stance"), "an explicit off wins")
+	LaunchArgs.parse(["--n39=on", "--duel-stack=off"])
+	assert_true(LaunchArgs.on("--stance"), "the umbrella's own, with or without the stack")
+	assert_false(DuelStack.on())
+	for args: PackedStringArray in [[], ["--n39=off"], ["--duel-stack=on"]]:
+		LaunchArgs.parse(args)
+		assert_false(LaunchArgs.on("--stance"), "no umbrella: %s" % [args])
+		var base: Duel = Duel.from_flags()
+		assert_true(base == null or base.stance == null, "the base street: %s" % [args])
