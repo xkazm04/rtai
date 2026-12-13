@@ -8,6 +8,9 @@ extends RefCounted
 
 const PAD_M: float = 0.2
 const NEAR_M: float = 0.3
+## The shield robot's job is to stand in front of the guns (its `screen` signature): they fire
+## past it as before, it never blocks a line.
+const SCREEN: StringName = &"shield_robot"
 
 
 ## The nearest living mate on the segment from `e` to Rivet, or null.
@@ -20,7 +23,7 @@ static func blocker(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
 	var best: EnemyAgent = null
 	var best_along: float = INF
 	for o: EnemyAgent in pit.agents:
-		if o == e or not o.alive():
+		if o == e or not o.alive() or o.arch.id == SCREEN:
 			continue
 		var rel: Vector2 = o.pos - e.pos
 		var along: float = rel.dot(dir)

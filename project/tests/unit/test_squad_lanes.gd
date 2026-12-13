@@ -47,3 +47,12 @@ func test_a_dead_mate_blocks_nothing() -> void:
 	var mate: EnemyAgent = pit.spawn(&"riot_cop", Vector2(3, 0))
 	mate.enter(EnemyAgent.State.DEAD)
 	assert_null(SquadLanes.blocker(shooter, pit))
+
+
+func test_the_shield_robot_screens_the_guns_and_blocks_no_line() -> void:
+	var pit: EnemyPit = _pit()
+	var shooter: EnemyAgent = pit.spawn(&"patrol_cop", Vector2(8, 0))
+	var screen: EnemyAgent = pit.spawn(&"shield_robot", Vector2(5, 0))
+	assert_not_null(screen)
+	assert_null(SquadLanes.blocker(shooter, pit))
+	assert_true(SquadTactics.new().may_fire(shooter, pit))

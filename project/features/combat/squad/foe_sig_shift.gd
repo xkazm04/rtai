@@ -28,6 +28,9 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	mind.strafing = true
 	if e.shot_tick == pit.tick - 1 and _fighter.burst_left == 0 and mind.paused_rounds == 0:
 		_spot = _next_spot(e, pit, map)
+	elif not _spot.is_finite() and pit.tactics != null and e.token:
+		if not pit.tactics.may_fire(e, pit):  # n39: no line (a mate, a fresh parry): shift now
+			_spot = _next_spot(e, pit, map)
 	if _spot.is_finite() and e.pos.distance_to(_spot) > ARRIVAL_M:
 		return _shift(mind, pit, map)
 	_spot = Vector2.INF

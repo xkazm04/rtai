@@ -8,6 +8,7 @@ extends RefCounted
 ##   react    what the foes show in the half second after a Rivet action (gauge_react.gd)
 
 const React = preload("res://dev/n39_squad/gauge_react.gd")
+const Kinds = preload("res://dev/n39_squad/gauge_kinds.gd")
 const SCHEMA: String = "gtai.n39-squad-gauge/1"
 const SIGHT_M: float = 14.0
 const NEAR_M: float = 9.0
@@ -18,29 +19,14 @@ const LANE_PAD_M: float = 0.15
 const RECENT_SHOT: int = 20
 
 var react: React = React.new()
+var kinds: Kinds = Kinds.new()
 var _last: Dictionary[int, Vector2] = {}
 var _streak: Dictionary[int, int] = {}
 var _motion: Dictionary[String, int] = {}
 var _hp: float = -1.0
 var _hp_lost: float = 0.0
 var _idle_by: Dictionary[String, int] = {}
-var _n: Dictionary[String, int] = {
-	"ticks": 0,
-	"sight_ticks": 0,
-	"idle_ticks": 0,
-	"idle_streaks": 0,
-	"idle_streak_ticks": 0,
-	"group_ticks": 0,
-	"arcs": 0,
-	"arcs_possible": 0,
-	"surround_ticks": 0,
-	"blind_ticks": 0,
-	"blind_idle_ticks": 0,
-	"shooter_ticks": 0,
-	"lane_blocked_ticks": 0,
-	"rounds": 0,
-	"rounds_through_mate": 0,
-}
+var _n: Dictionary[String, int] = {}
 
 
 func observe(stage: ArenaStage) -> void:
@@ -48,7 +34,7 @@ func observe(stage: ArenaStage) -> void:
 	var squad: ArenaSquad = arena.squad_ai
 	if squad == null or arena.rivet == null or not arena.rivet.alive():
 		return
-	_n["ticks"] += 1
+	_add("ticks")
 	_hp_lost += maxf(0.0, _hp - arena.rivet.hp) if _hp > 0.0 else 0.0
 	_hp = arena.rivet.hp
 	var seen: Array[Fighter] = []
@@ -64,8 +50,8 @@ func observe(stage: ArenaStage) -> void:
 			_tally_idle(h, squad.minds[h.id], arena, squad, vel)
 		else:
 			_streak[h.id] = 0
-			_n["blind_ticks"] += 1
-			_n["blind_idle_ticks"] += int(vel.length() < IDLE_MPS)
+			_add("blind_ticks")
+			_add("blind_idle_ticks", int(vel.length() < IDLE_MPS))
 	_tally_arcs(seen, arena.rivet.pos)
 	_tally_lanes(living, arena, squad)
 	react.observe(stage, living, seen)
@@ -92,20 +78,22 @@ func _tally_idle(
 	if arena.tick < mind.stun_until or arena.tick - h.hurt_tick < EnemyAgent.HURT_TICKS:
 		_streak[h.id] = 0
 		return
-	_n["sight_ticks"] += 1
+	_add("sight_ticks")
+	kinds.add(h.archetype, "sight")
 	var key: String = _note_motion(mind)
 	if vel.length() >= IDLE_MPS or attacking(h, mind, arena, squad):
 		_streak[h.id] = 0
 		return
-	_n["idle_ticks"] += 1
+	_add("idle_ticks")
+	kinds.add(h.archetype, "idle")
 	_idle_by[key] = _idle_by.get(key, 0) + 1
 	var run: int = _streak.get(h.id, 0) + 1
 	_streak[h.id] = run
 	if run == IDLE_STREAK:
-		_n["idle_streaks"] += 1
-		_n["idle_streak_ticks"] += IDLE_STREAK
+		_add("idle_streaks")
+		_add("idle_streak_ticks", IDLE_STREAK)
 	elif run > IDLE_STREAK:
-		_n["idle_streak_ticks"] += 1
+		_add("idle_streak_ticks")
 
 
 ## What each in-sight foe-tick was doing: who a group layer can steer at all.
@@ -137,14 +125,14 @@ func _tally_arcs(seen: Array[Fighter], rivet: Vector2) -> void:
 		used[int(a / (TAU / SECTORS)) % SECTORS] = true
 	if angles.size() < 3:
 		return
-	_n["group_ticks"] += 1
-	_n["arcs"] += used.size()
-	_n["arcs_possible"] += mini(angles.size(), SECTORS)
+	_add("group_ticks")
+	_add("arcs", used.size())
+	_add("arcs_possible", mini(angles.size(), SECTORS))
 	angles.sort()
 	var widest: float = TAU - angles[-1] + angles[0]
 	for i: int in range(1, angles.size()):
 		widest = maxf(widest, angles[i] - angles[i - 1])
-	_n["surround_ticks"] += int(widest < PI)
+	_add("surround_ticks", int(widest < PI))
 
 
 func _tally_lanes(living: Array[Fighter], arena: CombatArena, squad: ArenaSquad) -> void:
@@ -153,11 +141,14 @@ func _tally_lanes(living: Array[Fighter], arena: CombatArena, squad: ArenaSquad)
 		if e.melee() or not e.token or not e.has_shot_at(arena.rivet.pos):
 			continue
 		var blocked: bool = mate_in_lane(h, arena.rivet.pos, living)
-		_n["shooter_ticks"] += 1
-		_n["lane_blocked_ticks"] += int(blocked)
+		_add("shooter_ticks")
+		kinds.add(h.archetype, "armed")
+		_add("lane_blocked_ticks", int(blocked))
 		if e.shot_tick == arena.tick:
-			_n["rounds"] += 1
-			_n["rounds_through_mate"] += int(blocked)
+			_add("rounds")
+			kinds.add(h.archetype, "rounds")
+			kinds.add(h.archetype, "through", int(blocked))
+			_add("rounds_through_mate", int(blocked))
 
 
 ## True when another living member's body lies on the segment from `h` to `target`.
@@ -168,7 +159,7 @@ static func mate_in_lane(h: Fighter, target: Vector2, living: Array[Fighter]) ->
 		return false
 	var dir: Vector2 = to / dist
 	for o: Fighter in living:
-		if o == h:
+		if o == h or o.archetype == SquadLanes.SCREEN:  # the shield robot is cover by design
 			continue
 		var along: float = (o.pos - h.pos).dot(dir)
 		if along < 0.3 or along > dist - 0.3:
@@ -191,9 +182,16 @@ func to_dict() -> Dictionary:
 	out["rivet_hp_lost"] = snappedf(_hp_lost, 0.1)
 	out["motion"] = _motion.duplicate()
 	out["idle_by_motion"] = _idle_by.duplicate()
+	out["kinds"] = kinds.to_dict()
 	out["react"] = react.to_dict()
 	return out
 
 
+func _add(key: String, n: int = 1) -> void:
+	_n[key] = _n.get(key, 0) + n
+
+
 func _share(part: String, whole: String) -> float:
-	return snappedf(float(_n[part]) / _n[whole], 0.001) if _n[whole] > 0 else 0.0
+	var of: int = _n.get(whole, 0)
+	var n: int = _n.get(part, 0)
+	return snappedf(float(n) / of, 0.001) if of > 0 else 0.0

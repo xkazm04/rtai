@@ -195,3 +195,70 @@ goes the way round that leads to its slot instead of by id parity. The others ke
 
 Quest 1 with the flag on: `tests/integration/test_quest1_squad_tactics.gd` plays collect-call with the bot
 from the dumpster to "paid", every quest check holds (19308 ticks).
+
+## Cycle 7 (00:15-00:40): three tries that did not land
+
+- A scripted take of the parry answer (`guard_pilot`: Rivet walks to 9 m, stands, holds his guard). The
+  guard drains in seconds standing still, and a target that does not move is orbited by the BASE wave
+  already: foes on both sides 0.84 of the time in base against 0.59 with the slots (only the members that
+  take a slot spread, evenly; the old id-parity orbit smears everyone round a still target). The take
+  showed nothing of the parry and one real weakness of the slots. Scene removed, weakness in the report.
+- Slots that avoid the bearings the own-ground kinds stand on (`free_bearings`): eight seeds, surround
+  0.171 -> 0.166, arcs 3.09 -> 3.05. Nothing. Reverted.
+- A wider slot range (13 m -> 18 m, to fan the wave out while it still arrives): surround 0.171 -> 0.130,
+  Rivet hp lost 869 -> 1027. Worse on the ring: far members get slots they cannot reach before the
+  fight is over, and the runners' third is spent on them. Reverted.
+
+The final code is commit `76c5df140`. The final take (`build/n39/takes/final_on_s39`, filmed through
+`--n39=on`) and the base take are side by side in `gtai-masters/n39/squad/02_before_after_wave3_s39.mp4`;
+stills at 5 s and 7 s of wave 3 beside it.
+
+## Cycle 8 (00:40-01:10): the late waves, kind by kind
+
+A 14-wave run (bot `expert`, seed 5, `--rivet-floor=30`) through `--n39=on`: no script error, and a new
+fact. From wave 6 on the wave is mostly signature kinds: of the in-sight foe-ticks 14 % strafe, the rest
+are `sig` and the mounted kinds. The gauge got a per-kind table (`gauge_kinds.gd`):
+
+| kind (14 waves, seed 5) | rounds through a mate, base | on | idle in sight, base | on |
+|---|---|---|---|---|
+| contractor (shift) | 0.84 | 0.43 | 0.11 | 0.16 |
+| patrol cop | 0.55 | 0.47 | 0.07 | 0.09 |
+| swat (pair) | 0.62 | 0.52 | 0.17 | 0.24 |
+| robot gunner (plant) | 0.40 | 0.35 | 0.38 | 0.36 |
+
+Two causes found there. (1) The shield robot's signature is to stand in FRONT of the guns: the lane rule
+called it a blocker, so everyone behind a screen held fire and walked out from behind their own shield.
+`SquadLanes.blocker` now skips it (and the gauge with it: firing past the screen is the design). (2) The
+contractor sets `strafing` but stands still between bursts: with its line blocked it held the round and
+stood (idle 0.11 -> 0.16), because its shift only starts after a burst. Now a contractor with no line (a
+mate on it, or a fresh parry) shifts at once, toward its slot. Same seed after: contractor idle 0.112,
+patrol cop idle 0.053 and through 0.35.
+
+Still true after it: the SWAT pair and the planted gunner fire through mates about half the time and are
+not held, because they have no way to step aside that I could give them in a hook line.
+
+## Final table (01:01): eight seeds x five waves, base against the final code
+
+| what | base | final |
+|---|---|---|
+| idle in clear sight | 0.095 | 0.073 |
+| idle a full second or longer | 0.031 | 0.010 |
+| sectors of 8 covered | 2.72 | 3.09 |
+| foes on both sides of Rivet | 0.087 | 0.172 |
+| armed ticks with a mate on the line | 0.246 | 0.207 |
+| rounds through a mate | 0.266 | 0.088 |
+| rounds into the guard within 0.8 s of a deflect | 120 / 193 deflects | 5 / 142 |
+| visible change within 0.5 s of a parry / with no event | 0.29 / 0.40 | 0.37 / 0.33 |
+| ... of a dash | 0.51 | 0.55 |
+| ... of Rivet opening fire | 0.42 | 0.51 |
+| rounds per 100 armed ticks | 1.48 | 1.19 |
+| Rivet hp lost (40 waves) | 1040 | 827 |
+
+The gauge twice on seed 39 gives the same file (checked after its last edit): the layer draws no rng.
+City police, final code (8 s between blocks), 3 seeds x 90 s: car 12 blocks set, 11 met, a cop sees him
+12.7 % (base 5.7), a police car within 15 m 15.6 % (6.0); foot 10 set, 7 met (base 2, 0), seen 10.9 %
+(9.0), car near 15.8 % (7.4).
+
+## Close (01:05-)
+
+`run_unit.mjs --changed`, `run_scenarios.mjs --changed`, lint in the commit hook: results in REPORT.md.
