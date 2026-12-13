@@ -1,17 +1,31 @@
-# n39 tooling: report (the whole night, rounds 1 and 2)
+# n39 tooling: report (the whole night, rounds 1, 2 and 3)
 
 Lane `n39-tooling`, worktree `C:\Users\kazda\kiro\gtai-wt\n39-tooling`. Tooling, no game flag. In `project/`:
 two dev helpers, one library nothing calls yet (`BotHand`) with a data table nothing reads, a one-word fix in
 four dev scripts, and their tests. No file a replay hashes changed, so no digest can have moved.
 Nobody played anything by hand tonight; where a judgement here is about the game it is from bot runs and frames.
 
-## The commands for 09:30 (Git Bash; each line is one command)
+## Round 3 (Opus 5.5, finish), in short
+
+- **The final smoke**: see "Smoke, final" below and `gtai-n39/reports/smoke-final.md` (PENDING until the lanes close).
+- **`night status --since=13:05`**: a lane is `finished` when its REPORT was committed since that time and its
+  tree is clean; the verdict line names the others. It found the next item:
+- **A lane's scratch-merge branch is never merged as the lane.** The impact lane put its own worktree on
+  `n39-impact-mergecheck` (scratch merges of eight lanes, one "(ours)"). Every night command found lanes by the
+  worktree's branch, so a bare `night merge` / `rehearse` / `smoke --night` would have merged that branch as
+  "impact", eight lanes' scratch resolutions with it. Now such a worktree stands for its lane's own branch
+  (`n39-impact (tree on n39-impact-mergecheck)` in status), and the hook's clash check does the same.
+- **The reel scout test 22.6 s -> 6.9 s** (and ~20 s less reading per 8-film kill reel): the project's scripts are
+  scanned once per tree state, not twice per plan. `night.test.mjs` (47 s, 27 real-git tests of 1-5 s) has no
+  outlier and gains nothing from a split under the governor's one-file-at-a-time rule: left as it is.
+
+## The commands for the merge (Git Bash; each line is one command)
 
 ```bash
 cd /c/Users/kazda/kiro/gtai-wt/n39-tooling && source C:/Users/kazda/kiro/gtai-cap/gov/env.sh
 
 # 1. where the lanes stand (4 s), and the merge as it would go (6 s, changes nothing):
-node tools/night/night.mjs status --night=n39
+node tools/night/night.mjs status --night=n39 --since=13:05
 node tools/night/night.mjs merge  --night=n39 --dry-run
 #    the dry run prints the order (tooling first; squad is found by its branch in gtai-wt/n38-krump), the two
 #    commands of every lane, the gates, the debt step, and every conflict git merge-tree sees.
