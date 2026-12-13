@@ -53,7 +53,8 @@ func parries(
 		return false
 	if not DuelParry.takes(arena, killer_id, weapon):
 		return false
-	parried.emit(victim.pos + victim.facing * victim.radius_m, victim.facing)
+	var at: Vector2 = victim.pos + victim.facing * victim.radius_m
+	parried.emit(RivetBeatPose.clash_at(victim, at), victim.facing)  # n39: at arm's length
 	beat(arena, PARRY)
 	return true
 

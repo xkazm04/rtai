@@ -7,6 +7,28 @@ extends RefCounted
 const DYING: PackedFloat32Array = [
 	1.0, 1.0, 0.9, 0.0, 0.0, 0.0, 0.7, 0.7, 0.6, 0.0, 0.0, 0.0, 0.0, 0.4, 0.3
 ]
+## A turned blow's contact point lies this far past his body's edge (m): at his crossed claws.
+const CLASH_OUT_M: float = 0.55
+const STRUCK_OUT_M: float = 0.15
+
+
+## Where a blow or a round he turned met his guard, for every view that marks it (the star, the
+## impact layer's flare, the sparks). The duel reports `at` on his body's edge, so a 1.7 m flare
+## sat on his chest and hid the brace it answers (filmed under --n39=on); the clash is at arm's
+## length. `at` unchanged with the flag off.
+static func clash_at(r: Fighter, at: Vector2) -> Vector2:
+	if not RivetBeats.on():
+		return at
+	var away: Vector2 = at - r.pos
+	var dir: Vector2 = away.normalized() if away.length_squared() > 0.0001 else r.facing
+	return r.pos + dir * (r.radius_m + CLASH_OUT_M)
+
+
+## Where a blow that cost him hp struck him, for the impact layer's flare: on the side it came
+## from (`along` is the way it travelled), so the body it throws the other way stays in sight
+## (the flare sat on his chest and covered the whole reaction). His feet with the flag off.
+static func struck_at(r: Fighter, along: Vector2) -> Vector2:
+	return r.pos - along * (r.radius_m + STRUCK_OUT_M) if RivetBeats.on() else r.pos
 
 
 ## The lean about his planted boots (m at RivetLean.SNAP_REF of his height, screen axes).

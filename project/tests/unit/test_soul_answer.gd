@@ -55,7 +55,7 @@ func _guard(held: bool, ticks: int, block_on: int = -1) -> int:
 		guard.step(held, true)
 		perfect += int(answer.parried(guard))
 		if i == block_on:
-			guard.deflects += 1
+			guard.strain(0.0, true)  # a turned contact (n39 rivet: Perfect counts it)
 	return perfect
 
 
@@ -138,6 +138,6 @@ func test_a_broken_guard_coming_back_does_not_open_the_window() -> void:
 		perfect += int(answer.parried(guard))
 		if guard.up():
 			raised += 1
-			guard.deflects += 1
+			guard.strain(0.0, true)  # a turned contact (n39 rivet: Perfect counts it)
 	assert_gt(raised, 0, "the held guard came back by itself")
 	assert_eq(perfect, 0, "holding the button through a break is not a parry")

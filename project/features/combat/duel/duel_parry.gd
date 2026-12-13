@@ -36,6 +36,8 @@ static func takes(arena: CombatArena, killer_id: int, weapon: StringName) -> boo
 		return false
 	arena.guard.parry.landed()
 	arena.duel.stance.tally.note_parry(foe, arena.tick)
+	if PerfectStreet.pay(arena, arena.guard.perfect, foe.id):  # n39: a perfect one opens him
+		return true
 	if not StanceBreak.take(arena, foe, table.parry_cost):
 		StanceBreak.hold(arena, foe, table.foe_hold_ticks)
 	return true

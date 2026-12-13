@@ -55,7 +55,7 @@ func _guard(held: bool, ticks: int, block_on: int = -1) -> int:
 		guard.step(held, true)
 		perfect += int(answer.parried(guard))
 		if i == block_on:
-			guard.deflects += 1
+			guard.strain(0.0, true)  # a turned contact (n39 rivet: Perfect counts it)
 	return perfect
 
 

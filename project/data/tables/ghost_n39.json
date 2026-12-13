@@ -11,7 +11,7 @@
     "ring_m": 2.6,
     "ring_push_m": 1.6,
     "ring_stagger_ticks": 36,
-    "window_ticks": 12
+    "window_ticks": 4
   },
   "dent_bowl": {
     "damage": 1,

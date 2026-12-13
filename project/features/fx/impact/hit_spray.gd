@@ -100,7 +100,7 @@ func _on_damaged(v: Fighter, amount: float, weapon: StringName, _at: Vector2, k:
 	if dir == Vector2.ZERO:
 		dir = arena.rivet.pos.direction_to(v.pos) if not mine else -v.facing
 	var drawn: Vector3 = Vector3.ZERO if mine else body.locate(v, arena.rivet.pos)
-	var at: Vector2 = v.pos
+	var at: Vector2 = RivetBeatPose.struck_at(v, dir) if mine else v.pos  # n39 rivet: his side
 	if drawn.z > 0.0:  # the chest of the card on screen: the row's lift is already in it
 		at = Vector2(drawn.x, drawn.y + row.lift_m)
 	struck = null if mine else v

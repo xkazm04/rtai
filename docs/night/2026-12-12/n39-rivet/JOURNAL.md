@@ -206,3 +206,108 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   small at t105 and full by t107. Landing: he comes out at t127 a little low and wide and is
   upright by t131; faint, and he is already firing. If it should read, it needs about twice the
   squash; not changed after the gates.
+
+# Round 2
+
+Start 01:25. Lint on the round-1 tree: 20 of 22; the two red checks are not mine (`debt-ratchet`:
+the squad lane's `arena_squad.gd` 203 -> 211, named in round2.md; `tool-tests`: five
+`tools/lib/snapshot.test.mjs` cases, red under the governor's `GTAI_SNAPSHOT_KEEP_MIN=15`). The
+`RivetBeats` curve split the round-1 session was cut in is not needed: `rivet_beats.gd` is 183
+lines, `rivet_beat_pose.gd` 132, lint has nothing on them.
+
+## R2 cycle 1 (01:25 - 01:55): his body next to the other nine lanes
+
+Filmed under `--n39=on` alone: a Kronk duel (duel bot seed 1; humanduel seed 2, 64 px/m), a
+gauntlet wave (duel-style bot, seed 7), and the arena at its own zoom. Every beat now writes a
+log line (`rivet: beat PERFECT at 424`), which is how the films find their ticks.
+
+What clashed, and what was done:
+- **A flare on his chest hid the reaction it answers.** A 22 hp slam (t112): the impact layer's
+  1.2 m flare, ring and 18 sparks sat on his torso for the 6 ticks my HURT lean is largest. I had
+  read that frame as a parry until the beat log said HURT. Now the flare is seated on the side
+  the blow came from (`RivetBeatPose.struck_at`, one hook line in `hit_spray.gd`): filmed
+  t113-120, the star is at his struck hip and the body thrown the other way is in the clear.
+- **The parry's contact point was on his body.** The duel reports a turned blow at his body's
+  edge, so the star, the impact flare (1.7 m on a perfect parry, held 9 ticks) and the sparks all
+  sat on the brace. Under the flag the point is at arm's length toward the blow
+  (`RivetBeatPose.clash_at`: `duel.gd`, `boss_stance.gd`, `player_deflect.gd`, one line each).
+  Filmed (humanduel s2, t424-429): cross-block, popped, collar lit, fully readable, the flare
+  and the double ring beside him between the two bodies.
+- **Attack pressed on the parry's own tick erased the parry.** With the input half on, the bots
+  (and any player who mashes) start the swing the tick the parry lands, and the swing's cells
+  took the figure: no cross-block at all. Now the brace holds 3 ticks (parry) or 5 (perfect)
+  over a swing; an answer pressed behind it winds up when it lets go (log: PERFECT 424, WIND 429).
+- **The counter's hang never played against a boss.** Under `--duel-stack` all five bosses answer
+  a perfect parry themselves (`boss_duel.json` perfect = own): no shared opening, no finisher
+  signal, so WIND / LUNGE ran and IMPACT never came. Now his first swing that lands inside an
+  opening he earned is the answer (`CombatArena.damaged`).
+- **The pop against the held frame:** no fight. The impact layer freezes the sim on the contact
+  tick, and PERFECT's first tick is its peak (16 % pop, collar at full), so the held frame holds
+  the peak for 9 frames and the pop decays after it.
+- **The collar glow under the look pass:** reads (white-orange on the lit collar at t425-435 and
+  through READY at t460-467). READY's pulse is loud at 64 px/m (the stripes go candy-white).
+
+The counter stance, on film at last, staged: `frame_grab` takes `GTAI_GRAB_OPEN=<frame>` and
+tells the view a foe was opened; in the arena with no bot he drops into the crouch, claws
+forward, for the 66 ticks. It also showed the next defect: at the arena's own zoom the crouch
+row is drawn about 1.5 x his bare-handed idle cell (helmet 38 px against 25; a strike cell is
+32). His sheets disagree on scale; the x1.5 fit of round 1 was matched to the armed cells only.
+
+Not seen under n39: a parry by the `duel` bot (it took the hits in 420 ticks), a street parry
+(the gauntlet's default has no `--stance`), the answer's hang (built after the takes).
+
+## R2 cycle 2 (01:55 - ): one meaning of "perfect"
+
+Read the three definitions in the code before building:
+- the defence economy (`BossDefence`): `ParryTiming.fresh(4)`, the first 4 ticks of the stance
+  parry window (which opens after 18 ticks down OR at once after a landed parry; a broken guard
+  coming back counted); dodge: the first 5 ticks of the roll's invulnerable frames;
+- my beats: the same call with my own constant 4;
+- the souls (`SoulAnswer`): its own counters: 12 ticks after 24 down, never after a break, one
+  per raise; it watched the deflect and block counters, so a TIMED parry under `--stance` never
+  paid a soul (that blow never reaches the block counter); dodge: any of the 13 invulnerable
+  ticks, a vault's included;
+- the impact layer: "perfect" = the shared boss opening was earned. Under `--duel-stack` every
+  boss answers a perfect parry himself, so in the owner's build its perfect flare only ever
+  fired on a stance break;
+- the squad's answer and the new foes' answers have no timing of their own (any turned contact;
+  the 8-tick stance parry window).
+
+Built: `perfect.json` (one row) and `Perfect.timed(kind, age)` (the one function).
+- parry: met inside the first **4** ticks of a fresh raise (the tick it came up is 0). Fresh =
+  the guard was down **24** ticks before it and did not break since its last raise. Nothing
+  waives the wait. One raise gives one perfect parry (contacts of the same tick share it).
+- dodge: crossed inside the first **5** ticks of the roll's invulnerable frames.
+The age lives on the guard (`PerfectTiming`, every `PlayerGuard` has one, with or without
+`--stance`); every contact the guard turns calls `land()`: a deflected round, a blocked blow, a
+boss's blocked blow, a timed parry. Chose the souls' rule for freshness (the only one that
+holding, mashing and tapping cannot arm) and the bosses' 4 and 5 ticks (tightening the souls
+changes a one-night-old answer; loosening the bosses would change every boss fight's length).
+
+Which numbers changed for whom:
+
+| consumer | before | now | hook |
+|---|---|---|---|
+| defence economy (`BossDefence`; under `--duel-stack` the boss's own reel) | first 4 ticks of the stance parry window; armed after 18 ticks down OR by a landed parry; a broken guard's return counted; dodge 5 | 4 ticks; armed after **24** down; **no waive**; **not after a break**; one per raise; dodge 5 (same) | 3 lines in `boss_defence.gd` |
+| the souls' answer | 12 ticks after 24 down; deflects and blocks only (a timed parry never paid); dodge: any of 13 invulnerable ticks, a vault's too | **4** ticks after 24 down; a timed parry counts; dodge: the first **5** ticks of the roll | `soul_answer.gd`: `parried()` reads the guard's count (13 lines -> 4), one call |
+| the impact layer | perfect = the shared boss opening was earned (never under `--duel-stack`) | perfect = Perfect: a boss that answers himself and the street too (a deflect or block with no duel is polled) | `clash_watch.gd`: 3 lines in `_on_parried`, a 9-line `_street()` |
+| Rivet's beats | 4 ticks of the stance window, timed parries only | Perfect; a perfect deflect or block without `--stance` pops too | mine |
+| the squad's parry answer | any deflect or block (it never saw a timed parry) | every turned contact, timed parries too (`PlayerGuard.turned()`); no perfect tier | 1 line in `squad_parry.gd` |
+| the new foes' parry answers | the stance parry window, their own 1.6 s stagger | unchanged, no line touched: they had no timing of their own. A perfect one also breaks their stance through the street rule | none |
+
+Their tests: all green. Three test lines changed, none of them an assertion's meaning: the
+souls' two helpers (`guard.deflects += 1` became
+`guard.strain(0.0, true)`: the block has to go through the guard for the guard to count it) and
+one line of `test_boss_defence` (`_guard.parry.fresh(4)` is `Perfect.parry(_guard.perfect)`;
+`ParryTiming.fresh` is gone so nobody can time a perfect there again). The squad's tests poke
+the counters directly and pass untouched (`turned()` adds the timed parries to them).
+`ghost_n39.json` answer.window_ticks 12 -> 4 (a mirror; `test_perfect` holds the mirrors of
+both tables equal to the row). `boss_bot_duel` still reads `boss_defence.json` parry_ticks (4).
+
+Hash: `PerfectTiming` is written into the guard's state only once a sim consumer asked
+(`asked()`: BossDefence at a parry, the souls every tick, the street's pay), so a tape with
+every flag off hashes as before; a view never asks.
+
+The street's pay (`PerfectStreet`, sim, behind `--rivet-feel`): the attacker of a perfectly
+parried blow or round is held open 72 ticks (swing, tell and burst ended) when within 16 m; with
+`--stance` his stance breaks outright (finisher on). Not a boss, not a boss's add.

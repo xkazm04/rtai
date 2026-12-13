@@ -6,6 +6,8 @@ extends Node
 ##   GTAI_GRAB_OUT=<abs dir>          f<frame>.png go there
 ##   GTAI_GRAB_FRAMES=<a-b>           the frames to save (--fixed-fps 60: one frame = one tick)
 ##   GTAI_GRAB_EVERY=<n>              save every nth frame of the range (default 1)
+##   GTAI_GRAB_OPEN=<frame>           staging: at this frame Rivet is told a foe was opened (the
+##                                    counter stance, which no bot ever stands still for)
 
 const NEEDS_WINDOW: bool = true
 
@@ -37,6 +39,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_frame += 1
+	if _frame == OS.get_environment("GTAI_GRAB_OPEN").to_int():
+		for n: Node in find_children("*", "RivetBeatsView", true, false):
+			(n as RivetBeatsView).feel.on_opening(false, Vector2.RIGHT)
 
 
 func _drawn() -> void:

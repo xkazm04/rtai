@@ -1,8 +1,7 @@
 class_name SoulAnswer
 extends RefCounted
-## n39 ghosts: defence pays the souls. A perfect parry (a round or a blow met inside the first
-## window_ticks of a guard raised after rearm_ticks down) or a perfect dodge (a round or a blow
-## that crosses Rivet inside the roll's invulnerable ticks) is paid once per gap_ticks: every
+## n39 ghosts: defence pays the souls. A perfect parry or a perfect dodge of a round or a blow
+## (Perfect, perfect.json: the one definition, the bosses' too) is paid once per gap_ticks: every
 ## cooling soul comes back refund_ticks sooner and the soul that rode last answers the nearest
 ## attacker with its own short strike (Kerf cuts, Ohm arcs, Dent shoves, Tonnage stamps).
 ## A held or mashed guard never opens the window, and a broken guard coming back does not
@@ -30,13 +29,9 @@ var answer_to: PackedVector2Array = PackedVector2Array()
 ## The body whose round or blow the dodge slipped (0 = unknown: a parry).
 var from_id: int = 0
 var _strikes: SoulAnswerStrike = SoulAnswerStrike.new()
-var _was_up: bool = false
-var _down: int = 1000
-var _fresh: int = 0
+## The guard's perfect parries seen so far (PerfectTiming.landed).
 var _blocks: int = 0
 var _roll_paid: bool = false
-## The guard broke since it was last raised: its next raise is not a parry.
-var _spoiled: bool = false
 var _gap: int = 0
 
 
@@ -52,7 +47,7 @@ func step(ghosts: GhostPilot) -> void:
 	if parried(ghosts.deploy.dump.stage_now.pilot.guard):
 		perfect_parries += 1
 		kind = PARRY
-	elif dodged(arena, ghosts.deploy.dump.stage_now.pilot.motion.invulnerable()):
+	elif dodged(arena, Perfect.dodge(ghosts.deploy.dump.stage_now.pilot.motion)):
 		perfect_dodges += 1
 		kind = DODGE
 	if kind != &"" and _gap == 0 and arena.rivet.alive():
@@ -63,18 +58,10 @@ func step(ghosts: GhostPilot) -> void:
 func parried(guard: PlayerGuard) -> bool:
 	if guard == null:
 		return false
-	var up: bool = guard.up()
-	var blocks: int = guard.deflects + guard.melee_blocks
-	var perfect: bool = blocks > _blocks and _fresh > 0
-	_blocks = blocks
-	_fresh = 0 if perfect or not up else maxi(0, _fresh - 1)
-	_spoiled = _spoiled or guard.broken()
-	if up and not _was_up:
-		if _down >= tuning.answer_rearm_ticks and not _spoiled:
-			_fresh = tuning.answer_window_ticks
-		_spoiled = false
-	_down = 0 if up else mini(_down + 1, 1000)
-	_was_up = up
+	var seen: int = guard.perfect.asked().landed  # n39 rivet: Perfect is the one definition
+	var perfect: bool = seen > _blocks
+	_blocks = seen
+	from_id = guard.perfect.foe_id if perfect else from_id
 	return perfect
 
 
@@ -152,8 +139,7 @@ func write_state(ghosts: GhostPilot, out: StreamPeerBuffer) -> void:
 		return
 	out.put_utf8_string("soul_answer")
 	out.put_32(_gap)
-	out.put_32(_fresh)
-	out.put_32(_down)
-	out.put_8(int(_roll_paid) | (int(_spoiled) << 1))
+	out.put_32(_blocks)
+	out.put_8(int(_roll_paid))
 	ghosts.deploy.dump.kerf.chain.write_state(out)
 	ghosts.deploy.dump.dread.write_state(out)

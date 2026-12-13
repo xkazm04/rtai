@@ -8,7 +8,13 @@ var deflects: int = 0
 var breaks: int = 0
 var melee_blocks: int = 0
 ## Weekend lab: the timed parry (DuelParry.arm); null with --stance off.
-var parry: ParryTiming = null
+var parry: ParryTiming = null:
+	set(value):
+		parry = value
+		if value != null:
+			value.adopt(perfect)
+## n39: how fresh the raise is (Perfect, the one definition of a perfect parry).
+var perfect: PerfectTiming = PerfectTiming.new()
 ## Changing the capacity preserves the fraction of charge already earned.
 var meter_k: float = 1.0:
 	set(value):
@@ -41,6 +47,7 @@ func _init(config: GuardTuning = GuardTuning.load_table()) -> void:
 
 func step(held: bool, can_guard: bool) -> void:
 	_step_charge(held, can_guard)
+	perfect.step(_up)
 	if parry != null:
 		parry.step(_up)
 
@@ -65,6 +72,11 @@ func lower() -> void:
 
 func meter() -> float:
 	return _charge / _capacity() if _capacity() > 0.0 else 0.0
+
+
+## Every round and blow this guard turned: deflected, blocked, or parried in the timed window.
+func turned() -> int:
+	return deflects + melee_blocks + perfect.timed
 
 
 func broken() -> bool:
@@ -92,10 +104,12 @@ func deflect(arena: CombatArena, s: Shot, from: Vector2) -> bool:
 	var r: Fighter = arena.rivet
 	var contact: float = Geometry2D.segment_intersects_circle(from, s.pos, r.pos, r.radius_m)
 	var at: Vector2 = from.lerp(s.pos, maxf(contact, 0.0))
+	var shooter: int = s.shooter_id
 	if not PlayerDeflect.send_back(arena, s, r.facing, at):
 		_drain(tuning.drain_per_round * 0.5)
 		return false
 	deflects += 1
+	PerfectStreet.turned(arena, perfect, shooter)
 	_drain(tuning.drain_per_round)
 	return true
 
@@ -110,6 +124,7 @@ func blocks_melee(
 	for h: Fighter in arena.hostiles:
 		if h.id == killer_id and _in_arc(victim.facing, h.pos - victim.pos):
 			melee_blocks += 1
+			PerfectStreet.turned(arena, perfect, killer_id)
 			_drain(tuning.melee_drain)
 			return true
 	return false
@@ -119,6 +134,9 @@ func blocks_melee(
 ## counts it as a block; a drain of the whole meter breaks the guard.
 func strain(amount: float, blocked: bool) -> void:
 	melee_blocks += 1 if blocked else 0
+	if blocked:  # a boss's blow: he pays through his own layer (BossDefence), Perfect counts it
+		@warning_ignore("return_value_discarded")
+		perfect.land()
 	_drain(amount)
 
 
@@ -135,6 +153,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(deflects)
 	out.put_32(breaks)
 	out.put_32(melee_blocks)
+	perfect.write_state(out)
 	if _struck_seen:  # never set with the flag off: those tapes hash as before
 		out.put_u8(int(struck))
 
@@ -156,5 +175,6 @@ func _drain(amount: float) -> void:
 	_delay = CombatTuning.ticks(tuning.refill_delay_s)
 	if _charge == 0.0:
 		lower()
+		perfect.spoil()
 		breaks += 1
 		_stagger = CombatTuning.ticks(tuning.stagger_s)
