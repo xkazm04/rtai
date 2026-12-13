@@ -101,3 +101,27 @@ func test_a_tick_with_no_light_clears_the_ground_and_the_grade() -> void:
 	var grade: ShaderMaterial = layer._grade.material
 	var graded: int = grade.get_shader_parameter(&"light_n")
 	assert_eq(graded, 0)
+
+
+func test_a_burning_wreck_lights_the_ground_by_day_only_while_the_ground_takes_light() -> void:
+	LookN39.forced = 1
+	var svc: VehicleService = VehicleService.new()
+	svc.profiles = VehicleProfile.load_all()
+	svc.world = VehicleWorld.new()
+	var b: VehicleBody = svc.spawn_parked(&"sedan", Vector2(10, 0), Vector2.RIGHT)
+	b.state = VehicleBody.State.WRECK
+	var layer: LightLayer = _layer()
+	var fire: VehicleFire = autofree(VehicleFire.new())
+	fire.service = svc
+	fire.lights = layer
+	fire._process(0.0)
+	assert_eq(fire._lit.size(), 0, "no wear layer: daylight as before")
+	var host: Node = Node.new()
+	add_child_autofree(host)
+	var wear: StreetWear = StreetWear.mount(host)
+	fire._process(0.0)
+	assert_eq(fire._lit.size(), 1, "printed into the ground, the fire lights by day")
+	host.remove_child(wear)
+	wear.free()
+	fire._process(0.0)
+	assert_eq(fire._lit.size(), 0)

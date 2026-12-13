@@ -454,3 +454,14 @@ Read honestly:
   dirt; the cops and the blood read as before (blue and red on cream are the strongest pairs on the page).
 - The wave at dusk on the same block: four shop pools lift the square's edges, the lamp post of the next
   block cuts its own disc, the fight in the middle sits in the dimmer part and still reads. Kept as a master.
+
+## 04:12-04:25: a fire lights the ground by day
+
+- `VehicleFire` held its `fire` light off the day grade only: an additive halo over a daylight page washes out.
+  Printed into the ground it does not, so while a wear layer is live a burning wreck lights by day too (two
+  lines in `features/vehicles/vehicle_fire.gd`, the vehicles lane's file; test in `test_ground_light.gd`).
+- Crash reel by day (`car_reel --car-reel=crash --n39=on`): the wreck burns on the pavement and the tiles
+  round it take the amber on the table's 2.5 Hz beat (amber, then paper). On cream paving it is a faint warm
+  ring; on the road it would be a clear pool. The blast did not come inside the 25 s I filmed.
+- `run_unit.mjs --changed` at this point reaches 7053 tests (core/render is under everything): 7053 passed,
+  0 failed, 2 skipped. That is in effect the full suite, so I will not repeat it at the 09:00 close.

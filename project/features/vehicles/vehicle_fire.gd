@@ -166,7 +166,8 @@ func _cell(cell: Vector2i, at: Vector2, scale: Vector2) -> void:
 func _light(ids: PackedInt32Array) -> void:
 	if lights == null:
 		return
-	var on: bool = lights.grade != DAY
+	# n39 gfx (--look-n39): printed into the ground under the actors, a fire lights by day too
+	var on: bool = lights.grade != DAY or StreetWear.live != null
 	for id: int in _lit.keys():
 		if not on or not ids.has(id):
 			lights.remove(_lit[id])
