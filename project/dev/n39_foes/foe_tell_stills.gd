@@ -20,9 +20,9 @@ const KINDS: Array = [
 func _initialize() -> void:
 	var args: ArenaArgs = ArenaArgs.parse()
 	var out: String = args.text("--out")
-	var src: GDScript = load("res://dev/foes_n33/tell_studio.gd")
+	var src: GDScript = load("res://dev/n39_foes/foe_tell_studio.gd")
 	if not out.is_absolute_path() or src == null or not src.can_instantiate():
-		printerr("foe_tell_stills needs --out=<absolute dir> and the n33 tell studio")
+		printerr("foe_tell_stills needs --out=<absolute dir> and the tell studio")
 		quit(2)
 		return
 	var rig: Node = src.new()

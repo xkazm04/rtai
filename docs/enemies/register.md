@@ -19,9 +19,9 @@ Kinds: 15. Waivers: 17. Open issues: 0.
 | war_machine | deployed | pass | waived | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass | pass |
 | sergeant_mulroney | deployed | pass | waived | pass | pass | pass | pass | pass | pass | waived | waived | pass | pass | pass | pass |
 | appliance_warden | deployed | pass | waived | pass | pass | pass | pass | pass | pass | pass | waived | pass | pass | pass | pass |
-| pouncer | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** |
-| winch | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** |
-| lobber | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** |
+| pouncer | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
+| winch | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
+| lobber | in_pipeline | pass | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | **FAIL** |
 
 ## Stages
 
@@ -288,17 +288,17 @@ Kinds: 15. Waivers: 17. Open issues: 0.
 | Data row | pass | robot, tier 2, hp 4, pounce | `project/data/tables/enemies.json` |
 | Behaviour signature | fail | no movement signature (enemies.json `signature`) | `project/data/tables/enemies.json` |
 | Sheets | fail | no equipped sheet view | `project/data/tables/cast_cards.json` |
-| Facings | fail | not started |  |
+| Facings | fail | five drawn facings mirrored to eight on its one card; one pitch (about 55) |  |
 | Hit and reaction | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Death per damage type | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Fatality | fail | no signature_kills.json row names this kind in `variants` | `project/data/tables/signature_kills.json` |
 | Attack sound | fail | pounce: no attack sound of its own (StageAudio.shot_cue) | `project/features/audio/stage_audio.gd` |
 | Flat silhouette | fail | not in the silhouette pack | `evidence/n35/shapes/silhouette/after` |
 | Dot path | fail | not in the dots pack | `evidence/n35/judges/dots/merged` |
-| Attack tell | fail | not in tell_stills | `evidence/n36/tells/tells.json` |
+| Attack tell | pass | pouncer_leap 1946 px, pouncer_rake 2046 px | `evidence/n36/tells/tells.json` |
 | TTK band | fail | no front rows for this kind | `evidence/n36/soften/ttk.json` |
 | React matrix coverage | fail | 0 of 14 weapons scored | `evidence/week/register/scores_wk.json` |
-| Feet and scale | fail | not started |  |
+| Feet and scale | fail | own measure on the card at 32 px/m, not cast_feet.py: soles planted within 0.34 px; the walk's body jump 0.5-12.0 px by facing (the up-right walk is at the 12 px bar) |  |
 
 ## winch (in_pipeline)
 
@@ -307,17 +307,17 @@ Kinds: 15. Waivers: 17. Open issues: 0.
 | Data row | pass | robot, tier 3, hp 8, hook | `project/data/tables/enemies.json` |
 | Behaviour signature | fail | no movement signature (enemies.json `signature`) | `project/data/tables/enemies.json` |
 | Sheets | fail | no equipped sheet view | `project/data/tables/cast_cards.json` |
-| Facings | fail | not started |  |
+| Facings | fail | five drawn facings mirrored to eight on its one card; one pitch (about 55), so not the two-pitch audit this stage asks for |  |
 | Hit and reaction | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Death per damage type | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Fatality | fail | no signature_kills.json row names this kind in `variants` | `project/data/tables/signature_kills.json` |
 | Attack sound | fail | hook: no attack sound of its own (StageAudio.shot_cue) | `project/features/audio/stage_audio.gd` |
 | Flat silhouette | fail | not in the silhouette pack | `evidence/n35/shapes/silhouette/after` |
 | Dot path | fail | not in the dots pack | `evidence/n35/judges/dots/merged` |
-| Attack tell | fail | not in tell_stills | `evidence/n36/tells/tells.json` |
+| Attack tell | pass | winch_hook 3678 px, winch_punch 4196 px | `evidence/n36/tells/tells.json` |
 | TTK band | fail | no front rows for this kind | `evidence/n36/soften/ttk.json` |
 | React matrix coverage | fail | 0 of 14 weapons scored | `evidence/week/register/scores_wk.json` |
-| Feet and scale | fail | not started |  |
+| Feet and scale | fail | own measure on the card at 32 px/m, not cast_feet.py (one pitch, no run): soles planted within 0.37 px over stand and both walk cells, the walk's body jump at most 7.2 px, standing 69-73 px for 2.2 m |  |
 
 ## lobber (in_pipeline)
 
@@ -326,14 +326,14 @@ Kinds: 15. Waivers: 17. Open issues: 0.
 | Data row | pass | robot, tier 3, hp 5, lob | `project/data/tables/enemies.json` |
 | Behaviour signature | fail | no movement signature (enemies.json `signature`) | `project/data/tables/enemies.json` |
 | Sheets | fail | no equipped sheet view | `project/data/tables/cast_cards.json` |
-| Facings | fail | not started |  |
+| Facings | fail | five drawn facings mirrored to eight on its one card; one pitch |  |
 | Hit and reaction | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Death per damage type | fail | not in the react matrix | `evidence/week/register/scores_wk.json` |
 | Fatality | fail | no signature_kills.json row names this kind in `variants` | `project/data/tables/signature_kills.json` |
 | Attack sound | fail | lob: no attack sound of its own (StageAudio.shot_cue) | `project/features/audio/stage_audio.gd` |
 | Flat silhouette | fail | not in the silhouette pack | `evidence/n35/shapes/silhouette/after` |
 | Dot path | fail | not in the dots pack | `evidence/n35/judges/dots/merged` |
-| Attack tell | fail | not in tell_stills | `evidence/n36/tells/tells.json` |
+| Attack tell | pass | lobber_lob 2460 px, lobber_swat 2976 px | `evidence/n36/tells/tells.json` |
 | TTK band | fail | no front rows for this kind | `evidence/n36/soften/ttk.json` |
 | React matrix coverage | fail | 0 of 14 weapons scored | `evidence/week/register/scores_wk.json` |
-| Feet and scale | fail | not started |  |
+| Feet and scale | fail | own measure on the card at 32 px/m, not cast_feet.py: soles planted; the walk's body jump 2.6-3.7 px, but 22 px in the up-right facing (the sling arm swings across): over the 12 px bar |  |

@@ -483,3 +483,32 @@ the one yellow body in a dozen blue ones).
    arm's length is not what a person does. It now gets its guard up for a close blow (a block,
    sometimes a parry): 1 of 4 swats landed in the same lab.
 Both change what the 20-seed batch measured for the flag-on rows; it is rerun at the end.
+
+## R2 cycle 8 (04:20 - 04:40): the register's stages, as far as they go
+
+**Tell stills: pass for all three kinds** (2 of 14 stages each now). `node tools/dev/run.mjs
+foe_tell_stills --windowed --out=<abs dir>` runs the n33 tell studio on the six attacks. Three
+things stood between the studio and the kinds, none of them in the kinds: the studio reads a
+cell only off the cast's view sheets (a plate subclass reads their card), a parked wave held
+the squad's attack tokens (each kind stands alone), and the studio holds a melee kind's first
+swing by a cooldown that the cast's swing counts down and my brains never read, so no token was
+ever offered (counted down in the studio subclass). First run: every first attack "forced", 0 px.
+Now, mid-tell against idle at 32 px/m (the bar is 300 px and a different cell): winch hook
+3678, punch 4196; pouncer leap 1946, rake 2046; lobber lob 2460, swat 2976. The six rows are
+merged into the stage's evidence file; the plates are `evidence/n39/foes/tells/`.
+
+**React matrix: not passed, and why.** `react_matrix.mjs --kinds=winch,pouncer` captured the claw
+and the chainsaw (the strips are in `evidence/n39/foes/matrix/`: the claw's hit flashes and the
+winch recoils, its death is the robot cut in two; the chainsaw takes the pouncer apart) and
+stopped at the electro baton: no kill after its one press on the winch. Most likely the winch's
+rush punch reaches Rivet first and shoves him out of reach (the two that worked made contact at
+ticks 55-60, the punch lands at 66); not verified further. The stage needs all 14 weapons, so
+hit_react, react_matrix and deaths_by_type stay failed with that note.
+
+**The rest, stated in the rows' notes rather than waived:** behaviour (their movement is their
+own brain, not a FoeSigRow; the winch stood behind its line on 69 % of the ticks it had one),
+sheets and facings (one card, one pitch), fatality (the robot type deaths), audio (cues of their
+own now, but the judge reads round cues), feet (own measure: soles planted, the winch's walk
+jump 7.2 px; the lobber's up-right walk 22 px, over the bar), silhouette and dots (need fresh
+judges; a builder spawns none), ttk band (no type rows, left alone on purpose).
+`register.mjs --check`: 0 issues, 17 waivers (unchanged).
