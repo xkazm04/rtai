@@ -3,8 +3,7 @@ extends "res://features/gauntlet/bot/gauntlet_bot.gd"
 ## it stands, holds the guard up and turns to the nearest foe (a late turn: every TURN_TICKS).
 ## `--turtle=cycle` (the default): every other PERIOD of a live fight, wherever the fight is.
 ## `--turtle=stand`: from the tick a wave is first seen (a foe inside SEEN_M) for STAND ticks,
-## so the wave walks up to a Rivet who never moved. The gauge tallies the turtle ticks on their
-## own: "does the wave wrap a standing, guarding Rivet" has a number.
+## so the wave walks up to a Rivet who never moved. The gauge tallies those ticks on their own.
 
 const PERIOD: int = 10 * SimClock.TICK_RATE
 const TURN_TICKS: int = 24

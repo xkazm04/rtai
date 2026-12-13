@@ -8,6 +8,7 @@ extends RefCounted
 ## the next arrivals when some are still walking in. Whoever holds a fire token is the
 ## rearguard: it backs off facing him at its fighting pace and keeps shooting; the rest lower
 ## the gun and run. They form a line at the spot, hold it HOLD_TICKS, and come again together.
+## Members on the other side of Rivet are not ordered (nobody runs past him): they fight on.
 ## The same order answers a soul (n39 ghosts): when SOUL_ROUTED members were sent running by
 ## one, the flinch is theirs (SoulDread), then the squad regroups instead of trickling back.
 
@@ -20,6 +21,8 @@ const FAR_M: float = 16.0
 const LINE_GAP_M: float = 1.4
 const ARRIVED_M: float = 1.2
 const COVER_M: float = 5.0
+## A way back that comes this close to Rivet is no way back.
+const PASS_M: float = 3.0
 const MAX_TICKS: int = 4 * SimClock.TICK_RATE
 const HOLD_TICKS: int = SimClock.TICK_RATE
 const SOUL_ROUTED: int = 2
@@ -103,24 +106,10 @@ func velocity(mind: SquadMind, map: GuardRouteMap) -> Vector2:
 
 
 func _order(pit: EnemyPit, map: GuardRouteMap) -> void:
-	var who: Array[EnemyAgent] = []
-	var mid: Vector2 = Vector2.ZERO
-	var far: Vector2 = Vector2.ZERO
-	var far_n: int = 0
-	for e: EnemyAgent in pit.agents:
-		var d: float = e.pos.distance_to(pit.rivet_pos)
-		if d > FAR_M:
-			far += e.pos
-			far_n += 1
-		elif d <= NEAR_M and falls_back(e, pit.roster):
-			who.append(e)
-			mid += e.pos
+	var away: Vector2 = _side(pit)
+	var who: Array[EnemyAgent] = _called(pit, away)
 	if who.size() < MIN_LEFT:
 		return
-	var toward: Vector2 = far / far_n if far_n > 0 else mid / who.size()
-	var away: Vector2 = pit.rivet_pos.direction_to(toward)
-	if away == Vector2.ZERO:
-		away = Vector2.RIGHT
 	spot = _cover(pit.rivet_pos + away * BACK_M, away, pit, map)
 	var across: Vector2 = away.orthogonal()
 	who.sort_custom(
@@ -137,6 +126,42 @@ func _order(pit: EnemyPit, map: GuardRouteMap) -> void:
 	_until = pit.tick + MAX_TICKS
 	_hold_until = -1
 	calls += 1
+	Log.info("squad", "fall back: %d to %s at tick %d" % [who.size(), spot.round(), pit.tick])
+
+
+## The way back from Rivet: toward the members still walking in when there are some, else
+## toward the middle of the gunmen near him.
+func _side(pit: EnemyPit) -> Vector2:
+	var mid: Vector2 = Vector2.ZERO
+	var far: Vector2 = Vector2.ZERO
+	var near_n: int = 0
+	var far_n: int = 0
+	for e: EnemyAgent in pit.agents:
+		var d: float = e.pos.distance_to(pit.rivet_pos)
+		if d > FAR_M:
+			far += e.pos
+			far_n += 1
+		elif d <= NEAR_M and falls_back(e, pit.roster):
+			mid += e.pos
+			near_n += 1
+	var toward: Vector2 = far / far_n if far_n > 0 else mid / maxi(near_n, 1)
+	var away: Vector2 = pit.rivet_pos.direction_to(toward)
+	return away if away != Vector2.ZERO else Vector2.RIGHT
+
+
+## The gunmen near Rivet whose way back does not pass him: nobody is ordered to run through
+## his reach, the members on his other side fight on from there.
+func _called(pit: EnemyPit, away: Vector2) -> Array[EnemyAgent]:
+	var rivet: Vector2 = pit.rivet_pos
+	var back: Vector2 = rivet + away * BACK_M
+	var who: Array[EnemyAgent] = []
+	for e: EnemyAgent in pit.agents:
+		if e.pos.distance_to(rivet) > NEAR_M or not falls_back(e, pit.roster):
+			continue
+		var near: Vector2 = Geometry2D.get_closest_point_to_segment(rivet, e.pos, back)
+		if near.distance_to(rivet) >= PASS_M:
+			who.append(e)
+	return who
 
 
 ## `at` moved behind the nearest prop within COVER_M (seen from Rivet), else `at` in bounds.

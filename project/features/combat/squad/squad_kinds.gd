@@ -8,15 +8,21 @@ extends RefCounted
 ##     turret and the rocket wait; and the strafers give way to them (SquadLanes.give_way).
 ##   - The riot wall advances while the guns pin Rivet. With guns alive that are not on him yet
 ##     (still walking in, held, behind a prop) the rank waits WALL_WAIT_M off him, shoulder to
-##     shoulder, for WALL_WAIT_TICKS at most; with no gun left it comes on as before.
+##     shoulder, for WALL_WAIT_TICKS at most; with no gun left it comes on as before. And
+##     while the gunmen fall back (SquadRally) the rank holds the street WALL_COVER_M off him.
 
 const WALL_WAIT_M: float = 5.5
+const WALL_COVER_M: float = 6.0
 const WALL_WAIT_TICKS: int = 4 * SimClock.TICK_RATE
 ## A gun pins for this long after its last round.
 const PIN_TICKS: int = SimClock.TICK_RATE
 
 ## Ticks the wall has waited since the guns last pinned (the gauge reads it).
 var wall_waited: int = 0
+## All the ticks the wall has waited (a run's count).
+var wall_wait_total: int = 0
+## True while the squad's gunmen are falling back (SquadTactics.plan sets it).
+var covering: bool = false
 var _guns: int = 0
 var _pinning: int = 0
 var _wall_tick: int = -1
@@ -53,4 +59,7 @@ func wall_reach(pit: EnemyPit, reach: float) -> float:
 		_wall_waits = _guns > 0 and _pinning == 0 and wall_waited < WALL_WAIT_TICKS
 		if _wall_waits and reach <= WALL_WAIT_M:
 			wall_waited += 1
+			wall_wait_total += 1
+	if covering:
+		return maxf(reach, WALL_COVER_M)
 	return maxf(reach, WALL_WAIT_M) if _wall_waits else reach

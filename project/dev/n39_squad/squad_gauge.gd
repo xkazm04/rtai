@@ -1,17 +1,16 @@
 extends "res://dev/gauntlet/gauntlet.gd"
 ## n39 squad: the gauntlet with the read-only group gauge after every headless tick. Same flags,
-## plus --gauge-out=<abs json> (gtai.n39-squad-gauge/1). The run itself is unchanged.
+## plus --gauge-out=<abs json> (gtai.n39-squad-gauge/1), --turtle[=stand] (TurtlePilot; `turtle`
+## in the json is the gauge over its ticks), --gauge-trace (a log line of positions each 0.5 s).
 
 const Tally = preload("res://dev/n39_squad/gauge_tally.gd")
 const Turtle = preload("res://dev/n39_squad/turtle_pilot.gd")
 const OUT_FLAG: String = "--gauge-out"
 const TURTLE_FLAG: String = "--turtle"
-## --gauge-trace: every half second one log line: Rivet's x,y and each living foe as dx,y.
 const TRACE_FLAG: String = "--gauge-trace"
 
 var _out_path: String = ""
 var _tally: Tally = Tally.new()
-## --turtle: the same gauge over the ticks the bot stands behind its guard.
 var _stood: Tally = Tally.new()
 var _turtle: bool = false
 var _stand: bool = false
@@ -75,6 +74,8 @@ func _write_gauge() -> void:
 	var file: FileAccess = FileAccess.open(_out_path, FileAccess.WRITE) if dir_error == OK else null
 	var out: Dictionary = _tally.to_dict()
 	out["seed"] = run.seed
+	var tactics: SquadTactics = session.stage.arena.squad_ai.pit.tactics
+	out["squad"] = tactics.counts() if tactics != null else {}
 	if _turtle:
 		out["turtle"] = _stood.to_dict()
 	out["waves"] = run.wave

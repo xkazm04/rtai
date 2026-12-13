@@ -45,6 +45,16 @@ func test_the_wall_waits_for_guns_that_are_not_on_him_yet() -> void:
 	assert_eq(kinds.wall_reach(pit, 2.0), 2.0, "the guns pin him: the wall comes on")
 
 
+func test_the_wall_holds_the_street_while_the_gunmen_fall_back() -> void:
+	var pit: EnemyPit = _pit()
+	var kinds: SquadKinds = SquadKinds.new()
+	kinds.note(pit)
+	assert_eq(kinds.wall_reach(pit, 1.0), 1.0)
+	kinds.covering = true
+	assert_eq(kinds.wall_reach(pit, 1.0), SquadKinds.WALL_COVER_M)
+	assert_eq(kinds.wall_reach(pit, 9.0), 9.0)
+
+
 func test_a_gun_that_just_fired_still_pins() -> void:
 	var pit: EnemyPit = _pit()
 	var kinds: SquadKinds = SquadKinds.new()

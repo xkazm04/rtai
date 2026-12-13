@@ -12,6 +12,9 @@ const CLOSE_K: float = 0.7
 
 var reeling: bool = false
 var lobbed: bool = false
+## Ticks the guns were held for a haul and the ring was closed for a canister (a run's counts).
+var reel_ticks: int = 0
+var lob_ticks: int = 0
 
 
 ## Once per tick, before anyone steps.
@@ -30,6 +33,8 @@ func note(arena: CombatArena) -> void:
 			var lob: LobberBrain = brain as LobberBrain
 			var flying: bool = lob.shell_lands >= 0 and not lob.shell_back
 			lobbed = lobbed or flying or lob.phase == LobberBrain.P_WIND
+	reel_ticks += int(reeling)
+	lob_ticks += int(lobbed)
 
 
 ## The ring a strafing member holds, given the one its own brain asked for.

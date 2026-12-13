@@ -113,13 +113,12 @@ func _panics(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> bool:
 	return false
 
 
-## The squad's order (n39 SquadRally: the fallback) or the kind's own signature move; INF when
-## neither moves this member and its plan decides.
+## The squad's order (n39: out of a car's line, the fallback) or the kind's own signature move;
+## INF when neither moves this member and its plan decides.
 func _led(pit: EnemyPit, map: GuardRouteMap) -> Vector2:
-	if pit.tactics != null:
-		var back: Vector2 = pit.tactics.rally.velocity(self, map)
-		if back.is_finite():
-			return back
+	var out: Vector2 = pit.tactics.order(self, pit, map) if pit.tactics != null else Vector2.INF
+	if out.is_finite():
+		return out
 	return sig.velocity(self, pit, map) if sig != null else Vector2.INF
 
 

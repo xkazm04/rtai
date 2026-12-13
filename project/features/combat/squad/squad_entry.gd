@@ -25,6 +25,8 @@ const TAKERS: StringName = &"squad_entry_takers"
 
 ## The flankers still running in (SquadTactics.entry).
 var inbound: Dictionary[int, bool] = {}
+## Flankers sent so far (a run's count).
+var total: int = 0
 
 
 ## Once per tick: a flanker that has closed (or died) is inbound no more.
@@ -78,6 +80,7 @@ static func flank(wave: GauntletLiveWave, arena: CombatArena) -> void:
 		foe.pos = arena.walls.push_out(at, foe.radius_m) if arena.walls != null else at
 		foe.facing = foe.pos.direction_to(arena.rivet.pos)
 		squad.pit.tactics.entry.inbound[foe.id] = true
+		squad.pit.tactics.entry.total += 1
 		went += 1
 	if went > 0:
 		Log.info("squad", "entry: %d of %d come up behind" % [went, wave.members.size()])

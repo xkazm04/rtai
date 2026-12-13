@@ -9,6 +9,7 @@ extends RefCounted
 ##   SquadKinds  one squad-level decision for each kind that keeps its own ground;
 ##   SquadRally  half the wave down: the gunmen fall back to one spot together and come again;
 ##   SquadSight  the squad shares a last-seen spot and searches it when nobody has a line;
+##   SquadCar    the squad scatters from the line of a car Rivet drives;
 ##   SquadAllies the n39 kinds are used: no round at a Rivet on a winch's cable, the ring closes
 ##               while a lobber's canister makes him move.
 ## ArenaSquad plans once per tick; SquadMind asks `strafe` where it used to orbit.
@@ -22,6 +23,7 @@ var entry: SquadEntry = SquadEntry.new()
 var kinds: SquadKinds = SquadKinds.new()
 var rally: SquadRally = SquadRally.new()
 var sight: SquadSight = SquadSight.new()
+var car: SquadCar = SquadCar.new()
 
 
 ## Null when the flag is off: every hook is `if tactics != null`.
@@ -43,6 +45,8 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	sight.note(pit)
 	var squad: ArenaSquad = arena.squad_ai
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
+	kinds.covering = rally.active()
+	car.note(arena)
 	slots.plan(pit, map)
 
 
@@ -54,6 +58,26 @@ func strafe(e: EnemyAgent, pit: EnemyPit, ring: float) -> Vector2:
 	if not e.melee() and e.token:
 		v += SquadLanes.sidestep(e, pit)
 	return v + SquadLanes.give_way(e, pit)
+
+
+## What the layer did in this run, for the gauge and a report.
+func counts() -> Dictionary:
+	return {
+		"entry_sent": entry.total,
+		"fallbacks": rally.calls,
+		"searches": sight.searches,
+		"wall_wait_ticks": kinds.wall_wait_total,
+		"reel_hold_ticks": allies.reel_ticks,
+		"lob_close_ticks": allies.lob_ticks,
+		"car_scatter_ticks": car.scatter_ticks,
+	}
+
+
+## A squad order that overrides a member's own brain this tick: out of the line of a car Rivet
+## drives, then the fallback. INF: none.
+func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	var out: Vector2 = car.scatter(mind.agent, pit)
+	return out if out.is_finite() else rally.velocity(mind, map)
 
 
 ## A member on an order of its own (running in from behind, falling back): it takes no slot.

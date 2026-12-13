@@ -16,6 +16,8 @@ const FAN_M: float = 5.0
 var last: Vector2 = Vector2.INF
 var heading: Vector2 = Vector2.ZERO
 var blind: int = 0
+## Searches begun so far (a run's count).
+var searches: int = 0
 
 
 ## Once per tick, from the members' sight on the tick before.
@@ -25,6 +27,7 @@ func note(pit: EnemyPit) -> void:
 		seen = seen or e.sees
 	if not seen:
 		blind += 1
+		searches += int(blind == LOST_TICKS + 1 and last.is_finite())
 		return
 	if last.is_finite() and not pit.rivet_pos.is_equal_approx(last):
 		heading = last.direction_to(pit.rivet_pos)

@@ -370,3 +370,32 @@ Hooks for all of it are in (one script, then tests):
   the blind members walk to that spot, on along his heading and to both sides, a new spot every 2 s, and
   after 8 s they hear him and come as before. A station guard (quest 1's dock) does the same for itself
   and fires at nothing while it searches.
+
+Checks at commit `ff232024e` (02:50): the full unit suite ran once by accident (`run_unit --changed` with
+a boot autoload in the diff means FULL): 7064 passed, 1 failed (my own new wall test, fixed before the
+commit), 2 skipped. `run_scenarios --changed=d71fe9fec`, flags off: 20 selected, 20 passed. Lint: 22 of 22.
+
+Cycle 10 measured (eight seeds x five waves, `--n39=on`), before it (kerbs + entry) -> with it:
+
+| what | kerbs + entry | + kinds, fallback, search |
+|---|---|---|
+| both sides, 9 m / 14 m / 19 m | 0.199 / 0.210 / 0.276 | 0.145 / 0.191 / 0.246 |
+| rounds through a mate, all / SWAT pair / contractor | 0.068 / 0.141 / 0.007 | 0.043 / 0.042 / 0.030 |
+| idle in sight, all / a second or longer | 0.093 / 0.022 | 0.082 / 0.011 |
+| idle, SWAT pair / contractor / rocket trooper | 0.267 / 0.211 / 0.188 | 0.182 / 0.122 / 0.223 |
+| Rivet hp lost | 906 | 1017 |
+
+And what the layer did in those 40 waves: 65 flankers sent, 19 fallbacks, 9 searches, the guns held
+203 ticks for a winch's haul, the ring closed 4760 ticks (9 % of the time) for a lobber, the riot wall
+waited 9 ticks. Read: holding every kind's round did NOT make them stand this time (round 1's result
+turned over: the SWAT pair fires through a mate a third as often and stands less, because a blocked
+holder now hands the lane over). The wall's wait is a rule that almost never fires: by the time the rank
+is 5.5 m from him the guns have had him in range for seconds. The ring paid for the fallback (0.199 ->
+0.145): 19 times the survivors left it for one line.
+
+The trace of a fallback (seed 39, tick 2279) showed a real fault: three cops stood 1-4 m EAST of Rivet,
+four west, the line was set 13 m west, and the three were ordered to run past him; all three died on the
+way. Now nobody is ordered whose way back comes within 3 m of Rivet: those fight on from their side.
+Added with it: while the gunmen fall back the riot wall holds the street 6 m off him (its second squad
+rule, and one that does fire), and `SquadCar` (a member in the lane a car Rivet drives will sweep in the
+next 1.2 s runs out of it sideways; only on a stage with `--car-seat=on`, so unit tests only).

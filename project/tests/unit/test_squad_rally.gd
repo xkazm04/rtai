@@ -156,6 +156,18 @@ func test_a_soul_that_routs_two_brings_the_regroup_and_not_twice_in_a_row() -> v
 	assert_true(rally.ordered(cops[0].agent.id))
 
 
+func test_nobody_is_ordered_to_run_past_rivet() -> void:
+	var arena: CombatArena = _arena()
+	var pit: EnemyPit = arena.squad_ai.pit
+	var east: Array[SquadMind] = _line(arena, 4)
+	var west: SquadMind = _member(arena, Vector2(-3, 0))
+	var rally: SquadRally = SquadRally.new()
+	rally.note(pit, map, 0.5, 0)
+	assert_true(rally.ordered(east[0].agent.id))
+	assert_false(rally.ordered(west.agent.id), "the man behind Rivet fights on from there")
+	assert_false(west.agent.broke)
+
+
 func test_the_spot_is_at_the_next_arrivals_when_some_are_still_walking_in() -> void:
 	var arena: CombatArena = _arena()
 	var pit: EnemyPit = arena.squad_ai.pit
