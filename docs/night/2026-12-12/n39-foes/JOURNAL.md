@@ -739,3 +739,18 @@ StageAudio). Both takes under the play line, 48 px/m, audio normalised to -1 dB 
 Looked at as frames and a waveform: the pictures are the labs as before; the sound track has
 clear transients at the strikes and a lower bed under the tells. I cannot listen on this machine,
 so whether each reads as its kind is the owner's ear; the counts prove they fire.
+
+## R4 step 4: "the foe lab spawns no enemies on int-n39" (coordinator, from the impact lane)
+
+Merged int-n39 (`bff70e2ff`/`9e5381050`: impact, bossart, ghosts with the street cars under the
+umbrella, rivet round 4) into the branch and ran the lab: with `--n39=on --bot=average` every lab
+spawns and fights (pouncer: 3 kills; mixed: winch, lobber and pouncer tells; snapper_pair: 5 kills;
+wave 3). Not another lane's change. The lab itself had **two silent traps**, both mine:
+1. without `--new-foes=on` or `--n39=on` the kinds are off: a named lab fights nothing, prints a
+   tally of zeros (`seconds: 0`) and exits 0;
+2. without `--bot=<profile>` the gauntlet's run profile is `human`: headless, it waits for a
+   person, no wave starts, and again a tally of zeros.
+Fixed in `foe_lab.gd`: a named lab refuses to run with its kinds off (exit 2, "invalid argument
+--lab=pouncer needs --new-foes=on or --n39=on"), and `--bot` defaults to `average`. Checked: no flag
+-> exit 2 with that line; `--new-foes=on` alone (no `--bot`) -> the pouncers fight (12 hp of pounces
+in 10 s). `--lab=wave` with the kinds off stays valid (the batch's `off` config).
