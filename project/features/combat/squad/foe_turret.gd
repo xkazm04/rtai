@@ -25,7 +25,8 @@ func step(e: EnemyAgent, h: Fighter, arena: CombatArena) -> Shot:
 	match phase:
 		Phase.IDLE:
 			var watched: bool = _watch(e, h, arena)
-			if watched and e.token and h.cooldown == 0 and e.has_shot_at(arena.rivet.pos):
+			var open: bool = SquadTactics.lane_in(e, arena)  # n39: no mate on the line
+			if watched and open and e.token and h.cooldown == 0 and e.has_shot_at(arena.rivet.pos):
 				_start = h.pos.direction_to(arena.rivet.pos).rotated(-HALF_ARC)
 				if _start.is_zero_approx():
 					_start = h.facing

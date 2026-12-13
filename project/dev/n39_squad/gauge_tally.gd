@@ -12,6 +12,7 @@ const Kinds = preload("res://dev/n39_squad/gauge_kinds.gd")
 const SCHEMA: String = "gtai.n39-squad-gauge/1"
 const SIGHT_M: float = 14.0
 const NEAR_M: float = 9.0
+const SCREEN_M: float = 19.0
 const IDLE_MPS: float = 0.35
 const IDLE_STREAK: int = SimClock.TICK_RATE
 const SECTORS: int = 8
@@ -52,7 +53,7 @@ func observe(stage: ArenaStage) -> void:
 			_streak[h.id] = 0
 			_add("blind_ticks")
 			_add("blind_idle_ticks", int(vel.length() < IDLE_MPS))
-	_tally_arcs(seen, arena.rivet.pos)
+	_tally_arcs(seen, living, arena.rivet.pos)
 	_tally_lanes(living, arena, squad)
 	react.observe(stage, living, seen)
 
@@ -112,27 +113,44 @@ func _note_motion(mind: SquadMind) -> String:
 
 
 ## Sectors of the circle around Rivet that hold a foe within NEAR_M; a surround is a group whose
-## widest empty gap is under half the circle.
-func _tally_arcs(seen: Array[Fighter], rivet: Vector2) -> void:
+## widest empty gap is under half the circle. Round 2 adds the same test at two wider ranges:
+## `wide` inside SIGHT_M with a clear line (where the pistols stand off), `screen` inside
+## SCREEN_M (what the player has on screen: a cop 15 m behind him is behind him).
+func _tally_arcs(seen: Array[Fighter], living: Array[Fighter], rivet: Vector2) -> void:
 	var angles: Array[float] = []
 	var used: Dictionary[int, bool] = {}
 	for h: Fighter in seen:
 		var to: Vector2 = h.pos - rivet
-		if to.length() > NEAR_M:
-			continue
-		var a: float = fposmod(to.angle(), TAU)
-		angles.append(a)
-		used[int(a / (TAU / SECTORS)) % SECTORS] = true
+		if to.length() <= NEAR_M:
+			var a: float = fposmod(to.angle(), TAU)
+			angles.append(a)
+			used[int(a / (TAU / SECTORS)) % SECTORS] = true
+	_ring("wide", seen, rivet, SIGHT_M)
+	_ring("screen", living, rivet, SCREEN_M)
 	if angles.size() < 3:
 		return
 	_add("group_ticks")
 	_add("arcs", used.size())
 	_add("arcs_possible", mini(angles.size(), SECTORS))
+	_add("surround_ticks", int(_widest(angles) < PI))
+
+
+func _ring(key: String, foes: Array[Fighter], rivet: Vector2, within: float) -> void:
+	var angles: Array[float] = []
+	for h: Fighter in foes:
+		if h.pos.distance_to(rivet) <= within:
+			angles.append(fposmod((h.pos - rivet).angle(), TAU))
+	if angles.size() >= 3:
+		_add(key + "_ticks")
+		_add(key + "_surround_ticks", int(_widest(angles) < PI))
+
+
+static func _widest(angles: Array[float]) -> float:
 	angles.sort()
 	var widest: float = TAU - angles[-1] + angles[0]
 	for i: int in range(1, angles.size()):
 		widest = maxf(widest, angles[i] - angles[i - 1])
-	_add("surround_ticks", int(widest < PI))
+	return widest
 
 
 func _tally_lanes(living: Array[Fighter], arena: CombatArena, squad: ArenaSquad) -> void:
@@ -177,6 +195,8 @@ func to_dict() -> Dictionary:
 	out["arcs_mean"] = _share("arcs", "group_ticks")
 	out["arcs_share"] = _share("arcs", "arcs_possible")
 	out["surround_share"] = _share("surround_ticks", "group_ticks")
+	out["wide_surround_share"] = _share("wide_surround_ticks", "wide_ticks")
+	out["screen_surround_share"] = _share("screen_surround_ticks", "screen_ticks")
 	out["lane_blocked_share"] = _share("lane_blocked_ticks", "shooter_ticks")
 	out["rounds_through_mate_share"] = _share("rounds_through_mate", "rounds")
 	out["rivet_hp_lost"] = snappedf(_hp_lost, 0.1)

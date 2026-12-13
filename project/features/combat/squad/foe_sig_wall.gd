@@ -36,7 +36,8 @@ class Line:
 		# Aim one walking step ahead. A single physics tick is shorter than the extra
 		# distance from Rivet to an outer slot and can send a formed rank backwards.
 		var step_m: float = arch.speed_mps * arch.reaction_ticks * SimClock.TICK_DT
-		var mid: Vector2 = pit.rivet_pos - forward * maxf(0.0, farthest - step_m)
+		var reach: float = SquadKinds.reach_of(pit, maxf(0.0, farthest - step_m))  # n39: waits
+		var mid: Vector2 = pit.rivet_pos - forward * reach
 		var hold: bool = FoeSigWallHold.on(arch.sig)
 		if hold:
 			var paced: Array[Vector2] = FoeSigWallHold.pace(rank, [mid, forward], arch.speed_mps)

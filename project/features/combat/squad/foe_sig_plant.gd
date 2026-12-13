@@ -31,6 +31,11 @@ func engages(mind: SquadMind, h: Fighter, squad: ArenaSquad) -> bool:
 			pit.roster.gait_settle_ticks
 		)
 	_can_arm = in_lane and can_reach and e.token and squad.gaits.may_fire(mind, pit.tick)
+	if _can_arm and not SquadTactics.lane_open(e, pit):  # n39: a mate on the line: step off it
+		_can_arm = false
+		if _side_left <= 0.0:
+			_side_dir = SquadLanes.sidestep(e, pit).normalized()
+			_side_left = e.arch.sig.side_step_m
 	if not _can_arm:
 		_planted = false
 		h.tell_left = 0

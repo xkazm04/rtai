@@ -8,6 +8,8 @@ extends RefCounted
 
 const PAD_M: float = 0.2
 const NEAR_M: float = 0.3
+## How far off a held gun's line a strafer walks before it stops giving way.
+const GIVE_M: float = 0.6
 ## The shield robot's job is to stand in front of the guns (its `screen` signature): they fire
 ## past it as before, it never blocks a line.
 const SCREEN: StringName = &"shield_robot"
@@ -33,6 +35,28 @@ static func blocker(e: EnemyAgent, pit: EnemyPit) -> EnemyAgent:
 			best = o
 			best_along = along
 	return best
+
+
+## Round 2: the other half of the rule. A member that strafes and stands on the line of a gun
+## that cannot step aside (a planted, paired or mounted kind holding a fire token) steps off
+## that line, away from it, at its strafing speed. Zero when it is on nobody's line.
+static func give_way(e: EnemyAgent, pit: EnemyPit) -> Vector2:
+	for g: EnemyAgent in pit.agents:
+		if g == e or g.melee() or not g.token or not g.sees or not g.alive():
+			continue
+		if NewFoes.is_kind(g.arch.id) or SquadSlots.steerable(g, pit.roster):
+			continue
+		var to: Vector2 = pit.rivet_pos - g.pos
+		var dist: float = to.length()
+		var dir: Vector2 = to / maxf(dist, 0.001)
+		var rel: Vector2 = e.pos - g.pos
+		var along: float = rel.dot(dir)
+		var off: float = rel.cross(dir)
+		if along < NEAR_M or along > dist - NEAR_M or absf(off) >= e.radius() + GIVE_M:
+			continue
+		var away: float = e.strafe_sign if is_zero_approx(off) else signf(off)
+		return dir.orthogonal() * away * e.arch.strafe_mps
+	return Vector2.ZERO
 
 
 ## A sideways step at strafe speed that takes `e` off the blocked line (zero when it is clear).
