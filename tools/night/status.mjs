@@ -6,7 +6,8 @@
 // Per lane: branch, commits ahead of and behind the base, the last commit's age and subject, dirty files,
 // whether a REPORT exists (and is committed), the native DLLs' state, live Godot runs there, and which other
 // lane its committed head would conflict with in a merge, on which files (git merge-tree, pair by pair: the
-// news a lane can still act on while it is awake).
+// news a lane can still act on while it is awake). Only lanes with commits the base lacks take part, and the base
+// with them: a lane already merged has nothing left to conflict, and an open lane's clash with it reads `int-<night>`.
 // --since=<time> (a round's start: "13:05" is today's, or an ISO time): a report last committed before it reads
 // `old`, and a lane whose report was committed since then and whose tree is clean is `finished`. That is the
 // question a closing run asks ("have the lanes all closed this round?") without opening ten journals.
@@ -77,8 +78,13 @@ export function main(argv, { out = console.log, err = console.error, here = film
   const trees = nightTrees(here, night, run);
   if (!trees.lanes.length && !trees.int) { err(`status: no worktree is on a ${night}-* branch (git worktree list)`); return 2; }
   const live = runs ?? activeRuns({ excludeSelf: false });
-  const clash = conflictsOf(here, trees.lanes.map((w) => w.branch), night, pairsOf);
-  const rows = [...trees.lanes, ...(trees.int ? [{ ...trees.int, lane: '(int)' }] : [])].map((w) => ({ ...laneFacts(w, base, { run, now, runs: live, fresh, since }), conflicts: clash[w.branch] ?? [] }));
+  const rows = [...trees.lanes, ...(trees.int ? [{ ...trees.int, lane: '(int)' }] : [])].map((w) => laneFacts(w, base, { run, now, runs: live, fresh, since }));
+  // Only lanes with commits the base lacks can still conflict, and the base is one of the parties: once the
+  // director has merged a lane, its old clash with another lane is settled in the base and the question for the
+  // rest is whether they merge onto THAT.
+  const open = rows.filter((r) => r.lane !== '(int)' && r.ahead > 0).map((r) => r.branch);
+  const clash = open.length ? conflictsOf(here, [base, ...open], night, pairsOf) : {};
+  for (const r of rows) r.conflicts = r.lane === '(int)' ? [] : clash[r.branch] ?? [];
   if (p.flags.json) { out(JSON.stringify({ schema: 'gtai.night-status/1', night, base, since, lanes: rows }, null, 1)); return 0; }
   for (const l of table(['lane', 'branch', 'ahead', 'behind', 'last commit', 'dirty', 'report', 'native', 'runs', 'conflicts with', 'subject'],
     rows.map((r) => [r.lane, r.side ? `${r.branch} (tree on ${r.side})` : r.branch, r.ahead, r.behind, r.last_min === null ? '-' : `${ago(r.last_min * 60000)} ago`, r.dirty, r.report, r.native, r.runs, r.conflicts.join('; ') || '-', r.subject.slice(0, 60)]))) out(l);

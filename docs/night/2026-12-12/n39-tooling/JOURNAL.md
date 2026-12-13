@@ -546,3 +546,12 @@ were cut off with the session at about 04:50.
 - The director is merging into `int-n39` now (unify, vehicles in at 3d3b68fc8). Impact's worktree is back on
   `n39-impact`. 13:59: 4 finished (rivet, tooling, unify, vehicles); waiting on bossart, foes, gfx, ghosts,
   impact, squad.
+
+## 14:45: nine lanes merged; status asks the open lanes against the merged base
+
+- 14:16 nine lanes had closed round 3; by 14:43 the director had merged all nine into `int-n39` (tooling at
+  26226c92c). Foes is the one open lane: 8 commits ahead, its report uncommitted, a Godot run going.
+- The `conflicts with` column still listed rivet x squad, unify x ghosts ... between lanes that are BOTH merged:
+  settled in int, noise now. It now takes only lanes with commits the base lacks, and the base with them. The
+  real answer this minute: `foes: int-n39: squad_slots.gd` (squad's guard "a new foe never takes a slot" against
+  foes' "only the pouncer takes one"). 1 test grew (27 in the file green).
