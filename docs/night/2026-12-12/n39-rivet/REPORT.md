@@ -135,7 +135,7 @@ a round arrives).
 Round 3 (Opus, finish):
 - `d6541fd56` the cut-off session's journal times and the report's last hash (the pose fit for
   the fall and the staged-hit tool were already in `fef658b69`)
-- (this commit) a gun or a blade stays in his hand when a heavy hit lands; his boots' skid and
+- `585af6b69` a gun or a blade stays in his hand when a heavy hit lands; his boots' skid and
   start fire on the sim's real stop, reversal and start; the frame grabber stages the stick
 
 Round 2:
@@ -233,7 +233,19 @@ dev folder, my tests).
 
 ## Digests and gates
 
-On the tree at `f7f828567` (04:16 - 04:37, nothing edited meanwhile; the test file added after
+Round 3, on the tree at `585af6b69` (nothing edited while they ran):
+
+- `node tools/tests/run_unit.mjs --changed=main`: 7068 passed, 0 failed, 2 skipped.
+- `node tools/tests/run_scenarios.mjs --changed=main`: 63 passed with flags off. **No digest
+  moved.** Round 3's changes are render-only (the hit row's choice, the boots' dust) and a dev
+  staging hook.
+- `node tools/lint/lint.mjs`: 22 of 22 in the commit hook of `585af6b69`. My first full lint of
+  round 3 had two reds: `debt-ratchet` (my dev folder grew; accepted with a ledger line) and
+  `tool-tests` (the tooling lane's `snapshot.test.mjs`, red only under the governor env, as in
+  round 2).
+- Full unit suite not run (the director runs it on the merge).
+
+Round 2, on the tree at `f7f828567` (04:16 - 04:37, nothing edited meanwhile; the test file added after
 it ran green by itself):
 
 - `node tools/tests/run_unit.mjs --changed=main`: 7062 passed, 0 failed, 2 skipped. The full

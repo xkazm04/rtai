@@ -587,3 +587,11 @@ Open: blades and guns under the beats (never judged; the rows draw bare claws), 
 - **Footfall bob: not built** (decision line): the owner asked twice for less bounce (n11, n31).
 - Masters: `r3_armed_hit_slow_before_after.mp4`, `r3_skid_stop_and_reversal.mp4`,
   `r3_skid_cells.png`.
+
+## R3 close (13:50 - 14:15)
+
+Committed `585af6b69` (the hook's lint: 22 of 22). Gates on that tree: `run_unit --changed=main`
+7068 passed, 0 failed, 2 skipped; `run_scenarios --changed=main` 63 passed, flags off, no digest
+moved. The round-2 list is done: items 1-4 in round 2, item 5 finished here (blades and guns
+under the beats, the skid on film and fixed, the bob declined by decision). REPORT.md is the
+night's one report; `frames.json` carries the round-3 takes. Nothing of mine is running.
