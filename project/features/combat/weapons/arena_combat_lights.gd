@@ -60,6 +60,8 @@ static func attach(
 	var c: ArenaCombatLights = make(p_arena, p_lights)
 	c.reduced_motion = rig != null and rig.reduced_motion
 	parent.add_child(c)
+	@warning_ignore("return_value_discarded")
+	ClashGroundLight.attach(c)  # n39 gfx: an earned contact lights the floor under --look-n39
 
 
 ## combat_lights from the lights table (absent = off).

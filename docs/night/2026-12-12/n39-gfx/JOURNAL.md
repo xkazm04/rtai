@@ -356,3 +356,14 @@ the wear pass or fed to it:
 - `RivetMuzzlePool`: the pool's origin is the round's position minus one tick of flight (under the muzzle), a
   100-degree half-angle fan, 2.4 m, three bands. Same six frames: two bands with hatched fringes open under and
   round the muzzle star and close in a tenth of a second. It reads as the flash touching the ground.
+
+## 03:12-03:20: an earned contact lights the floor
+
+- `ClashGroundLight` (features/combat/weapons, new; one hook line in `ArenaCombatLights.attach`): listens to
+  the impact lane's own signal (`ClashWatch.clashed`: parry, perfect parry, slip, riposte, stance break,
+  finisher), found lazily in the tree so their files are untouched, and starts a `clash_pool` (paper disc,
+  3 m, three bands, 10 ticks) at the contact, through the combat lights' budget (a contact inside a second of
+  a muzzle light stays dark; reduced motion: none).
+- Torque duel, `--defence-pays=on --n39=on`, parrying bot, 2400 frames: 2 pools (frames 763 and 1974). Six
+  frames of the first: a pale disc opens on the floor under both bodies as the impact lane's ring and star
+  land, and is gone in a sixth of a second. Small on that arena's wide camera; it is there.
