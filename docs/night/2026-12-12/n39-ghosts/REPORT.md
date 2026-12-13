@@ -61,7 +61,7 @@ owned, six waves, seeds 3 4 5, headless:
 
 (Measured at `028575db6`, before Ohm's answer was cut to one wounding bolt; the detection
 rules have not changed since.) Used: yes, 3 to 6 times a minute by bots that do not play for it. Degenerate by guard
-mashing or holding: no (200 times rarer). The novice earns most because his profile raises the
+mashing or holding: no (mashing about 200 times rarer than the average bot, holding about 30). The novice earns most because his profile raises the
 guard 5 ticks before a round lands, which is the timed parry; the expert raises 18 ticks early
 and holds, which is blocking and by the rules does not pay. Not shown: that it makes a run go
 further (waves reached, average bot, all four souls: 5, 5, 3 off and 3, 5, 3 on).
@@ -79,7 +79,9 @@ further (waves reached, average bot, all four souls: 5, 5, 3 off and 3, 5, 3 on)
   impact frame (`DentBowlView`); `docs/ghosts/ghost-attacks.md`.
 - `9bef84d29` a soul's answer is one strike: Ohm's forks hold instead of kill; the answering
   body stays solid until its last 10 ticks.
-- the closing commit: this report, the journal, three decision lines.
+- `68ecd79f5` this report, the journal, three decision lines.
+- the last commit (see `git log`): the bowl's impact frame made visible (a cream ring on the
+  bowled man), and the smoke runs with `--n39=on` in the arena ghost reel and a Torque duel.
 
 Tried and replaced or reduced:
 - Fear as a stun plus a scripted recoil: on film the frightened cops wore the squad's yellow
@@ -95,7 +97,7 @@ Tried and replaced or reduced:
 See it: `node tools/dev/run.mjs soul_take --windowed --pick-view --bot=average --seed=3
 --start-loadout=ghost_kerf --pick-filter=ghost --souls-n39=on` (the chain at tick 560, the
 first paid parry at tick 1015). The same headless prints the soul log. To play it:
-the gauntlet with `--n39=on`, pick a soul card, keys 1-4, hold the guard late or roll through
+the gauntlet with `--n39=on`, pick a soul card, keys 1-4, raise the guard late or roll through
 a round.
 
 ## Numbers, baseline -> final (average bot, seeds 3 4 5, six waves, one soul owned)
@@ -137,6 +139,8 @@ the squad's existing PANIC (`SquadMind.motion`, `EnemyAgent.enter`, `SquadMind.w
 - Debt: four accepted lines in `tools/debt/accepted.jsonl` (dev code only: `dev_loc` for
   `project/dev/n39_ghosts` and `project/dev/bots`, `lane_named_dev_dirs` for
   `project/dev/n39_ghosts`). No file of the lane is past the 200 line soft cap.
+- Smoke with `--n39=on` alone, headless, 240 s each: the arena ghost reel as Kerf and as
+  Dent, and a Torque duel with the boss bot and Kerf (`--stance=on`): SCRIPT ERROR 0 in all three.
 - Not done: no scenario exercises the flag-on paths (unit tests do); nothing was run next to
   another n39 lane.
 

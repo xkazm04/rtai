@@ -283,3 +283,15 @@ the same ticks as with `--souls-n39=on`, no script error.
 On `9bef84d29`: `run_unit.mjs --changed=main` 849 passed, 0 failed; `run_scenarios.mjs
 --changed=main` 43 of 43 passed with the flag off (no digest moved). Full lint ran 22/22 in
 the hooks of the first two commits, the staged-scope lint in the last two.
+
+## Cycle 7 (00:54-01:12): smoke with the umbrella in other modes, and the bowl's frame again
+
+- Smoke, headless, 240 s each, `--n39=on` alone: `arena --bot=ghosts --ghost=kerf`, `arena
+  --bot=ghosts --ghost=dent`, and a boss duel `arena --boss=torque --boss-brain=on --duel-kit=on
+  --stance=on --bot=boss --ghost=kerf` (Torque defeated at tick 5482+). SCRIPT ERROR 0 in all
+  three. (The runner reports FAIL timeout: the headless arena never quits by itself.)
+- The bowl's frame was a dust puff nobody would find. `DentBowlView` now draws a cream ring
+  with an ink edge on the bowled man for 5 ticks, nine longer rays and the dust for 20 ticks.
+  Re-filmed (`n39-dent.mp4`, zoom in `dent-n39-bowl-zoom.png`): the third man now carries a
+  mark the lane's own victims do not have. It reads at 2x; at 32 px/m and full speed it is a
+  flash, which is what an impact should be.
