@@ -1,4 +1,4 @@
-# n39 vehicles: report (rounds 1 and 2)
+# n39 vehicles: report (rounds 1, 2 and 3)
 
 Flag: `--cars-n39=on` (default off, sim; also on under `--n39=on`, an explicit `--cars-n39=off` wins).
 Nobody has played any of this by hand: every statement about feel comes from a scripted stick, a seeded
@@ -13,6 +13,8 @@ test driver, numbers and filmed takes I looked at.
 - Round 2: a chase that is a game with an end (cruisers that see, PIT, box, pin and let a crew out; Rivet's
   answers pay through the cruiser's behaviour), a burning car that counts down on its own body, what the
   car casts at dusk, and a test driver that escapes like a person so the cruisers are measured, not guessed.
+- Round 3 (Opus, finish): the cut-off step committed (cruisers that stop burning themselves out in
+  traffic), the car's fire in amber instead of vermilion, and a siren bed that follows the hunting cruiser.
 
 ## How it plays now against the base
 
@@ -33,6 +35,10 @@ test driver, numbers and filmed takes I looked at.
   jink as it draws level, his own nose into a cruiser's rear quarter (it spins: the PIT works both ways),
   a handbrake turn (cruisers take bends at 12 m/s). The table of moves and answers is in
   `project/features/vehicles/README.md`.
+- Round 3: the car's fire (the bonnet flame on the fuse, the wreck fire, its embers) is amber with a cream
+  core, so it reads as fire and not as a danger mark; before it printed vermilion. The wanted siren is
+  quiet while no cruiser is near, swells as one closes (to full within 20 m) and its pitch rises while it
+  gains on him and falls as it drops back; in the base it is one level for the whole chase.
 - Dusk and rain (`--sky-n39=dusk|rain`): Rivet's car and the hunting cruisers throw headlight cones, the
   brake lamps glow, a burning car flickers amber. A hunting cruiser strobes blue and paper by day too.
 - Next to the other lanes under `--n39=on`: the squad lane's cordon and my cruisers work as one chase (its
@@ -43,19 +49,23 @@ test driver, numbers and filmed takes I looked at.
 
 ## The chase in numbers (the escape driver, `--n39=on`, 10 seeds x 60 s, traffic on, wanted level 3)
 
-| per chase | round 1 cruisers | round 2 (`fde8fa0aa`) |
-|---|---|---|
-| ends: wrecked / caught (pinned 5 s) / still running / escaped | 8 / 1 / 1 / 0 | 4 / 5 / 1 / 0 |
-| seconds until it ends (60 = still running) | 37 | 35 |
-| Rivet's hp to: cruisers / the sim's police cars / traffic / walls | 20 / 17 / 50 / 4 | 15 / 10 / 44 / 2 |
-| rams / spins of his car | 2.8 / 6.4 | 2.3 / 4.7 |
-| a police car within 15 m, share of the time | 0.35 | 0.40 |
-| officers let out of cruisers | 0 | 4.4 |
-| cruisers sent / caught fire / hp they lost on their own / stalls | 3.6 / 1.1 / 170 / - | 3.5 / 0.9 / 160 / 3.9 |
-| PITs begun | - | 0.2 |
-| answers begun (paid): brake-check, dodge, ram | 1 (0), 20 (6), 3 (2) | 2 (1), 12 (2), 6 (4) |
+| per chase | round 1 cruisers | round 2 (`fde8fa0aa`) | final, round 3 (`cac69a27b`) |
+|---|---|---|---|
+| ends: wrecked / caught (pinned 5 s) / still running / escaped | 8 / 1 / 1 / 0 | 4 / 5 / 1 / 0 | 7 / 3 / 0 / 0 |
+| seconds until it ends (60 = still running) | 37 | 35 | 35 |
+| Rivet's hp to: cruisers / the sim's police cars / traffic / walls | 20 / 17 / 50 / 4 | 15 / 10 / 44 / 2 | 16 / 13 / 45 / 14 |
+| rams / spins of his car | 2.8 / 6.4 | 2.3 / 4.7 | 2.2 / 3.4 |
+| a police car within 15 m, share of the time | 0.35 | 0.40 | 0.39 |
+| officers let out of cruisers | 0 | 4.4 | 3.2 |
+| cruisers sent / caught fire / hp they lost on their own / stalls | 3.6 / 1.1 / 170 / - | 3.5 / 0.9 / 160 / 3.9 | 3.4 / 0.1 / 103 / 4.1 |
+| PITs begun | - | 0.2 | 0.1 |
+| answers begun (paid): brake-check, dodge, ram | 1 (0), 20 (6), 3 (2) | 2 (1), 12 (2), 6 (4) | 3 (2), 9 (1), 6 (6) |
 
 Round 1's "caught" counted only cruisers still hunting; round 2's also counts one parked with its crew out.
+Round 3's column is the cut-off step finished (cruisers brake for a queue as early as their speed needs and
+hold to his speed + 8 m/s): they no longer burn themselves out in traffic (0.9 -> 0.1 a chase, 160 -> 103 hp),
+the pressure is the same, and the careless test driver, pinned less early, drives faster into walls
+(2 -> 14 hp). The chases diverge in their first seconds, so 5 -> 3 caught on ten seeds is not a cause.
 
 Open road (`--chase-traffic=off`, 4 seeds, before the last cruiser fixes): a cruiser within 15 m 37 % of the
 time, 1.5 PITs and 3.2 rams a chase. One seed after them: PIT at 12.8 s (13 hp), the spin carries him into a
@@ -94,6 +104,8 @@ it sits in a jam at the first junction. "paid" for an answer means only that the
 | camera looking ahead at speed | fixed 48 px/m | the speed camera as default | same |
 | skid marks | there | unchanged | unchanged |
 | body roll or squash | none | lean only | lean, dive under the brake, squat off the line (the card moves on its shadow; no squash) |
+| fire | a vermilion flame on the wreck | the same flame on the bonnet, staged over the fuse | amber (round 3): fire reads as fire, vermilion stays danger |
+| sirens | one bed at one level while wanted | unchanged | the bed follows the nearest hunting cruiser: quiet when none is near, full within 20 m, its pitch bending with its closing speed (round 3) |
 | headlights and brake lights | sim traffic at night only | brake lamps | brake lamps with a printed glow; headlight cones on Rivet's car and the cruisers at dusk and night |
 | damage that shows | two damage cards + wreck | plus soot, glass (grit), a flame on a black card | glass as shards; the fuse as a burn line and coals on the body |
 | sparks on a scrape | a spark per knock | a stream of amber sparks | same |
@@ -104,6 +116,14 @@ it sits in a jam at the first junction. "paid" for an answer means only that the
 | shooting from the car | none | none | none: Rivet's body (and its weapons) is switched off while he sits in a car |
 
 ## What landed
+
+Round 3 (Opus, finish):
+
+| commit | what the player gets |
+|---|---|
+| `cac69a27b` | the cut-off round-2 step: cruisers brake for a shut road as early as their speed needs and hold to his speed + 8 m/s; tests for the stall steam, the trail's corner cut and a chase replayed twice to the same state |
+| `d213acee8` | the car's fire in amber (three recoloured sheets, no new generation); `VehicleSirenBed`, the siren that follows the hunting cruiser; tests for both and for round 2's spin cue and cruiser screech |
+| `3b2e25398` and this report | the fire looked at, the siren heard through the movie writer's audio |
 
 Round 2:
 
@@ -143,7 +163,7 @@ Tried and changed or reverted, round 2:
   for a second.
 - Round 1's reverts stand (the drawn roof bar; `power_yaw` 1.12; `slide_visc` 1.6; a fuse that knocks
   shorten; the pin through his boot; closing at 32 m/s).
-- Images: 0 of 8 used in both rounds. The burning state is a shader, so it covers all nine bodies at every
+- Images: 0 of 8 used in all three rounds (the amber fire is a recolour of the shipped sheets). The burning state is a shader, so it covers all nine bodies at every
   rotation and it moves.
 
 ## See it in one command
@@ -162,7 +182,9 @@ To drive it: the game with `--drive-start=toner_room --n39=on` (key 1 gets in).
 
 - `project/features/police/city_heat.gd` (squad lane's file): `also_seen`, a Callable the heat ORs into `seen`
   (3 lines). Unset or flag off: the heat as before.
-- `project/boot/world.gd`: one line changed (the heat is built by `CityChase.heat`, which wires that Callable).
+- `project/boot/world.gd`: one line changed (the heat is built by `CityChase.heat`, which wires that Callable);
+  round 3: the line that attaches `WorldAudio` hands its AudioService to `VehicleSirenBed.mount` (a no-op
+  with the flag off).
 - `project/boot/city_chase.gd` (new): the heat's wiring and the crew spawn (the sim's own `spawn`, the heat
   table's crew / squad counts and looks, `F_ENGAGED | F_CREW`).
 - `project/boot/city_vehicle_world.gd`: `open_city()` (round 1) and `crew_out()` (4 lines).
@@ -172,26 +194,30 @@ To drive it: the game with `--drive-start=toner_room --n39=on` (key 1 gets in).
 - `tools/debt/accepted.jsonl`: `dev_loc` and `lane_named_dev_dirs` for `project/dev/n39_vehicles`.
 - The light layer and `lights.json` (gfx lane) are used as they are (`headlight`, `siren`, `fire`): no edit.
 
-## Digests and checks at the end
+## Digests and checks at the end (round 3 close, at `3b2e25398` + this report)
 
-- Digests: none moved with the flag off. `run_scenarios.mjs --changed` ran all 64 scenarios at `742eb9901`
-  (64 ok); the eight car and city scenarios again after the `brake_yaw` and cruiser changes (8 passed).
-- Unit: the ten n39 car test files (`test_cars_n39_handling`, `_motion`, `_crash`, `_fuse`, `_pursuit`,
-  `_pursuit_rules`, `_chase`, `_crew`, `_look`): green at each commit.
-- Lint: the commit hook's lint passed all 22 checks at `72483c9bb`.
-- The close run (`run_unit.mjs --changed=main`, `run_scenarios.mjs --changed=main`, full lint) is appended
-  below when it has run.
+- `node tools/lint/lint.mjs`: all 22 checks pass. (The first run failed `tool-tests` on five
+  `tools/lib/snapshot.test.mjs` tests, because the governor's env sets `GTAI_SNAPSHOT_KEEP_MIN=15` and the
+  tests expect 0. That is the environment, not this lane: with the variable unset, everything passes.)
+- `node tools/tests/run_unit.mjs --changed=main`: the diff to main reaches the `LaunchArgs` autoload, so it
+  ran the FULL suite: 7049 passed, 0 failed, 2 skipped.
+- `node tools/tests/run_scenarios.mjs --changed=main`: 67 of 67 passed. No digest moved with the flag off.
+- Nothing of mine is left running. The tree is clean after this commit.
 
 ## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n39\vehicles\`, `frames.json` has the order)
 
-1. `r2_pit_pin_crew.mp4` (21 s): wanted level 2, a steady 16 m/s: the cruiser draws level in its strobe, turns
+1. `r3_pit_siren_sound.mp4` (25 s, WITH SOUND, round 3): the PIT take at wanted level 2: the siren is
+   low while the cruiser is far, swells and bends up as it draws level and turns in, stays with the parked
+   cruiser and its crew.
+2. `r3_fire_amber_before_after.png` (round 3): the same crash, round-2 fire (vermilion) | now (amber).
+3. `r2_pit_pin_crew.mp4` (21 s): wanted level 2, a steady 16 m/s: the cruiser draws level in its strobe, turns
    in, the sedan comes round; a second PIT; the sedan stopped across the road, the cruiser beside it, two
    officers out. Stills: `r2_pit_still.png`, `r2_pin_crew_still.png`.
-2. `r2_burn_before_after.mp4`: the same crash, `--n39=off` | `--n39=on`: one explosion against the burn line,
+4. `r2_burn_before_after.mp4`: the same crash, `--n39=off` | `--n39=on`: one explosion against the burn line,
    the coals, the shards. Still: `r2_burn_still.png`.
-3. `r2_dusk_lights_before_after.mp4`: the handbrake corner at dusk without and with what the car casts.
-4. `r2_chase_before_after.mp4`: wanted level 2 in the base (nothing comes for a car) against the chase.
-5. `handbrake_before_after.mp4`, `corner_before_after.mp4`, `bootleg_turn.mp4`, `power_slide.mp4` (round 1;
+5. `r2_dusk_lights_before_after.mp4`: the handbrake corner at dusk without and with what the car casts.
+6. `r2_chase_before_after.mp4`: wanted level 2 in the base (nothing comes for a car) against the chase.
+7. `handbrake_before_after.mp4`, `corner_before_after.mp4`, `bootleg_turn.mp4`, `power_slide.mp4` (round 1;
    the handling has not moved).
 
 ## Calls for the owner
@@ -215,8 +241,12 @@ To drive it: the game with `--drive-start=toner_room --n39=on` (key 1 gets in).
    corner turns in harder. Recommendation: keep both for a week of play; `power_yaw` 1.3 -> 1.15 and
    `brake_yaw` 1.1 -> 1.0 are the dials.
 7. **A blown car kills whoever stands by it and each death raises the heat** (round 1's call, unchanged).
-8. **The flame sprite prints vermilion-red**, the burn line and coals amber. The sprite is the w05 sheet, not
-   touched. Recommendation: let the gfx or impact lane shift it to amber (fire is amber).
+8. **The car's fire is amber now** (round 3, under the flag); the impact lane's own fire sheet
+   (`features/fx/art/fx_fire.png`) and other users of it still print vermilion. Recommendation: one amber
+   fire for the whole game; `gtai-masters/n39/vehicles/art/amber_fire.py` does it to any sheet.
+9. **The siren is quiet until a cruiser is near.** At wanted level 2-3 with no cruiser within 120 m the bed
+   is 10 dB under the base. Recommendation: play a chase with sound; if the city feels too calm while
+   wanted, raise `FAR_DB` from -10 toward -5 in `vehicle_siren_bed.gd`.
 
 ## What still feels wrong, and what I would do next
 
@@ -229,7 +259,7 @@ To drive it: the game with `--drive-start=toner_room --n39=on` (key 1 gets in).
 - Cruisers still lose about 130 hp a chase on their own in traffic.
 - The burn countdown exists on the tilted cards only: the flat top view falls back to the second damage card.
 - Crews are spawned by the sim's rule and then belong to the sim: they do not open the door or drag him out.
-- No shooting from the car (the body is off while seated); no siren sound of the cruisers' own (the
-  wanted-level `siren_loop` plays as before).
+- No shooting from the car (the body is off while seated). The siren is one bed that follows the nearest
+  cruiser, not a positional sound per cruiser.
 - Next: play it; a careful driver profile; a real box (two cruisers front and side); cruisers that come in
   ahead through the cordon's dispatch instead of only on his trail; the burn on the flat atlases.
