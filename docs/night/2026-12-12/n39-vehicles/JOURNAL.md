@@ -360,3 +360,16 @@ car that reads as burning, (5) what the car emits (headlights, lamp glow, a sire
   15 m 40 % of the time; 4.4 officers out; cruisers: 3.5 sent, 0.9 burn, 160 hp lost on their own, 3.9
   stalls, 0.2 PITs. The same five chases end caught: they are chases in which traffic or the roadblock
   stopped him for good, so the stricter rule changed when the crew gets out, not whether.
+
+## R2 cycle 7 (04:25-04:40): the crew on open ground, the takes, a first full report
+
+- The final PIT take showed four officers standing on the second cruiser's roof (the far door of one was
+  the other's hull). `VehiclePursuitCrew.door()`: Rivet's side, else the far side, else behind the car, the
+  first that is open ground (no solid cell, no car's hull); test with a cruiser boxed on both sides.
+  Refilmed: the officers stand behind the two cruisers, weapons toward the sedan.
+- Base arm of the PIT take (`--n39=off`, wanted level 2, 28 s): no police car comes for a moving car, 0 hp.
+- Frame rate, the traffic take, single runs on a machine at 80-90 % load: off 791 and 706, on 645 and 716.
+- Masters rewritten (`frames.json`, 17 entries, round 2 first): `r2_pit_pin_crew.mp4`,
+  `r2_burn_before_after.mp4`, `r2_dusk_lights_before_after.mp4`, `r2_chase_before_after.mp4`, four stills,
+  `chase_numbers.txt`. Round 1's chase and crash clips and the fuse still are removed (superseded).
+- REPORT.md rewritten for the whole night (the close checks are appended at the end of the run).
