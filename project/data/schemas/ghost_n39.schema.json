@@ -115,6 +115,32 @@
       ],
       "type": "object"
     },
+    "dent_fuse": {
+      "additionalProperties": false,
+      "properties": {
+        "lane_ticks": {
+          "maximum": 180,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_k": {
+          "maximum": 3,
+          "minimum": 1,
+          "type": "number"
+        },
+        "min_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "lane_ticks",
+        "max_k",
+        "min_k"
+      ],
+      "type": "object"
+    },
     "doc": {
       "type": "string"
     },
@@ -194,17 +220,48 @@
       ],
       "type": "object"
     },
+    "ohm_circuit": {
+      "additionalProperties": false,
+      "properties": {
+        "half_m": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "half_m"
+      ],
+      "type": "object"
+    },
     "schema": {
       "const": "gtai.ghost_n39/1"
+    },
+    "tonnage_pin": {
+      "additionalProperties": false,
+      "properties": {
+        "hold_ticks": {
+          "maximum": 300,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hold_ticks"
+      ],
+      "type": "object"
     }
   },
   "required": [
     "answer",
     "dent_bowl",
+    "dent_fuse",
     "doc",
     "dread",
     "kerf_chain",
-    "schema"
+    "ohm_circuit",
+    "schema",
+    "tonnage_pin"
   ],
   "type": "object"
 }

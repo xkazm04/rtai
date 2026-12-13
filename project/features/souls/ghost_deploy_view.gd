@@ -44,26 +44,27 @@ func _ready() -> void:
 	_sight.z_index = KerfSightLine.z_band()
 	add_child(_sight)
 	if SoulsN39.on():
-		var chain: KerfChainView = KerfChainView.new()
-		chain.host = self
-		chain.z_index = KerfSightLine.z_band()
-		add_child(chain)
-		var answer: SoulAnswerView = SoulAnswerView.new()
-		answer.host = self
-		answer.z_index = KerfSightLine.z_band()
-		add_child(answer)
-		var soul: SoulAnswerBody = SoulAnswerBody.new()
-		soul.host = self
-		add_child(soul)
-		var bowl: DentBowlView = DentBowlView.new()
-		bowl.host = self
-		bowl.z_index = KerfSightLine.z_band()
-		add_child(bowl)
-		var back: SoulReadyView = SoulReadyView.new()
-		back.host = self
-		back.z_index = KerfSightLine.z_band()
-		add_child(back)
+		_n39_views()
 	process_priority = 23
+
+
+## Night n39 (--souls-n39): the lane's views, each a child that reads this view's stage.
+func _n39_views() -> void:
+	var soul: SoulAnswerBody = SoulAnswerBody.new()
+	soul.host = self
+	add_child(soul)
+	var lines: Array[Node2D] = [
+		KerfChainView.new(),
+		SoulAnswerView.new(),
+		DentBowlView.new(),
+		DentAimView.new(),
+		DentFuseView.new(),
+		SoulReadyView.new(),
+	]
+	for view: Node2D in lines:
+		view.set(&"host", self)
+		view.z_index = KerfSightLine.z_band()
+		add_child(view)
 
 
 func _process(_delta: float) -> void:

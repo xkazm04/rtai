@@ -372,3 +372,62 @@ pouncer's knot is the yellow ring, teal bolts, and on every struck body the impa
 flare plus a white damage number. Tonnage's dump shows six "1" in one frame. Teal against
 cream reads (teal is the only cold colour on the paper); the numbers are the busiest thing in
 the frame and they are the impact lane's.
+
+Committed `7adce5c87` (02:10; full lint 22/22 in the hook after one ledger line: the hook failed
+on the squad lane's open `arena_squad.gd` 203 -> 211, which the round-2 brief names as theirs;
+I accepted it in `tools/debt/accepted.jsonl` with that reason so this lane can commit at all).
+`run_unit.mjs --changed` before the commit: 7029 passed, 0 failed (the new test names `World`,
+so the map selects nearly everything).
+
+## R2 cycle 2 (02:10-02:35): Dent's car, the fuse as a decision
+
+Where Dent's car form can be seen: not in the gauntlet (a soul there is a one-press drop and the
+street parks cars only under `--street-cars`), not in quest 1 (it locks Dent). It runs in the
+dev arena's city block (`--bot=ghosts --ghost=dent --arena=city`), a real street with parked
+cars, an ambulance and buildings. Filmed there with the flags off first.
+
+What the base does: fire seizes the car on the aim line (teal paint, a webbing strap from his
+hands to the roof), the car drives at 14 m/s to the aim point, an amber dashed ring of the
+blast's size (4.5 m, fixed) rides with it and a wedge fills as it heats; past 1.2 s the first
+body or wall it touches blows it. Worst things: (1) nothing says which car the press will take
+before it is pressed, or where the car will go; (2) the blast is one size and goes off on the
+first contact, so there is nothing to decide after the seize; (3) the car slides like a prop.
+
+Built (behind `--souls-n39`, table `ghost_n39.json` dent_fuse):
+- `DentFuse`: an armed car ploughs through bodies without blowing; a wall, the melee command or
+  the full fuse (4 s) set it off. The blast is 0.6 of the table's radius on the tick it arms
+  (2.7 m) and grows to 1.5 (6.75 m) at full heat. Damage untouched.
+- `DentAimView`: hands free, teal corner brackets and a dashed reach on the car the seize would
+  take (none = the press would miss). A car held: the lane it will drive in the next 50 ticks
+  (the link's own turn and speed stepped ahead), two edges and a chevron, brackets on the
+  bodies it crosses.
+- `DentFuseView`: a faint amber ring at the full fuse's size (the live ring grows toward it),
+  a flash on the tick it arms, a bonnet pulse that beats faster as it grows, ink rattle marks
+  at the car's corners, and the whole ring flashing in the last 15 % before it goes by itself.
+
+The first version of my reel bot showed me the thing I had not expected: the car is already a
+mower. It kills a cop on touch (car_damage 2 against 1 hp), in the base too, before it arms.
+Numbers from the reel (`--ghost=dent-early|dent-ride`, a wide knot of 10 with three riot cops
+at the rim plus the pair, `--n39=on`): **early** (the command on the first armed tick beside a
+body) blast 2.7 m at tick 152, 9 of 12 down, Rivet 26 hp lost; **ride** (no command, the car
+circles through the knot until the fuse is full) blast 6.75 m at tick 320, 10 of 12 down, Rivet
+37 hp lost (he stands slowed under fire while he steers). So riding the fuse costs 11 hp and
+2.8 s and buys one more body in a crowd of cops: the ram does the killing, the blast is for
+what the ram cannot kill (riot cops 2.5 hp, machines 4-8 hp; blast_damage 6). That is honest
+and it is thin: the decision is real against heavies and nearly free against cops.
+
+On film (`r2-dent-ride.mp4`, `r2-dent-early.mp4`, `r2-dent-reel-off.mp4` the base): the ride
+reads. The strap turns amber, the ring swells toward the faint outer ring, the bonnet dot
+beats, and the last blast fills a third of the frame where the early one is the size of the
+ambulance. The lane preview is thin (2 px teal) but it is the only cold line on the road and it
+bends as he aims. The rattle marks are too small to see at 32 px/m: they stay, they cost
+nothing, but nobody will notice them.
+
+The vehicles lane's seams: Dent's car steers by `GearboxLink` (powers.json gearbox: 14 m/s,
+140 deg/s), not by the handling preset, so `--cars-n39` does not change how it drives; the
+crash fuse acts only in the free-roam city (their `e00576495`), so in the arena and in a quest
+stage a blown car is a wreck at once, as before. Under `--n39=on` the wreck carries their
+flame; it does not blow a second time. No clash found.
+
+Also seen, not mine: `WeaponFxDebris._slab` logs "Invalid polygon data, triangulation failed"
+on Dent's blast with the flags off too (2 lines off, 4 on).

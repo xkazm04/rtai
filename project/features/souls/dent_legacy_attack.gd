@@ -42,7 +42,7 @@ func _halo(view: DentView, c: Vector2, heat: float) -> void:
 
 
 func blast(view: DentView, c: Vector2, k: float) -> void:
-	var r: float = view.dent.num(&"blast_radius_m") * view.ppm * (1.0 - pow(1.0 - k, 3.0))
+	var r: float = view.dent.fuse.shown_m(view.dent) * view.ppm * (1.0 - pow(1.0 - k, 3.0))
 	if not view.reduced_motion:
 		view._fireball(c, r * 0.7, k)
 	view.draw_arc(c, r, 0.0, TAU, 48, Color(DentView.INK, 1.0 - k), lerpf(10.0, 2.0, k))
