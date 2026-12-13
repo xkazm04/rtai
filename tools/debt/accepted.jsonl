@@ -906,3 +906,4 @@
 {"branch":"n39-foes","date":"2026-12-13","file":"project/dev/n39_foes","from":0,"metric":"dev_loc","reason":"n39 foes: the react matrix primes the new machine kinds (1 line) and the tell studio runs the snapper (1 line)","to":834}
 {"branch":"n39-squad","date":"2026-12-13","file":"project/dev/n39_squad","from":742,"metric":"dev_loc","reason":"n39 squad: a step timer and kill log in the dev gauge (--gauge-timing), the tick-458 hiccup probe","to":756}
 {"branch":"n39-foes","date":"2026-12-13","file":"project/dev/n39_foes","from":834,"metric":"dev_loc","reason":"n39 foes round 4: the lab's reader moves onto the shared BotHand, two guard counters and a backoff A/B arm; the snapper and lobber queries moved into FoeReaderCue (dev only)","to":868}
+{"branch":"n39-foes","date":"2026-12-13","file":"project/dev/n39_foes","from":834,"metric":"dev_loc","reason":"n39 foes round 4: the lab's tally names the kinds' cues a take played (dev only)","to":884}

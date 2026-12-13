@@ -725,3 +725,17 @@ fire while guarding either; this measured that it costs him next to nothing agai
 - Gate: 43 tests of the touched files pass; lint 22 of 23 (`tool-tests`: `tools/lib/godot.test.mjs`'s
   tree-kill timing test failed under a machine at 84-100 % CPU and passes 19 of 19 alone: not this
   lane). Debt: the lab folder 834 -> 868 lines, accepted with a reason.
+
+## R4 step 3: the takes with their sound
+
+`foe_lab_take.mjs --audio` (engine movie with the Dummy driver, the mp4 cut from it with its sound),
+and the lab's tally line now says which of the kinds' cues played (`cues`, from the take's
+StageAudio). Both takes under the play line, 48 px/m, audio normalised to -1 dB peak:
+- `r4_three_kinds_sound.mp4` (`--lab=mixed --answer=reader --seed=3`, 24 s): cues played
+  foe_pounce_tell 2, foe_pounce 2 (+ twang 2), foe_winch_tell 2, foe_winch_throw 2 (+ cable 2),
+  foe_winch_punch 2 (+ piston 2), foe_lob_tell 3, foe_lob 3.
+- `r4_snapper_pair_sound.mp4` (`--lab=snapper_pair --answer=reader-reflex --seed=2`, 20 s):
+  foe_snap_tell 3, foe_snap 3 (+ clap 3), foe_snap_armed 5, foe_pounce_tell 4, foe_pounce 4.
+Looked at as frames and a waveform: the pictures are the labs as before; the sound track has
+clear transients at the strikes and a lower bed under the tells. I cannot listen on this machine,
+so whether each reads as its kind is the owner's ear; the counts prove they fire.

@@ -193,6 +193,7 @@ func _report() -> void:
 	row["seed"] = run.seed
 	row["frames"] = _written
 	row["wave"] = run.wave
+	row["cues"] = FoeLabTally.cues(self)
 	if pilot is FoeReaderPilot:
 		row["reader"] = (pilot as FoeReaderPilot).stats
 	Log.info("foe-lab", JSON.stringify(row))

@@ -122,3 +122,18 @@ func row(lab: String, answer: String, rivet: Fighter) -> Dictionary:
 		"by": by,
 		"ground": ground,
 	}
+
+
+## How often each of the new kinds' cues played under `scene` (its StageAudio; windowed takes only):
+## the proof a take's sound holds their tells and strikes. Empty when nothing plays sound.
+static func cues(scene: Node) -> Dictionary:
+	var out: Dictionary = {}
+	for child: Node in scene.get_children():
+		var audio: StageAudio = child as StageAudio
+		if audio == null:
+			continue
+		for id: StringName in audio.service.played:
+			for prefix: String in ["foe_pounce", "foe_winch", "foe_lob", "foe_snap"]:
+				if String(id).begins_with(prefix):
+					out[String(id)] = audio.service.played[id]
+	return out
