@@ -125,9 +125,11 @@ func _on_damaged(v: Fighter, amount: float, weapon: StringName, _at: Vector2, k:
 	if dir == Vector2.ZERO:
 		dir = arena.rivet.pos.direction_to(v.pos) if not mine else -v.facing
 	var drawn: Vector3 = Vector3.ZERO if mine else body.locate(v, arena.rivet.pos)
-	var at: Vector2 = ClashKind.chest(v) if boss else v.pos
+	var at: Vector2 = v.pos
 	if drawn.z > 0.0:  # the chest of the card on screen: the row's lift is already in it
 		at = Vector2(drawn.x, drawn.y + row.lift_m)
+	if boss:  # a big body's chest, not his feet
+		at = ClashKind.chest(v)
 	struck = null if mine else v
 	away = _away(v, dir, mine)
 	sprayed.emit(kind, at, dir if mine or follows(weapon) or away != Vector2.ZERO else -dir)
