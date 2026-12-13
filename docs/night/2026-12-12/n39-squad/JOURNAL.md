@@ -584,3 +584,26 @@ suite (int-n39 moved past this branch; a boss file no test names), 7081 passed, 
 `gtai-masters/n39/squad/frames.json` has the round-3 push second, after round 2's before | after.
 The round-2 list: 1-4 done; 5 done except the station guard's search, which no bot run reaches; 6
 done for the street, the city crews are native sim officers. The turtle stays at round 2's result.
+
+## Follow-up (15:20-15:50): the 42-66 ms hiccup at tick 458 is the wave's first kill, not the squad
+
+The tooling lane's final smoke on `int-n39` `ea94f4026` reported a 42-66 ms game-step hiccup at tick
+458 of gauntlet wave 1 (seed 1, bot average) with `--squad-tactics`, none with the night off, looked
+for in ticks 440-480. This branch fast-forwarded to `int-n39` (`4b475c705`: all of this lane's commits
+were already in it). What I found:
+- Headless, the sim step at tick 458 is cheap in both arms (`squad_gauge --gauge-timing`: no step over
+  6 ms near it). The hiccup is windowed only.
+- Windowed (`tools/dev/run.mjs gauntlet --windowed --quit-after=700 -- --bot=average --waves=1
+  --seed=1 --hitch-log=...`): flag on, tick 458 `pipeline`, game 65.1 ms, wall 82.4 ms. Flag OFF:
+  tick 402 `game` 44.8 ms and tick 581 `game` 42.2 ms. The off arm has the same hiccup, at other ticks.
+- Tick 458 (on) and 402 (off) are the wave's FIRST KILL in each arm (the gauge now logs kills under
+  `--gauge-timing`). A `--verbose` run shows what the first kill loads on the main thread: the cop's
+  pistol-snap and headgear-tumble strips, the dead contractor card, kill and blood sounds. That is the
+  base's first-use strip decode, which `FightWarm` (`features/combat/kills/fight_warm.gd`, wk 08 PF-06b)
+  already answers behind `--warm-kills=on`, default off.
+- With `--squad-tactics=on --warm-kills=on`: tick 458 game 65.1 -> 14.8 ms, wall 82.4 -> 30.2 ms; what
+  is left is one pipeline compile for the first death's draw.
+So the squad flag only moves the first kill from tick 402 to 458 (its cops stand off and hold fire, so
+the bot kills later), into the window the smoke looked at. Not this lane's; nothing changed in the
+squad code. The answer is `--warm-kills` (the kills folder: tonight the impact lane's; flipping its
+default is a base decision), plus a canvas pipeline warm for the death draw.
