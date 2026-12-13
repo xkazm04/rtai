@@ -688,3 +688,20 @@ scale factor; 5. `--n39=on` now implies `--stance=on`: a gauntlet wave under the
   drawing following the sim: left as decided.
 - Brief item 4's second half (the guard sheet's own scale factor) went in cycle 1.
 - Master: `r4_finisher_chain_cells.png` (after; the before is the cell log above).
+
+## R4 cycle 5 (20:15 - 20:30): a real wave under the umbrella; the fall in the boss pitch; close
+
+- `--n39=on` implies `--stance` here only with `--boss` (DuelStack.imply): the unify lane's round-4
+  change brings the street; my waves ran `--n39=on --stance=on --warm-kills=on`, which is what the
+  umbrella will give. Seed 3 (3 waves): 2 perfect parries, 9 blocks, 11 hits; seed 5 (5 waves):
+  4 perfect parries, 1 timed parry, 6 finishers. Filmed seed 5 f4930-5010, unstaged: the deflect
+  row f4948-4959 under the impact layer's held frames, the souls' ring, the finisher chain.
+  Crowded (the base's 8-point star on his legs, debris over him) but it reads.
+- The boss pitch fall after cycle 1's fit: a staged kill (Kronk arena, `GTAI_GRAB_HIT=300:999`):
+  the fall rows draw at the fitted scale (0.664 with the beat's pop) and land on the sprawl at
+  the same factor. One size through his death too.
+- Masters: `r4_street_wave_perfect_to_finisher.mp4`, `r4_street_wave_perfect_cells.png`;
+  `frames.json` has round 4 on top.
+- Images: 0 of 8 used (see the report: generated gun-guard cells are a call).
+- Gates on `6e927e83a`: lint 23/23; `run_unit --changed=int-n39` 7362 passed, 0 failed, 2 skipped;
+  `run_scenarios --changed=int-n39` 71 passed, flags off, no digest moved. Nothing of mine running.
