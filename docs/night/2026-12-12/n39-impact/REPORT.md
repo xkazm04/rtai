@@ -180,16 +180,17 @@ Lane-owned files that carry a hook: `project/features/combat/hit_feel/type_spark
 ## Status at the end, stated exactly
 
 <!-- status -->
-This section is a draft written at 03:36 (the session can be cut at any minute); the close replaces it.
+This section is a draft written at 04:05 (the session can be cut at any minute); the close replaces it.
 
 - `node tools/tests/run_unit.mjs --changed=main` (03:14, at `b39b5b16b`): the map asks for the full suite (the
   branch's diff against main holds the LaunchArgs autoload): **7057 passed, 0 failed, 2 skipped**, 265 s.
-  After it: the eleven impact test files, 84 passed, at `0c58ba978`.
-- `node tools/tests/run_scenarios.mjs --changed=main`: running at the time of this draft (33 of 63 ok).
+  After it: the twelve impact test files, 91 passed, at `5afb2269b`.
+- `node tools/tests/run_scenarios.mjs --changed=main` (03:40, the tree of `0c58ba978`): all 63 scenarios are
+  mapped: **63 passed** (headless). Digests moved: none.
 - `node tools/lint/lint.mjs`: the commit hook's lint passed on every commit (all 21-22 checks); a full lint
   is run at the close.
-- Under `--n39=on`: Torque, Krump, King, Servo, Kronk duels, the real gauntlet (seeds 1 and 2), the foe lab
-  with `--stance=on`: 0 script errors each.
+- Under `--n39=on`: Torque (to his defeat), Krump, King, Servo, Kronk duels, the real gauntlet (seeds 1 and
+  2), the foe lab with `--stance=on`: 0 script errors each.
 <!-- /status -->
 
 ## Takes worth two minutes, best first (`gtai-masters/n39/impact/`)
