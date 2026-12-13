@@ -1,0 +1,68 @@
+{
+  "$id": "gtai.sky_places/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "places": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "doc": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "fade_s": {
+            "maximum": 30,
+            "minimum": 0,
+            "type": "number"
+          },
+          "from_block": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "gauntlet",
+              "city"
+            ],
+            "type": "string"
+          },
+          "sky": {
+            "enum": [
+              "day",
+              "dusk",
+              "rain"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "fade_s",
+          "from_block",
+          "id",
+          "mode",
+          "sky"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.sky_places/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "places",
+    "schema"
+  ],
+  "type": "object"
+}

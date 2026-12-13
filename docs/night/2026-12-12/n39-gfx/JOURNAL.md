@@ -541,3 +541,97 @@ that number, and the Deck, are still owed before a default.
 - REPORT.md rewritten for the whole night; `frames.json` has the two round-3 pairs near the top (31 entries).
 - The round-2 list is done as far as it can be: items 1-4 in round 2, the window step and the second
   frame-time table in round 3. Still owed and not mine to make happen tonight: a quiet machine, and the Deck.
+
+# Round 4 (verdict)
+
+Owner approved every recommended call. Mine, in order: (1) look default by day after a frame-time run (GPU first, CPU pairs when cpu < 30; Deck not possible here); (2) dusk per place in data (a gauntlet block row, the city chase) behind the flag, day the default; (3) one-pixel paper keyline on actor cards only, keep if it lifts Rivet and the dark machines in film; (4) keep the cool road and dark warehouse blocks. Then: facade/roof weight, Toner Room street at dusk.
+
+## R4 18:10-18:45: first frame-time pairs, the place sky and the keyline built
+
+- `ab.mjs --scenes=riotc,drive70 --arms="base:,look:--look-n39=on" --pairs=3 --no-lock --out=build/evidence/perf/n39r4a`.
+  **Half of it is void**: I edited `core/render` in the same tree while it ran, so drive70 base r1, both r2
+  runs of both scenes and drive70 look r2 loaded half-written scripts (27-37 k script errors, draws 343/800
+  instead of 272/654). The clean runs (errors 0): riotc base 0.280 / 0.286 ms GPU, look 0.358 / 0.333; drive70
+  base 0.219, look 0.276 / 0.263. Look +0.05-0.07 ms GPU, as in rounds 2 and 3. To be re-run with the tree
+  frozen. Lesson: no project edits while a bench reads the tree.
+- Place sky: `sky_places.json` (`gauntlet_late`: dusk from block index 5, a 4 s fall; `city_chase`: dusk),
+  `SkyN39.places_on()` (`--sky-n39=place`, or `--n39=on` with no `--sky-n39`; an explicit day|dusk|rain
+  wins), `SkyN39.enter/leave` for a place that starts in its sky (the car reel's chase takes call it before
+  the world mounts), `GradeFade` + `LightLayer.fade_grade` (lamps answer at once, the page falls over the
+  ticks), `StreetSky` (the gauntlet hook: falls once when the street reaches the block; re-lays the lamp pools).
+- Keyline: `card_keyline.gdshader` (8 taps one screen pixel out, `fwidth(UV)`, branchless), `CardKeyline`
+  (`--keyline-n39`, on under `--n39=on`), handed out by `CastFarCard.tint_of(false)`, so every card view that
+  swaps to the hit flash and back gets it; Rivet's figure card (RigHeadCard creation, RivetRecoilDraw's rest).
+  It is its own flag, not under the look, so the look's default flip does not carry it.
+- Tests: `test_card_keyline.gd`, `test_sky_places.gd`; with `test_sky_n39`, `test_street_wear`: 40 passed.
+
+## R4 18:45-19:00: the frame-time run with the tree frozen, and the flip
+
+`ab.mjs ... --out=build/evidence/perf/n39r4b`, 3 ABBA pairs, errors 0 in every run; the governor read cpu
+31-87 %, 10 of 12 runs CONTENDED.
+
+| scene | arm | gpu ms (3 runs) | gpu median | p50 ms (3 runs) |
+|---|---|---|---|---|
+| riotc (32 px/m) | base | 0.302 / 0.337 / 0.342 | 0.337 | 4.57 / 5.05 / 5.45 |
+| riotc | look | 0.395 / 0.383 / 0.359 | 0.383 | 5.58 / 5.31 / 3.69 |
+| drive70 (48 px/m) | base | 0.202 / 0.217 / 0.220 | 0.217 | 1.81 / 2.28 / 1.78 |
+| drive70 | look | 0.273 / 0.264 / 0.271 | 0.271 | 2.31 / 2.87 / 2.06 |
+
+GPU: +0.046 / +0.054 ms, the third time the same. The p50 at 48 px/m reads +0.3 to +0.6 ms in every pair,
+but every other CPU system in those runs moved with it (rig script +26 %, blood +18 %, stream spawn +20 %:
+nothing the look touches), so the pairs carry the machine. Read against the rig script's ms as a control,
+frame/rig look:base = 0.96 / 1.02 (median of 3 pairs at 32 / 48 px/m). A few percent at most: flipped.
+`look_n39` is an arm, default on, before off; `LookN39.asked()` (named or umbrella) gates round-4 additions.
+Quiet-machine CPU pairs: cpu never went under 30 in this hour (31 lowest); still watching. The Deck: not here.
+Unit, the 80 test scripts that reach the print stage, city view, light layer, shadows and cards: 546 passed.
+- Selftest after the flip: look goldens 5/11 and block 0/5 within mean 4 (worst 11.7); with the look pinned off (a local, reverted arg in look_golden.gd) 11/11 pass, so the flip moved them. Re-blessed both sites with the look on (16 PNG, LFS) and re-ran: both pass (worst 0.00003). The selftest's other finding, "NEW off-doctrine: 64 px/m vermilion on vehicles: 4 px", is a flicker-class audit row of the cars, beside the known 8 px debts; not a look ink.
+
+## R4 19:00-19:30: the gauntlet's later blocks fall to dusk (filmed)
+
+- The bot (average, seed 7, the owner's play line `--n39=on --stance=on --warm-kills=on`) enters block 5 at
+  wave 5, tick 5174 (headless log). First take from tick 5050: the fall works (paper 220 -> 181 over about
+  3 s, the dusk row's level), but the lamp and shop pools came on at the first tick of the fall, so for a
+  second grey discs lay on a day road. Fixed: the lamps answer half-way down (`LightLayer.grade_changed`,
+  `GradeFade.LAMPS_AT` 0.5), StreetSky re-lays the pools on that signal. Test: no lamp grade at 20 of 60
+  ticks, dusk at 31, one signal.
+- Second take (same seed and tick): 0.3 s and 1.5 s into wave 5 a plain day street; at 2.8 s the shop
+  windows and lamps are on and the page is darkening; by 4 s the boss wave plays under the street lights,
+  the warehouse block to the east stays dark. Masters `r4/gauntlet_dusk_falls.mp4` (24 s) and
+  `r4/gauntlet_dusk_falls_3frames.jpg`.
+- Honest: the dusk grade is mild (the round-2 row); the fall is the event, not a night.
+
+## R4 19:30-19:55: the keyline, filmed (one bug, then kept)
+
+- Gauntlet, seed 7, the play line, ticks 1500-1884, 1920x1080, `--keyline-n39=off|on`, same frames.
+- First on-arm: no line at all, and every card darker and more saturated. Cause: in a Godot 4 canvas
+  fragment `COLOR` already carries the texture sample; I multiplied the texture in again (texture squared,
+  and the keyline's alpha times a transparent texel = 0). Fixed with the vertex colour in a varying.
+- Second on-arm, against the same off frames: Rivet's figure has a thin paper edge round the body, legs
+  and arm where it was rust on charcoal; the cops' navy reads as figures, not holes in the road; the
+  pouncer and the snapper (pale) get a line they do not need but it does not hurt. Card colours equal the
+  off arm. Kept (`--keyline-n39`, on under `--n39=on`). The olive winch and lobber were not in this
+  window; the darkest bodies on the street in it were Rivet and the cops.
+- Masters: `r4/pair_keyline_rivet_cops_2x.png`, `r4/pair_keyline_pouncer_snapper_2x.png` (2x crops),
+  `r4/pair_keyline_full_frame.jpg` (normal size, off over on).
+
+## R4 19:55-20:20: the chase at dusk by place, and the roof lift
+
+- Car reel chase with only `--n39=on`: the place sky makes it dusk from the first frame (headlight fans,
+  lamp-post discs, lit and dark fronts). `r4/chase_place_dusk.mp4` (15 s), `r4/chase_place_dusk_4frames.jpg`.
+- Roof lift (`RoofLift`, `roof_lift.gdshader`, behind `LookN39.asked()`). First try in the gauntlet (roofs
+  toward white by 0.6, fronts x 1.12) moved the east block 79 -> 84 and the fronts 64 -> 68: still darker
+  than the road (70). Second: roofs 1.15, fronts 1.35: 79 -> 93, 64 -> 75, roof 86 -> 104, road 70 -> 70.
+  Kept. City (car reel, same sim flags, day): the facade strip 83 -> 99, line work kept, dark shop glass
+  still dark. Quest 1's two stills and the city fight shot have no roof in frame (48 px/m, plazas).
+  Masters `r4/pair_gauntlet_roof_lift.jpg`, `r4/pair_city_facade_lift.jpg`.
+- My first car-reel pair was void: its base arm had `--cars-n39=on` and the lift arm not (a different sim).
+
+## R4 20:20-21:15: the close
+
+- Lint 23/23. `run_unit --changed=int-n39`: 7372 passed, 0 failed, 2 skipped. `run_scenarios --changed=int-n39`:
+  41 passed, no digest moved.
+- A quiet CPU pair: the governor read 21.7 % once (19:52), during my own scenario close; a 10-minute
+  wait afterwards found 53-74 %. Not taken; the flip stands on the GPU column and the rig-normalised pairs.
+- Toner Room at dusk: not tuned (quest 1 is not a dusk place under the approved plan; its fronts are south
+  of the spot, under the dialog). In the report.
+- REPORT.md `## Round 4` written; `frames.json` has the nine round-4 entries at the top. Images 0 of 8.

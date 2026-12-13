@@ -77,7 +77,7 @@ static func apply(rig: CutRig, card: Sprite2D) -> void:
 	if warp == null or rig.is_tinted():
 		card.remove_meta(NOW)
 		if mat != null and card.material == mat:
-			card.material = null
+			card.material = CastFarCard.tint_of(false)  # n39 gfx: the keyline, null when off
 		return
 	if mat == null:
 		if _shader == null:

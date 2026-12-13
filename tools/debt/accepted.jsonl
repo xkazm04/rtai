@@ -906,3 +906,4 @@
 {"branch":"n39-foes","date":"2026-12-13","file":"project/dev/n39_foes","from":0,"metric":"dev_loc","reason":"n39 foes: the react matrix primes the new machine kinds (1 line) and the tell studio runs the snapper (1 line)","to":834}
 {"branch":"n39-squad","date":"2026-12-13","file":"project/dev/n39_squad","from":742,"metric":"dev_loc","reason":"n39 squad: a step timer and kill log in the dev gauge (--gauge-timing), the tick-458 hiccup probe","to":756}
 {"branch":"n39-ghosts","date":"2026-12-13","file":"project/dev/n39_ghosts","from":264,"metric":"dev_loc","reason":"n39 ghosts r4: the soul log's car field (why Dent's car bomb rarely fires in real waves), dev only","to":286}
+{"branch":"n39-gfx","date":"2026-12-13","file":"project/dev/n39_vehicles","from":1281,"metric":"dev_loc","reason":"n39 gfx: the car reel's chase takes enter the city_chase place sky (3 lines, round-4 verdict: dusk per place)","to":1284}

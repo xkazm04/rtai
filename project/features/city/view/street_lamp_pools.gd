@@ -20,6 +20,8 @@ const LIT_FRONTS: Array[String] = ["retail", "arcade", "glass", "office"]
 
 var lights: LightLayer
 var held: PackedInt32Array = PackedInt32Array()
+## Re-lays the street's retained blocks (follow()); a place's sky falling calls it (StreetSky).
+var refresh: Callable = Callable()
 
 
 func _init(layer: LightLayer) -> void:
@@ -27,9 +29,9 @@ func _init(layer: LightLayer) -> void:
 
 
 ## The gauntlet's hook: the lights of `street`'s retained blocks, re-laid as the street rolls on.
-## Null by day (nothing is connected, nothing is held).
+## Null by day (nothing is connected, nothing is held), unless a place's sky can fall in the run.
 static func follow(layer: LightLayer, street: GauntletStreet) -> StreetLampPools:
-	if layer == null or SkyN39.id() == SkyN39.DAY:
+	if layer == null or (SkyN39.id() == SkyN39.DAY and StreetSky.row().is_empty()):
 		return null
 	var pools: StreetLampPools = StreetLampPools.new(layer)
 	var relay: Callable = func() -> void:
@@ -41,6 +43,7 @@ static func follow(layer: LightLayer, street: GauntletStreet) -> StreetLampPools
 		pools.lay(all, 0)
 	@warning_ignore("return_value_discarded")
 	street.window_changed.connect(relay)
+	pools.refresh = relay
 	relay.call()
 	return pools
 
