@@ -595,3 +595,113 @@ Committed `585af6b69` (the hook's lint: 22 of 22). Gates on that tree: `run_unit
 moved. The round-2 list is done: items 1-4 in round 2, item 5 finished here (blades and guns
 under the beats, the skid on film and fixed, the bob declined by decision). REPORT.md is the
 night's one report; `frames.json` carries the round-3 takes. Nothing of mine is running.
+
+# Round 4 (verdict)
+
+Fresh Claude Opus 5.5 session, 18:07. The owner approved every call (all "keep"). Brief order:
+1. one size in the boss pitch; 2. guard and deflect keep a held weapon; 3. film the counter stance
+and the blades under the beats; 4. the claw chain's idle frame after a finisher, the guard's own
+scale factor; 5. `--n39=on` now implies `--stance=on`: a gauntlet wave under the umbrella alone.
+
+## R4 cycle 1 (18:09 - 18:30): one size in the boss pitch
+
+- **Sheet census** (every sheet's alpha figures, helmet = 90th percentile chord of the top fifth,
+  silhouette = sqrt of the area, in sheet px at one drawn scale; then x the pitch's height / 110 / res
+  for metres). p55: standing strip helmet 50, guard 50, armed strips 51-56; walk8 59, run8 58, armed
+  walk grids 60; figure height 159 (strip) against 165 (grids). Silhouette bare 81 against 97
+  (x1.20). p70 agrees with itself: helmet 73-78 everywhere, silhouette 110-113. In p70-equivalent
+  units the p55 grids are 5 % over the street, the p55 strips 13 % under. Looked at side by side
+  (`gtai-masters/n39/rivet/r4_one_size_boss_pitch_cells.png` is the in-game version): the p55
+  strips are a slimmer build with longer legs, not a smaller copy; the grids are the street's build.
+- **Decision**: his size is the grids'. Every p55 one-row card is drawn x1.15 (`RivetFit`, one
+  number): helmet within 2 % of the grids', standing figure about 10 % taller (the legs). Previewed
+  x1.0 / 1.10 / 1.14 / 1.17 beside the walk cell first; 1.14-1.17 read as one robot, 1.10 still
+  small-headed. A draw scale on the card, not RivetRes.of: that density also maps the muzzle,
+  foot-pad and recoil tables in sheet px, and every published point (HeldMuzzle, the smear) is
+  card-local, so it rides the card's scale.
+- Hooks: `rivet_frames.gd` (the card scale line), `rivet_thrust.gd` (two lines), `move_cells.gd`
+  (one), `player_guard_pose.gd` (FIT gone: the guard and every beat row take RivetFit, the fall rows
+  too: they end on the standing strip's sprawl cell, now x1.15 as well). Brief item 4's "guard
+  sheet's own factor" is folded in here.
+- Filmed Kronk humanduel seed 2, `--n39=on --stance=on --warm-kills=on`, `--rivet-feel=off | on`:
+  off, the standing cell at t384/t472 is the small pink figure between big-headed walk and strike
+  cells; on, every standing, guard, walk and strike cell has one head. Masters:
+  `r4_one_size_boss_pitch_slow_before_after.mp4`, `r4_one_size_boss_pitch_cells.png`.
+- Test: `test_rivet_fit` (base 1.0; p55 1.15 under the flag and the umbrella; explicit off wins;
+  a grid keeps its size). Selected tests 30/30.
+
+## R4 cycle 2 (18:30 - 19:25): a guard that keeps a blade
+
+- Staged in the gauntlet (no bot): `--start-loadout=weapon_<w>`, the frame grabber presses
+  `weapon_next` at f200 and holds `guard` f300-440 (`GTAI_GRAB_STEER`), and a new staging hook
+  `GTAI_GRAB_PERFECT=<frame>` tells his view a perfect parry landed. Base: the weapon goes the
+  moment the guard comes up, not in the beats: `ArenaRigs._gun_shown` stows any weapon while the
+  guard blocks attack, and the rows draw bare claws.
+- Tried first, his own armed cells (round4.md: code poses on existing parts first). A gun's
+  reload strip (gun tucked at the chest): reads as a reload, and it is a paler, taller sheet
+  than his eq cells. A blade's wind-up cell: reads as the strike's tell and snaps his facing from
+  his back to profile. Both filmed worse than the bare guard; reverted.
+- Then the held part (the weapon's own painted sprite in RivetHeldView, hidden while the card owns
+  the weapon) placed in the guard pose's pincer: a table per pitch, row (lift, crouch, cross-block,
+  deflect) and facing, read off the sheets on a 20 px grid; the angle from the row and the side
+  the pincer is on; drawn over the pose. Three fixes on film: the part's cream paper rim (child
+  sprites) hidden; its print material dropped (a pale cut-out); a rust tint (the parts are painted
+  pale for the old top-down look). A 1.6x size took the katana past his helmet: back to 1.0.
+- Guns: the street pitch's held part is a top-down view; raised in the pincer it read as a canister.
+  So guns keep the base (stowed under the guard, which also holds his fire); blades keep the blade
+  (`pilot.wielding()`). Filmed katana and chainsaw at p70: the blade goes down (lift), across
+  (crouch), up (cross-block); the staged perfect deflect throws it out with the collar white.
+  p55 anchors are measured but not filmed (the arena take runs its own Rivet bot; the loadout
+  did not come out in the staged run).
+- Masters: `r4_blade_guard_slow_before_after.mp4`, `r4_blade_guard_cells.png`.
+- Test: `test_rivet_guard_prop` (rows, the pincer and its mirror, drawn over the pose, the part's
+  own look back off the guard, flag off inert).
+
+## R4 cycle 3 (19:25 - 19:35): the counter stance and the beats with a blade, filmed
+
+- Staged in the street (gauntlet, no bot, `--n39=on --stance=on --warm-kills=on`): the counter
+  stance at f320 (`GTAI_GRAB_OPEN`), a 22 hp blow from his left at f400 (`GTAI_GRAB_HIT`), bare
+  and with the katana. Bare: the crouch row for the 65 ticks, collar lit; the blow throws his arms
+  with the impact flare on the struck side. Katana: the blow keeps his katana cell (round 3's
+  rule holds), but the counter stance was only a collar glow: the crouch was bare-handed only.
+- Fix: a held blade takes the crouch too (`RivetBeatsView`: posed = bare or a blade out); the
+  crouch row now carries the blade raised in the pincer (cycle 2's prop). Re-filmed: crouched,
+  collar lit, blade up, then the hit on his katana cell.
+- Masters: `r4_counter_stance_and_hit_street.mp4`, `r4_counter_stance_and_hit_cells.png`.
+
+## R4 cycle 4 (19:35 - 20:15): the claw chain after a finisher
+
+- Real waves, no staging: the gauntlet, `--bot=average --bot-style=duel`, `--n39=on --stance=on
+  --warm-kills=on`, the frame grabber logging every frame's cell without pngs (new: no
+  `GTAI_GRAB_OUT` = the cell log alone) plus, for the hunt only, the combo's hit, tick and
+  finisher state. Seed 3, three waves: no finisher (two perfect parries, one answer whose hang
+  held its strike cell into his run: clean). Seed 5, five waves: six finishers, two chains.
+- Cause, in the log: a finisher cuts its swing short (`StanceFinish.step`: tick_in 12 -> 25, the
+  combo ends the next tick) while his drawn claw clip runs on. Bare-handed that is fine (the
+  strike cell holds until the next finisher, f1007-1014). With a gun carried the combo's end gives
+  the gun back (`ArenaRigs`: claws only while the melee is busy), and the card showed the gloria's
+  aim cell for 15 frames between two claw finishers (f4974-4988).
+- Fix (`RivetGuardProp.claw_clip`, one hook line in `arena_rigs.gd`): under the flag the claw keeps
+  the stage while his drawn claw strike runs. Same seed again: the follow-through holds to f4980,
+  he runs to the next foe with the gun out, the next finisher at f4989. The general seam (after an
+  ordinary claw swing he shows his idle cell during the sim's recovery) is n33 04h's reel-in, the
+  drawing following the sim: left as decided.
+- Brief item 4's second half (the guard sheet's own scale factor) went in cycle 1.
+- Master: `r4_finisher_chain_cells.png` (after; the before is the cell log above).
+
+## R4 cycle 5 (20:15 - 20:30): a real wave under the umbrella; the fall in the boss pitch; close
+
+- `--n39=on` implies `--stance` here only with `--boss` (DuelStack.imply): the unify lane's round-4
+  change brings the street; my waves ran `--n39=on --stance=on --warm-kills=on`, which is what the
+  umbrella will give. Seed 3 (3 waves): 2 perfect parries, 9 blocks, 11 hits; seed 5 (5 waves):
+  4 perfect parries, 1 timed parry, 6 finishers. Filmed seed 5 f4930-5010, unstaged: the deflect
+  row f4948-4959 under the impact layer's held frames, the souls' ring, the finisher chain.
+  Crowded (the base's 8-point star on his legs, debris over him) but it reads.
+- The boss pitch fall after cycle 1's fit: a staged kill (Kronk arena, `GTAI_GRAB_HIT=300:999`):
+  the fall rows draw at the fitted scale (0.664 with the beat's pop) and land on the sprawl at
+  the same factor. One size through his death too.
+- Masters: `r4_street_wave_perfect_to_finisher.mp4`, `r4_street_wave_perfect_cells.png`;
+  `frames.json` has round 4 on top.
+- Images: 0 of 8 used (see the report: generated gun-guard cells are a call).
+- Gates on `6e927e83a`: lint 23/23; `run_unit --changed=int-n39` 7362 passed, 0 failed, 2 skipped;
+  `run_scenarios --changed=int-n39` 71 passed, flags off, no digest moved. Nothing of mine running.

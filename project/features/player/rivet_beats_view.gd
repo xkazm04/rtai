@@ -68,7 +68,7 @@ func _process(_delta: float) -> void:
 		_logged = feel.beat
 		Log.info("rivet", "beat %s at %d" % [RivetBeats.Beat.find_key(_logged), _tick])
 	feel.swinging = _swinging()
-	var bare: bool = rig != null and not rig.gun_out  # the guard rows draw bare claws
+	var bare: bool = rig != null and (not rig.gun_out or RivetGuardProp.blade_out(rig))  # round 4
 	feel.armed = rig != null and rig.gun_out
 	feel.posed = bare and rig.speed_now < 0.4 and not feel.swinging
 

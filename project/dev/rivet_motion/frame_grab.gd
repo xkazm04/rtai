@@ -3,7 +3,7 @@ extends Node
 ## per frame is not, and ffmpeg turns the run into an mp4). The scene runs as always, with its own
 ## flags after `--`; this node only reads the viewport. Environment:
 ##   GTAI_GRAB_SCENE=<res:// scene>   the scene to run (the gauntlet, the arena, ...)
-##   GTAI_GRAB_OUT=<abs dir>          f<frame>.png go there
+##   GTAI_GRAB_OUT=<abs dir>          f<frame>.png go there (unset: no pngs, the cell log only)
 ##   GTAI_GRAB_FRAMES=<a-b>           the frames to save (--fixed-fps 60: one frame = one tick)
 ##   GTAI_GRAB_EVERY=<n>              save every nth frame of the range (default 1)
 ##   GTAI_GRAB_CELLS=1                log the sheet, cell and drawn scale of every Rivet card on
@@ -12,6 +12,8 @@ extends Node
 ##                                    travelling along <x>,<y> (ground axes); 999 kills him
 ##   GTAI_GRAB_OPEN=<frame>           staging: at this frame Rivet is told a foe was opened (the
 ##                                    counter stance, which no bot ever stands still for)
+##   GTAI_GRAB_PERFECT=<frame>        staging: at this frame his view is told a perfect parry
+##                                    landed (the deflect row, with a weapon out too)
 ##   GTAI_GRAB_STEER=<a>-<b>:<x>,<y>[:<action>...];...  staging: from frame a to b the stick
 ##                                    is held along x,y with the named actions (sprint, roll);
 ##                                    outside every span nothing is (a sprint that stops dead)
@@ -51,6 +53,9 @@ func _process(_delta: float) -> void:
 	if _frame == OS.get_environment("GTAI_GRAB_OPEN").to_int():
 		for n: Node in find_children("*", "RivetBeatsView", true, false):
 			(n as RivetBeatsView).feel.on_opening(false, Vector2.RIGHT)
+	if _frame == OS.get_environment("GTAI_GRAB_PERFECT").to_int():
+		for n: Node in find_children("*", "RivetBeatsView", true, false):
+			(n as RivetBeatsView).feel.on_guard(true, true, Vector2.RIGHT)
 	var hit: PackedStringArray = OS.get_environment("GTAI_GRAB_HIT").split(":")
 	if hit.size() == 3 and _frame == hit[0].to_int():
 		var along: Vector2 = Vector2(
@@ -95,10 +100,12 @@ func _axis(neg: StringName, pos: StringName, v: float) -> void:
 
 
 func _drawn() -> void:
-	if out_dir == "" or _frame < _from or _frame > _to or (_frame - _from) % _every != 0:
+	if _frame < _from or _frame > _to or (_frame - _from) % _every != 0:
 		return
 	if OS.get_environment("GTAI_GRAB_CELLS") != "":
 		_cells()
+	if out_dir == "":  # the cell log alone (a whole wave, no pngs)
+		return
 	var image: Image = get_viewport().get_texture().get_image()
 	var err: Error = image.save_png(out_dir.path_join("f%05d.png" % _frame))
 	if err != OK:
