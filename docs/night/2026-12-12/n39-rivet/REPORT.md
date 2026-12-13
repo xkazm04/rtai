@@ -116,7 +116,7 @@ a round arrives).
 | 3 | Heavy hit (15 hp or more) | no reaction | from his front: a hit cell that bends away from the blow, drawn facing it; from behind: thrown forward, arms flung; the impact layer's flare on the struck side | while he swings only the lean shows (the sim keeps his swing); a light hit only tips him |
 | 4 | Timed parry | less than a held block | cross-block on the contact tick, pop, collar flare; holds 3 ticks even if attack is pressed on that tick | - |
 | 5 | Counter (the swing that takes an opening) | an ordinary swing | pulls back, comes through 8 % bigger, hangs 5 ticks on its contact; now also against a boss that reels by himself | same cells as any swing |
-| 6 | Street perfect parry | did not exist | deflect cell, attacker opened, the impact layer's and the souls' answers | about one a wave for a late bot |
+| 6 | Street perfect parry | did not exist | deflect cell (drawn over the flares for its first ticks), attacker opened, the impact layer's and the souls' answers | against gunfire about one a wave for a late bot; against batons the duel-style bot landed 5 in 33 s in the melee yard. In a clinch the base's 8-point parry star still sits on his legs (the impact lane's switch to the small star is its round-2 work) |
 | 7 | Attack under a held block | the press is lost | swings; the guard returns on a new guard press | - |
 | 8 | Guard in the boss pitch | the standing strip's head size, 15 % under his walk and strike grids | fitted x1.15 to the grids | round 1 shipped x1.5 from a wrong measurement (28 % too big); corrected in round 2 |
 | 9 | Perfect dodge | the icon | the ball pops and its stripes flare; against a boss that answers himself too (round 2) | not on film in round 2 (no bot rolled perfectly in the takes) |
@@ -140,6 +140,8 @@ Round 2:
   for film with `--n39` off too
 - `41c5d8abf` a roll pushes off with a puff and lands low in its own dust
 - `f7f828567` his claw chain keeps its strike cell from one swing to the next
+- `1eb7fcfef` tests that every lane hears the same perfect parry
+- (last) the deflect is drawn over the flares that answer it
 
 Round 1: `64e7d44c6` parry, perfect parry and answer on his body; `d92a6a41c` hurt and block
 weights, the frame grabber; `64db134a9` attack out of a held block; `759f938dd` his weight, a
@@ -166,6 +168,9 @@ fifth too small).
   perfect parry with one of the boss's adds in reach was answered by Tonnage's whole body
   stamped over Rivet and the boss for the 22 ticks the parry had opened. Under my flag the
   souls' STRIKE stays out of an arena where a boss stands; the refund and the teal ring pay.
+- In a street clinch the attacker stands a metre away, so "between the bodies" is on both of
+  them: the deflect cell is drawn above everything for its first 5 ticks (and the frames the
+  impact layer holds), the flare behind him like a burst.
 - The pop and the impact layer's held frame do not fight (the pop's first tick is its peak);
   the collar glow reads under the look pass.
 - Input with the held frames on: the impact lane's latch (`live_input.gd`) carries a tap made
@@ -226,8 +231,9 @@ SCRIPT ERROR 0.
 3. `r2_death_slow_before_after.mp4` and `r2_death_cells.png`: he falls when he dies (staged).
 4. `r2_perfect_parry_play_zoom.mp4`: the same parry at the zoom you play at.
 5. `r2_hit_slow_before_after.mp4`: a heavy hit from his front (staged).
-6. `r2_counter_stance.mp4`: the counter stance (staged).
-7. `r2_new_cells_beside_the_guard_sheet.png`, `r2_street_farm_measure.txt`.
+6. `r2_street_baton_perfect_parry.mp4`: a baton perfectly parried in the melee yard.
+7. `r2_counter_stance.mp4`: the counter stance (staged).
+8. `r2_new_cells_beside_the_guard_sheet.png`, `r2_street_farm_measure.txt`.
 The base side of each pair is `--n39=off`; the two fights of a pair are not the same fight
 (ten lanes change it), each side is aligned on its own event. Three round-1 clips that showed
 the guard rows at the wrong x1.5 were removed; four round-1 clips remain, marked.

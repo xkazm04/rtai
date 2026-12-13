@@ -529,3 +529,20 @@ Gates on the tree at `f7f828567`, nothing edited while they ran:
 Then `test_perfect_consumers` (4 tests: the impact layer hears a perfect parry with and
 without a duel and never twice, a late parry stays plain, the souls and the squad see a timed
 parry): green. REPORT.md is the night's one report.
+
+## R2 cycle 10 (04:42 - 05:00): the street pitch, and a clinch
+
+- The street pitch's hit cell, staged in the melee yard (22 hp from his right while he stood
+  with his back to the camera): the cell that faces the blow, thrown left, the flare on the
+  struck side, upright by the 12th tick, the same size as his idle (the street sheets agree).
+- Batons: the melee yard under `--n39=on --stance=on` with the duel-style bot. Seed 7: 5
+  perfect parries in 33 s, each followed by the answer and its hang; seed 3: 1 perfect and 4
+  plain; seed 5: 1 and 2. So against blows a person-like bot reaches the perfect parry often;
+  against gunfire in the gauntlet rarely (the table).
+- Filmed that clinch at the game's zoom: the attacker stands a metre away, so the star, the
+  impact flare and the sparks were all on Rivet and the deflect cell showed one arm. The cell
+  is now drawn above everything while its brace lasts (5 ticks and the held frames): his head
+  and shoulders stand in front of the impact flare. The base's 8-point parry star (another
+  layer) still sits on his legs; the impact lane's switch to the small star is its round-2
+  work. Checked against Kronk (t418-419): the deflect in front, the souls' ring passing behind
+  him, nothing else changed.

@@ -130,6 +130,11 @@ static func guard(rig: CutRig) -> void:
 	var by: Vector3 = shape(rig) if pose.visible else NO_SHAPE
 	pose.set_meta(SHAPE, by)  # PlayerGuardPose places itself again, last in the frame
 	reshape(pose, by)
+	# A perfect parry's first ticks: the deflect is drawn over the flares that answer it (in a
+	# clinch the star, the impact flare and the sparks all sat on him: filmed in the melee yard).
+	var front: bool = pose.visible and feel.beat == RivetBeats.Beat.PERFECT and feel.bracing()
+	pose.z_as_relative = not front
+	pose.z_index = RenderingServer.CANVAS_ITEM_Z_MAX if front else 0
 	glow(pose, RivetBeatPose.glow(feel) if pose.visible else 0.0)
 
 
