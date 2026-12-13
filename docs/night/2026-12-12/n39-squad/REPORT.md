@@ -216,7 +216,29 @@ Seams with other lanes, as built:
 
 ## Lint, unit, scenarios, digests
 
-FINAL_STATUS
+State of the last code commit, `bfb2ea150` (04:32):
+- Lint: `node tools/lint/lint.mjs` in the pre-commit hook of every commit; the full lint with nothing
+  cached ran at `ff232024e` (02:49): all 22 checks pass over 3473 GDScript files. Later commits passed
+  the hook's lint (21 or 22 checks, the tool tests skipped when no tool file changed). Refused once each
+  and fixed before they landed: a 46-line function (`SquadRally._order`, split), gdformat on three test
+  files, a missing `.uid`, the `Ink` ratchet (the marks now go through `FoeStunView.px`).
+- Unit: the FULL suite ran once, at 02:41 on the round's main code (`run_unit --changed` selects
+  everything when a boot autoload is in the diff): 7064 passed, 1 failed, 2 skipped; the one failure
+  was this lane's own new wall test and was fixed before the commit. It was not run again (round2.md).
+  At the close, on `bfb2ea150`: `run_unit --select` over this lane's 19 test files, the tests of every
+  kind it hooks (rocket, turret, plant, pair, wall, charge, shift, peek, station guards), the prologue,
+  the souls' dread, the new foes and the quest 1 integration test with the flag on: 336 passed, 0
+  failed, 0 skipped. No known failures remain (`test_city_cop_fire`, `test_city_police_run` pass).
+- Scenarios: `run_scenarios --changed=main` at the close (04:43, flags off): 63 selected, 63 passed, none
+  contended. No digest moved. With the flag ON nothing is a digest: the flag is `sim: true`.
+- New tests in round 2, all green: `test_squad_allies` (4), `test_squad_entry` (7),
+  `test_squad_approach` (8), `test_squad_kinds` (9), `test_squad_rally` (8), `test_squad_marks` (1),
+  `test_squad_join` (2), `test_squad_car` (4), `test_guard_search` (7), one more in `test_city_cordon`
+  and one in `test_prologue_game`.
+- Debt: `debt.mjs --check` ok. `arena_squad.gd` is 200 lines (the open 203 -> 211 line is gone: trimmed,
+  not accepted). Accepted in round 2: `gauntlet_waves.gd` 280 -> 281 (the hook), `squad_mind.gd` 239 ->
+  256 (the `velocity` split), the dev gauge and the chase probe. `baseline.json` untouched.
+- The gauge under `--n39=on` ran 100+ five-wave runs and three 14-wave runs tonight with no script error.
 
 ## Takes (`C:\Users\kazda\kiro\gtai-masters\n39\squad\`, `frames.json` has the order)
 
