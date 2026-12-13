@@ -32,12 +32,13 @@ static func king_px(f: BossFight, windup_px: Vector2) -> Vector2:
 	return throne.lerp(Ink.px(b.pos + KingMoves.step_down(dir)), s) if s > 0.0 else throne
 
 
-## The car's heading: the body's while it drives, the stall's once it stops (the court).
+## The car's heading: the body's while it drives, the stall's once it stops (the court); n39
+## r4: slewed broadside through the swat (KingCarLean.slew, render only).
 static func car_dir(f: BossFight) -> Vector2:
 	var km: KingMoves = f.moves as KingMoves
 	if f.phase >= 1 and km != null and km.stall_facing != Vector2.INF:
-		return km.stall_facing
-	return km.drive.heading if km != null and km.drive.on() else f.body.facing
+		return KingCarLean.slew(f, km.stall_facing)
+	return KingCarLean.slew(f, km.drive.heading if km != null and km.drive.on() else f.body.facing)
 
 
 ## The phase King is on foot from: 2, or the court under --boss-brain (KingMoves.foot_phase).

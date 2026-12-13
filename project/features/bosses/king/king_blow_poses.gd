@@ -63,7 +63,13 @@ const RIDE_STYLE: Dictionary[StringName, StringName] = {
 }
 ## Round 2: the wide volley is not a single shot. Its tell is his biggest gesture, both arms
 ## straight up (the slam's row), where a shot raises one; its family (the car's lean) stays.
-const RIDE_ROW: Dictionary[StringName, String] = {&"coin_volley": "slam/windup"}
+## Round 4: the gang's leap shared King's bellow with the swat and most of its outline with a
+## single shot (0.20); he now hurls himself at Rivet over the bonnet as he sends them, the
+## charge's comet (the crown leading, the cape streaming back).
+const RIDE_ROW: Dictionary[StringName, String] = {
+	&"coin_volley": "slam/windup",
+	&"gang_leap": "ram/strike",
+}
 ## On the throne he RISES into his gesture: the row is drawn this much bigger from the hem up
 ## (the car is most of his outline there, so the gesture has to be seen over it).
 const RIDE_GROW: float = 1.18

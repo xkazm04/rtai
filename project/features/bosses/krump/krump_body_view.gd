@@ -135,8 +135,7 @@ func _draw_general(m: KrumpMoves, b: Fighter) -> void:
 	var moving: bool = m.gait.pose != KrumpGait.Pose.STAND
 	var near: float = fight.brain.seen.dist if fight.brain != null else INF
 	var pose: int = KrumpGeneral.row(fight, m.fence, near, moving)
-	if BossHurt.parried(fight, stance):  # n39: a turned blow knocks him back on his heels
-		pose = KrumpGeneral.Row.REEL
+	pose = KrumpGeneral.hurt_row(fight, stance, pose)  # n39: a turned blow knocks him back
 	var cell: Vector2i = Vector2i(pose if fly == Vector2.ZERO else -1, m.gait.frame())
 	_man.bend = BossRecoilPose.bend(fight, stance)
 	_man.draw(_body, b.pos + fly + BossRecoilPose.shove_m(fight, stance), b.facing, cell, _tint)

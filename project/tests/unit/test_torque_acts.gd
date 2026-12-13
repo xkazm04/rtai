@@ -59,6 +59,36 @@ func test_a_perfect_parry_throws_him_and_the_counter_folds_him() -> void:
 	assert_eq(TorqueActs.act_of(_f, _m), TorqueActs.Act.NONE, "flag off: the n38 cells")
 
 
+## Round 4: after the recoil's beat a perfect answer that still holds him open is a reel of two
+## beats, keyed on the duel's state (BossDuelState.opened), so a longer reel shows to its end.
+func test_an_opened_boss_reels_for_as_long_as_the_duel_holds_him() -> void:
+	var cfg: BossDefenceTable.Row = BossDefenceTable.shipped().rows.get(_f.spec.id)
+	_f.brain.defence = BossDefence.new(cfg, _f.body.id)
+	var d: BossDefence = _f.brain.defence
+	d.riposte = true  # opened: the shared opening (the stack's own reel reads the same)
+	d.earned = _f.now() - TorqueActs.RECOIL_TICKS - 1
+	assert_eq(_in(&"jab", BossFight.State.RECOVER), TorqueActs.Act.REEL_A, "back on one leg")
+	d.earned -= TorqueActs.REEL_BEAT
+	assert_eq(TorqueActs.act_of(_f, _m), TorqueActs.Act.REEL_B, "then sagging")
+	d.earned = _f.now() - 4 * BossHurt.PARRY_TICKS
+	assert_ne(TorqueActs.act_of(_f, _m), TorqueActs.Act.NONE, "a reel past 0.6 s still shows")
+	d.riposte = false
+	assert_eq(TorqueActs.act_of(_f, _m), TorqueActs.Act.NONE, "no longer open: no reel")
+
+
+func test_a_plain_parry_is_a_stumble_and_no_hurt_hides_a_tell() -> void:
+	var cfg: BossDefenceTable.Row = BossDefenceTable.shipped().rows.get(_f.spec.id)
+	_f.brain.defence = BossDefence.new(cfg, _f.body.id)
+	_f.brain.defence.turned = _f.now()
+	assert_eq(_in(&"jab", BossFight.State.RECOVER), TorqueActs.Act.STUMBLE)
+	_f.brain.defence.earned = _f.now() - 3
+	_f.body.hurt_tick = _f.now()
+	assert_eq(TorqueActs.act_of(_f, _m), TorqueActs.Act.STRUCK)
+	_f.state = BossFight.State.WINDUP
+	assert_eq(TorqueActs.act_of(_f, _m), TorqueActs.Act.NONE, "his next tell is the sheet's own")
+	assert_eq(TorqueActs.hurt_row(_f, 1), 1, "and its row stands")
+
+
 func test_a_cell_is_only_dressed_over_his_own_attack_sheet() -> void:
 	var card: Sprite2D = autofree(Sprite2D.new())
 	var path: String = TorqueWardrobe.ART_DIR + "p70/robot_thug_attack.png"
