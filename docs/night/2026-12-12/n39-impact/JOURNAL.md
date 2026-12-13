@@ -266,3 +266,30 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   would be drawn on his card is dropped.
 - Honest size of this: it is aftermath, not a statement. At speed a wreck now coughs for a second and the
   kinds differ in rhythm and in what is left on the ground; the kill frame itself is unchanged by it.
+
+## Cycle 11 (02:38-03:00): sound made checkable, blasts, the street finisher on film
+
+- Sound. I cannot listen, so the mix is counted instead. Each `fx_impact.json` row now declares the cues the
+  game already plays on that contact (`base_cues`: StanceSound's `stance_parry` / `stance_break` /
+  `stance_finish`, the claw's `melee_claw`, `rivet_kill`) beside its own, and `cue_delay_ticks` per own cue.
+  Counted that way round 1 stacked 4 cues on the counter-strike's tick (the crash twice, the kill punch,
+  the claw's metal knock) and 3 plays of one sample on a perfect parry that also broke him. Now: `ImpactSound.stack` (a test: no
+  tick of any contact holds more than 3 cues or more than 2 plays of one sample), the low layer of the two
+  big beats plays one sim tick later (a held frame stops the ticks: it lands as time resumes), and the layer
+  itself never asks for more than 2 cues in a tick. A stage-level test plays a perfect parry through
+  StanceSound + ImpactSound and counts what the recorder got against the table.
+- Blasts. Matrix film, rocket on a robot thug: my 1.15 m cream star stood in the middle of the rocket's ink
+  burst. A blast-class hit now gets the sparks-only row (as a soul's strike). Explosions themselves (the ink
+  burst, the slabs of `blast_debris.json`, the body thrown apart in six pieces) I left: they are the
+  strongest contact in the game on film and there is no blast event to hang resting rubble on without a
+  shared edit in the projectile code.
+- Humans (claw / pistol / katana on a patrol and a riot cop, matrix): flinch, a blood spurt from frame 0, the
+  fall, the pool. Unchanged, no sparks, red only as their blood.
+- The street finisher, filmed at last: the game's bot never parries (`--stance=on` gauntlet, 6000 ticks:
+  0 parries, 0 breaks, 0 finishers), but the foes lane's lab has a scripted Rivet that does
+  (`foe_lab --answer=parry --fire=punish --stance=on --n39=on`): 3 parries, 3 breaks, 3 finishers on a
+  pouncer, a winch and a lobber. On film (48 px/m): the parry's flare beside his guard next to the base's
+  ring, the break's sparks all round the pouncer, then the finisher: the base's thick ring with my flare, a
+  fan of sparks and plating along the blow, the pieces on the ground, and the wreck shorting after.
+- `film.mjs quest1`: the gfx lane fixed it in round 1 (`quest1_clip.gd` reads the flag table itself now);
+  nothing left for me there.

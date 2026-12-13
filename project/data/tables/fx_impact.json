@@ -1,12 +1,18 @@
 {
   "chip_cap": 40,
-  "doc": "n39 impact (features/fx/impact, --impact / --n39): what an earned contact gives the player in its first frames, one row per contact. feel_class names a hit_feel.json class (kick, shake, stop); stop_ticks tops the held frame up to that many ticks past the camera's cooldown (an earned beat is rare by design); stop_gap_ticks refuses that top-up inside so many ticks of the last one (a crowd can feed parries faster than a boss: the frame must not stutter). When two held contacts land within 3 ticks the longer stop owns the frame and the other is dropped whole. flash: the clash flare on the contact frame (m, ticks). sparks: streaks thrown in a cone around the contact's direction (count, cone degrees, reach m, ticks). ring: an ink ring leaving the contact. lines: focus lines around the pair, outside the bodies, for the held frame. chips: plating that flies along the direction, lands inside chip_reach_m and stays chip_stay_ticks (chip_cap pieces at most on the ground, the oldest go first). lift_m raises the contact from the feet to the struck chest (a parry's flare ignores it: it is drawn on the edge of Rivet's card toward the attacker, ClashWatch.guard_edge, and its ring leaves his guard). far_m moves the contact that far along the way from the attacker through the struck body, to its far side, when the attacker stands next to it (HitSpray.NEAR_M) and for every earned contact: in the tilted view a body struck from the south is drawn behind Rivet's card, and a flare on its near side sat on Rivet. ring_arc_deg under 360 draws only the front of the ring that leaves along the blow, and only for a contact that was moved to the far side (a whole ring off a body one step away circled Rivet and read as his). cues: audio_cues.json ids played together at the contact. Colour law: cream, ink and steel; amber only as the heat at a spark's head. View only. chip_size_k scales the plating's size (a dropped limb or shield plate is one big piece). The wreck_* rows are the beats of fx_wreck_beats.json (what a robot's wreck does in the second after the kill, by its kind).",
+  "doc": "n39 impact (features/fx/impact, --impact / --n39): what an earned contact gives the player in its first frames, one row per contact. feel_class names a hit_feel.json class (kick, shake, stop); stop_ticks tops the held frame up to that many ticks past the camera's cooldown (an earned beat is rare by design); stop_gap_ticks refuses that top-up inside so many ticks of the last one (a crowd can feed parries faster than a boss: the frame must not stutter). When two held contacts land within 3 ticks the longer stop owns the frame and the other is dropped whole. flash: the clash flare on the contact frame (m, ticks). sparks: streaks thrown in a cone around the contact's direction (count, cone degrees, reach m, ticks). ring: an ink ring leaving the contact. lines: focus lines around the pair, outside the bodies, for the held frame. chips: plating that flies along the direction, lands inside chip_reach_m and stays chip_stay_ticks (chip_cap pieces at most on the ground, the oldest go first). lift_m raises the contact from the feet to the struck chest (a parry's flare ignores it: it is drawn on the edge of Rivet's card toward the attacker, ClashWatch.guard_edge, and its ring leaves his guard). far_m moves the contact that far along the way from the attacker through the struck body, to its far side, when the attacker stands next to it (HitSpray.NEAR_M) and for every earned contact: in the tilted view a body struck from the south is drawn behind Rivet's card, and a flare on its near side sat on Rivet. ring_arc_deg under 360 draws only the front of the ring that leaves along the blow, and only for a contact that was moved to the far side (a whole ring off a body one step away circled Rivet and read as his). cues: audio_cues.json ids played together at the contact. Colour law: cream, ink and steel; amber only as the heat at a spark's head. View only. chip_size_k scales the plating's size (a dropped limb or shield plate is one big piece). The wreck_* rows are the beats of fx_wreck_beats.json (what a robot's wreck does in the second after the kill, by its kind). Sound: cues are the layer's own audio_cues.json ids for the contact, cue_delay_ticks (one per cue) the sim ticks after the contact each plays (a held frame stops the ticks: 1 is the frame the hold releases, so the low layer lands as time resumes), base_cues the cues the game already plays on that contact by itself (StanceSound: stance_parry / stance_break / stance_finish; HitCues: the weapon's hit cue, written for the claw; rivet_kill on a kill): declared here so the stack on one tick can be counted (ImpactSound.stack, at most 3 with the game's own, a test).",
   "rows": {
     "answer": {
+      "base_cues": [
+        "melee_claw"
+      ],
       "chip_reach_m": 2.8,
       "chip_size_k": 1,
       "chip_stay_ticks": 1200,
       "chips": 5,
+      "cue_delay_ticks": [
+        0
+      ],
       "cues": [
         "impact_riposte"
       ],
@@ -30,10 +36,16 @@
       "stop_ticks": 6
     },
     "break_boss": {
+      "base_cues": [
+        "stance_break"
+      ],
       "chip_reach_m": 2.6,
       "chip_size_k": 1,
       "chip_stay_ticks": 1200,
       "chips": 7,
+      "cue_delay_ticks": [
+        0
+      ],
       "cues": [
         "impact_perfect_thud"
       ],
@@ -57,10 +69,14 @@
       "stop_ticks": 7
     },
     "break_human": {
+      "base_cues": [
+        "stance_break"
+      ],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A street human's stance breaks: a flare and a short ring only (humans do not spark).",
       "far_m": 0.4,
@@ -82,10 +98,14 @@
       "stop_ticks": 0
     },
     "break_robot": {
+      "base_cues": [
+        "stance_break"
+      ],
       "chip_reach_m": 1.6,
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 2,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A street robot's stance breaks: a flare, sparks all round, a short ring, two plates. No camera of its own: the finisher that follows is the big beat.",
       "far_m": 0.4,
@@ -107,10 +127,16 @@
       "stop_ticks": 0
     },
     "finisher_human": {
+      "base_cues": [
+        "stance_finish",
+        "melee_claw",
+        "rivet_kill"
+      ],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A stance finisher lands on a human (StanceTally.finished): a flare and a ring only: humans bleed (the kill's own blood), they do not spark. Camera as finisher_robot.",
       "far_m": 0.4,
@@ -132,10 +158,16 @@
       "stop_ticks": 0
     },
     "finisher_robot": {
+      "base_cues": [
+        "stance_finish",
+        "melee_claw",
+        "rivet_kill"
+      ],
       "chip_reach_m": 2.6,
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 5,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A stance finisher lands on a street robot (StanceTally.finished, not a boss): a flare on the body, a fan of sparks and plating along the blow, a ring. The camera answer is melee_heavy inside its own cooldown and caps (finishers chain: no topped-up hold).",
       "far_m": 0.5,
@@ -157,10 +189,12 @@
       "stop_ticks": 0
     },
     "opening": {
+      "base_cues": [],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "While the opening a perfect answer earned lasts, the opened foe shorts out: every 7 ticks a glint and a few sparks pop up off his chest, so the reward is read on his body (hit him now) and not only on the icon above him. Stops when he gets up or the counter-strike lands.",
       "far_m": 0,
@@ -182,10 +216,14 @@
       "stop_ticks": 0
     },
     "parry": {
+      "base_cues": [
+        "stance_parry"
+      ],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A blow turned aside inside the parry window but not at its start: a flare at the guard, a short fan of sparks toward the attacker, a 3-tick stop and a kick along the repel (hit_feel.json parry) over the marks the duel already draws.",
       "far_m": 0,
@@ -207,10 +245,17 @@
       "stop_ticks": 0
     },
     "perfect": {
+      "base_cues": [
+        "stance_parry"
+      ],
       "chip_reach_m": 2.2,
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 5,
+      "cue_delay_ticks": [
+        0,
+        1
+      ],
       "cues": [
         "impact_perfect_ring",
         "impact_perfect_thud"
@@ -235,10 +280,16 @@
       "stop_ticks": 9
     },
     "perfect_street": {
+      "base_cues": [
+        "stance_parry"
+      ],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [
+        0
+      ],
       "cues": [
         "impact_perfect_ring"
       ],
@@ -262,10 +313,18 @@
       "stop_ticks": 5
     },
     "riposte": {
+      "base_cues": [
+        "stance_finish",
+        "melee_claw"
+      ],
       "chip_reach_m": 3.4,
       "chip_size_k": 1,
       "chip_stay_ticks": 1500,
       "chips": 11,
+      "cue_delay_ticks": [
+        0,
+        1
+      ],
       "cues": [
         "impact_riposte",
         "impact_riposte_punch"
@@ -290,10 +349,12 @@
       "stop_ticks": 10
     },
     "rivet_hit": {
+      "base_cues": [],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A hit costs Rivet hp: sparks leave his chest along the blow (he is a robot: no red). Small on purpose: the hud's own hurt kick and the vignette say the rest, and the next tell must stay readable.",
       "far_m": 0.3,
@@ -315,10 +376,12 @@
       "stop_ticks": 0
     },
     "rivet_hit_hard": {
+      "base_cues": [],
       "chip_reach_m": 2.2,
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 4,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A hit costs Rivet 15 % of his hp or more (a boss's blow, a rocket): the base showed nothing on his body. A flare on his chest, a wide burst of sparks along the blow, a ring off his feet and his own plating on the ground. No camera of its own (FeelCam's hurt kick and shake already answer).",
       "far_m": 0.35,
@@ -340,10 +403,14 @@
       "stop_ticks": 0
     },
     "robot_hit": {
+      "base_cues": [
+        "melee_claw"
+      ],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A claw swipe or a medium round costs a robot hp: a flare on the plate and a fan of sparks (a blade's follow the cut, a round's glance back).",
       "far_m": 0.45,
@@ -365,10 +432,14 @@
       "stop_ticks": 0
     },
     "robot_hit_heavy": {
+      "base_cues": [
+        "melee_cut"
+      ],
       "chip_reach_m": 2.4,
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 3,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A katana, a sword, a saw, a baton, a hand cannon or a blast costs a robot hp: a bigger flare, a long fan of sparks and plating that lands and stays.",
       "far_m": 0.5,
@@ -390,10 +461,12 @@
       "stop_ticks": 0
     },
     "robot_hit_light": {
+      "base_cues": [],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A light round (pistol, machine pistol, nails, a shock) costs a robot hp: a small glint and a few sparks glancing back toward the shooter. No camera of its own (the gun's own feel stays).",
       "far_m": 0.25,
@@ -415,10 +488,14 @@
       "stop_ticks": 0
     },
     "robot_hit_soul": {
+      "base_cues": [
+        "ghost_slam"
+      ],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A soul's strike costs a robot hp (Tonnage's stomp, shock wave and ram, a deploy, Dent's blast: DamageTypes.GHOSTS): the soul draws its own teal frame (the cracks, the shock ring), so the struck robot only throws a few cream sparks away from the soul. No flare, no ring: a cream star on a teal body broke the colour read on film.",
       "far_m": 0.6,
@@ -440,10 +517,14 @@
       "stop_ticks": 0
     },
     "robot_kill": {
+      "base_cues": [
+        "rivet_kill"
+      ],
       "chip_reach_m": 2.6,
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 4,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "The hit that kills a robot with a round (not fire, not a blast: they have their own): bigger than any surviving hit so the last blow never reads smaller than the ones before it: a flare, a wide fan of sparks, a short ring off the feet and plating that lands and stays by the wreck. No camera of its own (the kill's own stop and kick stay).",
       "far_m": 0.45,
@@ -465,10 +546,15 @@
       "stop_ticks": 0
     },
     "robot_kill_blade": {
+      "base_cues": [
+        "melee_claw",
+        "rivet_kill"
+      ],
       "chip_reach_m": 2.6,
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 4,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "The hit that kills a robot with a blade or the claw: as robot_kill, but the flare is small and short so the kill's own slash streak stays the statement of the frame; the sparks follow the cut.",
       "far_m": 0.5,
@@ -490,10 +576,15 @@
       "stop_ticks": 0
     },
     "robot_kill_soul": {
+      "base_cues": [
+        "ghost_slam",
+        "rivet_kill"
+      ],
       "chip_reach_m": 2.4,
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 3,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A soul's strike kills a robot: as robot_hit_soul with more sparks and plating that lands and stays by the wreck. Still no flare and no ring (a shock wave kills four at once: four rings inside the soul's own ring were noise).",
       "far_m": 0.6,
@@ -515,10 +606,14 @@
       "stop_ticks": 0
     },
     "slip": {
+      "base_cues": [],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [
+        0
+      ],
       "cues": [
         "impact_perfect_thud"
       ],
@@ -542,10 +637,12 @@
       "stop_ticks": 4
     },
     "wreck_plate": {
+      "base_cues": [],
       "chip_reach_m": 1.9,
       "chip_size_k": 2,
       "chip_stay_ticks": 1200,
       "chips": 2,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A wreck beat: a limb or a carried plate drops off: two big pieces of plating (chip_size_k 2) are thrown to the side, land and stay, with a few sparks at the joint that let go.",
       "far_m": 0,
@@ -567,10 +664,12 @@
       "stop_ticks": 0
     },
     "wreck_short": {
+      "base_cues": [],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A wreck beat: a short circuit. A brighter glint and a wide crackle of sparks low over the wreck, amber at the heads. Played at uneven gaps it reads as a twitching, shorting frame.",
       "far_m": 0,
@@ -592,10 +691,12 @@
       "stop_ticks": 0
     },
     "wreck_sputter": {
+      "base_cues": [],
       "chip_reach_m": 0,
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A wreck beat: a dying actuator or gun motor coughs: a glint and a few sparks straight up off the wreck. Played in slower and slower steps it reads as a spin-down.",
       "far_m": 0,
@@ -617,10 +718,12 @@
       "stop_ticks": 0
     },
     "wreck_thud": {
+      "base_cues": [],
       "chip_reach_m": 1.3,
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 3,
+      "cue_delay_ticks": [],
       "cues": [],
       "doc": "A wreck beat (fx_wreck_beats.json): the body lands. A thin ring off the ground where it fell and plating knocked loose. No sparks, no camera: the weight is the ring and the pieces.",
       "far_m": 0,

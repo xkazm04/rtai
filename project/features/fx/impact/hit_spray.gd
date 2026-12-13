@@ -16,8 +16,9 @@ const KILL: StringName = &"robot_kill"
 const KILL_BLADE: StringName = &"robot_kill_blade"
 const RIVET: StringName = &"rivet_hit"
 const RIVET_HARD: StringName = &"rivet_hit_hard"
-## A soul's strike (Tonnage's stomp and ram, a deploy, Dent's blast): the soul draws its own
-## teal frame (cracks, a shock ring), so the struck robot only throws sparks and plating.
+## A soul's strike (Tonnage's stomp and ram, a deploy, Dent's blast) or any blast (a rocket, a
+## mini nuke): the strike draws its own frame (the soul's teal cracks and shock ring, the
+## rocket's ink burst and slabs), so the struck robot only throws sparks and plating.
 const SOUL: StringName = &"robot_hit_soul"
 const KILL_SOUL: StringName = &"robot_kill_soul"
 ## The attacker stands this close (m): the contact goes to the body's far side (the row's far_m),
@@ -57,9 +58,11 @@ static func kind_of(weapon: StringName) -> StringName:
 	var cls: StringName = RobotHitJolt.shipped().class_of(weapon)
 	if cls == &"burn":
 		return &""
+	if cls == &"blast":
+		return SOUL
 	if weapon == CLAW:
 		return PLAIN
-	if cls in [&"blade", &"blunt", &"heavy", &"blast"]:
+	if cls in [&"blade", &"blunt", &"heavy"]:
 		return HEAVY
 	return LIGHT if cls in [&"light", &"shock"] else PLAIN
 

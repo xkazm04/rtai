@@ -119,7 +119,7 @@ func test_the_layer_answers_with_a_burst_a_held_frame_and_the_cues() -> void:
 	assert_eq(fx.answered[ClashWatch.PERFECT], 1)
 	assert_eq(fx.cam().kicks, 1)
 	assert_almost_eq(clock.held(), row.stop_ticks * SimClock.TICK_DT, 1e-6, "the held frame")
-	assert_eq(played, row.cues)
+	assert_eq(played, [row.cues[0]] as Array[StringName], "the low layer waits for the release")
 	arena.tick = 55  # the counter lands inside the camera's stop cooldown: it still holds
 	clock.hold(0.0)
 	var boss: Fighter = Fighter.make(Fighter.Kind.BOSS, 900, Vector2(2.0, 0.0), 300.0)

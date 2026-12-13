@@ -3,6 +3,14 @@
     "row": {
       "additionalProperties": false,
       "properties": {
+        "base_cues": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "type": "array"
+        },
         "chip_reach_m": {
           "maximum": 4,
           "minimum": 0,
@@ -22,6 +30,15 @@
           "maximum": 24,
           "minimum": 0,
           "type": "integer"
+        },
+        "cue_delay_ticks": {
+          "items": {
+            "maximum": 30,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 3,
+          "type": "array"
         },
         "cues": {
           "items": {
@@ -119,10 +136,12 @@
         }
       },
       "required": [
+        "base_cues",
         "chip_reach_m",
         "chip_size_k",
         "chip_stay_ticks",
         "chips",
+        "cue_delay_ticks",
         "cues",
         "doc",
         "far_m",

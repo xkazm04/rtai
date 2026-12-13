@@ -35,6 +35,10 @@ class Row:
 	var chip_stay_ticks: int
 	var chip_size_k: float
 	var cues: Array[StringName] = []
+	## Sim ticks after the contact each cue plays (one per cue).
+	var cue_delays: Array[int] = []
+	## The cues the game already plays on this contact (declared; ImpactSound.stack counts them).
+	var base_cues: Array[StringName] = []
 
 	## The ticks after which nothing of this contact moves (the chips rest until chip_stay_ticks).
 	func live_ticks() -> int:
@@ -58,6 +62,8 @@ static func from_table(t: DataTable) -> ImpactTable:
 		var row: Row = _row(t, data)
 		if String(row.id) != key:
 			out.errors.append("fx_impact: wrong id for %s" % key)
+		if row.cue_delays.size() != row.cues.size():
+			out.errors.append("fx_impact: %s needs one cue_delay_ticks per cue" % key)
 		out.rows[row.id] = row
 	out.errors.append_array(t.errors())
 	if not out.errors.is_empty():
@@ -90,4 +96,8 @@ static func _row(t: DataTable, data: Dictionary) -> Row:
 	row.chip_size_k = t.num(data, "chip_size_k")
 	for cue: Variant in t.array(data, "cues"):
 		row.cues.append(StringName(str(cue)))
+	for delay: Variant in t.array(data, "cue_delay_ticks"):
+		row.cue_delays.append(int(str(delay)))
+	for cue: Variant in t.array(data, "base_cues"):
+		row.base_cues.append(StringName(str(cue)))
 	return row

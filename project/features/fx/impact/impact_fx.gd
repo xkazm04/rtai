@@ -29,6 +29,7 @@ var ground: Node2D = Node2D.new()
 var answered: Dictionary[StringName, int] = {}
 ## The held frame's one owner (two contacts landing together, the street's budget).
 var frame: HeldFrame = HeldFrame.new()
+var sound: ImpactSound = ImpactSound.new()
 var _was_live: bool = false
 var _chips_dirty: bool = false
 var _drip_tick: int = -1
@@ -104,6 +105,7 @@ func _process(_delta: float) -> void:
 	var now: int = arena.tick
 	_drip(now)
 	wrecks.step(now)
+	sound.step(arena)
 	var live: bool = false
 	var chips: bool = false
 	for b: ClashBurst in bursts:
@@ -155,7 +157,7 @@ func place(kind: StringName, at: Vector2, dir: Vector2, away: Vector2) -> ClashB
 	@warning_ignore("return_value_discarded")
 	frame.feel(cam(), row, dir, arena.tick)
 	@warning_ignore("return_value_discarded")
-	ImpactSound.play(arena, row.cues, at)
+	sound.play(arena, row, at)
 	_chips_dirty = true
 	queue_redraw()
 	return bursts[-1]
