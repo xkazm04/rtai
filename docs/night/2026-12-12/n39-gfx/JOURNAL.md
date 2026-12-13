@@ -247,3 +247,30 @@ Built:
   re-opens that verdict, so it goes to the call list with the mock, not into the build.
 - Between the kinds nothing of mine changes: winch-lobber 8.8, Rivet-lobber 9.4 (both below every body-to-ground
   distance). That is the cards' own palette; the look pass leaves the bodies alone by construction.
+
+## R2 cycle 2a (02:00-02:12): the poster again, and the cover's shadows
+
+Poster beside the gauntlet under `--n39=on` (1920x1080, 32 px/m, wave 1 frame 700 and wave 2) and quest 1's
+payphone street (48 px/m). The five differences a stranger still sees after round 1, biggest first:
+
+1. **Props throw no shadow on the fight street.** Every poster prop stands on a short hatched shadow thrown
+   down-right. The gauntlet's kiosks, dumpsters, barrels and benches had none at all (`GauntletFloor` never
+   draws one; a dark dumpster on the dark road was a hole in it), and the arena's were flat grey slabs
+   (`RigCastShadows.sweep`). The city's parked cars and props already have them.
+2. **Light does nothing.** The poster's muzzle flashes are paper stars cut out of the page; in the game a shot is
+   a small amber blob and nothing around it changes. By day no window, awning or sun patch says where light is.
+3. **The pavement at the gameplay zoom.** At 32 px/m the tiles are clean (round 1's zoom gate) and the joints
+   are thin pale lines; the poster's joints are confident ink with dirt gathered in them.
+4. **Outline and fill weight.** Poster props and people share one bold outline and flat fills; the game's actors
+   have it, its facades and roofs are dense engraving (the heaviest tone on the page is scenery, not the fight).
+5. **Painted figures against flat ones** (the sheets of the rivet, foes and bossart lanes; not mine).
+Round 1's number 4 (colour temperature) is now a decided deviation: the road is cool on purpose (cycle 1).
+
+Built for 1: `PropShadowInk` (core/render): a prop's shadow drawn as plain geometry into the floor's own static
+canvas item: a light ink tint, then world-locked 45-degree strokes clipped to the swept outline, each shortened
+and broken by a hash of its row. No material, no extra canvas item, nothing per frame (the floor redraws only
+when the street rolls on). Hooks: `GauntletFloor._ground` calls `GauntletPropShadows.draw` between ground and
+furniture (cover_low 0.36 m, cover_high 0.6 m, the city's cast distances; walls and viaduct piers none);
+`ArenaFloorView._cast` asks `PropShadowInk.sweep` first and keeps its flat sweep when the look is off.
+Frames: the kiosk, the bench and the arena's crate stacks now sit on the same pen shadow as the fighters and
+the city's cars. It is a small thing per prop and the frame reads less pasted for it.

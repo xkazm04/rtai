@@ -129,7 +129,8 @@ func _cast(ci: CanvasItem, at: Vector2, p: ArenaStation.Prop) -> void:
 	var c: PackedVector2Array = PackedVector2Array(
 		[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
 	)
-	RigCastShadows.sweep(ci, c, off)
+	if not PropShadowInk.sweep(ci, c, off):  # n39 gfx: pen strokes under --look-n39
+		RigCastShadows.sweep(ci, c, off)
 
 
 func _prop(ci: CanvasItem, at: Vector2, p: ArenaStation.Prop) -> void:
