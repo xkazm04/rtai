@@ -4,6 +4,7 @@ extends RefCounted
 ## on the floor, never an attack's tell: those stay in the body).
 ##   - The fallback: for SHOW_TICKS after the order every ordered member wears two chevrons
 ##     that point the way back. Four heads marked in the same tick read as an order given.
+##   - The push (round 3): the same chevrons, pointing at Rivet, when that line comes again.
 ##   - The search: a member or a station guard that has lost Rivet and is looking for him wears
 ##     a question hook until it sees him again.
 ## Police blue with an ink edge (the palette's small-marks blue). FoeOrdnanceView paints it;
@@ -30,6 +31,8 @@ static func paint(view: Node2D, arena: CombatArena) -> void:
 		var at: Vector2 = FoeStunView.px(h.pos + Vector2.UP * HEAD_M)
 		if tactics != null and ordered(tactics.rally, h.id, arena.tick):
 			_chevrons(view, at, h.pos.direction_to(tactics.rally.spot))
+		elif tactics != null and pushing(tactics.rally.push, h.id, arena.tick):
+			_chevrons(view, at, h.pos.direction_to(arena.rivet.pos))
 		elif searching(arena, h):
 			_hook(view, at + Vector2.UP * (1.5 * sin(arena.tick * 0.12 + h.id)))
 
@@ -37,6 +40,11 @@ static func paint(view: Node2D, arena: CombatArena) -> void:
 ## True while `id` wears the fallback's mark.
 static func ordered(rally: SquadRally, id: int, tick: int) -> bool:
 	return rally.ordered(id) and tick - rally.ordered_tick < SHOW_TICKS
+
+
+## True while `id` wears the mark of the line that comes again (the chevrons point at Rivet).
+static func pushing(push: SquadPush, id: int, tick: int) -> bool:
+	return push.has(id) and tick - push.started_tick < SHOW_TICKS
 
 
 ## True for a station guard on a search of its own, and for a wave member with no line while

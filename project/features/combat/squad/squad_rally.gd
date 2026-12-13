@@ -1,20 +1,17 @@
 class_name SquadRally
 extends RefCounted
-## n39 squad, round 2: the fallback, a decision the player can watch. Before: when a wave had
-## lost more than a cop's morale each survivor ran 4 m straight away from Rivet on its own
-## line for 1.5 s and came back on its own. Now, once a wave, when half of it is down the
-## gunmen that can break (SquadRally.falls_back) and stand near him are ordered back together
-## to ONE spot: BACK_M from Rivet on the side they hold, behind a prop when one is there, at
-## the next arrivals when some are still walking in. Whoever holds a fire token is the
-## rearguard: it backs off facing him at its fighting pace and keeps shooting; the rest lower
-## the gun and run. They form a line at the spot, hold it HOLD_TICKS, and come again together.
-## Members on the other side of Rivet are not ordered (nobody runs past him): they fight on.
-## The same order answers a soul (n39 ghosts): when SOUL_ROUTED members were sent running by
-## one, the flinch is theirs (SoulDread), then the squad regroups instead of trickling back.
+## n39 squad, round 2: the fallback, a decision the player can watch. Before, past a cop's morale
+## each survivor ran 4 m away from Rivet for 1.5 s and came back on its own. Now, once a wave,
+## half of it down, the gunmen near him that can break (falls_back) are ordered back together to
+## ONE spot BACK_M off on the side they hold (behind a prop, or at the next arrivals). A token
+## holder backs off firing as the rearguard, the rest run gun low. They hold a line HOLD_TICKS,
+## then come on as that line (round 3: SquadPush). Nobody is ordered past him. The same order
+## answers a soul (n39 ghosts): SOUL_ROUTED members sent running by one regroup after the flinch.
 
 const S := EnemyAgent.State
 const LOST: float = 0.5
 const MIN_LEFT: int = 3
+const LINE_MIN: int = 2
 const NEAR_M: float = 12.0
 const BACK_M: float = 13.0
 const FAR_M: float = 16.0
@@ -32,14 +29,14 @@ var spot: Vector2 = Vector2.INF
 ## Fallbacks ordered so far, and the tick of the last one (the gauge, SquadMarksView).
 var calls: int = 0
 var ordered_tick: int = -1
+var push: SquadPush = SquadPush.new()
 var _place: Dictionary[int, Vector2] = {}
 var _until: int = -1
 var _hold_until: int = -1
 var _spent: bool = false
 var _was_fallen: float = 0.0
 var _next_soul: int = 0
-## Members this rally already ordered once: their morale break is spent (EnemyAgent.broke), so
-## a PANIC on one of them can only be a soul's.
+## Members already ordered: their morale break is spent, a PANIC now can only be a soul's.
 var _marked: Dictionary[int, bool] = {}
 
 
@@ -71,13 +68,13 @@ func routed(squad: ArenaSquad) -> int:
 	return n
 
 
-## Once per tick. `fallen`: the share of the wave that is down; `scared`: members a soul sent
-## running this tick (`routed`).
+## Once per tick. `fallen`: the wave's share down; `scared`: members a soul routed (`routed`).
 func note(pit: EnemyPit, map: GuardRouteMap, fallen: float, scared: int) -> void:
 	if fallen < _was_fallen:
 		_spent = false
 		_marked.clear()
 	_was_fallen = fallen
+	push.note(pit)
 	if active():
 		_progress(pit)
 		return
@@ -87,11 +84,11 @@ func note(pit: EnemyPit, map: GuardRouteMap, fallen: float, scared: int) -> void
 		_order(pit, map)
 
 
-## Where an ordered member goes this tick (INF: not ordered, its own brain carries on).
+## Where an ordered member (or one on the push) goes this tick (INF: its own brain decides).
 func velocity(mind: SquadMind, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
 	if not _place.has(e.id):
-		return Vector2.INF
+		return push.velocity(mind, map)
 	var at: Vector2 = _place[e.id]
 	var there: bool = e.pos.distance_to(at) <= ARRIVED_M
 	mind.strafing = false
@@ -111,6 +108,7 @@ func _order(pit: EnemyPit, map: GuardRouteMap) -> void:
 	var who: Array[EnemyAgent] = _called(pit, away)
 	if who.size() < MIN_LEFT:
 		return
+	push.end()
 	spot = _cover(pit.rivet_pos + away * BACK_M, away, pit, map)
 	var across: Vector2 = away.orthogonal()
 	who.sort_custom(
@@ -131,8 +129,7 @@ func _order(pit: EnemyPit, map: GuardRouteMap) -> void:
 	Log.info("squad", "fall back: %d to %s at tick %d" % [who.size(), spot.round(), pit.tick])
 
 
-## The way back from Rivet: toward the members still walking in when there are some, else
-## toward the middle of the gunmen near him.
+## The way back: toward the members still walking in, else the middle of the gunmen near him.
 func _side(pit: EnemyPit) -> Vector2:
 	var mid: Vector2 = Vector2.ZERO
 	var far: Vector2 = Vector2.ZERO
@@ -185,15 +182,18 @@ func _cover(at: Vector2, away: Vector2, pit: EnemyPit, map: GuardRouteMap) -> Ve
 
 
 func _progress(pit: EnemyPit) -> void:
-	var all_in: bool = true
 	var left: int = 0
+	var arrived: int = 0
 	for e: EnemyAgent in pit.agents:
 		if _place.has(e.id):
 			left += 1
-			all_in = all_in and e.pos.distance_to(_place[e.id]) <= ARRIVED_M
-	if all_in and _hold_until < 0:
+			arrived += int(e.pos.distance_to(_place[e.id]) <= ARRIVED_M)
+	if _hold_until < 0 and arrived >= LINE_MIN and arrived >= left - 1:  # one straggler is let be
 		_hold_until = pit.tick + HOLD_TICKS
 	if left == 0 or pit.tick >= _until or (_hold_until >= 0 and pit.tick >= _hold_until):
+		if arrived >= LINE_MIN:
+			push.start(_place, spot, pit)
+		Log.info("squad", "fall back ends: %d of %d on the line at %d" % [arrived, left, pit.tick])
 		_place.clear()
 		spot = Vector2.INF
 		_until = -1

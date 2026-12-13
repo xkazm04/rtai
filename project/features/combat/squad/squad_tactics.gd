@@ -24,6 +24,7 @@ var kinds: SquadKinds = SquadKinds.new()
 var rally: SquadRally = SquadRally.new()
 var sight: SquadSight = SquadSight.new()
 var car: SquadCar = SquadCar.new()
+var cover: SquadCover = SquadCover.new()
 
 
 ## Null when the flag is off: every hook is `if tactics != null`.
@@ -47,6 +48,7 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
 	kinds.covering = rally.active()
 	car.note(arena)
+	cover.note(pit)
 	slots.plan(pit, map)
 
 
@@ -65,11 +67,13 @@ func counts() -> Dictionary:
 	return {
 		"entry_sent": entry.total,
 		"fallbacks": rally.calls,
+		"pushes": rally.push.calls,
 		"searches": sight.searches,
 		"wall_wait_ticks": kinds.wall_wait_total,
 		"reel_hold_ticks": allies.reel_ticks,
 		"lob_close_ticks": allies.lob_ticks,
 		"car_scatter_ticks": car.scatter_ticks,
+		"turtle_cover_left": cover.released,
 	}
 
 
@@ -80,9 +84,10 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	return out if out.is_finite() else rally.velocity(mind, map)
 
 
-## A member on an order of its own (running in from behind, falling back): it takes no slot.
+## A member on an order of its own (running in from behind, falling back, on the line that
+## comes again): it takes no slot.
 func busy(id: int) -> bool:
-	return entry.inbound.has(id) or rally.ordered(id)
+	return entry.inbound.has(id) or rally.ordered(id) or rally.push.has(id)
 
 
 ## True when `e` may send a round down its line: no mate on it, no winch hauling Rivet in.

@@ -161,7 +161,7 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 		return
 	if seek_cover and pit.tick >= _return_until:
 		var boxes: Array[Rect2] = map.boxes_near(e.pos, COVER_RADIUS_M)
-		var spot: Vector2 = EnemySenses.best_cover(e, pit.rivet_pos, boxes, pit.claims(e))
+		var spot: Vector2 = SquadCover.best(e, pit, boxes)  # n39: off = EnemySenses.best_cover
 		if spot != Vector2.INF:
 			motion = S.COVER
 			_hide = spot
@@ -192,7 +192,7 @@ func _flanks(pit: EnemyPit, blind_limit: float) -> bool:
 func _keeps(pit: EnemyPit) -> bool:
 	if not _hold.held() or motion != S.COVER or _hide != _hold.spot or pit.tick < _return_until:
 		return false
-	var why: StringName = SquadCoverHold.reason(_hold, agent, pit.rivet_pos, motion == S.PANIC)
+	var why: StringName = SquadCover.reason(_hold, agent, pit, motion == S.PANIC)  # n39
 	if why != SquadCoverHold.KEEP:
 		_hold.clear(why)
 		return false

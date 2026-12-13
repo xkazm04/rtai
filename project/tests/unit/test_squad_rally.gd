@@ -111,7 +111,8 @@ func test_they_hold_the_line_a_second_and_are_released_together() -> void:
 	pit.tick = 101 + SquadRally.HOLD_TICKS
 	rally.note(pit, map, 0.5, 0)
 	assert_false(rally.active(), "released")
-	assert_eq(rally.velocity(cops[0], map), Vector2.INF)
+	assert_true(rally.push.active(), "released as a line that comes again (SquadPush)")
+	assert_ne(rally.velocity(cops[0], map), Vector2.INF)
 
 
 func test_a_fallback_that_never_arrives_ends_by_itself_and_only_one_a_wave() -> void:
