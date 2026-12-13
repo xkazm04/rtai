@@ -1,0 +1,374 @@
+{
+ "schema": "gtai.boss-poses-report/1",
+ "boss": "kronk",
+ "poses_on": true,
+ "facings": 8,
+ "blows": [
+  {
+   "id": "claw_back",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.573,
+   "strike_windup": 0.584,
+   "recover_idle": 0.512,
+   "recover_strike": 0.5
+  },
+  {
+   "id": "claw_jab",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.599,
+   "strike_windup": 0.627,
+   "recover_idle": 0.478,
+   "recover_strike": 0.442
+  },
+  {
+   "id": "crane_sweep",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.542,
+   "strike_windup": 0.473,
+   "recover_idle": 0.467,
+   "recover_strike": 0.469
+  },
+  {
+   "id": "magnet_pull",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.5,
+   "strike_windup": 0.492,
+   "recover_idle": 0.443,
+   "recover_strike": 0.524
+  },
+  {
+   "id": "magnet_slam",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.593,
+   "strike_windup": 0.574,
+   "recover_idle": 0.484,
+   "recover_strike": 0.573
+  },
+  {
+   "id": "magnet_slam_twin",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.501,
+   "strike_windup": 0.572,
+   "recover_idle": 0.452,
+   "recover_strike": 0.499
+  },
+  {
+   "id": "scrap_hurl",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.41,
+   "strike_windup": 0.499,
+   "recover_idle": 0.415,
+   "recover_strike": 0.392
+  },
+  {
+   "id": "stomp",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.533,
+   "strike_windup": 0.522,
+   "recover_idle": 0.377,
+   "recover_strike": 0.555
+  }
+ ],
+ "pairs": [
+  {
+   "a": "magnet_pull",
+   "b": "scrap_hurl",
+   "mean": 0.369,
+   "min": 0.3,
+   "at": [
+    0.369,
+    0.317,
+    0.341
+   ],
+   "best": 0.369
+  },
+  {
+   "a": "claw_back",
+   "b": "crane_sweep",
+   "mean": 0.408,
+   "min": 0.342,
+   "at": [
+    0.408,
+    0.473,
+    0.55
+   ],
+   "best": 0.55
+  },
+  {
+   "a": "magnet_slam",
+   "b": "stomp",
+   "mean": 0.429,
+   "min": 0.383,
+   "at": [
+    0.429,
+    0.423,
+    0.406
+   ],
+   "best": 0.429
+  },
+  {
+   "a": "claw_jab",
+   "b": "magnet_pull",
+   "mean": 0.454,
+   "min": 0.214,
+   "at": [
+    0.454,
+    0.443,
+    0.486
+   ],
+   "best": 0.486
+  },
+  {
+   "a": "claw_jab",
+   "b": "scrap_hurl",
+   "mean": 0.487,
+   "min": 0.417,
+   "at": [
+    0.487,
+    0.453,
+    0.501
+   ],
+   "best": 0.501
+  },
+  {
+   "a": "scrap_hurl",
+   "b": "stomp",
+   "mean": 0.495,
+   "min": 0.42,
+   "at": [
+    0.495,
+    0.432,
+    0.496
+   ],
+   "best": 0.496
+  },
+  {
+   "a": "claw_back",
+   "b": "magnet_slam",
+   "mean": 0.498,
+   "min": 0.357,
+   "at": [
+    0.498,
+    0.484,
+    0.53
+   ],
+   "best": 0.53
+  },
+  {
+   "a": "crane_sweep",
+   "b": "magnet_slam",
+   "mean": 0.504,
+   "min": 0.452,
+   "at": [
+    0.504,
+    0.514,
+    0.504
+   ],
+   "best": 0.514
+  },
+  {
+   "a": "magnet_pull",
+   "b": "stomp",
+   "mean": 0.505,
+   "min": 0.437,
+   "at": [
+    0.505,
+    0.47,
+    0.52
+   ],
+   "best": 0.52
+  },
+  {
+   "a": "crane_sweep",
+   "b": "stomp",
+   "mean": 0.535,
+   "min": 0.498,
+   "at": [
+    0.535,
+    0.542,
+    0.544
+   ],
+   "best": 0.544
+  },
+  {
+   "a": "crane_sweep",
+   "b": "scrap_hurl",
+   "mean": 0.54,
+   "min": 0.427,
+   "at": [
+    0.54,
+    0.563,
+    0.571
+   ],
+   "best": 0.571
+  },
+  {
+   "a": "claw_back",
+   "b": "stomp",
+   "mean": 0.541,
+   "min": 0.505,
+   "at": [
+    0.541,
+    0.522,
+    0.535
+   ],
+   "best": 0.541
+  },
+  {
+   "a": "claw_back",
+   "b": "scrap_hurl",
+   "mean": 0.553,
+   "min": 0.422,
+   "at": [
+    0.553,
+    0.554,
+    0.572
+   ],
+   "best": 0.572
+  },
+  {
+   "a": "magnet_slam",
+   "b": "scrap_hurl",
+   "mean": 0.563,
+   "min": 0.514,
+   "at": [
+    0.563,
+    0.535,
+    0.505
+   ],
+   "best": 0.563
+  },
+  {
+   "a": "claw_back",
+   "b": "magnet_pull",
+   "mean": 0.566,
+   "min": 0.485,
+   "at": [
+    0.566,
+    0.571,
+    0.578
+   ],
+   "best": 0.578
+  },
+  {
+   "a": "claw_back",
+   "b": "claw_jab",
+   "mean": 0.574,
+   "min": 0.47,
+   "at": [
+    0.574,
+    0.596,
+    0.592
+   ],
+   "best": 0.596
+  },
+  {
+   "a": "claw_jab",
+   "b": "stomp",
+   "mean": 0.578,
+   "min": 0.493,
+   "at": [
+    0.578,
+    0.583,
+    0.627
+   ],
+   "best": 0.627
+  },
+  {
+   "a": "claw_jab",
+   "b": "magnet_slam",
+   "mean": 0.58,
+   "min": 0.448,
+   "at": [
+    0.58,
+    0.577,
+    0.656
+   ],
+   "best": 0.656
+  },
+  {
+   "a": "crane_sweep",
+   "b": "magnet_pull",
+   "mean": 0.589,
+   "min": 0.492,
+   "at": [
+    0.589,
+    0.597,
+    0.601
+   ],
+   "best": 0.601
+  },
+  {
+   "a": "magnet_pull",
+   "b": "magnet_slam",
+   "mean": 0.6,
+   "min": 0.56,
+   "at": [
+    0.6,
+    0.579,
+    0.556
+   ],
+   "best": 0.6
+  },
+  {
+   "a": "claw_jab",
+   "b": "crane_sweep",
+   "mean": 0.619,
+   "min": 0.505,
+   "at": [
+    0.619,
+    0.647,
+    0.698
+   ],
+   "best": 0.698
+  }
+ ],
+ "ticks": 3,
+ "pair_mean": 0.523,
+ "pair_min": 0.214,
+ "pair_best_mean": 0.55,
+ "pair_floor": 0.369,
+ "pairs_under": 0,
+ "windup_idle_mean": 0.531,
+ "windup_idle_min": 0.41
+}

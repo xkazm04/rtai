@@ -1,0 +1,351 @@
+{
+ "schema": "gtai.boss-poses-report/1",
+ "boss": "torque",
+ "poses_on": false,
+ "facings": 8,
+ "blows": [
+  {
+   "id": "cross",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.647,
+   "strike_windup": 0.644,
+   "recover_idle": 0.735,
+   "recover_strike": 0.388
+  },
+  {
+   "id": "feint",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.633,
+   "strike_windup": 0.5,
+   "recover_idle": 0.726,
+   "recover_strike": 0.431
+  },
+  {
+   "id": "hook",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.636,
+   "strike_windup": 0.611,
+   "recover_idle": 0.734,
+   "recover_strike": 0.408
+  },
+  {
+   "id": "jab",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.616,
+   "strike_windup": 0.438,
+   "recover_idle": 0.732,
+   "recover_strike": 0.388
+  },
+  {
+   "id": "lunge",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.81,
+   "strike_windup": 0.535,
+   "recover_idle": 0.737,
+   "recover_strike": 0.485
+  },
+  {
+   "id": "rivet_burst",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.629,
+   "strike_windup": 0.47,
+   "recover_idle": 0.733,
+   "recover_strike": 0.454
+  },
+  {
+   "id": "rivet_punch",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.713,
+   "strike_windup": 0.621,
+   "recover_idle": 0.753,
+   "recover_strike": 0.578
+  },
+  {
+   "id": "spin_kick",
+   "phase": 0,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.702,
+   "strike_windup": 0.529,
+   "recover_idle": 0.742,
+   "recover_strike": 0.724
+  },
+  {
+   "id": "wall_kick",
+   "phase": 1,
+   "states": [
+    1,
+    2,
+    3
+   ],
+   "windup_idle": 0.573,
+   "strike_windup": 0.529,
+   "recover_idle": 0.747,
+   "recover_strike": 0.389
+  }
+ ],
+ "pairs": [
+  {
+   "a": "feint",
+   "b": "wall_kick",
+   "mean": 0.454,
+   "min": 0.387,
+   "at": [
+    0.454,
+    0.394,
+    0.531
+   ],
+   "best": 0.531
+  },
+  {
+   "a": "cross",
+   "b": "rivet_punch",
+   "mean": 0.488,
+   "min": 0.452,
+   "at": [
+    0.488,
+    0.488,
+    0.318
+   ],
+   "best": 0.488
+  },
+  {
+   "a": "jab",
+   "b": "rivet_burst",
+   "mean": 0.493,
+   "min": 0.453,
+   "at": [
+    0.493,
+    0.486,
+    0.469
+   ],
+   "best": 0.493
+  },
+  {
+   "a": "rivet_punch",
+   "b": "spin_kick",
+   "mean": 0.493,
+   "min": 0.389,
+   "at": [
+    0.493,
+    0.588,
+    0.603
+   ],
+   "best": 0.603
+  },
+  {
+   "a": "cross",
+   "b": "jab",
+   "mean": 0.518,
+   "min": 0.424,
+   "at": [
+    0.518,
+    0.537,
+    0.351
+   ],
+   "best": 0.537
+  },
+  {
+   "a": "jab",
+   "b": "rivet_punch",
+   "mean": 0.558,
+   "min": 0.531,
+   "at": [
+    0.558,
+    0.571,
+    0.433
+   ],
+   "best": 0.571
+  },
+  {
+   "a": "cross",
+   "b": "spin_kick",
+   "mean": 0.573,
+   "min": 0.471,
+   "at": [
+    0.573,
+    0.576,
+    0.554
+   ],
+   "best": 0.576
+  },
+  {
+   "a": "cross",
+   "b": "rivet_burst",
+   "mean": 0.578,
+   "min": 0.506,
+   "at": [
+    0.578,
+    0.571,
+    0.446
+   ],
+   "best": 0.578
+  },
+  {
+   "a": "hook",
+   "b": "wall_kick",
+   "mean": 0.599,
+   "min": 0.463,
+   "at": [
+    0.599,
+    0.6,
+    0.574
+   ],
+   "best": 0.6
+  },
+  {
+   "a": "jab",
+   "b": "spin_kick",
+   "mean": 0.611,
+   "min": 0.508,
+   "at": [
+    0.611,
+    0.609,
+    0.445
+   ],
+   "best": 0.611
+  },
+  {
+   "a": "jab",
+   "b": "lunge",
+   "mean": 0.629,
+   "min": 0.537,
+   "at": [
+    0.629,
+    0.643,
+    0.455
+   ],
+   "best": 0.643
+  },
+  {
+   "a": "lunge",
+   "b": "rivet_punch",
+   "mean": 0.633,
+   "min": 0.558,
+   "at": [
+    0.633,
+    0.641,
+    0.513
+   ],
+   "best": 0.641
+  },
+  {
+   "a": "lunge",
+   "b": "spin_kick",
+   "mean": 0.641,
+   "min": 0.473,
+   "at": [
+    0.641,
+    0.735,
+    0.506
+   ],
+   "best": 0.735
+  },
+  {
+   "a": "rivet_burst",
+   "b": "rivet_punch",
+   "mean": 0.641,
+   "min": 0.539,
+   "at": [
+    0.641,
+    0.64,
+    0.552
+   ],
+   "best": 0.641
+  },
+  {
+   "a": "feint",
+   "b": "hook",
+   "mean": 0.659,
+   "min": 0.537,
+   "at": [
+    0.659,
+    0.635,
+    0.437
+   ],
+   "best": 0.659
+  },
+  {
+   "a": "rivet_burst",
+   "b": "spin_kick",
+   "mean": 0.69,
+   "min": 0.589,
+   "at": [
+    0.69,
+    0.663,
+    0.513
+   ],
+   "best": 0.69
+  },
+  {
+   "a": "lunge",
+   "b": "rivet_burst",
+   "mean": 0.697,
+   "min": 0.646,
+   "at": [
+    0.697,
+    0.709,
+    0.42
+   ],
+   "best": 0.709
+  },
+  {
+   "a": "cross",
+   "b": "lunge",
+   "mean": 0.699,
+   "min": 0.64,
+   "at": [
+    0.699,
+    0.71,
+    0.398
+   ],
+   "best": 0.71
+  }
+ ],
+ "ticks": 3,
+ "pair_mean": 0.592,
+ "pair_min": 0.387,
+ "pair_best_mean": 0.612,
+ "pair_floor": 0.488,
+ "pairs_under": 0,
+ "windup_idle_mean": 0.662,
+ "windup_idle_min": 0.573
+}

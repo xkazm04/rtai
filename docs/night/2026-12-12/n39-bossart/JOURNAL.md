@@ -332,3 +332,25 @@ sweep, decree strikes), then Krump's shared cell and Servo's shared start, then 
   KNEEL for a broken stance after the first 20 ticks of the reel, COVER for the brace).
 - On the throne a turned blow now shows too: King's recoil and struck rows in his seat, the
   whole car rocked 20 px off Rivet, the gang's hands up.
+
+## Cycle r2-4 (02:55-03:25): the throne again, the leap, keepers, and a reverted idea
+
+- The meter's cells showed two things. (1) The lean constants are px on the 48 px/m ink
+  canvas, not 32: my 20-24 px was 10-16 px at game zoom. Now 22-36 (the ram 0.75 m of roof
+  travel on a 1.45 m body); filmed against the round's first take, the volley, the spin and
+  the shunt's nose-down pitch are plain. (2) The gang's leap never showed the megaphone row
+  round 1 gave it: the row has no shape, and `KingPoseCard._riding` hid the pose card for a
+  shapeless row. Fixed (81b9b6759) with a test that names the row.
+- Keepers cut: same-tick pairs (the round's first take against the last, both under
+  `--n39=on`: only the poses differ) and `--n39=off` | `--n39=on` reels aligned on the event
+  (the fights differ, the blows are the same). A still of one tick, Krump's parried jab over
+  King's parried swat, is the one picture of the round.
+- Game zoom (32 px/m, the boss camera, `humanduel`, all five filmed under `--n39=on`): King's
+  gestures carry across half the street (the volley's two arms, the megaphone, the crown in
+  the air); Krump's cells are big and clear, but when he stands at the arena's top wall his
+  dome is under the HUD bar (a camera matter, also Kronk's).
+- REVERTED: a "lock catch" (the body dips 8 % for 8 ticks when the aim plants, read from
+  `BossFight.locked`). Filmed on Krump against the take before: the frames are identical. A
+  trace line showed why: his stomp locks at tick 1 and the charge at tick 0. Under the stack
+  every boss owns his tell; the three with a lock inside it already show it (King's coil,
+  Servo's visor, Torque's pose). No uniform moment exists, so nothing to draw. Code restored.
