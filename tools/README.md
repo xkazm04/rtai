@@ -804,10 +804,11 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
 one tree, every mode a person will play is launched once per arm, one Godot at a time, through the launcher:
 
 ```
-node tools/night/smoke.mjs [--report=<file.md>]            # this tree, headless: about 12 min for 40 runs
-node tools/night/smoke.mjs --windowed --report=<file.md> --append   # the same lines in a window on the second screen
+node tools/night/smoke.mjs --both --report=<file.md>       # this tree: headless (51 runs, about 15 min), then windowed (42 runs, about 20 min), one report
+node tools/night/smoke.mjs [--report=<file.md>]            # the headless pass alone
+node tools/night/smoke.mjs --windowed --report=<file.md> --append   # the windowed pass alone, on the second screen
 node tools/night/smoke.mjs --rev=int-n39 --report=<file.md>         # a throwaway snapshot of that commit (removed at exit)
-node tools/night/smoke.mjs --night=n39 --report=<file.md>           # what the merge WOULD produce now: every lane's head merged, throwaway
+node tools/night/smoke.mjs --night=n39 --both --report=<file.md>    # what the merge WOULD produce now: every lane's head merged, throwaway
 node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list   # narrow it; --list launches nothing
 # smoke: FAIL: 40 run(s), 1 failed (1 only with the night on), 0 with a frame-time outlier against the base; first: arena:king@on SCRIPT ERROR at res://features/bosses/king/king_duel.gd:5 (unify)
 ```

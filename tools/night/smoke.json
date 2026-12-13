@@ -205,7 +205,7 @@
       "bot": []
     }
   },
-  "note": "The cases of tools/night/smoke.mjs. The modes come from tools/play/modes.json (the play page); this table adds only what a smoke needs: the flags that put a bot on a mode, the arms a case runs under (named per mode; on+rain is the sky the umbrella does not turn on), and the main dev entries. owners: path patterns to the n39 lane that owns a file (briefs/common.md), used when git blame does not name a lane.",
+  "note": "The cases of tools/night/smoke.mjs. The modes come from tools/play/modes.json (the play page); this table adds only what a smoke needs: the flags that put a bot on a mode, the arms a case runs under (named per mode; on+rain is the sky the umbrella does not turn on), and the main dev entries. owners: path patterns to the n39 lane that owns a file (briefs/common.md), used when git blame does not name a lane. windowed: the arms and the frames of the second pass of --both (the draw code; on+stance changes no drawing a headless run does not already load).",
   "owners": [
     [
       "^project/features/bosses/.*(art|draw|view|pose|sheet|dressing)",
@@ -254,5 +254,13 @@
   ],
   "schema": "gtai.night-smoke/1",
   "timeout_s": 240,
-  "warmup_frames": 120
+  "warmup_frames": 120,
+  "windowed": {
+    "arms": [
+      "off",
+      "on",
+      "on+rain"
+    ],
+    "frames": 900
+  }
 }

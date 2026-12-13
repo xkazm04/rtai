@@ -5,7 +5,7 @@
 // has one, once per arm: the night off (`--n39=off`), on (`--n39=on`) and on with `--stance=on`. One Godot at a
 // time, through the one launcher (governor, run ledger, tree-kill timeout).
 //   node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance]
-//     [--frames=<n>] [--windowed] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
+//     [--frames=<n>] [--windowed|--both] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
 // What a run is judged on: a crash (a crash handler line or an NTSTATUS exit), a timeout, SCRIPT ERROR / Parse
 // Error / Compile Error lines (warnings are errors in this project, so a warning in a script is a parse error),
 // a flag the game refuses, a non-zero exit, every ERROR / WARNING line the `off` arm of the same case does not
@@ -16,6 +16,8 @@
 // inside _ready, so it proves the sim, the tables and every script that loads; it does NOT run drawing code.
 // --windowed runs the same lines in a window on the second screen (`--position 0,1440`): the draw code runs and
 // the frame times include the render.
+// --both is the whole check in one command and on ONE tree: the headless pass, then the windowed pass (the arms
+// and frames of smoke.json `windowed`), one report with both, a last line that sums them.
 // --rev=<ref> runs a throwaway snapshot of that commit (tools/lib/snapshot.mjs: removed when this process ends).
 // --night=<name> runs what the night's merge WOULD produce now: every lane's committed head merged, tooling
 // first, onto int-<name> in a throwaway worktree (branch rehearse-<name>-smoke<pid>, both removed at the end)
@@ -40,8 +42,8 @@ import { defaultOrder, dirtyLanes, git as nightGit, intBranch, nightTrees, parse
 import { rehearseLane } from './rehearse.mjs';
 import { adoptNewErrors, compare, hitchSummary, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
-const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
-const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
+const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const SCREEN = ['--position', '0,1440'];
 
@@ -106,13 +108,30 @@ export async function main(argv, deps = {}) {
   const { flags, error } = parseFlags(argv, SPEC, 'smoke');
   if (error || [flags.tree, flags.rev, flags.night].filter(Boolean).length > 1) { err(`${error ?? 'smoke: one of --tree, --rev, --night'}\n${USAGE}`); return 2; }
   if (flags.again) return again(flags, deps);
-  if (!flags.night || flags.list) return run(flags, deps, {});
+  if (flags.both && flags.windowed) { err(`smoke: --both already has the windowed pass\n${USAGE}`); return 2; }
+  const go = flags.both && !flags.list ? both : run;
+  if (!flags.night || flags.list) return go(flags, deps, {});
   const m = merged({ night: flags.night, root });
   if (m.error) { err(`smoke: --night=${flags.night}: ${m.error}\n${USAGE}`); return 2; }
   for (const c of m.covers) err(`smoke: ${c}`);
   const onSignal = () => { m.remove(); process.exit(130); };
   process.once('SIGINT', onSignal);
-  try { return await run(flags, deps, { tree: m.tree, covers: m.covers }); } finally { process.removeListener('SIGINT', onSignal); m.remove(); }
+  try { return await go(flags, deps, { tree: m.tree, covers: m.covers }); } finally { process.removeListener('SIGINT', onSignal); m.remove(); }
+}
+
+/** --both: the headless pass, then the windowed one, on the same tree; one report, one last line for the two. */
+async function both(flags, deps, given) {
+  const { out = console.log, root = ROOT, now = () => new Date() } = deps;
+  const cfg = JSON.parse(readFileSync(here('./smoke.json'), 'utf8'));
+  const base = resolvePath(flags.out ?? join(root, 'build', 'night', 'smoke', stamp(now())));
+  const lines = [];
+  const say = { ...deps, out: (l) => { lines.push(l); out(l); } };
+  const a = await run({ ...flags, both: false, out: join(base, 'headless') }, say, given);
+  if (a === 2) return 2;
+  const b = await run({ ...flags, both: false, windowed: true, arms: flags.arms ?? cfg.windowed.arms.join(','), frames: String(cfg.windowed.frames), out: join(base, 'windowed'), append: Boolean(flags.report) }, say, given);
+  const word = (code) => (code === 0 ? 'PASS' : 'FAIL');
+  out(`smoke: ${word(Math.max(a, b))}: both passes: headless ${word(a)}, windowed ${word(b)}${a || b ? `; ${lines.filter((l) => /^smoke: FAIL/.test(l)).map((l) => l.replace(/^smoke: FAIL: /, '')).join(' | ')}` : ''}`);
+  return Math.max(a, b);
 }
 
 /** --again: the saved results of <dir> with their hitch files read again, compared and reported; no Godot. */

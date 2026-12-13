@@ -200,6 +200,26 @@ test('the CLI: --list launches nothing; --windowed opens on the second screen; a
   assert.deepEqual([calls[0].args.slice(0, 2), calls[0].opts.headless], [['--position', '0,1440'], false]);
 });
 
+test('the CLI: --both is the headless pass then the windowed one on the same tree, one report, a last line for the two', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const calls = [];
+  const runner = async (args, opts) => { calls.push({ headless: opts.headless, frames: args[args.indexOf('--quit-after') + 1], rain: args.includes('--sky-n39=rain'), stance: args.includes('--stance=on') }); return run(opts.headless ? CLEAN : `${CLEAN}SCRIPT ERROR: boom\n   at: f (res://core/render/street_wear.gd:9)\n`); };
+  const log = say();
+  const code = await main(['--both', '--only=quest1', `--out=${dir}`, `--report=${join(dir, 'both.md')}`], { ...log, runner });
+  assert.equal(code, 1);
+  assert.deepEqual(calls.filter((c) => c.headless).map((c) => [c.frames, c.rain, c.stance]), [['600', false, false], ['600', false, false], ['600', false, true], ['600', true, false]], 'headless: every arm of the mode');
+  assert.deepEqual(calls.filter((c) => !c.headless).map((c) => [c.frames, c.rain, c.stance]), [['900', false, false], ['900', false, false], ['900', true, false]], 'windowed: off, on and the rain, longer');
+  const text = readFileSync(join(dir, 'both.md'), 'utf8');
+  assert.equal(text.match(/^# Smoke /gm).length, 2);
+  assert.ok(existsSync(join(dir, 'headless', 'smoke.json')) && existsSync(join(dir, 'windowed', 'quest1_on_rain.log')));
+  assert.match(log.lines.at(-1), /^smoke: FAIL: both passes: headless PASS, windowed FAIL; 3 run\(s\), 3 failed \(0 only with the night on\), .* first: quest1@off SCRIPT ERROR at res:\/\/core\/render\/street_wear\.gd:9 \(gfx\)$/);
+  const green = say();
+  assert.equal(await main(['--both', '--only=test_menu', `--out=${join(dir, 'g')}`], { ...green, runner: async () => run(CLEAN) }), 0);
+  assert.equal(green.lines.at(-1), 'smoke: PASS: both passes: headless PASS, windowed PASS');
+  assert.equal(await main(['--both', '--windowed'], { ...say(), runner }), 2);
+});
+
 test('the CLI: --again judges a saved run again from its files and launches nothing', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
