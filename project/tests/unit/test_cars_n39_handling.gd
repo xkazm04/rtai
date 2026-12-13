@@ -120,6 +120,9 @@ func test_a_braked_turn_in_is_tighter_and_does_not_let_go() -> void:
 	var plain: VehicleBody = _car(24.0)
 	var flat: float = _swing(plain, 30, -1.0, 1.0, false)
 	n39.brake_yaw = was
+	gut.p(
+		"braked turn-in, 0.5 s from 24 m/s: %.1f deg with brake_yaw, %.1f without" % [turned, flat]
+	)
 	assert_gt(turned, flat * 1.04, "the nose turns in further under the brake")
 	VehicleTuning.override = "shipped"
 	assert_eq(VehicleTuning.active().brake_yaw, 1.0, "the shipped car has none of it")

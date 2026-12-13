@@ -312,3 +312,28 @@ car that reads as burning, (5) what the car emits (headlights, lamp glow, a sire
   slow: a cruiser was within 15 m of him 13 % of the time and no PIT landed in four chases (bends at
   9 m/s against his 10-17). Now: bends at 12 m/s, braked for as far ahead as the speed needs, and the
   trail's corners cut where a car's width of road is clear.
+
+## R2 cycle 5 (03:30-04:00): the round-2 chase measured, the takes
+
+- Scripted PIT take (`car_reel --car-reel=pit`, wanted level 2, a steady 16 m/s west), looked at in 20
+  frames: the cruiser comes level with the sedan's boot in its siren wash, its nose swings in, the sedan
+  comes round 180 degrees; it drives on, a second PIT turns it 90, it stops across the road, the cruiser
+  stops beside it and two officers stand at its nose. 2 PITs, 2 officers out, 37 hp lost in 28 s.
+  The siren strobe reads by day (a blue disc, then a hatched paper one). Kept as `r2_pit_pin_crew.mp4`.
+- The crew stood inside the pinned car's bonnet (the sim's rule puts them on the side facing the target,
+  and a pin is hull to hull): they now take the far door when that spot is within 3.2 m of Rivet's car.
+- **Round 2, `--n39=on`, 10 seeds x 60 s, traffic on, against round 1 on the same driver:**
+  wrecked 8 -> 5, caught 1 -> 1, still running 1 -> 4, escaped 0 -> 0; the chase lasts 37 -> 44 s.
+  Rivet's hp to cruisers 20 -> 14, to the sim's police cars 17 -> 10, to traffic 50 -> 50, to walls 4 -> 2.
+  Rams 2.8 -> 1.5, spins 6.4 -> 3.3. Officers out of cruisers 0 -> 3.6 a chase. Cruisers' own losses
+  170 -> 161 hp, 1.1 -> 0.8 of them burn, 3.2 stalls. No PIT in ten chases; a cruiser within 15 m of him
+  35 % -> 18 % of the time.
+- **Open road (`--chase-traffic=off`), 4 seeds:** a cruiser within 15 m 37 % of the time, 1.5 PITs and 3.2
+  rams a chase; then a cruiser arriving at a car it had just spun hit it at 12-17 m/s closing (49 hp in
+  one hit). Fixed: full brake whenever the closing speed is over what the gap allows, in every mode, and
+  45 ticks of dropping back after a PIT. Seed 3 after it: PIT at 12.8 s (7 + 6 hp), the spin takes him into
+  a wall at 19 m/s (56 hp: the PIT's own price), pinned at 14.5 s, four officers out, caught at 19.6 s.
+- Read honestly: on an open road the cruisers are now a game (PIT, spin, pin, crew). In traffic they are
+  a lesser threat than the traffic: they brake for every car ahead where the escape driver swerves.
+- Numbers tool re-run on the final preset: every round-1 line unchanged (the new `brake_yaw` does not touch
+  them); a braked turn-in over 0.5 s from 24 m/s is 39.7 degrees against 37.0 without it.

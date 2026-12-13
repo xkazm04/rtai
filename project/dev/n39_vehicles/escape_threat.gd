@@ -38,12 +38,15 @@ func _init(rng: RandomNumberGenerator) -> void:
 	_rng = rng
 
 
-## The police cars hunting the driven car: the service's cruisers and the sim's moving ones.
+## The police cars on the driven car: the service's cruisers (hunting, or parked with the crew
+## out) and the sim's moving ones.
 static func hunters(svc: VehicleService, at: Vector2) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()  # pos, vel pairs
 	if svc.night != null:
+		var pu: VehiclePursuit = svc.night.pursuit
 		for b: VehicleBody in svc.cars:
-			if svc.night.pursuit.cursor.has(b.id) and b.state != VehicleBody.State.WRECK:
+			var police: bool = pu.cursor.has(b.id) or pu.crew.parked.has(b.id)
+			if police and b.state != VehicleBody.State.WRECK:
 				out.append_array([b.pos, b.vel])
 	var recs: PackedFloat64Array = svc.world.cars_near(at, NEAR_M)
 	for r: int in range(0, recs.size(), VehicleWorld.CAR_STRIDE):
