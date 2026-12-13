@@ -4,13 +4,16 @@
 // --base defaults to the night's integration branch (int-<night>) when it exists, so a merged lane reads
 // 0 ahead, else main.
 // Per lane: branch, commits ahead of and behind the base, the last commit's age and subject, dirty files,
-// whether a REPORT exists (and is committed), the native DLLs' state, live Godot runs there.
+// whether a REPORT exists (and is committed), the native DLLs' state, live Godot runs there, and which other
+// lane its committed head would conflict with in a merge, on which files (git merge-tree, pair by pair: the
+// news a lane can still act on while it is awake).
 // Reads only. Exit: 0 (the last line is the verdict), 2 usage or no such night.
 import { pathToFileURL } from 'node:url';
 import { relative } from 'node:path';
 import { filmedRoot } from '../film/side.mjs';
 import { activeRuns } from '../lib/run_ledger.mjs';
 import { freshness } from '../native/stamp.mjs';
+import { gitIn, pairs } from '../merge/preview.mjs';
 import { ago, git, intBranch, nightTrees, parseFlags, porcelainPath, reportOf, table } from './lib.mjs';
 
 const USAGE = 'usage: node tools/night/night.mjs status --night=<name> [--base=<ref>] [--json]';
@@ -32,7 +35,22 @@ export function laneFacts(w, base, { run = git, now = Date.now(), runs = [], fre
     report: !report ? 'no' : committed ? 'yes' : 'uncommitted', native, runs: runs.filter((r) => norm(r.worktree) === norm(w.path)).length };
 }
 
-export function main(argv, { out = console.log, err = console.error, here = filmedRoot(), run = git, now = Date.now(), runs = null, fresh = freshness } = {}) {
+/** Per branch, the lanes its head conflicts with: {branch: ['rivet: squad_parry.gd', ...]}. {} when git cannot say. */
+export function conflictsOf(here, branches, night, pairsOf = pairs) {
+  const out = Object.fromEntries(branches.map((b) => [b, []]));
+  let found;
+  try { found = pairsOf(gitIn(here), branches); } catch { return out; }
+  if (!Array.isArray(found)) return out;
+  const short = (b) => (b.startsWith(`${night}-`) ? b.slice(night.length + 1) : b);
+  for (const p of found) {
+    const files = p.code.map((f) => f.split(' ')[0].split('/').pop()).join(', ');
+    out[p.a].push(`${short(p.b)}: ${files}`);
+    out[p.b].push(`${short(p.a)}: ${files}`);
+  }
+  return out;
+}
+
+export function main(argv, { out = console.log, err = console.error, here = filmedRoot(), run = git, now = Date.now(), runs = null, fresh = freshness, pairsOf = pairs } = {}) {
   const p = parseFlags(argv, SPEC, 'status');
   if (p.error || !p.flags.night) { err(`${p.error ?? 'status: --night=<name> is required'}\n${USAGE}`); return 2; }
   const { night } = p.flags;
@@ -42,14 +60,16 @@ export function main(argv, { out = console.log, err = console.error, here = film
   const trees = nightTrees(here, night, run);
   if (!trees.lanes.length && !trees.int) { err(`status: no worktree is on a ${night}-* branch (git worktree list)`); return 2; }
   const live = runs ?? activeRuns({ excludeSelf: false });
-  const rows = [...trees.lanes, ...(trees.int ? [{ ...trees.int, lane: '(int)' }] : [])].map((w) => laneFacts(w, base, { run, now, runs: live, fresh }));
+  const clash = conflictsOf(here, trees.lanes.map((w) => w.branch), night, pairsOf);
+  const rows = [...trees.lanes, ...(trees.int ? [{ ...trees.int, lane: '(int)' }] : [])].map((w) => ({ ...laneFacts(w, base, { run, now, runs: live, fresh }), conflicts: clash[w.branch] ?? [] }));
   if (p.flags.json) { out(JSON.stringify({ schema: 'gtai.night-status/1', night, base, lanes: rows }, null, 1)); return 0; }
-  for (const l of table(['lane', 'branch', 'ahead', 'behind', 'last commit', 'dirty', 'report', 'native', 'runs', 'subject'],
-    rows.map((r) => [r.lane, r.branch, r.ahead, r.behind, r.last_min === null ? '-' : `${ago(r.last_min * 60000)} ago`, r.dirty, r.report, r.native, r.runs, r.subject.slice(0, 60)]))) out(l);
+  for (const l of table(['lane', 'branch', 'ahead', 'behind', 'last commit', 'dirty', 'report', 'native', 'runs', 'conflicts with', 'subject'],
+    rows.map((r) => [r.lane, r.branch, r.ahead, r.behind, r.last_min === null ? '-' : `${ago(r.last_min * 60000)} ago`, r.dirty, r.report, r.native, r.runs, r.conflicts.join('; ') || '-', r.subject.slice(0, 60)]))) out(l);
   const lanes = rows.filter((r) => r.lane !== '(int)');
   const n = (f) => lanes.filter(f).length;
   out(`status: ${night}: ${lanes.length} lane(s), ${n((r) => r.ahead > 0)} with commits (${lanes.reduce((a, r) => a + r.ahead, 0)} ahead of ${base}), `
-    + `${n((r) => r.dirty > 0)} dirty, ${n((r) => r.report === 'yes')} report(s) committed, ${n((r) => r.native === 'fresh')} with fresh DLLs, ${rows.reduce((a, r) => a + r.runs, 0)} live Godot run(s)`);
+    + `${n((r) => r.dirty > 0)} dirty, ${n((r) => r.report === 'yes')} report(s) committed, ${n((r) => r.native === 'fresh')} with fresh DLLs, ${rows.reduce((a, r) => a + r.runs, 0)} live Godot run(s), `
+    + `${n((r) => r.conflicts.length > 0)} lane(s) whose head conflicts with another's`);
   return 0;
 }
 

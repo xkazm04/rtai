@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { ago, defaultOrder, dirtyLanes, nightTrees, parseFlags, porcelainPath, reportOf, table, worktrees } from './lib.mjs';
 import { main as night } from './night.mjs';
-import { main as status } from './status.mjs';
+import { conflictsOf, main as status } from './status.mjs';
 import { main as setup, plan } from './setup.mjs';
 import { main as merge, warmLintCache } from './merge.mjs';
 import { main as clean, rawCaptures } from './clean.mjs';
@@ -74,9 +74,9 @@ test('status: one row per lane with commits ahead, dirty files and the report st
   git(join(r.dir, 'n1-int'), 'merge', '-q', '--no-ff', '-m', 'merge gfx', 'n1-gfx');
   const text = say();
   assert.equal(status(['--night=n1'], { ...text, ...deps }), 0);
-  assert.match(text.lines[0], /^lane +branch +ahead +behind +last commit +dirty +report +native +runs +subject$/);
+  assert.match(text.lines[0], /^lane +branch +ahead +behind +last commit +dirty +report +native +runs +conflicts with +subject$/);
   assert.match(text.lines.find((l) => l.startsWith('gfx')), /^gfx +n1-gfx +0 +1 /, 'merged into int: nothing ahead of it');
-  assert.match(text.lines.at(-1), /^status: n1: 2 lane\(s\), 0 with commits \(0 ahead of int-n1\), 1 dirty, 1 report\(s\) committed, 0 with fresh DLLs, 1 live Godot run\(s\)$/);
+  assert.match(text.lines.at(-1), /^status: n1: 2 lane\(s\), 0 with commits \(0 ahead of int-n1\), 1 dirty, 1 report\(s\) committed, 0 with fresh DLLs, 1 live Godot run\(s\), 0 lane\(s\) whose head conflicts with another's$/);
   assert.equal(status(['--night=n9'], { ...say(), ...deps }), 2);
   assert.equal(status([], { ...say(), ...deps }), 2);
 });
@@ -302,6 +302,19 @@ test('merge: the gates are resumable one by one: a red unit gate, --resume skips
   const fold = say();
   assert.equal(merge([...argv, '--resume', '--debt-reason=ten lanes'], { ...fold, ...base }), 0, fold.lines.join('\n'));
   assert.deepEqual(run.seen.slice(6).map((s) => s.split(' ')[0]), ['debt-check', 'debt-accept'], 'only the debt fold was left');
+});
+
+test('status names, for each lane, the lanes its head would conflict with and the files', (t) => {
+  const r = nightRepo(t, { rivet: { 'project/features/squad/squad_parry.gd': 'the rivet hook\n', 'project/r.gd': 'r' }, squad: { 'project/features/squad/squad_parry.gd': 'the squad side\n' }, gfx: { 'project/g.gd': 'g' } });
+  const log = say();
+  assert.equal(status(['--night=n3', '--json'], { ...log, here: r.main, runs: [], fresh: () => ({ state: 'fresh' }) }), 0);
+  const rows = Object.fromEntries(JSON.parse(log.lines[0]).lanes.map((l) => [l.lane, l.conflicts]));
+  assert.deepEqual(rows, { gfx: [], rivet: ['squad: squad_parry.gd'], squad: ['rivet: squad_parry.gd'], '(int)': [] });
+  const text = say();
+  assert.equal(status(['--night=n3'], { ...text, here: r.main, runs: [], fresh: () => ({ state: 'fresh' }) }), 0);
+  assert.match(text.lines.find((l) => l.startsWith('squad')), / rivet: squad_parry\.gd +n3\(squad\)/);
+  assert.match(text.lines.at(-1), /2 lane\(s\) whose head conflicts with another's$/);
+  assert.deepEqual(conflictsOf(r.main, ['n3-gfx'], 'n3', () => { throw new Error('git is gone'); }), { 'n3-gfx': [] }, 'git cannot say: no claim');
 });
 
 test('clean: lists runs in the int worktree, the sweep\'s leftovers and old raw avi; nothing changes without --apply', (t) => {

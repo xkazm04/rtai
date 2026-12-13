@@ -774,7 +774,10 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
   `--reuse` worktree to the new branch (the 1 GB checkout and import cache stay), adds the rest, then runs
   `wt_init` on each, copies fresh DLLs in and gives the lane this worktree's gdformat/gdlint pass cache (its
   first lint does not re-judge every script). It only adds, switches and fast-forwards.
-- **status** defaults `--base` to `int-<night>`, so a merged lane reads 0 ahead. `--json` for a page.
+- **status** defaults `--base` to `int-<night>`, so a merged lane reads 0 ahead. `--json` for a page. Its
+  `conflicts with` column names, for each lane, the lanes whose committed head it would conflict with and the
+  files (`git merge-tree`, pair by pair, about 4 s for ten lanes): the one thing in the table a lane can still
+  fix before the merge window.
 - **collect** gathers what each lane left for the morning page: its REPORT, its commits since the lanes
   forked, the flag rows it added, and the takes its `frames.json` lists in `gtai-masters/<night>/<lane>/`
   (best first). It names a lane with no committed REPORT, no or a broken `frames.json`, a take the list
@@ -815,7 +818,7 @@ node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
 one tree, every mode a person will play is launched once per arm, one Godot at a time, through the launcher:
 
 ```
-node tools/night/smoke.mjs --both --report=<file.md>       # this tree: headless (51 runs, about 15 min), then windowed (42 runs, about 20 min), one report
+node tools/night/smoke.mjs --both --report=<file.md>       # this tree: headless (50 runs, about 15 min), then windowed (42 runs, about 20 min), one report
 node tools/night/smoke.mjs [--report=<file.md>]            # the headless pass alone
 node tools/night/smoke.mjs --windowed --report=<file.md> --append   # the windowed pass alone, on the second screen
 node tools/night/smoke.mjs --rev=int-n39 --report=<file.md>         # a throwaway snapshot of that commit (removed at exit)
@@ -829,7 +832,7 @@ node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list  
   `--n39=on`, `on+stance`, and `on+rain` = the `--sky-n39` the umbrella does not turn on, for the modes that
   draw the city), the dev entries (the arena's pit, gunplay and city fights, and each lane's own showcase
   scene: the foes lab, the soul take, the crowded street, the drive reel), and the folder-to-lane table. A
-  new night edits `arms` and `dev` there; 51 runs as of n39.
+  new night edits `arms` and `dev` there; 50 headless runs as of n39.
 - A run fails on a crash (a crash handler line or an NTSTATUS exit code), a timeout, a `SCRIPT ERROR` / parse /
   compile error (warnings are errors here, so a script warning is a parse error), a flag the game refuses, a
   non-zero exit, or an `ERROR` line its `off` arm does not print (numbers aside; a case with no `off` arm

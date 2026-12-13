@@ -474,3 +474,18 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   and 11.4, minima 7.5 and 6.9). Read honestly: in the first ten seconds of a wave and of a duel the night's
   price is inside the noise of this machine tonight; a single pair can say anything. Later waves (more bodies,
   more FX) were not measured.
+
+## Cycle 11 (04:05 - ): the 05:00 run, and what the director sees first
+
+- 04:05 started `smoke --night=n39 --both --gates` (masters and `smoke-0500.md` when it ends). The merged tree at
+  04:06 holds int + tooling, bossart, foes, gfx, ghosts, rivet, vehicles. Left out: impact (`hit_spray.gd`),
+  squad (`squad_parry.gd`, `squad_slots.gd`), unify (`boss_defence.gd`). 50 headless runs (not 51: I had counted
+  the verdict line of `--list`), 42 windowed.
+- 04:09 pair by pair (`merge --dry-run`): `hit_spray.gd` impact against rivet and ghosts; `squad_parry.gd` squad
+  against rivet and ghosts; `squad_slots.gd` squad against foes; `boss_defence.gd` unify against rivet and ghosts.
+  The ghosts lane carries rivet's lines because it merged `n39-rivet` into itself (its commit 14fdeb3d6).
+  Written to the director: `gtai-n39/reports/merge-preview-0410.md`.
+- `night status` now has a `conflicts with` column (the same pairs, about 4 s): the first command of the
+  morning shows them without a second one. 04:13 on the real lanes: 5 lanes conflict with another.
+- The page takes `.gif`, `.avi` and `.ogv` takes as clips too (ffmpeg reads them); the lanes' current lists
+  are all mp4 and png, none missing.

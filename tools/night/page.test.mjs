@@ -126,7 +126,7 @@ test('pickMedia: the lane\'s order, files that exist, kinds the page can show, a
     { file: 'b.PNG', title: 'B', what: '' }, { file: 'c.txt', title: 'C', what: 'a table' }, { file: 'd.mp4', title: 'D', what: '' }];
   assert.deepEqual(pickMedia('gfx', frames), [{ id: 'gfx-1', type: 'video', src: 'a.mp4', caption: 'A: first' }, { id: 'gfx-2', type: 'img', src: 'b.PNG', caption: 'B' }, { id: 'gfx-3', type: 'text', src: 'c.txt', caption: 'C: a table' }]);
   assert.equal(pickMedia('gfx', frames, 1).length, 1);
-  assert.equal(kindOf('x.avi'), null);
+  assert.deepEqual(['x.avi', 'x.gif', 'x.OGV', 'x.psd', 'x'].map(kindOf), ['video', 'video', 'video', null, null], 'anything ffmpeg can turn into a clip is one');
 });
 
 test('ffmpeg lines: a clip inside 1280x720 at 30 fps, H.264, no audio, 30 s at most; a still as jpg', () => {

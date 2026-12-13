@@ -145,7 +145,7 @@ export function readReport(md, { maxItems = 4 } = {}) {
   };
 }
 
-const KIND = { mp4: 'video', webm: 'video', mov: 'video', mkv: 'video', png: 'img', jpg: 'img', jpeg: 'img', webp: 'img', txt: 'text', md: 'text' };
+const KIND = { mp4: 'video', webm: 'video', mov: 'video', mkv: 'video', avi: 'video', ogv: 'video', gif: 'video', png: 'img', jpg: 'img', jpeg: 'img', webp: 'img', txt: 'text', md: 'text' };
 export const kindOf = (file) => KIND[String(file).split('.').pop().toLowerCase()] ?? null;
 
 /** The takes of a lane that go on the page: its frames.json order (best first), files that exist, at most `max`. */

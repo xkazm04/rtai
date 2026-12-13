@@ -63,7 +63,7 @@ Every mode of the play page (the menu, the prologue, quest 1, the gauntlet, the 
 survival, the range, the city drive, the test menu), the arena's pit / gunplay / city fights, and each lane's own
 showcase scene (the foes lab, the soul take, the crowded street, the drive reel): a short fixed number of
 frames, a bot where there is one, once per arm (`--n39=off`, `on`, `on` + `--stance=on`, and `on` +
-`--sky-n39=rain` where the city is drawn). 51 headless runs and 42 windowed ones, one Godot at a time.
+`--sky-n39=rain` where the city is drawn). 50 headless runs and 42 windowed ones, one Godot at a time.
 
 - A run fails on a crash, a timeout, a script / parse / compile error, a refused flag, a non-zero exit, or an
   ERROR line its `off` arm does not print. An ERROR line printed with the night off whose line a commit of this
