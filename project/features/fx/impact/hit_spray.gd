@@ -16,6 +16,8 @@ const KILL: StringName = &"robot_kill"
 const KILL_BLADE: StringName = &"robot_kill_blade"
 const RIVET: StringName = &"rivet_hit"
 const RIVET_HARD: StringName = &"rivet_hit_hard"
+## The blow that takes his last hp.
+const RIVET_DOWN: StringName = &"rivet_down"
 ## A soul's strike (Tonnage's stomp and ram, a deploy, Dent's blast) or any blast (a rocket, a
 ## mini nuke): the strike draws its own frame (the soul's teal cracks and shock ring, the
 ## rocket's ink burst and slabs), so the struck robot only throws sparks and plating.
@@ -110,6 +112,7 @@ func _on_damaged(v: Fighter, amount: float, weapon: StringName, _at: Vector2, k:
 	var kind: StringName = tier(weapon, k) if v.alive() else kill_of(weapon)
 	if mine:
 		kind = RIVET_HARD if amount >= HARD_SHARE * v.max_hp else RIVET
+		kind = kind if v.alive() else RIVET_DOWN
 	var row: ImpactTable.Row = table.rows.get(kind)
 	if row == null or arena.tick - _last.get(v.id, -GAP_TICKS) < GAP_TICKS:
 		return

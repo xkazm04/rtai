@@ -87,3 +87,20 @@ func test_the_boss_s_parry_star_is_the_small_one_with_the_pass_on() -> void:
 	assert_true(ImpactFlag.small_star())
 	ImpactFlag.mode = &"off"
 	assert_false(ImpactFlag.small_star())
+
+
+func test_the_blow_that_takes_rivet_s_last_hp_is_his_heaviest_answer() -> void:
+	var arena: CombatArena = _arena()
+	var clock: SimClock = SimClock.new()
+	var fx: ImpactFx = _fx(arena, clock)
+	var r: Fighter = arena.rivet
+	arena.hit_dir = Vector2.LEFT
+	arena.tick = 50
+	r.hp = 0.0
+	arena.damaged.emit(r, 3.0, &"baton", r.pos, 1.0)  # a small blow, but the last
+	var row: ImpactTable.Row = fx.table.rows[HitSpray.RIVET_DOWN]
+	assert_eq(fx.answered[HitSpray.RIVET_DOWN], 1)
+	assert_almost_eq(clock.held(), row.stop_ticks * SimClock.TICK_DT, 1e-6)
+	assert_gt(row.sparks, fx.table.rows[HitSpray.RIVET_HARD].sparks)
+	assert_gt(row.chips, fx.table.rows[HitSpray.RIVET_HARD].chips)
+	assert_true(row.cues.is_empty(), "the game's own death cue speaks")

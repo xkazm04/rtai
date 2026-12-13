@@ -293,3 +293,8 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   fan of sparks and plating along the blow, the pieces on the ground, and the wreck shorting after.
 - `film.mjs quest1`: the gfx lane fixed it in round 1 (`quest1_clip.gd` reads the flag table itself now);
   nothing left for me there.
+- Rivet's own death had no answer of its own (a small last blow got the 8-spark graze). New `rivet_down`:
+  the blow that takes his last hp holds the frame 8 ticks on a flare on his chest, sparks all round, a whole
+  ring, focus lines, nine plates that stay. Filmed against Torque (stand bot, tick 1298): the frame stops on
+  the hit, his plating is round the spot where he drops (the rivet lane's fall plays under it). In the
+  gauntlet the run ends on the death tick, so there it is one held frame before the result.
