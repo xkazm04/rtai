@@ -337,3 +337,26 @@ car that reads as burning, (5) what the car emits (headlights, lamp glow, a sire
   a lesser threat than the traffic: they brake for every car ahead where the escape driver swerves.
 - Numbers tool re-run on the final preset: every round-1 line unchanged (the new `brake_yaw` does not touch
   them); a braked turn-in over 0.5 s from 24 m/s is 39.7 degrees against 37.0 without it.
+
+## R2 cycle 6 (04:00-04:30): cruisers that drive through traffic; when a crew gets out
+
+- Worst thing left by the ten-seed table: in traffic a cruiser was within 15 m of him 18 % of the time. Cause
+  read in `vehicle_pursuit_avoid.gd`: any car within reach ahead meant a nudge of the wheel and, closing
+  faster than 4 m/s, the brake: behind a lane of traffic doing 9 m/s a cruiser did 13.
+- Built: the cruiser rates three lines (straight, 2.4 m to either side) by the seconds each stays free, with
+  every other car carried forward on its own velocity and the room its turned hull takes (the escape
+  driver's own rule, without its draws); solid cells shut a side line; it lifts under 1.2 s, brakes under
+  0.7 s. Test: no reaction to a car ahead at its own speed, a swerve without the brake round a slow one,
+  the brake for three abreast.
+- Ten seeds again (`g3`): a police car within 15 m 18 % -> 41 % of the time; ends wrecked 4, caught 5,
+  running 1; 34 s; Rivet's hp to cruisers 12, sim police 11, traffic 43, walls 3; 2.0 rams, 5.6 spins;
+  5.2 officers out a chase; cruisers lose 133 hp on their own (161 before), 0.5 burn. ("Caught" also counts
+  a parked cruiser with its crew out from this run on; the earlier table called those chases "running".)
+- Half the chases end with officers at the door inside 25 s. Read in the rule: the crew got out 0.67 s
+  after a cruiser stopped beside a car under 5 m/s, and a car crawling in a jam is under 5 m/s. Now the
+  car must be under 2.5 m/s and the cruiser must have stood a full second. Measured again below.
+- Ten seeds with the crew rule (`g4`, the final build): wrecked 4, caught 5, running 1, escaped 0; 35 s;
+  Rivet's hp to cruisers 15, sim police 10, traffic 44, walls 2; 2.3 rams, 4.7 spins; a police car within
+  15 m 40 % of the time; 4.4 officers out; cruisers: 3.5 sent, 0.9 burn, 160 hp lost on their own, 3.9
+  stalls, 0.2 PITs. The same five chases end caught: they are chases in which traffic or the roadblock
+  stopped him for good, so the stricter rule changed when the crew gets out, not whether.

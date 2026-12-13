@@ -78,3 +78,41 @@ func test_a_cruiser_eases_off_after_a_ram_then_comes_again() -> void:
 		pursuit.track(svc)
 	assert_true(pursuit.drive(cop, svc))
 	assert_gt(pursuit.drive_by.throttle, 0.0, "then it comes again")
+
+
+## A street with sim cars on it: `cars` holds VehicleWorld.CAR_STRIDE records.
+class Traffic:
+	extends VehicleWorld
+	var cars: PackedFloat64Array = PackedFloat64Array()
+
+	func cars_near(_at: Vector2, _radius: float) -> PackedFloat64Array:
+		return cars
+
+	func add(at: Vector2, mps: float) -> void:
+		cars.append_array([cars.size(), 0.0, at.x, at.y, 1.0, 0.0, mps, 0.0])
+
+
+func test_a_cruiser_swerves_round_slow_traffic_and_brakes_only_for_a_wall_of_it() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var svc: VehicleService = _service(bus)
+	var road: Traffic = Traffic.new()
+	svc.world = road
+	var cop: VehicleBody = svc.spawn_parked(VehiclePursuit.KIND, Vector2.ZERO, Vector2.RIGHT, 8)
+	cop.vel = Vector2.RIGHT * 24.0
+	var go: Vector2 = Vector2(0.0, 1.0)
+	assert_eq(VehiclePursuitAvoid.around(cop, svc, go), go, "an empty road: the stick as it was")
+	road.add(Vector2(20, 0), 24.0)
+	assert_eq(
+		VehiclePursuitAvoid.around(cop, svc, go), go, "a car ahead at its own speed is no obstacle"
+	)
+	road.cars.clear()
+	road.add(Vector2(20, 0.3), 8.0)
+	var round: Vector2 = VehiclePursuitAvoid.around(cop, svc, go)
+	assert_ne(round.x, 0.0, "a slow car ahead: the wheel toward a free line")
+	assert_gte(round.y, 0.0, "and no brake: it goes round")
+	road.cars.clear()
+	for y: float in [-2.4, 0.0, 2.4]:
+		road.add(Vector2(13, y), 0.0)
+	assert_lt(
+		VehiclePursuitAvoid.around(cop, svc, go).y, 0.0, "every line shut close ahead: the brake"
+	)

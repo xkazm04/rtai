@@ -601,7 +601,7 @@
       "flag": "--car-reel",
       "kind": "dev",
       "lane": "n39-vehicles",
-      "note": "n39 vehicles: the take of dev/n39_vehicles/car_reel.tscn (corner, handbrake, power, crash, bootleg, traffic, chase, chase_slow)",
+      "note": "n39 vehicles: the take of dev/n39_vehicles/car_reel.tscn (corner, handbrake, power, crash, bootleg, traffic, chase, chase_slow, pit)",
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
@@ -651,7 +651,7 @@
       "flag": "--cars-n39",
       "kind": "experiment",
       "lane": "n39-vehicles",
-      "note": "night n39 cars: on (or --n39=on) = the n39 handling preset (throttle-on slide, a handbrake that swings the tail), the speed camera, body lean, tyre smoke, car lights and the crash jolt; off = the cars as on e363c5b36 (an explicit off wins over the umbrella)",
+      "note": "night n39 cars: on (or --n39=on) = the n39 handling preset (throttle-on slide, a handbrake that swings the tail, weight on the nose under the brake), the speed camera, body lean and dive, tyre smoke, brake glow, headlights and sirens, glass, the crash fuse with its burn countdown, and the police chase (cruisers that see, PIT, box, pin and let a crew out); off = the cars as on e363c5b36 (an explicit off wins over the umbrella)",
       "retire": "owner verdict",
       "sim": true,
       "status": "live",
@@ -731,7 +731,7 @@
       "flag": "--chase-",
       "kind": "dev",
       "lane": "n39-vehicles",
-      "note": "n39 vehicles: the flags of dev/n39_vehicles/chase_probe.tscn (--chase-out=<abs json>, --chase-seconds, --chase-heat, --chase-hold=on, --chase-traffic=off, --chase-driver)",
+      "note": "n39 vehicles: the flags of dev/n39_vehicles/chase_probe.tscn (--chase-out=<abs json>, --chase-seconds, --chase-heat, --chase-hold=on, --chase-traffic=off, --chase-trace=on)",
       "retire": "keep: dev",
       "sim": false,
       "status": "live"

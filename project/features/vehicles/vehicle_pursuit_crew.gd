@@ -1,16 +1,17 @@
 class_name VehiclePursuitCrew
 extends RefCounted
 ## Night n39 (sim, under CarsN39.on()): a hunting cruiser that has stopped by Rivet lets its crew
-## out. Stopped means under STOP_MPS for WAIT_TICKS within NEAR_M of him while he is pinned (his
-## car under PIN_MPS), or within FOOT_M once he is out of his car. The crew is the wanted level's
-## own (VehicleWorld.crew_out: the city spawns the heat table's crew, or its squad at level 3,
-## beside the car on Rivet's side, as the sim's dispatched cars do). The cruiser then stands
-## where it is, a parked car, and holds its place in the pack while Rivet is within LEASH_M of
-## it (no third cruiser comes to a stop that two have made); once he is away it is let go.
+## out. Stopped means under STOP_MPS for WAIT_TICKS (a second) within NEAR_M of him while he is
+## pinned (his car under PIN_MPS: stopped, not crawling in a jam), or within FOOT_M once he is
+## out of his car. The crew is the wanted level's own (VehicleWorld.crew_out: the city spawns
+## the heat table's crew, or its squad at level 3, beside the car on Rivet's side, as the sim's
+## dispatched cars do). The cruiser then stands where it is, a parked car, and holds its place
+## in the pack while Rivet is within LEASH_M of it (no third cruiser comes to a stop that two
+## have made); once he is away it is let go.
 
 const STOP_MPS: float = 0.6
-const PIN_MPS: float = 5.0
-const WAIT_TICKS: int = 40
+const PIN_MPS: float = 2.5
+const WAIT_TICKS: int = 60
 const NEAR_M: float = 14.0
 const FOOT_M: float = 40.0
 const LEASH_M: float = 45.0
