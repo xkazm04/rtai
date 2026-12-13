@@ -19,6 +19,8 @@ var idle_total: int = 0
 var feel: BossFeel = BossFeel.new()
 ## n38: idle in reach, lost target, longest lock (BossGaps).
 var gaps: BossGaps = BossGaps.new()
+## n39: the share of the fight Rivet hugged him, and hit him from behind (BossCrowd).
+var crowd: BossCrowd = BossCrowd.new()
 var _idle: int = 0
 
 
@@ -40,6 +42,7 @@ func step(f: BossFight, r: Fighter) -> void:
 		_idle = 0  # the stretch before it (idle stretches never join across a break)
 		return
 	gaps.step(f, r)
+	crowd.step(f, r)
 	feel.pick(f, ticks)
 	if not calm:
 		feel.stretch(_idle)
@@ -60,5 +63,6 @@ func telemetry(brain: BossBrain) -> Dictionary:
 	if brain != null:  # the instant layer's latency rides the feel block (tools/bosses/feel.mjs)
 		gauge.merge(brain.reactions.telemetry())
 	gauge.merge(gaps.telemetry())
+	gauge.merge(crowd.telemetry(ticks))
 	out["feel"] = gauge
 	return out

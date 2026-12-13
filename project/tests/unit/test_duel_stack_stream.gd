@@ -128,3 +128,28 @@ func test_a_window_rivet_earned_never_braces_and_wears_the_bosses_own_stance() -
 	assert_true(d.own.his_stance(_fight), "between blows his own stance block still answers")
 	_tell()
 	assert_false(d.own.his_stance(_fight), "through his tell the brace counts the hit")
+
+
+func _landed_blow(blocked: bool) -> BossDefence:
+	var d: BossDefence = _enrol(&"krump", ["--duel-stack=on", "--boss=krump"])
+	_fight.attack.recovery = 600
+	_fight.state = BossFight.State.IDLE
+	_step()  # the blocks seen before his blow
+	_fight.state = BossFight.State.ACTIVE
+	_fight.attack.recovery = 600
+	_fight.landed = true
+	_fight.brain.blocked += 1 if blocked else 0
+	_fight.cut_short()
+	for i: int in d.own.row.brace_hits + 2:
+		d.contact(true)
+		_step()
+	return d
+
+
+func test_a_trade_counts_toward_the_brace_and_a_blocked_blow_does_not() -> void:
+	var d: BossDefence = _landed_blow(false)
+	assert_eq(_fight.state, BossFight.State.RECOVER)
+	assert_true(d.braced, "he hit Rivet clean and Rivet swung on through the recovery: a trade")
+	d = _landed_blow(true)
+	assert_false(d.braced, "Rivet blocked that blow: his hits in the recovery are fair")
+	assert_eq(d.braces, 0)

@@ -102,6 +102,7 @@ func guards(f: BossFight) -> bool:
 	var early: int = PARRY_EARLY if _live(f) == Answer.PARRY else BLOCK_EARLY
 	if stance != null and stance.defence != null and _live(f) == Answer.PARRY:
 		early = stance.defence.row.parry_ticks - 2
+	early += BossBotRead.lead(human, f)
 	return f.state == BossFight.State.WINDUP and eta(f, me.pos, me.radius_m) <= early
 
 

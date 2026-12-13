@@ -280,3 +280,70 @@ Built (seam decisions of round2.md):
 Process slip (01:35): I edited boss scripts while the film queue ran; the Kronk take loaded a half-made
 class and logged 263 script errors. Thrown away. Rule for the rest of the night: no `.gd` edit while a
 run of mine is going; reading, tools and the journal only.
+
+Films under `--n39=on` (humanduel, seed 1, 1500 ticks, the game's boss camera, 1280x720; looked at as
+contact sheets and as 400x300 close-ups cut at the probe's event ticks: the take's probe now writes
+`BossDuelState` per tick): no script error on any of the five. A perfect parry shows impact's flare
+with rays, the star at Rivet's guard and the ring (King t643, Torque t183 and t816, Krump t804, Servo
+t523); the brace's ink shield stands above Kronk, Servo and Torque. Nothing of mine is drawn over
+another lane's layer. What a still shows and I do not own: Rivet standing north of a tall boss is drawn
+inside his body (Kronk, Krump), and Krump's fight sits under the top wall and the boss bar (round 1's
+note). The human bot parried perfectly once or twice in 25 s and never imperfectly: its guard came up
+exactly 2 ticks before every blow it read. That is a bot, not a person (cycle 2).
+Commit 3e5f909d7. The debt ratchet stopped the first try on two lines: my take probe (+14 dev lines)
+and the squad lane's open `arena_squad.gd` line; both accepted in the ledger with the reason.
+
+## Cycle 2 (02:00-): the bots more like a person, then the open points measured on them
+
+Round 1's table reads wrongly in one way: the bots respawn and the boss keeps his damage, so "wins"
+with deaths are not wins. `versus.mjs --lives` now prints the boss hp one Rivet life removes. On round
+1's own cells that changes the list of open points:
+- `press`: 17-25 % of the boss per life in the lanes, 4.5-8 % under the stack on four bosses, and
+  **Krump 16.7 -> 14.3 %: not answered** (confirmed).
+- `hug`: 12-33 % per life on King, Servo, Kronk and Krump (the hugger dies 3-5 times; their tables
+  already hold rear blows: turn_sweep, claw_back, backhand, rotor_backhand / vault, and the picker
+  uses them, 24 of the King's 70 picks). **Torque 80 % in 150 s with no death and no damage**: the
+  one real hug exploit. Round 1's "no boss answers a hug with his own move" was wrong as written.
+- `kite`: 50 % per life on King (145 s), 77 % on Torque in 150 s with no death: slow but safe on Torque.
+
+Verified causes before building:
+- Krump and the presser: Krump's shield turns or swallows the presser's hits outside his recoveries
+  (clangs 38, swallowed 13, reflected 14 in that fight), so what the presser deals lands in the
+  recoveries of blows that had just hit him. My round-1 rule called every recovery "between blows:
+  fair, not counted", so the brace saw almost nothing (1 brace, 23 glanced hits; King 4 / 486).
+- Torque and the hugger: his cones face front, his ward covers the front 70 degrees, and his one hop
+  answers a swinging blade only. A Rivet with a gun at his back meets no move at all between his blows.
+
+Built (stack only):
+- A trade counts: a hit in the recovery of a blow that landed clean on Rivet (not parried, not blocked)
+  counts toward the brace like a hit through the tell (`BossDefenceOwn.counts`).
+- Torque makes room (`boss_duel.json` `crowd_s` 0.5, the other four 0): crowded by a gun (inside his
+  hop's reach, no blade swinging, at his back or a shot in the last 45 ticks) for half a second, he
+  hops out with his own hop, away from Rivet and facing him: the rounds meet his forearms again and
+  the lunge has its distance. Body-told (the hop), answerable (chase or roll after him), no hazard.
+- Bots: `BossBotRead.lead`: the human bot's guard comes up -2..+5 ticks off the perfect bot's lead,
+  rolled per tell (1 in 8 too late, 3 in 8 perfect, 4 in 8 an ordinary parry); `humanhug` and
+  `humankite` in `numbers.mjs` (the exploit styles with a person's late and missed reads).
+- Telemetry `BossCrowd` (never hashed): the share of the fight Rivet hugged, the share behind, and the
+  ticks his hits landed from behind.
+
+Measured (02:00-02:06, seed 1 unless noted; `life` = boss hp one Rivet life removes):
+- **Krump, `press`**: down in 99.8 s with 6 deaths (14 % per life) -> **not down in 150 s, 18 % left,
+  8 deaths, 9 % per life**; the brace went up 8 times (224 glanced hits; before 1 and 23). Kept.
+- **Torque's hop from a gun: not better, reverted.** `hug` (the perfect dodger): 80 % of his hp in
+  150 s -> 87 %, 27 hops; the bot took 10 hp (before 0). The telemetry shows why the premise was wrong:
+  the hugger is inside 2 m of his skin 53-70 % of the fight but in his rear 120 degrees only 1-2 % of it
+  (he turns at 330 degrees a second; 8 of 331 hit ticks came from behind). He is shot from the FRONT at
+  arm's length while he winds up, strikes and recovers (the ward is a standing guard), and each hop
+  dropped the ward and delayed his next blow. What the perfect hugger "exploits" is frame-perfect
+  dodging of 93 told blows, which no move answers and no person does:
+- **`humanhug` on Torque** (the same style with a person's reads): lane 5 deaths, 12 % per life; stack
+  4 deaths, 14 %. `humanduel`: 2 deaths, 33-50 % per life. So for a person hugging Torque is the worse
+  way to fight him, in his lane already. Nothing more is built for it; the report's table carries
+  `humanhug` for all five.
+- **Torque with the reel floor**: `duel` 59.7 / 60.4 s (lane 58.1 / 62.9, round 1's row 59.3): the
+  0.6 s reel changes nothing for the perfect defender's time. Everything downs Torque in 60-77 s; what
+  defence buys on him is hp (18 taken against 130-277), not time. `humanduel` on the new bot: lane
+  70.7 / 66.7 s, 4 deaths, 252 taken; stack 76.5 / 77.3 s, 3 deaths, 178 taken, 3 and 6 braces.
+- The new human bot is weaker everywhere, as meant: of 15-17 parries a fight 9-13 are perfect (before
+  all), and one tell in eight is guarded too late.
