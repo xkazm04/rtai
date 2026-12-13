@@ -42,7 +42,7 @@ To play it: the arena with `--boss=kronk --boss-brain=on --duel-kit=on --stance=
 | 7 | Attack under a held block | the press is lost | swings; the guard returns on a new guard press | - |
 | 8 | Walk in the boss pitch | turns pink copper (3 grids 27 % brighter than the rest) | levelled to the other sheets' mean | highlights still a little lighter (paint style) |
 | 9 | Perfect dodge | the icon | the ball pops and its stripes flare; collar lit and a lean at the foe while the opening is live | - |
-| 10 | Dodge roll | a full ball pops in, a standing cell pops out | tucks in over 5 ticks, lands low and wide for 8 | landing unit-tested, not caught in a still |
+| 10 | Dodge roll | a full ball pops in, a standing cell pops out | tucks in over 5 ticks, lands low and wide for 8 | the tuck reads (dodge bot, kronk s1, t105-107); the landing is faint (t127-131): 16 % is too little once he fires out of it |
 | 11 | Held block | no recoil | rocks back, slides 0.1 m, squashes; a round weighs 0.35 of a slab | - |
 | 12 | Claw chain | one frame of the walk cell between two swings | strike cell held 3 ticks: the frame at t125 gone | the one after the finisher (t134) remains |
 | 13 | Counter stance (READY) | none | collar pulses and he leans at the foe while the opening is live; standing with bare hands he crouches | **the crouch is not on film**: every bot swings or walks inside the opening |

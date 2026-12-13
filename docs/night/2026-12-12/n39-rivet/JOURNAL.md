@@ -202,3 +202,7 @@ Gates after it, flag off: `run_scenarios.mjs --changed` 40 passed (no digest mov
   (`parry_counter_play_zoom_before_after.mp4`), where the before | after is starkest (the base
   guard is a small robot beside Kronk). Looked for a plain roll to film the landing squash
   (humanduel seed 2, t120-380, every third tick): the bot never rolls there. Not on film.
+- The dodge bot does roll (kronk seed 1, draw tape, t105 and t237). Start: the ball is clearly
+  small at t105 and full by t107. Landing: he comes out at t127 a little low and wide and is
+  upright by t131; faint, and he is already firing. If it should read, it needs about twice the
+  squash; not changed after the gates.
