@@ -83,6 +83,12 @@ test('main: writes the page from the real tree (every declared dev entry is on i
     assert.match(page, /generated 2026-12-12 22:00 UTC/);
     assert.match(page, /"C:\/g\/Godot_console\.exe" --path .* --position 0,1440 res:\/\/boot\/quest1\.tscn/);
     assert.match(log.lines.at(-1), new RegExp(`^play: OK: ${MODES.length} modes, \\d+ switch\\(es\\) added \\d{4}-\\d\\d-\\d\\d, ${entries.length} dev entries; the page is `));
+    const dry = say();
+    const unwritten = join(dir, 'not-written.md');
+    assert.equal(main([`--out=${unwritten}`, '--dry-run'], { ...dry, tree: ROOT, godot: () => ({ ok: true, bin: 'godot' }) }), 0);
+    assert.equal(existsSync(unwritten), false, '--dry-run prints and writes nothing');
+    assert.match(dry.lines.at(-1), /DRY RUN, the page would be .*not-written\.md$/);
+    assert.ok(dry.lines.some((l) => /res:\/\/boot\/quest1\.tscn/.test(l)), 'the modes are still printed');
     assert.equal(main(['--nope'], say()), 2);
     assert.equal(existsSync(out), true);
   } finally { rmSync(dir, { recursive: true, force: true }); }

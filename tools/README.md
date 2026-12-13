@@ -772,6 +772,7 @@ a kill leaves is the sweep's.
 node tools/play/play.mjs                      # prints the game modes, writes build/play/PLAY.md
 node tools/play/play.mjs --shell=bash --with=--seed=7 --out=<file.md> --all
 node tools/play/play.mjs --check              # only: does tools/play/modes.json still match the tree
+node tools/play/play.mjs --dry-run            # prints the modes, writes nothing
 # play: OK: 9 modes, 4 switch(es) added 2026-12-12, 127 dev entries; the page is ...\build\play\PLAY.md
 ```
 
@@ -825,7 +826,7 @@ Moved from AGENTS.md on 2026-12-02 (09 CH-11) to keep AGENTS.md short; the rows 
 | `node tools/native/sync.mjs [--from=<worktree>] [--to=<worktree,...>] [--dry-run]` | | copies fresh DLLs + stamp into every worktree on the same `native/` (skips other code, reports `IN USE`); exit 3 when the source is not fresh |
 | `node tools/night/night.mjs setup\|status\|collect\|rehearse\|merge\|clean --night=<name> ...` | | the night run: lane worktrees from a base, the lanes' table, what each lane left (report, flags, takes; checked), a rehearsal of the merge on a throwaway worktree, the ordered merge with lint per lane + unit/scenario gate + debt fold, and the cleanup (section above) |
 | `node tools/merge/sweep.mjs [--older=<minutes>] [--apply]` | | `gtai-*` Temp leftovers with age, size, owner and verdict; `--apply` removes the stale ones (no live owner, older than `--older`, default 360 min) |
-| `node tools/play/play.mjs [--out=<file.md>] [--shell=powershell\|bash] [--with=<flags>] [--all] [--check]` | | "how to play this build": launch lines for every mode (one per boss), the night's switches, every dev entry, generated from `modes.json`, the flag registry, `bosses.json` and the entries' `KNOWN_FLAGS`; writes `build/play/PLAY.md` |
+| `node tools/play/play.mjs [--out=<file.md>] [--shell=powershell\|bash] [--with=<flags>] [--all] [--check] [--dry-run]` | | "how to play this build": launch lines for every mode (one per boss), the night's switches, every dev entry, generated from `modes.json`, the flag registry, `bosses.json` and the entries' `KNOWN_FLAGS`; writes `build/play/PLAY.md` |
 | `node tools/tests/run_parity.mjs` | `just parity` | NAT-06 gate: native vs GDScript reference, 1200 steps exact + a planted mutation caught |
 | `"$GODOT_BIN" --headless --path project -s res://dev/bake_city.gd [-- --check]` | `just bake` | bakes the 256 GTCH chunks (git-ignored) + the golden hash list; `--check` = AST-12 |
 | `node tools/bench/run.mjs [--headless]` | `just bench` | exports `windows-bench`, runs the crowded drive + 400-actor riot, judges section 20 |

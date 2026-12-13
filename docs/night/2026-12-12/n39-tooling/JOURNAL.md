@@ -203,3 +203,12 @@ Order: 1 (the build runs in the background, -j4, alone), 2, 3, 4, 5.
 - 00:50 commit 33e5210c9. Its hook ran the fast tool tier (README edited after the lint began): 59.6 s.
 - `night setup` gives each lane this worktree's gdformat/gdlint pass cache (one helper, `copyPassCache`, shared
   with the merge): a new lane's first lint and first commit hook do not start by judging 3330 files.
+- 00:56 commit ae87cfc82 (warm pass cache for new lanes). Hook 10.0 s. `MERGE-COMMANDS.txt` in masters.
+
+## Close
+
+- 00:56 `run_unit --changed` against main: 11 passed, 0 failed (the lane changes no file under project/; the
+  eleven come from the director's `--n39` row). `run_scenarios --changed`: that row reaches
+  `flag_registry.gd`, so 36 scenarios ran: **36 passed**, 8 min 39 s (masters `32`). No digest can have moved:
+  nothing under project/ differs from the base.
+- Lint at ae87cfc82: all 22 checks pass (tool tests 202 s inside it); the hook on that commit 10.0 s.

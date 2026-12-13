@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // "How to play this build": ready-to-paste launch lines for every playable mode and every dev entry,
 // generated from the tree so the page cannot go stale (n39; the owner's morning starts with it).
-//   node tools/play/play.mjs [--out=<file.md>] [--shell=powershell|bash] [--with=<flag,flag>] [--all] [--check]
+//   node tools/play/play.mjs [--out=<file.md>] [--shell=powershell|bash] [--with=<flag,flag>] [--all] [--check] [--dry-run]
 // Sources: tools/play/modes.json (which scenes are modes, and the flags a mode needs), the flag
 // registry (project/data/tables/launch_flags.json: tonight's switches are the rows added on its newest
 // date; an umbrella row, e.g. --n39, turns the night on in one flag), the bosses table, and every
 // project/dev script that declares KNOWN_FLAGS (tools/dev/entries.mjs, the list dev/run.mjs checks against).
 // It prints the modes and writes the whole page (modes, switches, every dev entry) to --out, default
 // build/play/PLAY.md. --all prints the dev entries too. --check only validates modes.json against the
-// tree. Lines are for PowerShell by default (absolute paths, the owner's second screen: --position 0,1440).
+// tree. --dry-run prints and writes nothing. Lines are for PowerShell by default (absolute paths, the owner's second screen: --position 0,1440).
 // Exit: 0 written, 1 modes.json names a scene or flag the tree does not have (each named), 2 usage.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,12 +19,12 @@ import { filmedRoot } from '../film/side.mjs';
 import { resolveGodot } from '../lib/godot.mjs';
 import { walk } from '../lib/repo.mjs';
 
-const USAGE = 'usage: node tools/play/play.mjs [--out=<file.md>] [--shell=powershell|bash] [--with=<flag,flag>] [--all] [--check]';
+const USAGE = 'usage: node tools/play/play.mjs [--out=<file.md>] [--shell=powershell|bash] [--with=<flag,flag>] [--all] [--check] [--dry-run]';
 const MODES = fileURLToPath(new URL('./modes.json', import.meta.url));
 const SCREEN = ['--position', '0,1440'];
 
 export function parseArgs(argv) {
-  const o = { out: null, shell: 'powershell', with: [], all: false, check: false };
+  const o = { out: null, shell: 'powershell', with: [], all: false, check: false, dryRun: false };
   for (const a of argv) {
     const m = /^--([a-z-]+)(?:=(.*))?$/.exec(a);
     if (m?.[1] === 'out' && m[2]) o.out = m[2];
@@ -32,6 +32,7 @@ export function parseArgs(argv) {
     else if (m?.[1] === 'with' && m[2]) o.with = m[2].split(',').filter(Boolean);
     else if (a === '--all') o.all = true;
     else if (a === '--check') o.check = true;
+    else if (a === '--dry-run') o.dryRun = true;
     else return { error: `play: bad argument ${a}` };
   }
   return o;
@@ -151,10 +152,12 @@ export function main(argv, { out = console.log, err = console.error, tree = film
   const head = `Branch \`${gitLine(tree, ['rev-parse', '--abbrev-ref', 'HEAD'])}\` at \`${gitLine(tree, ['rev-parse', '--short', 'HEAD'])}\`, generated ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC by \`node tools/play/play.mjs\` from ${tree}.`;
   const r = render({ tree, exe, shell: o.shell, modes, rows, entries, extra: o.with, head });
   const file = resolvePath(o.out ?? join(tree, 'build', 'play', 'PLAY.md'));
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, r.page);
+  if (!o.dryRun) {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, r.page);
+  }
   for (const l of o.all ? r.page.trimEnd().split('\n') : r.modes) out(l);
-  out(`play: OK: ${modes.length} modes, ${tonight(rows).rows.length} switch(es) added ${tonight(rows).date}, ${entries.length} dev entries; the page is ${file}`);
+  out(`play: OK: ${modes.length} modes, ${tonight(rows).rows.length} switch(es) added ${tonight(rows).date}, ${entries.length} dev entries; ${o.dryRun ? `DRY RUN, the page would be ${file}` : `the page is ${file}`}`);
   return 0;
 }
 
