@@ -130,3 +130,15 @@ func test_a_perfect_parry_s_tick_as_the_stage_plays_it() -> void:
 	assert_eq(all.size(), ImpactSound.stack(row, 0), "what the table declares is what plays")
 	assert_lte(all.size(), ImpactSound.MAX_PER_TICK)
 	assert_true(all.has(&"stance_parry"))
+
+
+func test_a_wreck_s_cues_are_quiet_and_rare() -> void:
+	var audio: AudioTables = AudioTables.shipped()
+	var t: ImpactTable = ImpactTable.shipped()
+	var loudest_hit: float = audio.cues[&"melee_claw"].gain_db
+	for id: StringName in [&"wreck_thud", &"wreck_sputter", &"wreck_short", &"wreck_plate"]:
+		for cue: StringName in t.rows[id].cues:
+			var row: AudioCue = audio.cues[cue]
+			assert_lt(row.gain_db, loudest_hit, "%s sits under the claw's own knock" % cue)
+			assert_gte(row.cooldown_ticks, 6, "%s cannot chatter" % cue)
+			assert_lte(row.priority, 2, "%s never steals a voice from a hit" % cue)

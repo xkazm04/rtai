@@ -1,5 +1,5 @@
 {
-  "doc": "n39 impact round 2 (features/fx/impact/wreck_beats.gd, --impact / --n39): what a robot's wreck does in the second after the killing hit, by its KIND; the death the weapon picked (robot_deaths.json: cut, riddled, crumpled, burnt ...) draws the body. Each beat lands an fx_impact.json row (wreck_thud, wreck_sputter, wreck_short, wreck_plate) at_ticks after the kill, at the wreck's feet moved along_m along the killing blow and side_m across it. The kinds: the thug SAGS (a thud, a last cough), the gunner SPINS DOWN (sputters at growing gaps: 5, 11, 19, 31, 49), the shield robot DROPS its plate (wreck_plate, then the thud), the pouncer SHORTS OUT (an uneven stutter of shorts), the winch's spool lets go (sputters, a thud, a late short), the lobber's feed shorts twice and coughs. skip_kinds: death kinds whose wreck is thrown apart (nothing left to short). skip: robot kinds with their own finishes. max_due caps the beats waiting to land (a shock wave can kill five at once). View only; no RNG.",
+  "doc": "n39 impact round 2 (features/fx/impact/wreck_beats.gd, --impact / --n39): what a robot's wreck does in the second after the killing hit, by its KIND; the death the weapon picked (robot_deaths.json: cut, riddled, crumpled, burnt ...) draws the body. Each beat lands an fx_impact.json row (wreck_thud, wreck_sputter, wreck_short, wreck_plate) at_ticks after the kill, at the wreck's feet moved along_m along the killing blow and side_m across it. The kinds: the thug SAGS (a thud, a last cough), the gunner SPINS DOWN (sputters at growing gaps: 5, 11, 19, 31, 49), the shield robot DROPS its plate (wreck_plate, then the thud), the pouncer SHORTS OUT (an uneven stutter of shorts), the winch's spool lets go (sputters, a thud, a late short), the lobber's feed shorts twice and coughs. skip_kinds: death kinds whose wreck is thrown apart (nothing left to short). skip: robot kinds with their own finishes. max_due caps the beats waiting to land (a shock wave can kill five at once). View only; no RNG. rubble: a blast of a rocket's size (min_m to max_m radius; not a shard's pop, not a bottle's fire burst, not the nuke) leaves that fx_impact.json row where it went off: the rocket's own slabs (blast_debris.json) fly and vanish in half a second, these pieces come out of its smoke delay_ticks later, land and stay.",
   "max_due": 48,
   "rows": {
     "default": {
@@ -242,6 +242,12 @@
       "doc": "The spool lets go: two quick sputters off the reel side, the frame lands, a late short.",
       "id": "winch"
     }
+  },
+  "rubble": {
+    "delay_ticks": 4,
+    "max_m": 6,
+    "min_m": 2,
+    "row": "blast_rubble"
   },
   "schema": "gtai.fx_wreck_beats/1",
   "skip": [

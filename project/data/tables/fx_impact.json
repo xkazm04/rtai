@@ -1,5 +1,5 @@
 {
-  "chip_cap": 40,
+  "chip_cap": 56,
   "doc": "n39 impact (features/fx/impact, --impact / --n39): what an earned contact gives the player in its first frames, one row per contact. feel_class names a hit_feel.json class (kick, shake, stop); stop_ticks tops the held frame up to that many ticks past the camera's cooldown (an earned beat is rare by design); stop_gap_ticks refuses that top-up inside so many ticks of the last one (a crowd can feed parries faster than a boss: the frame must not stutter). When two held contacts land within 3 ticks the longer stop owns the frame and the other is dropped whole. flash: the clash flare on the contact frame (m, ticks). sparks: streaks thrown in a cone around the contact's direction (count, cone degrees, reach m, ticks). ring: an ink ring leaving the contact. lines: focus lines around the pair, outside the bodies, for the held frame. chips: plating that flies along the direction, lands inside chip_reach_m and stays chip_stay_ticks (chip_cap pieces at most on the ground, the oldest go first). lift_m raises the contact from the feet to the struck chest (a parry's flare ignores it: it is drawn on the edge of Rivet's card toward the attacker, ClashWatch.guard_edge, and its ring leaves his guard). far_m moves the contact that far along the way from the attacker through the struck body, to its far side, when the attacker stands next to it (HitSpray.NEAR_M) and for every earned contact: in the tilted view a body struck from the south is drawn behind Rivet's card, and a flare on its near side sat on Rivet. ring_arc_deg under 360 draws only the front of the ring that leaves along the blow, and only for a contact that was moved to the far side (a whole ring off a body one step away circled Rivet and read as his). cues: audio_cues.json ids played together at the contact. Colour law: cream, ink and steel; amber only as the heat at a spark's head. View only. chip_size_k scales the plating's size (a dropped limb or shield plate is one big piece). The wreck_* rows are the beats of fx_wreck_beats.json (what a robot's wreck does in the second after the kill, by its kind). Sound: cues are the layer's own audio_cues.json ids for the contact, cue_delay_ticks (one per cue) the sim ticks after the contact each plays (a held frame stops the ticks: 1 is the frame the hold releases, so the low layer lands as time resumes), base_cues the cues the game already plays on that contact by itself (StanceSound: stance_parry / stance_break / stance_finish; HitCues: the weapon's hit cue, written for the claw; rivet_kill on a kill): declared here so the stack on one tick can be counted (ImpactSound.stack, at most 3 with the game's own, a test).",
   "rows": {
     "answer": {
@@ -34,6 +34,33 @@
       "sparks": 20,
       "stop_gap_ticks": 14,
       "stop_ticks": 6
+    },
+    "blast_rubble": {
+      "base_cues": [],
+      "chip_reach_m": 2.7,
+      "chip_size_k": 1.4,
+      "chip_stay_ticks": 1800,
+      "chips": 8,
+      "cue_delay_ticks": [],
+      "cues": [],
+      "doc": "Where a rocket-sized blast went off (fx_wreck_beats.json rubble): eight pieces of rubble and plating are thrown all round, land inside 2.7 m (round the scorch) and stay 30 s. The blast itself (the ink burst, the flying slabs of blast_debris.json) is the weapon art's; this is what is left on the street when it is over. No flare, no ring, no sparks, no cue.",
+      "far_m": 0,
+      "feel_class": "",
+      "flash_m": 0,
+      "flash_ticks": 0,
+      "id": "blast_rubble",
+      "lift_m": 0,
+      "lines": 0,
+      "lines_ticks": 0,
+      "ring_arc_deg": 360,
+      "ring_m": 0,
+      "ring_ticks": 0,
+      "spark_cone_deg": 360,
+      "spark_reach_m": 0,
+      "spark_ticks": 0,
+      "sparks": 0,
+      "stop_gap_ticks": 0,
+      "stop_ticks": 0
     },
     "break_boss": {
       "base_cues": [
@@ -666,12 +693,12 @@
     "wreck_plate": {
       "base_cues": [],
       "chip_reach_m": 1.9,
-      "chip_size_k": 2,
+      "chip_size_k": 1.6,
       "chip_stay_ticks": 1200,
       "chips": 2,
       "cue_delay_ticks": [],
       "cues": [],
-      "doc": "A wreck beat: a limb or a carried plate drops off: two big pieces of plating (chip_size_k 2) are thrown to the side, land and stay, with a few sparks at the joint that let go.",
+      "doc": "A wreck beat: a limb or a carried plate drops off: two big pieces of plating (chip_size_k 1.6) are thrown to the side, land and stay, with a few sparks at the joint that let go.",
       "far_m": 0,
       "feel_class": "",
       "flash_m": 0,
@@ -696,8 +723,12 @@
       "chip_size_k": 1,
       "chip_stay_ticks": 0,
       "chips": 0,
-      "cue_delay_ticks": [],
-      "cues": [],
+      "cue_delay_ticks": [
+        0
+      ],
+      "cues": [
+        "impact_wreck_short"
+      ],
       "doc": "A wreck beat: a short circuit. A brighter glint and a wide crackle of sparks low over the wreck, amber at the heads. Played at uneven gaps it reads as a twitching, shorting frame.",
       "far_m": 0,
       "feel_class": "",
@@ -750,8 +781,12 @@
       "chip_size_k": 1,
       "chip_stay_ticks": 900,
       "chips": 3,
-      "cue_delay_ticks": [],
-      "cues": [],
+      "cue_delay_ticks": [
+        0
+      ],
+      "cues": [
+        "impact_wreck_thud"
+      ],
       "doc": "A wreck beat (fx_wreck_beats.json): the body lands. A thin ring off the ground where it fell and plating knocked loose. No sparks, no camera: the weight is the ring and the pieces.",
       "far_m": 0,
       "feel_class": "",

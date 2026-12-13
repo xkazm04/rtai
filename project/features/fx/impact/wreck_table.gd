@@ -14,6 +14,11 @@ var skip_kinds: Array[StringName] = []
 ## Robot kinds with no beats at all (a boss's own finishes).
 var skip: Array[StringName] = []
 var max_due: int = 0
+## Rubble a blast leaves: the fx_impact.json row, and the blast radii (m) it is for.
+var rubble_row: StringName = &""
+var rubble_min_m: float = 0.0
+var rubble_max_m: float = 0.0
+var rubble_delay: int = 0
 var errors: Array[String] = []
 
 
@@ -37,6 +42,11 @@ static func shipped() -> WreckTable:
 static func from_table(t: DataTable) -> WreckTable:
 	var out: WreckTable = WreckTable.new()
 	out.max_due = t.integer(t.raw, "max_due")
+	var rubble: Dictionary = t.object(t.raw, "rubble")
+	out.rubble_row = StringName(t.text(rubble, "row"))
+	out.rubble_min_m = t.num(rubble, "min_m")
+	out.rubble_max_m = t.num(rubble, "max_m")
+	out.rubble_delay = t.integer(rubble, "delay_ticks")
 	for id: Variant in t.array(t.raw, "skip_kinds"):
 		out.skip_kinds.append(StringName(str(id)))
 	for id: Variant in t.array(t.raw, "skip"):

@@ -176,9 +176,8 @@ func _drip(now: int) -> void:
 		land(ClashWatch.OPENING, ClashKind.chest(foe), Vector2.UP.rotated(sin(now * 1.7) * 0.6))
 
 
-## An earned contact (ClashWatch): its direction is the way from Rivet through the contact.
-## A parry's flare goes to the edge of Rivet's card toward the attacker; its ring stays at his
-## guard.
+## An earned contact (ClashWatch): its direction is the way from Rivet through it. A parry's
+## flare goes to the edge of his card toward the attacker; its ring stays at his guard.
 func _on_clashed(kind: StringName, at: Vector2, dir: Vector2) -> void:
 	var b: ClashBurst = place(watch.sized(kind), at, dir, dir)
 	if b != null and RivetCard.at_guard(kind):
@@ -195,6 +194,7 @@ func _on_wreck(kind: StringName, at: Vector2, dir: Vector2) -> void:
 func _on_sprayed(kind: StringName, at: Vector2, dir: Vector2) -> void:
 	if watch.answers(spray.struck):  # the first hit in the window a perfect answer earned
 		kind = ClashWatch.ANSWER
+		at = ClashKind.chest(spray.struck)  # a big boss's chest, not his feet
 	var b: ClashBurst = place(kind, at, dir, spray.away)
 	if b != null:
 		b.follow = spray.struck

@@ -341,3 +341,22 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   those two is compiled in the test.
 - `ClashKind` took the three static row pickers out of `ClashWatch` (167 lines now, 186 once the rivet
   lane's hooks merge in).
+
+## Cycle 14 (03:40-04:05): rubble that stays, two quiet wreck cues, the status so far
+
+- `node tools/tests/run_scenarios.mjs --changed=main` (03:40, tree of `0c58ba978` plus table edits): the map
+  asks for all 63 scenarios: 63 passed (headless), no digest moved.
+- Explosions after all. I had written "no blast event to hang rubble on": wrong, `FightAreas.blasts` is a
+  list the views already read (FightScorch, the combat lights). `WreckBeats` reads it the same way: a blast
+  of a rocket's size (2 m to under 6 m; not a shard's pop, not a bottle's fire burst, not the nuke) leaves
+  `blast_rubble`: eight pieces thrown all round that land inside 2.7 m and lie 30 s. No shared edit.
+- First film (matrix, rocket on a thug): the eight pieces sat stacked on the burst's amber core on frame 0,
+  and at 3.4 m most of them landed outside the scorch. Now they come out of the smoke 4 ticks later and land
+  round the scorch rim. Refilmed: the core is clean at +0, the pieces are in the air at +6 and still lie
+  there at +90, where before the street showed only the scorch. `chip_cap` 40 -> 56 so three blasts do not
+  evict the robots' plating.
+- Two wreck cues from samples the game already has: `impact_wreck_short` (the shock crackle at 1.5, -13 dB,
+  one per 20 ticks) and `impact_wreck_thud` (the body fall at 0.7, -7 dB). A test holds them under the
+  claw's own knock, to a cooldown of 6 or more and to a priority that cannot steal a voice from a hit.
+- The answer on a big boss sat at his feet when it came from a spray (`v.pos`): now his chest.
+- The shield robot's dropped plates at 2x read as grey paper at 64 px/m: 1.6x.

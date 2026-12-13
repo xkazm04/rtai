@@ -76,6 +76,37 @@
       },
       "type": "object"
     },
+    "rubble": {
+      "additionalProperties": false,
+      "properties": {
+        "delay_ticks": {
+          "maximum": 30,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "min_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "row": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "delay_ticks",
+        "max_m",
+        "min_m",
+        "row"
+      ],
+      "type": "object"
+    },
     "schema": {
       "const": "gtai.fx_wreck_beats/1"
     },
@@ -98,6 +129,7 @@
     "doc",
     "max_due",
     "rows",
+    "rubble",
     "schema",
     "skip",
     "skip_kinds"

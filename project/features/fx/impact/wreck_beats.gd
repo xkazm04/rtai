@@ -8,6 +8,8 @@ extends RefCounted
 ## wreck, rows of fx_impact.json landed by ImpactFx when they fall due. Listens to
 ## CombatArena.kill_landed; every beat is a fixed function of the kill (victim id, tick): no RNG.
 ## View only. Humans bleed: not here. A boss's wreck has its own finishes: not here.
+## The same clock leaves rubble where a blast went off (FightAreas.blasts, read as FightScorch
+## reads it): the rocket's slabs fly and vanish in half a second; these pieces land and stay.
 
 signal beat(kind: StringName, at: Vector2, dir: Vector2)
 
@@ -15,8 +17,10 @@ var arena: CombatArena
 var table: WreckTable
 ## Beats still to land, in the order they were booked.
 var due: Array[Due] = []
-## Evidence: wrecks booked, by robot kind.
+## Evidence: wrecks booked, by robot kind; blasts that left rubble.
 var booked: Dictionary[StringName, int] = {}
+var rubbled: int = 0
+var _blast_seen: int = -1
 
 
 class Due:
@@ -38,6 +42,7 @@ static func attach(p_arena: CombatArena, p_table: WreckTable) -> WreckBeats:
 
 ## Lands every beat that has fallen due by tick `now` (ImpactFx calls it once a frame).
 func step(now: int) -> void:
+	_rubble()  # before the loop: a blast's rubble is booked like a beat
 	var i: int = 0
 	while i < due.size():
 		if due[i].tick > now:
@@ -68,3 +73,28 @@ func _on_kill(
 		d.at = v.pos + along * b.along_m + along.orthogonal() * b.side_m
 		d.dir = Vector2.UP.rotated(sin(float(v.id * 7 + n * 13)) * 0.7)  # up, a little to a side
 		due.append(d)
+
+
+## Every blast since the last look that is a rocket's size (not a shard's pop, not a bottle's
+## fire burst, not the nuke) leaves the table's rubble row where it went off.
+func _rubble() -> void:
+	var areas: FightAreas = arena.areas
+	if areas == null or table.rubble_row == &"":
+		return
+	var newest: int = _blast_seen
+	for i: int in mini(areas.blasts.size(), areas.blast_ticks.size()):
+		var b: Vector3 = areas.blasts[i]
+		var born: int = areas.blast_ticks[i]
+		newest = maxi(newest, born)
+		if born <= _blast_seen or b.z < table.rubble_min_m or b.z >= table.rubble_max_m:
+			continue
+		if WeaponFxArt.is_fire_burst(b, areas):
+			continue
+		rubbled += 1
+		var d: Due = Due.new()
+		d.tick = born + table.rubble_delay  # out of the burst's smoke, not on top of its core
+		d.row = table.rubble_row
+		d.at = Vector2(b.x, b.y)
+		d.dir = Vector2.UP.rotated(float(born) * 0.9)
+		due.append(d)
+	_blast_seen = newest

@@ -58,7 +58,7 @@ func test_the_table_loads_and_every_beat_names_a_row_of_the_impact_table() -> vo
 			var row: ImpactTable.Row = rows.rows[b.row]
 			assert_eq(row.stop_ticks, 0, "a wreck never holds the frame")
 			assert_eq(row.feel_class, &"", "and never moves the camera")
-			assert_true(row.cues.is_empty())
+			assert_lte(row.cues.size(), 1, "one quiet cue at most")
 
 
 func test_a_robot_s_kill_books_its_kind_s_beats_and_they_land_when_due() -> void:
