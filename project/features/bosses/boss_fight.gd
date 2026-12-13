@@ -34,7 +34,7 @@ var origin: Vector2 = Vector2.ZERO
 ## Scripted moves can ask for a first-tick lock. With tracking, only the plant commits.
 var locked: bool = false:
 	get:
-		return track.planted if track != null else locked
+		return track.planted if track != null and track.owns_windup() else locked
 var track: BossTrack = null
 ## Fault plant for the tests: the aim never locks (it tracks through the whole tell).
 var plant_no_lock: bool = false
@@ -123,7 +123,7 @@ func step(tick: int, target: Vector2, target_r: float, open: bool = true) -> flo
 
 ## A stun can interrupt a tell, never an active attack, a recovery, a transition or a brace.
 func daze(ticks: int) -> bool:
-	if brain != null and brain.defence != null and brain.defence.braced:
+	if BossDefenceOwn.shrugs(self, ticks):
 		return false
 	if state != State.IDLE and state != State.WINDUP:
 		return false
@@ -237,7 +237,7 @@ func _step_windup(target: Vector2) -> void:
 	if track != null and track.lost:
 		_enter(State.CHECK)
 		return
-	if not locked and track == null:
+	if not locked and (track == null or not track.owns_windup()):
 		moves.track_windup(self, target)
 		locked = t >= attack.windup - attack.lock and not plant_no_lock
 	elif locked and attack.leap_m > 0.0:  # hop onto the planted ring

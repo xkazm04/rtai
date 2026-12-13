@@ -5,7 +5,9 @@ extends RefCounted
 
 
 static func wants(f: BossFight, style: BossBotStyle) -> bool:
-	return style != null and style.duel != null and f.brain != null and f.brain.defence != null
+	if style == null or style.duel == null or f.brain == null or f.brain.defence == null:
+		return false
+	return not BossDefenceOwn.answers(f.brain.defence)  # n39 unify: no opening to roll for
 
 
 static func roll(f: BossFight, me: Fighter) -> Vector2:

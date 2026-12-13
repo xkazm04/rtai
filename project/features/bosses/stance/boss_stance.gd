@@ -81,8 +81,10 @@ func meet(arena: CombatArena, f: BossFight, hit: float) -> float:
 		return hit
 	parries += 1
 	parry_tick = f.now()
-	if defence == null or f != _fight or not defence.parried(f, arena.guard.parry):
+	if defence == null or f != _fight:
 		_owed += _num("parry")
+	elif not defence.parried(f, arena.guard.parry):
+		_owed += _num("parry") * (defence.own.take_k() if defence.own != null else 1.0)
 	f.cut_short()
 	_tell_parry(arena, f)
 	return f.late_hit
@@ -133,7 +135,8 @@ func _on_damaged(
 		return
 	if defence != null:
 		defence.contact(weapon == MeleeTable.CLAW or weapon in _blades)
-		return
+		if defence.own == null or not defence.own.his_stance(_fight):
+			return  # the shared brace wears him; else his own stance block does (n39 unify)
 	var f: BossFight = _fight
 	var k: float = _num("melee_k") if weapon in _blades else _num("gun_k")
 	var open: bool = f.state == BossFight.State.RECOVER and f.t <= f.attack.punish

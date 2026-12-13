@@ -7,6 +7,8 @@ const FLAG: String = "--defence-pays"
 const NEVER: int = -1000000
 
 var row: BossDefenceTable.Row
+## n39 unify: what the boss answers himself under --duel-stack (null: this layer owns it all).
+var own: BossDefenceOwn = null
 var braced: bool = false
 var earned: int = NEVER
 var glanced: int = NEVER
@@ -44,6 +46,7 @@ static func enrol(arena: CombatArena, f: BossFight) -> void:
 	elif arena.duel.stance == null:
 		arena.duel.stance = StanceBook.new()
 	f.brain.defence = BossDefence.new(cfg, f.body.id)
+	f.brain.defence.own = BossDefenceOwn.of(f.spec.id)
 	arena.duel.brace = f.brain.defence.absorb
 
 
@@ -93,6 +96,7 @@ func evaded(f: BossFight) -> void:
 	lower(f)
 	if _roll_age < row.dodge_ticks:
 		perfect_dodges += 1
+		@warning_ignore("return_value_discarded")
 		_earn(f, true)
 
 
@@ -102,14 +106,14 @@ func parried(f: BossFight, timing: ParryTiming) -> bool:
 	if timing == null or not timing.fresh(row.parry_ticks):
 		return false
 	perfect_parries += 1
-	_earn(f, false)
-	return true
+	return _earn(f, false)
 
 
 ## Before stance settles, after the arena's contacts. Return the wear for the stance book.
 func step(arena: CombatArena, f: BossFight) -> float:
 	var touched: bool = _touch
 	_touch = false
+	var theirs: bool = own != null and own.step(f)
 	if _pending:
 		if _dodge or f.now() > earned:
 			_open(arena, f)
@@ -118,6 +122,9 @@ func step(arena: CombatArena, f: BossFight) -> float:
 		lower(f)
 		return 0.0
 	riposte = false
+	if theirs:  # his own stance block answers: a stream he owns, or a window Rivet earned
+		lower(f)
+		return 0.0
 	if f.now() - _last > row.gap_ticks or (not touched and _clean_miss(arena.rivet, f)):
 		lower(f)
 	if not touched:
@@ -125,15 +132,15 @@ func step(arena: CombatArena, f: BossFight) -> float:
 	if braced:
 		glanced = f.now()
 		deflections += 1
-	else:
+	elif own == null or own.counts(f):
 		_contacts = _contacts + 1 if f.now() - _last <= row.gap_ticks else 1
-		if _contacts >= row.brace_hits:
+		if _contacts >= (own.row.brace_hits if own != null else row.brace_hits):
 			braced = true
 			raised = f.now()
 			braces += 1
 			f.dazed = 0
 	_last = f.now()
-	return row.wear
+	return row.wear if own == null or braced or own.counts(f) else 0.0
 
 
 func finish(arena: CombatArena, f: BossFight) -> void:
@@ -152,6 +159,7 @@ func telemetry() -> Dictionary:
 		"ripostes": ripostes,
 		"braces": braces,
 		"deflections": deflections,
+		"own_reels": own.paid if own != null else 0,
 	}
 
 
@@ -162,6 +170,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_u8(int(_pending) | int(_dodge) << 1 | int(braced) << 2)
 	out.put_u8(int(_touch) | int(riposte) << 1)
 	out.put_u8(int(_fresh) | int(_cut) << 1 | int(_aimed) << 2)
+	if own != null:
+		own.write_state(out)
 
 
 ## An honest block or a pause lets a player start attacking again, without a free finisher.
@@ -182,13 +192,17 @@ func _clean_miss(r: Fighter, f: BossFight) -> bool:
 	return r.alive() and BossFinish.in_reach(r, f.body)
 
 
-func _earn(f: BossFight, dodge: bool) -> void:
+## False: the boss answers a perfect parry or roll himself (BossDefenceOwn).
+func _earn(f: BossFight, dodge: bool) -> bool:
+	if own != null and own.pays(f, dodge):
+		return false
 	_fresh = false
 	_cut = false
 	_aimed = false
 	earned = f.now()
 	_pending = true
 	_dodge = dodge
+	return true
 
 
 func _open(arena: CombatArena, f: BossFight) -> void:

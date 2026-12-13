@@ -36,7 +36,7 @@ func _draw() -> void:
 	var at: Vector2 = stance.parry_at * px
 	var grow: float = 1.0 - pow(1.0 - k, 3.0)
 	var r: float = REACH_M * px * (0.35 + 0.65 * grow)
-	if stance.defence != null:
+	if stance.defence != null and not perfect(stance):
 		r *= 0.45
 	var fade: float = 1.0 - k * k
 	draw_arc(at, r * 1.25, 0.0, TAU, 40, Color(_ink, fade), 12.0 * (1.0 - k) + 3.0, true)
@@ -44,6 +44,13 @@ func _draw() -> void:
 	if k < 0.6:
 		_star(at, r * 1.12, _ink)
 		_star(at, r, _cream)
+
+
+## n39 unify: this parry was perfectly timed on a boss who answers it himself (no shield
+## splits above him): the star keeps its full size, the one cue apart from his longer reel.
+static func perfect(s: BossStance) -> bool:
+	var own: BossDefenceOwn = s.defence.own if s.defence != null else null
+	return own != null and own.perfect_at == s.parry_tick and own.perfect_at > BossDefenceOwn.NEVER
 
 
 func _star(at: Vector2, r: float, col: Color) -> void:

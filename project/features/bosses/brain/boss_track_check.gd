@@ -9,8 +9,8 @@ extends RefCounted
 static func fits(f: BossFight, a: BossAttack, distance: float) -> bool:
 	if not a.fits(distance):
 		return false
-	if f.track == null or a.damage <= 0.0:
-		return true
+	if f.track == null or not f.track.owns_windup() or a.damage <= 0.0:
+		return true  # no tracker, a boss who aims his own tells (his lane's picks), or no blow
 	var approaching: float = maxf(0.0, f.brain.seen.closing)
 	var seconds: float = maxf(0.0, (a.windup - f.track.row.lock_ticks) * SimClock.TICK_DT)
 	var near: float = distance - approaching * minf(f.track.row.lead_s, seconds)

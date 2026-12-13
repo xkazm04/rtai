@@ -1,0 +1,242 @@
+# n39 unify: JOURNAL
+
+## Design note (22:10, after the first measurements, before the first build was measured)
+
+What I saw on the base (main e363c5b36 + the umbrella row), five bosses, zones off, bots `duel` and
+`humanduel`, seeds 1-2, `tools/bosses/numbers.mjs --quit=9000`:
+
+- **Lane-best** (`--boss-brain=on --duel-kit=on --stance=on`): every boss falls to `duel` in 57-65 s and
+  to `humanduel` in 55-62 s. The perfect defender is not faster than the sloppy one (gap 4 is open), and
+  each boss answers a parry in his own way (King's 0.8 s stagger, Kronk's stumble and counter, Krump's
+  batted arm, the stance bar breaking 6-13 times in two fights).
+- **Everything on** (+ `--boss-track=on --defence-pays=on`): every boss falls to `duel` in 28-32 s with
+  0-41 hp taken. It is the same fight five times: 10-15 perfect parries, each one a shared 1 s knock-down
+  and a finisher; the stance bar never breaks (0 breaks on every boss), King never staggers, Kronk never
+  reels. `humanduel` takes more from Servo (90 -> 141), Kronk (145 -> 169) and Torque (180 -> 188).
+
+The worst three things, verified in code before building:
+1. A perfect parry has two owners. `BossDefence.rebuffed` ends the recovery on its first tick, so the
+   boss's own answer (KingStagger, KronkPress.reel, KrumpReel) never plays, and the boss lies down after
+   every blow he throws: a stun-lock by defence.
+2. Rivet's hits have two owners. `BossStance._on_damaged` returns early when the defence layer exists, so
+   each boss's own stance block (`melee_k`, `gun_k`, `punish_k`: Kronk's poise) is replaced by one flat
+   `wear`, and King's shrug and the shared brace both answer a stream.
+3. A tell has two owners. With `--boss-track` `BossFight._step_windup` never calls the boss script's
+   `track_windup`, `BossFight.locked` reads `track.planted` and every blow plants 18 ticks before the
+   strike: King's, Servo's, Torque's, Krump's per-blow locks and Kronk's hunting crane are overridden
+   (the two pending Kronk tests).
+
+Approaches weighed: (a) pick a winner per boss by flag combination (no code: but then a boss either
+loses the walk between blows or keeps the flattening); (b) rewrite the shared layers to read each boss's
+tables (too wide for one night, and it would change `--boss-track` / `--defence-pays` alone); (c) one
+switch plus one small table that names the owner of each concern per boss, with the shared layers
+stepping aside where the boss owns it. Chosen: (c). `--duel-stack=on` (and `--n39=on`) implies the five
+flags; `boss_duel.json` has one row per boss: `windup`, `check`, `between`, `perfect`, `stream`. A
+perfect parry on a boss that answers it himself costs his stance `perfect_k` times the parry cost of his
+own stance block and holds his own reel `perfect_hold_s` longer: one poise economy, the boss's.
+
+Process decisions:
+- The measuring matrix is about 150 fights; in the foreground it would take the night. It runs as ONE
+  sequential queue in the background (one Godot at a time, a timeout per call, a PAUSE file I set before
+  films, scenario runs and my own foreground fights), reduced to seeds 1-2 for `duel`/`humanduel` and
+  seed 1 for `press`/`hug`/`kite`, fights capped at 150 s (`--quit=9000`: "not down by 150 s" counts as
+  not won). Short `run_unit --select` calls overlap with it; the governor gates every launch.
+- One cell (Servo lane, seed 2) ran while I added a class and logged 7930 script errors: thrown away
+  and re-queued. Since then every new class is imported before the queue goes on.
+
+## Cycle 1 (22:00-22:30): the switch and the owners
+
+Built: `DuelStack` + flag row `duel_stack`; `boss_duel.json` + `BossDuelRow`; `BossTrack` steps aside
+for a boss that owns his tell (`BossFight.locked` is the boss's own lock again, `BossTurn.track` and
+`moves.track_windup` run as in the lane; the shared layer keeps the walk between blows and the dropped
+swing where the row gives them to it); `BossDefenceOwn` (a perfect parry on a boss that answers it
+himself: stance cost x `perfect_k`, his reel `perfect_hold_s` longer; King's stagger and Kronk's reel
+are lengthened in place, the others get the recovery clock held); the boss's own stance block answers
+Rivet's hits where `stream` = own. The two pending Kronk tests run under the stack with the crane as
+the one owner of the ring.
+
+First try, King, seeds 1-2 (lane -> everything on -> first unified build):
+- `duel`: 56.8 s / 0 deaths / 22 taken -> 28.5 / 0 / 41 -> **51.8 / 2 / 165**. Worse than both.
+- Cause, read in the code: with the defence layer present the bots play for the shared opening. They
+  roll INTO a blow in its last 5 ticks (`BossBotRiposte.roll`) and never block. The n38 opening cut the
+  blow; without it a blow that outlasts the i-frames lands when they end (`BossFight.step`, `open`).
+  Rolling into a blow is not a read in any boss lane (King's `rolled_s` and Krump's slipped stomp ask
+  for a blow that then MISSES).
+- Fix: on a boss that answers a perfect parry himself the bots dodge as in the lanes
+  (`BossDefenceOwn.answers` / `opens`), and a perfect roll earns the hold only when the blow then missed.
+- King after the fix: `duel` **45.0 s / 0 deaths / 26 taken**, `humanduel` 58.1 s / 2 / 115 (lane 55.2 /
+  2 / 123). The defender is now the fastest and takes what he took in the lane; 10 stance breaks in two
+  fights (lane 9), 20 perfect parries, the stagger plays every time.
+
+## Cycle 2 (22:30-22:55): who answers a stream
+
+Baseline, `press` (always attacks), seed 1, lane-best -> everything on:
+King 52.6 s won / 3 deaths -> not down in 150 s (85 % hp left) / 9 deaths; Servo 61.6 / 3 -> 74 % / 8;
+Torque 64.6 / 4 -> 87 % / 8; Kronk 56.0 / 4 -> 75 % / 9; Krump 85.6 / 5 -> 63 % / 6.
+So in every lane the presser still downs the boss (faster than the defender on King), and only the shared
+brace stops him. No boss's own answer (King's shrug, Kronk's poise) is enough alone: `stream` = brace on
+all five rows.
+
+But the brace as merged has two edges that fight the lanes, both verified in the code:
+- It counts hits in the punish window of a blow Rivet parried or slipped, and with it up every hit
+  glances. King's stagger, Kronk's reel and Krump's batted arm are exactly the windows the lanes built to
+  be hit in. Rule added (`BossDefenceOwn.his_stance`): in a window Rivet earned (the blow was parried or
+  hit nothing; its punish window and his reel) the brace is down, hits never raise it, and each hit wears
+  his stance by his OWN stance block (`melee_k`, `punish_k`), as in his lane.
+- `BossFight.daze` returns false while braced, and every boss drops a lost swing through `daze(0)`
+  (Servo, Torque, Kronk, Krump; the King through his own track). A braced boss therefore finished swings
+  at empty ground. Under the stack a braced boss still drops his own tell; a real stun is still shrugged.
+  With that every boss has his own drop: `check` = own on all five rows (the shared check stays in the
+  code for a boss without one).
+
+Servo, first unified numbers (brace at 3 contacts): `duel` 56.6 s / 0 deaths / 53 taken (lane 60.1 / 1 /
+92), but `humanduel` 78.3 s / 4 deaths / 217 taken, with 37 braces in two fights: a three-swing chain
+between his blows trips the brace on its third hit. `brace_hits` moved into the boss's own row
+(`boss_duel.json`): 4 on King (his shrug's own count), Servo, Kronk and Krump (a three-swing chain lands
+in full), 3 on Torque (the duellist's guard).
+
+`BossDuelState` landed (e91cea800): the duel's state in one word (tracking, planted, striking,
+recovering, staggered, checked, guard_broken) plus `braced`, `window_left` and `perfect_age`, read only,
+for the bossart lane's views. Nothing draws from it yet tonight: that is theirs.
+
+## Cycle 3 (22:55-23:20): the brace as poise through his own blows
+
+Measured with the brace counting every contact (as merged in n38), seeds as noted:
+- Servo `humanduel`, brace at 3 -> 4 -> 6 contacts: 78.3 s -> 78.2 s -> 71.9 s (lane 59.7 s), 37 -> 32 -> 13
+  braces a fight pair. Torque `duel` 77.0 s (lane 60.5), `humanduel` 108.7 s / 4 deaths (lane 62.5 / 2), 66-69
+  braces. Raising the count barely helps: the lane-tuned bots hit him all the time between his blows, the
+  n38 opening and finisher that paid for the brace is gone on a boss that answers a parry himself, so the
+  fight just loses its chip middle.
+- Cause in one sentence: the brace cannot tell a defender who hits between blows from a presser who hits
+  through them.
+
+Rule built (`BossDefenceOwn.counts`, under the stack only): a hit counts toward the brace only while he
+tells or strikes (Rivet trading through the tell). A hit between his blows is fair: no count, and it
+wears his stance by his own stance block as in his lane. Hits between blows keep the stream alive
+(`_last`), so a presser's in-tell hits add up over two or three quick blows. Once up, the brace still
+glances everything until Rivet defends, slips a blow, or pauses, exactly as n38 built it.
+
+Torque, seed 1, lane -> tell-only brace at 3 -> at 5:
+- `duel` 58.1 s / 0 / 20 -> 57.4 / 0 / 19 (10 braces) -> not re-run at 5.
+- `humanduel` 66.1 s / 1 death / 188 taken -> 87.7 / 2 / 207 (22 braces, 119 glanced hits: the late
+  reader swings into the tell) -> **73.7 / 1 / 157** (7 braces).
+- `press` at 5: not down in 150 s, 76 % hp left, 9 deaths (lane: down in 64.6 s with 4 deaths).
+Rows: `brace_hits` 5 (King above his shrug's 4, so his own told shove answers first), 6 on Kronk (the
+longest tells). Full unit run via `--changed`: 6748 passed, 3 failed (the three known native-DLL tests:
+`test_city_cop_fire`, two in `test_city_police_run`), 2 skipped.
+
+Also this cycle: the shared pick filter (`BossTrackCheck.fits`) steps aside for a boss that aims his
+own tells (his lane's picks), and a perfect parry on a boss that answers it himself keeps the full
+parry star (`BossParryFlash.perfect`): with no shield splitting above him it is the one cue besides his
+longer reel. `tools/bosses/versus.mjs` prints the lane | unified table from the numbers folders.
+
+## Cycle 4 (23:20-00:10): films, and what they show
+
+Scenarios with every flag off: 71 ran, all ok, no digest moved (`city_chase.nav_max_us` could not be
+judged: six other runs on the machine; a wall-clock budget, not a digest). Commit 163e5cae9.
+
+Takes (25 s each, 32 px/m, zones off, same seed left and right; stills looked at as 3 s contact sheets):
+- `01_king_duel_all_on_vs_unified.mp4`, the worst clash, `duel` bot. Left (the n38 layers simply on): the
+  split shield opens above King after nearly every blow, he folds, a finisher lands; his bar is nearly
+  empty at 15 s and he is off the car by 18 s. Right (unified): the full parry star at Rivet's guard on a
+  perfect parry, King reels on his own stagger and fights on; a third of his bar is gone at 24 s.
+- `02..06_<boss>_humanbot_lane_vs_unified.mp4`. The take tool's own count of ticks the boss moved:
+  Servo 322 -> 747 of ~1370, Torque 584 -> 807, Kronk **127 -> 456** (he stood 90 % of the lane take),
+  Krump 315 -> 684. That is the shared walk between blows (`between` = shared), the one thing no boss
+  lane wrote. Kronk's row went from own to shared after this (his lane's idle-in-reach was 33-40 %).
+- Seen and not fixed: Torque's `sole slide` goes 2.3 -> 2.7 with the shared walk (his gait does not step
+  on every shared step: the view's job); Krump's fight sits against the top wall in both takes, half
+  under the roof line; in the Torque pair the fight leaves my centre crop after 12 s (re-filmed with the
+  camera on the pair's middle).
+
+King `humanduel` on the final code, brace at 5 (seeds 1-2): 61.5 s / 2 deaths / 165 taken against the
+lane's 55.2 / 2 / 123; 5-9 braces and 35-54 glanced hits a fight (the late reader trades with the car's
+snap blows). Trial: King's `brace_hits` 7.
+
+## Cycle 5 (00:10-00:45): the rows, boss by boss
+
+Final-code cells, seeds 1-2 (lane-best -> unified; time to down / Rivet's deaths over both fights / hp
+taken per fight):
+- **Servo**, brace at 5: `duel` 60.1 s / 1 / 92 -> 49.1 / 0 / 25; `humanduel` 59.7 / 3 / 192 -> 70.6 / 4 /
+  249 with 15 braces: the late reader is still braced too often. `brace_hits` 5 -> 8 on four bosses, 9 on
+  Kronk ("about three of his blows traded through with no defence between them").
+- **Kronk**, shared walk between blows, brace at 9: `duel` 65.4 / 0 / 31 -> 50.5 / 0 / 1; `humanduel` 56.3 /
+  2 / 145 -> 56.5 / 2 / 127; idle-in-reach 33-40 % -> 2-3 %. Kept.
+- **Krump**, brace at 8: `duel` 59.0 / 0 / 17 -> 45.0 / 0 / 0; `humanduel` 63.7 / 3 / 183 -> 56.3 / 2 / 165;
+  idle-in-reach 10 % -> 2-3 %.
+- **King**, brace 7 -> 8: `duel` 56.8 / 0 / 22 -> 50.1 / 0 / 30; `humanduel` 55.2 / 2 / 123 -> 51.6 / 2 / 120
+  (at 5 it was 61.5 / 2 / 165); `press` down in 52.6 s with 3 deaths -> not down in 150 s, 55 % hp left,
+  9 deaths.
+- **Torque** is the one that did not come out ahead. Brace 8, shared walk: `duel` 60.5 -> 68.7 s (the
+  defender SLOWER than in the lane and slower than `humanduel`), 10 dead gaps of 2 s or more against 5.
+  Trial 1, his own footwork between blows: 65.3 s, `humanduel` 63.5 / 2 / 142 (lane 62.5 / 2 / 180). Still
+  5 s behind. With 14-17 perfect parries a fight, each holding his recovery 0.4 s longer, the fight grew
+  by about the held time: his own answer to a parry is a breath he stands through (`phrase.rebuffed`),
+  not a reel, and the bot does not land more in the hold. Trial 2 (his final row): no hold,
+  `perfect_k` 3 (the perfect parry pays through his stance only), own footwork.
+
+Process slip: the queue's PAUSE wait is capped at 20 minutes and the film batch took 22, so one
+measuring cell (Servo, later re-run) overlapped the last film for two minutes. And two queue lines I
+added with `sed -i` never ran (the queue reads the old file): the Torque and Servo cells were run by
+hand afterwards.
+
+Torque, trial 2 result (no hold, `perfect_k` 3, own footwork): `duel` 68.6 s, `humanduel` 76.4 s / 3
+deaths / 244 taken, 9 stance breaks in two fights. More breaks made his fight longer (2 s on the floor
+each, and a downed boss's hp stops at the half-way line of his next phase). Final row: no hold,
+`perfect_k` 1, own footwork: `duel` 59.3 s / 0 / 19 (lane 60.5 / 0 / 24), `humanduel` 68.1 s / 2 / 200
+(lane 62.5 / 2 / 180), `press` not down in 150 s (37 % hp left, 7 deaths; lane: down in 64.6 s with 4).
+Torque is the lane fight plus the brace: the perfect parry has nothing of his own to pay through.
+
+Servo at brace 8: `duel` 46.8 s / 0 / 49, `humanduel` 63.2 s / 3 / 206 (lane 59.7 / 3 / 192), `press` not
+down (42 % left, 8 deaths).
+
+Correction (00:55), after reading the per-seed rows and Torque's own telemetry: the "more breaks made
+his fight longer" line above is a guess I cannot stand behind. The triple-stance trial was 83.3 s on
+seed 1 and 53.9 s on seed 2 (lane 58.1 / 62.9): one bad seed, not a trend. The hold trial was slower on
+both seeds (62.7 / 67.9), and in it he cut 10 breaths short against 5 in the lane (`breaths_cut`), which
+fits "a held recovery pushes his next phrase into the breath where the bot lands its chain" but does not
+prove it. Two seeds cannot carry a Torque decision; his row went back to his lane's own answers because
+nothing was reliably better, and the report says so.
+
+Umbrella check: `--n39=on --boss=king`, `duel` seed 1, gives the same fight as `--duel-stack=on` to the
+tick (51.5 s, 5.2 hp taken, 3208 ticks, same stance block).
+
+## Cycle 6 (00:45-01:30): the last cells, and a hole found late
+
+Final-rows cells (seed 1): `press` not down in 150 s on King (55 % hp left, 9 deaths), Servo (42 %, 8),
+Torque (37 %, 7), Kronk (51 %, 9). But **Krump: down in 99.8 s with 6 deaths** (lane 85.6 s, 5 deaths),
+the brace up once. `hug`: 0 braces on all five; King still down in 139.9 s with 3 deaths (lane 134.6 s,
+2), Torque's hugger takes no damage in either configuration. `kite`: as in the lanes (0 braces; King
+down in 145 s, the others not in 150 s; Kronk 36 % left against the lane's 37 %).
+
+Cause, read in my own rule: `BossDefenceOwn.step` called ANY blow that hit nothing a window Rivet
+earned. A presser Krump's blows miss, and a hugger every boss's blows miss, so the count reset each
+time. n38's clean-miss rule had the condition I dropped: no hit of Rivet's during the live frames.
+Fix written at 01:05 (uncommitted while it is measured): a miss is earned only when Rivet's last
+contact is older than the strike's live frames, and a hit counts toward the brace only from inside
+3.5 m of his body (the King's own shrug distance), so a kiter's shots never armour a boss. Two new
+assertions; the stack's tests pass (28). Measuring `press` and `hug` on all five, then `duel` and
+`humanduel`. If it is not clearly better by 01:30 it is reverted and the committed report stands.
+
+Process slip, found at 01:03: queue 2 (started 22:47, the first unified pass) was never stopped when I
+started queue 3 at 23:34. Both obeyed the same PAUSE file, so from 23:34 to 01:03 there were at times
+two of my fights running at once, against the "one heavy job" rule. The cells in the report's table are
+from queue 3 and from cells run by hand on the final rows; queue 2's own unified cells (`m/u3`) are
+stale-row runs and are not used. Its lane cells (`hug`, `kite`) are used: lane-best does not read my rows.
+
+Result of the late fix (01:07-01:14, `press` on five bosses, `hug` on King and Torque, seed 1): Krump's
+presser fight identical to the tick (99.8 s, 6 deaths, 1 brace); King's hugger still wins (135.4 s, 3
+deaths, 0 braces; before 139.9 s); Torque's hugger still takes 0; the pressed bosses kept 58 % (King,
+before 55), 61 % (Servo, 41), 47 % (Torque, 37), 34 % (Kronk, 51). Not the cause on Krump, not the cause
+for the hugger, mixed on the rest. **Reverted** (it was never committed); the committed rows and table
+stand. Open: why the brace never builds on a hugger, and Krump's gaps against a presser (idle 50 %,
+one gap of 5.2 s).
+
+Close (01:15): `run_unit.mjs --changed` against main, then the report.
+
+Close (01:20): `run_unit.mjs --changed` against main on the final tree: 6748 passed, 3 failed (the three
+known native-DLL tests), 2 skipped. Scenarios (71, flags off, all ok) were run on 163e5cae9; nothing a
+flag-off run reads has changed since. Full lint passed at d40b09238, scoped lint at every commit after.
+One commit of mine (d40b09238) carried two failing tests of my own for ten minutes (the hook does not
+run GUT; fixed in bd2b82b11). Report written from the final-rows cells (`build/unify/m/a` lane-best,
+`build/unify/m/f` unified). Nothing of mine is left running.

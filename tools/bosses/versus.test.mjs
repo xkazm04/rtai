@@ -1,0 +1,25 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { cell, collect, table } from './versus.mjs';
+
+const run = (down, deaths, taken, left = 0) => ({ down_s: down, deaths, taken, hp_left: left, script_errors: 0 });
+
+test('a cell pools its runs: wins, mean time of the won fights, deaths summed, mean hp taken and boss hp left', () => {
+  const c = cell([run(40, 1, 100), run(null, 2, 141, 0.5), run(50, 0, 20)]);
+  assert.deepEqual(c, { wins: '2/3', ttk: 45, deaths: 3, taken: 87, left: 17, errors: 0 });
+});
+
+test('collect pools a label across folders and the table puts label A beside label B', () => {
+  const files = [
+    { label: 'lane', json: { boss: 'king', runs: { duel: [run(60.9, 0, 31.6), run(52.7, 0, 12.8)] } } },
+    { label: 'lane', json: { boss: 'king', runs: { duel: [run(55, 1, 40)] } } },
+    { label: 'uni', json: { boss: 'king', runs: { duel: [run(45, 0, 25.8)], press: [run(null, 9, 1047, 0.85)] } } },
+  ];
+  const all = collect(files);
+  assert.equal(all.king.duel.lane.wins, '3/3');
+  assert.equal(all.king.duel.lane.deaths, 1);
+  const t = table('king', all.king, 'lane', 'uni').split('\n');
+  assert.equal(t.length, 4);
+  assert.equal(t[2], 'duel | 3/3 | 56.2 s | 1 | 28.1 | 1/1 | 45 s | 0 | 25.8');
+  assert.equal(t[3], 'press | - | - | - | - | 0/1 | - (85 % left) | 9 | 1047');
+});

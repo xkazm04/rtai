@@ -59,7 +59,10 @@ static func default_plasma_wide() -> bool:
 ## The launch default: off unless `--duel-kit=on` (or the bare flag), as FlagRegistry.on reads an
 ## experiment.
 static func default_duel() -> bool:
-	return _user_args().has("--duel-kit=on") or _user_args().has("--duel-kit")
+	if _user_args().has("--duel-kit=on") or _user_args().has("--duel-kit"):
+		return true
+	# n39 unify: the duel stack in a boss arena carries the kit, unless it is named off
+	return DuelStack.rivet_side(_user_args()) and not _user_args().has("--duel-kit=off")
 
 
 func length() -> int:
