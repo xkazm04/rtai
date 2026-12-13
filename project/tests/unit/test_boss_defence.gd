@@ -84,7 +84,7 @@ func test_unarmed_guard_and_add_cannot_drop_main_boss() -> void:
 	_guard.step(false, true)
 	_guard.step(true, true)
 	assert_eq(_stance.meet(_arena, _fight, 10.0), 10.0)
-	assert_false(_guard.parry.fresh(4))
+	assert_false(Perfect.parry(_guard.perfect))  # n39: Perfect is the one definition
 	_guard.parry.landed()
 	_guard.step(false, true)
 	_guard.step(true, true)

@@ -15,8 +15,6 @@ enum Beat { NONE, BLOCK, PARRY, PERFECT, READY, WIND, LUNGE, IMPACT, HURT, DEATH
 const FLAG: String = "--rivet-feel"
 const UMBRELLA: String = "--n39"
 const META: StringName = &"rivet_beats"
-## A parry this early in its window is a perfect one (boss_defence.json parry_ticks, every row).
-const PERFECT_TICKS: int = 4
 ## Ticks a beat plays before it ends by itself (READY: the longest he holds the stance).
 const LENGTH: Dictionary[int, int] = {
 	Beat.BLOCK: 12,
@@ -41,6 +39,9 @@ const SWAY_MAX: float = 0.20
 const SWAY_EASE: float = 0.22
 ## The contact's hold inside IMPACT: his weight stays through the blow this long, then eases.
 const IMPACT_HOLD: int = 5
+## The cross-block stays this long even when he swings at once (the answer's wind-up waits
+## behind it): pressing attack on the parry's own tick must not erase the parry.
+const BRACE: Dictionary[int, int] = {Beat.PARRY: 3, Beat.PERFECT: 5}
 
 var beat: Beat = Beat.NONE
 var age: int = 0
@@ -61,6 +62,8 @@ var open_left: int = 0
 var held_frame: int = -1
 var held_cells: int = 0
 var held_flip: bool = false
+## An answer began behind the brace: its wind-up starts when the brace lets go.
+var _wind: bool = false
 
 
 ## The flag: on with `--rivet-feel=on`, or under the umbrella unless `--rivet-feel=off` is given.
@@ -79,6 +82,7 @@ func start(next: Beat, toward: Vector2 = Vector2.ZERO) -> void:
 	beat = next
 	age = 0
 	held_frame = -1
+	_wind = false
 	if toward.length_squared() > 0.0001:
 		dir = toward.limit_length(1.0)
 
@@ -89,6 +93,8 @@ func step() -> void:
 	if beat == Beat.NONE:
 		return
 	age += 1
+	if _wind and not bracing():
+		start(Beat.WIND)
 	if age < LENGTH[beat]:
 		return
 	if open_left > 0 and beat in [Beat.PERFECT, Beat.WIND, Beat.LUNGE]:
@@ -119,7 +125,9 @@ func on_opening(evaded: bool, toward: Vector2) -> void:
 ## swing while the opening is live is an answer (a blade chain's first cut may not be the one that
 ## lands it).
 func on_swing(began: bool, cutting: bool, toward: Vector2) -> void:
-	if began and open_left > 0 and beat not in [Beat.IMPACT, Beat.HURT]:
+	if began and open_left > 0 and bracing():
+		_wind = true
+	elif began and open_left > 0 and beat not in [Beat.IMPACT, Beat.HURT]:
 		start(Beat.WIND, toward)
 	elif cutting and beat == Beat.WIND:
 		start(Beat.LUNGE, toward)
@@ -164,6 +172,11 @@ func on_roll(began: bool) -> void:
 		start(Beat.LAND)
 
 
+## The parry's first ticks: the cross-block is up whatever else he does.
+func bracing() -> bool:
+	return age < BRACE.get(beat, 0)
+
+
 ## READY ends early (he rolled, raised the guard again, walked off, the foe got up).
 func drop_ready() -> void:
 	if beat == Beat.READY:
@@ -172,7 +185,7 @@ func drop_ready() -> void:
 
 ## The guard sheet's row this beat forces (PlayerGuardPose.Phase as int), else `base`.
 func guard_phase(base: int) -> int:
-	if swinging:
+	if swinging and not bracing():
 		return -1  # REST: a swing's cells are his, and a guard row over them could draw him twice
 	if beat in [Beat.BLOCK, Beat.PARRY, Beat.PERFECT]:
 		return 2  # HELD: the cross-block, at once, however late the guard came up

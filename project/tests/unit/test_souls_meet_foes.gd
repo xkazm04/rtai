@@ -124,23 +124,32 @@ func test_any_souls_hit_cuts_the_winchs_cable() -> void:
 		assert_eq(arena.rivet.pos, at, "%s: Rivet is no longer hauled" % form)
 
 
-func test_a_leap_turned_by_the_stance_parry_counts_as_a_perfect_parry() -> void:
+func test_a_leap_parried_in_the_first_ticks_of_the_guard_is_a_perfect_parry_for_the_souls() -> void:
+	# The stance's parry takes a blow before the guard counts a block; the night's one
+	# definition (Perfect, the rivet lane) still sees it, and SoulAnswer asks that.
+	assert_eq(_parried_leaps(2), 1, "the guard came up two ticks before the leap landed")
+	before_each()
+	assert_eq(_parried_leaps(30), 0, "a guard held up early blocks the blow, not perfectly")
+	assert_gt(arena.guard.melee_blocks, 0)
+
+
+## A pouncer's leap met by a guard raised `lead` ticks before contact (--stance on): how many
+## perfect parries SoulAnswer read.
+func _parried_leaps(lead: int) -> int:
 	arena.duel = Duel.make(true, false)
 	DuelParry.arm(arena, arena.guard)
-	var perfect: SoulPerfect = ghosts.answer.perfect
+	var row: NewFoeTable.Row = NewFoeTable.shipped().row(NewFoes.POUNCER)
+	var step_m: float = row.num("leap_mps") * SimClock.TICK_DT
+	var reach: float = row.num("contact_m") + arena.rivet.radius_m + step_m * lead
 	var foe: Fighter = _leaping()
 	var seen: int = 0
-	var timed: int = 0
 	for i: int in 80:
 		now += 1
 		stage.tick = now
-		arena.guard.step(foe.pos.distance_to(arena.rivet.pos) < 2.2, true)
+		arena.guard.step(foe.pos.distance_to(arena.rivet.pos) <= reach, true)
 		arena.step(now)
-		timed += int(perfect.parried(arena.guard))
-		seen += int(perfect.turned(arena))
-	assert_eq(NewFoes.brain_for(arena, foe).phase, NewFoeBrain.P_STAGGER, "the leap was parried")
-	assert_eq(seen, 1, "the stance's own parry is the lane's perfect parry, once")
-	assert_eq(timed, 0, "the guard's block count never saw it")
+		seen += int(ghosts.answer.parried(arena.guard))
+	return seen
 
 
 func test_ohms_fork_holds_a_winch_beside_the_body_he_strikes() -> void:

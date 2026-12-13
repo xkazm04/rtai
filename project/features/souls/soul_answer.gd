@@ -1,15 +1,14 @@
 class_name SoulAnswer
 extends RefCounted
-## n39 ghosts: defence pays the souls. A perfect parry (a round or a blow met inside the first
-## window_ticks of a guard raised after rearm_ticks down) or a perfect dodge (a round or a blow
-## that crosses Rivet inside the roll's invulnerable ticks) is paid once per gap_ticks: every
+## n39 ghosts: defence pays the souls. A perfect parry or a perfect dodge of a round or a blow
+## (Perfect, perfect.json: the one definition, the bosses' too) is paid once per gap_ticks: every
 ## cooling soul comes back refund_ticks sooner and the soul that rode last answers the nearest
 ## attacker with its own short strike (Kerf cuts, Ohm arcs, Dent shoves, Tonnage stamps).
 ## A held or mashed guard never opens the window, and a broken guard coming back does not
 ## either; ghost_n39.json answer; off with the flag.
 
-const PARRY: StringName = SoulPerfect.PARRY
-const DODGE: StringName = SoulPerfect.DODGE
+const PARRY: StringName = &"parry"
+const DODGE: StringName = &"dodge"
 
 var enabled: bool = SoulsN39.on()
 var tuning: SoulsN39 = SoulsN39.shipped()
@@ -27,9 +26,12 @@ var answer_tick: int = -1
 var answer_form: StringName = &""
 var answer_from: Vector2 = Vector2.ZERO
 var answer_to: PackedVector2Array = PackedVector2Array()
-## The lane's one definition of a perfect defence (and whose round or blow a dodge slipped).
-var perfect: SoulPerfect = SoulPerfect.new()
+## The body whose round or blow the dodge slipped (0 = unknown: a parry).
+var from_id: int = 0
 var _strikes: SoulAnswerStrike = SoulAnswerStrike.new()
+## The guard's perfect parries seen so far (PerfectTiming.landed).
+var _blocks: int = 0
+var _roll_paid: bool = false
 var _gap: int = 0
 
 
@@ -40,11 +42,53 @@ func step(ghosts: GhostPilot) -> void:
 		return
 	_gap = maxi(0, _gap - 1)
 	var arena: CombatArena = ghosts.deploy.dump.stage_now.arena
-	var kind: StringName = perfect.kind(ghosts)  # the ONE definition of a perfect defence
-	perfect_parries += int(kind == PARRY)
-	perfect_dodges += int(kind == DODGE)
+	from_id = 0
+	var kind: StringName = &""
+	if parried(ghosts.deploy.dump.stage_now.pilot.guard):
+		perfect_parries += 1
+		kind = PARRY
+	elif dodged(arena, Perfect.dodge(ghosts.deploy.dump.stage_now.pilot.motion)):
+		perfect_dodges += 1
+		kind = DODGE
 	if kind != &"" and _gap == 0 and arena.rivet.alive():
 		pay(ghosts, kind)
+
+
+## True on the tick a block or deflect is seen that landed inside a fresh raise's window.
+func parried(guard: PlayerGuard) -> bool:
+	if guard == null:
+		return false
+	var seen: int = guard.perfect.asked().landed  # n39 rivet: Perfect is the one definition
+	var perfect: bool = seen > _blocks
+	_blocks = seen
+	from_id = guard.perfect.foe_id if perfect else from_id
+	return perfect
+
+
+## True once per roll when a hostile round or a landing blow crosses Rivet's invulnerable body.
+func dodged(arena: CombatArena, invulnerable: bool) -> bool:
+	if not invulnerable:
+		_roll_paid = false
+		return false
+	if _roll_paid:
+		return false
+	var r: Fighter = arena.rivet
+	for s: Shot in arena.shots:
+		if s.from_rivet:
+			continue
+		var before: Vector2 = s.pos - s.vel * SimClock.TICK_DT
+		var near: Vector2 = Geometry2D.get_closest_point_to_segment(r.pos, before, s.pos)
+		if near.distance_to(r.pos) <= r.radius_m + tuning.answer_graze_m:
+			from_id = s.shooter_id
+			_roll_paid = true
+			return true
+	for h: Fighter in arena.hostiles:
+		var close: bool = h.pos.distance_to(r.pos) <= tuning.answer_blow_m
+		if h.alive() and h.swing_left == 1 and close:
+			from_id = h.id
+			_roll_paid = true
+			return true
+	return false
 
 
 ## Pays one perfect defence: the refund, then the riding soul's answer (starts the gap).
@@ -64,7 +108,7 @@ func pay(ghosts: GhostPilot, kind: StringName) -> void:
 			@warning_ignore("return_value_discarded")
 			cooldowns.erase(id)
 	var form: StringName = riding(ghosts)
-	var foe: Fighter = _strikes.attacker(ghosts, perfect.from_id, tuning.answer_reach_m)
+	var foe: Fighter = _strikes.attacker(ghosts, from_id, tuning.answer_reach_m)
 	if form == &"" or foe == null:
 		return
 	answers += 1
@@ -95,6 +139,7 @@ func write_state(ghosts: GhostPilot, out: StreamPeerBuffer) -> void:
 		return
 	out.put_utf8_string("soul_answer")
 	out.put_32(_gap)
-	perfect.write_state(out)
+	out.put_32(_blocks)
+	out.put_8(int(_roll_paid))
 	ghosts.deploy.dump.kerf.chain.write_state(out)
 	ghosts.deploy.dump.dread.write_state(out)

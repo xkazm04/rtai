@@ -53,9 +53,9 @@ func _guard(held: bool, ticks: int, block_on: int = -1) -> int:
 	var perfect: int = 0
 	for i: int in ticks:
 		guard.step(held, true)
-		perfect += int(answer.perfect.parried(guard))
+		perfect += int(answer.parried(guard))
 		if i == block_on:
-			guard.deflects += 1
+			guard.strain(0.0, true)  # a turned contact (n39 rivet: Perfect counts it)
 	return perfect
 
 
@@ -98,12 +98,12 @@ func test_a_round_through_the_rolling_body_is_one_perfect_dodge_per_roll() -> vo
 	s.vel = Vector2.LEFT * 30.0
 	s.pos = Vector2(0.2, 0.1)
 	arena.shots.append(s)
-	assert_false(answer.perfect.dodged(arena, false), "no roll, no dodge")
-	assert_true(answer.perfect.dodged(arena, true))
-	assert_eq(answer.perfect.from_id, cop.id, "the shooter is the one to answer")
-	assert_false(answer.perfect.dodged(arena, true), "one per roll")
-	assert_false(answer.perfect.dodged(arena, false))
-	assert_true(answer.perfect.dodged(arena, true), "the next roll can pay again")
+	assert_false(answer.dodged(arena, false), "no roll, no dodge")
+	assert_true(answer.dodged(arena, true))
+	assert_eq(answer.from_id, cop.id, "the shooter is the one to answer")
+	assert_false(answer.dodged(arena, true), "one per roll")
+	assert_false(answer.dodged(arena, false))
+	assert_true(answer.dodged(arena, true), "the next roll can pay again")
 
 
 func test_a_round_that_misses_wide_or_is_rivets_own_is_no_dodge() -> void:
@@ -117,14 +117,14 @@ func test_a_round_that_misses_wide_or_is_rivets_own_is_no_dodge() -> void:
 	own.pos = Vector2(0.1, 0.0)
 	arena.shots.append(wide)
 	arena.shots.append(own)
-	assert_false(answer.perfect.dodged(arena, true))
+	assert_false(answer.dodged(arena, true))
 
 
 func test_a_landing_blow_slipped_in_the_roll_is_a_perfect_dodge() -> void:
 	var thug: Fighter = _spawn(Vector2(1.2, 0))
 	thug.swing_left = 1
-	assert_true(answer.perfect.dodged(arena, true))
-	assert_eq(answer.perfect.from_id, thug.id)
+	assert_true(answer.dodged(arena, true))
+	assert_eq(answer.from_id, thug.id)
 
 
 func test_a_broken_guard_coming_back_does_not_open_the_window() -> void:
@@ -135,9 +135,9 @@ func test_a_broken_guard_coming_back_does_not_open_the_window() -> void:
 	var raised: int = 0
 	for _i: int in 900:
 		guard.step(true, true)
-		perfect += int(answer.perfect.parried(guard))
+		perfect += int(answer.parried(guard))
 		if guard.up():
 			raised += 1
-			guard.deflects += 1
+			guard.strain(0.0, true)  # a turned contact (n39 rivet: Perfect counts it)
 	assert_gt(raised, 0, "the held guard came back by itself")
 	assert_eq(perfect, 0, "holding the button through a break is not a parry")

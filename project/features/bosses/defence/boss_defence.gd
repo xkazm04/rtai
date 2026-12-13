@@ -85,8 +85,7 @@ func follow_up(swung: bool, aimed: bool) -> bool:
 
 
 func watch(motion: PlayerMotion) -> void:
-	var tick: int = roundi(motion.roll_progress() * motion.roll_ticks) - 1
-	_roll_age = tick - motion.iframe_from if tick <= motion.iframe_to else -1
+	_roll_age = motion.iframe_age()  # n39 rivet: Perfect is the one definition (perfect.json)
 
 
 ## BossBlow calls only on the first frame a live attack touches an invulnerable body.
@@ -94,7 +93,7 @@ func evaded(f: BossFight) -> void:
 	if _roll_age < 0 or f.brain.finish.active():
 		return
 	lower(f)
-	if _roll_age < row.dodge_ticks:
+	if Perfect.timed(Perfect.DODGE, _roll_age):
 		perfect_dodges += 1
 		@warning_ignore("return_value_discarded")
 		_earn(f, true)
@@ -103,7 +102,7 @@ func evaded(f: BossFight) -> void:
 ## A normal parry still costs the boss stance and lowers his guard.
 func parried(f: BossFight, timing: ParryTiming) -> bool:
 	lower(f)
-	if timing == null or not timing.fresh(row.parry_ticks):
+	if timing == null or not Perfect.parry(timing.perfect.asked()):
 		return false
 	perfect_parries += 1
 	return _earn(f, false)
