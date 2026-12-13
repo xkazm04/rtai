@@ -8,8 +8,8 @@
       ],
       "chip_reach_m": 2.8,
       "chip_size_k": 1,
-      "chip_stay_ticks": 1200,
-      "chips": 5,
+      "chip_stay_ticks": 600,
+      "chips": 4,
       "cue_delay_ticks": [
         0
       ],
@@ -62,14 +62,50 @@
       "stop_gap_ticks": 0,
       "stop_ticks": 0
     },
+    "boss_down": {
+      "base_cues": [
+        "melee_claw",
+        "rivet_kill"
+      ],
+      "chip_reach_m": 3.6,
+      "chip_size_k": 1.3,
+      "chip_stay_ticks": 3600,
+      "chips": 14,
+      "cue_delay_ticks": [
+        0,
+        1
+      ],
+      "cues": [
+        "impact_riposte",
+        "impact_riposte_punch"
+      ],
+      "doc": "The blow that DEFEATS a boss (his body's last hp): the heaviest contact of the fight gets the longest hold the table allows. The frame holds 12 ticks on a flare on his chest, sparks burst all round him, a whole ring leaves his feet, focus lines ring the pair, and his plating lands round him and stays a minute. Once a fight. Round 2: on film the final blow of a 75 s Torque duel was answered like any claw kill on a street robot (a 0.75 m flare).",
+      "far_m": 0,
+      "feel_class": "riposte",
+      "flash_m": 1.9,
+      "flash_ticks": 10,
+      "id": "boss_down",
+      "lift_m": 0.9,
+      "lines": 14,
+      "lines_ticks": 6,
+      "ring_arc_deg": 360,
+      "ring_m": 3.4,
+      "ring_ticks": 16,
+      "spark_cone_deg": 350,
+      "spark_reach_m": 4.6,
+      "spark_ticks": 28,
+      "sparks": 40,
+      "stop_gap_ticks": 0,
+      "stop_ticks": 12
+    },
     "break_boss": {
       "base_cues": [
         "stance_break"
       ],
       "chip_reach_m": 2.6,
       "chip_size_k": 1,
-      "chip_stay_ticks": 1200,
-      "chips": 7,
+      "chip_stay_ticks": 700,
+      "chips": 5,
       "cue_delay_ticks": [
         0
       ],
@@ -275,10 +311,10 @@
       "base_cues": [
         "stance_parry"
       ],
-      "chip_reach_m": 2.2,
+      "chip_reach_m": 0,
       "chip_size_k": 1,
-      "chip_stay_ticks": 900,
-      "chips": 5,
+      "chip_stay_ticks": 0,
+      "chips": 0,
       "cue_delay_ticks": [
         0,
         1
@@ -287,7 +323,7 @@
         "impact_perfect_ring",
         "impact_perfect_thud"
       ],
-      "doc": "A PERFECT parry (BossDefence earned: the guard met the blow in its first ticks): the contact frame is held on a long clash flare across the blow, a wide spray of sparks goes out toward the attacker, a double ring leaves the contact, focus lines ring the pair for the held frame and the camera is pushed along the repel. The answer is at the blades, not above the head.",
+      "doc": "A PERFECT parry (BossDefence earned: the guard met the blow in its first ticks): the contact frame is held on a long clash flare across the blow, a wide spray of sparks goes out toward the attacker, a double ring leaves the contact, focus lines ring the pair for the held frame and the camera is pushed along the repel. The answer is at the blades, not above the head. No plating (round 2): blades met, nothing was struck off; over a 75 s duel the parries alone had strewn the floor with forty plates.",
       "far_m": 0,
       "feel_class": "parry_perfect",
       "flash_m": 1.7,
@@ -346,7 +382,7 @@
       ],
       "chip_reach_m": 3.4,
       "chip_size_k": 1,
-      "chip_stay_ticks": 1500,
+      "chip_stay_ticks": 900,
       "chips": 11,
       "cue_delay_ticks": [
         0,

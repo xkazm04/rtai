@@ -20,7 +20,7 @@ var wrecks: WreckBeats
 ## The canvas's px per metre.
 var px: float = 48.0
 var bursts: Array[ClashBurst] = []
-## The plating on the ground: its own canvas item, redrawn only while a chip flies or fades.
+## The plating on the ground: its own item under the bodies, redrawn only while a chip moves.
 var ground: Node2D = Node2D.new()
 ## Evidence: contacts answered since the mount, by kind.
 var answered: Dictionary[StringName, int] = {}
@@ -75,7 +75,7 @@ static func attach(host: Node, p_arena: CombatArena, p_px: float) -> ImpactFx:
 	@warning_ignore("return_value_discarded")
 	fx.wrecks.beat.connect(fx._on_wreck)
 	fx.ground.use_parent_material = true
-	fx.ground.show_behind_parent = true
+	ClashArt.under_bodies(fx.ground)
 	@warning_ignore("return_value_discarded")
 	fx.ground.draw.connect(fx._draw_ground)
 	fx.add_child(fx.ground)

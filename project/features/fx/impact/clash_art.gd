@@ -26,6 +26,13 @@ static func draw(ci: CanvasItem, b: ClashBurst, px: float, tick: int) -> void:
 		_flare(ci, b, px, float(age) / b.row.flash_ticks)
 
 
+## Resting plating lies on the street: over the bodies' cast shadows, under every body (on film
+## the pieces of a long duel were drawn on top of the boss and of Rivet as they walked over them).
+static func under_bodies(ground: Node2D) -> void:
+	ground.z_as_relative = false
+	ground.z_index = RenderLayers.z(&"actors") - 1 + RigDepthSort.ground_dz()
+
+
 ## One flat shape of three or four corners (no triangulation, no antialiasing: a frame can hold
 ## hundreds; draw_colored_polygon and an antialiased polyline cost 5 ms for 28 bursts).
 static func shape(ci: CanvasItem, pts: PackedVector2Array, col: Color) -> void:

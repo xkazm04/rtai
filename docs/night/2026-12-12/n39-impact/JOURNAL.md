@@ -360,3 +360,26 @@ finishers and needs no boss code. View only; the held frame is `SimClock.hold`.
   claw's own knock, to a cooldown of 6 or more and to a priority that cannot steal a voice from a hit.
 - The answer on a big boss sat at his feet when it came from a spray (`v.pos`): now his chest.
 - The shield robot's dropped plates at 2x read as grey paper at 64 px/m: 1.6x.
+
+## Cycle 15 (03:46-04:10): the blow that defeats a boss, and the plating over the bodies
+
+- Went looking for the next worst thing and ran a whole Torque duel under `--n39=on` (duel bot, 7000 ticks:
+  17 perfect parries, 11 answers, 2 stance breaks, defeated at tick 4713). Two things on the film:
+  1. **The final blow of a 75 s boss fight was answered like any claw kill on a street robot**: a 0.75 m flare,
+     an arc ring, a fan of sparks (`robot_kill_blade`: a boss counts as a robot).
+  2. **The floor was strewn with about forty grey plates, and they were drawn ON the bodies** as Torque and
+     Rivet walked over them (the ground node sat behind my layer, not behind the actors).
+- Built `boss_down`: the blow that takes a boss's last hp holds 12 ticks (the longest in the table) on a
+  1.9 m flare on his chest, 40 sparks all round, a whole ring, 14 focus lines, 14 plates that lie a minute,
+  the two counter cues. Refilmed (tick 4713): the frame stops on the blow, then he slumps steaming among his
+  own plating.
+- The plating: the ground node now sits where the other floor marks sit (`RenderLayers.z(actors) - 1 +
+  RigDepthSort.ground_dz()`, as the shock arcs' floor and the rocket blasts do): over the bodies' cast
+  shadows, under every body. And less of it: a perfect parry sheds none (blades met, nothing was struck
+  off), the answer 4 for 10 s, the break 5.
+- The perfect roll under the stack: the dodge bot earns none in 1800 ticks on Torque or Krump (unify's bots
+  do not roll into a blow any more). `slip` there is unit-tested only.
+- At the street's 32 px/m (the foes lab at zoom 32): a claw hit on a winch reads: a thin flare on its far
+  side, a fan with amber heads up and away from Rivet, the body's own flash. Small, clear of him. Left.
+- A rocket hitting a kiosk in the real wave 3: the pieces lie round it afterwards; at 32 px/m they were 10 px:
+  rubble size 1.4 -> 1.8.

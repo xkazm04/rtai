@@ -104,3 +104,31 @@ func test_the_blow_that_takes_rivet_s_last_hp_is_his_heaviest_answer() -> void:
 	assert_gt(row.sparks, fx.table.rows[HitSpray.RIVET_HARD].sparks)
 	assert_gt(row.chips, fx.table.rows[HitSpray.RIVET_HARD].chips)
 	assert_true(row.cues.is_empty(), "the game's own death cue speaks")
+
+
+func test_the_blow_that_defeats_a_boss_is_the_heaviest_contact_of_all() -> void:
+	var arena: CombatArena = _arena()
+	var clock: SimClock = SimClock.new()
+	var fx: ImpactFx = _fx(arena, clock)
+	var boss: Fighter = arena.spawn_guard(arena.rivet.pos + Vector2(2.0, 0.0))
+	boss.kind = Fighter.Kind.BOSS
+	boss.radius_m = 1.5
+	arena.hit_dir = Vector2.RIGHT
+	arena.tick = 80
+	boss.hp = 0.0
+	arena.damaged.emit(boss, 2.0, &"claw", boss.pos, 1.0)
+	var row: ImpactTable.Row = fx.table.rows[HitSpray.BOSS_DOWN]
+	assert_eq(fx.answered[HitSpray.BOSS_DOWN], 1)
+	assert_false(fx.answered.has(HitSpray.KILL_BLADE), "not a street robot's kill")
+	assert_almost_eq(clock.held(), row.stop_ticks * SimClock.TICK_DT, 1e-6)
+	for id: StringName in fx.table.rows:
+		assert_lte(fx.table.rows[id].stop_ticks, row.stop_ticks, "%s holds longer" % id)
+	assert_lt(fx.bursts[0].ground.y, boss.pos.y, "on his chest, not at his feet")
+
+
+func test_resting_plating_lies_under_the_bodies() -> void:
+	var arena: CombatArena = _arena()
+	var fx: ImpactFx = _fx(arena, SimClock.new())
+	assert_false(fx.ground.z_as_relative)
+	assert_lt(fx.ground.z_index, RenderLayers.z(&"actors"))
+	assert_eq(fx.table.rows[ClashWatch.PERFECT].chips, 0, "a parry strikes no plating off")

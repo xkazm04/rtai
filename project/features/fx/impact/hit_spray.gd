@@ -18,6 +18,8 @@ const RIVET: StringName = &"rivet_hit"
 const RIVET_HARD: StringName = &"rivet_hit_hard"
 ## The blow that takes his last hp.
 const RIVET_DOWN: StringName = &"rivet_down"
+## The blow that defeats a boss: the heaviest contact of a fight.
+const BOSS_DOWN: StringName = &"boss_down"
 ## A soul's strike (Tonnage's stomp and ram, a deploy, Dent's blast) or any blast (a rocket, a
 ## mini nuke): the strike draws its own frame (the soul's teal cracks and shock ring, the
 ## rocket's ink burst and slabs), so the struck robot only throws sparks and plating.
@@ -110,6 +112,8 @@ func _on_damaged(v: Fighter, amount: float, weapon: StringName, _at: Vector2, k:
 	if not (mine or robot(v)):
 		return
 	var kind: StringName = tier(weapon, k) if v.alive() else kill_of(weapon)
+	var boss: bool = v.kind == Fighter.Kind.BOSS
+	kind = BOSS_DOWN if boss and not v.alive() else kind
 	if mine:
 		kind = RIVET_HARD if amount >= HARD_SHARE * v.max_hp else RIVET
 		kind = kind if v.alive() else RIVET_DOWN
@@ -121,7 +125,7 @@ func _on_damaged(v: Fighter, amount: float, weapon: StringName, _at: Vector2, k:
 	if dir == Vector2.ZERO:
 		dir = arena.rivet.pos.direction_to(v.pos) if not mine else -v.facing
 	var drawn: Vector3 = Vector3.ZERO if mine else body.locate(v, arena.rivet.pos)
-	var at: Vector2 = v.pos
+	var at: Vector2 = ClashKind.chest(v) if boss else v.pos
 	if drawn.z > 0.0:  # the chest of the card on screen: the row's lift is already in it
 		at = Vector2(drawn.x, drawn.y + row.lift_m)
 	struck = null if mine else v
