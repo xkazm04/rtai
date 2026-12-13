@@ -18,6 +18,14 @@ uniform float verm_gate = 0.31;   // palette.json gates (PaletteTokens.classify)
 uniform float teal_gate = 0.26;
 uniform float blue_gate = 0.08;
 #include "res://assets/shaders/page_age.gdshaderinc"
+// n39 gfx round 2 (--look-n39): inside a light printed on the ground (ground_light.gdshaderinc, the rows and the
+// world lock StreetWear writes here too) the grade lifts by `light_relief`: a lamp pool is the day page showing
+// through the dusk, on the pavement and on the bodies standing in it, which keep their full ink. light_n 0 = as before.
+#include "res://assets/shaders/ground_light.gdshaderinc"
+uniform vec2 inv_x = vec2(1.0, 0.0);
+uniform vec2 inv_y = vec2(0.0, 1.0);
+uniform vec2 world_px = vec2(0.0);
+uniform float light_relief = 0.85;
 
 void fragment() {
 	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
@@ -29,5 +37,9 @@ void fragment() {
 	float blue = (c.b - max(c.r, c.g)) / blue_gate;
 	float accent = smoothstep(0.6, 1.0, max(max(verm, teal), blue));
 	f = mix(f, 1.0, accent * accent_keep);
+	if (light_n > 0) {
+		vec2 fw = FRAGCOORD.xy + world_px;
+		f = mix(f, 1.0, light_cover((inv_x * fw.x + inv_y * fw.y) / 32.0, light_hatch(fw)) * light_relief);
+	}
 	COLOR = vec4(c * min(f, 1.0), 1.0);
 }

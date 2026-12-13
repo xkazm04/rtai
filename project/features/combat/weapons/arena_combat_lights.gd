@@ -28,6 +28,7 @@ var refused: int = 0
 var _seen: Dictionary[int, bool] = {}
 var _blast_tick: int = -1
 var _last_tick: int = -1
+var _rivet_tick: int = -1
 
 
 static func make(p_arena: CombatArena, p_lights: LightLayer) -> ArenaCombatLights:
@@ -39,6 +40,7 @@ static func make(p_arena: CombatArena, p_lights: LightLayer) -> ArenaCombatLight
 		flash["color"] = EnemyRoundLook.MUZZLE
 		flash["alt_color"] = EnemyRoundLook.MUZZLE
 		p_lights.kinds[ENEMY_MUZZLE] = flash
+		RivetMuzzlePool.install(p_lights.kinds)  # n39 gfx: Rivet's own pool under --look-n39
 	c.read(TABLE)
 	return c
 
@@ -58,6 +60,8 @@ static func attach(
 	var c: ArenaCombatLights = make(p_arena, p_lights)
 	c.reduced_motion = rig != null and rig.reduced_motion
 	parent.add_child(c)
+	@warning_ignore("return_value_discarded")
+	ClashGroundLight.attach(c)  # n39 gfx: an earned contact lights the floor under --look-n39
 
 
 ## combat_lights from the lights table (absent = off).
@@ -92,8 +96,17 @@ func step(tick: int) -> void:
 		var id: int = s.get_instance_id()
 		live[id] = true
 		if not _seen.has(id) and muzzle:
-			var kind: StringName = &"muzzle_flash" if s.from_rivet else ENEMY_MUZZLE
-			_light(kind, s.pos * SimConst.PX_PER_M, s.vel.angle(), tick)
+			var kind: StringName = (
+				RivetMuzzlePool.kind_of(lights.kinds) if s.from_rivet else ENEMY_MUZZLE
+			)
+			if s.from_rivet:
+				_rivet_tick = tick
+			elif RivetMuzzlePool.yields(tick, _rivet_tick):  # n39 gfx: the light is the player's
+				continue
+			var at: Vector2 = (
+				RivetMuzzlePool.origin(s.pos, s.vel) if kind == RivetMuzzlePool.KIND else s.pos
+			)
+			_light(kind, at * SimConst.PX_PER_M, s.vel.angle(), tick)
 	_seen = live
 	var areas: FightAreas = arena.areas
 	if areas == null:

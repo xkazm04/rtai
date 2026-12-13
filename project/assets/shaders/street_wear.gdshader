@@ -23,16 +23,21 @@ uniform float rain = 0.0;        // 1 while it rains: drop rings on the street, 
 uniform float band_lo = 0.52;    // the charcoal's print density band (dens(): street 0.71-0.86, arena floor 0.6-0.72)
 uniform float band_hi = 0.93;
 uniform float flat_m = 0.22;     // the flatness taps' reach in metres
-uniform vec3 warm = vec3(1.035, 1.0, 0.945); // the poster's warm charcoal (82,75,67) against the game's (78,69,70)
+// the road's own tint. Round 1 warmed it toward the poster's charcoal (82,75,67); measured under --n39=on that moved the
+// ground INTO the fighters' hue (Rivet and the three new machines are orange-brown to olive: CIELAB distance to the
+// road fell 8-17 %). A slightly cool charcoal is the complement of every warm body on it: +15-22 % against the base.
+uniform vec3 road_tint = vec3(0.97, 1.0, 1.05);
 uniform float crack_k = 0.72;
 uniform float patch_k = 0.75;
 uniform float tyre_k = 0.7;
 uniform float oil_k = 0.6;
 uniform float puddle_k = 0.7;
+uniform float puddle_day = 0.0;  // the share of a puddle drawn under a dry sky (0 = none)
 uniform float grit_k = 0.4;
 uniform float grime_k = 0.85;      // dirt along the ink lines on the paper (0 = the clean pavement)
-uniform float grime_amt = 1.0;     // its share at this zoom (StreetWear.grime_at: 0 at 32 px/m, 1 from 46 px/m): the
-                                   // whole paper branch, eight taps a pixel, is skipped at 0
+uniform float grime_amt = 1.0;     // its share at this zoom (StreetWear.grime_at: about 0.6 at 32 px/m, 1 from 44 px/m);
+                                   // the eight taps a pixel are skipped at 0
+uniform vec3 wet_paper = vec3(0.86, 0.87, 0.9); // wet paper's multiply at wet = 1
 uniform float paper_hi = 0.2;      // print density below which a pixel is paper (the pavement reads 0.05-0.07)
 uniform float grime_near_m = 0.06; // the near ring's reach in metres
 uniform float grime_far = 3.4;     // the far ring's reach, x the near one (diagonal)
@@ -40,6 +45,20 @@ uniform float grime_cut = 0.46;    // the blotch lattice threshold: lower = more
 uniform vec3 grime_tone = vec3(0.77, 0.74, 0.7); // the dirt's multiply: a neutral grey-brown, never a red
 uniform vec3 paper_tone = vec3(0.949, 0.910, 0.835);
 uniform vec3 ink_tone = vec3(0.090, 0.075, 0.106);
+
+// round 2: the light model's lights, printed into the ground under the actors (ground_light.gdshaderinc)
+#include "res://assets/shaders/ground_light.gdshaderinc"
+
+// rain: the wake of the car the player drives (features/city/view/car_wake.gd): its two rear tyres' recent track as
+// points (x m, y m, fade 1..0, 0), newest last. The tyres push the water aside: two dry-brushed pale lines that fade.
+uniform int wake_n = 0;
+uniform vec4 wake_l[12];
+uniform vec4 wake_r[12];
+uniform float wake_w = 0.1;      // a track's half-width in metres
+uniform float wake_k = 0.55;
+uniform float glint_rows = 4.0;  // rows of light glints per metre on wet ground
+uniform float glint_cut = 0.6;   // the lattice threshold: lower = more of each row is a dash
+uniform float glint_k = 1.0;
 
 float vnoise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
@@ -76,7 +95,7 @@ float crack(vec2 m, vec2 dir, float seed, float px) {
 	return ln * smoothstep(0.56, 0.62, vnoise(q * 1.3 + seed * 3.1 + floor(x) * 7.3));
 }
 
-// a repair patch: 0 outside; x = fill, y = outline. One candidate per 8 m cell.
+// a repair patch: 0 outside; x = fill, y = seam. One candidate per 8 m cell.
 vec2 patch(vec2 m, float px) {
 	vec2 cell = floor(m / 8.0);
 	if (cellv(cell, 1.0) < 0.6) {
@@ -88,7 +107,11 @@ vec2 patch(vec2 m, float px) {
 	vec2 dq = abs(f - ctr) - half;
 	float sd = max(dq.x, dq.y) + 0.06 * (vnoise(m * 2.6 + cell) - 0.5);
 	float fill = 1.0 - smoothstep(-px, px, sd);
-	float line = (1.0 - smoothstep(1.2 * px, 2.4 * px, abs(sd))) * step(0.22, vnoise(m * 1.7 + cell * 3.0));
+	// the tar seam is inked on the two sides away from the light (right and bottom) with a wandering pressure: a slab
+	// set into the road. A closed dashed rectangle read as a painted marking, or a zone on an arena floor.
+	vec2 e = f - ctr;
+	float shade = dq.x > dq.y ? step(0.0, e.x) : step(0.0, e.y);
+	float line = (1.0 - smoothstep(1.2 * px, 2.4 * px, abs(sd))) * shade * (0.35 + 0.65 * smoothstep(0.2, 0.5, vnoise(m * 1.7 + cell * 3.0)));
 	return vec2(fill, line);
 }
 
@@ -114,37 +137,92 @@ float tyre(vec2 m) {
 	return track * tread * skip * fade;
 }
 
+// the faded distance mask of one tyre track (wake_l or wake_r is copied in by the caller's index) at m
+float track_seg(vec2 m, vec4 a, vec4 b, float px) {
+	vec2 ab = b.xy - a.xy;
+	float t = clamp(dot(m - a.xy, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0);
+	float sd = length(m - a.xy - ab * t);
+	return (1.0 - smoothstep(wake_w, wake_w + 1.5 * px, sd)) * mix(a.z, b.z, t);
+}
+
+float wake(vec2 m, float px) {
+	float w = 0.0;
+	for (int i = 0; i + 1 < wake_n; i++) {
+		w = max(w, max(track_seg(m, wake_l[i], wake_l[i + 1], px), track_seg(m, wake_r[i], wake_r[i + 1], px)));
+	}
+	return w;
+}
+
+// every live light's bands over ground colour o at fragment fw (FRAGCOORD + world_px). An accent on the ground
+// (a blood pool, a vermilion cue, a teal soul) keeps its own ink: light never turns red into pink.
+// On wet ground (sheen > 0: the rain's road, a puddle) the strongest light also breaks into short flat dashes of its
+// own ink in world-anchored rows: the reflection as a printed shape, not a gloss.
+vec3 lit(vec3 o, vec2 fw, float sheen) {
+	float keep = 1.0 - smoothstep(0.26, 0.36, max(o.r, max(o.g, o.b)) - min(o.r, min(o.g, o.b)));
+	if (keep <= 0.0) {
+		return o;
+	}
+	vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
+	float hatch = light_hatch(fw);
+	float top = 0.0;
+	vec3 top_ink = paper_tone;
+	for (int i = 0; i < light_n; i++) {
+		float band = light_band(i, m, hatch);
+		if (band <= 0.0) {
+			continue;
+		}
+		vec4 cc = light_c[i];
+		vec3 alt = vec3(floor(cc.w / 65536.0), mod(floor(cc.w / 256.0), 256.0), mod(cc.w, 256.0)) / 255.0;
+		vec3 ink = mix(cc.rgb, alt, light_b[i].w * step(band, 1.0));
+		float share = light_share(i, band);
+		o = mix(o, ink, share * keep);
+		if (share > top) {
+			top = share;
+			top_ink = ink;
+		}
+	}
+	if (sheen > 0.0 && top > 0.0) {
+		float row = floor(m.y * glint_rows);
+		float dash = step(glint_cut, vnoise(vec2(m.x * 1.1 + row * 0.37, row * 5.7)))
+			* (1.0 - smoothstep(0.1, 0.2, abs(fract(m.y * glint_rows) - 0.5)));
+		o = mix(o, top_ink, dash * sqrt(top) * sheen * glint_k * keep);
+	}
+	return o;
+}
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec3 c = texture(screen_tex, uv).rgb;
 	float b0 = band(c) * amount;
 	float d0 = dens(c);
-	if (d0 < paper_hi && grime_k * grime_amt > 0.0) {
-		// the pavement: dirt gathers along what is drawn on the paper (tile joints, cracks, the foot of a prop or a
-		// wall). A ring of near taps and a ring of far taps ask "is ink within reach?"; where it is, a blotchy
-		// world-anchored lattice lays a neutral grey-brown wash, heaviest right at the line.
-		vec2 r = SCREEN_PIXEL_SIZE * grime_near_m * px_per_m;
-		float near = max(max(inkd(texture(screen_tex, uv + vec2(r.x, 0.0)).rgb), inkd(texture(screen_tex, uv - vec2(r.x, 0.0)).rgb)),
-			max(inkd(texture(screen_tex, uv + vec2(0.0, r.y)).rgb), inkd(texture(screen_tex, uv - vec2(0.0, r.y)).rgb)));
-		vec2 q = r * grime_far;
-		float far = max(max(inkd(texture(screen_tex, uv + q).rgb), inkd(texture(screen_tex, uv - q).rgb)),
-			max(inkd(texture(screen_tex, uv + vec2(q.x, -q.y)).rgb), inkd(texture(screen_tex, uv + vec2(-q.x, q.y)).rgb)));
-		float e_near = smoothstep(0.24, 0.5, near);
-		float edge = max(e_near, smoothstep(0.24, 0.5, far));
-		vec3 o = c;
-		if (edge > 0.0) {
-			vec2 fw = FRAGCOORD.xy + world_px;
-			vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
-			float n = vnoise(m * 1.9 + 13.0) * 0.6 + vnoise(m * 6.5 + 4.0) * 0.4;
-			// hard-edged blots: the lattice passes its threshold easily at the line, hardly a hand's width away
-			float blot = smoothstep(grime_cut, grime_cut + 0.04, n - 0.2 * (1.0 - e_near));
-			float dirt = edge * blot * (1.0 - smoothstep(paper_hi - 0.06, paper_hi, d0));
-			o = mix(c, c * grime_tone, dirt * grime_k * grime_amt * amount);
+	vec3 o = c;
+	float sheen = 0.0; // how wet this ground pixel is, 0..1: a light on it breaks into glints (lit())
+	if (d0 < paper_hi) {
+		if (grime_k * grime_amt > 0.0) {
+			// the pavement: dirt gathers along what is drawn on the paper (tile joints, cracks, the foot of a prop or a
+			// wall). A ring of near taps and a ring of far taps ask "is ink within reach?"; where it is, a blotchy
+			// world-anchored lattice lays a neutral grey-brown wash, heaviest right at the line.
+			vec2 r = SCREEN_PIXEL_SIZE * grime_near_m * px_per_m;
+			float near = max(max(inkd(texture(screen_tex, uv + vec2(r.x, 0.0)).rgb), inkd(texture(screen_tex, uv - vec2(r.x, 0.0)).rgb)),
+				max(inkd(texture(screen_tex, uv + vec2(0.0, r.y)).rgb), inkd(texture(screen_tex, uv - vec2(0.0, r.y)).rgb)));
+			vec2 q = r * grime_far;
+			float far = max(max(inkd(texture(screen_tex, uv + q).rgb), inkd(texture(screen_tex, uv - q).rgb)),
+				max(inkd(texture(screen_tex, uv + vec2(q.x, -q.y)).rgb), inkd(texture(screen_tex, uv + vec2(-q.x, q.y)).rgb)));
+			float e_near = smoothstep(0.24, 0.5, near);
+			float edge = max(e_near, smoothstep(0.24, 0.5, far));
+			if (edge > 0.0) {
+				vec2 fw = FRAGCOORD.xy + world_px;
+				vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
+				float n = vnoise(m * 1.9 + 13.0) * 0.6 + vnoise(m * 6.5 + 4.0) * 0.4;
+				// hard-edged blots: the lattice passes its threshold easily at the line, hardly a hand's width away
+				float blot = smoothstep(grime_cut, grime_cut + 0.04, n - 0.2 * (1.0 - e_near));
+				float dirt = edge * blot * (1.0 - smoothstep(paper_hi - 0.06, paper_hi, d0));
+				o = mix(c, c * grime_tone, dirt * grime_k * grime_amt * amount);
+			}
 		}
-		COLOR = vec4(o, 1.0);
-	} else if (b0 <= 0.0) {
-		COLOR = vec4(c, 1.0);
-	} else {
+		// rain: wet paper prints a shade darker and cooler (the pavement, the kerb, a roof), so the page reads soaked
+		o *= mix(vec3(1.0), wet_paper, wet);
+	} else if (b0 > 0.0) {
 		// flatness: the four neighbours flat_m away are charcoal too (else this is a line, a prop or an edge)
 		vec2 r = SCREEN_PIXEL_SIZE * flat_m * px_per_m;
 		vec3 n1 = texture(screen_tex, uv + vec2(r.x, 0.0)).rgb;
@@ -153,12 +231,11 @@ void fragment() {
 		vec3 n4 = texture(screen_tex, uv - vec2(0.0, r.y)).rgb;
 		float flatness = (band(n1) + band(n2) + band(n3) + band(n4)) * 0.25;
 		float k = b0 * smoothstep(0.7, 0.98, flatness);
-		vec3 o = c;
 		if (k > 0.0) {
 			vec2 fw = FRAGCOORD.xy + world_px;
 			vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
 			float px = 1.0 / px_per_m;
-			o = mix(o, clamp(o * warm, 0.0, 1.0), k);
+			o = mix(o, clamp(o * road_tint, 0.0, 1.0), k);
 			// repair patches: a darker, cooler slab in a broken ink outline
 			vec2 pt = patch(m, px);
 			o = mix(o, o * 0.84, pt.x * patch_k * k);
@@ -178,19 +255,25 @@ void fragment() {
 			float cut = mix(0.8, 0.46, wet);
 			float p = vnoise(m * 0.22 + 50.3) * 0.7 + vnoise(m * 0.6 + 9.1) * 0.3;
 			float inside = 0.0;
-			if (p > cut - 0.02) {
+			// by day (wet 0) there is no standing water at all: round 2 filmed the day puddle's pale rim as an unexplained
+			// loop on the road under a fight (a zone, to a player). Water comes with the rain (puddle_day is the dial).
+			float pk = puddle_k * mix(puddle_day, 1.0, smoothstep(0.0, 0.3, wet));
+			if (pk > 0.0 && p > cut - 0.02) {
 				inside = smoothstep(cut, cut + 0.006, p);
 				float rim = inside * (1.0 - smoothstep(cut + 0.006, cut + 0.022, p));
 				vec2 m2 = m + vec2(0.2, 0.2);
 				float p2 = vnoise(m2 * 0.22 + 50.3) * 0.7 + vnoise(m2 * 0.6 + 9.1) * 0.3;
 				float lit = step(p, p2);
-				vec3 calm = (c + n1 + n2 + n3 + n4) * 0.2 * warm;
-				o = mix(o, calm * 0.82, inside * puddle_k * k);
-				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * puddle_k * k);
+				vec3 calm = (c + n1 + n2 + n3 + n4) * 0.2 * road_tint;
+				// by day the sheet is hardly darker than the road (a body-sized dark blob under a fight hid the dark machines);
+				// the wet street keeps its darker water
+				o = mix(o, calm * mix(0.93, 0.82, wet), inside * pk * k);
+				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * pk * k);
 				float row = floor(m.y * 3.2);
 				float glint = step(0.72, vnoise(vec2(m.x * 1.4, row * 5.7))) * (1.0 - smoothstep(0.0, 1.5 * px * 3.2, abs(fract(m.y * 3.2) - 0.5)));
-				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.22 * puddle_k * k);
+				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.22 * pk * k);
 			}
+			sheen = k * max(wet * 0.6, inside * (0.4 + 0.6 * wet));
 			// rain: one drop ring per 0.9 m cell, born on its own phase, widening and fading; bolder on water
 			if (rain > 0.0) {
 				vec2 rc = floor(m / 0.9);
@@ -203,11 +286,19 @@ void fragment() {
 				float ring = 1.0 - smoothstep(0.004, 0.004 + 1.5 * px, abs(dist - 0.03 - age * 0.27));
 				o = mix(o, paper_tone, ring * struck * (1.0 - age) * (1.0 - age) * (0.3 + 0.45 * inside) * rain * k);
 			}
+			if (wake_n > 1) {
+				// dry-brushed: the line breaks where the lattice says the tyre skipped
+				float brush = 0.55 + 0.45 * step(0.3, vnoise(m * 9.0 + 2.0));
+				o = mix(o, paper_tone, wake(m, px) * brush * wake_k * k);
+			}
 			// grit: sparse light and dark specks, one per 6 cm cell
 			float hv = cellv(floor(m * 16.0), 11.0);
 			o = mix(o, paper_tone, step(0.988, hv) * 0.3 * grit_k * k);
 			o = mix(o, ink_tone, step(hv, 0.01) * 0.6 * grit_k * k);
 		}
-		COLOR = vec4(o, 1.0);
 	}
+	if (light_n > 0) {
+		o = lit(o, FRAGCOORD.xy + world_px, sheen);
+	}
+	COLOR = vec4(o, 1.0);
 }

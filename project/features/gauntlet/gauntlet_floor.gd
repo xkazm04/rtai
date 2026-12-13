@@ -38,4 +38,6 @@ func _ground(ci: CanvasItem, arena: ArenaStage) -> void:
 		GauntletFrontage.draw(ci, block)
 		GauntletLandmarks.ground(ci, block)
 	for block: GauntletSegment in street.window:
+		GauntletPropShadows.draw(ci, block)  # n39 gfx: hatched cover shadows under --look-n39
+	for block: GauntletSegment in street.window:
 		GauntletLandmarks.furniture(ci, block)

@@ -8,13 +8,26 @@ extends Control
 ## move), under the actors (nothing a fight needs is covered). Only mounted when LookN39.on().
 
 const SHADER: String = "res://assets/shaders/street_wear.gdshader"
-const GRIME_FROM_PPM: float = 36.0
-const GRIME_FULL_PPM: float = 46.0
+const GRIME_FROM_PPM: float = 16.0
+const GRIME_FULL_PPM: float = 44.0
+## The road's multiply (round 2): a slightly cool charcoal. Rivet and most machines are warm
+## (orange-brown to olive); round 1's warm road moved the ground into their hue.
+const ROAD_TINT: Vector3 = Vector3(0.97, 1.0, 1.05)
+## The wear shader's wake arrays (points per tyre track).
+const WAKE_MAX: int = 12
 
+## The mounted layer (one host draws at a time), or null: LightLayer hands it its lights.
+static var live: StreetWear = null
 ## The share of the street under water, 0..1 (a rain look raises it; every layer reads it).
 static var wet: float = 0.0
 
+## How many lights the ground print carries this tick.
+var lights: int = 0
+## How many wake points per tyre track it carries.
+var wake: int = 0
 var _mat: ShaderMaterial = ShaderMaterial.new()
+## The grade material that follows this layer's lights and world lock (set_lights), or null.
+var _grade: ShaderMaterial = null
 
 
 ## The layer under `parent` (a host's print CanvasLayer), or null when the look is off.
@@ -45,16 +58,20 @@ func _build() -> void:
 	var paper: Color = PaletteTokens.shared().color(&"paper")
 	_mat.set_shader_parameter(&"ink_tone", Vector3(ink.r, ink.g, ink.b))
 	_mat.set_shader_parameter(&"paper_tone", Vector3(paper.r, paper.g, paper.b))
+	_mat.set_shader_parameter(&"road_tint", ROAD_TINT)
 	rect.material = _mat
 	add_child(rect)
 
 
 func _ready() -> void:
+	live = self
 	@warning_ignore("return_value_discarded")
 	RenderingServer.frame_pre_draw.connect(_lock)
 
 
 func _exit_tree() -> void:
+	if live == self:
+		live = null
 	if RenderingServer.frame_pre_draw.is_connected(_lock):
 		RenderingServer.frame_pre_draw.disconnect(_lock)
 
@@ -66,9 +83,11 @@ func _lock() -> void:
 		return
 	var fc: Transform2D = vp.get_final_transform() * vp.canvas_transform
 	var inv: Transform2D = fc.affine_inverse()
-	_mat.set_shader_parameter(&"inv_x", inv.x)
-	_mat.set_shader_parameter(&"inv_y", inv.y)
-	_mat.set_shader_parameter(&"world_px", lock_px(fc))
+	for m: ShaderMaterial in [_mat, _grade]:
+		if m != null:
+			m.set_shader_parameter(&"inv_x", inv.x)
+			m.set_shader_parameter(&"inv_y", inv.y)
+			m.set_shader_parameter(&"world_px", lock_px(fc))
 	var ppm: float = px_per_m(inv)
 	_mat.set_shader_parameter(&"px_per_m", ppm)
 	_mat.set_shader_parameter(&"grime_amt", grime_at(ppm))
@@ -76,9 +95,48 @@ func _lock() -> void:
 	_mat.set_shader_parameter(&"rain", 1.0 if SkyN39.raining() else 0.0)
 
 
-## The pavement dirt's share at `ppm` render px per metre: none at the 32 px/m gameplay zoom (it
-## is too fine to read there and the paper is most of the screen: measured +0.6 ms on the city
-## riot), all of it from GRIME_FULL_PPM up (quest 1 and the arena at 48 px/m).
+## The lights printed into the ground this tick (GroundLight.rows: a, b, c per light). `grade`
+## (LightLayer's grade material) gets the same rows and, each frame, the same world lock, so the
+## time-of-day grade lifts inside exactly the shapes drawn on the ground.
+func set_lights(rows: Array[PackedVector4Array], grade: ShaderMaterial = null) -> void:
+	lights = rows[0].size()
+	_grade = grade
+	var full: Array[PackedVector4Array] = []
+	if lights > 0:
+		full = GroundLight.padded(rows)
+	for m: ShaderMaterial in [_mat, grade]:
+		if m == null:
+			continue
+		m.set_shader_parameter(&"light_n", lights)
+		if lights > 0:
+			m.set_shader_parameter(&"light_a", full[0])
+			m.set_shader_parameter(&"light_b", full[1])
+			m.set_shader_parameter(&"light_c", full[2])
+
+
+## The driven car's wake in the rain: its two rear tyres' recent track, WAKE_MAX points each as
+## (x m, y m, fade 1..0, 0), oldest first; two empty arrays clear it.
+func set_wake(left: PackedVector4Array, right: PackedVector4Array) -> void:
+	wake = mini(left.size(), right.size())
+	_mat.set_shader_parameter(&"wake_n", wake)
+	if wake < 2:
+		return
+	var l: PackedVector4Array = left.duplicate()
+	var r: PackedVector4Array = right.duplicate()
+	@warning_ignore("return_value_discarded")
+	l.resize(WAKE_MAX)
+	@warning_ignore("return_value_discarded")
+	r.resize(WAKE_MAX)
+	_mat.set_shader_parameter(&"wake_l", l)
+	_mat.set_shader_parameter(&"wake_r", r)
+
+
+## The pavement dirt's share at `ppm` render px per metre: about 0.6 at the 32 px/m gameplay zoom,
+## all of it from GRIME_FULL_PPM up (quest 1 and the arena at 48 px/m), none far out. Round 1 gated
+## it off at 32 px/m after a +1 ms frame on the city riot; that run also carried a flag read per
+## rig per frame, which was the CPU cost. Round 2, dirt on at 32 px/m, three pairs on a busy
+## machine: GPU 0.30 -> 0.34 ms (inside the spread), and the gauntlet's pavement has the poster's
+## dirty joints instead of clean tiles.
 static func grime_at(ppm: float) -> float:
 	return smoothstep(GRIME_FROM_PPM, GRIME_FULL_PPM, ppm)
 

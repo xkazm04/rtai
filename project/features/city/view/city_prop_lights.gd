@@ -10,6 +10,7 @@ extends RefCounted
 
 const TABLE: String = "res://data/tables/lights.json"
 const REPICK_M: float = 2.0
+const LOOK_KIND: StringName = &"lamp_pool"
 
 var lights: LightLayer
 var grades: PackedStringArray = PackedStringArray()
@@ -19,6 +20,8 @@ var kind: StringName = &""
 ## Lights held now (tests and the cost probe read it).
 var held: int = 0
 var last_us: int = 0
+## n39 gfx (--look-n39): the baked city's lit windows, held beside the lamps; null otherwise
+var windows: CityWindowLights = null
 ## texture id -> the head offset in the sprite frame (metres)
 var _by_tex: Dictionary[int, Vector2] = {}
 var _heads: Dictionary[Vector2i, Array] = {}
@@ -60,6 +63,8 @@ func _init(layer: LightLayer, textures_table: Dictionary) -> void:
 
 ## Holds the lamps around `focus_m` from the resident chunks of `res` at sim tick `tick`.
 func update(res: CityResidency, focus_m: Vector2, tick: int) -> void:
+	if windows != null:
+		windows.update(res, focus_m, tick)
 	var on: bool = grades.has(String(lights.grade))
 	if not on and held == 0:
 		return
@@ -124,10 +129,17 @@ func _hold(c: int, p: Vector3, tick: int) -> void:
 		return
 	var pos_px: Vector2 = Vector2(p.x, p.y) * SimConst.PX_PER_M
 	if _h[c] < 0:
-		_h[c] = lights.add(kind, pos_px, 0.0, tick)
+		_h[c] = lights.add(pool_kind(), pos_px, 0.0, tick)
 	else:
 		lights.move(_h[c], pos_px, 0.0)
 	held += 1 if _h[c] >= 0 else 0
+
+
+## The light a lamp holds: the table's `kind`, or under --look-n39 the tighter three-band
+## `lamp_pool` (n39 gfx: printed into the ground it reads as a drawn disc; the two-band
+## `street_lamp` was tuned as an additive glow and prints as a faint ring on the pavement).
+func pool_kind() -> StringName:
+	return LOOK_KIND if LookN39.on() and lights.kinds.has(LOOK_KIND) else kind
 
 
 ## Under an angled view a lamp standing as a card (city_facades.json props `light_m`) lights the

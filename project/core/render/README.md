@@ -185,28 +185,51 @@ car-shaped. An unprinted look uses crowd_atlas.gdshader for the cell lookup. A f
 load (an LFS pointer) keeps the placeholder. `CrowdLayers.apply_print` owns every crowd layer's
 material and leaves a layer someone else re-materialed (the baked crowd atlas) alone.
 
-## The n39 street look (`look_n39.gd`, `street_wear.gd`, `contact_hatch.gd`, `sky_n39.gd`, `rain_layer.gd`)
+## The n39 street look (`look_n39.gd`, `street_wear.gd`, `contact_hatch.gd`, `prop_shadow_ink.gd`, `ground_light.gd`, `sky_n39.gd`, `rain_layer.gd`)
 
 Night n39 gfx, all behind launch flags, render only (docs/night/2026-12-12/n39-gfx):
 
 - `--look-n39=on` (also on under `--n39=on`; an explicit `=off` wins; `LookN39.on()`):
   - **Street wear** (`StreetWear`, `street_wear.gdshader`): a print layer `LookOverlay.mount_all` adds above
     the table overlays in both hosts (PrintStage, CityView). It reads the printed frame, finds the flat
-    charcoal field (density band + neutral chroma + four taps 0.22 m away) and draws cracks, repair patches,
-    tyre arcs, oil blots, puddles and grit; on the paper it lays dirt along the drawn lines. World metres come
-    from the canvas transform (`world_px` = the print lock, `inv_x` / `inv_y` its inverse basis), so nothing
-    swims under zoom or tilt. Ink, paper and neutral multiplies only: the accent counts cannot move.
+    charcoal field (density band + neutral chroma + four taps 0.22 m away) and draws cracks, repair patches
+    (a seam on the two shaded sides), tyre arcs, oil blots, puddles and grit; on the paper it lays dirt along
+    the drawn lines (about 0.6 of it at 32 px/m, all from 44). World metres come from the canvas transform (`world_px` = the print
+    lock, `inv_x` / `inv_y` its inverse basis), so nothing swims under zoom or tilt. Ink, paper and neutral
+    multiplies only: the accent counts cannot move. `StreetWear.ROAD_TINT` is a slightly COOL charcoal: measured,
+    a warm road moved the ground into the fighters' hue.
   - **Contact hatch** (`ContactHatch`, `contact_hatch.gdshader`): one shared material on `RigCastShadows`,
-    `CardContactShadow` and the crowd's contact MultiMesh; the n31 rings print as pen strokes and slide
-    `SLIDE_K` further down-light. `material()` is null when the flag is off.
+    `CardContactShadow`, the new machines' ground disc and the crowd's contact MultiMesh; the n31 rings print
+    as pen strokes and slide `SLIDE_K` further down-light. `material()` is null when the flag is off.
+  - **Prop shadows** (`PropShadowInk`): a standing prop's cast shadow as plain geometry drawn into the floor's
+    own static canvas item (a light tint + world-locked 45-degree strokes clipped to the swept outline, broken
+    by a row hash). `GauntletPropShadows` (the street's cover) and `ArenaFloorView._cast` call it; nothing per
+    frame.
+  - **Ground light** (`GroundLight`, `ground_light.gdshaderinc`): while a `StreetWear` is live, `LightLayer`
+    hides its additive quads and hands every live light (same pool, budget, ticks, flicker) to the wear pass,
+    which prints it INTO the world frame in metres, under the actors: the bands and hatched fringe of
+    `light_ink`, mixed toward the light's ink. A body in a pool keeps its ink (the additive quad washed it
+    out). `grade_ink.gdshader` includes the same rows and lifts the time-of-day grade by `light_relief` inside
+    them: a pool is the day page showing through the dusk, on the pavement and on the bodies in it. Accents
+    on the ground are never lit. On wet ground (`sheen`) the strongest light also breaks into rows of flat
+    dashes (the reflection as a printed shape).
+    Feeders added under the look: `RivetMuzzlePool` (the one budgeted muzzle light a second is Rivet's while
+    he shoots; his own wider fan under the muzzle), `ClashGroundLight` (the impact lane's earned contacts),
+    `CarLamps` (the driven car's headlights on a lit grade), `StreetLampPools` (the gauntlet's shopfronts and
+    real lamp posts).
 - `--sky-n39=day|dusk|rain` (default day; NOT switched by `--n39`; `SkyN39`): `LightLayer` takes the `dusk`
-  grade row at build, so lamp props and headlights light (lights.json `grades` lists) and
-  `StreetLampPools` (features/city/view) lays `lamp_pool` lights along the gauntlet's kerbs; `rain` also
-  mounts `RainLayer` above the lights and sets `StreetWear.wet` (more standing water, drop rings).
+  grade row at build, so lamp props, headlights and the gauntlet's shop windows light (lights.json `grades`
+  lists); `rain` also mounts `RainLayer` above the lights, sets `StreetWear.wet` (more standing water, drop
+  rings, wet paper a shade darker and cooler) and `CarWake` prints the driven car's two tyre tracks as fading
+  dry-brushed lines (`StreetWear.set_wake`).
 
 Dials, all shader uniforms with their meaning beside them: `crack_k`, `patch_k`, `tyre_k`, `oil_k`,
-`puddle_k`, `grit_k`, `grime_k` (street_wear), `period` / `gap_k` / `stroke_k` (contact_hatch), `density` /
-`paper_k` / `ink_k` (rain_ink).
+`puddle_k`, `grit_k`, `grime_k`, `road_tint`, `wet_paper`, `glint_rows` / `glint_cut` / `glint_k`, `wake_w` /
+`wake_k` (street_wear), `light_k` / `light_hatch_px` (ground_light.gdshaderinc), `light_relief` (grade_ink),
+`period` / `gap_k` / `stroke_k` (contact_hatch), `density` / `paper_k` / `ink_k` (rain_ink).
+
+Cost shape: with no light `light_n` is 0 and neither pass loops; a light costs one distance test per screen
+pixel in each of the two passes (40 at most). The Deck is not measured.
 
 ## The colour doctrine (`palette_tokens.gd`, `data/tables/palette.json`)
 
