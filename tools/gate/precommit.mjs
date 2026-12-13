@@ -21,7 +21,7 @@ import { pathToFileURL } from 'node:url';
 import { isInert } from '../evidence/scope.mjs';
 import { ROOT } from '../lib/repo.mjs';
 import { withoutGitEnv } from '../lint/lint.mjs';
-import { discardExport, driftPaths, exportIndex, sample } from './staged_tree.mjs';
+import { changedLinks, discardExport, driftPaths, exportIndex, sample } from './staged_tree.mjs';
 import { lines as clashLines, newClashes } from '../merge/clash.mjs';
 
 /** The merge-clash warning lines for the commit being made, through the hook's own git runner. */
@@ -62,10 +62,11 @@ export function lintTarget(cwd, { git = spawnSync, exporter = exportIndex, remov
   for (let i = 0; drift && i < 2; i++) {
     try {
       // The drift is passed on: the export need not ask git for it a second time (0.5 s).
-      const { dir, count } = exporter(cwd, git, undefined, drift);
+      const { dir, count, linked } = exporter(cwd, git, undefined, drift);
       const again = tries.length ? ` (export retried after: ${tries[0]})` : '';
       const line = `pre-commit: ${drift.length} path(s) in your tree differ from what you commit (${sample(drift)}): linting the staged snapshot (${count} files) in ${dir}${again}`;
-      return { dir, line, cleanup: () => remover(dir) };
+      // An unchanged binary is a hard link to the tree's file: `written` names any that lint wrote through.
+      return { dir, line, cleanup: () => remover(dir), written: () => changedLinks(cwd, linked) };
     } catch (e) { tries.push(e.message); }
   }
   const unstaged = drift ? `; it reads your unstaged ${sample(drift)}: a failure there is not in the commit` : '';
@@ -108,6 +109,12 @@ export function main({ cwd = ROOT, git = spawnSync, lint = spawnSync, err = cons
   }
   try {
     const r = lint(process.execPath, [join(t.dir, 'tools', 'lint', 'lint.mjs'), ...scopeArg], { cwd: t.dir, stdio: 'inherit', windowsHide: true, env });
+    const written = t.written ? t.written() : [];
+    if (written.length) {
+      err(`pre-commit: a lint check or tool test WROTE ${written.length} binary file(s) of the staged snapshot, and the snapshot shares them with your tree: ${sample(written)}. `
+        + `Look at them (git status) and restore with \`git checkout -- <path>\`; the check that writes a tracked binary must write a copy. Commit refused.`);
+      return 1;
+    }
     return typeof r.status === 'number' ? r.status : 1;
   } finally {
     try { t.cleanup(); } catch (e) { err(`pre-commit: ${e.message}`); }

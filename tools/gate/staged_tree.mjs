@@ -17,7 +17,7 @@
 // link is refused, e.g. across volumes), and the hook hands the finished export to a detached remover
 // (discardExport: 1.7 s the commit no longer waits for). The export lives for one lint and is only read.
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, linkSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync } from 'node:fs';
+import { copyFileSync, linkSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 import { isInert } from '../evidence/scope.mjs';
@@ -58,7 +58,8 @@ export function exportIndex(cwd, git = spawnSync, base = tmpdir(), drift = null)
   if (!paths) throw new Error('git ls-files failed');
   const keep = paths.filter(wanted);
   const dir = mkdtempSync(`${base}/${PREFIX}`);
-  if (!keep.length) return { dir, count: 0 };
+  const linked = [];
+  if (!keep.length) return { dir, count: 0, linked };
   try {
     const binaries = keep.filter((p) => BINARY.test(p));
     const differs = new Set(binaries.length ? (drift ?? driftPaths(cwd, git) ?? keep) : []);
@@ -72,14 +73,27 @@ export function exportIndex(cwd, git = spawnSync, base = tmpdir(), drift = null)
       const to = join(dir, p);
       if (!made.has(dirname(to))) { mkdirSync(dirname(to), { recursive: true }); made.add(dirname(to)); }
       // The same bytes as the tree's file, which is what the index holds for this path: a link costs no
-      // copy. Lint and the tool tests only read the export; nothing may write through it.
-      try { linkSync(join(cwd, p), to); } catch { copyFileSync(join(cwd, p), to); }
+      // copy. Lint and the tool tests only read the export; `changedLinks` proves afterwards that nothing
+      // wrote through one (a write in the export would be a write in the tree).
+      try {
+        linkSync(join(cwd, p), to);
+        const st = statSync(to);
+        linked.push({ path: p, size: st.size, mtimeMs: st.mtimeMs });
+      } catch { copyFileSync(join(cwd, p), to); }
     }
   } catch (e) {
     removeExport(dir, base);
     throw e;
   }
-  return { dir, count: keep.length };
+  return { dir, count: keep.length, linked };
+}
+
+/** The linked binaries of an export whose tree file is no longer what it was when the link was made (written
+ *  through the export, or gone): [] is the rule. `linked` is exportIndex's list. */
+export function changedLinks(cwd, linked = []) {
+  return linked.filter((l) => {
+    try { const st = statSync(join(cwd, l.path)); return st.size !== l.size || st.mtimeMs !== l.mtimeMs; } catch { return true; }
+  }).map((l) => l.path);
 }
 
 /** git's parallel checkout for the export (11.4 k small files: 3.8 s on one worker, 1.8 s on four). */

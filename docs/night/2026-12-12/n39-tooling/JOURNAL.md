@@ -393,3 +393,23 @@ The merged tree is mine to look at first (the lanes merge only at the end). What
   reaction time, the same seed replays, panic slows and fumbles, the error stays inside the row).
   `project/dev/bots/README.md` says how the street, duel and driving bots would each call it. No existing
   file reads it, so no digest can move.
+
+## Cycle 8 (03:11 - 03:30): what the 05:00 smoke should also see; a guard for the hook's links
+
+- The smoke's plan grew to 51 runs: each lane's own showcase scene (the foes lab, the soul take, the impact
+  lane's crowded street, the drive reel; all four run headless with the flags their headers give) and an
+  `on+rain` arm for the three modes that draw the city, because `--sky-n39` is not under the umbrella and the
+  owner may try it. Probe of the seven new dev runs: PASS (the foes lab is 60 s headless: it plays its 40 s).
+- `smoke --night=n39` end to end on two cases (03:17): the merged tree was made (ten lanes onto int, import
+  109 s), ran, and was removed (no worktree, no branch, no folder left). It reported the lanes' state at that
+  minute: **squad and unify left out** (conflicts on `squad_parry.gd`, `squad_slots.gd`, `boss_defence.gd`),
+  rivet now merges. The conflicts move as the lanes commit; the 05:00 report carries the current ones.
+- That probe was narrowed to `--arms=on`, and my new rule ("a case with no off arm excuses no error line")
+  failed it on the base's old shader line. Wrong: only a case whose OWN row has no off arm lacks a base, and
+  even there a line whose last commit is not the night's is the base's (blame). A narrowed run claims nothing.
+- The play page did not mention `--sky-n39` at all (it is a choice, not an off/on switch, so "tonight's
+  switches" skipped it): the page now lists the night's choices that no line turns on.
+- The hook's snapshot links unchanged binaries to the tree's files since cycle 3. A check or a tool test that
+  wrote a tracked binary would now write the TREE's file. Nothing does (169 gate tests, `git status` clean after
+  every commit tonight), but silently is the wrong way to find out: after the lint the hook stats every linked
+  file against what it was when linked and refuses the commit naming any that changed.

@@ -10,7 +10,7 @@ import test from 'node:test';
 import { isInert } from '../evidence/scope.mjs';
 import { withoutGitEnv } from '../lint/lint.mjs';
 import { lintTarget, main } from './precommit.mjs';
-import { discardExport, driftPaths, exportIndex, PARALLEL, PREFIX, removeExport, wanted } from './staged_tree.mjs';
+import { changedLinks, discardExport, driftPaths, exportIndex, PARALLEL, PREFIX, removeExport, wanted } from './staged_tree.mjs';
 
 const ok = (stdout = '') => ({ status: 0, stdout });
 const inert = ['docs/nested/a.gd', 'evidence/a.json', 'JOURNAL.md', 'REPORT.md', 'ASSETS-REPLIES.md'];
@@ -431,4 +431,30 @@ test('discardExport removes the export itself when the rename or the launch fail
     assert.equal(discardExport(dir, tmpdir(), opts), 'removed', broken);
     assert.equal(existsSync(dir) || existsSync(`${dir}.gone`), false, broken);
   }
+});
+
+test('a write through a linked binary of the snapshot is named and refuses the commit; an untouched snapshot refuses nothing', () => {
+  inRepo(({ dir, run, adapter }) => {
+    put(dir, 'project/art/same.png', PNG);
+    put(dir, 'project/art/other.png', PNG);
+    put(dir, 'project/a.gd', 'extends Node\n');
+    run('add', '--', 'project/art/same.png', 'project/art/other.png', 'project/a.gd');
+    put(dir, 'project/a.gd', 'extends Node\n# an unstaged edit\n');
+    const out = exportIndex(dir, adapter());
+    try {
+      assert.deepEqual(out.linked.map((l) => l.path).sort(), ['project/art/other.png', 'project/art/same.png']);
+      assert.deepEqual(changedLinks(dir, out.linked), []);
+      writeFileSync(join(out.dir, 'project/art/same.png'), Buffer.concat([PNG, Buffer.from('a check "fixed" the snapshot')]));
+      assert.deepEqual(changedLinks(dir, out.linked), ['project/art/same.png'], 'the tree file changed with it: that is what is caught');
+    } finally { erase(out.dir); }
+    // the hook: lint writes through the snapshot -> exit 1 with the file named, whatever lint itself said
+    const said = [];
+    const code = main({ cwd: dir, git: adapter(), err: (l) => said.push(l), clash: () => [],
+      lint: (cmd, args, options) => { writeFileSync(join(options.cwd, 'project/art/other.png'), 'overwritten'); return { status: 0 }; } });
+    assert.equal(code, 1);
+    assert.ok(said.some((l) => /^pre-commit: a lint check or tool test WROTE 1 binary file\(s\) of the staged snapshot, and the snapshot shares them with your tree: project\/art\/other\.png\./.test(l)), said.join('\n'));
+    const quiet = [];
+    put(dir, 'project/art/other.png', PNG);
+    assert.equal(main({ cwd: dir, git: adapter(), err: (l) => quiet.push(l), clash: () => [], lint: () => ({ status: 0 }) }), 0, quiet.join('\n'));
+  });
 });
