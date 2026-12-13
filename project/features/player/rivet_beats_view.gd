@@ -6,7 +6,7 @@ extends Node
 
 ## A blow that costs this much hp tips him all the way; a round tips him LIGHT of that.
 const HEAVY_HP: float = 20.0
-const LIGHT: float = 0.35
+const LIGHT: float = RivetBeatGuard.LIGHT
 
 var feel: RivetBeats = RivetBeats.new()
 var _arena: CombatArena
@@ -18,10 +18,7 @@ var _duel: Duel = null
 var _tally: StanceTally = null
 var _combo: MeleeCombo = null
 var _tick: int = -1
-var _blocks: int = 0
-var _melee_blocks: int = 0
-var _landed: int = 0
-var _paid: int = 0
+var _def: RivetBeatGuard = RivetBeatGuard.new()
 var _starts: int = 0
 var _hp: float = 0.0
 var _rolling: bool = false
@@ -51,8 +48,7 @@ func bind(guard: PlayerGuard, melee: PlayerMelee, motion: PlayerMotion) -> void:
 	_guard = guard
 	_melee = melee
 	_motion = motion
-	_blocks = guard.turned() if guard != null else 0
-	_melee_blocks = guard.melee_blocks if guard != null else 0
+	_def.bind(guard)
 
 
 func _process(_delta: float) -> void:
@@ -109,33 +105,15 @@ func _poll() -> void:
 		_fresh = true
 	_hp = rivet.hp
 	if _guard != null:
-		_poll_guard(rivet, _guard.perfect)
+		_fresh = _def.poll(feel, _guard, _screen(rivet.facing)) or _fresh
+	if _duel != null:  # a perfect roll through a boss's blow (he may answer it himself)
+		_fresh = _def.rolled(feel, _duel, _screen(rivet.facing)) or _fresh
 	var rolling: bool = _motion != null and _motion.phase == PlayerMotion.Phase.ROLL
 	if rolling != _rolling:
 		feel.on_roll(rolling)
 		_fresh = true
 	_rolling = rolling
 	_poll_swing(rivet)
-
-
-## What his guard turned since the last tick: perfectly (Perfect: a deflect or a block the duel
-## does not signal), or plainly. The street's pay (PerfectStreet): his next swing is the answer.
-func _poll_guard(rivet: Fighter, t: PerfectTiming) -> void:
-	var blocks: int = _guard.turned()
-	var toward: Vector2 = _screen(rivet.facing)
-	if t.landed != _landed and feel.beat != RivetBeats.Beat.PERFECT:
-		feel.on_guard(true, true, toward)
-		_fresh = true
-	elif blocks != _blocks and feel.beat not in [RivetBeats.Beat.PARRY, RivetBeats.Beat.PERFECT]:
-		var slab: bool = _guard.melee_blocks != _melee_blocks
-		feel.on_guard(false, false, toward, 1.0 if slab else LIGHT)
-		_fresh = true
-	if t.paid != _paid:
-		feel.on_opening(false, toward)
-	_landed = t.landed
-	_paid = t.paid
-	_blocks = blocks
-	_melee_blocks = _guard.melee_blocks
 
 
 func _poll_swing(rivet: Fighter) -> void:
@@ -156,10 +134,8 @@ func _poll_swing(rivet: Fighter) -> void:
 
 
 func _on_parried(_at: Vector2, back: Vector2) -> void:
-	feel.on_guard(true, _guard != null and Perfect.parry(_guard.perfect), _screen(back))
+	_def.parried(feel, _guard, _screen(back))
 	_fresh = true
-	_blocks = _guard.turned() if _guard != null else 0
-	_landed = _guard.perfect.landed if _guard != null else 0
 
 
 func _on_broke(foe: Fighter) -> void:

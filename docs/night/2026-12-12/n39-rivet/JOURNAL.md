@@ -435,3 +435,26 @@ not guard blows without the duel style). The consumers' tests stayed green with 
 
 Gates for this commit (03:01 - 03:16, no edits meanwhile): `run_unit --changed` 7056 passed,
 0 failed; `run_scenarios --changed` 63 passed, flags off, no digest moved.
+
+## R2 cycle 6 (03:16 - 03:36): what the rule did to the bosses; the perfect roll; smoke
+
+- Boss fights under `--duel-stack=on` with the single definition, the unify lane's own
+  measure (`tools/bosses/numbers.mjs --bots=duel,humanduel --seeds=1-2 --quit=9000
+  --game-flag=--duel-stack=on`), against its round-1 table: Kronk duel 50.6 s (was 50.5),
+  humanduel 56.5 s (56.5), deaths 0 and 2 (same); King duel 50.1 s (50.1), humanduel 51.6 s
+  (51.6), deaths 0 and 2 (same). The tighter freshness (24 down, no waive, not after a break,
+  the whiff line) changed none of the eight fights.
+- The perfect roll had lost its pop under `--duel-stack`: a boss that answers a perfect roll
+  himself sends no opening signal. `RivetBeatGuard` (the guard and defence counters, moved out
+  of the view, which was at its 200 lines) reads `BossDefence.perfect_dodges`: the ball pops
+  and the opening is his again. Unit-tested; no bot rolled perfectly in tonight's takes, so it
+  is not on film in round 2.
+- A staged hit (the frame grabber's new `GTAI_GRAB_HIT=<frame>:<hp>:<x>,<y>`: the film tool
+  deals the damage, the reaction is the game's), 22 hp from his right-rear while he stood
+  bare-handed in the arena: thrown left with his arms out, the impact layer's star on the
+  struck side, upright by the 12th tick. It reads.
+- The duel bot (Kronk seed 1): deflect at t418, then 28 ticks of READY (t424-452) with a gun in
+  his hand: collar pulsing, no crouch (bare hands only), then the answer and its hang at t455.
+- Smoke, headless, 1800 frames each, `--n39=on`: quest 1, the prologue, the main menu, the
+  gauntlet (legacy controls; `--stance` with the duel style), the arena with Servo and with
+  Torque, the melee yard: all exit 0, SCRIPT ERROR 0.
