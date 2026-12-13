@@ -45,7 +45,7 @@ var _counts: FightFrameCounts = FightFrameCounts.new()  # PF-03/PF-05: texture M
 static func attach(parent: Node, args: ArenaArgs, on: World) -> void:
 	NodeSpans.attach(parent, args)  # --spans=<json>: per-node _process cost
 	PerfHud.attach(parent)  # d9-perf: --perf-hud, the live frame-budget overlay
-	FightWarm.attach(parent)  # PF-06b: --warm-kills=on, strips decoded before a kill
+	FightWarm.attach(parent)  # PF-06b: --warm-kills (on by default), strips decoded before a kill
 	if not args.has("--frames"):
 		return
 	var probe: FightFrames = FightFrames.new()
