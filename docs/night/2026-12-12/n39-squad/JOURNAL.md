@@ -559,3 +559,19 @@ in `SquadMind`, three in `SquadTactics`). The turtle stays at round 2's result. 
 probably a slot plan that counts cover holders in (today a member hidden behind a box takes no slot,
 so the ring is planned for the strafers only); that is a change to the slot match, not a hook, and
 the gain on the gauge is unproven.
+
+## Cycle 16 (14:25-14:45): the guard's search in quest 1, looked for and not found
+
+`project/dev/n39_squad/quest_search_probe.tscn` plays quest 1 with its bot (`CollectCallPlay`, the
+scenario's seed) and reads `GuardSearch` on every living hostile each tick. `--n39=on`: 19308 ticks,
+7002 guard-ticks, 0 searches. With `--city-cover=on --quest1-places=on` as well: the same, 0. The
+reason is in `GuardSearch._sees`: a guard without a pursuit always sees, and the bot fights the dock
+in the open; it never stands behind a building line for 45 ticks. So the station guard's search is a
+rule only a hand that hides will meet; it cannot be filmed from bot play, and its three numbers
+(45 ticks to lose him, two looks 5 m apart, 8 s to give up) stay untuned. A scripted hide would need a
+pilot on the dock stage's cells; not built (round3.md: no new directions).
+
+Item 6 again, for the record: the vehicles lane's round-2 crews (`VehiclePursuitCrew` ->
+`CityChase.crew_out` -> `sim.spawn`) are native sim officers with the dispatch's flags; they are in
+that lane's branch, not in this tree, and no hook of this lane steers native officers. The squad side
+of "cops spawned mid-fight join" is the street's (`test_squad_join`).
