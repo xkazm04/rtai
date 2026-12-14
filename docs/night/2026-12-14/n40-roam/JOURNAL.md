@@ -143,3 +143,16 @@ watch it).
   rig and a squad pass each tick): `RoamPocket.prune` drops the dead lying past 90 m from Rivet (past the
   bubble's inner ring, off any screen), in place (views hold the list). Same chase after: identical numbers.
 - `main.tscn --n40=on` alone (no drive-start) boots clean (45 s, 0 script errors).
+
+## Cycle 8 (03:40 - 03:55): gates, then the parry on film
+
+- Gates at `21250f823`: `node tools/lint/lint.mjs` all 23 checks pass; `run_unit.mjs --changed=int-n40` 1392
+  passed, 0 failed (39 allowlisted leaking scripts); `run_scenarios.mjs --changed=int-n40` 57 passed.
+- The take still had no timed parry (the bot never times one). Added a scripted hand to the probe
+  (`--roam-parry=on`, dev): over the bot's stick it keeps the guard down through a blow's wind-up and raises it
+  fresh, facing the blow, its last 3 ticks (inside the stance book's 8-tick window). The first try parried
+  nothing: the bot's claw presses on the same ticks kept the guard from rising; it now drops melee and fire
+  for those ticks. Chase, 60 s: 5 timed parries (3 inside a second at ticks 977-1033), riot batons 0 hp
+  (21.6 without), Rivet ends at 98.8 hp (65.2 without). Defence pays.
+- Filmed (`parry_the_batons.mp4`, 8 s): the riot cops with shields close round him by the cruisers, the
+  parry flare on the third baton, the cop thrown off.
