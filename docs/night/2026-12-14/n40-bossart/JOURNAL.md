@@ -126,3 +126,9 @@ ticks where unify's brace is up pulled out as stills.
   `KronkLegPose`). It never came up in seed 1 takes; seed 2 (`--bot=human`) throws it at frame 805. Filmed off |
   on: before plain trunk and walk legs; after he rears up, stamps wide at the hitch and squats over the drop.
 - `run_scenarios --changed=int-n40`: 37 passed, no digest moved.
+
+## Cycle 8 (03:00-03:10): the swings from planted feet
+
+- The sweep and the backhand were the last two blows whose strike stood on walking legs. Their tells keep the
+  walk (the sweep's aim is led, he keeps coming), the swing itself and his standing recovery now show WIDE.
+  Filmed (humanduel seed 1, frames 117 and 515): the backhand and the sweep are swung from a straddle.

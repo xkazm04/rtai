@@ -6,7 +6,8 @@ extends RefCounted
 ## - WIDE: a planted straddle, knees out. His aim is fixed for a slam (the magnet's hitch), the
 ##   pull or the stomp's drop, he strikes with them, or a hit glanced off his brace.
 ## - LIFT: the stomp's tell, one stamp foot raised under the hip.
-## - LUNGE: the jab and the hurl's strike, one leg far forward.
+## - LUNGE: the jab and the hurl's strike, one leg far forward. (The sweep and the backhand
+##   are swung from WIDE feet; their tells walk.)
 ## What Rivet's defence does to him, each its own (the second set, cycle 5):
 ## - STUMBLE: a parry turned his blow and he reels back (KronkPress.reel), off balance;
 ## - HEELS: a perfect parry threw him back, both feet skidding up on their heels;
@@ -33,6 +34,8 @@ const PLANT_ROWS: Array[StringName] = [
 	&"magnet_slam", &"magnet_slam_slow", &"magnet_slam_twin", &"magnet_pull", &"stomp"
 ]
 const LUNGE_ROWS: Array[StringName] = [&"claw_jab", &"scrap_hurl"]
+## The swings: their tell tracks him on walking legs, the swing itself is thrown from planted feet.
+const SWING_ROWS: Array[StringName] = [&"crane_sweep", &"claw_back"]
 ## A perfect parry's throw shows this long before what it bought him (down, his reel).
 const THROWN_TICKS: int = 14
 ## Above this drawn speed (m/s) a planted pose would slide: the walk shows instead.
@@ -81,7 +84,7 @@ static func _blow(f: BossFight) -> StringName:
 		return &""
 	if id in LUNGE_ROWS:
 		return LUNGE
-	return WIDE if id in PLANT_ROWS else &""
+	return WIDE if id in PLANT_ROWS or id in SWING_ROWS else &""
 
 
 ## His aim is fixed: a crane row's hunting ring has hitched (KronkPoses.hitch_at, the magnet's

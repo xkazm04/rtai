@@ -39,6 +39,9 @@ func test_a_locked_slam_plants_him_wide_and_the_stomp_lifts_a_foot() -> void:
 	assert_eq(_pose(f, &"stomp", w), KronkLegPose.LIFT, "the stomp's tell")
 	assert_eq(_pose(f, &"stomp", BossFight.State.ACTIVE), KronkLegPose.WIDE, "it lands")
 	assert_eq(_pose(f, &"claw_jab", BossFight.State.ACTIVE), KronkLegPose.LUNGE)
+	assert_eq(_pose(f, &"crane_sweep", w), &"", "a swing's tell walks")
+	var a: BossFight.State = BossFight.State.ACTIVE
+	assert_eq(_pose(f, &"crane_sweep", a), KronkLegPose.WIDE, "and swings planted")
 	assert_eq(_pose(f, &"claw_jab", BossFight.State.RECOVER, 4), KronkLegPose.LUNGE, "held")
 	assert_eq(_pose(f, &"claw_jab", BossFight.State.RECOVER, 30), KronkLegPose.LUNGE, "spent")
 	f.state = BossFight.State.RECOVER
