@@ -19,7 +19,7 @@ var street: GauntletStreet = null
 var stage: ArenaStage = null
 ## "segment id@start x#row" -> the parked car.
 var parked: Dictionary[String, VehicleBody] = {}
-var _rows: Dictionary = VehicleCombatRules.shipped().street_cars
+var _rows: Dictionary = VehicleCombatRules.shipped().street_rows(CarsN40.on())  # d40: n40 more
 
 
 static func on() -> bool:
