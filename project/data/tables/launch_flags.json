@@ -678,6 +678,24 @@
         "on"
       ]
     },
+    "cars_n40": {
+      "added": "2026-12-14",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-14 DECISION n40 vehicles",
+      "default": "off",
+      "flag": "--cars-n40",
+      "kind": "experiment",
+      "lane": "n40-vehicles",
+      "note": "night n40 cars: on (or --n40=on) = hunting cruisers that see the kerb's props and parked cars at their hull's width (they swerve or brake instead of driving into them), the chase's dusk falling when a chase starts in the city, and the n40 car feel fixes; off = the cars as n39 left them (an explicit off wins over the umbrella)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "cast_mulroney_trace": {
       "added": "2026-12-01",
       "area": "05",

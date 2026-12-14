@@ -1,0 +1,54 @@
+# n40 vehicles: journal (flag `--cars-n40`, also on under `--n40=on`)
+
+## Design note
+
+- What I saw at `--n40=on` (the chase probe, seed 2, the escape driver, wanted 3, 60 s, n39's
+  thinned street): two cruisers lost 256 hp on their own against 18 hp near Rivet. A new dev trace
+  (`dev/n39_vehicles/cruiser_trace.gd`: the 1 s before each cruiser loss, its stick's reason and the
+  1 m cells in front of it) shows every big loss is the cruiser driving STRAIGHT (steer under 0.4) at
+  15-22 m/s along the kerb into a block of `C_PROP` cells: the kerb dresser's parked cars (5 x 2 m)
+  and 1 m props (lamps, bins). One was on the pavement.
+- The cause in the code: `VehiclePursuitAvoid` never looks at walls straight ahead ("walls are the
+  trail's business"), and its swerve lines and the trail's corner cut (`VehiclePursuitTrail.run`)
+  sample solids every 2.5 m on two thin lines, so a 1 m prop slips between samples. Rivet's own
+  trail hugs the kerb (he hits it too), the cruiser cuts along it, and on n39's thinned street
+  nothing slows it first: at 20 m/s a parked car is 50-66 hp. That is why round 4 got worse (90 ->
+  182 hp a chase): faster, not a new bug.
+- The worst things a player would notice: cruisers that crash themselves out (the chase dies on
+  its own); a chase that starts in broad day although the gfx lane gave it its own dusk (unused);
+  then the car feel (to be filmed).
+- Weighed for the kerb: (a) slow cruisers globally near kerbs (dull, loses pressure); (b) a
+  separate kerb planner (too big); (c) let the avoid walk the hull's width every metre on all three
+  lines, straight ahead included while the cruiser is not turning (steer < 0.5), so a parked car
+  ahead makes it take the open lane or brake, and the trail cut checks the same way. Chose (c): the
+  smallest change in the place the cause is, measurable on the same probe.
+- Chase dusk: the place `city_chase` exists; a `VehicleChaseSky` node beside the car lamps enters
+  it when wanted 2+ finds Rivet at a wheel, the grade falls over 2.5 s (every light reads the grade
+  live, so lamps and headlights come on half-way), and rises back 3 s after the heat is gone.
+
+## Cycle 1 (00:38-): the cruisers' own losses
+
+- Probe: `chase_probe`, the escape driver, `--n40=on`, wanted 3, 60 s, seeds 1-5; before =
+  `--cars-n40=off` (n39 exactly: 217.7 hp a chase of their own, walls 140.7, the same as n39's
+  round-4 tally of 218 / 141, so the measure reproduces).
+- Built: `VehiclePursuitSense` (the hull's width every metre: `open_m` straight ahead on a line,
+  `run` for the trail's cut), wired into `VehiclePursuitAvoid.around` (all three lines, the straight
+  one only while |steer| < 0.5) and `VehiclePursuitTrail.run`, both under `CarsN40.on()`.
+- Five seeds, before -> after (means a chase):
+
+  | | n39 (`--cars-n40=off`) | n40 |
+  |---|---|---|
+  | cruisers' hp lost on their own | 217.7 | 99.9 |
+  | of it into walls / props (first 16 hits) | 140.7 | 33.8 |
+  | per minute of chase | 297 | 140 |
+  | a cruiser within 15 m of him (share of the time) | 0.17 | 0.30 |
+  | rams on him / officers let out | 2.0 / 0.0 | 4.8 / 2.4 |
+  | his hp to cruisers + sim police / traffic / walls | 44 / 28 / 13 | 72 / 7 / 5 |
+  | seconds until it ends (the ended ones) | 31.6 | 27.6 |
+
+  The cruisers that used to crash out now stay in the chase: the pressure nearly doubles and the
+  police, not the kerb, decide it. Every seed lost less per minute (290->88, 406->240, 239->54,
+  335->203, 214->113).
+- What is left (trace of the after runs): cruisers bumping each other (28 hp), traffic (31), and a
+  few wall hits while steering hard off the trail at his car (`open` mode, steer >= 0.5, where the
+  straight look is off by design). Next layer if time.
