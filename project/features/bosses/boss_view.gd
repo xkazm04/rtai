@@ -53,6 +53,7 @@ static func attach(view: Node, hook: BossHook, p_arena: CombatArena = null) -> v
 		v.add_child(body)
 	if hook.stance != null:
 		BossDefenceView.mount(body, func() -> FeelCam: return v.feel_cam)
+	BossBraceSkin.mount(body)  # n40 bossart: the brace on his body (flagged inside)
 	_attach_bars(v, hook)
 	@warning_ignore("return_value_discarded")
 	BossMusic.attach(v, hook.fight)

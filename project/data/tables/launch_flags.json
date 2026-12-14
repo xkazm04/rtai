@@ -407,6 +407,24 @@
         "on"
       ]
     },
+    "bossart_n40": {
+      "added": "2026-12-14",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-14 DECISION n40 bossart",
+      "default": "off",
+      "flag": "--bossart-n40",
+      "kind": "experiment",
+      "lane": "n40-bossart",
+      "note": "n40 bossart: Kronk's own legs pose with the duel (planted wide, stomp foot raised, a knee down when broken, a lunge), and a braced boss turns dull iron and rings at every glance (render only); also on under --n40=on unless --bossart-n40=off; turns on --boss-poses unless that is off; off = the n39 looks",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "bot": {
       "added": "2026-12-01",
       "area": "02",

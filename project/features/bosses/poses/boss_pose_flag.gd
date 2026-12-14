@@ -14,6 +14,6 @@ static var forced: int = -1
 static func on() -> bool:
 	if forced >= 0:
 		return forced == 1
-	if LaunchArgs.on(FLAG):
-		return true
+	if LaunchArgs.on(FLAG) or BossArtN40.on() and LaunchArgs.value(FLAG) != "off":
+		return true  # n40: the n40 looks build on these rows
 	return LaunchArgs.on(UMBRELLA) and LaunchArgs.value(FLAG) != "off"

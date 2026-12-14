@@ -1,0 +1,53 @@
+# n40 bossart journal (flag `--bossart-n40`, also under `--n40=on`)
+
+## Design note
+
+What I saw (00:40-00:55): the five duels filmed under `--n40=on` (`tools/bosses/take.mjs --bot=humanduel`,
+seed 1, 1500 ticks, `build/n40/base/<boss>_hd/`), a per-blow strip each (`tools/bossart/strip.mjs`), and the
+ticks where unify's brace is up pulled out as stills.
+- Item 1 (attack poses on every sheet) is already done by n39 rounds 1-4: King has 3 sheets of blow rows, the
+  Krump suit and the general have tells / acts / reels, Servo's rig poses every call (the owner dropped his own
+  sheet), Torque has his acts sheet and reel rows, Kronk a trunk per blow family. None is a placeholder now.
+- Worst 1, **the brace does not read on any body.** It is up a lot (humanduel: Torque 319 of 1334 ticks, King
+  215, Servo 199) and all a player sees is a 20 px ink shield badge over the head; the body's own cover-up pose
+  (n39) shows only 14 ticks after a glance and only between blows. During a tell or a recovery the boss looks
+  exactly as hittable as when it is down.
+- Worst 2, **Kronk's legs only walk.** n38 gave him his own legs, but as a walk cycle only: he plants a slam,
+  stomps, reels and lies broken on the same striding legs (the strip's DOWN row is a walk frame). On a 8 m boss
+  the legs are a third of the body: the stomp has no raised foot, the broken stance no knee.
+- Worst 3 (small): no view poses the CHECKED word (a pulled blow); in humanduel takes it never came up (0 ticks).
+- Approaches for the brace: (a) a shader on every body part (an iron rim): five different body structures
+  (cards, part rigs, polygon quads, a Sprite2D) and King's parts already carry a print material, so a swap
+  would fight his hit flash; (b) the cover pose for the whole brace: it would lie over the tells, which are the
+  fight's information; (c) the body view's own `modulate`, which every part under it multiplies: one node per
+  boss, works for all five, cannot disturb a pose. Chose (c): dull iron while braced, and every glance rings
+  (a short hot-cream flash) so a stream of hits is visibly bouncing off him.
+- Kronk's legs: generated pose rows in his walk sheet's own layout (one image per view, four poses each:
+  wide, lift, buckle, lunge), fitted to the walk feet's size, picked from the duel's state. 5 images.
+
+## Cycle 1 (00:55-01:50): Kronk's legs pose; the brace on the body
+
+- **Kronk's leg poses** (`KronkLegPose`, `art/kronk_legs_{wide,lift,buckle,lunge}.png`). 5 images
+  (`gtai-art/n40-bossart-kronk`, one per view, four poses each, all kept at first try). Cut by `cut.py`: keyed,
+  one scale 0.37 (the hazard-stripe foot measure gave 0.30-0.68 across views and was dropped; the lift pose's
+  standing leg gave 0.39-0.41 in all five views, the side view's feet 0.33), the pelvis centre on the walk frame's,
+  the lowest pixel on the walk sole row, then each cell colour-matched (per channel mean and spread) to its walk
+  column: two views came out khaki before that. WIDE once a slam / the pull / the stomp's aim locks and through
+  their strike, and when a hit glances off his brace; LIFT through the stomp's tell; BUCKLE with the broken trunk
+  (stance broken, reeling, counter-strike); LUNGE on the jab's and the hurl's strike. A planted pose gives way to
+  the walk above 0.6 m/s (Kronk's PLANTED ticks move 20 % of the time at about 1 m/s: the n38 half-pace walk).
+- Found on film and fixed: the first take showed no legs at all whenever he faced left (a negative-width
+  `draw_texture_rect_region` draws nothing: flipped by the uvs now), and the colours were the stale import
+  (a png changed under the game needs `--import` before a take).
+- Filmed before | after, humanduel seed 1, same ticks (render only: the strip's blow ticks are identical): the
+  slam's lock now plants him in a wide crab straddle, the strike stays planted, the broken stance sprawls a knee on
+  the street, the stomp raises a striped foot. Before, every one of those was a walk frame.
+- **The brace on his body** (`BossBraceSkin`, one hook in `BossView.attach`). First pass 0.62 toward
+  (0.52, 0.54, 0.58): on Torque 6565 px of the crop changed but it did not read at game zoom (his own olive is
+  dark). Now 0.85 toward (0.5, 0.52, 0.56) and a 2.2x cream ring: in a 48-frame strip of Torque under a stream,
+  he is dark iron with a hot flash on every glance; the stream is visibly bouncing off him. On King's car the gold
+  goes brass. The ink shield badge (unify's) stays over his head.
+- CHECKED: every boss row in `boss_duel.json` owns its check (`"check": "own"`), so the shared CHECK state is
+  never entered under the stack: there is no word to pose. Each boss drops a tell its own way. Left alone.
+- Gates: `run_unit --changed` 7456 passed, 0 failed, 3 skipped; lint failed gd-size (`KronkTrunk.draw` 41 lines)
+  and debt (two files past 200): the posed draw moved into `KronkLegPose.draw`, both files back to 200/192.

@@ -75,6 +75,8 @@ var poses: Dictionary[StringName, Texture2D] = {}
 var pose: StringName = &""
 ## His own legs (with his own trunk only): drawn in place of the sheet's, in their own colours.
 var legs: Texture2D = null
+## n40: a pose strip of his own legs (KronkLegPose.draw, whole and unsheared); null = the walk.
+var leg_pose: Texture2D = null
 
 
 ## Loads his own trunk and legs where they exist.
@@ -121,6 +123,8 @@ static func is_broken(f: BossFight, stance: BossStance) -> bool:
 
 ## `src` is the cell in the sheet (px), `dst` where it goes.
 func draw(ci: CanvasItem, sheet_in: Texture2D, src: Rect2, dst: Rect2) -> void:
+	if leg_pose != null and KronkLegPose.draw(self, ci, src, dst):
+		return
 	var sheet: Texture2D = legs if legs != null else sheet_in
 	var tex: Vector2 = sheet.get_size()
 	var u0: float = (src.end.x if flip else src.position.x) / tex.x
@@ -157,11 +161,11 @@ func draw(ci: CanvasItem, sheet_in: Texture2D, src: Rect2, dst: Rect2) -> void:
 			sheet
 		)
 	else:
-		_torso(ci, Vector2((x0 + x1) * 0.5, yh), dst.size.x / SHEET_CELL)
+		torso_on(ci, Vector2((x0 + x1) * 0.5, yh), dst.size.x / SHEET_CELL)
 
 
 ## His own trunk over the legs: its hip point on `hip`, `k` dst px per sheet px; the top leans.
-func _torso(ci: CanvasItem, hip: Vector2, k: float) -> void:
+func torso_on(ci: CanvasItem, hip: Vector2, k: float) -> void:
 	var cols: PackedColorArray = PackedColorArray([shade, shade, shade, shade])
 	var tl: Vector2 = hip - TORSO_HIP * k
 	var side: float = TORSO_CELL * k

@@ -1,0 +1,69 @@
+extends GutTest
+## n40 bossart (--bossart-n40): Kronk's own legs pose with the duel: planted wide once a slam's
+## aim locks, a stomp foot raised through its tell, a knee down when his stance breaks, a lunge
+## on the jab; the walk otherwise, and while he moves.
+
+
+func after_each() -> void:
+	BossArtN40.forced = -1
+	BossPoseFlag.forced = -1
+
+
+func _fight() -> BossFight:
+	var spec: BossSpec = BossSpec.shipped(&"kronk")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(6).stream(spec.rng), Vector2.ZERO)
+	f.start()
+	@warning_ignore("return_value_discarded")
+	f.step(300, Vector2(40, 0), 0.6)
+	return f
+
+
+func _pose(f: BossFight, id: StringName, state: BossFight.State, t: int = 1) -> StringName:
+	f.attack = f.spec.attacks[id]
+	f.state = state
+	f.t = t
+	return KronkLegPose.of(f, null)
+
+
+func test_a_locked_slam_plants_him_wide_and_the_stomp_lifts_a_foot() -> void:
+	BossArtN40.forced = 1
+	var f: BossFight = _fight()
+	var w: BossFight.State = BossFight.State.WINDUP
+	f.locked = false
+	assert_eq(_pose(f, &"magnet_slam", w), &"", "still aiming: he walks")
+	f.locked = true
+	assert_eq(_pose(f, &"magnet_slam", w), KronkLegPose.WIDE, "the lock plants his feet")
+	assert_eq(_pose(f, &"magnet_slam", BossFight.State.ACTIVE), KronkLegPose.WIDE)
+	assert_eq(_pose(f, &"stomp", w), KronkLegPose.LIFT, "the stomp's tell")
+	assert_eq(_pose(f, &"stomp", BossFight.State.ACTIVE), KronkLegPose.WIDE, "it lands")
+	assert_eq(_pose(f, &"claw_jab", BossFight.State.ACTIVE), KronkLegPose.LUNGE)
+	assert_eq(_pose(f, &"claw_jab", BossFight.State.RECOVER, 4), KronkLegPose.LUNGE, "held")
+	assert_eq(_pose(f, &"claw_jab", BossFight.State.RECOVER, 30), &"", "then the walk")
+
+
+func test_a_broken_stance_buckles_a_knee() -> void:
+	BossArtN40.forced = 1
+	var f: BossFight = _fight()
+	f.state = BossFight.State.DOWN
+	assert_eq(KronkLegPose.of(f, null), KronkLegPose.BUCKLE)
+	assert_eq(KronkLegPose.of(f, null, 3.0), KronkLegPose.BUCKLE, "a knee down even if slid")
+
+
+func test_moving_or_off_he_walks() -> void:
+	BossArtN40.forced = 1
+	var f: BossFight = _fight()
+	f.locked = true
+	f.attack = f.spec.attacks[&"magnet_slam"]
+	f.state = BossFight.State.WINDUP
+	assert_eq(KronkLegPose.of(f, null, 2.0), &"", "planted feet would slide")
+	BossArtN40.forced = 0
+	assert_eq(KronkLegPose.of(f, null), &"", "flag off: the n38 walk")
+	assert_eq(KronkLegPose.of(null, null), &"")
+
+
+func test_every_pose_strip_is_five_walk_cells() -> void:
+	for pose: StringName in KronkLegPose.NAMES:
+		var tex: Texture2D = KronkLegPose.sheet(pose)
+		assert_not_null(tex, pose)
+		if tex != null:
+			assert_eq(tex.get_size(), Vector2(1440, 288), "%s: 5 views of a 288 px cell" % pose)

@@ -1,10 +1,9 @@
 class_name KronkBodyView
 extends BossView
-## Kronk in the arena (found by BossView.make at this path). A placeholder body from existing
-## machine parts, built big: the war machine's planted walk sheet, scaled up and rusted, under a
-## drawn crane boom with the magnet disc, a claw arm, the scrap halo, the scrap heaps and the
-## hooded cultists (KronkDraw). The framework's BossTellView still draws every attack's zone.
-## Render only (SIM-03): reads the fight each frame.
+## Kronk in the arena (found by BossView.make at this path), built big: his own legs and trunk
+## (or the war machine's walk sheet, rusted) under a drawn crane boom with the magnet disc, a
+## claw arm, the scrap halo, the scrap heaps and the hooded cultists (KronkDraw). BossTellView
+## still draws every attack's zone. Render only (SIM-03): reads the fight each frame.
 
 const SHEET: String = "res://features/characters/art/view/p55/war_machine_planted8_armed_walk.png"
 const CELL: int = 288
@@ -133,6 +132,7 @@ func _draw() -> void:
 		_trunk.feet_px = KronkDraw.px(_gait.shear_m)
 		_trunk.lean_px = lean_px() + Vector2(carry.x, carry.y)
 		_trunk.dip_px = dip_px() + carry.z
+		_trunk.leg_pose = KronkLegPose.sheet(KronkLegPose.of(fight, stance, _gait.vel.length()))
 		_trunk.draw(self, _sheet, src, Rect2(top_left, size))
 	_paint.cultists(self, standing_adds(), fight.body.pos.y, false)
 
