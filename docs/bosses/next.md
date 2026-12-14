@@ -84,3 +84,29 @@ yet. Numbers and what is still wrong: `docs/night/2026-12-12/n39-unify/REPORT.md
 Still open from the five gaps: a hand-play pass (nobody has judged the brace cue or the perfect window
 at full speed); Torque's own reel; the perfect parry shown on the boss's body; whether a death resets
 the boss.
+
+## After n40 (2026-12-14): the duel lane
+
+Behind `--duel-n40` (on under `--n40=on`; `--duel-n40=off` wins). Report:
+`docs/night/2026-12-14/n40-duel/REPORT.md`.
+
+- **The n37 follow-ups are closed.** Five were already in the tree since n38 (respawn at 22 m,
+  `boss_body.json` push share and drawn height, the brain seeing bots' shots, Krump's deflect,
+  Servo's burst pivot). The last, Servo's strings 3/3/4, is `servo.json` `duel.breath.strings_n40`.
+- **Torque's shove from his guard** (`TorqueShove`, `torque.json` `shove`): two rounds turned on his
+  forearms at arm's length and he drives both out (0.25 s tell, 6 hp, knock 3 m; guard and parry
+  work). The frame-perfect gun-hugger pays about one life a fight instead of nothing.
+- **Torque's vent walk slides round cover and the floor's edge** (`TorqueVentWalk.slide`) instead
+  of standing pinned: his last real stand with Rivet in reach.
+- **The `--boss-track` pendings and the defence-pays ownership** were settled in n39 round 1; no
+  pending test is left in a boss suite.
+
+Every boss but Torque already punished the `hug` and `press` bots with his own moves (330-1013 hp
+taken in 150 s). Idle in reach is 2-5 % on all five once Torque's intro (counted because Rivet
+stands inside his burst's band) is set aside; Kronk against a kiter reads 31 %, which is the
+crouch of his lurch (a told move the gauge counts as standing), not a stand.
+
+Still open: the shove's pose is the jab's tuck and the punch's straight arms (bossart may give it
+its own); Servo under `--n40=on` beats the person-like bot in both string arms (play first); the
+boss camera frames Krump's 4.5 m suit so its head sits under the boss bar against the parade
+ground's edge, which reads as "pinned" though his feet are 3.5 m off it.
