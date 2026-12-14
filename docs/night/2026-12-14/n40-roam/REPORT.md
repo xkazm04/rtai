@@ -27,6 +27,7 @@ Nobody has played this by hand. Every fight here is the gauntlet's test player o
 | `4be7f133b` | The police's hits stay until he breaks their sight: no repair while a street cop sees him either. |
 | `21250f823` | Dead lying more than 90 m away leave the fight's list, so a long session does not keep growing it. |
 | `100894c51` | Journal. |
+| `aaa9cc1a8` | The probe counts the pocket's route-map rebuilds (2 a minute in the chase). |
 | `b3ad35993` | The probe's scripted hand times the guard against the batons (`--roam-parry=on`, dev), so the take shows a timed parry. |
 
 **Tried and changed.**
@@ -84,7 +85,7 @@ Sweep after the last change (60 s, `--n40=on`, no souls). "Rounds turned" is the
 
 ## Digests and checks
 
-At `21250f823` (the last game-code commit; after it only the dev probe, a flag note and docs changed):
+At `21250f823`. After it, only the dev probe, a flag note, docs, and in `aaa9cc1a8` two probe-only counters in `RoamPocket` (not hashed) changed. That commit passed lint and the roam tests (16/16):
 - `node tools/lint/lint.mjs`: all 23 checks pass (also at `b3ad35993`, the pre-commit run).
 - `node tools/tests/run_unit.mjs --changed=int-n40`: 1392 passed, 0 failed, 0 skipped (39 allowlisted leaking
   scripts). New: `test_roam_pocket` (11), `test_roam_rounds` (5).
