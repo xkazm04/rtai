@@ -132,12 +132,13 @@ Final run at 04:16-04:28, after the last code change (`c6a060d3a`):
    you have played the gauntlet's.
 4. **The shop fans for the n39 dusk too.** They exist only under `--look-n40`. Recommend shipping them with it:
    the n39 dusk's fog discs are the worst frame of that place.
-
 5. **The n39 look default in the boss arena** (measured tonight on a quiet machine): p99 doubles in the King
    duel (10.9 -> 24.9 ms; +75 draws, +0.4 ms render CPU). The city does not move. My recommendation: keep the
    look on in the city and the gauntlet, but turn it off in the arena (`--look-n39=off` there) until the
-   arena's extra draws are found and cut. The cause is most likely the per-prop and per-actor shadow items,
-   but I have not profiled it. One gfx cycle next night.
+   arena's extra draws are found and cut. One gfx cycle next night. I have not profiled it. The first suspect
+   is the `ContactHatch` material on every actor's contact shadow (a material per item can break the canvas
+   batch: +75 draws). The second is the street print's light arrays, rewritten on every tick that a muzzle
+   light changes.
 
 ## Still weak (what a player would still notice), and what I would do next
 
