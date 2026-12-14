@@ -27,7 +27,11 @@ test('the guard: every planned line is a scene this tree has, with flags its ent
   assert.ok(cases.length >= 30, `${cases.length} runs`);
   for (const id of Object.keys(CFG.modes)) assert.ok(MODES.some((m) => m.id === id), `smoke.json names the mode ${id}, tools/play/modes.json does not`);
   const bad = [];
+  // a tonight's lane's scene (a dev row with `lane`) is in the tree only once that lane is merged: the smoke leaves
+  // it out and names it until then, so the guard checks it only where it is
+  const optional = new Set((CFG.dev ?? []).filter((d) => d.lane).map((d) => d.id));
   for (const c of cases) {
+    if (optional.has(c.id) && !existsSync(join(ROOT, 'project', c.scene.slice(6)))) continue;
     const r = resolveEntry(c.scene, c.flags, { projectDir: join(ROOT, 'project'), literals: false });
     if (!r.ok) bad.push(`${c.key}: ${r.error}`);
     else for (const p of r.problems.filter((x) => !x.values || !x.flag.startsWith('--boss'))) bad.push(`${c.key}: ${p.arg}`);

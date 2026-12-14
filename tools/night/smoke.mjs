@@ -242,9 +242,14 @@ async function run(flags, { out = console.log, err = console.error, runner = run
   const frames = Number(flags.frames ?? soak?.frames ?? cfg.frames);
   const arms = flags.arms?.split(',').filter(Boolean) ?? soak?.arms ?? null;
   if (!(frames > 0) || arms?.some((a) => !cfg.arms[a])) { err(`smoke: --frames takes a count, --arms any of ${Object.keys(cfg.arms).join(',')}\n${USAGE}`); return 2; }
-  const cases = plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: flags.only?.split(',').filter(Boolean) ?? soak?.only ?? null, arms, dev: !flags['no-dev'] })
+  const planned = plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: flags.only?.split(',').filter(Boolean) ?? soak?.only ?? null, arms, dev: !flags['no-dev'] })
     // a soak has no `off` arm of its own, and plays on: the flags that end a short run early are swapped
     .map((c) => (soak ? { ...c, based: false, flags: c.flags.map((f) => soak.swap?.[f] ?? f) } : c));
+  // a lane's scene that is not in this tree (the lane not merged, or not yet) is left out and named, not failed
+  const inTree = (c) => !c.scene.startsWith('res://') || existsSync(join(tree, 'project', c.scene.slice(6)));
+  const cases = planned.filter(inTree);
+  const absent = [...new Set(planned.filter((c) => !inTree(c)).map((c) => c.id))];
+  if (absent.length) given = { ...given, covers: [...(given.covers ?? []), `not in this tree, left out: ${absent.join(', ')}`] };
   if (!cases.length) { err(`smoke: nothing matches --only=${flags.only}; ids: ${[...new Set(plan({ modes, cfg, eachValues: (each) => eachValues(tree, each) }).map((c) => c.id))].join(', ')}`); return 2; }
   if (flags.list) { for (const c of cases) out(`${c.key.padEnd(28)} ${c.scene} -- ${c.flags.join(' ')}`); out(`smoke: ${cases.length} run(s) planned, nothing launched`); return 0; }
   const t0 = now();

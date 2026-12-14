@@ -108,6 +108,19 @@
       ],
       "id": "cars-reel",
       "title": "the vehicles lane's drive reel: the handbrake corner"
+    },
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/n40_roam/roam_probe.tscn",
+      "flags": [
+        "--roam-take=pin"
+      ],
+      "id": "roam-pin",
+      "lane": "n40-roam",
+      "title": "the roam lane's free-roam fight on foot after the pin (n40)"
     }
   ],
   "frames": 600,
@@ -207,7 +220,7 @@
     }
   },
   "night": "n40",
-  "note": "The cases of tools/night/smoke.mjs. The modes come from tools/play/modes.json (the play page); this table adds only what a smoke needs: the flags that put a bot on a mode, the arms a case runs under (named per mode; on+rain is the sky the umbrella does not turn on), and the main dev entries. night: the night the arms name (`{night}` in an arm becomes it; `--night=<name>` overrides); the off arm is the shipped play line before the night (`--n39=on`), so off against on is the night's own work. owners: path patterns to the night's lane that owns a file (briefs/common.md), used when git blame does not name a lane. windowed: the arms and the frames of the second pass of --both (the draw code; on+stance changes no drawing a headless run does not already load). soak: the long windowed pass of --soak (90 s a run with the night on: a boss's second phase, the third wave), the cases it takes and the flags it swaps; its limit is 1200 s a run because a throttled display made 90 s of game take 8 minutes in n39 round 4 (a run that is still playing is not hung). quick: the close's smoke (`--quick`, about 20 minutes): the headless pass on the off and on arms only (the stance book is on under the umbrella since n39, so on+stance repeats on), then a short windowed pass of four cases.",
+  "note": "The cases of tools/night/smoke.mjs. The modes come from tools/play/modes.json (the play page); this table adds only what a smoke needs: the flags that put a bot on a mode, the arms a case runs under (named per mode; on+rain is the sky the umbrella does not turn on), and the main dev entries. night: the night the arms name (`{night}` in an arm becomes it; `--night=<name>` overrides); the off arm is the shipped play line before the night (`--n39=on`), so off against on is the night's own work. owners: path patterns to the night's lane that owns a file (briefs/common.md), used when git blame does not name a lane. windowed: the arms and the frames of the second pass of --both (the draw code; on+stance changes no drawing a headless run does not already load). soak: the long windowed pass of --soak (90 s a run with the night on: a boss's second phase, the third wave), the cases it takes and the flags it swaps; its limit is 1200 s a run because a throttled display made 90 s of game take 8 minutes in n39 round 4 (a run that is still playing is not hung). quick: the close's smoke (`--quick`, about 20 minutes): the headless pass on the off and on arms only (the stance book is on under the umbrella since n39, so on+stance repeats on), then a short windowed pass of four cases. A dev row with `lane` is a tonight's lane's scene: it is in a tree only once that lane is merged, and is left out (and named) where it is not.",
   "owners": [
     [
       "^project/features/bosses/.*(art|draw|view|pose|sheet|dressing)|boss_dressing",
@@ -287,7 +300,8 @@
       "city_drive",
       "foes-lab",
       "souls-take",
-      "impact-street"
+      "impact-street",
+      "roam-pin"
     ],
     "swap": {
       "--waves=1": "--waves=5",

@@ -39,6 +39,7 @@ export function cases({ smoke, tree, only = null, outDir, extra = [] }) {
   const added = extra.map((e) => ({ arms: ['on'], flags: [], title: e.id, ...e }));
   const cfg = { ...smoke, dev: [...(smoke.dev ?? []), ...added] };
   return plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: only ?? [...soak.only, ...added.map((e) => e.id)], arms: soak.arms })
+    .filter((c) => !c.scene.startsWith('res://') || existsSync(join(tree, 'project', c.scene.slice(6)))) // a lane's scene not in this tree
     .map((c) => {
       const watch = join(outDir, `${c.key.replace(/[:@+]/g, '_')}.watch.json`);
       return { ...c, watch, flags: [...c.flags.map((f) => soak.swap?.[f] ?? f), `--play-watch=${watch.replace(/\\/g, '/')}`] };

@@ -110,3 +110,7 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   stuck on a wall near Rivet), and not when it stands in the open (a foe may hold there). GUT test added.
 - The quick smoke's real time on int-n40 could not be read tonight: the governor held each Godot for its memory
   budget (the machine at 82-99 % CPU, 82-99 GB of 100), about 1 run a minute against ~12 s of run each.
+- The smoke and the play-pass take tonight's lane scenes: smoke.json's dev row `roam-pin` (the roam lane's
+  `roam_probe --roam-take=pin`, off and on, in the soak too) carries `lane: n40-roam`; a scene not in the tree
+  (the lane not merged) is left out and named, not failed, and the guard test checks it only where it exists.
+  Its flags resolve in the roam tree (`resolve`: ok, no problems).
