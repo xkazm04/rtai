@@ -164,7 +164,9 @@ export function compare(results, { hitchMs = 50, isBase = () => false } = {}) {
     // night (its last commit is not the night's). A run merely narrowed to leave `off` out (--arms=on) cannot
     // be judged this way and claims nothing.
     const alone = r.arm !== 'off' && r.based === false;
-    const fresh = (mine, theirs) => (off ? mine.filter((l) => !seen(theirs).has(norm(l)))
+    // exit noise is never new: a leak report at exit is no error of a run (n40: the quick smoke on the merged lanes
+    // failed 5 runs on "158 resources still in use at exit" that the off arm happened not to print)
+    const fresh = (mine, theirs) => (off ? mine.filter((l) => !EXIT_NOISE.test(l) && !seen(theirs).has(norm(l)))
       : alone ? mine.filter((l) => !EXIT_NOISE.test(l) && !isBase(r.errorAt?.[l] ?? null)) : []);
     const newErrors = fresh(r.errors ?? [], off?.errors);
     const newWarnings = fresh(r.warnings ?? [], off?.warnings);

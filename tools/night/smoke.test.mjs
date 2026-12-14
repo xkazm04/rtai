@@ -426,3 +426,9 @@ test('judge: the machine\'s missing audio device is not the build\'s error line 
   assert.match(machineNote([{ machine: j.machine }, { machine: [] }]), /^the machine: no audio output device in 1 of 2 run\(s\)/);
   assert.equal(machineNote([{ machine: [] }]), null);
 });
+
+test('compare: an exit leak report only the on arm prints is not a new error (it would fail the close)', () => {
+  const r = (arm, errors) => ({ id: 'game', arm, key: `game@${arm}`, based: true, errors, warnings: [], hitches: null });
+  const d = compare([r('off', []), r('on', ['ERROR: 158 resources still in use at exit (run with --verbose for details).', 'ERROR: real'])]);
+  assert.deepEqual(d['game@on'].newErrors, ['ERROR: real']);
+});

@@ -222,3 +222,11 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   `deflect_marks.gd:82` "Invalid polygon data" 35 times in the roam chase. `play-pass.md` has all four passes.
 - The roam chase is a smoke.json dev row too (lane n40-roam, soak and play-pass), so the play-pass needs no
   `--cases` for tonight's lanes; the arena's dev scenes (pit, gunplay, city) go to squad, not impact.
+
+### Cycle 16 (04:43-05:00): the close's smoke timed on a quiet machine, and a blocker found in it
+
+- The machine went quiet (CPU 4 %), so I timed `smoke.mjs --night=n40 --quick` on the ten merged lanes: Godot's
+  import 86 s, then 43 headless runs in ~8 min. It **failed 5 runs on exit leak lines** ("158 resources still in
+  use at exit") that only the on arm printed: `compare` excused exit noise only for a case with no off arm. At
+  05:45 that would have stopped the close at its smoke step. Fixed (exit noise is never new; test added, smoke
+  tests 27); `--again` on the same logs: **PASS, 43 runs, 0 failed**.

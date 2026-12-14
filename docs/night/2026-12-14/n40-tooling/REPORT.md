@@ -9,7 +9,7 @@ Opus 5.5, 2026-12-14 00:38-05:10, worktree `n40-tooling`.
 2. Chosen: the smoke speaks tonight's night and names the screens' state and presentation; the close gets a
    20-minute smoke, a time estimate and `--dirty-ok`; a play-pass (bots play every fight 90 s, a watch in the
    arena tells idle, stuck and quiet, `--spans` names the node behind a stutter, `--recheck-off` tells main's
-   from the night's), run three times on the ten merged lanes.
+   from the night's), run four times on the ten merged lanes.
 3. Now: the play-pass found a lane's crash in 4 of 5 boss fights (squad, 02:41; fixed by squad at 02:51,
    confirmed by the second pass) that no short smoke reaches; the soak n39 left at 3 of 12 is 12 of 12; the close
    estimates ~56 min against the hour.
@@ -35,6 +35,9 @@ Opus 5.5, 2026-12-14 00:38-05:10, worktree `n40-tooling`.
 | `95f7c67e9` | the close's quick smoke ends with each boss 40 s, the night on (where tonight's crash lived) |
 | `b710092f4` | the watch saves every 600 ticks (a run stopped at a script error still leaves it) |
 | `062aeddac` | "nothing happening" = no fight (nobody hurt, no tell, swing or shot); walking about does not count |
+| `7ef518029` | the page reads a report title's subtitle from its first colon (a time in the title is no verdict) |
+| `c350a6b84` | the roam chase in the smoke, the soak and the play-pass; the arena's street scenes report to squad |
+| `57b029f70` | README: `--dirty-ok`, the quick smoke, the play-pass (journal and report commits not listed) |
 
 Tried and reverted: `night.test.mjs` from a copied template repo (43.4 -> 43.7 s, no gain). Disproved and written
 down: "the second screen asleep" as n39's present throttle (below).
