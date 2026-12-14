@@ -42,3 +42,10 @@ static func on_stage(stage: Object, at: Vector2) -> bool:
 		if hook is GauntletStreet:
 			(hook as GauntletStreet).rebuild(arena_stage)
 	return true
+
+
+## The full form seized the car parked at `at` (DentStage): its box goes too, with the flag on.
+static func seized(stage: Object, at: Vector2) -> void:
+	if SoulsN40.on():
+		@warning_ignore("return_value_discarded")
+		on_stage(stage, at)

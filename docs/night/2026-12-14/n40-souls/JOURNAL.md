@@ -194,3 +194,16 @@ Committed `5cae9294c` (01:33).
   seeds 3 4 5, `--n40=on`: car bombs 1 -> 5 in 31 -> 34 presses (by seed 1/0/0 -> 3/1/1); kills
   by Dent 63 -> 59 (27/23/13 -> 25/15/19, the bot's waves diverge after a throw). SCRIPT ERROR 0
   in all six. With cops hugging the cars, more presses find one in reach.
+
+## Cycle 8 (02:55-): the full form's seized car leaves its box too (n39's "next" item 2)
+
+- n39's report listed it: in the gauntlet the full form's seized car drives off and leaves its
+  cover box at the curb. `DentStage._seize` now calls `DentCurbGap.on_stage` under the flag (one
+  guarded call in a souls file). Checked with a temporary log line (removed before the commit):
+  Dent alone, seed 4, `--n40=on`: the drop's throw lifted the box at (36.0, 4.9) on tick 358,
+  and the bot's full form (it takes Dent's form at tick 2470) lifted the seized car's box at
+  (120.0, 4.7) on tick 2556. SCRIPT ERROR 0.
+- Final keeper filmed (Dent alone, seed 3, `--n40=on`): the ready brackets and the first throw,
+  then wave 2's 8 m throw into a knot of five (the car itself hits four, then the blast):
+  `final-dent-two-throws.mp4`, `final-dent-wave2-sheet.png`.
+- Docs: the n40 rules and numbers are in `docs/ghosts/ghost-attacks.md`.
