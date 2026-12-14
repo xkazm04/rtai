@@ -151,3 +151,13 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   files (the dry run at 01:30 showed eight lanes with 1-26 such files; at 05:45 one stray take or scratch note
   would stop the wait for its whole `--wait`). Only committed work is merged either way, and the merge names the
   files. The stop message now offers it. Close tests 8 (the wait test covers both).
+
+### Cycle 11 (02:31-02:45): the dry run at 02:31, the play-pass launched, the page reads "Now:"
+
+- `night close --dry-run` on the live lanes (02:31): all ten merge without a person (62 commits), the estimate
+  ~56 min, within the hour; the wait would stop (1 of 10 finished, expected at 02:31). Nothing else would stop it.
+- The full play-pass started at 02:32 on the merged lanes (`--night=n40 --recheck-off --spans --cases`), report
+  `gtai-n40/reports/play-pass-tool.md`.
+- The page (n39's still-weak: cards need a person when a report opens with the state on main): a "Now:" item is
+  what the player gets; it goes first and gives the verdict. On foes's committed REPORT the card read "On main a
+  broken kind froze ..." and now reads "A parried or clubbed kind slumps in its own drawing ...". Page tests 19.
