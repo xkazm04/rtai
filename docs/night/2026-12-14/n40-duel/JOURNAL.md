@@ -101,3 +101,56 @@ and takes more. The person-like bot loses to Servo in 150 s in both arms (a deat
 phase back, and on `BotHand` it dies about every 20 s). Kept: it is the owner's n37 call and it
 changes no hp or damage; the bigger finding is that Servo under `--n40=on` is already the hardest
 duel for a late reader. That is a call for the owner's own play, not a number for me to turn.
+
+## Cycle 3 (02:05-): the exploit bots against the other four, and what Torque stands for
+
+`hug` (frame-perfect gun-hugger) and `press` (always attack) against each boss, `--n40=on`, seed 1,
+150 s: every boss but Torque answers both with his own moves already.
+
+| boss | `hug` taken (deaths at 100 hp) | `press` taken |
+|---|---|---|
+| King | 759 | 1013 |
+| Servo | 446 | 965 |
+| Kronk | 464 | 988 |
+| Krump | 330 | 907 |
+| Torque (main -> shove) | 0 -> 76 a fight | (below) |
+
+So the hugger gap was Torque's alone, and his answer is milder than the others' by design (n37:
+"keep guns weak and the hugger result; a shove if a gun-hugger should pay more").
+
+The `duel` bot's 11 "locks over 2 s" on Torque (hits with no tell started) are his rebuffed
+breath: after a parried phrase he holds his ground and takes every hit for `parry_breath_s` (the
+window a parry earned, `TorquePhrase.struck`). Earned, so not a stun-lock; left alone.
+
+### Torque's last stands in reach: pinned in his vent
+
+A 80 s probe take (`duel` bot, seed 1, `take-torque-duel`) says what his idle ticks in reach are:
+61 of 86 are his vent, and the long ones (32, 13 and 16 ticks) all sit at one y: the n39 vent walk
+backs him straight away from Rivet into the floor's edge, where he stood pinned in his steam. The
+rest: 14 ticks in a breath, 11 plain.
+
+Built: `TorqueVentWalk.slide` (flag only). When the step straight back has no room on the floor
+(`BossTrackRoute.has_room`, the tracking layer's last observed floor and walls), he staggers back
+and round at 45 degrees, then along the edge at 90, to the side of the floor's middle first; in a
+corner he stands (Rivet pinned him there and earned it). Same pace, still in his steam, still open.
+Tests: `test_torque_vent_slide.gd` (4).
+
+Torque, `--n40=on`, seeds 1-2, `--duel-n40=off -> on`, `idle_why` ticks:
+
+| bot, seed | dazed (vent + intro) | gap | idle in reach |
+|---|---|---|---|
+| duel s1 | 80 -> 53 | 51 -> 49 | 6.7 -> 5.3 % |
+| duel s2 | 53 -> 53 | 53 -> 53 | 5.6 -> 5.5 % |
+| humanduel s1 | 136 -> 53 | 72 -> 65 | 9.2 -> 4.9 % |
+| humanduel s2 | 56 -> 53 | 61 -> 90 | 5.4 -> 7.2 % |
+
+The 53 left is the 0.9 s intro (he squares up while Rivet stands 14 m off, inside his rivet
+burst's band, so the gauge counts it as "in reach"). Without it every fight is at 2-5 %. The vent
+stand is gone. The `gap` stands are about a second a fight, spread thin (the picker's gap with
+Rivet inside his keep distance): not worth a new move.
+
+Film (`take-vent-off` / `take-vent-on`, duel bot, seed 1, his first vent at 34.6 s): main backs
+him straight into the taxi and he stands pinned against it for about a second while Rivet cuts
+him; with the flag he staggers along the cab's side and round its corner, Rivet following. At
+normal speed it reads as a man reeling along a car, not a stuck sprite. Kept.
+Gates: `run_unit --changed` 7458 passed, 0 failed, 3 skipped.
