@@ -81,3 +81,23 @@ Rivet's sprite covers Torque's chest at point-blank, so the tell reads mostly fr
 it and the snap after; the throw itself (Rivet flung back 2-3 m with a hit spark) reads clearly at
 normal speed. The hugger walks straight back in every time: a bot does not learn.
 Honest: the frame-perfect hugger still takes 73.5 % of his hp in 150 s; it now dies once a fight.
+
+Commit ac4c66787 (cycle 1). Gates: `run_unit --changed` selected the full suite (LaunchArgs is
+an autoload): 7454 passed, 0 failed, 3 skipped. `run_scenarios --changed`: 71 passed, no digest
+moved. The pre-commit lint: all 23 checks (after one canonical-JSON and one gdformat fix).
+`torque_moves.gd` stays at 200 lines: the shove's count reads from the brain's `picks.shove`.
+
+## Cycle 2 (01:45-02:15): Servo's strings 3/3/4, measured
+
+Servo, `--n40=on`, seeds 1-2, `--duel-n40=off -> on` (strings 2/3/4 -> 3/3/4):
+
+| bot | won | ttk | taken | deaths | dealt (lost fights) |
+|---|---|---|---|---|---|
+| `duel` | 2/2 -> 2/2 | 105.6 -> 111.8 s | 134 -> 237 | 2 -> 3 | |
+| `humanduel` | 0/2 -> 0/2 | | 366 -> 448 | 6 -> 7 | 64 % -> 66 % |
+
+The first phase's strings of three are more pressure: the perfect defender still wins, 6 s slower,
+and takes more. The person-like bot loses to Servo in 150 s in both arms (a death gives him his
+phase back, and on `BotHand` it dies about every 20 s). Kept: it is the owner's n37 call and it
+changes no hp or damage; the bigger finding is that Servo under `--n40=on` is already the hardest
+duel for a late reader. That is a call for the owner's own play, not a number for me to turn.
