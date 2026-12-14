@@ -76,3 +76,27 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
 - Also seen (spans, not yet touched): `draw: gauntlet_floor.gd` 29.6 ms on frame 2233 (wave 2's robots
   arrive), and late in wave 5 a sustained `draw: fx_ground.gd` 6-12 ms + `draw: wheel_readout_view.gd`
   12-17 ms (HUD, not mine) a frame with spans on.
+
+## Cycle 4 (10:25-10:50): the wave's arrival frame: the street's step and the robot's rig
+
+- The night-on spans run named the arrival frame of wave 2 (2233, 52 ms summed): `draw: Node2D in
+  gauntlet_floor.gd` 29.6 ms, i.e. GauntletFloor's held child redrawing all three blocks of the street's
+  window (frontage, ground marks, n39 prop shadows, furniture) because the window stepped one block as the
+  wave began; and the robot's rig built that frame (probe: 11-18 ms, pouncer at wave 2 night on, war machine
+  at wave 5 night off).
+- **Built** `GauntletFloorBlocks` (features/gauntlet, new): one item per block per layer under three layer
+  items in the old order, so a window step draws only the block that came in (a view change or a perspective
+  eye still redraws all). GauntletFloor keeps the west extension and the gate barrier on its held child and
+  hands the blocks over (shared edit: 7 lines -> 2).
+- **Pixel identity:** `tools/film/take.mjs gauntlet --unit=tick --from=2080 --frames=150` (seed 1, night on,
+  through the step at tick 2098), before (patch reversed) | after: **150 of 150 frames byte-identical** (JPEG md5).
+- **Built** `RobotRigSpares` (features/arena, new): FightWarm's `_warm(kind)` (next wave's kinds, kinds
+  standing) names a kind; for a machine kind (enemies.json `machine` / `body: robot`) ArenaRobotRigs builds one
+  hidden spare rig a frame at a time, never within 120 frames of that kind's last take or build; the arrival
+  takes it (moved to the end of the children, as a fresh add_child). Same build call as before.
+- **Measured** (spans, night on, seed 1, one run an arm, the machine busy): `draw: Node2D in gauntlet_floor.gd`
+  max 29.6 -> 0.29 ms; `arena_robot_rigs.gd` max 31.5 -> 10.0 ms (the slump load of cycle 3 and the arrival
+  builds both gone; the probe saw no rig build over 3 ms on an arrival); `carry_warm.gd` max 15.0 -> 2.2 ms.
+  Frames over 50 ms 25 -> 4, over 33 ms 172 -> 144 (noise-heavy). The robot and floor frames left the
+  12-worst list; what is on it now: `world.gd` (the sim step) 32-62 ms, `type_hint_pip.gd` 43 ms, and a
+  sustained `draw: wheel_readout_view.gd` 12-17 ms late in wave 5 (HUD: not mine; for the director).
