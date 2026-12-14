@@ -134,3 +134,16 @@
 - The dusk's rise had no film: `chase_probe --chase-calm=<s>` (dev) lets the heat go at a second and
   runs to the end. Filmed seed 3 (`r4_chase_dusk_falls_and_rises.mp4`): wanted 3 at 1 s, dusk by
   3.5 s, the heat let go at 10 s, the rise from 13 s, day again by about 19-21 s, the cones off.
+- Committed `63e13cecc`.
+
+## Cycle 7 (02:45-): the swerve that cancels itself (tried, REVERTED)
+
+- The biggest cruiser losses left (careful driver, seed 4: 41, 64, 70 hp) traced with a temporary
+  stick log: the trail steers at about -0.5, right on the straight look's gate (|steer| < 0.5). One
+  tick the look is on, sees the parked car, swerves +0.65 and lifts; the next tick the steer is
+  -0.52, the look is off, full throttle. Chattering, the car holds its heading and hits at 21 m/s.
+  In the other two the trail's hard turn and the swerve to the other side cancel.
+- Tried A: walk the straight line along the arc the steer makes (no gate; radius about 0.04 v^2).
+  Tried B: the straight look always on, no arc. Five seeds, the escape driver, own losses a minute
+  (gate | A | B): 73 | 106 | 142; pressure 0.27 | 0.26 | 0.28. Careful driver with A: 154 -> 145
+  a minute (noise). Neither is better: both reverted, the gate stays. Written down as still weak.
