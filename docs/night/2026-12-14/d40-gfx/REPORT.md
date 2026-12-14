@@ -140,6 +140,10 @@ removed), `core/render/look_n39.gd` (back to main), `features/arena/arena_floor_
 - With `--look-n39=off` the arena floor still issues one flat shadow polygon per prop (~80 draws); nobody
   runs that by default, so I left it.
 - The gauntlet's 20-50 ms street-redraw hitches (look on or off) are the frames lane's.
+- The arena floor's FIRST draw at load is 180-205 ms of GDScript (look on or off; prop textures and cards
+  loading): it is inside the duel's first, 124-136 ms frame. A warm-up item for the frames lane.
+- During the boss pitch ease the held arena floor redraws every frame (~1.9 ms: props 1.7, tiles 0.2), look
+  on or off; the props lift with the pitch, so only a cheaper prop draw would help.
 - The p99 numbers today come from a shared machine; a quiet-machine pair of the King duel (look on / off on
   this branch) is still worth one run before the next look change.
 - The n40 night's own weak points are untouched (rain never stops, small splashes, a damp-only pavement).
