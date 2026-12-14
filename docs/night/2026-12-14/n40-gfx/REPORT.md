@@ -30,12 +30,14 @@ same seed (gauntlet, `--bot=average --seed=7`, 1280x800, fixed 60), flag off aga
 | `79bbf624a` | A north shop's fan starts behind its own glass, so on a narrow pavement it lights the window, not half the road. |
 | `7f74ee19c` | A lamp post at dusk lays a crisp two-band disc of light instead of soft haze. |
 | `8ecdcf0e2` | The rain's streaks cost a GPU wash again: cheap rejects beside each streak and on the pale print. |
+| `b8218ee22` | In the rain the pavement by the road soaks in dark blotches; the roofs stay dry. |
 | `ae9a438b0` | (dev) The street take films any scene by drawn frame; the city chase in the rain was checked. |
 | journal / decision / report | `0a68bb1d1`, `eaf4c8859`, `8dfdb2194`, `291ec5e20`, `eeb0ef40b` |
 
 **Tried and reverted**
-- Wet blotches on the pavement. They hardly showed on the narrow pavement strips, and they printed a
-  camouflage pattern over every roof. Filmed, then reverted.
+- Wet blotches on the pavement, chosen by tone. They hardly showed on the narrow pavement strips and printed
+  a camouflage pattern over every roof. Filmed, then reverted. The second try (`b8218ee22`) only wets pale
+  pixels within 1.6 m of the road's charcoal.
 - The first two splash prints were too small to read: a 0.6 px ring the size of a rain-drop ring, laid under
   the body. Rebuilt once, then kept.
 
@@ -97,7 +99,8 @@ Final run at 03:33-03:46, after the last code change (`7f74ee19c`):
 3. `rain_streaks_2x.png`: one shop in the rain, 2x (fan, ripple streak, strokes).
 4. `pair_dusk_shop_fans_7000.jpg`, and `dusk_fall_after.mp4` | `dusk_fall_before.mp4`: dusk without the fog discs.
    These were filmed before the last two small changes (the north fans set back, the lamp disc).
-5. `boss_wave_in_rain.png`: wave 10 played in the rain; the fight reads.
+5. `boss_wave_in_rain.png`: wave 10 played in the rain; the fight reads. `wet_pavement_2x.png`: the kerb side
+   of the pavement soaked.
 6. `rain_pick_view_tilt.png` (your tilt view), `city_chase_rain_n40.png`, `streak_ladder_vs_ripple_2x.png`,
    `pair_lamp_disc_2x.png`.
 
@@ -119,8 +122,8 @@ Final run at 03:33-03:46, after the last code change (`7f74ee19c`):
 - Dusk lamp posts are now a crisp 3 m two-band disc (`lamp_disc`). That is a small gain: on the dark road it
   can still read as a pale coin more than as light.
 - On a narrow pavement a south shop's fan reaches about 4 m into the road (a north one about 3 m).
-- The pavement does not read wet; only the road does. My one try printed camouflage on the roofs (reverted).
-  Next: a pavement mask from the street's own data, not from tone.
+- The pavement reads only a little damp (blotches near the kerb). On the wide plaza pavements the far side
+  stays dry.
 - The foot splashes are small at 32 px/m and I have only seen them in stills. Next: look at them in motion and
   at 48 px/m.
 - The rain never stops once it starts, and it has no sound (audio is not this lane's).
