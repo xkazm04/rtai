@@ -128,3 +128,18 @@ Committed `5cae9294c` (01:33).
   round the gap; they cannot hide behind it from a round). Unit: the box stops a round before,
   nothing after, the other car keeps its box. Bot seed 4 with it: same presses, same kills,
   SCRIPT ERROR 0. Unit `test_souls_n40_fling` + `test_souls_round2_dent`: 19 passed.
+- Dent leaves a moving car alone (faster than 0.5 m/s: the police's or the city's traffic):
+  the throw is for parked cars, and free roam has driven ones. Commit `7a19ce227`.
+
+## Cycle 5 (02:00-): the souls in the roam lane's free-roam fight (brief item 3)
+
+- The roam lane has landed `--roam-fight` (two commits on `n40-roam`). I merged it on a scratch
+  branch in my tree (`tmp-souls-roam`, deleted after; nothing of it is on `n40-souls`) and ran
+  their probe: `roam_probe --n40=on --roam-take=chase --roam-souls=on --roam-seconds=45`,
+  headless then filmed. SCRIPT ERROR 0. Rivet owns Tonnage, Kerf and Ohm there (their story
+  locks: `Quest1Session.acts_done`; Dent shows the padlock). In 45 s: 20 kills, 7 by Kerf's
+  drop (two chains of three), 6 by Tonnage's dump (5 in one), 7 by the claw. On film the
+  Tonnage drop on the pocket reads as in the gauntlet (the teal machine, the cracks, bodies
+  thrown); `c5-roam-tonnage.mp4`. Dent's throw is not exercised there (locked); its code needs
+  nothing from the street: no stations means no curb box to lift, and moving traffic is left
+  alone.
