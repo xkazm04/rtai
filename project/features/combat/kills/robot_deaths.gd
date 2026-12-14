@@ -63,6 +63,7 @@ func weapon_of(id: int) -> StringName:
 func play(h: Fighter, rig: CutRig, kind: StringName, dir: Vector2) -> RobotDeathFx:
 	var live: bool = RobotDeathType.on() and RobotDeathType.war_overload()
 	kind = RobotDeathType.boss_kind(h.archetype, type_of(h.id), kind, live)  # n36 routes2 W2
+	kind = NewFoeFinishFx.death_for(arena, h, kind)  # n40 foes: the n39 kinds' own deaths
 	if kind == RobotDeathType.STANDARD or taken.has(h.id):
 		return null
 	var at: Vector2 = h.pos * SimConst.PX_PER_M
@@ -74,7 +75,9 @@ func play(h: Fighter, rig: CutRig, kind: StringName, dir: Vector2) -> RobotDeath
 	if row != null:  # D2: the blade's robot fatality is a cut, whatever the blade's type
 		var cut: StringName = RobotDeathType.kinds()[DamageTypes.SLASH]
 		kind = RobotDeathTable.shipped().blade_finish(h.archetype, weapon_of(h.id), cut)
-	var fx: RobotDeathFx = make(kind)
+	var fx: RobotDeathFx = NewFoeFinishFx.own(h.archetype, kind)  # n40 foes: their own deaths
+	if fx == null:
+		fx = make(kind)
 	if fx is RobotDeathFall and RobotDeathDecay.enabled() and kind != &"robot_burnt":
 		(fx as RobotDeathFall).source = card
 	fx.kind = kind

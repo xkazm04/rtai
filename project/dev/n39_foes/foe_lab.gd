@@ -32,7 +32,9 @@ const KNOWN: PackedStringArray = [
 ]
 const OWN_FIRST: int = 8
 const FRAME: Vector2i = Vector2i(1920, 1080)
-const ANSWERS: PackedStringArray = ["ignore", "dodge", "roll", "guard", "parry", "bot"]
+const ANSWERS: PackedStringArray = [
+	"ignore", "dodge", "roll", "guard", "parry", "parry-late", "bot"
+]
 const READERS: PackedStringArray = ["reader", "reader-parry", "reader-reflex", "reader-backoff"]
 
 var _lab: String = "pouncer"
@@ -44,6 +46,7 @@ var _frames_out: String = ""
 var _fire: String = "always"
 var _tracing: bool = false
 var _tally: FoeLabTally = FoeLabTally.new()
+var _stance: FoeStanceWatch = FoeStanceWatch.new()  # n40 foes
 var _written: int = 0
 var _last_tick: int = -1
 var _done: bool = false
@@ -95,6 +98,7 @@ func _run_headless() -> void:
 	while not _over():
 		session.step()
 		_tally.observe(session.stage.arena)
+		_stance.observe(session.stage.arena)
 		_trace()
 	_report()
 	_result_path = ""
@@ -151,6 +155,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	_last_tick = session.tick()
 	_tally.observe(session.stage.arena)
+	_stance.observe(session.stage.arena)
 	_follow()
 	if _over() and _frames_out.is_empty():
 		_close()
@@ -195,6 +200,7 @@ func _report() -> void:
 	row["frames"] = _written
 	row["wave"] = run.wave
 	row["cues"] = FoeLabTally.cues(self)
+	row["stance"] = _stance.row()
 	if pilot is FoeReaderPilot:
 		row["reader"] = (pilot as FoeReaderPilot).stats
 	Log.info("foe-lab", JSON.stringify(row))

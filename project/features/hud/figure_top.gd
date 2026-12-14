@@ -62,7 +62,7 @@ func card_of(h: Fighter) -> Sprite2D:
 ## The top centre of `card`'s drawn figure on screen: CELL_TOP of its cell above its origin.
 static func figure_top(card: Sprite2D) -> Vector2:
 	var r: Rect2 = card.get_rect()
-	var up: float = r.position.y * CELL_TOP
+	var up: float = r.position.y * CELL_TOP * NewFoeCard.top_k(card)  # n40 foes: a slumped kind
 	return card.get_global_transform_with_canvas() * Vector2(r.get_center().x, up)
 
 

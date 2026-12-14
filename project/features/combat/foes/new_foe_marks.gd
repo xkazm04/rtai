@@ -13,6 +13,8 @@ const ARM_LIFT_M: float = 0.85
 const CATCH_LIFT_M: float = 0.7
 ## Slack of a flying or returning cable, as a share of its length.
 const SAG: float = 0.08
+## n40 foes: a broken winch lets its cable go: the hook drops to the ground, the line hangs.
+const DROP_SAG: float = 0.3
 const SEGMENTS: int = 10
 const GLINT: Color = Color("#f4ecd2")
 const GLINT_R: float = 11.0
@@ -30,8 +32,9 @@ var _glint_at: Vector2 = Vector2.ZERO
 var _shell: Vector3 = Vector3(0.0, 0.0, -1.0)
 
 
-## Reads the winch's hook this frame (no cable for any other kind, or with the hook home).
-func cable(card: Sprite2D, h: Fighter, brain: WinchBrain) -> void:
+## Reads the winch's hook this frame (no cable for any other kind, or with the hook home);
+## `dropped`: the winch is broken and the cable lies slack on the ground.
+func cable(card: Sprite2D, h: Fighter, brain: WinchBrain, dropped: bool = false) -> void:
 	var had: bool = not _line.is_empty()
 	_line.clear()
 	if brain != null and brain.hook_out and h.alive():
@@ -40,9 +43,10 @@ func cable(card: Sprite2D, h: Fighter, brain: WinchBrain) -> void:
 			(h.pos + brain.aim * WinchBrain.HAND_M) * ppm - Vector2(0.0, ARM_LIFT_M * ppm)
 		)
 		var lift: float = CATCH_LIFT_M if brain.latched else ARM_LIFT_M
+		lift = 0.0 if dropped else lift
 		var to: Vector2 = brain.hook_at * ppm - Vector2(0.0, lift * ppm)
-		_taut = brain.latched
-		var sag: float = 0.0 if _taut else from.distance_to(to) * SAG
+		_taut = brain.latched and not dropped
+		var sag: float = 0.0 if _taut else from.distance_to(to) * (DROP_SAG if dropped else SAG)
 		@warning_ignore("return_value_discarded")
 		_line.resize(SEGMENTS + 1)
 		for i: int in SEGMENTS + 1:
@@ -53,16 +57,19 @@ func cable(card: Sprite2D, h: Fighter, brain: WinchBrain) -> void:
 		queue_redraw()
 
 
-## Reads the lobber's canister this frame: a point on the ground and how high over it.
-func shell(card: Sprite2D, brain: LobberBrain, tick: int) -> void:
+## Reads the lobber's canister this frame: a point on the ground and how high over it;
+## `held` (n40 foes): its lobber is stunned or broken, so a canister that has arrived lies on the
+## street (it bursts when its lobber is stepped again) instead of hanging in the air.
+func shell(card: Sprite2D, brain: LobberBrain, tick: int, held: bool = false) -> void:
 	var had: bool = _shell.z >= 0.0
 	_shell.z = -1.0
 	if brain != null and card.visible:
 		var at: Vector3 = brain.shell_at(tick)
 		if at.z >= 0.0:
 			var ppm: float = SimConst.PX_PER_M
+			var rest_m: float = 0.15 if held and at.z >= 1.0 else 0.6
 			_shell = Vector3(
-				at.x * ppm, at.y * ppm, sin(PI * at.z) * SHELL_LIFT_M * ppm + 0.6 * ppm
+				at.x * ppm, at.y * ppm, sin(PI * at.z) * SHELL_LIFT_M * ppm + rest_m * ppm
 			)
 	if had or _shell.z >= 0.0:
 		queue_redraw()
