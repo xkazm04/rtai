@@ -5,15 +5,21 @@ extends Node
 ## picked from the gauntlet's card or off the ground loaded its armed run grid (12-33 ms), walk
 ## grid and equipped strip on the main thread the first frame his pose asked for them (gauntlet
 ## seed 1: 2282-2288 34 / 47 ms, 2828 67 ms, 3678 46 ms, all `rivet_*_eq_<gun>` cold loads).
-## Each frame this looks at the guns in his carry slots and on the ground (WeaponPickups), and asks
-## a worker for the strips of any it has not seen (RivetStripWarm.paths, through StreetStrips): a
-## gun on the ground warms before he walks over it, a picked one during its draw. Only WHEN a
-## decode runs moves, never a pixel. Off with `--strip-prefetch=off` (StreetStrips.prefetch).
+## Each frame this looks at the guns in his carry slots and on the ground (WeaponPickups); the
+## strips of any it has not seen (RivetStripWarm.paths) are asked of a worker through StreetStrips,
+## a few a frame inside BUDGET_US (asking all of a gun's at once cost a 15 ms frame): a gun on the
+## ground warms before he walks over it, a picked one during its draw. Only WHEN a decode runs
+## moves, never a pixel. Off with `--strip-prefetch=off` (StreetStrips.prefetch).
+
+## The main-thread time a frame may spend asking (a request opens the strip's import first).
+const BUDGET_US: int = 1500
 
 var held: RivetHeldView = null
-## How many guns were asked for (tests, the log).
+## How many guns were seen with cards on (tests, the log).
 var asked: int = 0
 var _seen: Dictionary[StringName, bool] = {&"": true}
+var _guns: Array[StringName] = []
+var _paths: PackedStringArray = PackedStringArray()
 
 
 ## Joins `view` (RivetHeldView._ready): its pilot's carry is read every frame.
@@ -26,24 +32,39 @@ static func attach(view: RivetHeldView) -> void:
 
 func _process(_delta: float) -> void:
 	var carry: RivetCarry = held.pilot.carry if held != null and held.pilot != null else null
-	if carry == null:
-		return
-	for id: StringName in carry.slots:
-		see(id)
-	for item: WeaponPickups.Item in carry.ground.items:
-		see(item.id)
+	if carry != null:
+		for id: StringName in carry.slots:
+			see(id)
+		for item: WeaponPickups.Item in carry.ground.items:
+			see(item.id)
+	@warning_ignore("return_value_discarded")
+	step(BUDGET_US)
 
 
-## Asks for gun `id`'s strips under the view's art once (the carry's own load-time warm asked
-## its first guns already; StreetStrips skips what is loaded or asked).
+## Queues gun `id` once (the carry's own load-time warm asked its first guns already;
+## StreetStrips skips what is loaded or asked).
 func see(id: StringName) -> void:
 	if _seen.has(id):
 		return
 	_seen[id] = true
-	var view: ViewMode = ViewMode.shared()
-	if not view.cards:
+	if not ViewMode.shared().cards:
 		return
 	asked += 1
-	var weapons: Array[StringName] = [id, WeaponArtKey.of(id)]  # the strips' file key
-	for path: String in RivetStripWarm.paths(view.art, weapons):
-		StreetStrips.prefetch(path)
+	_guns.append(id)
+
+
+## Asks for queued strips until `budget_us` is spent (at least one step a call). Returns how
+## many requests are still waiting (paths of the gun in hand, and guns not yet listed).
+func step(budget_us: int) -> int:
+	var t0: int = Time.get_ticks_usec()
+	while not (_paths.is_empty() and _guns.is_empty()):
+		if _paths.is_empty():
+			var id: StringName = _guns.pop_front()
+			var weapons: Array[StringName] = [id, WeaponArtKey.of(id)]  # the strips' file key
+			_paths = RivetStripWarm.paths(ViewMode.shared().art, weapons)
+		else:
+			StreetStrips.prefetch(_paths[0])
+			_paths.remove_at(0)
+		if Time.get_ticks_usec() - t0 >= budget_us:
+			break
+	return _paths.size() + _guns.size()

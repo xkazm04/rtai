@@ -25,3 +25,15 @@ func test_the_strips_it_asks_for_name_the_armed_run() -> void:
 	var got: PackedStringArray = RivetStripWarm.paths("p70", weapons)
 	assert_has(got, RivetStrips.DIR + "p70/" + RivetWalk.ARMED_RUN + "machine_pistol.png")
 	assert_has(got, RivetStrips.DIR + "p70/" + RivetWalk.ARMED + "machine_pistol.png")
+
+
+func test_a_tiny_budget_asks_one_step_a_frame() -> void:
+	var w: CarryWarm = CarryWarm.new()
+	autofree(w)
+	w._paths = PackedStringArray(["res://a.png", "res://b.png", "res://c.png"])
+	assert_eq(w.step(0), 2, "one request a step")
+	assert_eq(w.step(0), 1)
+	w._guns.append(&"machine_pistol")
+	while w.step(100000) > 0:
+		pass
+	assert_eq(w.step(0), 0, "drained")

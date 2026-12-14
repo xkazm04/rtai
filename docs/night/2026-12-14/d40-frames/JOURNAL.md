@@ -63,3 +63,16 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
   contention n40 tooling also saw), 3678 46 ms -> under the line.
 - The robot probe: the war machine's arrival (wave 5, frame 3868): rig build 11-18 ms + its first pose
   4-6 ms inside `ArenaRobotRigs`; the hitch frame (3869) was 55-60 ms, so most of it is elsewhere: next.
+
+## Cycle 3 (10:10-10:25): the n40 robots' first slump; CarryWarm's own frame
+
+- Gauntlet night on (`--n40=on`), seed 1, 5 waves, windowed, `--spans` + the probe: the arrival rig builds
+  are 11-18 ms (pouncer wave 2), but the robots' worst frames were later, on a NOT fresh rig, inside the
+  card: pouncer 30.1 ms (2383), winch 27.4 ms (3313), lobber 19.8 ms (3842). Cause: `NewFoeDown.texture`
+  `load()`s `<kind>_down.png` on the frame a new kind first slumps broken (n40 foes' drawn slump). Fixed:
+  `FirstKillWarm.paths` lists the four down cards when `NewFoesN40.on()` (asked of a worker at the attach).
+- My own regression: `carry_warm.gd` cost 14.95 ms on frame 3312 (the pick card's gun: ~28 `exists` + ~12
+  `load_threaded_request` calls in one frame). Now a queue drained inside 1.5 ms a frame.
+- Also seen (spans, not yet touched): `draw: gauntlet_floor.gd` 29.6 ms on frame 2233 (wave 2's robots
+  arrive), and late in wave 5 a sustained `draw: fx_ground.gd` 6-12 ms + `draw: wheel_readout_view.gd`
+  12-17 ms (HUD, not mine) a frame with spans on.

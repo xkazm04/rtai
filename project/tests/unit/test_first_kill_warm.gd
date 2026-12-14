@@ -94,3 +94,15 @@ func test_the_warm_is_on_by_default_and_follows_warm_kills() -> void:
 	LaunchArgs.parse(["--impact-n40=off"])
 	assert_false(ImpactN40.warm(), "an explicit --impact-n40=off is main's before")
 	LaunchArgs.parse()
+
+
+func test_the_slumped_cards_are_listed_with_the_n40_foes() -> void:
+	LaunchArgs.parse(["--n40=on"])
+	var got: PackedStringArray = FirstKillWarm.paths("p70")
+	for kind: StringName in NewFoes.KINDS:
+		assert_has(got, NewFoeDown.ART % kind, "loaded on the frame a %s first breaks" % kind)
+	LaunchArgs.parse([])
+	assert_does_not_have(
+		FirstKillWarm.paths("p70"), NewFoeDown.ART % NewFoes.KINDS[0], "off: unused"
+	)
+	LaunchArgs.parse()

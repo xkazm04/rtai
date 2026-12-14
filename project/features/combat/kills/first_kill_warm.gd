@@ -28,6 +28,8 @@ static func paths(art: String) -> PackedStringArray:
 		_add(out, GunFxImpactCells.DIR + file)
 	for kind: StringName in NewFoes.KINDS:  # a robot wave's card sheet, loaded on its arrival frame
 		_add(out, NewFoeCard.ART % kind)
+		if NewFoesN40.on():  # d40: its slumped card, loaded on its first break (20-30 ms)
+			_add(out, NewFoeDown.ART % kind)
 	for file: String in ResourceLoader.list_directory(SFX):
 		if file.ends_with(".wav") or file.ends_with(".ogg"):
 			_add(out, SFX + file)
