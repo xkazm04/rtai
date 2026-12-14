@@ -187,3 +187,15 @@ stance book breaks them and when a finisher kills them.
   hp bar and the book's sparks sit just over the slumped body. Filmed (snapper, parried, not
   finished): the bar over the buckled body, then back at standing height when it gets up.
   `run_unit --changed` mapped the hud file to the FULL suite: 7461 passed, 0 failed, 3 skipped.
+
+## 03:15-03:30: final gates, a batch, and stopping
+
+- Final gates on the final code: scenarios 41 passed, lint 23/23, unit FULL 7461 passed 0 failed.
+- `foe_lab_batch` on the final build, waves 1-4, seeds 1-6, the game's own bot, `--n40=on` with
+  `--foes-n40=on` and `=off`: **all six rows identical** (every field the batch writes:
+  wave reached, hp lost, kills, the hits by weapon). The flag changes only what is drawn and heard.
+  (`gtai-masters/n40/foes/batch_6seeds_foes_n40_{on,off}.jsonl`.)
+- An electro-gun take to film a stunned kind failed again (the game's bot clawed the winch); the
+  stun recoil stays unit-tested only.
+- I stopped changing code at 03:15 so that the gates above hold for exactly what the director
+  merges; another change would need another 20-minute scenario run on a machine at its cap.

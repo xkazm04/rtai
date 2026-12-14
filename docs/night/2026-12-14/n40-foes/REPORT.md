@@ -94,6 +94,8 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
 - **Flag on vs off, same seed** (mixed lab, game's own bot, 30 s): identical tally lines (kills
   5.8, 9.7, 11.5, 24.6 s; winch and lobber broken and finished). Lobber gunned: kills 3.3 / 8.4 s
   both ways.
+- **At scale:** `foe_lab_batch` waves 1-4, seeds 1-6, the game's bot, flag on vs off: all six
+  rows identical (wave, hp lost, kills, hits by weapon).
 - **Sounds:** every new cue fired once per take, none culled (four 9 s takes with sound).
 - Images: 4 of 8 used, all kept (each read before use; the lobber's re-painted green by script).
 
@@ -154,3 +156,5 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
 - `node tools/lint/lint.mjs` (03:16, on the final code): **all 23 checks pass** over 3648
   GDScript files.
 - Every commit went through the pre-commit hook's lint (no `--no-verify`).
+- I stopped changing code at 03:15 so these gates hold for exactly what is merged; nothing of
+  mine is running, and the tree is clean.
