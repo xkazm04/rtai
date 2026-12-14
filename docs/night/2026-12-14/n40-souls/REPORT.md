@@ -42,6 +42,8 @@ lane's free-roam fight (scratch merge, film): Tonnage and Kerf kill there; Dent 
 - `9d9a0337f` the full form's seized car takes its curb box too (n39's "next" item 2).
 - `a0b91c503` integration test in the real street: the throw, the gap, the replay, flag off.
 - `2503dd2a8` a thrown car shot to a wreck in the air does not blow a second time.
+- `7e153caf2` the ready brackets show whenever Dent is Rivet's and ready, not only while he is
+  the selected soul (with four souls a player presses his number key with another selected).
 - Docs and journal: `5d484f885`, `1cc1fdaa8`, `95972c8a1`, `56042b90b`, `46deb4fb7`, later ones.
 
 **Tried and changed, nothing reverted:** the first ease snapped the car's heading round in one
@@ -85,7 +87,9 @@ does not read.
 - Everything else is in `features/souls/`, `ghost_n40.json` and its schema, `docs/ghosts/`, my
   tests.
 
-## Digests and gates (on `2503dd2a8`, 03:13-03:30; only docs changed after it)
+## Digests and gates (on `2503dd2a8`, 03:13-03:30; after it only docs and the view-only
+`7e153caf2`, whose own tests passed: `test_souls_n40_answer`, `test_ghost_deploy_view` 7 of 7, and
+the commit hook's lint 22 of 22)
 
 - `node tools/lint/lint.mjs`: all 23 checks pass.
 - `node tools/tests/run_unit.mjs --changed=int-n40`: 1056 passed, 0 failed, 0 skipped.
