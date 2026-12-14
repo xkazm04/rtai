@@ -112,6 +112,8 @@ Run at `137e00858` (code final; later commits are docs only):
 1. `box_after_s3_w2.mp4` | `box_before_s3_w2.mp4` (and the `_sheet.png` stills): chase seed 3,
    wanted 2, 17-27 s. A cruiser comes up the side street, turns into his lane ahead of him at the
    junction and he ends up on its bumper; before, open road ahead the whole time.
+   `box_after_s2_w3.mp4` (+ sheet): the same at wanted 3; he turns after the cruiser and drives on
+   its bumper down the side street.
 2. `street_dent_after_s4.mp4` | `street_dent_before_s4.mp4`: gauntlet seed 4, the same Dent drop at
    tick 1365. After: the barricade segment parks four cars, the van wears the brackets and flies
    into five cops, four die in the fireball. Before: bare kerbs, a ground blast.
@@ -139,6 +141,8 @@ Run at `137e00858` (code final; later commits are docs only):
   every block rarely meets one.
 - Cruisers still lose 60 hp a chase on their own (walls 22, traffic 21); the head-in adds cruisers,
   so more of them crash than in n40.
+- The side-street cruiser can cut the pavement corner on its way in (seed 2's wanted-3 take): the
+  sidewalk is open ground to the cars, and a sharp turn at 7 m/s still swings wide.
 - The city curb parks as baked (1.5 cars a 30 m kerb); Dent in free roam is not helped by this lane.
 - Street pace: +9 to +19 % per three seeds; the stalls at the block gate above.
 - Added cars use the card art index by count (`parked.size() % 8`), so a "sedan" row can draw as a
