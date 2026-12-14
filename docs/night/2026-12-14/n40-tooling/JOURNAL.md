@@ -177,3 +177,5 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   in reach, still out of reach and quiet stretch of each run (`longest`, GUT 8 passed).
 - Fixed in the report: "SCRIPT ERROR: SCRIPT ERROR:" said once; a `Node2D in gauntlet_floor.gd` node keeps its
   script's name and is owned by it; the play-pass report opens with the screens' state and the presentation line.
+- The close's quick smoke now ends with each boss for 40 s, the night on (`quick.bosses`, 2400 frames, ~4 min):
+  squad's crash came 17-80 s into four boss fights, and the quick smoke's 10 s windowed King would have missed it.

@@ -17,8 +17,8 @@
 // inside _ready, so it proves the sim, the tables and every script that loads; it does NOT run drawing code.
 // --windowed runs the same lines in a window on the second screen (`--position 0,1440`): the draw code runs and
 // the frame times include the render.
-// --quick is the close's pair (night close --smoke=quick, its default, about 20 minutes): the headless pass on the
-// off and on arms only, then a windowed pass of the four cases of smoke.json `quick`.
+// --quick is the close's pass (night close --smoke=quick, its default, about 20 minutes): the headless pass on the
+// off and on arms only, a windowed pass of the four cases of smoke.json `quick`, then each boss 40 s, the night on.
 // --both is the whole check in one command and on ONE tree: the headless pass, then the windowed pass (the arms
 // and frames of smoke.json `windowed`), one report with both, a last line that sums them.
 // --soak is the long look the short passes cannot take: the fights a person will actually play (the gauntlet,
@@ -179,11 +179,14 @@ async function both(flags, deps, given) {
   const a = await run({ ...flags, both: false, soak: false, quick: false, arms: flags.arms ?? q?.arms.join(','), out: join(base, 'headless') }, say, given);
   if (a === 2) return 2;
   const b = await run({ ...flags, both: false, soak: false, quick: false, windowed: true, arms: flags.arms ?? w.arms.join(','), only: flags.only ?? w.only?.join(','), frames: String(w.frames), out: join(base, 'windowed'), append: Boolean(flags.report) }, say, given);
+  // --quick: the bosses a little longer (smoke.json quick.bosses), the night on: n40's play-pass found a lane's
+  // crash 17-80 s into four boss fights that a 10 s run never reaches.
+  const lb = q?.bosses && !flags.only ? await run({ ...flags, both: false, soak: false, quick: false, windowed: true, arms: q.bosses.arms.join(','), only: q.bosses.only.join(','), frames: String(q.bosses.frames), out: join(base, 'bosses'), append: Boolean(flags.report) }, say, given) : null;
   // --both --soak: the long pass last, on the same tree.
   const c = flags.soak ? await run({ ...flags, both: false, out: join(base, 'soak'), append: Boolean(flags.report) }, say, given) : null;
   const word = (code) => (code === 0 ? 'PASS' : 'FAIL');
-  const worst = Math.max(a, b, c ?? 0);
-  out(`smoke: ${word(worst)}: ${c === null ? (q ? 'quick, both' : 'both') : 'all three'} passes: headless ${word(a)}, windowed ${word(b)}${c === null ? '' : `, soak ${word(c)}`}${worst ? `; ${lines.filter((l) => /^smoke: FAIL/.test(l)).map((l) => l.replace(/^smoke: FAIL: /, '')).join(' | ')}` : ''}`);
+  const worst = Math.max(a, b, lb ?? 0, c ?? 0);
+  out(`smoke: ${word(worst)}: ${c === null ? (q ? 'quick, both' : 'both') : 'all three'} passes: headless ${word(a)}, windowed ${word(b)}${lb === null ? '' : `, bosses ${word(lb)}`}${c === null ? '' : `, soak ${word(c)}`}${worst ? `; ${lines.filter((l) => /^smoke: FAIL/.test(l)).map((l) => l.replace(/^smoke: FAIL: /, '')).join(' | ')}` : ''}`);
   return worst;
 }
 

@@ -815,7 +815,8 @@ node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,uni
   committed since the round began and its tree clean; not yet: it stops and names them, or `--wait=<min>`
   looks again every `--poll` minutes), `merge` (the command above, all its steps: lint per merge, DLLs, the
   gates once, the debt fold), `smoke --tree=<int>` (`--smoke`: `quick` by default since n40: headless on the
-  off and on arms, then four windowed cases short; 16 min of runs measured on int-n40) and `page --night`
+  off and on arms, four windowed cases short, each boss 40 s with the night on; 16 min of runs measured on int-n40
+  before the bosses were added, ~4 more) and `page --night`
   (`--page=<dir>`, else `<int>/build/night-close/page`). It stops at the first conflict or red step with the
   files or failures named and prints the same line with `--resume`: green steps are skipped and a merge that
   stopped resumes from its own record. `<int>/build/night-close/close.md` has each step's verdict line, time
@@ -854,7 +855,7 @@ node tools/night/smoke.mjs --rev=int-n39 --report=<file.md>         # a throwawa
 node tools/night/smoke.mjs --night=n39 --both --soak --gates --report=<file.md>   # what the merge WOULD produce now: every lane's head merged, throwaway; all three passes, then its unit and scenario gates
 node tools/night/smoke.mjs --soak --report=<file.md> --append        # 90 s a fight, windowed, the night on: a boss's second phase, the third wave (12 runs, about 20 min)
 node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list   # narrow it; --list launches nothing
-node tools/night/smoke.mjs --quick --report=<file.md>       # the close's pair (night close's default): headless on off/on, then 4 windowed cases short (about 20 min)
+node tools/night/smoke.mjs --quick --report=<file.md>       # the close's pass (night close's default): headless on off/on, 4 windowed cases short, each boss 40 s (about 20 min)
 # smoke: FAIL: 40 run(s), 1 failed (1 only with the night on), 0 with a frame-time outlier against the base; first: arena:king@on SCRIPT ERROR at res://features/bosses/king/king_duel.gd:5 (unify)
 ```
 

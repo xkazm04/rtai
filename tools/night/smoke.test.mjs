@@ -408,9 +408,12 @@ test('the CLI: --quick is the close\'s pair: headless on off and on only, then t
   const windowed = calls.filter((c) => !c.headless);
   assert.ok(headless.length > 0 && headless.every((c) => !c.args.includes('--stance=on') || c.args.includes('--boss-brain=on')), 'no on+stance arm');
   assert.ok(headless.every((c) => !c.args.includes('--sky-n39=rain')), 'no rain arm');
-  assert.equal(windowed.length, CFG.quick.windowed.only.length * 2, 'the four cases, off and on');
-  assert.ok(windowed.every((c) => c.frames === String(CFG.quick.windowed.frames)));
-  assert.match(log.lines.at(-1), /^smoke: PASS: quick, both passes: headless PASS, windowed PASS/);
+  const bosses = windowed.filter((c) => c.frames === String(CFG.quick.bosses.frames));
+  const short = windowed.filter((c) => c.frames === String(CFG.quick.windowed.frames));
+  assert.equal(short.length, CFG.quick.windowed.only.length * 2, 'the four cases, off and on');
+  assert.equal(bosses.length, 5, 'then each boss longer, the night on');
+  assert.ok(bosses.every((c) => c.args.includes('--n40=on') && c.args.some((x) => x.startsWith('--boss='))));
+  assert.match(log.lines.at(-1), /^smoke: PASS: quick, both passes: headless PASS, windowed PASS, bosses PASS/);
   assert.equal(await main(['--quick', '--both'], { ...say(), runner }), 2);
 });
 
