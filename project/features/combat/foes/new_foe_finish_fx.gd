@@ -26,6 +26,12 @@ static func claims(arena: CombatArena, h: Fighter) -> bool:
 	return arena.duel.stance.tally.finish_tick == h.hurt_tick
 
 
+## The death fighter `h` dies by under the flag: its finisher kill, an electric power-down made
+## a shutdown into its wreck (NewFoeFallFx.death_for), else `death` as the machines play it.
+static func death_for(arena: CombatArena, h: Fighter, death: StringName) -> StringName:
+	return KIND if claims(arena, h) else NewFoeFallFx.death_for(h, death)
+
+
 ## The fx that draws death `death` of an n39 kind under the flag, or null (the machines' own):
 ## the finisher's (play marked it KIND) or a fall that lands in the kind's wreck.
 static func own(archetype: StringName, death: StringName) -> RobotDeathFx:

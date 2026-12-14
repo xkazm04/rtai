@@ -137,3 +137,15 @@ stance book breaks them and when a finisher kills them.
   takes most of the second's stance, one claw breaks it, it slumps in its own drawing ("recover"
   was its brain's phase), and the next finisher throws it in its dying drawing. Two wrecks side
   by side 0.8 s apart: the book's chain reads as a chain.
+
+## Cycle 6 (02:25-02:45): the kinds stood dead after an electric kill
+
+- Looking for the next worst thing: the machines' standard power-down (an electric kill: the
+  electro baton, the tazer, Ohm's bolt; any type with no robot death row) is played on the cut
+  rig, and the n39 kinds hide that rig under their card. **Filmed** (`--robot-death-as=electric`,
+  lobber, pistol, seed 3): the dead lobber stays standing, bright green, until decay. That is on
+  main under `--n39=on` too.
+- Now (flag on) such a death is `NewFoeFallFx.SHUTDOWN`: it seizes standing for 20 ticks in a
+  fine shudder while its plates grey, three short spark bursts, then its dying drawing and its
+  wreck at tick 30. One more hook line in `RobotDeaths.play` (`NewFoeFallFx.death_for`).
+  Filmed after, same seed and kill tick: seize, grey, over, wreck. Unit test added (10/10).

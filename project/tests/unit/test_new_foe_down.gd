@@ -160,3 +160,28 @@ func test_a_hit_jolts_the_card_along_the_blow_only_with_the_flag() -> void:
 		card.settle_jolt()
 		assert_eq(card.transform != placed, flag_on, "jolted: %s" % flag_on)
 	MachineJolt.forced = -1
+
+
+func test_an_electric_kill_seizes_and_lands_in_the_wreck_instead_of_standing_dead() -> void:
+	var std: StringName = RobotDeathType.STANDARD
+	assert_eq(NewFoeFallFx.death_for(foe, std), NewFoeFallFx.SHUTDOWN)
+	assert_eq(NewFoeFallFx.death_for(foe, &"robot_cut"), &"robot_cut", "a cut stays a cut")
+	var thug: Fighter = Fighter.new()
+	thug.archetype = &"robot_thug"
+	assert_eq(NewFoeFallFx.death_for(thug, std), std, "only the four")
+	var source: Sprite2D = Sprite2D.new()
+	source.texture = load(NewFoeCard.ART % NewFoes.WINCH)
+	source.hframes = 5
+	source.vframes = NewFoeCard.ROWS
+	var body: Node2D = Node2D.new()
+	body.add_child(source)
+	var fx: NewFoeFallFx = autofree(NewFoeFinishFx.own(NewFoes.WINCH, NewFoeFallFx.SHUTDOWN))
+	fx.kind = NewFoeFallFx.SHUTDOWN
+	fx.archetype = NewFoes.WINCH
+	@warning_ignore("return_value_discarded")
+	fx.mount(body, Vector2.RIGHT, arena)
+	arena.tick += NewFoeFallFx.LAND[NewFoeFallFx.SHUTDOWN] + 1
+	fx.step()
+	assert_eq(source.frame_coords.y, NewFoeDown.WRECK)
+	LaunchArgs.parse([])
+	assert_eq(NewFoeFallFx.death_for(foe, std), std, "flag off: the power-down as n39 had it")
