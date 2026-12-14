@@ -921,8 +921,8 @@ node tools/night/play_pass.mjs --night=n40 --cases=<lanes.json> --report=<file.m
 ```
 
 - Checks (`--play-watch=<json>`, `dev/play_watch`, carried wherever FightFrames is: the arena, the gauntlet,
-  survival): a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s beyond 3 m (at
-  a wall or not); 10 s with no health change, tell, swing, shot or arrival. For every run: error lines (lane by
+  survival): a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s out of reach, beyond 3 m
+  or pressed to a wall; 10 s of no fight (nobody hurt, no tell, swing or shot, nobody arriving; foes walking about do not count). For every run: error lines (lane by
   git blame; older lines are the base's) and frames over 25 ms after the warm-up.
 - `--spans`: NodeSpans in every run; a stutter is then told with the nodes behind its worst frames and sent to the
   lane of the costliest one's folder (gauntlet, 02:30: `ghost_deploy_view.gd 53 ms` -> souls).

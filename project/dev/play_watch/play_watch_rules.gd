@@ -7,7 +7,8 @@ extends RefCounted
 ##   hurt for IDLE_TICKS while Rivet loses no health;
 ## - still_out_of_reach: a foe out of reach that stands as still for STUCK_TICKS, farther
 ##   than FAR_M or pressed to a wall (at_wall: a solid within WALL_M of its body);
-## - quiet: nothing for QUIET_TICKS (no health moves, no tell, no swing, no shot, nobody arrives).
+## - quiet: no fight for QUIET_TICKS (nobody hurt, no tell, swing or shot, nobody arrives or
+##   falls; foes walking about do not count).
 
 const REACH_M: float = 1.6
 const FAR_M: float = 3.0
@@ -32,6 +33,7 @@ class Track:
 	var anchor: Vector2 = Vector2.ZERO
 	var since: int = 0
 	var hp: float = 0.0
+	var last_hp: float = 0.0
 	var episode: Dictionary = {}
 
 
@@ -58,7 +60,7 @@ func step(tick: int, rivet: Vector2, rivet_hp: float, foes: Array[Foe], shots: i
 	ticks = tick - _first + 1
 	var hurt: bool = _rivet_hp >= 0.0 and rivet_hp < _rivet_hp
 	var arrived: bool = foes.size() != _alive
-	var active: bool = hurt or shots > 0 or arrived or not is_equal_approx(rivet_hp, _rivet_hp)
+	var active: bool = hurt or shots > 0 or arrived  # a walk or Rivet's own regen is not the fight
 	_rivet_hp = rivet_hp
 	_alive = foes.size()
 	var seen: Dictionary[int, bool] = {}
@@ -73,7 +75,7 @@ func step(tick: int, rivet: Vector2, rivet_hp: float, foes: Array[Foe], shots: i
 	_quiet_watch(tick, active and rivet_hp > 0.0, foes.size())
 
 
-## True when the foe did something this tick (moved, told, swung, was hurt).
+## True when the foe fought this tick (told, swung, shot or was hurt); a step only ends a stillness.
 func _watch(tick: int, foe: Foe, rivet: Vector2, hurt: bool) -> bool:
 	var t: Track = _tracks.get(foe.id, null)
 	if t == null:
@@ -81,16 +83,19 @@ func _watch(tick: int, foe: Foe, rivet: Vector2, hurt: bool) -> bool:
 		t.anchor = foe.pos
 		t.since = tick
 		t.hp = foe.hp
+		t.last_hp = foe.hp
 		_tracks[foe.id] = t
 		return true
+	var fought: bool = foe.busy or foe.hp < t.last_hp
+	t.last_hp = foe.hp
 	var gap: float = foe.pos.distance_to(rivet) - foe.radius - 0.45
-	var acted: bool = foe.busy or foe.pos.distance_to(t.anchor) > STILL_M or foe.hp < t.hp
+	var acted: bool = fought or foe.pos.distance_to(t.anchor) > STILL_M or foe.hp < t.hp
 	if acted or (hurt and gap <= REACH_M):
 		t.anchor = foe.pos
 		t.since = tick
 		t.hp = foe.hp
 		t.episode = {}
-		return acted
+		return fought
 	var still: int = tick - t.since
 	var near: String = "idle_in_reach" if gap <= REACH_M else "still_out_of_reach"
 	longest[near] = maxi(longest[near], still)

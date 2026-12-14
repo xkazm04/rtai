@@ -925,3 +925,4 @@
 {"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch reads a boss's own fight state and wall-pressed foes","to":257}
 {"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch keeps the longest stretch of each kind","to":263}
 {"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch saves as it goes","to":274}
+{"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch tells a fight from a walk","to":279}

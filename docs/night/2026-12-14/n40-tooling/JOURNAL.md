@@ -183,3 +183,13 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   it watched until then (tonight's four broken boss fights had none). Real check (gauntlet and Krump, 1800 frames):
   the table reads "longest idle in reach, still, quiet" 0.3, 0.6, 4.2 s (gauntlet) and 0, 0.3, 1 s (Krump): the
   fights never come near an episode; the screens line and "not throttled" open the report (screens off 2.5 h).
+
+### Cycle 13 (03:10-03:45): the second pass, and "nothing happening" made a fight word
+
+- Squad committed the boss-arena fix at 02:51 (`1e27938ab`). Second play-pass on every lane's head at 03:13:
+  **14 of 14 ok**, all five boss fights played their 90 s. New and mild: Servo 43 frames over 25 ms (worst 32 ms)
+  with the night on only. `play-pass.md` has both passes, one line a lane.
+- The quiet stretch read exactly 1 s (60 ticks) as its longest in every boss arena: something moved every second,
+  and any foe step counted as activity, so a stall could never show. Now "nothing happening" is no fight: nobody
+  hurt, no tell, swing or shot, nobody arriving or falling; walking about and Rivet's own regen do not count
+  (DECISION line). GUT: a foe circling for 700 ticks without a blow is one quiet episode and never "still": 9 passed.

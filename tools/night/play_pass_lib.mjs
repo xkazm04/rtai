@@ -70,7 +70,7 @@ function say(row) {
   const many = `${row.n} time(s), the longest ${secs(row.longest)} s, first at ${secs(row.first)} s`;
   if (row.kind === 'idle_in_reach') return `a ${row.foe} stood idle in reach of Rivet (no step, tell, swing or shot, Rivet unhurt): ${many}`;
   if (row.kind === 'still_out_of_reach') return `a ${row.foe} stood still out of reach${row.wall ? ` (${row.wall} at a wall)` : ''}: ${many}`;
-  if (row.kind === 'quiet') return `nothing happened (no hit, tell, swing, shot or arrival)${row.foe === 'none' ? ' with no foe alive (between waves?)' : ' with foes alive'}: ${many}`;
+  if (row.kind === 'quiet') return `nothing happened (nobody hurt, no tell, swing or shot, nobody arriving)${row.foe === 'none' ? ' with no foe alive (between waves?)' : ' with foes alive'}: ${many}`;
   return `${row.kind}: ${many}`;
 }
 
@@ -106,7 +106,7 @@ export function report({ rows, head, covers = [] }) {
     const far = ep('still_out_of_reach');
     p.push(`| ${r.key} | ${r.state} | ${r.seconds} | ${r.watch ? secs(r.watch.ticks) : 'no watch'} | ${ep('idle_in_reach').length} | ${far.length} (${far.filter((e) => e.at_wall).length}) | ${ep('quiet').length} | ${r.watch?.longest ? ['idle_in_reach', 'still_out_of_reach', 'quiet'].map((k) => secs(r.watch.longest[k] ?? 0)).join(', ') : '-'} | ${n('error')} | ${r.hitches?.settled ?? '-'} |`);
   }
-  p.push('', `Checks: a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s out of reach, beyond 3 m or pressed to a wall (a solid within 0.35 m of its body); 10 s with no health change, tell, swing, shot or arrival; error lines (Godot's exit leak lines left out); frames over 25 ms after the warm-up of the game's own cause (a lane line from ${SPIKE.frames} such frames or one of ${SPIKE.ms} ms; fewer stay in the table). "no watch": the entry has no arena session (quest 1, the city, the lanes' own scenes): errors and spikes only.`);
+  p.push('', `Checks: a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s out of reach, beyond 3 m or pressed to a wall (a solid within 0.35 m of its body); 10 s of no fight (nobody hurt, no tell, swing or shot, nobody arriving or falling; foes walking about and Rivet's own regen do not count); error lines (Godot's exit leak lines left out); frames over 25 ms after the warm-up of the game's own cause (a lane line from ${SPIKE.frames} such frames or one of ${SPIKE.ms} ms; fewer stay in the table). "no watch": the entry has no arena session (quest 1, the city, the lanes' own scenes): errors and spikes only.`);
   return `${p.join('\n')}\n`;
 }
 

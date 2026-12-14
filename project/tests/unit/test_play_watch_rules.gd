@@ -111,3 +111,12 @@ func test_the_longest_stretch_is_kept_below_the_line_too() -> void:
 	assert_eq(_of(rules, "idle_in_reach").size(), 0, "100 ticks is no episode")
 	assert_eq(rules.longest["idle_in_reach"], 99, "but it is the longest idle seen")
 	assert_eq(rules.longest["quiet"], 99)
+
+
+func test_foes_walking_about_without_a_blow_for_ten_seconds_is_quiet() -> void:
+	var rules: PlayWatchRules = PlayWatchRules.new()
+	for t: int in range(0, 700):
+		var x: float = 6.0 + 2.0 * sin(t * 0.05)
+		rules.step(t, Vector2.ZERO, 10.0 + t * 0.01, [_foe(1, Vector2(x, 0.0))], 0)
+	assert_eq(_of(rules, "quiet").size(), 1, "a walk and Rivet's regen are not the fight")
+	assert_eq(_of(rules, "still_out_of_reach").size(), 0, "but the foe is not still")
