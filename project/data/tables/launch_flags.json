@@ -3749,6 +3749,24 @@
       "sim": false,
       "status": "live"
     },
+    "squad_n40": {
+      "added": "2026-12-14",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-14 DECISION n40 squad",
+      "default": "off",
+      "flag": "--squad-n40",
+      "kind": "experiment",
+      "lane": "n40-squad",
+      "note": "n40 squad: the street wave uses the parked cars (cover at a car, fire over the bonnet, flank round it), the turtle and the turret / riot wall answers, and the foot police's tactics in free roam; also on under --n40=on (an explicit =off wins); off = the squad as on a12aa6fcd",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "squad_overlay": {
       "added": "2026-12-01",
       "area": "04",

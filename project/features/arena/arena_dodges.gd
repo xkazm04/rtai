@@ -24,7 +24,8 @@ func cull(arena: CombatArena, walls: ArenaWalls) -> void:
 		var kind: int = s.spec.kind if s.spec != null else -1
 		if kind == WeaponSpec.Kind.THROWN:
 			continue
-		if walls.blocks(s.pos, s.pos + s.vel * SimClock.TICK_DT):
+		var b: Vector2 = s.pos + s.vel * SimClock.TICK_DT
+		if walls.blocks(s.pos, b) and not SquadBonnet.passes(arena, s, walls, s.pos, b):  # n40
 			walls.note_strike(s, s.pos, s.pos + s.vel * SimClock.TICK_DT)
 			arena.shots.erase(s)
 			blocked += 1

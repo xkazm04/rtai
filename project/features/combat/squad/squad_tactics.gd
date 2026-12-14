@@ -25,6 +25,7 @@ var kinds: SquadKinds = SquadKinds.new()
 var rally: SquadRally = SquadRally.new()
 var sight: SquadSight = SquadSight.new()
 var car: SquadCar = SquadCar.new()
+var n40: SquadN40 = SquadN40.shipped()  # n40 --squad-n40 (null = off)
 
 
 ## Null when the flag is off: every hook is `if tactics != null`.
@@ -35,7 +36,7 @@ static func shipped() -> SquadTactics:
 ## The lane flag wins over the umbrella: `--n39=on --squad-tactics=off` is the old squad.
 static func enabled() -> bool:
 	var own: String = LaunchArgs.value(FLAG)
-	return own == "on" or (own != "off" and LaunchArgs.on("--n39"))
+	return own == "on" or (own != "off" and (LaunchArgs.on("--n39") or SquadN40.enabled()))
 
 
 func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
@@ -48,6 +49,8 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
 	kinds.covering = rally.active()
 	car.note(arena)
+	if n40 != null:
+		n40.note(arena, pit, _n39_busy)
 	slots.held.note(squad, pit)  # round 4: the men in cover hold their arc of the ring
 	slots.plan(pit, map)
 
@@ -64,7 +67,7 @@ func strafe(e: EnemyAgent, pit: EnemyPit, ring: float) -> Vector2:
 
 ## What the layer did in this run, for the gauge and a report.
 func counts() -> Dictionary:
-	return {
+	var out: Dictionary = {
 		"entry_sent": entry.total,
 		"fallbacks": rally.calls,
 		"pushes": rally.push.calls,
@@ -76,20 +79,30 @@ func counts() -> Dictionary:
 		"lob_close_ticks": allies.lob_ticks,
 		"car_scatter_ticks": car.scatter_ticks,
 	}
+	if n40 != null:
+		out.merge(n40.counts())
+	return out
 
 
 ## A squad order that overrides a member's own brain this tick: out of the line of a car Rivet
 ## drives, then the fallback. INF: none.
 func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var out: Vector2 = car.scatter(mind.agent, pit)
-	return out if out.is_finite() else rally.velocity(mind, map)
+	out = out if out.is_finite() else rally.velocity(mind, map)
+	if n40 == null:
+		return out
+	return n40.order(mind, pit, map, out)  # n40: a parked car as cover
 
 
 ## A member on an order of its own (running in from behind, falling back, on the line that
 ## comes again) or holding cover near Rivet (SquadRing): it takes no slot.
 func busy(id: int) -> bool:
-	var ordered: bool = entry.inbound.has(id) or rally.ordered(id) or rally.push.has(id)
-	return ordered or slots.held.ids.has(id)
+	return _n39_busy(id) or slots.held.ids.has(id) or (n40 != null and n40.busy(id))
+
+
+## On an n39 order of its own (in from behind, falling back, on the push): n40 leaves it alone.
+func _n39_busy(id: int) -> bool:
+	return entry.inbound.has(id) or rally.ordered(id) or rally.push.has(id)
 
 
 ## True when `e` may send a round down its line: no mate on it, no winch hauling Rivet in.

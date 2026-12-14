@@ -136,7 +136,7 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 		return null
 	var e: EnemyAgent = mind.agent
 	e.pos = h.pos
-	e.sees = _map.sight_line(e.pos, pit.rivet_pos)
+	e.sees = SquadBonnet.sees(_map, pit, e.pos)  # n40: over its car
 	if mind.walker != null:
 		return mind.walker.step(mind, h, arena, _map)
 	if mind.turret != null:
@@ -181,7 +181,7 @@ func _ranged(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberG
 		return FoeAttacks.trigger(e, h, arena, open)
 	var ready: bool = e.token and e.has_shot_at(pit.rivet_pos) and open
 	ready = ready and (mind.sig == null or mind.sig.may_fire(mind, pit.tick))
-	if not ready or not _map.sight_line(h.pos, pit.rivet_pos):
+	if not ready or not SquadBonnet.sees(_map, pit, h.pos):
 		FoePress.gate(h, mind, pit.roster)
 		return null
 	if mind.paused_rounds > 0:
