@@ -39,3 +39,38 @@
 - The machine was at 85-100 % CPU from 09:10; the first baseline chase sat in the memory gate and
   was stopped (it would have run the new code anyway). The A/B is now one binary:
   `chase_probe --chase-head-in=off` is n40's trail spawn.
+
+## Cycle 2 (10:00-): the box measured, round 1
+
+`chase_probe`, escape driver, `--n40=on`, wanted 3, 60 s, seeds 1-5, pairs back to back
+(off = `--chase-head-in=off`, n40's trail spawn), machine at 50-100 % (other lanes):
+
+| per chase | off | head-in r1 |
+|---|---|---|
+| box held (s) | 0.0 in 5 of 5 | 0.4 mean; 2 of 5 chases (0.4, 1.6 s) |
+| head-in sent / turned in / taken back | - | 11 / 6 / 2 |
+| pressure (a cruiser within 15 m) | 0.27 | 0.33 |
+| his hp to cruisers | 42.7 | 66.2 |
+| cruisers' own losses (hp) | 44.3 | 97.7 |
+
+The box happens now, but the cruisers lose twice as much on their own. Read of seed 1's trace:
+the turn began 4 m from his centre line, so a car at 8-10 m/s swung out into the far kerb strip.
+Round 2: the turn starts 10 m out on a right turn and 6 m on a left one, at 7 m/s, aimed 12 m into
+his near lane; the probe now writes `head_in_ids` so a head-in cruiser's own losses are counted
+apart.
+
+Round 2 (same seeds, same machine state class):
+
+| per chase | off | r1 | r2 (kept) |
+|---|---|---|---|
+| box held (s) | 0.0 | 0.40 (2 of 5) | 0.70 (2 of 5: 2.7, 0.8 s) |
+| head-in sent / turned in / taken back (5 chases) | - | 11 / 6 / 2 | 14 / 7 / 4 |
+| pressure | 0.27 | 0.33 | 0.33 |
+| his hp to cruisers | 42.7 | 66.2 | 33.6 |
+| cruisers' own losses | 44.3 | 97.7 | 86.1 (57 of it head-in cruisers) |
+| cruisers sent | 2.6 | 3.4 | 4.4 |
+
+Own losses per cruiser sent: off 17, r2 20. The rise is mostly more cruisers in the chase: the
+second cruiser now always comes (n40's trail spawn often never found its 44 m of trail). Traced:
+the head-in cruisers' losses after the turn are the n40 kind (kerb props and traffic at 13-20 m/s
+on the trail); "near" losses are his rams into a boxing cruiser. Kept r2.

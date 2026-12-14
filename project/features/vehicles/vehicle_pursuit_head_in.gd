@@ -13,7 +13,11 @@ extends RefCounted
 ## send(): no side street this tick, look again (WAIT); the trail spawn instead (PASS).
 const WAIT: int = -2
 const PASS: int = -1
-const TURN_MPS: float = 8.0
+const TURN_MPS: float = 7.0
+## It starts its turn this far from his street's centre line: a right turn (from his right) into
+## the near lane, a left turn across the far one (a car turns on about 8 m at TURN_MPS).
+const TURN_RIGHT_M: float = 10.0
+const TURN_LEFT_M: float = 6.0
 const WAIT_TICKS: int = 240
 const MERGE_COS: float = 0.85
 const TILE_M: float = 8.0
@@ -28,6 +32,8 @@ var ours: Dictionary[int, bool] = {}
 var sent: int = 0
 var merged: int = 0
 var taken_back: int = 0
+## Every cruiser this sent (evidence for the chase probe; not sim state).
+var ids: Array[int] = []
 var _waited: int = 0
 
 
@@ -48,6 +54,7 @@ func send(pu: VehiclePursuit, svc: VehicleService, p: VehicleBody) -> int:
 	b.vel = b.head * VehicleHeadInSpot.START_MPS
 	entering[b.id] = Vector4(plan[0].x, plan[0].y, plan[1].x, plan[1].y)
 	ours[b.id] = true
+	ids.append(b.id)
 	sent += 1
 	return b.id
 
@@ -59,10 +66,15 @@ func aim(b: VehicleBody) -> Vector3:
 	var e: Vector4 = entering[b.id]
 	var j: Vector2 = Vector2(e.x, e.y)
 	var u: Vector2 = Vector2(e.z, e.w)
-	var line: Vector2 = j + Vector2(-u.y, u.x) * VehicleHeadInSpot.LANE_M
-	if absf((b.pos - j).dot(Vector2(-u.y, u.x))) > TILE_M * 0.5:
-		return Vector3(line.x + u.x * 3.0, line.y + u.y * 3.0, TURN_MPS)  # down the side street
-	return Vector3(line.x + u.x * 24.0, line.y + u.y * 24.0, 99.0)  # through the turn
+	var n: Vector2 = Vector2(-u.y, u.x)
+	var lat: float = (b.pos - j).dot(n)
+	var k: float = 1.0 if lat >= 0.0 else -1.0
+	var turn_m: float = TURN_RIGHT_M if k > 0.0 else TURN_LEFT_M
+	var lane_m: float = VehicleHeadInSpot.LANE_M
+	var to: Vector2 = j + n * lane_m + u * 12.0  # through the turn, into his near lane
+	if absf(lat) > turn_m:
+		to = j + u * (k * lane_m) + n * (k * turn_m)  # down its own lane to where the turn starts
+	return Vector3(to.x, to.y, TURN_MPS)
 
 
 ## The reach a cruiser of ours has to start its box (any distance on his street ahead of him).

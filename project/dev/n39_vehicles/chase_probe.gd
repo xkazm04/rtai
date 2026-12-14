@@ -125,6 +125,7 @@ func result() -> Dictionary:
 		out["pits"] = pu.drive_by.pits
 		out["box_s"] = snappedf(pu.drive_by.box_ticks * SimClock.TICK_DT, 0.1)
 		out["head_in"] = [pu.head_in.sent, pu.head_in.merged, pu.head_in.taken_back]
+		out["head_in_ids"] = pu.head_in.ids
 	out["driver"] = _args.text("--chase-driver", "escape")
 	out["turns"] = _driver.nav.turns
 	out["u_turns"] = _driver.nav.u_turns
