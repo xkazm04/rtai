@@ -18,6 +18,8 @@ var follow: Fighter = null
 ## The contact's shift to the far side of the struck body (m; the row's far_m along the way from
 ## the attacker): in the tilted view a body struck from the south stands behind Rivet's card.
 var shift: Vector2 = Vector2.ZERO
+## n40: the tick from which its flare is no longer drawn (-1 = its whole flash_ticks).
+var cut_tick: int = -1
 var _way: PackedVector2Array = PackedVector2Array()
 var _speed: PackedFloat32Array = PackedFloat32Array()
 var _life: PackedFloat32Array = PackedFloat32Array()

@@ -229,3 +229,15 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   on first use is 4.7 ms of it.
 - **Built:** with the pass on, `FirstKillWarm.attach` parses them at the fight's attach. Measured: the
   first kill's handler 5.1-5.3 ms -> 0.65 ms. Test added (off: not parsed at the attach).
+
+## Cycle 13 (03:50-04:05): the answer takes the beat over (Kronk)
+
+- From cycle 8's film: what sat on Rivet's knees during Kronk's answer was the perfect parry's own flare,
+  still burning (9 ticks), under the answer's flare: two four-point stars stacked.
+- **Built:** with the pass on, `ImpactN40.over` (called where ImpactFx appends a burst, same line count):
+  when an answer lands, any boss `perfect` burst whose flare still burns gets `cut_tick` and ClashArt
+  stops drawing its flare from that tick. Its sparks, focus lines and the held frame are untouched.
+- **On film** (Kronk, duel bot, 48 px/m, ticks 456-462, off | on): before, 459-461 show two stars (one on
+  Rivet's knees, one on Kronk's chest) inside the two white rings; after, one star on Kronk's chest, no
+  white rings, the teal chain. `c8_kronk_perfect_and_answer_before_after.png` replaced with this pair.
+- Tests: `test_impact_n40_beat` +3 (7); all 16 impact suites 110/110.

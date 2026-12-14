@@ -29,3 +29,35 @@ func test_the_parry_flash_ring_goes_only_on_a_perfect_parry() -> void:
 
 func test_the_shipped_table_still_names_the_boss_perfect_row() -> void:
 	assert_true(ImpactTable.shipped().rows.has(&"perfect"))
+
+
+func _burst(id: StringName, tick: int) -> ClashBurst:
+	var row: ImpactTable.Row = ImpactTable.shipped().rows[id]
+	return ClashBurst.make(row, Vector2(1.0, 2.0), Vector2.RIGHT, tick)
+
+
+func test_the_answer_ends_the_perfect_flare_still_burning() -> void:
+	ImpactN40.mode = &"on"
+	var perfect: ClashBurst = _burst(&"perfect", 455)
+	var bursts: Array[ClashBurst] = [perfect]
+	var answer: ClashBurst = ImpactN40.over(bursts, _burst(&"answer", 459))
+	assert_eq(perfect.cut_tick, 459, "the perfect flare stops where the answer starts")
+	assert_eq(answer.cut_tick, -1, "the answer's own flare runs its whole flash")
+
+
+func test_other_contacts_leave_the_perfect_flare_alone() -> void:
+	ImpactN40.mode = &"on"
+	var perfect: ClashBurst = _burst(&"perfect", 455)
+	var bursts: Array[ClashBurst] = [perfect]
+	var kept: ClashBurst = ImpactN40.over(bursts, _burst(&"robot_hit", 457))
+	assert_eq(perfect.cut_tick, -1)
+	assert_eq(kept.row.id, &"robot_hit")
+
+
+func test_the_pass_off_keeps_both_flares() -> void:
+	ImpactN40.mode = &"off"
+	var perfect: ClashBurst = _burst(&"perfect", 455)
+	var bursts: Array[ClashBurst] = [perfect]
+	var kept: ClashBurst = ImpactN40.over(bursts, _burst(&"answer", 459))
+	assert_eq(perfect.cut_tick, -1, "off: as on main")
+	assert_eq(kept.cut_tick, -1)

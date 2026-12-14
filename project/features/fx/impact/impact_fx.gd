@@ -152,7 +152,7 @@ func place(kind: StringName, at: Vector2, dir: Vector2, away: Vector2) -> ClashB
 		return null
 	answered[kind] = answered.get(kind, 0) + 1
 	var far: Vector2 = away * row.far_m
-	bursts.append(ClashBurst.make(row, at + far, dir, arena.tick))
+	bursts.append(ImpactN40.over(bursts, ClashBurst.make(row, at + far, dir, arena.tick)))
 	bursts[-1].shift = far
 	frame.take(bursts[-1], arena.tick)
 	_chips_dirty = ClashBurst.trim(bursts, KEEP, table.chip_cap) or _chips_dirty

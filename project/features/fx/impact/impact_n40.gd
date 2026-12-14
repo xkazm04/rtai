@@ -29,3 +29,16 @@ static func quiet_ring(row_id: StringName) -> bool:
 ## BossParryFlash draws its ring round the star: not for a perfect parry with the pass on.
 static func parry_ring(perfect: bool) -> bool:
 	return not (perfect and on())
+
+
+## The answer takes the beat over (n40 still-weak from n39 r4): when an answer lands, a boss perfect
+## parry's flare still burning (9 ticks) stops, so the answer's flare is the one star on screen
+## instead of two stacked over Rivet's knees. Its sparks, focus lines and the held frame stay.
+## Returns `b` (the new burst) for the caller to keep.
+static func over(bursts: Array[ClashBurst], b: ClashBurst) -> ClashBurst:
+	if b.row.id != &"answer" or not on():
+		return b
+	for old: ClashBurst in bursts:
+		if old.row.id == &"perfect" and old.cut_tick < 0:
+			old.cut_tick = b.tick
+	return b

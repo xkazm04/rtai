@@ -22,7 +22,7 @@ static func draw(ci: CanvasItem, b: ClashBurst, px: float, tick: int) -> void:
 		_lines(ci, b, px, float(age) / b.row.lines_ticks)
 	if age < b.row.spark_ticks:
 		_sparks(ci, b, px, age)
-	if age < b.row.flash_ticks:
+	if age < b.row.flash_ticks and (b.cut_tick < 0 or tick < b.cut_tick):  # n40: handed over
 		_flare(ci, b, px, float(age) / b.row.flash_ticks)
 
 
