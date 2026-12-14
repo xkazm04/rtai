@@ -24,7 +24,7 @@ morning (governor cpu 15-100 %), so single p99 numbers swing; I give every run.
 | `500e69b72` + `efaa6967f` | The boss arena keeps the n39 look: a floor's pen shadows go out in two draw calls (arena and gauntlet), and the place rule of `eb70d5be2` is removed again. `efaa6967f` fixes a parse error `500e69b72` shipped with (see "Slips"). |
 | `7929142b0` | At dusk a lamp post lights the kerb under its head instead of a grey disc floating in the road. |
 | `a69988899` | (tooling) `tools/perf/ab.mjs` takes the machine-wide bench lock (`run_ledger.mjs`) instead of waiting 10 minutes on a lock in a deleted folder. |
-| journal / report | the remaining `d40(gfx): journal ...` / `report` commits |
+| journal / report | the `d40(gfx): journal ...` and `report ...` commits |
 
 **Reverted / superseded:** the arena place rule (`LookN39.set_place_off`, `ArenaLookPlace`, its test, the
 arena_game hook) from `eb70d5be2`, removed in `500e69b72` once the cause was fixed and measured.
@@ -93,7 +93,17 @@ removed), `core/render/look_n39.gd` (back to main), `features/arena/arena_floor_
 
 ## Digests, lint, unit, scenarios
 
-GATES_PLACEHOLDER
+- `node tools/lint/lint.mjs` (11:43, after the last code commit `a69988899`): **all 23 checks pass** over 3729
+  GDScript files.
+- `node tools/tests/run_unit.mjs --changed=main` (10:55, after the last GDScript change `7929142b0`):
+  **517 passed, 0 failed, 0 skipped** (LEAK 3 allowlisted).
+- `node tools/tests/run_scenarios.mjs --changed=main` (10:55-11:05): **37 passed, no digest moved.** Every change
+  is render only; the only sim-adjacent file touched (`arena_floor_view.gd`) draws, it does not step.
+- Smoke (`tools/night/smoke.mjs --only=gauntlet,arena:king,arena:kronk,arena:krump,arena:servo,arena:torque,survival
+  --arms=off,on --no-dev`, headless): 14 runs ok; one error line in `arena:king@on`
+  (`features/characters/part_library.gd:34`, a null texture under the dummy renderer) that the base prints too.
+- Not run: `tools/selftest/run.mjs` (the city look goldens): no city drawing changed (`PropShadowInk` and
+  `StreetLampPools` are arena / gauntlet only; the removed `shop_window` row had no city reader).
 
 ## Takes worth the owner's two minutes (`gtai-masters/d40/gfx/`, `frames.json` best first)
 
@@ -102,6 +112,8 @@ GATES_PLACEHOLDER
 2. `king_opening_frames.png`: frame time per frame over the King duel's opening, main vs d40, both with the
    look (30-50 ms a frame through the ease on main, about 10 ms now). `king_arena_look.mp4`: those 14 s filmed.
 3. `pair_dusk_lamp_kerb.jpg`: a lamp post at dusk, before (left) | after (right); `dusk_lamp_after.mp4`.
+4. `dusk_n40_wave7.png`: night on (`--n40=on`), wave 7 at the night's dusk place with the fans and the lamp at
+   the kerb.
 
 ## Calls for the owner
 
