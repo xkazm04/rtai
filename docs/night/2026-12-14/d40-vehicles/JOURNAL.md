@@ -150,3 +150,36 @@ Gap rule, the same ten seeds:
 
 Cruiser into cruiser halves; the box and the pressure hold. Walls move by about one hit a chase
 either way (scatter). Kept.
+
+## Cycle 5 (11:20-11:50): the takes, the frame cost, and two placement faults found on film
+
+Takes in `C:\Users\kazda\kiro\gtai-masters\d40\vehicles\` (box before | after on chase seed 3,
+wanted 2, 17-27 s; the street with Dent before | after on gauntlet seed 5, ticks 380-860). On the
+street take a van stood inside the market's stall paving, and two added cars stood on the kiosk
+square (GauntletLandmarks draws those floors; the props test did not know them). Dropped those
+three rows; the test now checks the landmark floor prints (square, market strips, bus bay, dock
+hatch).
+
+The stalls, traced again on the 15-car set (seed 3): a patrol cop stood still 75 s at the far end
+of a parked car 3-8 m past the block gate, where Rivet cannot go until the wave ends and his
+rounds stop at the car. So no added car stands in a segment's first 8 m now (12 added cars). On the
+12-car set seeds 3 and 4 ran clean; seed 5 still ran two waves to the 90 s timeout, traced: Rivet at
+the gate (x 127) chasing a ranged robot 8-13 m past it while three foes stood 6-10 m behind him.
+No car is involved in that one (the robot roams the open middle); it is the gauntlet gate and the
+claw-only bot. Noted for the owner, not this lane's code.
+
+| gauntlet, three seeds each | off (6 cars) | +18 | +15 | +12 (kept) |
+|---|---|---|---|---|
+| Dent's car bombs / presses | 8 / 32 | 17 / 24 | 15 / 23 | 14 / 25 |
+| presses with a car within 12 m | 8 / 32 | 20 / 24 | 16 / 23 | 17 / 25 |
+| squad car takes (mean of 3) | 6.0 | 24.3 | 19.3 | 18.3 |
+| ticks to clear five waves (mean) | 6122 | 7300 | 6697 | 7176 |
+| Rivet hp lost, five waves (mean) | 127 | 157 | 136 | 124 |
+
+The pace cost scatters between +9 and +19 % with the row set (three seeds a column); Rivet's hp
+lost is back at the before on the kept set.
+
+Frame cost (windowed, 1280x720, fixed 60 fps with vsync, gauntlet seed 39, the bot, 2400 ticks,
+two pairs back to back, the machine shared): draw calls 443 -> 473 mean (max 647 -> 691); frame
+p99 21.4 / 27.0 ms off vs 27.5 / 21.3 ms on; render CPU mean 0.88 / 1.04 vs 1.34 / 0.85 ms. The
++30 draw calls are the cards; the frame times sit inside the pair-to-pair scatter.

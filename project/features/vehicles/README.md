@@ -67,6 +67,7 @@ d40 (same switch): the box comes from ahead.
 |---|---|
 | `vehicle_pursuit_head_in.gd` | the second cruiser starts 30 m down a side street ahead of him, turns into his street before he reaches the junction and runs the box (`_box`); no junction in 4 s: the trail spawn; he turns off first: a cruiser out of view is taken back (the episode keeps the car). `off` is the dev A/B (`chase_probe --chase-head-in=off`) |
 | `vehicle_head_in_spot.gd` | where: the first junction 40-120 m ahead (asphalt 7 m beside his street's centre line, from the 1 m cells) whose side street is open asphalt and whose timing lets the cruiser reach it 0.6-2.2 s before him |
+| `vehicle_pursuit_gap.gd` | a hunting cruiser keeps 7 m + 0.7 s of headway behind another hunting cruiser in its lane and nearer than Rivet (lift inside it, brake inside half): cruiser-into-cruiser losses halved |
 
 Numbers and takes: `dev/n39_vehicles/chase_probe.tscn` (one chase with the escape driver, `--seed=<n>
 --chase-seconds=60 [--chase-traffic=off] [--chase-out=<abs json>]`), `dev/n39_vehicles/car_numbers.gd` (handling numbers of a profile, `--cars=off|on`),

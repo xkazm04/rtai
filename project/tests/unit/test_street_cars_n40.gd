@@ -1,7 +1,10 @@
 extends GutTest
-## d40 vehicles (owner call 4): `street_cars_n40` adds parked cars to every gauntlet segment under
-## the n40 cars. Each added car keeps off the segment's cover props, its other cars, its foe
-## spawns and its zebra crossing, and leaves a clear middle lane; off, the rows are the w07 ones.
+## d40 vehicles (owner call 4): `street_cars_n40` adds parked cars to the gauntlet street under the
+## n40 cars: every segment parks one or more. Each added car stands GATE_M or more into its segment
+## (just past the block gate a cop behind a car is out of Rivet's reach until the wave timeout),
+## and keeps off the segment's cover props, its other cars, its foe spawns, its zebra crossing and
+## its landmark's floor print (the kiosk square, the market strips, the bus bay, the dock hatch:
+## GauntletLandmarks.ground), and leaves a clear middle lane; off, the rows are the w07 ones.
 
 const GAUNTLET: String = "res://data/tables/gauntlet.json"
 const FOOT: Vector2 = GauntletCars.FOOT
@@ -11,6 +14,7 @@ const SPAWN_GAP_M: float = 1.2
 const CROSSING_GAP_M: float = 1.0
 const LANE_M: float = 3.5
 const HALF_ROAD_M: float = 6.0
+const GATE_M: float = 8.0
 
 var _actions_before: Array[StringName] = []
 
@@ -35,15 +39,14 @@ func test_off_the_rows_are_the_w07_rows() -> void:
 	assert_eq(rules.street_rows(false), rules.street_cars)
 
 
-func test_on_every_segment_parks_two_or_more_and_keeps_its_own_rows_first() -> void:
+func test_on_every_segment_parks_a_car_and_keeps_its_own_rows_first() -> void:
 	var rules: VehicleCombatRules = VehicleCombatRules.shipped()
 	var rows: Dictionary = rules.street_rows(true)
 	for seg: Dictionary in _segments():
 		var id: String = seg["id"]
 		var own: Array = rules.street_cars.get(id, [])
 		var all: Array = rows.get(id, [])
-		assert_gt(all.size(), own.size(), id)
-		assert_gte(all.size(), 2, id)
+		assert_gte(all.size(), 1, id)
 		for i: int in own.size():
 			var mine: Dictionary = all[i]
 			var was: Dictionary = own[i]
@@ -62,7 +65,9 @@ func test_every_added_car_keeps_clear_of_props_spawns_crossing_and_the_middle_la
 		for k: int in range(own.size(), cars.size()):  # the w07 rows stand as they were
 			var c: Rect2 = cars[k]
 			var where: String = "%s car %d" % [id, k]
-			assert_true(c.position.x >= 0.0 and c.end.x <= _num(seg, "length_m"), where + " in")
+			assert_true(
+				c.get_center().x >= GATE_M and c.end.x <= _num(seg, "length_m"), where + " in"
+			)
 			assert_true(absf(c.get_center().y) + FOOT.y * 0.5 <= HALF_ROAD_M, where + " kerb")
 			for p: Rect2 in props:
 				assert_false(c.grow(PROP_GAP_M).intersects(p), where + " prop")
@@ -77,6 +82,8 @@ func test_every_added_car_keeps_clear_of_props_spawns_crossing_and_the_middle_la
 					where + " zebra"
 				)
 			assert_gte(_lane(c, props + cars), LANE_M, where + " lane")
+			for slab: Rect2 in _prints(seg):
+				assert_false(c.intersects(slab), where + " floor print")
 
 
 func test_the_street_parks_the_added_cars_under_the_n40_cars() -> void:
@@ -108,6 +115,22 @@ static func _lane(c: Rect2, solids: Array[Rect2]) -> float:
 		best = maxf(best, cut.x - reach)
 		reach = maxf(reach, cut.y)
 	return best
+
+
+## The landmark floor prints a parked car would stand on (GauntletLandmarks.ground's rects).
+static func _prints(seg: Dictionary) -> Array[Rect2]:
+	var deck: Dictionary = seg["dressing"]
+	var length: float = _num(seg, "length_m")
+	match str(deck["landmark"]):
+		"square":
+			return [Rect2(4.0, -HALF_ROAD_M, length - 8.0, HALF_ROAD_M * 2.0)]
+		"market":
+			return [Rect2(6.0, -5.2, length - 12.0, 2.4), Rect2(6.0, 2.8, length - 12.0, 2.4)]
+		"bus":
+			return [Rect2(10.0, -5.6, 12.0, 3.5)]
+		"dock":
+			return [Rect2(2.0, -HALF_ROAD_M, length - 4.0, 3.25)]
+	return []
 
 
 static func _car(row: Dictionary) -> Rect2:

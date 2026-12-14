@@ -113,13 +113,6 @@
     "alley_neck": [
       {
         "at": [
-          4,
-          4.9
-        ],
-        "kind": "sedan"
-      },
-      {
-        "at": [
           29,
           -4.9
         ],
@@ -129,7 +122,7 @@
     "barricade_line": [
       {
         "at": [
-          5,
+          10,
           4.9
         ],
         "kind": "sedan"
@@ -152,13 +145,6 @@
     "crosswalk": [
       {
         "at": [
-          3.5,
-          -4.9
-        ],
-        "kind": "taxi"
-      },
-      {
-        "at": [
           9.5,
           -4.9
         ],
@@ -172,23 +158,7 @@
         "kind": "pickup"
       }
     ],
-    "doc": "d40 vehicles (owner call 4, read only under --cars-n40 or --n40=on, with --street-cars on): more parked cars a gauntlet segment, ADDED to the segment's street_cars rows (same fields). Every row keeps 0.8 m off the segment's cover props, 1 m off its other cars, 1.2 m off its foe spawns, 1 m off the zebra crossing and a clear middle lane (test_street_cars_n40). No RNG.",
-    "kiosk_plaza": [
-      {
-        "at": [
-          11,
-          4.9
-        ],
-        "kind": "van"
-      },
-      {
-        "at": [
-          16,
-          -4.9
-        ],
-        "kind": "sedan"
-      }
-    ],
+    "doc": "d40 vehicles (owner call 4, read only under --cars-n40 or --n40=on, with --street-cars on): more parked cars a gauntlet segment, ADDED to the segment's street_cars rows (same fields). Not in a segment's first 8 m (just past the block gate, where a cop behind a car is out of Rivet's reach until the wave timeout) and not on a landmark floor print (the kiosk square, the market strips, the bus bay, the dock hatch: the kiosk square parks none more). Every row keeps 0.8 m off the segment's cover props, 1 m off its other cars, 1.2 m off its foe spawns, 1 m off the zebra crossing and a clear middle lane (test_street_cars_n40). No RNG.",
     "loading_bay": [
       {
         "at": [
@@ -199,20 +169,6 @@
       }
     ],
     "market_stalls": [
-      {
-        "at": [
-          3.5,
-          -4.9
-        ],
-        "kind": "taxi"
-      },
-      {
-        "at": [
-          17.5,
-          4.9
-        ],
-        "kind": "sedan"
-      },
       {
         "at": [
           31,
