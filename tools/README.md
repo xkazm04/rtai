@@ -825,6 +825,8 @@ node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,uni
   steps run the copies of `smoke.mjs` / `page.mjs` beside the `close.mjs` you started: run close from a tree
   with tonight's tooling (the tooling lane's worktree), not from an older checkout.
   `--lanes` sets the merge order and leaves a lane that will not finish out of both the wait and the merge.
+  `--dirty-ok` takes a lane whose REPORT is committed since `--since` as finished even with uncommitted files (a
+  stray take or note; only committed work is merged and the merge names the files).
   `--section="Round 4"` makes the page a later round's: `page --section="Round 4" --since=<the same time>` reads
   only that section of each REPORT and leaves out takes filmed before the round (`page.mjs` takes both, and
   `--base=<ref>` to count a lane's commits from the round's base).
