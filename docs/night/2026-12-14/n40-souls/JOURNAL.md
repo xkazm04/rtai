@@ -234,3 +234,9 @@ Committed `5cae9294c` (01:33).
   right after the measurements; none of my code calls roam or squad code.
 - Robustness, four souls, seeds 9 10 11 12, six waves, `--n40=on`: SCRIPT ERROR 0 in all four;
   Dent's car bombs 2, 2, 2, 0 per run (with all four souls he presses 1-3 times a run).
+- The ready brackets showed only while Dent was the selected soul. With several souls a player
+  deploys by number key whichever soul is selected, so with four souls owned the brackets almost
+  never showed. `DentReadyCarView.ready_for` now asks whether Dent is Rivet's (his story lock)
+  and ready. Filmed (four souls, seed 3, Tonnage selected, frames 200 and 236): the sedan by the
+  barrels wears the thin brackets. Unit (`test_souls_n40_answer`, `test_ghost_deploy_view`): 7
+  passed. View only: no digest can move.

@@ -1,7 +1,7 @@
 class_name DentReadyCarView
 extends Node2D
 ## n40 souls: which car Dent's next press would take, shown before the press. While Dent is the
-## selected soul, ready (no cooldown, nothing deployed) and Rivet stands on foot: thin teal
+## soul Rivet owns, ready (no cooldown, nothing deployed) and Rivet stands on foot: thin teal
 ## corner brackets on the car his drop would blow (the car on the lane along Rivet's facing, as
 ## n39; else the curb car DentCarFling would throw). Nothing when no car is in reach: the press
 ## is the plain ram. Fainter than the wind-up's brackets (DentAimView), which take over on the
@@ -26,14 +26,18 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
-## Dent is selected and his drop would deploy on a press now.
+## Dent is Rivet's and his drop would deploy on a press now (his number key works whichever
+## soul is selected).
 static func ready_for(ghosts: GhostPilot) -> bool:
 	var deploy: GhostDeploy = ghosts.deploy
-	if ghosts.forms.selected != DentStage.GHOST or not deploy.dump.fling.enabled:
+	var forms: GhostForms = ghosts.forms
+	if not deploy.dump.fling.enabled or forms.table.form(DentStage.GHOST) == null:
 		return false
+	if not forms.locks.allows(forms.table, DentStage.GHOST):
+		return false  # not his yet
 	if deploy.phase != GhostDeploy.Phase.IDLE or deploy.cooldowns.has(DentStage.GHOST):
 		return false
-	return ghosts.forms.settled() and ghosts.forms.current() == GhostForms.BASE
+	return forms.settled() and forms.current() == GhostForms.BASE
 
 
 ## The car a press along Rivet's facing would blow or throw (null = none).

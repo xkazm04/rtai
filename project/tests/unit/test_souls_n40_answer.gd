@@ -87,11 +87,14 @@ func test_the_soul_stands_before_the_attacker_when_his_stamp_went_there() -> voi
 	assert_almost_eq(off.x, SoulAnswerBody.TONNAGE_AHEAD_M, 0.001)
 
 
-func test_the_ready_cue_shows_only_while_dent_is_selected_and_ready() -> void:
+func test_the_ready_cue_shows_while_dent_is_his_and_ready() -> void:
+	var act: StringName = ghosts.forms.table.form(&"dent").unlock
+	ghosts.forms.apply_locks([] as Array[StringName])
+	if act != &"":
+		assert_false(DentReadyCarView.ready_for(ghosts), "Dent is not his yet")
+	ghosts.forms.apply_locks([act] as Array[StringName])
 	ghosts.forms.selected = &"tonnage"
-	assert_false(DentReadyCarView.ready_for(ghosts), "another soul selected")
-	ghosts.forms.selected = &"dent"
-	assert_true(DentReadyCarView.ready_for(ghosts))
+	assert_true(DentReadyCarView.ready_for(ghosts), "his number key works with another selected")
 	ghosts.deploy.cooldowns[&"dent"] = 30
 	assert_false(DentReadyCarView.ready_for(ghosts), "on cooldown")
 	ghosts.deploy.cooldowns.clear()
