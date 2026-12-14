@@ -27,8 +27,11 @@ same seed (gauntlet, `--bot=average --seed=7`, 1280x800, fixed 60), flag off aga
 | `cccddf8b0` | Feet splash on the wet street (a crown and a wet spot behind every running fighter). Shop fans reach 3 m into the road. |
 | `8ee9f3e8b` | The street's drop rings run on the sim clock, so a filmed or replayed rain is the same twice. |
 | `3c8e9153e` | In the rain a lamp is mirrored in the water as a broken ripple column, its pool almost gone into the wet road. |
+| `79bbf624a` | A north shop's fan starts behind its own glass, so on a narrow pavement it lights the window, not half the road. |
+| `7f74ee19c` | A lamp post at dusk lays a crisp two-band disc of light instead of soft haze. |
+| `8ecdcf0e2` | The rain's streaks cost a GPU wash again: cheap rejects beside each streak and on the pale print. |
 | `ae9a438b0` | (dev) The street take films any scene by drawn frame; the city chase in the rain was checked. |
-| journal / decision commits | `0a68bb1d1`, `eaf4c8859`, and the decision lines |
+| journal / decision / report | `0a68bb1d1`, `eaf4c8859`, `8dfdb2194`, `291ec5e20`, `eeb0ef40b` |
 
 **Tried and reverted**
 - Wet blotches on the pavement. They hardly showed on the narrow pavement strips, and they printed a
@@ -48,13 +51,16 @@ same seed (gauntlet, `--bot=average --seed=7`, 1280x800, fixed 60), flag off aga
 
 ## Numbers (baseline -> final)
 
-- **Frame time** (`tools/perf/ab.mjs --scenes=riotc`, 2 ABBA pairs, the city riot under `--sky-n39=rain`,
+- **Frame time, the city riot** (`tools/perf/ab.mjs --scenes=riotc`, 2 ABBA pairs, `--sky-n39=rain`,
   `--look-n40=off -> on`, `build/evidence/perf/n40gfx_rain`; machine busy, cpu 75-80 %, 3 of 4 runs CONTENDED):
   - GPU: 0.44 -> 0.45 ms (WASH).
-  - p50: 4.43 -> 4.51 ms (WASH, +-0.48).
-  - p99: 10.52 -> 9.22 ms (noise).
-
-  Not measured: the gauntlet's own frame time with its shop fans, and the Deck.
+  - p50: 4.43 -> 4.51 ms (WASH).
+- **Frame time, the gauntlet in the rain** (its own frame log, `--frames-ticks=2400`, `--n40=on --sky-n39=rain`;
+  `build/n40gfx/ff`):
+  - First build, 3 ABBA pairs, render GPU p50: **+0.14 to +0.80 ms**. On was higher in every pair.
+  - After two cheap rejects in the streak loop (`8ecdcf0e2`), 2 ABBA pairs: **-0.13 / +0.13 ms, a wash**.
+  - Frame p50 stayed at 8-9 ms either way (CPU-bound).
+  - Not measured on the Deck.
 - **Rain place timing** (seed 7, the average bot, headless): wave 8 opens on tick 9978; the log reads
   `block 8: rain falls over 480 ticks`.
 - **Lights on screen at dusk** (retail block): 4 radial 6 m discs -> 4 fans of 6.5 m. The road area they cover
@@ -77,13 +83,12 @@ All other files are in my row:
 
 ## Digests, lint, unit, scenarios at the end
 
-(Run at 03:05-03:20, after the last code change of cycle 7.)
-- `node tools/tests/run_unit.mjs --changed=int-n40`: **7463 passed, 0 failed, 3 skipped** (LEAK 73 allowlisted).
+Final run at 03:33-03:46, after the last code change (`7f74ee19c`):
+- `node tools/tests/run_unit.mjs --changed=int-n40`: **7464 passed, 0 failed, 3 skipped** (LEAK 73 allowlisted).
   `core/render` sits under everything, so this is in effect the full suite.
 - `node tools/tests/run_scenarios.mjs --changed=int-n40`: **37 passed, no digest moved.** All the work is render
   only (`sim: false`). With `--look-n40` off, every new term is multiplied by 0 or skipped.
-- `node tools/lint/lint.mjs`: all 23 checks pass (the commit hook's full run on `ae9a438b0`, and on each later
-  commit).
+- `node tools/lint/lint.mjs`: **all 23 checks pass.**
 
 ## Takes worth the owner's two minutes (`gtai-masters/n40/gfx/`, `frames.json` best first)
 
@@ -91,7 +96,10 @@ All other files are in my row:
 2. `pair_rain_place_11000.jpg`: the same frame, off | on.
 3. `rain_streaks_2x.png`: one shop in the rain, 2x (fan, ripple streak, strokes).
 4. `pair_dusk_shop_fans_7000.jpg`, and `dusk_fall_after.mp4` | `dusk_fall_before.mp4`: dusk without the fog discs.
-5. `rain_pick_view_tilt.png` (your tilt view), `city_chase_rain_n40.png`, `streak_ladder_vs_ripple_2x.png`.
+   These were filmed before the last two small changes (the north fans set back, the lamp disc).
+5. `boss_wave_in_rain.png`: wave 10 played in the rain; the fight reads.
+6. `rain_pick_view_tilt.png` (your tilt view), `city_chase_rain_n40.png`, `streak_ladder_vs_ripple_2x.png`,
+   `pair_lamp_disc_2x.png`.
 
 ## Calls for the owner
 
@@ -108,14 +116,13 @@ All other files are in my row:
 
 ## Still weak (what a player would still notice), and what I would do next
 
-- Dusk lamp posts (alley, underpass) still lay a 3.6 m grey disc on the road. A lamp over the road is a disc,
-  but it reads as haze. Next: a brighter core and a harder edge for `lamp_pool` under the n40 look.
+- Dusk lamp posts are now a crisp 3 m two-band disc (`lamp_disc`). That is a small gain: on the dark road it
+  can still read as a pale coin more than as light.
 - On a narrow pavement a south shop's fan reaches about 4 m into the road (a north one about 3 m).
 - The pavement does not read wet; only the road does. My one try printed camouflage on the roofs (reverted).
   Next: a pavement mask from the street's own data, not from tone.
 - The foot splashes are small at 32 px/m and I have only seen them in stills. Next: look at them in motion and
   at 48 px/m.
 - The rain never stops once it starts, and it has no sound (audio is not this lane's).
-- Not measured: the gauntlet's frame time with the fans, the Deck, and the quiet-machine CPU pairs for the
-  look default. The governor read 57-80 % cpu all night and never went under 30 %, so that n39 debt is still
+- Not measured: the Deck, and the quiet-machine CPU pairs for the look default. The governor read 57-80 % cpu all night and never went under 30 %, so that n39 debt is still
   owed.
