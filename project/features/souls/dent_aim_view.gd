@@ -40,6 +40,8 @@ func _process(_delta: float) -> void:
 	if host.stage.vehicles != null and ram and ghost.dump.pending() and ghost.dump.dread.enabled:
 		var reach: float = ghost.dump.dread.tuning.car_reach_m  # the drop: the car it will blow
 		_car = DentCarBomb.pick(host.stage.cars(), ghost.origin, ghost.spot, reach)
+	if ram and ghost.dump.fling.car != null:
+		_car = ghost.dump.fling.car  # n40: the curb car he threw, on his tether while it flies
 	visible = _car != null or _lane.size() >= 2
 	queue_redraw()
 

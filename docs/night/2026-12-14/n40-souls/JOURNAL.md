@@ -1,0 +1,73 @@
+# n40 souls: journal
+
+Lane: the four souls (`features/souls/`, `ghost_*.json`, `docs/ghosts/`). Flag `--souls-n40`
+(row `souls_n40`, sim true), also on under `--n40=on`; an explicit `--souls-n40=off` wins.
+
+## Design note
+
+- **What I saw on main under `--n40=on`** (soul log, `soul_take --bot=average --seed=3
+  --start-loadout=ghost_dent --pick-filter=ghost --waves=6`, headless, 00:40): the street cars are
+  parked (the umbrella implies them), and Dent's car bomb went off once in 10 presses (wave 2, a
+  man had walked up to a curb car). On the other nine presses the nearest live car stood 6.3 to
+  53 m from Rivet with nobody within the 4.5 m blast of it (`by_car=0` on 9 of 10). n39 round 4
+  measured the same over three seeds: 0 car bombs in 44 presses.
+- **The worst things a player would notice:**
+  1. Dent's drop never uses the cars that are right there at the curb, 6-9 m away. The soul whose
+     whole idea is "turn the street's cars into missiles" ignores them unless the player lines
+     his 8 m lane up along a parked car with men behind it, which the fight almost never offers.
+  2. Nothing tells the player why no car went up.
+- **Weighed:**
+  - more cars or cars nearer the road (the vehicles lane's table, not mine);
+  - men who hold a car as cover (the squad lane);
+  - a wider lane reach for the n39 rule (still blows at the curb, where nobody stands);
+  - a HUD hint "no car" (a label, not play);
+  - **Dent throws the car that is there**: with no car on the lane, the nearest live parked car
+    within 10 m of Rivet with no high wall in the way flies off the curb to the lane's end
+    through the 15-tick wind-up and blows there as the n39 car bomb (same blast, same damage,
+    hostiles only, never a boss). The car moving is its own tell: the player sees which car
+    and where it goes, and learns "a car near me = a car bomb".
+- **Chose** the throw: it uses what the street already has, needs no table tuning (blast radius
+  and damage unchanged; one car per press, and the car is spent, so the street's cars are a
+  budget), and reads at normal speed because a whole car crosses the screen. The n39 rule stays
+  first (a car on the lane blows where it stands).
+
+## Cycle 1 (00:40-): Dent throws the curb car
+
+- `DentCarFling` (new, `features/souls/dent_car_fling.gd`), `SoulsN40` (flag and
+  `ghost_n40.json`), hooks in `TonnageDump` (press, step, cancel), `DentCarBomb.run` (blows the
+  thrown car at the lane's end) and `DentAimView` (the tether and brackets follow the flying car).
+- The car is soul-hijacked while it flies (the teal plate; `VehicleCover` drops it as cover), its
+  place is set each tick on a k-squared ease (it leaves slowly and lands fast), nose along the
+  throw, no velocity for the cars' physics to carry on. Rivet dying mid-throw leaves it where it
+  is, nobody's.
+- Unit: `test_souls_n40_fling.gd` (9 tests) + `test_souls_round2_dent.gd`: 16 passed.
+- Bot, seed 3, same run as the design note, `--n40=on`: car bombs 1 -> 2 in 10 presses (the 1st
+  and 3rd presses threw a car 6.2 m and 8.0 m away; kills on those presses 2 and 5, against 2
+  and 2 before). On the other 8 presses no live car stood within 10 m of Rivet with a clear
+  throw (nearest 12.5 to 26 m): the street's cars are sparse, two per segment and none in some.
+- Lint (01:00): `layers` failed, my new file named the boot class `CollectCallStage` (ratchet 49
+  -> 50). Fixed: `DentCarFling.begin` reads the deploy's `dump.stage_now`, `seek` takes the
+  cars and a sight callable. Lint then: all 23 checks pass.
+- `GhostDeployView` adds the n39 views also when only `--souls-n40` is on (the thrown car's
+  tether and its blast are drawn by `DentAimView` and `DentCarBombView`).
+- **Filmed** (Movie Maker, seed 3, `--n40=on`, one tick a frame, 1280x800, the bot's first press
+  at tick 238; before = `--souls-n40=off`): before, the ram knocks the two cops at the lane's end
+  down and the sedan stays parked beside the barrels. After, on the press teal brackets close on
+  the sedan and a dashed tether runs to it from Dent; it starts slowly and slides along the curb
+  into the two cops (5 m in 15 ticks), and on the ram tick it goes up in the amber fireball with
+  the ink ring. At normal speed it reads: "the car went to them and blew". The ram had already
+  killed both cops on this press, so the blast hit corpses (kills 2 either way); the 3rd press
+  (wave 2) is where the throw adds kills (2 -> 5). Clip `c1-dent-throw-before-after.mp4` (normal
+  speed, then half), stills `c1-dent-throw-stills.png`.
+- What does not read yet: the throw here is short and flat (a slide, not a throw); the car's
+  cover box stays at the curb after it leaves (the street's props are built once per segment;
+  the full-form Dent's driven car already leaves the same invisible box). Noted, not fixed.
+- `DentFlingView` (new, view only): while the car flies, three speed lines trail it (ink with a
+  teal core, growing with its speed) and a dust ring kicks where it tore off the curb.
+- Gates: `run_unit --changed` reached every test (the flag row is read by the `LaunchArgs`
+  autoload): 7426 passed, 31 failed. The failures were my own doing: I edited
+  `ghost_deploy_view.gd` while the run was loading scripts (GhostDeployView did not compile in
+  that run). `run_unit --failed` on the settled tree: 95 passed, 0 failed. The new and touched
+  tests (`test_souls_n40_fling`, `test_ghost_deploy_view`, `test_dent_drop_beats`): 18 passed.
+  `run_scenarios --changed`, flags off: 71 of 71 ok (no digest moved); the runner then waited on
+  the `rig_stress` time budget "under contention" (the machine, not a digest).

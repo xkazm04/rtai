@@ -3714,6 +3714,24 @@
         "on"
       ]
     },
+    "souls_n40": {
+      "added": "2026-12-14",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-14 DECISION n40 souls",
+      "default": "off",
+      "flag": "--souls-n40",
+      "kind": "experiment",
+      "lane": "n40-souls",
+      "note": "night n40 souls: Dent's one-press drop throws the nearest curb car (within ghost_n40.json dent_fling seek_m of Rivet, clear of walls) to his lane's end when no car lies on the lane, and it blows there as the n39 car bomb; also on under --n40=on, an explicit --souls-n40=off wins",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "spans": {
       "added": "2026-12-02",
       "area": "08",

@@ -43,7 +43,7 @@ func _ready() -> void:
 	add_child(_fx)
 	_sight.z_index = KerfSightLine.z_band()
 	add_child(_sight)
-	if SoulsN39.on():
+	if SoulsN39.on() or SoulsN40.on():  # n40: Dent's thrown car needs the aim and blast views
 		_n39_views()
 	process_priority = 23
 
@@ -60,6 +60,7 @@ func _n39_views() -> void:
 		DentAimView.new(),
 		DentFuseView.new(),
 		DentCarBombView.new(),
+		DentFlingView.new(),
 		OhmCircuitView.new(),
 		TonnagePinView.new(),
 		SoulDuelView.new(),

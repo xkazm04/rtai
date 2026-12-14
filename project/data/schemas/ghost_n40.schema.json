@@ -1,0 +1,33 @@
+{
+  "$id": "gtai.ghost_n40/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "dent_fling": {
+      "additionalProperties": false,
+      "properties": {
+        "seek_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "seek_m"
+      ],
+      "type": "object"
+    },
+    "doc": {
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.ghost_n40/1"
+    }
+  },
+  "required": [
+    "dent_fling",
+    "doc",
+    "schema"
+  ],
+  "type": "object"
+}
