@@ -182,3 +182,8 @@ stance book breaks them and when a finisher kills them.
   (fine); the two ink sparks "over a slumped head" sit at the card cell's top, i.e. the standing
   head's height, so they float about a metre over a slumped new kind. Shared code (StanceMarks,
   FigureTop); left as is and listed as still weak.
+- Fixed it after all, with one hook line in `FigureTop.figure_top`: `NewFoeCard.top_k(card)` is
+  0.6 while a kind slumps in its down drawing (1 otherwise, and always with the flag off), so its
+  hp bar and the book's sparks sit just over the slumped body. Filmed (snapper, parried, not
+  finished): the bar over the buckled body, then back at standing height when it gets up.
+  `run_unit --changed` mapped the hud file to the FULL suite: 7461 passed, 0 failed, 3 skipped.

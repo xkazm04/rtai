@@ -35,6 +35,8 @@ looked at.
 | `233ad5da7` | **an electric kill no longer leaves the kind standing dead** (found while looking for the next worst thing; true on main under `--n39=on`): it seizes, greys with sparks and goes over into its wreck |
 | `296026c0b` | a stunned kind (tazer, electro, a plain parry's hold) shows its recoil instead of freezing its wind-up, tremble and lock glint |
 | `0ef539aae` | a held lobber's arrived canister lies on the street instead of hanging 0.6 m in the air |
+| `a5656f81b` | a stunned winch or snapper drops its cable or tongs slack, as a broken one does |
+| (next) | a slumped kind's hp bar and the book's sparks sit over its body, not a metre above |
 | (closing) | report |
 
 **Tried and changed:** the finisher's first throw (0.7 m) left the wreck under Rivet's feet;
@@ -65,6 +67,7 @@ cut one). Recorded in `docs/decisions.md`.
 | file | lines | why |
 |---|---|---|
 | `project/features/combat/kills/robot_deaths.gd` | 4 | `play` asks `NewFoeFinishFx.death_for` (a finisher kill of an n39 kind, or an electric power-down made a shutdown) and `NewFoeFinishFx.own` for the kind's own death fx before `make` (null = the machines' own); 199 lines |
+| `project/features/hud/figure_top.gd` | 1 | `figure_top` scales the top by `NewFoeCard.top_k(card)`: the hp bar and the book's sparks sit over a slumped kind (1.0 for every other card, and with the flag off) |
 | `project/features/audio/stage_audio.gd` | 1 | `NewFoeBreakSound.attach` beside `StanceSound.attach` |
 | `project/data/tables/launch_flags.json` | 1 row | `foes_n40` |
 | `project/data/tables/audio_cues.json` | 8 rows | `foe_*_break`, `foe_*_finish` |
@@ -111,8 +114,6 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
 - A broken lobber is short and can hide behind Rivet when he stands over it.
 - Only falls (rounds, blunt, fire) and the finisher land in the drawn wreck; a blade cut, a
   plasma hole and a blast still cut or burst the standing card (the machines' own deaths).
-- The stance book's two ink sparks over a broken enemy's head sit at the standing head's height
-  (the card cell's top), so they float about a metre over a slumped new kind (shared StanceMarks).
 - The stunned recoil (`296026c0b`) is unit-tested but not filmed: my lab try with the electro
   gun never drew it.
 - The four kinds' register is still 3 of 14 stages (judges, a second pitch); the finisher kill is
@@ -149,5 +150,7 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
 - `node tools/tests/run_scenarios.mjs --changed=int-n40` (02:51, after every code commit):
   **41 passed**. No digest moved; the lane is render only, and the same seed gives the same
   tally line with `--foes-n40` on or off.
+- After the figure-top hook (03:05), `run_unit --changed` ran the FULL suite (the hud file maps
+  to it): **7461 passed, 0 failed, 3 skipped**.
 - `node tools/lint/lint.mjs` (02:53): **all 23 checks pass** over 3648 GDScript files.
 - Every commit went through the pre-commit hook's lint (no `--no-verify`).

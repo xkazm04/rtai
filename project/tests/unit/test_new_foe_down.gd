@@ -65,6 +65,7 @@ func test_a_broken_kind_is_drawn_from_its_down_card_and_rocks_between_two_sways(
 	card.update_fighter(foe, arena)
 	assert_eq(card.texture, NewFoeDown.texture(NewFoes.WINCH))
 	assert_eq(card.vframes, NewFoeDown.ROWS)
+	assert_eq(NewFoeCard.top_k(card), NewFoeCard.DOWN_TOP_K, "its bar and sparks come down")
 	var rows: Dictionary[int, bool] = {}
 	for t: int in NewFoeDown.SWAY_TICKS * 2:
 		rows[NewFoeDown.broken_row(foe.id, t)] = true

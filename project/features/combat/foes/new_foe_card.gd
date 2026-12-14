@@ -31,6 +31,8 @@ const LEAP_LIFT_M: float = 0.9
 const LOCK_SHAKE_PX: float = 1.6
 ## The lock glint sits this share of the kind's height above its feet.
 const HEAD_K: float = 0.8
+## n40 foes: the slumped drawing's top, as a share of the standing card's (FigureTop).
+const DOWN_TOP_K: float = 0.6
 
 var kind: StringName = &""
 var _k: float = 1.0
@@ -113,6 +115,13 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 		_neck.read(self, h, brain as SnapperBrain, held)
 	var head: Vector2 = at - Vector2(0.0, HEIGHT_M[kind] * HEAD_K * SimConst.PX_PER_M)
 	_marks.glint(head, locked(drawn, arena.tick), arena.tick)
+
+
+## n40 foes: the share of the cell's height FigureTop puts the figure's top at (its bar, the
+## stance book's sparks): lower while a broken kind slumps in its down drawing; 1 otherwise.
+static func top_k(card: Sprite2D) -> float:
+	var own: NewFoeCard = card as NewFoeCard
+	return DOWN_TOP_K if own != null and own._down else 1.0
 
 
 ## n40 foes: a broken kind with a down card is drawn from it, and the slump's lean is taken off
