@@ -163,8 +163,7 @@ func _step(input: TickInput) -> void:
 	elif driving != null:
 		world.set_focus(driving.pos, true)
 		if driving.state == VehicleBody.State.WRECK:
-			@warning_ignore("return_value_discarded")
-			exit()
+			VehicleBlastExit.leave(self)  # n40: the blast throws him clear (off: exit())
 
 
 func write_state(out: StreamPeerBuffer) -> void:

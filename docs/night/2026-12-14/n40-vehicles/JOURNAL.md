@@ -69,3 +69,23 @@
   297 | 140 | 95), walls 140.7 | 33.8 | 26.4, cruiser on cruiser 14.4 | 28.1 | 15.6; pressure 0.17 |
   0.30 | 0.27; one chase now ends caught (pinned 5 s) instead of wrecked. Kept (less self-damage,
   pressure held within noise: two seeds lower, one higher).
+- Committed `bd061b0a3`.
+
+## Cycle 3 (01:45-): the worst car feel on film, the blow
+
+- Filmed the car reel's `crash` take at `--n40=on` (aim at a wall at speed: crash, the fuse's burn
+  line, char, blow, wreck) and looked at it frame by frame (`r2_blast_before_seq.png`). The crash and
+  the burn read well (glass, smoke, the burn line crawling, the amber flame). The worst moment: when
+  the car blows, Rivet appears standing INSIDE the wreck's flame and smoke (the n39 exit puts him at
+  the driver's door, 2 m from the centre, 1 m off a hull the fire and smoke cover) and stands there
+  untouched for seconds while it burns. A car exploded under him and nothing happened to him.
+- Verified in the code: `VehicleService._step` calls `exit()` on a WRECK, the plain door exit.
+- Built `VehicleBlastExit` (sim, under the flag): he lands 3.4 m from the centre on the first side
+  with open ground from the hull (driver's, passenger's, behind, ahead; `VehicleDoorPath.clear`, so
+  never into a wall or a car), and is flung: the world hook `fling_driver` -> `CityChase.fling` sets
+  the city body's existing car-hit knockdown (bodies.json `car_hit`: slide, 1.2 s down, the knock
+  pose) with no hp. Tests: `test_cars_n40_blast_exit` (3).
+- Film after (`r2_blast_after_seq.png`, `r2_blast_before_after.mp4`): the blast, and in the same
+  frame Rivet is out on the road in the knock pose, slides a metre, lies 1.2 s, gets up 4-5 m from the
+  burning wreck. It reads as an explosion that threw him. (The before half is the same take at the
+  cycle-1 build, whose exit is n39's.)

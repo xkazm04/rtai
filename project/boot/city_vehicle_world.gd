@@ -151,6 +151,10 @@ func open_city() -> bool:
 	return true
 
 
+func fling_driver(at: Vector2, away: Vector2, mps: float) -> void:
+	CityChase.fling(_city.body, at, away, mps)
+
+
 func crew_out(at: Vector2, head: Vector2, toward: Vector2, squad: bool) -> int:
 	return CityChase.crew_out(_city.sim, at, head, toward, squad)
 

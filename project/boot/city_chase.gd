@@ -85,3 +85,16 @@ static func nearest_car_past(snap: PackedFloat64Array, at: Vector2, past: float)
 			best = int(snap[r])
 		r += SimConst.SNAP_STRIDE
 	return best
+
+
+## n40: Rivet's body (null: nothing) knocked down at `at`, sliding along `away` as a car hit at
+## `mps` throws him (bodies.json car_hit: slide_k, down_s); the blast costs no hp here.
+static func fling(body: RivetBody, at: Vector2, away: Vector2, mps: float) -> void:
+	if body == null:
+		return
+	var hit: Vector4 = body.table.car_hit
+	body.pos = at
+	body.knock_heading = away
+	body.knock_speed = mps
+	body.knock_vel = away * mps * hit.y
+	body.knock_left = hit.z
