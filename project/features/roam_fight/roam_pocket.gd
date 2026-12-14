@@ -78,6 +78,12 @@ func rivet_down(stage: ArenaStage) -> void:
 		heat.meter.set_level(0)
 
 
+## Rivet's repair waits while a pocket is open or a street cop sees him (the heat's sight): the
+## police's hits stay with him until he wins the fight AND breaks their line, or runs.
+func holds_repair() -> bool:
+	return open or (heat != null and heat.seen)
+
+
 func members() -> Array[Fighter]:
 	return _members
 

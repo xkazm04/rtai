@@ -118,3 +118,15 @@ watch it).
 - Same seed and hand after: 9 short pockets won in 120 s, 45 officers, 13 perfect turns, lowest hp 72.4, no
   death: being stuck in the car knot was what killed him. A loss is rarer now; it still exists (the novice
   run before the fix and the code path in the tests).
+
+## Cycle 6 (03:00 - 03:20): stakes after the car fix
+
+- With the cars solid nobody lost: novice hands survived 120 s at wanted 3 (lowest hp 59-72 over seeds 1-3);
+  only a pin novice run (seed 2, before the next change) went down. Cause: the pockets at wanted 3 come in
+  small waves (1-4 officers), and in the few seconds between waves the repair ran.
+- Changed when the repair runs (RoamPocket.holds_repair): it waits while a pocket is open OR a street cop
+  sees him (the heat's sight). Out of their sight he repairs as everywhere. No value changed.
+- 60 s, after: chase average 1: 65.2 hp (was 100 at the end with the repair between waves), chase novice 2:
+  68.8, pin average 2: 48.4, chase average 3: 30.4. The hp he loses now stays until he breaks the line.
+- A lost street fight is said: `RoamNotice` puts "Knocked flat by the police. You come to where you started;
+  the heat is off." (`ROAM__WOKE`, en.po) on quest 1's notice line when he wakes.

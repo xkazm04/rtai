@@ -1,11 +1,12 @@
 class_name RoamCombat
 extends CombatArena
 ## Night n40 roam: the free-roam fight's arena. As in the gauntlet's waves (GauntletCombat: no
-## repair while a wave is live), Rivet's self-repair waits while a fight pocket is open, so the
-## police's hits stay with him until the pocket ends (won, escaped or lost); between pockets he
-## repairs as everywhere. No damage or hp value changes: only when the existing repair runs.
+## repair while a wave is live), Rivet's self-repair waits while the police are on him (a pocket
+## open, or a street cop sees him: RoamPocket.holds_repair), so their hits stay with him until he
+## wins and breaks their line, or runs; out of their sight he repairs as everywhere. No damage or
+## hp value changes: only when the existing repair runs.
 
-## True while the repair waits (RoamStage: the pocket is open); unset = always repairs.
+## True while the repair waits (RoamStage: RoamPocket.holds_repair); unset = always repairs.
 var holding: Callable = Callable()
 
 

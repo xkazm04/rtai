@@ -114,7 +114,7 @@ func test_the_camera_frames_him_on_foot_as_quest_one_and_in_the_car_as_before() 
 	assert_eq(RoamCam.mode_for(true), &"car")
 
 
-func test_rivet_does_not_repair_while_a_pocket_is_open_and_does_after() -> void:
+func test_rivet_repairs_only_out_of_the_fight_and_the_polices_sight() -> void:
 	var s: RoamStage = _stage([AT + Vector2(4, 0)], 1)
 	assert_true(s.arena is RoamCombat, "the stage fights on the roam arena")
 	s.pocket.step(s, 1)
@@ -124,8 +124,12 @@ func test_rivet_does_not_repair_while_a_pocket_is_open_and_does_after() -> void:
 	s.arena.step(2)
 	assert_eq(r.hp, r.max_hp * 0.5, "mid-fight: the hits stay with him")
 	s.pocket.rivet_down(s)
+	s.pocket.heat.seen = true
 	s.arena.step(3)
-	assert_gt(r.hp, r.max_hp * 0.5, "the pocket over: he repairs")
+	assert_eq(r.hp, r.max_hp * 0.5, "the pocket over but a street cop sees him: still waits")
+	s.pocket.heat.seen = false
+	s.arena.step(4)
+	assert_gt(r.hp, r.max_hp * 0.5, "out of their sight: he repairs")
 
 
 func test_a_lost_fight_is_said_on_the_notice_line() -> void:
