@@ -58,3 +58,18 @@
 - Tuned (same frame, explicit rain at tick 3000): sky lift 0.2 -> 0.1, a puddle holds only the light's core
   (share squared, 0.6), rims back to 0.55 of n39's: the road stays dark, the water reads as water, the cops and
   the dead read as before, the streaks stay.
+
+## Cycle 2 (01:32-01:50): the dusk's fog discs become light leaving the shops
+
+- Worst thing at dusk (cause checked in `StreetLampPools.block_lights`): every lit shopfront put a 6 m radial
+  `shop_window` pool centred on the kerb line, so half of it fell back over the pavement, the frontage and the
+  roof, and the rest lay on the road as a flat grey disc (four per screen on a retail block).
+- Under `--look-n40` a window is now `shop_spill`: a fan (cone half-angle 72 deg, 8 m, three bands, 0.7) from
+  the shopfront line (kerb + the block's `sidewalk_m`), aimed across the pavement into the road; nothing
+  behind the glass. A wide fan (cone > 1 rad) also lays a streak in the rain; a headlight still does not.
+- Filmed `--sky-n39=dusk`, tick 3000, `--look-n40=off | on` (`build/n40gfx/pair_dusk.jpg`): off, four grey
+  discs over road, pavement and the car; on, each north shop throws a bright wedge onto its own pavement that
+  thins into the road, the south lane is dark but for the edge of the south shops' fans: the street reads as
+  lit BY the shops, and the fight in the middle of the road is on a clean dark ground. In the rain the same
+  fans lie on the pavement and their streaks run down the soaked road.
+- First try at 7 m barely reached the far kerb from a 2.7 m pavement; 8 m reaches it.

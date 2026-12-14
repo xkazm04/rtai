@@ -26,11 +26,11 @@ float streak_hash(vec2 p) {
 }
 
 // light i's streak at world metres m (0..1): a column running down from the light, narrowing, pen-wobbled and
-// broken into level ripple dashes that thin out toward its foot. A cone (a headlight) lays none.
+// broken into level ripple dashes that thin out toward its foot. A narrow cone (a headlight) lays none.
 float streak(int i, vec2 m) {
 	vec4 a = light_a[i];
-	if (light_b[i].y > 0.0) {
-		return 0.0;
+	if (light_b[i].y > 0.0 && light_b[i].y < 1.0) {
+		return 0.0; // a narrow cone (a headlight) lights its beam; a wide fan (a shop's spill) streaks
 	}
 	vec2 d = (m - a.xy) / a.z;
 	float u = d.y / streak_len;

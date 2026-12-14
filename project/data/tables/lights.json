@@ -155,6 +155,17 @@
       "token": "paper"
     },
     {
+      "cone_deg": 72,
+      "doc": "n40 gfx (StreetLampPools under --look-n40): a lit shopfront's light as it leaves the glass - a wide fan from the front line across the pavement and a few metres into the road, three bands, none of it behind the window; replaces shop_window's 6 m disc on the kerb, which printed as a grey fog disc over road, pavement and roof",
+      "flicker_hz": 0,
+      "id": "shop_spill",
+      "intensity": 0.7,
+      "life_ticks": 0,
+      "radius_m": 8,
+      "steps": 3,
+      "token": "paper"
+    },
+    {
       "cone_deg": 0,
       "doc": "n39 gfx round 2 (CityWindowLights, --look-n39 on a grade in prop_lights.grades): a lit window of the baked city's buildings, centred just outside the wall: a smaller, dimmer shop_window, so a street with no lamp post or car still has light lying on its pavement",
       "flicker_hz": 0,

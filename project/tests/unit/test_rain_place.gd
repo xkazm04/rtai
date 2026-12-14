@@ -100,3 +100,23 @@ func test_a_dusk_place_never_rains() -> void:
 	sky.sky = SkyN39.DUSK
 	sky.reach(5)
 	assert_eq(layer._rain, null)
+
+
+func test_under_the_n40_look_a_shop_window_fans_from_its_front_into_the_road() -> void:
+	LookN40.forced = 1
+	var road: Rect2 = Rect2(0.0, -5.0, 300.0, 10.0)
+	var deck: Dictionary = {"front": "retail", "lots": 1, "sidewalk_m": 2.5, "fixtures": []}
+	var rows: Array[Array] = StreetLampPools.block_lights(deck, 30.0, 30.0, road)
+	assert_eq(rows.size(), 2)
+	var kind: StringName = rows[0][0]
+	assert_eq(kind, StreetLampPools.SPILL_KIND)
+	var north: Vector2 = rows[0][1]
+	var north_heading: float = rows[0][2]
+	var south_heading: float = rows[1][2]
+	assert_almost_eq(north.y, -5.0 - StreetLampPools.KERB_M - 2.5, 0.01, "at the shopfront line")
+	assert_almost_eq(north_heading, PI * 0.5, 0.001, "aimed south, across the pavement")
+	assert_almost_eq(south_heading, -PI * 0.5, 0.001, "aimed north")
+	var layer: LightLayer = LightLayer.new()
+	add_child_autofree(layer)
+	var cone: float = layer.kinds[StreetLampPools.SPILL_KIND]["cone_deg"]
+	assert_gt(cone, 60.0, "a wide fan, wide enough to lay a streak in the rain")
