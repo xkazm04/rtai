@@ -236,3 +236,10 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
 - **Measured** (Kronk, same run shape): `vehicle_stage_cards.gd` max **49.2 -> 1.6 ms**; frame 31 left the
   worst list. What is left on frame 30 in every arena: `prop_occlusion.gd` 22-33 ms (arena look, gfx) and the
   floor's pitch-ease redraw (gfx `fbf8663f6`).
+
+## Close (12:00-12:40)
+
+- `smoke.mjs --quick` on this tree: PASS (headless 43, windowed 8, bosses 5; one headless night-on outlier,
+  krump, not drawing code). Gates at `baae1bdf7`: `run_unit --changed=main` 1896 passed, 0 failed;
+  `run_scenarios --changed=main` 42 passed; `lint` all 23 checks pass. Keepers in `gtai-masters/d40/frames/`
+  (`frames.json`, three pngs). Report: `REPORT.md` beside this journal. Nothing of mine left running.
