@@ -108,10 +108,7 @@ func _props(ci: CanvasItem, arena: ArenaStage) -> void:
 	if arena == null:
 		return
 	if ViewMode.shared().cast_k > 0.0:  # the view's cast shadows under every prop (top_lift)
-		for s: ArenaStation in arena.stations.stations:
-			for p: ArenaStation.Prop in s.props:
-				if not _city or p.kind in ArenaWalls.SOLID or p.kind == "cone":
-					_cast(ci, arena.plan.base + p.at, p)
+		_casts(ci, arena)
 	for s: ArenaStation in arena.stations.stations:
 		for p: ArenaStation.Prop in s.props:
 			if not _city or p.kind in ArenaWalls.SOLID or p.kind == "cone":
@@ -121,16 +118,23 @@ func _props(ci: CanvasItem, arena: ArenaStage) -> void:
 				_ring(arena.plan.base + sp.at, sp.span_m, Ink.WASH, ci)
 
 
-## A prop's cast shadow on the ground, its top thrown down-right by its height (RigCastShadows).
-func _cast(ci: CanvasItem, at: Vector2, p: ArenaStation.Prop) -> void:
-	var r: Rect2 = Rect2(Ink.px(at - p.size * 0.5), p.size * Ink.PX_PER_M)
-	var view: ViewMode = ViewMode.shared()
-	var off: Vector2 = view.cast_dir() * PROP_H_M.get(p.kind, 0.0) * view.cast_k * Ink.PX_PER_M
-	var c: PackedVector2Array = PackedVector2Array(
-		[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-	)
-	if not PropShadowInk.sweep(ci, c, off):  # n39 gfx: pen strokes under --look-n39
-		RigCastShadows.sweep(ci, c, off)
+## Every prop's cast shadow, thrown down-right by its height (d40 gfx: pen shadows in 2 draws).
+func _casts(ci: CanvasItem, arena: ArenaStage) -> void:
+	var boxes: Array[PackedVector2Array] = []
+	var offs: PackedVector2Array = PackedVector2Array()
+	var throw: Vector2 = ViewMode.shared().cast_dir() * ViewMode.shared().cast_k * Ink.PX_PER_M
+	for s: ArenaStation in arena.stations.stations:
+		for p: ArenaStation.Prop in s.props:
+			if _city and not (p.kind in ArenaWalls.SOLID or p.kind == "cone"):
+				continue
+			var at: Vector2 = arena.plan.base + p.at - p.size * 0.5
+			boxes.append(PropShadowInk.corners_of(Rect2(Ink.px(at), p.size * Ink.PX_PER_M)))
+			@warning_ignore("return_value_discarded")
+			offs.append(throw * float(PROP_H_M.get(p.kind, 0.0)))
+	if PropShadowInk.sweep_all(ci, boxes, offs):  # n39 gfx: pen strokes under --look-n39
+		return
+	for i: int in boxes.size():
+		RigCastShadows.sweep(ci, boxes[i], offs[i])
 
 
 func _prop(ci: CanvasItem, at: Vector2, p: ArenaStation.Prop) -> void:

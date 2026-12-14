@@ -3,10 +3,11 @@ extends Node
 ## The dev arena's scene (dev/arena/arena.tscn): ArenaSession under the player's hands, drawn
 ## by quest 1's CollectCallView (print pass, D5 look, blood) with ArenaFloorView as its floor.
 ## Args (after --): --ppm=<32|48|64|128> the zoom, --bot=range|course|pit|rivet|reel plays that
-## station's (or the showcase's) scripted player, --shot=<png> saves one frame after
-## --shot-tick=<tick> and quits, --telemetry=<json> writes the session's telemetry on exit,
-## --arena=city the city proving block, --clean hides the dev HUD (clips of the game only),
-## --start=<area id> stands Rivet in that area at boot (a capture like the T teleport; no replay),
+## station's (or the showcase's)
+## scripted player, --shot=<png> saves one frame after --shot-tick=<tick> and quits,
+## --telemetry=<json> writes the session's telemetry on exit, --arena=city the city proving block,
+## --clean hides the dev HUD (clips of the game only), --start=<area id> stands Rivet in that
+## area at boot (a station's capture; like the T teleport, a dev run that does not replay),
 ## --rigs draws the fighters on the cast rigs (ArenaRigs) instead of quest 1's sprites (the default
 ## since rivet-arsenal 2026-11-04: every weapon, swing and reaction lives on the rigs; --sprites
 ## opts out).
@@ -46,7 +47,6 @@ var _probe: DrawOrderProbe = (
 
 
 func _ready() -> void:
-	ArenaLookPlace.attach(self)  # d40 gfx: the arena draws without the n39 look by default
 	RenderingServer.set_default_clear_color(Ink.CREAM)
 	var args: ArenaArgs = ArenaArgs.parse()
 	px_per_m = args.number("--ppm", 48.0 if args.text("--arena") == "alley" else px_per_m)

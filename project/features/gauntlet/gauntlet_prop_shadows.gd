@@ -25,26 +25,28 @@ static func draw(ci: CanvasItem, block: GauntletSegment) -> void:
 	if not LookN39.on():
 		return
 	var viaduct: bool = block.dressing["landmark"] == "viaduct"
+	var boxes: Array[PackedVector2Array] = []  # d40 gfx: all of a block's shadows in two draw calls
+	var offs: PackedVector2Array = PackedVector2Array()
 	for face: Rect2 in fronts(
 		block.dressing, block.start_x, block.length_m, block.road_bounds(0.0)
 	):
-		_throw(ci, face, front_m(block.dressing))
+		_throw(boxes, offs, face, front_m(block.dressing))
 	for p: ArenaStation.Prop in block.station.props:
 		var rail: bool = p.kind == "wall_high" and p.size.x >= block.length_m
 		var reach: float = RAIL_M if rail else reach_m(p.kind, viaduct)
 		if reach > 0.0:
-			_throw(ci, Rect2(p.at - p.size * 0.5, p.size), reach)
-
-
-## The shadow of a box standing on `box` (m), thrown `reach` metres down-right.
-static func _throw(ci: CanvasItem, box: Rect2, reach: float) -> void:
-	var r: Rect2 = GauntletFrontage.px(box)
-	var corners: PackedVector2Array = PackedVector2Array(
-		[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-	)
-	var off: Vector2 = ViewMode.shared().cast_dir() * reach * SimConst.PX_PER_M
+			_throw(boxes, offs, Rect2(p.at - p.size * 0.5, p.size), reach)
 	@warning_ignore("return_value_discarded")
-	PropShadowInk.sweep(ci, corners, off)
+	PropShadowInk.sweep_all(ci, boxes, offs)
+
+
+## The shadow of a box standing on `box` (m), thrown `reach` metres down-right, onto the lists.
+static func _throw(
+	boxes: Array[PackedVector2Array], offs: PackedVector2Array, box: Rect2, reach: float
+) -> void:
+	boxes.append(PropShadowInk.corners_of(GauntletFrontage.px(box)))
+	@warning_ignore("return_value_discarded")
+	offs.append(ViewMode.shared().cast_dir() * reach * SimConst.PX_PER_M)
 
 
 ## The foot of each north facade of a block (m): a sliver along the pavement's back edge, one

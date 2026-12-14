@@ -79,3 +79,32 @@
   lamp post on the left still lays a grey `lamp_pool` disc on the road (next worst thing).
 - Takes: `gtai-masters/d40/gfx/dusk_shops_before.mp4`, `dusk_shops_after.mp4` (12 s each),
   `pair_dusk_shop_fans_n39.jpg` (top before, bottom after).
+
+### 10:12-10:35 where the look's +82 arena draws come from
+- Probe (TEMP env switches in `ContactHatch.material()` and `StreetWear.mount`, never committed):
+  `ab.mjs --arms="look:--look-n39=on,nohatch:...^^D40_NO_HATCH=1,nowear:...^^D40_NO_WEAR=1,off:"`
+  (`build/d40gfx/king3`): draws 723 / 723 / 720 / 637. So **not** the ContactHatch material (the
+  verdict's first suspect: no draw moves without it) and not the wear pass (-3).
+- What is left under the look in the arena is the floor's prop shadows: per prop one tint polygon
+  plus one stroke command, each its own draw call (~40 props -> ~80 draws).
+- Fix: `PropShadowInk.sweep_all` / `batch`: all of a floor's tints as one triangle array
+  (`canvas_item_add_triangle_array`, each convex hull a fan) and all strokes as one `draw_multiline`.
+  `ArenaFloorView._casts` and `GauntletPropShadows.draw` collect their boxes and call it once. The
+  per-box `sweep` is gone (no caller left). Visual difference: a tint never lies over another box's
+  strokes now (all tints first); tints still double where two shadows overlap, as before.
+
+### 10:20-10:40 batched shadows measured; the look goes back on in the arena
+- `ab.mjs --arms="look:--look-n39=on,off:"` with the batch (the arena place rule still in):
+  - `build/d40gfx/king4` (2 pairs): look p99 12.94 / 12.97, off 23.37 (a busy run, p50 12.4) / 12.30.
+    Quiet pair r1: look p50 6.66 p99 12.97 vs off p50 6.37 p99 12.30 (+0.67 ms).
+  - `build/d40gfx/king5` (3 pairs, probes removed): look p99 16.53 / 13.15 / 13.55, off 14.08 /
+    19.83 / 12.61 (pair diffs +2.45 / -6.68 / +0.94); medians 13.55 vs 14.08 (ab: WASH).
+  - Draws: look 562-563, off 639-644 (the look now draws FEWER: the off path still issues one
+    flat polygon per prop). Render CPU look 0.83-0.91 vs off 0.57-0.81 ms (the wear pass).
+  - Ease window (ticks 15-70) flush avg: look 4.4-4.8 ms, off 4.9-6.3 ms.
+- The median pair difference over the five pairs is +0.67 ms: "within about 1 ms". So the brief's
+  condition holds and **the look is back on in the arena**: the place rule (`LookN39.set_place_off`,
+  `ArenaLookPlace`, its test, the arena_game hook) is removed again; the flag row's note says why.
+- Looked at: arena still at tick 400 (`--look-n39=on`), main's per-box shadow code swapped in vs the
+  batch: 155 px of 1 024 000 differ by > 24, all on the King's moving car edge; the floor shadows
+  are the same. Gauntlet dusk take, the same tick 6 s in, old per-box vs batch: 0 px differ.

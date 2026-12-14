@@ -2330,7 +2330,7 @@
       "flag": "--look-n39",
       "kind": "arm",
       "lane": "n39-gfx",
-      "note": "n39 gfx: the street wear print (cracks, patches, tyre arcs, oil on the cool charcoal), hatched actor and prop shadows, light printed into the ground; render only; DEFAULT ON by day since the round-4 verdict (2026-12-13); --look-n39=off is the before. Round-4 additions behind it (the roof lift) need it asked for by name or --n39=on (LookN39.asked). d40 gfx (2026-12-14 DECISION d40 gfx arena look): the boss arena (dev/arena/arena.tscn) draws WITHOUT it by default; only --look-n39=on by name brings it there (an umbrella does not)",
+      "note": "n39 gfx: the street wear print (cracks, patches, tyre arcs, oil on the cool charcoal), hatched actor and prop shadows, light printed into the ground; render only; DEFAULT ON by day since the round-4 verdict (2026-12-13); --look-n39=off is the before. Round-4 additions behind it (the roof lift) need it asked for by name or --n39=on (LookN39.asked). d40 gfx (2026-12-14 DECISION d40 gfx arena look back): on in the boss arena too, after its floor's pen shadows were batched and kept (the arena p99 hitch was the per-frame stroke rebuild in the boss pitch ease)",
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live",
