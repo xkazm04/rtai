@@ -920,3 +920,5 @@
 {"branch":"n39-vehicles","date":"2026-12-13","file":"project/dev/n39_vehicles","from":1281,"metric":"dev_loc","reason":"n39 vehicles r4: dev/n39_vehicles gains the careful driver profile (escape_driver.careful) and the chase probe's thin and driver flags","to":1570}
 {"branch":"n39-vehicles","date":"2026-12-13","file":"project/dev/n39_vehicles","from":1281,"metric":"dev_loc","reason":"n39 vehicles r4: the chase tally names what a cruiser hit on its own (two lines)","to":1572}
 {"branch":"int-n39","date":"2026-12-13","file":"project/dev/n39_vehicles","from":1281,"metric":"dev_loc","reason":"n39 round 4 merge: the vehicles dev reel and pin probe (project/dev/n39_vehicles 1281 -> 1575)","to":1575}
+{"branch":"n40-gfx","date":"2026-12-14","file":"project/dev/n40_gfx","from":0,"metric":"dev_loc","reason":"n40 gfx: dev/n40_gfx street take (a late-tick gauntlet take for filming the rain place); keep until 2026-12-31","to":67}
+{"branch":"n40-gfx","date":"2026-12-14","file":"project/dev/n40_gfx","from":0,"metric":"lane_named_dev_dirs","reason":"n40 gfx: dev/n40_gfx street take (a late-tick gauntlet take for filming the rain place); keep until 2026-12-31","to":1}

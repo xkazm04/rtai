@@ -1,0 +1,46 @@
+# n40 gfx: JOURNAL (flag `--look-n40`, on under `--n40=on`)
+
+## Design note (00:38-00:50)
+
+- **Filmed main under `--n40=on`** (gauntlet, `--bot=average --seed=7`, 1280x800, fixed 60; new dev take
+  `dev/n40_gfx/street_take.tscn` hurries the sim to a late tick, then saves frames). Ticks 3000-7800: day
+  waves 2-4, dusk falling at block 5 (tick ~6500), wave 6 under dusk. Then the same ticks under an explicit
+  `--sky-n39=rain`.
+- **Day** reads well: drawn cool road, hatched shadows, light roofs. Nothing on the day street is worse than
+  the dusk and rain problems below.
+- **Worst 1, dusk light reads as fog.** A `shop_window` pool (6 m) on the road is a flat mid-grey disc with a
+  hatched fringe: charcoal mixed toward paper at a share of 0.3-0.4 is grey, not light. The dusk page is
+  only a little darker than day, so the disc has nothing to cut out of.
+- **Worst 2, rain is not a place and does not shine.** Rain exists only as a whole-run `--sky-n39=rain`.
+  On film it is sparse slanted strokes, drop rings and DARK puddle blobs with a paper rim (they read as
+  stains). A wet street at night is about reflections: there are none (only short glint dashes inside a
+  light's own disc). No lamp streaks, no puddle that catches light.
+- **Weighed:** (a) a whole new rain pass/layer; (b) a rain place in `sky_places.json` that falls like the
+  dusk does (grade + water + rain fading in over seconds), with the reflections added to the existing wear
+  print, gated by a uniform; (c) a rain grade darker than dusk so lights have a page to cut out of.
+- **Chose (b)+(c):** `gauntlet_rain` from block 8 (wave 8, after the dusk falls at block 5; the average bot
+  gets to wave 14), the rain and the water ramp in over 8 s (`RainFall`, sim-tick driven), a `rain` grade
+  row, and in the wear print under `--look-n40`: a darker wet road, puddles that mirror the sky (lighter,
+  with level reflection lines) and catch light, and each lamp, shop window and siren laying a broken
+  vertical streak down the wet road. Then the dusk fog disc (worst 1) as the day/dusk item.
+
+## Cycle 1 (00:50-01:15): rain as a place, with its own wet street
+
+- **Built.** `sky_places.json` row `gauntlet_rain` (from block 8, fade 8 s, `needs: look_n40`); `SkyN39.applies`
+  (a `needs` row applies under `--look-n40` unless the run names its own sky); `StreetSky` follows both places
+  and starts `LightLayer.start_rain` when its sky is rain; `RainFall` ramps the rain layer's amount, the print's
+  drop rings and the street's wetness (the water lags the rain, pow 1.6) on the sim tick. A `rain` grade row in
+  `lights.json` (paper 0.64, gamma 1.34: between dusk 0.74 and night 0.58), and the lamps answer it.
+- **The wet street (wear print, `n40` uniform; ground_light include):** the soaked road prints x0.8 darker; a
+  puddle mirrors the sky (its sheet lifts toward paper) with a soft edge; a puddle inside a light holds it;
+  every radial light lays a broken vertical streak down the wet road (toward the viewer), narrowing and breaking
+  into level ripple dashes; on the soaked road a pool keeps 0.15 of its diffuse light (water mirrors instead of
+  scattering). The grade lifts inside the same streak shape (on dark print only), else the dusk grade turned
+  the streak grey.
+- **Film 1 (block 8, tick 9900-11100):** the log says `block 8: rain falls over 480 ticks`; the page darkens and
+  the strokes fade in. But the light pools were still 6 m grey fog discs and the streaks faint grey dashes.
+- **Iterations (explicit `--sky-n39=rain` under `--n40=on`, tick 3000, same frame):** (1) pools x0.4 on the wet
+  road, rain denser (0.22 -> 0.3) and bolder (paper 0.5 -> 0.62): the road reads wet, streaks show but grey;
+  (2) streaks into the grade's relief: they keep paper; (3) pools x0.15, streaks wider (0.12 -> 0.14 R) and
+  stronger, puddle rims at 0.4: the shop windows on the north kerb each lay a clear rippled column across the
+  road, the hatch ring of each pool is much quieter, the puddles stop reading as a contour map.

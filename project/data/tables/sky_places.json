@@ -16,6 +16,15 @@
       "id": "city_chase",
       "mode": "city",
       "sky": "dusk"
+    },
+    {
+      "doc": "n40 gfx: the gauntlet street from its ninth block on (wave 8, three blocks after the dusk): rain sets in over the lit street, the road and the pavement soak, puddles widen and catch the light, every lamp, shop window and siren lays a broken streak down the wet road; needs --look-n40 (on under --n40=on)",
+      "fade_s": 8,
+      "from_block": 8,
+      "id": "gauntlet_rain",
+      "mode": "gauntlet",
+      "needs": "look_n40",
+      "sky": "rain"
     }
   ],
   "schema": "gtai.sky_places/1"

@@ -18,6 +18,8 @@ const PLACES: String = "res://data/tables/sky_places.json"
 const PLACES_SCHEMA: String = "gtai.sky_places/1"
 ## The flag value that asks for the places' skies (also the umbrella `--n39=on` with no sky named).
 const PLACE: String = "place"
+## A place row's `needs` value: the row is n40 gfx work, behind `--look-n40`.
+const NEEDS_N40: String = "look_n40"
 
 ## A test or a dev scene pins the sky here; empty = read the launch flag.
 static var forced: StringName = &""
@@ -49,8 +51,11 @@ static func of(value: String) -> StringName:
 	return DAY
 
 
-## The grade row (lights.json `grades`) of sky `sky`.
+## The grade row (lights.json `grades`) of sky `sky`. n40 gfx: under `--look-n40` the rain has a
+## grade of its own (darker than dusk, so a lamp has a page to cut out of).
 static func grade_of(sky: StringName) -> StringName:
+	if sky == RAIN and LookN40.on():
+		return RAIN
 	return DAY if sky == DAY else DUSK
 
 
@@ -76,15 +81,28 @@ static func places_rule(named: bool, value: String, umbrella: bool) -> bool:
 	return value == PLACE if named else umbrella
 
 
-## The row of place `place_id` (sky_places.json), or {} when places are off or it has none.
+## The row of place `place_id` (sky_places.json), or {} when places are off or it has none. A row
+## that `needs` the n40 look (the rain) applies only under it (applies()).
 static func place(place_id: StringName) -> Dictionary:
-	if not places_on():
+	if not places_on() and not LookN40.on():
 		return {}
 	var table: DataTable = DataTable.open(PLACES, PLACES_SCHEMA)
 	for row: Dictionary in table.array(table.raw, "places"):
 		if row.get("id", "") == String(place_id):
-			return row
+			return row if applies(row) else {}
 	return {}
+
+
+## n40 gfx: a row with `needs: look_n40` applies under `--look-n40` (or `--n40=on`) unless the run
+## names a sky of its own; any other row under places_on().
+static func applies(row: Dictionary) -> bool:
+	if row.get("needs", "") != NEEDS_N40:
+		return places_on()
+	if not LookN40.on():
+		return false
+	if forced_places >= 0:
+		return forced_places == 1
+	return not LaunchArgs.has(FLAG) or LaunchArgs.value(FLAG) == PLACE
 
 
 ## Entering a place with a sky of its own from the start (a chase): the sky every layer mounted

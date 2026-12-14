@@ -9,6 +9,8 @@ extends RefCounted
 ## index, never writes the sim.
 
 const PLACE: StringName = &"gauntlet_late"
+## n40 gfx: the rain place, further east (needs `--look-n40`, on under `--n40=on`).
+const RAIN_PLACE: StringName = &"gauntlet_rain"
 
 var lights: LightLayer
 var pools: StreetLampPools
@@ -19,18 +21,31 @@ var fade_ticks: int = 0
 
 
 ## The place's row, or {} when places do not choose the sky in this run.
-static func row() -> Dictionary:
+static func row(place_id: StringName = PLACE) -> Dictionary:
 	if SkyN39.id() != SkyN39.DAY:
 		return {}
-	return SkyN39.place(PLACE)
+	return SkyN39.place(place_id)
 
 
-## The gauntlet's hook: watches `street` and lets the place's sky fall on `layer`. Null when no
-## place sky applies (nothing is connected).
+## True when some gauntlet place can change the sky in this run (the lamp pools must listen).
+static func any() -> bool:
+	return not row().is_empty() or not row(RAIN_PLACE).is_empty()
+
+
+## The gauntlet's hook: watches `street` and lets each place's sky fall on `layer` (the dusk
+## place, then the rain place). The dusk follower, or the rain one, or null when none applies.
 static func follow(
 	layer: LightLayer, street: GauntletStreet, lamp_pools: StreetLampPools
 ) -> StreetSky:
-	var r: Dictionary = row()
+	var rain: StreetSky = follow_place(RAIN_PLACE, layer, street, lamp_pools)  # n40 gfx
+	var dusk: StreetSky = follow_place(PLACE, layer, street, lamp_pools)
+	return dusk if dusk != null else rain
+
+
+static func follow_place(
+	place_id: StringName, layer: LightLayer, street: GauntletStreet, lamp_pools: StreetLampPools
+) -> StreetSky:
+	var r: Dictionary = row(place_id)
 	if layer == null or street == null or r.is_empty():
 		return null
 	var s: StreetSky = StreetSky.new()
@@ -57,6 +72,8 @@ func reach(index: int) -> void:
 	@warning_ignore("return_value_discarded")
 	lights.grade_changed.connect(_lamps_on, CONNECT_ONE_SHOT)
 	lights.fade_grade(SkyN39.grade_of(sky), fade_ticks)
+	if sky == SkyN39.RAIN:  # n40 gfx: the rain place sets in with its own street
+		lights.start_rain(fade_ticks)
 
 
 ## Half-way down the fall: the street's lamps and shop windows come on.

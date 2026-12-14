@@ -31,7 +31,7 @@ func _init(layer: LightLayer) -> void:
 ## The gauntlet's hook: the lights of `street`'s retained blocks, re-laid as the street rolls on.
 ## Null by day (nothing is connected, nothing is held), unless a place's sky can fall in the run.
 static func follow(layer: LightLayer, street: GauntletStreet) -> StreetLampPools:
-	if layer == null or (SkyN39.id() == SkyN39.DAY and StreetSky.row().is_empty()):
+	if layer == null or (SkyN39.id() == SkyN39.DAY and not StreetSky.any()):
 		return null
 	var pools: StreetLampPools = StreetLampPools.new(layer)
 	var relay: Callable = func() -> void:

@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "05",
+  "purpose": "n40 gfx: a gauntlet street take from a late sim tick (street_take: the run goes fast to the take, then saves frames for ffmpeg)",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "none found by the census"
+  ]
+}
