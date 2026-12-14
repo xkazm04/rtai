@@ -187,3 +187,10 @@ strip replaces the old one in the masters folder.
 
 Re-measured (`hug`, `humanhug`, seeds 1-2, flag on): hug dealt 73.5 -> 64.8 %, taken 152 -> 134;
 humanhug taken 382 -> 375; shoves 43 / 49 as before. Same answer, slightly clearer tell.
+
+## Cycle 7 (03:45-03:55): the n37 follow-ups seen working under `--n40=on`
+
+From the `hug` runs' telemetry (seed 1): every boss respawns Rivet near (King 7, the others 4
+respawns near a fight), every brain counts the bot's shots (297-327 a fight), and King deflects
+(14). Krump's deflect is 0 because it is the general's on foot and the hugger never ejected him
+(the suit took 330 hp off it first): as designed, not a fault.
