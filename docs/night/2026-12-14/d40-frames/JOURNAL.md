@@ -192,3 +192,15 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
 - **Measured back to back, two pairs** (before = this tree with the cycle-9 CarryWarm change reversed and
   `--impact-n40=off`, i.e. main's quest 1; after = the tree as committed): frames over 25 ms from frame 30
   **5 -> 0 and 4 -> 0** (157 / 124 ms summed -> 0), p99 15.6 -> 13.7 and 15.2 -> 12.3 ms. Chart: pair 4.
+
+## Cycle 10 (11:20-11:45): the King's frame 31
+
+- Probes in his view (removed): frame 32 was KingWarm's poll collecting a batch of sheets (5-7 ms) and
+  `KingRigs._place` 16 ms: `KingArt._swap` `load()`ing his p55 card strip on the frame the combined view's art
+  key swaps p70 -> p55 as he engages; KingWarm had asked only the view's opening pitch (p70).
+- **Built:** KingWarm also asks the combined view's boss pitch (`ViewPitch.boss_art`, once), and its poll
+  collects inside 1.5 ms a frame.
+- **Measured** (dev arena, King, boss bot, 900 frames, spans): `king_body_view.gd` max **26.0 -> 6.1 ms**;
+  frame 31 summed 114 -> 75 ms. Left on 30-32: `character_rigs.gd` 22 ms (the cast's cards re-dressed at the
+  art swap), `prop_occlusion.gd` 22 ms (frame 30), `vehicle_stage_cards.gd` 12 ms, and the floor's pitch-ease
+  redraw that gfx fixed on its branch.

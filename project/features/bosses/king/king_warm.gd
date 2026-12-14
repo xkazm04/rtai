@@ -10,6 +10,8 @@ extends RefCounted
 ## then cost its 50-70 ms on one frame). Nothing drawn changes.
 
 const ROOT: String = "res://features/bosses/king/art/p%d/"
+## The main-thread time a poll may spend collecting (each collect hands a big sheet over).
+const POLL_US: int = 1500
 
 ## The paths requested (until collected) and the textures held so the cache keeps them.
 static var _pending: Array[String] = []
@@ -17,6 +19,7 @@ static var _held: Array[Resource] = []
 static var _started: Dictionary[int, bool] = {}
 ## How many were requested in all.
 static var requested: int = 0
+static var _boss_pitch: int = -1
 
 
 ## d40 frames: on by default with the kill warm (load timing only, ImpactN40.warm); an explicit
@@ -27,10 +30,23 @@ static func on() -> bool:
 	return BossArtN40.on() or ImpactN40.warm()
 
 
-## Each frame of his view: the first frame at a pitch requests its art, then collects it.
+## Each frame of his view: the first frame at a pitch requests its art, then collects it. d40:
+## the combined view's boss pitch is asked too: the view eases to it as he engages, and his
+## p55 strip then loaded on the swap frame (KingArt._swap, 16 ms at frame 32 of the duel).
 static func step(pitch: int) -> void:
 	start(pitch)
+	start(boss_pitch())
 	poll()
+
+
+## The combined view's boss art pitch (`p55` -> 55), or 0 when the view does not ease.
+static func boss_pitch() -> int:
+	if _boss_pitch < 0:
+		var row: ViewPitch = ViewPitch.of(ViewMode.shared().id)
+		var key: String = row.boss_art.substr(1)
+		var ok: bool = row.eases() and row.boss_art.begins_with("p") and key.is_valid_int()
+		_boss_pitch = int(key) if ok else 0
+	return _boss_pitch
 
 
 ## Requests every png under his art folder for `pitch` (once per pitch), the bust sheets first.
@@ -49,10 +65,11 @@ static func poll() -> void:
 	if _pending.is_empty():
 		return
 	var still: Array[String] = []
+	var t0: int = Time.get_ticks_usec()
 	for path: String in _pending:
 		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
-		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			still.append(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS or Time.get_ticks_usec() - t0 > POLL_US:
+			still.append(path)  # d40: the rest are collected next frame (7 ms in one frame)
 		elif status == ResourceLoader.THREAD_LOAD_LOADED:
 			_held.append(ResourceLoader.load_threaded_get(path))
 	_pending = still

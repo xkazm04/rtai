@@ -33,3 +33,8 @@ func test_on_by_default_with_the_kill_warm_and_off_when_asked() -> void:
 	LaunchArgs.parse(["--warm-kills=off"])
 	assert_false(KingWarm.on())
 	LaunchArgs.parse()
+
+
+func test_the_boss_pitch_is_a_pitch_or_none() -> void:
+	var p: int = KingWarm.boss_pitch()
+	assert_true(p == 0 or p == 55 or p == 70, "the combined view's boss art pitch, or 0: %d" % p)
