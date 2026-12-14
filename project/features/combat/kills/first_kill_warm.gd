@@ -41,8 +41,21 @@ static func mount(parent: Node, stage: Object = null) -> void:
 		return
 	var got: Object = stage.get("arena") if "arena" in stage else null
 	var arena: CombatArena = got as CombatArena
-	if arena != null:
-		FightWarm.attach(parent, arena)
+	if arena != null:  # a frame later: a dev entry's own FightWarm (FightFrames) may be on it
+		FirstKillWarm._late.bind(parent, arena).call_deferred()
+
+
+## Mounts the warm for `arena` unless a FightWarm in the tree already warms it (the gauntlet's
+## view is a CollectCallView too, and its entry mounts one: two would build every list twice).
+static func _late(parent: Node, arena: CombatArena) -> void:
+	if not is_instance_valid(parent) or not parent.is_inside_tree():
+		return
+	for n: Node in parent.get_tree().root.find_children("FightWarm*", "", true, false):
+		if n is FightWarm and (n as FightWarm).arena == arena:
+			Log.info("impact", "kill warm: the entry's own FightWarm warms this fight")
+			return
+	FightWarm.attach(parent, arena)
+	Log.info("impact", "kill warm mounted on %s" % parent.name)
 
 
 ## FightWarm.attach's one hook: the baked outlines parse and the cold files are asked, behind the

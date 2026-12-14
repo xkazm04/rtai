@@ -181,3 +181,16 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   ring and the parry star's ring over his chest at 456-462; bottom: gone). Still:
   `c8_kronk_perfect_and_answer_before_after.png`. Left over on the beat in both arms: a small white
   dial with a teal needle at his chest (459-462), the duel's own opened read, not an impact mark.
+
+## Cycle 9 (02:55-03:15): no double warm in the dev entries; boss-duel frame times
+
+- `GauntletView` (and the prologue's view) extend CollectCallView, so under n40 the gauntlet got two
+  FightWarm nodes (its entry's, via FightFrames, and the view's): every strip list built twice at the
+  attach. `FirstKillWarm.mount` now defers one frame and mounts only when no FightWarm in the tree
+  already warms that arena; it logs which. Gauntlet: "the entry's own FightWarm warms this fight";
+  prologue: "kill warm mounted"; the prologue's frames over 25 ms after the load still one (2194, 27 ms).
+- Boss duel frame times (King, duel bot, 900 ticks, `--hitch-log`, impact-n40 off | on, two runs each):
+  the take scene's script phase sits at about 15 ms a frame, so frames hover at the 25 ms line and the
+  count swings (off 198 / 189, on 53 / 21; summed 7.0 / 6.1 s -> 2.4 / 0.6 s). The slow frames are the
+  same ~31 ms in both arms. I do not claim this as a gain: the arm difference is consistent across two
+  runs, but I have no cause for it (the ring cut alone draws two arcs fewer for 13-16 ticks a parry).
