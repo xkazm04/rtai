@@ -217,3 +217,11 @@ Committed `5cae9294c` (01:33).
 - A thrown car that the street's gunfire wrecks in the air (car combat) has already blown its
   own blast: the landing no longer blows it a second time. Unit test added; the ready-cue test
   moved to `test_souls_n40_answer` to keep the fling test file under the size cap.
+
+## Gates on `2503dd2a8` (03:13-03:30, run early; re-checked at the close if anything moves)
+
+- `node tools/lint/lint.mjs`: all 23 checks pass.
+- `node tools/tests/run_unit.mjs --changed=int-n40`: 1056 passed, 0 failed, 0 skipped.
+- `node tools/tests/run_scenarios.mjs --changed=int-n40`, flags off: 39 passed (no digest moved).
+- Smoke under `--n40=on`: a boss duel (`arena --boss=torque --boss-brain=on --duel-kit=on
+  --stance=on --bot=boss --ghost=kerf`, 150 s, the arena's usual runner timeout): SCRIPT ERROR 0.
