@@ -30,7 +30,9 @@ looked at.
 | `e403a6b51` | test: the jolt only with the flag; journal: the wave at play zoom |
 | `abdcfbf20` | each kind's own break sound and finisher-part sound over the book's crack and slam; the lab's cue tally names culled cues |
 | `3773d0b69` | a broken kind gets up through its recoil drawing |
-| (closing) | the springs drawn larger, report |
+| `1c6124fa9` | the pouncer's flying springs drawn half again larger |
+| `233ad5da7` | **an electric kill no longer leaves the kind standing dead** (found while looking for the next worst thing; true on main under `--n39=on`): it seizes, greys with sparks and goes over into its wreck |
+| (closing) | report |
 
 **Tried and changed:** the finisher's first throw (0.7 m) left the wreck under Rivet's feet;
 1.5 m lands it clear. The finisher part cue first never played (`foe_pounce_finish:cap`: the
@@ -59,7 +61,7 @@ cut one). Recorded in `docs/decisions.md`.
 
 | file | lines | why |
 |---|---|---|
-| `project/features/combat/kills/robot_deaths.gd` | 4 | `play` marks a finisher kill of an n39 kind (`NewFoeFinishFx.claims`) and asks `NewFoeFinishFx.own` for the kind's own death fx before `make` (null = the machines' own) |
+| `project/features/combat/kills/robot_deaths.gd` | 4 | `play` asks `NewFoeFinishFx.death_for` (a finisher kill of an n39 kind, or an electric power-down made a shutdown) and `NewFoeFinishFx.own` for the kind's own death fx before `make` (null = the machines' own); 199 lines |
 | `project/features/audio/stage_audio.gd` | 1 | `NewFoeBreakSound.attach` beside `StanceSound.attach` |
 | `project/data/tables/launch_flags.json` | 1 row | `foes_n40` |
 | `project/data/tables/audio_cues.json` | 8 rows | `foe_*_break`, `foe_*_finish` |
