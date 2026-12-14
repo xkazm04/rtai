@@ -7,6 +7,8 @@
 //   - error lines (their lane by git blame, else the case's), frames over 25 ms after the warm-up (the hitch log).
 //   node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>]
 //     [--cases=<file.json>] [--report=<file.md>] [--out=<dir>] [--list]
+// --recheck-off plays every case that showed an anomaly again with the night OFF (smoke.json's off arm) and marks
+// each anomaly the off run shows too: not the night's.
 // --cases adds scenes the table does not know (a lane's new showcase tonight): [{id, entry, flags[], title?}], played
 // with the night on beside the soak's cases (or alone with --only).
 // --night=<name> plays what the night's merge would produce now (smoke.mjs mergedTree: every lane's committed
@@ -21,12 +23,12 @@ import { ROOT } from '../lib/repo.mjs';
 import { ensureSnapshot } from '../lib/snapshot.mjs';
 import { eachValues } from '../play/play.mjs';
 import { parseFlags } from './lib.mjs';
-import { anomalies, line, report } from './play_pass_lib.mjs';
+import { anomalies, line, markBase, offCase, report } from './play_pass_lib.mjs';
 import { blameSubject, mergedTree, runCase } from './smoke.mjs';
 import { forNight, ownerOf, plan } from './smoke_lib.mjs';
 
-const USAGE = 'usage: node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>] [--cases=<file.json>] [--report=<file.md>] [--out=<dir>] [--list]';
-const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', frames: 'value', cases: 'value', report: 'value', out: 'value', list: 'switch' };
+const USAGE = 'usage: node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>] [--cases=<file.json>] [--recheck-off] [--report=<file.md>] [--out=<dir>] [--list]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', frames: 'value', cases: 'value', 'recheck-off': 'switch', report: 'value', out: 'value', list: 'switch' };
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const stamp = (d) => d.toISOString().replace(/[:.]/g, '-').slice(0, 19);
 
@@ -79,14 +81,27 @@ async function play({ flags, smoke, cfg, frames, tree, covers, out, err, runner,
   if (flags.list) { for (const c of list) out(`${c.key.padEnd(28)} ${c.scene} -- ${c.flags.filter((f) => !f.startsWith('--play-watch')).join(' ')}`); out(`play-pass: ${list.length} run(s) planned, nothing launched`); return 0; }
   mkdirSync(outDir, { recursive: true });
   const owner = (at) => (at ? ownerOf(at, { owners: smoke.owners, night: smoke.night, blame: (file, ln) => blameSubject(tree, file, ln) }) : null);
-  const rows = [];
-  for (const c of list) {
+  const play1 = async (c) => {
     const r = await runCase(c, { tree, outDir, frames, timeoutMs: smoke.soak.timeout_s * 1000, windowed: true, warmup: smoke.warmup_frames, runner });
     let watch = null;
     try { if (existsSync(c.watch)) watch = JSON.parse(readFileSync(c.watch, 'utf8')); } catch { /* a torn watch is no watch */ }
-    const row = { ...r, watch, anomalies: anomalies(r, watch, { foeLanes: cfg.foe_lanes, modeLanes: cfg.mode_lanes, owner }) };
+    return { ...r, watch, anomalies: anomalies(r, watch, { foeLanes: cfg.foe_lanes, modeLanes: cfg.mode_lanes, owner }) };
+  };
+  const rows = [];
+  for (const c of list) {
+    const row = await play1(c);
     rows.push(row);
-    err(`play-pass: ${String(rows.length).padStart(2)}/${list.length} ${r.key.padEnd(28)} ${r.state} (${r.seconds} s): ${row.anomalies.length} anomal${row.anomalies.length === 1 ? 'y' : 'ies'}`);
+    err(`play-pass: ${String(rows.length).padStart(2)}/${list.length} ${row.key.padEnd(28)} ${row.state} (${row.seconds} s): ${row.anomalies.length} anomal${row.anomalies.length === 1 ? 'y' : 'ies'}`);
+  }
+  // --recheck-off: a case with anomalies plays again with the night OFF (the shipped line before it); an anomaly the
+  // off run shows too is marked `also off` (not the night's).
+  const again = flags['recheck-off'] ? rows.filter((r) => r.anomalies.length) : [];
+  for (const [i, r] of again.entries()) {
+    const c = list.find((x) => x.key === r.key);
+    const watch = c.watch.replace(/\.watch\.json$/, '.off.watch.json');
+    const off = await play1({ ...offCase(c, smoke), watch, flags: [...offCase(c, smoke).flags.filter((f) => !f.startsWith('--play-watch=')), `--play-watch=${watch.replace(/\\/g, '/')}`] });
+    markBase(r, off);
+    err(`play-pass: off ${i + 1}/${again.length} ${off.key.padEnd(24)} ${off.state} (${off.seconds} s): ${r.anomalies.filter((a) => a.alsoOff).length} of ${r.anomalies.length} also with the night off`);
   }
   let sha = flags.rev ?? 'tree';
   try { sha = execFileSync('git', ['-C', tree, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* not a git tree */ }

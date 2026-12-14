@@ -918,6 +918,8 @@ node tools/night/play_pass.mjs --night=n40 --cases=<lanes.json> --report=<file.m
   survival): a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s beyond 3 m (at
   a wall or not); 10 s with no health change, tell, swing, shot or arrival. For every run: error lines (lane by
   git blame; older lines are the base's) and frames over 25 ms after the warm-up.
+- `--recheck-off`: every case with an anomaly plays again with the night off (smoke.json's off arm); what that run
+  shows too is marked "also with the night off: not the night's".
 - The lane of an anomaly: `play_pass.json` (a foe kind: n39 street kinds foes, bosses duel, the rest squad; a
   case: arena duel, lanes' scenes their lane). Quest 1, the city and the lanes' own scenes have no watch.
 

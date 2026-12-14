@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { ROOT } from '../lib/repo.mjs';
 import { main } from './play_pass.mjs';
-import { anomalies, laneOf, line, report } from './play_pass_lib.mjs';
+import { anomalies, laneOf, line, markBase, offCase, report } from './play_pass_lib.mjs';
 
 const CFG = JSON.parse(readFileSync(join(ROOT, 'tools/night/play_pass.json'), 'utf8'));
 const LANES = { foeLanes: CFG.foe_lanes, modeLanes: CFG.mode_lanes };
@@ -32,7 +32,8 @@ test('anomalies: watch episodes grouped by kind and foe, with the lane and the l
   assert.deepEqual(a.map((x) => x.lane), ['foes', 'squad', 'squad', 'duel']);
   assert.match(a[0].text, /^a pouncer stood idle in reach of Rivet .*: 2 time\(s\), the longest 5 s, first at 10 s$/);
   assert.match(a[1].text, /\(1 at a wall\)/);
-  assert.match(a[2].text, /^nothing happened .*the longest 12 s/);
+  assert.match(a[2].text, /^nothing happened \(.*\) with no foe alive \(between waves\?\): .*the longest 12 s/);
+  assert.match(anomalies(ok(), { episodes: [ep('quiet', { foes: 2 })] }, LANES)[0].text, /with foes alive/);
 });
 
 test('anomalies: a failed run, error lines by blame (older lines are the base\'s), exit noise left out, spikes', () => {
@@ -76,6 +77,12 @@ test('the CLI: plays each case windowed with a watch file, reads it, writes the 
   assert.ok(calls[0].args.includes('--waves=5'), 'the soak\'s swaps: the gauntlet plays on');
   assert.match(lines.at(-1), /^play-pass: DONE: 2 run\(s\), 0 failed; idle-in-reach 1/);
   assert.match(readFileSync(join(dir, 'pp.md'), 'utf8'), /- \*\*foes\*\*: gauntlet@on: a lobber stood idle/);
+  calls.length = 0;
+  assert.equal(await main(['--only=gauntlet,arena:king', '--frames=300', '--recheck-off', `--out=${join(dir, 'o2')}`, `--report=${join(dir, 'pp2.md')}`], say), 0);
+  assert.equal(calls.length, 3, 'only the case with an anomaly plays again');
+  assert.ok(calls[2].args.includes('--n40=off') && calls[2].args.includes('--n39=on') && !calls[2].args.includes('--n40=on'));
+  assert.ok(calls[2].args.some((a) => /gauntlet_on\.off\.watch\.json$/.test(a)), 'its own watch file');
+  assert.match(readFileSync(join(dir, 'pp2.md'), 'utf8'), /a lobber stood idle .*\(also with the night off: not the night's\)/);
   writeFileSync(join(dir, 'cases.json'), JSON.stringify([{ id: 'roam-take', entry: 'res://dev/arena/arena.tscn', flags: ['--bot=pit'] }]));
   lines.length = 0;
   assert.equal(await main(['--list', `--cases=${join(dir, 'cases.json')}`], say), 0);
@@ -86,4 +93,23 @@ test('the CLI: plays each case windowed with a watch file, reads it, writes the 
   assert.equal(calls.length, 0);
   assert.equal(await main(['--frames=x'], say), 2);
   assert.equal(await main(['--tree=a', '--rev=b'], say), 2);
+});
+
+test('offCase and markBase: the night off in place of on, and what the off run shows too is not the night\'s', () => {
+  const smoke = { arms: { on: ['--n40=on'], off: ['--n39=on', '--n40=off'] } };
+  const c = { id: 'gauntlet', key: 'gauntlet@on', arm: 'on', flags: ['--bot=average', '--n40=on', '--play-watch=x'] };
+  assert.deepEqual(offCase(c, smoke), { id: 'gauntlet', key: 'gauntlet@off', arm: 'off', flags: ['--bot=average', '--play-watch=x', '--n39=on', '--n40=off'] });
+  const watch = (foe) => ({ episodes: [ep('idle_in_reach', { foe })] });
+  const r = ok({ errors: ['ERROR: a'], errorAt: {} });
+  const row = { ...r, anomalies: anomalies(r, watch('pouncer'), LANES) };
+  const off = { key: 'gauntlet@off', state: 'ok', anomalies: anomalies(ok({ errors: ['ERROR: b'] }), watch('pouncer'), LANES) };
+  markBase(row, off);
+  assert.deepEqual(row.anomalies.map((a) => [a.kind, a.alsoOff]), [['error', false], ['idle_in_reach', true]]);
+  const other = { key: 'gauntlet@off', state: 'ok', anomalies: anomalies(ok(), watch('lobber'), LANES) };
+  markBase(row, other);
+  assert.equal(row.anomalies[1].alsoOff, false, 'another kind idle is not the same anomaly');
+  const text = report({ rows: [{ ...row, watch: watch('pouncer') }], head: { when: 'w', tree: 'T', sha: 's', flags: 'f', frames: 60, seconds: 1 } });
+  assert.doesNotMatch(text, /also with the night off/);
+  markBase(row, off);
+  assert.match(report({ rows: [{ ...row, watch: watch('pouncer') }], head: { when: 'w', tree: 'T', sha: 's', flags: 'f', frames: 60, seconds: 1 } }), /stood idle .* \(also with the night off: not the night's\)/);
 });

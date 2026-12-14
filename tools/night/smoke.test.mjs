@@ -382,7 +382,11 @@ test('presentLine: a windowed pass names the runs where one settled frame in ten
 });
 
 test('screenState: Windows\' Kernel-Power 566 line as the screens\' state, and unknown when it cannot be read', () => {
-  assert.deepEqual(parseState('2026-12-13T19:39:07.1234567Z|1|12\r\n'), { state: 'off', since: '2026-12-13T19:39:07.1234567Z', reason: 12, line: 'the screens: off for idle since 2026-12-13 19:39:07 UTC (Windows\' Kernel-Power 566)' });
+  assert.deepEqual(parseState('2026-12-13T19:39:07.1234567Z|1|12\r\n'), { state: 'off', since: '2026-12-13T19:39:07.1234567Z', reason: 12, second: null, line: 'the screens: off for idle since 2026-12-13 19:39:07 UTC (Windows\' Kernel-Power 566)' });
+  assert.match(parseState('2026-12-13T19:39:07Z|1|12|0,1440,1920x1080;0,0,3440x1440').line, /; 2 screen\(s\) on the desktop, the second one \(0,1440\) among them$/);
+  const gone = parseState('2026-12-13T19:39:07Z|1|12|0,0,3440x1440');
+  assert.equal(gone.second, false);
+  assert.match(gone.line, /NONE at 0,1440/);
   assert.equal(parseState('2026-12-13T22:12:41Z|0|31').state, 'on');
   assert.equal(parseState('').state, null);
   assert.equal(parseState('x|7|1').state, null);

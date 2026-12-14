@@ -27,7 +27,7 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
 
 ## Cycles
 
-### Cycle 1 (00:38-01:00): the smoke speaks tonight's night and says what the screens did
+### Cycle 1 (00:38-00:53): the smoke speaks tonight's night and says what the screens did
 
 - `smoke.json` has `night: "n40"`; an arm's `{night}` becomes it (`forNight`, `--night=<name>` overrides). The
   off arm is the shipped play line (`--n39=on --n40=off`), on is `--n40=on`: off against on is tonight's work only.
@@ -43,7 +43,7 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   had been off (50+ min in n39). Re-measured later tonight by the soak's own line.
 - Tests: smoke 22 -> 25 (forNight, presentLine, parseState); all green.
 
-### Cycle 2 (01:00-01:15): a play-pass and a close that fits
+### Cycle 2 (00:53-01:06): a play-pass and a close that fits
 
 - `dev/play_watch/` (new, dev only): `PlayWatchRules` (pure, 6 GUT tests green) and `PlayWatch`
   (`--play-watch=<json>`, a flag row with lane n40-tooling, not sim). Attached by one hook line in
@@ -57,7 +57,7 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   repeats on under the umbrella), then gauntlet, King, quest 1 and the city windowed 600 frames, off and on.
   Smoke tests 25, close 7: green.
 
-### Cycle 3 (01:15-01:30): the soak finished, and the screen-asleep cause disproved
+### Cycle 3 (01:06-01:18): the soak finished, and the screen-asleep cause disproved
 
 - Soak of int-n40 `--n40=on`: **12 of 12 PASS** (n39 r4: 3 of 12), report `gtai-n40/reports/soak.md`. Not
   throttled (screens off 20-40 min). Stutters a player would notice: gauntlet waves 3+ (588 frames > 25 ms,
@@ -65,7 +65,7 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
 - Fixed on the way: the machine's missing audio device (WASAPI, 12 of 12 runs with the screens asleep) is no
   longer the build's error line (`machineNote`); `--again` judges lines anew from the logs. Smoke tests 26.
 
-### Cycle 4 (01:20-01:45): a red I shipped, fixed; the play-pass played for real
+### Cycle 4 (01:18-01:34): a red I shipped, fixed; the play-pass played for real
 
 - **My cycle-2 commit broke the arena, the gauntlet and survival on this branch**: `play_watch.gd` cast a Variant
   to `ArenaSession` ("unsafe", a parse error under warnings-as-errors), and `fight_frames.gd` depends on it. The
@@ -79,3 +79,23 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
 - Tried and reverted: `night.test.mjs` from a copied template repo instead of 7 git calls a test: 43.4 s -> 43.7 s
   (no gain). Profiled: the file spawns ~1300 git processes at 20-75 ms each, spread over every command (status,
   merge, preview, rehearse); no hotspot a template or one memo removes.
+
+### Cycle 5 (01:35-01:45): the play-pass tells the night's anomalies from the base's
+
+- `--recheck-off`: every case that showed an anomaly plays again with the night off (`--n39=on --n40=off`,
+  smoke.json's off arm, its own watch file); an anomaly the off run shows too (same kind and foe, the same error
+  line, spikes in both) is printed "also with the night off: not the night's". Only the cases with anomalies pay
+  for it. Play-pass tests 6 (the CLI plays 2 cases, then the one with an anomaly off).
+- Quiet stretches now say whether a foe was alive ("between waves?" or "with foes alive").
+- The screens line also says whether a screen still holds 0,1440 (`Screen.AllScreens`): one more candidate for
+  n39's throttle is a screen that dropped off the desktop after a long sleep, so the window landed on none. At
+  01:39, 1 h 4 min off: 2 screens, the second among them.
+
+### Cycle 6 (01:45-02:00): night.test.mjs, 43 s -> 24 s where files run side by side
+
+- Split by command into `night.test.mjs` (lib, status, setup, clean, collect, routing: 12 tests, 12 s),
+  `night_merge.test.mjs` (the merge: 7, 15 s) and `night_rehearse.test.mjs` (flag rows, lint caches, debt,
+  rehearse: 8, 18 s), helpers in `night_fixture.mjs`; both new files in the slow tier with reasons. Measured on the
+  loaded machine: the three as `node --test` runs them (in parallel) **23.7 s** against 43.4 s for the one file.
+  Under the governor (`GTAI_CAP_STATUS`, `--test-concurrency=1`) files still run one at a time: there the sum stays
+  ~45 s, because the cost is ~1300 git processes at 20-75 ms, not the file. No test changed; 27 of 27 green.

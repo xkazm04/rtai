@@ -27,8 +27,9 @@ export function anomalies(r, watch, { foeLanes = [], modeLanes = [], owner = () 
   const by = new Map();
   for (const e of watch.episodes ?? []) {
     const lane = e.kind === 'quiet' ? modeLane : laneOf(foeLanes, e.foe) ?? modeLane;
-    const key = `${e.kind}|${e.foe ?? ''}|${lane}`;
-    const row = by.get(key) ?? { kind: e.kind, foe: e.foe ?? null, lane, n: 0, longest: 0, first: e.tick, wall: 0 };
+    const foe = e.kind === 'quiet' ? (e.foes ? 'alive' : 'none') : e.foe ?? null;
+    const key = `${e.kind}|${foe ?? ''}|${lane}`;
+    const row = by.get(key) ?? { kind: e.kind, foe, lane, n: 0, longest: 0, first: e.tick, wall: 0 };
     row.n += 1;
     row.longest = Math.max(row.longest, e.ticks);
     if (e.at_wall) row.wall += 1;
@@ -43,8 +44,23 @@ function say(row) {
   const many = `${row.n} time(s), the longest ${secs(row.longest)} s, first at ${secs(row.first)} s`;
   if (row.kind === 'idle_in_reach') return `a ${row.foe} stood idle in reach of Rivet (no step, tell, swing or shot, Rivet unhurt): ${many}`;
   if (row.kind === 'still_out_of_reach') return `a ${row.foe} stood still out of reach${row.wall ? ` (${row.wall} at a wall)` : ''}: ${many}`;
-  if (row.kind === 'quiet') return `nothing happened (no hit, tell, swing, shot or arrival): ${many}`;
+  if (row.kind === 'quiet') return `nothing happened (no hit, tell, swing, shot or arrival)${row.foe === 'none' ? ' with no foe alive (between waves?)' : ' with foes alive'}: ${many}`;
   return `${row.kind}: ${many}`;
+}
+
+/** The case again with the night off: smoke.json's off arm in place of the on arm's flags. */
+export function offCase(c, smoke) {
+  const on = new Set(smoke.arms.on);
+  return { ...c, arm: 'off', key: `${c.id}@off`, flags: [...c.flags.filter((f) => !on.has(f)), ...smoke.arms.off] };
+}
+
+/** Marks each anomaly of `row` that the off run shows too (`alsoOff`): the same kind and foe, the same error line,
+ *  or spikes in both. */
+export function markBase(row, off) {
+  const head = (a) => (a.kind === 'error' || a.kind === 'run' ? a.text : a.text.split(':')[0]);
+  const same = (a, b) => a.kind === b.kind && (a.kind === 'spike' || head(a) === head(b));
+  for (const a of row.anomalies) a.alsoOff = off.anomalies.some((b) => same(a, b));
+  row.off = { key: off.key, state: off.state, anomalies: off.anomalies.length };
 }
 
 /** The report: the verdict counts, the table (one row a run), then one line a lane. */
@@ -55,7 +71,7 @@ export function report({ rows, head, covers = [] }) {
   const p = [`# Play-pass ${head.when}`, '', `\`${line(rows, all)}\``, '', `Tree \`${head.tree}\` at \`${head.sha}\`, windowed, ${head.flags}, ${head.frames} frames (${secs(head.frames)} s) a run with the bot playing, ${head.seconds} s in all.`, ''];
   for (const c of covers) p.push(`- ${c}`);
   p.push('', '## One line a lane', '');
-  for (const [lane, list] of [...lanes.entries()].sort()) p.push(`- **${lane}**: ${list.map((a) => `${a.run}: ${a.text}`).join('; ')}`);
+  for (const [lane, list] of [...lanes.entries()].sort()) p.push(`- **${lane}**: ${list.map((a) => `${a.run}: ${a.text}${a.alsoOff ? ' (also with the night off: not the night\'s)' : ''}`).join('; ')}`);
   if (!all.length) p.push('Nothing a player would notice by these five checks.');
   p.push('', '## Every run', '', '| run | state | s | watched s | idle in reach | still far (at a wall) | quiet 10 s | error lines | spikes > 25 ms |', '|---|---|---|---|---|---|---|---|---|');
   for (const r of rows) {
@@ -64,7 +80,7 @@ export function report({ rows, head, covers = [] }) {
     const far = ep('still_out_of_reach');
     p.push(`| ${r.key} | ${r.state} | ${r.seconds} | ${r.watch ? secs(r.watch.ticks) : 'no watch'} | ${ep('idle_in_reach').length} | ${far.length} (${far.filter((e) => e.at_wall).length}) | ${ep('quiet').length} | ${n('error')} | ${r.hitches?.settled ?? '-'} |`);
   }
-  p.push('', 'Checks: a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s beyond 3 m (at a wall: a solid within 0.35 m of its body); 10 s with no health change, tell, swing, shot or arrival; error lines (Godot\'s exit leak lines left out); frames over 25 ms after the warm-up of the game\'s own cause. "no watch": the entry has no arena session (quest 1, the city, the lanes\' own scenes): errors and spikes only.');
+  p.push('', 'Checks: a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s out of reach, beyond 3 m or pressed to a wall (a solid within 0.35 m of its body); 10 s with no health change, tell, swing, shot or arrival; error lines (Godot\'s exit leak lines left out); frames over 25 ms after the warm-up of the game\'s own cause. "no watch": the entry has no arena session (quest 1, the city, the lanes\' own scenes): errors and spikes only.');
   return `${p.join('\n')}\n`;
 }
 
