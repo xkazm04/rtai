@@ -67,3 +67,15 @@
   the look keeps +82 draws and render CPU 1.40 vs 0.71 ms. Not "within about 1 ms" on this machine:
   **the look stays off in the arena** (item 1 stands). The ease cause is fixed for every place that
   draws prop strokes (the gauntlet's street floor uses the same `PropShadowInk`).
+
+### 10:05-10:12 item 3: the shop fans with the n39 dusk
+- Before | after by swapping main's `street_lamp_pools.gd` + `lights.json` in and out of the tree
+  (copies in my scratch), same seed and ticks. Frame logs (`build/d40gfx/gframes.mjs`, gauntlet,
+  `--sky-n39=dusk`, 1800 ticks; order A B B A): after-0 p50 8.44 / p99 19.4, before-0 15.4 / 26.4,
+  before-1 14.6 / 28.1, after-1 11.5 / 23.9. The machine swung between runs (process ms moved as much
+  as wall), so the honest read is "no cost shows"; render GPU 1.30 / 2.28 (before) vs 0.94 / 1.01.
+- Looked at: tick ~550, block 1 (retail): the four grey 6 m fog discs over road and pavement are
+  gone; each shopfront lays its fan across its own pavement and a few metres into the road. The
+  lamp post on the left still lays a grey `lamp_pool` disc on the road (next worst thing).
+- Takes: `gtai-masters/d40/gfx/dusk_shops_before.mp4`, `dusk_shops_after.mp4` (12 s each),
+  `pair_dusk_shop_fans_n39.jpg` (top before, bottom after).

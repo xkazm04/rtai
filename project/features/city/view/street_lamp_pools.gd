@@ -1,8 +1,9 @@
 class_name StreetLampPools
 extends RefCounted
 ## n39 gfx (--sky-n39=dusk|rain): the gauntlet street's own lights at dusk, held where its art
-## has them. A block whose frontage has shop windows (LIT_FRONTS) spills a `shop_window` pool
-## from each lot's front over the pavement and into the road, on both sides of the street; a
+## has them. A block whose frontage has shop windows (LIT_FRONTS) fans a `shop_spill` cone out of
+## each lot's front over the pavement and into the road, on both sides of the street (d40: the
+## n40 fan ships with the n39 dusk; the round-2 `shop_window` disc printed a grey fog disc); a
 ## `lamp_post` fixture holds a `lamp_pool` under its head, over the road. A block of warehouses
 ## with no lamp stays dark: dusk has lit and unlit places instead of one dimmer street. (Round 1
 ## laid a synthetic lamp every 14 m; the street's art has three lamp posts in eight blocks.)
@@ -13,8 +14,7 @@ const INSET_M: float = 2.0
 ## A shopfront's spill is centred this far outside the road's edge (m): on the kerb.
 const KERB_M: float = 0.4
 const KIND: StringName = &"lamp_pool"
-const WINDOW_KIND: StringName = &"shop_window"
-## n40 gfx (--look-n40): the window's light fans out of the front line instead (a cone kind).
+## n40 gfx: a window's light fans out of the front line (a cone kind); the n39 dusk's since d40.
 const SPILL_KIND: StringName = &"shop_spill"
 ## n40 gfx (--look-n40): a lamp post's pool as a crisp two-band disc.
 const DISC_KIND: StringName = &"lamp_disc"
@@ -69,13 +69,10 @@ static func block_lights(
 		var walk: float = deck.get("sidewalk_m", 2.0)
 		for i: int in lots:
 			var x: float = start_x + (i + 0.5) * length_m / lots
-			if LookN40.on():  # n40 gfx: from the shopfront, aimed across the pavement into the road
-				var back: float = maxf(walk, FAN_BACK_M)  # the north fronts show their glass: it lights
-				out.append([SPILL_KIND, Vector2(x, road.position.y - KERB_M - back), PI * 0.5])
-				out.append([SPILL_KIND, Vector2(x, road.end.y + KERB_M + walk), -PI * 0.5])
-				continue
-			out.append([WINDOW_KIND, Vector2(x, road.position.y - KERB_M)])
-			out.append([WINDOW_KIND, Vector2(x, road.end.y + KERB_M)])
+			# n40 gfx, shipped with the n39 dusk (d40): from the shopfront, aimed across the pavement
+			var back: float = maxf(walk, FAN_BACK_M)  # the north fronts show their glass: it lights
+			out.append([SPILL_KIND, Vector2(x, road.position.y - KERB_M - back), PI * 0.5])
+			out.append([SPILL_KIND, Vector2(x, road.end.y + KERB_M + walk), -PI * 0.5])
 	var fixtures: Array = deck.get("fixtures", [])
 	for row: Dictionary in fixtures:
 		if row.get("art", "") != LAMP_ART:
