@@ -120,7 +120,7 @@ async function play({ flags, smoke, cfg, frames, tree, covers, out, err, runner,
   }
   // --recheck-off: a case with anomalies plays again with the night OFF (the shipped line before it); an anomaly the
   // off run shows too is marked `also off` (not the night's).
-  const again = flags['recheck-off'] ? rows.filter((r) => r.anomalies.length) : [];
+  const again = flags['recheck-off'] ? rows.filter((r) => r.anomalies.some((a) => a.lane !== 'base')) : []; // an older line is the base's already
   for (const [i, r] of again.entries()) {
     const c = list.find((x) => x.key === r.key);
     const watch = c.watch.replace(/\.watch\.json$/, '.off.watch.json');
