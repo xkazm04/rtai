@@ -199,3 +199,9 @@ respawns near a fight), every brain counts the bot's shots (297-327 a fight), an
 
 Full lint: 23 of 23. `run_unit --changed=int-n40`: 301 passed, 0 failed. `run_scenarios
 --changed=int-n40`: 37 passed. Report written (`REPORT.md`).
+
+## After the close: the shove against the other styles (seed 1, flag on)
+
+`orbit` 5 shoves (it circles at 7-10 m and is caught when Torque closes and it keeps firing into
+his guard; hp taken 132 off -> 98 on, one seed, noise), `turtle` 0, `press` 0. The shove only
+answers fire into his forearms at arm's length, as meant.

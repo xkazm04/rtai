@@ -65,6 +65,7 @@ played any of it by hand.
 | `hug`, seeds 3-5 (before the push-off) | 83.5 % -> 70.3 % | 16.7 -> 124 | | 19 a fight |
 | `humanhug` | 34.5 % -> 16.3 % | 262 -> 375 | 4 -> 7 | 44 / 48 |
 | `duel`, `humanduel` | unchanged | unchanged | | 0 |
+| `orbit` / `turtle` / `press` (seed 1) | | orbit 132 -> 98 (noise) | | 5 / 0 / 0 |
 
 "Dealt" is the boss hp off at the end, after a death has given his phase back.
 
