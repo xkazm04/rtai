@@ -21,3 +21,14 @@ static func on() -> bool:
 		var umbrella: bool = LaunchArgs.on(UMBRELLA)
 		_read = int(LookN39.decide(own, umbrella, LaunchArgs.has(FLAG), LaunchArgs.value(FLAG)))
 	return _read == 1
+
+
+## A light kind row with `n40_of: <kind>` (lights.json) stands in for that kind under the n40 look
+## (the headlight's softer beam); off, the rows stay as they are. LightLayer calls it after loading.
+static func swap_kinds(kinds: Dictionary[StringName, Dictionary]) -> void:
+	if not on():
+		return
+	for id: StringName in kinds.keys():
+		var of: String = kinds[id].get("n40_of", "")
+		if of != "":
+			kinds[StringName(of)] = kinds[id]

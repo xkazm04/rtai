@@ -15,8 +15,7 @@ const GRADE_SHADER: String = "res://assets/shaders/grade_ink.gdshader"
 const MAX_FLASH_HZ: float = 3.0
 ## A grade row's shader uniforms (lights.json `grades`).
 const GRADE_KEYS: Array[StringName] = [&"paper_level", &"gamma", &"accent_keep"]
-## Below this page age the grade rect does not draw for it.
-const AGE_EPS: float = 0.004
+const AGE_EPS: float = 0.004  # below this page age the grade rect does not draw for it
 
 var kinds: Dictionary[StringName, Dictionary] = {}
 var grades: Dictionary[StringName, Dictionary] = {}
@@ -195,6 +194,7 @@ func _load(text: String) -> void:
 		k["alt_color"] = pal.color(StringName(alt))
 		var kid: String = row["id"]
 		kinds[StringName(kid)] = k
+	LookN40.swap_kinds(kinds)  # n40 gfx: the headlight's softer beam under --look-n40
 	for row: Dictionary in d.get("grades", []):
 		var gid: String = row["id"]
 		grades[StringName(gid)] = row

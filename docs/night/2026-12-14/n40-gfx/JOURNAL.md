@@ -184,3 +184,16 @@
   pavement, never a roof). Darker blotches (x0.8) from a world-locked lattice. Same frame, 2x
   (`wet_pavement_2x.png`): the pavement between the shop fans now reads damp; the roofs are unchanged. Subtle;
   kept. Four extra taps per pale pixel, only while wet.
+
+## The chase's headlights, asked by the vehicles lane (04:08-04:22)
+
+- Close gates again after the wet pavement: unit `--changed=int-n40` 7464 passed, 0 failed, 3 skipped;
+  scenarios 37 passed, no digest moved; lint 23/23.
+- Asked through the director: chases now fall to `city_chase` dusk under `--n40=on`, and the `headlight` cone
+  (9 m, half-angle 34 deg, three bands) prints as two big flat grey wedges per car. Under `--look-n40` a light
+  kind row may stand in for another (`n40_of`, `LookN40.swap_kinds`, one line in LightLayer):
+  `headlight_soft` (6.5 m, 24 deg, four bands, 0.5). The call sites (mine and the vehicles lane's
+  `vehicle_lamps.gd`) are untouched.
+- Car reel chase, frame 480, `--n40=on`, `--look-n40=off | on` (`pair_headlight_soft_2x.png`): off, one wide
+  flat wedge across half the crossing; on, a narrower beam that is brightest at the bumper and fades in four
+  steps before the far kerb. Reads as light thrown ahead. Kept.

@@ -98,6 +98,18 @@
       "token": "paper"
     },
     {
+      "cone_deg": 24,
+      "doc": "n40 gfx (--look-n40): stands in for headlight - a shorter, narrower beam in four bands, so a car's lamps at dusk read as light thrown ahead and fading, not as two big flat grey wedges",
+      "flicker_hz": 0,
+      "id": "headlight_soft",
+      "intensity": 0.5,
+      "life_ticks": 0,
+      "n40_of": "headlight",
+      "radius_m": 6.5,
+      "steps": 4,
+      "token": "paper"
+    },
+    {
       "alt_token": "paper",
       "cone_deg": 0,
       "doc": "the police light bar: cop_blue_hi / paper strobe (owner verdict 6, 2026-11-03: cops in blue, no vermilion; was vermilion / paper)",

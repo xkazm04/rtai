@@ -145,3 +145,18 @@ func test_under_the_n40_look_a_lamp_post_lays_the_crisp_disc() -> void:
 	var rows: Array[Array] = StreetLampPools.block_lights(deck, 0.0, 30.0, road)
 	var kind: StringName = rows[0][0]
 	assert_eq(kind, StreetLampPools.DISC_KIND)
+
+
+func test_under_the_n40_look_the_headlight_takes_its_softer_beam() -> void:
+	LookN40.forced = 0
+	var off: LightLayer = LightLayer.new()
+	add_child_autofree(off)
+	var off_r: float = off.kinds[&"headlight"]["radius_m"]
+	LookN40.forced = 1
+	var on: LightLayer = LightLayer.new()
+	add_child_autofree(on)
+	var on_r: float = on.kinds[&"headlight"]["radius_m"]
+	var on_cone: float = on.kinds[&"headlight"]["cone_deg"]
+	var off_cone: float = off.kinds[&"headlight"]["cone_deg"]
+	assert_lt(on_r, off_r, "a shorter beam")
+	assert_lt(on_cone, off_cone, "a narrower beam")
