@@ -142,7 +142,9 @@ Run at `137e00858` (code final; later commits are docs only):
 - Cruisers still lose 60 hp a chase on their own (walls 22, traffic 21); the head-in adds cruisers,
   so more of them crash than in n40.
 - The side-street cruiser can cut the pavement corner on its way in (seed 2's wanted-3 take): the
-  sidewalk is open ground to the cars, and a sharp turn at 7 m/s still swings wide.
+  sidewalk is open ground to the cars: a right turn begun 10 m out aims straight at a point 12 m
+  into his lane, a line that crosses the inner corner. Next: begin at 8 m and aim about 18 m on
+  (round 1 aimed 24 m from 4 m and swung into the far kerb), measured on the same ten seeds.
 - The city curb parks as baked (1.5 cars a 30 m kerb); Dent in free roam is not helped by this lane.
 - Street pace: +9 to +19 % per three seeds; the stalls at the block gate above.
 - Added cars use the card art index by count (`parked.size() % 8`), so a "sedan" row can draw as a
