@@ -44,3 +44,17 @@
   (2) streaks into the grade's relief: they keep paper; (3) pools x0.15, streaks wider (0.12 -> 0.14 R) and
   stronger, puddle rims at 0.4: the shop windows on the north kerb each lay a clear rippled column across the
   road, the hatch ring of each pool is much quieter, the puddles stop reading as a contour map.
+
+## Cycle 1b (01:15-01:32): the take, and the puddles toned down
+
+- Lint after the build: a test line past 100 columns and `light_layer.gd` at 209 lines (past the soft cap).
+  RainFall is now stepped by the rain layer it ramps (`RainLayer.fall`), LightLayer only asks
+  `RainFall.begin`; its header doc condensed: 200 lines. Dev growth accepted in `tools/debt/accepted.jsonl`.
+- Take, block 8, ticks 9960-11160 every 2 ticks (30 fps, 20 s), `--n40=on` against `--look-n40=off`, same seed:
+  before, the boss-free wave 8 goes on under dusk with four 6 m grey discs on the road; after, 0.3 s in the
+  page is still dusk, by 7 s it rains: the road soaked dark, the strokes in front, a rippled column under each
+  north shop window, the south windows' pools gone into the water. Weak: the puddles in the south windows' light
+  turned into big pale-grey clouds across the lower half of the road (sky lift 0.2 plus the full light inside).
+- Tuned (same frame, explicit rain at tick 3000): sky lift 0.2 -> 0.1, a puddle holds only the light's core
+  (share squared, 0.6), rims back to 0.55 of n39's: the road stays dark, the water reads as water, the cops and
+  the dead read as before, the streaks stay.

@@ -62,8 +62,8 @@ uniform float glint_k = 1.0;
 // n40 gfx (--look-n40; n40 = 0 leaves the print exactly as n39 drew it): the wet street as reflections
 uniform float n40 = 0.0;
 uniform float wet_road = 0.8;    // the soaked road's multiply at wet = 1 (water darkens asphalt; lights cut out of it)
-uniform float sky_k = 0.2;       // a puddle mirrors the sky: its sheet lifts toward paper by this at wet = 1
-uniform float pool_k = 0.75;     // a puddle inside a light catches it: the light's ink over the water
+uniform float sky_k = 0.1;       // a puddle mirrors the sky: its sheet lifts toward paper by this at wet = 1
+uniform float pool_k = 0.6;      // a puddle inside a light catches it: the light's ink over the water
 uniform float streak_k = 1.0;    // every light lays a broken streak down the wet road (ground_light: streak())
 
 float vnoise(vec2 p) {
@@ -189,7 +189,7 @@ vec3 lit(vec3 o, vec2 fw, float sheen, float pud) {
 	}
 	if (streak_on > 0.0 && sheen > 0.0) {
 		// the puddle inside a light holds it; every light's streak lies on the wet road
-		o = mix(o, top_ink, min(top * 1.6, 1.0) * pud * pool_k * keep);
+		o = mix(o, top_ink, top * top * pud * pool_k * keep);
 		float st = 0.0;
 		vec3 st_ink = paper_tone;
 		for (int i = 0; i < light_n; i++) {
@@ -294,7 +294,7 @@ void fragment() {
 				sheet = mix(sheet, mix(calm * wet_road, paper_tone, sky_k * wet), n40); // n40: water mirrors the sky
 				o = mix(o, sheet, inside * pk * k);
 				// n40: the soaked street's water has a soft edge (a full rim on every puddle drew a contour map)
-				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * pk * k * (1.0 - 0.6 * n40));
+				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * pk * k * (1.0 - 0.45 * n40));
 				float row = floor(m.y * 3.2);
 				float glint = step(0.72, vnoise(vec2(m.x * 1.4, row * 5.7))) * (1.0 - smoothstep(0.0, 1.5 * px * 3.2, abs(fract(m.y * 3.2) - 0.5)));
 				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.22 * pk * k);
