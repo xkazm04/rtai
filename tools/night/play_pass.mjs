@@ -9,13 +9,15 @@
 //     [--cases=<file.json>] [--report=<file.md>] [--out=<dir>] [--list]
 // --recheck-off plays every case that showed an anomaly again with the night OFF (smoke.json's off arm) and marks
 // each anomaly the off run shows too: not the night's.
+// --spans adds NodeSpans (`--spans=<json>`, per-node cost; it costs a little itself) to every run, and a stutter is
+// then told with the nodes behind its worst frames and sent to the lane of the costliest one's folder.
 // --cases adds scenes the table does not know (a lane's new showcase tonight): [{id, entry, flags[], title?}], played
 // with the night on beside the soak's cases (or alone with --only).
 // --night=<name> plays what the night's merge would produce now (smoke.mjs mergedTree: every lane's committed
 // head merged onto int-<name> in a throwaway worktree, removed at the end). One Godot at a time, through the one
 // launcher (governor, run ledger, tree-kill timeout). Exit: 0 every run ended, 1 a run failed, 2 usage.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve as resolvePath } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runGodot } from '../lib/godot.mjs';
@@ -27,13 +29,13 @@ import { anomalies, line, markBase, offCase, report } from './play_pass_lib.mjs'
 import { blameSubject, mergedTree, runCase } from './smoke.mjs';
 import { forNight, ownerOf, plan } from './smoke_lib.mjs';
 
-const USAGE = 'usage: node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>] [--cases=<file.json>] [--recheck-off] [--report=<file.md>] [--out=<dir>] [--list]';
-const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', frames: 'value', cases: 'value', 'recheck-off': 'switch', report: 'value', out: 'value', list: 'switch' };
+const USAGE = 'usage: node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>] [--cases=<file.json>] [--recheck-off] [--spans] [--report=<file.md>] [--out=<dir>] [--list]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', frames: 'value', cases: 'value', 'recheck-off': 'switch', spans: 'switch', report: 'value', out: 'value', list: 'switch' };
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const stamp = (d) => d.toISOString().replace(/[:.]/g, '-').slice(0, 19);
 
 /** The runs: the soak's cases (smoke.json `soak`), the night on, with the soak's swaps and a watch file each. */
-export function cases({ smoke, tree, only = null, outDir, extra = [] }) {
+export function cases({ smoke, tree, only = null, outDir, extra = [], spans = false }) {
   const { modes } = JSON.parse(readFileSync(here('../play/modes.json'), 'utf8'));
   const soak = smoke.soak;
   const added = extra.map((e) => ({ arms: ['on'], flags: [], title: e.id, ...e }));
@@ -41,8 +43,10 @@ export function cases({ smoke, tree, only = null, outDir, extra = [] }) {
   return plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: only ?? [...soak.only, ...added.map((e) => e.id)], arms: soak.arms })
     .filter((c) => !c.scene.startsWith('res://') || existsSync(join(tree, 'project', c.scene.slice(6)))) // a lane's scene not in this tree
     .map((c) => {
-      const watch = join(outDir, `${c.key.replace(/[:@+]/g, '_')}.watch.json`);
-      return { ...c, watch, flags: [...c.flags.map((f) => soak.swap?.[f] ?? f), `--play-watch=${watch.replace(/\\/g, '/')}`] };
+      const base = join(outDir, c.key.replace(/[:@+]/g, '_'));
+      const watch = `${base}.watch.json`;
+      const span = spans ? `${base}.spans.json` : null;
+      return { ...c, watch, span, flags: [...c.flags.map((f) => soak.swap?.[f] ?? f), `--play-watch=${watch.replace(/\\/g, '/')}`, ...(span ? [`--spans=${span.replace(/\\/g, '/')}`] : [])] };
     });
 }
 
@@ -71,22 +75,42 @@ export async function main(argv, deps = {}) {
   try { return await play({ flags, smoke, cfg, frames, tree, covers, out, err, runner, now }); } finally { cleanup(); }
 }
 
+/** A script's lane by its folder (smoke.json owners), found by its file name under project/ (NodeSpans names a
+ *  node by its script's file name). */
+function laneByFile(tree, owners) {
+  const paths = new Map();
+  const walk = (dir, rel) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.name.startsWith('.') || e.name === 'addons') continue;
+      if (e.isDirectory()) walk(join(dir, e.name), `${rel}/${e.name}`);
+      else if (e.name.endsWith('.gd') && !paths.has(e.name)) paths.set(e.name, `${rel}/${e.name}`);
+    }
+  };
+  let scanned = false;
+  return (file) => {
+    if (!scanned) { scanned = true; try { walk(join(tree, 'project'), 'project'); } catch { /* no project: no lane */ } }
+    const path = paths.get(file);
+    return path ? owners.find(([re]) => new RegExp(re).test(path))?.[1] ?? null : null;
+  };
+}
+
 async function play({ flags, smoke, cfg, frames, tree, covers, out, err, runner, now }) {
   if (!existsSync(join(tree, 'project', 'project.godot'))) { err(`play-pass: no project at ${tree}\n${USAGE}`); return 2; }
   const t0 = now();
   const outDir = resolvePath(flags.out ?? join(tree, 'build', 'night', 'play-pass', stamp(t0)));
   let extra = [];
   try { extra = flags.cases ? JSON.parse(readFileSync(flags.cases, 'utf8')) : []; } catch (e) { err(`play-pass: --cases: ${e.message.split('\n')[0]}`); return 2; }
-  const list = cases({ smoke, tree, only: flags.only?.split(',').filter(Boolean) ?? null, outDir, extra });
+  const list = cases({ smoke, tree, only: flags.only?.split(',').filter(Boolean) ?? null, outDir, extra, spans: Boolean(flags.spans) });
+  const nodeLane = laneByFile(tree, smoke.owners);
   if (!list.length) { err(`play-pass: nothing matches --only=${flags.only}`); return 2; }
   if (flags.list) { for (const c of list) out(`${c.key.padEnd(28)} ${c.scene} -- ${c.flags.filter((f) => !f.startsWith('--play-watch')).join(' ')}`); out(`play-pass: ${list.length} run(s) planned, nothing launched`); return 0; }
   mkdirSync(outDir, { recursive: true });
   const owner = (at) => (at ? ownerOf(at, { owners: smoke.owners, night: smoke.night, blame: (file, ln) => blameSubject(tree, file, ln) }) : null);
   const play1 = async (c) => {
     const r = await runCase(c, { tree, outDir, frames, timeoutMs: smoke.soak.timeout_s * 1000, windowed: true, warmup: smoke.warmup_frames, runner });
-    let watch = null;
-    try { if (existsSync(c.watch)) watch = JSON.parse(readFileSync(c.watch, 'utf8')); } catch { /* a torn watch is no watch */ }
-    return { ...r, watch, anomalies: anomalies(r, watch, { foeLanes: cfg.foe_lanes, modeLanes: cfg.mode_lanes, owner }) };
+    const read = (file) => { try { return file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null; } catch { return null; } };
+    const watch = read(c.watch);
+    return { ...r, watch, anomalies: anomalies(r, watch, { foeLanes: cfg.foe_lanes, modeLanes: cfg.mode_lanes, owner, spans: read(c.span), nodeLane }) };
   };
   const rows = [];
   for (const c of list) {
@@ -100,7 +124,9 @@ async function play({ flags, smoke, cfg, frames, tree, covers, out, err, runner,
   for (const [i, r] of again.entries()) {
     const c = list.find((x) => x.key === r.key);
     const watch = c.watch.replace(/\.watch\.json$/, '.off.watch.json');
-    const off = await play1({ ...offCase(c, smoke), watch, flags: [...offCase(c, smoke).flags.filter((f) => !f.startsWith('--play-watch=')), `--play-watch=${watch.replace(/\\/g, '/')}`] });
+    const span = c.span ? c.span.replace(/\.spans\.json$/, '.off.spans.json') : null;
+    const flags1 = offCase(c, smoke).flags.filter((f) => !f.startsWith('--play-watch=') && !f.startsWith('--spans='));
+    const off = await play1({ ...offCase(c, smoke), watch, span, flags: [...flags1, `--play-watch=${watch.replace(/\\/g, '/')}`, ...(span ? [`--spans=${span.replace(/\\/g, '/')}`] : [])] });
     markBase(r, off);
     err(`play-pass: off ${i + 1}/${again.length} ${off.key.padEnd(24)} ${off.state} (${off.seconds} s): ${r.anomalies.filter((a) => a.alsoOff).length} of ${r.anomalies.length} also with the night off`);
   }

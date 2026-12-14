@@ -12,8 +12,24 @@ export const laneOf = (rows, text) => rows.find(([re]) => new RegExp(re).test(te
 
 const secs = (ticks) => Math.round(ticks * TICK_S * 10) / 10;
 
-/** One run as anomalies: [{kind, lane, text}]. `owner(at)` names a failing line's lane (ownerOf). */
-export function anomalies(r, watch, { foeLanes = [], modeLanes = [], owner = () => null } = {}) {
+/** The nodes behind a run's worst frames (NodeSpans `worst_frames`: per frame the cost of each node): per node that
+ *  was the costliest of a worst frame, how many such frames and its worst ms, costliest first. */
+export function spansTop(doc, max = 3) {
+  const by = new Map();
+  for (const w of doc?.worst_frames ?? []) {
+    const [label, ms] = Object.entries(w.top ?? {}).sort((a, b) => b[1] - a[1])[0] ?? [];
+    if (!label || ms < 10) continue;
+    const row = by.get(label) ?? { label: label.replace(/^draw: /, '').replace(/ in .*$/, ''), n: 0, ms: 0 };
+    row.n += 1;
+    row.ms = Math.max(row.ms, ms);
+    by.set(label, row);
+  }
+  return [...by.values()].sort((a, b) => b.ms - a.ms).slice(0, max);
+}
+
+/** One run as anomalies: [{kind, lane, text}]. `owner(at)` names a failing line's lane (ownerOf); `nodeLane(file)`
+ *  the lane of a script by its folder, for a stutter that `--spans` traced to a node. */
+export function anomalies(r, watch, { foeLanes = [], modeLanes = [], owner = () => null, spans = null, nodeLane = () => null } = {}) {
   const out = [];
   const modeLane = laneOf(modeLanes, r.id);
   if (r.state !== 'ok') out.push({ kind: 'run', lane: owner(r.at)?.lane ?? modeLane, text: `${r.state}${r.first ? `: ${r.first.slice(0, 120)}` : ''}${r.at ? ` at ${r.at}` : ''}` });
@@ -25,7 +41,11 @@ export function anomalies(r, watch, { foeLanes = [], modeLanes = [], owner = () 
   }
   if (errors.length > 3) out.push({ kind: 'error', lane: modeLane, text: `${errors.length - 3} more error line(s)` });
   const h = r.hitches;
-  if (h?.settled && (h.settled >= SPIKE.frames || h.worst.ms >= SPIKE.ms)) out.push({ kind: 'spike', lane: modeLane, text: `${h.settled} frame(s) over 25 ms after the warm-up, worst ${Math.round(h.worst.ms)} ms (${h.worst.cause}, tick ${h.worst.tick})` });
+  if (h?.settled && (h.settled >= SPIKE.frames || h.worst.ms >= SPIKE.ms)) {
+    const top = spansTop(spans);
+    const by = top.length ? `; the worst frames' costliest node: ${top.map((t) => `${t.label} ${Math.round(t.ms)} ms${t.n > 1 ? ` (x${t.n})` : ''}`).join(', ')}` : '';
+    out.push({ kind: 'spike', lane: (top[0] && nodeLane(top[0].label)) || modeLane, text: `${h.settled} frame(s) over 25 ms after the warm-up, worst ${Math.round(h.worst.ms)} ms (${h.worst.cause}, tick ${h.worst.tick})${by}` });
+  }
   if (!watch) return out;
   const by = new Map();
   for (const e of watch.episodes ?? []) {

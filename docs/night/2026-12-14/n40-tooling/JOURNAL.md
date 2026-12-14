@@ -133,3 +133,14 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
 - A spike is a lane line only from 20 frames over 25 ms or one of 100 ms (a shader compile or a neighbour's burst
   on this machine is 3-9 frames of 40-66 ms in every run); fewer stay in the table.
 - README: the close's quick smoke, its estimate, and "run close from a tree with tonight's tooling".
+
+### Cycle 9 (02:22-02:35): a stutter gets a name and an owner
+
+- Traced the soak's gauntlet stutter with `NodeSpans` (`--spans`, one 90 s run): 140 frames over 25 ms (the
+  soak's 588 was mostly the busy machine at 00:54); the worst single frames are one node each: robot rigs built as
+  a wave arrives (`arena_robot_rigs.gd` 42-55 ms, three waves), the first soul deploy (`ghost_deploy_view.gd`
+  55 ms), the ground FX redraw (`fx_ground.gd` 26-40 ms), character rigs (16-30 ms). Written into `soak.md`.
+- So the play-pass got `--spans`: a stutter is told with the nodes behind its worst frames and sent to the lane
+  of the costliest node's folder. Real run (gauntlet 3600 frames): "souls: 61 frames over 25 ms ...; the worst
+  frames' costliest node: ghost_deploy_view.gd 53 ms, arena_robot_rigs.gd 43 ms (x3), character_rigs.gd 32 ms
+  (x2)". The recheck-off run keeps its own spans file. Play-pass tests 7.

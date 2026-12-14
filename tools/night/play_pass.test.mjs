@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { ROOT } from '../lib/repo.mjs';
 import { main } from './play_pass.mjs';
-import { anomalies, laneOf, line, markBase, offCase, report } from './play_pass_lib.mjs';
+import { anomalies, laneOf, line, markBase, offCase, report, spansTop } from './play_pass_lib.mjs';
 
 const CFG = JSON.parse(readFileSync(join(ROOT, 'tools/night/play_pass.json'), 'utf8'));
 const LANES = { foeLanes: CFG.foe_lanes, modeLanes: CFG.mode_lanes };
@@ -115,4 +115,19 @@ test('offCase and markBase: the night off in place of on, and what the off run s
   assert.doesNotMatch(text, /also with the night off/);
   markBase(row, off);
   assert.match(report({ rows: [{ ...row, watch: watch('pouncer') }], head: { when: 'w', tree: 'T', sha: 's', flags: 'f', frames: 60, seconds: 1 } }), /stood idle .* \(also with the night off: not the night's\)/);
+});
+
+test('spansTop and a traced stutter: the nodes behind the worst frames, and the lane of the costliest one', () => {
+  const doc = { worst_frames: [
+    { frame: 1478, sum_ms: 66, top: { 'arena_robot_rigs.gd': 55.1, 'world.gd': 4.3 } },
+    { frame: 2498, sum_ms: 51, top: { 'arena_robot_rigs.gd': 42.6, 'world.gd': 2.1 } },
+    { frame: 479, sum_ms: 54, top: { 'draw: fx_ground.gd': 39.9, 'world.gd': 4.5 } },
+    { frame: 9, sum_ms: 30, top: { 'world.gd': 8 } }] };
+  assert.deepEqual(spansTop(doc), [{ label: 'arena_robot_rigs.gd', n: 2, ms: 55.1 }, { label: 'fx_ground.gd', n: 1, ms: 39.9 }]);
+  assert.deepEqual(spansTop(null), []);
+  const r = ok({ hitches: { settled: 40, foreign: 0, count: 40, worst: { ms: 66, tick: 1478, cause: 'script' } } });
+  const [a] = anomalies(r, null, { ...LANES, spans: doc, nodeLane: (f) => (f === 'arena_robot_rigs.gd' ? 'foes' : null) });
+  assert.equal(a.lane, 'foes');
+  assert.match(a.text, /the worst frames' costliest node: arena_robot_rigs\.gd 55 ms \(x2\), fx_ground\.gd 40 ms$/);
+  assert.equal(anomalies(r, null, { ...LANES, spans: doc })[0].lane, 'squad', 'no lane for the node: the case\'s');
 });
