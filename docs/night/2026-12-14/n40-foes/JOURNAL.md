@@ -100,3 +100,16 @@ stance book breaks them and when a finisher kills them.
   player sees, not only a lab.
 - Unit: a hit jolts the card along the blow with the flag and not without
   (`test_new_foe_down`, 9 tests).
+
+## Cycle 4 (01:50-): their own sound when broken and finished
+
+- The book already plays one shared crack on a break and one slam on a finisher (StanceSound).
+  Each kind now lays its own cue over them (`NewFoeBreakSound`, wired by one line beside
+  `StanceSound.attach` in StageAudio, flag-gated): the pouncer's springs unload (servo whine
+  slowed to 0.45) and pop out (nail-gun shot 2.2); the winch's motor dies (capacitor whine 0.45)
+  and its cable whips off (tyre screech 0.6); the lobber's canisters knock (concrete hit 2.1) and
+  one cooks off (concrete 0.8); the snapper's ratchet slips (step 2.5) and its jaw claps (metal
+  2.6). All from the shipped library, by pitch; `test_new_foe_tells` keeps every one at least
+  0.15 pitch from any other cue on its sample, and no other kind's sample is used.
+- I cannot listen on this machine. Whether they read is for the owner's ear; the take's cue
+  tally shows that they fire.

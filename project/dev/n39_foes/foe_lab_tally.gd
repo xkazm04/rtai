@@ -133,7 +133,16 @@ static func cues(scene: Node) -> Dictionary:
 		if audio == null:
 			continue
 		for id: StringName in audio.service.played:
-			for prefix: String in ["foe_pounce", "foe_winch", "foe_lob", "foe_snap"]:
-				if String(id).begins_with(prefix):
-					out[String(id)] = audio.service.played[id]
+			if _theirs(id):
+				out[String(id)] = audio.service.played[id]
+		for key: StringName in audio.service.dropped:  # n40: "<id>:<why>" for one culled
+			if _theirs(key):
+				out[String(key)] = audio.service.dropped[key]
 	return out
+
+
+static func _theirs(id: StringName) -> bool:
+	for prefix: String in ["foe_pounce", "foe_winch", "foe_lob", "foe_snap"]:
+		if String(id).begins_with(prefix):
+			return true
+	return false
