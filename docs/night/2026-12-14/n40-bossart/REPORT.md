@@ -110,7 +110,13 @@ of hits into a boss until the shield badge comes up: he goes iron and flashes at
 
 ## Digests, lint, unit, scenarios
 
-(Filled at close.)
+At the close (8cd2f1f91 plus the report), under the governor env:
+- `node tools/lint/lint.mjs`: all 23 checks pass.
+- `node tools/tests/run_unit.mjs --changed=int-n40`: 342 passed, 0 failed, 0 skipped (one allowlisted leak).
+- `node tools/tests/run_scenarios.mjs --changed=int-n40`: 37 passed. No digest moved: everything is render
+  only behind the flag (`sim: false`), and every flag-off | on pair of takes ran on the same probe rows.
+- No debt line added (every touched file at or under its size; `kronk_body_view.gd` and
+  `torque_body_view.gd` stay at 200 lines).
 
 ## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n40\bossart\`, `frames.json` best first)
 
