@@ -6,6 +6,9 @@ extends Node
 ## and survival carry it; a host with no ArenaSession `session` gets nothing.
 
 const SCHEMA: String = "gtai.play-watch/1"
+## The file is written every this many ticks too: a run the smoke stops at its first script error
+## (the process tree killed, no exit notification) still leaves what was watched until then.
+const SAVE_TICKS: int = 600
 
 var out_path: String = ""
 var stage: CollectCallStage = null
@@ -42,6 +45,8 @@ func _process(_delta: float) -> void:
 		rules.solids = arena.walls.solids()
 	_last_tick = arena.tick
 	rules.step(arena.tick, arena.rivet.pos, arena.rivet.hp, foes, arena.shots.size())
+	if rules.ticks % SAVE_TICKS == 0:
+		_save()
 
 
 ## A boss's body is a hostile with no attack timers of its own: its BossFight (the stage's BossHook)
@@ -81,6 +86,13 @@ func write() -> void:
 	if _written or out_path.is_empty():
 		return
 	_written = true
+	_save()
+	Log.info("play_watch", "play watch -> %s %d episode(s)" % [out_path, rules.episodes.size()])
+
+
+func _save() -> void:
+	if out_path.is_empty():
+		return
 	var doc: Dictionary = {
 		"schema": SCHEMA,
 		"ticks": rules.ticks,
@@ -96,4 +108,3 @@ func write() -> void:
 	@warning_ignore("return_value_discarded")
 	f.store_string(JSON.stringify(doc))
 	f.close()
-	Log.info("play_watch", "play watch -> %s %d episode(s)" % [out_path, rules.episodes.size()])

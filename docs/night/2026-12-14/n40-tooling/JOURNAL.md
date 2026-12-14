@@ -179,3 +179,7 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   script's name and is owned by it; the play-pass report opens with the screens' state and the presentation line.
 - The close's quick smoke now ends with each boss for 40 s, the night on (`quick.bosses`, 2400 frames, ~4 min):
   squad's crash came 17-80 s into four boss fights, and the quick smoke's 10 s windowed King would have missed it.
+- The watch saves every 600 ticks as well, so a run the smoke stops at its first script error still leaves what
+  it watched until then (tonight's four broken boss fights had none). Real check (gauntlet and Krump, 1800 frames):
+  the table reads "longest idle in reach, still, quiet" 0.3, 0.6, 4.2 s (gauntlet) and 0, 0.3, 1 s (Krump): the
+  fights never come near an episode; the screens line and "not throttled" open the report (screens off 2.5 h).
