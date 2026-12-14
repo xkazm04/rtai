@@ -132,3 +132,16 @@ ticks where unify's brace is up pulled out as stills.
 - The sweep and the backhand were the last two blows whose strike stood on walking legs. Their tells keep the
   walk (the sweep's aim is led, he keeps coming), the swing itself and his standing recovery now show WIDE.
   Filmed (humanduel seed 1, frames 117 and 515): the backhand and the sweep are swung from a straddle.
+
+## Cycle 9 (03:10-03:30): Torque's tell over Rivet in a clinch
+
+- Second try at cycle 3's problem, the cheap way: `TorqueTellFront.z` wraps the depth sort, and while he is in a
+  tell or a live blow with Rivet 0-1.8 m in front and within 1.2 m aside, his card takes the near-side z
+  (`FRONT_Z`), so he is drawn over Rivet; between blows the sort is as before. One hook (the same line) in
+  `torque_body_view.gd`, which stays at 200 lines.
+- Filmed (humanduel seed 1, the punch at 651-700 every 7 frames, off | on): before, Rivet's back covers the
+  wind-up; after, the lunge and the gun arm are on top and read, and Rivet's head is under Torque's arm for
+  those frames. It is a depth cheat (his feet show over Rivet's legs), on for 33 of the 230 tell and strike
+  ticks of the take. Kept, and put to the owner as a call.
+- Close gates run early (03:05-03:15): `run_unit --changed=int-n40` 325 passed, 0 failed, 0 skipped; full
+  lint all 23 checks pass.

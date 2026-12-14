@@ -66,7 +66,7 @@ func _process(_delta: float) -> void:
 	BossHurt.note(fight, stance)  # n39 r2: his card asks BossHurt with the fight alone
 	if arena != null and not ViewMode.shared().is_flat():  # nearer the camera than Rivet: over him
 		var walls: ArenaWalls = arena.walls if fight.brain != null else null
-		z_index = _base_z + depth(fight.body.pos, arena.rivet.pos, walls)
+		z_index = _base_z + TorqueTellFront.z(fight, arena.rivet.pos, walls)  # n40: tells over
 	var sheets: CastCards.Sheets = CastCards.current(TorqueCard.ID)
 	sheets = TorqueWardrobe.dressed(sheets) if sheets != null else null
 	if sheets != null:
