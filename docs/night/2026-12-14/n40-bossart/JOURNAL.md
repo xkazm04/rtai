@@ -162,3 +162,10 @@ ticks where unify's brace is up pulled out as stills.
   together. Tried the whole view's `modulate` too: the same on the bust, and it would tint the parry glints;
   not kept. The bust card in some frames stays bright: when the brace's ring is half way out its tint passes
   through white (the ring eases from x1.5 back to the iron), which is right.
+
+## Cycle 12 (04:00-04:10): Krump's yellow ring (reverted)
+
+- Tried a bluer ring for Krump only, x(1.3, 1.25, 2.0), against his olive going yellow-green under the shared
+  ring. Filmed against the pressing bot at the same ticks (frames 849-852): his grey stone parts and hands turned
+  lavender, which reads as the police's blue. Worse than the yellow-green. Reverted; a multiply has no answer
+  for a saturated olive and a grey on one body.
