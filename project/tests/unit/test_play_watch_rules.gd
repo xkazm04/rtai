@@ -91,3 +91,15 @@ func test_episodes_are_capped() -> void:
 	_run(rules, 0, 700, none)
 	assert_eq(rules.episodes.size(), PlayWatchRules.MAX_EPISODES + 5, "nothing past the cap")
 	assert_eq(rules.dropped, 1, "the quiet stretch is counted as dropped")
+
+
+func test_a_foe_pressed_to_a_wall_just_out_of_reach_is_stuck_but_one_standing_free_is_not() -> void:
+	var walled: PlayWatchRules = PlayWatchRules.new()
+	walled.solids = [Rect2(Vector2(2.9, -2.0), Vector2(1.0, 4.0))]
+	_run(walled, 0, 360, [_foe(3, Vector2(2.7, 0.0))])
+	assert_eq(_of(walled, "still_out_of_reach").size(), 1, "2.7 m away (1.8 m gap), at a wall")
+	var free: PlayWatchRules = PlayWatchRules.new()
+	_run(free, 0, 360, [_foe(3, Vector2(2.7, 0.0))])
+	assert_eq(
+		_of(free, "still_out_of_reach").size(), 0, "the same gap in the open: a foe may hold there"
+	)

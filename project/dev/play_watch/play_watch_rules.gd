@@ -5,8 +5,8 @@ extends RefCounted
 ## episodes, not frames:
 ## - idle_in_reach: a foe within REACH_M of Rivet that neither moves, tells, swings, shoots nor is
 ##   hurt for IDLE_TICKS while Rivet loses no health;
-## - still_out_of_reach: a foe farther than FAR_M that stands as still for STUCK_TICKS (at_wall
-##   when a solid is within WALL_M of its body: a body stuck on a wall);
+## - still_out_of_reach: a foe out of reach that stands as still for STUCK_TICKS, farther
+##   than FAR_M or pressed to a wall (at_wall: a solid within WALL_M of its body);
 ## - quiet: nothing for QUIET_TICKS (no health moves, no tell, no swing, no shot, nobody arrives).
 
 const REACH_M: float = 1.6
@@ -95,10 +95,11 @@ func _watch(tick: int, foe: Foe, rivet: Vector2, hurt: bool) -> bool:
 		return false
 	if gap <= REACH_M and still >= IDLE_TICKS:
 		t.episode = _open("idle_in_reach", foe, t.since, still, gap)
-	elif gap > FAR_M and still >= STUCK_TICKS:
-		t.episode = _open("still_out_of_reach", foe, t.since, still, gap)
-		if not t.episode.is_empty():
-			t.episode["at_wall"] = _at_wall(foe)
+	elif gap > REACH_M and still >= STUCK_TICKS:
+		var walled: bool = _at_wall(foe)
+		if gap > FAR_M or walled:  # between reach and FAR_M only a body pressed to a wall counts
+			t.episode = _open("still_out_of_reach", foe, t.since, still, gap)
+			t.episode["at_wall"] = walled
 	return false
 
 

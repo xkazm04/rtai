@@ -32,26 +32,43 @@ func _process(_delta: float) -> void:
 	var arena: CombatArena = stage.arena if stage != null else null
 	if arena == null or arena.rivet == null or arena.tick == _last_tick:
 		return
+	var bosses: Dictionary[Fighter, BossFight] = _bosses()
 	var foes: Array[PlayWatchRules.Foe] = []
 	for fighter: Fighter in arena.hostiles:
 		if fighter.alive():
-			foes.append(_foe(fighter, ""))
-	if arena.boss != null and arena.boss.alive():
-		foes.append(_foe(arena.boss, "boss:"))
+			var fight: BossFight = bosses.get(fighter, null)
+			foes.append(_foe(fighter, fight))
 	if _last_tick < 0 and arena.walls != null:
 		rules.solids = arena.walls.solids()
 	_last_tick = arena.tick
 	rules.step(arena.tick, arena.rivet.pos, arena.rivet.hp, foes, arena.shots.size())
 
 
-static func _foe(fighter: Fighter, prefix: String) -> PlayWatchRules.Foe:
+## A boss's body is a hostile with no attack timers of its own: its BossFight (the stage's BossHook)
+## says whether it is winding up, striking, recovering, down or changing phase.
+func _bosses() -> Dictionary[Fighter, BossFight]:
+	var out: Dictionary[Fighter, BossFight] = {}
+	var arena_stage: ArenaStage = stage as ArenaStage
+	if arena_stage == null:
+		return out
+	for hook: ArenaHook in arena_stage.hooks:
+		var boss: BossHook = hook as BossHook
+		if boss != null and boss.fight != null:
+			out[boss.fight.body] = boss.fight
+	return out
+
+
+static func _foe(fighter: Fighter, fight: BossFight) -> PlayWatchRules.Foe:
 	var foe: PlayWatchRules.Foe = PlayWatchRules.Foe.new()
 	foe.id = fighter.id
-	foe.kind = prefix + (String(fighter.archetype) if fighter.archetype != &"" else "guard")
+	var kind: String = String(fighter.archetype) if fighter.archetype != &"" else "guard"
+	foe.kind = "boss:" + String(fight.spec.id) if fight != null else kind
 	foe.pos = fighter.pos
 	foe.radius = fighter.radius_m
 	foe.hp = fighter.hp
 	foe.busy = fighter.tell_left > 0 or fighter.swing_left > 0 or fighter.burst_left > 0
+	if fight != null:
+		foe.busy = foe.busy or fight.state != BossFight.State.IDLE or fight.dazed > 0
 	return foe
 
 

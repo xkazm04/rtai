@@ -114,3 +114,12 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   `roam_probe --roam-take=pin`, off and on, in the soak too) carries `lane: n40-roam`; a scene not in the tree
   (the lane not merged) is left out and named, not failed, and the guard test checks it only where it exists.
   Its flags resolve in the roam tree (`resolve`: ok, no problems).
+- The watch reads a boss by its own fight: a boss's body sits in `hostiles` with no attack timers, so a boss
+  striking or winding up would have read as idle. `PlayWatch` now finds each `BossHook` on the stage and calls the
+  boss busy unless its `BossFight.state` is IDLE and it is not dazed; its kind is `boss:<id>` (to the duel lane).
+- Checked for real: arena King `--n40=on` 3600 frames on this branch: watch 3588 ticks, 0 episodes, no script
+  error; 5 frames over 25 ms (worst 65 ms, script, tick 147). Rules GUT 7 passed.
+- **The close's quick smoke, measured on int-n40** (01:35-02:09): PASS both passes (39 headless + 8 windowed,
+  0 failed). Its run time is 12.9 min headless + 3.1 min windowed = **16 min**; the wall time was 34 min because the
+  governor held each launch for memory while nine lanes worked (82-99 GB of 100). At 05:45 the lanes are done.
+  Two headless "outliers" (servo, the pit) are noise: off and on are the same code on int-n40.
