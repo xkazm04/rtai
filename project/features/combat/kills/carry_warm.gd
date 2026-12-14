@@ -70,7 +70,8 @@ func step(budget_us: int) -> int:
 		if _paths.is_empty():
 			var id: StringName = _guns.pop_front()
 			var weapons: Array[StringName] = [id, WeaponArtKey.of(id)]  # the strips' file key
-			_paths = RivetStripWarm.paths(ViewMode.shared().art, weapons)
+			for art: String in WarmArts.arts():  # the boss pitch's art too (combined view)
+				_paths.append_array(RivetStripWarm.paths(art, weapons))
 		else:
 			StreetStrips.prefetch(_paths[0])
 			_paths.remove_at(0)

@@ -64,8 +64,8 @@ static func attach(parent: Node, given: CombatArena = null) -> void:  # n40: an 
 	w.waves = parent.get("waves")
 	w._intel = intel_script()
 	parent.add_child(w)
-	for file: String in RIVET:
-		StreetStrips.prefetch(StreetWalkerCards.DIR + w.view_art + "/" + file)
+	for path: String in WarmArts.rivet_paths(RIVET):  # d40: and at the boss pitch's art
+		StreetStrips.prefetch(path)
 	FirstKillWarm.attach(w)  # n40 impact: outlines parsed, cold files asked, shaders built
 
 

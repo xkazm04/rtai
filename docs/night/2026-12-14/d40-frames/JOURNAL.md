@@ -193,7 +193,7 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
   `--impact-n40=off`, i.e. main's quest 1; after = the tree as committed): frames over 25 ms from frame 30
   **5 -> 0 and 4 -> 0** (157 / 124 ms summed -> 0), p99 15.6 -> 13.7 and 15.2 -> 12.3 ms. Chart: pair 4.
 
-## Cycle 10 (11:20-11:45): the King's frame 31
+## Cycle 10 (11:15-11:20): the King's frame 31
 
 - Probes in his view (removed): frame 32 was KingWarm's poll collecting a batch of sheets (5-7 ms) and
   `KingRigs._place` 16 ms: `KingArt._swap` `load()`ing his p55 card strip on the frame the combined view's art
@@ -204,3 +204,10 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
   frame 31 summed 114 -> 75 ms. Left on 30-32: `character_rigs.gd` 22 ms (the cast's cards re-dressed at the
   art swap), `prop_occlusion.gd` 22 ms (frame 30), `vehicle_stage_cards.gd` 12 ms, and the floor's pitch-ease
   redraw that gfx fixed on its branch.
+- Then `--frames` in the King's arena named what `character_rigs.gd` 22 ms was: Rivet's own bare strips at the
+  boss pitch's art, cold on the swap frame (`rivet_run8.png` 22.8 ms at frame 32, `rivet_walk8.png` 24.3 ms
+  at 228, `rivet_frames.png`). **Built** `WarmArts` (features/combat/kills, new): the view's art and, under the
+  combined view, its boss art; FightWarm's Rivet strips and CarryWarm's gun strips are asked for both.
+- **Measured:** the arena's main-thread strip decodes 4 (49 ms) -> 0; `character_rigs.gd` max **22.3 -> 1.6 ms**;
+  frame 31 summed 75 -> 51 ms (left: the floor's ease redraw (gfx's branch fixes it), `vehicle_stage_cards.gd`
+  8 ms, `rivet_held_view.gd` 8 ms; `prop_occlusion.gd` 23 ms at frame 30).
