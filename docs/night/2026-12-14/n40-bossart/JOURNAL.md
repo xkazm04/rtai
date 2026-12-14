@@ -145,3 +145,10 @@ ticks where unify's brace is up pulled out as stills.
   ticks of the take. Kept, and put to the owner as a call.
 - Close gates run early (03:05-03:15): `run_unit --changed=int-n40` 325 passed, 0 failed, 0 skipped; full
   lint all 23 checks pass.
+
+## Cycle 10 (03:30-03:40): the general's clinch (reverted, nothing to fix)
+
+- Tried the same tell-over rule on Krump's general (Rivet's size once out of the suit; `_body.z_index` in
+  `krump_body_view.gd`). Filmed phase 3 off | on (humanduel seed 1, the sabre cut and back at 560-622, the 28
+  ticks where Rivet stood in front of a tell): the frames are the same apart from the brace's iron; the general
+  already draws over Rivet there. A change no one can see: reverted, no commit of code.
