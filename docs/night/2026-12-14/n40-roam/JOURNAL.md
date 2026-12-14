@@ -130,3 +130,12 @@ watch it).
   68.8, pin average 2: 48.4, chase average 3: 30.4. The hp he loses now stays until he breaks the line.
 - A lost street fight is said: `RoamNotice` puts "Knocked flat by the police. You come to where you started;
   the heat is off." (`ROAM__WOKE`, en.po) on quest 1's notice line when he wakes.
+
+## Cycle 7 (03:20 - 03:40): the takes on the current build
+
+- Refilmed the chase (`chase_fight.mp4`, average hand, 28 s): Rivet in the open among the cruisers of wanted 3,
+  never under them; bodies piling round the cars.
+- Filmed the loss on the current build (`goes_down.mp4`, pin, novice hand, seed 2, death at tick 4203): worn down
+  next to the cruisers under the red hurt edge, the death beat, he comes to at the Toner Room and the notice line
+  reads "Knocked flat by the police. You come to where you started; the heat is off."
+- Masters: `gtai-masters/n40/roam/` (68 MB), `frames.json` best first.
