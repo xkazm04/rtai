@@ -8,7 +8,9 @@
 // sets env vars for that arm (`KEY=VAL ...`): `stock@exe-windows-bench-tw:^^GTAI_TW_TRIM_MB=0` (L9: one binary, two arms). A name ending
 // `@exe` (e.g. `rel@exe:`) runs the exported windows-bench release build (EXE) instead of the editor
 // binary: the release-vs-debug baseline; `@exe-<dir>` runs build/export/<dir>/RTAI-bench.exe instead (L7: the
-// same pck beside another export template); export it first (`node tools/bench/run.mjs` or the line in LEDGER). Takes C:/Users/kazda/kiro/gtai-n5/bench.lock
+// same pck beside another export template); export it first (`node tools/bench/run.mjs` or the line in LEDGER). Takes the run
+// ledger's machine-wide bench.lock (run_ledger.mjs takeBenchLock, the one tools/bench/run.mjs holds; d40: the
+// old C:/Users/kazda/kiro/gtai-n5/bench.lock sat in a folder that no longer exists, so every run waited 10 min)
 // (noclobber) for the whole run; every run is stamped CONTENDED when another Godot was up.
 // Writes <out>/<scene>-<arm>-<round>.json (the scene's own log) and <out>/ab.json (the summary).
 import { spawn } from 'node:child_process';
@@ -16,10 +18,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join, resolve } from 'node:path';
 import { ROOT } from '../lib/repo.mjs';
 import { describe, runGodot, runProcess, SCRIPT_ERROR } from '../lib/godot.mjs';
-import { foreignGodot, register } from '../lib/run_ledger.mjs';
+import { foreignGodot, register, takeBenchLock } from '../lib/run_ledger.mjs';
 import { frameStats, verdict } from './stats.mjs';
 
-const LOCK = 'C:/Users/kazda/kiro/gtai-n5/bench.lock';
 export const EXE = join(ROOT, 'build', 'export', 'windows-bench', 'RTAI-bench.exe');
 // --fixed-fps 60 with vsync off: every frame steps exactly one sim tick and runs as fast as it can,
 // so a frame's wall time is the cost of one 60 Hz gameplay frame. Uncapped without it, most frames
@@ -162,11 +163,9 @@ export function procStats(text, skip = 3) {
   return out;
 }
 
+/** The machine-wide bench.lock (run_ledger.mjs), or null while another bench or A/B holds it. */
 function takeLock() {
-  try {
-    writeFileSync(LOCK, JSON.stringify({ lane: 'perf', pid: process.pid, start: new Date().toISOString() }), { flag: 'wx' });
-    return true;
-  } catch { return false; }
+  return takeBenchLock();
 }
 
 const METRICS = ['p50', 'p99', 'p999', 'worst', 'mean', 'pace99', 'over25'];
@@ -195,12 +194,13 @@ async function main() {
   const o = parseArgs(process.argv.slice(2));
   const outDir = resolve(ROOT, o.out || join('evidence', 'perf', `ab-${Date.now()}`));
   mkdirSync(outDir, { recursive: true });
-  let locked = false;
+  let lock = null;
   if (o.lock) {
     const t0 = Date.now();
-    while (!(locked = takeLock()) && Date.now() - t0 < 10 * 60 * 1000) await new Promise((r) => setTimeout(r, 15000));
-    if (!locked) console.error('ab: bench.lock still held after 10 min: running CONTENDED');
+    while (!(lock = takeLock()) && Date.now() - t0 < 10 * 60 * 1000) await new Promise((r) => setTimeout(r, 15000));
+    if (!lock) console.error('ab: bench.lock still held after 10 min: running CONTENDED');
   }
+  const locked = lock !== null;
   const results = {};
   try {
     for (let round = 0; round < o.pairs; round++) {
@@ -217,7 +217,7 @@ async function main() {
       }
     }
   } finally {
-    if (locked) rmSync(LOCK, { force: true });
+    lock?.release();
   }
   const summary = { schema: 'gtai.perf-ab/1', when: new Date().toISOString(), locked, arms: o.arms, summary: summarise(results, o.arms), raw: results };
   writeFileSync(join(outDir, 'ab.json'), JSON.stringify(summary, null, 1));

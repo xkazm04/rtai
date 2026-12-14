@@ -125,3 +125,10 @@
   from its post (`INSET_M` 2.0, posts at y -6.5, kerb at -5). Moved to 0.3 m inside the kerb:
   the pool now hugs the kerb under the lamp head; the road in front of it stays dark ground.
   Same-frame pair `gtai-masters/d40/gfx/pair_dusk_lamp_kerb.jpg` (left before, right after).
+
+### 10:55 tooling: `ab.mjs` takes the run ledger's bench.lock
+- n40 gfx's "still weak": `tools/perf/ab.mjs` waited 10 minutes on `gtai-n5/bench.lock` (that folder is
+  gone, so the exclusive create always failed). It now takes `run_ledger.mjs takeBenchLock()` (the
+  machine-wide lock `tools/bench/run.mjs` holds, under `%LOCALAPPDATA%/gtai/runs`) and releases it
+  the same way. Checked: take -> holder shows this worktree -> release -> free. All my runs today
+  used `--no-lock`.
