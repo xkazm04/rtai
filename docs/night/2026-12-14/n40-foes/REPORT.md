@@ -111,7 +111,8 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
 - A broken lobber is short and can hide behind Rivet when he stands over it.
 - Only falls (rounds, blunt, fire) and the finisher land in the drawn wreck; a blade cut, a
   plasma hole and a blast still cut or burst the standing card (the machines' own deaths).
-- The stance book's bracket sits where the standing figure's top would be, above a slumped body.
+- The stance book's two ink sparks over a broken enemy's head sit at the standing head's height
+  (the card cell's top), so they float about a metre over a slumped new kind (shared StanceMarks).
 - The stunned recoil (`296026c0b`) is unit-tested but not filmed: my lab try with the electro
   gun never drew it.
 - The four kinds' register is still 3 of 14 stages (judges, a second pitch); the finisher kill is
@@ -134,7 +135,8 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
    0.8 s apart.
 5. `still_lobber_electric_death_before_top_after_bottom.png` with `lobber_electric_death_before.mp4` |
    `lobber_electric_death_after.mp4`: an electric kill; before, the dead lobber stands on.
-6. `still_winch_broken_after.png`, `winch_broken_after.mp4`, `pouncer_broken_after.mp4`: Rivet
+6. `still_winch_broken_after.png`, `still_snapper_broken_after.png`, `winch_broken_after.mp4`,
+   `snapper_broken_after.mp4`, `pouncer_broken_after.mp4`: Rivet
    parries and does not finish; the kind slumps in its own drawing and gets up.
 7. `<kind>_break_and_finish_with_sound.mp4` (x4): with sound, for your ear.
 

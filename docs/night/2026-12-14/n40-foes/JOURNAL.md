@@ -175,3 +175,10 @@ stance book breaks them and when a finisher kills them.
 - `run_unit --changed=int-n40`: 514 passed, 0 failed. `run_scenarios --changed=int-n40`: 41
   passed. Full lint: 23/23. Report written; work goes on while there is time, gates re-run if
   code moves.
+- Filmed the snapper broken by a parry with Rivet not finishing (frames looked at): knees
+  buckled, its jaw resting open on the street, sparks; then it gets up through its recoil and
+  stands armed. (`gtai-masters/n40/foes/still_snapper_broken_after.png`.)
+- Checked the stance book's marks on a broken kind: the bracket arcs are drawn round its feet
+  (fine); the two ink sparks "over a slumped head" sit at the card cell's top, i.e. the standing
+  head's height, so they float about a metre over a slumped new kind. Shared code (StanceMarks,
+  FigureTop); left as is and listed as still weak.
