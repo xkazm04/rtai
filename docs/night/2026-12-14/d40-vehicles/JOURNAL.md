@@ -74,3 +74,44 @@ Own losses per cruiser sent: off 17, r2 20. The rise is mostly more cruisers in 
 second cruiser now always comes (n40's trail spawn often never found its 44 m of trail). Traced:
 the head-in cruisers' losses after the turn are the n40 kind (kerb props and traffic at 13-20 m/s
 on the trail); "near" losses are his rams into a boxing cruiser. Kept r2.
+
+## Cycle 3 (10:30-): what the street cars buy, and cost
+
+Gauntlet, `--n40=on`, average bot; off = `--cars-n40=off` (n40's 6 street cars), on = +18 rows.
+Souls: `soul_take` Dent alone, seeds 3 4 5, six waves (the souls lane's measure). Squad:
+`squad_gauge`, seeds 39 7 2026, five waves. Headless, pairs back to back.
+
+| | off | on (+18) |
+|---|---|---|
+| Dent's car bombs / presses | 8 / 32 | 17 / 24 |
+| presses with a car within 12 m | 8 / 32 | 20 / 24 (median nearest car 17.2 -> 7.5 m) |
+| squad car takes (3 runs) | 3, 3, 12 | 22, 24, 27 |
+| rounds fired over a car | 0, 0, 14 | 6, 11, 27 |
+| ticks to clear five waves (squad) | 6334, 5655, 6378 (mean 6122) | 7637, 6461, 7803 (mean 7300, +19 %) |
+| Rivet hp lost (squad, five waves) | 168, 106, 107 (127) | 150, 125, 196 (157, +24 %) |
+| foes on both sides (surround share) | 0.108, 0.094, 0.223 | 0.183, 0.074, 0.255 |
+| souls runs reaching wave 6 by the bot's end | 3 of 3 | 1 of 3 (seed 3's wave 4 ran 70 s) |
+
+What it buys is what was asked (Dent's throw twice as often, cover at cars 4x); what it costs is
+pace: the street fights last a fifth longer and hurt more, because a cop at a car fires over it
+while Rivet's rounds stop at it (the squad's n40 rule). Traced seed 2026 wave 1: with the cars the
+bot backs off 18 m while ten cops hold 13-20 m ahead; without them it walks in and clears the wave
+in half the time. No hp or damage value moved. Trying a lighter row set (+8, one a segment) to see
+how much of the gain stays for less of the cost.
+
+Lighter set tried (+8, one car more a segment), same seeds:
+
+| | off (6 cars) | light (+8) | full (+18, kept) |
+|---|---|---|---|
+| Dent's car bombs / presses | 8 / 32 | 12 / 23 | 17 / 24 |
+| squad car takes (3 runs, mean) | 6.0 | 16.3 | 24.3 |
+| ticks to clear five waves (mean) | 6122 | 7397 (+21 %) | 7300 (+19 %) |
+| Rivet hp lost, five waves (mean) | 127 | 174 | 157 |
+
+The lighter set costs the same pace for half the gain: the slower street comes from cars being
+there at all (a cop at a car fires over it, Rivet's rounds stop at it), not from how many. Kept
+the full set. The souls stalls (seed 3 wave 4, light seed 5 wave 3: 70-90 s, ended by the wave
+timeout) traced on seed 5 with the squad gauge's trace: Rivet held at the block's forward limit
+(x 127) by `GauntletStreet.forward_limit` while the last foe ('ro', ranged) stood 8-13 m past it,
+and the Dent bot has only the claw. A melee-only bot artefact with a squad/gauntlet cause; noted
+for the owner, not touched (shared code, not this lane's).
