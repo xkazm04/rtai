@@ -65,6 +65,15 @@ same seed (gauntlet, `--bot=average --seed=7`, 1280x800, fixed 60), flag off aga
   - After two cheap rejects in the streak loop (`8ecdcf0e2`), 2 ABBA pairs: **-0.13 / +0.13 ms, a wash**.
   - Frame p50 stayed at 8-9 ms either way (CPU-bound).
   - Not measured on the Deck.
+- **The quiet-machine reading for the n39 look default** (owed since n39). Governor cpu 5-21 %, 0 of 12 runs
+  CONTENDED. `ab.mjs --scenes=riotc,king --arms="base:--look-n39=off,look:" --pairs=3`,
+  `build/evidence/perf/n40gfx_quiet`:
+  - City riot: p50 3.34 -> 3.36 ms (WASH), p99 8.37 -> 7.82 (WASH), render GPU 0.27 -> 0.36 ms.
+  - **Arena, King: p50 5.94 -> 6.43 ms (LOSS), p99 10.92 -> 24.89 ms (LOSS in every pair), draws 645 -> 720,
+    render CPU 0.47 -> 0.86 ms.**
+
+  The default-on n39 look costs a p99 hitch in the boss arena. The busy-machine runs of n39 hid it. See
+  Calls, item 5.
 - **Rain place timing** (seed 7, the average bot, headless): wave 8 opens on tick 9978; the log reads
   `block 8: rain falls over 480 ticks`.
 - **Lights on screen at dusk** (retail block): 4 radial 6 m discs -> 4 fans of 6.5 m. The road area they cover
@@ -124,6 +133,12 @@ Final run at 04:16-04:28, after the last code change (`c6a060d3a`):
 4. **The shop fans for the n39 dusk too.** They exist only under `--look-n40`. Recommend shipping them with it:
    the n39 dusk's fog discs are the worst frame of that place.
 
+5. **The n39 look default in the boss arena** (measured tonight on a quiet machine): p99 doubles in the King
+   duel (10.9 -> 24.9 ms; +75 draws, +0.4 ms render CPU). The city does not move. My recommendation: keep the
+   look on in the city and the gauntlet, but turn it off in the arena (`--look-n39=off` there) until the
+   arena's extra draws are found and cut. The cause is most likely the per-prop and per-actor shadow items,
+   but I have not profiled it. One gfx cycle next night.
+
 ## Still weak (what a player would still notice), and what I would do next
 
 - Dusk lamp posts are now a crisp 3 m two-band disc (`lamp_disc`). That is a small gain: on the dark road it
@@ -134,5 +149,6 @@ Final run at 04:16-04:28, after the last code change (`c6a060d3a`):
 - The foot splashes are small at 32 px/m and I have only seen them in stills. Next: look at them in motion and
   at 48 px/m.
 - The rain never stops once it starts, and it has no sound (audio is not this lane's).
-- Not measured: the Deck, and the quiet-machine CPU pairs for the look default. The governor read 57-80 %
-  cpu all night and never went under 30 %, so that n39 debt is still owed.
+- The n39 look default hitches in the boss arena (p99 10.9 -> 24.9 ms; see Numbers). It was found at 04:44
+  and is not fixed. The Deck is not measured.
+- Tooling: `ab.mjs` waits 10 minutes for `gtai-n5/bench.lock` because that folder no longer exists.

@@ -202,3 +202,15 @@
 
 - Gates after the last code change (`c6a060d3a`): unit `--changed=int-n40` 7465 passed, 0 failed, 3 skipped;
   scenarios `--changed=int-n40` 37 passed, no digest moved; lint 23/23. REPORT.md final.
+
+## The quiet-machine reading, owed since n39 (04:29-04:44)
+
+- At 04:28 the governor read cpu 21 % (later 5-17 %). Ran `tools/perf/ab.mjs --scenes=riotc,king
+  --arms="base:--look-n39=off,look:" --pairs=3` (`build/evidence/perf/n40gfx_quiet`, 0 of 12 runs CONTENDED).
+  It first waited 10 minutes for `C:/Users/kazda/kiro/gtai-n5/bench.lock`: that folder no longer exists, so
+  the lock can never be taken (a tooling note).
+- City riot (riotc): p50 3.34 -> 3.36 ms WASH, p99 8.37 -> 7.82 WASH, render GPU 0.27 -> 0.36 ms (+0.09).
+- **Arena, King (the boss duel): p50 5.94 -> 6.43 ms (LOSS, +0.49), p99 10.92 -> 24.89 ms (LOSS, every pair:
+  9.97/27.14, 12.09/24.89, 10.92/24.35), draws 645 -> 720, render CPU 0.47 -> 0.86 ms, GPU 0.61 -> 0.77.**
+  The n39 look default costs a p99 hitch in the boss arena that the busy-machine runs of n39 hid. Not touched
+  tonight (05:00); it goes to the owner as a call with the numbers.
