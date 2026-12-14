@@ -225,3 +225,10 @@ Committed `5cae9294c` (01:33).
 - `node tools/tests/run_scenarios.mjs --changed=int-n40`, flags off: 39 passed (no digest moved).
 - Smoke under `--n40=on`: a boss duel (`arena --boss=torque --boss-brain=on --duel-kit=on
   --stance=on --bot=boss --ghost=kerf`, 150 s, the arena's usual runner timeout): SCRIPT ERROR 0.
+- Looked at Kerf's answer too (four souls, seed 6, a paid perfect parry at tick 490, film
+  frames 486-507): the closing ring, a teal cut line from Rivet to the cop who swung, Kerf's
+  teal body past him and a hit number. It reads; no change. Ohm answers the attacker with a
+  bolt, Dent with a shove: both already go to the attacker, so only Tonnage needed the fix.
+- Branch state for the director: `n40-souls` holds my own commits only. The two scratch merges
+  (`tmp-souls-roam`, `tmp-souls-squad`) were single merge commits on scratch branches, deleted
+  right after the measurements; none of my code calls roam or squad code.
