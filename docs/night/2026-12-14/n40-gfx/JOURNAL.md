@@ -104,3 +104,16 @@
   rain grade, the soaked road, the car's headlight fan and its tyre wake; the lamp posts' pools sit on the
   pavement. Nothing broke. The shop fans are the gauntlet's only (its frontage data); the city's windows keep
   their radial `window_spill`.
+
+## Cycle 4 (02:12-02:35): what it costs, and a rain that films the same twice
+
+- Dusk blocks 6-7 under `--n40=on` (ticks 7800-9900): the office block's shops throw fans, the warehouse blocks
+  stay dark, the two lamp posts lay 3.6 m discs on the road (a lamp over the road is a disc: left). Nothing
+  worse than what was fixed. (A warm, pink cast over one frame at Rivet 64/110 hp is not mine: no grade moved.)
+- Frame-time A/B (`tools/perf/ab.mjs --scenes=riotc`, 2 ABBA pairs, the city riot under `--sky-n39=rain`,
+  `--look-n40=off` against `on`; `build/evidence/perf/n40gfx_rain`): GPU 0.44 -> 0.45 ms (WASH), p50 4.43 ->
+  4.51 (WASH, +-0.48), p99 10.52 -> 9.22 (noise). The machine was busy (cpu ~75-80 %, 3 of 4 runs CONTENDED).
+  The streak loop is one more pass over the lights per wet road pixel; it does not show at this light count.
+- The print's drop rings ran on the shader's wall clock (`TIME`), so two films of one seed differed. Under the
+  n40 look they now run on the rain layer's sim-tick clock (`rain_t`, `StreetWear.set_rain_clock`). Two runs,
+  seed 7, tick 3000, rain: 0 px differ.

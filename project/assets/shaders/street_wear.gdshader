@@ -61,6 +61,7 @@ uniform float glint_cut = 0.6;   // the lattice threshold: lower = more of each 
 uniform float glint_k = 1.0;
 // n40 gfx (--look-n40; n40 = 0 leaves the print exactly as n39 drew it): the wet street as reflections
 uniform float n40 = 0.0;
+uniform float rain_t = 0.0;      // the rain's clock in seconds from the sim tick (RainLayer): a replay rains the same
 uniform float wet_road = 0.8;    // the soaked road's multiply at wet = 1 (water darkens asphalt; lights cut out of it)
 uniform float sky_k = 0.1;       // a puddle mirrors the sky: its sheet lifts toward paper by this at wet = 1
 uniform float pool_k = 0.6;      // a puddle inside a light catches it: the light's ink over the water
@@ -338,7 +339,7 @@ void fragment() {
 			if (rain > 0.0) {
 				vec2 rc = floor(m / 0.9);
 				vec2 ctr = 0.25 + 0.5 * vec2(cellv(rc, 13.0), cellv(rc, 14.0));
-				float beat = TIME * 1.1 + cellv(rc, 12.0) * 7.0;
+				float beat = mix(TIME, rain_t, n40) * 1.1 + cellv(rc, 12.0) * 7.0; // n40: on the sim clock
 				float age = fract(beat);
 				// a cell is struck on one beat in three (on water: two in three), never all cells at once
 				float struck = step(mix(0.68, 0.36, inside), cellv(rc + floor(beat) * vec2(5.0, 9.0), 15.0));

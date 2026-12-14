@@ -120,3 +120,18 @@ func test_under_the_n40_look_a_shop_window_fans_from_its_front_into_the_road() -
 	add_child_autofree(layer)
 	var cone: float = layer.kinds[StreetLampPools.SPILL_KIND]["cone_deg"]
 	assert_gt(cone, 60.0, "a wide fan, wide enough to lay a streak in the rain")
+
+
+func test_the_street_drop_rings_run_on_the_sim_clock() -> void:
+	var wear: StreetWear = StreetWear.new()
+	wear._build()
+	var before: StreetWear = StreetWear.live
+	StreetWear.live = wear
+	var rain: RainLayer = RainLayer.new()
+	rain._build()
+	rain.step(600, Vector2.ZERO)
+	var t: float = wear._mat.get_shader_parameter(&"rain_t")
+	assert_almost_eq(t, 10.0, 0.001, "tick 600 = 10 s, not the wall clock")
+	StreetWear.live = before
+	rain.free()
+	wear.free()

@@ -138,6 +138,11 @@ func set_lights(rows: Array[PackedVector4Array], grade: ShaderMaterial = null) -
 			m.set_shader_parameter(&"light_c", full[2])
 
 
+## n40 gfx: the drop rings' clock (RainLayer.seconds of the sim tick; read only under the n40 look).
+func set_rain_clock(seconds: float) -> void:
+	_mat.set_shader_parameter(&"rain_t", seconds)
+
+
 ## n40 gfx: the foot splashes on the wet road (FootSplash.rows_now: x m, y m, age 0..1, 0).
 func set_splash(rows: PackedVector4Array) -> void:
 	_mat.set_shader_parameter(&"splash_n", mini(rows.size(), SPLASH_MAX))

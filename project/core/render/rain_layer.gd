@@ -57,6 +57,8 @@ func _build() -> void:
 ## Once a frame: the rain at sim tick `tick`, locked sideways to `world_px`.
 func step(tick: int, world_px: Vector2) -> void:
 	_mat.set_shader_parameter(&"t", seconds(tick))
+	if StreetWear.live != null:  # n40 gfx: the street's drop rings on the same clock
+		StreetWear.live.set_rain_clock(seconds(tick))
 	_mat.set_shader_parameter(&"world_px", world_px)
 	if fall != null and fall.advance(tick):
 		fall = null
