@@ -109,6 +109,151 @@
       }
     ]
   },
+  "street_cars_n40": {
+    "alley_neck": [
+      {
+        "at": [
+          4,
+          4.9
+        ],
+        "kind": "sedan"
+      },
+      {
+        "at": [
+          29,
+          -4.9
+        ],
+        "kind": "taxi"
+      }
+    ],
+    "barricade_line": [
+      {
+        "at": [
+          5,
+          4.9
+        ],
+        "kind": "sedan"
+      },
+      {
+        "at": [
+          20,
+          4.9
+        ],
+        "kind": "van"
+      },
+      {
+        "at": [
+          26.5,
+          -4.9
+        ],
+        "kind": "taxi"
+      }
+    ],
+    "crosswalk": [
+      {
+        "at": [
+          3.5,
+          -4.9
+        ],
+        "kind": "taxi"
+      },
+      {
+        "at": [
+          9.5,
+          -4.9
+        ],
+        "kind": "sedan"
+      },
+      {
+        "at": [
+          27.5,
+          4.9
+        ],
+        "kind": "pickup"
+      }
+    ],
+    "doc": "d40 vehicles (owner call 4, read only under --cars-n40 or --n40=on, with --street-cars on): more parked cars a gauntlet segment, ADDED to the segment's street_cars rows (same fields). Every row keeps 0.8 m off the segment's cover props, 1 m off its other cars, 1.2 m off its foe spawns, 1 m off the zebra crossing and a clear middle lane (test_street_cars_n40). No RNG.",
+    "kiosk_plaza": [
+      {
+        "at": [
+          11,
+          4.9
+        ],
+        "kind": "van"
+      },
+      {
+        "at": [
+          16,
+          -4.9
+        ],
+        "kind": "sedan"
+      }
+    ],
+    "loading_bay": [
+      {
+        "at": [
+          16.5,
+          4.7
+        ],
+        "kind": "sedan"
+      }
+    ],
+    "market_stalls": [
+      {
+        "at": [
+          3.5,
+          -4.9
+        ],
+        "kind": "taxi"
+      },
+      {
+        "at": [
+          17.5,
+          4.9
+        ],
+        "kind": "sedan"
+      },
+      {
+        "at": [
+          31,
+          4.9
+        ],
+        "kind": "van"
+      }
+    ],
+    "plain_block": [
+      {
+        "at": [
+          13.5,
+          4.9
+        ],
+        "kind": "pickup"
+      },
+      {
+        "at": [
+          26,
+          -4.9
+        ],
+        "kind": "sedan"
+      }
+    ],
+    "underpass": [
+      {
+        "at": [
+          16,
+          4.9
+        ],
+        "kind": "pickup"
+      },
+      {
+        "at": [
+          29,
+          -4.9
+        ],
+        "kind": "sedan"
+      }
+    ]
+  },
   "wrecks": {
     "cap": 6,
     "doc": "Under --car-combat a wreck lingers linger_s as cover, then fades over fade_s and is released (body and boxes); while more than cap - room linger the oldest starts its fade early, and never more than cap are kept (DecayLedger, the corpse rule). Off: vehicle_handling.json wreck_s.",
