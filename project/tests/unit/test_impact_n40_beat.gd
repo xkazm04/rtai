@@ -61,3 +61,11 @@ func test_the_pass_off_keeps_both_flares() -> void:
 	var kept: ClashBurst = ImpactN40.over(bursts, _burst(&"answer", 459))
 	assert_eq(perfect.cut_tick, -1, "off: as on main")
 	assert_eq(kept.cut_tick, -1)
+
+
+func test_a_boss_answer_draws_no_ring_and_a_street_one_keeps_it() -> void:
+	ImpactN40.mode = &"on"
+	var boss: Array[ClashBurst] = [_burst(&"perfect", 455)]
+	assert_true(ImpactN40.over(boss, _burst(&"answer", 459)).ring_cut)
+	var street: Array[ClashBurst] = [_burst(&"perfect_street", 455)]
+	assert_false(ImpactN40.over(street, _burst(&"answer", 459)).ring_cut)

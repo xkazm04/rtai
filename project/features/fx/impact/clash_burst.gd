@@ -20,6 +20,8 @@ var follow: Fighter = null
 var shift: Vector2 = Vector2.ZERO
 ## n40: the tick from which its flare is no longer drawn (-1 = its whole flash_ticks).
 var cut_tick: int = -1
+## n40: no ring (a boss answer: its ring and the soul's stroke read as a dial).
+var ring_cut: bool = false
 var _way: PackedVector2Array = PackedVector2Array()
 var _speed: PackedFloat32Array = PackedFloat32Array()
 var _life: PackedFloat32Array = PackedFloat32Array()

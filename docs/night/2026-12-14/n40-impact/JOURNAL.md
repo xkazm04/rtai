@@ -241,3 +241,8 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   Rivet's knees, one on Kronk's chest) inside the two white rings; after, one star on Kronk's chest, no
   white rings, the teal chain. `c8_kronk_perfect_and_answer_before_after.png` replaced with this pair.
 - Tests: `test_impact_n40_beat` +3 (7); all 16 impact suites 110/110.
+- Then the "dial" left on Kronk's chest (cycle 8's note): traced on a zoomed still. It is mine: the
+  answer row's cream ring at the ground point, with the soul's teal strike stroke running through it.
+  With the pass on, an answer after a boss perfect parry now draws no ring (`ClashBurst.ring_cut`, set in
+  `ImpactN40.over`; a street answer after `perfect_street` keeps its ring). Filmed off | on: 459-462 now
+  one star, the sparks, the teal stroke and the teal chain; no white circle left on the beat. Test +1.

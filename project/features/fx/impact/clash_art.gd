@@ -16,7 +16,7 @@ static func draw(ci: CanvasItem, b: ClashBurst, px: float, tick: int) -> void:
 	var age: int = tick - b.tick
 	if age < 0:
 		return
-	if age < b.row.ring_ticks and not ImpactN40.quiet_ring(b.row.id):  # n40: one ring
+	if age < b.row.ring_ticks and not (b.ring_cut or ImpactN40.quiet_ring(b.row.id)):  # n40
 		_ring(ci, b, px, float(age) / b.row.ring_ticks)
 	if age < b.row.lines_ticks:
 		_lines(ci, b, px, float(age) / b.row.lines_ticks)

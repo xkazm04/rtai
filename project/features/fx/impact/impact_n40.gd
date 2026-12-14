@@ -31,14 +31,17 @@ static func parry_ring(perfect: bool) -> bool:
 	return not (perfect and on())
 
 
-## The answer takes the beat over (n40 still-weak from n39 r4): when an answer lands, a boss perfect
-## parry's flare still burning (9 ticks) stops, so the answer's flare is the one star on screen
-## instead of two stacked over Rivet's knees. Its sparks, focus lines and the held frame stay.
-## Returns `b` (the new burst) for the caller to keep.
+## The answer takes the beat over (n40 still-weak from n39 r4): when an answer lands after a boss
+## perfect parry, the perfect flare still burning (9 ticks) stops, so the answer's flare is the one
+## star on screen instead of two stacked over Rivet's knees; and the answer draws no ring (its cream
+## ring at his feet with the soul's teal stroke through it read as a dial). Sparks, focus lines and
+## the held frame stay. A street answer is untouched. Returns `b` for the caller to keep.
 static func over(bursts: Array[ClashBurst], b: ClashBurst) -> ClashBurst:
 	if b.row.id != &"answer" or not on():
 		return b
 	for old: ClashBurst in bursts:
-		if old.row.id == &"perfect" and old.cut_tick < 0:
-			old.cut_tick = b.tick
+		if old.row.id == &"perfect":
+			b.ring_cut = true
+			if old.cut_tick < 0:
+				old.cut_tick = b.tick
 	return b
