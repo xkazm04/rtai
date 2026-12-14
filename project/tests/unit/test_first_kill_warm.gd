@@ -82,3 +82,15 @@ func test_the_street_robots_card_sheets_are_listed() -> void:
 	var got: PackedStringArray = FirstKillWarm.paths("p70")
 	for kind: StringName in NewFoes.KINDS:
 		assert_has(got, NewFoeCard.ART % kind, "loaded on the frame a %s first arrives" % kind)
+
+
+func test_the_warm_is_on_by_default_and_follows_warm_kills() -> void:
+	ImpactN40.mode = &""
+	LaunchArgs.parse([])
+	assert_true(ImpactN40.warm(), "d40: the game's own fights warm their kills with no flag")
+	assert_false(ImpactN40.on(), "the pass's look changes stay behind --impact-n40")
+	LaunchArgs.parse(["--warm-kills=off"])
+	assert_false(ImpactN40.warm(), "--warm-kills=off: no kill warm at all")
+	LaunchArgs.parse(["--impact-n40=off"])
+	assert_false(ImpactN40.warm(), "an explicit --impact-n40=off is main's before")
+	LaunchArgs.parse()

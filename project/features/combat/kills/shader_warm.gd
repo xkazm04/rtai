@@ -4,7 +4,8 @@ extends CanvasLayer
 ## fight's attach, so the GPU builds their pipelines behind the load instead of on the frame of the
 ## first robot hit or the first death (a lone 26-29 ms "pipeline" frame at the prologue's first kill
 ## was what was left once the strips and sounds loaded on a worker). One 4 px square per shader in
-## the top-left corner at 1 % alpha, under everything; freed after FRAMES. `--impact-n40` only.
+## the top-left corner at 1 % alpha, under everything; freed after FRAMES. On by default since
+## d40 (ImpactN40.warm).
 
 const SHADERS: PackedStringArray = [
 	"res://features/combat/react/plate_recoil.gdshader",
@@ -22,7 +23,7 @@ var _left: int = FRAMES
 ## Adds the warm under `parent` (a node in the tree); null with the pass off, or headless (nothing
 ## draws there, and the dummy renderer's shader compiler complains about these shaders).
 static func attach(parent: Node) -> ShaderWarm:
-	if not ImpactN40.on() or parent == null or DisplayServer.get_name() == "headless":
+	if not ImpactN40.warm() or parent == null or DisplayServer.get_name() == "headless":
 		return null
 	return build(parent, SHADERS)
 

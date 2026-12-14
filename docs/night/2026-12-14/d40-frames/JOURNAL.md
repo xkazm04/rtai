@@ -1,0 +1,45 @@
+# d40 frames: journal
+
+Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-frames`, from main `b347063fa`).
+
+## Design note
+
+- On main the game's own fights never warmed their kills: the n40 warm (FirstKillWarm, ShaderWarm, the baked
+  outlines, the kill rows parse) sat behind `--impact-n40` (off). Measured on main, windowed: the prologue's first
+  kills drop 3 frames (26-47 ms, two runs alike), quest 1 at Dock 9 13 frames over 25 ms (25-44 ms).
+- The play-pass's stutter-by-node (n40 tooling) names the rest, night on or off: `arena_robot_rigs.gd` 42-55 ms as
+  a robot wave arrives (a rig and card built on the spawn frame), `draw: fx_ground.gd` 26-40 ms (the ground FX's
+  first dropped gun reading a kill strip back from the GPU for its outline: the baked table fixes the ones it
+  holds, but only with `--impact-n40`), `character_rigs.gd` 16-30 ms, the King's opening.
+- Chosen, in order: (1) the warm parts on by default through one gate (`ImpactN40.warm()`, following
+  `--warm-kills`), the look cuts stay flagged; (2) the robot rig and card built ahead / pooled, after a probe
+  names the cost; (3) what the ground FX still redraws on a kill once the outlines are baked; (4) the King.
+- Every change here is timing only: headless (scenarios) runs none of it, so no digest may move.
+
+## Cycle 1 (09:07-): the kill warm on by default
+
+- Read: VERDICT (impact call 1, shared call 3), n40 impact and tooling REPORTs, the play-pass's
+  stutter-by-node addendum (`gtai-masters/n40/tooling/02_gauntlet_stutter_by_node.txt`).
+- The n40 warm parts all asked `ImpactN40.on()` (`--impact-n40`, default off): `FirstKillWarm.mount`
+  (the hook that gives quest 1, the prologue and free roam a FightWarm), `FirstKillWarm.ask` (the cold
+  files), the kill rows parse, `ShaderWarm`, and `KillOutlines.baked` (the dropped gun's outline without
+  a GPU read). Built `ImpactN40.warm()`: follows `--warm-kills` (on by default since n39), tests set
+  `mode`. The look changes (the boss perfect beat's rings, the answer's star) stay behind `--impact-n40`.
+- Before arm = `--impact-n40=off` (main's b347063fa exactly: impact off, `--warm-kills` on); after = no flag.
+- **Prologue** (`boot/prologue/prologue.tscn -- --bot --seed=1`, windowed, `--fixed-fps 60`, 3600 frames,
+  `--hitch-log`), frames over 25 ms after frame 120, run 1: off 3 (2190 27 ms, 2208 47 ms, 2451 30 ms: the
+  game's first kills, all "script") -> on 0 at the kills ("kill warm mounted" in the log); the on run had one
+  346 ms "game" frame at 849 (plus its present at 848), before any fight: machine noise or a load? run 2 decides.
+- Prologue run 2: off 3 again (2190 26, 2208 46, 2451 28 ms) -> on **0**. So run 1's 849 frame was the machine.
+- **Free roam** (`dev/n40_roam/roam_probe.tscn -- --roam-take=pin`, 2400 frames, windowed, after frame 200):
+  off 0 (as n40 impact found: the pin take's kills do not stutter on this machine).
+- **Quest 1** (`dev/bench/quest1_frames.gd --from=13600`: Dock 9's fight, 1200 one-tick frames, windowed,
+  vsync off): off 15 frames over 25 ms (two at the start, then 579-736 at 25-44 ms: Dock 9's kills).
+- Free roam on: 0 (so 0 -> 0: no gain to claim, no harm).
+- Quest 1 on: frames over 25 ms from frame 30: off **13** (430 ms summed; Dock 9 579-736 at 25-44 ms) -> on **2**
+  (584 32 ms, 678 33 ms; 65 ms summed); p99 27.5 -> 13.5 ms, max 54 -> 33 ms. One run an arm (the machine was
+  at 50-100 % CPU from the other lanes; the prologue's two runs an arm agreed to the frame).
+- No digest can move: every path is a load's timing (worker requests, a table parsed earlier, a 1 %-alpha
+  4 px square under everything for 3 frames, the same outline polygons from the baked table). The scenarios
+  run headless, where none of it runs (TextureThreads and ShaderWarm are off headless).
+- Unit: the warm suites 40 / 40 (new test: on by default, `--warm-kills=off` and `--impact-n40=off` turn it off).
