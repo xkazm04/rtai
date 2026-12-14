@@ -5,6 +5,7 @@ extends "res://dev/gauntlet/gauntlet.gd"
 
 const Tally = preload("res://dev/n39_squad/gauge_tally.gd")
 const Turtle = preload("res://dev/n39_squad/turtle_pilot.gd")
+const Behind = preload("res://dev/n40_squad/gauge_behind.gd")
 const Flight = preload("res://dev/n39_squad/gauge_flight.gd")
 const OUT_FLAG: String = "--gauge-out"
 const TURTLE_FLAG: String = "--turtle"
@@ -14,6 +15,7 @@ const TIMING_FLAG: String = "--gauge-timing"
 
 var _out_path: String = ""
 var _tally: Tally = Tally.new()
+var _behind: Behind = Behind.new()
 var _stood: Tally = Tally.new()
 var _flight: Flight = Flight.new()  # round 4: rounds that cross a mate in flight, per weapon
 var _turtle: bool = false
@@ -58,6 +60,7 @@ func _run_headless() -> void:
 			_trace_line(session.stage.arena)
 		if pilot is Turtle and (pilot as Turtle).turtling:
 			_stood.observe(session.stage)
+			_behind.observe(session.stage.arena)
 		if pilot != null and (session.stage.arena as GauntletCombat).report_bot_freeze():
 			break
 	_write_gauge()
@@ -96,6 +99,7 @@ func _write_gauge() -> void:
 	out["flight"] = _flight.to_dict()
 	if _turtle:
 		out["turtle"] = _stood.to_dict()
+		out["turtle_behind"] = _behind.to_dict()
 	out["waves"] = run.wave
 	out["tick"] = session.tick()
 	if file == null or not file.store_string(JSON.stringify(out, "  ", true) + "\n"):

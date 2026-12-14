@@ -5,11 +5,13 @@ extends RefCounted
 ##   SquadCars    the parked street cars are cover: men take a car, fire over the bonnet
 ##                (SquadBonnet) and keep the car between them and Rivet.
 ##   SquadTurtle  a Rivet who stands behind his guard: two men at a time run round to his back.
+##   SquadRocketHold the rocket trooper keeps aiming while a mate is in the rocket's flight.
 
 const FLAG: String = "--squad-n40"
 
 var cars: SquadCars = SquadCars.new()
 var turtle: SquadTurtle = SquadTurtle.new()
+var rocket: SquadRocketHold = SquadRocketHold.new()
 
 
 static func shipped() -> SquadN40:
@@ -46,6 +48,23 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap, squad: Vector2) -
 	return cars.order(mind, pit, map)
 
 
+## True while the rocket trooper `e`'s launch waits for a mate to clear its flight (the tell is
+## kept a tick), or when the wait ran out and the launch is called off (no round, the token goes).
+## False with n40 off: the launch as before.
+static func holds_rocket(e: EnemyAgent, h: Fighter, pit: EnemyPit, target: Vector2) -> bool:
+	if pit.tactics == null or pit.tactics.n40 == null:
+		return false
+	var hold: SquadRocketHold = pit.tactics.n40.rocket
+	if hold.waits(e, pit, target):
+		h.tell_left = 1
+		return true
+	if not hold.spent(e):
+		return false
+	e.token = false
+	e.enter(EnemyAgent.State.ENGAGE)
+	return true
+
+
 ## What n40 did in this run, for the gauge and a report.
 func counts() -> Dictionary:
 	return {
@@ -55,4 +74,6 @@ func counts() -> Dictionary:
 		"car_turns": cars.turned,
 		"turtle_runs": turtle.sent,
 		"turtle_arrived": turtle.arrived,
+		"rocket_holds": rocket.holds,
+		"rocket_dropped": rocket.dropped,
 	}

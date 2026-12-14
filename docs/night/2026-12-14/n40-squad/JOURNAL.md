@@ -66,3 +66,27 @@ runner): the back is now fixed when he is sent; a back 9 m out across the street
 goal is pulled into the street; runs of 5 s were too short for a half circle: 8 s, arc cut in to 9-11 m.
 Seed 39 turtle gauge (4 waves): foes on both sides while he stands 9 / 14 / 19 m 0.522 / 0.729 / 0.920
 -> 0.615 / 0.737 / 0.949 (first look; three seeds A/B next).
+
+Turtle A/B, 3 seeds (39, 7, 2026) x 4 waves, `--turtle=stand --rivet-floor=30`, `--n40=on` with
+`--squad-n40=off` (n39) against on (cars + turtle runs together; the runs part at wave 1):
+- foes on both sides while he stands, 9 / 14 / 19 m: 0.444 / 0.713 / 0.894 -> 0.510 / 0.682 / 0.890;
+- new column (`dev/n40_squad/gauge_behind.gd`): of the armed foes within 14 m that see him, the share
+  outside his guard's 120 degree arc: 0.562 -> 0.602; turtle ticks with anyone behind: 0.769 -> 0.761;
+- runs sent 117, arrived 5 (the pilot turns to the nearest man every 0.4 s, and a runner on his arc
+  is often the nearest: he turns to the runner, the knot is then behind him).
+Per seed it swings both ways (seed 39 behind 0.620 -> 0.577, seed 7 0.561 -> 0.646). Modest and
+inside the scatter of diverging runs. The film decides (below).
+
+Film (seed 39, wave 1, `--turtle=stand`, the same 18 s from tick 330, n39 | n40):
+`gtai-masters/n40/squad/02_turtle_before_after_s39.mp4`, still `02_turtle_before_after_13s.png`. Before:
+at 14 s three men west of him, a knot of eight east at the barricade. After: at 14 s three or four west
+behind the barrels and the sedan, one close north-west, the east knot five. A visible split, not a
+circle; he loses health faster while he stands (45 against 55 at 14 s). Kept.
+
+## Cycle 3 (02:05-): the rocket waits for a mate to clear its flight (SquadRocketHold)
+
+n39's next item: rockets crossed a living mate in flight 43 % of the time. Cause (verified): the lane is
+checked only when the windup starts (`FoeRocket.step`), the windup is long and the rocket slow; nothing
+checks at the launch. Now at the end of the windup the trooper keeps aiming one tick at a time while a
+mate is on the ray or walks into it before the rocket passes (`SquadLanes.on_ray`, the turret's lead);
+after 0.75 s he lowers the launcher (no round) and the token goes. One hook line in `foe_rocket.gd`.

@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "04",
+  "purpose": "n40 squad: read-only gauge pieces for the n39 squad gauge (who stands behind a turtle's guard).",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "res://dev/n39_squad/squad_gauge.gd"
+  ]
+}
