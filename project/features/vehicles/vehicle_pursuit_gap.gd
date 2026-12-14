@@ -1,0 +1,40 @@
+class_name VehiclePursuitGap
+extends RefCounted
+## d40 (sim, under CarsN40.on()): a hunting cruiser does not drive into the back of another. With
+## the side-street flank the pack runs two cruisers on his line more often, and cruiser-on-cruiser
+## losses rose from 4 to 25 hp a chase (ten bot chases each): the one behind closed at 5-9 m/s on
+## the one ahead (braking for a corner, or crashed) and the avoid swerved instead of braking. Here,
+## with another hunting cruiser ahead in its lane and nearer than Rivet, it keeps GAP_M plus HEAD_S
+## of its speed as headway while it closes: inside that, no throttle; inside half of it, full brake.
+## Sums and products only: a replay reproduces it.
+
+const LANE_M: float = 2.4
+const GAP_M: float = 7.0
+const HEAD_S: float = 0.7
+const LOOK_M: float = 40.0
+
+
+## `throttle` for cruiser `b`, capped by the cruiser ahead of it (unchanged without the flag).
+static func ease(b: VehicleBody, pu: VehiclePursuit, svc: VehicleService, throttle: float) -> float:
+	if not CarsN40.on():
+		return throttle
+	var vf: float = b.vel.dot(b.head)
+	var right: Vector2 = Vector2(-b.head.y, b.head.x)
+	var him: float = INF if svc.driving == null else (svc.driving.pos - b.pos).dot(b.head)
+	var out: float = throttle
+	for id: int in pu.cars:
+		var o: VehicleBody = VehiclePursuit.body(svc, id) if id != b.id else null
+		if o == null:
+			continue
+		var rel: Vector2 = o.pos - b.pos
+		var a: float = rel.dot(b.head)
+		if a <= 0.0 or a > minf(LOOK_M, him) or absf(rel.dot(right)) > LANE_M:
+			continue
+		if vf - o.vel.dot(b.head) <= 0.0:
+			continue  # it is not closing
+		var want: float = GAP_M + vf * HEAD_S
+		if a < want * 0.5:
+			out = -1.0
+		elif a < want:
+			out = minf(out, 0.0)
+	return out

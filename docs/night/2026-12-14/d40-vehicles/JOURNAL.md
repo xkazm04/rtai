@@ -115,3 +115,38 @@ timeout) traced on seed 5 with the squad gauge's trace: Rivet held at the block'
 (x 127) by `GauntletStreet.forward_limit` while the last foe ('ro', ranged) stood 8-13 m past it,
 and the Dent bot has only the claw. A melee-only bot artefact with a squad/gauntlet cause; noted
 for the owner, not touched (shared code, not this lane's).
+
+## Cycle 4 (10:50-): the box on fresh seeds, then cruiser into cruiser
+
+Fresh seeds 6-10 (not built on), r2 code: the box held in 2 of 5 again (0.1 s, 1.2 s). All ten
+seeds, wanted 3, escape driver:
+
+| per chase (10 chases) | off (n40 trail spawn) | head-in (r2) |
+|---|---|---|
+| box held | 0.00 s, 0 of 10 | 0.48 s, 4 of 10 |
+| pressure | 0.35 | 0.36 |
+| his hp to cruisers | 57.7 | 43.5 |
+| cruisers' own losses | 32.7 | 70.8 |
+| of it into another cruiser | 4.1 | 25.3 |
+| into walls / traffic | 8.8 / 15.8 | 18.1 / 23.3 |
+
+The single biggest rise is cruiser into cruiser: seed 10 at 49 s, two cruisers 75 m behind him on
+the trail, the one behind at 27 m/s ran into the one ahead braking at 18 (the avoid swerved, both
+spun). With the head-in the pack is two cruisers on one line more often. Next: `VehiclePursuitGap`
+(a cruiser keeps 7 m + 0.7 s of headway behind another hunting cruiser in its lane and nearer
+than Rivet: lift inside it, brake inside half). Wanted-2 A/B was stopped half-way (its later runs
+would have loaded the new rule mid-batch); it reruns on the final code.
+
+Gap rule, the same ten seeds:
+
+| per chase (10 chases) | head-in | head-in + gap (kept) |
+|---|---|---|
+| box held | 0.48 s, 4 of 10 | 0.48 s, 4 of 10 |
+| pressure | 0.36 | 0.34 |
+| his hp to cruisers | 43.5 | 41.1 |
+| cruisers' own losses | 70.8 | 60.3 |
+| of it into another cruiser | 25.3 | 12.4 |
+| into walls / traffic | 18.1 / 23.3 | 22.3 / 20.9 |
+
+Cruiser into cruiser halves; the box and the pressure hold. Walls move by about one hit a chase
+either way (scatter). Kept.

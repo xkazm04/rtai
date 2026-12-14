@@ -97,6 +97,7 @@ func stick(
 	var since_pit: int = tick - _pit_until.get(b.id, -PIT_EASE)
 	if tick < _backoff.get(b.id, 0) and (p.speed() >= PIN_MPS or since_pit < PIT_EASE):
 		throttle = minf(throttle, -0.3)
+	throttle = VehiclePursuitGap.ease(b, pu, svc, throttle)  # d40: not into another cruiser
 	var around: Vector2 = VehiclePursuitAvoid.around(b, svc, Vector2(steer, throttle))
 	steer = around.x
 	throttle = around.y
