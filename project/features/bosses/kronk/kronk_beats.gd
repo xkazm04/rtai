@@ -8,6 +8,10 @@ extends RefCounted
 ## How heavy each impact is, in footfalls (KronkSteps' mark and KronkWeight's kick scale by it).
 const SLAM: float = 2.6
 const STOMP: float = 3.0
+## n40 (--bossart-n40): his legs stamp into the wide straddle as a slam's aim locks: a footfall
+## this heavy under each foot, this far either side of him (m).
+const PLANT: float = 1.5
+const PLANT_M: float = 1.3
 
 var steps: KronkSteps = null
 var sound: KronkSound = null
@@ -24,6 +28,8 @@ var _jams: int = 0
 var _blow: int = -1
 ## The tell whose hitch was heard (its start tick), so it clanks once.
 var _hitched: int = -1
+var _planted: int = -1
+var _at: Vector3 = Vector3(0.0, 0.0, -1.0)
 
 
 func watch(f: BossFight, moves: KronkMoves) -> void:
@@ -36,6 +42,7 @@ func watch(f: BossFight, moves: KronkMoves) -> void:
 	if moves == null:
 		return
 	_hitch(f, now)
+	_plant(f, now)
 	if moves.stride.landed_tick > _landed:  # the lurch comes down on both feet
 		_landed = moves.stride.landed_tick
 		var heavy: float = STOMP if moves.stride.quake_r > 0.0 else KronkSteps.HEAVY
@@ -64,6 +71,24 @@ func _hitch(f: BossFight, now: int) -> void:
 	_hitched = start
 	var m: Vector3 = KronkPoses.magnet(f)
 	_cue(KronkSound.HITCH, Vector2(m.x, m.y), now)
+
+
+## The legs go wide for a locked tell (KronkLegPose) while he stands: both feet stamp down once.
+func _plant(f: BossFight, now: int) -> void:
+	var mps: float = 0.0
+	var dt: float = SimClock.TICK_DT * float(now - int(_at.z))
+	if _at.z >= 0.0 and dt > 0.0:
+		mps = f.body.pos.distance_to(Vector2(_at.x, _at.y)) / dt
+	_at = Vector3(f.body.pos.x, f.body.pos.y, float(now))
+	var start: int = now - f.t
+	var wide: bool = KronkLegPose.of(f, null, mps) == KronkLegPose.WIDE
+	if f.state != BossFight.State.WINDUP or not wide or _planted == start:
+		return
+	_planted = start
+	var side: Vector2 = Vector2(-f.body.facing.y, f.body.facing.x) * PLANT_M
+	if steps != null:
+		steps.add(f.body.pos - side, now, PLANT)
+	_thud(f, f.body.pos + side, PLANT, KronkSound.STEP)
 
 
 ## One footfall of the walk at `at`.

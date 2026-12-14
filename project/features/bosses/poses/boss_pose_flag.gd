@@ -16,4 +16,7 @@ static func on() -> bool:
 		return forced == 1
 	if LaunchArgs.on(FLAG):
 		return true
+	var off: bool = LaunchArgs.value(FLAG) == "off" or LaunchArgs.value(UMBRELLA) == "off"
+	if BossArtN40.on() and not off:
+		return true  # n40: the n40 looks build on these rows (an explicit off still wins)
 	return LaunchArgs.on(UMBRELLA) and LaunchArgs.value(FLAG) != "off"

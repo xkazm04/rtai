@@ -1,9 +1,8 @@
 class_name KingBodyView
 extends BossView
-## King from straight above (boss_king.jpg's 90-degree panel): phase 1 the gilded throne-car (a
-## black stretch body, the hood cannon forward, the throne mid-car, King under a vermilion cape);
-## phases 2-3 King on foot. King and the gang are cutout rigs (KingRigs, a child, over the car
-## and the cape); `--boss-shapes` keeps the first-pass drawn shapes. The car, cape and coins: here.
+## King from above: phase 1 the gilded throne-car (a black stretch body, the hood cannon forward,
+## the throne mid-car, King under a vermilion cape); phases 2-3 on foot. King and the gang are
+## cutout rigs (KingRigs, a child); `--boss-shapes` keeps the first drawn shapes. Car, cape, coins.
 
 const GOLD: Color = Color("#D9A933")
 const GOLD_DARK: Color = Color("#8A6418")
@@ -33,6 +32,7 @@ func _process(_delta: float) -> void:
 	if fight == null:
 		return
 	BossHurt.note(fight, stance)  # n39 r2: his pose card has the fight alone
+	KingWarm.step(roundi(ViewMode.shared().art_pitch()))  # n40: his art loads on threads
 	if _rigs == null and not OS.get_cmdline_user_args().has("--boss-shapes"):
 		_rigs = KingRigs.new()
 		add_child(_rigs)
