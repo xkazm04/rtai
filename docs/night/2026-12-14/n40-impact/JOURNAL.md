@@ -147,3 +147,23 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   load, 2194 one 29 ms pipeline left). The first kills of the game (frames 2190-2208, 2451) no longer
   drop frames, except one.
 - Tests: related suites 34/34 (fight warm, prologue game, quest 1 campaign / kill feed).
+
+## Cycle 7 (02:45-03:00): one hook for every shipped fight
+
+- Moved the mount from `Quest1Game._casts` and `PrologueGame._open_view` into `CollectCallView._ready`
+  (one line, `FirstKillWarm.mount(self, _stage.arena)`): quest 1, the prologue (`PrologueView` extends
+  it) and the roam lane's free-roam fight (`RoamWorld.add_view` binds a CollectCallView) all draw
+  through that view, so the roam fight gets the warm on merge with no edit to the roam lane's files.
+  Net shared edits: `collect_call_view.gd` +1, `quest1_game.gd` and `prologue_game.gd` back to main.
+- Re-measured through the new hook: prologue bot, frames over 25 ms after the load 7 -> 0 (only the two
+  load frames 81, 97 remain), its fight's strip and sound loads all on the worker; quest 1 clip
+  main-thread loads after "started" 45 -> 29.
+- Also seen on the robot-mob take (`dev/n39_impact/street_take`, 48 px/m): a violet eight-point star
+  outline round the shield robot and a translucent vermilion lane painted on the floor ahead of an
+  attacker. Neither is mine (squad / foes / hud); violet is outside the colour law and a floor lane is
+  what the combat doctrine says no to. Named in the report for the director.
+- The view's own unit tests bind no stage (`test_story_forms`, `test_story_voice`: 5 red in the
+  `--changed` run, `_stage.arena` on null). The hook now passes `_stage` and `FirstKillWarm.mount`
+  reads its `arena` only when there is one (an unsafe Variant cast was a parse error: fixed with a
+  typed Object read). Related suites 33/33; the prologue re-run: the same loads on the worker, frames
+  over 25 ms after the load: one (2194, 26 ms pipeline).

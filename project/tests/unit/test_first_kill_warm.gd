@@ -55,4 +55,12 @@ func test_quest_mount_without_an_arena_adds_nothing() -> void:
 	var host: Node = Node.new()
 	add_child_autofree(host)
 	FirstKillWarm.mount(host)
-	assert_eq(host.get_child_count(), 0, "no session.stage.arena: FightWarm declines")
+	assert_eq(host.get_child_count(), 0, "no stage: nothing mounted")
+
+
+func test_a_stage_without_an_arena_mounts_nothing() -> void:
+	ImpactN40.mode = &"on"
+	var host: Node = Node.new()
+	add_child_autofree(host)
+	FirstKillWarm.mount(host, RefCounted.new())
+	assert_eq(host.get_child_count(), 0, "the view's tests bind no stage")

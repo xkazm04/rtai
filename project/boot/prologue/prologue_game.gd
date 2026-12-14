@@ -145,7 +145,6 @@ func _open_view(plan: PrologueYard) -> void:
 	@warning_ignore("return_value_discarded")
 	rigs.attach(stage, view, world.context())
 	CombatOverlays.mount(view, stage, rigs)  # area 06 UX-05: bars, numbers, hit reaction
-	FirstKillWarm.mount(self, stage.arena)  # n40 impact: the yard's kills find their files loaded
 	var cards: ArenaWaveCards = ArenaWaveCards.attach(rigs.rigs, stage.arena.hostiles)
 	var props: PrologueProps = PrologueProps.new()
 	props.patrol = encounter.patrol

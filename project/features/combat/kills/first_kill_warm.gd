@@ -33,10 +33,15 @@ static func paths(art: String) -> PackedStringArray:
 
 ## The shipped modes get the fight entries' warm: FightWarm was mounted only by dev entries
 ## (FightFrames: the gauntlet, the arena, survival, the range), so the game's own fights decoded
-## every kill strip and sound on the kill's frame. Quest 1 passes its node (it keeps
-## `session.stage.arena`); the prologue passes its arena.
-static func mount(parent: Node, arena: CombatArena = null) -> void:
-	if ImpactN40.on():
+## every kill strip and sound on the kill's frame. CollectCallView (quest 1, the prologue's view,
+## the free-roam fight's view) mounts it with its stage (an object with `arena`); no stage or no
+## arena yet (the view's own tests) mounts nothing.
+static func mount(parent: Node, stage: Object = null) -> void:
+	if not ImpactN40.on() or stage == null:
+		return
+	var got: Object = stage.get("arena") if "arena" in stage else null
+	var arena: CombatArena = got as CombatArena
+	if arena != null:
 		FightWarm.attach(parent, arena)
 
 
