@@ -4,6 +4,7 @@ extends ArenaFloorView
 ## the floor between view-mode changes. The camera and actors use the same metre coordinates.
 
 var street: GauntletStreet
+var blocks: GauntletFloorBlocks = GauntletFloorBlocks.new()
 var _previous_solid: Callable
 
 
@@ -34,10 +35,4 @@ func _ground(ci: CanvasItem, arena: ArenaStage) -> void:
 		ci.draw_set_transform(Vector2.ZERO)
 	# _install appends the west gate after all retained station props.
 	ArenaFloorStatic.barrier(ci, GauntletFrontage.px(arena.walls.boxes[-1]))
-	for block: GauntletSegment in street.window:
-		GauntletFrontage.draw(ci, block)
-		GauntletLandmarks.ground(ci, block)
-	for block: GauntletSegment in street.window:
-		GauntletPropShadows.draw(ci, block)  # n39 gfx: hatched cover shadows under --look-n39
-	for block: GauntletSegment in street.window:
-		GauntletLandmarks.furniture(ci, block)
+	blocks.sync(ci as Node2D, street.window, arena)  # d40: each block's paint held, drawn once

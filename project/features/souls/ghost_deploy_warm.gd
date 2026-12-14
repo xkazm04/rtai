@@ -12,6 +12,14 @@ var body: GhostDeployBody
 var _frame: int = 0
 
 
+## d40 frames: the rig cache and this warm run by default with the kill warm (ImpactN40.warm:
+## load and build timing only); an explicit `--souls-n40=off` or a forced SoulsN40 is the before.
+static func on() -> bool:
+	if SoulsN40.forced >= 0 or LaunchArgs.has(SoulsN40.FLAG):
+		return SoulsN40.on()
+	return SoulsN40.on() or ImpactN40.warm()
+
+
 func _ready() -> void:
 	process_priority = host.process_priority + 1  # after the view, which puts an idle body away
 

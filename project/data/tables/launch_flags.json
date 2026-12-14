@@ -2138,7 +2138,7 @@
       "flag": "--impact-n40",
       "kind": "experiment",
       "lane": "n40-impact",
-      "note": "n40 impact: hits and deaths (features/combat/kills, features/fx/impact): a dropped gun is laid beside a settled body from a baked outline table (data/generated/kill_outlines.json) instead of reading the kill strip back from the GPU on the frame of a kill; also on under --n40=on (--impact-n40=off wins); off = as on a12aa6fcd. View only: nothing here is read by the sim",
+      "note": "n40 impact: hits and deaths (features/combat/kills, features/fx/impact): a dropped gun is laid beside a settled body from a baked outline table (data/generated/kill_outlines.json) instead of reading the kill strip back from the GPU on the frame of a kill; also on under --n40=on (--impact-n40=off wins); off = as on a12aa6fcd. View only: nothing here is read by the sim. d40 (2026-12-14 DECISION d40 frames): its warm-ups (FirstKillWarm in quest 1, the prologue and free roam, ShaderWarm, the kill rows parse, the baked outlines) are on by default under --warm-kills; an explicit --impact-n40=off is their before",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",

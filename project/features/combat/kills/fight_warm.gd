@@ -61,12 +61,11 @@ static func attach(parent: Node, given: CombatArena = null) -> void:  # n40: an 
 	for row: Dictionary in _table(ENEMIES).get("archetypes", []):
 		var kind: StringName = StringName(str(row.get("id", "")))
 		w._lists[kind] = paths(kind, w.view_art)
-	var got: Object = parent.get("waves")
-	w.waves = got
+	w.waves = parent.get("waves")
 	w._intel = intel_script()
 	parent.add_child(w)
-	for file: String in RIVET:
-		StreetStrips.prefetch(StreetWalkerCards.DIR + w.view_art + "/" + file)
+	for path: String in WarmArts.rivet_paths(RIVET):  # d40: and at the boss pitch's art
+		StreetStrips.prefetch(path)
 	FirstKillWarm.attach(w)  # n40 impact: outlines parsed, cold files asked, shaders built
 
 
@@ -87,6 +86,7 @@ func _process(_delta: float) -> void:
 
 func _warm(kind: StringName) -> void:
 	_warmed[kind] = true
+	RobotRigSpares.want(kind)  # d40: a robot kind's rig is built before it arrives
 	for path: String in _lists[kind] if _lists.has(kind) else paths(kind, view_art):
 		StreetStrips.prefetch(path)
 

@@ -17,6 +17,21 @@ static func on() -> bool:
 	return LaunchArgs.on(UMBRELLA)
 
 
+## The pass's warm-ups (d40, owner verdict 2026-12-14: on by default in every fight, the game's
+## own included): the kill warm mounted by quest 1, the prologue and free roam, the cold files
+## asked of a worker, the kill rows parsed and the shaders drawn at the attach, the dropped gun's
+## outline from the baked table. Only WHEN a file loads or a pipeline builds moves, never a
+## pixel or a tick.
+## Follows `--warm-kills` (on by default); an explicit `--impact-n40=off` is the before
+## (main's b347063fa), `--warm-kills=off` turns every kill warm off; tests set `mode`.
+static func warm() -> bool:
+	if mode != &"":
+		return mode == &"on"
+	if LaunchArgs.has(FLAG) and LaunchArgs.value(FLAG) == "off":
+		return false
+	return FightWarm.enabled()
+
+
 ## The King's perfect-parry beat, decluttered (n40 brief item 2): one flare (ClashArt's flare and
 ## sparks), one deflect (Rivet's own blade sweep), one star (BossParryFlash's) and one teal ring
 ## (the soul's chain round the boss). The two white rings that also left the contact go: the
