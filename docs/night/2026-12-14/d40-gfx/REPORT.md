@@ -24,6 +24,7 @@ morning (governor cpu 15-100 %), so single p99 numbers swing; I give every run.
 | `500e69b72` + `efaa6967f` | The boss arena keeps the n39 look: a floor's pen shadows go out in two draw calls (arena and gauntlet), and the place rule of `eb70d5be2` is removed again. `efaa6967f` fixes a parse error `500e69b72` shipped with (see "Slips"). |
 | `7929142b0` | At dusk a lamp post lights the kerb under its head instead of a grey disc floating in the road. |
 | `a69988899` | (tooling) `tools/perf/ab.mjs` takes the machine-wide bench lock (`run_ledger.mjs`) instead of waiting 10 minutes on a lock in a deleted folder. |
+| `409649627` | (tooling) `ab.mjs` presets `kronk`, `krump`, `servo`, `torque`, `gdusk` (the gauntlet at the n39 dusk). |
 | journal / report | the `d40(gfx): journal ...` and `report ...` commits |
 
 **Reverted / superseded:** the arena place rule (`LookN39.set_place_off`, `ArenaLookPlace`, its test, the
@@ -86,7 +87,7 @@ more than 24, all on the King's moving car; the gauntlet dusk frame 6 s in: 0 px
 | file | lines | why |
 |---|---|---|
 | `features/gauntlet/gauntlet_prop_shadows.gd` | ~12 | collects a block's boxes and calls `PropShadowInk.sweep_all` once (was one `sweep` per box) |
-| `tools/perf/ab.mjs` | ~12 | the run ledger's bench lock |
+| `tools/perf/ab.mjs` | ~30 | the run ledger's bench lock; the arena and dusk presets |
 | `dev/arena/arena_game.gd` | 0 net | a hook added in `eb70d5be2`, removed again in `500e69b72` (the file is main's) |
 
 All else is in my row: `core/render/prop_shadow_ink.gd` (`inked`, `batch`, `sweep_all`, `corners_of`; `sweep`
