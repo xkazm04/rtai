@@ -17,7 +17,8 @@ var _written: bool = false
 static func attach(parent: Node, args: ArenaArgs) -> void:
 	if not args.has("--play-watch"):
 		return
-	var session: ArenaSession = parent.get("session") as ArenaSession
+	var held: Object = parent.get("session")
+	var session: ArenaSession = held as ArenaSession
 	if session == null or session.stage == null:
 		Log.warn("play_watch", "no arena session on %s: nothing watched" % parent.name)
 		return

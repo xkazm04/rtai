@@ -6,7 +6,9 @@
 //     (`--play-watch`, dev/play_watch: the arena, the gauntlet and survival; other entries have no watch);
 //   - error lines (their lane by git blame, else the case's), frames over 25 ms after the warm-up (the hitch log).
 //   node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>]
-//     [--report=<file.md>] [--out=<dir>] [--list]
+//     [--cases=<file.json>] [--report=<file.md>] [--out=<dir>] [--list]
+// --cases adds scenes the table does not know (a lane's new showcase tonight): [{id, entry, flags[], title?}], played
+// with the night on beside the soak's cases (or alone with --only).
 // --night=<name> plays what the night's merge would produce now (smoke.mjs mergedTree: every lane's committed
 // head merged onto int-<name> in a throwaway worktree, removed at the end). One Godot at a time, through the one
 // launcher (governor, run ledger, tree-kill timeout). Exit: 0 every run ended, 1 a run failed, 2 usage.
@@ -23,16 +25,18 @@ import { anomalies, line, report } from './play_pass_lib.mjs';
 import { blameSubject, mergedTree, runCase } from './smoke.mjs';
 import { forNight, ownerOf, plan } from './smoke_lib.mjs';
 
-const USAGE = 'usage: node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>] [--report=<file.md>] [--out=<dir>] [--list]';
-const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', frames: 'value', report: 'value', out: 'value', list: 'switch' };
+const USAGE = 'usage: node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>] [--cases=<file.json>] [--report=<file.md>] [--out=<dir>] [--list]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', frames: 'value', cases: 'value', report: 'value', out: 'value', list: 'switch' };
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const stamp = (d) => d.toISOString().replace(/[:.]/g, '-').slice(0, 19);
 
 /** The runs: the soak's cases (smoke.json `soak`), the night on, with the soak's swaps and a watch file each. */
-export function cases({ smoke, tree, only = null, outDir }) {
+export function cases({ smoke, tree, only = null, outDir, extra = [] }) {
   const { modes } = JSON.parse(readFileSync(here('../play/modes.json'), 'utf8'));
   const soak = smoke.soak;
-  return plan({ modes, cfg: smoke, eachValues: (each) => eachValues(tree, each), only: only ?? soak.only, arms: soak.arms })
+  const added = extra.map((e) => ({ arms: ['on'], flags: [], title: e.id, ...e }));
+  const cfg = { ...smoke, dev: [...(smoke.dev ?? []), ...added] };
+  return plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: only ?? [...soak.only, ...added.map((e) => e.id)], arms: soak.arms })
     .map((c) => {
       const watch = join(outDir, `${c.key.replace(/[:@+]/g, '_')}.watch.json`);
       return { ...c, watch, flags: [...c.flags.map((f) => soak.swap?.[f] ?? f), `--play-watch=${watch.replace(/\\/g, '/')}`] };
@@ -68,7 +72,9 @@ async function play({ flags, smoke, cfg, frames, tree, covers, out, err, runner,
   if (!existsSync(join(tree, 'project', 'project.godot'))) { err(`play-pass: no project at ${tree}\n${USAGE}`); return 2; }
   const t0 = now();
   const outDir = resolvePath(flags.out ?? join(tree, 'build', 'night', 'play-pass', stamp(t0)));
-  const list = cases({ smoke, tree, only: flags.only?.split(',').filter(Boolean) ?? null, outDir });
+  let extra = [];
+  try { extra = flags.cases ? JSON.parse(readFileSync(flags.cases, 'utf8')) : []; } catch (e) { err(`play-pass: --cases: ${e.message.split('\n')[0]}`); return 2; }
+  const list = cases({ smoke, tree, only: flags.only?.split(',').filter(Boolean) ?? null, outDir, extra });
   if (!list.length) { err(`play-pass: nothing matches --only=${flags.only}`); return 2; }
   if (flags.list) { for (const c of list) out(`${c.key.padEnd(28)} ${c.scene} -- ${c.flags.filter((f) => !f.startsWith('--play-watch')).join(' ')}`); out(`play-pass: ${list.length} run(s) planned, nothing launched`); return 0; }
   mkdirSync(outDir, { recursive: true });

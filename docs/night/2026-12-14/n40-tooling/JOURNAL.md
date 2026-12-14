@@ -64,3 +64,18 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   script), King's first 20 s, souls take from 60 s (one run each, loaded machine).
 - Fixed on the way: the machine's missing audio device (WASAPI, 12 of 12 runs with the screens asleep) is no
   longer the build's error line (`machineNote`); `--again` judges lines anew from the logs. Smoke tests 26.
+
+### Cycle 4 (01:20-01:45): a red I shipped, fixed; the play-pass played for real
+
+- **My cycle-2 commit broke the arena, the gauntlet and survival on this branch**: `play_watch.gd` cast a Variant
+  to `ArenaSession` ("unsafe", a parse error under warnings-as-errors), and `fight_frames.gd` depends on it. The
+  hook's lint does not parse GDScript in Godot and I had run only the rules' own test. Found by the first real
+  play-pass (3 of 3 runs SCRIPT ERROR). Fixed (`Object` then `as`), and `run_unit.mjs --changed` (it picked the
+  whole suite: the flag table moved): **7454 passed, 0 failed**. Rule for me tonight: `--changed` before every
+  commit that touches `project/`.
+- First real play-pass, gauntlet `--n40=on` 2400 frames: the watch saw 37.7 s of fight, 0 episodes, 56 frames
+  over 25 ms (worst 158 ms at tick 471, `game`). The watch writes; the table and the lane line read it.
+- `--cases=<json>` adds tonight's lane scenes (the table knows n39's). AGENTS.md command table: the play-pass row.
+- Tried and reverted: `night.test.mjs` from a copied template repo instead of 7 git calls a test: 43.4 s -> 43.7 s
+  (no gain). Profiled: the file spawns ~1300 git processes at 20-75 ms each, spread over every command (status,
+  merge, preview, rehearse); no hotspot a template or one memo removes.

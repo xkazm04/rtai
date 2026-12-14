@@ -911,6 +911,7 @@ node tools/night/smoke.mjs --quick --report=<file.md>       # the close's pair (
 node tools/night/play_pass.mjs --night=n40 --report=<file.md>    # what the merge would produce now (throwaway tree)
 node tools/night/play_pass.mjs --rev=int-n40 --only=gauntlet,arena:king --frames=1800 --report=<file.md>
 node tools/night/play_pass.mjs --list
+node tools/night/play_pass.mjs --night=n40 --cases=<lanes.json> --report=<file.md>   # + scenes the table does not know: [{id, entry, flags[]}]
 ```
 
 - Checks (`--play-watch=<json>`, `dev/play_watch`, carried wherever FightFrames is: the arena, the gauntlet,

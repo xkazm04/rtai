@@ -76,6 +76,11 @@ test('the CLI: plays each case windowed with a watch file, reads it, writes the 
   assert.ok(calls[0].args.includes('--waves=5'), 'the soak\'s swaps: the gauntlet plays on');
   assert.match(lines.at(-1), /^play-pass: DONE: 2 run\(s\), 0 failed; idle-in-reach 1/);
   assert.match(readFileSync(join(dir, 'pp.md'), 'utf8'), /- \*\*foes\*\*: gauntlet@on: a lobber stood idle/);
+  writeFileSync(join(dir, 'cases.json'), JSON.stringify([{ id: 'roam-take', entry: 'res://dev/arena/arena.tscn', flags: ['--bot=pit'] }]));
+  lines.length = 0;
+  assert.equal(await main(['--list', `--cases=${join(dir, 'cases.json')}`], say), 0);
+  assert.ok(lines.some((l) => /^roam-take@on\s+res:\/\/dev\/arena\/arena\.tscn -- --bot=pit --n40=on$/.test(l)), 'a lane\'s scene from --cases, the night on');
+  assert.equal(await main(['--cases=nope.json'], say), 2);
   calls.length = 0;
   assert.equal(await main(['--list'], say), 0);
   assert.equal(calls.length, 0);
