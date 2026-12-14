@@ -57,9 +57,9 @@ drivers, scripted takes, and films I watched frame by frame.
 | `f7113ae93` | A chase's dusk never outlives its world. |
 | `63e13cecc` | Dev: `chase_probe --chase-calm=<s>` drops the heat at a set second, to film the dusk rising. |
 | `974799160` | `features/vehicles/README.md` lists the n40 files. |
-| `5c91110e5`, `e7eee72a6` | Journal: the reverted tries and the check on fresh seeds. |
+| `5c91110e5`, `e7eee72a6`, `95ec370bb`, `e73c39b77`, `b32fb6de4` | Journal and report: the reverted tries, the check on fresh seeds, the close, a correction. |
 
-**Tried and reverted**, all measured on the same five seeds:
+**Tried and reverted.** A, B and C were measured on the same five seeds:
 - **A**: walk the straight-ahead check along the arc the steering makes.
 - **B**: keep the straight-ahead check on at every steer.
 - **C**: a stickier on/off threshold on that check.
@@ -113,8 +113,8 @@ In the game: `--drive-start=toner_room --n40=on`. Key 1 gets in; a chase starts 
 - **Cost (measured):** the cruisers' road sense costs about 150 µs per cruiser per tick, against 22 µs
   in n39. That is 465 cell lookups instead of 44, timed against a counting stand-in world. With two
   cruisers it adds about 0.3 ms per sim tick while a chase is on.
-- My numbers come from probes with the flags off, so they reproduce n39's round-4 tally exactly
-  (218 / 141).
+- The n39 baseline (`--cars-n40=off`) reproduces n39's round-4 tally exactly (218 / 141), so this
+  probe measures the same thing n39 measured.
 
 ## Shared edits
 
@@ -179,8 +179,9 @@ Run at `974799160` plus this report:
 
 ## Still weak (what a player would still notice) and what I would do next
 
-- **Cruisers still crash into each other and into traffic.** About 20-40 hp a chase. The worst
-  remaining cases, traced:
+- **Cruisers still crash into each other and into traffic.** They still lose 21 to 104 hp a chase on
+  their own, depending on the driver and the seeds (n39: 86 to 218). The worst remaining cases,
+  traced:
   - The trail steers right at the straight-ahead check's on/off threshold, so the swerve switches on
     and off every tick and cancels itself.
   - At a corner, a full-lock cruiser's wheel lags and it runs on straight into a crossing car.
