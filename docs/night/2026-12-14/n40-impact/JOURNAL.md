@@ -246,3 +246,8 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   With the pass on, an answer after a boss perfect parry now draws no ring (`ClashBurst.ring_cut`, set in
   `ImpactN40.over`; a street answer after `perfect_street` keeps its ring). Filmed off | on: 459-462 now
   one star, the sparks, the teal stroke and the teal chain; no white circle left on the beat. Test +1.
+
+## Close gates (03:45-03:55, at `ff3df6b3c`)
+
+- `node tools/lint/lint.mjs`: all 23 checks pass. `run_unit --changed=int-n40`: 767 passed, 0 failed,
+  1 skipped. `run_scenarios --changed=int-n40`: 41 passed (no digest moved). Report written.
