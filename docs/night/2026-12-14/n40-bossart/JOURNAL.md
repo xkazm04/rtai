@@ -152,3 +152,13 @@ ticks where unify's brace is up pulled out as stills.
   `krump_body_view.gd`). Filmed phase 3 off | on (humanduel seed 1, the sabre cut and back at 560-622, the 28
   ticks where Rivet stood in front of a tell): the frames are the same apart from the brace's iron; the general
   already draws over Rivet there. A change no one can see: reverted, no commit of code.
+
+## Cycle 11 (03:40-04:00): King's throne car did not go iron
+
+- Filmed King on the throne braced (humanduel seed 1, frames 357-501) after the cycle-2 targeting: only the gang
+  riders and part of the bust darkened; the car (most of his outline on the throne) and the cape are drawn by
+  the view itself, not under `_rigs`, so they kept their gold and vermilion. `BossBraceSkin.BODY` for King is now
+  the view's own drawing (`self_modulate`) and `_rigs`: on film the car, the cape and the riders go dull brass
+  together. Tried the whole view's `modulate` too: the same on the bust, and it would tint the parry glints;
+  not kept. The bust card in some frames stays bright: when the brace's ring is half way out its tint passes
+  through white (the ring eases from x1.5 back to the iron), which is right.

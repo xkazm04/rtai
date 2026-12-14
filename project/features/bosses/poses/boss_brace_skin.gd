@@ -19,13 +19,14 @@ const RING: Color = Color(1.5, 1.58, 1.8)
 const RING_HOLD: int = 2
 const RING_TICKS: int = 8
 
-## Per boss, the view's members that draw his body; "" = the view's own drawing (self_modulate).
+## Per boss, the view's members that draw his body; "" = the view's own drawing (self_modulate:
+## Kronk's legs and trunk, King's car and cape).
 const BODY: Dictionary[StringName, Array] = {
 	&"kronk": [""],
 	&"krump": ["_body"],
 	&"servo": ["_rig"],
 	&"torque": ["_cast", "_rig"],
-	&"king": ["_rigs"],
+	&"king": ["", "_rigs"],
 }
 
 var fight: BossFight = null
