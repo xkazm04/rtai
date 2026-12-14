@@ -27,8 +27,8 @@ Nobody has played this by hand. Every fight here is the gauntlet's test player o
 | `4be7f133b` | The police's hits stay until he breaks their sight: no repair while a street cop sees him either. |
 | `21250f823` | Dead lying more than 90 m away leave the fight's list, so a long session does not keep growing it. |
 | `100894c51` | Journal. |
-| `aaa9cc1a8` | The probe counts the pocket's route-map rebuilds (2 a minute in the chase). |
 | `b3ad35993` | The probe's scripted hand times the guard against the batons (`--roam-parry=on`, dev), so the take shows a timed parry. |
+| `aaa9cc1a8` | The probe counts the pocket's route-map rebuilds (2 a minute in the chase). |
 
 **Tried and changed.**
 - The first pocket opened only when a cop walked within 8 m. Cops stood off at 15 to 25 m and shot him, 57 rounds in 30 s, without it opening. It now opens on sight within 14 m.
@@ -38,7 +38,7 @@ Nobody has played this by hand. Every fight here is the gauntlet's test player o
 ## Flags and how to see it
 
 - `--roam-fight` (row `roam_fight`; default off; `sim: true`; lane `n40-roam`). It is on under `--n40=on`, and an explicit `--roam-fight=off` wins.
-- Dev family `--roam-` (`roam_probe`): `--roam-take=pin|chase`, `--roam-seconds`, `--roam-bot=<bot profile>`, `--roam-souls=on`.
+- Dev family `--roam-` (`roam_probe`): `--roam-take=pin|chase`, `--roam-seconds`, `--roam-bot=<bot profile>`, `--roam-souls=on`, `--roam-parry=on` (a scripted guard over the bot).
 
 ```
 node tools/dev/run.mjs project/dev/n40_roam/roam_probe.tscn --windowed -- --n40=on --roam-take=pin
@@ -123,6 +123,6 @@ At `21250f823`. After it, only the dev probe, a flag note, docs, and in `aaa9cc1
 - **Not a pop.** The hand-over from the sim cop to the fighter shows no visible jump in the frames I checked: same blue rig, same spot.
 
 **Next:** play it by hand. Then:
-- Give the bot a reason to parry batons, so the take can show a timed parry.
+- Teach the gauntlet's bot to read a wind-up and parry. That is its owner's code, so it is a hand-off.
 - Make the route map recentre without a rebuild, or rebuild it less often.
 - Hand the pocket to the squad lane for street tactics: cover behind the cruisers, a ring around Rivet.
