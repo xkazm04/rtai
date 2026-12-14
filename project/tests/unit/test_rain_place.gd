@@ -136,3 +136,12 @@ func test_the_street_drop_rings_run_on_the_sim_clock() -> void:
 	StreetWear.live = before
 	rain.free()
 	wear.free()
+
+
+func test_under_the_n40_look_a_lamp_post_lays_the_crisp_disc() -> void:
+	LookN40.forced = 1
+	var road: Rect2 = Rect2(0.0, -5.0, 300.0, 10.0)
+	var deck: Dictionary = {"front": "depot", "fixtures": [{"art": "lamp_post", "at": [26, -6.5]}]}
+	var rows: Array[Array] = StreetLampPools.block_lights(deck, 0.0, 30.0, road)
+	var kind: StringName = rows[0][0]
+	assert_eq(kind, StreetLampPools.DISC_KIND)

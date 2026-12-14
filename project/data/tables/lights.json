@@ -145,6 +145,17 @@
     },
     {
       "cone_deg": 0,
+      "doc": "n40 gfx (StreetLampPools under --look-n40): a lamp post's pool drawn as light, not haze - smaller than lamp_pool, two bands, a full-paper core and a hatched rim",
+      "flicker_hz": 0,
+      "id": "lamp_disc",
+      "intensity": 0.75,
+      "life_ticks": 0,
+      "radius_m": 3,
+      "steps": 2,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 0,
       "doc": "n39 gfx round 2 (StreetLampPools, --sky-n39=dusk|rain): a lit shopfront's spill, centred on the kerb before the front: it covers the pavement and reaches a few metres into the road in three bands",
       "flicker_hz": 0,
       "id": "shop_window",

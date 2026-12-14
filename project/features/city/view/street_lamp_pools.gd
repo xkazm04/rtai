@@ -16,6 +16,8 @@ const KIND: StringName = &"lamp_pool"
 const WINDOW_KIND: StringName = &"shop_window"
 ## n40 gfx (--look-n40): the window's light fans out of the front line instead (a cone kind).
 const SPILL_KIND: StringName = &"shop_spill"
+## n40 gfx (--look-n40): a lamp post's pool as a crisp two-band disc.
+const DISC_KIND: StringName = &"lamp_disc"
 ## A north fan's source sits at least this far behind the kerb (m), so a shop on a narrow pavement
 ## does not throw its light half across the road (it lights its own glass instead). The south
 ## fronts show their roofs to the camera: their fans start at the front line.
@@ -82,9 +84,10 @@ static func block_lights(
 		var x: float = at[0]
 		var y: float = at[1]
 		var north: bool = y < road.get_center().y
+		var lamp: StringName = DISC_KIND if LookN40.on() else KIND
 		out.append(
 			[
-				KIND,
+				lamp,
 				Vector2(start_x + x, road.position.y + INSET_M if north else road.end.y - INSET_M)
 			]
 		)

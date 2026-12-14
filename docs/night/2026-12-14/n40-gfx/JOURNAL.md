@@ -147,3 +147,11 @@
   lights up and the fan reaches about 3 m into the road. The south fronts show the camera their roofs, so their
   fans still start at the front line (a first try with both sides set back printed a lit wedge on the south
   roofs). `pair_fan_back_north.jpg`: first try (top) against the kept one (bottom).
+
+## Close tests early, then the lamp posts (03:05-03:30)
+
+- Ran the close gates after cycle 7: `run_unit --changed=int-n40` 7463 passed, 0 failed, 3 skipped;
+  `run_scenarios --changed=int-n40` 37 passed, no digest moved. Report drafted.
+- Dusk lamp posts: `lamp_pool` (3.6 m, three bands, 0.5) printed as soft concentric haze. Under the n40 look a
+  lamp post now lays `lamp_disc` (3 m, two bands, 0.75): a pale disc with a hatched rim and a bright core.
+  Same frame, tick 8400, 2x (`pair_lamp_disc_2x.png`): reads as a drawn pool of light, not fog. A small gain.
