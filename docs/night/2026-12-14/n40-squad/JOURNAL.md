@@ -161,3 +161,13 @@ never fired on seed 39 (identical gauge), reverted.
 Film: seed 39, wave 1, the call at tick 778 in both arms (`04_call_before_after_s39.mp4`, still
 `04_call_before_above_after_below.png`). Before: the caller at the left edge 14 m out, two arcs. After:
 the caller in the middle of the fight 7-8 m off Rivet, three arcs, the chevrons on the others.
+
+## Cycle 7 (03:35-03:50): smoke and one turtle try
+
+Smoke under `--n40=on`, SCRIPT ERROR 0 in each: survival (3600 frames), quest 1 fast-forwarded to tick
+13000 plus 600 frames, the prologue (4000 frames), the gauntlet seed 7 to wave 9, Kronk and King (5400
+frames each). Close gates run early: `run_unit --changed=int-n40` 2176 passed, 0 failed;
+`run_scenarios --changed=int-n40` 43 of 43 passed (flags off, no digest moved).
+Tried three turtle runners at a time instead of two (turtle gauge, 3 seeds): outside the guard 0.602 ->
+0.590, both sides at 9 m 0.510 -> 0.626 (the car rules also changed since that arm). Inside the
+scatter, not filmed: kept two (the filmed version).
