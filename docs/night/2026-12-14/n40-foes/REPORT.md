@@ -36,7 +36,7 @@ looked at.
 | `296026c0b` | a stunned kind (tazer, electro, a plain parry's hold) shows its recoil instead of freezing its wind-up, tremble and lock glint |
 | `0ef539aae` | a held lobber's arrived canister lies on the street instead of hanging 0.6 m in the air |
 | `a5656f81b` | a stunned winch or snapper drops its cable or tongs slack, as a broken one does |
-| (next) | a slumped kind's hp bar and the book's sparks sit over its body, not a metre above |
+| `ec408e431` | a slumped kind's hp bar and the book's sparks sit over its body, not a metre above |
 | (closing) | report |
 
 **Tried and changed:** the finisher's first throw (0.7 m) left the wreck under Rivet's feet;
