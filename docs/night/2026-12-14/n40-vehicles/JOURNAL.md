@@ -89,3 +89,32 @@
   frame Rivet is out on the road in the knock pose, slides a metre, lies 1.2 s, gets up 4-5 m from the
   burning wreck. It reads as an explosion that threw him. (The before half is the same take at the
   cycle-1 build, whose exit is n39's.)
+- Committed `2b3961b16`.
+
+## Cycle 4 (01:56-): why the box never holds (diagnosis only, nothing kept)
+
+- After the kerb fix the flank lives longer, but `box_s` is still 0.0 in all 15 runs. A temporary
+  trace of the flank (role, branch, `_want`, the stick before and after the avoid; open road, seed 2;
+  reverted) shows two causes, neither of them the box's brake-check that n39 tried:
+  1. On open road the escape driver floors it to the sedan's top speed (28 m/s); the cruiser's top
+     is about 31, so the flank sits 12 m behind his rear quarter wanting +7 m/s it cannot make.
+  2. When he slows (a corner), the flank's pass line, 3 m to his side, runs along the kerb lane on
+     the city's two-lane streets: the props and parked cars shut it (the avoid lifts / brakes), and
+     in this take it hit the kerb at 13.8 m/s and stalled.
+- So a box needs a pass line chosen on the road's real lanes (the cell map's `C_LANE`, not a fixed
+  3 m) and a cruiser that can outpace him only when he is below top speed. That is a design change
+  to the chase, not a fix: written down for the owner instead of half-built tonight.
+
+## Cycle 5 (02:02-): the flank passes only in an open lane
+
+- From cycle 4's cause 2: `VehiclePursuitBox` (sim, flag): a side counts for the pass only when a
+  hull's width at 3 m out is free of solids from 8 m behind his centre to 18 m ahead; with neither
+  side open the flank shadows him 11 m back on his line instead of driving the kerb lane.
+  Tests: `test_cars_n40_box` (4).
+- Five seeds in traffic, cycle 2 -> 5: the cruisers' own losses 74.2 -> 44.3 hp a chase (walls 26.4
+  -> 11.8, cruiser on cruiser 15.6 -> 7.1); pressure 0.27 -> 0.27; three seeds identical to the
+  metre (the flank never reached a pass there), two changed (180 -> 8 and 0 -> 58 hp a minute).
+  Small evidence, sound rule: kept.
+- The box itself still never holds (0.0 s, five seeds in traffic and three on open road): the flank
+  cannot outpace a car at its top speed and the escape driver rarely slows with a flank beside him.
+  Cause 1 stays: not fixed tonight (a design call, see the report).
