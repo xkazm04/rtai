@@ -55,6 +55,8 @@ trail spawn; pairs back to back on a shared machine):
 | wanted 3: cruisers' own losses | 32.7 | 60.3 |
 | wanted 3: of it into another cruiser | 4.1 | 12.4 (25.3 before the headway rule) |
 | wanted 2: pressure / his hp / own losses | 0.28 / 15.7 / 63.1 | 0.32 / 23.5 / 73.9 |
+| wanted 3, careful driver (BotHand `average`), seeds 1-5: box held | 0.00 s, 0 of 5 | 0.62 s, 4 of 5 |
+| careful driver: pressure / his hp / own losses | 0.37 / 55.7 / 82.4 | 0.36 / 63.0 / 50.3 |
 
 The second cruiser now always comes (the trail spawn often never found 44 m of trail), so more
 cruisers are in a chase (2.6 -> 4.2 sent at wanted 3) and their own losses rise with them; per
@@ -84,7 +86,7 @@ The intermediate sets: +18 gave 17/24 bombs, +19 % ticks, +24 % hp lost; +15 gav
 - `project/data/tables/vehicle_combat.json` + schema: the `street_cars_n40` block.
 - `docs/decisions.md`: three DECISION lines. `tools/debt/accepted.jsonl`: seven lines
   (`vehicle_pursuit.gd` 197 -> 212, `vehicle_pursuit_drive.gd` 203 -> 208, the probe's dev lines;
-  two `city_vehicle_world.gd` lines from the dropped `tile()` try are now unused).
+  the `city_vehicle_world.gd` line from the dropped `tile()` try is unused: that file is untouched).
 
 ## Digests and checks at the end
 
@@ -111,8 +113,9 @@ Run at `137e00858` (code final; later commits are docs only):
 
 ## Calls for the owner
 
-1. **The box, by hand.** It now happens in about 4 of 10 bot chases (0 before), short (0.1-4 s),
-   and his hp to cruisers fell at wanted 3 (57.7 -> 41.1) while pressure held. *Recommendation:*
+1. **The box, by hand.** It now happens in 10 of 25 bot chases (0 of 25 before; 4 of 5 for the
+   careful driver), short (0.1-4 s); pressure held, his hp to cruisers moved both ways (escape
+   driver 57.7 -> 41.1, careful driver 55.7 -> 63.0). *Recommendation:*
    play three chases at wanted 2-3 with `--n40=on`; if a cruiser pulling in ahead reads as unfair,
    `chase_probe --chase-head-in=off` shows the before, and the lead time (`VehicleHeadInSpot.LEAD_S`)
    is the one value to move, not speed or damage.

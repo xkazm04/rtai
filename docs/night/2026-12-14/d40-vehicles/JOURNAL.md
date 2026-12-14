@@ -189,3 +189,8 @@ p99 21.4 / 27.0 ms off vs 27.5 / 21.3 ms on; render CPU mean 0.88 / 1.04 vs 1.34
 Lint 23/23; `run_unit --changed=main` 365 passed; `run_scenarios --changed=main` 38/38, no digest
 moved. Street takes re-filmed on the 12-car set (seed 4, the same drop at tick 1365 throws the van
 after, a ground blast before). Then a careful-driver box A/B (BotHand `average`), no code change.
+
+Careful driver (BotHand `average`, 20 m/s), wanted 3, seeds 1-5, final code: box held 4 of 5
+chases (0.3, 1.4, 0.3, 1.1 s; before 0 of 5), pressure 0.37 -> 0.36, his hp to cruisers 55.7 ->
+63.0, cruisers' own losses 82.4 -> 50.3 (walls 41 -> 21, parked 16 -> 0; into a cruiser 2.5 ->
+12.2). In all: the box held in 10 of 25 bot chases, 0 of 25 before.
