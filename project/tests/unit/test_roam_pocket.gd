@@ -143,3 +143,16 @@ func test_a_lost_fight_is_said_on_the_notice_line() -> void:
 	s.deaths += 1
 	n._process(0.0)
 	assert_ne(notice.text(), "", "he went down: the line says so")
+
+
+func test_the_far_dead_leave_the_arena_and_the_near_ones_stay() -> void:
+	var s: RoamStage = _stage([AT + Vector2(4, 0), AT + Vector2(0, 5)], 1)
+	s.pocket.step(s, 1)
+	for h: Fighter in s.pocket.members():
+		h.hp = 0.0
+	s.pocket.step(s, 2)  # won: both lie where they fell
+	s.pocket.prune(s.arena)
+	assert_eq(s.arena.hostiles.size(), 2, "near him: they stay")
+	s.arena.rivet.pos = AT + Vector2(RoamPocket.PRUNE_M + 10.0, 0)
+	s.pocket.prune(s.arena)
+	assert_eq(s.arena.hostiles.size(), 0, "he is far off: they are gone")

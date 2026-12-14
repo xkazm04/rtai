@@ -139,3 +139,7 @@ watch it).
   next to the cruisers under the red hurt edge, the death beat, he comes to at the Toner Room and the notice line
   reads "Knocked flat by the police. You come to where you started; the heat is off."
 - Masters: `gtai-masters/n40/roam/` (68 MB), `frames.json` best first.
+- The dead of the pockets stayed in the arena's list all session (45 after 120 s at wanted 3, every one a body
+  rig and a squad pass each tick): `RoamPocket.prune` drops the dead lying past 90 m from Rivet (past the
+  bubble's inner ring, off any screen), in place (views hold the list). Same chase after: identical numbers.
+- `main.tscn --n40=on` alone (no drive-start) boots clean (45 s, 0 script errors).

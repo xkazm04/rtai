@@ -17,6 +17,10 @@ const LEAVE_TICKS: int = 180
 const MAP_HALF_M: float = 34.0
 const RECENTRE_M: float = 16.0
 const RECRUIT_EVERY: int = 15
+## The dead lie where they fell until he is this far off (past the city bubble's inner ring, off
+## any screen), checked every PRUNE_EVERY ticks: the arena's list does not grow all session.
+const PRUNE_M: float = 90.0
+const PRUNE_EVERY: int = 60
 
 ## The city whose sim cops the pocket takes and gives back.
 var city: CitySystem = null
@@ -50,6 +54,8 @@ func step(stage: ArenaStage, tick: int) -> void:
 		return
 	var arena: CombatArena = stage.arena
 	var seated: bool = arena.rivet.get_meta(ArenaCarSeat.SEATED, false)
+	if tick % PRUNE_EVERY == 0:
+		prune(arena)
 	if open:
 		_witness(arena)
 		if seated:
@@ -67,6 +73,16 @@ func step(stage: ArenaStage, tick: int) -> void:
 		return
 	if city.sim.cop_sees(arena.rivet.pos.x, arena.rivet.pos.y, OPEN_M):
 		_open(stage)
+
+
+## Drops the dead lying past PRUNE_M from Rivet out of the arena (never a pocket member).
+## In place: views hold the arena's own list (ArenaWaveCards).
+func prune(arena: CombatArena) -> void:
+	for i: int in range(arena.hostiles.size() - 1, -1, -1):
+		var h: Fighter = arena.hostiles[i]
+		if not h.alive() and not _members.has(h):
+			if h.pos.distance_to(arena.rivet.pos) > PRUNE_M:
+				arena.hostiles.remove_at(i)
 
 
 ## Rivet went down (RoamStage's respawn): the standing officers go back to the street, the heat
@@ -179,17 +195,6 @@ func _lost_him(at: Vector2) -> bool:
 	return _far_ticks >= LEAVE_TICKS
 
 
-## The squad's route map: a square of MAP_HALF_M round `at` over the city's walk cells.
 func _map_round(stage: ArenaStage, at: Vector2) -> void:
 	_centre = at
-	var t0: int = Time.get_ticks_usec()
-	var half: Vector2 = Vector2.ONE * MAP_HALF_M
-	var map: GuardRouteMap = GuardRouteMap.new(
-		Rect2(at - half, half * 2.0), [], stage.cells, stage.arena.tuning.human["radius_m"]
-	)
-	stage.arena.guard_map = map
-	if stage.arena.squad_ai == null:
-		stage.arena.squad_ai = ArenaSquad.new(map)
-	else:
-		stage.arena.squad_ai.set_route_map(map)
-	map_us = Time.get_ticks_usec() - t0
+	map_us = RoamCops.route_map(stage, at, MAP_HALF_M)

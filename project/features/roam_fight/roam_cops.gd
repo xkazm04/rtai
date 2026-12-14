@@ -51,3 +51,20 @@ static func give_back(sim: CitySimBackend, h: Fighter, art: int) -> bool:
 
 static func _cop(snap: PackedFloat64Array, i: int) -> bool:
 	return int(snap[i + 1]) == SimConst.K_COP and int(snap[i + 2]) != SimConst.M_DEAD
+
+
+## The squad's route map for a pocket: a square of `half_m` round `at` over the city's walk cells,
+## installed as the arena's guard map and the squad's (made on first use). Returns its build time
+## (us; probe only, never hashed).
+static func route_map(stage: ArenaStage, at: Vector2, half_m: float) -> int:
+	var t0: int = Time.get_ticks_usec()
+	var half: Vector2 = Vector2.ONE * half_m
+	var map: GuardRouteMap = GuardRouteMap.new(
+		Rect2(at - half, half * 2.0), [], stage.cells, stage.arena.tuning.human["radius_m"]
+	)
+	stage.arena.guard_map = map
+	if stage.arena.squad_ai == null:
+		stage.arena.squad_ai = ArenaSquad.new(map)
+	else:
+		stage.arena.squad_ai.set_route_map(map)
+	return Time.get_ticks_usec() - t0
