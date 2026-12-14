@@ -9,8 +9,10 @@ extends RefCounted
 ## - BUCKLE: a knee down on the street. His stance broke, a parry has him reeling, or the
 ##   counter-strike folded him.
 ## - LUNGE: the jab and the hurl's strike, one leg far forward.
-## A pose is a whole 288 px cell of the walk sheet's layout (a 1440 x 288 strip, the five views),
-## drawn unsheared: the feet are planted, so WIDE and LIFT give way to the walk while he moves.
+## A blow's pose stays through his recovery while he stands (the magnet still in the ground, the
+## claw still out): spent and planted, the punish window has a body. A pose is a whole 288 px
+## cell of the walk sheet's layout (a 1440 x 288 strip, the five views), drawn unsheared: the
+## feet are planted, so a pose gives way to the walk while he moves.
 
 const WIDE: StringName = &"wide"
 const LIFT: StringName = &"lift"
@@ -23,8 +25,6 @@ const PLANT_ROWS: Array[StringName] = [
 	&"magnet_slam", &"magnet_slam_twin", &"magnet_pull", &"stomp"
 ]
 const LUNGE_ROWS: Array[StringName] = [&"claw_jab", &"scrap_hurl"]
-## A pose holds this many ticks into the recovery (as KronkTrunk.HOLD_TICKS).
-const HOLD_TICKS: int = 10
 ## Above this drawn speed (m/s) a planted pose would slide: the walk shows instead.
 const STILL_MPS: float = 0.6
 
@@ -40,8 +40,9 @@ static func of(f: BossFight, stance: BossStance, moving_mps: float = 0.0) -> Str
 	var pose: StringName = _blow(f)
 	if pose == &"" and BossHurt.guarding(f):
 		pose = WIDE
-	if moving_mps > STILL_MPS and pose != LUNGE:
-		return &""
+	var lunging: bool = pose == LUNGE and f.state == BossFight.State.ACTIVE
+	if moving_mps > STILL_MPS and not lunging:
+		return &""  # planted feet would skate: the walk (a blow's pose lasts until he moves on)
 	return pose
 
 
@@ -53,8 +54,8 @@ static func _blow(f: BossFight) -> StringName:
 		if id == &"stomp":
 			return LIFT
 		return WIDE if id in PLANT_ROWS and f.locked else &""
-	var held: bool = f.state == BossFight.State.RECOVER and f.t >= 0 and f.t <= HOLD_TICKS
-	if f.state != BossFight.State.ACTIVE and not held:
+	var spent: bool = f.state == BossFight.State.RECOVER and f.t >= 0
+	if f.state != BossFight.State.ACTIVE and not spent:
 		return &""
 	if id in LUNGE_ROWS:
 		return LUNGE

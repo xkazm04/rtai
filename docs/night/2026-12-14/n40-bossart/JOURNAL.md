@@ -67,3 +67,19 @@ ticks where unify's brace is up pulled out as stills.
   errors in the take, the brace skin gone). Caught by the take's error count, fixed (an `is` check on an Object).
 - On film after: Kronk's body alone goes dark iron, the scrap stays rust; Servo's cream racks go gunmetal while
   braced; Krump dark olive. Every take ran on the same ticks as with the flag off (render only).
+
+## Cycle 3 (02:05-02:25): a clinch outline (reverted); Kronk's spent legs
+
+- Worst left in the strips: Torque is Rivet's size and fights in a clinch, so with Rivet a step in front (the
+  camera looks down Rivet's back) his tell and his legs are behind Rivet (154 of 761 humanduel ticks had Rivet
+  within 2.4 m in front and 1.8 m aside). Built `BossClinchGhost`: Torque's pose card drawn again over Rivet as an
+  outline only (a shader: an ink line outside the figure and a cream rim inside, widths in screen px). Two bugs on
+  film first: no line at all (a canvas fragment's COLOR arrives multiplied by the texel's alpha, 0 where the
+  outer line goes: a `fade` uniform now) and a line under a pixel wide (the card's texels are drawn at a third:
+  widths divided by the card's canvas scale). Then on film: a few ink strokes cross Rivet's helmet and back during
+  the punch's tell. It does not show the pose; it scribbles on Rivet, the player's own figure. **Reverted**
+  (code kept in `gtai-masters/n40/bossart/reverted/`, with a still). The real fix is Rivet's side (thinning him
+  while a boss of his size is behind him), which is not this lane's file.
+- Kronk's blow pose now stays through his recovery while he stands (the claw out, the magnet in the ground) and
+  gives way to the walk once he moves; filmed: the jab's lunge holds through its recovery and through the parry's
+  hit, then he walks. The slam's recovery in this take walks at once (no change visible there).
