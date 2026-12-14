@@ -10,6 +10,8 @@ extends Node
 ##   --n39=on [--chase-out=<abs .json>] [--chase-seconds=60] [--chase-heat=3]
 ##   [--chase-hold=on] [--chase-traffic=off] [--chase-trace=on] [--chase-thin=<share 0..1>]
 ##   [--chase-driver=careful] (the careful profile: CarEscapeDriver.careful on BotHand `average`)
+##   [--chase-calm=<s>] (n40: the heat dropped to 0 that long after it was raised; runs to the end)
+##   [--chase-calm=<s>] (n40: the heat dropped to 0 that many seconds after it was raised)
 
 const KNOWN_FLAGS: PackedStringArray = []
 const WORLD: String = "res://boot/main.tscn"
@@ -52,6 +54,10 @@ func _ready() -> void:
 	_driver.tally = CarChaseTally.new()
 	_driver.tally.heat = func() -> int: return _heat.meter.level
 	_driver.at_tick[HEAT_TICK] = _raise
+	var calm_s: float = _args.number("--chase-calm", -1.0)  # n40: the heat let go at this second
+	if calm_s > 0.0:
+		_driver.at_tick[HEAT_TICK + roundi(calm_s * SimClock.TICK_RATE)] = func() -> void:
+			_heat.meter.set_level(0)
 	_driver.trace = _args.text("--chase-trace", "off") == "on"
 	_world.loop().set_input(_driver)
 	_end_tick = HEAT_TICK + roundi(_args.number("--chase-seconds", 60.0) * SimClock.TICK_RATE)
@@ -72,6 +78,7 @@ func _physics_process(_delta: float) -> void:
 	):
 		_raise()
 	var decided: bool = tally.outcome != "running" and tick > tally.end_tick + AFTER_TICKS
+	decided = decided and not _args.has("--chase-calm")  # n40: film the sky rising to the end
 	if tick >= _end_tick or decided:
 		_finish()
 

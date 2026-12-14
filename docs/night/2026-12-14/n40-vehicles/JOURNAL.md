@@ -125,3 +125,12 @@
 - Found reading `SkyN39`: the place's sky is a static; a world that goes mid-chase (a restart, the
   menu, a quest's game over in a burning car) would leave the next world mounting at dusk.
   `VehicleChaseSky._exit_tree` leaves the place. Test added (the chase sky file: 4 tests).
+- Committed `f7113ae93`.
+- Careful driver (`--chase-driver=careful`, BotHand `average`), five seeds, n39 | n40: the cruisers'
+  own losses 178.7 | 104.3 hp a chase (273 | 154 a minute; walls 114.5 | 33.9); pressure 0.33 |
+  0.36; ends wrecked 3 caught 2 | wrecked 4 running 1; seconds to the end (the ended ones) 39.1 |
+  25.0. With cruisers that stay in the chase the careful driver loses sooner (his hp to cruisers 22
+  -> 41). Noted for the owner: the chase is harder now, by the police's moves, not by a number.
+- The dusk's rise had no film: `chase_probe --chase-calm=<s>` (dev) lets the heat go at a second and
+  runs to the end. Filmed seed 3 (`r4_chase_dusk_falls_and_rises.mp4`): wanted 3 at 1 s, dusk by
+  3.5 s, the heat let go at 10 s, the rise from 13 s, day again by about 19-21 s, the cones off.
