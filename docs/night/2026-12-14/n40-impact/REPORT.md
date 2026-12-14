@@ -103,8 +103,8 @@ loads, not the drop's draw).
 - Digests: none moved. The flag is `sim: false`; everything is view or load timing. With the flag off the
   game is main: every new path asks `ImpactN40.on()` first (the outline lookup, the warm, the rows parse,
   the shader draw, the ring and flare cuts).
-- At `ff3df6b3c` (03:54): `node tools/lint/lint.mjs`: all 23 checks pass. `node tools/tests/run_unit.mjs
-  --changed=int-n40`: 767 passed, 0 failed, 1 skipped. `node tools/tests/run_scenarios.mjs
+- At `e51c0066e` (04:20, after the director's robot-wave item): `node tools/lint/lint.mjs`: all 23 checks
+  pass. `node tools/tests/run_unit.mjs --changed=int-n40`: 768 passed, 0 failed, 1 skipped. `node tools/tests/run_scenarios.mjs
   --changed=int-n40`: 41 passed. Earlier full-suite runs during the night (the flag table reaches the
   LaunchArgs autoload): 7456 / 7467 passed, 0 failed, 3 skipped.
 - One red met and fixed on the way: the view's own tests (`test_story_forms`, `test_story_voice`) bind no

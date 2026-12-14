@@ -280,3 +280,4 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
 - Night off: the new kinds do not spawn; the off-night robot hitch the play-pass also saw is not
   covered by this change (thug / gunner cards go through StreetStrips, which FightWarm already warms).
 - Test +1 (`test_first_kill_warm`: the four sheets listed); 23/23 with the warm suites.
+- Close gates re-run at `e51c0066e` (04:20): lint all 23 pass; run_unit --changed=int-n40 768 passed, 0 failed, 1 skipped; run_scenarios --changed=int-n40 41 passed.
