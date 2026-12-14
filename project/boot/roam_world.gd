@@ -7,6 +7,8 @@ extends RefCounted
 ## World's CityView with the cast rigs (ArenaRigs), and the city's own Rivet rig stands down.
 ## Null from mount() with the flag off: the World is byte for byte as before.
 
+const AUDIO_SEED: int = 20261214
+
 var stage: RoamStage
 var pilot: StagePilot
 var actions: PlayerActions
@@ -70,12 +72,26 @@ static func add_view(r: RoamWorld, world: World, city_view: CityView, city: City
 	r.cast = ArenaRigs.new()
 	world.add_child(r.cast)
 	Log.info("roam", "cast rigs: %s" % r.cast.attach(r.stage, r.view, world.context()))
+	_as_quest_one(r, world)
 	if city_view.rig != null:
 		@warning_ignore("return_value_discarded")
 		RoamCam.attach(world, city_view.rig, r.stage, world.context().clock)
 	r.live.viewport = world.get_viewport()
 	r.live.origin_px = func() -> Vector2: return world.get_viewport().get_visible_rect().size / 2.0
 	r.live.px_per_m = func() -> float: return city_view.zoom * SimConst.PX_PER_M
+
+
+## What quest 1 mounts over its fight: the HUD overlays (enemy bars, damage numbers, Rivet's hurt
+## edge), the tilted view's pitch ease, and the fight's sound (each gun, the hit, the claw).
+static func _as_quest_one(r: RoamWorld, world: World) -> void:
+	var clock: SimClock = world.context().clock
+	@warning_ignore("return_value_discarded")
+	CombatOverlays.attach(r.view, r.stage, r.cast, null)
+	@warning_ignore("return_value_discarded")
+	ViewPitchQuest.attach(r.view, r.stage.arena, clock)
+	if DisplayServer.get_name() != "headless":
+		@warning_ignore("return_value_discarded")
+		StageAudio.attach(world, r.stage, null, world.context().events, AUDIO_SEED)
 
 
 ## The city's characters: the cast draws Rivet, so the city's rig of him stands down.

@@ -61,3 +61,18 @@ glue in a new boot file (`boot/roam_world.gd`) because features may not name boo
   him and the heat drained mid-fight): the heat's `also_seen` now also answers true while a pocket is open.
 - Camera: the World snapped its rig to the car mode at boot and never switched; `RoamCam` eases it to
   `on_foot` (32 px/m, quest 1's and the gauntlet's fight scale) when he stands, `car` when seated.
+
+## Cycle 3 (02:05 - 02:40)
+
+- Filmed with `tools/film/take.mjs` (720p, the dev probe, `--n40=on`): `pin_after.mp4` (16 s from the crew
+  out) and `chase_after.mp4` (28 s from tick 330). Looked at sheets and full frames: Rivet's cast rig on the
+  pavement at quest 1's 32 px/m, the four officers out of the cruisers in the same blue rigs before and after
+  the takeover (no visible pop at the hand-over), the claw kills in blood, the cruisers of wanted 3 pulling
+  in mid-fight with riot shields and SWAT, bodies piling round them, the hurt edge when he is hit.
+- The flag-off take (`--roam-fight=off`) hangs in take.mjs's undrawn pre-roll (the World's prewarm awaits
+  drawn frames, the flag-on path does not reach it the same way); stopped my two Godot pids, refilmed it with
+  `--settle` (draws the pre-roll).
+- Mirrored what quest 1 mounts over its fight onto the free roam (they were missing): `CombatOverlays`
+  (enemy bars, damage numbers, Rivet's hurt edge), `ViewPitchQuest` (the tilted view's pitch ease) and
+  `StageAudio` (every gun, the hit, the claw; windowed only).
+- The probe now counts the stance book's timed parries (`Duel.parried`) and the lowest hp.

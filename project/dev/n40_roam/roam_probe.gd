@@ -23,6 +23,8 @@ var _pin: CarPinInput = null
 var _args: ArenaArgs = null
 var _end_tick: int = 0
 var _tick: int = 0
+var _min_hp: float = INF
+var _parries: int = 0
 
 
 func _ready() -> void:
@@ -59,6 +61,9 @@ func _ready() -> void:
 	if _stage != null:
 		@warning_ignore("return_value_discarded")
 		_stage.arena.kill_landed.connect(_on_kill)
+		if _stage.arena.duel != null:  # the stance book's timed parry (n39 night)
+			@warning_ignore("return_value_discarded")
+			_stage.arena.duel.parried.connect(func(_a: Vector2, _b: Vector2) -> void: _parries += 1)
 
 
 func _on_kill(h: Fighter, weapon: StringName, _dir: Vector2, at: Vector2, kind: StringName) -> void:
@@ -71,6 +76,8 @@ func _process(_delta: float) -> void:
 	if _tick < 0 or now == _tick:
 		return
 	_tick = now
+	if _stage != null:
+		_min_hp = minf(_min_hp, _stage.arena.rivet.hp)
 	if _tick % LOG_TICKS == 0:
 		Log.info("roam", "roam: %s" % JSON.stringify(_line()))
 	if _tick >= _end_tick:
@@ -126,6 +133,8 @@ func _totals() -> Dictionary:
 		out["pocket"] = _stage.pocket.telemetry()
 		out["bot_s"] = snappedf(_input.bot_ticks * SimClock.TICK_DT, 0.1)
 		out["swings"] = _stage.pilot.melee_swings
+		out["min_hp"] = snappedf(_min_hp, 0.1)
+		out["parries"] = _parries
 	return out
 
 
