@@ -928,3 +928,4 @@
 {"branch":"n40-roam","date":"2026-12-14","file":"project/dev/n40_roam","from":0,"metric":"dev_loc","reason":"n40 roam: the probe counts parries and the lowest hp (dev/n40_roam)","to":193}
 {"branch":"n40-roam","date":"2026-12-14","file":"project/dev/n40_roam","from":0,"metric":"dev_loc","reason":"n40 roam: the probe's hurt-by and perfect counters (dev/n40_roam)","to":207}
 {"branch":"n40-roam","date":"2026-12-14","file":"project/dev/n40_roam","from":0,"metric":"dev_loc","reason":"n40 roam: the probe's scripted parry hand (dev/n40_roam)","to":247}
+{"branch":"n40-roam","date":"2026-12-14","file":"project/dev/n40_roam","from":0,"metric":"dev_loc","reason":"n40 roam: the probe's route-map counter (dev/n40_roam)","to":248}

@@ -137,6 +137,7 @@ func _line() -> Dictionary:
 	out["deaths"] = _stage.deaths
 	out["street_rounds"] = _stage.rounds.handed
 	out["map_ms"] = snappedf(_stage.pocket.map_us / 1000.0, 0.1)
+	out["maps"] = _stage.pocket.maps
 	return out
 
 

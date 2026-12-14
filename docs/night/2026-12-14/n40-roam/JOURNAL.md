@@ -156,3 +156,5 @@ watch it).
   (21.6 without), Rivet ends at 98.8 hp (65.2 without). Defence pays.
 - Filmed (`parry_the_batons.mp4`, 8 s): the riot cops with shields close round him by the cruisers, the
   parry flare on the third baton, the cop thrown off.
+- Counted the route-map rebuilds before changing anything about them: 2 in the 60 s chase (5.4 ms the last).
+  Rare; left as is (still weak, in the report). `RoamPocket.telemetry` compacted to keep the file at 200 lines.

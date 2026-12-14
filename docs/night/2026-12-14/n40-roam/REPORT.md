@@ -70,7 +70,7 @@ Sweep after the last change (60 s, `--n40=on`, no souls). "Rounds turned" is the
 
 - **What hurts him** (chase average 1): riot batons 21.6 hp, pistols 14.4.
 - **A loss:** pin, novice hand, seed 2 goes down at 70 s (tick 4203): pocket lost, 5 officers back on the street, heat 0, he wakes at his start.
-- **Route map cost:** the squad's route map round the pocket takes 4 to 6 ms to rebuild each time he moves 16 m from its centre (15.6 ms once, under load).
+- **Route map cost:** the squad's route map round the pocket takes 4 to 6 ms to rebuild each time he moves 16 m from its centre (15.6 ms once, under load). The chase rebuilt it twice in 60 s.
 
 ## Shared edits
 
@@ -116,7 +116,7 @@ At `21250f823` (the last game-code commit; after it only the dev probe, a flag n
 
 - **The bot does not parry.** The gauntlet's test player never times a parry against a baton (0 in every run). The parry take uses the probe's scripted guard (`--roam-parry=on`): 5 timed parries a minute, batons 0 hp. A person reading the riot cop's raised arm would parry; nobody has yet.
 - **Nobody has played it by hand.** Mouse aim, the pad, the "1" key shared with ghost deploy slot 1 (locked in free roam), and the Esc menu in City drive are untested by a person.
-- **Route map hitch.** The rebuild costs 4 to 6 ms, sometimes 15, every 16 m he moves during a fight.
+- **Route map hitch.** The rebuild costs 4 to 6 ms, sometimes 15, every 16 m he moves during a fight (twice a minute in the chase). Rare, but a frame on a busy machine.
 - **The squad's tactics.** The police use the squad brain as the gauntlet configures it. The squad lane's cover, flank and fallback reach the pocket through `ArenaSquad`, but nothing here was tuned for the street.
 - **Losses are rare** for an average hand in 60 s (lowest end hp 30.4). The novice can go down. Whether this is hard enough is a "play first" question.
 - **Not a pop.** The hand-over from the sim cop to the fighter shows no visible jump in the frames I checked: same blue rig, same spot.

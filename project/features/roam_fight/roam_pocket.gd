@@ -39,6 +39,8 @@ var escaped: int = 0
 var art_of: Dictionary[int, int] = {}
 ## Wall time the last route map took to build (us; probe only, never hashed).
 var map_us: int = 0
+## Route maps built so far (probe only, never hashed).
+var maps: int = 0
 var _members: Array[Fighter] = []
 var _far_ticks: int = 0
 var _centre: Vector2 = Vector2.INF
@@ -111,14 +113,11 @@ func write_state(out: StreamPeerBuffer) -> void:
 
 
 func telemetry() -> Dictionary:
-	return {
-		"opened": opened,
-		"taken": taken,
-		"returned": returned,
-		"won": won,
-		"lost": lost,
-		"escaped": escaped,
-	}
+	var keys: Array[String] = ["opened", "taken", "returned", "won", "lost", "escaped"]
+	var out: Dictionary = {}
+	for k: String in keys:
+		out[k] = get(k)
+	return out
 
 
 func _open(stage: ArenaStage) -> void:
@@ -198,3 +197,4 @@ func _lost_him(at: Vector2) -> bool:
 func _map_round(stage: ArenaStage, at: Vector2) -> void:
 	_centre = at
 	map_us = RoamCops.route_map(stage, at, MAP_HALF_M)
+	maps += 1
