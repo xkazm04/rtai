@@ -203,3 +203,6 @@ flying card drawn up to 1.4 m up the screen over its own card tinted ink at 45 %
 van leaves the kerb and lands in the knot within about 6 frames there, so the lift never reads.
 Not better at play speed; reverted. The throw's duration (souls tuning) decides whether a lift can
 show; that is the souls lane's value.
+
+Smoke (12:20, headless, `--n40=on`): game, quest1, gauntlet, survival, range, city_drive: 6 runs,
+0 failed, no SCRIPT ERROR, no frame-time outlier.

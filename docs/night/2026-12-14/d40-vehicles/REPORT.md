@@ -31,6 +31,9 @@ the gauntlet's average bot (souls and squad gauges) and takes I looked at frame 
 the far kerb: own losses 44 -> 98 hp a chase; round 2 (10 m right turn, 6 m left, 7 m/s) kept.
 Junctions read from the sim's 8 m tiles needed a 21st public method on `VehicleWorld` (gdlint
 refused it); they are read from the 1 m cells now. Street rows: 18 -> 15 -> 12 (see numbers).
+**Reverted:** a lift on Dent's thrown car (the souls lane's ask): the card drawn up to 1.4 m over
+an ink shadow. On film the van leaves the kerb and lands within about 6 frames, so the lift never
+reads; not better, reverted (the throw's duration is the souls lane's value).
 
 ## See it in one command
 
@@ -100,6 +103,8 @@ Run at `137e00858` (code final; later commits are docs only):
 - **Scenarios:** `node tools/tests/run_scenarios.mjs --changed=main`: 38 of 38 passed, headless; no
   digest moved (everything sits behind `--cars-n40`, off by default). No budget was marked
   CONTENDED.
+- **Smoke:** `node tools/night/smoke.mjs --only=game,gauntlet,survival,city_drive,range,quest1
+  --arms=on` (headless, `--n40=on`): 6 runs, 0 failed, no SCRIPT ERROR, no frame-time outlier.
 - Nothing of mine is left running.
 
 ## Takes worth the owner's two minutes (`C:\Users\kazda\kiro\gtai-masters\d40\vehicles\`, `frames.json`)
