@@ -175,3 +175,15 @@ push was 0.07-0.28 and the existing push off the crates (0.5-0.8) dominated. He 
 camera puts a 4.5 m drawing near the top of the frame and the edge's dark band behind his head.
 Reverted (no file left). What reads as "pinned" is framing (the boss camera, `drawn_h_m`), not
 his feet; noted for the owner rather than changed tonight.
+
+## Cycle 6 (03:30-03:45): the shove's tell as footwork
+
+The cycle-1 strip showed the problem: at point-blank Rivet's sprite covers Torque's chest, so the
+tuck (his forearms pulled in) barely shows. Added `shove.back_m` 0.4: through the unlocked part of
+the tell he rocks back off Rivet (a boxer's push-off), then plants and drives. Test added
+(`test_torque_shove.gd`, 6 now). Refilmed (`take-hug-on2`, same seed): the bodies part a hand's
+width during the tuck and the drive reads as a push, Rivet flung back with the hit star. The new
+strip replaces the old one in the masters folder.
+
+Re-measured (`hug`, `humanhug`, seeds 1-2, flag on): hug dealt 73.5 -> 64.8 %, taken 152 -> 134;
+humanhug taken 382 -> 375; shoves 43 / 49 as before. Same answer, slightly clearer tell.

@@ -84,3 +84,21 @@ func test_a_lapsed_streak_far_rivet_or_lowered_ward_does_not_shove() -> void:
 	assert_false(_turn(shove, 100 + shove.within + 6), "no guard up, no shove from it")
 	_ward.up = true
 	assert_true(_turn(shove, 100 + shove.within + 7))
+
+
+func test_through_the_tell_he_rocks_back_off_rivet_until_the_lock() -> void:
+	LaunchArgs.parse(["--duel-n40=on", "--boss-brain=on"])
+	var shove: TorqueShove = TorqueShove.from_flags()
+	_fight.brain = BossBrain.enrol(_fight, RngRegistry.new(5).stream(_fight.spec.rng))
+	_fight.brain.seen.rel = _read.rel
+	_fight.brain.seen.dist = _read.dist
+	assert_true(_turn(shove, 100, 2))
+	var from: Vector2 = _fight.body.pos
+	for i: int in shove.attack.windup - shove.attack.lock:
+		shove.tell_step(_fight)
+	assert_almost_eq(from.x - _fight.body.pos.x, shove.back_m, 0.001, "back off Rivet (to his +x)")
+	assert_gt(shove.back_m, 0.0)
+	_fight.locked = true
+	var held: Vector2 = _fight.body.pos
+	shove.tell_step(_fight)
+	assert_eq(_fight.body.pos, held, "locked: he plants and drives")

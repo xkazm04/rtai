@@ -420,6 +420,11 @@
           ],
           "type": "object"
         },
+        "back_m": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
         "cd_s": {
           "minimum": 0,
           "type": "number"

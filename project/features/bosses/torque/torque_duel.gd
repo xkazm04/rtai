@@ -19,6 +19,7 @@ static func watch(m: TorqueMoves, f: BossFight) -> void:
 	if f.brain != null:
 		m.ward.step(f, f.brain.seen, m.phrase.rebuffed or m.hopping(), venting)
 	m.reel.step(f)
+	m.shove.tell_step(f)
 	@warning_ignore("return_value_discarded")
 	TorqueVentWalk.step(m, f)
 

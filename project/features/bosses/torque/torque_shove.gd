@@ -9,6 +9,8 @@ extends RefCounted
 ## the guard (`attack`, a row in the bosses.json keys) that throws Rivet `knock_m` out of point-
 ## blank. The guard takes it and a timed parry turns it like any quick blow; a step out of reach
 ## before the rounds pile up never meets it. Once per `cd_s`. Without the block he fights as ever.
+## The tell is footwork too: through the tuck he rocks `back_m` back off Rivet (a boxer's push-off),
+## so at point-blank the two bodies part and the tucked forearms show before they drive.
 
 const ID: StringName = &"guard_shove"
 const WHY: StringName = &"shove"
@@ -20,6 +22,7 @@ var after: int = 2
 var within: int = 60
 var reach_m: float = 1.6
 var cd: int = 180
+var back_m: float = 0.0
 var _streak: int = 0
 var _last: int = -1000000
 var _seen: int = 0
@@ -42,6 +45,7 @@ func setup(t: DataTable, row: Dictionary) -> void:
 	within = BossAttack.ticks(t.num(row, "within_s"))
 	reach_m = t.num(row, "reach_m")
 	cd = BossAttack.ticks(t.num(row, "cd_s"))
+	back_m = BossAttack.opt(row, "back_m", 0.0)
 	attack = BossAttack.from_row(t, String(ID), t.object(row, "attack"))
 
 
@@ -68,6 +72,16 @@ func step(f: BossFight, ward: TorqueWard, read: BossRead) -> bool:
 	_streak = 0
 	count += 1
 	return true
+
+
+## Every tick (TorqueDuel.watch): through the shove's tell, before its aim locks, he rocks back.
+func tell_step(f: BossFight) -> void:
+	if attack == null or f.state != BossFight.State.WINDUP or f.attack != attack or f.locked:
+		return
+	if f.brain == null or f.brain.seen.dist < 0.01:
+		return
+	var span: int = maxi(attack.windup - attack.lock, 1)
+	f.body.pos -= f.brain.seen.rel / f.brain.seen.dist * (back_m / float(span))
 
 
 ## Rounds the ward turned since the last look, as a streak that lapses after `within` ticks.
