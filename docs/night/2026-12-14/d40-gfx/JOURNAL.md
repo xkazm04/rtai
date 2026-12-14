@@ -172,3 +172,12 @@
   look. Nothing else look-shaped; nothing to fix.
 - Rain with the n40 look (`--sky-n39=rain --look-n40=on`, tick ~590): the lamp's disc now sits at the
   kerb and its ripple streak runs down from it across the wet road: reads as the lamp's reflection.
+
+### 11:45-11:55 the arena floor during the pitch ease (look independent)
+- TEMP probe around `ArenaFloorView._held`'s redraw (removed): each ease frame redraws the held floor
+  for ~1.9 ms of GDScript, look on or off (look on 1.8-2.5 ms, off 1.8-1.9 ms); of that the props
+  are 1.7-1.9 ms and the dock tiles ~0.2 ms. The props lift with the pitch, so they must redraw; a
+  split of tiles from props would win ~0.2 ms a frame: not worth a change today. The floor's first
+  draw at load is ~180-205 ms either way (look on or off): loading, not the look.
+- Night-on still (`--n40=on`, street take at tick 7000, wave 7, the night's dusk place):
+  `gtai-masters/d40/gfx/dusk_n40_wave7.png`.
