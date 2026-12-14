@@ -37,6 +37,8 @@ Run these from the root of your worktree. Exit codes are shared: `0` pass, `1` f
 | know whether every mode still runs with the night's switch off and on (errors, crashes, slow frames, the lane that owns the line) | `node tools/night/smoke.mjs [--windowed] [--rev=<ref>] --report=<file.md>` |
 | know what a player would notice when the bots play each fight with the night on (a foe idle in reach, a foe stuck at a wall, 10 s of nothing, errors, spikes), one line a lane | `node tools/night/play_pass.mjs --night=<name> [--recheck-off] --report=<file.md>` |
 | build the owner's morning page from the lanes' reports and masters | `node tools/night/page.mjs --night=<n> --out=<dir>`, edit `<dir>/lanes.json`, `... --from=<dir>/lanes.json --out=<dir>` |
+| turn the owner's answers from PoF's Night room (`verdicts.json` beside the page) into the day's VERDICT.md | `node tools/night/night.mjs verdict --night=<n> [--partial] [--dry-run]` |
+| know where the game stands right now (main, CI, the last night and its open calls, work in flight, flags) | `node tools/where/where.mjs` (writes a git-ignored `WHERE.md`; `--stdout`, `--json`) |
 | do the morning merge | `node tools/merge/morning.mjs --worktree=<integration> --lanes=<a,b> --date=<yyyy-mm-dd>` |
 | see what the morning merge will meet (no worktree, no ref written; does my change clash with a lane?) | `node tools/merge/preview.mjs --lanes=<a,b,c> [--base=main]` |
 | does MY commit make a new conflict with a sibling lane? | (automatic in the hook and `quick.mjs`; by hand `node tools/merge/clash.mjs [--repo=<worktree>]`) |

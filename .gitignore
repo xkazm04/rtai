@@ -34,3 +34,6 @@ project/data/generated/city/
 # 09 CH-10: Git Bash crash dumps and the local spark vault are never committed
 *.stackdump
 /.spark/
+
+# tools/where/where.mjs output: generated on demand, stale by its own commit if committed
+/WHERE.md
