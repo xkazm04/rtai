@@ -44,6 +44,10 @@ lane's free-roam fight (scratch merge, film): Tonnage and Kerf kill there; Dent 
 - `2503dd2a8` a thrown car shot to a wreck in the air does not blow a second time.
 - `7e153caf2` the ready brackets show whenever Dent is Rivet's and ready, not only while he is
   the selected soul (with four souls a player presses his number key with another selected).
+- `4815b587e` the first soul press no longer stalls a frame (the director's play-pass item):
+  `GhostRigCache` keeps every soul rig once built, `GhostDeployWarm` shows each soul's strike once
+  at a trace of alpha as the fight opens. Cause, timed: the rig's first step loads its sheets
+  (40 ms for Tonnage) plus 3 pipeline compiles, inside `ghost_deploy_view.gd`'s `_process`.
 - Docs and journal: `5d484f885`, `1cc1fdaa8`, `95972c8a1`, `56042b90b`, `46deb4fb7`, later ones.
 
 **Tried and changed, nothing reverted:** the first ease snapped the car's heading round in one
@@ -74,6 +78,9 @@ does not read.
 | the same, `n40-squad` merged on a scratch branch (cops at the cars) | 1 in 31 | 5 in 34 |
 | Tonnage's answers, four souls, seeds 3 4 5 | 3 answers, 1 kill | 2 answers, 6 kills |
 | `--souls-n40=on` alone (no n39), Dent, seed 3, three waves | - | 3 car bombs in 5 presses |
+| first soul press, gauntlet seed 1, windowed (hitch log + spans) | 72 ms frame (`ghost_deploy_view.gd` 49 ms) | under 25 ms (that node at most 1.2 ms all run) |
+| opening frames 1 / 2 / 3, same runs | 78 / - / - ms | 159 / 77 / 40 ms (the warm-up, while the street loads in) |
+| frames over 25 ms in that run | 29 | 18 (a second after-run: 30; the count moves by a handful run to run) |
 | roam lane merged on a scratch branch, `roam_probe` chase 45 s with souls | - | 20 kills: Kerf 7, Tonnage 6, claw 7; SCRIPT ERROR 0 |
 
 ## Shared edits
@@ -82,19 +89,20 @@ does not read.
   street's own `_install` (5 lines with its comment); only a throw or a seize under the flag
   calls it (from `DentCurbGap`).
 - `project/data/tables/launch_flags.json`: the `souls_n40` row.
-- `tools/debt/accepted.jsonl`: one line, `dent_stage.gd` 257 -> 258 lines (the seize hook).
-- `docs/decisions.md`: two DECISION lines (the throw; Tonnage's answer).
+- `tools/debt/accepted.jsonl`: two lines: `dent_stage.gd` 257 -> 258 lines (the seize hook) and
+  `ghost_deploy_body.gd` 200 -> 208 lines (the rig cache hooks in `_rig`).
+- `docs/decisions.md`: three DECISION lines (the throw; Tonnage's answer; the warm-up).
 - Everything else is in `features/souls/`, `ghost_n40.json` and its schema, `docs/ghosts/`, my
   tests.
 
-## Digests and gates (on `2503dd2a8`, 03:13-03:30; after it only docs and the view-only
-`7e153caf2`, whose own tests passed: `test_souls_n40_answer`, `test_ghost_deploy_view` 7 of 7, and
-the commit hook's lint 22 of 22)
+## Digests and gates
 
-- `node tools/lint/lint.mjs`: all 23 checks pass.
-- `node tools/tests/run_unit.mjs --changed=int-n40`: 1056 passed, 0 failed, 0 skipped.
-- `node tools/tests/run_scenarios.mjs --changed=int-n40`, flags off: 39 passed. No digest moved
-  (also 71 of 71 on two full `--changed` runs earlier in the night).
+- On `64120437c` (after the warm-up commit), 04:17-04:24:
+  `node tools/tests/run_unit.mjs --changed=int-n40`: 1058 passed, 0 failed, 0 skipped;
+  `node tools/tests/run_scenarios.mjs --changed=int-n40`, flags off: 39 passed, no digest moved.
+- `node tools/lint/lint.mjs`: all 23 checks pass (the warm-up commit ran the full lint).
+- Earlier on `2503dd2a8`: unit 1056 passed, scenarios 39 passed; two full `--changed` runs in the
+  night: 71 of 71.
 - Smoke under `--n40=on`, headless: survival, prologue, arena city with Dent, a boss duel with
   Kerf: SCRIPT ERROR 0 (the arena runs end on the runner's timeout, as always).
 
@@ -105,7 +113,8 @@ the commit hook's lint 22 of 22)
 2. `c1-dent-throw-before-after.mp4`: main | n40, same seed and tick (normal speed, then half).
 3. `c6-tonnage-answer-before-after.mp4`, `c6-tonnage-answer-stills.png`: the perfect dodge, a ring
    and nothing | Tonnage on the four shooters.
-4. `c2-dent-throw-wave2.mp4`, `c3-dent-ready-car.mp4`, `c5-roam-tonnage.mp4` (free roam).
+4. `c9-first-press-hitch.txt`: the first-press frame before | after.
+5. `c2-dent-throw-wave2.mp4`, `c3-dent-ready-car.mp4`, `c5-roam-tonnage.mp4` (free roam).
 
 ## Calls for the owner
 
@@ -125,6 +134,9 @@ the commit hook's lint 22 of 22)
   lift. A shadow or a little scale during the flight needs the vehicles lane's car drawing.
 - The squad's route map is rebuilt only in the gauntlet; on other stages a thrown car's walls
   update but no route map is rebuilt (quest 1's ghost cars have no curb box, so nothing changes).
+- The first-press stall moved into the fight's opening frames (frame 1 159 ms, frame 2 77 ms):
+  felt as a slightly longer load, not mid-fight. A loading screen that ran the warm-up would hide
+  it entirely.
 - Paid answers are rare (2-3 a run): the 4-tick perfect window is the approved definition.
 - Not played by hand.
 
