@@ -251,3 +251,12 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
 
 - `node tools/lint/lint.mjs`: all 23 checks pass. `run_unit --changed=int-n40`: 767 passed, 0 failed,
   1 skipped. `run_scenarios --changed=int-n40`: 41 passed (no digest moved). Report written.
+
+## After the gates (04:00-04:15): quest 1 in real time
+
+- `dev/bench/quest1_frames.gd --from=13000 --frames=1200` (quest 1 fast-forwarded to Dock 9 by the
+  scripted pad, then 1200 one-tick frames timed; windowed, contended machine), `--n40=on`, impact-n40
+  off | on: frames over 20 ms 6 -> 4 (the two start frames in both; 265 at 24 ms and 279 at 20 ms gone;
+  271 and 412 at 23-25 ms in both), max 51.8 -> 41.8 ms (frame 2, the start), p99 14.5 / 14.7 ms. A
+  small gain at Dock 9: the fast-forward has already loaded most of what the fight uses before the
+  timed frames begin, so this bench cannot show a quest's FIRST kill. No code changed after the gates.

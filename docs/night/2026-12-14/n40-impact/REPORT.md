@@ -70,7 +70,9 @@ loads, not the drop's draw).
 - Prologue fight (`--bot --seed=1`), frames over 25 ms after the load: 5 (177 ms) -> 0 (one run showed a 29 ms
   frame at 1166, Rivet's first dust beat, not a kill).
 - Quest 1 (Dock 9 clip, `--verbose`): main-thread loads after the start 45 -> 29 (the rest: HUD art, Rivet's
-  gun strips, cast portraits).
+  gun strips, cast portraits). Quest 1 in real time at Dock 9 (`dev/bench/quest1_frames.gd --from=13000`,
+  1200 frames): frames over 20 ms 6 -> 4, a small gain; the bench fast-forwards past the quest's first kills,
+  so it cannot show them.
 - Roam fight (their branch applied for one run): 0 -> 0 frames over 25 ms; no gain to claim, no harm.
 - First kill's own handler (`KillView._on_killed`, probed): 5.1-5.3 ms -> 0.65 ms.
 - Not claimed: the King duel take (frames hover at 25 ms there; counts 198 / 189 -> 53 / 21, no cause found).
