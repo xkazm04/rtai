@@ -12,6 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # tool-tests read the real art (the prop audit decodes PNGs): LFS pointers fail them.
+          lfs: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -95,7 +98,8 @@ jobs:
           SHA=$(sed -n 's/^windows_sha512 = "\(.*\)"/\1/p' versions.toml)
           curl -fsSL "$URL" -o "$RUNNER_TEMP/godot.zip"
           echo "$SHA  $RUNNER_TEMP/godot.zip" | sha512sum -c -
-          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          # Git Bash on the Windows runner has no unzip; setup-python above provides python.
+          python -m zipfile -e "$RUNNER_TEMP/godot.zip" "$RUNNER_TEMP/godot"
           BIN=$(ls "$RUNNER_TEMP"/godot/*_console.exe)
           "$BIN" --version
           echo "GODOT_BIN=$BIN" >> "$GITHUB_ENV"

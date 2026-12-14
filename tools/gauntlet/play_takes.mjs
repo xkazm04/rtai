@@ -11,7 +11,7 @@
 // take summaries to evidence/n31/foes/takes/<name>.json. Scratch: build/n31/takes/<name>/.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { join, posix, win32 } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
@@ -33,7 +33,7 @@ export function parse(argv) {
     if (!/^\d+$/.test(x ?? '') || Number(x) < min || Number(x) > max) throw new Error(`--${name} must be an integer in ${min}..${max}`);
     return Number(x);
   };
-  if (!v.out || !isAbsolute(v.out)) throw new Error('--out=<absolute masters dir> is required');
+  if (!v.out || !(win32.isAbsolute(v.out) || posix.isAbsolute(v.out))) throw new Error('--out=<absolute masters dir> is required');
   if (!/^[a-z0-9_]+$/.test(v.name ?? '')) throw new Error('--name=<stem> is required (a-z 0-9 _)');
   const profile = v.profile ?? 'average';
   if (!['novice', 'average', 'expert'].includes(profile)) throw new Error('unknown --profile ' + profile);
