@@ -194,3 +194,8 @@ From the `hug` runs' telemetry (seed 1): every boss respawns Rivet near (King 7,
 respawns near a fight), every brain counts the bot's shots (297-327 a fight), and King deflects
 (14). Krump's deflect is 0 because it is the general's on foot and the hugger never ejected him
 (the suit took 330 hp off it first): as designed, not a fault.
+
+## Close (03:45-04:00)
+
+Full lint: 23 of 23. `run_unit --changed=int-n40`: 301 passed, 0 failed. `run_scenarios
+--changed=int-n40`: 37 passed. Report written (`REPORT.md`).
