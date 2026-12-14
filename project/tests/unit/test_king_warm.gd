@@ -22,3 +22,14 @@ func test_off_nothing_is_requested() -> void:
 	var before: int = KingWarm.requested
 	KingWarm.step(70)
 	assert_eq(KingWarm.requested, before, "flag off: main's lazy loads")
+
+
+func test_on_by_default_with_the_kill_warm_and_off_when_asked() -> void:
+	BossArtN40.forced = -1
+	LaunchArgs.parse([])
+	assert_true(KingWarm.on(), "d40: his art loads on threads with no flag")
+	LaunchArgs.parse(["--bossart-n40=off"])
+	assert_false(KingWarm.on(), "an explicit off is main's before")
+	LaunchArgs.parse(["--warm-kills=off"])
+	assert_false(KingWarm.on())
+	LaunchArgs.parse()

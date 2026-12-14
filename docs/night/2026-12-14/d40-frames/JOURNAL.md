@@ -114,3 +114,26 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
 - Night off also showed `arena_robot_rigs.gd` 31 ms at a frame inside wave 4: the war machine's spare being
   built mid-fight (FightWarm names wave 5's kinds during wave 4). The spare is now built only while no hostile is
   alive (the wave break, the pick card), never mid-fight.
+- **Measured** (night-off spans, same seed; the machine quieter at 10:50 than at 10:30, so whole-run counts are
+  not comparable, the node rows are): `draw: fx_ground.gd` p99 11.6 -> 0.24 ms, max 14.4 -> 0.69 ms (the held
+  scorch items: p99 0.65, max 9.7 on a frame many fade together); the war machine's arrival takes its spare
+  (probe: rig 0.0 ms, the rest 3.1 ms); `arena_robot_rigs.gd` max 31.0 -> 11.5 ms (the spare's build, now in
+  the wave break). The 12 worst frames of the run: the first soul deploy (`ghost_deploy_view.gd` 57 ms,
+  night off: souls' own warm is behind `--souls-n40`), then nothing over 32 ms summed.
+
+## Cycle 6 (10:50-11:00): the King's opening
+
+- `KingWarm` (n40 bossart: every png of his art asked of the loader's threads when his view first runs) was
+  behind `--bossart-n40` (off), so main's King still decoded his sheets on the frames a pose first asked.
+  Now on by default with the kill warm (`KingWarm.on()`: `ImpactN40.warm()`, or the bossart flag; an explicit
+  `--bossart-n40=off` / a forced BossArtN40 is the before). Shared edit: `features/bosses/king/king_warm.gd`
+  (the gate, 7 lines), and its test.
+- **Measured** (dev arena, King, boss bot, 900 frames, windowed `--fixed-fps 60`, `--spans`, one run an arm):
+  `king_body_view.gd` `_process` max **92.6 -> 26.0 ms** (frame 0 93 -> 8 ms), p99 5.4 -> 1.9 ms; the
+  opening's frames over 25 ms summed 2156 -> 1778 ms.
+- What is left of the opening, named: (a) frames 6-61 at 25-45 ms: the arena floor's held child redrawn on
+  every frame of the boss pitch ease (ViewPitchEase -> `ViewMode.set_pitch` -> `revision`), its props 16-20 ms a
+  redraw, 3-6 ms with `--look-n39=off`: the n39 pen-stroke prop shadows. gfx fixed exactly this on its branch
+  (`fbf8663f6` "prop pen shadows are built once, not on every frame of the boss pitch ease"), so not touched
+  here. (b) frame 31 (114 ms summed): `character_rigs.gd` 28 ms + `king_body_view.gd` 26 ms (the riders' and
+  his rigs' first full pose and the car's first blow) + `prop_occlusion.gd` 24 ms at frame 30.

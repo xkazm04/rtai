@@ -19,6 +19,14 @@ static var _started: Dictionary[int, bool] = {}
 static var requested: int = 0
 
 
+## d40 frames: on by default with the kill warm (load timing only, ImpactN40.warm); an explicit
+## `--bossart-n40=off` (or a forced BossArtN40) is the before.
+static func on() -> bool:
+	if BossArtN40.forced >= 0 or LaunchArgs.has(BossArtN40.FLAG):
+		return BossArtN40.on()
+	return BossArtN40.on() or ImpactN40.warm()
+
+
 ## Each frame of his view: the first frame at a pitch requests its art, then collects it.
 static func step(pitch: int) -> void:
 	start(pitch)
@@ -27,7 +35,7 @@ static func step(pitch: int) -> void:
 
 ## Requests every png under his art folder for `pitch` (once per pitch), the bust sheets first.
 static func start(pitch: int) -> void:
-	if not BossArtN40.on() or _started.has(pitch):
+	if not on() or _started.has(pitch):
 		return
 	_started[pitch] = true
 	for path: String in queue_of(pitch):
