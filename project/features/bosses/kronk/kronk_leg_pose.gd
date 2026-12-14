@@ -3,8 +3,8 @@ extends RefCounted
 ## n40 bossart (render only, `--bossart-n40`): Kronk's own legs have poses, not only a walk
 ## (gtai-art/n40-bossart-kronk: generated, one image per view, four poses each, fitted to the
 ## walk sheet's feet). The duel's state picks one; &"" keeps the walk cycle:
-## - WIDE: a planted straddle, knees out. His aim is locked (BossDuelState PLANTED) for a slam,
-##   the pull or the stomp's drop, he strikes with them, or a hit glanced off his brace.
+## - WIDE: a planted straddle, knees out. His aim is fixed for a slam (the magnet's hitch), the
+##   pull or the stomp's drop, he strikes with them, or a hit glanced off his brace.
 ## - LIFT: the stomp's tell, one stamp foot raised under the hip.
 ## - BUCKLE: a knee down on the street. His stance broke, a parry has him reeling, or the
 ##   counter-strike folded him.
@@ -53,13 +53,20 @@ static func _blow(f: BossFight) -> StringName:
 	if f.state == BossFight.State.WINDUP:
 		if id == &"stomp":
 			return LIFT
-		return WIDE if id in PLANT_ROWS and f.locked else &""
+		return WIDE if id in PLANT_ROWS and _locked(f) else &""
 	var spent: bool = f.state == BossFight.State.RECOVER and f.t >= 0
 	if f.state != BossFight.State.ACTIVE and not spent:
 		return &""
 	if id in LUNGE_ROWS:
 		return LUNGE
 	return WIDE if id in PLANT_ROWS else &""
+
+
+## His aim is fixed: a crane row's hunting ring has hitched (KronkPoses.hitch_at, the magnet's
+## "move now"; such a row reads locked from its first tick), any other row's aim is locked.
+static func _locked(f: BossFight) -> bool:
+	var lock: int = KronkPoses.hitch_at(f)
+	return f.t >= lock if lock > 0 else f.locked
 
 
 ## The strip for a pose, or null when its art is missing (the walk then shows).

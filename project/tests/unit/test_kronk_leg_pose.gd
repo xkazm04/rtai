@@ -69,3 +69,26 @@ func test_every_pose_strip_is_five_walk_cells() -> void:
 		assert_not_null(tex, pose)
 		if tex != null:
 			assert_eq(tex.get_size(), Vector2(1440, 288), "%s: 5 views of a 288 px cell" % pose)
+
+
+func test_the_lock_stamps_both_feet_once() -> void:
+	BossArtN40.forced = 1
+	var f: BossFight = _fight()
+	var beats: KronkBeats = KronkBeats.new()
+	beats.steps = KronkSteps.new()
+	f.attack = f.spec.attacks[&"magnet_slam"]
+	f.state = BossFight.State.WINDUP
+	f.t = 20
+	f.locked = false
+	beats._plant(f, f.now())
+	assert_eq(beats.steps.count(), 0, "still aiming")
+	f.locked = true
+	beats._plant(f, f.now())
+	assert_eq(beats.steps.count(), 2, "a footfall under each foot")
+	beats._plant(f, f.now())
+	assert_eq(beats.steps.count(), 2, "once per tell")
+	BossArtN40.forced = 0
+	var off: KronkBeats = KronkBeats.new()
+	off.steps = KronkSteps.new()
+	off._plant(f, f.now())
+	assert_eq(off.steps.count(), 0, "flag off: no stamp")

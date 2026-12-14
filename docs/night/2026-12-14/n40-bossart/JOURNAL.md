@@ -83,3 +83,15 @@ ticks where unify's brace is up pulled out as stills.
 - Kronk's blow pose now stays through his recovery while he stands (the claw out, the magnet in the ground) and
   gives way to the walk once he moves; filmed: the jab's lunge holds through its recovery and through the parry's
   hit, then he walks. The slam's recovery in this take walks at once (no change visible there).
+
+## Cycle 4 (02:25-02:35): Kronk stamps into his stance at the hitch
+
+- Traced on film: the slam's WIDE legs came on as soon as he stopped walking, well before the magnet's hitch,
+  because a crane row reads `locked` from its first tick (`KronkPress._begin` sets it; the hunting ring's real
+  lock is `press.lock_t`, the tick the magnet hitches up its cable: n38's "move now"). `KronkLegPose` now plants a
+  crane row at `KronkPoses.hitch_at` and any other row at `f.locked`.
+- `KronkBeats._plant`: the tick the legs go wide for a fixed tell while he stands, both feet stamp: a footfall
+  mark under each foot (1.3 m either side), one step cue and the camera's footfall kick at weight 1.5, and the
+  trunk drops onto the legs (the existing footfall dip). Once per tell; flag off nothing (the pose is &"").
+- Filmed (humanduel seed 1, frames 360-425 every 6): walking legs, then on the hitch the straddle with dust under
+  both feet, held through the drop. The hitch now has the body, the feet and the clank on one beat.
