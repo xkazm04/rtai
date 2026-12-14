@@ -160,3 +160,13 @@
   21.4 | 0.0; all ten end wrecked (28.4 | 29.5 s). The main fix holds on seeds it was not built on.
 - Note for the report: most n39 cruiser crashes happened 25-35 m behind him, off screen at the
   speed camera. What a player sees is the result: cruisers that keep up (the pressure line).
+
+## Close (03:30-03:50, early: the lane's items are done and the last three tries were noise)
+
+- A traffic hit traced (careful seed 1, 40 hp at 15 m/s): the cruiser on its trail at full lock
+  holds its heading (the wheel lags), the straight look is off by its gate, it meets a crossing car.
+  Left as still weak with the chatter case; temporary trace reverted.
+- Free-roam smoke (`main.tscn --n40=on --drive-start=toner_room`, 900 frames): no script error.
+- lint 23/23; `run_unit --changed=int-n40` 1147 passed 0 failed; `run_scenarios --changed=int-n40`
+  52 ran, no digest moved, `city_chase.nav_max_us` CONTENDED (7 other runs), not judged.
+- REPORT.md written; takes and `frames.json` in `gtai-masters/n40/vehicles/`.
