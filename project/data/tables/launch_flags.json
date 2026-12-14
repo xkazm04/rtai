@@ -416,7 +416,7 @@
       "flag": "--bossart-n40",
       "kind": "experiment",
       "lane": "n40-bossart",
-      "note": "n40 bossart: Kronk's own legs pose with the duel (planted wide, stomp foot raised, a knee down when broken, a lunge), and a braced boss turns dull iron and rings at every glance (render only); also on under --n40=on unless --bossart-n40=off; turns on --boss-poses unless that is off; off = the n39 looks",
+      "note": "n40 bossart (render only): Kronk's own legs pose with the duel (planted for a fixed slam and his swings, a stomp foot raised, a lunge, and what Rivet's defence did: stumble, thrown on his heels, one knee, both knees, crouched behind his brace), his delayed slam gets the slam's body, and a braced boss turns dull iron and rings as the brace comes up and at every glance; also on under --n40=on unless --bossart-n40=off; turns on --boss-poses unless that is off; off = the n39 looks",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",
