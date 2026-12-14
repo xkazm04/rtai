@@ -76,9 +76,9 @@ dropped: one synchronous load per frame (68 and 51 ms frames).
 - 7e3160746 the flag's note.
 - ae39a6eda Torque's tell and blow drawn over a Rivet in front of him (`TorqueTellFront`).
 - 84e0c6100 braced King: the car and cape go iron with the riders.
-- the lurch's crouch and landing on the existing poses (cycle 14).
-- an explicit `--n39=off` or `--boss-poses=off` keeps the n39 poses off under this flag (cycle 15).
-- the King's opening stutter: `KingWarm` and the four bust sheets' import (cycle 16).
+- 8cd2f1f91 the lurch's crouch and landing on the existing poses.
+- 8f7c73b88 an explicit `--n39=off` or `--boss-poses=off` keeps the n39 poses off under this flag.
+- 5a4f89b7b the King's opening stutter: `KingWarm` and the four bust sheets' import.
 - 508f2b190 and the close commit: journal, report.
 
 Tried and reverted:
@@ -90,6 +90,7 @@ Tried and reverted:
   there). Not committed.
 - The whole view's tint (cycle 1): darkened Kronk's scrap, boom and magnet with him; and a 2.2x warm ring that
   turned rust and olive amber (amber is fire). Both replaced in cycle 2.
+- A bluer glance ring for Krump only: his grey stone parts went lavender (the police's blue). Reverted.
 - CHECKED (a pulled blow) has no pose: every boss row in `boss_duel.json` owns its check, so the shared CHECK
   state is never entered under the stack; there is no word to pose.
 
@@ -128,7 +129,7 @@ of hits into a boss until the shield badge comes up: he goes iron and flashes at
   `torque_body_view.gd` (the z line, still 200), `king_body_view.gd` (one line, header rewrapped, still 235),
   `poses/boss_pose_flag.gd` (the n40 flag turns the n39 poses on).
 - New: `poses/boss_art_n40.gd`, `poses/boss_brace_skin.gd`, `kronk/kronk_leg_pose.gd`,
-  `torque/torque_tell_front.gd`, `king/king_warm.gd`, eight `kronk/art/kronk_legs_*.png`, three test files. No fight logic, timing,
+  `torque/torque_tell_front.gd`, `king/king_warm.gd`, eight `kronk/art/kronk_legs_*.png`, four test files. No fight logic, timing,
   brain, stance or defence file was touched; no debt line added.
 
 ## Digests, lint, unit, scenarios
