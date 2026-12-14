@@ -186,3 +186,9 @@ ticks where unify's brace is up pulled out as stills.
   is LAND. Filmed against the kite bot (seed 1, the bound at 325-370 every 5 frames, off | on): before he gathers
   on walking legs; after he squats low on bent knees for the crouch, then bounds; the landing reads as a spread
   stance on the frames after touchdown.
+
+## Cycle 15 (03:58-04:05): an explicit --n39=off wins
+
+- `BossPoseFlag`: the n40 flag turned the n39 boss poses on even beside an explicit `--n39=off` (the umbrella
+  rule says an explicit off wins). Now `--boss-poses=off` or `--n39=off` keeps them off under `--bossart-n40`.
+  Re-filmed the Kronk duel under `--n40=on`: thrown on his heels, then both knees, as before.

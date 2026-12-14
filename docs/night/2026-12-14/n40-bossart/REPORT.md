@@ -58,6 +58,7 @@ by hand: every read below is from filmed bot duels (humanduel, human, duel, pres
 - ae39a6eda Torque's tell and blow drawn over a Rivet in front of him (`TorqueTellFront`).
 - 84e0c6100 braced King: the car and cape go iron with the riders.
 - the lurch's crouch and landing on the existing poses (cycle 14).
+- an explicit `--n39=off` or `--boss-poses=off` keeps the n39 poses off under this flag (cycle 15).
 - 508f2b190 and the close commit: journal, report.
 
 Tried and reverted:
