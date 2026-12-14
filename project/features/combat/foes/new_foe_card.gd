@@ -106,11 +106,11 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	var inv: Transform2D = transform.affine_inverse()
 	_shadow.transform = inv * Transform2D(0.0, ground)
 	_marks.transform = inv
-	_marks.cable(self, h, brain as WinchBrain, down)
+	_marks.cable(self, h, brain as WinchBrain, held)
 	_marks.shell(self, brain as LobberBrain, arena.tick, held)
 	if _neck != null:
 		_neck.transform = inv
-		_neck.read(self, h, brain as SnapperBrain, down)
+		_neck.read(self, h, brain as SnapperBrain, held)
 	var head: Vector2 = at - Vector2(0.0, HEIGHT_M[kind] * HEAD_K * SimConst.PX_PER_M)
 	_marks.glint(head, locked(drawn, arena.tick), arena.tick)
 

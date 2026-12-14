@@ -165,3 +165,7 @@ stance book breaks them and when a finisher kills them.
   the canister arrives and (its burst waits for the brain) hung 0.6 m over the landing spot until
   the lobber was stepped again. Now (flag on) an arrived canister lies on the street while its
   lobber is held. The delayed burst itself is the n39 sim and stays as it is.
+- And the cable and tongs: any hold cancels the attack when the brain is stepped again
+  (`NewFoeBrain.resync` interrupts), so the winch's cable and the snapper's tongs now drop slack
+  for every hold, not only a break (a stunned winch no longer keeps a taut cable to where Rivet
+  stood).
