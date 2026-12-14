@@ -99,3 +99,14 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   loaded machine: the three as `node --test` runs them (in parallel) **23.7 s** against 43.4 s for the one file.
   Under the governor (`GTAI_CAP_STATUS`, `--test-concurrency=1`) files still run one at a time: there the sum stays
   ~45 s, because the cost is ~1300 git processes at 20-75 ms, not the file. No test changed; 27 of 27 green.
+
+### Cycle 7 (01:47-02:05): the close says its own time; a body pressed to a wall counts nearer
+
+- `night close --dry-run` ends with an estimate a step at a time against the hour (`estimate`, `MINUTES`: a
+  merge's scoped lint 0.5 min a lane (measured 8 s on this lane's 29 files), DLLs 1, the gates once 25 (unit
+  7.3 + scenarios 8.6 + tool tests, n39's numbers), the smoke by its mode (quick 20), the page 5); over 60 it says
+  what `--smoke=headless` or `--smoke=off` saves. Ten lanes, quick: ~56 min. Close tests 8.
+- The watch: a foe still for 5 s between reach (1.6 m) and 3 m now counts when it is pressed to a wall (a body
+  stuck on a wall near Rivet), and not when it stands in the open (a foe may hold there). GUT test added.
+- The quick smoke's real time on int-n40 could not be read tonight: the governor held each Godot for its memory
+  budget (the machine at 82-99 % CPU, 82-99 GB of 100), about 1 run a minute against ~12 s of run each.

@@ -122,6 +122,21 @@ export function summary(state) {
     '| step | state | seconds | verdict | log |', '|---|---|---|---|---|', ...rows, ''].join('\n');
 }
 
+/** What each step costs on a quiet machine, in minutes (measured: n39 r3-r4 and n40; the governor's waits come on
+ *  top when the lanes still run): a merge's scoped lint a lane (8-30 s measured), the gates once (the tool tests, the unit suite,
+ *  the scenarios), the debt fold, each smoke, the page. */
+export const MINUTES = { lint: 0.5, gates: 25, native: 1, smoke: { quick: 20, headless: 15, both: 35, soak: 20, all: 55, off: 0 }, page: 5 };
+
+/** The dry run's last line before its verdict: the close's time, step by step, and whether it fits the hour. */
+export function estimate(steps, lanes, smoke) {
+  const parts = [];
+  if (steps.includes('merge')) parts.push(['merge', Math.round(lanes * MINUTES.lint + MINUTES.native + MINUTES.gates)]);
+  if (steps.includes('smoke')) parts.push([`smoke (${smoke})`, MINUTES.smoke[smoke] ?? 0]);
+  if (steps.includes('page')) parts.push(['page', MINUTES.page]);
+  const total = parts.reduce((a, [, m]) => a + m, 0);
+  return `close: estimate on a quiet machine: ${parts.map(([n, m]) => `${n} ~${m} min`).join(', ')}: ~${total} min${total > 60 ? `: MORE than the hour (--smoke=headless saves ${(MINUTES.smoke[smoke] ?? 0) - MINUTES.smoke.headless} min, --smoke=off ${MINUTES.smoke[smoke] ?? 0})` : ', within the hour'}`;
+}
+
 function dryRun(ctx, steps) {
   let stops = 0;
   ctx.out(`close: DRY RUN for ${ctx.night} into ${ctx.int}: ${steps.join(' -> ')}`);
@@ -138,6 +153,8 @@ function dryRun(ctx, steps) {
     } else if (s === 'smoke') ctx.out(ctx.smoke === 'off' ? 'close: smoke: off' : `close: smoke: node ${smokeArgs(ctx).map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')} (limit ${ctx.timeout ?? SMOKE[ctx.smoke][1]} min)`);
     else ctx.out(`close: page: node ${pageArgs(ctx).map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')}`);
   }
+  const lanes = (ctx.lanes ?? nightTrees(ctx.here, ctx.night, ctx.run).lanes.map((w) => w.branch)).length;
+  ctx.out(estimate(steps.filter((s) => !ctx.done.includes(s)), lanes, ctx.smoke));
   ctx.out(`close: DRY RUN: ${stops ? `${stops} step(s) would stop (named above)` : 'every step would run'}; nothing was changed`);
   return stops ? 1 : 0;
 }
