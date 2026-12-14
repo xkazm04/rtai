@@ -136,3 +136,17 @@ with the one line tried locally in `RoamStage.setup` the crew took cover behind 
 once (7 takes in each 40 s take) but the pin fight stalled (Rivet 100 hp, 4 kills): the nearest still
 car in a pin is often Rivet's own, beside him. Not recommended as is; the reader stays inert (no meta,
 no change), noted for the roam lane.
+
+## Cycle 5 (03:00-03:20): the turret covered (tried, reverted)
+
+8-seed gauge first (seeds 39, 7, 2026, 5, 11, 13, 17, 23 x 5 waves): both sides 9/14/19 m
+0.179 / 0.192 / 0.254 (n39) -> 0.134 / 0.148 / 0.216 (n40); per seed at 9 m the n40 arm is lower in 5,
+higher in 2, equal in 1, and the n39 arm alone ranges 0.055-0.334, so this is mostly the scatter of
+runs that part early, but no arm of mine came out above. Rockets that crossed a living mate 12 of 42
+-> 2 of 30; rifles 0.166 -> 0.118; rounds through a mate's line 0.051 -> 0.037; Rivet hp lost 1143 ->
+1013.
+`SquadTurretCover`: when Rivet comes within 6 m of a sentry turret, the nearest free gunman runs to a
+spot beside it and fights from there (Rivet at the turret's back has a gun on him). Unit-tested; in
+8 waves of seed 39 it fired twice (waves 6 and 7). The wave-6 take (`build/n40/turret_on_s39.mp4`) is a
+riot-shield scrum at the plaza where I could not pick out the turret or the cover man at play speed.
+Unseen is not a result: reverted (file, test, hooks), the draft kept in `build/n40/bin/`.
