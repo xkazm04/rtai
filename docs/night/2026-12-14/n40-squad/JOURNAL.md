@@ -112,3 +112,27 @@ With MAX_HELD 2: 0.117 / 0.168 / 0.245, car takes 17, ticks at a car 667, hp los
 with 4. Two car men hold 667 of about 50 000 foe-ticks, which cannot by itself move the 9 m ring by
 0.05; the arms part at the first different decision and four seeds do not settle it. Kept at 2 (the
 smaller change to the ring), and the ring goes to the still-weak list with an 8-seed rerun at the close.
+
+## Fix (02:55): the boss arenas' SCRIPT ERROR (director's report)
+
+`SquadCars._read` indexed `walls.kinds[i]` as if it ran parallel to `walls.boxes`; a boss stage appends
+solids to `boxes` with no kind (`boss_hook.gd`, `krump_landing.gd`, `cover_query.gd`), so King errored
+at 79 s and Kronk at 18 s under `--n40=on`. The reading moved to `SquadCarBoxes` with the index guarded;
+test `test_boxes_with_no_kind_are_skipped_not_an_error`. Repro after: Kronk and King, 5400 frames each,
+`--boss-brain=on --duel-kit=on --stance=on --bot=boss --n40=on`: SCRIPT ERROR 0.
+
+## Cycle 4 (02:25-02:55): the foot police in free roam (with the roam lane, read only)
+
+Tried on a throwaway branch (`n40-roam` merged into mine, deleted after; nothing of roam's is in my
+branch). The roam pocket spawns the cops as `ArenaSquad` members, so under `--n40=on` they already get
+the squad layer. `roam_probe`, 40 s, n40 on, `--squad-tactics=off` | on:
+- pin take: Rivet ends at 91.6 | 71.2 hp, rounds into his guard (deflects) 9 | 2, kills 11 | 12;
+- chase take: 49.6 | 58.0 hp, deflects 27 | 19, kills 14 | 22.
+The cops stop feeding his guard in both. Fallbacks never fire in a pocket (four men; the call needs
+three free). Takes: `build/n40/roam_pin_off.mp4` / `roam_pin_on.mp4`.
+Cruisers as cover: `SquadCarBoxes` also reads a stage's still, unseated car bodies when the stage
+hands its VehicleService to the arena as meta `SquadCarBoxes.META`. Roam does not do that (its file);
+with the one line tried locally in `RoamStage.setup` the crew took cover behind the stopped cars at
+once (7 takes in each 40 s take) but the pin fight stalled (Rivet 100 hp, 4 kills): the nearest still
+car in a pin is often Rivet's own, beside him. Not recommended as is; the reader stays inert (no meta,
+no change), noted for the roam lane.

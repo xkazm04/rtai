@@ -22,7 +22,7 @@ const LOST_TICKS: int = 45
 ## A new car is taken only while Rivet moves slower than this (a fight that has settled).
 const SLOW_MPS: float = 2.5
 
-## This tick's car boxes (the walls' low boxes with a parked car's footprint).
+## This tick's car boxes (SquadCarBoxes: the street's parked cars, a stage's still car bodies).
 var boxes: Array[Rect2] = []
 ## Member id -> its spot at a car, and the car.
 var held: Dictionary[int, Vector2] = {}
@@ -33,16 +33,16 @@ var took: int = 0
 var turned: int = 0
 var over_rounds: int = 0
 var stand_ticks: int = 0
-var _walls: ArenaWalls = null
-var _count: int = -1
+var _where: SquadCarBoxes = SquadCarBoxes.new()
 
 
 static func is_car(box: Rect2) -> bool:
-	return box.size.is_equal_approx(GauntletCars.FOOT)
+	return SquadCarBoxes.is_car(box)
 
 
 func note(arena: CombatArena, pit: EnemyPit) -> void:
-	_read(arena.walls)
+	_where.read(arena)
+	boxes = _where.boxes
 	var alive: Dictionary[int, bool] = {}
 	for e: EnemyAgent in pit.agents:
 		if e.alive():
@@ -50,19 +50,6 @@ func note(arena: CombatArena, pit: EnemyPit) -> void:
 	for id: int in held.keys():
 		if not alive.has(id) or not boxes.has(car_of[id]):
 			release(id)
-
-
-func _read(w: ArenaWalls) -> void:
-	if w == _walls and (w == null or w.boxes.size() == _count):
-		return
-	_walls = w
-	_count = w.boxes.size() if w != null else -1
-	boxes.clear()
-	if w == null:
-		return
-	for i: int in w.boxes.size():
-		if w.kinds[i] == "cover_low" and is_car(w.boxes[i]):
-			boxes.append(w.boxes[i])
 
 
 func release(id: int) -> void:
