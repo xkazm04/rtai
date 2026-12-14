@@ -45,7 +45,7 @@
   stronger, puddle rims at 0.4: the shop windows on the north kerb each lay a clear rippled column across the
   road, the hatch ring of each pool is much quieter, the puddles stop reading as a contour map.
 
-## Cycle 1b (01:15-01:32): the take, and the puddles toned down
+## Cycle 1b (01:15-01:28): the take, and the puddles toned down
 
 - Lint after the build: a test line past 100 columns and `light_layer.gd` at 209 lines (past the soft cap).
   RainFall is now stepped by the rain layer it ramps (`RainLayer.fall`), LightLayer only asks
@@ -59,7 +59,7 @@
   (share squared, 0.6), rims back to 0.55 of n39's: the road stays dark, the water reads as water, the cops and
   the dead read as before, the streaks stay.
 
-## Cycle 2 (01:32-01:50): the dusk's fog discs become light leaving the shops
+## Cycle 2 (01:28-01:39): the dusk's fog discs become light leaving the shops
 
 - Worst thing at dusk (cause checked in `StreetLampPools.block_lights`): every lit shopfront put a 6 m radial
   `shop_window` pool centred on the kerb line, so half of it fell back over the pavement, the frontage and the
@@ -74,7 +74,7 @@
   fans lie on the pavement and their streaks run down the soaked road.
 - First try at 7 m barely reached the far kerb from a 2.7 m pavement; 8 m reaches it.
 
-## Cycle 3 (01:50-02:15): feet in the rain, and the dusk fans shortened
+## Cycle 3 (01:39-01:56): feet in the rain, and the dusk fans shortened
 
 - Take v2 of the rain place (with the fans) showed the fans at dusk on the glass block (2 m pavement): 8 m fans
   from both kerbs met in the middle of the road as two stage-spotlight half-discs. Fan radius 8 -> 6.5 m: about
@@ -87,3 +87,12 @@
   under the body. A debug log showed 16 splashes live every second, so it was the print. Third try (crown 1.4 px,
   drops, wet spot, behind the body): beside the same frame without it, each walking cop has a small paper crown at
   his heels. Small at 32 px/m; visible, not loud. Kept.
+
+## Takes (01:56-02:10)
+
+- Final rain place take (the 6.5 m fans, splashes, tuned puddles), block 8, ticks 9960-11160, 30 fps 20 s:
+  `gtai-masters/n40/gfx/rain_place_after.mp4`, against `rain_place_before_dusk.mp4` (`--look-n40=off`, same
+  seed, same frames). Pairs at 10300 and 11000, and a 2x crop of one shop in the rain (`rain_streaks_2x.png`):
+  the fan from the shopfront, the streak breaking into ripple dashes down the soaked road, strokes in front.
+- The dusk place itself (block 5, tick 7000, off | on): `pair_dusk_shop_fans_7000.jpg`. Off: a grey disc on
+  every kerb; on: north and south shops each light their own pavement, the road between them stays clean.
