@@ -183,3 +183,9 @@ Frame cost (windowed, 1280x720, fixed 60 fps with vsync, gauntlet seed 39, the b
 two pairs back to back, the machine shared): draw calls 443 -> 473 mean (max 647 -> 691); frame
 p99 21.4 / 27.0 ms off vs 27.5 / 21.3 ms on; render CPU mean 0.88 / 1.04 vs 1.34 / 0.85 ms. The
 +30 draw calls are the cards; the frame times sit inside the pair-to-pair scatter.
+
+## Close gates (11:55-12:07)
+
+Lint 23/23; `run_unit --changed=main` 365 passed; `run_scenarios --changed=main` 38/38, no digest
+moved. Street takes re-filmed on the 12-car set (seed 4, the same drop at tick 1365 throws the van
+after, a ground blast before). Then a careful-driver box A/B (BotHand `average`), no code change.
