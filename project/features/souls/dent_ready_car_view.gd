@@ -1,0 +1,77 @@
+class_name DentReadyCarView
+extends Node2D
+## n40 souls: which car Dent's next press would take, shown before the press. While Dent is the
+## selected soul, ready (no cooldown, nothing deployed) and Rivet stands on foot: thin teal
+## corner brackets on the car his drop would blow (the car on the lane along Rivet's facing, as
+## n39; else the curb car DentCarFling would throw). Nothing when no car is in reach: the press
+## is the plain ram. Fainter than the wind-up's brackets (DentAimView), which take over on the
+## press. View only; a child of GhostDeployView.
+
+const TEAL: Color = HaulerLook.TEAL
+const INK: Color = Color(0.09, 0.08, 0.07)
+const HALF: Vector2 = Vector2(2.5, 1.15)
+
+## The deploy view this draws under (its stage is the one drawn).
+var host: GhostDeployView
+var _car: VehicleBody = null
+
+
+func _process(_delta: float) -> void:
+	_car = null
+	var ghosts: GhostPilot = host.stage.pilot.ghosts
+	if ready_for(ghosts) and host.stage.vehicles != null and host.stage.arena.rivet.alive():
+		_car = next_car(ghosts)
+	visible = _car != null
+	if visible:
+		queue_redraw()
+
+
+## Dent is selected and his drop would deploy on a press now.
+static func ready_for(ghosts: GhostPilot) -> bool:
+	var deploy: GhostDeploy = ghosts.deploy
+	if ghosts.forms.selected != DentStage.GHOST or not deploy.dump.fling.enabled:
+		return false
+	if deploy.phase != GhostDeploy.Phase.IDLE or deploy.cooldowns.has(DentStage.GHOST):
+		return false
+	return ghosts.forms.settled() and ghosts.forms.current() == GhostForms.BASE
+
+
+## The car a press along Rivet's facing would blow or throw (null = none).
+func next_car(ghosts: GhostPilot) -> VehicleBody:
+	var rivet: Fighter = host.stage.arena.rivet
+	var row: GhostAttacks.DeployRow = ghosts.deploy.strike.attacks.deploy.get(DentStage.GHOST)
+	if row == null:
+		return null
+	var end: Vector2 = GhostDeploySpot.clip(
+		host.stage, rivet.pos, rivet.pos + rivet.facing.normalized() * row.range_m
+	)
+	var cars: Array[VehicleBody] = host.stage.cars()
+	var on_lane: VehicleBody = DentCarBomb.pick(
+		cars, rivet.pos, end, SoulsN39.shipped().car_reach_m
+	)
+	if on_lane != null:
+		return on_lane
+	var walls: ArenaWalls = host.stage.arena.walls
+	var cells: StageCells = host.stage.cells
+	var sight: Callable = func(a: Vector2, b: Vector2) -> bool:
+		return DentCarFling.clear(walls, cells, a, b)
+	var seek: float = ghosts.deploy.dump.fling.tuning.fling_seek_m
+	return DentCarFling.seek(cars, rivet.pos, end, seek, sight)
+
+
+func _draw() -> void:
+	if _car == null:
+		return
+	var ppm: float = SimConst.PX_PER_M
+	var c: Vector2 = _car.pos * ppm
+	var half: Vector2 = HALF * ppm
+	var arm: float = minf(half.x, half.y) * 0.45
+	var turn: float = _car.head.angle()
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			var corner: Vector2 = Vector2(half.x * sx, half.y * sy)
+			for leg: Vector2 in [Vector2(-arm * sx, 0.0), Vector2(0.0, -arm * sy)]:
+				var a: Vector2 = c + corner.rotated(turn)
+				var b: Vector2 = c + (corner + leg).rotated(turn)
+				draw_line(a, b, Color(INK, 0.35), 4.0, true)
+				draw_line(a, b, Color(TEAL, 0.55), 1.5, true)

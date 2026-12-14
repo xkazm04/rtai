@@ -95,3 +95,16 @@ Committed `5cae9294c` (01:33).
 - So none of the four fails to read on film at normal speed; the weakest thing left in Dent's
   power is that the player cannot know before pressing which car (if any) Dent will take. Next:
   show it.
+
+## Cycle 3 (01:45-): show the car before the press
+
+- `DentReadyCarView` (new, view only): while Dent is the selected soul, ready (no cooldown,
+  nothing deployed, base form settled) and the street has cars, thin teal corner brackets (alpha
+  0.55, 1.5 px over a 4 px ink line, fainter than the wind-up's) sit on the car his press would
+  take: the car on the lane along Rivet's facing (n39), else the curb car the throw would pick.
+  No car in reach: nothing, and the press is the plain ram. That is the "tell the player" half.
+- Unit: `test_souls_n40_fling` + `test_ghost_deploy_view`: 13 passed.
+- Filmed (Dent alone, seed 3, frames 90-290): walking up the street the near sedan gets its
+  brackets as soon as Rivet is within 12 m, the far one behind him does not; on the press the
+  full brackets, the tether and the speed lines replace them. Thin enough not to clutter the
+  street; you see it if you look for it. `c3-dent-ready-car.mp4`, `c3-dent-ready-car.png`.

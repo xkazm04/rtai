@@ -61,6 +61,7 @@ func _n39_views() -> void:
 		DentFuseView.new(),
 		DentCarBombView.new(),
 		DentFlingView.new(),
+		DentReadyCarView.new(),
 		OhmCircuitView.new(),
 		TonnagePinView.new(),
 		SoulDuelView.new(),

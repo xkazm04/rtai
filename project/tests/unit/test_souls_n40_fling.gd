@@ -183,3 +183,16 @@ func test_the_speed_lines_grow_as_the_car_gathers_speed() -> void:
 	assert_eq(DentFlingView.line_m(0.0), 0.0, "nothing on the press tick")
 	assert_lt(DentFlingView.line_m(0.2), DentFlingView.line_m(0.4))
 	assert_eq(DentFlingView.line_m(1.0), DentFlingView.LINE_M, "the longest on landing")
+
+
+func test_the_ready_cue_shows_only_while_dent_is_selected_and_ready() -> void:
+	pilot.ghosts.forms.selected = &"tonnage"
+	assert_false(DentReadyCarView.ready_for(pilot.ghosts), "another soul selected")
+	pilot.ghosts.forms.selected = &"dent"
+	assert_true(DentReadyCarView.ready_for(pilot.ghosts))
+	ghost.cooldowns[&"dent"] = 30
+	assert_false(DentReadyCarView.ready_for(pilot.ghosts), "on cooldown")
+	ghost.cooldowns.clear()
+	_build(0)
+	pilot.ghosts.forms.selected = &"dent"
+	assert_false(DentReadyCarView.ready_for(pilot.ghosts), "nothing with the flag off")
