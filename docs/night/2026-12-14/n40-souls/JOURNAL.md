@@ -164,3 +164,8 @@ Committed `5cae9294c` (01:33).
   four shooters, Tonnage stands on them in his slam, four hit numbers, the ring opens there and
   he fades. The paid dodge now reads as "the soul went and hit the man who shot at me".
   `c6-tonnage-answer-before-after.mp4`, `c6-tonnage-answer-stills.png`.
+- Measured (four souls, seeds 3 4 5, six waves, `--n40=on`, before = `--souls-n40=off`): paid
+  answers are rare either way (2-3 a run on two seeds, 1 on the third). Tonnage's answers:
+  before 3 answers, 1 kill (two hit nobody); after 2 answers, 6 kills (4 and 2: each landed on
+  a knot of shooters). Ohm's one answer on seed 5 is the same both ways. Scenarios `--changed`,
+  flags off, after the answer change: 71 passed, no digest moved.
