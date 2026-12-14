@@ -150,3 +150,14 @@ spot beside it and fights from there (Rivet at the turret's back has a gun on hi
 8 waves of seed 39 it fired twice (waves 6 and 7). The wave-6 take (`build/n40/turret_on_s39.mp4`) is a
 riot-shield scrum at the plaza where I could not pick out the turret or the cover man at play speed.
 Unseen is not a result: reverted (file, test, hooks), the draft kept in `build/n40/bin/`.
+
+## Cycle 6 (03:15-03:35): the fallback call on screen
+
+n39's still-weak: the call (the cop who stands, turns his back and shouts "(( ))") read only on a crop;
+the caller was the ordered man FARTHEST from Rivet, so at the screen's edge, with two small arcs. Under
+n40 the caller is the ordered man nearest 9 m from Rivet (on screen, out of his reach) and wears three
+arcs (radii 13 / 23 / 33 px). Tried a car "step" take at any pace first (a car spot within 4 m): it
+never fired on seed 39 (identical gauge), reverted.
+Film: seed 39, wave 1, the call at tick 778 in both arms (`04_call_before_after_s39.mp4`, still
+`04_call_before_above_after_below.png`). Before: the caller at the left edge 14 m out, two arcs. After:
+the caller in the middle of the fight 7-8 m off Rivet, three arcs, the chevrons on the others.

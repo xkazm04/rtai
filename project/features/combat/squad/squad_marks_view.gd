@@ -17,6 +17,8 @@ const SHOW_TICKS: int = 72
 const SHOUT_TICKS: int = 42
 ## The arcs' radii (px) and half span (radians) either side of the head.
 const SHOUT_R: Array[float] = [13.0, 21.0]
+## n40: three arcs, the outer one out to about 70 px across, so the call reads at full frame.
+const SHOUT_R_N40: Array[float] = [13.0, 23.0, 33.0]
 const SHOUT_SPAN: float = 0.6
 const HEAD_M: float = 1.95
 const HOOK: PackedVector2Array = [
@@ -38,7 +40,7 @@ static func paint(view: Node2D, arena: CombatArena) -> void:
 		var at: Vector2 = FoeStunView.px(h.pos + Vector2.UP * HEAD_M)
 		var shout: float = shouting(tactics, h.id, arena.tick)
 		if shout >= 0.0:  # the caller wears the call alone: arcs and chevrons read as one blot
-			_shout(view, at, shout)
+			_shout(view, at, shout, SHOUT_R_N40 if tactics.n40 != null else SHOUT_R)
 			continue
 		if tactics != null and ordered(tactics.rally, h.id, arena.tick):
 			_chevrons(view, at, h.pos.direction_to(tactics.rally.spot))
@@ -90,11 +92,11 @@ static func _chevrons(view: Node2D, at: Vector2, back: Vector2) -> void:
 
 
 ## Two arcs each side of the head that ripple out over the call (k 0..1).
-static func _shout(view: Node2D, at: Vector2, k: float) -> void:
+static func _shout(view: Node2D, at: Vector2, k: float, radii: Array[float]) -> void:
 	var pal: PaletteTokens = PaletteTokens.shared()
 	var grow: float = 1.0 + 0.35 * fmod(k * 3.0, 1.0)
 	for side: float in [0.0, PI]:
-		for r: float in SHOUT_R:
+		for r: float in radii:
 			var a0: float = side - SHOUT_SPAN
 			var a1: float = side + SHOUT_SPAN
 			view.draw_arc(at, r * grow, a0, a1, 10, pal.color(&"ink"), 6.0, true)

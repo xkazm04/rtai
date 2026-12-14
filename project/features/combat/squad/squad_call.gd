@@ -12,6 +12,8 @@ extends RefCounted
 const S := EnemyAgent.State
 ## 0.5 s: long enough to read at normal speed, short enough that the order is still news.
 const SIGNAL_TICKS: int = SimClock.TICK_RATE / 2
+## n40: the caller's distance from Rivet the pick prefers (on screen, out of his reach).
+const CALL_M: float = 9.0
 
 ## Who calls (-1: nobody yet), the tick of the call, where he turns; calls so far (the shout cue
 ## plays when this rises).
@@ -22,11 +24,14 @@ var calls: int = 0
 
 
 ## A call by the member of `who` farthest from Rivet (the one with time to stand a beat), who
-## turns toward `face_to`.
+## turns toward `face_to`. n40 (`--squad-n40`): the one nearest CALL_M off him instead, so the
+## caller stands on screen beside the fight, not at its edge (n39: he was often off screen).
 func give(who: Array[EnemyAgent], rivet: Vector2, face_to: Vector2, tick: int) -> void:
-	var best: float = -1.0
+	var best: float = -INF
+	var near: bool = SquadN40.enabled()
 	for e: EnemyAgent in who:
 		var d: float = e.pos.distance_to(rivet)
+		d = -absf(d - CALL_M) if near else d
 		if d > best or (d == best and e.id < caller):
 			best = d
 			caller = e.id
