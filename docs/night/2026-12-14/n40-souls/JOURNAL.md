@@ -108,3 +108,23 @@ Committed `5cae9294c` (01:33).
   brackets as soon as Rivet is within 12 m, the far one behind him does not; on the press the
   full brackets, the tether and the speed lines replace them. Thin enough not to clutter the
   street; you see it if you look for it. `c3-dent-ready-car.mp4`, `c3-dent-ready-car.png`.
+
+## Cycle 4 (01:50-): numbers over three seeds, and the gap the car leaves
+
+- Dent alone, seeds 3 4 5, six waves, `--n40=on`, before = `--souls-n40=off`:
+  car bombs 1 -> 4 in 29 -> 30 presses; kills by Dent's drops 60 -> 57 (21/18/21 -> 18/18/21).
+  The four presses that threw a car made 2, 5, 4, 4 kills (3.75 a press); the other presses
+  made 1.7 a press. The run total did not rise: one throw changes who is left standing and the
+  bot's waves then go their own way (seed 3 lost 3 kills later in the run). Seed 5 never had a
+  car within reach (its segments park none near the fights: "car=none" or 12.7-30 m). Of the
+  presses with no throw, the nearest car stood at 12.2, 12.5, 12.5, 12.7 m four times, just past
+  the 12 m reach; I kept 12: past it the car starts off the screen's short side (12.5 m from
+  Rivet to the top edge at 32 px/m), and a car arriving from off screen does not read.
+  So the limit now is how many cars the street parks, not Dent.
+- The thrown car left its cover box at the curb (the street builds a cover_low box per parked
+  car into the stage's walls). `DentCurbGap` (new): on the throw the box at the car's parked
+  spot leaves its station and the static walls are rebuilt from the stations, the street's own
+  rule. The squad's route map keeps the old box until the street's window moves (they may walk
+  round the gap; they cannot hide behind it from a round). Unit: the box stops a round before,
+  nothing after, the other car keeps its box. Bot seed 4 with it: same presses, same kills,
+  SCRIPT ERROR 0. Unit `test_souls_n40_fling` + `test_souls_round2_dent`: 19 passed.

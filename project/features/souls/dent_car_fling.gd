@@ -69,6 +69,8 @@ func begin(ghost: GhostDeploy, ticks: int) -> bool:
 		return false
 	from = car.pos
 	to = ghost.spot
+	@warning_ignore("return_value_discarded")
+	DentCurbGap.on_stage(stage, from)  # its cover box leaves the curb with it
 	start_tick = stage.tick
 	land_tick = stage.tick + ticks
 	car.soul_hijacked = true
