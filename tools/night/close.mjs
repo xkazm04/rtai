@@ -9,7 +9,8 @@
 //   wait   `night status --since`: a lane is finished when its REPORT was committed since that time and its
 //          tree is clean. Not all finished: it STOPS and names them, or with --wait=<min> looks again every
 //          --poll minutes (default 5) for at most that long. A lane left out with --lanes is neither waited
-//          for nor merged.
+//          for nor merged. --dirty-ok: a lane whose REPORT is committed since then is finished even with
+//          uncommitted files (only what is committed is merged; the merge names them).
 //   merge  `night merge` (tools/night/merge.mjs): the lanes in the --lanes order (default every lane, tooling
 //          first), a lint after each, fresh DLLs, the tool tests + unit + scenario gates once, the debt fold.
 //          The first conflict or red step stops it with the files named; --merge-steps picks its steps.
@@ -35,9 +36,9 @@ import { git, intBranch, laneBranch, nightTrees, parseFlags } from './lib.mjs';
 import { main as mergeMain } from './merge.mjs';
 import { sinceMs, main as statusMain } from './status.mjs';
 
-const USAGE = 'usage: node tools/night/night.mjs close --night=<name> --since=<HH:MM|ISO> [--lanes=<a,b,c>] [--int=<worktree>] [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off] [--merge-steps=<list>] [--debt-reason="<why>"] [--smoke=quick|headless|both|soak|all|off] [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--resume] [--dry-run]';
+const USAGE = 'usage: node tools/night/night.mjs close --night=<name> --since=<HH:MM|ISO> [--lanes=<a,b,c>] [--int=<worktree>] [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off] [--merge-steps=<list>] [--debt-reason="<why>"] [--smoke=quick|headless|both|soak|all|off] [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--dirty-ok] [--resume] [--dry-run]';
 const SPEC = { night: 'value', since: 'value', lanes: 'value', int: 'value', steps: 'value', wait: 'value', poll: 'value', lint: 'value', 'merge-steps': 'value',
-  'debt-reason': 'value', smoke: 'value', out: 'value', page: 'value', section: 'value', timeout: 'value', resume: 'switch', 'dry-run': 'switch' };
+  'debt-reason': 'value', smoke: 'value', out: 'value', page: 'value', section: 'value', timeout: 'value', resume: 'switch', 'dry-run': 'switch', 'dirty-ok': 'switch' };
 export const STEPS = ['wait', 'merge', 'smoke', 'page'];
 /** --smoke: the smoke's pass flags and its time limit in minutes (the measured run times, doubled). */
 export const SMOKE = { quick: [['--quick'], 40], headless: [[], 40], both: [['--both'], 80], soak: [['--soak'], 50], all: [['--both', '--soak'], 120], off: [null, 0] };
@@ -46,13 +47,16 @@ const tool = (name) => fileURLToPath(new URL(`./${name}.mjs`, import.meta.url));
 const sleepMs = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 /** The night's lanes that have not closed the round: [{lane, branch, why}] or {error}. `branches` limits them. */
-export function unfinished({ night, since, branches, here, run, status = statusMain, statusDeps = {} }) {
+export function unfinished({ night, since, branches, here, run, status = statusMain, statusDeps = {}, dirtyOk = false }) {
   const lines = [];
   const code = status([`--night=${night}`, `--since=${since}`, '--json'], { out: (l) => lines.push(l), err: (l) => lines.push(l), here, run, ...statusDeps });
   if (code !== 0) return { error: lines.join(' ').slice(0, 400) };
   const lanes = JSON.parse(lines.join('\n')).lanes.filter((l) => l.lane !== '(int)' && (!branches || branches.includes(l.branch)));
   const why = (l) => [l.report !== 'yes' && `report ${l.report}`, l.dirty && `${l.dirty} uncommitted file(s)`, l.side && `tree on ${l.side}`].filter(Boolean).join(', ');
-  return { lanes: lanes.length, open: lanes.filter((l) => !l.finished).map((l) => ({ lane: l.lane, branch: l.branch, why: why(l) || 'not finished' })) };
+  // --dirty-ok: a lane whose REPORT is committed since then is done even with files left uncommitted (a stray take,
+  // a scratch note): only what is committed is merged anyway, and the merge names those files.
+  const done = (l) => l.finished || (dirtyOk && l.report === 'yes' && !l.side);
+  return { lanes: lanes.length, open: lanes.filter((l) => !done(l)).map((l) => ({ lane: l.lane, branch: l.branch, why: why(l) || 'not finished' })) };
 }
 
 const openLine = (open) => open.map((o) => `${o.lane} (${o.why})`).join(', ');
@@ -66,7 +70,7 @@ async function waitStep(ctx) {
     const left = deadline - ctx.now();
     if (left <= 0) {
       return { ok: false, verdict: `${u.open.length} of ${u.lanes} lane(s) not finished`, advice: [`STOPPED: ${u.open.length} of ${u.lanes} lane(s) have not finished since ${ctx.since} (REPORT committed since then, tree clean):`,
-        ...u.open.map((o) => `  ${o.lane}: ${o.why}`), `Wait (--wait=<min> looks again every --poll minutes), or leave a lane out with --lanes=<the others> (its work is then not merged).`] };
+        ...u.open.map((o) => `  ${o.lane}: ${o.why}`), `Wait (--wait=<min> looks again every --poll minutes), take a lane with a committed REPORT and stray uncommitted files as done (--dirty-ok), or leave a lane out with --lanes=<the others> (its work is then not merged).`] };
     }
     const nap = Math.min(left, ctx.pollMin * 60000);
     ctx.out(`close: wait: ${u.open.length} of ${u.lanes} not finished yet: ${openLine(u.open)}; next look in ${Math.round(nap / 6000) / 10} min`);
@@ -195,7 +199,7 @@ export async function main(argv, { out = console.log, err = console.error, here 
   const ctx = { night: f.night, since: f.since, int: o.int, lanes: o.lanes, lint: f.lint ?? 'scoped', mergeSteps: f['merge-steps'], debtReason: f['debt-reason'], smoke: f.smoke ?? 'quick', section: f.section ?? null,
     out, err, here, run, env, now, sleep, merge, mergeDeps, waitMin: o.waitMin, pollMin: o.pollMin, timeout: o.timeout, page: resolve(f.page ?? join(o.out, 'page')),
     done: state.done, started: state.started ?? [], start: (s) => { state.started = [...new Set([...(state.started ?? []), s])]; }, outDir: o.out,
-    statusArgs: { night: f.night, since: f.since, branches: o.lanes, here, run, status, statusDeps } };
+    statusArgs: { night: f.night, since: f.since, branches: o.lanes, here, run, status, statusDeps, dirtyOk: Boolean(f['dirty-ok']) } };
   if (f['dry-run']) return dryRun(ctx, o.steps);
   ctx.exec = exec ?? ((name, cmd, args, minutes) => defaultRun(here, join(o.out, 'logs'), minutes, out)(name, cmd, args));
   if (!env.GTAI_CAP_STATUS) out('close: note: GTAI_CAP_STATUS is not set: the gates and the smoke run without the governor (source gtai-cap/gov/env.sh first)');

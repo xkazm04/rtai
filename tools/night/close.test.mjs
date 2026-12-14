@@ -99,6 +99,10 @@ test('close: a report committed before --since is old; --lanes leaves a lane out
   assert.equal(await close(['--night=n7', `--since=${future}`, '--steps=wait'], { ...log, here: r.main, ...s.deps }), 1);
   assert.ok(log.lines.includes('  foes: report old') && log.lines.includes('  gfx: report old'), log.lines.join('\n'));
   write(r.paths.foes, 'project/wip.gd', 'wip');
+  const dirty = say();
+  assert.equal(await close(['--night=n7', `--since=${PAST}`, '--steps=wait'], { ...dirty, here: r.main, ...s.deps }), 1, 'a stray file keeps foes open');
+  assert.ok(dirty.lines.some((l) => /--dirty-ok/.test(l)), dirty.lines.join('\n'));
+  assert.equal(await close(['--night=n7', `--since=${PAST}`, '--steps=wait', '--dirty-ok'], { ...say(), here: r.main, ...s.deps }), 0, '--dirty-ok: the committed REPORT closes it');
   const one = say();
   assert.equal(await close(['--night=n7', `--since=${PAST}`, '--lanes=gfx', '--smoke=off'], { ...one, here: r.main, ...s.deps }), 0, one.lines.join('\n'));
   assert.ok(existsSync(join(r.int, 'project/a.gd')) && !existsSync(join(r.int, 'project/b.gd')), 'foes is not merged');

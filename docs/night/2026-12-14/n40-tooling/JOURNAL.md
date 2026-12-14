@@ -144,3 +144,10 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   of the costliest node's folder. Real run (gauntlet 3600 frames): "souls: 61 frames over 25 ms ...; the worst
   frames' costliest node: ghost_deploy_view.gd 53 ms, arena_robot_rigs.gd 43 ms (x3), character_rigs.gd 32 ms
   (x2)". The recheck-off run keeps its own spans file. Play-pass tests 7.
+
+### Cycle 10 (02:35-02:45): a stray file does not hold the close at 05:45
+
+- `night close --dirty-ok`: a lane whose REPORT is committed since `--since` is finished even with uncommitted
+  files (the dry run at 01:30 showed eight lanes with 1-26 such files; at 05:45 one stray take or scratch note
+  would stop the wait for its whole `--wait`). Only committed work is merged either way, and the merge names the
+  files. The stop message now offers it. Close tests 8 (the wait test covers both).
