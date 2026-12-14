@@ -169,3 +169,9 @@ stance book breaks them and when a finisher kills them.
   (`NewFoeBrain.resync` interrupts), so the winch's cable and the snapper's tongs now drop slack
   for every hold, not only a break (a stunned winch no longer keeps a taut cable to where Rivet
   stood).
+
+## Gates at 02:53
+
+- `run_unit --changed=int-n40`: 514 passed, 0 failed. `run_scenarios --changed=int-n40`: 41
+  passed. Full lint: 23/23. Report written; work goes on while there is time, gates re-run if
+  code moves.
