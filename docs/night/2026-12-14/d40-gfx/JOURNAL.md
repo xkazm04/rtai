@@ -132,3 +132,19 @@
   machine-wide lock `tools/bench/run.mjs` holds, under `%LOCALAPPDATA%/gtai/runs`) and releases it
   the same way. Checked: take -> holder shows this worktree -> release -> free. All my runs today
   used `--no-lock`.
+
+### 10:55-11:20 gates early, the other arenas, what the look still costs
+- `run_unit --changed=main`: 517 passed, 0 failed (LEAK 3 allowlisted). `run_scenarios --changed=main`:
+  37 passed, no digest moved.
+- The look now ships in every boss arena, so two more bosses, one frame log each (`build/d40gfx/aframes.mjs`,
+  seed 2, the boss bot, combined view, 1500 ticks): Kronk look on p99 9.27 vs off 10.50, draws 393 vs
+  473. Torque, 3 runs a side alternating: p99 on 10.85 / 8.57 / 7.60 vs off 6.77 / 6.89 / 11.78;
+  draws 357 vs 437; render CPU on 0.70-0.87 vs off 0.28-0.47 ms.
+- What the remaining ~0.3-0.4 ms of render CPU is (TEMP env probes again, removed after): without the
+  wear pass 0.60-0.62 ms CPU, GPU 0.24-0.28; without the contact hatch 0.59-0.63, GPU 0.31-0.37; the
+  full look 0.70, GPU 0.42-0.44. So about 0.1 ms CPU each for the wear pass and the hatch and the rest
+  spread out; no single cause worth a change today.
+- City riot `--sky-n39=dusk`, ab 2 pairs (`build/d40gfx/riot_dusk`, the new bench lock taken and
+  released): GPU 0.36 vs 0.27 ms look on/off, p50 3.74 vs 3.43 (WASH), draws equal. (city_bench drew
+  no dusk lights in my still: the bench may not apply the sky, so this is the look by day.)
+- Take: `gtai-masters/d40/gfx/king_arena_look.mp4`, the King duel's first 14 s with the look.
