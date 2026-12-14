@@ -19,13 +19,17 @@ static func watch(m: TorqueMoves, f: BossFight) -> void:
 	if f.brain != null:
 		m.ward.step(f, f.brain.seen, m.phrase.rebuffed or m.hopping(), venting)
 	m.reel.step(f)
+	m.shove.tell_step(f)
 	@warning_ignore("return_value_discarded")
 	TorqueVentWalk.step(m, f)
 
 
-## The breath and the step-in out of it (true = his feet were moved here this tick).
+## The breath and the step-in out of it (true = his feet were moved here this tick). n40 duel:
+## first the point-blank shove from his guard (TorqueShove; true = its tell began).
 static func breathes(m: TorqueMoves, f: BossFight, brain: BossBrain) -> bool:
 	var read: BossRead = brain.seen
+	if m.shove.step(f, m.ward, read):
+		return true
 	var was: bool = m.phrase.breathing()
 	m.phrase.step(m.phrase.in_duel(brain), read.opening != &"")
 	if m.phrase.breathing():  # rebuffed he holds his ground (Rivet's reach), else he breaks off

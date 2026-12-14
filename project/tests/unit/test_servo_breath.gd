@@ -46,6 +46,17 @@ func test_it_loads() -> void:
 	assert_eq(ServoBreath.from_row({}).ticks, 0, "no block: he chains as before")
 
 
+## n40 duel: the n37 call, strings of 3 / 3 / 4, under --duel-n40 or the umbrella only.
+func test_the_n40_strings_are_three_three_four_under_the_flag_only() -> void:
+	LaunchArgs.parse()
+	assert_eq(ServoDuel.shipped().breath.strings, [2, 3, 4] as Array[int], "main")
+	LaunchArgs.parse(["--n40=on"])
+	assert_eq(ServoDuel.shipped().breath.strings, [3, 3, 4] as Array[int], "the umbrella")
+	LaunchArgs.parse(["--n40=on", "--duel-n40=off"])
+	assert_eq(ServoDuel.shipped().breath.strings, [2, 3, 4] as Array[int], "an explicit off wins")
+	LaunchArgs.parse()
+
+
 func test_after_a_string_every_row_waits() -> void:
 	var f: BossFight = _servo()
 	var n: int = _breath(f).string_of(0)

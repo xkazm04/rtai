@@ -394,6 +394,59 @@
     "schema": {
       "const": "gtai.torque/1"
     },
+    "shove": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "minimum": 1,
+          "type": "number"
+        },
+        "attack": {
+          "additionalProperties": true,
+          "required": [
+            "shape",
+            "windup_s",
+            "aim_lock_s",
+            "active_s",
+            "recovery_s",
+            "punish_s",
+            "punish_k",
+            "cooldown_s",
+            "damage",
+            "range_m",
+            "min_m",
+            "max_m",
+            "weight"
+          ],
+          "type": "object"
+        },
+        "back_m": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "cd_s": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "reach_m": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "within_s": {
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "after",
+        "attack",
+        "cd_s",
+        "reach_m",
+        "within_s"
+      ],
+      "type": "object"
+    },
     "spin": {
       "additionalProperties": false,
       "properties": {

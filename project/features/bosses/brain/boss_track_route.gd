@@ -45,6 +45,19 @@ func legal(f: BossFight, from: Vector2, next: Vector2) -> Vector2:
 	return from.move_toward(free, from.distance_to(next))
 
 
+## n40 duel: a body of `radius` stands at `p` on the floor and clear of every wall (no floor seen
+## yet: anywhere is room).
+func has_room(p: Vector2, radius: float) -> bool:
+	if _bounds.has_area() and not _bounds.grow(-radius).has_point(p):
+		return false
+	return _walls == null or _walls.push_out(p, radius).is_equal_approx(p)
+
+
+## The middle of the floor as last observed (`fallback` before it was).
+func middle(fallback: Vector2) -> Vector2:
+	return _bounds.get_center() if _bounds.has_area() else fallback
+
+
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(blind)
 	out.put_8(int(_corner != Vector2.INF))

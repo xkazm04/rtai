@@ -172,6 +172,16 @@
               "maxItems": 3,
               "minItems": 1,
               "type": "array"
+            },
+            "strings_n40": {
+              "items": {
+                "maximum": 12,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "type": "array"
             }
           },
           "required": [

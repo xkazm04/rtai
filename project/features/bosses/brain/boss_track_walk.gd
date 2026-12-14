@@ -11,6 +11,11 @@ var _route: BossTrackRoute = BossTrackRoute.new()
 var _side: float = 1.0
 
 
+## The floor and the walls as last observed (n40 duel: a boss script's own steps ask it for room).
+func route() -> BossTrackRoute:
+	return _route
+
+
 func observe(f: BossFight, walls: ArenaWalls, bounds: Rect2) -> void:
 	_route.observe(f, walls, bounds)
 	var s: BossRead = f.brain.seen

@@ -74,6 +74,8 @@ static func _load(id: StringName, s: int) -> Vector2:
 			return OPEN if s == BodyPlan.L else TUCK
 		&"rivet_punch":
 			return BACK
+		TorqueShove.ID:  # n40 duel: both forearms pull in to the chest
+			return TUCK
 		&"lunge":
 			return STRAIGHT if s == BodyPlan.L else BACK
 		TorqueMoves.BURST:
@@ -92,7 +94,7 @@ static func _strike(id: StringName, s: int) -> Vector2:
 		return OPEN
 	if id == TorqueMoves.WALL_KICK:
 		return TUCK
-	if id in [TorqueMoves.BURST, &"rivet_punch"]:
+	if id in [TorqueMoves.BURST, &"rivet_punch", TorqueShove.ID]:
 		return STRAIGHT
 	var lead: int = BodyPlan.R if id == &"cross" else BodyPlan.L
 	return STRAIGHT if s == lead else GUARD
