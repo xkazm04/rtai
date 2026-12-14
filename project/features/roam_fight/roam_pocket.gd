@@ -1,0 +1,185 @@
+class_name RoamPocket
+extends ArenaHook
+## Night n40 roam: the fight pocket. At wanted 1+, a police officer on foot (a city sim cop) within
+## OPEN_M of Rivet on foot opens it: every officer on foot within TAKE_M (at most CAP standing)
+## leaves the sim and stands in the arena at the same spot as a squad member of his look
+## (RoamCops: the patrol cop with his pistol and pistol-whip, the riot cop's shield and baton, the
+## SWAT rifle), and officers who walk in later join. The squad fights on a route map round the
+## pocket. It closes when nobody of it stands (won: the dead stay where they fell), when Rivet
+## sits in a car or is LEAVE_M from all of them for LEAVE_TICKS (escaped), or when he goes down
+## (lost); the standing officers then go back to the sim where they stand, engaged.
+
+const OPEN_M: float = 8.0
+const TAKE_M: float = 18.0
+const CAP: int = 6
+const LEAVE_M: float = 40.0
+const LEAVE_TICKS: int = 180
+const MAP_HALF_M: float = 34.0
+const RECENTRE_M: float = 16.0
+const RECRUIT_EVERY: int = 15
+
+## The city whose sim cops the pocket takes and gives back.
+var city: CitySystem = null
+## The city's heat (null: the pocket never opens). A kill in the pocket is violence it sees.
+var heat: CityHeat = null
+var open: bool = false
+## Counters for the probe and the hash: pockets opened, officers taken in / given back, and how
+## the pockets ended.
+var opened: int = 0
+var taken: int = 0
+var returned: int = 0
+var won: int = 0
+var lost: int = 0
+var escaped: int = 0
+## Fighter id -> the sim art variant he came with (given back with it).
+var art_of: Dictionary[int, int] = {}
+var _members: Array[Fighter] = []
+var _far_ticks: int = 0
+var _centre: Vector2 = Vector2.INF
+var _kills_before: int = 0
+
+
+func setup(stage: ArenaStage, _ctx: WorldContext) -> void:
+	city = stage.follow
+
+
+func step(stage: ArenaStage, tick: int) -> void:
+	if city == null:
+		return
+	var arena: CombatArena = stage.arena
+	var seated: bool = arena.rivet.get_meta(ArenaCarSeat.SEATED, false)
+	if open:
+		_witness(arena)
+		if seated:
+			_close(stage, &"escaped")
+		elif _standing() == 0:
+			_close(stage, &"won")
+		elif _lost_him(arena.rivet.pos):
+			_close(stage, &"escaped")
+		elif tick % RECRUIT_EVERY == 0:
+			_recruit(stage, TAKE_M)
+		if open and arena.rivet.pos.distance_to(_centre) > RECENTRE_M:
+			_map_round(stage, arena.rivet.pos)
+		return
+	if seated or not arena.rivet.alive() or heat == null or heat.meter.level < 1:
+		return
+	if RoamCops.nearest(city.sim.snapshot(), arena.rivet.pos, OPEN_M) >= 0:
+		_open(stage)
+
+
+## Rivet went down (RoamStage's respawn): the standing officers go back to the street, the heat
+## clears (the police have him).
+func rivet_down(stage: ArenaStage) -> void:
+	if open:
+		_close(stage, &"lost")
+	if heat != null:
+		heat.meter.set_level(0)
+
+
+func members() -> Array[Fighter]:
+	return _members
+
+
+func write_state(out: StreamPeerBuffer) -> void:
+	out.put_8(1 if open else 0)
+	for n: int in [opened, taken, returned, won, lost, escaped, _far_ticks, _members.size()]:
+		out.put_32(n)
+
+
+func telemetry() -> Dictionary:
+	return {
+		"opened": opened,
+		"taken": taken,
+		"returned": returned,
+		"won": won,
+		"lost": lost,
+		"escaped": escaped,
+	}
+
+
+func _open(stage: ArenaStage) -> void:
+	open = true
+	opened += 1
+	_far_ticks = 0
+	_members.clear()
+	_kills_before = stage.arena.kills
+	_map_round(stage, stage.arena.rivet.pos)
+	_recruit(stage, TAKE_M)
+	Log.info(
+		"roam", "pocket %d opens: %d officers (tick %d)" % [opened, _members.size(), stage.tick]
+	)
+
+
+func _recruit(stage: ArenaStage, reach: float) -> void:
+	var arena: CombatArena = stage.arena
+	for c: Vector4 in RoamCops.within(city.sim, arena.rivet.pos, reach):
+		if _standing() >= CAP:
+			return
+		var at: Vector2 = Vector2(c.z, c.w)
+		city.sim.kill(int(c.x))
+		var h: Fighter = arena.squad_ai.spawn_member(arena, at, RoamCops.archetype(int(c.y)))
+		h.pos = at
+		h.facing = (arena.rivet.pos - at).normalized()
+		art_of[h.id] = int(c.y)
+		_members.append(h)
+		taken += 1
+
+
+func _close(stage: ArenaStage, how: StringName) -> void:
+	open = false
+	var back: int = 0
+	for h: Fighter in _members:
+		if h.alive():
+			var art: int = art_of.get(h.id, SimConst.ART_COP)
+			back += 1 if RoamCops.give_back(city.sim, h, art) else 0
+			stage.arena.hostiles.erase(h)
+	returned += back
+	_members.clear()
+	stage.arena.squad_ai.clear_wave()
+	match how:
+		&"won":
+			won += 1
+		&"lost":
+			lost += 1
+		_:
+			escaped += 1
+	Log.info(
+		"roam", "pocket %d %s: %d back on the street (tick %d)" % [opened, how, back, stage.tick]
+	)
+
+
+## A kill inside the pocket is violence the police see (the city's heat ladder answers it).
+func _witness(arena: CombatArena) -> void:
+	if arena.kills > _kills_before and heat != null:
+		for k: int in arena.kills - _kills_before:
+			heat.witness_violence()
+	_kills_before = arena.kills
+
+
+func _standing() -> int:
+	var n: int = 0
+	for h: Fighter in _members:
+		n += 1 if h.alive() else 0
+	return n
+
+
+func _lost_him(at: Vector2) -> bool:
+	var near: bool = false
+	for h: Fighter in _members:
+		near = near or (h.alive() and h.pos.distance_to(at) <= LEAVE_M)
+	_far_ticks = 0 if near else _far_ticks + 1
+	return _far_ticks >= LEAVE_TICKS
+
+
+## The squad's route map: a square of MAP_HALF_M round `at` over the city's walk cells.
+func _map_round(stage: ArenaStage, at: Vector2) -> void:
+	_centre = at
+	var half: Vector2 = Vector2.ONE * MAP_HALF_M
+	var map: GuardRouteMap = GuardRouteMap.new(
+		Rect2(at - half, half * 2.0), [], stage.cells, stage.arena.tuning.human["radius_m"]
+	)
+	stage.arena.guard_map = map
+	if stage.arena.squad_ai == null:
+		stage.arena.squad_ai = ArenaSquad.new(map)
+	else:
+		stage.arena.squad_ai.set_route_map(map)

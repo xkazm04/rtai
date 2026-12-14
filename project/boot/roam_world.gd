@@ -1,0 +1,89 @@
+class_name RoamWorld
+extends RefCounted
+## Composition-root glue for night n40 roam (--roam-fight, or --n40=on): the free-roam World gets
+## hands and a fight. RoamStage (the arena's player Rivet, StagePilot with wheel controls: claw,
+## guard, timed parry, roll) runs after the city, the cars and the heat; the live devices drive
+## it (a dev probe may set its own input after); quest 1's CollectCallView draws the fight on the
+## World's CityView with the cast rigs (ArenaRigs), and the city's own Rivet rig stands down.
+## Null from mount() with the flag off: the World is byte for byte as before.
+
+var stage: RoamStage
+var pilot: StagePilot
+var actions: PlayerActions
+var live: LiveInput
+var view: CollectCallView = null
+var cast: ArenaRigs = null
+var _world: World
+
+
+## The stage on `world` over its city, cars and heat; null when RoamFight is off.
+static func mount(
+	world: World, city: CitySystem, service: VehicleService, heat: CityHeat
+) -> RoamWorld:
+	if not RoamFight.on():
+		return null
+	var r: RoamWorld = RoamWorld.new()
+	r._world = world
+	r.actions = PlayerActions.shipped(true)  # wheel controls: the guard and its timed parry
+	r.actions.install()
+	r.stage = stage_for(city, service)
+	r.stage.vehicles = service  # he collides with the cars; the souls' powers find them
+	r.pilot = StagePilot.new(r.actions)
+	r.stage.pilot = r.pilot
+	# the story's ghost locks, as quest 1 (a soul is the act's reward, not a sandbox toy)
+	r.pilot.ghosts.forms.apply_locks(Quest1Session.acts_done.duplicate())
+	r.stage.pocket.heat = heat
+	if heat != null:  # the officers fighting him in the pocket left the sim but still see him
+		var before: Callable = heat.also_seen
+		var pocket: RoamPocket = r.stage.pocket
+		heat.also_seen = func() -> bool:
+			return pocket.open or (before.is_valid() and before.call() == true)
+	world.add_system(CityScare.new(r.stage, city))  # the street hears the fight
+	world.add_system(r.stage)
+	r.live = PadAimAssist.wired(LiveInput.new(r.actions), r.stage.get.bind(&"arena"))
+	world.loop().set_input(r.live)
+	Log.info("roam", "roam fight on: Rivet on foot is the stage's fighter at %s" % city.target)
+	return r
+
+
+## The roam stage over `city`, built as the gauntlet builds its street stage (boot names ArenaArgs).
+static func stage_for(city: CitySystem, service: VehicleService) -> RoamStage:
+	var plan: ArenaPlan = ArenaPlan.new()
+	plan.rivet_start = city.target
+	var options: ArenaArgs = ArenaArgs.new()
+	options.values["--enemy-brain"] = "guard"
+	var s: RoamStage = RoamStage.new(plan, ArenaStations.new(), options)
+	return s.bind(city, service)
+
+
+## The World's city view: plain (`r` null), or under quest 1's CollectCallView with the cast rigs.
+static func add_view(r: RoamWorld, world: World, city_view: CityView, city: CitySystem) -> void:
+	if r == null:
+		world.add_child(city_view)
+		city_view.setup(city)
+		return
+	r.view = CollectCallView.new()
+	r.view.city = city
+	r.view.city_view = city_view
+	r.view.bind(r.stage, CollectCallWorld.new(r.stage), null)
+	world.add_child(r.view)
+	r.cast = ArenaRigs.new()
+	world.add_child(r.cast)
+	Log.info("roam", "cast rigs: %s" % r.cast.attach(r.stage, r.view, world.context()))
+	r.live.viewport = world.get_viewport()
+	r.live.origin_px = func() -> Vector2: return world.get_viewport().get_visible_rect().size / 2.0
+	r.live.px_per_m = func() -> float: return city_view.zoom * SimConst.PX_PER_M
+
+
+## The city's characters: the cast draws Rivet, so the city's rig of him stands down.
+static func bind_characters(r: RoamWorld, characters: CityCharacters) -> void:
+	if r == null:
+		return
+	characters.rivet_on_foot = false
+	if r.cast != null:
+		r.cast.crowd = characters.crowd
+
+
+## Forwards the World's input events (the wheel notch latch, which device aims).
+func note_event(event: InputEvent) -> void:
+	live.note_event(event)

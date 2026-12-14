@@ -14,6 +14,9 @@ var characters: CityCharacters = null
 var yield_to_rivet: bool = false
 ## w07 VC-16: true = cars and blasts knock breakable props flat (CityEdits). Boot: --props-break.
 var props_break: bool = false
+## n40 roam (--roam-fight): Rivet on foot is the stage's (RoamStage steers the city, the cast
+## draws him), so getting out hands the focus back to neither the input axes nor the city's rig.
+var rivet_on_stage: bool = false
 var _city: CitySystem
 var _snap: PackedFloat64Array = PackedFloat64Array()
 var _stale: bool = true
@@ -156,11 +159,11 @@ func crew_out(at: Vector2, head: Vector2, toward: Vector2, squad: bool) -> int:
 
 
 func set_focus(at: Vector2, in_car: bool) -> void:
-	_city.steer_by_input = not in_car
+	_city.steer_by_input = not in_car and not rivet_on_stage
 	_city.focus = at
 	_city.target = at
 	if characters != null:
-		characters.rivet_on_foot = not in_car
+		characters.rivet_on_foot = not in_car and not rivet_on_stage
 	if _city.body != null:
 		_city.body.on = not in_car  # features/bodies: no Rivet body inside a car
 
