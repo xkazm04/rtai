@@ -1,0 +1,54 @@
+class_name FirstKillWarm
+extends RefCounted
+## n40 impact: the files a fight's FIRST kill still loaded on the main thread after FightWarm (a
+## `--verbose` gauntlet run, seed 1, n40 on: "Completed load ... at thread -1" from the first kill
+## on): the floor pickup's showcase picture the dropped rifle is drawn with, the quest dead strip
+## and the contractor card GroundDropShowcase asks when it measures the body, Rivet's guard strip,
+## and the cue sounds (SoundBank loads a take on its first play: the kill punch, the blood spurt,
+## the impact thuds). Asked of a worker at the fight's attach (FightWarm), so the kill finds them
+## loaded. Only WHEN a load runs moves (the same resource comes back), never a pixel or a sound.
+## `--impact-n40` (or `--n40`) only.
+
+const SFX: String = "res://assets/audio/sfx/"
+
+
+## Every path to ask for `art` ("p55" / "p70"), in a fixed order, that exists.
+static func paths(art: String) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	var form: String = WeaponShowcase.form_of(ViewMode.shared())
+	if form != "":
+		var pickup: StringName = ArsenalTable.shipped().art_id(GroundDropShowcase.PICKUP)
+		_add(out, WeaponShowcase.path_of(pickup, form))
+	_add(out, StreetQuestDeadPlan.PATH)
+	_add(out, str(StreetQuestCards.GUARD.get(art, "")))
+	_add(out, StreetWalkerCards.DIR + art + "/" + PlayerGuardPose.STRIP)
+	for file: String in ResourceLoader.list_directory(SFX):
+		if file.ends_with(".wav") or file.ends_with(".ogg"):
+			_add(out, SFX + file)
+	return out
+
+
+## FightWarm.attach's one hook: the baked outlines parse and the cold files are asked, behind the
+## load, not at a kill.
+static func attach(art: String) -> void:
+	KillOutlines.warm()
+	@warning_ignore("return_value_discarded")
+	ask(art)
+
+
+## Asks a worker for each of `paths(art)` (none headless: the dummy renderer is not thread-safe).
+## Returns how many were asked.
+static func ask(art: String) -> int:
+	if not ImpactN40.on() or art.is_empty() or not TextureThreads.allowed():
+		return 0
+	var n: int = 0
+	for path: String in paths(art):
+		if ResourceLoader.load_threaded_request(path) == OK:
+			n += 1
+	return n
+
+
+static func _add(out: PackedStringArray, path: String) -> void:
+	if not path.is_empty() and not out.has(path) and ResourceLoader.exists(path):
+		@warning_ignore("return_value_discarded")
+		out.append(path)

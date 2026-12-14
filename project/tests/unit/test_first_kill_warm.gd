@@ -1,0 +1,38 @@
+extends GutTest
+## n40 impact: the files a fight's first kill loaded on the main thread are asked of a worker at
+## the attach; with the pass off nothing is asked.
+
+
+func after_each() -> void:
+	ImpactN40.mode = &""
+
+
+func test_the_list_names_the_first_kills_cold_files() -> void:
+	var got: PackedStringArray = FirstKillWarm.paths("p70")
+	assert_has(got, StreetQuestDeadPlan.PATH)
+	assert_has(got, StreetQuestCards.GUARD["p70"])
+	assert_has(got, StreetWalkerCards.DIR + "p70/" + PlayerGuardPose.STRIP)
+	assert_has(got, FirstKillWarm.SFX + "kill_punch_02.wav")
+	assert_has(got, FirstKillWarm.SFX + "blood_spurt_01.wav")
+
+
+func test_every_listed_file_exists_once() -> void:
+	var got: PackedStringArray = FirstKillWarm.paths("p55")
+	var seen: Dictionary[String, bool] = {}
+	for path: String in got:
+		assert_true(ResourceLoader.exists(path), path)
+		assert_false(seen.has(path), "twice: " + path)
+		seen[path] = true
+
+
+func test_the_pass_off_asks_nothing() -> void:
+	ImpactN40.mode = &"off"
+	assert_eq(FirstKillWarm.ask("p70"), 0)
+
+
+func test_headless_asks_nothing_even_with_the_pass_on() -> void:
+	ImpactN40.mode = &"on"
+	if TextureThreads.allowed():
+		pass_test("a windowed test run: the worker path is filmed, not unit-tested")
+		return
+	assert_eq(FirstKillWarm.ask("p70"), 0, "the dummy renderer is not thread-safe")

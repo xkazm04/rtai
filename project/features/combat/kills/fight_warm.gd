@@ -67,7 +67,7 @@ static func attach(parent: Node) -> void:
 	parent.add_child(w)
 	for file: String in RIVET:
 		StreetStrips.prefetch(StreetWalkerCards.DIR + w.view_art + "/" + file)
-	KillOutlines.warm()  # n40 impact: the baked outlines parse behind the load, not at a kill
+	FirstKillWarm.attach(w.view_art)  # n40 impact: outlines parsed, cold files asked, at the attach
 
 
 func _process(_delta: float) -> void:

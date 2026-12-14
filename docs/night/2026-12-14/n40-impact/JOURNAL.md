@@ -85,3 +85,27 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
 - Nothing to fix on my side tonight: no hook needed, nothing misses. Still: at the city zoom a deflect
   star is about 8 px; if the owner finds the roam fight hard to read, the answer is the roam camera's
   zoom while a pocket is open (the roam lane's call), not bigger marks. Still: `c3_roam_fight_claw_kill_tiles.png`.
+
+## Cycle 4 (01:55-02:35): the rest of the first-kill stutter
+
+- Looked for the next worst hit or death on film (gauntlet take, frames 420-1739, n40 on). Read: the claw
+  kill reads (cream swipe, blood fan, the body lies with its pool at the head); a blood blot beside each
+  corpse is a little detached but reads as blood. Nothing I would change by eye tonight. What a player
+  still FEELS is the first kill: frame 480 (tick 470) stayed a 29-71 ms frame after cycle 1 ("pipeline").
+- Cause, verified: a `--verbose` run lists every resource load and its thread. After wave 1 starts, 21
+  loads still ran on the main thread around the first kill: `showcase/p70/assault_rifle.png` (the
+  dropped rifle's picture), `plan/dead_contractor.png` and `p70/contractor_card.png` (asked when
+  GroundDropShowcase measures the body), `p70/rivet_guard.png`, and the cue sounds SoundBank loads on
+  first play (`kill_punch_0x`, `blood_spurt_01`, `impact_metal_0x`, `impact_concrete_01`, pistol shots,
+  footsteps). `SoundBank.prewarm` exists but nothing calls it. A test with the ground drop switched off
+  until frame 700 kept the 480 hitch, so it was not the drop's draw alone.
+- **Built** `FirstKillWarm` (kills folder): at FightWarm's attach, with the pass on, a worker is asked
+  (`ResourceLoader.load_threaded_request`) for the pickup picture, the quest dead strip and card,
+  Rivet's guard strip and every sfx file (80 files, 5.6 MB); the consumers' own `load()` then finds the
+  resource loaded. Same resources, same pixels and sounds; only when the load runs moves. FightWarm's
+  hook stays one line (`FirstKillWarm.attach`: the outline parse and the ask).
+- **Measured:** `--verbose`: main-thread loads after wave 1 starts 21 -> 0. Hitch log, two runs an arm
+  (frames 300-900): off 11 / 3 frames over 25 ms (356 / 104 ms summed; frame 480 at 71 / 46 ms, 586 at
+  43 / 32 ms) -> on 0 / 2 (0 / 50 ms; two 25 ms frames at 636 and 641). The pipeline at 480 went with
+  the loads (an upload in the frame, not a shader). Table: `c4_first_kill_stutter_table.txt`.
+- Tests: `test_first_kill_warm` (4). 19/19 with the lane's other tests.
