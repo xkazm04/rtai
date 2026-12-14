@@ -43,3 +43,23 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
   4 px square under everything for 3 frames, the same outline polygons from the baked table). The scenarios
   run headless, where none of it runs (TextureThreads and ShaderWarm are off headless).
 - Unit: the warm suites 40 / 40 (new test: on by default, `--warm-kills=off` and `--impact-n40=off` turn it off).
+
+## Cycle 2 (09:55-10:10): a gun picked mid-fight no longer stutters his first run with it
+
+- Gauntlet, 5 waves, seed 1, bot average, night off, windowed `--fixed-fps 60`, 5400 frames, `--frames`
+  (StreetStrips' cold-load list) + `--hitch-log` + a local timing probe in `ArenaRobotRigs` (not committed).
+- **Found:** the worst script frames of the run were not robots: Rivet's drawn strips for a gun he gains
+  mid-fight (the pick card's machine pistol, flamethrower, chainsaw) decoded on the main thread the first
+  frame he ran / walked / stood with it: `rivet_run8_eq_<gun>` 29-33 ms, `rivet_walk_eq_<gun>` 13-16 ms, the
+  equipped strip 2 ms; frames 2282 / 2288 (34, 47 ms), 2828 (67 ms), 3678 (46 ms). Cause in code:
+  `RivetStripWarm.warm` runs once in `RivetHeldView._ready` with the guns carried at the load.
+- **Built** `CarryWarm` (`features/combat/kills/carry_warm.gd`, a node under RivetHeldView, one hook line):
+  each frame it looks at the carry's slots and the guns on the ground (WeaponPickups) and asks a worker for
+  the strips of each gun it has not seen (RivetStripWarm.paths, raw id and WeaponArtKey). A ground gun warms
+  before he walks over it; a picked one during its draw.
+- **Measured** (one run an arm, same seed, the machine at 60-100 % CPU from the other lanes): main-thread
+  strip decodes after the load **13 (153 ms) -> 0**; frame 2288 47 ms -> under the log's line, 2828 67 -> 37 ms
+  ("flush", the machine's level in that stretch: waves 4-5 sit at 30-50 ms flush frames in both arms, the
+  contention n40 tooling also saw), 3678 46 ms -> under the line.
+- The robot probe: the war machine's arrival (wave 5, frame 3868): rig build 11-18 ms + its first pose
+  4-6 ms inside `ArenaRobotRigs`; the hitch frame (3869) was 55-60 ms, so most of it is elsewhere: next.
