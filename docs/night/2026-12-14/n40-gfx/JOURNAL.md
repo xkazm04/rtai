@@ -155,3 +155,10 @@
 - Dusk lamp posts: `lamp_pool` (3.6 m, three bands, 0.5) printed as soft concentric haze. Under the n40 look a
   lamp post now lays `lamp_disc` (3 m, two bands, 0.75): a pale disc with a hatched rim and a bright core.
   Same frame, tick 8400, 2x (`pair_lamp_disc_2x.png`): reads as a drawn pool of light, not fog. A small gain.
+
+## A boss wave in the rain (03:25-03:33)
+
+- Gameplay check: wave 10 (the second boss wave) under `--n40=on`, ticks 13700-14900, so it plays in the rain.
+  The aim lines (vermilion dashes), the rocket, the riot shield, the gunner robot and Rivet all read on the
+  soaked road; the darkest machines lean on the n39 keyline. `gtai-masters/n40/gfx/boss_wave_in_rain.png`.
+  No change made.
