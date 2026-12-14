@@ -25,6 +25,8 @@ var _end_tick: int = 0
 var _tick: int = 0
 var _min_hp: float = INF
 var _parries: int = 0
+## Rivet's hp lost by weapon (what hurts him: rounds or blows).
+var _hurt_by: Dictionary[String, float] = {}
 
 
 func _ready() -> void:
@@ -61,9 +63,17 @@ func _ready() -> void:
 	if _stage != null:
 		@warning_ignore("return_value_discarded")
 		_stage.arena.kill_landed.connect(_on_kill)
+		@warning_ignore("return_value_discarded")
+		_stage.arena.damaged.connect(_on_damaged)
 		if _stage.arena.duel != null:  # the stance book's timed parry (n39 night)
 			@warning_ignore("return_value_discarded")
 			_stage.arena.duel.parried.connect(func(_a: Vector2, _b: Vector2) -> void: _parries += 1)
+
+
+func _on_damaged(h: Fighter, amount: float, weapon: StringName, _at: Vector2, _k: float) -> void:
+	if h == _stage.arena.rivet:
+		var had: float = _hurt_by.get(String(weapon), 0.0)
+		_hurt_by[String(weapon)] = snappedf(had + amount, 0.1)
 
 
 func _on_kill(h: Fighter, weapon: StringName, _dir: Vector2, at: Vector2, kind: StringName) -> void:
@@ -115,8 +125,11 @@ func _line() -> Dictionary:
 	out["kills"] = arena.kills
 	out["deflects"] = guard.deflects if guard != null else -1
 	out["blocks"] = guard.melee_blocks if guard != null else -1
+	out["perfect"] = guard.perfect.landed if guard != null else -1
+	out["timed"] = guard.perfect.timed if guard != null else -1
 	out["deaths"] = _stage.deaths
 	out["street_rounds"] = _stage.rounds.handed
+	out["map_ms"] = snappedf(_stage.pocket.map_us / 1000.0, 0.1)
 	return out
 
 
@@ -135,6 +148,7 @@ func _totals() -> Dictionary:
 		out["swings"] = _stage.pilot.melee_swings
 		out["min_hp"] = snappedf(_min_hp, 0.1)
 		out["parries"] = _parries
+		out["hurt_by"] = _hurt_by
 	return out
 
 

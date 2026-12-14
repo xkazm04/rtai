@@ -33,6 +33,8 @@ var lost: int = 0
 var escaped: int = 0
 ## Fighter id -> the sim art variant he came with (given back with it).
 var art_of: Dictionary[int, int] = {}
+## Wall time the last route map took to build (us; probe only, never hashed).
+var map_us: int = 0
 var _members: Array[Fighter] = []
 var _far_ticks: int = 0
 var _centre: Vector2 = Vector2.INF
@@ -174,6 +176,7 @@ func _lost_him(at: Vector2) -> bool:
 ## The squad's route map: a square of MAP_HALF_M round `at` over the city's walk cells.
 func _map_round(stage: ArenaStage, at: Vector2) -> void:
 	_centre = at
+	var t0: int = Time.get_ticks_usec()
 	var half: Vector2 = Vector2.ONE * MAP_HALF_M
 	var map: GuardRouteMap = GuardRouteMap.new(
 		Rect2(at - half, half * 2.0), [], stage.cells, stage.arena.tuning.human["radius_m"]
@@ -183,3 +186,4 @@ func _map_round(stage: ArenaStage, at: Vector2) -> void:
 		stage.arena.squad_ai = ArenaSquad.new(map)
 	else:
 		stage.arena.squad_ai.set_route_map(map)
+	map_us = Time.get_ticks_usec() - t0

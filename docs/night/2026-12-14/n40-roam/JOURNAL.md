@@ -76,3 +76,30 @@ glue in a new boot file (`boot/roam_world.gd`) because features may not name boo
   (enemy bars, damage numbers, Rivet's hurt edge), `ViewPitchQuest` (the tilted view's pitch ease) and
   `StageAudio` (every gun, the hit, the claw; windowed only).
 - The probe now counts the stance book's timed parries (`Duel.parried`) and the lowest hp.
+
+## Cycle 4 (02:25 - 02:45): the numbers over seeds and hands
+
+`roam_probe`, `--n40=on`, 50 s, the gauntlet's test player on BotHand profiles (no souls):
+
+| take, bot, seed | kills | rounds turned (guard) | perfect | timed melee parries | lowest hp | pockets won / open at end |
+|---|---|---|---|---|---|---|
+| chase average 1 | 26 | 23 | - | 0 | 54.4 | 1 / open |
+| chase average 2 | 10 | 11 | - | 0 | 76.0 | 1 / open |
+| chase average 3 | 25 | 16 | - | 0 | 52.0 | 2 / open |
+| pin average 2 | 20 | 17 | 3 | 0 | 78.4 | 0 / open |
+| pin average 3 | 13 | 12 | 1 | 0 | 72.4 | 2 / closed |
+| chase novice 1 | 27 | 23 | 6 | 0 | 26.8 | 0 / open |
+| chase novice 2 | 12 | 13 | 4 | 0 | 24.4 | 1 / open |
+| chase expert 1 | 22 | 21 | 2 | 0 | 65.2 | 1 / open |
+
+(perfect: the guard's fresh-raise turns, `PerfectTiming.landed`, counted from the 4th row on.) Nobody lost in
+50 s; the novice hand ends a quarter of his hp from it. At wanted 3 the pocket never ends: the patrol and the
+cruisers keep sending officers (16-29 taken in 50 s), so the way out is to run (40 m for 3 s).
+
+What hurts him (chase average 1, `hurt_by`): riot batons 28.8 hp, pistols 14.4, SWAT rifles 3.6. The police
+do swing; the bot never times a parry (the stance book's window is armed: `PlayerGuardInput` arms it, the
+riot baton is parryable); it raises the guard against rounds, not against the baton's wind-up. A player who
+reads the raised arm would parry: that is the take's honest limit, the bot's hands, not the fight.
+
+The route map round the pocket costs 4-6 ms to rebuild each time he moves 16 m from its centre (a small hitch;
+watch it).
