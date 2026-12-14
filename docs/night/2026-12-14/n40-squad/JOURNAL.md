@@ -90,3 +90,25 @@ checked only when the windup starts (`FoeRocket.step`), the windup is long and t
 checks at the launch. Now at the end of the windup the trooper keeps aiming one tick at a time while a
 mate is on the ray or walks into it before the rocket passes (`SquadLanes.on_ray`, the turret's lead);
 after 0.75 s he lowers the launcher (no round) and the token goes. One hook line in `foe_rocket.gd`.
+
+Ordinary gauge (4 seeds 39 / 7 / 2026 / 5 x 5 waves, bot average, `--n40=on`; off = `--squad-n40=off`):
+
+| arm | both sides 9/14/19 m | idle | through a mate | rockets crossing a mate | car takes / ticks at a car / rounds over | Rivet hp lost |
+|---|---|---|---|---|---|---|
+| off (n39) | 0.228 / 0.259 / 0.303 | 0.081 | 0.044 | 6 of 24 | - | 643 |
+| on, first cars (12 m, any pace) | 0.149 / 0.219 / 0.293 | 0.083 | 0.032 | 1 of 19 | 53 / 449 / 15 | 480 |
+| on, cars only while he is slow, 8 m, hold 0.75 s | 0.120 / 0.168 / 0.236 | 0.093 | 0.040 | 2 of 20 | 16 / 764 / 17 | 517 |
+| on, cars switched off (rocket hold only) | 0.168 / 0.226 / 0.264 | 0.091 | 0.023 | 3 of 33 | 0 | 619 |
+
+Read: the first cars sent men running 53 times to stand 8 ticks each (wasted runs); the slow-pace gate
+and the hold make fewer, longer stays (16 takes, 764 ticks). The ring falls with the cars on: a man
+behind a car's end is not round Rivet, and Rivet loses less hp (643 -> 517). The no-car arm shows how
+far the runs scatter (one rocket hold parts them: 0.228 -> 0.168 with nothing else changed), so the
+cars' own cost is roughly 0.05 on the 9 m ring. Decision: at most two car men in a wave (MAX_HELD 4 ->
+2), so the ring keeps the rest. Rockets crossing a mate: 6 of 24 -> 1-3 of 19-33 (few rounds; direction
+holds in all three on-arms).
+
+With MAX_HELD 2: 0.117 / 0.168 / 0.245, car takes 17, ticks at a car 667, hp lost 536: the same as
+with 4. Two car men hold 667 of about 50 000 foe-ticks, which cannot by itself move the 9 m ring by
+0.05; the arms part at the first different decision and four seeds do not settle it. Kept at 2 (the
+smaller change to the ring), and the ring goes to the still-weak list with an 8-seed rerun at the close.

@@ -1,29 +1,34 @@
 class_name SquadCars
 extends RefCounted
-## n40 squad: the gauntlet's parked street cars are the wave's cover. A gunman that takes cover
-## (a kind with cover_bias, no signature move of its own) with a free car spot within GO_M, whose
-## run passes no nearer than PAST_M to Rivet, runs to it: behind the car from Rivet, the far long
-## side's two spots (bonnet and boot) or the far end's one; PER_CAR men a car, MAX_HELD in all. At
-## his spot he fights and fires over the car (SquadBonnet). When Rivet comes round the car the spot
-## no longer hides him: he takes the spot on the new far side of the same car (the car stays
-## between them). A car Rivet stands at (NEAR_CAR_M) is given up.
+## n40 squad: the gauntlet's parked street cars are the wave's cover. While Rivet is slower than
+## SLOW_MPS, a gunman that takes cover (cover_bias, no signature move of its own) with a free car
+## spot within GO_M, whose run passes no nearer than PAST_M to Rivet, runs to it: behind the car
+## from Rivet, the far long side's two spots (bonnet and boot) or the far end's one; PER_CAR men a
+## car, MAX_HELD in all. At his spot he fights and fires over the car (SquadBonnet). When Rivet
+## comes round, he takes the new far side of the same car (the car stays between them), or holds
+## on LOST_TICKS; a Rivet at the car (NEAR_CAR_M) ends it.
 
-const GO_M: float = 12.0
+const GO_M: float = 8.0
 const PAST_M: float = 3.0
 const TURN_M: float = 7.0
 const END_M: float = 1.3
 const GAP_M: float = 0.35
 const PER_CAR: int = 2
-const MAX_HELD: int = 4
+const MAX_HELD: int = 2
 const NEAR_CAR_M: float = 2.5
 const AT_M: float = 0.35
 const LOOK_TICKS: int = 12
+const LOST_TICKS: int = 45
+## A new car is taken only while Rivet moves slower than this (a fight that has settled).
+const SLOW_MPS: float = 2.5
 
 ## This tick's car boxes (the walls' low boxes with a parked car's footprint).
 var boxes: Array[Rect2] = []
 ## Member id -> its spot at a car, and the car.
 var held: Dictionary[int, Vector2] = {}
 var car_of: Dictionary[int, Rect2] = {}
+## Member id -> ticks its spot has not hidden it (LOST_TICKS: it lets the car go).
+var lost: Dictionary[int, int] = {}
 var took: int = 0
 var turned: int = 0
 var over_rounds: int = 0
@@ -64,6 +69,8 @@ func release(id: int) -> void:
 	@warning_ignore("return_value_discarded")
 	held.erase(id)
 	@warning_ignore("return_value_discarded")
+	lost.erase(id)
+	@warning_ignore("return_value_discarded")
 	car_of.erase(id)
 
 
@@ -73,16 +80,10 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	if boxes.is_empty() or e.melee() or mind.sig != null or e.arch.cover_bias <= 0.0:
 		return Vector2.INF
 	if held.has(e.id):
-		var box: Rect2 = car_of[e.id]
-		if not _hides(box, held[e.id], e, pit.rivet_pos):
-			release(e.id)
-			var again: Vector2 = _spot_at(box, e, pit, TURN_M, false)
-			if not again.is_finite():
-				return Vector2.INF
-			_take(e.id, box, again)
-			turned += 1
-		return _go(mind, pit, map)
+		return _keep(mind, pit, map)
 	if (pit.tick + e.id) % LOOK_TICKS != 0 or held.size() >= MAX_HELD:
+		return Vector2.INF
+	if pit.rivet_vel.length() > SLOW_MPS:  # a Rivet on the run: no sprint to a car he passes
 		return Vector2.INF
 	for box: Rect2 in boxes:
 		var at: Vector2 = _spot_at(box, e, pit, GO_M, true)
@@ -94,6 +95,30 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 			)
 			return _go(mind, pit, map)
 	return Vector2.INF
+
+
+## A holder keeps his car: a spot that stops hiding him is traded for the new far side of the same
+## car (the car stays between them); with none he holds on LOST_TICKS; a Rivet at the car ends it.
+func _keep(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	var e: EnemyAgent = mind.agent
+	var box: Rect2 = car_of[e.id]
+	if _at_car(box, pit.rivet_pos):
+		release(e.id)
+		return Vector2.INF
+	if _hides(box, held[e.id], e, pit.rivet_pos):
+		@warning_ignore("return_value_discarded")
+		lost.erase(e.id)
+		return _go(mind, pit, map)
+	var again: Vector2 = _spot_at(box, e, pit, TURN_M, false)
+	if again.is_finite():
+		_take(e.id, box, again)
+		turned += 1
+		return _go(mind, pit, map)
+	lost[e.id] = lost.get(e.id, 0) + 1
+	if lost[e.id] > LOST_TICKS:
+		release(e.id)
+		return Vector2.INF
+	return _go(mind, pit, map)
 
 
 func _take(id: int, box: Rect2, at: Vector2) -> void:
@@ -122,9 +147,13 @@ func _go(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 
 ## True while `at` behind `box` still hides `e` from Rivet, in range, Rivet not at the car.
 func _hides(box: Rect2, at: Vector2, e: EnemyAgent, rivet: Vector2) -> bool:
-	if rivet.distance_to(rivet.clamp(box.position, box.end)) < NEAR_CAR_M:
+	if _at_car(box, rivet):
 		return false
 	return at.distance_to(rivet) <= e.arch.attack_m and SquadBonnet.crosses(at, rivet, box)
+
+
+static func _at_car(box: Rect2, rivet: Vector2) -> bool:
+	return rivet.distance_to(rivet.clamp(box.position, box.end)) < NEAR_CAR_M
 
 
 ## The nearest free spot behind `box` within `reach` of `e` (`fresh`: also nearer than Rivet, and
