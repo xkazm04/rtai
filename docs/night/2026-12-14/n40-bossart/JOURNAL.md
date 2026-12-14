@@ -169,3 +169,12 @@ ticks where unify's brace is up pulled out as stills.
   ring. Filmed against the pressing bot at the same ticks (frames 849-852): his grey stone parts and hands turned
   lavender, which reads as the police's blue. Worse than the yellow-green. Reverted; a multiply has no answer
   for a saturated olive and a grey on one body.
+
+## Cycle 13 (04:10-04:30): measured; a grid for the morning page
+
+- n39's outline meter on Kronk (`tools/bossart/poses.mjs --boss=kronk -- --boss-poses=on --bossart-n40=off|on`,
+  8 facings, the body alone): by each pair's best wind-up tick, pairs mean 0.550 -> 0.571, the floor (least pair)
+  0.369 -> 0.455 (magnet_pull / scrap_hurl: the pull now plants); closest facing at tick 9 0.214 -> 0.310;
+  strike vs wind-up for the pull 0.492 -> 0.413 (its tell and strike are both planted now: a cost the trunk's
+  own poses still carry). No pair under 0.25 before or after; `floors.json` (Kronk 0.33) holds.
+- `final_brace_on_all_five_flag_off_LEFT_on_RIGHT.png` (masters): the five bodies at a braced tick, off | on.

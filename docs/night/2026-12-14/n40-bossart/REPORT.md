@@ -83,6 +83,9 @@ of hits into a boss until the shield badge comes up: he goes iron and flashes at
 
 - Brace up, humanduel seed 1, 1300-1400 ticks: Torque 319, King 215, Servo 199, Krump 3, Kronk 0; against the
   pressing bot Krump 557 of 1000, Kronk 951 of 1200. Toggles per take: 1-3, no run under 12 ticks.
+- Kronk's outline meter (n39's `poses.mjs`, 8 facings, the body alone, flag off -> on): pairs mean by best
+  wind-up tick 0.550 -> 0.571; floor (least pair) 0.369 -> 0.455; closest facing at tick 9 0.214 -> 0.310; the
+  pull's strike vs its wind-up 0.492 -> 0.413 (both planted now). No pair under 0.25 either way.
 - Torque, Rivet in front of a tell or blow: 33 of 230 ticks (humanduel seed 1, 830 ticks).
 - Kronk, PLANTED ticks moving: 20 % at about 1 m/s (why a planted leg pose yields to the walk above 0.6 m/s).
 - Leg fit: one scale 0.37 for all views (the lift pose's standing leg 0.39-0.41 of the walk's height in all five
@@ -109,7 +112,8 @@ of hits into a boss until the shield badge comes up: he goes iron and flashes at
 
 ## Takes worth two minutes (`C:\Users\kazda\kiro\gtai-masters\n40\bossart\`, `frames.json` best first)
 
-1. `final_torque_brace_iron_and_glance_ring_before_LEFT_after_RIGHT_normal_speed.mp4`: the brace on Torque.
+1. `final_brace_on_all_five_flag_off_LEFT_on_RIGHT.png`: the five bodies at a braced tick, off | on.
+1b. `final_torque_brace_iron_and_glance_ring_before_LEFT_after_RIGHT_normal_speed.mp4`: the brace on Torque moving.
 2. `final_kronk_legs_same_ticks_before_LEFT_after_RIGHT.png`: four moments of Kronk's legs, same ticks.
 3. `c7_kronk_delayed_slam_gets_the_slams_body_before_LEFT_after_RIGHT.png`: the delayed slam had no body.
 4. `c9_torque_punch_tell_over_rivet_TOP_before_BOTTOM_after.png` and its half-speed clip: the clinch tell.
