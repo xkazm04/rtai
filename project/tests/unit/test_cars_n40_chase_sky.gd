@@ -93,3 +93,17 @@ func test_the_sky_rises_only_after_the_heat_is_gone_a_while() -> void:
 	assert_false(sky.entered)
 	assert_eq(SkyN39.id(), SkyN39.DAY)
 	assert_eq(layer.grade, &"day")
+
+
+func test_a_world_that_goes_mid_chase_leaves_no_dusk_behind() -> void:
+	var made: Array = _setup()
+	var svc: VehicleService = made[0]
+	var layer: LightLayer = made[1]
+	var sky: VehicleChaseSky = made[2]
+	_seat(svc)
+	_bus.wanted_changed.emit(2)
+	_run(layer, svc, sky, 5)
+	assert_eq(SkyN39.id(), SkyN39.DUSK)
+	remove_child(sky)
+	assert_eq(SkyN39.id(), SkyN39.DAY, "the next world mounts by day")
+	sky.free()

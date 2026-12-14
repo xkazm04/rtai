@@ -44,6 +44,14 @@ func _process(_delta: float) -> void:
 	step(chasing(service))
 
 
+## The world goes (a restart, the menu): the next one starts under the launch flag's sky, never
+## under a chase's dusk left in SkyN39's static place.
+func _exit_tree() -> void:
+	if entered:
+		entered = false
+		SkyN39.leave()
+
+
 ## True while a chase is on: wanted at the pursuit's level and Rivet at a wheel.
 static func chasing(svc: VehicleService) -> bool:
 	if svc == null or svc.night == null:

@@ -118,3 +118,10 @@
 - The box itself still never holds (0.0 s, five seeds in traffic and three on open road): the flank
   cannot outpace a car at its top speed and the escape driver rarely slows with a flank beside him.
   Cause 1 stays: not fixed tonight (a design call, see the report).
+- Committed `c32f66a70`. `run_scenarios --changed=int-n40`: 52 of 52 passed, no digest moved.
+
+## Cycle 6 (02:25-): loose ends of the chase dusk
+
+- Found reading `SkyN39`: the place's sky is a static; a world that goes mid-chase (a restart, the
+  menu, a quest's game over in a burning car) would leave the next world mounting at dusk.
+  `VehicleChaseSky._exit_tree` leaves the place. Test added (the chase sky file: 4 tests).
