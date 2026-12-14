@@ -69,7 +69,9 @@ Frames over 25 ms in the game's own fights (`--impact-n40=off` = main's before):
 - Quest 1 at Dock 9 (bench, 1200 frames from tick 13600, two back-to-back pairs): **5 -> 0 and 4 -> 0**; p99
   15.6 -> 13.7 and 15.2 -> 12.3 ms. (My first reading, "13 -> 2", was mostly a quieter machine; corrected.)
 - Free roam pin take: 0 -> 0 (no gain to claim, no harm).
-- King duel arena: main-thread strip decodes 4 (49 ms) -> 0.
+- King duel arena: main-thread strip decodes 4 (49 ms) -> 0. A last confirming run (12:36, spans, 900 frames):
+  `king_body_view.gd` max 5.4 ms, the engage frame 31 summed 32 ms (it was 114 ms with only the first warm),
+  the worst frame after the load 40 ms summed (frame 30: `prop_occlusion.gd` 18 ms + the floor's ease redraw).
 - Gauntlet night on, the whole run (spans on): frames over 50 ms 25 -> 0, over 33 ms 172 -> 2, p99 45.4 -> 26.9
   ms; the morning run had a busier machine, so the node rows are the claim and these totals only a reading.
 
