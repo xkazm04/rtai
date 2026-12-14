@@ -126,3 +126,11 @@
 - **Tried and reverted: wet blotches on the pavement** (standing-water patches x0.8 on paper while wet, so the
   pavement does not read dry beside the soaked road). On film they hardly showed on the narrow pavement strips
   and printed a camouflage pattern over every roof (the pass cannot tell a roof from a pavement by tone).
+
+## Cycle 6 (02:45-02:55): a lamp mirrored in water, not a ladder
+
+- Under the tilt a lamp's pool on the soaked road still read as a grey haze disc around its streak, and the
+  streak itself as a ladder (equal bars, equal gaps). Pool on the soaked road 0.15 -> 0.05 of its light (the
+  streak and the puddles carry it); each ripple row now has its own width (0.5-1.5x) and its own sideways slip
+  (0.09 R): the column breaks like water. Same frame, 2x, before | after:
+  `gtai-masters/n40/gfx/streak_ladder_vs_ripple_2x.png`.

@@ -16,7 +16,7 @@ uniform float light_hatch_px = 5.0; // the band-edge hatch period in screen px
 // vertical streak below each radial light (toward the viewer). The wear pass prints the streak; the grade lifts
 // inside the same shape so the streak keeps paper through the dusk.
 uniform float streak_on = 0.0;
-uniform float wet_pool = 0.85;
+uniform float wet_pool = 0.95;
 uniform float streak_len = 1.8;  // the streak's length, x the light's radius
 uniform float streak_w = 0.14;   // its half-width at the light, x the radius
 uniform float ripple_rows = 4.5; // the streak breaks into level dashes: rows per metre
@@ -39,8 +39,9 @@ float streak(int i, vec2 m) {
 	}
 	float rowc = m.y * ripple_rows;
 	float row = floor(rowc);
-	float wob = 0.04 * sin(m.y * 2.3 + float(i) * 1.7) + 0.03 * (streak_hash(vec2(row, float(i))) - 0.5);
-	float half_w = streak_w * (1.0 - 0.6 * max(u, 0.0));
+	// each ripple row its own width and its own sideways slip, so the column breaks like water, not a ladder
+	float wob = 0.04 * sin(m.y * 2.3 + float(i) * 1.7) + 0.09 * (streak_hash(vec2(row, float(i))) - 0.5);
+	float half_w = streak_w * (1.0 - 0.6 * max(u, 0.0)) * (0.5 + streak_hash(vec2(row + 7.0, float(i) * 1.3)));
 	float body = 1.0 - smoothstep(half_w * 0.5, half_w, abs(d.x + wob));
 	float gap = smoothstep(0.3, 0.42, abs(fract(rowc) - 0.5));
 	float brk = step(mix(0.1, 0.6, u), streak_hash(vec2(row * 1.7, float(i) * 3.3 + 0.5)));
