@@ -113,7 +113,7 @@ duel for a late reader. That is a call for the owner's own play, not a number fo
 | Servo | 446 | 965 |
 | Kronk | 464 | 988 |
 | Krump | 330 | 907 |
-| Torque (main -> shove) | 0 -> 76 a fight | (below) |
+| Torque (main -> shove) | 0 -> 152 (seeds 1-2) | (not run) |
 
 So the hugger gap was Torque's alone, and his answer is milder than the others' by design (n37:
 "keep guns weak and the hugger result; a shove if a gun-hugger should pay more").
@@ -154,3 +154,10 @@ him straight into the taxi and he stands pinned against it for about a second wh
 him; with the flag he staggers along the cab's side and round its corner, Rivet following. At
 normal speed it reads as a man reeling along a car, not a stuck sprite. Kept.
 Gates: `run_unit --changed` 7458 passed, 0 failed, 3 skipped.
+
+## Cycle 4 (03:05-): the shove on three more seeds
+
+`hug`, Torque, `--n40=on`, seeds 3-5, `--duel-n40=off -> on` (means per fight): dealt 83.5 % ->
+70.3 %, taken 16.7 -> 124, shoves 19 a fight. Same picture as seeds 1-2 (0 -> 152): the hugger
+now pays about one life a fight and still takes most of his hp, the mild answer the n37 call asked
+for ("keep guns weak and the hugger result").
