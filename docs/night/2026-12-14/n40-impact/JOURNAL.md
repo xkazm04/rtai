@@ -70,3 +70,18 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   bossart / duel lanes' drawing), left alone.
 - Held frames untouched (owner plays first). Takes: `c2_king_perfect_beat_before_after.png`, `.mp4`.
 - Tests: `test_impact_n40_beat` (4). 12/12 with the outline tests.
+
+## Cycle 3 (01:40-01:55): hits on foot in free roam (the roam lane's fight)
+
+- The roam lane landed `n40(roam)` `d1643d80a` on its branch. Applied its diff to my tree only for a
+  take (`git apply`, filmed, `git apply -R`; nothing of it committed here): `tools/film/take.mjs
+  res://dev/n40_roam/roam_probe.tscn -- --n40=on --roam-take=pin`, frames 1020-1859.
+- **How it reads:** the roam fight is drawn by quest 1's `CollectCallView`, so it already carries the
+  shared hit feel: FxView (TypeSparks -> ImpactFx), FeelCam + MeleeFeel (camera kick and stop on the
+  city view), the kill views and the blood. On film the claw kill reads as in the gauntlet: the cream
+  swipe, blood, the officer falls and lies in his pool. Rounds are small amber tracers; a hit on Rivet is
+  a small white spark. The city camera is farther out than the gauntlet's, so every mark is smaller, but
+  they are sized in metres and stay in proportion to the bodies.
+- Nothing to fix on my side tonight: no hook needed, nothing misses. Still: at the city zoom a deflect
+  star is about 8 px; if the owner finds the roam fight hard to read, the answer is the roam camera's
+  zoom while a pocket is open (the roam lane's call), not bigger marks. Still: `c3_roam_fight_claw_kill_tiles.png`.
