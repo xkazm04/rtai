@@ -232,3 +232,5 @@ Committed `5cae9294c` (01:33).
 - Branch state for the director: `n40-souls` holds my own commits only. The two scratch merges
   (`tmp-souls-roam`, `tmp-souls-squad`) were single merge commits on scratch branches, deleted
   right after the measurements; none of my code calls roam or squad code.
+- Robustness, four souls, seeds 9 10 11 12, six waves, `--n40=on`: SCRIPT ERROR 0 in all four;
+  Dent's car bombs 2, 2, 2, 0 per run (with all four souls he presses 1-3 times a run).
