@@ -56,7 +56,7 @@ func _process(_delta: float) -> void:
 	var steps: int = 0 if _ticks < 0 else mini(rigs.ticks_stepped - _ticks, MAX_STEPS)
 	_ticks = rigs.ticks_stepped
 	_bind_deaths()
-	_spares.step(self)
+	_spares.step(self, arena)
 	if _answer == null and RobotHitAnswer.enabled():
 		_answer = RobotHitAnswer.new()
 		_answer.bind(self)

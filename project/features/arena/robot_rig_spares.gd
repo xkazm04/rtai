@@ -5,10 +5,11 @@ extends RefCounted
 ## in the arena: 11-18 ms on that frame (gauntlet seed 1: the pouncer at wave 2 with the night on,
 ## the war machine at wave 5 with it off), on top of the street's step to the next block. FightWarm
 ## names the kinds the next wave will bring (BossIntel.next_kinds) and the kinds standing; for a
-## machine kind among them one spare rig is built, hidden, a frame at a time while no robot of
-## that kind arrived in the last QUIET frames, and the arrival takes it. The spare is the same
-## build as the arrival's (the same plan, the same variant; place and facing are set on the take),
-## moved to the end of the host's children as a fresh add_child would be: the print is the same.
+## machine kind among them one spare rig is built, hidden, one a frame, between waves (nobody
+## alive) and not within QUIET frames of that kind's last take, and the arrival takes it. The
+## spare is the same build as the arrival's (the same plan, the same variant; place and facing
+## are set on the take), moved to the end of the host's children as a fresh add_child would be:
+## the print is the same.
 
 ## Frames after a take or a build of a kind before its next spare is built (a wave's burst).
 const QUIET: int = 120
@@ -55,9 +56,13 @@ static func build(host: Node, kind: StringName) -> CutRig:
 	return rig
 
 
-## Each frame (ArenaRobotRigs._process): at most one spare built, for a wanted kind without one.
-func step(host: Node) -> void:
+## Each frame (ArenaRobotRigs._process): at most one spare built, for a wanted kind without one,
+## and only while nobody stands alive in `arena` (between waves, under the pick card: a build
+## mid-fight moved the 11-30 ms frame into the fight instead of off it).
+func step(host: Node, arena: CombatArena = null) -> void:
 	_frame += 1
+	if arena != null and not quiet(arena):
+		return
 	for kind: StringName in wanted:
 		if _spare.has(kind) or _frame - _last.get(kind, -QUIET) < QUIET:
 			continue
@@ -67,6 +72,14 @@ func step(host: Node) -> void:
 		_last[kind] = _frame
 		built += 1
 		return
+
+
+## True while no hostile of `arena` is alive.
+static func quiet(arena: CombatArena) -> bool:
+	for h: Fighter in arena.hostiles:
+		if h.alive():
+			return false
+	return true
 
 
 ## The spare of `kind` made the newest child of `host` and shown, or null (then build one).

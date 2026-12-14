@@ -100,3 +100,17 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
   Frames over 50 ms 25 -> 4, over 33 ms 172 -> 144 (noise-heavy). The robot and floor frames left the
   12-worst list; what is on it now: `world.gd` (the sim step) 32-62 ms, `type_hint_pip.gd` 43 ms, and a
   sustained `draw: wheel_readout_view.gd` 12-17 ms late in wave 5 (HUD: not mine; for the director).
+
+## Cycle 5 (10:35-10:50): the ground FX's steady redraw; the spare built off the fight
+
+- Night-off spans (after cycle 4): `draw: fx_ground.gd` p99 11.6 ms, max 14.4 ms, mean 1.8 ms through the
+  flamethrower waves: FxGround redraws every frame (its dropped rifles follow Rivet's place) and re-issued every
+  fire scorch (FightScorch: up to 24 hashed blotches of ~100 draw calls each) in that redraw.
+- **Built** `FxGroundScorch` + `FxGroundScorchMark` (features/fx, new): each scorch mark its own item, printed
+  once, re-printed only while it fades (FightScorch's strength, same formula), kept in the marks' order; the
+  layer is FxGround's first child, so the old order holds (rifles, scorch, residue, scuffs). FxGround: 4 lines.
+- **Pixel identity:** `take.mjs gauntlet --unit=tick --from=2850 --frames=240` (night off, seed 1, the
+  flamethrower's char on the street in frame), before | after: **240 of 240 frames byte-identical**.
+- Night off also showed `arena_robot_rigs.gd` 31 ms at a frame inside wave 4: the war machine's spare being
+  built mid-fight (FightWarm names wave 5's kinds during wave 4). The spare is now built only while no hostile is
+  alive (the wave break, the pick card), never mid-fight.

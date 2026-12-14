@@ -60,3 +60,22 @@ func test_the_spare_is_the_arrivals_own_build() -> void:
 	assert_eq(b.scale, a.scale)
 	assert_eq(b.get_child_count(), a.get_child_count())
 	assert_eq(b.plan.size_k, a.plan.size_k)
+
+
+func test_no_spare_is_built_while_a_hostile_stands() -> void:
+	var host: Node2D = Node2D.new()
+	add_child_autofree(host)
+	var bus: EventBus = autofree(EventBus.new())
+	var arena: CombatArena = CombatArena.new(
+		CombatTuning.shipped(), bus, RngRegistry.new(3).stream(&"combat")
+	)
+	var foe: Fighter = Fighter.new()
+	foe.hp = 10.0
+	arena.hostiles.append(foe)
+	var spares: RobotRigSpares = RobotRigSpares.new()
+	RobotRigSpares.want(&"war_machine")
+	spares.step(host, arena)
+	assert_eq(spares.built, 0, "a fight on: no build")
+	foe.hp = 0.0
+	spares.step(host, arena)
+	assert_eq(spares.built, 1, "between waves: built")

@@ -12,6 +12,8 @@ static var enabled: bool = true
 
 ## n12 E2: the scuffs that outlived their 4 s, kept in a bounded ring behind the fresh marks.
 var residue: BattleResidue = BattleResidue.new()
+## d40 frames: the fire scorch, each mark held (FxGroundScorch), under the residue and the marks.
+var scorch: FxGroundScorch = FxGroundScorch.new()
 
 var _arena: CombatArena = null
 var _fx: GunFx = null
@@ -23,6 +25,7 @@ var _marks: Dictionary[Vector4, FxGroundMark] = {}
 func _init() -> void:
 	show_behind_parent = true
 	use_parent_material = true
+	add_child(scorch)
 	add_child(residue)
 	GroundRifle.forget()  # a new fight: no drop of the last one has landed or has a side
 
@@ -33,6 +36,9 @@ func sync(arena: CombatArena, fx: GunFx, tick: int) -> void:
 	_fx = fx
 	_tick = tick
 	residue.sync(fx)
+	scorch.visible = fx != null
+	if fx != null:
+		scorch.sync(fx.scorch, tick)
 	queue_redraw()
 	var live: Dictionary[Vector4, bool] = {}
 	if fx != null:
@@ -60,5 +66,3 @@ func _draw() -> void:
 		return
 	for d: Vector2 in _arena.rifle_drops:
 		GroundRifle.draw(self, d, _arena.rivet.pos, _tick)
-	if _fx != null:
-		_fx.scorch.draw(self, _tick)
