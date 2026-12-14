@@ -207,3 +207,10 @@ Committed `5cae9294c` (01:33).
   then wave 2's 8 m throw into a knot of five (the car itself hits four, then the blast):
   `final-dent-two-throws.mp4`, `final-dent-wave2-sheet.png`.
 - Docs: the n40 rules and numbers are in `docs/ghosts/ghost-attacks.md`.
+- Integration test in the real gauntlet street (`test_souls_n40_street`; n39 asked for a test
+  with the flag on): the street's own parked cars, Rivet 2 m along the road from the nearest
+  one, a knot 8 m down the road, one Dent press. Flag on: the car leaves the curb (> 3 m), blows
+  once, its box no longer stops a line across its road half, the street's route map is a new
+  one, and a second run ends in the same world hash. Flag off: the car stays, its box stops the
+  line, no blast. 2 passed. (My first probe line ran into the curb's own wall; it now runs
+  along the box.)
