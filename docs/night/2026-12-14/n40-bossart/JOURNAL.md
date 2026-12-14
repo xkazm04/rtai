@@ -107,3 +107,10 @@ ticks where unify's brace is up pulled out as stills.
   glance off his brace CROUCH (was WIDE).
 - Filmed against the perfect duel bot (`--bot=duel`, seed 1): thrown onto his heels, then sprawled on both
   knees under the broken trunk while the riposte lands; the counter at 524 folds one knee. Images 10 of 14.
+
+## Cycle 6 (02:45-02:55): keepers, the brace's onset
+
+- Final keepers filmed and cut (`gtai-masters/n40/bossart/`, `frames.json` best first). The Kronk duel take
+  with `--bossart-n40=off` and with it on ran the same 522 probe rows (positions and states): render only.
+- The brace now also rings the tick it comes up (`BossDefence.raised`), so the iron arrives with a flash and
+  the player sees the moment he armours up, not only a body that has gone dark.

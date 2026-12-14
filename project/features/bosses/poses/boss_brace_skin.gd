@@ -51,11 +51,13 @@ static func shown(f: BossFight) -> bool:
 	return word != BossDuelState.STAGGERED and word != BossDuelState.GUARD_BROKEN
 
 
-## 0..1 of the glance's ring now (1 for RING_HOLD ticks after a hit glanced off, then easing).
+## 0..1 of the glance's ring now (1 for RING_HOLD ticks after a hit glanced off or the brace came
+## up, then easing).
 static func ring_k(f: BossFight) -> float:
 	if f == null or f.brain == null or f.brain.defence == null:
 		return 0.0
-	var age: int = f.now() - f.brain.defence.glanced
+	var d: BossDefence = f.brain.defence
+	var age: int = f.now() - maxi(d.glanced, d.raised)  # it rings as it comes up, too
 	if age < 0 or age >= RING_TICKS:
 		return 0.0
 	if age < RING_HOLD:

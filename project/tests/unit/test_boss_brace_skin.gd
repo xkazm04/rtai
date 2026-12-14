@@ -42,6 +42,8 @@ func test_a_glance_rings_then_settles() -> void:
 	assert_true(mid > 0.0 and mid < 1.0, "easing out")
 	f.brain.defence.glanced = f.now() - BossBraceSkin.RING_TICKS
 	assert_eq(BossBraceSkin.ring_k(f), 0.0, "gone")
+	f.brain.defence.raised = f.now()
+	assert_eq(BossBraceSkin.ring_k(f), 1.0, "it rings as the brace comes up")
 
 
 func test_iron_dulls_and_the_ring_brightens() -> void:
