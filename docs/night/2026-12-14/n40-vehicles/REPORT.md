@@ -69,6 +69,8 @@ Each aimed at the last big cruiser crashes. In those, the trail steers at about 
 check switches on and off every tick and the swerve cancels itself. Each variant was worse on the
 cruisers' own losses per minute (gate 73, A 106, B 142, C 112).
 
+A fourth try after the close, **D** (hold a swerve 0.5 s), was worse on ten seeds: 49 -> 179 a minute.
+
 I also traced why the box never holds: the flank cannot outpace a car at its top speed. That is a
 design call (below), not a fix, so I did not build it.
 
@@ -174,8 +176,11 @@ Run at `974799160` plus this report:
   - The trail steers right at the straight-ahead check's on/off threshold, so the swerve switches on
     and off every tick and cancels itself.
   - At a corner, a full-lock cruiser's wheel lags and it runs on straight into a crossing car.
-  - The three fixes I tried were worse (see "Tried and reverted"). Next: steer the swerve as a target
-    lane held for half a second, instead of an add-on to the trail's steer.
+  - The three fixes I tried were worse (see "Tried and reverted"). After the close I tried a fourth,
+    holding a swerve for 0.5 s. On ten seeds it was clearly worse (their own losses 32.7 -> 106.7 hp a
+    chase, pressure 0.35 -> 0.26), so I reverted it. The flicker acts as a soft brake.
+  - Next: plan the corner as a whole instead of patching the swerve. The trail should hand the cruiser
+    a lane to take through the junction, and the avoid should only brake.
 - **The box never holds** (call 2).
 - **Crews still pop out by the sim's rule**: they don't open the door or drag him out. That is the
   roam and squad lanes' fight on foot.

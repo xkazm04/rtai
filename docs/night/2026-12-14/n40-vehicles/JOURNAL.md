@@ -170,3 +170,11 @@
 - lint 23/23; `run_unit --changed=int-n40` 1147 passed 0 failed; `run_scenarios --changed=int-n40`
   52 ran, no digest moved, `city_chase.nav_max_us` CONTENDED (7 other runs), not judged.
 - REPORT.md written; takes and `frames.json` in `gtai-masters/n40/vehicles/`.
+
+## After the close (03:52-04:00): the held swerve (tried, REVERTED)
+
+- The report's "next" for the chatter: once the avoid starts a swerve, hold it 0.5 s even when the
+  straight look switches off. Ten seeds against the final build: the cruisers' own losses 32.7 ->
+  106.7 hp a chase (49 -> 179 a minute), pressure 0.35 -> 0.26. Clearly worse: a held swerve carries
+  the cruiser into the next lane's traffic and kerb; the flicker, ugly as it reads in a trace, works
+  as a soft brake. Reverted; the report's "next" line is corrected.
