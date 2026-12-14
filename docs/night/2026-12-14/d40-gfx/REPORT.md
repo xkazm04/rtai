@@ -60,6 +60,9 @@ King duel (`tools/perf/ab.mjs --scenes=king`: seed 2, the boss bot, combined vie
   vs 6.2 ms in the look run that won, the same code). **All 8 pairs since the batch: p99 look - off = -10.4,
   -6.7, -2.2, +0.7, +0.9, +2.5, +3.8, +5.3 ms; median +0.8, mean -0.8.** Noise is about +-5 ms a pair on
   this machine; nothing look-shaped is left in the worst frames.
+- A fourth set (`king8`, 3 pairs, cpu 23 % at start): p99 14.48 / 11.32 / 15.54 vs 18.69 / 10.37 / 9.77. **All 11
+  pairs: median +0.9 ms, mean -0.3 ms**: on the 1 ms bar by the median. The quietest pairs show the look's
+  steady price instead: **p50 +0.6 to +1.2 ms, render CPU +0.4 ms** in an arena (no hitch).
 - Kronk (1 run a side): p99 9.27 (look) vs 10.50; draws 393 vs 473. Torque (3 a side): p99 10.85 / 8.57 /
   7.60 vs 6.77 / 6.89 / 11.78; draws 357 vs 437; render CPU 0.70 vs 0.28-0.47 ms.
 - What the look still costs in an arena: about 0.1 ms render CPU for the wear pass and 0.1 ms for the contact
@@ -118,8 +121,11 @@ removed), `core/render/look_n39.gd` (back to main), `features/arena/arena_floor_
 ## Calls for the owner
 
 1. **The look is back on in the boss arena** (the verdict let gfx do this if the cause was fixed inside
-   1 ms). Recommend: keep it; play one King duel and say if the arena reads worse with the pen shadows and
-   the wear than without (`--look-n39=off` is the before).
+   1 ms: the hitch is gone; p99 over 11 pairs is +0.9 ms by the median, inside this machine's noise; the
+   look's steady price is about +0.6 to +1.2 ms p50 a frame in an arena). Recommend: keep it; play one King
+   duel and say if the arena reads worse with the pen shadows and the wear than without (`--look-n39=off`
+   is the before). If you would rather spend that millisecond on the fight, the off switch for the arena
+   is a few lines (it was `eb70d5be2`).
 2. **Lamp pools at the kerb.** Recommend keeping them; if a lamp now reads as too small a light, the next step
    is the pool's radius (one row), not moving it back into the road.
 

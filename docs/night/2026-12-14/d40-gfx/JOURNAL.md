@@ -181,3 +181,13 @@
   draw at load is ~180-205 ms either way (look on or off): loading, not the look.
 - Night-on still (`--n40=on`, street take at tick 7000, wave 7, the night's dusk place):
   `gtai-masters/d40/gfx/dusk_n40_wave7.png`.
+
+### 11:48-11:52 a fourth King set (governor cpu 23 % at start)
+- `build/d40gfx/king8` (default = look vs off, 3 pairs): p99 14.48 / 11.32 / 15.54 vs 18.69 / 10.37 / 9.77;
+  p50 6.96 / 6.81 / 7.20 vs 8.12 / 5.96 / 6.00; render CPU 0.82 vs 0.45; ease-window wall 13.5-15.7 vs
+  12.3-13.7 ms.
+- All 11 pairs since the batch: p99 look - off = -10.4, -6.7, -4.2, -2.2, +0.7, +0.9, +1.0, +2.5, +3.8,
+  +5.3, +5.8 ms: median +0.9, mean -0.3. Borderline on the 1 ms bar by the median, inside the noise.
+- What the quiet pairs do show: the look's steady cost, p50 +0.6 to +1.2 ms in the quietest pairs
+  (king7 r1/r2, king8 r1/r2), render CPU +0.4. That is the look's price per frame in an arena on this
+  machine, not a hitch. Kept on; named in the report as the owner's call to overrule.
