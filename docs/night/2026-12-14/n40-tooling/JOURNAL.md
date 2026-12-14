@@ -209,3 +209,7 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
 - Positive control (04:18): the dev arena with no bot (station dummies beside an idle Rivet) gives 2 idle-in-reach
   (25 s), 16 still-out-of-reach and 1 quiet; the range's dummy line gives 18 still. The watch fires end to end
   where nothing fights and stays at 0 in real fights. Masters `04_watch_positive_control.txt`.
+- The page read my own title "n40 tooling: REPORT (Opus 5.5, ... 05:xx)" as the subtitle "xx)": the subtitle now
+  starts after the FIRST colon (a report title is then skipped as before). Draft on tonight's committed reports
+  (04:22): foes, gfx and tooling lead with their "Now:" item; roam, souls and vehicles still lead with the state on
+  main or a flag sentence (no "Now:" item in theirs): those cards need the director's pen. Page tests 19.

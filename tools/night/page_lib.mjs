@@ -169,7 +169,8 @@ export function readReport(md, { maxItems = 4 } = {}) {
   const nowAt = got.findIndex((g) => NOW.test(g));
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   if (nowAt >= 0) { got = [cap(got[nowAt].replace(NOW, '')), ...got.filter((_, i) => i !== nowAt)]; sources.got += ', its "Now:" item first'; }
-  const subtitle = /^.*[:\u00b7]\s*(.+)$/.exec(h1)?.[1] ?? '';
+  // the FIRST colon: "n40 tooling: REPORT (Opus 5.5, 00:38-05:40)" is a report title, not a subtitle "40)"
+  const subtitle = /^[^:\u00b7]*[:\u00b7]\s*(.+)$/.exec(h1)?.[1] ?? '';
   let verdict = '';
   if (subtitle && !/^(the )?report\b/i.test(subtitle.trim())) { verdict = plain(subtitle); sources.verdict = 'the report\'s title'; }
   else if (nowAt >= 0) { verdict = firstSentence(got[0]); sources.verdict = 'the first sentence of the "Now:" item'; }

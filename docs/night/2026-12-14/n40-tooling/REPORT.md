@@ -8,7 +8,7 @@
    20-minute smoke, a time estimate and `--dirty-ok`; a play-pass (bots play every fight 90 s, a watch in the
    arena tells idle, stuck and quiet, `--spans` names the node behind a stutter, `--recheck-off` tells main's
    from the night's), run three times on the ten merged lanes.
-3. Against main: the play-pass found a lane's crash in 4 of 5 boss fights (squad, 02:41; fixed by squad at 02:51,
+3. Now: the play-pass found a lane's crash in 4 of 5 boss fights (squad, 02:41; fixed by squad at 02:51,
    confirmed by the second pass) that no short smoke reaches; the soak n39 left at 3 of 12 is 12 of 12; the close
    estimates ~56 min against the hour.
 
