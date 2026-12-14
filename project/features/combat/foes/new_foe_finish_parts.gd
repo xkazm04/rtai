@@ -45,7 +45,7 @@ static func _springs(fx: NewFoeFinishFx, a: int) -> void:
 		var ground: Vector2 = fx.rest() + out * 2.6 * fx.ppm * RobotDeathFx.ease_out(k)
 		var z: float = sin(PI * k) * 0.9 * fx.ppm + hip * (1.0 - k)
 		var spin: float = sgn * float(mini(a, SPRING_TICKS)) * 0.45
-		coil(fx.over, ground - Vector2(0.0, z), spin, 0.34 * fx.ppm)
+		coil(fx.over, ground - Vector2(0.0, z), spin, 0.5 * fx.ppm)
 
 
 ## A coil spring seen side on, centred on `at`, its axis turned `rad`, `length` px long.
@@ -57,8 +57,8 @@ static func coil(ci: CanvasItem, at: Vector2, rad: float, length: float) -> void
 		var t: float = float(i) / 14.0 - 0.5
 		@warning_ignore("return_value_discarded")
 		pts.append(at + axis * t * length + (side if i % 2 == 0 else -side))
-	ci.draw_polyline(pts, INK, 5.0)
-	ci.draw_polyline(pts, STEEL, 2.2)
+	ci.draw_polyline(pts, INK, 6.5)
+	ci.draw_polyline(pts, STEEL, 3.0)
 
 
 ## The winch: the cable whips out of the drum along the blow, then drops slack on the street with

@@ -31,7 +31,7 @@ stance book breaks them and when a finisher kills them.
   (4 of 8 images), it is render only (no digest can move), and a drawn collapse is what reads at
   normal speed. Item 3 (a new attack per kind) comes last and only if it films well.
 
-## Cycle 1 (00:38-01:55): broken bodies and the finisher kill
+## Cycle 1 (00:38-01:20): broken bodies and the finisher kill
 
 - Lab: `--answer=parry-late` (raise the guard 6 ticks early: a plain, not perfect, parry) and the
   `stance` block in the tally (`FoeStanceWatch`, dev only).
@@ -59,7 +59,7 @@ stance book breaks them and when a finisher kills them.
 - Committed `n40(foes): a broken pouncer ...` (cycle 1). Lint 23/23 in the hook. Debt: accepted
   foe_lab.gd 200 -> 206 lines and the new `dev/n40_foes` (brief-named).
 
-## Cycle 2 (01:25-): hits and gun deaths
+## Cycle 2 (01:20-01:40): hits and gun deaths
 
 - **Hits.** Verified in code: `NewFoeCard` overrides `update_fighter` and never fed CastFarCard's
   MachineJolt, so a hit on a new kind was a flash only, and during a tell or strike drawing (the
@@ -87,7 +87,7 @@ stance book breaks them and when a finisher kills them.
   keep all four through his play, then cut the one he notices least). I would rather he plays
   the four as they are, with bodies that answer him. Recorded as a decision.
 
-## Cycle 3 (01:35-01:55): the play zoom, the game's own bot
+## Cycle 3 (01:40-01:50): the play zoom, the game's own bot
 
 - Filmed the `mixed` lab (pouncer pair, winch, lobber, three cops) at 32 px/m, the game's own
   bot, 30 s, seed 3, `--foes-n40=off` and `=on` under `--n40=on`. **Both tally lines are
@@ -101,7 +101,7 @@ stance book breaks them and when a finisher kills them.
 - Unit: a hit jolts the card along the blow with the flag and not without
   (`test_new_foe_down`, 9 tests).
 
-## Cycle 4 (01:50-): their own sound when broken and finished
+## Cycle 4 (01:50-02:10): their own sound when broken and finished
 
 - The book already plays one shared crack on a break and one slam on a finisher (StanceSound).
   Each kind now lays its own cue over them (`NewFoeBreakSound`, wired by one line beside
