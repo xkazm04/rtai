@@ -4,13 +4,14 @@ extends RefCounted
 ## has them. A block whose frontage has shop windows (LIT_FRONTS) fans a `shop_spill` cone out of
 ## each lot's front over the pavement and into the road, on both sides of the street (d40: the
 ## n40 fan ships with the n39 dusk; the round-2 `shop_window` disc printed a grey fog disc); a
-## `lamp_post` fixture holds a `lamp_pool` under its head, over the road. A block of warehouses
+## `lamp_post` fixture holds a `lamp_pool` under its head, at the kerb. A block of warehouses
 ## with no lamp stays dark: dusk has lit and unlit places instead of one dimmer street. (Round 1
 ## laid a synthetic lamp every 14 m; the street's art has three lamp posts in eight blocks.)
 ## Re-laid when the street rolls on; by day it holds nothing. Render only.
 
-## How far inside the kerb line a lamp's pool sits (m): the head leans over the road.
-const INSET_M: float = 2.0
+## How far inside the kerb line a lamp's pool sits (m). d40 gfx: 0.3, under the post's head at
+## the kerb, half on the pavement (was 2.0: a disc floating in the road 3.5 m from its post).
+const INSET_M: float = 0.3
 ## A shopfront's spill is centred this far outside the road's edge (m): on the kerb.
 const KERB_M: float = 0.4
 const KIND: StringName = &"lamp_pool"

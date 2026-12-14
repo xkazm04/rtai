@@ -113,3 +113,15 @@
   line as the unit run and did not wait for it). Fixed in the next commit with a typed local;
   `test_prop_shadow_ink,test_survival,test_street_wear,test_sky_n39`: 46 passed. From here the
   commit waits for a green unit run.
+
+### 10:40-10:52 item 4: gauntlet dusk hitches checked; the lamp pool moved to its post
+- Gauntlet dusk frame logs with the look on | off (`build/d40gfx/fans/lookon-0`, `lookoff-0`): the
+  same five hitches (flush 20-30 ms at ticks 399, 409, 733, 863, 1284) with the look OFF too, so
+  they are the street's own redraw (the frames lane's "ground effects redraw"), not the look. Look
+  on vs off at dusk: p50 7.03 vs 6.34 ms, render CPU 0.71 vs 0.43 ms, draws 440 vs 424.
+- Night on (`--n40=on --sky-n39=dusk`) at wave 1: fans, parked cars and the fight read; nothing new
+  to fix there.
+- Worst dusk read left (night off): the lamp post's pool, a grey disc floating in the road 3.5 m
+  from its post (`INSET_M` 2.0, posts at y -6.5, kerb at -5). Moved to 0.3 m inside the kerb:
+  the pool now hugs the kerb under the lamp head; the road in front of it stays dark ground.
+  Same-frame pair `gtai-masters/d40/gfx/pair_dusk_lamp_kerb.jpg` (left before, right after).
