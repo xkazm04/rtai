@@ -5,7 +5,8 @@ extends Node
 ## his head: while it is up his whole body goes to dull iron, and every hit that glances off it
 ## rings: the body flashes hot cream for a few ticks and settles back to iron. A window Rivet
 ## earned (staggered, down) is never braced, so the iron never lies over an opening.
-## It sets the body view's modulate (which every part under it multiplies); nothing else does.
+## It sets the modulate of the node(s) that draw his body (every part under them multiplies it),
+## not the whole view: the scrap on the street, the crane's boom and the parry glints stay.
 
 ## The iron he turns to, and how far toward it (fills go dull and cool; the ink stays ink).
 const IRON: Color = Color(0.5, 0.52, 0.56)
@@ -13,9 +14,19 @@ const IRON_K: float = 0.85
 ## Ticks to go to iron when the brace comes up and back when it drops.
 const EASE_TICKS: float = 6.0
 ## A glance's ring: the flash colour, held RING_HOLD ticks, gone after RING_TICKS.
-const RING: Color = Color(2.2, 2.12, 1.9)
+## Cool, so warm paint goes pale steel and not amber (amber is fire); his own hurt flash is warm.
+const RING: Color = Color(1.5, 1.58, 1.8)
 const RING_HOLD: int = 2
 const RING_TICKS: int = 8
+
+## Per boss, the view's members that draw his body; "" = the view's own drawing (self_modulate).
+const BODY: Dictionary[StringName, Array] = {
+	&"kronk": [""],
+	&"krump": ["_body"],
+	&"servo": ["_rig"],
+	&"torque": ["_cast", "_rig"],
+	&"king": ["_rigs"],
+}
 
 var fight: BossFight = null
 var body: CanvasItem = null
@@ -68,4 +79,11 @@ func _process(_delta: float) -> void:
 		var goal: float = 1.0 if shown(fight) else 0.0
 		_k = move_toward(_k, goal, float(steps) / EASE_TICKS)
 	var ring: float = ring_k(fight) if _k > 0.0 else 0.0
-	body.modulate = tint(_k, ring)
+	var c: Color = tint(_k, ring)
+	for member: String in BODY.get(fight.spec.id, [""]):
+		if member == "":
+			body.self_modulate = c
+			continue
+		var part: Object = body.get(member)
+		if part is CanvasItem:
+			(part as CanvasItem).modulate = c

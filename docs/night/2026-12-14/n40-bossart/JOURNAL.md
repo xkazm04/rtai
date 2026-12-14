@@ -51,3 +51,19 @@ ticks where unify's brace is up pulled out as stills.
   never entered under the stack: there is no word to pose. Each boss drops a tell its own way. Left alone.
 - Gates: `run_unit --changed` 7456 passed, 0 failed, 3 skipped; lint failed gd-size (`KronkTrunk.draw` 41 lines)
   and debt (two files past 200): the posed draw moved into `KronkLegPose.draw`, both files back to 200/192.
+
+## Cycle 2 (01:35-02:05): the brace on the big bodies
+
+- Filmed Krump and Kronk against the pressing bot (`--bot=press`, the brace is up 557 and 951 of 1000-1200
+  ticks; humanduel barely raises it on them). Two faults on film: the whole view went iron, so Kronk's scrap on
+  the street, his boom, the magnet and the floating halo darkened with him; and the 2.2x ring turned his rust and
+  Krump's olive amber-yellow, which reads as fire (amber is fire).
+- Fixed: `BossBraceSkin.BODY` names, per boss, the view members that draw the body (Kronk: the view's own
+  drawing via `self_modulate`; Krump `_body`; Servo `_rig`; Torque `_cast` and `_rig`; King `_rigs`), so the
+  street, the tools and the parry glints keep their colours. The ring is cool now, x(1.5, 1.58, 1.8): rust flashes
+  pale salmon-steel, distinct from his own warm hurt flash. Krump's olive still flashes a pale yellow-green: a
+  multiply cannot whiten a saturated paint; a shader could, which I ruled out in the design note.
+- A first build cast `body.get(member) as CanvasItem` (a Variant cast: a warning, so a parse error: 118 script
+  errors in the take, the brace skin gone). Caught by the take's error count, fixed (an `is` check on an Object).
+- On film after: Kronk's body alone goes dark iron, the scrap stays rust; Servo's cream racks go gunmetal while
+  braced; Krump dark olive. Every take ran on the same ticks as with the flag off (render only).
