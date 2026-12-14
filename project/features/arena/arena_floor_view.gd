@@ -129,8 +129,9 @@ func _casts(ci: CanvasItem, arena: ArenaStage) -> void:
 				continue
 			var at: Vector2 = arena.plan.base + p.at - p.size * 0.5
 			boxes.append(PropShadowInk.corners_of(Rect2(Ink.px(at), p.size * Ink.PX_PER_M)))
+			var h_m: float = PROP_H_M.get(p.kind, 0.0)
 			@warning_ignore("return_value_discarded")
-			offs.append(throw * float(PROP_H_M.get(p.kind, 0.0)))
+			offs.append(throw * h_m)
 	if PropShadowInk.sweep_all(ci, boxes, offs):  # n39 gfx: pen strokes under --look-n39
 		return
 	for i: int in boxes.size():

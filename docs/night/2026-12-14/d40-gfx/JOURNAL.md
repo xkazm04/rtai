@@ -108,3 +108,8 @@
 - Looked at: arena still at tick 400 (`--look-n39=on`), main's per-box shadow code swapped in vs the
   batch: 155 px of 1 024 000 differ by > 24, all on the King's moving car edge; the floor shadows
   are the same. Gauntlet dusk take, the same tick 6 s in, old per-box vs batch: 0 px differ.
+- 10:45 slip: `500e69b72` went in with a parse error in `arena_floor_view.gd` (a `float(Variant)`
+  cast added while trimming the file under the 200-line soft cap; the commit ran in the same shell
+  line as the unit run and did not wait for it). Fixed in the next commit with a typed local;
+  `test_prop_shadow_ink,test_survival,test_street_wear,test_sky_n39`: 46 passed. From here the
+  commit waits for a green unit run.
