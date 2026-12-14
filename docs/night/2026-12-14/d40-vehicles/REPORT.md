@@ -113,7 +113,7 @@ Run at `137e00858` (code final; later commits are docs only):
 
 ## Calls for the owner
 
-1. **The box, by hand.** It now happens in 10 of 25 bot chases (0 of 25 before; 4 of 5 for the
+1. **The box, by hand.** It now happens in 10 of 20 bot chases (0 of 20 before; 4 of 5 for the
    careful driver), short (0.1-4 s); pressure held, his hp to cruisers moved both ways (escape
    driver 57.7 -> 41.1, careful driver 55.7 -> 63.0). *Recommendation:*
    play three chases at wanted 2-3 with `--n40=on`; if a cruiser pulling in ahead reads as unfair,

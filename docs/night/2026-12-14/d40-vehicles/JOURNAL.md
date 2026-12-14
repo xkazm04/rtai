@@ -193,4 +193,13 @@ after, a ground blast before). Then a careful-driver box A/B (BotHand `average`)
 Careful driver (BotHand `average`, 20 m/s), wanted 3, seeds 1-5, final code: box held 4 of 5
 chases (0.3, 1.4, 0.3, 1.1 s; before 0 of 5), pressure 0.37 -> 0.36, his hp to cruisers 55.7 ->
 63.0, cruisers' own losses 82.4 -> 50.3 (walls 41 -> 21, parked 16 -> 0; into a cruiser 2.5 ->
-12.2). In all: the box held in 10 of 25 bot chases, 0 of 25 before.
+12.2). In all (wanted 3 escape x10, wanted 2 escape x5, careful x5): the box held in 10 of 20 bot chases, 0 of 20 before.
+
+## Tried and reverted (12:15-12:20): a lift on Dent's thrown car
+
+The souls lane asked for a lift on the thrown car (n40 souls "next" 2). Built it view-only: the
+flying card drawn up to 1.4 m up the screen over its own card tinted ink at 45 % as a shadow
+(`VehicleBody.lift_m`, set in `DentCarFling.step`). Filmed the seed 4 throw (tick 1355, 2 s): the
+van leaves the kerb and lands in the knot within about 6 frames there, so the lift never reads.
+Not better at play speed; reverted. The throw's duration (souls tuning) decides whether a lift can
+show; that is the souls lane's value.
