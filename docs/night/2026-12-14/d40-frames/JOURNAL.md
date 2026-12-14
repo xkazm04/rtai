@@ -222,3 +222,17 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
 - Prologue final (cycle 1's claim against everything since): off 2190 36, 2208 66, 2451 35 ms; on, two runs
   alone: **0 and 0** frames over 25 ms. (A first on-run overlapped my own unit test run and showed 8 frames of
   "flush"/"present": the machine, not the build; re-run alone twice.) Roam pin, default: 0 frames over 25 ms.
+
+## Cycle 12 (11:48-12:00): every boss's engage frame: the parked cars' atlas
+
+- Gates first (11:38-11:48): `run_unit.mjs --changed=main` 1895 passed, 0 failed; `run_scenarios.mjs
+  --changed=main` 42 passed (no digest moved).
+- Kronk and Torque duels (spans + `--frames`, 900 frames): frame 31 of every boss arena is the pitch swap;
+  `vehicle_stage_cards.gd` 49 ms (Kronk), 21 ms (Torque): `VehicleCards.atlas()` `load()`s the parked cars'
+  card atlas at the boss art (`vehicles/art/p55/traffic_cards.png`) on that frame. No cold strips otherwise
+  (Torque: the robot thug's sheets at frames 0-7, the load).
+- **Built:** `WarmArts.ask_boss_atlas()`, called from the kill warm's attach (`FirstKillWarm.attach`, one
+  line): the boss art's car atlas asked of the loader's threads when the fight opens.
+- **Measured** (Kronk, same run shape): `vehicle_stage_cards.gd` max **49.2 -> 1.6 ms**; frame 31 left the
+  worst list. What is left on frame 30 in every arena: `prop_occlusion.gd` 22-33 ms (arena look, gfx) and the
+  floor's pitch-ease redraw (gfx `fbf8663f6`).

@@ -17,3 +17,12 @@ func test_rivets_run_grid_is_asked_for_every_art() -> void:
 	for art: String in WarmArts.arts():
 		if not art.is_empty():
 			assert_has(got, StreetWalkerCards.DIR + art + "/" + RivetWalk.RUN)
+
+
+func test_the_boss_atlas_is_asked_only_where_a_worker_may_load() -> void:
+	var got: String = WarmArts.ask_boss_atlas()
+	if not TextureThreads.allowed():
+		assert_eq(got, "", "headless: the dummy renderer is not thread-safe")
+	else:
+		assert_true(got == "" or ResourceLoader.exists(got))
+	assert_true(ResourceLoader.exists(VehicleCards.DIR % "p55"), "the boss pitch has a car atlas")

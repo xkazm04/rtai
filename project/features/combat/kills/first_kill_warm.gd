@@ -74,6 +74,9 @@ static func attach(warm: FightWarm) -> void:
 	ask(warm.view_art)
 	@warning_ignore("return_value_discarded")
 	ShaderWarm.attach(warm)
+	if ImpactN40.warm():  # d40: the boss pitch's car atlas, swapped in as a boss engages
+		@warning_ignore("return_value_discarded")
+		WarmArts.ask_boss_atlas()
 
 
 ## Asks a worker for each of `paths(art)` (none headless: the dummy renderer is not thread-safe).

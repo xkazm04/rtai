@@ -39,3 +39,17 @@ static func rivet_paths(files: PackedStringArray) -> PackedStringArray:
 			out.append(StreetWalkerCards.DIR + art + "/" + file)
 		out.append_array(RivetStripWarm.paths(art, none))
 	return out
+
+
+## The car card atlas at the boss art, asked of the loader's threads at a fight's attach: the
+## arena's parked cars swapped atlas on the pitch-swap frame (VehicleCards.atlas `load()`s it:
+## `vehicle_stage_cards.gd` 21-49 ms at frame 31 of the Kronk and Torque duels). Returns the path
+## asked, or "".
+static func ask_boss_atlas() -> String:
+	var boss: String = boss_art()
+	var path: String = VehicleCards.DIR % boss if not boss.is_empty() else ""
+	if path.is_empty() or not ResourceLoader.exists(path) or not TextureThreads.allowed():
+		return ""
+	if ResourceLoader.has_cached(path):
+		return ""
+	return path if ResourceLoader.load_threaded_request(path) == OK else ""
