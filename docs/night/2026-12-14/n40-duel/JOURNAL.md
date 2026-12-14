@@ -161,3 +161,17 @@ Gates: `run_unit --changed` 7458 passed, 0 failed, 3 skipped.
 70.3 %, taken 16.7 -> 124, shoves 19 a fight. Same picture as seeds 1-2 (0 -> 152): the hugger
 now pays about one life a fight and still takes most of his hp, the mild answer the n37 call asked
 for ("keep guns weak and the hugger result").
+
+## Cycle 5 (03:10-03:30): Krump "pinned at the top edge" - tried and reverted
+
+Filmed Kronk and Krump against `humanduel` (seed 1, 30 s each, `survey-*`). Kronk read well:
+he turns with Rivet, the crane swings, nobody stands. Krump looked pinned to the parade ground's
+top edge for the whole first phase, his drawing half under the boss bar.
+
+Built `KrumpEdge` (the suit's ROOM push off the floor's edge as well as off cover, circling round
+a Rivet on the open side). Filmed off | on at the same seed: **bit-identical positions**. A debug
+log showed why: the suit stands 3.5 m from the floor's edge (y 9.5 against an edge at 6), so the
+push was 0.07-0.28 and the existing push off the crates (0.5-0.8) dominated. He is not pinned: the
+camera puts a 4.5 m drawing near the top of the frame and the edge's dark band behind his head.
+Reverted (no file left). What reads as "pinned" is framing (the boss camera, `drawn_h_m`), not
+his feet; noted for the owner rather than changed tonight.
