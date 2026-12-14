@@ -31,12 +31,13 @@ static func paths(art: String) -> PackedStringArray:
 	return out
 
 
-## Quest 1 (and any shipped mode whose node keeps `session.stage.arena`) gets the fight entries'
-## warm: FightWarm was mounted only by dev entries (FightFrames: the gauntlet, the arena, survival,
-## the range), so the game's own fights decoded every kill strip and sound on the kill's frame.
-static func mount(parent: Node) -> void:
+## The shipped modes get the fight entries' warm: FightWarm was mounted only by dev entries
+## (FightFrames: the gauntlet, the arena, survival, the range), so the game's own fights decoded
+## every kill strip and sound on the kill's frame. Quest 1 passes its node (it keeps
+## `session.stage.arena`); the prologue passes its arena.
+static func mount(parent: Node, arena: CombatArena = null) -> void:
 	if ImpactN40.on():
-		FightWarm.attach(parent)
+		FightWarm.attach(parent, arena)
 
 
 ## FightWarm.attach's one hook: the baked outlines parse and the cold files are asked, behind the

@@ -49,8 +49,8 @@ static func enabled() -> bool:
 
 ## The fight entries' hook (FightFrames.attach): warms Rivet now and each foe kind as it first
 ## stands in the arena the entry keeps at `session.stage.arena` (arena, gauntlet, survival, range).
-static func attach(parent: Node) -> void:
-	var found: Object = parent.get_indexed(^"session:stage:arena")
+static func attach(parent: Node, given: CombatArena = null) -> void:  # n40: an arena given
+	var found: Object = parent.get_indexed(^"session:stage:arena") if given == null else given
 	var on: CombatArena = found as CombatArena
 	if on == null or not enabled():
 		return

@@ -132,3 +132,18 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   `FirstKillWarm.mount(<node with session.stage.arena>)` or a `FightWarm` node with its arena would
   close it after the merge. Not done here (their file, their branch).
 - Tests: `test_first_kill_warm` 7.
+
+## Cycle 6 (02:25-02:45): the prologue too (the game's first fight)
+
+- `FightWarm.attach(parent, given)` takes an arena (the prologue keeps `stage`, not `session.stage`);
+  `FirstKillWarm.mount(self, stage.arena)` is one hook line in `boot/prologue/prologue_game.gd`
+  `_open_view`, after the overlays.
+- **Measured** (`res://boot/prologue/prologue.tscn -- --bot --seed=1 --n40=on`, 3600 frames, windowed,
+  `--verbose` + `--hitch-log`, `--impact-n40=off | on`): main-thread loads during the fight (after the
+  view): the warden's hit / attack / fall strips, Rivet's strike and guard strips, `foe_warden_01.wav`,
+  the dead strip and card, two cop strips -> none of those left (only the yard's dressing at the load,
+  and walk sheets of kinds that stand from the first frame). Frames over 25 ms after frame 60: off 7
+  (258 ms summed: 2190 30, 2194 26, 2195 29, 2208 57, 2451 34) -> on 3 (101 ms: 81 and 97 are the
+  load, 2194 one 29 ms pipeline left). The first kills of the game (frames 2190-2208, 2451) no longer
+  drop frames, except one.
+- Tests: related suites 34/34 (fight warm, prologue game, quest 1 campaign / kill feed).
