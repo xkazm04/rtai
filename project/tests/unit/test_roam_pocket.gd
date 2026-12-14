@@ -107,3 +107,22 @@ func test_the_switch_reads_its_flag_then_the_umbrella() -> void:
 	assert_true(RoamFight.on())
 	RoamFight.override = "off"
 	assert_false(RoamFight.on())
+
+
+func test_the_camera_frames_him_on_foot_as_quest_one_and_in_the_car_as_before() -> void:
+	assert_eq(RoamCam.mode_for(false), &"on_foot")
+	assert_eq(RoamCam.mode_for(true), &"car")
+
+
+func test_rivet_does_not_repair_while_a_pocket_is_open_and_does_after() -> void:
+	var s: RoamStage = _stage([AT + Vector2(4, 0)], 1)
+	assert_true(s.arena is RoamCombat, "the stage fights on the roam arena")
+	s.pocket.step(s, 1)
+	var r: Fighter = s.arena.rivet
+	r.hp = r.max_hp * 0.5
+	r.hurt_tick = -100000
+	s.arena.step(2)
+	assert_eq(r.hp, r.max_hp * 0.5, "mid-fight: the hits stay with him")
+	s.pocket.rivet_down(s)
+	s.arena.step(3)
+	assert_gt(r.hp, r.max_hp * 0.5, "the pocket over: he repairs")

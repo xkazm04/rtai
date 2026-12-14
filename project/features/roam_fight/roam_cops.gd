@@ -18,21 +18,6 @@ static func archetype(art: int) -> StringName:
 	return &"patrol_cop"
 
 
-## The slot of the live (not dead) sim cop nearest `at` within `r`, else -1.
-static func nearest(snap: PackedFloat64Array, at: Vector2, r: float) -> int:
-	var best: int = -1
-	var best_d: float = r
-	var i: int = 0
-	while i + SimConst.SNAP_STRIDE <= snap.size() and snap[i] < SimConst.SNAP_PROJ_BASE:
-		if _cop(snap, i):
-			var d: float = Vector2(snap[i + 4], snap[i + 5]).distance_to(at)
-			if d <= best_d:
-				best_d = d
-				best = int(snap[i])
-		i += SimConst.SNAP_STRIDE
-	return best
-
-
 ## Every live sim cop within `r` of `at`, nearest first: (slot, art, x, y).
 static func within(sim: CitySimBackend, at: Vector2, r: float) -> Array[Vector4]:
 	var snap: PackedFloat64Array = sim.snapshot()

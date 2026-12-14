@@ -1,15 +1,15 @@
 class_name RoamPocket
 extends ArenaHook
-## Night n40 roam: the fight pocket. At wanted 1+, a police officer on foot (a city sim cop) within
-## OPEN_M of Rivet on foot opens it: every officer on foot within TAKE_M (at most CAP standing)
-## leaves the sim and stands in the arena at the same spot as a squad member of his look
-## (RoamCops: the patrol cop with his pistol and pistol-whip, the riot cop's shield and baton, the
-## SWAT rifle), and officers who walk in later join. The squad fights on a route map round the
-## pocket. It closes when nobody of it stands (won: the dead stay where they fell), when Rivet
-## sits in a car or is LEAVE_M from all of them for LEAVE_TICKS (escaped), or when he goes down
-## (lost); the standing officers then go back to the sim where they stand, engaged.
+## Night n40 roam: the fight pocket. At wanted 1+, a police officer on foot (a city sim cop) with
+## Rivet on foot in sight within OPEN_M (a patrol cop's pistol reach) opens it: every officer on
+## foot within TAKE_M (at most CAP standing) leaves the sim and stands in the arena at the same spot
+## as a squad member of his look (RoamCops: the patrol cop with his pistol and pistol-whip, the riot
+## cop's shield and baton, the SWAT rifle), and officers who walk in later join. The squad fights on
+## a route map round the pocket. It closes when nobody of it stands (won: the dead stay where they
+## fell), when Rivet sits in a car or is LEAVE_M from all of them for LEAVE_TICKS (escaped), or when
+## he goes down (lost); the standing officers then go back to the sim where they stand, engaged.
 
-const OPEN_M: float = 8.0
+const OPEN_M: float = 14.0
 const TAKE_M: float = 18.0
 const CAP: int = 6
 const LEAVE_M: float = 40.0
@@ -63,7 +63,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 		return
 	if seated or not arena.rivet.alive() or heat == null or heat.meter.level < 1:
 		return
-	if RoamCops.nearest(city.sim.snapshot(), arena.rivet.pos, OPEN_M) >= 0:
+	if city.sim.cop_sees(arena.rivet.pos.x, arena.rivet.pos.y, OPEN_M):
 		_open(stage)
 
 

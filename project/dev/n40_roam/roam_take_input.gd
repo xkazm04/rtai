@@ -2,11 +2,13 @@ class_name RoamTakeInput
 extends InputSource
 ## n40 roam (dev): the stick of roam_probe. `pin`: n39's pin take (CarPinInput `out`: the PIT, the
 ## pin, the crew out, key 1 a second later, then at the nearest officer); `chase`: on foot at wanted
-## 2, a sprint west for RUN_TICKS with the police after him, then he stands. Whenever the fight
-## pocket is open and he is on foot, the gauntlet's test player (GauntletBot on a BotProfile:
-## `average` by default) has the stick: it walks in, claws, guards, parries and rolls.
+## 2, a sprint south off the door's sidewalk and west for RUN_TICKS with the police after him,
+## then he stands. Whenever the fight pocket is open and he is on foot, the gauntlet's test player
+## (GauntletBot on a BotProfile: `average` by default) has the stick: it walks in, claws, guards,
+## parries and rolls.
 
-const RUN_TICKS: int = 300
+const RUN_TICKS: int = 170
+const SOUTH_TICKS: int = 50
 
 var take: String = "pin"
 var pin: CarPinInput = null
@@ -42,6 +44,8 @@ func sample(tick: int) -> TickInput:
 		return bot.sample(tick)
 	if pin != null:
 		return pin.sample(tick)
-	if take == "chase" and tick < RUN_TICKS:
-		return TickInput.new(1 << actions.bit(&"sprint"), -TickInput.AXIS_MAX, 0)
+	if take == "chase" and tick < RUN_TICKS:  # off the door's sidewalk, then west along the road
+		var south: bool = tick < SOUTH_TICKS
+		var x: int = 0 if south else -TickInput.AXIS_MAX
+		return TickInput.new(1 << actions.bit(&"sprint"), x, TickInput.AXIS_MAX if south else 0)
 	return TickInput.new()

@@ -70,6 +70,9 @@ static func add_view(r: RoamWorld, world: World, city_view: CityView, city: City
 	r.cast = ArenaRigs.new()
 	world.add_child(r.cast)
 	Log.info("roam", "cast rigs: %s" % r.cast.attach(r.stage, r.view, world.context()))
+	if city_view.rig != null:
+		@warning_ignore("return_value_discarded")
+		RoamCam.attach(world, city_view.rig, r.stage, world.context().clock)
 	r.live.viewport = world.get_viewport()
 	r.live.origin_px = func() -> Vector2: return world.get_viewport().get_visible_rect().size / 2.0
 	r.live.px_per_m = func() -> float: return city_view.zoom * SimConst.PX_PER_M

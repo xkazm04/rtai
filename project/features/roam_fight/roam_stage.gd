@@ -37,6 +37,8 @@ func bind(city: CitySystem, p_service: VehicleService) -> RoamStage:
 
 func setup(ctx: WorldContext) -> void:
 	super.setup(ctx)
+	@warning_ignore("return_value_discarded")
+	RoamCombat.install(self, ctx, func() -> bool: return pocket.open)  # no repair mid-fight
 	arena.rivet.weapon = FIGHTER_WEAPON  # the gauntlet's start: claws, no gun drawn
 	pocket.setup(self, ctx)
 	rounds.setup(self, ctx)

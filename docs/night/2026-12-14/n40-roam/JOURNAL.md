@@ -40,3 +40,24 @@ glue in a new boot file (`boot/roam_world.gd`) because features may not name boo
 - Looked at `build/roam/takes/pin_v1.mp4` (9 frames): the street drawn as before, Rivet's cast rig on the
   pavement among blue officers, the dead in blood by the cruisers, the HUD (cash, "unarmed", four locked
   soul slots). It reads as the gauntlet's fight in the city.
+
+## Cycle 2 (01:20 - 02:05)
+
+- Gates on cycle 1: lint 23/23 at the commit (`d1643d80a`), `run_scenarios --changed=int-n40` 57/57 passed
+  with the flags off (the diff reaches `boot/world.gd`, so every scenario ran): no digest moved.
+- Worst thing on the numbers: Rivet could not lose. Between hits he repaired (CombatArena's repair runs in
+  the free roam always; the gauntlet holds it while a wave is live), so the pin's three pockets ended at
+  100 hp. Built `RoamCombat` (the stage's arena, GauntletCombat's swap): no repair while a pocket is open.
+  Pin take after: 3 pockets, 18 officers, Rivet 100 -> 75.7 hp.
+- The chase take did not chase: Rivet stood on the Toner Room's door alcove (west is a wall), moved 0.9 m.
+  Now off the sidewalk south, then west for 2 s. With 5 s of sprint he simply escaped (heat drained to 0,
+  no fight): also a result, the foot escape works.
+- Then the street cops stood off at 15-25 m and shot him (57 street rounds handed over in 30 s) while the
+  pocket waited for one to come within 8 m: the pocket now opens when a sim cop SEES him within 14 m (a
+  patrol pistol's reach; `CitySimBackend.cop_sees`). Chase take after: the pocket opens 7 s in and is one
+  running fight for 33 s at wanted 3 (26 officers taken in, patrol, riot and SWAT), 22 kills, 19 deflects,
+  Rivet 100 -> 58 hp, 4 still standing at 40 s.
+- The heat held while he fought (the officers in the pocket left the sim, so the sim's cops no longer saw
+  him and the heat drained mid-fight): the heat's `also_seen` now also answers true while a pocket is open.
+- Camera: the World snapped its rig to the car mode at boot and never switched; `RoamCam` eases it to
+  `on_foot` (32 px/m, quest 1's and the gauntlet's fight scale) when he stands, `car` when seated.
