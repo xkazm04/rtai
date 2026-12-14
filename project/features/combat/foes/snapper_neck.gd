@@ -11,6 +11,8 @@ const STEEL: Color = Color("#8f9197")
 ## clamp flies (the gaping pose) and while it holds (the braced pose, jaw low and forward).
 const MOUTH_FLY: Vector2 = Vector2(0.55, 1.45)
 const MOUTH_HOLD: Vector2 = Vector2(1.05, 0.45)
+## n40 foes: the broken drawing's jaw rests on the street ahead of it.
+const MOUTH_DOWN: Vector2 = Vector2(0.9, 0.25)
 ## The clamp flies this high and holds a caught Rivet this high (metres).
 const LIFT_M: float = 1.0
 const CATCH_LIFT_M: float = 0.7
@@ -34,6 +36,7 @@ func read(card: Sprite2D, h: Fighter, brain: SnapperBrain, dropped: bool = false
 	if _out:
 		var ppm: float = SimConst.PX_PER_M
 		var mouth: Vector2 = MOUTH_HOLD if brain.holding else MOUTH_FLY
+		mouth = MOUTH_DOWN if dropped else mouth
 		var lift: float = CATCH_LIFT_M if brain.holding else LIFT_M
 		lift = 0.0 if dropped else lift
 		_from = (h.pos + brain.aim * mouth.x) * ppm - Vector2(0.0, mouth.y * ppm)

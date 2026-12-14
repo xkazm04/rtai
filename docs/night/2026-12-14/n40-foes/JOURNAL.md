@@ -72,3 +72,17 @@ stance book breaks them and when a finisher kills them.
   holes and blasts keep the machines' deaths (they need the card itself).
 - The one hook in `RobotDeaths.play` is now `NewFoeFinishFx.own(archetype, kind)` (null = the
   machines' own), so `make()` is untouched.
+- Committed `n40(foes): a gunned, clubbed or burnt kind goes over ...` (cycle 2).
+- Filmed (frames looked at, 64 px/m crops): the lobber gunned with the flag off and on, same seed,
+  same kill ticks (3.3 s, 8.4 s): off, its standing card stands riddled until Rivet walks over
+  it; on, it goes over in its dying drawing (canisters flying) and lies green in its wreck. The
+  pouncer finisher with the 1.5 m throw lands the wreck clear of Rivet's feet. The snapper
+  finisher lays it out flat, the neck sprawled, the jaw at its end, the tongs collapsed beside.
+- The broken snapper's tongs now leave from the down drawing's jaw on the street, not from the
+  standing card's mouth 1.45 m up.
+- **Item 3 (a new attack per kind): not built, on purpose.** Every kind already asks a movement
+  question with a body tell (sidestep the leap, leave the hook's line, change course under the
+  lob, step off the strike and do not roll). A second question per kind needs a new generated tell
+  sheet each and adds a fifth thing to learn on kinds the owner has not played once (his n39 call:
+  keep all four through his play, then cut the one he notices least). I would rather he plays
+  the four as they are, with bodies that answer him. Recorded as a decision.
