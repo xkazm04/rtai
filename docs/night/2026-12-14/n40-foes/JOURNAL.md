@@ -149,3 +149,7 @@ stance book breaks them and when a finisher kills them.
   fine shudder while its plates grey, three short spark bursts, then its dying drawing and its
   wreck at tick 30. One more hook line in `RobotDeaths.play` (`NewFoeFallFx.death_for`).
   Filmed after, same seed and kill tick: seize, grey, over, wreck. Unit test added (10/10).
+- Checked the other death types the same way (`--robot-death-as=plasma|slash|blast`, lobber,
+  frames looked at): the plasma hole burns through and the card drops; the cut slides the halves
+  apart; the blast throws the card's pieces over a scorch. Each reads as its weapon's machine
+  death and none leaves the kind standing, so they stay the machines' own (not changed).
