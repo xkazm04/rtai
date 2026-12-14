@@ -46,7 +46,7 @@ every commit after that waited for a green run. Do not cherry-pick `500e69b72` w
 
 King duel (`tools/perf/ab.mjs --scenes=king`: seed 2, the boss bot, combined view, fixed 60, 1920x1080, d3d12).
 - Main, look on vs off (`build/d40gfx/king1`, 2 pairs, busy): p99 **46.0 / 46.1** vs 23.2 / 20.4 ms; draws
-  719 vs 638; render CPU 1.54 vs 0.92 ms. The worst frames sat at ticks 20-75 (the pitch ease into the boss
+  719 vs 638; render CPU 1.54 vs 0.92 ms. The worst frames sat at ticks ~3-62 (the pitch ease into the boss
   view) with ~35 ms in `flush` (the deferred `_draw` calls): ease-window flush avg 28.2 / 24.9 ms (look) vs
   8.4 / 8.2 (off). Outside the ease p99 22.0 vs 23.2: equal.
 - After the stroke keep (`king2`, 3 pairs): ease-window flush 6.0 / 12.7 / 8.9 (look) vs 6.8 / 8.7 / 7.0 (off).
@@ -99,7 +99,8 @@ GATES_PLACEHOLDER
 
 1. `pair_dusk_shop_fans_n39.jpg`: the n39 dusk, wave 1, same frame: main (top) with four grey fog discs, d40
    (bottom) with the shop fans. `dusk_shops_before.mp4` | `dusk_shops_after.mp4` (12 s each).
-2. `king_arena_look.mp4`: the King duel's first 14 s with the look (the opening ease that used to hitch).
+2. `king_opening_frames.png`: frame time per frame over the King duel's opening, main vs d40, both with the
+   look (30-50 ms a frame through the ease on main, about 10 ms now). `king_arena_look.mp4`: those 14 s filmed.
 3. `pair_dusk_lamp_kerb.jpg`: a lamp post at dusk, before (left) | after (right); `dusk_lamp_after.mp4`.
 
 ## Calls for the owner
