@@ -1,6 +1,6 @@
 {
   "dent_fling": {
-    "seek_m": 10
+    "seek_m": 12
   },
   "doc": "Night n40 souls (--souls-n40=on, also under --n40=on). dent_fling: Dent's one-press drop finds a car when none lies on his ram lane (the n39 dent_car rule still comes first: a car on the lane blows where it stands). The nearest live parked car whose centre is within seek_m of Rivet, with no wall between it and the lane's end, is torn off the curb on the press: it flies to the lane's end through the wind-up (straight, faster as it goes, nose first) and blows there on the ram tick as the n39 car bomb (the dent block's blast_radius_m and blast_damage, hostiles only, never a boss; the car is a wreck). No car in reach: the drop is the plain ram.",
   "schema": "gtai.ghost_n40/1"

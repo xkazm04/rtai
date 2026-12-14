@@ -71,3 +71,27 @@ Lane: the four souls (`features/souls/`, `ghost_*.json`, `docs/ghosts/`). Flag `
   tests (`test_souls_n40_fling`, `test_ghost_deploy_view`, `test_dent_drop_beats`): 18 passed.
   `run_scenarios --changed`, flags off: 71 of 71 ok (no digest moved); the runner then waited on
   the `rig_stress` time budget "under contention" (the machine, not a digest).
+
+Committed `5cae9294c` (01:33).
+
+## Cycle 2 (01:34-): the four souls on film, and the next one that does not read
+
+- Four-soul run, seed 3, `--n40=on`, waves 4 (headless log, then the same run filmed): Tonnage
+  dropped 4 times, Kerf 2 (each chained through three), Ohm 2, Dent 2. Dent's two presses had
+  the nearest car at 11.0 m and 10.8 m, just past the 10 m reach: no throw. Over the two
+  Dent-alone and four-soul runs, the cars Rivet stood near sat at 6.2, 8.0, 10.8, 11.0, 12.5,
+  12.6 m. `seek_m` 10 -> 12 (my table) catches the two 11 m ones; the throw is longer and
+  reads more as a throw. Checked on film below.
+- Stills looked at, at the tick of each beat: **Tonnage** reads at full speed (the teal machine
+  drops on the knot, the ink cracks run out, the ring, bodies thrown). **Kerf** reads (the line
+  and brackets on the file of three, then three teal blinks with a hit number each).
+- **Ohm** reads loud (the ring, the forked bolts, the thread through Rivet, the hit numbers).
+- **Dent with seek 12** (same run, frames 1786-1820): the press takes the sedan 11 m away at the
+  curb; it turns nose first toward the knot with three teal speed lines behind it, crosses into
+  the three men, and on the ram tick it is a burning wreck with the hit stars on them; the amber
+  fireball blooms over the next 15 ticks. 3 kills (the plain ram made 2 in the same run at seek
+  10). This is a throw now, not a slide. Clip `c2-dent-throw-wave2.mp4`, sheet
+  `c2-dent-throw-sheet.png`.
+- So none of the four fails to read on film at normal speed; the weakest thing left in Dent's
+  power is that the player cannot know before pressing which car (if any) Dent will take. Next:
+  show it.
