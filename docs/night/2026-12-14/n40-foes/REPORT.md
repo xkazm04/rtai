@@ -129,4 +129,4 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
 
 (Interim, 02:17: filled in at the close.) Lint 23/23 at 02:07 (full, `node tools/lint/lint.mjs`).
 Unit: `test_new_foe_down` 9/9, `test_new_foe_break_sound` 2/2, `test_new_foe_tells` 4/4.
-Scenarios `--changed=int-n40`: running.
+Scenarios `node tools/tests/run_scenarios.mjs --changed=int-n40` at 02:19: **41 passed** (no digest moved; the lane is render only).

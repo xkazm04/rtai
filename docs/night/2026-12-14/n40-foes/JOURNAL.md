@@ -128,3 +128,12 @@ stance book breaks them and when a finisher kills them.
   (`gtai-masters/n40/foes/<kind>_break_and_finish_with_sound.mp4`.)
   Filmed (winch, parried, Rivet does not finish): slumped on one knee, then for 10 ticks the
   recoil drawing with the hook arm flung up, then standing, then the punch wind-up.
+
+## Cycle 5 (02:10-02:25): gates early, the chain
+
+- Scenarios `--changed=int-n40` (41, the diff reaches the data tables): **41 passed**.
+- Filmed a pouncer pair, perfect parry and claw, seed 3: parried 3, broke 4, finished 4, kills at
+  3.9 / 4.7 / 8.7 / 9.6 s. The first lies in its wreck with its springs out; the finisher's ring
+  takes most of the second's stance, one claw breaks it, it slumps in its own drawing ("recover"
+  was its brain's phase), and the next finisher throws it in its dying drawing. Two wrecks side
+  by side 0.8 s apart: the book's chain reads as a chain.
