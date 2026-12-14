@@ -124,5 +124,5 @@ Final run at 03:33-03:46, after the last code change (`7f74ee19c`):
 - The foot splashes are small at 32 px/m and I have only seen them in stills. Next: look at them in motion and
   at 48 px/m.
 - The rain never stops once it starts, and it has no sound (audio is not this lane's).
-- Not measured: the Deck, and the quiet-machine CPU pairs for the look default. The governor read 57-80 % cpu all night and never went under 30 %, so that n39 debt is still
-  owed.
+- Not measured: the Deck, and the quiet-machine CPU pairs for the look default. The governor read 57-80 %
+  cpu all night and never went under 30 %, so that n39 debt is still owed.
