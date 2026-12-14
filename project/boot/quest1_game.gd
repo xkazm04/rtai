@@ -266,6 +266,7 @@ func _casts() -> void:
 		CastBladeView.attach(view, session.stage)
 	@warning_ignore("return_value_discarded")
 	CombatOverlays.attach(view, session.stage, null, settings)  # n36 hudfx: bars, numbers, hurt
+	FirstKillWarm.mount(self)  # n40 impact: quest 1's kills find their strips and sounds loaded
 
 
 ## The live input's screen frame: Rivet at the centre, and the view's px/m so a thrown aim lands

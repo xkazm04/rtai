@@ -4,8 +4,9 @@ extends RefCounted
 ## `--verbose` gauntlet run, seed 1, n40 on: "Completed load ... at thread -1" from the first kill
 ## on): the floor pickup's showcase picture the dropped rifle is drawn with, the quest dead strip
 ## and the contractor card GroundDropShowcase asks when it measures the body, Rivet's guard strip,
-## and the cue sounds (SoundBank loads a take on its first play: the kill punch, the blood spurt,
-## the impact thuds). Asked of a worker at the fight's attach (FightWarm), so the kill finds them
+## the rounds' hit cells (GunFxImpactCells), and the cue sounds (SoundBank loads a take on its
+## first play: the kill punch, the blood spurt, the impact thuds). Asked of a worker at the
+## fight's attach (FightWarm), so the kill finds them
 ## loaded. Only WHEN a load runs moves (the same resource comes back), never a pixel or a sound.
 ## `--impact-n40` (or `--n40`) only.
 
@@ -22,10 +23,20 @@ static func paths(art: String) -> PackedStringArray:
 	_add(out, StreetQuestDeadPlan.PATH)
 	_add(out, str(StreetQuestCards.GUARD.get(art, "")))
 	_add(out, StreetWalkerCards.DIR + art + "/" + PlayerGuardPose.STRIP)
+	for file: String in GunFxImpactCells.FILES.values():  # a round's hit on the street / a body
+		_add(out, GunFxImpactCells.DIR + file)
 	for file: String in ResourceLoader.list_directory(SFX):
 		if file.ends_with(".wav") or file.ends_with(".ogg"):
 			_add(out, SFX + file)
 	return out
+
+
+## Quest 1 (and any shipped mode whose node keeps `session.stage.arena`) gets the fight entries'
+## warm: FightWarm was mounted only by dev entries (FightFrames: the gauntlet, the arena, survival,
+## the range), so the game's own fights decoded every kill strip and sound on the kill's frame.
+static func mount(parent: Node) -> void:
+	if ImpactN40.on():
+		FightWarm.attach(parent)
 
 
 ## FightWarm.attach's one hook: the baked outlines parse and the cold files are asked, behind the

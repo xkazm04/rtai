@@ -36,3 +36,23 @@ func test_headless_asks_nothing_even_with_the_pass_on() -> void:
 		pass_test("a windowed test run: the worker path is filmed, not unit-tested")
 		return
 	assert_eq(FirstKillWarm.ask("p70"), 0, "the dummy renderer is not thread-safe")
+
+
+func test_the_rounds_hit_cells_are_listed() -> void:
+	assert_has(FirstKillWarm.paths("p70"), GunFxImpactCells.DIR + "impact_dust.png")
+
+
+func test_quest_mount_adds_nothing_with_the_pass_off() -> void:
+	ImpactN40.mode = &"off"
+	var host: Node = Node.new()
+	add_child_autofree(host)
+	FirstKillWarm.mount(host)
+	assert_eq(host.get_child_count(), 0, "off: quest 1 is as on main")
+
+
+func test_quest_mount_without_an_arena_adds_nothing() -> void:
+	ImpactN40.mode = &"on"
+	var host: Node = Node.new()
+	add_child_autofree(host)
+	FirstKillWarm.mount(host)
+	assert_eq(host.get_child_count(), 0, "no session.stage.arena: FightWarm declines")

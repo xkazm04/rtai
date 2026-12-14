@@ -109,3 +109,26 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   43 / 32 ms) -> on 0 / 2 (0 / 50 ms; two 25 ms frames at 636 and 641). The pipeline at 480 went with
   the loads (an upload in the frame, not a shader). Table: `c4_first_kill_stutter_table.txt`.
 - Tests: `test_first_kill_warm` (4). 19/19 with the lane's other tests.
+
+## Cycle 5 (02:10-02:40): quest 1 never had the kill warm at all
+
+- Found while looking for where else the first kill stutters: `FightWarm.attach` is called only from
+  `dev/bench/fight_frames.gd` (FightFrames), i.e. by the dev entries (gauntlet, arena, survival, range).
+  Quest 1 (`boot/quest1.tscn`, the owner's play line and a shipped mode) mounts none of it, so every
+  first kill there decodes its strips and loads its sounds on the kill's frame. `--warm-kills` (on by
+  default since the n39 verdict) has done nothing in the game's own fights.
+- **Built:** `FirstKillWarm.mount(parent)`: with the pass on, `FightWarm.attach(parent)` (quest 1 keeps
+  `session.stage.arena`, the path FightWarm reads). One hook line in `boot/quest1_game.gd` `_casts()`.
+  Also added the rounds' hit cells (`GunFxImpactCells`: `impact_dust.png`) to the warm list.
+- **Measured** (`--verbose` quest 1 clip to Dock 9, stills 13700-13840, n40 on): main-thread loads after
+  "quest1: started" 45 -> 30. Gone from the main thread: the dead strip, the contractor card, the pickup
+  picture, the kill / flesh / nailgun / panic sounds. Left: HUD art, Rivet's Gloria strips, the soul's
+  pose sheets, the cast portraits (other lanes' first uses, not a kill), and `contractor_hit.png` and
+  one cop run strip, which the clip reaches before FightWarm's 20-frame scan (the clip jumps ticks; in
+  play a kind stands for seconds before it is hit).
+- Not measured as frame times: the quest clip tool steps ticks without real-time frames, so a hitch log
+  there means nothing. The load list is the evidence.
+- For the director: the roam lane's free-roam fight (`boot/roam_world.gd`) has the same gap; one line
+  `FirstKillWarm.mount(<node with session.stage.arena>)` or a `FightWarm` node with its arena would
+  close it after the merge. Not done here (their file, their branch).
+- Tests: `test_first_kill_warm` 7.
