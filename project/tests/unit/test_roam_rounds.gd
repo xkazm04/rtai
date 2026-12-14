@@ -51,3 +51,37 @@ func test_the_damage_is_the_squads_own_pistol() -> void:
 	rr.setup(null, null)
 	var want: float = EnemyRoster.shipped(EnemyRoster.TABLE, true).own_damage[&"pistol"]
 	assert_almost_eq(rr.damage, want, 0.0001)
+
+
+func test_a_sim_car_is_solid_to_a_body_on_foot() -> void:
+	var car: Vector4 = Vector4(10.0, 10.0, 1.0, 0.0)  # at (10, 10), nose east
+	var out: Vector2 = RoamCars.push_out([car] as Array[Vector4], Vector2(10.5, 10.2), 0.45)
+	var half: Vector2 = VehicleBody.PARKED_HALF
+	assert_gte(absf(out.y - 10.0), half.y + 0.45 - 0.001, "pushed out past the car's side")
+	var clear: Vector2 = Vector2(10.0, 10.0 + half.y + 2.0)
+	assert_eq(
+		RoamCars.push_out([car] as Array[Vector4], clear, 0.45), clear, "beside it: untouched"
+	)
+
+
+func test_the_stage_takes_only_cars_near_him() -> void:
+	var snap: PackedFloat64Array = PackedFloat64Array()
+	for row: Array in [
+		[1, SimConst.K_PCAR, 5.0, 0.0],
+		[2, SimConst.K_CAR, 100.0, 0.0],
+		[3, SimConst.K_COP, 1.0, 1.0]
+	]:
+		var rec: PackedFloat64Array = PackedFloat64Array()
+		@warning_ignore("return_value_discarded")
+		rec.resize(SimConst.SNAP_STRIDE)
+		rec[0] = row[0]
+		rec[1] = row[1]
+		rec[4] = row[2]
+		rec[5] = row[3]
+		rec[6] = 1.0
+		snap.append_array(rec)
+	assert_eq(
+		RoamCars.near(snap, Vector2.ZERO).size(),
+		1,
+		"the police car at 5 m; not the far car or the cop"
+	)

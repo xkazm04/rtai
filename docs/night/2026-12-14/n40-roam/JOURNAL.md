@@ -103,3 +103,18 @@ reads the raised arm would parry: that is the take's honest limit, the bot's han
 
 The route map round the pocket costs 4-6 ms to rebuild each time he moves 16 m from its centre (a small hitch;
 watch it).
+
+## Cycle 5 (02:45 - 03:15): the cars are solid
+
+- A novice-hand chase of 120 s went down at 70 s (pocket lost, 5 officers back on the street, heat 0, he
+  wakes at the Toner Room: the lost path works). Filmed it (`chase_goes_down.mp4`) and looked: for most of
+  the take Rivet was NOT VISIBLE: wedged under a parked van with three cruisers parked over him (the heat's
+  dispatch parks at the last-seen point, i.e. on him). Cause: as the stage's fighter he is pushed out of the
+  city's cells and the service's cars, never the sim's own cars (before, he was the city's focus and traffic
+  drove through him, which nobody saw at 25 m/s).
+- Built `RoamCars`: each tick the stage takes the sim's cars within 30 m; Rivet and the pocket's officers are
+  pushed out of each car's drawn box (VehicleBody.PARKED_HALF turned to its heading), then out of the cells
+  again. Tests for both.
+- Same seed and hand after: 9 short pockets won in 120 s, 45 officers, 13 perfect turns, lowest hp 72.4, no
+  death: being stuck in the car knot was what killed him. A loss is rarer now; it still exists (the novice
+  run before the fix and the code path in the tests).

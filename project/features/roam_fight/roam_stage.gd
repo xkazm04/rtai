@@ -19,6 +19,8 @@ var pocket: RoamPocket = RoamPocket.new()
 var rounds: RoamRounds = RoamRounds.new()
 ## Where he wakes after a lost fight (his free-roam start).
 var home: Vector2 = Vector2.ZERO
+## This tick's sim cars near him (RoamCars): solid to him and to the pocket's officers.
+var sim_cars: Array[Vector4] = []
 
 
 ## Binds the stage to `city` (Rivet where the city stands him now), seated by `p_service`. The
@@ -49,6 +51,7 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	arena.rivet.set_meta(ArenaCarSeat.SEATED, seat != null)
 	if seat == null:
 		follow.steer_by_input = false
+		sim_cars = RoamCars.near(follow.sim.snapshot(), arena.rivet.pos)
 		super.step(p_tick, tick_input)
 		return
 	tick = p_tick
@@ -60,6 +63,22 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	for hook: ArenaHook in hooks:
 		hook.step(self, p_tick)
 	intent.clear()
+
+
+## The arena's walls and the city's cells, and the sim's cars round him (then the cells again, so a
+## car never pushes a body into a building).
+func _collide(p: Vector2) -> Vector2:
+	var r: float = arena.tuning.rivet["radius_m"]
+	var out: Vector2 = RoamCars.push_out(sim_cars, super._collide(p), r)
+	return cells.push_out(out, r) if cells != null else out
+
+
+func _collide_hostiles() -> void:
+	super._collide_hostiles()
+	for h: Fighter in arena.hostiles:
+		if h.alive():
+			h.pos = RoamCars.push_out(sim_cars, h.pos, h.radius_m)
+			h.pos = cells.push_out(h.pos, h.radius_m) if cells != null else h.pos
 
 
 ## Rivet destroyed in the street: the pocket lets its police go, and after the death beat he wakes
