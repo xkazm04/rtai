@@ -388,3 +388,20 @@ test('screenState: Windows\' Kernel-Power 566 line as the screens\' state, and u
   assert.equal(parseState('x|7|1').state, null);
   assert.equal(screenState({ run: () => { throw new Error('no powershell'); } }).state, null);
 });
+
+test('the CLI: --quick is the close\'s pair: headless on off and on only, then the four windowed cases short', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const calls = [];
+  const runner = async (args, opts) => { calls.push({ headless: opts.headless, frames: args[args.indexOf('--quit-after') + 1], args }); return run(CLEAN); };
+  const log = say();
+  assert.equal(await main(['--quick', '--no-dev', `--out=${dir}`], { ...log, runner }), 0, log.lines.join('\n'));
+  const headless = calls.filter((c) => c.headless);
+  const windowed = calls.filter((c) => !c.headless);
+  assert.ok(headless.length > 0 && headless.every((c) => !c.args.includes('--stance=on') || c.args.includes('--boss-brain=on')), 'no on+stance arm');
+  assert.ok(headless.every((c) => !c.args.includes('--sky-n39=rain')), 'no rain arm');
+  assert.equal(windowed.length, CFG.quick.windowed.only.length * 2, 'the four cases, off and on');
+  assert.ok(windowed.every((c) => c.frames === String(CFG.quick.windowed.frames)));
+  assert.match(log.lines.at(-1), /^smoke: PASS: quick, both passes: headless PASS, windowed PASS/);
+  assert.equal(await main(['--quick', '--both'], { ...say(), runner }), 2);
+});

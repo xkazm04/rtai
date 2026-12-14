@@ -1,0 +1,75 @@
+// The pure half of tools/night/play_pass.mjs: one run's anomalies from its judged log, hitch summary and play-watch
+// episodes (dev/play_watch), the lane each anomaly goes to, and the report: a table a player's eye would make,
+// then one line per lane. No Godot, no clock: play_pass.test.mjs pins it on planted runs.
+const EXIT_NOISE = /still in use at exit|Pages in use exist at exit|were leaked at exit|was leaked\./;
+const TICK_S = 1 / 60;
+
+/** The first lane of `[[regex, lane]...]` whose pattern matches `text`, else null. */
+export const laneOf = (rows, text) => rows.find(([re]) => new RegExp(re).test(text ?? ''))?.[1] ?? null;
+
+const secs = (ticks) => Math.round(ticks * TICK_S * 10) / 10;
+
+/** One run as anomalies: [{kind, lane, text}]. `owner(at)` names a failing line's lane (ownerOf). */
+export function anomalies(r, watch, { foeLanes = [], modeLanes = [], owner = () => null } = {}) {
+  const out = [];
+  const modeLane = laneOf(modeLanes, r.id);
+  if (r.state !== 'ok') out.push({ kind: 'run', lane: owner(r.at)?.lane ?? modeLane, text: `${r.state}${r.first ? `: ${r.first.slice(0, 120)}` : ''}${r.at ? ` at ${r.at}` : ''}` });
+  const errors = [...new Set((r.errors ?? []).filter((l) => !EXIT_NOISE.test(l)))];
+  for (const line of errors.slice(0, 3)) {
+    const at = r.errorAt?.[line] ?? null;
+    const o = owner(at);
+    out.push({ kind: 'error', lane: o?.older ? 'base' : (o?.lane ?? modeLane), text: `error line \`${line.slice(0, 110)}\`${at ? ` at ${at}` : ''}${o?.older ? ' (older than the night)' : ''}` });
+  }
+  if (errors.length > 3) out.push({ kind: 'error', lane: modeLane, text: `${errors.length - 3} more error line(s)` });
+  const h = r.hitches;
+  if (h?.settled) out.push({ kind: 'spike', lane: modeLane, text: `${h.settled} frame(s) over 25 ms after the warm-up, worst ${Math.round(h.worst.ms)} ms (${h.worst.cause}, tick ${h.worst.tick})` });
+  if (!watch) return out;
+  const by = new Map();
+  for (const e of watch.episodes ?? []) {
+    const lane = e.kind === 'quiet' ? modeLane : laneOf(foeLanes, e.foe) ?? modeLane;
+    const key = `${e.kind}|${e.foe ?? ''}|${lane}`;
+    const row = by.get(key) ?? { kind: e.kind, foe: e.foe ?? null, lane, n: 0, longest: 0, first: e.tick, wall: 0 };
+    row.n += 1;
+    row.longest = Math.max(row.longest, e.ticks);
+    if (e.at_wall) row.wall += 1;
+    by.set(key, row);
+  }
+  for (const row of by.values()) out.push({ kind: row.kind, lane: row.lane, text: say(row) });
+  if (watch.dropped) out.push({ kind: 'note', lane: modeLane, text: `${watch.dropped} more episode(s) past the cap` });
+  return out;
+}
+
+function say(row) {
+  const many = `${row.n} time(s), the longest ${secs(row.longest)} s, first at ${secs(row.first)} s`;
+  if (row.kind === 'idle_in_reach') return `a ${row.foe} stood idle in reach of Rivet (no step, tell, swing or shot, Rivet unhurt): ${many}`;
+  if (row.kind === 'still_out_of_reach') return `a ${row.foe} stood still out of reach${row.wall ? ` (${row.wall} at a wall)` : ''}: ${many}`;
+  if (row.kind === 'quiet') return `nothing happened (no hit, tell, swing, shot or arrival): ${many}`;
+  return `${row.kind}: ${many}`;
+}
+
+/** The report: the verdict counts, the table (one row a run), then one line a lane. */
+export function report({ rows, head, covers = [] }) {
+  const all = rows.flatMap((r) => r.anomalies.map((a) => ({ ...a, run: r.key })));
+  const lanes = new Map();
+  for (const a of all) lanes.set(a.lane ?? 'unowned', [...(lanes.get(a.lane ?? 'unowned') ?? []), a]);
+  const p = [`# Play-pass ${head.when}`, '', `\`${line(rows, all)}\``, '', `Tree \`${head.tree}\` at \`${head.sha}\`, windowed, ${head.flags}, ${head.frames} frames (${secs(head.frames)} s) a run with the bot playing, ${head.seconds} s in all.`, ''];
+  for (const c of covers) p.push(`- ${c}`);
+  p.push('', '## One line a lane', '');
+  for (const [lane, list] of [...lanes.entries()].sort()) p.push(`- **${lane}**: ${list.map((a) => `${a.run}: ${a.text}`).join('; ')}`);
+  if (!all.length) p.push('Nothing a player would notice by these five checks.');
+  p.push('', '## Every run', '', '| run | state | s | watched s | idle in reach | still far (at a wall) | quiet 10 s | error lines | spikes > 25 ms |', '|---|---|---|---|---|---|---|---|---|');
+  for (const r of rows) {
+    const n = (k) => r.anomalies.filter((a) => a.kind === k).length;
+    const ep = (k) => (r.watch?.episodes ?? []).filter((e) => e.kind === k);
+    const far = ep('still_out_of_reach');
+    p.push(`| ${r.key} | ${r.state} | ${r.seconds} | ${r.watch ? secs(r.watch.ticks) : 'no watch'} | ${ep('idle_in_reach').length} | ${far.length} (${far.filter((e) => e.at_wall).length}) | ${ep('quiet').length} | ${n('error')} | ${r.hitches?.settled ?? '-'} |`);
+  }
+  p.push('', 'Checks: a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s beyond 3 m (at a wall: a solid within 0.35 m of its body); 10 s with no health change, tell, swing, shot or arrival; error lines (Godot\'s exit leak lines left out); frames over 25 ms after the warm-up of the game\'s own cause. "no watch": the entry has no arena session (quest 1, the city, the lanes\' own scenes): errors and spikes only.');
+  return `${p.join('\n')}\n`;
+}
+
+export function line(rows, all = rows.flatMap((r) => r.anomalies)) {
+  const failed = rows.filter((r) => r.state !== 'ok').length;
+  const count = (k) => all.filter((a) => a.kind === k).length;
+  return `play-pass: ${failed ? 'FAIL' : 'DONE'}: ${rows.length} run(s), ${failed} failed; idle-in-reach ${count('idle_in_reach')}, still-far ${count('still_out_of_reach')}, quiet ${count('quiet')}, error lines ${count('error')}, runs with spikes ${count('spike')}`;
+}

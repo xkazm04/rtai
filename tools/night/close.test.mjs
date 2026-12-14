@@ -157,7 +157,7 @@ test('close --dry-run changes and waits for nothing: the lanes not finished, the
   assert.match(text, /close: wait: 1 of 2 lane\(s\) finished since \S+; not yet: gfx \(1 uncommitted file\(s\)\) \(it would look again every 5 min for 60 min\)/);
   assert.match(text, /merge: DRY RUN into int-n7/);
   assert.match(text, /same\.gd/, 'the conflict git merge-tree sees is named');
-  assert.match(text, /close: smoke: node \S*smoke\.mjs --tree=\S+ --report=\S+smoke\.md/);
+  assert.match(text, /close: smoke: node \S*smoke\.mjs --tree=\S+ --quick --report=\S+smoke\.md/);
   assert.match(text, /close: page: node \S*page\.mjs --night=n7 --out=/);
   assert.match(log.lines.at(-1), /^close: DRY RUN: 2 step\(s\) would stop \(named above\); nothing was changed$/);
   assert.equal(napped, false);

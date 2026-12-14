@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+// The play-pass: the bots play each fight the soak plays (the gauntlet, each boss, survival, quest 1, the city, the
+// lanes' fight scenes), windowed, the night ON, for --frames (default 90 s), and a short report lists what a
+// player would notice, run by run and then one line a lane:
+//   - a foe idle with Rivet in reach, a foe standing still out of reach or at a wall, 10 s of nothing
+//     (`--play-watch`, dev/play_watch: the arena, the gauntlet and survival; other entries have no watch);
+//   - error lines (their lane by git blame, else the case's), frames over 25 ms after the warm-up (the hitch log).
+//   node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>]
+//     [--report=<file.md>] [--out=<dir>] [--list]
+// --night=<name> plays what the night's merge would produce now (smoke.mjs mergedTree: every lane's committed
+// head merged onto int-<name> in a throwaway worktree, removed at the end). One Godot at a time, through the one
+// launcher (governor, run ledger, tree-kill timeout). Exit: 0 every run ended, 1 a run failed, 2 usage.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve as resolvePath } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runGodot } from '../lib/godot.mjs';
+import { ROOT } from '../lib/repo.mjs';
+import { ensureSnapshot } from '../lib/snapshot.mjs';
+import { eachValues } from '../play/play.mjs';
+import { parseFlags } from './lib.mjs';
+import { anomalies, line, report } from './play_pass_lib.mjs';
+import { blameSubject, mergedTree, runCase } from './smoke.mjs';
+import { forNight, ownerOf, plan } from './smoke_lib.mjs';
+
+const USAGE = 'usage: node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>] [--report=<file.md>] [--out=<dir>] [--list]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', frames: 'value', report: 'value', out: 'value', list: 'switch' };
+const here = (name) => fileURLToPath(new URL(name, import.meta.url));
+const stamp = (d) => d.toISOString().replace(/[:.]/g, '-').slice(0, 19);
+
+/** The runs: the soak's cases (smoke.json `soak`), the night on, with the soak's swaps and a watch file each. */
+export function cases({ smoke, tree, only = null, outDir }) {
+  const { modes } = JSON.parse(readFileSync(here('../play/modes.json'), 'utf8'));
+  const soak = smoke.soak;
+  return plan({ modes, cfg: smoke, eachValues: (each) => eachValues(tree, each), only: only ?? soak.only, arms: soak.arms })
+    .map((c) => {
+      const watch = join(outDir, `${c.key.replace(/[:@+]/g, '_')}.watch.json`);
+      return { ...c, watch, flags: [...c.flags.map((f) => soak.swap?.[f] ?? f), `--play-watch=${watch.replace(/\\/g, '/')}`] };
+    });
+}
+
+export async function main(argv, deps = {}) {
+  const { out = console.log, err = console.error, runner = runGodot, root = ROOT, now = () => new Date(), merged = mergedTree, snapshot = ensureSnapshot } = deps;
+  const { flags, error } = parseFlags(argv, SPEC, 'play-pass');
+  if (error || [flags.tree, flags.rev, flags.night].filter(Boolean).length > 1) { err(`${error ?? 'play-pass: one of --tree, --rev, --night'}\n${USAGE}`); return 2; }
+  const smoke = forNight(JSON.parse(readFileSync(here('./smoke.json'), 'utf8')), flags.night);
+  const cfg = JSON.parse(readFileSync(here('./play_pass.json'), 'utf8'));
+  const frames = Number(flags.frames ?? cfg.frames);
+  if (!(frames > 0)) { err(`play-pass: --frames takes a count\n${USAGE}`); return 2; }
+  let tree = resolvePath(flags.tree ?? root);
+  let covers = [];
+  let cleanup = () => {};
+  if (flags.night && !flags.list) {
+    const m = merged({ night: flags.night, root });
+    if (m.error) { err(`play-pass: --night=${flags.night}: ${m.error}`); return 2; }
+    ({ tree, covers } = m);
+    cleanup = m.remove;
+    for (const c of covers) err(`play-pass: ${c}`);
+  } else if (flags.rev && !flags.list) {
+    const snap = snapshot({ root, rev: flags.rev, kind: 'play-pass' });
+    tree = snap.path;
+    err(`play-pass: ${snap.created ? 'made' : 'reusing'} the snapshot of ${flags.rev} (${snap.sha.slice(0, 9)}) at ${tree}`);
+  }
+  try { return await play({ flags, smoke, cfg, frames, tree, covers, out, err, runner, now }); } finally { cleanup(); }
+}
+
+async function play({ flags, smoke, cfg, frames, tree, covers, out, err, runner, now }) {
+  if (!existsSync(join(tree, 'project', 'project.godot'))) { err(`play-pass: no project at ${tree}\n${USAGE}`); return 2; }
+  const t0 = now();
+  const outDir = resolvePath(flags.out ?? join(tree, 'build', 'night', 'play-pass', stamp(t0)));
+  const list = cases({ smoke, tree, only: flags.only?.split(',').filter(Boolean) ?? null, outDir });
+  if (!list.length) { err(`play-pass: nothing matches --only=${flags.only}`); return 2; }
+  if (flags.list) { for (const c of list) out(`${c.key.padEnd(28)} ${c.scene} -- ${c.flags.filter((f) => !f.startsWith('--play-watch')).join(' ')}`); out(`play-pass: ${list.length} run(s) planned, nothing launched`); return 0; }
+  mkdirSync(outDir, { recursive: true });
+  const owner = (at) => (at ? ownerOf(at, { owners: smoke.owners, night: smoke.night, blame: (file, ln) => blameSubject(tree, file, ln) }) : null);
+  const rows = [];
+  for (const c of list) {
+    const r = await runCase(c, { tree, outDir, frames, timeoutMs: smoke.soak.timeout_s * 1000, windowed: true, warmup: smoke.warmup_frames, runner });
+    let watch = null;
+    try { if (existsSync(c.watch)) watch = JSON.parse(readFileSync(c.watch, 'utf8')); } catch { /* a torn watch is no watch */ }
+    const row = { ...r, watch, anomalies: anomalies(r, watch, { foeLanes: cfg.foe_lanes, modeLanes: cfg.mode_lanes, owner }) };
+    rows.push(row);
+    err(`play-pass: ${String(rows.length).padStart(2)}/${list.length} ${r.key.padEnd(28)} ${r.state} (${r.seconds} s): ${row.anomalies.length} anomal${row.anomalies.length === 1 ? 'y' : 'ies'}`);
+  }
+  let sha = flags.rev ?? 'tree';
+  try { sha = execFileSync('git', ['-C', tree, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* not a git tree */ }
+  const head = { when: `${t0.toTimeString().slice(0, 5)}, ${t0.toISOString().slice(0, 10)}`, tree, sha, flags: `\`--${smoke.night}=on\``, frames, seconds: Math.round((now() - t0) / 1000) };
+  writeFileSync(join(outDir, 'play-pass.json'), `${JSON.stringify({ schema: 'gtai.night-play-pass-result/1', head, covers, rows: rows.map(({ watch, ...r }) => ({ ...r, episodes: watch?.episodes?.length ?? null })) }, null, 1)}\n`);
+  const text = report({ rows, head, covers });
+  if (flags.report) { mkdirSync(dirname(resolvePath(flags.report)), { recursive: true }); writeFileSync(flags.report, text); err(`play-pass: report ${resolvePath(flags.report)}`); }
+  err(`play-pass: logs ${outDir}`);
+  const verdict = line(rows);
+  out(verdict);
+  return verdict.startsWith('play-pass: FAIL') ? 1 : 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exit(await main(process.argv.slice(2)));
+}

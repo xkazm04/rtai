@@ -1,0 +1,84 @@
+// The play-pass (n40): the anomalies of a run on planted logs and watch files, the lane each goes to, the report,
+// and the CLI end to end with an injected runner (no Godot).
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { ROOT } from '../lib/repo.mjs';
+import { main } from './play_pass.mjs';
+import { anomalies, laneOf, line, report } from './play_pass_lib.mjs';
+
+const CFG = JSON.parse(readFileSync(join(ROOT, 'tools/night/play_pass.json'), 'utf8'));
+const LANES = { foeLanes: CFG.foe_lanes, modeLanes: CFG.mode_lanes };
+const ok = (more = {}) => ({ id: 'gauntlet', key: 'gauntlet@on', state: 'ok', seconds: 90, errors: [], errorAt: {}, hitches: { settled: 0, foreign: 0, count: 0, worst: null }, ...more });
+const ep = (kind, more = {}) => ({ kind, tick: 600, ticks: 240, ...more });
+
+test('laneOf: a foe kind or a case goes to the lane that owns it, first match wins', () => {
+  assert.equal(laneOf(CFG.foe_lanes, 'boss:king'), 'duel');
+  assert.equal(laneOf(CFG.foe_lanes, 'pouncer'), 'foes');
+  assert.equal(laneOf(CFG.foe_lanes, 'patrol_cop'), 'squad');
+  assert.equal(laneOf(CFG.foe_lanes, 'contractor'), 'squad');
+  assert.equal(laneOf(CFG.mode_lanes, 'arena:kronk'), 'duel');
+  assert.equal(laneOf(CFG.mode_lanes, 'souls-take'), 'souls');
+  assert.equal(laneOf(CFG.mode_lanes, 'nothing'), null);
+});
+
+test('anomalies: watch episodes grouped by kind and foe, with the lane and the longest stretch', () => {
+  const watch = { ticks: 5400, dropped: 0, episodes: [ep('idle_in_reach', { foe: 'pouncer', ticks: 300 }), ep('idle_in_reach', { foe: 'pouncer', tick: 2000, ticks: 200 }),
+    ep('still_out_of_reach', { foe: 'patrol_cop', at_wall: true }), ep('quiet', { ticks: 720 }), ep('idle_in_reach', { foe: 'boss:kronk' })] };
+  const a = anomalies(ok(), watch, LANES);
+  assert.equal(a.length, 4);
+  assert.deepEqual(a.map((x) => x.lane), ['foes', 'squad', 'squad', 'duel']);
+  assert.match(a[0].text, /^a pouncer stood idle in reach of Rivet .*: 2 time\(s\), the longest 5 s, first at 10 s$/);
+  assert.match(a[1].text, /\(1 at a wall\)/);
+  assert.match(a[2].text, /^nothing happened .*the longest 12 s/);
+});
+
+test('anomalies: a failed run, error lines by blame (older lines are the base\'s), exit noise left out, spikes', () => {
+  const r = ok({ state: 'SCRIPT ERROR', first: 'SCRIPT ERROR: Invalid call', at: 'res://features/foes/x.gd:9',
+    errors: ['ERROR: a', 'ERROR: b', 'ERROR: 121 resources still in use at exit'], errorAt: { 'ERROR: a': 'res://core/y.gd:3', 'ERROR: b': null },
+    hitches: { settled: 3, foreign: 0, count: 3, worst: { ms: 61.4, tick: 500, cause: 'script' } } });
+  const owner = (at) => (at === 'res://features/foes/x.gd:9' ? { lane: 'foes' } : at === 'res://core/y.gd:3' ? { lane: 'gfx', older: true } : null);
+  const a = anomalies(r, null, { ...LANES, owner });
+  assert.deepEqual(a.map((x) => [x.kind, x.lane]), [['run', 'foes'], ['error', 'base'], ['error', 'squad'], ['spike', 'squad']]);
+  assert.match(a[1].text, /older than the night/);
+  assert.match(a[3].text, /3 frame\(s\) over 25 ms after the warm-up, worst 61 ms \(script, tick 500\)/);
+});
+
+test('report: one line a lane, a table row a run, and the verdict line', () => {
+  const rows = [{ ...ok(), watch: { ticks: 5400, episodes: [ep('quiet')] }, anomalies: anomalies(ok(), { episodes: [ep('quiet')] }, LANES) },
+    { ...ok({ id: 'quest1', key: 'quest1@on' }), watch: null, anomalies: [] }];
+  const text = report({ rows, head: { when: '03:30, 2026-12-14', tree: 'T', sha: 'abc', flags: '`--n40=on`', frames: 5400, seconds: 200 } });
+  assert.match(text, /^# Play-pass 03:30/);
+  assert.match(text, /- \*\*squad\*\*: gauntlet@on: nothing happened/);
+  assert.match(text, /\| gauntlet@on \| ok \| 90 \| 90 \| 0 \| 0 \(0\) \| 1 \| 0 \| 0 \|/);
+  assert.match(text, /\| quest1@on \| ok \| 90 \| no watch \|/);
+  assert.equal(line(rows), 'play-pass: DONE: 2 run(s), 0 failed; idle-in-reach 0, still-far 0, quiet 1, error lines 0, runs with spikes 0');
+});
+
+test('the CLI: plays each case windowed with a watch file, reads it, writes the report; --list launches nothing', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-playpass-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const calls = [];
+  const runner = async (args, opts) => {
+    calls.push({ args, opts });
+    const w = args.find((a) => a.startsWith('--play-watch='));
+    if (args.some((a) => a.includes('gauntlet.tscn'))) writeFileSync(w.slice(13), JSON.stringify({ schema: 'gtai.play-watch/1', ticks: 300, dropped: 0, episodes: [ep('idle_in_reach', { foe: 'lobber' })] }));
+    return { status: 0, out: 'Godot Engine\n', timedOut: false, stopped: null, durationMs: 5000 };
+  };
+  const lines = [];
+  const say = { out: (l) => lines.push(l), err: (l) => lines.push(l), runner };
+  const code = await main(['--only=gauntlet,arena:king', '--frames=300', `--out=${join(dir, 'o')}`, `--report=${join(dir, 'pp.md')}`], say);
+  assert.equal(code, 0);
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every((c) => c.opts.headless === false && c.args.includes('--n40=on') && c.args.some((a) => a.startsWith('--play-watch='))));
+  assert.ok(calls[0].args.includes('--waves=5'), 'the soak\'s swaps: the gauntlet plays on');
+  assert.match(lines.at(-1), /^play-pass: DONE: 2 run\(s\), 0 failed; idle-in-reach 1/);
+  assert.match(readFileSync(join(dir, 'pp.md'), 'utf8'), /- \*\*foes\*\*: gauntlet@on: a lobber stood idle/);
+  calls.length = 0;
+  assert.equal(await main(['--list'], say), 0);
+  assert.equal(calls.length, 0);
+  assert.equal(await main(['--frames=x'], say), 2);
+  assert.equal(await main(['--tree=a', '--rev=b'], say), 2);
+});

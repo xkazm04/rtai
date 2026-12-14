@@ -6,7 +6,7 @@
 // and on with `--stance=on`. One Godot at a
 // time, through the one launcher (governor, run ledger, tree-kill timeout).
 //   node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance]
-//     [--frames=<n>] [--windowed|--both|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
+//     [--frames=<n>] [--windowed|--both|--quick|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
 // What a run is judged on: a crash (a crash handler line or an NTSTATUS exit), a timeout, SCRIPT ERROR / Parse
 // Error / Compile Error lines (warnings are errors in this project, so a warning in a script is a parse error),
 // a flag the game refuses, a non-zero exit, every ERROR / WARNING line the `off` arm of the same case does not
@@ -17,6 +17,8 @@
 // inside _ready, so it proves the sim, the tables and every script that loads; it does NOT run drawing code.
 // --windowed runs the same lines in a window on the second screen (`--position 0,1440`): the draw code runs and
 // the frame times include the render.
+// --quick is the close's pair (night close --smoke=quick, its default, about 20 minutes): the headless pass on the
+// off and on arms only, then a windowed pass of the four cases of smoke.json `quick`.
 // --both is the whole check in one command and on ONE tree: the headless pass, then the windowed pass (the arms
 // and frames of smoke.json `windowed`), one report with both, a last line that sums them.
 // --soak is the long look the short passes cannot take: the fights a person will actually play (the gauntlet,
@@ -54,8 +56,8 @@ import { defaultOrder, dirtyLanes, git as nightGit, intBranch, nightTrees, parse
 import { nodeIn, rehearseLane } from './rehearse.mjs';
 import { adoptNewErrors, compare, forNight, frameCost, hitchSummary, presentLine, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
-const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
-const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', soak: 'switch', gates: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
+const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both|--quick|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', quick: 'switch', soak: 'switch', gates: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const SCREEN = ['--position', '0,1440'];
 
@@ -126,9 +128,10 @@ export async function main(argv, deps = {}) {
   const { flags, error } = parseFlags(argv, SPEC, 'smoke');
   if (error || [flags.tree, flags.rev, flags.night].filter(Boolean).length > 1) { err(`${error ?? 'smoke: one of --tree, --rev, --night'}\n${USAGE}`); return 2; }
   if (flags.again) return again(flags, deps);
+  if (flags.quick && (flags.both || flags.windowed)) { err(`smoke: --quick is its own headless + windowed pair (smoke.json quick)\n${USAGE}`); return 2; }
   if (flags.windowed && (flags.both || flags.soak)) { err(`smoke: --windowed is one pass; --both and --soak bring their own (and go together: --both --soak is all three)\n${USAGE}`); return 2; }
   if (flags.gates && !flags.night) { err(`smoke: --gates runs the merge's gates on the merged lanes: it needs --night=<name>\n${USAGE}`); return 2; }
-  const go = flags.both && !flags.list ? both : run;
+  const go = (flags.both || flags.quick) && !flags.list ? both : run;
   if (!flags.night || flags.list) return go(flags, deps, {});
   const m = merged({ night: flags.night, root });
   if (m.error) { err(`smoke: --night=${flags.night}: ${m.error}\n${USAGE}`); return 2; }
@@ -170,14 +173,17 @@ async function both(flags, deps, given) {
   const base = resolvePath(flags.out ?? join(root, 'build', 'night', 'smoke', stamp(now())));
   const lines = [];
   const say = { ...deps, out: (l) => { lines.push(l); out(l); } };
-  const a = await run({ ...flags, both: false, soak: false, out: join(base, 'headless') }, say, given);
+  // --quick: the close's pair (smoke.json quick): the headless pass on fewer arms, a short windowed pass on a few cases.
+  const q = flags.quick ? cfg.quick : null;
+  const w = q?.windowed ?? cfg.windowed;
+  const a = await run({ ...flags, both: false, soak: false, quick: false, arms: flags.arms ?? q?.arms.join(','), out: join(base, 'headless') }, say, given);
   if (a === 2) return 2;
-  const b = await run({ ...flags, both: false, soak: false, windowed: true, arms: flags.arms ?? cfg.windowed.arms.join(','), frames: String(cfg.windowed.frames), out: join(base, 'windowed'), append: Boolean(flags.report) }, say, given);
+  const b = await run({ ...flags, both: false, soak: false, quick: false, windowed: true, arms: flags.arms ?? w.arms.join(','), only: flags.only ?? w.only?.join(','), frames: String(w.frames), out: join(base, 'windowed'), append: Boolean(flags.report) }, say, given);
   // --both --soak: the long pass last, on the same tree.
   const c = flags.soak ? await run({ ...flags, both: false, out: join(base, 'soak'), append: Boolean(flags.report) }, say, given) : null;
   const word = (code) => (code === 0 ? 'PASS' : 'FAIL');
   const worst = Math.max(a, b, c ?? 0);
-  out(`smoke: ${word(worst)}: ${c === null ? 'both' : 'all three'} passes: headless ${word(a)}, windowed ${word(b)}${c === null ? '' : `, soak ${word(c)}`}${worst ? `; ${lines.filter((l) => /^smoke: FAIL/.test(l)).map((l) => l.replace(/^smoke: FAIL: /, '')).join(' | ')}` : ''}`);
+  out(`smoke: ${word(worst)}: ${c === null ? (q ? 'quick, both' : 'both') : 'all three'} passes: headless ${word(a)}, windowed ${word(b)}${c === null ? '' : `, soak ${word(c)}`}${worst ? `; ${lines.filter((l) => /^smoke: FAIL/.test(l)).map((l) => l.replace(/^smoke: FAIL: /, '')).join(' | ')}` : ''}`);
   return worst;
 }
 

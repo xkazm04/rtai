@@ -1,0 +1,80 @@
+class_name PlayWatch
+extends Node
+## n40 tooling, the play-pass (dev only): `--play-watch=<abs json>` samples the fight's CombatArena
+## once a sim tick into PlayWatchRules and writes its episodes on exit (tools/night/play_pass.mjs
+## reads them). Attached by FightFrames.attach beside the frame log, so the arena, the gauntlet
+## and survival carry it; a host with no ArenaSession `session` gets nothing.
+
+const SCHEMA: String = "gtai.play-watch/1"
+
+var out_path: String = ""
+var stage: CollectCallStage = null
+var rules: PlayWatchRules = PlayWatchRules.new()
+var _last_tick: int = -1
+var _written: bool = false
+
+
+static func attach(parent: Node, args: ArenaArgs) -> void:
+	if not args.has("--play-watch"):
+		return
+	var session: ArenaSession = parent.get("session") as ArenaSession
+	if session == null or session.stage == null:
+		Log.warn("play_watch", "no arena session on %s: nothing watched" % parent.name)
+		return
+	var watch: PlayWatch = PlayWatch.new()
+	watch.out_path = args.text("--play-watch")
+	watch.stage = session.stage
+	parent.add_child(watch)
+
+
+func _process(_delta: float) -> void:
+	var arena: CombatArena = stage.arena if stage != null else null
+	if arena == null or arena.rivet == null or arena.tick == _last_tick:
+		return
+	var foes: Array[PlayWatchRules.Foe] = []
+	for fighter: Fighter in arena.hostiles:
+		if fighter.alive():
+			foes.append(_foe(fighter, ""))
+	if arena.boss != null and arena.boss.alive():
+		foes.append(_foe(arena.boss, "boss:"))
+	if _last_tick < 0 and arena.walls != null:
+		rules.solids = arena.walls.solids()
+	_last_tick = arena.tick
+	rules.step(arena.tick, arena.rivet.pos, arena.rivet.hp, foes, arena.shots.size())
+
+
+static func _foe(fighter: Fighter, prefix: String) -> PlayWatchRules.Foe:
+	var foe: PlayWatchRules.Foe = PlayWatchRules.Foe.new()
+	foe.id = fighter.id
+	foe.kind = prefix + (String(fighter.archetype) if fighter.archetype != &"" else "guard")
+	foe.pos = fighter.pos
+	foe.radius = fighter.radius_m
+	foe.hp = fighter.hp
+	foe.busy = fighter.tell_left > 0 or fighter.swing_left > 0 or fighter.burst_left > 0
+	return foe
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		write()
+
+
+func write() -> void:
+	if _written or out_path.is_empty():
+		return
+	_written = true
+	var doc: Dictionary = {
+		"schema": SCHEMA,
+		"ticks": rules.ticks,
+		"episodes": rules.episodes,
+		"dropped": rules.dropped,
+		"summary": rules.summary(),
+	}
+	var f: FileAccess = FileAccess.open(out_path, FileAccess.WRITE)
+	if f == null:
+		Log.warn("play_watch", "cannot write %s" % out_path)
+		return
+	@warning_ignore("return_value_discarded")
+	f.store_string(JSON.stringify(doc))
+	f.close()
+	Log.info("play_watch", "play watch -> %s %d episode(s)" % [out_path, rules.episodes.size()])

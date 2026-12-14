@@ -1,0 +1,93 @@
+extends GutTest
+
+
+func _foe(id: int, pos: Vector2, busy: bool = false, hp: float = 1.0) -> PlayWatchRules.Foe:
+	var f: PlayWatchRules.Foe = PlayWatchRules.Foe.new()
+	f.id = id
+	f.kind = "brawler"
+	f.pos = pos
+	f.hp = hp
+	f.busy = busy
+	return f
+
+
+func _of(rules: PlayWatchRules, kind: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e: Dictionary in rules.episodes:
+		if e["kind"] == kind:
+			out.append(e)
+	return out
+
+
+func _run(
+	rules: PlayWatchRules, from: int, to: int, foes: Array[PlayWatchRules.Foe], hp: float = 10.0
+) -> void:
+	for t: int in range(from, to):
+		rules.step(t, Vector2.ZERO, hp, foes, 0)
+
+
+func test_a_foe_standing_in_reach_doing_nothing_is_one_idle_episode() -> void:
+	var rules: PlayWatchRules = PlayWatchRules.new()
+	_run(rules, 0, 400, [_foe(1, Vector2(1.5, 0.0))])
+	var idle: Array[Dictionary] = _of(rules, "idle_in_reach")
+	assert_eq(idle.size(), 1, "one episode for one stretch")
+	var ticks: int = idle[0]["ticks"]
+	var foe: String = idle[0]["foe"]
+	assert_eq(ticks, 399, "it grows while the foe stays idle")
+	assert_eq(foe, "brawler")
+
+
+func test_a_foe_that_swings_or_moves_is_never_idle() -> void:
+	var rules: PlayWatchRules = PlayWatchRules.new()
+	for t: int in range(0, 400):
+		var busy: bool = t % 120 == 0
+		rules.step(t, Vector2.ZERO, 10.0, [_foe(1, Vector2(1.5, 0.0), busy)], 0)
+	var walker: PlayWatchRules = PlayWatchRules.new()
+	for t: int in range(0, 400):
+		walker.step(t, Vector2.ZERO, 10.0, [_foe(1, Vector2(1.0 + 0.002 * t, 0.0))], 0)
+	assert_eq(_of(rules, "idle_in_reach").size(), 0)
+	assert_eq(_of(walker, "idle_in_reach").size(), 0)
+
+
+func test_rivet_losing_health_resets_the_foes_in_reach() -> void:
+	var rules: PlayWatchRules = PlayWatchRules.new()
+	for t: int in range(0, 400):
+		var hp: float = 10.0 - floorf(t / 100.0)
+		rules.step(t, Vector2.ZERO, hp, [_foe(1, Vector2(1.2, 0.0))], 0)
+	assert_eq(
+		_of(rules, "idle_in_reach").size(), 0, "a foe that hurts Rivet without a timer is not idle"
+	)
+
+
+func test_a_far_foe_standing_by_a_wall_is_stuck_at_the_wall() -> void:
+	var rules: PlayWatchRules = PlayWatchRules.new()
+	rules.solids = [Rect2(Vector2(9.6, -2.0), Vector2(1.0, 4.0))]
+	_run(rules, 0, 360, [_foe(2, Vector2(9.0, 0.0))])
+	var stuck: Array[Dictionary] = _of(rules, "still_out_of_reach")
+	assert_eq(stuck.size(), 1)
+	var at_wall: bool = stuck[0]["at_wall"]
+	assert_true(at_wall)
+
+
+func test_ten_seconds_of_nothing_is_quiet_and_a_shot_breaks_it() -> void:
+	var rules: PlayWatchRules = PlayWatchRules.new()
+	var none: Array[PlayWatchRules.Foe] = []
+	_run(rules, 0, 700, none)
+	assert_eq(_of(rules, "quiet").size(), 1)
+	var row: Dictionary = rules.summary()["quiet"]
+	var count: int = row["count"]
+	assert_eq(count, 1, "the summary counts it")
+	var busy: PlayWatchRules = PlayWatchRules.new()
+	for t: int in range(0, 700):
+		busy.step(t, Vector2.ZERO, 10.0, none, 1 if t % 300 == 0 else 0)
+	assert_false(busy.summary().has("quiet"))
+
+
+func test_episodes_are_capped() -> void:
+	var rules: PlayWatchRules = PlayWatchRules.new()
+	for i: int in range(PlayWatchRules.MAX_EPISODES + 5):
+		rules.episodes.append({"kind": "quiet", "ticks": 1})
+	var none: Array[PlayWatchRules.Foe] = []
+	_run(rules, 0, 700, none)
+	assert_eq(rules.episodes.size(), PlayWatchRules.MAX_EPISODES + 5, "nothing past the cap")
+	assert_eq(rules.dropped, 1, "the quiet stretch is counted as dropped")

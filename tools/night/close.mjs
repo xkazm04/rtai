@@ -4,7 +4,7 @@
 // lint after each merge, the gates once, the debt fold, the smoke on the merged tree, the morning page.
 //   node tools/night/night.mjs close --night=n39 --since=<HH:MM|ISO> [--lanes=a,b,c] [--int=<worktree>]
 //     [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off]
-//     [--merge-steps=merge,native,gates,debt] [--debt-reason="<why>"] [--smoke=headless|both|soak|all|off]
+//     [--merge-steps=merge,native,gates,debt] [--debt-reason="<why>"] [--smoke=quick|headless|both|soak|all|off]
 //     [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--resume] [--dry-run]
 //   wait   `night status --since`: a lane is finished when its REPORT was committed since that time and its
 //          tree is clean. Not all finished: it STOPS and names them, or with --wait=<min> looks again every
@@ -13,7 +13,8 @@
 //   merge  `night merge` (tools/night/merge.mjs): the lanes in the --lanes order (default every lane, tooling
 //          first), a lint after each, fresh DLLs, the tool tests + unit + scenario gates once, the debt fold.
 //          The first conflict or red step stops it with the files named; --merge-steps picks its steps.
-//   smoke  `night smoke --tree=<int>` (--smoke: headless 15 min, both 35, soak 20, all 55; off skips it),
+//   smoke  `night smoke --tree=<int>` (--smoke: quick 20 min, the default: headless on off/on + 4 windowed cases;
+//          headless 15 min, both 35, soak 20, all 55; off skips it),
 //          report <out>/smoke.md.
 //   page   `night page --night=<name> --out=<page>` (default <out>/page): the draft from the lanes' REPORTs and
 //          masters. A lanes.json somebody edited is never written over: the step stops and says how to go on.
@@ -34,12 +35,12 @@ import { git, intBranch, laneBranch, nightTrees, parseFlags } from './lib.mjs';
 import { main as mergeMain } from './merge.mjs';
 import { sinceMs, main as statusMain } from './status.mjs';
 
-const USAGE = 'usage: node tools/night/night.mjs close --night=<name> --since=<HH:MM|ISO> [--lanes=<a,b,c>] [--int=<worktree>] [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off] [--merge-steps=<list>] [--debt-reason="<why>"] [--smoke=headless|both|soak|all|off] [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--resume] [--dry-run]';
+const USAGE = 'usage: node tools/night/night.mjs close --night=<name> --since=<HH:MM|ISO> [--lanes=<a,b,c>] [--int=<worktree>] [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off] [--merge-steps=<list>] [--debt-reason="<why>"] [--smoke=quick|headless|both|soak|all|off] [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--resume] [--dry-run]';
 const SPEC = { night: 'value', since: 'value', lanes: 'value', int: 'value', steps: 'value', wait: 'value', poll: 'value', lint: 'value', 'merge-steps': 'value',
   'debt-reason': 'value', smoke: 'value', out: 'value', page: 'value', section: 'value', timeout: 'value', resume: 'switch', 'dry-run': 'switch' };
 export const STEPS = ['wait', 'merge', 'smoke', 'page'];
 /** --smoke: the smoke's pass flags and its time limit in minutes (the measured run times, doubled). */
-export const SMOKE = { headless: [[], 40], both: [['--both'], 80], soak: [['--soak'], 50], all: [['--both', '--soak'], 120], off: [null, 0] };
+export const SMOKE = { quick: [['--quick'], 40], headless: [[], 40], both: [['--both'], 80], soak: [['--soak'], 50], all: [['--both', '--soak'], 120], off: [null, 0] };
 const STATE = join('build', 'close-state.json');
 const tool = (name) => fileURLToPath(new URL(`./${name}.mjs`, import.meta.url));
 const sleepMs = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -174,7 +175,7 @@ export async function main(argv, { out = console.log, err = console.error, here 
     if (!Array.isArray(state.done) || state.night !== f.night) { err(`close: refused: ${stateFile} is not a close record of ${f.night}: read it, then delete it and start again`); return 2; }
   }
   const save = () => { mkdirSync(join(o.int, 'build'), { recursive: true }); writeFileSync(stateFile, JSON.stringify(state, null, 1)); mkdirSync(o.out, { recursive: true }); writeFileSync(join(o.out, 'close.md'), summary(state)); };
-  const ctx = { night: f.night, since: f.since, int: o.int, lanes: o.lanes, lint: f.lint ?? 'scoped', mergeSteps: f['merge-steps'], debtReason: f['debt-reason'], smoke: f.smoke ?? 'headless', section: f.section ?? null,
+  const ctx = { night: f.night, since: f.since, int: o.int, lanes: o.lanes, lint: f.lint ?? 'scoped', mergeSteps: f['merge-steps'], debtReason: f['debt-reason'], smoke: f.smoke ?? 'quick', section: f.section ?? null,
     out, err, here, run, env, now, sleep, merge, mergeDeps, waitMin: o.waitMin, pollMin: o.pollMin, timeout: o.timeout, page: resolve(f.page ?? join(o.out, 'page')),
     done: state.done, started: state.started ?? [], start: (s) => { state.started = [...new Set([...(state.started ?? []), s])]; }, outDir: o.out,
     statusArgs: { night: f.night, since: f.since, branches: o.lanes, here, run, status, statusDeps } };

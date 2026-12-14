@@ -42,3 +42,17 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   window 28 s; 0-2 `present` frames each. So "the screen was asleep" alone does not throttle. Open: how long they
   had been off (50+ min in n39). Re-measured later tonight by the soak's own line.
 - Tests: smoke 22 -> 25 (forNight, presentLine, parseState); all green.
+
+### Cycle 2 (01:00-01:15): a play-pass and a close that fits
+
+- `dev/play_watch/` (new, dev only): `PlayWatchRules` (pure, 6 GUT tests green) and `PlayWatch`
+  (`--play-watch=<json>`, a flag row with lane n40-tooling, not sim). Attached by one hook line in
+  `FightFrames.attach` (dev/bench), so the arena, the gauntlet and survival carry it with no edit to a lane's file.
+  It reads `CombatArena` once a sim tick: Rivet, the hostiles and the boss, their tell/swing/burst timers, the
+  walls' boxes; episodes: idle in reach, still out of reach (at a wall), quiet 10 s.
+- `tools/night/play_pass.mjs` + `play_pass_lib.mjs` + `play_pass.json` (lanes of foe kinds and cases): plays the
+  soak's 12 cases, reads each watch, judges the log and hitches the smoke's way, writes the table and one line a
+  lane. 5 node tests (planted runs, the CLI with an injected runner).
+- `smoke --quick` (the close's default now, `night close --smoke=quick`): headless on off/on only (on+stance
+  repeats on under the umbrella), then gauntlet, King, quest 1 and the city windowed 600 frames, off and on.
+  Smoke tests 25, close 7: green.

@@ -849,6 +849,7 @@ node tools/night/smoke.mjs --rev=int-n39 --report=<file.md>         # a throwawa
 node tools/night/smoke.mjs --night=n39 --both --soak --gates --report=<file.md>   # what the merge WOULD produce now: every lane's head merged, throwaway; all three passes, then its unit and scenario gates
 node tools/night/smoke.mjs --soak --report=<file.md> --append        # 90 s a fight, windowed, the night on: a boss's second phase, the third wave (12 runs, about 20 min)
 node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list   # narrow it; --list launches nothing
+node tools/night/smoke.mjs --quick --report=<file.md>       # the close's pair (night close's default): headless on off/on, then 4 windowed cases short (about 20 min)
 # smoke: FAIL: 40 run(s), 1 failed (1 only with the night on), 0 with a frame-time outlier against the base; first: arena:king@on SCRIPT ERROR at res://features/bosses/king/king_duel.gd:5 (unify)
 ```
 
@@ -894,7 +895,30 @@ node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list  
   of one (`smoke.json` `soak`). The short passes stop after a few blows; this one reaches a boss's second
   phase and the third wave. It has no `off` arm: an error line is the night's unless git names an older
   commit for its line.
+- The night: `smoke.json` `night` (n40) fills `{night}` in the arms; `--night=<name>` overrides it. The off arm
+  is the shipped play line before the night (`--n39=on --n40=off`), on is `--n40=on`: off against on is
+  tonight's work alone. Update `night`, the off arm and `owners` when a new night starts.
+- A windowed or soak report opens with the screens' state (Windows' Kernel-Power 566: on, or off for idle
+  since when; `tools/lib/screen_state.mjs`) and whether presentation throttled (a run where a tenth of the
+  settled frames waited on the compositor: its wall times are the display's). n40 measured: screens off for
+  idle alone do NOT throttle (three windowed runs, 0-2 `present` frames each).
 - Logs: `build/night/smoke/<stamp>/<case>_<arm>.log` and `smoke.json` beside them.
+
+**The play-pass** (`tools/night/play_pass.mjs`, n40). The bots play the soak's fights, windowed, the night on,
+90 s each, and the report lists what a player would notice: one row a run, then one line a lane.
+
+```
+node tools/night/play_pass.mjs --night=n40 --report=<file.md>    # what the merge would produce now (throwaway tree)
+node tools/night/play_pass.mjs --rev=int-n40 --only=gauntlet,arena:king --frames=1800 --report=<file.md>
+node tools/night/play_pass.mjs --list
+```
+
+- Checks (`--play-watch=<json>`, `dev/play_watch`, carried wherever FightFrames is: the arena, the gauntlet,
+  survival): a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s beyond 3 m (at
+  a wall or not); 10 s with no health change, tell, swing, shot or arrival. For every run: error lines (lane by
+  git blame; older lines are the base's) and frames over 25 ms after the warm-up.
+- The lane of an anomaly: `play_pass.json` (a foe kind: n39 street kinds foes, bosses duel, the rest squad; a
+  case: arena duel, lanes' scenes their lane). Quest 1, the city and the lanes' own scenes have no watch.
 
 **The morning page** (`tools/night/page.mjs`, also `night.mjs page`; n39 round 2). The owner's verdict page
 from the lanes' reports and masters, in two steps so a person's pass on the wording is cheap:
