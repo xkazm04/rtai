@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { main as close, SMOKE, summary } from './close.mjs';
+import { main as close, estimate, SMOKE, summary } from './close.mjs';
 import { main as night } from './night.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -99,6 +99,10 @@ test('close: a report committed before --since is old; --lanes leaves a lane out
   assert.equal(await close(['--night=n7', `--since=${future}`, '--steps=wait'], { ...log, here: r.main, ...s.deps }), 1);
   assert.ok(log.lines.includes('  foes: report old') && log.lines.includes('  gfx: report old'), log.lines.join('\n'));
   write(r.paths.foes, 'project/wip.gd', 'wip');
+  const dirty = say();
+  assert.equal(await close(['--night=n7', `--since=${PAST}`, '--steps=wait'], { ...dirty, here: r.main, ...s.deps }), 1, 'a stray file keeps foes open');
+  assert.ok(dirty.lines.some((l) => /--dirty-ok/.test(l)), dirty.lines.join('\n'));
+  assert.equal(await close(['--night=n7', `--since=${PAST}`, '--steps=wait', '--dirty-ok'], { ...say(), here: r.main, ...s.deps }), 0, '--dirty-ok: the committed REPORT closes it');
   const one = say();
   assert.equal(await close(['--night=n7', `--since=${PAST}`, '--lanes=gfx', '--smoke=off'], { ...one, here: r.main, ...s.deps }), 0, one.lines.join('\n'));
   assert.ok(existsSync(join(r.int, 'project/a.gd')) && !existsSync(join(r.int, 'project/b.gd')), 'foes is not merged');
@@ -157,7 +161,8 @@ test('close --dry-run changes and waits for nothing: the lanes not finished, the
   assert.match(text, /close: wait: 1 of 2 lane\(s\) finished since \S+; not yet: gfx \(1 uncommitted file\(s\)\) \(it would look again every 5 min for 60 min\)/);
   assert.match(text, /merge: DRY RUN into int-n7/);
   assert.match(text, /same\.gd/, 'the conflict git merge-tree sees is named');
-  assert.match(text, /close: smoke: node \S*smoke\.mjs --tree=\S+ --report=\S+smoke\.md/);
+  assert.match(text, /close: smoke: node \S*smoke\.mjs --tree=\S+ --quick --report=\S+smoke\.md/);
+  assert.match(text, /close: estimate on a quiet machine: merge ~27 min, smoke \(quick\) ~20 min, page ~5 min: ~52 min, within the hour/);
   assert.match(text, /close: page: node \S*page\.mjs --night=n7 --out=/);
   assert.match(log.lines.at(-1), /^close: DRY RUN: 2 step\(s\) would stop \(named above\); nothing was changed$/);
   assert.equal(napped, false);
@@ -186,4 +191,11 @@ test('close: bad input is exit 2; the steps without wait need no --since; night.
   assert.ok(help.lines[0].includes('\n  close '));
   assert.equal(await night(['close'], say()), 2);
   assert.match(summary({ night: 'n7', since: '18:10', int: 'x', started_at: 't', steps: { wait: { state: 'green', seconds: 1, verdict: 'a | b', log: null } } }), /\| wait \| green \| 1 \| a \/ b \|  \|/);
+});
+
+test('estimate: the close step by step against the hour, and what saves time when it does not fit', () => {
+  assert.equal(estimate(['wait', 'merge', 'smoke', 'page'], 10, 'quick'), 'close: estimate on a quiet machine: merge ~31 min, smoke (quick) ~20 min, page ~5 min: ~56 min, within the hour');
+  assert.equal(estimate(['merge', 'smoke', 'page'], 10, 'both'), 'close: estimate on a quiet machine: merge ~31 min, smoke (both) ~35 min, page ~5 min: ~71 min: MORE than the hour (--smoke=headless saves 20 min, --smoke=off 35)');
+  assert.match(estimate(['smoke', 'page'], 10, 'quick'), /^close: estimate on a quiet machine: smoke \(quick\) ~20 min, page ~5 min: ~25 min, within the hour$/);
+  assert.match(estimate(['merge'], 2, 'off'), /merge ~27 min: ~27 min/);
 });

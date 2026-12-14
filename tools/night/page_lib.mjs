@@ -163,9 +163,17 @@ export function readReport(md, { maxItems = 4 } = {}) {
     const heads = secs.filter((x) => x.level > 1 && /^(approved|weakness|\d+[.)]?\s)/i.test(x.title)).map((x) => plain(x.title));
     if (heads.length) { got = heads; sources.got = 'the titles of the sub-sections'; }
   }
-  const subtitle = /^.*[:\u00b7]\s*(.+)$/.exec(h1)?.[1] ?? '';
+  // A "Now: ..." item (n40's report shape: the design note, then how it plays now against main) is what the player
+  // gets; the items before it say what was wrong on main. It goes first and gives the verdict.
+  const NOW = /^(now|how it (plays|looks) now|today)\b\s*[:,-]\s*/i;
+  const nowAt = got.findIndex((g) => NOW.test(g));
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  if (nowAt >= 0) { got = [cap(got[nowAt].replace(NOW, '')), ...got.filter((_, i) => i !== nowAt)]; sources.got += ', its "Now:" item first'; }
+  // the FIRST colon: "n40 tooling: REPORT (Opus 5.5, 00:38-05:40)" is a report title, not a subtitle "40)"
+  const subtitle = /^[^:\u00b7]*[:\u00b7]\s*(.+)$/.exec(h1)?.[1] ?? '';
   let verdict = '';
   if (subtitle && !/^(the )?report\b/i.test(subtitle.trim())) { verdict = plain(subtitle); sources.verdict = 'the report\'s title'; }
+  else if (nowAt >= 0) { verdict = firstSentence(got[0]); sources.verdict = 'the first sentence of the "Now:" item'; }
   else if (got.length) { verdict = firstSentence(got[0]); sources.verdict = `the first sentence of ${sources.got}`; }
   else if (design) { verdict = firstSentence(items(design.body)[0] ?? ''); sources.verdict = `"${design.title}"`; }
   if (weak) sources.weak = `"${weak.title}"`;

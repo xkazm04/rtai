@@ -35,6 +35,7 @@ Run these from the root of your worktree. Exit codes are shared: `0` pass, `1` f
 | do the night's merge (lint per lane, gates once, debt fold) and clean up after | `node tools/night/night.mjs merge --night=<n> --lanes=<a,b,c>`, `... clean --night=<n>` |
 | close a round in one line: wait for the lanes, merge, gates, debt, smoke, page; stop at the first red with `--resume` | `node tools/night/night.mjs close --night=<n> --since=<hh:mm> [--dry-run]` |
 | know whether every mode still runs with the night's switch off and on (errors, crashes, slow frames, the lane that owns the line) | `node tools/night/smoke.mjs [--windowed] [--rev=<ref>] --report=<file.md>` |
+| know what a player would notice when the bots play each fight with the night on (a foe idle in reach, a foe stuck at a wall, 10 s of nothing, errors, spikes), one line a lane | `node tools/night/play_pass.mjs --night=<name> [--recheck-off] --report=<file.md>` |
 | build the owner's morning page from the lanes' reports and masters | `node tools/night/page.mjs --night=<n> --out=<dir>`, edit `<dir>/lanes.json`, `... --from=<dir>/lanes.json --out=<dir>` |
 | do the morning merge | `node tools/merge/morning.mjs --worktree=<integration> --lanes=<a,b> --date=<yyyy-mm-dd>` |
 | see what the morning merge will meet (no worktree, no ref written; does my change clash with a lane?) | `node tools/merge/preview.mjs --lanes=<a,b,c> [--base=main]` |
@@ -779,7 +780,7 @@ node tools/night/night.mjs collect --night=n40 [--masters=<dir>] [--out=<file.md
 node tools/night/night.mjs rehearse --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--keep]   # the merge, on a throwaway worktree
 node tools/night/night.mjs merge  --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--steps=...] [--debt-reason="<why>"] [--dry-run] [--resume]
 node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
-node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,unify,gfx] [--wait=240] [--smoke=headless|both|soak|all|off] [--page=<dir>] [--resume] [--dry-run]
+node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,unify,gfx] [--wait=240] [--smoke=quick|headless|both|soak|all|off] [--page=<dir>] [--resume] [--dry-run]
 ```
 
 - **setup** keeps a lane that exists (fast-forwarding a clean one with no commits), re-points its folder or a
@@ -813,12 +814,19 @@ node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,uni
 - **close** is the director's whole after-round in one line: `wait` (`status --since`: every lane's REPORT
   committed since the round began and its tree clean; not yet: it stops and names them, or `--wait=<min>`
   looks again every `--poll` minutes), `merge` (the command above, all its steps: lint per merge, DLLs, the
-  gates once, the debt fold), `smoke --tree=<int>` (`--smoke`: headless by default) and `page --night`
+  gates once, the debt fold), `smoke --tree=<int>` (`--smoke`: `quick` by default since n40: headless on the
+  off and on arms, four windowed cases short, each boss 40 s with the night on; 16 min of runs measured on int-n40
+  before the bosses were added, ~4 more) and `page --night`
   (`--page=<dir>`, else `<int>/build/night-close/page`). It stops at the first conflict or red step with the
   files or failures named and prints the same line with `--resume`: green steps are skipped and a merge that
   stopped resumes from its own record. `<int>/build/night-close/close.md` has each step's verdict line, time
-  and log. `--dry-run` reads the lanes' state, runs `merge --dry-run` and prints the smoke and page commands.
+  and log. `--dry-run` reads the lanes' state, runs `merge --dry-run`, prints the smoke and page commands and
+  ends with the close's time a step at a time against the hour (`MINUTES` in `close.mjs`). The smoke and page
+  steps run the copies of `smoke.mjs` / `page.mjs` beside the `close.mjs` you started: run close from a tree
+  with tonight's tooling (the tooling lane's worktree), not from an older checkout.
   `--lanes` sets the merge order and leaves a lane that will not finish out of both the wait and the merge.
+  `--dirty-ok` takes a lane whose REPORT is committed since `--since` as finished even with uncommitted files (a
+  stray take or note; only committed work is merged and the merge names the files).
   `--section="Round 4"` makes the page a later round's: `page --section="Round 4" --since=<the same time>` reads
   only that section of each REPORT and leaves out takes filmed before the round (`page.mjs` takes both, and
   `--base=<ref>` to count a lane's commits from the round's base).
@@ -849,6 +857,7 @@ node tools/night/smoke.mjs --rev=int-n39 --report=<file.md>         # a throwawa
 node tools/night/smoke.mjs --night=n39 --both --soak --gates --report=<file.md>   # what the merge WOULD produce now: every lane's head merged, throwaway; all three passes, then its unit and scenario gates
 node tools/night/smoke.mjs --soak --report=<file.md> --append        # 90 s a fight, windowed, the night on: a boss's second phase, the third wave (12 runs, about 20 min)
 node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list   # narrow it; --list launches nothing
+node tools/night/smoke.mjs --quick --report=<file.md>       # the close's pass (night close's default): headless on off/on, 4 windowed cases short, each boss 40 s (about 20 min)
 # smoke: FAIL: 40 run(s), 1 failed (1 only with the night on), 0 with a frame-time outlier against the base; first: arena:king@on SCRIPT ERROR at res://features/bosses/king/king_duel.gd:5 (unify)
 ```
 
@@ -894,7 +903,35 @@ node tools/night/smoke.mjs --only=arena,gauntlet --arms=on --frames=300 --list  
   of one (`smoke.json` `soak`). The short passes stop after a few blows; this one reaches a boss's second
   phase and the third wave. It has no `off` arm: an error line is the night's unless git names an older
   commit for its line.
+- The night: `smoke.json` `night` (n40) fills `{night}` in the arms; `--night=<name>` overrides it. The off arm
+  is the shipped play line before the night (`--n39=on --n40=off`), on is `--n40=on`: off against on is
+  tonight's work alone. Update `night`, the off arm and `owners` when a new night starts.
+- A windowed or soak report opens with the screens' state (Windows' Kernel-Power 566: on, or off for idle
+  since when; `tools/lib/screen_state.mjs`) and whether presentation throttled (a run where a tenth of the
+  settled frames waited on the compositor: its wall times are the display's). n40 measured: screens off for
+  idle alone do NOT throttle (three windowed runs, 0-2 `present` frames each).
 - Logs: `build/night/smoke/<stamp>/<case>_<arm>.log` and `smoke.json` beside them.
+
+**The play-pass** (`tools/night/play_pass.mjs`, n40). The bots play the soak's fights, windowed, the night on,
+90 s each, and the report lists what a player would notice: one row a run, then one line a lane.
+
+```
+node tools/night/play_pass.mjs --night=n40 --report=<file.md>    # what the merge would produce now (throwaway tree)
+node tools/night/play_pass.mjs --rev=int-n40 --only=gauntlet,arena:king --frames=1800 --report=<file.md>
+node tools/night/play_pass.mjs --list
+node tools/night/play_pass.mjs --night=n40 --cases=<lanes.json> --report=<file.md>   # + scenes the table does not know: [{id, entry, flags[]}]
+```
+
+- Checks (`--play-watch=<json>`, `dev/play_watch`, carried wherever FightFrames is: the arena, the gauntlet,
+  survival): a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s out of reach, beyond 3 m
+  or pressed to a wall; 10 s of no fight (nobody hurt, no tell, swing or shot, nobody arriving; foes walking about do not count). For every run: error lines (lane by
+  git blame; older lines are the base's) and frames over 25 ms after the warm-up.
+- `--spans`: NodeSpans in every run; a stutter is then told with the nodes behind its worst frames and sent to the
+  lane of the costliest one's folder (gauntlet, 02:30: `ghost_deploy_view.gd 53 ms` -> souls).
+- `--recheck-off`: every case with an anomaly plays again with the night off (smoke.json's off arm); what that run
+  shows too is marked "also with the night off: not the night's".
+- The lane of an anomaly: `play_pass.json` (a foe kind: n39 street kinds foes, bosses duel, the rest squad; a
+  case: arena duel, lanes' scenes their lane). Quest 1, the city and the lanes' own scenes have no watch.
 
 **The morning page** (`tools/night/page.mjs`, also `night.mjs page`; n39 round 2). The owner's verdict page
 from the lanes' reports and masters, in two steps so a person's pass on the wording is cheap:

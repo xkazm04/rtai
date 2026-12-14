@@ -920,3 +920,9 @@
 {"branch":"n39-vehicles","date":"2026-12-13","file":"project/dev/n39_vehicles","from":1281,"metric":"dev_loc","reason":"n39 vehicles r4: dev/n39_vehicles gains the careful driver profile (escape_driver.careful) and the chase probe's thin and driver flags","to":1570}
 {"branch":"n39-vehicles","date":"2026-12-13","file":"project/dev/n39_vehicles","from":1281,"metric":"dev_loc","reason":"n39 vehicles r4: the chase tally names what a cruiser hit on its own (two lines)","to":1572}
 {"branch":"int-n39","date":"2026-12-13","file":"project/dev/n39_vehicles","from":1281,"metric":"dev_loc","reason":"n39 round 4 merge: the vehicles dev reel and pin probe (project/dev/n39_vehicles 1281 -> 1575)","to":1575}
+{"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch, the play-pass's watch (dev only, 1 class + rules)","to":238}
+{"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch grows by the safe session cast (239 lines)","to":239}
+{"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch reads a boss's own fight state and wall-pressed foes","to":257}
+{"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch keeps the longest stretch of each kind","to":263}
+{"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch saves as it goes","to":274}
+{"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch tells a fight from a walk","to":279}

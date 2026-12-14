@@ -10,12 +10,15 @@ import test from 'node:test';
 import { resolve as resolveEntry } from '../dev/entries.mjs';
 import { ROOT } from '../lib/repo.mjs';
 import { eachValues } from '../play/play.mjs';
+import { parseState, screenState } from '../lib/screen_state.mjs';
 import { main, mergedTree } from './smoke.mjs';
-import { adoptNewErrors, compare, costsMore, crashed, frameCost, hitchSummary, judge, location, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
+import { adoptNewErrors, compare, costsMore, crashed, forNight, frameCost, hitchSummary, judge, location, machineNote, ownerOf, plan, presentLine, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
-const CFG = JSON.parse(readFileSync(join(ROOT, 'tools/night/smoke.json'), 'utf8'));
+const CFG = forNight(JSON.parse(readFileSync(join(ROOT, 'tools/night/smoke.json'), 'utf8')));
+const ON = `--${CFG.night}=on`;
 const MODES = JSON.parse(readFileSync(join(ROOT, 'tools/play/modes.json'), 'utf8')).modes;
-const say = () => { const lines = []; return { lines, out: (l) => lines.push(l), err: (l) => lines.push(l) }; };
+const SCREENS = { state: 'off', line: 'the screens: off for idle since 2026-12-14 00:35:56 UTC (stub)' };
+const say = () => { const lines = []; return { lines, out: (l) => lines.push(l), err: (l) => lines.push(l), screen: () => SCREENS }; };
 const run = (out, status = 0, more = {}) => ({ status, out, timedOut: false, stopped: null, durationMs: 1200, ...more });
 const CLEAN = 'Godot Engine v4.7.2\n[INFO] arena: open\nWARNING: 440 ObjectDB instances were leaked at exit\nERROR: 121 resources still in use at exit\n';
 
@@ -24,7 +27,11 @@ test('the guard: every planned line is a scene this tree has, with flags its ent
   assert.ok(cases.length >= 30, `${cases.length} runs`);
   for (const id of Object.keys(CFG.modes)) assert.ok(MODES.some((m) => m.id === id), `smoke.json names the mode ${id}, tools/play/modes.json does not`);
   const bad = [];
+  // a tonight's lane's scene (a dev row with `lane`) is in the tree only once that lane is merged: the smoke leaves
+  // it out and names it until then, so the guard checks it only where it is
+  const optional = new Set((CFG.dev ?? []).filter((d) => d.lane).map((d) => d.id));
   for (const c of cases) {
+    if (optional.has(c.id) && !existsSync(join(ROOT, 'project', c.scene.slice(6)))) continue;
     const r = resolveEntry(c.scene, c.flags, { projectDir: join(ROOT, 'project'), literals: false });
     if (!r.ok) bad.push(`${c.key}: ${r.error}`);
     else for (const p of r.problems.filter((x) => !x.values || !x.flag.startsWith('--boss'))) bad.push(`${c.key}: ${p.arg}`);
@@ -178,7 +185,7 @@ test('the CLI: one Godot per planned run, logs and smoke.json written, the repor
   const calls = [];
   const runner = async (args, opts) => {
     calls.push({ args, opts });
-    const on = args.includes('--n39=on');
+    const on = args.includes(ON);
     const hitch = args.find((a) => a.startsWith('--hitch-log='))?.slice(12);
     writeFileSync(hitch, `{"kind":"session"}\n{"frame":200,"tick":200,"wall_ms":${on ? 130 : 30},"cause":"script"}\n`);
     return run(on && args.includes('--boss=king') ? `${CLEAN}SCRIPT ERROR: Invalid call. Nonexistent function 'reel'.\n   at: KingDuel.step (res://features/bosses/king/king_duel.gd:5)\n` : CLEAN, 0);
@@ -188,7 +195,7 @@ test('the CLI: one Godot per planned run, logs and smoke.json written, the repor
   assert.equal(code, 1, log.lines.join('\n'));
   assert.equal(calls.length, 5, 'test_menu x3 arms, arena:king off and on');
   assert.ok(calls.every((c) => c.opts.headless === true && c.opts.cwd === ROOT && c.opts.timeoutMs === CFG.timeout_s * 1000));
-  const king = calls.find((c) => c.args.includes('--boss=king') && c.args.includes('--n39=on')).args;
+  const king = calls.find((c) => c.args.includes('--boss=king') && c.args.includes(ON)).args;
   assert.deepEqual(king.slice(0, 5), ['--fixed-fps', '60', '--quit-after', '90', 'res://dev/arena/arena.tscn']);
   assert.ok(king.includes('--bot=boss') && king.includes('--stance=on'));
   assert.match(log.lines.at(-1), /^smoke: FAIL: 5 run\(s\), 1 failed \(1 only with the night on\), 3 with a frame-time outlier against the base; first: arena:king@on SCRIPT ERROR at res:\/\/features\/bosses\/king\/king_duel\.gd:5 \(\w+\)$/);
@@ -203,9 +210,9 @@ test('the CLI: --list launches nothing; --windowed opens on the second screen; a
   const log = say();
   const none = async () => { throw new Error('launched'); };
   assert.equal(await main(['--list', '--only=gauntlet'], { ...log, runner: none }), 0);
-  assert.match(log.lines[0], /^gauntlet@off\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n39=off$/);
+  assert.match(log.lines[0], /^gauntlet@off\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n39=on --n40=off$/);
   assert.match(log.lines.at(-1), /^smoke: 4 run\(s\) planned, nothing launched$/);
-  assert.match(log.lines[3], /^gauntlet@on\+rain\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n39=on --sky-n39=rain$/, 'the sky the umbrella does not turn on');
+  assert.match(log.lines[3], /^gauntlet@on\+rain\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n40=on --sky-n39=rain$/, 'the sky the umbrella does not turn on');
   assert.equal(await main(['--only=no_such_mode'], { ...say(), runner: none }), 2);
   assert.equal(await main(['--arms=sideways'], { ...say(), runner: none }), 2);
   assert.equal(await main(['--tree=x', '--rev=y'], { ...say(), runner: none }), 2);
@@ -245,13 +252,15 @@ test('the CLI: --soak plays the fights on, windowed, the night on: 5400 frames, 
   const log = say();
   const code = await main(['--soak', '--only=gauntlet,arena:king', `--out=${dir}`, `--report=${join(dir, 'soak.md')}`], { ...log, runner });
   assert.equal(calls.length, 2, 'one run a case: the night on');
-  assert.ok(calls.every((c) => c.opts.headless === false && c.opts.timeoutMs === CFG.soak.timeout_s * 1000 && c.args.includes('--n39=on')));
+  assert.ok(calls.every((c) => c.opts.headless === false && c.opts.timeoutMs === CFG.soak.timeout_s * 1000 && c.args.includes(ON)));
   const gauntlet = calls.find((c) => c.args.some((a) => a.includes('gauntlet.tscn'))).args;
   assert.ok(gauntlet.includes('--waves=5') && !gauntlet.includes('--waves=1'));
   assert.equal(gauntlet[gauntlet.indexOf('--quit-after') + 1], String(CFG.soak.frames));
   assert.equal(code, 1, 'with no off arm an error line on a file with no older commit is the night\'s');
   assert.match(log.lines.at(-1), /^smoke: FAIL: 2 run\(s\), 1 failed \(1 only with the night on\), .*first: arena:king@on NEW ERROR at res:\/\/features\/bosses\/king\/king_phase\.gd:9/);
-  assert.match(readFileSync(join(dir, 'soak.md'), 'utf8'), /SOAK: WINDOWED, the night on/);
+  const soakMd = readFileSync(join(dir, 'soak.md'), 'utf8');
+  assert.match(soakMd, /SOAK: WINDOWED, the night on/);
+  assert.match(soakMd, /- the screens: off for idle since 2026-12-14 00:35:56 UTC \(stub\)\n- presentation: not throttled/, 'a windowed pass says what the screens did');
   const all = say();
   assert.equal(await main(['--soak', '--list'], { ...all, runner }), 0);
   assert.ok(all.lines.some((l) => /^arena:torque@on /.test(l)) && !all.lines.some((l) => /^(test_menu|range|game)@/.test(l)) && !all.lines.some((l) => /@off /.test(l)), all.lines.join('\n'));
@@ -266,7 +275,7 @@ test('the CLI: --soak plays the fights on, windowed, the night on: 5400 frames, 
 test('the CLI: --again judges a saved run again from its files and launches nothing', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const runner = async (args) => { writeFileSync(args.find((a) => a.startsWith('--hitch-log=')).slice(12), `{"frame":300,"tick":300,"wall_ms":${args.includes('--n39=on') ? 190 : 30},"cause":"present"}\n`); return run(CLEAN); };
+  const runner = async (args) => { writeFileSync(args.find((a) => a.startsWith('--hitch-log=')).slice(12), `{"frame":300,"tick":300,"wall_ms":${args.includes(ON) ? 190 : 30},"cause":"present"}\n`); return run(CLEAN); };
   const first = say();
   assert.equal(await main(['--only=test_menu', '--arms=off,on', `--out=${dir}`], { ...first, runner }), 0);
   assert.match(first.lines.at(-1), /0 with a frame-time outlier against the base$/, 'a frame the compositor held is not the night\'s');
@@ -356,4 +365,70 @@ test('the CLI: --gates runs the unit and scenario gates on the merged tree after
   const text = readFileSync(file, 'utf8');
   assert.match(text, /# The merge's gates, early, on the same merged tree\n\n- \*\*unit: RED\*\* \(\d+ s\): `unit-tests: 1 failing \(6790 passed, 1 failed, 4 skipped\)`\n  - `FAIL res:\/\/tests\/unit\/test_soul_answer\.gd:31 test_perfect_window - expected 12, got 4`\n- \*\*scenarios: green\*\*/);
   assert.equal(await main(['--gates', '--only=test_menu'], { ...say(), merged, node }), 2, '--gates needs --night');
+});
+
+test('forNight: the arms name the night the table (or --night) gives, and nothing else moves', () => {
+  const cfg = { night: 'n40', arms: { off: ['--n39=on', '--{night}=off'], on: ['--{night}=on'] }, frames: 600 };
+  assert.deepEqual(forNight(cfg).arms, { off: ['--n39=on', '--n40=off'], on: ['--n40=on'] });
+  assert.deepEqual(forNight(cfg, 'n41').arms.on, ['--n41=on']);
+  assert.equal(forNight(cfg, 'n41').night, 'n41');
+  assert.equal(forNight(cfg).frames, 600);
+  assert.deepEqual(cfg.arms.on, ['--{night}=on'], 'the table read is not changed');
+  assert.ok(Object.values(CFG.arms).flat().every((f) => !f.includes('{')), 'the real table resolves every arm');
+});
+
+test('presentLine: a windowed pass names the runs where one settled frame in ten waited on the compositor', () => {
+  const r = (key, foreign) => ({ key, hitches: foreign === null ? null : { foreign, settled: 0, count: foreign } });
+  assert.match(presentLine([r('a@on', 3), r('b@on', null)], 600, 120), /^presentation: not throttled/);
+  const line = presentLine([r('king@on', 1774), r('gauntlet@on', 2)], 5400, 120);
+  assert.match(line, /^presentation THROTTLED in 1 of 2 run\(s\): king@on 34 % of the settled frames/);
+  assert.match(presentLine([r('a@on', 48)], 600, 120), /THROTTLED in 1 of 1/, 'the line is one in ten of the settled span');
+});
+
+test('screenState: Windows\' Kernel-Power 566 line as the screens\' state, and unknown when it cannot be read', () => {
+  assert.deepEqual(parseState('2026-12-13T19:39:07.1234567Z|1|12\r\n'), { state: 'off', since: '2026-12-13T19:39:07.1234567Z', reason: 12, second: null, line: 'the screens: off for idle since 2026-12-13 19:39:07 UTC (Windows\' Kernel-Power 566)' });
+  assert.match(parseState('2026-12-13T19:39:07Z|1|12|0,1440,1920x1080;0,0,3440x1440').line, /; 2 screen\(s\) on the desktop, the second one \(0,1440\) among them$/);
+  const gone = parseState('2026-12-13T19:39:07Z|1|12|0,0,3440x1440');
+  assert.equal(gone.second, false);
+  assert.match(gone.line, /NONE at 0,1440/);
+  assert.equal(parseState('2026-12-13T22:12:41Z|0|31').state, 'on');
+  assert.equal(parseState('').state, null);
+  assert.equal(parseState('x|7|1').state, null);
+  assert.equal(screenState({ run: () => { throw new Error('no powershell'); } }).state, null);
+});
+
+test('the CLI: --quick is the close\'s pair: headless on off and on only, then the four windowed cases short', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtai-test-smoke-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const calls = [];
+  const runner = async (args, opts) => { calls.push({ headless: opts.headless, frames: args[args.indexOf('--quit-after') + 1], args }); return run(CLEAN); };
+  const log = say();
+  assert.equal(await main(['--quick', '--no-dev', `--out=${dir}`], { ...log, runner }), 0, log.lines.join('\n'));
+  const headless = calls.filter((c) => c.headless);
+  const windowed = calls.filter((c) => !c.headless);
+  assert.ok(headless.length > 0 && headless.every((c) => !c.args.includes('--stance=on') || c.args.includes('--boss-brain=on')), 'no on+stance arm');
+  assert.ok(headless.every((c) => !c.args.includes('--sky-n39=rain')), 'no rain arm');
+  const bosses = windowed.filter((c) => c.frames === String(CFG.quick.bosses.frames));
+  const short = windowed.filter((c) => c.frames === String(CFG.quick.windowed.frames));
+  assert.equal(short.length, CFG.quick.windowed.only.length * 2, 'the four cases, off and on');
+  assert.equal(bosses.length, 5, 'then each boss longer, the night on');
+  assert.ok(bosses.every((c) => c.args.includes('--n40=on') && c.args.some((x) => x.startsWith('--boss='))));
+  assert.match(log.lines.at(-1), /^smoke: PASS: quick, both passes: headless PASS, windowed PASS, bosses PASS/);
+  assert.equal(await main(['--quick', '--both'], { ...say(), runner }), 2);
+});
+
+test('judge: the machine\'s missing audio device is not the build\'s error line (n40 soak: 12 runs of 12 with the screens asleep)', () => {
+  const out = `${CLEAN}ERROR: Condition "hr != ((HRESULT)0x00000000)" is true. Returning: ERR_CANT_OPEN\n   at: audio_device_init (drivers/wasapi/audio_driver_wasapi.cpp:275)\nERROR: WASAPI: init_output_device error.\n   at: init (drivers/wasapi/audio_driver_wasapi.cpp:600)\nWARNING: All audio drivers failed, falling back to the dummy driver.\n   at: initialize (servers/audio/audio_server.cpp:258)\nERROR: Condition "hr != ((HRESULT)0x00000000)" is true.\n   at: f (res://features/x.gd:3)\n`;
+  const j = judge(run(out));
+  assert.equal(j.machine.length, 3);
+  assert.ok(!j.warnings.some((l) => /audio drivers/.test(l)));
+  assert.deepEqual(j.errors.filter((l) => !/at exit/.test(l)), ['ERROR: Condition "hr != ((HRESULT)0x00000000)" is true.'], 'a line of the build is still an error');
+  assert.match(machineNote([{ machine: j.machine }, { machine: [] }]), /^the machine: no audio output device in 1 of 2 run\(s\)/);
+  assert.equal(machineNote([{ machine: [] }]), null);
+});
+
+test('compare: an exit leak report only the on arm prints is not a new error (it would fail the close)', () => {
+  const r = (arm, errors) => ({ id: 'game', arm, key: `game@${arm}`, based: true, errors, warnings: [], hitches: null });
+  const d = compare([r('off', []), r('on', ['ERROR: 158 resources still in use at exit (run with --verbose for details).', 'ERROR: real'])]);
+  assert.deepEqual(d['game@on'].newErrors, ['ERROR: real']);
 });

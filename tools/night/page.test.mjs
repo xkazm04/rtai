@@ -346,3 +346,13 @@ test('readReport on round sections: an inline "Still weak:" list, a "still-weak"
   assert.deepEqual(subs.got, ['Approved action 1: a pinned car is a fight on foot', 'Approved action 2: the traffic thins']);
   assert.deepEqual(subs.weak, ['A box that holds.']);
 });
+
+test('readReport: a "Now:" item is what the player gets and gives the verdict; the note on main stays after it', () => {
+  const md = '# n40 foes: REPORT\n\n## Design note (three lines) and how it plays now\n\n- On main a broken kind froze in its drawing.\n- Chosen: four DOWN cards.\n- Now: a parried kind slumps in its own drawing. It gets up through its recoil.\n\n## Still weak\n\n- Nobody has played it.\n';
+  const r = readReport(md);
+  assert.equal(r.verdict, 'A parried kind slumps in its own drawing.');
+  assert.deepEqual(r.got.map((g) => g.slice(0, 24)), ['A parried kind slumps in', 'On main a broken kind fr', 'Chosen: four DOWN cards.']);
+  assert.match(r.sources.got, /its "Now:" item first$/);
+  assert.equal(readReport('# x: REPORT\n\n## How it plays now\n\n- Faster.\n').verdict, 'Faster.', 'no "Now:" item: as before');
+  assert.equal(readReport('# n40 tooling: REPORT (Opus 5.5, 00:38-05:40)\n\n## Design note\n\n- Now: it fits.\n').verdict, 'It fits.', 'a time in the title is no subtitle');
+});

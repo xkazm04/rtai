@@ -2724,6 +2724,18 @@
       "sim": true,
       "status": "live"
     },
+    "play_watch": {
+      "added": "2026-12-14",
+      "area": "tools",
+      "decision": "2026-12-14 DECISION n40 tooling play-watch",
+      "flag": "--play-watch",
+      "kind": "capture",
+      "lane": "n40-tooling",
+      "note": "n40 tooling: --play-watch=<abs json> writes the play-pass episodes (dev/play_watch: a foe idle in reach, a foe still out of reach or at a wall, 10 s of nothing) in the arena, gauntlet and survival",
+      "retire": "keep: the play-pass reads it (tools/night/play_pass.mjs)",
+      "sim": false,
+      "status": "live"
+    },
     "prologue_splits": {
       "added": "2026-12-01",
       "area": "01",

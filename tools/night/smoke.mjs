@@ -2,10 +2,11 @@
 // The umbrella smoke: every game mode of the play page (tools/play/modes.json: the menu, the prologue,
 // quest 1, the gauntlet, the arena once per boss, survival, the range, the city, the test menu) and the main dev
 // entries (tools/night/smoke.json), each launched for a short fixed number of frames with a bot where the mode
-// has one, once per arm: the night off (`--n39=off`), on (`--n39=on`) and on with `--stance=on`. One Godot at a
+// has one, once per arm: the night off (smoke.json `night`: `--n40=off` beside the shipped `--n39=on`), on (`--n40=on`)
+// and on with `--stance=on`. One Godot at a
 // time, through the one launcher (governor, run ledger, tree-kill timeout).
 //   node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance]
-//     [--frames=<n>] [--windowed|--both|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
+//     [--frames=<n>] [--windowed|--both|--quick|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]
 // What a run is judged on: a crash (a crash handler line or an NTSTATUS exit), a timeout, SCRIPT ERROR / Parse
 // Error / Compile Error lines (warnings are errors in this project, so a warning in a script is a parse error),
 // a flag the game refuses, a non-zero exit, every ERROR / WARNING line the `off` arm of the same case does not
@@ -16,6 +17,8 @@
 // inside _ready, so it proves the sim, the tables and every script that loads; it does NOT run drawing code.
 // --windowed runs the same lines in a window on the second screen (`--position 0,1440`): the draw code runs and
 // the frame times include the render.
+// --quick is the close's pass (night close --smoke=quick, its default, about 20 minutes): the headless pass on the
+// off and on arms only, a windowed pass of the four cases of smoke.json `quick`, then each boss 40 s, the night on.
 // --both is the whole check in one command and on ONE tree: the headless pass, then the windowed pass (the arms
 // and frames of smoke.json `windowed`), one report with both, a last line that sums them.
 // --soak is the long look the short passes cannot take: the fights a person will actually play (the gauntlet,
@@ -46,14 +49,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve as resolveEntry } from '../dev/entries.mjs';
 import { describe, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
 import { ROOT } from '../lib/repo.mjs';
+import { screenState } from '../lib/screen_state.mjs';
 import { copyRuntime, donorsOf, ensureSnapshot } from '../lib/snapshot.mjs';
 import { eachValues } from '../play/play.mjs';
 import { defaultOrder, dirtyLanes, git as nightGit, intBranch, nightTrees, parseFlags } from './lib.mjs';
 import { nodeIn, rehearseLane } from './rehearse.mjs';
-import { adoptNewErrors, compare, frameCost, hitchSummary, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
+import { adoptNewErrors, compare, forNight, frameCost, hitchSummary, machineNote, presentLine, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
-const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
-const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', soak: 'switch', gates: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
+const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both|--quick|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
+const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', quick: 'switch', soak: 'switch', gates: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
 const here = (name) => fileURLToPath(new URL(name, import.meta.url));
 const SCREEN = ['--position', '0,1440'];
 
@@ -124,9 +128,10 @@ export async function main(argv, deps = {}) {
   const { flags, error } = parseFlags(argv, SPEC, 'smoke');
   if (error || [flags.tree, flags.rev, flags.night].filter(Boolean).length > 1) { err(`${error ?? 'smoke: one of --tree, --rev, --night'}\n${USAGE}`); return 2; }
   if (flags.again) return again(flags, deps);
+  if (flags.quick && (flags.both || flags.windowed)) { err(`smoke: --quick is its own headless + windowed pair (smoke.json quick)\n${USAGE}`); return 2; }
   if (flags.windowed && (flags.both || flags.soak)) { err(`smoke: --windowed is one pass; --both and --soak bring their own (and go together: --both --soak is all three)\n${USAGE}`); return 2; }
   if (flags.gates && !flags.night) { err(`smoke: --gates runs the merge's gates on the merged lanes: it needs --night=<name>\n${USAGE}`); return 2; }
-  const go = flags.both && !flags.list ? both : run;
+  const go = (flags.both || flags.quick) && !flags.list ? both : run;
   if (!flags.night || flags.list) return go(flags, deps, {});
   const m = merged({ night: flags.night, root });
   if (m.error) { err(`smoke: --night=${flags.night}: ${m.error}\n${USAGE}`); return 2; }
@@ -164,18 +169,24 @@ function gates(flags, { out = console.log, err = console.error, node = nodeIn },
 /** --both: the headless pass, then the windowed one, on the same tree; one report, one last line for the two. */
 async function both(flags, deps, given) {
   const { out = console.log, root = ROOT, now = () => new Date() } = deps;
-  const cfg = JSON.parse(readFileSync(here('./smoke.json'), 'utf8'));
+  const cfg = forNight(JSON.parse(readFileSync(here('./smoke.json'), 'utf8')), flags.night);
   const base = resolvePath(flags.out ?? join(root, 'build', 'night', 'smoke', stamp(now())));
   const lines = [];
   const say = { ...deps, out: (l) => { lines.push(l); out(l); } };
-  const a = await run({ ...flags, both: false, soak: false, out: join(base, 'headless') }, say, given);
+  // --quick: the close's pair (smoke.json quick): the headless pass on fewer arms, a short windowed pass on a few cases.
+  const q = flags.quick ? cfg.quick : null;
+  const w = q?.windowed ?? cfg.windowed;
+  const a = await run({ ...flags, both: false, soak: false, quick: false, arms: flags.arms ?? q?.arms.join(','), out: join(base, 'headless') }, say, given);
   if (a === 2) return 2;
-  const b = await run({ ...flags, both: false, soak: false, windowed: true, arms: flags.arms ?? cfg.windowed.arms.join(','), frames: String(cfg.windowed.frames), out: join(base, 'windowed'), append: Boolean(flags.report) }, say, given);
+  const b = await run({ ...flags, both: false, soak: false, quick: false, windowed: true, arms: flags.arms ?? w.arms.join(','), only: flags.only ?? w.only?.join(','), frames: String(w.frames), out: join(base, 'windowed'), append: Boolean(flags.report) }, say, given);
+  // --quick: the bosses a little longer (smoke.json quick.bosses), the night on: n40's play-pass found a lane's
+  // crash 17-80 s into four boss fights that a 10 s run never reaches.
+  const lb = q?.bosses && !flags.only ? await run({ ...flags, both: false, soak: false, quick: false, windowed: true, arms: q.bosses.arms.join(','), only: q.bosses.only.join(','), frames: String(q.bosses.frames), out: join(base, 'bosses'), append: Boolean(flags.report) }, say, given) : null;
   // --both --soak: the long pass last, on the same tree.
   const c = flags.soak ? await run({ ...flags, both: false, out: join(base, 'soak'), append: Boolean(flags.report) }, say, given) : null;
   const word = (code) => (code === 0 ? 'PASS' : 'FAIL');
-  const worst = Math.max(a, b, c ?? 0);
-  out(`smoke: ${word(worst)}: ${c === null ? 'both' : 'all three'} passes: headless ${word(a)}, windowed ${word(b)}${c === null ? '' : `, soak ${word(c)}`}${worst ? `; ${lines.filter((l) => /^smoke: FAIL/.test(l)).map((l) => l.replace(/^smoke: FAIL: /, '')).join(' | ')}` : ''}`);
+  const worst = Math.max(a, b, lb ?? 0, c ?? 0);
+  out(`smoke: ${word(worst)}: ${c === null ? (q ? 'quick, both' : 'both') : 'all three'} passes: headless ${word(a)}, windowed ${word(b)}${lb === null ? '' : `, bosses ${word(lb)}`}${c === null ? '' : `, soak ${word(c)}`}${worst ? `; ${lines.filter((l) => /^smoke: FAIL/.test(l)).map((l) => l.replace(/^smoke: FAIL: /, '')).join(' | ')}` : ''}`);
   return worst;
 }
 
@@ -184,18 +195,22 @@ function again(flags, { out = console.log, err = console.error }) {
   const dir = resolvePath(flags.again);
   let saved;
   try { saved = JSON.parse(readFileSync(join(dir, 'smoke.json'), 'utf8')); } catch (e) { err(`smoke: --again: no readable smoke.json in ${dir} (${e.message.split('\n')[0]})`); return 2; }
-  const cfg = JSON.parse(readFileSync(here('./smoke.json'), 'utf8'));
+  const cfg = forNight(JSON.parse(readFileSync(here('./smoke.json'), 'utf8')), flags.night);
   const results = saved.results.map((r) => {
     const file = join(dir, `${r.key.replace(/[:@+]/g, '_')}.hitches.jsonl`);
-    return { ...r, hitches: hitchSummary(existsSync(file) ? readFileSync(file, 'utf8') : null, cfg.warmup_frames) };
+    const log = join(dir, `${r.key.replace(/[:@+]/g, '_')}.log`);
+    // the lines again too, from the log under its two header lines: a changed rule judges them anew
+    const j = existsSync(log) ? judge({ status: r.status, out: readFileSync(log, 'utf8').split('\n').slice(2).join('\n'), timedOut: r.state === 'TIMEOUT', stopped: null }) : {};
+    return { ...r, errors: j.errors ?? r.errors, errorAt: j.errorAt ?? r.errorAt, warnings: j.warnings ?? r.warnings, machine: j.machine ?? r.machine, hitches: hitchSummary(existsSync(file) ? readFileSync(file, 'utf8') : null, cfg.warmup_frames) };
   });
-  return finish({ flags, cfg, results, head: saved.head, outDir: dir, covers: saved.covers ?? [], out, err, blameTree: saved.head.tree });
+  const covers = [...(saved.covers ?? []).filter((c) => !/^the machine: /.test(c)), ...[machineNote(results)].filter(Boolean)];
+  return finish({ flags, cfg, results, head: saved.head, outDir: dir, covers, out, err, blameTree: saved.head.tree });
 }
 
 /** Compares the arms, names the owners, writes smoke.json and the report, prints the verdict: the exit code. */
 function finish({ flags, cfg, results, head, outDir, covers, out, err, blameTree }) {
   const owners = new Map();
-  const owner = (at) => { if (!owners.has(at)) owners.set(at, ownerOf(at, { owners: cfg.owners, blame: (file, line) => blameSubject(blameTree, file, line) })); return owners.get(at); };
+  const owner = (at) => { if (!owners.has(at)) owners.set(at, ownerOf(at, { owners: cfg.owners, night: cfg.night, blame: (file, line) => blameSubject(blameTree, file, line) })); return owners.get(at); };
   // A line with a known place whose last commit is not the night's is the base's, also where no `off` arm ran.
   const isBase = (at) => Boolean(at) && owner(at).older === true;
   const diff = compare(results, { hitchMs: cfg.hitch_ms, isBase });
@@ -216,8 +231,8 @@ function finish({ flags, cfg, results, head, outDir, covers, out, err, blameTree
   return v.ok ? 0 : 1;
 }
 
-async function run(flags, { out = console.log, err = console.error, runner = runGodot, now = () => new Date(), root = ROOT, snapshot = ensureSnapshot }, given) {
-  const cfg = JSON.parse(readFileSync(here('./smoke.json'), 'utf8'));
+async function run(flags, { out = console.log, err = console.error, runner = runGodot, now = () => new Date(), root = ROOT, snapshot = ensureSnapshot, screen = screenState }, given) {
+  const cfg = forNight(JSON.parse(readFileSync(here('./smoke.json'), 'utf8')), flags.night);
   const { modes } = JSON.parse(readFileSync(here('../play/modes.json'), 'utf8'));
   let tree = resolvePath(given.tree ?? flags.tree ?? root);
   if (flags.rev && !flags.list) {
@@ -230,24 +245,31 @@ async function run(flags, { out = console.log, err = console.error, runner = run
   const frames = Number(flags.frames ?? soak?.frames ?? cfg.frames);
   const arms = flags.arms?.split(',').filter(Boolean) ?? soak?.arms ?? null;
   if (!(frames > 0) || arms?.some((a) => !cfg.arms[a])) { err(`smoke: --frames takes a count, --arms any of ${Object.keys(cfg.arms).join(',')}\n${USAGE}`); return 2; }
-  const cases = plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: flags.only?.split(',').filter(Boolean) ?? soak?.only ?? null, arms, dev: !flags['no-dev'] })
+  const planned = plan({ modes, cfg, eachValues: (each) => eachValues(tree, each), only: flags.only?.split(',').filter(Boolean) ?? soak?.only ?? null, arms, dev: !flags['no-dev'] })
     // a soak has no `off` arm of its own, and plays on: the flags that end a short run early are swapped
     .map((c) => (soak ? { ...c, based: false, flags: c.flags.map((f) => soak.swap?.[f] ?? f) } : c));
+  // a lane's scene that is not in this tree (the lane not merged, or not yet) is left out and named, not failed
+  const inTree = (c) => !c.scene.startsWith('res://') || existsSync(join(tree, 'project', c.scene.slice(6)));
+  const cases = planned.filter(inTree);
+  const absent = [...new Set(planned.filter((c) => !inTree(c)).map((c) => c.id))];
+  if (absent.length) given = { ...given, covers: [...(given.covers ?? []), `not in this tree, left out: ${absent.join(', ')}`] };
   if (!cases.length) { err(`smoke: nothing matches --only=${flags.only}; ids: ${[...new Set(plan({ modes, cfg, eachValues: (each) => eachValues(tree, each) }).map((c) => c.id))].join(', ')}`); return 2; }
   if (flags.list) { for (const c of cases) out(`${c.key.padEnd(28)} ${c.scene} -- ${c.flags.join(' ')}`); out(`smoke: ${cases.length} run(s) planned, nothing launched`); return 0; }
   const t0 = now();
+  const windowed = Boolean(flags.windowed || soak);
+  const screens = windowed ? screen() : null; // what the screens were doing: a throttled present names it
   const outDir = resolvePath(flags.out ?? join(root, 'build', 'night', 'smoke', stamp(t0)));
   mkdirSync(outDir, { recursive: true });
   const results = [];
   for (const c of cases) {
-    const r = await runCase(c, { tree, outDir, frames, timeoutMs: (soak?.timeout_s ?? cfg.timeout_s) * 1000, windowed: Boolean(flags.windowed || soak), warmup: cfg.warmup_frames, runner });
+    const r = await runCase(c, { tree, outDir, frames, timeoutMs: (soak?.timeout_s ?? cfg.timeout_s) * 1000, windowed, warmup: cfg.warmup_frames, runner });
     results.push(r);
     err(`smoke: ${String(results.length).padStart(2)}/${cases.length} ${r.key.padEnd(28)} ${r.state}${r.first ? `: ${r.first.slice(0, 110)}` : ''} (${r.seconds} s)`);
   }
   const head = { when: `${t0.toTimeString().slice(0, 5)}, ${new Date(t0.getTime() - t0.getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, tree, branch: gitOut(tree, ['rev-parse', '--abbrev-ref', 'HEAD']) ?? '?', sha: gitOut(tree, ['rev-parse', '--short', 'HEAD']) ?? '?',
     display: soak ? 'SOAK: WINDOWED, the night on, the bot playing on (no off arm: an error line is the night\'s unless its commit is older)' : flags.windowed ? 'WINDOWED (views built, draw code runs, frame times include the render)' : 'HEADLESS (World builds no views and the gauntlet steps inside _ready: the sim, the tables, every script that loads; little drawing code)',
     frames, seconds: Math.round((now() - t0) / 1000) };
-  const covers = [...(given.covers ?? []), ...(flags.windowed || soak ? [] : Object.entries(cfg.modes).filter(([, m]) => m.ends).map(([id, m]) => `${id}: ${m.ends}`))];
+  const covers = [...(given.covers ?? []), ...(windowed ? [screens.line, presentLine(results, frames, cfg.warmup_frames)] : Object.entries(cfg.modes).filter(([, m]) => m.ends).map(([id, m]) => `${id}: ${m.ends}`)), ...[machineNote(results)].filter(Boolean)];
   return finish({ flags, cfg, results, head, outDir, covers, out, err, blameTree: tree });
 }
 

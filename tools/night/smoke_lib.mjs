@@ -13,6 +13,14 @@ const EXPECTED = [/headless tick cap reached/];
 /** What every Godot exit prints in this project: not an error of a run. */
 const EXIT_NOISE = /still in use at exit|Pages in use exist at exit|were leaked at exit|was leaked\./;
 
+/** smoke.json for one night: `{night}` in an arm's flags becomes the night's name (`--{night}=on` -> `--n40=on`),
+ *  so the arms follow the night the table (or `--night`) names instead of a name written into each row. */
+export function forNight(cfg, night = cfg.night) {
+  if (!night) return cfg;
+  const arms = Object.fromEntries(Object.entries(cfg.arms).map(([k, flags]) => [k, flags.map((f) => f.replaceAll('{night}', night))]));
+  return { ...cfg, night, arms };
+}
+
 /** The runs of a smoke: one per case and arm, in the order they run (a case's arms together). */
 export function plan({ modes, cfg, eachValues = () => [], only = null, arms = null, dev = true }) {
   const out = [];
@@ -46,8 +54,11 @@ export const crashed = (res) => CRASH.test(res.out ?? '') || (!res.timedOut && !
 export function judge(res, { expectExit = [0] } = {}) {
   const script = scriptErrors(res.out);
   const unknown = unknownArgs(res.out);
-  const errors = pick(res.out, ENGINE_ERROR).filter((l) => !/SCRIPT ERROR/.test(l));
-  const warnings = pick(res.out, WARNING);
+  const all = pick(res.out, ENGINE_ERROR).filter((l) => !/SCRIPT ERROR/.test(l));
+  const allWarnings = pick(res.out, WARNING);
+  const machine = [...all, ...allWarnings].filter((l) => machineLine(res.out, l));
+  const errors = all.filter((l) => !machine.includes(l));
+  const warnings = allWarnings.filter((l) => !machine.includes(l));
   const capped = EXPECTED.some((e) => e.test(res.out ?? ''));
   let state = 'ok';
   if (crashed(res)) state = 'CRASH';
@@ -58,7 +69,23 @@ export function judge(res, { expectExit = [0] } = {}) {
   const firstLine = script[0]?.text ?? (state === 'ok' ? null : errors[0] ?? (unknown[0] ? `unknown arg ${unknown[0]}` : null));
   const at = script[0]?.at ?? LOCATION.exec(errorBlock(res.out, firstLine))?.[0] ?? null;
   const errorAt = Object.fromEntries(errors.map((l) => [l, LOCATION.exec(errorBlock(res.out, l))?.[0] ?? null]));
-  return { state, first: firstLine, at, scriptErrors: script.length, errors, errorAt, warnings, unknown, capped };
+  return { state, first: firstLine, at, scriptErrors: script.length, errors, errorAt, warnings, unknown, capped, machine };
+}
+
+/** Engine lines about the machine, not the build: no audio output device (n40 soak, 00:54: WASAPI could not open
+ *  the output while the screens slept, 12 runs of 12, and the game ran on the dummy driver). Told by the `at:`
+ *  line Godot prints right under the message. */
+const MACHINE_AT = /^\s*at: .*\((drivers\/wasapi\/|servers\/audio\/audio_server\.cpp)/;
+function machineLine(out, line) {
+  const lines = String(out ?? '').split(/\r?\n/);
+  const i = lines.findIndex((l) => l.trim() === line);
+  return i >= 0 && MACHINE_AT.test(lines[i + 1] ?? '');
+}
+
+/** One line for a pass: the runs where the machine had no audio output (the game used the dummy driver). */
+export function machineNote(results) {
+  const hit = results.filter((r) => r.machine?.length);
+  return hit.length ? `the machine: no audio output device in ${hit.length} of ${results.length} run(s) (WASAPI could not open it; the game ran on the dummy driver): not the build's, not counted` : null;
 }
 
 /** The line and the four under it (Godot prints `at: fn (res://x.gd:12)` below the message). */
@@ -87,6 +114,16 @@ export function hitchSummary(text, warmup = 120) {
   const own = late.filter((r) => !NOT_OURS.includes(r.cause));
   const top = [...own].sort((a, b) => b.wall_ms - a.wall_ms)[0];
   return { count: recs.length, settled: own.length, foreign: late.length - own.length, worst: top ? { ms: top.wall_ms, frame: top.frame, tick: top.tick, cause: top.cause ?? '?' } : null };
+}
+
+/** One line on presentation for a windowed pass: the runs where at least one settled frame in ten waited on the
+ *  compositor (`present` / `outside`), which makes every wall time of the pass the display's, not the game's
+ *  (n39 round 4: 900 frames took 90 s instead of 15). */
+export function presentLine(results, frames, warmup = 120) {
+  const span = Math.max(1, frames - warmup);
+  const hit = results.filter((r) => r.hitches && r.hitches.foreign >= span / 10);
+  if (!hit.length) return `presentation: not throttled (no run had one settled frame in ten waiting on the compositor)`;
+  return `presentation THROTTLED in ${hit.length} of ${results.length} run(s): ${hit.slice(0, 6).map((r) => `${r.key} ${Math.round((100 * r.hitches.foreign) / span)} %`).join(', ')} of the settled frames waited on the compositor; wall times are the display's, not the game's`;
 }
 
 const pct = (sorted, q) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : 0);
@@ -127,7 +164,9 @@ export function compare(results, { hitchMs = 50, isBase = () => false } = {}) {
     // night (its last commit is not the night's). A run merely narrowed to leave `off` out (--arms=on) cannot
     // be judged this way and claims nothing.
     const alone = r.arm !== 'off' && r.based === false;
-    const fresh = (mine, theirs) => (off ? mine.filter((l) => !seen(theirs).has(norm(l)))
+    // exit noise is never new: a leak report at exit is no error of a run (n40: the quick smoke on the merged lanes
+    // failed 5 runs on "158 resources still in use at exit" that the off arm happened not to print)
+    const fresh = (mine, theirs) => (off ? mine.filter((l) => !EXIT_NOISE.test(l) && !seen(theirs).has(norm(l)))
       : alone ? mine.filter((l) => !EXIT_NOISE.test(l) && !isBase(r.errorAt?.[l] ?? null)) : []);
     const newErrors = fresh(r.errors ?? [], off?.errors);
     const newWarnings = fresh(r.warnings ?? [], off?.warnings);

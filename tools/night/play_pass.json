@@ -1,0 +1,61 @@
+{
+  "foe_lanes": [
+    [
+      "^boss:",
+      "duel"
+    ],
+    [
+      "pounc|lobb|snapp|winch",
+      "foes"
+    ],
+    [
+      "cop|swat|police|mulroney|riot",
+      "squad"
+    ],
+    [
+      ".",
+      "squad"
+    ]
+  ],
+  "frames": 5400,
+  "mode_lanes": [
+    [
+      "^arena:",
+      "duel"
+    ],
+    [
+      "^arena-",
+      "squad"
+    ],
+    [
+      "^foes-",
+      "foes"
+    ],
+    [
+      "^souls-",
+      "souls"
+    ],
+    [
+      "^impact-",
+      "impact"
+    ],
+    [
+      "^cars-|^city_drive",
+      "vehicles"
+    ],
+    [
+      "^roam",
+      "roam"
+    ],
+    [
+      "^quest1",
+      "roam"
+    ],
+    [
+      "^(gauntlet|survival)",
+      "squad"
+    ]
+  ],
+  "note": "tools/night/play_pass.mjs: which lane a play-pass anomaly is sent to. foe_lanes: a foe kind (PlayWatch: the fighter's archetype, `boss:<id>` for a boss) to the lane that owns its behaviour, first match wins; mode_lanes: a case id to the lane that owns what happens in it (quiet stretches, frame spikes). The four n39 street kinds are the foes lane's; every other street kind and the police are squad's (group tactics, existing brains). frames: the default length of a run (90 s at 60 fps, the soak's).",
+  "schema": "gtai.night-play-pass/1"
+}

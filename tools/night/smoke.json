@@ -1,17 +1,18 @@
 {
   "arms": {
     "off": [
-      "--n39=off"
+      "--n39=on",
+      "--{night}=off"
     ],
     "on": [
-      "--n39=on"
+      "--{night}=on"
     ],
     "on+rain": [
-      "--n39=on",
+      "--{night}=on",
       "--sky-n39=rain"
     ],
     "on+stance": [
-      "--n39=on",
+      "--{night}=on",
       "--stance=on"
     ]
   },
@@ -107,6 +108,32 @@
       ],
       "id": "cars-reel",
       "title": "the vehicles lane's drive reel: the handbrake corner"
+    },
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/n40_roam/roam_probe.tscn",
+      "flags": [
+        "--roam-take=pin"
+      ],
+      "id": "roam-pin",
+      "lane": "n40-roam",
+      "title": "the roam lane's free-roam fight on foot after the pin (n40)"
+    },
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/n40_roam/roam_probe.tscn",
+      "flags": [
+        "--roam-take=chase"
+      ],
+      "id": "roam-chase",
+      "lane": "n40-roam",
+      "title": "the roam lane's foot chase that becomes a fight (n40)"
     }
   ],
   "frames": 600,
@@ -205,31 +232,32 @@
       "bot": []
     }
   },
-  "note": "The cases of tools/night/smoke.mjs. The modes come from tools/play/modes.json (the play page); this table adds only what a smoke needs: the flags that put a bot on a mode, the arms a case runs under (named per mode; on+rain is the sky the umbrella does not turn on), and the main dev entries. owners: path patterns to the n39 lane that owns a file (briefs/common.md), used when git blame does not name a lane. windowed: the arms and the frames of the second pass of --both (the draw code; on+stance changes no drawing a headless run does not already load). soak: the long windowed pass of --soak (90 s a run with the night on: a boss's second phase, the third wave), the cases it takes and the flags it swaps.",
+  "night": "n40",
+  "note": "The cases of tools/night/smoke.mjs. The modes come from tools/play/modes.json (the play page); this table adds only what a smoke needs: the flags that put a bot on a mode, the arms a case runs under (named per mode; on+rain is the sky the umbrella does not turn on), and the main dev entries. night: the night the arms name (`{night}` in an arm becomes it; `--night=<name>` overrides); the off arm is the shipped play line before the night (`--n39=on`), so off against on is the night's own work. owners: path patterns to the night's lane that owns a file (briefs/common.md), used when git blame does not name a lane. windowed: the arms and the frames of the second pass of --both (the draw code; on+stance changes no drawing a headless run does not already load). soak: the long windowed pass of --soak (90 s a run with the night on: a boss's second phase, the third wave), the cases it takes and the flags it swaps; its limit is 1200 s a run because a throttled display made 90 s of game take 8 minutes in n39 round 4 (a run that is still playing is not hung). quick: the close's smoke (`--quick`, about 20 minutes): the headless pass on the off and on arms only (the stance book is on under the umbrella since n39, so on+stance repeats on), then a short windowed pass of four cases, then each boss for 40 s with the night on (quick.bosses: the play-pass found a lane's crash 17-80 s into four boss fights). A dev row with `lane` is a tonight's lane's scene: it is in a tree only once that lane is merged, and is left out (and named) where it is not.",
   "owners": [
     [
-      "^project/features/bosses/.*(art|draw|view|pose|sheet|dressing)",
+      "^project/features/bosses/.*(art|draw|view|pose|sheet|dressing)|boss_dressing",
       "bossart"
     ],
     [
-      "^project/(features/bosses|dev/bosses|dev/duel)/|^project/data/tables/boss",
-      "unify"
+      "^project/(features/bosses|dev/bosses|dev/duel)/|^project/data/tables/boss|^tools/bosses/",
+      "duel"
     ],
     [
       "^project/dev/boss_poses/",
       "bossart"
     ],
     [
-      "^project/(dev/n39_foes|features/foes)/",
+      "^project/(features/roam_fight|dev/n40_roam)/",
+      "roam"
+    ],
+    [
+      "^project/(dev/n39_foes|dev/n40_foes|features/foes)/",
       "foes"
     ],
     [
-      "^project/(features/combat/squad|features/combat/ai|features/police|dev/n39_squad)/|guard_",
+      "^project/(features/combat/squad|features/combat/ai|features/police|dev/n39_squad|dev/n40_squad)/|guard_",
       "squad"
-    ],
-    [
-      "^project/(features/player|features/combat/moves)/|rivet_",
-      "rivet"
     ],
     [
       "^project/(core/render|features/city|features/view_pitch)/",
@@ -240,8 +268,8 @@
       "impact"
     ],
     [
-      "^project/(features/souls|dev/n39_ghosts)/|ghost_",
-      "ghosts"
+      "^project/(features/souls|dev/n39_ghosts)/|ghost_|powers\\.json|overclock\\.json",
+      "souls"
     ],
     [
       "^project/(features/vehicles|dev/n39_vehicles)/|vehicle_",
@@ -252,6 +280,34 @@
       "tooling"
     ]
   ],
+  "quick": {
+    "arms": [
+      "off",
+      "on"
+    ],
+    "bosses": {
+      "arms": [
+        "on"
+      ],
+      "frames": 2400,
+      "only": [
+        "arena"
+      ]
+    },
+    "windowed": {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "frames": 600,
+      "only": [
+        "gauntlet",
+        "arena:king",
+        "quest1",
+        "city_drive"
+      ]
+    }
+  },
   "schema": "gtai.night-smoke/1",
   "soak": {
     "arms": [
@@ -266,13 +322,15 @@
       "city_drive",
       "foes-lab",
       "souls-take",
-      "impact-street"
+      "impact-street",
+      "roam-pin",
+      "roam-chase"
     ],
     "swap": {
       "--waves=1": "--waves=5",
       "--waves=2": "--waves=5"
     },
-    "timeout_s": 480
+    "timeout_s": 1200
   },
   "timeout_s": 240,
   "warmup_frames": 120,
