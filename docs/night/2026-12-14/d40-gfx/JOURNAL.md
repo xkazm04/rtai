@@ -148,3 +148,15 @@
   released): GPU 0.36 vs 0.27 ms look on/off, p50 3.74 vs 3.43 (WASH), draws equal. (city_bench drew
   no dusk lights in my still: the bench may not apply the sky, so this is the look by day.)
 - Take: `gtai-masters/d40/gfx/king_arena_look.mp4`, the King duel's first 14 s with the look.
+
+### 11:20-11:30 one more King pair set on a quieter machine (governor cpu 13 %, no foreign Godot)
+- `build/d40gfx/king7` (default = look vs `--look-n39=off`, 3 pairs, the new bench lock): p99 look
+  10.38 / 17.53 / 18.79 vs off 12.56 / 12.19 / 14.96; draws 557-564 vs 637-645; render CPU 0.86 vs 0.44.
+- The look runs that lost had their whole frame slower in the ease window (process 11.2-11.7 ms vs 6.2
+  in the look run that won, the same code), so I read the machine, not the look; the off runs swing the
+  same way in `king5` (process 10.8 in off r1). Over all 8 look/off pairs since the batch (king4, 5, 7):
+  p99 differences -10.4, -6.7, -2.2, +0.7, +0.9, +2.5, +3.8, +5.3 ms: median +0.8, mean -0.8. Inside
+  the noise and inside the 1 ms bar by the median: the look stays on in the arena.
+- Smoke (`tools/night/smoke.mjs --only=gauntlet,arena:*,survival --arms=off,on --no-dev`, headless):
+  14 runs ok; the one error line (`part_library.gd:34`, a null texture under the dummy renderer in
+  `arena:king@on`) is printed by the base too.

@@ -51,10 +51,15 @@ King duel (`tools/perf/ab.mjs --scenes=king`: seed 2, the boss bot, combined vie
   8.4 / 8.2 (off). Outside the ease p99 22.0 vs 23.2: equal.
 - After the stroke keep (`king2`, 3 pairs): ease-window flush 6.0 / 12.7 / 8.9 (look) vs 6.8 / 8.7 / 7.0 (off).
 - After the batch (`king4` 2 pairs + `king5` 3 pairs): p99 look 12.94 / 12.97 / 16.53 / 13.15 / 13.55 vs off
-  23.37 (busy) / 12.30 / 14.08 / 19.83 / 12.61. **Median pair difference +0.67 ms** (the 1 ms bar). Draws
+  23.37 (busy) / 12.30 / 14.08 / 19.83 / 12.61: median pair difference +0.67 ms (the 1 ms bar). Draws
   **563 (look) vs 640 (off)** (main's look: 719). Render CPU 0.83-0.91 vs 0.57-0.81 ms.
 - Final default (`king6`, the arena's default = look, vs `--look-n39=off`, 2 pairs, busy): p99 16.2 / 25.1
   (a run whose p50 rose to 16.7 with the machine) vs 19.5 / 15.1; draws 556-560 vs 640.
+- Quieter machine (`king7`, governor cpu 13 %, no other Godot, 3 pairs): p99 10.38 / 17.53 / 18.79 (look) vs
+  12.56 / 12.19 / 14.96 (off); the two look runs that lost were slower everywhere (script `process` 11.2-11.7
+  vs 6.2 ms in the look run that won, the same code). **All 8 pairs since the batch: p99 look - off = -10.4,
+  -6.7, -2.2, +0.7, +0.9, +2.5, +3.8, +5.3 ms; median +0.8, mean -0.8.** Noise is about +-5 ms a pair on
+  this machine; nothing look-shaped is left in the worst frames.
 - Kronk (1 run a side): p99 9.27 (look) vs 10.50; draws 393 vs 473. Torque (3 a side): p99 10.85 / 8.57 /
   7.60 vs 6.77 / 6.89 / 11.78; draws 357 vs 437; render CPU 0.70 vs 0.28-0.47 ms.
 - What the look still costs in an arena: about 0.1 ms render CPU for the wear pass and 0.1 ms for the contact
