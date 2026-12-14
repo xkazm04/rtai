@@ -27,3 +27,15 @@ func test_the_speed_lines_grow_as_the_car_gathers_speed() -> void:
 	assert_eq(DentFlingView.line_m(0.0), 0.0, "nothing on the press tick")
 	assert_lt(DentFlingView.line_m(0.2), DentFlingView.line_m(0.4))
 	assert_eq(DentFlingView.line_m(1.0), DentFlingView.LINE_M, "the longest on landing")
+
+
+func test_the_car_swings_to_lie_along_the_throw_without_a_snap() -> void:
+	var up: Vector2 = Vector2(0.0, -1.0)
+	var start: Vector2 = DentCarFling.heading(Vector2.RIGHT, up, 0.0)
+	assert_almost_eq(start.angle_to(Vector2.RIGHT), 0.0, 0.001, "parked heading on the press")
+	var mid: Vector2 = DentCarFling.heading(Vector2.RIGHT, up, 0.25)
+	assert_almost_eq(absf(mid.angle_to(up)), PI / 4.0, 0.001, "half way round at a quarter")
+	var late: Vector2 = DentCarFling.heading(Vector2.RIGHT, up, 0.6)
+	assert_almost_eq(late.angle_to(up), 0.0, 0.001, "along the throw from half way")
+	var back: Vector2 = DentCarFling.heading(Vector2.RIGHT, Vector2.LEFT, 1.0)
+	assert_almost_eq(back.angle_to(Vector2.RIGHT), 0.0, 0.001, "thrown backwards: tail first")

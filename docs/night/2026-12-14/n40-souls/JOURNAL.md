@@ -169,3 +169,15 @@ Committed `5cae9294c` (01:33).
   before 3 answers, 1 kill (two hit nobody); after 2 answers, 6 kills (4 and 2: each landed on
   a knot of shooters). Ohm's one answer on seed 5 is the same both ways. Scenarios `--changed`,
   flags off, after the answer change: 71 passed, no digest moved.
+
+## Cycle 7 (02:40-): smoke under the umbrella, and the car's heading
+
+- Smoke, headless, `--n40=on`: `arena --bot=ghosts --ghost=dent --arena=city` (quest 1's ghost
+  cars; 120 s, the runner's timeout as always for the arena), `survival` and `prologue`
+  (3000 frames each): SCRIPT ERROR 0 in all three.
+- On the press the thrown car snapped its heading to the throw in one tick (c2's sheet: a 70
+  degree turn between two frames). `DentCarFling.heading`: it now swings from its curb heading
+  to lie along the throw over the first half of the flight, whichever end is nearer (a car
+  thrown backwards flies tail first instead of spinning round). Unit (`test_souls_n40_curb`,
+  `test_souls_n40_fling`): 13 passed. Filmed (Dent alone, seed 3, the first press): the sedan
+  eases off the curb and turns into the throw; no snap.

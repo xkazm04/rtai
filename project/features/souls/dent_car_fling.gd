@@ -19,6 +19,8 @@ var tuning: SoulsN40 = SoulsN40.shipped()
 ## The car in the air (null = none), where it left the curb, where it lands and when.
 var car: VehicleBody = null
 var from: Vector2 = Vector2.ZERO
+## The car's heading at the curb: it swings from this to the throw over the first half.
+var head0: Vector2 = Vector2.RIGHT
 var to: Vector2 = Vector2.ZERO
 var start_tick: int = -1
 var land_tick: int = -1
@@ -73,6 +75,7 @@ func begin(ghost: GhostDeploy, ticks: int) -> bool:
 		return false
 	from = car.pos
 	to = ghost.spot
+	head0 = car.head
 	@warning_ignore("return_value_discarded")
 	DentCurbGap.on_stage(stage, from)  # its cover box leaves the curb with it
 	start_tick = stage.tick
@@ -84,15 +87,23 @@ func begin(ghost: GhostDeploy, ticks: int) -> bool:
 
 
 ## Each tick of the wind-up: the car's place on its throw (k squared: it leaves slowly and
-## lands fast), nose along the throw, no speed of its own for the cars' physics to carry on.
+## lands fast), swinging to lie along the throw, no speed for the cars' physics to carry on.
 func step(tick: int) -> void:
 	if car == null:
 		return
 	var k: float = progress(tick, start_tick, land_tick)
 	car.pos = from.lerp(to, k * k)
 	if from != to:
-		car.head = from.direction_to(to)
+		car.head = heading(head0, from.direction_to(to), k)
 	car.vel = Vector2.ZERO
+
+
+## The flying car's heading at throw progress k: it swings from its curb heading `parked` to
+## lie along the throw `dir` over the first half, whichever end is nearer (nose or tail first).
+static func heading(parked: Vector2, dir: Vector2, k: float) -> Vector2:
+	var along: Vector2 = dir if parked.dot(dir) >= 0.0 else -dir
+	var swing: float = clampf(k * 2.0, 0.0, 1.0)
+	return Vector2.from_angle(lerp_angle(parked.angle(), along.angle(), swing))
 
 
 ## 0 on the press tick, 1 on the landing tick.
