@@ -35,6 +35,7 @@ by hand: every read below is from filmed bot duels (humanduel, human, duel, pres
   - what Rivet's defence did reads apart: a parry's reel stumbles back, a perfect parry throws him onto his
     heels (soles up) for 14 ticks, the counter-strike folds one knee, a broken stance kneels on both, a glance
     off his brace crouches him behind his thigh plates;
+  - the lurch gathers in a low crouch and lands on spread feet;
   - a planted pose yields to the walk above 0.6 m/s, so his feet never skate.
 - **Kronk's delayed slam** rears up, plants and squats over the drop like the slam it delays; before, his plain
   trunk on walking legs for its whole 1.6 s tell.
@@ -56,6 +57,7 @@ by hand: every read below is from filmed bot duels (humanduel, human, duel, pres
 - 7e3160746 the flag's note.
 - ae39a6eda Torque's tell and blow drawn over a Rivet in front of him (`TorqueTellFront`).
 - 84e0c6100 braced King: the car and cape go iron with the riders.
+- the lurch's crouch and landing on the existing poses (cycle 14).
 - 508f2b190 and the close commit: journal, report.
 
 Tried and reverted:
@@ -142,5 +144,5 @@ of hits into a boss until the shield badge comes up: he goes iron and flashes at
 4. Nobody has played the brace or the leg reads by hand.
 
 What I would do next: play the five duels by hand under `--n40=on` with a stream and a parry each; if the iron
-reads well, give the brace a body sound (a dull clank on each glance) with the impact lane; a third leg set for
-Kronk's lurch take-off and landing (the bound still splits the walk's widest frame).
+reads well, give the brace a body sound (a dull clank on each glance) with the impact lane; an airborne
+leg pose for the bound itself (it still uses the walk's widest frame in the air).

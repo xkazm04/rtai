@@ -7,7 +7,7 @@ extends RefCounted
 ##   pull or the stomp's drop, he strikes with them, or a hit glanced off his brace.
 ## - LIFT: the stomp's tell, one stamp foot raised under the hip.
 ## - LUNGE: the jab and the hurl's strike, one leg far forward. (The sweep and the backhand
-##   are swung from WIDE feet; their tells walk.)
+##   are swung from WIDE feet; their tells walk. The lurch gathers in a CROUCH and lands WIDE.)
 ## What Rivet's defence does to him, each its own (the second set, cycle 5):
 ## - STUMBLE: a parry turned his blow and he reels back (KronkPress.reel), off balance;
 ## - HEELS: a perfect parry threw him back, both feet skidding up on their heels;
@@ -51,7 +51,8 @@ static func of(f: BossFight, stance: BossStance, moving_mps: float = 0.0) -> Str
 	var hurt: StringName = _hurt(f, stance)
 	if hurt != &"":
 		return hurt  # thrown, he slides: these poses go with the slide
-	var pose: StringName = _blow(f)
+	var pose: StringName = _bound(f)
+	pose = _blow(f) if pose == &"" else pose
 	if pose == &"" and BossHurt.guarding(f):
 		pose = CROUCH
 	var lunging: bool = pose == LUNGE and f.state == BossFight.State.ACTIVE
@@ -69,6 +70,16 @@ static func _hurt(f: BossFight, stance: BossStance) -> StringName:
 	if f.state == BossFight.State.DOWN:
 		return KNEEL
 	return STUMBLE if KronkTrunk.is_broken(f, stance) else &""
+
+
+## The lurch: he gathers himself low (CROUCH) before the bound and lands on spread feet (WIDE).
+static func _bound(f: BossFight) -> StringName:
+	var m: KronkMoves = f.moves as KronkMoves
+	if m == null:
+		return &""
+	if m.stride.lurch == KronkStride.Lurch.CROUCH:
+		return CROUCH
+	return WIDE if m.stride.lurch == KronkStride.Lurch.LAND else &""
 
 
 static func _blow(f: BossFight) -> StringName:

@@ -111,3 +111,18 @@ func test_the_lock_stamps_both_feet_once() -> void:
 	off.steps = KronkSteps.new()
 	off._plant(f, f.now())
 	assert_eq(off.steps.count(), 0, "flag off: no stamp")
+
+
+func test_the_lurch_gathers_low_and_lands_spread() -> void:
+	BossArtN40.forced = 1
+	var f: BossFight = _fight()
+	var m: KronkMoves = KronkMoves.new()
+	f.moves = m
+	f.attack = null
+	f.state = BossFight.State.IDLE
+	m.stride.lurch = KronkStride.Lurch.CROUCH
+	assert_eq(KronkLegPose.of(f, null), KronkLegPose.CROUCH, "he gathers himself")
+	m.stride.lurch = KronkStride.Lurch.LAND
+	assert_eq(KronkLegPose.of(f, null), KronkLegPose.WIDE, "and lands on spread feet")
+	m.stride.lurch = KronkStride.Lurch.NONE
+	assert_eq(KronkLegPose.of(f, null), &"")

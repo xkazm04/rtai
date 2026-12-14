@@ -178,3 +178,11 @@ ticks where unify's brace is up pulled out as stills.
   strike vs wind-up for the pull 0.492 -> 0.413 (its tell and strike are both planted now: a cost the trunk's
   own poses still carry). No pair under 0.25 before or after; `floors.json` (Kronk 0.33) holds.
 - `final_brace_on_all_five_flag_off_LEFT_on_RIGHT.png` (masters): the five bodies at a braced tick, off | on.
+
+## Cycle 14 (04:30-04:45): the lurch gathers and lands on his own legs
+
+- The bound used the walk's widest frame for the air but nothing for the gather or the landing. With the poses
+  already made, no image: `KronkLegPose._bound` shows CROUCH while `KronkStride.lurch` is CROUCH and WIDE while it
+  is LAND. Filmed against the kite bot (seed 1, the bound at 325-370 every 5 frames, off | on): before he gathers
+  on walking legs; after he squats low on bent knees for the crouch, then bounds; the landing reads as a spread
+  stance on the frames after touchdown.
