@@ -34,6 +34,8 @@ refused it); they are read from the 1 m cells now. Street rows: 18 -> 15 -> 12 (
 **Reverted:** a lift on Dent's thrown car (the souls lane's ask): the card drawn up to 1.4 m over
 an ink shadow. On film the van leaves the kerb and lands within about 6 frames, so the lift never
 reads; not better, reverted (the throw's duration is the souls lane's value).
+A gentler right turn for the side-street cruiser (8 m out, aim 18 m on) shortened the box
+(0.48 -> 0.31 s on the ten seeds): reverted.
 
 ## See it in one command
 
@@ -143,8 +145,9 @@ Run at `137e00858` (code final; later commits are docs only):
   so more of them crash than in n40.
 - The side-street cruiser can cut the pavement corner on its way in (seed 2's wanted-3 take): the
   sidewalk is open ground to the cars: a right turn begun 10 m out aims straight at a point 12 m
-  into his lane, a line that crosses the inner corner. Next: begin at 8 m and aim about 18 m on
-  (round 1 aimed 24 m from 4 m and swung into the far kerb), measured on the same ten seeds.
+  into his lane, a line that crosses the inner corner. Tried at the end: begin at 8 m and aim 18 m
+  on; the box got shorter (0.48 -> 0.31 s, same ten seeds), reverted. Next: keep the turn and make
+  the corner's pavement count for the cruiser's line (a kerb cost in `VehiclePursuitSense`).
 - The city curb parks as baked (1.5 cars a 30 m kerb); Dent in free roam is not helped by this lane.
 - Street pace: +9 to +19 % per three seeds; the stalls at the block gate above.
 - Added cars use the card art index by count (`parked.size() % 8`), so a "sedan" row can draw as a

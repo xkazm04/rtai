@@ -206,3 +206,10 @@ show; that is the souls lane's value.
 
 Smoke (12:20, headless, `--n40=on`): game, quest1, gauntlet, survival, range, city_drive: 6 runs,
 0 failed, no SCRIPT ERROR, no frame-time outlier.
+
+## Tried and reverted (12:21-12:30): a gentler right turn for the side-street cruiser
+
+To stop it cutting the pavement corner (seed 2's wanted-3 take): begin the right turn 8 m out
+(was 10) and aim 18 m on (was 12). Same ten seeds, wanted 3: box held 0.48 -> 0.31 s (4 of 10
+either way), his hp to cruisers 41.1 -> 52.7, own losses 60.3 -> 48.1, pressure 0.34 -> 0.37;
+head-ins sent / turned in 23 / 11 -> 16 / 7. The box, the point of it, got shorter: reverted.
