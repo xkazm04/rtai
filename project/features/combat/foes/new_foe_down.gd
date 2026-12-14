@@ -13,6 +13,8 @@ const DYING: int = 2
 const WRECK: int = 3
 ## Ticks one sway of a broken body is held before it rocks to the other.
 const SWAY_TICKS: int = 34
+## The last ticks of a break: it is getting up (the card's recoil drawing), not slumped.
+const RISE_TICKS: int = 10
 
 static var _tex: Dictionary[StringName, Texture2D] = {}
 
@@ -28,3 +30,8 @@ static func texture(kind: StringName) -> Texture2D:
 ## The broken row fighter `id` shows on `tick`: it rocks between its two sways.
 static func broken_row(id: int, tick: int) -> int:
 	return BROKEN_A if ((tick + id * 13) / SWAY_TICKS) % 2 == 0 else BROKEN_B
+
+
+## True in the last RISE_TICKS of `h`'s break: it is getting up.
+static func rising(arena: CombatArena, h: Fighter) -> bool:
+	return arena.duel.stance.down_left(h.id) <= RISE_TICKS

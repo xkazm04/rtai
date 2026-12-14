@@ -113,3 +113,18 @@ stance book breaks them and when a finisher kills them.
   0.15 pitch from any other cue on its sample, and no other kind's sample is used.
 - I cannot listen on this machine. Whether they read is for the owner's ear; the take's cue
   tally shows that they fire.
+- **Found by the take's tally:** the finisher part cue never played. The lab's cue tally now
+  also lists culled cues (`<id>:<why>`): `foe_pounce_finish:cap`. The finisher's frame already
+  starts four sounds (AudioService's per-frame cap is 4: the slam, the kill, the hit, the soul's
+  ring), and a deferred call landed on the death's frame, also full. The part cue now waits 0.09 s
+  on a render timer (as the part flies out after the blow): `foe_pounce_finish: 1`.
+- Committed `n40(foes): each kind sounds its own break and its own finisher part ...`; debt:
+  accepted dev/n39_foes 895 -> 904 lines (the culled-cue tally).
+- **Getting up.** The last 10 ticks of a break show the card's recoil drawing, so a broken kind
+  goes slumped -> getting up -> standing instead of popping straight from the slump to its feet.
+- Proof (four 9 s takes with sound, perfect parry then finisher, seed 3): every new cue fired
+  once and none was culled: `foe_pounce_break 1, foe_pounce_finish 1`, `foe_winch_break 1,
+  foe_winch_finish 1`, `foe_lob_break 1, foe_lob_finish 1`, `foe_snap_break 1, foe_snap_finish 1`.
+  (`gtai-masters/n40/foes/<kind>_break_and_finish_with_sound.mp4`.)
+  Filmed (winch, parried, Rivet does not finish): slumped on one knee, then for 10 ticks the
+  recoil drawing with the hook arm flung up, then standing, then the punch wind-up.

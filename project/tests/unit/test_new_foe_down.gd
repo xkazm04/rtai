@@ -69,6 +69,11 @@ func test_a_broken_kind_is_drawn_from_its_down_card_and_rocks_between_two_sways(
 	for t: int in NewFoeDown.SWAY_TICKS * 2:
 		rows[NewFoeDown.broken_row(foe.id, t)] = true
 	assert_eq(rows.keys().size(), 2, "both sways")
+	while arena.duel.stance.down_left(foe.id) > NewFoeDown.RISE_TICKS:
+		arena.duel.stance.step()
+	card.update_fighter(foe, arena)
+	assert_eq(card.vframes, NewFoeCard.ROWS, "getting up: its card's recoil drawing")
+	assert_eq(card.frame_coords.y, NewFoeCard.ROW_HIT)
 	arena.duel.stance.restore(foe.id)
 	card.update_fighter(foe, arena)
 	assert_eq(card.vframes, NewFoeCard.ROWS, "standing again: its card again")
