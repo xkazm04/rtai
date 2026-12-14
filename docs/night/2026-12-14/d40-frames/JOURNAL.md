@@ -153,3 +153,20 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
   under 30 levels (22 pixels over 30 at worst); side by side the crops are the same picture (a kept rig's
   hoses and sway carry state a fresh rig starts without). Kept: the deploy reads the same and its 57 ms is gone.
   Crops: `gtai-d40/frames-work/soul_crops.jpg` (left before, right after).
+
+## Cycle 8 (11:05-11:15): a second of stutter after every weapon switch
+
+- Night-off spans after cycle 7: a run of frames at 42-48 ms summed, each `draw: wheel_readout_view.gd`
+  20-23 ms, for the second the wheel readout shows after a switch (the bot switches often; a player does too).
+  Probe in its `_draw` (removed): the names 0.1 ms, the target 0.0 ms, the four rows' type pips 7-11 ms.
+  Cause: `DamageReadout.read` called `WeaponTable.shipped()` twice per read (`death_kind`, `raw_hp`), and
+  `shipped()` opens and parses weapons.json on every call: eight parses a frame for the wheel, two more for
+  `TypeHintPip`.
+- **Built:** `DamageReadout.weapons()`, the table parsed once per cadence profile, read only (shared edit in
+  `features/combat/damage/damage_readout.gd`, +14 lines; the sim never calls the readout: TypeHint pips, the
+  range and the pick card do).
+- **Measured** (night-off spans, seed 1): `draw: wheel_readout_view.gd` max **23.5 -> 2.7 ms**, p99 9.4 -> 1.8;
+  `type_hint_pip.gd` p99 3.6 -> 0.8 ms. Test: one parse, values equal to a fresh parse.
+- Honesty note on cycle 1's quest 1 numbers: on the chart the "after" run's whole floor sits at ~8 ms against
+  ~14 ms before: that run had a quieter machine. The kill spikes (579-736) are the claim; re-measured back to
+  back below.

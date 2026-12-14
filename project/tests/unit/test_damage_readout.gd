@@ -119,3 +119,13 @@ func test_raw_hp_and_hits_to_kill() -> void:
 	var r: DamageReadout.Reading = DamageReadout.read(war, &"pistol", -war.facing, squad)
 	assert_almost_eq(r.hp_per_hit, 1.0, 1e-6)
 	assert_eq(r.hits_to_kill, ceili(war.max_hp))
+
+
+func test_the_readout_parses_the_weapons_table_once_with_the_same_values() -> void:
+	var a: WeaponTable = DamageReadout.weapons()
+	assert_same(DamageReadout.weapons(), a, "d40: one parse, not two a read")
+	var fresh: WeaponTable = WeaponTable.shipped()
+	for id: StringName in fresh.weapons:
+		assert_eq(a.weapon(id).damage, fresh.weapon(id).damage, String(id))
+		assert_eq(a.weapon(id).pellets, fresh.weapon(id).pellets, String(id))
+	assert_eq(DamageReadout.raw_hp(&"pistol") > 0.0, true)
