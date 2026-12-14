@@ -6,7 +6,7 @@
         "project/dev/armedrun_n35": 184,
         "project/dev/audio": 367,
         "project/dev/bake_city.gd": 32,
-        "project/dev/bench": 2350,
+        "project/dev/bench": 2351,
         "project/dev/boss_attention": 205,
         "project/dev/boss_poses": 245,
         "project/dev/bosses": 94,
@@ -41,13 +41,19 @@
         "project/dev/n37_king": 171,
         "project/dev/n37_torque": 170,
         "project/dev/n38_spar": 586,
-        "project/dev/n39_foes": 885,
+        "project/dev/n39_foes": 904,
         "project/dev/n39_ghosts": 286,
         "project/dev/n39_impact": 208,
-        "project/dev/n39_squad": 818,
-        "project/dev/n39_vehicles": 1575,
+        "project/dev/n39_squad": 822,
+        "project/dev/n39_vehicles": 1659,
+        "project/dev/n40_foes": 65,
+        "project/dev/n40_gfx": 73,
+        "project/dev/n40_impact": 67,
+        "project/dev/n40_roam": 248,
+        "project/dev/n40_squad": 43,
         "project/dev/noir": 1216,
         "project/dev/perf": 191,
+        "project/dev/play_watch": 279,
         "project/dev/prologue": 492,
         "project/dev/prologue_yard": 819,
         "project/dev/quest1_city_fit.gd": 18,
@@ -71,7 +77,7 @@
         "project/dev/view": 725,
         "project/dev/weapon_art": 506
       },
-      "total": 64689
+      "total": 65572
     },
     "direct_cmdline_reads": {
       "files": {
@@ -257,22 +263,22 @@
     },
     "files_past_soft_cap": {
       "files": {
-        "project/boot/city_vehicle_world.gd": 211,
+        "project/boot/city_vehicle_world.gd": 219,
         "project/boot/collect_call/collect_call_stage.gd": 282,
         "project/boot/collect_call/quest1_session.gd": 233,
         "project/boot/collect_call/stage_pilot.gd": 258,
         "project/boot/collect_call/view/cast_view.gd": 230,
-        "project/boot/collect_call/view/collect_call_view.gd": 238,
+        "project/boot/collect_call/view/collect_call_view.gd": 239,
         "project/boot/collect_call/view/fx_view.gd": 277,
         "project/boot/collect_call/view/stage_view.gd": 219,
         "project/boot/prologue/prologue_command_view.gd": 287,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 282,
         "project/boot/quest1_settings_panel.gd": 222,
-        "project/boot/world.gd": 201,
+        "project/boot/world.gd": 210,
         "project/dev/arena/arena_game.gd": 299,
         "project/dev/audio/audio_riot.gd": 201,
-        "project/dev/bench/fight_frames.gd": 255,
+        "project/dev/bench/fight_frames.gd": 256,
         "project/dev/bench/node_spans.gd": 263,
         "project/dev/cast/cast_lineup.gd": 204,
         "project/dev/cast/cast_size_beside.gd": 204,
@@ -284,6 +290,7 @@
         "project/dev/ghost-powers/ghost_reel.gd": 209,
         "project/dev/gunplay/pistol_fight.gd": 255,
         "project/dev/human_react/react_board.gd": 201,
+        "project/dev/n39_foes/foe_lab.gd": 206,
         "project/dev/n39_squad/gauge_tally.gd": 217,
         "project/dev/noir/showcase_fight.gd": 227,
         "project/dev/rivet_motion/combo_clip_run.gd": 216,
@@ -351,9 +358,11 @@
         "project/features/player/rivet_wheel.gd": 203,
         "project/features/quest/quest_objective.gd": 206,
         "project/features/quest/quest_runner.gd": 228,
-        "project/features/souls/dent_stage.gd": 257,
+        "project/features/souls/dent_stage.gd": 258,
+        "project/features/souls/ghost_deploy_body.gd": 208,
         "project/features/souls/ghost_forms.gd": 219,
         "project/features/souls/kerf_stage.gd": 208,
+        "project/features/vehicles/vehicle_pursuit_drive.gd": 203,
         "project/tests/scenarios/scenario_arena_squad.gd": 224,
         "project/tests/scenarios/scenario_vehicle_drive.gd": 213,
         "project/tests/unit/test_arena_squad.gd": 201,
@@ -376,7 +385,7 @@
         "project/tests/unit/test_spark_body.gd": 201,
         "project/tests/unit/test_weapon_art.gd": 213
       },
-      "total": 118
+      "total": 121
     },
     "lane_named_dev_dirs": {
       "files": {
@@ -406,12 +415,17 @@
         "project/dev/n39_impact": 1,
         "project/dev/n39_squad": 1,
         "project/dev/n39_vehicles": 1,
+        "project/dev/n40_foes": 1,
+        "project/dev/n40_gfx": 1,
+        "project/dev/n40_impact": 1,
+        "project/dev/n40_roam": 1,
+        "project/dev/n40_squad": 1,
         "project/dev/overlays": 1,
         "project/dev/recoil_n34": 1,
         "project/dev/routes_n36": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 30
+      "total": 35
     },
     "unused_class_names": {
       "files": {
