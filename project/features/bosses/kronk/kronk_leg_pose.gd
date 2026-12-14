@@ -30,7 +30,7 @@ const NAMES: Array[StringName] = [WIDE, LIFT, BUCKLE, LUNGE, STUMBLE, HEELS, KNE
 const PATH: String = "res://features/bosses/kronk/art/kronk_legs_%s.png"
 ## The blows that plant him once the aim locks, and their strike.
 const PLANT_ROWS: Array[StringName] = [
-	&"magnet_slam", &"magnet_slam_twin", &"magnet_pull", &"stomp"
+	&"magnet_slam", &"magnet_slam_slow", &"magnet_slam_twin", &"magnet_pull", &"stomp"
 ]
 const LUNGE_ROWS: Array[StringName] = [&"claw_jab", &"scrap_hurl"]
 ## A perfect parry's throw shows this long before what it bought him (down, his reel).

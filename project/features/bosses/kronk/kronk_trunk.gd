@@ -105,11 +105,17 @@ static func pose_of(f: BossFight) -> StringName:
 	if f.attack == null:
 		return &""
 	if f.state == BossFight.State.WINDUP:
-		return TELL_POSE.get(f.attack.id, &"")
+		return TELL_POSE.get(_row(f), &"")
 	var held: bool = f.state == BossFight.State.RECOVER and f.t >= 0 and f.t <= HOLD_TICKS
 	if f.state == BossFight.State.ACTIVE or held:
-		return BLOW_POSE.get(f.attack.id, &"")
+		return BLOW_POSE.get(_row(f), &"")
 	return &""
+
+
+## n40 (--bossart-n40): the delayed slam (the duel's extra row) is posed as the slam it delays.
+static func _row(f: BossFight) -> StringName:
+	var slow: bool = f.attack.id == &"magnet_slam_slow" and BossArtN40.on()
+	return &"magnet_slam" if slow else f.attack.id
 
 
 ## n39: Rivet's defence has paid and Kronk should look it: his stance is broken (DOWN), a parry

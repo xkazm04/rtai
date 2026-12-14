@@ -34,6 +34,8 @@ func test_a_locked_slam_plants_him_wide_and_the_stomp_lifts_a_foot() -> void:
 	f.locked = true
 	assert_eq(_pose(f, &"magnet_slam", w), KronkLegPose.WIDE, "the lock plants his feet")
 	assert_eq(_pose(f, &"magnet_slam", BossFight.State.ACTIVE), KronkLegPose.WIDE)
+	assert_eq(_pose(f, &"magnet_slam_slow", w), KronkLegPose.WIDE, "the delayed slam (duel extra)")
+	assert_eq(KronkTrunk.pose_of(f), &"rear", "and rears up like the slam")
 	assert_eq(_pose(f, &"stomp", w), KronkLegPose.LIFT, "the stomp's tell")
 	assert_eq(_pose(f, &"stomp", BossFight.State.ACTIVE), KronkLegPose.WIDE, "it lands")
 	assert_eq(_pose(f, &"claw_jab", BossFight.State.ACTIVE), KronkLegPose.LUNGE)

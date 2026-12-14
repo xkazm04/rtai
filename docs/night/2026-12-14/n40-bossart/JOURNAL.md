@@ -114,3 +114,15 @@ ticks where unify's brace is up pulled out as stills.
   with `--bossart-n40=off` and with it on ran the same 522 probe rows (positions and states): render only.
 - The brace now also rings the tick it comes up (`BossDefence.raised`), so the iron arrives with a flash and
   the player sees the moment he armours up, not only a body that has gone dark.
+
+## Cycle 7 (02:55-03:15): the delayed slam had no body
+
+- Item 1's audit, done by name: every attack id of `bosses.json` against the boss's view files. All of King's
+  23 are named; Krump's sabre rows, Servo's carpet and scan drop and Torque's kicks are reached through their
+  moves' constants. One real hole: Kronk's `magnet_slam_slow` (the delayed slam, added to every phase by
+  `kronk.json duel.extra` under the brain) is in neither `KronkTrunk.TELL_POSE` nor `BLOW_POSE`: under the duel
+  his delayed slam showed his plain trunk on walking legs for its whole 1.6 s tell.
+- Fixed under the flag (`KronkTrunk._row`: the delayed slam poses as the slam it delays; it is a plant row in
+  `KronkLegPose`). It never came up in seed 1 takes; seed 2 (`--bot=human`) throws it at frame 805. Filmed off |
+  on: before plain trunk and walk legs; after he rears up, stamps wide at the hitch and squats over the drop.
+- `run_scenarios --changed=int-n40`: 37 passed, no digest moved.
