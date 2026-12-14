@@ -110,7 +110,7 @@ line, so the next one names its conditions. Detail: `gtai-n40/reports/soak.md`.
 
 ## Takes for the owner (`gtai-masters/n40/tooling/`, text, best first)
 
-1. `00_play_pass_one_line_a_lane.txt`: three play-passes on the merged lanes, one line a lane.
+1. `00_play_pass_one_line_a_lane.txt`: four play-passes on the merged lanes, one line a lane.
 2. `01_soak_12_of_12.txt`: the soak n39 could not finish.
 3. `02_gauntlet_stutter_by_node.txt`: the gauntlet's stutter named node by node.
 4. `04_watch_positive_control.txt`: the watch fires on dummies and stays quiet on real fights.
@@ -119,10 +119,10 @@ line, so the next one names its conditions. Detail: `gtai-n40/reports/soak.md`.
 ## Calls for the owner
 
 - **The one-frame hitches the play-pass named** (main's, night on or off): a robot wave arriving (40-61 ms,
-  3-5 times a gauntlet), the first soul deploy (52-62 ms), the King's opening (`king_body_view.gd` 55-88 ms), the
-  ground FX redraw (26-48 ms). A player feels each as a hitch at the moment it matters. Recommendation: give them
-  to a lane on a night with no new feature work (pre-build the rigs and the deploy view before the wave, the
-  impact/souls/bossart owners each take theirs). `gtai-n40/reports/soak.md` has the table.
+  3-5 times a gauntlet), the King's opening (`king_body_view.gd` 55-88 ms), the ground FX redraw (26-48 ms); the
+  first soul deploy (52-62 ms) is already warmed by souls tonight (`4815b587e`, behind its flag). A player feels each
+  as a hitch at the moment it matters. Recommendation: give the rest to a lane on a night with no new feature work
+  (pre-build the robot rigs before the wave, as souls did for the deploy; bossart and impact take theirs). `gtai-n40/reports/soak.md` has the table.
 
 ## Still weak
 
