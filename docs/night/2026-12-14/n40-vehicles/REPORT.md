@@ -28,8 +28,7 @@ drivers, scripted takes, and films I watched frame by frame.
   - Now they swerve round parked cars or brake, and stay on him. A cruiser is within 15 m of him
     clearly more often. The police, not the kerb, decide the chase, and they wreck him more (his hp
     lost to cruisers: 32 -> 43 on seeds 1-5, 27 -> 73 on seeds 6-10).
-  - The escape driver's chases last about as long as before. The careful driver now loses sooner
-    (39 -> 25 s).
+  - Chases end at the same time or a few seconds sooner, for both test drivers (table below).
 - **Dusk.**
   - When wanted 2+ finds Rivet at the wheel, the page darkens over 2.5 s.
   - Halfway through, the headlight cones, street lamps and shop windows come on. The cruisers glow
@@ -92,17 +91,24 @@ In the game: `--drive-start=toner_room --n40=on`. Key 1 gets in; a chase starts 
 | of it on walls, props and parked cars (first 16 hits) | 140.7 | 11.8 | 104.7 | 5.8 |
 | a cruiser within 15 m of him (share of the time) | 0.17 | 0.27 | 0.36 | 0.42 |
 | Rivet's hp to cruisers | 32.4 | 42.7 | 26.6 | 72.7 |
-| seconds until it ends (the ended ones) | 31.6 | 34.8 | 28.4 | 29.5 |
+| seconds until it ends (the ended ones) | 39.7 (4 of 5 ended) | 34.8 (5 of 5) | 28.4 | 29.5 |
 
 - On seeds 6-10, which I did not build on, the cruisers lost less per minute on every seed: 105 -> 0,
   139 -> 21, 308 -> 6, 361 -> 0, 428 -> 100.
 - By step (seeds 1-5, their own losses a chase): n39 217.7, kerb sense 99.9, `open_to` 74.2, flank
   lane 44.3.
-- Careful driver (BotHand `average`, seeds 1-5), n39 -> n40:
-  - the cruisers' own losses: 178.7 -> 104.3;
-  - pressure: 0.33 -> 0.36;
-  - seconds to the end: 39.1 -> 25.0;
-  - how chases end: 2 caught and 3 wrecked -> 4 wrecked and 1 still running.
+- Careful driver (BotHand `average`), n39 -> n40:
+
+  | | seeds 1-5 | seeds 6-10 |
+  |---|---|---|
+  | the cruisers' own losses | 178.7 -> 104.3 | 85.5 -> 46.8 |
+  | pressure | 0.33 -> 0.36 | 0.41 -> 0.50 |
+  | his hp to cruisers | 21.9 -> 41.0 | 56.8 -> 31.0 |
+  | seconds to the end (the ended ones) | 39.1 -> 31.5 | 26.1 -> 24.0 |
+  | how chases end | 2 caught, 3 wrecked -> 4 wrecked, 1 running | 5 wrecked -> 3 wrecked, 1 caught, 1 running |
+
+- Correction: my journal's first careful-driver line gave 25.0 s. That figure averaged in a chase
+  that never ended. Here only chases that ended are averaged.
 - The box: 0.0 s in every run, before and after, in traffic and on open road.
 - **Cost (measured):** the cruisers' road sense costs about 150 µs per cruiser per tick, against 22 µs
   in n39. That is 465 cell lookups instead of 44, timed against a counting stand-in world. With two
@@ -153,10 +159,12 @@ Run at `974799160` plus this report:
 
 ## Calls for the owner
 
-1. **The chase is harder now, through the police's own driving.** Cruisers that no longer crash out
-   stay on him: his hp lost to cruisers rises (32 -> 43, 27 -> 73 on two sets of five seeds), and the
-   careful driver's chases end at 25 s instead of 39 s. *Recommendation:* play three chases at wanted 2-3 before touching anything. If it
-   is too much, cap the pack, not the damage: `MAX_CARS` 2 -> 1 at wanted 2.
+1. **The chase presses harder now, through the police's own driving.** Cruisers that no longer
+   crash out stay on him. Pressure rises for both test drivers on both seed sets (0.17 -> 0.27,
+   0.36 -> 0.42, 0.33 -> 0.36, 0.41 -> 0.50), and chases end at the same time or a few seconds sooner.
+   His hp lost to cruisers rises for the careless driver (32 -> 43, 27 -> 73). For the careful driver
+   it is mixed (22 -> 41, 57 -> 31). *Recommendation:* play three chases at wanted 2-3 before
+   touching anything. If it is too much, cap the pack, not the damage: `MAX_CARS` 2 -> 1 at wanted 2.
 2. **Should the box be a real move?** The flank is designed to overtake and pull in front, but it
    cannot outpace a sedan at top speed, so the box has never once happened, in n39 or now.
    *Recommendation:* let the flank come in from ahead instead (a cruiser dispatched into his street

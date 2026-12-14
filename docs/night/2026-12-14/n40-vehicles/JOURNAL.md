@@ -178,3 +178,14 @@
   106.7 hp a chase (49 -> 179 a minute), pressure 0.35 -> 0.26. Clearly worse: a held swerve carries
   the cruiser into the next lane's traffic and kerb; the flicker, ugly as it reads in a trace, works
   as a soft brake. Reverted; the report's "next" line is corrected.
+
+## Correction (04:08)
+
+- My summary script averaged `end_s` with -1 for a chase still running at 60 s, so every "seconds
+  until it ends" above that includes a running chase is too low. Recomputed over the ended chases
+  only: escape seeds 1-5, n39 39.7 (4 of 5 ended) | kerb sense 34.8 (4) | open_to 35.1 (4) | final
+  34.8 (5 of 5); careful seeds 1-5, n39 39.1 | n40 31.5 (4 of 5), not 25.0. The REPORT uses the
+  recomputed figures.
+- Careful driver on fresh seeds 6-10, n39 | n40: own losses 85.5 | 46.8, pressure 0.41 | 0.50, his hp
+  to cruisers 56.8 | 31.0, ended ones 26.1 | 24.0 s. So "harder for the careful driver" holds for
+  pressure, not for his hp: the owner call is reworded.
