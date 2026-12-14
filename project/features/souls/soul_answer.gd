@@ -28,6 +28,8 @@ var answer_tick: int = -1
 var answer_form: StringName = &""
 var answer_from: Vector2 = Vector2.ZERO
 var answer_to: PackedVector2Array = PackedVector2Array()
+## n40: where the answer struck from: Rivet's spot, or the attacker's for Tonnage's far stamp.
+var answer_at: Vector2 = Vector2.ZERO
 ## The body whose round or blow the dodge slipped (0 = unknown: a parry).
 var from_id: int = 0
 ## n39 round 2: in a boss duel the riding soul holds the boss's open window (no strike).
@@ -128,6 +130,7 @@ func pay(ghosts: GhostPilot, kind: StringName) -> void:
 	answer_from = arena.rivet.pos
 	var before: int = arena.kills
 	answer_to = _strikes.strike(ghosts, form, foe, tuning)
+	answer_at = _strikes.last_at
 	answer_kills += arena.kills - before
 
 

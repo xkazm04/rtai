@@ -143,3 +143,24 @@ Committed `5cae9294c` (01:33).
   thrown); `c5-roam-tonnage.mp4`. Dent's throw is not exercised there (locked); its code needs
   nothing from the street: no stations means no curb box to lift, and moving traffic is left
   alone.
+
+## Cycle 6 (02:15-): the next thing that does not read: Tonnage's answer (brief item 2)
+
+- All four drops read on film (cycle 2), so I filmed the other soul beat a player meets: the
+  answer to a perfect defence. Four souls, seed 3, the paid perfect dodge at tick 395 ("answer
+  tonnage kills=0" in the log). On film: the teal ring closes on Rivet as he rolls, and that is
+  all. No soul appears, nothing is hit. Cause, in the code: Tonnage's answer stamps the small
+  ring (2.6 m) round Rivet (`SoulAnswerStrike._tonnage`), the dodged round came from a cop
+  8 m away, so the ring held nobody, `answer_to` was empty and `SoulAnswerBody` had nothing to
+  pose. The other three souls answer the attacker; Tonnage alone answered the air.
+- `TonnageAnswerReach` (new): with the flag on, when Rivet's ring holds no live exposed hostile,
+  the stamp is centred on the attacker (same ring, damage 1, shove 1.6 m away from Rivet, hold
+  36 ticks), and the soul stands 1.4 m short of him. `SoulAnswerStrike.last_at` and
+  `SoulAnswer.answer_at` record the stamp's centre for the view; `SoulAnswerView._far_stamp`
+  draws a teal track from Rivet to it and the stamp's ring opening there (with the flag off
+  answer_at is always Rivet's spot, so the n39 drawing runs).
+- Unit `test_souls_n40_answer` (4) + `test_souls_meet_foes`: 11 passed.
+- Filmed, same seed and tick: after, a teal track runs from the rolling Rivet to the knot of
+  four shooters, Tonnage stands on them in his slam, four hit numbers, the ring opens there and
+  he fades. The paid dodge now reads as "the soul went and hit the man who shot at me".
+  `c6-tonnage-answer-before-after.mp4`, `c6-tonnage-answer-stills.png`.

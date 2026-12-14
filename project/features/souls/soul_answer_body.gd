@@ -65,6 +65,8 @@ static func stand(form: StringName, from: Vector2, to: Vector2) -> Vector2:
 			return to - dir * DENT_SHORT_M
 		OhmStage.GHOST:
 			return from + dir.orthogonal() * OHM_SIDE_M
+	if SoulsN40.on() and TonnageAnswerReach.remote(from, to, SoulsN39.shipped().answer_ring_m):
+		return to - dir * TONNAGE_AHEAD_M  # n40: his stamp went to the attacker; he stands there
 	return from + dir * TONNAGE_AHEAD_M
 
 
