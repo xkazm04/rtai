@@ -161,7 +161,7 @@
       "id": "shop_spill",
       "intensity": 0.7,
       "life_ticks": 0,
-      "radius_m": 8,
+      "radius_m": 6.5,
       "steps": 3,
       "token": "paper"
     },

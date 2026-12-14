@@ -64,6 +64,10 @@ uniform float n40 = 0.0;
 uniform float wet_road = 0.8;    // the soaked road's multiply at wet = 1 (water darkens asphalt; lights cut out of it)
 uniform float sky_k = 0.1;       // a puddle mirrors the sky: its sheet lifts toward paper by this at wet = 1
 uniform float pool_k = 0.6;      // a puddle inside a light catches it: the light's ink over the water
+// n40: feet in the rain (features/city/view/foot_splash.gd): (x m, y m, age 0..1, 0) per splash
+uniform int splash_n = 0;
+uniform vec4 splash[16];
+uniform float splash_k = 0.85;
 uniform float streak_k = 1.0;    // every light lays a broken streak down the wet road (ground_light: streak())
 
 float vnoise(vec2 p) {
@@ -149,6 +153,29 @@ float track_seg(vec2 m, vec4 a, vec4 b, float px) {
 	float t = clamp(dot(m - a.xy, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0);
 	float sd = length(m - a.xy - ab * t);
 	return (1.0 - smoothstep(wake_w, wake_w + 1.5 * px, sd)) * mix(a.z, b.z, t);
+}
+
+// n40: the splashes at m as (crown, wet spot): a bold paper ring widening from where the foot struck, with four
+// drops thrown out of it early, and a dark wet spot inside that dries as it ages
+vec2 splashes(vec2 m, float px) {
+	vec2 o = vec2(0.0);
+	for (int i = 0; i < splash_n; i++) {
+		vec4 s = splash[i];
+		vec2 d = m - s.xy;
+		float r = length(d);
+		if (r > 0.8) {
+			continue;
+		}
+		float age = s.z;
+		float fade = (1.0 - age) * (1.0 - age);
+		float ring = 1.0 - smoothstep(0.045, 0.045 + 1.5 * px, abs(r - 0.12 - age * 0.5));
+		float fan = abs(fract(atan(d.y, d.x) / 1.5708 + s.x * 3.1) - 0.5);
+		float drop = (1.0 - smoothstep(0.04, 0.04 + 1.5 * px, length(vec2(r - 0.22 - age * 0.6, fan * r * 1.4))))
+			* step(age, 0.5);
+		float spot = 1.0 - smoothstep(0.1 + age * 0.4, 0.12 + age * 0.4 + 1.5 * px, r);
+		o = max(o, vec2(max(ring, drop) * fade, spot * (1.0 - age)));
+	}
+	return o;
 }
 
 float wake(vec2 m, float px) {
@@ -244,6 +271,12 @@ void fragment() {
 		}
 		// rain: wet paper prints a shade darker and cooler (the pavement, the kerb, a roof), so the page reads soaked
 		o *= mix(vec3(1.0), wet_paper, wet);
+		if (splash_n > 0 && wet > 0.0) {
+			// n40: on the wet pavement a splash prints as a wet-dark ring
+			vec2 fws = FRAGCOORD.xy + world_px;
+			vec2 sp = splashes((inv_x * fws.x + inv_y * fws.y) / 32.0, 1.0 / px_per_m);
+			o = mix(o, o * 0.62, max(sp.x, sp.y * 0.6) * splash_k);
+		}
 	} else if (b0 > 0.0) {
 		// flatness: the four neighbours flat_m away are charcoal too (else this is a line, a prop or an edge)
 		vec2 r = SCREEN_PIXEL_SIZE * flat_m * px_per_m;
@@ -312,6 +345,11 @@ void fragment() {
 				float dist = length(m / 0.9 - rc - ctr) * 0.9;
 				float ring = 1.0 - smoothstep(0.004, 0.004 + 1.5 * px, abs(dist - 0.03 - age * 0.27));
 				o = mix(o, paper_tone, ring * struck * (1.0 - age) * (1.0 - age) * (0.3 + 0.45 * inside) * rain * k);
+			}
+			if (splash_n > 0 && wet > 0.0) {
+				vec2 sp = splashes(m, px);
+				o = mix(o, o * 0.55, sp.y * splash_k * k);
+				o = mix(o, paper_tone, sp.x * splash_k * k);
 			}
 			if (wake_n > 1) {
 				// dry-brushed: the line breaks where the lattice says the tyre skipped

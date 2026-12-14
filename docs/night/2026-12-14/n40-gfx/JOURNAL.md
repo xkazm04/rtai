@@ -73,3 +73,17 @@
   lit BY the shops, and the fight in the middle of the road is on a clean dark ground. In the rain the same
   fans lie on the pavement and their streaks run down the soaked road.
 - First try at 7 m barely reached the far kerb from a 2.7 m pavement; 8 m reaches it.
+
+## Cycle 3 (01:50-02:15): feet in the rain, and the dusk fans shortened
+
+- Take v2 of the rain place (with the fans) showed the fans at dusk on the glass block (2 m pavement): 8 m fans
+  from both kerbs met in the middle of the road as two stage-spotlight half-discs. Fan radius 8 -> 6.5 m: about
+  3 m of light into the road from a shop on a 2-3 m pavement.
+- **FootSplash** (`features/city/view/foot_splash.gd`, hook in `GauntletView._ready`): on a wet street every
+  living fighter that has moved 0.9 m lays a splash half-way back along its stride (not under its body); the wear
+  print draws a bold paper crown ring with four thrown drops and a dark wet spot inside that dries over 40
+  frames; on the wet pavement the same as a dark ring. A fighter standing still leaves none.
+- First two tries did not read: a 0.6 px ring the size of a rain drop ring was lost among them, and it was laid
+  under the body. A debug log showed 16 splashes live every second, so it was the print. Third try (crown 1.4 px,
+  drops, wet spot, behind the body): beside the same frame without it, each walking cop has a small paper crown at
+  his heels. Small at 32 px/m; visible, not loud. Kept.

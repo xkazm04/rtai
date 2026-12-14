@@ -15,6 +15,8 @@ const GRIME_FULL_PPM: float = 44.0
 const ROAD_TINT: Vector3 = Vector3(0.97, 1.0, 1.05)
 ## The wear shader's wake arrays (points per tyre track).
 const WAKE_MAX: int = 12
+## n40 gfx: the most foot splashes the print carries (FootSplash).
+const SPLASH_MAX: int = 16
 ## n40 gfx: the streaks' strength per unit of wetness (the rain's 0.55 gives about 0.8).
 const STREAK_PER_WET: float = 1.5
 
@@ -134,6 +136,17 @@ func set_lights(rows: Array[PackedVector4Array], grade: ShaderMaterial = null) -
 			m.set_shader_parameter(&"light_a", full[0])
 			m.set_shader_parameter(&"light_b", full[1])
 			m.set_shader_parameter(&"light_c", full[2])
+
+
+## n40 gfx: the foot splashes on the wet road (FootSplash.rows_now: x m, y m, age 0..1, 0).
+func set_splash(rows: PackedVector4Array) -> void:
+	_mat.set_shader_parameter(&"splash_n", mini(rows.size(), SPLASH_MAX))
+	if rows.is_empty():
+		return
+	var full: PackedVector4Array = rows.duplicate()
+	@warning_ignore("return_value_discarded")
+	full.resize(SPLASH_MAX)
+	_mat.set_shader_parameter(&"splash", full)
 
 
 ## The driven car's wake in the rain: its two rear tyres' recent track, WAKE_MAX points each as
