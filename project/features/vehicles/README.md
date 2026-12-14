@@ -61,7 +61,12 @@ Night n40 (`--cars-n40=on`, also under `--n40=on`; an explicit `=off` wins; off 
 | `vehicle_chase_sky.gd` | render: a chase that starts in play enters the gfx lane's `city_chase` place (dusk over 2.5 s; 3 s after the heat is gone, day over 6 s; left when the world goes) |
 | `vehicle_blast_exit.gd` | the car he sits in blows: he lands 3.4 m out on open ground and gets the city body's car-hit knockdown (`VehicleWorld.fling_driver`), no hp |
 
-The box still never holds: the flank cannot outpace a car at its top speed (see the n40 report).
+d40 (same switch): the box comes from ahead.
+
+| file | what |
+|---|---|
+| `vehicle_pursuit_head_in.gd` | the second cruiser starts 30 m down a side street ahead of him, turns into his street before he reaches the junction and runs the box (`_box`); no junction in 4 s: the trail spawn; he turns off first: a cruiser out of view is taken back (the episode keeps the car). `off` is the dev A/B (`chase_probe --chase-head-in=off`) |
+| `vehicle_head_in_spot.gd` | where: the first junction 40-120 m ahead (asphalt 7 m beside his street's centre line, from the 1 m cells) whose side street is open asphalt and whose timing lets the cruiser reach it 0.6-2.2 s before him |
 
 Numbers and takes: `dev/n39_vehicles/chase_probe.tscn` (one chase with the escape driver, `--seed=<n>
 --chase-seconds=60 [--chase-traffic=off] [--chase-out=<abs json>]`), `dev/n39_vehicles/car_numbers.gd` (handling numbers of a profile, `--cars=off|on`),

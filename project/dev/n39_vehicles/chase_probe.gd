@@ -11,7 +11,7 @@ extends Node
 ##   [--chase-hold=on] [--chase-traffic=off] [--chase-trace=on] [--chase-thin=<share 0..1>]
 ##   [--chase-driver=careful] (the careful profile: CarEscapeDriver.careful on BotHand `average`)
 ##   [--chase-calm=<s>] (n40: the heat dropped to 0 that long after it was raised; runs to the end)
-##   [--chase-calm=<s>] (n40: the heat dropped to 0 that many seconds after it was raised)
+##   [--chase-head-in=off] (d40 A/B: the flank on the trail, as n40, not from a side street)
 
 const KNOWN_FLAGS: PackedStringArray = []
 const WORLD: String = "res://boot/main.tscn"
@@ -47,6 +47,7 @@ func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	svc.try_enter(parked.pos)
 	VehicleTrafficThin.override_share = _args.number("--chase-thin", -1.0)
+	VehiclePursuitHeadIn.off = _args.text("--chase-head-in", "on") == "off"
 	var seed_n: int = int(_args.number("--seed", 1.0))
 	_driver = CarEscapeDriver.new(svc, city.sim, _world._ctx.rng.stream(&"escape_driver"))
 	if _args.text("--chase-driver", "escape") == "careful":
@@ -123,6 +124,7 @@ func result() -> Dictionary:
 		out["stalls"] = pu.stalls
 		out["pits"] = pu.drive_by.pits
 		out["box_s"] = snappedf(pu.drive_by.box_ticks * SimClock.TICK_DT, 0.1)
+		out["head_in"] = [pu.head_in.sent, pu.head_in.merged, pu.head_in.taken_back]
 	out["driver"] = _args.text("--chase-driver", "escape")
 	out["turns"] = _driver.nav.turns
 	out["u_turns"] = _driver.nav.u_turns
@@ -132,5 +134,6 @@ func result() -> Dictionary:
 func _exit_tree() -> void:
 	DriveStart.place_override = ""
 	VehicleTrafficThin.override_share = -1.0
+	VehiclePursuitHeadIn.off = false
 	if not _done and _driver != null:
 		Log.info("chase", "chase: %s" % JSON.stringify(result()))

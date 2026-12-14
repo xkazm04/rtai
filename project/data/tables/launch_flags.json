@@ -785,7 +785,7 @@
       "flag": "--chase-",
       "kind": "dev",
       "lane": "n39-vehicles",
-      "note": "n39 vehicles: the flags of dev/n39_vehicles/chase_probe.tscn (--chase-out=<abs json>, --chase-seconds, --chase-heat, --chase-hold=on, --chase-traffic=off, --chase-trace=on, --chase-thin=<the chase's traffic share 0..1>, --chase-driver=careful, n40: --chase-calm=<s>, the heat dropped to 0 that long after it was raised) and pin_probe.tscn (--chase-pin=stay|out|reverse, --chase-seconds)",
+      "note": "n39 vehicles: the flags of dev/n39_vehicles/chase_probe.tscn (--chase-out=<abs json>, --chase-seconds, --chase-heat, --chase-hold=on, --chase-traffic=off, --chase-trace=on, --chase-thin=<the chase's traffic share 0..1>, --chase-driver=careful, n40: --chase-calm=<s>, the heat dropped to 0 that long after it was raised; d40: --chase-head-in=off, the flank on the trail as n40) and pin_probe.tscn (--chase-pin=stay|out|reverse, --chase-seconds)",
       "retire": "keep: dev",
       "sim": false,
       "status": "live"

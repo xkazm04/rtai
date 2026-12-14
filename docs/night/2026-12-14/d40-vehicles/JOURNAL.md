@@ -23,3 +23,19 @@
   (3) the city curb stays as baked (see the decision): more kerb cars there would be more for the
   cruisers to hit and would move the golden bake; the souls/squad limits were measured in the
   gauntlet.
+
+## Cycle 1 (09:10-09:50): the rows and the head-in, built and unit-tested
+
+- `ee90de39f` street cars: `street_cars_n40` (18 cars) added after each segment's own rows under
+  the n40 cars, `VehicleCombatRules.street_rows(more)`, one hook line in `GauntletCars`. The
+  geometry test checks only the added rows: a w07 row (loading_bay's pickup at x 24) already sits
+  1.2 m from a foe spawn, and it stays as it was.
+- Head-in: `VehiclePursuitHeadIn` (send, aim, step) + `VehicleHeadInSpot` (where). First try read
+  junctions from the sim's 8 m tiles through a new `VehicleWorld.tile()`; the commit hook refused
+  it (gdlint max-public-methods 20 on `VehicleWorld`). Now the junction is read from the 1 m cells
+  `surface()` already gives: asphalt 7 m beside his street's centre line. The unit drive test (a
+  grid street, him at 18 m/s) shows the cruiser start 30 m down the side street, turn in ahead of
+  him and hold the box.
+- The machine was at 85-100 % CPU from 09:10; the first baseline chase sat in the memory gate and
+  was stopped (it would have run the new code anyway). The A/B is now one binary:
+  `chase_probe --chase-head-in=off` is n40's trail spawn.
