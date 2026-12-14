@@ -213,3 +213,12 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   starts after the FIRST colon (a report title is then skipped as before). Draft on tonight's committed reports
   (04:22): foes, gfx and tooling lead with their "Now:" item; roam, souls and vehicles still lead with the state on
   main or a flag sentence (no "Now:" item in theirs): those cards need the director's pen. Page tests 19.
+
+### Cycle 15 (04:21-04:45): the last look before the merge
+
+- Fourth play-pass (every lane's head at 04:22, only gfx with one uncommitted file): **14 of 14 ok**, no script
+  error, all five bosses 90 s. Stutters about tenfold down on a quieter machine (gauntlet 26 frames over 25 ms against
+  268-723), and souls' `4815b587e` took the first soul press out of the worst frames. Still there, night on only:
+  `deflect_marks.gd:82` "Invalid polygon data" 35 times in the roam chase. `play-pass.md` has all four passes.
+- The roam chase is a smoke.json dev row too (lane n40-roam, soak and play-pass), so the play-pass needs no
+  `--cases` for tonight's lanes; the arena's dev scenes (pit, gunplay, city) go to squad, not impact.

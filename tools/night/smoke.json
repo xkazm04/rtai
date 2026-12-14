@@ -121,6 +121,19 @@
       "id": "roam-pin",
       "lane": "n40-roam",
       "title": "the roam lane's free-roam fight on foot after the pin (n40)"
+    },
+    {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "entry": "res://dev/n40_roam/roam_probe.tscn",
+      "flags": [
+        "--roam-take=chase"
+      ],
+      "id": "roam-chase",
+      "lane": "n40-roam",
+      "title": "the roam lane's foot chase that becomes a fight (n40)"
     }
   ],
   "frames": 600,
@@ -310,7 +323,8 @@
       "foes-lab",
       "souls-take",
       "impact-street",
-      "roam-pin"
+      "roam-pin",
+      "roam-chase"
     ],
     "swap": {
       "--waves=1": "--waves=5",
