@@ -3,10 +3,9 @@ extends RefCounted
 ## What one chase came to (dev, read once a tick by the escape driver before it steers): who
 ## took the driven car's hp (the nearest thing at the tick it was lost: a hunting cruiser, a sim
 ## police car, traffic, a parked or wrecked service car, else a wall), the rams, the spins, the
-## pins (under PIN_MPS with a police car within PIN_M for PIN_TICKS), how the cruisers fared
-## (hp they lost near Rivet and on their own, how many caught fire), what each of Rivet's answers
-## paid (the nearest hunter PAID_M further off PAID_TICKS later, or burning), and how it ended:
-## wrecked (his car caught fire), caught (pinned CAUGHT_TICKS), escaped (the heat gone), running.
+## pins (under PIN_MPS with a police car within PIN_M for PIN_TICKS), the cruisers' losses (near
+## him, alone, fires; n40: `trace`, the second before each), what Rivet's answers paid (the hunter
+## PAID_M further off PAID_TICKS later) and the end: wrecked, caught, escaped (heat gone), running.
 
 const RAM_GAP_TICKS: int = 30
 const PIN_MPS: float = 2.0
@@ -40,6 +39,7 @@ var peak_heat: int = 0
 var hits: Array[Array] = []
 ## What the driver was doing last tick (it writes this; a hit keeps it).
 var note: String = ""
+var trace: CarCruiserTrace = CarCruiserTrace.new()
 ## The cruisers' first HITS_CAP losses of 4 hp or more: [id, hp, near (him) or what it hit away from
 ## him (cruiser, parked, sim_police, traffic, wall), speed, x, y].
 var cruiser_hits: Array[Array] = []
@@ -67,6 +67,7 @@ func observe(tick: int, svc: VehicleService, threat: CarEscapeThreat) -> void:
 			_end("wrecked", tick)
 		return
 	_car = car
+	trace.observe(tick, svc, car)
 	drive_ticks += 1
 	dist_m += car.speed() * SimClock.TICK_DT
 	top_mps = maxf(top_mps, car.speed())
@@ -109,6 +110,7 @@ func to_dict() -> Dictionary:
 		"peak_heat": peak_heat,
 		"hits": hits,
 		"cruiser_hits": cruiser_hits,
+		"cruiser_trace": trace.events,
 	}
 	for cause: String in hp_by:
 		out["hp_by_" + cause] = snappedf(hp_by[cause], 0.1)

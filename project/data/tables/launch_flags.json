@@ -696,6 +696,24 @@
         "on"
       ]
     },
+    "cars_n40": {
+      "added": "2026-12-14",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-14 DECISION n40 vehicles",
+      "default": "off",
+      "flag": "--cars-n40",
+      "kind": "experiment",
+      "lane": "n40-vehicles",
+      "note": "night n40 cars: on (or --n40=on) = hunting cruisers that see the kerb's props and parked cars at their hull's width (they swerve or brake instead of driving into them), the chase's dusk falling when a chase starts in the city, and the n40 car feel fixes; off = the cars as n39 left them (an explicit off wins over the umbrella)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "cast_mulroney_trace": {
       "added": "2026-12-01",
       "area": "05",
@@ -767,7 +785,7 @@
       "flag": "--chase-",
       "kind": "dev",
       "lane": "n39-vehicles",
-      "note": "n39 vehicles: the flags of dev/n39_vehicles/chase_probe.tscn (--chase-out=<abs json>, --chase-seconds, --chase-heat, --chase-hold=on, --chase-traffic=off, --chase-trace=on, --chase-thin=<the chase's traffic share 0..1>, --chase-driver=careful) and pin_probe.tscn (--chase-pin=stay|out|reverse, --chase-seconds)",
+      "note": "n39 vehicles: the flags of dev/n39_vehicles/chase_probe.tscn (--chase-out=<abs json>, --chase-seconds, --chase-heat, --chase-hold=on, --chase-traffic=off, --chase-trace=on, --chase-thin=<the chase's traffic share 0..1>, --chase-driver=careful, n40: --chase-calm=<s>, the heat dropped to 0 that long after it was raised) and pin_probe.tscn (--chase-pin=stay|out|reverse, --chase-seconds)",
       "retire": "keep: dev",
       "sim": false,
       "status": "live"

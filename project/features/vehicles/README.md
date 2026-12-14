@@ -51,6 +51,18 @@ The chase, and Rivet's answers (wanted level 2 and up, the free-roam city only):
 | both stop a slow car: one across the nose (the pin), then the crews get out | cruisers still, sirens strobing, officers on foot | reverse out before the second arrives, or get out and fight on foot | a parked cruiser hunts no more; a new one comes only once he is 45 m away |
 | a cruiser in sight keeps the wanted level | - | break the line: a corner, then distance (45 m) | the level drains as on foot (20 s a level) |
 
+Night n40 (`--cars-n40=on`, also under `--n40=on`; an explicit `=off` wins; off = n39 above):
+
+| file | what |
+|---|---|
+| `cars_n40.gd` | `CarsN40.on()`: the switch (`override` for tests and dev entries) |
+| `vehicle_pursuit_sense.gd` | the cruiser sees the kerb: the hull's width every metre (`open_m` ahead on a line, `run` for the trail's cut, `open_to` before it leaves the trail for his car). The kerb's 1 m props and 5 m parked cars are `C_PROP` cells; n39 sampled 2.5 m on thin lines and never straight ahead |
+| `vehicle_pursuit_box.gd` | the flank passes only in a lane open from 8 m behind him to 18 m ahead, else it shadows him 11 m back on his line |
+| `vehicle_chase_sky.gd` | render: a chase that starts in play enters the gfx lane's `city_chase` place (dusk over 2.5 s; 3 s after the heat is gone, day over 6 s; left when the world goes) |
+| `vehicle_blast_exit.gd` | the car he sits in blows: he lands 3.4 m out on open ground and gets the city body's car-hit knockdown (`VehicleWorld.fling_driver`), no hp |
+
+The box still never holds: the flank cannot outpace a car at its top speed (see the n40 report).
+
 Numbers and takes: `dev/n39_vehicles/chase_probe.tscn` (one chase with the escape driver, `--seed=<n>
 --chase-seconds=60 [--chase-traffic=off] [--chase-out=<abs json>]`), `dev/n39_vehicles/car_numbers.gd` (handling numbers of a profile, `--cars=off|on`),
 `dev/n39_vehicles/car_reel.tscn` (`--car-reel=corner|handbrake|power|crash|bootleg|traffic|chase`).

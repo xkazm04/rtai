@@ -30,11 +30,14 @@ static func around(b: VehicleBody, svc: VehicleService, stick: Vector2) -> Vecto
 	if v < MIN_MPS:
 		return stick
 	var others: PackedVector2Array = _others(b, svc, REACH_M + v * FREE_CAP)
+	var kerb: bool = CarsN40.on()  # n40: props and parked cars on every line, at the hull's width
 	var best: float = -1.0
 	var left: float = 0.0
 	var pick: float = 0.0
 	for off: float in LINES:
-		var t: float = free_s(b, svc, off, others)
+		var t: float = free_s(b, svc, off, others, kerb)
+		if kerb and (off != 0.0 or absf(stick.x) < VehiclePursuitSense.STRAIGHT_STEER):
+			t = minf(t, VehiclePursuitSense.open_m(b, svc, off, v * t) / v)
 		if t + (STRAIGHT_BONUS if off == 0.0 else 0.0) > best:
 			best = t + (STRAIGHT_BONUS if off == 0.0 else 0.0)
 			left = t
@@ -54,7 +57,7 @@ static func around(b: VehicleBody, svc: VehicleService, stick: Vector2) -> Vecto
 
 ## Seconds until the line `off` m to the right of `b`'s nose is shut (FREE_CAP = clear).
 static func free_s(
-	b: VehicleBody, svc: VehicleService, off: float, others: PackedVector2Array
+	b: VehicleBody, svc: VehicleService, off: float, others: PackedVector2Array, kerb: bool = false
 ) -> float:
 	var right: Vector2 = Vector2(-b.head.y, b.head.x)
 	var v: float = b.speed()
@@ -74,8 +77,8 @@ static func free_s(
 			if absf(a + da * t) < half_a and absf(rel.dot(right) + dl * t - off) < half_l:
 				free = t
 			t += STEP_S
-	if off == 0.0:
-		return free  # straight on, walls are the trail's business (it brakes for its bends)
+	if off == 0.0 or kerb:
+		return free  # straight on, walls are the trail's business (n40: the caller walks the hull)
 	var s: float = 3.0
 	while s < v * free:
 		var p: Vector2 = b.pos + b.head * s + right * off

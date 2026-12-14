@@ -126,7 +126,7 @@ func _aim(
 	)
 	# it leaves the trail only for a car it can see on its own street (never through a block)
 	var same_street: bool = p.speed() < PIN_MPS or b.head.dot(p.head) > ALIGN_COS
-	var open: bool = d <= near and same_street and VehiclePursuit.clear(svc, b.pos, p.pos)
+	var open: bool = d <= near and same_street and VehiclePursuitSense.open_to(svc, b.pos, p.pos)
 	if not pitting and (not open or easing):
 		var next: Vector4 = VehiclePursuitTrail.next(pu, b, p, svc)
 		_entry = next.z
@@ -182,11 +182,14 @@ func _box(b: VehicleBody, p: VehicleBody, right: Vector2, svc: VehicleService) -
 	var rel: Vector2 = b.pos - p.pos
 	var ahead: float = rel.dot(p.head)
 	var across: float = rel.dot(right)
-	var side: float = _side(p, right, across, svc)
+	var side: float = VehiclePursuitBox.side(svc, p, _side(p, right, across, svc))
 	if ahead > BOX_M - 3.0 and absf(across) < 2.0:
 		box_ticks += 1
 		_want = maxf(p.speed() - BOX_SLOW, 3.0)  # in front of him: slow the pair down
 		return p.pos + p.head * (BOX_M + 6.0)
+	if side == 0.0 and ahead < 0.0:  # n40: no open lane to pass him in: shadow him on his line
+		_want = p.speed() + clampf((-VehiclePursuitBox.SHADOW_M - ahead) * 0.5, -4.0, 4.0)
+		return p.pos - p.head * VehiclePursuitBox.SHADOW_M
 	_want = p.speed() + clampf((BOX_M - ahead) * 0.9, -4.0, 7.0)
 	var out: float = PASS_SIDE_M if ahead < BOX_M - 2.5 else 0.0
 	return p.pos + p.head * (ahead + 7.0) + right * side * out + p.vel * 0.3

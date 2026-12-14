@@ -45,6 +45,8 @@ static func next(
 
 ## A car's width of open road from `from` to `to` (both hull sides clear of solid cells).
 static func run(svc: VehicleService, from: Vector2, to: Vector2) -> bool:
+	if CarsN40.on():  # n40: every metre, so a kerb's 1 m props and parked cars are seen
+		return VehiclePursuitSense.run(svc, from, to)
 	var along: Vector2 = to - from
 	var side: Vector2 = Vector2(-along.y, along.x).normalized() * RUN_HALF_M
 	return (

@@ -154,6 +154,10 @@ func open_city() -> bool:
 	return true
 
 
+func fling_driver(at: Vector2, away: Vector2, mps: float) -> void:
+	CityChase.fling(_city.body, at, away, mps)
+
+
 func crew_out(at: Vector2, head: Vector2, toward: Vector2, squad: bool) -> int:
 	return CityChase.crew_out(_city.sim, at, head, toward, squad)
 
@@ -193,6 +197,7 @@ static func make_view(svc: VehicleService, view: CityView) -> VehicleView:
 	CarLamps.attach(v, svc, view.lights)  # n39 gfx: the driven car's headlights at dusk (--look-n39)
 	@warning_ignore("return_value_discarded")
 	CarWake.attach(v, svc)  # n39 gfx: its tyre wake on the wet road (--sky-n39=rain)
+	VehicleChaseSky.attach(v, svc, view.lights)  # n40 vehicles: a chase falls to dusk
 	return v
 
 

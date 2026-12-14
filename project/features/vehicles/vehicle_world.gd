@@ -68,6 +68,12 @@ func eject_driver(_at: Vector2, _away: Vector2, _art: int) -> void:
 	pass
 
 
+## n40: Rivet, just out of a car that blew, is knocked down at `at` and slides along `away` (unit)
+## as a car hit at `mps` would throw him.
+func fling_driver(_at: Vector2, _away: Vector2, _mps: float) -> void:
+	pass
+
+
 ## A car hit a person at `vel`: true when it killed them (else a knockdown shove).
 func strike_person(_slot: int, _vel: Vector2, _kill: bool) -> bool:
 	return _kill
