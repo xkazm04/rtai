@@ -19,6 +19,10 @@ const LONG_PX: float = 14.0
 ## The share of strokes the pen skips altogether.
 const SKIP: float = 0.07
 const DIAG: float = 0.70710678
+## How many boxes' strokes are kept (inked()) before the keep is emptied and refilled.
+const KEEP_MAX: int = 512
+
+static var _kept: Dictionary[String, Array] = {}
 
 
 ## Draws the shadow of a box standing on `corners` (canvas px), its top thrown by `off`. False
@@ -26,14 +30,31 @@ const DIAG: float = 0.70710678
 static func sweep(ci: CanvasItem, corners: PackedVector2Array, off: Vector2) -> bool:
 	if not LookN39.on():
 		return false
-	var hull: PackedVector2Array = hull_of(corners, off)
+	var ink: Array = inked(corners, off)
+	var hull: PackedVector2Array = ink[0]
 	if hull.size() < 3:
 		return true
 	ci.draw_colored_polygon(hull, TINT)
-	var runs: PackedVector2Array = strokes(hull)
-	for i: int in range(0, runs.size() - 1, 2):
-		ci.draw_line(runs[i], runs[i + 1], STROKE, STROKE_PX)
+	var runs: PackedVector2Array = ink[1]
+	if runs.size() >= 2:  # d40 gfx: one multiline command, not a draw_line per stroke
+		ci.draw_multiline(runs, STROKE, STROKE_PX)
 	return true
+
+
+## d40 gfx: [hull, strokes] of the box on `corners` thrown by `off`, built once and kept. A held
+## floor redraws on every frame of the combined view's pitch ease; rebuilding every prop's strokes
+## there was ~20 ms a frame in the King duel (the n39 look's arena p99, 10.9 -> 24.9 ms).
+static func inked(corners: PackedVector2Array, off: Vector2) -> Array:
+	var key: String = "%s%s" % [corners, off]
+	var hit: Array = _kept.get(key, [])
+	if not hit.is_empty():
+		return hit
+	var hull: PackedVector2Array = hull_of(corners, off)
+	hit = [hull, strokes(hull) if hull.size() >= 3 else PackedVector2Array()]
+	if _kept.size() >= KEEP_MAX:  # the gauntlet's street rolls on: old blocks' shadows go
+		_kept.clear()
+	_kept[key] = hit
+	return hit
 
 
 ## The outline of the footprint swept by `off` (convex, open: no repeated end point).

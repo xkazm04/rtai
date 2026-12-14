@@ -52,3 +52,18 @@
 - Fix: `PropShadowInk.inked()` keeps each box's [hull, strokes] (keyed by corners+throw; cast_dir and
   cast_k do not move with the pitch), and the strokes go out as one `draw_multiline` instead of a
   `draw_line` each. Lint all 23 pass at 09:45 (before the cache edit was linted for sure).
+
+### 09:50-10:05 the stroke keep, measured
+- `ab.mjs --scenes=king --arms="look:--look-n39=on,off:" --pairs=3` (`build/d40gfx/king2`, busy
+  machine; per-run p50 8.6-14.4 ms). Per run (`build/d40gfx/split.cjs`):
+  | run | steady p50 | steady p99 | ease-window flush avg | ease-window wall avg |
+  |---|---|---|---|---|
+  | main look (king1) r0 / r1 | 12.3 / 11.8 | 22.0 / 22.8 | **28.2 / 24.9** | 40.2 / 35.9 |
+  | look + keep r0 / r1 / r2 | 8.7 / 14.3 / 12.1 | 17.4 / 23.2 / 23.8 | 6.0 / 12.7 / 8.9 | 14.1 / 28.5 / 21.9 |
+  | off r0 / r1 / r2 | 13.1 / 9.8 / 9.3 | 20.3 / 18.2 / 18.5 | 6.8 / 8.7 / 7.0 | 15.3 / 19.5 / 16.3 |
+- The ease hitch is gone (flush 28 -> 6-13 ms, as off). Whole-run p99 (ab's): look 17.4 / 27.1 / 23.8
+  vs off 20.3 / 19.5 / 18.6: medians 23.8 vs 19.5. The look runs that lost were the ones whose p50
+  also rose (the machine), but p99 - p50 is still look 8.7 / 12.7 / 11.6 vs off 7.3 / 9.5 / 9.1, and
+  the look keeps +82 draws and render CPU 1.40 vs 0.71 ms. Not "within about 1 ms" on this machine:
+  **the look stays off in the arena** (item 1 stands). The ease cause is fixed for every place that
+  draws prop strokes (the gauntlet's street floor uses the same `PropShadowInk`).

@@ -41,6 +41,18 @@ func test_the_same_box_always_draws_the_same_strokes() -> void:
 	assert_eq(PropShadowInk.strokes(hull), PropShadowInk.strokes(hull))
 
 
+func test_a_box_is_inked_once_and_kept_for_every_redraw() -> void:
+	var first: Array = PropShadowInk.inked(BOX, Vector2(12, 12))
+	var hull: PackedVector2Array = PropShadowInk.hull_of(BOX, Vector2(12, 12))
+	var kept_hull: PackedVector2Array = first[0]
+	var kept: PackedVector2Array = first[1]
+	assert_eq(kept_hull, hull)
+	assert_eq(kept, PropShadowInk.strokes(hull), "the kept strokes are the ones it would build")
+	assert_same(PropShadowInk.inked(BOX, Vector2(12, 12)), first, "a redraw builds nothing")
+	var other: PackedVector2Array = PropShadowInk.inked(BOX, Vector2(6, 6))[1]
+	assert_ne(other, kept, "another throw, other strokes")
+
+
 func test_nothing_is_drawn_and_the_caller_keeps_its_own_shadow_when_the_look_is_off() -> void:
 	LookN39.forced = 0
 	var ci: Node2D = autofree(Node2D.new())
