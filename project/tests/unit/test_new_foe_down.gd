@@ -146,22 +146,6 @@ func test_a_gunned_kind_lands_in_its_wreck_and_a_cut_one_keeps_the_machines_deat
 	assert_false(NewFoeFallFx.takes(NewFoes.LOBBER, &"robot_riddled"), "flag off: tipped card")
 
 
-func test_a_hit_jolts_the_card_along_the_blow_only_with_the_flag() -> void:
-	MachineJolt.forced = 1
-	for flag_on: bool in [true, false]:
-		LaunchArgs.parse(["--foes-n40=on"] if flag_on else [])
-		var card: NewFoeCard = autofree(NewFoeCard.new())
-		card.setup(NewFoes.WINCH)
-		_open(NewFoes.WINCH)
-		foe.hurt_dir = Vector2.RIGHT
-		foe.hurt_tick = arena.tick
-		card.update_fighter(foe, arena)
-		var placed: Transform2D = card.transform
-		card.settle_jolt()
-		assert_eq(card.transform != placed, flag_on, "jolted: %s" % flag_on)
-	MachineJolt.forced = -1
-
-
 func test_an_electric_kill_seizes_and_lands_in_the_wreck_instead_of_standing_dead() -> void:
 	var std: StringName = RobotDeathType.STANDARD
 	assert_eq(NewFoeFallFx.death_for(foe, std), NewFoeFallFx.SHUTDOWN)

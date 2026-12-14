@@ -19,3 +19,12 @@ static func broken(arena: CombatArena, h: Fighter) -> bool:
 	if arena == null or not h.alive() or not DuelParry.on(arena) or not on():
 		return false
 	return arena.duel.stance.broken(h.id)
+
+
+## True while new kind `h` is held still (a stun, a parry's hold, a break: its brain is not
+## stepped, so its last drawing would freeze, lock glint and all) and the flag is on.
+static func held(arena: CombatArena, h: Fighter) -> bool:
+	if arena == null or arena.squad_ai == null or not h.alive() or not on():
+		return false
+	var mind: SquadMind = arena.squad_ai.minds.get(h.id, null)
+	return mind != null and arena.tick < mind.stun_until

@@ -93,10 +93,11 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	_last = h.pos
 	var face: Vector2i = RigHeadCard.frame_of(h.facing.angle())
 	var down: bool = NewFoesN40.broken(arena, h)  # n40 foes: a broken one draws its own body
-	var drawn: NewFoeBrain = null if down else brain  # no leap, tremble or glint frozen by it
+	var held: bool = down or NewFoesN40.held(arena, h)  # a stunned one its recoil
+	var drawn: NewFoeBrain = null if held else brain  # no leap, tremble or glint frozen by it
 	_draw_down(down and not NewFoeDown.rising(arena, h))
 	var row: int = NewFoeDown.broken_row(h.id, arena.tick) if _down else ROW_HIT
-	frame_coords = Vector2i(face.x, row if down else row_of(h, drawn, arena.tick, moved))
+	frame_coords = Vector2i(face.x, row if held else row_of(h, drawn, arena.tick, moved))
 	flip_h = face.y == 1
 	var at: Vector2 = ground - Vector2(0.0, lift_px(drawn, arena.tick))
 	at.x += lock_shake(drawn, arena.tick)

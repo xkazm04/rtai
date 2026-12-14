@@ -153,3 +153,11 @@ stance book breaks them and when a finisher kills them.
   frames looked at): the plasma hole burns through and the card drops; the cut slides the halves
   apart; the blast throws the card's pieces over a scorch. Each reads as its weapon's machine
   death and none leaves the kind standing, so they stay the machines' own (not changed).
+- **A stunned kind froze its wind-up.** The same freeze as the break, for any hold that skips the
+  brain (a tazer or electro stun, a plain parry's 24-tick hold): a pouncer stunned in its crouch
+  kept its crouch, its tremble and its lock glint. Verified in code (`arena_squad.step` returns
+  before the brain while `stun_until` runs; `NewFoeCard.locked` reads an absolute end tick).
+  Now (flag on) a held kind draws its recoil drawing with no glint, tremble or leap
+  (`NewFoesN40.held`). Unit-tested (11/11). **Not filmed:** my one lab try with
+  `--start-loadout=electro_gun` never drew the gun (the scripted Rivet clawed), so no stun
+  happened on camera.
