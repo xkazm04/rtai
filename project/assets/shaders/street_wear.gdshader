@@ -61,6 +61,8 @@ uniform float glint_cut = 0.6;   // the lattice threshold: lower = more of each 
 uniform float glint_k = 1.0;
 // n40 gfx (--look-n40; n40 = 0 leaves the print exactly as n39 drew it): the wet street as reflections
 uniform float n40 = 0.0;
+uniform float pave_wet = 0.8;    // n40: a standing-water blotch on the soaked pavement prints at this
+uniform float pave_m = 1.6;      // n40: how far from the road's charcoal the pavement still holds water (m)
 uniform float rain_t = 0.0;      // the rain's clock in seconds from the sim tick (RainLayer): a replay rains the same
 uniform float wet_road = 0.8;    // the soaked road's multiply at wet = 1 (water darkens asphalt; lights cut out of it)
 uniform float sky_k = 0.1;       // a puddle mirrors the sky: its sheet lifts toward paper by this at wet = 1
@@ -272,6 +274,20 @@ void fragment() {
 		}
 		// rain: wet paper prints a shade darker and cooler (the pavement, the kerb, a roof), so the page reads soaked
 		o *= mix(vec3(1.0), wet_paper, wet);
+		if (n40 > 0.0 && wet > 0.0) {
+			// n40: the soaked pavement darkens in blotches of standing water, only within reach of the road (four
+			// taps pave_m away find the charcoal), so the roofs stay dry and the kerb side reads wet
+			vec2 rq = SCREEN_PIXEL_SIZE * pave_m * px_per_m;
+			float near_road = max(max(band(texture(screen_tex, uv + vec2(rq.x, 0.0)).rgb), band(texture(screen_tex, uv - vec2(rq.x, 0.0)).rgb)),
+				max(band(texture(screen_tex, uv + vec2(0.0, rq.y)).rgb), band(texture(screen_tex, uv - vec2(0.0, rq.y)).rgb)));
+			if (near_road > 0.0) {
+				vec2 fwp = FRAGCOORD.xy + world_px;
+				vec2 mp = (inv_x * fwp.x + inv_y * fwp.y) / 32.0;
+				float wn = vnoise(mp * 0.8 + 77.0) * 0.6 + vnoise(mp * 2.6 + 5.0) * 0.4;
+				float wpatch = smoothstep(0.52, 0.54, wn) * smoothstep(0.1, 0.45, wet) * near_road;
+				o = mix(o, o * pave_wet, wpatch * (1.0 - smoothstep(paper_hi - 0.06, paper_hi, d0)));
+			}
+		}
 		if (splash_n > 0 && wet > 0.0) {
 			// n40: on the wet pavement a splash prints as a wet-dark ring
 			vec2 fws = FRAGCOORD.xy + world_px;

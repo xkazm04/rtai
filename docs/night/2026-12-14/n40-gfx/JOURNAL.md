@@ -176,3 +176,11 @@
   reach with its slip), and the grade skips the loop on the pale print (pavement, roofs). Re-measured, two
   ABBA pairs: off 0.978 / 0.585 against on 0.852 / 0.716: **-0.13 and +0.13 ms, a wash**. The tilt frame shows
   the streak rows unclipped.
+
+## The pavement soaks too, second try (04:00-04:08)
+
+- The reverted try darkened every pale pixel by tone and printed camouflage on the roofs. This one only lets a
+  pale pixel hold water when one of four taps 1.6 m away finds the road's charcoal (so: the kerb side of the
+  pavement, never a roof). Darker blotches (x0.8) from a world-locked lattice. Same frame, 2x
+  (`wet_pavement_2x.png`): the pavement between the shop fans now reads damp; the roofs are unchanged. Subtle;
+  kept. Four extra taps per pale pixel, only while wet.
