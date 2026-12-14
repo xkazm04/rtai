@@ -18,7 +18,8 @@ looked at.
    knee with the hook arm hanging, lobber over its fallen sling arm, snapper with its jaw on the
    street), gets up through its recoil drawing; a hit jolts it along the blow; a finisher throws
    it clear and lays its wreck with its springs, cable, canisters or tongs; a gunned one goes over
-   into the same wreck instead of standing riddled or lying as a tipped card.
+   into the same wreck instead of standing riddled or lying as a tipped card; an electric kill no
+   longer leaves it standing dead; a stunned one no longer freezes its wind-up and lock glint.
 
 ## What landed
 
@@ -32,6 +33,8 @@ looked at.
 | `3773d0b69` | a broken kind gets up through its recoil drawing |
 | `1c6124fa9` | the pouncer's flying springs drawn half again larger |
 | `233ad5da7` | **an electric kill no longer leaves the kind standing dead** (found while looking for the next worst thing; true on main under `--n39=on`): it seizes, greys with sparks and goes over into its wreck |
+| `296026c0b` | a stunned kind (tazer, electro, a plain parry's hold) shows its recoil instead of freezing its wind-up, tremble and lock glint |
+| `0ef539aae` | a held lobber's arrived canister lies on the street instead of hanging 0.6 m in the air |
 | (closing) | report |
 
 **Tried and changed:** the finisher's first throw (0.7 m) left the wreck under Rivet's feet;
@@ -72,7 +75,8 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
 `new_foe_finish_fx.gd`, `new_foe_finish_parts.gd`, `new_foe_fall_fx.gd`, `new_foe_break_sound.gd`,
 `art/<kind>_down.png` x4; changed: `new_foe_card.gd`, `new_foe_marks.gd`, `snapper_neck.gd`),
 `dev/n39_foes/` (lab answer, tally), `dev/n40_foes/foe_stance_watch.gd`,
-`tools/art/new_foe_down_pack.py`, `tests/unit/test_new_foe_down.gd`, `test_new_foe_break_sound.gd`.
+`tools/art/new_foe_down_pack.py`, `tests/unit/test_new_foe_down.gd`, `test_new_foe_held.gd`,
+`test_new_foe_break_sound.gd`.
 
 ## Numbers
 
@@ -108,6 +112,8 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
 - Only falls (rounds, blunt, fire) and the finisher land in the drawn wreck; a blade cut, a
   plasma hole and a blast still cut or burst the standing card (the machines' own deaths).
 - The stance book's bracket sits where the standing figure's top would be, above a slumped body.
+- The stunned recoil (`296026c0b`) is unit-tested but not filmed: my lab try with the electro
+  gun never drew it.
 - The four kinds' register is still 3 of 14 stages (judges, a second pitch); the finisher kill is
   drawn but not a `signature_kills.json` row, so the register's fatality stage does not see it.
 - What I would do next: watch a person play waves 2-6; give the blade and blast deaths the wreck
@@ -123,9 +129,14 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
    `pouncer_parry_finisher_after.mp4`: parry, finisher; pieces vs a wreck with its springs out.
 3. `still_lobber_gun_death_before_top_after_bottom.png` with `lobber_gun_death_before_flag_off.mp4` |
    `lobber_gun_death_after_flag_on.mp4`: a pistol kill; the riddled standing card vs its fall and wreck.
-4. `still_winch_broken_after.png`, `winch_broken_after.mp4`, `pouncer_broken_after.mp4`: Rivet
+4. `still_pouncer_pair_chain_finishers.png`, `pouncer_pair_chain_finishers.mp4`: parry,
+   finisher, the second pouncer broken by the ring and one claw, slumped, finished: two wrecks
+   0.8 s apart.
+5. `still_lobber_electric_death_before_top_after_bottom.png` with `lobber_electric_death_before.mp4` |
+   `lobber_electric_death_after.mp4`: an electric kill; before, the dead lobber stands on.
+6. `still_winch_broken_after.png`, `winch_broken_after.mp4`, `pouncer_broken_after.mp4`: Rivet
    parries and does not finish; the kind slumps in its own drawing and gets up.
-5. `<kind>_break_and_finish_with_sound.mp4` (x4): with sound, for your ear.
+7. `<kind>_break_and_finish_with_sound.mp4` (x4): with sound, for your ear.
 
 ## Gate
 
