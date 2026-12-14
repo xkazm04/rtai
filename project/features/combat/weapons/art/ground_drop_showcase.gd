@@ -89,21 +89,12 @@ static func sign_x(shot: Vector2) -> float:
 static func _outline(tex: Texture2D, grid: Vector2i, frame: Vector2i) -> PackedVector2Array:
 	var key: String = "%s:%s:%s" % [tex.get_rid(), grid, frame]
 	if not _outlines.has(key):
+		_outlines[key] = KillOutlines.baked(tex, grid, frame)  # n40 impact: no GPU read when baked
+	if _outlines[key].is_empty():
 		var image: Image = StripReadback.image(tex)  # n39 impact: one GPU read a strip (PF-06b)
 		@warning_ignore("integer_division")
 		var size: Vector2i = image.get_size() / grid
-		var bits: BitMap = BitMap.new()
-		bits.create_from_image_alpha(image.get_region(Rect2i(size * frame, size)), 0.5)
-		var largest: PackedVector2Array = [Vector2.ZERO]
-		var area: float = 0.0
-		for poly: PackedVector2Array in bits.opaque_to_polygons(Rect2i(Vector2i.ZERO, size), 1.0):
-			var twice_area: float = 0.0
-			for i: int in poly.size():
-				twice_area += poly[i - 1].cross(poly[i])
-			if absf(twice_area) > area:
-				area = absf(twice_area)
-				largest = poly
-		_outlines[key] = Transform2D(0.0, -Vector2(size) * 0.5) * largest
+		_outlines[key] = KillOutlines.centred(KillOutlines.measure(image, grid, frame), size)
 	return _outlines[key]
 
 

@@ -7,9 +7,8 @@ extends Node
 ## cast_cards.json sheets, its living sheets by file name) are asked of a worker through
 ## StreetStrips when the kind first stands in the fight (a scan of the arena's hostiles every
 ## SCAN_FRAMES frames), so the death finds them decoded. Rivet's strike and gait strips warm at the
-## attach. Only WHEN a decode runs moves (StreetStrips.get_tex returns the same texture), never a
-## pixel. On by default (an arm since the n39 owner verdict); `-- --warm-kills=off` is the before;
-## `--strip-prefetch=off` turns every prefetch off.
+## attach. Only WHEN a decode runs moves, never a pixel. On by default (n39 verdict);
+## `-- --warm-kills=off` is the before; `--strip-prefetch=off` turns every prefetch off.
 
 const SCAN_FRAMES: int = 20
 ## How often (frames) the next wave's kinds are asked of BossIntel.next_kinds (no RNG drawn).
@@ -68,6 +67,7 @@ static func attach(parent: Node) -> void:
 	parent.add_child(w)
 	for file: String in RIVET:
 		StreetStrips.prefetch(StreetWalkerCards.DIR + w.view_art + "/" + file)
+	KillOutlines.warm()  # n40 impact: the baked outlines parse behind the load, not at a kill
 
 
 func _process(_delta: float) -> void:
