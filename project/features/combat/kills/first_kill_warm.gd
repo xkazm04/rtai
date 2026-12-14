@@ -4,10 +4,11 @@ extends RefCounted
 ## `--verbose` gauntlet run, seed 1, n40 on: "Completed load ... at thread -1" from the first kill
 ## on): the floor pickup's showcase picture the dropped rifle is drawn with, the quest dead strip
 ## and the contractor card GroundDropShowcase asks when it measures the body, Rivet's guard strip,
-## the rounds' hit cells (GunFxImpactCells), and the cue sounds (SoundBank loads a take on its
-## first play: the kill punch, the blood spurt, the impact thuds). Asked of a worker at the
-## fight's attach (FightWarm), so the kill finds them
-## loaded. Only WHEN a load runs moves (the same resource comes back), never a pixel or a sound.
+## the rounds' hit cells (GunFxImpactCells), the n39 street robots' card sheets (NewFoeCard: a
+## 40-51 ms load on the frame a pouncer, winch or lobber first arrives), and the cue sounds
+## (SoundBank loads a take on its first play: the kill punch, the blood spurt, the impact thuds).
+## Asked of a worker at the fight's attach (FightWarm), so the kill finds them loaded. Only WHEN a
+## load runs moves (the same resource comes back), never a pixel or a sound.
 ## `--impact-n40` (or `--n40`) only.
 
 const SFX: String = "res://assets/audio/sfx/"
@@ -25,6 +26,8 @@ static func paths(art: String) -> PackedStringArray:
 	_add(out, StreetWalkerCards.DIR + art + "/" + PlayerGuardPose.STRIP)
 	for file: String in GunFxImpactCells.FILES.values():  # a round's hit on the street / a body
 		_add(out, GunFxImpactCells.DIR + file)
+	for kind: StringName in NewFoes.KINDS:  # a robot wave's card sheet, loaded on its arrival frame
+		_add(out, NewFoeCard.ART % kind)
 	for file: String in ResourceLoader.list_directory(SFX):
 		if file.ends_with(".wav") or file.ends_with(".ogg"):
 			_add(out, SFX + file)

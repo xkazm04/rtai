@@ -46,6 +46,10 @@ these are timing changes plus one decluttered beat.
   perfect flare still burning stops (it sat on Rivet's knees under the answer's flare on Kronk).
 - `ff3df6b3c` a boss answer draws no ring: its cream ring at his feet with the soul's teal strike stroke
   through it read as a dial on Kronk's chest. A street answer keeps its ring.
+- (director's item, 04:15) the robot waves' arrival hitch halves: the n39 street robots' card sheets
+  (`NewFoeCard`, loaded on the main thread the frame a pouncer, winch or lobber first arrives, 37-51 ms) are
+  asked of a worker at the attach. What is left of the arrival frame (32-51 ms) is the rig and card build,
+  not a load; a one-time sheet draw to move an upload changed nothing and was reverted.
 - Journal-only commits: `f25bbd091` (roam hits read), `01f2c4c73` (Kronk answer move tried), `58b521669`.
 
 **Tried and reverted:** `AnswerClear`, walking the answer burst off Rivet's card along Rivet -> boss on Kronk
@@ -75,6 +79,8 @@ loads, not the drop's draw).
   so it cannot show them.
 - Roam fight (their branch applied for one run): 0 -> 0 frames over 25 ms; no gain to claim, no harm.
 - First kill's own handler (`KillView._on_killed`, probed): 5.1-5.3 ms -> 0.65 ms.
+- Robot wave arrival frames (90 s gauntlet, seed 1, two runs an arm): pouncer 96 / 73 -> 51 / 50 ms, winch
+  70 / 58 -> 32 / 35 ms, lobber 76 / 79 -> 38 / 41 ms. `NewFoeCard.show_rig` on arrival 37-51 ms -> 0.1 ms.
 - Not claimed: the King duel take (frames hover at 25 ms there; counts 198 / 189 -> 53 / 21, no cause found).
 
 ## Shared edits
@@ -138,5 +144,8 @@ twice before the close; the last hour went to measuring (quest 1 at Dock 9) and 
   what is left of that frame is not mine to name yet (it did not show in the last runs).
 - The blood blot beside each corpse sits a little apart from the body and reads as an object at a glance; I
   looked and left it (it is blood, and moving it is a look call).
+- The robot waves still arrive on a 32-51 ms frame: the first rig and card of a new kind are built that
+  frame (a build, not a load). The fix is in `features/arena` / the foes lane (build the card and rig a few
+  frames before the robot shows, or pool them), not a warm-up.
 - The roam lane's fight shows every mark small at the city zoom: the answer is the pocket's camera zoom, not
   bigger marks.

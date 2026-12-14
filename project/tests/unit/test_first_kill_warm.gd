@@ -76,3 +76,9 @@ func test_the_attach_parses_the_kill_rows_only_with_the_pass_on() -> void:
 	ImpactN40.mode = &"on"
 	FirstKillWarm.attach(warm)
 	assert_true(KillTrackRows._loaded, "on: parsed at the attach")
+
+
+func test_the_street_robots_card_sheets_are_listed() -> void:
+	var got: PackedStringArray = FirstKillWarm.paths("p70")
+	for kind: StringName in NewFoes.KINDS:
+		assert_has(got, NewFoeCard.ART % kind, "loaded on the frame a %s first arrives" % kind)

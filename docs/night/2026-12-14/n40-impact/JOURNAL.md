@@ -260,3 +260,23 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   271 and 412 at 23-25 ms in both), max 51.8 -> 41.8 ms (frame 2, the start), p99 14.5 / 14.7 ms. A
   small gain at Dock 9: the fast-forward has already loaded most of what the fight uses before the
   timed frames begin, so this bench cannot show a quest's FIRST kill. No code changed after the gates.
+
+## Director's item (04:00-04:15): the robot waves' arrival hitch
+
+- Play-pass: robot waves arrive with a one-frame 40-61 ms hitch named as `arena_robot_rigs.gd`. Timing
+  probe in `ArenaRobotRigs._pose_fighter` (not committed), 90 s gauntlet, seed 1, `--n40=on`: the
+  first frame of each new street kind costs `NewFoeCard.show_rig` 37.4 ms (pouncer), 51.5 ms (winch),
+  39.8 ms (lobber): `NewFoeCard.setup` does `load("res://features/combat/foes/art/<kind>.png")` on
+  the main thread. The first robot rig of a fight also builds in 7.7-9.3 ms (later ones 0.5 ms).
+- **Built:** the four new-foe card sheets (`NewFoes.KINDS`) join `FirstKillWarm.paths`, asked of a
+  worker at the attach. Probe after: `show_rig` on arrival 0.1 ms.
+- **Measured** (frames over 25 ms at the arrival frames, 90 s gauntlet, two off runs, two on runs):
+  pouncer 1480: 96 / 73 ms -> 51 / 50 ms; winch 2500: 70 / 58 -> 32 / 35; lobber 3275: 76 / 79 -> 38 /
+  41. Whole-run counts swing with the machine (off 264 / 67 frames over 25 ms) and are not compared.
+- **What is left is not a load:** the arrival frames are now "flush"-bound (32-51 ms): the rig and card
+  build of a new kind and its first draw. Tried drawing each sheet once (a 4 px region, as soon as the
+  worker had it) to move a texture upload: no change (50 / 35 / 41 ms), reverted. Stopped there, as
+  asked: the rest is a build on the arrival frame, not something a warm-up moves.
+- Night off: the new kinds do not spawn; the off-night robot hitch the play-pass also saw is not
+  covered by this change (thug / gunner cards go through StreetStrips, which FightWarm already warms).
+- Test +1 (`test_first_kill_warm`: the four sheets listed); 23/23 with the warm suites.
