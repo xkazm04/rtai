@@ -73,6 +73,8 @@ static func add_view(r: RoamWorld, world: World, city_view: CityView, city: City
 	world.add_child(r.cast)
 	Log.info("roam", "cast rigs: %s" % r.cast.attach(r.stage, r.view, world.context()))
 	_as_quest_one(r, world)
+	@warning_ignore("return_value_discarded")
+	RoamNotice.attach(world, r.stage, r.view.notice)
 	if city_view.rig != null:
 		@warning_ignore("return_value_discarded")
 		RoamCam.attach(world, city_view.rig, r.stage, world.context().clock)

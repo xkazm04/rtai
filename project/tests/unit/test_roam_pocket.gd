@@ -126,3 +126,16 @@ func test_rivet_does_not_repair_while_a_pocket_is_open_and_does_after() -> void:
 	s.pocket.rivet_down(s)
 	s.arena.step(3)
 	assert_gt(r.hp, r.max_hp * 0.5, "the pocket over: he repairs")
+
+
+func test_a_lost_fight_is_said_on_the_notice_line() -> void:
+	var s: RoamStage = _stage([], 0)
+	var notice: SaveNotice = SaveNotice.new()
+	var host: Node = Node.new()
+	add_child_autofree(host)
+	var n: RoamNotice = RoamNotice.attach(host, s, notice)
+	n._process(0.0)
+	assert_eq(notice.text(), "", "nothing to say yet")
+	s.deaths += 1
+	n._process(0.0)
+	assert_ne(notice.text(), "", "he went down: the line says so")

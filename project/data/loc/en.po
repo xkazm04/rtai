@@ -320,6 +320,9 @@ msgstr "Skip line [use]"
 msgid "PROLOGUE__SQUAD"
 msgstr "Clear Mulroney's squad"
 
+msgid "ROAM__WOKE"
+msgstr "Knocked flat by the police. You come to where you started; the heat is off."
+
 msgid "SAVE__NOTICE_FELL_BACK"
 msgstr "A save was damaged. Loaded the last good one."
 
