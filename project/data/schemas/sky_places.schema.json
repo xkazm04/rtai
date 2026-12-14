@@ -34,6 +34,12 @@
             ],
             "type": "string"
           },
+          "needs": {
+            "enum": [
+              "look_n40"
+            ],
+            "type": "string"
+          },
           "sky": {
             "enum": [
               "day",

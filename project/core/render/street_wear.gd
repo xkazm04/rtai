@@ -15,11 +15,17 @@ const GRIME_FULL_PPM: float = 44.0
 const ROAD_TINT: Vector3 = Vector3(0.97, 1.0, 1.05)
 ## The wear shader's wake arrays (points per tyre track).
 const WAKE_MAX: int = 12
+## n40 gfx: the most foot splashes the print carries (FootSplash).
+const SPLASH_MAX: int = 16
+## n40 gfx: the streaks' strength per unit of wetness (the rain's 0.55 gives about 0.8).
+const STREAK_PER_WET: float = 1.5
 
 ## The mounted layer (one host draws at a time), or null: LightLayer hands it its lights.
 static var live: StreetWear = null
 ## The share of the street under water, 0..1 (a rain look raises it; every layer reads it).
 static var wet: float = 0.0
+## n40 gfx: how hard it rains, 0..1, while a place's rain sets in (RainFall); -1 = the sky's answer.
+static var rain_amt: float = -1.0
 
 ## How many lights the ground print carries this tick.
 var lights: int = 0
@@ -35,6 +41,7 @@ static func mount(parent: Node) -> StreetWear:
 	if not LookN39.on() or not ResourceLoader.exists(SHADER):
 		return null
 	wet = SkyN39.wet_of(SkyN39.id())
+	rain_amt = -1.0
 	var s: StreetWear = StreetWear.new()
 	s._build()
 	parent.add_child(s)
@@ -59,6 +66,7 @@ func _build() -> void:
 	_mat.set_shader_parameter(&"ink_tone", Vector3(ink.r, ink.g, ink.b))
 	_mat.set_shader_parameter(&"paper_tone", Vector3(paper.r, paper.g, paper.b))
 	_mat.set_shader_parameter(&"road_tint", ROAD_TINT)
+	_mat.set_shader_parameter(&"n40", 1.0 if LookN40.on() else 0.0)  # n40 gfx: wet reflections
 	rect.material = _mat
 	add_child(rect)
 
@@ -83,8 +91,10 @@ func _lock() -> void:
 		return
 	var fc: Transform2D = vp.get_final_transform() * vp.canvas_transform
 	var inv: Transform2D = fc.affine_inverse()
+	var streak: float = streak_on()
 	for m: ShaderMaterial in [_mat, _grade]:
 		if m != null:
+			m.set_shader_parameter(&"streak_on", streak)
 			m.set_shader_parameter(&"inv_x", inv.x)
 			m.set_shader_parameter(&"inv_y", inv.y)
 			m.set_shader_parameter(&"world_px", lock_px(fc))
@@ -92,7 +102,21 @@ func _lock() -> void:
 	_mat.set_shader_parameter(&"px_per_m", ppm)
 	_mat.set_shader_parameter(&"grime_amt", grime_at(ppm))
 	_mat.set_shader_parameter(&"wet", clampf(wet, 0.0, 1.0))
-	_mat.set_shader_parameter(&"rain", 1.0 if SkyN39.raining() else 0.0)
+	_mat.set_shader_parameter(&"rain", rain_now())
+
+
+## n40 gfx: how strongly the lights mirror on the soaked street (0 dry, or the n40 look off).
+static func streak_on() -> float:
+	if not LookN40.on():
+		return 0.0
+	return clampf(wet * STREAK_PER_WET, 0.0, 1.0)
+
+
+## How hard it rains on the street print now: a place's ramp, else 1 under a rain sky, else 0.
+static func rain_now() -> float:
+	if rain_amt >= 0.0:
+		return clampf(rain_amt, 0.0, 1.0)
+	return 1.0 if SkyN39.raining() else 0.0
 
 
 ## The lights printed into the ground this tick (GroundLight.rows: a, b, c per light). `grade`
@@ -112,6 +136,22 @@ func set_lights(rows: Array[PackedVector4Array], grade: ShaderMaterial = null) -
 			m.set_shader_parameter(&"light_a", full[0])
 			m.set_shader_parameter(&"light_b", full[1])
 			m.set_shader_parameter(&"light_c", full[2])
+
+
+## n40 gfx: the drop rings' clock (RainLayer.seconds of the sim tick; read only under the n40 look).
+func set_rain_clock(seconds: float) -> void:
+	_mat.set_shader_parameter(&"rain_t", seconds)
+
+
+## n40 gfx: the foot splashes on the wet road (FootSplash.rows_now: x m, y m, age 0..1, 0).
+func set_splash(rows: PackedVector4Array) -> void:
+	_mat.set_shader_parameter(&"splash_n", mini(rows.size(), SPLASH_MAX))
+	if rows.is_empty():
+		return
+	var full: PackedVector4Array = rows.duplicate()
+	@warning_ignore("return_value_discarded")
+	full.resize(SPLASH_MAX)
+	_mat.set_shader_parameter(&"splash", full)
 
 
 ## The driven car's wake in the rain: its two rear tyres' recent track, WAKE_MAX points each as

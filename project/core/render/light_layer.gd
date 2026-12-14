@@ -1,11 +1,9 @@
 class_name LightLayer
 extends CanvasLayer
-## The 2D light model (data/tables/lights.json, gtai.lights/1; core/render/README.md): the
-## time-of-day grade (grade_ink.gdshader re-prints the screen darker; day = hidden) under a pool
-## of additive light quads, one MultiMesh draw, banded by light_ink.gdshader so lights print as
-## paper / accent ink. Lights live on the 60 Hz tick (add() takes the tick, step() fades them),
-## never on a frame delta. Render only. Usage: add_child(LightLayer.new()), then add() /
-## remove() and step(tick) per frame.
+## The 2D light model (lights.json, core/render/README.md): the time-of-day grade (grade_ink:
+## re-prints the screen darker; day = hidden) under a pool of additive light quads (one MultiMesh,
+## banded by light_ink: paper / accent ink). Lights live on the 60 Hz tick, never a frame delta.
+## Render only. Usage: add_child(LightLayer.new()), then add() / remove() and step(tick).
 
 ## n39 gfx round 4: the grade the lamps answer changed (a fade passed half-way).
 signal grade_changed(id: StringName)
@@ -17,8 +15,7 @@ const GRADE_SHADER: String = "res://assets/shaders/grade_ink.gdshader"
 const MAX_FLASH_HZ: float = 3.0
 ## A grade row's shader uniforms (lights.json `grades`).
 const GRADE_KEYS: Array[StringName] = [&"paper_level", &"gamma", &"accent_keep"]
-## Below this page age the grade rect does not draw for it.
-const AGE_EPS: float = 0.004
+const AGE_EPS: float = 0.004  # below this page age the grade rect does not draw for it
 
 var kinds: Dictionary[StringName, Dictionary] = {}
 var grades: Dictionary[StringName, Dictionary] = {}
@@ -76,8 +73,7 @@ func _init() -> void:
 		set_grade(SkyN39.grade_of(SkyN39.id()))
 
 
-## The grade by id (`day`, `night`); unknown ids grade as day. An identity grade (paper_level 1,
-## gamma 1: `day`) hides the rect, so the day print pays no screen read.
+## The grade by id; unknown ids grade as day. An identity grade (`day`) hides the rect (no read).
 func set_grade(id: StringName) -> void:
 	grade = id if grades.has(id) else &"day"
 	var row: Dictionary = grades.get(grade, {})
@@ -87,11 +83,15 @@ func set_grade(id: StringName) -> void:
 	_grade.visible = _grade_draws()
 
 
-## n39 gfx round 4: falls to grade `id` over `ticks` sim ticks (GradeFade: the lamps answer
-## half-way down, grade_changed). The grade rect's material: grade_material().
+## n39 gfx round 4: falls to grade `id` over `ticks` sim ticks (GradeFade; lamps at half-way).
 func fade_grade(id: StringName, ticks: int) -> void:
 	_fade = GradeFade.begin(self, id, ticks)
 	_grade.visible = true
+
+
+## n40 gfx: rain sets in over `ticks` sim ticks (RainFall, stepped by the rain layer).
+func start_rain(ticks: int) -> void:
+	_rain = RainFall.begin(self, _rain, ticks)
 
 
 func grade_material() -> ShaderMaterial:
@@ -194,6 +194,7 @@ func _load(text: String) -> void:
 		k["alt_color"] = pal.color(StringName(alt))
 		var kid: String = row["id"]
 		kinds[StringName(kid)] = k
+	LookN40.swap_kinds(kinds)  # n40 gfx: the headlight's softer beam under --look-n40
 	for row: Dictionary in d.get("grades", []):
 		var gid: String = row["id"]
 		grades[StringName(gid)] = row

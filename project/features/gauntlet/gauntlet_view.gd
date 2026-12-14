@@ -22,6 +22,8 @@ func _ready() -> void:
 	if print_stage != null:  # n39 gfx: lamp pools under --sky-n39=dusk|rain, nothing by day
 		_lamps = StreetLampPools.follow(print_stage.lights, _street)
 		_sky = StreetSky.follow(print_stage.lights, _street, _lamps)  # n39 gfx: dusk by place
+		@warning_ignore("return_value_discarded")
+		FootSplash.attach(self, _stage.arena)  # n40 gfx: feet splash on the wet street (--look-n40)
 	if blood != null:
 		# The quest's pool hook reads the victim again before the fighter is moved.
 		# With no second lookup, both human blood and machine oil use _locate's free point.

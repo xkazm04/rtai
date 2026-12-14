@@ -2303,6 +2303,24 @@
         "on"
       ]
     },
+    "look_n40": {
+      "added": "2026-12-14",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-14 DECISION n40 gfx look",
+      "default": "off",
+      "flag": "--look-n40",
+      "kind": "experiment",
+      "lane": "n40-gfx",
+      "note": "n40 gfx: the city's look, night n40: rain as a place (sky_places.json gauntlet_rain: the street's later blocks turn wet under falling rain, puddles catch light, lamps streak on the wet road); on also under --n40=on, an explicit --look-n40=off wins; render only",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "machine_jolt": {
       "added": "2026-12-01",
       "area": "03",
@@ -3926,6 +3944,18 @@
         "off",
         "on"
       ]
+    },
+    "street_take": {
+      "added": "2026-12-14",
+      "area": "05",
+      "decision": "2026-12-14 DECISION n40 gfx street take",
+      "flag": "--street-take",
+      "kind": "capture",
+      "lane": "n40-gfx",
+      "note": "n40 gfx: --street-take=<from>,<to>,<every>,<abs dir> (dev/n40_gfx/street_take.tscn) saves the gauntlet's rendered frame every <every> ticks from sim tick <from> to <to> as PNGs, running the street fast up to <from>; ignored elsewhere",
+      "retire": "keep: dev capture",
+      "sim": false,
+      "status": "live"
     },
     "strike_cards": {
       "added": "2026-12-02",

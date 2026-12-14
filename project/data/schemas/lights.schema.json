@@ -166,6 +166,10 @@
             "minimum": 0,
             "type": "integer"
           },
+          "n40_of": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
           "radius_m": {
             "maximum": 64,
             "minimum": 0.1,

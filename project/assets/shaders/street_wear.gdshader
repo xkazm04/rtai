@@ -59,6 +59,19 @@ uniform float wake_k = 0.55;
 uniform float glint_rows = 4.0;  // rows of light glints per metre on wet ground
 uniform float glint_cut = 0.6;   // the lattice threshold: lower = more of each row is a dash
 uniform float glint_k = 1.0;
+// n40 gfx (--look-n40; n40 = 0 leaves the print exactly as n39 drew it): the wet street as reflections
+uniform float n40 = 0.0;
+uniform float pave_wet = 0.8;    // n40: a standing-water blotch on the soaked pavement prints at this
+uniform float pave_m = 1.6;      // n40: how far from the road's charcoal the pavement still holds water (m)
+uniform float rain_t = 0.0;      // the rain's clock in seconds from the sim tick (RainLayer): a replay rains the same
+uniform float wet_road = 0.8;    // the soaked road's multiply at wet = 1 (water darkens asphalt; lights cut out of it)
+uniform float sky_k = 0.1;       // a puddle mirrors the sky: its sheet lifts toward paper by this at wet = 1
+uniform float pool_k = 0.6;      // a puddle inside a light catches it: the light's ink over the water
+// n40: feet in the rain (features/city/view/foot_splash.gd): (x m, y m, age 0..1, 0) per splash
+uniform int splash_n = 0;
+uniform vec4 splash[16];
+uniform float splash_k = 0.85;
+uniform float streak_k = 1.0;    // every light lays a broken streak down the wet road (ground_light: streak())
 
 float vnoise(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
@@ -145,6 +158,29 @@ float track_seg(vec2 m, vec4 a, vec4 b, float px) {
 	return (1.0 - smoothstep(wake_w, wake_w + 1.5 * px, sd)) * mix(a.z, b.z, t);
 }
 
+// n40: the splashes at m as (crown, wet spot): a bold paper ring widening from where the foot struck, with four
+// drops thrown out of it early, and a dark wet spot inside that dries as it ages
+vec2 splashes(vec2 m, float px) {
+	vec2 o = vec2(0.0);
+	for (int i = 0; i < splash_n; i++) {
+		vec4 s = splash[i];
+		vec2 d = m - s.xy;
+		float r = length(d);
+		if (r > 0.8) {
+			continue;
+		}
+		float age = s.z;
+		float fade = (1.0 - age) * (1.0 - age);
+		float ring = 1.0 - smoothstep(0.045, 0.045 + 1.5 * px, abs(r - 0.12 - age * 0.5));
+		float fan = abs(fract(atan(d.y, d.x) / 1.5708 + s.x * 3.1) - 0.5);
+		float drop = (1.0 - smoothstep(0.04, 0.04 + 1.5 * px, length(vec2(r - 0.22 - age * 0.6, fan * r * 1.4))))
+			* step(age, 0.5);
+		float spot = 1.0 - smoothstep(0.1 + age * 0.4, 0.12 + age * 0.4 + 1.5 * px, r);
+		o = max(o, vec2(max(ring, drop) * fade, spot * (1.0 - age)));
+	}
+	return o;
+}
+
 float wake(vec2 m, float px) {
 	float w = 0.0;
 	for (int i = 0; i + 1 < wake_n; i++) {
@@ -157,7 +193,7 @@ float wake(vec2 m, float px) {
 // (a blood pool, a vermilion cue, a teal soul) keeps its own ink: light never turns red into pink.
 // On wet ground (sheen > 0: the rain's road, a puddle) the strongest light also breaks into short flat dashes of its
 // own ink in world-anchored rows: the reflection as a printed shape, not a gloss.
-vec3 lit(vec3 o, vec2 fw, float sheen) {
+vec3 lit(vec3 o, vec2 fw, float sheen, float pud) {
 	float keep = 1.0 - smoothstep(0.26, 0.36, max(o.r, max(o.g, o.b)) - min(o.r, min(o.g, o.b)));
 	if (keep <= 0.0) {
 		return o;
@@ -174,12 +210,27 @@ vec3 lit(vec3 o, vec2 fw, float sheen) {
 		vec4 cc = light_c[i];
 		vec3 alt = vec3(floor(cc.w / 65536.0), mod(floor(cc.w / 256.0), 256.0), mod(cc.w, 256.0)) / 255.0;
 		vec3 ink = mix(cc.rgb, alt, light_b[i].w * step(band, 1.0));
-		float share = light_share(i, band);
+		float share = light_share(i, band) * (1.0 - wet_pool * streak_on * step(1e-4, sheen) * (1.0 - pud));
 		o = mix(o, ink, share * keep);
 		if (share > top) {
 			top = share;
 			top_ink = ink;
 		}
+	}
+	if (streak_on > 0.0 && sheen > 0.0) {
+		// the puddle inside a light holds it; every light's streak lies on the wet road
+		o = mix(o, top_ink, top * top * pud * pool_k * keep);
+		float st = 0.0;
+		vec3 st_ink = paper_tone;
+		for (int i = 0; i < light_n; i++) {
+			float v = streak(i, m);
+			if (v > st) {
+				st = v;
+				vec4 cc = light_c[i];
+				st_ink = cc.rgb;
+			}
+		}
+		o = mix(o, st_ink, st * streak_k * streak_on * keep);
 	}
 	if (sheen > 0.0 && top > 0.0) {
 		float row = floor(m.y * glint_rows);
@@ -197,6 +248,7 @@ void fragment() {
 	float d0 = dens(c);
 	vec3 o = c;
 	float sheen = 0.0; // how wet this ground pixel is, 0..1: a light on it breaks into glints (lit())
+	float pud = 0.0;   // n40: how much of this pixel is standing water (lit(): a puddle catches the light)
 	if (d0 < paper_hi) {
 		if (grime_k * grime_amt > 0.0) {
 			// the pavement: dirt gathers along what is drawn on the paper (tile joints, cracks, the foot of a prop or a
@@ -222,6 +274,26 @@ void fragment() {
 		}
 		// rain: wet paper prints a shade darker and cooler (the pavement, the kerb, a roof), so the page reads soaked
 		o *= mix(vec3(1.0), wet_paper, wet);
+		if (n40 > 0.0 && wet > 0.0) {
+			// n40: the soaked pavement darkens in blotches of standing water, only within reach of the road (four
+			// taps pave_m away find the charcoal), so the roofs stay dry and the kerb side reads wet
+			vec2 rq = SCREEN_PIXEL_SIZE * pave_m * px_per_m;
+			float near_road = max(max(band(texture(screen_tex, uv + vec2(rq.x, 0.0)).rgb), band(texture(screen_tex, uv - vec2(rq.x, 0.0)).rgb)),
+				max(band(texture(screen_tex, uv + vec2(0.0, rq.y)).rgb), band(texture(screen_tex, uv - vec2(0.0, rq.y)).rgb)));
+			if (near_road > 0.0) {
+				vec2 fwp = FRAGCOORD.xy + world_px;
+				vec2 mp = (inv_x * fwp.x + inv_y * fwp.y) / 32.0;
+				float wn = vnoise(mp * 0.8 + 77.0) * 0.6 + vnoise(mp * 2.6 + 5.0) * 0.4;
+				float wpatch = smoothstep(0.52, 0.54, wn) * smoothstep(0.1, 0.45, wet) * near_road;
+				o = mix(o, o * pave_wet, wpatch * (1.0 - smoothstep(paper_hi - 0.06, paper_hi, d0)));
+			}
+		}
+		if (splash_n > 0 && wet > 0.0) {
+			// n40: on the wet pavement a splash prints as a wet-dark ring
+			vec2 fws = FRAGCOORD.xy + world_px;
+			vec2 sp = splashes((inv_x * fws.x + inv_y * fws.y) / 32.0, 1.0 / px_per_m);
+			o = mix(o, o * 0.62, max(sp.x, sp.y * 0.6) * splash_k);
+		}
 	} else if (b0 > 0.0) {
 		// flatness: the four neighbours flat_m away are charcoal too (else this is a line, a prop or an edge)
 		vec2 r = SCREEN_PIXEL_SIZE * flat_m * px_per_m;
@@ -236,6 +308,7 @@ void fragment() {
 			vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
 			float px = 1.0 / px_per_m;
 			o = mix(o, clamp(o * road_tint, 0.0, 1.0), k);
+			o = mix(o, o * wet_road, wet * n40 * k); // n40: the soaked road
 			// repair patches: a darker, cooler slab in a broken ink outline
 			vec2 pt = patch(m, px);
 			o = mix(o, o * 0.84, pt.x * patch_k * k);
@@ -267,24 +340,33 @@ void fragment() {
 				vec3 calm = (c + n1 + n2 + n3 + n4) * 0.2 * road_tint;
 				// by day the sheet is hardly darker than the road (a body-sized dark blob under a fight hid the dark machines);
 				// the wet street keeps its darker water
-				o = mix(o, calm * mix(0.93, 0.82, wet), inside * pk * k);
-				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * pk * k);
+				vec3 sheet = calm * mix(0.93, 0.82, wet);
+				sheet = mix(sheet, mix(calm * wet_road, paper_tone, sky_k * wet), n40); // n40: water mirrors the sky
+				o = mix(o, sheet, inside * pk * k);
+				// n40: the soaked street's water has a soft edge (a full rim on every puddle drew a contour map)
+				o = mix(o, mix(ink_tone, paper_tone, lit), rim * mix(0.6, 0.3 + 0.2 * wet, lit) * pk * k * (1.0 - 0.45 * n40));
 				float row = floor(m.y * 3.2);
 				float glint = step(0.72, vnoise(vec2(m.x * 1.4, row * 5.7))) * (1.0 - smoothstep(0.0, 1.5 * px * 3.2, abs(fract(m.y * 3.2) - 0.5)));
 				o = mix(o, paper_tone, glint * inside * (1.0 - rim) * 0.22 * pk * k);
 			}
 			sheen = k * max(wet * 0.6, inside * (0.4 + 0.6 * wet));
+			pud = inside * pk * k;
 			// rain: one drop ring per 0.9 m cell, born on its own phase, widening and fading; bolder on water
 			if (rain > 0.0) {
 				vec2 rc = floor(m / 0.9);
 				vec2 ctr = 0.25 + 0.5 * vec2(cellv(rc, 13.0), cellv(rc, 14.0));
-				float beat = TIME * 1.1 + cellv(rc, 12.0) * 7.0;
+				float beat = mix(TIME, rain_t, n40) * 1.1 + cellv(rc, 12.0) * 7.0; // n40: on the sim clock
 				float age = fract(beat);
 				// a cell is struck on one beat in three (on water: two in three), never all cells at once
 				float struck = step(mix(0.68, 0.36, inside), cellv(rc + floor(beat) * vec2(5.0, 9.0), 15.0));
 				float dist = length(m / 0.9 - rc - ctr) * 0.9;
 				float ring = 1.0 - smoothstep(0.004, 0.004 + 1.5 * px, abs(dist - 0.03 - age * 0.27));
 				o = mix(o, paper_tone, ring * struck * (1.0 - age) * (1.0 - age) * (0.3 + 0.45 * inside) * rain * k);
+			}
+			if (splash_n > 0 && wet > 0.0) {
+				vec2 sp = splashes(m, px);
+				o = mix(o, o * 0.55, sp.y * splash_k * k);
+				o = mix(o, paper_tone, sp.x * splash_k * k);
 			}
 			if (wake_n > 1) {
 				// dry-brushed: the line breaks where the lattice says the tyre skipped
@@ -298,7 +380,7 @@ void fragment() {
 		}
 	}
 	if (light_n > 0) {
-		o = lit(o, FRAGCOORD.xy + world_px, sheen);
+		o = lit(o, FRAGCOORD.xy + world_px, sheen, pud);
 	}
 	COLOR = vec4(o, 1.0);
 }

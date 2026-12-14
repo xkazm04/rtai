@@ -3,7 +3,8 @@
     "doc": "features/city/view/city_headlights.gd: on these grades the max_cars cars nearest the focus within radius_m carry a headlight cone per lamps_m offset (car frame, metres, nose along +x) and police cars a siren at siren_m; held lights, moved once per sim tick. Day holds none.",
     "grades": [
       "dusk",
-      "night"
+      "night",
+      "rain"
     ],
     "lamps_m": [
       [
@@ -44,6 +45,13 @@
       "gamma": 1.22,
       "id": "dusk",
       "paper_level": 0.74
+    },
+    {
+      "accent_keep": 0.9,
+      "doc": "n40 gfx (--look-n40, the rain place and --sky-n39=rain): a wet evening - darker than dusk and a little harder (the street under cloud), lighter than night so a fight still reads; the lamps, windows and sirens cut paper out of it and their streaks lie on the wet road",
+      "gamma": 1.34,
+      "id": "rain",
+      "paper_level": 0.64
     },
     {
       "accent_keep": 0.85,
@@ -87,6 +95,18 @@
       "life_ticks": 0,
       "radius_m": 9,
       "steps": 3,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 24,
+      "doc": "n40 gfx (--look-n40): stands in for headlight - a shorter, narrower beam in four bands, so a car's lamps at dusk read as light thrown ahead and fading, not as two big flat grey wedges",
+      "flicker_hz": 0,
+      "id": "headlight_soft",
+      "intensity": 0.5,
+      "life_ticks": 0,
+      "n40_of": "headlight",
+      "radius_m": 6.5,
+      "steps": 4,
       "token": "paper"
     },
     {
@@ -137,12 +157,34 @@
     },
     {
       "cone_deg": 0,
+      "doc": "n40 gfx (StreetLampPools under --look-n40): a lamp post's pool drawn as light, not haze - smaller than lamp_pool, two bands, a full-paper core and a hatched rim",
+      "flicker_hz": 0,
+      "id": "lamp_disc",
+      "intensity": 0.75,
+      "life_ticks": 0,
+      "radius_m": 3,
+      "steps": 2,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 0,
       "doc": "n39 gfx round 2 (StreetLampPools, --sky-n39=dusk|rain): a lit shopfront's spill, centred on the kerb before the front: it covers the pavement and reaches a few metres into the road in three bands",
       "flicker_hz": 0,
       "id": "shop_window",
       "intensity": 0.6,
       "life_ticks": 0,
       "radius_m": 6,
+      "steps": 3,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 72,
+      "doc": "n40 gfx (StreetLampPools under --look-n40): a lit shopfront's light as it leaves the glass - a wide fan from the front line across the pavement and a few metres into the road, three bands, none of it behind the window; replaces shop_window's 6 m disc on the kerb, which printed as a grey fog disc over road, pavement and roof",
+      "flicker_hz": 0,
+      "id": "shop_spill",
+      "intensity": 0.7,
+      "life_ticks": 0,
+      "radius_m": 6.5,
       "steps": 3,
       "token": "paper"
     },
@@ -164,7 +206,8 @@
     "doc": "features/city/view/city_prop_lights.gd: on these grades the max_props light-carrying props nearest the focus within radius_m hold a `kind` light at their row's at_m (the prop sprite's frame, metres from its centre, +x along the sprite: the lamp head). Day holds none.",
     "grades": [
       "dusk",
-      "night"
+      "night",
+      "rain"
     ],
     "kind": "street_lamp",
     "max_props": 8,

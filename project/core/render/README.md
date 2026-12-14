@@ -231,6 +231,19 @@ Dials, all shader uniforms with their meaning beside them: `crack_k`, `patch_k`,
 Cost shape: with no light `light_n` is 0 and neither pass loops; a light costs one distance test per screen
 pixel in each of the two passes (40 at most). The Deck is not measured.
 
+## The n40 wet street (`look_n40.gd`, `rain_fall.gd`; night n40 gfx, docs/night/2026-12-14/n40-gfx)
+
+- `--look-n40=on` (also under `--n40=on`; an explicit `=off` wins; `LookN40.on()`), render only.
+- Rain as a place: `sky_places.json` `gauntlet_rain` (`needs: look_n40`) applies under the n40 look unless the
+  run names its own sky (`SkyN39.applies`). `StreetSky` follows it like the dusk place; at its block the grade
+  falls to the `rain` row and `LightLayer.start_rain` mounts `RainLayer` and makes a `RainFall`, which ramps the
+  rain's amount, the print's drop rings (`StreetWear.rain_amt`) and the wetness (`StreetWear.wet`) on the tick.
+- Under the n40 look the rain (place or `--sky-n39=rain`) has its own grade (`SkyN39.grade_of`), denser bolder
+  strokes, and in the wear print (`n40` uniform): a soaked road (`wet_road`), puddles that mirror the sky
+  (`sky_k`, soft edge) and hold a light (`pool_k`), and each radial light's broken streak down the wet road
+  (`streak()` in ground_light.gdshaderinc: `streak_on` from `StreetWear.streak_on()`, `wet_pool`, `streak_len`,
+  `streak_w`, `ripple_rows`); the grade lifts inside the streak on the dark print, so it keeps paper.
+
 ## The colour doctrine (`palette_tokens.gd`, `data/tables/palette.json`)
 
 Base tokens (`paper` #F2E8D5, `paper_2`, `ink` #1B1517, `ink_2` charcoal, `wash` #6C6161, `steel`) and the
