@@ -43,12 +43,26 @@ func test_a_locked_slam_plants_him_wide_and_the_stomp_lifts_a_foot() -> void:
 	assert_eq(KronkLegPose.of(f, null, 2.0), &"", "until he walks on")
 
 
-func test_a_broken_stance_buckles_a_knee() -> void:
+func test_what_rivets_defence_does_has_its_own_legs() -> void:
 	BossArtN40.forced = 1
 	var f: BossFight = _fight()
 	f.state = BossFight.State.DOWN
-	assert_eq(KronkLegPose.of(f, null), KronkLegPose.BUCKLE)
-	assert_eq(KronkLegPose.of(f, null, 3.0), KronkLegPose.BUCKLE, "a knee down even if slid")
+	assert_eq(KronkLegPose.of(f, null), KronkLegPose.KNEEL)
+	assert_eq(KronkLegPose.of(f, null, 3.0), KronkLegPose.KNEEL, "down even if slid")
+	f.state = BossFight.State.RECOVER
+	f.t = -10
+	assert_eq(KronkLegPose.of(f, null, 3.0), KronkLegPose.STUMBLE, "a parry's reel stumbles back")
+	f.t = 5
+	assert_eq(KronkLegPose.of(f, null), &"", "an ordinary recovery")
+	f.state = BossFight.State.IDLE
+	f.brain = BossBrain.new(f, RngRegistry.new(5).stream(&"brain"))
+	var cfg: BossDefenceTable.Row = BossDefenceTable.shipped().rows.get(f.spec.id)
+	f.brain.defence = BossDefence.new(cfg, f.body.id)
+	f.brain.defence.braced = true
+	f.brain.defence.glanced = f.now()
+	assert_eq(KronkLegPose.of(f, null), KronkLegPose.CROUCH, "a hit glanced off his brace")
+	f.brain.defence.earned = f.now()
+	assert_eq(KronkLegPose.of(f, null), KronkLegPose.HEELS, "a perfect parry threw him back")
 
 
 func test_moving_or_off_he_walks() -> void:

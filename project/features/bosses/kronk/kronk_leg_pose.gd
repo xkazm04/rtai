@@ -6,9 +6,13 @@ extends RefCounted
 ## - WIDE: a planted straddle, knees out. His aim is fixed for a slam (the magnet's hitch), the
 ##   pull or the stomp's drop, he strikes with them, or a hit glanced off his brace.
 ## - LIFT: the stomp's tell, one stamp foot raised under the hip.
-## - BUCKLE: a knee down on the street. His stance broke, a parry has him reeling, or the
-##   counter-strike folded him.
 ## - LUNGE: the jab and the hurl's strike, one leg far forward.
+## What Rivet's defence does to him, each its own (the second set, cycle 5):
+## - STUMBLE: a parry turned his blow and he reels back (KronkPress.reel), off balance;
+## - HEELS: a perfect parry threw him back, both feet skidding up on their heels;
+## - BUCKLE: the counter-strike folded him onto one knee;
+## - KNEEL: his stance broke (DOWN), both knees on the street;
+## - CROUCH: a hit glanced off his brace, he squats behind his thigh plates.
 ## A blow's pose stays through his recovery while he stands (the magnet still in the ground, the
 ## claw still out): spent and planted, the punish window has a body. A pose is a whole 288 px
 ## cell of the walk sheet's layout (a 1440 x 288 strip, the five views), drawn unsheared: the
@@ -18,13 +22,19 @@ const WIDE: StringName = &"wide"
 const LIFT: StringName = &"lift"
 const BUCKLE: StringName = &"buckle"
 const LUNGE: StringName = &"lunge"
-const NAMES: Array[StringName] = [WIDE, LIFT, BUCKLE, LUNGE]
+const STUMBLE: StringName = &"stumble"
+const HEELS: StringName = &"heels"
+const KNEEL: StringName = &"kneel"
+const CROUCH: StringName = &"crouch"
+const NAMES: Array[StringName] = [WIDE, LIFT, BUCKLE, LUNGE, STUMBLE, HEELS, KNEEL, CROUCH]
 const PATH: String = "res://features/bosses/kronk/art/kronk_legs_%s.png"
 ## The blows that plant him once the aim locks, and their strike.
 const PLANT_ROWS: Array[StringName] = [
 	&"magnet_slam", &"magnet_slam_twin", &"magnet_pull", &"stomp"
 ]
 const LUNGE_ROWS: Array[StringName] = [&"claw_jab", &"scrap_hurl"]
+## A perfect parry's throw shows this long before what it bought him (down, his reel).
+const THROWN_TICKS: int = 14
 ## Above this drawn speed (m/s) a planted pose would slide: the walk shows instead.
 const STILL_MPS: float = 0.6
 
@@ -35,15 +45,27 @@ static var _sheets: Dictionary[StringName, Texture2D] = {}
 static func of(f: BossFight, stance: BossStance, moving_mps: float = 0.0) -> StringName:
 	if f == null or not BossArtN40.on():
 		return &""
-	if BossHurt.counter_age(f) >= 0 or KronkTrunk.is_broken(f, stance):
-		return BUCKLE
+	var hurt: StringName = _hurt(f, stance)
+	if hurt != &"":
+		return hurt  # thrown, he slides: these poses go with the slide
 	var pose: StringName = _blow(f)
 	if pose == &"" and BossHurt.guarding(f):
-		pose = WIDE
+		pose = CROUCH
 	var lunging: bool = pose == LUNGE and f.state == BossFight.State.ACTIVE
 	if moving_mps > STILL_MPS and not lunging:
 		return &""  # planted feet would skate: the walk (a blow's pose lasts until he moves on)
 	return pose
+
+
+static func _hurt(f: BossFight, stance: BossStance) -> StringName:
+	if BossHurt.counter_age(f) >= 0:
+		return BUCKLE
+	var perfect: int = BossHurt.perfect_age(f)
+	if perfect >= 0 and perfect < THROWN_TICKS:
+		return HEELS  # the throw first, even when the shared opening puts him down after it
+	if f.state == BossFight.State.DOWN:
+		return KNEEL
+	return STUMBLE if KronkTrunk.is_broken(f, stance) else &""
 
 
 static func _blow(f: BossFight) -> StringName:

@@ -95,3 +95,15 @@ ticks where unify's brace is up pulled out as stills.
   trunk drops onto the legs (the existing footfall dip). Once per tell; flag off nothing (the pose is &"").
 - Filmed (humanduel seed 1, frames 360-425 every 6): walking legs, then on the hitch the straddle with dust under
   both feet, held through the drop. The hitch now has the body, the feet and the clank on one beat.
+
+## Cycle 5 (02:20-02:45): what Rivet's defence did, on Kronk's legs
+
+- Cycle 1 gave every hurt one buckled knee. Generated a second set the same way (5 images, all kept at first
+  try, `legpose2_c*`, cut with `POSESET=2 cut.py`): STUMBLE (stepping back off balance), HEELS (thrown back,
+  both feet skidding up on their heels), KNEEL (both knees on the street), CROUCH (squatting behind the thigh
+  plates). `KronkLegPose._hurt`: the counter-strike BUCKLE; a perfect parry HEELS for its first 14 ticks (even
+  when the shared opening puts him DOWN after it: traced on the duel bot, the perfect parry at frame 127 went
+  straight to guard_broken, so the throw never showed until it came first); DOWN KNEEL; a parry's reel STUMBLE; a
+  glance off his brace CROUCH (was WIDE).
+- Filmed against the perfect duel bot (`--bot=duel`, seed 1): thrown onto his heels, then sprawled on both
+  knees under the broken trunk while the riposte lands; the counter at 524 folds one knee. Images 10 of 14.
