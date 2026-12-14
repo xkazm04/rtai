@@ -42,9 +42,12 @@ test('anomalies: a failed run, error lines by blame (older lines are the base\'s
     hitches: { settled: 3, foreign: 0, count: 3, worst: { ms: 61.4, tick: 500, cause: 'script' } } });
   const owner = (at) => (at === 'res://features/foes/x.gd:9' ? { lane: 'foes' } : at === 'res://core/y.gd:3' ? { lane: 'gfx', older: true } : null);
   const a = anomalies(r, null, { ...LANES, owner });
-  assert.deepEqual(a.map((x) => [x.kind, x.lane]), [['run', 'foes'], ['error', 'base'], ['error', 'squad'], ['spike', 'squad']]);
+  assert.deepEqual(a.map((x) => [x.kind, x.lane]), [['run', 'foes'], ['error', 'base'], ['error', 'squad']]);
   assert.match(a[1].text, /older than the night/);
-  assert.match(a[3].text, /3 frame\(s\) over 25 ms after the warm-up, worst 61 ms \(script, tick 500\)/);
+  assert.equal(a.length, 3, 'three frames of 61 ms are no stutter a lane is told about');
+  const hitch = (settled, ms) => anomalies(ok({ hitches: { settled, foreign: 0, count: settled, worst: { ms, tick: 500, cause: 'script' } } }), null, LANES).filter((x) => x.kind === 'spike').length;
+  assert.deepEqual([hitch(19, 99), hitch(20, 40), hitch(1, 100)], [0, 1, 1]);
+  assert.match(anomalies(ok({ hitches: { settled: 25, foreign: 0, count: 25, worst: { ms: 61.4, tick: 500, cause: 'script' } } }), null, LANES)[0].text, /25 frame\(s\) over 25 ms after the warm-up, worst 61 ms \(script, tick 500\)/);
 });
 
 test('report: one line a lane, a table row a run, and the verdict line', () => {

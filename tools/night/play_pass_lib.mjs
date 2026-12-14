@@ -3,6 +3,9 @@
 // then one line per lane. No Godot, no clock: play_pass.test.mjs pins it on planted runs.
 const EXIT_NOISE = /still in use at exit|Pages in use exist at exit|were leaked at exit|was leaked\./;
 const TICK_S = 1 / 60;
+/** A stutter a player notices: this many frames over 25 ms after the warm-up, or one this long. Fewer and shorter
+ *  ones (a shader compiled on first use, a neighbour's burst on a shared machine) stay in the table only. */
+export const SPIKE = { frames: 20, ms: 100 };
 
 /** The first lane of `[[regex, lane]...]` whose pattern matches `text`, else null. */
 export const laneOf = (rows, text) => rows.find(([re]) => new RegExp(re).test(text ?? ''))?.[1] ?? null;
@@ -22,7 +25,7 @@ export function anomalies(r, watch, { foeLanes = [], modeLanes = [], owner = () 
   }
   if (errors.length > 3) out.push({ kind: 'error', lane: modeLane, text: `${errors.length - 3} more error line(s)` });
   const h = r.hitches;
-  if (h?.settled) out.push({ kind: 'spike', lane: modeLane, text: `${h.settled} frame(s) over 25 ms after the warm-up, worst ${Math.round(h.worst.ms)} ms (${h.worst.cause}, tick ${h.worst.tick})` });
+  if (h?.settled && (h.settled >= SPIKE.frames || h.worst.ms >= SPIKE.ms)) out.push({ kind: 'spike', lane: modeLane, text: `${h.settled} frame(s) over 25 ms after the warm-up, worst ${Math.round(h.worst.ms)} ms (${h.worst.cause}, tick ${h.worst.tick})` });
   if (!watch) return out;
   const by = new Map();
   for (const e of watch.episodes ?? []) {
@@ -80,7 +83,7 @@ export function report({ rows, head, covers = [] }) {
     const far = ep('still_out_of_reach');
     p.push(`| ${r.key} | ${r.state} | ${r.seconds} | ${r.watch ? secs(r.watch.ticks) : 'no watch'} | ${ep('idle_in_reach').length} | ${far.length} (${far.filter((e) => e.at_wall).length}) | ${ep('quiet').length} | ${n('error')} | ${r.hitches?.settled ?? '-'} |`);
   }
-  p.push('', 'Checks: a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s out of reach, beyond 3 m or pressed to a wall (a solid within 0.35 m of its body); 10 s with no health change, tell, swing, shot or arrival; error lines (Godot\'s exit leak lines left out); frames over 25 ms after the warm-up of the game\'s own cause. "no watch": the entry has no arena session (quest 1, the city, the lanes\' own scenes): errors and spikes only.');
+  p.push('', `Checks: a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s out of reach, beyond 3 m or pressed to a wall (a solid within 0.35 m of its body); 10 s with no health change, tell, swing, shot or arrival; error lines (Godot's exit leak lines left out); frames over 25 ms after the warm-up of the game's own cause (a lane line from ${SPIKE.frames} such frames or one of ${SPIKE.ms} ms; fewer stay in the table). "no watch": the entry has no arena session (quest 1, the city, the lanes' own scenes): errors and spikes only.`);
   return `${p.join('\n')}\n`;
 }
 

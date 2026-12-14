@@ -123,3 +123,13 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   0 failed). Its run time is 12.9 min headless + 3.1 min windowed = **16 min**; the wall time was 34 min because the
   governor held each launch for memory while nine lanes worked (82-99 GB of 100). At 05:45 the lanes are done.
   Two headless "outliers" (servo, the pit) are noise: off and on are the same code on int-n40.
+
+### Cycle 8 (02:13-02:25): the play-pass on the merged lanes, first time
+
+- `play_pass --night=n40 --only=gauntlet,arena:king,roam-pin --frames=1800`: all ten lanes' committed heads
+  merged clean in a throwaway worktree (removed at the end); Godot re-imported first (a new class from roam:
+  131 s, worth knowing for the close's smoke on a freshly merged tree). 3 of 3 ok, 0 watch episodes; the roam
+  pin printed the old `city_textures.gd:69` line (base, older than the night).
+- A spike is a lane line only from 20 frames over 25 ms or one of 100 ms (a shader compile or a neighbour's burst
+  on this machine is 3-9 frames of 40-66 ms in every run); fewer stay in the table.
+- README: the close's quick smoke, its estimate, and "run close from a tree with tonight's tooling".

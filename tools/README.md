@@ -780,7 +780,7 @@ node tools/night/night.mjs collect --night=n40 [--masters=<dir>] [--out=<file.md
 node tools/night/night.mjs rehearse --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--keep]   # the merge, on a throwaway worktree
 node tools/night/night.mjs merge  --night=n40 [--lanes=unify,gfx,foes] [--lint=scoped|full|off] [--steps=...] [--debt-reason="<why>"] [--dry-run] [--resume]
 node tools/night/night.mjs clean  --night=n40 [--older=60] [--lanes] [--apply]
-node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,unify,gfx] [--wait=240] [--smoke=headless|both|soak|all|off] [--page=<dir>] [--resume] [--dry-run]
+node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,unify,gfx] [--wait=240] [--smoke=quick|headless|both|soak|all|off] [--page=<dir>] [--resume] [--dry-run]
 ```
 
 - **setup** keeps a lane that exists (fast-forwarding a clean one with no commits), re-points its folder or a
@@ -814,11 +814,15 @@ node tools/night/night.mjs close  --night=n40 --since=18:10 [--lanes=tooling,uni
 - **close** is the director's whole after-round in one line: `wait` (`status --since`: every lane's REPORT
   committed since the round began and its tree clean; not yet: it stops and names them, or `--wait=<min>`
   looks again every `--poll` minutes), `merge` (the command above, all its steps: lint per merge, DLLs, the
-  gates once, the debt fold), `smoke --tree=<int>` (`--smoke`: headless by default) and `page --night`
+  gates once, the debt fold), `smoke --tree=<int>` (`--smoke`: `quick` by default since n40: headless on the
+  off and on arms, then four windowed cases short; 16 min of runs measured on int-n40) and `page --night`
   (`--page=<dir>`, else `<int>/build/night-close/page`). It stops at the first conflict or red step with the
   files or failures named and prints the same line with `--resume`: green steps are skipped and a merge that
   stopped resumes from its own record. `<int>/build/night-close/close.md` has each step's verdict line, time
-  and log. `--dry-run` reads the lanes' state, runs `merge --dry-run` and prints the smoke and page commands.
+  and log. `--dry-run` reads the lanes' state, runs `merge --dry-run`, prints the smoke and page commands and
+  ends with the close's time a step at a time against the hour (`MINUTES` in `close.mjs`). The smoke and page
+  steps run the copies of `smoke.mjs` / `page.mjs` beside the `close.mjs` you started: run close from a tree
+  with tonight's tooling (the tooling lane's worktree), not from an older checkout.
   `--lanes` sets the merge order and leaves a lane that will not finish out of both the wait and the merge.
   `--section="Round 4"` makes the page a later round's: `page --section="Round 4" --since=<the same time>` reads
   only that section of each REPORT and leaves out takes filmed before the round (`page.mjs` takes both, and
