@@ -143,14 +143,14 @@ The lane's own files: `features/combat/foes/` (new: `new_foes_n40.gd`, `new_foe_
 
 ## Gate (stated exactly)
 
-- `node tools/tests/run_unit.mjs --changed=int-n40` (02:45, the mapped 74 test files): **514
-  passed, 0 failed, 0 skipped** (11 leak-allowlisted scripts). After the last two render-only
-  commits: the lane's own and neighbouring files (`--select=test_new_foe_down,test_new_foe_held,
-  test_new_foe_break_sound,test_new_foe_tells,test_new_foe_winch,test_new_foe_snapper`): 34 passed.
-- `node tools/tests/run_scenarios.mjs --changed=int-n40` (02:51, after every code commit):
-  **41 passed**. No digest moved; the lane is render only, and the same seed gives the same
-  tally line with `--foes-n40` on or off.
-- After the figure-top hook (03:05), `run_unit --changed` ran the FULL suite (the hud file maps
-  to it): **7461 passed, 0 failed, 3 skipped**.
-- `node tools/lint/lint.mjs` (02:53): **all 23 checks pass** over 3648 GDScript files.
+- `node tools/tests/run_unit.mjs --changed=int-n40` (02:45, 74 mapped test files): **514
+  passed, 0 failed, 0 skipped** (11 leak-allowlisted scripts).
+- After the figure-top hook (03:00), `node tools/tests/run_unit.mjs --changed` ran the FULL suite
+  (it maps the hud file there; not my intent, the brief asked not to): **7461 passed, 0 failed,
+  3 skipped**.
+- `node tools/tests/run_scenarios.mjs --changed=int-n40` (03:14, on the final code): **41
+  passed**. No digest moved; the lane is render only, and the same seed gives the same tally line
+  with `--foes-n40` on or off.
+- `node tools/lint/lint.mjs` (03:16, on the final code): **all 23 checks pass** over 3648
+  GDScript files.
 - Every commit went through the pre-commit hook's lint (no `--no-verify`).

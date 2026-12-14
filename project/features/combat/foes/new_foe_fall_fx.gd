@@ -5,7 +5,8 @@ extends RobotDeathFall
 ## (NewFoeDown): the dying drawing as it goes over, then its wreck, instead of its standing card
 ## lying tipped on its side. The holes are on the standing card, so they go with it.
 ## An electric kill (the machines' standard power-down, which only the hidden rig played: the
-## card stood on, dead) is SHUTDOWN here: it seizes in cream sparks, its lamp dies, it goes over.
+## card stood on, dead) is SHUTDOWN here: it seizes in short spark bursts (the machines' own
+## RobotDeathArt sparks), its plates grey, it goes over.
 
 ## The tick the wreck lands, by death; the dying drawing shows for DYING_TICKS before it.
 const SHUTDOWN: StringName = &"new_foe_shutdown"
