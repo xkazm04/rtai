@@ -25,7 +25,7 @@ ticks where unify's brace is up pulled out as stills.
 - Kronk's legs: generated pose rows in his walk sheet's own layout (one image per view, four poses each:
   wide, lift, buckle, lunge), fitted to the walk feet's size, picked from the duel's state. 5 images.
 
-## Cycle 1 (00:55-01:50): Kronk's legs pose; the brace on the body
+## Cycle 1 (00:55-01:33): Kronk's legs pose; the brace on the body
 
 - **Kronk's leg poses** (`KronkLegPose`, `art/kronk_legs_{wide,lift,buckle,lunge}.png`). 5 images
   (`gtai-art/n40-bossart-kronk`, one per view, four poses each, all kept at first try). Cut by `cut.py`: keyed,
@@ -52,7 +52,7 @@ ticks where unify's brace is up pulled out as stills.
 - Gates: `run_unit --changed` 7456 passed, 0 failed, 3 skipped; lint failed gd-size (`KronkTrunk.draw` 41 lines)
   and debt (two files past 200): the posed draw moved into `KronkLegPose.draw`, both files back to 200/192.
 
-## Cycle 2 (01:35-02:05): the brace on the big bodies
+## Cycle 2 (01:35-01:48): the brace on the big bodies
 
 - Filmed Krump and Kronk against the pressing bot (`--bot=press`, the brace is up 557 and 951 of 1000-1200
   ticks; humanduel barely raises it on them). Two faults on film: the whole view went iron, so Kronk's scrap on
@@ -68,7 +68,7 @@ ticks where unify's brace is up pulled out as stills.
 - On film after: Kronk's body alone goes dark iron, the scrap stays rust; Servo's cream racks go gunmetal while
   braced; Krump dark olive. Every take ran on the same ticks as with the flag off (render only).
 
-## Cycle 3 (02:05-02:25): a clinch outline (reverted); Kronk's spent legs
+## Cycle 3 (01:50-02:06): a clinch outline (reverted); Kronk's spent legs
 
 - Worst left in the strips: Torque is Rivet's size and fights in a clinch, so with Rivet a step in front (the
   camera looks down Rivet's back) his tell and his legs are behind Rivet (154 of 761 humanduel ticks had Rivet
@@ -84,7 +84,7 @@ ticks where unify's brace is up pulled out as stills.
   gives way to the walk once he moves; filmed: the jab's lunge holds through its recovery and through the parry's
   hit, then he walks. The slam's recovery in this take walks at once (no change visible there).
 
-## Cycle 4 (02:25-02:35): Kronk stamps into his stance at the hitch
+## Cycle 4 (02:08-02:19): Kronk stamps into his stance at the hitch
 
 - Traced on film: the slam's WIDE legs came on as soon as he stopped walking, well before the magnet's hitch,
   because a crane row reads `locked` from its first tick (`KronkPress._begin` sets it; the hunting ring's real
@@ -96,7 +96,7 @@ ticks where unify's brace is up pulled out as stills.
 - Filmed (humanduel seed 1, frames 360-425 every 6): walking legs, then on the hitch the straddle with dust under
   both feet, held through the drop. The hitch now has the body, the feet and the clank on one beat.
 
-## Cycle 5 (02:20-02:45): what Rivet's defence did, on Kronk's legs
+## Cycle 5 (02:20-02:34): what Rivet's defence did, on Kronk's legs
 
 - Cycle 1 gave every hurt one buckled knee. Generated a second set the same way (5 images, all kept at first
   try, `legpose2_c*`, cut with `POSESET=2 cut.py`): STUMBLE (stepping back off balance), HEELS (thrown back,
@@ -108,14 +108,14 @@ ticks where unify's brace is up pulled out as stills.
 - Filmed against the perfect duel bot (`--bot=duel`, seed 1): thrown onto his heels, then sprawled on both
   knees under the broken trunk while the riposte lands; the counter at 524 folds one knee. Images 10 of 14.
 
-## Cycle 6 (02:45-02:55): keepers, the brace's onset
+## Cycle 6 (02:35-02:40): keepers, the brace's onset
 
 - Final keepers filmed and cut (`gtai-masters/n40/bossart/`, `frames.json` best first). The Kronk duel take
   with `--bossart-n40=off` and with it on ran the same 522 probe rows (positions and states): render only.
 - The brace now also rings the tick it comes up (`BossDefence.raised`), so the iron arrives with a flash and
   the player sees the moment he armours up, not only a body that has gone dark.
 
-## Cycle 7 (02:55-03:15): the delayed slam had no body
+## Cycle 7 (02:42-02:58): the delayed slam had no body
 
 - Item 1's audit, done by name: every attack id of `bosses.json` against the boss's view files. All of King's
   23 are named; Krump's sabre rows, Servo's carpet and scan drop and Torque's kicks are reached through their
@@ -127,13 +127,13 @@ ticks where unify's brace is up pulled out as stills.
   on: before plain trunk and walk legs; after he rears up, stamps wide at the hitch and squats over the drop.
 - `run_scenarios --changed=int-n40`: 37 passed, no digest moved.
 
-## Cycle 8 (03:00-03:10): the swings from planted feet
+## Cycle 8 (02:59-03:00): the swings from planted feet
 
 - The sweep and the backhand were the last two blows whose strike stood on walking legs. Their tells keep the
   walk (the sweep's aim is led, he keeps coming), the swing itself and his standing recovery now show WIDE.
   Filmed (humanduel seed 1, frames 117 and 515): the backhand and the sweep are swung from a straddle.
 
-## Cycle 9 (03:10-03:30): Torque's tell over Rivet in a clinch
+## Cycle 9 (03:02-03:11): Torque's tell over Rivet in a clinch
 
 - Second try at cycle 3's problem, the cheap way: `TorqueTellFront.z` wraps the depth sort, and while he is in a
   tell or a live blow with Rivet 0-1.8 m in front and within 1.2 m aside, his card takes the near-side z
@@ -143,17 +143,17 @@ ticks where unify's brace is up pulled out as stills.
   wind-up; after, the lunge and the gun arm are on top and read, and Rivet's head is under Torque's arm for
   those frames. It is a depth cheat (his feet show over Rivet's legs), on for 33 of the 230 tell and strike
   ticks of the take. Kept, and put to the owner as a call.
-- Close gates run early (03:05-03:15): `run_unit --changed=int-n40` 325 passed, 0 failed, 0 skipped; full
+- Close gates run early (02:55-03:05): `run_unit --changed=int-n40` 325 passed, 0 failed, 0 skipped; full
   lint all 23 checks pass.
 
-## Cycle 10 (03:30-03:40): the general's clinch (reverted, nothing to fix)
+## Cycle 10 (03:12-03:15): the general's clinch (reverted, nothing to fix)
 
 - Tried the same tell-over rule on Krump's general (Rivet's size once out of the suit; `_body.z_index` in
   `krump_body_view.gd`). Filmed phase 3 off | on (humanduel seed 1, the sabre cut and back at 560-622, the 28
   ticks where Rivet stood in front of a tell): the frames are the same apart from the brace's iron; the general
   already draws over Rivet there. A change no one can see: reverted, no commit of code.
 
-## Cycle 11 (03:40-04:00): King's throne car did not go iron
+## Cycle 11 (03:16-03:22): King's throne car did not go iron
 
 - Filmed King on the throne braced (humanduel seed 1, frames 357-501) after the cycle-2 targeting: only the gang
   riders and part of the bust darkened; the car (most of his outline on the throne) and the cape are drawn by
@@ -163,14 +163,14 @@ ticks where unify's brace is up pulled out as stills.
   not kept. The bust card in some frames stays bright: when the brace's ring is half way out its tint passes
   through white (the ring eases from x1.5 back to the iron), which is right.
 
-## Cycle 12 (04:00-04:10): Krump's yellow ring (reverted)
+## Cycle 12 (03:24-03:27): Krump's yellow ring (reverted)
 
 - Tried a bluer ring for Krump only, x(1.3, 1.25, 2.0), against his olive going yellow-green under the shared
   ring. Filmed against the pressing bot at the same ticks (frames 849-852): his grey stone parts and hands turned
   lavender, which reads as the police's blue. Worse than the yellow-green. Reverted; a multiply has no answer
   for a saturated olive and a grey on one body.
 
-## Cycle 13 (04:10-04:30): measured; a grid for the morning page
+## Cycle 13 (03:28-03:34): measured; a grid for the morning page
 
 - n39's outline meter on Kronk (`tools/bossart/poses.mjs --boss=kronk -- --boss-poses=on --bossart-n40=off|on`,
   8 facings, the body alone): by each pair's best wind-up tick, pairs mean 0.550 -> 0.571, the floor (least pair)
@@ -179,7 +179,7 @@ ticks where unify's brace is up pulled out as stills.
   own poses still carry). No pair under 0.25 before or after; `floors.json` (Kronk 0.33) holds.
 - `final_brace_on_all_five_flag_off_LEFT_on_RIGHT.png` (masters): the five bodies at a braced tick, off | on.
 
-## Cycle 14 (04:30-04:45): the lurch gathers and lands on his own legs
+## Cycle 14 (03:35-03:39): the lurch gathers and lands on his own legs
 
 - The bound used the walk's widest frame for the air but nothing for the gather or the landing. With the poses
   already made, no image: `KronkLegPose._bound` shows CROUCH while `KronkStride.lurch` is CROUCH and WIDE while it
