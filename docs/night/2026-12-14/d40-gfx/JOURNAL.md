@@ -160,3 +160,15 @@
 - Smoke (`tools/night/smoke.mjs --only=gauntlet,arena:*,survival --arms=off,on --no-dev`, headless):
   14 runs ok; the one error line (`part_library.gd:34`, a null texture under the dummy renderer in
   `arena:king@on`) is printed by the base too.
+
+### 11:27-11:40 the King opening chart; a long gauntlet run, look on vs off
+- `gtai-masters/d40/gfx/king_opening_frames.png`: frame time per frame over ticks 0-110 of the King duel,
+  main's look (king1 r1) vs d40's look (king4 r1): 30-50 ms a frame through the ease (ticks ~3-62) on
+  main, about 10 ms now. Main's run was on a busier machine; the mechanism is in its flush column.
+- Gauntlet, 8000 ticks (to wave ~5), seed 7, look on vs off, two runs a side in the order on, off,
+  off, on (`build/d40gfx/g8000*.json`, `win.cjs`): whole-run wall 12.9 / 8.9 ms (on) vs 9.6 / 12.0
+  (off); every long slow window (ticks 349-424, 2043-2163, 5904-6609, 6944-7201) flips sides between
+  the two sets with the machine. What stays the same in both sets: render CPU +0.2-0.4 ms with the
+  look. Nothing else look-shaped; nothing to fix.
+- Rain with the n40 look (`--sky-n39=rain --look-n40=on`, tick ~590): the lamp's disc now sits at the
+  kerb and its ripple streak runs down from it across the wet road: reads as the lamp's reflection.
