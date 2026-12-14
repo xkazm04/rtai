@@ -60,10 +60,12 @@ static func _late(parent: Node, arena: CombatArena) -> void:
 
 ## FightWarm.attach's one hook: the baked outlines parse and the cold files are asked, behind the
 ## load, not at a kill.
-static func attach(art: String) -> void:
+static func attach(warm: FightWarm) -> void:
 	KillOutlines.warm()
 	@warning_ignore("return_value_discarded")
-	ask(art)
+	ask(warm.view_art)
+	@warning_ignore("return_value_discarded")
+	ShaderWarm.attach(warm)
 
 
 ## Asks a worker for each of `paths(art)` (none headless: the dummy renderer is not thread-safe).

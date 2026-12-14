@@ -194,3 +194,17 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   count swings (off 198 / 189, on 53 / 21; summed 7.0 / 6.1 s -> 2.4 / 0.6 s). The slow frames are the
   same ~31 ms in both arms. I do not claim this as a gain: the arm difference is consistent across two
   runs, but I have no cause for it (the ring cut alone draws two arcs fewer for 13-16 ticks a parry).
+
+## Cycle 10 (03:15-03:30): the last pipeline frame at the game's first kill
+
+- After cycles 4-7 the prologue's first kill still had one 26-29 ms frame (2194, cause "pipeline",
+  1 pipeline built): a GPU pipeline compiled for a shader first drawn at the death.
+- **Built `ShaderWarm`** (kills folder, mounted from `FirstKillWarm.attach` with the FightWarm): a
+  CanvasLayer under everything (layer -100) with one 4 px square per hit / death shader
+  (`plate_recoil`, `kill_char`, `robot_overload`, `ink_line`) and a `clip_children` pair (the masked
+  deaths), at 1 % alpha in the top-left corner, for 3 frames, then freed. Headless: none (nothing
+  draws; the dummy renderer's compiler also logs an error on these shaders, which a unit test caught).
+- **Measured** (prologue bot, two runs, frames over 25 ms after frame 60): before 81, 97 (load) + 2194
+  (27 ms pipeline) -> run 1: 81, 97 + 1166 (29 ms "script", Rivet's first dust beat, not a kill);
+  run 2: 81, 97 only. The first kill's pipeline frame is gone in both.
+- Tests: `test_shader_warm` (4), 21/21 with the warm suites.

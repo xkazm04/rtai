@@ -67,7 +67,7 @@ static func attach(parent: Node, given: CombatArena = null) -> void:  # n40: an 
 	parent.add_child(w)
 	for file: String in RIVET:
 		StreetStrips.prefetch(StreetWalkerCards.DIR + w.view_art + "/" + file)
-	FirstKillWarm.attach(w.view_art)  # n40 impact: outlines parsed, cold files asked, at the attach
+	FirstKillWarm.attach(w)  # n40 impact: outlines parsed, cold files asked, shaders built
 
 
 func _process(_delta: float) -> void:
