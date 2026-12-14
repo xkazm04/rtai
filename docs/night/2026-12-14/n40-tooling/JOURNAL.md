@@ -230,3 +230,13 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   use at exit") that only the on arm printed: `compare` excused exit noise only for a case with no off arm. At
   05:45 that would have stopped the close at its smoke step. Fixed (exit noise is never new; test added, smoke
   tests 27); `--again` on the same logs: **PASS, 43 runs, 0 failed**.
+- The timing run end to end: **880 s (14.7 min) wall** for merge + import + 43 headless + 8 windowed + 5 bosses on
+  the ten merged lanes; all three passes PASS after the fix (rejudged with `--again`).
+
+## Close (05:00-05:10)
+
+- `node tools/lint/lint.mjs`: all 23 checks pass (3641 GDScript files).
+- `run_unit.mjs --changed=int-n40`: 155 passed, 0 failed, 0 skipped.
+- `run_scenarios.mjs --changed=int-n40`: 36 passed; no digest moved.
+- My snapshot `gtai-smoke-af74b436e47a` removed; every throwaway merged tree of the play-passes was removed by the
+  tool. Nothing of mine is running. REPORT.md written.

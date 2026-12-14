@@ -1,6 +1,6 @@
 # n40 tooling: the play-pass, the soak finished, a close that fits the hour
 
-Opus 5.5, 2026-12-14 00:38-05:10, worktree `n40-tooling`.
+Opus 5.5, 2026-12-14 00:38-05:10, worktree `n40-tooling`. Nothing of mine is running; the tree is clean.
 
 ## Design note in three lines, and where the tooling stands now
 
@@ -11,8 +11,8 @@ Opus 5.5, 2026-12-14 00:38-05:10, worktree `n40-tooling`.
    arena tells idle, stuck and quiet, `--spans` names the node behind a stutter, `--recheck-off` tells main's
    from the night's), run four times on the ten merged lanes.
 3. Now: the play-pass found a lane's crash in 4 of 5 boss fights (squad, 02:41; fixed by squad at 02:51,
-   confirmed by the second pass) that no short smoke reaches; the soak n39 left at 3 of 12 is 12 of 12; the close
-   estimates ~56 min against the hour.
+   confirmed by the second pass) that no short smoke reaches; the soak n39 left at 3 of 12 is 12 of 12; the
+   close's smoke ran in 14.7 min on the ten merged lanes, and the close estimates ~56 min against the hour.
 
 ## What landed (all on `n40-tooling`)
 
@@ -38,6 +38,7 @@ Opus 5.5, 2026-12-14 00:38-05:10, worktree `n40-tooling`.
 | `7ef518029` | the page reads a report title's subtitle from its first colon (a time in the title is no verdict) |
 | `c350a6b84` | the roam chase in the smoke, the soak and the play-pass; the arena's street scenes report to squad |
 | `57b029f70` | README: `--dirty-ok`, the quick smoke, the play-pass (journal and report commits not listed) |
+| `199e26831` | an exit leak report is never a new error: the close's smoke would have stopped on five such lines at 05:45 |
 
 Tried and reverted: `night.test.mjs` from a copied template repo (43.4 -> 43.7 s, no gain). Disproved and written
 down: "the second screen asleep" as n39's present throttle (below).
@@ -54,8 +55,13 @@ down: "the second screen asleep" as n39's present throttle (below).
 ## Numbers (baseline -> final)
 
 - n39 r4's soak: 3 of 12 fights finished -> **12 of 12 PASS** (int-n40 `--n40=on`, 00:54-01:15).
-- The close's smoke: headless on three arms (50 runs, ~15 min, nothing windowed) -> quick: 39 headless + 8 windowed
-  runs = **16 min of runs** measured (wall 34 min under the governor's memory waits), + 5 bosses x 40 s (~4 min).
+- The close's smoke: headless on three arms (50 runs, ~15 min, nothing windowed) -> quick, timed at 04:43 on a
+  quiet machine on **all ten lanes merged**: merge + Godot import 86 s + 43 headless runs (482 s) + 8 windowed
+  (120 s) + 5 bosses x 40 s (146 s) = **880 s, 14.7 min wall**. (At 01:35 on int-n40 under the governor's memory
+  waits: 34 min wall for 16 min of runs.)
+- That timing run found a close-blocker in my own tool: 5 headless runs "failed" on exit leak lines ("158 resources
+  still in use at exit") only the on arm printed; fixed at 04:55 (`compare` never counts exit noise as new), and the
+  same logs rejudged: **PASS** on all three passes (43 + 8 + 5 runs, 0 failed).
 - `night close --dry-run` (02:31 and 04:40): all ten lanes merge without a person; at 04:40 the wait found 10 of
   10 lanes finished and **every step would run**; estimate **~56 min**, within the hour.
 - `night.test.mjs`: 43.4 s in one file -> **23.7 s** as three files side by side (no governor); under the governor
@@ -85,12 +91,12 @@ line, so the next one names its conditions. Detail: `gtai-n40/reports/soak.md`.
 ## Digests and gates at the end
 
 - No file a replay hashes changed (the only game-side files are dev-only `dev/play_watch/` and one dev hook line);
-  **no digest moved**: `run_scenarios.mjs --changed=int-n40` **36 passed** (04:16).
-- `run_unit.mjs --changed=int-n40`: **155 passed, 0 failed, 0 skipped** (04:10; earlier `--changed` against main
+  **no digest moved**: `run_scenarios.mjs --changed=int-n40` **36 passed** (04:16 and again at the close, 05:07).
+- `run_unit.mjs --changed=int-n40`: **155 passed, 0 failed, 0 skipped** (04:10 and 05:01; earlier `--changed` against main
   picked the whole suite after the flag table moved: 7454 passed, 0 failed at 01:33).
 - Tool tests: `run_tools.mjs --all --changed`: 36 files, exit 0 (03:12); the night tests 27 of 27, smoke 26,
   close 8, play-pass 7, page 19 green at their last change.
-- `node tools/lint/lint.mjs`: LINT_PLACEHOLDER
+- `node tools/lint/lint.mjs`: **all 23 checks pass** over 3641 GDScript files (04:58, after the last code commit).
 
 ## What the play-pass told the lanes (`gtai-n40/reports/play-pass.md`, one line a lane, four passes)
 
