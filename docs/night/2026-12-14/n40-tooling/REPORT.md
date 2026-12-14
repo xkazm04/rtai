@@ -1,4 +1,6 @@
-# n40 tooling: REPORT (Opus 5.5, 2026-12-14 00:38-05:xx)
+# n40 tooling: the play-pass, the soak finished, a close that fits the hour
+
+Opus 5.5, 2026-12-14 00:38-05:10, worktree `n40-tooling`.
 
 ## Design note in three lines, and where the tooling stands now
 
@@ -51,10 +53,14 @@ down: "the second screen asleep" as n39's present throttle (below).
 - n39 r4's soak: 3 of 12 fights finished -> **12 of 12 PASS** (int-n40 `--n40=on`, 00:54-01:15).
 - The close's smoke: headless on three arms (50 runs, ~15 min, nothing windowed) -> quick: 39 headless + 8 windowed
   runs = **16 min of runs** measured (wall 34 min under the governor's memory waits), + 5 bosses x 40 s (~4 min).
-- `night close --dry-run` (02:31): all ten lanes merge without a person; estimate **~56 min**, within the hour.
+- `night close --dry-run` (02:31 and 04:40): all ten lanes merge without a person; at 04:40 the wait found 10 of
+  10 lanes finished and **every step would run**; estimate **~56 min**, within the hour.
 - `night.test.mjs`: 43.4 s in one file -> **23.7 s** as three files side by side (no governor); under the governor
   the files run one at a time and the sum stays ~45 s (about 1300 git processes, 20-75 ms each).
-- Play-pass: 3 passes x 14 fights x 90 s + rechecks on the merged lanes (02:33, 03:13, 03:44); 26 watched fights.
+- Play-pass: 4 passes x 14 fights x 90 s + rechecks on the merged lanes (02:33, 03:13, 03:44, 04:22):
+  pass 1 **4 of 14 failed** (squad's boss-arena crash), passes 2-4 **14 of 14 ok**. 36 watched fights: 0 foes idle
+  in reach (longest 1.7 s), 0 stuck, 1 quiet (the foes lab after its last kind). Gauntlet frames over 25 ms:
+  558 / 723 / 268 / 26 (also with the night off each time; the last on a quieter machine).
 
 ## The present throttle (n39 r4: one frame in three waited ~245 ms)
 
@@ -83,6 +89,16 @@ line, so the next one names its conditions. Detail: `gtai-n40/reports/soak.md`.
   close 8, play-pass 7, page 19 green at their last change.
 - `node tools/lint/lint.mjs`: LINT_PLACEHOLDER
 
+## What the play-pass told the lanes (`gtai-n40/reports/play-pass.md`, one line a lane, four passes)
+
+- squad: `squad_cars.gd:64` stopped 4 of 5 boss fights (night on only); written up at 02:42 with the one-line fix;
+  squad fixed it at 02:51 (`1e27938ab`); passes 2-4 clean.
+- roam + impact: `deflect_marks.gd:82` "Invalid polygon data" up to 35 times in the roam chase, night on only
+  (an older impact line the roam fight now reaches). Open at 04:36.
+- Named stutters, all also with the night off: robot rigs per wave, the first soul deploy (souls fixed theirs:
+  `4815b587e`), the King's opening (`king_body_view.gd`), the ground FX redraw.
+- duel: Servo 43 light frames (worst 32 ms) night-only in pass 2, gone in passes 3-4.
+
 ## Takes for the owner (`gtai-masters/n40/tooling/`, text, best first)
 
 1. `00_play_pass_one_line_a_lane.txt`: three play-passes on the merged lanes, one line a lane.
@@ -102,7 +118,7 @@ line, so the next one names its conditions. Detail: `gtai-n40/reports/soak.md`.
 ## Still weak
 
 - The watch is proven on dummies (the dev arena with no bot: 2 idle in reach, 16 still, 1 quiet; the range: 18
-  still) and quiet on real fights (26 fights, 0 idle, 0 stuck): it has not yet caught a real foe stuck in play, and
+  still) and quiet on real fights (36 fights over four passes, 0 idle, 0 stuck): it has not yet caught a real foe stuck in play, and
   its at-wall flag has only a unit test (no dummy stands against a wall).
 - Quest 1, the city drive and the lanes' own scenes have no watch (no arena session in reach of `FightFrames`;
   boot may not name a dev class): errors and spikes only there.
