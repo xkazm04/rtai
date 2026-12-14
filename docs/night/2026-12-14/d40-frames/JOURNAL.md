@@ -137,3 +137,19 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
   (`fbf8663f6` "prop pen shadows are built once, not on every frame of the boss pitch ease"), so not touched
   here. (b) frame 31 (114 ms summed): `character_rigs.gd` 28 ms + `king_body_view.gd` 26 ms (the riders' and
   his rigs' first full pose and the car's first blow) + `prop_occlusion.gd` 24 ms at frame 30.
+
+## Cycle 7 (11:00-11:10): the first soul press
+
+- After cycles 1-6 the worst frame of a night-off gauntlet was the first soul deploy: `ghost_deploy_view.gd`
+  56.7 ms (the soul's rig built and its sheets loaded inside the deploy view's `_process`, every street fight).
+  n40 souls fixed it behind `--souls-n40` (GhostRigCache + GhostDeployWarm). Now on by default with the kill
+  warm (`GhostDeployWarm.on()`; an explicit `--souls-n40=off` / forced SoulsN40 is the before); the rest of the
+  souls pass stays flagged. Shared edits: `ghost_deploy_warm.gd` (+7, the gate), `ghost_deploy_view.gd` (the
+  condition on one line).
+- **Measured** (night-off spans, seed 1): `ghost_deploy_view.gd` max **56.7 -> 0.7 ms**; the warm's own cost
+  is 43 ms at frame 0 (behind the load).
+- **Not byte-identical**, said plainly: take A/B through the first deploy (frames 1600-1799, `--souls-n40=off`
+  | default): 69 of 200 frames differ, all inside one ~40 x 90 px box on the soul's body, almost every pixel by
+  under 30 levels (22 pixels over 30 at worst); side by side the crops are the same picture (a kept rig's
+  hoses and sway carry state a fresh rig starts without). Kept: the deploy reads the same and its 57 ms is gone.
+  Crops: `gtai-d40/frames-work/soul_crops.jpg` (left before, right after).

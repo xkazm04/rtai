@@ -38,7 +38,7 @@ func _ready() -> void:
 	add_child(marker)
 	_body.stage = stage
 	add_child(_body)
-	if SoulsN40.on():  # n40: the rigs are built and drawn while the fight opens, not on a press
+	if GhostDeployWarm.on():  # n40: the rigs are built and drawn while the fight opens (d40: default)
 		_body.cache = GhostRigCache.new()
 		var warm: GhostDeployWarm = GhostDeployWarm.new()
 		warm.host = self
