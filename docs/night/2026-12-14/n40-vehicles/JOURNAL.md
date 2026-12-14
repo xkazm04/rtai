@@ -147,3 +147,16 @@
   Tried B: the straight look always on, no arc. Five seeds, the escape driver, own losses a minute
   (gate | A | B): 73 | 106 | 142; pressure 0.27 | 0.26 | 0.28. Careful driver with A: 154 -> 145
   a minute (noise). Neither is better: both reverted, the gate stays. Written down as still weak.
+- Tried C: hysteresis on the gate (once the avoid acted, the look stays on up to |steer| 0.75).
+  Five seeds: own losses 73 -> 112 a minute, pressure 0.27 -> 0.34. Worse on the measure this lane
+  is fixing, so reverted. With five seeds a small change moves the chases chaotically (one seed
+  went 58 -> 208); the main fix is the only change clearly above that noise.
+
+## Check on fresh seeds (03:14)
+
+- Seeds 6-10, the escape driver, n39 (`--cars-n40=off`) | the final build: the cruisers' own losses
+  146.2 | 21.1 hp a chase (walls 104.7 | 5.8); every seed lower per minute (105 -> 0, 139 -> 21,
+  308 -> 6, 361 -> 0, 428 -> 100); pressure 0.36 | 0.42; his hp to cruisers 26.6 | 72.7, to walls
+  21.4 | 0.0; all ten end wrecked (28.4 | 29.5 s). The main fix holds on seeds it was not built on.
+- Note for the report: most n39 cruiser crashes happened 25-35 m behind him, off screen at the
+  speed camera. What a player sees is the result: cruisers that keep up (the pressure line).
