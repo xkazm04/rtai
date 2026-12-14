@@ -181,14 +181,10 @@ func test_rivet_dying_mid_throw_leaves_the_car_where_it_is_and_nobodys() -> void
 	assert_ne(car.state, VehicleBody.State.WRECK)
 
 
-func test_the_ready_cue_shows_only_while_dent_is_selected_and_ready() -> void:
-	pilot.ghosts.forms.selected = &"tonnage"
-	assert_false(DentReadyCarView.ready_for(pilot.ghosts), "another soul selected")
-	pilot.ghosts.forms.selected = &"dent"
-	assert_true(DentReadyCarView.ready_for(pilot.ghosts))
-	ghost.cooldowns[&"dent"] = 30
-	assert_false(DentReadyCarView.ready_for(pilot.ghosts), "on cooldown")
-	ghost.cooldowns.clear()
-	_build(0)
-	pilot.ghosts.forms.selected = &"dent"
-	assert_false(DentReadyCarView.ready_for(pilot.ghosts), "nothing with the flag off")
+func test_a_car_shot_to_a_wreck_in_the_air_does_not_blow_twice() -> void:
+	var car: VehicleBody = _curb_car_and_a_knot()
+	_press(5)
+	car.state = VehicleBody.State.WRECK
+	_press_rest()
+	assert_eq(ghost.dump.car_bomb.blasts, 0, "no second blast at the landing")
+	assert_null(ghost.dump.fling.car)

@@ -214,3 +214,6 @@ Committed `5cae9294c` (01:33).
   one, and a second run ends in the same world hash. Flag off: the car stays, its box stops the
   line, no blast. 2 passed. (My first probe line ran into the curb's own wall; it now runs
   along the box.)
+- A thrown car that the street's gunfire wrecks in the air (car combat) has already blown its
+  own blast: the landing no longer blows it a second time. Unit test added; the ready-cue test
+  moved to `test_souls_n40_answer` to keep the fling test file under the size cap.

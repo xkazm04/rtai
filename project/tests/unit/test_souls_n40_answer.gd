@@ -1,6 +1,7 @@
 extends GutTest
 ## n40 souls: Tonnage's answer to a perfect defence lands on the attacker when Rivet's own ring
-## holds nobody (TonnageAnswerReach); a body beside Rivet still gets the stamp round him.
+## holds nobody (TonnageAnswerReach); a body beside Rivet still gets the stamp round him. And when
+## Dent's ready cue (DentReadyCarView) shows.
 
 var stage: CollectCallStage
 var arena: CombatArena
@@ -84,3 +85,16 @@ func test_the_soul_stands_before_the_attacker_when_his_stamp_went_there() -> voi
 	SoulsN40.forced = 0
 	var off: Vector2 = SoulAnswerBody.stand(&"tonnage", Vector2.ZERO, Vector2(8.0, 0.0))
 	assert_almost_eq(off.x, SoulAnswerBody.TONNAGE_AHEAD_M, 0.001)
+
+
+func test_the_ready_cue_shows_only_while_dent_is_selected_and_ready() -> void:
+	ghosts.forms.selected = &"tonnage"
+	assert_false(DentReadyCarView.ready_for(ghosts), "another soul selected")
+	ghosts.forms.selected = &"dent"
+	assert_true(DentReadyCarView.ready_for(ghosts))
+	ghosts.deploy.cooldowns[&"dent"] = 30
+	assert_false(DentReadyCarView.ready_for(ghosts), "on cooldown")
+	ghosts.deploy.cooldowns.clear()
+	_build(0)
+	ghosts.forms.selected = &"dent"
+	assert_false(DentReadyCarView.ready_for(ghosts), "nothing with the flag off")

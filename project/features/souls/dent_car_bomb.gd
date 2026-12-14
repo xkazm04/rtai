@@ -37,6 +37,8 @@ static func pick(cars: Array[VehicleBody], from: Vector2, to: Vector2, reach: fl
 func run(ghost: GhostDeploy, dent: DentStage) -> int:
 	var dump: TonnageDump = ghost.dump
 	var flung: VehicleBody = dump.fling.land()  # n40: the curb car Dent threw to the spot
+	if flung != null and flung.state == VehicleBody.State.WRECK:
+		return 0  # shot to a wreck in the air: it has blown already, no second blast
 	if (not dump.dread.enabled and flung == null) or ghost.form != DentStage.GHOST or dent == null:
 		return 0
 	if dump.stage_now.vehicles == null:
