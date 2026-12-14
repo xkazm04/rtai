@@ -64,3 +64,15 @@ func test_a_stage_without_an_arena_mounts_nothing() -> void:
 	add_child_autofree(host)
 	FirstKillWarm.mount(host, RefCounted.new())
 	assert_eq(host.get_child_count(), 0, "the view's tests bind no stage")
+
+
+func test_the_attach_parses_the_kill_rows_only_with_the_pass_on() -> void:
+	var warm: FightWarm = FightWarm.new()
+	autofree(warm)
+	ImpactN40.mode = &"off"
+	KillTrackRows._loaded = false
+	FirstKillWarm.attach(warm)
+	assert_false(KillTrackRows._loaded, "off: the first kill parses them, as on main")
+	ImpactN40.mode = &"on"
+	FirstKillWarm.attach(warm)
+	assert_true(KillTrackRows._loaded, "on: parsed at the attach")

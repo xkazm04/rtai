@@ -219,3 +219,13 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
 - Final gauntlet numbers (the whole stack, two runs an arm): off 3 / 3 frames over 25 ms (115 / 124 ms:
   466, 480 at 51-57 ms, 586 at 39-42 ms) -> on 0 / 1 (466, 29 ms). Chart for the owner:
   `c4_first_kill_frame_times.png` (gauntlet and prologue, off | on); frames.json rewritten best first.
+
+## Cycle 12 (03:35-03:50): the first kill's own handler
+
+- Gates while waiting: `run_scenarios --changed=int-n40`: 41 passed (no digest moved).
+- Frame 466 (the first kill's frame, 25-29 ms in about half the gauntlet runs) traced with a timing
+  probe round `KillView._on_killed` (not committed): the FIRST kill's handler costs 5.1-5.3 ms, every
+  later one 0.5-0.8 ms. A second probe: `KillTrackRows.of` parsing signature_kills.json's extra rows
+  on first use is 4.7 ms of it.
+- **Built:** with the pass on, `FirstKillWarm.attach` parses them at the fight's attach. Measured: the
+  first kill's handler 5.1-5.3 ms -> 0.65 ms. Test added (off: not parsed at the attach).

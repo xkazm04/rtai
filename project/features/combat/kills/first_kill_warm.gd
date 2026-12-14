@@ -58,10 +58,13 @@ static func _late(parent: Node, arena: CombatArena) -> void:
 	Log.info("impact", "kill warm mounted on %s" % parent.name)
 
 
-## FightWarm.attach's one hook: the baked outlines parse and the cold files are asked, behind the
-## load, not at a kill.
+## FightWarm.attach's one hook: the baked outlines and the kill rows parse, the cold files are
+## asked and the shaders drawn, behind the load, not at a kill.
 static func attach(warm: FightWarm) -> void:
 	KillOutlines.warm()
+	if ImpactN40.on():  # signature_kills' extra rows: a 4.7 ms parse, on the first kill's frame
+		@warning_ignore("return_value_discarded")
+		KillTrackRows.of(&"")
 	@warning_ignore("return_value_discarded")
 	ask(warm.view_art)
 	@warning_ignore("return_value_discarded")
