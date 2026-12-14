@@ -38,6 +38,12 @@ func _ready() -> void:
 	add_child(marker)
 	_body.stage = stage
 	add_child(_body)
+	if SoulsN40.on():  # n40: the rigs are built and drawn while the fight opens, not on a press
+		_body.cache = GhostRigCache.new()
+		var warm: GhostDeployWarm = GhostDeployWarm.new()
+		warm.host = self
+		warm.body = _body
+		add_child(warm)
 	_fx.stage = stage
 	_fx.body = _body
 	add_child(_fx)

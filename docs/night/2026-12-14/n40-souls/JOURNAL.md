@@ -240,3 +240,29 @@ Committed `5cae9294c` (01:33).
   and ready. Filmed (four souls, seed 3, Tonnage selected, frames 200 and 236): the sedan by the
   barrels wears the thin brackets. Unit (`test_souls_n40_answer`, `test_ghost_deploy_view`): 7
   passed. View only: no digest can move.
+
+## Cycle 9 (04:00-): the first soul press's 52-62 ms frame (director's item from the play-pass)
+
+- Tooling's play-pass: the first soul deploy costs one frame of 52-62 ms in the gauntlet, survival
+  and the impact street, the spans naming `ghost_deploy_view.gd`, night on or off (main's).
+- Cause, measured with timers in a scratch run (gauntlet seed 1, Tonnage first): in
+  `GhostDeployBody.show_strike` the rig build took 3 ms and the rig's first `advance()` 40 ms (its
+  sheets load on the first step); the same frame also compiled 3 pipelines (the hitch log: 72 ms,
+  cause `pipeline`). Warming only the rig build (first try) changed nothing at the press: the
+  cost is the first step at the strike pose, not the build.
+- Fix, under `--souls-n40`: `GhostRigCache` keeps each soul's rig once built (one holder per soul
+  under the body's mount; the shown one visible and processing, the others hidden and paused),
+  and `GhostDeployWarm` shows each soul's strike once through the body's real path on a puppet
+  deploy at a trace of alpha, one soul a frame as the fight opens, then puts the body away.
+  Flag off: the rig is built per deploy as before.
+- Same seed, gauntlet seed 1, `--n40=on`, windowed, 2500 frames, `--hitch-log` and `--spans`
+  (before = `--souls-n40=off`):
+  - the first deploy (frame ~1532): 72 ms (pipeline; `ghost_deploy_view.gd` 49 ms) -> under
+    25 ms (`ghost_deploy_view.gd` at most 1.2 ms in the whole run);
+  - the opening frames now carry it: frame 1 78 -> 159 ms, frame 2 -> 77 ms, frame 3 -> 40 ms
+    (`ghost_deploy_warm.gd` 37 ms at most), while the street is still loading in;
+  - frames over 25 ms in the run: 29 -> 18 (a second after-run gave 30: the count moves by a
+    handful between runs on this busy machine; the deploy frame is gone in both).
+- Filmed: no trace of the warm-up on screen in frames 2 and 4; Tonnage's first drop and Dent's
+  ram after it draw their own rig alone. SCRIPT ERROR 0. Unit: `test_ghost_rig_cache` (2) with
+  `test_ghost_deploy_view`, `test_dent_drop_beats`, `test_souls_n40_answer`: 15 passed.
