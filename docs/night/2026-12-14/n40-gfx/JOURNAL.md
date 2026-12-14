@@ -134,3 +134,5 @@
   streak and the puddles carry it); each ripple row now has its own width (0.5-1.5x) and its own sideways slip
   (0.09 R): the column breaks like water. Same frame, 2x, before | after:
   `gtai-masters/n40/gfx/streak_ladder_vs_ripple_2x.png`.
+- Re-filmed the rain place take with every change so far (`rain_place_after.mp4`, pairs and the 2x crop
+  replaced in the masters). Decision lines for the rain place, the wet street, the shop fans and the feet.
