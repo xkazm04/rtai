@@ -170,3 +170,25 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
 - Honesty note on cycle 1's quest 1 numbers: on the chart the "after" run's whole floor sits at ~8 ms against
   ~14 ms before: that run had a quieter machine. The kill spikes (579-736) are the claim; re-measured back to
   back below.
+- **Quest 1 re-measured back to back** (11:07-11:15, two pairs, `--impact-n40=off` | default): frames over 25 ms
+  from frame 30: 4 -> 2 and 5 -> 3 (139 -> 67 ms and 157 -> 97 ms summed); p99 20.0 -> 15.9 and 18.1 -> 17.1 ms.
+  Frames 664 / 668 (31-36 ms) are gone in both pairs; 584 and 678 (32-36 ms) stay. So cycle 1's "13 -> 2" was
+  mostly the machine: the honest gain at Dock 9 is about two hitches of 30-36 ms. The chart uses pair 1.
+
+## Cycle 9 (11:15-11:35): quest 1's two hitches left at Dock 9
+
+- Quest 1 bench with `--spans` and the strip list (two dev lines kept in `dev/bench/quest1_frames_run.gd`:
+  NodeSpans attaches after the fast-forward; the output carries `StreetStrips.stats()`): the frames left
+  (584, 678: 32-36 ms) were `character_rigs.gd` 27-32 ms, inside it Rivet's drawn strips decoding cold:
+  `rivet_run8_eq_gloria` 24 ms, `rivet_walk_eq_gloria` 12 ms, `rivet_run8_eq_assault_rifle` 22 ms,
+  `rivet_walk_eq_assault_rifle` 12 ms and five small ones.
+- Cause: CarryWarm read only the carry's slots and ground items; quest 1 never puts its guns there (the story's
+  Gloria is held through `pilot.hold`, the guard's rifle is an arena `rifle_drops` pickup; slots stayed empty).
+  Now it also sees the gun in his hand, the wheel's guns (`carry.first_seen`) and the assault rifle when a rifle
+  drop lies on the ground. Log line `frames: carry warm: <gun>'s strips asked`.
+- After: the bench's main-thread strip decodes 17 (157 ms) -> 5 (76 ms, all at the bench's frames 0-8, the cops'
+  walk sheets right after its fast-forward: a bench artifact, in play they load with the quest) and **0 frames
+  over 25 ms** from frame 30 (p99 16.5 ms).
+- **Measured back to back, two pairs** (before = this tree with the cycle-9 CarryWarm change reversed and
+  `--impact-n40=off`, i.e. main's quest 1; after = the tree as committed): frames over 25 ms from frame 30
+  **5 -> 0 and 4 -> 0** (157 / 124 ms summed -> 0), p99 15.6 -> 13.7 and 15.2 -> 12.3 ms. Chart: pair 4.

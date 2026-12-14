@@ -5,10 +5,12 @@ extends Node
 ## picked from the gauntlet's card or off the ground loaded its armed run grid (12-33 ms), walk
 ## grid and equipped strip on the main thread the first frame his pose asked for them (gauntlet
 ## seed 1: 2282-2288 34 / 47 ms, 2828 67 ms, 3678 46 ms, all `rivet_*_eq_<gun>` cold loads).
-## Each frame this looks at the guns in his carry slots and on the ground (WeaponPickups); the
-## strips of any it has not seen (RivetStripWarm.paths) are asked of a worker through StreetStrips,
-## a few a frame inside BUDGET_US (asking all of a gun's at once cost a 15 ms frame): a gun on the
-## ground warms before he walks over it, a picked one during its draw. Only WHEN a decode runs
+## Each frame this looks at the gun in his hand, his carry slots and wheel, and the guns on the
+## ground (WeaponPickups, a dead guard's rifle drop); the strips of any it has not seen
+## (RivetStripWarm.paths) are asked of a worker through StreetStrips, a few a frame inside
+## BUDGET_US (asking all of a gun's at once cost a 15 ms frame): a gun on the ground warms before
+## he walks over it, a picked one during its draw (quest 1 at Dock 9: the Gloria's and the
+## guard rifle's run grids, 22-24 ms each, were cold). Only WHEN a decode runs
 ## moves, never a pixel. Off with `--strip-prefetch=off` (StreetStrips.prefetch).
 
 ## The main-thread time a frame may spend asking (a request opens the strip's import first).
@@ -31,12 +33,18 @@ static func attach(view: RivetHeldView) -> void:
 
 
 func _process(_delta: float) -> void:
-	var carry: RivetCarry = held.pilot.carry if held != null and held.pilot != null else null
-	if carry != null:
-		for id: StringName in carry.slots:
-			see(id)
-		for item: WeaponPickups.Item in carry.ground.items:
-			see(item.id)
+	if held != null and held.pilot != null:
+		see(held.pilot.hold.held)  # quest 1: the story's gun is held, not slotted
+		var carry: RivetCarry = held.pilot.carry
+		if carry != null:
+			for id: StringName in carry.slots:
+				see(id)
+			for id: StringName in carry.first_seen:  # wheel controls: the wheel's guns
+				see(id)
+			for item: WeaponPickups.Item in carry.ground.items:
+				see(item.id)
+		if held.arena != null and not held.arena.rifle_drops.is_empty():
+			see(RivetCarry.RIFLE)  # a dead guard's rifle on the ground (quest 1's pickup)
 	@warning_ignore("return_value_discarded")
 	step(BUDGET_US)
 
@@ -51,6 +59,7 @@ func see(id: StringName) -> void:
 		return
 	asked += 1
 	_guns.append(id)
+	Log.info("frames", "carry warm: %s's strips asked" % id)
 
 
 ## Asks for queued strips until `budget_us` is spent (at least one step a call). Returns how
