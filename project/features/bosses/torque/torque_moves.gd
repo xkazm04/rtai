@@ -27,6 +27,7 @@ var hurt_seen: int = -1000000
 var kick_at: Vector2 = Vector2.INF
 var lot: TorqueLot = TorqueLot.new()
 var reel: TorqueReel = TorqueReel.new()
+var shove: TorqueShove = TorqueShove.from_flags()  # n40 duel: off unless DuelN40
 var _kick_from: Vector2 = Vector2.ZERO
 var _dashes_seen: int = 0
 var _reg: RngRegistry = null
@@ -171,6 +172,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		ward.write_state(out)
 		mind.write_state(out)
 		reel.write_state(out)
+		shove.write_state(out)
 
 
 ## A blow recovered: it counts in the phrase (a parried one was cut short of its window).

@@ -1,0 +1,83 @@
+# n40 duel: journal (Opus 5.5, worktree `gtai-wt/n40-duel`, branch `n40-duel`)
+
+Flag: `--duel-n40` (row `duel_n40`, experiment, default off, sim true). On under `--n40=on`;
+an explicit `--duel-n40=off` wins over the umbrella (`DuelN40.on()`).
+
+## Design note
+
+(00:40-00:55) What I checked and saw under `--n40=on` before building:
+
+- **The n37 follow-ups, against the code.** Five of the six are already in the tree since n38:
+  the respawn at 22 m (`BossRespawn`, 20/22/25 m band), the push share as one data line per boss
+  (`boss_body.json` `shove_k`, read by `BossBody`), the drawn height per boss for the camera
+  (`drawn_h_m`), the brain seeing bots' shots (`BossBrain._shot` on the stage's shot count),
+  Krump's blade batting a point-blank gun aside (`KrumpDeflect`) and Servo's burst pivot
+  (`ServoPivot`). Only **Servo's strings 3/3/4** is not done: the table still says 2/3/4.
+- **The `--boss-track` pendings and the defence-pays ownership** were settled by n39 unify round 1
+  (5a13e90a3): the two Kronk ring tests run in `test_duel_stack.gd` with the crane as the one owner,
+  and `boss_duel.json` names one owner per concern (the `perfect` row owns what a perfect parry
+  does, so `--defence-pays`' shared knock-down never stacks on a boss's own stagger). No `pending(`
+  is left in any boss test. Nothing to do but say so.
+- **Torque and the gun-hugger** (`hug` bot, seed 1, 150 s, `--n40=on`): he takes 81.5 % of his hp,
+  deals **0**. Every told blow is rolled or misses (jab 18 tries / 15 rolled, cross 27 / 0 landed).
+  The hugger stands at arm's length in front of his raised forearms (the ward takes 0.35 of each
+  round) and fires through his tells and recoveries. Nothing in his kit answers point-blank fire
+  from the guard: his `shoot` reaction is a told cross, which the bot rolls.
+
+Worst things a player would notice:
+1. Torque can be shot down from arm's length without risk by anyone who rolls on his tells: his
+   guard is a damage cut, not a threat.
+2. Servo's first phase strings of two read as stop-start (n37 call: 3/3/4).
+3. (to measure) bosses standing with Rivet in reach (Torque 12-16 % in n39 r4).
+
+Approaches weighed for Torque:
+- (a) a new picker row "shove" in `bosses.json`: rejected, it would change the fight with the flag
+  off (the picker and every table walk see it).
+- (b) Krump's deflect copied (bat the rounds away, jam the gun): it only denies damage; it does not
+  make the hugger *pay*, and the brief says "the approved point-blank shove from his guard".
+- (c) chosen: `TorqueShove`, a told blow from his guard that is only started by his own state:
+  after the ward has turned 2 rounds in a row at arm's length, both forearms drive out (0.25 s tell,
+  a quick cone, 6 hp, knock 3 m). It is a real `BossAttack` (built from `torque.json` `shove`, never in
+  the picker's rows), so the guard, the timed parry, the roll, the knock and the telemetry all
+  treat it like any of his quick blows. A person learns it from the sparks off his forearms.
+
+## Baseline (00:44-01:00), `--n40=on`, seed 1, quit 150 s
+
+| boss | `duel` dealt / taken / length | `humanduel` dealt / taken / length | idle in reach (duel / human) |
+|---|---|---|---|
+| King | 100 % / 8 / 100 s | 100 % / 226 / 107 s | 3 % / 3 % |
+| Servo | 100 % / 174 / 96 s | 50 % / 397 / 133 s (not won) | 3 % / 2 % |
+| Torque | 92 % / 34 / 132 s | 3 % / 216 / 136 s (phase given back) | 7 % / 9 % |
+| Kronk | 100 % / 8 / 119 s | 72 % / 292 / 133 s | 2 % / 10 % |
+| Krump | 100 % / 0 / 69 s | 100 % / 171 / 95 s | 3 % / 4 % |
+
+Note: the Servo and Torque rows ran on a tree that already held my first edits (I edited while the
+batch ran). The shove did not fire on either duel bot (blade only: 0 shoves), so Torque's row is
+main's. Servo's row may already be 3/3/4: its before is re-measured with `--duel-n40=off` below.
+The fights are much longer than n39's tables (50-60 s): the bots read on `BotHand` (n39 r4) and a
+death gives the phase back, so the person-like bot loses whole phases.
+
+Idle in reach in ticks (`idle_why`): Kronk human 42 ticks (gap 28, held 14), Torque 140-226 ticks
+(mostly `dazed`: the vent and the 0.9 s intro). Everything else is under 1 s a fight.
+
+## Cycle 1 (00:55-01:25): Torque's shove from his guard
+
+Built `TorqueShove` (`features/bosses/torque/torque_shove.gd`), started from `TorqueDuel.breathes`
+before the breath; `torque.json` `shove`; `DuelN40`; flag row `duel_n40`; Servo `strings_n40`.
+The rig and card poses: the shove pulls both forearms in (the jab's tuck) and drives both out
+(the rivet punch's straight arms and drive). Tests: `test_torque_shove.gd` (5), one in
+`test_servo_breath.gd`.
+
+Torque vs the hug bots, `--n40=on`, seeds 1-2, `--duel-n40=off -> on`:
+
+| bot | dealt | taken | deaths | shoves (landed / tries) |
+|---|---|---|---|---|
+| `hug` (frame-perfect) | 83 % -> 73.5 % | **0 -> 152** | 0 -> 2 | 42 / 43 |
+| `humanhug` | 34.5 % -> 4.3 % | 262 -> 382 | 4 -> 7 | 44 / 48 |
+| `duel`, `humanduel` | unchanged | unchanged | | 0 (a blade never trips it) |
+
+Film (`take-hug-on` / `take-hug-off`, seed 1, 25 s): four shoves in 25 s. The tuck is short and
+Rivet's sprite covers Torque's chest at point-blank, so the tell reads mostly from the sparks before
+it and the snap after; the throw itself (Rivet flung back 2-3 m with a hit spark) reads clearly at
+normal speed. The hugger walks straight back in every time: a bot does not learn.
+Honest: the frame-perfect hugger still takes 73.5 % of his hp in 150 s; it now dies once a fight.

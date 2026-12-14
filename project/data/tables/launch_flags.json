@@ -1095,6 +1095,24 @@
         "on"
       ]
     },
+    "duel_n40": {
+      "added": "2026-12-14",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-14 DECISION n40 duel flag",
+      "default": "off",
+      "flag": "--duel-n40",
+      "kind": "experiment",
+      "lane": "n40-duel",
+      "note": "n40 duel: the boss fight logic of night n40 (DuelN40). on, or the umbrella --n40=on unless --duel-n40=off: Torque's point-blank shove from his guard (torque.json shove), and the lane's other boss changes",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "duel_stack": {
       "added": "2026-12-12",
       "area": "03",

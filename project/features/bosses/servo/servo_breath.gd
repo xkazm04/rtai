@@ -33,7 +33,8 @@ static func from_row(duel: Dictionary) -> ServoBreath:
 	var row: Dictionary = BossAttack.opt_object(duel, "breath")
 	b.ticks = BossAttack.ticks(BossAttack.opt(row, "s", 0.0))
 	b.catch_ticks = BossAttack.ticks(BossAttack.opt(row, "catch_s", 0.0))
-	for n: Variant in row.get("strings", []):
+	var key: String = "strings_n40" if row.has("strings_n40") and DuelN40.on() else "strings"
+	for n: Variant in row.get(key, []):  # n40 duel: 3 / 3 / 4 (the n37 call)
 		b.strings.append(roundi(str(n).to_float()))
 	return b
 

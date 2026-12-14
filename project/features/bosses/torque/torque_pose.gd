@@ -100,7 +100,7 @@ func _wind(f: BossFight, side: float) -> void:
 	var tension: float = float(f.t) / float(a.windup)
 	var load_k: float = 0.25 + 0.55 * set_k + 0.2 * tension
 	match a.id:
-		&"jab":  # small and high, elbow in
+		&"jab", TorqueShove.ID:  # small and high, elbow in (n40: the shove too)
 			_load_weight(TorqueCard.TUCK, side, load_k, 0.12, 1.07)
 		&"cross":  # long horizontal rear arm, weight back
 			_load_weight(TorqueCard.REAR, side, load_k, -0.22, 0.9)
@@ -179,7 +179,7 @@ func _recover(f: BossFight, side: float) -> void:
 
 static func _drive(id: StringName) -> float:
 	match id:
-		&"rivet_punch":
+		&"rivet_punch", TorqueShove.ID:
 			return 0.34
 		TorqueMoves.SPIN, TorqueMoves.WALL_KICK, TorqueMoves.BURST:
 			return 0.0
