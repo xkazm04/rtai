@@ -16,13 +16,13 @@ static func draw(ci: CanvasItem, b: ClashBurst, px: float, tick: int) -> void:
 	var age: int = tick - b.tick
 	if age < 0:
 		return
-	if age < b.row.ring_ticks:
+	if age < b.row.ring_ticks and not (b.ring_cut or ImpactN40.quiet_ring(b.row.id)):  # n40
 		_ring(ci, b, px, float(age) / b.row.ring_ticks)
 	if age < b.row.lines_ticks:
 		_lines(ci, b, px, float(age) / b.row.lines_ticks)
 	if age < b.row.spark_ticks:
 		_sparks(ci, b, px, age)
-	if age < b.row.flash_ticks:
+	if age < b.row.flash_ticks and (b.cut_tick < 0 or tick < b.cut_tick):  # n40: handed over
 		_flare(ci, b, px, float(age) / b.row.flash_ticks)
 
 

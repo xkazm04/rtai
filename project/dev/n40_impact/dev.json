@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-28",
+  "owner_area": "03",
+  "purpose": "n40 impact (dev only): bake_kill_outlines, the offline bake of data/generated/kill_outlines.json (the settled body's outline per kill strip cell, so a dropped gun is laid beside a body without reading the strip back from the GPU on the frame of a kill).",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}
