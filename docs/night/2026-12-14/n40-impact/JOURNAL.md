@@ -208,3 +208,14 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   (27 ms pipeline) -> run 1: 81, 97 + 1166 (29 ms "script", Rivet's first dust beat, not a kill);
   run 2: 81, 97 only. The first kill's pipeline frame is gone in both.
 - Tests: `test_shader_warm` (4), 21/21 with the warm suites.
+
+## Cycle 11 (03:30-03:45): the roam fight through the view hook; the keeper chart
+
+- Applied the roam lane's branch diff again for a run only (`git apply`, run, `git apply -R`):
+  `dev/n40_roam/roam_probe.tscn -- --n40=on --roam-take=pin`, 2000 frames: the log says "impact: kill
+  warm mounted", so their fight gets the warm on merge with no edit on their side. Frames over 25 ms
+  after frame 200: 0 with `--impact-n40=off` and 0 with it on (the pin take's kills did not stutter
+  on this machine either way): no gain to claim there, no harm.
+- Final gauntlet numbers (the whole stack, two runs an arm): off 3 / 3 frames over 25 ms (115 / 124 ms:
+  466, 480 at 51-57 ms, 586 at 39-42 ms) -> on 0 / 1 (466, 29 ms). Chart for the owner:
+  `c4_first_kill_frame_times.png` (gauntlet and prologue, off | on); frames.json rewritten best first.
