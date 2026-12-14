@@ -4,7 +4,8 @@ extends Node
 ## (wanted 2, the PIT, the pin, the crew out), key 1 a second after, then the fight with the crew;
 ## `--roam-take=chase`: on foot at wanted 2, he runs west with the police after him, then stands
 ## and fights. Whenever the pocket is open the gauntlet's test player has the stick
-## (`--roam-bot=<bot_profiles id>`, default average; `--roam-souls=on` lets it use the souls).
+## (`--roam-bot=<bot_profiles id>`, default average; `--roam-souls=on` lets it use the souls;
+## `--roam-parry=on` times its guard against every blow winding up at him: a scripted hand).
 ## Logs a `roam:` line every half second and one `roam-end:` line of totals at
 ## --roam-seconds. With the flag off it runs n39's pin / the chase as
 ## before (the before of a before | after).
@@ -52,6 +53,7 @@ func _ready() -> void:
 		var souls: bool = _args.text("--roam-souls", "off") == "on"
 		_input = RoamTakeInput.new(_stage, _stage.pilot.actions, bot, souls)
 		_input.take = take
+		_input.parry = _args.text("--roam-parry", "off") == "on"
 		_input.pin = _pin
 		_world.loop().set_input(_input)
 	elif _pin != null:
@@ -67,7 +69,12 @@ func _ready() -> void:
 		_stage.arena.damaged.connect(_on_damaged)
 		if _stage.arena.duel != null:  # the stance book's timed parry (n39 night)
 			@warning_ignore("return_value_discarded")
-			_stage.arena.duel.parried.connect(func(_a: Vector2, _b: Vector2) -> void: _parries += 1)
+			_stage.arena.duel.parried.connect(_on_parried)
+
+
+func _on_parried(_at: Vector2, _back: Vector2) -> void:
+	_parries += 1
+	Log.info("roam", "parry %d at tick %d" % [_parries, _tick])
 
 
 func _on_damaged(h: Fighter, amount: float, weapon: StringName, _at: Vector2, _k: float) -> void:
@@ -148,6 +155,7 @@ func _totals() -> Dictionary:
 		out["swings"] = _stage.pilot.melee_swings
 		out["min_hp"] = snappedf(_min_hp, 0.1)
 		out["parries"] = _parries
+		out["parry_hand"] = [_input.parry_seen, _input.parry_raised]
 		out["hurt_by"] = _hurt_by
 	return out
 
