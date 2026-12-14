@@ -197,3 +197,8 @@
 - Car reel chase, frame 480, `--n40=on`, `--look-n40=off | on` (`pair_headlight_soft_2x.png`): off, one wide
   flat wedge across half the crossing; on, a narrower beam that is brightest at the bumper and fades in four
   steps before the far kerb. Reads as light thrown ahead. Kept.
+
+## Close (04:16-04:30)
+
+- Gates after the last code change (`c6a060d3a`): unit `--changed=int-n40` 7465 passed, 0 failed, 3 skipped;
+  scenarios `--changed=int-n40` 37 passed, no digest moved; lint 23/23. REPORT.md final.

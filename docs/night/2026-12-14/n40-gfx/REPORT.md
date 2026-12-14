@@ -15,7 +15,8 @@ same seed (gauntlet, `--bot=average --seed=7`, 1280x800, fixed 60), flag off aga
   light fans over its own pavement, and each lamp, shop and siren lays a ripple-broken streak down the wet
   road. Puddles hold only a light's core, and running feet leave small splash crowns. At dusk (blocks 5-7)
   the fog discs are gone: the shops light their own pavements, and the road stays a clean dark ground for the
-  fight.
+  fight. In a chase at dusk, the headlights throw a short beam that fades out, instead of two wide flat grey
+  wedges.
 
 ## What landed
 
@@ -31,6 +32,7 @@ same seed (gauntlet, `--bot=average --seed=7`, 1280x800, fixed 60), flag off aga
 | `7f74ee19c` | A lamp post at dusk lays a crisp two-band disc of light instead of soft haze. |
 | `8ecdcf0e2` | The rain's streaks cost a GPU wash again: cheap rejects beside each streak and on the pale print. |
 | `b8218ee22` | In the rain the pavement by the road soaks in dark blotches; the roofs stay dry. |
+| `c6a060d3a` | At dusk a car's headlights throw a shorter, softer beam instead of two big flat grey wedges (asked by the vehicles lane: every chase falls to dusk under `--n40=on`). |
 | `ae9a438b0` | (dev) The street take films any scene by drawn frame; the city chase in the rain was checked. |
 | journal / decision / report | `0a68bb1d1`, `eaf4c8859`, `8dfdb2194`, `291ec5e20`, `eeb0ef40b` |
 
@@ -76,6 +78,9 @@ same seed (gauntlet, `--bot=average --seed=7`, 1280x800, fixed 60), flag off aga
 |---|---|---|
 | `features/gauntlet/gauntlet_view.gd` | 2 | `FootSplash.attach` (null unless `--look-n40`) |
 
+The headlight change touches no call site: the vehicles lane's `vehicle_lamps.gd` keeps asking for
+`headlight`, and under `--look-n40` that name maps to the `headlight_soft` row (`LookN40.swap_kinds`).
+
 All other files are in my row:
 - `core/render/*`, `assets/shaders/street_wear|grade_ink|ground_light`;
 - `features/city/view/street_sky|street_lamp_pools|foot_splash`;
@@ -85,11 +90,12 @@ All other files are in my row:
 
 ## Digests, lint, unit, scenarios at the end
 
-Final run at 03:33-03:46, after the last code change (`7f74ee19c`):
-- `node tools/tests/run_unit.mjs --changed=int-n40`: **7464 passed, 0 failed, 3 skipped** (LEAK 73 allowlisted).
+Final run at 04:16-04:28, after the last code change (`c6a060d3a`):
+- `node tools/tests/run_unit.mjs --changed=int-n40`: **7465 passed, 0 failed, 3 skipped** (LEAK 73 allowlisted).
   `core/render` sits under everything, so this is in effect the full suite.
 - `node tools/tests/run_scenarios.mjs --changed=int-n40`: **37 passed, no digest moved.** All the work is render
-  only (`sim: false`). With `--look-n40` off, every new term is multiplied by 0 or skipped.
+  only (`sim: false`). With `--look-n40` off, every new term is multiplied by 0 or skipped, and every new kind
+  row is unused.
 - `node tools/lint/lint.mjs`: **all 23 checks pass.**
 
 ## Takes worth the owner's two minutes (`gtai-masters/n40/gfx/`, `frames.json` best first)
@@ -101,7 +107,8 @@ Final run at 03:33-03:46, after the last code change (`7f74ee19c`):
    These were filmed before the last two small changes (the north fans set back, the lamp disc).
 5. `boss_wave_in_rain.png`: wave 10 played in the rain; the fight reads. `wet_pavement_2x.png`: the kerb side
    of the pavement soaked.
-6. `rain_pick_view_tilt.png` (your tilt view), `city_chase_rain_n40.png`, `streak_ladder_vs_ripple_2x.png`,
+6. `pair_headlight_soft_2x.png`: the chase's headlights at dusk, off | on.
+7. `rain_pick_view_tilt.png` (your tilt view), `city_chase_rain_n40.png`, `streak_ladder_vs_ripple_2x.png`,
    `pair_lamp_disc_2x.png`.
 
 ## Calls for the owner
