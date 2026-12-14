@@ -140,6 +140,8 @@ func test_a_car_out_of_reach_a_wreck_or_a_seized_car_is_left_alone() -> void:
 	wreck.state = VehicleBody.State.WRECK
 	var seized: VehicleBody = svc.spawn_parked(&"sedan", Vector2(0.0, -5.0), Vector2.RIGHT)
 	seized.soul_hijacked = true
+	var driven: VehicleBody = svc.spawn_parked(&"sedan", Vector2(-2.0, 4.0), Vector2.RIGHT)
+	driven.vel = Vector2(6.0, 0.0)
 	assert_null(DentCarFling.seek(svc.cars, Vector2.ZERO, Vector2(8.0, 0.0), 10.0, _sight()))
 	var near: VehicleBody = svc.spawn_parked(&"sedan", Vector2(3.0, -6.0), Vector2.RIGHT)
 	assert_eq(DentCarFling.seek(svc.cars, Vector2.ZERO, Vector2(8.0, 0.0), 10.0, _sight()), near)

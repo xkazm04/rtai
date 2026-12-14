@@ -11,6 +11,8 @@ extends RefCounted
 
 ## Walls the car cannot be thrown through (a parked car's own low box, others' too, it clears).
 const SOLID: Array[String] = ["wall_high", "cover_high"]
+## Faster than this (m/s) a car is being driven, and Dent leaves it alone.
+const STILL_MPS: float = 0.5
 
 var enabled: bool = SoulsN40.on()
 var tuning: SoulsN40 = SoulsN40.shipped()
@@ -25,7 +27,7 @@ var flings: int = 0
 
 
 ## The live parked car of `cars` nearest `rivet` within `seek_m` whose throw to `end` is clear
-## (null = none). Wrecks, seized and driven cars stay where they are.
+## (null = none). Wrecks, seized cars, Rivet's seat and moving cars stay where they are.
 static func seek(
 	cars: Array[VehicleBody], rivet: Vector2, end: Vector2, seek_m: float, sight: Callable
 ) -> VehicleBody:
@@ -34,6 +36,8 @@ static func seek(
 	for b: VehicleBody in cars:
 		if b.state == VehicleBody.State.WRECK or b.soul_hijacked or b.seated:
 			continue
+		if b.vel.length() > STILL_MPS:
+			continue  # a car someone drives (the police, the city's traffic) keeps its road
 		var d: float = b.pos.distance_to(rivet)
 		if d > best_d or (d == best_d and best != null) or not sight.call(b.pos, end):
 			continue
