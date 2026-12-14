@@ -96,3 +96,11 @@
   the fan from the shopfront, the streak breaking into ripple dashes down the soaked road, strokes in front.
 - The dusk place itself (block 5, tick 7000, off | on): `pair_dusk_shop_fans_7000.jpg`. Off: a grey disc on
   every kerb; on: north and south shops each light their own pavement, the road between them stays clean.
+
+## City check (02:08-02:12)
+
+- The take tool can film another scene now (a fifth field, counting drawn frames). Car reel chase under
+  `--sky-n39=rain --n40=on`, frame 600 (`gtai-masters/n40/gfx/city_chase_rain_n40.png`): the city takes the
+  rain grade, the soaked road, the car's headlight fan and its tyre wake; the lamp posts' pools sit on the
+  pavement. Nothing broke. The shop fans are the gauntlet's only (its frontage data); the city's windows keep
+  their radial `window_spill`.
