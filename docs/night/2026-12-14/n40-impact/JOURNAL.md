@@ -167,3 +167,17 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   reads its `arena` only when there is one (an unsafe Variant cast was a parse error: fixed with a
   typed Object read). Related suites 33/33; the prologue re-run: the same loads on the worker, frames
   over 25 ms after the load: one (2194, 26 ms pipeline).
+
+## Cycle 8 (02:45-02:55): the answer on Kronk (tried, reverted)
+
+- n39's still-weak: the answer lands over Rivet when Kronk stands right behind him. Built `AnswerClear`
+  (walk the answer / riposte burst along Rivet -> boss until its core clears Rivet's card, via an
+  `along` direction on `RivetCard.clear_of`), filmed Kronk (duel bot, 48 px/m, ticks 455-463) off | on.
+- **On film it changed nothing visible**: in this take Kronk stands south of Rivet and the answer's
+  chest point is already just outside Rivet's card plus margin, so nothing moved; what sits on Rivet's
+  knees at 459-462 is the perfect parry's own flare still burning (9 ticks from 455) under the answer's
+  spray. Reverted (both files back to main, the new file deleted): a move I cannot see is not a fix.
+- What the same pair DOES show: cycle 2's ring cut works on Kronk too (top: the perfect row's double
+  ring and the parry star's ring over his chest at 456-462; bottom: gone). Still:
+  `c8_kronk_perfect_and_answer_before_after.png`. Left over on the beat in both arms: a small white
+  dial with a teal needle at his chest (459-462), the duel's own opened read, not an impact mark.
