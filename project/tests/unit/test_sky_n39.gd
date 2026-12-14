@@ -72,16 +72,20 @@ func test_the_contact_hatch_is_one_shared_material_under_the_look() -> void:
 	assert_gt(ContactHatch.slide_k(), 1.0)
 
 
-func test_a_shop_block_spills_window_light_on_both_pavements() -> void:
+func test_a_shop_block_fans_window_light_on_both_pavements_without_the_n40_look() -> void:
+	LookN40.forced = 0  # d40 gfx: the fans ship with the n39 dusk, not only under --look-n40
 	var deck: Dictionary = {"front": "retail", "lots": 2, "sidewalk_m": 2.5, "fixtures": []}
 	var rows: Array[Array] = StreetLampPools.block_lights(deck, 30.0, 30.0, ROAD)
-	assert_eq(rows.size(), 4, "two lots, a pool before each front on both sides")
+	LookN40.forced = -1
+	assert_eq(rows.size(), 4, "two lots, a fan out of each front on both sides")
 	var first: StringName = rows[0][0]
-	assert_eq(first, StreetLampPools.WINDOW_KIND)
+	assert_eq(first, StreetLampPools.SPILL_KIND, "no grey fog disc on the kerb")
 	var north: Vector2 = rows[0][1]
 	var south: Vector2 = rows[1][1]
-	assert_almost_eq(north, Vector2(37.5, -5.0 - StreetLampPools.KERB_M), Vector2(0.01, 0.01))
-	assert_almost_eq(south, Vector2(37.5, 5.0 + StreetLampPools.KERB_M), Vector2(0.01, 0.01))
+	var back: float = maxf(2.5, StreetLampPools.FAN_BACK_M)
+	var at_n: Vector2 = Vector2(37.5, -5.0 - StreetLampPools.KERB_M - back)
+	assert_almost_eq(north, at_n, Vector2(0.01, 0.01))
+	assert_almost_eq(south, Vector2(37.5, 5.0 + StreetLampPools.KERB_M + 2.5), Vector2(0.01, 0.01))
 
 
 func test_a_warehouse_block_is_dark_but_for_its_lamp_posts() -> void:

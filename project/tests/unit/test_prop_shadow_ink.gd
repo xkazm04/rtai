@@ -41,10 +41,44 @@ func test_the_same_box_always_draws_the_same_strokes() -> void:
 	assert_eq(PropShadowInk.strokes(hull), PropShadowInk.strokes(hull))
 
 
+func test_a_box_is_inked_once_and_kept_for_every_redraw() -> void:
+	var first: Array = PropShadowInk.inked(BOX, Vector2(12, 12))
+	var hull: PackedVector2Array = PropShadowInk.hull_of(BOX, Vector2(12, 12))
+	var kept_hull: PackedVector2Array = first[0]
+	var kept: PackedVector2Array = first[1]
+	assert_eq(kept_hull, hull)
+	assert_eq(kept, PropShadowInk.strokes(hull), "the kept strokes are the ones it would build")
+	assert_same(PropShadowInk.inked(BOX, Vector2(12, 12)), first, "a redraw builds nothing")
+	var other: PackedVector2Array = PropShadowInk.inked(BOX, Vector2(6, 6))[1]
+	assert_ne(other, kept, "another throw, other strokes")
+
+
 func test_nothing_is_drawn_and_the_caller_keeps_its_own_shadow_when_the_look_is_off() -> void:
 	LookN39.forced = 0
 	var ci: Node2D = autofree(Node2D.new())
-	assert_false(PropShadowInk.sweep(ci, BOX, Vector2(12, 12)))
+	var boxes: Array[PackedVector2Array] = [BOX]
+	assert_false(PropShadowInk.sweep_all(ci, boxes, PackedVector2Array([Vector2(12, 12)])))
+
+
+func test_every_shadow_of_a_floor_is_one_triangle_array_and_one_stroke_list() -> void:
+	var far: PackedVector2Array = BOX.duplicate()
+	for i: int in far.size():
+		far[i] += Vector2(200, 0)
+	var boxes: Array[PackedVector2Array] = [BOX, far]
+	var offs: PackedVector2Array = PackedVector2Array([Vector2(12, 12), Vector2(12, 12)])
+	var b: Array = PropShadowInk.batch(boxes, offs)
+	var a: Array = PropShadowInk.inked(BOX, Vector2(12, 12))
+	var c: Array = PropShadowInk.inked(far, Vector2(12, 12))
+	var hull_a: PackedVector2Array = a[0]
+	var hull_c: PackedVector2Array = c[0]
+	var pts: PackedVector2Array = b[0]
+	var idx: PackedInt32Array = b[1]
+	var runs: PackedVector2Array = b[2]
+	assert_eq(pts.size(), hull_a.size() + hull_c.size(), "both outlines in one point list")
+	assert_eq(idx.size(), 3 * (hull_a.size() - 2 + hull_c.size() - 2), "each hull as a fan")
+	var strokes_a: PackedVector2Array = a[1]
+	var strokes_c: PackedVector2Array = c[1]
+	assert_eq(runs, strokes_a + strokes_c, "the strokes in order")
 
 
 func test_cover_reaches_by_height_and_walls_and_piers_throw_none() -> void:
