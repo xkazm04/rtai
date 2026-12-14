@@ -211,3 +211,14 @@ Opus 5.5, 2026-12-14 from 09:07, worktree `gtai-wt/d40-frames` (branch `d40-fram
 - **Measured:** the arena's main-thread strip decodes 4 (49 ms) -> 0; `character_rigs.gd` max **22.3 -> 1.6 ms**;
   frame 31 summed 75 -> 51 ms (left: the floor's ease redraw (gfx's branch fixes it), `vehicle_stage_cards.gd`
   8 ms, `rivet_held_view.gd` 8 ms; `prop_occlusion.gd` 23 ms at frame 30).
+
+## Cycle 11 (11:25-11:45): final runs; a picked gun's held art
+
+- Final night-on gauntlet (spans, seed 1): the 10 worst frames summed 26-37 ms besides the load frame, the
+  first `rivet_held_view.gd` 20.2 ms (frame 4463): `RivetHeldView._swap` `load()`s the gun's held part at the
+  view's pitch (HeldPitchArt, `held_55/<gun>.png` and its small cut) on his first frame holding a picked gun.
+  CarryWarm now also asks those (loader cache; strips still through StreetStrips), one list per gun per art a
+  step. After: `rivet_held_view.gd` max **20.2 -> 7.1 ms**.
+- Prologue final (cycle 1's claim against everything since): off 2190 36, 2208 66, 2451 35 ms; on, two runs
+  alone: **0 and 0** frames over 25 ms. (A first on-run overlapped my own unit test run and showed 8 frames of
+  "flush"/"present": the machine, not the build; re-run alone twice.) Roam pin, default: 0 frames over 25 ms.

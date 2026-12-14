@@ -20,7 +20,8 @@ var held: RivetHeldView = null
 ## How many guns were seen with cards on (tests, the log).
 var asked: int = 0
 var _seen: Dictionary[StringName, bool] = {&"": true}
-var _guns: Array[StringName] = []
+## [gun id, art key] lists still to make.
+var _guns: Array[Array] = []
 var _paths: PackedStringArray = PackedStringArray()
 
 
@@ -58,7 +59,8 @@ func see(id: StringName) -> void:
 	if not ViewMode.shared().cards:
 		return
 	asked += 1
-	_guns.append(id)
+	for art: String in WarmArts.arts():  # the boss pitch's art too (combined view): one list a step
+		_guns.append([id, art])
 	Log.info("frames", "carry warm: %s's strips asked" % id)
 
 
@@ -68,13 +70,41 @@ func step(budget_us: int) -> int:
 	var t0: int = Time.get_ticks_usec()
 	while not (_paths.is_empty() and _guns.is_empty()):
 		if _paths.is_empty():
-			var id: StringName = _guns.pop_front()
+			var job: Array = _guns.pop_front()
+			var id: StringName = job[0]
+			var art: String = job[1]
 			var weapons: Array[StringName] = [id, WeaponArtKey.of(id)]  # the strips' file key
-			for art: String in WarmArts.arts():  # the boss pitch's art too (combined view)
-				_paths.append_array(RivetStripWarm.paths(art, weapons))
+			_paths = RivetStripWarm.paths(art, weapons)
+			_paths.append_array(held_paths(id, art))
 		else:
-			StreetStrips.prefetch(_paths[0])
+			_ask(_paths[0])
 			_paths.remove_at(0)
 		if Time.get_ticks_usec() - t0 >= budget_us:
 			break
 	return _paths.size() + _guns.size()
+
+
+## The gun's held part at `art`'s pitch (HeldPitchArt: its full and small cuts, empty ones too),
+## which RivetHeldView._swap `load()`s on his first frame holding it (20 ms, night-on gauntlet).
+static func held_paths(id: StringName, art: String) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	var key: String = art.substr(1)
+	if not (art.begins_with("p") and key.is_valid_int()):
+		return out
+	var r: HeldPitchRow = HeldPitchArt.shipped().row(id, float(key.to_int()))
+	if r != null:
+		for path: String in [r.art, r.small, r.empty, r.empty_small]:
+			if not path.is_empty() and ResourceLoader.exists(path):
+				@warning_ignore("return_value_discarded")
+				out.append(path)
+	return out
+
+
+## A strip goes through StreetStrips (get_tex collects it); any other art through the loader's
+## cache, which the later `load()` finds.
+static func _ask(path: String) -> void:
+	if path.begins_with(StreetWalkerCards.DIR):
+		StreetStrips.prefetch(path)
+	elif TextureThreads.allowed() and not ResourceLoader.has_cached(path):
+		@warning_ignore("return_value_discarded")
+		ResourceLoader.load_threaded_request(path)
