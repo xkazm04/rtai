@@ -193,3 +193,19 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
   and any foe step counted as activity, so a stall could never show. Now "nothing happening" is no fight: nobody
   hurt, no tell, swing or shot, nobody arriving or falling; walking about and Rivet's own regen do not count
   (DECISION line). GUT: a foe circling for 700 ticks without a blow is one quiet episode and never "still": 9 passed.
+
+### Cycle 14 (03:44-04:10): the third pass, and the gates
+
+- Third play-pass (every lane's head at 03:44, the fight-based quiet rule): **14 of 14 ok**. New: in the roam pin
+  fight `deflect_marks.gd:82` "Invalid polygon data, triangulation failed" twice, only with the night on (the
+  night-off run of the same scene is clean), plus one 106 ms frame; the foes lab idles 11.4 s after its last kind
+  goes down (the lab, not the game). The King's opening stutter: off-run clean this time, not in passes 1-2: noise
+  on a loaded machine around main's `king_body_view.gd`. All in `play-pass.md`.
+- No foe stood idle with Rivet in reach for 3 s in 26 watched fights over three passes; longest 1.7 s.
+- 04:10: the gates on the final project state, `run_unit.mjs --changed=int-n40` then
+  `run_scenarios.mjs --changed=int-n40` (nothing under `project/` changes after this).
+- Gates at 04:10-04:16 on the final project state: `run_unit.mjs --changed=int-n40` **155 passed, 0 failed**;
+  `run_scenarios.mjs --changed=int-n40` **36 passed** (no digest moved).
+- Positive control (04:18): the dev arena with no bot (station dummies beside an idle Rivet) gives 2 idle-in-reach
+  (25 s), 16 still-out-of-reach and 1 quiet; the range's dummy line gives 18 still. The watch fires end to end
+  where nothing fights and stays at 0 in real fights. Masters `04_watch_positive_control.txt`.
