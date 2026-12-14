@@ -121,8 +121,9 @@ loads, not the drop's draw).
    and every held frame are untouched).
 3. Not mine, seen on film, for whoever owns it: on the robot-mob take a violet eight-point star outline sits
    round the shield robot (violet is outside the colour law), and a translucent vermilion lane is painted on
-   the floor ahead of an attacker (the doctrine tells attacks by the body). Recommendation: the squad / foes
-   lane checks both.
+   the floor ahead of an attacker (the doctrine tells attacks by the body); and in the gauntlet the soul's
+   stomp leaves a black crack web several metres wide on the street for seconds. Recommendation: the squad /
+   foes / souls lanes check theirs.
 
 ## Still weak (what a player would still notice) and what I would do next
 
