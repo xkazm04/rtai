@@ -162,3 +162,17 @@
   The aim lines (vermilion dashes), the rocket, the riot shield, the gunner robot and Rivet all read on the
   soaked road; the darkest machines lean on the n39 keyline. `gtai-masters/n40/gfx/boss_wave_in_rain.png`.
   No change made.
+
+## The gauntlet's own frame time in the rain, and two cheap rejects (03:46-04:00)
+
+- Close gates after `7f74ee19c`: unit `--changed=int-n40` 7464 passed, 0 failed, 3 skipped; scenarios 37
+  passed, no digest moved; lint 23/23.
+- No perf scene covers the gauntlet, so its own frame log: `gauntlet --frames=<json> --frames-ticks=2400`,
+  `--n40=on --sky-n39=rain`, `--look-n40=off | on`, three ABBA pairs (`build/n40gfx/ff`). Render GPU p50:
+  off 1.046 / 0.581 / 0.600 against on 1.435 / 1.380 / 0.736: **+0.14 to +0.80 ms** (noisy, the GPU shared
+  with other lanes, but on was higher in every pair). Frame p50 did not move (CPU-bound, 8-9 ms).
+- Cause: the streak loop runs over every light for every wet road pixel in two passes. Two rejects: a light's
+  streak returns before any hash when the pixel is beside it (`|dx| > 1.5 w + 0.09 R`, the widest a row can
+  reach with its slip), and the grade skips the loop on the pale print (pavement, roofs). Re-measured, two
+  ABBA pairs: off 0.978 / 0.585 against on 0.852 / 0.716: **-0.13 and +0.13 ms, a wash**. The tilt frame shows
+  the streak rows unclipped.

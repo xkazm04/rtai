@@ -41,9 +41,9 @@ void fragment() {
 		vec2 fw = FRAGCOORD.xy + world_px;
 		vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
 		float cover = light_cover(m, light_hatch(fw));
-		if (streak_on > 0.0) {
+		float road = streak_on > 0.0 ? 1.0 - smoothstep(0.3, 0.5, l) : 0.0;
+		if (road > 0.0) {
 			// n40: on the soaked road (the dark print) a pool mirrors less and its streak keeps paper
-			float road = 1.0 - smoothstep(0.3, 0.5, l);
 			cover = max(cover * (1.0 - wet_pool * streak_on * road), streak_cover(m) * streak_on * road);
 		}
 		f = mix(f, 1.0, cover * light_relief);

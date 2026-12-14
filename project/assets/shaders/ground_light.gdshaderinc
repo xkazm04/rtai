@@ -34,7 +34,8 @@ float streak(int i, vec2 m) {
 	}
 	vec2 d = (m - a.xy) / a.z;
 	float u = d.y / streak_len;
-	if (u < -0.06 || u > 1.0) {
+	// cheap rejects first: most of the screen is beside or beyond every streak
+	if (u < -0.06 || u > 1.0 || abs(d.x) > streak_w * 1.5 + 0.09) {
 		return 0.0;
 	}
 	float rowc = m.y * ripple_rows;
