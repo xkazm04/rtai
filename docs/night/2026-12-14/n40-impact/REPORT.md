@@ -104,6 +104,9 @@ loads, not the drop's draw).
 - One red met and fixed on the way: the view's own tests (`test_story_forms`, `test_story_voice`) bind no
   stage; the hook now reads the stage's arena only when there is one.
 
+Stopped building at 04:00 with every gate green rather than start a change I could not film and gate
+twice before the close; the last hour went to measuring (quest 1 at Dock 9) and the report.
+
 ## Takes (`gtai-masters/n40/impact/`, best first)
 
 1. `c4_first_kill_frame_times.png`: every frame over 25 ms around the first kills, gauntlet and prologue, off | on.
