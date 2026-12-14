@@ -3451,6 +3451,37 @@
       "sim": false,
       "status": "live"
     },
+    "roam_fight": {
+      "added": "2026-12-14",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-14 DECISION n40 roam",
+      "default": "off",
+      "flag": "--roam-fight",
+      "kind": "experiment",
+      "lane": "n40-roam",
+      "note": "night n40 roam: on (or --n40=on) = Rivet on foot in the free-roam city is the arena's player fighter (walk, sprint, roll, claw, guard, timed parry; the stance book under the n39 night) and police on foot who reach him at wanted 1+ fight him in a pocket (the squad brain, the same combat as the gauntlet); off = free roam as on a12aa6fcd (an explicit off wins over the umbrella)",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "roam_probe": {
+      "added": "2026-12-14",
+      "area": "07",
+      "decision": "2026-12-14 DECISION n40 roam",
+      "family": true,
+      "flag": "--roam-",
+      "kind": "dev",
+      "lane": "n40-roam",
+      "note": "n40 roam: the flags of dev/n40_roam/roam_probe.tscn (--roam-take=pin|chase, --roam-seconds, --roam-bot=<bot profile id>, --roam-souls=on, --roam-parry=on)",
+      "retire": "keep: dev",
+      "sim": false,
+      "status": "live"
+    },
     "robot_death_as": {
       "added": "2026-12-01",
       "area": "03",

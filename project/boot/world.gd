@@ -21,6 +21,7 @@ var _last_us: int = 0
 var _loop_ms: float = 0.0
 var _prewarming: bool = false
 var _smooth: FrameDeltaSmoother = null
+var _roam: RoamWorld = null  # n40 roam (--roam-fight): Rivet on foot fights (boot/roam_world.gd)
 
 
 ## The one place a WorldContext is assembled. Tests call it with fresh instances or fakes.
@@ -58,8 +59,11 @@ func _register_features(with_views: bool) -> void:
 	var vworld: CityVehicleWorld = CityVehicleWorld.new(city)
 	vworld.yield_to_rivet = LaunchArgs.has("--traffic-yields")  # d9 seams: Call 4 (dev, filming)
 	vehicles.world = vworld
-	add_system(HeatZoneCue.track(CityChase.heat(city, vehicles)))  # n18 heat, after city + vehicles
+	var heat: CityHeat = HeatZoneCue.track(CityChase.heat(city, vehicles))  # n18 heat
+	add_system(heat)  # after city + vehicles
 	DriveStart.apply(city, vehicles)  # w07 VC-18: --drive-start
+	_roam = RoamWorld.mount(self, city, vehicles, heat)
+	vworld.rivet_on_stage = _roam != null
 	if with_views and DisplayServer.get_name() != "headless":
 		var view: CityView = CityView.new()
 		if LaunchArgs.has("--look"):
@@ -70,8 +74,7 @@ func _register_features(with_views: bool) -> void:
 		view.rig.reduced_motion = MotionPolicy.reduced()
 		view.markers.reduced_motion = view.rig.reduced_motion
 		view.rig.listen(Events, _ctx.clock)
-		add_child(view)
-		view.setup(city)
+		RoamWorld.add_view(_roam, self, view, city)
 		var rivet_px: Callable = func() -> Vector2: return city.target * SimConst.PX_PER_M
 		view.fx_triggers.player_id = CityCharacters.RIVET_ID
 		view.fx_triggers.listen(Events, _ctx.clock, rivet_px)
@@ -79,6 +82,7 @@ func _register_features(with_views: bool) -> void:
 		VehicleSirenBed.mount(WorldAudio.attach(self, _ctx, view, city), vehicles, _ctx.events)
 		var characters: CityCharacters = CityCharacters.new(city, view, _ctx)
 		vworld.characters = characters
+		RoamWorld.bind_characters(_roam, characters)
 		view.actor_layer().add_child(CityVehicleWorld.make_view(vehicles, view))
 		HeatZoneCue.mount_city(view.actor_layer())  # 06: 02's search zone (--heat-zone=on)
 		add_frame_probe(func() -> float: return view.chunks.frame_us / 1000.0)
@@ -102,6 +106,11 @@ func _exit_tree() -> void:
 func _enter_tree() -> void:
 	_hitches = HitchRecorder.new()
 	_hitches.start(get_viewport().get_viewport_rid(), _current_tick, self)
+
+
+func _input(event: InputEvent) -> void:
+	if _roam != null:
+		_roam.note_event(event)
 
 
 ## The single raw-delta choke point (SIM-01): consumers read ctx.clock, never `delta`.
