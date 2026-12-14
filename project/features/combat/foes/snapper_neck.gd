@@ -26,17 +26,19 @@ var _out: bool = false
 var _shut: bool = false
 
 
-## Reads the snapper's clamp this frame (nothing to draw with it home).
-func read(card: Sprite2D, h: Fighter, brain: SnapperBrain) -> void:
+## Reads the snapper's clamp this frame (nothing to draw with it home); `dropped`: the snapper
+## is broken and the tongs sag to the ground, the clamp lying open on it (n40 foes).
+func read(card: Sprite2D, h: Fighter, brain: SnapperBrain, dropped: bool = false) -> void:
 	var was: bool = _out
 	_out = brain != null and brain.jaw_out and h.alive()
 	if _out:
 		var ppm: float = SimConst.PX_PER_M
 		var mouth: Vector2 = MOUTH_HOLD if brain.holding else MOUTH_FLY
 		var lift: float = CATCH_LIFT_M if brain.holding else LIFT_M
+		lift = 0.0 if dropped else lift
 		_from = (h.pos + brain.aim * mouth.x) * ppm - Vector2(0.0, mouth.y * ppm)
 		_to = brain.jaw_at * ppm - Vector2(0.0, lift * ppm)
-		_shut = brain.holding
+		_shut = brain.holding and not dropped
 	visible = card.visible
 	if was or _out:
 		queue_redraw()

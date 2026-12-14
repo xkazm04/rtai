@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "04",
+  "purpose": "n40 foes: FoeStanceWatch, the foe lab's per-kind count of what the stance book did (parries, breaks, finishers, the killing weapon, the pose a broken kind showed), printed as the `stance` block of the lab's tally line (dev/n39_foes/foe_lab.gd).",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "project/dev/n39_foes/foe_lab.gd"
+  ]
+}

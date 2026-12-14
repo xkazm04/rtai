@@ -1,0 +1,58 @@
+# n40 foes: JOURNAL
+
+Lane flag `--foes-n40` (also on under `--n40=on`; an explicit `--foes-n40=off` wins). Render only so
+far: it changes how the four n39 street kinds (pouncer, winch, lobber, snapper) look when the
+stance book breaks them and when a finisher kills them.
+
+## Design note
+
+- **What I saw on main under `--n40=on`** (foe lab, a scripted Rivet who parries: `--answer=parry`,
+  and a new `--answer=parry-late`; a new dev counter `FoeStanceWatch` adds a `stance` block to the
+  lab's tally line). The book works on all four mechanically: 40 s on seed 3, every kind was
+  parried 4-5 times, broke on every parry and was finished every time (pouncer 5/5/5, winch
+  5/5/5, lobber 5/5/5, snapper 4/4/4). A perfect parry breaks it outright, a late one costs 60
+  stance (it breaks the pouncer and snapper, size 60, too).
+- **What a player sees, though, is the same body for all four, and not theirs.** A broken kind
+  freezes in whatever drawing its brain was in (always the hit drawing after a parry; the
+  pouncer's recover pose and the snapper's walk pose in the pair labs, where the finisher's ring
+  breaks the second one) and leans 22 degrees on the shared slump. A pouncer broken in its
+  wind-up would keep its lock glint and its tremble for the whole break; a winch broken while
+  reeling keeps a taut cable to a Rivet who walks away.
+- **The finisher kill is the generic type death** (the claw's: the card cut in pieces that fly).
+  Filmed at normal speed, perfect parry -> soul ring -> pieces, about 0.3 s: you never see the
+  pouncer go down, and nothing says it was a pouncer.
+- **Worst three:** (1) the break has no body of its own; (2) the finisher kill does not say what
+  died; (3) a frozen tell (glint, tremble, taut cable) can lie about a broken kind.
+- **Weighed:** (a) code only: a squash and a darker tint on the card while broken. Cheap, but a
+  squashed standing card still reads as standing. (b) Generated DOWN sheets per kind (broken a,
+  broken b, dying, wreck, five facings) packed like the n39 cards, plus code-drawn parts for the
+  finisher kill. (c) A new break mechanic per kind (the lobber drops a live canister, and so on):
+  that is a balance change on a doctrine "play first" kind. **Chose (b)**: the art cap allows it
+  (4 of 8 images), it is render only (no digest can move), and a drawn collapse is what reads at
+  normal speed. Item 3 (a new attack per kind) comes last and only if it films well.
+
+## Cycle 1 (00:38-01:55): broken bodies and the finisher kill
+
+- Lab: `--answer=parry-late` (raise the guard 6 ticks early: a plain, not perfect, parry) and the
+  `stance` block in the tally (`FoeStanceWatch`, dev only).
+- Art: 4 generated DOWN sheets (`gtai-art/foes-n40/out/<kind>_down.png`), each read before use.
+  All four came back on the first try with 20 figures in the asked poses. Packed by the new
+  `tools/art/new_foe_down_pack.py` into `art/<kind>_down.png` (5 facings x 4 rows, the card's
+  cell and foot). The lobber came back olive and a touch large: packed at `--k=0.85 --green`
+  (its mid-value plates moved to the card's green; the steel boom and cream canisters stay).
+- Broken: `NewFoeCard` draws a broken kind from its down card, rocking between its two sways
+  every 34 ticks, with the slump's lean taken off (the drawing already sags); no lock glint, no
+  tremble, no leap lift; the winch's cable drops slack to the street, the snapper's tongs lie on
+  it with the clamp open.
+- Finisher: `NewFoeFinishFx` (a RobotDeathFx) claims a kind that died on the finisher's tick: the
+  dying drawing is thrown 0.7 m along the blow in a low arc, the wreck lands with a small bounce
+  and stays as the body; `NewFoeFinishParts` draws the part each kind's question was built on:
+  the pouncer's two hock springs burst out and tumble, the winch's cable whips out and drops, the
+  lobber's canister cooks off (cream flash, soot puff) and three canisters roll, the snapper's jaw
+  claps (bone-white strokes) and its tongs shoot out and collapse.
+- Seen (frames looked at): broken pouncer drawn crouched on its haunches against the prop, then
+  up again; the pouncer finisher leaves it lying with its springs out beside it; the winch lies
+  on its back with its cable in loops. Before: hit drawing + lean, then card pieces.
+- Tests: `test_new_foe_down` (7): flag, the four down cards' size, broken only with the flag and
+  the stance down, the card swaps to the down card and back, flag off keeps the card, the
+  finisher's claim, the dying -> wreck timeline.

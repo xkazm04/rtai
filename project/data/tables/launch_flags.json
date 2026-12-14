@@ -1517,6 +1517,24 @@
         "on"
       ]
     },
+    "foes_n40": {
+      "added": "2026-12-14",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-14 DECISION n40 foes foes-n40",
+      "default": "off",
+      "flag": "--foes-n40",
+      "kind": "experiment",
+      "lane": "n40-foes",
+      "note": "n40 foes: the four n39 street kinds answer the stance book with their own bodies (a drawn broken pose, slack cable, drooping neck, no lock glint while broken) and die by their own finisher kills; on also under --n40=on, an explicit --foes-n40=off wins; off = the kinds as n39 left them",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "frame_cap": {
       "added": "2026-12-01",
       "area": "08",

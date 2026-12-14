@@ -34,6 +34,8 @@ const HEAD_K: float = 0.8
 
 var kind: StringName = &""
 var _k: float = 1.0
+var _card: Texture2D
+var _down: bool = false
 var _walked: float = 0.0
 var _last: Vector2 = Vector2.INF
 var _marks: NewFoeMarks
@@ -61,8 +63,11 @@ static func show_rig(host: ArenaRobotRigs, h: Fighter, rig: CutRig, shown: bool)
 
 func setup(p_kind: StringName) -> void:
 	kind = p_kind
-	texture = load(ART % kind)
+	_card = load(ART % kind)
+	texture = _card
 	centered = false
+	if NewFoesN40.on():
+		process_priority = StanceSlump.PRIORITY + 1  # n40 foes: after the slump (_process)
 	hframes = RigHeadCard.FRAMES
 	vframes = ROWS
 	offset = -FOOT
@@ -87,21 +92,54 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	var moved: bool = _last.is_finite() and _last.distance_to(h.pos) > 0.004
 	_last = h.pos
 	var face: Vector2i = RigHeadCard.frame_of(h.facing.angle())
-	frame_coords = Vector2i(face.x, row_of(h, brain, arena.tick, moved))
+	var down: bool = NewFoesN40.broken(arena, h)  # n40 foes: a broken one draws its own body
+	var drawn: NewFoeBrain = null if down else brain  # no leap, tremble or glint frozen by it
+	_draw_down(down)
+	var row: int = NewFoeDown.broken_row(h.id, arena.tick) if _down else ROW_HIT
+	frame_coords = Vector2i(face.x, row if down else row_of(h, drawn, arena.tick, moved))
 	flip_h = face.y == 1
-	var at: Vector2 = ground - Vector2(0.0, lift_px(brain, arena.tick))
-	at.x += lock_shake(brain, arena.tick)
+	var at: Vector2 = ground - Vector2(0.0, lift_px(drawn, arena.tick))
+	at.x += lock_shake(drawn, arena.tick)
 	transform = Transform2D(0.0, Vector2.ONE * _k, 0.0, at)
+	_jolt_on_hit(h, arena.tick, ground)
 	var inv: Transform2D = transform.affine_inverse()
 	_shadow.transform = inv * Transform2D(0.0, ground)
 	_marks.transform = inv
-	_marks.cable(self, h, brain as WinchBrain)
+	_marks.cable(self, h, brain as WinchBrain, down)
 	_marks.shell(self, brain as LobberBrain, arena.tick)
 	if _neck != null:
 		_neck.transform = inv
-		_neck.read(self, h, brain as SnapperBrain)
+		_neck.read(self, h, brain as SnapperBrain, down)
 	var head: Vector2 = at - Vector2(0.0, HEIGHT_M[kind] * HEAD_K * SimConst.PX_PER_M)
-	_marks.glint(head, locked(brain, arena.tick), arena.tick)
+	_marks.glint(head, locked(drawn, arena.tick), arena.tick)
+
+
+## n40 foes: a broken kind with a down card is drawn from it, and the slump's lean is taken off
+## (its drawing already sags).
+func _draw_down(down: bool) -> void:
+	var tex: Texture2D = NewFoeDown.texture(kind) if down else null
+	if (tex != null) == _down:
+		return
+	_down = tex != null
+	texture = tex if _down else _card
+	vframes = NewFoeDown.ROWS if _down else ROWS
+
+
+## n40 foes: a hit shoves and tilts the card along the blow (MachineJolt, CastFarCard._process),
+## as every other machine's card does; the n39 cards only flashed, and through a wind-up or a
+## strike drawing a hit read as nothing at all.
+func _jolt_on_hit(h: Fighter, tick: int, at: Vector2) -> void:
+	if not (NewFoesN40.on() and h.alive() and MachineJolt.on()):
+		return
+	_jolt_age = _watch_blow(h, tick)
+	_jolt_blow = h.hurt_dir if h.hurt_dir != Vector2.ZERO else -h.facing
+	_jolt_at = at
+
+
+func _process(_delta: float) -> void:
+	settle_jolt()  # CastFarCard's own _process
+	if _down:
+		rotation = 0.0
 
 
 ## The card row of fighter `h` now.

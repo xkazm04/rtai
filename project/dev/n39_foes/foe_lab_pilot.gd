@@ -3,7 +3,8 @@ extends GauntletPilot
 ## A scripted Rivet for the lab. He walks to STAND_M of the nearest foe (a new kind first), aims
 ## at it and holds the trigger; `answer` is what he does about a new kind's tell:
 ## ignore = nothing; dodge = walks across the locked line; roll = rolls across it; guard = holds
-## the guard up the whole fight; parry = raises it on the tick the blow arrives (--stance=on).
+## the guard up the whole fight; parry = raises it on the tick the blow arrives (--stance=on);
+## parry-late = raises it a few ticks earlier, a plain (not perfect) parry.
 ## shoot_s > 0 holds his fire for that long after each kind's first tell (to film a clean tell).
 
 const STAND_M: float = 5.5
@@ -14,8 +15,10 @@ const SIGHT_M: float = 14.0
 ## Ticks before a locked attack leaves that the dodge starts, and how long he keeps moving.
 const REACT_TICKS: int = 4
 const DODGE_TICKS: int = 34
-## The parry is raised when the blow is this many ticks away (the window is 8).
+## The parry is raised when the blow is this many ticks away (the window is 8; perfect is 4):
+## parry is perfect, parry-late is a plain parry inside the window.
 const PARRY_LEAD: int = 3
+const LATE_LEAD: int = 6
 ## He walks until he is this far from where a canister will land.
 const LEAVE_M: float = 3.4
 
@@ -52,7 +55,8 @@ func sample(tick: int) -> TickInput:
 	var brain: NewFoeBrain = NewFoes.brain_for(_arena, threat)
 	var guard_up: bool = answer == "guard"
 	if brain != null:
-		guard_up = guard_up or (answer == "parry" and _blow_in(brain, threat, me) <= PARRY_LEAD)
+		var lead: int = LATE_LEAD if answer == "parry-late" else PARRY_LEAD
+		guard_up = guard_up or (answer.begins_with("parry") and _blow_in(brain, threat, me) <= lead)
 		move = _evade(brain, me, move)
 		if answer == "roll" and _dodge_left == DODGE_TICKS - 1:
 			buttons |= _bit(&"roll")
