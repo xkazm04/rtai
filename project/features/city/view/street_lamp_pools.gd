@@ -16,6 +16,10 @@ const KIND: StringName = &"lamp_pool"
 const WINDOW_KIND: StringName = &"shop_window"
 ## n40 gfx (--look-n40): the window's light fans out of the front line instead (a cone kind).
 const SPILL_KIND: StringName = &"shop_spill"
+## A north fan's source sits at least this far behind the kerb (m), so a shop on a narrow pavement
+## does not throw its light half across the road (it lights its own glass instead). The south
+## fronts show their roofs to the camera: their fans start at the front line.
+const FAN_BACK_M: float = 2.8
 const LAMP_ART: String = "lamp_post"
 ## The frontages (gauntlet.json dressing.front) with lit windows at street level.
 const LIT_FRONTS: Array[String] = ["retail", "arcade", "glass", "office"]
@@ -64,7 +68,8 @@ static func block_lights(
 		for i: int in lots:
 			var x: float = start_x + (i + 0.5) * length_m / lots
 			if LookN40.on():  # n40 gfx: from the shopfront, aimed across the pavement into the road
-				out.append([SPILL_KIND, Vector2(x, road.position.y - KERB_M - walk), PI * 0.5])
+				var back: float = maxf(walk, FAN_BACK_M)  # the north fronts show their glass: it lights
+				out.append([SPILL_KIND, Vector2(x, road.position.y - KERB_M - back), PI * 0.5])
 				out.append([SPILL_KIND, Vector2(x, road.end.y + KERB_M + walk), -PI * 0.5])
 				continue
 			out.append([WINDOW_KIND, Vector2(x, road.position.y - KERB_M)])

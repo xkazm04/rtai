@@ -136,3 +136,14 @@
   `gtai-masters/n40/gfx/streak_ladder_vs_ripple_2x.png`.
 - Re-filmed the rain place take with every change so far (`rain_place_after.mp4`, pairs and the 2x crop
   replaced in the masters). Decision lines for the rain place, the wet street, the shop fans and the feet.
+
+## Cycle 7 (02:52-03:05): the dusk fall filmed, and the fans kept off the middle of the road
+
+- Dusk fall take, block 5, ticks 6500-7700, `--look-n40=off | on` (`dusk_fall_before.mp4`, `dusk_fall_after.mp4`,
+  `dusk_fall_off_on_3frames.jpg`): off, grey discs come on over every kerb as the page darkens; on, the shops
+  come on as fans over their own pavements and the warehouse block stays dark.
+- On a block with a 2 m pavement the north fans still reached 4 m into the road (two half-discs meeting in the
+  middle like stage lights). A north fan's source now sits at least 2.8 m behind the kerb: the shop's own glass
+  lights up and the fan reaches about 3 m into the road. The south fronts show the camera their roofs, so their
+  fans still start at the front line (a first try with both sides set back printed a lit wedge on the south
+  roofs). `pair_fan_back_north.jpg`: first try (top) against the kept one (bottom).

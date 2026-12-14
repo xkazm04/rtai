@@ -113,7 +113,8 @@ func test_under_the_n40_look_a_shop_window_fans_from_its_front_into_the_road() -
 	var north: Vector2 = rows[0][1]
 	var north_heading: float = rows[0][2]
 	var south_heading: float = rows[1][2]
-	assert_almost_eq(north.y, -5.0 - StreetLampPools.KERB_M - 2.5, 0.01, "at the shopfront line")
+	var back: float = maxf(2.5, StreetLampPools.FAN_BACK_M)
+	assert_almost_eq(north.y, -5.0 - StreetLampPools.KERB_M - back, 0.01, "at the shopfront line")
 	assert_almost_eq(north_heading, PI * 0.5, 0.001, "aimed south, across the pavement")
 	assert_almost_eq(south_heading, -PI * 0.5, 0.001, "aimed north")
 	var layer: LightLayer = LightLayer.new()
