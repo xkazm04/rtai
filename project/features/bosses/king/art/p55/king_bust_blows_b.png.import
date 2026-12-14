@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/king_bust_blows_b.png-57ce95dbf789d57eb24b5b8
 
 [params]
 
-compress/mode=0
+compress/mode=3
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

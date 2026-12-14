@@ -187,8 +187,26 @@ ticks where unify's brace is up pulled out as stills.
   on walking legs; after he squats low on bent knees for the crouch, then bounds; the landing reads as a spread
   stance on the frames after touchdown.
 
-## Cycle 15 (03:58-04:05): an explicit --n39=off wins
+## Cycle 15 (03:50-03:53): an explicit --n39=off wins
 
 - `BossPoseFlag`: the n40 flag turned the n39 boss poses on even beside an explicit `--n39=off` (the umbrella
   rule says an explicit off wins). Now `--boss-poses=off` or `--n39=off` keeps them off under `--bossart-n40`.
   Re-filmed the Kronk duel under `--n40=on`: thrown on his heels, then both knees, as before.
+
+## Cycle 16 (03:58-04:12): the King's opening stutter (the director's ask)
+
+- The tooling lane's play-pass: King's fight opens with frames of 50-90 ms in `king_body_view.gd`, night off too.
+  Reproduced with `--spans` (dev arena, King, humanduel's boss bot, `--n39=on --n40=off`, 900 frames): his view's
+  `_process` max 66.4 ms, spikes at frames 0 (66.4), 31 (52.4), 34 (55.5), 145 (51.6); mean 2.16, p99 5.5 ms.
+- Timed inside (temporary `Time.get_ticks_usec` lines, removed): frame 0 is building the five cutout rigs (King
+  15 ms, the riders 13 ms); frames 31-34 and 145 are `load()` calls of his textures on the frame a pose first asks
+  for them: `footing.drive` 42 ms on the first blow, the big bust sheets (1800 x 3780, imported Lossless) take
+  50-70 ms each to decode.
+- Built `KingWarm`: from his view's first frame every png of his art at the view's pitch is requested on the
+  loader's threads (the bust sheets first), and held once loaded. Tried one synchronous load per frame instead:
+  worse (68 and 51 ms frames: each big sheet's decode on one frame); back to threads. The decode still bit at the
+  first blow, so the four big sheets now import as VRAM Uncompressed: the same pixels, raw RGBA, no decode.
+- After (same run, 900 frames): with the import alone (flag off) max 77.8 at frame 0, 31.9 at 31, 14.9 at 34,
+  mean 1.81, p99 5.26; with the import and `--bossart-n40` max 30.7 (frame 31), frame 0 8.3, frame 34 2.1,
+  frame 145 gone; mean 1.70, p99 3.7. What is left at frame 31 (about 30 ms) is the rigs' first full pose and the
+  car's first blow (the gang's rigs and the King's cutout parts being built and dressed), shared rig code.

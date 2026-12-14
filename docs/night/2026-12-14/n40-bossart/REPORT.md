@@ -43,6 +43,25 @@ by hand: every read below is from filmed bot duels (humanduel, human, duel, pres
   within 1.2 m aside), his card is drawn over Rivet, so the punch's lunge and gun arm read instead of Rivet's
   back. A depth cheat on 33 of 230 tell ticks in a humanduel take (a call below).
 
+## The King's opening stutter (the director's ask, from the tooling lane's play-pass)
+
+Cause, traced with timers inside his view: his textures were loaded with `load()` on the frame a pose first
+asked for them, and his four big bust sheets (1800 x 3780 and alike, imported Lossless) took 50-70 ms each to
+decode; frame 0 is building his five cutout rigs (King 15 ms, riders 13 ms). Fix: those four sheets import as
+VRAM Uncompressed (same pixels, no decode; about 55 MB more in the pack; NOT behind a flag, an import setting
+cannot be), and under `--bossart-n40` `KingWarm` requests all his art on the loader's threads when his view first
+runs. His view's `_process`, dev arena, 900 frames, `--spans`:
+
+| | max | frame 0 | frame 31 | frame 34 | frame 145 | mean | p99 |
+|---|---|---|---|---|---|---|---|
+| before | 66.4 | 66.4 | 52.4 | 55.5 | 51.6 | 2.16 | 5.5 |
+| import only (flag off) | 77.8 | 77.8 | 31.9 | 14.9 | - | 1.81 | 5.26 |
+| import + `--bossart-n40` | 30.7 | 8.3 | 30.7 | 2.1 | - | 1.70 | 3.7 |
+
+Still there: about 30 ms at frame 31 (the rigs' first full pose with the car's first blow: shared rig building,
+`character_rigs.gd`), and other nodes' spikes in the same frames (`arena_floor_view`, `prop_occlusion`). Tried and
+dropped: one synchronous load per frame (68 and 51 ms frames).
+
 ## What landed
 
 - ce5d4048c Kronk's legs plant, stomp, buckle and lunge (5 images); a braced boss turns iron and rings
@@ -59,6 +78,7 @@ by hand: every read below is from filmed bot duels (humanduel, human, duel, pres
 - 84e0c6100 braced King: the car and cape go iron with the riders.
 - the lurch's crouch and landing on the existing poses (cycle 14).
 - an explicit `--n39=off` or `--boss-poses=off` keeps the n39 poses off under this flag (cycle 15).
+- the King's opening stutter: `KingWarm` and the four bust sheets' import (cycle 16).
 - 508f2b190 and the close commit: journal, report.
 
 Tried and reverted:
@@ -101,12 +121,14 @@ of hits into a boss until the shield badge comes up: he goes iron and flashes at
 - `project/features/bosses/boss_view.gd` (duel lane's): one line in `attach`, `BossBraceSkin.mount(body)`; the
   mount does nothing with the flag off.
 - `project/data/tables/launch_flags.json`: the `bossart_n40` row.
-- `docs/decisions.md`: five lines. `steam/ai-provenance/2026-12.jsonl`: ten lines.
+- `docs/decisions.md`: six lines. `king/art/p55/king_bust_{blows,blows_b,poses,reel}.png.import`:
+  compress mode 3 (unflagged by nature; the pixels are the same). `steam/ai-provenance/2026-12.jsonl`: ten lines.
 - Boss view files of this lane (hook lines): `kronk_body_view.gd` (one line, header rewrapped, still 200
   lines), `kronk_trunk.gd` (the leg pose hand-off, the delayed slam's row), `kronk_beats.gd` (the plant stamp),
-  `torque_body_view.gd` (the z line, still 200), `poses/boss_pose_flag.gd` (the n40 flag turns the n39 poses on).
+  `torque_body_view.gd` (the z line, still 200), `king_body_view.gd` (one line, header rewrapped, still 235),
+  `poses/boss_pose_flag.gd` (the n40 flag turns the n39 poses on).
 - New: `poses/boss_art_n40.gd`, `poses/boss_brace_skin.gd`, `kronk/kronk_leg_pose.gd`,
-  `torque/torque_tell_front.gd`, eight `kronk/art/kronk_legs_*.png`, three test files. No fight logic, timing,
+  `torque/torque_tell_front.gd`, `king/king_warm.gd`, eight `kronk/art/kronk_legs_*.png`, three test files. No fight logic, timing,
   brain, stance or defence file was touched; no debt line added.
 
 ## Digests, lint, unit, scenarios
