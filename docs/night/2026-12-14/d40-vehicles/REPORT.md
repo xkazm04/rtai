@@ -129,7 +129,7 @@ Run at `137e00858` (code final; later commits are docs only):
    `chase_probe --chase-head-in=off` shows the before, and the lead time (`VehicleHeadInSpot.LEAD_S`)
    is the one value to move, not speed or damage.
 2. **The street is slower with cars.** Fights take about a sixth longer (cops at a car fire over it,
-   Rivet's rounds stop at it: the squad's n40 rule) for twice Dent's throws and three times the
+   Rivet's rounds stop at it: the squad's n40 rule) for nearly twice Dent's throws and three times the
    cover at cars. *Recommendation:* play one gauntlet run with `--n40=on`; if it drags, the lever is
    the squad's car rule (who may fire over a car), not fewer cars (a lighter set cost the same pace).
 3. **A wave can run to its 90 s timeout at a block gate** (found here, not caused by cars):
