@@ -86,3 +86,17 @@ stance book breaks them and when a finisher kills them.
   sheet each and adds a fifth thing to learn on kinds the owner has not played once (his n39 call:
   keep all four through his play, then cut the one he notices least). I would rather he plays
   the four as they are, with bodies that answer him. Recorded as a decision.
+
+## Cycle 3 (01:35-01:55): the play zoom, the game's own bot
+
+- Filmed the `mixed` lab (pouncer pair, winch, lobber, three cops) at 32 px/m, the game's own
+  bot, 30 s, seed 3, `--foes-n40=off` and `=on` under `--n40=on`. **Both tally lines are
+  identical** (kills at 5.8, 9.7, 11.5, 24.6 s; the bot breaks and finishes the winch and the
+  lobber by claw): the flag changes nothing a replay hashes.
+- Looked at the frames: off, the winch's finisher cuts its card in two and an arm flies off; on,
+  it is thrown in its dying drawing and lies on its back in its yellow wreck with the cable lashed
+  out along the street, and the lobber lies green in its wreck beside Rivet. At play zoom the
+  wrecks read as the kinds they were. The game's bot does use finishers, so this is what a
+  player sees, not only a lab.
+- Unit: a hit jolts the card along the blow with the flag and not without
+  (`test_new_foe_down`, 9 tests).
