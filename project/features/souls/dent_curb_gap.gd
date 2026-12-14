@@ -5,9 +5,8 @@ extends RefCounted
 ## thrown car would leave that box behind, and rounds would stop on nothing and the squad would
 ## crouch behind air. On the throw the box whose centre is the car's parked spot leaves its
 ## station and the static walls are rebuilt from the stations (the same rule the street uses).
-## The squad's route map keeps its old box until the street's window next moves: they may walk
-## round the gap for a while, never hide behind it from a round. Nothing on a stage without
-## stations (quest 1's ghost cars have no box).
+## In the gauntlet the street then rebuilds its route map too (GauntletStreet.rebuild). Nothing
+## on a stage without stations (quest 1's ghost cars have no box).
 
 ## How close (m) a box's centre must be to the car's parked spot to be its own.
 const SAME_M: float = 0.05
@@ -30,9 +29,16 @@ static func lift(stations: ArenaStations, walls: ArenaWalls, base: Vector2, at: 
 	return false
 
 
-## The thrown car's stage, if it is a street (an ArenaStage with stations).
+## The thrown car's stage, if it is a street (an ArenaStage with stations). The gauntlet's
+## street then builds its walls, rest spots and the squad's route map again (so a cop does not
+## keep crouching at the gap); another stage keeps the rebuilt walls alone.
 static func on_stage(stage: Object, at: Vector2) -> bool:
-	var street: ArenaStage = stage as ArenaStage
-	if street == null or street.plan == null:
+	var arena_stage: ArenaStage = stage as ArenaStage
+	if arena_stage == null or arena_stage.plan == null:
 		return false
-	return lift(street.stations, street.walls, street.plan.base, at)
+	if not lift(arena_stage.stations, arena_stage.walls, arena_stage.plan.base, at):
+		return false
+	for hook: ArenaHook in arena_stage.hooks:
+		if hook is GauntletStreet:
+			(hook as GauntletStreet).rebuild(arena_stage)
+	return true

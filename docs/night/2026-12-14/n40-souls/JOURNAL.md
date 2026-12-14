@@ -181,3 +181,10 @@ Committed `5cae9294c` (01:33).
   thrown backwards flies tail first instead of spinning round). Unit (`test_souls_n40_curb`,
   `test_souls_n40_fling`): 13 passed. Filmed (Dent alone, seed 3, the first press): the sedan
   eases off the curb and turns into the throw; no snap.
+- The squad lane (`n40-squad`, 57df30a43) has cops take cover at the parked street cars, read
+  from the walls' car boxes. A thrown car's box already left the walls (`DentCurbGap`), but the
+  street's route map kept it until the window moved. Now the gauntlet's street builds its walls,
+  rest spots and route map again on the throw: one public hook `GauntletStreet.rebuild` (shared
+  file, two lines plus its comment, only ever called by a throw under the flag). Bot seed 4: the
+  run now goes its own way after the first throw (the squad re-routes), SCRIPT ERROR 0. Unit
+  (gauntlet street, cars, n39 street cars, my two files): 29 passed.
