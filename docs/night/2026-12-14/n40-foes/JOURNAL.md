@@ -161,3 +161,7 @@ stance book breaks them and when a finisher kills them.
   (`NewFoesN40.held`). Unit-tested (11/11). **Not filmed:** my one lab try with
   `--start-loadout=electro_gun` never drew the gun (the scripted Rivet clawed), so no stun
   happened on camera.
+- Same family, the lobber's canister: if its lobber is stunned or broken while a canister flies,
+  the canister arrives and (its burst waits for the brain) hung 0.6 m over the landing spot until
+  the lobber was stepped again. Now (flag on) an arrived canister lies on the street while its
+  lobber is held. The delayed burst itself is the n39 sim and stays as it is.

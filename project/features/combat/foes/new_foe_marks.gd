@@ -57,16 +57,19 @@ func cable(card: Sprite2D, h: Fighter, brain: WinchBrain, dropped: bool = false)
 		queue_redraw()
 
 
-## Reads the lobber's canister this frame: a point on the ground and how high over it.
-func shell(card: Sprite2D, brain: LobberBrain, tick: int) -> void:
+## Reads the lobber's canister this frame: a point on the ground and how high over it;
+## `held` (n40 foes): its lobber is stunned or broken, so a canister that has arrived lies on the
+## street (it bursts when its lobber is stepped again) instead of hanging in the air.
+func shell(card: Sprite2D, brain: LobberBrain, tick: int, held: bool = false) -> void:
 	var had: bool = _shell.z >= 0.0
 	_shell.z = -1.0
 	if brain != null and card.visible:
 		var at: Vector3 = brain.shell_at(tick)
 		if at.z >= 0.0:
 			var ppm: float = SimConst.PX_PER_M
+			var rest_m: float = 0.15 if held and at.z >= 1.0 else 0.6
 			_shell = Vector3(
-				at.x * ppm, at.y * ppm, sin(PI * at.z) * SHELL_LIFT_M * ppm + 0.6 * ppm
+				at.x * ppm, at.y * ppm, sin(PI * at.z) * SHELL_LIFT_M * ppm + rest_m * ppm
 			)
 	if had or _shell.z >= 0.0:
 		queue_redraw()
