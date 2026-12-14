@@ -26,8 +26,16 @@ static func claims(arena: CombatArena, h: Fighter) -> bool:
 	return arena.duel.stance.tally.finish_tick == h.hurt_tick
 
 
+## The fx that draws death `death` of an n39 kind under the flag, or null (the machines' own):
+## the finisher's (play marked it KIND) or a fall that lands in the kind's wreck.
+static func own(archetype: StringName, death: StringName) -> RobotDeathFx:
+	if death == KIND:
+		return NewFoeFinishFx.new()
+	return NewFoeFallFx.new() if NewFoeFallFx.takes(archetype, death) else null
+
+
 func build() -> void:
-	_cell = _sprite(body)
+	_cell = sprite_of(body)
 	if _cell == null:
 		return
 	_face = _cell.frame_coords.x
@@ -63,7 +71,7 @@ func rest() -> Vector2:
 	return pivot.position
 
 
-static func _sprite(root: Node) -> Sprite2D:
+static func sprite_of(root: Node) -> Sprite2D:
 	for ch: Node in root.get_children():
 		if ch is Sprite2D:
 			return ch as Sprite2D

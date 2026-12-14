@@ -111,5 +111,31 @@ func test_the_finisher_throws_the_dying_drawing_then_lays_the_wreck() -> void:
 	fx.step()
 	assert_eq(source.frame_coords.y, NewFoeDown.WRECK)
 	assert_gt(fx.rest().x, 0.0, "thrown along the blow")
-	var made: RobotDeathFx = autofree(RobotDeaths.make(NewFoeFinishFx.KIND))
+	var made: RobotDeathFx = autofree(NewFoeFinishFx.own(NewFoes.SNAPPER, NewFoeFinishFx.KIND))
 	assert_true(made is NewFoeFinishFx, "the deaths make it for its kind")
+
+
+func test_a_gunned_kind_lands_in_its_wreck_and_a_cut_one_keeps_the_machines_death() -> void:
+	assert_true(NewFoeFallFx.takes(NewFoes.LOBBER, &"robot_riddled"))
+	assert_false(NewFoeFallFx.takes(NewFoes.LOBBER, &"robot_cut"), "a cut is the blade's")
+	assert_false(NewFoeFallFx.takes(&"robot_thug", &"robot_riddled"), "only the four")
+	assert_null(NewFoeFinishFx.own(NewFoes.LOBBER, &"robot_blown"))
+	var source: Sprite2D = Sprite2D.new()
+	source.texture = load(NewFoeCard.ART % NewFoes.LOBBER)
+	source.hframes = 5
+	source.vframes = NewFoeCard.ROWS
+	source.frame_coords = Vector2i(1, 0)
+	var body: Node2D = Node2D.new()
+	body.add_child(source)
+	var fx: NewFoeFallFx = autofree(NewFoeFinishFx.own(NewFoes.LOBBER, &"robot_riddled"))
+	fx.kind = &"robot_riddled"
+	fx.archetype = NewFoes.LOBBER
+	@warning_ignore("return_value_discarded")
+	fx.mount(body, Vector2.RIGHT, arena)
+	assert_eq(source.texture.resource_path, load(NewFoeCard.ART % NewFoes.LOBBER).resource_path)
+	arena.tick += NewFoeFallFx.LAND[&"robot_riddled"] + 1
+	fx.step()
+	assert_eq(source.frame_coords, Vector2i(1, NewFoeDown.WRECK), "its facing, its wreck")
+	assert_eq(fx.pivot.rotation, 0.0, "the drawing lies; the card is not tipped")
+	LaunchArgs.parse([])
+	assert_false(NewFoeFallFx.takes(NewFoes.LOBBER, &"robot_riddled"), "flag off: tipped card")

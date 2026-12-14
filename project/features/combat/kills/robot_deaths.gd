@@ -76,7 +76,9 @@ func play(h: Fighter, rig: CutRig, kind: StringName, dir: Vector2) -> RobotDeath
 	if row != null:  # D2: the blade's robot fatality is a cut, whatever the blade's type
 		var cut: StringName = RobotDeathType.kinds()[DamageTypes.SLASH]
 		kind = RobotDeathTable.shipped().blade_finish(h.archetype, weapon_of(h.id), cut)
-	var fx: RobotDeathFx = make(kind)
+	var fx: RobotDeathFx = NewFoeFinishFx.own(h.archetype, kind)  # n40 foes: their own deaths
+	if fx == null:
+		fx = make(kind)
 	if fx is RobotDeathFall and RobotDeathDecay.enabled() and kind != &"robot_burnt":
 		(fx as RobotDeathFall).source = card
 	fx.kind = kind
@@ -145,8 +147,6 @@ static func table() -> SignatureKillTable:
 
 ## The fx that draws death `kind` (robot_deaths.json `draw`; fall when unknown).
 static func make(kind: StringName) -> RobotDeathFx:
-	if kind == NewFoeFinishFx.KIND:
-		return NewFoeFinishFx.new()
 	match RobotDeathTable.shipped().draw_of(kind):
 		&"cut":
 			return RobotDeathCut.new()

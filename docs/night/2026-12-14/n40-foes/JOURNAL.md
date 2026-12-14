@@ -56,3 +56,19 @@ stance book breaks them and when a finisher kills them.
 - Tests: `test_new_foe_down` (7): flag, the four down cards' size, broken only with the flag and
   the stance down, the card swaps to the down card and back, flag off keeps the card, the
   finisher's claim, the dying -> wreck timeline.
+- Committed `n40(foes): a broken pouncer ...` (cycle 1). Lint 23/23 in the hook. Debt: accepted
+  foe_lab.gd 200 -> 206 lines and the new `dev/n40_foes` (brief-named).
+
+## Cycle 2 (01:25-): hits and gun deaths
+
+- **Hits.** Verified in code: `NewFoeCard` overrides `update_fighter` and never fed CastFarCard's
+  MachineJolt, so a hit on a new kind was a flash only, and during a tell or strike drawing (the
+  pose wins over the hit row) not even the hit drawing. Now (flag on) every hit shoves and tilts
+  the card along the blow like every other machine card (`_jolt_on_hit`).
+- **Gun deaths.** Most kills in a wave are rounds (pierce -> `robot_riddled`, a RobotDeathFall).
+  With no cast fall sheet for these kinds it ends as the standing card tipped 75 degrees and
+  squashed. `NewFoeFallFx` (extends RobotDeathFall) keeps the rounds, holes, dent or flames, then
+  shows the dying drawing for 8 ticks and lands the drawn wreck (tick 32; 86 for fire). Cuts,
+  holes and blasts keep the machines' deaths (they need the card itself).
+- The one hook in `RobotDeaths.play` is now `NewFoeFinishFx.own(archetype, kind)` (null = the
+  machines' own), so `make()` is untouched.
