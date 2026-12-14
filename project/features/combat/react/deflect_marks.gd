@@ -79,7 +79,9 @@ func _burst(ci: CanvasItem, at: Vector2, turn: float, t: float) -> void:
 	var ring: PackedVector2Array = pts.duplicate()
 	@warning_ignore("return_value_discarded")
 	ring.push_back(pts[0])
-	ci.draw_colored_polygon(pts, Color(Ink.CREAM, 1.0 - t * t))
+	# At city zoom the pixel-snapped spikes can collapse: no fill then.
+	if not Geometry2D.triangulate_polygon(pts).is_empty():
+		ci.draw_colored_polygon(pts, Color(Ink.CREAM, 1.0 - t * t))
 	ci.draw_polyline(ring, Color(Ink.INK, 1.0 - t), 3.0, true)
 
 
