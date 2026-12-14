@@ -94,7 +94,7 @@ func _windup(
 	h.tell_left -= 1
 	e.timer = h.tell_left
 	e.state_ticks += 1
-	if h.tell_left > 0:
+	if h.tell_left > 0 or SquadN40.holds_rocket(e, h, squad.pit, locked_point):  # n40
 		return null
 	e.token = false
 	if squad.rockets.count() >= squad.pit.roster.max_shooters:
