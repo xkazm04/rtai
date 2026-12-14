@@ -100,6 +100,9 @@ removed), `core/render/look_n39.gd` (back to main), `features/arena/arena_floor_
   GDScript files.
 - `node tools/tests/run_unit.mjs --changed=main` (10:55, after the last GDScript change `7929142b0`):
   **517 passed, 0 failed, 0 skipped** (LEAK 3 allowlisted).
+- `node tools/tests/run_unit.mjs` (the whole suite, 11:53-12:00): **7665 passed, 0 failed, 3 skipped**
+  (FLAKY 1: `test_king_warm.gd test_his_art_is_listed_with_the_bust_sheets_first`, passed on its re-run; not a
+  file of mine; LEAK 77 allowlisted).
 - `node tools/tests/run_scenarios.mjs --changed=main` (10:55-11:05): **37 passed, no digest moved.** Every change
   is render only; the only sim-adjacent file touched (`arena_floor_view.gd`) draws, it does not step.
 - Smoke (`tools/night/smoke.mjs --only=gauntlet,arena:king,arena:kronk,arena:krump,arena:servo,arena:torque,survival

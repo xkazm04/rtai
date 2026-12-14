@@ -191,3 +191,9 @@
 - What the quiet pairs do show: the look's steady cost, p50 +0.6 to +1.2 ms in the quietest pairs
   (king7 r1/r2, king8 r1/r2), render CPU +0.4. That is the look's price per frame in an arena on this
   machine, not a hitch. Kept on; named in the report as the owner's call to overrule.
+
+### 11:53-12:00 the whole unit suite
+- `run_unit.mjs` (all): 7665 passed, 0 failed, 3 skipped; FLAKY 1 (`test_king_warm.gd`, not mine).
+- The look's steady price in an arena, per component (king7/king8 steady means, tick > 100): `draw`
+  (the render step) 1.43-1.62 ms look vs 0.94-1.09 off, render CPU 0.76-0.95 vs 0.42-0.59; process and
+  flush move with the machine. ~0.5 ms a frame, spread over the wear pass, the hatch and the rest.
