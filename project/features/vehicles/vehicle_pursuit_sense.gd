@@ -50,3 +50,11 @@ static func run(svc: VehicleService, from: Vector2, to: Vector2) -> bool:
 				return false
 		s += STEP_M
 	return true
+
+
+## Whether a cruiser at `from` may leave the trail for his car at `to`: n39's thin sight line, or
+## with the flag the hull's width (a corner it would clip keeps it on the trail he drove).
+static func open_to(svc: VehicleService, from: Vector2, to: Vector2) -> bool:
+	if CarsN40.on():  # up to his car's tail, as n39's line stops 2 m short of its end
+		return run(svc, from, to - (to - from).limit_length(2.0))
+	return VehiclePursuit.clear(svc, from, to)

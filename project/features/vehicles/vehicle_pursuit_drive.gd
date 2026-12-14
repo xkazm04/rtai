@@ -126,7 +126,7 @@ func _aim(
 	)
 	# it leaves the trail only for a car it can see on its own street (never through a block)
 	var same_street: bool = p.speed() < PIN_MPS or b.head.dot(p.head) > ALIGN_COS
-	var open: bool = d <= near and same_street and VehiclePursuit.clear(svc, b.pos, p.pos)
+	var open: bool = d <= near and same_street and VehiclePursuitSense.open_to(svc, b.pos, p.pos)
 	if not pitting and (not open or easing):
 		var next: Vector4 = VehiclePursuitTrail.next(pu, b, p, svc)
 		_entry = next.z

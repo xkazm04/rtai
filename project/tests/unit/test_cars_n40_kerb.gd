@@ -94,3 +94,16 @@ func test_a_cruiser_turning_on_its_trail_ignores_the_wall_off_its_nose() -> void
 	var turning: Vector2 = Vector2(0.8, 1.0)
 	var stick: Vector2 = VehiclePursuitAvoid.around(b, svc, turning)
 	assert_eq(stick.y, 1.0, "no brake for the wall straight ahead while it turns")
+
+
+func test_it_leaves_the_trail_for_him_only_with_a_hull_wide_road() -> void:
+	var world: Kerb = Kerb.new()
+	world.parked = false
+	world.prop = true
+	var svc: VehicleService = _svc(world)
+	var from: Vector2 = Vector2(0.0, 0.3)
+	var to: Vector2 = Vector2(40.0, 0.3)
+	CarsN40.override = "off"
+	assert_true(VehiclePursuitSense.open_to(svc, from, to), "n39: the thin line misses the prop")
+	CarsN40.override = "on"
+	assert_false(VehiclePursuitSense.open_to(svc, from, to), "n40: its hull would clip it")

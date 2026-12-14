@@ -52,3 +52,20 @@
 - What is left (trace of the after runs): cruisers bumping each other (28 hp), traffic (31), and a
   few wall hits while steering hard off the trail at his car (`open` mode, steer >= 0.5, where the
   straight look is off by design). Next layer if time.
+
+- Filmed seed 2, before (`--cars-n40=off`) | after (`--n40=on`), 25 s each, and looked at the frames:
+  after, the road darkens from 1 s to 3.5 s, every car carries its cones and the cruisers glow
+  blue (the colour law's police blue) beside his car; before, broad day. Takes in
+  `gtai-masters/n40/vehicles/` (`r1_chase_before_after.mp4`, `r1_chase_day_vs_dusk_8s.png`).
+- Committed `5c43679ec`.
+
+## Cycle 2 (01:37-): the cruiser off its trail
+
+- The after-trace's remaining wall hits came in `open` mode: the cruiser leaves the trail for his
+  car when the thin sight line (`VehiclePursuit.clear`, 2.5 m steps) is clear, then steers hard at
+  him past a corner its hull clips. Built: `VehiclePursuitSense.open_to` (n40: the hull's width up
+  to his tail) in `VehiclePursuitDrive._aim`.
+- Five seeds, n39 | cycle 1 | cycle 2: their own losses 217.7 | 99.9 | 74.2 hp a chase (per minute
+  297 | 140 | 95), walls 140.7 | 33.8 | 26.4, cruiser on cruiser 14.4 | 28.1 | 15.6; pressure 0.17 |
+  0.30 | 0.27; one chase now ends caught (pinned 5 s) instead of wrecked. Kept (less self-damage,
+  pressure held within noise: two seeds lower, one higher).
