@@ -34,10 +34,20 @@ const WIN = ['--screen', '0', '--rendering-driver', 'd3d12', '--disable-vsync', 
 // cores and the peak RAM at the cap (`*60` presets): the "least resources" side.
 const CAP60 = ['--screen', '0', '--rendering-driver', 'd3d12', '--max-fps', '60', '--resolution', '1920x1080'];
 
+/** A boss duel in the dev arena (the King duel's args with another boss; d40 gfx: the look ships in every arena). */
+const duel = (boss) => ({ engine: WIN, scene: 'res://dev/arena/arena.tscn', kind: 'fight',
+  user: [`--boss=${boss}`, '--bot=boss', '--seed=2', '--rigs', '--view=combo', '--frames=OUT', '--frames-ticks=1500'] });
+
 /** Scene presets: engine args, scene, user args (`OUT` is replaced by the log path), log kind. */
 export const SCENES = {
-  king: { engine: WIN, scene: 'res://dev/arena/arena.tscn', kind: 'fight',
-    user: ['--boss=king', '--bot=boss', '--seed=2', '--rigs', '--view=combo', '--frames=OUT', '--frames-ticks=1500'] },
+  king: duel('king'),
+  kronk: duel('kronk'),
+  krump: duel('krump'),
+  servo: duel('servo'),
+  torque: duel('torque'),
+  // d40 gfx: the gauntlet's first 1800 ticks (block 1 is a shop block) under the n39 dusk: lights, fans, lamp pools.
+  gdusk: { engine: WIN, scene: 'res://dev/gauntlet/gauntlet.tscn', kind: 'fight',
+    user: ['--bot=average', '--seed=7', '--sky-n39=dusk', '--frames=OUT', '--frames-ticks=1800'] },
   reel: { engine: WIN, scene: 'res://dev/arena/arena.tscn', kind: 'fight',
     user: ['--bot=reel', '--reel=director', '--loadout=pistol', '--rigs', '--view=tilt70', '--frames=OUT', '--frames-ticks=3600'] },
   drive70: { engine: WIN, scene: 'res://dev/bench/city_bench.tscn', kind: 'bench',

@@ -197,3 +197,13 @@
 - The look's steady price in an arena, per component (king7/king8 steady means, tick > 100): `draw`
   (the render step) 1.43-1.62 ms look vs 0.94-1.09 off, render CPU 0.76-0.95 vs 0.42-0.59; process and
   flush move with the machine. ~0.5 ms a frame, spread over the wear pass, the hatch and the rest.
+
+### 12:00-12:10 tooling: arena and dusk presets in `ab.mjs`
+- `tools/perf/ab.mjs` gains `kronk`, `krump`, `servo`, `torque` (the King duel's args with that boss) and
+  `gdusk` (the gauntlet's first 1800 ticks under `--sky-n39=dusk`), so the next look change can be A/B'd
+  in every arena and at dusk without a hand-made runner. Tried (`build/d40gfx/presets`, 1 pair):
+  gdusk look p50 6.59 / p99 11.1 vs off 5.95 / 10.1, render CPU 0.64 vs 0.35; torque look p50 4.40 /
+  p99 10.1 (one 93 ms frame at tick 1444: a pipeline compile, `pipelines=1`, render CPU 84.5 ms) vs
+  off 4.05 / 6.6 (the same compile at the same tick cost 6 ms there). Run again (`presets2`): the same
+  compile at tick 1444 cost 7 ms with the look and the run's p99 was 5.31: a first-compile in the perf
+  appdata's fresh cache, not a repeatable look cost.
