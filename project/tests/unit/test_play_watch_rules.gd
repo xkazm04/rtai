@@ -103,3 +103,11 @@ func test_a_foe_pressed_to_a_wall_just_out_of_reach_is_stuck_but_one_standing_fr
 	assert_eq(
 		_of(free, "still_out_of_reach").size(), 0, "the same gap in the open: a foe may hold there"
 	)
+
+
+func test_the_longest_stretch_is_kept_below_the_line_too() -> void:
+	var rules: PlayWatchRules = PlayWatchRules.new()
+	_run(rules, 0, 100, [_foe(1, Vector2(1.5, 0.0))])
+	assert_eq(_of(rules, "idle_in_reach").size(), 0, "100 ticks is no episode")
+	assert_eq(rules.longest["idle_in_reach"], 99, "but it is the longest idle seen")
+	assert_eq(rules.longest["quiet"], 99)

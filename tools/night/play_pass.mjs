@@ -22,12 +22,13 @@ import { dirname, join, resolve as resolvePath } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runGodot } from '../lib/godot.mjs';
 import { ROOT } from '../lib/repo.mjs';
+import { screenState } from '../lib/screen_state.mjs';
 import { ensureSnapshot } from '../lib/snapshot.mjs';
 import { eachValues } from '../play/play.mjs';
 import { parseFlags } from './lib.mjs';
 import { anomalies, line, markBase, offCase, report } from './play_pass_lib.mjs';
 import { blameSubject, mergedTree, runCase } from './smoke.mjs';
-import { forNight, ownerOf, plan } from './smoke_lib.mjs';
+import { forNight, ownerOf, plan, presentLine } from './smoke_lib.mjs';
 
 const USAGE = 'usage: node tools/night/play_pass.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--frames=<n>] [--cases=<file.json>] [--recheck-off] [--spans] [--report=<file.md>] [--out=<dir>] [--list]';
 const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', frames: 'value', cases: 'value', 'recheck-off': 'switch', spans: 'switch', report: 'value', out: 'value', list: 'switch' };
@@ -51,7 +52,7 @@ export function cases({ smoke, tree, only = null, outDir, extra = [], spans = fa
 }
 
 export async function main(argv, deps = {}) {
-  const { out = console.log, err = console.error, runner = runGodot, root = ROOT, now = () => new Date(), merged = mergedTree, snapshot = ensureSnapshot } = deps;
+  const { out = console.log, err = console.error, runner = runGodot, root = ROOT, now = () => new Date(), merged = mergedTree, snapshot = ensureSnapshot, screen = screenState } = deps;
   const { flags, error } = parseFlags(argv, SPEC, 'play-pass');
   if (error || [flags.tree, flags.rev, flags.night].filter(Boolean).length > 1) { err(`${error ?? 'play-pass: one of --tree, --rev, --night'}\n${USAGE}`); return 2; }
   const smoke = forNight(JSON.parse(readFileSync(here('./smoke.json'), 'utf8')), flags.night);
@@ -72,7 +73,7 @@ export async function main(argv, deps = {}) {
     tree = snap.path;
     err(`play-pass: ${snap.created ? 'made' : 'reusing'} the snapshot of ${flags.rev} (${snap.sha.slice(0, 9)}) at ${tree}`);
   }
-  try { return await play({ flags, smoke, cfg, frames, tree, covers, out, err, runner, now }); } finally { cleanup(); }
+  try { return await play({ flags, smoke, cfg, frames, tree, covers, out, err, runner, now, screen }); } finally { cleanup(); }
 }
 
 /** A script's lane by its folder (smoke.json owners), found by its file name under project/ (NodeSpans names a
@@ -94,9 +95,10 @@ function laneByFile(tree, owners) {
   };
 }
 
-async function play({ flags, smoke, cfg, frames, tree, covers, out, err, runner, now }) {
+async function play({ flags, smoke, cfg, frames, tree, covers, out, err, runner, now, screen }) {
   if (!existsSync(join(tree, 'project', 'project.godot'))) { err(`play-pass: no project at ${tree}\n${USAGE}`); return 2; }
   const t0 = now();
+  const screens = flags.list ? null : screen(); // what the screens did: a throttled present names it
   const outDir = resolvePath(flags.out ?? join(tree, 'build', 'night', 'play-pass', stamp(t0)));
   let extra = [];
   try { extra = flags.cases ? JSON.parse(readFileSync(flags.cases, 'utf8')) : []; } catch (e) { err(`play-pass: --cases: ${e.message.split('\n')[0]}`); return 2; }
@@ -134,7 +136,7 @@ async function play({ flags, smoke, cfg, frames, tree, covers, out, err, runner,
   try { sha = execFileSync('git', ['-C', tree, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* not a git tree */ }
   const head = { when: `${t0.toTimeString().slice(0, 5)}, ${t0.toISOString().slice(0, 10)}`, tree, sha, flags: `\`--${smoke.night}=on\``, frames, seconds: Math.round((now() - t0) / 1000) };
   writeFileSync(join(outDir, 'play-pass.json'), `${JSON.stringify({ schema: 'gtai.night-play-pass-result/1', head, covers, rows: rows.map(({ watch, ...r }) => ({ ...r, episodes: watch?.episodes?.length ?? null })) }, null, 1)}\n`);
-  const text = report({ rows, head, covers });
+  const text = report({ rows, head, covers: [...covers, screens.line, presentLine(rows, frames, smoke.warmup_frames)] });
   if (flags.report) { mkdirSync(dirname(resolvePath(flags.report)), { recursive: true }); writeFileSync(flags.report, text); err(`play-pass: report ${resolvePath(flags.report)}`); }
   err(`play-pass: logs ${outDir}`);
   const verdict = line(rows);

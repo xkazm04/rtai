@@ -87,6 +87,7 @@ func write() -> void:
 		"episodes": rules.episodes,
 		"dropped": rules.dropped,
 		"summary": rules.summary(),
+		"longest": rules.longest,
 	}
 	var f: FileAccess = FileAccess.open(out_path, FileAccess.WRITE)
 	if f == null:

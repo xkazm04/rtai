@@ -44,6 +44,7 @@ test('anomalies: a failed run, error lines by blame (older lines are the base\'s
   const a = anomalies(r, null, { ...LANES, owner });
   assert.deepEqual(a.map((x) => [x.kind, x.lane]), [['run', 'foes'], ['error', 'base'], ['error', 'squad']]);
   assert.match(a[1].text, /older than the night/);
+  assert.equal(a[0].text, 'SCRIPT ERROR: Invalid call at res://features/foes/x.gd:9', 'the state is said once');
   assert.equal(a.length, 3, 'three frames of 61 ms are no stutter a lane is told about');
   const hitch = (settled, ms) => anomalies(ok({ hitches: { settled, foreign: 0, count: settled, worst: { ms, tick: 500, cause: 'script' } } }), null, LANES).filter((x) => x.kind === 'spike').length;
   assert.deepEqual([hitch(19, 99), hitch(20, 40), hitch(1, 100)], [0, 1, 1]);
@@ -56,7 +57,9 @@ test('report: one line a lane, a table row a run, and the verdict line', () => {
   const text = report({ rows, head: { when: '03:30, 2026-12-14', tree: 'T', sha: 'abc', flags: '`--n40=on`', frames: 5400, seconds: 200 } });
   assert.match(text, /^# Play-pass 03:30/);
   assert.match(text, /- \*\*squad\*\*: gauntlet@on: nothing happened/);
-  assert.match(text, /\| gauntlet@on \| ok \| 90 \| 90 \| 0 \| 0 \(0\) \| 1 \| 0 \| 0 \|/);
+  assert.match(text, /\| gauntlet@on \| ok \| 90 \| 90 \| 0 \| 0 \(0\) \| 1 \| - \| 0 \| 0 \|/);
+  const longest = report({ rows: [{ ...ok(), watch: { ticks: 600, episodes: [], longest: { idle_in_reach: 84, still_out_of_reach: 150, quiet: 300 } }, anomalies: [] }], head: { when: 'w', tree: 'T', sha: 's', flags: 'f', frames: 60, seconds: 1 } });
+  assert.match(longest, /\| 0 \| 0 \(0\) \| 0 \| 1\.4, 2\.5, 5 \| 0 \|/, 'how near the fight came to each episode');
   assert.match(text, /\| quest1@on \| ok \| 90 \| no watch \|/);
   assert.equal(line(rows), 'play-pass: DONE: 2 run(s), 0 failed; idle-in-reach 0, still-far 0, quiet 1, error lines 0, runs with spikes 0');
 });
@@ -72,7 +75,7 @@ test('the CLI: plays each case windowed with a watch file, reads it, writes the 
     return { status: 0, out: 'Godot Engine\n', timedOut: false, stopped: null, durationMs: 5000 };
   };
   const lines = [];
-  const say = { out: (l) => lines.push(l), err: (l) => lines.push(l), runner };
+  const say = { out: (l) => lines.push(l), err: (l) => lines.push(l), runner, screen: () => ({ line: 'the screens: off for idle since x (stub)' }) };
   const code = await main(['--only=gauntlet,arena:king', '--frames=300', `--out=${join(dir, 'o')}`, `--report=${join(dir, 'pp.md')}`], say);
   assert.equal(code, 0);
   assert.equal(calls.length, 2);
@@ -80,6 +83,7 @@ test('the CLI: plays each case windowed with a watch file, reads it, writes the 
   assert.ok(calls[0].args.includes('--waves=5'), 'the soak\'s swaps: the gauntlet plays on');
   assert.match(lines.at(-1), /^play-pass: DONE: 2 run\(s\), 0 failed; idle-in-reach 1/);
   assert.match(readFileSync(join(dir, 'pp.md'), 'utf8'), /- \*\*foes\*\*: gauntlet@on: a lobber stood idle/);
+  assert.match(readFileSync(join(dir, 'pp.md'), 'utf8'), /- the screens: off for idle since x \(stub\)\n- presentation: not throttled/);
   calls.length = 0;
   assert.equal(await main(['--only=gauntlet,arena:king', '--frames=300', '--recheck-off', `--out=${join(dir, 'o2')}`, `--report=${join(dir, 'pp2.md')}`], say), 0);
   assert.equal(calls.length, 3, 'only the case with an anomaly plays again');
@@ -123,7 +127,8 @@ test('spansTop and a traced stutter: the nodes behind the worst frames, and the 
     { frame: 2498, sum_ms: 51, top: { 'arena_robot_rigs.gd': 42.6, 'world.gd': 2.1 } },
     { frame: 479, sum_ms: 54, top: { 'draw: fx_ground.gd': 39.9, 'world.gd': 4.5 } },
     { frame: 9, sum_ms: 30, top: { 'world.gd': 8 } }] };
-  assert.deepEqual(spansTop(doc), [{ label: 'arena_robot_rigs.gd', n: 2, ms: 55.1 }, { label: 'fx_ground.gd', n: 1, ms: 39.9 }]);
+  assert.deepEqual(spansTop(doc), [{ label: 'arena_robot_rigs.gd', file: 'arena_robot_rigs.gd', n: 2, ms: 55.1 }, { label: 'fx_ground.gd', file: 'fx_ground.gd', n: 1, ms: 39.9 }]);
+  assert.deepEqual(spansTop({ worst_frames: [{ top: { 'draw: Node2D in gauntlet_floor.gd': 25.3 } }] }), [{ label: 'Node2D in gauntlet_floor.gd', file: 'gauntlet_floor.gd', n: 1, ms: 25.3 }]);
   assert.deepEqual(spansTop(null), []);
   const r = ok({ hitches: { settled: 40, foreign: 0, count: 40, worst: { ms: 66, tick: 1478, cause: 'script' } } });
   const [a] = anomalies(r, null, { ...LANES, spans: doc, nodeLane: (f) => (f === 'arena_robot_rigs.gd' ? 'foes' : null) });

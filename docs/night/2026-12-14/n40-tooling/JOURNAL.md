@@ -161,3 +161,19 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
 - The page (n39's still-weak: cards need a person when a report opens with the state on main): a "Now:" item is
   what the player gets; it goes first and gives the verdict. On foes's committed REPORT the card read "On main a
   broken kind froze ..." and now reads "A parried or clubbed kind slumps in its own drawing ...". Page tests 19.
+
+### Cycle 12 (02:32-03:05): the play-pass, for real, on the ten merged lanes
+
+- 14 fights x 90 s on every lane's head at 02:32 (`--night=n40 --recheck-off --spans --cases`), then 6 again with
+  the night off: 29 min of runs. Report `gtai-n40/reports/play-pass.md` (one line a lane), tool table beside it.
+- **Found: squad's `squad_cars.gd:64` stops 4 of the 5 boss fights** (King 79 s, Kronk 18 s, Servo 32 s,
+  Torque 17 s) with the night on only: it indexes `walls.kinds` in step with `walls.boxes`, and a boss arena adds
+  solids without kinds (`boss_hook.gd:196`). Written to `play-pass-early.md` at 02:42 for the director to forward,
+  with the one-line fix. The close's quick smoke would NOT have caught it (its arena runs are 600 frames; the
+  earliest crash was at 17 s): this is what the long bot pass is for.
+- Named stutters (all also with the night off, so main's): the King's opening (`king_body_view.gd` 55-88 ms), the
+  robot waves (`arena_robot_rigs.gd` 40-61 ms a wave), the first soul deploy (`ghost_deploy_view.gd` 52-62 ms).
+- The watch saw 0 episodes in 8 watched fights. So it says how near each came: the table now has the longest idle
+  in reach, still out of reach and quiet stretch of each run (`longest`, GUT 8 passed).
+- Fixed in the report: "SCRIPT ERROR: SCRIPT ERROR:" said once; a `Node2D in gauntlet_floor.gd` node keeps its
+  script's name and is owned by it; the play-pass report opens with the screens' state and the presentation line.

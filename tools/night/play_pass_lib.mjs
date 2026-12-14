@@ -19,7 +19,9 @@ export function spansTop(doc, max = 3) {
   for (const w of doc?.worst_frames ?? []) {
     const [label, ms] = Object.entries(w.top ?? {}).sort((a, b) => b[1] - a[1])[0] ?? [];
     if (!label || ms < 10) continue;
-    const row = by.get(label) ?? { label: label.replace(/^draw: /, '').replace(/ in .*$/, ''), n: 0, ms: 0 };
+    const name = label.replace(/^draw: /, '');
+    // `Node2D in gauntlet_floor.gd`: a plain node drawn by a script's child: the script names its owner
+    const row = by.get(label) ?? { label: name, file: / in (\S+\.gd)$/.exec(name)?.[1] ?? name, n: 0, ms: 0 };
     row.n += 1;
     row.ms = Math.max(row.ms, ms);
     by.set(label, row);
@@ -32,7 +34,8 @@ export function spansTop(doc, max = 3) {
 export function anomalies(r, watch, { foeLanes = [], modeLanes = [], owner = () => null, spans = null, nodeLane = () => null } = {}) {
   const out = [];
   const modeLane = laneOf(modeLanes, r.id);
-  if (r.state !== 'ok') out.push({ kind: 'run', lane: owner(r.at)?.lane ?? modeLane, text: `${r.state}${r.first ? `: ${r.first.slice(0, 120)}` : ''}${r.at ? ` at ${r.at}` : ''}` });
+  const first = r.first?.startsWith(r.state) ? r.first.slice(r.state.length).replace(/^:\s*/, '') : r.first;
+  if (r.state !== 'ok') out.push({ kind: 'run', lane: owner(r.at)?.lane ?? modeLane, text: `${r.state}${first ? `: ${first.slice(0, 120)}` : ''}${r.at ? ` at ${r.at}` : ''}` });
   const errors = [...new Set((r.errors ?? []).filter((l) => !EXIT_NOISE.test(l)))];
   for (const line of errors.slice(0, 3)) {
     const at = r.errorAt?.[line] ?? null;
@@ -44,7 +47,7 @@ export function anomalies(r, watch, { foeLanes = [], modeLanes = [], owner = () 
   if (h?.settled && (h.settled >= SPIKE.frames || h.worst.ms >= SPIKE.ms)) {
     const top = spansTop(spans);
     const by = top.length ? `; the worst frames' costliest node: ${top.map((t) => `${t.label} ${Math.round(t.ms)} ms${t.n > 1 ? ` (x${t.n})` : ''}`).join(', ')}` : '';
-    out.push({ kind: 'spike', lane: (top[0] && nodeLane(top[0].label)) || modeLane, text: `${h.settled} frame(s) over 25 ms after the warm-up, worst ${Math.round(h.worst.ms)} ms (${h.worst.cause}, tick ${h.worst.tick})${by}` });
+    out.push({ kind: 'spike', lane: (top[0] && nodeLane(top[0].file)) || modeLane, text: `${h.settled} frame(s) over 25 ms after the warm-up, worst ${Math.round(h.worst.ms)} ms (${h.worst.cause}, tick ${h.worst.tick})${by}` });
   }
   if (!watch) return out;
   const by = new Map();
@@ -96,12 +99,12 @@ export function report({ rows, head, covers = [] }) {
   p.push('', '## One line a lane', '');
   for (const [lane, list] of [...lanes.entries()].sort()) p.push(`- **${lane}**: ${list.map((a) => `${a.run}: ${a.text}${a.alsoOff ? ' (also with the night off: not the night\'s)' : ''}`).join('; ')}`);
   if (!all.length) p.push('Nothing a player would notice by these five checks.');
-  p.push('', '## Every run', '', '| run | state | s | watched s | idle in reach | still far (at a wall) | quiet 10 s | error lines | spikes > 25 ms |', '|---|---|---|---|---|---|---|---|---|');
+  p.push('', '## Every run', '', '| run | state | s | watched s | idle in reach | still far (at a wall) | quiet 10 s | longest s: idle, still, quiet | error lines | spikes > 25 ms |', '|---|---|---|---|---|---|---|---|---|---|');
   for (const r of rows) {
     const n = (k) => r.anomalies.filter((a) => a.kind === k).length;
     const ep = (k) => (r.watch?.episodes ?? []).filter((e) => e.kind === k);
     const far = ep('still_out_of_reach');
-    p.push(`| ${r.key} | ${r.state} | ${r.seconds} | ${r.watch ? secs(r.watch.ticks) : 'no watch'} | ${ep('idle_in_reach').length} | ${far.length} (${far.filter((e) => e.at_wall).length}) | ${ep('quiet').length} | ${n('error')} | ${r.hitches?.settled ?? '-'} |`);
+    p.push(`| ${r.key} | ${r.state} | ${r.seconds} | ${r.watch ? secs(r.watch.ticks) : 'no watch'} | ${ep('idle_in_reach').length} | ${far.length} (${far.filter((e) => e.at_wall).length}) | ${ep('quiet').length} | ${r.watch?.longest ? ['idle_in_reach', 'still_out_of_reach', 'quiet'].map((k) => secs(r.watch.longest[k] ?? 0)).join(', ') : '-'} | ${n('error')} | ${r.hitches?.settled ?? '-'} |`);
   }
   p.push('', `Checks: a foe idle within 1.6 m of Rivet for 3 s while he loses nothing; a foe still for 5 s out of reach, beyond 3 m or pressed to a wall (a solid within 0.35 m of its body); 10 s with no health change, tell, swing, shot or arrival; error lines (Godot's exit leak lines left out); frames over 25 ms after the warm-up of the game's own cause (a lane line from ${SPIKE.frames} such frames or one of ${SPIKE.ms} ms; fewer stay in the table). "no watch": the entry has no arena session (quest 1, the city, the lanes' own scenes): errors and spikes only.`);
   return `${p.join('\n')}\n`;

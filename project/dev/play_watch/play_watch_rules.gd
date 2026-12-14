@@ -38,6 +38,8 @@ class Track:
 ## The walls' boxes (at_wall), set once by the watcher: walls do not move in a fight.
 var solids: Array[Rect2] = []
 var episodes: Array[Dictionary] = []
+## The longest stretch seen of each kind, an episode or not (how near the fight came to one).
+var longest: Dictionary[String, int] = {"idle_in_reach": 0, "still_out_of_reach": 0, "quiet": 0}
 var ticks: int = 0
 var dropped: int = 0
 var _tracks: Dictionary[int, Track] = {}
@@ -90,6 +92,8 @@ func _watch(tick: int, foe: Foe, rivet: Vector2, hurt: bool) -> bool:
 		t.episode = {}
 		return acted
 	var still: int = tick - t.since
+	var near: String = "idle_in_reach" if gap <= REACH_M else "still_out_of_reach"
+	longest[near] = maxi(longest[near], still)
 	if not t.episode.is_empty():
 		t.episode["ticks"] = still
 		return false
@@ -109,6 +113,7 @@ func _quiet_watch(tick: int, active: bool, alive: int) -> void:
 		_quiet = {}
 		return
 	var still: int = tick - _quiet_since
+	longest["quiet"] = maxi(longest["quiet"], still)
 	if not _quiet.is_empty():
 		_quiet["ticks"] = still
 	elif still >= QUIET_TICKS:

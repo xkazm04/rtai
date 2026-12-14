@@ -923,3 +923,4 @@
 {"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch, the play-pass's watch (dev only, 1 class + rules)","to":238}
 {"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch grows by the safe session cast (239 lines)","to":239}
 {"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch reads a boss's own fight state and wall-pressed foes","to":257}
+{"branch":"n40-tooling","date":"2026-12-14","file":"project/dev/play_watch","from":0,"metric":"dev_loc","reason":"n40 tooling: dev/play_watch keeps the longest stretch of each kind","to":263}
