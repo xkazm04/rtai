@@ -56,3 +56,11 @@ soak on int-n40; then the close dry-run and its 20-minute smoke; then the play-p
 - `smoke --quick` (the close's default now, `night close --smoke=quick`): headless on off/on only (on+stance
   repeats on under the umbrella), then gauntlet, King, quest 1 and the city windowed 600 frames, off and on.
   Smoke tests 25, close 7: green.
+
+### Cycle 3 (01:15-01:30): the soak finished, and the screen-asleep cause disproved
+
+- Soak of int-n40 `--n40=on`: **12 of 12 PASS** (n39 r4: 3 of 12), report `gtai-n40/reports/soak.md`. Not
+  throttled (screens off 20-40 min). Stutters a player would notice: gauntlet waves 3+ (588 frames > 25 ms,
+  script), King's first 20 s, souls take from 60 s (one run each, loaded machine).
+- Fixed on the way: the machine's missing audio device (WASAPI, 12 of 12 runs with the screens asleep) is no
+  longer the build's error line (`machineNote`); `--again` judges lines anew from the logs. Smoke tests 26.

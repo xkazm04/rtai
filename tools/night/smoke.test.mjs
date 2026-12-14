@@ -12,7 +12,7 @@ import { ROOT } from '../lib/repo.mjs';
 import { eachValues } from '../play/play.mjs';
 import { parseState, screenState } from '../lib/screen_state.mjs';
 import { main, mergedTree } from './smoke.mjs';
-import { adoptNewErrors, compare, costsMore, crashed, forNight, frameCost, hitchSummary, judge, location, ownerOf, plan, presentLine, report, sharedErrors, verdict } from './smoke_lib.mjs';
+import { adoptNewErrors, compare, costsMore, crashed, forNight, frameCost, hitchSummary, judge, location, machineNote, ownerOf, plan, presentLine, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
 const CFG = forNight(JSON.parse(readFileSync(join(ROOT, 'tools/night/smoke.json'), 'utf8')));
 const ON = `--${CFG.night}=on`;
@@ -404,4 +404,14 @@ test('the CLI: --quick is the close\'s pair: headless on off and on only, then t
   assert.ok(windowed.every((c) => c.frames === String(CFG.quick.windowed.frames)));
   assert.match(log.lines.at(-1), /^smoke: PASS: quick, both passes: headless PASS, windowed PASS/);
   assert.equal(await main(['--quick', '--both'], { ...say(), runner }), 2);
+});
+
+test('judge: the machine\'s missing audio device is not the build\'s error line (n40 soak: 12 runs of 12 with the screens asleep)', () => {
+  const out = `${CLEAN}ERROR: Condition "hr != ((HRESULT)0x00000000)" is true. Returning: ERR_CANT_OPEN\n   at: audio_device_init (drivers/wasapi/audio_driver_wasapi.cpp:275)\nERROR: WASAPI: init_output_device error.\n   at: init (drivers/wasapi/audio_driver_wasapi.cpp:600)\nWARNING: All audio drivers failed, falling back to the dummy driver.\n   at: initialize (servers/audio/audio_server.cpp:258)\nERROR: Condition "hr != ((HRESULT)0x00000000)" is true.\n   at: f (res://features/x.gd:3)\n`;
+  const j = judge(run(out));
+  assert.equal(j.machine.length, 3);
+  assert.ok(!j.warnings.some((l) => /audio drivers/.test(l)));
+  assert.deepEqual(j.errors.filter((l) => !/at exit/.test(l)), ['ERROR: Condition "hr != ((HRESULT)0x00000000)" is true.'], 'a line of the build is still an error');
+  assert.match(machineNote([{ machine: j.machine }, { machine: [] }]), /^the machine: no audio output device in 1 of 2 run\(s\)/);
+  assert.equal(machineNote([{ machine: [] }]), null);
 });

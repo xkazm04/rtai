@@ -54,8 +54,11 @@ export const crashed = (res) => CRASH.test(res.out ?? '') || (!res.timedOut && !
 export function judge(res, { expectExit = [0] } = {}) {
   const script = scriptErrors(res.out);
   const unknown = unknownArgs(res.out);
-  const errors = pick(res.out, ENGINE_ERROR).filter((l) => !/SCRIPT ERROR/.test(l));
-  const warnings = pick(res.out, WARNING);
+  const all = pick(res.out, ENGINE_ERROR).filter((l) => !/SCRIPT ERROR/.test(l));
+  const allWarnings = pick(res.out, WARNING);
+  const machine = [...all, ...allWarnings].filter((l) => machineLine(res.out, l));
+  const errors = all.filter((l) => !machine.includes(l));
+  const warnings = allWarnings.filter((l) => !machine.includes(l));
   const capped = EXPECTED.some((e) => e.test(res.out ?? ''));
   let state = 'ok';
   if (crashed(res)) state = 'CRASH';
@@ -66,7 +69,23 @@ export function judge(res, { expectExit = [0] } = {}) {
   const firstLine = script[0]?.text ?? (state === 'ok' ? null : errors[0] ?? (unknown[0] ? `unknown arg ${unknown[0]}` : null));
   const at = script[0]?.at ?? LOCATION.exec(errorBlock(res.out, firstLine))?.[0] ?? null;
   const errorAt = Object.fromEntries(errors.map((l) => [l, LOCATION.exec(errorBlock(res.out, l))?.[0] ?? null]));
-  return { state, first: firstLine, at, scriptErrors: script.length, errors, errorAt, warnings, unknown, capped };
+  return { state, first: firstLine, at, scriptErrors: script.length, errors, errorAt, warnings, unknown, capped, machine };
+}
+
+/** Engine lines about the machine, not the build: no audio output device (n40 soak, 00:54: WASAPI could not open
+ *  the output while the screens slept, 12 runs of 12, and the game ran on the dummy driver). Told by the `at:`
+ *  line Godot prints right under the message. */
+const MACHINE_AT = /^\s*at: .*\((drivers\/wasapi\/|servers\/audio\/audio_server\.cpp)/;
+function machineLine(out, line) {
+  const lines = String(out ?? '').split(/\r?\n/);
+  const i = lines.findIndex((l) => l.trim() === line);
+  return i >= 0 && MACHINE_AT.test(lines[i + 1] ?? '');
+}
+
+/** One line for a pass: the runs where the machine had no audio output (the game used the dummy driver). */
+export function machineNote(results) {
+  const hit = results.filter((r) => r.machine?.length);
+  return hit.length ? `the machine: no audio output device in ${hit.length} of ${results.length} run(s) (WASAPI could not open it; the game ran on the dummy driver): not the build's, not counted` : null;
 }
 
 /** The line and the four under it (Godot prints `at: fn (res://x.gd:12)` below the message). */

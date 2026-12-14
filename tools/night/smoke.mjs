@@ -54,7 +54,7 @@ import { copyRuntime, donorsOf, ensureSnapshot } from '../lib/snapshot.mjs';
 import { eachValues } from '../play/play.mjs';
 import { defaultOrder, dirtyLanes, git as nightGit, intBranch, nightTrees, parseFlags } from './lib.mjs';
 import { nodeIn, rehearseLane } from './rehearse.mjs';
-import { adoptNewErrors, compare, forNight, frameCost, hitchSummary, presentLine, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
+import { adoptNewErrors, compare, forNight, frameCost, hitchSummary, machineNote, presentLine, judge, ownerOf, plan, report, sharedErrors, verdict } from './smoke_lib.mjs';
 
 const USAGE = 'usage: node tools/night/smoke.mjs [--tree=<worktree>|--rev=<ref>|--night=<name>] [--only=<id,...>] [--arms=off,on,on+stance] [--frames=<n>] [--windowed|--both|--quick|--soak] [--gates] [--no-dev] [--report=<file.md>] [--append] [--out=<dir>] [--list] [--again=<dir>]';
 const SPEC = { tree: 'value', rev: 'value', night: 'value', only: 'value', arms: 'value', frames: 'value', windowed: 'switch', both: 'switch', quick: 'switch', soak: 'switch', gates: 'switch', 'no-dev': 'switch', report: 'value', append: 'switch', out: 'value', list: 'switch', again: 'value' };
@@ -195,9 +195,13 @@ function again(flags, { out = console.log, err = console.error }) {
   const cfg = forNight(JSON.parse(readFileSync(here('./smoke.json'), 'utf8')), flags.night);
   const results = saved.results.map((r) => {
     const file = join(dir, `${r.key.replace(/[:@+]/g, '_')}.hitches.jsonl`);
-    return { ...r, hitches: hitchSummary(existsSync(file) ? readFileSync(file, 'utf8') : null, cfg.warmup_frames) };
+    const log = join(dir, `${r.key.replace(/[:@+]/g, '_')}.log`);
+    // the lines again too, from the log under its two header lines: a changed rule judges them anew
+    const j = existsSync(log) ? judge({ status: r.status, out: readFileSync(log, 'utf8').split('\n').slice(2).join('\n'), timedOut: r.state === 'TIMEOUT', stopped: null }) : {};
+    return { ...r, errors: j.errors ?? r.errors, errorAt: j.errorAt ?? r.errorAt, warnings: j.warnings ?? r.warnings, machine: j.machine ?? r.machine, hitches: hitchSummary(existsSync(file) ? readFileSync(file, 'utf8') : null, cfg.warmup_frames) };
   });
-  return finish({ flags, cfg, results, head: saved.head, outDir: dir, covers: saved.covers ?? [], out, err, blameTree: saved.head.tree });
+  const covers = [...(saved.covers ?? []).filter((c) => !/^the machine: /.test(c)), ...[machineNote(results)].filter(Boolean)];
+  return finish({ flags, cfg, results, head: saved.head, outDir: dir, covers, out, err, blameTree: saved.head.tree });
 }
 
 /** Compares the arms, names the owners, writes smoke.json and the report, prints the verdict: the exit code. */
@@ -257,7 +261,7 @@ async function run(flags, { out = console.log, err = console.error, runner = run
   const head = { when: `${t0.toTimeString().slice(0, 5)}, ${new Date(t0.getTime() - t0.getTimezoneOffset() * 60000).toISOString().slice(0, 10)}`, tree, branch: gitOut(tree, ['rev-parse', '--abbrev-ref', 'HEAD']) ?? '?', sha: gitOut(tree, ['rev-parse', '--short', 'HEAD']) ?? '?',
     display: soak ? 'SOAK: WINDOWED, the night on, the bot playing on (no off arm: an error line is the night\'s unless its commit is older)' : flags.windowed ? 'WINDOWED (views built, draw code runs, frame times include the render)' : 'HEADLESS (World builds no views and the gauntlet steps inside _ready: the sim, the tables, every script that loads; little drawing code)',
     frames, seconds: Math.round((now() - t0) / 1000) };
-  const covers = [...(given.covers ?? []), ...(windowed ? [screens.line, presentLine(results, frames, cfg.warmup_frames)] : Object.entries(cfg.modes).filter(([, m]) => m.ends).map(([id, m]) => `${id}: ${m.ends}`))];
+  const covers = [...(given.covers ?? []), ...(windowed ? [screens.line, presentLine(results, frames, cfg.warmup_frames)] : Object.entries(cfg.modes).filter(([, m]) => m.ends).map(([id, m]) => `${id}: ${m.ends}`)), ...[machineNote(results)].filter(Boolean)];
   return finish({ flags, cfg, results, head, outDir, covers, out, err, blameTree: tree });
 }
 
