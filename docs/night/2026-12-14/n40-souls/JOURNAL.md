@@ -188,3 +188,9 @@ Committed `5cae9294c` (01:33).
   file, two lines plus its comment, only ever called by a throw under the flag). Bot seed 4: the
   run now goes its own way after the first throw (the squad re-routes), SCRIPT ERROR 0. Unit
   (gauntlet street, cars, n39 street cars, my two files): 29 passed.
+- Next to the squad lane (02:45-02:50): `n40-squad` merged on a scratch branch
+  (`tmp-souls-squad`, a single merge commit on top of `98bfd9c06`; deleted, never on
+  `n40-souls`, which holds only my own commits; nothing of mine calls squad code). Dent alone,
+  seeds 3 4 5, `--n40=on`: car bombs 1 -> 5 in 31 -> 34 presses (by seed 1/0/0 -> 3/1/1); kills
+  by Dent 63 -> 59 (27/23/13 -> 25/15/19, the bot's waves diverge after a throw). SCRIPT ERROR 0
+  in all six. With cops hugging the cars, more presses find one in reach.
