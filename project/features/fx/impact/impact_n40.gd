@@ -15,3 +15,17 @@ static func on() -> bool:
 	if LaunchArgs.has(FLAG):
 		return LaunchArgs.value(FLAG) != "off"
 	return LaunchArgs.on(UMBRELLA)
+
+
+## The King's perfect-parry beat, decluttered (n40 brief item 2): one flare (ClashArt's flare and
+## sparks), one deflect (Rivet's own blade sweep), one star (BossParryFlash's) and one teal ring
+## (the soul's chain round the boss). The two white rings that also left the contact go: the
+## impact row's double ring and BossParryFlash's ring round the star. Boss perfect parries only;
+## a plain parry and the street keep their rings.
+static func quiet_ring(row_id: StringName) -> bool:
+	return row_id == &"perfect" and on()
+
+
+## BossParryFlash draws its ring round the star: not for a perfect parry with the pass on.
+static func parry_ring(perfect: bool) -> bool:
+	return not (perfect and on())

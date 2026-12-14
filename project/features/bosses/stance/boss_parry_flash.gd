@@ -39,8 +39,9 @@ func _draw() -> void:
 	if (stance.defence != null and not perfect(stance)) or ImpactFlag.small_star():
 		r *= 0.45
 	var fade: float = 1.0 - k * k
-	draw_arc(at, r * 1.25, 0.0, TAU, 40, Color(_ink, fade), 12.0 * (1.0 - k) + 3.0, true)
-	draw_arc(at, r * 1.25, 0.0, TAU, 40, Color(_cream, fade), 6.0 * (1.0 - k) + 1.0, true)
+	if ImpactN40.parry_ring(stance.defence != null and perfect(stance)):  # n40 impact: one ring
+		draw_arc(at, r * 1.25, 0.0, TAU, 40, Color(_ink, fade), 12.0 * (1.0 - k) + 3.0, true)
+		draw_arc(at, r * 1.25, 0.0, TAU, 40, Color(_cream, fade), 6.0 * (1.0 - k) + 1.0, true)
 	if k < 0.6:
 		_star(at, r * 1.12, _ink)
 		_star(at, r, _cream)

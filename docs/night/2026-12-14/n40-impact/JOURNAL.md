@@ -49,3 +49,24 @@ Worktree `gtai-wt/n40-impact`, branch `n40-impact`, cut from `int-n40` `af74b436
   7456 passed, 0 failed, 3 skipped. Lint: gdformat (my test, fixed) and debt-ratchet (fight_warm past
   200 lines: trimmed its header by one line; the dev bake scene: accepted as a deliberate rise) were
   the two reds; every other check ok. No sim code moved (`sim: false`, view only).
+
+## Cycle 2 (01:12-01:40): the King's perfect-parry beat, one picture
+
+- **Filmed under `--n40=on`** (`tools/bosses/take.mjs --boss=king --bot=duel --ppm=48`, seed 1): perfect
+  parries at ticks 256, 550, 734, 1028, 1447. Stills 255-262, then the same with `--impact=off` and with
+  `--rivet-feel=off` to name every mark. On the beat, from three layers: the impact row's clash flare
+  (a long four-point star at Rivet's guard edge), its 30 sparks and 12 focus lines, AND its double ring
+  (3 m, 13 ticks); BossParryFlash's nine-point star AND its ring (16 ticks, growing round Rivet's shins);
+  Rivet's own blade sweep (rivet-feel, the deflect); the soul chain round the King (teal). Two white rings
+  over two more circles (the chain, the King's own thin tell ring at 255-256) is what read as crowded:
+  four concentric circles in five ticks, the eye cannot find the contact.
+- **Change (flag on only):** `ImpactN40.quiet_ring("perfect")` skips ClashArt's ring for the boss perfect
+  row (the street's `perfect_street` row keeps its one ring); `ImpactN40.parry_ring(perfect)` skips
+  BossParryFlash's ring on a perfect parry (a plain parry keeps ring and star). Hook lines:
+  `clash_art.gd` 1 line, `boss_parry_flash.gd` 1 line + indent.
+- **On film (after):** 256 flare and sparks at the guard, the small star at his shins, focus lines; 257
+  the chain closes; 259-260 the deflect sweep under the answer's spray at the King's hand. One flare,
+  one deflect, one star, one teal ring. The King's own thin ring at 255-256 is his tell (both arms, the
+  bossart / duel lanes' drawing), left alone.
+- Held frames untouched (owner plays first). Takes: `c2_king_perfect_beat_before_after.png`, `.mp4`.
+- Tests: `test_impact_n40_beat` (4). 12/12 with the outline tests.
