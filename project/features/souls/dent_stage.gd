@@ -133,6 +133,7 @@ func _seize(stage: CollectCallStage, reticle: Vector2) -> void:
 		return
 	car = live[i]
 	stage.vehicles.soul_hijack(car.id)
+	DentCurbGap.seized(stage, car.pos)  # n40: the seized car takes its curb box with it
 	heat = 0.0
 	seizes += 1
 	_struck.clear()

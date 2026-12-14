@@ -129,3 +129,21 @@ flag off -> on): Ohm between two groups 5 -> 7 kills; Dent beside a parked sedan
 behind it 2 -> 5 kills; Tonnage on a winch: 5 kills both ways, the winch pinned. The wave bot
 finds none of the three situations by itself (0 line hits in 26 presses, 1 car in 21, 1 to 3
 pins in 6 to 10 once it values a pin).
+
+## Night n40 (2026-12-14): Dent finds the car, Tonnage's answer finds the shooter, behind `--souls-n40=on`
+
+Also on under `--n40=on`; an explicit `--souls-n40=off` wins. Tuning in
+`project/data/tables/ghost_n40.json`; nothing in `ghost_attacks.json`, `powers.json` or
+`ghost_n39.json` changed. With the flag off the game is the base (scenario digests unchanged).
+
+| Rule (class) | What it does | What it reads |
+|---|---|---|
+| Dent's drop throws a car (`DentCarFling`, `dent_fling`) | With no car on the ram lane (the n39 `dent_car` rule still comes first), the nearest live parked car within seek_m 12 of Rivet, with no high wall between it and the lane's end, flies off the curb to the lane's end through the 15-tick wind-up (k-squared ease, swinging from its curb heading to lie along the throw) and blows there on the ram tick as the n39 car bomb (blast_radius_m 4.5, blast_damage 6, hostiles only, never a boss). Moving cars, seized cars and Rivet's seat are left alone | `DentAimView`: brackets and Dent's tether follow the flying car; `DentFlingView`: speed lines (ink, teal core) and a dust kick at the curb; `DentCarBombView`: the blast |
+| The car leaves a gap (`DentCurbGap`) | The thrown car's cover_low box leaves its station and the walls are rebuilt; in the gauntlet the street rebuilds its route map too (`GauntletStreet.rebuild`) | rounds and cover stop where the car was |
+| Dent shows the car before the press (`DentReadyCarView`) | - | thin teal corner brackets on the car his next press would blow (on the lane along Rivet's facing) or throw, while Dent is selected and ready |
+| Tonnage's answer reaches the attacker (`TonnageAnswerReach`) | When a paid perfect defence is answered by Tonnage and his stamp ring (answer ring_m 2.6) round Rivet holds no hostile, the stamp lands on the attacker instead: the same ring, damage, shove (away from Rivet) and hold | `SoulAnswerView._far_stamp`: a teal track from Rivet and the ring opening on the attacker; `SoulAnswerBody`: Tonnage stands 1.4 m short of him |
+
+Measured (average bot, gauntlet, `--n40=on`, six waves, flag off -> on): Dent alone, seeds 3 4 5:
+car bombs 1 -> 4 in 29 -> 30 presses (a press that threw a car made 3.75 kills, the others 1.7);
+with the squad lane's cover at cars merged: 1 -> 5. Four souls, seeds 3 4 5: Tonnage's answers
+1 kill in 3 -> 6 kills in 2. The limit on Dent's car bomb is now how many cars the street parks.

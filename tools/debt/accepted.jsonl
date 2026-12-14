@@ -947,3 +947,5 @@
 {"branch":"n40-roam","date":"2026-12-14","file":"project/dev/n40_roam","from":0,"metric":"dev_loc","reason":"n40 roam: the probe's hurt-by and perfect counters (dev/n40_roam)","to":207}
 {"branch":"n40-roam","date":"2026-12-14","file":"project/dev/n40_roam","from":0,"metric":"dev_loc","reason":"n40 roam: the probe's scripted parry hand (dev/n40_roam)","to":247}
 {"branch":"n40-roam","date":"2026-12-14","file":"project/dev/n40_roam","from":0,"metric":"dev_loc","reason":"n40 roam: the probe's route-map counter (dev/n40_roam)","to":248}
+{"branch":"n40-souls","date":"2026-12-14","file":"project/features/souls/dent_stage.gd","from":257,"metric":"files_past_soft_cap","reason":"n40 souls: DentStage._seize gains one guarded call so the full form's seized car takes its curb cover box with it (DentCurbGap.seized)","to":258}
+{"branch":"n40-souls","date":"2026-12-14","file":"project/features/souls/ghost_deploy_body.gd","from":0,"metric":"files_past_soft_cap","reason":"n40 souls: GhostDeployBody keeps its rigs in GhostRigCache under --souls-n40 (8 lines in _rig), so the first soul press no longer builds a rig mid-fight (a 52-62 ms frame in every street fight)","to":208}

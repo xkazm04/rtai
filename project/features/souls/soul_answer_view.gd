@@ -83,8 +83,24 @@ func _draw() -> void:
 		var first: Vector2 = answer.answer_to[0]
 		from = SoulAnswerBody.stand(OhmStage.GHOST, answer.answer_from, first) * ppm
 	var beat: int = (host.stage.tick - answer.answer_tick) / 2
+	if answer.answer_at != answer.answer_from:  # n40: Tonnage stamped the attacker, not Rivet
+		_far_stamp(answer, s)
+		return
 	for to_m: Vector2 in answer.answer_to:
 		_stroke(answer.answer_form, from, to_m * ppm, s, beat)
+
+
+## n40 (TonnageAnswerReach): the stamp's ring opens on the attacker, and a teal track runs to it
+## from Rivet (the soul went there).
+func _far_stamp(answer: SoulAnswer, s: float) -> void:
+	var ppm: float = SimConst.PX_PER_M
+	var a: Vector2 = answer.answer_from * ppm
+	var c: Vector2 = answer.answer_at * ppm
+	draw_line(a, c, Color(KerfView.INK, 0.5 * s), 9.0 * s + 2.0, true)
+	draw_line(a, c, Color(KerfView.TEAL, 0.8 * s), 4.0 * s + 1.0, true)
+	var radius: float = SoulsN39.shipped().answer_ring_m * ppm * (1.0 - s * s * 0.8)
+	draw_arc(c, radius, 0.0, TAU, 48, Color(KerfView.INK, 0.6 * s), 9.0 * s + 2.0, true)
+	draw_arc(c, radius, 0.0, TAU, 48, Color(KerfView.TEAL, 0.95 * s), 5.0 * s + 1.0, true)
 
 
 func _stroke(form: StringName, a: Vector2, b: Vector2, s: float, beat: int) -> void:

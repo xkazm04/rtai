@@ -36,12 +36,17 @@ static func pick(cars: Array[VehicleBody], from: Vector2, to: Vector2, reach: fl
 ## After Dent's ram landed (TonnageDump._land): returns the kills the blown car made.
 func run(ghost: GhostDeploy, dent: DentStage) -> int:
 	var dump: TonnageDump = ghost.dump
-	if not dump.dread.enabled or ghost.form != DentStage.GHOST or dent == null:
+	var flung: VehicleBody = dump.fling.land()  # n40: the curb car Dent threw to the spot
+	if flung != null and flung.state == VehicleBody.State.WRECK:
+		return 0  # shot to a wreck in the air: it has blown already, no second blast
+	if (not dump.dread.enabled and flung == null) or ghost.form != DentStage.GHOST or dent == null:
 		return 0
 	if dump.stage_now.vehicles == null:
 		return 0
 	var reach: float = dump.dread.tuning.car_reach_m
-	var car: VehicleBody = pick(dump.stage_now.cars(), ghost.origin, ghost.spot, reach)
+	var car: VehicleBody = flung
+	if car == null:
+		car = pick(dump.stage_now.cars(), ghost.origin, ghost.spot, reach)
 	if car == null:
 		return 0
 	var arena: CombatArena = dump.stage_now.arena

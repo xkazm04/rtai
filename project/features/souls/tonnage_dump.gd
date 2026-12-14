@@ -19,6 +19,8 @@ var bowl: DentBowl = DentBowl.new()
 var circuit: OhmCircuit = OhmCircuit.new()
 var pin: TonnagePin = TonnagePin.new()
 var car_bomb: DentCarBomb = DentCarBomb.new()
+## n40: Dent's drop takes a curb car to the lane's end when the lane has none (DentCarFling).
+var fling: DentCarFling = DentCarFling.new()
 
 
 func pending() -> bool:
@@ -45,6 +47,7 @@ func count() -> bool:
 func cancel() -> void:
 	ticks_left = -1
 	kerf.reset()
+	fling.release()
 
 
 ## A drop-mode press that passed every refusal: no aiming phase, the ghost stands at the spot
@@ -67,6 +70,8 @@ func press(
 		# n31 ghost 15: Dent's ram lane is laid now; a foe can step out during the wind-up.
 		@warning_ignore("return_value_discarded")
 		DentLane.lay(stage, ghost)
+		@warning_ignore("return_value_discarded")
+		fling.begin(ghost, row.charge_ticks)
 	if arm(row.charge_ticks):
 		_land(ghost, stage, forms)
 
@@ -78,6 +83,7 @@ func step(ghost: GhostDeploy, stage: CollectCallStage, forms: GhostForms) -> voi
 	dread.step(ghost)
 	if not pending():
 		return
+	fling.step(stage.tick)
 	if not stage.arena.rivet.alive():
 		ghost.clear()
 	elif count():

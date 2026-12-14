@@ -4,6 +4,9 @@ extends RefCounted
 ## on the soul's own weapon id and kill kind so its own death plays. No boss is answered: a
 ## boss duel pays defence its own way (the bosses' lane).
 
+## View: where the last strike struck from (Rivet, or the attacker for Tonnage's far stamp).
+var last_at: Vector2 = Vector2.ZERO
+
 
 ## The body to answer: the one whose round or blow was slipped when known, else the nearest
 ## living exposed hostile (no boss) within reach with a clear line.
@@ -51,7 +54,9 @@ func strike(
 			foe.pos = DentStage.push_out(dump.stage_now, foe.pos + dir * row.shove_m, foe.radius_m)
 			DentLane.stagger(arena, foe, row.stagger_ticks)
 		HaulerStage.GHOST:
-			struck = _tonnage(dump, tuning)
+			at = TonnageAnswerReach.centre(arena, foe, tuning.answer_ring_m)
+			struck = _tonnage(dump, tuning, at)
+	last_at = at
 	ghosts.forms.bond.record(form, arena.kills - kills, stuns)
 	var none: Array[Fighter] = []
 	dump.dread.react(ghosts.deploy, at, none)
@@ -84,17 +89,19 @@ func _ohm(
 	return stuns
 
 
-## Tonnage stamps where Rivet stands: every body in the small ring is hit, shoved and held.
-func _tonnage(dump: TonnageDump, tuning: SoulsN39) -> PackedVector2Array:
+## Tonnage stamps at `at` (where Rivet stands; n40: on the attacker when Rivet's ring holds
+## nobody): every body in the small ring is hit, shoved and held.
+func _tonnage(dump: TonnageDump, tuning: SoulsN39, at: Vector2) -> PackedVector2Array:
 	var arena: CombatArena = dump.stage_now.arena
-	var at: Vector2 = arena.rivet.pos
 	var struck: PackedVector2Array = PackedVector2Array()
+	var rivet: Fighter = arena.rivet
+	var away: Vector2 = rivet.facing if at == rivet.pos else rivet.pos.direction_to(at)
 	for body: Fighter in TonnageDump.victims(arena.hostiles, at, tuning.answer_ring_m):
 		if not body.exposed or body == arena.boss:
 			continue
 		@warning_ignore("return_value_discarded")
 		struck.append(body.pos)
-		var dir: Vector2 = TonnageDump.push_dir(at, body.pos, arena.rivet.facing)
+		var dir: Vector2 = TonnageDump.push_dir(at, body.pos, away)
 		_hit(arena, body, dir, tuning.answer_ring_damage, &"stomp_wave")
 		if body.alive():
 			var to: Vector2 = body.pos + dir * tuning.answer_ring_push_m

@@ -38,12 +38,18 @@ func _ready() -> void:
 	add_child(marker)
 	_body.stage = stage
 	add_child(_body)
+	if SoulsN40.on():  # n40: the rigs are built and drawn while the fight opens, not on a press
+		_body.cache = GhostRigCache.new()
+		var warm: GhostDeployWarm = GhostDeployWarm.new()
+		warm.host = self
+		warm.body = _body
+		add_child(warm)
 	_fx.stage = stage
 	_fx.body = _body
 	add_child(_fx)
 	_sight.z_index = KerfSightLine.z_band()
 	add_child(_sight)
-	if SoulsN39.on():
+	if SoulsN39.on() or SoulsN40.on():  # n40: Dent's thrown car needs the aim and blast views
 		_n39_views()
 	process_priority = 23
 
@@ -60,6 +66,8 @@ func _n39_views() -> void:
 		DentAimView.new(),
 		DentFuseView.new(),
 		DentCarBombView.new(),
+		DentFlingView.new(),
+		DentReadyCarView.new(),
 		OhmCircuitView.new(),
 		TonnagePinView.new(),
 		SoulDuelView.new(),

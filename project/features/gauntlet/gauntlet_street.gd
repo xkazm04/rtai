@@ -150,6 +150,12 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		window_changed.emit()
 
 
+## n40 souls: the window's props changed under it (a car Dent threw took its curb box): the
+## walls, the rest spots and the squad's route map are built again from the stations.
+func rebuild(stage: ArenaStage) -> void:
+	_install(stage)
+
+
 ## Stations feed the existing shot culling and body collision. The back wall closes only
 ## the retired end, so stepping backwards never takes the player off the retained street.
 func _install(stage: ArenaStage) -> void:

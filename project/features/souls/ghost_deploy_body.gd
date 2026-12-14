@@ -13,6 +13,8 @@ const OHM_RISE_M: float = 0.5
 var source: SubViewport
 var stage: CollectCallStage
 var calm: bool
+## n40 (--souls-n40): the rigs kept once built (null = built per deploy, the before).
+var cache: GhostRigCache = null
 var _mount: Node2D
 var _body: Node2D
 var _fork: OhmFork
@@ -46,7 +48,11 @@ func _open() -> void:
 
 func _rig(form: StringName) -> void:
 	_fork = null
-	if _mount.get_child_count() > 0:
+	if cache != null and cache.has(form):  # n40: built once, shown again
+		_body = cache.show(form)
+		_shown = form
+		return
+	if cache == null and _mount.get_child_count() > 0:
 		_mount.get_child(0).free()
 	match form:
 		HaulerStage.GHOST:
@@ -59,7 +65,7 @@ func _rig(form: StringName) -> void:
 			var ohm: OhmRig = OhmRig.new()
 			ohm.reduced_motion = calm
 			_body = ohm
-	GhostFormBodies.mount_rig(_mount, _body, form)
+	GhostFormBodies.mount_rig(_mount if cache == null else cache.holder(_mount, form), _body, form)
 	if _body is DentBody:
 		var dent: DentBody = _body as DentBody
 		dent.reduced_motion = calm
@@ -68,6 +74,8 @@ func _rig(form: StringName) -> void:
 		PlayerScale.fit([_body])
 		if _body is OhmRig:
 			_body.scale *= stage.pilot.ghosts.forms.table.form(form).size_k
+	if cache != null:
+		cache.keep(form, _body)
 	_shown = form
 
 
