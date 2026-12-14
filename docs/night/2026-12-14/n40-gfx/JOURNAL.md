@@ -117,3 +117,12 @@
 - The print's drop rings ran on the shader's wall clock (`TIME`), so two films of one seed differed. Under the
   n40 look they now run on the rain layer's sim-tick clock (`rain_t`, `StreetWear.set_rain_clock`). Two runs,
   seed 7, tick 3000, rain: 0 px differ.
+
+## Cycle 5 (02:35-02:45): the owner's view, and one idea reverted
+
+- The owner plays the gauntlet with `--pick-view` (the tilt70 view). Filmed rain there (`--n40=on
+  --sky-n39=rain`, tick 3000; `gtai-masters/n40/gfx/rain_pick_view_tilt.png`): the soaked road, the strokes,
+  a lamp's pool with its streak, the depot block dark; the print stays locked under the tilt. Holds.
+- **Tried and reverted: wet blotches on the pavement** (standing-water patches x0.8 on paper while wet, so the
+  pavement does not read dry beside the soaked road). On film they hardly showed on the narrow pavement strips
+  and printed a camouflage pattern over every roof (the pass cannot tell a roof from a pavement by tone).
