@@ -11,9 +11,21 @@ func test_his_art_is_listed_with_the_bust_sheets_first() -> void:
 	var all: Array[String] = KingWarm.pngs(KingWarm.ROOT % 55)
 	assert_gt(all.size(), 20, "his folder and its sub-folders")
 	assert_true(all.any(func(p: String) -> bool: return p.contains("/car/")), "the car's walls")
+	# Another test may already have warmed every bust. Check the entire pending
+	# group, including the case where the only work left is other art.
 	var q: Array[String] = KingWarm.queue_of(55)
-	if q.size() > 0:
-		assert_true(q[0].get_file().begins_with("king_bust"), "the first blow wants these")
+	var other_seen: bool = false
+	for path: String in q:
+		if path.get_file().begins_with("king_bust"):
+			assert_false(other_seen, "every pending bust must precede the rest")
+		else:
+			other_seen = true
+	var busts: int = 0
+	for path: String in all:
+		if path.get_file().begins_with("king_bust"):
+			busts += 1
+			assert_true(q.has(path) or ResourceLoader.has_cached(path), path)
+	assert_gt(busts, 0, "the first blow needs bust sheets")
 	assert_eq(KingWarm.pngs("res://no/such/dir/").size(), 0)
 
 
