@@ -24,12 +24,12 @@ normal orders resume that tick. The 18-tick gesture can still play.
 
 - `M/split.mp4` shows the staged intact control, throw and wreck at half speed. Watch at 2.3 s.
 - `M/reach.png` freezes the moment one man reaches and the other looks over.
-- `M/dent.mp4` shows the whole frame at play speed. `M/frames.json` indexes the three.
+- `M/dent.mp4` shows the whole frame at play speed. The updated `M/frames.json` indexes the integrated films.
 - The three source takes from the director are real scene renders. I inspected the poses,
   synchronized crops and original frame. These early takes include the old barrel art under
   the sedan. Integration commit 4bb42c6d0 addresses the car footprint under the Dent switch.
   The fixture now uses production parking for that reason. Its sedan colour can vary from
-  these captures. I have not verified the integrated rendering.
+  these captures. The integrated films show the corrected street. They include all three staged cases in posts.mp4, street-pair.mp4 at full speed and an unstaged seed 11 taxi claim in encounter.mp4.
 
 The loading bay fixture starts with a deliberately staged pair, one car and seed 3. Its pad
 presses Dent on tick 116. The wreck control directly changes the vehicle state, isolating the

@@ -4,7 +4,7 @@
 
 The shuttered loading bay now has a working newspaper press. Two flywheels and their pinions turn in opposite directions, a striped platen comes down every two seconds and sheets pass along the right belt. The same stroke cuts the shop light across the paving. Rain breaks that light into short reflected strokes. Reduced motion holds the machinery and its reflections still.
 
-The press lives on one retained quad per loading bay in the street window. The stage tick, sky and rain are shader inputs. No new prop, collision, CPU floor rebuild or simulation input is needed. It draws under furniture and cars. Branch n41-printworks started at 520f14771. Local changes await the director’s integration.
+The press lives on one retained quad per loading bay in the street window. The stage tick, sky and rain are shader inputs. No new prop, collision, CPU floor rebuild or simulation input is needed. It draws under furniture and cars. Branch n41-printworks started at 520f14771. The integrated version anchors the press in the same 48 px/m coordinates as its frontage. A new assertion checks the mounted position.
 
 ## Run it
 
@@ -32,7 +32,7 @@ node tools/dev/run.mjs project/dev/n40_gfx/street_take.tscn --windowed --fixed-f
 ## Still weak
 
 - Cars and the parapet occlude much of the reflection. The platen and wheels are clearer than the sheets on the short belt, especially in rain. Repeated loading bays can show two identical presses on the same beat.
-- I inspected stills at intervals, with no live play, dusk take or performance benchmark. Full-speed film and p99 remain open.
+- After integration review, the director filmed the corrected frontage in daylight, dusk and rain and confirmed wave eight in the seed 4 log. In two seed 11 pairs, 489 samples each from ticks 300 through 740, median draws rose from 939 to 941. Wall p99 went from 21.75 to 20.16 ms, then from 23.84 to 22.05 ms in reverse run order. Shared load rules out a speed claim. No hand play.
 
 ## Calls for the owner
 

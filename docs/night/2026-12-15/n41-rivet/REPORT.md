@@ -2,13 +2,13 @@
 
 ## How it plays now
 
-On a reversal the claw carries on for a beat as the boots go the other way. The barefoot walk and run keep the existing painted contacts. Within a held drawing the foot moves against the ground travel, with a four world-pixel limit. The entire body pivots rigidly to keep the collar together. Both profiles and the two diagonals facing the camera use it. Other rows, weapons, flight contacts, rolls and guard poses keep their original treatment.
+On a reversal the claw carries on for a beat as the boots go the other way. The unarmed walk and run keep the existing painted contacts. Within a held drawing the foot moves against the ground travel, with a four world-pixel limit. The entire body pivots rigidly to keep the collar together. Both profiles and the two diagonals facing the camera use it. Other rows, weapons, flight contacts, rolls and guard poses keep their original treatment.
 
 ## Evidence
 
 `project/features/characters/rivet_plant.gd` runs after the ordinary card placement. It reads the distance phase. It moves the print inside the cell and leaves the guard anchor, movement and hit checks alone. Reduced motion skips the effect.
 
-From this worktree run `node tools/dev/run.mjs project/dev/rivet_motion/plant_course.tscn --windowed --fixed-fps=60 --rigs --clean --start=pad --ppm=64 --view=tilt70 --n40=on --rivet-n41=on`. For 55° use tilt. For the control turn the last switch off. The course uses recorded inputs for a figure eight, stop, reversals and a roll to guard. In paired headless 55° runs guard became active on tick 389 both times.
+From this worktree run `node tools/dev/run.mjs project/dev/rivet_motion/plant_course.tscn --windowed --fixed-fps=60 --rigs --clean --start=pad --ppm=64 --view=tilt70 --n40=on --rivet-n41=on`. For 55° use tilt. For the control turn the last switch off. The course uses scripted inputs for a figure eight, stop, reversals and a roll to guard. In paired headless 55° runs guard became active on tick 389 both times.
 
 The same switches with `project/dev/rivet_motion/walk_slide.tscn`, --ppm=64 and --out=ABS_DIR (omit --rigs, --clean and --start) recorded 240 rendered frames per pitch per arm. `python -I tools/film/foot_slide.py ABS_DIR` measures the right profile. Numbers below are mean sole travel in pixels within one held drawing, followed by mean net drift across the stance.
 

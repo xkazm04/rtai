@@ -24,9 +24,9 @@ The review folder contains dent-compare.mp4 (same frames, before above and after
 
 ## Still weak
 
-- The captured build exposes a crate drawing under the car in both takes. The director tracked that to the cached street furniture and is handling it separately in integration.
+- The first two branch captures exposed a crate drawing under the car. Integration commit 4bb42c6d0 fixes the cached street furniture and its shadow. The new comparison in bay.mp4 and overhead.mp4 use that correction.
 - The driver is a spectral projection over the roof. At play scale it can read as a badge. The cap is easiest to see on the six-frame strip.
-- The film covers the default combo view, one seed and a bot. No human playtest, separate top-view capture or quiet-machine performance measurement in this lane.
+- The first bot take forced the 70-degree camera. The director added overhead and street films, plus a staged pair of matching sedans where choosing Ohm cancels the ready opportunity. No human playtest or quiet-machine performance measurement.
 
 ## Calls for the owner
 
