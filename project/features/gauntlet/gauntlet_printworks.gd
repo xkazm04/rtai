@@ -19,7 +19,7 @@ static func attach(host: Node2D, block: GauntletSegment, stage: ArenaStage) -> v
 		return
 	var shop: GauntletPrintworks = GauntletPrintworks.new()
 	shop._stage = stage
-	shop.position = origin(block) * SimConst.PX_PER_M
+	shop.position = GauntletFrontage.px(Rect2(origin(block), Vector2.ZERO)).position
 	shop._paint.shader = PRESS
 	shop.material = shop._paint
 	host.add_child(shop)
