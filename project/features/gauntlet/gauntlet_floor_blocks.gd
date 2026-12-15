@@ -60,6 +60,7 @@ func _make(block: GauntletSegment) -> Array[Node2D]:
 		@warning_ignore("return_value_discarded")
 		n.draw.connect(_paint.bind(n, block, k))
 		out.append(n)
+	GauntletPrintworks.attach(out[0], block, _of as ArenaStage)
 	return out
 
 
