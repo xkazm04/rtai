@@ -32,6 +32,8 @@ static func draw(ci: CanvasItem, block: GauntletSegment) -> void:
 	):
 		_throw(boxes, offs, face, front_m(block.dressing))
 	for p: ArenaStation.Prop in block.station.props:
+		if p is GauntletCars.CarFootprint:
+			continue
 		var rail: bool = p.kind == "wall_high" and p.size.x >= block.length_m
 		var reach: float = RAIL_M if rail else reach_m(p.kind, viaduct)
 		if reach > 0.0:

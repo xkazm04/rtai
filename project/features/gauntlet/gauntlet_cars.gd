@@ -22,6 +22,12 @@ var parked: Dictionary[String, VehicleBody] = {}
 var _rows: Dictionary = VehicleCombatRules.shipped().street_rows(CarsN40.on())  # d40: n40 more
 
 
+## Only the vehicle draws here. Painting the low cover as street furniture as well
+## would leave a crate and its ink shadow on the held floor when Dent takes the car.
+class CarFootprint:
+	extends ArenaStation.Prop
+
+
 static func on() -> bool:
 	if mode != &"":
 		return mode == &"on"
@@ -78,7 +84,9 @@ func _park(seg: GauntletSegment, row: Dictionary) -> VehicleBody:
 	var x: float = at_v[0]
 	var y: float = at_v[1]
 	var at: Vector2 = Vector2(seg.start_x + x, y)
-	var prop: ArenaStation.Prop = ArenaStation.Prop.new()
+	var prop: ArenaStation.Prop = (
+		CarFootprint.new() if LaunchArgs.on("--dent-n41") else ArenaStation.Prop.new()
+	)
 	prop.kind = "cover_low"
 	prop.at = at
 	prop.size = FOOT

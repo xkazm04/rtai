@@ -69,6 +69,8 @@ static func furniture(ci: CanvasItem, block: GauntletSegment) -> void:
 		var walk: Rect2 = Rect2(block.start_x, edge, block.length_m, width)
 		GauntletPropArt.fixture(ci, art, Vector2(block.start_x + x, y), size, walk)
 	for p: ArenaStation.Prop in block.station.props:
+		if p is GauntletCars.CarFootprint:
+			continue
 		var r: Rect2 = Rect2(p.at - p.size * 0.5, p.size)
 		if p.kind == "wall_high":
 			if p.size.x < block.length_m:

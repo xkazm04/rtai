@@ -80,3 +80,19 @@ func test_a_parked_car_is_a_cover_prop() -> void:
 			if s.stage.walls.kinds[i] == "cover_low" and s.stage.walls.boxes[i].has_point(b.pos):
 				inside = true
 		assert_true(inside, "car %d stands in a cover_low box" % b.id)
+
+
+func test_dent_car_boxes_are_solid_without_being_printed_as_furniture() -> void:
+	GauntletCars.mode = &"on"
+	LaunchArgs.parse(PackedStringArray(["--dent-n41=on", "--n40=on"]))
+	var s: GauntletSession = _open()
+	LaunchArgs.parse()
+	var marked: int = 0
+	for seg: GauntletSegment in s.street.window:
+		for prop: ArenaStation.Prop in seg.station.props:
+			if prop is GauntletCars.CarFootprint:
+				marked += 1
+				assert_eq(prop.kind, "cover_low")
+				assert_eq(prop.size, GauntletCars.FOOT)
+	assert_gt(marked, 0)
+	assert_eq(marked, s.cars.parked.size())
