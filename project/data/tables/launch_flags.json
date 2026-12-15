@@ -1040,6 +1040,24 @@
       "sim": false,
       "status": "live"
     },
+    "dent_n41": {
+      "added": "2026-12-15",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-15 DECISION n41 dent",
+      "default": "off",
+      "flag": "--dent-n41",
+      "kind": "experiment",
+      "lane": "n41-dent",
+      "note": "Dent buckles into the bracketed car. His throw loads its springs and leaves tyre scars, dust and a loose hubcap in the empty bay. View only, requires the n40 drop.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "dent_tether": {
       "added": "2026-12-01",
       "area": "03",

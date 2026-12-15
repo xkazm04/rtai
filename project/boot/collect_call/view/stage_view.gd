@@ -27,6 +27,7 @@ const SLAB_M: Dictionary[String, float] = {"payphone": 0.5}
 var stage: CollectCallStage
 ## The invented arena's floors and labels (off on the city, whose ground is the world).
 var zones: bool = true
+var _dent_cab: bool = LaunchArgs.on(DentCabView.FLAG)
 var _cards: VehicleStageCards = null  # n8: the cars stand as cards under a tilt
 
 
@@ -40,7 +41,14 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	queue_redraw()
-	_cards = VehicleStageCards.ensure(_cards, self, stage)
+	_cards = VehicleStageCards.ensure(_cards, self, stage, _body_at if _dent_cab else Callable())
+
+
+## Both the flat plate and standing card spring off the same ground shadow.
+func _body_at(car: VehicleBody) -> Vector2:
+	if _dent_cab and car.soul_hijacked and stage.pilot != null and stage.pilot.ghosts != null:
+		return DentCabView.body_at(car, stage.pilot.ghosts.deploy.dump.fling, stage.tick)
+	return car.pos
 
 
 func _draw() -> void:
@@ -188,20 +196,6 @@ func _crates() -> void:
 	Ink.label(self, at + Vector2(0.0, -2.1), stage.layout.crates_label, 22, Ink.INK)
 
 
-## The stencil: a little robot head with a lightning bolt through it.
-func _bolt_robot(c: Vector2) -> void:
-	Ink.box(self, c, Vector2(0.45, 0.4), Ink.CREAM)
-	draw_circle(Ink.px(c + Vector2(-0.1, -0.05)), 2.5, Ink.INK)
-	draw_circle(Ink.px(c + Vector2(0.1, -0.05)), 2.5, Ink.INK)
-	var bolt: Array[Vector2] = []
-	for v: Vector2 in [
-		Vector2(-0.3, -0.35), Vector2(0.05, 0.0), Vector2(-0.05, 0.05), Vector2(0.3, 0.4)
-	]:
-		bolt.append(Ink.px(c + v))
-	draw_polyline(PackedVector2Array(bolt), CurrentLook.BOLT, CurrentLook.BOLT_PX, true)
-	Ink.label(self, c + Vector2(-0.95, 0.0), "TUCK-IN", 11, Ink.INK)
-
-
 ## One car: its shadow offset down-right, then its body cell, both turned to its heading.
 func _car(b: VehicleBody) -> void:
 	var size: Vector2 = Vector2(VehicleView.CAR_L, VehicleView.CAR_W) / SimConst.PX_PER_M
@@ -215,5 +209,5 @@ func _car(b: VehicleBody) -> void:
 	draw_texture_rect_region(tex, r, cell, VehicleView.SHADOW)
 	if VehicleStageCards.standing(_cards) or DentCarTop.covers(self, stage, b):
 		return
-	draw_set_transform(Ink.px(b.pos), b.head.angle())
+	draw_set_transform(Ink.px(_body_at(b)), b.head.angle())
 	draw_texture_rect_region(tex, r, cell)
