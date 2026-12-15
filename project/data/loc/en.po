@@ -1008,3 +1008,69 @@ msgstr "Hit taken"
 
 msgid "OVERCLOCK__DEATH"
 msgstr "Rivet down"
+
+msgid "METER__FARE"
+msgstr "ONE MORE BLOCK"
+
+msgid "METER__LOOSE"
+msgstr "LOOSE METER"
+
+msgid "METER__TIME"
+msgstr "{s} s"
+
+msgid "METER__PHONE"
+msgstr "Payphone {n}   /   {m} m"
+
+msgid "METER__CAB"
+msgstr "Taxi   /   {m} m"
+
+msgid "METER__BANK"
+msgstr "Stay at the phone to bank the fare"
+
+msgid "METER__SALVAGE"
+msgstr "Cab wrecked! Carry the meter to the phone"
+
+msgid "METER__WALK"
+msgstr "Walk to the phone and stay there to cash out"
+
+msgid "METER__RETURN"
+msgstr "Get back in your taxi  [car]"
+
+msgid "METER__LAST"
+msgstr "Last stop!  [car]  Get out and walk to the phone"
+
+msgid "METER__CHOICE"
+msgstr "[car]  Get out to bank   /   Keep driving for {pts}"
+
+msgid "METER__COMMIT"
+msgstr "Fare at risk! Drive to the last phone for {pts}"
+
+msgid "METER__DRIVE"
+msgstr "[move] Drive west for {pts}   /   [car] Get out at the phone"
+
+msgid "METER__FORWARD"
+msgstr "[move_up] Drive   /   [move_down] Brake   /   [car] Get out for {pts}"
+
+msgid "METER__LOST"
+msgstr "TIME UP"
+
+msgid "METER__PAID"
+msgstr "FARE BANKED"
+
+msgid "METER__SAVED"
+msgstr "METER SALVAGED"
+
+msgid "METER__DOWN"
+msgstr "RIVET DOWN"
+
+msgid "METER__SWAP"
+msgstr "TAXI ABANDONED"
+
+msgid "METER__POINTS"
+msgstr "POINTS BANKED"
+
+msgid "METER__SPLIT"
+msgstr "Drive {drive}s    /    Choice {choice}s    /    Foot {walk}s"
+
+msgid "METER__AGAIN"
+msgstr "[ui_accept]   Run it again"
