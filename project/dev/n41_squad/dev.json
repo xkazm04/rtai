@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "04",
+  "purpose": "n41 squad: paired footage of the same two patrol officers when a parked car is kept, taken by Dent or wrecked.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}

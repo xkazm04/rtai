@@ -38,6 +38,8 @@ static func attach(world: World, p_stage: ArenaStage, p_street: GauntletStreet) 
 	cars.service = svc
 	world.add_system(svc)
 	p_stage.vehicles = svc
+	if SquadCarBreak.enabled():
+		p_stage.arena.set_meta(SquadCarBoxes.STREET, svc)
 	@warning_ignore("return_value_discarded")
 	ArenaCarCombat.attach(world, p_stage.arena, svc)
 	var g: GauntletCars = GauntletCars.new()

@@ -5,6 +5,7 @@ extends GutTest
 ## unchanged).
 
 var _actions_before: Array[StringName] = []
+var _sessions: Array[GauntletSession] = []
 
 
 func before_all() -> void:
@@ -19,14 +20,19 @@ func after_all() -> void:
 
 
 func after_each() -> void:
+	for s: GauntletSession in _sessions:
+		s.close()
+	_sessions.clear()
 	GauntletCars.mode = &""
 
 
 func _open() -> GauntletSession:
 	var bus: EventBus = autofree(EventBus.new())
 	var data: DataStore = autofree(DataStore.new())
-	var s: GauntletSession = GauntletSession.open_street(bus, data, GauntletRun.new())
-	autofree(s.world)
+	var run: GauntletRun = GauntletRun.new()
+	run.seed = 3  # loading_bay starts with two cars, even without the n40 extra rows
+	var s: GauntletSession = GauntletSession.open_street(bus, data, run)
+	_sessions.append(s)
 	return s
 
 
@@ -71,9 +77,30 @@ func test_leaving_segments_drop_their_cars_and_no_rng_is_drawn() -> void:
 	assert_eq(ids, plain_ids, "the same street with and without cars")
 
 
+func test_squad_releases_real_wreck_but_keeps_other_parked_cars() -> void:
+	LaunchArgs.parse(["--n40=on", "--squad-n41=on"])
+	var s: GauntletSession = _open()
+	LaunchArgs.parse()
+	var arena: CombatArena = s.stage.arena
+	var boxes: SquadCarBoxes = SquadCarBoxes.new()
+	boxes.read(arena, true)
+	var before: int = s.stage.vehicles.cars.size()
+	assert_gt(before, 1)
+	assert_eq(boxes.boxes.size(), before)
+	var car: VehicleBody = s.stage.vehicles.cars[0]
+	var box: Rect2 = SquadCarBoxes.of(car.pos, car.head)
+	assert_true(boxes.boxes.has(box))
+	car.state = VehicleBody.State.WRECK
+	boxes.read(arena, true)
+	assert_false(boxes.boxes.has(box))
+	assert_true(arena.walls.boxes.has(box))
+	assert_eq(boxes.boxes.size(), before - 1)
+
+
 func test_a_parked_car_is_a_cover_prop() -> void:
 	GauntletCars.mode = &"on"
 	var s: GauntletSession = _open()
+	assert_gt(s.stage.vehicles.cars.size(), 0)
 	for b: VehicleBody in s.stage.vehicles.cars:
 		var inside: bool = false
 		for i: int in s.stage.walls.boxes.size():

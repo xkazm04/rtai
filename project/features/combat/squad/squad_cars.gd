@@ -33,6 +33,7 @@ var took: int = 0
 var turned: int = 0
 var over_rounds: int = 0
 var stand_ticks: int = 0
+var scatter: SquadCarBreak = SquadCarBreak.new() if SquadCarBreak.enabled() else null
 var _where: SquadCarBoxes = SquadCarBoxes.new()
 
 
@@ -41,13 +42,19 @@ static func is_car(box: Rect2) -> bool:
 
 
 func note(arena: CombatArena, pit: EnemyPit) -> void:
-	_where.read(arena)
+	_where.read(arena, scatter != null)
 	boxes = _where.boxes
 	var alive: Dictionary[int, bool] = {}
 	for e: EnemyAgent in pit.agents:
 		if e.alive():
 			alive[e.id] = true
+	if scatter != null:
+		scatter.prune(alive, pit.tick)
 	for id: int in held.keys():
+		if scatter != null and alive.has(id) and not boxes.has(car_of[id]):
+			var squad: ArenaSquad = arena.squad_ai
+			if squad != null and squad.minds.has(id):
+				scatter.gone(squad.minds[id], held[id], car_of[id], pit)
 		if not alive.has(id) or not boxes.has(car_of[id]):
 			release(id)
 
@@ -55,6 +62,8 @@ func note(arena: CombatArena, pit: EnemyPit) -> void:
 func release(id: int) -> void:
 	@warning_ignore("return_value_discarded")
 	held.erase(id)
+	if scatter != null:
+		scatter.up(id)
 	@warning_ignore("return_value_discarded")
 	lost.erase(id)
 	@warning_ignore("return_value_discarded")
@@ -64,13 +73,14 @@ func release(id: int) -> void:
 ## The velocity of a member at or on its way to a car (INF: no car for it, its brain decides).
 func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
+	if scatter != null and scatter.exits.has(e.id):
+		return scatter.order(mind, pit, map)
 	if boxes.is_empty() or e.melee() or mind.sig != null or e.arch.cover_bias <= 0.0:
 		return Vector2.INF
 	if held.has(e.id):
 		return _keep(mind, pit, map)
-	if (pit.tick + e.id) % LOOK_TICKS != 0 or held.size() >= MAX_HELD:
-		return Vector2.INF
-	if pit.rivet_vel.length() > SLOW_MPS:  # a Rivet on the run: no sprint to a car he passes
+	var full: bool = held.size() >= MAX_HELD
+	if full or (pit.tick + e.id) % LOOK_TICKS != 0 or pit.rivet_vel.length() > SLOW_MPS:
 		return Vector2.INF
 	for box: Rect2 in boxes:
 		var at: Vector2 = _spot_at(box, e, pit, GO_M, true)
@@ -125,8 +135,12 @@ func _go(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		mind.motion = EnemyAgent.State.ENGAGE
 		e.state = EnemyAgent.State.ENGAGE
 		stand_ticks += 1
+		if scatter != null:
+			scatter.stand(e.id, pit.tick)
 		e.facing = e.pos.direction_to(pit.rivet_pos)
 		return Vector2.ZERO
+	if scatter != null:
+		scatter.up(e.id)
 	if not map.clear_line(e.pos, at):
 		return mind.walk_to(at, map)
 	return EnemyMotor.arrive(e, at, e.arch.speed_mps, 0.03)
