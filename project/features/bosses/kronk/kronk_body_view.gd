@@ -1,29 +1,20 @@
 class_name KronkBodyView
 extends BossView
-## Kronk in the arena (found by BossView.make at this path), built big: his own legs and trunk
-## (or the war machine's walk sheet, rusted) under a drawn crane boom with the magnet disc, a
-## claw arm, the scrap halo, the scrap heaps and the hooded cultists (KronkDraw). BossTellView
-## still draws every attack's zone. Render only (SIM-03): reads the fight each frame.
+## Render only. BossTellView draws the zones. KronkDraw paints the arms, heaps and halo.
 
 const SHEET: String = "res://features/characters/art/view/p55/war_machine_planted8_armed_walk.png"
 const CELL: int = 288
 const FRAMES: int = 8
 ## The sheet's columns: front, front three-quarter, side, back three-quarter, back.
 const COLS: int = 5
-## 2.0 since n37 (it was 2.4: 9.8 m of sprite on a body of 2 m radius, taller than the screen
-## has room for under the boss bar).
 const BODY_SCALE: float = 2.0
-## The body's ground point (between the feet) sits this far up from the cell's bottom edge (px
-## in the sheet): the rings and fans are centred there.
 const FEET_PX: float = 66.0
 ## The legs are the war machine's: tinted to the painted trunk's browns (its mean over the legs').
 const RUST: Color = Color(0.95, 0.78, 0.6)
 ## A footfall drops the trunk this far (px) and it comes back over DIP_TICKS.
 const DIP_PX: float = 10.0
 const DIP_TICKS: int = 12
-## The lurch's hop lifts the drawn body this far at its top (px).
 const HOP_PX: float = 50.0
-## The crouch before a lurch sinks the trunk this far (px).
 const CROUCH_PX: float = 22.0
 ## The trunk's lean in px per m/s: behind a start and ahead of a stop (LAG), into a steady walk
 ## (FWD), and how fast the lean follows (per tick).
@@ -42,6 +33,7 @@ var _air: Node2D = Node2D.new()
 var _paint: KronkDraw = KronkDraw.new()
 var _gait: KronkGait = KronkGait.new()
 var _steps: KronkSteps = KronkSteps.new()
+var _transfer: KronkTransfer
 var _trunk: KronkTrunk = KronkTrunk.new()
 var _vel: Vector2 = Vector2.ZERO
 var _tick: int = -1
@@ -55,6 +47,8 @@ func _ready() -> void:
 	if ResourceLoader.exists(SHEET):
 		_sheet = load(SHEET) as Texture2D
 	_trunk.load_art()
+	if LaunchArgs.on(KronkTransfer.FLAG) and not MotionPolicy.reduced():
+		_transfer = KronkTransfer.new()
 	_gait.scale_k = BODY_SCALE / KronkGait.SHEET_SCALE
 	_beats.steps = _steps
 	_beats.view = self
@@ -96,6 +90,11 @@ func _walk(ticks: int) -> void:
 		_gait.glide(fight.body.pos, fight.body.facing, column(fight.body.facing))
 	else:
 		_gait.step(fight.body.pos, fight.body.facing, column(fight.body.facing), ticks)
+	if _transfer != null:
+		var pose: StringName = KronkLegPose.of(fight, stance, _gait.vel.length())
+		if _hop > 0.0:
+			pose = &"air"
+		_transfer.step(pose, fight.body.pos, fight.body.facing, _gait.frame(), ticks)
 	_vel = _vel.lerp(_gait.vel, 1.0 - pow(1.0 - LEAN_FOLLOW, float(ticks)))
 	for at: Vector2 in _gait.falls:
 		_beats.footfall(fight, at)
@@ -133,6 +132,9 @@ func _draw() -> void:
 		_trunk.lean_px = lean_px() + Vector2(carry.x, carry.y)
 		_trunk.dip_px = dip_px() + carry.z
 		_trunk.leg_pose = KronkLegPose.sheet(KronkLegPose.of(fight, stance, _gait.vel.length()))
+		if _transfer != null:
+			src.position.y = _transfer.frame(_gait.frame()) * CELL
+			_transfer.apply(_trunk, fight.body.pos, BODY_SCALE)
 		_trunk.draw(self, _sheet, src, Rect2(top_left, size))
 	_paint.cultists(self, standing_adds(), fight.body.pos.y, false)
 
@@ -150,13 +152,11 @@ func carriage() -> Vector3:
 	return KronkCarriage.of(fight, from) + KronkCarriage.recoil(fight, stance)
 
 
-## The trunk's lean (px): it hangs back as he starts, carries on as he stops, tips into a walk.
 func lean_px() -> Vector2:
 	var lean: Vector2 = (_gait.vel - _vel) * -LEAN_LAG + _vel * LEAN_FWD
 	return lean.limit_length(LEAN_MAX)
 
 
-## The trunk drops onto the legs at a footfall and comes back up.
 func dip_px() -> float:
 	var last: Vector2 = _steps.last()
 	var age: float = float(fight.now()) - last.x
@@ -169,7 +169,6 @@ func dip_px() -> float:
 	return dip
 
 
-## The sheet column for a facing: 0 toward the camera (down the screen) .. 4 away from it.
 static func column(facing: Vector2) -> int:
 	var up: float = -facing.y  # 1 = away from the camera
 	return clampi(roundi((up + 1.0) * 0.5 * float(COLS - 1)), 0, COLS - 1)

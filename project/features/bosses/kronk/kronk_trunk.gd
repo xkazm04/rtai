@@ -76,6 +76,7 @@ var pose: StringName = &""
 ## His own legs (with his own trunk only): drawn in place of the sheet's, in their own colours.
 var legs: Texture2D = null
 ## n40: a pose strip of his own legs (KronkLegPose.draw, whole and unsheared); null = the walk.
+var transfer: KronkTransfer
 var leg_pose: Texture2D = null
 
 
