@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "03",
+  "purpose": "Compare the King's painted throne-car with an orthographic mesh in the dev arena.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "test C:/Users/kazda/kiro/gtai/build/night-wt/n41-throne/project/tests/unit/test_throne_model.gd"
+  ]
+}

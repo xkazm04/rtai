@@ -1,0 +1,78 @@
+class_name ThroneStage
+extends SubViewport
+## Draw just the coach into a square of transparent film. XZ are the game's XY, Y is up.
+## One metre at the camera must still be one metre after the game's tilted canvas transform.
+
+const SPAN_M: float = 10.0
+const RES: int = 640
+const RADIUS: float = KingCarStack.TYRE_M.x
+## The parent cast canvas measures ground at 48 px/m. ViewMode lifts heights at 32 px/m.
+const ELEVATION: Vector3 = Vector3(1, SimConst.PX_PER_M / Ink.PX_PER_M, 1)
+
+var _camera: Camera3D = Camera3D.new()
+var _body: MeshInstance3D = MeshInstance3D.new()
+var _wheels: Array[MeshInstance3D] = []
+var _previous: Vector2 = Vector2.INF
+var _roll: float = 0.0
+
+
+func _ready() -> void:
+	size = Vector2i(RES, RES)
+	own_world_3d = true
+	transparent_bg = true
+	msaa_3d = Viewport.MSAA_2X
+	render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.size = SPAN_M
+	add_child(_camera)
+	_camera.current = true
+	var paintwork: ShaderMaterial = ThroneModel.finish()
+	_body.mesh = ThroneModel.coach()
+	_body.material_override = paintwork
+	add_child(_body)
+	var wheel: ArrayMesh = ThroneModel.wheel()
+	for i: int in 4:
+		var rim: MeshInstance3D = MeshInstance3D.new()
+		rim.mesh = wheel
+		rim.material_override = paintwork
+		_wheels.append(rim)
+		add_child(rim)
+
+
+## The same height-proportional shift as the painted stack. Keep the hub axle out of it.
+static func suspension(heading: float, shift_px: Vector2) -> Basis:
+	var frame: Basis = Basis(Vector3.UP, -heading)
+	var travel: Vector2 = shift_px / (Ink.PX_PER_M * KingCarStack.ROOF_M)
+	frame.y = Vector3(travel.x, 1.0, travel.y)
+	return frame.scaled(ELEVATION)
+
+
+static func film_size(view: ViewMode) -> Vector2:
+	return view.ground_of(Vector2.ONE * SPAN_M * Ink.PX_PER_M)
+
+
+static func camera_pose(view: ViewMode) -> Transform3D:
+	var pitch: float = deg_to_rad(view.pitch_deg)
+	return Transform3D(Basis(Vector3.RIGHT, -pitch), Vector3(0, sin(pitch), cos(pitch)) * SPAN_M)
+
+
+func paint(ci: KingBodyView, at: Vector2, heading: float) -> void:
+	var view: ViewMode = ViewMode.shared()
+	_camera.transform = camera_pose(view)
+	_body.basis = suspension(heading, KingCarWalls.sway)
+	var riding: bool = KingBeats.riding(ci.fight)
+	var pos: Vector2 = ci.fight.body.pos
+	if riding and _previous != Vector2.INF:
+		_roll -= (pos - _previous).dot(Vector2.from_angle(heading)) / RADIUS
+	_previous = pos if riding else Vector2.INF
+	for i: int in 4:
+		_wheels[i].transform = axle(i, heading, _roll)
+	var span: Vector2 = film_size(view)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	ci.draw_texture_rect(get_texture(), Rect2(at - span * 0.5, span), false)
+
+
+static func axle(i: int, heading: float, roll: float) -> Transform3D:
+	var centre: Vector2 = KingCarSway.wheel(Vector2.ZERO, Vector2.from_angle(heading), i)
+	var turn: Basis = Basis(Vector3.UP, -heading) * Basis(Vector3.BACK, roll)
+	return Transform3D(turn, Vector3(centre.x, RADIUS, centre.y)).scaled(ELEVATION)
