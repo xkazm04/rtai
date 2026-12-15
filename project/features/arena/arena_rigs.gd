@@ -1,9 +1,8 @@
 class_name ArenaRigs
 extends RigHost
-## Dev flag --rigs: the arena's fighters drawn on the cast rigs (CharacterRigs, d5-cast) instead of
-## quest 1's stills and guard sprites (CastView is hidden). Rivet uses the RIVET rig. Squad
-## humans use the cop variants, and ArenaRobotRigs draws the machines. The render feed reads
-## positions in world pixels at SimConst.PX_PER_M without changing the sim or drawing RNG.
+## --rigs replaces quest 1's CastView with CharacterRigs. Rivet uses the RIVET rig, squad
+## humans use cop variants, and ArenaRobotRigs draws machines. The render feed reads world
+## pixels at SimConst.PX_PER_M without changing the simulation or drawing RNG.
 
 const DOWN_FLAGS: int = RigFeed.Flag.DEAD | RigFeed.Flag.DOWN
 ## The rig focus sits ahead of Rivet; wave members beyond its full rigs use arena wave cards.
@@ -77,6 +76,7 @@ func attach(p_stage: CollectCallStage, view: CollectCallView, ctx: WorldContext)
 	_add_robots(layer, p_stage.arena, view.blood)
 	wave_cards = ArenaWaveCards.attach(rigs, p_stage.arena.hostiles)
 	SquadOverlay.attach(rigs, arena_stage, self)
+	SquadCarPose.attach(self)
 	for t: ArenaTargets.Target in arena_stage.targets.targets:
 		var look: Vector2i = ReactLineBot.look_of(t.spawn.id)
 		if look.x >= 0:

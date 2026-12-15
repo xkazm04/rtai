@@ -3990,6 +3990,24 @@
         "on"
       ]
     },
+    "squad_n41": {
+      "added": "2026-12-15",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-15 DECISION n41 squad",
+      "default": "off",
+      "flag": "--squad-n41",
+      "kind": "experiment",
+      "lane": "n41-squad",
+      "note": "n41 squad: officers brace at a parked car and break apart when it is taken or wrecked. Uses n40 squad orders and respects an explicit --squad-n40=off.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "squad_overlay": {
       "added": "2026-12-01",
       "area": "04",

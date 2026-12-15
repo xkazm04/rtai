@@ -6,6 +6,8 @@ extends RefCounted
 ## then every car of it that stands still with nobody seated is a box as well, read each tick.
 
 const META: StringName = &"n40_squad_cars"
+## A wreck can stay physically solid. The squad still abandons that post.
+const STREET: StringName = &"n41_parked_cars"
 const STILL_MPS: float = 0.3
 
 var boxes: Array[Rect2] = []
@@ -27,8 +29,21 @@ static func of(at: Vector2, head: Vector2) -> Rect2:
 	return Rect2(at - size * 0.5, size)
 
 
-func read(arena: CombatArena) -> void:
+func read(arena: CombatArena, check_live: bool = false) -> void:
+	if check_live:
+		_walls = null  # a replacement row need not change the box count
+		_static = []
 	_read_walls(arena.walls)
+	if check_live and arena.has_meta(STREET):
+		var parked: VehicleService = arena.get_meta(STREET)
+		boxes = []
+		for car: VehicleBody in parked.cars:
+			if car.state == VehicleBody.State.WRECK or car.soul_hijacked or car.seated:
+				continue
+			var box: Rect2 = of(car.pos, car.head)
+			if _static.has(box):
+				boxes.append(box)
+		return
 	var held: Variant = arena.get_meta(META) if arena.has_meta(META) else null
 	var svc: VehicleService = held if held is VehicleService else null
 	if svc == null:
@@ -36,6 +51,8 @@ func read(arena: CombatArena) -> void:
 		return
 	boxes = _static.duplicate()
 	for car: VehicleBody in svc.cars:
+		if check_live and (car.state == VehicleBody.State.WRECK or car.soul_hijacked):
+			continue
 		if not car.seated and car.vel.length() <= STILL_MPS:
 			boxes.append(of(car.pos, car.head))
 
