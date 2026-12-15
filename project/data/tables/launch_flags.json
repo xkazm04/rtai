@@ -2880,6 +2880,24 @@
       "sim": false,
       "status": "live"
     },
+    "printworks_n41": {
+      "added": "2026-12-15",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-15 DECISION n41 printworks",
+      "default": "off",
+      "flag": "--printworks-n41",
+      "kind": "experiment",
+      "lane": "n41-printworks",
+      "note": "Draw the moving newspaper press in the gauntlet loading bay. Its windows cast a moving shadow and a broken reflection in the rain. Render only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "prologue_splits": {
       "added": "2026-12-01",
       "area": "01",
