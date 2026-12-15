@@ -1,0 +1,89 @@
+{
+  "$id": "gtai.meter/1",
+  "additionalProperties": false,
+  "properties": {
+    "bank_ticks": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "deadline_ticks": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "drop_m": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "first": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "first_points": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "gate_m": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "id": {
+      "const": "westbound"
+    },
+    "origin": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "salvage_ticks": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "gtai.meter/1"
+    },
+    "second": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "second_points": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "traffic": {
+      "minimum": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "bank_ticks",
+    "deadline_ticks",
+    "doc",
+    "drop_m",
+    "first",
+    "first_points",
+    "gate_m",
+    "id",
+    "origin",
+    "salvage_ticks",
+    "schema",
+    "second",
+    "second_points",
+    "traffic"
+  ],
+  "type": "object"
+}

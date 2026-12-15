@@ -2492,6 +2492,42 @@
       "sim": false,
       "status": "live"
     },
+    "meter_n41": {
+      "added": "2026-12-15",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-15 DECISION n41 meter",
+      "default": "off",
+      "flag": "--meter-n41",
+      "kind": "experiment",
+      "lane": "n41-meter",
+      "note": "The standalone dev/meter scene starts the two-stop taxi challenge in free roam. Off leaves normal free roam in that scene.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "meter_take": {
+      "added": "2026-12-15",
+      "area": "07",
+      "decision": "2026-12-15 DECISION n41 meter",
+      "flag": "--meter-take",
+      "kind": "dev",
+      "lane": "n41-meter",
+      "note": "Scripted input in dev/meter. Salvage and loss stage a damaged cab and a parked van.",
+      "retire": "keep: dev",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "bank",
+        "double",
+        "salvage",
+        "loss"
+      ]
+    },
     "n39": {
       "added": "2026-12-12",
       "area": "tools",
