@@ -28,7 +28,7 @@ func trace(ghost: GhostDeploy, from: Vector2, first: Fighter, turn: bool) -> voi
 
 
 func _can_turn(ghost: GhostDeploy, first: Fighter, dir: Vector2) -> bool:
-	var stage: CollectCallStage = ghost.dump.stage_now
+	var stage := ghost.dump.stage_now
 	var chain: KerfChain = ghost.dump.kerf.chain
 	var offset: Vector2 = chain.relay.at - first.pos
 	return (
@@ -45,7 +45,7 @@ func _file(ghost: GhostDeploy, first: Fighter, start: Vector2, dir: Vector2, rea
 	var head: int = targets.size()
 	if head >= tuning.chain_cuts:
 		return
-	var stage: CollectCallStage = ghost.dump.stage_now
+	var stage := ghost.dump.stage_now
 	for foe: Fighter in stage.arena.hostiles:
 		var offset: Vector2 = foe.pos - start
 		var ahead: float = offset.dot(dir)
