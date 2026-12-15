@@ -56,6 +56,7 @@ func test_press_runs_on_stage_ticks_without_repainting_the_floor() -> void:
 	floor_blocks.sync(host, [block], stage)
 	await wait_process_frames(2)
 	var quad: Node2D = host.get_child(0).get_child(0).get_child(0) as Node2D
+	assert_eq(quad.position, Ink.px(GauntletPrintworks.origin(block)))
 	var mat: ShaderMaterial = quad.material as ShaderMaterial
 	stage.tick = GauntletPrintworks.CYCLE + (GauntletPrintworks.CYCLE >> 1)
 	await wait_process_frames(2)
