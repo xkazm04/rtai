@@ -16,10 +16,20 @@ const KICK_M: float = 1.6
 
 ## The deploy view this draws under (its stage is the one drawn).
 var host: GhostDeployView
+var _bay: DentBayView
+
+
+func _ready() -> void:
+	if LaunchArgs.on(DentCabView.FLAG):
+		_bay = DentBayView.new()
+		add_child(_bay)
 
 
 func _process(_delta: float) -> void:
-	visible = host.stage.pilot.ghosts.deploy.dump.fling.car != null
+	var fling: DentCarFling = host.stage.pilot.ghosts.deploy.dump.fling
+	if _bay != null:
+		_bay.follow(fling, host.stage.tick, host.reduced_motion)
+	visible = fling.car != null or (_bay != null and _bay.visible)
 	if visible:
 		queue_redraw()
 
@@ -45,6 +55,8 @@ func _draw() -> void:
 		var b: Vector2 = a - dir * reach * len_k * ppm
 		draw_line(a, b, Color(INK, 0.7), 5.0, true)
 		draw_line(a, b, Color(TEAL, 0.85), 2.0, true)
+	if _bay != null:
+		return  # the two wheel puffs replace the dust rings
 	var kick: float = 1.0 - k
 	if kick > 0.0:
 		var r: float = KICK_M * (0.5 + k) * ppm
