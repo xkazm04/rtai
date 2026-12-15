@@ -6,7 +6,7 @@
         "project/dev/armedrun_n35": 184,
         "project/dev/audio": 367,
         "project/dev/bake_city.gd": 32,
-        "project/dev/bench": 2351,
+        "project/dev/bench": 2353,
         "project/dev/boss_attention": 205,
         "project/dev/boss_poses": 245,
         "project/dev/bosses": 94,
@@ -37,6 +37,7 @@
         "project/dev/human_react": 412,
         "project/dev/melee_n31": 1878,
         "project/dev/melee_n32": 303,
+        "project/dev/meter": 397,
         "project/dev/moves": 1046,
         "project/dev/n37_king": 171,
         "project/dev/n37_torque": 170,
@@ -45,12 +46,14 @@
         "project/dev/n39_ghosts": 286,
         "project/dev/n39_impact": 208,
         "project/dev/n39_squad": 822,
-        "project/dev/n39_vehicles": 1659,
+        "project/dev/n39_vehicles": 1678,
         "project/dev/n40_foes": 65,
         "project/dev/n40_gfx": 73,
         "project/dev/n40_impact": 67,
         "project/dev/n40_roam": 248,
         "project/dev/n40_squad": 43,
+        "project/dev/n41_squad": 146,
+        "project/dev/n41_street": 90,
         "project/dev/noir": 1216,
         "project/dev/perf": 191,
         "project/dev/play_watch": 279,
@@ -61,7 +64,7 @@
         "project/dev/range": 1072,
         "project/dev/recoil_n34": 249,
         "project/dev/rivet_arsenal": 1183,
-        "project/dev/rivet_motion": 2898,
+        "project/dev/rivet_motion": 2946,
         "project/dev/routes_n36": 72,
         "project/dev/save_crash_loop.gd": 14,
         "project/dev/save_crash_writer.gd": 18,
@@ -71,13 +74,15 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7273,
         "project/dev/sim": 2884,
+        "project/dev/soul_relay": 157,
         "project/dev/survival": 332,
         "project/dev/test_menu": 826,
         "project/dev/test_player": 238,
+        "project/dev/throne_study": 323,
         "project/dev/view": 725,
         "project/dev/weapon_art": 506
       },
-      "total": 65572
+      "total": 66754
     },
     "direct_cmdline_reads": {
       "files": {
@@ -257,7 +262,7 @@
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
         "project/features/fx/combat_blood.gd": 297,
         "project/features/gauntlet/gauntlet_waves.gd": 281,
-        "project/features/player/rivet_held_view.gd": 282
+        "project/features/player/rivet_held_view.gd": 283
       },
       "total": 17
     },
@@ -270,7 +275,7 @@
         "project/boot/collect_call/view/cast_view.gd": 230,
         "project/boot/collect_call/view/collect_call_view.gd": 239,
         "project/boot/collect_call/view/fx_view.gd": 277,
-        "project/boot/collect_call/view/stage_view.gd": 219,
+        "project/boot/collect_call/view/stage_view.gd": 213,
         "project/boot/prologue/prologue_command_view.gd": 287,
         "project/boot/prologue/prologue_game.gd": 202,
         "project/boot/quest1_game.gd": 282,
@@ -311,7 +316,7 @@
         "project/features/bosses/boss_hook.gd": 299,
         "project/features/bosses/brain/boss_brain.gd": 204,
         "project/features/bosses/defence/boss_defence.gd": 213,
-        "project/features/bosses/king/king_body_view.gd": 235,
+        "project/features/bosses/king/king_body_view.gd": 233,
         "project/features/bosses/servo/servo_draw.gd": 220,
         "project/features/bosses/servo/servo_moves.gd": 238,
         "project/features/bosses/servo/servo_rig.gd": 253,
@@ -353,7 +358,7 @@
         "project/features/player/melee_smear_view.gd": 228,
         "project/features/player/melee_table.gd": 217,
         "project/features/player/player_melee.gd": 221,
-        "project/features/player/rivet_held_view.gd": 282,
+        "project/features/player/rivet_held_view.gd": 283,
         "project/features/player/rivet_swipe_view.gd": 214,
         "project/features/player/rivet_wheel.gd": 203,
         "project/features/quest/quest_objective.gd": 206,
@@ -362,7 +367,8 @@
         "project/features/souls/ghost_deploy_body.gd": 208,
         "project/features/souls/ghost_forms.gd": 219,
         "project/features/souls/kerf_stage.gd": 208,
-        "project/features/vehicles/vehicle_pursuit_drive.gd": 203,
+        "project/features/vehicles/vehicle_pursuit.gd": 212,
+        "project/features/vehicles/vehicle_pursuit_drive.gd": 208,
         "project/tests/scenarios/scenario_arena_squad.gd": 224,
         "project/tests/scenarios/scenario_vehicle_drive.gd": 213,
         "project/tests/unit/test_arena_squad.gd": 201,
@@ -385,7 +391,7 @@
         "project/tests/unit/test_spark_body.gd": 201,
         "project/tests/unit/test_weapon_art.gd": 213
       },
-      "total": 121
+      "total": 122
     },
     "lane_named_dev_dirs": {
       "files": {
@@ -420,12 +426,14 @@
         "project/dev/n40_impact": 1,
         "project/dev/n40_roam": 1,
         "project/dev/n40_squad": 1,
+        "project/dev/n41_squad": 1,
+        "project/dev/n41_street": 1,
         "project/dev/overlays": 1,
         "project/dev/recoil_n34": 1,
         "project/dev/routes_n36": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 35
+      "total": 37
     },
     "unused_class_names": {
       "files": {
