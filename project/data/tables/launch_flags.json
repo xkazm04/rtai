@@ -2492,6 +2492,24 @@
         "on"
       ]
     },
+    "n41": {
+      "added": "2026-12-15",
+      "area": "tools",
+      "before": "off",
+      "decision": "2026-12-15 DECISION night n41 umbrella",
+      "default": "off",
+      "flag": "--n41",
+      "kind": "experiment",
+      "lane": "n41",
+      "note": "Enable n41 gameplay experiments and the n40 night. Explicit lane and previous-night switches win. Standalone studies require their own scenes.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "new_foes": {
       "added": "2026-12-12",
       "area": "04",
