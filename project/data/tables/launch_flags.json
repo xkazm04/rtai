@@ -3048,6 +3048,24 @@
       "sim": false,
       "status": "live"
     },
+    "relay_n41": {
+      "added": "2026-12-15",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-15 DECISION n41 relay",
+      "default": "off",
+      "flag": "--relay-n41",
+      "kind": "experiment",
+      "lane": "n41-relay",
+      "note": "Aiming Kerf through Ohm's spent circuit can turn a single gauntlet chain. Requires the n39 soul rules and both cards.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "repair_delay": {
       "added": "2026-12-02",
       "area": "03",

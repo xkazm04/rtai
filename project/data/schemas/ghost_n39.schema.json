@@ -261,10 +261,16 @@
           "maximum": 3,
           "minimum": 0,
           "type": "number"
+        },
+        "relay_ticks": {
+          "maximum": 600,
+          "minimum": 1,
+          "type": "integer"
         }
       },
       "required": [
-        "half_m"
+        "half_m",
+        "relay_ticks"
       ],
       "type": "object"
     },

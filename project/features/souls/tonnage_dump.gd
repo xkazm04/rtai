@@ -64,6 +64,9 @@ func press(
 		ghost.refuse(id)
 		ghost.clear()
 		return
+	if id == KerfStage.GHOST and kerf.chain.relay.left > 0:
+		var from: Vector2 = stage.arena.rivet.pos
+		kerf.chain.relay.claim(from, kerf.aim_spot if c.aim != Vector2.ZERO else from)
 	ghost.activate(row, stage.tick)
 	dread.behold(ghost, row)
 	if id == DentStage.GHOST:

@@ -41,6 +41,7 @@ var answer_ohm_hold_ticks: int = 0
 var fuse_min_k: float = 1.0
 var fuse_max_k: float = 1.0
 var fuse_lane_ticks: int = 0
+var relay_ticks: int = 0
 var circuit_half_m: float = 0.0
 var pin_hold_ticks: int = 0
 var duel_hold_ticks: int = 0
@@ -110,6 +111,7 @@ static func _round2(t: DataTable, s: SoulsN39) -> void:
 	s.fuse_min_k = t.num(fuse, "min_k")
 	s.fuse_max_k = t.num(fuse, "max_k")
 	s.fuse_lane_ticks = t.integer(fuse, "lane_ticks")
+	s.relay_ticks = t.integer(t.object(t.raw, "ohm_circuit"), "relay_ticks")
 	s.circuit_half_m = t.num(t.object(t.raw, "ohm_circuit"), "half_m")
 	s.pin_hold_ticks = t.integer(t.object(t.raw, "tonnage_pin"), "hold_ticks")
 	s.duel_hold_ticks = t.integer(t.object(t.raw, "duel"), "hold_ticks")
