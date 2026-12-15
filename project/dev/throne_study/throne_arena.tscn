@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/throne_study/throne_arena.gd" id="1_car"]
+
+[node name="ThroneArena" type="Node"]
+script = ExtResource("1_car")
