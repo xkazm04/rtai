@@ -47,7 +47,8 @@
     "reach_m": 5
   },
   "ohm_circuit": {
-    "half_m": 0.9
+    "half_m": 0.9,
+    "relay_ticks": 228
   },
   "schema": "gtai.ghost_n39/1",
   "tonnage_pin": {

@@ -55,6 +55,7 @@ func run(ghost: GhostDeploy) -> int:
 	last_to = far_end(ghost.spot, arena.rivet.pos)
 	last_at = PackedVector2Array()
 	last_tick = dump.stage_now.tick
+	dump.kerf.chain.relay.discharge(ghost, last_from, last_to)
 	for foe: Fighter in on_line(ghost):
 		@warning_ignore("return_value_discarded")
 		last_at.append(foe.pos)

@@ -8,6 +8,10 @@ extends RefCounted
 
 var enabled: bool = SoulsN39.on()
 var tuning: SoulsN39 = SoulsN39.shipped()
+var relay: OhmRelay = OhmRelay.new()
+var route: KerfRoute = KerfRoute.new()
+## View only. The first path segment split in two at the corner.
+var bent_index: int = -1
 ## The victims still to cut, nearest first.
 var queue: Array[Fighter] = []
 var ticks_left: int = -1
@@ -20,6 +24,8 @@ var cut_ticks: PackedInt32Array = PackedInt32Array()
 
 
 func reset() -> void:
+	relay.release()
+	bent_index = -1
 	queue.clear()
 	ticks_left = -1
 	line = Vector2.ZERO
@@ -39,39 +45,27 @@ func cut_at(tick: int) -> bool:
 ## The bodies a cut through `first` carries on to, nearest first (read-only: the preview, the
 ## bot and the cut tick share it). `from` is Kerf's wind-up spot.
 func plan(ghost: GhostDeploy, from: Vector2, first: Fighter) -> Array[Fighter]:
-	var found: Array[Fighter] = []
-	if not enabled or first == null or from == first.pos or tuning.chain_cuts <= 0:
-		return found
-	var dir: Vector2 = from.direction_to(first.pos)
-	var along: Dictionary[int, float] = {}
-	for foe: Fighter in ghost.dump.stage_now.arena.hostiles:
-		var ahead: float = (foe.pos - first.pos).dot(dir)
-		if foe == first or ahead <= 0.0 or ahead > tuning.chain_reach_m:
-			continue
-		if not _takes(ghost, first.pos, dir, foe):
-			continue
-		along[foe.id] = ahead
-		var at: int = found.size()
-		while at > 0 and along[found[at - 1].id] > ahead:
-			at -= 1
-		@warning_ignore("return_value_discarded")
-		found.insert(at, foe)
-	if found.size() > tuning.chain_cuts:
-		@warning_ignore("return_value_discarded")
-		found.resize(tuning.chain_cuts)
-	return found
+	var preview: KerfRoute = KerfRoute.new()
+	preview.trace(ghost, from, first, relay.reserved)
+	return preview.targets
 
 
 ## The drop's first cut just landed (TonnageDump._land): queue the file behind the victim.
 func begin(ghost: GhostDeploy) -> void:
 	var lock: KerfDrop = ghost.dump.kerf
 	var cut: bool = lock.armed and lock.target != null and (lock.broke == &"" or lock.relocked)
-	if not enabled or ghost.form != KerfStage.GHOST or not cut:
+	if not enabled or ghost.form != KerfStage.GHOST:
+		return
+	if not cut:
+		relay.release()
 		return
 	var first: Fighter = lock.target
 	path = PackedVector2Array([ghost.origin, first.pos])
 	cut_ticks = PackedInt32Array([ghost.dump.stage_now.tick])
-	queue = plan(ghost, ghost.origin, first)
+	route = KerfRoute.new()
+	route.trace(ghost, ghost.origin, first, relay.reserved)
+	relay.release()
+	queue = route.targets
 	if queue.is_empty():
 		return
 	line = ghost.origin.direction_to(first.pos)
@@ -81,6 +75,7 @@ func begin(ghost: GhostDeploy) -> void:
 
 ## Each tick while Kerf stands: count the gap down and cut the next body still standing.
 func step(ghost: GhostDeploy, forms: GhostForms) -> void:
+	relay.step(ghost)
 	if ticks_left <= 0:
 		return
 	var live: bool = ghost.phase == GhostDeploy.Phase.ACTIVE and ghost.form == KerfStage.GHOST
@@ -94,8 +89,19 @@ func step(ghost: GhostDeploy, forms: GhostForms) -> void:
 	ticks_left = -1
 	while not queue.is_empty():
 		var foe: Fighter = queue.pop_front()
-		var open: bool = GhostDeploySpot.clear(ghost.dump.stage_now, last, foe.pos)
-		if foe.alive() and foe.exposed and open:
+		var turning: bool = route.before == 0
+		if route.before > 0:
+			route.before -= 1
+		if not foe.alive() or not foe.exposed:
+			continue
+		var stage := ghost.dump.stage_now
+		if turning and not GhostDeploySpot.clear(stage, last, route.corner):
+			continue
+		if GhostDeploySpot.clear(stage, route.corner if turning else last, foe.pos):
+			if turning:
+				route.before = -1
+				line = route.outgoing
+				bent_index = path.size()
 			_cut(ghost, forms, foe)
 			if not queue.is_empty():
 				ticks_left = tuning.chain_gap_ticks
@@ -103,21 +109,15 @@ func step(ghost: GhostDeploy, forms: GhostForms) -> void:
 
 
 func write_state(out: StreamPeerBuffer) -> void:
+	relay.write_state(out)
 	if not pending():
 		return
 	out.put_utf8_string("kerf_chain")
 	out.put_32(ticks_left)
 	for foe: Fighter in queue:
 		out.put_32(foe.id)
-
-
-## A live exposed body (no boss) whose body lies on the line, in sight of the first victim.
-func _takes(ghost: GhostDeploy, from: Vector2, dir: Vector2, foe: Fighter) -> bool:
-	if not foe.alive() or not foe.exposed or ghost.strike.is_boss(ghost.dump.stage_now, foe):
-		return false
-	if absf(dir.cross(foe.pos - from)) > tuning.chain_half_m + foe.radius_m:
-		return false
-	return GhostDeploySpot.clear(ghost.dump.stage_now, from, foe.pos)
+	if route.outgoing != Vector2.ZERO:
+		route.write_state(out, last, line)
 
 
 func _cut(ghost: GhostDeploy, forms: GhostForms, foe: Fighter) -> void:

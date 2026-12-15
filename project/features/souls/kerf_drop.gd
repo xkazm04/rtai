@@ -54,11 +54,25 @@ func lock(stage: CollectCallStage, ghost: GhostDeploy) -> bool:
 	var rivet: Fighter = stage.arena.rivet
 	if foe != null and foe.pos != rivet.pos:
 		ghost.facing = rivet.pos.direction_to(foe.pos)
-	var side: Vector2 = ghost.facing.orthogonal() * rivet.radius_m
-	ghost.spot = GhostDeploySpot.clip(stage, rivet.pos, rivet.pos + side)
+	ghost.spot = windup(stage, ghost.facing)
 	if foe != null and foe.pos != ghost.spot:
 		ghost.facing = ghost.spot.direction_to(foe.pos)
 	return true
+
+
+static func windup(stage: CollectCallStage, facing: Vector2) -> Vector2:
+	var rivet: Fighter = stage.arena.rivet
+	var side: Vector2 = facing.orthogonal() * rivet.radius_m
+	return GhostDeploySpot.clip(stage, rivet.pos, rivet.pos + side)
+
+
+## Read-only version of the cut tick's pick, including a broken lock.
+func preview(stage: CollectCallStage, attacks: GhostAttacks) -> Fighter:
+	if _broken(stage, attacks) == &"":
+		return target
+	if attacks.deploy[KerfStage.GHOST].relock != &"nearest":
+		return null
+	return GhostDeploySpot.kerf_target(stage, aim_spot, aim, attacks)
 
 
 ## The target the strike cuts: the lock while it holds; once broken the relock's pick (null =
@@ -72,9 +86,7 @@ func cut_target(stage: CollectCallStage, ghost: GhostDeploy) -> Fighter:
 	if broke == &"":
 		return target
 	lost = target
-	if attacks.deploy[KerfStage.GHOST].relock != &"nearest":
-		return null
-	var foe: Fighter = GhostDeploySpot.kerf_target(stage, aim_spot, aim, attacks)
+	var foe: Fighter = preview(stage, attacks)
 	if foe == null:
 		return null
 	target = foe
