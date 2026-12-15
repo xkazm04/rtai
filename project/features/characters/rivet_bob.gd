@@ -66,6 +66,7 @@ static func lift_card(rig: CutRig, card: Sprite2D, s: float, step_px: float) -> 
 	var lift: Vector2 = up(card, s, step_px)
 	rig.set_meta(RigCastShadows.CAST_LIFT, lift.y)
 	card.global_position = rig.global_position - lift
+	RivetPlant.apply(rig, card)
 
 
 ## The card's height factor this frame, about the feet (the card's origin): 1 off a grid.
