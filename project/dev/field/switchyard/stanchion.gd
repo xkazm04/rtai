@@ -55,7 +55,7 @@ func _track() -> void:
 	var h := -pier.origin.y + 13.
 	if pier.id != 0:
 		for x: float in [left + 31., w - 31.]:
-			beam(Vector2(x, h - 25.), Vector2(x, h + 65.), SIDE, 14.)
+			beam(Vector2(x, h - 185.), Vector2(x, h + 65.), SIDE, 14.)
 	var n := maxi(3, roundi((w - left) / 155.))
 	for i: int in n - 1:
 		var a := left + 30. + (w - left - 60.) * float(i) / n

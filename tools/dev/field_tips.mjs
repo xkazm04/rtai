@@ -74,6 +74,18 @@ const tips = {
     ["Reward", "Find the other four trains",
       "Each new seal restores a missing heart. At full health you get up to three cells instead."],
   ],
+  '09': [
+    ["Red-eye", "Set up a night match",
+      "Before playing a card, press Up to inspect the deck. Use Left or Right to switch to Red-eye. Your first unused card carries over, but each hit from the dealer costs one more health."],
+    ["Draft", "Pick the Vault Key",
+      "After two turns, pick the rightmost card. The vault also exists in the daylight match. A Key or a returned hit can light a lock."],
+    ["Key", "Time the Key for extra block",
+      "Play the Key and tap again as the ring closes. Red-eye has a tighter timing window. The Key advances the vault even on a missed tap."],
+    ["Reflect", "Save four energy for turn five",
+      "Play the Key and then Prism. In this run the dealer’s reflected reply lit the last lock."],
+    ["Vault", "Win with the dealer still standing",
+      "All three locks are lit. Rivet wins the prize with 18 health and the dealer still on 56. This route used ten cards in five turns."],
+  ],
   '10': [
     ["Line up", "Spend charge on a roll",
       "Line up the centre and wait for the mint strip. Tap F or X once. A roll costs charge and you only get one attempt at each ring."],

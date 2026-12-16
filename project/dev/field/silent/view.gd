@@ -1,6 +1,8 @@
 extends Camera3D
 ## Low, offset opening shot, then let the runner see the entire lane.
 const AZIMUTH: float = .392
+const START_FOV: float = 58.34
+const MAX_FRAME: float = 16. / 9.
 var _focus := Vector3.ZERO
 var _survey: float = 0.
 var _previous: int = -1
@@ -13,7 +15,9 @@ func setup(motion: bool) -> void:
 	near = .072
 	far = 412.
 	keep_aspect = Camera3D.KEEP_WIDTH
-	fov = 58.34
+	_frame()
+	@warning_ignore("return_value_discarded")
+	get_viewport().size_changed.connect(_frame)
 	var skybox := ShaderMaterial.new()
 	skybox.shader = preload("res://dev/field/silent/horizon.gdshader")
 	skybox.set_shader_parameter(&"clouds", preload("res://dev/servo3d/express/cumulus.png"))
@@ -40,6 +44,18 @@ func setup(motion: bool) -> void:
 	env.fog_light_color = Color("7eaeff")
 	env.fog_sky_affect = .0
 	environment = env
+
+
+# Retain the vertical space for the courier and the gauges on very wide screens.
+# In a normal window the horizontal field stays exactly as composed.
+func _frame() -> void:
+	var size_px: Vector2 = get_viewport().get_visible_rect().size
+	var aspect: float = size_px.x / maxf(1., size_px.y)
+	if aspect <= MAX_FRAME:
+		fov = START_FOV
+		return
+	var span: float = tan(deg_to_rad(START_FOV) * .5)
+	fov = rad_to_deg(2. * atan(span * aspect / MAX_FRAME))
 
 
 func sync(s: SilentRun06) -> void:

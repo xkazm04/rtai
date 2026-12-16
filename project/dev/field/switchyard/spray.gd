@@ -90,7 +90,7 @@ func _foam(x: float, phase: float, s: float) -> void:
 		return
 	var t := _time + phase
 	var amp := .61 + .39 * sin(t * 3.1)
-	var y := 776. + sin(t * 3.) * 9. + sin(x * .25) * 14.
+	var y := 776. - global_position.y + sin(t * 3.) * 9. + sin(x * .25) * 14.
 	for i: int in 73:
 		var u := fposmod(i * .274 + t * (.74 + .23 * cos(i * 17.)), 1.)
 		var v := float((i * 37) % 57) / 57.

@@ -57,7 +57,7 @@ func _show() -> void:
 		_left = lerpf(_left, target, .152 if not calm else .105)
 	if _f.immunity == 72:
 		_left = target
-	_world.position.x = -_left
+	_world.position = Vector2(-_left, _pan(_f.p.y, calm))
 	_sky.update(_left, _f.map.stop, _f.tick)
 	for i: int in _deck.size():
 		var item := _deck[i]
@@ -69,6 +69,13 @@ func _show() -> void:
 	_effects.update(_f, calm)
 	_actor.update(_f)
 	_hud.update(_left)
+
+
+## A late air kick can put Rivet above the rail. Ease the camera up
+## only in those last pixels, leaving ordinary jumps on a stable horizon.
+func _pan(sole_y: float, calm: bool) -> float:
+	var above := maxf(0., (166. if calm else 180.) - sole_y)
+	return above * above / (above + (22. if calm else 30.))
 
 
 func advance(pilot: bool) -> void:
