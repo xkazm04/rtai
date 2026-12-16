@@ -30,6 +30,7 @@ class Plate:
 		return age < 6
 
 
+var continues: bool
 var _grid: Texture2D
 var _rows: int = 1
 var _first: int = 2
@@ -117,3 +118,19 @@ func show_pose(card: Sprite2D, age: int, reg: FinaleRegistration) -> void:
 			card.scale *= StreetWalkerFall.STILL_PX / size.y
 			card.offset = -size * Vector2(0.5, StreetWalkerCards.FOOT_Y)
 	reg.register_lead(card)
+
+
+# Continue the same drawing to rest. A generic fall can put a discarded helmet
+# back on the actor. Only use measured grids so the pavement test stays valid.
+func dress(card: Sprite2D) -> void:
+	if _rows < 3 or FinaleRegistration.signature(_grid, _rows) == null:
+		return
+	continues = true
+	card.texture = _grid
+	card.vframes = _rows
+
+
+func show_fall(card: Sprite2D, fold: float) -> void:
+	var row: int = 1 + roundi(fold * (_rows - 2))
+	card.frame_coords = Vector2i(card.frame_coords.x, row)
+	KillDeathCells.fit(card, row)

@@ -58,7 +58,9 @@ def measure(path, rows):
             # Keep tracking the chassis or jacket after the shield or pack comes
             # loose. Both pieces still contribute to the footprint for street placement.
             if ((path.name == "shield_robot_fall.png" and len(result) >= 10)
-                    or (path.name == "rocket_trooper_fall.png" and len(result) >= 5)):
+                    or (path.name.startswith("rocket_trooper_") and len(result) >= 5
+                        and path.name.endswith(("_fall.png", "_blowback.png", "_snap.png",
+                                                "_burst.png", "_stitch.png", "_shred.png")))):
                 _, labels, stats, _ = cv.connectedComponentsWithStats((cell > 100).astype(np.uint8))
                 y, x = np.where(labels == 1 + np.argmax(stats[1:, cv.CC_STAT_AREA]))
             result.append([round(x.mean() + 0.5), round(y.mean() + 0.5), left, top, right, bottom])
@@ -86,8 +88,6 @@ def starts(actor, path):
     if actor in NEW:
         yield path.with_name(f"{actor}.png"), 8
         return
-    if actor in POLICE or actor in ("contractor", "rocket_trooper"):
-        yield from signature_poses(actor, path)
     if actor in POLICE and path.parent.name == "p55":
         # StreetWalkerHit.GRIDS uses the same recoil sheet at both street pitches.
         yield path.parent.parent / "p70" / f"{POLICE[actor]}_hit.png", 1
@@ -107,6 +107,10 @@ def generate(root):
     table = {}
     for key, path, rows in sheets(root):
         actor = key.removesuffix("_p55").removesuffix("_p70")
+        if actor in POLICE or actor in ("contractor", "rocket_trooper"):
+            for grid, count in signature_poses(actor, path):
+                name = f"{path.parent.name}_{grid.stem}"
+                table[name] = {"id": name, "sheet": grid.name, "cells": measure(grid, count), "starts": {}}
         poses = {}
         for source, count in starts(actor, path):
             poses[source.name] = [v for cell in measure(source, count) for v in cell[:2]]

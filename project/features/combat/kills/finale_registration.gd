@@ -83,13 +83,29 @@ static func warm() -> void:
 		Log.error("finale_registration", str(t.errors()))
 
 
+static func signature(texture: Texture2D, rows: int) -> Sheet:
+	var path: String = texture.resource_path
+	var key: StringName = StringName(
+		"%s_%s" % [path.get_base_dir().get_file(), path.get_file().get_basename()]
+	)
+	var s: Sheet = _sheets.get(key, null)
+	if s != null and s.file == path.get_file() and s.ink.size() == rows * RigHeadCard.FRAMES:
+		return s
+	return null
+
+
 static func bind(cue: FinaleCue, fall: Sprite2D, start: Sprite2D) -> FinaleRegistration:
 	if cue.fixed:
 		return null
 	var key: StringName = StringName("%s_%s" % [cue.actor, ViewMode.shared().art])
 	var sheet: Sheet = _sheets.get(key, _sheets.get(cue.actor, null))
-	if sheet == null or sheet.file != fall.texture.resource_path.get_file():
+	if sheet == null:
 		return null
+	var live: Sheet = sheet
+	if sheet.file != fall.texture.resource_path.get_file():
+		sheet = signature(fall.texture, fall.vframes)
+		if sheet == null:
+			return null
 	if sheet.ink.size() != fall.vframes * fall.hframes:
 		return null
 	var reg: FinaleRegistration = FinaleRegistration.new()
@@ -99,7 +115,7 @@ static func bind(cue: FinaleCue, fall: Sprite2D, start: Sprite2D) -> FinaleRegis
 	reg._last = sheet.ink.size() - RigHeadCard.FRAMES
 	var height: float = StreetWalkerFall.STILL_PX * fall.scale.y
 	var inferred: Vector2 = Vector2.UP.rotated(start.rotation) * height * 0.53
-	reg._standing = sheet.lead(start, inferred)
+	reg._standing = live.lead(start, inferred)
 	return reg
 
 
@@ -109,17 +125,24 @@ func _local(at: Vector2, flip: bool) -> Vector2:
 	return _rect.position + at
 
 
+# A few signatures use very wide cells. Keep the centre on the chosen piece
+# of pavement, with the same correction in the clearance check and the drawing.
+func _seat(face: Vector2i) -> Vector2:
+	var ink: Vector2 = _local(_sheet.ink[_last + face.x], face.y == 1) * _scale
+	return ink.limit_length(22.0) - ink if _sheet.starts.is_empty() else Vector2.ZERO
+
+
 func rest(face: Vector2i) -> Rect2:
 	var index: int = _last + face.x
 	var box: Rect2 = _sheet.boxes[index]
 	var flip: bool = face.y == 1
 	var a: Vector2 = _local(box.position, flip) * _scale
 	var b: Vector2 = _local(box.end, flip) * _scale
-	return Rect2(a, b - a).abs()
+	return Rect2(a + _seat(face), b - a).abs()
 
 
 func orient(face: Vector2i) -> void:
-	_end = _local(_sheet.ink[_last + face.x], face.y == 1) * _scale
+	_end = _local(_sheet.ink[_last + face.x], face.y == 1) * _scale + _seat(face)
 
 
 func register_lead(card: Sprite2D) -> void:
@@ -131,4 +154,4 @@ func register_pose(card: Sprite2D, fold: float) -> void:
 	var ink: Vector2 = _local(_sheet.ink[card.frame], card.flip_h) * card.scale
 	var u: float = smoothstep(-0.15, 1.0, fold)
 	var focus: Vector2 = _standing.lerp(_end, u)
-	card.position = (focus - ink).limit_length(36.0)
+	card.position = (focus - ink).limit_length(72.0 if _sheet.starts.is_empty() else 36.0)

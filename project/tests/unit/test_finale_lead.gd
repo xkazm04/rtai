@@ -38,10 +38,13 @@ func test_hold_the_visible_crop_then_borrow_the_actual_signature_grid() -> void:
 		grid.region_rect = Rect2(20, 0, 170, 192)
 		grid.scale = Vector2.ONE * 0.32
 		grid.flip_h = true
-		var reg: FinaleRegistration = FinaleRegistration.new()
-		reg._sheet = FinaleRegistration._sheets[StringName("contractor_" + art)]
-		reg._standing = Vector2.UP * 28
-		var lead: FinaleLead = FinaleLead.select_pose(cue, grid, _table)
+		var fall: Sprite2D = Sprite2D.new()
+		fall.hframes = 5
+		fall.scale = grid.scale
+		var lead: FinaleLead = FinaleLead.select_pose(cue, fall, _table)
+		lead.dress(fall)
+		var reg: FinaleRegistration = FinaleRegistration.bind(cue, fall, grid)
+		assert_not_null(reg)
 		lead.show_pose(grid, 1, reg)
 		assert_eq(grid.texture, old)
 		assert_true(grid.region_enabled)
@@ -53,6 +56,12 @@ func test_hold_the_visible_crop_then_borrow_the_actual_signature_grid() -> void:
 		lead.show_pose(grid, 6, reg)
 		assert_eq(grid.frame_coords.y, 1)
 		assert_true(reg._sheet.lead(grid, Vector2.ZERO).is_equal_approx(reg._standing))
+		assert_eq(fall.texture, grid.texture)
+		lead.show_fall(fall, 0.0)
+		assert_eq(fall.frame_coords.y, 1)
+		lead.show_fall(fall, 1.0)
+		assert_eq(fall.frame_coords.y, 4)
+		fall.free()
 		grid.free()
 
 
@@ -165,3 +174,26 @@ func test_marks_follow_the_existing_clock_and_end_before_the_owner() -> void:
 func test_no_new_sparks_on_the_human_signature() -> void:
 	for weapon: StringName in [&"pistol", &"plasma_rifle", &"katana"]:
 		assert_null(FinaleMarks.make(_cue(&"contractor", weapon), true))
+
+
+func test_wide_signature_ends_in_the_actual_clearance_box() -> void:
+	var cue: FinaleCue = _cue(&"riot_cop", &"machine_pistol")
+	for view: String in ["tilt", "combo"]:
+		ViewMode.select(view)
+		var fall: Sprite2D = Sprite2D.new()
+		fall.hframes = 5
+		fall.scale = Vector2.ONE * 0.32
+		var lead: FinaleLead = FinaleLead.select_pose(cue, fall, _table)
+		lead.dress(fall)
+		var reg: FinaleRegistration = FinaleRegistration.bind(cue, fall, fall)
+		for face: Vector2i in [Vector2i(1, 0), Vector2i(1, 1)]:
+			fall.flip_h = face.y == 1
+			fall.frame_coords = Vector2i(face.x, 0)
+			reg.orient(face)
+			lead.show_fall(fall, 1.0)
+			reg.register_pose(fall, 1.0)
+			var centre: Vector2 = reg._sheet.lead(fall, Vector2.INF)
+			assert_almost_eq(centre, reg._end, Vector2.ONE * 0.01)
+			assert_lte(centre.length(), 22.001)
+			assert_true(reg.rest(face).has_point(centre))
+		fall.free()

@@ -25,9 +25,9 @@ var _pivot: Node2D = Node2D.new()
 var _plate: FinaleLead.Plate
 
 
-static func snapshot(host: ArenaRigs, cue: FinaleCue, road: GauntletRest) -> FinaleBody:
-	var rig: CutRig = RobotShutdownFx.rig_for(host, cue.victim)
-	var card: Sprite2D = _card(host, rig, cue.victim)
+static func snapshot(
+	card: Sprite2D, cue: FinaleCue, road: GauntletRest, table: SignatureKillTable
+) -> FinaleBody:
 	if card == null:
 		return null
 	var shot: FinaleBody = FinaleBody.new()
@@ -46,6 +46,7 @@ static func snapshot(host: ArenaRigs, cue: FinaleCue, road: GauntletRest) -> Fin
 	if not shot._sheet(cue):
 		shot.free()
 		return null
+	shot.prepare(cue, table)
 	shot._pivot.add_child(shot._fall)
 	shot._reg = FinaleRegistration.bind(cue, shot._fall, shot._live)
 	var end: FinaleMotion = FinaleMotion.sample(cue, FinaleMotion.SPAN)
@@ -57,28 +58,6 @@ static func snapshot(host: ArenaRigs, cue: FinaleCue, road: GauntletRest) -> Fin
 		shot._apron(card)
 	shot.hide()
 	return shot
-
-
-static func _card(host: ArenaRigs, rig: CutRig, id: int) -> Sprite2D:
-	var c: Sprite2D = RobotDeaths.card_of(rig) if rig != null else null
-	if c == null and rig != null:
-		c = rig.head_card
-	c = _shown(c)
-	if c == null and host._cast != null:
-		c = _shown(host._cast.card_for(id))
-	if c == null and host.wave_cards != null:
-		c = _shown(host.wave_cards.card_for(id))
-	return c
-
-
-static func _shown(c: Sprite2D) -> Sprite2D:
-	if not is_instance_valid(c):
-		return null
-	if c.has_meta(SquadCarPose.CELL):
-		var brace: Sprite2D = c.get_meta(SquadCarPose.CELL)
-		if is_instance_valid(brace) and brace.is_visible_in_tree() and brace.texture != null:
-			return brace
-	return c if c.is_visible_in_tree() and c.texture != null else null
 
 
 func _sheet(cue: FinaleCue) -> bool:
@@ -138,6 +117,8 @@ func _apron(card: Sprite2D) -> void:
 
 func prepare(cue: FinaleCue, table: SignatureKillTable) -> void:
 	_lead = FinaleLead.select_pose(cue, _fall, table)
+	if _lead != null:
+		_lead.dress(_fall)
 	marks = FinaleMarks.make(cue, table.gore_full)
 	if marks != null:
 		add_child(marks)
@@ -190,7 +171,10 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 		row = NewFoeDown.BROKEN_B if _broken else NewFoeDown.DYING
 		if m.fold >= 0.84:
 			row = NewFoeDown.WRECK
-	_fall.frame_coords = Vector2i(_fall.frame_coords.x, row)
-	StreetFallFit.fit(_fall)
+	if _lead != null and _lead.continues:
+		_lead.show_fall(_fall, m.fold)
+	else:
+		_fall.frame_coords = Vector2i(_fall.frame_coords.x, row)
+		StreetFallFit.fit(_fall)
 	if _reg != null:
 		_reg.register_pose(_fall, m.fold)

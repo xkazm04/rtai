@@ -98,9 +98,9 @@ func test_twenty_eight_tracks_and_bolted_base() -> void:
 	assert_eq(all.size(), 28)
 
 
-func test_all_twenty_fall_grids_are_measured_before_drawing() -> void:
+func test_all_twenty_falls_and_sixty_eight_signatures_are_measured() -> void:
 	FinaleRegistration.warm()
-	assert_eq(FinaleRegistration._sheets.size(), 20)
+	assert_eq(FinaleRegistration._sheets.size(), 88)
 	for id: StringName in FinaleRegistration._sheets:
 		var sheet: FinaleRegistration.Sheet = FinaleRegistration._sheets[id]
 		assert_true(sheet.ink.size() in [15, 20, 25], id)

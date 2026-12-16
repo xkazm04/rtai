@@ -64,9 +64,14 @@ func offer(h: Fighter, event: KillEvent, host: RigHost) -> void:
 	if shot.serial < 0 and not cue.machine:
 		return
 	_host = host as ArenaRigs
-	shot.body = FinaleBody.snapshot(_host, cue, _street.rest if _street != null else null)
+	var rig: CutRig = RobotShutdownFx.rig_for(_host, cue.victim)
+	shot.body = FinaleBody.snapshot(
+		_card(_host, rig, cue.victim),
+		cue,
+		_street.rest if _street != null else null,
+		_view.kills.table
+	)
 	if shot.body != null:
-		shot.body.prepare(cue, _view.kills.table)
 		add_child(shot.body)
 		_active.append(shot)
 
@@ -121,3 +126,25 @@ func _replace_parts(shot: Take) -> void:
 	var ground: KillGround = _view._grounds.get(serial)
 	if ground != null:
 		ground.position = shot.body.ground - ground.mark.at * _view.ppm
+
+
+static func _card(host: ArenaRigs, rig: CutRig, id: int) -> Sprite2D:
+	var c: Sprite2D = RobotDeaths.card_of(rig) if rig != null else null
+	if c == null and rig != null:
+		c = rig.head_card
+	c = _shown(c)
+	if c == null and host._cast != null:
+		c = _shown(host._cast.card_for(id))
+	if c == null and host.wave_cards != null:
+		c = _shown(host.wave_cards.card_for(id))
+	return c
+
+
+static func _shown(c: Sprite2D) -> Sprite2D:
+	if not is_instance_valid(c):
+		return null
+	if c.has_meta(SquadCarPose.CELL):
+		var brace: Sprite2D = c.get_meta(SquadCarPose.CELL)
+		if is_instance_valid(brace) and brace.is_visible_in_tree() and brace.texture != null:
+			return brace
+	return c if c.is_visible_in_tree() and c.texture != null else null
