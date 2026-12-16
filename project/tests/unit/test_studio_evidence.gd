@@ -1,12 +1,11 @@
 extends GutTest
 
-const Evidence = preload("res://dev/field/evidence.gd")
 const Case = preload("res://dev/field/minutes/case.gd")
 const Pilot = preload("res://dev/field/shift/pilot.gd")
 
 
 func test_only_independent_facts_count_toward_a_quorum() -> void:
-	var book := Evidence.new()
+	var book := FieldEvidence.new()
 	var sources: Array[StringName] = [&"porter", &"ticket"]
 	book.record(&"")
 	book.record(&"irrelevant")

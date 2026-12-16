@@ -1,7 +1,9 @@
-extends "dashboard.gd"
+class_name RelayGuide02
+extends RelayDashboard02
 ## Short prompts occupy the space above the integrity bar. The timing cue stays near
 ## the sight even when the real barrier has dipped out of view during a high tag.
 
+var receipt := RelayReceipt02.new()
 var _pad: bool
 var _tips: Dictionary[StringName,String] = {}
 
@@ -15,6 +17,7 @@ func _draw() -> void:
 	_hint()
 	_brackets()
 	_rewind()
+	receipt.show(self, bold, state.tick, PlayerSettings.shared().reduced_motion)
 
 
 func _bind_tips() -> void:
@@ -63,13 +66,18 @@ func _hint() -> void:
 	elif state.meters < 66.:
 		copy = _tips[&"RELAY__SHIELD"]
 	elif state.meters > 308.:
-		var need := Route.NEED - state.tagged
+		var need := RelayRoute02.NEED - state.tagged
 		if need > 0:
 			copy = Loc.t(&"RELAY__GATHER", {"n": need})
 			tone = GOLD
 		else:
 			copy = _tips[&"RELAY__FINAL"]
-	if state.panel and state.cells >= Run.LIFT and 48. < state.meters and state.meters < 308.:
+	if (
+		state.panel
+		and state.cells >= RelayRun02.LIFT
+		and 48. < state.meters
+		and state.meters < 308.
+	):
 		copy = _tips[&"RELAY__PANEL"]
 		tone = CELL
 	if absf(state.aim.x) > .91 or absf(state.aim.y) > .62:
@@ -77,6 +85,10 @@ func _hint() -> void:
 	if state.vent > 0:
 		copy = tr(&"RELAY__FADE")
 		tone = ALERT
+	_render_hint(copy, tone)
+
+
+func _render_hint(copy: String, tone: Color) -> void:
 	if not copy.is_empty():
 		var p := Vector2(32., size.y - 162.)
 		var w := bold.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 35.
@@ -116,8 +128,8 @@ func _feedback() -> void:
 		_strip(end, w, 28., WASH)
 		_strip(end + Vector2(-5.6, 28), w * (state.chain_age - 48) / 150., 3., CELL)
 		_label(chain, end + Vector2(w * .5, 19.), 15, CELL)
-	var age := Run.PULSE - state.cooldown
-	if state.struck and state.struck.kind == &"boost" and age < Run.PULSE:
+	var age := RelayRun02.PULSE - state.cooldown
+	if state.struck and state.struck.kind == &"boost" and age < RelayRun02.PULSE:
 		var p := size * .5 - Vector2(0, 68 + age)
 		_strip(p - Vector2(69, 19), 144, 27., WASH)
 		var copy := tr(&"RELAY__COOL")
@@ -127,7 +139,12 @@ func _feedback() -> void:
 
 
 func _brackets() -> void:
-	if state.panel and not state.panel.passed and not state.focus and state.cells >= Run.LIFT:
+	if (
+		state.panel
+		and not state.panel.passed
+		and not state.focus
+		and state.cells >= RelayRun02.LIFT
+	):
 		var center := size * .5 + Vector2.UP * 65.
 		_strip(center - Vector2(62, 21), 128, 28, WASH)
 		_label(_tips[&"RELAY__OPEN"], center, 16, CELL)
@@ -156,12 +173,12 @@ func _rewind() -> void:
 	var prompt := _tips[&"RELAY__NOW"] if bank.aligned(state.vent) else _tips[&"RELAY__SYNC"]
 	var mid := size * .5 + Vector2.DOWN * 159.
 	var start := mid - Vector2(123, 0)
-	var unit := 246. / Run.VENT
+	var unit := 246. / RelayRun02.VENT
 	var pad := int(bank.START - bank.END)
 	_strip(mid - Vector2(130., 29), 270., 46., WASH)
 	_label(prompt, mid + Vector2.UP * 8., 16, CELL if bank.aligned(state.vent) else WHITE)
 	_strip(start, 246., 9., EMPTY)
-	_strip(start + Vector2.RIGHT * unit * (Run.VENT - bank.START), pad * unit, 9., CELL)
-	var point := start + Vector2.RIGHT * unit * (Run.VENT - state.vent)
+	_strip(start + Vector2.RIGHT * unit * (RelayRun02.VENT - bank.START), pad * unit, 9., CELL)
+	var point := start + Vector2.RIGHT * unit * (RelayRun02.VENT - state.vent)
 	draw_line(point - Vector2.DOWN * 4., point + Vector2.DOWN * 12., INK, 5.)
 	draw_line(point - Vector2.DOWN * 4., point + Vector2.DOWN * 12., WHITE, 3.)

@@ -1,8 +1,16 @@
-extends "paint.gd"
+class_name RelayMagnet02
+extends RelayPaint02
 ## Rivet's courier recall spool. Local +Z points towards the pressure lens.
 
 const GIMBAL := Basis(Vector3.UP, -.625) * Basis(Vector3.RIGHT, -.351) * Basis(Vector3.BACK, .05)
 const CAP := Vector3(-.019, .008, .037)
+const CENTER := Vector3(.279, -.153, -.48)
+const PORT := Vector3(-.033, -.127, -.539)
+const STARBOARD := Vector3(.103, -.168, -.545)
+
+
+static func rest_pose() -> Transform3D:
+	return Transform3D(Basis.from_euler(Vector3(.19, .422, -.038)), CENTER)
 
 
 func shell() -> ArrayMesh:
@@ -79,16 +87,26 @@ func _guard() -> void:
 
 
 func _hoist() -> void:
-	var p := Vector3(-.207, -.038, -.153)
-	for k: float in [-1., 1.]:
-		var rim := p + Vector3.BACK * .076 * k
-		tube(rim, rim + Vector3(.024, .043, .005 * k), .023, YELLOW)
-		tube(rim + Vector3(.024, .043, .005 * k), rim + Vector3(.102, .058, .005 * k), .024, YELLOW)
-		tube(rim + Vector3(.04, .046, .005 * k), rim + Vector3(.083, .054, .005 * k), .025, SLATE)
-		tube(rim + Vector3(.102, .058, .005 * k), rim + Vector3(.141, .011, .005 * k), .023, YELLOW)
-	drum(p, .023, .163, NAVY, FACE)
-	box(Vector3(-.033, -.131, -.065), Vector3(.069, .13, .073), YELLOW, .012)
-	box(Vector3(-.033, -.16, -.065), Vector3(.071, .077, .075), RUBBER, .013)
+	var local := rest_pose().affine_inverse()
+	for anchor: Vector3 in [PORT, STARBOARD]:
+		var grip := local * anchor
+		var mount := local.basis * FACE
+		var rear := grip - local.basis.z * .063
+		var front := grip + local.basis.z * .031
+		drum(grip - local.basis.z * .018, .024, .091, RUBBER, mount)
+		drum(front, .026, .016, YELLOW, mount)
+		drum(front + local.basis.z * .009, .019, .006, SLATE, mount)
+		drum(front + local.basis.z * .013, .014, .006, TEAL, mount)
+		hex_head(front + local.basis.z * .016, .008, mount)
+		var fork := 1. if anchor == PORT else -1.
+		var arch := rear + local.basis * Vector3(.058, .088 * fork, .0)
+		var end := Vector3(-.044, .009 * fork, -.149)
+		drum(rear, .035, .034, YELLOW, mount)
+		tube(rear, arch, .021, YELLOW)
+		tube(arch, end, .023, YELLOW)
+		tube(arch.lerp(end, .23), arch.lerp(end, .64), .024, SLATE)
+		drum(arch, .026, .043, RUBBER, mount)
+		hex_head(arch + local.basis.z * .024, .011, mount)
 
 
 func inductors() -> ArrayMesh:

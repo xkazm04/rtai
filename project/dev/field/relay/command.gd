@@ -1,3 +1,4 @@
+class_name RelayCommand02
 extends RefCounted
 ## Human and pilot write the same command once per tick.
 

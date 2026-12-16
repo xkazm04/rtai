@@ -27,6 +27,10 @@ func face(d: DuelState3D) -> void:
 	trauma = 0.
 
 
+func rise(tick: int) -> float:
+	return smoothstep(DuelIntro3D.CUT - 5, DuelState3D.INTRO - 5, tick)
+
+
 func animate(d: DuelState3D) -> void:
 	var dir: Vector2 = d.boss.direction_to(d.player)
 	_yaw = lerp_angle(_yaw, atan2(dir.x, dir.y), .145)
@@ -36,7 +40,7 @@ func animate(d: DuelState3D) -> void:
 	_wide = lerpf(_wide, smoothstep(11., 20., d.distance()), .12)
 	_end = minf(1., _end + .013) if d.ended() else 0.
 	# Give the full-width arena breathing room after the reveal.
-	var settle: float = smoothstep(165, 222, d.tick) * (1. - _zoom)
+	var settle: float = smoothstep(d.INTRO, d.INTRO + 43, d.tick) * (1. - _zoom)
 	_track(d)
 	var eye: Vector2 = d.player + back * (5.24 + 2.76 * _zoom + 1.55 * _wide + .55 * settle)
 	eye += side * (3.35 + .35 * _zoom - .4 * settle)
@@ -47,11 +51,17 @@ func animate(d: DuelState3D) -> void:
 	from.y += _lift * 2.45 + _lane * 2.18
 	to.y -= _lift * .42
 	_frame(d, from, to)
+	_shake(d)
+
+
+func _shake(d: DuelState3D) -> void:
 	trauma *= .81
 	if &"hurt" in d.cues or &"break" in d.cues or &"win" in d.cues:
 		trauma = .18
 	elif &"hit" in d.cues or &"counter" in d.cues:
-		trauma = .082
+		trauma = .044 + .071 * d.weight
+	if trauma > 0. and SettingsStore.shared().b(&"reduced_motion"):
+		trauma = 0.
 	h_offset = trauma * sin(d.tick * 2.7)
 	v_offset = trauma * cos(d.tick * 1.6)
 
@@ -74,22 +84,23 @@ func _track(d: DuelState3D) -> void:
 func _focus_range(d: DuelState3D) -> float:
 	if d.move.id != &"rush" or d.left > RUSH_LEAD or d.left <= -d.RUSH_TICKS:
 		return d.distance()
-	var travel: float = minf(1., float(RUSH_LEAD - d.left) / d.RUSH_TICKS)
-	return d.player.distance_to(d.origin.lerp(d.destination(), travel))
+	return d.player.distance_to(d.rush_at(RUSH_LEAD - d.left))
 
 
 func _frame(d: DuelState3D, eye: Vector3, aim: Vector3) -> void:
 	fov = 48 + 6 * _zoom - 3 * _end + 4 * _lift + _lane * 2.51
-	if d.tick < 156:
+	if d.recoil and not SettingsStore.shared().b(&"reduced_motion"):
+		fov -= d.weight * smoothstep(0, 10, d.recoil) * 2.3
+	if d.tick < d.INTRO - 5:
 		# Orbit the midpoint. A straight line cuts too close to see either fighter.
-		var rise: float = smoothstep(43., 156., d.tick)
+		var orbit: float = rise(d.tick)
 		var center: Vector2 = (d.player + d.boss) * .5
 		var start: Vector3 = DuelKit3D.at(center * smoothstep(.5, 2., center.length()))
 		var overhead: Vector3 = Vector3(0, 25 + 4 * _wide, .1)
-		var offset: Vector3 = overhead.slerp(eye - aim, rise)
-		aim = start.lerp(aim, rise)
+		var offset: Vector3 = overhead.slerp(eye - aim, orbit)
+		aim = start.lerp(aim, orbit)
 		eye = aim + offset
-		fov = lerpf(54, fov, rise)
+		fov = lerpf(54, fov, orbit)
 	position = eye
 	look_at(aim, Vector3.UP)
 	_compose(d)

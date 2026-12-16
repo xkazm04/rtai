@@ -1,7 +1,8 @@
 class_name DuelState3D
 extends DuelFighter3D
-const ARRIVAL: int = 150
+const ARRIVAL: int = 96
 var approach: int = 0
+var jab: int
 var caught: bool = false
 var first_mark: Vector2
 # Local display preferences. Excluded from decisions and contact.
@@ -20,7 +21,8 @@ func wave() -> float:
 ## The opening counter runs before the first attack route starts.
 func _arrival(stick: Vector2, buttons: int) -> void:
 	_decay()
-	_walk(stick.limit_length(), buttons & (GUARD | DODGE))
+	_walk(stick.limit_length(), buttons & (GUARD | DODGE | JUMP))
+	jab = _buffer.warmup(buttons, self)
 	approach -= 1
 	facing = boss.direction_to(player)
 	if approach >= 30:
@@ -29,7 +31,8 @@ func _arrival(stick: Vector2, buttons: int) -> void:
 		cues.append(&"lock")
 	if approach == 0:
 		first_mark = target
-		caught = parry > 0 and player.distance_to(target) <= score.opener_radius
+		var swat: bool = jab >= 5 and jab <= 9
+		caught = (parry > 0 or swat) and player.distance_to(target) <= score.opener_radius
 		if caught:
 			charge = 32
 			returns += 1
@@ -47,6 +50,12 @@ func eta() -> int:
 
 func destination() -> Vector2:
 	return target.limit_length(score.radius - 2.2)
+
+
+## Brake on the last third of a ram. Every observer samples this same path.
+func rush_at(elapsed: int) -> Vector2:
+	var t: float = clampf(float(elapsed) / RUSH_TICKS, 0., 1.)
+	return origin.lerp(destination(), smoothstep(0., 1., t))
 
 
 func step(stick: Vector2, buttons: int) -> void:
@@ -71,13 +80,20 @@ func step(stick: Vector2, buttons: int) -> void:
 	if air and _lock > 0 and charge == 100 and next & OHM:
 		_queued |= OHM
 	if tick < INTRO:
+		jab = _buffer.warmup(next, self)
 		target = player
 		facing = boss.direction_to(player)
 		return
 	if tick == INTRO:
+		jab = 0
 		origin = boss
 		pattern.side = brain.hand()
 		cues.append(&"tell")
+	_resolve()
+	_separate()
+
+
+func _resolve() -> void:
 	if returning > 0:
 		returning -= 1
 		if returning == 0:
@@ -88,7 +104,6 @@ func step(stick: Vector2, buttons: int) -> void:
 			_next()
 	elif hull > 0:
 		_attack()
-	_separate()
 
 
 func _next() -> void:
@@ -106,6 +121,7 @@ func _next() -> void:
 func _track() -> void:
 	target = brain.aim(self)
 	facing = boss.direction_to(target)
+	pattern.overdrive = phase == 2
 	pattern.aim(boss, facing, target, score.radius)
 
 
@@ -121,7 +137,7 @@ func _attack() -> void:
 	var last: int = DuelThreat3D.last(id)
 	if elapsed >= 0 and elapsed <= last:
 		if id == &"rush":
-			_shift(origin.lerp(destination(), float(elapsed) / RUSH_TICKS))
+			_shift(rush_at(elapsed))
 		if left == 0 or (id == &"sort" and elapsed % pattern.INTERVAL == 0):
 			cues.append(&"impact")
 			_spent = false
@@ -131,7 +147,7 @@ func _attack() -> void:
 		return
 	var recovery: int = move.recovery - (score.recovery_reduction if phase == 2 else 0)
 	# Keep a real punish window before moving. A released pulse stays centred on its takeoff.
-	if id != &"pulse" and elapsed > last + 23:
+	if id != &"pulse" and elapsed > last + 15:
 		_shift(brain.recover(self))
 		facing = boss.direction_to(player)
 	if elapsed >= recovery:
@@ -157,7 +173,7 @@ func _contact() -> void:
 		return
 	if parry > 0 and DuelThreat3D.can_guard(move.id):
 		_lock = 0
-		freeze = 5
+		freeze = 6
 		charge = mini(100, charge + 32)
 		cues.append(&"counter")
 		if move.id == &"drop":

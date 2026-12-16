@@ -1,9 +1,18 @@
 class_name DuelStage3D
 extends Node3D
 ## Compose a boss with one style. A direct scene or test may override either selection.
+const TAPS: Dictionary[StringName, int] = {
+	&"guard": DuelState3D.GUARD,
+	&"dash": DuelState3D.DODGE,
+	&"roll": DuelState3D.DODGE,
+	&"sprint": DuelState3D.JUMP,
+	&"interact": DuelState3D.OHM,
+}
+
 @export var boss_id: StringName
 @export var art: StringName
 var duel: DuelState3D
+var pilot_ticks: int = 0
 var camera: DuelCamera3D = DuelCamera3D.new()
 var kit: DuelKit3D = DuelKit3D.new()
 var worker: DuelWorker3D = DuelWorker3D.new()
@@ -17,6 +26,8 @@ var preview: bool = false
 var demo: bool = false
 var _menu: DuelPause3D
 var _prior_msaa: Viewport.MSAA
+var _tap: int
+var _pressed: int
 
 
 func _ready() -> void:
@@ -29,7 +40,7 @@ func _ready() -> void:
 	add_child(rig)
 	add_child(fx)
 	if preview:
-		duel.tick = 159
+		duel.tick = duel.INTRO - 5
 	else:
 		PlayerActions.shipped(true).install()
 		PlayerSettings.shared().apply()
@@ -106,7 +117,7 @@ func _physics_process(_delta: float) -> void:
 		duel = active
 	var stick: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	var yaw: float = -atan2(camera.back.x, camera.back.y)
-	stick = stick.rotated(yaw * smoothstep(43., 156., duel.tick))
+	stick = stick.rotated(yaw * camera.rise(duel.tick))
 	if study.current:
 		study.step(stick, _actions())
 		if study.current != duel:
@@ -118,22 +129,35 @@ func _physics_process(_delta: float) -> void:
 
 
 func advance_pilot() -> void:
+	if not duel.ended():
+		pilot_ticks += 1
 	DuelPilot3D.step(duel)
 	_pose()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if preview or demo or get_tree().paused:
+		return
+	if event.is_action_pressed(&"fire") or event.is_action_pressed(&"melee"):
+		_tap |= DuelState3D.STRIKE
+	for key: StringName in TAPS:
+		if event.is_action_pressed(key) and not (_pressed & TAPS[key]):
+			_tap |= TAPS[key]
+
+
 func _actions() -> int:
-	var buttons: int = 0
+	var buttons: int = _tap
+	_tap = 0
 	if Input.is_action_pressed(&"fire") or Input.is_action_pressed(&"melee"):
 		buttons |= DuelState3D.STRIKE
-	if Input.is_action_just_pressed(&"guard"):
-		buttons |= DuelState3D.GUARD
-	if Input.is_action_just_pressed(&"dash") or Input.is_action_just_pressed(&"roll"):
-		buttons |= DuelState3D.DODGE
-	if Input.is_action_just_pressed(&"sprint"):
-		buttons |= DuelState3D.JUMP
-	if Input.is_action_just_pressed(&"interact"):
-		buttons |= DuelState3D.OHM
+	# Handles controller actions and injected held input without replaying
+	# a just-pressed edge on the physics step after a short tap.
+	var held: int = 0
+	for key: StringName in TAPS:
+		if Input.is_action_pressed(key):
+			held |= TAPS[key]
+	buttons |= held & ~_pressed
+	_pressed = held
 	return buttons
 
 
@@ -141,6 +165,8 @@ func _pose() -> void:
 	worker.animate(duel)
 	rig.animate(duel)
 	camera.animate(duel)
+	if not preview and duel.tick >= duel.INTRO:
+		rig.clear_sight(camera.global_position, worker.coat.global_position)
 	intro.update(duel, camera)
 	worker.visible = duel.tick >= DuelIntro3D.CUT
 	rig.visible = worker.visible
@@ -153,6 +179,7 @@ func _pose() -> void:
 		camera.rotate_y(.16)
 	kit.armor[0].set_shader_parameter(&"flash", smoothstep(27, 36, duel.hurt))
 	kit.armor[0].set_shader_parameter(&"powered", minf(1, duel.parry + duel.dodge + duel.burst))
-	kit.armor[1].set_shader_parameter(&"flash", smoothstep(6, 10, duel.recoil))
+	var glare: float = smoothstep(7, 10, duel.recoil) * (.135 + .38 * duel.weight)
+	kit.armor[1].set_shader_parameter(&"flash", glare)
 	kit.armor[2].set_shader_parameter(&"powered", minf(1, duel.returning))
 	style.update(duel)

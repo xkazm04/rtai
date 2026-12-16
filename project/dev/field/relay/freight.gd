@@ -1,4 +1,5 @@
-extends "paint.gd"
+class_name RelayFreight02
+extends RelayPaint02
 ## Corrugated parcels, reusable orange flight cases and a two-fan mail carrier.
 
 
@@ -34,7 +35,7 @@ func label(p: Vector3) -> void:
 		panel(mark, Vector3.RIGHT * (.006 if i % 3 else .018), Vector3.UP * .13, NAVY)
 
 
-func carrier(accent: Color, relay: bool) -> ArrayMesh:
+func capsule(accent: Color, relay: bool) -> ArrayMesh:
 	box(Vector3.ZERO, Vector3(.924, .79, .78), accent, .086)
 	for s: float in [-1., 1.]:
 		for k: float in [-1., 1.]:
@@ -43,19 +44,6 @@ func carrier(accent: Color, relay: bool) -> ArrayMesh:
 			for y: float in [-.319, .319]:
 				box(p + Vector3.UP * y, Vector3(.138, .151, .147), SLATE, .022)
 		box(Vector3(.217 * s, 0, -.007), Vector3(.049, .804, .79), YELLOW, .017)
-		var rotor := Vector3(.787 * s, .71, 0)
-		tube(rotor, rotor - Vector3.RIGHT * .48 * s, .078, RUBBER)
-		hoop(rotor, .341, .07, YELLOW)
-		hoop(rotor - Vector3.UP * .083, .341, .044, RUBBER)
-		drum(rotor, .12, .19, NAVY)
-		drum(rotor, .083, .22, MINT)
-
-	var hub := Vector3(0, .69, 0)
-	drum(hub, .47, .29, YELLOW)
-	drum(hub, .35, .404, RUBBER)
-	drum(hub, .285, .586, YELLOW)
-	box(hub + Vector3.BACK * .364, Vector3(.72, .286, .274), NAVY, .07)
-	box(hub + Vector3.BACK * .503, Vector3(.552, .109, .081), MINT)
 	if relay:
 		drum(Vector3.BACK * .421, .326, .168, NAVY, FACE)
 		drum(Vector3.BACK * .492, .261, .143, MINT, FACE)
@@ -65,10 +53,9 @@ func carrier(accent: Color, relay: bool) -> ArrayMesh:
 		box(Vector3.BACK * .441, Vector3(.444, .169, .028), MINT, .018)
 		box(Vector3.BACK * .441, Vector3(.168, .444, .028), MINT, .018)
 	elif accent == CRIMSON:
-		for s: float in [-1., 1.]:
-			var p := Vector3(s * .121, .018, .413)
-			box(p, Vector3(.222, .423, .064), NAVY, .031)
-			box(p + Vector3.BACK * .044, Vector3(.085, .288, .049), LAMP, .014)
+		drum(Vector3.BACK * .39, .223, .122, NAVY, FACE)
+		drum(Vector3.BACK * .431, .141, .099, ORANGE, FACE)
+		drum(Vector3.BACK * .453, .089, .097, LAMP, FACE)
 	else:
 		label(Vector3(.026, .034, .397))
 	return finish()

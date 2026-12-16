@@ -23,7 +23,6 @@ enum Page {
 	BLOWBACK
 }
 
-const Evidence = preload("res://dev/field/evidence.gd")
 const RECORDS: Array[StringName] = [&"seal", &"weight", &"tram"]
 
 var mode: Mode = Mode.TALK
@@ -36,7 +35,7 @@ var leader: int = 0
 var signer: int = -1
 var asked: int = 1
 var count: int = 0
-var dossier := Evidence.new()
+var dossier := FieldEvidence.new()
 var aired: int = -1
 var evidence: Array[bool] = [false, false, false, false]
 var trust: Array[bool] = [false, false, false]

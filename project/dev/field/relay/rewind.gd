@@ -1,3 +1,4 @@
+class_name RelayRewind02
 extends RefCounted
 ## Active rewind is optional. There is one attempt per fully discharged spool.
 ## A well-timed input restores every cell and doubles the next outbound pulse.

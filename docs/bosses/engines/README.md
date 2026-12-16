@@ -1,0 +1,72 @@
+# Subengine library
+
+Choose the decision the player should make before picking a camera. These are
+Godot development scenes. They share a host and a timing contract. Their
+internal mechanics, controls and playtest pilots can change independently.
+They have no authority over campaign progress, saves, money or quest rewards.
+
+| Player decision | Playable reference | Reusable starting point |
+| --- | --- | --- |
+| Who puts their name on a lie? | [01 · Shift Change](shift.md) | Companion trust, distinct evidence and a verdict |
+| How long can I keep the line clear? | [02 · Relay Run](relay.md) | Moving targets, mechanical hands and hit feedback |
+| When do I risk the next timing window? | [03 · Cloudbreak](cloud.md) | Command order, party roles and timed reactions |
+| Carry speed, take the jump or collect the cargo? | [04 · Last Exit](exit.md) | Handling, road grip and a target vehicle |
+| Who was the baggage clerk covering for? | [05 · Missing Minutes](minutes.md) | Clue graph, physical inventory and optional corroboration |
+| What did the patrol actually see? | [06 · Silent Manifest](silent.md) | Patrols, perception and a recoverable escape |
+| Where should I release? | [07 · Switchyard](switchyard.md) | Platform motion and traversal input |
+| What should I spend this hand on? | [09 · Rewire](rewire.md) | Intent, turn costs, interrupts and drafts |
+| How far off line can I risk flying? | [10 · Air Mail](mail.md) | Flight response, gates and route scoring |
+| Which part of the body tells me to act? | [Boss workshop](boss.md) | Servo and Kiln share a separate combat host and swappable styles |
+
+## Mount a mission
+
+[Godot's scene organization guidance](https://docs.godotengine.org/en/stable/tutorials/best_practices/scene_organization.html)
+informs the direction of ownership here. The composition root supplies
+dependencies and owns scene lifetime. A mission does not find its parent,
+traverse into another mode, read a campaign save or allocate global rewards.
+
+1. Choose a checked-in job from `project/dev/field/roster.gd`. Only its allowlisted
+   path goes to the scene loader. Create a fresh instance of the scene and a
+   fresh `FieldSession` from `project/dev/field/session.gd` for every attempt.
+2. Call `begin(id, adapter, pilot, context)` **before** adding the scene to
+   the tree. Check the returned boolean. A nonempty context requires a typed
+   `configure(context: Dictionary) -> bool` on the adapter. This is an extension
+   point for a future authored scenario. None of the current jobs needs a
+   quest id to run. Validate supported fields in that job. Use plain values,
+   arrays and dictionaries only. No path, node or resource from a save.
+3. The root script declares `var outcome: StringName`, initially empty,
+   `advance(pilot: bool) -> void` and `report() -> Dictionary`. The optional
+   `set_pilot(active: bool)` can disable hardware capture before mounting.
+   Each call to `FieldSession.advance` is one simulation tick. Only the host
+   advances it. The field host owns pause, focus loss and restart. Live and
+   automated input should both construct the same domain command.
+4. Subscribe to `settled` on the session or `mission_finished` on the field
+   host. The receipt contains `schema` (`gtai.field_result/1`), `id`,
+   `outcome`, `ticks` and the domain-specific `mission` report. The attempt
+   seals once. Further calls cannot pay out or advance a second time.
+   `win` and `loss` are played endings. `cancelled` means the caller stopped
+   early or removed the adapter. `invalid` means a broken outcome contract.
+   The diagnostic recorder can also time out independently of game logic.
+5. The caller cancels an abandoned session and removes the scene. The adapter
+   restores viewport, audio and input changes it made. The field host scopes
+   the uncensored language switch to the board. Automated captures use the
+   stronger variant. Steam surfaces and campaign preferences are unchanged.
+
+The adapter boundary is exercised by `test_field_session.gd`, the board walk
+and the chained tour. A future release needs an explicit production adapter,
+scenario validation, save policy and authored outcomes. Keep the current
+development host out of release exports.
+
+## Rehearse a new job
+
+- Register the id in the roster, developer job list, board copy and tool tests.
+  Keep the domain state testable without mounting the art. Provide a real
+  loss or recoverable mistake and a different route through the same inputs.
+- Run `node tools/dev/field.mjs check 01` with that id, then `walk` and
+  `tour` without an id for lifecycle coverage. A fast pilot proves reachability.
+  A device probe checks input. A blind human run is still needed for feel.
+- Use `review`, `bench` and `film` with an id in separate passes. Review
+  takes marked ticks. Benchmark measures delivered frame intervals. Movie
+  Maker fixes the recording rate. Never infer live FPS from a video file.
+- The [review workflow](studio.md) keeps the earlier build available for
+  comparison. Rebuild editorial marks after every change of route or duration.

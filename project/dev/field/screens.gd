@@ -103,7 +103,6 @@ func pause(id: String, result: StringName, interactive: bool = true) -> void:
 	if _can_resume:
 		_label(&"DELIVERY__PAUSE", 38, PAPER)
 		_focus = _button(_panel, tr(&"DELIVERY__RESUME"), _continue)
-		_language = _button(_panel, _wording(), _toggle_language)
 	elif interactive and result == &"win":
 		var next: String = _session.complete(id)
 		_label(&"FIELD__ALL" if next.is_empty() else &"FIELD__SUCCESS", 38, PAPER)
@@ -115,6 +114,8 @@ func pause(id: String, result: StringName, interactive: bool = true) -> void:
 	var retry: Button = _button(_panel, tr(&"DELIVERY__RESTART"), _pick.bind(id))
 	@warning_ignore("return_value_discarded")
 	_button(_panel, tr(&"FIELD__BACK"), _board)
+	if _can_resume:
+		_language = _button(_panel, _wording(), _toggle_language)
 	if not _focus:
 		_focus = retry
 	_focus.grab_focus.call_deferred()

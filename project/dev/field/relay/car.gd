@@ -1,4 +1,5 @@
-extends "paint.gd"
+class_name RelayCar02
+extends RelayPaint02
 ## Repeating 24-metre carriage. Painted tread strips face up, running board doors face in.
 
 

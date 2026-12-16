@@ -1,7 +1,7 @@
+class_name RelayCurrent02
 extends MeshInstance3D
 ## One additive surface for the braided magnetic pulse, arcs and retrieval burst.
 
-const Run := preload("run.gd")
 const SURGE := Color(.09, .92, 1., .452)
 const AURA := Color(.005, .64, 1., .061)
 const CORE := Color(.807, 1., 1., .84)
@@ -20,8 +20,8 @@ func _ready() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func update(d: Run, cam: Camera3D, muzzle: Vector3) -> void:
-	var age := Run.PULSE - d.cooldown
+func update(d: RelayRun02, cam: Camera3D, muzzle: Vector3) -> void:
+	var age := RelayRun02.PULSE - d.cooldown
 	var life := 11 if d.struck or d.moved else 8
 	visible = (d.pulses + d.opened > 0 and age < life) or d.link.drawing
 	if not visible:

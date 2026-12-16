@@ -61,9 +61,9 @@ func update(duel: DuelState3D) -> void:
 # Land briefly on the box-art angle at the end of the dive. DuelCamera3D supplies
 # a fresh pose each tick. Leave its lock framing intact once the attack commits.
 func _reveal(d: DuelState3D) -> void:
-	if preview or d.tick <= 104 or d.tick >= 211:
+	if preview or d.tick <= 51 or d.tick >= 108:
 		return
-	var hold: float = smoothstep(104, 151, d.tick) * (1. - smoothstep(157, 211, d.tick))
+	var hold: float = smoothstep(51, 77, d.tick) * (1. - smoothstep(80, 108, d.tick))
 	hold *= smoothstep(5., 11., d.distance()) * (1. - smoothstep(11., 18., d.distance()))
 	if hold <= 0.:
 		return
@@ -103,11 +103,11 @@ func _streaks() -> void:
 
 
 func _surge(duel: DuelState3D) -> void:
-	var dive: float = smoothstep(75., 110., duel.tick) * (1. - smoothstep(119., 155., duel.tick))
+	var dive: float = smoothstep(39., 57., duel.tick) * (1. - smoothstep(63., 79., duel.tick))
 	var shock: float = smoothstep(2., 22., duel.burst)
 	var dash: float = smoothstep(1., 12., duel.dodge)
 	var surge: float = maxf(dive, maxf(shock, dash))
-	_speed.visible = surge > .01
+	_speed.visible = surge > .01 and not preview and not SettingsStore.shared().b(&"reduced_motion")
 	if _speed.visible:
 		_brush.set_shader_parameter(&"surge", surge)
 		_brush.set_shader_parameter(&"sweep", duel.tick * .041)

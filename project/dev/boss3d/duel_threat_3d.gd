@@ -70,9 +70,7 @@ static func touches(d: DuelState3D, at: int) -> bool:
 		&"drop":
 			return d.player.distance_to(d.target) <= r
 		&"rush":
-			return (
-				d.player.distance_to(d.origin.lerp(d.destination(), float(at) / d.RUSH_TICKS)) <= r
-			)
+			return d.player.distance_to(d.rush_at(at)) <= r
 		&"pulse":
 			return absf(d.distance() - d.WAVE_SPEED * (1 + at)) <= r
 		&"sort":

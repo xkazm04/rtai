@@ -81,7 +81,10 @@ func test_early_slam_tap_is_saved_until_the_jump_can_discharge() -> void:
 	d.step(Vector2.ZERO, d.JUMP)
 	assert_false(d.can_slam())
 	d.step(Vector2.ZERO, d.OHM)
-	_advance(d, 4)
+	assert_eq(d.charge, 100)
+	# The launch locks for three ticks. A tap at +1 fires on +3.
+	d.step(Vector2.ZERO, 0)
+	assert_eq(d.charge, 100)
 	assert_false(d.can_slam())
 	d.step(Vector2.ZERO, 0)
 	assert_has(d.cues, &"slam")

@@ -7,9 +7,9 @@ var _stamp: int = -1
 
 
 func frame(style: DuelStyle3D, d: DuelState3D) -> void:
-	if d.tick <= 100 or d.tick >= 207:
+	if d.tick <= 48 or d.tick >= 109:
 		return
-	var hold: float = smoothstep(100., 149., d.tick) * (1. - smoothstep(156., 207., d.tick))
+	var hold: float = smoothstep(48., 76., d.tick) * (1. - smoothstep(80., 109., d.tick))
 	hold *= smoothstep(6.6, 10.4, d.distance()) * (1. - smoothstep(11., 16., d.distance()))
 	var cam: DuelCamera3D = style.lens
 	var side := Vector2(cam.back.y, -cam.back.x)
@@ -24,7 +24,7 @@ func frame(style: DuelStyle3D, d: DuelState3D) -> void:
 		return
 	_stamp = d.tick
 	_brace = move_toward(
-		_brace, 0. if d.velocity.length() > .1 or d.air or d.parry or d.dodge else 1., .11
+		_brace, 0. if d.velocity.length() > .1 or d.air or d.parry or d.dodge or d.jab else 1., .11
 	)
 	_ready_pose(style.hero, _brace * hold)
 

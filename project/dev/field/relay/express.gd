@@ -1,4 +1,5 @@
-extends "paint.gd"
+class_name RelayExpress02
+extends RelayPaint02
 ## Covered sorting bay, coastal truss bridge, a passenger express on the next track
 ## and the inter-island mail ferry. Each is one reusable vertex-painted surface.
 

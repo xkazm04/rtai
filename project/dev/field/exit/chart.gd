@@ -2,8 +2,8 @@ extends RefCounted
 ## Route map from the actual centre lines. Rotate with the road rather than the drift.
 const INK := Color("161f38")
 const MILK := Color("fff3d4")
-const CHART := Color("233656")
-const SEA := Color("2c5694")
+const CHART := Color("203253")
+const SEA := Color("2a589b")
 const GOLD := Color("ffb226")
 const MINT := Color("65ffd3")
 const MAP := Vector2(123, 676)
@@ -45,33 +45,35 @@ func draw(screen: Control, race: ExitChase04, path: ExitRoad04) -> void:
 	var side: int = race.route if race.route else -1
 	if race.s > ExitRoad04.FORK - 185. and race.s < ExitRoad04.JOIN:
 		_road_line(-side, GOLD, 8.)
-	_road_line(side, MILK, 11.4)
+	_road_line(side, MILK, 14.2)
 	_points()
 	_courier()
-	var p: PackedVector2Array = [
-		ORIGIN + Vector2(-11, 9),
-		ORIGIN + Vector2(0, -14),
-		ORIGIN + Vector2(11, 9),
-		ORIGIN + Vector2(0, 3)
-	]
+	var p: PackedVector2Array = [Vector2(-13, 10), Vector2(0, -16), Vector2(13, 10), Vector2(0, 4)]
+	p = Transform2D(race.grip.yaw, ORIGIN) * p
 	_screen.draw_colored_polygon(p, GOLD)
+	_screen.draw_colored_polygon([p[1], p[2], p[3]], Color("fc7018"))
 	@warning_ignore("return_value_discarded")
 	p.append(p[0])
 	_screen.draw_polyline(p, INK, 2.4, true)
 
 
 func _dial() -> void:
+	_screen.draw_circle(MAP + Vector2(0, 4), 108., Color(.073, .082, .211, .432), true, -1., true)
 	_screen.draw_circle(MAP, 105., INK, true, -1., true)
 	_screen.draw_circle(MAP, 101., Color("7689a1"), false, 1.79, true)
 	_screen.draw_circle(MAP, 94., MILK, false, 3., true)
 	_screen.draw_circle(MAP, 90., CHART, true, -1., true)
 	for shape: PackedVector2Array in _shores:
 		_screen.draw_colored_polygon(shape, SEA)
-	_screen.draw_arc(MAP, 98., 1.78, 4.81, 54, GOLD, 4., true)
+		_screen.draw_polyline(shape, Color(.337, .557, .881, .28), 1.6, true)
+	var end: float = 1.72 + TAU * clampf(_sim.s / ExitRoad04.FINISH, 0., 1.)
+	_screen.draw_arc(MAP, 101., 1.72, 5.08, 72, Color("d46713"), 5.9, true)
+	_screen.draw_arc(MAP, 101., 1.72, 5.08, 72, GOLD, 4.1, true)
+	_screen.draw_arc(MAP, 101., 1.72, end, 96, MINT, 5., true)
 	_screen.draw_arc(MAP, 90., .57, 2.12, 45, INK, 3., true)
-	for i: int in 24:
-		var ray := Vector2.from_angle(i * PI / 12.)
-		_screen.draw_line(MAP + ray * 95., MAP + ray * 101., INK, 2., true)
+	for i: int in 16:
+		var ray := Vector2.from_angle(i * PI / 8.)
+		_screen.draw_line(MAP + ray * 97., MAP + ray * 104., INK, 2., true)
 	for x: float in [-49., 0., 49.]:
 		var y: float = sqrt(7900. - x * x)
 		var grid := Color(.54, .65, .945, .14)
@@ -101,6 +103,7 @@ func _road_line(side: int, color: Color, w: float) -> void:
 		return
 	_screen.draw_polyline(line, INK, w + 5.4, true)
 	_screen.draw_polyline(line, color, w, true)
+	_screen.draw_polyline(line, Color(.333, .254, .513, .088), 1.4, true)
 	if _sim.s > ExitRoad04.FINISH - 151.:
 		_flag(line[-1])
 

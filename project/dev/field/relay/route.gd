@@ -1,3 +1,4 @@
+class_name RelayRoute02
 extends RefCounted
 ## Route is measured from the first gangway. Drones enter the next carriage before
 ## a pulse can reach them. Each gate is only tested as the runner crosses its leading face.
@@ -18,6 +19,7 @@ class Flight:
 	var blink: int
 	var passed: bool
 	var facing: float
+	var impact := RelayImpact02.new()
 
 	func _init(id: int, station: float, type: StringName) -> void:
 		serial = id
@@ -28,6 +30,13 @@ class Flight:
 			layers = 2
 		elif type == &"relay":
 			layers = RELAY_LAYERS
+
+	func tag(eye: Vector3, direction: Vector3, frame: int, amplified: bool) -> void:
+		if passed or layers == 0:
+			return
+		impact.record(eye, direction, position, frame, amplified)
+		layers = maxi(0, layers - (2 if amplified else 1))
+		blink = 11
 
 	func fly(meters: float, t: float) -> void:
 		blink = maxi(0, blink - 1)
@@ -68,6 +77,10 @@ class Gate:
 	func _init(station: float, lane: float) -> void:
 		marker = station
 		side = lane
+
+	func lower() -> void:
+		passed = true
+		retract = 20
 
 	func panel(meters: float) -> Vector3:
 		return Vector3(side * .93, 1.066, meters - marker + .03)
@@ -110,6 +123,12 @@ func closest_gate() -> Gate:
 		if not gate.passed:
 			return gate
 	return null
+
+
+func clear_path() -> void:
+	# A relay unlock can come before the final stack crosses the camera.
+	if closest_gate() == gates[-1]:
+		gates[-1].lower()
 
 
 func animate(meters: float, seconds: float) -> void:

@@ -42,7 +42,7 @@ func message(chase: ExitChase04) -> String:
 		label = tr(&"EXIT04__TAIL")
 	elif chase.s > 2480. and chase.s < 2650.:
 		label = tr(&"EXIT04__FINAL")
-	elif chase.drifting and chase.charge > .45 and chase.tick < 1020:
+	elif chase.drifting and chase.charged() and chase.tick < 1020:
 		label = _release
 	return label
 

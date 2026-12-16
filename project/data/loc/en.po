@@ -1183,6 +1183,24 @@ msgstr "THOOM!"
 msgid "DELIVERY__CLANG"
 msgstr "KLANG!"
 
+msgid "DELIVERY__EVADED"
+msgstr "PERFECT DODGE"
+
+msgid "DELIVERY__EVADED@joke"
+msgstr "MISSED ME, ASSHOLE"
+
+msgid "DELIVERY__RETURN@joke"
+msgstr "SIGN FOR THIS, ASSHOLE"
+
+msgid "DELIVERY__OPEN@joke"
+msgstr "RACK'S FUCKED   /   DOUBLE DAMAGE"
+
+msgid "DELIVERY__WIN@joke"
+msgstr "KEEP THE DAMN TIP"
+
+msgid "DELIVERY__AIR@joke"
+msgstr "EAT TARMAC"
+
 msgid "DUEL__OPPONENT"
 msgstr "Boss   /   {name}      ›"
 
@@ -1227,6 +1245,12 @@ msgstr "Opening catches   {n}"
 
 msgid "KILN__DETAIL"
 msgstr "Jump the wave. Counter the rush. Step out of the press. Flank the furnace jet for extra damage."
+
+msgid "KILN__OPEN@joke"
+msgstr "BOILER'S FUCKED   /   DOUBLE DAMAGE"
+
+msgid "KILN__WIN@joke"
+msgstr "COLD AS HELL"
 
 msgid "FIELD__BRAND"
 msgstr "RTAI   /   PORT AUTHORITY"
@@ -1720,6 +1744,66 @@ msgstr "Final bend   •   Reach the chequered line"
 msgid "EXIT04__TAIL"
 msgstr "Catch the truck   •   Finish within 25 m"
 
+msgid "EXIT04__HEAD"
+msgstr "His head is still on the clock."
+
+msgid "EXIT04__HEAD@joke"
+msgstr "Shit. His head's still on the clock."
+
+msgid "EXIT04__BACKUP"
+msgstr "His backup already took his shift."
+
+msgid "EXIT04__BACKUP@joke"
+msgstr "Fuck me. His backup wants overtime."
+
+msgid "EXIT04__GATE"
+msgstr "That gate was on probation."
+
+msgid "EXIT04__GATE@joke"
+msgstr "Shit. There goes my safety bonus."
+
+msgid "EXIT04__RAIL"
+msgstr "That rail comes out of my pay."
+
+msgid "EXIT04__RAIL@joke"
+msgstr "Fuck. They bill by the dent."
+
+msgid "EXIT04__AIR"
+msgstr "Do we get paid for air time?"
+
+msgid "EXIT04__AIR@joke"
+msgstr "Airborne. Off the fucking clock."
+
+msgid "EXIT04__SKIM"
+msgstr "Still got both mirrors!"
+
+msgid "EXIT04__SKIM@joke"
+msgstr "Holy shit. Both mirrors!"
+
+msgid "EXIT04__HIGH"
+msgstr "The boss gets the scenic route."
+
+msgid "EXIT04__HIGH@joke"
+msgstr "Look at that bastard's corner office."
+
+msgid "EXIT04__LOW"
+msgstr "Freight gets the basement."
+
+msgid "EXIT04__LOW@joke"
+msgstr "Down in the guts of this shithole."
+
+msgid "EXIT04__RUBBER"
+msgstr "Those tires were leased."
+
+msgid "EXIT04__RUBBER@joke"
+msgstr "Those were the good fucking tires."
+
+msgid "EXIT04__BONUS"
+msgstr "I've earned a paid bathroom break."
+
+msgid "EXIT04__BONUS@joke"
+msgstr "All that for a paid piss break."
+
 msgid "RELAY__TAG"
 msgstr "TAG CARRIERS"
 
@@ -1806,6 +1890,54 @@ msgstr "[use]  REWIND NOW"
 
 msgid "RELAY__POWER"
 msgstr "DOUBLE PULSE"
+
+msgid "RELAY__FRAGILE"
+msgstr "MARKED FRAGILE"
+
+msgid "RELAY__FRAGILE@joke"
+msgstr "I SAID FUCKING FRAGILE"
+
+msgid "RELAY__BOLTS"
+msgstr "I DROPPED A BOLT"
+
+msgid "RELAY__BOLTS@joke"
+msgstr "THOSE WERE MY GOOD NUTS"
+
+msgid "RELAY__WRAP"
+msgstr "ADD BUBBLE WRAP"
+
+msgid "RELAY__WRAP@joke"
+msgstr "BUBBLE WRAP MY ASS"
+
+msgid "RELAY__WARRANTY"
+msgstr "WARRANTY VOID"
+
+msgid "RELAY__WARRANTY@joke"
+msgstr "OH SHIT, MY SPINE"
+
+msgid "RELAY__REPAIR"
+msgstr "REASSEMBLY REQUIRED"
+
+msgid "RELAY__REPAIR@joke"
+msgstr "PUT ME BACK, ASSHOLE"
+
+msgid "RELAY__BODY"
+msgstr "DISPATCHED IN PARTS"
+
+msgid "RELAY__BODY@joke"
+msgstr "WHO THE HELL HAS MY LEGS?"
+
+msgid "RELAY__DEAD"
+msgstr "PERMANENTLY OFFLINE"
+
+msgid "RELAY__DEAD@joke"
+msgstr "NEXT STOP, HELL"
+
+msgid "RELAY__PENSION"
+msgstr "EARLY RETIREMENT"
+
+msgid "RELAY__PENSION@joke"
+msgstr "SHIT. I HAD A PENSION."
 
 msgid "MAIL__PORT"
 msgstr "PARCEL PORT"

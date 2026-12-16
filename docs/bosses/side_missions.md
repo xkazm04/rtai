@@ -12,15 +12,20 @@ These are developer prototypes. No campaign flags, inventory, saves or unlocks c
 Read the [three-hour playtest report](side_mission_results.md) for timings,
 alternate routes and known limits. The comparisons use automated play.
 
+The [subengine library](engines/README.md) explains the reusable parts,
+the attempt lifecycle and the decisions that the campaign still owns.
+Use Language on the board or pause card to switch the dialogue overlay.
+The selection lasts for this board session. Automated takes use the uncensored lines.
+
 ## Dispatches
 
 | ID | Mission | What to try |
 | --- | --- | --- |
-| 01 | Shift Change | Get through the gate. Trade a signed favour for access or prove the forgery. Check the seal, the scale and the tram. Two false statements cost the pass. |
+| 01 | Shift Change | Get through the gate. Trade a signed favour for access or prove the forgery. Check the seal, the scale and the tram. Two false statements cost the pass. Get all three logs and a willing witness to go public. |
 | 02 | Relay Run | Stay on the train. Tag 18 carriers and keep a lock on the relay as it comes home. Spend three cells to drop a tall gate or slide past it. Red takes two hits. Mint repairs Rivet. |
 | 03 | Cloudbreak | Defeat Daystar or complete three Links with each ally to free the manta. For a tougher fight, pick Flare with left or right before the first move. |
 | 04 | Last Exit | Chase the truck to within 25 m or recover 24 gold parcels before crossing the line. Try the ramps on the left and the sidings on the right. |
-| 05 | Missing Minutes | Inspect the clock, find the ticket and question Pip. Repair the recorder, identify the matching gate and correct the departure stamp. A wrong answer leaves a way back. |
+| 05 | Missing Minutes | Inspect the clock, find the ticket and question Pip. Repair the recorder, identify the matching gate and correct the departure stamp. A wrong answer leaves a way back. The severed hand, ticket and notice board establish the porter's identity. |
 | 06 | Silent Manifest | Infiltrate three harbour decks and escape with both records. Break sight behind cargo, distract the guards, and choose the lift or the vent. |
 | 07 | Switchyard | Catch the departing plane. Swing over the presses or ride the trains to collect five freight seals. Spend three cells to jump again in midair. |
 | 09 | Rewire | Beat the dealer in a café duel. Watch the next attack to decide whether to defend or strike. For an alternate win, draft the Vault Key and reflect attacks to open three locks. |

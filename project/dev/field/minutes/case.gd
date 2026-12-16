@@ -1,7 +1,6 @@
 extends RefCounted
 ## Each transition comes from a hit-tested click, including the investigation replay.
 const Clues = preload("res://dev/field/minutes/clues.gd")
-const Evidence = preload("res://dev/field/evidence.gd")
 const TESTIMONY: Array[StringName] = [&"wrist", &"order", &"receipt"]
 const MINUTES: Array[int] = [-5, 5, 15]
 const SPOTS: Dictionary[String, Rect2] = {
@@ -22,7 +21,7 @@ const SPOTS: Dictionary[String, Rect2] = {
 const ITEMS: Array[String] = ["gear", "key", "stub", "wire", "tape", "seal"]
 const EXIT: Rect2 = Rect2(1254, 149, 76, 75)
 const SUBMIT: Rect2 = Rect2(902, 647, 365, 80)
-var dossier := Evidence.new()
+var dossier := FieldEvidence.new()
 var room: String = "office"
 var bag: Array[String] = []
 var say: String = "start"

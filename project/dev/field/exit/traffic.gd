@@ -11,6 +11,8 @@ var _pad: Mesh
 var _barricade: Mesh
 var _lift: Mesh
 var _tug: Mesh
+var _scrap: Mesh
+var _van_load: Array[MeshInstance3D] = []
 
 
 func build(path: ExitRoad04, sim: ExitChase04, coat: ShaderMaterial) -> void:
@@ -22,10 +24,12 @@ func build(path: ExitRoad04, sim: ExitChase04, coat: ShaderMaterial) -> void:
 	_barricade = kit.barrier()
 	_lift = kit.ramp()
 	_tug = kit.tug()
+	_scrap = kit.tug(false)
 	lorry = ExitCast04.mount(self, _van, coat)
 	for i: int in 3:
 		var loaded: MeshInstance3D = ExitCast04.mount(lorry, _cargo, coat)
 		loaded.position = Vector3(.43 if i == 0 else -.38, 2.3 if i == 2 else 1.53, 1.96)
+		_van_load.append(loaded)
 		loaded.scale *= .78
 		loaded.rotation.z = .24 - i * .14
 	_landing_points(sim)
@@ -53,6 +57,13 @@ func sync(sim: ExitChase04) -> void:
 	lorry.rotate_object_local(Vector3.UP, facing - ExitRoad04.bend(sim.truck, route) * .132)
 	lorry.rotate_object_local(Vector3.BACK, ExitRoad04.bend(sim.truck, route) * .084)
 	lorry.scale *= 1.087
+	for i: int in _van_load.size():
+		var loose := _van_load[i]
+		var mass: float = 1. if i == 2 else .427
+		var sway: float = sin(sim.truck * .29 + i * 2.7) * .09
+		loose.rotation.z = .24 - i * .14 + sway * mass
+		loose.position.y = (2.31 if i == 2 else 1.524) + absf(sway) * mass
+		loose.position.z = 2.123 + sin(sim.truck * .158 + i) * mass * .192
 	for i: int in _items.size():
 		var d: ExitFreight04.Drop = sim.freight.items[i]
 		var item: MeshInstance3D = _items[i]
@@ -116,6 +127,8 @@ func _roll_in(sim: ExitChase04, d: ExitFreight04.Drop, part: MeshInstance3D) -> 
 
 
 func _crumple(item: MeshInstance3D, d: ExitFreight04.Drop, sim: ExitChase04) -> void:
+	if d.kind == ExitFreight04.Kind.TUG and item.mesh == _tug:
+		item.mesh = _scrap
 	var age: float = 1. - sim.impact / 34.
 	var kick: float = 1. - pow(1. - age, 3.)
 	var dir: float = sim.knock_side

@@ -1,3 +1,4 @@
+class_name RelayRetrieval02
 extends RefCounted
 ## Once the carrier's rings release, keep the magnetic link on it while the package
 ## travels home. A short break in aim or trigger pressure lets the tether slip.

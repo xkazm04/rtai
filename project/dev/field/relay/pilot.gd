@@ -1,12 +1,9 @@
+class_name RelayPilot02
 extends RefCounted
 ## Scripted runner. Steering, aim speed, cells, collisions and pulse reach match live play.
 
-const Run := preload("run.gd")
-const Route := preload("route.gd")
-const Command := preload("command.gd")
 
-
-func steer(state: Run, cmd: Command) -> void:
+func steer(state: RelayRun02, cmd: RelayCommand02) -> void:
 	var gate := state.course.closest_gate()
 	var t := state.tick / 60.
 	var target_x := sin(t * .91) * .94
@@ -24,7 +21,7 @@ func steer(state: Run, cmd: Command) -> void:
 	if gate and gate.side != 0. and remaining < 8.7 and remaining > 3.1 and _prefer_panel(gate):
 		var delta := gate.panel(state.meters) - state.eye
 		desired = Vector2(atan2(delta.x, -delta.z), asin(delta.normalized().y))
-		cmd.lift = state.panel == gate and state.cells >= Run.LIFT
+		cmd.lift = state.panel == gate and state.cells >= RelayRun02.LIFT
 	elif next:
 		var delta := next.position - state.eye
 		desired = Vector2(atan2(delta.x, -delta.z), asin(delta.normalized().y))
@@ -36,7 +33,7 @@ func steer(state: Run, cmd: Command) -> void:
 	cmd.aim = ((desired - state.aim) * .163).limit_length(.031)
 
 
-func _prefer_panel(gate: Route.Gate) -> bool:
+func _prefer_panel(gate: RelayRoute02.Gate) -> bool:
 	return (
 		(gate.marker > 56. and gate.marker < 70.)
 		or (gate.marker > 135. and gate.marker < 148.)
@@ -44,10 +41,10 @@ func _prefer_panel(gate: Route.Gate) -> bool:
 	)
 
 
-func _choose(state: Run) -> Route.Flight:
+func _choose(state: RelayRun02) -> RelayRoute02.Flight:
 	if state.link.live:
 		return state.course.flights[-1]
-	for drone: Route.Flight in state.course.flights:
+	for drone: RelayRoute02.Flight in state.course.flights:
 		if drone.passed or drone.layers == 0:
 			continue
 		var distance := -drone.position.z

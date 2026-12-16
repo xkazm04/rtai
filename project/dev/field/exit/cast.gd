@@ -49,6 +49,7 @@ func cabin() -> ArrayMesh:
 		tube(Vector3(.56 * sign_x, 1.48, .48), Vector3(.56 * sign_x, .919, .61), .065, INK)
 		tube(Vector3(.56 * sign_x, 1.45, .49), Vector3(.612 * sign_x, 1.32, -.84), .038, DARK)
 		tube(Vector3(.612 * sign_x, 1.32, -.84), Vector3(.611 * sign_x, .87, -.86), .046, FIRE)
+		_axle_detail(sign_x)
 	_travel_case()
 	return finish()
 
@@ -62,6 +63,10 @@ func wheel() -> ArrayMesh:
 		drum(Vector3(.316 * sign_x, 0, 0), .263, .03, SLATE, AXLE)
 		drum(Vector3(.328 * sign_x, 0, 0), .156, .045, INK, AXLE)
 		drum(Vector3(.35 * sign_x, 0, 0), .084, .044, STEEL, AXLE)
+		drum(Vector3(.371 * sign_x, 0, 0), .064, .022, SLATE, AXLE)
+		for j: int in 8:
+			var spoke := Basis(Vector3.RIGHT, TAU * j / 8.)
+			box(spoke * Vector3(.32 * sign_x, .203, 0), Vector3(.042, .114, .037), INK, .01, spoke)
 		for j: int in 6:
 			var spin := Basis(Vector3.RIGHT, TAU * j / 6.)
 			drum(spin * Vector3(.346 * sign_x, 0, .123), .021, .028, IRON, AXLE)
@@ -69,55 +74,7 @@ func wheel() -> ArrayMesh:
 		var axle := Basis(Vector3.RIGHT, TAU * i / 22.)
 		for sx: float in [-1., 1.]:
 			var grip: Basis = axle * Basis(Vector3.UP, sx * .131)
-			box(axle * Vector3(sx * .134, .522, 0), Vector3(.249, .037, .127), TREAD, .014, grip)
-	return finish()
-
-
-func driver() -> ArrayMesh:
-	box(Vector3(0, 1.38, .096), Vector3(.676, .448, .54), SLATE, .104)
-	drum(Vector3(0, 1.58, .06), .358, .204, DARK)
-	drum(Vector3(0, 1.61, .06), .354, .178, ORANGE)
-	for i: int in 8:
-		var ring := Basis(Vector3.UP, i * TAU / 8.)
-		box(
-			Vector3(0, 1.61, .06) + ring * Vector3(0, 0, .353),
-			Vector3(.133, .185, .021),
-			INK,
-			.01,
-			ring * Basis(Vector3.BACK, -.41)
-		)
-	for sign_x: float in [-1., 1.]:
-		var shoulder := Vector3(sign_x * .346, 1.481, .07)
-		var elbow := Vector3(sign_x * .583, 1.33, -.243)
-		var hand := Vector3(sign_x * .44, 1.45, -.58)
-		tube(shoulder, elbow, .139, SHELL)
-		tube(elbow, hand, .118, SLATE)
-		tube(elbow.lerp(hand, .08), elbow.lerp(hand, .29), .157, SHELL)
-		tube(elbow.lerp(hand, .305), elbow.lerp(hand, .417), .143, MINT)
-		tube(elbow.lerp(hand, .44), elbow.lerp(hand, .89), .132, ENAMEL)
-		drum(hand, .118, .181, INK, AXLE)
-		tube(hand, hand + Vector3(0, -.196, 0), .045, GOLD)
-	return finish()
-
-
-func helmet() -> ArrayMesh:
-	box(Vector3.ZERO, Vector3(.544, .374, .464), SHELL, .087)
-	box(Vector3(0, .035, -.106), Vector3(.551, .236, .368), ENAMEL, .092)
-	box(Vector3(0, .014, .235), Vector3(.369, .159, .036), SHELL, .032)
-	box(Vector3(0, .026, .26), Vector3(.24, .065, .028), DARK, .012)
-	box(Vector3(0, .031, .276), Vector3(.193, .03, .021), MINT, .008)
-	for sign_x: float in [-1., 1.]:
-		var a: float = sign_x
-		drum(Vector3(.282 * a, 0., 0.), .171, .087, DARK, AXLE)
-		drum(Vector3(.325 * a, 0., 0.), .141, .053, SLATE, AXLE)
-		drum(Vector3(.354 * a, 0., 0.), .098, .023, INK, AXLE)
-		drum(Vector3(.368 * a, 0., 0.), .051, .023, GOLD, AXLE)
-		drum(Vector3(.146 * a, .014, .26), .017, .02, INK, FACE)
-		box(Vector3(.17 * a, .182, -.034), Vector3(.11, .086, .14), INK, .026)
-		tube(Vector3(.18 * a, .168, -.03), Vector3(.168 * a, .408, -.056), .035, SLATE)
-		drum(Vector3(.168 * a, .417, -.056), .057, .091, INK, FACE)
-		drum(Vector3(.168 * a, .417, -.012), .029, .025, STEEL, FACE)
-	tube(Vector3(-.158, .417, -.056), Vector3(.158, .417, -.056), .042, GOLD)
+			box(axle * Vector3(sx * .134, .522, 0), Vector3(.258, .028, .133), TREAD, .014, grip)
 	return finish()
 
 
@@ -178,3 +135,19 @@ func _suspension(a: float) -> void:
 		drum(Vector3(.974 * a, .555, z), .161, .17, SLATE, AXLE)
 		for j: int in 4:
 			drum(Vector3(a * (.886 + j * .049), .554, z), .147, .019, INK, AXLE)
+
+
+func _axle_detail(side: float) -> void:
+	var p := Vector3(side * .964, .611, 1.203)
+	var tilt := Basis(Vector3.BACK, -side * .367)
+	for i: int in 6:
+		var col: Color = IRON if i % 2 else DARK
+		drum(p + tilt * Vector3.UP * (i * .053 - .13), .086, .052, col, tilt)
+	for y: float in [.796, .96]:
+		var f := Vector3(.84 * side, y, 1.456)
+		drum(f, .025, .038, SLATE, FACE)
+	drum(Vector3(.712 * side, .437, 1.325), .067, .073, GOLD, FACE)
+	drum(Vector3(.712 * side, .437, 1.356), .042, .05, INK, FACE)
+	for j: int in 2:
+		var bolt := Vector3(side * (.508 + .27 * j), 1.099, 1.243)
+		drum(bolt, .019, .017, SLATE)

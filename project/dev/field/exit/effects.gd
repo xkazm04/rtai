@@ -9,6 +9,7 @@ var _vehicle: Node3D
 var _brush := ShaderMaterial.new()
 var _edge := ColorRect.new()
 var _smoke: Array[MeshInstance3D] = []
+var _wind: Array[Vector3] = []
 var _birth: Array[int] = []
 var _index: int = 0
 
@@ -37,6 +38,7 @@ func build(car: Node3D, rear: Node3D, camera: Camera3D, chase: ExitChase04) -> v
 		cloud.set_instance_shader_parameter(&"index", i * 1.713)
 		_smoke.append(cloud)
 		_birth.append(-200)
+		_wind.append(Vector3.ZERO)
 
 
 func sync() -> void:
@@ -51,24 +53,26 @@ func sync() -> void:
 func _dust() -> void:
 	var sim: ExitChase04 = _state
 	if (
-		(sim.drifting or sim.braking or sim.impact or absf(sim.slide) > 7.8)
+		(sim.grip.scrub > .24 or sim.braking or sim.impact or sim.landing > 4)
 		and not calm
 		and sim.lift < .13
+		and sim.tick % 2 == 0
 	):
 		for side: int in [-1, 1]:
-			var v := Vector3((1.356 + sin(sim.tick * 3.1) * .177) * side, .201, 1.187)
+			var v := Vector3((1.413 + sin(sim.tick * 3.1) * .19) * side, .201, 1.187)
 			var cloud: MeshInstance3D = _smoke[_index]
 			cloud.position = _vehicle.to_global(v)
 			_birth[_index] = sim.tick
+			_wind[_index] = _vehicle.basis * Vector3(.067 * side, .038, -.278)
 			_index = (_index + 1) % _smoke.size()
 	for i: int in _smoke.size():
 		var puff: MeshInstance3D = _smoke[i]
-		var age: float = (sim.tick - _birth[i]) * .071
+		var age: float = (sim.tick - _birth[i]) * .056
 		puff.visible = age < 1.
 		if age >= 1.:
 			continue
-		puff.position -= _vehicle.basis.z * .367 - Vector3.UP * (.03 + absf(sin(i * 2.7)) * .036)
-		puff.basis = _camera.basis.scaled(Vector3.ONE * (.593 + age * 1.264))
+		puff.position += _wind[i] + Vector3.UP * absf(sin(i * 2.7)) * .023
+		puff.basis = _camera.basis.scaled(Vector3.ONE * (.608 + age * 1.194))
 		puff.set_instance_shader_parameter(&"age", age)
 
 
@@ -87,16 +91,19 @@ func _jet(side: float) -> void:
 	var flicker: float = 0. if calm else .106 * sin(_state.tick * .793 + side)
 	var boost: float = minf(1., _state.dash * .063)
 	var distance: float = smoothstep(14., 42., _state.speed) * .857 + .38 + flicker + boost * .38
+	distance *= (1. - .77 * _state.grip.pedal)
 	var nozzle: Vector2 = _camera.unproject_position(_coach.to_global(p))
 	var tip: Vector2 = _camera.unproject_position(_coach.to_global(p + Vector3.BACK * distance))
 	var normal: Vector2 = nozzle.direction_to(tip).orthogonal()
+	if _state.grip.pedal > .98:
+		return
 	for i: int in 5:
-		var width: float = (24. - i * 4.97) * size.y / 800.
+		var width: float = (24. - i * 4.68 + boost * 1.63) * size.y / 800.
 		var dir: Vector2 = (tip - nozzle) * (1. - i * .11)
 		var ribbon: PackedVector2Array = [
 			nozzle - normal * width, nozzle + normal * width, nozzle + dir
 		]
-		var tint := Color(.156, 1., .817, .113 + i * .063)
+		var tint := Color(.156, 1., .817, .119 + i * .074)
 		if i == 4:
 			tint = Color("c2fff5")
 		draw_colored_polygon(ribbon, tint)
@@ -147,7 +154,7 @@ func _impact() -> void:
 		return
 	var t: float = (34 - _state.impact) / 27.
 	var center: Vector2 = _camera.unproject_position(
-		_vehicle.to_global(Vector3(signf(_state.x) * 1.424, .64, -.77))
+		_vehicle.to_global(Vector3(_state.contact_side * 1.424, .64, -.77))
 	)
 	for i: int in 18:
 		var ray := Vector2.from_angle(i * 2.39)

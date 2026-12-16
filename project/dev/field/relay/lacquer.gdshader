@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
+uniform float damage = 0.;
 uniform float flash = 0.0;
 uniform float emissive = 2.45;
 uniform float patina = 45.;
@@ -37,6 +38,7 @@ void fragment() {
 	shade += sky_rim*vec3(.045,.094,.19) + trim*vec3(.047,.063,.071);
 	vec3 lamp = mix(c,c*vec3(1.13,.77,.39),step(.88,c.r));
 	shade += light*lamp*emissive + flash*vec3(.72,.93,1.);
+	shade += vec3(.81,.057,.006)*damage*(.71*edge + .182);
 	EMISSION = mix(shade, vec3(.226,.432,.806),fog);
 }
 

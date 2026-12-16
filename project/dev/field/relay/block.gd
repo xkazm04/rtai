@@ -1,4 +1,5 @@
-extends "paint.gd"
+class_name RelayBlock02
+extends RelayPaint02
 ## Stacked route blocks and the low timing beam share their actual collision silhouettes.
 
 
@@ -38,4 +39,14 @@ func timing_bar() -> ArrayMesh:
 	for k: float in [-1., 1.]:
 		var p := Vector3(.157 * k, .359, .441)
 		box(p, Vector3(.126, .478, .064), MINT, .016, Basis(Vector3.BACK, k * .825))
+	return finish()
+
+
+func slat() -> ArrayMesh:
+	box(Vector3.ZERO, Vector3(.369, .18, .132), ORANGE, .026)
+	box(Vector3.BACK * .051, Vector3(.366, .147, .072), NAVY, .016)
+	for s: float in [-1., 1.]:
+		var p := Vector3(.027 * s, .0, .089)
+		panel(p, Vector3.RIGHT * .034, Vector3(-.066, .142, 0), SHELL)
+		hex_head(Vector3(.141 * s, 0, .091), .016, FACE)
 	return finish()

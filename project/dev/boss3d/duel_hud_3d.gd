@@ -58,7 +58,7 @@ func _draw() -> void:
 		if _result > 65:
 			_result_card(mid)
 		return
-	if duel.tick < 58:
+	if duel.tick < DuelIntro3D.CUT + 9:
 		_approach(mid)
 		return
 	if duel.tick < duel.INTRO:
@@ -83,7 +83,7 @@ func _approach(mid: float) -> void:
 		color = SOUL
 	_strip(Vector2(mid - 190, 25), Vector2(380, 50), INK)
 	_center(top, Vector2(mid, 57), 20, color)
-	if not duel.approach:
+	if not duel.approach or not (duel.show_timing or duel.show_areas):
 		return
 	var ready: bool = duel.show_timing and duel.approach <= duel.score.guard_ticks
 	var prompt: String = tr(&"DELIVERY__FIRST") if duel.show_areas else tr(&"DELIVERY__WATCH")
@@ -134,19 +134,21 @@ func _window(mid: float) -> void:
 	var paper: Color = PAPER
 	var fill: float = 0.
 	if d.slam:
-		label = tr(&"DELIVERY__AIR")
+		label = Loc.t(&"DELIVERY__AIR")
 		paper = SOUL
 	elif _return > 0 and not d.broken:
-		label = tr(duel.score.label(&"RETURN")) if d.move.id == &"drop" else tr(&"DELIVERY__GUARD")
+		label = (
+			Loc.t(duel.score.label(&"RETURN")) if d.move.id == &"drop" else tr(&"DELIVERY__GUARD")
+		)
 		paper = SOUL
 	elif d.broken:
-		label = tr(duel.score.label(&"PHASE2")) if _phase > 0 else tr(duel.score.label(&"OPEN"))
+		label = tr(duel.score.label(&"PHASE2")) if _phase > 0 else Loc.t(duel.score.label(&"OPEN"))
 		paper = SOUL
-		fill = d.broken / 100.
+		fill = d.broken / 76. if d.show_timing else 0.
 	elif d.riposte > 0 and (eta < 0 or eta > 24):
-		label = tr(&"DELIVERY__SLIP")
+		label = tr(&"DELIVERY__SLIP") if d.show_timing else Loc.t(&"DELIVERY__EVADED")
 		paper = SOUL
-		fill = d.riposte / 52.
+		fill = d.riposte / 52. if d.show_timing else 0.
 	elif d.show_timing and d.left >= -DuelThreat3D.last(d.move.id):
 		label = _legend.hint(d, eta)
 		if eta > 0:
@@ -167,7 +169,7 @@ func _result_card(mid: float) -> void:
 	var win: bool = duel.hull <= 0
 	_strip(Vector2(mid - 312, y - 86), Vector2(654, 162), Color(INK, .95))
 	_strip(Vector2(mid - 312, y - 86), Vector2(654, 4), SOUL if win else RED)
-	var title: String = tr(duel.score.label(&"WIN")) if win else tr(&"DELIVERY__LOSE")
+	var title: String = Loc.t(duel.score.label(&"WIN")) if win else tr(&"DELIVERY__LOSE")
 	_center(title, Vector2(mid, y - 27), 41, SOUL if win else RED)
 	var count: String = tr(duel.score.label(&"RETURNED")).format({"n": duel.returns})
 	_center(count, Vector2(mid, y + 14), 20, PAPER)

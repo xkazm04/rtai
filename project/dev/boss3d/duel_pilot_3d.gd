@@ -4,7 +4,9 @@ extends RefCounted
 
 
 static func step(d: DuelState3D) -> void:
-	var buttons: int = d.STRIKE if d.tick > 270 else 0
+	var buttons: int = d.STRIKE if d.tick > d.INTRO + 72 else 0
+	if _first_wave(d):
+		buttons = 0
 	var eta: int = d.eta()
 	var stick: Vector2 = _steer(d)
 	if d.approach == 8:
@@ -43,10 +45,19 @@ static func _escape(d: DuelState3D) -> Vector2:
 	return side
 
 
+## Bait the first charge by opening a gap on landing from the wave.
+static func _first_wave(d: DuelState3D) -> bool:
+	return d.move.id == &"pulse" and d.tick < d.INTRO + 145
+
+
 static func _steer(d: DuelState3D) -> Vector2:
-	if d.tick < 270:
+	if d.tick < d.INTRO + 72:
 		return Vector2.ZERO
 	var aim: Vector2 = d.player.direction_to(d.boss)
+	if _first_wave(d) and d.left <= -47:
+		return -aim
+	if d.move.id == &"rush" and not d.broken and d.tick < d.INTRO + 256:
+		return Vector2.ZERO if d.left > 0 else aim * .34
 	if d.move.id == &"vent" and d.left < 36 and d.left > -38:
 		var relative: Vector2 = d.player - d.pattern.origin
 		var axis: Vector2 = d.pattern.right()

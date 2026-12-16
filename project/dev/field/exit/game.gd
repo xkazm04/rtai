@@ -11,16 +11,15 @@ var _sound := preload("res://dev/field/exit/engine.gd").new()
 var _calm: bool = false
 var _effects := preload("res://dev/field/exit/effects.gd").new()
 var _hud := preload("res://dev/field/exit/hud.gd").new()
-var _frame := Node3D.new()
+var _frame := preload("res://dev/field/exit/suspension.gd").new()
+var _treads := preload("res://dev/field/exit/skids.gd").new()
+var _wreck := preload("res://dev/field/exit/wreck.gd").new()
 var _msaa: Viewport.MSAA
-var _coach: MeshInstance3D
-var _head: MeshInstance3D
-var _wheels: Array[MeshInstance3D] = []
 var _lens := Camera3D.new()
 var _paint := ShaderMaterial.new()
-var _spin: float = 0.
-var _yaw: float = 0.
 var _look: float = 0.
+var _pull: float = .0
+var _rush: float = .0
 
 
 func _ready() -> void:
@@ -39,7 +38,11 @@ func _ready() -> void:
 	ink.shader = preload("res://dev/servo3d/outline.gdshader")
 	_paint.next_pass = ink
 	_traffic.build(_path, chase, _paint)
-	_vehicle()
+	add_child(_frame)
+	_frame.build(_paint)
+	add_child(_treads)
+	add_child(_wreck)
+	_wreck.build(_paint)
 	_hud.chase = chase
 	_hud.road = _path
 	var layer := CanvasLayer.new()
@@ -47,7 +50,7 @@ func _ready() -> void:
 	layer.add_child(_effects)
 	_effects.path = _path
 	_effects.calm = _calm
-	_effects.build(_frame, _coach, _lens, chase)
+	_effects.build(_frame, _frame.coach, _lens, chase)
 	layer.add_child(_hud)
 	_sync()
 
@@ -71,6 +74,11 @@ func report() -> Dictionary:
 		"distance_m": roundi(chase.s),
 		"gap_m": roundi(chase.truck - chase.s),
 		"collisions": chase.struck,
+		"drift_boosts": chase.slides,
+		"slip_ticks": chase.style,
+		"near_misses": chase.passes,
+		"tugs_wrecked": chase.smashed,
+		"rail_scuffs": chase.scuffs,
 		"jumps": chase.jumps,
 		"avoided": chase.dodged,
 		"boosts": chase.boosts,
@@ -130,45 +138,11 @@ func _daylight() -> void:
 	lamp.shadow_bias = .035
 
 
-func _vehicle() -> void:
-	add_child(_frame)
-	_coach = ExitCast04.mount(_frame, ExitCast04.new().cabin(), _paint)
-	_head = ExitCast04.mount(_coach, ExitCast04.new().helmet(), _paint)
-	_head.position = Vector3(0, 1.971, .051)
-	_head.scale *= 1.21
-	@warning_ignore("return_value_discarded")
-	ExitCast04.mount(_coach, ExitCast04.new().driver(), _paint)
-	var tire: Mesh = ExitCast04.new().wheel()
-	for z: float in [1.02, -1.02]:
-		for side: float in [-1., 1.]:
-			var wheel := ExitCast04.mount(_frame, tire, _paint)
-			wheel.position = Vector3(1.285 * side, .542, z)
-			if z < 0:
-				wheel.scale *= .86
-				wheel.position.y = .461
-			_wheels.append(wheel)
-
-
 func _sync() -> void:
-	var turn: float = chase.bend * (.41 if chase.drifting else .113)
-	_yaw = lerpf(_yaw, -turn - chase.slide * .022, .106)
-	_frame.transform = _path.frame(chase.s, chase.route, chase.x)
-	_frame.position += _frame.basis.y * chase.lift
-	_frame.rotate_object_local(Vector3.UP, _yaw)
-	_frame.rotate_object_local(Vector3.RIGHT, chase.pitch)
-	_spin = fmod(_spin - chase.speed / 32.4, TAU)
-	var bump: float = chase.impact / 34.
-	var now: float = chase.tick * SimClock.TICK_DT
-	var spring: float = .104 * sin(chase.landing * .44) * chase.landing / 15.
-	_coach.position.y = .011 * sin(chase.s * .87) + .068 * bump * sin(now * 51.) + spring
-	_coach.rotation.z = chase.steer * .044 + chase.bend * .019 + bump * .12 * sin(now * 35.)
-	_coach.rotation.x = .024 if chase.dash > 0 else -.03 * float(chase.braking)
-	_head.rotation = Vector3(.054 * sin(now * 9.), _yaw * .43, -chase.steer * .121)
-	for i: int in _wheels.size():
-		var wheel: MeshInstance3D = _wheels[i]
-		var front: bool = i > 1
-		wheel.rotation = Vector3(_spin, -chase.steer * .313 if front else 0., 0.)
+	_frame.sync(_path, chase, _calm)
 	_traffic.sync(chase)
+	_treads.sync(chase, _frame)
+	_wreck.sync(chase, _path.frame(chase.s, chase.route, chase.x), _calm)
 	_deck.pavement.set_shader_parameter(&"buggy", _frame.position - Vector3.UP * chase.lift * .78)
 	_deck.pavement.set_shader_parameter(&"truck", _traffic.lorry.position)
 	_bay.sync(chase)
@@ -181,15 +155,21 @@ func _sync() -> void:
 func _camera() -> void:
 	var road: Transform3D = _path.frame(chase.s, chase.route, chase.x)
 	var bend: float = ExitRoad04.bend(chase.s + 10., chase.route)
-	_look = lerpf(_look, bend * .61 + chase.steer * .17, .068)
+	_look = lerpf(_look, bend * .68 + chase.grip.yaw * .45, .076)
+	var force: float = clampf(chase.grip.longitudinal * .042, -1., 1.)
+	_pull = lerpf(_pull, force, .089)
+	_rush = lerpf(_rush, minf(1., chase.dash * .073), .086)
 	var eye := Vector3(_look, .0, 0.)
 	eye.y = 2.935 + chase.speed * .008
-	eye.z = 6.53 if _calm else 6.353 + .026 * (chase.speed - 35.)
+	eye.z = 6.53
+	if not _calm:
+		eye.z = maxf(5.916, 6.097 + .022 * (chase.speed - 35.) + .112 * _pull + .103 * _rush)
+		eye.y += .087 * _pull + .111 * _rush - .116
 	eye.x -= .087 * chase.x
 	eye.y += chase.lift * .881
-	var aim := Vector3(_look * 1.18 - chase.x * .256, .648, -7.3)
+	var aim := Vector3(_look * 1.18 - chase.x * .256, .526, -7.3)
 	aim.y += chase.lift * .433
 	_lens.position = road * eye
 	var up: Vector3 = road.basis.y.lerp(Vector3.UP, .997 if _calm else .506)
 	_lens.look_at(road * aim, up)
-	_lens.fov = 59. if _calm else 58.2 + maxf(0., chase.speed - 38.) * .522
+	_lens.fov = 59. if _calm else 57.7 + maxf(0., chase.speed - 38.) * .46 + .914 * _rush

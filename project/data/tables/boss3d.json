@@ -3,7 +3,7 @@
     {
       "boss_hp": 3310,
       "break_limit": 100,
-      "footwork": 5.1,
+      "footwork": 6.2,
       "id": "servo",
       "loc_prefix": "DELIVERY",
       "opener_radius": 2.25,
@@ -19,7 +19,7 @@
         "drop"
       ],
       "radius": 12,
-      "recovery_reduction": 12,
+      "recovery_reduction": 8,
       "return_damage": 92,
       "rig": "servo",
       "spacing": 6.2,
@@ -32,8 +32,8 @@
           "lead": 10,
           "outside": 1.56,
           "radius": 2.25,
-          "recovery": 72,
-          "tell": 104
+          "recovery": 58,
+          "tell": 69
         },
         {
           "answer": "flurry",
@@ -43,8 +43,8 @@
           "lead": 0,
           "outside": 0,
           "radius": 1.43,
-          "recovery": 78,
-          "tell": 82
+          "recovery": 66,
+          "tell": 60
         },
         {
           "answer": "orbit",
@@ -54,17 +54,17 @@
           "lead": 14,
           "outside": 1.29,
           "radius": 2,
-          "recovery": 104,
-          "tell": 103
+          "recovery": 86,
+          "tell": 78
         }
       ],
       "style": "express",
-      "tell_reduction": 17
+      "tell_reduction": 10
     },
     {
       "boss_hp": 2580,
       "break_limit": 86,
-      "footwork": 4.8,
+      "footwork": 5.7,
       "id": "kiln",
       "loc_prefix": "KILN",
       "opener_radius": 2.25,
@@ -82,7 +82,7 @@
         "pulse"
       ],
       "radius": 12,
-      "recovery_reduction": 8,
+      "recovery_reduction": 6,
       "return_damage": 0,
       "rig": "kiln",
       "spacing": 2.8,
@@ -95,8 +95,8 @@
           "lead": 0,
           "outside": 0.25,
           "radius": 0.8,
-          "recovery": 84,
-          "tell": 72
+          "recovery": 82,
+          "tell": 54
         },
         {
           "answer": "escape",
@@ -106,8 +106,8 @@
           "lead": 16,
           "outside": 1.38,
           "radius": 2.42,
-          "recovery": 82,
-          "tell": 73
+          "recovery": 60,
+          "tell": 56
         },
         {
           "answer": "flurry",
@@ -117,8 +117,8 @@
           "lead": 0,
           "outside": 0,
           "radius": 1.33,
-          "recovery": 76,
-          "tell": 80
+          "recovery": 62,
+          "tell": 61
         },
         {
           "answer": "orbit",
@@ -128,20 +128,20 @@
           "lead": 19,
           "outside": 1.31,
           "radius": 1.5,
-          "recovery": 97,
-          "tell": 94
+          "recovery": 86,
+          "tell": 69
         }
       ],
       "style": "night",
-      "tell_reduction": 11
+      "tell_reduction": 8
     }
   ],
   "burst_damage": 112,
-  "dash_ticks": 16,
-  "guard_ticks": 15,
+  "dash_ticks": 13,
+  "guard_ticks": 14,
   "player_hp": 100,
   "schema": "gtai.boss3d/1",
   "slam_damage": 196,
   "slam_range": 5,
-  "speed": 7
+  "speed": 8
 }

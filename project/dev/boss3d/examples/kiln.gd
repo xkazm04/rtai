@@ -96,7 +96,7 @@ func animate(d: DuelState3D) -> void:
 
 
 func _furnace(d: DuelState3D, t: float) -> void:
-	var shock: float = sin(d.recoil * PI * .1)
+	var shock: float = d.weight * d.recoil * .1
 	var shudder: float = sin(t * 39.) * _bend
 	var burst: float = sin(_heat * PI) * (1. - _fall)
 	var piston: float = .064 * sin(t * 3.) * (1. - _pose.hot)
@@ -105,19 +105,18 @@ func _furnace(d: DuelState3D, t: float) -> void:
 	var motion: Vector3 = _pose.offset
 	motion.x += (_plant.sway + .029 * _pose.fire * sin(t * 61.)) * (1. - _pose.brace)
 	body.position = Vector3(
-		.041 * shudder + motion.x,
-		lerpf(height + motion.y, 1.62, _fall) + .13 * bounce,
-		motion.z - .29 * shock
+		.041 * shudder + motion.x, lerpf(height + motion.y, 1.62, _fall) + .13 * bounce, motion.z
 	)
 	body.rotation = (
 		_pose.tilt
 		+ Vector3(
-			.32 * _bend - .18 * shock - .17 * burst,
+			.32 * _bend - .17 * burst,
 			.05 * sin(t * 1.7) * (1. - _pose.hot),
 			.018 * shudder - _plant.sway * .35
 		)
 	)
 	body.rotation = body.rotation.lerp(Vector3(.23, 0, -.106), _fall)
+	react(d)
 	_sight(t, shock)
 
 
@@ -136,11 +135,15 @@ func _sight(t: float, shock: float) -> void:
 
 func _tower(i: int, s: float, t: float) -> void:
 	var pressure: float = .04 * sin(t * 7. + i * PI) + .59 * _heat
-	pressure += .38 * _pose.lift - .24 * _pose.prep + .42 * _pose.crush
-	pressure += .18 * _pose.ready + .39 * _pose.thrust - .19 * _pose.skid
+	pressure += 1.02 * _pose.lift - .24 * _pose.prep + .42 * _pose.crush
+	pressure += .18 * _pose.ready + .75 * _pose.thrust - .19 * _pose.skid
+	var loaded: float = .5 + .5 * s * _pose.side
+	pressure += (1.11 - .84 * loaded) * _pose.haul + (.32 + .75 * loaded) * _pose.valve
+	pressure += .41 * _pose.wind + .21 * _pose.drag
 	var open: float = 1.33 + pressure + .14 * i + .46 * _pose.brace
-	open += .05 * _pose.fire * sin(51. * t) + .26 * _pose.intake
-	var fan: float = .025 + .067 * _heat + .62 * _fall + .23 * _pose.stagger + .17 * _pose.fire
+	open += .05 * _pose.fire * sin(51. * t) + .67 * _pose.intake
+	var fan: float = .025 + .067 * _heat + .62 * _fall + .23 * _pose.stagger + .35 * _pose.fire
+	fan += .26 * _pose.valve + .16 * _pose.haul
 	vents[i].rotation = Vector3(-.64 * _pose.ready - .81 * _pose.punch, 0., -s * fan)
 	var socket := Vector3(s * .81, 1.21, -.51)
 	var axis: Vector3 = vents[i].basis.y
@@ -156,13 +159,15 @@ func _press(i: int, s: float, t: float) -> void:
 	var weight: float = maxf(_bend, _fall)
 	var height: float = lerpf(1.33 + idle + .18 * _heat, .89, weight)
 	var spread: float = 3.17 + .17 * _heat + .22 * _fall
-	var at: Vector3 = _pose.tool(i, Vector3(s * spread, height, 1.04))
+	# The arms fly back when the boiler buckles, opening the near flank.
+	var rest_z: float = 1.04 - 2.67 * _bend * (1. - _fall)
+	var at: Vector3 = _pose.tool(i, Vector3(s * spread, height, rest_z))
 	impacts[i].position = at
 	var turn: float = .08 + .1 * _pose.lift + .27 * _fall - .06 * _pose.squeeze
 	turn += .41 * _pose.ready - .08 * _pose.punch - .33 * _pose.load_arc
 	impacts[i].rotation.y = s * turn
 	var collar: float = 3.41 - .59 * weight + .24 * _heat - .64 * _fall
-	var joint := Vector3(s * spread, maxf(height + 1.49, collar), 1.04)
+	var joint := Vector3(s * spread, maxf(height + 1.49, collar), rest_z)
 	joint = _pose.shoulder(i, joint, at)
 	_caps[i].position = joint
 	var charge: float = _pose.hot + .11 * _heat

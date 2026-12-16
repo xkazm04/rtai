@@ -1,4 +1,5 @@
-extends "paint.gd"
+class_name RelayCoast02
+extends RelayPaint02
 ## Harbor scenery. The distant layers move more slowly than the train-side bridge piers.
 
 

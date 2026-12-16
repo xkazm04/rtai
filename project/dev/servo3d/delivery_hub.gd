@@ -67,8 +67,9 @@ func animate(d: DuelState3D) -> void:
 	var spin: float = (.19 + _wind * .31 + .1 * _deploy) * (1. - .82 * _fold)
 	if d.freeze == 0 or _crash:
 		_spin = fmod(_spin + spin * (1. - _fall), TAU)
-	_body(d, t)
+	_body(t)
 	_motion.pose(d, self)
+	react(d)
 	_plant.place(d, self, _motion.stance(-1.), _motion.stance(1.))
 	body.position.x += _plant.sway
 	body.rotation.z -= _plant.sway * .35
@@ -87,16 +88,15 @@ func animate(d: DuelState3D) -> void:
 	_cargo.advance()
 
 
-func _body(d: DuelState3D, t: float) -> void:
-	var shock: float = sin(d.recoil * PI * .1)
+func _body(t: float) -> void:
 	var buckle: float = smoothstep(2, 9, _shift) * (1. - smoothstep(10, 23, _shift))
 	var kick: float = smoothstep(0, 8, _crash) * (1. - smoothstep(8, 24, _crash))
 	var bounce: float = smoothstep(33, 38, _crash) * (1. - smoothstep(38, 45, _crash))
 	_hips = 3.28 + sin(t * 3) * .075 - .8 * _fold - .25 * _wind
 	_hips += .86 * _flare - .36 * buckle + .26 * kick
 	_hips = lerpf(_hips, 1.37, _fall) + .14 * bounce
-	var lean: float = .13 * _wind + .52 * _fold - .24 * shock - .66 * _flare
-	var z: float = .44 * _wind - .33 * shock - .53 * kick
+	var lean: float = .13 * _wind + .52 * _fold - .66 * _flare
+	var z: float = .44 * _wind - .53 * kick
 	body.position = Vector3(.26 * _fall, _hips, lerpf(z, -.16, _fall))
 	body.rotation = Vector3(
 		lerpf(lean - .37 * kick, .41, _fall), .07 * sin(t * 2), -.46 * _fall + .12 * bounce

@@ -35,14 +35,14 @@ func _orbit(d: DuelState3D, rig: DuelRig3D, i: int, clear: float) -> void:
 	hover += Vector3(side * .37, .24, .12) * active
 	if d.move.id == &"sort":
 		var lane: float = (
-			smoothstep(0, 17, d.duration - d.left) * (1. - smoothstep(54, 83, -d.left))
+			smoothstep(0, 17, d.duration - d.left) * (1. - smoothstep(51, 74, -d.left))
 		)
 		hover += Vector3(side * 1.22, .61, 1.73) * lane
 	if d.broken and d.move.id == &"sweep":
 		clear = smoothstep(.08, .47, clear)
 	hover += Vector3(side * 1.74, 1.11, -.52) * clear
 	var drone: MeshInstance3D = rig.drones[i]
-	drone.position = dock.lerp(hover, smoothstep(48, 130, d.tick))
+	drone.position = dock.lerp(hover, smoothstep(DuelIntro3D.CUT, d.INTRO - 6, d.tick))
 	drone.rotation = Vector3(.08 * sin(t), -side * .43, .21 * cos(t * 3 + i))
 	if i == 0 and d.move.id == &"drop" and d.left > -32 and d.tick >= d.INTRO:
 		_drop(d, rig, drone)
@@ -51,7 +51,7 @@ func _orbit(d: DuelState3D, rig: DuelRig3D, i: int, clear: float) -> void:
 func _drop(d: DuelState3D, rig: DuelRig3D, drone: MeshInstance3D) -> void:
 	var over: Vector3 = rig.to_local(DuelKit3D.at(d.target))
 	var lock: int = DuelThreat3D.lock_time(d.move.id)
-	var launch: float = 1. - smoothstep(lock, d.duration - 12, d.left)
+	var launch: float = 1. - smoothstep(lock, d.duration - 6, d.left)
 	var turn: float = smoothstep(3, 32, -d.left)
 	var fly: float = launch * (1. - turn)
 	var lift: float = sin(fly * PI)
@@ -59,9 +59,9 @@ func _drop(d: DuelState3D, rig: DuelRig3D, drone: MeshInstance3D) -> void:
 	var release: float = smoothstep(0, 8, lock - d.left)
 	over.y = 4.67 - .61 * smoothstep(4., 10., over.length())
 	over.y += .33 * release - .15 * load_up
-	drone.position = drone.position.lerp(over, fly) + Vector3(-.69, .81, .76) * lift
-	var pitch: float = .24 * lift * (1. - 2. * turn)
-	drone.rotation = drone.rotation.lerp(Vector3(pitch, .27, -.38 * lift), launch * (1. - turn))
+	drone.position = drone.position.lerp(over, fly) + Vector3(-1.21, 1.05, 1.21) * lift
+	var pitch: float = .48 * lift * (1. - 2. * turn)
+	drone.rotation = drone.rotation.lerp(Vector3(pitch, .27, -.81 * lift), launch * (1. - turn))
 
 
 func dispatch(d: DuelState3D, rig: DuelRig3D, clear: float) -> void:
@@ -132,7 +132,7 @@ func _flight(drone: MeshInstance3D, mark: Vector3, side: float, until: int, gath
 	# Side couriers take the high route to keep clear of the rotor sweep.
 	var behind: float = 1. - smoothstep(.47, 2.45, mark.z)
 	var high: float = .91 + 1.51 * behind if side != 0. else 1.64
-	var bank: Vector3 = Vector3(.34 * arc * (2. * inward - 1.), -side * .46, .43 * side * arc)
+	var bank: Vector3 = Vector3(.51 * arc * (2. * inward - 1.), -side * .46, .83 * side * arc)
 	over.y += smoothstep(0, 6, RELEASE - until) * .44
 	var dip: float = smoothstep(RELEASE, RELEASE + 5., until)
 	dip *= 1. - smoothstep(RELEASE + 6., RELEASE + 18., until)
@@ -161,6 +161,6 @@ func _parcel(i: int, courier: MeshInstance3D, mark: Vector3, until: int, launch:
 		var kick: float = smoothstep(0, 4, -until) * (1. - smoothstep(4, 10, -until))
 		pose *= Basis(Vector3.UP, turn * PI * (1. if i == 1 else -1.))
 		pose *= Basis(Vector3.RIGHT, turn * PI + .21 * kick)
-		grip = origin.lerp(mark + Vector3.UP * (HALF_HEIGHT * size), pow(turn, 3.65))
+		grip = origin.lerp(mark + Vector3.UP * (HALF_HEIGHT * size), turn * turn)
 		grip.y += .18 * kick
 	box.transform = Transform3D(pose.scaled(Vector3.ONE * size), grip)

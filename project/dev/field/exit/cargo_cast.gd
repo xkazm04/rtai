@@ -64,6 +64,7 @@ func lorry() -> Mesh:
 	a.box(Vector3(0, .931, 2.713), Vector3(.62, .152, .104), ExitCast04.MINT)
 	for x: float in [-1., 1.]:
 		_truck_side(a, x)
+		_emblem(a, x)
 		for z: float in [-1.987, 1.763]:
 			var p := Vector3(1.251 * x, .568, z)
 			a.drum(p, .568, .446, ExitCast04.TYRE, ExitCast04.AXLE)
@@ -93,14 +94,14 @@ func ramp() -> Mesh:
 	return a.finish()
 
 
-func tug() -> Mesh:
+func tug(intact: bool = true) -> Mesh:
 	var a := ExitCast04.new()
 	a.box(Vector3(0, .64, 0), Vector3(3.128, .656, 3.32), ExitCast04.RED, .122)
 	a.box(Vector3(0, 1.748, -.73), Vector3(2.476, 1.739, 1.831), ExitCast04.ORANGE, .169)
 	a.box(Vector3(0, 2.067, -.747), Vector3(2.541, .828, 1.867), ExitCast04.NAVY, .147)
 	a.box(Vector3(0, 2.589, -.751), Vector3(2.726, .267, 2.071), ExitCast04.WHITE, .083)
 	a.drum(Vector3(0, 2.872, -.734), .154, .327, ExitCast04.GOLD)
-	a.drum(Vector3(0, 3.051, -.734), .119, .175, ExitCast04.GLOW)
+	a.drum(Vector3(0, 3.051, -.734), .119, .175, ExitCast04.GLOW if intact else ExitCast04.INK)
 	a.box(Vector3(0, 1.294, .915), Vector3(2.69, .862, 1.428), ExitCast04.RED, .096)
 	for x: int in range(-2, 3):
 		var rot := Basis(Vector3.BACK, -.304)
@@ -108,6 +109,8 @@ func tug() -> Mesh:
 			Vector3(x * .541, 1.295, 1.657), Vector3(.253, .808, .059), ExitCast04.WHITE, .016, rot
 		)
 	for side: int in [-1, 1]:
+		var optics := Color("ffed87") if intact else ExitCast04.INK
+		a.box(Vector3(side * .431, 2.095, .197), Vector3(.267, .312, .09), optics, .043)
 		a.box(Vector3(side * 1.169, .641, 1.679), Vector3(.322, .197, .16), ExitCast04.GLOW)
 		for z: float in [-1.12, 1.12]:
 			var p := Vector3(1.456 * side, .457, z)
@@ -118,7 +121,7 @@ func tug() -> Mesh:
 
 func _truck_side(a: ExitCast04, x: float) -> void:
 	a.box(Vector3(1.386 * x, 2.434, .7), Vector3(.124, 2.56, 4.19), ExitCast04.NAVY)
-	a.box(Vector3(1.447 * x, 2.302, .7), Vector3(.04, 1.83, 2.56), ExitCast04.WHITE)
+	a.box(Vector3(1.447 * x, 2.302, .7), Vector3(.04, 1.83, 2.56), ExitCast04.SHELL)
 	a.box(Vector3(1.458 * x, 1.546, .7), Vector3(.052, .227, 3.64), ExitCast04.GOLD)
 	a.box(Vector3(1.093 * x, 2.394, 2.767), Vector3(.638, 2.408, .123), ExitCast04.SHELL)
 	a.box(Vector3(1.081 * x, 1.779, 2.837), Vector3(.717, .214, .046), ExitCast04.GOLD)
@@ -140,3 +143,35 @@ func _truck_side(a: ExitCast04, x: float) -> void:
 	for h: float in [1.341, 3.513]:
 		a.box(Vector3(1.307 * x, h, 2.847), Vector3(.261, .124, .113), ExitCast04.INK)
 	a.box(Vector3(1.34 * x, 3.846, 2.523), Vector3(.196, .116, .222), ExitCast04.GOLD)
+
+
+func distress() -> Mesh:
+	var a := ExitCast04.new()
+	a.box(Vector3.ZERO, Vector3(1.43, .689, .488), ExitCast04.ORANGE, .095)
+	a.box(Vector3(0, .012, .17), Vector3(1.356, .598, .264), ExitCast04.INK, .083)
+	for i: int in [-1, 1]:
+		for side: int in [-1, 1]:
+			var angle := Basis(Vector3.BACK, side * .77)
+			a.box(
+				Vector3(i * .326, 0, .316), Vector3(.107, .416, .067), Color("ffe287"), .012, angle
+			)
+		a.drum(Vector3(i * .699, .0, .0), .21, .167, ExitCast04.SLATE, ExitCast04.AXLE)
+	a.drum(Vector3(0, .399, 0), .111, .148, ExitCast04.RED)
+	return a.finish()
+
+
+func _emblem(a: ExitCast04, x: float) -> void:
+	var p := Vector3(1.476 * x, 2.426, .641)
+	for i: int in 3:
+		for side: int in [-1, 1]:
+			var angle := Basis(Vector3.RIGHT, -side * .592)
+			var col: Color = ExitCast04.ORANGE if i == 0 else ExitCast04.NAVY
+			var at := p + Vector3(0, side * .239, i * .51 - .471)
+			a.box(at, Vector3(.042, .683, .26), col, .018, angle)
+	var door := Vector3(x * .873, 2.781, 2.854)
+	a.box(door, Vector3(.194, .389, .072), ExitCast04.STEEL, .016)
+	a.box(door, Vector3(.114, .27, .078), ExitCast04.INK, .014)
+	a.box(door + Vector3(.036 * x, 0, .041), Vector3(.048, .217, .078), ExitCast04.GOLD, .013)
+	a.box(Vector3(x * 1.049, 2.169, 2.838), Vector3(.447, .076, .024), ExitCast04.NAVY)
+	for z: float in [-1.564, 1.403]:
+		a.box(Vector3(x * 1.475, 3.719, z + .57), Vector3(.105, .114, .261), ExitCast04.GOLD)

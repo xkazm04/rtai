@@ -58,6 +58,9 @@ func _finish(id: String) -> void:
 	if not _host._ending or not get_tree().paused or _host._game.get(&"outcome") != &"win":
 		_errors.append("Job %s incomplete at %d" % [id, ticks])
 		return
+	var receipt: Dictionary = _host._run.receipt()
+	if receipt["id"] != id or receipt["ticks"] != ticks or receipt["outcome"] != "win":
+		_errors.append("Bad mission receipt " + id)
 	if ticks < 3600:
 		_errors.append("Short run " + id)
 	await _settle()

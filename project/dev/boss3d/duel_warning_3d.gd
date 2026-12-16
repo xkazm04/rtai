@@ -42,6 +42,10 @@ func project(d: DuelState3D) -> void:
 	_shader.set_shader_parameter(&"tick", float(d.tick))
 	_shader.set_shader_parameter(&"axis", d.pattern.forward)
 	_shader.set_shader_parameter(&"live", d.left <= 0)
+	_shape(id, d)
+
+
+func _shape(id: StringName, d: DuelState3D) -> void:
 	match id:
 		&"sort":
 			_shader.set_shader_parameter(&"first", d.pattern.marks[0])
@@ -50,9 +54,10 @@ func project(d: DuelState3D) -> void:
 		&"sweep":
 			_shader.set_shader_parameter(&"first", d.pattern.sweep_at(-d.left))
 			_shader.set_shader_parameter(&"arc", d.pattern.side * DuelPattern3D.ARC)
-			_shader.set_shader_parameter(&"arm", DuelPattern3D.ARM)
+			_shader.set_shader_parameter(&"arm", d.pattern.arm())
 		&"clamp":
 			_shader.set_shader_parameter(&"first", d.pattern.clamp_at(1, -d.left))
+			_shader.set_shader_parameter(&"third", d.pattern.clamp_at(0, -d.left))
 			_shader.set_shader_parameter(&"stop_at", DuelPattern3D.SHUT)
 		&"vent":
 			_shader.set_shader_parameter(&"first", d.pattern.vent_tip())

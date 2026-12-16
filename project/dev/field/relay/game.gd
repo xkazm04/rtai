@@ -1,32 +1,22 @@
 extends Node3D
 ## Relay Run. Movement and aim are in carriage space while the harbor flies past.
 
-const Dashboard := preload("guide.gd")
-const Sound := preload("sound.gd")
-const Spool := preload("spool.gd")
-const Line := preload("line.gd")
-const Traffic := preload("traffic.gd")
-const Core := preload("core.gd")
-const Current := preload("current.gd")
-const Run := preload("run.gd")
-const Command := preload("command.gd")
-const Pilot := preload("pilot.gd")
-
 var outcome: StringName = &""
 
-var _sound := Sound.new()
+var _sound := RelaySound02.new()
 var _wind := ColorRect.new()
 var _speed := ShaderMaterial.new()
-var _dash := Dashboard.new()
+var _dash := RelayGuide02.new()
 var _camera := Camera3D.new()
-var _line := Line.new()
-var _spool := Spool.new()
-var _traffic := Traffic.new()
-var _core := Core.new()
-var _current := Current.new()
-var _state := Run.new()
-var _command := Command.new()
-var _runner := Pilot.new()
+var _line := RelayLine02.new()
+var _spool := RelaySpool02.new()
+var _traffic := RelayTraffic02.new()
+var _core := RelayCore02.new()
+var _trails := RelayTrails02.new()
+var _current := RelayCurrent02.new()
+var _state := RelayRun02.new()
+var _command := RelayCommand02.new()
+var _runner := RelayPilot02.new()
 var _pilot: bool
 var _msaa: Viewport.MSAA
 
@@ -52,6 +42,7 @@ func _ready() -> void:
 	_camera.add_child(_spool)
 	add_child(_core)
 	add_child(_current)
+	add_child(_trails)
 	add_child(_sound)
 	var ui := CanvasLayer.new()
 	add_child(ui)
@@ -107,9 +98,11 @@ func _pose() -> void:
 	_spool.pose(d, _command.aim, _command.calm)
 	_wind.visible = not _command.calm
 	_line.scroll(d.meters, d.tick / 60.)
-	_traffic.arrange(d.course)
-	_core.update(d)
+	_traffic.arrange(d, _command.calm)
+	_core.update(d, _traffic.wreckage)
+	_trails.update(_traffic.wreckage, d.eye, _command.calm)
 	_current.update(d, _camera, _spool.muzzle.global_position)
 	_speed.set_shader_parameter(&"sweep", d.meters * .52)
 	_speed.set_shader_parameter(&"surge", .064 + maxf(0., d.speed - 4.85) * .21 + d.jump * .164)
+	_dash.receipt.scan(d)
 	_dash.queue_redraw()

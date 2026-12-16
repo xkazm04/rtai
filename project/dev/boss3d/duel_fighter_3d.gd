@@ -9,7 +9,9 @@ const JUMP: int = 16
 const WAVE_SPEED: float = .31
 const RUSH_TICKS: int = 18
 const AIR_TIME: int = 44
-const INTRO: int = 165
+const INTRO: int = 84
+const CONTACT: Array[int] = [0, 3, 5, 7]
+const LENGTH: Array[int] = [0, 14, 16, 24]
 
 var score: DuelScore3D
 var slam: int = 0
@@ -46,10 +48,14 @@ var brain: DuelBrain3D = DuelBrain3D.new()
 var pattern: DuelPattern3D = DuelPattern3D.new()
 var stride: Vector2
 var riposte: int = 0
+var impulse: Vector2
+var weight: float
+var striking: int
 var _lock: int = 0
 var _chain: int = 0
 var _spent: bool = false
 var _queued: int = 0
+var _buffer := DuelBuffer3D.new()
 
 
 func _init(boss_id: StringName) -> void:
@@ -86,42 +92,31 @@ func _decay() -> void:
 
 func _walk(stick: Vector2, buttons: int) -> void:
 	var aim: Vector2 = player.direction_to(boss)
-	if _lock == 0 and hurt < 26:
-		if buttons & JUMP and not air:
-			air = AIR_TIME
-			_lock = 6
-			cues.append(&"jump")
-		elif buttons & DODGE and not air:
-			dodge = score.dash_ticks
-			dash_dir = stick.normalized() if stick.length() > 0.15 else aim.orthogonal()
-			if move.id == &"pulse" and stick.length() <= .15:
-				dash_dir = aim
-			_lock = dodge + 10
-			swing = 0
-			cues.append(&"dash")
-		elif buttons & GUARD and not air:
-			parry = score.guard_ticks
-			_lock = parry + 16
-			swing = 0
-			cues.append(&"guard")
-		elif buttons & OHM and charge == 100:
+	_buffer.offer(buttons, self)
+	if _lock == 0 and hurt < 30:
+		var action: int = _buffer.defence(air > 0)
+		if action == OHM:
 			_discharge()
-	velocity = velocity.move_toward(stick * score.speed, 1.2)
+		else:
+			_lock = _buffer.commit(self, stick, aim, action)
+	var turn: bool = velocity.dot(stick) < 0.
+	velocity = velocity.move_toward(stick * score.speed, 3.2 if turn else 2.15)
 	if dodge > 0:
-		player += dash_dir * .32
-	elif hurt < 26:
-		player += velocity * SimClock.TICK_DT * (0.46 if swing or parry else 1.0)
-		if tick >= INTRO and _lock == 0 and buttons & STRIKE and swing == 0:
+		var ratio: float = float(dodge) / score.dash_ticks
+		player += dash_dir * (.14 + .374 * ratio)
+	elif hurt < 30:
+		player += velocity * SimClock.TICK_DT * (.63 if swing or parry else 1.)
+		if tick >= INTRO and _lock == 0 and swing == 0 and _buffer.take():
 			combo = combo % 3 + 1 if _chain > 0 else 1
-			swing = 30 if combo == 3 else 20
-			_chain = swing + 30
+			swing = LENGTH[combo]
+			_chain = swing + 24
 			cues.append(&"swing")
 		_strike(aim)
 	_separate()
 
 
 func can_slam() -> bool:
-	return charge == 100 and air > 0 and _lock == 0 and hurt < 26 and distance() <= score.slam_range
+	return charge == 100 and air > 0 and _lock == 0 and hurt < 30 and distance() <= score.slam_range
 
 
 func _discharge() -> void:
@@ -129,7 +124,7 @@ func _discharge() -> void:
 	charge = 0
 	swing = 0
 	burst = 28
-	_lock = 20
+	_lock = 16
 	if close:
 		slam = burst
 		air = 0
@@ -142,9 +137,11 @@ func _discharge() -> void:
 
 
 func _strike(aim: Vector2) -> void:
-	var contact: int = 19 if combo == 3 else 14
+	if not swing:
+		return
+	var contact: int = LENGTH[combo] - CONTACT[combo]
 	if swing > contact and distance() > 2.45:
-		player += aim * .168
+		player += aim * (.242 if combo == 3 else .275)
 	if swing == contact and distance() <= 3.36:
 		var damage: int = 41 if height() > 1.0 else (32 if combo == 3 else 17)
 		var flank: bool = (
@@ -176,18 +173,21 @@ func _hit(damage: int, stress: int) -> void:
 	hull = maxi(0, hull - damage * (2 if broken else 1))
 	charge = mini(100, charge + 5) if burst == 0 else charge
 	recoil = 10
-	freeze = 5 if stress >= 14 else 2
+	striking = combo if swing and swing == LENGTH[combo] - CONTACT[combo] else 0
+	weight = 1. if stress >= 14 else (.74 if striking == 3 else .44)
+	impulse = boss.direction_to(player)
+	freeze = 6 if stress >= 14 else (5 if striking == 3 else 3)
 	cues.append(&"hit")
 	if hull == 0:
 		cues.append(&"win")
 	elif phase == 1 and hull * 100 <= score.boss_hp * score.phase_percent:
 		phase = 2
-		_stun(90)
+		_stun(69)
 		cues.append(&"phase")
 	elif broken == 0:
 		strain += stress
 		if strain >= score.break_limit:
-			_stun(100)
+			_stun(76)
 			cues.append(&"break")
 
 

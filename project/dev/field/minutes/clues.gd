@@ -1,9 +1,7 @@
 extends RefCounted
 
-const Evidence = preload("res://dev/field/evidence.gd")
 
-
-static func trace(dossier: Evidence, id: String) -> void:
+static func trace(dossier: FieldEvidence, id: String) -> void:
 	match id:
 		"hand":
 			dossier.record(&"wrist")

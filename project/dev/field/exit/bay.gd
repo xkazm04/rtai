@@ -1,5 +1,6 @@
 extends Node3D
 ## Alternate exposed water with the freight line and the terminal islands.
+const SHOALS := preload("res://dev/field/exit/shoals.gd")
 var _skyway := preload("res://dev/field/exit/skyway.gd").new()
 var _path: ExitRoad04
 var _art := preload("res://dev/field/exit/terminal.gd").new()
@@ -8,7 +9,7 @@ var _water := ShaderMaterial.new()
 var _tower: Mesh
 var _hall: Mesh
 var _stone: Mesh
-var _outer: Mesh
+var _reef: Mesh
 var _pier: Mesh
 var _crane: Mesh
 var _stack: Mesh
@@ -22,7 +23,8 @@ func build(path: ExitRoad04) -> void:
 	_ocean()
 	_tower = _art.tower()
 	_hall = _art.terminal()
-	_stone = _art.island()
+	_stone = SHOALS.new().island()
+	_reef = SHOALS.new().reef()
 	_pier = _art.pier()
 	_crane = _art.crane()
 	_stack = _art.stack()
@@ -79,7 +81,6 @@ func _port(s: float, side: int) -> void:
 	var angle: float = -ExitRoad04.heading(s) + side * .16
 	var tower_scale: float = 1.666 if s < 130. else .818 + .49 * absf(sin(s * 1.442))
 	_place(_stone, p, angle, 1.)
-	_place(_outer, p, angle, 1.)
 	_place(_tower, p + Basis(Vector3.UP, angle) * Vector3(4., 0, -5.64), angle, tower_scale)
 	_place(_hall, p + Basis(Vector3.UP, angle) * Vector3(0, 0, 5.6), angle, 1.)
 
@@ -128,8 +129,6 @@ func _gates() -> void:
 
 func _coast() -> void:
 	var docks := preload("res://dev/field/exit/harbor.gd").new()
-	_outer = docks.tower_base()
-	var reef: Mesh = docks.reef()
 	var ship: Mesh = docks.barge()
 	for s: float in [42., 182., 492., 810., 1146., 1364., 1733., 2052., 2429., 2689.]:
 		var p: Vector3 = _path.point(s, 0, 83. * signf(cos(s * .0304)))
@@ -142,7 +141,7 @@ func _coast() -> void:
 		var p: Vector3 = _path.point(s, 0, side * (93. + 26. * sin(i * 13.4)))
 		p.y = -19.81
 		if _waterway(p, s, 42.):
-			_place(reef, p, 1.19 * i, .76 + absf(sin(i * 3.412)))
+			_place(_reef, p, 1.19 * i, .76 + absf(sin(i * 3.412)))
 
 
 func _waterway(pos: Vector3, s: float, clearance: float) -> bool:

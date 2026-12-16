@@ -55,6 +55,8 @@ func _exercise(id: String) -> void:
 		_errors.append("Freeze " + id)
 		return
 	await _capture(id + "-pause")
+	if id == "01":
+		await _check_language()
 	await _tap(&"pause")
 	if get_tree().paused or Input.mouse_mode != shape:
 		_errors.append("Resume " + id)
@@ -71,6 +73,20 @@ func _exercise(id: String) -> void:
 		_errors.append("Restore focus " + id)
 		return
 	await _restart(id, old)
+
+
+func _check_language() -> void:
+	var original: bool = Loc.joke
+	for i: int in 3:
+		await _tap(&"ui_down")
+	if not _focused(tr(&"FIELD__RAW" if original else &"FIELD__MILD")):
+		return
+	await _tap(&"ui_accept")
+	if Loc.joke == original or not get_tree().paused:
+		_errors.append("Language selection")
+	await _tap(&"ui_accept")
+	if Loc.joke != original:
+		_errors.append("Language restore")
 
 
 func _restart(id: String, old: int) -> void:

@@ -1,12 +1,11 @@
 extends RefCounted
-## Low freight barges and rough rock spurs break up the water between terminals.
+## Cargo stacks and wake form one silhouette under the viaduct.
 const FOAM := Color("a6f6ed")
 const TEAL := Color("3ec0d0")
 const ICE := Color("eff6ff")
 const BLUE := Color("1f4471")
 const BEAM := Color("ffc132")
 const RUST := Color("ee7131")
-const SAGE := Color("6ba435")
 
 
 func barge() -> Mesh:
@@ -42,41 +41,4 @@ func barge() -> Mesh:
 			.41,
 			r
 		)
-	return a.finish()
-
-
-func reef() -> Mesh:
-	var a := ExitCast04.new()
-	for i: int in 9:
-		var angle: float = i * 2.39
-		var sway: float = cos(i * 11.74)
-		var rise: float = 6. + 5.37 * sway
-		var r := Basis(Vector3.UP, angle)
-		var p := r * Vector3(0, 0, i * 1.41)
-		var k: Color = Color("bed0e5") if i % 3 == 0 else ICE
-		var axes: Basis = r * Basis(Vector3.RIGHT, -.151 - .228 * sway)
-		a.box(p, Vector3(6.11, rise * 2. + 3.7, 5.89), k, 1.951, axes)
-		if i < 4:
-			a.box(p + Vector3.UP * (rise + 1.482), Vector3(6.184, 2.17, 6.124), SAGE, 1.71, r)
-			a.drum(p + Vector3.UP * (rise + 3.156), 2.156, 2.15, Color("92c941"), r)
-		a.drum(p + Vector3.UP * .172, 6. + sway, .207, TEAL)
-		a.drum(p + Vector3.UP * .284, 4. + sway, .184, FOAM)
-	return a.finish()
-
-
-func tower_base() -> Mesh:
-	var a := ExitCast04.new()
-	for i: int in 22:
-		var angle: float = TAU * i / 22.
-		var r := Basis(Vector3.UP, angle)
-		var wide: float = 20. + 1.8 * cos(21.3 * i)
-		var high: float = -9. + 4.126 * sin(11.7 * i)
-		var p: Vector3 = r * Vector3(0, high, wide)
-		var bias := Basis(Vector3.RIGHT, -.26 + .14 * sin(i * .774))
-		var ink: Color = ICE if i % 4 != 3 else Color("b8c2de")
-		a.box(p + Vector3.DOWN * 13., Vector3(6.7, 24., 5.73), ink, 1.331, r * bias)
-		for j: int in 2:
-			var top: Vector3 = p + Vector3.UP * (1.71 * sin(i * 1.39) - j * .47)
-			a.box(top + Vector3.RIGHT * j * 1.1, Vector3(4.64, 2.75, 4.22), SAGE, 1.02, r)
-			a.drum(top + Vector3.UP * 1.22, 1.375, 1.43, Color("93c52c"), r)
 	return a.finish()

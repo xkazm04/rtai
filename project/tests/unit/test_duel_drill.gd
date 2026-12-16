@@ -39,7 +39,7 @@ func _evade(practice: DuelDrill3D) -> void:
 func test_rotation_is_defensible_and_cannot_advance_the_paused_fight() -> void:
 	for id: StringName in DuelScore3D.catalog():
 		var fight := DuelState3D.new(id)
-		for i: int in 192:
+		for i: int in fight.INTRO + 26:
 			fight.step(Vector2.LEFT, 0)
 		var prev := fight.player
 		var clock: int = fight.left
@@ -62,7 +62,7 @@ func test_rotation_is_defensible_and_cannot_advance_the_paused_fight() -> void:
 		assert_eq(practice.clean, seen.size())
 		assert_eq(fight.player, prev)
 		assert_eq(fight.left, clock)
-		assert_eq(fight.tick, 192)
+		assert_eq(fight.tick, fight.INTRO + 26)
 		assert_eq(fight.hp, fight.score.player_hp)
 
 

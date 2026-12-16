@@ -2,8 +2,8 @@ class_name DuelIntro3D
 extends Node2D
 ## Orthographic opening cutouts. Both passes read exactly the same live simulation.
 const RIVET: String = "res://features/characters/art/d5/rivet/"
-const CUT: int = 47
-const FINISH: int = 68
+const CUT: int = 30
+const FINISH: int = 51
 const HELMET: Texture2D = preload(RIVET + "helmet.png")
 const COLLAR: Texture2D = preload(RIVET + "collar.png")
 const CLAW: Texture2D = preload(RIVET + "claw_closed.png")
@@ -102,17 +102,29 @@ func _trails(point: Vector2, axis: Vector2, length_px: float, color: Color) -> v
 
 
 func _rivet() -> void:
-	var p: Vector2 = project(state.player, 1.49)
-	var px: float = p.distance_to(project(state.player + Vector2.RIGHT, 1.49))
+	var height: float = 1.49 + state.height()
+	var p: Vector2 = project(state.player, height)
+	var px: float = p.distance_to(project(state.player + Vector2.RIGHT, height))
 	var dir: Vector2 = state.player.direction_to(state.boss)
 	var side: Vector2 = dir.orthogonal()
 	draw_circle(project(state.player, 0), px * .66, Color(.06, .03, .1, .36))
+	var reach: float = smoothstep(0., 6., state.jab) * (1. - smoothstep(8., 11., state.jab))
+	var twist: float = smoothstep(0., 2., state.jab) * sin(state.jab * .39)
 	for s: float in [-1., 1.]:
 		var offset: float = (
-			sin((state.tick - state.approach) * .28) * s * state.velocity.length() * .036
+			sin((state.tick - state.approach) * .36) * s * state.velocity.length() * .036
 		)
 		piece(SHOULDER, p + side * s * .38 * px, dir.angle(), Vector2(.51, .32) * px)
-		var hand: Vector2 = p + (side * s * .55 + dir * (.33 + offset)) * px
-		piece(CLAW, hand, dir.angle(), Vector2(.49, .37) * px)
-	piece(COLLAR, p, dir.angle(), Vector2.ONE * px * .95)
+		var guard: float = minf(1., state.parry * .27)
+		var rear: float = minf(1., state.dodge * .31)
+		var spread: float = .55 - .31 * guard + .12 * rear
+		var forward: float = .33 + offset + .44 * guard - .72 * rear
+		var hand: Vector2 = p + (side * s * spread + dir * forward) * px
+		if s > 0. and state.jab:
+			hand += px * (dir * reach * .94 - side * (.4 * reach + .29 * twist))
+			draw_line(p + side * px * .46, hand, Color(DuelHud3D.SOUL, reach), .14 * px, true)
+		else:
+			hand -= dir * reach * .4 * px
+		piece(CLAW, hand, dir.angle() + twist * .39, Vector2(.49, .37) * px)
+	piece(COLLAR, p, dir.angle() + twist * .41, Vector2.ONE * px * .95)
 	piece(HELMET, p, dir.angle(), Vector2(.7, .57) * px)

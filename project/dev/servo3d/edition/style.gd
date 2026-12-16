@@ -79,7 +79,7 @@ func _light() -> void:
 
 func update(duel: DuelState3D) -> void:
 	_reveal.frame(self, duel)
-	var charge: float = smoothstep(131., 147., duel.tick) * (1. - smoothstep(157., 165., duel.tick))
+	var charge: float = smoothstep(62., 76., duel.tick) * (1. - smoothstep(80., 93., duel.tick))
 	_deck.set_shader_parameter(&"charge", charge)
 	_deck.set_shader_parameter(&"bearing", duel.player.direction_to(duel.boss))
 	_accents.charge(hero.glove[0], charge, duel.tick)
@@ -130,7 +130,7 @@ func _aim(duel: DuelState3D) -> void:
 	_scan.visible = (
 		duel.show_areas
 		and _visor != null
-		and duel.tick >= 133
+		and duel.tick >= 66
 		and duel.move.id == &"drop"
 		and duel.left > 0
 		and not duel.broken
@@ -138,7 +138,7 @@ func _aim(duel: DuelState3D) -> void:
 	)
 	if not _scan.visible:
 		return
-	var lock_on: float = smoothstep(160., 166., duel.tick)
+	var lock_on: float = smoothstep(83., 89., duel.tick)
 	var emitter := Vector3(0, -.99, .61).lerp(rig.eye_offset, lock_on)
 	var start: Vector3 = _visor.to_global(emitter)
 	var line: Vector3 = DuelKit3D.at(duel.target, .092) - start
@@ -151,7 +151,7 @@ func _aim(duel: DuelState3D) -> void:
 		Basis(lateral * width, line, lateral.cross(line).normalized()), start
 	)
 	_amber.set_shader_parameter(&"phase", duel.tick * .041)
-	_amber.set_shader_parameter(&"alpha", smoothstep(133., 152., duel.tick) * (1. - .41 * lock_on))
+	_amber.set_shader_parameter(&"alpha", smoothstep(65., 78., duel.tick) * (1. - .41 * lock_on))
 
 
 func make_lettering() -> DuelPrint3D:

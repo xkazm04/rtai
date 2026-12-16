@@ -79,7 +79,7 @@ func fly(d: DuelState3D, rig: DuelRig3D) -> void:
 		var end: Vector3 = rig.body.to_global(Vector3(0, .45, 1.26))
 		var arc: float = clampf(_return_from.distance_to(end) * .26, .67, 2.1)
 		parcel.global_position = _return_from.lerp(end, f) + Vector3.UP * sin(f * PI) * arc
-		parcel.rotation.x = PI + f * TAU
+		parcel.rotation = Vector3(PI + f * TAU, -f * PI, .37 * sin(f * PI))
 	else:
 		var lock: int = DuelThreat3D.lock_time(d.move.id)
 		if d.left >= lock or _drop_from == Vector3.ZERO:
@@ -92,8 +92,8 @@ func fly(d: DuelState3D, rig: DuelRig3D) -> void:
 		if d.parry <= 0 or offset.length() > d.move.reach:
 			steer *= 1. - smoothstep(.83, 1., f)
 		target = target.lerp(catch, steer)
-		parcel.global_position = _drop_from.lerp(target, f * f * f)
-		parcel.rotation.x = f * PI
+		parcel.global_position = _drop_from.lerp(target, f * f)
+		parcel.rotation = Vector3(f * PI, f * TAU, sin(f * PI) * .43)
 
 
 class Part:

@@ -36,9 +36,9 @@ func animate(d: DuelState3D) -> void:
 	coat.position.y += .017 * sin(d.tick * .084)
 	coat.rotation = _pose.twist()
 	helmet.position = coat.transform * Vector3(0, .542, .031)
-	var pitch: float = -.14 + coat.rotation.x * .39 - .31 * _pose.toss
+	var pitch: float = -.14 + coat.rotation.x * .33 - .31 * _pose.toss
 	pitch += .43 * _pose.lost - .16 * _pose.won + .26 * _pose.land
-	helmet.rotation = Vector3(pitch, .19 * coat.rotation.y, .51 * coat.rotation.z)
+	helmet.rotation = Vector3(pitch, .28 * coat.rotation.y, .37 * coat.rotation.z)
 	for i: int in 2:
 		var side: float = i * 2 - 1
 		_arm(i, side)
@@ -73,11 +73,16 @@ func _leg(i: int, side: float, phase: float) -> void:
 	var crouch: float = 1. - smoothstep(.46, .69, hip.y)
 	var x: float = side * (.286 + .088 * crouch) + _pose.walk.x * step * .49
 	var z: float = -.128 * side * (1. - speed) + _pose.walk.y * step
+	var drive: float = side * _pose.lead * _pose.step_in
+	x += .095 * side * _pose.step_in + .056 * _pose.slide.x * _pose.dive
+	z += drive * .193 + .041 * _pose.hook - .092 * _pose.wind
 	var knee := Vector3(x, .444 + .172 * lift, z + .14 * lift + crouch * .21)
 	knee.z += .116 * _pose.snap + .092 * _pose.dive * _pose.slide.y
 	knee.x += .093 * _pose.dive * _pose.slide.x
 	var pitch: float = .51 * lift + .137 * crouch
 	knee.y += .27 * sin(.137 * crouch)
+	knee.y += maxf(drive, 0.) * .043 + .117 * _pose.cast * maxf(0., -side)
+	pitch += maxf(-drive, 0.) * .19
 	var airborne := hip + Vector3(.139 * side, -.024 - .134 * side, .241)
 	knee = knee.lerp(airborne, _pose.tuck)
 	pitch = lerpf(pitch, .75 + .38 * side, _pose.tuck)

@@ -1,9 +1,7 @@
+class_name RelayJourney02
 extends Node3D
 ## Stations are fixed to the train. Bridge spans, oncoming expresses and the ferry
 ## use the world clock so the player can change pace independently.
-
-const Paint := preload("paint.gd")
-const Express := preload("express.gd")
 
 var _station: Array[MeshInstance3D] = []
 var _truss: Array[MeshInstance3D] = []
@@ -12,16 +10,16 @@ var _boat: MeshInstance3D
 
 
 func setup(mat: ShaderMaterial) -> void:
-	var bay := Express.new().station()
-	var arch := Express.new().truss()
-	var passenger := Express.new().coach()
+	var bay := RelayExpress02.new().station()
+	var arch := RelayExpress02.new().truss()
+	var passenger := RelayExpress02.new().coach()
 	for i: int in 4:
-		_station.append(Paint.mount(self, bay, mat))
+		_station.append(RelayPaint02.mount(self, bay, mat))
 	for i: int in 18:
-		_truss.append(Paint.mount(self, arch, mat))
+		_truss.append(RelayPaint02.mount(self, arch, mat))
 	for i: int in 9:
-		_coaches.append(Paint.mount(self, passenger, mat))
-	_boat = Paint.mount(self, Express.new().ferry(), mat)
+		_coaches.append(RelayPaint02.mount(self, passenger, mat))
+	_boat = RelayPaint02.mount(self, RelayExpress02.new().ferry(), mat)
 
 
 func scroll(meters: float, train: float, seconds: float) -> void:

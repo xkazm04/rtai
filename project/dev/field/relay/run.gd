@@ -1,9 +1,7 @@
+class_name RelayRun02
 extends RefCounted
 ## Carriage-relative runner simulation, one step per 60 Hz host tick.
 
-const Retrieval := preload("retrieval.gd")
-const Route := preload("route.gd")
-const Command := preload("command.gd")
 const CELLS := 10
 const LIFT := 3
 const VENT := 76
@@ -11,7 +9,7 @@ const PULSE := 13
 const STRAFE := 5.26
 
 var link := Retrieval.new()
-var rewind := preload("rewind.gd").new()
+var rewind := RelayRewind02.new()
 var course := Route.new()
 var tick: int
 var meters: float
@@ -32,14 +30,14 @@ var cells := CELLS
 var cooldown: int
 var vent: int
 var beam_end: Vector3
-var focus: Route.Flight
-var struck: Route.Flight
+var focus: RelayRoute02.Flight
+var struck: RelayRoute02.Flight
 var pulses: int
 var hits: int
 var repairs: int
 var restored: int
 var opened: int
-var panel: Route.Gate
+var panel: RelayRoute02.Gate
 var moved: bool
 var leaps: int
 var bumps: int
@@ -48,7 +46,15 @@ var outcome: StringName = &""
 var _jump_buffer: int
 
 
-func advance(cmd: Command) -> void:
+class Route:
+	extends RelayRoute02
+
+
+class Retrieval:
+	extends RelayRetrieval02
+
+
+func advance(cmd: RelayCommand02) -> void:
 	tick += 1
 	_walk(cmd)
 	_jump(cmd)
@@ -56,18 +62,18 @@ func advance(cmd: Command) -> void:
 	_gate()
 	_track(cmd)
 	_magnet(cmd)
-	if hp == 0 or meters >= Route.FINISH:
+	if hp == 0 or meters >= RelayRoute02.FINISH:
 		outcome = &"loss"
 
 
-func _walk(cmd: Command) -> void:
+func _walk(cmd: RelayCommand02) -> void:
 	speed = move_toward(speed, 4.85 - cmd.motion.y * 1.21, .06)
 	meters += speed / 60.
 	slide = move_toward(slide, cmd.motion.x * STRAFE, .83)
 	eye.x = clampf(eye.x + slide / 60., -1.67, 1.67)
 
 
-func _jump(cmd: Command) -> void:
+func _jump(cmd: RelayCommand02) -> void:
 	landing = maxi(0, landing - 1)
 	_jump_buffer = 8 if cmd.hop else maxi(0, _jump_buffer - 1)
 	if jump == 0. and _jump_buffer > 0:
@@ -102,7 +108,7 @@ func _gate() -> void:
 		combo = 0
 
 
-func _track(cmd: Command) -> void:
+func _track(cmd: RelayCommand02) -> void:
 	aim += cmd.aim * (.54 if cmd.stick and focus else 1.)
 	aim.x = clampf(aim.x, -1.23, 1.23)
 	aim.y = clampf(aim.y, -.67, .88)
@@ -111,14 +117,14 @@ func _track(cmd: Command) -> void:
 	panel = course.panel_lock(eye, direction)
 
 
-func _magnet(cmd: Command) -> void:
+func _magnet(cmd: RelayCommand02) -> void:
 	cooldown = maxi(0, cooldown - 1)
 	if link.live:
 		var relay := course.flights[-1]
 		link.step(eye, direction, relay.position, cmd.pulse)
 		focus = relay if link.drawing else null
 		panel = null
-		if link.progress == Retrieval.TICKS:
+		if link.progress == RelayRetrieval02.TICKS:
 			outcome = &"win"
 	elif vent > 0:
 		vent = rewind.turn(vent, cmd.wind, tick)
@@ -134,7 +140,7 @@ func _magnet(cmd: Command) -> void:
 			cells -= 1
 			pulses += 1
 			struck = focus
-			beam_end = eye + direction * Route.RANGE
+			beam_end = eye + direction * RelayRoute02.RANGE
 			if struck:
 				_hit()
 		if cells == 0:
@@ -146,16 +152,14 @@ func _magnet(cmd: Command) -> void:
 func _open() -> void:
 	cells -= LIFT
 	opened += 1
-	panel.passed = true
-	panel.retract = 20
+	panel.lower()
 	beam_end = panel.panel(meters)
 	struck = null
 
 
 func _hit() -> void:
 	hits += 1
-	struck.blink = 11
-	struck.layers = maxi(0, struck.layers - (2 if rewind.amplified else 1))
+	struck.tag(eye, direction, tick, rewind.amplified)
 	beam_end = struck.position
 	if struck.layers > 0:
 		return
@@ -163,14 +167,10 @@ func _hit() -> void:
 	combo += 1
 	best = maxi(best, combo)
 	if struck.kind == &"relay":
-		if tagged < Route.NEED:
+		if tagged < RelayRoute02.NEED:
 			outcome = &"loss"
 		else:
-			# An early unlock lowers the final stack to clear the core's path.
-			var gate := course.closest_gate()
-			if gate and gate == course.gates[-1]:
-				gate.passed = true
-				gate.retract = 20
+			course.clear_path()
 			link.live = true
 			link.step(eye, direction, struck.position, true)
 			vent = 0

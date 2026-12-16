@@ -75,8 +75,9 @@ void fragment(){
 		if (live) { extra = max(extra,line(distance(q,tip)-reach,.055)); }
 		extra *= step(sweep,0.);
 	} else if (attack==5) {
-		vec2 tip = local_point(first);
 		vec2 q = local_point(world);
+		vec2 tip = local_point(q.x < 0. ? third : first);
+		tip.x = abs(tip.x);
 		q = vec2(abs(q.x), q.y-tip.y);
 		float x = clamp(q.x,stop_at,max(stop_at,tip.x));
 		sweep = length(q-vec2(x,0.))-reach;

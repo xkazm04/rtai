@@ -4,6 +4,7 @@ extends Node3D
 const HEAT: Color = Color(2.6, .24, .018)
 const GHOST: Color = Color(.06, 2.1, 1.73)
 const CORE: Color = Color(3, 2.5, 1.37)
+var _trail := preload("res://dev/boss3d/duel_trail_3d.gd").new()
 var _mark := DuelWarning3D.new()
 var _lines: ImmediateMesh = ImmediateMesh.new()
 var _streak: StandardMaterial3D = StandardMaterial3D.new()
@@ -52,13 +53,13 @@ func animate(d: DuelState3D, worker: DuelWorker3D, rig: DuelRig3D) -> void:
 		_beam(chest, chest - DuelKit3D.at(d.dash_dir, 0) * 1.95, .18, GHOST)
 	if d.parry or d.riposte:
 		_arc(chest, .86, 0, TAU, GHOST)
-	if d.swing:
-		var hand: MeshInstance3D = worker.glove[0 if d.combo == 2 else 1]
-		var point: Vector3 = hand.to_global(Vector3.DOWN * .49)
-		var t: float = 1. - d.swing / (30. if d.combo == 3 else 20.)
-		if t > .12 and t < .66:
-			_arc(chest, 1.55, worker.rotation.y - 1.42 + t * 2., 1.64, GHOST)
-			_bolt(point, point + Vector3.UP * .15, d.tick)
+	if _trail.sample(d, worker):
+		_begin_lines()
+		_trail.draw(_lines, _facing, d.combo == 3)
+		if _trail.hit > .21:
+			var plate: Vector3 = rig.conductor(_trail.point)
+			if plate.distance_squared_to(_trail.point) < 6.25:
+				_bolt(_trail.point, plate, d.tick)
 	_events(d, chest, rig)
 	_particles()
 	if _drawing:
@@ -94,6 +95,8 @@ func _events(d: DuelState3D, chest: Vector3, rig: DuelRig3D) -> void:
 						_shower(rim.global_position, HEAT, 26)
 			&"hit":
 				var point: Vector3 = chest.lerp(DuelKit3D.at(d.boss, 1.51), .64)
+				if d.swing and d.swing == d.LENGTH[d.combo] - d.CONTACT[d.combo]:
+					point = _trail.point
 				_shower(point if d.distance() < 3.5 else rig.body.global_position, CORE, 24)
 			&"win", &"phase", &"break":
 				for bay: MeshInstance3D in rig.vents:

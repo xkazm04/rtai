@@ -1,7 +1,6 @@
+class_name RelayDashboard02
 extends Control
-## Rivet's segmented battery dial, integrity strip and twin-antenna portrait.
-const Run := preload("run.gd")
-const Route := preload("route.gd")
+## Rivet's segmented battery dial, integrity strip and original service badge.
 const INK := Color("0d1426")
 const WHITE := Color("fffcf3")
 const CELL := Color("52ffdb")
@@ -9,9 +8,9 @@ const EMPTY := Color("435579")
 const ALERT := Color("ff754a")
 const GOLD := Color("ffcf55")
 const WASH := Color(.018, .04, .109, .89)
-const FACE := Color("a6aec1")
+const RIVET := preload("res://features/characters/art/view/p55/rivet_bust_card.png")
 
-var state: Run
+var state: RelayRun02
 var bold := FontVariation.new()
 
 
@@ -68,26 +67,21 @@ func _integrity(p: Vector2) -> void:
 
 
 func _face(p: Vector2, accent: Color) -> void:
-	draw_circle(p, 41., INK, true, -1., true)
-	draw_circle(p, 37., WHITE, false, 2., true)
-	draw_circle(p, 35., EMPTY, true, -1., true)
-	for s: float in [-1., 1.]:
-		var antenna := p + Vector2(19 * s, -52)
-		for thickness: float in [7., 2.]:
-			var tone := INK if thickness > 3. else FACE
-			draw_line(p + Vector2(13 * s, -26), antenna, tone, thickness, true)
-		draw_circle(antenna, 6., INK, true, -1., true)
-		draw_circle(antenna, 3., GOLD, true, -1., true)
-		draw_circle(p + Vector2(26 * s, 5), 9., INK)
-		draw_circle(p + Vector2(26 * s, 5), 6., FACE)
-	draw_circle(p + Vector2.UP * 4., 23., FACE, true, -1., true)
-	draw_rect(Rect2(p - Vector2(18, 3), Vector2(36, 24)), FACE)
-	draw_rect(Rect2(p + Vector2(-23, -13), Vector2(46, 27)), INK)
-	draw_rect(Rect2(p + Vector2(-19, -11), Vector2(38, 23)), Color("22344d"))
-	draw_line(p - Vector2(13, 0), p + Vector2(13, 0), accent, 6., true)
-	draw_rect(Rect2(p + Vector2(-9, -25), Vector2(18, 10)), WHITE)
-	draw_rect(Rect2(p + Vector2(-5, -23), Vector2(10, 6)), EMPTY)
-	draw_line(p + Vector2(-13, 21), p + Vector2(13, 21), INK, 4., true)
+	draw_circle(p, 43., INK, true, -1., true)
+	draw_circle(p, 39., WHITE, false, 2., true)
+	draw_circle(p, 37., EMPTY, true, -1., true)
+	draw_arc(p, 35., .45, PI - .45, 32, accent, 2., true)
+	var alert := state.hurt > 0
+	var tint := Color("ff9868") if alert else Color.WHITE
+	var frame := 1 if absf(state.slide) > 3.14 else 0
+	var side := -1. if state.slide < 0. else 1.
+	var offset := 0. if PlayerSettings.shared().reduced_motion else state.hurt * .143
+	var center := p + Vector2(0, -8. + offset)
+	draw_set_transform(center, .0, Vector2(side, 1.))
+	draw_texture_rect_region(
+		RIVET, Rect2(-31., -42., 62., 83.), Rect2(121. * frame, 0, 121, 162), tint
+	)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _gauge(p: Vector2) -> void:
@@ -98,7 +92,9 @@ func _gauge(p: Vector2) -> void:
 	draw_circle(p, 74., INK, true, -1., true)
 	draw_circle(p, 70., WHITE, false, 2., true)
 	draw_circle(p, 45., WASH, true, -1., true)
-	var cells := floori((1. - state.vent / float(Run.VENT)) * 10.) if filling else state.cells
+	var cells := (
+		floori((1. - state.vent / float(RelayRun02.VENT)) * 10.) if filling else state.cells
+	)
 	for i: int in 10:
 		var angle := PI * .5 + i * TAU * .1
 		var shade := color if i < cells else EMPTY
@@ -123,23 +119,23 @@ func _gauge(p: Vector2) -> void:
 
 func _task(x: float) -> void:
 	var relay := state.course.flights[-1]
-	var ready := relay.position.z >= -Route.RANGE
-	var tone := CELL if state.tagged >= Route.NEED else GOLD
-	var count := str(state.tagged) + "/" + str(Route.NEED)
+	var ready := relay.position.z >= -RelayRoute02.RANGE
+	var tone := CELL if state.tagged >= RelayRoute02.NEED else GOLD
+	var count := str(state.tagged) + "/" + str(RelayRoute02.NEED)
 	var action := tr(&"RELAY__TAG")
-	if state.tagged >= Route.NEED:
+	if state.tagged >= RelayRoute02.NEED:
 		action = tr(&"RELAY__READY")
 		count = str(state.tagged)
 	if ready:
 		action = tr(&"RELAY__FETCH")
-		count = str(Route.RELAY_LAYERS - relay.layers) + "/" + str(Route.RELAY_LAYERS)
+		count = str(RelayRoute02.RELAY_LAYERS - relay.layers) + "/" + str(RelayRoute02.RELAY_LAYERS)
 	if state.link.live:
 		action = tr(&"RELAY__RETURN")
-		count = "%d%%" % roundi(state.link.progress * 100. / Run.Retrieval.TICKS)
+		count = "%d%%" % roundi(state.link.progress * 100. / RelayRetrieval02.TICKS)
 	var p := Vector2(x - 134., 21.)
 	_strip(p, 268., 37., WASH)
 	_strip(p + Vector2(-8, 37), 268., 4., EMPTY)
-	_strip(p + Vector2(-8, 37), maxf(1., 268. * state.meters / Route.FINISH), 4., tone)
+	_strip(p + Vector2(-8, 37), maxf(1., 268. * state.meters / RelayRoute02.FINISH), 4., tone)
 	_label(action, Vector2(x - 39., 46.), 17, WHITE)
 	_label(count, Vector2(x + 87., 47.), 22, tone)
 

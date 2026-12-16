@@ -106,32 +106,13 @@ func _crate(a: ExitCast04, p: Vector3, c: Color) -> void:
 		a.box(p + Vector3(.552, .124, u * 1.034), Vector3(.362, .105, .034), BLUE)
 
 
-func island() -> Mesh:
-	var a := ExitCast04.new()
-	for i: int in 13:
-		var angle: float = i * TAU / 13.
-		var radius: float = 16. + 2. * sin(i * 32.1)
-		var rise: float = 1.6 * sin(i * 4.4)
-		var p := Vector3(sin(angle) * radius, rise, cos(angle) * radius)
-		var b := Basis(Vector3.UP, angle) * Basis(Vector3.RIGHT, -.21)
-		var rock: Color = Color("c2d0e3") if i % 3 == 0 else PAINT
-		a.box(p + Vector3.DOWN * 18., Vector3(10., 34., 8.), rock, 1.6, b)
-		a.box(p + Vector3.DOWN * 2.85, Vector3(9., 2.8, 9.), Color("759f3a"), 1.38, b)
-		if i % 3 != 1:
-			a.drum(p + Vector3.DOWN * .972, 2.065, 1.985, Color("98cf41"))
-	a.drum(Vector3(0, -14., 0), 17., 25., STEEL)
-	a.drum(Vector3(0, -1.7, 0), 17.84, .77, NAVY)
-	a.drum(Vector3(0, -.699, 0), 18.713, 1.379, PAINT)
-	return a.finish()
-
-
 func pier() -> Mesh:
 	var a := ExitCast04.new()
 	a.box(Vector3(0, -.56, 0), Vector3(19.2, 1.122, 19.1), STEEL, .14)
 	a.box(Vector3(0, -1.41, 0), Vector3(18.9, .82, 18.82), NAVY, .14)
 	for x: float in [-1., 1.]:
 		for z: float in [-1., 1.]:
-			a.drum(Vector3(x * 7.65, -17., z * 7.611), .747, 33., PAINT)
+			_pile(a, Vector3(x * 7.65, .0, z * 7.611), .747)
 			a.drum(Vector3(x * 7.65, -2.14, z * 7.611), 1.21, .813, STEEL)
 	return a.finish()
 
@@ -141,5 +122,39 @@ func support() -> Mesh:
 	a.box(Vector3(0, -1.61, 0), Vector3(15.41, 1.67, 2.35), STEEL, .18)
 	a.box(Vector3(0, -2.52, 0), Vector3(10.24, 1.03, 2.04), NAVY, .08)
 	for x: float in [-1., 1.]:
-		a.drum(Vector3(x * 3.78, -19., 0), 1.025, 33.44, PAINT)
+		var at := Vector3(x * 3.78, 0, 0)
+		_pile(a, at, 1.025)
+		var brace := Basis(Vector3.BACK, -x * .823)
+		a.box(Vector3(x * 4.9, -3.96, 0), Vector3(1.28, 4.24, 1.72), STEEL, .13, brace)
+		a.box(Vector3(x * 5.97, -2.62, 0), Vector3(1.51, .472, 1.817), NAVY, .08)
+	return a.finish()
+
+
+func _pile(a: ExitCast04, p: Vector3, r: float) -> void:
+	a.drum(p + Vector3.DOWN * 19.431, r, 33.16, PAINT)
+	a.drum(p + Vector3.DOWN * 4.38, r * 1.074, 4.21, STEEL)
+	a.drum(p + Vector3.DOWN * 3.24, r * 1.293, 2.18, NAVY)
+	for y: float in [6.68, 13.43, 20.18, 26.93]:
+		a.drum(p + Vector3.DOWN * y, r * 1.021, .18, STEEL)
+	a.drum(p + Vector3.DOWN * 7.18, r * 1.038, .623, GOLD)
+	a.drum(p + Vector3.DOWN * 16.74, r * 1.147, 2.14, STEEL)
+	a.drum(p + Vector3.DOWN * 17.84, r * 1.284, .494, NAVY)
+
+
+func apron() -> Mesh:
+	var a := ExitCast04.new()
+	a.box(Vector3(0, -1., 0), Vector3(87., 2., 36.), STEEL, .73)
+	a.box(Vector3(0, -2.16, 0), Vector3(84.62, .84, 34.41), NAVY, .57)
+	a.box(Vector3(0, .026, 1.3), Vector3(86.97, .05, 30.23), BLUE)
+	for i: int in range(-4, 5):
+		a.box(Vector3(i * 9.39, .075, 1.3), Vector3(4.41, .03, .447), PAINT)
+		for edge: int in [-1, 1]:
+			var p := Vector3(i * 9.42, .0, edge * 15.3)
+			a.box(p + Vector3.UP * .46, Vector3(6.217, .88, .674), NAVY, .124)
+			a.box(p + Vector3.UP * .68, Vector3(4.397, .374, .787), GOLD)
+			a.drum(p + Vector3.UP * .738, .174, 1.576, PAINT)
+			a.drum(p + Vector3.UP * 1.63, .196, .24, BLUE)
+			if i % 2 == 0:
+				_pile(a, p, 1.244)
+				a.drum(p + Vector3.DOWN * 1.607, 1.873, 3.126, STEEL)
 	return a.finish()

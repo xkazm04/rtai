@@ -65,10 +65,10 @@ func test_pilot_reaches_both_phases_and_every_signature() -> void:
 		assert_eq(d.phase, 2)
 		assert_true(d.caught)
 		if id == &"servo":
-			assert_eq(steps, 2480)
+			assert_eq(steps, 1988)
 			assert_eq(d.returns, 4)
 		else:
-			assert_eq(steps, 2199)
+			assert_eq(steps, 1821)
 			assert_eq(d.returns, 1)
 
 

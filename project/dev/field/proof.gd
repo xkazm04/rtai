@@ -8,7 +8,7 @@ const LIMIT: int = 10800
 const EARLY: Array[int] = [30, 120, 300, 540, 780, 1050, 1440, 1800, 2160, 2580, 2940, 3240, 3550]
 var _mode: String
 var _dir: String
-var _game: Node
+var _run: FieldSession
 var _step: int = 0
 var _outcome: StringName
 var _previous: int = 0
@@ -35,8 +35,9 @@ func measure_board(id: String, high_rate: bool) -> bool:
 	return file != null and file.store_string(JSON.stringify(intervals))
 
 
-func begin(game: Node, id: String, mode: String) -> void:
-	_game = game
+func begin(session: FieldSession, mode: String) -> void:
+	_run = session
+	var id: String = session.id
 	_mode = mode
 	if _dir.is_empty():
 		_dir = FOLDER + id + "/"
@@ -53,9 +54,8 @@ func begin(game: Node, id: String, mode: String) -> void:
 
 
 func _next() -> void:
-	_step += 1
-	_game.call(&"advance", true)
-	_outcome = _game.get(&"outcome")
+	_outcome = _run.advance(true)
+	_step = _run.ticks
 	if _step >= LIMIT and _outcome.is_empty():
 		_outcome = &"timeout"
 
@@ -106,8 +106,8 @@ func _finish() -> void:
 		"intervals": _intervals,
 		"frames": _frames,
 	}
-	if _game.has_method(&"report"):
-		summary["mission"] = _game.call(&"report")
+	if not _run.outcome.is_empty():
+		summary["mission"] = _run.receipt()["mission"]
 	var file: FileAccess = FileAccess.open(_dir + _mode + ".json", FileAccess.WRITE)
 	if not file or not file.store_string(JSON.stringify(summary)):
 		Log.warn("field", "Cannot save %s" % _dir)
@@ -115,7 +115,7 @@ func _finish() -> void:
 		return
 	if _mode == "film":
 		# Let the movie mixer release streaming tracks while the result card is visible.
-		for child: Node in _game.find_children("*", "", true, false):
+		for child: Node in _run.game.find_children("*", "", true, false):
 			if (
 				child is AudioService
 				or child is AudioStreamPlayer

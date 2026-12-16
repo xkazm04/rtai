@@ -9,6 +9,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	var samples: Dictionary[String, Array] = {}
+	var endings: Dictionary[String, int] = {}
 	for boss: StringName in DuelScore3D.catalog():
 		for art: StringName in DuelCatalog3D.STYLES:
 			var stage := DuelStage3D.new()
@@ -18,6 +19,7 @@ func _run() -> void:
 			add_child(stage)
 			var key: String = String(boss) + "-" + String(art)
 			samples[key] = await _sample(stage.duel)
+			endings[key] = stage.pilot_ticks
 			if stage.duel.hull > 0:
 				Log.warn("boss3d", "Incomplete benchmark for " + key)
 				get_tree().quit(1)
@@ -29,6 +31,7 @@ func _run() -> void:
 	var data: Dictionary = {
 		"schema": "gtai.boss3d_intervals/1",
 		"px": str(get_viewport().get_visible_rect().size),
+		"ticks": endings,
 		"usec": samples
 	}
 	get_tree().quit(0 if file and file.store_string(JSON.stringify(data)) else 1)

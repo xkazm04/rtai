@@ -1,3 +1,4 @@
+class_name RelayPaint02
 extends "res://dev/boss3d/examples/kiln_mesh.gd"
 ## Vertex-painted cargo liner components. Flat panels share a surface with beveled castings.
 

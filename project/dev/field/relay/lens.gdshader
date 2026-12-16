@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode unshaded;
 uniform float charge = .8;
+uniform float damage = 0.;
 uniform float rush = 0.;
+uniform float bank = 0.;
 varying vec3 dome;
 
 void vertex() {
@@ -15,7 +17,8 @@ void fragment() {
 	float r = length(p);
 	float ring = 1.-smoothstep(.013,.029,abs(r-.319));
 	float pin = 1.-smoothstep(.045,.069,r);
-	vec3 teal = vec3(.005,.717,.84);
+	vec3 teal = mix(vec3(.005,.717,.84),vec3(1.5,.57,.009),bank);
+	teal = mix(teal, vec3(1.47,.062,.015), damage);
 	vec3 c = mix(vec3(.006,.013,.055),vec3(.007,.109,.183),smoothstep(.11,.96,p.y+.5));
 	vec2 shine = p + vec2(.37,-.63);
 	vec2 tab = p+vec2(-.391,-.672);
@@ -30,5 +33,7 @@ void fragment() {
 	float sector = smoothstep(.1,.14,fract(angle*10.));
 	float dial = (1.-smoothstep(.053,.081,abs(r-.699)))*sector;
 	c += dial*mix(vec3(.048,.12,.143),teal*.763,1.-step(charge,angle));
-	ALBEDO = c + vec3(.07,.88,.79)*rush;
+	float radiator = 1.-smoothstep(.017,.041,abs(r-.488));
+	c += teal*radiator*bank*1.72;
+	ALBEDO = c + mix(vec3(.07,.88,.79),teal,bank)*rush;
 }

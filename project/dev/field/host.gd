@@ -1,9 +1,12 @@
 extends Node
 ## A side mission owns its input interpretation, simulation and presentation.
 ## This development host owns lifetime, pausing, settings and the measurement clock.
+signal mission_finished(receipt: Dictionary)
+
 const Roster = preload("res://dev/field/roster.gd")
 const Screens = preload("res://dev/field/screens.gd")
 const Proof = preload("res://dev/field/proof.gd")
+var _run: FieldSession
 var _game: Node
 var _ui := Screens.new()
 var _id: String
@@ -63,28 +66,36 @@ func _start(id: String) -> void:
 		return
 	var scene: PackedScene = load(Roster.path(id))
 	_game = scene.instantiate()
-	if not _game.has_method(&"advance") or &"outcome" not in _game:
+	var pilot: bool = _mode in ["check", "review", "bench", "film"]
+	_run = FieldSession.new()
+	if not _run.begin(id, _game, pilot or _mode == "tour"):
 		Log.warn("field", "Invalid adapter %s" % id)
 		_game.free()
 		_game = null
 		get_tree().quit(2)
 		return
-	var pilot: bool = _mode in ["check", "review", "bench", "film"]
-	if _game.has_method(&"set_pilot"):
-		_game.call(&"set_pilot", pilot or _mode == "tour")
+	@warning_ignore("return_value_discarded")
+	_run.settled.connect(_settled, CONNECT_ONE_SHOT)
 	add_child(_game)
 	if pilot:
 		add_child(_proof)
 		@warning_ignore("return_value_discarded")
 		_proof.result.connect(_pause)
-		_proof.begin(_game, _id, _mode)
+		_proof.begin(_run, _mode)
 		_game = null
 		set_physics_process(false)
 	else:
 		_hold = 2
 
 
+func _settled(receipt: Dictionary) -> void:
+	mission_finished.emit(receipt)
+
+
 func _clear() -> void:
+	if _run:
+		_run.cancel()
+		_run = null
 	get_tree().paused = false
 	_ui.close()
 	if _game:
@@ -110,8 +121,9 @@ func _physics_process(_dt: float) -> void:
 
 
 func advance(pilot: bool) -> void:
-	_game.call(&"advance", pilot)
-	var result: StringName = _game.get(&"outcome")
+	if not _run or _ending:
+		return
+	var result: StringName = _run.advance(pilot)
 	if not result.is_empty():
 		_ending = true
 		_pause(result)
@@ -154,6 +166,8 @@ func _focus_lost() -> void:
 
 
 func _exit_tree() -> void:
+	if _run:
+		_run.cancel()
 	Loc.joke = _previous_joke
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if is_instance_valid(_proof) and not _proof.get_parent():

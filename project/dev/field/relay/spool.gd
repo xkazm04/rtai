@@ -1,65 +1,84 @@
+class_name RelaySpool02
 extends Node3D
-## Camera-mounted recovery magnet, isolated from the rolling deck.
-
-const Run := preload("run.gd")
-const Paint := preload("paint.gd")
-const Magnet := preload("magnet.gd")
-const Gauntlet := preload("gauntlet.gd")
+## Two independent arm chains close on fixed sockets in a common carrier frame.
 
 var muzzle := Node3D.new()
+var motion := RelayGesture02.new()
+var _body := RelayPaint02.enamel(true)
 var _cells := ShaderMaterial.new()
 var _glass := ShaderMaterial.new()
-var _sway: Vector2
+var _support := Node3D.new()
+var _inductors: MeshInstance3D
+var _left := RelayArmature02.new()
+var _right := RelayArmature02.new()
 
 
 func _ready() -> void:
 	scale = Vector3.ONE * .225
-	var mat := Paint.enamel(true)
+	position = Vector3(-.004, -.027, -.058) * .225
+	var mat := _body
 	mat.set_shader_parameter(&"patina", 238.)
 	mat.set_shader_parameter(&"emissive", 1.33)
 	_cells.shader = preload("coil.gdshader")
-	var support := Node3D.new()
-	add_child(support)
-	support.transform = Transform3D(
-		Basis.from_euler(Vector3(.19, .42, -.038)), Vector3(.257, -.169, -.454)
-	)
-	_device(support, Magnet.new().shell(), mat)
-	_device(support, Magnet.new().inductors(), _cells)
-	_device(self, Gauntlet.new().build(), mat)
+	add_child(_support)
+	_support.transform = RelayMagnet02.rest_pose()
+	var model := RelayMagnet02.new()
+	var shell := RelayPaint02.mount(_support, model.shell(), mat)
+	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_inductors = RelayPaint02.mount(_support, RelayMagnet02.new().inductors(), _cells)
+	_inductors.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_lens()
+	_support.add_child(muzzle)
+	muzzle.position = Vector3.FORWARD * .376
+	add_child(_left)
+	add_child(_right)
+	_left.build(-1., mat)
+	_right.build(1., mat)
+
+
+func _lens() -> void:
 	var lens := SphereMesh.new()
 	lens.radius = .057
 	lens.height = .114
 	lens.radial_segments = 36
 	lens.rings = 16
 	_glass.shader = preload("lens.gdshader")
-	var port := Paint.mount(support, lens, _glass, Magnet.CAP + Magnet.GIMBAL.z * .014)
-	port.basis = Magnet.GIMBAL
+	var port := RelayPaint02.mount(
+		_support, lens, _glass, RelayMagnet02.CAP + RelayMagnet02.GIMBAL.z * .014
+	)
+	port.basis = RelayMagnet02.GIMBAL
 	port.scale = Vector3(1., 1., .51)
 	port.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	support.add_child(muzzle)
-	muzzle.position = Vector3.FORWARD * .376
 
 
-func _device(parent: Node3D, model: Mesh, surface: Material) -> void:
-	var piece := Paint.mount(parent, model, surface)
-	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-func pose(d: Run, turn: Vector2, calm: bool) -> void:
-	var phase := d.meters * 1.29
-	var kick := pow(d.cooldown / float(Run.PULSE), 2.6)
-	var sink := sin(d.vent * PI / Run.VENT)
-	_sway = _sway.lerp(turn.limit_length(.1), .23)
-	position.x = -.004 + .008 * sin(phase) - _sway.x * .14
-	position.y = -.033 + .006 * sin(phase * 2.) - d.rise * .001 - sink * .068 - _sway.y * .12
-	position.z = kick * .012 - .058
-	position *= .225
-	rotation = Vector3(kick * .032, d.slide * .003, sink * .29 + sin(phase) * .011)
-	if calm:
-		position = Vector3(-.004, -.033, -.058) * .225
-		rotation = Vector3.ZERO
+func pose(d: RelayRun02, turn: Vector2, calm: bool) -> void:
+	motion.advance(d, turn, calm, PlayerSettings.shared().hit_reaction)
+	var pivot := Vector3(.12, -.17, -.55)
+	var root := motion.support
+	root.origin += pivot - root.basis * pivot
+	_support.transform = root * RelayMagnet02.rest_pose()
+	var parcel := _meet(d.link.core) if motion.dock.x > .0 else Vector3.ZERO
+	var socket := root.translated_local(RelayMagnet02.PORT)
+	_left.pose(socket, motion.released, motion.flex, parcel, motion.dock)
+	_right.pose(root.translated_local(RelayMagnet02.STARBOARD), 0., motion.flex * .41)
+	var charge := d.cells / float(RelayRun02.CELLS)
+	var kick := motion.feedback + motion.dock.x * .27
+	_body.set_shader_parameter(&"damage", motion.stagger)
+	_glass.set_shader_parameter(&"damage", motion.stagger)
+	var bank := 1. if d.rewind.armed else (.76 * kick if d.rewind.amplified else 0.)
+	_cells.set_shader_parameter(&"bank", bank)
+	_glass.set_shader_parameter(&"bank", bank)
+	_inductors.position.z = sin(kick * 1.1) * .008
 	_cells.set_shader_parameter(&"flash", kick)
-	_cells.set_shader_parameter(&"phase", d.tick * .032)
-	_cells.set_shader_parameter(&"charge", d.cells / float(Run.CELLS))
+	_cells.set_shader_parameter(&"phase", motion.spool)
+	_cells.set_shader_parameter(&"charge", charge)
 	_glass.set_shader_parameter(&"rush", kick * .34)
-	_glass.set_shader_parameter(&"charge", d.cells / float(Run.CELLS))
+	_glass.set_shader_parameter(&"charge", charge)
+
+
+func _meet(core: Vector3) -> Vector3:
+	# Project the world-space core onto the free hand's reach. The jaw
+	# closes around the lower rim while the other hand keeps tension.
+	var local := to_local(core)
+	var end := local * (.581 / maxf(.2, -local.z))
+	return Vector3(clampf(end.x, -.18, .16) - .069, clampf(end.y, -.141, .079) - .047, -.581)

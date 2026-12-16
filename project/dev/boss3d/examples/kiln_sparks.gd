@@ -34,6 +34,27 @@ func _spray(d: DuelState3D) -> void:
 		_shard(point, tail * (1. - u), .031 * heat, WHITE, ORANGE)
 
 
+## Two pressure reliefs, one per stack. Their ejection points stay on the
+## displaced chimneys while the casing recovers from the ground pound.
+func _purge(d: DuelState3D, rig: DuelRig3D, age: int) -> void:
+	for i: int in 2:
+		var first: bool = (i == 0) == (d.pattern.side > 0.)
+		var t: float = age - (16 if first else 35)
+		if t < 0. or t > 28.:
+			continue
+		var amount: float = smoothstep(0., 5., t) * (1. - smoothstep(10., 28., t))
+		var stack: Transform3D = rig.transform * rig.body.transform * rig.vents[i].transform
+		var mouth: Vector3 = stack * (Vector3.UP * .78)
+		for j: int in 24:
+			var u: float = fposmod(_t * (3.4 + sin(j)) + j * .31, 1.)
+			var radial: Vector3 = stack.basis.x * sin(j * 2.4) + stack.basis.z * cos(j * 2.4)
+			var spread: Vector3 = radial * (.09 + u * .31)
+			var head: Vector3 = mouth + spread + stack.basis.y * u * 1.36 * amount
+			var axis: Vector3 = (stack.basis.y + spread) * .68 * amount
+			var color: Color = WHITE if u < .37 else ORANGE
+			_shard(head, axis, .052 * amount, color, COAL)
+
+
 func _exhaust(d: DuelState3D, rig: DuelRig3D, age: int) -> void:
 	var ready: float = smoothstep(-42., -9., age)
 	var boost: float = smoothstep(-9., 0., age) * (1. - smoothstep(13., d.RUSH_TICKS, age))

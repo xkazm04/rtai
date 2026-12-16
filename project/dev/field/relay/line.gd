@@ -1,15 +1,10 @@
+class_name RelayLine02
 extends Node3D
 ## A moving frame of reference keeps the camera near zero. Train, belt, sea and high-altitude
 ## traffic each have their own speed and repeating interval.
 
-const Journey := preload("journey.gd")
-const Paint := preload("paint.gd")
-const Car := preload("car.gd")
-const Coast := preload("coast.gd")
-const Freight := preload("freight.gd")
-
-var _journey := Journey.new()
-var _paint := Paint.enamel()
+var _journey := RelayJourney02.new()
+var _paint := RelayPaint02.enamel()
 var _sea := ShaderMaterial.new()
 var _cars: Array[MeshInstance3D] = []
 var _belt: Array[MeshInstance3D] = []
@@ -25,7 +20,7 @@ func setup(camera: Camera3D) -> void:
 	var water := PlaneMesh.new()
 	water.size = Vector2(684, 684)
 	_sea.shader = preload("sea.gdshader")
-	var surf := Paint.mount(self, water, _sea, Vector3.DOWN * 8.67)
+	var surf := RelayPaint02.mount(self, water, _sea, Vector3.DOWN * 8.67)
 	surf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_train()
 	_scenery()
@@ -35,21 +30,26 @@ func setup(camera: Camera3D) -> void:
 
 
 func _train() -> void:
-	var car := Car.new().build()
+	var car := RelayCar02.new().build()
 	for i: int in 5:
-		_cars.append(Paint.mount(self, car, _paint))
-	var tread := Paint.new()
+		_cars.append(RelayPaint02.mount(self, car, _paint))
+	var tread := RelayPaint02.new()
 	for i: int in 36:
 		var p := Vector3(-3., .851, i * .33333 - 5.8)
-		tread.box(p, Vector3(1.351, .064, .326), Paint.SLATE if i % 2 else Paint.RUBBER, .014)
+		tread.box(
+			p,
+			Vector3(1.351, .064, .326),
+			RelayPaint02.SLATE if i % 2 else RelayPaint02.RUBBER,
+			.014
+		)
 	var track := tread.finish()
 	for i: int in 7:
-		_belt.append(Paint.mount(self, track, _paint))
-	var ivory := Freight.new().carton(Paint.SHELL)
-	var orange := Freight.new().carton(Color("d57d37"))
-	var cart := Freight.new().cart()
+		_belt.append(RelayPaint02.mount(self, track, _paint))
+	var ivory := RelayFreight02.new().carton(RelayPaint02.SHELL)
+	var orange := RelayFreight02.new().carton(Color("d57d37"))
+	var cart := RelayFreight02.new().cart()
 	for i: int in 30:
-		var obj := Paint.mount(self, orange if i % 3 == 2 else ivory, _paint)
+		var obj := RelayPaint02.mount(self, orange if i % 3 == 2 else ivory, _paint)
 		if not i % 2:
 			obj.visible = i % 6 == 0
 			obj.position = Vector3(3.04, .872, 0)
@@ -64,22 +64,22 @@ func _train() -> void:
 
 
 func _scenery() -> void:
-	var viaduct := Coast.new().pier()
-	var dock := Coast.new().crane()
-	var isle := Coast.new().cliff()
-	var craft := Coast.new().airship()
+	var viaduct := RelayCoast02.new().pier()
+	var dock := RelayCoast02.new().crane()
+	var isle := RelayCoast02.new().cliff()
+	var craft := RelayCoast02.new().airship()
 	for i: int in 13:
-		var obj := Paint.mount(self, viaduct, _paint, Vector3.RIGHT * 38)
+		var obj := RelayPaint02.mount(self, viaduct, _paint, Vector3.RIGHT * 38)
 		_arches.append(obj)
 	for i: int in 6:
-		var obj := Paint.mount(self, dock, _paint, Vector3.LEFT * 57)
+		var obj := RelayPaint02.mount(self, dock, _paint, Vector3.LEFT * 57)
 		_port.append(obj)
 	for i: int in 4:
-		var obj := Paint.mount(self, isle, _paint, Vector3.RIGHT * 99)
+		var obj := RelayPaint02.mount(self, isle, _paint, Vector3.RIGHT * 99)
 		obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_cliffs.append(obj)
 	for i: int in 3:
-		var obj := Paint.mount(self, craft, _paint)
+		var obj := RelayPaint02.mount(self, craft, _paint)
 		obj.position = Vector3(56. - i * 48., 35. - i * 4., -76. - i * 37.)
 		obj.rotation = Vector3(0, .15 + i * .3, .14)
 		obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

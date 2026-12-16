@@ -32,20 +32,24 @@ void fragment() {
 		base *= mix(.64,1.,smoothstep(.68,.75,h));
 	} else if (panel < 2.5) {
 		base = mix(blue,cream,smoothstep(.02,.39,h));
-		float light = step(.157,h) * step(h,.254) * (1.-smoothstep(.126,.148,gap));
-		float rim = step(.131,h) * step(h,.275) * (1.-smoothstep(.151,.167,gap));
+		float light = step(.137,h) * step(h,.271) * (1.-smoothstep(.124,.147,gap));
+		float rim = step(.102,h) * step(h,.302) * (1.-smoothstep(.151,.167,gap));
 		base = mix(base,vec3(.04,.063,.149),rim);
 		gleam = light;
+		gleam += .169 * (1. - smoothstep(.024,.218,abs(.206-h))) * (1.-smoothstep(.128,.25,gap));
 	} else if (panel < 3.5) {
 		base = vec3(.108,.14,.212);
 	} else if (panel < 4.5) {
 		base = vec3(.695,.654,.71);
 	}
-	base *= 1.-.38*seam*fade;
+	float lip = 1.-smoothstep(.011,.026,abs(h-.367));
+	base *= 1.-.38*seam*fade-.34*lip;
+	float facet = .5+.5*cos(s*.217);
+	base *= .922 + .078*facet;
 	fog = haze*.89;
 	ALBEDO = base;
 	EMISSION = mix(base*vec3(.386,.469,.674),vec3(.385,.544,.81),fog);
-	EMISSION += vec3(.31,2.7,1.77)*gleam*(1.-fog);
+	EMISSION += vec3(.41,3.8,2.15)*gleam*(1.-fog);
 }
 
 void light() {

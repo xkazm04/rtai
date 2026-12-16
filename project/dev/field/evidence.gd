@@ -1,3 +1,4 @@
+class_name FieldEvidence
 extends RefCounted
 ## Distinct named facts, with the original acquisition order for the debrief.
 ## Decisions can require all sources, or a quorum of independent sources.

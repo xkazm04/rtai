@@ -35,6 +35,7 @@ func animate(d: DuelState3D, rig: DuelRig3D) -> void:
 	_plume.surface_set_uv(Vector2.ZERO)
 	if pulse:
 		_spray(d)
+		_purge(d, rig, age)
 	elif boost:
 		_exhaust(d, rig, age)
 	elif strike:

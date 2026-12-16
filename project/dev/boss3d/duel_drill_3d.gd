@@ -41,13 +41,14 @@ func _enter(source: DuelState3D) -> void:
 	var d := Attempt.new(source.score.id)
 	d.move = d.score.moves[id]
 	d.phase = source.phase
+	d.pattern.overdrive = d.phase == 2
 	d.duration = d.move.tell - (d.score.tell_reduction if d.phase == 2 else 0)
 	d.left = d.duration
 	d.tick = d.INTRO - 1
 	# Start at the radius the active part of the rig actually crosses.
 	var gap: float = d.score.radius * .6
 	if id == &"sweep":
-		gap = DuelPattern3D.ARM
+		gap = d.pattern.arm()
 	elif id == &"clamp":
 		gap = DuelPattern3D.PRESS_Z
 	d.player = Vector2.DOWN * gap * .5

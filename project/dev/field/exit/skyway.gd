@@ -17,6 +17,7 @@ var _field: Array[float] = [9., 348., 632., 917., 1248., 1644., 2026., 2394., 27
 
 func build(path: ExitRoad04, coat: ShaderMaterial) -> void:
 	var model: Mesh = _flyer()
+	_apron(model, coat)
 	var rail: Mesh = _rail()
 	var tram: Mesh = _carriage()
 	for s: float in _line:
@@ -31,7 +32,7 @@ func build(path: ExitRoad04, coat: ShaderMaterial) -> void:
 	for s: float in _field:
 		var mount := Node3D.new()
 		add_child(mount)
-		mount.position = path.point(s) + Vector3.UP * (24.85 if s < 20. else 31.6)
+		mount.position = path.point(s) + Vector3.UP * (23.86 if s < 20. else 31.6)
 		mount.rotation.y = -path.heading(s)
 		var plane := ExitCast04.mount(mount, model, coat)
 		plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -42,16 +43,18 @@ func sync(chase: ExitChase04) -> void:
 	for i: int in _line.size():
 		var train: MeshInstance3D = _trams[i]
 		var ahead: float = _line[i] - chase.s
-		train.position = Vector3(sin(i * 2.) * 21. + ahead * .444 - 34., 1.62, 0.)
+		train.position = Vector3(
+			sin(i * 2.) * 21. + ahead * .444 - (65. if i == 0 else 34.), 1.62, 0.
+		)
 		train.visible = ahead > -95. and ahead < 221.
 	for i: int in _field.size():
 		var plane: MeshInstance3D = _aircraft[i]
 		var ahead: float = _field[i] - chase.s
 		var dir: float = 1. if i % 2 == 0 else -1.
 		plane.visible = absf(ahead) < 225.
-		var shift: float = -21. if i == 0 else 56.
+		var shift: float = -17.5 if i == 0 else 56.
 		plane.position = Vector3(
-			(shift + ahead * .793) * dir, 6. + ahead * .067, -109. - ahead * .32
+			(shift + ahead * .793) * dir, 6. + ahead * .067, -101. - ahead * .32
 		)
 		plane.rotation = Vector3(-.053, 1.96 * dir, (sin(ahead * .025 + i) * .218 - .11) * dir)
 
@@ -77,6 +80,9 @@ func _rail() -> Mesh:
 		if k % 54 == 0 and k != 0:
 			a.box(Vector3(x, -18.68, 0), Vector3(2.45, 35.8, 3.061), IVORY, .171)
 			a.box(Vector3(x, -1.69, 0), Vector3(3.21, 1.84, 4.41), STEEL)
+			a.box(Vector3(x, -3.756, 0), Vector3(2.767, 2.422, 3.403), NAVY, .19)
+			a.box(Vector3(x, -5.22, 0), Vector3(2.654, .54, 3.24), SAFETY, .12)
+			a.box(Vector3(x, -11.31, 0), Vector3(2.621, .33, 3.184), STEEL, .1)
 	return a.finish()
 
 
@@ -129,3 +135,19 @@ func _wing(a: ExitCast04, side: int) -> void:
 	a.box(Vector3(1.59 * side, -.532, -.35), Vector3(.243, .18, 17.47), SAFETY)
 	for i: int in range(-6, 8):
 		a.box(Vector3(1.775 * side, .254, i * 1.018), Vector3(.126, .377, .511), BLUE, .049)
+
+
+func _apron(plane: Mesh, coat: Material) -> void:
+	var terminal := preload("res://dev/field/exit/terminal.gd").new()
+	var deck := ExitCast04.mount(self, terminal.apron(), coat)
+	deck.position = Vector3(163., 9.16, -251.)
+	var parked := ExitCast04.mount(deck, plane, coat)
+	parked.rotation.y = 1.42
+	parked.position = Vector3(3.2, 2.52, 0.)
+	parked.scale *= 1.24
+	var tower := ExitCast04.mount(deck, terminal.tower(), coat)
+	tower.position = Vector3(-32., 0, -8.)
+	tower.scale *= .91
+	var hangar := ExitCast04.mount(deck, terminal.terminal(), coat)
+	hangar.position = Vector3(26., .0, -7.12)
+	hangar.scale *= .779
