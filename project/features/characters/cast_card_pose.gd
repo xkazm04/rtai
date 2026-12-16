@@ -10,6 +10,9 @@ const RECOVERY_TICKS: int = 6
 var actor_id: int
 var sheets: CastCards.Sheets
 var tick: int
+var resumed: bool = false
+var rest_at: Vector2 = Vector2.INF
+var last_step: int = -1
 var flinch: HumanCardFlinch
 var attack: int = -1
 var run_velocity: Vector2 = Vector2.ZERO
@@ -18,9 +21,6 @@ var death_length: float = 0.3
 var opens_on_hit: bool = true
 var walked: float = 0.0
 var previous: Vector2 = Vector2.INF
-var resumed: bool = false
-var _rest_at: Vector2 = Vector2.INF
-var _last_step: int = -1
 
 
 static func attack_frame(tell_left: int, lock_ticks: int, shot_age: int) -> int:
@@ -48,10 +48,10 @@ func stance(h: Fighter, arena: CombatArena, action_row: int) -> int:
 		resumed = _resumes(h, arena, action_row)
 	if not StreetPerformance.showing(h, arena, "shape"):
 		return action_row
-	if not _rest_at.is_finite() or h.pos.distance_squared_to(_rest_at) > 0.00002:
-		_last_step = arena.tick
-		_rest_at = h.pos
-	if action_row >= 0 or arena.tick - _last_step < 4:
+	if not rest_at.is_finite() or h.pos.distance_squared_to(rest_at) > 0.00002:
+		last_step = arena.tick
+		rest_at = h.pos
+	if action_row >= 0 or arena.tick - last_step < 4:
 		return action_row
 	if arena.squad_ai.gaits.close.striking(h.id):
 		return action_row

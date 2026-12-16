@@ -64,6 +64,10 @@ static func showing(h: Fighter, stage: CombatArena, study: String) -> bool:
 	)
 
 
+static func quiet(h: Fighter, stage: CombatArena) -> bool:
+	return showing(h, stage, "timing") and MotionPolicy.reduced()
+
+
 func restore() -> void:
 	for h: Fighter in _drawn:
 		if h.alive():

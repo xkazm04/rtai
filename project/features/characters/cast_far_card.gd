@@ -121,6 +121,10 @@ func settle_jolt() -> void:
 	if _jolt_age < 0 or _jolt_age >= MachineJolt.TICKS:
 		_jolt_age = -1
 		return
+	var robots: ArenaRobotRigs = get_parent() as ArenaRobotRigs
+	if robots != null and _fighter != null and StreetPerformance.quiet(_fighter, robots.arena):
+		_jolt_age = -1
+		return
 	if _jolt != null:
 		transform = MachineJolt.jolted_gain(
 			transform, _jolt_at, _jolt.gain, _jolt_blow, _jolt_age, SimConst.PX_PER_M

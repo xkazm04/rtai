@@ -70,8 +70,9 @@ func feed(h: Fighter, i: int) -> void:
 	pose.tick = _arena.tick
 	pose.travel(h.pos)
 	pose.run_velocity = FoeGaitDrive.run_velocity(h, _arena, sheets)
-	pose.attack = pose.stance(h, _arena, attack_row(h, _arena))
+	pose.attack = attack_row(h, _arena)
 	_rows[h] = i
+	pose.attack = pose.stance(h, _arena, pose.attack)
 	var rig: CutRig = _rigs.rig_for(h.id)
 	if rig != null:
 		if rig.has_meta(&"rocket_kneel"):

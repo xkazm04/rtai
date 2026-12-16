@@ -5,6 +5,9 @@ extends RefCounted
 
 
 static func sole(card: Sprite2D, pin: StreetCopWalk.RigContact) -> Vector2:
+	if card.has_meta(&"contact_sole"):
+		var point: Vector2 = card.get_meta(&"contact_sole")
+		return point
 	var index: int = card.frame_coords.x * card.vframes + card.frame_coords.y
 	var marks: Array[Vector4]
 	if pin != null and pin.registered != null:

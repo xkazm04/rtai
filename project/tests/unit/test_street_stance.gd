@@ -76,3 +76,51 @@ func test_a_second_action_can_end_flinch_but_never_erase_a_new_hit() -> void:
 	h.hurt_tick = _arena.tick
 	assert_eq(pose.stance(h, _arena, 2), 2)
 	assert_false(pose.resumed)
+
+
+func test_a_registered_support_already_includes_the_mirror() -> void:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.flip_h = true
+	var loaded: Vector2 = Vector2(-14, 23)
+	card.set_meta(&"contact_sole", loaded)
+	assert_eq(StreetBuild.sole(card, null), loaded)
+	card.remove_meta(&"contact_sole")
+	assert_eq(StreetBuild.sole(card, null), Vector2.ZERO)
+
+
+func test_reduced_motion_quiets_jolt_without_hiding_the_card() -> void:
+	var host: ArenaRobotRigs = autofree(ArenaRobotRigs.new())
+	host.arena = _arena
+	host.add_child(host.deaths)
+	var card: CastFarCard = CastFarCard.new()
+	host.add_child(card)
+	card._fighter = _member(&"robot_gunner")
+	card._jolt_age = 2
+	card._jolt_blow = Vector2.RIGHT
+	LaunchArgs.parse(["--acting-n42=on", "--reduced-motion"])
+	card.settle_jolt()
+	assert_eq(card.transform, Transform2D.IDENTITY)
+	assert_true(card.visible)
+	assert_eq(card._jolt_age, -1)
+	LaunchArgs.parse(["--acting-n42=off", "--reduced-motion"])
+	card._jolt_age = 2
+	assert_false(StreetPerformance.quiet(card._fighter, _arena))
+
+
+func test_reduced_motion_preserves_pouncer_cue_and_the_actual_leap() -> void:
+	LaunchArgs.parse(["--acting-n42=on", "--new-foes=on", "--reduced-motion"])
+	var h: Fighter = _member(NewFoes.POUNCER)
+	assert_true(StreetPerformance.quiet(h, _arena))
+	var brain: PouncerBrain = NewFoes.brain_for(_arena, h) as PouncerBrain
+	brain.pose = NewFoeBrain.TELL_A
+	brain.phase = PouncerBrain.P_LEAP
+	brain.began = 80
+	brain.until = 100
+	var card: NewFoeCard = autofree(NewFoeCard.new())
+	card.setup(NewFoes.POUNCER)
+	card._quiet = StreetPerformance.quiet(h, _arena)
+	assert_eq(card.lock_shake(brain, 99), 0.0)
+	assert_eq(card.row_of(h, brain, 99, false), 4)
+	assert_gt(card.lift_px(brain, 90), 0.0)
+	_arena.wave_live = false
+	assert_false(StreetPerformance.quiet(h, _arena))
