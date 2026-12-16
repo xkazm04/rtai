@@ -116,6 +116,13 @@ test('field: report board launches separately and reject different pilot outcome
   assert.equal(repeats.length, 1);
   assert.equal(repeats[0].label, 'Board start');
   assert.equal(repeats[0].stats.ms_peak, 17.5);
+  mkdirSync(join(root, 'fast/05'), { recursive: true });
+  write('fast/05/bench.json', { ...log, intervals: [8000, 9000] });
+  const fast = inspect();
+  assert.equal(fast.repeats.length, 2);
+  assert.equal(fast.repeats[1].label, '120 fps cap');
+  assert.equal(fast.repeats[1].stats.ms_peak, 9);
+  assert.equal(fast.stats.ms_peak, 90);
 });
 
 test('field: optional examples stay separate from the pilot and freeze with the review', t => {

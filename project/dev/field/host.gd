@@ -29,7 +29,7 @@ func _ready() -> void:
 	_ui.resume.connect(_resume, CONNECT_DEFERRED)
 	_mode = OS.get_environment("RTAI_FIELD_MODE")
 	_id = OS.get_environment("RTAI_FIELD_ID")
-	if _mode == "bench-board" and Roster.available(_id):
+	if _mode in ["bench-board", "bench-120"] and Roster.available(_id):
 		_menu()
 		set_process_unhandled_input(false)
 		_ui.process_mode = Node.PROCESS_MODE_DISABLED
@@ -41,7 +41,7 @@ func _ready() -> void:
 
 
 func _from_board() -> void:
-	var saved: bool = await _proof.measure_board(_id)
+	var saved: bool = await _proof.measure_board(_id, _mode == "bench-120")
 	if not saved:
 		Log.warn("field", "Cannot record board intervals")
 		get_tree().quit(2)

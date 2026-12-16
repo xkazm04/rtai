@@ -17,7 +17,7 @@ export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","In
   ["07","switchyard","Switchyard","Precision platformer","switchyard","Take the high route across the moving cranes."],
   ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
   ["10","mail","Air Mail","Arcade flight","air_mail","Carry the missing shipment across the harbour."]];
-const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | review id | film id | page [hour]]';
+const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | review id | film id | page [hour]]';
 const root = join(ROOT, 'build/field');
 
 export function live(log) {
@@ -37,16 +37,17 @@ async function main([mode = 'play', id = '', ...extra]) {
     const { publish } = await import('./field_page.mjs');
     return console.log(publish(root, id));
   }
-  const fromBoard = mode === 'bench-board';
+  const highRate = mode === 'bench-120';
+  const fromBoard = highRate || mode === 'bench-board';
   const walking = ['walk', 'tour'].includes(mode) && !id;
   const manual = mode === 'play' || walking;
   if (!manual && !fromBoard && !['check', 'review', 'bench', 'film'].includes(mode)) throw Error(usage);
   if ((!manual || id) && !jobs.some(row => row[0] === id)) throw Error(usage);
-  const dir = join(root, fromBoard ? 'warm' : '', id);
+  const dir = join(root, highRate ? 'fast' : fromBoard ? 'warm' : '', id);
   mkdirSync(dir, { recursive: true });
   const master = join(dir, 'play.avi');
   const bench = fromBoard || mode === 'bench';
-  const args = [(manual && !walking) || bench ? '--max-fps' : '--fixed-fps', '60'];
+  const args = [(manual && !walking) || bench ? '--max-fps' : '--fixed-fps', highRate ? '120' : '60'];
   if (bench) args.push('--windowed', '--disable-vsync');
   if (mode === 'check') args.push('--resolution', '1280x800');
   if (mode === 'film') args.push('--write-movie', master);

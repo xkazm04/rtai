@@ -20,9 +20,9 @@ var _tail: int = 0
 
 
 ## Measure the first 270 board frames in the same process and put
-## the run under warm/ so it cannot overwrite a direct launch.
-func measure_board(id: String) -> bool:
-	_dir = FOLDER + "warm/" + id + "/"
+## each cap in its own folder, separate from a direct launch.
+func measure_board(id: String, high_rate: bool) -> bool:
+	_dir = FOLDER + ("fast/" if high_rate else "warm/") + id + "/"
 	var intervals: Array[int] = []
 	var last: int = 0
 	for frame: int in 270:

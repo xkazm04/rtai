@@ -69,7 +69,7 @@ export function mission(dir, row, phase) {
   const repeats = [];
   if (stats) {
     for (const [label, path] of [['Repeat', prefix + 'repeat.json'], ['Game VSync', prefix + 'adaptive.json'],
-      ['Board start', 'warm/' + prefix + 'bench.json']]) {
+      ['Board start', 'warm/' + prefix + 'bench.json'], ['120 fps cap', 'fast/' + prefix + 'bench.json']]) {
       const sample = load(dir, path);
       if (match(sample)) repeats.push({ label, stats: live(sample) });
     }

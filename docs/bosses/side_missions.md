@@ -45,6 +45,7 @@ node tools/dev/field.mjs check 05
 node tools/dev/field.mjs review 05
 node tools/dev/field.mjs bench 05
 node tools/dev/field.mjs bench-board 05
+node tools/dev/field.mjs bench-120 05
 node tools/dev/field.mjs film 05
 node tools/dev/field.mjs walk
 node tools/dev/field.mjs tour
@@ -86,6 +87,11 @@ uses an archived review at `build/field/boss-previous/review/` when available.
   records menu intervals in microseconds and `bench.json` records play. Inspect
   this run alongside the direct launch in the page's repeat rows. The game
   measurements omit the transition while the scene loads in both cases.
+- **Bench-120** takes the same route through the board with a 120 fps render cap.
+  Results go under `build/field/fast/<id>/`. The simulation stays at 60 ticks per
+  second. Compare the 99th percentile with 16.67 ms to judge rendering headroom
+  without the waits imposed by the 60 fps cap. A few longer intervals can still
+  disrupt play. The repeat rows include those peak times.
 - **Film** uses the Godot Movie Maker clock and records the result screen after
   the terminal tick. That extra 1.5 s is outside the measured play time.
   FFmpeg and ffprobe produce and check the H.264/AAC copy beside the AVI.
