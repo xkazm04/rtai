@@ -10,12 +10,14 @@ const RADIUS: float = KingCarStack.TYRE_M.x
 const ELEVATION: Vector3 = Vector3(1, SimConst.PX_PER_M / Ink.PX_PER_M, 1)
 
 var _camera: Camera3D = Camera3D.new()
-var _body: MeshInstance3D = MeshInstance3D.new()
-var _boards: MeshInstance3D = MeshInstance3D.new()
+var _body: MeshInstance3D
+var _boards: MeshInstance3D
 var _slides: Array[MeshInstance3D] = []
 var _wheels: Array[MeshInstance3D] = []
 var _tyres: ThroneTyres = ThroneTyres.new()
 var _parked: bool = false
+var _paintwork: ShaderMaterial
+var _footprint: float = 0.0
 
 
 func _ready() -> void:
@@ -28,27 +30,25 @@ func _ready() -> void:
 	_camera.size = SPAN_M
 	add_child(_camera)
 	_camera.current = true
-	var paintwork: ShaderMaterial = ThroneModel.finish()
-	_body.mesh = ThroneModel.coach()
-	_body.material_override = paintwork
-	add_child(_body)
-	_boards.mesh = ThroneModel.boards()
-	_boards.material_override = paintwork
-	add_child(_boards)
+	_paintwork = ThroneModel.finish()
+	_body = _mount(ThroneModel.coach())
+	_boards = _mount(ThroneModel.boards())
 	var slide: ArrayMesh = ThroneModel.slide()
 	for i: int in 2:
-		var step: MeshInstance3D = MeshInstance3D.new()
-		step.mesh = slide
-		step.material_override = paintwork
+		var step: MeshInstance3D = _mount(slide)
+		step.visible = false
 		_slides.append(step)
-		add_child(step)
 	var wheel: ArrayMesh = ThroneModel.wheel()
 	for i: int in 4:
-		var rim: MeshInstance3D = MeshInstance3D.new()
-		rim.mesh = wheel
-		rim.material_override = paintwork
-		_wheels.append(rim)
-		add_child(rim)
+		_wheels.append(_mount(wheel))
+
+
+func _mount(geometry: ArrayMesh) -> MeshInstance3D:
+	var part: MeshInstance3D = MeshInstance3D.new()
+	part.mesh = geometry
+	part.material_override = _paintwork
+	add_child(part)
+	return part
 
 
 ## The same height-proportional shift as the painted stack. Keep the hub axle out of it.
@@ -72,6 +72,8 @@ func paint(ci: KingBodyView, at: Vector2, heading: float) -> void:
 	var view: ViewMode = ViewMode.shared()
 	var riding: bool = KingBeats.riding(ci.fight)
 	var camera: Transform3D = camera_pose(view)
+	var ppm: float = ci.get_global_transform_with_canvas().x.length() * Ink.PX_PER_M
+	set_print_scale(ppm)
 	var shell: Basis = suspension(heading, KingCarWalls.sway if riding else Vector2.ZERO)
 	if riding or not _parked or camera != _camera.transform or shell != _body.basis:
 		_camera.transform = camera
@@ -88,9 +90,28 @@ func paint(ci: KingBodyView, at: Vector2, heading: float) -> void:
 			_wheels[i].transform = axle(i, heading, _tyres.roll[i], _tyres.steer[i])
 		render_target_update_mode = SubViewport.UPDATE_ONCE
 	_parked = not riding
-	var span: Vector2 = film_size(view)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	ci.draw_texture_rect(get_texture(), Rect2(at - span * 0.5, span), false)
+	draw_ink(ci, at, view)
+
+
+## Sample the silhouette in screen directions, then draw the unmodified colour on top.
+func draw_ink(ci: CanvasItem, at: Vector2, view: ViewMode) -> void:
+	var span: Vector2 = film_size(view)
+	var tex: Texture2D = get_texture()
+	var origin: Vector2 = at - span * 0.5
+	for i: int in 8:
+		var dir: Vector2 = Vector2.from_angle(float(i) * PI / 4.0)
+		var offset: Vector2 = view.ground_of(dir * KingCarWalls.INK_PX)
+		ci.draw_texture_rect(tex, Rect2(origin + offset, span), false, Ink.INK)
+	ci.draw_texture_rect(tex, Rect2(origin, span), false)
+
+
+func set_print_scale(ppm: float) -> void:
+	var width: float = clampf(float(RES) / (SPAN_M * maxf(ppm, 1.0)), 1.0, 3.0)
+	if not is_equal_approx(width, _footprint):
+		_footprint = width
+		_paintwork.set_shader_parameter(&"footprint", width)
+		_parked = false
 
 
 static func axle(i: int, heading: float, roll: float, steer: float = 0.0) -> Transform3D:
