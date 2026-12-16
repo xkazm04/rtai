@@ -15,6 +15,7 @@ var _boards: MeshInstance3D
 var _slides: Array[MeshInstance3D] = []
 var _wheels: Array[MeshInstance3D] = []
 var _tyres: ThroneTyres = ThroneTyres.new()
+var _step_reach: Vector2 = Vector2.ZERO
 var _parked: bool = false
 var _paintwork: ShaderMaterial
 var _footprint: float = 0.0
@@ -83,7 +84,8 @@ func paint(ci: KingBodyView, at: Vector2, heading: float) -> void:
 	var camera: Transform3D = camera_pose(view)
 	var ppm: float = ci.get_global_transform_with_canvas().x.length() * Ink.PX_PER_M
 	set_print_scale(ppm)
-	var shell: Transform3D = carriage(heading, KingCarWalls.sway if riding else Vector2.ZERO)
+	var shift: Vector2 = KingCarWalls.sway if riding else Vector2.ZERO
+	var shell: Transform3D = carriage(heading, shift)
 	if riding or not _parked or camera != _camera.transform or shell != _body.transform:
 		_camera.transform = camera
 		_body.transform = shell
@@ -99,6 +101,8 @@ func paint(ci: KingBodyView, at: Vector2, heading: float) -> void:
 			_wheels[i].transform = axle(i, heading, _tyres.roll[i], _tyres.steer[i])
 		render_target_update_mode = SubViewport.UPDATE_ONCE
 	_parked = not riding
+	ci.draw_set_transform(at, heading, Vector2.ONE)
+	ThroneShadow.paint(ci, view, heading, shift, _step_reach)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_ink(ci, at, view)
 
@@ -145,6 +149,7 @@ static func reach(at: Vector2, heading: float, marks: Array[Vector3]) -> Vector2
 
 
 func set_steps(heading: float, pair: Vector2) -> void:
+	_step_reach = pair
 	_boards.basis = suspension(heading, Vector2.ZERO)
 	for i: int in 2:
 		_slides[i].visible = pair[i] > 0.0

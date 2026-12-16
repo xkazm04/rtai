@@ -39,16 +39,17 @@ static func draw(ci: CanvasItem, at: Vector2, heading: float, l: float, w: float
 	var view: ViewMode = ViewMode.shared()
 	if not view.has_lift():
 		return
+	# A custom shell also projects its own shadow. Every painted car keeps the box below.
+	var king: KingBodyView = ci as KingBodyView
+	if king != null and king.car_shell.is_valid():
+		king.car_shell.call(king, at, heading)
+		return
 	var p: float = Ink.PX_PER_M
 	ci.draw_set_transform(at, heading, Vector2.ONE)  # the contact shadow on the ground
 	ci.draw_rect(Rect2(-l * 0.5, -w * 0.5, l, w).grow(0.35 * p), SHADOW)
 	if view.cast_k > 0.0:  # the cast shadow by height, thrown from the roof line (top_lift)
 		var off: Vector2 = view.cast_dir().rotated(-heading) * ROOF_M * view.cast_k * p
 		RigCastShadows.sweep(ci, _corners(l, w), off)
-	var king: KingBodyView = ci as KingBodyView
-	if king != null and king.car_shell.is_valid():
-		king.car_shell.call(king, at, heading)
-		return
 	if KingCarWalls.draw(ci, at, heading, l, w):  # d8: the walls from art for this pitch
 		return
 	for i: int in SLICES:

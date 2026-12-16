@@ -122,3 +122,28 @@ func test_sill_stays_on_the_chassis_with_the_roof_at_full_travel() -> void:
 		var leaned: Transform3D = ThroneStage.carriage(heading, Vector2(32, -24))
 		for point: Vector3 in ThronePanels.ring(Vector3.UP * ThroneModel.SILL_M, 3.3, 1.25, 0.21):
 			assert_almost_eq(leaned * point, at_rest * point, Vector3.ONE * 0.0001)
+
+
+func test_ground_ink_reaches_the_open_step_only_on_its_own_side() -> void:
+	var closed: PackedVector2Array = ThroneShadow.contact(Vector2.ZERO)
+	var open: PackedVector2Array = ThroneShadow.contact(Vector2(0.5, 0.0))
+	var sole: Vector2 = Vector2(KingRigs.RIDERS[2].x, 2.30) * Ink.PX_PER_M
+	assert_false(Geometry2D.is_point_in_polygon(sole, closed))
+	assert_true(Geometry2D.is_point_in_polygon(sole, open))
+	assert_false(Geometry2D.is_point_in_polygon(Vector2(sole.x, -sole.y), open))
+	for wheel: int in 4:
+		var hub: Vector2 = KingCarSway.wheel(Vector2.ZERO, Vector2.RIGHT, wheel)
+		assert_true(Geometry2D.is_point_in_polygon(hub * Ink.PX_PER_M, closed))
+
+
+func test_shadow_uses_the_moving_roof_and_the_fixed_ground_in_every_direction() -> void:
+	var road: PackedVector2Array = ThroneShadow.contact(Vector2.ZERO)
+	var ahead: Vector2 = Vector2(2.60, 0.84) * Ink.PX_PER_M
+	for i: int in 16:
+		var cast: Vector2 = Vector2.from_angle(float(i) * TAU / 16.0) * 1.2 * Ink.PX_PER_M
+		for sway: Vector2 in [Vector2.ZERO, Vector2(25, 26), Vector2(-30, 12)]:
+			var points: PackedVector2Array = ThroneShadow.projection(road, cast, sway)
+			var roof: Vector2 = ahead + cast * KingCarStack.ROOF_M + sway
+			assert_true(Geometry2D.is_point_in_polygon(roof, points))
+			assert_true(Geometry2D.is_point_in_polygon(-ahead, points))
+			assert_true(Geometry2D.triangulate_polygon(points).size() > 0)
