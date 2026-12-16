@@ -112,3 +112,24 @@ func test_switchyard_early_jump_preserves_cells_only_when_about_to_land() -> voi
 		assert_lt(run.v.y, 0.)
 		assert_eq(run.spent, 0 if height < 20. else 1)
 		assert_eq(run.coins.charge, 3 if height < 20. else 0)
+
+
+func test_closing_rewire_deck_never_plays_a_card_on_the_next_tick() -> void:
+	var game := RewireClock09.new()
+	var control := RewireInput09.new()
+	control.inspect = true
+	var accept := InputEventAction.new()
+	accept.action = &"ui_accept"
+	accept.pressed = true
+	Input.action_press(accept.action)
+	control.listen(accept)
+	# No pointer events are present, so the layout and hand are never queried.
+	control.read(game, null, null)
+	assert_false(control.inspect)
+	assert_false(control.tap)
+	control.read(game, null, null)
+	assert_false(control.tap, "The same press cannot confirm a second time")
+	Input.action_release(accept.action)
+	control.listen(accept)
+	control.read(game, null, null)
+	assert_true(control.tap)

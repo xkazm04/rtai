@@ -9,6 +9,9 @@ leave the side mission board.
 These are developer prototypes. No campaign flags, inventory, saves or unlocks change.
 [The missing shipment](campaign_modes.md) describes the possible future connections.
 
+Read the [three-hour playtest report](side_mission_results.md) for timings,
+alternate routes and known limits. The comparisons use automated play.
+
 ## Dispatches
 
 | ID | Mission | What to try |

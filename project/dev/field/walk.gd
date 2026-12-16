@@ -7,6 +7,8 @@ const OUTPUT: String = "res://../build/field/"
 var _host := Host.new()
 var _errors: Array[String] = []
 var _msaa: Viewport.MSAA
+var _art: Viewport.MSAA
+var _aspect: Window.ContentScaleAspect
 
 
 func _ready() -> void:
@@ -20,6 +22,8 @@ func _walk() -> void:
 	await _settle()
 	await _capture("board")
 	_msaa = get_viewport().msaa_3d
+	_art = get_viewport().msaa_2d
+	_aspect = get_window().content_scale_aspect
 	var played: int = 0
 	for id: String in Roster.FOLDERS:
 		if not Roster.available(id):
@@ -90,6 +94,8 @@ func _restart(id: String, old: int) -> void:
 		_errors.append("Focus " + id)
 	elif get_viewport().msaa_3d != _msaa or Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		_errors.append("Viewport " + id)
+	elif get_viewport().msaa_2d != _art or get_window().content_scale_aspect != _aspect:
+		_errors.append("Canvas " + id)
 	elif is_instance_id_valid(old):
 		_errors.append("Kept old game " + id)
 

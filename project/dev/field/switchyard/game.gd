@@ -15,6 +15,7 @@ var _hud := YardHud07.new()
 var _audio := YardSound.new()
 var _deck: Array[YardStanchion] = []
 var _msaa: Viewport.MSAA
+var _aspect: Window.ContentScaleAspect
 var _left: float
 var _manual := true
 
@@ -24,6 +25,8 @@ func set_pilot(enabled: bool) -> void:
 
 
 func _ready() -> void:
+	_aspect = get_window().content_scale_aspect
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	_msaa = get_viewport().msaa_2d
 	get_viewport().msaa_2d = Viewport.MSAA_4X
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -48,6 +51,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	get_viewport().msaa_2d = _msaa
+	get_window().content_scale_aspect = _aspect
 
 
 func _show() -> void:

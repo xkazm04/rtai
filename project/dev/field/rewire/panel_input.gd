@@ -16,6 +16,7 @@ var _confirm: bool
 var _move: int
 var _end: bool
 var _back: bool
+var _tilted: Dictionary[int,bool] = {}
 
 
 func listen(event: InputEvent) -> void:
@@ -24,8 +25,14 @@ func listen(event: InputEvent) -> void:
 	if event is InputEventJoypadButton or event is InputEventKey:
 		pad = event is InputEventJoypadButton
 	if event is InputEventJoypadMotion:
-		return
-	if event.is_action_pressed(&"fire"):
+		var axis := event as InputEventJoypadMotion
+		if absf(axis.axis_value) < .35:
+			_tilted[axis.axis] = false
+		if absf(axis.axis_value) < .63 or _tilted.get(axis.axis, false):
+			return
+		_tilted[axis.axis] = true
+		pad = true
+	if event is InputEventMouseButton and event.is_action_pressed(&"fire"):
 		_click = true
 	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"interact"):
 		_confirm = true
@@ -42,7 +49,9 @@ func listen(event: InputEvent) -> void:
 func read(d: RewireClock09, layout: RewireTheatre09, hand: RewireHand09) -> void:
 	option = -1
 	change_rules = false
-	var click: bool = _click or Input.is_action_just_pressed(&"fire")
+	# A buffered press can still be just_pressed on the following physics tick.
+	# Consume the event once so closing the deck never also plays the next card.
+	var click: bool = _click
 	var point: Vector2 = layout.point(pointer) if pointer.is_finite() else Vector2.INF
 	if pointer.is_finite() or click:
 		mouse = true
@@ -52,8 +61,7 @@ func read(d: RewireClock09, layout: RewireTheatre09, hand: RewireHand09) -> void
 	if _confirm or _move or _end or _back:
 		mouse = false
 	var timing: bool = d.stage in [STAGE.PLAY, STAGE.REPLY]
-	tap = _confirm or Input.is_action_just_pressed(&"ui_accept")
-	tap = tap or Input.is_action_just_pressed(&"interact") or (click and (timing or option >= 0))
+	tap = _confirm or (click and (timing or option >= 0))
 	if _peek(d, point, click):
 		option = -1
 		tap = false
@@ -85,10 +93,6 @@ func _peek(d: RewireClock09, point: Vector2, click: bool) -> bool:
 
 
 func _navigate(d: RewireClock09) -> void:
-	if Input.is_action_just_pressed(&"move_left") or Input.is_action_just_pressed(&"ui_left"):
-		_move = -1
-	elif Input.is_action_just_pressed(&"move_right") or Input.is_action_just_pressed(&"ui_right"):
-		_move = 1
 	if _move:
 		var size: int = d.cards().size()
 		var start: int = -1 if d.pick == d.END_TURN and _move > 0 else mini(d.pick, size)
