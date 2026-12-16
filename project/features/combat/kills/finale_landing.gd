@@ -1,0 +1,88 @@
+class_name FinaleLanding
+extends RefCounted
+## Fit the particular prone silhouette at the side of cover the actor actually occupied.
+## The sim has already reserved a square for loot. That reservation can be across a car.
+## Everything below runs once in actor-layer pixels. Never push the fighter or change the map.
+
+const STEPS: Array[int] = [0, 1, -1, 2, -2, 3, -3, 4]
+const CHANGE_COST: float = 11.0
+const INSET: float = 2.5
+const MAX_SLIDE: float = 42.0
+
+var heading: float
+var shift: Vector2
+var blocked: bool
+var _score: float = INF
+var _road: Rect2
+var _boxes: Array[Rect2] = []
+var _from: Vector2
+
+
+func configure(arena: CombatArena, at: Vector2, end: FinaleMotion, reg: FinaleRegistration) -> void:
+	heading = end.heading
+	if reg == null or arena.squad_ai == null or arena.walls == null:
+		return
+	var ppm: float = SimConst.PX_PER_M
+	var bounds: Rect2 = arena.squad_ai.pit.bounds
+	if not bounds.grow(0.5).has_point(at / ppm):
+		return
+	_from = at
+	_road = Rect2(bounds.position * ppm, bounds.size * ppm)
+	for box: Rect2 in arena.walls.boxes:
+		if box.grow(6.0).has_point(at / ppm):
+			_boxes.append(Rect2(box.position * ppm, box.size * ppm))
+	for step: int in STEPS:
+		var angle: float = end.heading + step * PI / 4
+		var cell: Rect2 = reg.rest(RigHeadCard.frame_of(angle)).grow(INSET)
+		_try(cell, angle, step, end.shift)
+		if _score <= 0.001 or (step == -2 and not blocked):
+			break
+	_boxes.clear()
+
+
+func _try(cell: Rect2, angle: float, steps: int, slide: Vector2) -> void:
+	var start: Vector2 = _from + cell.position + slide
+	var body: Rect2 = Rect2(start, cell.size)
+	body.position = start.clamp(_road.position, _road.end - cell.size)
+	for pass_index: int in 2:
+		for box: Rect2 in _boxes:
+			if body.intersects(box):
+				var push: Vector2 = same_side(body, box, _from)
+				body.position += push
+				body.position = body.position.clamp(_road.position, _road.end - cell.size)
+	var move: Vector2 = (body.position - start).limit_length(MAX_SLIDE)
+	body.position = start + move
+	var cost: float = move.length_squared() + pow(steps * CHANGE_COST, 2)
+	var clipped: float = _overlap(body)
+	if clipped > 1.0:
+		cost += 10000.0 + clipped * 18.0
+	if cost < _score:
+		_score = cost
+		shift = move
+		heading = angle
+		blocked = clipped > 1.0
+
+
+func _overlap(body: Rect2) -> float:
+	var area: float = maxf(0.0, body.get_area() - body.intersection(_road).get_area())
+	for box: Rect2 in _boxes:
+		if body.intersects(box):
+			area += body.intersection(box).get_area()
+	return area
+
+
+static func same_side(body: Rect2, box: Rect2, start: Vector2) -> Vector2:
+	var best: Vector2 = Vector2.ZERO
+	var options: Array[Vector2] = []
+	if start.x <= box.position.x:
+		options.append(Vector2(box.position.x - body.end.x, 0))
+	if start.x >= box.end.x:
+		options.append(Vector2(box.end.x - body.position.x, 0))
+	if start.y <= box.position.y:
+		options.append(Vector2(0, box.position.y - body.end.y))
+	if start.y >= box.end.y:
+		options.append(Vector2(0, box.end.y - body.position.y))
+	for test: Vector2 in options:
+		if best.is_zero_approx() or test.length_squared() < best.length_squared():
+			best = test
+	return best

@@ -6,6 +6,7 @@ extends RefCounted
 const SPAN: int = 60
 
 var shift: Vector2
+var lift: float
 var turn: float
 var fold: float = -1.0
 var heading: float
@@ -55,7 +56,8 @@ func _break_stride() -> void:
 		shift = _speed * 4.0 * _ramp(0, 15)
 		var skip: float = _arc(6, 9, 16)
 		turn = snap * 0.19 + skip * 0.31
-		shift.y -= skip * (4.0 if _metal else 2.0)
+		lift = skip * (4.0 if _metal else 2.0)
+		shift.y -= lift
 		dip = snap * 0.13 + skip * 0.19
 		_fall(13, 25)
 	else:
@@ -71,8 +73,8 @@ func _unload() -> void:
 	var rock: float = _arc(land, land + 3, land + 9)
 	shift = _dir * (23.0 if _step else 12.0) * _ramp(0, land + 4)
 	shift += _speed * 1.6 * _ramp(0, land)
-	shift.y -= arc * (20.0 if _step else 6.0)
-	shift.y -= rock * (4.0 if _metal else 1.0)
+	lift = arc * (20.0 if _step else 6.0) + rock * (4.0 if _metal else 1.0)
+	shift.y -= lift
 	turn = arc * (0.51 if _metal else 0.67) - rock * 0.12
 	dip = _arc(land - 2, land, land + 4) * 0.22
 	_fall(land * 0.48, land + 2)
@@ -120,7 +122,8 @@ func _seize() -> void:
 func _power_down() -> void:
 	var hang: float = 26.0 if _step else 18.0
 	shift = _speed * 1.7 * _ramp(0, hang)
-	shift.y -= (14.0 if _step else 8.0) * _ramp(0, 8) * (1.0 - _ramp(hang, hang + 8))
+	lift = (14.0 if _step else 8.0) * _ramp(0, 8) * (1.0 - _ramp(hang, hang + 8))
+	shift.y -= lift
 	turn = sin(_t * 0.58) * _arc(0, 7, hang) * (0.17 if _metal else 0.08)
 	_fall(hang, hang + 13)
 

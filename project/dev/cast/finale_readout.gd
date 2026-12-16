@@ -56,6 +56,9 @@ func _isolate() -> void:
 	RenderingServer.canvas_item_set_self_modulate(_hook.view.get_canvas_item(), Color.TRANSPARENT)
 	for h: Fighter in _cast:
 		var fx: RobotDeathFx = _host.robots.deaths.fx_of(h.id)
+		var body: FinaleBody = FinaleFrame.find(_hook, fx, h.id)
+		if body != null and body.contact != null:
+			body.contact.hide()
 		if fx != null:
 			fx.over.hide()
 			fx.marks.hide()
@@ -118,9 +121,7 @@ func _sample(h: Fighter) -> Dictionary:
 		"holder": holder != null,
 		"fx": fx.kind if fx != null else ""
 	}
-	var owner: Node2D = holder if holder != null else fx
-	if owner != null:
-		row["variant"] = owner.get_meta(&"finale_variant", "")
+	FinaleFrame.note(FinaleFrame.find(_hook, fx, h.id), row)
 	row["ground"] = _hook.view._grounds.has(_serial.get(h.id, -1))
 	if frame == _hit or frame == _hit - 1:
 		row["request"] = cases[h.id]

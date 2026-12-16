@@ -8,6 +8,8 @@ const COPS: Dictionary[StringName,String] = {
 }
 
 var ground: Vector2
+var landing: FinaleLanding = FinaleLanding.new()
+var contact: CardContactShadow
 var _live: Sprite2D
 var _fall: Sprite2D
 var _fixed: bool
@@ -19,12 +21,13 @@ var _start: Transform2D
 var _pivot: Node2D = Node2D.new()
 
 
-static func snapshot(host: ArenaRigs, cue: FinaleCue) -> FinaleBody:
+static func snapshot(host: ArenaRigs, cue: FinaleCue, arena: CombatArena) -> FinaleBody:
 	var rig: CutRig = RobotShutdownFx.rig_for(host, cue.victim)
 	var card: Sprite2D = _card(host, rig, cue.victim)
 	if card == null:
 		return null
 	var shot: FinaleBody = FinaleBody.new()
+	shot._shadow(card)
 	shot.add_child(shot._pivot)
 	shot.ground = card.global_position
 	shot._live = GibCut._copy(card)
@@ -39,7 +42,9 @@ static func snapshot(host: ArenaRigs, cue: FinaleCue) -> FinaleBody:
 		return null
 	shot._pivot.add_child(shot._fall)
 	shot._reg = FinaleRegistration.bind(cue, shot._fall, shot._live)
-	shot._end_heading = FinaleMotion.sample(cue, FinaleMotion.SPAN).heading
+	var end: FinaleMotion = FinaleMotion.sample(cue, FinaleMotion.SPAN)
+	shot.landing.configure(arena, shot.ground, end, shot._reg)
+	shot._end_heading = shot.landing.heading
 	if shot._reg != null:
 		shot._reg.orient(RigHeadCard.frame_of(shot._end_heading))
 	if cue.fixed:
@@ -107,6 +112,15 @@ func _sheet(cue: FinaleCue) -> bool:
 	return true
 
 
+func _shadow(card: Sprite2D) -> void:
+	if ViewMode.shared().cast_k <= 0.0:
+		return
+	contact = CardContactShadow.new()
+	contact.material = ContactHatch.material()
+	contact.radius = clampf(CardContactShadow.radius_of(card), 13.0, 24.0)
+	add_child(contact)
+
+
 func _apron(card: Sprite2D) -> void:
 	for node: Node in card.get_children():
 		var part: Sprite2D = node as Sprite2D
@@ -124,13 +138,18 @@ func mount(holder: Node2D) -> void:
 		holder.global_position = ground
 		holder.set_process(false)
 		holder.self_modulate = Color.TRANSPARENT
+	name = "StreetFall"
 	reparent(holder, false)
 	_base = holder.to_local(ground)
 	show()
 
 
 func step(m: FinaleMotion, age: int, sink: float) -> void:
-	position = _base + m.shift
+	position = _base + m.shift + landing.shift * smoothstep(0.0, 1.0, m.fold)
+	if contact != null:
+		contact.position.y = m.lift
+		contact.modulate.a = (1.0 - m.lift / 37.0) * (1.0 - smoothstep(0.5, 1.0, m.fold))
+		contact.visible = m.fold < 1.0
 	scale = Vector2.ONE * sink
 	_pivot.rotation = m.turn
 	_pivot.scale.y = 1.0 - m.dip

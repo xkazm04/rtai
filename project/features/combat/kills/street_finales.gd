@@ -56,7 +56,7 @@ func offer(h: Fighter, event: KillEvent, host: RigHost) -> void:
 	if shot.serial < 0 and not cue.machine:
 		return
 	_host = host as ArenaRigs
-	shot.body = FinaleBody.snapshot(_host, cue)
+	shot.body = FinaleBody.snapshot(_host, cue, _arena)
 	if shot.body != null:
 		add_child(shot.body)
 		_active.append(shot)

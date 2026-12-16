@@ -1,0 +1,45 @@
+extends GutTest
+## Regression for the narrow traffic island at the top edge of rain 11. The shortest
+## projection for a death behind cover is often on the far side of the solid.
+
+
+func test_projection_never_uses_the_opposite_edge_of_a_car() -> void:
+	var box: Rect2 = Rect2(100, 100, 120, 50)
+	var body: Rect2 = Rect2(120, 116, 75, 35)
+	var push: Vector2 = FinaleLanding.same_side(body, box, Vector2(146, 92))
+	assert_eq(push, Vector2(0, -51))
+	body.position += push
+	assert_false(body.intersects(box))
+
+
+func test_a_corner_slide_uses_the_shorter_legal_face() -> void:
+	var box: Rect2 = Rect2(100, 100, 120, 50)
+	var body: Rect2 = Rect2(86, 87, 20, 43)
+	var push: Vector2 = FinaleLanding.same_side(body, box, Vector2(94, 90))
+	assert_eq(push, Vector2(-6, 0))
+
+
+func test_a_safe_candidate_beats_a_clipped_one_and_never_uses_unbounded_motion() -> void:
+	var l: FinaleLanding = FinaleLanding.new()
+	l._road = Rect2(0, 0, 500, 500)
+	l._boxes = [Rect2(100, 100, 120, 50)]
+	l._from = Vector2(150, 90)
+	l._try(Rect2(-24, 0, 48, 80), 0, 0, Vector2.ZERO)
+	assert_true(l.blocked)
+	assert_lte(l.shift.length(), FinaleLanding.MAX_SLIDE)
+	l._try(Rect2(-40, -20, 80, 20), PI / 2, 2, Vector2.ZERO)
+	assert_false(l.blocked)
+	assert_eq(l.heading, PI / 2)
+	assert_eq(l.shift, Vector2.ZERO)
+
+
+func test_an_almost_clear_rectangle_loses_to_a_safe_rest() -> void:
+	var l: FinaleLanding = FinaleLanding.new()
+	l._road = Rect2(0, 0, 500, 500)
+	l._boxes = [Rect2(100, 100, 120, 50)]
+	l._from = Vector2(150, 90)
+	l._try(Rect2(-20, -29, 40, 81.4), 0, 0, Vector2.ZERO)
+	assert_true(l.blocked)
+	l._try(Rect2(-38, -10, 76, 15), PI, 4, Vector2.ZERO)
+	assert_false(l.blocked)
+	assert_eq(l.heading, PI)

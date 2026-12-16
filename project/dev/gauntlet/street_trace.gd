@@ -112,6 +112,8 @@ func _actor(h: Fighter, arena: CombatArena) -> Dictionary:
 		var fx: RobotDeathFx = cast.robots.deaths.fx_of(h.id)
 		if fx != null:
 			out["wreck"] = fx.kind
+		if not h.alive():
+			FinaleFrame.note(FinaleFrame.find(session.kills_hook, fx, h.id), out)
 	return out
 
 
