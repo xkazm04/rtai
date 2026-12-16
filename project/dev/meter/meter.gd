@@ -7,6 +7,49 @@ const KNOWN_FLAGS: PackedStringArray = []
 var _trip: CabMeter
 
 
+## A whole ride is one local event domain. Its parked cab, city and listeners
+## go away together on retry. Ordinary roam keeps the caller's bus.
+func start(events: EventBus, data: DataStore, master_seed: int) -> void:
+	if LaunchArgs.on("--meter-n41"):
+		events = EventBus.new()
+		add_child(events)
+	super.start(events, data, master_seed)
+
+
+func _exit_tree() -> void:
+	super._exit_tree()  # finish the replay before unhooking the closing stage
+	if _trip == null:
+		return
+	var s: RoamStage = _roam.stage
+	if _roam.view != null:
+		_roam.view.city_view.rig.stop_listening()
+	# References back to their owners keep even a headless trip alive.
+	_roam.live.cursor_px = Callable()
+	s.pilot.ghosts.deploy.dump.stage_now = null
+	s.pocket.heat.also_seen = Callable()
+	if HeatZoneCue._heat == s.pocket.heat:
+		@warning_ignore("return_value_discarded")
+		HeatZoneCue.track(null)
+	# Only this departing stage's own arena. A few view bindings close over
+	# the arena, including through its stance tally and graze feed.
+	s.arena.remove_meta(ClawGraze.SLOT)
+	s.arena.remove_meta(ImpactFx.CAM_KEY)
+	_release(s.arena.struck)
+	_release(s.arena.wounded)
+	_release(s.arena.kill_landed)
+	if s.arena.duel != null and s.arena.duel.stance != null:
+		var tally: StanceTally = s.arena.duel.stance.tally
+		_release(tally.parried)
+		_release(tally.broke)
+		_release(tally.finished)
+
+
+func _release(source: Signal) -> void:
+	for link: Dictionary in source.get_connections():
+		var callback: Callable = link["callable"]
+		source.disconnect(callback)
+
+
 func _register_features(with_views: bool) -> void:
 	if not LaunchArgs.on("--meter-n41"):
 		super._register_features(with_views)
