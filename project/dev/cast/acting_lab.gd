@@ -3,9 +3,7 @@ extends "res://dev/cast/cast_lineup.gd"
 ## damage events and views own every pixel. One tick per frame under --fixed-fps 60.
 ## GTAI_ACTING_TRACE writes the pose visible AFTER frame_pre_draw, including planted feet.
 
-const KNOWN_FLAGS: PackedStringArray = ["--pitch", "--ticks", "--cut", "--matte"]
-const LEADS: Array[StringName] = [&"patrol_cop", &"contractor", &"robot_thug", &"robot_gunner"]
-const OTHERS: Array[StringName] = [&"riot_cop", &"swat", &"rocket_trooper", &"shield_robot"]
+const KNOWN_FLAGS: PackedStringArray = ["--pitch", "--ticks", "--cut", "--matte", "--turn"]
 const CYCLE: int = 180
 const STRIKE: int = 76
 const IMPACT: int = 121
@@ -29,6 +27,7 @@ var _trace: ActingTrace
 var _frame: int = -1
 var _ticks: int
 var _cut: int
+var _turn: bool
 
 
 func _ready() -> void:
@@ -37,6 +36,7 @@ func _ready() -> void:
 	_pitch = args.text("--pitch", "55").to_int()
 	_ticks = args.text("--ticks", "1440").to_int()
 	_cut = args.text("--cut", "-1").to_int()
+	_turn = args.has("--turn")
 	_ppm = 32
 	if _pitch not in [0, 55, 70] or _ticks <= 0 or _cut >= _ticks:
 		_fail("use pitch 0, 55 or 70 and cut < ticks")
@@ -73,12 +73,12 @@ func _stage(matte: String) -> void:
 	for parked: Fighter in _arena.hostiles:
 		parked.pos = PARK
 	var stage: GauntletCombat = _arena as GauntletCombat
-	stage.note_roster(&"gauntlet", LEADS)
+	stage.note_roster(&"gauntlet", StreetPerformance.LEADS)
 	stage.wave_live = true
 	_view.hud_view.visible = false
 	_arena.rivet.pos = MARK + Vector2(0, 11)
 	_arena.rivet.facing = Vector2.UP
-	var ids: Array[StringName] = LEADS + OTHERS
+	var ids: Array[StringName] = StreetPerformance.LEADS + StreetPerformance.OTHERS
 	ids.append(TURRET)
 	if NewFoes.on():
 		ids.append_array(NewFoes.KINDS)
@@ -117,8 +117,12 @@ func _direct(h: Fighter, i: int, t: int) -> void:
 	var sector: int = floori(float(_frame) / CYCLE) % FACES.size()
 	h.facing = FACES[sector].normalized()
 	h.pos = _mark(i) if h.archetype == TURRET else _mark(i) + h.facing * _travel(t)
-	var mind: SquadMind = _arena.squad_ai.mind_for(h)
-	var agent: EnemyAgent = mind.agent
+	# The second impact stops the turn over a fixed mark. Mirror each pass.
+	if _turn and h.archetype != TURRET:
+		var turn: float = smoothstep(103.0, 130.0, float(mini(t, IMPACT)))
+		turn *= 1.0 - smoothstep(130.0, 140.0, float(t))
+		h.facing = h.facing.rotated(turn * PI * (-1.0 if sector % 2 else 1.0))
+	var agent: EnemyAgent = _arena.squad_ai.mind_for(h).agent
 	agent.pos = h.pos
 	agent.facing = h.facing
 	var wind: int = agent.arch.telegraph_ticks
@@ -149,13 +153,7 @@ func _direct(h: Fighter, i: int, t: int) -> void:
 ## A stop after a short stride, then the first step out of a hit. Return to the same
 ## mark facing forward next pass. Facing flips only while stationary.
 func _travel(t: int) -> float:
-	if t < 18:
-		return 0.0
-	if t < 48:
-		return (t - 18) * STEP_M
-	if t < 140:
-		return 30.0 * STEP_M
-	return maxi(170 - t, 0) * STEP_M
+	return clampi(mini(t - 18, 170 - t), 0, 30) * STEP_M
 
 
 func _new_pose(h: Fighter, t: int, left: int) -> void:
