@@ -36,11 +36,17 @@ func watch(arena: CombatArena, tick: int) -> void:
 	_ticks.append(tick)
 
 
-func forecast(ghost: GhostDeploy, ahead: int) -> KerfRoute:
-	var stage := ghost.dump.stage_now
+func forecast(ghost: GhostDeploy, ahead: int, first: Fighter = null) -> KerfRoute:
 	var route: Forecast = Forecast.new()
-	if _ticks.size() < 2 or ahead < 1:
-		return route
+	if _ticks.size() >= 2 and ahead > 0:
+		_track(ghost, ahead, route)
+	if first != null:
+		route.spots[first.id] = _landing(ghost, first, route.point(first))
+	return route
+
+
+func _track(ghost: GhostDeploy, ahead: int, route: Forecast) -> void:
+	var stage := ghost.dump.stage_now
 	var age: int = _ticks[-1] - _ticks[0]
 	var before: Dictionary = _samples[0]
 	for foe: Fighter in stage.arena.hostiles:
@@ -52,4 +58,24 @@ func forecast(ghost: GhostDeploy, ahead: int) -> KerfRoute:
 			continue
 		var to: Vector2 = foe.pos + offset.limit_length(MAX_LEAD_M)
 		route.spots[foe.id] = GhostDeploySpot.clip(stage, foe.pos, to)
-	return route
+
+
+## GauntletStreet places a defeated first victim before the live queue is traced.
+## Forecast that same legal centre on a likely lethal hit. Ordinary targets and
+## survivors keep their standing position. No hit, wound or armour event is run.
+static func _landing(ghost: GhostDeploy, foe: Fighter, at: Vector2) -> Vector2:
+	var stage := ghost.dump.stage_now as ArenaStage
+	if stage == null or foe.hp_floor > 0.0 or ghost.strike.is_boss(stage, foe):
+		return at
+	var arena: CombatArena = stage.arena
+	var key: StringName = &"robot_damage" if foe.machine else &"human_damage"
+	var base: float = ghost.strike.attacks.num(KerfStage.GHOST, key)
+	# Kerf normally cuts from behind. Facing and cover can change during the drop.
+	var plate: float = FoeArmor.k(foe, foe.facing, KerfStage.KILL_KIND, arena.squad_ai, arena.tick)
+	var k: float = DamageResist.factor(foe.archetype, &"deploy_kerf", plate, foe.damage_k)
+	if base * k >= foe.hp:
+		for hook: ArenaHook in stage.hooks:
+			if hook is GauntletStreet:
+				var street: GauntletStreet = hook as GauntletStreet
+				return street.rest.body_at(foe, at)
+	return at

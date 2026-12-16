@@ -40,7 +40,7 @@ func _process(_delta: float) -> void:
 		_target = ghost.dump.kerf.target
 		if chain.relay.reserved:
 			_target = ghost.dump.kerf.preview(host.stage, ghost.strike.attacks)
-			_route = _lead.forecast(ghost, ghost.dump.ticks_left)
+			_route = _lead.forecast(ghost, ghost.dump.ticks_left, _target)
 		else:
 			_route = KerfRoute.new()
 		_route.trace(ghost, ghost.origin, _target, chain.relay.reserved)
@@ -102,7 +102,7 @@ func _forecast(ghost: GhostDeploy, relay: OhmRelay) -> void:
 		return
 	var start: Vector2 = KerfDrop.windup(host.stage, pos.direction_to(_target.pos))
 	var delay: int = ghost.strike.attacks.deploy[KerfStage.GHOST].charge_ticks + 1
-	_route = _lead.forecast(ghost, delay)
+	_route = _lead.forecast(ghost, delay, _target)
 	_route.trace(ghost, start, _target, true)
 	_check_turn(true)
 

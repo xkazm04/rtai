@@ -70,3 +70,15 @@ func _foe(dx: float, dy: float) -> Fighter:
 	foe.pos = at
 	foe.hp = 1.0
 	return foe
+
+
+func _view() -> KerfChainView:
+	var host: GhostDeployView = GhostDeployView.new()
+	host.stage = session.stage
+	add_child_autofree(host)
+	for node: Node in host.get_children():
+		if node is KerfChainView:
+			var view: KerfChainView = node
+			view._process(0.0)
+			return view
+	return null
