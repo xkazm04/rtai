@@ -105,7 +105,7 @@ func _mark(d: DuelState3D) -> void:
 		radius = 3.6 if d.left > 0 else d.wave()
 	var rush: bool = d.move.id == &"rush" and d.left >= -d.RUSH_TICKS
 	var active: bool = d.left > 0 or d.move.id == &"pulse" or rush
-	if d.tick < d.INTRO or d.ended() or d.broken or not active:
+	if not d.show_areas or d.tick < d.INTRO or d.ended() or d.broken or not active:
 		radius = -4.
 	_deck.set_shader_parameter(&"track", Vector4(origin.x, origin.y, end.x, end.y))
 	_deck.set_shader_parameter(&"reach", radius)

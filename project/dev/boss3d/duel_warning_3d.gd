@@ -20,7 +20,12 @@ func _init() -> void:
 func project(d: DuelState3D) -> void:
 	var id: StringName = d.move.id
 	visible = (
-		d.tick >= d.INTRO and not d.ended() and not d.broken and -d.left <= DuelThreat3D.last(id)
+		d.show_areas
+		and d.tick >= d.INTRO
+		and not d.ended()
+		and not d.broken
+		and -d.left <= DuelThreat3D.last(id)
+		and (id != &"pulse" or d.left > 0)
 	)
 	if not visible:
 		return

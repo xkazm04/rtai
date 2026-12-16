@@ -128,7 +128,8 @@ func _scanner() -> void:
 
 func _aim(duel: DuelState3D) -> void:
 	_scan.visible = (
-		_visor != null
+		duel.show_areas
+		and _visor != null
 		and duel.tick >= 133
 		and duel.move.id == &"drop"
 		and duel.left > 0

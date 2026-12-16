@@ -4,6 +4,9 @@ const ARRIVAL: int = 150
 var approach: int = 0
 var caught: bool = false
 var first_mark: Vector2
+# Local display preferences. Excluded from decisions and contact.
+var show_areas: bool = false
+var show_timing: bool = false
 
 
 func ended() -> bool:

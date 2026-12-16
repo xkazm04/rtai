@@ -38,6 +38,8 @@ func _ready() -> void:
 		audio = DuelSound3D.new()
 		add_child(audio)
 		if not demo:
+			duel.show_areas = SettingsStore.shared().b(&"hud_boss_areas")
+			duel.show_timing = SettingsStore.shared().b(&"hud_boss_timing")
 			var menu: DuelPause3D = DuelPause3D.new()
 			menu.state = duel
 			add_child(menu)

@@ -1,0 +1,92 @@
+extends Node
+## Measure completed play from the first input to the live outcome. The same advance
+## call drives a human, the accelerated check, key frames, normal clock and film.
+const FOLDER: String = "res://../build/field/"
+const LIMIT: int = 10800
+const EARLY: Array[int] = [30, 120, 300, 540, 780, 1050, 1440, 1800, 2160, 2580, 2940, 3240, 3550]
+var _mode: String
+var _dir: String
+var _game: Node
+var _step: int = 0
+var _outcome: StringName
+var _previous: int = 0
+var _intervals: Array[int] = []
+var _frames: Array[int] = []
+var _ticks: Array[int] = []
+var _closed: bool = false
+
+
+func begin(game: Node, id: String, mode: String) -> void:
+	_game = game
+	_mode = mode
+	_dir = FOLDER + id + "/"
+	_ticks = EARLY.duplicate()
+	for stamp: String in OS.get_environment("RTAI_FIELD_TICKS").split(",", false):
+		if stamp.is_valid_int() and stamp.to_int() > 0 and not _ticks.has(stamp.to_int()):
+			_ticks.append(stamp.to_int())
+	if mode in ["bench", "film"]:
+		@warning_ignore("return_value_discarded")
+		RenderingServer.frame_post_draw.connect(_rendered)
+	else:
+		set_physics_process(false)
+		_sample.call_deferred()
+
+
+func _next() -> void:
+	_step += 1
+	_game.call(&"advance", true)
+	_outcome = _game.get(&"outcome")
+	if _step >= LIMIT and _outcome.is_empty():
+		_outcome = &"timeout"
+
+
+func _sample() -> void:
+	while _outcome.is_empty():
+		_next()
+		var save: bool = _mode == "review" and (_step in _ticks or not _outcome.is_empty())
+		if save or (_mode == "review" and _step % 50 == 0):
+			await RenderingServer.frame_post_draw
+		if save:
+			var dest: String = ProjectSettings.globalize_path(_dir + str(_step) + ".png")
+			if get_viewport().get_texture().get_image().save_png(dest) != OK:
+				_outcome = &"image_error"
+				break
+			_frames.append(_step)
+	_finish()
+
+
+func _physics_process(_dt: float) -> void:
+	if _outcome.is_empty() and not _closed:
+		_next()
+
+
+func _rendered() -> void:
+	if _closed:
+		return
+	if _mode == "bench" and _step > 0:
+		var now: int = Time.get_ticks_usec()
+		if _previous:
+			_intervals.append(now - _previous)
+		_previous = now
+	if not _outcome.is_empty():
+		_finish()
+
+
+func _finish() -> void:
+	_closed = true
+	var summary: Dictionary = {
+		"schema": "gtai.field_run/1",
+		"ticks": _step,
+		"outcome": _outcome,
+		"px": str(get_viewport().get_visible_rect().size),
+		"intervals": _intervals,
+		"frames": _frames,
+	}
+	if _game.has_method(&"report"):
+		summary["mission"] = _game.call(&"report")
+	var file: FileAccess = FileAccess.open(_dir + _mode + ".json", FileAccess.WRITE)
+	if not file or not file.store_string(JSON.stringify(summary)):
+		Log.warn("field", "Cannot save %s" % _dir)
+		get_tree().quit(2)
+		return
+	get_tree().quit(0 if _outcome == &"win" and _step >= 3600 else 1)

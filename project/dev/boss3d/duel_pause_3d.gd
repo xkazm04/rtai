@@ -3,7 +3,10 @@ extends CanvasLayer
 
 const MENU: String = "res://dev/servo3d/last_delivery.tscn"
 var state: DuelState3D
+var settings: SettingsStore = SettingsStore.shared()
 var _first: Button
+var _areas: Button
+var _timing: Button
 var _legend: DuelLegend3D = DuelLegend3D.new()
 
 
@@ -30,6 +33,10 @@ func _ready() -> void:
 	_button(column, tr(&"DELIVERY__RESTART"), _retry)
 	@warning_ignore("return_value_discarded")
 	_button(column, tr(&"DELIVERY__STYLES"), _choose)
+	column.add_child(TestMenuStyle.label(tr(&"DELIVERY__AIDS"), 17, DuelHud3D.AMBER))
+	_areas = _button(column, "", _toggle.bind(true))
+	_timing = _button(column, "", _toggle.bind(false))
+	_labels()
 	add_child(_legend)
 	hide()
 
@@ -59,6 +66,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		_legend.device(InputDevice.shared().pad)
 		show()
 		_first.grab_focus()
+
+
+func _toggle(areas: bool) -> void:
+	if areas:
+		state.show_areas = not state.show_areas
+		settings.set_value(&"hud_boss_areas", state.show_areas)
+	else:
+		state.show_timing = not state.show_timing
+		settings.set_value(&"hud_boss_timing", state.show_timing)
+	if settings.flush() != OK:
+		Log.warn("boss3d", "Could not save training preferences")
+	_labels()
+
+
+func _labels() -> void:
+	_areas.text = tr(&"DELIVERY__AREAS").format({"status": _status(state.show_areas)})
+	_timing.text = tr(&"DELIVERY__TIMING").format({"status": _status(state.show_timing)})
+
+
+func _status(on: bool) -> String:
+	return tr(&"SETTINGS__ON") if on else tr(&"SETTINGS__OFF")
 
 
 func _resume() -> void:

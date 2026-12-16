@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+// Developer side missions. Capture and live pacing are intentionally separate runs.
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { runGodot } from '../lib/godot.mjs';
+import { ROOT, readJson } from '../lib/repo.mjs';
+import { encode } from './boss3d_movie.mjs';
+import { pacing } from './boss3d.mjs';
+
+export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","Interview the night crew and decide how to get through the gate."],
+  ["02","relay","Relay Run","First-person chase","relay_run","Recover the stolen relay on a speeding cargo train."],
+  ["03","cloud","Cloudbreak","Command JRPG","cloudbreak","Defend the mail carrier from a solar manta."],
+  ["04","exit","Last Exit","Arcade driving","last_exit","Stay on the truck or collect the scattered manifest."],
+  ["05","minutes","Missing Minutes","Point-and-click mystery","missing_minutes","Find out how a suitcase left before it arrived."],
+  ["06","silent","Silent Manifest","Tactical stealth","silent_manifest","Cross the sorting yard without alerting its patrols."],
+  ["07","switchyard","Switchyard","Precision platformer","switchyard","Take the high route across the moving cranes."],
+  ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
+  ["10","mail","Air Mail","Arcade flight","air_mail","Carry the missing shipment across the harbour."]];
+const usage = 'node tools/dev/field.mjs [play [id] | check id | bench id | review id | film id | page [hour]]';
+const root = join(ROOT, 'build/field');
+
+export function live(log) {
+  const { intervals, px } = log;
+  const sample = { schema: 'gtai.boss3d_intervals/1', usec: { 'field-run': intervals }, px };
+  return pacing(sample, [{ id: 'field' }], ['run'])['field-run'];
+}
+
+export function valid(log) {
+  return log?.schema === 'gtai.field_run/1' && log.outcome === 'win' &&
+    Number.isInteger(log.ticks) && log.ticks >= 3600 && log.ticks <= 10800;
+}
+
+async function main([mode = 'play', id = '', ...extra]) {
+  if (extra.length) throw Error(usage);
+  if (mode === 'page') {
+    const { publish } = await import('./field_page.mjs');
+    return console.log(publish(root, id));
+  }
+  const manual = mode === 'play';
+  if (!manual && !['check', 'review', 'bench', 'film'].includes(mode)) throw Error(usage);
+  if ((!manual || id) && !jobs.some(row => row[0] === id)) throw Error(usage);
+  const dir = join(root, id);
+  mkdirSync(dir, { recursive: true });
+  const master = join(dir, 'play.avi');
+  const args = [manual || mode === 'bench' ? '--max-fps' : '--fixed-fps', '60'];
+  if (mode === 'film') args.push('--write-movie', master);
+  args.push('res://dev/field/host.tscn');
+  const start = Date.now();
+  const result = await runGodot(args, {
+    headless: mode === 'check', place: !manual, name: 'field-' + (id || 'board'),
+    env: { ...process.env, RTAI_FIELD_ID: id, RTAI_FIELD_MODE: mode },
+    timeoutMs: manual ? 86400000 : 900000, onLine: line => console.log(line),
+  });
+  const failed = /^(?:SCRIPT |SHADER )?ERROR:/m.test(result.out) || result.status !== 0;
+  if (!manual) {
+    const path = join(dir, mode + '.json');
+    if ((statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0) < start - 1000) {
+      throw Error('No current run record\n' + result.out.slice(-1300));
+    }
+    const log = readJson(path);
+    console.log(id, mode, log.outcome, (log.ticks / 60).toFixed(2) + 's', log.mission ?? '');
+    if (failed || !valid(log)) throw Error('Expected at least 60 seconds of play and a win');
+    if (mode === 'bench') {
+      const stats = live(log);
+      console.table(stats);
+      writeFileSync(join(dir, 'pacing.json'), JSON.stringify(stats, null, 2) + '\n');
+    }
+    if (mode === 'film') {
+      if (statSync(master).mtimeMs < start - 1000) throw Error('Missing capture');
+      encode(master);
+    }
+  }
+  if (failed) throw Error(result.out.slice(-1300));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).catch(error => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

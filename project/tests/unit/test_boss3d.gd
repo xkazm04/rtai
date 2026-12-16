@@ -154,3 +154,32 @@ func test_rim_preserves_both_parcel_gaps_and_covers_the_target() -> void:
 			for mark: Vector2 in p.marks:
 				nearest = minf(nearest, mark.distance_to(Vector2.RIGHT * 12.))
 			assert_lt(nearest, 2.)
+
+
+func test_training_controls_are_independent_and_default_to_off() -> void:
+	var d := DuelState3D.new(&"servo")
+	d.tick = d.INTRO
+	var panel := DuelPause3D.new()
+	panel.state = d
+	panel.settings = SettingsStore.open("", "")
+	add_child(panel)
+	var mark := DuelWarning3D.new()
+	mark.project(d)
+	assert_false(mark.visible)
+	assert_false(panel.settings.b(&"hud_boss_areas"))
+	assert_false(panel.settings.b(&"hud_boss_timing"))
+	panel._toggle(true)
+	mark.project(d)
+	assert_true(mark.visible)
+	assert_true(panel.settings.b(&"hud_boss_areas"))
+	assert_false(d.show_timing)
+	panel._toggle(false)
+	panel._toggle(true)
+	mark.project(d)
+	assert_false(mark.visible)
+	assert_true(d.show_timing)
+	assert_true(panel.settings.b(&"hud_boss_timing"))
+	assert_not_null(d.move)
+	assert_eq(d.eta(), d.left)
+	panel.free()
+	mark.free()

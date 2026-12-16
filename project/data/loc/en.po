@@ -1150,6 +1150,18 @@ msgstr "AIR SLAM"
 msgid "DELIVERY__FIRST"
 msgstr "[guard]   Counter when the rings meet"
 
+msgid "DELIVERY__WATCH"
+msgstr "[guard]   Catch the delivery"
+
+msgid "DELIVERY__AIDS"
+msgstr "Training settings"
+
+msgid "DELIVERY__AREAS"
+msgstr "Impact areas   ·   {status}"
+
+msgid "DELIVERY__TIMING"
+msgstr "Timing prompts   ·   {status}"
+
 msgid "DELIVERY__NOW"
 msgstr "[guard]   COUNTER NOW"
 
@@ -1215,3 +1227,72 @@ msgstr "Opening catches   {n}"
 
 msgid "KILN__DETAIL"
 msgstr "Jump the wave. Counter the rush. Step out of the press. Flank the furnace jet for extra damage."
+
+msgid "FIELD__BRAND"
+msgstr "RTAI   /   PORT AUTHORITY"
+
+msgid "FIELD__JOBS"
+msgstr "Side missions"
+
+msgid "FIELD__SUCCESS"
+msgstr "Job complete"
+
+msgid "FIELD__FAIL"
+msgstr "Delivery failed"
+
+msgid "FIELD__BACK"
+msgstr "Choose a mission"
+
+msgid "FIELD__NAME_01"
+msgstr "Shift Change"
+
+msgid "FIELD__GENRE_01"
+msgstr "Party cRPG"
+
+msgid "FIELD__NAME_02"
+msgstr "Relay Run"
+
+msgid "FIELD__GENRE_02"
+msgstr "First-person chase"
+
+msgid "FIELD__NAME_03"
+msgstr "Cloudbreak"
+
+msgid "FIELD__GENRE_03"
+msgstr "Command JRPG"
+
+msgid "FIELD__NAME_04"
+msgstr "Last Exit"
+
+msgid "FIELD__GENRE_04"
+msgstr "Arcade driving"
+
+msgid "FIELD__NAME_05"
+msgstr "Missing Minutes"
+
+msgid "FIELD__GENRE_05"
+msgstr "Point-and-click mystery"
+
+msgid "FIELD__NAME_06"
+msgstr "Silent Manifest"
+
+msgid "FIELD__GENRE_06"
+msgstr "Tactical stealth"
+
+msgid "FIELD__NAME_07"
+msgstr "Switchyard"
+
+msgid "FIELD__GENRE_07"
+msgstr "Precision platformer"
+
+msgid "FIELD__NAME_09"
+msgstr "Rewire"
+
+msgid "FIELD__GENRE_09"
+msgstr "Deckbuilder"
+
+msgid "FIELD__NAME_10"
+msgstr "Air Mail"
+
+msgid "FIELD__GENRE_10"
+msgstr "Arcade flight"

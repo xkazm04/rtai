@@ -71,14 +71,15 @@ func _package() -> void:
 	var span: float = px * state.score.opener_radius
 	if state.approach > 0:
 		var wait: float = float(state.approach) / state.ARRIVAL
-		var ready: bool = state.approach <= state.score.guard_ticks
+		var ready: bool = state.show_timing and state.approach <= state.score.guard_ticks
 		var ink: Color = DuelHud3D.SOUL if ready or state.parry else DuelHud3D.AMBER
-		draw_circle(p, span, Color(ink, .16))
-		draw_arc(p, span, 0., TAU, 96, DuelHud3D.INK, 7., true)
-		draw_arc(p, span, 0., TAU, 96, ink, 3., true)
-		var closing: float = span * (1. + wait * .95)
-		draw_arc(p, closing, 0., TAU, 96, DuelHud3D.INK, 6., true)
-		draw_arc(p, closing, 0., TAU, 96, ink, 3., true)
+		if state.show_areas:
+			draw_circle(p, span, Color(ink, .16))
+			draw_arc(p, span, 0., TAU, 96, DuelHud3D.INK, 7., true)
+			draw_arc(p, span, 0., TAU, 96, ink, 3., true)
+			var closing: float = span * (1. + wait * .95)
+			draw_arc(p, closing, 0., TAU, 96, DuelHud3D.INK, 6., true)
+			draw_arc(p, closing, 0., TAU, 96, ink, 3., true)
 		var t: float = 1. - wait
 		var from: Vector2 = src.lerp(p, t) + Vector2.RIGHT * 110. * sin(t * PI)
 		draw_circle(src.lerp(p, t), px * .37, Color(.04, .02, .09, .44))

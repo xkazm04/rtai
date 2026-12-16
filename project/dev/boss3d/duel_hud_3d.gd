@@ -73,8 +73,10 @@ func _approach(mid: float) -> void:
 	_center(top, Vector2(mid, 57), 20, color)
 	if not duel.approach:
 		return
-	var ready: bool = duel.approach <= duel.score.guard_ticks
-	var prompt: String = tr(&"DELIVERY__NOW") if ready else tr(&"DELIVERY__FIRST")
+	var ready: bool = duel.show_timing and duel.approach <= duel.score.guard_ticks
+	var prompt: String = tr(&"DELIVERY__FIRST") if duel.show_areas else tr(&"DELIVERY__WATCH")
+	if ready:
+		prompt = tr(&"DELIVERY__NOW")
 	prompt = ActionLabels.with_keys(prompt, InputDevice.shared().pad)
 	var area: float = _bold.get_string_size(prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 62
 	_strip(Vector2(mid - area * .5, size.y - 85), Vector2(area, 52), SOUL if ready else INK)
@@ -114,7 +116,7 @@ func _bar(at: Vector2, width: float, amount: float, trail: float, color: Color) 
 
 func _window(mid: float) -> void:
 	var d: DuelState3D = duel
-	var eta: int = d.eta()
+	var eta: int = d.eta() if d.show_timing else -1
 	var y: float = size.y - (114 if _legend.visible else 84)
 	var label: String = ""
 	var paper: Color = PAPER
@@ -133,7 +135,7 @@ func _window(mid: float) -> void:
 		label = tr(&"DELIVERY__SLIP")
 		paper = SOUL
 		fill = d.riposte / 52.
-	elif d.left >= -DuelThreat3D.last(d.move.id):
+	elif d.show_timing and d.left >= -DuelThreat3D.last(d.move.id):
 		label = _legend.hint(d, eta)
 		if eta > 0:
 			fill = clampf(1. - float(eta) / d.duration, 0, 1)

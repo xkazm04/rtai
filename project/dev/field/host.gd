@@ -1,0 +1,124 @@
+extends Node
+## A side mission owns its input interpretation, simulation and presentation.
+## This development host owns lifetime, pausing, settings and the measurement clock.
+const Roster = preload("res://dev/field/roster.gd")
+const Screens = preload("res://dev/field/screens.gd")
+const Proof = preload("res://dev/field/proof.gd")
+var _game: Node
+var _ui := Screens.new()
+var _id: String
+var _pointer: Input.MouseMode
+var _mode: String
+var _proof := Proof.new()
+var _ending: bool = false
+var _hold: int = 0
+
+
+func _ready() -> void:
+	PlayerActions.shipped(true).install()
+	PlayerSettings.shared().apply()
+	InputTap.mount(get_tree())
+	@warning_ignore("return_value_discarded")
+	PlayerActions.install_menu_pad()
+	add_child(_ui)
+	@warning_ignore("return_value_discarded")
+	_ui.select.connect(_start, CONNECT_DEFERRED)
+	@warning_ignore("return_value_discarded")
+	_ui.back.connect(_menu, CONNECT_DEFERRED)
+	@warning_ignore("return_value_discarded")
+	_ui.resume.connect(_resume, CONNECT_DEFERRED)
+	_mode = OS.get_environment("RTAI_FIELD_MODE")
+	_id = OS.get_environment("RTAI_FIELD_ID")
+	if _id.is_empty():
+		_menu()
+	else:
+		_start(_id)
+
+
+func _start(id: String) -> void:
+	_clear()
+	_id = id
+	if not Roster.available(id):
+		Log.warn("field", "Missing mission %s" % id)
+		get_tree().quit(2)
+		return
+	var scene: PackedScene = load(Roster.path(id))
+	_game = scene.instantiate()
+	var pilot: bool = _mode in ["check", "review", "bench", "film"]
+	if _game.has_method(&"set_pilot"):
+		_game.call(&"set_pilot", pilot)
+	add_child(_game)
+	if pilot:
+		add_child(_proof)
+		_proof.begin(_game, _id, _mode)
+		_game = null
+		set_physics_process(false)
+	else:
+		_hold = 2
+
+
+func _clear() -> void:
+	get_tree().paused = false
+	_ui.close()
+	if _game:
+		remove_child(_game)
+		_game.queue_free()
+		_game = null
+	_ending = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _menu() -> void:
+	_clear()
+	_ui.roster(_id)
+
+
+func _physics_process(_dt: float) -> void:
+	if not _game or _ending:
+		return
+	if _hold > 0:
+		_hold -= 1
+		return
+	_game.call(&"advance", false)
+	var result: StringName = _game.get(&"outcome")
+	if not result.is_empty():
+		_ending = true
+		_pause(result)
+
+
+func _pause(result: StringName) -> void:
+	_pointer = Input.mouse_mode
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().paused = true
+	_ui.pause(_id, result)
+
+
+func _resume() -> void:
+	if _ending:
+		return
+	_ui.close()
+	Input.mouse_mode = _pointer
+	get_tree().paused = false
+	_hold = 2
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed(&"pause") or _proof.is_inside_tree():
+		return
+	get_viewport().set_input_as_handled()
+	if not _game:
+		TestModeLaunch.back_to_menu(get_tree())
+	else:
+		_pause(&"")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and _game:
+		if not get_tree().paused and not _ending:
+			_pause(&"")
+
+
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if not _proof.is_inside_tree() and not _proof.get_parent():
+		_proof.free()
