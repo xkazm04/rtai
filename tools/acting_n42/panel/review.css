@@ -1,0 +1,63 @@
+:root { --ink:#242225; --paper:#f4efe4; --yellow:#ffcb45; --cut:#b9ae98 }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; color:var(--ink); background:var(--paper); font:17px/1.45 "Segoe UI",Arial,sans-serif }
+header { display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  padding:10px max(16px,5vw); color:var(--paper); background:var(--ink) }
+.brand { display:flex; align-items:center; gap:11px }
+.brand b { background:var(--yellow); color:var(--ink); padding:0 10px 0 7px; transform:skewX(-11deg);
+  font:27px/1.13 Impact,"Arial Black",sans-serif; letter-spacing:.015em }
+.brand span, #count, .eyebrow { font:700 13px/1.3 Consolas,monospace; text-transform:uppercase; letter-spacing:.11em }
+#count { text-align:right; color:var(--yellow) }
+main { margin:auto; width:min(94%,760px); padding:14px 0 24px }
+#intro,#done { width:min(100%,620px); margin:clamp(8px,2.4vh,24px) auto }
+h1,h2 { font-family:Impact,"Arial Black",sans-serif; line-height:1.04; font-weight:400; margin:0; letter-spacing:.015em }
+h1 { font-size:clamp(42px,8vw,78px) }
+.lead { font-weight:700; font-size:clamp(18px,3vw,23px); line-height:1.2 }
+.legend { display:grid; gap:7px; border-left:5px solid var(--yellow); background:#343238; color:var(--paper);
+  list-style:none; padding:16px; font-size:16px }
+.legend li { display:flex; align-items:center; gap:12px }
+.legend i { display:block; width:15px; height:15px; border-radius:50%; flex-shrink:0 }
+.subject { background:#b8c040; box-shadow:5px -5px 0 -3px #f0a030 }
+.player { background:white }
+.partner { background:#96aac8 }
+.other { border:2px solid #999 }
+button { border:2px solid var(--ink); color:var(--ink); font:inherit;
+  font-family:inherit; font-size:16px; line-height:1.2; font-weight:700; background:transparent;
+  padding:11px 8px; cursor:pointer; touch-action:manipulation }
+button:disabled { opacity:.5; cursor:default }
+button.primary { padding:14px 18px; background:var(--yellow); box-shadow:3px 3px 0 var(--ink) }
+button.primary span { margin-left:28px }
+button:focus-visible { outline:3px solid #1e60af; outline-offset:3px }
+button:enabled:hover { background:var(--ink); color:var(--paper) }
+button:active { transform:translate(1px,1px) }
+small { display:block; margin-top:14px; font-size:14px }
+progress { display:block; width:100%; height:7px; border:0; background:var(--cut); accent-color:var(--ink) }
+progress::-webkit-progress-bar { background:var(--cut) }
+progress::-webkit-progress-value { background:var(--ink) }
+h2 { text-align:center; font-size:clamp(22px,3.8vw,35px); margin:12px 0 14px; outline:0 }
+.screen { width:100%; display:grid; place-items:center; background:#2a2a2a;
+  height:400px; min-height:175px; overflow:hidden }
+video { display:block; max-width:100%; max-height:100%; object-fit:contain; grid-area:1/1; min-height:0; min-width:0 }
+.controls { display:flex; align-items:center; justify-content:space-between;
+  min-height:54px; margin:3px 0 7px; gap:1em; font-size:15px }
+.controls button { min-width:94px; padding:7px 10px }
+.controls p { margin:0 }
+fieldset { margin:0; padding:0; border:0; display:grid; grid-template-columns:repeat(4,1fr) .72fr; gap:7px; min-width:0 }
+fieldset button { padding:14px 4px; background:#fffaf0 }
+[data-choice="unsure"] { background:transparent }
+#state { text-align:center; margin-top:9px }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media (max-width:620px) {
+  .brand span { display:none }
+  fieldset { grid-template-columns:1fr 1fr }
+  [data-choice="unsure"] { grid-column:1/-1 }
+  .screen { height:min(42vh,64vw) }
+  #intro { font-size:16px }
+}
+@media (max-height:680px) {
+  header { padding-block:5px }
+  h2 { font-size:22px; margin:7px 0 }
+  main { padding-top:7px }
+  .screen { height:47vh }
+}
