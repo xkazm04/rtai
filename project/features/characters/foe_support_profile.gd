@@ -6,6 +6,9 @@ const PPM: float = SimConst.PX_PER_M
 const WALK: Vector2 = Vector2(0.13, 0.175)
 const RUN: Vector2 = Vector2(0.20, 0.27)
 const NEW_STEP: float = 0.40
+## The 70-degree thug hangs a claw below both boots on the front diagonals.
+## Lower the boot line in source texels, shared across every row of each bearing.
+const THUG70_FLOOR: Array[float] = [10.0, 16.0, 2.0, 2.0, 0.0]
 
 var strip: String
 var marks: Array[Vector4]
@@ -16,8 +19,10 @@ var running: bool
 var first: int = 0
 var heavy: bool
 var hidden: int = -1
+var corner_px: float = INF
 ## Constant across a strip. Recentring individual cells made the shoulders bob.
 var ground_offset_y: float = 0.0
+var _floor: Array[float] = []
 var _shoulders: Array[Vector2] = []
 
 
@@ -34,6 +39,9 @@ static func cast(path: String, pose: StreetPatrolPose) -> FoeSupportProfile:
 	book._shoulders = _upper(file, low)
 	if file == CastDoorAnchors.FOUR:
 		book.ground_offset_y = -9.0
+	if file == CastThugAnchors.EIGHT and not low:
+		book.ground_offset_y = 6.0
+		book._floor = THUG70_FLOOR
 	book.heavy = (
 		file
 		in [
@@ -93,8 +101,10 @@ static func pair(kind: StringName) -> FoeSupportProfile:
 	book.heavy = kind != &"pouncer"
 	match kind:
 		&"pouncer":
+			book.corner_px = 0.375 * PPM
 			book.marks = NewFoeSoles.POUNCER
 		&"winch":
+			book.corner_px = 0.15 * PPM
 			book.marks = NewFoeSoles.WINCH
 		&"lobber":
 			book.ground_offset_y = 7.5
@@ -103,6 +113,10 @@ static func pair(kind: StringName) -> FoeSupportProfile:
 		&"snapper":
 			book.marks = NewFoeSoles.SNAPPER
 	return book
+
+
+func boot_line(column: int, scale_y: float) -> Vector2:
+	return Vector2.ZERO if _floor.is_empty() else Vector2.DOWN * _floor[column] * scale_y
 
 
 func grounded(column: int, cell: int) -> bool:

@@ -118,6 +118,42 @@ func test_an_active_rig_does_not_carry_support_to_the_next_actor() -> void:
 	assert_false(card.has_meta(StreetCopWalk.CONTACT))
 
 
+func test_lobber_opens_near_the_body_before_the_first_diagonal_step() -> void:
+	# The back drawing at the end of recovery faces straight up for one tick.
+	var step := FoeSupport.new(FoeSupportProfile.pair(&"lobber"))
+	var at := Vector2(5008, 125)
+	var scale_px := Vector2.ONE * 0.324
+	var back := Vector2i(4, 0)
+	var xf: Transform2D = step.draw(at, back, scale_px, Vector2.ZERO)
+	var held: Vector2 = step.shoe
+	var ink: Vector4 = step.book.ink(back, 0)
+	assert_lt(absf((xf * Vector2(ink.z, ink.w)).x - at.x), 15.0)
+	assert_eq(step.draw(at, back, scale_px, Vector2.ZERO), xf)
+	at.x -= 0.071
+	xf = step.draw(at, Vector2i(3, 0), scale_px, Vector2.LEFT)
+	assert_lt(step.shoe.distance_to(held), 24.0)
+	assert_eq(step.face, Vector2i(3, 0))
+	assert_true(xf.is_finite())
+
+
+func test_low_claw_does_not_set_the_thugs_diagonal_boot_height() -> void:
+	var contact: StreetCopWalk.Contact = StreetCopWalk.Contact.new()
+	contact.configure("p70/" + CastThugAnchors.EIGHT)
+	var at := Vector2(400, 180)
+	var upper: Vector2 = Vector2.INF
+	for index: int in 70:
+		var step := Vector2(0.82, 0.82)
+		at += step
+		var face := Vector2i(1, 0)
+		var xf: Transform2D = FoeFootprint.place(contact, at, face, Vector2.ONE * 0.40, step)
+		var mark: Vector4 = contact.support.book.ink(face, contact.cell)
+		var current: Vector2 = xf * Vector2(mark.z, mark.w) - at
+		assert_gt(contact.support.shoe.y - at.y, -16.0)
+		if upper.is_finite():
+			assert_lt(upper.distance_to(current), 8.0)
+		upper = current
+
+
 func test_far_card_attack_clears_support_before_copying_the_pose() -> void:
 	var pose := CastCardPose.new()
 	pose.sheets = CastCards.shipped().lookup(&"contractor", "p55")

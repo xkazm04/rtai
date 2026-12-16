@@ -42,7 +42,7 @@ func turn(facing: Vector2i, scale_px: Vector2, bearing: Vector2, previous: Vecto
 		_stand(previous)
 		return
 	_fit(previous)
-	# Sideways travel can use either order. Keep the closer loaded leg on a tie.
+	# On a strafe either leg can lead. Keep the closer loaded leg on a tie.
 	if book.half > 1 and absf(fore) < 0.55:
 		var was_backward: bool = backward
 		backward = not backward
@@ -50,7 +50,8 @@ func turn(facing: Vector2i, scale_px: Vector2, bearing: Vector2, previous: Vecto
 		_fit(previous, false)
 		if _best >= preferred:
 			backward = was_backward
-	if book.first == 1 and previous.is_finite() and previous.distance_to(sole) > 11.0:
+	var pivot: float = minf(11.0, book.corner_px)
+	if book.first == 1 and previous.is_finite() and previous.distance_to(sole) > pivot:
 		var planted: Vector2 = foot(0).move_toward(previous, 7.0)
 		if previous.distance_to(planted) + 2.0 < previous.distance_to(sole):
 			start = 0
@@ -59,8 +60,7 @@ func turn(facing: Vector2i, scale_px: Vector2, bearing: Vector2, previous: Vecto
 			sole = planted
 
 
-## Turning on the spot has no forecast stride. Choose a loaded leg whose reach
-## contains the old contact, preferring the rest drawing when it can keep up.
+## On the spot prefer a loaded leg within reach, with the rest drawing first.
 func _stand(previous: Vector2) -> void:
 	start = 0
 	distance = 0.0

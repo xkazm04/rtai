@@ -4,6 +4,7 @@ extends RefCounted
 ## roll the drawing about its registered shoe while the shoulders follow the motor.
 const PPM: float = SimConst.PX_PER_M
 const HEEL_PX: float = 1.7
+const HEAVY_HEEL_PX: float = 0.04 * PPM
 
 var book: FoeSupportProfile
 var row: int
@@ -15,6 +16,7 @@ var travel: Vector2
 var _stance: FoeLanding
 var _pace: float
 var _lock: Vector2
+var _shift: Vector2
 var _load: float
 var _shoulders: Vector2 = Vector2.INF
 var _former_shoe: Vector2 = Vector2.INF
@@ -71,6 +73,7 @@ func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Trans
 		_shoulders = Vector2.INF
 		# Pool handovers and teleports can arrive with an arbitrarily large speed hint.
 		delta = hint if hint.length() <= PPM else Vector2.ZERO
+	_shift = book.boot_line(facing.x, texel.y)
 	var speed: float = delta.length()
 	var direction: Vector2 = Vector2.ZERO if _stance.braced else delta.normalized()
 	var reverse: bool = travel.dot(direction) < 0.0
@@ -78,19 +81,32 @@ func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Trans
 	var curve: bool = book.half > 2 and speed > 0.0 and _stance.along.dot(direction) < 0.35
 	if fresh or turn or reverse or curve or travel.is_zero_approx():
 		var lift: bool = fresh or (book.first == 1 and row == 0 and not turn)
-		_stance.turn(facing, texel, direction, Vector2.INF if lift else shoe - at)
+		_stance.turn(facing, texel, direction, Vector2.INF if lift else shoe - at - _shift)
 		if _former_shoe.is_finite():
 			_bridge(at)
-		_lock = at + _stance.sole
+		_touchdown(at, fresh, turn)
 	elif speed > 0.0:
 		if _stance.carry(direction, speed):
-			_lock = at + _stance.sole
+			_lock = at + _stance.sole + _shift
 	last = at
 	face = facing
 	row = _stance.row()
 	travel = direction
 	placed = _pose()
 	return placed
+
+
+## A tall held silhouette can start well outside the root after a reaction.
+## Centre it on the first beat and keep the compact walkers near their old boot.
+func _touchdown(at: Vector2, fresh: bool, turn: bool) -> void:
+	_lock = at + _stance.sole + _shift
+	if fresh and book.first == 1 and _stance.row() == 0:
+		var opening: Vector4 = book.ink(_stance.face, 0)
+		var upper: float = opening.z * _stance.texel.x
+		if absf(upper) > FoeLanding.ORIGIN:
+			_lock.x += clampf(-upper * 0.8, -0.5 * PPM, 0.5 * PPM)
+	if turn and is_finite(book.corner_px):
+		_lock = shoe.move_toward(_lock, book.corner_px)
 
 
 func _weight(speed: float, fresh: bool, reverse: bool) -> void:
@@ -112,12 +128,12 @@ func _pose() -> Transform2D:
 	var scale_px: Vector2 = _stance.texel
 	var ink: Vector4 = book.ink(face, row)
 	var sole := Vector2(ink.x, ink.y)
-	var neutral: Vector2 = last + sole * scale_px
+	var neutral: Vector2 = last + sole * scale_px + _shift
 	var axis_x: Vector2 = Vector2.RIGHT * scale_px.x
 	var axis_y: Vector2 = Vector2.DOWN * scale_px.y
 	var upper := Vector2(ink.z, ink.w)
 	var rest: Vector2 = upper * scale_px
-	var target: Vector2 = rest + _stance.shoulders(ink)
+	var target: Vector2 = rest + _stance.shoulders(ink) + _shift * 0.5
 	if _shoulders.is_finite():
 		target = _shoulders.move_toward(target, 1.25 if book.first == 1 else 2.0)
 	var move: Vector2 = target - rest
@@ -128,12 +144,13 @@ func _pose() -> Transform2D:
 	shoe = neutral + (_lock - neutral).limit_length(0.5 * PPM)
 	var settle: Vector2 = Vector2.DOWN * (0.06 * PPM * _load)
 	var limit: Vector2 = FoeLanding.LIMIT * scale_px
-	var goal: Vector2 = neutral + settle + move
+	var goal: Vector2 = neutral + settle + move - _shift
 	var reach: Vector2 = limit * absf(ink.w - ink.y)
 	var residual: Vector2 = goal - shoe
 	# Past mid-stance, release just the excess tension to avoid jerking the shoulders.
 	var heel: float = smoothstep(0.60, 0.95, _stance.distance / (_stance.step * book.half))
-	shoe += (residual - residual.clamp(-reach, reach)).limit_length(HEEL_PX) * heel
+	var limit_px: float = HEAVY_HEEL_PX if book.heavy and book.half > 2 else HEEL_PX
+	shoe += (residual - residual.clamp(-reach, reach)).limit_length(limit_px) * heel
 	var lean: Vector2 = (goal - shoe) / (ink.w - ink.y)
 	axis_y += lean.clamp(-limit, limit)
 	var xf := Transform2D(axis_x, axis_y, shoe - axis_x * sole.x - axis_y * sole.y)
