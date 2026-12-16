@@ -60,8 +60,4 @@ static func draw_turn(
 	if turns(route):
 		var next: Vector2 = route.targets[route.before].pos * ppm
 		var corner: Vector2 = route.corner * ppm
-		var along: Vector2 = corner.direction_to(next)
-		var pin: Vector2 = corner + along * minf(0.94 * ppm, corner.distance_to(next) * 0.63)
-		var legs: PackedVector2Array = KerfRedirectMark.chevron(pin, along, 0.42 * ppm)
-		canvas.draw_polyline(legs, KerfView.INK, 7, true)
-		canvas.draw_polyline(legs, KerfView.WHITE, 3.8, true)
+		RelayStroke.arrow(canvas, corner, next, 1.0)

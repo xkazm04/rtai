@@ -14,6 +14,8 @@ const PREVIEW_ALPHA: float = 0.75
 var host: GhostDeployView
 var _route: KerfRoute
 var _lead: RelayLead = RelayLead.new()
+var _stroke: RelayStroke = RelayStroke.new()
+var _calm: bool = MotionPolicy.reduced()
 var _corner: Vector2
 var _bend: int = -1
 var _idle: bool = false
@@ -26,6 +28,7 @@ var _ticks: PackedInt32Array = PackedInt32Array()
 func _process(_delta: float) -> void:
 	var ghost: GhostDeploy = host.stage.pilot.ghosts.deploy
 	var chain: KerfChain = ghost.dump.kerf.chain
+	_stroke.reset()
 	_route = null
 	_idle = false
 	_ready_turn = false
@@ -45,6 +48,8 @@ func _process(_delta: float) -> void:
 			_check_turn(false)
 	elif chain.relay.left > 0:
 		_forecast(ghost, chain.relay)
+	if chain.pending():
+		_stroke.wait_for(ghost, _calm)
 	_remember(chain)
 	visible = (
 		chain.relay.left > 0
@@ -88,6 +93,7 @@ func _forecast(ghost: GhostDeploy, relay: OhmRelay) -> void:
 	var pos: Vector2 = host.stage.arena.rivet.pos
 	var cursor: Vector2 = GhostDeploySpot.clip(host.stage, pos, pos + c.aim.normalized() * reach)
 	if not relay.crosses(pos, cursor):
+		_stroke.miss(relay, pos, cursor)
 		return
 	_target = GhostDeploySpot.kerf_target(
 		host.stage, cursor, c.aim.normalized(), ghost.strike.attacks
@@ -124,6 +130,7 @@ func _draw() -> void:
 		_contact(relay, ppm)
 	if _target != null and _route != null and not _route.targets.is_empty():
 		_preview(ppm)
+	_stroke.draw(self)
 	for i: int in range(1, _path.size()):
 		var age: int = host.stage.tick - _ticks[i - 1]
 		var k: float = streak_k(age)
@@ -135,6 +142,8 @@ func _draw() -> void:
 			_streak(a, _corner * ppm, k, age)
 			a = _corner * ppm
 		_streak(a, b, k, age)
+		if i == _bend:
+			RelayStroke.landed(self, a, b, age)
 		if age < FLASH_TICKS:
 			_slash(b, a.direction_to(b), ppm)
 
