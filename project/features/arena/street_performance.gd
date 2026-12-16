@@ -124,3 +124,22 @@ func _draw_body(beat: StreetPerformancePose, h: Fighter) -> void:
 		beat.draw_card(card, shape, timing)
 	elif rig != null and rig.is_visible_in_tree() and ViewMode.shared().is_flat():
 		beat.draw_rig(rig, shape, timing)
+
+
+## Spare and fresh rigs are built at the origin. Plant at the new world mark
+## before the first gait step or the two feet walk in from the old origin.
+static func start_flat_robot(rig: CutRig, h: Fighter, stage: CombatArena) -> void:
+	if not LaunchArgs.on(FLAG) or LaunchArgs.value(FLAG) == "timing":
+		return
+	if not ViewMode.shared().is_flat() or not GauntletCombat.regular_wave(stage):
+		return
+	if not h.alive() or h.brain_owned or h.kind != Fighter.Kind.GUARD:
+		return
+	if h.archetype not in [&"robot_thug", &"robot_gunner", &"shield_robot", &"sentry_turret"]:
+		return
+	var toes: Vector2 = rig.fwd() * rig.plan.foot_fwd * CutRig.SC
+	for side: int in 2:
+		rig.sides[side].plant(rig.hip_world(side) + toes)
+	# The first draw can precede the first 60 Hz update.
+	RigGait.step(rig, 0.0)
+	RigPose.step(rig)
