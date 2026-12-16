@@ -65,3 +65,47 @@ func test_last_frame_does_not_offer_an_already_expiring_press() -> void:
 	_tick(&"ghost_deploy_3")
 	_run(30)
 	assert_eq(chain.bent_index, -1)
+
+
+func test_approaching_file_lights_early_without_mutating_or_retargeting_a_body() -> void:
+	_charge()
+	@warning_ignore("return_value_discarded")
+	_foe(-1.0, 0)
+	var crossing: Fighter = _foe(2.7, 2.0)
+	_tick()
+	var view: KerfChainView = _view()
+	assert_false(view._idle)
+	for i: int in 4:
+		crossing.pos.x -= 0.075
+		_tick()
+		view._process(0.0)
+	assert_true(view._idle)
+	var original: Vector2 = crossing.pos
+	var before: String = session.world.loop().state_hash()
+	for i: int in 3:
+		view._process(0.0)
+	assert_eq(session.world.loop().state_hash(), before)
+	assert_eq(crossing.pos, original)
+	assert_true(chain.queue.is_empty())
+	_tick(&"ghost_deploy_3")
+	for i: int in 12:
+		crossing.pos.x -= 0.075
+		_tick()
+	_run(7)
+	assert_false(crossing.alive())
+	assert_eq(chain.bent_index, 2)
+
+
+func test_prediction_stops_at_a_wall_and_forgets_a_stale_sample() -> void:
+	_tick()
+	var track: RelayLead = RelayLead.new()
+	var foe: Fighter = _foe(0.0, 1.0)
+	track.watch(arena, 100)
+	foe.pos.y += 0.15
+	track.watch(arena, 102)
+	arena.walls.boxes.append(Rect2(POINT + Vector2(-0.2, 1.5), Vector2(0.4, 0.1)))
+	var guess: Vector2 = track.forecast(ghost, 12).point(foe)
+	assert_gt(guess.y, foe.pos.y)
+	assert_lt(guess.y, POINT.y + 1.51)
+	track.watch(arena, 125)
+	assert_eq(track.forecast(ghost, 12).point(foe), foe.pos)

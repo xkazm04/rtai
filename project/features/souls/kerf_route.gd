@@ -10,19 +10,25 @@ var outgoing: Vector2 = Vector2.ZERO
 var before: int = -1
 
 
+## Live cuts always use the current position. A view can trace a provisional route
+## through estimates without touching live bodies or the committed queue.
+func point(foe: Fighter) -> Vector2:
+	return foe.pos
+
+
 func trace(ghost: GhostDeploy, from: Vector2, first: Fighter, turn: bool) -> void:
 	var chain: KerfChain = ghost.dump.kerf.chain
-	if not chain.enabled or first == null or first.pos == from or chain.tuning.chain_cuts <= 0:
+	if not chain.enabled or first == null or point(first) == from or chain.tuning.chain_cuts <= 0:
 		return
-	var dir: Vector2 = from.direction_to(first.pos)
+	var dir: Vector2 = from.direction_to(point(first))
 	var reach: float = chain.tuning.chain_reach_m
 	if not turn or not _can_turn(ghost, first, dir):
-		_file(ghost, first, first.pos, dir, reach)
+		_file(ghost, first, point(first), dir, reach)
 		return
 	corner = chain.relay.at
 	outgoing = chain.relay.direction
-	var leg: float = first.pos.distance_to(corner)
-	_file(ghost, first, first.pos, first.pos.direction_to(corner), leg)
+	var leg: float = point(first).distance_to(corner)
+	_file(ghost, first, point(first), point(first).direction_to(corner), leg)
 	before = targets.size()
 	_file(ghost, first, corner, outgoing, reach - leg)
 
@@ -30,13 +36,13 @@ func trace(ghost: GhostDeploy, from: Vector2, first: Fighter, turn: bool) -> voi
 func _can_turn(ghost: GhostDeploy, first: Fighter, dir: Vector2) -> bool:
 	var stage := ghost.dump.stage_now
 	var chain: KerfChain = ghost.dump.kerf.chain
-	var offset: Vector2 = chain.relay.at - first.pos
+	var offset: Vector2 = chain.relay.at - point(first)
 	return (
 		offset.dot(dir) > 0.0
 		and offset.length() <= chain.tuning.chain_reach_m
 		and absf(dir.cross(offset)) <= chain.tuning.chain_half_m
 		and not ghost.strike.is_boss(stage, first)
-		and GhostDeploySpot.clear(stage, first.pos, chain.relay.at)
+		and GhostDeploySpot.clear(stage, point(first), chain.relay.at)
 	)
 
 
@@ -47,7 +53,7 @@ func _file(ghost: GhostDeploy, first: Fighter, start: Vector2, dir: Vector2, rea
 		return
 	var stage := ghost.dump.stage_now
 	for foe: Fighter in stage.arena.hostiles:
-		var offset: Vector2 = foe.pos - start
+		var offset: Vector2 = point(foe) - start
 		var ahead: float = offset.dot(dir)
 		if foe == first or ahead <= 0.0 or ahead > reach or targets.has(foe):
 			continue
@@ -55,10 +61,10 @@ func _file(ghost: GhostDeploy, first: Fighter, start: Vector2, dir: Vector2, rea
 			continue
 		if absf(dir.cross(offset)) > tuning.chain_half_m + foe.radius_m:
 			continue
-		if not GhostDeploySpot.clear(stage, start, foe.pos):
+		if not GhostDeploySpot.clear(stage, start, point(foe)):
 			continue
 		var index: int = targets.size()
-		while index > head and (targets[index - 1].pos - start).dot(dir) > ahead:
+		while index > head and (point(targets[index - 1]) - start).dot(dir) > ahead:
 			index -= 1
 		@warning_ignore("return_value_discarded")
 		targets.insert(index, foe)

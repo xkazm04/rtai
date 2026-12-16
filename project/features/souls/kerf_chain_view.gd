@@ -13,6 +13,7 @@ const PREVIEW_ALPHA: float = 0.75
 ## The deploy view this draws under (its stage is the one drawn).
 var host: GhostDeployView
 var _route: KerfRoute
+var _lead: RelayLead = RelayLead.new()
 var _corner: Vector2
 var _bend: int = -1
 var _idle: bool = false
@@ -29,12 +30,16 @@ func _process(_delta: float) -> void:
 	_idle = false
 	_ready_turn = false
 	_target = null
+	if chain.relay.left > 0:
+		_lead.watch(host.stage.arena, host.stage.tick)
 	var kerf: bool = ghost.phase == GhostDeploy.Phase.ACTIVE and ghost.form == KerfStage.GHOST
 	if kerf and ghost.dump.pending() and ghost.dump.kerf.target != null:
 		_target = ghost.dump.kerf.target
 		if chain.relay.reserved:
 			_target = ghost.dump.kerf.preview(host.stage, ghost.strike.attacks)
-		_route = KerfRoute.new()
+			_route = _lead.forecast(ghost, ghost.dump.ticks_left)
+		else:
+			_route = KerfRoute.new()
 		_route.trace(ghost, ghost.origin, _target, chain.relay.reserved)
 		if chain.relay.reserved:
 			_check_turn(false)
@@ -90,7 +95,8 @@ func _forecast(ghost: GhostDeploy, relay: OhmRelay) -> void:
 	if _target == null:
 		return
 	var start: Vector2 = KerfDrop.windup(host.stage, pos.direction_to(_target.pos))
-	_route = KerfRoute.new()
+	var delay: int = ghost.strike.attacks.deploy[KerfStage.GHOST].charge_ticks + 1
+	_route = _lead.forecast(ghost, delay)
 	_route.trace(ghost, start, _target, true)
 	_check_turn(true)
 
