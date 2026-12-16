@@ -125,9 +125,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and _game:
-		if not get_tree().paused and not _ending:
-			_pause(&"")
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _mode not in ["walk", "tour"]:
+		_focus_lost()
+
+
+func _focus_lost() -> void:
+	if is_inside_tree() and _game and not get_tree().paused and not _ending:
+		_pause(&"")
 
 
 func _exit_tree() -> void:

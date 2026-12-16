@@ -67,6 +67,10 @@ test('field: only a matching live result gets a timing badge, snapshots stay fro
   assert.equal(inspect().stats, null);
   write('bench.json', { ...log, intervals: [18000, 18000] });
   assert.equal(inspect().stats.frames, 2);
+  write('repeat.json', { ...log, intervals: [15200, 94100] });
+  write('adaptive.json', { ...log, ticks: 4100, intervals: [44000] });
+  assert.equal(inspect().repeats.length, 1);
+  assert.equal(inspect().repeats[0].stats.ms_peak, 94.1);
   assert.equal(inspect().film, null);
   publish(root, '1');
   const frozen = () => readFileSync(join(root, 'hour-01.html'), 'utf8');

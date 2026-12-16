@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-16",
+  "tool": "Codex image_gen (built-in)",
+  "source": "01 Shift Change, art_src/campaign_modes.manifest.json",
+  "reference_sha256": "432709da96e97a64482e359d40e0924690fad8b1de0f4eb1755d1b50fd823dee",
+  "use": "Developer side mission. Dialogue and crew portraits only. Godot renders the articulated characters, location and interface.",
+  "images": [
+    {
+      "path": "project/dev/field/shift/portraits.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "fade4e34fb3e9d6e65a38b558ada7dc9b5a43c2aff4c7c04c06ba907074ca43c",
+      "prompt": "Create a final production-quality SQUARE 1:1 illustrated bust portrait atlas for our all-robot cRPG RTAI. The input is our design reference for the FOUR character identities, color and linework only. Generate a precise 2 by 2 square split-screen grid with FOUR equal squares filling every pixel, no gaps, no frames, no borders, NO lettering or UI. Each quadrant is an individual lovingly illustrated closeup of a face and the very top of its chest, a simple softly blurred rich blue painterly background with sky rimlight in each square. Feature each single head large, centered, fully inside its quadrant including all antennae. Clean crisp deep dark indigo hand-painted ink contours like the source's game portraits, bright sunlight on worn industrial enamel, angular cel-shaded graphic shapes, softly chipped paint, bright luminous visor slits. All four faces are similar scale. TOP LEFT a heroic ivory beige worker robot Rivet like the reference left sidebar top portrait, three-quarter view facing slightly right. Yellow handle antenna with black supports spanning his rectangular ivory head, round bulky black ears with brass bolts, thin horizontal mint luminous visor, orange and dark striped safety collar. TOP RIGHT thin elegant ivory-and-mint cable nurse robot like reference sidebar middle portrait, mint cross on high nurse cap, black elongated head, cyan visor, delicate neck and hoses. BOTTOM LEFT squat orange diesel tug robot like reference sidebar third portrait, amber lamp and black exhaust pipe, rectangular dark face plate with glowing yellow slit, front bumper diagonal black and amber stripe. BOTTOM RIGHT imposing golden yellow industrial robot foreman like reference lower speaker portrait, navy foreman's cap with brass brim and a single brass cog symbol, luminous yellow visor, proud three-quarter pose turned slightly to the left, orange-yellow and navy armored shoulders. Make them feel expressive and charming. Exactly four portraits, no extra objects. No words or marks."
+    }
+  ]
+}

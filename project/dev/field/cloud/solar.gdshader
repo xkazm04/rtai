@@ -1,0 +1,53 @@
+shader_type spatial;
+render_mode ambient_light_disabled, specular_disabled;
+uniform float charge;
+uniform float flash;
+uniform float heat;
+uniform float calm;
+uniform float phase;
+varying vec3 local;
+varying vec3 world;
+
+void vertex() {
+	local = VERTEX;
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+}
+
+void fragment() {
+	vec3 c = COLOR.rgb;
+	float ceramic = smoothstep(.042,.176,c.b - c.r);
+	float brass = smoothstep(.038,.41,c.r - c.b);
+	float lamp = step(.93,c.g);
+	vec3 sky_n = (INV_VIEW_MATRIX * vec4(NORMAL,0.)).xyz;
+	float up = smoothstep(-.62,.65,sky_n.y);
+	float edge = 1.-max(dot(NORMAL,VIEW),0.);
+	float stroke = smoothstep(.879,.948,edge);
+	float rim = smoothstep(.416,.809,edge)*(1.-stroke);
+	float shine = smoothstep(.922,.987,sin(phase*1.387 + dot(world,vec3(.68,.75,-.716))));
+	float key = .097 + .178*up + .187*charge;
+	float strips = smoothstep(.56,.98,sin(local.z*4.68 - phase*3.1));
+	vec3 sea = mix(vec3(.24,.278,.462),vec3(.463,.542,.716),up);
+	vec3 gold = mix(vec3(1.,.51,.086),vec3(1.,.101,.012),heat);
+	gold = mix(gold,vec3(.036,.995,.893),calm);
+	vec3 blue = mix(c,vec3(c.b*.41,c.g*.91,c.b*.96),heat*ceramic);
+	vec3 base = mix(blue,c*vec3(1.,.512,.47),heat*brass);
+	base = mix(base,vec3(.025,.013,.046),stroke);
+	ALBEDO = base;
+	EMISSION = sea*base+vec3(.005,.007,.018);
+	EMISSION += rim*vec3(.096,.153,.283)*(.29+.71*up);
+	EMISSION += gold*brass*(key*.54+shine*.193+charge*.76+heat*.184);
+	EMISSION += ceramic*vec3(.21,.341,.681)*shine*key;
+	EMISSION += ceramic*(heat*.16+charge*.33)*gold*strips;
+	EMISSION += lamp*gold*(4.67 + 2.8*charge) + flash*vec3(.77,.582,.283);
+}
+
+void light() {
+	float nl = dot(NORMAL,LIGHT);
+	float fill = smoothstep(-.39,-.27,nl);
+	float key = smoothstep(.019,.084,nl);
+	float edge = smoothstep(.481,.554,nl);
+	float shine = dot(reflect(-LIGHT,NORMAL),VIEW);
+	float glint = smoothstep(.856,.945,shine);
+	DIFFUSE_LIGHT += (fill*.21+key*.484+edge*.21)*vec3(1.,.946,.763)*ATTENUATION;
+	SPECULAR_LIGHT += vec3(.16,.149,.143)*glint*ATTENUATION;
+}

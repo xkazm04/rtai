@@ -1,0 +1,85 @@
+extends ShiftKit01
+## The field medic has a narrow ceramic frame and two braided service lines.
+
+
+func head() -> Mesh:
+	box(Vector3(0, 0, .066), Vector3(.456, .335, .436), PINE, .093)
+	box(Vector3(0, -.021, .18), Vector3(.45, .269, .361), COAL, .079)
+	box(Vector3(0, -.016, .356), Vector3(.383, .18, .079), SHADE, .04)
+	box(Vector3(0, -.016, .393), Vector3(.318, .126, .041), COAL, .024)
+	box(Vector3(0, -.016, .42), Vector3(.233, .052, .016), MINT, .008)
+	for x: int in [-1, 1]:
+		drum(Vector3(.224 * x, 0., 0.), .13, .072, NAVY, AXLE)
+		drum(Vector3(.264 * x, 0., 0.), .096, .036, BRASS, AXLE)
+		drum(Vector3(.288 * x, 0., 0.), .061, .029, PINE, AXLE)
+	drum(Vector3(0, .154, -.03), .293, .085, JADE)
+	drum(Vector3(0, .273, -.039), .32, .19, WHITE)
+	drum(Vector3(0, .371, -.04), .334, .035, PINE)
+	drum(Vector3(0, .397, -.04), .31, .02, FROST)
+	box(Vector3(0, .272, .285), Vector3(.175, .057, .024), PINE, .007)
+	box(Vector3(0, .272, .285), Vector3(.056, .178, .026), PINE, .007)
+	return finish()
+
+
+func torso() -> Mesh:
+	drum(Vector3(0, 2.035, 0), .089, .482, NAVY)
+	drum(Vector3(0, 2.013, 0), .095, .079, BOLT)
+	drum(Vector3(0, 1.825, 0), .184, .175, FROST)
+	box(Vector3(0, 1.654, 0), Vector3(.475, .416, .366), JADE, .098)
+	box(Vector3(0, 1.682, .085), Vector3(.47, .27, .325), WHITE, .066)
+	box(Vector3(0, 1.37, 0), Vector3(.37, .21, .301), PINE, .058)
+	box(Vector3(0, 1.164, 0), Vector3(.495, .314, .423), FROST, .054)
+	box(Vector3(0, 1.082, .159), Vector3(.394, .346, .155), IVORY, .043)
+	box(Vector3(0, 1.318, 0), Vector3(.48, .098, .389), NAVY, .04)
+	box(Vector3(0, 1.318, .219), Vector3(.155, .111, .038), BRASS, .018)
+	box(Vector3(0, 1.111, .232), Vector3(.206, .129, .03), WHITE, .008)
+	for x: int in [-1, 1]:
+		var a := Vector3(.195 * x, 1.87, -.264)
+		var b := Vector3(.192 * x, 2.21, -.076)
+		var m := Vector3(.495 * x, .405, -.878)
+		box(Vector3(.245 * x, 1.171, 0), Vector3(.11, .256, .238), IVORY, .022)
+		drum(Vector3(.144 * x, 1.619, -.253), .134, .602, JADE)
+		drum(a, .138, .145, BRASS)
+		arc(a, m, b, .047, PINE)
+		arc(a + Vector3.BACK * .041, m + Vector3.BACK * .04, b, .026, JADE)
+	return finish()
+
+
+func arm() -> Mesh:
+	drum(Vector3.ZERO, .121, .121, IVORY, AXLE)
+	drum(Vector3(0, -.149, 0), .084, .294, WHITE)
+	drum(Vector3(0, -.322, 0), .082, .144, COAL, AXLE)
+	return finish()
+
+
+func fist() -> Mesh:
+	drum(Vector3(0, -.166, 0), .086, .278, WHITE)
+	drum(Vector3(0, -.29, 0), .082, .05, PINE)
+	box(Vector3(0, -.367, 0), Vector3(.149, .154, .121), ASH, .03)
+	for z: int in 3:
+		box(Vector3(0, -.402, .056 * (z - 1)), Vector3(.156, .081, .047), COAL, .009)
+	return finish()
+
+
+func board() -> Mesh:
+	box(Vector3.ZERO, Vector3(.432, .537, .049), COAL, .019)
+	box(Vector3(0, 0, -.026), Vector3(.386, .469, .015), FROST, .006)
+	box(Vector3(0, .241, .001), Vector3(.147, .066, .07), BOLT, .02)
+	box(Vector3(0, 0, .027), Vector3(.18, .055, .012), JADE, .006)
+	box(Vector3(0, 0, .027), Vector3(.056, .18, .012), JADE, .006)
+	return finish()
+
+
+func thigh() -> Mesh:
+	drum(Vector3(0, -.23, 0), .064, .47, ASH)
+	drum(Vector3(0, -.216, 0), .073, .143, PINE)
+	drum(Vector3(0, -.433, 0), .098, .131, COAL, AXLE)
+	return finish()
+
+
+func boot() -> Mesh:
+	drum(Vector3(0, -.27, 0), .058, .469, NAVY)
+	drum(Vector3(0, -.362, 0), .08, .208, JADE)
+	box(Vector3(0, -.518, .045), Vector3(.186, .129, .321), FROST, .039)
+	box(Vector3(0, -.587, .045), Vector3(.191, .054, .352), PINE, .022)
+	return finish()

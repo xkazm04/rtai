@@ -13,9 +13,12 @@ These are developer prototypes. No campaign flags, inventory, saves or unlocks c
 
 | ID | Mission | What to try |
 | --- | --- | --- |
+| 01 | Shift Change | Get through the gate. Trade a signed favour for access or prove the forgery. Check the seal, the scale and the tram. Two false statements cost the pass. |
 | 02 | Relay Run | Stay on the train. Tag 18 carriers and keep a lock on the relay as it comes home. Spend three cells to drop a tall gate or slide past it. Red takes two hits. Mint repairs Rivet. |
+| 03 | Cloudbreak | Defeat Daystar or complete three Links with each ally to free the manta. For a tougher fight, pick Flare with left or right before the first move. |
 | 04 | Last Exit | Chase the truck to within 25 m or recover 24 gold parcels before crossing the line. Try the ramps on the left and the sidings on the right. |
 | 05 | Missing Minutes | Inspect the clock, find the ticket and question Pip. Repair the recorder, identify the matching gate and correct the departure stamp. A wrong answer leaves a way back. |
+| 10 | Air Mail | Fly three districts of eight rings and clear the final gate before time runs out. Aim for the centre to build a streak or risk the gold route for extra speed. |
 
 The numbering follows the [concept catalogue](../../art_src/campaign_modes.manifest.json).
 ID 08, Dockstrike, remains a concept. The board only offers installed playable scenes.
@@ -24,9 +27,12 @@ ID 08, Dockstrike, remains a concept. The board only offers installed playable s
 
 | ID | Keyboard and mouse | Controller |
 | --- | --- | --- |
+| 01 | Click a destination or use WASD. Click a portrait or press Tab to change leader. E or Enter confirms, right click backs out. | Left stick to move, A to confirm or hold, B to back out, bumpers to change leaders |
 | 02 | W/S speed, A/D sidestep, mouse aim, hold left click to tag or pull, right click to release a gate, Space jump, E rewind on mint, R recenter | Sticks move and aim, RT tags, LT opens a gate, B jumps, A rewinds, right-stick click recentres |
+| 03 | Point and click or use W/S or arrows and E or Enter. Confirm again when the timing rings meet, even on the enemy turn. | D-pad to select and A to confirm or time a move |
 | 04 | W or Up accelerates, S or Down brakes, A/D or arrows steer. Hold Space to drift, release to boost | Left stick, RT/A gas, LT/X brake, hold and release B for drift |
 | 05 | Left click to inspect. Arrows or WASD move the lens, Enter confirms. Page Up/Down cycle targets. Inspect collected evidence again or choose Hint | Left stick moves the lens, A confirms, bumpers cycle targets |
+| 10 | W climbs, S dives, A/D banks. Hold left click or E to boost. Space or right click assists braking and steering. Press F on mint to roll. | Left stick to steer, RT/A for boost, LT/B for braking assist, X to roll |
 
 ## Reproduce a run
 

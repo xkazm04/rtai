@@ -30,7 +30,7 @@ func _walk() -> void:
 		if not _errors.is_empty():
 			break
 		played += 1
-	if played == 0:
+	if played == 0 and _errors.is_empty():
 		_errors.append("Empty board")
 	for error: String in _errors:
 		Log.warn("field", error)
@@ -54,6 +54,17 @@ func _exercise(id: String) -> void:
 	await _tap(&"pause")
 	if get_tree().paused or Input.mouse_mode != shape:
 		_errors.append("Resume " + id)
+		return
+	# Another test window may take focus at arbitrary times. Exercise the
+	# human pause path explicitly between the two menu operations.
+	_host._focus_lost()
+	await _settle()
+	if not get_tree().paused or _host._game.can_process():
+		_errors.append("Lost focus " + id)
+		return
+	await _tap(&"ui_accept")
+	if get_tree().paused or Input.mouse_mode != shape:
+		_errors.append("Restore focus " + id)
 		return
 	await _restart(id, old)
 

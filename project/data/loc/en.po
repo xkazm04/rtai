@@ -1755,3 +1755,495 @@ msgstr "[use]  REWIND NOW"
 
 msgid "RELAY__POWER"
 msgstr "DOUBLE PULSE"
+
+msgid "MAIL__PORT"
+msgstr "PARCEL PORT"
+
+msgid "MAIL__BAY"
+msgstr "TIDAL BAY"
+
+msgid "MAIL__SORT"
+msgstr "POST CENTRAL"
+
+msgid "MAIL__TIME"
+msgstr "TIME"
+
+msgid "MAIL__PTS"
+msgstr "PTS"
+
+msgid "MAIL__INTRO"
+msgstr "[move]   Fly through the rings"
+
+msgid "MAIL__THRUST"
+msgstr "[fire]   Boost    [handbrake]   Air brake"
+
+msgid "MAIL__CENTER"
+msgstr "Three clean centers repair a hull point"
+
+msgid "MAIL__ALT"
+msgstr "Gold rings repair and boost"
+
+msgid "MAIL__BRAKE"
+msgstr "Hold [guard] to slow down and line up"
+
+msgid "MAIL__LAST"
+msgstr "Finish through the final ring"
+
+msgid "MAIL__PRESS"
+msgstr "[fire]   Boost to beat the clock"
+
+msgid "MAIL__DAMAGE"
+msgstr "Lane edge   •   Steer inward"
+
+msgid "MAIL__MISSING"
+msgstr "Missed ring"
+
+msgid "MAIL__REPAIR"
+msgstr "Hull repaired"
+
+msgid "MAIL__BULL"
+msgstr "Clean center"
+
+msgid "MAIL__GOLD"
+msgstr "Express route"
+
+msgid "MAIL__ACK"
+msgstr "Stamp collected"
+
+msgid "MAIL__RUN"
+msgstr "{n} linked"
+
+msgid "MAIL__CRITICAL"
+msgstr "Last hull point"
+
+msgid "MAIL__AIM"
+msgstr "Steer the triangle inside the ring"
+
+msgid "MAIL__TRICK"
+msgstr "[melee]   Roll through the center"
+
+msgid "MAIL__SPIN"
+msgstr "[melee]   Roll now"
+
+msgid "MAIL__WRONG"
+msgstr "Roll missed"
+
+msgid "MAIL__SWEET"
+msgstr "Precision roll   +{n}"
+
+msgid "MAIL__EMPTY"
+msgstr "Roll needs one fifth of the boost bar"
+
+msgid "SHIFT__RIVET"
+msgstr "RIVET"
+
+msgid "SHIFT__PATCH"
+msgstr "PATCH"
+
+msgid "SHIFT__TOW"
+msgstr "TOW"
+
+msgid "SHIFT__FOREMAN"
+msgstr "FOREMAN"
+
+msgid "SHIFT__DESK"
+msgstr "Checkpoint"
+
+msgid "SHIFT__COLD"
+msgstr "Cold bay"
+
+msgid "SHIFT__SCALE"
+msgstr "Weighbridge"
+
+msgid "SHIFT__TRAM"
+msgstr "Tram clock"
+
+msgid "SHIFT__CAFE"
+msgstr "Union table"
+
+msgid "SHIFT__EXIT"
+msgstr "Bonded gate"
+
+msgid "SHIFT__OPENING"
+msgstr "Who stamped this pass?"
+
+msgid "SHIFT__SEAL"
+msgstr "Show the seal"
+
+msgid "SHIFT__FAVOR"
+msgstr "Call in a favor"
+
+msgid "SHIFT__WALK"
+msgstr "Walk away"
+
+msgid "SHIFT__PASS"
+msgstr "Released at 07:50? Find two records that put crate 54 here after eight."
+
+msgid "SHIFT__SEARCH"
+msgstr "Search the quay"
+
+msgid "SHIFT__BLUFF"
+msgstr "Swear to the 07:50 stamp"
+
+msgid "SHIFT__CREDIT"
+msgstr "I can wave you through on credit. A friend must sign at the union table."
+
+msgid "SHIFT__TO_CAFE"
+msgstr "Go to the union table"
+
+msgid "SHIFT__FROST"
+msgstr "The vaccine cooler is waking up. Catch three pulses to read its last seal."
+
+msgid "SHIFT__WEIGHT"
+msgstr "Carbon paper under the scale. Three short lifts and I can pull it free."
+
+msgid "SHIFT__CLOCK"
+msgstr "Crate 54 rang this bell. Tune its three contacts to read the departure log."
+
+msgid "SHIFT__PATCH_SKILL"
+msgstr "Let Patch read the seal"
+
+msgid "SHIFT__TOW_SKILL"
+msgstr "Ask Tow to lift the scale"
+
+msgid "SHIFT__RIVET_SKILL"
+msgstr "Have Rivet tune the bell"
+
+msgid "SHIFT__SOLO"
+msgstr "Try it alone"
+
+msgid "SHIFT__E1"
+msgstr "Cold chain intact. Crate 54 was right here at 08:12."
+
+msgid "SHIFT__E2"
+msgstr "Eight thirty-six. Our crate weighed in after the night crew went home."
+
+msgid "SHIFT__E3"
+msgstr "The last car took crate 54 at 08:42. Someone backdated that pass."
+
+msgid "SHIFT__NEXT"
+msgstr "Keep investigating"
+
+msgid "SHIFT__HOME"
+msgstr "Return to the foreman"
+
+msgid "SHIFT__RETRY"
+msgstr "Three slips. We can reset the rig or try another lead."
+
+msgid "SHIFT__AGAIN"
+msgstr "Reset the rig"
+
+msgid "SHIFT__WITNESS"
+msgstr "A second name will get us through. Who will sign for the crew?"
+
+msgid "SHIFT__SIGN_PATCH"
+msgstr "Ask Patch to sign"
+
+msgid "SHIFT__SIGN_TOW"
+msgstr "Ask Tow to sign"
+
+msgid "SHIFT__DECLINE"
+msgstr "I need to see how we work together. Give one of us the lead on a job."
+
+msgid "SHIFT__TO_COLD"
+msgstr "Check the cold bay"
+
+msgid "SHIFT__SIGNED"
+msgstr "I'll put my name down. If we use it, I owe the port a whole extra shift."
+
+msgid "SHIFT__OWE"
+msgstr "I have a slip from Patch. Put Patch down for the night shift?"
+
+msgid "SHIFT__ACCEPT"
+msgstr "Spend the favor"
+
+msgid "SHIFT__QUESTION"
+msgstr "The night crew left at eight. Which shift had the crate last?"
+
+msgid "SHIFT__TRUE"
+msgstr "Day shift, after the handoff"
+
+msgid "SHIFT__FALSE"
+msgstr "Night shift, before the bell"
+
+msgid "SHIFT__WARN"
+msgstr "One more false statement and I lock the gate. Think carefully."
+
+msgid "SHIFT__RETRACT"
+msgstr "Retract the claim"
+
+msgid "SHIFT__INSIST"
+msgstr "Stand by it and lose the pass"
+
+msgid "SHIFT__FAILED"
+msgstr "You had your warning. Hand over the pass. The gate stays shut."
+
+msgid "SHIFT__END"
+msgstr "Surrender the pass"
+
+msgid "SHIFT__CLEAR"
+msgstr "That seal was forged. Crate 54 is on the coast line. Go catch it!"
+
+msgid "SHIFT__BONDED"
+msgstr "One shift on the books. Take the west staff gate to the coast train."
+
+msgid "SHIFT__UNLOCK"
+msgstr "Open the gate"
+
+msgid "SHIFT__COOL"
+msgstr "Read the pulse"
+
+msgid "SHIFT__WEIGH"
+msgstr "Lift the scale"
+
+msgid "SHIFT__TUNE"
+msgstr "Tune the contacts"
+
+msgid "SHIFT__HIT"
+msgstr "Press [use] as the needle crosses the light"
+
+msgid "SHIFT__LIFT"
+msgstr "Hold [use] to lift. Release inside the light"
+
+msgid "SHIFT__HOLD"
+msgstr "Steer and press [use], or click inside the light"
+
+msgid "SHIFT__METER"
+msgstr "{n} / 3"
+
+msgid "SHIFT__PROOFS"
+msgstr "Records  {n} / 2"
+
+msgid "SHIFT__GOAL"
+msgstr "Find two records or earn a witness"
+
+msgid "SHIFT__RETURN"
+msgstr "Present your evidence to the foreman"
+
+msgid "SHIFT__LEAVE"
+msgstr "Cross the bonded gate"
+
+msgid "SHIFT__SIGNED_GOAL"
+msgstr "Take your witness slip to the desk"
+
+msgid "SHIFT__KEYS"
+msgstr "[move] Move    [use] Talk    [weapon_next] Lead"
+
+msgid "SHIFT__PAD"
+msgstr "[move] Move    [use] Talk    [menu_tab_next] Lead"
+
+msgid "SHIFT__CLICK"
+msgstr "Click a pennant to walk there"
+
+msgid "SHIFT__INSPECT"
+msgstr "[use] {site}"
+
+msgid "SHIFT__COMPLETE"
+msgstr "All records found"
+
+msgid "SHIFT__TRACE"
+msgstr "Follow the next lead"
+
+msgid "SHIFT__SERVICE"
+msgstr "Staff gate"
+
+msgid "SHIFT__WEST"
+msgstr "Take the staff gate on the west pier"
+
+msgid "SHIFT__OWE_TOW"
+msgstr "I have a slip from Tow. Put Tow down for the night shift?"
+
+msgid "SHIFT__ASK_PATCH"
+msgstr "I can't sign for you yet. Patch would. You did good work at the cold bay."
+
+msgid "SHIFT__ASK_TOW"
+msgstr "I can't sign for you yet. Tow would. You two did good work at the scale."
+
+msgid "SHIFT__TO_SCALE"
+msgstr "Visit the weighbridge"
+
+msgid "SHIFT__PROVEN"
+msgstr "You have two records already. Tell the foreman. Save us all a night shift."
+
+msgid "SHIFT__ANSWER"
+msgstr "Click a reply    [use] Confirm    [guard] Back"
+
+msgid "SHIFT__ANSWER_PAD"
+msgstr "[move] Select    [use] Confirm    [handbrake] Back"
+
+msgid "SHIFT__CONTINUE"
+msgstr "[use] Continue"
+
+msgid "SHIFT__TAP"
+msgstr "Click inside the light on each contact"
+
+msgid "SHIFT__STEER"
+msgstr "Steer with [move] and press [use] inside the light"
+
+msgid "CLOUD__TAG"
+msgstr "TAG"
+
+msgid "CLOUD__HALO"
+msgstr "HALO"
+
+msgid "CLOUD__TORQUE"
+msgstr "TORQUE"
+
+msgid "CLOUD__DAYSTAR"
+msgstr "DAYSTAR"
+
+msgid "CLOUD__ALL"
+msgstr "CREW"
+
+msgid "CLOUD__HIT"
+msgstr "Strike"
+
+msgid "CLOUD__LINK"
+msgstr "Link"
+
+msgid "CLOUD__COVER"
+msgstr "Cover"
+
+msgid "CLOUD__TAG_HIT"
+msgstr "Piston jab"
+
+msgid "CLOUD__HALO_HIT"
+msgstr "Sun dart"
+
+msgid "CLOUD__TORQUE_HIT"
+msgstr "Axle crush"
+
+msgid "CLOUD__TAG_LINK"
+msgstr "Phase skip"
+
+msgid "CLOUD__HALO_LINK"
+msgstr "First light"
+
+msgid "CLOUD__TORQUE_LINK"
+msgstr "Shell split"
+
+msgid "CLOUD__TELL_DIVE"
+msgstr "Sky dive"
+
+msgid "CLOUD__TELL_TIDE"
+msgstr "Heat wave"
+
+msgid "CLOUD__TELL_LANCE"
+msgstr "Sun lance"
+
+msgid "CLOUD__TELL"
+msgstr "{move}   ›   {target}"
+
+msgid "CLOUD__HINT_HIT"
+msgstr "{low}–{high} damage   +34–44 charge"
+
+msgid "CLOUD__HINT_TAG"
+msgstr "{low}–{high} damage   Delay Daystar"
+
+msgid "CLOUD__HINT_HALO"
+msgstr "Heal all {low}–{high}   Reboot crew"
+
+msgid "CLOUD__HINT_TORQUE"
+msgstr "{low}–{high} damage   Break armor"
+
+msgid "CLOUD__HINT_COVER"
+msgstr "Shield the crew   +60 charge"
+
+msgid "CLOUD__LOCKED"
+msgstr "Link requires 60 charge."
+
+msgid "CLOUD__KEYS"
+msgstr "↑ ↓   Choose     Enter   Cast"
+
+msgid "CLOUD__PAD"
+msgstr "↕   Choose      A   Cast"
+
+msgid "CLOUD__TAP"
+msgstr "Enter"
+
+msgid "CLOUD__TAP_PAD"
+msgstr "A"
+
+msgid "CLOUD__BEAT"
+msgstr "Tap as the rings meet"
+
+msgid "CLOUD__EARLY"
+msgstr "Early"
+
+msgid "CLOUD__PERFECT"
+msgstr "Perfect!"
+
+msgid "CLOUD__BLOCK"
+msgstr "Parried!"
+
+msgid "CLOUD__RAGE"
+msgstr "Daystar / Flare"
+
+msgid "CLOUD__TUNED"
+msgstr "SIGNAL RESTORED"
+
+msgid "CLOUD__WON"
+msgstr "SKY CLEAR"
+
+msgid "CLOUD__LOST"
+msgstr "CARRIER LOST"
+
+msgid "CLOUD__GOAL"
+msgstr "Defeat Daystar or link 3× per ally."
+
+msgid "CLOUD__STATUS"
+msgstr "Shielded"
+
+msgid "CLOUD__BREAK"
+msgstr "Exposed"
+
+msgid "CLOUD__MISSED"
+msgstr "No bonus"
+
+msgid "CLOUD__RECAP"
+msgstr "{turns} turns   /   {boosts} perfect"
+
+msgid "CLOUD__PARRY"
+msgstr "Tap on the ring to parry"
+
+msgid "CLOUD__NOW"
+msgstr "Now!"
+
+msgid "CLOUD__OPTION"
+msgstr "← →  Normal    /    Try Flare run"
+
+msgid "CLOUD__OPTION_FLARE"
+msgstr "← →  Flare run    /    Back to normal"
+
+msgid "CLOUD__STORM"
+msgstr "Faster foe. Parry Siphon to gain charge."
+
+msgid "CLOUD__HARD"
+msgstr "FLARE RUN"
+
+msgid "CLOUD__DRAIN"
+msgstr "Shield or lose 24 charge"
+
+msgid "CLOUD__GUARDED"
+msgstr "Siphon blocked"
+
+msgid "CLOUD__SHIFT"
+msgstr "{n} charge"
+
+msgid "CLOUD__NO_SHIFT"
+msgstr "Charge unchanged"
+
+msgid "CLOUD__REVERSE"
+msgstr "Siphon reversed!"
+
+msgid "CLOUD__SIPHON"
+msgstr "Siphon"
+
+msgid "CLOUD__HARD_RECAP"
+msgstr "Flare   /   {turns} turns   /   {boosts} perfect"
+
+msgid "CLOUD__MOUSE"
+msgstr "Click a command to cast"
+
+msgid "CLOUD__CLICK"
+msgstr "Click"

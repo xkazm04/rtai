@@ -7,28 +7,28 @@ import { readJson } from '../lib/repo.mjs';
 
 const shifts = [['02', '04', '05'], ['01', '03', '10'], ['06', '07', '09']];
 const controls = {
-  '01': 'Choose a party member and investigate the gate.',
+  '01': "Click a destination or use WASD. Click a portrait or press Tab to change leader. E or Enter confirms, right click backs out. On a pad, use the left stick to move, A to confirm or hold, B to back out, bumpers to change leaders.",
   '02': 'W/S changes speed, A/D sidesteps. Aim and hold left click to tag cargo. Jump with Space. Right click lowers tall arrow gates for three cells. E rewinds an empty spool in the mint band. R recentres. On a pad, use both sticks, RT, B, LT, A and right-stick click.',
-  '03': 'Choose party actions from the command menu.',
+  '03': "Point and click or use W/S or arrows and E or Enter. Confirm again when the timing rings meet, even on the enemy turn. On a pad, use the D-pad to select and A to confirm or time a move.",
   '04': 'W accelerates, S brakes. A/D steers. Hold Space to drift and release for boost. On a pad, use the left stick, RT/A for gas, LT/X to brake and B to drift.',
   '05': 'Point and click to inspect objects. Move the lens with the stick or arrows and confirm with A or Enter. Use Page Up/Down or the bumpers to cycle targets. Hint highlights the next clue.',
   '06': 'Read patrol paths and slip past the guards.',
   '07': 'Time the jumps between suspended platforms.',
   '09': 'Play cards to redirect the flying mail.',
-  '10': 'W climbs, S dives, A/D banks. Hold left click or E for boost. Space or right click slows down and assists steering. On a pad, use the left stick, RT/A and LT/B.',
+  '10': "W climbs, S dives, A/D banks. Hold left click or E to boost. Space or right click assists braking and steering. Press F on mint to roll. On a pad, use the left stick to steer, RT/A for boost, LT/B for braking assist, X to roll.",
 };
 const focus = {
-  '01': 'How many different routes can a single inspection support?',
+  '01': "Get through the gate. Trade a signed favour for access or prove the forgery. Check the seal, the scale and the tram. Two false statements cost the pass.",
   '02': 'Tag 18 carriers. Red takes two hits. Mint restores charge and repairs Rivet. Keep the final relay in view to pull it free.',
-  '03': 'How far ahead can you read the manta’s next move?',
+  '03': "Defeat Daystar or complete three Links with each ally to free the manta. For a tougher fight, pick Flare with left or right before the first move.",
   '04': 'Choose a line through the fork. Finish within 25 m of the truck or collect 24 parcels and cross the line. Left has boost ramps. Right has more parcels.',
   '05': 'Pip stamped a departure five minutes before check-in. Inspect the office, question Pip and test your explanation against two independent clocks.',
   '06': 'Can the sorting yard itself be used as cover?',
   '07': 'How fast can the crane route be crossed?',
   '09': 'Can an unlucky draw be turned into a combo?',
-  '10': 'Can Rivet deliver the consignment without touching down?',
+  '10': "Fly three districts of eight rings and clear the final gate before time runs out. Aim for the centre to build a streak or risk the gold route for extra speed.",
 };
-const heroes = { '02': 1, '04': 12, '05': 30 };
+const heroes = { '01': 26, '02': 1, '03': 30, '04': 12, '05': 30, '10': 119 };
 const file = (base, path) => existsSync(join(base, path));
 const load = (base, path) => file(base, path) ? readJson(join(base, path)) : null;
 const latest = (base, path) => statSync(join(base, path), { throwIfNoEntry: false })?.mtimeMs ?? 0;
@@ -65,6 +65,14 @@ export function mission(dir, row, phase) {
   const match = other => valid(other) && other.ticks === run.ticks && other.px === run.px &&
     isDeepStrictEqual(other.mission, run.mission);
   const stats = ready && match(bench) ? live(bench) : null;
+  const repeats = [];
+  if (stats) {
+    for (const [label, path] of [['Repeat', prefix + 'repeat.json'], ['Game VSync', prefix + 'adaptive.json'],
+      ['Board start', 'warm/' + prefix + 'bench.json']]) {
+      const sample = load(dir, path);
+      if (match(sample)) repeats.push({ label, stats: live(sample) });
+    }
+  }
   const movie = prefix + 'play.mp4';
   const film = ready && match(load(dir, prefix + 'film.json')) &&
     latest(dir, movie) > latest(dir, prefix + 'film.json') ? movie : null;
@@ -72,7 +80,7 @@ export function mission(dir, row, phase) {
   const state = ready ? 'Playable' : frames.length || proof ? 'Preview' : hour <= phase ? 'In progress' : 'Planned';
   const art = '../genres/' + id + '_' + slug + '.png';
   return { id, name, genre, brief, focus: focus[id], controls: controls[id],
-    hour, state, peaks: stats ? peakSeries(bench.intervals) : [], art: file(dir, art) ? art : '', frames, ready, film, stats,
+    hour, state, repeats, peaks: stats ? peakSeries(bench.intervals) : [], art: file(dir, art) ? art : '', frames, ready, film, stats,
     hero: Math.max(0, frames.findIndex(f => f.url === source + heroes[id] + '.png')),
     time: proof ? run.ticks / 60 : null, info: proof ? run.mission : null };
 }

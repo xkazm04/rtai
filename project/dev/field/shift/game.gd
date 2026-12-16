@@ -1,0 +1,136 @@
+extends Node3D
+## Shift Change. World time, motion, audio and input advance with the dispatch host.
+var outcome: StringName = &""
+var state := ShiftCase01.new()
+var _crew := preload("res://dev/field/shift/crew.gd").new()
+var _booth := preload("res://dev/field/shift/booth.gd").new()
+var _port := preload("res://dev/field/shift/port.gd").new()
+var _player := preload("res://dev/field/shift/controls.gd").new()
+var _pilot := preload("res://dev/field/shift/pilot.gd").new()
+var _sound := preload("res://dev/field/shift/sound.gd").new()
+var _hud := ShiftHUD01.new()
+var _lens := Camera3D.new()
+var _msaa: Viewport.MSAA
+var _calm: bool
+var _wide: float = 0.
+var _focus := Vector3.ZERO
+
+
+func _ready() -> void:
+	_msaa = get_viewport().msaa_3d
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	_calm = PlayerSettings.shared().reduced_motion
+	_light()
+	var enamel := ShaderMaterial.new()
+	enamel.shader = preload("res://dev/servo3d/express/enamel.gdshader")
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://dev/servo3d/outline.gdshader")
+	enamel.next_pass = ink
+	add_child(_port)
+	_port.build(enamel)
+	add_child(_booth)
+	_booth.build(enamel)
+	add_child(_crew)
+	_crew.build(enamel, _calm)
+	add_child(_sound)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_hud.state = state
+	_hud.lens = _lens
+	layer.add_child(_hud)
+	_sync()
+
+
+func _exit_tree() -> void:
+	get_viewport().msaa_3d = _msaa
+
+
+func _input(event: InputEvent) -> void:
+	_player.observe(event)
+
+
+func advance(pilot: bool) -> void:
+	if not outcome.is_empty():
+		return
+	var cmd: ShiftCommand01 = _pilot.read(state) if pilot else _player.read(state, _hud)
+	state.advance(cmd)
+	_sound.sync(state)
+	_sync()
+	outcome = state.outcome
+
+
+func report() -> Dictionary:
+	return {
+		"records": state.count,
+		"trials": state.rounds,
+		"misses": state.misses,
+		"distance_m": roundi(state.quay.travelled),
+		"decisions": state.orders,
+		"leader_changes": state.swaps,
+		"witness": state.signer,
+		"debt": state.debt,
+		"staff_gate": state.quay.open and state.debt,
+		"forgery_proved": state.quay.open and not state.debt
+	}
+
+
+func _sync() -> void:
+	var walk: bool = state.mode == ShiftCase01.Mode.WALK
+	var desk: bool = state.site == ShiftQuay01.Site.DESK
+	var blend: float = 1. if walk else (0. if desk else .34)
+	_wide = move_toward(_wide, blend, 1. if _calm else .032)
+	var weight: float = smoothstep(0., 1., _wide)
+	var pos: Vector2 = state.quay.at
+	var mark := Vector3(pos.x, 0, pos.y) if walk else state.quay.position3(state.site)
+	_focus = _focus.lerp(mark, .176 if not _calm else .35)
+	var eye := Vector3(0., 2.953, 9.33).lerp(Vector3(0, 14.22, 8.85), weight)
+	var aim := Vector3(0., 1.074, .0).lerp(Vector3(0, .15, -.871), weight)
+	_lens.position = _focus + eye
+	_lens.look_at(_focus + aim)
+	_lens.fov = lerpf(44., 48.5, weight)
+	_booth.animate(state, weight)
+	_crew.sync(state)
+	_port.sync(state)
+	_hud.sync()
+
+
+func _light() -> void:
+	add_child(_lens)
+	_lens.current = true
+	_lens.near = .054
+	_lens.far = 409.
+	var day := ShaderMaterial.new()
+	day.shader = preload("res://dev/servo3d/express/summer.gdshader")
+	day.set_shader_parameter(&"skyline", preload("res://dev/servo3d/express/cumulus.png"))
+	var env := Environment.new()
+	env.sky = Sky.new()
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_128
+	env.sky.sky_material = day
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("bed9ff")
+	env.ambient_light_energy = .041
+	env.ssao_enabled = true
+	env.ssao_radius = .38
+	env.ssao_intensity = 2.45
+	env.ssao_light_affect = .72
+	env.glow_enabled = true
+	env.glow_bloom = .008
+	env.glow_intensity = .57
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 9.
+	env.fog_depth_end = 147.
+	env.fog_depth_curve = .714
+	env.fog_light_color = Color("98c1ff")
+	env.fog_density = .437
+	env.fog_sky_affect = .058
+	_lens.environment = env
+	var lamp := DirectionalLight3D.new()
+	add_child(lamp)
+	lamp.rotation_degrees = Vector3(-53, 47, 0)
+	lamp.shadow_enabled = true
+	lamp.directional_shadow_max_distance = 56.
+	lamp.shadow_blur = .92
+	lamp.shadow_normal_bias = .57
+	lamp.shadow_bias = .041

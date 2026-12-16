@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-16",
+  "direction": "03 Cloudbreak",
+  "files": [
+    {
+      "file": "project/dev/field/cloud/portraits.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "sha256": "1ec9a0f6e0e677d91b1a4dfd24cc2d1e84ae0fe85c1f27adb5134f433793d519",
+      "prompt": "Create a single square 2-by-2 icon sprite sheet on transparent background. Four separate dramatic bust portraits of OUR ORIGINAL robot characters from the supplied Cloudbreak reference concept. Use the reference solely for character identity and high-quality hand-painted Japanese cel-shaded mechanical illustration. These are isolated transparent assets for turn order UI. Arrange four equally sized, clearly separated portraits precisely in a 2-by-2 grid, one head-and-shoulders bust centered inside each square quadrant. Keep the top and side edges of each silhouette fully visible within its quadrant, generous transparent gap between quadrants, no frames. Each head should fill most of the height of its tile with visible chest at bottom. Top left, the plucky small ivory and navy parcel robot, three-quarter facing right, distinctive horizontal yellow handle raised above its square cream head, rounded black side ear cans, a radiant turquoise horizontal slot across the lower face, tangerine shoulder harness. Top right, the sleek elegant nurse robot facing right. Smooth black faceplate with light cyan triangular robot eyes, ivory medallion ears and white nurse cap with an orange plus, ivory shoulder, a glimpse of a folded ivory mechanical wing behind. Bottom left, the bulky cheerful red tug robot facing right with worn scarlet armor, chunky arched bright yellow visor, brown airman goggles perched on top. Bottom right, the antagonist solar manta facing left with pointed bird-like prow, dark indigo faceplate, swept back cobalt-blue solar panel fins, engraved gold V-shaped armor and brilliant gold blade-like V visor. Bold midnight blue and gilded ink outlines, warm sharp afternoon key light from top-right, gorgeous reflected blue shade, simple striking large hard-edged clear forms with meticulous tiny rivets and realistic nicks on enameled metal. Big clear readable shapes at tiny UI sizes. No humans. No writing or typography, no borders, no scenery, no extra icons or graphics. All four are short chest-up portraits, no hands. Real alpha background.",
+      "references": [
+        "build/genres/03_cloudbreak.png"
+      ]
+    },
+    {
+      "file": "project/dev/field/cloud/bluewater.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "sha256": "00088720bd1a71a69d501c7a9a64e17c60a3b42d46379f24ea85a90f87416d81",
+      "prompt": "Create a single ultra-wide landscape 2.25-to-1 anime panoramic sky and sea background texture for a daytime high-altitude JRPG level, an empty environmental plate. Reference image sets the world and bold blue and white palette. Show ONLY the distant sky, islands, clouds and ocean horizon behind everything. The foreground characters, manta, decks, aircraft, wing, all UI, cranes, envelopes and icons are absent. Camera at high altitude looking horizontally over a sea of intensely cobalt blue water and scattered emerald green islands. Nearly flat sea horizon perfectly level running all the way across at 51% of the image height. Blue atmosphere and faint silhouettes of far islands near the horizon. Towering fluffy sunlit cumulus clouds against deep saturated royal blue sky. A colossal sculptural tower of bright white clouds frames the left side with blue lavender shaded planes, another brilliant formation frames the far right. The center and center-right upper sky above horizon should be spacious clear rich royal blue with a few lightly swept wisps. Very fine sunbeams from just outside top right. Below the horizon, beautiful green rocky islands in the distance at right third and left third, illuminated surf on indigo ocean, delicate brush strokes of sun glint on water, and most important sculpted white and blue cumulus clouds at several layers of depth floating high over the ocean. One distant island at 72% from left and 64% from top with a single slender white futuristic airport spire in sun. Sunny Japanese hand-painted cel animation feature film background art, saturated blue, heroic, magical, crisp large graphic shapes, tiny scene details. Sky and sea ONLY. No robots, no people, no ships, no hangars, no planes, no spacecraft, no objects in foreground, no frames, no letters or words, no birds, no graphics, no interface or text.",
+      "references": [
+        "build/genres/03_cloudbreak.png"
+      ]
+    }
+  ]
+}
