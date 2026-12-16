@@ -1008,3 +1008,138 @@ msgstr "Hit taken"
 
 msgid "OVERCLOCK__DEATH"
 msgstr "Rivet down"
+
+msgid "DELIVERY__TITLE"
+msgstr "LAST DELIVERY"
+
+msgid "DELIVERY__MENU"
+msgstr "Servo  /  3D duel"
+
+msgid "DELIVERY__PLAYER"
+msgstr "RIVET"
+
+msgid "DELIVERY__BOSS"
+msgstr "SERVO"
+
+msgid "DELIVERY__PHASE"
+msgstr "DISPATCH  /  01"
+
+msgid "DELIVERY__EXPRESS"
+msgstr "EXPRESS  /  02"
+
+msgid "DELIVERY__DROP"
+msgstr "PARCEL DROP"
+
+msgid "DELIVERY__RUSH"
+msgstr "ROTOR RUSH"
+
+msgid "DELIVERY__PULSE"
+msgstr "SHOCKWAVE"
+
+msgid "DELIVERY__RETURN"
+msgstr "RETURN TO SENDER"
+
+msgid "DELIVERY__GUARD"
+msgstr "COUNTER"
+
+msgid "DELIVERY__EVADE"
+msgstr "DODGE"
+
+msgid "DELIVERY__OPEN"
+msgstr "RACK BROKEN   /   DOUBLE DAMAGE"
+
+msgid "DELIVERY__OHM"
+msgstr "OHM"
+
+msgid "DELIVERY__WIN"
+msgstr "DELIVERY REFUSED"
+
+msgid "DELIVERY__LOSE"
+msgstr "RIVET DOWN"
+
+msgid "DELIVERY__RETRY"
+msgstr "[ui_accept]   Retry      [pause]   Styles"
+
+msgid "DELIVERY__KEYS"
+msgstr "[move]  Move     [fire]  Strike     [guard]  Counter     [dash]  Dodge     [sprint]  Jump     [interact]  Ghost"
+
+msgid "DELIVERY__PAD"
+msgstr "[move]  Move     [melee]  Strike     [guard]  Counter     [roll]  Dodge     [sprint]  Jump     [interact]  Ghost"
+
+msgid "DELIVERY__RETURNED"
+msgstr "Parcels returned   {n}"
+
+msgid "DELIVERY__READY"
+msgstr "OHM READY"
+
+msgid "DELIVERY__PHASE2"
+msgstr "EXPRESS SERVICE"
+
+msgid "DELIVERY__COUNTER"
+msgstr "COUNTER NOW"
+
+msgid "DELIVERY__DODGE"
+msgstr "DODGE IN"
+
+msgid "DELIVERY__START"
+msgstr "DEPOT  06     /     LAST DELIVERY"
+
+msgid "DELIVERY__STYLE"
+msgstr "Select a rooftop"
+
+msgid "DELIVERY__CARBON"
+msgstr "Carbon Sunset"
+
+msgid "DELIVERY__NIGHT"
+msgstr "Night Dispatch"
+
+msgid "DELIVERY__SIGNAL"
+msgstr "Signal Lost"
+
+msgid "DELIVERY__BLUE"
+msgstr "Express Blue"
+
+msgid "DELIVERY__EDITION"
+msgstr "Last Edition"
+
+msgid "DELIVERY__DETAIL"
+msgstr "Counter a falling parcel. Jump the shockwave. At full charge, fire Ohm or jump and trigger Tonnage up close."
+
+msgid "DELIVERY__BACK"
+msgstr "Back"
+
+msgid "DELIVERY__PAUSE"
+msgstr "PAUSED"
+
+msgid "DELIVERY__RESUME"
+msgstr "Resume"
+
+msgid "DELIVERY__RESTART"
+msgstr "Restart"
+
+msgid "DELIVERY__STYLES"
+msgstr "Change style"
+
+msgid "DELIVERY__QUIT"
+msgstr "Test menu"
+
+msgid "DELIVERY__EXIT"
+msgstr "Esc   Pause"
+
+msgid "DELIVERY__JUMP"
+msgstr "JUMP"
+
+msgid "DELIVERY__TONNAGE"
+msgstr "[interact] SLAM"
+
+msgid "DELIVERY__AIR"
+msgstr "AIR SLAM"
+
+msgid "DELIVERY__FIRST"
+msgstr "[guard]   Counter when the rings meet"
+
+msgid "DELIVERY__NOW"
+msgstr "[guard]   COUNTER NOW"
+
+msgid "DELIVERY__CATCH"
+msgstr "RETURN TO SENDER    /    +32"

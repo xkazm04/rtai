@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-16",
+  "direction": "09 Express Blue",
+  "files": [
+    {
+      "file": "project/dev/servo3d/express/apron.glb",
+      "tool": "Blender 4.2.16 LTS",
+      "model": "Codex-authored procedural geometry",
+      "sha256": "f8c25ab57715ea4f7e6065c48df04c4fbac7e580c3f31b53e548e74a8149f3af",
+      "source": "tools/art/servo3d_express.py",
+      "prompt": "Create an original vertex-painted air freight terminal matching the Express Blue study. Model airport gantries, carts, hangars, control towers, a ring viaduct and a separate animated tram.",
+      "references": [
+        "art_src/servo3d.manifest.json#concepts/8"
+      ]
+    },
+    {
+      "file": "project/dev/servo3d/express/cumulus.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "source": "C:/Users/kazda/.codex/generated_images/01a27da7-c732-7b40-8244-7058497865d9/exec-af637582-7a5b-4f81-8620-660d26cca464.png",
+      "sha256": "2fff1086b48c228f04f5423fb7a33154c64e26b388d17cecbc065ebbec484efa",
+      "prompt": "Create a single ultra-wide landscape 3.5:1 panoramic seamless sky texture for a polished Japanese cel-shaded action RPG. A bright painted anime summer skybox above an airport high in the mountains. Stunning towering, sculptural cumulus clouds billowing in sunlight, dazzling clean almost pure white tops, lavender periwinkle undersides in two to three crisply outlined bands of tone with soft painterly edges in a few places. Rich royal cobalt blue clean sky at the top fading to a luminous azure above the horizon. Sweeping fine white streaks of wispy brushstrokes and a couple of long, threadlike contrails angled across the sky. Layered perspective. Vary cloud height across the image dramatically. Highest cloud left of center, a large expanse of open deeply blue sky in the middle and smaller cloud masses at either side. Match left edge color and right edge tone for wrapping horizontally. Bottom 14 percent is a distant ribbon of small hazy powder-blue summer mountain ranges in atmospheric perspective on the horizon. Bright, heroic, dynamic, sunny, crisp high-production hand painted animation background art. No people, no robots, no ground, no vehicles, no architecture, no signs, no letters, no watermark, no frame.",
+      "references": []
+    }
+  ]
+}

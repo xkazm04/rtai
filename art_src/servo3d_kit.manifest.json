@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-16",
+  "files": [
+    {
+      "file": "project/dev/servo3d/kit.glb",
+      "tool": "Blender 4.2.16 LTS",
+      "model": "Codex-authored procedural geometry",
+      "source": "tools/art/servo3d.py",
+      "prompt": "Build a rigid articulated vertex-painted kit of original Rivet, Servo, courier drones and parcel parts. Keep the two 3 by 3 rack wings, twin rotors and striped collar recognizable from above and in perspective.",
+      "references": [
+        "art_src/servo3d.manifest.json#concepts/0",
+        "art_src/servo3d.manifest.json#concepts/8"
+      ],
+      "sha256": "2c2a459d83207b06aa77189f71f672fbd4b8f012fbe22b32f27cbc472ffe3254"
+    },
+    {
+      "file": "project/dev/servo3d/sunset.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "source": "exec-3d82abcc-1c28-4532-9acf-40bc6172899f.png",
+      "prompt": "Create a game background texture asset. Very wide landscape 3:1 cylindrical panorama, extends horizontally to wrap seamlessly. Show only a distant hazy industrial factory skyline and sky at golden apricot sunset. The entire image is a hand-inked screenprint graphic novel painting, tactile grain, fine ink scuffs, graphic dark plum silhouettes and dusty lavender atmospheric perspective in many layers, tiny glowing windows. Pastel pink peach clouds streaking across brilliant orange sky, a single huge pale yellow full circular sun centered horizontally at 44 percent from top partly edged by fine cloud streaks. Horizon at 65 percent down image. Lower 40 percent is layers of intricately silhouetted pipeworks, smoke stacks emitting windblown smoke, giant dockyard cranes and overhead catwalks, lattice steel towers receding into mauve haze. Top 30 percent open sky. Scene extends past left and right edges at equal height and same color. No characters, no robots, no ground, no nearby foreground, no writing or signage, no border.",
+      "references": [],
+      "sha256": "42ad40f5794ed699fcf4a81d58cb3d6de6aae102efa00428cfb43085373116b3"
+    },
+    {
+      "file": "project/dev/servo3d/edition/city.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "source": "exec-5bcef76c-1c1d-47b6-85a7-379c602ea0d6.png",
+      "prompt": "A panoramic 3:1 aspect ratio seamless horizontal industrial city skyline backdrop, exact black woodcut and cream ivory ink etching, vintage expressionist linocut. This is a layer behind a 3D game, absolutely NO foreground, NO floor, no hero, no people, no robots, no typography. Sky fills upper 55 percent as open cream paper, lower 45 percent is a dense heavy coal-black layered industrial factory metropolis silhouette curving across frame, cut by pale chiseled windows and scratches, dark plumes of smoke sweep sideways curling into striped stylized clouds, leaning chimneys, steel frame railway bridges, hanging wires, tall cranes, blocks of factories and water towers, graphic diagonal rays of sun behind towers; broad flat bold woodblock shapes, rhythmic confident hand-carved parallel lines. Leave extra open ivory space in center sky above low central roofs, more intricate detail left and right. Fill the entire bottom with deep black. Full bleed, no frame.",
+      "references": [],
+      "sha256": "1bbc3ebbb471cb91b7c2de7a022625f337379efa9bb55411dca27032314cb00b"
+    }
+  ]
+}

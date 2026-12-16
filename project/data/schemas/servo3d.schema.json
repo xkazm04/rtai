@@ -1,0 +1,126 @@
+{
+  "$id": "gtai.servo3d/1",
+  "additionalProperties": false,
+  "properties": {
+    "boss_hp": {
+      "maximum": 5000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "break_limit": {
+      "maximum": 5000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "burst_damage": {
+      "maximum": 5000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "dash_ticks": {
+      "maximum": 5000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "guard_ticks": {
+      "maximum": 5000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "player_hp": {
+      "maximum": 5000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "radius": {
+      "maximum": 20,
+      "minimum": 0.1,
+      "type": "number"
+    },
+    "return_damage": {
+      "maximum": 5000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "gtai.servo3d/1"
+    },
+    "slam_damage": {
+      "maximum": 500,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "slam_range": {
+      "maximum": 500,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "speed": {
+      "maximum": 5000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "steps": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "damage": {
+            "maximum": 5000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "id": {
+            "enum": [
+              "drop",
+              "rush",
+              "pulse"
+            ],
+            "type": "string"
+          },
+          "radius": {
+            "maximum": 20,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "recovery": {
+            "maximum": 5000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tell": {
+            "maximum": 5000,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "damage",
+          "id",
+          "radius",
+          "recovery",
+          "tell"
+        ],
+        "type": "object"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    }
+  },
+  "required": [
+    "boss_hp",
+    "break_limit",
+    "burst_damage",
+    "dash_ticks",
+    "guard_ticks",
+    "player_hp",
+    "radius",
+    "return_damage",
+    "schema",
+    "slam_damage",
+    "slam_range",
+    "speed",
+    "steps"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,37 @@
+{
+  "boss_hp": 3700,
+  "break_limit": 100,
+  "burst_damage": 112,
+  "dash_ticks": 16,
+  "guard_ticks": 15,
+  "player_hp": 100,
+  "radius": 12,
+  "return_damage": 92,
+  "schema": "gtai.servo3d/1",
+  "slam_damage": 196,
+  "slam_range": 5,
+  "speed": 7,
+  "steps": [
+    {
+      "damage": 20,
+      "id": "drop",
+      "radius": 2.25,
+      "recovery": 64,
+      "tell": 104
+    },
+    {
+      "damage": 24,
+      "id": "rush",
+      "radius": 2.25,
+      "recovery": 80,
+      "tell": 66
+    },
+    {
+      "damage": 18,
+      "id": "pulse",
+      "radius": 0.66,
+      "recovery": 81,
+      "tell": 64
+    }
+  ]
+}

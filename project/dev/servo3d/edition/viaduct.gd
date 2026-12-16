@@ -1,0 +1,132 @@
+class_name EditionViaduct
+extends Node3D
+## A double-sided masonry span under the curved iron railway, built once per scene.
+
+var service: Node3D = Node3D.new()
+
+
+func _ready() -> void:
+	var track: District = District.new()
+	var tram: District = District.new()
+	var arch: ArrayMesh = _masonry()
+	for i: int in 18:
+		track.yaw = Basis(Vector3.UP, TAU * i / 18. - .029)
+		_arch(track, i)
+		var vault: MeshInstance3D = MeshInstance3D.new()
+		vault.mesh = arch
+		vault.basis = track.yaw
+		vault.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(vault)
+		_sills(track)
+		if i % 3 == 2:
+			var offset: float = .32 if i % 2 == 0 else -.163
+			track.yaw = Basis(Vector3.UP, TAU * i / 18. - .029 + offset)
+			_crate(track, Vector3(1.7, 1., -23.8))
+			_crate(track, Vector3(-1., 1., -23.8))
+			_crate(track, Vector3(1.7, 3., -23.8))
+	for i: int in 4:
+		tram.yaw = Basis(Vector3.UP, .115 * i)
+		_carriage(tram, i)
+	add_child(track.bake())
+	add_child(service)
+	service.add_child(tram.bake())
+
+
+func _arch(track: District, i: int) -> void:
+	track.box(Vector3(0, 5.64, -36), Vector3(12.8, .58, 1.9), .064)
+	track.box(Vector3(0, 5.94, -35), Vector3(12.72, .103, .19), .29)
+	track.box(Vector3(0, 5.17, -36), Vector3(12.72, .21, 1.79), .051)
+	for y: float in [6.8, 6.34]:
+		track.box(Vector3(0, y, -35.13), Vector3(12.75, .058, .068), .089)
+	for n: int in 9:
+		track.box(Vector3((n - 4.) * 1.41, 6.4, -35.12), Vector3(.069, .89, .069), .062)
+	for s: float in [-1., 1.]:
+		track.box(Vector3(s * 6.11, .41, -36), Vector3(.57, 8.52, 1.5), .069)
+	if i % 2 == 0:
+		track.box(Vector3(-5.41, 7.36, -36), Vector3(.086, 3.8, .09), .056)
+		track.box(Vector3(-5.41, 9.21, -36), Vector3(1.52, .42, .18), .046)
+		for j: int in 4:
+			track.box(Vector3(-5.91 + j * .34, 9.21, -35.89), Vector3(.26, .26, .12), .51)
+
+
+func _masonry() -> ArrayMesh:
+	# Two faces with a darker soffit, using identical elliptical control points.
+	var curve: SurfaceTool = SurfaceTool.new()
+	curve.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	curve.set_material(mat)
+	var a: Vector3 = Vector3(5.85, 1.33, -35.22)
+	var depth: Vector3 = Vector3.FORWARD * 1.56
+	for i: int in range(1, 37):
+		var theta: float = PI * i / 36.
+		var b: Vector3 = Vector3(5.85 * cos(theta), 1.33 + 3.54 * sin(theta), a.z)
+		var u: Vector3 = Vector3(a.x, 5.34, a.z)
+		var v: Vector3 = Vector3(b.x, 5.34, a.z)
+		curve.set_color(Color(.09, .09, .09))
+		for p: Vector3 in [a, b, v, a, v, u]:
+			curve.add_vertex(p)
+		curve.set_color(Color(.033, .033, .033))
+		for p: Vector3 in [a, b, b + depth, a, b + depth, a + depth]:
+			curve.add_vertex(p)
+		a = b
+	return curve.commit()
+
+
+func _crate(track: District, at: Vector3) -> void:
+	track.box(at, Vector3(2.62, 1.99, 2.4), .016)
+	for k: int in 7:
+		track.box(at + Vector3((k - 3) * .338, 0, 1.22), Vector3(.32, 1.73, .074), .197)
+	for x: float in [-.84, .84]:
+		track.box(at + Vector3(x, 0, 1.26), Vector3(.146, 1.92, .093), .009)
+	track.box(at + Vector3(.25, .32, 1.3), Vector3(.64, .38, .108), .62)
+	for i: int in 5:
+		track.box(at + Vector3(i * .093, .31, 1.37), Vector3(.05, .182, .036), .01)
+
+
+func _sills(track: District) -> void:
+	for y: float in [.29, .73, 1.15]:
+		track.box(Vector3(0, y, -22), Vector3(7.81, .062, .1), .012)
+	for j: int in 3:
+		track.box(Vector3((j - 1) * 2.59, .567, -22), Vector3(.087, 1.22, .16), .017)
+		track.box(Vector3((j - 1) * 2.59, .211, -22), Vector3(.255, .461, .38), .052)
+
+
+func _carriage(tram: District, i: int) -> void:
+	tram.box(Vector3(0, 6.67, -36), Vector3(3.91, 1.31, 1.25), .061)
+	tram.box(Vector3(0, 7.36, -36), Vector3(4., .106, 1.28), .035)
+	for j: int in 6:
+		var x: float = (j - 2.5) * .58
+		tram.box(Vector3(x, 6.87, -35.355), Vector3(.47, .51, .095), .29 if i % 2 else .56)
+	tram.box(Vector3(0, 6.33, -35.355), Vector3(3.91, .083, .086), .22)
+
+
+class District:
+	var yaw: Basis = Basis.IDENTITY
+	var frames: Array[Transform3D] = []
+	var paint: Array[Color] = []
+
+	func box(pos: Vector3, size: Vector3, tone: float) -> void:
+		frames.append(Transform3D(yaw * Basis.from_scale(size), yaw * pos))
+		paint.append(Color(tone, tone, tone))
+
+	func bake() -> MultiMeshInstance3D:
+		var parts: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		parts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var batch: MultiMesh = MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.use_colors = true
+		var cube: BoxMesh = BoxMesh.new()
+		var mat: StandardMaterial3D = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.vertex_color_use_as_albedo = true
+		cube.material = mat
+		batch.mesh = cube
+		batch.instance_count = frames.size()
+		for i: int in frames.size():
+			batch.set_instance_transform(i, frames[i])
+			batch.set_instance_color(i, paint[i])
+		parts.multimesh = batch
+		return parts

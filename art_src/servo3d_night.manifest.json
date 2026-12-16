@@ -1,0 +1,15 @@
+{
+  "file": "project/dev/servo3d/night/sky.png",
+  "sha256": "dc0718d722f7b7496e537e82fbf0f1c6ea67c25fad0170addf88f7556df4553e",
+  "tool": "Codex image_gen (built-in)",
+  "model": "Codex image_gen (GPT image)",
+  "date": "2026-12-16",
+  "prompt_ref": "art_src/servo3d_night.manifest.json#prompt",
+  "references": [],
+  "seed": null,
+  "human_edits": "none",
+  "accepted_by": "pending owner review",
+  "ships_in": "dev only",
+  "source": "C:\\Users\\kazda\\.codex\\generated_images\\01a27da7-6121-7b33-a9a0-53d07c9c60c2\\exec-279555cf-b9f8-4b08-9c4f-ee0677962bdd.png",
+  "prompt": "Create a photorealistic sci-fi game skybox background texture, ultra-wide 3:1 panoramic landscape. A cobalt blue midnight storm over a vast industrial freight spaceport seen from a high rooftop in heavy atmospheric rain. Important: only the DISTANT SKYLINE, no foreground buildings, no ground, no nearby objects. Graphic composition, cinematic AAA environment matte painting in high dynamic range. Upper half is magnificent layered turbulent navy storm clouds lit from within by steel-blue moonlight with a soft atmospheric gradient down toward a lighter periwinkle horizon. A single dark heavy industrial rectangular sci-fi container airship like a flying freight carrier silhouetted against the clouds above the skyline at x=70%, y=41%, moderate in size (12% of the image width), lots of dark panel detail with a few bright pinpoint amber windows along its hull and tiny red clearance beacons. Thin industrial offshore air traffic control towers with illuminated top decks and red aircraft beacons rising at different heights through rolling blue mist from the bottom, mostly in the left and right thirds. Lower 25% distant silhouettes of industrial factories and freight megastructures with faint amber and ice white lights far below, fading in the blue haze. Backlit subtle sheets of rain in cloud distance only. Fill the image, match the cloud brightness and horizon position at left and right edges for a tiling 360 panorama. No close rain streaks, no ground surface, no characters or robots, no people, no foreground structures, no borders, no logos, no words or typography, no HUD."
+}

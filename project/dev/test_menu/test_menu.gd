@@ -51,7 +51,9 @@ func _build_column() -> void:
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 56)
+		margin.add_theme_constant_override(
+			"margin_" + side, 24 if side in ["top", "bottom"] else 56
+		)
 	add_child(margin)
 	var plate: PanelContainer = PanelContainer.new()
 	plate.add_theme_stylebox_override(&"panel", TestMenuStyle.plate())
@@ -60,7 +62,7 @@ func _build_column() -> void:
 	plate.custom_minimum_size = Vector2(430, 0)
 	margin.add_child(plate)
 	_column = VBoxContainer.new()
-	_column.add_theme_constant_override(&"separation", 12)
+	_column.add_theme_constant_override(&"separation", 6)
 	plate.add_child(_column)
 	_column.add_child(TestMenuStyle.label(tr(&"MENU__TITLE"), 15, Ink.CREAM.darkened(0.25)))
 	_column.add_child(TestMenuStyle.label(tr(&"MENU__TEST_MODE"), 40, Ink.CREAM))
@@ -74,7 +76,7 @@ func _build_column() -> void:
 		_column.add_child(b)
 		mode_buttons.append(b)
 	_column.add_child(_seed_row())
-	_column.add_child(_workshop_button())  # 02 CL-13
+	_column.add_child(_experiments())
 	var settings: Button = TestMenuStyle.small_button(tr(&"MENU__SETTINGS"))
 	@warning_ignore("return_value_discarded")
 	settings.pressed.connect(open_settings)
@@ -83,6 +85,19 @@ func _build_column() -> void:
 	@warning_ignore("return_value_discarded")
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	_column.add_child(quit)
+
+
+func _experiments() -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var workshop: Button = _workshop_button()
+	workshop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(workshop)
+	var servo: Button = TestMenuStyle.small_button(tr(&"DELIVERY__MENU"))
+	servo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	@warning_ignore("return_value_discarded")
+	servo.pressed.connect(func() -> void: TestModeLaunch.open_scene(get_tree(), DeliveryPause.MENU))
+	row.add_child(servo)
+	return row
 
 
 func _workshop_button() -> Button:

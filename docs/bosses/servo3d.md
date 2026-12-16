@@ -1,0 +1,60 @@
+# Last Delivery
+
+Last Delivery is an opt-in RTAI boss experiment. The existing [Servo fight](servo.md), story progression and save data remain in place. All five treatments play the same encounter.
+
+## Play
+
+Run `node tools/dev/servo3d.mjs` from the repository root with the usual Godot and native prerequisites. Alternatively open **Servo / 3D duel** on the RTAI test menu. Hover a row or use the directional controls to preview the actual rooftop. Click or confirm to start.
+
+| Action | Keyboard and mouse | Default Xbox layout |
+| --- | --- | --- |
+| Move relative to the camera | WASD or arrows | Left stick |
+| Chain strikes | Hold left mouse or F | X or RT |
+| Counter | Right mouse | LT |
+| Dodge | Shift or Ctrl | B |
+| Jump | Space | L3 |
+| Use a charged ghost | E | A |
+| Pause, restart or switch rooftop | Esc or P | Start |
+
+The help strip follows the input map. After the fight, confirm retries and pause returns to the style picker.
+
+## First run
+
+1. **Catch the first parcel from above.** Counter as the two rings meet. A successful catch starts the fight with 32 ghost charge. A miss is safe. You can move during the camera turn.
+2. **Watch the ground.** The delivery mark tracks Rivet until 30 simulation steps before impact. A counter sends the package back with a visible return flight. Dodging out of the mark also works. The rush follows a marked lane. Guard just before contact or step across the lane.
+3. **Jump the shockwave.** The warning accounts for how far the expanding front has to travel. When the late cue appears, dodge inward through the wave. Guard cannot stop it.
+4. **Break the rack.** Strikes and counters build strain. When the rack buckles, damage doubles. At full charge, fire Ohm at range or jump within five metres and trigger Tonnage for a heavier slam. Taps during the first six steps of takeoff are buffered.
+5. **Watch Servo at half hull.** The wings open, boxes scatter and the route changes. Tells and recovery windows shorten. In the last collapse detached cargo follows visual trajectories with deck contact. Loose parts cause no damage.
+
+## Compare the treatments
+
+| Choice | What is running | Where to look |
+| --- | --- | --- |
+| 01 Carbon Sunset | Sunset panorama, stepped light, worn concrete and fluttering receipts | The sun streak across the floor during the camera turn |
+| 02 Night Dispatch | Rain, wet deck shading, lamp reflections and industrial gantries | The contrast between wet highlights, charge effects and the delivery mark |
+| 05 Signal Lost | A relay yard, stylized metal, low-resolution broadcast treatment and screen effects | The edge of the shockwave against the green background |
+| 09 Express Blue | Cel shading, a modelled airport apron, moving tram and motion streaks | The silhouettes of the drones against the terminal |
+| 10 Last Edition | Hatching, restrained spot colour, moving train and etched skyline | Fine lines in motion when the camera rotates |
+
+Carbon Sunset is the closest match to the original ink palette. Night Dispatch is a useful stress test for effects competing with gameplay cues. The concept images establish composition and atmosphere. Each live arena uses a reusable set of articulated rigid meshes, a real camera, collision marks tied to the simulation, and distant scenery with limited parallax. Small details, skyline depth and line quality differ from the still illustrations.
+
+## Reproduce the review
+
+Run these from the checkout root. The movie arguments are optional. Omitting them still runs the pilot and captures PNGs.
+
+```powershell
+node tools/dev/servo3d.mjs compare compare.avi
+node tools/dev/servo3d.mjs duel duel.avi
+node tools/tests/run_unit.mjs --select=test_delivery_duel,test_delivery_timing,test_menu_fit,test_test_mode_launch,test_menu_pad_walk
+```
+
+The comparison runs the first 900 fixed frames of each treatment in order. The complete duel follows Carbon Sunset to frame 2820. Both use a 60 Hz scripted pilot with the same commands as the player. A movie capture does not measure live frame rate.
+
+Local review files live under `build/servo3d/`. The comparison writes twelve images per treatment to `reel/`. The full duel writes `frame_*.png`. The two HTML galleries, PNG concept masters and encoded videos are local review outputs outside source control.
+
+## Implementation and limits
+
+- `project/dev/servo3d/delivery_stage.gd` mounts the selected presentation, input, HUD and audio. The live opening uses existing RTAI sprites and the same positions as the rigged mesh pass. A stage switch frees its environment.
+- `delivery_duel.gd` and `delivery_fighter.gd` model a circular floor and jump height on fixed steps. Hit detection uses the parcel mark, the swept sequence of rush positions and the radial wave. Mesh contact is visual. Servo can momentarily obscure Rivet at close range. The feet can slide during fast lateral reversals.
+- Tuning lives in `project/data/tables/servo3d.json`. This study stays in the developer build. It has no campaign rewards, save migration or replay format changes. Scripted checks establish deterministic outcomes. Human difficulty and controller comfort still need playtesting.
+- Blender sources are `tools/art/servo3d.py` and `tools/art/servo3d_express.py`. The game loads the baked GLBs and sky textures directly. The study prompts and feasibility notes are in [the ten-image manifest](../../art_src/servo3d.manifest.json). Asset records are in the [kit](../../art_src/servo3d_kit.manifest.json), [night](../../art_src/servo3d_night.manifest.json) and [airport](../../art_src/servo3d_express.manifest.json) manifests.

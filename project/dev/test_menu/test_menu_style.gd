@@ -28,7 +28,7 @@ static func mode_button(title: String, hint: String) -> Button:
 	var b: Button = Button.new()
 	b.text = "%s\n%s" % [title, hint]
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(394, 86)
+	b.custom_minimum_size = Vector2(394, 74)
 	b.add_theme_font_size_override(&"font_size", 22)
 	_skin(b, 1.0)
 	return b
@@ -48,6 +48,9 @@ static func _skin(b: Button, weight: float) -> void:
 	idle.border_color = Color(Ink.CREAM, 0.35)
 	idle.set_border_width_all(1)
 	var lit: StyleBoxFlat = plate(Ink.CREAM)
+	for box: StyleBoxFlat in [idle, lit]:
+		box.content_margin_top = 6.
+		box.content_margin_bottom = 6.
 	for state: StringName in [&"normal", &"disabled"]:
 		b.add_theme_stylebox_override(state, idle)
 	for state: StringName in [&"hover", &"focus", &"pressed", &"hover_pressed"]:
