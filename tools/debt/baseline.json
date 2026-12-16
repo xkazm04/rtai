@@ -11,7 +11,8 @@
         "project/dev/boss_poses": 245,
         "project/dev/bosses": 94,
         "project/dev/bots": 726,
-        "project/dev/cast": 4385,
+        "project/dev/cast": 5046,
+        "project/dev/contact_course": 318,
         "project/dev/controls": 985,
         "project/dev/deaths_n35": 170,
         "project/dev/duel": 28,
@@ -23,7 +24,7 @@
         "project/dev/foes_n33": 1598,
         "project/dev/foes_n34": 283,
         "project/dev/frames": 1251,
-        "project/dev/gauntlet": 3109,
+        "project/dev/gauntlet": 3290,
         "project/dev/ghost-forms": 1941,
         "project/dev/ghost-powers": 1430,
         "project/dev/ghost_n31": 1769,
@@ -38,6 +39,7 @@
         "project/dev/melee_n31": 1878,
         "project/dev/melee_n32": 303,
         "project/dev/meter": 886,
+        "project/dev/mind_street": 136,
         "project/dev/moves": 1046,
         "project/dev/n37_king": 171,
         "project/dev/n37_torque": 170,
@@ -82,7 +84,7 @@
         "project/dev/view": 725,
         "project/dev/weapon_art": 506
       },
-      "total": 67184
+      "total": 68480
     },
     "direct_cmdline_reads": {
       "files": {
@@ -326,7 +328,6 @@
         "project/features/characters/rivet_frames.gd": 203,
         "project/features/characters/rivet_strips.gd": 204,
         "project/features/characters/rivet_walk.gd": 203,
-        "project/features/characters/street_cop_walk.gd": 204,
         "project/features/characters/street_walker_cards.gd": 202,
         "project/features/city/sim/sim_people.gd": 202,
         "project/features/city/view/chunk_lift.gd": 201,
@@ -343,7 +344,7 @@
         "project/features/combat/react/crowd_react.gd": 235,
         "project/features/combat/react/react_link.gd": 296,
         "project/features/combat/squad/foe_cast_view.gd": 212,
-        "project/features/combat/squad/squad_mind.gd": 256,
+        "project/features/combat/squad/squad_mind.gd": 254,
         "project/features/combat/weapons/art/weapon_art.gd": 271,
         "project/features/combat/weapons/art/weapon_fx_art.gd": 287,
         "project/features/combat/weapons/fight_areas.gd": 243,
@@ -391,7 +392,7 @@
         "project/tests/unit/test_spark_body.gd": 201,
         "project/tests/unit/test_weapon_art.gd": 213
       },
-      "total": 122
+      "total": 121
     },
     "lane_named_dev_dirs": {
       "files": {
@@ -413,6 +414,7 @@
         "project/dev/held": 1,
         "project/dev/melee_n31": 1,
         "project/dev/melee_n32": 1,
+        "project/dev/mind_street": 1,
         "project/dev/n37_king": 1,
         "project/dev/n37_torque": 1,
         "project/dev/n38_spar": 1,
@@ -433,7 +435,7 @@
         "project/dev/routes_n36": 1,
         "project/dev/weapon_art": 1
       },
-      "total": 37
+      "total": 38
     },
     "unused_class_names": {
       "files": {
