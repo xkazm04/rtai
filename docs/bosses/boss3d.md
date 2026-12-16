@@ -6,6 +6,9 @@ The first button cycles opponents. Choose a style below it to start. Servo opens
 Pause to retry or change style. This experiment runs in developer builds and leaves campaign
 progress, saves and the shipped 2D fights untouched.
 
+Consult the [visual style library](styles/README.md) for all ten original studies, four playable
+styles and the decisions behind their camera, palette and motion.
+
 ## Start with a playable draft
 
 Use a short, unique lowercase ID. Run from the checkout root with the usual Godot and native prerequisites.
