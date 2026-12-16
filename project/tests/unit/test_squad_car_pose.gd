@@ -106,3 +106,26 @@ func test_the_replacement_restores_the_original_even_if_a_second_pose_never_arri
 	assert_true(view._hidden.is_empty())
 	assert_same(view._replace(source), stand_in)
 	view._restore()
+
+
+func test_a_burst_crossing_the_stand_tick_never_flashes_the_brace_between_shots() -> void:
+	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
+	var mind: SquadMind = SquadMind.new(officer, roster.archetype(&"patrol_cop"))
+	var rng: RandomNumberGenerator = RngRegistry.new(11).stream(&"combat")
+	var arena: CombatArena = CombatArena.new(CombatTuning.shipped(), Events, rng)
+	var stand: int = 145
+	mind.agent.shot_tick = 131
+	officer.burst_left = 1
+	for tick: int in [145, 146]:
+		arena.tick = tick
+		assert_true(SquadCarPose._busy(officer, arena, mind))
+	assert_eq(officer.burst_left, 1)
+	assert_eq(mind.agent.shot_tick, 131)
+	mind.agent.shot_tick = 147
+	officer.burst_left = 0
+	arena.tick = 151
+	assert_true(SquadCarPose._busy(officer, arena, mind))
+	arena.tick += 1
+	assert_false(SquadCarPose._busy(officer, arena, mind))
+	assert_eq(SquadCarPose._settling(officer, arena.tick, stand, mind), 0)
+	assert_eq(SquadCarPose._settling(officer, 159, stand, mind), SquadCarPose.DUCK_TICKS)

@@ -55,7 +55,7 @@ func _process(_delta: float) -> void:
 			continue
 		if escape == null:
 			var box: Rect2 = orders.cars.car_of[h.id]
-			var age: int = arena.tick - scatter.braced[h.id]
+			var age: int = _settling(h, arena.tick, scatter.braced[h.id], squad.minds[h.id])
 			_pose(_replace(card), h, box, age, null)
 		elif arena.tick - escape.tick < CATCH_TICKS and not MotionPolicy.reduced():
 			_pose(_replace(card), h, escape.post, arena.tick - escape.tick, escape)
@@ -65,11 +65,20 @@ func _exit_tree() -> void:
 	_restore()
 
 
+## A long hold can span several bursts. Let the hands find support again
+## after the final round rather than restoring a fully braced pose at once.
+static func _settling(h: Fighter, tick: int, stand: int, mind: SquadMind) -> int:
+	var begin: int = maxi(stand, mind.agent.shot_tick + 5)
+	begin = maxi(begin, maxi(mind.stun_until, h.hurt_tick + 21))
+	return tick - begin
+
+
 static func _busy(h: Fighter, arena: CombatArena, mind: SquadMind) -> bool:
 	return (
 		arena.tick - h.hurt_tick < 21
 		or arena.tick - mind.agent.shot_tick <= 4
 		or arena.tick < mind.stun_until
+		or h.burst_left > 0
 		or h.swing_left > 0
 		or mind.motion == EnemyAgent.State.PANIC
 		or RangedTell.left(h, arena) > 0

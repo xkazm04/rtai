@@ -115,7 +115,8 @@ func _hand(side: float) -> Vector2:
 	var cross: Vector2 = _span * side
 	var support: Vector2 = _contact + cross * 0.33
 	support -= _inward * (0.14 - 0.11 * side)
-	var wrist: Vector2 = _hip + cross * 0.08 + Vector2.DOWN * 0.13
+	var grip: Vector2 = Vector2(_inward.x * 0.59, 0.13 - absf(_inward.x) * 0.16)
+	var wrist: Vector2 = _hip + cross * 0.08 + grip
 	var hand: Vector2 = wrist.lerp(support, _reach)
 	if _brace_hand == side:
 		var guard: Vector2 = _chest - cross * 0.07 + Vector2.UP * 0.31
