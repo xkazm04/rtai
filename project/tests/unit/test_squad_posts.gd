@@ -128,3 +128,45 @@ func test_evasive_orders_cancel_when_actual_progress_stops() -> void:
 	assert_false(_cars.held.has(a.agent.id))
 	assert_eq(a.decision.why, W.NO_PROGRESS)
 	assert_eq(_order(a), Vector2.INF, "do not rebook the failed approach immediately")
+
+
+func test_a_lone_blind_member_leaves_the_car_when_the_search_starts() -> void:
+	var m: SquadMind = _cop(-1.3)
+	assert_true(_order(m).is_finite())
+	m.agent.pos = m.agent.goal
+	m.agent.sees = false
+	m.agent.token = true
+	var limit: int = SquadSight.LOST_TICKS + 1
+	for tick: int in limit - 1:
+		_pit.tick += 1
+		_pit.tactics.sight.note(_pit)
+		m.decision.sense(m, _pit)
+		assert_eq(_cars.order(m, _pit, _map), Vector2.ZERO)
+	assert_true(_cars.held.has(m.agent.id))
+	_pit.tick += 1
+	_pit.tactics.sight.note(_pit)
+	m.decision.sense(m, _pit)
+	assert_eq(m.decision.why, W.LOST)
+	assert_false(_cars.held.has(m.agent.id))
+	assert_true(m.plan_pending)
+	_pit.tick += SquadSight.LEG_TICKS
+	_pit.tick += posmod(-m.agent.id - _pit.tick, SquadCars.LOOK_TICKS)
+	m.decision.sense(m, _pit)
+	assert_eq(_cars.order(m, _pit, _map), Vector2.INF)
+
+
+func test_live_sight_or_another_member_preserves_a_stop() -> void:
+	var m: SquadMind = _cop(-1.3)
+	assert_true(_order(m).is_finite())
+	m.agent.pos = m.agent.goal
+	m.agent.sees = true
+	_pit.tactics.sight.blind = SquadSight.GIVE_UP_TICKS
+	m.decision.sense(m, _pit)
+	assert_true(_cars.held.has(m.agent.id))
+	assert_eq(m.decision.why, W.REACHED)
+	var peer: SquadMind = _cop(1.3)
+	m.agent.sees = false
+	peer.agent.sees = false
+	m.decision.sense(m, _pit)
+	assert_true(_cars.held.has(m.agent.id))
+	assert_eq(m.decision.why, W.REACHED)

@@ -93,6 +93,14 @@ func sense(m: SquadMind, pit: EnemyPit) -> void:
 	if pit.tick < m.stun_until or m.motion == S.PANIC:
 		interrupt(e, pit, Why.STUN if pit.tick < m.stun_until else Why.PANIC)
 		return
+	# The sole survivor cannot wait behind a second obstruction forever.
+	# When the radio loses contact, leave the car and join the search.
+	var search: bool = pit.tactics != null and pit.tactics.sight.blind > SquadSight.LOST_TICKS
+	if not e.sees and search and pit.agents.size() == 1:
+		look_again = maxi(look_again, pit.tick + 1)
+		if _car:
+			interrupt(e, pit, Why.LOST)
+			m.plan_pending = true
 	var stuck: bool = turn.blocked(e)
 	if not target.is_finite():
 		return
