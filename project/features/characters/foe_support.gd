@@ -141,9 +141,15 @@ func _pose() -> Transform2D:
 		shoe = neutral + move.limit_length(9.0)
 		_shoulders = rest + shoe - neutral
 		return Transform2D(axis_x, axis_y, last + shoe - neutral)
-	shoe = neutral + (_lock - neutral).limit_length(FoeSupportProfile.RADIUS)
+	# On a side-on strafe the shoes sweep across the direction of travel.
+	var side: float = 0.0
+	if face.x == 2 and book.half > 2:
+		side = smoothstep(0.85, 1.0, absf(_stance.along.y))
+	var radius: float = FoeSupportProfile.RADIUS + 0.125 * PPM * side
+	shoe = neutral + (_lock - neutral).limit_length(radius)
 	var settle: Vector2 = Vector2.DOWN * (0.06 * PPM * _load)
 	var limit: Vector2 = FoeLanding.LIMIT * scale_px
+	limit.x += 0.05 * scale_px.x * side
 	var goal: Vector2 = neutral + settle + move - _shift
 	var reach: Vector2 = limit * absf(ink.w - ink.y)
 	var residual: Vector2 = goal - shoe

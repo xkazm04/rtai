@@ -80,6 +80,16 @@ func test_shield_brace_releases_over_the_first_walking_boot() -> void:
 		assert_eq(step.placed, walk, "the previous reaction never feeds the next placement")
 
 
+func test_full_speed_profile_strafe_has_room_to_land_across_the_body() -> void:
+	# Facing right while stepping up the screen. The front and rear drawings of the
+	# long steps put the two ends of the same stance more than 32 pixels apart.
+	var up: Vector2 = Vector2.UP * SimConst.PX_PER_M / SimClock.TICK_RATE
+	var face := Vector2i(2, 0)
+	_hold(_cast("p55/" + CastThugAnchors.EIGHT), face, up * 2.4, 0.473333)
+	_hold(_cast("p55/" + CastGunnerAnchors.EIGHT), face, up * 2.2, 0.366667)
+	_hold(_cast("p55/" + CastSwatAnchors.EIGHT), face, up * 3.4, 0.381325)
+
+
 func _hold(step: FoeSupport, heading: Vector2i, delta: Vector2, scale_px: float) -> void:
 	var previous: Vector2
 	var leg: int = -1
