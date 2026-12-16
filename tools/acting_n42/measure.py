@@ -41,7 +41,8 @@ def sample(actor):
     """Inverse of sprite -> canvas, then explicit UV flip within the selected cell."""
     sheet = alpha(actor["sheet"])
     col, row, cols, rows = actor["cell"]
-    h, w = sheet.shape[0] // rows, sheet.shape[1] // cols
+    left, span = map(int, actor.get("region", (0, sheet.shape[1])))
+    h, w = sheet.shape[0] // rows, span // cols
     xx, xy, yx, yy, ox, oy = actor["xf"]
     gx, gy = actor["ground"]
     inv_det = 1.0 / (xx * yy - xy * yx)
@@ -55,7 +56,7 @@ def sample(actor):
     if actor["flip"][1]:
         y = h - y - 1
     mask = np.zeros_like(ok)
-    mask[ok] = sheet[row * h + y[ok], col * w + x[ok]]
+    mask[ok] = sheet[row * h + y[ok], left + col * w + x[ok]]
     return mask
 
 

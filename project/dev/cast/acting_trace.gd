@@ -104,6 +104,8 @@ func _card(card: Sprite2D, row: Dictionary) -> void:
 	if card.texture == null or not card.is_visible_in_tree():
 		return
 	row["sheet"] = card.texture.resource_path
+	if card.region_enabled:
+		row["region"] = [card.region_rect.position.x, card.region_rect.size.x]
 	row["cell"] = [card.frame_coords.x, card.frame_coords.y, card.hframes, card.vframes]
 	row["xf"] = _xf(card.get_global_transform_with_canvas())
 	var offset: Vector2 = card.get_rect().position

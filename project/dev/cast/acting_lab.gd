@@ -10,20 +10,13 @@ const IMPACT: int = 121
 const DUE: int = 129
 const STEP_M: float = 0.045
 const TURRET: StringName = &"sentry_turret"
-const FACES: Array[Vector2] = [
-	Vector2(1, 1),
-	Vector2(-1, 1),
-	Vector2.RIGHT,
-	Vector2.LEFT,
-	Vector2(1, -1),
-	Vector2(-1, -1),
-	Vector2.DOWN,
-	Vector2.UP,
-]
+const FRONT: Array[Vector2] = [Vector2.ONE, Vector2(-1, 1), Vector2.RIGHT, Vector2.LEFT]
+const BACK: Array[Vector2] = [Vector2(1, -1), -Vector2.ONE, Vector2.DOWN, Vector2.UP]
+const FACES: Array[Vector2] = FRONT + BACK
 
 var _host: ArenaRigs
 var _cast: Array[Fighter] = []
-var _trace: ActingTrace
+var _trace: ActingTrace = ActingTrace.new()
 var _frame: int = -1
 var _ticks: int
 var _cut: int
@@ -51,7 +44,6 @@ func _ready() -> void:
 		_fail("no arena cast")
 		return
 	_stage(args.text("--matte", "dark"))
-	_trace = ActingTrace.new()
 	if not _trace.open(_host, _pitch):
 		_fail("could not write GTAI_ACTING_TRACE")
 		return
@@ -62,11 +54,15 @@ func _ready() -> void:
 
 ## The top view deliberately has no RigCastShadows layer.
 func _studio() -> bool:
-	var shadows: bool = super._studio()
-	return shadows or _pitch == 0
+	return super._studio() or _pitch == 0
 
 
 func _stage(matte: String) -> void:
+	# The portrait studio is away from the street. Give it a road or the first dead frame
+	# lands at the real nearest kerb, thousands of pixels outside this camera.
+	if _cut >= 0:
+		_session.street.rest = GauntletRest.new(Rect2(MARK - Vector2(30, 30), Vector2(60, 60)), [])
+		_session.kills_hook.kills.push_out = Callable()
 	for node: Node in _view.print_stage.actor_layer().get_children():
 		if node is ColorRect and (node as ColorRect).z_index == -4096:
 			(node as ColorRect).color = CastPlate.PAPER if matte == "day" else Color("292728")
@@ -105,6 +101,9 @@ func _process(_delta: float) -> void:
 		return
 	_clock.complete_tick()
 	_arena.tick = _clock.tick()
+	if _cut >= 0:
+		_session.stage.tick = _arena.tick
+		_session.kills_hook.step(_session.stage, _arena.tick)
 	for i: int in _cast.size():
 		var h: Fighter = _cast[i]
 		if h.alive():
@@ -187,7 +186,6 @@ func _sample() -> void:
 func _exit_tree() -> void:
 	if RenderingServer.frame_post_draw.is_connected(_sample):
 		RenderingServer.frame_post_draw.disconnect(_sample)
-	if _trace != null:
-		_trace.close()
+	_trace.close()
 	if _session != null:
 		_session.close()
