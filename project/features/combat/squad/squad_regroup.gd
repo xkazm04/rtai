@@ -121,6 +121,19 @@ func leave(rally: SquadRally) -> void:
 	rally._place.clear()
 
 
+## During the signal the caller turns. Their partner brakes while facing the
+## street instead of continuing toward a post they have just given up.
+static func answer(mind: SquadMind, call: SquadCall, group: SquadRegroup) -> Vector2:
+	if mind.agent.id == call.caller:
+		return call.hold(mind)
+	if group == null or not group.pair:
+		return Vector2.INF
+	mind.strafing = false
+	mind.motion = EnemyAgent.State.ENGAGE
+	mind.agent.state = mind.motion
+	return Vector2.ZERO
+
+
 func report(squad: ArenaSquad, rally: SquadRally) -> void:
 	var tick: int = squad.pit.tick
 	for id: int in _lost:
@@ -134,4 +147,7 @@ func report(squad: ArenaSquad, rally: SquadRally) -> void:
 	for id: int in squad.minds:
 		var m: SquadMind = squad.minds[id]
 		if m.decision != null and rally.ordered(id):
+			if pair:
+				m.decision.cancel(W.LOST, tick)
+				m.decision.turn.clear()
 			m.decision.note(W.REGROUP, tick, rally.place(id))

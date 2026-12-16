@@ -87,7 +87,7 @@ func velocity(mind: SquadMind, map: GuardRouteMap) -> Vector2:
 	if not _place.has(e.id):
 		return push.velocity(mind, map)
 	if call.signalling(_tick):  # round 4: the call first, then the line moves
-		return call.hold(mind) if e.id == call.caller else Vector2.INF
+		return SquadRegroup.answer(mind, call, regroup)
 	var at: Vector2 = _place[e.id]
 	var there: bool = e.pos.distance_to(at) <= ARRIVED_M
 	mind.strafing = false

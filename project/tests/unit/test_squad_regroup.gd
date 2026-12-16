@@ -157,3 +157,34 @@ func test_saw_the_loss_but_too_late_to_regroup_when_stun_ends() -> void:
 	_arena.tick += 100
 	_tick()
 	assert_false(_rally.active())
+
+
+func test_partner_leaves_old_order_at_call_and_moves_after_its_tell() -> void:
+	_street()
+	var m: SquadMind = _squad.minds[_line[1].id]
+	var pit: EnemyPit = _squad.pit
+	var old: Vector2 = Vector2(6.5, 3.0)
+	var car: Rect2 = Rect2(4.0, 3.5, 4.6, 1.9)
+	_arena.walls = ArenaWalls.new()
+	_arena.walls.boxes = [car]
+	_arena.walls.kinds = ["cover_low"]
+	pit.tactics.n40.cars._take(m.agent.id, car, old)
+	m.agent.goal = old
+	m.motion = EnemyAgent.State.FLANK
+	m.decision.remember(m, pit, true)
+	assert_eq(m.decision.why, W.POST)
+	_loss()
+	assert_true(_rally.ordered(m.agent.id))
+	assert_ne(_rally.call.caller, m.agent.id)
+	for i: int in SquadCall.SIGNAL_TICKS:
+		var wait: Vector2 = pit.tactics.order(m, pit, _arena.guard_map)
+		assert_eq(wait, Vector2.ZERO)
+		assert_false(pit.tactics.n40.cars.held.has(m.agent.id))
+		assert_eq(m.decision.why, W.REGROUP)
+		assert_eq(m.decision.history[-1].goal, _rally.place(m.agent.id))
+		_tick()
+	m.agent.token = true
+	m.agent.sees = true
+	var step: Vector2 = pit.tactics.order(m, pit, _arena.guard_map)
+	assert_gt(step.dot(_rally.place(m.agent.id) - m.agent.pos), 0.0)
+	assert_eq(m.decision.why, W.REGROUP)
