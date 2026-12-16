@@ -73,7 +73,7 @@ func _stage(matte: String) -> void:
 	for parked: Fighter in _arena.hostiles:
 		parked.pos = PARK
 	var stage: GauntletCombat = _arena as GauntletCombat
-	stage.run.begin_wave({})
+	stage.note_roster(&"gauntlet", LEADS)
 	stage.wave_live = true
 	_view.hud_view.visible = false
 	_arena.rivet.pos = MARK + Vector2(0, 11)

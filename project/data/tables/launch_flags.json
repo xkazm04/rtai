@@ -18,6 +18,26 @@
         "on"
       ]
     },
+    "acting_n42": {
+      "added": "2026-12-16",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-16 DECISION n42 living poses",
+      "default": "off",
+      "flag": "--acting-n42",
+      "kind": "experiment",
+      "lane": "n42-acting",
+      "note": "Ordinary gauntlet poses. Compare silhouette or timing alone at native scale.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on",
+        "shape",
+        "timing"
+      ]
+    },
     "alley_print": {
       "added": "2026-12-02",
       "area": "07",
