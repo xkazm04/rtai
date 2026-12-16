@@ -16,6 +16,7 @@ class Exit:
 	var tick: int
 	var post: Rect2
 	var paired: bool = false
+	var retried: bool = false
 	var side: Vector2
 	var face: Vector2
 	var goal: Vector2 = Vector2.INF
@@ -97,36 +98,58 @@ func gone(mind: SquadMind, spot: Vector2, box: Rect2, pit: EnemyPit) -> void:
 	losses += 1
 
 
-## If the line closes or the path ends, let the ordinary brain plan this tick.
+## An exit may close before the officer reaches it. Try one clear alternative under
+## the original deadline, then return control to the ordinary brain.
 func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
 	var escape: Exit = exits.get(e.id)
 	if escape == null:
 		return Vector2.INF
 	if not escape.goal.is_finite():
-		escape.goal = _open(escape, e, pit, map)
+		escape.goal = _open(escape, mind, pit, map)
 		if escape.goal.is_finite():
 			sent += 1
 		else:
 			blocked += 1
+	elif mind.decision != null and _closed(escape, mind, pit, map):
+		mind.decision.note(SquadDecision.Why.BLOCKED, pit.tick, escape.goal)
+		escape.goal = Vector2.INF if escape.retried else _open(escape, mind, pit, map)
+		escape.retried = true
+		blocked += int(not escape.goal.is_finite())
 	if (
 		not escape.goal.is_finite()
 		or e.pos.distance_to(escape.goal) < 0.3
 		or not pit.bounds.has_point(escape.goal)
 		or not map.clear_line(e.pos, escape.goal)
 	):
+		if mind.decision != null and not escape.goal.is_finite():
+			mind.decision.note(SquadDecision.Why.NO_EXIT, pit.tick, e.pos)
 		@warning_ignore("return_value_discarded")
 		exits.erase(e.id)
 		return Vector2.INF
+	if mind.decision != null:
+		mind.decision.note(SquadDecision.Why.EXIT, pit.tick, escape.goal)
 	mind.motion = EnemyAgent.State.FLANK
 	e.state = mind.motion
 	e.goal = escape.goal
 	return EnemyMotor.arrive(e, escape.goal, e.arch.speed_mps)
 
 
+func _closed(out: Exit, m: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> bool:
+	return (
+		m.agent.pos.distance_to(out.goal) >= 0.3
+		and (
+			not pit.bounds.has_point(out.goal)
+			or not map.clear_line(m.agent.pos, out.goal)
+			or SquadPosts.occupied(m, pit, out.goal)
+		)
+	)
+
+
 ## The two long-side spots lead to opposite ends. If a kerb, prop or mate
 ## occupies the first choice, fan away from the car instead. Never cross it.
-func _open(escape: Exit, e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+func _open(escape: Exit, m: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	var e: EnemyAgent = m.agent
 	var side: Vector2 = escape.side
 	var away: Vector2 = -escape.face
 	var along: Vector2 = side.orthogonal()
@@ -137,7 +160,8 @@ func _open(escape: Exit, e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> Ve
 		if not pit.bounds.has_point(goal) or not map.clear_line(e.pos, goal):
 			continue
 		if goal.distance_to(pit.rivet_pos) >= SquadCars.PAST_M and _free(e.id, goal, pit):
-			return goal
+			if not SquadPosts.occupied(m, pit, goal):
+				return goal
 	return Vector2.INF
 
 

@@ -7,6 +7,8 @@ const BLIND_LIMIT: int = 6 * SimClock.TICK_RATE
 const COVER_RADIUS_M: float = 8.0
 const SPACING_GAP_M: float = 1.5
 
+var decision: SquadDecision
+var sidestep: SquadDetour
 var walker: FoeWalker
 var sig: FoeSig
 var turret: FoeTurret
@@ -67,6 +69,8 @@ func velocity(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> Vector2:
 	var e: EnemyAgent = agent
 	_blind = 0 if e.sees else _blind + 1
 	if _panics(pit, map, fallen):
+		if decision != null:
+			decision.interrupt(e, pit, SquadDecision.Why.PANIC)
 		return _walk()
 	_update_peek(pit.tick, pit.rivet_pos)
 	var led: Vector2 = _led(pit, map)
@@ -74,22 +78,16 @@ func velocity(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> Vector2:
 		return led
 	if plan_pending or (pit.tick + e.id - _plan_offset) % PLAN_TICKS == 0:
 		var overdue: bool = plan_pending
-		if not (pit.roster.cover_sticky and _keeps(pit)):
+		var held: bool = pit.roster.cover_sticky and _keeps(pit)
+		if not held:
 			_plan(pit, map)
+			if decision != null:
+				decision.remember(self, pit)
 		# Keep a granted slot so the same pair does not collide every twelve ticks.
 		if overdue and not plan_pending:
 			_plan_offset = (pit.tick + e.id) % PLAN_TICKS
 	e.state = motion
-	if strafing:
-		var ring: float = (
-			e.arch.preferred_m * (1.0 if e.melee() else 1.0 - press)
-			if e.token
-			else lerpf(e.arch.attack_m, e.arch.preferred_m, minf(e.arch.aggression + press, 1.0))
-		)
-		if pit.tactics != null:  # n39 --squad-tactics: to its slot, off a mate's line
-			return pit.tactics.strafe(e, pit, ring)
-		return EnemyBrain.strafe(e, pit.rivet_pos, ring)
-	return _walk()
+	return SquadApproach.orbit(e, pit, press) if strafing else _walk()
 
 
 ## A morale break and the flee that follows it: true while this member runs from Rivet.
@@ -113,8 +111,7 @@ func _panics(pit: EnemyPit, map: GuardRouteMap, fallen: float) -> bool:
 	return false
 
 
-## The squad's order (n39: out of a car's line, the fallback) or the kind's own signature move;
-## INF when neither moves this member and its plan decides.
+## Squad orders take priority over a detour or the member's signature move.
 func _led(pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var out: Vector2 = pit.tactics.order(self, pit, map) if pit.tactics != null else Vector2.INF
 	if out.is_finite():
@@ -122,8 +119,7 @@ func _led(pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	return sig.velocity(self, pit, map) if sig != null else Vector2.INF
 
 
-## Count the peek while the holder can engage. Distant sight alone can spend the entire peek
-## walking into range, leaving the guard cycling between the same cover and approach.
+## Only count a peek in reach. Distant sight can spend it all walking.
 func _update_peek(tick: int, target: Vector2) -> void:
 	if tick < _return_until:
 		if agent.pos.distance_to(_hide) < 0.45:
@@ -155,24 +151,27 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 	strafing = false
 	motion = S.ENGAGE
 	_return_until = SquadCoverHold.rest(pit, e, _hide, _return_until)
-	if pit.tick < _return_until and SquadCoverHold.walks_back(pit.roster.cover_sticky, e, _hide):
+	if SquadPosts.returning(self, pit, _hide, _return_until):
 		motion = S.COVER
 		_set_goal(_hide, map)
 		return
 	if seek_cover and pit.tick >= _return_until:
 		var boxes: Array[Rect2] = map.boxes_near(e.pos, COVER_RADIUS_M)
-		var spot: Vector2 = EnemySenses.best_cover(e, pit.rivet_pos, boxes, pit.claims(e))
-		if spot != Vector2.INF:
+		var spot: Vector2 = SquadPosts.best(self, pit, boxes)
+		if spot.is_finite() and (decision == null or not decision.prefers(self, pit, spot)):
 			motion = S.COVER
 			_hide = spot
 			_hold.take(spot, pit.rivet_pos, e.radius(), boxes)
 			_set_goal(spot, map)
 			return
 	var flanks: bool = _flanks(pit, blind_limit)
-	# n39 --squad-tactics: a gunman far from its slot runs the arc to it (SquadSlots).
 	if flanks or (e.sees and pit.tactics != null and pit.tactics.runs(e)):
 		motion = S.FLANK
-		_set_goal(EnemyBrain.flank_spot(e, pit) if flanks else pit.tactics.waypoint(e, pit), map)
+		var next: Vector2 = (
+			EnemyBrain.flank_spot(e, pit) if flanks else pit.tactics.waypoint(e, pit)
+		)
+		if decision == null or not decision.prefers(self, pit, next):
+			_set_goal(next, map)
 	elif e.sees:
 		strafing = true
 		_destination = Vector2.INF
@@ -188,7 +187,6 @@ func _flanks(pit: EnemyPit, blind_limit: float) -> bool:
 	return _blind <= blind_limit and pit.tick >= _return_until
 
 
-## n32 sticky cover: a token-less holder keeps its spot until SquadCoverHold names an event.
 func _keeps(pit: EnemyPit) -> bool:
 	if not _hold.held() or motion != S.COVER or _hide != _hold.spot or pit.tick < _return_until:
 		return false
@@ -201,7 +199,7 @@ func _keeps(pit: EnemyPit) -> bool:
 
 
 func _set_goal(goal: Vector2, map: GuardRouteMap, known_blocked: bool = false) -> void:
-	var bounds: Rect2 = map.region()
+	var bounds: Rect2 = decision.bounds if decision != null else map.region()
 	agent.goal = goal.clamp(bounds.position, bounds.end)
 	if agent.goal.floor() == _destination.floor():
 		return

@@ -72,3 +72,32 @@ func test_player_leaves_loading_bay_gap_to_reach_gunner_across_cover() -> void:
 		if not walls.blocks(at, gunner):
 			break
 	assert_false(walls.blocks(at, gunner), "Rivet must recover a firing line")
+
+
+## Seed 8 wave two: a live pilot searched toward the next pickup, evicting the
+## guards' route. Playback skipped that query. The third member then won a route
+## slot on playback only. Exercise both eviction and a spurious cache hit.
+func test_a_pilot_preview_cannot_evict_or_seed_the_squad_route_cache() -> void:
+	var boxes: Array[Rect2] = [Rect2(4, -2, 2, 4)]
+	var map: GuardRouteMap = GuardRouteMap.new(Rect2(-4, -7, 18, 14), boxes, null, 0.45)
+	var pilot: BotStreetPath = BotStreetPath.new()
+	var goal: Vector2 = Vector2(10, 0)
+	var guard: PackedVector2Array = map.route(Vector2.ZERO, goal)
+	var used: int = map.searches
+	var aim: Vector2 = pilot.toward(map, goal, Vector2.ZERO, 1, true)
+	assert_false(aim.is_zero_approx())
+	assert_eq(map.searches, used)
+	assert_eq(map.route(Vector2.ZERO, goal), guard)
+	assert_eq(map.searches, used, "the bot's destination cannot evict a squad route")
+	var another: Vector2 = Vector2(0, 1)
+	assert_false(pilot.toward(map, another, goal, 2, true).is_zero_approx())
+	assert_eq(map.searches, used)
+	assert_false(map.route(another, goal).is_empty())
+	assert_eq(map.searches, used + 1, "the bot cannot grant an extra free route")
+
+
+func test_the_preview_uses_the_same_visible_bends_as_the_metered_path() -> void:
+	var boxes: Array[Rect2] = [Rect2(4, -2, 2, 4)]
+	var map: GuardRouteMap = GuardRouteMap.new(Rect2(-4, -7, 18, 14), boxes, null, 0.45)
+	for to: Vector2 in [Vector2(12, -3), Vector2(11, 0), Vector2(1, 1), Vector2(99, 99)]:
+		assert_eq(map.route(Vector2.ZERO, to, true), map.route(Vector2.ZERO, to))

@@ -40,6 +40,9 @@ func spot(e: EnemyAgent, squad: ArenaSquad, map: GuardRouteMap) -> Vector2:
 		var at: Vector2 = (
 			carrier.pos + away * FOLLOW_M + away.orthogonal() * e.strafe_sign * SHOULDER_M
 		)
+		var m: SquadMind = squad.minds.get(e.id)
+		if m != null and m.decision != null:
+			at = SquadShoulder.follow(e, carrier, squad, map, away)
 		var distance: float = e.pos.distance_to(at)
 		if distance < nearest and map.clear_line(e.pos, at):
 			best = at

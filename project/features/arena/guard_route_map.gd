@@ -1,7 +1,6 @@
 class_name GuardRouteMap
 extends RefCounted
-## Shared, static walk grid for arena guards. Cell centres are a metre apart. Only blocked
-## approaches need A*, and the waypoints are shortened against the actual body clearance.
+## Shared one-metre walk grid. Shorten bends against actual body clearance.
 
 const HALF: Vector2 = Vector2(0.5, 0.5)
 const WALL_MARGIN_M: float = 0.01
@@ -37,8 +36,7 @@ func _init(bounds: Rect2, boxes: Array[Rect2], cells: StageCells, radius: float)
 		_index_city(cells)
 
 
-## Contiguous solid city cells in a row make one box. The same geometry supplies both the
-## search grid and the radius-wide sight check, including city props and parked cars.
+## Merge solid city cells per row for both the walk grid and radius-wide sight checks.
 func _index_city(cells: StageCells) -> void:
 	var previous: Dictionary[Vector2i, Rect2] = {}
 	for y: int in range(_grid.region.position.y, _grid.region.end.y):
@@ -147,18 +145,21 @@ func _leaves_corner(slab: AABB, a: Vector3, b: Vector3) -> bool:
 	return outward.length_squared() >= _radius * _radius and outward.dot(b - a) >= 0.0
 
 
-func route(from: Vector2, to: Vector2) -> PackedVector2Array:
+## A preview may neither seed nor evict the cache that determines the squad's search budget.
+func route(from: Vector2, to: Vector2, preview: bool = false) -> PackedVector2Array:
 	var start: Vector2i = _entry(from)
 	var end: Vector2i = _entry(to)
 	if not _grid.is_in_boundsv(start) or not _grid.is_in_boundsv(end):
 		return PackedVector2Array()
-	if end != _destination:
+	if not preview and end != _destination:
 		_paths.clear()
 		_destination = end
-	if not _paths.has(start):
+	if not preview and not _paths.has(start):
 		searches += 1
 		_paths[start] = _bends(_grid.get_point_path(start, end))
-	var path: PackedVector2Array = _paths[start]
+	var path: PackedVector2Array = (
+		_bends(_grid.get_point_path(start, end)) if preview else _paths[start]
+	)
 	if path.size() > 1 and clear_line(from, path[1]):
 		return path.slice(1)
 	return path
@@ -179,8 +180,7 @@ func _bends(points: PackedVector2Array) -> PackedVector2Array:
 	return bends
 
 
-## An actor at a wall's foot can be in a partly occupied grid cell. Join the nearest visible
-## centre, never snap the body across the wall. Out of bounds means no local route.
+## Join the nearest visible cell centre without snapping across a wall.
 func _entry(at: Vector2) -> Vector2i:
 	var cell: Vector2i = Vector2i(at.floor())
 	if _grid.is_in_boundsv(cell) and not _grid.is_point_solid(cell):

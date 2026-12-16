@@ -152,9 +152,9 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		window_changed.emit()
 
 
-## Rebuild walls, rest spots and routes after Dent removes a car's cover box.
 func rebuild(stage: ArenaStage) -> void:
 	_install(stage)
+	SquadPosts.rebuilt(stage.arena, forward_limit)
 
 
 ## Stations supply shot and body collision. A back wall closes only the retired edge.

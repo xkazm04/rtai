@@ -35,7 +35,9 @@ func clearance(map: GuardRouteMap, boxes: Array[Rect2], radius: float, guard_rad
 		_wide = GuardRouteMap.new(map.region(), wider, null, guard_radius)
 
 
-func toward(map: GuardRouteMap, at: Vector2, goal: Vector2, tick: int) -> Vector2:
+func toward(
+	map: GuardRouteMap, at: Vector2, goal: Vector2, tick: int, preview: bool = false
+) -> Vector2:
 	if map == null:
 		return at.direction_to(goal)
 	if tick > _last + 1 or at.distance_to(_anchor) >= PROGRESS_M:
@@ -53,7 +55,7 @@ func toward(map: GuardRouteMap, at: Vector2, goal: Vector2, tick: int) -> Vector
 		map = _wide
 	var direct: Vector2 = at.direction_to(goal)
 	if stuck or not map.clear_line(at, goal):
-		for corner: Vector2 in map.route(at, goal):
+		for corner: Vector2 in map.route(at, goal, preview and not _use_wide):
 			if at.distance_to(corner) > 0.15:
 				var bend: Vector2 = at.direction_to(corner)
 				if not stuck or (bend.dot(direct) < 0.9 and bend.dot(_last_bend) < 0.9):

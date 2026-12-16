@@ -1,0 +1,7 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "03",
+  "purpose": "Stage a pair or a shield and partner once at wave entry and measure the rest of the action at normal zoom.",
+  "schema": "gtai.dev-manifest/1",
+  "users": ["tools/film/take.mjs"]
+}

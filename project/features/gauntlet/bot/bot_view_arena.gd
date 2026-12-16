@@ -114,7 +114,15 @@ func _toward(goal: Vector2) -> Vector2:
 	_path.clearance(
 		_stage.arena.guard_map, _solids, _player.radius, _stage.arena.tuning.human["radius_m"]
 	)
-	return _path.toward(_stage.arena.guard_map, _player.pos, goal, _stage.arena.tick)
+	# Playback supplies packed inputs without asking the bot to plan a path.
+	var squad: ArenaSquad = _stage.arena.squad_ai
+	var preview: bool = (
+		GauntletCombat.regular_wave(_stage.arena)
+		and squad != null
+		and squad.pit.tactics != null
+		and squad.pit.tactics.reconsider
+	)
+	return _path.toward(_stage.arena.guard_map, _player.pos, goal, _stage.arena.tick, preview)
 
 
 func _read_hostiles() -> void:

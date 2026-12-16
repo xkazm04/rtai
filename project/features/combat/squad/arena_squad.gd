@@ -151,7 +151,7 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 	elif mind.shield != null:
 		mind.shield.step(mind, h, arena, _map)
 	elif mind.sig is FoeSigPlant and (mind.sig as FoeSigPlant).engages(mind, h, self):
-		shot = (mind.sig as FoeSigPlant).step(mind, h, pit, _map)
+		shot = (mind.sig as FoeSigPlant).step(mind, h, self, _map)
 	elif not gaits.close.step(mind, h, arena, _map, pit):
 		var desired: Vector2 = shield_cover.velocity(mind, self, _map, _fallen)
 		desired = SquadEntry.paced(pit, e, desired)  # n39: an entry flanker's closing run

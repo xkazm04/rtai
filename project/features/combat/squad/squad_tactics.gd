@@ -17,6 +17,7 @@ extends RefCounted
 
 const FLAG: String = "--squad-tactics"
 
+var reconsider: bool = LaunchArgs.on(SquadDecision.FLAG)
 var slots: SquadSlots = SquadSlots.new()
 var parry: SquadParry = SquadParry.new()
 var allies: SquadAllies = SquadAllies.new()
@@ -46,7 +47,19 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	kinds.note(pit)
 	sight.note(pit)
 	var squad: ArenaSquad = arena.squad_ai
+	if reconsider:
+		SquadDecision.observe(arena)
+		if GauntletCombat.regular_wave(arena):
+			if rally.regroup == null:
+				rally.regroup = SquadRegroup.new()
+			rally.regroup.observe(squad, map)
+			rally.regroup.check_push(rally.push, pit.tick)
+		elif rally.regroup != null:
+			rally.regroup.leave(rally)
+			rally.regroup = null
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
+	if rally.regroup != null:
+		rally.regroup.report(squad, rally)
 	kinds.covering = rally.active()
 	car.note(arena)
 	if n40 != null:
@@ -89,9 +102,15 @@ func counts() -> Dictionary:
 func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var out: Vector2 = car.scatter(mind.agent, pit)
 	out = out if out.is_finite() else rally.velocity(mind, map)
-	if n40 == null:
-		return out
-	return n40.order(mind, pit, map, out)  # n40: a parked car as cover
+	if n40 != null:
+		out = n40.order(mind, pit, map, out)  # n40: a parked car as cover
+	if mind.decision != null and not out.is_finite():
+		out = mind.decision.turn.velocity(mind, pit, map)
+	elif rally.regroup != null and not out.is_finite() and mind.agent.arch.id == &"riot_cop":
+		if mind.sidestep == null:
+			mind.sidestep = SquadDetour.new()
+		out = mind.sidestep.unstuck(mind, pit, map)
+	return out
 
 
 ## A member on an order of its own (running in from behind, falling back, on the line that
