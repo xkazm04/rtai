@@ -8,6 +8,7 @@ const AMBER: Color = Color("ffaf31")
 const RED: Color = Color("ff592e")
 
 var duel: DuelState3D
+var drill: DuelDrill3D
 var lettering: DuelPrint3D
 var _bold: FontVariation = FontVariation.new()
 var _legend: DuelLegend3D = DuelLegend3D.new()
@@ -31,6 +32,11 @@ func _ready() -> void:
 
 
 func update(d: DuelState3D) -> void:
+	if duel and duel != d:
+		_phase = 0
+		_return = 0
+		_trail = float(d.hull) / d.score.boss_hp
+		_hp = float(d.hp) / d.score.player_hp
 	duel = d
 	if lettering:
 		lettering.mark(d)
@@ -57,7 +63,13 @@ func _draw() -> void:
 		return
 	if duel.tick < duel.INTRO:
 		return
-	_meters(mid)
+	if drill and drill.current:
+		var tint: Color = RED if drill.grade == &"DRILL__HIT" else SOUL
+		_strip(Vector2(mid - 229, 20), Vector2(458, 67), INK)
+		_center(drill.record(), Vector2(mid, 47), 19, PAPER)
+		_center(drill.response(), Vector2(mid, 75), 18, AMBER if drill.grade.is_empty() else tint)
+	else:
+		_meters(mid)
 	_window(mid)
 	if duel.hurt > 20:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(RED, (duel.hurt - 20) * .012))

@@ -19,6 +19,18 @@ Pause with Esc, P or Start. **Training settings** has two independent switches.
 The local settings store remembers the choice between fights. The active shock
 front, thrown cargo and the actual moving machinery always remain visible.
 
+For repeatable drills, choose **Practice an attack** on the pause screen.
+Choose a move or **All attacks in rotation**. Every attempt starts Rivet
+within reach, using the current phase's timing and the live combat rules.
+Sorting lines alternate between two directions. Read the pose before moving.
+The top strip names the move and scores your response after the danger passes.
+Try building a clean streak with both training switches off.
+
+To stop, pause and select **Return to your fight**. This returns to the
+suspended encounter, including its position, health and attack history. A
+drill owns a separate combat state. Only the two display preferences carry
+across. Choosing another drill starts a new streak.
+
 Run `node tools/dev/boss3d.mjs review` for the default and
 `node tools/dev/boss3d.mjs training` for the same pilot with both aids.
 The second command leaves the local profile alone. Run `node tools/dev/field.mjs page`

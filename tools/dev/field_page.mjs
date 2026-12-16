@@ -90,8 +90,8 @@ function bosses(dir) {
   const report = tellFrames(dir) ?? load(dir, 'boss/tells.json');
   if (!report) return null;
   const workshop = ['../boss3d/index.html', '../boss3d/review/index.html'].find(path => file(dir, path));
-  return { ...report, workshop, id: 'B', name: 'Boss workshop', genre: 'Action RPG',
-    hour: 1, hero: 0, info: null, controls: 'Esc pauses the arena. Enable impact areas and timing hints independently for practice.',
+  return { ...report, workshop, tips: examples(dir, 'B'), id: 'B', name: 'Boss workshop', genre: 'Action RPG',
+    hour: 1, hero: 0, info: null, controls: 'Press Esc, P or Start. Choose Practice an attack to repeat a move. Impact areas and timing hints are independent.',
     focus: 'Follow the shoulder, track the held pose and react to the release. Look for an honest opening after each committed attack.',
     brief: 'Servo and Kiln  /  Read the wind-up', state: report.ready ? 'Playable' : 'Preview' };
 }

@@ -978,3 +978,4 @@
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Development-only CRPG, command JRPG and arcade flight missions with local art, play routes and tests. Revisit at campaign selection.","to":14848}
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Development-only timing comparison for board versus direct launch and precise Air Mail control projection. Recheck with the campaign adapter.","to":14890}
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Development-only robot suspension for Cloudbreak hit reactions. Remove or promote with the pilot scene.","to":14899}
+{"branch":"main","date":"2026-12-16","file":"project/dev/boss3d","from":0,"metric":"dev_loc","reason":"Developer boss practice menu and isolated repetitions using live 3D combat. Revisit during combat feature selection.","to":4099}

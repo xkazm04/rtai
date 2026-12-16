@@ -62,6 +62,18 @@ const tips = {
     ["Exit", "Bank right as you exit",
       "Turn right as soon as you clear the last gold ring. Briefly brake to line up the final gate if you drift too far left."],
   ],
+  'B': [
+    ["Pause", "Practise with the guides off",
+      "Pause a fight and choose Practice an attack. Leave both training switches off to read the boss. You can also switch them on independently."],
+    ["Moves", "Choose a move or a rotation",
+      "Each attempt gives Rivet fresh health at the selected attack’s range. The boss keeps its current phase speed. Your original fight waits."],
+    ["Read", "Follow the body",
+      "Watch Servo lift the parcel and commit to the drop. The practice strip waits until the danger has passed to tell you what happened."],
+    ["Counter", "Build a clean streak",
+      "This return came from a timed guard. Moving out of reach can also keep the streak alive. Try following the counter with a strike."],
+    ["Return", "Pick up where you left off",
+      "Pause and choose Return to your fight. Your position and health are still there. A streak stays in practice."],
+  ],
 };
 
 export function examples(dir, id) {

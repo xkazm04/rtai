@@ -4,6 +4,12 @@ extends CanvasLayer
 const MENU: String = "res://dev/servo3d/last_delivery.tscn"
 var state: DuelState3D
 var settings: SettingsStore = SettingsStore.shared()
+var drill := DuelDrill3D.new()
+var _home: VBoxContainer
+var _choices: VBoxContainer
+var _practice: Button
+var _retry_button: Button
+var _mix: Button
 var _first: Button
 var _areas: Button
 var _timing: Button
@@ -23,22 +29,60 @@ func _ready() -> void:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.add_theme_stylebox_override(&"panel", TestMenuStyle.plate())
 	center.add_child(panel)
-	var column: VBoxContainer = VBoxContainer.new()
+	_home = VBoxContainer.new()
+	panel.add_child(_home)
+	_build(_home)
+	_choices = VBoxContainer.new()
+	panel.add_child(_choices)
+	_drills(_choices)
+	add_child(_legend)
+	hide()
+
+
+func _build(column: VBoxContainer) -> void:
 	column.custom_minimum_size.x = 320
-	column.add_theme_constant_override(&"separation", 14)
-	panel.add_child(column)
+	column.add_theme_constant_override(&"separation", 10)
 	column.add_child(TestMenuStyle.label(tr(&"DELIVERY__PAUSE"), 32, DuelHud3D.PAPER))
 	_first = _button(column, tr(&"DELIVERY__RESUME"), _resume)
-	@warning_ignore("return_value_discarded")
-	_button(column, tr(&"DELIVERY__RESTART"), _retry)
+	_retry_button = _button(column, tr(&"DELIVERY__RESTART"), _retry)
 	@warning_ignore("return_value_discarded")
 	_button(column, tr(&"DELIVERY__STYLES"), _choose)
 	column.add_child(TestMenuStyle.label(tr(&"DELIVERY__AIDS"), 17, DuelHud3D.AMBER))
+	_practice = _button(column, tr(&"DRILL__CHOOSE"), _select)
 	_areas = _button(column, "", _toggle.bind(true))
 	_timing = _button(column, "", _toggle.bind(false))
 	_labels()
-	add_child(_legend)
-	hide()
+
+
+func _drills(column: VBoxContainer) -> void:
+	column.custom_minimum_size.x = 320
+	column.add_theme_constant_override(&"separation", 10)
+	column.add_child(TestMenuStyle.label(tr(&"DRILL__PICK"), 25, DuelHud3D.PAPER))
+	_mix = _button(column, tr(&"DRILL__MIX"), _begin.bind(&""))
+	for key: StringName in state.score.moves:
+		@warning_ignore("return_value_discarded")
+		_button(column, tr(DuelDrill3D.TITLES[key]), _begin.bind(key))
+	@warning_ignore("return_value_discarded")
+	_button(column, tr(&"DRILL__BACK"), _back)
+	column.hide()
+
+
+func _select() -> void:
+	_home.hide()
+	_choices.show()
+	_mix.grab_focus()
+
+
+func _back() -> void:
+	_choices.hide()
+	_home.show()
+	_practice.grab_focus()
+
+
+func _begin(choice: StringName) -> void:
+	drill.begin(state, choice)
+	_back()
+	_resume()
 
 
 func _button(column: VBoxContainer, title: String, action: Callable) -> Button:
@@ -50,6 +94,14 @@ func _button(column: VBoxContainer, title: String, action: Callable) -> Button:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if (
+		visible
+		and _choices.visible
+		and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"))
+	):
+		get_viewport().set_input_as_handled()
+		_back()
+		return
 	if visible and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_resume()
@@ -81,6 +133,9 @@ func _toggle(areas: bool) -> void:
 
 
 func _labels() -> void:
+	_first.text = tr(&"DRILL__RESUME") if drill.current else tr(&"DELIVERY__RESUME")
+	_retry_button.text = tr(&"DRILL__LEAVE") if drill.current else tr(&"DELIVERY__RESTART")
+	drill.sync(state)
 	_areas.text = tr(&"DELIVERY__AREAS").format({"status": _status(state.show_areas)})
 	_timing.text = tr(&"DELIVERY__TIMING").format({"status": _status(state.show_timing)})
 
@@ -90,11 +145,16 @@ func _status(on: bool) -> String:
 
 
 func _resume() -> void:
+	_labels()
 	get_tree().paused = false
 	hide()
 
 
 func _retry() -> void:
+	if drill.current:
+		drill.current = null
+		_resume()
+		return
 	get_tree().paused = false
 	@warning_ignore("return_value_discarded")
 	get_tree().reload_current_scene.call_deferred()

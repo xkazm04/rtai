@@ -2247,3 +2247,57 @@ msgstr "Click a command to cast"
 
 msgid "CLOUD__CLICK"
 msgstr "Click"
+
+msgid "DRILL__CHOOSE"
+msgstr "Practice an attack"
+
+msgid "DRILL__RESUME"
+msgstr "Resume practice"
+
+msgid "DRILL__LEAVE"
+msgstr "Return to your fight"
+
+msgid "DRILL__PICK"
+msgstr "CHOOSE A DRILL"
+
+msgid "DRILL__MIX"
+msgstr "All attacks in rotation"
+
+msgid "DRILL__BACK"
+msgstr "Back"
+
+msgid "DRILL__DROP"
+msgstr "Single parcel"
+
+msgid "DRILL__SORT"
+msgstr "Sorting line"
+
+msgid "DRILL__SWEEP"
+msgstr "Rotor sweep"
+
+msgid "DRILL__PULSE"
+msgstr "Heat wave"
+
+msgid "DRILL__RUSH"
+msgstr "Piston rush"
+
+msgid "DRILL__CLAMP"
+msgstr "Twin press"
+
+msgid "DRILL__VENT"
+msgstr "Furnace jet"
+
+msgid "DRILL__SCORE"
+msgstr "PRACTICE      Clean {clean} / {total}      Streak {streak}"
+
+msgid "DRILL__WATCH"
+msgstr "Watch the movement"
+
+msgid "DRILL__HIT"
+msgstr "{move}    /    Hit"
+
+msgid "DRILL__COUNTER"
+msgstr "{move}    /    Countered"
+
+msgid "DRILL__CLEAN"
+msgstr "{move}    /    Avoided"

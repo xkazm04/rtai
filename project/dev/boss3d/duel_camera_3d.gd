@@ -21,6 +21,12 @@ var _slope: float = 0.
 var _aspect: float = 1.6
 
 
+func face(d: DuelState3D) -> void:
+	back = d.boss.direction_to(d.player)
+	_yaw = atan2(back.x, back.y)
+	trauma = 0.
+
+
 func animate(d: DuelState3D) -> void:
 	var dir: Vector2 = d.boss.direction_to(d.player)
 	_yaw = lerp_angle(_yaw, atan2(dir.x, dir.y), .145)

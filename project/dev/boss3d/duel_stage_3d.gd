@@ -15,6 +15,7 @@ var hud: DuelHud3D = DuelHud3D.new()
 var audio: DuelSound3D
 var preview: bool = false
 var demo: bool = false
+var _menu: DuelPause3D
 var _prior_msaa: Viewport.MSAA
 
 
@@ -41,9 +42,10 @@ func _ready() -> void:
 		if not demo:
 			duel.show_areas = SettingsStore.shared().b(&"hud_boss_areas")
 			duel.show_timing = SettingsStore.shared().b(&"hud_boss_timing")
-			var menu: DuelPause3D = DuelPause3D.new()
-			menu.state = duel
-			add_child(menu)
+			_menu = DuelPause3D.new()
+			_menu.state = duel
+			hud.drill = _menu.drill
+			add_child(_menu)
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
@@ -97,9 +99,21 @@ func _physics_process(_delta: float) -> void:
 	if demo:
 		advance_pilot()
 		return
+	var study: DuelDrill3D = _menu.drill
+	var active: DuelState3D = study.current if study.current else _menu.state
+	if duel != active:
+		camera.face(active)
+		duel = active
 	var stick: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	var yaw: float = -atan2(camera.back.x, camera.back.y)
-	duel.step(stick.rotated(yaw * smoothstep(43., 156., duel.tick)), _actions())
+	stick = stick.rotated(yaw * smoothstep(43., 156., duel.tick))
+	if study.current:
+		study.step(stick, _actions())
+		if study.current != duel:
+			duel = study.current
+			camera.face(duel)
+	else:
+		duel.step(stick, _actions())
 	_pose()
 
 
