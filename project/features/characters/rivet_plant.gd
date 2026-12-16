@@ -12,7 +12,7 @@ const KEEP: float = 0.73
 ## covers a larger gap between successive drawings than a profile one.
 const RUN_REACH: float = 28.5
 const WALK_REACH: float = 13.0
-const TURN_REACH: float = 32.0
+const TURN_REACH: float = 34.5
 ## Signed sole midpoint from the centre of a cell, in texels toward the facing.
 ## Order is run 1, 2, 5, 6, then walk 1, 2, 5, 6. tools/film/foot_slide.py:sole_x on
 ## alpha >= 64, left-facing cells reversed, trailing on run 2 and 6, 0 for flight.

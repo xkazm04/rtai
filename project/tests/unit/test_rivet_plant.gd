@@ -180,3 +180,14 @@ func test_swinging_the_velocity_across_a_held_cell_keeps_the_contact() -> void:
 	assert_eq(plant._follow(card, Vector2.LEFT, 20.0, dt * 8, 2.0), Vector2.LEFT)
 	card.global_position = Vector2(300, 50)
 	assert_eq(plant._follow(card, Vector2.ONE, 20.0, dt * 9, 2.0), Vector2.ONE)
+
+
+func test_heel_starts_long_and_tucks_up_as_the_front_leg_takes_weight() -> void:
+	var sheet: RivetSoleSheet = RivetSoleSheet.new()
+	for side: int in [1, -1]:
+		sheet._cell = Vector2i(0, 2 if side == 1 else 6)
+		assert_eq(sheet._tuck(20.0 * side), Vector2.ZERO)
+		var end: Vector2 = sheet._tuck(-17.0 * side)
+		assert_gt(end.x * side, 8.0)
+		assert_lt(end.y, -3.0)
+		assert_gt(end.length(), sheet._tuck(0.0).length())

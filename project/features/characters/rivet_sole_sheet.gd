@@ -81,6 +81,7 @@ func _layout(box: Rect2, shift: Vector2) -> void:
 	var fore: bool = _run and _cell.x % 4 == 0
 	var rear: bool = _run and _cell.x % 4 == 2
 	var rails: Vector4 = _rails(shift.x, box.size.x, fore, rear)
+	var tuck: Vector2 = _tuck(shift.x) if fore and _cell.y % 4 == 2 else Vector2.ZERO
 	for i: int in BAND.size():
 		for j: int in 4:
 			var left: bool = (j < 2) != (_cell.y > 4)
@@ -101,8 +102,16 @@ func _layout(box: Rect2, shift: Vector2) -> void:
 			if free_leg:
 				pull.x *= 0.0 if fore else 0.22
 				pull.y *= 0.70
+				pull += tuck * LOAD[i]
 			_corners[i * 4 + j] = box.position + box.size * at + pull
 			_uvs[i * 4 + j] = (Vector2(_cell) + at) / 8.0
+
+
+## As the weight reaches the front boot, the free heel begins to tuck
+## under the knee before the next, shorter drawing.
+func _tuck(x: float) -> Vector2:
+	var facing: float = -1.0 if _cell.y > 4 else 1.0
+	return Vector2(facing * 12.0, -6.0) * (1.0 - smoothstep(-17.0, 13.0, x * facing))
 
 
 ## Front pad and trailing toe extend 26 and 17 texels from their datum.
@@ -117,6 +126,8 @@ func _rails(x: float, width: float, fore: bool, rear: bool) -> Vector4:
 	var to_free: float = -1.0 if fore else 1.0
 	var facing: float = -1.0 if _cell.y > 4 else 1.0
 	var gap: float = lerpf(54.0, 39.0, smoothstep(-6.0, 6.0, x * facing * to_free))
+	if fore and _cell.y % 4 == 2:
+		gap = 62.0
 	var edge: float = _sole + to_free * (26.0 if fore else 17.0)
 	var mid: float = 0.5 + facing * (edge + to_free * gap * 0.5) / width
 	return Vector4(0.0, mid - gap * 0.5 / width, mid + gap * 0.5 / width, 1.0)
