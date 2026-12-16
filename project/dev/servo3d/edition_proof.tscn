@@ -5,3 +5,4 @@
 
 [node name="LastDelivery" instance=ExtResource("1")]
 treatment = ExtResource("2")
+comic = true

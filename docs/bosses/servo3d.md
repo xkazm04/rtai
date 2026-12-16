@@ -4,7 +4,7 @@ Last Delivery is an opt-in RTAI boss experiment. The existing [Servo fight](serv
 
 ## Play
 
-Run `node tools/dev/servo3d.mjs` from the repository root with the usual Godot and native prerequisites. The standalone launcher caps the window at 60 fps to match the combat and camera update rate. Alternatively open **Servo / 3D duel** on the RTAI test menu. Hover a row or use the directional controls to preview the actual rooftop. Click or confirm to start.
+Run `node tools/dev/servo3d.mjs` from the repository root with the usual Godot and native prerequisites. The standalone launcher caps the window at 60 fps to match the combat and camera update rate. Alternatively open **Servo / 3D duel** on the RTAI test menu. Hover a row or use the directional controls to preview the actual rooftop. Click or confirm to start. After the opening exchanges the control strip clears. Pause or change input devices to see it again. The action prompt includes the active binding.
 
 | Action | Keyboard and mouse | Default Xbox layout |
 | --- | --- | --- |
@@ -30,10 +30,12 @@ The help strip follows the input map. After the fight, confirm retries and pause
 
 | Choice | What is running | Where to look |
 | --- | --- | --- |
-| 01 Carbon Sunset | Sunset panorama, stepped light, worn concrete and fluttering receipts | The sun streak across the floor during the camera turn |
-| 02 Night Dispatch | Rain, wet deck shading, lamp reflections and industrial gantries | The contrast between wet highlights, charge effects and the delivery mark |
-| 09 Express Blue | Cel shading, a modelled airport apron, moving tram and motion streaks | The silhouettes of the drones against the terminal |
-| 10 Last Edition | Hatching, restrained spot colour, moving train and etched skyline | Fine lines in motion when the camera rotates |
+| 01 Carbon Sunset | Worn paint, tapered sun reflections, spinning rotor blur and layered freight lifts | The silhouette of the drone crossing the sun during the camera turn |
+| 02 Night Dispatch | Boot spray, rotor wash, lamp reflections and industrial gantries | Wet highlights recede under the active delivery mark |
+| 09 Express Blue | Enamel shading, airport apron, moving tram and rotor strokes | The tight reveal opens up for the first attack |
+| 10 Last Edition | Portrait panels, outlined meshes, halftone shadows and a moving train | Return a parcel or break the rack for lettering timed to contact |
+
+Signal Lost was retired after the first cycle. Concept numbers stay stable so the four surviving treatments still match the original pitch. Last Edition renders its opening portraits once, then releases the two small viewports before the perspective change.
 
 Carbon Sunset is the closest match to the original ink palette. Night Dispatch is a useful stress test for effects competing with gameplay cues. The concept images establish composition and atmosphere. Each live arena uses a reusable set of articulated rigid meshes, a real camera, collision marks tied to the simulation, and distant scenery with limited parallax. Small details, skyline depth and line quality differ from the still illustrations.
 
@@ -44,13 +46,15 @@ Run these from the checkout root. The movie arguments are optional. Omitting the
 ```powershell
 node tools/dev/servo3d.mjs compare compare.avi
 node tools/dev/servo3d.mjs duel duel.avi
+node tools/dev/servo3d.mjs night night.avi
+node tools/dev/servo3d.mjs express express.avi
 node tools/dev/servo3d.mjs edition edition.avi
 node tools/tests/run_unit.mjs --select=test_delivery_duel,test_delivery_timing,test_menu_fit,test_test_mode_launch,test_menu_pad_walk
 ```
 
-The comparison runs the first 900 fixed frames of each treatment in order. The complete duel follows Carbon Sunset or Last Edition to frame 2820. All runs use a 60 Hz scripted pilot with the same commands as the player. A movie capture does not measure live frame rate.
+The comparison runs the first 900 fixed frames of each treatment in order. Each full take follows one treatment to frame 2820. The `duel` argument selects Carbon Sunset. All runs use a 60 Hz scripted pilot with the same commands as the player. A movie capture does not measure live frame rate.
 
-Local review files live under `build/servo3d/`. The comparison writes fourteen images per treatment to `reel/`. The full duel writes `frame_*.png`. The two HTML galleries, PNG concept masters and encoded videos are local review outputs outside source control.
+Local review files live under `build/servo3d/`. The comparison writes fourteen images per treatment to `reel/`. Every full take writes to the same `frame_*.png` names. Copy them between runs to preserve the different treatments. The local review gallery at `build/servo3d/index.html` compares twelve matched moments, with the original takes in `cycle1/` and the complete fight stills in `cycle2/`. The HTML, concept masters, performance samples and encoded videos are local review outputs outside source control.
 
 ## Implementation and limits
 

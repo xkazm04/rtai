@@ -1,7 +1,9 @@
 extends Node3D
 ## Express Blue. Mount all scenery and the sun here to free them on a style swap.
 
+var _stage: DeliveryStage
 var _tram: Node3D
+var _yard: ShaderMaterial = ShaderMaterial.new()
 var _env: Environment
 var _speed: ColorRect = ColorRect.new()
 var _brush: ShaderMaterial = ShaderMaterial.new()
@@ -11,6 +13,7 @@ var _trails: Array[MeshInstance3D] = []
 
 
 func setup(deck: MeshInstance3D, armor: Array[ShaderMaterial], camera: Camera3D) -> void:
+	_stage = get_parent() as DeliveryStage
 	_daylight(camera)
 	_streaks()
 	_wind()
@@ -26,24 +29,70 @@ func setup(deck: MeshInstance3D, armor: Array[ShaderMaterial], camera: Camera3D)
 	pavement.position.y = -.035
 	add_child(pavement)
 	var apron: Node3D = preload("res://dev/servo3d/express/apron.glb").instantiate()
-	var enamel: ShaderMaterial = ShaderMaterial.new()
-	enamel.shader = preload("res://dev/servo3d/express/airport.gdshader")
+	_yard.shader = preload("res://dev/servo3d/express/airport.gdshader")
 	add_child(apron)
 	for section: MeshInstance3D in apron.find_children("*", "MeshInstance3D", true, false):
-		section.material_override = enamel
-		if section.name == &"Tram":
-			_tram = section
+		section.material_override = _yard
+		match section.name:
+			&"Tram":
+				_tram = section
+				_tram.scale.y = .729
+			&"Skyway":
+				section.rotation.y = .119
+				section.scale.y = .729
+			&"Gantry":
+				section.set_instance_shader_parameter(&"hoist", 1.)
+				section.rotation.y = .114
+				section.scale = Vector3(1.18, .86, 1.18)
 
 
 func update(duel: DeliveryDuel) -> void:
 	var seconds: float = duel.tick * SimClock.TICK_DT
+	_reveal(duel)
+	_contact(duel.tick >= DeliveryIntro.CUT)
 	_surge(duel)
-	_tram.rotation.y = .94 - seconds * .183
+	_tram.rotation.y = .74 - seconds * .19
 	_env.sky_rotation = Vector3(0, -seconds * .0043, 0)
 	_deck.set_shader_parameter(&"pulse", seconds)
+	_yard.set_shader_parameter(&"seconds", seconds)
 	for i: int in _hubs.size():
 		_trails[i].visible = duel.tick >= DeliveryIntro.CUT and duel.hull > 0 and duel.broken == 0
 		_trails[i].global_transform = _hubs[i].global_transform.translated_local(Vector3.UP * .319)
+
+
+# Land briefly on the box-art angle at the end of the dive. DeliveryCamera supplies
+# a fresh pose each tick. Leave its lock framing intact once the attack commits.
+func _reveal(d: DeliveryDuel) -> void:
+	if _stage.preview or d.tick <= 104 or d.tick >= 211:
+		return
+	var hold: float = smoothstep(104, 151, d.tick) * (1. - smoothstep(157, 211, d.tick))
+	hold *= smoothstep(5., 11., d.distance()) * (1. - smoothstep(11., 18., d.distance()))
+	if hold <= 0.:
+		return
+	var camera: DeliveryCamera = _stage.camera
+	var side: Vector2 = Vector2(camera.back.y, -camera.back.x)
+	var eye: Vector3 = DeliveryKit.at(
+		d.player + camera.back * 5.84 + side * 4.09, 1.42 + d.height() * .5
+	)
+	var aim: Vector3 = DeliveryKit.at(
+		d.player.lerp(d.boss, .52) + side * .07, 1.68 + d.height() * .5
+	)
+	var range_to_aim: float = camera.position.distance_to(aim)
+	var current: Vector3 = camera.position - camera.basis.z * range_to_aim
+	camera.position = camera.position.lerp(eye, hold)
+	camera.look_at(current.lerp(aim, hold))
+	camera.fov = lerpf(camera.fov, 34.05, hold)
+
+
+func _contact(active: bool) -> void:
+	if not active:
+		return
+	var toes: Vector3 = Vector3(0, -.441, .062)
+	var claws: Vector3 = Vector3(0, 0, .13)
+	_deck.set_shader_parameter(&"boot_l", _stage.worker.boot[0].to_global(toes))
+	_deck.set_shader_parameter(&"boot_r", _stage.worker.boot[1].to_global(toes))
+	_deck.set_shader_parameter(&"claw_l", _stage.hub.foot[0].to_global(claws))
+	_deck.set_shader_parameter(&"claw_r", _stage.hub.foot[1].to_global(claws))
 
 
 func _streaks() -> void:
@@ -97,24 +146,24 @@ func _daylight(camera: Camera3D) -> void:
 	_env.background_mode = Environment.BG_SKY
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.ambient_light_color = Color("bed7ff")
-	_env.ambient_light_energy = .079
+	_env.ambient_light_energy = .045
 	_env.ssr_enabled = true
-	_env.ssr_max_steps = 32
-	_env.ssr_depth_tolerance = .4
+	_env.ssr_max_steps = 24
+	_env.ssr_depth_tolerance = .37
 	_env.ssao_enabled = true
-	_env.ssao_radius = .41
-	_env.ssao_intensity = 1.74
+	_env.ssao_radius = .48
+	_env.ssao_intensity = 2.1
 	_env.ssao_light_affect = .85
 	_env.glow_enabled = true
-	_env.glow_bloom = .02
-	_env.glow_intensity = .55
-	_env.glow_strength = .81
+	_env.glow_bloom = .012
+	_env.glow_intensity = .87
+	_env.glow_strength = .93
 	camera.environment = _env
 	var key: DirectionalLight3D = DirectionalLight3D.new()
 	add_child(key)
 	key.rotation_degrees = Vector3(-41, -74, 0)
 	key.shadow_enabled = true
 	key.directional_shadow_max_distance = 74.
-	key.shadow_blur = .55
-	key.shadow_normal_bias = .66
+	key.shadow_blur = .86
+	key.shadow_normal_bias = .54
 	key.shadow_bias = .035

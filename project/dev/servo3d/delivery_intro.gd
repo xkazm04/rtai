@@ -70,16 +70,28 @@ func _package() -> void:
 		draw_circle(p, span, Color(ink, .16))
 		draw_arc(p, span, 0., TAU, 96, DeliveryHud.INK, 7., true)
 		draw_arc(p, span, 0., TAU, 96, ink, 3., true)
-		draw_arc(p, span * (1. + wait * .95), 0., TAU, 96, ink, 3., true)
+		var closing: float = span * (1. + wait * .95)
+		draw_arc(p, closing, 0., TAU, 96, DeliveryHud.INK, 6., true)
+		draw_arc(p, closing, 0., TAU, 96, ink, 3., true)
 		var t: float = 1. - wait
 		var from: Vector2 = src.lerp(p, t) + Vector2.RIGHT * 110. * sin(t * PI)
 		draw_circle(src.lerp(p, t), px * .37, Color(.04, .02, .09, .44))
+		var tangent: Vector2 = p - src + Vector2.RIGHT * 110. * PI * cos(t * PI)
+		_trails(from, tangent.normalized(), px * sin(t * PI), DeliveryHud.AMBER)
 		_piece(CRATE, from, t * TAU, Vector2.ONE * px * (1. + .57 * sin(t * PI)))
 	elif _d.caught and _d.tick < 25:
 		var t: float = float(_d.tick) / 25.
 		var to: Vector2 = p.lerp(src, t) + Vector2.LEFT * 80. * sin(t * PI)
 		draw_line(p, to, Color(DeliveryHud.SOUL, .81), 4., true)
 		_piece(CRATE, to, t * TAU, Vector2.ONE * px * 1.3)
+
+
+func _trails(point: Vector2, axis: Vector2, length_px: float, color: Color) -> void:
+	for i: int in 3:
+		var mid: Vector2 = point + axis.orthogonal() * (i - 1) * length_px * .52
+		var tip: Vector2 = mid - axis * (1.64 + i * .29) * length_px
+		draw_line(mid, tip, DeliveryHud.INK, 4., true)
+		draw_line(mid, tip, color if i else DeliveryHud.PAPER, 2., true)
 
 
 func _at(v: Vector2, height: float) -> Vector2:

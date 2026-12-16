@@ -3,6 +3,7 @@ extends CanvasLayer
 
 const MENU: String = "res://dev/servo3d/last_delivery.tscn"
 var _first: Button
+var _legend: DeliveryLegend = DeliveryLegend.new()
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_button(column, tr(&"DELIVERY__RESTART"), _retry)
 	@warning_ignore("return_value_discarded")
 	_button(column, tr(&"DELIVERY__STYLES"), _choose)
+	add_child(_legend)
 	hide()
 
 
@@ -54,6 +56,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_resume()
 	else:
 		get_tree().paused = true
+		_legend.device(InputDevice.shared().pad)
 		show()
 		_first.grab_focus()
 

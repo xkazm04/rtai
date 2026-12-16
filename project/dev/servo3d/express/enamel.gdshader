@@ -17,23 +17,32 @@ void vertex() {
 void fragment() {
 	vec3 c = COLOR.rgb;
 	vec2 p = local.xy + local.z * vec2(.37,.73);
-	float n = freckles(floor(p*101.))*.65 + freckles(floor(p*43.))*.35;
-	float wear = smoothstep(.87,.916,n)*.65 * (1.-smoothstep(.012,.036,fwidth(p.y)));
+	float n = freckles(floor(p*83.))*.65 + freckles(floor(p*37.))*.35;
+	float wear = smoothstep(.87,.916,n)*.32 * (1.-smoothstep(.005,.023,length(fwidth(p))));
 	float edge = 1.-max(dot(NORMAL,VIEW),0.);
-	float rim = smoothstep(.58,.65,edge) - smoothstep(.8,.96,edge);
 	float light = step(.93,c.g);
-	vec3 base = mix(c,vec3(.051,.04,.063),wear) * (1.-.84*smoothstep(.86,.95,edge));
+	vec3 sky_n = (INV_VIEW_MATRIX * vec4(NORMAL,0.)).xyz;
+	float up = smoothstep(-.36,.63,sky_n.y);
+	float sky_rim = smoothstep(.37,.86,edge) * (.28+.72*up);
+	float trim = smoothstep(.52,.63,edge)*(1.-smoothstep(.79,.94,edge));
+	vec3 base = mix(c,vec3(.051,.04,.063),wear) * (1.-.78*smoothstep(.86,.95,edge));
+	float yellow = smoothstep(.17,.39,c.g-c.b)*(1.-smoothstep(.54,.65,c.g));
+	vec3 sky = mix(vec3(.242,.263,.408),vec3(.42,.526,.65),up);
+	vec3 warm = vec3(.092,.044,.003) * yellow;
 	ALBEDO = base;
-	EMISSION = base*vec3(.312,.39,.61)+vec3(.006,.008,.024) + rim*vec3(.096,.152,.224);
-	EMISSION += light*c*3.1 + flash*vec3(1.,.75,.41)+powered*vec3(.04,.91,.85)*(.14+edge);
+	EMISSION = base*sky+vec3(.002,.003,.008)+warm;
+	EMISSION += sky_rim*vec3(.06,.142,.25) + trim*vec3(.047,.063,.071);
+	vec3 lamp = mix(c,c*vec3(1.13,.77,.39),step(.88,c.r));
+	EMISSION += light*lamp*4.9 + flash*vec3(.74,.492,.244)+powered*vec3(.018,.85,.77)*(.068+edge);
 }
 
 void light() {
 	float nl = dot(NORMAL,LIGHT);
-	float fill = smoothstep(-.4,-.33,nl);
-	float key = smoothstep(.02,.07,nl);
-	float edge = smoothstep(.49,.54,nl);
-	float glint = smoothstep(.82,.83,dot(reflect(-LIGHT,NORMAL),VIEW));
-	vec3 highlight = vec3(.53,.474,.424)*glint;
-	DIFFUSE_LIGHT += (highlight+(fill*.18+key*.484+edge*.31)*vec3(1.,.96,.79))*ATTENUATION;
+	float fill = smoothstep(-.46,-.21,nl);
+	float key = smoothstep(.013,.094,nl);
+	float edge = smoothstep(.49,.57,nl);
+	float shine = dot(reflect(-LIGHT,NORMAL),VIEW);
+	float glint = smoothstep(.82,.93,shine);
+	DIFFUSE_LIGHT += (fill*.21+key*.484+edge*.21)*vec3(1.,.945,.768)*ATTENUATION;
+	SPECULAR_LIGHT += vec3(.21,.171,.143)*glint*ATTENUATION;
 }

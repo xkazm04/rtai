@@ -9,6 +9,7 @@ var _shader: ShaderMaterial = ShaderMaterial.new()
 var _lines: ImmediateMesh = ImmediateMesh.new()
 var _streak: StandardMaterial3D = StandardMaterial3D.new()
 var _drawing: bool = false
+var _eye: Vector3
 var _facing: Vector3 = Vector3.BACK
 var _sparks: Array[Spark] = []
 
@@ -59,12 +60,11 @@ func animate(d: DeliveryDuel, worker: DeliveryWorker, hub: DeliveryHub) -> void:
 	if d.parry:
 		_arc(chest, .86, 0, TAU, GHOST)
 	if d.swing:
-		var hand: int = 0 if d.combo == 2 else 1
-		var point: Vector3 = worker.glove[hand].to_global(Vector3.DOWN * .49)
-		var heading: float = worker.rotation.y
+		var hand: MeshInstance3D = worker.glove[0 if d.combo == 2 else 1]
+		var point: Vector3 = hand.to_global(Vector3.DOWN * .49)
 		var t: float = 1. - d.swing / (30. if d.combo == 3 else 20.)
 		if t > .12 and t < .66:
-			_arc(chest, 1.55, heading - 1.42 + t * 2., 1.64, GHOST)
+			_arc(chest, 1.55, worker.rotation.y - 1.42 + t * 2., 1.64, GHOST)
 			_bolt(point, point + Vector3.UP * .15, d.tick)
 	_events(d, chest, hub)
 	_particles()
@@ -76,6 +76,7 @@ func _begin_frame(d: DeliveryDuel) -> void:
 	var lens: Camera3D = get_viewport().get_camera_3d()
 	if lens:
 		_facing = lens.global_basis.z
+		_eye = lens.global_position
 	_lines.clear_surfaces()
 	_drawing = false
 	var wave: bool = d.move.id == &"pulse" and d.left <= 0
@@ -87,11 +88,9 @@ func _begin_frame(d: DeliveryDuel) -> void:
 		return
 	var kind: int = 2 if wave else (1 if d.move.id == &"rush" else 0)
 	var pos: Vector2 = d.boss if d.move.id == &"pulse" else d.target
-	if rush:
-		pos = d.destination()
 	var radius: float = 3.6 if d.move.id == &"pulse" else d.move.reach
 	_shader.set_shader_parameter(&"start", d.boss)
-	_shader.set_shader_parameter(&"target", pos)
+	_shader.set_shader_parameter(&"target", d.destination() if rush else pos)
 	_shader.set_shader_parameter(&"attack", kind)
 	_shader.set_shader_parameter(&"fill_amount", 1. - float(d.left) / d.duration)
 	_shader.set_shader_parameter(&"reach", radius)
@@ -139,9 +138,23 @@ func _particles() -> void:
 		sp.pos += sp.dir
 		sp.dir.y -= .012
 		sp.life -= 1
-		_beam(sp.pos, sp.pos - sp.dir * 1.72, .0016 * sp.life, sp.color)
+		var depth: float = (_eye - sp.pos).dot(_facing)
+		var width: float = .0016 * sp.life * smoothstep(.86, 3.8, depth)
+		if width > .001:
+			_shard(sp, width)
 		if sp.life == 0 or sp.pos.y < .01:
 			_sparks.remove_at(i)
+
+
+func _shard(sp: Spark, width: float) -> void:
+	_begin_lines()
+	var w: Vector3 = sp.dir.cross(_facing).normalized() * width
+	var shoulder: Vector3 = sp.pos - sp.dir * .32
+	_lines.surface_set_color(sp.color)
+	for point: Vector3 in [sp.pos, shoulder - w, shoulder + w, shoulder - w, shoulder + w]:
+		_lines.surface_add_vertex(point)
+	_lines.surface_set_color(Color(sp.color, .14))
+	_lines.surface_add_vertex(sp.pos - sp.dir * 2.45)
 
 
 func _bolt(a: Vector3, b: Vector3, tick: int) -> void:
@@ -165,10 +178,14 @@ func _arc(origin: Vector3, r: float, yaw: float, span: float, color: Color) -> v
 		last = p
 
 
-func _beam(a: Vector3, b: Vector3, r: float, color: Color) -> void:
+func _begin_lines() -> void:
 	if not _drawing:
 		_lines.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _streak)
 		_drawing = true
+
+
+func _beam(a: Vector3, b: Vector3, r: float, color: Color) -> void:
+	_begin_lines()
 	var w: Vector3 = (b - a).cross(_facing).normalized() * r
 	_lines.surface_set_color(color)
 	for point: Vector3 in [a - w, b + w, a + w, a - w, b - w, b + w]:

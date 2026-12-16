@@ -5,6 +5,8 @@ uniform float lift;
 uniform vec2 rear;
 uniform vec2 front;
 varying vec2 world;
+varying vec3 shade;
+varying vec3 day;
 
 float hash(vec2 p) {
 	vec3 v = fract(vec3(p.xyx)*.1031);
@@ -26,6 +28,18 @@ float contact(vec2 p,vec2 origin,float r) {
 	return 1.-smoothstep(.31,1.21,dot(offset,offset));
 }
 
+// The same parcel stamp appears in the dock boards and on the freight doors.
+float crest(vec2 p) {
+	p.x = abs(p.x);
+	float box = max(abs(p.y) + .55 * p.x - 1.29, p.x - 1.19);
+	float packed = max(strike(box,.08), strike(p.y + .018 - .55*p.x,.072)*step(p.x,1.19));
+	float join = strike(p.x,.075)*step(0.,p.y)*step(p.y,1.29);
+	float y = p.y+.12*(p.x-1.42);
+	float side = step(1.43,p.x)*step(p.x,3.55-y*.76);
+	float fins = strike(y,.133) + strike(abs(y)-.45,.126);
+	return max(max(packed,join),side*fins);
+}
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX,1.)).xz;
 }
@@ -34,29 +48,47 @@ void fragment() {
 	vec2 p = world;
 	float radial = length(p);
 	float angle = atan(p.y,p.x);
-	// The planks carry tool marks in their own direction, fading at grazing angles.
 	vec2 cell = vec2(1.05,3.8);
 	vec2 slot = p / cell;
 	slot.y += floor(slot.x)*.381;
 	vec2 edge = abs(fract(slot)-.5)*cell;
 	float plate = hash(floor(slot));
-	float scratch = grain(p*vec2(38.,2.8));
-	float wear = grain(p*vec2(14.,6.9));
-	float shallow = smoothstep(.008,.061,fwidth(p.x));
-	float trough = mix(.113,.78,scratch);
-	float cuts = mix(trough,.46,shallow)+.13*(plate-.51)+.21*(wear-.5);
-	float seam = max(strike(.525-edge.x,.009),strike(1.9-edge.y,.011));
-	float stud = strike(length(edge-vec2(.445,1.803))-.027,.013);
+	float scratch = grain(p*vec2(34.,1.4));
+	float wear = grain(p*vec2(11.,5.9));
+	float shallow = smoothstep(.007,.041,fwidth(p.x));
+	vec3 plank = mix(vec3(.9131, .58408, .29614), vec3(1., .83077, .54572), .39*plate+.36*wear+.25*scratch);
+	float cut = (1.-shallow)*smoothstep(.75,.82,scratch);
+	plank = mix(plank, vec3(.30947, .09306, .14126), cut*.37);
+	float seam = max(strike(.525-edge.x,.006),strike(1.9-edge.y,.008));
+	float pin = length(edge-vec2(.445,1.803));
+	float stud = strike(pin-.026,.009);
+	float rim = strike(pin-.051,.011);
+	plank = mix(plank, vec3(1., .9131, .7011), rim);
+	plank = mix(plank, vec3(.13287, .04231, .08866), max(seam,.85*stud));
+	float logo = crest(p) * (.44 + .49*wear);
+	plank = mix(plank, vec3(.45641, .12477, .09531), logo*.42);
+	float outer = smoothstep(11.7,12.,radial);
+	plank = mix(plank, vec3(.0648, .17144, .25415), .74*outer);
+	float lip = max(strike(radial-12.31,.069),strike(radial-16.97,.086));
+	float stripe = smoothstep(.057,.12,fract(angle*59./PI+.62*radial));
+	float bars = strike(radial-12.68,.22)*stripe;
+	float rail = max(strike(radial-14.41,.054),strike(radial-14.63,.023));
+	plank = mix(plank, vec3(.03955, .03434, .0865), .71*max(lip,rail));
+	plank = mix(plank, vec3(1., .80695, .50888), .8*bars);
 	float run = max(strike(radial-11.68,.084),strike(radial-11.23,.019));
 	float band = strike(radial-11.91,.121)*step(.15,fract(angle*42./PI));
 	float track = max(strike(radial-5.06,.027),strike(radial-5.16,.024));
-	float metal = max(max(run,band),max(seam,stud));
-	metal=max(metal,track*.85);
-	float contact_shade = max(contact(p,worker,.52+lift*.11)/(1.+lift*2.7),max(contact(p,rear,.67),contact(p,front,.67)));
-	float shade = 1.-max(.989*contact_shade,.972*metal);
-	ALBEDO = vec3(cuts*shade);
-	EMISSION = vec3(.068*cuts*shade);
+	plank = mix(plank, vec3(.11954, .03689, .07036), .58*track);
+	plank = mix(plank, vec3(.03071, .03071, .07227), max(run,band));
+	float rivet = contact(p,worker,.52+lift*.11)/(1.+lift*2.7);
+	float contact_shade = max(rivet,max(contact(p,rear,.67),contact(p,front,.67)));
+	vec2 dots = fract(mat2(vec2(.8,.6),vec2(-.6,.8))*FRAGCOORD.xy/5.)-.5;
+	float dot_ink = 1.-smoothstep(.19,.34,length(dots));
+	shade = mix(vec3(.09306, .0865, .1912), vec3(.02519, .0185, .07227), dot_ink*.64);
+	shade = mix(shade, vec3(.0075, .00802, .02624), contact_shade);
+	day = mix(plank, shade, contact_shade);
+	ALBEDO = vec3(1.);
 }
 void light() {
-	DIFFUSE_LIGHT += vec3(.83*ATTENUATION);
+	DIFFUSE_LIGHT += mix(shade, day, ATTENUATION);
 }

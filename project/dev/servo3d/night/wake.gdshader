@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_add;
 #include "res://dev/servo3d/night/noise.gdshaderinc"
 uniform float time_s;
+instance uniform float age = -1.;
 varying vec4 tint;
 
 void vertex() {
@@ -11,9 +12,18 @@ void vertex() {
 	vec3 right = INV_VIEW_MATRIX[0].xyz;
 	vec3 center = MODEL_MATRIX[3].xyz;
 	vec3 up = vec3(0.,1.,0.);
-	if (id < .5) {
+	if (age >= 0.) {
+		float launch = hash(vec2(id,.6));
+		float speed = hash(vec2(id,3.8));
+		float a = hash(vec2(id,7.4))*TAU;
+		float t = clamp((age-.17*launch)*(1.43-.22*speed),0.,1.);
+		float r = .11 + t*(.16+.42*speed);
+		float y = t*(1.-t)*(.26+.52*launch);
+		VERTEX = vec3(r*sin(a),.018+y,r*cos(a)) + right*VERTEX.x*.014 + up*VERTEX.y*.024;
+		tint = vec4(.66,.80,1.,smoothstep(.0,.13,t)*(1.-t)*(.33+.44*speed));
+	} else if (id < .5) {
 		VERTEX = (VERTEX.y+.5)*up*max(center.y,.09) + right*VERTEX.x*3.1 - center.y*up;
-		tint = vec4(.53,.72,1.,-.28);
+		tint = vec4(.61,.74,1.,-.36);
 	} else {
 		float offset = hash(vec2(id,.6));
 		float offset2 = hash(vec2(id,3.8));
@@ -22,10 +32,10 @@ void vertex() {
 		vec3 path = vec3(sin(a),0.,cos(a));
 		float speed = hash(vec2(id,7.4));
 		float travel = phase*(.55+speed*.93);
-		float rise = (1.-phase)*phase*(.33+.36*speed);
+		float rise = (1.-phase)*phase*(.42+.59*speed);
 		vec3 drift = path*(.08+travel)+up*(rise-center.y+.018);
 		VERTEX = drift+right*VERTEX.x*.027+up*VERTEX.y*.046;
-		tint = vec4(.61,.75,1.,(.29+.29*speed)*(1.-phase));
+		tint = vec4(.61,.75,1.,(.32+.39*speed)*(1.-phase));
 	}
 }
 void fragment() {

@@ -2,6 +2,7 @@ class_name DeliveryStage
 extends Node3D
 ## Single live simulation shared by all art studies. Only the stage and surface treatments change.
 @export var treatment: GDScript
+@export var comic: bool = false
 var duel: DeliveryDuel = DeliveryDuel.new()
 var camera: DeliveryCamera = DeliveryCamera.new()
 var kit: DeliveryKit = DeliveryKit.new()
@@ -39,6 +40,7 @@ func _ready() -> void:
 	layer.layer = 10
 	add_child(layer)
 	layer.add_child(intro)
+	hud.comic = comic
 	layer.add_child(hud)
 	layer.visible = not preview
 	worker.setup(kit)

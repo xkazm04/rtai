@@ -1140,3 +1140,18 @@ msgstr "[guard]   COUNTER NOW"
 
 msgid "DELIVERY__CATCH"
 msgstr "RETURN TO SENDER    /    +32"
+
+msgid "DELIVERY__CRASH"
+msgstr "KRAASH!"
+
+msgid "DELIVERY__CLACK"
+msgstr "K-CHK!"
+
+msgid "DELIVERY__CRACK"
+msgstr "KRAK!"
+
+msgid "DELIVERY__BOOM"
+msgstr "THOOM!"
+
+msgid "DELIVERY__CLANG"
+msgstr "KLANG!"

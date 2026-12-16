@@ -4,11 +4,12 @@ import { resolve } from 'node:path';
 import { runGodot } from '../lib/godot.mjs';
 
 const scenes = new Map([
-  ['play', 'last_delivery'], ['duel', 'proof'], ['edition', 'edition_proof'], ['compare', 'comparison'],
+  ['play', 'last_delivery'], ['duel', 'proof'], ['night', 'night_proof'],
+  ['express', 'express_proof'], ['edition', 'edition_proof'], ['compare', 'comparison'],
 ]);
 const [mode = 'play', output, ...rest] = process.argv.slice(2);
 if (!scenes.has(mode) || (output && (mode === 'play' || !/^[\w-]+\.avi$/i.test(output))) || rest.length) {
-  console.error('Usage: node tools/dev/servo3d.mjs [play | duel [take.avi] | edition [take.avi] | compare [take.avi]]');
+  console.error('Usage: node tools/dev/servo3d.mjs [play | duel [take.avi] | night [take.avi] | express [take.avi] | edition [take.avi] | compare [take.avi]]');
   process.exit(2);
 }
 // Present one frame per simulation step. The rigs and the camera both update at 60 Hz.

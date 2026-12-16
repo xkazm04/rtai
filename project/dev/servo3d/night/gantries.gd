@@ -3,7 +3,8 @@ extends RefCounted
 ## Assemble the far sorting viaduct, cargo and floodlight trusses in a single draw.
 const METAL: Color = Color(.075, .083, .11, .0)
 const PAINT: Color = Color(.56, .23, .036, .0)
-const BULB: Color = Color(1., .34, .058, 1.)
+const BULB: Color = Color(1., .34, .058, .83)
+const LENS: Color = Color(1., .32, .054, 1.)
 const MARK: Color = Color(1., .012, .003, .98)
 
 var _frames: Array[Transform3D] = []
@@ -76,7 +77,10 @@ func _viaduct(i: int) -> void:
 	for y: float in [3.87, 4.77]:
 		_box(Vector3(0, y, 1.23), Vector3(5.1, .12, .19))
 	if i % 2 == 0:
-		_box(Vector3(0, 4.35, 1.354), Vector3(1.08, .077, .034), BULB)
+		_box(Vector3(0, 4.35, 1.354), Vector3(.89, .087, .034), BULB)
+		for s: float in [-1., 1.]:
+			_box(Vector3(s * .64, 4.35, 1.354), Vector3(.15, .087, .034), BULB)
+			_box(Vector3(s * 1.79, 3.98, .97), Vector3(.15, .26, .59), PAINT)
 		_box(Vector3(0, .81, .56), Vector3(.84, 6.1, .8))
 		_box(Vector3(0, 3.19, .56), Vector3(3.47, .69, 1.14))
 		for s: float in [-1., 1.]:
@@ -106,7 +110,13 @@ func _truss() -> void:
 	for x: int in 6:
 		for y: int in 3:
 			var p: Vector3 = crown + pitch * Vector3((x - 2.5) * .54, (y - 1) * .59, .23)
-			_box(p, Vector3(.422, .45, .137), BULB, pitch)
+			_box(p, Vector3(.474, .497, .14), METAL, pitch)
+			_box(p + pitch.z * .081, Vector3(.393, .408, .045), LENS, pitch)
+	for s: float in [-1., 1.]:
+		_box(crown + pitch.y * s * .89, Vector3(3.48, .06, .65), METAL, pitch)
+		_box(crown + pitch.x * s * 1.64, Vector3(.07, 1.85, .57), METAL, pitch)
+		_box(Vector3(s * .86, 7.85, -.35), Vector3(.126, .54, .91))
+	_box(Vector3(0, 7.68, -.34), Vector3(2.16, .11, 1.08))
 
 
 func _crate(p: Vector3) -> void:
