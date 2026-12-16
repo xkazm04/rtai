@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-// The press in face metres. One stroke every 120 to 140 ticks. All moving parts,
+// The press in face metres. One stroke about every 120 ticks. All moving parts,
 // the broken reflection and the stroke of light share the same shaft.
 uniform float cycle = 0.0;
 uniform float snag = 3.0;
@@ -111,28 +111,33 @@ vec4 misfeed(vec2 p, vec4 base) {
 	// The front corner catches the sill. The crease flattens under its
 	// own weight before the page finally slips behind the parapet.
 	float catch_sill = smoothstep(0.44, 0.79, snag) * (1.0 - smoothstep(1.13, 1.36, snag));
-	vec2 at = vec2(16.32 - 0.30 * buckle - t * 1.5 - slide, 3.39 - 1.08 * buckle + t * 1.38 - 0.52 * catch_sill);
-	float twist = 0.40 * buckle + t * 3.32 - 0.23 * slide;
+	vec2 at = vec2(16.32 - 0.30 * buckle - t * 1.5 - slide, 3.39 - 1.08 * buckle + t * 1.38 - 0.59 * catch_sill);
+	float lip = smoothstep(0.60, 0.87, snag) * (1.0 - smoothstep(0.87, 1.14, snag));
+	float twist = 0.40 * buckle + t * 3.32 - 0.23 * slide + 0.19 * lip;
 	mat2 mat = mat2(vec2(cos(twist), sin(twist)), vec2(-sin(twist), cos(twist)));
 	float turn = 0.48 * lift * sin(t * TAU) * sin(t * TAU);
 	float height = (1.0 - turn) * (1.0 - 0.44 * slide);
 	float fade = smoothstep(0.0, 0.065, snag) * (1.0 - smoothstep(1.05, 1.35, snag));
-	vec2 shade = mat * (p - at - vec2(-0.49, 0.57) * (buckle + lift + 0.14));
+	vec2 shade = mat * (p - at - vec2(-0.49, 0.57) * (buckle + lift + 0.14 + 0.48 * lip));
 	if (abs(shade.x) < 1.31 && abs(shade.y) < 0.89 * height) {
 		base = mix(base, vec4(INK, 1.0), fade * 0.86);
 	}
 	vec2 q = mat * (p - at);
 	q.y += buckle * (0.25 - abs(q.x) * 0.41);
-	q.y /= height;
+	// Far edge springs off the damp sill and curls over itself.
+	float crease = smoothstep(-0.02, 0.96, -q.x) * lip;
+	q.y -= crease * 0.54;
+	q.y /= height * (1.0 - crease * 0.25);
 	float edge = max(abs(q.x) - 1.18, abs(q.y) - 0.77);
-	if (edge > 0.078) return base;
+	if (edge > 0.092) return base;
 	vec3 ink = edge > 0.0 ? INK : PAPER;
 	if (q.x > -0.91 && q.x < 0.84 && abs(q.y + 0.45) < 0.084) ink = INK;
 	if (q.x < -0.29 && q.x > -0.93 && abs(q.y - 0.14) < 0.23) ink = IRON;
 	if (q.x + q.y > 1.34 && edge < 0.0) ink = BRASS;
+	if (edge < 0.0 && crease > 0.1) ink = mix(ink, BRASS, crease * 0.42);
 	// Ink runs uphill from the low corner while the sheet lies across
 	// the wet gutter. On a dry street the page keeps its white face.
-	float soaking = smoothstep(0.70, 1.19, snag);
+	float soaking = smoothstep(0.79, 1.22, snag);
 	float grain = grit(floor(q * 24.0));
 	float level = (q.y + q.x * 0.4) * 0.28 + 0.47 - grain * 0.14;
 	float damp = smoothstep(level, level + 0.21, soaking) * wet;
