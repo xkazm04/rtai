@@ -58,7 +58,23 @@ export function choose(files) {
     if (!a || !b) throw Error('Need two complete eight-second paths for ' + kind);
     result.push(a, b);
   }
-  return result;
+  return splitEncounters(result);
+}
+
+// Each pair is one role. Keep both samples, but avoid showing two views of
+// the same fight in a single review. Four roles give just 16 assignments.
+export function splitEncounters(pairs) {
+  assert.equal(pairs.length, 2 * KINDS.length);
+  const overlap = (a, b) => a.tracks.seed === b.tracks.seed && Math.abs(a.t0 - b.t0) < ticks;
+  for (let mask = 0; mask < 2 ** KINDS.length; mask++) {
+    const order = pairs.slice();
+    for (let i = 0; i < order.length; i += 2) {
+      if (mask & (1 << (i / 2))) [order[i], order[i + 1]] = [order[i + 1], order[i]];
+    }
+    if (order.every((row, i) => !order.some((other, j) =>
+      i < j && i % 2 === j % 2 && overlap(row, other)))) return order;
+  }
+  throw Error('Add recordings to separate overlapping encounters in the blind review');
 }
 
 export function pathClip({ tracks, foe, t0 }) {

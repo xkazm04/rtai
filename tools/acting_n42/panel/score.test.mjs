@@ -51,3 +51,22 @@ test('reject incomplete, replayed or foreign submissions', () => {
   a.replies[0] = sessions[1].replies[0];
   assert.throws(() => score(key, [a]), /Mixed/);
 });
+
+test('native and reduced confusion cannot conceal each other', () => {
+  const { key, sessions } = fixtures(40);
+  for (const [i, response] of sessions.entries()) {
+    if (i < 20) response.replies[0].scale = 80;
+    if (i < 6) response.replies[0].answer = KINDS[1];
+    if (i < 2) response.replies[1].scale = 50;
+  }
+  const { rows } = score(key, sessions);
+  assert.equal(rows[0].percent, 85);
+  assert.equal(rows[0].target, 'met');
+  assert.equal(rows[0].byScale.native.percent, 100);
+  assert.equal(rows[0].byScale.native.confusion.contractor, 0);
+  assert.equal(rows[0].byScale.reduced.percent, 70);
+  assert.equal(rows[0].byScale.reduced.target, 'missed');
+  assert.equal(rows[0].byScale.reduced.confusion.contractor, 6);
+  assert.equal(rows[1].byScale.reduced.target, 'pending');
+  assert.equal(rows[2].byScale.reduced.percent, null);
+});

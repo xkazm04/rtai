@@ -7,6 +7,24 @@ export const MODES = ['path', 'shape', 'scene'];
 const ANSWERS = [...KINDS, 'unsure'];
 const load = path => JSON.parse(readFileSync(path, 'utf8'));
 
+function counts() {
+  return {
+    responses: 0, correct: 0, percent: null, target: 'pending',
+    confusion: Object.fromEntries(ANSWERS.map(name => [name, 0])),
+  };
+}
+
+function tally(row, correct, guess) {
+  row.responses++;
+  row.confusion[guess]++;
+  if (guess === correct) row.correct++;
+}
+
+function summarize(row) {
+  if (row.responses) row.percent = Math.round(1000 * row.correct / row.responses) / 10;
+  if (row.responses >= 20) row.target = row.correct * 5 >= row.responses * 4 ? 'met' : 'missed';
+}
+
 export function score(key, sessions) {
   if (key.schema !== 'rtai.cast-key/1') throw Error('Wrong answer key');
   const seen = new Set();
@@ -14,9 +32,9 @@ export function score(key, sessions) {
   for (const kind of KINDS) {
     for (const mode of MODES) {
       groups.set(kind + '/' + mode, {
-        kind, mode, responses: 0, correct: 0, percent: null, target: 'pending',
+        kind, mode, ...counts(),
         display: { native: 0, reduced: 0 },
-        confusion: Object.fromEntries(ANSWERS.map(name => [name, 0])),
+        byScale: { native: counts(), reduced: counts() },
       });
     }
   }
@@ -39,15 +57,16 @@ export function score(key, sessions) {
       const group = groups.get(claim);
       if (!group || assigned.has(claim)) throw Error('Repeated or unknown role');
       assigned.add(claim);
-      group.responses++;
-      group.display[scale === 100 ? 'native' : 'reduced']++;
-      group.confusion[answer]++;
-      if (answer === row.kind) group.correct++;
+      const size = scale === 100 ? 'native' : 'reduced';
+      group.display[size]++;
+      tally(group, row.kind, answer);
+      tally(group.byScale[size], row.kind, answer);
     }
   }
   for (const row of groups.values()) {
-    if (row.responses) row.percent = Math.round(1000 * row.correct / row.responses) / 10;
-    if (row.responses >= 20) row.target = row.correct * 5 >= row.responses * 4 ? 'met' : 'missed';
+    summarize(row);
+    summarize(row.byScale.native);
+    summarize(row.byScale.reduced);
   }
   return {
     panel: key.panel, sessions: seen.size,

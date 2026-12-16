@@ -16,7 +16,8 @@ A random session code detects duplicate files but cannot identify repeat visitor
 - The path is eight seconds of ordinary gauntlet movement. The existing dot renderer
   shows one second of trail and nearby partners. Paths are sampled every six ticks,
   played at 10 fps and projected at 32 px/m. The player and subject stay in view.
-  The builder verifies the roster of each wave against its result and excludes boss waves.
+  The builder verifies each wave's roster against its result and excludes boss waves.
+  It puts overlapping windows in different sets so no one sees the same moment twice.
 - The silhouette is a reconstruction from post-draw pose, actual sheet cell, mirror,
   region, scale and actor movement. It uses alpha ≥128 at pixel centers. No outlines
   from shaders, shadows, props or effects are added. It stays at play scale.
@@ -49,7 +50,7 @@ $tracks = (Get-ChildItem build/paths/runs/*.tracks.json | Sort-Object Name).Full
 node tools/acting_n42/panel/assemble.mjs $studio build/panel $tracks
 ```
 
-If the roster no longer yields two complete paths per role, add recordings and
+If two complete paths per role cannot be split into disjoint sets, add recordings and
 rebuild the entire panel. Distinct trajectories are chosen before the answers arrive.
 Never combine responses from different panels.
 
@@ -62,6 +63,9 @@ node tools/acting_n42/panel/score.mjs build/panel/private/key.json $answers
 
 Check for at least 20 independent people per kind and format. Keep each format
 separate. Sixteen of 20 is 80%. Unsure counts against the identification rate.
-Report the full confusion counts by kind and format. Do not count automated probes,
-pilot judgments or repeated sessions as independent human responses. A numeric
-result never changes the enemy register or its waivers.
+Report the full confusion counts by kind and format. Each byScale row separates
+native from reduced playback at the moment of the response. A short browser window
+can reduce a clip even on a desktop. The pooled rate can obscure missed roles on
+smaller displays. Keep the two rates and their sample counts visible.
+Do not count automated probes, pilot judgments or repeated sessions as independent
+human responses. A numeric result never changes the enemy register or its waivers.

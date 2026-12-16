@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { regular } from './paths.mjs';
+import { regular, splitEncounters } from './paths.mjs';
 
 function set() {
   const role = 'patrol_cop';
@@ -25,4 +25,26 @@ test('reject a mixed trajectory and result, including unexpected adds', () => {
   result.seed--;
   result.waves[2].enemies.contractor = 1;
   assert.throws(() => regular(tracks, result), /roster/);
+});
+
+function sample(seed, t0 = 0) {
+  return { tracks: { seed }, t0 };
+}
+
+test('distribute overlapping encounters without changing the paired samples', () => {
+  const eight = [sample(1), sample(2), sample(1, 479), sample(3),
+    sample(4), sample(5), sample(6), sample(7)];
+  const order = splitEncounters(eight);
+  assert.notEqual(order.indexOf(eight[0]) % 2, order.indexOf(eight[2]) % 2);
+  for (let i = 0; i < order.length; i += 2) {
+    assert.deepEqual(new Set(order.slice(i, i + 2)), new Set(eight.slice(i, i + 2)));
+  }
+  eight[2].t0 = 480;
+  assert.deepEqual(splitEncounters(eight), eight);
+});
+
+test('three actors from one encounter need more recordings for two decks', () => {
+  const eight = [sample(1), sample(2), sample(1, 120), sample(3),
+    sample(1, 240), sample(5), sample(6), sample(7)];
+  assert.throws(() => splitEncounters(eight), /overlapping/);
 });
