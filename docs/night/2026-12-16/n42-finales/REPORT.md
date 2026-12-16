@@ -1,5 +1,7 @@
 # Night 42 · Keep the last living frame
 
+> This report describes the pre-promotion tests. [Night 42 now ships by default](../N42_INTEGRATION.md). Use `--n42=off` to compare with the earlier profile.
+
 **Final reactions · D · experimental.** Compare `--finales-n42=on` with the promoted default. This is a presentation switch. The source of a hit, the event clock, the actor state, the reward and the drop stay with the existing game. Keep recognition open for human review.
 
 ## Start with the street

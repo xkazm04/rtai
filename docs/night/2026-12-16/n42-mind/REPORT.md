@@ -1,5 +1,7 @@
 # n42-mind · When the post stops working
 
+> This report describes the pre-promotion tests. [Night 42 now ships by default](../N42_INTEGRATION.md). Use `--n42=off` to compare with the earlier profile.
+
 Keep `--mind-n42=on` available for play review. It defaults off. The final candidate is
 ddb1ff121 against promoted main 61cede7fc with no umbrella switch. Registry key
 `mind_n42` is part of the recorded simulation flags. The historical 30 and three

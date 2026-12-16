@@ -1,5 +1,7 @@
 # Night 42 · Footwork in traffic
 
+> This report describes the pre-promotion tests. [Night 42 now ships by default](../N42_INTEGRATION.md). Use `--n42=off` to compare with the earlier profile.
+
 The contractor now stays upright through the turn that put his head below his feet. Across three ordinary street runs, 252 inverted on-screen samples fell to zero. At both staged pitches, each of the 12 moving kinds cleared the travel targets and at least halved its biggest turn jump. The largest remaining jump is still conspicuous on the lobber.
 
 Keep `--contact-n42=on` as a review switch. It defaults off. Main was 61cede7fce97f483ead1512ae92fd6416ff25112, and the final A build was 6054def73. The only shared runtime change from B is the regular-wave test d94ace60e. A reads actual travel after collisions. It does not change order selection, motor speed, facing, health, cooldowns or the simulation tick.

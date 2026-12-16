@@ -1,18 +1,18 @@
 # Night 42 · Read the street
 
-**Ready to review. Hold promotion.** The candidate is local to `int-n42`. The promoted reference is 61cede7fce97f483ead1512ae92fd6416ff25112. The gameplay and camera tests below use the switches explicitly. All four default to off. Keep the recognition waivers open. The crowded retest still adds consecutive frames above 25 ms.
+**Promoted to the default profile on 16 December 2026.** The owner approved all four changes after the integration pass. The measurements below compare candidate 624cebd0e with Night 41 at 61cede7fce97f483ead1512ae92fd6416ff25112. The timing regressions in crowded and reduced-effects views and the human recognition waivers remain open.
 
 ## Watch and play
 
 Start at **build/n42-review/index.html** in the primary checkout. Keep build/n42-masters next to it. Nothing needs a web server. The first 37.3 seconds are a 60 fps reel with early matched comparisons and staged sections marked on screen. Full street and Before use complete rain 11 runs from the beginning with a responsive average pilot. Both start at 32 px/m. Pauses for impact belong to the game. The two runs can diverge after decisions change. The full candidate film was recorded again on a7c83bf51. Its 4,175 encoded frames were byte-identical to the earlier candidate take. The 4,174 trace frames matched across 51,782 actor samples. All 38 eligible handoffs in the repeat retained the previous drawing. This repeats a known case and adds no events to the coverage totals.
 
-Choose Play in the review to generate a launch command. In the integration checkout, play with all four changes using
+Choose Play in the review to generate a launch command. From the repository root, play the promoted build using
 
 ```powershell
-node tools/dev/run.mjs gauntlet --windowed --timeout=1800 -- --seed=11 --waves=3 --sky-n39=rain --contact-n42=on --mind-n42=on --acting-n42=on --finales-n42=on
+node tools/dev/run.mjs gauntlet --windowed --timeout=1800 -- --seed=11 --waves=3 --sky-n39=rain
 ```
 
-Add `--bot=average` to watch. Use `--view=tilt` for 55°, `--view=tilt70` for 70° and `--view=top` for overhead. Use `--new-foes=off` for the established cast alone. Omit the four experiment switches for the existing behavior on this branch. Use the reference commit for a historical comparison. Only the decision experiment records a new simulation flag. Shared fixes to object lifetimes still apply on this branch with all four switches off.
+Add `--bot=average` to watch. Use `--view=tilt` for 55°, `--view=tilt70` for 70° and `--view=top` for overhead. Use `--new-foes=off` for the established cast alone. Use `--n42=off` for the previous profile with the object lifetime fixes, or the reference commit for an exact historical comparison. Each lane can also be disabled individually with `--contact-n42=off`, `--mind-n42=off`, `--acting-n42=off` or `--finales-n42=off`. New tapes record the umbrella and the decision lane. Pre-promotion tapes with a flags header keep their recorded decisions.
 
 ## What to look for
 
@@ -71,7 +71,7 @@ The original comparison and retest each used 18 pairs at 1280 × 720, with the o
 | Forced crowd 55° | 16.095 → 17.366 | 18.653 → 19.593 | 19 → 41 | 3 → 4 | 444.897 @ 2720 | 46.929 @ 852 |
 | Nine waves | 16.916 → 15.084 | 20.48 → 18.493 | 166 → 18 | 10 → 2 | 58.113 @ 3994 | 69.658 @ 461 |
 
-**Crowding is a blocker.** On the first pass the longest late run grew from 15 to 36 frames. The retest still has four consecutive late frames against three. Candidate repeat one has stretches of four, three and four, peaking at ticks 1850, 5592 and 5898. There were 39 living foes at 1850 in an ordinary wave. The latter two windows have 40 living foes in a mixed boss block. The ordinary changes are disabled there, but trajectories have already diverged. The largest isolated main outlier was 444.90 ms at tick 2720, including 432.75 ms in the loop. It remains in the sample. Do not attribute all of the elapsed-time change to the new art. The six diagnostic runs showed material run-to-run variation.
+**Crowding remains a performance regression.** On the first pass the longest late run grew from 15 to 36 frames. The retest still has four consecutive late frames against three. Candidate repeat one has stretches of four, three and four, peaking at ticks 1850, 5592 and 5898. There were 39 living foes at 1850 in an ordinary wave. The latter two windows have 40 living foes in a mixed boss block. The ordinary changes are disabled there, but trajectories have already diverged. The largest isolated main outlier was 444.90 ms at tick 2720, including 432.75 ms in the loop. It remains in the sample. Do not attribute all of the elapsed-time change to the new art. The six diagnostic runs showed material run-to-run variation.
 
 **Reduced effects need another pass.** All three low repeats exceeded the investigation threshold. A separate run on this branch with experiments off, decisions only and all four put the p95 draw count at 408, 640 and 640. Over ticks 3000–5849 the active count averaged 2.63 with the original rules and 3.70 with the revision. The decision change alone is enough to change what the camera needs to draw. The daylight view also crossed a threshold on the first pair. In the full progression, all three pairs improved at both percentiles. The final 36 runs matched the first 36 for fight outcomes and PlayWatch logs. See **shared/stress2** for this retest and **shared/stress** for the initial comparison.
 

@@ -1,5 +1,7 @@
 # N42 C · Read the living cast
 
+> This report describes the pre-promotion tests. [Night 42 now ships by default](../N42_INTEGRATION.md). Use `--n42=off` to compare with the earlier profile.
+
 16 December 2026 · n42-acting · base 61cede7fc · C8 at d41153cf7 · tooling at 7e21928f5
 
 **The experiment remains off by default. Human recognition is pending.**
