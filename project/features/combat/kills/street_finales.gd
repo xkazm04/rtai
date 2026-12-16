@@ -15,6 +15,7 @@ class Take:
 
 
 var _arena: CombatArena
+var _cars: VehicleService
 var _screen: Node
 var _street: GauntletStreet
 var _view: KillView
@@ -34,13 +35,46 @@ static func attach(stage: ArenaStage, view: KillView, screen: Node) -> StreetFin
 			pass_node._street = hook
 			break
 	pass_node._arena = arena
+	pass_node._cars = stage.vehicles
 	pass_node._view = view
 	pass_node._screen = screen
 	pass_node.process_priority = 4
 	view.add_child(pass_node)
+	arena.set_meta(VehicleStageCards.FRONT, pass_node._foreground)
 	@warning_ignore("return_value_discarded")
 	arena._events.actor_killed.connect(pass_node._credit)
 	return pass_node
+
+
+func _exit_tree() -> void:
+	if _arena != null and _arena.has_meta(VehicleStageCards.FRONT):
+		_arena.remove_meta(VehicleStageCards.FRONT)
+
+
+# A card struck between a van and the kerb must keep its place in front of the van
+# on the first frame the living fighter drops out of the vehicle sort.
+func _foreground(out: PackedVector2Array) -> void:
+	if not GauntletCombat.regular_wave(_arena):
+		return
+	for take: Take in _active:
+		var body: FinaleBody = take.body
+		if not is_instance_valid(body) or body.is_queued_for_deletion():
+			continue
+		var point: Vector2 = body.global_position if body.visible else body.ground
+		@warning_ignore("return_value_discarded")
+		out.append(point / SimConst.PX_PER_M)
+		body.z_index = -5 if _behind(point / SimConst.PX_PER_M) else 0
+
+
+# When the near body lowers the vehicle card, the one across the bonnet must
+# stay below that card. Both holders start within two steps of the actor band.
+func _behind(point: Vector2) -> bool:
+	if _cars != null:
+		for car: VehicleBody in _cars.cars:
+			var d: Vector2 = car.pos - point
+			if d.y > 0.0 and d.y < VehicleFront.FRONT_M and absf(d.x) < VehicleFront.HALF_M:
+				return true
+	return false
 
 
 func _credit(killer_id: int, id: int, _kind: StringName) -> void:
@@ -113,7 +147,7 @@ func _step(shot: Take) -> bool:
 			shot.settled = true
 	else:
 		shot.body.scale = Vector2.ONE * sink
-	return age < FinaleMotion.SPAN or (shot.serial >= 0 and _view.wreck_clock != null)
+	return true
 
 
 func _replace_parts(shot: Take) -> void:

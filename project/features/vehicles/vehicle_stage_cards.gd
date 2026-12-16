@@ -16,6 +16,8 @@ extends Node2D
 const SOUL: Color = Color.WHITE
 ## A fighter wider than this (radius, m) adds its edges to the front grid (people are 0.45).
 const WIDE_M: float = 0.6
+## Optional presentation-only callback for a body whose living rig just retired.
+const FRONT: StringName = &"vehicle_front_poses"
 ## True: on a print the cards draw in the vehicles band over the actors with the front grid (the
 ## depot van stands in front of its bay's shutter, a fighter behind it is covered). On since view's
 ## GhostAttackViews.dent_dz drew the tether and the seized car's halo over the vehicles band (and
@@ -121,6 +123,10 @@ static func fighters(arena: CombatArena) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
 	if arena == null:
 		return out
+	if arena.has_meta(FRONT):
+		var more: Callable = arena.get_meta(FRONT)
+		if more.is_valid():
+			more.call(out)
 	var all: Array[Fighter] = arena.hostiles.duplicate()
 	all.append_array([arena.rivet, arena.boss])
 	for f: Fighter in all:

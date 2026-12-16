@@ -82,3 +82,35 @@ func test_non_gauntlet_sessions_and_named_variants_do_not_open_the_gate() -> voi
 		_combat.note_roster(&"gauntlet", [id, &"patrol_cop"])
 		_combat.wave_live = true
 		assert_false(GauntletCombat.regular_wave(_combat))
+
+
+func test_a_pose_in_front_of_the_van_survives_the_transfer_only_while_owned() -> void:
+	_enter()
+	var van: Vector2 = Vector2(56, 4.9)
+	var pass_node: StreetFinales = StreetFinales.new()
+	add_child(pass_node)
+	pass_node._arena = _combat
+	var take: StreetFinales.Take = StreetFinales.Take.new()
+	var body: FinaleBody = FinaleBody.new()
+	body.add_child(body._pivot)
+	pass_node.add_child(body)
+	body.ground = Vector2(56.63, 5.55) * SimConst.PX_PER_M
+	body.hide()
+	take.body = body
+	pass_node._active.append(take)
+	var normal: int = VehicleStageCards.fighters(_combat).size()
+	_combat.set_meta(VehicleStageCards.FRONT, pass_node._foreground)
+	var marks: PackedVector2Array = VehicleStageCards.fighters(_combat)
+	assert_eq(marks.size(), normal + 1)
+	var front: VehicleFront = VehicleFront.new()
+	front.add(marks[0])
+	assert_true(front.blocks(van))
+	body.position = Vector2(56.63, 2.3) * SimConst.PX_PER_M
+	body.show()
+	front.clear()
+	front.add(VehicleStageCards.fighters(_combat)[0])
+	assert_false(front.blocks(van))
+	_combat.note_roster(&"gauntlet", [GauntletComposer.BOSS])
+	assert_eq(VehicleStageCards.fighters(_combat).size(), normal)
+	pass_node.free()
+	assert_false(_combat.has_meta(VehicleStageCards.FRONT))
