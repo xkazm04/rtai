@@ -76,6 +76,12 @@ func listen(bus: EventBus, clock: SimClock) -> void:
 	_events.connect_to(bus)
 
 
+## Close this view on a scene restart. The listener owns the rig and clock,
+## while the bus holds only its method connections.
+func stop_listening() -> void:
+	_events = null
+
+
 ## Jumps to mode `id` with no ease (boot, a cut).
 func snap(id: StringName) -> void:
 	if modes.has(id):

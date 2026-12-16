@@ -93,3 +93,22 @@ func test_a_view_rows_lead_k_scales_the_lead_and_its_cap() -> void:
 	var cap: float = CameraRig.new().modes[&"car"]["look_ahead_max_m"]
 	assert_almost_eq(got[0], cap * 32.0, 1.0, "top: camera.json's lead, untouched")
 	assert_almost_eq(got[1], cap * 1.5 * 32.0, 1.0, "combo_lead: x1.5")
+
+
+func test_close_view_releases_its_camera_and_clock_without_touching_other_listeners() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var leaving: CameraRig = CameraRig.new()
+	var next: CameraRig = CameraRig.new()
+	leaving.listen(bus, SimClock.new())
+	next.listen(bus, SimClock.new())
+	var old_rig: WeakRef = weakref(leaving)
+	var old_clock: WeakRef = weakref(leaving._events.clock)
+	leaving.stop_listening()
+	leaving.stop_listening()
+	bus.vehicle_entered.emit(1)
+	assert_eq(leaving.mode, &"on_foot")
+	assert_eq(next.mode, &"car")
+	leaving = null
+	assert_true(old_rig.get_ref() == null)
+	assert_true(old_clock.get_ref() == null)
+	next.stop_listening()
