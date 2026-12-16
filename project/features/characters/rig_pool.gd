@@ -56,6 +56,8 @@ func acquire(kind: BodyPlan.Kind, look: RigVariant, at: Vector2, facing: float) 
 
 func release(rig: CutRig) -> void:
 	StreetParts.restore(rig)
+	if is_instance_valid(rig.head_card):
+		StreetStand.release(rig.head_card)
 	rig.visible = false
 	rig.actor_id = -1
 	_free_list(rig.plan.kind).append(rig)

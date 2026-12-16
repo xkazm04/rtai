@@ -54,6 +54,8 @@ func read(h: Fighter, arena: CombatArena, reduced: bool) -> void:
 
 
 func restore() -> void:
+	if kind == &"patrol_cop" and is_instance_valid(_card):
+		StreetStand.release(_card)
 	if is_instance_valid(_card) and _card.texture == _sheet:
 		if kind == &"contractor":
 			StreetBuild.untrim(_card)
@@ -103,7 +105,9 @@ func draw_card(card: Sprite2D, shape: bool, timing: bool) -> void:
 	var result: Transform2D = pivot(source, stance, sole)
 	if shape:
 		result.origin -= result.x * StreetBuild.rest_x(card, self)
-		if kind == &"contractor":
+		if kind == &"patrol_cop":
+			StreetStand.settle(card, self)
+		elif kind == &"contractor":
 			StreetBuild.trim(card)
 		elif kind == &"robot_thug":
 			card.offset.x += StreetBuild.frontal_reach(card)

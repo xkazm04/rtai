@@ -85,3 +85,101 @@ func test_patrol_shot_cannot_change_a_pinned_support_drawing() -> void:
 	card.remove_meta(&"contact_sole")
 	StreetBeats.sequence(card, beat)
 	assert_eq(card.frame_coords.y, 0)
+
+
+func _walking_patrol(pitch: String, column: int, mirror: bool) -> Sprite2D:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + pitch + "/" + StreetCopWalk.EIGHT)
+	card.centered = false
+	card.offset = Vector2(-120, -224)
+	card.hframes = 5
+	card.vframes = 8
+	card.frame_coords = Vector2i(column, 6)
+	card.flip_h = mirror
+	return card
+
+
+func _waiting() -> StreetPerformancePose:
+	var beat: StreetPerformancePose = StreetPerformancePose.new()
+	beat.kind = &"patrol_cop"
+	beat.hurt_age = 100
+	beat.shot_age = -1
+	beat.still = StreetStand.SETTLE
+	return beat
+
+
+func test_a_stopped_patrol_retains_the_facing_and_returns_the_exact_step() -> void:
+	for pitch: String in ["p55", "p70"]:
+		for column: int in [1, 2, 3]:
+			for mirror: bool in [true, false]:
+				var card: Sprite2D = _walking_patrol(pitch, column, mirror)
+				var sheet: Texture2D = card.texture
+				var beat: StreetPerformancePose = _waiting()
+				beat.draw_card(card, true, true)
+				assert_eq(card.texture.resource_path.get_file(), StreetCopWalk.FOUR)
+				assert_eq(card.vframes, 4)
+				assert_eq(card.frame_coords, Vector2i(column, 1))
+				assert_eq(card.flip_h, mirror)
+				beat.restore()
+				assert_same(card.texture, sheet)
+				assert_eq(card.vframes, 8)
+				assert_eq(card.frame_coords, Vector2i(column, 6))
+				assert_eq(card.offset, Vector2(-120, -224))
+
+
+func test_patrol_leaving_a_stand_does_not_change_the_live_support_record() -> void:
+	var card: Sprite2D = _walking_patrol("p55", 2, false)
+	var point: Vector2 = Vector2(-40, 14)
+	card.set_meta(&"contact_sole", point)
+	var beat: StreetPerformancePose = _waiting()
+	beat.draw_card(card, false, true)
+	assert_eq(card.vframes, 8)
+	beat.restore()
+	beat.moving = true
+	beat.draw_card(card, true, true)
+	assert_eq(card.vframes, 8)
+	beat.restore()
+	beat.moving = false
+	for age: int in [6, 18, 19, 23]:
+		beat.hurt_age = age
+		beat.draw_card(card, true, true)
+		assert_eq(card.vframes, 8)
+		beat.restore()
+	beat.hurt_age = 24
+	beat.draw_card(card, true, true)
+	assert_eq(card.vframes, 4)
+	var planted: Vector2 = card.get_meta(&"contact_sole")
+	assert_eq(planted, point)
+	beat.restore()
+	planted = card.get_meta(&"contact_sole")
+	assert_eq(planted, point)
+
+
+func test_standing_warning_mirrors_with_the_art_and_keeps_its_original_time() -> void:
+	for mirror: bool in [true, false]:
+		var card: Sprite2D = _walking_patrol("p55", 2, mirror)
+		CopAimGlint.place(card, true, false)
+		var glint: CopAimGlint = card.get_node(CopAimGlint.MOUNT)
+		var at: Vector2 = glint.position
+		var beat: StreetPerformancePose = _waiting()
+		beat.tell = 4
+		beat.draw_card(card, true, true)
+		assert_true(glint.visible)
+		assert_eq(glint.position.x - card.offset.x, 22.0 if mirror else 162.0)
+		beat.restore()
+		assert_eq(glint.position, at)
+		CopAimGlint.place(card, false, false)
+		beat.draw_card(card, true, true)
+		assert_false(glint.visible)
+		beat.restore()
+
+
+func test_foreshortened_patrol_facing_along_the_view_keeps_its_live_outline() -> void:
+	for pitch: String in ["p55", "p70"]:
+		for column: int in [0, 4]:
+			var card: Sprite2D = _walking_patrol(pitch, column, false)
+			var beat: StreetPerformancePose = _waiting()
+			beat.draw_card(card, true, true)
+			assert_eq(card.vframes, 8)
+			assert_eq(card.frame_coords, Vector2i(column, 6))
+			beat.restore()
