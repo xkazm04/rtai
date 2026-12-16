@@ -67,6 +67,14 @@ func _file(ghost: GhostDeploy, first: Fighter, start: Vector2, dir: Vector2, rea
 		targets.resize(tuning.chain_cuts)
 
 
+## Both the forecast and each live cut check the two sides of the actual corner.
+func clear_leg(ghost: GhostDeploy, start: Vector2, end: Vector2, turning: bool) -> bool:
+	var stage := ghost.dump.stage_now
+	if turning and not GhostDeploySpot.clear(stage, start, corner):
+		return false
+	return GhostDeploySpot.clear(stage, corner if turning else start, end)
+
+
 func write_state(out: StreamPeerBuffer, last: Vector2, line: Vector2) -> void:
 	out.put_utf8_string("kerf_route")
 	out.put_32(before)
