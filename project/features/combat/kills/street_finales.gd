@@ -15,6 +15,7 @@ class Take:
 
 
 var _arena: CombatArena
+var _screen: Node
 var _street: GauntletStreet
 var _view: KillView
 var _host: ArenaRigs
@@ -22,7 +23,7 @@ var _credited: int = -1
 var _active: Array[Take] = []
 
 
-static func attach(stage: ArenaStage, view: KillView) -> StreetFinales:
+static func attach(stage: ArenaStage, view: KillView, screen: Node) -> StreetFinales:
 	var arena: CombatArena = stage.arena
 	if not arena is GauntletCombat or LaunchArgs.value("--finales-n42") != "on":
 		return null
@@ -34,6 +35,7 @@ static func attach(stage: ArenaStage, view: KillView) -> StreetFinales:
 			break
 	pass_node._arena = arena
 	pass_node._view = view
+	pass_node._screen = screen
 	pass_node.process_priority = 4
 	view.add_child(pass_node)
 	@warning_ignore("return_value_discarded")
@@ -99,6 +101,7 @@ func _step(shot: Take) -> bool:
 			return false
 		shot.owner.set_meta(&"finale_variant", cue.name_of())
 		shot.body.mount(shot.owner)
+		_clear_damage_number(shot)
 		if shot.serial >= 0:
 			_replace_parts(shot)
 	if not is_instance_valid(shot.owner) or shot.owner.is_queued_for_deletion():
@@ -148,3 +151,16 @@ static func _shown(c: Sprite2D) -> Sprite2D:
 		if is_instance_valid(brace) and brace.is_visible_in_tree() and brace.texture != null:
 			return brace
 	return c if c.is_visible_in_tree() and c.texture != null else null
+
+
+func _clear_damage_number(shot: Take) -> void:
+	var hud: CombatOverlays = (
+		_screen.get_node_or_null(NodePath(String(CombatOverlays.NODE_NAME))) as CombatOverlays
+	)
+	if hud == null or not hud.numbers.visible:
+		return
+	var digits: DamageNumbers = hud.numbers
+	for n: DamageNumberFeed.Number in digits.feed.live:
+		if n.victim_id != shot.cue.victim or not n.kill:
+			continue
+		FinaleMarks.lift_number(digits, n, _arena)

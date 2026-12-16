@@ -64,3 +64,29 @@ func test_pickup_near_the_end_of_wave_one_leaves_space_on_the_right() -> void:
 	assert_false(landing.blocked)
 	assert_eq(landing.shift, Vector2.ZERO)
 	assert_eq(road._boxes, boxes)
+
+
+func test_final_number_stays_near_the_victim_and_clear_of_a_second_actor() -> void:
+	var chest: Vector2 = Vector2(510, 458)
+	var screen: Rect2 = Rect2(0, 0, 1280, 720)
+	for side: float in [1.0, -1.0]:
+		var avoid: Array[Vector2] = []
+		var free: Vector2 = FinaleMarks.clear_point(chest, side, 26.0, screen, avoid)
+		assert_eq(signf(free.x - chest.x), side)
+		assert_lt(free.y, chest.y - 44.0)
+		avoid.append(free)
+		var near: Vector2 = FinaleMarks.clear_point(chest, side, 26.0, screen, avoid)
+		assert_gt(near.distance_to(free), 48.0)
+		assert_lt(near.distance_to(chest), 80.0)
+
+
+func test_numbers_at_the_top_choose_the_open_side_and_an_unseen_hit_stays_offscreen() -> void:
+	var screen: Rect2 = Rect2(0, 0, 1280, 720)
+	var avoid: Array[Vector2] = []
+	for x: float in [20.0, 1260.0]:
+		var at: Vector2 = Vector2(x, 55)
+		var edge: Vector2 = FinaleMarks.clear_point(at, 1.0, 36.0, screen, avoid)
+		assert_true(screen.has_point(edge))
+		assert_gte(absf(edge.x - at.x), 60.0)
+	var outside: Vector2 = Vector2(1290, 200)
+	assert_eq(FinaleMarks.clear_point(outside, -1.0, 28.0, screen, avoid), outside)

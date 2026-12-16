@@ -64,3 +64,50 @@ func _draw() -> void:
 			_art.smoke(_at, _age, 3, 0.12, 29)
 		_:
 			_art.sparks(_at, angle, _age - 1, 3)
+
+
+# A kill number can completely cover a head on the first frame. Keep the existing
+# font, lifetime, side and throw. Pick a clear starting point once, in screen pixels.
+static func lift_number(
+	digits: DamageNumbers, n: DamageNumberFeed.Number, arena: CombatArena
+) -> void:
+	var xf: Transform2D = digits.figures.world_xf()
+	var chest: Vector2 = xf * n.anchor
+	var avoid: Array[Vector2] = []
+	for h: Fighter in arena.hostiles:
+		if h.alive():
+			avoid.append(xf * (h.pos * SimConst.PX_PER_M) + Vector2.UP * 24)
+	avoid.append(xf * (arena.rivet.pos * SimConst.PX_PER_M) + Vector2.UP * 31)
+	for other: DamageNumberFeed.Number in digits.feed.live:
+		if other != n:
+			avoid.append(xf * other.anchor)
+	var px: float = DamageNumberFeed.font_px(n.total, n.rate, true)
+	var screen: Rect2 = digits.get_viewport_rect()
+	var to: Vector2 = clear_point(chest, n.side, px, screen, avoid)
+	n.anchor = xf.affine_inverse() * to
+
+
+static func clear_point(
+	chest: Vector2, side: float, px: float, screen: Rect2, avoid: Array[Vector2]
+) -> Vector2:
+	if not screen.has_point(chest):
+		return chest
+	var best: float = INF
+	var to: Vector2 = chest
+	for dx: float in [12.0, -12.0, 42.0, -42.0, 68.0, -68.0]:
+		var up: float = 27.0 + px
+		if absf(dx) > 60.0:
+			up *= 0.63
+		var at: Vector2 = chest + Vector2(side * dx, -up)
+		if at.y < 85.0 and absf(dx) < 60.0:
+			continue
+		at.y = minf(chest.y, maxf(85.0, at.y))
+		if at.x < 52.0 or at.x > screen.end.x - 52.0:
+			continue
+		var cost: float = absf(dx) * 0.14
+		for point: Vector2 in avoid:
+			cost += maxf(0.0, 51.0 - at.distance_to(point))
+		if cost < best:
+			best = cost
+			to = at
+	return to
