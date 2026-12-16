@@ -71,12 +71,16 @@ func _approach(trip: CabMeter, slow: bool) -> Cue:
 	var closing: bool = car.vel.dot(offset) > 0
 	if not closing and car.pos.x < trip.stop().x:
 		return Cue.MISSED
+	# A queue can bounce across zero closing speed or the crawl threshold.
+	# Keep a near miss visible until the cab leaves or earns a stronger prompt.
+	var near: bool = offset.length() <= trip.gate_m * 1.65
+	var resume: Cue = Cue.WIDE if near and cue == Cue.WIDE else Cue.DRIVE
 	if not slow and (not closing or car.vel.dot(car.head) <= 0.0):
-		return Cue.DRIVE
+		return resume
 	if slow:
-		return Cue.WIDE if offset.length() <= trip.gate_m * 1.65 else Cue.DRIVE
+		return Cue.WIDE if near else Cue.DRIVE
 	var along: float = car.vel.normalized().dot(offset)
 	var across: float = absf(car.vel.normalized().cross(offset))
 	if across > trip.gate_m:
 		return Cue.WIDE if offset.length() <= trip.gate_m * 1.65 + stopping_m(car) else Cue.DRIVE
-	return Cue.BRAKE if cue == Cue.BRAKE or along <= stopping_m(car) else Cue.DRIVE
+	return Cue.BRAKE if cue == Cue.BRAKE or along <= stopping_m(car) else resume

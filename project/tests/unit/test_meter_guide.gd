@@ -174,3 +174,25 @@ func test_screen_brake_hint_really_brakes_across_headings() -> void:
 		assert_eq(controls.throttle, -1.0, str(car.head))
 		assert_eq(controls.steer, 0.0, str(car.head))
 	VehicleControls.override = saved
+
+
+func test_slow_queue_close_to_the_phone_keeps_one_hint_through_small_rebounds() -> void:
+	car.pos = trip.first + Vector2(17, 4)
+	for i: int in 70:
+		car.vel = Vector2.LEFT * (0.72 if i % 2 == 0 else 0.94)
+		car.pos += car.vel * SimClock.TICK_DT
+		trip.advance(car, car.pos, true)
+		guide.update(trip, true)
+		assert_eq(guide.cue, MeterGuide.Cue.WIDE)
+	car.vel = Vector2.RIGHT * 4.0
+	trip.advance(car, car.pos, true)
+	guide.update(trip, true)
+	assert_eq(guide.cue, MeterGuide.Cue.WIDE)
+	car.vel = Vector2.LEFT * 22.0
+	trip.advance(car, car.pos, true)
+	guide.update(trip, true)
+	assert_eq(guide.cue, MeterGuide.Cue.BRAKE)
+	car.pos = trip.first + Vector2(11, 0)
+	trip.advance(car, car.pos, true)
+	guide.update(trip, true)
+	assert_eq(guide.cue, MeterGuide.Cue.EXIT)
