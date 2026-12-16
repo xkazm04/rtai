@@ -62,6 +62,9 @@ development host out of release exports.
 
 ## Keep Rivet recognizable across cameras
 
+Open [Rivet across cameras](../../../tools/dev/studio_rivet.html) with the second
+studio snapshot on disk to compare each scene with the original references.
+
 Use the [dialogue portrait](../../../project/features/characters/art/d5/portraits/rivet_neutral.png)
 and [bust card](../../../project/features/characters/art/view/p55/rivet_bust_card.png)
 as identity references. The neutral face has two warm lights separated by a

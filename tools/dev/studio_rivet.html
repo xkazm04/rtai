@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTAI · Rivet across cameras</title>
+<style>
+*{box-sizing:border-box}body{background:#091523;color:#fff;font:15px/1.5 "Segoe UI",sans-serif;margin:auto;width:min(94%,1220px);padding:24px 0 46px}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+b,small{font:800 12px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:1.6px;color:#ffbf40}
+h1{font-size:clamp(23px,3vw,38px);letter-spacing:-.03em;line-height:1.2;margin:5px 0}
+a{color:#65dfce;text-decoration:none}a:hover{text-decoration:underline}
+p{color:#b6cadd;margin:6px 0 19px}article,main{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+figure{margin:0;min-width:0}figure a{display:block;position:relative;aspect-ratio:1.6;overflow:hidden;background:#182e46;border-radius:6px}
+article img{width:100%;height:100%;display:block;object-fit:contain}
+figcaption{display:flex;align-items:baseline;gap:9px;padding:6px 0 12px;font-weight:650;font-size:14px}
+small{font-size:11px;color:#72dbcc}
+section{margin:14px 0;border-top:1px solid #264056;padding:17px 0 0}
+button{color:#091523;font:700 14px "Segoe UI";cursor:pointer;background:#ffbc37;border:0;border-radius:4px;padding:8px 14px}
+main img{display:block;position:absolute;top:50%;left:50%;width:var(--size);transform:var(--crop)}
+.wide img,main a:hover img,main a:focus-visible img{width:100%;transform:translate(-50%,-50%)}
+footer{border-top:1px solid #264056;padding-top:16px;margin-top:12px;font-size:13px;color:#a6bad2}
+@media(max-width:780px){main{grid-template-columns:repeat(2,1fr)}article{gap:7px}article figcaption{font-size:12px}figcaption{gap:5px;font-size:13px}}
+@media(max-width:470px){main{gap:7px}article figcaption small,main small{display:none}header{display:block}}
+</style>
+<header><div><b>RTAI &nbsp; / &nbsp; Character study</b><h1>Rivet across cameras</h1></div>
+<a href="../../build/studio/hour-02.html">Open the studio →</a></header>
+<p>Compare the eyes, ivory plating, cable loops and striped collar. Open a reference at full size or choose a gameplay frame to review the scene.</p>
+<article></article>
+<section><b>Hour 02 &nbsp; / &nbsp; In game</b><button type="button" aria-pressed="false">Show whole frames</button></section>
+<main></main>
+<footer><span>Hover or focus a detail for the full frame. Enlarged details use the original game pixels.</span><a href="../../docs/bosses/engines/README.md">Character and engine notes →</a></footer>
+<script>
+const frames = [
+  ['01','Shift Change','26',50,49,400],
+  ['03','Cloudbreak','30',40,53,540],
+  ['05','Missing Minutes','30',26,38,461],
+  ['06','Silent Manifest','26',65,72,296],
+  ['07','Switchyard','32',34,49,248],
+  ['09','Rewire','30',23,26,365],
+  ['10','Air Mail','2730',40,63,346],
+  ['02','Relay Run','31',9,89,270],
+  ['04','Last Exit','405',8,14,231],
+  ['servo','Servo','tell',33,66,409],
+  ['kiln','Kiln','clamp_tell',47,57,253]
+];
+function card(section, src, link, group, name) {
+  const tile=document.createElement('figure'), a=document.createElement('a'), pic=new Image();
+  a.href=link;pic.src=src;pic.alt=name;a.append(pic);
+  const title=document.createElement('figcaption'), tag=document.createElement('small');
+  tag.textContent=group;title.append(tag,name);tile.append(a,title);
+  document.querySelector(section).append(tile);
+  return pic;
+}
+for (const [file,group,name] of [
+  ['features/characters/art/d5/portraits/rivet_neutral.png','D5','Dialogue portrait'],
+  ['features/characters/art/view/p55/rivet_bust_card.png','P55','Turnaround'],
+  ['dev/field/shift/rivet_faces.png','01','Expressions']
+]) {
+  const path='../../project/'+file;
+  card('article',path,path,group,name);
+}
+for (const [id,name,key,x,y,width] of frames) {
+  const base='../../build/studio/';
+  const pic=card('main',base+'cuts/02/'+id+'/'+key+'.png',base+'hour-02.html#'+id,id.length===2?id:'Boss',name);
+  pic.style.setProperty('--size',(128000/width)+'%');
+  pic.style.setProperty('--crop','translate(-'+x+'%,-'+y+'%)');
+}
+const toggle=document.querySelector('button');
+toggle.onclick=()=>{
+  const wide=document.querySelector('main').classList.toggle('wide');
+  toggle.setAttribute('aria-pressed',String(wide));
+  toggle.textContent=wide?'Show details':'Show whole frames';
+};
+</script></html>
