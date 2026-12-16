@@ -24,6 +24,7 @@ var _end_heading: float
 var _start: Transform2D
 var _pivot: Node2D = Node2D.new()
 var _plate: FinaleLead.Plate
+var _shield: FinaleShield
 
 
 static func snapshot(
@@ -47,6 +48,9 @@ static func snapshot(
 	if not shot._sheet(cue):
 		shot.free()
 		return null
+	if cue.actor == &"shield_robot" and ViewMode.shared().art == "p70":
+		shot._shield = FinaleShield.new()
+		shot._fall.add_child(shot._shield)
 	shot.prepare(cue, table)
 	shot._pivot.add_child(shot._fall)
 	shot._reg = FinaleRegistration.bind(cue, shot._fall, shot._live)
@@ -171,6 +175,8 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 			KillFallCells.face(_live, m.heading)
 		return
 	_settle(m)
+	if _shield != null:
+		_shield.slide(_fall, age)
 
 
 func _settle(m: FinaleMotion) -> void:
