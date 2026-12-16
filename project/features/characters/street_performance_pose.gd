@@ -66,6 +66,7 @@ func restore() -> void:
 	_contact = null
 	_sheet = null
 	if is_instance_valid(_rig):
+		StreetParts.restore(_rig)
 		_rig.torso.transform = _torso
 		_rig.pelvis.transform = _pelvis
 		_rig.head.transform = _head
@@ -119,6 +120,7 @@ func draw_rig(rig: CutRig, shape: bool, timing: bool) -> void:
 	_head = rig.head.transform
 	if shape:
 		StreetBuild.pose_rig(rig, self)
+		StreetParts.wear(rig, kind)
 	if timing:
 		var turn: float = StreetBeats.turn(self)
 		rig.torso.rotation += turn

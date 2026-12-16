@@ -30,6 +30,8 @@ static func attach(drawer: RigHost, stage: CombatArena) -> void:
 	pass_now.arena = stage as GauntletCombat
 	pass_now.shape = LaunchArgs.value(FLAG) != "timing"
 	pass_now.timing = LaunchArgs.value(FLAG) != "shape"
+	if pass_now.shape:
+		StreetParts.prepare()
 	pass_now.process_priority = drawer.rigs.process_priority + 3
 	var restore_pass: Restore = Restore.new()
 	restore_pass.acting = pass_now
