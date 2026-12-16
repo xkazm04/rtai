@@ -1,12 +1,8 @@
 class_name FeelCam
 extends RefCounted
-## The camera side of the shared hit feel in a playable view (lane n7-ranged): the arena's pit and
-## city block and quest 1 (CollectCallView). Every round Rivet lands (CombatArena.struck) asks
-## HitFeel.camera_row for its class + weapon feel and gets, inside the FeelBudget caps: a shake
-## (camera.json id), a directional kick along the hit that eases back, and a hit-stop the clock
-## holds (SimClock.hold: wall time only, every tick unchanged, replays and parity identical).
-## Other attacks (melee, ghost powers, a boss slam) call hit() with their own weapon id and class.
-## View only: made by the view, never in a headless replay; nothing here is read by the sim.
+## Hits and contact events request kicks, shakes and hit-stop through HitFeel and
+## FeelBudget. The camera reads the fight but owns neither the arena nor its ticks.
+## ImpactFx offers this camera on the arena. Keep the return link weak.
 
 ## A trigger rested this long lights up again with the weapon's ignite_kick_px (the flamer).
 const IGNITE_IDLE_TICKS: int = 20
@@ -28,7 +24,11 @@ var reduced_motion: bool = false
 var hits: int = 0
 var kicks: int = 0
 var held_ticks: int = 0
-var _arena: CombatArena = null
+var _host: WeakRef
+var _arena: CombatArena:
+	get:
+		var current: CombatArena = _host.get_ref() if _host != null else null
+		return current
 var _table: WeaponTable = null
 var _rig: CameraRig = CameraRig.new()
 ## n7-ranged: the drift toward a blast weapon's round (BlastLead), outside the kick cap.
@@ -51,8 +51,8 @@ static func attach(arena: CombatArena, p_clock: SimClock, p_feel: HitFeel = null
 	c.budget = FeelBudget.from_cap(c.feel.cap)
 	c.clock = p_clock
 	c._table = WeaponTable.shipped()
-	c._arena = arena
 	if arena != null:
+		c._host = weakref(arena)
 		@warning_ignore("return_value_discarded")
 		arena.struck.connect(c._on_struck)
 	return c

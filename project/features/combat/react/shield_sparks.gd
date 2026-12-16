@@ -36,7 +36,7 @@ var _gun_tick: int = -1
 static func wire(link: ReactLink, arena: CombatArena, blood_of: Callable) -> void:
 	var impacts: ShieldSparks = melee(arena, blood_of)
 	@warning_ignore("return_value_discarded")
-	ClawGraze.of(arena).grazed.connect(impacts._graze.bind(link))
+	ClawGraze.of(arena).grazed.connect(impacts._graze.bind(weakref(link)))
 	var card: RiotCardShield = link.card_shield
 	@warning_ignore("return_value_discarded")
 	arena.wounded.connect(impacts._round.bind(card, link.shield_test))
@@ -51,7 +51,10 @@ static func wire(link: ReactLink, arena: CombatArena, blood_of: Callable) -> voi
 	link.blocked.connect(spark)
 
 
-func _graze(victim: Fighter, dir: Vector2, link: ReactLink) -> void:
+func _graze(victim: Fighter, dir: Vector2, host: WeakRef) -> void:
+	var link: ReactLink = host.get_ref()
+	if link == null:
+		return
 	var blood: CombatBlood = _blood_of.call()
 	if victim.machine or (blood != null and blood.victims.robot_ids.has(victim.id)):
 		if blood != null and blood.oil != null:
@@ -116,10 +119,7 @@ static func melee(arena: CombatArena, blood_of: Callable) -> ShieldSparks:
 	@warning_ignore("return_value_discarded")
 	arena.wounded.connect(s.on_hit.bind(false))
 	@warning_ignore("return_value_discarded")
-	arena.kill_landed.connect(
-		func(v: Fighter, w: StringName, _d: Vector2, _a: Vector2, _k: StringName) -> void:
-			s.on_hit(v, w, true)
-	)
+	arena.kill_landed.connect(s.on_hit.bind(true).unbind(3))
 	return s
 
 
