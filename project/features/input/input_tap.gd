@@ -25,8 +25,17 @@ func _on_sibling(node: Node) -> void:
 		get_parent().move_child.call_deferred(self, -1)
 
 
-## Mounts one tap as the root's last child (deferred: the root is busy while autoloads load).
+## Threaded texture collection can flush deferred calls while the root is adding a scene.
+## Wait for the first process frame and allocate the tap only when it can enter the tree.
 static func mount(tree: SceneTree) -> void:
 	if tree.root.has_node(^"InputTap"):
 		return
-	tree.root.add_child.call_deferred(InputTap.new())
+	var install: Callable = _install.bind(tree.root)
+	if not tree.process_frame.is_connected(install):
+		@warning_ignore("return_value_discarded")
+		tree.process_frame.connect(install, CONNECT_ONE_SHOT)
+
+
+static func _install(root: Node) -> void:
+	if not root.has_node(^"InputTap"):
+		root.add_child(InputTap.new())

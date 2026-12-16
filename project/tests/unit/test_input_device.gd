@@ -101,3 +101,30 @@ func test_the_tap_never_consumes_an_event() -> void:
 	for e: InputEvent in [_key(), _button(), _stick(0.9), _motion(30.0)]:
 		tap._input(e)
 		assert_false(vp.is_input_handled(), "%s passes through" % e.get_class())
+
+
+func test_tap_waits_for_scene_setup_and_stays_above_new_scenes() -> void:
+	var holder: Node = Node.new()
+	add_child_autofree(holder)
+	InputTap._install(holder)
+	InputTap._install(holder)
+	assert_eq(holder.get_child_count(), 1)
+	assert_true(holder.get_child(0) is InputTap)
+	holder.add_child(Node.new())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_true(holder.get_child(-1) is InputTap)
+
+
+func test_startup_has_one_live_tap_after_duplicate_mounts() -> void:
+	var tree: SceneTree = get_tree()
+	InputTap.mount(tree)
+	InputTap.mount(tree)
+	await tree.process_frame
+	await tree.process_frame
+	var count: int = 0
+	for child: Node in tree.root.get_children():
+		if child is InputTap:
+			count += 1
+	assert_eq(count, 1)
+	assert_true(tree.root.get_child(-1) is InputTap)
