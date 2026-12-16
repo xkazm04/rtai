@@ -35,8 +35,9 @@ vec4 printed(sampler2D panel, vec2 uv, vec2 dx, vec2 dy) {
 }
 
 void fragment() {
-	// The roof art is denser than this film even at 1:1. Keep a minimum filter there.
-	float radius = max(0.40, 0.30 * footprint);
+	// The roof art is denser than this film even at 1:1. Ease from a 0.45 texel
+	// radius there to 0.60 at half scale, then follow the full pixel footprint.
+	float radius = max(0.30 * footprint, 0.30 + 0.15 * footprint);
 	vec2 dx = dFdx(UV) * radius;
 	vec2 dy = dFdy(UV) * radius;
 	vec3 ink = vec3(0.0086, 0.0065, 0.011);
