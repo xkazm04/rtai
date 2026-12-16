@@ -130,3 +130,28 @@ func test_view_only_hints_do_not_modify_the_route() -> void:
 	var after: StreamPeerBuffer = StreamPeerBuffer.new()
 	trip.write_state(after)
 	assert_eq(after.data_array, before.data_array)
+
+
+func test_small_collision_rebound_does_not_flash_the_stuck_hint() -> void:
+	car.hp_lost = 12.0
+	for i: int in MeterGuide.STALLED_TICKS:
+		trip.advance(car, car.pos, true)
+		guide.update(trip, true)
+	for i: int in 18:
+		car.vel = Vector2.RIGHT * (0.76 if i % 2 == 0 else 0.9)
+		trip.advance(car, car.pos, true)
+		guide.update(trip, true)
+		assert_eq(guide.cue, MeterGuide.Cue.JAM)
+	car.vel = Vector2.RIGHT * 4.5
+	trip.advance(car, car.pos, true)
+	guide.update(trip, true)
+	assert_eq(guide.cue, MeterGuide.Cue.DRIVE)
+
+
+func test_sideways_motion_far_from_the_stop_does_not_flash_get_closer() -> void:
+	car.pos = trip.first + Vector2(45, 5)
+	for i: int in 32:
+		car.vel = Vector2(-0.2 if i % 2 == 0 else -0.5, -1.7)
+		trip.advance(car, car.pos, true)
+		guide.update(trip, true)
+		assert_eq(guide.cue, MeterGuide.Cue.DRIVE)

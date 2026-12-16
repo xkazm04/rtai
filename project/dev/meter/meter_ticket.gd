@@ -4,7 +4,6 @@ extends RefCounted
 
 const SIZE: Vector2 = Vector2(320, 145)
 const RECEIPT: Vector2 = Vector2(488, 346)
-const PIP: float = 6.0
 
 var art: HudArt = HudArt.new()
 var ink: Color = PaletteTokens.shared().color(&"ink")
@@ -21,8 +20,13 @@ func stub(ci: CanvasItem, screen: Vector2, trip: CabMeter) -> void:
 	_trip = trip
 	_ticket(SIZE)
 	var key: StringName = &"METER__FARE"
+	var return_cab: bool = (
+		not trip.loose and not trip.reached and trip.stage.service.driving == null
+	)
 	if trip.loose:
 		key = &"METER__LOOSE"
+	elif return_cab:
+		key = &"METER__RETURN"
 	elif trip.doubled and not trip.reached:
 		key = &"METER__SECOND"
 	_word(Vector2(15, 42), Loc.t(key), 18)
@@ -33,35 +37,55 @@ func stub(ci: CanvasItem, screen: Vector2, trip: CabMeter) -> void:
 	var dist: float = trip.stage.arena.rivet.pos.distance_to(trip.target())
 	var args: Dictionary = {"n": 2 if trip.doubled else 1, "m": ceili(dist)}
 	var where: String = Loc.t(&"METER__PHONE", args)
-	if trip.target() == trip.cab.pos:
-		where = Loc.t(&"METER__CAB", args)
+	if return_cab:
+		var distance: int = ceili(trip.cab.pos.distance_to(trip.stop()))
+		where = Loc.t(&"METER__CAB", {"m": distance})
 	_right(Vector2(306, 85), where, 18)
-	_route()
+	if return_cab:
+		var goal: String = Loc.t(&"METER__LIMIT", {"gate": int(trip.gate_m)})
+		_word(Vector2(15, 124), goal, 19)
+	else:
+		_route()
 
 
 func _route() -> void:
-	var end: Vector2 = _at + Vector2(255, 118)
-	var first: Vector2 = _at + Vector2(104, 118)
-	var base: Vector2 = _at + Vector2(16, 118)
-	_leg(base, first, 0, _trip.first_points)
-	_leg(first + Vector2(61, 0), end, _trip.first_points, _trip.second_points)
-
-
-func _leg(a: Vector2, b: Vector2, low: int, high: int) -> void:
-	var ratio: float = clampf(float(_trip.fare - low) / (high - low), 0.0, 1.0)
-	var now: Vector2 = a.lerp(b, ratio)
-	_ci.draw_dashed_line(a, b, ink, 2, 6)
-	_ci.draw_line(a, now, ink, 5)
-	_ci.draw_circle(b, PIP, ink)
-	_ci.draw_circle(b, PIP - 2, paper)
-	var p: Vector2 = b - _at + Vector2(11, 7)
-	_word(p, str(high), 19)
-	if low == 0 and _trip.doubled:
-		_ci.draw_line(b + Vector2(10, 4), b + Vector2(49, -4), ink, 3)
+	if _trip.depositing > 0:
+		_bar(&"METER__STAMP", float(_trip.depositing) / _trip.bank_ticks)
 		return
-	if low == 0 or _trip.doubled:
-		_ci.draw_circle(now, PIP + 2, ink)
-		_ci.draw_circle(now, PIP, red)
+	if _trip.loose or (_trip.reached and _trip.stage.service.driving == null):
+		_word(Vector2(15, 124), Loc.t(&"METER__UNPAID"), 20)
+		return
+	if _trip.doubled:
+		_word(Vector2(16, 120), Loc.t(&"METER__SKIP"), 17)
+	else:
+		_leg(16, 0, _trip.first_points, &"METER__STOP")
+	_leg(
+		171,
+		_trip.first_points,
+		_trip.second_points,
+		&"METER__STOP" if _trip.doubled else &"METER__PASS"
+	)
+
+
+func _leg(x: float, low: int, high: int, key: StringName) -> void:
+	var ratio: float = clampf(float(_trip.fare - low) / (high - low), 0.0, 1.0)
+	var a: Vector2 = _at + Vector2(x, 130)
+	var b: Vector2 = a + Vector2(130, 0)
+	_word(Vector2(x, 120), Loc.t(key, {"fare": high}), 19)
+	_ci.draw_dashed_line(a, b, ink, 2, 6)
+	if ratio > 0:
+		_ci.draw_line(a, a.lerp(b, ratio), red, 6)
+
+
+func _bar(key: StringName, ratio: float) -> void:
+	_word(Vector2(16, 124), Loc.t(key), 18)
+	var start: Vector2 = _at + Vector2(159, 109)
+	for i: int in 8:
+		var at: Vector2 = start + Vector2(i * 19, 0)
+		var fill: float = clampf(8 * ratio - i, 0.0, 1.0)
+		_ci.draw_rect(Rect2(at, Vector2(14, 17)), ink)
+		if fill > 0:
+			_ci.draw_rect(Rect2(at + Vector2.ONE * 2, Vector2(fill * 10, 13)), red)
 
 
 func receipt(ci: CanvasItem, screen: Vector2, trip: CabMeter) -> void:

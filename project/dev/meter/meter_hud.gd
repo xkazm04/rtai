@@ -60,9 +60,6 @@ func _prompt(screen: Vector2) -> void:
 	if guide.cue in [MeterGuide.Cue.BRAKE, MeterGuide.Cue.FUSE, MeterGuide.Cue.MISSED]:
 		draw_rect(bar, red, false, 4)
 	_text(at, words, size, paper)
-	if trip.depositing > 0:
-		var ratio: float = float(trip.depositing) / trip.bank_ticks
-		draw_rect(Rect2(at + Vector2(-22, 13), Vector2((w + 44) * ratio, 5)), red)
 
 
 func _hint() -> String:
@@ -70,14 +67,14 @@ func _hint() -> String:
 	if trip.depositing > 0:
 		return Loc.t(&"METER__DEPOSIT", fare)
 	if trip.loose:
-		return Loc.t(&"METER__RUN")
+		return Loc.t(&"METER__RUN" if trip.fare > 0 else &"METER__EMPTY")
 	if trip.stage.service.driving == null:
 		if trip.reached:
 			return Loc.t(&"METER__WALK_TIP", fare)
 		var here: Vector2 = trip.stage.arena.rivet.pos
 		if here.distance_to(trip.cab.pos) < VehicleService.ENTER_R:
 			return Loc.t(&"METER__RETURN_CAB", {"gate": int(trip.gate_m)})
-		return Loc.t(&"METER__RETURN_FAR", {"gate": int(trip.gate_m)})
+		return Loc.t(&"METER__RETURN_FAR")
 	return _driving_hint()
 
 
@@ -103,7 +100,7 @@ func _driving_hint() -> String:
 		MeterGuide.Cue.MISSED:
 			key = &"METER__OVERSHOT"
 		MeterGuide.Cue.FUSE:
-			key = &"METER__FUSE"
+			key = &"METER__FUSE_EXIT" if trip.reached else &"METER__FUSE"
 		MeterGuide.Cue.EXIT:
 			key = &"METER__LAST" if trip.doubled else &"METER__ARRIVE"
 	return Loc.t(key, args)

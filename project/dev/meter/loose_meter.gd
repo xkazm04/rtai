@@ -48,7 +48,7 @@ func _on_card(card: Sprite2D) -> void:
 	var belt: Vector2 = frame.position + frame.size * Vector2(0.5 + shift, 0.665)
 	var reach: float = 0.17 * frame.size.y
 	var at: Vector2 = card.to_global(belt + Vector2(reach, -reach * 0.48))
-	var shoulder: Vector2 = card.to_global(belt + Vector2(-reach * 0.66, -reach * 0.58))
+	var shoulder: Vector2 = card.to_global(belt + Vector2(-reach * 0.35, -reach * 0.10))
 	global_transform = Transform2D(-0.12, at)
 	_strap = to_local(shoulder)
 

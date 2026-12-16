@@ -14,6 +14,7 @@ var cue: Cue = Cue.DRIVE
 var _leg: bool = false
 var _last: int = -1
 var _stalled: int = 0
+var _stuck_at: Vector2
 
 
 ## Project a brief continued acceleration and then a full brake along the approach.
@@ -39,6 +40,8 @@ func update(trip: CabMeter, seated: bool) -> void:
 	var stuck: bool = (
 		seated and not trip.reached and slow and (cab.hp_lost > 0.0 or cab.speed() > 0.02)
 	)
+	if cue == Cue.JAM and cab.speed() < 3.5 and cab.pos.distance_to(_stuck_at) < 2.0:
+		stuck = true  # A single rebound is not a departure.
 	_stalled = _stalled + elapsed if stuck else 0
 	if not seated or trip.loose:
 		cue = Cue.FOOT
@@ -47,6 +50,8 @@ func update(trip: CabMeter, seated: bool) -> void:
 	elif trip.reached:
 		cue = Cue.EXIT
 	elif _stalled >= STALLED_TICKS:
+		if cue != Cue.JAM:
+			_stuck_at = cab.pos
 		cue = Cue.JAM
 	else:
 		cue = _approach(trip, slow)
@@ -65,5 +70,5 @@ func _approach(trip: CabMeter, slow: bool) -> Cue:
 	var along: float = car.vel.normalized().dot(offset)
 	var across: float = absf(car.vel.normalized().cross(offset))
 	if across > trip.gate_m:
-		return Cue.WIDE if along <= trip.gate_m + stopping_m(car) else Cue.DRIVE
+		return Cue.WIDE if offset.length() <= trip.gate_m * 1.65 + stopping_m(car) else Cue.DRIVE
 	return Cue.BRAKE if cue == Cue.BRAKE or along <= stopping_m(car) else Cue.DRIVE

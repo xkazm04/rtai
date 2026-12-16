@@ -1022,7 +1022,7 @@ msgid "METER__PHONE"
 msgstr "Payphone {n}   /   {m} m"
 
 msgid "METER__CAB"
-msgstr "Taxi   /   {m} m"
+msgstr "Taxi to phone   {m} m"
 
 msgid "METER__LAST"
 msgstr "[car] Get out at the last phone"
@@ -1076,7 +1076,7 @@ msgid "METER__RISK"
 msgstr "Fare at risk   /   Stop at phone 2 for {two}"
 
 msgid "METER__ARRIVE"
-msgstr "[car] Exit for {one}   /   Drive on for {two}"
+msgstr "[car] Exit for {one}   /   Pass the stripe for {two}"
 
 msgid "METER__RUN"
 msgstr "Carry the meter to the phone   /   [sprint] Sprint"
@@ -1121,4 +1121,31 @@ msgid "METER__PAD"
 msgstr "[move] Up to drive   /   Stop for {one}   /   Pass for {two}"
 
 msgid "METER__RETURN_FAR"
-msgstr "Get your taxi within {gate} m of the phone"
+msgstr "Return to your taxi   /   Follow the diamond"
+
+msgid "METER__STOP"
+msgstr "Stop for {fare}"
+
+msgid "METER__PASS"
+msgstr "Go for {fare}"
+
+msgid "METER__SKIP"
+msgstr "Passed stop 1"
+
+msgid "METER__UNPAID"
+msgstr "NOT BANKED"
+
+msgid "METER__STAMP"
+msgstr "BANKING"
+
+msgid "METER__EMPTY"
+msgstr "Empty meter   /   No fare to save"
+
+msgid "METER__FUSE_EXIT"
+msgstr "Taxi on fire!   [car] Exit now"
+
+msgid "METER__RETURN"
+msgstr "GET BACK IN"
+
+msgid "METER__LIMIT"
+msgstr "Drive within {gate} m"

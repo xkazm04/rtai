@@ -5,6 +5,7 @@ extends World
 const KNOWN_FLAGS: PackedStringArray = []
 
 var _trip: CabMeter
+var _restarting: bool = false
 
 
 ## A whole ride is one local event domain. Its parked cab, city and listeners
@@ -85,6 +86,7 @@ func _register_features(with_views: bool) -> void:
 		process_priority = RigTickOrder.WORLD_FIRST
 		vehicles.doors.view = false  # the stage already draws him at exit, including ejection
 		_roam.view.hud_view.state.cash_visible = false
+		MeterCurb.mount(_roam.view.city_view, _trip)
 		MeterHud.mount(self, _trip, _roam.view.city_view.markers)
 	add_child(TripMonitor.new(self, _trip, mode != "", _roam.cast))
 
@@ -92,8 +94,19 @@ func _register_features(with_views: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _trip == null or _trip.result == CabMeter.Result.LIVE:
 		return
-	if event.is_action_pressed(&"ui_accept"):
-		get_tree().reload_current_scene.call_deferred()
+	if event.is_action_pressed(&"ui_accept") and not _restarting:
+		# Two devices can both confirm on the same frame, before the deferred call runs.
+		_restarting = true
+		_restart.call_deferred()
+
+
+func _restart() -> void:
+	if not is_inside_tree() or get_tree().current_scene == null:
+		return
+	var result: Error = get_tree().reload_current_scene()
+	if result != OK:
+		_restarting = false
+		Log.error("meter", "Retry failed: %s" % error_string(result))
 
 
 class TripMonitor:

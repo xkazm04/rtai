@@ -5,6 +5,30 @@ const Trip = preload("res://dev/meter/meter.gd")
 var _actions: Array[StringName]
 
 
+class RetryProbe:
+	extends Trip
+	var restarts: int = 0
+
+	func _restart() -> void:
+		restarts += 1
+
+
+func test_accept_is_ignored_mid_ride_then_multiple_accepts_queue_one_restart() -> void:
+	var ride: RetryProbe = autofree(RetryProbe.new())
+	ride._trip = CabMeter.new()
+	var press: InputEventAction = InputEventAction.new()
+	press.action = &"ui_accept"
+	press.pressed = true
+	ride._unhandled_input(press)
+	await get_tree().process_frame
+	assert_eq(ride.restarts, 0)
+	ride._trip.result = CabMeter.Result.EXPIRED
+	for i: int in 3:
+		ride._unhandled_input(press)
+	await get_tree().process_frame
+	assert_eq(ride.restarts, 1)
+
+
 func before_all() -> void:
 	_actions = InputMap.get_actions()
 
