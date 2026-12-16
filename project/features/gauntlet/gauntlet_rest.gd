@@ -36,9 +36,13 @@ func place(foe: Fighter) -> void:
 
 
 func body_position(foe: Fighter) -> Vector2:
+	return body_at(foe, foe.pos)
+
+
+func body_at(foe: Fighter, at: Vector2) -> Vector2:
 	# Leave room for a recumbent human or the larger powered-down robot silhouette.
 	var radius: float = maxf(foe.radius_m, 2.35 if foe.machine else 1.65)
-	return nearest(foe.pos, radius)
+	return nearest(at, radius)
 
 
 func nearest(at: Vector2, radius: float) -> Vector2:

@@ -5,6 +5,33 @@ extends World
 const KNOWN_FLAGS: PackedStringArray = []
 
 var _trip: CabMeter
+var _restarting: bool = false
+
+
+## A whole ride is one local event domain. Its parked cab, city and listeners
+## go away together on retry. Ordinary roam keeps the caller's bus.
+func start(events: EventBus, data: DataStore, master_seed: int) -> void:
+	if LaunchArgs.on("--meter-n41"):
+		events = EventBus.new()
+		add_child(events)
+	super.start(events, data, master_seed)
+
+
+func _exit_tree() -> void:
+	super._exit_tree()  # finish the replay before unhooking the closing stage
+	if _trip == null:
+		return
+	var s: RoamStage = _roam.stage
+	if _roam.view != null:
+		_roam.view.city_view.rig.stop_listening()
+	# References back to their owners keep even a headless trip alive.
+	_roam.live.cursor_px = Callable()
+	s.pilot.ghosts.deploy.dump.stage_now = null
+	s.pocket.heat.also_seen = Callable()
+	if HeatZoneCue._heat == s.pocket.heat:
+		@warning_ignore("return_value_discarded")
+		HeatZoneCue.track(null)
+	TrialArenaClose.release(s.arena)
 
 
 func _register_features(with_views: bool) -> void:
@@ -42,6 +69,7 @@ func _register_features(with_views: bool) -> void:
 		process_priority = RigTickOrder.WORLD_FIRST
 		vehicles.doors.view = false  # the stage already draws him at exit, including ejection
 		_roam.view.hud_view.state.cash_visible = false
+		MeterCurb.mount(_roam.view.city_view, _trip)
 		MeterHud.mount(self, _trip, _roam.view.city_view.markers)
 	add_child(TripMonitor.new(self, _trip, mode != "", _roam.cast))
 
@@ -49,8 +77,19 @@ func _register_features(with_views: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _trip == null or _trip.result == CabMeter.Result.LIVE:
 		return
-	if event.is_action_pressed(&"ui_accept"):
-		get_tree().reload_current_scene.call_deferred()
+	if event.is_action_pressed(&"ui_accept") and not _restarting:
+		# Two devices can both confirm on the same frame, before the deferred call runs.
+		_restarting = true
+		_restart.call_deferred()
+
+
+func _restart() -> void:
+	if not is_inside_tree() or get_tree().current_scene == null:
+		return
+	var result: Error = get_tree().reload_current_scene()
+	if result != OK:
+		_restarting = false
+		Log.error("meter", "Retry failed: %s" % error_string(result))
 
 
 class TripMonitor:
@@ -60,6 +99,7 @@ class TripMonitor:
 	var trace: bool
 	var seen: int = -1
 	var cast: ArenaRigs
+	var carried: LooseMeter
 
 	func _init(scene: World, meter: CabMeter, verbose: bool, actors: ArenaRigs) -> void:
 		world = scene
@@ -72,6 +112,10 @@ class TripMonitor:
 		# GhostFormView restores Rivet after the seat feed. Keep him hidden in the cab.
 		if cast != null and trip.stage.service.driving != null:
 			ArenaCarSeat.show_rivet(cast.rigs, trip.stage.arena.rivet)
+		if cast != null and trip.loose and carried == null:
+			var rig: CutRig = cast.rigs.rig_for(trip.stage.arena.rivet.id)
+			if rig != null:
+				carried = LooseMeter.carry(rig, trip)
 		var tick: int = world.context().clock.tick()
 		if tick == seen:
 			return

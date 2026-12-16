@@ -3,20 +3,24 @@ extends Node2D
 ## A chequered fare ticket over the city's own objective diamond and offscreen arrow.
 
 var trip: CabMeter
-var marks: WorldMarkers
+var guide: MeterGuide = MeterGuide.new()
+var marks: Pin
 var handle: int
-var art: HudArt = HudArt.new()
 var ink: Color = PaletteTokens.shared().color(&"ink")
 var paper: Color = PaletteTokens.shared().color(&"paper")
 var red: Color = PaletteTokens.shared().color(&"vermilion")
+var _ticket: MeterTicket = MeterTicket.new()
 
 
 static func mount(scene: World, meter: CabMeter, markers: WorldMarkers) -> void:
 	var hud: MeterHud = MeterHud.new()
 	hud.trip = meter
-	hud.marks = markers
-	hud.handle = markers.add(&"objective", meter.target() * SimConst.PX_PER_M)
-	markers.objective = hud.handle
+	hud.marks = Pin.new()
+	hud.marks.z_index = 0
+	hud.marks.reduced_motion = markers.reduced_motion
+	markers.add_child(hud.marks)
+	hud.handle = hud.marks.add(&"objective", meter.target() * SimConst.PX_PER_M)
+	hud.marks.objective = hud.handle
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = RenderLayers.canvas(&"hud")
 	scene.add_child(layer)
@@ -26,32 +30,20 @@ static func mount(scene: World, meter: CabMeter, markers: WorldMarkers) -> void:
 func _process(_delta: float) -> void:
 	queue_redraw()
 	if trip.result != CabMeter.Result.LIVE:
-		marks.remove(handle)
+		marks.hide()
 		set_process(false)
 	else:
+		guide.update(trip, trip.stage.service.driving != null)
 		marks.move(handle, trip.target() * SimConst.PX_PER_M)
+		marks.step(trip.drive + trip.decide + trip.walk)
 
 
 func _draw() -> void:
 	var screen: Vector2 = get_viewport_rect().size
 	if trip.result != CabMeter.Result.LIVE:
-		_receipt(screen)
+		_ticket.receipt(self, screen, trip)
 		return
-	var corner: Vector2 = Vector2(screen.x - 332, 26)
-	_ticket(corner, 306, 134)
-	var key: StringName = &"METER__LOOSE" if trip.loose else &"METER__FARE"
-	_text(corner + Vector2(18, 42), Loc.t(key), 19, ink)
-	HudCash.ink_digits(self, art, corner + Vector2(18, 91), "%03d" % trip.fare, 37.0)
-	var sec: int = ceili(trip.left * SimClock.TICK_DT)
-	_text(
-		corner + Vector2(214, 87), Loc.t(&"METER__TIME", {"s": sec}), 28, red if sec <= 8 else ink
-	)
-	var dist: float = trip.stage.arena.rivet.pos.distance_to(trip.target())
-	var args: Dictionary = {"n": 2 if trip.doubled else 1, "m": ceili(dist)}
-	var label: String = Loc.t(&"METER__PHONE", args)
-	if trip.target() == trip.cab.pos:
-		label = Loc.t(&"METER__CAB", args)
-	_text(corner + Vector2(18, 120), label, 18, ink)
+	_ticket.stub(self, screen, trip)
 	_prompt(screen)
 
 
@@ -59,76 +51,118 @@ func _prompt(screen: Vector2) -> void:
 	var pad: bool = InputDevice.shared().pad
 	var words: String = ActionLabels.with_keys(_hint(), pad)
 	var size: int = 22
+	# Leave the wheel next to its ticket, including the opening readout on 16:10.
+	var room: float = screen.x - 884
 	var w: float = (
 		ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	)
-	var at: Vector2 = Vector2((screen.x - w) * 0.5, screen.y - 42)
-	draw_rect(Rect2(at - Vector2(22, 32), Vector2(w + 44, 49)), ink)
+	while size > 17 and w > room:
+		size -= 1
+		w = ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var y: float = screen.y - 42 if w <= room else screen.y - 175
+	var at: Vector2 = Vector2((screen.x - w) * 0.5, y)
+	var bar: Rect2 = Rect2(at - Vector2(22, 32), Vector2(w + 44, 49))
+	draw_rect(bar, ink)
+	if guide.cue in [MeterGuide.Cue.BRAKE, MeterGuide.Cue.FUSE, MeterGuide.Cue.MISSED]:
+		draw_rect(bar, red, false, 4)
 	_text(at, words, size, paper)
-	if trip.depositing > 0:
-		var ratio: float = float(trip.depositing) / trip.bank_ticks
-		draw_rect(Rect2(at + Vector2(-22, 13), Vector2((w + 44) * ratio, 5)), red)
 
 
 func _hint() -> String:
+	var fare: Dictionary = {"fare": trip.fare}
 	if trip.depositing > 0:
-		return Loc.t(&"METER__BANK")
+		return Loc.t(&"METER__DEPOSIT", fare)
 	if trip.loose:
-		return Loc.t(&"METER__SALVAGE")
+		return Loc.t(&"METER__RUN" if trip.fare > 0 else &"METER__EMPTY")
 	if trip.stage.service.driving == null:
-		return Loc.t(&"METER__WALK" if trip.reached else &"METER__RETURN")
+		if trip.reached:
+			return Loc.t(&"METER__WALK_TIP", fare)
+		var here: Vector2 = trip.stage.arena.rivet.pos
+		if here.distance_to(trip.cab.pos) < VehicleService.ENTER_R:
+			return Loc.t(&"METER__RETURN_CAB", {"gate": int(trip.gate_m)})
+		return Loc.t(&"METER__RETURN_FAR")
 	return _driving_hint()
 
 
 func _driving_hint() -> String:
-	if trip.reached:
-		if trip.doubled:
-			return Loc.t(&"METER__LAST")
-		return Loc.t(&"METER__CHOICE", {"pts": trip.second_points})
-	if trip.doubled:
-		return Loc.t(&"METER__COMMIT", {"pts": trip.second_points})
-	var screen_steer: bool = VehicleControls.screen_on() or InputDevice.shared().pad
-	var key: StringName = &"METER__DRIVE" if screen_steer else &"METER__FORWARD"
-	return Loc.t(key, {"pts": trip.first_points})
-
-
-func _receipt(screen: Vector2) -> void:
-	var key: StringName = &"METER__LOST"
-	match trip.result:
-		CabMeter.Result.BANKED:
-			key = &"METER__PAID"
-		CabMeter.Result.SALVAGED:
-			key = &"METER__SAVED"
-		CabMeter.Result.DOWN:
-			key = &"METER__DOWN"
-		CabMeter.Result.ABANDONED:
-			key = &"METER__SWAP"
-	var at: Vector2 = screen * 0.5 - Vector2(236, 142)
-	draw_rect(Rect2(Vector2.ZERO, screen), Color(ink, 0.5))
-	_ticket(at, 472, 284)
-	_text(at + Vector2(26, 54), Loc.t(key), 28, ink)
-	HudCash.ink_digits(self, art, at + Vector2(26, 137), "%03d" % trip.score, 56.0)
-	_text(at + Vector2(202, 132), Loc.t(&"METER__POINTS"), 22, ink)
-	draw_dashed_line(at + Vector2(24, 164), at + Vector2(448, 164), ink, 2, 8)
-	var times: Dictionary = {
-		"drive": _sec(trip.drive), "walk": _sec(trip.walk), "choice": _sec(trip.decide)
-	}
-	_text(at + Vector2(26, 199), Loc.t(&"METER__SPLIT", times), 18, ink)
-	var again: String = ActionLabels.with_keys(Loc.t(&"METER__AGAIN"), InputDevice.shared().pad)
-	_text(at + Vector2(26, 254), again, 22, ink)
-
-
-func _ticket(at: Vector2, width: int, height: int) -> void:
-	var box: Rect2 = Rect2(at, Vector2(width, height))
-	draw_rect(box.grow(4), ink)
-	draw_rect(box, paper)
-	for x: int in range(0, width - 7, 8):
-		draw_rect(Rect2(at + Vector2(x, x % 16), Vector2(8, 8)), ink)
+	var pad: bool = InputDevice.shared().pad
+	var screen: bool = VehicleControls.screen_on()
+	var args: Dictionary = {"one": trip.first_points, "two": trip.second_points}
+	var key: StringName = &"METER__RISK"
+	if not trip.doubled:
+		key = &"METER__PAD" if pad else &"METER__START"
+		if screen:
+			key = &"METER__STICK" if pad else &"METER__WEST"
+	match guide.cue:
+		MeterGuide.Cue.BRAKE:
+			if not pad:
+				args["brake"] = MeterGuide.screen_brake(trip.cab.head) if screen else &"move_down"
+				key = &"METER__BRAKE_LAST" if trip.doubled else &"METER__BRAKE"
+			elif screen:
+				var action: StringName = MeterGuide.screen_brake(trip.cab.head)
+				args["brake"] = ActionLabels.action_name(action)
+				key = &"METER__PAD_BACK_LAST" if trip.doubled else &"METER__PAD_BACK"
+			else:
+				key = &"METER__BRAKE_PAD_LAST" if trip.doubled else &"METER__BRAKE_PAD"
+		MeterGuide.Cue.WIDE:
+			args["gate"] = int(trip.gate_m)
+			key = &"METER__WIDE"
+		MeterGuide.Cue.JAM:
+			key = &"METER__JAM"
+		MeterGuide.Cue.MISSED:
+			key = &"METER__OVERSHOT"
+		MeterGuide.Cue.FUSE:
+			key = &"METER__FUSE_EXIT" if trip.reached else &"METER__FUSE"
+		MeterGuide.Cue.EXIT:
+			key = &"METER__LAST" if trip.doubled else &"METER__ARRIVE"
+	return Loc.t(key, args)
 
 
 func _text(at: Vector2, words: String, size: int, color: Color) -> void:
 	draw_string(ThemeDB.fallback_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
-func _sec(ticks: int) -> String:
-	return "%.1f" % (ticks * SimClock.TICK_DT)
+## Aiming at the taxi or phone, use the normal diamond unless the HUD hides it.
+## Keep the arrow on the ray to the actual objective, clear of the upper ticket,
+## lower prompt and the loadout. The city outside this challenge is unaffected.
+class Pin:
+	extends WorldMarkers
+
+	func _draw() -> void:
+		if not _pos.has(objective):
+			return
+		var xf: Transform2D = get_global_transform_with_canvas()
+		var screen: Vector2 = get_viewport_rect().size
+		var goal: Vector2 = xf * _pos[objective]
+		var actual: Vector2 = pointer_at(xf, screen)
+		if actual == Vector2.INF:
+			actual = goal
+		var pin: Vector2 = fit(screen, actual)
+		if pin == actual:
+			super._draw()
+			return
+		var dir: Vector2 = (goal - screen * 0.5).normalized()
+		var size: float = pointer["size_px"]
+		var rim: float = pointer["rim_px"]
+		var dims: Vector2 = Vector2(size, rim)
+		var tint: Color = pointer["color"]
+		var px: float = 1.0 / maxf(xf.get_scale().x, 0.001)
+		MarkerShapes.arrow(self, xf.affine_inverse() * pin, dir, dims * px, tint)
+
+	static func fit(screen: Vector2, pin: Vector2) -> Vector2:
+		var c: Vector2 = screen * 0.5
+		var ray: Vector2 = pin - c
+		var upper: Vector2 = Vector2(screen.x - MeterTicket.SIZE.x - 56, MeterTicket.SIZE.y + 56)
+		var lower: Vector2 = Vector2(356, screen.y - 206)
+		var t: float = 1.0
+		if pin.y > screen.y - 120 and ray.y > 0.0:
+			t = (c.y - 120) / ray.y
+		# Bevel the two far corners. A square corner magnifies tiny changes
+		# in heading at the outer edge, especially on wider screens.
+		if ray.x * ray.y < 0:
+			var corner: Vector2 = upper if ray.x > 0 else lower
+			var edge: Vector2 = (corner - c).abs()
+			var slope: Vector2 = Vector2(0.2, 1.0)
+			var bevel: float = edge.dot(slope) / ray.abs().dot(slope)
+			t = minf(t, maxf(edge.x / absf(ray.x), bevel))
+		return pin if t >= 1.0 else c + ray * maxf(t, 0.0)

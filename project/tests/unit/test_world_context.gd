@@ -72,3 +72,17 @@ func test_autoload_budget() -> void:
 			names.append(key.trim_prefix("autoload/"))
 	assert_lte(names.size(), AUTOLOAD_CAP, "ARC-02: %s" % ", ".join(names))
 	assert_does_not_have(names, "DebugTools", "DebugTools is never an autoload")
+
+
+func test_attempt_bus_does_not_replace_the_autoload_for_another_world() -> void:
+	var local: World = autofree(World.new())
+	var bus: EventBus = autofree(EventBus.new())
+	local.start(bus, Data, 2)
+	var plain: World = add_child_autofree(World.new())
+	assert_same(plain.context().events, Events)
+	assert_same(local.context().events, bus)
+	watch_signals(bus)
+	watch_signals(Events)
+	local.context().events.vehicle_exited.emit(3)
+	assert_signal_emitted_with_parameters(bus, "vehicle_exited", [3])
+	assert_signal_not_emitted(Events, "vehicle_exited")

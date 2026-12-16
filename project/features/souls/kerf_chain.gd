@@ -94,10 +94,7 @@ func step(ghost: GhostDeploy, forms: GhostForms) -> void:
 			route.before -= 1
 		if not foe.alive() or not foe.exposed:
 			continue
-		var stage := ghost.dump.stage_now
-		if turning and not GhostDeploySpot.clear(stage, last, route.corner):
-			continue
-		if GhostDeploySpot.clear(stage, route.corner if turning else last, foe.pos):
+		if route.clear_leg(ghost, last, foe.pos, turning):
 			if turning:
 				route.before = -1
 				line = route.outgoing

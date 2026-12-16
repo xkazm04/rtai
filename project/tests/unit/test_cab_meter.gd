@@ -128,6 +128,61 @@ func test_replacement_car_abandons_attempt() -> void:
 	assert_eq(trip.score, 0)
 
 
+func test_phone_needs_the_driver_in_the_taxi_even_if_it_keeps_rolling() -> void:
+	_reach(trip.first + Vector2.UP * (trip.gate_m + 0.1))
+	car.pos = trip.first
+	_foot(trip.first)
+	assert_false(trip.reached)
+	assert_eq(trip.depositing, 0)
+	assert_eq(trip.score, 0)
+	_reach(trip.first + Vector2.UP * trip.gate_m)
+	assert_true(trip.reached)
+	_foot(trip.first + Vector2.UP * trip.drop_m)
+	assert_eq(trip.score, trip.first_points)
+
+
+func test_commit_only_past_the_stripe_and_never_switches_back() -> void:
+	_reach(trip.first)
+	var stripe: Vector2 = trip.first + Vector2.LEFT * trip.gate_m
+	_reach(stripe)
+	assert_false(trip.doubled)
+	_reach(stripe + Vector2.LEFT * 0.05)
+	assert_true(trip.doubled)
+	_reach(trip.first)
+	_foot(trip.first)
+	assert_eq(trip.stop(), trip.second)
+	assert_eq(trip.score, 0)
+
+
+func test_crashing_an_empty_taxi_does_not_buy_a_payout() -> void:
+	car.state = VehicleBody.State.WRECK
+	_reach(trip.first)
+	_foot(trip.first)
+	assert_true(trip.loose)
+	assert_false(trip.reached)
+	assert_eq(trip.fare, 0)
+	assert_eq(trip.score, 0)
+
+
+func test_death_on_the_last_deposit_tick_wins_over_the_fare() -> void:
+	_reach(trip.first)
+	for i: int in trip.bank_ticks - 1:
+		trip.advance(null, trip.first, true)
+	assert_eq(trip.depositing, trip.bank_ticks - 1)
+	trip.advance(null, trip.first, false)
+	assert_eq(trip.result, CabMeter.Result.DOWN)
+	assert_eq(trip.score, 0)
+
+
+func test_full_deposit_on_the_final_salvage_tick_still_counts() -> void:
+	_reach(trip.first)
+	trip.left = trip.bank_ticks
+	car.state = VehicleBody.State.WRECK
+	_foot(trip.first)
+	assert_eq(trip.result, CabMeter.Result.SALVAGED)
+	assert_eq(trip.score, trip.first_points)
+
+
 func _reach(pos: Vector2) -> void:
 	car.pos = pos
 	trip.advance(car, pos, true)

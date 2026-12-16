@@ -1,0 +1,170 @@
+extends "res://tests/support/relay_fixture.gd"
+
+
+func test_a_crossing_without_a_body_beyond_the_corner_never_shows_a_turn() -> void:
+	_charge()
+	@warning_ignore("return_value_discarded")
+	_foe(-1.5, 0)
+	_tick()
+	var view: KerfChainView = _view()
+	assert_true(view.visible)
+	assert_false(view._idle)
+	_tick(&"ghost_deploy_3")
+	view._process(0.0)
+	assert_true(relay.reserved)
+	assert_false(view._ready_turn)
+	_run(30)
+	assert_eq(chain.cut_ticks.size(), 1)
+	assert_eq(chain.bent_index, -1)
+
+
+func test_preview_and_cut_share_the_clearance_between_two_outgoing_bodies() -> void:
+	_charge()
+	var first: Fighter = _foe(-1.0, 0)
+	var next: Fighter = _foe(0.5, 1.3)
+	var far: Fighter = _foe(-0.5, 2.4)
+	arena.walls.boxes.append(Rect2(POINT + Vector2(-0.09, 1.8), Vector2(0.18, 0.1)))
+	assert_true(GhostDeploySpot.clear(session.stage, POINT, far.pos))
+	assert_false(GhostDeploySpot.clear(session.stage, next.pos, far.pos))
+	_tick()
+	var view: KerfChainView = _view()
+	assert_true(view._idle)
+	assert_eq(view._route.targets, [next] as Array[Fighter])
+	_tick(&"ghost_deploy_3")
+	_run(30)
+	assert_false(first.alive() or next.alive())
+	assert_true(far.alive())
+	assert_eq(chain.cut_ticks.size(), 2)
+
+
+func test_last_frame_does_not_offer_an_already_expiring_press() -> void:
+	_charge()
+	@warning_ignore("return_value_discarded")
+	_foe(-1.5, 0)
+	@warning_ignore("return_value_discarded")
+	_foe(0, 2.0)
+	_run(relay.left - 2)
+	var view: KerfChainView = _view()
+	assert_true(view._idle)
+	_tick()
+	view._process(0.0)
+	assert_eq(relay.left, 1)
+	assert_false(view._idle)
+	_tick(&"ghost_deploy_3")
+	_run(30)
+	assert_eq(chain.bent_index, -1)
+
+
+func test_short_aim_leaves_a_visible_gap_even_when_kerf_can_snap_straight() -> void:
+	_charge()
+	@warning_ignore("return_value_discarded")
+	_foe(-1.5, 0)
+	@warning_ignore("return_value_discarded")
+	_foe(0, 2.0)
+	_tick(&"", 4.2)
+	var view: KerfChainView = _view()
+	assert_true(view._stroke.short)
+	assert_false(view._idle)
+	assert_eq(view._stroke.to, START + Vector2.RIGHT * relay.view_input.aim_m)
+	assert_gt(POINT.distance_to(view._stroke.to), SoulsN39.shipped().circuit_half_m)
+	_tick(&"ghost_deploy_3", 4.2)
+	view._process(0.0)
+	assert_false(view._stroke.short)
+	assert_false(view._stroke.pending)
+	_run(30)
+	assert_eq(chain.bent_index, -1)
+
+
+func test_bridge_uses_only_the_gap_and_waits_until_impact_to_show_the_cut() -> void:
+	_charge()
+	@warning_ignore("return_value_discarded")
+	_foe(-1.0, 0)
+	var other: Fighter = _foe(0, 2.0)
+	_tick(&"ghost_deploy_3")
+	_run(12)
+	var view: KerfChainView = _view()
+	for i: int in 7:
+		view._process(0.0)
+		assert_true(view._stroke.pending)
+		assert_almost_eq(view._stroke.built, float(i + 1) / 7.0, 0.001)
+		assert_eq(view._bend, -1)
+		assert_true(other.alive())
+		_tick()
+	view._process(0.0)
+	assert_false(view._stroke.pending)
+	assert_eq(view._bend, 2)
+	assert_false(other.alive())
+
+
+func test_pending_bridge_stops_on_a_block_or_death_and_keeps_still_when_reduced() -> void:
+	_charge()
+	@warning_ignore("return_value_discarded")
+	_foe(-1.0, 0)
+	@warning_ignore("return_value_discarded")
+	_foe(0, 2.0)
+	_tick(&"ghost_deploy_3")
+	_run(12)
+	var stroke: RelayStroke = RelayStroke.new()
+	stroke.wait_for(ghost, true)
+	assert_true(stroke.pending)
+	assert_eq(stroke.built, 1.0)
+	arena.walls.boxes.append(Rect2(POINT + Vector2(-0.2, 0.8), Vector2(0.4, 0.1)))
+	stroke.reset()
+	stroke.wait_for(ghost, false)
+	assert_false(stroke.pending)
+	arena.walls.boxes.remove_at(arena.walls.boxes.size() - 1)
+	arena.rivet.hp = 0
+	stroke.wait_for(ghost, false)
+	assert_false(stroke.pending)
+
+
+func test_leaving_a_stacked_pair_drops_the_cue_on_the_first_away_sample() -> void:
+	_charge()
+	@warning_ignore("return_value_discarded")
+	_foe(-1.5, 0)
+	@warning_ignore("return_value_discarded")
+	_foe(0, 2.0)
+	@warning_ignore("return_value_discarded")
+	_foe(0.01, 2.01)
+	_tick()
+	var view: KerfChainView = _view()
+	assert_true(view._idle)
+	assert_true(view._ready_turn)
+	var bits: int = PlayerCommand.pack_aim(Vector2.LEFT, session.actions, 6.0)
+	session.stage.tick += 1
+	session.pilot.drive(session.stage, TickInput.new(bits))
+	view._process(0.0)
+	assert_false(view._idle)
+	assert_false(view._ready_turn)
+	assert_false(view._stroke.short)
+	assert_null(view._route)
+	assert_gt(relay.left, 0)
+	session.stage.tick += 1
+	bits |= 1 << session.actions.bit(&"ghost_deploy_3")
+	session.pilot.drive(session.stage, TickInput.new(bits))
+	assert_false(relay.reserved)
+	_run(30)
+	assert_eq(chain.bent_index, -1)
+
+
+func test_neither_a_boss_lock_nor_a_boss_beyond_the_corner_can_offer_a_turn() -> void:
+	_charge()
+	var first: Fighter = _foe(-1.5, 0)
+	var other: Fighter = _foe(0, 2.0)
+	var regular := first.kind
+	_tick()
+	var view: KerfChainView = _view()
+	assert_true(view._idle)
+	for boss: Fighter in [first, other]:
+		boss.kind = Fighter.Kind.BOSS
+		_tick()
+		var before: String = session.world.loop().state_hash()
+		view._process(0.0)
+		assert_eq(view._target, first)
+		assert_false(view._idle)
+		assert_false(view._ready_turn)
+		assert_eq(session.world.loop().state_hash(), before)
+		boss.kind = regular
+		_tick()
+		view._process(0.0)
+		assert_true(view._idle)
