@@ -1,0 +1,98 @@
+class_name RivetSoleSheet
+extends RefCounted
+## A short two-leg rig on the existing printed card. Helmet, collar and shoulders
+## keep the pose. Pelvis, knee and ankle take successively more of the step.
+## The two inner rails slide to either side of the gap between the boots.
+## The sprite keeps its tint, outline and visibility (including the guard's alpha).
+
+const BAND: PackedFloat32Array = [0.0, 0.48, 0.64, 0.77, 0.87, 1.0]
+const LOAD: PackedFloat32Array = [0.0, 0.0, 0.08, 0.57, 1.0, 1.0]
+const VERTICES: int = 24
+
+var _shift: Vector2
+var _cell: Vector2i
+var _sole: float
+var _run: bool
+var _sheet: Texture2D
+var _observer: int = 0
+var _quads: PackedInt32Array = []
+var _corners: PackedVector2Array = []
+var _uvs: PackedVector2Array = []
+
+
+func _init() -> void:
+	var a: int = _corners.resize(VERTICES)
+	var b: int = _uvs.resize(VERTICES)
+	assert(a == OK and b == OK)
+	for i: int in BAND.size() - 1:
+		for column: int in 3:
+			var p: int = i * 4 + column
+			_quads.append_array([p, p + 1, p + 4, p + 4, p + 1, p + 5])
+
+
+## The draw signal follows Sprite2D's own command. Replace just that command
+## for a matching contact. A late hold or sheet swap leaves the sprite intact.
+func pose(card: Sprite2D, shift: Vector2, sole: float, running: bool) -> void:
+	if _observer != card.get_instance_id():
+		_observer = card.get_instance_id()
+		var status: Error = card.draw.connect(_draw.bind(card))
+		assert(status == OK)
+	_shift = shift
+	_cell = card.frame_coords
+	_sole = sole
+	_run = running
+	_sheet = card.texture
+	card.queue_redraw()
+
+
+func release(card: Sprite2D) -> void:
+	if _sheet != null:
+		_sheet = null
+		card.queue_redraw()
+
+
+func _draw(card: Sprite2D) -> void:
+	if _sheet == null or _sheet != card.texture or _cell != card.frame_coords:
+		return
+	var box: Rect2 = card.get_rect()
+	var shift: Vector2 = card.global_transform.affine_inverse().basis_xform(_shift)
+	var fore: bool = _run and _cell.x % 4 == 0
+	var rear: bool = _run and _cell.x % 4 == 2
+	var rails: Vector4 = _rails(shift.x, box.size.x, fore, rear)
+	for i: int in BAND.size():
+		for j: int in 4:
+			var left: bool = (j < 2) != (_cell.y > 4)
+			var free_leg: bool = (fore and left) or (rear and not left)
+			var at: Vector2 = Vector2(rails[j], BAND[i])
+			var pull: Vector2 = shift * LOAD[i]
+			if free_leg:
+				pull.x *= 0.0 if fore else 0.22
+				pull.y *= 0.70
+			_corners[i * 4 + j] = box.position + box.size * at + pull
+			_uvs[i * 4 + j] = (Vector2(_cell) + at) / 8.0
+	var item: RID = card.get_canvas_item()
+	RenderingServer.canvas_item_clear(item)
+	RenderingServer.canvas_item_add_triangle_array(
+		item,
+		_quads,
+		_corners,
+		PackedColorArray(),
+		_uvs,
+		PackedInt32Array(),
+		PackedFloat32Array(),
+		_sheet.get_rid()
+	)
+
+
+## Front pad and trailing toe extend 26 and 17 texels from their datum.
+## Pull the seam close on compression. The narrowest gap still exceeds the
+## maximum allowed displacement, so the knees cannot fold inside out.
+func _rails(x: float, width: float, fore: bool, rear: bool) -> Vector4:
+	if not fore and not rear:
+		return Vector4(0.0, 0.34, 0.66, 1.0)
+	var to_free: float = -1.0 if fore else 1.0
+	var facing: float = -1.0 if _cell.y > 4 else 1.0
+	var gap: float = lerpf(54.0, 39.0, smoothstep(-6.0, 6.0, x * facing * to_free))
+	var edge: float = _sole + to_free * (26.0 if fore else 17.0)
+	var mid: float = 0.5 + facing * (edge + to_free * gap * 0.5) / width
+	return Vector4(0.0, mid - gap * 0.5 / width, mid + gap * 0.5 / width, 1.0)
