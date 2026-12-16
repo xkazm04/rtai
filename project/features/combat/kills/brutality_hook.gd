@@ -117,7 +117,7 @@ func attach_view(p_view: Node) -> void:
 	view.styles.burst_fx.flinch = not ArenaArgs.parse().has("--no-shard-flinch")  # the A/B's before
 	FightShardArt.own_pop = view.styles.burst_fx.flinch
 	layer.add_child(view)
-	_finales = StreetFinales.attach(_stage.arena, view)
+	_finales = StreetFinales.attach(_stage, view)
 
 
 ## Owner call (combat note item 4, n7-ranged): `--shard-pop=<ticks>` sets how long a homing

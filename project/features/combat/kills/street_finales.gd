@@ -15,17 +15,23 @@ class Take:
 
 
 var _arena: CombatArena
+var _street: GauntletStreet
 var _view: KillView
 var _host: ArenaRigs
 var _credited: int = -1
 var _active: Array[Take] = []
 
 
-static func attach(arena: CombatArena, view: KillView) -> StreetFinales:
+static func attach(stage: ArenaStage, view: KillView) -> StreetFinales:
+	var arena: CombatArena = stage.arena
 	if not arena is GauntletCombat or LaunchArgs.value("--finales-n42") != "on":
 		return null
 	FinaleRegistration.warm()
 	var pass_node: StreetFinales = StreetFinales.new()
+	for hook: ArenaHook in stage.hooks:
+		if hook is GauntletStreet:
+			pass_node._street = hook
+			break
 	pass_node._arena = arena
 	pass_node._view = view
 	pass_node.process_priority = 4
@@ -56,7 +62,7 @@ func offer(h: Fighter, event: KillEvent, host: RigHost) -> void:
 	if shot.serial < 0 and not cue.machine:
 		return
 	_host = host as ArenaRigs
-	shot.body = FinaleBody.snapshot(_host, cue, _arena)
+	shot.body = FinaleBody.snapshot(_host, cue, _street.rest if _street != null else null)
 	if shot.body != null:
 		add_child(shot.body)
 		_active.append(shot)

@@ -21,7 +21,7 @@ var _start: Transform2D
 var _pivot: Node2D = Node2D.new()
 
 
-static func snapshot(host: ArenaRigs, cue: FinaleCue, arena: CombatArena) -> FinaleBody:
+static func snapshot(host: ArenaRigs, cue: FinaleCue, road: GauntletRest) -> FinaleBody:
 	var rig: CutRig = RobotShutdownFx.rig_for(host, cue.victim)
 	var card: Sprite2D = _card(host, rig, cue.victim)
 	if card == null:
@@ -43,7 +43,7 @@ static func snapshot(host: ArenaRigs, cue: FinaleCue, arena: CombatArena) -> Fin
 	shot._pivot.add_child(shot._fall)
 	shot._reg = FinaleRegistration.bind(cue, shot._fall, shot._live)
 	var end: FinaleMotion = FinaleMotion.sample(cue, FinaleMotion.SPAN)
-	shot.landing.configure(arena, shot.ground, end, shot._reg)
+	shot.landing.configure(road, shot.ground, end, shot._reg)
 	shot._end_heading = shot.landing.heading
 	if shot._reg != null:
 		shot._reg.orient(RigHeadCard.frame_of(shot._end_heading))

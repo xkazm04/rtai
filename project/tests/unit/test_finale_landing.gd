@@ -3,6 +3,13 @@ extends GutTest
 ## projection for a death behind cover is often on the far side of the solid.
 
 
+class Outstretched:
+	extends FinaleRegistration
+
+	func rest(_face: Vector2i) -> Rect2:
+		return Rect2(0, -8, 76, 15)
+
+
 func test_projection_never_uses_the_opposite_edge_of_a_car() -> void:
 	var box: Rect2 = Rect2(100, 100, 120, 50)
 	var body: Rect2 = Rect2(120, 116, 75, 35)
@@ -43,3 +50,17 @@ func test_an_almost_clear_rectangle_loses_to_a_safe_rest() -> void:
 	l._try(Rect2(-38, -10, 76, 15), PI, 4, Vector2.ZERO)
 	assert_false(l.blocked)
 	assert_eq(l.heading, PI)
+
+
+func test_pickup_near_the_end_of_wave_one_leaves_space_on_the_right() -> void:
+	# Rain 11, tick 690. The patrol stands 16.7 px past the first bumper. The exit
+	# gate at 1772.8 is for living actors. The pavement continues to the next pickup.
+	var boxes: Array[Rect2] = [Rect2(49.7, 3.75, 4.6, 1.9), Rect2(57.7, 3.75, 4.6, 1.9)]
+	var road: GauntletRest = GauntletRest.new(Rect2(0, -6, 84, 12), boxes)
+	var end: FinaleMotion = FinaleMotion.new()
+	end.shift = Vector2(-1, 24)
+	var landing: FinaleLanding = FinaleLanding.new()
+	landing.configure(road, Vector2(1754.285, 155.86), end, Outstretched.new())
+	assert_false(landing.blocked)
+	assert_eq(landing.shift, Vector2.ZERO)
+	assert_eq(road._boxes, boxes)

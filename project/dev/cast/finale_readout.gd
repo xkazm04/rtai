@@ -67,6 +67,7 @@ func _isolate() -> void:
 
 func _event(h: Fighter, weapon: StringName, _dir: Vector2, _at: Vector2, kind: StringName) -> void:
 	_hits[h.id] = _hits.get(h.id, 0) + 1
+	cases[h.id]["resolved"] = _hook._fire.weapon_of(h.id, weapon)
 	cases[h.id].merge(
 		{"weapon": weapon, "damage": kind, "shutdown": h.has_meta(KillEvent.SHUTDOWN)}
 	)
@@ -110,7 +111,7 @@ func _sample(h: Fighter) -> Dictionary:
 		"y": at.y,
 		"face": [h.facing.x, h.facing.y],
 		"hp": h.hp,
-		"tell": h.tell_left,
+		"tell": RangedTell.left(h, _arena) if h.has_meta(RangedTell.SCRIPT_DUE) else h.tell_left,
 		"swing": h.swing_left,
 		"hurt": h.hurt_tick,
 		"events": _hits.get(h.id, 0),

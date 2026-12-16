@@ -18,17 +18,19 @@ var _boxes: Array[Rect2] = []
 var _from: Vector2
 
 
-func configure(arena: CombatArena, at: Vector2, end: FinaleMotion, reg: FinaleRegistration) -> void:
+func configure(rest: GauntletRest, at: Vector2, end: FinaleMotion, reg: FinaleRegistration) -> void:
 	heading = end.heading
-	if reg == null or arena.squad_ai == null or arena.walls == null:
+	if reg == null or rest == null:
 		return
 	var ppm: float = SimConst.PX_PER_M
-	var bounds: Rect2 = arena.squad_ai.pit.bounds
+	# The AI's forward limit can cut the road in half at the end of a wave.
+	# Keep the drawing on actual pavement, using the current rebuilt street.
+	var bounds: Rect2 = rest._road
 	if not bounds.grow(0.5).has_point(at / ppm):
 		return
 	_from = at
 	_road = Rect2(bounds.position * ppm, bounds.size * ppm)
-	for box: Rect2 in arena.walls.boxes:
+	for box: Rect2 in rest._boxes:
 		if box.grow(6.0).has_point(at / ppm):
 			_boxes.append(Rect2(box.position * ppm, box.size * ppm))
 	for step: int in STEPS:
