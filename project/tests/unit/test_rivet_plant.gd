@@ -107,6 +107,14 @@ func _sweep(card: Sprite2D, sheet: RivetSoleSheet, art: String, run: bool) -> fl
 			sheet.pose(card, shift, ink.z, run)
 			sheet._layout(rect, shift)
 			smallest = minf(smallest, _min_area(sheet._corners, sheet._quads))
+	# The retained ankle can lie in any direction when a turn begins.
+	var radius: float = RivetPlant.RUN_REACH if run else RivetPlant.WALK_REACH
+	if not run and cell.y % 4 == 1:
+		radius = RivetPlant.TURN_REACH
+	for i: int in 24:
+		var delta: Vector2 = Vector2.RIGHT.rotated(i * TAU / 24.0) * radius
+		sheet._layout(rect, delta)
+		smallest = minf(smallest, _min_area(sheet._corners, sheet._quads))
 	sheet.release(card)
 	return smallest
 
@@ -147,3 +155,28 @@ func _check_walk(cell: Vector2i, step: Vector2, art: String) -> void:
 	var b: Vector3 = RivetPlant.contact(cell, false, ph + 0.09375, step, art)
 	assert_almost_eq(Vector2(a.x - b.x, a.y - b.y), step * 0.75, Vector2.ONE * 0.001)
 	assert_lte(Vector2(a.x, a.y).length(), RivetPlant.TURN_REACH + 0.001)
+
+
+func test_swinging_the_velocity_across_a_held_cell_keeps_the_contact() -> void:
+	var plant: RivetPlant = RivetPlant.new()
+	var card: Sprite2D = Sprite2D.new()
+	add_child_autofree(card)
+	card.texture = GradientTexture2D.new()
+	card.hframes = 8
+	card.vframes = 8
+	card.frame_coords = Vector2i(0, 2)
+	var dt: float = SimClock.TICK_DT
+	var start: Vector2 = plant._follow(card, Vector2(6, 2), 20.0, 0.0, 15.0)
+	assert_eq(start, Vector2(6, 2))
+	card.global_position = Vector2(4, -2)
+	var held: Vector2 = plant._follow(card, Vector2.ZERO, 20.0, dt, 15.0)
+	assert_eq(held, Vector2(2, 4))
+	assert_eq(plant._follow(card, Vector2.LEFT, 20.0, dt, 15.0), held)
+	card.frame_coords = Vector2i(1, 2)
+	var changed: Vector2 = plant._follow(card, Vector2.ZERO, 20.0, dt * 2, 2.0)
+	assert_eq(changed, Vector2(15, 4))
+	card.frame_coords = Vector2i(4, 2)
+	assert_eq(plant._follow(card, Vector2.RIGHT, 20.0, dt * 3, 2.0), Vector2.RIGHT)
+	assert_eq(plant._follow(card, Vector2.LEFT, 20.0, dt * 8, 2.0), Vector2.LEFT)
+	card.global_position = Vector2(300, 50)
+	assert_eq(plant._follow(card, Vector2.ONE, 20.0, dt * 9, 2.0), Vector2.ONE)

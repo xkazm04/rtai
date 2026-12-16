@@ -8,11 +8,11 @@ const FLAG: String = "--rivet-n41"
 const META: StringName = &"rivet_plant"
 const LEAN: float = 0.075
 const KEEP: float = 0.73
-## Maximum ankle excursion, in the sheet's texels. Half a pose either side of
-## a short run step. Stops a strafe or a changed speed stretching the shin.
+## Maximum ankle excursion, in sheet texels. A diagonal walking step
+## covers a larger gap between successive drawings than a profile one.
 const RUN_REACH: float = 28.5
 const WALK_REACH: float = 13.0
-const TURN_REACH: float = 28.0
+const TURN_REACH: float = 32.0
 ## Signed sole midpoint from the centre of a cell, in texels toward the facing.
 ## Order is run 1, 2, 5, 6, then walk 1, 2, 5, 6. tools/film/foot_slide.py:sole_x on
 ## alpha >= 64, left-facing cells reversed, trailing on run 2 and 6, 0 for flight.
@@ -57,6 +57,10 @@ const PAIR_FROM: PackedInt32Array = [-1, 0, 2, -1, -1, 4, 6, -1]
 
 var _last: float = -1.0
 var _carry: float = 0.0
+var _sheet: RID
+var _support: int = -1
+var _ground: Vector2
+var _when: float = -1.0
 var _legs: RivetSoleSheet = RivetSoleSheet.new()
 
 
@@ -142,8 +146,33 @@ func _place(rig: CutRig, card: Sprite2D, cell: Vector2i, running: bool) -> void:
 	var step: Vector2 = dir * (cycle / (8.0 * pixel))
 	var ink: Vector3 = contact(cell, running, ph, step, art)
 	var shift: Vector2 = Vector2(ink.x, ink.y) * pixel
+	var limit: float = RUN_REACH if running else (TURN_REACH if cell.y % 4 == 1 else WALK_REACH)
+	shift = _follow(card, shift, pixel * limit, rig.t_alive, ink.z)
 	if not shift.is_zero_approx():
 		_legs.pose(card, shift, ink.z, running)
+
+
+## A turn can run the phase backwards or swing the velocity away from
+## its drawing mid-step. Keep this ankle on its first point until the next
+## support. The normal reach limit still wins if the body moves past it.
+## A new strip, discontinuous pose clock or teleport starts afresh.
+func _follow(card: Sprite2D, offset: Vector2, reach: float, time: float, sole: float) -> Vector2:
+	var chosen: Vector2 = offset
+	var rid: RID = card.texture.get_rid()
+	var side: float = -1.0 if card.frame_coords.y > 4 else 1.0
+	var point: Vector2 = card.global_transform * Vector2(sole * side, 0.0)
+	# Four consecutive drawings belong to the same leg in the same row.
+	var leg: int = card.frame >> 2
+	var ticks: int = roundi((time - _when) / SimClock.TICK_DT)
+	if _sheet == rid and _support == leg and ticks >= 0 and ticks <= 1:
+		var carry: Vector2 = _ground - point
+		if carry.distance_to(offset) < reach * 1.4:
+			chosen = carry.limit_length(reach)
+	_sheet = rid
+	_support = leg
+	_when = time
+	_ground = point + chosen
+	return chosen
 
 
 ## The two farthest observed placements bound the support interval. Their

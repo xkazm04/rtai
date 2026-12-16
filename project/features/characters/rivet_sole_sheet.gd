@@ -5,7 +5,9 @@ extends RefCounted
 ## The two inner rails slide to either side of the gap between the boots.
 ## The sprite keeps its tint, outline and visibility (including the guard's alpha).
 
-const BAND: PackedFloat32Array = [0.0, 0.48, 0.64, 0.77, 0.87, 1.0]
+## Leave three transparent texels at the crown. The outline shader can
+## otherwise collect a sliver of the adjacent row while the sprite leans.
+const BAND: PackedFloat32Array = [0.016, 0.48, 0.64, 0.77, 0.87, 1.0]
 const LOAD: PackedFloat32Array = [0.0, 0.0, 0.08, 0.57, 1.0, 1.0]
 const VERTICES: int = 24
 
@@ -71,8 +73,9 @@ func _draw(card: Sprite2D) -> void:
 	)
 
 
-## A diagonal walker swings its glove lower than the runner. Put more of
-## the sideways load below that glove, on the inner two rails of the foot.
+## A diagonal walker swings its glove lower than the runner. Share the
+## vertical load across the hip and knee. Take less of the lateral shift
+## at the outer rails so the wrist can pass close to the thigh.
 func _layout(box: Rect2, shift: Vector2) -> void:
 	var diagonal: bool = not _run and _cell.y % 4 == 1
 	var fore: bool = _run and _cell.x % 4 == 0
@@ -85,14 +88,16 @@ func _layout(box: Rect2, shift: Vector2) -> void:
 			var at: Vector2 = Vector2(rails[j], BAND[i])
 			var pull: Vector2 = shift * LOAD[i]
 			if diagonal:
-				if i == 3:
+				if i == 2:
+					pull = Vector2(shift.x * 0.16, shift.y * 0.23)
+				elif i == 3:
 					at.y = 0.785
-					pull = shift * 0.28
+					pull = Vector2(shift.x * 0.46, shift.y * 0.56)
 				elif i == 4:
 					at.y = 0.94
 				if j == 0 or j == 3:
-					pull.x = 0.0
-					pull.y *= 0.62 if i >= 4 else 0.0
+					pull.x *= 0.48
+					pull.y *= 0.82
 			if free_leg:
 				pull.x *= 0.0 if fore else 0.22
 				pull.y *= 0.70
@@ -105,8 +110,8 @@ func _layout(box: Rect2, shift: Vector2) -> void:
 ## maximum allowed displacement, so the knees cannot fold inside out.
 func _rails(x: float, width: float, fore: bool, rear: bool) -> Vector4:
 	if not _run and _cell.y % 4 == 1:
-		var sole_x: float = clampf(_sole, -25.0, 25.0) * (-1.0 if _cell.y > 4 else 1.0)
-		return Vector4(0.0, 0.5 + (sole_x - 22.0) / width, 0.5 + (sole_x + 22.0) / width, 1.0)
+		var sole_x: float = clampf(_sole, -19.0, 19.0) * (-1.0 if _cell.y > 4 else 1.0)
+		return Vector4(0.0, 0.5 + (sole_x - 20.0) / width, 0.5 + (sole_x + 20.0) / width, 1.0)
 	if not fore and not rear:
 		return Vector4(0.0, 0.34, 0.66, 1.0)
 	var to_free: float = -1.0 if fore else 1.0
