@@ -1,9 +1,10 @@
 extends "res://dev/cast/cast_lineup.gd"
-## Staged drawing study. The studio supplies marks and intent, then the live feed, LOD,
-## damage events and views own every pixel. One tick per frame under --fixed-fps 60.
+## Staged marks and intent, live feed, damage and LOD. One tick per frame under --fixed-fps 60.
 ## GTAI_ACTING_TRACE writes the pose visible AFTER frame_pre_draw, including planted feet.
 
-const KNOWN_FLAGS: PackedStringArray = ["--pitch", "--ticks", "--cut", "--matte", "--turn"]
+const KNOWN_FLAGS: PackedStringArray = [
+	"--pitch", "--ticks", "--cut", "--matte", "--turn", "--four"
+]
 const CYCLE: int = 180
 const STRIKE: int = 76
 const IMPACT: int = 121
@@ -14,12 +15,12 @@ const FRONT: Array[Vector2] = [Vector2.ONE, Vector2(-1, 1), Vector2.RIGHT, Vecto
 const BACK: Array[Vector2] = [Vector2(1, -1), -Vector2.ONE, Vector2.DOWN, Vector2.UP]
 const FACES: Array[Vector2] = FRONT + BACK
 
-var _host: ArenaRigs
 var _cast: Array[Fighter] = []
 var _trace: ActingTrace = ActingTrace.new()
 var _frame: int = -1
 var _ticks: int
 var _cut: int
+var _quartet: bool
 var _turn: bool
 
 
@@ -29,6 +30,7 @@ func _ready() -> void:
 	_pitch = args.text("--pitch", "55").to_int()
 	_ticks = args.text("--ticks", "1440").to_int()
 	_cut = args.text("--cut", "-1").to_int()
+	_quartet = args.has("--four")
 	_turn = args.has("--turn")
 	_ppm = 32
 	if _pitch not in [0, 55, 70] or _ticks <= 0 or _cut >= _ticks:
@@ -39,12 +41,12 @@ func _ready() -> void:
 	if _pitch > 0:
 		ViewMode.shared().set_pitch(float(_pitch))
 		ViewMode.shared().art = "p%d" % _pitch
-	_host = _open_wave()
-	if _host == null:
+	var host: ArenaRigs = _open_wave()
+	if host == null:
 		_fail("no arena cast")
 		return
 	_stage(args.text("--matte", "dark"))
-	if not _trace.open(_host, _pitch):
+	if not _trace.open(host, _pitch):
 		_fail("could not write GTAI_ACTING_TRACE")
 		return
 	process_priority = RigTickOrder.WORLD_FIRST
@@ -78,7 +80,7 @@ func _stage(matte: String) -> void:
 	ids.append(TURRET)
 	if NewFoes.on():
 		ids.append_array(NewFoes.KINDS)
-	for i: int in ids.size():
+	for i: int in 4 if _quartet else ids.size():
 		var h: Fighter = _arena.squad_ai.spawn_member(_arena, _mark(i), ids[i])
 		@warning_ignore("return_value_discarded")
 		_arena.squad_ai.mind_for(h)
@@ -87,7 +89,7 @@ func _stage(matte: String) -> void:
 
 func _mark(i: int) -> Vector2:
 	if i < 4:
-		return MARK + Vector2((i - 1.5) * 5.0, -4.5)
+		return MARK + Vector2((i - 1.5) * (8.0 if _quartet else 5.0), -4.5)
 	if i < 9:
 		return MARK + Vector2((i - 6) * 5.0, 0)
 	return MARK + Vector2((i - 10.5) * 5.0, 4.5)
