@@ -24,9 +24,10 @@ func _init() -> void:
 
 ## Offset from the ground point in metres, first down onto the wheels, then up into the throw.
 static func suspension(k: float) -> float:
-	var squat: float = smoothstep(0.0, 0.16, k) * (1.0 - smoothstep(0.16, 0.34, k))
-	var lift: float = smoothstep(0.2, 0.48, k) * (1.0 - smoothstep(0.54, 1.0, k))
-	return 0.16 * squat - 0.40 * lift
+	var squat: float = smoothstep(0.0, 0.14, k) * (1.0 - smoothstep(0.17, 0.30, k))
+	var air: float = clampf((k - 0.20) / 0.80, 0.0, 1.0)
+	var parabola: float = 4.0 * air * (1.0 - air)
+	return 0.22 * squat - 0.58 * parabola
 
 
 static func body_at(car: VehicleBody, fling: DentCarFling, tick: int) -> Vector2:
