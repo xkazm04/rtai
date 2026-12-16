@@ -1,11 +1,12 @@
 class_name SquadCarPose
 extends Node
 ## A patrol officer folds down at a car, rises to aim, then reaches for
-## the missing roof or turns to his mate as they split. The ordinary rig keeps
-## driving the feet. Its own card always wins on a hit, a tell or a shot.
+## the missing roof or turns to his mate as they split. The ordinary rig still places
+## the character and takes over on a hit, a tell or a shot.
 
 const CELL: StringName = &"squad_car_pose"
-const FOLD: String = StreetWalkerCards.DIR + "p70/cop_patrol_gut_hit.png"
+const P70: String = StreetWalkerCards.DIR + "p70/cop_patrol_card.png"
+const P55: String = StreetWalkerCards.DIR + "p55/cop_patrol_card.png"
 const CATCH_TICKS: int = SquadCarBreak.CATCH_TICKS
 const DUCK_TICKS: int = 7
 
@@ -20,7 +21,8 @@ static func attach(rigs: ArenaRigs) -> void:
 	view.host = rigs
 	view.process_priority = rigs.rigs.process_priority + 2
 	rigs.add_child(view)
-	StreetStrips.prefetch(FOLD)
+	StreetStrips.prefetch(P70)
+	StreetStrips.prefetch(P55)
 
 
 func _process(_delta: float) -> void:
@@ -47,9 +49,11 @@ func _process(_delta: float) -> void:
 		if card == null or not card.is_visible_in_tree():
 			continue
 		if escape == null:
-			_duck(_replace(card), h, arena.tick - scatter.braced[h.id])
-		elif arena.tick - escape.tick < CATCH_TICKS:
-			_catch(_replace(card), h, arena.tick - escape.tick, escape)
+			var box: Rect2 = orders.cars.car_of[h.id]
+			var age: int = arena.tick - scatter.braced[h.id]
+			_pose(_replace(card), h, box, age, null)
+		elif arena.tick - escape.tick < CATCH_TICKS and not MotionPolicy.reduced():
+			_pose(_replace(card), h, escape.post, arena.tick - escape.tick, escape)
 
 
 func _exit_tree() -> void:
@@ -82,6 +86,9 @@ func _replace(source: Sprite2D) -> Sprite2D:
 	if not source.has_meta(CELL):
 		var replacement: Sprite2D = Sprite2D.new()
 		replacement.hframes = RigHeadCard.FRAMES
+		replacement.centered = false
+		replacement.region_enabled = true
+		replacement.add_child(SquadCarBrace.new())
 		source.add_child(replacement)
 		source.set_meta(CELL, replacement)
 	var card: Sprite2D = source.get_meta(CELL)
@@ -108,34 +115,15 @@ static func _height(h: Fighter) -> float:
 	return m * SimConst.PX_PER_M * StreetCrowdCards.body_scale(h.id, StreetCrowdCards.COP_SCALE_VAR)
 
 
-static func _duck(card: Sprite2D, h: Fighter, age: int) -> void:
-	var face: Vector2i = RigHeadCard.frame_of(h.facing.angle())
-	card.texture = StreetStrips.get_tex(FOLD)
-	card.vframes = 1
-	card.frame_coords = Vector2i(face.x, 0)
-	card.flip_h = face.y == 1
-	card.offset = Vector2(0, -card.texture.get_height() * 0.475)
-	var k: float = _height(h) / card.texture.get_height()
-	var tuck: float = smoothstep(0.0, float(DUCK_TICKS), float(age))
-	var step: Vector2 = h.facing * (0.18 * SimConst.PX_PER_M * tuck)
-	var feet: Vector2 = h.pos * SimConst.PX_PER_M + step
-	var lean: float = h.facing.x * 0.1 * tuck
-	card.global_transform = Transform2D(lean, Vector2(1.0, 1.0 - 0.17 * tuck) * k, 0.0, feet)
+func _wrecked(box: Rect2) -> bool:
+	for car: VehicleBody in host.stage.cars():
+		if car.state == VehicleBody.State.WRECK and box.has_point(car.pos):
+			return true
+	return false
 
 
-## The first officer catches empty air with the open hands from the second
-## fall drawing. His mate turns to him first. Both are already running.
-static func _catch(card: Sprite2D, h: Fighter, age: int, escape: SquadCarBreak.Exit) -> void:
-	var glances: bool = escape.paired and escape.side.x + escape.side.y > 0.0
-	var looks: Vector2 = -escape.side if glances and age < 11 else escape.face
-	var face: Vector2i = RigHeadCard.frame_of(looks.angle())
-	var path: String = StreetWalkerFall.path_of(ViewMode.shared().art, "cop/head_cap")
-	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + path)
-	card.vframes = StreetFallBetween.rows_of(path)
-	card.frame_coords = Vector2i(face.x, int(not glances and age < 12))
-	card.flip_h = face.y == 1
-	card.offset = Vector2.ZERO
-	var k: float = _height(h) / StreetWalkerFall.STILL_PX * StreetFallFit.k(card)
-	var sway: float = sin(PI * age / CATCH_TICKS)
-	var at: Vector2 = (h.pos + 0.20 * sway * looks) * SimConst.PX_PER_M
-	card.global_transform = Transform2D(looks.x * 0.18 * sway, Vector2.ONE * k, 0.0, at)
+func _pose(card: Sprite2D, h: Fighter, box: Rect2, age: int, escape: SquadCarBreak.Exit) -> void:
+	var pose: SquadCarBrace = card.get_child(0) as SquadCarBrace
+	card.texture = StreetStrips.get_tex(P55 if ViewMode.shared().art == "p55" else P70)
+	pose.wrecked = escape != null and _wrecked(box)
+	pose.settle(h, box, age, escape, _height(h))
