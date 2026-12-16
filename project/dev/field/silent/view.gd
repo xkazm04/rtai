@@ -1,0 +1,68 @@
+extends Camera3D
+## Low, offset opening shot, then let the runner see the entire lane.
+const AZIMUTH: float = .392
+var _focus := Vector3.ZERO
+var _survey: float = 0.
+var _previous: int = -1
+var _motion: bool
+
+
+func setup(motion: bool) -> void:
+	_motion = motion
+	current = true
+	near = .072
+	far = 412.
+	keep_aspect = Camera3D.KEEP_WIDTH
+	fov = 58.34
+	var skybox := ShaderMaterial.new()
+	skybox.shader = preload("res://dev/field/silent/horizon.gdshader")
+	skybox.set_shader_parameter(&"clouds", preload("res://dev/servo3d/express/cumulus.png"))
+	var env := Environment.new()
+	env.sky = Sky.new()
+	env.sky.sky_material = skybox
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("acc6ff")
+	env.ambient_light_energy = .048
+	env.ssao_enabled = true
+	env.ssao_radius = .52
+	env.ssao_intensity = 2.79
+	env.ssao_light_affect = .83
+	env.glow_enabled = true
+	env.glow_bloom = .008
+	env.glow_intensity = .486
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_depth_begin = 29.
+	env.fog_depth_end = 219.
+	env.fog_depth_curve = .68
+	env.fog_density = .344
+	env.fog_light_color = Color("7eaeff")
+	env.fog_sky_affect = .0
+	environment = env
+
+
+func sync(s: SilentRun06) -> void:
+	var m: SilentMotion06 = s.runner
+	_survey = move_toward(_survey, 1. if s.survey else 0., .039 if _motion else 1.)
+	var p: Vector2 = m.at
+	var walk: float = 1.
+	if s.sector == 0:
+		walk = maxf(smoothstep(66., 209., s.age), smoothstep(.0, 4.54, m.travelled))
+	if not _motion:
+		walk = 1.
+	walk = maxf(walk, _survey)
+	var lateral: float = clampf(p.x - 1.28, -7.54, 8.678)
+	var depth: float = clampf(p.y - 3.51, -11.02, 4.118)
+	var target := Vector3(lateral, 0., depth) * walk
+	target = target.lerp(Vector3(1.48, .0, -1.237), _survey)
+	if _previous != s.sector:
+		_focus = target
+		_previous = s.sector
+	_focus = _focus.lerp(target, .106 if _motion else 1.)
+	var pitch: float = lerpf(.437, .543, walk) + .541 * _survey
+	var distance: float = lerpf(23.563, 24.34, walk) + 17.423 * _survey
+	var yaw: float = AZIMUTH - .066 * walk - .291 * _survey
+	var delta := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	position = _focus + delta * distance
+	look_at(_focus)

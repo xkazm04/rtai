@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-16",
+  "direction": "07 Switchyard",
+  "files": [
+    {
+      "file": "project/dev/field/switchyard/harbor.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "sha256": "9dea6eeb1e2874656a17b5ddc9125f830e8efe81c2e35cb4f2f5ed8595804020",
+      "prompt": "Use case: environmental illustration for a video game. Edit the included game concept into ONLY the distant background for a seamless side-scrolling harbor game. This is the background layer at infinite distance, not a game screen. Remove the entire foreground. No player, no robot, no HUD or hearts, absolutely no platforms, no pickup props, no yellow overhead beam, no large objects in front. Keep the beautiful deep cobalt summer sky grading to luminous cyan at the waterline, the painterly towering sunlit cumulus clouds with blue lavender shadows and fine streaks of wispy white contrails. Keep the slightly desaturated blue haze over the remote industrial port, numerous fine distant blue gantry crane silhouettes receding in perspective, a few distant container ships and stacks on the opposite shore. Leave the nearby harbor open for the player layer. Water is calm, narrow and far below, waterline is at 83 percent of image height. The skyline and structures are all in soft midtone blue atmospheric perspective with no black beams anywhere, clean richly illustrated sunny cel-shaded painted environment. Match only the background of the reference. Expand this distant scenery left and right to a very wide panoramic 2.7:1 landscape image for horizontal parallax scrolling. A towering cumulus in the upper right of the first half, open cobalt blue at the left, streaks of clouds and another cumulus in the second half. Edge to edge scene, no panels, no borders, no text or symbols.",
+      "references": [
+        "art_src/campaign_modes.manifest.json#concepts/6"
+      ]
+    },
+    {
+      "file": "project/dev/field/switchyard/props.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "sha256": "45702b0f381c2f7b9f37c500350ca4373308bde94a510e1d5d8782e392ee941a",
+      "prompt": "Use case: transparent game prop sprite sheet for a 2D rigged side-scrolling game. Redraw only the four usable industrial game props from the provided scene as FOUR SEPARATE isolated assets on a square 2 by 2 grid. Transparent background. Match the gorgeous crisp cel shaded anime art in the reference: thick ink navy edges, clean geometric painterly highlights, scuffed details, luminous mint accent lights, layered azure cast shadows. Summer sunlight from upper left.\nTop LEFT: one red round spring pad from the center of the image. Red glossy circular bumper steel cap with bold diagonal cream warning stripes, black coil spring underneath and short red base. Side-on view.\nTop RIGHT: one square orange shipping crate, with ridged sides, worn steel indigo frame and strongly defined bolts at each corner and a central strap. Straight side view, slightly see its right and top faces. No stencil or letter.\nBottom LEFT: the golden crane trolley from the top of the original picture. A chunky piece of machinery with two upper wheel housings in dirty yellow, ivory crossbeam, heavy yellow cylindrical magnetic hoist with a glowing mint ring underneath it, one small golden circular eyelet at its bottom. Isolate that single complete mechanism including its eyelet, no gantry rails, no ropes.\nBottom RIGHT: ONLY one individual small floating blue energy battery collectible from the right of that picture. A luminous cyan glass cylinder held inside two golden yellow end caps with navy edges and metal bolts. Straight up, vertically oriented, no tilt. No extra space for external glow.\nAll 4 props centered in their own equal sized quadrant. Each fills its own 50% x 50% area, with generous clear margins of transparent padding surrounding each. Front orthographic side-scrolling views. Four props total. No robot, other objects, overlay, labels, letters, text, borders, boxes around props, platforms, scenery or background, cast shadows behind the individual parts. Transparent PNG.",
+      "references": [
+        "art_src/campaign_modes.manifest.json#concepts/6"
+      ]
+    },
+    {
+      "file": "project/dev/field/switchyard/rivet.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "sha256": "b39e7021a60f63d5ce4e3a29ccc435c43a18d96fa0e646bd7a244482999ef2e2",
+      "prompt": "Use case: a transparent cutout sprite sheet for a 2D rigged side-scrolling game. Redraw only Rivet, the small ivory original robot worker from this image, as FOUR SEPARATE individual isolated robot parts on a square 2 by 2 grid. Transparent background, square canvas. Every sprite faces to the RIGHT in side profile, head and torso turned only very slightly towards the viewer as in the original. Four parts only, widely spaced with generous transparent padding so each is isolated within its own quadrant, no overlaps. Top LEFT: the little ivory boxy rounded robot head with a single turquoise luminous rectangular dark inset screen facing right, a big steel ear disc, exposed bolts and the tiny short orange-handled bent antenna on top. Head only, no neck. Top RIGHT: the chunky off-white round industrial robot torso with a striped orange and charcoal safety collar, three mint luminous horizontal front vents, ivory shoulder cap with steel circular side socket. Torso only, no head, no arms or legs. Bottom LEFT: one oversized dark indigo robot work boot in side view, mustard tread underneath and ivory ankle cuff with big steel pivot disc. Toe points right. Boot only, no leg. Bottom RIGHT: one dark mechanical five-fingered closed fist pointing to the RIGHT with the small ivory cuff and mint glowing band to its LEFT. Fist only, no arm. Each item approximately fills its quadrant with margins, all four centered and detached. Match the gorgeous crisp cel shaded anime art in the reference: thick ink navy edges, clean geometric painterly highlights, scuffed details, luminous mint accent lights, layered azure cast shadows. Summer sunlight from upper left. No words, no letters, no borders, no labels, no shadows behind the individual parts, no complete robot, sky, scenery, background, or other objects. Transparent PNG.",
+      "references": [
+        "art_src/campaign_modes.manifest.json#concepts/6"
+      ]
+    },
+    {
+      "file": "project/dev/field/switchyard/steel.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "sha256": "3e3bdb98ebead5d9cb48bf92c53631756de6f69583464914c8cda24f818ebfdf",
+      "prompt": "Use case: transparent game prop sprite sheet for a 2D rigged side-scrolling game. Redraw only the foreground industrial structures from this game reference as THREE separate isolated horizontal background-free construction-kit sprites, stacked vertically on a transparent sheet. Landscape aspect. No background between sprites, no cropping.\nROW 1, upper third: one very wide and thin straight horizontal industrial platform deck as in the CENTER of the screenshot, only the uppermost cap piece separated from the legs. Perfectly flat and straight top edge running left to right with a slim sunlight ivory top bevel, yellow-and-black diagonal caution stripes along the WHOLE long front edge, dark navy beveled steel underframe, small mint glowing lights on the front at each end, exposed bolts. No objects sitting on the platform. No pillars, springs or feet below.\nROW 2, middle third: a single long horizontal yellow industrial crane gantry rail from the upper left of the screenshot. Straight simple rich yellow beam with small railing on top, occasional exposed bolts, navy underside with two small warm glowing work lamps underneath. No trolley, ropes, cables or hook. Similar length to row 1 and very thin.\nROW 3, bottom third: two smaller construction pieces isolated side by side. Left: a single dark steel-capped rectangular upright concrete support pylon in shadow like on the left of the screenshot, off-white concrete, a band of diagonal white stripes on orange, dark navy structural side. Right: a chunky X-cross brace assembly made of two yellow diagonal metal beams, exposed round central steel coupling and bolts. Both parts separated by clear spaces. \nEvery sprite faces forward in orthographic view, unskewed side scroller art. Match only the foreground of the reference. Gorgeous crisp cel shaded anime art, thick indigo ink edges, clean geometric painterly highlights, scuffed details, luminous mint accent lights, layered azure cast shadows. Summer sunlight from upper left. Generous clear padding on all sides and between rows. No robots, cargo, hooks, labels, letters, text, markings besides hazard stripes, numbers, borders, boxes around props, scenery, background, or cast shadows behind the individual parts. Transparent PNG.",
+      "references": [
+        "art_src/campaign_modes.manifest.json#concepts/6"
+      ]
+    },
+    {
+      "file": "project/dev/field/switchyard/transit.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "sha256": "9a4f8365d234a6da6efa4d3894e298b2eb51af676f92b28cacf243f696bae0c6",
+      "prompt": "Use case: game prop sprite sheet for a real side-scrolling harbor platformer. Four SEPARATE isolated sprites in a square 2 by 2 grid, centered in their quadrants with generous transparent padding between them. Transparent background. Match the gorgeous crisp cel shaded anime art and the port architecture in the reference. All are seen fully side-on, straight-on and level orthographic projections. \nTop LEFT: one huge complete blue port container gantry crane with long horizontal arm, fine steel cables, narrow supports, upper operator booth, articulated freight lift. Like the massive blue cranes in the distant background of the reference. This piece is slightly hazy periwinkle/cornflower blue with atmospheric distance, no base or ground.\nTop RIGHT: one isolated small and charming yellow and ivory unmanned robot mail cargo airplane with its front facing to the right, distinct yellow tail and cream fuselage, mint cockpit visor and twin jet engine pods, little orange envelope logo on its side. Parked with simple landing gear. Bright, sharp, expressive, scuffed navy ink outline.\nBottom LEFT: one large long dark indigo container ship sailing to the RIGHT, in the same blue atmospheric haze as the port crane, carrying tiny stacked orange and blue shipping containers and a white superstructure. Hull visible without water.\nBottom RIGHT: one detailed yellow and dark steel orange freight train locomotive, precisely side-on and facing to the RIGHT. Single driverless chunky industrial locomotive only, black wheels, mint windows, navy ink outlines. No wagons, tracks or overhead wires.\nFour isolated objects, one of each total. All 4 are separated perfectly, transparent margins at all sides. Absolutely no people, robots, text, letters, labels, numbers, clouds, water, shadows behind sprites, decorative borders, platform tiles, tracks or background. Transparent PNG.",
+      "references": [
+        "art_src/campaign_modes.manifest.json#concepts/6"
+      ]
+    }
+  ]
+}

@@ -2301,3 +2301,375 @@ msgstr "{move}    /    Countered"
 
 msgid "DRILL__CLEAN"
 msgstr "{move}    /    Avoided"
+
+msgid "YARD__WALK"
+msgstr "[move] Move right and hold [fire] to catch the crane"
+
+msgid "YARD__SWING"
+msgstr "Hold [fire] or [melee] to swing across"
+
+msgid "YARD__GRAB"
+msgstr "Hold [fire] to swing across"
+
+msgid "YARD__JUMP"
+msgstr "Hold [handbrake] to jump higher"
+
+msgid "YARD__PRESS"
+msgstr "Jump the press or wait for the mint light"
+
+msgid "YARD__DOWN"
+msgstr "[fire] Crane     [handbrake] Jump for the freight seal"
+
+msgid "YARD__LAST"
+msgstr "Reach the departure beacon"
+
+msgid "YARD__WAVE"
+msgstr "Return to the last safe pier"
+
+msgid "YARD__HOLD"
+msgstr "Keep holding to launch automatically"
+
+msgid "YARD__AIR"
+msgstr "[handbrake] Kick again in midair"
+
+msgid "YARD__KICK"
+msgstr "Three cells power a second jump"
+
+msgid "YARD__SEAL"
+msgstr "Freight seal collected"
+
+msgid "YARD__REPAIR"
+msgstr "Freight seal collected     +1 heart"
+
+msgid "YARD__CHARGE"
+msgstr "Freight seal collected     Jump charged"
+
+msgid "REWIRE__PUNCH"
+msgstr "PUNCH"
+
+msgid "REWIRE__GUARD"
+msgstr "GUARD"
+
+msgid "REWIRE__REWIRE"
+msgstr "REWIRE"
+
+msgid "REWIRE__REPAIR"
+msgstr "REPAIR"
+
+msgid "REWIRE__DASH"
+msgstr "DASH"
+
+msgid "REWIRE__BREAKER"
+msgstr "BREAKER"
+
+msgid "REWIRE__PRISM"
+msgstr "PRISM"
+
+msgid "REWIRE__CELL"
+msgstr "CELL"
+
+msgid "REWIRE__MAGNET"
+msgstr "MAGNET"
+
+msgid "REWIRE__ROLL"
+msgstr "ROLL"
+
+msgid "REWIRE__TURBO"
+msgstr "TURBO"
+
+msgid "REWIRE__KEY"
+msgstr "VAULT KEY"
+
+msgid "REWIRE__DOUBLE"
+msgstr "×2"
+
+msgid "REWIRE__PUNCH_TIP"
+msgstr "Hit for {n}. Each hit adds 1 to your next Punch."
+
+msgid "REWIRE__GUARD_TIP"
+msgstr "Block {n}. Return blocked hits this turn."
+
+msgid "REWIRE__REWIRE_TIP"
+msgstr "Turn the dealer’s move against it. Return {n}."
+
+msgid "REWIRE__REPAIR_TIP"
+msgstr "Heal {n} hull and block {n}."
+
+msgid "REWIRE__DASH_TIP"
+msgstr "Block 3. Your next attack deals 3 more."
+
+msgid "REWIRE__BREAKER_TIP"
+msgstr "Hit for {n}. Ignore all enemy armor."
+
+msgid "REWIRE__PRISM_TIP"
+msgstr "Block {n}. Return blocked hits this turn."
+
+msgid "REWIRE__CELL_TIP"
+msgstr "Draw a card and gain 1 energy."
+
+msgid "REWIRE__MAGNET_TIP"
+msgstr "Steal all enemy armor and block 4 more."
+
+msgid "REWIRE__ROLL_TIP"
+msgstr "Hit for {n}. Time it for {high} instead."
+
+msgid "REWIRE__TURBO_TIP"
+msgstr "Double your next attack this turn."
+
+msgid "REWIRE__KEY_TIP"
+msgstr "Block 6. Fill 3 locks with Keys or counters to win."
+
+msgid "REWIRE__BOLT"
+msgstr "Bolt"
+
+msgid "REWIRE__PLATE"
+msgstr "Fortify"
+
+msgid "REWIRE__TRIO"
+msgstr "Triple"
+
+msgid "REWIRE__MEND"
+msgstr "Repair"
+
+msgid "REWIRE__SURGE"
+msgstr "Surge"
+
+msgid "REWIRE__PAIR"
+msgstr "Double"
+
+msgid "REWIRE__INTENT_HITS"
+msgstr "{n} × {count}"
+
+msgid "REWIRE__INTENT_ARMOR"
+msgstr "+{n}"
+
+msgid "REWIRE__TURN"
+msgstr "TURN {n}"
+
+msgid "REWIRE__END_TURN"
+msgstr "END TURN"
+
+msgid "REWIRE__END_MORE"
+msgstr "Skip remaining cards. The dealer acts."
+
+msgid "REWIRE__HAND"
+msgstr "← →  Choose     Enter  Play"
+
+msgid "REWIRE__HAND_CLICK"
+msgstr "Click to play"
+
+msgid "REWIRE__END_HINT"
+msgstr "↓  Select"
+
+msgid "REWIRE__CONFIRM"
+msgstr "Enter"
+
+msgid "REWIRE__DRAFT"
+msgstr "ADD TO DECK"
+
+msgid "REWIRE__DRAFT_TIP"
+msgstr "Choose one. Draw it next turn."
+
+msgid "REWIRE__ADDED"
+msgstr "IN YOUR DECK"
+
+msgid "REWIRE__DEAL"
+msgstr "NEW HAND"
+
+msgid "REWIRE__POWER"
+msgstr "MAX ENERGY +1"
+
+msgid "REWIRE__PLAY_TAP"
+msgstr "Enter on the ring"
+
+msgid "REWIRE__DEFEND_TAP"
+msgstr "Enter to brace"
+
+msgid "REWIRE__PLAY_CLICK"
+msgstr "Click on the ring"
+
+msgid "REWIRE__DEFEND_CLICK"
+msgstr "Click to brace"
+
+msgid "REWIRE__PERFECT"
+msgstr "Perfect!"
+
+msgid "REWIRE__EARLY"
+msgstr "Early"
+
+msgid "REWIRE__REVERSAL"
+msgstr "REWIRED!"
+
+msgid "REWIRE__VAULT"
+msgstr "VAULT  {n} / 3"
+
+msgid "REWIRE__BANK"
+msgstr "VAULT OPEN"
+
+msgid "REWIRE__WIN"
+msgstr "DEALER DOWN"
+
+msgid "REWIRE__LOSS"
+msgstr "OUT OF LUCK"
+
+msgid "REWIRE__CLOSE"
+msgstr "{turns} turns   /   {cards} plays   /   {perfect} perfect"
+
+msgid "REWIRE__HELP"
+msgstr "Not enough energy"
+
+msgid "REWIRE__MOUSE"
+msgstr "Click"
+
+msgid "REWIRE__DECK_OPEN"
+msgstr "↑  Deck"
+
+msgid "REWIRE__DECK"
+msgstr "Deck"
+
+msgid "REWIRE__DECK_TITLE"
+msgstr "DECK ORDER"
+
+msgid "REWIRE__DECK_NEXT"
+msgstr "DRAW PILE"
+
+msgid "REWIRE__DECK_USED"
+msgstr "DISCARD"
+
+msgid "REWIRE__DECK_TIP"
+msgstr "Draw from the left. When the pile is empty, the dealer interleaves the two halves of the discard."
+
+msgid "REWIRE__DECK_CLOSE"
+msgstr "↑  Back"
+
+msgid "REWIRE__DECK_CLICK"
+msgstr "Click to return"
+
+msgid "REWIRE__DECK_DRAFT"
+msgstr "Draft after turns 2, 4, 6 and 8. The new card goes on top."
+
+msgid "REWIRE__DECK_EMPTY"
+msgstr "Empty"
+
+msgid "REWIRE__DECK_CARD"
+msgstr "{n} cards"
+
+msgid "REWIRE__PAD"
+msgstr "← →  Choose    A  Play"
+
+msgid "REWIRE__PAD_A"
+msgstr "A"
+
+msgid "REWIRE__PAD_TAP"
+msgstr "A on the ring"
+
+msgid "REWIRE__PAD_DEFEND"
+msgstr "A to brace"
+
+msgid "REWIRE__REDEYE"
+msgstr "RED-EYE"
+
+msgid "REWIRE__REDEYE_OFF"
+msgstr "← →  Try Red-eye"
+
+msgid "REWIRE__REDEYE_ON"
+msgstr "← →  Back to daylight"
+
+msgid "REWIRE__TRADE"
+msgstr "Keep your first unused card. Dealer +1 per hit and a shorter timing window."
+
+msgid "REWIRE__TRIAL_ACTIVE"
+msgstr "Red-eye active. Close to play with the first unused card carried into your next hand."
+
+msgid "REWIRE__CARRY"
+msgstr "HOLD"
+
+msgid "REWIRE__CARRIED"
+msgstr "SAVED"
+
+msgid "REWIRE__LOCK_TIP"
+msgstr "Play the Key or return a hit to turn another lock."
+
+msgid "REWIRE__CLOSE_NIGHT"
+msgstr "Red-eye  /  {turns} turns   /   {cards} plays   /   {perfect} perfect"
+
+msgid "SILENT__APRON"
+msgstr "Take the lift or the service duct"
+
+msgid "SILENT__RECORDS"
+msgstr "Copy two cargo records   {n} / 2"
+
+msgid "SILENT__FILES"
+msgstr "Take the lift to the crane"
+
+msgid "SILENT__PIER"
+msgstr "Deliver the manifest to the crane"
+
+msgid "SILENT__INDEX"
+msgstr "{n} / 3"
+
+msgid "SILENT__LIFT"
+msgstr "Call the cargo lift"
+
+msgid "SILENT__VENT"
+msgstr "Slip into the duct"
+
+msgid "SILENT__TALLY"
+msgstr "Read the tally"
+
+msgid "SILENT__STRIP"
+msgstr "Copy the waybill"
+
+msgid "SILENT__RELAY"
+msgstr "Divert the patrol"
+
+msgid "SILENT__BOAT"
+msgstr "Seal the manifest"
+
+msgid "SILENT__USE"
+msgstr "[use] {task}"
+
+msgid "SILENT__PAD"
+msgstr "[move] Move    [handbrake] Dash    [melee] Chime    [use] Operate    [menu_tab_next] Survey"
+
+msgid "SILENT__KEYS"
+msgstr "[move] Move    [handbrake] Dash    [melee] Chime    [use] Operate    [weapon_next] Survey"
+
+msgid "SILENT__SEEN"
+msgstr "In sight. Get behind cargo"
+
+msgid "SILENT__HIDE"
+msgstr "Alarm! Break sight and stay hidden"
+
+msgid "SILENT__REPORTS"
+msgstr "Reports   {n} / 3"
+
+msgid "SILENT__RECHARGE"
+msgstr "Chime   {n}s"
+
+msgid "SILENT__SOFT"
+msgstr "Short range   {n}s"
+
+msgid "SILENT__READY"
+msgstr "Chime ready"
+
+msgid "SILENT__TAP"
+msgstr "[fire] Walk or operate    [guard] Aim the chime"
+
+msgid "SILENT__NEAR"
+msgstr "Move closer to a marked station"
+
+msgid "SILENT__COOL"
+msgstr "Wait for the chime to recharge"
+
+msgid "SILENT__DECK"
+msgstr "Choose a clear spot on the deck"
+
+msgid "SILENT__RANGE"
+msgstr "Aim the chime closer to Rivet"
+
+msgid "SILENT__WAIT"
+msgstr "Stay hidden until the bar fills"
+
+msgid "SILENT__SAFE"
+msgstr "Patrol lost you. Route open"

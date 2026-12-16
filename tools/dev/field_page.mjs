@@ -13,9 +13,9 @@ const controls = {
   '03': "Point and click or use W/S or arrows and E or Enter. Confirm again when the timing rings meet, even on the enemy turn. On a pad, use the D-pad to select and A to confirm or time a move.",
   '04': 'W accelerates, S brakes. A/D steers. Hold Space to drift and release for boost. On a pad, use the left stick, RT/A for gas, LT/X to brake and B to drift.',
   '05': 'Point and click to inspect objects. Move the lens with the stick or arrows and confirm with A or Enter. Use Page Up/Down or the bumpers to cycle targets. Hint highlights the next clue.',
-  '06': 'Read patrol paths and slip past the guards.',
-  '07': 'Time the jumps between suspended platforms.',
-  '09': 'Play cards to redirect the flying mail.',
+  '06': "Click to move or operate, or use WASD and E. F throws a chime, right click aims it. Space dashes. Hold Tab to survey. On a pad, use the left stick to move, A to operate, X for a chime, B to dash and hold RB to survey.",
+  '07': "Move with A/D or arrows. Jump with Space, E, W or Up. Hold left click or F to ride a crane until it throws you. On a pad, use the left stick or D-pad to move, A or B to jump, RT or X to hold a crane.",
+  '09': "Select with A/D, arrows or the mouse. Click or press E, Enter or Space to play, then time a second tap. Up shows the deck and the Red-eye option before the first play. Down selects End Turn. On a pad, use the D-pad to select, A to play or time a move, Up to inspect the deck, Down to select End Turn.",
   '10': "W climbs, S dives, A/D banks. Hold left click or E to boost. Space or right click assists braking and steering. Press F on mint to roll. On a pad, use the left stick to steer, RT/A for boost, LT/B for braking assist, X to roll.",
 };
 const focus = {
@@ -24,12 +24,12 @@ const focus = {
   '03': "Defeat Daystar or complete three Links with each ally to free the manta. For a tougher fight, pick Flare with left or right before the first move.",
   '04': 'Choose a line through the fork. Finish within 25 m of the truck or collect 24 parcels and cross the line. Left has boost ramps. Right has more parcels.',
   '05': 'Pip stamped a departure five minutes before check-in. Inspect the office, question Pip and test your explanation against two independent clocks.',
-  '06': 'Can the sorting yard itself be used as cover?',
-  '07': 'How fast can the crane route be crossed?',
-  '09': 'Can an unlucky draw be turned into a combo?',
+  '06': "Infiltrate three harbour decks and escape with both records. Break sight behind cargo, distract the guards, and choose the lift or the vent.",
+  '07': "Catch the departing plane. Swing over the presses or ride the trains to collect five freight seals. Spend three cells to jump again in midair.",
+  '09': "Beat the dealer in a café duel. Watch the next attack to decide whether to defend or strike. For an alternate win, draft the Vault Key and reflect attacks to open three locks.",
   '10': "Fly three districts of eight rings and clear the final gate before time runs out. Aim for the centre to build a streak or risk the gold route for extra speed.",
 };
-const heroes = { '01': 26, '02': 1, '03': 30, '04': 12, '05': 30, '07': 39, '09': 30, '10': 119 };
+const heroes = { '01': 26, '02': 1, '03': 30, '04': 12, '05': 30, '06': 26, '07': 39, '09': 30, '10': 119 };
 const file = (base, path) => existsSync(join(base, path));
 const load = (base, path) => file(base, path) ? readJson(join(base, path)) : null;
 const latest = (base, path) => statSync(join(base, path), { throwIfNoEntry: false })?.mtimeMs ?? 0;
@@ -68,10 +68,10 @@ export function mission(dir, row, phase) {
   const stats = ready && match(bench) ? live(bench) : null;
   const repeats = [];
   if (stats) {
-    for (const [label, path] of [['Repeat', prefix + 'repeat.json'], ['Game VSync', prefix + 'adaptive.json'],
+    for (const [label, path] of [['First pass', prefix + 'initial.json'], ['Repeat', prefix + 'repeat.json'], ['Game VSync', prefix + 'adaptive.json'],
       ['Board start', 'warm/' + prefix + 'bench.json'], ['120 fps cap', 'fast/' + prefix + 'bench.json']]) {
       const sample = load(dir, path);
-      if (match(sample)) repeats.push({ label, stats: live(sample) });
+      if (match(sample) && !isDeepStrictEqual(bench.intervals, sample.intervals)) repeats.push({ label, stats: live(sample) });
     }
   }
   const movie = prefix + 'play.mp4';

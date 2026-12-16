@@ -18,6 +18,9 @@ These are developer prototypes. No campaign flags, inventory, saves or unlocks c
 | 03 | Cloudbreak | Defeat Daystar or complete three Links with each ally to free the manta. For a tougher fight, pick Flare with left or right before the first move. |
 | 04 | Last Exit | Chase the truck to within 25 m or recover 24 gold parcels before crossing the line. Try the ramps on the left and the sidings on the right. |
 | 05 | Missing Minutes | Inspect the clock, find the ticket and question Pip. Repair the recorder, identify the matching gate and correct the departure stamp. A wrong answer leaves a way back. |
+| 06 | Silent Manifest | Infiltrate three harbour decks and escape with both records. Break sight behind cargo, distract the guards, and choose the lift or the vent. |
+| 07 | Switchyard | Catch the departing plane. Swing over the presses or ride the trains to collect five freight seals. Spend three cells to jump again in midair. |
+| 09 | Rewire | Beat the dealer in a café duel. Watch the next attack to decide whether to defend or strike. For an alternate win, draft the Vault Key and reflect attacks to open three locks. |
 | 10 | Air Mail | Fly three districts of eight rings and clear the final gate before time runs out. Aim for the centre to build a streak or risk the gold route for extra speed. |
 
 The numbering follows the [concept catalogue](../../art_src/campaign_modes.manifest.json).
@@ -32,6 +35,9 @@ ID 08, Dockstrike, remains a concept. The board only offers installed playable s
 | 03 | Point and click or use W/S or arrows and E or Enter. Confirm again when the timing rings meet, even on the enemy turn. | D-pad to select and A to confirm or time a move |
 | 04 | W or Up accelerates, S or Down brakes, A/D or arrows steer. Hold Space to drift, release to boost | Left stick, RT/A gas, LT/X brake, hold and release B for drift |
 | 05 | Left click to inspect. Arrows or WASD move the lens, Enter confirms. Page Up/Down cycle targets. Inspect collected evidence again or choose Hint | Left stick moves the lens, A confirms, bumpers cycle targets |
+| 06 | Click to move or operate, or use WASD and E. F throws a chime, right click aims it. Space dashes. Hold Tab to survey. | Left stick to move, A to operate, X for a chime, B to dash and hold RB to survey |
+| 07 | Move with A/D or arrows. Jump with Space, E, W or Up. Hold left click or F to ride a crane until it throws you. | Left stick or D-pad to move, A or B to jump, RT or X to hold a crane |
+| 09 | Select with A/D, arrows or the mouse. Click or press E, Enter or Space to play, then time a second tap. Up shows the deck and the Red-eye option before the first play. Down selects End Turn. | D-pad to select, A to play or time a move, Up to inspect the deck, Down to select End Turn |
 | 10 | W climbs, S dives, A/D banks. Hold left click or E to boost. Space or right click assists braking and steering. Press F on mint to roll. | Left stick to steer, RT/A for boost, LT/B for braking assist, X to roll |
 
 ## Reproduce a run

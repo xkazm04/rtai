@@ -126,6 +126,11 @@ test('field: report board launches separately and reject different pilot outcome
   assert.equal(fast.repeats[1].label, '120 fps cap');
   assert.equal(fast.repeats[1].stats.ms_peak, 9);
   assert.equal(fast.stats.ms_peak, 90);
+  write('05/initial.json', { ...log, intervals: [90000] });
+  assert.equal(inspect().repeats.length, 2);
+  write('05/initial.json', { ...log, intervals: [100000] });
+  assert.equal(inspect().repeats[0].label, 'First pass');
+  assert.equal(inspect().repeats[0].stats.ms_peak, 100);
 });
 
 test('field: optional examples stay separate from the pilot and freeze with the review', t => {

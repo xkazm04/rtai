@@ -1,0 +1,88 @@
+class_name RewirePilot09
+extends RefCounted
+## Reads only the face-up cards and intent. Every click goes through advance.
+const CARD = RewireShoe09.Card
+const STAGE = RewireClock09.Stage
+var tap: bool
+var option: int
+var aim: int
+
+
+func read(d: RewireClock09) -> void:
+	tap = false
+	option = -1
+	if d.stage in [STAGE.DRAFT, STAGE.HAND]:
+		_choose(d)
+	elif d.stage in [STAGE.PLAY, STAGE.REPLY]:
+		var lead: int = 17 if (d.plays * 13 + d.turn * 5 + d.returns * 3) % 8 == 0 else 6
+		tap = d.age + 1 == d.contact - lead and (d.stage == STAGE.PLAY or not d.flipped)
+
+
+func _choose(d: RewireClock09) -> void:
+	var draft: bool = d.stage == STAGE.DRAFT
+	var hesitation: int = 36 if draft else 18
+	if d.age == 0:
+		aim = _draft(d) if draft else _plan(d)
+	if d.age >= hesitation:
+		var step: int = signi(aim - d.pick)
+		if d.age % 10 == 0 and step:
+			option = d.pick + step
+	var delay: int = 104 if draft else 71 + (d.turn + d.plays * 3) % 13
+	tap = d.pick == aim and d.age >= delay
+
+
+func _draft(d: RewireClock09) -> int:
+	match d.turn:
+		3:
+			return 0
+		5:
+			return 1
+		7:
+			return 0
+	return 2
+
+
+func _plan(d: RewireClock09) -> int:
+	var index: int = d.END_TURN
+	var best: int = -1
+	for i: int in d.shoe.hand.size():
+		var card: int = d.shoe.hand[i]
+		if d.COST[card] > d.energy:
+			continue
+		var rank: int = _rank(d, card)
+		if rank > best:
+			index = i
+			best = rank
+	return index
+
+
+func _rank(d: RewireClock09, card: int) -> int:
+	var rank: int = 1
+	var risk: int = d.total() - d.block
+	var vulnerable: bool = risk >= d.hp
+	match card:
+		CARD.REWIRE:
+			rank = 68 + int(risk > 7) * 7 + int(d.turn == 1) * 100
+		CARD.GUARD:
+			rank = 24 + int(risk >= 9) * 43 + int(vulnerable) * 65 + int(d.turn == 4) * 54
+		CARD.PRISM:
+			rank = 74 + int(vulnerable) * 65
+		CARD.MAGNET:
+			rank = 76 + int(d.armor > 0) * 45
+		CARD.CELL:
+			rank = 120
+		CARD.TURBO:
+			rank = 95 * int(d.energy > 1)
+		CARD.DASH:
+			rank = 46 + int(d.boost == 0 and d.energy > 1) * 29
+		CARD.REPAIR:
+			rank = 33 + int(d.hp < 12) * 37 + int(vulnerable) * 40
+		CARD.PUNCH:
+			rank = 51 + int(d.boost > 0) * 16
+		CARD.ROLL:
+			rank = 72
+		CARD.BREAKER:
+			rank = 73 + int(d.armor > 0) * 1 + int(d.multiply == 2) * 6
+	if RewireShoe09.attacks(card) and d.preview(card) >= d.dealer + d.armor:
+		rank = 160
+	return rank
