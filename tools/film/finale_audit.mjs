@@ -64,7 +64,8 @@ export function inspect(row, records, j) {
   if (first !== HIT) issues.add('missing_handoff');
   if (cleanup == null || ![72, 432].includes(cleanup - tick)) issues.add('lifetime');
   return {
-    ...row, tick, frame: HIT, id: event.id, facing_deg: +(Math.atan2(pre.face[1], pre.face[0]) * 180 / Math.PI).toFixed(2),
+    ...row, anchor_x_px: Math.round(event.x), anchor_y_px: Math.round(event.y),
+    tick, frame: HIT, id: event.id, facing_deg: +(Math.atan2(pre.face[1], pre.face[0]) * 180 / Math.PI).toFixed(2),
     pose_sheet: pre.source, pose_cell: pre.card, tell: pre.tell, swing: pre.swing, last_hurt_tick: pre.hurt,
     event_id: request.weapon, resolved: request.resolved, damage: request.damage, secondary: request.secondary || '',
     routing: routing(request), shutdown: request.shutdown, reaction: event.sig || event.fx || 'generic',
@@ -105,7 +106,7 @@ export function pair(name, rows, isolated, composite, out) {
     const b = inspect(row, composite.records, j);
     if (!isDeepStrictEqual(a, b)) throw Error('different performance in ' + row.case_id);
     return {
-      ...a, build: spec.revision, seed: spec.seed, flags: spec.flags.join(' '),
+      ...a, frames: spec.frames, build: spec.revision, seed: spec.seed, flags: spec.flags.join(' '),
       evidence: 'staged_damage_boundary', effects: 'normal and isolated', actor_index: j,
       isolated: path(isolated.clip), composite: path(composite.clip),
     };
@@ -132,6 +133,7 @@ export function audit(left, right, out) {
   const problems = all.filter(r => r.status === 'check');
   console.log(basename(out), all.length, 'paired cells,', new Set(all.map(r => r.variant)).size, 'tracks,', problems.length, 'open');
   if (problems.length) throw Error(problems.slice(0, 8).map(r => r.case_id + ' ' + r.reason).join(', '));
+  return all;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
