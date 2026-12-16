@@ -13,6 +13,8 @@ var _fall: Sprite2D
 var _fixed: bool
 var _new: bool
 var _base: Vector2
+var _reg: FinaleRegistration
+var _end_heading: float
 var _start: Transform2D
 var _pivot: Node2D = Node2D.new()
 
@@ -36,6 +38,10 @@ static func snapshot(host: ArenaRigs, cue: FinaleCue) -> FinaleBody:
 		shot.free()
 		return null
 	shot._pivot.add_child(shot._fall)
+	shot._reg = FinaleRegistration.bind(cue, shot._fall, shot._start)
+	shot._end_heading = FinaleMotion.sample(cue, FinaleMotion.SPAN).heading
+	if shot._reg != null:
+		shot._reg.orient(RigHeadCard.frame_of(shot._end_heading))
 	if cue.fixed:
 		shot._apron(card)
 	shot.hide()
@@ -136,7 +142,7 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 		if _fixed and age > 0:
 			KillFallCells.face(_live, m.heading)
 		return
-	KillFallCells.face(_fall, m.heading)
+	KillFallCells.face(_fall, m.heading if _fixed else _end_heading)
 	var row: int = roundi(m.fold * (_fall.vframes - 1))
 	if _new:
 		row = NewFoeDown.BROKEN_A if m.fold < 0.25 else NewFoeDown.DYING
@@ -144,3 +150,5 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 			row = NewFoeDown.WRECK
 	_fall.frame_coords = Vector2i(_fall.frame_coords.x, row)
 	StreetFallFit.fit(_fall)
+	if _reg != null:
+		_reg.register_pose(_fall, m.fold)

@@ -1,0 +1,52 @@
+{
+  "$id": "gtai.finale_registration/1",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "gtai.finale_registration/1"
+    },
+    "sheets": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "items": {
+              "items": {
+                "maximum": 4096,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 6,
+              "minItems": 6,
+              "type": "array"
+            },
+            "maxItems": 25,
+            "minItems": 15,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "sheet": {
+            "pattern": "^[a-z0-9_]+\\.png$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cells",
+          "id",
+          "sheet"
+        ],
+        "type": "object"
+      },
+      "minProperties": 20,
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "sheets"
+  ],
+  "type": "object"
+}

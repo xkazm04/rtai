@@ -11,6 +11,7 @@ class Take:
 	var owner: Node2D
 	var body: FinaleBody
 	var serial: int = -1
+	var settled: bool
 
 
 var _arena: CombatArena
@@ -23,6 +24,7 @@ var _active: Array[Take] = []
 static func attach(arena: CombatArena, view: KillView) -> StreetFinales:
 	if not arena is GauntletCombat or LaunchArgs.value("--finales-n42") != "on":
 		return null
+	FinaleRegistration.warm()
 	var pass_node: StreetFinales = StreetFinales.new()
 	pass_node._arena = arena
 	pass_node._view = view
@@ -88,7 +90,12 @@ func _step(shot: Take) -> bool:
 	if not is_instance_valid(shot.owner) or shot.owner.is_queued_for_deletion():
 		return false
 	var sink: float = _view.body_sink(shot.serial) if shot.serial >= 0 else 1.0
-	shot.body.step(FinaleMotion.sample(cue, age), age, sink)
+	if not shot.settled:
+		shot.body.step(FinaleMotion.sample(cue, age), age, sink)
+		if age >= FinaleMotion.SPAN:
+			shot.settled = true
+	else:
+		shot.body.scale = Vector2.ONE * sink
 	return age < FinaleMotion.SPAN or (shot.serial >= 0 and _view.wreck_clock != null)
 
 

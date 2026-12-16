@@ -1,0 +1,95 @@
+class_name FinaleRegistration
+extends RefCounted
+## Registration of the existing fall art, measured once by tools/art/finale_registration.py.
+## The alpha centre and lightly trimmed bounds are in cell pixels, before flip or fitting.
+## Avoid reading back textures on a crowded frame.
+
+const PATH: String = "res://data/tables/finale_registration.json"
+const SCHEMA: String = "gtai.finale_registration/1"
+
+
+class Sheet:
+	extends RefCounted
+	var file: String
+	var ink: Array[Vector2] = []
+	var boxes: Array[Rect2] = []
+
+
+static var _sheets: Dictionary[StringName,Sheet] = {}
+
+var _sheet: Sheet
+var _rect: Rect2
+var _standing: Vector2
+var _end: Vector2
+var _scale: Vector2
+var _last: int
+
+
+static func warm() -> void:
+	if not _sheets.is_empty():
+		return
+	var t: DataTable = DataTable.open(PATH, SCHEMA)
+	var rows: Dictionary = t.object(t.raw, "sheets")
+	for key: String in rows:
+		var row: Dictionary = t.object(rows, key)
+		var data: Sheet = Sheet.new()
+		data.file = t.text(row, "sheet")
+		for item: Variant in t.array(row, "cells"):
+			var cell: Array[float] = []
+			var values: Array = item if item is Array else []
+			cell.assign(values)
+			if cell.size() != 6:
+				continue
+			data.ink.append(Vector2(cell[0], cell[1]))
+			var lo: Vector2 = Vector2(cell[2], cell[3])
+			var hi: Vector2 = Vector2(cell[4], cell[5])
+			data.boxes.append(Rect2(lo, hi - lo))
+		_sheets[StringName(t.text(row, "id"))] = data
+	if not t.ok():
+		_sheets.clear()
+		Log.error("finale_registration", str(t.errors()))
+
+
+static func bind(cue: FinaleCue, fall: Sprite2D, start: Transform2D) -> FinaleRegistration:
+	if cue.fixed:
+		return null
+	var key: StringName = StringName("%s_%s" % [cue.actor, ViewMode.shared().art])
+	var sheet: Sheet = _sheets.get(key, _sheets.get(cue.actor, null))
+	if sheet == null or sheet.file != fall.texture.resource_path.get_file():
+		return null
+	if sheet.ink.size() != fall.vframes * fall.hframes:
+		return null
+	var reg: FinaleRegistration = FinaleRegistration.new()
+	reg._sheet = sheet
+	reg._rect = fall.get_rect()
+	reg._scale = fall.scale
+	reg._last = sheet.ink.size() - RigHeadCard.FRAMES
+	var height: float = StreetWalkerFall.STILL_PX * fall.scale.y
+	reg._standing = Vector2.UP.rotated(start.get_rotation()) * height * 0.53
+	return reg
+
+
+func _local(at: Vector2, flip: bool) -> Vector2:
+	if flip:
+		at.x = _rect.size.x - at.x
+	return _rect.position + at
+
+
+func rest(face: Vector2i) -> Rect2:
+	var index: int = _last + face.x
+	var box: Rect2 = _sheet.boxes[index]
+	var flip: bool = face.y == 1
+	var a: Vector2 = _local(box.position, flip) * _scale
+	var b: Vector2 = _local(box.end, flip) * _scale
+	return Rect2(a, b - a).abs()
+
+
+func orient(face: Vector2i) -> void:
+	_end = _local(_sheet.ink[_last + face.x], face.y == 1) * _scale
+
+
+func register_pose(card: Sprite2D, fold: float) -> void:
+	var ink: Vector2 = _local(_sheet.ink[card.frame], card.flip_h) * card.scale
+	var u: float = smoothstep(-0.15, 1.0, fold)
+	var focus: Vector2 = _standing.lerp(_end, u)
+	card.position = (focus - ink).limit_length(36.0)

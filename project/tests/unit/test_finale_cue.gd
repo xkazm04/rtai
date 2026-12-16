@@ -96,3 +96,49 @@ func test_twenty_eight_tracks_and_bolted_base() -> void:
 				assert_false(all.has(track), "%s %s %s" % [actor, action, vel])
 				all.append(track)
 	assert_eq(all.size(), 28)
+
+
+func test_all_twenty_fall_grids_are_measured_before_drawing() -> void:
+	FinaleRegistration.warm()
+	assert_eq(FinaleRegistration._sheets.size(), 20)
+	for id: StringName in FinaleRegistration._sheets:
+		var sheet: FinaleRegistration.Sheet = FinaleRegistration._sheets[id]
+		assert_true(sheet.ink.size() in [15, 20, 25], id)
+		assert_eq(sheet.ink.size(), sheet.boxes.size())
+		for j: int in sheet.ink.size():
+			var box: Rect2 = sheet.boxes[j]
+			assert_true(box.has_area())
+			assert_true(box.has_point(sheet.ink[j]), "%s row %d" % [id, j])
+
+
+func test_registered_mid_fall_keeps_the_same_body_and_lands_exactly() -> void:
+	FinaleRegistration.warm()
+	var sheet: FinaleRegistration.Sheet = FinaleRegistration._sheets[&"riot_cop_p70"]
+	var grid: Sprite2D = Sprite2D.new()
+	grid.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p70/" + sheet.file)
+	grid.hframes = 5
+	grid.vframes = 5
+	grid.scale = Vector2.ONE * 0.3
+	var reg: FinaleRegistration = FinaleRegistration.new()
+	reg._sheet = sheet
+	reg._rect = grid.get_rect()
+	reg._scale = grid.scale
+	reg._standing = Vector2.UP * 30
+	reg._last = 20
+	for side: int in [0, 1]:
+		var f: Vector2i = Vector2i(1, side)
+		reg.orient(f)
+		assert_true(reg.rest(f).has_point(reg._end))
+		grid.flip_h = side == 1
+		var prev: Vector2 = reg._standing
+		for i: int in 21:
+			var u: float = float(i) / 20
+			grid.frame_coords = Vector2i(1, roundi(u * 4))
+			reg.register_pose(grid, u)
+			var ink: Vector2 = (
+				grid.position + reg._local(sheet.ink[grid.frame], grid.flip_h) * grid.scale
+			)
+			assert_lt(ink.distance_to(prev), 14.0, "side %d step %d" % [side, i])
+			prev = ink
+		assert_lt(grid.position.length(), 0.01)
+	grid.free()
