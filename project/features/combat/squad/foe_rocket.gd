@@ -10,6 +10,8 @@ var locked_point: Vector2 = Vector2.INF
 var last_launch: Vector2 = Vector2.INF
 var orbit_lead: bool = RocketLead.shipped_orbit()
 var _site: Vector2 = Vector2.INF
+var _empty_since: int = -1
+var _empty_tick: int = -2
 var _shots_here: int = 0
 var _site_origin: Vector2 = Vector2.INF
 var _observed_tick: int = -2
@@ -50,7 +52,8 @@ func step(
 	if h.tell_left > 0:
 		return _windup(e, h, arena, squad, map)
 	if needs_relocation(e, pit.rivet_pos, e.sees):
-		_reposition(e, pit, map)
+		var search: bool = pit.tactics != null and pit.tactics.reconsider
+		_reposition(e, pit, map, search and GauntletCombat.regular_wave(arena))
 	elif not e.has_shot_at(pit.rivet_pos):
 		EnemyMotor.steer(e, mind.velocity(pit, map, 0.0), pit.rivet_pos, pit)
 	elif not SquadTactics.lane_open(e, pit):  # n39: no rocket through a mate's back: step off
@@ -144,7 +147,7 @@ func _track(e: EnemyAgent, pit: EnemyPit) -> void:
 		)
 
 
-func _reposition(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> void:
+func _reposition(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap, search: bool = false) -> void:
 	e.enter(EnemyAgent.State.ENGAGE)
 	if (
 		not _site.is_finite()
@@ -153,7 +156,8 @@ func _reposition(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> void:
 	):
 		_site = _firing_site(e, pit, map)
 	if not _site.is_finite():
-		e.vel = Vector2.ZERO
+		if not search or e.sees or not _inward(e, pit, map):
+			e.vel = Vector2.ZERO
 		return
 	var walk: Vector2 = EnemyMotor.arrive(e, _site, e.arch.speed_mps)
 	EnemyMotor.steer(e, walk, pit.rivet_pos, pit)
@@ -176,3 +180,18 @@ func _firing_site(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		if not fallback.is_finite():
 			fallback = site
 	return fallback
+
+
+## After one full search leg with no route and no sight, take a clear step
+## off the kerb. Resume ordinary walking as soon as a destination returns.
+func _inward(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
+	if pit.tick != _empty_tick + 1:
+		_empty_since = pit.tick
+	_empty_tick = pit.tick
+	if pit.tick - _empty_since < SquadSight.LEG_TICKS:
+		return false
+	var at: Vector2 = Vector2(e.pos.x, pit.bounds.get_center().y)
+	if absf(e.pos.y - at.y) < SquadDecision.ARRIVE_M or not map.clear_line(e.pos, at):
+		return false
+	EnemyMotor.steer(e, EnemyMotor.arrive(e, at, e.arch.speed_mps), at, pit)
+	return true

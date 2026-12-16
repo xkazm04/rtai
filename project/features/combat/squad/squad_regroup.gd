@@ -6,13 +6,16 @@ extends RefCounted
 const SEE_M: float = 9.0
 const MEMORY: int = SimClock.TICK_RATE
 const STEP_M: float = 2.4
+const STOPPED: int = SquadDecision.RECONSIDER * 2
 const W := SquadDecision.Why
 
 var pair: bool = false
 var _last: Dictionary[int, Vector2] = {}
 var _witness: Dictionary[int, int] = {}
 var _ready: Dictionary[int, bool] = {}
-var _lost: Dictionary[int, bool] = {}
+var _lost: Dictionary[int, SquadDecision.Why] = {}
+var _anchor: Dictionary[int, Vector2] = {}
+var _moved: Dictionary[int, int] = {}
 
 
 ## Only remember a disappearing member whose last position a survivor could see.
@@ -76,18 +79,36 @@ func meeting(who: Array[EnemyAgent], pit: EnemyPit, map: GuardRouteMap) -> Vecto
 	return Vector2.INF
 
 
+## A delayed partner may legitimately wait for others at the line. Only measure
+## motion while walking in and never during the caller's signal.
+func _blocked(id: int, goal: Vector2, tick: int) -> bool:
+	var at: Vector2 = _last[id]
+	if (
+		not _anchor.has(id)
+		or at.distance_to(_anchor[id]) >= SquadDecision.STEP_M
+		or at.distance_to(goal) <= SquadRally.ARRIVED_M
+	):
+		_anchor[id] = at
+		_moved[id] = tick
+	return tick - _moved[id] >= STOPPED
+
+
 ## A leader cannot give a call while stunned. If the partner drops, the remaining
 ## member stops waiting immediately. A larger line can still keep going.
 func prune(places: Dictionary[int, Vector2], call: SquadCall, tick: int) -> int:
 	var count: int = places.size()
-	var silent: bool = call.signalling(tick) and not _ready.has(call.caller)
+	var calling: bool = call.signalling(tick)
+	var silent: bool = calling and not _ready.has(call.caller)
 	for id: int in places.keys():
-		if not _ready.has(id):
-			@warning_ignore("return_value_discarded")
-			places.erase(id)
+		if _ready.has(id):
+			if calling or not _blocked(id, places[id], tick):
+				continue
+			_lost[id] = W.NO_PROGRESS
+		@warning_ignore("return_value_discarded")
+		places.erase(id)
 	if silent or places.size() < SquadRally.LINE_MIN:
 		for id: int in places:
-			_lost[id] = true
+			_lost[id] = W.PARTNER_LOST
 		call.since = -1
 		places.clear()
 	return count - places.size()
@@ -106,7 +127,7 @@ func check_push(push: SquadPush, tick: int) -> void:
 		return
 	for id: int in _ready:
 		if push.has(id):
-			_lost[id] = true
+			_lost[id] = W.PARTNER_LOST
 	push.call.since = -1
 	push.end()
 
@@ -139,15 +160,22 @@ func report(squad: ArenaSquad, rally: SquadRally) -> void:
 	for id: int in _lost:
 		var m: SquadMind = squad.minds.get(id)
 		if m != null and m.decision != null:
-			m.decision.note(W.PARTNER_LOST, tick, m.agent.pos)
+			m.decision.note(_lost[id], tick, m.agent.pos)
 			m.plan_pending = true
-	if tick != rally.ordered_tick:
+	var starts: bool = tick == rally.ordered_tick
+	if starts:
+		_anchor.clear()
+		_moved.clear()
+		pair = rally._place.size() == 2
+	elif not rally.active() or rally.call.signalling(tick):
 		return
-	pair = rally._place.size() == 2
-	for id: int in squad.minds:
-		var m: SquadMind = squad.minds[id]
-		if m.decision != null and rally.ordered(id):
-			if pair:
-				m.decision.cancel(W.LOST, tick)
-				m.decision.turn.clear()
+	for id: int in rally._place:
+		var m: SquadMind = squad.minds.get(id)
+		if m == null or m.decision == null:
+			continue
+		if starts and pair:
+			m.decision.cancel(W.LOST, tick)
+			m.decision.turn.clear()
+		# A larger line can release its old car after the call. Keep both notes.
+		if starts or m.decision.why == W.REMOVED:
 			m.decision.note(W.REGROUP, tick, rally.place(id))
