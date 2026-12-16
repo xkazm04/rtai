@@ -37,9 +37,9 @@ vec3 machinery(vec2 p, float angle, float drop) {
 	if (stripe(u, 3.75) < 0.13) col = IRON;
 	if (x < 6.4) {
 		if (abs(x - 3.31) < 1.82 && y > 0.89 && y < 3.24) col = PAPER;
-		col = wheel(p - vec2(3.28, 2.19), -angle, col);
-		col = wheel((p - vec2(1.26, 2.30)) * 2.6, 2.0 * angle, col);
 		if (abs(y - 3.49) < 0.49) col = abs(y - 3.49) < 0.31 ? PAPER * 0.84 : INK;
+		col = wheel(p - vec2(3.28, 2.19), -angle, false, col);
+		col = wheel((p - vec2(1.13, 2.19)) * 2.0, 2.0 * angle, true, col);
 	} else if (x > 12.6) {
 		// The folder slows while the platen is down, then catches up.
 		float feed = smoothstep(0.0, 0.25, cycle) + 2.0 * smoothstep(0.61, 1.0, cycle);

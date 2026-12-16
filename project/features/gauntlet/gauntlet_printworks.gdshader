@@ -26,19 +26,25 @@ float stripe(float x, float pitch) {
 
 // The opposite weight and pale inspection sector mark the turn of the
 // shaft. Six spokes leave the press-room light showing through each gap.
-vec3 wheel(vec2 p, float turn, vec3 base) {
+vec3 wheel(vec2 p, float turn, bool pinion, vec3 base) {
 	float r = length(p);
 	if (r > 1.53) return base;
 	vec2 spoke = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
+	// Twelve cut teeth mesh with six on the input pinion. Each
+	// meeting drops into the neighbouring gap on the opposite rim.
+	if (r > 1.35) {
+		float cut = cos(atan(spoke.y, spoke.x) * (pinion ? 6.0 : 12.0));
+		if (pinion ? cut > -0.02 : cut < 0.02) return base;
+	}
 	float ray = min(abs(spoke.y), abs(abs(spoke.x) * 0.866 - abs(spoke.y) * 0.5));
 	vec3 col = base;
 	if (r > 1.16 || ray < 0.134 || r < 0.46) col = INK;
 	if ((r > 1.22 && r < 1.41) || (r < 0.33 && r > 0.2)) col = IRON;
 	if (r > 1.28 && r < 1.40 && p.y < 0.1) col = BRASS;
-	if (spoke.x < -0.51 && abs(spoke.y) < -spoke.x * 0.59) {
-		col = abs(spoke.y) < -spoke.x * 0.38 && r < 1.37 ? PAPER : INK;
+	if (!pinion && spoke.x < -0.49 && abs(spoke.y) < -spoke.x * 0.82) {
+		col = abs(spoke.y) < -spoke.x * 0.48 && r < 1.23 ? PAPER : INK;
 	}
-	if (length(spoke + vec2(0.99, 0.0)) < 0.155) col = INK;
+	if (!pinion && length(spoke + vec2(0.93, 0.0)) < 0.18) col = INK;
 	if (r < 0.13) col = PAPER;
 	return col;
 }
