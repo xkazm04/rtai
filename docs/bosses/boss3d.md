@@ -11,6 +11,21 @@ styles and the decisions behind their camera, palette and motion. See the
 [combat guide](combat3d.md) for attack design, adaptation, animations and measured
 responses. [The campaign proposal](campaign_modes.md) explores ten additional genres.
 
+## Practice and review
+
+Pause with Esc, P or Start. **Training settings** has two independent switches.
+**Impact areas** adds projected marks to the opening lesson and the attacks.
+**Timing prompts** names the action and response window. Both default to off.
+The local settings store remembers the choice between fights. The active shock
+front, thrown cargo and the actual moving machinery always remain visible.
+
+Run `node tools/dev/boss3d.mjs review` for the default and
+`node tools/dev/boss3d.mjs training` for the same pilot with both aids.
+The second command leaves the local profile alone. Run `node tools/dev/field.mjs page`
+to compare attacks in the [side mission gallery](side_missions.md). It checks
+the event ticks, health, counters and outcome across both sets of captures.
+Refresh movies after the review to include them in the study.
+
 ## Start with a playable draft
 
 Use a short, unique lowercase ID. Run from the checkout root with the usual Godot and native prerequisites.

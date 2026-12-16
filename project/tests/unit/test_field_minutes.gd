@@ -109,3 +109,18 @@ func test_clock_and_diagnosis_reject_inconsistent_answers() -> void:
 	c.click("apply")
 	assert_eq(c.room, "solved")
 	assert_eq(c.wrong, 2)
+
+
+func test_controller_can_cycle_evidence_and_closeups_both_ways() -> void:
+	const Lens = preload("res://dev/field/minutes/focus.gd")
+	var c := Case.new()
+	c.click("gear")
+	var p: Vector2 = Lens.next_point(c, Vector2.ZERO, -1)
+	assert_eq(c.hit(p), "gear")
+	c.click("case")
+	p = Lens.next_point(c, Vector2.ZERO, 1)
+	assert_eq(c.hit(p), "0")
+	p = Lens.next_point(c, p, -1)
+	assert_eq(c.hit(p), "close")
+	p = Lens.next_point(c, p, -1)
+	assert_eq(c.hit(p), "apply")

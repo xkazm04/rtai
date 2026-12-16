@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { jobs, live, valid } from './field.mjs';
+import { compare } from './field_tells.mjs';
 import { mission, publish } from './field_page.mjs';
 import { PROJECT } from '../lib/repo.mjs';
 
@@ -64,4 +65,11 @@ test('field: only a matching live result gets a timing badge, snapshots stay fro
   publish(root, '1');
   assert.equal(frozen(), first);
   assert.throws(() => publish(root, '../'));
+});
+
+test('field: guides cannot change boss contact timing or pilot health', () => {
+  const boss = { boss: 'servo', art: 'express', finish: 2111, returns: 3, hp: 84, frames: { drop: 2 } };
+  compare(boss, structuredClone(boss));
+  assert.throws(() => compare(boss, { ...boss, hp: 100 }));
+  assert.throws(() => compare(boss, { ...boss, frames: { drop: 4 } }));
 });

@@ -1,7 +1,8 @@
 # The missing shipment
 
 **Godot campaign proposal.** All ten frames are concept art. The linked 2D systems exist.
-The modes, branching job and transitions below still need implementation.
+The [side mission board](side_missions.md) hosts playable experiments. The branching story,
+persistent rewards and transitions below are proposed. Dockstrike remains concept art.
 
 Open `build/genres/index.html` locally. With all ten original PNGs in `build/genres/`,
 run `node tools/dev/genre_gallery.mjs` from the repo root to rebuild it. The

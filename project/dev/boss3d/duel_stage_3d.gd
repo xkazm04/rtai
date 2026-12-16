@@ -20,6 +20,7 @@ var _prior_msaa: Viewport.MSAA
 
 func _ready() -> void:
 	_select()
+	camera.rig = rig
 	_prior_msaa = get_viewport().msaa_3d
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(camera)

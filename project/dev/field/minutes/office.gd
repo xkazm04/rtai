@@ -8,6 +8,8 @@ func _draw() -> void:
 	_props()
 	_bag()
 	if state.room == "office":
+		if state.say.begins_with("hint_") and note_age < 244:
+			_help()
 		if note_age < 275:
 			_speech()
 		if not hover.is_empty() and pos.y < 898:
@@ -102,3 +104,17 @@ func _tag() -> void:
 	var bubble := Rect2(x, y, w, 61)
 	box(bubble, Color(INK, .96), PAPER)
 	text(bubble.position + Vector2(10, 41), c, 28, PAPER, w - 20.)
+
+
+func _help() -> void:
+	var id: String = state.say.trim_prefix("hint_")
+	id = {"key": "clerk", "wire": "locker", "tape": "case"}.get(id, id)
+	if not Case.SPOTS.has(id):
+		return
+	var spot: Rect2 = Case.SPOTS[id]
+	var height: float = sin(step * .12) * 7
+	var p := Vector2(spot.get_center().x, maxf(37, spot.position.y + height - 19))
+	var a := p + Vector2(-14, -16)
+	var b := p + Vector2(14, -16)
+	draw_polyline(PackedVector2Array([a, p, b]), INK, 14., true)
+	draw_polyline(PackedVector2Array([a, p, b]), GOLD, 8., true)

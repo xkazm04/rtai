@@ -85,6 +85,13 @@ func stack() -> ArrayMesh:
 	return finish()
 
 
+func sleeve() -> ArrayMesh:
+	drum(Vector3(0, .5, 0), .244, 1., IRON)
+	drum(Vector3(0, .27, 0), .268, .14, GOLD)
+	drum(Vector3(0, .48, 0), .268, .13, INK)
+	return finish()
+
+
 func cap() -> ArrayMesh:
 	box(Vector3.ZERO, Vector3(1.52, .84, 1.4), RUST, .32)
 	box(Vector3(0, .396, 0), Vector3(1.58, .17, 1.44), FIRE, .29)

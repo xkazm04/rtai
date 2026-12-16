@@ -1,5 +1,6 @@
 extends DuelRig3D
 ## Hydraulic links stretch between hinges. Both feet stay on the deck during the wind-up.
+const Plant = preload("res://dev/boss3d/duel_plant_3d.gd")
 const SERVO: String = "res://features/bosses/servo/art/"
 const RACK: Texture2D = preload(SERVO + "rack3.png")
 const PAD: Texture2D = preload(SERVO + "pad_hazard.png")
@@ -11,7 +12,8 @@ const HEAD: Texture2D = preload(SERVO + "head.png")
 var boom: Array[MeshInstance3D] = []
 var thigh: Array[MeshInstance3D] = []
 var shin: Array[MeshInstance3D] = []
-var _angle: float = 0
+var _clock: int = -999
+var _plant := Plant.new()
 var _hips: float = 0
 var _wind: float = 0
 var _fold: float = 0
@@ -47,11 +49,12 @@ func setup(kit: DuelKit3D) -> void:
 
 
 func animate(d: DuelState3D) -> void:
-	if _crash > 110:
+	var now: int = d.tick - d.approach
+	if _crash > 110 or (_clock == now and d.hull > 0):
 		return
+	_clock = now
 	position = DuelKit3D.at(d.boss)
-	_angle = lerp_angle(_angle, atan2(d.facing.x, d.facing.y), .16)
-	rotation.y = _angle
+	rotation.y = Plant.bearing(d, rotation.y)
 	var t: float = d.tick * SimClock.TICK_DT
 	var load_up: bool = d.left > 0 and d.tick >= d.INTRO and d.hull > 0
 	_wind = lerpf(_wind, 1.0 - float(d.left) / d.duration if load_up else 0.0, .22)
@@ -66,15 +69,20 @@ func animate(d: DuelState3D) -> void:
 		_spin = fmod(_spin + spin * (1. - _fall), TAU)
 	_body(d, t)
 	_motion.pose(d, self)
+	_plant.place(d, self, _motion.stance(-1.), _motion.stance(1.))
+	body.position.x += _plant.sway
+	body.rotation.z -= _plant.sway * .35
 	for i: int in 2:
 		var side: float = i * 2 - 1
 		_wing(i, side)
 		_leg(i, side)
 		_lift(i, side, d)
-		_drone(i, side, d, t)
-	_couriers.dispatch(d, self)
-	_wake.draw_trails(d, _couriers.parcels)
+		if _crash == 1:
+			_cargo.release_drone(drones[i], global_basis, side)
+	var clear: float = smoothstep(1, 21, _shift) * (1. - smoothstep(38, 61, _shift))
+	_couriers.dispatch(d, self, maxf(clear, _motion.sweep))
 	_cargo.fly(d, self)
+	_wake.draw_trails(d, _couriers.parcels, self)
 	_cargo.unload(d.returns, global_basis, _shift, _crash)
 	_cargo.advance()
 
@@ -114,7 +122,7 @@ func _wing(i: int, side: float) -> void:
 
 func _leg(i: int, side: float) -> void:
 	var hip: Vector3 = body.transform * Vector3(side * .56, -.94, 0)
-	var toe: Vector3 = _motion.toe(i, self)
+	var toe: Vector3 = _plant.ankle(i, self)
 	var knee: Vector3 = Vector3(
 		side * (1.49 + .32 * _fold + .21 * _fall), _hips * .49, .69 + .42 * _wind
 	)
@@ -123,7 +131,7 @@ func _leg(i: int, side: float) -> void:
 	knee.z -= _motion.sweep * .58
 	toe += Vector3.RIGHT * side * .54 * _fall
 	feet[i].position = toe
-	feet[i].rotation.y = side * (.34 + .63 * _fall)
+	feet[i].rotation.y = side * (.34 + .63 * _fall) + _plant.turn(i, self)
 	DuelKit3D.link(thigh[i], hip, knee)
 	DuelKit3D.link(shin[i], knee, toe + Vector3.UP * .32)
 
@@ -139,7 +147,7 @@ func _lift(i: int, side: float, d: DuelState3D) -> void:
 	hand = hand.lerp(Vector3(3.77 * side, .353, 1.98 + side * .34), _fall)
 	var tilt: float = lerpf(.54 + .47 * _deploy, .12, _fall)
 	var axle: Basis = Basis(Vector3.BACK, -side * .27 * (1. - _fall)) * Basis(Vector3.RIGHT, tilt)
-	var blade: Transform3D = _motion.blade(side, Transform3D(axle, hand), self, d)
+	var blade: Transform3D = _motion.blade(side, Transform3D(axle, hand))
 	hand = blade.origin
 	axle = blade.basis
 	# Support the rotating rim on the deck even during a stagger.
@@ -149,28 +157,6 @@ func _lift(i: int, side: float, d: DuelState3D) -> void:
 	rotors[i].position = hand
 	rotors[i].basis = axle * Basis(Vector3.UP, side * _spin)
 	DuelKit3D.link(rotor_links[i], elbow, hand + axle.y * _motion.socket(side))
-
-
-func _drone(i: int, side: float, d: DuelState3D, t: float) -> void:
-	if _crash:
-		if _crash == 1:
-			_cargo.release_drone(drones[i], global_basis, side)
-		return
-	var dock: Vector3 = body.transform * vents[i].position
-	var hover: Vector3 = Vector3(
-		side * (5.1 + .68 * sin(t * 1.9)), 3.45 + .53 * sin(t * 3 + i), 2.3 + cos(t * 2)
-	)
-	var clear: float = smoothstep(1, 21, _shift) * (1. - smoothstep(38, 61, _shift))
-	hover += Vector3(side * 1.74, 1.11, -.52) * maxf(clear, _motion.sweep)
-	var flight: float = smoothstep(48, 130, d.tick)
-	var drone: MeshInstance3D = drones[i]
-	drone.position = dock.lerp(hover, flight)
-	drone.rotation = Vector3(.08 * sin(t), -side * .43, .21 * cos(t * 3 + i))
-	if i == 0 and d.move.id == &"drop" and d.left > -30:
-		var over: Vector3 = to_local(DuelKit3D.at(d.target, 5.6))
-		drone.position = drone.position.lerp(
-			over, (1. - smoothstep(34, 80, d.left)) * smoothstep(-30, 0, d.left)
-		)
 
 
 func draw_overhead(canvas: Node2D, p: Vector2, px: float, rot: float) -> void:

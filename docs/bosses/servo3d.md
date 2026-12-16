@@ -4,7 +4,7 @@ Last Delivery is an opt-in RTAI boss experiment. The existing [Servo fight](serv
 
 ## Play
 
-Run `node tools/dev/servo3d.mjs` from the repository root with the usual Godot and native prerequisites. The standalone launcher caps the window at 60 fps to match the combat and camera update rate. Alternatively open **3D boss workshop** on the RTAI test menu. Use the boss button to switch between Servo and Kiln. Hover a row or use the directional controls to preview the actual rooftop. Click or confirm to start. After the opening exchanges the control strip clears. Pause or change input devices to see it again. The action prompt includes the active binding.
+Run `node tools/dev/servo3d.mjs` from the repository root with the usual Godot and native prerequisites. The standalone launcher caps the window at 60 fps to match the combat and camera update rate. Alternatively open **3D boss workshop** on the RTAI test menu. Use the boss button to switch between Servo and Kiln. Hover a row or use the directional controls to preview the actual rooftop. Click or confirm to start. After the opening exchanges the control strip clears. Pause or change input devices to see it again. The optional timing prompt includes the active binding. Pause for Training settings. Impact areas and Timing prompts are independent and both start off.
 
 | Action | Keyboard and mouse | Default Xbox layout |
 | --- | --- | --- |
@@ -20,9 +20,9 @@ The help strip follows the input map. After the fight, confirm retries and pause
 
 ## First run
 
-1. **Catch the first parcel from above.** Counter as the two rings meet. A successful catch starts the fight with 32 ghost charge. A miss is safe. You can move during the camera turn.
-2. **Watch the ground.** The delivery mark tracks Rivet until 30 simulation steps before impact. A counter sends the package back with a visible return flight. Dodging out of the mark also works. When three couriers spread out, leave their marks. Only a single parcel can be returned.
-3. **Jump the rotor.** Watch for a disc turning flat. The low sweep follows the arrows. Dodge through a hit at the last instant to earn a stronger strike. Step out early if you need room.
+1. **Catch the first parcel from above.** Counter as the parcel reaches Rivet. A successful catch starts the fight with 32 ghost charge. A miss is safe. You can move during the camera turn.
+2. **Track the courier.** The single parcel follows Rivet until 30 simulation steps before impact. Counter to send it back or move clear after the courier commits. When three couriers spread out, leave their line. Only a single parcel can be returned.
+3. **Jump the rotor.** Watch for a disc turning flat. The far arm lifts as the low arm winds up. Dodge through a hit at the last instant to earn a stronger strike. Step out early if you need room.
 4. **Break the rack.** Strikes and counters build strain. When the rack buckles, damage doubles. At full charge, fire Ohm at range or jump within five metres and trigger Tonnage for a heavier slam. Taps during the first six steps of takeoff are buffered.
 5. **Watch Servo at half hull.** The wings open, boxes scatter and the second phase begins. Tells and recovery windows shorten. In the last collapse detached cargo follows visual trajectories with deck contact. Loose parts cause no damage.
 
@@ -35,7 +35,7 @@ See the [move list](combat3d.md#two-different-jobs) for exact contact and dodge 
 | Choice | What is running | Where to look |
 | --- | --- | --- |
 | 01 Carbon Sunset | Worn paint, tapered sun reflections, spinning rotor blur and layered freight lifts | The silhouette of the drone crossing the sun during the camera turn |
-| 02 Night Dispatch | Boot spray, rotor wash, lamp reflections and industrial gantries | Wet highlights recede under the active delivery mark |
+| 02 Night Dispatch | Boot spray, rotor wash, lamp reflections and industrial gantries | The reflection moves with the raised tools and their exhaust |
 | 09 Express Blue | Enamel shading, airport apron, moving tram and rotor strokes | The tight reveal opens up for the first attack |
 | 10 Last Edition | Inked portraits, etched shadows, spinning discs and a low-angle industrial skyline | Watch the page open, then return a parcel for hand-drawn lettering |
 

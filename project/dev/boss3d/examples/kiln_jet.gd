@@ -1,29 +1,12 @@
-extends MeshInstance3D
+extends "res://dev/boss3d/examples/kiln_sparks.gd"
 ## World-space pressure plume. A connected, pulsing hot core carries the jet,
 ## with faster scraps of slag, expansion rings and a short trail of cooling ash.
-const WHITE := Color(2., 1.86, .98)
-const LEMON := Color(1.82, 1., .11)
-const ORANGE := Color(1., .25, .018)
-const COAL := Color(.79, .04, .008, .78)
-const DARK := Color(.23, .021, .015, .61)
-
-var _plume := ImmediateMesh.new()
-var _flame := ShaderMaterial.new()
 var _eye: Vector3
 var _end: Vector3
 var _axis: Vector3
 var _up: Vector3
 var _side: Vector3
 var _rivet: Vector3
-var _camera: Vector3
-var _t: float
-
-
-func _init() -> void:
-	top_level = true
-	mesh = _plume
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_flame.shader = preload("res://dev/boss3d/examples/kiln_heat.gdshader")
 
 
 func animate(d: DuelState3D, rig: DuelRig3D) -> void:
@@ -31,7 +14,9 @@ func animate(d: DuelState3D, rig: DuelRig3D) -> void:
 	var age: int = -d.left
 	var burst: bool = d.move.id == &"vent" and age > -58 and age < DuelPattern3D.FIRE + 19
 	var strike: bool = d.move.id == &"clamp" and age > 0 and age < DuelPattern3D.CLOSE + 20
-	if not (burst or strike) or d.ended() or d.broken or d.tick < d.INTRO:
+	var pulse: bool = d.move.id == &"pulse" and age >= 0 and age <= DuelThreat3D.last(d.move.id)
+	var boost: bool = d.move.id == &"rush" and age > -42 and age < d.RUSH_TICKS + 13
+	if not (burst or strike or pulse or boost) or d.ended() or d.broken or d.tick < d.INTRO:
 		return
 	_t = d.tick * SimClock.TICK_DT
 	_rivet = DuelKit3D.at(d.player, 1.14 + d.height())
@@ -48,7 +33,11 @@ func animate(d: DuelState3D, rig: DuelRig3D) -> void:
 	_flame.set_shader_parameter(&"time_s", _t)
 	_plume.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _flame)
 	_plume.surface_set_uv(Vector2.ZERO)
-	if strike:
+	if pulse:
+		_spray(d)
+	elif boost:
+		_exhaust(d, rig, age)
+	elif strike:
 		_clamp(d, rig, age)
 	elif age < 0:
 		_inhale(smoothstep(-58., 0., age))
@@ -142,15 +131,6 @@ func _ring(p: Vector3, radius: float, width: float) -> void:
 		_quad(a, b, b + extra, a + extra, LEMON)
 
 
-func _shower(p: Vector3, age: float, size: float) -> void:
-	for j: int in 39:
-		var velocity := Vector3(sin(2.4 * j), .47 + absf(sin(4.3 * j)), cos(2.4 * j))
-		velocity *= .94 + .38 * sin(j * 6.79)
-		var at: Vector3 = p + velocity * size * age + Vector3.DOWN * size * age * age * 1.35
-		var off: Vector3 = (velocity - 2.7 * age * Vector3.UP) * .43 * (1. - age)
-		_shard(at, off, .035 * (1. - age), WHITE, LEMON if j % 3 == 0 else ORANGE)
-
-
 func _ash(fade: float) -> void:
 	for j: int in 68:
 		var u: float = fposmod(j * .47 + _t * (1.44 + .19 * sin(j)), 1.)
@@ -161,17 +141,6 @@ func _ash(fade: float) -> void:
 		_shard(at, (_axis * .37 + ray * .056) * (1. - fade), .032 * (1. - fade), tint, ORANGE)
 
 
-func _shard(p: Vector3, line: Vector3, width: float, head: Color, tail: Color) -> void:
-	var cross: Vector3 = (_camera - p).cross(line).normalized() * width
-	var center: Vector3 = p + line * .33
-	_point(p, head)
-	_point(center + cross, tail)
-	_point(center - cross, tail)
-	_point(center + cross, tail)
-	_point(center - cross, tail)
-	_point(p + line, Color(tail, .07))
-
-
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	_plume.surface_set_color(col)
 	_plume.surface_add_vertex(a)
@@ -180,8 +149,3 @@ func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
 	_plume.surface_add_vertex(a)
 	_plume.surface_add_vertex(c)
 	_plume.surface_add_vertex(d)
-
-
-func _point(p: Vector3, tint: Color) -> void:
-	_plume.surface_set_color(tint)
-	_plume.surface_add_vertex(p)

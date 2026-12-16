@@ -1,143 +1,170 @@
 class_name DeliveryMotion
 extends RefCounted
-## Servo's two attacks share the shoulder, hip and foot sockets. The lead blade uses
-## exactly the simulation path. The other blade acts as a high counterweight.
+## A high far-side disc counterbalances the low sweep. Single deliveries use
+## one lifting arm. In a volley each arm conducts its courier's downbeat.
 var sweep: float = 0.
 var sorting: float = 0.
+var launch: float = 0.
 var _side: float
 var _turn: float
 var _release: float
 var _dip: float
 var _stroke: float
-var _planted: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
-var _from: Vector3
-var _to: Vector3
-var _age: int = 0
-var _stepping: int = 0
-var _lift: float
-var _tick: int = -1
+var _arc: Vector3
+var _offset: Vector3
+var _lean: Vector3
+var _beat: Vector2
+var _route: float
+var _tip: float
+var _push: float
+var _column: float
 
 
 func pose(d: DuelState3D, rig: DuelRig3D) -> void:
-	sweep = 0.
-	sorting = 0.
-	var elapsed: int = d.duration - d.left
-	if d.tick >= d.INTRO and not d.ended() and not d.broken:
-		if d.move.id == &"sweep":
-			_coil(d, rig.body, elapsed)
-		if d.move.id == &"sort":
-			_dispatch(d, rig.body, elapsed)
-	_step(d, rig)
+	if d.tick < d.INTRO:
+		return
+	if d.ended() or d.broken:
+		sweep = move_toward(sweep, 0., .089)
+		sorting = move_toward(sorting, 0., .12)
+		launch = move_toward(launch, 0., .12)
+		_offset = _offset.move_toward(Vector3.ZERO, .092)
+		_lean = _lean.move_toward(Vector3.ZERO, .085)
+	else:
+		sweep = 0.
+		sorting = 0.
+		launch = 0.
+		_side = d.pattern.side
+		_offset = Vector3.ZERO
+		_lean = Vector3.ZERO
+		var elapsed: int = d.duration - d.left
+		match d.move.id:
+			&"sweep":
+				_coil(d, rig, elapsed)
+			&"sort":
+				_dispatch(d, elapsed)
+			&"drop":
+				_hoist(d, elapsed)
+	rig.body.position += _offset
+	rig.body.rotation += _lean
 
 
-func _coil(d: DuelState3D, body: MeshInstance3D, elapsed: int) -> void:
-	_side = d.pattern.side
-	_dip = 1. - smoothstep(0, 21, d.left)
-	_release = smoothstep(30, 60, -d.left)
-	sweep = smoothstep(0, 26, elapsed) * (1. - _release)
-	_turn = smoothstep(-8, 28, -d.left)
-	var twist: float = lerpf(.83, -1.03, _turn)
+func _coil(d: DuelState3D, rig: DuelRig3D, elapsed: int) -> void:
+	var age: int = -d.left
+	_dip = smoothstep(-18, 0, age)
+	_release = smoothstep(DuelPattern3D.SWING + 2, 60, age)
+	sweep = smoothstep(0, 27, elapsed) * (1. - _release)
+	_turn = smoothstep(-6, DuelPattern3D.SWING, age)
+	_tip = smoothstep(-39, -19, age) * (1. - _dip)
+	var twist: float = lerpf(.78 + .19 * _tip, -1.11, _turn)
 	var transfer: float = (1. - _turn * 2.) * _side
 	var weight: float = sin(_turn * PI)
-	body.position += Vector3(transfer * .49, -.41 - weight * .24, -.35 + weight * .54) * sweep
-	body.rotation += Vector3(.06 + weight * .23, twist * _side, -.19 * transfer) * sweep
+	var lift: float = sin(_release * PI)
+	_offset = Vector3(transfer * .53, -.53 - weight * .22, -.53 + weight * .78) * sweep
+	_offset.y += lift * .39
+	_lean = Vector3(.06 + weight * .23 - .21 * lift, twist * _side, -.27 * transfer) * sweep
+	if age <= DuelPattern3D.SWING:
+		var point: Vector2 = d.pattern.sweep_at(maxi(0, age))
+		_arc = rig.to_local(DuelKit3D.at(point, .66))
 
 
-func _dispatch(d: DuelState3D, body: MeshInstance3D, elapsed: int) -> void:
-	sorting = smoothstep(0, 24, elapsed) * (1. - smoothstep(44, 75, -d.left))
+func _dispatch(d: DuelState3D, elapsed: int) -> void:
+	sorting = smoothstep(0, 30, elapsed) * (1. - smoothstep(44, 75, -d.left))
+	_column = float(d.pattern.column)
 	_stroke = 0.
+	_beat = Vector2.ZERO
 	for i: int in 3:
-		var frame: float = -d.left - DuelPattern3D.INTERVAL * i
-		_stroke += smoothstep(-5, 1, frame) * (1. - smoothstep(1, 13, frame))
-	var route: float = clampf(-d.left * .05 - 1., -1., 1.) * d.pattern.side
-	body.position += Vector3(.21 * route, .66 - .29 * _stroke, -.32) * sorting
-	body.rotation += Vector3(-.37 + .31 * _stroke, .17 * route, -.09 * route) * sorting
+		var frame: float = DeliverySort.RELEASE - d.left - DuelPattern3D.INTERVAL * i
+		var knock: float = smoothstep(-8, 1, frame) * (1. - smoothstep(1, 15, frame))
+		_stroke += knock
+		var hand: float = (i - 1.) * d.pattern.side
+		_beat += Vector2(1. - maxf(hand, 0.), 1. + minf(hand, 0.)) * knock
+	_route = clampf((DeliverySort.RELEASE - d.left) * .05 - 1., -1., 1.) * _side
+	var across: float = _route * (1. - .67 * _column)
+	_offset = Vector3(.28 * across, .58 - .46 * _stroke, -.56 + .34 * _stroke) * sorting
+	_lean = Vector3(-.26 + .39 * _stroke, .35 * across, -.14 * _route) * sorting
+
+
+func _hoist(d: DuelState3D, elapsed: int) -> void:
+	launch = smoothstep(1., 28., elapsed) * (1. - smoothstep(6, 32, -d.left))
+	_push = smoothstep(27, d.duration - DuelThreat3D.lock_time(d.move.id), elapsed)
+	_stroke = smoothstep(0., 12., 30 - d.left) * (1. - smoothstep(1, 13, -d.left))
+	var kick: float = sin(PI * _push)
+	_offset = Vector3(-.39 + .49 * _push, -.28 + .51 * kick - .15 * _stroke, -.37 + .42 * _push)
+	_offset *= launch
+	var aim: float = lerpf(-.15, .12, _push) + .21 * _stroke
+	_lean = Vector3(aim, -.43 * (1. - _push), .21 - .28 * _push) * launch
+
+
+func stance(side: float) -> Vector3:
+	var z: float = -.23 + side * .37 - .35 * sorting
+	var base := Vector3(side * (2.28 - .32 * launch + .19 * sorting), 0., z + .24 * launch)
+	return base.lerp(Vector3(1.48 * side, 0, -1.14 + .14 * side * _side), sweep)
 
 
 func rack(wing: MeshInstance3D, side: float) -> void:
-	wing.position.y += .33 * sorting
-	wing.rotation.x -= .28 * sorting
-	wing.rotation.z += side * (.31 * sorting - .18 * sweep)
+	wing.position.y += .19 * sorting + .19 * launch
+	wing.rotation.x -= .24 * sorting + .24 * launch
+	wing.rotation.z += side * (.32 * sorting - .24 * sweep + .09 * launch)
 
 
-func blade(side: float, base: Transform3D, rig: DuelRig3D, d: DuelState3D) -> Transform3D:
+func blade(side: float, base: Transform3D) -> Transform3D:
 	var target: Transform3D
 	if sorting > 0.:
-		target.origin = Vector3(side * 4.25, 2.98 - _stroke * .91, .23)
-		target.basis = Basis(Vector3.BACK, -side * .89) * Basis(Vector3.RIGHT, .31)
+		var stroke: float = _beat.x if side < 0. else _beat.y
+		var span: float = 5.48 + .14 * stroke - .75 * _column
+		var reach: float = .02 + .86 * stroke + .81 * _column
+		target.origin = Vector3(side * span, 4.46 - stroke * 1.43 - .19 * side * _route, reach)
+		target.basis = Basis(Vector3.BACK, -side * .63) * Basis(Vector3.RIGHT, .95 + .23 * stroke)
 		return base.interpolate_with(target, sorting)
+	if launch > 0.:
+		return base.interpolate_with(_serve(side), launch)
 	if sweep <= 0.:
 		return base
 	if side == _side:
-		# Only blend towards the path while loading. On every active tick this is exact.
-		var point: Vector2 = d.pattern.sweep_at(clampi(-d.left, 0, DuelPattern3D.SWING))
-		var at: Vector3 = rig.to_local(DuelKit3D.at(point, .66))
-		target.origin = Vector3(side * 3.91, 2.54, -.28).lerp(at, _dip)
-		var lift: float = sin(_release * PI)
-		target.origin += Vector3(-side * .51, 5.36, 2.91) * lift
-		var tilt: float = .12 + .59 * (1. - _dip) + .89 * lift
-		target.basis = Basis(Vector3.BACK, side * .11) * Basis(Vector3.RIGHT, tilt)
-	else:
-		target.origin = Vector3(side * 4.15, 3.24 + .75 * _turn, 1.36 - .74 * _turn)
-		target.basis = Basis(Vector3.BACK, -side * .68) * Basis(Vector3.RIGHT, 1.05)
+		var load_up := Vector3(side * (3.99 + .29 * _tip), 1.24 - .38 * _tip, -.11 - .65 * _tip)
+		target.origin = load_up.lerp(_arc, _dip)
+		var tilt: float = .13 + .25 * (1. - _dip) + .93 * sin(_release * PI)
+		target.basis = Basis(Vector3.BACK, side * .095) * Basis(Vector3.RIGHT, tilt)
+		var blade_pose: Transform3D = base.interpolate_with(target, sweep)
+		# Fold the disc up on the return so the recovery cannot read as a second swing.
+		var tuck: float = _return_arc()
+		blade_pose.origin += Vector3(0., 3.33, 1.85) * tuck
+		blade_pose.basis *= Basis(Vector3.RIGHT, -1.31 * tuck)
+		return blade_pose
+	target.origin = Vector3(side * 4.81, 3.81 + .54 * _turn, 1.96 - 1.43 * _turn)
+	target.basis = Basis(Vector3.BACK, -side * .68) * Basis(Vector3.RIGHT, 1.05)
 	return base.interpolate_with(target, sweep)
 
 
-# The forearm bears down on the raised centre cap as the sweeping rotor levels off.
+func _return_arc() -> float:
+	var weight: float = minf(1., sweep / maxf(.001, 1. - _release))
+	return sin(_release * PI) * weight
+
+
+func _serve(side: float) -> Transform3D:
+	if side > 0.:
+		return Transform3D(Basis(Vector3.RIGHT, .14), Vector3(3.79, .91 + .36 * _push, 2.26))
+	var pass_out := Vector3(-3.64 - 1.24 * _push, 2.12 + .49 * _push - .66 * _stroke, 2.26)
+	pass_out.z += .86 * _push + .37 * _stroke
+	return Transform3D(Basis(Vector3.RIGHT, .21 + .83 * _push), pass_out)
+
+
 func socket(side: float) -> float:
-	if side != _side or sweep <= 0.:
-		return -.21
-	return lerpf(-.21, .35, _dip * (1. - smoothstep(.12, .55, _release)))
+	var bearing: float = 0.
+	if side == _side and sweep > 0.:
+		bearing = minf(1., sweep * 2.) * (1. - smoothstep(.12, .55, _release))
+	elif side > 0.:
+		bearing = launch
+	return lerpf(-.21, .35, bearing)
 
 
 func elbow(side: float, base: Vector3, start: Vector3, end: Vector3) -> Vector3:
-	if sorting > 0.:
-		return base.lerp(Vector3(2.49 * side, 2.68 - .36 * _stroke, .73), sorting)
+	if sorting > 0. or launch > 0.:
+		var reach: Vector3 = start.lerp(end, .47) + Vector3(.34 * side, -.54, .38)
+		return base.lerp(reach, maxf(sorting, launch))
 	if sweep <= 0.:
 		return base
 	if side != _side:
-		return base.lerp(Vector3(2.45 * side, 2.56, 1.58), sweep)
-	var bend: Vector3 = Vector3(.74 * side * (1. - _turn), -.46, .18 + _turn * .93)
+		return base.lerp(Vector3(2.64 * side, 2.84, 1.67), sweep)
+	var bend := Vector3(.65 * side * (1. - _turn), -.33, .38 + _turn * .71)
 	return base.lerp(start.lerp(end, .47) + bend, sweep)
-
-
-func toe(index: int, rig: DuelRig3D) -> Vector3:
-	# At a sudden reversal, allow a small skid instead of crossing the legs.
-	var rest: Vector3 = _rest(index, rig)
-	var offset: Vector3 = _planted[index] - rest
-	return rig.to_local(rest + offset.limit_length(1.34))
-
-
-func _rest(index: int, rig: DuelRig3D) -> Vector3:
-	var side: float = index * 2 - 1
-	var stance: Vector3 = Vector3(side * 2.28, 0., -.23 + side * .37)
-	return rig.to_global(stance.lerp(Vector3(side * 1.64, 0., -.91 + side * .09), sweep))
-
-
-# The planted foot stays in world space. A short lead moves the free foot ahead
-# of the hips during recovery, with alternating steps on turns and sudden stops.
-func _step(d: DuelState3D, rig: DuelRig3D) -> void:
-	if _tick == d.tick:
-		return
-	var spawn: bool = _tick < 0
-	_tick = d.tick
-	if spawn or d.tick <= d.INTRO or d.ended() or d.broken:
-		for i: int in 2:
-			_planted[i] = _rest(i, rig)
-		_age = 0
-		return
-	var moving: bool = d.stride.length_squared() > .25
-	if _age == 0:
-		var a: float = _planted[0].distance_to(_rest(0, rig))
-		var b: float = _planted[1].distance_to(_rest(1, rig))
-		if maxf(a, b) < .18 and not moving:
-			return
-		_stepping = 1 - _stepping if moving else (0 if a > b else 1)
-		_from = _planted[_stepping]
-		_to = _rest(_stepping, rig) + DuelKit3D.at(d.stride) * .17
-		_lift = clampf(_from.distance_to(_to) * .21, .14, .46)
-	_age += 1
-	var u: float = _age / 9.
-	_planted[_stepping] = _from.lerp(_to, smoothstep(0., 1., u)) + Vector3.UP * sin(PI * u) * _lift
-	if _age == 9:
-		_age = 0

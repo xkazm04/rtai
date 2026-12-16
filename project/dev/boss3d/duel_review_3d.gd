@@ -1,15 +1,20 @@
 extends Node
 ## Exercise the same pilot and poses as a movie take. Draw only the selected milestones.
-const FOLDER: String = "res://../build/boss3d/review/"
+const ROOT: String = "res://../build/boss3d/"
 const FIXED: Dictionary[int, String] = {80: "opener", 235: "orbit", 310: "reveal", 365: "tell"}
 const ACTIONS: Dictionary[StringName, int] = {
 	&"drop": 0, &"sort": 17, &"sweep": 12, &"clamp": 12, &"vent": 11, &"pulse": 8, &"rush": 10
 }
+var _folder: String = ROOT + "review/"
+var _training: bool = false
 var _runs: Array[Dictionary] = []
 var _failed: bool = false
 
 
 func _ready() -> void:
+	_training = OS.get_environment("RTAI_DUEL_TRAINING") == "1"
+	if _training:
+		_folder = ROOT + "training/"
 	_review.call_deferred()
 
 
@@ -31,7 +36,7 @@ func _review() -> void:
 	if _runs.is_empty() or _failed:
 		get_tree().quit(1)
 		return
-	var file: FileAccess = FileAccess.open(FOLDER + "runs.json", FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(_folder + "runs.json", FileAccess.WRITE)
 	var data: Dictionary = {"schema": "gtai.boss3d_review/1", "runs": _runs}
 	if not file or not file.store_string(JSON.stringify(data, "  ")):
 		_error("Cannot write review index")
@@ -39,7 +44,7 @@ func _review() -> void:
 
 
 func _take(boss: StringName, art: StringName) -> int:
-	var dir: String = FOLDER + String(boss) + "/" + String(art) + "/"
+	var dir: String = _folder + String(boss) + "/" + String(art) + "/"
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir)) != OK:
 		_error(dir)
 		return -1
@@ -50,6 +55,8 @@ func _take(boss: StringName, art: StringName) -> int:
 	add_child(stage)
 	stage.set_physics_process(false)
 	var d: DuelState3D = stage.duel
+	d.show_areas = _training
+	d.show_timing = _training
 	var frames: Dictionary[String, int] = {}
 	var outcome: int = await _play(stage, dir, frames)
 	if d.hull > 0 or d.phase != 2 or not d.caught or not frames.has("finish"):

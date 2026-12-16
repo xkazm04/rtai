@@ -1,0 +1,70 @@
+extends Node
+## Existing RTAI sound bank and user's mixer settings, including the pooled positional
+## cues. Engine pitch follows speed. Warnings only play for obstacles in the runner's path.
+
+const Run := preload("run.gd")
+const Route := preload("route.gd")
+const SEED_AUDIO := 3701
+
+var _audio := AudioService.new(AudioTables.shipped(), SEED_AUDIO)
+var _step := 0
+var _gate: Route.Gate
+var _relay_warned: bool
+
+
+func _ready() -> void:
+	add_child(_audio)
+	_audio.loops.set_on(&"engine_loop", true, -4.)
+	_audio.loops.set_on(&"boss_loop", true, -5.)
+
+
+func update(d: Run) -> void:
+	_audio.loops.set_pitch(&"engine_loop", .87 + .04 * d.speed)
+	if d.cooldown == Run.PULSE:
+		_play(&"ghost_bolt", d.tick)
+		if d.moved:
+			_play(&"ghost_seize", d.tick, d.beam_end.x)
+		if d.struck:
+			if d.struck.kind == &"boost":
+				_play(&"cash_ding", d.tick)
+			elif d.struck.layers > 0:
+				_play(&"ghost_lash", d.tick, d.struck.position.x)
+			else:
+				_play(&"ui_click", d.tick)
+	if d.rewind.success_tick == d.tick:
+		_play(&"ui_confirm", d.tick)
+	if d.vent == Run.VENT:
+		_play(&"tazer_charge", d.tick)
+	if d.hurt == 36:
+		_play(&"impact_wreck_thud", d.tick)
+		_play(&"hit_metal", d.tick)
+	if d.landing == 10:
+		_play(&"footstep", d.tick)
+	elif d.rise > 5.6:
+		_play(&"servo", d.tick)
+	var stride := floori(d.meters * .82)
+	if stride != _step:
+		_step = stride
+		if d.jump == 0.:
+			_play(&"footstep", d.tick)
+	_signals(d)
+
+
+func _signals(d: Run) -> void:
+	var gate := d.course.closest_gate()
+	if gate and _gate != gate and gate.marker - d.meters < d.speed * .84:
+		_gate = gate
+		if gate.side == 0. or gate.collides(d.eye.x, d.jump):
+			_play(&"ghost_press_tell", d.tick, gate.side * 2.)
+	if not _relay_warned and d.course.flights[-1].position.z >= -Route.RANGE:
+		_relay_warned = true
+		_play(&"objective_ping", d.tick)
+	if d.link.progress == 1 and d.link.drawing:
+		_play(&"objective_ping", d.tick)
+	if not d.outcome.is_empty():
+		_play(&"ui_confirm" if d.outcome == &"win" else &"ui_back", d.tick)
+
+
+func _play(cue: StringName, tick: int, side: float = 0.) -> void:
+	@warning_ignore("return_value_discarded")
+	_audio.cue(cue, Vector2(side, 0), tick)

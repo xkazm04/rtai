@@ -3,7 +3,7 @@
 **Use frame 0310 of the playable Servo fight as the reference.** From behind Rivet, the red
 collar and cyan fist lead the eye up to a single warm visor. Two dark racks break the blue
 sky. The rotors flank the legs. The long shadow runs right across pale concrete. The camera pulls back
-before the first delivery so the player can read the landing mark.
+before the first delivery to keep the loaded courier and both feet in frame.
 
 [Concept 09](../../art_src/servo3d.manifest.json) established the low angle, tall summer
 clouds, yellow cranes and striped machinery. The game leaves some parcel bays empty to
@@ -20,11 +20,15 @@ to `build/boss3d/review/servo/express/`.
 node tools/dev/boss3d.mjs review
 python tools/art/check_express.py --review
 python tools/art/check_express.py --review --json
+node tools/dev/boss3d.mjs training
+python tools/art/check_express.py --training
 ```
 
-These 58 checks cover thirteen poses. Among them are the sorting line and rotor sweep
-at lock and during release. Look for three separate courier silhouettes, three separate
-landing centres, and one lowered disc following the shrinking arc. The colour
+The 58 default checks cover fourteen poses. The seven training checks measure the
+added guides separately. Look for three separate courier silhouettes and a low
+disc sweeping past Rivet while the other arm lifts. The second delivery samples
+Rivet's cyan dodge through the overlapping box. The parcel fades only during
+that invulnerable overlap. The colour
 samples do not judge timing, control feel or occlusion between stills. Use
 `node tools/dev/boss3d.mjs film servo express` to check the moving shot.
 

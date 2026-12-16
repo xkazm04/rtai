@@ -3,6 +3,7 @@ extends RefCounted
 ## Reuse the mounted meshes. Once released, parts move independently of the rig in world space.
 var stock: Array[MeshInstance3D] = []
 var _return_from: Vector3
+var _drop_from: Vector3
 var _loose: Array[Part] = []
 
 
@@ -59,7 +60,7 @@ func advance() -> void:
 
 func fly(d: DuelState3D, rig: DuelRig3D) -> void:
 	var parcel: MeshInstance3D = rig.projectile
-	parcel.visible = d.move.id == &"drop" and (d.left > 0 or d.returning > 0) and d.hull > 0
+	parcel.visible = d.move.id == &"drop" and (d.left >= 0 or d.returning > 0) and d.hull > 0
 	if not parcel.visible:
 		return
 	var forward: Vector2 = d.player.direction_to(d.boss)
@@ -80,12 +81,18 @@ func fly(d: DuelState3D, rig: DuelRig3D) -> void:
 		parcel.global_position = _return_from.lerp(end, f) + Vector3.UP * sin(f * PI) * arc
 		parcel.rotation.x = PI + f * TAU
 	else:
-		var f: float = clampf(1. - d.left / 30., 0., 1.)
-		var target: Vector3 = DuelKit3D.at(d.target, .52)
-		target = target.lerp(catch, smoothstep(.44, .78, f))
-		parcel.global_position = (rig.drones[0].global_position - Vector3.UP * .42).lerp(
-			target, f * f
-		)
+		var lock: int = DuelThreat3D.lock_time(d.move.id)
+		if d.left >= lock or _drop_from == Vector3.ZERO:
+			_drop_from = rig.drones[0].to_global(Vector3.DOWN * .42)
+		var f: float = clampf(1. - float(d.left) / lock, 0., 1.)
+		# Spin past the helmet on the way to the glove. An unguarded parcel
+		# completes its arc on the locked point, even when Rivet moved away.
+		var target: Vector3 = DuelKit3D.at(d.target, .28)
+		var steer: float = smoothstep(.38, .77, f)
+		if d.parry <= 0 or offset.length() > d.move.reach:
+			steer *= 1. - smoothstep(.83, 1., f)
+		target = target.lerp(catch, steer)
+		parcel.global_position = _drop_from.lerp(target, f * f * f)
 		parcel.rotation.x = f * PI
 
 

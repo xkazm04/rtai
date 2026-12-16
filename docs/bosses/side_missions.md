@@ -1,0 +1,102 @@
+# RTAI side mission board
+
+Choose **Side missions** on the developer test menu or run `node tools/dev/field.mjs`.
+Use Esc or Start to pause, resume, retry or return to the board. The board remembers
+which job you picked when you return. Each launch creates a fresh scene.
+These are developer prototypes. No campaign flags, inventory, saves or unlocks change.
+[The missing shipment](campaign_modes.md) describes the possible future connections.
+
+## Dispatches
+
+| ID | Mission | What to try |
+| --- | --- | --- |
+| 02 | Relay Run | Stay on the train. Tag 18 carriers and keep a lock on the relay as it comes home. Spend three cells to drop a tall gate or slide past it. Red takes two hits. Mint repairs Rivet. |
+| 04 | Last Exit | Chase the truck to within 25 m or recover 24 gold parcels before crossing the line. Try the ramps on the left and the sidings on the right. |
+| 05 | Missing Minutes | Inspect the clock, find the ticket and question Pip. Repair the recorder, identify the matching gate and correct the departure stamp. A wrong answer leaves a way back. |
+
+The numbering follows the [concept catalogue](../../art_src/campaign_modes.manifest.json).
+ID 08, Dockstrike, remains a concept. The board only offers installed playable scenes.
+
+## Controls
+
+| ID | Keyboard and mouse | Controller |
+| --- | --- | --- |
+| 02 | W/S speed, A/D sidestep, mouse aim, hold left click to tag or pull, right click to release a gate, Space jump, E rewind on mint, R recenter | Sticks move and aim, RT tags, LT opens a gate, B jumps, A rewinds, right-stick click recentres |
+| 04 | W or Up accelerates, S or Down brakes, A/D or arrows steer. Hold Space to drift, release to boost | Left stick, A gas, X brake, hold and release B for drift |
+| 05 | Left click to inspect. Arrows or WASD move the lens, Enter confirms. Page Up/Down cycle targets. Inspect collected evidence again or choose Hint | Left stick moves the lens, A confirms, bumpers cycle targets |
+
+## Reproduce a run
+
+Use the usual Godot, native and asset prerequisites. Run commands from the repository root.
+Use the two-digit ID. The example below covers the investigation.
+
+```powershell
+node tools/dev/field.mjs play 05
+node tools/dev/field.mjs check 05
+node tools/dev/field.mjs review 05
+node tools/dev/field.mjs bench 05
+node tools/dev/field.mjs film 05
+node tools/dev/field.mjs walk
+node tools/dev/field.mjs page
+```
+
+Open `build/field/index.html` in a browser. Use the arrow keys to step between
+captures, select Compare for the initial concept beside a Godot frame, or choose
+Playthrough. Run the Windows launcher next to the page if your browser blocks
+command files. Original art lives under `build/genres/`. If those local concept
+files are absent, captured gameplay and the launcher still work. The
+[workshop](boss3d.md) supplies the optional boss comparison. Its Previous view
+uses an archived review at `build/field/boss-previous/review/` when available.
+
+- **Check** accelerates human-equivalent commands headlessly. A winning run
+  must last at least 3,600 simulation ticks. The verifier times out after 10,800.
+  A faster human can still win normally. A careful player can take longer.
+- **Review** writes selected rendered PNGs. For specific frames, set
+  `RTAI_FIELD_TICKS` to a comma-separated list of positive tick numbers.
+- **Bench** plays at the normal clock in a window capped at 60 fps. It records
+  consecutive frame completion intervals from the start of play to the result.
+  The mean is frame count divided by elapsed time. P95 and P99 use nearest rank.
+  Inspect slow frames separately. A 60 fps average can contain missed deadlines.
+  Repeat with the GPU clear if another lane is capturing. The bench disables
+  VSync to avoid background-window throttling.
+- **Film** uses the Godot Movie Maker clock and records the result screen after
+  the terminal tick. That extra 1.5 s is outside the measured play time.
+  FFmpeg and ffprobe produce and check the H.264/AAC copy beside the AVI.
+- **Walk** opens every installed job from the board and checks pause, pointer
+  restoration, restart, return and focus. See `build/field/board.png` and the
+  pause cards. It exercises the real scenes with pilot control disabled.
+- **Page** reads completed runs from `build/field/<id>/`. Pass a number from 1
+  to 3 to also write the first snapshot for that hour. The snapshot copies the captured media into its own history folder. Launchers
+  always open the current build.
+  Gameplay, timings and movie evidence are collected in separate passes.
+
+## Adapter contract
+
+Register the folder in [the roster](../../project/dev/field/roster.gd), add the
+English name and genre, and update the CLI catalogue and review page.
+Keep `game.tscn`, scripts and assets within the mission folder. The host installs
+player actions, applies preferences, mounts input and owns the 60 Hz tick.
+A Node, Control or Node3D root works. Implement the following small interface.
+
+```gdscript
+var outcome: StringName = &""
+
+func advance(pilot: bool) -> void:
+    var command: Command = bot.choose(state) if pilot else controls.read()
+    state.step(command)
+    view.present(state)
+    outcome = state.result()
+```
+
+Return an empty name during play and `&"win"` or `&"loss"` when done. An optional
+`set_pilot(enabled: bool)` runs before scene entry. Use it to avoid capturing
+the mouse when unattended. An optional `report() -> Dictionary` returns JSON-safe
+mission facts. Both pilot and player should go through the same simulation,
+hit tests, costs and win conditions. Restore viewport overrides on exit. Keep
+the scene self-contained so a retry cannot inherit controls, audio or state.
+The [host](../../project/dev/field/host.gd) deliberately lives under dev until a
+campaign team selects a prototype and defines the handoff contract.
+
+The hour measures elapsed implementation effort per lane. It includes a shared
+launcher, capture tools and existing RTAI assets. It excludes the earlier concept
+art round. Pilot duration measures one reproducible route. Human play times will vary.

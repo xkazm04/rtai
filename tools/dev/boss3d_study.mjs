@@ -1,5 +1,5 @@
 // The study page runs locally, including from file://. Never load external scripts or data.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { readJson } from '../lib/repo.mjs';
@@ -30,8 +30,9 @@ export function validateStudy(log, bosses) {
   }
 }
 
-function matchesFilm(path, finish) {
-  if (!existsSync(path)) return false;
+function matchesFilm(path, finish, reviewTime) {
+  // Identical pilot duration alone cannot identify an older animation pass.
+  if (!existsSync(path) || statSync(path).mtimeMs < reviewTime) return false;
   try {
     const n = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0',
       '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', path], { windowsHide: true });
@@ -47,6 +48,7 @@ export function writeStudy(folder, log, bosses) {
   const review = optional('review/runs.json') ? readJson(join(folder, 'review/runs.json')) : {};
   const runs = [];
   if (review.schema === 'gtai.boss3d_review/1') {
+    const reviewTime = statSync(join(folder, 'review/runs.json')).mtimeMs;
     for (const r of review.runs) {
       const pilot = log.rows.find(row => row.boss === r.boss && row.profile === 'pilot');
       if (pilot?.steps !== r.finish || pilot.hull !== 0 || !/^[a-z_]+$/.test(r.art)) continue;
@@ -55,11 +57,12 @@ export function writeStudy(folder, log, bosses) {
         /^[a-z_]+$/.test(key) && optional(path + key + '.png')));
       if (!frames.reveal) continue;
       const file = r.boss + '-' + r.art + '.mp4';
-      runs.push({ ...r, frames, path, film: matchesFilm(join(folder, file), r.finish) ? file : '' });
+      runs.push({ ...r, frames, path, film: matchesFilm(join(folder, file), r.finish, reviewTime) ? file : '' });
     }
   }
   const links = [
-    ['Compare styles', 'review/index.html'], ['10 campaign modes', '../genres/index.html'],
+    ['Compare styles', 'review/index.html'], ['Training aids', 'training/index.html'],
+    ['Side missions', '../field/index.html'], ['10 campaign modes', '../genres/index.html'],
     ['Earlier fights', '../servo3d/cycle3.html'], ['Style library', '../../docs/bosses/styles/README.md'],
     ['Combat guide', '../../docs/bosses/combat3d.md'],
   ].filter(([, file]) => optional(file));

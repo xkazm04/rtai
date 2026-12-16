@@ -1,0 +1,52 @@
+shader_type spatial;
+render_mode ambient_light_disabled, specular_disabled;
+uniform float flash = 0.0;
+uniform float emissive = 2.45;
+uniform float patina = 45.;
+varying vec3 local;
+varying float fog;
+
+float freckles(vec2 p) {
+	vec3 q = fract(vec3(p.xyx)*.1031);
+	q += dot(q,q.yzx+33.33);
+	return fract((q.x+q.y)*q.z);
+}
+
+void vertex() {
+	local = VERTEX * patina;
+}
+
+void fragment() {
+	vec3 c = COLOR.rgb;
+	vec2 p = local.xy + local.z * vec2(.37,.73);
+	float n = freckles(floor(p*1.7))*.54 + freckles(floor(p))*.46;
+	float wear = smoothstep(.878,.948,n)*.39 * (1.-smoothstep(.72,1.18,length(fwidth(p))));
+	float edge = 1.-max(dot(NORMAL,VIEW),0.);
+	float light = step(.93,c.g);
+	vec3 sky_n = (INV_VIEW_MATRIX * vec4(NORMAL,0.)).xyz;
+	float up = smoothstep(-.36,.63,sky_n.y);
+	float sky_rim = smoothstep(.37,.86,edge) * (.28+.72*up);
+	float trim = smoothstep(.62,.67,edge)*(1.-smoothstep(.79,.94,edge));
+	vec3 base = mix(c,vec3(.051,.04,.063),wear) * (1.-.56*smoothstep(.86,.95,edge));
+	float yellow = smoothstep(.17,.39,c.g-c.b)*(1.-smoothstep(.54,.65,c.g));
+	vec3 sky = mix(vec3(.242,.263,.408),vec3(.42,.526,.65),up);
+	vec3 warm = vec3(.092,.044,.003) * yellow;
+	fog = smoothstep(25.,260.,length(VERTEX))*.79;
+	ALBEDO = base;
+	vec3 shade = base*sky+vec3(.002,.003,.008)+warm;
+	shade += sky_rim*vec3(.045,.094,.19) + trim*vec3(.047,.063,.071);
+	vec3 lamp = mix(c,c*vec3(1.13,.77,.39),step(.88,c.r));
+	shade += light*lamp*emissive + flash*vec3(.72,.93,1.);
+	EMISSION = mix(shade, vec3(.226,.432,.806),fog);
+}
+
+void light() {
+	float nl = dot(NORMAL,LIGHT);
+	float fill = smoothstep(-.46,-.21,nl);
+	float key = smoothstep(.013,.094,nl);
+	float edge = smoothstep(.49,.57,nl);
+	float shine = dot(reflect(-LIGHT,NORMAL),VIEW);
+	float glint = smoothstep(.85,.96,shine);
+	DIFFUSE_LIGHT += (fill*.21+key*.484+edge*.21)*vec3(1.,.945,.768)*ATTENUATION*(1.-fog);
+	SPECULAR_LIGHT += vec3(.21,.171,.143)*glint*ATTENUATION*(1.-fog);
+}

@@ -17,7 +17,7 @@ const schema = readJson(join(PROJECT, 'data/schemas/boss3d.schema.json'));
 const fields = schema.properties.bosses.items.properties;
 const labels = ['BOSS', 'TITLE', 'DETAIL', 'START', 'CATCH', 'RUSH', 'DROP', 'OPEN', 'PHASE',
   'EXPRESS', 'PHASE2', 'RETURN', 'RETURNED', 'WIN'];
-const help = 'Usage: node tools/dev/boss3d.mjs [play | check | study | review | bench | film <boss> [style] | new <id> <style> [source-boss] [--dry-run]]';
+const help = 'Usage: node tools/dev/boss3d.mjs [play | check | study | review | training | bench | film <boss> [style] | new <id> <style> [source-boss] [--dry-run]]';
 
 // Mirror DuelThreat3D lock_time and last. The runtime validates these limits independently.
 const limits = {
@@ -156,7 +156,7 @@ async function main([mode = 'play', ...args]) {
     const info = statSync(output);
     if (!info.size || info.mtimeMs < start - 1000) throw Error('Movie was not written');
     console.log(output);
-    encode(output);
+    encode(output, true);
     return;
   }
   if (mode === 'new') {
@@ -176,17 +176,17 @@ async function main([mode = 'play', ...args]) {
     console.log('Edit ' + table + ' and ' + english + ', then run node tools/dev/boss3d.mjs review');
     return;
   }
-  if (args.length || !['play', 'check', 'review'].includes(mode)) throw Error(help);
+  if (args.length || !['play', 'check', 'review', 'training'].includes(mode)) throw Error(help);
   if (mode === 'check') {
     for (const boss of data.bosses) console.log([boss.id, boss.rig, boss.style].join(' / '));
     return;
   }
-  const review = mode === 'review';
+  const review = mode === 'review' || mode === 'training';
   const flags = review ? ['--fixed-fps', '60', 'res://dev/boss3d/duel_review_3d.tscn']
     : ['--max-fps', '60', 'res://dev/servo3d/last_delivery.tscn'];
-  await launch(flags, review);
+  await launch(flags, review, { ...process.env, RTAI_DUEL_TRAINING: mode === 'training' ? '1' : '0' });
   if (review) {
-    const folder = join(ROOT, 'build/boss3d/review');
+    const folder = join(ROOT, 'build/boss3d', mode);
     console.log(writeReview(folder, data.bosses, fields.style.enum));
   }
 }

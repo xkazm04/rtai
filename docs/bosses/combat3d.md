@@ -27,6 +27,20 @@ point for the city. [Campaign modes](campaign_modes.md) describes the proposed h
    In RTAI, deterministic scores and a visible commitment let a player bait a response
    and then change direction.
 
+## Animate the decision
+
+Block the wind-up as a motion a player can describe with the sound off.
+Pick a body part that commits to the target, another that carries the weight,
+and a release that passes through the actual damage volume. At lock, stop
+steering the committed part. A dodge after that instant must be able to work.
+Recover through the planted foot. A stagger must visibly interrupt the strike.
+
+Test from both sides with a moving player, then check the silhouette against
+the HUD, a close camera and each style. Watch the victim through contact.
+A parcel that masks the entire dodge, a lamp that hides the wrist, or a heel
+that slides through the wind-up can each make a fair attack feel arbitrary.
+Keep the training overlay off for these reviews. Switch it on for alignment.
+
 ## Two different jobs
 
 Servo sorts freight. It needs room to place cargo, drifts away from a flurry and
@@ -37,13 +51,13 @@ silhouette of its wind-up.
 
 | Move | What to see before release | Player decision and reward | Lock before release | Contact ticks from release |
 | --- | --- | --- | ---: | --- |
-| Servo · drop | One drone fixes a beam to a circle | Guard on arrival to return it, or walk out after lock | 30 | 0 |
-| Servo · sort | Wings spread and three couriers separate over shrinking rings | Leave the line or dodge through a landing. A guard cannot return these | 38 | 0, 20, 40 |
-| Servo · sweep | One disc flattens, the far foot braces, arrows curl across the floor | Jump for an airborne hit or leave the arc | 34 | 0–30 |
+| Servo · drop | One loaded courier leaves the rack and pitches into the drop | Guard on arrival to return it, or walk out after lock | 30 | 0 |
+| Servo · sort | Wings spread and three couriers separate, dip and release in succession | Leave the line or dodge through a landing. A guard cannot return these | 38 | 0, 20, 40 |
+| Servo · sweep | One disc flattens as the opposite arm lifts and the far foot braces | Jump for an airborne hit or leave the arc | 34 | 0–30 |
 | Kiln · pulse | Both tools lift together, then stamp | Jump the moving front or dodge inward. Distance changes the timing | 30 | 0–74 |
-| Kiln · rush | Pistons draw back along one lane | Sidestep or counter when the body arrives | 30 | 0–18 |
-| Kiln · clamp | Shoulders open wide and arrows converge | Back out before closure or dodge through one press | 34 | 0–16 |
-| Kiln · vent | Iris opens, flow gathers, straight arrows point away | Leave the lane. Strike either side during the jet for bonus damage. Staying in the jet after a dodge still hurts | 40 | 0–38 |
+| Kiln · rush | Pistons pull back into an uneven crouch, boosters ignite | Sidestep or counter when the body arrives | 30 | 0–18 |
+| Kiln · clamp | Shoulders open wide and the presses reach around Rivet | Back out before closure or dodge through one press | 34 | 0–16 |
+| Kiln · vent | Feet set, iris opens and the vents flare | Leave the lane. Strike either side during the jet for bonus damage. Staying in the jet after a dodge still hurts | 40 | 0–38 |
 
 All times are 60 Hz simulation ticks. Hit-stop freezes those clocks. A dodge that
 actually intersects danger in its first six ticks grants 16 charge and a 52-tick
@@ -73,7 +87,7 @@ consistent across opponents.
   Reverse after lock and the machine can miss. No hidden turn, speed-up or new target.
 - [Resolve](../../project/dev/boss3d/duel_threat_3d.gd) using the same integer poses as
   the forecast. [World marks](../../project/dev/boss3d/duel_pattern_3d.gd) drive the
-  [floor warning](../../project/dev/boss3d/duel_warning_3d.gd), the tracking hands,
+  [optional floor warning](../../project/dev/boss3d/duel_warning_3d.gd), the tracking hands,
   rotor and packages. A stagger cancels remaining contacts. The body rests for 23 ticks
   after danger before it can reposition, if recovery lasts that long. The pulse stays
   centred throughout. Rivet can use this window to close distance.

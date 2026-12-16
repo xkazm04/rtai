@@ -169,7 +169,7 @@ FULL_ONLY = {
 
 # The pilot chooses its next move at runtime. Review exports an image per encounter
 # event, so changing the length of the fight does not change the required filenames.
-WORKSHOP = {
+ARCHIVE = {
     "opener.png": (
         Check("2D racks", (260, 72, 379, 116), area("ink"), 16, 36, "overhead sprites"),
         Check("2D box", (352, 186, 394, 230), area("gold"), 18, 38, "incoming token"),
@@ -230,14 +230,72 @@ WORKSHOP = {
 }
 
 
+# New defaults read the load, wrist angle and weight transfer. Test the absence of
+# forecast shapes in tight regions that avoid the permanent yellow lane paint.
+WORKSHOP = {
+    **ARCHIVE,
+    "opener.png": ARCHIVE["opener.png"][:2] + (
+        Check("clear floor", (255, 239, 383, 353), area("ink"), 0, 1.8, "timing aid leaked"),
+    ),
+    "tell.png": (
+        Check("loaded courier", (104, 67, 171, 126), area("box"), 15, 36, "airborne drop load"),
+        Check("wings", (90, 57, 195, 91), area("gold"), 4, 14, "courier tilt"),
+        Check("bare runway", (28, 287, 389, 341), area("orange"), 0, 4.7, "drop ring leaked"),
+    ),
+    "drop_tell.png": (
+        Check("no countdown", (12, 286, 404, 362), area("yellow"), 0, 1.2, "late ring leaked"),
+    ),
+    "drop.png": (
+        ARCHIVE["drop.png"][0],
+        Check("clean impact", (0, 280, 409, 341), area("yellow"), 0, 1, "late ring leaked"),
+    ),
+    "counter.png": (
+        Check("return", (278, 116, 339, 181), area("cyan"), 2, 12, "return cable and parcel"),
+        ARCHIVE["counter.png"][1],
+    ),
+    "sort_tell.png": (
+        Check("box left", (169, 158, 218, 213), area("box"), 7, 24, "left courier load"),
+        Check("box middle", (269, 151, 318, 212), area("box"), 9, 28, "central courier load"),
+        Check("box right", (389, 207, 459, 270), area("box"), 6, 20, "right courier load"),
+        Check("bare lane", (355, 265, 500, 336), area("orange"), 0, 2, "sort rings leaked"),
+    ),
+    "sort.png": (
+        Check("helmet clear", (280, 232, 323, 269), area("box"), 0, 4, "parcel masking Rivet"),
+        Check("dodge", (280, 232, 323, 269), area("cyan"), 8, 24, "Rivet through the package"),
+        Check("spent drone", (515, 200, 634, 270), area("gold"), 4, 16, "first courier leaving"),
+        Check("clear lane", (196, 239, 372, 326), area("yellow"), 0, 1.6, "active ring leaked"),
+    ),
+    "sweep_tell.png": (
+        Check("no forecast", (385, 232, 458, 299), area("orange"), 0, 1.5, "sweep arc leaked"),
+        Check("lean", (111, 78, 180, 167), area("ink"), 8, 24, "high counterweight"),
+        Check("wrist", (403, 168, 470, 235), area("gold"), 5, 16, "low wrist"),
+    ),
+    "sweep.png": (
+        Check("clean deck", (182, 214, 386, 340), area("yellow"), 0, 3, "sweep arc leaked"),
+        Check("blade", (270, 237, 381, 319), area("ink"), 21, 39, "low disc"),
+        *ARCHIVE["sweep.png"][2:],
+    ),
+}
+
+TRAINING = {
+    "opener.png": (ARCHIVE["opener.png"][2],),
+    "tell.png": (Check("aim", (28, 287, 389, 341), area("orange"), 6, 15, "restored ring"),),
+    "drop_tell.png": (Check("lock", (12, 286, 404, 362), area("yellow"), 2, 8, "countdown"),),
+    "sort_tell.png": (Check("lane", (355, 265, 500, 336), area("orange"), 6, 17, "right ring"),),
+    "sort.png": (ARCHIVE["sort.png"][1],),
+    "sweep_tell.png": (ARCHIVE["sweep_tell.png"][0],),
+    "sweep.png": (ARCHIVE["sweep.png"][0],),
+}
+
+
 def numbered(reel: bool) -> dict[str, tuple[Check, ...]]:
     prefix = "express" if reel else "frame"
     frames = SHARED if reel else {**SHARED, **FULL_ONLY}
     return {f"{prefix}_{frame:04d}.png": checks for frame, checks in frames.items()}
 
 
-def review(directory: Path, reel: bool, workshop: bool = False) -> dict:
-    frames = WORKSHOP if workshop else numbered(reel)
+def review(directory: Path, reel: bool, workshop: bool = False, training: bool = False) -> dict:
+    frames = TRAINING if training else WORKSHOP if workshop else numbered(reel)
     results = {}
     errors = []
     failed = 0
@@ -267,11 +325,14 @@ def main() -> int:
     modes.add_argument("--reel", action="store_true", help="check the five comparison shots")
     modes.add_argument("--review", action="store_true",
                        help="check event PNGs in build/boss3d/review/servo/express")
+    modes.add_argument("--training", action="store_true", help="check the optional training overlay")
     parser.add_argument("--json", action="store_true", help="show measurements and bounds")
     args = parser.parse_args()
     default = REVIEW if args.review else (ROOT / "reel" if args.reel else ROOT)
+    if args.training:
+        default = REVIEW.parents[2] / 'training/servo/express'
     directory = args.directory or default
-    result = review(directory, args.reel, args.review)
+    result = review(directory, args.reel, args.review, args.training)
     if args.json:
         print(json.dumps(result, indent=2))
     else:

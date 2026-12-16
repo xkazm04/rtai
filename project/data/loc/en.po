@@ -1629,3 +1629,117 @@ msgstr "GATE 8     /     12:15"
 
 msgid "MINS__CHIME2"
 msgstr "GATE 7     /     12:25"
+
+msgid "EXIT04__KEYS"
+msgstr "[move_up] Gas   [move_down] Brake   [move_left][move_right] Steer   [handbrake] Drift • release to boost"
+
+msgid "EXIT04__STICK"
+msgstr "[move] Steer   [use] Gas   [melee] Brake   [handbrake] Drift • release to boost"
+
+msgid "EXIT04__TASK"
+msgstr "Finish within 25 m of the truck or collect {n} parcels"
+
+msgid "EXIT04__FORK"
+msgstr "‹   Truck lane                          Parcel lane   ›"
+
+msgid "EXIT04__GOT"
+msgstr "Manifest secured   •   Reach the finish"
+
+msgid "EXIT04__LOSING"
+msgstr "Losing the truck   •   Drift to boost"
+
+msgid "EXIT04__LEAD"
+msgstr "{n} m"
+
+msgid "EXIT04__CHARGE"
+msgstr "Release [handbrake] to boost"
+
+msgid "EXIT04__FINAL"
+msgstr "Final bend   •   Reach the chequered line"
+
+msgid "RELAY__TAG"
+msgstr "TAG CARRIERS"
+
+msgid "RELAY__FETCH"
+msgstr "TAKE RELAY"
+
+msgid "RELAY__INTRO"
+msgstr "[aim]  Aim     [fire]  Tag hovering cargo"
+
+msgid "RELAY__LEAP"
+msgstr "[handbrake]  Jump the striped bars"
+
+msgid "RELAY__DODGE"
+msgstr "[move]  Step around stacked cargo"
+
+msgid "RELAY__FREE"
+msgstr "[move]  Steer or change pace"
+
+msgid "RELAY__BOOST"
+msgstr "Mint cargo repairs your shell"
+
+msgid "RELAY__SHIELD"
+msgstr "Red cargo takes two pulses"
+
+msgid "RELAY__FINAL"
+msgstr "[fire]  Hold to draw in the blue relay"
+
+msgid "RELAY__FADE"
+msgstr "Winding coils"
+
+msgid "RELAY__LEFT"
+msgstr "[move_left]  LEFT"
+
+msgid "RELAY__RIGHT"
+msgstr "[move_right]  RIGHT"
+
+msgid "RELAY__PAD_LEFT"
+msgstr "LEFT"
+
+msgid "RELAY__PAD_RIGHT"
+msgstr "RIGHT"
+
+msgid "RELAY__JUMP"
+msgstr "[handbrake]  JUMP"
+
+msgid "RELAY__CHAIN"
+msgstr "{n} linked"
+
+msgid "RELAY__READY"
+msgstr "LINK READY"
+
+msgid "RELAY__GATHER"
+msgstr "{n} more tags needed"
+
+msgid "RELAY__PANEL"
+msgstr "[guard]  Lower arrow gates for 3 cells"
+
+msgid "RELAY__OPEN"
+msgstr "[guard]  Open"
+
+msgid "RELAY__HOP"
+msgstr "Low bar ahead"
+
+msgid "RELAY__FIXED"
+msgstr "Shell +{n}"
+
+msgid "RELAY__COOL"
+msgstr "COILS FULL"
+
+msgid "RELAY__RETURN"
+msgstr "HOLD LINK"
+
+msgid "RELAY__TETHER"
+msgstr "[fire]  Keep the core in view"
+
+msgid "RELAY__RECENTER"
+msgstr "[reload]  Center view"
+
+msgid "RELAY__SYNC"
+msgstr "[use]  Tap in the mint band"
+
+msgid "RELAY__NOW"
+msgstr "[use]  REWIND NOW"
+
+msgid "RELAY__POWER"
+msgstr "DOUBLE PULSE"

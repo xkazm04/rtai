@@ -4,6 +4,7 @@ const Paper = preload("res://dev/field/minutes/paper.gd")
 const Office = preload("res://dev/field/minutes/office.gd")
 const CasePanel = preload("res://dev/field/minutes/inspect.gd")
 const Pilot = preload("res://dev/field/minutes/pilot.gd")
+const Lens = preload("res://dev/field/minutes/focus.gd")
 const FRAME: Vector2 = Vector2(1672, 1045)
 var outcome: StringName
 var state := Case.new()
@@ -44,7 +45,11 @@ func _control() -> bool:
 	)
 	if motion.is_zero_approx():
 		motion = Input.get_vector(&"ui_left", &"ui_right", &"ui_up", &"ui_down", .2)
-	if not motion.is_zero_approx():
+	var advance_focus: bool = Input.is_action_just_pressed(&"menu_tab_next")
+	if advance_focus or Input.is_action_just_pressed(&"menu_tab_prev"):
+		cursor = Lens.next_point(state, cursor, 1 if advance_focus else -1)
+		_mouse = get_local_mouse_position()
+	elif not motion.is_zero_approx():
 		cursor = (cursor + motion * 13).clamp(Vector2.ZERO, FRAME)
 	elif _mouse != get_local_mouse_position():
 		_mouse = get_local_mouse_position()
