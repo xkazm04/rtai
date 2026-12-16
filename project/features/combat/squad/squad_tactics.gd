@@ -46,10 +46,20 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	entry.note(pit)
 	kinds.note(pit)
 	sight.note(pit)
+	var squad: ArenaSquad = arena.squad_ai
 	if reconsider:
 		SquadDecision.observe(arena)
-	var squad: ArenaSquad = arena.squad_ai
+		if GauntletCombat.regular_wave(arena):
+			if rally.regroup == null:
+				rally.regroup = SquadRegroup.new()
+			rally.regroup.observe(squad, map)
+			rally.regroup.check_push(rally.push, pit.tick)
+		elif rally.regroup != null:
+			rally.regroup.leave(rally)
+			rally.regroup = null
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
+	if rally.regroup != null:
+		rally.regroup.report(squad, rally)
 	kinds.covering = rally.active()
 	car.note(arena)
 	if n40 != null:

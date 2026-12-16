@@ -1,13 +1,7 @@
 class_name SquadRally
 extends RefCounted
-## n39 squad, round 2: the fallback, a decision the player can watch. Before, past a cop's morale
-## each survivor ran 4 m away from Rivet for 1.5 s and came back on its own. Now, once a wave,
-## half of it down, the gunmen near him that can break (falls_back) are ordered back together to
-## ONE spot BACK_M off on the side they hold (behind a prop, or at the next arrivals). A token
-## holder backs off firing as the rearguard, the rest run gun low. They hold a line HOLD_TICKS,
-## then come on as that line (round 3: SquadPush). Nobody is ordered past him. Round 4: one cop
-## calls it first (SquadCall), and the man Rivet is on stays and fights (SquadPick). The same order
-## answers a soul (n39 ghosts): SOUL_ROUTED members sent running by one regroup after the flinch.
+## After a loss, one member calls (SquadCall). Those who can break away (SquadPick)
+## retreat together, hold a line, then come on as that line (SquadPush).
 
 const S := EnemyAgent.State
 const LOST: float = 0.5
@@ -26,14 +20,12 @@ const HOLD_TICKS: int = SimClock.TICK_RATE
 const SOUL_ROUTED: int = 2
 const AGAIN_TICKS: int = 10 * SimClock.TICK_RATE
 
+var regroup: SquadRegroup
 var spot: Vector2 = Vector2.INF
-## Fallbacks ordered so far, and the tick of the last one (the gauge, SquadMarksView).
 var calls: int = 0
 var ordered_tick: int = -1
-## Members let go of the order on the way back, this run (round 4, SquadPick.release).
 var released: int = 0
 var push: SquadPush = SquadPush.new()
-## Round 4: the cop who calls the order, and the beat before the line moves (SquadCall).
 var call: SquadCall = SquadCall.new()
 var _place: Dictionary[int, Vector2] = {}
 var _until: int = -1
@@ -55,12 +47,10 @@ func ordered(id: int) -> bool:
 	return _place.has(id)
 
 
-## An ordered member's place on the line (INF: not ordered).
 func place(id: int) -> Vector2:
 	return _place.get(id, Vector2.INF)
 
 
-## A gunman that goes where the squad sends it and whose morale can break.
 static func falls_back(e: EnemyAgent, roster: EnemyRoster) -> bool:
 	return not e.melee() and e.arch.morale < 1.0 and SquadSlots.steerable(e, roster)
 
@@ -115,10 +105,18 @@ func velocity(mind: SquadMind, map: GuardRouteMap) -> Vector2:
 func _order(pit: EnemyPit, map: GuardRouteMap) -> bool:
 	var away: Vector2 = _side(pit)
 	var who: Array[EnemyAgent] = SquadPick.called(pit, away)
-	if who.size() < MIN_LEFT:
+	if regroup != null:
+		regroup.filter_ready(who)
+	if who.size() >= MIN_LEFT:
+		spot = _cover(pit.rivet_pos + away * BACK_M, away, pit, map)
+	elif regroup != null:
+		spot = regroup.meeting(who, pit, map)
+		away = pit.rivet_pos.direction_to(spot) if spot.is_finite() else away
+	else:
+		return false
+	if not spot.is_finite():
 		return false
 	push.end()
-	spot = _cover(pit.rivet_pos + away * BACK_M, away, pit, map)
 	var across: Vector2 = away.orthogonal()
 	who.sort_custom(
 		func(a: EnemyAgent, b: EnemyAgent) -> bool:
@@ -181,6 +179,8 @@ func _cover(at: Vector2, away: Vector2, pit: EnemyPit, map: GuardRouteMap) -> Ve
 func _progress(pit: EnemyPit) -> void:
 	if not call.signalling(pit.tick):
 		released += SquadPick.release(_place, pit)  # round 4: caught on the way, he fights
+	if regroup != null:
+		released += regroup.prune(_place, call, pit.tick)
 	var left: int = 0
 	var arrived: int = 0
 	for e: EnemyAgent in pit.agents:

@@ -21,7 +21,9 @@ enum Why {
 	NEW_MAP,
 	NO_EXIT,
 	EXIT,
-	DOUBLED_BACK
+	DOUBLED_BACK,
+	REGROUP,
+	PARTNER_LOST
 }
 
 const FLAG: String = "--mind-n42"
