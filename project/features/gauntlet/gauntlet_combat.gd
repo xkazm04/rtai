@@ -15,10 +15,23 @@ var wave_live: bool = false:
 			_last_damage_tick = tick
 		wave_live = live
 var enemy_damage_k: float = 1.0
+var _ordinary: bool = false
 var _last_damage_tick: int = 0
 var _round_starts: Dictionary[Shot, Vector2] = {}
 var _melee: Array[StringName] = MeleeTable.weapon_ids()
 var _departed: Dictionary[int, StringName] = {}
+
+
+## True for ordinary gauntlet fights, including the four newer kinds. Closed elsewhere.
+static func regular_wave(arena: CombatArena) -> bool:
+	var street: GauntletCombat = arena as GauntletCombat
+	return (
+		street != null
+		and street.wave_live
+		and street._ordinary
+		and street.run != null
+		and street.run.alive
+	)
 
 
 static func install(stage: ArenaStage, ctx: WorldContext, state: GauntletRun) -> void:
@@ -36,6 +49,20 @@ static func install(stage: ArenaStage, ctx: WorldContext, state: GauntletRun) ->
 		[PlayerMelee.WEAPON, DentJab.WEAPON, &"kerf_slice", &"stomp", &"ram"]
 	)
 	stage.arena = combat
+
+
+## A late arrival or a boss that falls first still owns its adds. Mark the whole roster
+## before anyone spawns and keep a mixed block closed until all its waves have cleared.
+func note_roster(encounter: StringName, roster: Array[StringName]) -> void:
+	if wave_live and not _ordinary:
+		return
+	_ordinary = (
+		encounter == &"gauntlet"
+		and not roster.is_empty()
+		and not NewFoeWaves.has_boss(roster)
+		and not roster.has(&"sergeant_mulroney")
+		and not roster.has(&"appliance_warden")
+	)
 
 
 func configure_repair(rules: DataTable) -> void:
