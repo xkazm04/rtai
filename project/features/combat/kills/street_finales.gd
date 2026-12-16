@@ -9,7 +9,7 @@ class Take:
 	extends RefCounted
 	var cue: FinaleCue
 	var owner: Node2D
-	var base: Transform2D
+	var body: FinaleBody
 	var serial: int = -1
 
 
@@ -54,7 +54,10 @@ func offer(h: Fighter, event: KillEvent, host: RigHost) -> void:
 	if shot.serial < 0 and not cue.machine:
 		return
 	_host = host as ArenaRigs
-	_active.append(shot)
+	shot.body = FinaleBody.snapshot(_host, cue)
+	if shot.body != null:
+		add_child(shot.body)
+		_active.append(shot)
 
 
 func _process(_delta: float) -> void:
@@ -66,18 +69,39 @@ func _process(_delta: float) -> void:
 func _step(shot: Take) -> bool:
 	var cue: FinaleCue = shot.cue
 	var age: int = _arena.tick - cue.at_tick
-	if shot.owner == null and age <= 1:
+	if not is_instance_valid(shot.body):
+		return false
+	if shot.body.get_parent() == self:
 		if shot.serial >= 0:
 			shot.owner = _view._holders.get(shot.serial)
 		elif _host.robots != null:
 			shot.owner = _host.robots.deaths.fx_of(cue.victim)
-		if shot.owner == null:
-			return age == 0
-		shot.base = shot.owner.transform
+		if not is_instance_valid(shot.owner) or shot.owner.is_queued_for_deletion():
+			if age == 0:
+				return true
+			shot.body.queue_free()
+			return false
 		shot.owner.set_meta(&"finale_variant", cue.name_of())
+		shot.body.mount(shot.owner)
+		if shot.serial >= 0:
+			_replace_parts(shot)
 	if not is_instance_valid(shot.owner) or shot.owner.is_queued_for_deletion():
 		return false
-	var around: Transform2D = Transform2D(0.0, cue.origin)
-	var pose: Transform2D = FinaleAccent.pose(cue, age)
-	shot.owner.transform = around * pose * around.affine_inverse() * shot.base
-	return age < FinaleAccent.SPAN
+	var sink: float = _view.body_sink(shot.serial) if shot.serial >= 0 else 1.0
+	shot.body.step(FinaleMotion.sample(cue, age), age, sink)
+	return age < FinaleMotion.SPAN or (shot.serial >= 0 and _view.wreck_clock != null)
+
+
+func _replace_parts(shot: Take) -> void:
+	var serial: int = shot.serial
+	_view.styles.forget(serial)
+	_view._clocked[serial] = true
+	_view._dry[serial] = true
+	for item: Variant in _view._groups[serial]:
+		var part: Node2D = item
+		if part != null:
+			part.queue_free()
+	_view._groups[serial] = []
+	var ground: KillGround = _view._grounds.get(serial)
+	if ground != null:
+		ground.position = shot.body.ground - ground.mark.at * _view.ppm

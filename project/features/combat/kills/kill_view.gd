@@ -47,7 +47,7 @@ var _grounds: Dictionary[int, KillGround] = {}
 ## Each kill's parts under one holder (its alpha is the body's fade), the kill's victim by serial.
 var _holders: Dictionary[int, Node2D] = {}
 var _victim: Dictionary[int, int] = {}
-var _shutdown: Dictionary[int, bool] = {}
+var _clocked: Dictionary[int, bool] = {}
 
 
 func bind(p_kills: SignatureKills) -> void:
@@ -70,7 +70,7 @@ func _process(_delta: float) -> void:
 	if kills == null:
 		return
 	if wreck_clock != null:
-		for s: int in _shutdown.keys():
+		for s: int in _clocked.keys():
 			if not wreck_clock.tint_shutdown(_holders[s], _victim[s], kills.tick):
 				release_body(_victim[s])
 	frames += 1
@@ -124,7 +124,7 @@ func _draw() -> void:
 		var age: int = kills.tick - m.tick
 		var soot: int = 2 if m.flash_scale >= 1.0 else 0
 		if not reduced_motion and age >= 0 and age < m.flash_ticks + soot:
-			KillMarkArt.flash(self, m, age, ppm, m.flash_ticks)
+			KillGround.flash(self, m, age)
 	_frame_us += Time.get_ticks_usec() - t0
 
 
@@ -148,7 +148,7 @@ func _on_killed(victim_id: int, serial: int, row: SignatureKill, at: Vector2, di
 	_holders[serial] = holder
 	_victim[serial] = victim_id
 	if row.style == &"shutdown":
-		_shutdown[serial] = true
+		_clocked[serial] = true
 	for i: int in groups.size():
 		var gr: Node2D = groups[i]
 		if gr == null or not row.pieces.has(i):  # a group the row does not throw (burn: no cap)
@@ -256,7 +256,7 @@ func release_stain(victim_id: int) -> void:
 
 ## 1, or the kill's victim body's sink (CorpseDecay: its scale while it decays) for `serial`.
 func body_sink(serial: int) -> float:
-	if wreck_clock != null and _shutdown.has(serial):
+	if wreck_clock != null and _clocked.has(serial):
 		return wreck_clock.decay.sink_of(_victim_of(serial))
 	return decay.sink_of(_victim_of(serial)) if decay != null else 1.0
 
@@ -281,7 +281,7 @@ func _fade() -> void:
 
 func _free_parts(serial: int) -> void:
 	@warning_ignore("return_value_discarded")
-	_shutdown.erase(serial)
+	_clocked.erase(serial)
 	if _holders.has(serial):
 		_holders[serial].queue_free()
 		@warning_ignore("return_value_discarded")

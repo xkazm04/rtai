@@ -1,0 +1,146 @@
+class_name FinaleBody
+extends Node2D
+## Carry the last visible pose across the LOD boundary. The first draw uses the actual sprite
+## transform, including a shove or a car brace. The stock fall drawings take over at the knees.
+
+const COPS: Dictionary[StringName,String] = {
+	&"patrol_cop": "cop/head_cap", &"riot_cop": "cop/head_helmet", &"swat": "cop/head_swat"
+}
+
+var ground: Vector2
+var _live: Sprite2D
+var _fall: Sprite2D
+var _fixed: bool
+var _new: bool
+var _base: Vector2
+var _start: Transform2D
+var _pivot: Node2D = Node2D.new()
+
+
+static func snapshot(host: ArenaRigs, cue: FinaleCue) -> FinaleBody:
+	var rig: CutRig = RobotShutdownFx.rig_for(host, cue.victim)
+	var card: Sprite2D = _card(host, rig, cue.victim)
+	if card == null:
+		return null
+	var shot: FinaleBody = FinaleBody.new()
+	shot.add_child(shot._pivot)
+	shot.ground = card.global_position
+	shot._live = GibCut._copy(card)
+	shot._pivot.add_child(shot._live)
+	shot._start = card.global_transform
+	shot._start.origin -= shot.ground
+	shot._live.transform = shot._start
+	shot._fixed = cue.fixed
+	shot._new = card is NewFoeCard
+	if not shot._sheet(cue):
+		shot.free()
+		return null
+	shot._pivot.add_child(shot._fall)
+	if cue.fixed:
+		shot._apron(card)
+	shot.hide()
+	return shot
+
+
+static func _card(host: ArenaRigs, rig: CutRig, id: int) -> Sprite2D:
+	var c: Sprite2D = RobotDeaths.card_of(rig) if rig != null else null
+	if c == null and rig != null:
+		c = rig.head_card
+	c = _shown(c)
+	if c == null and host._cast != null:
+		c = _shown(host._cast.card_for(id))
+	if c == null and host.wave_cards != null:
+		c = _shown(host.wave_cards.card_for(id))
+	return c
+
+
+static func _shown(c: Sprite2D) -> Sprite2D:
+	if not is_instance_valid(c):
+		return null
+	if c.has_meta(SquadCarPose.CELL):
+		var brace: Sprite2D = c.get_meta(SquadCarPose.CELL)
+		if is_instance_valid(brace) and brace.is_visible_in_tree() and brace.texture != null:
+			return brace
+	return c if c.is_visible_in_tree() and c.texture != null else null
+
+
+func _sheet(cue: FinaleCue) -> bool:
+	var texture: Texture2D
+	var rows: int = StreetWalkerFall.FALL_FRAMES
+	var art: String = ViewMode.shared().art
+	var k: float = 1.0
+	if _new:
+		texture = NewFoeDown.texture(cue.actor)
+		rows = NewFoeDown.ROWS
+	elif COPS.has(cue.actor):
+		var path: String = StreetWalkerFall.path_of(art, COPS[cue.actor])
+		if path.is_empty():
+			return false
+		texture = StreetStrips.get_tex(StreetWalkerCards.DIR + path)
+		rows = StreetFallBetween.rows_of(path)
+		k = StreetCrowdCards.body_scale(cue.victim, StreetCrowdCards.COP_SCALE_VAR)
+	else:
+		var set_of: CastCards.Sheets = CastCards.current(cue.actor)
+		if set_of == null or set_of.fall.is_empty():
+			return false
+		texture = StreetStrips.get_tex(set_of.fall)
+		k = set_of.scale_of(cue.victim)
+	if texture == null:
+		return false
+	_fall = Sprite2D.new()
+	_fall.texture = texture
+	_fall.hframes = RigHeadCard.FRAMES
+	_fall.vframes = rows
+	if _fixed or _new:
+		_fall.centered = false
+		_fall.offset = _live.offset
+		_fall.scale = _live.scale
+	else:
+		var height: float = StreetWalkerCards.HEIGHT_BY_ART.get(art, StreetWalkerCards.HEIGHT_M)
+		_fall.scale = Vector2.ONE * (height * SimConst.PX_PER_M * k / StreetWalkerFall.STILL_PX)
+	return true
+
+
+func _apron(card: Sprite2D) -> void:
+	for node: Node in card.get_children():
+		var part: Sprite2D = node as Sprite2D
+		if part != null and part.is_visible_in_tree() and part.texture != null:
+			var clone: Sprite2D = GibCut._copy(part)
+			clone.transform = _start * part.transform
+			_pivot.add_child(clone)
+
+
+func mount(holder: Node2D) -> void:
+	for node: Node in holder.get_children():
+		if node is CanvasItem:
+			(node as CanvasItem).hide()
+	if holder is RobotDeathFx:
+		holder.global_position = ground
+		holder.set_process(false)
+		holder.self_modulate = Color.TRANSPARENT
+	reparent(holder, false)
+	_base = holder.to_local(ground)
+	show()
+
+
+func step(m: FinaleMotion, age: int, sink: float) -> void:
+	position = _base + m.shift
+	scale = Vector2.ONE * sink
+	_pivot.rotation = m.turn
+	_pivot.scale.y = 1.0 - m.dip
+	_live.visible = m.fold < 0.0
+	_fall.visible = not _live.visible
+	if age >= 2:
+		_live.material = null
+	if _live.visible:
+		if _fixed and age > 0:
+			KillFallCells.face(_live, m.heading)
+		return
+	KillFallCells.face(_fall, m.heading)
+	var row: int = roundi(m.fold * (_fall.vframes - 1))
+	if _new:
+		row = NewFoeDown.BROKEN_A if m.fold < 0.25 else NewFoeDown.DYING
+		if m.fold >= 0.84:
+			row = NewFoeDown.WRECK
+	_fall.frame_coords = Vector2i(_fall.frame_coords.x, row)
+	StreetFallFit.fit(_fall)

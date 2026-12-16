@@ -53,13 +53,46 @@ func test_vertical_contact_uses_the_last_facing_for_the_side() -> void:
 		assert_eq(cue.at_tick, 37)
 
 
+func _trace(cue: FinaleCue) -> Array[float]:
+	var track: Array[float] = []
+	for t: int in FinaleMotion.SPAN + 1:
+		var pose: FinaleMotion = FinaleMotion.sample(cue, t)
+		track.append_array(
+			[pose.turn, pose.shift.x, pose.shift.y, pose.dip, pose.fold, pose.heading]
+		)
+	return track
+
+
 func test_repeat_and_rewind_are_absolute_and_settle() -> void:
 	for family: StringName in FAMILIES:
+		for action: StringName in FAMILIES[family]:
+			for actor: StringName in [&"robot_gunner", &"patrol_cop", &"sentry_turret"]:
+				var cue: FinaleCue = _cue(actor, action, Vector2.UP * 4.0)
+				var first: FinaleMotion = FinaleMotion.sample(cue, 0)
+				var end: FinaleMotion = FinaleMotion.sample(cue, 100)
+				assert_eq(first.shift, Vector2.ZERO)
+				assert_eq(first.turn, 0.0)
+				assert_eq(first.dip, 0.0)
+				assert_lt(first.fold, 0.0)
+				assert_eq(end.fold, 1.0)
+				assert_eq(end.turn, 0.0)
+				assert_eq(end.dip, 0.0)
+				assert_eq(_trace(cue), _trace(cue))
+
+
+func test_twenty_eight_tracks_and_bolted_base() -> void:
+	var all: Array[Array] = []
+	for family: StringName in FAMILIES:
 		var action: StringName = FAMILIES[family][0]
-		var cue: FinaleCue = _cue(&"robot_gunner", action, Vector2.UP)
-		var start: Transform2D = FinaleAccent.pose(cue, 0)
-		var first: Transform2D = FinaleAccent.pose(cue, 6)
-		assert_eq(start, Transform2D.IDENTITY)
-		assert_ne(start, first)
-		assert_eq(FinaleAccent.pose(cue, 90), start)
-		assert_eq(FinaleAccent.pose(cue, 6), first)
+		var fixed: FinaleCue = _cue(&"sentry_turret", action, Vector2.UP)
+		for t: int in FinaleMotion.SPAN + 1:
+			var m: FinaleMotion = FinaleMotion.sample(fixed, t)
+			assert_eq(m.shift, Vector2.ZERO)
+			assert_eq(m.turn, 0.0)
+			assert_eq(m.dip, 0.0)
+		for actor: StringName in [&"robot_gunner", &"patrol_cop"]:
+			for vel: Vector2 in [Vector2.ZERO, Vector2.RIGHT * 3.2]:
+				var track: Array[float] = _trace(_cue(actor, action, vel))
+				assert_false(all.has(track), "%s %s %s" % [actor, action, vel])
+				all.append(track)
+	assert_eq(all.size(), 28)
