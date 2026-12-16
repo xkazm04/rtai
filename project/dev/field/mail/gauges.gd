@@ -154,13 +154,13 @@ func _feet(alt: int) -> String:
 	return str(floori(alt / 1000.)) + "," + "%03d" % (alt % 1000)
 
 
-func pitch(f: MailFlight) -> void:
+func pitch(f: MailFlight, silhouette: float) -> void:
 	var v := rad_to_deg(atan2(f.velocity.y, f.speed))
 	for n: int in range(-50, 51, 10):
 		if not n:
 			continue
 		var p := panel.size * .5 + Vector2.DOWN * (v - n) * panel.size.y * .0134
-		if p.y < 39. or p.y > panel.size.y - 40. or absf(p.y - panel.size.y * .5) < 62.:
+		if p.y < 39. or p.y > silhouette or absf(p.y - panel.size.y * .5) < 62.:
 			continue
 		var dir := 1. if n > 0 else -1.
 		panel.draw_line(p, p + Vector2.RIGHT * dir * 11., HAZE, 3., true)

@@ -13,6 +13,7 @@ const PERFECT := .425
 const IGNITION := .003
 const DRAIN := .004
 
+var parcel := MailParcel.new()
 var roll := MailRoll.new()
 var tick: int
 var p := MailChart.SPAWN
@@ -92,6 +93,10 @@ func _motion(c: MailControls) -> void:
 		var gain := (1. - smoothstep(10., 24., delta.length())) * (1. - smoothstep(20., 37., left))
 		var help := (delta * 1.65).limit_length(15.)
 		requested = requested.lerp(help, gain * .71)
+	if parcel.aboard:
+		var cap := parcel.lift(index, p) * RATE.y
+		requested.y = minf(requested.y, cap)
+		velocity.y = minf(velocity.y, cap)
 	var accel := 1.96 if brake else 1.53
 	velocity = velocity.move_toward(requested, accel)
 	bank = bank.lerp(velocity / RATE, .117)
@@ -110,6 +115,7 @@ func _lane() -> void:
 
 
 func _damage(reason: StringName) -> void:
+	parcel.spill(tick)
 	chain = 0
 	streak = 0
 	heat = 0
@@ -127,13 +133,16 @@ func _cross(origin: Vector3) -> void:
 	var u := inverse_lerp(origin.z, p.z, MailChart.STOPS[index].z)
 	var at := origin.lerp(p, u)
 	var gold := MailChart.near(index, at)
-	var error := MailChart.offset(index, at).length() / MailChart.radius(index, gold)
+	var error := MailChart.offset(index, at).length() / MailChart.aperture(index, at)
 	var clean := error <= PERFECT or (gold and error <= 1.)
 	if roll.crossing(index, clean):
 		score += roll.BONUS
 		energy = minf(1., energy + roll.REFILL)
 	if error <= 1.:
 		_stamp(gold, error)
+		score += parcel.arrive(tick, roll.gate == index, roll.won)
+		if MailChart.below(index, at):
+			parcel.pick(tick)
 	else:
 		missed += 1
 		_damage(&"miss")
@@ -184,4 +193,5 @@ func report() -> Dictionary:
 	if roll.attempts:
 		summary["rolls"] = roll.attempts
 		summary["perfect_rolls"] = roll.landed
+	parcel.report(summary)
 	return summary

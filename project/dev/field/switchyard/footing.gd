@@ -18,11 +18,12 @@ static func land(f: YardRunner, old: Vector2) -> void:
 			continue
 		if not riding:
 			f.land = 10
+			f.motor.land(f.v.y, false)
 		f.floor_id = i
 		f.latest = i
 		if not pier.moving():
 			f.checkpoint = i
-		f.p.y = pier.place(f.tick).y
+		f.p.y = pier.surface(f.tick, f.p.x)
 		f.v.y = 0.
 		f.boosted = false
 		f.cut = false
@@ -58,9 +59,10 @@ static func _touching(pier: YardPier, tick: int, old: Vector2, p: Vector2, ridin
 		return false
 	if riding:
 		return true
+	var top := pier.surface(tick, p.x)
 	var above := old.y - pier.place(tick - 1).y
 	var below := p.y - point.y
-	return above <= 16. and below >= 0. and below >= above
+	return above <= 16. and p.y >= top and below >= above
 
 
 static func _pad(pier: YardPier, p: Vector2) -> Vector2:
@@ -87,8 +89,13 @@ static func _spring(f: YardRunner, pier: YardPier) -> bool:
 		return false
 	var lower := pier.link == YardPier.Link.FORK
 	f.p.y = pad.y
+	var slam := f.motor.diving
+	f.motor.land(f.v.y, true)
 	f.v.y = -1100. if lower else -1044.
 	f.v.x = maxf(f.v.x, 396.)
+	if slam:
+		f.v.x = maxf(f.v.x, 487.)
+		f.v.y -= 74.
 	f.pogo = 30
 	f.last_pad = pad
 	f.boosted = false

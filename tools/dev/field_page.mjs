@@ -11,23 +11,23 @@ const controls = {
   '01': "Click a destination or use WASD. Click a portrait or press Tab to change leader. E or Enter confirms, right click backs out. On a pad, use the left stick to move, A to confirm or hold, B to back out, bumpers to change leaders.",
   '02': 'W/S changes speed, A/D sidesteps. Aim and hold left click to tag cargo. Jump with Space. Right click lowers tall arrow gates for three cells. E rewinds an empty spool in the mint band. R recentres. On a pad, use both sticks, RT, B, LT, A and right-stick click.',
   '03': "Point and click or use W/S or arrows and E or Enter. Confirm again when the timing rings meet, even on the enemy turn. On a pad, use the D-pad to select and A to confirm or time a move.",
-  '04': 'W accelerates, S brakes. A/D steers. Hold Space to drift and release for boost. On a pad, use the left stick, RT/A for gas, LT/X to brake and B to drift.',
+  '04': 'W or Up accelerates, S or Down brakes. A/D or arrows steer. Hold Space to drift and release for boost. On a pad, use the left stick, RT/A for gas, LT/X to brake and B to drift.',
   '05': 'Point and click to inspect objects. Move the lens with the stick or arrows and confirm with A or Enter. Use Page Up/Down or the bumpers to cycle targets. Hint highlights the next clue.',
-  '06': "Click to move or operate, or use WASD and E. F throws a chime, right click aims it. Space dashes. Hold Tab to survey. On a pad, use the left stick to move, A to operate, X for a chime, B to dash and hold RB to survey.",
+  '06': "Click to move or operate, or use WASD and E. F throws a chime, right click aims it. Space dashes. Hold Tab to survey. At the pier relay, hold Dash through completion to scrap one porter. Release early to spare it. On a pad, use the left stick to move, A to operate, X for a chime, B to dash and hold RB to survey.",
   '07': "Move with A/D or arrows. Jump with Space, E, W or Up. Hold left click or F to ride a crane until it throws you. On a pad, use the left stick or D-pad to move, A or B to jump, RT or X to hold a crane.",
-  '09': "Select with A/D, arrows or the mouse. Click or press E, Enter or Space to play, then time a second tap. Up shows the deck and the Red-eye option before the first play. Down selects End Turn. On a pad, use the D-pad to select, A to play or time a move, Up to inspect the deck, Down to select End Turn.",
-  '10': "W climbs, S dives, A/D banks. Hold left click or E to boost. Space or right click assists braking and steering. Press F on mint to roll. On a pad, use the left stick to steer, RT/A for boost, LT/B for braking assist, X to roll.",
+  '09': "Select with A/D, arrows or the mouse. Click or press E, Enter or Space to play, then time a second tap. Up shows the deck and the Red-eye option before the first play. Down selects End Turn. During a draft it toggles the optional trade. On a pad, use the D-pad to select, A to play or time a move, Up to inspect the deck, Down to select End Turn.",
+  '10': "W climbs, S dives, A/D banks. Arrows also steer. Hold left click or E to boost. Space or right click assists braking and steering. Press F on mint to roll. On a pad, use the left stick or D-pad to steer, RT/A for boost, LT/B for braking assist, X to roll.",
 };
 const focus = {
-  '01': "Get through the gate. Trade a signed favour for access or prove the forgery. Check the seal, the scale and the tram. Two false statements cost the pass.",
+  '01': "Get through the gate. Collect all three logs and a witness to trigger the foreman’s collar or spare him. Trade a signed favour for access or prove the forgery. Check the seal, the scale and the tram. Two false statements cost the pass.",
   '02': 'Tag 18 carriers. Red takes two hits. Mint restores charge and repairs Rivet. Keep the final relay in view to pull it free.',
-  '03': "Defeat Daystar or complete three Links with each ally to free the manta. For a tougher fight, pick Flare with left or right before the first move.",
+  '03': "Defeat Daystar or complete three Links with each ally to free the manta. Stripping a collector ends the rescue attempt. For a tougher fight, pick Flare with left or right before the first move.",
   '04': 'Choose a line through the fork. Finish within 25 m of the truck or collect 24 parcels and cross the line. Left has boost ramps. Right has more parcels.',
-  '05': 'Pip stamped a departure five minutes before check-in. Inspect the office, question Pip and test your explanation against two independent clocks.',
+  '05': 'Pip stamped a departure five minutes before check-in. Inspect the office, question Pip and test your explanation against two independent clocks. Trace the wrist serial and work order to name the porter.',
   '06': "Infiltrate three harbour decks and escape with both records. Break sight behind cargo, distract the guards, and choose the lift or the vent.",
-  '07': "Catch the departing plane. Swing over the presses or ride the trains to collect five freight seals. Spend three cells to jump again in midair.",
+  '07': "Catch the departing plane. Swing over the presses or ride the trains to collect five freight seals. Spend three cells to jump again in midair. Fast-drop onto a spring for a higher rebound.",
   '09': "Beat the dealer in a café duel. Watch the next attack to decide whether to defend or strike. For an alternate win, draft the Vault Key and reflect attacks to open three locks.",
-  '10': "Fly three districts of eight rings and clear the final gate before time runs out. Aim for the centre to build a streak or risk the gold route for extra speed.",
+  '10': "Fly three districts of eight rings and clear the final gate before time runs out. Watch for violet underpasses and take a passenger for a bonus. Aim for the centre to build a streak or risk the gold route for extra speed.",
 };
 const heroes = { '01': 26, '02': 1, '03': 30, '04': 12, '05': 30, '06': 26, '07': 39, '09': 30, '10': 119 };
 const file = (base, path) => existsSync(join(base, path));

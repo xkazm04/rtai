@@ -1,5 +1,5 @@
 class_name YardSpray
-extends YardPaint
+extends "wake.gd"
 ## Motion trails use actual recent sole positions. Tiny deterministic spray
 ## arcs break against the piles at the foot of the piers.
 
@@ -33,11 +33,20 @@ func _draw() -> void:
 					inset = deck.width * .33
 				_foam(deck.origin.x + inset, i * 1.12, -1.)
 				_foam(deck.origin.x + deck.width - inset, i + 1.7, 1.)
-		_tail()
+		if f.line.enabled:
+			crescent(f)
+		else:
+			_tail()
+		if f.motor.skid > 0 and f.floor_id >= 0:
+			_puff(f.p, 1. - f.motor.skid / 7., LEMON, 47.)
 		if f.land > 0:
 			_puff(f.p, 1. - f.land * .1, WHITE, 38.)
 		if f.pogo > 0:
 			_puff(f.last_pad, 1. - f.pogo / 30., LEMON, 69.)
+	if not _calm and f.motor.power > 7:
+		shock(f.last_pad, (25. - f.motor.power) / 18., LEMON)
+	if not _calm and f.thrust > 9 and f.line.release >= f.tick - 14:
+		shock(f.line.pin, (f.tick - f.line.release) / 15., JADE)
 	if f.respawn > 0:
 		_puff(f.last_drop, 1. - f.respawn / 39., WHITE, 117.)
 	if f.coins.flash > 0:
@@ -46,21 +55,18 @@ func _draw() -> void:
 
 
 func _tail() -> void:
-	var power := f.line.enabled or f.pogo > 0 or f.thrust > 0
+	var power := f.pogo > 0 or f.thrust > 0 or f.motor.diving
 	if _history.size() < 3:
 		return
-	var tint := LEMON if f.thrust < 18 else JADE
+	var tint := JADE if f.thrust >= 15 or f.motor.diving else LEMON
 	for i: int in range(1, _history.size()):
 		var old := _history[i]
 		var now := _history[i - 1]
 		var life := 1. - i / float(_history.size())
-		var w := life * 8.4
-		if f.line.enabled:
-			old.y += 9. - pow((i + 1.) / 18., 2.) * 56.
-			now.y += 9. - pow(i / 18., 2.) * 56.
+		var w := life * 10.4
 		var sway := sin(_time * 9. + i * .09) * 9.
 		if power:
-			rule(old, now, Color(OJ, life * .45), w * 2.1)
+			rule(old, now, Color(OJ if tint == LEMON else JADE, life * .45), w * 2.1)
 			rule(old, now, Color(tint, life), w)
 			rule(old, now, Color(WHITE, life), w * .52)
 			var delta := Vector2(i * .6, -7. - sway)
@@ -102,13 +108,13 @@ func _foam(x: float, phase: float, s: float) -> void:
 		rule(p - slope * size * 3.2, p + slope * size, Color("d8f8ff"), size * 1.58)
 		if i % 2 == 0:
 			# A tiny quad avoids rebuilding a circle mesh per droplet.
-			var d := size * .64
-			rule(p - Vector2(d, 19.), p + Vector2(d, -19.), Color("f7ffff"), d * 2.)
-	for i: int in 15:
-		var d := i / 14.
+			var d := size * .74
+			rule(p - Vector2(d, d * 1.6), p + Vector2(d, -d * 1.6), Color("f7ffff"), d * 2.)
+	for i: int in 23:
+		var d := i / 22.
 		var a := Vector2(x + d * 63. * s, y - 2. - 30. * sin(d * PI) * amp)
-		var b := a + Vector2(s * 36., 26. + 11. * sin(i + t * 6.))
-		rule(a, b, Color("bbecffba"), 11.)
+		var b := a + Vector2(s * 13., 7. + 14. * sin(i + t * 5.))
+		rule(a, b, Color("bbecffba"), 6.)
 		rule(a, b, Color("e7ffffdc"), 4.)
 
 

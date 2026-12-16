@@ -67,11 +67,19 @@ func target(d: CloudBattle03) -> int:
 
 func _projected(d: CloudBattle03, i: int) -> int:
 	var amount: int = d.energy[i]
-	if i != d.actor or (d.stage == d.Stage.CAST and d.age >= d.contact):
+	if d.stage == d.Stage.CAST and d.age >= d.contact:
 		return amount
 	var choose: bool = d.stage == d.Stage.CHOOSE
 	var move: int = d.cursor if choose else d.kind
+	if move == d.Action.SCRAP and d.actor == 1 and not (choose and d.salvage.locked(d, move)):
+		amount += d.salvage.FEED
+	if i != d.actor:
+		return mini(100, amount)
 	match move:
+		d.Action.SCRAP:
+			if d.salvage.taken[i] < 0:
+				if choose and amount >= d.NEED:
+					amount -= d.NEED
 		d.Action.LINK:
 			if choose and amount >= d.NEED:
 				amount -= d.NEED

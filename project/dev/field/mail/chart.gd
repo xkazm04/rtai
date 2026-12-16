@@ -4,6 +4,8 @@ extends RefCounted
 ## A gold route runs alongside a regular gate at the same depth.
 
 const SIZE := 8
+const VIOLET: Array[int] = [7, 15, 20]
+const HATCH := 5.72
 const BRIDGES: Array[int] = [1, 3, 7, 10, 12, 15, 17, 20, 23]
 const HOOKS: Array[int] = [0, 4, 7, 10, 15, 20, 23]
 const STOPS: Array[Vector3] = [
@@ -82,8 +84,26 @@ static func near(index: int, p: Vector3) -> bool:
 	return b < a and a > radius(index)
 
 
+static func under(index: int) -> Vector3:
+	var center := target(index)
+	center.y = deck(index) - 16.
+	return center
+
+
+static func below(index: int, p: Vector3) -> bool:
+	return index in VIOLET and p.y < deck(index)
+
+
+static func choice(index: int, p: Vector3) -> Vector3:
+	return under(index) if below(index, p) else target(index, near(index, p))
+
+
+static func aperture(index: int, p: Vector3) -> float:
+	return HATCH if below(index, p) else radius(index, near(index, p))
+
+
 static func offset(index: int, p: Vector3) -> Vector2:
-	return xy(target(index, near(index, p)) - p)
+	return xy(choice(index, p) - p)
 
 
 ## Narrow the corridor near solid landmarks. Entering below a bridge keeps

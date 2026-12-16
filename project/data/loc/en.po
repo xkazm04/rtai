@@ -2017,6 +2017,57 @@ msgstr "Precision roll   +{n}"
 msgid "MAIL__EMPTY"
 msgstr "Roll needs one fifth of the boost bar"
 
+msgid "MAIL__FRAGILE"
+msgstr "FRAGILE   +{n}"
+
+msgid "MAIL__UNDER"
+msgstr "Pick up below the bridge"
+
+msgid "MAIL__TRAPPED"
+msgstr "HANDLE WITH CARE"
+
+msgid "MAIL__TRAPPED@joke"
+msgstr "DON’T FUCKING ROLL"
+
+msgid "MAIL__SAFE"
+msgstr "Climb to the next ring for {n}"
+
+msgid "MAIL__WAGER"
+msgstr "Roll on center for {n}"
+
+msgid "MAIL__RISK"
+msgstr "Bad roll loses the fare"
+
+msgid "MAIL__PUNCH"
+msgstr "Delivered   +{n}"
+
+msgid "MAIL__PUNCH@joke"
+msgstr "In one damn piece   +{n}"
+
+msgid "MAIL__PAID"
+msgstr "FARE PAID"
+
+msgid "MAIL__DOUBLE"
+msgstr "DOUBLE FARE"
+
+msgid "MAIL__SPILL"
+msgstr "LOST IN TRANSIT"
+
+msgid "MAIL__SPILL@joke"
+msgstr "OH FUCK, MY LEGS"
+
+msgid "MAIL__SCRAP"
+msgstr "Passenger lost   +0"
+
+msgid "MAIL__COMMITTED"
+msgstr "FARE AT RISK"
+
+msgid "MAIL__DOUBLE_OR"
+msgstr "DOUBLE OR LOSE IT"
+
+msgid "MAIL__DOUBLE_OR@joke"
+msgstr "DOUBLE OR SCRAP"
+
 msgid "SHIFT__RIVET"
 msgstr "RIVET"
 
@@ -2294,7 +2345,7 @@ msgid "SHIFT__DEAD@joke"
 msgstr "Fuck me. They really do use a headhunter."
 
 msgid "CLOUD__TAG"
-msgstr "TAG"
+msgstr "RIVET"
 
 msgid "CLOUD__HALO"
 msgstr "HALO"
@@ -2393,10 +2444,10 @@ msgid "CLOUD__RAGE"
 msgstr "Daystar / Flare"
 
 msgid "CLOUD__TUNED"
-msgstr "SIGNAL RESTORED"
+msgstr "DAYSTAR FREED"
 
 msgid "CLOUD__WON"
-msgstr "SKY CLEAR"
+msgstr "DAYSTAR DOWN"
 
 msgid "CLOUD__LOST"
 msgstr "CARRIER LOST"
@@ -2460,6 +2511,90 @@ msgstr "Click a command to cast"
 
 msgid "CLOUD__CLICK"
 msgstr "Click"
+
+msgid "CLOUD__PRICE"
+msgstr "60 charge   /   Once per ally"
+
+msgid "CLOUD__SCRAP"
+msgstr "Salvage"
+
+msgid "CLOUD__RIPPER"
+msgstr "Cable rip"
+
+msgid "CLOUD__THIEF"
+msgstr "Sun thief"
+
+msgid "CLOUD__GRIND"
+msgstr "Gear shred"
+
+msgid "CLOUD__SEVER"
+msgstr "{low}–{high} damage   Delay Daystar"
+
+msgid "CLOUD__FEED"
+msgstr "{low}–{high} damage   +30 for all"
+
+msgid "CLOUD__BREACH"
+msgstr "{low}–{high} damage   Expose ×3"
+
+msgid "CLOUD__ARM"
+msgstr "Cast again to scrap it. No rescue."
+
+msgid "CLOUD__COST"
+msgstr "60 charge   /   Rescue lost forever"
+
+msgid "CLOUD__MISSING"
+msgstr "Collector already gone"
+
+msgid "CLOUD__HINT_SCRAP"
+msgstr "Salvage needs 60 charge"
+
+msgid "CLOUD__SCAR"
+msgstr "Rescue lost. Bring Daystar down."
+
+msgid "CLOUD__SHOUT_CUT"
+msgstr "Daystar / I needed that wing."
+
+msgid "CLOUD__SHOUT_CUT@joke"
+msgstr "Daystar / I fucking needed that."
+
+msgid "CLOUD__SHOUT_RIVET"
+msgstr "Rivet / Left channel clear."
+
+msgid "CLOUD__SHOUT_RIVET@joke"
+msgstr "Rivet / Screw the recall order."
+
+msgid "CLOUD__SHOUT_HALO"
+msgstr "Halo / Heartbeat stable."
+
+msgid "CLOUD__SHOUT_HALO@joke"
+msgstr "Halo / Still alive, idiots."
+
+msgid "CLOUD__SHOUT_TORQUE"
+msgstr "Torque / Last latch open."
+
+msgid "CLOUD__SHOUT_TORQUE@joke"
+msgstr "Torque / Get the hell out of here."
+
+msgid "CLOUD__RELAY"
+msgstr "Channel restored   {n} of 3"
+
+msgid "CLOUD__BOOST"
+msgstr "Three hits exposed"
+
+msgid "CLOUD__RECHARGE"
+msgstr "Crew charge +30"
+
+msgid "CLOUD__STALL"
+msgstr "Turn delayed"
+
+msgid "CLOUD__INTACT"
+msgstr "Three collectors saved"
+
+msgid "CLOUD__BROKEN"
+msgstr "Lost at sea"
+
+msgid "CLOUD__BROKEN@joke"
+msgstr "A few good bolts. One dead ray."
 
 msgid "DRILL__CHOOSE"
 msgstr "Practice an attack"
@@ -2556,6 +2691,75 @@ msgstr "Freight seal collected     +1 heart"
 
 msgid "YARD__CHARGE"
 msgstr "Freight seal collected     Jump charged"
+
+msgid "YARD__CARGO"
+msgstr "That spring passed inspection."
+
+msgid "YARD__CARGO@joke"
+msgstr "My nuts just hit my teeth."
+
+msgid "YARD__MAIL"
+msgstr "Look at me. I'm priority mail."
+
+msgid "YARD__MAIL@joke"
+msgstr "Fragile? Kiss my iron arse."
+
+msgid "YARD__SKATE"
+msgstr "Arm's still attached."
+
+msgid "YARD__SKATE@joke"
+msgstr "Thank fuck that arm screws on."
+
+msgid "YARD__FLAT"
+msgstr "Now I fit the mail slot."
+
+msgid "YARD__FLAT@joke"
+msgstr "Fuck. Now I fit the mail slot."
+
+msgid "YARD__SALT"
+msgstr "Sea water voids my warranty."
+
+msgid "YARD__SALT@joke"
+msgstr "Great. Now I piss rust."
+
+msgid "YARD__DESK"
+msgstr "I asked for a desk job."
+
+msgid "YARD__DESK@joke"
+msgstr "They fired the fucking stairs."
+
+msgid "YARD__PUNCH"
+msgstr "So that's how they stamp a ticket."
+
+msgid "YARD__PUNCH@joke"
+msgstr "That's where they flatten interns."
+
+msgid "YARD__SPARE"
+msgstr "I found a spare heart."
+
+msgid "YARD__SPARE@joke"
+msgstr "Huh. This heart's still warm."
+
+msgid "YARD__HOURS"
+msgstr "Made it before the whistle."
+
+msgid "YARD__HOURS@joke"
+msgstr "Fuck you, unpaid overtime."
+
+msgid "YARD__SPRINT"
+msgstr "[handbrake] Jump on gold for a longer throw"
+
+msgid "YARD__DIVE"
+msgstr "Hold [move_down] on descent for a bigger rebound"
+
+msgid "YARD__PLUS"
+msgstr "Press [handbrake] again in the air to spend 3 cells"
+
+msgid "YARD__LATE"
+msgstr "[fire] Hold to launch    [handbrake] Jump on gold to fly farther"
+
+msgid "YARD__TRAIN"
+msgstr "[fire] Crane    [handbrake] Jump then [move_down] to slam the train"
 
 msgid "REWIRE__PUNCH"
 msgstr "PUNCH"

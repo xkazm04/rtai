@@ -988,3 +988,5 @@
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Add development adapters, testable driving and carrier motion rigs, and responsive boss poses across the workshop","to":25385}
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Dev stealth encounter adds observer memory, a cancellable terminal trade and a pose-driven 3D press","to":25695}
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Dev-only mapped button runner, Rewire trade, forecast, articulated payout and deterministic balance study for branch verification","to":26196}
+{"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Three dev adapters add collector salvage, branch-aware crane and spring movement, mounted passengers, effects and a shared movie audio shutdown","to":28621}
+{"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Cloudbreak ground-contact correction and factoring of camera, pose and controller helpers under 40 lines","to":28641}

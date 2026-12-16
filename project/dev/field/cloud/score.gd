@@ -5,6 +5,7 @@ const WINDUP: Array[StringName] = [
 	&"servo",
 	&"ghost_press_tell",
 	&"foe_shield",
+	&"kronk_slam",
 	&"foe_pounce_tell",
 	&"servo_horn",
 	&"foe_cannon_charge"
@@ -76,6 +77,9 @@ func _act(d: CloudBattle03) -> void:
 		_play(&"impact_wreck_thud", -1.7)
 		if d.flight.transfer != 0:
 			_play(&"objective_ping" if d.flight.transfer > 0 else &"ghost_lash")
+	elif d.kind == d.Action.SCRAP:
+		_play(&"car_wreck", 2.)
+		_play(HIT[d.actor], 2.)
 	elif d.kind == d.Action.COVER:
 		_play(&"stance_parry", -2.)
 	elif d.kind == d.Action.LINK and d.actor == 1:

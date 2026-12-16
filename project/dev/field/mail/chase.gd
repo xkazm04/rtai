@@ -41,13 +41,17 @@ func frame(f: MailFlight, hero: MailCraft, calm: bool) -> void:
 	if spin > 0.:
 		hero.rotation.z += f.roll.angle()
 	var look := MailChart.offset(f.index, f.p).limit_length(15.) / 15.
-	hero.pose(bank, look, t, hit, spin)
+	hero.pose(f, look, hit, spin, calm)
 
 
 func _angle(f: MailFlight, i: int) -> float:
 	var low := MailChart.target(i) - f.p
 	var above := MailChart.target(i, true) - f.p
 	var slope := minf(low.y, above.y)
+	if i in MailChart.VIOLET:
+		var dive := MailChart.under(i) - f.p
+		var focus := 1. - smoothstep(-2., 23., f.p.y - MailChart.deck(i))
+		slope = lerpf(slope, dive.y, focus)
 	var gap := maxf(-low.z, 18.)
 	var approach := atan2(slope, gap)
 	var aim := atan2(MailChart.offset(i, f.p).y, gap)
@@ -62,6 +66,12 @@ func _incline(f: MailFlight) -> float:
 	if f.index < MailChart.STOPS.size() - 1:
 		var next := _angle(f, f.index + 1) - .116
 		goal = lerpf(goal, minf(goal, next), 1. - smoothstep(4., 33., -delta.z))
+		# Anticipate a steep climb before the bridge clears the cockpit.
+		if MailChart.below(f.index, f.p):
+			var exit := smoothstep(.16, .26, next) * (1. - smoothstep(1., 17., -delta.z))
+			goal = lerpf(goal, maxf(goal, .028), exit)
+	if f.parcel.aboard:
+		goal = maxf(goal, minf(natural + .1, _angle(f, f.index) - .129))
 	goal = clampf(goal, -.765, .208)
 	var eased := lerpf(_pitch, goal, .186)
 	_pitch = goal if f.tick < 2 else move_toward(_pitch, eased, .011)

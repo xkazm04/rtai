@@ -6,37 +6,10 @@ extends RefCounted
 
 static func make(id: int) -> ArrayMesh:
 	if id == 0:
-		return _tag()
+		return CloudRivet03.helmet()
 	if id == 1:
 		return _halo()
 	return _torque()
-
-
-static func _tag() -> ArrayMesh:
-	var m := CloudMetal03.new()
-	m.box(Vector3.ZERO, Vector3(.595, .405, .48), m.INK, .09)
-	m.box(Vector3(0, .026, .057), Vector3(.558, .348, .473), m.CREAM, .069)
-	m.box(Vector3(0, -.082, .275), Vector3(.432, .151, .078), m.TAR, .025)
-	m.box(Vector3(0, -.076, .318), Vector3(.298, .058, .018), m.CYAN, .007)
-	m.box(Vector3(-.052, .049, -.067), Vector3(.062, .371, .48), m.SLATE, .018)
-	for s: float in [-1., 1.]:
-		m.drum(Vector3(.31 * s, .011, -.019), .19, .111, m.NIGHT, m.AXLE)
-		m.drum(Vector3(.365 * s, .011, -.019), .142, .038, m.IRON, m.AXLE)
-		m.drum(Vector3(.389 * s, .011, -.019), .084, .019, m.TAR, m.AXLE)
-		m.drum(Vector3(.401 * s, .011, -.019), .058, .014, m.LEMON, m.AXLE)
-		m.box(Vector3(.18 * s, .205, .033), Vector3(.098, .081, .13), m.INK)
-		m.bar(Vector3(.18 * s, .22, .03), Vector3(.205 * s, .45, -.012), Vector2(.063, .085), m.TAR)
-		m.drum(Vector3(.205 * s, .452, -.013), .067, .105, m.NIGHT, m.FACE)
-		m.bolt(Vector3(.205 * s, .452, .044), .037)
-		for y: float in [.145, -.12]:
-			m.bolt(Vector3(.239 * s, y, .294), .015)
-	m.tube(Vector3(-.2, .452, -.013), Vector3(.2, .452, -.013), .05, m.GOLD)
-	m.box(Vector3(.076, -.023, -.243), Vector3(.159, .113, .039), m.TAR)
-	m.box(Vector3(.074, -.028, -.262), Vector3(.082, .039, .017), m.CYAN)
-	for s: float in [-1., 1.]:
-		m.bolt(Vector3(.165 * s, -.096, -.237), .023)
-		m.box(Vector3(.051 * s, .45, -.013), Vector3(.021, .104, .108), m.BRASS, .013)
-	return m.finish()
 
 
 static func _halo() -> ArrayMesh:

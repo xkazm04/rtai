@@ -115,14 +115,7 @@ func _finish() -> void:
 		return
 	if _mode == "film":
 		# Let the movie mixer release streaming tracks while the result card is visible.
-		for child: Node in _run.game.find_children("*", "", true, false):
-			if (
-				child is AudioService
-				or child is AudioStreamPlayer
-				or child is AudioStreamPlayer3D
-				or child is AudioStreamPlayer2D
-			):
-				child.queue_free()
+		_run.release_movie_audio()
 		_tail = 90
 		result.emit(_outcome)
 	else:

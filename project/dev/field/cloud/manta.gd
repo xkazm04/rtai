@@ -6,6 +6,7 @@ const HOME := Vector3(3.592, 3.512, -11.237)
 const SPAN: int = 11
 const TAIL: int = 18
 
+var collectors := CloudCollectors03.new()
 var prow: MeshInstance3D
 var paint := CloudMetal03.enamel()
 var wing: Array[MeshInstance3D] = []
@@ -29,6 +30,7 @@ func build() -> void:
 		var mesh := CloudSolar03.vane(i, SPAN)
 		for j: int in 2:
 			wing.append(CloudMetal03.attach(self, mesh, paint))
+	collectors.mount(self, wing)
 	var segment := CloudSolar03.plume()
 	for i: int in TAIL * 2:
 		plume.append(CloudMetal03.attach(self, segment, paint))
@@ -36,20 +38,42 @@ func build() -> void:
 
 
 func pose(d: CloudBattle03) -> void:
-	_clock = d.tick * SimClock.TICK_DT
+	_clock = CloudStunt03.frame(d) * SimClock.TICK_DT
 	var a: float = d.age
 	var casting: bool = d.stage == d.Stage.CAST
 	var foe: bool = casting and d.actor == d.FOE
-	var t: float = a - d.contact
-	var action: float = smoothstep(0, 26, a) if foe else 0.
-	charge = action * (1. - smoothstep(-26, -3, t))
-	thrust = action * smoothstep(-21, -3, t) * (1. - smoothstep(8, d.duration - d.contact - 2, t))
+	var t: float = CloudStunt03.beat(d)
+	var action: float = smoothstep(0, 19, a) if foe else 0.
+	charge = action * (1. - smoothstep(-21, -2, t))
+	thrust = action * smoothstep(-19, 0, t) * (1. - smoothstep(2, d.duration - d.contact - 5, t))
 	hit = 0.
 	if casting and d.change[3] < 0:
-		hit = sin(PI * clampf(t / 25., 0., 1.))
-	_angle += (.049 if d.angry else .037) + .043 * thrust
+		var force: float = (
+			1.27 if d.kind == d.Action.SCRAP else (.67 if d.kind == d.Action.STRIKE else .94)
+		)
+		hit = force * smoothstep(0, 7, t) * (1. - smoothstep(8, 31, t))
+	if a <= d.contact or not casting or t > 0.:
+		_angle += (.049 if d.angry else .037) + .043 * thrust
 	_swell = sin(_angle)
 	_fold = .23 * charge + .81 * thrust if d.kind == d.Action.DIVE else -.25 * charge
+	if d.kind == d.Action.TIDE:
+		_fold = -.183 * charge - .327 * thrust
+	_fold += .3 * hit
+	_paint(d, t)
+	_fly(d)
+	prow.rotation.x = .18 + .08 * cos(_angle) + .25 * thrust - .19 * hit
+	prow.rotation.y = .076 * sin(_angle * .51)
+	for i: int in 2:
+		_wing(i, 2. * i - 1.)
+		_tail(i, 2. * i - 1.)
+	if d.stage != d.Stage.END and (thrust > 0. or charge > 0. or hit > 0. or d.salvage.ruined()):
+		_clear_deck()
+	collectors.pose(d)
+	if d.stage == d.Stage.END and not d.healed and d.finisher == &"win":
+		collectors.break_up(wing, d.age)
+
+
+func _paint(d: CloudBattle03, t: float) -> void:
 	_heat = move_toward(_heat, float(d.angry and not d.healed), .033)
 	paint.set_shader_parameter(&"heat", _heat)
 	paint.set_shader_parameter(
@@ -57,52 +81,75 @@ func pose(d: CloudBattle03) -> void:
 	)
 	paint.set_shader_parameter(&"charge", charge)
 	paint.set_shader_parameter(&"phase", _angle)
-	paint.set_shader_parameter(&"flash", .63 * hit)
-	_fly(d)
-	prow.rotation.x = .18 + .08 * cos(_angle) + .25 * thrust - .19 * hit
-	prow.rotation.y = .076 * sin(_angle * .51)
-	for i: int in 2:
-		_wing(i, 2. * i - 1.)
-		_tail(i, 2. * i - 1.)
-	if d.stage != d.Stage.END and thrust > 0.:
-		_clear_deck()
-	if d.stage == d.Stage.END and not d.healed and d.finisher == &"win":
-		_disassemble(d.age)
+	paint.set_shader_parameter(&"flash", .447 * minf(1., hit) * (1. - smoothstep(8., 23., t)))
 
 
 func _fly(d: CloudBattle03) -> void:
-	var player: Vector3 = CloudFighter03.HOME[d.victim] + Vector3.UP * 1.27
+	var player: Vector3 = CloudFighter03.HOME[d.victim] + Vector3.UP * 1.24
 	var home := HOME + Vector3(.34 * sin(_clock * .73), .266 * _swell, .56 * cos(_clock * 1.02))
-	var danger: float = (
-		smoothstep(0., 2., d.watch.order.find(3)) if not d.watch.order.is_empty() else 0.
+	var hurt: float = _loss(d, 0) + _loss(d, 2) - .76 * _loss(d, 1)
+	var bounce: float = 1. if d.actor != 2 else -1.
+	var limp: float = sin(_angle * 1.97) * hurt
+	position = home + Vector3(.837 * hit, .39 * hit, -1.167 * hit)
+	position.y += .215 * limp - .124 * absf(hurt)
+	var nose: float = .136 + .073 * _swell - .279 * hit
+	var turn: float = -.326 + .055 * sin(_angle * .71) + .213 * hit * bounce
+	var bank: float = (
+		-.017 + .105 * cos(_angle * .58) - .164 * hurt + .08 * limp + .256 * hit * bounce
 	)
-	position = home + Vector3(.69 * hit, .39 * hit + 1.12 * charge, -.88 * hit - 1.62 * charge)
-	position.y += .135 * (1. - danger)
-	var pitch: float = .136 + .073 * _swell + .331 * thrust - .421 * charge - .29 * hit
-	var bank: float = -.017 + .105 * cos(_angle * .58) - .305 * charge
-	var direction: float = -.326 + .055 * sin(_angle * .71)
-	if d.kind == d.Action.DIVE:
-		var aim: Vector3 = home.lerp(player, .707)
-		aim.y = 2.283
-		position = position.lerp(aim, thrust)
-		bank += .338 * thrust
-		direction -= .312 * thrust
-		pitch -= .109 * thrust
-	else:
-		position += Vector3(-.531, -.186, 2.1) * thrust
-		bank += .049 * thrust
+	rotation = Vector3(nose, turn, bank)
 	if d.stage == d.Stage.END:
-		var exit: float = smoothstep(8, 109, d.age)
-		var peace: bool = d.healed or d.finisher == &"loss"
-		if peace:
-			position += Vector3(-2, 5.23, -11.) * exit
-			bank -= exit * .771
-			pitch -= exit * .497
+		_leave(d)
+	elif d.stage == d.Stage.CAST and d.actor == d.FOE:
+		var target := atan2(player.x - home.x, player.z - home.z)
+		if d.kind == d.Action.DIVE:
+			_dive(player, target)
+		elif d.kind == d.Action.TIDE:
+			_tide()
 		else:
-			position += Vector3(8. * exit, 1.9 * exit - 14. * exit * exit, -6.7 * exit)
-			bank += exit * 2.17
-			pitch += exit * 1.21
-	rotation = Vector3(pitch, direction, bank)
+			_lance(target)
+
+
+func _loss(d: CloudBattle03, id: int) -> float:
+	var tick: int = d.salvage.taken[id]
+	return smoothstep(4, 26, CloudStunt03.frame(d) - tick) if tick >= 0 else 0.
+
+
+func _dive(player: Vector3, aim: float) -> void:
+	var attitude := Vector3(.471, aim, .087)
+	var strike: Vector3 = player - Basis.from_euler(attitude).z * 3.314
+	position += Vector3(.726, 1.623, -1.97) * charge
+	rotation += Vector3(-.413, -.111, -.335) * charge
+	position = position.lerp(strike, thrust)
+	rotation = rotation.lerp(attitude, thrust)
+
+
+func _tide() -> void:
+	position += Vector3(.443, .79, -.261) * charge + Vector3(-.614, -.15, 1.294) * thrust
+	rotation += Vector3(.302, .163, -.017) * charge
+	rotation = rotation.lerp(Vector3(.19, -.316, -.035), thrust)
+
+
+func _lance(aim: float) -> void:
+	var side: float = -1. if aim < -.6 else 1.
+	position += Vector3(-1.371 * side, .617, -1.687) * charge
+	position += Vector3(-.58, .26, 2.284) * thrust
+	rotation += Vector3(-.254, -.324 * side, .452 * side) * charge
+	rotation = rotation.lerp(Vector3(.211, aim, -.181 * side), thrust)
+
+
+func _leave(d: CloudBattle03) -> void:
+	var depart: float = smoothstep(14, 142, d.age)
+	if d.healed or d.finisher == &"loss":
+		var dip: float = sin(PI * smoothstep(0, 77, d.age))
+		position += Vector3(-.931, -.565, 1.126) * dip
+		position += Vector3(.881, 4.294, -12.724) * depart
+		rotation += Vector3(.148, .013, .21) * dip
+		rotation += Vector3(-.129, .735, -.347) * depart
+	else:
+		var fall: float = minf(1., d.age / 114.)
+		position += Vector3(5.43 * fall, 3.98 * fall - 18. * fall * fall, -5.7 * fall)
+		rotation += Vector3(.926, -.483, 2.39) * fall
 
 
 func _clear_deck() -> void:
@@ -113,28 +160,16 @@ func _clear_deck() -> void:
 	position.y += lift
 
 
-func _disassemble(age: int) -> void:
-	for i: int in wing.size():
-		var part: MeshInstance3D = wing[i]
-		var time: float = maxf(0., age - (32. - 1.4 * i)) * SimClock.TICK_DT
-		var direction := Vector3(
-			-.74 if i % 2 == 0 else .74, .49 * sin(i * 1.13), .44 * cos(i * 2.98)
-		)
-		part.position += direction * (3.52 * time)
-		part.position -= basis.inverse() * Vector3.UP * (4.91 * time * time)
-		part.rotate_x(time * (5.2 + 2.6 * cos(i)))
-
-
 func _wing(index: int, side: float) -> void:
 	var joint := Vector3(side * 1.024, .192, .041)
 	for i: int in SPAN:
 		var u: float = (i + .5) / SPAN
 		var wave: float = cos(_angle - u * 3.86 - index * .16)
 		var rise: float = -.182 + sin(PI * u) * .497 + .262 * wave
-		rise += .328 * charge + .041 * thrust + .247 * _fold
+		rise += .258 * charge - .105 * thrust + .247 * _fold + .221 * hit * (u + .3)
 		var sweep: float = .08 + .42 * u + _fold
 		var axis := Basis(Vector3.UP, side * sweep) * Basis(Vector3.BACK, side * rise)
-		var pitch: float = .413 + .231 * u + .179 * sin(_angle - u * 3.1)
+		var pitch: float = .413 + .231 * u + .179 * sin(_angle - u * 3.1) - .32 * hit
 		var part: MeshInstance3D = wing[i * 2 + index]
 		var span: Vector3 = axis.x * .645 * side
 		part.transform = Transform3D(axis * Basis(Vector3.RIGHT, pitch), joint + .5 * span)

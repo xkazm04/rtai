@@ -14,6 +14,8 @@ alternate routes and known limits. The comparisons use automated play.
 
 The [subengine library](engines/README.md) explains the reusable parts,
 the attempt lifecycle and the decisions that the campaign still owns.
+Open `build/studio/index.html` for the two-hour follow-up, or see the
+[recording and replay workflow](engines/studio.md) to reproduce it.
 Use Language on the board or pause card to switch the dialogue overlay.
 The selection lasts for this board session. Automated takes use the uncensored lines.
 
@@ -23,13 +25,13 @@ The selection lasts for this board session. Automated takes use the uncensored l
 | --- | --- | --- |
 | 01 | Shift Change | Get through the gate. Trade a signed favour for access or prove the forgery. Check the seal, the scale and the tram. Two false statements cost the pass. Get all three logs and a willing witness to go public. |
 | 02 | Relay Run | Stay on the train. Tag 18 carriers and keep a lock on the relay as it comes home. Spend three cells to drop a tall gate or slide past it. Red takes two hits. Mint repairs Rivet. |
-| 03 | Cloudbreak | Defeat Daystar or complete three Links with each ally to free the manta. For a tougher fight, pick Flare with left or right before the first move. |
+| 03 | Cloudbreak | Defeat Daystar or complete three Links with each ally to free the manta. Ripping off a collector gives the acting party member a different benefit and ends the rescue. For a tougher fight, pick Flare with left or right before the first move. |
 | 04 | Last Exit | Chase the truck to within 25 m or recover 24 gold parcels before crossing the line. Try the ramps on the left and the sidings on the right. |
 | 05 | Missing Minutes | Inspect the clock, find the ticket and question Pip. Repair the recorder, identify the matching gate and correct the departure stamp. A wrong answer leaves a way back. The severed hand, ticket and notice board establish the porter's identity. |
-| 06 | Silent Manifest | Infiltrate three harbour decks and escape with both records. Break sight behind cargo, distract the guards, and choose the lift or the vent. |
-| 07 | Switchyard | Catch the departing plane. Swing over the presses or ride the trains to collect five freight seals. Spend three cells to jump again in midair. |
-| 09 | Rewire | Beat the dealer in a café duel. Watch the next attack to decide whether to defend or strike. For an alternate win, draft the Vault Key and reflect attacks to open three locks. |
-| 10 | Air Mail | Fly three districts of eight rings and clear the final gate before time runs out. Aim for the centre to build a streak or risk the gold route for extra speed. |
+| 06 | Silent Manifest | Infiltrate three harbour decks and escape with both records. Break sight behind cargo, distract the guards, and choose the lift or the vent. The final relay can divert the patrol or scrap one porter. |
+| 07 | Switchyard | Catch the departing plane. Swing over the presses or ride the trains to collect five freight seals. Spend three cells to jump again in midair. A hard drop produces a higher rebound. |
+| 09 | Rewire | Beat the dealer in a café duel. Watch the next attack to decide whether to defend or strike. For an alternate win, draft the Vault Key and reflect attacks to open three locks. An optional trade removes the oldest discard for three hull and grants one extra energy this hand. |
+| 10 | Air Mail | Fly three districts of eight rings and clear the final gate before time runs out. Aim for the centre to build a streak or risk the gold route for extra speed. A violet gate offers a passenger. Cash out at the next ring or risk a double fare on a roll. |
 
 The numbering follows the [concept catalogue](../../art_src/campaign_modes.manifest.json).
 ID 08, Dockstrike, remains a concept. The board only offers installed playable scenes.
@@ -43,10 +45,10 @@ ID 08, Dockstrike, remains a concept. The board only offers installed playable s
 | 03 | Point and click or use W/S or arrows and E or Enter. Confirm again when the timing rings meet, even on the enemy turn. | D-pad to select and A to confirm or time a move |
 | 04 | W or Up accelerates, S or Down brakes, A/D or arrows steer. Hold Space to drift, release to boost | Left stick, RT/A gas, LT/X brake, hold and release B for drift |
 | 05 | Left click to inspect. Arrows or WASD move the lens, Enter confirms. Page Up/Down cycle targets. Inspect collected evidence again or choose Hint | Left stick moves the lens, A confirms, bumpers cycle targets |
-| 06 | Click to move or operate, or use WASD and E. F throws a chime, right click aims it. Space dashes. Hold Tab to survey. | Left stick to move, A to operate, X for a chime, B to dash and hold RB to survey |
+| 06 | Click to move or operate, or use WASD and E. F throws a chime, right click aims it. Space dashes. Hold Dash through the relay to scrap a porter, release early to spare him. Hold Tab to survey. | Left stick to move, A to operate, X for a chime, B to dash and hold RB to survey |
 | 07 | Move with A/D or arrows. Jump with Space, E, W or Up. Hold left click or F to ride a crane until it throws you. | Left stick or D-pad to move, A or B to jump, RT or X to hold a crane |
-| 09 | Select with A/D, arrows or the mouse. Click or press E, Enter or Space to play, then time a second tap. Up shows the deck and the Red-eye option before the first play. Down selects End Turn. | D-pad to select, A to play or time a move, Up to inspect the deck, Down to select End Turn |
-| 10 | W climbs, S dives, A/D banks. Hold left click or E to boost. Space or right click assists braking and steering. Press F on mint to roll. | Left stick to steer, RT/A for boost, LT/B for braking assist, X to roll |
+| 09 | Select with A/D, arrows or the mouse. Click or press E, Enter or Space to play, then time a second tap. Up shows the deck and the Red-eye option before the first play. Down selects End Turn, or toggles the optional trade at a draft. | D-pad to select, A to play or time a move, Up to inspect the deck, Down to end or toggle a trade |
+| 10 | W climbs, S dives, A/D banks. Arrows also steer. Hold left click or E to boost. Space or right click assists braking and steering. Press F on mint to roll. | Left stick or D-pad to steer, RT/A for boost, LT/B for braking assist, X to roll |
 
 ## Reproduce a run
 

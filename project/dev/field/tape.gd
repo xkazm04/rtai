@@ -8,6 +8,7 @@ var _taps: Dictionary = {}
 var _stills: Array[int] = []
 var _dir: String
 var _tail: int
+var _movie: bool
 var _saved: int
 var _last: int
 
@@ -36,7 +37,8 @@ func _read(packet: Dictionary) -> bool:
 			return false
 	for stamp: Variant in packet.get("frames", []):
 		_stills.append(str(stamp).to_int())
-	_tail = 74 if packet.get("film", false) else 1
+	_movie = packet.get("film", false)
+	_tail = 90 if _movie else 1
 	_dir = "res://../build/studio/alternate/%s/" % id
 	PlayerActions.shipped(true).install()
 	PlayerSettings.shared().apply()
@@ -62,8 +64,9 @@ func _physics_process(_dt: float) -> void:
 	var action: String = _taps.get(str(_run.ticks + 1), "")
 	if not action.is_empty():
 		_tap(action)
-	@warning_ignore("return_value_discarded")
-	_run.advance(false)
+	var final: StringName = _run.advance(false)
+	if _movie and not final.is_empty():
+		_run.release_movie_audio()
 
 
 func _tap(key: String) -> void:

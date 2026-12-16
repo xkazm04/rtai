@@ -110,3 +110,18 @@ func _finish(result: StringName, details: Dictionary) -> StringName:
 	}
 	settled.emit(receipt())
 	return result
+
+
+## Movie Maker needs a tail with the picture still mounted and the mixer empty.
+## The mission has stopped advancing before we release its streaming players.
+func release_movie_audio() -> void:
+	if outcome.is_empty() or not is_instance_valid(game):
+		return
+	for child: Node in game.find_children("*", "", true, false):
+		if (
+			child is AudioService
+			or child is AudioStreamPlayer
+			or child is AudioStreamPlayer3D
+			or child is AudioStreamPlayer2D
+		):
+			child.queue_free()

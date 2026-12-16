@@ -1,6 +1,6 @@
 class_name CloudCommands03
 extends RefCounted
-## The three rows double as mouse targets. A second press within the timing
+## The four rows double as mouse targets. A second press within the timing
 ## window improves a move. Passing the window still completes the command.
 var _canvas: CanvasItem
 var _pen: CloudInk03
@@ -12,14 +12,14 @@ func _init(canvas: CanvasItem, pen: CloudInk03) -> void:
 
 
 func _bounds(i: int, selected: bool) -> Rect2:
-	var left: float = 43. if i == 1 else 18.
-	return Rect2(left, -207. + 65. * i, 235. if selected else 211., 61.)
+	var left: float = [18., 36., 36., 18.][i]
+	return Rect2(left, -234. + 55. * i, 234. if selected else 213., 51.)
 
 
 func hover(pointer: Vector2, selected: int) -> int:
-	for i: int in 3:
+	for i: int in 4:
 		var r: Rect2 = _bounds(i, selected == i)
-		var skew: float = .51 if i == 2 else -.51
+		var skew: float = .38 if i >= 2 else -.38
 		if pointer.y < r.position.y or pointer.y > r.end.y:
 			continue
 		var right: float = r.end.x - skew * (pointer.y - r.position.y)
@@ -38,27 +38,30 @@ func paint(d: CloudBattle03, pad: bool, mouse: bool) -> void:
 
 func _choices(d: CloudBattle03) -> void:
 	var p := _pen
-	p.slab(Rect2(-47, -209, 178, 201), p.NAVY, 0.)
-	for i: int in 3:
+	p.slab(Rect2(-47, -236, 178, 225), p.NAVY, 0.)
+	for i: int in 4:
 		var selected: bool = i == d.cursor
-		var locked: bool = i == d.Action.LINK and d.energy[d.actor] < d.NEED
+		var locked: bool = d.salvage.locked(d, i)
 		var r: Rect2 = _bounds(i, selected)
-		var slide: float = -.51 if i != 2 else .51
+		var slide: float = -.38 if i < 2 else .38
 		var edge: Color = p.MINT if selected else p.PAPER
 		var label: String = tr(&"CLOUD__HIT") if i == 0 else tr(&"CLOUD__COVER")
 		if i == d.Action.LINK:
 			label = tr(&"CLOUD__LINK")
+		elif i == d.Action.SCRAP:
+			label = tr(&"CLOUD__SCRAP")
+			edge = p.ROSE if d.salvage.armed else p.GOLD
 		if locked:
 			edge = p.ROSE if d.error else p.GREY
-		p.slab(Rect2(r.position - Vector2(18, 0), Vector2(44, 61)), p.HOT, slide)
+		p.slab(Rect2(r.position - Vector2(18, 0), Vector2(44, 51)), p.HOT, slide)
 		if selected:
 			p.slab(r.grow(6.), Color(edge, .29), slide)
 		var tone: Color = p.TEAL if selected and not locked else p.BLUE
 		p.plate(r, tone, edge, slide)
-		var at: Vector2 = r.position + Vector2(49, 31)
+		var at: Vector2 = r.position + Vector2(46, 26)
 		var ink: Color = p.GREY if locked else p.PAPER
 		p.symbol(i, at, ink)
-		p.text(label.to_upper(), at + Vector2(22, 8), 107, 22, ink)
+		p.text(label.to_upper(), at + Vector2(22, 7), 109, 20, ink)
 		if selected:
 			p.arrow(at + Vector2(144, 0), 11, p.PAPER)
 		if i == 1 and not selected:
@@ -75,13 +78,33 @@ func _guide(d: CloudBattle03, pad: bool, mouse: bool) -> void:
 	elif d.cursor == d.Action.LINK:
 		detail = tr(p.BAND[d.actor]) if d.energy[d.actor] >= d.NEED else tr(&"CLOUD__LOCKED")
 		move = tr(p.LINK[d.actor])
+	elif d.cursor == d.Action.SCRAP:
+		move = tr(d.salvage.TITLES[d.actor])
+		detail = _scrap_info(d)
 	detail = detail.format(CloudImpact03.preview(d.actor, d.cursor == d.Action.LINK, d.breach))
+	if d.cursor == d.Action.SCRAP and d.salvage.taken[d.actor] < 0:
+		p.slab(Rect2(302, -151, 333, 32), p.INK)
+		var message: String = tr(&"CLOUD__ARM" if d.salvage.armed else &"CLOUD__COST")
+		if d.salvage.ruined():
+			message = tr(&"CLOUD__PRICE")
+		p.text(message, Vector2(311, -129), 314, 16, p.ROSE if d.salvage.armed else p.GOLD)
 	p.slab(Rect2(285, -116, 340, 100), Color(p.INK, .87), .339)
 	p.slab(Rect2(301, -116, 321, 3), p.CYAN)
 	p.text(move.to_upper(), Vector2(301, -87), 319, 19, p.MINT)
 	p.text(detail, Vector2(290, -60), 319, 16)
 	var hint: StringName = &"CLOUD__PAD" if pad else &"CLOUD__KEYS"
 	p.text(tr(&"CLOUD__MOUSE" if mouse else hint), Vector2(287, -32), 311, 15, p.GOLD)
+
+
+func _scrap_info(d: CloudBattle03) -> String:
+	if d.salvage.taken[d.actor] >= 0:
+		return tr(&"CLOUD__MISSING")
+	if d.energy[d.actor] < d.NEED:
+		return tr(&"CLOUD__HINT_SCRAP")
+	var numbers: Dictionary[String,String] = {
+		"low": str(d.salvage.damage(d, false)), "high": str(d.salvage.damage(d, true))
+	}
+	return tr(d.salvage.TRAITS[d.actor]).format(numbers)
 
 
 func _timing(d: CloudBattle03, pad: bool, mouse: bool) -> void:

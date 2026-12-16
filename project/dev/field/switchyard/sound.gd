@@ -4,6 +4,7 @@ extends Node
 var _audio := AudioService.new(AudioTables.shipped(), 607)
 var _jumps: int
 var _heard: int
+var _step: int
 
 
 func _ready() -> void:
@@ -13,11 +14,20 @@ func _ready() -> void:
 
 
 func update(f: YardRunner) -> void:
+	var contact := floori((f.gait() + PI * .5) / PI)
+	if contact != _step:
+		_step = contact
+		if f.floor_id >= 0 and f.land < 5 and not f.motor.skid:
+			_note(&"footstep", f.tick)
 	if _jumps != f.jumps:
 		_jumps = f.jumps
 		_note(&"ghost_lash" if f.boosted else &"servo", f.tick)
 	if f.line.enabled and f.line.frames == 1:
 		_note(&"ghost_seize", f.tick)
+	if f.line.release == f.tick:
+		_note(&"ghost_lash", f.tick)
+	if f.motor.power == 25:
+		_note(&"hit_metal", f.tick)
 	if f.land == 10:
 		_note(&"hit_metal", f.tick)
 	if f.pogo == 30:

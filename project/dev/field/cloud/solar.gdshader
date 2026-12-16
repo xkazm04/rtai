@@ -5,6 +5,7 @@ uniform float flash;
 uniform float heat;
 uniform float calm;
 uniform float phase;
+instance uniform vec4 relay = vec4(0.);
 varying vec3 local;
 varying vec3 world;
 
@@ -32,12 +33,17 @@ void fragment() {
 	vec3 blue = mix(c,vec3(c.b*.41,c.g*.91,c.b*.96),heat*ceramic);
 	vec3 base = mix(blue,c*vec3(1.,.512,.47),heat*brass);
 	base = mix(base,vec3(.025,.013,.046),stroke);
+	float level = relay.w * (1.-.52*calm);
+	float band = step(.0,local.z + 1.63*(level-.68));
+	base = mix(base,vec3(.014,.091,.26)+relay.rgb*.39,level*(.35+.65*band)*ceramic);
+	gold = mix(gold,relay.rgb,smoothstep(.03,1.,level));
 	ALBEDO = base;
 	EMISSION = sea*base+vec3(.005,.007,.018);
 	EMISSION += rim*vec3(.096,.153,.283)*(.29+.71*up);
 	EMISSION += gold*brass*(key*.54+shine*.193+charge*.76+heat*.184);
 	EMISSION += ceramic*vec3(.21,.341,.681)*shine*key;
 	EMISSION += ceramic*(heat*.16+charge*.33)*gold*strips;
+	EMISSION += relay.rgb * level * (.094*ceramic+brass*.39+strips*ceramic*.27);
 	EMISSION += lamp*gold*(4.67 + 2.8*charge) + flash*vec3(.77,.582,.283);
 }
 

@@ -4,13 +4,13 @@ extends RefCounted
 ## Only these fixed ticks can change combat. Menus stop the initiative clock.
 
 enum Stage { CHOOSE, CAST, END }
-enum Action { STRIKE, LINK, COVER, DIVE, TIDE, LANCE }
+enum Action { STRIKE, LINK, COVER, SCRAP, DIVE, TIDE, LANCE }
 const FOE: int = 3
 const MAX_HP: Array[int] = [162, 128, 182, 1750]
 const NEED: int = 60
-const CONTACT: Array[int] = [50, 64, 42, 63, 76, 57]
-const LENGTH: Array[int] = [92, 113, 71, 114, 132, 108]
-const COST: Array[int] = [0, 17, -16]
+const CONTACT: Array[int] = [39, 52, 34, 56, 52, 63, 45]
+const LENGTH: Array[int] = [81, 101, 63, 118, 103, 119, 96]
+const COST: Array[int] = [0, 17, -16, 23]
 
 var stage: Stage = Stage.CHOOSE
 var kind: int = Action.STRIKE
@@ -21,6 +21,7 @@ var energy: Array[int] = [60, 28, 16]
 var tuned: Array[int] = [0, 0, 0]
 var change: Array[int] = [0, 0, 0, 0]
 var watch := CloudWatch03.new()
+var salvage := CloudSalvage03.new()
 var flight := CloudFlight03.new()
 var tick: int
 var age: int
@@ -70,8 +71,7 @@ func _offer() -> void:
 
 
 func _forecast() -> void:
-	var delay: bool = actor == 0 and cursor == Action.LINK and energy[0] >= NEED
-	watch.forecast(hp, COST[cursor], angry, CloudImpact03.PUSH if delay else 0)
+	watch.forecast(hp, COST[cursor], angry, salvage.delay(self))
 
 
 func advance(option: int, tap: bool, switch_route: bool = false) -> void:
@@ -79,21 +79,20 @@ func advance(option: int, tap: bool, switch_route: bool = false) -> void:
 	age += 1
 	error = maxi(0, error - 1)
 	if stage == Stage.END:
-		if age >= 112:
+		if age >= 151:
 			outcome = finisher
 	elif stage == Stage.CHOOSE:
 		if switch_route and flight.toggle(self):
+			salvage.armed = false
 			_forecast()
 			return
-		if option >= 0 and cursor != option:
+		if option >= 0 and option < COST.size() and cursor != option:
+			salvage.armed = false
 			cursor = option
 			error = 0
 			_forecast()
-		if tap:
-			if cursor == Action.LINK and energy[actor] < NEED:
-				error = 35
-			else:
-				_start(cursor)
+		if tap and salvage.confirm(self):
+			_start(cursor)
 	else:
 		_cast(tap)
 
@@ -111,7 +110,7 @@ func _start(action: int) -> void:
 	change.fill(0)
 	victim = target()
 	watch.next_turn(hp, COST[cursor], angry)
-	if kind == Action.LINK:
+	if kind == Action.LINK or kind == Action.SCRAP:
 		energy[actor] -= NEED
 
 
@@ -126,9 +125,9 @@ func _cast(tap: bool) -> void:
 			_hit()
 		else:
 			_command()
-			angry = flight.active or hp[FOE] <= MAX_HP[FOE] * .53 or links >= 5
+			angry = flight.active or salvage.ruined() or hp[FOE] <= MAX_HP[FOE] * .53 or links >= 5
 		watch.forecast(hp, 0, angry)
-		healed = tuned.min() == 3
+		healed = not salvage.ruined() and tuned.min() == 3
 		if healed or hp[FOE] == 0:
 			finisher = &"win"
 		elif hp[0] + hp[1] + hp[2] == 0:
@@ -142,6 +141,10 @@ func _cast(tap: bool) -> void:
 
 
 func _command() -> void:
+	if kind == Action.SCRAP:
+		_damage(salvage.damage(self, perfect))
+		salvage.harvest(self)
+		return
 	if kind == Action.COVER:
 		guards += 1
 		cover = maxi(cover, 2 if perfect else 1)

@@ -1,8 +1,7 @@
 class_name YardMachinery
-extends YardPaint
+extends "drum.gd"
 
 var f: YardRunner
-var manual: bool
 var first: int
 var last: int
 var _t: float
@@ -29,7 +28,7 @@ func _draw() -> void:
 			_spring(pier.origin + Vector2(94., -60.), 60.)
 		if pier.link == YardPier.Link.SPRING:
 			if pier.drive == YardPier.Drive.DRUM:
-				_drum(pier)
+				drum(pier, f, _t)
 			else:
 				_spring(pier.pad(), 50.)
 		if pier.link == YardPier.Link.FORK:
@@ -59,7 +58,21 @@ func _hook(deck: YardPier) -> void:
 			draw_arc(p, r, a, a + .692, 7, Color(INK, .45), 4.)
 			draw_arc(p, r, a, a + .692, 7, JADE, 2.)
 	if attached:
-		lamp(p, 4., JADE)
+		var ready_throw := f.line.angle >= f.line.SNAP
+		var hot := LEMON if ready_throw else JADE
+		lamp(p, 4., hot)
+		if deck.id > 0:
+			_throw_meter(p, hot, ready_throw)
+
+
+func _throw_meter(p: Vector2, c: Color, ready_throw: bool) -> void:
+	var start := PI * .74
+	var amount := clampf(inverse_lerp(-.88, f.line.SNAP, f.line.angle), .01, 1.)
+	draw_arc(p, 29., PI * .26, start, 22, Color(INK, .64), 8.)
+	draw_arc(p, 29., start - amount * PI * .48, start, 22, c, 4.)
+	var end := p + Vector2.RIGHT.rotated(PI * .26) * 29.
+	var r := 8. if ready_throw else 4.
+	lamp(end, r, LEMON)
 
 
 func _spring(p: Vector2, h: float) -> void:
@@ -69,46 +82,6 @@ func _spring(p: Vector2, h: float) -> void:
 		scale_y -= exp(-t * .157) * cos(t * .404) * .57
 	var s := Vector2(h * 1.545, h * scale_y)
 	art(PLANT, BUMPER, p + Vector2.DOWN * (h - s.y * .5), s)
-
-
-func _drum(deck: YardPier) -> void:
-	var p := deck.origin + Vector2(deck.width - 145., -31.)
-	draw_set_transform(p)
-	art(PLANT, Rect2(168., 283., 300., 228.), Vector2(0., 18.), Vector2(64., 25.))
-	art(STEEL, DECK, Vector2(0, 1), Vector2(219., 28.))
-	var pulse: float = 1. - f.pogo / 30. if f.last_pad == deck.pad() else 1.
-	var axis := (_t - .5) * 2.7
-	for behind: bool in [true, false]:
-		for i: int in 3:
-			var phase := axis + i * TAU / 3.
-			var depth := cos(phase)
-			if (depth < 0.) != behind:
-				continue
-			var x := sin(phase) * 82.
-			var y := -38. + depth * 4.
-			var s := Vector2.ONE * (58. + depth * 4.)
-			var tint := Color("8da5da") if behind else Color.WHITE
-			if i == 0:
-				tint *= Color(1., 1.61, 2.1)
-			art(PLANT, CRATE, Vector2(x, y), s, tint)
-		var d := .77 + .23 * pulse
-		if behind:
-			art(
-				STEEL,
-				Rect2(440., 518., 133., 181.),
-				Vector2(0, -38),
-				Vector2(51., 61.),
-				Color("c2d4eb")
-			)
-			art(PLANT, Rect2(816., 694., 241., 120.), Vector2(0., -73. * d), Vector2(79., 30.))
-			rule(Vector2(-18., -84. * d), Vector2(12., -84. * d), Color(MILK, .84), 2.)
-		else:
-			for i: int in 4:
-				var u := fposmod(_t * 1.2 + i * .25, 1.)
-				var hand := Vector2(224. * u - 112., -16. + sin(PI * u) * 7.)
-				rule(hand - Vector2(24, 0), hand, Color(LEMON, .8), 2.8)
-				_arrow(hand, 0., LEMON)
-	draw_set_transform(Vector2.ZERO)
 
 
 func _arrow(p: Vector2, r: float, c: Color) -> void:
@@ -130,7 +103,7 @@ func _rescue(deck: YardPier) -> void:
 	art(STEEL, DECK, Vector2(0, 51), Vector2(190., 26.))
 	draw_set_transform(Vector2.ZERO)
 	var pad := deck.catcher(f)
-	if manual and not f.coins.sealed.has(deck.id):
+	if not f.coins.sealed.has(deck.id):
 		seal(pad + Vector2.UP * (38. + 4. * sin(_t * 5.)), 1.12, true)
 	_spring(pad, 40.)
 

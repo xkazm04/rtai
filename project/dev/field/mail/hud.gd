@@ -7,6 +7,7 @@ var flight: MailFlight
 var camera: Camera3D
 var coach_enabled: bool
 var g := MailGauges.new()
+var _dispatch := MailDispatch.new()
 var _coach := MailCoach.new()
 var _pad: bool
 var _tips: Dictionary[StringName,String] = {}
@@ -40,11 +41,12 @@ func _draw() -> void:
 	g.corner(f)
 	g.bank(f)
 	g.altimeter(f)
-	g.pitch(f)
+	g.pitch(f, camera.unproject_position(f.p + Vector3.UP * 2.15).y - 14.)
 	_limits(f)
 	_sight(f)
 	_hint(f)
 	_receipt(f)
+	_dispatch.draw(g, f)
 	var points := str(f.score) + "  " + tr(&"MAIL__PTS")
 	g.text(points, Vector2(82., 130.), 18, g.WHITE)
 
@@ -57,12 +59,14 @@ func _sight(f: MailFlight) -> void:
 	var lead := _release(f, dist)
 	var ghost := Vector3(f.p.x + lead.x, f.p.y + lead.y, target.z)
 	var amber := MailChart.near(f.index, ghost)
-	var fraction := MailChart.offset(f.index, ghost).length() / MailChart.radius(f.index, amber)
+	var fraction := MailChart.offset(f.index, ghost).length() / MailChart.aperture(f.index, ghost)
 	var point := camera.unproject_position(ghost).clamp(Vector2(62, 48), size - Vector2(95, 57))
-	var base := camera.unproject_position(MailChart.target(f.index, amber))
+	var base := camera.unproject_position(MailChart.choice(f.index, ghost))
 	var tone := g.WHITE
 	if fraction < 1.:
 		tone = g.OJ if amber else g.JADE
+		if MailChart.below(f.index, ghost):
+			tone = MailDispatch.LILAC
 	if fraction > 1. and dist < 32.:
 		tone = g.SALMON
 	var line := PackedVector2Array(

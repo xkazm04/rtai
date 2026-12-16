@@ -19,7 +19,7 @@ static func chest(id: int) -> ArrayMesh:
 static func _tag(m: CloudMetal03) -> void:
 	m.box(Vector3.ZERO, Vector3(.81, .623, .581), m.CREAM, .112)
 	m.box(Vector3(0, .24, -.047), Vector3(.824, .219, .546), m.INK, .059)
-	m.drum(Vector3(0, .338, 0), .166, .152, m.NIGHT)
+	CloudRivet03.collar(m)
 	m.box(Vector3(0, -.059, .279), Vector3(.518, .463, .161), m.NIGHT, .051)
 	m.box(Vector3(0, -.046, .34), Vector3(.411, .412, .092), m.IRON, .032)
 	m.box_light(Vector3(0, -.181, .383), Vector3(.246, .042, .021), m.CYAN)

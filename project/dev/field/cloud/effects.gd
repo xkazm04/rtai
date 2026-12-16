@@ -19,7 +19,7 @@ func update(
 	fx.begin(lens, d.tick)
 	_crew = party
 	_eye = enemy.prow.to_global(Vector3(0, 0, .53))
-	_contact = d.age - d.contact
+	_contact = CloudStunt03.beat(d)
 	_sun(enemy)
 	if d.stage == d.Stage.END:
 		CloudFinale03.play(fx, d, party, enemy)
@@ -27,10 +27,15 @@ func update(
 		if d.actor == d.FOE:
 			_manta(d, enemy)
 		else:
-			_ally(d)
+			if d.kind == d.Action.SCRAP:
+				CloudResonance03.cast(fx, d, _crew[d.actor], enemy)
+			else:
+				_ally(d)
+			if d.kind == d.Action.LINK:
+				CloudResonance03.relay(fx, d, _crew[d.actor], enemy)
 		if d.perfect and _contact >= 0.:
 			var p: Vector3 = _crew[d.victim].palm if d.actor == d.FOE else _crew[d.actor].palm
-			fx.burst(p, _contact / 22., fx.SUN, .831)
+			fx.burst(p, _contact / 22., fx.SUN, .531 if d.actor == 1 else .831)
 	_protect(d)
 	fx.finish()
 
@@ -80,7 +85,7 @@ func _manta(d: CloudBattle03, enemy: CloudManta03) -> void:
 	elif d.kind == d.Action.LANCE and d.flight.active:
 		fx.siphon(_eye, target, d)
 	elif d.kind == d.Action.LANCE:
-		fx.beam(_eye, target, .34 * intensity, tint)
+		fx.beam(_eye, _eye.lerp(target, smoothstep(-11, 0, t)), .34 * intensity, tint)
 		fx.burst(target, t / 33., tint, 1.97)
 	else:
 		_dive(enemy, target, tint)
@@ -95,7 +100,9 @@ func _impact(d: CloudBattle03, i: int) -> Vector3:
 
 func _wave(d: CloudBattle03, enemy: CloudManta03, color: Color, intensity: float) -> void:
 	for i: int in 3:
-		var id: int = [3, 8, 14][i]
+		var id: int = d.salvage.VANES[i]
+		if d.salvage.taken[i] >= 0:
+			id = enemy.collectors.SPARE[i]
 		var at: Vector3 = _impact(d, i)
 		var blade: MeshInstance3D = enemy.wing[id]
 		var tip: float = blade.mesh.get_aabb().end.z
@@ -104,7 +111,7 @@ func _wave(d: CloudBattle03, enemy: CloudManta03, color: Color, intensity: float
 		if ignite > 0.:
 			fx.star(source, .437 * ignite, color)
 			fx.ring(source, source.direction_to(at), 1. - .56 * ignite, .056 * ignite, color)
-		fx.beam(source, at, .184 * intensity, color)
+		fx.beam(source, source.lerp(at, smoothstep(-11, 0, _contact)), .184 * intensity, color)
 		fx.burst(at, _contact / 27., color, 1.31)
 		if intensity > 0.:
 			fx.ring(_crew[i].position + Vector3.UP * .13, Vector3.UP, 1., .049 * intensity, color)
@@ -118,7 +125,7 @@ func _dive(enemy: CloudManta03, target: Vector3, color: Color) -> void:
 				var p: Vector3 = enemy.wing[2 * j + 10 + i].global_position
 				var q: Vector3 = p + Vector3(.28, .92, -5.7) * span
 				fx.stroke(p, q, .076 * span, fx.SUN, 0.)
-		fx.stroke(_eye, target, .39 * span, color, .49)
+		fx.stroke(_eye, _eye.lerp(target, smoothstep(-5, 0, _contact)), .297 * span, color, .49)
 	fx.burst(target, _contact / 30., color, 1.66)
 
 
@@ -148,7 +155,7 @@ func _ally(d: CloudBattle03) -> void:
 			a += hero.global_basis.x * (j - .5) * .394
 			fx.stroke(a, a - back * power * 1.811 - Vector3.UP * .42, .116 * power, hue, 0.)
 	var w: float = smoothstep(-14, -1, _contact) * (1. - smoothstep(4, 17, _contact))
-	var tip: Vector3 = from.lerp(_eye, smoothstep(-18, -1, _contact))
+	var tip: Vector3 = from.lerp(_eye, smoothstep(-14, 0, _contact))
 	var big: bool = d.kind == d.Action.LINK
 	if big:
 		fx.beam(from, tip, .216 * w, hue)

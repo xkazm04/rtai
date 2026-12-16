@@ -1,6 +1,6 @@
 class_name CloudTrace03
 extends Node3D
-## Hold two precise poses from Tag's dash. No re-simulation or separate clock.
+## Hold two precise poses from Rivet's dash. No re-simulation or separate clock.
 
 const TICKS: Array[int] = [-19, -13]
 var _source: Array[MeshInstance3D] = []
@@ -8,13 +8,13 @@ var _prints: Array[Array] = []
 var _coats: Array[ShaderMaterial] = []
 
 
-func bind(tag: CloudFighter03) -> void:
-	_source.append_array([tag.head, tag.chest])
-	_source.append_array(tag.feet)
-	_source.append_array(tag.legs)
-	_source.append_array(tag.shins)
-	_source.append_array(tag.arms)
-	_source.append_array(tag.hands)
+func bind(rivet: CloudFighter03) -> void:
+	_source.append_array([rivet.head, rivet.chest])
+	_source.append_array(rivet.feet)
+	_source.append_array(rivet.legs)
+	_source.append_array(rivet.shins)
+	_source.append_array(rivet.arms)
+	_source.append_array(rivet.hands)
 	for j: int in TICKS.size():
 		var echo: Array[MeshInstance3D] = []
 		var coat := ShaderMaterial.new()

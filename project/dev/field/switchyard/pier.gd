@@ -62,7 +62,19 @@ func lower() -> Vector2:
 
 
 func pad() -> Vector2:
-	return Vector2(takeoff(), origin.y - 47.)
+	return Vector2(takeoff(), origin.y - (113. if drive == Drive.DRUM else 47.))
+
+
+## The rotating crates scoop the shoes up to the cap, then back down.
+## Past the cap a second landing can still use the ordinary deck.
+func surface(tick: int, x: float) -> float:
+	var y := place(tick).y
+	if drive != Drive.DRUM:
+		return y
+	var center := origin.x + width - 145.
+	var rise := smoothstep(-155., -36., x - center)
+	var fall := smoothstep(56., 136., x - center)
+	return y - 113. * rise * (1. - fall)
 
 
 func catcher(f: YardRunner) -> Vector2:

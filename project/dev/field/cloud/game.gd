@@ -10,6 +10,12 @@ var effects := CloudEffects03.new()
 var trace := CloudTrace03.new()
 var score := CloudScore03.new()
 var hud := CloudHud03.new()
+# A buffered event may become just_pressed one physics tick after delivery.
+# A genuine new event always wins. Only suppress a second poll of the same edge.
+var _previous_step: int
+var _previous_confirm: bool
+var _previous_click: bool
+var _previous_swap: bool
 var _step: int
 var _swap: bool
 var _prior: Camera3D
@@ -56,7 +62,14 @@ func _exit_tree() -> void:
 func _pose() -> void:
 	enemy.pose(battle)
 	for bot: CloudFighter03 in party:
-		bot.pose(battle, enemy.prow.global_position)
+		var aim: Vector3 = enemy.prow.global_position
+		if (
+			battle.actor == bot.id
+			and battle.kind == battle.Action.SCRAP
+			and battle.stage == battle.Stage.CAST
+		):
+			aim = enemy.collectors.outlet(bot.id)
+		bot.pose(battle, aim)
 	lens.pose(battle, party, enemy)
 	carrier.drift(battle.tick * SimClock.TICK_DT, party)
 	if not lens.calm:
@@ -94,22 +107,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _input_tick() -> void:
-	var click: bool = _click or Input.is_action_just_pressed(&"fire")
+	var click: bool = _click or (not _previous_click and Input.is_action_just_pressed(&"fire"))
+	var event_step: int = _step
 	var pick: int = hud.pick(_pointer)
 	var option: int = pick if _pointer.is_finite() or click else -1
-	if Input.is_action_just_pressed(&"move_up") or Input.is_action_just_pressed(&"ui_up"):
-		_step = -1
-	elif Input.is_action_just_pressed(&"move_down") or Input.is_action_just_pressed(&"ui_down"):
-		_step = 1
+	_poll_step()
 	if _step:
-		option = posmod(battle.cursor + _step, 3)
-	var tap: bool = _confirm or Input.is_action_just_pressed(&"ui_accept")
-	tap = tap or Input.is_action_just_pressed(&"interact")
-	var change: bool = _swap or (click and pick == CloudRouteCard03.SWITCH)
-	change = (
-		change
-		or Input.is_action_just_pressed(&"ui_left")
-		or Input.is_action_just_pressed(&"ui_right")
+		option = posmod(battle.cursor + _step, battle.COST.size())
+	var accept: bool = (
+		Input.is_action_just_pressed(&"ui_accept") or Input.is_action_just_pressed(&"interact")
+	)
+	var tap: bool = _confirm or (accept and not _previous_confirm)
+	var flip: bool = (
+		Input.is_action_just_pressed(&"ui_left") or Input.is_action_just_pressed(&"ui_right")
+	)
+	var change: bool = (
+		_swap or (flip and not _previous_swap) or (click and pick == CloudRouteCard03.SWITCH)
 	)
 	tap = tap or (click and (pick >= 0 or battle.stage == battle.Stage.CAST))
 	if _pointer.is_finite() or click:
@@ -120,11 +133,30 @@ func _input_tick() -> void:
 	battle.advance(option, tap, change)
 	if battle.flight.active != previous:
 		carrier.set_flare(battle.flight.active)
+	_previous_step = event_step
+	_previous_swap = _swap
+	_previous_click = _click
+	_previous_confirm = _confirm
 	_swap = false
 	_confirm = false
 	_click = false
 	_pointer = Vector2.INF
 	_step = 0
+
+
+func _poll_step() -> void:
+	if (
+		_step == 0
+		and _previous_step != -1
+		and (Input.is_action_just_pressed(&"move_up") or Input.is_action_just_pressed(&"ui_up"))
+	):
+		_step = -1
+	elif (
+		_step == 0
+		and _previous_step != 1
+		and (Input.is_action_just_pressed(&"move_down") or Input.is_action_just_pressed(&"ui_down"))
+	):
+		_step = 1
 
 
 func report() -> Dictionary:
@@ -139,6 +171,8 @@ func report() -> Dictionary:
 		"taps": battle.taps,
 		"retuned": battle.healed
 	}
+	if battle.salvage.ruined():
+		facts["salvage"] = battle.salvage.taken
 	if battle.flight.active:
 		facts["flare"] = true
 		facts["siphons"] = battle.flight.siphons

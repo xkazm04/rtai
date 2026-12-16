@@ -65,6 +65,12 @@ func _track() -> void:
 		if i == 0:
 			cable(Vector2(a, h + 52.), Vector2(b + 56., h + 52.), 55., 4.)
 	art(STEEL, BEAM, Vector2((left + w) * .5, h + 42.), Vector2(w - left, 98.))
+	for k: float in [.29, .702]:
+		var p := Vector2(lerpf(left, w, k), h + 6.)
+		rule(p - Vector2(34., 0.), p + Vector2(35., 0.), Color(JADE, .19), 11.)
+		rule(p - Vector2(33., 0.), p + Vector2(34., 0.), JADE, 5.)
+		rule(p - Vector2(28., 0.), p + Vector2(29., 0.), WHITE, 4.)
+		lamp(p, 2.9, JADE)
 
 
 func _trestle(w: float, h: float) -> void:
@@ -97,10 +103,38 @@ func _hoist(w: float) -> void:
 func _floor(w: float) -> void:
 	var h := clampf(w * .131, 44., 62.)
 	block(Rect2(19., 12., w - 38., h - 3.), 9., SIDE)
-	art(STEEL, DECK, Vector2(w * .5, h * .5 - 2.), Vector2(w + 14., h))
+	_deck(w, h)
+	if (pier.id + 1) % 5 == 0 and not pier.moving():
+		_number(w, h)
 	if pier.drive == YardPier.Drive.PRESS:
 		for i: int in 5:
 			bolt(Vector2(86. + 134. * i, h - 2.), 2.5)
+
+
+## Trim whole hazard bands from the center. The steel corners, chips,
+## recessed lamps and bevels keep their proportions even on narrow lifts.
+func _deck(w: float, h: float) -> void:
+	var period := 95.1
+	var omitted := clampi(roundi((DECK.size.x - (w + 14.) * 2.15) / period), 0, 11)
+	var span := .5 * (DECK.size.x - period * omitted)
+	var dst_width := (w + 14.) * .5
+	for s: float in [-1., 1.]:
+		var start := DECK.position if s < 0. else Vector2(DECK.end.x - span, DECK.position.y)
+		var src := Rect2(start, Vector2(span, DECK.size.y))
+		var center := Vector2(w * .5 + s * dst_width * .5, h * .5 - 2.)
+		art(STEEL, src, center, Vector2(dst_width + .4, h))
+
+
+func _number(w: float, h: float) -> void:
+	var p := Vector2(w * .5, h - 10.).round()
+	block(Rect2(p - Vector2(29, 13), Vector2(58, 26)), 6., NAVY)
+	block(Rect2(p - Vector2(22, 12), Vector2(44, 23)), 4., LEMON)
+	for s: float in [-1., 1.]:
+		bolt(p + Vector2(s * 24., 0.), 2.2)
+	var mark := "%02d" % (pier.id + 1)
+	draw_string(
+		ThemeDB.fallback_font, p + Vector2(-19., 6.), mark, HORIZONTAL_ALIGNMENT_CENTER, 38, 18, INK
+	)
 
 
 func _guard(start: float, end: float) -> void:

@@ -30,7 +30,15 @@ func update(f: MailFlight) -> void:
 	if f.hurt == 24:
 		_cue(&"hit_metal", f.tick)
 		_cue(&"impact_wreck_thud", f.tick)
-	if f.flash == 54:
+	if f.parcel.stamp == f.tick:
+		match f.parcel.event:
+			&"pick":
+				_cue(&"objective_ping", f.tick)
+			&"arrive":
+				_cue(&"cash_ding", f.tick)
+			&"spill":
+				_cue(&"impact_wreck_thud", f.tick)
+	elif f.flash == 54:
 		match f.grade:
 			&"center":
 				_cue(&"cash_ding", f.tick)
@@ -42,7 +50,7 @@ func update(f: MailFlight) -> void:
 		var gap := MailChart.target(_next).z - f.p.z
 		if gap > -f.speed * .96:
 			_next += 1
-			if MailChart.offset(f.index, f.p).length() > MailChart.radius(f.index):
+			if MailChart.offset(f.index, f.p).length() > MailChart.aperture(f.index, f.p):
 				_cue(&"ghost_press_tell", f.tick)
 	if not f.outcome.is_empty():
 		_cue(&"ui_confirm" if f.outcome == &"win" else &"ui_back", f.tick)

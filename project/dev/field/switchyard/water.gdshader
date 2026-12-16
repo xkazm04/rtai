@@ -25,12 +25,12 @@ void fragment(){
 	float x=p.x+shift;
 	float t=clock;
 	float horizon=p.y-36.;
-	float u=x*.37+sin(p.y*.117+t)*12.;
-	float sparkle=noise(vec2(u*.083+t,p.y*.78+t*3.));
-	vec3 dark=vec3(.023,.132,.426);
-	vec3 teal=vec3(.025,.653,.83);
+	float u=x*.58+sin(p.y*.117+t)*12.;
+	float sparkle=noise(vec2(u*.093+t,p.y*.542+t*1.7));
+	vec3 dark=vec3(.018,.165,.469);
+	vec3 teal=vec3(.019,.679,.888);
 	vec3 white=vec3(.951,.996,1.);
-	vec3 col=mix(vec3(.118,.541,.889),dark,smoothstep(0.,146.,horizon));
+	vec3 col=mix(vec3(.088,.545,.938),dark,smoothstep(0.,146.,horizon));
 	col=mix(col,white,smoothstep(.656,.891,sparkle)*.82);
 	float alpha=smoothstep(-1.5,2.,horizon);
 	for (int i=0;i<3;i++){
@@ -43,18 +43,22 @@ void fragment(){
 		float spray=h+side*7.+sparkle*1.8;
 		float nx=a*.012+sin(h*.18+t*.936)*.24;
 		float streak=noise(vec2(nx+t*.84,h*.123-t*1.83));
-		vec3 face=mix(dark,teal,clamp(streak*.6+.56-h*.014,0.,1.));
+		// Flat cobalt troughs and hard slivers of reflected sky follow each crest.
+		float shade=clamp(streak*.5+.51-h*.014,0.,1.);
+		vec3 face=mix(dark,teal,shade);
+		face=mix(face,vec3(.017,.373,.77),smoothstep(.42,.52,shade)*.21);
+		face=mix(face,vec3(.081,.886,.964),smoothstep(.69,.75,shade)*.44);
 		face=mix(face,white,smoothstep(.79,.951,streak)*.694);
 		float grain=noise(vec2(a*.29,h*.52));
 		float curl=1.-smoothstep(3.,16.+streak*9.,spray);
-		float edge=1.-smoothstep(0.,1.6,spray-2.-side*4.-streak*1.3);
-		face=mix(face,white,max(edge,curl*smoothstep(.392,.602,side+grain*.23)*.87));
-		float rough=smoothstep(.644,.778,side+grain*.21)*curl*.911;
+		float edge=1.-smoothstep(0.,1.4,spray-1.6-side*2.7-streak*1.2);
+		face=mix(face,white,max(edge,curl*smoothstep(.581,.741,side+grain*.27)*.94));
+		float rough=smoothstep(.744,.824,side+grain*.38)*curl*.891;
 		face=mix(face,white,rough);
-		face=mix(face,white,smoothstep(.742,.884,sparkle)*.92);
+		face=mix(face,white,smoothstep(.731,.826,sparkle)*.87);
 		float layer=smoothstep(.0,1.3,spray+grain*5.7);
 		if(front){
-			float speck=smoothstep(.65,.94,grain)*smoothstep(-18.,-4.,spray);
+			float speck=smoothstep(.65,.86,grain)*smoothstep(-17.,-3.,spray);
 			col=mix(white,face,layer);
 			alpha=max(layer,speck);
 		} else {

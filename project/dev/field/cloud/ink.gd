@@ -44,6 +44,8 @@ func pop(value: String, p: Vector2, px: int, color: Color = PAPER) -> void:
 
 
 func label(d: CloudBattle03) -> String:
+	if d.kind == d.Action.SCRAP:
+		return tr(d.salvage.TITLES[d.actor])
 	if d.kind == d.Action.LINK:
 		return tr(LINK[d.actor])
 	if d.kind == d.Action.COVER:
@@ -60,6 +62,9 @@ func attack_name(d: CloudBattle03, move: int) -> String:
 
 
 func avatar(id: int, p: Vector2, w: float, tint: Color = Color.WHITE) -> void:
+	if id == 0:
+		CloudRivet03.badge(_canvas, p, w, tint)
+		return
 	var size: Vector2 = ATLAS.get_size() * .5
 	var base := Vector2(size.x * (id % 2), size.y * floori(id * .5))
 	var crop := Rect2(base + size * .009, size * .969)
@@ -123,29 +128,47 @@ func symbol(i: int, p: Vector2, tone: Color) -> void:
 				_canvas.draw_arc(c, 9.3, spin - 2.347, spin + 2.347, 24, tone, 4.52, true)
 			_canvas.draw_line(p - q, p + q, tone, 4., true)
 		2:
-			var hull := PackedVector2Array(
+			_shield(p, tone)
+
+		3:
+			var shape := PackedVector2Array(
 				[
-					p + Vector2(-13, -11),
-					p + Vector2(0, -16),
-					p + Vector2(13, -11),
-					p + Vector2(11, 5),
-					p + Vector2(0, 16),
-					p + Vector2(-11, 5),
-					p + Vector2(-13, -11)
+					Vector2(-13, -10),
+					Vector2(-6, -13),
+					Vector2(-6, -1),
+					Vector2(7, -16),
+					Vector2(12, -10),
+					Vector2(4, 1),
+					Vector2(10, 9),
+					Vector2(6, 15),
+					Vector2(-4, 7),
+					Vector2(-11, 13),
+					Vector2(-14, 9),
+					Vector2(-9, 1)
 				]
 			)
-			_canvas.draw_polyline(hull, tone, 3.8, true)
-			_canvas.draw_colored_polygon(
-				PackedVector2Array(
-					[
-						p + Vector2(-8, -8),
-						p + Vector2(0, -11),
-						p + Vector2(0, 9),
-						p + Vector2(-7, 3)
-					]
-				),
-				tone
-			)
+			_canvas.draw_colored_polygon(Transform2D(0., p) * shape, tone)
+
+
+func _shield(p: Vector2, tone: Color) -> void:
+	var hull := PackedVector2Array(
+		[
+			p + Vector2(-13, -11),
+			p + Vector2(0, -16),
+			p + Vector2(13, -11),
+			p + Vector2(11, 5),
+			p + Vector2(0, 16),
+			p + Vector2(-11, 5),
+			p + Vector2(-13, -11)
+		]
+	)
+	_canvas.draw_polyline(hull, tone, 3.8, true)
+	_canvas.draw_colored_polygon(
+		PackedVector2Array(
+			[p + Vector2(-8, -8), p + Vector2(0, -11), p + Vector2(0, 9), p + Vector2(-7, 3)]
+		),
+		tone
+	)
 
 
 func _strike(p: Vector2, tone: Color) -> void:

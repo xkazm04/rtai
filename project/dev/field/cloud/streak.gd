@@ -101,7 +101,7 @@ func burst(p: Vector3, t: float, tone: Color, radius: float) -> void:
 
 
 func beam(a: Vector3, b: Vector3, w: float, hue: Color) -> void:
-	if w <= 0.:
+	if w <= 0. or a.distance_squared_to(b) < .00001:
 		return
 	var axis: Vector3 = a.direction_to(b)
 	stroke(a, b, w, Color(hue, .56), 1.24)
@@ -138,7 +138,7 @@ func cover(at: Vector3, aim: Vector3, u: float) -> void:
 
 
 func siphon(eye: Vector3, target: Vector3, d: CloudBattle03) -> void:
-	var age: float = d.age - d.contact
+	var age: float = CloudStunt03.beat(d)
 	var weight: float = smoothstep(-39, -17, age) * (1. - smoothstep(8, 24, age))
 	if weight <= 0.:
 		return

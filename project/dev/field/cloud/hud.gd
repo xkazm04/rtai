@@ -7,6 +7,7 @@ var state: CloudBattle03
 var mouse: bool
 var actor_points: Array[Vector2] = []
 var _pen: CloudInk03
+var _dispatch := CloudDispatch03.new()
 var _menu: CloudCommands03
 var _route := CloudRouteCard03.new()
 var _pad: bool
@@ -33,6 +34,7 @@ func pick(pointer: Vector2 = Vector2.INF) -> int:
 
 func update(lens: CloudLens03, party: Array[CloudFighter03], enemy: CloudManta03) -> void:
 	_pad = InputDevice.shared().pad
+	_dispatch.record(state)
 	actor_points.clear()
 	for bot: CloudFighter03 in party:
 		actor_points.append(lens.unproject_position(bot.head.global_position))
@@ -45,16 +47,18 @@ func update(lens: CloudLens03, party: Array[CloudFighter03], enemy: CloudManta03
 func _draw() -> void:
 	var d: CloudBattle03 = state
 	if d.stage == d.Stage.END:
-		_ending(d)
+		_dispatch.ending(d, _pen, size)
 		return
-	_order(d)
-	_status(d)
+	if d.finisher.is_empty():
+		_order(d)
+		_status(d)
 	for i: int in 3:
 		_pilot_card(d, i)
 	draw_set_transform(Vector2(0, size.y))
 	_menu.paint(d, _pad, mouse)
 	draw_set_transform(Vector2.ZERO)
 	_feedback(d)
+	_dispatch.radio(d, _pen)
 	_route.draw(d, _pen, size)
 
 
@@ -117,6 +121,10 @@ func _projection(d: CloudBattle03, x: float, tone: Color) -> void:
 	if link and (d.actor == 1 or d.energy[d.actor] < d.NEED):
 		return
 	var hit: int = CloudImpact03.amount(d.actor, link, false, d.breach)
+	if d.cursor == d.Action.SCRAP:
+		if d.salvage.locked(d, d.cursor):
+			return
+		hit = d.salvage.damage(d, false)
 	var hp: int = maxi(0, d.hp[3] - hit)
 	var length: float = 243. / d.MAX_HP[3]
 	var start: float = x + 27. + length * hp
@@ -141,7 +149,10 @@ func _pilot_card(d: CloudBattle03, i: int) -> void:
 	for j: int in 3:
 		var pip := Vector2(x + 129 + 18 * j, y - 1)
 		p.diamond(pip, 8, p.INK)
-		p.diamond(pip, 5, p.CYAN if j < d.tuned[i] else p.GREY)
+		if d.salvage.ruined():
+			p.diamond(pip, 4, p.ROSE if d.salvage.taken[i] >= 0 else p.INK)
+		else:
+			p.diamond(pip, 5, p.CYAN if j < d.tuned[i] else p.GREY)
 	var hp: float = float(d.hp[i]) / d.MAX_HP[i]
 	p.meter(Vector2(x + 29, y + 55), 157, 12, hp, p.MINT if hp > .31 else p.ROSE)
 	CloudWarning03.risk(d, p, i, Vector2(x + 29, y + 55))
@@ -156,9 +167,6 @@ func _feedback(d: CloudBattle03) -> void:
 		var point: Vector2 = actor_points[d.actor] - Vector2(0, 78. + 4. * sin(d.tick * .143))
 		p.diamond(point, 11, p.INK)
 		p.diamond(point, 8, p.CYAN)
-		if d.turns <= 3 or d.age > 128:
-			p.slab(Rect2(26, 79, 343, 34), Color(p.INK, .921))
-			p.text(tr(&"CLOUD__GOAL"), Vector2(39, 102), 311, 16, p.PAPER)
 		return
 	if d.actor == d.FOE and d.age < d.contact:
 		CloudWarning03.lock(d, p, actor_points)
@@ -168,25 +176,9 @@ func _feedback(d: CloudBattle03) -> void:
 			continue
 		var rise: float = d.age - d.contact
 		var point: Vector2 = actor_points[i] - Vector2(0, 68 + rise * 1.16)
+		if delta > 0 and d.actor == 1:
+			point.x += [-.0, -.96, -1.34][i] * 78.
+			point.y += 18. * float(i == 2)
 		point = point.clamp(Vector2(74, 135), size - Vector2(74, 202))
 		var ink: Color = p.MINT if delta > 0 else (p.GOLD if i == 3 else p.ROSE)
 		p.pop("%+d" % delta, point, 33 + roundi(11. * exp(-rise * .194)), ink)
-
-
-func _ending(d: CloudBattle03) -> void:
-	if d.age < 24:
-		return
-	var title: StringName = &"CLOUD__TUNED" if d.healed else &"CLOUD__WON"
-	if d.finisher == &"loss":
-		title = &"CLOUD__LOST"
-	var x := size.x * .5
-	var y := size.y * .807
-	var tint: Color = _pen.CYAN if d.healed else _pen.GOLD
-	if d.finisher == &"loss":
-		tint = _pen.ROSE
-	_pen.plate(Rect2(x - 236, y, 472, 72), _pen.NAVY, tint)
-	_pen.text(tr(title), Vector2(x - 208, y + 48), 416, 30)
-	var recap: StringName = &"CLOUD__HARD_RECAP" if d.flight.active else &"CLOUD__RECAP"
-	var line: String = tr(recap).format({"turns": d.turns, "boosts": d.on_time})
-	_pen.slab(Rect2(x - 184, y + 70, 331, 33), Color(_pen.INK, .93))
-	_pen.text(line, Vector2(x - 177, y + 93), 317, 17, tint)

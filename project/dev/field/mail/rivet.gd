@@ -1,55 +1,122 @@
 class_name MailRivet
 extends RefCounted
-## Pilot silhouette. The handle is part of the head. Gloves and sleeves follow the yoke.
+## Rounded two-shell head with a bolted spine, carrying loop, a service
+## block and a pair of warm inset lights. The local nose is negative Z.
+
+const STRIPE := Color("ea341b")
+const EYES := Color("fff7a4")
+const SEAMS := Color("57383a")
+const CREAM := Color("ffe6be")
+const STEPS := 24
 
 var m := MailMetal.new()
 
 
-func shoulders() -> ArrayMesh:
-	m.box(Vector3(0, .656, -.138), Vector3(.656, .561, .405), m.CARBON, .103)
-	m.box(Vector3(0, .662, .069), Vector3(.484, .434, .183), m.TIN, .067)
-	m.box(Vector3(0, .655, .15), Vector3(.353, .31, .033), m.SLATE, .012)
+func body() -> ArrayMesh:
+	m.box(Vector3.ZERO, Vector3(.621, .495, .443), m.TIRES, .096)
+	m.box(Vector3(0, 0, .137), Vector3(.622, .42, .242), CREAM, .075)
+	m.box(Vector3(0, -.013, .248), Vector3(.396, .305, .054), m.TIRES, .025)
 	for i: int in 3:
-		m.box(Vector3(0, .573 + i * .085, .172), Vector3(.267, .043, .015), m.CARBON, .008)
-	for s: float in [-1., 1.]:
-		var shoulder := Vector3(s * .395, .823, -.18)
-		var elbow := Vector3(s * .482, .703, -.163)
-		var glove := Vector3(s * .335, .714, -.532)
-		m.drum(shoulder, .14, .212, m.TIRES, m.AXLE)
-		m.tube(shoulder, elbow, .139, m.IVORY)
-		m.tube(elbow, glove, .091, m.TIRES)
-		m.tube(glove, glove.lerp(elbow, .64), .106, m.HONEY)
-		m.drum(glove, .111, .193, m.TIRES, m.FACE)
-		m.bolt(elbow + Vector3(0, .082, .113), .031)
-	_scarf()
+		m.box(Vector3(0, -.092 + i * .085, .279), Vector3(.302, .034, .023), m.TIN, .012)
+	for x: float in [-.227, .227]:
+		for y: float in [-.142, .142]:
+			m.bolt(Vector3(x, y, .253), .024)
+		# Shoulder sockets.
+		m.drum(Vector3(x * 1.41, .05, 0), .161, .126, m.SLATE, m.AXLE)
+		m.drum(Vector3(x * 1.61, .05, 0), .133, .118, m.TIRES, m.AXLE)
+	_collar()
 	return m.finish()
 
 
-func _scarf() -> void:
-	m.box(Vector3(0, .953, -.16), Vector3(.811, .231, .549), m.TIRES, .094)
-	m.box(Vector3(0, .967, -.149), Vector3(.785, .193, .541), m.CITRUS, .087)
-	for i: int in range(-1, 2):
-		var p := Vector3(i * .227, .96, .125)
-		m.box(p, Vector3(.106, .216, .017), m.CARBON, .014, Basis(Vector3.BACK, -.433))
-	m.drum(Vector3(0, 1.069, -.143), .203, .107, m.TIRES)
+func _collar() -> void:
+	m.drum(Vector3(0, .248, 0), .387, .239, m.CARBON)
+	m.drum(Vector3(0, .25, 0), .393, .205, STRIPE)
+	m.drum(Vector3(0, .374, 0), .229, .136, m.TIRES)
+	var back := Vector3(0, 0, .396)
+	for i: int in 11:
+		var rot := Basis(Vector3.UP, i * TAU / 11.)
+		var p := rot * back + Vector3.UP * .25
+		var right := rot.x * .107
+		var d := Vector3.UP * .096 + rot.x * .054
+		var a := p - right * .5 - d
+		var c := p + right * .5 + d
+		m.quad(a, a + right, c, c - right, m.CARBON)
 
 
 func head() -> ArrayMesh:
-	m.box(Vector3.ZERO, Vector3(.619, .413, .492), m.IVORY, .072)
-	m.box(Vector3(0, -.016, -.181), Vector3(.648, .217, .177), m.CARBON, .036)
-	m.box(Vector3(0, .076, .241), Vector3(.526, .145, .036), m.IVORY, .02)
-	m.box(Vector3(0, -.055, .248), Vector3(.272, .119, .033), m.TIRES, .016)
-	m.box(Vector3(0, -.061, .274), Vector3(.198, .057, .032), m.JADE, .012)
+	_shell()
+	m.box(Vector3(0, .273, -.018), Vector3(.219, .127, .218), m.TIRES, .033)
+	m.box(Vector3(0, .308, -.021), Vector3(.206, .103, .224), CREAM, .029)
+	m.bolt(Vector3(0, .302, .093), .019)
+	m.box(Vector3(0, -.019, -.268), Vector3(.583, .22, .141), SEAMS, .04)
+	m.box(Vector3(0, -.019, -.306), Vector3(.552, .19, .108), m.CARBON, .026)
 	for s: float in [-1., 1.]:
-		var ear := Vector3(s * .314, -.014, .042)
-		m.drum(ear, .168, .111, m.TIRES, m.AXLE)
-		m.drum(ear + Vector3.RIGHT * s * .067, .116, .066, m.SLATE, m.AXLE)
-		var post := Vector3(s * .179, .3, .004)
-		m.box(post, Vector3(.061, .337, .078), m.TIRES, .012)
-		m.box(post + Vector3.DOWN * .108, Vector3(.104, .09, .106), m.SLATE, .025)
-		m.drum(post + Vector3.UP * .154, .067, .117, m.TIRES, m.FACE)
-		m.bolt(post + Vector3(0, .154, .059), .026)
-		m.bolt(Vector3(s * .212, .057, .255), .026)
-	m.drum(Vector3(0, .454, 0), .044, .355, m.CARBON, m.AXLE)
-	m.drum(Vector3(0, .454, 0), .051, .275, m.HONEY, m.AXLE)
+		_ear(s)
+	_handle()
 	return m.finish()
+
+
+func eye() -> ArrayMesh:
+	m.box(Vector3.ZERO, Vector3(.158, .04, .026), EYES, .012)
+	return m.finish()
+
+
+func _shell() -> void:
+	# Two halves close along the wide dark meridian. A short lower taper
+	# keeps the jaw clear of the collar when the neck turns.
+	var profile := PackedVector2Array(
+		[
+			Vector2(.0, -.306),
+			Vector2(.153, -.303),
+			Vector2(.226, -.229),
+			Vector2(.298, -.077),
+			Vector2(.302, .094),
+			Vector2(.28, .183),
+			Vector2(.207, .254),
+			Vector2(.093, .285),
+			Vector2(.0, .285)
+		]
+	)
+	for j: int in range(1, profile.size()):
+		var low := profile[j - 1]
+		var high := profile[j]
+		for i: int in STEPS:
+			var a := i * TAU / STEPS
+			var b := (i + 1) * TAU / STEPS
+			var tint := CREAM if j > 1 else m.TIRES
+			m.quad(_on(low, a), _on(low, b), _on(high, b), _on(high, a), tint)
+		var lower := _on(low, 0.) + Vector3.BACK * .003
+		var upper := _on(high, 0.) + Vector3.BACK * .003
+		m.tube(lower, upper, .012, SEAMS)
+		if j in [2, 3, 4, 5, 6]:
+			m.bolt(upper, .022)
+
+
+func _on(level: Vector2, angle: float) -> Vector3:
+	return Vector3(sin(angle) * level.x, level.y, cos(angle) * level.x * .952)
+
+
+func _ear(s: float) -> void:
+	var ear := Vector3(.288 * s, .016, .026)
+	var axis := m.AXLE
+	m.drum(ear, .156, .118, m.TIRES, axis)
+	m.drum(ear + Vector3(s * .056, 0, 0), .124, .077, SEAMS, axis)
+	m.drum(ear + Vector3(s * .087, 0, 0), .107, .046, CREAM, axis)
+	m.drum(ear + Vector3(s * .111, 0, 0), .067, .023, m.TIN, axis)
+	m.bolt(ear + Vector3(s * .121, 0, 0), .033, axis)
+	for y: float in [-.117, .102]:
+		m.bolt(Vector3(s * .162, y, .247), .02)
+
+
+func _handle() -> void:
+	for s: float in [-1., 1.]:
+		var a := Vector3(s * .324, .082, .118)
+		var b := Vector3(s * .282, .354, .107)
+		var c := Vector3(s * .167, .476, .068)
+		m.tube(a, b, .029, m.TIRES)
+		m.tube(b, c, .029, m.TIRES)
+		m.drum(b, .032, .066, m.CARBON, m.FACE)
+		m.drum(c, .048, .101, m.TIRES, m.FACE)
+		m.bolt(c + Vector3.BACK * .058, .021)
+	m.drum(Vector3(0, .476, .068), .035, .334, m.CARBON, m.AXLE)
+	m.drum(Vector3(0, .476, .068), .043, .244, m.HONEY, m.AXLE)

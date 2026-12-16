@@ -112,10 +112,13 @@
     "flare": true
   },
   "steps": {
-    "190": "Confirm the first cut",
-    "274": "Rivet cuts the first collector",
-    "948": "Halo takes the charge",
-    "1159": "Torque breaks the last panel",
-    "4679": "Daystar falls"
+    "190": "Confirm the cost of the first cut",
+    "274": "Rivet tears loose the first collector",
+    "948": "Halo steals crew charge",
+    "1144": "Torque cracks the armour",
+    "1242": "Daystar retaliates",
+    "2179": "Two broken wings",
+    "4668": "Blackout over the sea",
+    "4775": "The crew watches the wreck fall"
   }
 }

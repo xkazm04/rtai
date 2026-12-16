@@ -10,9 +10,12 @@ const EXPRESS := Color("fff937")
 var m := MailMetal.new()
 
 
-func build(gold: bool) -> ArrayMesh:
+func build(gold: bool, hatch: bool = false) -> ArrayMesh:
 	var accent := m.CITRUS if gold else m.TIN
 	var glow := EXPRESS if gold else LIGHT
+	if hatch:
+		accent = MailHanger.PLUM
+		glow = MailHanger.LILAC
 	_face(Vector3(9.96, .41, 10.08), .67, m.TIRES)
 	_face(Vector3(10.08, .67, 10.24), .67, m.CARBON)
 	_face(Vector3(10.24, .67, 10.36), .689, accent)

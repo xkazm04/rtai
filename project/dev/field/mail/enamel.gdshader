@@ -28,6 +28,8 @@ void fragment() {
 	float mottled=1.-smoothstep(.63,1.52,length(fwidth(uv)));
 	float chipped=smoothstep(.835,.91,g)*aged*mottled*(.55+gloss);
 	float lamp=step(.93,tone.g);
+	float violet=step(.94,tone.b)*step(.82,tone.r)*step(tone.g,.76);
+	lamp+=violet;
 	float warm=smoothstep(.13,.41,tone.g-tone.b)*step(.81,tone.r);
 	vec3 base=mix(tone,vec3(.064,.037,.039),min(chipped,.73));
 	base*=1.-.56*(1.-smoothstep(.02,.13,incidence));

@@ -37,7 +37,6 @@ func _ready() -> void:
 		art.pier = pier
 		_deck.append(art)
 		_world.add_child(art)
-	_plant.manual = _manual
 	_world.add_child(_plant)
 	_world.add_child(_effects)
 	_world.add_child(_actor)
@@ -106,6 +105,9 @@ func report() -> Dictionary:
 		"presses": _f.presses,
 		"repairs": _f.coins.repaired,
 		"air_kicks": _f.spent,
+		"dives": _f.motor.drops,
+		"slams": _f.motor.slams,
+		"snaps": _f.line.snaps,
 		"meters": roundi(_f.p.x * .01)
 	}
 	if not _f.coins.sealed.is_empty():

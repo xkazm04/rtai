@@ -13,6 +13,7 @@ const COYOTE := 7
 const BOOTS := 17.
 const SEAS := 754.
 
+var motor := preload("motor.gd").new()
 var map := YardRunway.new()
 var line := YardLine.new()
 var coins := YardCells.new(map)
@@ -65,6 +66,7 @@ func advance(c: YardControl) -> void:
 		face = signf(c.dir)
 	var old := p
 	if c.hook and line.available(self):
+		motor.diving = false
 		line.attach(self)
 	if line.enabled:
 		line.advance(self, c)
@@ -88,6 +90,8 @@ func _clock() -> void:
 	thrust = maxi(0, thrust - 1)
 	pogo = maxi(0, pogo - 1)
 	land = maxi(0, land - 1)
+	motor.power = maxi(0, motor.power - 1)
+	motor.skid = maxi(0, motor.skid - 1)
 	coins.flash = maxi(0, coins.flash - 1)
 	if respawn > 0:
 		respawn -= 1
@@ -96,10 +100,7 @@ func _clock() -> void:
 
 
 func _stride(c: YardControl) -> void:
-	if floor_id >= 0:
-		var deck := map.at(floor_id)
-		p += deck.place(tick) - deck.place(tick - 1)
-		grace = COYOTE + 1
+	motor.update(self, c)
 	if buffer > 0:
 		if grace > 0:
 			_leap(false)
@@ -116,21 +117,17 @@ func _stride(c: YardControl) -> void:
 		sprint += absf(v.x) * STEP
 
 
+func gait() -> float:
+	return sprint * .039
+
+
 func next_speed(current: Vector2, direction: float, after: int) -> Vector2:
-	var accel := 40. if floor_id >= 0 else 21.
-	if signf(direction) == signf(current.x) and absf(current.x) > SPEED:
-		accel = 5.5
-	if is_zero_approx(direction) and floor_id >= 0:
-		accel = 54.
-	current.x = move_toward(current.x, SPEED * direction, accel)
-	if pogo - after > 8 and direction > .5:
-		current.x = maxf(current.x, 385.)
-	current.y = minf(current.y + GRAVITY * STEP, 1006.)
-	return current
+	return motor.project(self, current, direction, after)
 
 
 func _leap(extra: bool) -> void:
 	v.y = -JUMP
+	v = motor.launch(v, extra)
 	cut = not extra
 	grace = 0
 	buffer = 0
@@ -142,6 +139,8 @@ func _leap(extra: bool) -> void:
 		thrust = 24
 		coins.charge -= 3
 		v.y = -736.
+		if absf(v.x) > 200.:
+			v.x = signf(v.x) * maxf(absf(v.x), 412.)
 
 
 func wipe(press: bool) -> void:
@@ -165,6 +164,14 @@ func wipe(press: bool) -> void:
 func restore() -> void:
 	immunity = 72
 	floor_id = checkpoint
+	latest = checkpoint
+	pogo = 0
+	thrust = 0
+	land = 0
+	motor.diving = false
+	motor.power = 0
+	motor.skid = 0
+	motor.carry = Vector2.ZERO
 	var deck := map.at(checkpoint)
 	p = deck.place(tick) + Vector2.RIGHT * minf(92., deck.width * .3)
 	v = Vector2.ZERO
