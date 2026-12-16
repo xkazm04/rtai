@@ -29,6 +29,7 @@ var skirt: MeshInstance3D
 var umbrella: MeshInstance3D
 var shade: MeshInstance3D
 var _cheer: float
+var _spring: float
 var _load: float
 var _off: float
 var _ward: float
@@ -117,13 +118,21 @@ func _pose_special(d: CloudBattle03, t: float) -> void:
 		position += Vector3.UP * 1.254 - basis.y * 1.21
 		position += Vector3(.507, .319, 0.) * _link
 		position.y += .792 * sin(_link * PI) * float(t < 0.)
+	# Recoil compresses the suspension once the soles or tread meet the deck.
+	var lift: float = maxf(0., (.051 if id == 1 else 0.) - position.y)
+	if id == 2:
+		lift = maxf(lift, .562 * HEIGHT[id] - wheel.global_position.y)
+	position.y += lift
+	_spring = minf(lift / HEIGHT[id], .079 if id == 2 else .23)
 
 
 func _torso(aim: Vector3) -> void:
 	var breath: float = sin(_clock * 3.1)
 	var low: float = .17 if id == 2 else .41
 	var rise: float = WAIST[id] + .033 * breath - .136 * _load + .067 * _off
-	chest.position = Vector3(0, rise - _down * low, .065 * glow + .23 * _off * float(id == 1))
+	chest.position = Vector3(
+		0, rise - _down * low - _spring, .065 * glow + .23 * _off * float(id == 1)
+	)
 	chest.rotation.x = (
 		.067 + .037 * breath + .19 * _load + .121 * _off - .361 * _hurt + .486 * _down
 	)
