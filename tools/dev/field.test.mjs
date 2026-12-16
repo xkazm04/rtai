@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { jobs, live, valid } from './field.mjs';
+import { clipPlan } from './field_reel.mjs';
 import { cuts } from './field_cues.mjs';
 import { compare } from './field_tells.mjs';
 import { mission, peakSeries, publish } from './field_page.mjs';
@@ -145,4 +146,15 @@ test('field: optional examples stay separate from the pilot and freeze with the 
   const page = readFileSync(join(root, 'hour-03.html'), 'utf8');
   assert.ok(page.includes('history/03/tips/05/3.png'));
   assert.equal(readFileSync(join(root, 'history/03/tips/05/3.png'), 'utf8'), 'step 3');
+});
+
+test('field: the highlights use two original-speed clips per mission and stay in bounds', () => {
+  const sources = jobs.map(([id, , title, genre]) => ({ id, title, genre, ticks: 3600, source: id + '.mp4' }));
+  const plan = clipPlan(sources);
+  assert.equal(plan.frames, 60 * 60);
+  assert.equal(plan.inputs.filter(item => item === '-i').length, jobs.length * 2);
+  assert.match(plan.graph, /concat=n=18:v=1:a=1/);
+  assert.doesNotMatch(plan.graph, /Dockstrike/);
+  assert.throws(() => clipPlan([{ ...sources[0], ticks: 240 }]), /Review cuts/);
+  assert.throws(() => clipPlan([{ ...sources[0], id: '08' }]), /Review cuts/);
 });

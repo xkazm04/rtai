@@ -52,6 +52,12 @@ node tools/dev/field.mjs tour
 node tools/dev/field.mjs page
 ```
 
+After recording all nine films, run `node tools/dev/field_reel.mjs` with FFmpeg
+and ffprobe installed, then rebuild the page. The 60-second reel uses two
+200-frame excerpts at original speed per mission. Timings on its lower band
+describe the full routes. Update the [cut list](../../tools/dev/field_reel.mjs)
+after significant changes to a route. The page hides a reel older than its films.
+
 Open `build/field/index.html` in a browser. Use the arrow keys to step between
 captures or select Compare for the concept beside a rendered frame. In that
 view, choose **Slide to compare** and drag the divider to study either image

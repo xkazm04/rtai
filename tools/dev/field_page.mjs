@@ -122,6 +122,7 @@ function archive(dir, payload) {
     job.film = save(job.film);
     if (job.id === 'B') job.art = save(job.art);
   }
+  if (local.reel) local.reel = save(local.reel);
   return local;
 }
 
@@ -138,7 +139,10 @@ export function publish(dir, hour = '') {
   cmd('Play Side Missions', 'field.mjs play', dir);
   const label = String(phase).padStart(2, '0');
   const history = ['01', '02', '03'].filter(key => file(dir, 'hour-' + key + '.html'));
-  const meta = { label, built: new Date().toISOString(), data, history };
+  const clips = data.filter(d => d.id !== 'B' && d.film);
+  const reel = clips.length === jobs.length && clips.every(d => latest(dir, 'reel.mp4') > latest(dir, d.film))
+    ? 'reel.mp4' : '';
+  const meta = { label, built: new Date().toISOString(), data, history, reel };
   const drill = readFileSync(new URL('./field_drill.html', import.meta.url), 'utf8');
   const pairs = readFileSync(new URL('./field_compare.html', import.meta.url), 'utf8');
   const render = value => readFileSync(new URL('./field_view.html', import.meta.url), 'utf8')

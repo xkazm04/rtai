@@ -6,7 +6,7 @@
 body{margin:0}button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button{border:none;background:none;padding:0}
 button:focus-visible,a:focus-visible{outline:3px solid #ee9f00;outline-offset:3px}button:hover,a:hover{color:#2465ca}
 .wrap{width:min(1580px,94%);margin:auto}header{background:#092049;color:white;border-bottom:5px solid var(--gold)}
-header .wrap,.tools,.flex,.strip,.tabs,nav{display:flex;align-items:center;gap:14px}header .wrap{min-height:67px}header .stamp{margin-left:auto}
+header .wrap,.tools,.flex,.strip,.tabs,nav{display:flex;align-items:center;gap:14px}header .wrap{min-height:67px}header .stamp{margin-left:auto}header a.reel{padding:5px 10px;border-radius:4px;background:#ffbf26;color:#0b2142;white-space:nowrap}header a.reel:hover{background:#ffcf61}
 .logo{background:#155df5;font-weight:1000;font-style:italic;letter-spacing:-.08em;font-size:31px;padding:1px 18px 4px 11px;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
 .stamp,.eyebrow,.num,small,.count,.time,.chip,dt,.group{font:700 12px/1.45 Consolas,monospace;text-transform:uppercase;letter-spacing:.085em}
 .stamp{color:#aed2ff}.stamp b{color:#fff}.logo span{color:var(--gold)}header h1{font-size:21px;margin:0;font-weight:700;letter-spacing:-.03em}header a{color:white;font-weight:600}header a:hover{color:var(--gold)}
@@ -46,7 +46,7 @@ nav button[aria-pressed=true]{background:var(--ink);color:#fff}#list{display:gri
 @media(min-width:1900px){#stage{max-height:none}}
 @media(max-width:1100px){.frame{grid-template-columns:minmax(0,1fr) 304px}section{padding:17px}#list{grid-template-columns:repeat(3,1fr)}.tabs button{padding:6px 8px}#note{font-size:14px}.stamp{display:none}header h1{margin-right:auto}}
 @media(max-width:850px){.frame{grid-template-columns:1fr}#stage{max-height:55vh}.stats{grid-template-columns:repeat(4,1fr)}.stats div:nth-child(n+3){border-top:0}.stats div{padding:8px}#list{grid-template-columns:1fr 1fr}.group{display:none}header h1{font-size:18px}nav button{padding:5px 10px}.tabs{gap:2px;flex-wrap:wrap}.tools h2{font-size:16px}.logo{font-size:24px}}
-@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.stamp,.count{display:none}header a{font-size:12px}.tabs button{font-size:12px;padding:5px}header .wrap{gap:8px}.job .num,.job .chip{font-size:10px}.job strong{font-size:15px}nav button{padding:6px 8px}.job small{font-size:10px}.wrap{width:95%}}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.stamp,.count{display:none}header a{font-size:12px}header .wrap{flex-wrap:wrap;padding:6px 0}header a.reel{padding:4px 6px}.tabs button{font-size:12px;padding:5px}header .wrap{gap:8px}.job .num,.job .chip{font-size:10px}.job strong{font-size:15px}nav button{padding:6px 8px}.job small{font-size:10px}.wrap{width:95%}}
 #runs{margin-top:24px;overflow-x:auto;background:white;border-radius:10px;padding:8px 18px 15px}
 table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #dfe8ef;padding:10px 12px;font-variant-numeric:tabular-nums}th{font:700 12px/1.5 Consolas,monospace;text-transform:uppercase;color:#50657d}td:first-child,th:first-child{text-align:left;padding-left:0}td button{font-weight:700;color:#1255b3}#runs label{display:block;color:#304e6c;font-size:13px;margin:6px 0 11px}#runs .repeat{background:#f1f5fa;color:#405b73}#runs h3{margin:4px 0;font-size:17px}
 .bars{height:74px;background:#e8eff6;display:flex;align-items:end;position:relative;cursor:crosshair;margin-bottom:5px}
@@ -69,12 +69,17 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:ri
 </main>
 <!--PAIR-->
 <script>
-const {data,built,label,history:archives}=/*PAYLOAD*/;
+const {data,built,label,reel,history:archives}=/*PAYLOAD*/;
 const $=id=>document.getElementById(id);
 const make=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls||'';el.textContent=txt||'';return el};
 const action=(txt,fn,on=false,cls='')=>{const el=make('button',cls,txt);el.onclick=fn;el.setAttribute('aria-pressed',String(on));return el};
 const img=(url,name)=>{const el=make('img');el.src=url;el.alt=name;return el};
 const link=(text,url,cls)=>{let a=make('a',cls,text);a.href=url;return a};
+if(reel){
+ const a=link('▶  60s reel',reel,'reel');
+ a.title='Two gameplay clips from each of the nine side missions';
+ $('stamp').after(a);
+}
 const playable=data.filter(d=>d.id!=='B'&&d.ready).length;
 $('stamp').textContent='Hour '+label+'     /     '+new Date(built).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 $('count').textContent=playable+' / 9 playable   ·   08 excluded';
