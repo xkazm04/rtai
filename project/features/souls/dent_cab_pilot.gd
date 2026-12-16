@@ -6,10 +6,12 @@ extends Node2D
 const PPM: float = SimConst.PX_PER_M
 const GLOW: Color = Color(0.33, 1.0, 0.87)
 const INK: Color = Color(0.09, 0.08, 0.07)
+# Vertical half-span of the rim in each viewed pose. The two hands
+# overlap most in profile and fill the width of the wheel head on.
+const RIM_HEIGHT_M: PackedFloat32Array = [0.54, 0.44, 0.32, 0.34, 0.38]
 const FINISH: Shader = preload("res://features/souls/dent_cab_ink.gdshader")
 
 var _top: DentSpectralTop = DentSpectralTop.new()
-var _hover: GhostHover = GhostHover.new(GhostHoverRow.of(DentStage.GHOST))
 var _body: Sprite2D = Sprite2D.new()
 var _pending: String = ""
 var _rear: bool = false
@@ -17,6 +19,9 @@ var _bend: DentSteerMesh
 var _art: String = ""
 var _twist: float = 0.0
 var _rim: Vector2 = Vector2.ZERO
+var _painted: Vector4
+var _at_pitch: float = -1.0
+var _at_art: String = ""
 
 
 func _init() -> void:
@@ -24,7 +29,6 @@ func _init() -> void:
 	if art in ["p55", "p70"]:
 		_pending = GhostDrawn.path_of(art, "dent", "sp_act")
 		StreetStrips.prefetch(_pending)
-	_top.steer = DentStringSteer.new()
 	var overhead: ShaderMaterial = ShaderMaterial.new()
 	overhead.shader = FINISH
 	_top.material = overhead
@@ -65,6 +69,14 @@ func drive(car: VehicleBody, seat: float, wave: float) -> void:
 	position = Vector2(mount_m(car.art), -0.10) * PPM
 	if not vm.is_flat():
 		position.x -= absf(car.head.y) * PPM * (0.58 if car.head.y > 0 else 0.08)
+	# The mesh is local to the wheel. Held frames and reduced motion
+	# can move a cab without bending the same two hundred vertices again.
+	var pose: Vector4 = Vector4(car.head.x, car.head.y, seat, wave)
+	if pose == _painted and vm.pitch_deg == _at_pitch and vm.art == _at_art:
+		return
+	_painted = pose
+	_at_pitch = vm.pitch_deg
+	_at_art = vm.art
 	_twist = 0.47 * wave
 	_body.visible = vm.art in ["p55", "p70"] and not vm.is_flat()
 	_rear = _body.visible and RigHeadCard.frame_of(car.head.angle()).x == 4
@@ -100,26 +112,30 @@ func _pose(vm: ViewMode, heading: float, seat: float) -> void:
 	var lean: float = _twist * 0.18 + (1.0 - seat) * 0.15 * cos(heading)
 	var drop: Vector2 = Vector2.UP * (1.0 - seat) * PPM * 0.18
 	_body.transform = ground * Transform2D(turn + lean, drop).scaled_local(Vector2.ONE * k)
-	_rim = Vector2(0.24, 0.39 + absf(sin(heading)) * 0.15) * PPM
 	if _rear:
 		_body.position += Vector2.LEFT * 0.70 * PPM
-		_rim = Vector2(0.26, 0.38) * PPM
 		_bend.bend([], [])
 	else:
-		_steer((left - right) * 0.5, seat, heading)
+		_rim = Vector2(0.24, RIM_HEIGHT_M[row]) * PPM
+		_steer((left - right) * 0.5, seat, heading, lean)
 
 
 ## The pose turns around the middle of the palms. Mirroring exchanges the
 ## two hands. Limit the pull at the cuff in the near-profile views.
-func _steer(a: Vector2, seat: float, heading: float) -> void:
+func _steer(a: Vector2, seat: float, heading: float, lean: float) -> void:
 	if _body.flip_h:
 		a.y = -a.y
+	# In three-quarter views the near wrist rests ahead of the far one.
+	# Resolve that position before the torso leans, then turn both grips
+	# through the same angle as the steering wheel.
+	var rest: Vector2 = _body.transform.basis_xform(a.rotated(-lean)) / _rim
+	var turn: float = _twist + clampf(atan2(rest.x, -rest.y) * 0.55, -0.48, 0.48)
 	var grips: PackedVector2Array = [a, -a]
 	var shifts: PackedVector2Array = []
 	for i: int in 2:
 		var side: float = -1.0 if i == 0 else 1.0
-		var point: Vector2 = Vector2.from_angle(PI * 0.5 * side + _twist) * _rim
-		var reach: float = lerpf(0.13, 0.17, absf(sin(heading)))
+		var point: Vector2 = Vector2.from_angle(PI * 0.5 * side + turn) * _rim
+		var reach: float = lerpf(0.15, 0.18, absf(sin(heading)))
 		var world: Vector2 = point - _body.transform * grips[i]
 		var delta: Vector2 = _body.transform.affine_inverse().basis_xform(
 			world.limit_length(PPM * reach)
@@ -132,9 +148,8 @@ func _steer(a: Vector2, seat: float, heading: float) -> void:
 func _overhead(seat: float, wave: float) -> void:
 	_top.position = Vector2(-1.16 - 0.16 * (1.0 - seat), -wave * 0.04) * PPM
 	_top.scale = Vector2.ONE * 1.35
-	_top.steer.turn = 0.42 * wave
-	_top.pose(_hover, DentSpectralDrawn.Pose.STEER, -1, to_global(Vector2.RIGHT * PPM * 2.4), 1)
-	_rim = Vector2(0.26, 0.36) * PPM
+	_rim = Vector2(0.26, RIM_HEIGHT_M[4] if _rear else 0.36) * PPM
+	_top.hold_wheel(-_top.position / _top.scale / PPM, _rim / _top.scale / PPM, _twist)
 
 
 func _draw() -> void:

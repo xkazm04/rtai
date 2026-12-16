@@ -56,6 +56,22 @@ func sit(arms_only: bool) -> void:
 	_head.visible = not arms_only
 
 
+## In the cab the hands go to two opposite points on the rim.
+## All positions are in this rig's local metres, before its scale.
+func hold_wheel(centre: Vector2, rim: Vector2, turn: float) -> void:
+	_head.position = Vector2(0.21, 0.06 * turn) * PPM
+	_head.rotation = PI * 0.5 + 0.18 * turn
+	for i: int in 2:
+		var side: float = -1.0 if i == 0 else 1.0
+		var shoulder: Vector2 = Vector2(0.05, side * 0.36)
+		var hand: Vector2 = centre + Vector2.from_angle(PI * 0.5 * side + turn) * rim
+		var elbow: Vector2 = shoulder.lerp(hand, 0.46)
+		elbow.y += side * (0.15 + 0.09 * side * turn)
+		_hands[i] = hand
+		_limb(_upper[i], "upperarm", shoulder, elbow, side)
+		_limb(_fore[i], "forearm_fist", elbow, hand, side)
+
+
 func reset() -> void:
 	_drag = 0.0
 	_grip_ticks = 0
