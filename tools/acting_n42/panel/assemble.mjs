@@ -27,9 +27,12 @@ function encode(kind, deck, mode, source, options, frames, bytes) {
     '-map_metadata', '-1', '-an', '-vcodec', 'libx264', '-threads', '2',
     '-crf', '12', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path], bytes);
   const probe = run('ffprobe', ['-v', 'error', '-select_streams', 'v:0',
-    '-count_frames', '-show_entries', 'stream=nb_read_frames,avg_frame_rate',
+    '-count_frames', '-show_entries', 'stream=nb_read_frames,avg_frame_rate,pix_fmt,codec_name',
     '-of', 'json', path]);
   const [stream] = JSON.parse(probe).streams;
+  if (stream.codec_name !== 'h264' || stream.pix_fmt !== 'yuv420p') {
+    throw Error('Expected H.264 with 4:2:0 sampling: ' + path);
+  }
   const expectedRate = (mode === 'path' ? 10 : 60) + '/1';
   if (+stream.nb_read_frames !== frames || stream.avg_frame_rate !== expectedRate) {
     throw Error('Clip changed cadence or length: ' + path);
@@ -68,7 +71,8 @@ for (const deck of [0, 1]) {
     const start = deck * 180;
     const rect = [256, 200, 128 + i * 256, deck ? 92 : 108];
     encode(kind, deck, 'scene', { film: source + '.mp4', start, rect },
-      ['-ss', String(start / 60), '-i', source + '.mp4', '-vf', 'crop=' + rect.join(':'),
+      ['-ss', String(start / 60), '-i', source + '.mp4',
+        '-vf', 'crop=' + rect.join(':') + ',scale=out_range=tv,format=yuv420p',
         '-frames:v', '180'], 180);
   }
 }
