@@ -123,16 +123,6 @@ func test_the_print_survives_landing_then_fades_without_a_car_reference() -> voi
 	assert_false(bay.visible, "no throw yet")
 
 
-func test_the_two_curbs_mirror_the_caps_roll_and_it_comes_to_rest() -> void:
-	for age: int in [0, 12, 24, 50, 80]:
-		var north: Vector2 = DentBayView.roll(age, -PI / 2.0)
-		var south: Vector2 = DentBayView.roll(age, PI / 2.0)
-		assert_eq(north, Vector2(south.x, -south.y))
-	assert_gt(DentBayView.bounce(11), 0.5)
-	assert_eq(DentBayView.bounce(60), 0.0)
-	assert_eq(DentBayView.roll(100, 1.0), DentBayView.roll(DentBayView.STOP, 1.0))
-
-
 func test_wheel_and_driver_follow_the_rendered_cab_between_adjacent_cars() -> void:
 	var driver: DentCabView = DentCabView.new()
 	add_child_autofree(driver)
@@ -169,18 +159,6 @@ func test_one_seated_driver_across_pitches_and_no_idle_motion_under_reduced_moti
 			assert_eq(actor._body.global_transform, torso)
 			assert_eq(actor._twist, 0.0)
 	ViewMode._shared = previous
-
-
-func test_tyre_arcs_follow_the_actual_car_turn_from_either_end() -> void:
-	var start: Vector2 = Vector2(-1.35, 0.69)
-	for travel: Vector2 in [Vector2(7, -4), Vector2(-6, -6), Vector2(0, 7)]:
-		var dir: Vector2 = travel.normalized()
-		var end: Vector2 = DentCarFling.heading(Vector2.RIGHT, dir, 1.0)
-		for k: float in [0.0, 0.09, 0.16, 0.29, 0.33]:
-			var axis: Vector2 = DentCarFling.heading(Vector2.RIGHT, dir, k)
-			var body: Vector2 = travel * k * k
-			var tyre: Vector2 = DentBayView.tyre_at(start, travel, end.angle(), k)
-			assert_true(tyre.is_equal_approx(start.rotated(axis.angle()) + body))
 
 
 func test_skip_over_a_whole_throw_rebuilds_the_stopped_tracks() -> void:

@@ -5,12 +5,15 @@ extends Node2D
 ## The tyre rips and the cap are on the ground, below fighters and their reaction poses.
 
 const PPM: float = SimConst.PX_PER_M
-const INK: Color = Color(0.09, 0.08, 0.07)
+const INK: Color = DentTyrePrint.INK
 const CHROME: Color = Color(0.83, 0.76, 0.61)
 const HANG: int = 92
 const FADE: int = 48
 const BOUNCE: int = 44
 const STOP: int = 72
+const TYRES: Array[Vector2] = [
+	Vector2(-1.35, -0.69), Vector2(-1.35, 0.69), Vector2(1.35, -0.69), Vector2(1.35, 0.69)
+]
 
 var _start: int = -1
 var _age: int = 0
@@ -18,6 +21,7 @@ var _angle: float = 0.0
 var _calm: bool = false
 var _travel: Vector2
 var _swing: float
+var _settled: DentTyrePrint
 
 
 func _ready() -> void:
@@ -29,6 +33,8 @@ func _ready() -> void:
 func follow(fling: DentCarFling, tick: int, calm: bool) -> void:
 	var changed: bool = _start != fling.start_tick
 	_start = fling.start_tick
+	if changed:
+		_settled = null
 	var last: int = _age
 	var was_visible: bool = visible
 	_age = tick - fling.start_tick
@@ -39,7 +45,11 @@ func follow(fling: DentCarFling, tick: int, calm: bool) -> void:
 	rotation = fling.head0.angle()
 	var dir: Vector2 = fling.from.direction_to(fling.to)
 	_angle = fling.head0.angle_to(dir)
-	_travel = (fling.to - fling.from).rotated(-rotation)
+	var travel: Vector2 = (fling.to - fling.from).rotated(-rotation)
+	if _travel != travel:
+		changed = true
+		_settled = null
+	_travel = travel
 	_swing = fling.head0.angle_to(DentCarFling.heading(fling.head0, dir, 1.0))
 	var still: bool = _calm
 	_calm = calm or MotionPolicy.reduced()
@@ -64,8 +74,12 @@ static func roll(age: int, turn: float) -> Vector2:
 
 
 static func bounce(age: int) -> float:
-	var k: float = clampf(float(age) / BOUNCE, 0.0, 1.0)
-	return 1.28 * absf(sin(PI * (k + 2.0 * k * k))) * (1.0 - k)
+	# Equal downward acceleration. Each impact returns less energy.
+	if age <= 0 or age >= BOUNCE:
+		return 0.0
+	var from: int = 0 if age < 22 else (22 if age < 36 else 36)
+	var to: int = 22 if age < 22 else (36 if age < 36 else BOUNCE)
+	return 0.0067 * (age - from) * (to - age)
 
 
 ## Follow all four tyres through the first third of the actual k-squared
@@ -78,18 +92,27 @@ static func tyre_at(start: Vector2, travel: Vector2, turn: float, k: float) -> V
 func _draw() -> void:
 	var release: float = 1.0 if _calm else smoothstep(0.0, 6.0, float(_age))
 	var dust: float = 0.0 if _calm else 1.0 - smoothstep(7.0, 25.0, float(_age))
-	for axle: float in [-1.35, 1.35]:
-		for side: float in [-0.69, 0.69]:
-			var wheel: Vector2 = Vector2(axle, side)
-			_track(wheel, release)
-			if dust > 0.0:
-				_kick(wheel, dust)
+	_tracks(release).draw(self)
+	if dust > 0.0:
+		for wheel: Vector2 in TYRES:
+			_kick(wheel, dust)
 	if not _calm:
 		_hubcap()
 
 
-func _track(wheel: Vector2, release: float) -> void:
-	draw_set_transform(Vector2.ZERO)
+## Once the tyres leave the ground only the hubcap needs to move.
+func _tracks(release: float) -> DentTyrePrint:
+	if release >= 1.0 and _settled != null:
+		return _settled
+	var tracks: DentTyrePrint = DentTyrePrint.new()
+	for wheel: Vector2 in TYRES:
+		_track(wheel, release, tracks)
+	if release >= 1.0:
+		_settled = tracks
+	return tracks
+
+
+func _track(wheel: Vector2, release: float, tracks: DentTyrePrint) -> void:
 	var pull: Vector2 = tyre_at(wheel, _travel, _swing, 0.07) - wheel
 	var lead: Vector2 = pull.normalized() if pull.length() > 0.001 else Vector2.RIGHT
 	var path: PackedVector2Array = [(wheel - lead * 0.28) * PPM]
@@ -99,26 +122,10 @@ func _track(wheel: Vector2, release: float) -> void:
 		if path[-1].distance_squared_to(point * PPM) > 0.5:
 			@warning_ignore("return_value_discarded")
 			path.append(point * PPM)
-	draw_polyline(path, Color(INK, 0.80), PPM * 0.31, true)
+	tracks.paths.append(path)
 	var count: float = float(path.size() - 1)
 	for i: int in range(1, path.size()):
-		_scrape(path[i - 1], path[i], (i - 1.0) / count, i / count)
-
-
-## Roll one piece of the original stop scuff around the curve. A half
-## pixel overlap along the pull keeps the ink together on a tight turn.
-func _scrape(a: Vector2, b: Vector2, start: float, stop: float) -> void:
-	var along: Vector2 = a.direction_to(b)
-	var out: Vector2 = along.orthogonal() * PPM
-	var n: Vector2 = out * (0.25 - 0.08 * start)
-	var m: Vector2 = out * (0.25 - 0.08 * stop)
-	var from: Vector2 = a - along * 0.65
-	var to: Vector2 = b + along * 0.65
-	var pts: PackedVector2Array = [from - n, to - m, to + m, from + n]
-	var uv: PackedVector2Array = [
-		Vector2(start, 0.13), Vector2(stop, 0.13), Vector2(stop, 0.86), Vector2(start, 0.86)
-	]
-	draw_colored_polygon(pts, Color.WHITE, uv, DentDropMarks.SCUFF)
+		tracks.scrape(path[i - 1], path[i], (i - 1.0) / count, i / count)
 
 
 func _kick(wheel: Vector2, dust: float) -> void:
@@ -138,15 +145,20 @@ func _hubcap() -> void:
 	var up: Vector2 = Vector2.UP.rotated(-rotation)
 	draw_set_transform(at, -rotation, Vector2(1.0, 0.5))
 	draw_circle(Vector2.ZERO, r, Color(INK, 0.65 - lift * 0.4), true, -1.0, true)
-	var spin: float = (1.0 - k) * (1.0 - k) * 5.0 * TAU
-	var wobble: float = (1.0 - k) * sin(18.0 * PI * k * k + k * 5.0)
-	var squash: float = lerpf(0.52, 0.91, k) + wobble * 0.19
-	draw_set_transform(at + up * (0.11 + lift) * PPM, wobble, Vector2(squash, 1.0))
+	# Roll forward with the horizontal run. The old five full turns made
+	# five spokes travel backwards at street scale.
+	var spin: float = (at.x + 1.37 * PPM) / r
+	if cos(rotation) < -0.01:
+		spin = -spin
+	var wobble: float = 0.59 * (1.0 - k) * sin(18.0 * PI * k * k + k * 5.0)
+	var squash: float = lerpf(0.57, 0.91, k) + wobble * 0.28
+	var hub: float = 0.35 - 0.24 * smoothstep(0.67, 1.0, k)
+	draw_set_transform(at + up * (hub + lift) * PPM, wobble, Vector2(squash, 1.0))
 	draw_circle(Vector2.ZERO, r, INK, true, -1.0, true)
 	draw_circle(Vector2.ZERO, r * 0.82, CHROME, true, -1.0, true)
 	draw_circle(Vector2.ZERO, r * 0.55, INK, true, -1.0, true)
 	draw_circle(Vector2.ZERO, r * 0.24, CHROME, true, -1.0, true)
 	draw_arc(Vector2.ZERO, r * 0.69, spin, spin + 1.9, 8, Color.WHITE, 2.0, true)
 	for i: int in 5:
-		var spoke: Vector2 = Vector2.from_angle(spin + i * TAU / 5.0) * r * 0.56
-		draw_line(Vector2.ZERO, spoke, CHROME, 1.4, true)
+		var spoke: Vector2 = Vector2.from_angle(spin + i * TAU / 5.0) * r * 0.59
+		draw_line(Vector2.ZERO, spoke, CHROME, 1.65, true)
