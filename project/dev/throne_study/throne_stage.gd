@@ -11,6 +11,8 @@ const ELEVATION: Vector3 = Vector3(1, SimConst.PX_PER_M / Ink.PX_PER_M, 1)
 
 var _camera: Camera3D = Camera3D.new()
 var _body: MeshInstance3D = MeshInstance3D.new()
+var _boards: MeshInstance3D = MeshInstance3D.new()
+var _slides: Array[MeshInstance3D] = []
 var _wheels: Array[MeshInstance3D] = []
 var _tyres: ThroneTyres = ThroneTyres.new()
 var _parked: bool = false
@@ -30,6 +32,16 @@ func _ready() -> void:
 	_body.mesh = ThroneModel.coach()
 	_body.material_override = paintwork
 	add_child(_body)
+	_boards.mesh = ThroneModel.boards()
+	_boards.material_override = paintwork
+	add_child(_boards)
+	var slide: ArrayMesh = ThroneModel.slide()
+	for i: int in 2:
+		var step: MeshInstance3D = MeshInstance3D.new()
+		step.mesh = slide
+		step.material_override = paintwork
+		_slides.append(step)
+		add_child(step)
 	var wheel: ArrayMesh = ThroneModel.wheel()
 	for i: int in 4:
 		var rim: MeshInstance3D = MeshInstance3D.new()
@@ -64,6 +76,10 @@ func paint(ci: KingBodyView, at: Vector2, heading: float) -> void:
 	if riding or not _parked or camera != _camera.transform or shell != _body.basis:
 		_camera.transform = camera
 		_body.basis = shell
+		var marks: Array[Vector3] = []
+		if riding and ci._rigs != null:
+			marks = ci._rigs.rider_marks()
+		set_steps(heading, reach(at, heading, marks))
 		if riding:
 			_tyres.track(ci.fight.body.pos, heading, ci.fight.now())
 		else:
@@ -81,3 +97,29 @@ static func axle(i: int, heading: float, roll: float, steer: float = 0.0) -> Tra
 	var centre: Vector2 = KingCarSway.wheel(Vector2.ZERO, Vector2.from_angle(heading), i)
 	var turn: Basis = Basis(Vector3.UP, -heading - steer) * Basis(Vector3.BACK, roll)
 	return Transform3D(turn, Vector3(centre.x, RADIUS, centre.y)).scaled(ELEVATION)
+
+
+## The two boards move independently. Ignore the pair pushing behind the rear axle.
+## Read the visible rider positions so a crouch, loss of a rider or an interrupted
+## lean works without a second copy of the fight's state machine.
+static func reach(at: Vector2, heading: float, marks: Array[Vector3]) -> Vector2:
+	var pair: Vector2 = Vector2.ZERO
+	for mark: Vector3 in marks:
+		var local: Vector2 = (Vector2(mark.x, mark.y) - at).rotated(-heading) / Ink.PX_PER_M
+		if local.x < 0.0:
+			continue
+		var extra: float = absf(local.y) - absf(KingRigs.RIDERS[2].y)
+		var side: int = 0 if local.y > 0 else 1
+		pair[side] = clampf(extra - 0.015, 0.0, KingRiderTells.LEAN_OUT_M)
+	return pair
+
+
+func set_steps(heading: float, pair: Vector2) -> void:
+	_boards.basis = suspension(heading, Vector2.ZERO)
+	for i: int in 2:
+		_slides[i].visible = pair[i] > 0.0
+		if _slides[i].visible:
+			var frame: Basis = _boards.basis
+			if i == 1:
+				frame.z = -frame.z
+			_slides[i].transform = Transform3D(frame, frame.z * pair[i])

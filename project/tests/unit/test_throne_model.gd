@@ -40,8 +40,11 @@ func test_full_height_geometry_includes_both_boards_and_real_tyres() -> void:
 	var box: AABB = coach.get_aabb()
 	assert_almost_eq(box.end.y, KingCarStack.ROOF_M, 0.001)
 	assert_gt(box.size.x, KingBodyView.CAR_LEN_M, "proud bumpers")
-	assert_gt(box.end.z, absf(KingRigs.RIDERS[2].y))
-	assert_lt(box.position.z, -absf(KingRigs.RIDERS[3].y))
+	var steps: AABB = ThroneModel.boards().get_aabb()
+	assert_gt(steps.end.z, absf(KingRigs.RIDERS[2].y))
+	assert_lt(steps.position.z, -absf(KingRigs.RIDERS[3].y))
+	assert_gt(steps.position.y, 0.0)
+	assert_lt(steps.end.y, KingCarStack.TYRE_M.x * 0.5)
 	assert_almost_eq(wheel.get_aabb().size.y, KingCarStack.TYRE_M.x * 2.0, 0.001)
 	assert_eq(coach.get_surface_count(), 1)
 	assert_eq(wheel.get_surface_count(), 1)
@@ -60,3 +63,54 @@ func test_mesh_reuses_the_four_painted_panels() -> void:
 		var cut: Texture2D = load(KingCarWalls.DIR % [55, "car_" + id]) as Texture2D
 		assert_not_null(cut)
 		assert_true(is_same(material.get_shader_parameter(id), cut), id)
+
+
+func test_both_riders_stand_over_a_real_step_in_every_quarter_turn() -> void:
+	var mesh: ArrayMesh = ThroneModel.boards()
+	for id: String in ["tilt", "tilt70"]:
+		var view: ViewMode = ViewMode.of(id)
+		for index: int in 8:
+			var heading: float = index * TAU / 8.0
+			var nose: Vector2 = Vector2.from_angle(heading)
+			var frame: Basis = ThroneStage.suspension(heading, Vector2.ZERO)
+			for i: int in [2, 3]:
+				var seat: Vector2 = KingRigs.RIDERS[i]
+				var root: Vector2 = nose * seat.x + nose.orthogonal() * seat.y
+				for dx: float in [-0.24, 0.24]:
+					var sole: Vector2 = root + nose * dx
+					assert_true(_on_step(mesh, frame, view, sole * Ink.PX_PER_M), id)
+
+
+func _on_step(mesh: ArrayMesh, frame: Basis, view: ViewMode, sole: Vector2) -> bool:
+	var points: PackedVector3Array = mesh.get_faces()
+	for i: int in range(0, points.size(), 3):
+		if points[i].y < 0.15 or points[i].y != points[i + 1].y or points[i].y != points[i + 2].y:
+			continue
+		var a: Vector2 = _film(frame * points[i], view)
+		var b: Vector2 = _film(frame * points[i + 1], view)
+		var c: Vector2 = _film(frame * points[i + 2], view)
+		if Geometry2D.point_is_inside_triangle(sole, a, b, c):
+			return true
+	return false
+
+
+func test_slide_follows_only_the_visible_rider_on_its_side() -> void:
+	var origin: Vector2 = Vector2(719, -248)
+	for a: float in [0.0, 0.7, -1.5, 2.8]:
+		var marks: Array[Vector3] = []
+		for place: Vector2 in [Vector2(-2.8, -2.5), Vector2(0.7, 1.6), Vector2(0.7, -2.05)]:
+			var point: Vector2 = origin + place.rotated(a) * Ink.PX_PER_M
+			marks.append(Vector3(point.x, point.y, 0.0))
+		var slide: Vector2 = ThroneStage.reach(origin, a, marks)
+		assert_almost_eq(slide, Vector2(0.0, 0.435), Vector2.ONE * 0.001)
+		marks.remove_at(2)
+		assert_eq(ThroneStage.reach(origin, a, marks), Vector2.ZERO)
+
+
+func test_extended_step_keeps_a_footprint_under_the_outside_boot() -> void:
+	var mesh: ArrayMesh = ThroneModel.slide()
+	var box: AABB = mesh.get_aabb()
+	assert_lte(box.end.y, 0.16)
+	assert_gt(box.position.y, 0.0)
+	assert_lt(box.position.z + KingRiderTells.LEAN_OUT_M, 1.93, "still on the runner")
+	assert_gt(box.end.z + 0.41, 2.19, "door-side reach during the swat")

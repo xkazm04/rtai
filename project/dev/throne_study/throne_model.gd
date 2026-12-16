@@ -25,19 +25,54 @@ static func finish() -> ShaderMaterial:
 
 static func coach() -> ArrayMesh:
 	var m: ThronePanels = ThronePanels.new()
-	# Narrow keel below the sill. The running boards reach both painted riders' feet.
+	# The sill and the painted body follow the spring. The two footplates do not.
 	m.bar(Vector3(0, 0.58, 0), Vector3(L - 0.05, 0.37, W - 0.28), Ink.INK)
 	for sign_z: float in [-1.0, 1.0]:
-		var step: Vector3 = Vector3(0.0, 0.25, 1.34 * sign_z)
-		m.bar(step, Vector3(1.38, 0.09, 0.31), Ink.INK)
-		m.bar(step + Vector3.UP * 0.09, Vector3(1.34, 0.03, 0.28), GOLD)
-		m.bar(step + Vector3.UP * 0.13, Vector3(1.25, 0.02, 0.23), BLACK)
 		for foot: float in KingCarStack.WHEELS_K:
 			_guard(m, foot * L * 2.0, sign_z)
 	for end: float in [-1.0, 1.0]:
 		_bumper(m, end)
 	_panels(m)
 	return m.mesh()
+
+
+## Low footplates fixed to the frame, under the leaning coach. The brass rail is
+## continuous, the shorter black strip slides out under a rider hanging off his side.
+static func boards() -> ArrayMesh:
+	var m: ThronePanels = ThronePanels.new()
+	for side: float in [-1.0, 1.0]:
+		var seat: Vector3 = Vector3(0.15, 0.18, side * 1.55)
+		m.bar(Vector3(0.0, 0.18, side * 1.05), Vector3(1.20, 0.05, 0.32), Ink.INK)
+		_tread(m, seat, 1.35, 0.38, 0.12)
+		for x: float in [-0.90, -0.75, -0.60, -0.45]:
+			m.bar(seat + Vector3(x, 0.013, 0.0), Vector3(0.032, 0.012, 0.22), DARK)
+	return m.mesh()
+
+
+static func slide() -> ArrayMesh:
+	var m: ThronePanels = ThronePanels.new()
+	var mid: Vector3 = Vector3(KingRigs.RIDERS[2].x, 0.09, 1.405)
+	_tread(m, mid, 0.65, 0.485, 0.1)
+	for x: float in [-0.45, 0.45]:
+		m.bar(mid + Vector3(x, 0.013, 0.0), Vector3(0.028, 0.01, 0.4), DARK)
+	return m.mesh()
+
+
+static func _tread(m: ThronePanels, seat: Vector3, x: float, z: float, bevel: float) -> void:
+	var base: PackedVector3Array = ThronePanels.ring(seat - Vector3.UP * 0.05, x, z, bevel)
+	var edge: PackedVector3Array = ThronePanels.ring(seat - Vector3.UP * 0.02, x, z, bevel)
+	var trim: PackedVector3Array = ThronePanels.ring(seat, x - 0.02, z - 0.02, bevel)
+	var centre: PackedVector3Array = ThronePanels.ring(
+		seat + Vector3.UP * 0.015, x - 0.065, z - 0.065, bevel
+	)
+	m.band(base, edge, Ink.INK)
+	m.band(edge, trim, GOLD)
+	m.band(trim, centre, DARK)
+	m.lid(centre, KingCarStack.SIDE)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var stud: Vector3 = Vector3(sx * (x - 0.16), 0.023, sz * (z - 0.135))
+			m.bar(seat + stud, Vector3(0.045, 0.012, 0.045), GOLD)
 
 
 static func _panels(m: ThronePanels) -> void:
