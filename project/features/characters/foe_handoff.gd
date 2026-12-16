@@ -15,6 +15,13 @@ func begin() -> void:
 	_drawn.clear()
 
 
+## A reduced-rate rig can skip posing while its card is still drawn. Preserve
+## that card until it leaves the picture, yielding to any newly drawn rig.
+func retain(actor_id: int, step: FoeSupport) -> void:
+	if not _drawn.has(actor_id):
+		_drawn[actor_id] = step
+
+
 func follow(contact: StreetCopWalk.Contact, actor_id: int) -> void:
 	if contact.support == null:
 		var step: FoeSupport = _previous.get(actor_id)
@@ -24,4 +31,6 @@ func follow(contact: StreetCopWalk.Contact, actor_id: int) -> void:
 		else:
 			var book: FoeSupportProfile = FoeSupportProfile.cast(contact.path, contact.registered)
 			contact.support = FoeSupport.new(book)
+			if step != null:
+				contact.support.change_gait(step)
 	_drawn[actor_id] = contact.support

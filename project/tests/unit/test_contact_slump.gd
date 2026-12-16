@@ -29,6 +29,20 @@ func after_each() -> void:
 	_guard.restore(get_tree())
 
 
+func test_break_loads_immediately_and_releases_without_a_late_standing_frame() -> void:
+	for span: int in [1, 2, 5, 28]:
+		var strongest: float = 0.0
+		for left: int in range(span, 0, -1):
+			var weight: float = StanceSlump.bend(left, span)
+			assert_gt(weight, 0.0)
+			assert_eq(weight, StanceSlump.bend(span - left + 1, span))
+			strongest = maxf(strongest, weight)
+		assert_eq(strongest, 1.0)
+		assert_eq(StanceSlump.bend(0, span), 0.0)
+	assert_almost_eq(StanceSlump.bend(28, 28), 1.0 / 3.0, 0.0001)
+	assert_eq(StanceSlump.bend(26, 28), 1.0)
+
+
 func test_recovery_keeps_the_sole_when_the_head_turns_on_a_skipped_pose() -> void:
 	_head.rotation = -2.02
 	var foot: Vector4 = _contact.registered.marks[2 * 8 + 1]

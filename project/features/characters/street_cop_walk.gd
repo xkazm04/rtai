@@ -122,10 +122,10 @@ class RigContact:
 	var sprite: Sprite2D
 	var pinned: bool = false
 	var actor: int = -1
+	var history: FoeHandoff
 
 	func pin() -> void:
-		if pinned and sprite.is_inside_tree():
-			sprite.global_transform = placed
+		FoeFootprint.pin(self)
 
 	func release() -> void:
 		FoeFootprint.publish(sprite)

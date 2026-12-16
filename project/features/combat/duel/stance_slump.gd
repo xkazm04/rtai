@@ -43,10 +43,20 @@ func _process(_delta: float) -> void:
 			var sway: float = (
 				0.0 if MotionPolicy.reduced() else sin(arena.tick * 0.16 + h.id) * SWAY
 			)
-			hold(card, h.pos * SimConst.PX_PER_M, side * LEAN + sway)
+			var left: int = arena.duel.stance.down_left(h.id)
+			var row: StanceTable.Foe = StanceBreak.row_of(h)
+			var amount: float = bend(left, row.broken_ticks) if row != null else 1.0
+			hold(card, h.pos * SimConst.PX_PER_M, amount * (side * LEAN + sway))
 			continue
 		card.rotation = side * LEAN + sin(arena.tick * 0.16 + h.id) * SWAY
 		_leaning[card] = true
+
+
+## Show the break on its first tick. Load the leg for three ticks and bring
+## the shoulders back over it before the gait is released.
+static func bend(left: int, total: int) -> float:
+	var edge: int = mini(left, total - left + 1)
+	return clampf(float(edge) / clampf(ceilf(total * 0.5), 1.0, 3.0), 0.0, 1.0)
 
 
 ## A human card is a child of a turning head. Its lean lives in world space about the boot.

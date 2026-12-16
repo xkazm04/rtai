@@ -14,10 +14,19 @@ static func publish(card: Sprite2D, support: FoeSupport = null) -> void:
 		card.remove_meta(SOLE)
 
 
+static func pin(contact: StreetCopWalk.RigContact) -> void:
+	if not contact.pinned or not contact.sprite.is_inside_tree():
+		return
+	contact.sprite.global_transform = contact.placed
+	if contact.history != null and contact.support != null and contact.sprite.is_visible_in_tree():
+		contact.history.retain(contact.actor, contact.support)
+
+
 static func plant(rig: CutRig, card: Sprite2D) -> void:
 	if not card.has_meta(StreetCopWalk.CONTACT):
 		return
 	var contact: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
+	contact.history = rig.contact_steps
 	var active: bool = rig.contact_steps != null and contact.registered != null
 	if not active and contact.support != null:
 		publish(card)

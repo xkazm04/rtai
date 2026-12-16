@@ -17,11 +17,33 @@ var _pace: float
 var _lock: Vector2
 var _load: float
 var _shoulders: Vector2 = Vector2.INF
+var _former_shoe: Vector2 = Vector2.INF
+var _former_upper: Vector2 = Vector2.INF
 
 
 func _init(registration: FoeSupportProfile) -> void:
 	book = registration
 	_stance = FoeLanding.new(book)
+
+
+## A gait change starts a new clock, but the outgoing boot can still be grounded.
+## Copy only the two marks, never retain a chain of retired cards or support state.
+func change_gait(prior: FoeSupport) -> void:
+	if prior.book.running == book.running or not prior.book.grounded(prior.face.x, prior.row):
+		return
+	if not prior.last.is_finite() or prior.book.strip.get_base_dir() != book.strip.get_base_dir():
+		return
+	_former_shoe = prior.shoe
+	_former_upper = prior._shoulders
+
+
+func _bridge(at: Vector2) -> void:
+	var previous: Vector2 = _former_shoe - at
+	_former_shoe = Vector2.INF
+	if previous.length() > PPM or previous.distance_to(_stance.sole) <= FoeLanding.REPLANT:
+		return
+	_shoulders = _former_upper
+	_stance.turn(_stance.face, _stance.texel, _stance.along, previous)
 
 
 ## If the camera moved but the actor did not, the stored transform still applies.
@@ -51,6 +73,8 @@ func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Trans
 	if fresh or turn or reverse or curve or travel.is_zero_approx():
 		var lift: bool = fresh or (book.first == 1 and row == 0 and not turn)
 		_stance.turn(facing, texel, direction, Vector2.INF if lift else shoe - at)
+		if _former_shoe.is_finite():
+			_bridge(at)
 		_lock = at + _stance.sole
 	elif speed > 0.0:
 		if _stance.carry(direction, speed):
