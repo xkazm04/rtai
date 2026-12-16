@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+// Freeze a local comparison without ever changing the original field reports.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative, dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT, readJson } from '../lib/repo.mjs';
+import { jobs } from './field.mjs';
+import { mission } from './field_page.mjs';
+import { shots, order, firstPass } from './studio_notes.mjs';
+
+const build = join(ROOT, 'build');
+const root = join(build, 'studio');
+const board = join(build, 'field');
+const bosses = join(build, 'boss3d');
+const history = join(board, 'history', '03');
+const slash = file => file.replaceAll('\\', '/');
+const url = file => slash(relative(root, file));
+const get = file => existsSync(file) && readJson(file);
+const mtime = file => statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0;
+
+export function nearest(values, t) {
+  if (!values.length) throw Error('Review has no stills');
+  return values.reduce((a, b) => Math.abs(a - t) <= Math.abs(b - t) ? a : b);
+}
+
+function field(id, strict) {
+  const job = jobs.find(row => row[0] === id);
+  const result = mission(board, job, 3);
+  const { name, genre, controls, frames, info, time, stats, film } = result;
+  const note = shots[id];
+  const folder = join(board, id);
+  const before = join(history, id, note.compare[1] + '.png');
+  const ticks = frames.map(row => row.tick);
+  if (!ticks.length) throw Error('Missing stills for ' + id);
+  if (strict && (!stats || !film || !result.ready || !note.engine)) {
+    throw Error('Review, matching live run, film and notes required for ' + id);
+  }
+  const image = t => join(folder, t + '.png');
+  const selection = [...new Set(note.marks.map(t => nearest(ticks, t)))];
+  return { id, name, genre, controls, info, stats, time, slug: job[1],
+    before: existsSync(before) ? url(before) : null,
+    now: image(nearest(ticks, note.compare[0])),
+    concept: existsSync(join(board, result.art)) ? url(join(board, result.art)) : null,
+    film: film ? join(board, film) : null,
+    frames: selection.map(tick => ({ tick, file: image(tick) })),
+  };
+}
+
+function boss(id, strict) {
+  const report = join(bosses, 'review', 'runs.json');
+  const run = get(report)?.runs?.find(r => r.boss === id && r.art === 'express');
+  if (!run) throw Error('Capture the boss workshop in Express Blue');
+  const key = id + '-express';
+  const statsFile = join(bosses, 'pacing.json');
+  const live = get(statsFile)?.[key];
+  const ticks = get(join(bosses, 'intervals.json'))?.ticks?.[key];
+  const stats = live && ticks === run.finish ? live : null;
+  const film = join(bosses, key + '.mp4');
+  const before = join(history, 'boss3d', 'review', id, 'express', shots[id].marks[0] + '.png');
+  const image = mark => join(bosses, 'review', id, 'express', mark + '.png');
+  const frames = shots[id].marks.map(mark => ({
+    tick: run.frames[mark], file: image(mark), action: mark.replaceAll('_', ' '),
+  }));
+  if (strict && (!mtime(film) || frames.some(f => !Number.isInteger(f.tick) || !mtime(f.file)))) {
+    throw Error('Incomplete boss review for ' + id);
+  }
+  return { id, name: id === 'servo' ? 'Servo' : 'Kiln', genre: 'Boss workshop', slug: 'boss',
+    controls: 'Use Esc or Start for the workshop. Pick an attack to rehearse it. Switch on impact areas and timing hints separately.',
+    info: { health: run.hp, returns: run.returns }, stats, time: run.finish / 60,
+    before: existsSync(before) ? url(before) : null, now: frames[0].file, concept: null,
+    frames, film: existsSync(film) ? film : null };
+}
+
+export function embed(data) {
+  return JSON.stringify(data).replaceAll('<', '\\u003c');
+}
+
+function snapshot(row, phase) {
+  const dest = join(root, 'cuts', phase, row.id);
+  const save = path => {
+    if (!path) return null;
+    if (!existsSync(path)) throw Error('Missing ' + path);
+    if (phase === 'preview') return url(path);
+    const target = join(dest, path.split(/[\\/]/).at(-1));
+    mkdirSync(dirname(target), { recursive: true });
+    if (mtime(target) < mtime(path) || statSync(target).size !== statSync(path).size) {
+      copyFileSync(path, target);
+    }
+    return url(target);
+  };
+  const { title, body, engine, start } = shots[row.id];
+  const altDir = join(root, 'alternate', row.id);
+  const tests = get(join(altDir, 'index.json')) || [];
+  const alternate = tests.map(({ tick, file, action }) => {
+    if (!/^device-\d+\.png$/.test(file) || !Number.isInteger(tick)) throw Error('Bad controller still');
+    return { tick, action, file: save(join(altDir, file)) };
+  });
+  const clip = join(dest, 'select.mp4');
+  return { ...row, title, body, engine, start, alternate,
+    clip: existsSync(clip) && mtime(clip) >= mtime(row.film) ? url(clip) : null,
+    film: save(row.film), now: save(row.now),
+    frames: row.frames.map(f => ({ ...f, file: save(f.file) })) };
+}
+
+export function publish(phase) {
+  if (!['01', '02', 'preview'].includes(phase)) throw Error('Choose preview, 01 or 02');
+  const strict = phase !== 'preview';
+  const rows = [];
+  for (const id of phase === '01' ? firstPass : order) {
+    const row = ['servo', 'kiln'].includes(id) ? boss(id, strict) : field(id, strict);
+    rows.push(snapshot(row, phase));
+  }
+  const reel = 'cuts/' + phase + '/showreel.mp4';
+  const meta = { phase, rows, reel: existsSync(join(root, reel)) ? reel : null,
+    previous: existsSync(join(root, 'hour-01.html')),
+    baseline: existsSync(join(board, 'hour-03.html')) };
+  const source = readFileSync(new URL('./studio.html', import.meta.url), 'utf8');
+  const html = source.replace('/* STUDIO_DATA */', () => embed(meta));
+  mkdirSync(root, { recursive: true });
+  const slug = strict ? 'hour-' + phase : phase;
+  writeFileSync(join(root, slug + '.json'), JSON.stringify(meta, null, 2) + '\n');
+  writeFileSync(join(root, slug + '.html'), html);
+  if (strict) writeFileSync(join(root, 'index.html'), html);
+  return join(root, slug + '.html');
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  console.log(publish(process.argv[2] || 'preview'));
+}

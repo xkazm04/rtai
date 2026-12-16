@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTAI · After Hours</title>
+<style>
+:root{color-scheme:dark;--a:#ffbf3d;--f:#f1f5ff;--d:#91a5bf;--b:#1d3044;--ink:#07121e;--mint:#66ecd0;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--f);background:radial-gradient(ellipse at 30% 0%,#15314d70,transparent 58%),var(--ink)}
+button,a{font:inherit;color:inherit;text-decoration:none}
+button{border:0;background:none;cursor:pointer;padding:0;text-align:left}
+a:hover,button:hover{color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+[hidden]{display:none!important}
+img{display:block;width:100%}
+.shell{max-width:1690px;width:95%;margin:0 auto 60px}
+header,.brand,nav,.top,.playerbar,.switch,.links,.meter,.cap,.lab,.row,.foot,.count{display:flex;align-items:center}
+header{height:70px;border-bottom:1px solid var(--b);justify-content:space-between}
+.brand{font-size:17px;font-weight:650;letter-spacing:-.4px;gap:14px}
+.stamp{font-size:25px;font-weight:1000;font-style:italic;letter-spacing:-1.4px;color:var(--ink);background:var(--a);transform:skew(-9deg);padding:0 12px;border-radius:3px;line-height:1.35}
+nav{gap:20px;font-size:13px;font-weight:600;color:#b1bfce}
+.episode,.eyebrow,.cap,.lab,.metric small,.index,.type,.foot,.count{font:700 11px/1.3 Consolas,monospace;text-transform:uppercase;letter-spacing:1.25px}
+.episode{border-left:1px solid #3c5269;padding-left:17px;color:var(--mint)}
+#reel,.launch{background:var(--a);color:var(--ink);font-weight:750;border-radius:5px;padding:8px 14px;white-space:nowrap;display:inline-flex;gap:9px;align-items:center}
+#reel:hover,.launch:hover{background:#ffda8b;color:var(--ink)}
+#reel:before,.launch:before{content:"";border-block:5px solid transparent;border-left:8px solid currentColor}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,23vw,370px);gap:clamp(22px,2.4vw,47px);padding-top:23px}
+main,aside{min-width:0}
+.eyebrow{color:var(--a);letter-spacing:1.7px;margin-bottom:3px}
+h1{font-size:clamp(28px,2.25vw,43px);letter-spacing:-1.1px;line-height:1.15;margin:0;font-weight:800}
+.top{justify-content:space-between;margin:0 0 16px;gap:14px;min-height:54px}
+.switch{border:1px solid #2e4661;border-radius:6px;padding:3px;flex-shrink:0;gap:1px;background:#071421}
+.switch button{padding:7px 12px;font-size:13px;color:#acc0d9;font-weight:600;border-radius:4px;white-space:nowrap}
+.switch [aria-selected=true]{background:#244465;color:white}
+.switch button:hover{color:#fff;background:#1f354e}
+#stage{aspect-ratio:8/5;width:100%;position:relative;background:#02080e;overflow:hidden;border-radius:8px;isolation:isolate;box-shadow:0 12px 37px #01081745}
+#stage img,video{height:100%;width:100%;object-fit:contain;inset:0;position:absolute}
+#stage picture{position:absolute;inset:0}
+#stage img{background:#030b14}
+#show{position:absolute;inset:0;cursor:zoom-in}
+#flag{position:absolute;right:13px;top:13px;color:var(--a);background:#031221de;padding:5px 10px;border-radius:4px}
+#expand{position:absolute;right:11px;bottom:11px;background:#061221da;border-radius:4px;color:white;font:22px/1 system-ui;padding:7px 10px}
+#stage:fullscreen{border-radius:0}
+#stage:fullscreen img{object-fit:contain}
+#slider{position:absolute;inset:0;--x:50%}
+#base{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#rule{position:absolute;left:var(--x);width:2px;background:#fff;height:100%;box-shadow:0 0 8px #000}
+#rule:after{content:"‹  ›";position:absolute;top:49%;left:0;transform:translate(-50%,-50%);background:var(--a);color:#091422;font-size:20px;font-weight:900;padding:4px 11px;border-radius:28px;white-space:pre}
+#range{position:absolute;inset:0;width:100%;margin:0;height:100%;opacity:0;cursor:ew-resize}
+#slider:focus-within{outline:3px solid var(--a);outline-offset:-3px}
+.cap{position:absolute;left:12px;top:14px;background:#071421eb;padding:6px 12px;border-radius:4px}
+.cap.now{left:auto;right:12px;color:var(--mint)}
+.playerbar{justify-content:space-between;gap:13px;margin:12px 0}
+#frames{display:flex;gap:8px;flex:1;min-width:0}
+.shot{border-radius:4px;overflow:hidden;position:relative;max-width:104px;flex:1;opacity:.65}
+.shot img{aspect-ratio:8/5;object-fit:cover}
+.shot:hover,.shot.active{opacity:1}
+.shot.active{box-shadow:0 0 0 2px var(--a)}
+.shot span{position:absolute;right:0;bottom:0;background:#05101ad9;color:white;font:11px/1.5 Consolas,monospace;padding:0 4px;border-radius:4px 0 0}
+.count{gap:11px;color:#99aac0;flex-shrink:0;letter-spacing:.5px}
+.count button{color:#d6e5f7;font-size:22px;width:30px;text-align:center;border-radius:5px;background:#182a3e}
+.count button:hover{background:#375574}
+.meter{display:grid;grid-template-columns:repeat(5,1fr);margin:18px 0 12px;border-block:1px solid var(--b);padding:12px 0}
+.metric{padding-left:17px;border-left:1px solid var(--b);line-height:1.18}
+.metric:first-child{padding:0;border:none}
+.metric small{display:block;color:var(--d);font-size:10px;letter-spacing:.85px;margin-bottom:5px}
+.metric strong{font:700 clamp(16px,1.3vw,23px)/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.metric:nth-child(2) strong{color:var(--mint)}
+.lab{color:#c4d2e0;justify-content:space-between;height:28px;font-size:11px}
+.lab span{color:var(--d)}
+#menu{margin:6px 0 15px}
+.row{width:100%;padding:7px 8px;gap:11px;border-left:3px solid transparent;border-radius:5px;color:#dfeafa}
+.row.current{background:#1b334d;border-color:var(--a);color:white}
+.row:hover{background:#183149}
+.row img{width:25%;aspect-ratio:1.78;border-radius:4px;object-fit:cover}
+.row b{display:block;font-size:15px;line-height:1.25;letter-spacing:-.2px}
+.row small{display:block;color:var(--d);font-size:12px;margin-top:1px}
+.name{flex:1}
+.index{color:#8297b0;font-size:12px;letter-spacing:0}
+.current .index{color:var(--a)}
+aside section{padding:16px 3px 4px;border-top:1px solid var(--b)}
+h2{font-size:19px;letter-spacing:-.4px;line-height:1.3;margin:0 0 7px}
+p{margin:7px 0;color:#b0c1d6;font-size:14px;line-height:1.5}
+.type{color:var(--mint);margin:14px 0 5px}
+.links{gap:18px;flex-wrap:wrap;font-size:13px;font-weight:600;color:#b9c9dc;margin-top:15px}
+.links a:not(.launch){border-bottom:1px solid #607b99}
+.foot{justify-content:space-between;color:var(--d);line-height:1.7;margin-top:25px;padding-top:16px;border-top:1px solid var(--b);font-size:10px}
+details{margin-top:13px;color:#dce7f3}
+summary{cursor:pointer;font-size:14px;font-weight:600}
+pre{font:13px/1.45 Consolas,monospace;white-space:pre-wrap;color:var(--mint);background:#030d18;padding:13px;border-radius:5px}
+@media(min-width:1450px) and (max-height:990px){.shell{max-width:min(95%,143vh)}}
+@media(max-width:1010px){.layout{grid-template-columns:minmax(0,1fr) 225px;gap:17px}.top{flex-wrap:wrap}.row{gap:8px;padding:6px 4px}.row b{font-size:13px}.row small{font-size:11px}.row img{width:26%}.metric{padding-left:8px}.count span{display:none}.episode{display:none}}
+@media(max-width:790px){.shell{width:93%}header{height:57px}.brand{font-size:14px;gap:8px}.stamp{font-size:20px}nav{gap:12px;font-size:12px}.layout{display:flex;flex-direction:column;padding-top:18px;gap:17px}.switch{overflow:auto;max-width:100%}.switch button{padding:7px 10px}.top{margin-bottom:10px}.metric small{font-size:9px;letter-spacing:0}.metric strong{font-size:14px}.count{gap:4px}.count button{width:23px}.shot span{display:none}.links{gap:12px}#frames{gap:5px}.foot{display:block}#menu{display:grid;grid-template-columns:1fr 1fr}.row{padding-block:8px}.row .index{display:none}#baseline,#previous{display:none}.meter{margin-top:12px}.playerbar{gap:9px}.row img{aspect-ratio:1.25}.row small{font-size:10px}.row b{font-size:13px}.row .name{min-width:0}.lab{height:23px}.cap{font-size:9px}}
+</style>
+</head>
+<body><div class="shell">
+<header>
+<div class="brand"><div class="stamp">RTAI</div>After Hours <span id="phase" class="episode"></span></div>
+<nav><a id="baseline" href="../field/hour-03.html">Original runs</a><a id="previous" href="hour-01.html">Hour 01</a><button id="reel">Play reel</button></nav>
+</header>
+<div class="layout">
+<main>
+<div class="top">
+<div><div class="eyebrow" id="genre"></div><h1 id="heading"></h1></div>
+<div class="switch" id="switch" role="group" aria-label="View">
+<button data-view="frame">Stills</button><button data-view="compare">Before / after</button><button data-view="alternate">Input test</button><button data-view="art">Concept</button><button data-view="film">Full run</button>
+</div></div>
+<div id="stage">
+<img id="hero" alt="">
+<button id="show" aria-label="Open still in full screen"></button>
+<div id="slider" hidden>
+<img id="base" alt="Previous build">
+<div id="rule"></div><span class="cap">Previous</span><span class="cap now">Current</span>
+<input id="range" type="range" min="0" max="100" value="50" aria-label="Reveal previous build">
+</div>
+<span id="flag" class="lab" hidden></span>
+<button id="expand" aria-label="Toggle full screen">⛶</button>
+<video id="video" controls playsinline preload="none" hidden></video>
+</div>
+<div class="playerbar"><div id="frames"></div><div class="count"><button id="prev" aria-label="Previous still">‹</button><span id="slot"></span><button id="next" aria-label="Next still">›</button></div></div>
+<p id="gesture" hidden></p>
+<div class="meter" id="meter"></div>
+<div class="links"><a id="film" class="launch">Open recording</a><a id="png" target="_blank">Full-size still</a><a id="notes" target="_blank">Engine notes</a><a id="clip">Six-second cut</a></div>
+<details id="more"><summary>Controls and run details</summary><p id="controls"></p><pre id="launch"></pre><p id="match"></p><pre id="proof"></pre></details>
+</main>
+<aside>
+<div class="lab">Select a run <span id="total"></span></div>
+<div id="menu"></div>
+<section aria-live="polite"><h2 id="story"></h2><p id="summary"></p><div class="type">Reusable mechanic</div><p id="engine"></p></section>
+</aside>
+</div>
+<div class="foot"><span>Developer capture &nbsp; / &nbsp; Mature language and robot destruction</span><span>Fixed 60 Hz replay &nbsp; · &nbsp; Live timing measured separately</span></div>
+</div>
+<script>
+'use strict';
+const data = /* STUDIO_DATA */;
+const el = id => document.getElementById(id);
+let row, view, step, slides;
+const menu = el('menu'), vid = el('video'), wrap = el('stage');
+const pad = n => String(n).padStart(2, '0');
+const time = t => Math.floor(t/60)+':'+pad(Math.floor(t%60));
+const tab = name => document.querySelector('[data-view="'+name+'"]');
+const value = (id, text) => { el(id).textContent = text; };
+function link(id, path) {
+  el(id).hidden = !path;
+  if (path) el(id).href = path;
+  else el(id).removeAttribute('href');
+}
+function timing() {
+  const b = row.stats, fmt = v => v == null ? '—' : v.toFixed(2);
+  const items = [['Run time',time(row.time)],['Avg FPS',fmt(b?.mean_fps)],['95% ms',fmt(b?.ms_95)],['Peak ms',fmt(b?.ms_peak)],['Over 25 ms',b?.over_25 ?? '—']];
+  el('meter').innerHTML = items.map(([name, val]) => '<div class="metric"><small>'+name+'</small><strong>'+val+'</strong></div>').join('');
+  value('match', b ? 'Live run at 1280 × 800 with a 60 FPS cap. The 95th percentile and peak are frame intervals in milliseconds. The last number counts intervals longer than 25 ms out of '+b.frames+'. Video playback is a separate fixed-rate capture.' : 'Live measurement pending. The 60 Hz recording does not measure live frame delivery.');
+}
+function mode(name, play = true) {
+  if (!row) return;
+  if (name==='compare' && !row.before || name==='art' && !row.concept || name==='film' && !row.film) name='frame';
+  const source = name==='alternate' && row.alternate.length ? row.alternate : row.frames;
+  if (source !== slides) {
+    slides = source;
+    step = 0;
+    thumbs();
+  }
+  view = name;
+  const isVideo = name==='film'||name==='reel', f = slides[step], art = name==='art';
+  for (const b of document.querySelectorAll('[data-view]')) {
+    b.setAttribute('aria-selected',b.dataset.view===view);
+  }
+  for(const id of ['hero','expand','show']) el(id).hidden=isVideo;
+  el('slider').hidden = name!=='compare';
+  el('flag').hidden = !art;
+  vid.hidden = !isVideo;
+  vid.pause();
+  const reel = name==='reel';
+  value('heading',reel?'After Hours':row.name);
+  value('genre',reel?'Studio reel   /   Real-time gameplay':row.genre+'   /   '+(row.slug==='boss'?'Express Blue':'Mission '+row.id));
+  if (isVideo) {
+    const source = reel ? data.reel : row.film;
+    if (vid.getAttribute('src')!==source) {
+      vid.poster = reel ? data.rows[0].frames[0].file : row.frames[0].file;
+      vid.src = source;
+    }
+    if (play) vid.play().catch(()=>{});
+  } else {
+    el('hero').src = art ? row.concept : name==='compare' ? row.now : f.file;
+    el('hero').alt = row.name + (art?' concept': ' gameplay capture');
+    if (name==='compare') el('base').src = row.before;
+    value('flag','Concept artwork');
+  }
+  link('png',art ? row.concept : name==='compare' ? row.now : f.file);
+  [...el('frames').children].forEach((b, i) => b.classList.toggle('active',i===step && name==='frame'));
+  value('slot',pad(step+1)+' / '+pad(slides.length));
+  el('gesture').hidden=name!=='alternate';
+  value('gesture','Mapped input   /   Frame '+f.tick+'   ·   '+(f.action||''));
+}
+function pick(n) {
+  step = (n+slides.length)%slides.length;
+  mode(view==='alternate'?'alternate':'frame');
+}
+function select(r) {
+  const prior = view;
+  row=r;
+  step=0;
+  document.title = row.name+' · RTAI After Hours';
+  for (const b of menu.children) {
+    b.classList.toggle('current', b.dataset.id===row.id);
+    b.setAttribute('aria-pressed',String(b.dataset.id===row.id));
+  }
+  tab('alternate').hidden=!row.alternate.length;
+  const boss=row.slug==='boss';
+  value('story',row.title || row.name);
+  value('summary',row.body||'');
+  value('engine',row.engine||'');
+  value('controls',row.controls);
+  value('proof',JSON.stringify(row.info,null,2));
+  value('launch',boss?'node tools/dev/boss3d.mjs play':'node tools/dev/field.mjs play '+row.id);
+  tab('art').hidden=!row.concept;
+  tab('film').hidden=!row.film;
+  tab('compare').hidden=!row.before;
+  link('film',row.film);
+  link('notes','../../docs/bosses/engines/'+row.slug+'.md');
+  link('clip',row.clip);
+  timing();
+  mode(['art','compare','film'].includes(prior) ? prior : 'frame',prior==='film');
+}
+function thumbs() {
+  el('frames').replaceChildren();
+  slides.forEach(({tick,file,action},i)=>{
+    const b = document.createElement('button');
+    b.className='shot';
+    const mark = time((tick-1)/60);
+    b.title = (action || row.name)+' · '+mark+' · Frame '+tick;
+    b.setAttribute('aria-label',b.title);
+    b.innerHTML = '<img alt="" src="'+file+'"><span>'+mark+'</span>';
+    b.onclick = ()=>pick(i);
+    el('frames').appendChild(b);
+  });
+}
+function go(id) {
+  const chosen=data.rows.find(r=>r.id===id)||data.rows[0];
+  select(chosen);
+}
+function fullscreen(){
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(()=>{});
+}
+function boot() {
+  el('reel').hidden=!data.reel;
+  el('reel').onclick=()=>mode('reel');
+  el('baseline').hidden=!data.baseline;
+  el('previous').hidden=!data.previous||data.phase!=='02';
+  value('phase',data.phase==='preview'?'Preview':'Hour '+data.phase);
+  value('total',pad(data.rows.length)+' runs');
+  data.rows.forEach(r=>{
+    const b = document.createElement('button');
+    b.className='row'; b.dataset.id=r.id;
+    b.innerHTML='<img alt="" src="'+r.frames[0].file+'"><span class="name"><b>'+r.name+'</b><small>'+r.genre+'</small></span><span class="index">'+(r.slug==='boss'?'B':r.id)+'</span>';
+    b.onclick = ()=>{
+      if (location.hash==='#'+r.id) select(r);
+      else location.hash=r.id;
+      if (innerWidth<790) window.scrollTo(0,0);
+    };
+    menu.appendChild(b);
+  });
+  for (const b of document.querySelectorAll('[data-view]')) b.onclick=()=>mode(b.dataset.view);
+  el('show').onclick=fullscreen;
+  el('expand').onclick=fullscreen;
+  el('prev').onclick=()=>pick(step-1);
+  el('next').onclick=()=>pick(step+1);
+  el('range').oninput=e=>el('slider').style.setProperty('--x',e.target.value+'%');
+  window.addEventListener('keydown',e=>{
+    if (e.target.matches('input,video')||e.ctrlKey||e.altKey||e.metaKey) return;
+    if (e.key==='ArrowRight'||e.key==='ArrowLeft') {
+      e.preventDefault(); pick(step+(e.key==='ArrowRight'?1:-1));
+    }
+  });
+  window.onhashchange=()=>go(location.hash.slice(1));
+  go(location.hash.slice(1));
+}
+boot();
+</script>
+</body></html>
