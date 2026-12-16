@@ -6,10 +6,17 @@ extends RefCounted
 
 static func sequence(card: Sprite2D, beat: StreetPerformancePose) -> void:
 	var file: String = card.texture.resource_path.get_file()
+	if file == "contractor_attack.png" and not beat.facing.is_zero_approx():
+		# A recovering head can still sway through an octant when a fresh action
+		# starts. Keep the whole-body drawing pointed along the actual commitment.
+		var face: Vector2i = RigHeadCard.frame_of(beat.facing.angle())
+		card.frame_coords.x = face.x
+		card.flip_h = face.y == 1
 	if file in ["contractor_attack.png", "robot_gunner_attack.png"]:
 		card.frame_coords.y = release_row(beat.tell, beat.shot_age, card.frame_coords.y)
 	elif file == StreetCopWalk.EIGHT and beat.shot_age in [0, 1] and not beat.moving:
-		card.frame_coords.y = 0
+		if not card.has_meta(&"contact_sole"):
+			card.frame_coords.y = 0
 	if beat.hurt_age >= 0 and beat.hurt_age < 60 and card.material is ShaderMaterial:
 		if (card.material as ShaderMaterial).shader == RobotHitAnswer.METAL:
 			# The live plate and its copy now share geometry. Keep the impact stamp.

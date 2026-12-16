@@ -22,6 +22,7 @@ var _sheet: Texture2D
 var _children: Dictionary[Node2D, Transform2D] = {}
 var _offset: Vector2
 var _frame: int
+var _mirror: bool
 var _base: Transform2D
 var _contact: StreetCopWalk.RigContact
 var _placed: Transform2D
@@ -56,6 +57,7 @@ func restore() -> void:
 	if is_instance_valid(_card) and _card.texture == _sheet:
 		if kind == &"contractor":
 			StreetBuild.untrim(_card)
+			_card.flip_h = _mirror
 		elif kind == &"robot_thug":
 			_card.offset = _offset
 		_card.transform = _base
@@ -82,6 +84,7 @@ func draw_card(card: Sprite2D, shape: bool, timing: bool) -> void:
 	_card = card
 	_sheet = card.texture
 	_frame = card.frame
+	_mirror = card.flip_h
 	_offset = card.offset
 	_base = card.transform
 	var source: Transform2D = card.global_transform

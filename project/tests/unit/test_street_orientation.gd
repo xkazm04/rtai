@@ -39,3 +39,49 @@ func test_flat_spawn_fix_does_not_move_a_boss_add_or_an_ordinary_control() -> vo
 	StreetPerformance.start_flat_robot(rig, h, _arena)
 	assert_eq(rig.sides[0].foot_w, start)
 	ViewMode._shared = previous
+
+
+func test_a_resumed_action_faces_the_commitment_despite_the_last_head_shake() -> void:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p55/contractor_attack.png")
+	card.centered = false
+	card.hframes = 5
+	card.vframes = 4
+	var beat: StreetPerformancePose = StreetPerformancePose.new()
+	beat.kind = &"contractor"
+	beat.facing = Vector2(-0.996, -0.084)
+	for age: int in range(-1, 4):
+		beat.hurt_age = 8 + age
+		beat.shot_age = age
+		beat.tell = maxi(0, -age)
+		var initial: Vector2i = Vector2i(2 if age % 2 == 0 else 3, 0)
+		card.frame_coords = initial
+		card.flip_h = false
+		beat.draw_card(card, true, true)
+		assert_eq(card.frame_coords, Vector2i(2, clampi(age + 1, 0, 2)))
+		assert_true(card.flip_h)
+		beat.restore()
+		assert_eq(card.frame_coords, initial)
+		assert_false(card.flip_h)
+	beat.facing = Vector2.UP
+	beat.draw_card(card, true, true)
+	assert_eq(card.frame_coords, Vector2i(4, 2))
+	assert_false(card.flip_h)
+
+
+func test_patrol_shot_cannot_change_a_pinned_support_drawing() -> void:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	var path: String = StreetWalkerCards.DIR + "p55/" + StreetCopWalk.EIGHT
+	card.texture = StreetStrips.get_tex(path)
+	card.hframes = 5
+	card.vframes = 8
+	card.frame_coords = Vector2i(1, 4)
+	card.set_meta(&"contact_sole", Vector2(32, 90))
+	var beat: StreetPerformancePose = StreetPerformancePose.new()
+	beat.kind = &"patrol_cop"
+	beat.shot_age = 0
+	StreetBeats.sequence(card, beat)
+	assert_eq(card.frame_coords.y, 4)
+	card.remove_meta(&"contact_sole")
+	StreetBeats.sequence(card, beat)
+	assert_eq(card.frame_coords.y, 0)
