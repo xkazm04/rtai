@@ -1121,7 +1121,7 @@ msgid "METER__PAD"
 msgstr "[move] Up to drive   /   Down to brake"
 
 msgid "METER__RETURN_FAR"
-msgstr "Return to your taxi   /   Follow the diamond"
+msgstr "Follow the red marker back to your taxi"
 
 msgid "METER__STOP"
 msgstr "Stop for {fare}"

@@ -4,7 +4,7 @@ extends Node2D
 
 var trip: CabMeter
 var guide: MeterGuide = MeterGuide.new()
-var marks: WorldMarkers
+var marks: Pin
 var handle: int
 var ink: Color = PaletteTokens.shared().color(&"ink")
 var paper: Color = PaletteTokens.shared().color(&"paper")
@@ -15,9 +15,12 @@ var _ticket: MeterTicket = MeterTicket.new()
 static func mount(scene: World, meter: CabMeter, markers: WorldMarkers) -> void:
 	var hud: MeterHud = MeterHud.new()
 	hud.trip = meter
-	hud.marks = markers
-	hud.handle = markers.add(&"objective", meter.target() * SimConst.PX_PER_M)
-	markers.objective = hud.handle
+	hud.marks = Pin.new()
+	hud.marks.z_index = 0
+	hud.marks.reduced_motion = markers.reduced_motion
+	markers.add_child(hud.marks)
+	hud.handle = hud.marks.add(&"objective", meter.target() * SimConst.PX_PER_M)
+	hud.marks.objective = hud.handle
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = RenderLayers.canvas(&"hud")
 	scene.add_child(layer)
@@ -27,11 +30,12 @@ static func mount(scene: World, meter: CabMeter, markers: WorldMarkers) -> void:
 func _process(_delta: float) -> void:
 	queue_redraw()
 	if trip.result != CabMeter.Result.LIVE:
-		marks.remove(handle)
+		marks.hide()
 		set_process(false)
 	else:
 		guide.update(trip, trip.stage.service.driving != null)
 		marks.move(handle, trip.target() * SimConst.PX_PER_M)
+		marks.step(trip.drive + trip.decide + trip.walk)
 
 
 func _draw() -> void:
@@ -116,3 +120,49 @@ func _driving_hint() -> String:
 
 func _text(at: Vector2, words: String, size: int, color: Color) -> void:
 	draw_string(ThemeDB.fallback_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## Aiming at the taxi or phone, use the normal diamond unless the HUD hides it.
+## Keep the arrow on the ray to the actual objective, clear of the upper ticket,
+## lower prompt and the loadout. The city outside this challenge is unaffected.
+class Pin:
+	extends WorldMarkers
+
+	func _draw() -> void:
+		if not _pos.has(objective):
+			return
+		var xf: Transform2D = get_global_transform_with_canvas()
+		var screen: Vector2 = get_viewport_rect().size
+		var goal: Vector2 = xf * _pos[objective]
+		var actual: Vector2 = pointer_at(xf, screen)
+		if actual == Vector2.INF:
+			actual = goal
+		var pin: Vector2 = fit(screen, actual)
+		if pin == actual:
+			super._draw()
+			return
+		var dir: Vector2 = (goal - screen * 0.5).normalized()
+		var size: float = pointer["size_px"]
+		var rim: float = pointer["rim_px"]
+		var dims: Vector2 = Vector2(size, rim)
+		var tint: Color = pointer["color"]
+		var px: float = 1.0 / maxf(xf.get_scale().x, 0.001)
+		MarkerShapes.arrow(self, xf.affine_inverse() * pin, dir, dims * px, tint)
+
+	static func fit(screen: Vector2, pin: Vector2) -> Vector2:
+		var c: Vector2 = screen * 0.5
+		var ray: Vector2 = pin - c
+		var upper: Vector2 = Vector2(screen.x - MeterTicket.SIZE.x - 56, MeterTicket.SIZE.y + 56)
+		var lower: Vector2 = Vector2(356, screen.y - 206)
+		var t: float = 1.0
+		if pin.y > screen.y - 120 and ray.y > 0.0:
+			t = (c.y - 120) / ray.y
+		# Bevel the two far corners. A square corner magnifies tiny changes
+		# in heading at the outer edge, especially on wider screens.
+		if ray.x * ray.y < 0:
+			var corner: Vector2 = upper if ray.x > 0 else lower
+			var edge: Vector2 = (corner - c).abs()
+			var slope: Vector2 = Vector2(0.2, 1.0)
+			var bevel: float = edge.dot(slope) / ray.abs().dot(slope)
+			t = minf(t, maxf(edge.x / absf(ray.x), bevel))
+		return pin if t >= 1.0 else c + ray * maxf(t, 0.0)
