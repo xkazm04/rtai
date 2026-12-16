@@ -75,7 +75,7 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 		path = pose.living_hit(tick)
 		row = 0
 		angle = (-pose.flinch.direction).angle()
-	elif since_hit >= 0.0 and since_hit < pose.hit_hold and not jolt:
+	elif since_hit >= 0.0 and since_hit < pose.hit_hold and not jolt and not pose.resumed:
 		path = pose.sheets.hit
 		row = 0
 		angle = (-blow).angle()

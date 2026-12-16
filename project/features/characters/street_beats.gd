@@ -26,6 +26,34 @@ static func release_row(tell: int, age: int, row: int) -> int:
 	return row
 
 
+## The melee clock predicts a deadline even after interruption. Only a
+## completed swing starts cooldown. A scripted strike can stamp shot_tick.
+static func claw_age(h: Fighter, agent: EnemyAgent, tick: int) -> int:
+	if h.swing_left > 0:
+		return -1
+	var due: int = h.swing_tick + agent.arch.telegraph_ticks
+	if h.swing_tick < 0:
+		due = agent.shot_tick
+	var age: int = tick - due
+	if age < 0 or age > CastCardPose.RECOVERY_TICKS or h.hurt_tick >= due:
+		return -1
+	if agent.shot_tick == due or agent.cooldown > 0 or agent.state == EnemyAgent.State.FIRE:
+		return age
+	return -1
+
+
+static func claw(h: Fighter, agent: EnemyAgent, tick: int) -> int:
+	if h.swing_left > 0:
+		return 0
+	var age: int = claw_age(h, agent, tick)
+	if age < 0:
+		return -1
+	# Open hand, close and draw back to the shoulder.
+	if age <= 1:
+		return 1
+	return 2 if age <= 4 else 3
+
+
 static func lean(beat: StreetPerformancePose) -> Transform2D:
 	var weight: float = turn(beat)
 	if is_zero_approx(weight):
@@ -51,6 +79,8 @@ static func turn(beat: StreetPerformancePose) -> float:
 				return 0.085 * smoothstep(0.0, 0.6, settle)
 		return 0.085 * settle
 	if beat.shot_age >= 0 and beat.shot_age <= 9:
+		if beat.kind == &"robot_thug":
+			return 0.095 * (1.0 - smoothstep(1.0, 6.0, float(beat.shot_age)))
 		return -0.125 * (1.0 - smoothstep(0.0, 9.0, float(beat.shot_age)))
 	if beat.pinned > 6:
 		return 0.105 * smoothstep(6.0, 19.0, beat.pinned)

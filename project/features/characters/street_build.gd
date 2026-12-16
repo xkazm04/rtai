@@ -1,20 +1,7 @@
 class_name StreetBuild
 extends RefCounted
-## Silhouette study. Select a double-support drawing at rest, never a walking
-## pass with the trailing leg in the air. Let the original aim and wound rows win.
-
-
-static func stand(card: Sprite2D, beat: StreetPerformancePose) -> void:
-	if beat.moving or beat.tell > 0 or beat.hurt_age < 14:
-		return
-	var file: String = card.texture.resource_path.get_file()
-	match file:
-		StreetCopWalk.EIGHT:
-			card.frame_coords.y = 2
-		CastContractorAnchors.EIGHT:
-			card.frame_coords.y = 4
-		CastThugAnchors.EIGHT:
-			card.frame_coords.y = 0
+## Silhouette study. Keep the rig's support under its existing drawing. The
+## resting poses that need a separate strip are selected in CastCardPose.
 
 
 static func sole(card: Sprite2D, pin: StreetCopWalk.RigContact) -> Vector2:

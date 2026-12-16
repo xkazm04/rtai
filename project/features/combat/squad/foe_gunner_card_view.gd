@@ -48,7 +48,7 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	pose.run_velocity = FoeGaitDrive.run_velocity(h, arena, pose.sheets)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
-	pose.attack = FoeCastView.attack_row(h, arena)
+	pose.attack = pose.stance(h, arena, FoeCastView.attack_row(h, arena))
 	draw_pose(pose, h, moved, arena.tick)
 	_hold_stop(moved)
 	_shadow.follow(self, h.pos * SimConst.PX_PER_M)

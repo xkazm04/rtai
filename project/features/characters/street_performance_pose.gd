@@ -19,6 +19,7 @@ var tick: int = -1
 var _point: Vector2 = Vector2.INF
 var _card: Sprite2D
 var _sheet: Texture2D
+var _children: Dictionary[Node2D, Transform2D] = {}
 var _frame: int
 var _base: Transform2D
 var _contact: StreetCopWalk.RigContact
@@ -40,6 +41,8 @@ func read(h: Fighter, arena: CombatArena, reduced: bool) -> void:
 	tell = maxi(RangedTell.left(h, arena), maxi(h.swing_left, h.tell_left))
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
 	shot_age = tick - mind.agent.shot_tick if mind != null else -1
+	if kind == &"robot_thug" and mind != null:
+		shot_age = StreetBeats.claw_age(h, mind.agent, tick)
 	calm = reduced
 	moving = _point.is_finite() and h.pos.distance_to(_point) > STILL_M * dt
 	_point = h.pos
@@ -55,6 +58,10 @@ func restore() -> void:
 			_card.frame = _frame
 		if _contact != null:
 			_contact.placed = _placed
+	for n: Node2D in _children:
+		if is_instance_valid(n):
+			n.transform = _children[n]
+	_children.clear()
 	_card = null
 	_contact = null
 	_sheet = null
@@ -79,8 +86,6 @@ func draw_card(card: Sprite2D, shape: bool, timing: bool) -> void:
 			source = _placed
 	if timing:
 		StreetBeats.sequence(card, self)
-	if shape:
-		StreetBuild.stand(card, self)
 	var sole: Vector2 = StreetBuild.sole(card, _contact)
 	var stance: Transform2D = StreetBuild.stance(self) if shape else Transform2D.IDENTITY
 	if timing:
@@ -99,6 +104,7 @@ func _ground_children(card: Sprite2D, undo: Transform2D) -> void:
 	for child: Node in card.get_children():
 		if child is CardContactShadow or child is NewFoeMarks or child is SnapperNeck:
 			var n: Node2D = child as Node2D
+			_children[n] = n.transform
 			n.transform = undo * n.transform
 
 

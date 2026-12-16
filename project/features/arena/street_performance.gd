@@ -43,11 +43,25 @@ func regular() -> bool:
 
 
 func takes(h: Fighter) -> bool:
+	return actor(h, arena)
+
+
+static func actor(h: Fighter, stage: CombatArena) -> bool:
 	if not h.alive() or h.brain_owned or h.kind != Fighter.Kind.GUARD:
 		return false
-	if arena.squad_ai == null or not arena.squad_ai.owns(h):
+	if stage.squad_ai == null or not stage.squad_ai.owns(h):
 		return false
 	return h.archetype in LEADS or h.archetype in OTHERS or NewFoes.is_kind(h.archetype)
+
+
+## Also used where a whole sheet is selected before its normal placement.
+static func showing(h: Fighter, stage: CombatArena, study: String) -> bool:
+	if not LaunchArgs.on(FLAG):
+		return false
+	var mode: String = LaunchArgs.value(FLAG)
+	return (
+		(mode == "on" or mode == study) and GauntletCombat.regular_wave(stage) and actor(h, stage)
+	)
 
 
 func restore() -> void:
