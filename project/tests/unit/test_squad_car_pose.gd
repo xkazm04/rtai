@@ -175,3 +175,21 @@ func test_the_last_round_owns_a_catch_that_started_inside_the_volley() -> void:
 	officer.hurt_tick = 551
 	assert_gt(SquadCarPose._free_tick(officer, mind), leave.tick)
 	assert_eq(SquadCarPose._settling(officer, 578, leave.tick, mind), 6)
+
+
+func test_two_officers_at_the_same_end_do_not_both_wait_to_look() -> void:
+	var far: SquadCarBreak.Exit = SquadCarBreak.Exit.new()
+	far.side = Vector2.RIGHT
+	far.face = Vector2.LEFT
+	far.release = Vector2(2.92, -0.31)
+	leave.side = Vector2.RIGHT
+	leave.release = Vector2(1.15, -1.94)
+	leave.notice(far)
+	far.notice(leave)
+	officer.pos = leave.release
+	pose.settle(officer, CAR, 3, leave, HEIGHT)
+	assert_gt(pose._stumble, 0.0)
+	officer.pos = far.release
+	pose.settle(officer, CAR, 3, far, HEIGHT)
+	assert_eq(pose._stumble, 0.0)
+	assert_eq(far.peer, -leave.peer)

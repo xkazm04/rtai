@@ -19,6 +19,16 @@ class Exit:
 	var side: Vector2
 	var face: Vector2
 	var goal: Vector2 = Vector2.INF
+	## Both nearest posts can be at the same end. Save the actual direction
+	## of the other officer's hands at release for the split-second glance.
+	var release: Vector2
+	var peer: Vector2
+
+	func notice(other: Exit) -> void:
+		var delta: Vector2 = other.release - release
+		if not paired or delta.length_squared() < peer.length_squared():
+			peer = delta
+		paired = true
 
 
 ## All clocks are pit ticks. Keys are fighter ids, limited to current live members.
@@ -77,10 +87,11 @@ func gone(mind: SquadMind, spot: Vector2, box: Rect2, pit: EnemyPit) -> void:
 	escape.side = side if side.dot(edge) >= 0.0 else -side
 	escape.tick = pit.tick
 	escape.post = box
+	escape.release = e.pos
 	for mate: Exit in reactions.values():
 		if mate.tick == pit.tick and mate.post == box:
-			escape.paired = true
-			mate.paired = true
+			escape.notice(mate)
+			mate.notice(escape)
 	reactions[e.id] = escape
 	exits[e.id] = escape
 	losses += 1

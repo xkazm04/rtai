@@ -36,7 +36,8 @@ func _init() -> void:
 
 func settle(h: Fighter, box: Rect2, age: int, escape: SquadCarBreak.Exit, height: float) -> void:
 	var edge: Vector2 = h.pos.clamp(box.position, box.end)
-	var mate: bool = escape != null and escape.paired and escape.side.x + escape.side.y > 0.0
+	var neighbour: Vector2 = _neighbour(escape)
+	var mate: bool = neighbour.x < 0.0 if box.size.x >= box.size.y else neighbour.y < 0.0
 	var a: float = float(age)
 	_resist = 0.0
 	var brace: float = smoothstep(0.0, SquadCarPose.DUCK_TICKS, a)
@@ -47,7 +48,8 @@ func settle(h: Fighter, box: Rect2, age: int, escape: SquadCarBreak.Exit, height
 	_inward = h.pos.direction_to(edge)
 	if escape != null:
 		_inward = escape.face
-		_brace_hand = -1.0 if escape.side.dot(_inward.orthogonal()) > 0 else 1.0
+		var beside: Vector2 = neighbour if escape.paired else -escape.side
+		_brace_hand = 1.0 if beside.dot(_inward.orthogonal()) >= 0 else -1.0
 		var lag: float = 3.0 if mate else 0.0
 		var fall: float = smoothstep(lag, lag + 6.0, a)
 		var up: float = smoothstep(lag + 7.0, SquadCarPose.CATCH_TICKS, a)
@@ -56,12 +58,18 @@ func settle(h: Fighter, box: Rect2, age: int, escape: SquadCarBreak.Exit, height
 		brace = 1.0 - up
 		if mate:
 			var glance: float = smoothstep(2.0, 7.0, a) * (1.0 - smoothstep(10.0, 16.0, a))
-			look = Vector2.from_angle(lerp_angle(look.angle(), (-escape.side).angle(), glance))
+			look = Vector2.from_angle(lerp_angle(look.angle(), neighbour.angle(), glance))
 	_pose(edge - h.pos, brace, height / PPM)
 	_place_head(h.pos, look)
 	global_transform = Transform2D(0.0, h.pos * PPM)
 	_arms.queue_redraw()
 	queue_redraw()
+
+
+static func _neighbour(escape: SquadCarBreak.Exit) -> Vector2:
+	if escape == null or not escape.paired:
+		return Vector2.ZERO
+	return escape.peer if not escape.peer.is_zero_approx() else -escape.side
 
 
 func _pose(edge: Vector2, brace: float, height: float) -> void:
