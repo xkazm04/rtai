@@ -50,8 +50,8 @@ func clear_line(a: Vector2, b: Vector2) -> bool:
 
 ## No walk-grid path (a body-wide gap the 1 m grid calls shut, or a target outside the region):
 ## walk straight at it as the guard did before, pushed out of the cells, still holding fire.
-func route(from: Vector2, to: Vector2) -> PackedVector2Array:
-	var path: PackedVector2Array = super(from, to)
+func route(from: Vector2, to: Vector2, preview: bool = false) -> PackedVector2Array:
+	var path: PackedVector2Array = super(from, to, preview)
 	return path if not path.is_empty() else PackedVector2Array([to])
 
 
