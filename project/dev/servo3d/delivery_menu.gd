@@ -1,17 +1,12 @@
+class_name DeliveryMenu
 extends Node
 ## A preview uses the same scene as the fight. Never step combat while choosing a treatment.
-const IDS: Array[String] = ["carbon", "night", "signal_lost", "express", "edition"]
+const IDS: Array[String] = ["carbon", "night", "express", "edition"]
 const TITLES: Array[StringName] = [
-	&"DELIVERY__CARBON",
-	&"DELIVERY__NIGHT",
-	&"DELIVERY__SIGNAL",
-	&"DELIVERY__BLUE",
-	&"DELIVERY__EDITION"
+	&"DELIVERY__CARBON", &"DELIVERY__NIGHT", &"DELIVERY__BLUE", &"DELIVERY__EDITION"
 ]
-const NUMBERS: Array[String] = ["01", "02", "05", "09", "10"]
-const COLORS: Array[Color] = [
-	Color("ff9c46"), Color("8abaff"), Color("6fe8a6"), Color("71daff"), Color("fff0d3")
-]
+const NUMBERS: Array[String] = ["01", "02", "09", "10"]
+const COLORS: Array[Color] = [Color("ff9c46"), Color("8abaff"), Color("71daff"), Color("fff0d3")]
 
 static var selected: int = 0
 

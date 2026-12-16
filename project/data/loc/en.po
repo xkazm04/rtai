@@ -1093,9 +1093,6 @@ msgstr "Carbon Sunset"
 msgid "DELIVERY__NIGHT"
 msgstr "Night Dispatch"
 
-msgid "DELIVERY__SIGNAL"
-msgstr "Signal Lost"
-
 msgid "DELIVERY__BLUE"
 msgstr "Express Blue"
 

@@ -1,6 +1,6 @@
 # Last Delivery
 
-Last Delivery is an opt-in RTAI boss experiment. The existing [Servo fight](servo.md), story progression and save data remain in place. All five treatments play the same encounter.
+Last Delivery is an opt-in RTAI boss experiment. The existing [Servo fight](servo.md), story progression and save data remain in place. All four treatments play the same encounter.
 
 ## Play
 
@@ -32,7 +32,6 @@ The help strip follows the input map. After the fight, confirm retries and pause
 | --- | --- | --- |
 | 01 Carbon Sunset | Sunset panorama, stepped light, worn concrete and fluttering receipts | The sun streak across the floor during the camera turn |
 | 02 Night Dispatch | Rain, wet deck shading, lamp reflections and industrial gantries | The contrast between wet highlights, charge effects and the delivery mark |
-| 05 Signal Lost | A relay yard, stylized metal, low-resolution broadcast treatment and screen effects | The edge of the shockwave against the green background |
 | 09 Express Blue | Cel shading, a modelled airport apron, moving tram and motion streaks | The silhouettes of the drones against the terminal |
 | 10 Last Edition | Hatching, restrained spot colour, moving train and etched skyline | Fine lines in motion when the camera rotates |
 
@@ -45,12 +44,13 @@ Run these from the checkout root. The movie arguments are optional. Omitting the
 ```powershell
 node tools/dev/servo3d.mjs compare compare.avi
 node tools/dev/servo3d.mjs duel duel.avi
+node tools/dev/servo3d.mjs edition edition.avi
 node tools/tests/run_unit.mjs --select=test_delivery_duel,test_delivery_timing,test_menu_fit,test_test_mode_launch,test_menu_pad_walk
 ```
 
-The comparison runs the first 900 fixed frames of each treatment in order. The complete duel follows Carbon Sunset to frame 2820. Both use a 60 Hz scripted pilot with the same commands as the player. A movie capture does not measure live frame rate.
+The comparison runs the first 900 fixed frames of each treatment in order. The complete duel follows Carbon Sunset or Last Edition to frame 2820. All runs use a 60 Hz scripted pilot with the same commands as the player. A movie capture does not measure live frame rate.
 
-Local review files live under `build/servo3d/`. The comparison writes twelve images per treatment to `reel/`. The full duel writes `frame_*.png`. The two HTML galleries, PNG concept masters and encoded videos are local review outputs outside source control.
+Local review files live under `build/servo3d/`. The comparison writes fourteen images per treatment to `reel/`. The full duel writes `frame_*.png`. The two HTML galleries, PNG concept masters and encoded videos are local review outputs outside source control.
 
 ## Implementation and limits
 

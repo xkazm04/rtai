@@ -1,7 +1,7 @@
 extends Node
 ## A continuous reel, one identical play sequence per style. Render at --fixed-fps 60.
-const IDS: Array[String] = ["carbon", "night", "signal_lost", "express", "edition"]
-const SHOTS: Array[int] = [80, 142, 170, 235, 310, 365, 415, 430, 500, 640, 780, 870]
+const IDS: Array[String] = DeliveryMenu.IDS
+const SHOTS: Array[int] = [80, 142, 170, 235, 310, 365, 415, 430, 452, 500, 605, 640, 780, 870]
 const LENGTH: int = 900
 var _index: int = 0
 var _frame: int = 0
