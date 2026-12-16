@@ -33,6 +33,7 @@ const HEAD_K: float = 0.8
 const DOWN_TOP_K: float = 0.6
 
 var kind: StringName = &""
+var _quiet: bool
 var _k: float = 1.0
 var _card: Texture2D
 var _down: bool = false
@@ -93,6 +94,7 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	var moved: bool = _last.is_finite() and _last.distance_to(h.pos) > 0.004
 	_last = h.pos
 	var face: Vector2i = RigHeadCard.frame_of(h.facing.angle())
+	_quiet = h.archetype == NewFoes.POUNCER and StreetPerformance.quiet(h, arena)
 	var down: bool = NewFoesN40.broken(arena, h)  # n40 foes: a broken one draws its own body
 	var held: bool = down or NewFoesN40.held(arena, h)  # a stunned one its recoil
 	var drawn: NewFoeBrain = null if held else brain  # no leap, tremble or glint frozen by it
@@ -191,7 +193,7 @@ func locked(brain: NewFoeBrain, tick: int) -> bool:
 
 
 func lock_shake(brain: NewFoeBrain, tick: int) -> float:
-	if brain == null or brain.pose != NewFoeBrain.TELL_A or kind != NewFoes.POUNCER:
+	if _quiet or brain == null or brain.pose != NewFoeBrain.TELL_A or kind != NewFoes.POUNCER:
 		return 0.0
 	if brain.until - tick > brain.row.ticks("lock_s"):
 		return 0.0

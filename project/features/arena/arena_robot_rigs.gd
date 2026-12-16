@@ -108,6 +108,8 @@ func _pose_fighter(h: Fighter, steps: int) -> void:
 	rig.visible = NewFoeCard.show_rig(self, h, rig, rig.visible)  # n39 foes
 	_row(h)
 	RigInput.apply(rig, _feed, 0)
+	if rig.t_alive == 0.0:
+		StreetPerformance.start_flat_robot(rig, h, arena)
 	_react(h, rig)
 	for _k: int in steps:
 		rig.drive(SimClock.TICK_DT)

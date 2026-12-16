@@ -75,7 +75,7 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 		path = pose.living_hit(tick)
 		row = 0
 		angle = (-pose.flinch.direction).angle()
-	elif since_hit >= 0.0 and since_hit < pose.hit_hold and not jolt:
+	elif since_hit >= 0.0 and since_hit < pose.hit_hold and not jolt and not pose.resumed:
 		path = pose.sheets.hit
 		row = 0
 		angle = (-blow).angle()
@@ -119,6 +119,10 @@ func _process(_delta: float) -> void:
 
 func settle_jolt() -> void:
 	if _jolt_age < 0 or _jolt_age >= MachineJolt.TICKS:
+		_jolt_age = -1
+		return
+	var robots: ArenaRobotRigs = get_parent() as ArenaRobotRigs
+	if robots != null and _fighter != null and StreetPerformance.quiet(_fighter, robots.arena):
 		_jolt_age = -1
 		return
 	if _jolt != null:

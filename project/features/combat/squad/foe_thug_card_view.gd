@@ -48,7 +48,7 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	pose.observe_step(EnemyRigFeed.contact_on(arena), arena.tick, moved)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
-	pose.attack = attack_row(h, arena)
+	pose.attack = pose.stance(h, arena, attack_row(h, arena))
 	draw_pose(pose, h, moved, arena.tick)
 	if not pose.contact_step:
 		_hold_stop(moved, h)
@@ -61,6 +61,8 @@ static func attack_row(h: Fighter, arena: CombatArena) -> int:
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
 	if mind == null:
 		return FoeCastView.attack_row(h, arena)
+	if StreetPerformance.showing(h, arena, "timing"):
+		return StreetBeats.claw(h, mind.agent, arena.tick)
 	var wind: int = mind.agent.arch.telegraph_ticks
 	return tell_row(h.swing_left, wind, strike_age(h, arena.tick, wind, mind.agent.shot_tick))
 

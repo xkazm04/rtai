@@ -28,6 +28,7 @@ static func attach(host: RigHost, arena: CombatArena) -> FoeCastView:
 	layer.process_priority = rigs.process_priority + 1
 	rigs.set_meta(MOUNT, true)
 	rigs.add_child(layer)
+	StreetPerformance.attach(host, arena)
 	@warning_ignore_start("return_value_discarded")
 	arena.wounded.connect(layer._wounded)
 	arena.kill_landed.connect(layer._killed)
@@ -71,6 +72,7 @@ func feed(h: Fighter, i: int) -> void:
 	pose.track_contact(_rigs.feed, i)
 	pose.attack = attack_row(h, _arena)
 	_rows[h] = i
+	pose.attack = pose.stance(h, _arena, pose.attack)
 	var rig: CutRig = _rigs.rig_for(h.id)
 	if rig != null:
 		if rig.has_meta(&"rocket_kneel"):
@@ -121,12 +123,10 @@ func card_for(id: int) -> CastFarCard:
 
 
 func _pose_for(h: Fighter) -> CastCardPose:
-	var pose: CastCardPose = _poses.get(h)
-	if pose == null:
-		pose = CastCardPose.new()
-		pose.actor_id = h.id
-		_poses[h] = pose
-	return pose
+	if not _poses.has(h):
+		_poses[h] = CastCardPose.new()
+		_poses[h].actor_id = h.id
+	return _poses[h]
 
 
 func _process(_delta: float) -> void:

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src data:">
+<title>RTAI · Read the street</title>
+<style>/*THEME*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b aria-label="RTAI">RTAI</b> <span>Uprising</span></div>
+  <div id="count" aria-live="polite">Street cast study</div>
+</header>
+<main>
+<section id="intro">
+  <p class="eyebrow">Blind review / 12 short clips</p>
+  <h1>Read the street</h1>
+  <p class="lead">Can you tell who’s moving from the way they act?</p>
+  <p>Watch on your own at normal speed. Choose the closest match after each clip.
+     Characters can appear more than once. If you genuinely can’t tell, choose <b>Unsure</b>.</p>
+  <ul class="legend">
+    <li><i class="subject"></i>Follow the yellow dot. Orange marks an attack.</li>
+    <li><i class="player"></i>White is the player.</li>
+    <li><i class="partner"></i>Blue marks a partner of the same kind.</li>
+    <li><i class="other"></i>Rings mark other opponents.</li>
+  </ul>
+  <p>Other clips show one actor in silhouette or color. Expect brief flashes and cartoon combat.
+     Use 100% zoom. Pause or replay as needed.</p>
+  <button type="button" class="primary" id="start">Start review <span aria-hidden="true">→</span></button>
+  <small>About two minutes. Everything runs locally. Save your anonymous answers at the end.</small>
+</section>
+<section id="study" hidden>
+  <progress id="progress" max="12" value="0" aria-label="Clips answered"></progress>
+  <h2 tabindex="-1" id="question">Who’s moving?</h2>
+  <div class="screen">
+    <video id="film" muted playsinline disablepictureinpicture preload="auto"></video>
+  </div>
+  <div class="controls">
+    <p id="guide"></p>
+    <button type="button" id="play">Pause</button>
+  </div>
+  <p id="trouble" role="alert" hidden>Video unavailable. Open the complete review in a browser with H.264 playback.</p>
+  <fieldset id="answers" disabled>
+    <legend class="sr">Choose one character</legend>
+    <button type="button" data-choice="patrol_cop">Patrol officer</button>
+    <button type="button" data-choice="contractor">Contractor</button>
+    <button type="button" data-choice="robot_thug">Robot thug</button>
+    <button type="button" data-choice="robot_gunner">Robot gunner</button>
+    <button type="button" data-choice="unsure">Unsure</button>
+  </fieldset>
+  <small id="state" role="status">Choices unlock at the end of the clip.</small>
+</section>
+<section id="done" hidden>
+  <p class="eyebrow">Review complete</p>
+  <h1>Thank you.</h1>
+  <p class="lead">You’ve answered all 12 clips.</p>
+  <p>Save the small JSON file for the person running the review. It contains an anonymous
+     session code, your choices, playback scale and replay counts. Nothing is sent automatically.</p>
+  <button type="button" id="save" class="primary">Save answers <span aria-hidden="true">↓</span></button>
+  <small id="saved" role="status">Please take part once and keep your answers private.</small>
+</section>
+</main>
+<script>const PACK = /*PACK*/;</script>
+<script>/*PLAYER*/</script>
+</body>
+</html>

@@ -51,7 +51,7 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	_track_run(h.id)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
-	pose.attack = FoeCastView.attack_row(h, arena)
+	pose.attack = pose.stance(h, arena, FoeCastView.attack_row(h, arena))
 	draw_pose(pose, h, moved, arena.tick)
 	if not pose.contact_step:
 		_hold_stop(moved)
