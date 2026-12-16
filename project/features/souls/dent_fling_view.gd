@@ -42,6 +42,8 @@ static func line_m(k: float) -> float:
 
 func _draw() -> void:
 	var fling: DentCarFling = host.stage.pilot.ghosts.deploy.dump.fling
+	if _bay != null and (host.reduced_motion or MotionPolicy.reduced()):
+		return
 	if fling.car == null or fling.from == fling.to:
 		return
 	var ppm: float = SimConst.PX_PER_M

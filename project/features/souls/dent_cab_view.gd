@@ -42,6 +42,13 @@ static func driver_alpha(since_press: int) -> float:
 	return 1.0 - smoothstep(0.0, GhostDeployBody.APPEAR_TICKS, float(since_press))
 
 
+## A nearest-car change can precede commitment by only two ticks. Keep
+## the existing reach and accelerate it into the wheel on the press.
+static func buckle(age: int, pressing: int) -> float:
+	var reach: float = smoothstep(0.0, ARRIVE, float(age))
+	return lerpf(reach, 1.0, smoothstep(0.0, 4.0, float(pressing)))
+
+
 ## One actor for both preview and commitment. No hold on losing a target, even mid-fade.
 func follow(car: VehicleBody, ghost: GhostDeploy, tick: int, calm: bool) -> void:
 	if car != _target or tick < _since:
@@ -54,7 +61,8 @@ func follow(car: VehicleBody, ghost: GhostDeploy, tick: int, calm: bool) -> void
 	calm = calm or MotionPolicy.reduced()
 	var age: int = tick - _since
 	var committed: bool = ghost.form == DentStage.GHOST and ghost.dump.pending()
-	var seat: float = 1.0 if calm or committed else smoothstep(0.0, ARRIVE, float(age))
+	var pressing: int = tick - ghost.start_tick if committed else 0
+	var seat: float = 1.0 if calm else buckle(age, pressing)
 	_charge = 1.0 if committed else 0.0
 	var wave: float = 0.0 if calm else sin(float(age) * TAU / 84.0)
 	_glint = 0.68 + wave * 0.18 + _charge * 0.3
@@ -62,8 +70,8 @@ func follow(car: VehicleBody, ghost: GhostDeploy, tick: int, calm: bool) -> void
 	rotation = car.head.angle()
 	# The tilted card shows its roof slightly north of the shadow.
 	position += ViewMode.shared().lift_px(1.0)
-	modulate.a = (0.60 + seat * 0.37) if not committed else 1.0
-	_driver.modulate.a = driver_alpha(tick - ghost.start_tick) if committed else 1.0
+	modulate.a = 0.78 + seat * (0.22 if committed else 0.19)
+	_driver.modulate.a = driver_alpha(pressing)
 	_driver.visible = _driver.modulate.a > 0.0
 	if _driver.visible:
 		_driver.drive(car, seat, wave)

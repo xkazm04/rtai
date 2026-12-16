@@ -97,8 +97,8 @@ func _pose(vm: ViewMode, heading: float, seat: float) -> void:
 	var ground: Transform2D = Transform2D(-heading, Vector2.ZERO).scaled_local(
 		vm.ground_of(Vector2.ONE)
 	)
-	var lean: float = _twist * 0.18 + (1.0 - seat) * 0.22 * cos(heading)
-	var drop: Vector2 = Vector2.UP * (1.0 - seat) * PPM * 0.45
+	var lean: float = _twist * 0.18 + (1.0 - seat) * 0.15 * cos(heading)
+	var drop: Vector2 = Vector2.UP * (1.0 - seat) * PPM * 0.18
 	_body.transform = ground * Transform2D(turn + lean, drop).scaled_local(Vector2.ONE * k)
 	_rim = Vector2(0.24, 0.39 + absf(sin(heading)) * 0.15) * PPM
 	if _rear:
@@ -125,12 +125,12 @@ func _steer(a: Vector2, seat: float, heading: float) -> void:
 			world.limit_length(PPM * reach)
 		)
 		@warning_ignore("return_value_discarded")
-		shifts.append(delta * seat)
+		shifts.append(delta * (0.75 + seat * 0.25))
 	_bend.bend(grips, shifts)
 
 
 func _overhead(seat: float, wave: float) -> void:
-	_top.position = Vector2(-1.16 - 0.32 * (1.0 - seat), -wave * 0.04) * PPM
+	_top.position = Vector2(-1.16 - 0.16 * (1.0 - seat), -wave * 0.04) * PPM
 	_top.scale = Vector2.ONE * 1.35
 	_top.steer.turn = 0.42 * wave
 	_top.pose(_hover, DentSpectralDrawn.Pose.STEER, -1, to_global(Vector2.RIGHT * PPM * 2.4), 1)

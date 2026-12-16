@@ -74,10 +74,15 @@ func test_the_held_car_overrides_an_on_lane_preview_and_cannot_move_a_neighbour(
 func test_the_driver_leaves_as_the_deployed_apparition_becomes_visible() -> void:
 	var driver: DentCabView = DentCabView.new()
 	add_child_autofree(driver)
+	driver.follow(car, ghost, 98, false)
+	driver.follow(car, ghost, 99, false)
+	var before: float = driver.modulate.a
 	ghost.start_tick = 100
 	ghost.form = DentStage.GHOST
 	ghost.dump.ticks_left = 15
 	driver.follow(car, ghost, 100, false)
+	assert_between(driver.modulate.a, before, before + 0.05, "no snap on commit")
+	assert_eq(DentCabView.buckle(6, 4), 1.0, "gripped before the driver fades")
 	assert_true(driver._driver.visible)
 	driver.follow(car, ghost, 103, false)
 	assert_between(driver._driver.modulate.a, 0.1, 0.9)
