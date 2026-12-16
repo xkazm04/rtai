@@ -17,7 +17,7 @@ export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","In
   ["07","switchyard","Switchyard","Precision platformer","switchyard","Take the high route across the moving cranes."],
   ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
   ["10","mail","Air Mail","Arcade flight","air_mail","Carry the missing shipment across the harbour."]];
-const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | review id | film id | page [hour]]';
+const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | review id | film id | page [hour]]';
 const root = join(ROOT, 'build/field');
 
 export function live(log) {
@@ -37,15 +37,17 @@ async function main([mode = 'play', id = '', ...extra]) {
     const { publish } = await import('./field_page.mjs');
     return console.log(publish(root, id));
   }
+  const fromBoard = mode === 'bench-board';
   const walking = ['walk', 'tour'].includes(mode) && !id;
   const manual = mode === 'play' || walking;
-  if (!manual && !['check', 'review', 'bench', 'film'].includes(mode)) throw Error(usage);
+  if (!manual && !fromBoard && !['check', 'review', 'bench', 'film'].includes(mode)) throw Error(usage);
   if ((!manual || id) && !jobs.some(row => row[0] === id)) throw Error(usage);
-  const dir = join(root, id);
+  const dir = join(root, fromBoard ? 'warm' : '', id);
   mkdirSync(dir, { recursive: true });
   const master = join(dir, 'play.avi');
-  const args = [(manual && !walking) || mode === 'bench' ? '--max-fps' : '--fixed-fps', '60'];
-  if (mode === 'bench') args.push('--windowed', '--disable-vsync');
+  const bench = fromBoard || mode === 'bench';
+  const args = [(manual && !walking) || bench ? '--max-fps' : '--fixed-fps', '60'];
+  if (bench) args.push('--windowed', '--disable-vsync');
   if (mode === 'check') args.push('--resolution', '1280x800');
   if (mode === 'film') args.push('--write-movie', master);
   args.push(walking ? 'res://dev/field/' + mode + '.tscn' : 'res://dev/field/host.tscn');
@@ -58,16 +60,19 @@ async function main([mode = 'play', id = '', ...extra]) {
   });
   const failed = /^(?:SCRIPT |SHADER )?ERROR:/m.test(result.out) || result.status !== 0;
   if (!manual) {
-    const path = join(dir, mode + '.json');
+    const path = join(dir, (fromBoard ? 'bench' : mode) + '.json');
     if ((statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0) < start - 1000) {
       throw Error('No current run record\n' + result.out.slice(-1300));
     }
     const log = readJson(path);
     console.log(id, mode, log.outcome, (log.ticks / 60).toFixed(2) + 's', log.mission ?? '');
     if (failed || !valid(log)) throw Error('Expected at least 60 seconds of play and a win');
-    if (mode === 'bench') {
+    if (bench) {
       const stats = live(log);
-      console.table(stats);
+      if (fromBoard) {
+        const board = readJson(join(dir, 'board.json'));
+        console.table({ board: live({ px: log.px, intervals: board }), game: stats });
+      } else console.table(stats);
       writeFileSync(join(dir, 'pacing.json'), JSON.stringify(stats, null, 2) + '\n');
     }
     if (mode === 'film') {

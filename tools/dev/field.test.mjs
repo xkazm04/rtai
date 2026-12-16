@@ -98,3 +98,22 @@ test('field: each question ends at lock even if a browser plays the entire clip'
   }
   assert.throws(() => cuts(-1));
 });
+
+test('field: report board launches separately and reject different pilot outcomes', t => {
+  const root = sandbox(t);
+  const write = (target, data) => writeFileSync(join(root, target), JSON.stringify(data));
+  write('05/review.json', log);
+  write('05/30.png', '');
+  write('05/bench.json', { ...log, intervals: [90000] });
+  mkdirSync(join(root, 'warm/05'), { recursive: true });
+  const inspect = () => mission(root, jobs[4], 1);
+  write('warm/05/bench.json', { ...log, ticks: 4100, intervals: [18000] });
+  assert.equal(inspect().repeats.length, 0);
+  write('warm/05/board.json', [100000, 15000]);
+  write('warm/05/bench.json', { ...log, intervals: [16000, 17500] });
+  const { stats, repeats } = inspect();
+  assert.equal(stats.ms_peak, 90);
+  assert.equal(repeats.length, 1);
+  assert.equal(repeats[0].label, 'Board start');
+  assert.equal(repeats[0].stats.ms_peak, 17.5);
+});

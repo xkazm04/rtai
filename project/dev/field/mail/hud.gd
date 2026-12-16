@@ -54,9 +54,7 @@ func _sight(f: MailFlight) -> void:
 		return
 	var target := MailChart.target(f.index)
 	var dist := f.p.z - target.z
-	var stop := f.velocity.length() / (1.96 if f.brake else 1.53)
-	var time := minf(dist / f.speed, stop / 60.)
-	var lead := f.velocity * time * (1. - time * 30. / maxf(.001, stop))
+	var lead := _release(f, dist)
 	var ghost := Vector3(f.p.x + lead.x, f.p.y + lead.y, target.z)
 	var amber := MailChart.near(f.index, ghost)
 	var fraction := MailChart.offset(f.index, ghost).length() / MailChart.radius(f.index, amber)
@@ -83,6 +81,18 @@ func _sight(f: MailFlight) -> void:
 		var guide := point.direction_to(base)
 		var pin := point + guide * 24.
 		_pointer(pin, guide, tone)
+
+
+func _release(f: MailFlight, dist: float) -> Vector2:
+	# Velocity is decremented before each movement tick. Sum the full steps
+	# and the fraction of the last one, up to the crossing or a complete stop.
+	var accel := 1.96 if f.brake else 1.53
+	var speed := f.velocity.length()
+	var steps := minf(60. * dist / f.speed, speed / accel)
+	var n := floorf(steps)
+	var travel := n * (speed - accel * .5 * (n + 1.))
+	travel += (steps - n) * maxf(0., speed - accel * (n + 1.))
+	return f.velocity.normalized() * travel / 60.
 
 
 func _pointer(pin: Vector2, guide: Vector2, tone: Color) -> void:

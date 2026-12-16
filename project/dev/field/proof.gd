@@ -19,10 +19,27 @@ var _closed: bool = false
 var _tail: int = 0
 
 
+## Measure the first 270 board frames in the same process and put
+## the run under warm/ so it cannot overwrite a direct launch.
+func measure_board(id: String) -> bool:
+	_dir = FOLDER + "warm/" + id + "/"
+	var intervals: Array[int] = []
+	var last: int = 0
+	for frame: int in 270:
+		await RenderingServer.frame_post_draw
+		var now: int = Time.get_ticks_usec()
+		if last:
+			intervals.append(now - last)
+		last = now
+	var file: FileAccess = FileAccess.open(_dir + "board.json", FileAccess.WRITE)
+	return file != null and file.store_string(JSON.stringify(intervals))
+
+
 func begin(game: Node, id: String, mode: String) -> void:
 	_game = game
 	_mode = mode
-	_dir = FOLDER + id + "/"
+	if _dir.is_empty():
+		_dir = FOLDER + id + "/"
 	_ticks = EARLY.duplicate()
 	for stamp: String in OS.get_environment("RTAI_FIELD_TICKS").split(",", false):
 		if stamp.is_valid_int() and stamp.to_int() > 0 and not _ticks.has(stamp.to_int()):

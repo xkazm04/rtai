@@ -7,7 +7,7 @@ void fragment(){
 	float n=sin(v*34.-clock*4.)*.03+sin(u*28.+clock*2.)*.029;
 	float bow=abs(u-.241-.778*v-n);
 	float ridge=1.-smoothstep(.0,.016+.238*v,bow);
-	float haze=1.-smoothstep(.05,.335,u-.46*v); 
+	float haze=1.-smoothstep(.05,.335,u-.46*v);
 	ALBEDO=vec3(.62,.85,1.);
 	ALPHA=(.63*ridge+.23*haze)*(1.-smoothstep(.39,1.,v))*smoothstep(.013,.18,v);
 }

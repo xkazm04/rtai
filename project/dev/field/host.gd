@@ -29,10 +29,25 @@ func _ready() -> void:
 	_ui.resume.connect(_resume, CONNECT_DEFERRED)
 	_mode = OS.get_environment("RTAI_FIELD_MODE")
 	_id = OS.get_environment("RTAI_FIELD_ID")
-	if _id.is_empty():
+	if _mode == "bench-board" and Roster.available(_id):
+		_menu()
+		set_process_unhandled_input(false)
+		_ui.process_mode = Node.PROCESS_MODE_DISABLED
+		_from_board.call_deferred()
+	elif _id.is_empty():
 		_menu()
 	else:
 		_start(_id)
+
+
+func _from_board() -> void:
+	var saved: bool = await _proof.measure_board(_id)
+	if not saved:
+		Log.warn("field", "Cannot record board intervals")
+		get_tree().quit(2)
+		return
+	_mode = "bench"
+	_start.call_deferred(_id)
 
 
 func _start(id: String) -> void:

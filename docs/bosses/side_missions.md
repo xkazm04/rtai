@@ -44,6 +44,7 @@ node tools/dev/field.mjs play 05
 node tools/dev/field.mjs check 05
 node tools/dev/field.mjs review 05
 node tools/dev/field.mjs bench 05
+node tools/dev/field.mjs bench-board 05
 node tools/dev/field.mjs film 05
 node tools/dev/field.mjs walk
 node tools/dev/field.mjs tour
@@ -76,6 +77,11 @@ uses an archived review at `build/field/boss-previous/review/` when available.
   Inspect slow frames separately. A 60 fps average can contain missed deadlines.
   Repeat with the GPU clear if another lane is capturing. The bench disables
   VSync to avoid background-window throttling.
+- **Bench-board** opens the normal board for 270 rendered frames and starts
+  the same pilot in that process. Under `build/field/warm/<id>/`, `board.json`
+  records menu intervals in microseconds and `bench.json` records play. Inspect
+  this run alongside the direct launch in the page's repeat rows. The game
+  measurements omit the transition while the scene loads in both cases.
 - **Film** uses the Godot Movie Maker clock and records the result screen after
   the terminal tick. That extra 1.5 s is outside the measured play time.
   FFmpeg and ffprobe produce and check the H.264/AAC copy beside the AVI.
