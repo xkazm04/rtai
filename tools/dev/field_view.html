@@ -139,7 +139,7 @@ function select(d){
   let a=link('▶   '+d.name,d.id+' '+d.name+'.cmd','launch');a.title='Open local Windows launcher';$('launch').append(a);
   let command=make('code','','node tools/dev/'+(d.id==='B'?'boss3d.mjs play':'field.mjs play '+d.id));command.id='how';$('launch').append(command);
   if(d.id==='B'){
-   $('launch').append(link('Open all eight fights ↗','../boss3d/review/index.html','action'));
+   if(d.workshop)$('launch').append(link('Open all eight fights ↗',d.workshop,'action'));
    $('metrics').children[1].replaceChildren(make('dt','','Matching runs'),make('dd','',d.checked+' / 8'));
   }
  }

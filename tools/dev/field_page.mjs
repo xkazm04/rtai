@@ -15,7 +15,7 @@ const controls = {
   '06': 'Read patrol paths and slip past the guards.',
   '07': 'Time the jumps between suspended platforms.',
   '09': 'Play cards to redirect the flying mail.',
-  '10': 'Steer through the gates in the harbour.',
+  '10': 'W climbs, S dives, A/D banks. Hold left click or E for boost. Space or right click slows down and assists steering. On a pad, use the left stick, RT/A and LT/B.',
 };
 const focus = {
   '01': 'How many different routes can a single inspection support?',
@@ -80,7 +80,8 @@ export function mission(dir, row, phase) {
 function bosses(dir) {
   const report = tellFrames(dir) ?? load(dir, 'boss/tells.json');
   if (!report) return null;
-  return { ...report, id: 'B', name: 'Boss workshop', genre: 'Action RPG',
+  const workshop = ['../boss3d/index.html', '../boss3d/review/index.html'].find(path => file(dir, path));
+  return { ...report, workshop, id: 'B', name: 'Boss workshop', genre: 'Action RPG',
     hour: 1, hero: 0, info: null, controls: 'Esc pauses the arena. Enable impact areas and timing hints independently for practice.',
     focus: 'Follow the shoulder, track the held pose and react to the release. Look for an honest opening after each committed attack.',
     brief: 'Servo and Kiln  /  Read the wind-up', state: report.ready ? 'Playable' : 'Preview' };

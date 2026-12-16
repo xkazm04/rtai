@@ -52,7 +52,7 @@ func _start(id: String) -> void:
 		return
 	var pilot: bool = _mode in ["check", "review", "bench", "film"]
 	if _game.has_method(&"set_pilot"):
-		_game.call(&"set_pilot", pilot)
+		_game.call(&"set_pilot", pilot or _mode == "tour")
 	add_child(_game)
 	if pilot:
 		add_child(_proof)
@@ -87,7 +87,11 @@ func _physics_process(_dt: float) -> void:
 	if _hold > 0:
 		_hold -= 1
 		return
-	_game.call(&"advance", false)
+	advance(false)
+
+
+func advance(pilot: bool) -> void:
+	_game.call(&"advance", pilot)
 	var result: StringName = _game.get(&"outcome")
 	if not result.is_empty():
 		_ending = true
@@ -98,7 +102,7 @@ func _pause(result: StringName) -> void:
 	_pointer = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
-	_ui.pause(_id, result)
+	_ui.pause(_id, result, _game != null)
 
 
 func _resume() -> void:

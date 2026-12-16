@@ -91,6 +91,13 @@ includes intervals of exactly 25 ms. Inspect `build/boss3d/pacing.json` for the 
 `build/boss3d/intervals.json` for the raw microseconds. Compare the same machine and resolution.
 The sample excludes startup, the camera orbit and the result card. Check those by hand.
 
+The 2026-12-16 movement pass at 1280 × 800 on the RTX Spark N1X (Windows,
+D3D12) covered 16,197 combat intervals over all eight fights. Mean rates ran
+from 59.996 to 60.011 fps. The highest 95th percentile was 19.524 ms and the
+longest frame took 24.085 ms. These figures describe a single machine and
+run. The pilot also finished with identical timing and health across the
+normal and training reviews.
+
 ## What to author
 
 | Change | Edit | What stays shared |

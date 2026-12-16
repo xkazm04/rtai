@@ -18,6 +18,7 @@ var _panel: VBoxContainer
 var _focus: Button
 var _board_open: bool = false
 var _can_resume: bool = false
+var _session := Roster.new()
 
 
 func _ready() -> void:
@@ -76,6 +77,8 @@ func roster(previous: String) -> void:
 		var copy: String = "%s     %s\n%s" % [id, Roster.title(id), Roster.genre(id)]
 		var b: Button = _button(grid, copy, _pick.bind(id))
 		Card.decorate(b, id)
+		if _session.cleared.has(id):
+			Card.stamp(b, tr(&"FIELD__CLEARED"))
 		if not _focus or id == previous:
 			_focus = b
 	@warning_ignore("return_value_discarded")
@@ -88,7 +91,7 @@ func _pick(id: String) -> void:
 	select.emit(id)
 
 
-func pause(id: String, result: StringName) -> void:
+func pause(id: String, result: StringName, interactive: bool = true) -> void:
 	_sheet(Color(INK, .88))
 	_board_open = false
 	_can_resume = result.is_empty()
@@ -96,6 +99,12 @@ func pause(id: String, result: StringName) -> void:
 	if _can_resume:
 		_label(&"DELIVERY__PAUSE", 38, PAPER)
 		_focus = _button(_panel, tr(&"DELIVERY__RESUME"), _continue)
+	elif interactive and result == &"win":
+		var next: String = _session.complete(id)
+		_label(&"FIELD__ALL" if next.is_empty() else &"FIELD__SUCCESS", 38, PAPER)
+		if not next.is_empty():
+			var copy: String = tr(&"FIELD__NEXT").format({"job": Roster.title(next)})
+			_focus = _button(_panel, copy, _pick.bind(next))
 	else:
 		_label(&"FIELD__SUCCESS" if result == &"win" else &"FIELD__FAIL", 38, PAPER)
 	var retry: Button = _button(_panel, tr(&"DELIVERY__RESTART"), _pick.bind(id))

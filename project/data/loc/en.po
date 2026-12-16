@@ -1234,6 +1234,15 @@ msgstr "RTAI   /   PORT AUTHORITY"
 msgid "FIELD__JOBS"
 msgstr "Side missions"
 
+msgid "FIELD__NEXT"
+msgstr "Next   /   {job}"
+
+msgid "FIELD__CLEARED"
+msgstr "Cleared"
+
+msgid "FIELD__ALL"
+msgstr "All jobs complete"
+
 msgid "FIELD__SUCCESS"
 msgstr "Job complete"
 

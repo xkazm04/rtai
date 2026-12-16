@@ -3,6 +3,9 @@
 Choose **Side missions** on the developer test menu or run `node tools/dev/field.mjs`.
 Use Esc or Start to pause, resume, retry or return to the board. The board remembers
 which job you picked when you return. Each launch creates a fresh scene.
+On a win, **Next** offers the next uncleared mission and wraps around the board.
+Retry and Choose a mission remain available. Cleared stamps last until you
+leave the side mission board.
 These are developer prototypes. No campaign flags, inventory, saves or unlocks change.
 [The missing shipment](campaign_modes.md) describes the possible future connections.
 
@@ -37,6 +40,7 @@ node tools/dev/field.mjs review 05
 node tools/dev/field.mjs bench 05
 node tools/dev/field.mjs film 05
 node tools/dev/field.mjs walk
+node tools/dev/field.mjs tour
 node tools/dev/field.mjs page
 ```
 
@@ -69,9 +73,14 @@ uses an archived review at `build/field/boss-previous/review/` when available.
 - **Film** uses the Godot Movie Maker clock and records the result screen after
   the terminal tick. That extra 1.5 s is outside the measured play time.
   FFmpeg and ffprobe produce and check the H.264/AAC copy beside the AVI.
-- **Walk** opens every installed job from the board and checks pause, pointer
-  restoration, restart, return and focus. See `build/field/board.png` and the
+- **Walk** uses mapped directional, confirm and pause events to open every
+  installed job. It checks pause, pointer and viewport restoration, restart,
+  teardown, return and focus. See `build/field/board.png` and the
   pause cards. It exercises the real scenes with pilot control disabled.
+- **Tour** takes the pilots through the same Next prompts in a single process.
+  It checks each win, duration, selection, scene teardown and the final board.
+  It captures `tour-<id>.png` and `tour-cleared.png`. The pilots run faster than
+  real time to catch integration errors between missions.
 - **Page** reads completed runs from `build/field/<id>/`. Pass a number from 1
   to 3 to also write the first snapshot for that hour. The snapshot copies
   the captured media into its own history folder. Previous snapshots are

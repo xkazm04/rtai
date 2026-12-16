@@ -11,6 +11,21 @@ const FOLDERS: Dictionary[String, String] = {
 	"09": "rewire",
 	"10": "mail",
 }
+## A session lasts until the player leaves this board. No campaign state is written.
+var cleared: Dictionary[String, bool] = {}
+
+
+func complete(id: String) -> String:
+	if not available(id):
+		return ""
+	cleared[id] = true
+	var order: Array[String] = FOLDERS.keys()
+	var current: int = order.find(id)
+	for step: int in range(1, order.size()):
+		var candidate: String = order[(current + step) % order.size()]
+		if not cleared.has(candidate) and available(candidate):
+			return candidate
+	return ""
 
 
 static func path(id: String) -> String:

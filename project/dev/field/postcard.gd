@@ -37,6 +37,23 @@ static func decorate(b: Button, id: String) -> void:
 		pic.offset_bottom = 95.
 
 
+static func stamp(b: Button, caption: String) -> void:
+	var tag := PanelContainer.new()
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(tag)
+	var plate: StyleBoxFlat = TestMenuStyle.plate(Color("106557"))
+	plate.set_corner_radius_all(4)
+	plate.content_margin_top = 4
+	plate.content_margin_bottom = 4
+	plate.content_margin_left = 10
+	plate.content_margin_right = 10
+	tag.add_theme_stylebox_override(&"panel", plate)
+	var label: Label = TestMenuStyle.label(caption, 16, Color.WHITE)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_child(label)
+	tag.position = Vector2(12., 12.)
+
+
 static func backdrop(parent: Control) -> void:
 	var path: String = "res://dev/field/minutes/office.png"
 	if not ResourceLoader.exists(path):
