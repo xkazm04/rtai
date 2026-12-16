@@ -1,9 +1,10 @@
 {
   "keep": "until 2027-01-15",
   "owner_area": "03",
-  "purpose": "Compare deliberate, short and random Kerf presses through Ohm's contact against a staged sentry formation on the gauntlet street.",
+  "purpose": "Compare aimed and short Kerf presses through Ohm's contact against a staged moving file and an unmodified wave-six formation on the street.",
   "schema": "gtai.dev-manifest/1",
   "users": [
-    "test project/tests/integration/test_soul_relay.gd"
+    "test project/tests/integration/test_soul_relay.gd",
+    "test project/tests/integration/test_relay_moving.gd"
   ]
 }

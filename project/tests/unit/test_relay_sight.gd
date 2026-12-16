@@ -116,3 +116,32 @@ func test_pending_bridge_stops_on_a_block_or_death_and_keeps_still_when_reduced(
 	arena.rivet.hp = 0
 	stroke.wait_for(ghost, false)
 	assert_false(stroke.pending)
+
+
+func test_leaving_a_stacked_pair_drops_the_cue_on_the_first_away_sample() -> void:
+	_charge()
+	@warning_ignore("return_value_discarded")
+	_foe(-1.5, 0)
+	@warning_ignore("return_value_discarded")
+	_foe(0, 2.0)
+	@warning_ignore("return_value_discarded")
+	_foe(0.01, 2.01)
+	_tick()
+	var view: KerfChainView = _view()
+	assert_true(view._idle)
+	assert_true(view._ready_turn)
+	var bits: int = PlayerCommand.pack_aim(Vector2.LEFT, session.actions, 6.0)
+	session.stage.tick += 1
+	session.pilot.drive(session.stage, TickInput.new(bits))
+	view._process(0.0)
+	assert_false(view._idle)
+	assert_false(view._ready_turn)
+	assert_false(view._stroke.short)
+	assert_null(view._route)
+	assert_gt(relay.left, 0)
+	session.stage.tick += 1
+	bits |= 1 << session.actions.bit(&"ghost_deploy_3")
+	session.pilot.drive(session.stage, TickInput.new(bits))
+	assert_false(relay.reserved)
+	_run(30)
+	assert_eq(chain.bent_index, -1)
