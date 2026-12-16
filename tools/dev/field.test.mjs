@@ -7,7 +7,7 @@ import { jobs, live, valid } from './field.mjs';
 import { clipPlan } from './field_reel.mjs';
 import { cuts } from './field_cues.mjs';
 import { compare } from './field_tells.mjs';
-import { mission, peakSeries, publish } from './field_page.mjs';
+import { mission, peakSeries, publish, studioExamples } from './field_page.mjs';
 import { PROJECT } from '../lib/repo.mjs';
 
 const log = { schema: 'gtai.field_run/1', ticks: 3600, outcome: 'win', frames: [30], mission: { clues: 5 } };
@@ -162,4 +162,23 @@ test('field: the highlights use two original-speed clips per mission and stay in
   assert.doesNotMatch(plan.graph, /Dockstrike/);
   assert.throws(() => clipPlan([{ ...sources[0], ticks: 240 }]), /Review cuts/);
   assert.throws(() => clipPlan([{ ...sources[0], id: '08' }]), /Review cuts/);
+});
+
+test('field: latest mapped inputs must match the whole run before replacing tips', t => {
+  const base = sandbox(t);
+  const dir = join(base, 'field');
+  const studio = join(base, 'studio');
+  mkdirSync(dir);
+  const file = 'cuts/02/05/device-1.png';
+  mkdirSync(join(studio, 'cuts/02/05'), { recursive: true });
+  writeFileSync(join(studio, file), 'image');
+  const row = { id: '05', time: 61, repeats: [], info: { n: 9 }, alternate: [{ tick: 61, action: 'Look', file }] };
+  writeFileSync(join(studio, 'hour-02.json'), JSON.stringify({ phase: '02', rows: [row] }));
+  const job = { id: '05', ready: true, time: 61, info: { n: 8 }, tips: [] };
+  studioExamples(dir, [job]);
+  assert.deepEqual(job.tips, []);
+  job.info.n++;
+  studioExamples(dir, [job]);
+  assert.equal(job.tips[0].url, '../studio/' + file);
+  assert.equal(job.tips[0].text, 'Look');
 });

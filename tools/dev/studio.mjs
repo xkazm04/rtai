@@ -5,7 +5,7 @@ import { join, relative, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, readJson } from '../lib/repo.mjs';
 import { jobs } from './field.mjs';
-import { mission } from './field_page.mjs';
+import { mission, peakSeries } from './field_page.mjs';
 import { shots, order, firstPass } from './studio_notes.mjs';
 
 const build = join(ROOT, 'build');
@@ -38,6 +38,8 @@ function field(id, strict) {
   const image = t => join(folder, t + '.png');
   const selection = [...new Set(note.marks.map(t => nearest(ticks, t)))];
   return { id, name, genre, controls, info, stats, time, slug: job[1],
+    repeats: result.repeats.filter(r => (r.label === 'First pass' && ['01', '05'].includes(id)) ||
+      (r.label === 'Board start' && ['01', '05', '09'].includes(id))), peaks: result.peaks,
     before: existsSync(before) ? url(before) : null,
     now: image(nearest(ticks, note.compare[0])),
     concept: existsSync(join(board, result.art)) ? url(join(board, result.art)) : null,
@@ -53,11 +55,13 @@ function boss(id, strict) {
   const key = id + '-express';
   const statsFile = join(bosses, 'pacing.json');
   const live = get(statsFile)?.[key];
-  const ticks = get(join(bosses, 'intervals.json'))?.ticks?.[key];
+  const intervals = get(join(bosses, 'intervals.json'));
+  const ticks = intervals?.ticks?.[key];
   const stats = live && ticks === run.finish ? live : null;
   if (strict && !stats) throw Error('Run a matching boss benchmark for ' + id);
   const film = join(bosses, key + '.mp4');
-  const before = join(history, 'boss3d', 'review', id, 'express', shots[id].marks[0] + '.png');
+  const pose = join('review', id, 'express', shots[id].marks[0] + '.png');
+  const before = [join(history, 'boss3d', pose), join(root, 'before', pose)].find(existsSync);
   const image = mark => join(bosses, 'review', id, 'express', mark + '.png');
   const training = get(join(bosses, 'training', 'runs.json'))?.runs?.find(r => r.boss === id && r.art === 'express');
   const frames = shots[id].marks.map(mark => ({
@@ -69,8 +73,9 @@ function boss(id, strict) {
   }
   return { id, name: id === 'servo' ? 'Servo' : 'Kiln', genre: 'Boss workshop', slug: 'boss',
     controls: 'Use Esc or Start for the workshop. Pick an attack to rehearse it. Switch on impact areas and timing hints separately.',
-    info: { health: run.hp, returns: run.returns }, stats, time: run.finish / 60,
-    before: existsSync(before) ? url(before) : null, now: frames[0].file, concept: null,
+    info: { health: run.hp, returns: run.returns }, stats,
+    peaks: stats ? peakSeries(intervals.usec[key]) : [], repeats: [], time: run.finish / 60,
+    before: before ? url(before) : null, now: frames[0].file, concept: null,
     frames, film: existsSync(film) ? film : null };
 }
 
@@ -91,16 +96,21 @@ function snapshot(row, phase) {
     }
     return url(target);
   };
-  const { title, body, engine, start } = shots[row.id];
+  const { title, body, engine, start, alternateStart } = shots[row.id];
   const altDir = join(root, 'alternate', row.id);
   const tests = get(join(altDir, 'index.json')) || [];
   const alternate = tests.map(({ tick, file, action }) => {
     if (!/^device-\d+\.png$/.test(file) || !Number.isInteger(tick)) throw Error('Bad controller still');
     return { tick, action, file: save(join(altDir, file)) };
   });
+  const other = join(altDir, 'alternate.mp4');
+  const alternateFilm = existsSync(other) && mtime(other) >= mtime(join(altDir, 'index.json'))
+    ? save(other) : null;
+  const alternateCut = join(dest, 'alternate-select.mp4');
+  const alternateClip = alternateFilm && mtime(alternateCut) >= mtime(other) ? url(alternateCut) : null;
   const clip = join(dest, 'select.mp4');
-  return { ...row, title, body, engine, start, alternate,
-    clip: existsSync(clip) && mtime(clip) >= mtime(row.film) ? url(clip) : null,
+  return { ...row, title, body, engine, start, alternate, alternateFilm, alternateStart, alternateClip,
+    clip: row.film && existsSync(clip) && mtime(clip) >= mtime(row.film) ? url(clip) : null,
     film: save(row.film), now: save(row.now),
     frames: row.frames.map(f => ({ ...f, file: save(f.file), aid: save(f.aid, 'guide-') })) };
 }
@@ -114,8 +124,14 @@ export function publish(phase) {
     rows.push(snapshot(row, phase));
   }
   const reel = 'cuts/' + phase + '/showreel.mp4';
-  const meta = { phase, rows, reel: existsSync(join(root, reel)) ? reel : null,
+  const sheet = 'edits-' + phase + '.csv';
+  const edited = mtime(join(root, reel));
+  const ready = edited && rows.every(r => r.film && mtime(join(root, r.film)) <= edited);
+  const meta = { phase, rows, reel: ready ? reel : null,
+    sheet: ready && mtime(join(root, sheet)) >= edited ? sheet : null,
     previous: existsSync(join(root, 'hour-01.html')),
+    combat: existsSync(join(root, 'workshop.mp4')) ? 'workshop.mp4' : null,
+    workshop: existsSync(join(bosses, 'index.html')),
     baseline: existsSync(join(board, 'hour-03.html')) };
   const source = readFileSync(new URL('./studio.html', import.meta.url), 'utf8');
   const html = source.replace('/* STUDIO_DATA */', () => embed(meta));

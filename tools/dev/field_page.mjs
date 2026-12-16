@@ -126,6 +126,32 @@ function archive(dir, payload) {
   return local;
 }
 
+// The studio stores alternate inputs separately. Only pair them with a board
+// whose timed runs still match the captures, and leave historical pages alone.
+export function studioExamples(dir, data) {
+  const studio = load(dir, '../studio/hour-02.json');
+  if (studio?.phase !== '02' || !Array.isArray(studio.rows)) return '';
+  const rows = new Map(studio.rows.map(row => [row.id, row]));
+  const jobs = data.filter(job => job.id !== 'B');
+  if (!jobs.every(job => job.ready && rows.get(job.id)?.time === job.time &&
+    isDeepStrictEqual(job.info, rows.get(job.id).info))) return '';
+  for (const job of jobs) {
+    const source = rows.get(job.id);
+    job.repeats = source.repeats;
+    const steps = source.alternate ?? [];
+    job.tips = steps.every(a => /^cuts\/02\/\d\d\/device-\d+\.png$/.test(a.file) &&
+      file(dir, '../studio/' + a.file)) ? steps.map((a, i) => ({
+      url: '../studio/' + a.file, label: 'Step ' + (i + 1),
+      text: a.action, note: 'Alternate input sequence at ' + ((a.tick - 1) / 60).toFixed(1) + ' seconds.',
+    })) : [];
+  }
+  if (studio.reel === 'cuts/02/showreel.mp4' && file(dir, '../studio/' + studio.reel) &&
+      jobs.every(job => job.film && latest(dir, job.film) <= latest(dir, '../studio/' + studio.reel))) {
+    return '../studio/' + studio.reel;
+  }
+  return '';
+}
+
 export function publish(dir, hour = '') {
   if (hour && !/^[1-3]$/.test(hour)) throw Error('Expected hour 1, 2 or 3');
   mkdirSync(dir, { recursive: true });
@@ -142,7 +168,8 @@ export function publish(dir, hour = '') {
   const clips = data.filter(d => d.id !== 'B' && d.film);
   const reel = clips.length === jobs.length && clips.every(d => latest(dir, 'reel.mp4') > latest(dir, d.film))
     ? 'reel.mp4' : '';
-  const meta = { label, built: new Date().toISOString(), data, history, reel };
+  const fresh = hour ? '' : studioExamples(dir, data);
+  const meta = { label, built: new Date().toISOString(), data, history, reel: fresh || reel };
   const drill = readFileSync(new URL('./field_drill.html', import.meta.url), 'utf8');
   const pairs = readFileSync(new URL('./field_compare.html', import.meta.url), 'utf8');
   const render = value => readFileSync(new URL('./field_view.html', import.meta.url), 'utf8')

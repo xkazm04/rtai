@@ -39,11 +39,36 @@ export const shots = {
     engine: 'The party RPG and this investigation share the same evidence register. Here it unlocks a verdict without consuming an inventory slot.',
     marks: [30, 220, 1112, 2285, 3109, 3695, 4312, 4533], compare: [30, 30], start: .1,
   },
-  '03': { marks: [30, 360, 960, 1580, 2300, 3200, 3950], compare: [30, 30], start: 12 },
-  '06': { marks: [26, 352, 720, 1380, 2190, 2620, 3350], compare: [26, 26], start: 3 },
-  '07': { marks: [39, 320, 1000, 1820, 2550, 2850, 3700], compare: [39, 39], start: 21 },
-  '09': { marks: [30, 234, 691, 1500, 2130, 3300, 4100], compare: [30, 30], start: 9 },
-  '10': { marks: [119, 352, 1000, 1756, 2230, 3150, 3550], compare: [119, 119], start: 18 },
+  '03': {
+    title: 'The cost of a quick win',
+    body: 'Link all three party members to free Daystar. In the alternate run, stripping the first collector ends the rescue. Watch the crippled manta struggle to fly.',
+    engine: 'A shared command clock and separate role effects let the same party rescue a creature or dismantle it. The choice changes the animation and the outcome.',
+    marks: [3385, 30, 458, 766, 1665, 2887, 3541, 3635], compare: [30, 30], start: 56, alternateStart: 14.9,
+  },
+  '06': {
+    title: 'The dock counts people as cargo',
+    body: 'Use the relay for a long diversion, or hold Dash to send a porter to the press. Release before the transfer ends to spare him.',
+    engine: 'An observer sends a last known position to a colleague. Repeat the same decoy and fewer porters follow it.',
+    marks: [26, 353, 1157, 1925, 2791, 2854, 2887, 3715], compare: [26, 26], start: 44.65,
+  },
+  '07': {
+    title: 'Five trains, one departure',
+    body: 'Take the high line and release as the cable turns gold. Drop onto the freight cars for extra stamps. A wrong landing under a press costs a heart.',
+    engine: 'Moving platforms carry momentum across jumps. A short grace period protects a late release. Springs reward a deliberate fast descent.',
+    marks: [32, 494, 645, 773, 895, 1910, 3040, 3933], compare: [32, 30], start: 0,
+  },
+  '09': {
+    title: 'The house takes a finger',
+    body: 'Pawn a finger to remove a card and get one more energy this turn. Break the dealer or take the Vault Key. The second recording shows a heist with a living dealer.',
+    engine: 'The forecast plays out the selected card and the reply without spending anything. A second set of inputs checks the exact vault and hull totals.',
+    marks: [30, 205, 950, 1966, 2048, 3849, 3908, 3959], compare: [30, 30], start: 60.45, alternateStart: 36.2,
+  },
+  '10': {
+    title: 'No seat belts in First Class',
+    body: 'Dip into a violet underpass to pick up a fare. Carry the passenger to the ring for cash or risk a roll for double. Get the timing wrong and parts rain down over the harbour.',
+    engine: 'A fare has its own lifecycle from pickup to payout. The gate can still count after a botched delivery.',
+    marks: [2730, 119, 753, 1670, 2644, 2924, 2981, 3982], compare: [119, 119], start: 43.8,
+  },
 };
 export const order = ['02', '04', 'servo', 'kiln', '01', '05', '03', '06', '07', '09', '10'];
 export const firstPass = order.slice(0, 6);

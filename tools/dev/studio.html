@@ -92,12 +92,26 @@ pre{font:13px/1.45 Consolas,monospace;white-space:pre-wrap;color:var(--mint);bac
 @media(min-width:1450px) and (max-height:990px){.shell{max-width:min(95%,143vh)}}
 @media(max-width:1010px){.layout{grid-template-columns:minmax(0,1fr) 225px;gap:17px}.top{flex-wrap:wrap}.row{gap:8px;padding:6px 4px}.row b{font-size:13px}.row small{font-size:11px}.row img{width:26%}.metric{padding-left:8px}.count span{display:none}.episode{display:none}}
 @media(max-width:790px){.shell{width:93%}header{height:57px}.brand{font-size:14px;gap:8px}.stamp{font-size:20px}nav{gap:12px;font-size:12px}.layout{display:flex;flex-direction:column;padding-top:18px;gap:17px}.switch{overflow:auto;max-width:100%}.switch button{padding:7px 10px}.top{margin-bottom:10px}.metric small{font-size:9px;letter-spacing:0}.metric strong{font-size:14px}.count{gap:4px}.count button{width:23px}.shot span{display:none}.links{gap:12px}#frames{gap:5px}.foot{display:block}#menu{display:grid;grid-template-columns:1fr 1fr}.row{padding-block:8px}.row .index{display:none}#baseline,#previous{display:none}.meter{margin-top:12px}.playerbar{gap:9px}.row img{aspect-ratio:1.25}.row small{font-size:10px}.row b{font-size:13px}.row .name{min-width:0}.lab{height:23px}.cap{font-size:9px}}
+#chart{margin:19px 0}
+#timeline{display:flex;align-items:end;gap:2px;height:62px;background:linear-gradient(to top,#132843,transparent)}
+#timeline button{flex:1;min-width:0;padding:0;display:block;background:var(--mint);border-radius:1px 1px 0 0}
+#timeline .slow{background:#ffbf38}
+#timeline .long{background:#fc7258}
+#timeline button:hover,#timeline button:focus-visible{background:white}
+#interval{font:13px/1.6 Consolas,monospace;color:#e8f3ff}
+#sheet,#other,#workshop,#lesson,#combat{color:var(--mint)}
+@media(max-width:790px){.foot span{display:block}.brand{gap:6px}#combat{font-size:11px}nav{gap:10px}}
+@media(max-width:370px){.brand{font-size:12px}.stamp{font-size:16px}#reel{padding:7px 10px}}
+#gesture{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#watch{background:#1d3d54;color:#91ffe4;padding:7px 12px;border-radius:4px;font-weight:600}
+@media(min-width:791px){.row img{width:24%;max-height:46px}.row{padding-block:6px}.top{flex-wrap:wrap}}
+@media(max-width:480px){.shell{width:94%}.switch{flex-wrap:wrap;overflow:visible}.switch button{padding:7px 9px}.row{padding:6px 2px;gap:5px}.links{row-gap:14px}.row img{width:27%}}
 </style>
 </head>
 <body><div class="shell">
 <header>
 <div class="brand"><div class="stamp">RTAI</div>After Hours <span id="phase" class="episode"></span></div>
-<nav><a id="baseline" href="../field/hour-03.html">Original runs</a><a id="previous" href="hour-01.html">Hour 01</a><button id="reel">Play reel</button></nav>
+<nav><a id="baseline" href="../field/hour-03.html">Original runs</a><a id="previous" href="hour-01.html">Hour 01</a><button id="combat">Boss reel</button><button id="reel">Play reel</button></nav>
 </header>
 <div class="layout">
 <main>
@@ -119,10 +133,10 @@ pre{font:13px/1.45 Consolas,monospace;white-space:pre-wrap;color:var(--mint);bac
 <video id="video" controls playsinline preload="none" hidden></video>
 </div>
 <div class="playerbar"><div id="frames"></div><div class="count"><button id="prev" aria-label="Previous still">‹</button><span id="slot"></span><button id="next" aria-label="Next still">›</button></div></div>
-<p id="gesture" hidden></p>
+<div id="gesture" hidden><p id="stamp"></p><button id="watch">Play alternate run</button></div>
 <div class="meter" id="meter"></div>
-<div class="links"><a id="film" class="launch">Open recording</a><a id="png" target="_blank">Full-size still</a><a id="notes" target="_blank">Engine notes</a><a id="clip">Six-second cut</a></div>
-<details id="more"><summary>Controls and run details</summary><p id="controls"></p><pre id="launch"></pre><p id="match"></p><pre id="proof"></pre></details>
+<div class="links"><a id="film" class="launch">Open recording</a><a id="png" target="_blank">Full-size still</a><a id="notes" target="_blank">Engine notes</a><a id="clip">Six-second cut</a><a id="other">Alternate run</a><a id="otherClip">Alternate cut</a><a id="workshop">All four styles</a><a id="lesson">Read the attacks</a></div>
+<details id="more"><summary>Controls and run details</summary><p id="controls"></p><pre id="launch"></pre><p id="match"></p><div id="chart" hidden><div id="timeline" role="group" aria-label="Slowest frame in each second of live play"></div><p id="interval" aria-live="polite"></p><p id="repeat"></p></div><pre id="proof"></pre></details>
 </main>
 <aside>
 <div class="lab">Select a run <span id="total"></span></div>
@@ -130,7 +144,7 @@ pre{font:13px/1.45 Consolas,monospace;white-space:pre-wrap;color:var(--mint);bac
 <section aria-live="polite"><h2 id="story"></h2><p id="summary"></p><div class="type">Reusable mechanic</div><p id="engine"></p></section>
 </aside>
 </div>
-<div class="foot"><span>Developer capture &nbsp; / &nbsp; Mature language and robot destruction</span><span>Fixed 60 Hz replay &nbsp; · &nbsp; Live timing measured separately</span></div>
+<div class="foot"><span>Developer capture &nbsp; / &nbsp; Mature language and robot destruction</span><a id="sheet" download>Shot list · CSV</a><span>Fixed 60 Hz replay &nbsp; · &nbsp; Live timing measured separately</span></div>
 </div>
 <script>
 'use strict';
@@ -153,6 +167,24 @@ function timing() {
   el('meter').innerHTML = items.map(([name, val]) => '<div class="metric"><small>'+name+'</small><strong>'+val+'</strong></div>').join('');
   value('match', b ? 'Live run at 1280 × 800 with a 60 FPS cap. The 95th percentile and peak are frame intervals in milliseconds. The last number counts intervals at or above 25 ms out of '+b.frames+'. Video playback is a separate fixed-rate capture.' : 'Live measurement pending. The 60 Hz recording does not measure live frame delivery.');
 }
+function chart() {
+  const values = row.peaks||[], area = el('timeline');
+  el('chart').hidden = !values.length;
+  area.replaceChildren();
+  const max = Math.max(34,...values);
+  const label = i => 'At '+time(i)+'   /   longest frame '+values[i].toFixed(2)+' ms';
+  values.forEach((value,i)=>{
+    const b = document.createElement('button');
+    b.className = value>=33.33?'long':value>=25?'slow':'';
+    b.style.height = (100*value/max)+'%';
+    b.title = label(i);
+    b.setAttribute('aria-label',b.title);
+    b.onpointerenter = b.onfocus = b.onclick = ()=>el('interval').textContent=label(i);
+    area.append(b);
+  });
+  if (values.length) value('interval',label(values.indexOf(Math.max(...values))));
+  value('repeat',(row.repeats||[]).map(r=>r.label+'   ·   '+r.stats.mean_fps.toFixed(2)+' fps   ·   '+r.stats.over_25+' frames at 25 ms or longer.').join('  '));
+}
 function mode(name, play = true) {
   if (!row) return;
   if (name==='compare' && !row.before || name==='art' && !row.concept || name==='film' && !row.film) name='frame';
@@ -163,7 +195,7 @@ function mode(name, play = true) {
     thumbs();
   }
   view = name;
-  const isVideo = name==='film'||name==='reel', f = slides[step], art = name==='art';
+  const isVideo = ['film','reel','other','combat'].includes(name), f = slides[step], art = name==='art';
   for (const b of document.querySelectorAll('[data-view]')) {
     b.setAttribute('aria-selected',b.dataset.view===view);
   }
@@ -172,13 +204,13 @@ function mode(name, play = true) {
   el('flag').hidden = !art && name!=='guide';
   vid.hidden = !isVideo;
   vid.pause();
-  const reel = name==='reel';
-  value('heading',reel?'After Hours':row.name);
-  value('genre',reel?'Studio reel   /   Real-time gameplay':row.genre+'   /   '+(row.slug==='boss'?'Express Blue':'Mission '+row.id));
+  const reel = name==='reel' || name==='combat';
+  value('heading',name==='combat'?'Boss workshop':reel?'After Hours':row.name);
+  value('genre',name==='other'?'Alternate run   /   Recorded inputs':reel?'Studio reel   /   Real-time gameplay':row.genre+'   /   '+(row.slug==='boss'?'Express Blue':'Mission '+row.id));
   if (isVideo) {
-    const source = reel ? data.reel : row.film;
+    const source = name==='combat' ? data.combat : reel ? data.reel : name==='other' ? row.alternateFilm : row.film;
     if (vid.getAttribute('src')!==source) {
-      vid.poster = reel ? data.rows[0].frames[0].file : row.frames[0].file;
+      vid.poster = name==='combat' ? data.rows.find(r=>r.id==='servo').frames[0].file : reel ? data.rows[0].frames[0].file : row.frames[0].file;
       vid.src = source;
     }
     if (play) vid.play().catch(()=>{});
@@ -192,7 +224,9 @@ function mode(name, play = true) {
   [...el('frames').children].forEach((b, i) => b.classList.toggle('active',i===step && ['frame','guide','alternate'].includes(name)));
   value('slot',pad(step+1)+' / '+pad(slides.length));
   el('gesture').hidden=name!=='alternate';
-  value('gesture','Mapped input   /   Frame '+f.tick+'   ·   '+(f.action||''));
+  link('film',name==='combat'?data.combat:name==='reel'?data.reel:name==='other'?row.alternateFilm:row.film);
+  el('watch').hidden=!row.alternateFilm;
+  value('stamp','Mapped input   /   Frame '+f.tick+'   ·   '+(f.action||''));
 }
 function pick(n) {
   step = (n+slides.length)%slides.length;
@@ -219,10 +253,14 @@ function select(r) {
   tab('guide').hidden=!row.frames.every(f=>f.aid);
   tab('film').hidden=!row.film;
   tab('compare').hidden=!row.before;
-  link('film',row.film);
+  link('other',row.alternateFilm);
+  link('otherClip',row.alternateClip);
+  link('lesson',boss&&data.workshop?'../field/index.html#read':null);
+  link('workshop',boss&&data.workshop?'../boss3d/index.html':null);
   link('notes','../../docs/bosses/engines/'+row.slug+'.md');
   link('clip',row.clip);
   timing();
+  chart();
   mode(['art','compare','film'].includes(prior) ? prior : 'frame',prior==='film');
 }
 function thumbs() {
@@ -247,8 +285,12 @@ function fullscreen(){
   else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(()=>{});
 }
 function boot() {
+  link('sheet',data.sheet);
+  el('combat').hidden=!data.combat;
+  el('combat').onclick=()=>mode('combat');
   el('reel').hidden=!data.reel;
   el('reel').onclick=()=>mode('reel');
+  el('watch').onclick=()=>mode('other');
   el('baseline').hidden=!data.baseline;
   el('previous').hidden=!data.previous||data.phase!=='02';
   value('phase',data.phase==='preview'?'Preview':'Hour '+data.phase);

@@ -2,7 +2,7 @@
 // One uninterrupted select per run, plus a native-size one-minute montage.
 // No retiming, simulated frames, overlays or music replacing game audio.
 import { execFileSync } from 'node:child_process';
-import { existsSync, renameSync, statSync } from 'node:fs';
+import { existsSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, readJson } from '../lib/repo.mjs';
@@ -71,13 +71,84 @@ function render(parts, output) {
   } catch {
     run(['-c:v', 'libx264', '-threads', '8', '-preset', 'fast', '-crf', '15']);
   }
-  const expected = parts.reduce((sum, p) => sum + p.length * 60, 0);
+  const expected = parts.reduce((sum, p) => sum + Math.round(p.length * 60), 0);
   if (Number(probe(temp).nb_frames) !== expected) throw Error('Unexpected duration in ' + temp);
   renameSync(temp, output);
   console.log(output, expected + ' frames');
 }
 
+// The style switches within a continuous beat use the same clock on both
+// sides of a cut. One break in Servo's pursuit keeps each boss at 30 s.
+export function bossPlan() {
+  const edit = (id, beats) => beats.map(([art, first, end]) => ({
+    id, film: '../boss3d/' + id + '-' + art + '.mp4', at: first / 60, length: (end - first) / 60,
+  }));
+  return [...edit('servo', [
+    ['express', 0, 237], ['edition', 237, 375], ['carbon', 375, 586], ['night', 586, 795],
+    ['express', 1020, 1280], ['edition', 1280, 1584], ['carbon', 1584, 1830], ['night', 1830, 2025],
+  ]), ...edit('kiln', [
+    ['night', 59, 227], ['carbon', 227, 362], ['express', 362, 492], ['edition', 492, 762],
+    ['night', 762, 1126], ['carbon', 1126, 1449], ['edition', 1449, 1637], ['express', 1637, 1859],
+  ])];
+}
+
+function workshop() {
+  const parts = bossPlan();
+  const sources = [...new Set(parts.map(p => p.film))];
+  const proof = readJson(join(home, '../boss3d/review/runs.json')).runs;
+  for (const film of sources) {
+    const file = join(home, film);
+    const video = probe(file);
+    const take = proof.find(r => film.endsWith('/' + r.boss + '-' + r.art + '.mp4'));
+    const times = parts.filter(p => p.film === film).map(p => Math.round((p.at + p.length) * 60));
+    if (!take || Number(video.nb_frames) < Math.max(...times, take.finish) ||
+        proof.some(r => r.boss === take.boss && JSON.stringify(r.frames) !== JSON.stringify(take.frames))) {
+      throw Error('Confirm synchronized capture of ' + film);
+    }
+  }
+  render(parts, join(home, 'workshop.mp4'));
+}
+
+export function alternatePlan(rows) {
+  return rows.filter(r => r.alternateFilm && Number.isFinite(r.alternateStart)).map(row => {
+    const { id, alternateStart: at, alternateFilm: film } = row;
+    if (at < 0 || !row.alternate.some(step => step.tick > at * 60 && step.tick <= (at + 6) * 60)) {
+      throw Error('Alternate cut misses its marked action for ' + id);
+    }
+    return { id, film, at, length: 6 };
+  });
+}
+
+// All file names are relative to the sheet. Use integer frames so a downstream
+// editor never loses a frame to decimal rounding or one-based review ticks.
+export function editList(phase, rows, montage, branches, combat) {
+  const title = new Map(rows.map(row => [row.id, row.name]));
+  const root = 'cuts/' + phase + '/';
+  const lines = ['Output,Run,Source,Source In,Source Out Exclusive,Edit In,Edit Out Exclusive,Frames,FPS'];
+  function sequence(file, parts) {
+    let cursor = 0;
+    for (const { id, film, at, length } of parts) {
+      const first = Math.round(at * 60);
+      const n = Math.round(length * 60);
+      if (!title.has(id) || !film || !Number.isInteger(first) || first < 0 || !Number.isInteger(n) || n < 1) {
+        throw Error('Invalid edit for ' + id);
+      }
+      const path = [file, title.get(id), film].map(cell => '"' + cell.replaceAll('"', '""') + '"');
+      lines.push([...path, first, first + n, cursor, cursor + n, n, 60].join(','));
+      cursor += n;
+    }
+  }
+  sequence(root + 'showreel.mp4', montage);
+  if (combat.length) sequence('workshop.mp4', combat);
+  for (const row of rows) {
+    sequence(root + row.id + '/select.mp4', [{ ...row, at: row.start, length: 6 }]);
+  }
+  for (const shot of branches) sequence(root + shot.id + '/alternate-select.mp4', [shot]);
+  return lines.join('\r\n') + '\r\n';
+}
+
 function main(phase) {
+  if (phase === 'boss') return workshop();
   if (!['01', '02'].includes(phase)) throw Error('Select hour 01 or 02');
   const rows = readJson(join(home, 'hour-' + phase + '.json')).rows;
   const shots = plan(phase, rows);
@@ -93,7 +164,15 @@ function main(phase) {
       render([{ film, at: start, length: 6 }], output);
     }
   }
+  const branches = alternatePlan(rows);
+  for (const cut of branches) {
+    const source = probe(join(home, cut.film));
+    if (Number(source.nb_frames) < Math.round(60 * (cut.at + cut.length))) throw Error('Alternate too short');
+    render([cut], join(dir, cut.id, 'alternate-select.mp4'));
+  }
   render(shots, join(dir, 'showreel.mp4'));
+  const combat = existsSync(join(home, 'workshop.mp4')) ? bossPlan() : [];
+  writeFileSync(join(home, 'edits-' + phase + '.csv'), editList(phase, rows, shots, branches, combat));
   console.log(publish(phase));
 }
 
