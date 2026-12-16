@@ -99,22 +99,27 @@ static func pair(source: StringName, face: int, row: int) -> Vector4:
 ## Prefer the pair closest to the carried feet, then the live gait row.
 ## Penalise snapping to a narrow drawing while the wide leg is still out.
 static func match_feet(face: int, step: int, target: Vector4, last: int, age: int) -> int:
-	if age >= 18:
-		return step
 	var score: float = INF
 	var choice: int = step
 	for row: int in 8:
 		var natural: Vector4 = pair(&"", face, row)
 		var residual: Vector4 = natural - target
 		var lag: float = smoothstep(7.0, 17.0, float(age))
-		var gait: float = lerpf(8.0, 65.0, lag) * _gap(row, step)
+		var gait: float = lerpf(8.0, 45.0, lag) * _gap(row, step)
 		var change: float = 0.0 if last < 0 else 28.0 * _gap(last, row)
 		var gap: float = natural.z - natural.x
 		var seal: float = (
-			(1.0 - smoothstep(56.0, 126.0, gap)) * maxf(target.z - target.x - gap, 0.0)
+			(1.0 - smoothstep(104.0, 184.0, gap)) * maxf(target.z - target.x - gap, 0.0)
+		)
+		var shin: Vector2 = Vector2(
+			maxf(0.0, absf(residual.y) - 26.0), maxf(0.0, absf(residual.w) - 26.0)
 		)
 		var cost: float = (
-			residual.length_squared() + gait * gait + change * change + seal * seal * 2.0
+			residual.length_squared()
+			+ shin.length_squared() * 3.0
+			+ gait * gait
+			+ change * change
+			+ seal * seal * 3.0
 		)
 		if cost < score:
 			choice = row

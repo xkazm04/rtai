@@ -5,7 +5,7 @@ extends RefCounted
 ## foot into the current walk. The gait keeps its own phase and footfalls.
 ## Store both contacts in world print pixels so a turn need not release them.
 const FLAG: String = "--kronk-n41"
-const PASS: int = 6
+const PASS: int = 4
 const END: int = 20
 const RELEASE: Array[StringName] = [&"wide", &"lunge", &"stumble", &"buckle"]
 
@@ -96,6 +96,9 @@ func _move_pad(at: Vector2, goal: Vector2, bearing: bool) -> Vector2:
 	var last: float = 16.0 if bearing else 9.0
 	var k: float = smoothstep(first, last, float(age))
 	var lift: float = 16.0 if bearing else 34.0
+	# A foot that's already travelling up to a higher step or down to
+	# meet the ground has its own vertical clearance.
+	lift *= 1.0 - smoothstep(14.0, 76.0, absf(at.y - goal.y))
 	return at.lerp(goal, k) + Vector2.UP * sin(k * PI) * lift
 
 
@@ -104,16 +107,16 @@ static func _point(v: Vector2) -> Vector4:
 
 
 func frame(row: int) -> int:
-	return _display if age >= PASS and age < END else (row + _reverse) % 8
+	return _display if age >= PASS and settling else (row + _reverse) % 8
 
 
 func carry() -> Vector2:
 	if age >= END:
 		return Vector2.ZERO
 	var t: float = float(age)
-	var push: float = smoothstep(0.0, 4.0, t) * (1.0 - smoothstep(5.0, 10.0, t))
-	var settle: float = smoothstep(5.0, 10.0, t) * (1.0 - smoothstep(10.0, 17.0, t))
-	var dip: float = smoothstep(9.0, 11.0, t) * (1.0 - smoothstep(11.0, 19.0, t))
+	var push: float = smoothstep(0.0, 5.0, t) * (1.0 - smoothstep(5.0, 12.0, t))
+	var settle: float = smoothstep(5.0, 12.0, t) * (1.0 - smoothstep(12.0, 19.0, t))
+	var dip: float = smoothstep(9.0, 15.0, t) * (1.0 - smoothstep(15.0, 20.0, t))
 	var lean: float = -1.0 if _left else 1.0
 	return Vector2(lean * (21.0 * push - 12.0 * settle), 21.0 * push - 12.0 * settle + 14.0 * dip)
 
@@ -137,7 +140,7 @@ func draw_pass(trunk: KronkTrunk, ci: CanvasItem, dst: Rect2) -> void:
 	var ink: StringName = _source if age < PASS else &""
 	var nominal: Vector4 = KronkPads.pair(ink, face, maxi(_display, 0))
 	var desired: Vector4 = _feet - _point(KronkDraw.px(_at))
-	var adjustment: Vector4 = KronkAnkles.solve(nominal, desired)
+	var adjustment: Vector4 = KronkAnkles.solve(nominal, desired, trunk.dip_px)
 	var tex: Texture2D = trunk.leg_pose if age < PASS else trunk.legs
 	var tile: Rect2 = Rect2((face % 5) * 288, 0 if age < PASS else _display * 288, 288, 288)
 	if face >= 5:

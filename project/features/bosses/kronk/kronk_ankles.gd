@@ -2,7 +2,7 @@ class_name KronkAnkles
 extends RefCounted
 ## Two adjoining leg panels. The lower rails carry the boots as units,
 ## the middle rail hinges out as each knee takes compression.
-const BAND: PackedFloat32Array = [0.0, 0.556, 0.71, 0.855, 1.0]
+const BAND: PackedFloat32Array = [0.0, 0.556, 0.681, 0.806, 1.0]
 const PULL: PackedFloat32Array = [0.0, 0.0, 0.50, 1.0, 1.0]
 
 var nominal: Vector4
@@ -25,23 +25,28 @@ func _init() -> void:
 
 
 ## When the painted soles touch, carry them together. Limit convergence
-## to 78 percent of the centre panel so neither knee turns inside out.
-static func solve(at: Vector4, goal: Vector4) -> Vector4:
+## and shear across their gap so the inside edges of both pads stay round.
+static func solve(at: Vector4, goal: Vector4, load_y: float = 0.0) -> Vector4:
 	var d: Vector4 = goal - at
-	var a: Vector2 = Vector2(d.x, clampf(d.y, -76.0, 92.0)).limit_length(105.0)
-	var b: Vector2 = Vector2(d.z, clampf(d.w, -76.0, 92.0)).limit_length(105.0)
+	var lo: float = maxf(-76.0, load_y - 52.0)
+	var hi: float = minf(92.0, load_y + 52.0)
+	var a: Vector2 = Vector2(d.x, clampf(d.y, lo, hi)).limit_length(105.0)
+	var b: Vector2 = Vector2(d.z, clampf(d.w, lo, hi)).limit_length(105.0)
 	var gap: float = at.z - at.x
-	var split: float = smoothstep(25.0, 114.0, gap)
+	var split: float = smoothstep(80.0, 146.0, gap)
 	var mid: Vector2 = (a + b) * 0.5
 	var half: Vector2 = (b - a) * 0.5 * split
-	half.x = maxf(half.x, -_seam(gap) * 0.78)
+	var seam: float = _seam(gap)
+	half.x = maxf(half.x, -seam * 0.48)
+	var close: float = smoothstep(0.0, 0.35, -half.x / seam)
+	half.y = lerpf(half.y, clampf(half.y, -0.75 * seam, 0.75 * seam), close)
 	a = mid - half
 	b = mid + half
 	return Vector4(a.x, a.y, b.x, b.y)
 
 
 static func _seam(gap: float) -> float:
-	return maxf(30.0, gap * 0.5 - 43.0)
+	return maxf(14.0, gap * 0.5 - 63.0)
 
 
 func show_legs(ci: CanvasItem, tex: Texture2D, tile: Rect2, dst: Rect2) -> void:

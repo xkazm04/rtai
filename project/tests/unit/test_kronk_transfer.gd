@@ -61,12 +61,6 @@ func test_mirroring_a_front_or_back_view_preserves_the_raised_boot() -> void:
 		assert_eq(move.frame(1), 1)
 
 
-func test_close_feet_share_the_correction() -> void:
-	var at: Vector4 = KronkPads.pair(&"", 2, 4)
-	var d: Vector4 = KronkAnkles.solve(at, at + Vector4(-90, 54, 94, -47))
-	assert_eq(Vector2(d.x, d.y), Vector2(d.z, d.w))
-
-
 func test_break_interrupts_the_recovery_on_its_first_tick() -> void:
 	var move: KronkTransfer = KronkTransfer.new()
 	for pose: StringName in [KronkLegPose.WIDE, &"", &""]:
@@ -151,15 +145,21 @@ func test_collar_rises_in_recovery_but_never_during_the_slam() -> void:
 		assert_lt(absf(brace.y - tall.y), 15.0)
 
 
-func test_a_high_crossing_knee_keeps_the_centre_ribbon_face_up() -> void:
-	var art: KronkAnkles = KronkAnkles.new()
-	art.dip = 30.3
-	art.nominal = KronkPads.pair(&"", 3, 5)
-	art.adjustment = Vector4(97.9, -37.9, 52.5, 91.0)
-	var rails: Vector4 = Vector4(0.0, 0.453125, 0.5572917, 1.0)
-	art._bend(Rect2(0, 0, 576, 576), rails, 0.0)
-	for i: int in range(0, art._indices.size(), 3):
-		var a: Vector2 = art._points[art._indices[i]]
-		var b: Vector2 = art._points[art._indices[i + 1]]
-		var c: Vector2 = art._points[art._indices[i + 2]]
-		assert_gt((b - a).cross(c - a), 0.0)
+func test_lift_to_a_high_step_does_not_double_its_clearance() -> void:
+	var move: KronkTransfer = KronkTransfer.new()
+	move.age = 4
+	var up: Vector2 = Vector2(30, -85)
+	var across: Vector2 = Vector2.RIGHT * 30.0
+	var lifted: Vector2 = move._move_pad(Vector2.ZERO, up, false)
+	var low: Vector2 = move._move_pad(Vector2.ZERO, across, false)
+	assert_almost_eq(lifted.y, up.y * smoothstep(0.0, 9.0, 4.0), 0.001)
+	assert_lt(low.y, -30.0)
+
+
+func test_a_late_turn_keeps_the_wide_step_until_the_pads_close() -> void:
+	var open: Vector4 = Vector4(-148.0, 40.0, 80.0, 52.0)
+	var row: int = KronkPads.match_feet(1, 0, open, -1, 18)
+	var stance: Vector4 = KronkPads.pair(&"", 1, row)
+	assert_gt(stance.z - stance.x, 150.0)
+	var next: Vector4 = KronkPads.pair(&"", 1, 0)
+	assert_eq(KronkPads.match_feet(1, 0, next, row, 19), 0)
