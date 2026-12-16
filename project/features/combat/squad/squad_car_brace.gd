@@ -10,6 +10,8 @@ const SHADOW: Color = Color("#212939")
 
 var wrecked: bool = false
 var blocked: bool = false
+var sill: Transform2D = Transform2D.IDENTITY
+var _grip: float = 0.0
 var _fold: float = 0.0
 var _arms: Hands = Hands.new()
 var _jerk: float = 0.0
@@ -59,9 +61,14 @@ func settle(h: Fighter, box: Rect2, age: int, escape: SquadCarBreak.Exit, height
 		if mate:
 			var glance: float = smoothstep(2.0, 7.0, a) * (1.0 - smoothstep(10.0, 16.0, a))
 			look = Vector2.from_angle(lerp_angle(look.angle(), neighbour.angle(), glance))
+	_grip = 1.0 - smoothstep(2.0, 5.0, a) if escape != null else 0.0
 	_pose(edge - h.pos, brace, height / PPM)
 	_place_head(h.pos, look)
 	global_transform = Transform2D(0.0, h.pos * PPM)
+	# Fingers overlap the sill until the suspension lifts. The off hand
+	# then passes behind the escaping roof at the ordinary actor depth.
+	var touching: bool = escape == null or wrecked or age < 3
+	_arms.z_index = RenderLayers.z(&"vehicles" if touching else &"actors") + 1
 	_arms.queue_redraw()
 	queue_redraw()
 
@@ -88,7 +95,6 @@ func _pose(edge: Vector2, brace: float, height: float) -> void:
 	_chest += _span * _brace_hand * (0.18 * _stumble - 0.10 * _jerk)
 	_chest += Vector2.UP * (0.62 * _height - 0.60 * sink)
 	_contact = edge + _inward * (0.05 + 0.20 * _stumble)
-	_contact += ViewMode.shared().lift_px(1.1 - 0.77 * _stumble) / PPM
 
 
 func _place_head(at: Vector2, look: Vector2) -> void:
@@ -125,6 +131,9 @@ func _hand(side: float) -> Vector2:
 	var cross: Vector2 = _span * side
 	var support: Vector2 = _contact + cross * 0.33
 	support -= _inward * (0.14 - 0.11 * side)
+	if _grip > 0.0:
+		support += (sill * support - support).limit_length(0.40) * _grip
+	support += ViewMode.shared().lift_px(1.1 - 0.77 * _stumble) / PPM
 	var grip: Vector2 = Vector2(_inward.x * 0.59, 0.13 - absf(_inward.x) * 0.16)
 	var wrist: Vector2 = _hip + cross * 0.08 + grip
 	var hand: Vector2 = wrist.lerp(support, _reach)

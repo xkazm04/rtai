@@ -147,4 +147,27 @@ func _pose(card: Sprite2D, h: Fighter, box: Rect2, age: int, escape: SquadCarBre
 	card.texture = StreetStrips.get_tex(P55 if ViewMode.shared().art == "p55" else P70)
 	pose.wrecked = escape != null and _wrecked(box)
 	pose.blocked = escape != null and not escape.goal.is_finite()
+	pose.sill = _sill(h.pos, escape, age)
 	pose.settle(h, box, age, escape, _height(h))
+
+
+## Bring the two original points of contact along for the compression.
+## In local ground metres the turn is about the car, not the officer.
+func _sill(at: Vector2, escape: SquadCarBreak.Exit, age: int) -> Transform2D:
+	if escape == null or age >= 5 or host.stage.pilot == null:
+		return Transform2D.IDENTITY
+	var fling: DentCarFling = host.stage.pilot.ghosts.deploy.dump.fling
+	if fling.car == null or not escape.post.has_point(fling.from):
+		return Transform2D.IDENTITY
+	return sill_motion(fling, at, host.stage.tick)
+
+
+static func sill_motion(fling: DentCarFling, at: Vector2, tick: int) -> Transform2D:
+	var car: VehicleBody = fling.car
+	if car == null:
+		return Transform2D.IDENTITY
+	var body: Vector2 = car.pos
+	if LaunchArgs.on(DentCabView.FLAG):
+		body = DentCabView.body_at(car, fling, tick)
+	var turn: float = fling.head0.angle_to(car.head)
+	return Transform2D(turn, body - at) * Transform2D(0.0, at - fling.from)

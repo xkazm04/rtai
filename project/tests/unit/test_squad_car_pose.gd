@@ -41,7 +41,12 @@ func test_the_catch_starts_at_the_brace_and_recovers_over_the_moving_feet() -> v
 	pose.settle(officer, CAR, 11, null, HEIGHT)
 	var start: float = pose._chest.dot(leave.face)
 	assert_almost_eq(_lean(0), start, 0.001)
+	pose.sill = Transform2D(0.0, Vector2(0.24, 0.0))
+	pose.settle(officer, CAR, 2, leave, HEIGHT)
+	assert_eq(pose._arms.z_index, RenderLayers.z(&"vehicles") + 1)
 	var through: float = _lean(7)
+	assert_eq(pose._arms.z_index, RenderLayers.z(&"actors") + 1)
+	assert_eq(pose._grip, 0.0)
 	assert_gt(through, start)
 	officer.pos += Vector2.LEFT * 0.4
 	var before: Vector2 = officer.pos
