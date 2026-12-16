@@ -31,14 +31,21 @@ export function plan(phase, rows) {
   return parts;
 }
 
-function probe(file) {
+export function probe(file) {
   const text = execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', file],
     { encoding: 'utf8', windowsHide: true });
-  const streams = JSON.parse(text).streams;
+  return checkStreams(JSON.parse(text).streams, file);
+}
+
+export function checkStreams(streams, file) {
   const video = streams.find(s => s.codec_type === 'video');
   const audio = streams.find(s => s.codec_type === 'audio');
   if (video?.r_frame_rate !== '60/1' || video.width !== 1280 || video.height !== 800 ||
       audio?.sample_rate !== '48000' || audio.channels !== 2) throw Error('Check stream format in ' + file);
+  const frames = Number(video.nb_frames);
+  const duration = Number(video.duration);
+  if (!Number.isInteger(frames) || frames < 1 || !(Math.abs(duration * 60 - frames) <= .1) ||
+      !(Math.abs(duration - Number(audio.duration)) <= .045)) throw Error('Check stream duration in ' + file);
   return video;
 }
 
@@ -121,11 +128,21 @@ export function alternatePlan(rows) {
 
 // All file names are relative to the sheet. Use integer frames so a downstream
 // editor never loses a frame to decimal rounding or one-based review ticks.
+export function timelines(phase, rows, montage, branches, combat) {
+  const root = 'cuts/' + phase + '/';
+  const edits = [[root + 'showreel.mp4', montage]];
+  if (combat.length) edits.push(['workshop.mp4', combat]);
+  for (const row of rows) {
+    edits.push([root + row.id + '/select.mp4', [{ ...row, at: row.start, length: 6 }]]);
+  }
+  for (const shot of branches) edits.push([root + shot.id + '/alternate-select.mp4', [shot]]);
+  return edits;
+}
+
 export function editList(phase, rows, montage, branches, combat) {
   const title = new Map(rows.map(row => [row.id, row.name]));
-  const root = 'cuts/' + phase + '/';
   const lines = ['Output,Run,Source,Source In,Source Out Exclusive,Edit In,Edit Out Exclusive,Frames,FPS'];
-  function sequence(file, parts) {
+  for (const [file, parts] of timelines(phase, rows, montage, branches, combat)) {
     let cursor = 0;
     for (const { id, film, at, length } of parts) {
       const first = Math.round(at * 60);
@@ -138,12 +155,6 @@ export function editList(phase, rows, montage, branches, combat) {
       cursor += n;
     }
   }
-  sequence(root + 'showreel.mp4', montage);
-  if (combat.length) sequence('workshop.mp4', combat);
-  for (const row of rows) {
-    sequence(root + row.id + '/select.mp4', [{ ...row, at: row.start, length: 6 }]);
-  }
-  for (const shot of branches) sequence(root + shot.id + '/alternate-select.mp4', [shot]);
   return lines.join('\r\n') + '\r\n';
 }
 

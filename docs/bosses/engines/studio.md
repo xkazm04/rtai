@@ -67,8 +67,14 @@ Finish the second review in this order.
 ```sh
 node tools/dev/studio.mjs 02
 node tools/dev/studio_reel.mjs 02 --refresh
+node tools/dev/studio_verify.mjs 02
 node tools/dev/field.mjs page
 ```
+
+The verifier is read-only. It checks the studio's stills, cut list, source
+bounds, frame counts and audio duration against the recorded hour. It needs
+ffprobe on PATH. It cannot detect a bad pose, a muted mix or a cut at the
+wrong dramatic moment. Watch each edit at normal speed as well.
 
 The last command updates the live field gallery, including the wind-up quiz.
 Omit the hour argument to leave earlier playtests intact. Keep the surrounding

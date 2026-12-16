@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { jobs } from './field.mjs';
 import { nearest, embed } from './studio.mjs';
-import { plan, filters, bossPlan, alternatePlan, editList } from './studio_reel.mjs';
+import { plan, filters, bossPlan, alternatePlan, editList, checkStreams } from './studio_reel.mjs';
+import { verifyRanges } from './studio_verify.mjs';
 import { order, shots, firstPass } from './studio_notes.mjs';
 
 function fixtures(ids) {
@@ -92,4 +93,22 @@ test('shot list uses zero-based 60 Hz boundaries and resets time for each output
   assert.equal(lines[11][2], 0);
   assert.equal(lines[26][3], 3600);
   assert.throws(() => editList('02', rows, main, [{ ...branch, at: -1 }], []), /Invalid edit/);
+});
+
+test('studio preflight checks audio, source limits and total frames of each independent edit', () => {
+  const video = { codec_type: 'video', width: 1280, height: 800, r_frame_rate: '60/1', duration: '6', nb_frames: '360' };
+  const audio = { codec_type: 'audio', sample_rate: '48000', channels: 2, duration: '6.02' };
+  assert.equal(checkStreams([audio, video], 'take'), video);
+  assert.throws(() => checkStreams([video], 'mute'), /format/);
+  assert.throws(() => checkStreams([video, { ...audio, duration: '5.88' }], 'short'), /duration/);
+  assert.throws(() => checkStreams([{ ...video, nb_frames: '358' }, audio], 'lost'), /duration/);
+  const part = { film: 'source', at: 2, length: 6 };
+  const edits = [['mix', [part, part]], ['cut', [part]]];
+  const sizes = { source: 480, mix: 720, cut: 360 };
+  const check = () => verifyRanges(edits, file => sizes[file]);
+  assert.deepEqual(check(), { sources: 1, shots: 3, edits: 2 });
+  sizes.cut--;
+  assert.throws(check, /Wrong frame count/);
+  sizes.source--;
+  assert.throws(check, /Overruns/);
 });

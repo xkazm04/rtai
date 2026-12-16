@@ -14,7 +14,7 @@ alternate routes and known limits. The comparisons use automated play.
 
 The [subengine library](engines/README.md) explains the reusable parts,
 the attempt lifecycle and the decisions that the campaign still owns.
-Open `build/studio/index.html` for the two-hour follow-up, or see the
+Open `build/studio/index.html` for the [two-hour follow-up](engines/studio_results.md), or see the
 [recording and replay workflow](engines/studio.md) to reproduce it.
 Use Language on the board or pause card to switch the dialogue overlay.
 The selection lasts for this board session. Automated takes use the uncensored lines.

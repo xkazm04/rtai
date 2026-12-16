@@ -18,6 +18,9 @@ They have no authority over campaign progress, saves, money or quest rewards.
 | How far off line can I risk flying? | [10 · Air Mail](mail.md) | Flight response, gates and route scoring |
 | Which part of the body tells me to act? | [Boss workshop](boss.md) | Servo and Kiln share a separate combat host and swappable styles |
 
+See the [studio playtest](studio_results.md) for measured runs, alternate endings,
+recording locations and the questions that still need a human playtest.
+
 ## Mount a mission
 
 [Godot's scene organization guidance](https://docs.godotengine.org/en/stable/tutorials/best_practices/scene_organization.html)
@@ -56,6 +59,29 @@ The adapter boundary is exercised by `test_field_session.gd`, the board walk
 and the chained tour. A future release needs an explicit production adapter,
 scenario validation, save policy and authored outcomes. Keep the current
 development host out of release exports.
+
+## Keep Rivet recognizable across cameras
+
+Use the [dialogue portrait](../../../project/features/characters/art/d5/portraits/rivet_neutral.png)
+and [bust card](../../../project/features/characters/art/view/p55/rivet_bust_card.png)
+as identity references. The neutral face has two warm lights separated by a
+gap inside a dark lens. The ivory crown, round ear housings, paired cables
+and red collar make the back and profile recognizable. Change the lighting,
+outlines and pose with the genre.
+
+- For a close 3D camera, reuse [RivetShell3D](../../../project/dev/boss3d/rivet_shell.gd).
+  Build the helmet once around its +Z pivot. Keep sockets fixed when tilting
+  the head. [The boss kit](../../../project/dev/boss3d/duel_kit_3d.gd) shows how
+  the same parts can accept multiple materials. Check the rear silhouette
+  against both a bright sky and dark buildings.
+- For a small side view, simplify the seams before merging the eye lights.
+  In first person, use the existing bust on the shell meter and repeat the
+  ivory panels and joint colours on the moving arms. Keep contact and a
+  quick return to idle readable when reduced motion disables camera kick.
+- For an illustrated conversation, compare the [expression sheet](../../../project/dev/field/shift/rivet_faces.png)
+  with the neutral portrait at the actual on-screen size. The
+  [art record](../../../art_src/studio_rivet.manifest.json) lists references
+  and provenance. Treat the shipped images as the source for future variants.
 
 ## Rehearse a new job
 
