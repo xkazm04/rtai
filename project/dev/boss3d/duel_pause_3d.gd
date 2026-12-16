@@ -1,9 +1,10 @@
-class_name DeliveryPause
+class_name DuelPause3D
 extends CanvasLayer
 
 const MENU: String = "res://dev/servo3d/last_delivery.tscn"
+var state: DuelState3D
 var _first: Button
-var _legend: DeliveryLegend = DeliveryLegend.new()
+var _legend: DuelLegend3D = DuelLegend3D.new()
 
 
 func _ready() -> void:
@@ -11,7 +12,7 @@ func _ready() -> void:
 	layer = 20
 	var shade: ColorRect = ColorRect.new()
 	add_child(shade)
-	shade.color = Color(DeliveryHud.INK, .67)
+	shade.color = Color(DuelHud3D.INK, .67)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center: CenterContainer = CenterContainer.new()
 	add_child(center)
@@ -23,7 +24,7 @@ func _ready() -> void:
 	column.custom_minimum_size.x = 320
 	column.add_theme_constant_override(&"separation", 14)
 	panel.add_child(column)
-	column.add_child(TestMenuStyle.label(tr(&"DELIVERY__PAUSE"), 32, DeliveryHud.PAPER))
+	column.add_child(TestMenuStyle.label(tr(&"DELIVERY__PAUSE"), 32, DuelHud3D.PAPER))
 	_first = _button(column, tr(&"DELIVERY__RESUME"), _resume)
 	@warning_ignore("return_value_discarded")
 	_button(column, tr(&"DELIVERY__RESTART"), _retry)
@@ -49,8 +50,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"pause"):
 		return
 	get_viewport().set_input_as_handled()
-	var stage: DeliveryStage = get_parent() as DeliveryStage
-	if stage.duel.ended():
+	if state.ended():
 		_choose()
 	elif visible:
 		_resume()

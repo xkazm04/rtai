@@ -1,4 +1,4 @@
-extends Node3D
+extends DuelStyle3D
 ## Night Dispatch. The rain, splash normals and lightning use the combat clock so hit-stop
 ## also catches the rain in midair.
 var _deck: ShaderMaterial = ShaderMaterial.new()
@@ -26,11 +26,10 @@ func setup(deck: MeshInstance3D, armor: Array[ShaderMaterial], camera: Camera3D)
 	_saved_aa = _screen.screen_space_aa
 	_screen.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	_servo = armor[1]
-	_boots = _parts(&"Boot", armor[0])
-	_claws = _parts(&"Claw", _servo)
-	for hub: MeshInstance3D in _parts(&"Hub", _servo):
-		_visor(hub)
-	_fans = _parts(&"Rotor", _servo)
+	_boots = hero.boot
+	_claws = rig.feet
+	_visor(rig.body)
+	_fans = rig.rotors
 	for fan: MeshInstance3D in _fans:
 		fan.set_instance_shader_parameter(&"turbine", true)
 	camera.environment = preload("res://dev/servo3d/night/weather.gd").sky()
@@ -39,12 +38,12 @@ func setup(deck: MeshInstance3D, armor: Array[ShaderMaterial], camera: Camera3D)
 	_key()
 	_rainfall()
 	add_child(_mist)
-	_mist.setup(_boots, _fans, _parts(&"Drone", armor[2]))
+	_mist.setup(_boots, _fans, rig.drones)
 
 
-func update(duel: DeliveryDuel) -> void:
+func update(duel: DuelState3D) -> void:
 	var t: float = duel.tick * SimClock.TICK_DT
-	_mist.animate(t, duel.hull > 0 and duel.tick >= DeliveryIntro.CUT)
+	_mist.animate(t, duel.hull > 0 and duel.tick >= DuelIntro3D.CUT)
 	if duel.freeze == 0:
 		_power = move_toward(_power, float(duel.phase == 2), .016)
 	_servo.set_shader_parameter(&"express", _power)
@@ -58,7 +57,7 @@ func update(duel: DeliveryDuel) -> void:
 	_deck.set_shader_parameter(&"boss", duel.boss)
 	_rain.set_shader_parameter(&"time_s", t)
 	_glow.position = (
-		DeliveryKit.at(duel.player, 1.3) + DeliveryKit.at(duel.player.direction_to(duel.boss)) * .63
+		DuelKit3D.at(duel.player, 1.3) + DuelKit3D.at(duel.player.direction_to(duel.boss)) * .63
 	)
 	_glow.light_energy = .54 + 2.31 * float(duel.parry > 0) + duel.burst * .2
 	var storm: float = fposmod(t + 2.35, 12.7)
@@ -70,17 +69,8 @@ func _exit_tree() -> void:
 		_screen.screen_space_aa = _saved_aa
 
 
-func _parts(id: StringName, mat: ShaderMaterial) -> Array[MeshInstance3D]:
-	var parts: Array[MeshInstance3D] = []
-	for child: Node in get_tree().get_nodes_in_group(id):
-		var part := child as MeshInstance3D
-		if part and part.material_override == mat:
-			parts.append(part)
-	return parts
-
-
-func _ground(d: DeliveryDuel) -> void:
-	var visible_3d: bool = d.tick >= DeliveryIntro.CUT
+func _ground(d: DuelState3D) -> void:
+	var visible_3d: bool = d.tick >= DuelIntro3D.CUT
 	_deck.set_shader_parameter(&"landed", float(visible_3d))
 	_deck.set_shader_parameter(&"lift", d.height())
 	if visible_3d and _boots.size() == 2 and _claws.size() == 2:
@@ -90,14 +80,18 @@ func _ground(d: DeliveryDuel) -> void:
 		_deck.set_shader_parameter(&"boot_r", _boots[1].to_global(sole))
 		_deck.set_shader_parameter(&"pad_l", _claws[0].to_global(pad))
 		_deck.set_shader_parameter(&"pad_r", _claws[1].to_global(pad))
-	if visible_3d and _fans.size() == 2 and _lamp:
+	if visible_3d and _lamp:
 		_deck.set_shader_parameter(&"lamp", _lamp.global_position)
+	if visible_3d and _fans.size() == 2:
 		_deck.set_shader_parameter(&"jet_l", _fans[0].global_position)
 		_deck.set_shader_parameter(&"jet_r", _fans[1].global_position)
+	elif _fans.is_empty():
+		_deck.set_shader_parameter(&"jet_l", Vector3.ONE * 100.)
+		_deck.set_shader_parameter(&"jet_r", Vector3.ONE * 100.)
 	_mark(d)
 
 
-func _mark(d: DeliveryDuel) -> void:
+func _mark(d: DuelState3D) -> void:
 	# Lower specular glare in the band under the active combat mark.
 	var origin: Vector2 = d.boss
 	var end: Vector2 = origin
@@ -120,7 +114,7 @@ func _mark(d: DeliveryDuel) -> void:
 func _visor(hub: MeshInstance3D) -> void:
 	_lamp = OmniLight3D.new()
 	hub.add_child(_lamp)
-	_lamp.position = Vector3(0, .54, 1.4)
+	_lamp.position = rig.eye_offset + Vector3(0, .05, .23)
 	_lamp.light_color = Color("ff930b")
 	_lamp.omni_range = 1.46
 	_lamp.light_energy = .63

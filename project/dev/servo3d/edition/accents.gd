@@ -15,15 +15,15 @@ var _left: int = 0
 var _angle: float = 0.
 
 
-func update(duel: DeliveryDuel, camera: Camera3D) -> void:
+func update(duel: DuelState3D, camera: Camera3D) -> void:
 	_camera = camera
 	if _left > 0:
 		_left -= 1
 		queue_redraw()
 	if duel.tick < duel.INTRO:
 		return
-	var at: Vector3 = DeliveryKit.at(duel.player, 1.07 + duel.height())
-	var core: Vector3 = DeliveryKit.at(duel.boss, 2.37)
+	var at: Vector3 = DuelKit3D.at(duel.player, 1.07 + duel.height())
+	var core: Vector3 = DuelKit3D.at(duel.boss, 2.37)
 	if &"break" in duel.cues or &"phase" in duel.cues or &"win" in duel.cues:
 		_stamp(core, GOLD, 1.64)
 	elif &"counter" in duel.cues or &"burst" in duel.cues:

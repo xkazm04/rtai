@@ -1,11 +1,11 @@
 extends Node
 ## A continuous reel, one identical play sequence per style. Render at --fixed-fps 60.
-const IDS: Array[String] = DeliveryMenu.IDS
 const SHOTS: Array[int] = [80, 142, 170, 235, 310, 365, 415, 430, 454, 500, 583, 640, 780, 870]
 const LENGTH: int = 900
+var _ids: Array = DuelCatalog3D.STYLES.keys()
 var _index: int = 0
 var _frame: int = 0
-var _stage: DeliveryStage
+var _stage: DuelStage3D
 var _out: String
 
 
@@ -25,22 +25,23 @@ func _next() -> void:
 	if _stage:
 		remove_child(_stage)
 		_stage.queue_free()
-	if _index == IDS.size():
+	if _index == _ids.size():
 		get_tree().quit()
 		return
-	var scene: PackedScene = load("res://dev/servo3d/%s.tscn" % IDS[_index])
-	_stage = scene.instantiate() as DeliveryStage
+	_stage = DuelStage3D.new()
+	_stage.boss_id = &"servo"
+	_stage.art = _ids[_index]
 	_stage.demo = true
 	add_child(_stage)
 	_frame = 0
 
 
 func _capture() -> void:
-	if _index >= IDS.size():
+	if _index >= _ids.size():
 		return
 	_frame += 1
 	if _frame in SHOTS:
-		var file: String = "%s/%s_%04d.png" % [_out, IDS[_index], _frame]
+		var file: String = "%s/%s_%04d.png" % [_out, _ids[_index], _frame]
 		var err: Error = get_viewport().get_texture().get_image().save_png(file)
 		if err != OK:
 			Log.warn("servo3d", error_string(err))

@@ -1,4 +1,4 @@
-class_name DeliveryPrint
+class_name DuelPrint3D
 extends Control
 ## A short sound effect on the page margin for decisive contacts. The playfield stays clear.
 const INK: Color = Color("15162d")
@@ -28,7 +28,7 @@ func _ready() -> void:
 		_edge.append(Vector2(116 * cos(theta), 78 * sin(theta)) * r)
 
 
-func mark(d: DeliveryDuel) -> void:
+func mark(d: DuelState3D) -> void:
 	if d.tick < d.INTRO:
 		return
 	if _age <= LIFE:

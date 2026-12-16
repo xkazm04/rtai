@@ -1,0 +1,10 @@
+{
+  "keep": "permanent",
+  "owner_area": "03",
+  "purpose": "Reusable 2D to 3D boss combat stage, style adapters and review capture.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/servo3d/last_delivery.tscn",
+    "tool tools/dev/boss3d.mjs"
+  ]
+}

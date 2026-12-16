@@ -95,7 +95,7 @@ func _experiments() -> HBoxContainer:
 	var servo: Button = TestMenuStyle.small_button(tr(&"DELIVERY__MENU"))
 	servo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	@warning_ignore("return_value_discarded")
-	servo.pressed.connect(func() -> void: TestModeLaunch.open_scene(get_tree(), DeliveryPause.MENU))
+	servo.pressed.connect(func() -> void: TestModeLaunch.open_scene(get_tree(), DuelPause3D.MENU))
 	row.add_child(servo)
 	return row
 

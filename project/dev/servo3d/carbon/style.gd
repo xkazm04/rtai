@@ -1,9 +1,8 @@
-extends Node3D
+extends DuelStyle3D
 
 var _floor: ShaderMaterial = ShaderMaterial.new()
 var _paper: ShaderMaterial = ShaderMaterial.new()
 var _blades: ShaderMaterial = ShaderMaterial.new()
-var _feet: Array[Node3D] = []
 var _alarm: float = 0.
 var _visor: ShaderMaterial
 
@@ -43,26 +42,22 @@ func setup(deck: MeshInstance3D, armor: Array[ShaderMaterial], _camera: Camera3D
 
 func _prepare(coat: ShaderMaterial) -> void:
 	_blades.shader = preload("res://dev/servo3d/carbon/vanes.gdshader")
-	for obj: MeshInstance3D in get_parent().find_children("*", "MeshInstance3D", true, false):
-		if obj.is_in_group(&"Rotor"):
-			var lens: MeshInstance3D = MeshInstance3D.new()
-			var plate: PlaneMesh = PlaneMesh.new()
-			plate.size = Vector2(2.07, 2.07)
-			lens.mesh = plate
-			lens.position.y = .284
-			lens.material_override = _blades
-			lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			obj.add_child(lens)
-		if obj.is_in_group(&"Hub"):
-			_visor = coat.duplicate() as ShaderMaterial
-			_visor.set_shader_parameter(&"scanner", true)
-			obj.material_override = _visor
-		if obj.is_in_group(&"Claw"):
-			_feet.append(obj)
+	for obj: MeshInstance3D in rig.rotors:
+		var cover: MeshInstance3D = MeshInstance3D.new()
+		var plate: PlaneMesh = PlaneMesh.new()
+		plate.size = Vector2(2.07, 2.07)
+		cover.mesh = plate
+		cover.position.y = .284
+		cover.material_override = _blades
+		cover.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		obj.add_child(cover)
+	_visor = coat.duplicate() as ShaderMaterial
+	_visor.set_shader_parameter(&"scanner", true)
+	rig.body.material_override = _visor
 	_receipts()
 
 
-func update(duel: DeliveryDuel) -> void:
+func update(duel: DuelState3D) -> void:
 	_alarm = move_toward(_alarm, 1. if duel.phase == 2 else 0., .02)
 	_floor.set_shader_parameter(&"player", duel.player)
 	_floor.set_shader_parameter(&"hub", duel.boss)
@@ -71,9 +66,9 @@ func update(duel: DeliveryDuel) -> void:
 	_visor.set_shader_parameter(&"alarm", _alarm)
 	_visor.set_shader_parameter(&"flash", smoothstep(6, 10, duel.recoil))
 	_blades.set_shader_parameter(&"speed", 0. if duel.hull == 0 else .44 if duel.broken else .91)
-	if _feet.size() == 2:
-		_floor.set_shader_parameter(&"left", _feet[0].global_position)
-		_floor.set_shader_parameter(&"right", _feet[1].global_position)
+	if rig.feet.size() == 2:
+		_floor.set_shader_parameter(&"left", rig.feet[0].global_position)
+		_floor.set_shader_parameter(&"right", rig.feet[1].global_position)
 	_paper.set_shader_parameter(&"time", (duel.tick - duel.approach) * SimClock.TICK_DT)
 
 

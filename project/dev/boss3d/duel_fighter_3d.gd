@@ -1,4 +1,4 @@
-class_name DeliveryFighter
+class_name DuelFighter3D
 extends RefCounted
 ## XZ combat plane. The renderer follows these same positions through the camera handoff.
 const STRIKE: int = 1
@@ -10,14 +10,12 @@ const WAVE_SPEED: float = .31
 const RUSH_TICKS: int = 18
 const AIR_TIME: int = 44
 const INTRO: int = 165
-const ROUTE: Array[StringName] = [&"drop", &"rush", &"pulse", &"drop", &"pulse", &"rush"]
-const EXPRESS: Array[StringName] = [&"drop", &"drop", &"rush", &"pulse", &"rush", &"drop", &"pulse"]
 
-var score: DeliveryScore = DeliveryScore.new()
+var score: DuelScore3D
 var slam: int = 0
 var air: int = 0
-var hp: int = score.player_hp
-var hull: int = score.boss_hp
+var hp: int
+var hull: int
 var strain: int = 0
 var charge: int = 0
 var phase: int = 1
@@ -29,9 +27,9 @@ var origin: Vector2 = boss
 var facing: Vector2 = Vector2.DOWN
 var velocity: Vector2
 var dash_dir: Vector2
-var move: DeliveryScore.Move = score.moves[&"drop"]
-var left: int = move.tell
-var duration: int = left
+var move: DuelScore3D.Move
+var left: int
+var duration: int
 var dodge: int = 0
 var parry: int = 0
 var hurt: int = 0
@@ -49,6 +47,15 @@ var _lock: int = 0
 var _chain: int = 0
 var _spent: bool = false
 var _queued: int = 0
+
+
+func _init(boss_id: StringName) -> void:
+	score = DuelScore3D.catalog()[boss_id]
+	hp = score.player_hp
+	hull = score.boss_hp
+	move = score.moves[score.phase_one[0]]
+	left = move.tell
+	duration = left
 
 
 func ended() -> bool:
@@ -164,7 +171,7 @@ func _hit(damage: int, stress: int) -> void:
 	cues.append(&"hit")
 	if hull == 0:
 		cues.append(&"win")
-	elif phase == 1 and hull * 2 <= score.boss_hp:
+	elif phase == 1 and hull * 100 <= score.boss_hp * score.phase_percent:
 		phase = 2
 		_index = -1
 		_stun(90)

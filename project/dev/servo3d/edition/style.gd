@@ -1,4 +1,4 @@
-extends Node3D
+extends DuelStyle3D
 ## Ink on the silhouettes and materials. The live scene and HUD retain independent colour.
 
 var _panels: EditionPanels
@@ -30,19 +30,15 @@ func setup(deck: MeshInstance3D, armor: Array[ShaderMaterial], camera: Camera3D)
 	armor[0].set_shader_parameter(&"worker", true)
 	_boss = armor[1]
 	var strokes: ArrayMesh = _strokes()
-	for piece: Node in get_tree().get_nodes_in_group(&"Rotor"):
-		if piece is MeshInstance3D and get_parent().is_ancestor_of(piece):
-			var fan: MeshInstance3D = piece as MeshInstance3D
-			fan.set_instance_shader_parameter(&"rotor", true)
-			_fans.append(fan)
-			var mark: MeshInstance3D = MeshInstance3D.new()
-			mark.mesh = strokes
-			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(mark)
-			_swoops.append(mark)
-	for piece: Node in get_tree().get_nodes_in_group(&"Claw"):
-		if piece is MeshInstance3D and get_parent().is_ancestor_of(piece):
-			_feet.append(piece as MeshInstance3D)
+	for fan: MeshInstance3D in rig.rotors:
+		fan.set_instance_shader_parameter(&"rotor", true)
+		_fans.append(fan)
+		var mark: MeshInstance3D = MeshInstance3D.new()
+		mark.mesh = strokes
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mark)
+		_swoops.append(mark)
+	_feet = rig.feet
 	_light()
 	add_child(_track)
 	_scanner()
@@ -66,7 +62,7 @@ func _light() -> void:
 	sun.look_at(Vector3(.91, -.81, .632))
 
 
-func update(duel: DeliveryDuel) -> void:
+func update(duel: DuelState3D) -> void:
 	_deck.set_shader_parameter(&"worker", duel.player)
 	_deck.set_shader_parameter(&"lift", duel.height())
 	if _feet.size() == 2:
@@ -84,26 +80,21 @@ func update(duel: DeliveryDuel) -> void:
 		_opening(duel)
 
 
-func _opening(duel: DeliveryDuel) -> void:
+func _opening(duel: DuelState3D) -> void:
 	if duel.tick >= 26:
 		_panels.queue_free()
 		_panels = null
 		return
 	if not _panels:
-		for piece: Node in get_tree().get_nodes_in_group(&"Helmet"):
-			if piece is MeshInstance3D and get_parent().is_ancestor_of(piece):
-				_panels = EditionPanels.new()
-				add_child(_panels)
-				_panels.setup(piece as MeshInstance3D, _visor)
-				break
+		_panels = EditionPanels.new()
+		add_child(_panels)
+		_panels.setup(hero.helmet, _visor)
 	if _panels:
 		_panels.opening(duel)
 
 
 func _scanner() -> void:
-	for piece: Node in get_tree().get_nodes_in_group(&"Hub"):
-		if piece is MeshInstance3D and get_parent().is_ancestor_of(piece):
-			_visor = piece as MeshInstance3D
+	_visor = rig.body
 	var triangle: ImmediateMesh = ImmediateMesh.new()
 	_amber.shader = preload("res://dev/servo3d/edition/scan.gdshader")
 	triangle.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _amber)
@@ -116,7 +107,7 @@ func _scanner() -> void:
 	add_child(_scan)
 
 
-func _aim(duel: DeliveryDuel) -> void:
+func _aim(duel: DuelState3D) -> void:
 	_scan.visible = (
 		_visor != null
 		and duel.tick >= duel.INTRO
@@ -127,8 +118,8 @@ func _aim(duel: DeliveryDuel) -> void:
 	)
 	if not _scan.visible:
 		return
-	var start: Vector3 = _visor.to_global(Vector3(0, .49, 1.17))
-	var line: Vector3 = DeliveryKit.at(duel.target, .092) - start
+	var start: Vector3 = rig.eye()
+	var line: Vector3 = DuelKit3D.at(duel.target, .092) - start
 	var lateral: Vector3 = line.cross(Vector3.UP).normalized()
 	if lateral.is_zero_approx():
 		_scan.visible = false
@@ -140,7 +131,7 @@ func _aim(duel: DeliveryDuel) -> void:
 	_amber.set_shader_parameter(&"phase", duel.tick * .041)
 
 
-func _motion(duel: DeliveryDuel) -> void:
+func _motion(duel: DuelState3D) -> void:
 	for i: int in _fans.size():
 		var wheel: MeshInstance3D = _fans[i]
 		var stroke: MeshInstance3D = _swoops[i]
@@ -186,3 +177,7 @@ func _strokes() -> ArrayMesh:
 			a = c
 			b = d
 	return lines.commit()
+
+
+func uses_ink_hud() -> bool:
+	return true

@@ -1,10 +1,10 @@
 # Last Delivery
 
-Last Delivery is an opt-in RTAI boss experiment. The existing [Servo fight](servo.md), story progression and save data remain in place. All four treatments play the same encounter.
+Last Delivery is an opt-in RTAI boss experiment. The existing [Servo fight](servo.md), story progression and save data remain in place. All four treatments play the same encounter. [Express Blue](express_blue.md) is the default and visual reference. The [3D boss workshop](boss3d.md) explains how to build a new boss.
 
 ## Play
 
-Run `node tools/dev/servo3d.mjs` from the repository root with the usual Godot and native prerequisites. The standalone launcher caps the window at 60 fps to match the combat and camera update rate. Alternatively open **Servo / 3D duel** on the RTAI test menu. Hover a row or use the directional controls to preview the actual rooftop. Click or confirm to start. After the opening exchanges the control strip clears. Pause or change input devices to see it again. The action prompt includes the active binding.
+Run `node tools/dev/servo3d.mjs` from the repository root with the usual Godot and native prerequisites. The standalone launcher caps the window at 60 fps to match the combat and camera update rate. Alternatively open **3D boss workshop** on the RTAI test menu. Use the boss button to switch between Servo and Kiln. Hover a row or use the directional controls to preview the actual rooftop. Click or confirm to start. After the opening exchanges the control strip clears. Pause or change input devices to see it again. The action prompt includes the active binding.
 
 | Action | Keyboard and mouse | Default Xbox layout |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Local review files live under `build/servo3d/`. The comparison writes fourteen i
 
 ## Implementation and limits
 
-- `project/dev/servo3d/delivery_stage.gd` mounts the selected presentation, input, HUD and audio. The live opening uses existing RTAI sprites and the same positions as the rigged mesh pass. A stage switch frees its environment.
-- `delivery_duel.gd` and `delivery_fighter.gd` model a circular floor and jump height on fixed steps. Hit detection uses the parcel mark, the swept sequence of rush positions and the radial wave. Mesh contact is visual. Servo can momentarily obscure Rivet at close range. The feet can slide during fast lateral reversals.
-- Tuning lives in `project/data/tables/servo3d.json`. This study stays in the developer build. It has no campaign rewards, save migration or replay format changes. Scripted checks establish deterministic outcomes. Human difficulty and controller comfort still need playtesting.
+- `project/dev/boss3d/duel_stage_3d.gd` mounts the selected presentation, input, HUD and audio. The live opening uses existing RTAI sprites and the same positions as the rigged mesh pass. A stage switch frees its environment.
+- `duel_state_3d.gd` and `duel_fighter_3d.gd` model a circular floor and jump height on fixed steps. Hit detection uses the parcel mark, the swept sequence of rush positions and the radial wave. Mesh contact is visual. Servo can momentarily obscure Rivet at close range. The feet can slide during fast lateral reversals.
+- Tuning lives in `project/data/tables/boss3d.json`. This study stays in the developer build. It has no campaign rewards, save migration or replay format changes. Scripted checks establish deterministic outcomes. Human difficulty and controller comfort still need playtesting.
 - Blender sources are `tools/art/servo3d.py` and `tools/art/servo3d_express.py`. The game loads the baked GLBs and sky textures directly. The study prompts and feasibility notes are in [the ten-image manifest](../../art_src/servo3d.manifest.json). Asset records are in the [kit](../../art_src/servo3d_kit.manifest.json), [night](../../art_src/servo3d_night.manifest.json) and [airport](../../art_src/servo3d_express.manifest.json) manifests.

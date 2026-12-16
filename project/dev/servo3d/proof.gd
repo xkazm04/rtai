@@ -3,7 +3,7 @@ extends Node
 @export var frames: PackedInt32Array = [2820]
 var _frame: int = 0
 var _dir: String = ProjectSettings.globalize_path("res://../build/servo3d")
-@onready var _stage: DeliveryStage = get_parent() as DeliveryStage
+@onready var _stage: DuelStage3D = get_parent() as DuelStage3D
 
 
 func _ready() -> void:

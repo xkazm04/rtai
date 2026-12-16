@@ -1,12 +1,12 @@
-class_name DeliveryDuel
-extends DeliveryFighter
+class_name DuelState3D
+extends DuelFighter3D
 const ARRIVAL: int = 150
 var approach: int = 0
 var caught: bool = false
 var first_mark: Vector2
 
 
-## First parcel is a chance to earn ghost charge while still playing the 2D game.
+## The opening counter runs before the first attack route starts.
 func _arrival(stick: Vector2, buttons: int) -> void:
 	_decay()
 	_walk(stick.limit_length(), buttons & (GUARD | DODGE))
@@ -18,7 +18,7 @@ func _arrival(stick: Vector2, buttons: int) -> void:
 		cues.append(&"lock")
 	if approach == 0:
 		first_mark = target
-		caught = parry > 0 and player.distance_to(target) <= move.reach
+		caught = parry > 0 and player.distance_to(target) <= score.opener_radius
 		if caught:
 			charge = 32
 			returns += 1
@@ -85,6 +85,7 @@ func step(stick: Vector2, buttons: int) -> void:
 		facing = boss.direction_to(player)
 		return
 	if tick == INTRO:
+		origin = boss
 		cues.append(&"tell")
 	if returning > 0:
 		returning -= 1
@@ -100,10 +101,10 @@ func step(stick: Vector2, buttons: int) -> void:
 
 
 func _next() -> void:
-	var route: Array[StringName] = ROUTE if phase == 1 else EXPRESS
+	var route: Array[StringName] = score.phase_one if phase == 1 else score.phase_two
 	_index = (_index + 1) % route.size()
 	move = score.moves[route[_index]]
-	duration = move.tell - (17 if phase == 2 else 0)
+	duration = move.tell - (score.tell_reduction if phase == 2 else 0)
 	left = duration
 	origin = boss
 	target = player
@@ -134,8 +135,8 @@ func _attack() -> void:
 			if left <= 0 and absf(distance() - wave()) <= move.reach:
 				_contact()
 	if left < -24 and move.id == &"drop" and not broken:
-		boss = boss.move_toward(-player.normalized() * 8, .15)
-	if not broken and left <= -move.recovery + (12 if phase == 2 else 0):
+		boss = boss.move_toward(-player.normalized() * minf(8., score.radius - 2.2), .15)
+	if not broken and left <= -move.recovery + (score.recovery_reduction if phase == 2 else 0):
 		_next()
 
 

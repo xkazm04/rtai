@@ -1,0 +1,10 @@
+{
+  "keep": "permanent",
+  "owner_area": "03",
+  "purpose": "Servo's model, four visual styles, reference movies and the boss workshop menu.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "dev project/dev/boss3d/duel_catalog_3d.gd",
+    "tool tools/dev/servo3d.mjs"
+  ]
+}

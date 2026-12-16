@@ -1,4 +1,4 @@
-class_name DeliveryKit
+class_name DuelKit3D
 extends RefCounted
 
 var armor: Array[ShaderMaterial] = []
@@ -26,7 +26,6 @@ func part(
 	obj.mesh = _parts[id]
 	obj.material_override = armor[material]
 	parent.add_child(obj)
-	obj.add_to_group(id)
 	obj.position = pos
 	return obj
 

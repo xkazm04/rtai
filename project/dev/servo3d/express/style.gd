@@ -1,7 +1,6 @@
-extends Node3D
+extends DuelStyle3D
 ## Express Blue. Mount all scenery and the sun here to free them on a style swap.
 
-var _stage: DeliveryStage
 var _tram: Node3D
 var _yard: ShaderMaterial = ShaderMaterial.new()
 var _env: Environment
@@ -13,7 +12,6 @@ var _trails: Array[MeshInstance3D] = []
 
 
 func setup(deck: MeshInstance3D, armor: Array[ShaderMaterial], camera: Camera3D) -> void:
-	_stage = get_parent() as DeliveryStage
 	_daylight(camera)
 	_streaks()
 	_wind()
@@ -46,37 +44,35 @@ func setup(deck: MeshInstance3D, armor: Array[ShaderMaterial], camera: Camera3D)
 				section.scale = Vector3(1.18, .86, 1.18)
 
 
-func update(duel: DeliveryDuel) -> void:
+func update(duel: DuelState3D) -> void:
 	var seconds: float = duel.tick * SimClock.TICK_DT
 	_reveal(duel)
-	_contact(duel.tick >= DeliveryIntro.CUT)
+	_contact(duel.tick >= DuelIntro3D.CUT)
 	_surge(duel)
 	_tram.rotation.y = .74 - seconds * .19
 	_env.sky_rotation = Vector3(0, -seconds * .0043, 0)
 	_deck.set_shader_parameter(&"pulse", seconds)
 	_yard.set_shader_parameter(&"seconds", seconds)
 	for i: int in _hubs.size():
-		_trails[i].visible = duel.tick >= DeliveryIntro.CUT and duel.hull > 0 and duel.broken == 0
+		_trails[i].visible = duel.tick >= DuelIntro3D.CUT and duel.hull > 0 and duel.broken == 0
 		_trails[i].global_transform = _hubs[i].global_transform.translated_local(Vector3.UP * .319)
 
 
-# Land briefly on the box-art angle at the end of the dive. DeliveryCamera supplies
+# Land briefly on the box-art angle at the end of the dive. DuelCamera3D supplies
 # a fresh pose each tick. Leave its lock framing intact once the attack commits.
-func _reveal(d: DeliveryDuel) -> void:
-	if _stage.preview or d.tick <= 104 or d.tick >= 211:
+func _reveal(d: DuelState3D) -> void:
+	if preview or d.tick <= 104 or d.tick >= 211:
 		return
 	var hold: float = smoothstep(104, 151, d.tick) * (1. - smoothstep(157, 211, d.tick))
 	hold *= smoothstep(5., 11., d.distance()) * (1. - smoothstep(11., 18., d.distance()))
 	if hold <= 0.:
 		return
-	var camera: DeliveryCamera = _stage.camera
+	var camera: DuelCamera3D = lens
 	var side: Vector2 = Vector2(camera.back.y, -camera.back.x)
-	var eye: Vector3 = DeliveryKit.at(
+	var eye: Vector3 = DuelKit3D.at(
 		d.player + camera.back * 5.84 + side * 4.09, 1.42 + d.height() * .5
 	)
-	var aim: Vector3 = DeliveryKit.at(
-		d.player.lerp(d.boss, .52) + side * .07, 1.68 + d.height() * .5
-	)
+	var aim: Vector3 = DuelKit3D.at(d.player.lerp(d.boss, .52) + side * .07, 1.68 + d.height() * .5)
 	var range_to_aim: float = camera.position.distance_to(aim)
 	var current: Vector3 = camera.position - camera.basis.z * range_to_aim
 	camera.position = camera.position.lerp(eye, hold)
@@ -89,10 +85,10 @@ func _contact(active: bool) -> void:
 		return
 	var toes: Vector3 = Vector3(0, -.441, .062)
 	var claws: Vector3 = Vector3(0, 0, .13)
-	_deck.set_shader_parameter(&"boot_l", _stage.worker.boot[0].to_global(toes))
-	_deck.set_shader_parameter(&"boot_r", _stage.worker.boot[1].to_global(toes))
-	_deck.set_shader_parameter(&"claw_l", _stage.hub.foot[0].to_global(claws))
-	_deck.set_shader_parameter(&"claw_r", _stage.hub.foot[1].to_global(claws))
+	_deck.set_shader_parameter(&"boot_l", hero.boot[0].to_global(toes))
+	_deck.set_shader_parameter(&"boot_r", hero.boot[1].to_global(toes))
+	_deck.set_shader_parameter(&"claw_l", rig.feet[0].to_global(claws))
+	_deck.set_shader_parameter(&"claw_r", rig.feet[1].to_global(claws))
 
 
 func _streaks() -> void:
@@ -106,7 +102,7 @@ func _streaks() -> void:
 	_speed.material = _brush
 
 
-func _surge(duel: DeliveryDuel) -> void:
+func _surge(duel: DuelState3D) -> void:
 	var dive: float = smoothstep(75., 110., duel.tick) * (1. - smoothstep(119., 155., duel.tick))
 	var shock: float = smoothstep(2., 22., duel.burst)
 	var dash: float = smoothstep(1., 12., duel.dodge)
@@ -118,9 +114,7 @@ func _surge(duel: DeliveryDuel) -> void:
 
 
 func _wind() -> void:
-	for rotor: Node3D in get_tree().get_nodes_in_group(&"Rotor"):
-		if not get_parent().is_ancestor_of(rotor):
-			continue
+	for rotor: Node3D in rig.rotors:
 		var disc: PlaneMesh = PlaneMesh.new()
 		disc.size = Vector2(3.42, 3.42)
 		var ribbon: MeshInstance3D = MeshInstance3D.new()

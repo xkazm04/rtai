@@ -1,4 +1,4 @@
-class_name DeliveryFx
+class_name DuelFx3D
 extends Node3D
 ## Marks are projected from the live collision centres. The sparks are visual only.
 const HEAT: Color = Color(2.6, .24, .018)
@@ -32,11 +32,11 @@ func _ready() -> void:
 	_streak.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 
 
-func animate(d: DeliveryDuel, worker: DeliveryWorker, hub: DeliveryHub) -> void:
+func animate(d: DuelState3D, worker: DuelWorker3D, rig: DuelRig3D) -> void:
 	_begin_frame(d)
 	var chest: Vector3 = worker.coat.global_position
-	var visor: Vector3 = hub.hub.to_global(Vector3(0, .49, 1.17))
-	var target: Vector3 = DeliveryKit.at(d.target, .09)
+	var visor: Vector3 = rig.eye()
+	var target: Vector3 = DuelKit3D.at(d.target, .09)
 	if not d.ended():
 		for i: int in 2:
 			var hand: MeshInstance3D = worker.glove[i]
@@ -46,17 +46,17 @@ func animate(d: DeliveryDuel, worker: DeliveryWorker, hub: DeliveryHub) -> void:
 	if _mark.visible and d.move.id == &"drop" and d.left > 0:
 		_beam(visor, target, .019, HEAT)
 		_beam(visor, target, .07, Color(1, .08, .01, .23))
-	if d.returning:
-		_bolt(hub.parcel.global_position, chest, d.tick)
+	if d.returning and rig.projectile:
+		_bolt(rig.projectile.global_position, chest, d.tick)
 	if d.slam:
 		var r: float = d.score.slam_range * (1. - d.slam / 29.)
-		_arc(DeliveryKit.at(d.player, .14), r, 0, TAU, GHOST)
-		_arc(DeliveryKit.at(d.player, .12), r * .75, .6, TAU, CORE)
+		_arc(DuelKit3D.at(d.player, .14), r, 0, TAU, GHOST)
+		_arc(DuelKit3D.at(d.player, .12), r * .75, .6, TAU, CORE)
 	elif d.burst:
 		_bolt(chest, visor, d.tick)
-		_bolt(chest, hub.hub.global_position, d.tick + 37)
+		_bolt(chest, rig.body.global_position, d.tick + 37)
 	if d.dodge:
-		_beam(chest, chest - DeliveryKit.at(d.dash_dir, 0) * 1.95, .18, GHOST)
+		_beam(chest, chest - DuelKit3D.at(d.dash_dir, 0) * 1.95, .18, GHOST)
 	if d.parry:
 		_arc(chest, .86, 0, TAU, GHOST)
 	if d.swing:
@@ -66,13 +66,13 @@ func animate(d: DeliveryDuel, worker: DeliveryWorker, hub: DeliveryHub) -> void:
 		if t > .12 and t < .66:
 			_arc(chest, 1.55, worker.rotation.y - 1.42 + t * 2., 1.64, GHOST)
 			_bolt(point, point + Vector3.UP * .15, d.tick)
-	_events(d, chest, hub)
+	_events(d, chest, rig)
 	_particles()
 	if _drawing:
 		_lines.surface_end()
 
 
-func _begin_frame(d: DeliveryDuel) -> void:
+func _begin_frame(d: DuelState3D) -> void:
 	var lens: Camera3D = get_viewport().get_camera_3d()
 	if lens:
 		_facing = lens.global_basis.z
@@ -98,7 +98,7 @@ func _begin_frame(d: DeliveryDuel) -> void:
 	_shader.set_shader_parameter(&"tick", float(d.tick))
 
 
-func _events(d: DeliveryDuel, chest: Vector3, hub: DeliveryHub) -> void:
+func _events(d: DuelState3D, chest: Vector3, rig: DuelRig3D) -> void:
 	for cue: StringName in d.cues:
 		match cue:
 			&"counter", &"burst", &"slam":
@@ -107,15 +107,15 @@ func _events(d: DeliveryDuel, chest: Vector3, hub: DeliveryHub) -> void:
 				_shower(chest, HEAT, 31)
 			&"impact":
 				if d.move.id == &"drop":
-					_shower(DeliveryKit.at(d.target, .14), HEAT, 29)
+					_shower(DuelKit3D.at(d.target, .14), HEAT, 29)
 				else:
-					for rim: MeshInstance3D in hub.rotor:
+					for rim: MeshInstance3D in rig.impacts:
 						_shower(rim.global_position, HEAT, 26)
 			&"hit":
-				var point: Vector3 = chest.lerp(DeliveryKit.at(d.boss, 1.51), .64)
-				_shower(point if d.distance() < 3.5 else hub.hub.global_position, CORE, 24)
+				var point: Vector3 = chest.lerp(DuelKit3D.at(d.boss, 1.51), .64)
+				_shower(point if d.distance() < 3.5 else rig.body.global_position, CORE, 24)
 			&"win", &"phase", &"break":
-				for bay: MeshInstance3D in hub.rack:
+				for bay: MeshInstance3D in rig.vents:
 					_shower(bay.global_position, HEAT, 69)
 
 

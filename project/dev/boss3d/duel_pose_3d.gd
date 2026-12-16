@@ -1,6 +1,6 @@
-class_name DeliveryPose
+class_name DuelPose3D
 extends RefCounted
-## Presentation curves follow DeliveryFighter's remaining ticks and contact frames.
+## Presentation curves follow DuelFighter3D's remaining ticks and contact frames.
 var stride: float = 0.
 var walk: Vector2
 var slide: Vector2
@@ -27,7 +27,7 @@ var _air: bool = false
 var _end: float = 0.
 
 
-func update(d: DeliveryDuel, yaw: float) -> void:
+func update(d: DuelState3D, yaw: float) -> void:
 	_end = _end + 1. if d.ended() else 0.
 	won = smoothstep(5, 28, _end) if d.hull <= 0 else 0.
 	lost = smoothstep(2, 24, _end) if d.hp <= 0 else 0.
@@ -47,7 +47,7 @@ func update(d: DeliveryDuel, yaw: float) -> void:
 	_walk(d, yaw)
 
 
-func _walk(d: DeliveryDuel, yaw: float) -> void:
+func _walk(d: DuelState3D, yaw: float) -> void:
 	# Facing is locked to the boss, so travel can also be lateral or backwards.
 	var motion: Vector2 = d.velocity * SimClock.TICK_DT
 	if _placed:
@@ -63,7 +63,7 @@ func _walk(d: DeliveryDuel, yaw: float) -> void:
 		stride = fposmod(stride + .026 + .028 * speed, 1.)
 
 
-func _strike(d: DeliveryDuel) -> void:
+func _strike(d: DuelState3D) -> void:
 	lead = -1. if d.combo == 2 else 1.
 	heavy = 1. if d.combo == 3 else 0.
 	var length: float = 20. + 10. * heavy

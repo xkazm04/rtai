@@ -1,4 +1,4 @@
-class_name DeliveryHud
+class_name DuelHud3D
 extends Control
 
 const INK: Color = Color("191622")
@@ -8,10 +8,10 @@ const AMBER: Color = Color("ffaf31")
 const RED: Color = Color("ff592e")
 
 var comic: bool
-var duel: DeliveryDuel
-var _print: DeliveryPrint
+var duel: DuelState3D
+var _print: DuelPrint3D
 var _bold: FontVariation = FontVariation.new()
-var _legend: DeliveryLegend = DeliveryLegend.new()
+var _legend: DuelLegend3D = DuelLegend3D.new()
 var _pad: bool = false
 var _phase: int = 0
 var _return: int = 0
@@ -26,13 +26,13 @@ func _ready() -> void:
 	_bold.base_font = ThemeDB.fallback_font
 	_bold.variation_embolden = 1.2
 	if comic:
-		_print = DeliveryPrint.new()
+		_print = DuelPrint3D.new()
 		add_child(_print)
 		_bold.variation_transform = Transform2D(Vector2(1., 0), Vector2(-.18, 1.), Vector2.ZERO)
 	add_child(_legend)
 
 
-func update(d: DeliveryDuel) -> void:
+func update(d: DuelState3D) -> void:
 	duel = d
 	if _print:
 		_print.mark(d)
@@ -66,10 +66,10 @@ func _draw() -> void:
 
 
 func _approach(mid: float) -> void:
-	var top: String = tr(&"DELIVERY__START")
+	var top: String = tr(duel.score.label(&"START"))
 	var color: Color = PAPER
 	if duel.caught:
-		top = tr(&"DELIVERY__CATCH")
+		top = tr(duel.score.label(&"CATCH"))
 		color = SOUL
 	_strip(Vector2(mid - 190, 25), Vector2(380, 50), INK)
 	_center(top, Vector2(mid, 57), 20, color)
@@ -87,8 +87,10 @@ func _meters(mid: float) -> void:
 	var x: float = mid - 235
 	_strip(Vector2(x, 21), Vector2(470, 62), INK)
 	_strip(Vector2(x, 21), Vector2(6, 62), AMBER)
-	_text(tr(&"DELIVERY__BOSS"), Vector2(x + 18, 49), 24, AMBER if comic else PAPER)
-	var phase: String = tr(&"DELIVERY__PHASE") if duel.phase == 1 else tr(&"DELIVERY__EXPRESS")
+	_text(tr(duel.score.label(&"BOSS")), Vector2(x + 18, 49), 24, AMBER if comic else PAPER)
+	var phase: String = (
+		tr(duel.score.label(&"PHASE")) if duel.phase == 1 else tr(duel.score.label(&"EXPRESS"))
+	)
 	_text(phase, Vector2(x + 305, 47), 16, AMBER)
 	_bar(Vector2(x + 13, 56), 441, float(duel.hull) / duel.score.boss_hp, _trail, AMBER)
 	var stress: float = float(duel.strain) / duel.score.break_limit
@@ -113,7 +115,7 @@ func _bar(at: Vector2, width: float, amount: float, trail: float, color: Color) 
 
 
 func _window(mid: float) -> void:
-	var d: DeliveryDuel = duel
+	var d: DuelState3D = duel
 	var eta: int = d.eta()
 	var y: float = size.y - (114 if _legend.visible else 84)
 	var label: String = ""
@@ -123,18 +125,18 @@ func _window(mid: float) -> void:
 		label = tr(&"DELIVERY__AIR")
 		paper = SOUL
 	elif _return > 0 and not d.broken:
-		label = tr(&"DELIVERY__RETURN") if d.move.id == &"drop" else tr(&"DELIVERY__GUARD")
+		label = tr(duel.score.label(&"RETURN")) if d.move.id == &"drop" else tr(&"DELIVERY__GUARD")
 		paper = SOUL
 	elif d.broken:
-		label = tr(&"DELIVERY__PHASE2") if _phase > 0 else tr(&"DELIVERY__OPEN")
+		label = tr(duel.score.label(&"PHASE2")) if _phase > 0 else tr(duel.score.label(&"OPEN"))
 		paper = SOUL
 		fill = d.broken / 100.
 	elif eta > 0:
-		label = tr(&"DELIVERY__DROP")
+		label = tr(duel.score.label(&"DROP"))
 		if d.move.id == &"pulse":
 			label = tr(&"DELIVERY__PULSE")
 		elif d.move.id == &"rush":
-			label = tr(&"DELIVERY__RUSH")
+			label = tr(duel.score.label(&"RUSH"))
 		fill = clampf(1. - float(eta) / d.duration, 0, 1)
 		if d.move.id == &"pulse" and eta <= 25:
 			label = tr(&"DELIVERY__JUMP") if eta >= 7 else tr(&"DELIVERY__DODGE")
@@ -158,9 +160,9 @@ func _result_card(mid: float) -> void:
 	var win: bool = duel.hull <= 0
 	_strip(Vector2(mid - 312, y - 86), Vector2(654, 162), Color(INK, .95))
 	_strip(Vector2(mid - 312, y - 86), Vector2(654, 4), SOUL if win else RED)
-	var title: String = tr(&"DELIVERY__WIN") if win else tr(&"DELIVERY__LOSE")
+	var title: String = tr(duel.score.label(&"WIN")) if win else tr(&"DELIVERY__LOSE")
 	_center(title, Vector2(mid, y - 27), 41, SOUL if win else RED)
-	var count: String = tr(&"DELIVERY__RETURNED").format({"n": duel.returns})
+	var count: String = tr(duel.score.label(&"RETURNED")).format({"n": duel.returns})
 	_center(count, Vector2(mid, y + 14), 20, PAPER)
 	var retry: String = ActionLabels.with_keys(tr(&"DELIVERY__RETRY"), InputDevice.shared().pad)
 	_center(retry, Vector2(mid, y + 52), 18, AMBER)
@@ -174,10 +176,10 @@ func _strip(at: Vector2, span: Vector2, color: Color) -> void:
 	var corners: PackedVector2Array = [at, at + a, at + a + b, at + b]
 	if comic and span.y >= 32 and span.x >= 40:
 		var shadow: Vector2 = Vector2(6, 5)
-		draw_colored_polygon(Transform2D(0., shadow) * corners, DeliveryPrint.RED)
+		draw_colored_polygon(Transform2D(0., shadow) * corners, DuelPrint3D.RED)
 		var rim: PackedVector2Array = corners + PackedVector2Array([at])
-		draw_polyline(rim, DeliveryPrint.INK, 9., true)
-		draw_polyline(rim, DeliveryPrint.STOCK, 4., true)
+		draw_polyline(rim, DuelPrint3D.INK, 9., true)
+		draw_polyline(rim, DuelPrint3D.STOCK, 4., true)
 	draw_colored_polygon(corners, color)
 
 

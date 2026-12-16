@@ -2,10 +2,11 @@ class_name DeliveryCargo
 extends RefCounted
 ## Reuse the mounted meshes. Once released, parts move independently of the rig in world space.
 var stock: Array[MeshInstance3D] = []
+var _return_from: Vector3
 var _loose: Array[Part] = []
 
 
-func load_rack(kit: DeliveryKit, rack: MeshInstance3D) -> void:
+func load_rack(kit: DuelKit3D, rack: MeshInstance3D) -> void:
 	for j: int in [0, 2, 4, 5, 6]:
 		var box: MeshInstance3D = kit.part(rack, &"Parcel", 1)
 		box.position = Vector3((j % 3 - 1) * .84, floorf(j / 3.) * .7 - .7, .381)
@@ -54,6 +55,38 @@ func advance() -> void:
 	for i: int in range(_loose.size() - 1, -1, -1):
 		if _loose[i].step():
 			_loose.remove_at(i)
+
+
+func fly(d: DuelState3D, rig: DuelRig3D) -> void:
+	var parcel: MeshInstance3D = rig.projectile
+	parcel.visible = d.move.id == &"drop" and (d.left > 0 or d.returning > 0) and d.hull > 0
+	if not parcel.visible:
+		return
+	var forward: Vector2 = d.player.direction_to(d.boss)
+	# The guarded arc meets the field beside the glove. Keep the lock point at the
+	# far edge of the hazard so stepping out never drags the drop along with Rivet.
+	var glove: Vector2 = forward * .61 - forward.orthogonal() * .82
+	var offset: Vector2 = d.target - d.player
+	var edge: float = smoothstep(.17, 1.28, offset.length())
+	var guide: Vector2 = glove.slerp(offset.normalized(), edge)
+	var contact: Vector2 = d.player + guide * maxf(1., offset.length())
+	var catch: Vector3 = DuelKit3D.at(contact, lerpf(1.18, .52, edge) if not d.parry else 1.18)
+	if d.returning:
+		if d.returning == 23:
+			_return_from = catch
+		var f: float = 1. - d.returning / 23.
+		var end: Vector3 = rig.body.to_global(Vector3(0, .45, 1.26))
+		var arc: float = clampf(_return_from.distance_to(end) * .26, .67, 2.1)
+		parcel.global_position = _return_from.lerp(end, f) + Vector3.UP * sin(f * PI) * arc
+		parcel.rotation.x = PI + f * TAU
+	else:
+		var f: float = clampf(1. - d.left / 30., 0., 1.)
+		var target: Vector3 = DuelKit3D.at(d.target, .52)
+		target = target.lerp(catch, smoothstep(.44, .78, f))
+		parcel.global_position = (rig.drones[0].global_position - Vector3.UP * .42).lerp(
+			target, f * f
+		)
+		parcel.rotation.x = f * PI
 
 
 class Part:

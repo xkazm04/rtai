@@ -1,4 +1,4 @@
-class_name DeliveryWorker
+class_name DuelWorker3D
 extends Node3D
 ## Two-link arms track the combat targets. All poses are local to the locked facing.
 var coat: MeshInstance3D
@@ -8,11 +8,11 @@ var glove: Array[MeshInstance3D] = []
 var thigh: Array[MeshInstance3D] = []
 var boot: Array[MeshInstance3D] = []
 var gait: float = 0.0
-var _pose: DeliveryPose = DeliveryPose.new()
+var _pose: DuelPose3D = DuelPose3D.new()
 var _tick: int = -1
 
 
-func setup(kit: DeliveryKit) -> void:
+func setup(kit: DuelKit3D) -> void:
 	coat = kit.part(self, &"Coat", 0)
 	helmet = kit.part(self, &"Helmet", 0)
 	for i: int in 2:
@@ -22,14 +22,14 @@ func setup(kit: DeliveryKit) -> void:
 		boot.append(kit.part(thigh[i], &"Boot", 0, Vector3.DOWN * .31))
 
 
-func animate(d: DeliveryDuel) -> void:
+func animate(d: DuelState3D) -> void:
 	# Leave the pose locked through hit-stop. The result animation runs after the clock stops.
 	if _tick == d.tick and d.tick > 0 and not d.ended():
 		return
 	_tick = d.tick
 	var dir: Vector2 = d.player.direction_to(d.boss)
 	rotation.y = atan2(dir.x, dir.y)
-	position = DeliveryKit.at(d.player, d.height())
+	position = DuelKit3D.at(d.player, d.height())
 	_pose.update(d, rotation.y)
 	gait = _pose.stride * TAU
 	coat.position = _pose.chest()

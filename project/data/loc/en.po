@@ -1013,7 +1013,7 @@ msgid "DELIVERY__TITLE"
 msgstr "LAST DELIVERY"
 
 msgid "DELIVERY__MENU"
-msgstr "Servo  /  3D duel"
+msgstr "3D boss workshop"
 
 msgid "DELIVERY__PLAYER"
 msgstr "RIVET"
@@ -1085,7 +1085,7 @@ msgid "DELIVERY__START"
 msgstr "DEPOT  06     /     LAST DELIVERY"
 
 msgid "DELIVERY__STYLE"
-msgstr "Select a rooftop"
+msgstr "Select an art style"
 
 msgid "DELIVERY__CARBON"
 msgstr "Carbon Sunset"
@@ -1155,3 +1155,48 @@ msgstr "THOOM!"
 
 msgid "DELIVERY__CLANG"
 msgstr "KLANG!"
+
+msgid "DUEL__OPPONENT"
+msgstr "Boss   /   {name}      ›"
+
+msgid "KILN__TITLE"
+msgstr "HOT METAL"
+
+msgid "KILN__BOSS"
+msgstr "KILN"
+
+msgid "KILN__START"
+msgstr "FOUNDRY  03     /     HOT METAL"
+
+msgid "KILN__PHASE"
+msgstr "FORGE  /  01"
+
+msgid "KILN__EXPRESS"
+msgstr "MELTDOWN / 02"
+
+msgid "KILN__PHASE2"
+msgstr "OVERHEATING"
+
+msgid "KILN__CATCH"
+msgstr "HEAT CAPTURED    /    +32"
+
+msgid "KILN__DROP"
+msgstr "MOLTEN DROP"
+
+msgid "KILN__RETURN"
+msgstr "HEAT RETURNED"
+
+msgid "KILN__RUSH"
+msgstr "PISTON RUSH"
+
+msgid "KILN__OPEN"
+msgstr "VENTS OPEN   /   DOUBLE DAMAGE"
+
+msgid "KILN__WIN"
+msgstr "FURNACE COLD"
+
+msgid "KILN__RETURNED"
+msgstr "Opening catches   {n}"
+
+msgid "KILN__DETAIL"
+msgstr "Catch the molten core. Jump the shockwave and counter the piston rush. Strike while the vents are open."

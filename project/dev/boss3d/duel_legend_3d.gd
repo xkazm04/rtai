@@ -1,4 +1,4 @@
-class_name DeliveryLegend
+class_name DuelLegend3D
 extends Control
 ## Show the controls for one rotation, on device changes and while paused.
 var _font: FontVariation = FontVariation.new()
@@ -14,7 +14,7 @@ func _ready() -> void:
 	_font.variation_embolden = .72
 
 
-func sync(d: DeliveryDuel, pad: bool) -> void:
+func sync(d: DuelState3D, pad: bool) -> void:
 	if _pad != pad:
 		_hide_at = maxi(_hide_at, d.tick + 360)
 	visible = d.tick >= d.INTRO and d.tick < _hide_at and not d.ended()
@@ -42,11 +42,11 @@ func _draw() -> void:
 	var a: Vector2 = at - Vector2(17, 21)
 	var b: Vector2 = Vector2(w + 41, 0)
 	var c: Vector2 = Vector2(-7, 32)
-	draw_colored_polygon([a, a + b, a + b + c, a + c], Color(DeliveryHud.INK, .87))
+	draw_colored_polygon([a, a + b, a + b + c, a + c], Color(DuelHud3D.INK, .87))
 	for part: String in _help.split("[", false):
 		var key: String = part.get_slice("]", 0)
 		var description: String = part.get_slice("]", 1)
-		draw_string(_font, at, key, HORIZONTAL_ALIGNMENT_LEFT, -1, px, DeliveryHud.AMBER)
+		draw_string(_font, at, key, HORIZONTAL_ALIGNMENT_LEFT, -1, px, DuelHud3D.AMBER)
 		at.x += _font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		draw_string(_font, at, description, HORIZONTAL_ALIGNMENT_LEFT, -1, px, DeliveryHud.PAPER)
+		draw_string(_font, at, description, HORIZONTAL_ALIGNMENT_LEFT, -1, px, DuelHud3D.PAPER)
 		at.x += _font.get_string_size(description, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x

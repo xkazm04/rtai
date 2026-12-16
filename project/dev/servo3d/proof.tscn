@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://dev/servo3d/delivery_stage.gd" id="1"]
-[ext_resource type="Script" path="res://dev/servo3d/carbon/style.gd" id="2"]
+[ext_resource type="Script" path="res://dev/boss3d/duel_stage_3d.gd" id="1"]
 [ext_resource type="Script" path="res://dev/servo3d/proof.gd" id="3"]
 
 [node name="LastDelivery" type="Node3D"]
 script = ExtResource("1")
-treatment = ExtResource("2")
+boss_id = &"servo"
+art = &"carbon"
 
 [node name="Proof" type="Node" parent="."]
 script = ExtResource("3")

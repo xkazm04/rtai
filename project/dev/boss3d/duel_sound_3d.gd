@@ -1,4 +1,4 @@
-class_name DeliverySound
+class_name DuelSound3D
 extends Node
 
 const CUES: Dictionary[StringName,StringName] = {
@@ -29,7 +29,7 @@ func _ready() -> void:
 	service.loops.set_on(&"city_ambience", true, -9.)
 
 
-func play(d: DeliveryDuel) -> void:
+func play(d: DuelState3D) -> void:
 	_clock += 1
 	service.listener_m = d.player
 	if d.tick == 1:

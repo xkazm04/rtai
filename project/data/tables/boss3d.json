@@ -1,0 +1,109 @@
+{
+  "bosses": [
+    {
+      "boss_hp": 3700,
+      "break_limit": 100,
+      "id": "servo",
+      "loc_prefix": "DELIVERY",
+      "opener_radius": 2.25,
+      "phase_one": [
+        "drop",
+        "rush",
+        "pulse",
+        "drop",
+        "pulse",
+        "rush"
+      ],
+      "phase_percent": 50,
+      "phase_two": [
+        "drop",
+        "drop",
+        "rush",
+        "pulse",
+        "rush",
+        "drop",
+        "pulse"
+      ],
+      "radius": 12,
+      "recovery_reduction": 12,
+      "return_damage": 92,
+      "rig": "servo",
+      "steps": [
+        {
+          "damage": 20,
+          "id": "drop",
+          "radius": 2.25,
+          "recovery": 64,
+          "tell": 104
+        },
+        {
+          "damage": 24,
+          "id": "rush",
+          "radius": 2.25,
+          "recovery": 80,
+          "tell": 66
+        },
+        {
+          "damage": 18,
+          "id": "pulse",
+          "radius": 0.66,
+          "recovery": 81,
+          "tell": 64
+        }
+      ],
+      "style": "express",
+      "tell_reduction": 17
+    },
+    {
+      "boss_hp": 2580,
+      "break_limit": 86,
+      "id": "kiln",
+      "loc_prefix": "KILN",
+      "opener_radius": 2.25,
+      "phase_one": [
+        "pulse",
+        "rush",
+        "rush",
+        "pulse"
+      ],
+      "phase_percent": 55,
+      "phase_two": [
+        "rush",
+        "pulse",
+        "pulse",
+        "rush",
+        "pulse"
+      ],
+      "radius": 12,
+      "recovery_reduction": 8,
+      "return_damage": 0,
+      "rig": "kiln",
+      "steps": [
+        {
+          "damage": 24,
+          "id": "rush",
+          "radius": 2.42,
+          "recovery": 82,
+          "tell": 73
+        },
+        {
+          "damage": 21,
+          "id": "pulse",
+          "radius": 0.8,
+          "recovery": 84,
+          "tell": 72
+        }
+      ],
+      "style": "night",
+      "tell_reduction": 11
+    }
+  ],
+  "burst_damage": 112,
+  "dash_ticks": 16,
+  "guard_ticks": 15,
+  "player_hp": 100,
+  "schema": "gtai.boss3d/1",
+  "slam_damage": 196,
+  "slam_range": 5,
+  "speed": 7
+}

@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://dev/servo3d/proof.tscn" id="1"]
-[ext_resource type="Script" path="res://dev/servo3d/express/style.gd" id="2"]
 
 [node name="LastDelivery" instance=ExtResource("1")]
-treatment = ExtResource("2")
+art = &"express"

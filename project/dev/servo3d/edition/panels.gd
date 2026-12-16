@@ -9,7 +9,7 @@ func setup(rivet: MeshInstance3D, servo: MeshInstance3D) -> void:
 	_portrait(servo, false)
 
 
-func opening(duel: DeliveryDuel) -> void:
+func opening(duel: DuelState3D) -> void:
 	var screen: Vector2 = get_viewport_rect().size
 	var w: float = minf(screen.x * .305, screen.y * .51)
 	var progress: float = duel.ARRIVAL - duel.approach + duel.tick

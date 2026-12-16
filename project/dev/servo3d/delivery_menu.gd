@@ -1,16 +1,17 @@
-class_name DeliveryMenu
 extends Node
 ## A preview uses the same scene as the fight. Never step combat while choosing a treatment.
-const IDS: Array[String] = ["carbon", "night", "express", "edition"]
-const TITLES: Array[StringName] = [
-	&"DELIVERY__CARBON", &"DELIVERY__NIGHT", &"DELIVERY__BLUE", &"DELIVERY__EDITION"
-]
-const NUMBERS: Array[String] = ["01", "02", "09", "10"]
-const COLORS: Array[Color] = [Color("ff9c46"), Color("8abaff"), Color("71daff"), Color("fff0d3")]
+const STAGE: String = "res://dev/boss3d/duel_stage_3d.tscn"
+const COLORS: Dictionary[StringName, Color] = {
+	&"carbon": Color("ff9c46"),
+	&"night": Color("8abaff"),
+	&"express": Color("71daff"),
+	&"edition": Color("fff0d3")
+}
 
-static var selected: int = 0
-
-var _preview: DeliveryStage
+var _boss: Button
+var _hint: Label
+var _title: Label
+var _preview: DuelStage3D
 var _list: VBoxContainer = VBoxContainer.new()
 var _buttons: Array[Button] = []
 
@@ -28,62 +29,89 @@ func _ready() -> void:
 	ui.add_child(left)
 	left.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	left.custom_minimum_size.x = 322
-	left.add_theme_stylebox_override(&"panel", TestMenuStyle.plate(Color(DeliveryHud.INK, .95)))
+	left.add_theme_stylebox_override(&"panel", TestMenuStyle.plate(Color(DuelHud3D.INK, .95)))
 	var center: CenterContainer = CenterContainer.new()
 	left.add_child(center)
-	_list.add_theme_constant_override(&"separation", 14)
+	_list.add_theme_constant_override(&"separation", 10)
 	center.add_child(_list)
-	_list.add_child(TestMenuStyle.label(tr(&"MENU__TITLE"), 18, DeliveryHud.AMBER))
-	_list.add_child(TestMenuStyle.label(tr(&"DELIVERY__TITLE"), 31, DeliveryHud.PAPER))
-	_list.add_child(TestMenuStyle.label(tr(&"DELIVERY__STYLE"), 17, DeliveryHud.PAPER))
-	for i: int in IDS.size():
-		_add_choice(i)
-	var hint: Label = TestMenuStyle.label(tr(&"DELIVERY__DETAIL"), 16, DeliveryHud.PAPER)
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(267, 85)
-	_list.add_child(hint)
+	_title = TestMenuStyle.label("", 29, DuelHud3D.PAPER)
+	_list.add_child(TestMenuStyle.label(tr(&"MENU__TITLE"), 18, DuelHud3D.AMBER))
+	_list.add_child(_title)
+	_boss = TestMenuStyle.small_button("")
+	@warning_ignore("return_value_discarded")
+	_boss.pressed.connect(_switch_boss)
+	_list.add_child(_boss)
+	_list.add_child(TestMenuStyle.label(tr(&"DELIVERY__STYLE"), 17, DuelHud3D.PAPER))
+	for id: StringName in DuelCatalog3D.STYLES:
+		_add_choice(id)
+	_hint = TestMenuStyle.label("", 16, DuelHud3D.PAPER)
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.custom_minimum_size = Vector2(267, 85)
+	_list.add_child(_hint)
 	var back: Button = TestMenuStyle.small_button(tr(&"DELIVERY__QUIT"))
 	@warning_ignore("return_value_discarded")
 	back.pressed.connect(_leave)
 	_list.add_child(back)
-	_buttons[selected].grab_focus.call_deferred()
+	_select()
+	_buttons[_selected()].grab_focus.call_deferred()
 
 
-func _add_choice(i: int) -> void:
-	var b: Button = TestMenuStyle.small_button("%s     %s" % [NUMBERS[i], tr(TITLES[i])])
-	b.custom_minimum_size = Vector2(280, 57)
+func _selected() -> int:
+	return DuelCatalog3D.STYLES.keys().find(DuelCatalog3D.selected_art)
+
+
+func _switch_boss() -> void:
+	var ids: Array = DuelScore3D.catalog().keys()
+	var index: int = (ids.find(DuelCatalog3D.selected_boss) + 1) % ids.size()
+	DuelCatalog3D.selected_boss = ids[index]
+	DuelCatalog3D.selected_art = &""
+	_select()
+
+
+func _select() -> void:
+	var boss: DuelScore3D = DuelScore3D.catalog()[DuelCatalog3D.selected_boss]
+	_title.text = tr(boss.label(&"TITLE"))
+	_boss.text = tr(&"DUEL__OPPONENT").format({"name": tr(boss.label(&"BOSS"))})
+	_hint.text = tr(boss.label(&"DETAIL"))
+	if DuelCatalog3D.selected_art.is_empty():
+		DuelCatalog3D.selected_art = boss.style
+	_show_style(DuelCatalog3D.selected_art)
+
+
+func _add_choice(id: StringName) -> void:
+	var title: String = tr(DuelCatalog3D.TITLES[id])
+	var b: Button = TestMenuStyle.small_button("%s     %s" % [DuelCatalog3D.NUMBERS[id], title])
+	b.custom_minimum_size = Vector2(280, 52)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_color_override(&"font_color", COLORS[i])
+	var color: Color = COLORS.get(id, DuelHud3D.PAPER)
+	b.add_theme_color_override(&"font_color", color)
 	@warning_ignore("return_value_discarded")
-	b.focus_entered.connect(_show_style.bind(i))
+	b.focus_entered.connect(_show_style.bind(id))
 	@warning_ignore("return_value_discarded")
 	b.mouse_entered.connect(b.grab_focus)
 	@warning_ignore("return_value_discarded")
-	b.pressed.connect(_start.bind(i))
+	b.pressed.connect(_start.bind(id))
 	_list.add_child(b)
 	_buttons.append(b)
 
 
-func _path(i: int) -> String:
-	return "res://dev/servo3d/%s.tscn" % IDS[i]
-
-
-func _show_style(i: int) -> void:
-	if _preview != null:
-		if i == selected:
+func _show_style(id: StringName) -> void:
+	if _preview:
+		if id == _preview.art and _preview.boss_id == DuelCatalog3D.selected_boss:
 			return
 		remove_child(_preview)
 		_preview.queue_free()
-	selected = i
-	var sc: PackedScene = load(_path(i))
-	_preview = sc.instantiate() as DeliveryStage
+	DuelCatalog3D.selected_art = id
+	_preview = DuelStage3D.new()
 	_preview.preview = true
 	add_child(_preview)
+	for i: int in _buttons.size():
+		_buttons[i].modulate = Color.WHITE if i == _selected() else Color(.77, .77, .84)
 
 
-func _start(i: int) -> void:
-	selected = i
-	TestModeLaunch.open_scene(get_tree(), _path(i))
+func _start(id: StringName) -> void:
+	DuelCatalog3D.selected_art = id
+	TestModeLaunch.open_scene(get_tree(), STAGE)
 
 
 func _leave() -> void:
