@@ -10,6 +10,7 @@ const COPS: Dictionary[StringName,String] = {
 var ground: Vector2
 var landing: FinaleLanding = FinaleLanding.new()
 var contact: CardContactShadow
+var marks: FinaleMarks
 var _live: Sprite2D
 var _fall: Sprite2D
 var _fixed: bool
@@ -137,6 +138,9 @@ func _apron(card: Sprite2D) -> void:
 
 func prepare(cue: FinaleCue, table: SignatureKillTable) -> void:
 	_lead = FinaleLead.select_pose(cue, _fall, table)
+	marks = FinaleMarks.make(cue, table.gore_full)
+	if marks != null:
+		add_child(marks)
 
 
 func mount(holder: Node2D) -> void:
@@ -162,6 +166,11 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 	scale = Vector2.ONE * sink
 	_pivot.rotation = m.turn
 	_pivot.scale.y = 1.0 - m.dip
+	if marks != null:
+		var centre: Vector2 = Vector2.UP * 21.0
+		if _reg != null:
+			centre = _reg._standing.lerp(_reg._end, smoothstep(0.0, 1.0, m.fold))
+		marks.set_frame(m, age, _pivot.transform * centre)
 	# A stance break is a bent, recoverable pose. Playing it before DYING
 	# makes the snapper drop its neck then stand up again.
 	_live.visible = m.fold < (0.25 if _new else 0.0)

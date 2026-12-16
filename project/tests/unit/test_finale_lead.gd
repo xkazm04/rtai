@@ -146,3 +146,22 @@ func test_interrupted_machine_keeps_its_own_shader_pose_then_releases() -> void:
 	assert_eq(residual, kick)
 	copy.free()
 	live.free()
+
+
+func test_marks_follow_the_existing_clock_and_end_before_the_owner() -> void:
+	var cue: FinaleCue = _cue(&"robot_gunner", &"hand_cannon")
+	assert_null(FinaleMarks.make(cue, false))
+	var mark: FinaleMarks = FinaleMarks.make(cue, true)
+	var drop: FinaleMotion = FinaleMotion.sample(cue, 12)
+	mark.set_frame(drop, 12, Vector2.UP * 12)
+	assert_eq(drop.lift, 0.0)
+	assert_eq(mark._impact, 12)
+	assert_true(mark.visible)
+	mark.set_frame(drop, FinaleMarks.END, Vector2.ZERO)
+	assert_false(mark.visible)
+	mark.free()
+
+
+func test_no_new_sparks_on_the_human_signature() -> void:
+	for weapon: StringName in [&"pistol", &"plasma_rifle", &"katana"]:
+		assert_null(FinaleMarks.make(_cue(&"contractor", weapon), true))

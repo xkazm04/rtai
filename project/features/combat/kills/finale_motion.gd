@@ -6,6 +6,7 @@ extends RefCounted
 const SPAN: int = 60
 
 var shift: Vector2
+var landed: int
 var lift: float
 var turn: float
 var fold: float = -1.0
@@ -86,6 +87,7 @@ func _unload(weapon: StringName) -> void:
 	elif weapon == &"mini_nuke":
 		power = 1.16
 		land += 3.0
+	landed = roundi(land)
 	var arc: float = _arc(0, land * 0.44, land) * power
 	var rock: float = _arc(land, land + 3, land + 9)
 	shift = _dir * (23.0 if _step else 12.0) * _ramp(0, land + 4)

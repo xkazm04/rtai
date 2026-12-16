@@ -1,7 +1,6 @@
 class_name FinaleReadout
 extends RefCounted
-## Record the lethal signal separately from both visual owners. Sample the finished frame.
-## In the isolated pass hide external marks before drawing. Never touch the animation clocks.
+## Observe the lethal signal and each visual owner. Isolate external marks before drawing.
 
 var cases: Dictionary[int, Dictionary] = {}
 var frame: int = -1
@@ -59,6 +58,8 @@ func _isolate() -> void:
 		var body: FinaleBody = FinaleFrame.find(_hook, fx, h.id)
 		if body != null and body.contact != null:
 			body.contact.hide()
+		if body != null and body.marks != null:
+			body.marks.hide()
 		if fx != null:
 			fx.over.hide()
 			fx.marks.hide()
