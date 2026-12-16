@@ -46,13 +46,24 @@ function inView({ tracks, foe, t0 }) {
   });
 }
 
+// A firing flash, partner or player motion cannot substitute for subject travel.
+// Use the same one-pixel floor for every kind, allowing long intentional holds.
+export function moves({ foe, t0 }) {
+  const [x0, y0] = positionAt(foe.s, t0);
+  for (let t = t0 + 6; t < t0 + ticks; t += 6) {
+    const [x, y] = positionAt(foe.s, t);
+    if (Math.hypot(x - x0, y - y0) * 32 >= 1) return true;
+  }
+  return false;
+}
+
 export function choose(files) {
   const sources = files.map(file => regular(read(file),
     read(file.replace(/\.tracks\.json$/, '.result.json'))));
   const options = pickWindows(sources, { seed: 4203, perKind: 500, ticks, kinds: KINDS });
   const result = [];
   for (const kind of KINDS) {
-    const pool = options.filter(row => row.foe.kind === kind && inView(row));
+    const pool = options.filter(row => row.foe.kind === kind && moves(row) && inView(row));
     const a = pool[0];
     const b = pool.find(x => x.tracks.seed !== a.tracks.seed) ?? pool.find(x => x.foe.uid !== a.foe.uid);
     if (!a || !b) throw Error('Need two complete eight-second paths for ' + kind);

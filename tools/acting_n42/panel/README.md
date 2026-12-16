@@ -16,7 +16,9 @@ A random session code detects duplicate files but cannot identify repeat visitor
 - The path is eight seconds of ordinary gauntlet movement. The existing dot renderer
   shows one second of trail and nearby partners. Paths are sampled every six ticks,
   played at 10 fps and projected at 32 px/m. The player and subject stay in view.
-  The builder verifies each wave's roster against its result and excludes boss waves.
+  Every subject moves at least one screen pixel away from its starting point. Long
+  pauses remain eligible. The builder checks the roster of each wave against its result
+  and excludes boss waves.
   It puts overlapping windows in different sets so no one sees the same moment twice.
 - The silhouette is a reconstruction from post-draw pose, actual sheet cell, mirror,
   region, scale and actor movement. It uses alpha ≥128 at pixel centers. No outlines

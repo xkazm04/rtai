@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { regular, splitEncounters } from './paths.mjs';
+import { moves, regular, splitEncounters } from './paths.mjs';
 
 function set() {
   const role = 'patrol_cop';
@@ -47,4 +47,16 @@ test('three actors from one encounter need more recordings for two decks', () =>
   const eight = [sample(1), sample(2), sample(1, 120), sample(3),
     sample(1, 240), sample(5), sample(6), sample(7)];
   assert.throws(() => splitEncounters(eight), /overlapping/);
+});
+
+test('a moving player and repeated flashes do not turn a static mark into a path', () => {
+  const s = Array.from({ length: 81 }, (_, i) => [120 + i * 6, 0, 0, 'back', i % 2]);
+  const tracks = { rivet: s.map(([t]) => [t, t / 60, 0]) };
+  const path = { t0: 120, tracks, foe: { s } };
+  s[80][1] = 4;
+  assert.equal(moves(path), false);
+  s[79][1] = 0.02;
+  assert.equal(moves(path), false);
+  s[79][1] = 1 / 32;
+  assert.equal(moves(path), true);
 });
