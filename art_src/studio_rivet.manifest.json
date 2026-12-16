@@ -1,0 +1,41 @@
+{
+  "schema": "gtai.dev-art/1",
+  "images": [
+    {
+      "file": "project/dev/field/shift/rivet_faces.png",
+      "sha256": "1b465698ebc785e1525ee515bacb0f735a5f1adbcf9ae455191e6dd66dcb7d2c",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "date": "2026-12-16",
+      "prompt_ref": "art_src/studio_rivet.manifest.json#images/0/prompt",
+      "references": [
+        "project/features/characters/art/d5/portraits/rivet_neutral.png",
+        "project/features/characters/art/view/p55/rivet_bust_card.png",
+        "project/dev/field/shift/portraits.png"
+      ],
+      "seed": null,
+      "human_edits": "none",
+      "accepted_by": "pending owner review",
+      "ships_in": "dev only",
+      "prompt": "Create a production game asset, one square 2 by 2 expression sheet of the SAME CHARACTER from the first two reference images, precisely four equal square edge-to-edge portraits in a grid, no margins or borders. Reference 3 provides ONLY the cel-painted art style, bold black line weights, warm saturated sunlight, chipped enamel and gradient cobalt sky-blue portrait background. It is not the character. Every cell must show Rivet: a battered adult robot labourer with weathered ivory enamel welding helmet with center seam, dark metal hoses looping over BACK of his head, a small rectangular service plate on top, round industrial ear housings, projecting rectangular black visor with exactly TWO SEPARATE narrow self-lit warm white eye slits. No cyan. No handles. Large lower face covered by chipped ivory metal chin plate, no mouth or nose. Broad circular diagonal red-orange and black stripe hazard collar, dark cord and square employee badge. In each square center his entire head and collar, scale identical, face directed to the RIGHT at a slight 3/4 angle, show a sliver of upper chest at bottom. Rich dark navy comic shadows, impeccable confident linework and polished 2D game illustration, high clarity even at tiny size. Use eyes and the angle of the helmet to ACT with very different expressions. Top left deadpan and unimpressed, two sleepy straight level slits. Top right angry and leaning forward, severe V-angled eyes. Bottom left tilting head quizzically with one eyebrow eye raised, distrustful. Bottom right darkly amused, head tilted back, happy arcing eyes. ONLY Rivet. No extra characters, no text, objects or captions anywhere."
+    },
+    {
+      "file": "project/dev/field/minutes/claims.png",
+      "sha256": "e90e53429fb759de9765a14ce0fe7bfe6800a64aebb0dfee701c020dff37b92e",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "date": "2026-12-16",
+      "prompt_ref": "art_src/studio_rivet.manifest.json#images/1/prompt",
+      "references": [
+        "project/dev/field/minutes/office.png",
+        "project/features/characters/art/d5/portraits/rivet_neutral.png",
+        "project/features/characters/art/view/p55/rivet_bust_card.png"
+      ],
+      "seed": null,
+      "human_edits": "none",
+      "accepted_by": "pending owner review",
+      "ships_in": "dev only",
+      "prompt": "Edit the very first image only. This is the 16:9 full-bleed painted background for a premium point-and-click game set in a sunny airport lost property office. Preserve the existing crisp animated cel-painted art style, saturated cobalt sky, sunlit aureolin yellow, rich indigo shadows, exceptional fine detail and the EXACT arrangement, camera framing and aspect of the first reference. Every gameplay object stays at the same size and pixel coordinate. No text, captions, UI or watermark. Keep round clock blank with NO hands at upper right. Keep the red sleepy desk clerk with a pure black empty screen (NO eyes). Keep the bell, blue suitcase with handle and tag, trolley and counter. HIGH PRIORITY EDIT: replace ONLY the standing cream-colored worker on left with the same original robot Rivet depicted in the second and third references. Face turned mostly to viewer's right in a 3/4 view, looking down at the suitcase, tilted head and exhausted cynical glare. Tall rounded weathered ivory enamel welder helmet with center seam and rusted rivets, a small top rectangular service plate and black hoses looping around BACK of head, dark ear discs, a projecting black horizontal visor containing TWO SEPARATE narrow warm white eyes. No handle or cyan light on head. Red-orange and black striped collar. Square ID badge on dark cord. Heavy scuffed shell, metal boots and articulated mechanical pincer claws with one resting on luggage. His position, body pose and height exactly as in first reference. Black comedy for adults hidden in cartoon art: a jammed mechanical robot hand protrudes through a split seam down on the lower left of the blue suitcase, broken fingers dribbling black engine oil and one insulated wire hanging out. A smear of thick dirty black oil on the floor under the blue suitcase and scrap metal shavings in the sunny tile reflections. Entirely robotic. No human or organic body parts. Keep the separation and clarity of the scene. The small sinister detail only reveals itself on a second look."
+    }
+  ]
+}

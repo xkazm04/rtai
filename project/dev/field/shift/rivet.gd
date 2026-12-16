@@ -1,27 +1,6 @@
 extends ShiftKit01
-## Rivet has the same two uprights on the carry handle as the portrait. The vent,
-## service plugs and tool belt stay visible in the conversation camera.
-
-
-func head() -> Mesh:
-	box(Vector3.ZERO, Vector3(.548, .438, .453), IVORY, .106)
-	box(Vector3(0, -.045, .211), Vector3(.41, .211, .079), SHADE, .035)
-	box(Vector3(0, -.044, .249), Vector3(.311, .136, .049), COAL, .023)
-	box(Vector3(0, -.044, .277), Vector3(.255, .055, .025), MINT, .012)
-	studs(Vector3(0, -.04, .255), .171, .07, NAVY, .013)
-	box(Vector3(0, .325, -.027), Vector3(.294, .069, .083), HONEY, .027)
-	tube(Vector3(-.15, .347, -.024), Vector3(.15, .347, -.024), .042, BRASS)
-	for d: int in [-1, 1]:
-		drum(Vector3(.271 * d, -.04, 0), .17, .096, COAL, AXLE)
-		drum(Vector3(.33 * d, -.04, 0), .135, .038, ASH, AXLE)
-		drum(Vector3(.357 * d, -.04, 0), .091, .033, COAL, AXLE)
-		drum(Vector3(.379 * d, -.04, 0), .059, .024, BRASS, AXLE)
-		tube(Vector3(.15 * d, .2, -.067), Vector3(.125 * d, .35, -.026), .031, NAVY)
-		drum(Vector3(.145 * d, .35, -.027), .056, .088, NAVY, AXLE)
-		drum(Vector3(.195 * d, .35, -.027), .025, .018, SHADE, AXLE)
-		box(Vector3(.158 * d, .185, -.068), Vector3(.099, .094, .1), ASH, .021)
-		drum(Vector3(.168 * d, -.095, -.221), .025, .021, COAL, FACE)
-	return finish()
+## The actor shares Rivet's welding mask with the duel. All dimensions below
+## are in quay units, including the woven stripe around his neck.
 
 
 func torso() -> Mesh:
@@ -29,19 +8,12 @@ func torso() -> Mesh:
 	box(Vector3(0, .735, 0), Vector3(.553, .205, .415), COAL, .075)
 	box(Vector3(0, .9, 0), Vector3(.49, .225, .3), ASH, .075)
 	box(Vector3(0, 1.111, 0), Vector3(.648, .4, .527), IVORY, .073)
-	box(Vector3(0, 1.117, .261), Vector3(.43, .279, .067), COAL, .021)
-	box(Vector3(0, 1.127, .299), Vector3(.321, .175, .038), CITRUS, .019)
-	box(Vector3(0, 1.13, .321), Vector3(.205, .042, .016), GLINT, .007)
+	RivetShell3D.badge(self, Vector3(0, 1.131, .286), 1.25)
 	box(Vector3(0, 1.109, -.256), Vector3(.45, .32, .073), ASH, .034)
 	for i: int in 3:
 		box(Vector3(0, 1.216 - i * .063, -.301), Vector3(.30, .031, .023), COAL, .011)
 	box(Vector3(0, .969, -.306), Vector3(.19, .035, .038), MINT, .007)
-	drum(Vector3(0, 1.339, 0), .396, .146, NAVY)
-	for i: int in 16:
-		var y := Basis(Vector3.UP, i * TAU / 16.)
-		var b: Basis = y * Basis(Vector3.RIGHT, -.386)
-		var color: Color = CITRUS if i % 2 else COAL
-		box(y * Vector3(0, 1.337, .383), Vector3(.154, .173, .086), color, .012, b)
+	RivetShell3D.collar(self, Vector3(0, 1.34, 0), .401)
 	drum(Vector3(0, 1.261, 0), .449, .044, COAL)
 	for i: int in 9:
 		var b := Basis(Vector3.UP, i * TAU / 9.)

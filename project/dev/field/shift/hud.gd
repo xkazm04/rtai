@@ -7,6 +7,7 @@ const INK := Color("0d112a")
 const PALE := Color("fff3d4")
 const AMBER := Color("ffbf4a")
 const MINT := Color("5bffdc")
+const RIVET: Texture2D = preload("res://dev/field/shift/rivet_faces.png")
 const ATLAS: Texture2D = preload("res://dev/field/shift/portraits.png")
 var state: ShiftCase01
 var lens: Camera3D
@@ -151,12 +152,21 @@ func portrait(rect: Rect2, who: int, lit: bool) -> void:
 	var uv := PackedVector2Array()
 	for v: Vector2 in path:
 		var d: Vector2 = (v - rect.position - Vector2.ONE * 4.) / (rect.size - Vector2.ONE * 8.)
-		var tile := Vector2(who % 2, 1. if who >= 2 else 0.)
+		var card: int = _expression() if who == 0 else who
+		var tile := Vector2(card % 2, 1. if card >= 2 else 0.)
 		@warning_ignore("return_value_discarded")
 		uv.append((tile + d * .984 + Vector2.ONE * .008) * .5)
-	draw_polygon(path, PackedColorArray([Color.WHITE]), uv, ATLAS)
+	draw_polygon(path, PackedColorArray([Color.WHITE]), uv, RIVET if who == 0 else ATLAS)
 	if lit:
 		plate(Rect2(rect.position.x - 8, rect.position.y + 26, 6, 40), MINT, 3.)
+
+
+func _expression() -> int:
+	if state.page == ShiftCase01.Page.CLEARED:
+		return 3
+	if state.warned or state.page in [ShiftCase01.Page.REFUSAL, ShiftCase01.Page.RETRY]:
+		return 1
+	return 2 if state.mode == ShiftCase01.Mode.WORK or state.debt else 0
 
 
 func jewel(center: Vector2, tint: Color) -> void:

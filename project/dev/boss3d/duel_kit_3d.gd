@@ -10,6 +10,11 @@ func _init() -> void:
 	for obj: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		_parts[obj.name] = obj.mesh
 	scene.free()
+	# The portrait mesh keeps the kit's pivots, including the cut-in camera.
+	_parts[&"Helmet"] = RivetShell3D.new().helmet()
+	var tag := RivetShell3D.new()
+	RivetShell3D.badge(tag, Vector3(0, .057, .287), 1.03)
+	_parts[&"Badge"] = tag.finish()
 	for i: int in 3:
 		var mat: ShaderMaterial = ShaderMaterial.new()
 		mat.shader = preload("res://dev/servo3d/ink.gdshader")
@@ -27,6 +32,9 @@ func part(
 	obj.material_override = armor[material]
 	parent.add_child(obj)
 	obj.position = pos
+	if id == &"Coat" and material == 0:
+		@warning_ignore("return_value_discarded")
+		part(obj, &"Badge", material)
 	return obj
 
 

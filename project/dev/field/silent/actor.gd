@@ -37,7 +37,8 @@ func build(guard: bool, mat: ShaderMaterial, motion: bool) -> void:
 
 func _carrier() -> void:
 	_place(frame, CARRIER.new().body())
-	_place(head, CARRIER.new().helmet())
+	var shell := SilentArt06.mount(head, RivetShell3D.new().helmet(), paint)
+	shell.scale = Vector3.ONE * 1.57
 	head.position = Vector3(0., .691, .048)
 	_limbs(CARRIER.new().thigh(), CARRIER.new().shin(), CARRIER.new().shoe())
 	for side: int in [-1, 1]:

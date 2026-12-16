@@ -1,7 +1,7 @@
 extends Node2D
 const Case = preload("res://dev/field/minutes/case.gd")
 const ITEMS = preload("res://dev/field/minutes/items.png")
-const OFFICE = preload("res://dev/field/minutes/office.png")
+const OFFICE = preload("res://dev/field/minutes/claims.png")
 const INK: Color = Color("10182f")
 const SLATE: Color = Color("293554")
 const BLUE: Color = Color("1764c4")

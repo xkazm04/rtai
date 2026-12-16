@@ -47,7 +47,8 @@ func build(kind: int, material: Material) -> void:
 func _worker() -> void:
 	const Kit = preload("res://dev/field/shift/rivet.gd")
 	body = ShiftKit01.mount(self, Kit.new().torso(), _ink)
-	head = ShiftKit01.mount(body, Kit.new().head(), _ink)
+	head = ShiftKit01.mount(body, RivetShell3D.new().helmet(), _ink)
+	head.scale = Vector3.ONE * 1.18
 	upper.append(ShiftKit01.mount(self, Kit.new().thigh(), _ink))
 	lower.append(ShiftKit01.mount(upper[0], Kit.new().boot(), _ink))
 	arms.append(ShiftKit01.mount(body, Kit.new().arm(), _ink))

@@ -982,3 +982,4 @@
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Developer tactical stealth, crane platformer and deckbuilding prototypes. Revisit at campaign selection.","to":23018}
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Track charged air jumps and ultrawide decks while retaining readable inputs. Revisit at campaign selection.","to":23044}
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Keep the platformer aspect ratio local and exercise input latches and board restoration. Revisit at campaign selection.","to":23058}
+{"branch":"main","date":"2026-12-16","file":"project/dev/boss3d","from":0,"metric":"dev_loc","reason":"Dev only sculpted reusable Rivet shell and expressions for boss and field cameras","to":4262}
