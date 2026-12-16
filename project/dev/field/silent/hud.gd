@@ -68,7 +68,8 @@ func _draw() -> void:
 	draw_set_transform(_corner, 0., Vector2.ONE * _scale)
 	_meter.draw(self)
 	if state.tick >= 83 or state.survey or state.watch.visible or state.tick < notice_until:
-		_tag.draw(self)
+		if state.recall.focus() < .15 or state.runner.speed > .1 or state.survey:
+			_tag.draw(self)
 		_slip.draw(self)
 
 

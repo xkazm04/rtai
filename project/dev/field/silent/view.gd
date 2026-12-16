@@ -7,6 +7,8 @@ var _focus := Vector3.ZERO
 var _survey: float = 0.
 var _previous: int = -1
 var _motion: bool
+var _ram_yaw: float = INF
+var _keep_player: bool = false
 
 
 func setup(motion: bool) -> void:
@@ -79,6 +81,28 @@ func sync(s: SilentRun06) -> void:
 	var pitch: float = lerpf(.437, .543, walk) + .541 * _survey
 	var distance: float = lerpf(23.563, 24.34, walk) + 17.423 * _survey
 	var yaw: float = AZIMUTH - .066 * walk - .291 * _survey
-	var delta := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
-	position = _focus + delta * distance
-	look_at(_focus)
+	if s.recall.age >= 0 and (m.speed > .1 or s.survey):
+		_keep_player = true
+	var cut: float = s.recall.focus() if _motion and not _keep_player else 0.
+	var focus: Vector3 = _focus
+	if cut > 0.:
+		focus = focus.lerp(SilentArt06.world(s.recall.point, 1.37), cut)
+		if not is_finite(_ram_yaw):
+			_ram_yaw = _choose(s, yaw)
+		distance = lerpf(distance, 8.67, cut)
+		pitch = lerpf(pitch, .51, cut)
+		yaw = lerp_angle(yaw, _ram_yaw, cut)
+	var offset := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	position = focus + offset * distance
+	look_at(focus)
+
+
+func _choose(s: SilentRun06, bearing: float) -> float:
+	var p: Vector2 = s.recall.point
+	for range_m: float in [7.6, 5., 3., 1.5]:
+		for i: int in 24:
+			var a: float = bearing + ceilf(i * .5) * PI / 12. * (-1. if i % 2 else 1.)
+			var eye: Vector2 = p + Vector2(sin(a), cos(a)) * range_m
+			if s.roof.clear(p, eye, .238):
+				return a
+	return bearing

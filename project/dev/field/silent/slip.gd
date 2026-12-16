@@ -22,6 +22,9 @@ func draw(h: SilentHUD06) -> void:
 		_help = ActionLabels.with_keys(tr(&"SILENT__PAD" if pad else &"SILENT__KEYS"), pad)
 		_usage = ActionLabels.with_keys(tr(&"SILENT__USE"), pad)
 		_pointer = ActionLabels.with_keys(tr(&"SILENT__TAP"))
+	if s.recall.focus() > .15 and s.runner.speed < .1 and not s.survey:
+		_report(h)
+		return
 	_goal(h)
 	if s.watch.peak > .095 or s.watch.danger > 0 or s.watch.relief > 0:
 		_warning(h)
@@ -42,6 +45,7 @@ func draw(h: SilentHUD06) -> void:
 			h.plate(tap, Color(h.NIGHT, .94))
 			h.label(_pointer, tap.grow(-5.), 16, h.BLUE)
 	_hint(h)
+	_report(h)
 
 
 func _goal(h: SilentHUD06) -> void:
@@ -65,6 +69,8 @@ func _using(h: SilentHUD06, p: SilentMark06, running: bool) -> void:
 	var r := Rect2(464., 708., 352., 56.)
 	var shade: Color = h.AMBER if running else h.MINT
 	h.badge(r, shade)
+	if p.kind == SilentMark06.Kind.RELAY:
+		_offer(h)
 	var caption: String = tr(POST[p.kind])
 	if not running:
 		caption = _usage.format({"task": caption})
@@ -80,6 +86,8 @@ func _warning(h: SilentHUD06) -> void:
 	var alert: bool = w.danger > 0
 	var colour: Color = h.WARN if alert else h.AMBER
 	var copy: String = tr(&"SILENT__HIDE" if alert else &"SILENT__SEEN")
+	if not alert and w.dispatch.shared_for > 0:
+		copy = tr(&"SILENT__CALLED")
 	var fraction: float = w.danger / 162. if alert else w.peak
 	if alert and w.hidden_for > 0:
 		copy = tr(&"SILENT__WAIT")
@@ -112,3 +120,33 @@ func _hint(h: SilentHUD06) -> void:
 		var r := Rect2(1088., 727., 166., 37.)
 		h.plate(r, Color(h.NIGHT, .919))
 		h.label(copy, r.grow(-4.), 16, colour)
+
+
+func _offer(h: SilentHUD06) -> void:
+	var order: SilentRecall06 = h.state.recall
+	var progress: float = order.holds / float(order.COMMIT)
+	var prompt := Rect2(371., 650., 538., 47.)
+	h.badge(prompt, h.WARN)
+	var copy: String = ActionLabels.with_keys(tr(&"SILENT__CRUSH"), _pad)
+	if order.holds >= order.COMMIT:
+		copy = tr(&"SILENT__ARMED")
+	h.label(copy, Rect2(386., 651., 508., 34.), 17)
+	h.plate(Rect2(392., 686., maxf(1., progress * 496.), 4.), h.WARN)
+
+
+func _report(h: SilentHUD06) -> void:
+	var s: SilentRun06 = h.state
+	if s.watch.danger > 0 or s.watch.peak > .095 or s.survey:
+		return
+	var copy: String
+	if s.recall.age >= s.recall.IMPACT and s.recall.age < 185:
+		copy = Loc.t(&"SILENT__RECEIPT")
+	elif s.tick >= 24 and s.tick < 215:
+		copy = Loc.t(&"SILENT__HIRE")
+	elif s.watch.dispatch.shared_for > 0 and s.watch.relief == 0:
+		copy = tr(&"SILENT__CALLED")
+	else:
+		return
+	var r := Rect2(421., 26., 438., 41.)
+	h.badge(r, h.AMBER)
+	h.label(copy, r.grow(-6.), 17)

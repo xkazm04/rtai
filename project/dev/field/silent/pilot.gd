@@ -12,6 +12,10 @@ func read(s: SilentRun06) -> SilentIntent06:
 		_step = 0
 		_hold = 62 if _deck == 0 else 21
 	cmd.quick = _deck == 2 and _step == 7 and s.runner.at.x < -4.13
+	if _deck == 2 and s.operating == 1:
+		cmd.quick = true
+	if s.recall.age == 0:
+		_hold = 116
 	cmd.survey = _deck == 1 and s.age >= 32 and s.age <= 134
 	if _hold > 0:
 		_hold -= 1

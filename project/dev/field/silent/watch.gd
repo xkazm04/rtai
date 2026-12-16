@@ -5,6 +5,7 @@ extends RefCounted
 const HIDE_TICKS: int = 63
 const CHIME_RANGE: float = 14.2
 
+var dispatch := SilentDispatch06.new()
 var guards: Array[SilentWarden06] = []
 var peak: float = 0.
 var danger: int = 0
@@ -28,6 +29,7 @@ var _prev: bool = false
 
 func prepare(roof: SilentDeck06) -> void:
 	guards.clear()
+	dispatch.reset()
 	peak = 0.
 	danger = 0
 	disabled = 0
@@ -41,18 +43,21 @@ func prepare(roof: SilentDeck06) -> void:
 		guards.append(SilentWarden06.new(roof.patrols[i], i))
 
 
-func divert(roof: SilentDeck06, point: Vector2, reach: float = 9.4) -> void:
+func divert(roof: SilentDeck06, point: Vector2, reach: float = 9.4, only: int = -1) -> void:
 	echo = point
 	echo_age = 102
 	var orbit: int = 0
-	for actor: SilentWarden06 in guards:
-		if point.distance_to(actor.at) > reach:
+	for i: int in guards.size():
+		if only != -1 and only != i:
+			continue
+		var actor: SilentWarden06 = guards[i]
+		if actor.scrapped or point.distance_to(actor.at) > reach:
 			continue
 		var goal: Vector2 = point
 		if orbit > 0:
 			# Check the approaches rather than crowding one point.
-			for i: int in 6:
-				var spread: Vector2 = Vector2.from_angle(orbit * 2.83 + i * 1.04)
+			for turn: int in 6:
+				var spread: Vector2 = Vector2.from_angle(orbit * 2.83 + turn * 1.04)
 				var choice := point + spread * 1.384
 				if roof.accessible(choice):
 					goal = choice
@@ -70,7 +75,7 @@ func throw_beacon(roof: SilentDeck06, at: Vector2, aim: Vector2) -> bool:
 		p = _suggest(roof, at)
 	if not roof.accessible(p) or p.distance_to(at) > CHIME_RANGE:
 		return false
-	divert(roof, p)
+	divert(roof, p, 9.4, dispatch.choose(guards, p, 9.4))
 	shouts += 1
 	charge = 434
 	return true
@@ -87,6 +92,8 @@ func advance(roof: SilentDeck06, m: SilentMotion06) -> void:
 	visible = false
 	peak = 0.
 	for g: SilentWarden06 in guards:
+		if g.scrapped:
+			continue
 		if heard and g.at.distance_to(m.at) < 5.92:
 			@warning_ignore("return_value_discarded")
 			g.listen(roof, m.at)
@@ -95,6 +102,8 @@ func advance(roof: SilentDeck06, m: SilentMotion06) -> void:
 		peak = maxf(peak, g.certainty)
 		if g.sees and g.at.distance_to(m.at) < .834:
 			caught = true
+	if disabled == 0:
+		dispatch.observe(roof, guards, m.at)
 	if visible and not _prev:
 		onsets += 1
 	_prev = visible
@@ -126,7 +135,9 @@ func _alarm() -> void:
 func _suggest(roof: SilentDeck06, source: Vector2) -> Vector2:
 	var chosen: SilentWarden06 = guards[0]
 	for g: SilentWarden06 in guards:
-		if g.at.distance_to(source) < chosen.at.distance_to(source):
+		if g.scrapped:
+			continue
+		if chosen.scrapped or g.at.distance_to(source) < chosen.at.distance_to(source):
 			chosen = g
 	var dir: Vector2 = source.direction_to(chosen.at)
 	for i: int in 10:

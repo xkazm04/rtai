@@ -24,9 +24,13 @@ func sync(s: SilentRun06) -> void:
 	_wax.clear_surfaces()
 	_wax.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for unit: SilentWarden06 in s.watch.guards:
+		if unit.scrapped:
+			continue
 		_cone(s, unit)
 		_circle(unit.at, .491, SHADE, 12)
 		_ring(unit.at, .496, .044, Color(BRASS, .834))
+	if s.watch.dispatch.shared_for > 0:
+		_relay(s.watch.dispatch)
 	_circle(s.runner.at, .646, SHADE, 18)
 	if s.operating >= 0:
 		_ring(s.runner.at, .911, .051, TEAL)
@@ -144,3 +148,10 @@ func _tri(a: Vector2, b: Vector2, c: Vector2, tone: Color) -> void:
 	_wax.surface_add_vertex(Vector3(a.x, .034, a.y))
 	_wax.surface_add_vertex(Vector3(b.x, .034, b.y))
 	_wax.surface_add_vertex(Vector3(c.x, .034, c.y))
+
+
+func _relay(dispatch: SilentDispatch06) -> void:
+	var age: float = (163. - dispatch.shared_for) / 163.
+	var tone := Color(VERMILION, 1. - age)
+	_ring(dispatch.shared, .56 + .37 * fposmod(age * 5., 1.), .053, tone)
+	_ring(dispatch.shared, .41, .063, tone)

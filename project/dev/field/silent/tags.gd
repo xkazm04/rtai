@@ -23,6 +23,8 @@ func draw(h: SilentHUD06) -> void:
 		if goal or s.survey or distance < 9.91:
 			_pin(h, i, goal)
 	for unit: SilentWarden06 in s.watch.guards:
+		if unit.scrapped:
+			continue
 		if unit.mode != unit.Mode.ROUND or unit.certainty > .038:
 			_alert(h, unit)
 	if s.watch.echo_age > 0:

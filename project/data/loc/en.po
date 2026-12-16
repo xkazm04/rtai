@@ -2886,3 +2886,24 @@ msgstr "Stay hidden until the bar fills"
 
 msgid "SILENT__SAFE"
 msgstr "Patrol lost you. Route open"
+
+msgid "SILENT__CALLED"
+msgstr "Backup at your last position"
+
+msgid "SILENT__CRUSH"
+msgstr "Hold [handbrake] to scrap one porter. Shorter diversion"
+
+msgid "SILENT__ARMED"
+msgstr "Press armed. Release to spare the porter"
+
+msgid "SILENT__HIRE"
+msgstr "Dock notice   •   Damaged staff count as cargo"
+
+msgid "SILENT__HIRE@joke"
+msgstr "If it screams, check the fucking packing slip."
+
+msgid "SILENT__RECEIPT"
+msgstr "One porter recycled. Credit issued."
+
+msgid "SILENT__RECEIPT@joke"
+msgstr "They docked him for the dent in the floor."

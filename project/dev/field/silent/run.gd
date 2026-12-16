@@ -10,6 +10,7 @@ var total: int = 0
 var papers: int = 0
 var runner := SilentMotion06.new()
 var watch := SilentWatch06.new()
+var recall := SilentRecall06.new()
 var via_vent: bool = false
 var relayed: bool = false
 var operating: int = -1
@@ -52,7 +53,7 @@ func advance(cmd: SilentIntent06) -> void:
 		return
 	tick += 1
 	age += 1
-	sound = &""
+	sound = &"impact_wreck_thud" if recall.advance() else &""
 	survey = cmd.survey
 	if cmd.ping and watch.throw_beacon(roof, runner.at, cmd.lure_at):
 		sound = &"objective_ping"
@@ -82,6 +83,7 @@ func advance(cmd: SilentIntent06) -> void:
 
 
 func _stop() -> void:
+	recall.charge(false)
 	operating = -1
 	press = 0
 
@@ -100,12 +102,14 @@ func _action(cmd: SilentIntent06) -> void:
 		return
 	var post: SilentMark06 = roof.marks[operating]
 	runner.face = rotate_toward(runner.face, -PI * .5, .135)
+	if post.kind == SilentMark06.Kind.RELAY:
+		recall.charge(cmd.quick)
 	press += 1
 	if press == 1:
 		sound = &"servo"
 	if press >= post.duration:
-		_stop()
 		_finish(post)
+		_stop()
 
 
 func _finish(post: SilentMark06) -> void:
@@ -123,8 +127,10 @@ func _finish(post: SilentMark06) -> void:
 			roof.marks[2].online = papers == 2
 		SilentMark06.Kind.RELAY:
 			relayed = true
-			watch.disabled = 504
+			var scrapped: bool = recall.order(watch.guards, runner.at)
+			watch.disabled = 283 if scrapped else 504
 			watch.divert(roof, Vector2(12.68, -3.15), 22.)
+			sound = &"servo_horn" if scrapped else &"cash_ding"
 		SilentMark06.Kind.BOAT:
 			outcome = &"win"
 
@@ -143,5 +149,9 @@ func report() -> Dictionary:
 		"escapes": watch.escapes,
 		"beacons": watch.shouts,
 		"investigations": watch.calls,
-		"relay": relayed
+		"relay": relayed,
+		"calls": watch.dispatch.relays,
+		"repeat_lures": watch.dispatch.repeats,
+		"scrapped": recall.target >= 0,
+		"recall_tick": tick - recall.age if recall.target >= 0 else -1
 	}

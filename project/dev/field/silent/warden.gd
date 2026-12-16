@@ -11,6 +11,7 @@ var mode: Mode = Mode.ROUND
 var stride: float = 0.
 var certainty: float = 0.
 var sees: bool = false
+var scrapped: bool = false
 var pace: float = 0.
 var tracing: bool = false
 var angle: float = 0.
@@ -35,7 +36,7 @@ func _init(points: PackedVector2Array, rank: int) -> void:
 
 
 func listen(roof: SilentDeck06, p: Vector2, priority: bool = false) -> bool:
-	if mode == Mode.TRACK and sees:
+	if scrapped or (mode == Mode.TRACK and sees):
 		return false
 	if _diverted and not priority:
 		return false
@@ -49,6 +50,8 @@ func listen(roof: SilentDeck06, p: Vector2, priority: bool = false) -> bool:
 
 
 func advance(roof: SilentDeck06, runner: Vector2, shield: bool) -> void:
+	if scrapped:
+		return
 	sees = _visible(roof, runner, shield)
 	var range_to: float = at.distance_to(runner)
 	_learn(range_to)
