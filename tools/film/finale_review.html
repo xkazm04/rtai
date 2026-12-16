@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTAI · Final reactions</title>
+<style>
+:root{color-scheme:dark;--ink:#f7f4ed;--dim:#b3bfc1;--warm:#f6cb63;--line:#364042;--mint:#89e1c0}
+*{box-sizing:border-box}
+body{margin:0;background:#111719;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{width:min(1580px,96%);margin:0 auto 3rem}
+a{color:var(--mint)}h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,48px);font-weight:680;line-height:1.04;letter-spacing:-.05em}
+h2{font-size:clamp(19px,2vw,29px);letter-spacing:-.035em;font-weight:630;line-height:1.12}
+button,select{background:#253032;color:inherit;font:inherit;border:1px solid #485456;padding:7px 12px;border-radius:5px;cursor:pointer}
+button:hover,a:hover,select:hover{color:white;border-color:white}
+button[aria-pressed=true],button.strong{background:var(--warm);color:#171a1a;border-color:var(--warm);font-weight:650}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:3px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.small,small{font-size:13px;color:var(--dim)}
+.tag{font:600 12px/1.3 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--warm)}
+header{border-top:5px solid var(--warm);padding:22px 0 18px;gap:22px}
+header .tag{margin-bottom:7px}
+#overview{max-width:385px}
+#layout{display:grid;grid-template-columns: minmax(490px,1.08fr) minmax(515px,1fr);gap:22px;align-items:start}
+#detail{position:sticky;top:10px;background:#1a2224;border:1px solid var(--line);border-radius:8px;padding:20px;min-width:0}
+#code{color:var(--mint)}
+#title{margin-top:5px}
+#one{margin:10px 0 0}
+#samples{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:15px 0 3px}
+figure{margin:0;min-width:0}
+figcaption{background:#263033;padding:7px;font:12px ui-monospace,Consolas,monospace;letter-spacing:.075em;text-transform:uppercase}
+canvas{display:block;width:100%;height:auto;margin:auto}
+.native canvas{max-width:224px}
+#seek{display:block;margin:10px 0;width:100%;accent-color:var(--warm);cursor:pointer}
+#time{font-variant-numeric:tabular-nums;color:var(--warm)}
+#transport{padding-bottom:8px}
+#transport button{padding:5px 10px}
+#play{min-width:72px}
+dl{display:grid;grid-template-columns:minmax(100px,.4fr) 1fr;margin:13px 0;font-size:14px;gap:6px 12px}
+dd,dt{margin:0;border-bottom:1px solid var(--line);padding-bottom:6px;overflow-wrap:anywhere}
+dt{color:var(--dim)}.note{border-left:2px solid #657572;padding-left:12px}
+#sheet{min-width:0}
+#filters{margin:0 0 12px;gap:12px}
+#filters label{font-size:13px;color:var(--dim)}
+#filters select{margin-left:5px;color:white}
+#grid{display:grid;gap:3px;grid-template-columns: minmax(82px,1.45fr) repeat(7,minmax(0,1fr));align-items:stretch}
+#grid .kind{display:flex;align-items:center;font-size:13px;font-weight:560}
+#grid .col{font-size:12px;text-align:center;align-content:center;color:var(--dim)}
+#grid .group{grid-column:1/-1;margin:8px 0 2px;padding:6px 0;border-top:1px solid var(--line);color:var(--mint)}
+.cell{position:relative;padding:0;overflow:hidden;border:2px solid transparent;background:#414548;border-radius:4px;aspect-ratio:1.52}
+.cell img{position:absolute;max-width:none;display:block;width:640%;height:545.454545%;pointer-events:none}
+.cell:hover{border-color:var(--mint)}
+.cell[aria-pressed=true]{border:2px solid var(--warm);outline:1px solid var(--warm);outline-offset:-4px}
+.cell[aria-pressed=true]:after{content:"";position:absolute;right:2px;bottom:2px;border:6px solid var(--warm);border-color:transparent var(--warm) var(--warm) transparent}
+footer{padding:16px 0;margin-top:14px;border-top:1px solid var(--line)}
+#question{margin-top:16px}
+#answers{margin:10px 0}
+[hidden]{display:none!important}
+.blind #sheet,.blind #detail .answer,.blind #overview,.blind #normal{display:none}
+.blind #layout{grid-template-columns:minmax(0,740px);justify-content:center}
+.blind #samples{grid-template-columns:1fr;max-width:460px;margin:auto}
+.blind #detail{position:static}
+.blind #one{text-align:center}
+@media(max-width:1100px){
+#layout{grid-template-columns:1fr}#detail{position:relative;top:0}main{max-width:840px}#grid{gap:4px}
+}
+@media(max-width:660px){
+#grid{min-width:543px}#sheet{overflow-x:auto;padding:3px}#detail{padding:12px}
+#transport{gap:5px}#transport button,#transport select{padding:5px 7px;font-size:13px}
+#filters{gap:6px}#filters select{font-size:13px;margin:0 3px}#overview{max-width:none}dd,dt{font-size:13px}
+}
+</style></head>
+<body><main>
+<header class="row between">
+<div><p class="tag">RTAI / Night 42 &nbsp;·&nbsp; Motion study</p><h1>Final reactions</h1></div>
+<p class="small" id="overview">Staged at 32 px/m and 60 frames per second. Every contact uses the game’s damage event. Choose a tile to see the last living pose, the fall and the landing.</p>
+<button id="quiz">Test recognition</button>
+</header>
+<div id="layout">
+<section id="detail" aria-label="Film player">
+<div class="row between answer"><span class="tag" id="code"></span><span class="small" id="take"></span></div>
+<h2 class="answer" id="title"></h2>
+<p class="small" id="one" role="status"></p>
+<video id="film" hidden playsinline muted></video>
+<div id="samples">
+<figure><figcaption>Body only</figcaption><canvas width="224" height="136" id="body"></canvas></figure>
+<figure class="answer"><figcaption>With effects</figcaption><canvas width="224" height="136" id="effects"></canvas></figure>
+</div>
+<input type="range" min="0" max="489" value="10" id="seek" aria-label="Film frame">
+<div class="row between" id="transport">
+<div class="row">
+<button id="play" class="strong">Play</button>
+<button id="prev" title="Previous frame" aria-label="Previous frame">−1</button>
+<button id="next" title="Next frame" aria-label="Next frame">+1</button>
+<select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+</div>
+<span id="time" class="small"></span>
+</div>
+<div class="row between small">
+<div class="row"><label><input id="short" type="checkbox" checked> Loop the fall</label><label><input id="native" type="checkbox"> Native size</label></div>
+<button id="hit">Contact</button></div>
+<div class="answer">
+<dl id="facts"></dl>
+<p class="small note">Both crops use the same frame and a fixed camera. Body only hides independent effects. Ink baked into a pose stays visible. Turn off the loop to follow cleanup.</p>
+<div class="row between small" style="margin-top:12px"><a id="raw1">Original body film</a><a id="raw2">Original composite</a></div>
+</div>
+<div id="question" hidden><h2>Which family do you see?</h2>
+<div id="answers" class="row"></div>
+<p class="small" id="score"></p>
+<button id="save" style="margin-top:10px" disabled>Save answers</button></div>
+</section>
+<section id="sheet" aria-label="All cases">
+<div class="row between" id="filters">
+<div class="row"><label>Start <select id="start"><option value="moving">Moving / scan</option><option value="committed">Committed</option><option value="interrupted">Interrupted</option></select></label>
+<label>Pitch <select id="pitch"><option>55°</option><option>70°</option></select></label></div>
+<select id="jump" aria-label="Case number"></select></div>
+<div id="grid"></div>
+</section>
+</div>
+<footer class="small row between" id="normal">
+<span id="summary"></span><span>Staged results only · Human recognition pending</span><a download href="coverage.csv">Download coverage CSV</a>
+</footer></main>
+<script type="application/json" id="data"><!--RECORDS--></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const rows=JSON.parse($('data').textContent)
+const kinds=[...new Set(rows.map(r=>r.actor_kind))]
+const families=['impact','heavy','claw','blade','electric','fire','energy']
+const pretty=s=>s==='swat'?'SWAT':s.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())
+const element=(tag,label='',css='')=>{const el=document.createElement(tag);el.className=css;el.textContent=label;return el}
+const movie=$('film'), seek=$('seek')
+let chosen, group, url='', running=!matchMedia('(prefers-reduced-motion: reduce)').matches
+let blind=false,queue=[],answers=[],savedChoice=null
+const pad=f=>String(f).padStart(3,'0')
+const max=()=>chosen.frames-1
+const at=()=>Math.min(max(),Math.floor(movie.currentTime*60+.001))
+const setFrame=f=>{movie.currentTime=(Math.min(max(),Math.max(0,f))+.15)/60}
+function motion(play){
+  running=play
+  $('play').textContent=play?'Pause':'Play'
+  if(!play){movie.pause();return}
+  if(movie.readyState<2)return
+  if(at()>=max()||($('short').checked&&at()>102))setFrame(8)
+  const old=url
+  movie.play().catch(e=>{if(e.name!=='AbortError'&&url===old)motion(false)})
+}
+function draw(){
+  if(movie.readyState<2||movie.seeking||!chosen)return
+  const x=chosen.anchor_x_px-112,y=chosen.anchor_y_px-94
+  for(const [id,d] of [['body',0],['effects',720]]){
+    if(blind&&d)continue
+    $(id).getContext('2d').drawImage(movie,x,y+d,224,136,0,0,224,136)
+  }
+  const f=at();seek.value=f
+  $('time').textContent='Frame '+pad(f)+' / '+max()+' · '+(f-36>=0?'+':'')+(f-36)
+}
+function animate(){
+  if(running&&movie.readyState>=2&&!movie.seeking){
+    if($('short').checked&&at()>=103)setFrame(8)
+    else draw()
+  }
+  requestAnimationFrame(animate)
+}
+movie.onloadedmetadata=()=>{movie.playbackRate=Number($('speed').value);setFrame(8)}
+movie.onloadeddata=()=>{draw();motion(running)}
+movie.onseeked=()=>{draw();if(running&&movie.paused)motion(true)}
+movie.onended=()=>{motion(false);draw()}
+movie.onerror=()=>{$('one').textContent='Could not load this film. Keep the films folder beside index.html.';motion(false)}
+function inspect(f){
+  motion(false)
+  if(f>102||f<8)$('short').checked=false
+  setFrame(f)
+}
+seek.oninput=()=>inspect(+seek.value)
+$('prev').onclick=()=>inspect(at()-1)
+$('next').onclick=()=>inspect(at()+1)
+$('hit').onclick=()=>inspect(36)
+$('play').onclick=()=>motion(!running)
+$('speed').onchange=()=>movie.playbackRate=Number($('speed').value)
+$('short').onchange=()=>{if($('short').checked)setFrame(8)}
+$('native').onchange=()=>$('samples').classList.toggle('native',$('native').checked)
+function sheet(){
+  const start=$('start').value,pitch=parseInt($('pitch').value,10)
+  const items=rows.filter(r=>r.pitch_deg===pitch&&(r.start==='scanning'?'moving':r.start)===start)
+  const grid=$('grid')
+  grid.replaceChildren(element('div'))
+  for(const f of families)grid.append(element('div',pretty(f),'col'))
+  let prior
+  for(const kind of kinds){
+    const row=items.filter(r=>r.actor_kind===kind)
+    if(!row.length)continue
+    const section=row[0].group
+    if(prior!==section){
+      const size=rows.filter(r=>r.group===section).length
+      grid.append(element('div',(section==='established'?'Established':'New arrivals')+' · '+size+' cases','tag group'))
+      prior=section
+    }
+    grid.append(element('span',pretty(kind),'kind'))
+    for(const family of families){
+      const r=row.find(r=>r.family===family)
+      if(!r){grid.append(element('div'));continue}
+      const b=element('button','','cell')
+      b.dataset.id=r.case_id;b.title=pretty(kind)+' · '+pretty(family)+' · '+r.case_id
+      b.setAttribute('aria-label',b.title)
+      const img=element('img');img.alt='';img.src=r.movie.replace(/mp4$/,'jpg')
+      img.style.left=(100-r.anchor_x_px)/2+'%'
+      img.style.top=(84-r.anchor_y_px)/1.32+'%'
+      b.append(img)
+      b.onclick=()=>{choose(r);if(matchMedia('(max-width:1100px)').matches)$('detail').scrollIntoView()}
+      grid.append(b)
+    }
+  }
+  return items
+}
+function showFacts(r){
+  const key=(r.start==='scanning'?'moving':r.start)+'-'+r.pitch_deg
+  if(group!==key){
+    group=key
+    $('start').value=key.split('-')[0];$('pitch').value=r.pitch_deg+'°';sheet()
+  }
+  $('jump').value=r.case_id
+  $('code').textContent=r.case_id+'  /  '+r.pitch_deg+'°'
+  $('take').textContent=pretty(r.start)+'  ·  '+r.facing_deg+'° facing'
+  $('title').textContent=pretty(r.actor_kind)+' · '+pretty(r.family)
+  $('one').textContent='Staged contact at frame 036 · '+(r.shutdown?'Shutdown':'Standard route')
+  $('facts').replaceChildren()
+  const labels=[
+    ['Requested',r.proposed_action],['Hit → resolved',r.event_id+' → '+(r.resolved||'unrecorded')],
+    ['Source detail',pretty(r.routing)+(r.secondary?' · '+r.secondary:'')],
+    ['Reaction',r.reaction],['Body track',r.variant],
+    ['Last pose',r.pose_sheet.split('/').pop()+' · cell '+r.pose_cell],
+    ['Ownership',pretty(r.owner)+' · frames '+r.first_visible+'–'+r.last_visible],
+    ['Cleanup','Tick '+r.cleanup_tick+' · '+(r.cleanup_tick-r.tick)+' ticks after contact']
+  ]
+  for(const [label,value] of labels)$('facts').append(element('dt',label),element('dd',value))
+  $('raw1').href=r.isolated;$('raw2').href=r.composite
+  for(const b of document.querySelectorAll('.cell'))b.setAttribute('aria-pressed',String(b.dataset.id===r.case_id))
+  if(location.hash!=='#'+r.case_id)history.replaceState(null,'','#'+r.case_id)
+}
+function choose(r){
+  chosen=r;seek.max=max()
+  if(!blind)showFacts(r)
+  if(url===r.movie&&movie.readyState>=1){setFrame(8);motion(running);return}
+  url=r.movie
+  for(const id of ['body','effects'])$(id).getContext('2d').clearRect(0,0,224,136)
+  movie.src=url;movie.load()
+}
+function switchGroup(){
+  const start=$('start').value
+  choose(rows.find(r=>r.actor_kind===chosen.actor_kind&&r.family===chosen.family&&
+    r.pitch_deg===parseInt($('pitch').value,10)&&(r.start==='scanning'?'moving':r.start)===start))
+}
+for(const r of rows)$('jump').add(new Option(r.case_id,r.case_id))
+$('jump').onchange=()=>choose(rows.find(r=>r.case_id===$('jump').value))
+$('start').onchange=$('pitch').onchange=switchGroup
+$('summary').textContent=rows.length+' cases · '+new Set(rows.map(r=>r.variant)).size+' tracks · '+rows[0].build.slice(0,9)
+function shuffle(items){
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*(i+1))
+    ;[items[i],items[j]]=[items[j],items[i]]
+  }
+  return items
+}
+function trial(){
+  $('answers').replaceChildren()
+  $('save').disabled=!answers.length
+  if(!queue.length){
+    const hits=answers.filter(r=>r.choice===r.family).length
+    $('one').textContent='Round complete'
+    $('question').querySelector('h2').textContent=hits+' of '+answers.length+' identified'
+    $('score').textContent='One review round. Save these answers before leaving the test.'
+    motion(false);return
+  }
+  $('question').querySelector('h2').textContent='Which family do you see?'
+  $('score').textContent='Answers stay on this device. Save a copy before leaving the test.'
+  $('one').textContent='Sample '+(answers.length+1)+' of '+(queue.length+answers.length)
+  const r=queue.shift()
+  choose(r)
+  for(const name of [...families,'unsure']){
+    const b=element('button',pretty(name))
+    b.onclick=()=>{
+      if(movie.readyState<2||movie.seeking)return
+      answers.push({case_id:r.case_id,family:r.family,choice:name,body:r.body_type,speed:movie.playbackRate})
+      trial()
+    }
+    $('answers').append(b)
+  }
+}
+$('quiz').onclick=()=>{
+  blind=!blind
+  document.body.classList.toggle('blind',blind)
+  $('question').hidden=!blind
+  $('quiz').textContent=blind?'Back to sheet':'Test recognition'
+  if(blind){
+    savedChoice=chosen;answers=[]
+    queue=shuffle(families.flatMap(f=>['human','robot'].map(b=>
+      shuffle(rows.filter(r=>r.body_type===b&&r.family===f))[0])).filter(Boolean))
+    $('speed').value='1';movie.playbackRate=1;$('short').checked=true
+    running=!matchMedia('(prefers-reduced-motion: reduce)').matches
+    trial()
+  }else choose(savedChoice)
+}
+$('save').onclick=()=>{
+  const text=JSON.stringify({build:rows[0].build,answers},null,2)
+  const a=element('a')
+  a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
+  a.download='reaction-answers.json';a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('button,input,select,a')||e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.code==='Space'){e.preventDefault();motion(!running)}
+  if(e.key==='ArrowRight')inspect(at()+1)
+  if(e.key==='ArrowLeft')inspect(at()-1)
+})
+choose(rows.find(r=>r.case_id===location.hash.slice(1))||rows[0])
+animate()
+</script></body></html>

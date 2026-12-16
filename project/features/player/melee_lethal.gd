@@ -11,7 +11,7 @@ const OPEN_UNTIL: StringName = &"melee_shield_open_until"
 const NAMED: StringName = &"melee_named_human"
 
 static var _roster: EnemyRoster
-static var _protected: Array[StringName] = MeleeTable.shipped().never_finish
+static var _rules: MeleeTable
 
 
 static func human(f: Fighter) -> bool:
@@ -37,7 +37,11 @@ static func archetype(id: StringName) -> EnemyRoster.Archetype:
 
 
 static func _eligible(arch: EnemyRoster.Archetype) -> bool:
-	return arch.body == &"human" and not _protected.has(arch.id)
+	# A standalone scene can load this class through RobotFinish before MeleeTable has
+	# finished binding its inherited fields. Read the same rules once on first use.
+	if _rules == null:
+		_rules = MeleeTable.shipped()
+	return arch.body == &"human" and not _rules.never_finish.has(arch.id)
 
 
 static func shield_open(body: Object, now: int) -> bool:
