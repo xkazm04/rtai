@@ -109,6 +109,30 @@ func test_full_speed_profile_strafe_has_room_to_land_across_the_body() -> void:
 	_hold(_cast("p55/" + CastSwatAnchors.EIGHT), face, up * 3.4, 0.381325)
 
 
+func test_same_painted_leg_reversing_in_place_does_not_take_a_second_step() -> void:
+	var scale_px: Vector2 = Vector2.ONE * (64.0 / NewFoeCard.STAND_PX)
+	var data := FoeSupportProfile.pair(&"pouncer")
+	var seen: int = 0
+	for col: int in 5:
+		for mirror: int in 2:
+			var step := FoeSupport.new(data)
+			var face := Vector2i(col, mirror)
+			var at := Vector2.ZERO
+			for i: int in 6:
+				at += Vector2(-2.6528, -6.9795)
+				var pose: Transform2D = step.draw(at, face, scale_px, Vector2.ZERO)
+				assert_gt(pose.determinant(), 0.0)
+			var prior: Vector2 = step.shoe
+			var row: int = step.row
+			at += Vector2(-1.4426, 1.198)
+			var landing: Transform2D = step.draw(at, face, scale_px, Vector2.ZERO)
+			assert_gt(landing.determinant(), 0.0)
+			if row != 0 and step.row == row:
+				seen += 1
+				assert_lt(step.shoe.distance_to(prior), 2.0)
+	assert_gt(seen, 0)
+
+
 func _hold(step: FoeSupport, heading: Vector2i, delta: Vector2, scale_px: float) -> void:
 	var previous: Vector2
 	var leg: int = -1

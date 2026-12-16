@@ -85,9 +85,11 @@ func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Trans
 		if _former_shoe.is_finite():
 			_bridge(at)
 		_touchdown(at, fresh, turn)
-	elif speed > 0.0:
-		if _stance.carry(direction, speed):
-			_lock = at + _stance.sole + _shift
+		# A quick reversal on the same pair drawing can keep the old support.
+		if reverse and book.first == 1 and not turn and row == _stance.row():
+			_lock = shoe
+	elif speed > 0.0 and _stance.carry(direction, speed):
+		_lock = at + _stance.sole + _shift
 	last = at
 	face = facing
 	row = _stance.row()
