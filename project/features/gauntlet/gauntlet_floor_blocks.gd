@@ -13,6 +13,7 @@ const LAYERS: int = 3
 
 ## Block layer items drawn since the start (tests, the journal's count).
 var drawn: int = 0
+var lights: LightLayer
 var _layers: Array[Node2D] = []
 var _items: Dictionary[GauntletSegment, Array] = {}
 var _rev: int = -1
@@ -60,7 +61,7 @@ func _make(block: GauntletSegment) -> Array[Node2D]:
 		@warning_ignore("return_value_discarded")
 		n.draw.connect(_paint.bind(n, block, k))
 		out.append(n)
-	GauntletPrintworks.attach(out[0], block, _of as ArenaStage)
+	GauntletPrintworks.attach(out[0], block, _of as ArenaStage, lights)
 	return out
 
 

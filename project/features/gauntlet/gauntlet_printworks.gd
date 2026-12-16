@@ -14,14 +14,18 @@ const SPILL_M: float = 3.5
 var _period: int = CYCLE
 var _offset: int = 0
 var _stage: ArenaStage
+var _lights: LightLayer
 var _paint: ShaderMaterial = ShaderMaterial.new()
 
 
-static func attach(host: Node2D, block: GauntletSegment, stage: ArenaStage) -> void:
+static func attach(
+	host: Node2D, block: GauntletSegment, stage: ArenaStage, lights: LightLayer = null
+) -> void:
 	if stage == null or block.id != &"loading_bay" or not LaunchArgs.on(FLAG):
 		return
 	var shop: GauntletPrintworks = GauntletPrintworks.new()
 	shop._stage = stage
+	shop._lights = lights
 	shop.position = GauntletFrontage.px(Rect2(origin(block), Vector2.ZERO)).position
 	shop._paint.shader = PRESS
 	# A rebuild at the same address keeps its shaft phase and handedness.
@@ -87,7 +91,10 @@ func _sync() -> void:
 	var age: int = now - roundi(_period * 0.53)
 	var feed: float = posmod(age, _period * 3) / float(_period)
 	_paint.set_shader_parameter(&"snag", 3.0 if calm else feed)
-	_paint.set_shader_parameter(&"night", 0.0 if SkyN39.id() == SkyN39.DAY else 1.0)
+	# --sky-n39=place keeps the startup sky id as the street grows dark.
+	# Follow the grade which actually controls the work lamps.
+	var dark: bool = _lights.grade != &"day" if _lights != null else SkyN39.id() != SkyN39.DAY
+	_paint.set_shader_parameter(&"night", 1.0 if dark else 0.0)
 	_paint.set_shader_parameter(&"wet", StreetWear.rain_now())
 
 

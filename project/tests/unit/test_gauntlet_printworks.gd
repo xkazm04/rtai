@@ -173,3 +173,28 @@ func test_loading_bay_turns_both_lamps_off_by_day_and_removes_them_on_exit() -> 
 	var live: WeakRef = weakref(pools)
 	pools = null
 	assert_true(live.get_ref() == null, "a closed view must not keep the lamp callback alive")
+
+
+func test_lit_glass_follows_a_falling_grade_on_the_same_quad() -> void:
+	LaunchArgs.parse(["--printworks-n41=on", "--sky-n39=place"])
+	SkyN39.forced = SkyN39.DAY
+	var floor_blocks: GauntletFloorBlocks = GauntletFloorBlocks.new()
+	var layer: LightLayer = autofree(LightLayer.new())
+	layer.set_grade(&"day")
+	floor_blocks.lights = layer
+	var stage: ArenaStage = ArenaStage.new(ArenaPlan.new(), ArenaStations.new())
+	var host: Node2D = _host()
+	floor_blocks.sync(host, [_block("loading_bay", 0.0)], stage)
+	await wait_process_frames(2)
+	var quad: Node2D = host.get_child(0).get_child(0).get_child(0) as Node2D
+	var mat: ShaderMaterial = quad.material as ShaderMaterial
+	var fall: GradeFade = GradeFade.begin(layer, &"dusk", 40)
+	assert_false(fall.advance(layer, 100))
+	assert_false(fall.advance(layer, 119))
+	await wait_process_frames(2)
+	assert_eq(_sample(mat, &"night"), 0.0)
+	assert_false(fall.advance(layer, 120))
+	await wait_process_frames(2)
+	assert_eq(_sample(mat, &"night"), 1.0)
+	assert_eq(SkyN39.id(), SkyN39.DAY)
+	assert_eq(floor_blocks.drawn, GauntletFloorBlocks.LAYERS)
