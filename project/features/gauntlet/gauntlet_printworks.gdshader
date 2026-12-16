@@ -1,9 +1,11 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-// The press in face metres. Two seconds from page to page. All moving parts,
+// The press in face metres. One stroke every 120 to 140 ticks. All moving parts,
 // the broken reflection and the stroke of light share the same shaft.
 uniform float cycle = 0.0;
+uniform float snag = 3.0;
+uniform bool reverse = false;
 uniform float night = 0.0;
 uniform float wet = 0.0;
 const vec3 INK = vec3(0.094, 0.080, 0.103);
@@ -38,56 +40,14 @@ vec3 wheel(vec2 p, float turn, vec3 base) {
 
 // Feed and folded sheets on the delivery belt.
 vec3 stock(vec2 p, float feed) {
-	vec2 q = vec2(mod(p.x - feed, 1.46), p.y);
-	if (q.x < 0.085 || q.y < 0.0 || q.y > 0.66) return INK;
-	vec3 col = PAPER;
-	if (q.x > 0.18 && q.x < 1.37) {
-		if (q.y < 0.18 && q.y > 0.06) col = INK;
-		if (q.y > 0.26 && q.y < 0.58 && (q.x < 0.6 || stripe(q.y, 0.135) < 0.035)) col = IRON;
-	}
-	return col;
+	vec2 q = vec2(mod(p.x - feed, 1.84), p.y);
+	if (q.x < 0.16 || q.y < 0.0 || q.y > 0.73) return INK;
+	if (q.x > 0.35 && q.x < 1.59 && abs(q.y - 0.19) < 0.068) return INK;
+	if (q.x > 0.35 && q.x < 0.86 && abs(q.y - 0.48) < 0.102) return IRON;
+	return PAPER;
 }
 
-vec3 machinery(vec2 p, float angle, float drop) {
-	// High windows, backlit steam, cast-iron uprights and pipework.
-	float x = p.x;
-	float y = p.y;
-	float u = abs(x - 9.5);
-	vec3 col = mix(BRASS, LAMP_TONE, 0.82 - 0.11 * y);
-	if (stripe(x - 0.4, 1.3) < 0.048 || stripe(y + 0.3, 0.82) < 0.048) col *= 0.68;
-	if (y < 0.86 || y > 3.78) col = IRON;
-	if (abs(y - 0.78) < 0.075 || abs(y - 0.55) < 0.04) col = INK;
-	if (abs(y - 0.65) < 0.03) col = BRASS;
-	if (stripe(u, 3.75) < 0.13) col = IRON;
-	if (u > 3.12) {
-		// Inking wheel left, delivery wheel right. Their pinions counter-rotate.
-		float spin = angle * sign(x - 9.5);
-		col = wheel(vec2(u - 6.05, y - 2.26), spin, col);
-		col = wheel(vec2(u - 8.07, y - 2.32) * 2.5, -2.0 * spin, col);
-		if (abs(y - 3.5) < 0.45) {
-			col = x < 9.5 ? PAPER * 0.81 : stock(vec2(x, y - 3.17), 4.38 * cycle);
-			if (abs(y - 3.5) > 0.34) col = INK;
-		}
-	} else {
-		// Eccentric shaft, piston, platen, platen foot and bed.
-		float bar = abs(u - 2.35);
-		if (bar < 0.21) col = INK;
-		if (bar < 0.08) col = BRASS;
-		if (u < 0.47) col = INK;
-		if (u < 0.33) col = IRON;
-		if (u < 0.21 && u > 0.075) col = BRASS;
-		float h = y - 1.6 - drop;
-		if (u < 2.72 && h > -0.5 && h < 0.46) {
-			col = INK;
-			if (abs(h) < 0.28 && u < 2.53) col = stripe(x - h, 0.69) < 0.16 ? BRASS : IRON;
-		}
-		if (u < 2.07 && h > 0.46 && y < 3.29) col = LAMP_TONE;
-		if (u < 2.75 && y > 3.24) col = INK;
-		if (u < 2.17 && y > 3.23 && y < 3.4) col = PAPER;
-		if (u < 2.58 && y > 3.56 && y < 3.72) col = IRON;
-	}
-	return col;
-}
+#include "res://features/gauntlet/gauntlet_press_drive.gdshaderinc"
 
 vec3 glass(vec2 p, vec3 col) {
 	float x = p.x;
@@ -113,24 +73,53 @@ vec4 spill(vec2 p, float drop) {
 	// crosses this pool later, occluding it without an extra mask pass.
 	float depth = p.y - 4.5;
 	float x = (p.x - 9.5) / (1.0 + depth * 0.13);
-	float fade = 1.0 - smoothstep(0.2, 3.48, depth);
+	float fade = 1.0 - smoothstep(1.6, 3.2, depth);
 	float lit = step(0.15, stripe(x - 3.1, 6.2)) * (1.0 - smoothstep(8.7, 9.35, abs(x)));
 	float gate = abs(x) > 3.0 ? 0.56 : 1.0 - 0.64 * drop;
-	float hatch = step(0.08, stripe(x + depth, 0.21));
-	float light = lit * fade * gate * (0.32 + hatch * 0.35) * night;
-	float row = floor(depth * 13.0);
+	float hatch = step(0.08, stripe(x + depth, 0.57));
+	float light = lit * fade * gate * (0.26 + hatch * 0.17) * night;
+	float row = floor(depth * 6.0);
 	float ripple = grit(vec2(row, floor(cycle * 12.0)));
 	float xx = x + (ripple - 0.5) * 0.55;
-	float pane = step(0.41, stripe(xx, 2.03));
-	float broken = step(0.26, grit(vec2(row, floor(xx * 1.7)))) * step(0.23, fract(depth * 13.0));
-	float glint = lit * broken * pane * wet * gate * (1.0 - smoothstep(1.1, 3.46, depth));
-	return vec4(mix(LAMP_TONE, PAPER, wet), clamp(light + glint * 0.86, 0.0, 0.85));
+	float pane = step(0.19, stripe(xx, 2.03));
+	float broken = step(0.26, grit(vec2(row, floor(xx * 1.7)))) * step(0.23, fract(depth * 6.0));
+	float glint = lit * broken * pane * wet * gate * (1.0 - smoothstep(1.86, 3.46, depth));
+	return vec4(mix(LAMP_TONE, PAPER, wet), clamp(light + glint * 1.0, 0.0, 0.91));
+}
+
+// The last stock buckles against the roller, opens like a loose
+// broadsheet, and drops against the grate. A broad white fold survives
+// the street print at normal zoom.
+vec4 misfeed(vec2 p, vec4 base) {
+	if (snag > 1.40 || p.x < 11.6 || p.y < 1.0) return base;
+	float buckle = smoothstep(0.0, 0.19, snag) * (1.0 - smoothstep(0.19, 0.37, snag));
+	float t = smoothstep(0.17, 0.76, snag);
+	float slide = smoothstep(0.63, 1.08, snag);
+	float flip = sin(t * PI);
+	vec2 at = vec2(16.52 + 0.26 * buckle - t * 1.88 - slide, 3.32 - 0.84 * buckle + t * 1.68);
+	float twist = 0.49 * buckle + t * 3.34 - 0.16 * slide;
+	vec2 d = p - at;
+	vec2 q = mat2(vec2(cos(twist), sin(twist)), vec2(-sin(twist), cos(twist))) * d;
+	q.y += buckle * (0.32 - abs(q.x) * 0.64);
+	q.y /= (1.0 - 0.72 * flip * sin(t * TAU) * sin(t * TAU)) * (1.0 - 0.50 * slide);
+	float edge = max(abs(q.x) - 0.96, abs(q.y) - 0.61);
+	if (edge > 0.06) return base;
+	vec3 ink = edge > 0.0 ? INK : PAPER;
+	if (q.x > -0.78 && q.x < 0.77) {
+		if (abs(q.y + 0.37) < 0.075) ink = INK;
+		if (q.x < -0.23 && abs(q.y - 0.13) < 0.23) ink = IRON;
+		if (q.x >= 0.03 && abs(q.y - 0.09) < 0.045) ink = IRON;
+	}
+	if (q.x + q.y > 1.22) ink = BRASS;
+	float fade = smoothstep(0.0, 0.065, snag) * (1.0 - smoothstep(1.0, 1.35, snag));
+	return mix(base, vec4(ink, 1.0 - 0.36 * wet * slide), fade);
 }
 
 void fragment() {
 	vec2 p = UV * vec2(19.0, 8.0);
-	float angle = cycle * TAU;
-	float drop = 1.18 * smoothstep(0.24, 0.51, cycle) * (1.0 - smoothstep(0.62, 0.99, cycle));
+	if (reverse) p.x = 19.0 - p.x;
+	float angle = cycle * TAU - PI * 0.5;
+	float drop = 0.59 * (1.0 + sin(angle));
 	if (p.y < 4.5) {
 		vec3 col = glass(p, machinery(p, angle, drop));
 		float dust = grit(floor(p * 21.0));
@@ -141,4 +130,5 @@ void fragment() {
 	} else {
 		COLOR = spill(p, drop);
 	}
+	COLOR = misfeed(p, COLOR);
 }

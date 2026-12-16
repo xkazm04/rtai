@@ -6,11 +6,11 @@ func after_each() -> void:
 	LaunchArgs.parse()
 
 
-func _block(id: String) -> GauntletSegment:
+func _block(id: String, start: float = 31.0) -> GauntletSegment:
 	var table: DataTable = DataTable.open(GauntletStreet.TABLE, GauntletStreet.SCHEMA)
 	for row: Dictionary in table.array(table.raw, "segments"):
 		if row["id"] == id:
-			return GauntletSegment.new(table, row, 31.0)
+			return GauntletSegment.new(table, row, start)
 	return null
 
 
@@ -51,7 +51,7 @@ func test_press_runs_on_stage_ticks_without_repainting_the_floor() -> void:
 	LaunchArgs.parse(PackedStringArray(["--printworks-n41=on"]))
 	var host: Node2D = _host()
 	var stage: ArenaStage = ArenaStage.new(ArenaPlan.new(), ArenaStations.new())
-	var block: GauntletSegment = _block("loading_bay")
+	var block: GauntletSegment = _block("loading_bay", 0.0)
 	var floor_blocks: GauntletFloorBlocks = GauntletFloorBlocks.new()
 	floor_blocks.sync(host, [block], stage)
 	await wait_process_frames(2)
@@ -60,7 +60,7 @@ func test_press_runs_on_stage_ticks_without_repainting_the_floor() -> void:
 	var mat: ShaderMaterial = quad.material as ShaderMaterial
 	stage.tick = GauntletPrintworks.CYCLE + (GauntletPrintworks.CYCLE >> 1)
 	await wait_process_frames(2)
-	var phase: float = mat.get_shader_parameter(&"cycle")
+	var phase: float = _sample(mat, &"cycle")
 	assert_eq(phase, 0.0 if MotionPolicy.reduced() else 0.5)
 	assert_eq(floor_blocks.drawn, GauntletFloorBlocks.LAYERS)
 	floor_blocks.sync(host, [_block("plain_block")], stage)
@@ -73,3 +73,53 @@ func test_reduced_motion_holds_the_mechanism_and_its_reflection() -> void:
 	assert_eq(GauntletPrintworks.phase(214, true), 0.0)
 	assert_eq(GauntletPrintworks.phase(60, false), 0.5)
 	assert_eq(GauntletPrintworks.phase(120, false), 0.0)
+
+
+func _sample(mat: ShaderMaterial, field: StringName) -> float:
+	var value: float = mat.get_shader_parameter(field)
+	return value
+
+
+func _press(host: Node2D, stage: ArenaStage, start: float) -> ShaderMaterial:
+	GauntletPrintworks.attach(host, _block("loading_bay", start), stage)
+	return (host.get_child(-1) as Node2D).material as ShaderMaterial
+
+
+func test_adjacent_bays_have_their_own_press_clocks_even_after_a_rebuild() -> void:
+	LaunchArgs.parse(["--printworks-n41=on"])
+	var host: Node2D = _host()
+	var stage: ArenaStage = ArenaStage.new(ArenaPlan.new(), ArenaStations.new())
+	var first: ShaderMaterial = _press(host, stage, 0.0)
+	var other: ShaderMaterial = _press(host, stage, _block("loading_bay").length_m)
+	var first_reverse: bool = first.get_shader_parameter(&"reverse")
+	var other_reverse: bool = other.get_shader_parameter(&"reverse")
+	assert_ne(first_reverse, other_reverse)
+	if MotionPolicy.reduced():
+		return
+	var initial: float = _sample(other, &"cycle")
+	assert_ne(_sample(first, &"cycle"), initial)
+	stage.tick = GauntletPrintworks.CYCLE
+	await wait_process_frames(2)
+	assert_eq(_sample(first, &"cycle"), 0.0)
+	assert_ne(_sample(other, &"cycle"), initial)
+	var copy: ShaderMaterial = _press(host, stage, _block("loading_bay").length_m)
+	assert_eq(_sample(copy, &"cycle"), _sample(other, &"cycle"))
+	assert_eq(_sample(copy, &"snag"), _sample(other, &"snag"))
+
+
+func test_loose_sheet_skips_two_impressions_and_never_appears_in_reduced_motion() -> void:
+	LaunchArgs.parse(["--printworks-n41=on"])
+	var host: Node2D = _host()
+	var stage: ArenaStage = ArenaStage.new(ArenaPlan.new(), ArenaStations.new())
+	var press: ShaderMaterial = _press(host, stage, 0.0)
+	if not MotionPolicy.reduced():
+		for stroke: int in 4:
+			stage.tick = 64 + stroke * GauntletPrintworks.CYCLE
+			await wait_process_frames(2)
+			assert_almost_eq(_sample(press, &"snag"), float(stroke % 3), 0.001)
+	LaunchArgs.parse(["--printworks-n41=on", "--reduced-motion"])
+	for tick: int in [64, 158, 424]:
+		stage.tick = tick
+		await wait_process_frames(2)
+		assert_eq(_sample(press, &"snag"), 3.0)
+		assert_eq(_sample(press, &"cycle"), 0.0)
