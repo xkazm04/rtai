@@ -14,6 +14,7 @@ const W := SquadDecision.Why
 var bend: Vector2 = Vector2.INF
 var _anchor: Vector2 = Vector2.INF
 var _moving: int = 0
+var _last: int = -2
 var _toward: Vector2 = Vector2.ZERO
 var _best: float = INF
 var _gain: int = -1
@@ -118,3 +119,29 @@ func _inward(from: Vector2, bounds: Rect2, map: GuardRouteMap) -> Vector2:
 	if from.distance_to(inward) > ARRIVE_M and map.clear_line(from, inward):
 		return inward
 	return Vector2.INF
+
+
+## A riot officer can see over a low wall while strafing directly into it.
+## After one search leg without a step, walk along a clear face into the street.
+func unstuck(m: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	var e: EnemyAgent = m.agent
+	if not m.strafing or not e.sees or m.motion != S.ENGAGE:
+		clear()
+		return Vector2.INF
+	if pit.tick != _last + 1:
+		clear()
+	_last = pit.tick
+	if bend.is_finite():
+		if e.pos.distance_to(bend) <= ARRIVE_M or not map.clear_line(e.pos, bend) or blocked(e):
+			clear()
+			return Vector2.INF
+	else:
+		if not blocked(e) or _moving < SquadSight.LEG_TICKS:
+			return Vector2.INF
+		_moving = 0
+		if map.clear_line(e.pos, e.pos + e.vel.normalized() * 0.7):
+			return Vector2.INF
+		bend = _inward(e.pos, pit.bounds, map)
+		if not bend.is_finite():
+			return Vector2.INF
+	return e.pos.direction_to(bend) * e.arch.speed_mps

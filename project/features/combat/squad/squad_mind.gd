@@ -8,6 +8,7 @@ const COVER_RADIUS_M: float = 8.0
 const SPACING_GAP_M: float = 1.5
 
 var decision: SquadDecision
+var sidestep: SquadDetour
 var walker: FoeWalker
 var sig: FoeSig
 var turret: FoeTurret

@@ -106,6 +106,10 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		out = n40.order(mind, pit, map, out)  # n40: a parked car as cover
 	if mind.decision != null and not out.is_finite():
 		out = mind.decision.turn.velocity(mind, pit, map)
+	elif rally.regroup != null and not out.is_finite() and mind.agent.arch.id == &"riot_cop":
+		if mind.sidestep == null:
+			mind.sidestep = SquadDetour.new()
+		out = mind.sidestep.unstuck(mind, pit, map)
 	return out
 
 

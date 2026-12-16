@@ -91,3 +91,49 @@ func test_boss_add_does_not_step() -> void:
 	_street("on", true)
 	_walk(SquadSight.LEG_TICKS + 10)
 	assert_eq(_h.pos, START)
+
+
+func _stopped() -> SquadMind:
+	var h: Fighter = Fighter.new()
+	h.id = 34
+	h.pos = Vector2(114.75, 4.67)
+	var m: SquadMind = SquadMind.new(h, _squad.pit.roster.archetype(&"riot_cop"))
+	m.strafing = true
+	m.agent.sees = true
+	m.agent.vel = Vector2.LEFT * m.agent.arch.speed_mps
+	m.sidestep = SquadDetour.new()
+	_squad.pit.tick = 0
+	_squad.pit.bounds = Rect2(85.0, -5.55, 42.0, 11.1)
+	var walls: Array[Rect2] = [Rect2(109.7, 3.95, 4.6, 1.9), Rect2(115.85, 3.1, 2.3, 2.0)]
+	_map = GuardRouteMap.new(_squad.pit.bounds, walls, null, 0.45)
+	return m
+
+
+func _jam(m: SquadMind) -> void:
+	for i: int in SquadSight.LEG_TICKS:
+		assert_false(m.sidestep.unstuck(m, _squad.pit, _map).is_finite())
+		_squad.pit.tick += 1
+
+
+func test_a_strafe_into_the_van_leaves_through_the_gap_and_cancels_on_lost_sight() -> void:
+	_street()
+	var m: SquadMind = _stopped()
+	_jam(m)
+	var v: Vector2 = m.sidestep.unstuck(m, _squad.pit, _map)
+	assert_almost_eq(v, Vector2.UP * m.agent.arch.speed_mps, Vector2.ONE * 0.001)
+	m.agent.sees = false
+	_squad.pit.tick += 1
+	assert_false(m.sidestep.unstuck(m, _squad.pit, _map).is_finite())
+	assert_false(m.sidestep.bend.is_finite())
+
+
+func test_a_moving_strafe_or_an_interrupted_one_does_not_change_direction() -> void:
+	_street()
+	var m: SquadMind = _stopped()
+	_jam(m)
+	m.agent.pos.y -= 0.2
+	assert_false(m.sidestep.unstuck(m, _squad.pit, _map).is_finite())
+	_squad.pit.tick += 2
+	_jam(m)
+	_squad.pit.tick += 1
+	assert_false(m.sidestep.unstuck(m, _squad.pit, _map).is_finite())
