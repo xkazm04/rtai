@@ -12,8 +12,8 @@ const ELEVATION: Vector3 = Vector3(1, SimConst.PX_PER_M / Ink.PX_PER_M, 1)
 var _camera: Camera3D = Camera3D.new()
 var _body: MeshInstance3D = MeshInstance3D.new()
 var _wheels: Array[MeshInstance3D] = []
-var _previous: Vector2 = Vector2.INF
-var _roll: float = 0.0
+var _tyres: ThroneTyres = ThroneTyres.new()
+var _parked: bool = false
 
 
 func _ready() -> void:
@@ -21,7 +21,7 @@ func _ready() -> void:
 	own_world_3d = true
 	transparent_bg = true
 	msaa_3d = Viewport.MSAA_2X
-	render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.size = SPAN_M
 	add_child(_camera)
@@ -58,21 +58,26 @@ static func camera_pose(view: ViewMode) -> Transform3D:
 
 func paint(ci: KingBodyView, at: Vector2, heading: float) -> void:
 	var view: ViewMode = ViewMode.shared()
-	_camera.transform = camera_pose(view)
-	_body.basis = suspension(heading, KingCarWalls.sway)
 	var riding: bool = KingBeats.riding(ci.fight)
-	var pos: Vector2 = ci.fight.body.pos
-	if riding and _previous != Vector2.INF:
-		_roll -= (pos - _previous).dot(Vector2.from_angle(heading)) / RADIUS
-	_previous = pos if riding else Vector2.INF
-	for i: int in 4:
-		_wheels[i].transform = axle(i, heading, _roll)
+	var camera: Transform3D = camera_pose(view)
+	var shell: Basis = suspension(heading, KingCarWalls.sway if riding else Vector2.ZERO)
+	if riding or not _parked or camera != _camera.transform or shell != _body.basis:
+		_camera.transform = camera
+		_body.basis = shell
+		if riding:
+			_tyres.track(ci.fight.body.pos, heading, ci.fight.now())
+		else:
+			_tyres.stop()
+		for i: int in 4:
+			_wheels[i].transform = axle(i, heading, _tyres.roll[i], _tyres.steer[i])
+		render_target_update_mode = SubViewport.UPDATE_ONCE
+	_parked = not riding
 	var span: Vector2 = film_size(view)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	ci.draw_texture_rect(get_texture(), Rect2(at - span * 0.5, span), false)
 
 
-static func axle(i: int, heading: float, roll: float) -> Transform3D:
+static func axle(i: int, heading: float, roll: float, steer: float = 0.0) -> Transform3D:
 	var centre: Vector2 = KingCarSway.wheel(Vector2.ZERO, Vector2.from_angle(heading), i)
-	var turn: Basis = Basis(Vector3.UP, -heading) * Basis(Vector3.BACK, roll)
+	var turn: Basis = Basis(Vector3.UP, -heading - steer) * Basis(Vector3.BACK, roll)
 	return Transform3D(turn, Vector3(centre.x, RADIUS, centre.y)).scaled(ELEVATION)
