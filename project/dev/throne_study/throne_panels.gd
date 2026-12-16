@@ -5,6 +5,7 @@ enum Page { ENAMEL, ROOF, SIDE, FRONT, REAR }
 
 var page: Page = Page.ENAMEL
 var enamel: Color = Ink.INK
+var glass: bool = false
 var _surface: SurfaceTool = SurfaceTool.new()
 
 
@@ -20,12 +21,13 @@ func _point(p: Vector3, n: Vector3) -> void:
 	var uv: Vector2 = Vector2.ZERO
 	match page:
 		Page.ROOF:
-			uv = (
-				Vector2(p.x / KingBodyView.CAR_LEN_M, p.z / KingBodyView.CAR_W_M)
-				+ Vector2.ONE * 0.5
-			)
+			# Retain the bonnet registration along X. Fit the swag frieze across the lid.
+			uv = (Vector2(p.x / KingBodyView.CAR_LEN_M, p.z * 0.48 / 0.99) + Vector2.ONE * 0.5)
 		Page.SIDE:
-			uv = Vector2(p.x / KingBodyView.CAR_LEN_M + 0.5, (KingCarStack.ROOF_M - p.y) / 1.25)
+			var v: float = (KingCarStack.ROOF_M - p.y) / 1.25
+			if glass:
+				v = remap(p.y, 1.22, 1.38, 0.29, 0.015)
+			uv = Vector2(p.x / KingBodyView.CAR_LEN_M + 0.5, v)
 		Page.FRONT, Page.REAR:
 			uv = Vector2(p.z / KingBodyView.CAR_W_M + 0.5, (1.32 - p.y) / 1.22)
 	_surface.set_color(enamel.srgb_to_linear())
