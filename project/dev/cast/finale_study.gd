@@ -1,6 +1,4 @@
 extends "res://dev/cast/cast_lineup.gd"
-## Staged lethal contacts at full scale. Use live roster, selectors, reactions, death and decay.
-## Each mark gets a real fighter, a short approach, a committed tell or an interrupted tell.
 ## The source is injected at the arena damage boundary, not a projectile or a playthrough.
 const HIT: int = 36
 const DIRECTIONS: Array[Vector2] = [
@@ -13,7 +11,6 @@ var _rows: Array[Dictionary] = []
 var _readout: FinaleReadout = FinaleReadout.new()
 var _frame: int = -1
 var _length: int
-var _hook: BrutalityHook
 
 
 func _ready() -> void:
@@ -42,14 +39,17 @@ func _ready() -> void:
 		_fail("need arena cast and kill feed")
 		return
 	_prepare()
+	if isolate:
+		_view.fx_view.hide()
+		if _view.blood != null:
+			_view.blood.hide()
 	process_priority = RigTickOrder.WORLD_FIRST
 	_readout.bind(_session, _host, _cast)
 
 
 func _prepare() -> void:
 	_session.street.rest = GauntletRest.new(Rect2(MARK - Vector2(30, 30), Vector2(60, 60)), [])
-	_hook = _session.kills_hook
-	_hook.kills.push_out = Callable()
+	_session.kills_hook.kills.push_out = Callable()
 	for node: Node in _view.print_stage.actor_layer().get_children():
 		if node is ColorRect and (node as ColorRect).z_index == -4096:
 			(node as ColorRect).color = Color("#45484a")
@@ -85,13 +85,12 @@ func _process(_delta: float) -> void:
 	_frame += 1
 	_readout.frame = _frame
 	if _frame >= _length:
-		set_process(false)
 		get_tree().quit()
 		return
 	_clock.complete_tick()
 	_arena.tick = _clock.tick()
 	_session.stage.tick = _arena.tick
-	_hook.step(_session.stage, _arena.tick)
+	_session.kills_hook.step(_session.stage, _arena.tick)
 	for i: int in _cast.size():
 		var h: Fighter = _cast[i]
 		if h.alive() and _frame < HIT:
