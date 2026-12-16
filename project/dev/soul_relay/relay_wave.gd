@@ -11,6 +11,7 @@ var run: GauntletRun = GauntletRun.new()
 var session: GauntletSession
 var picker: GauntletPilot = GauntletPilot.new()
 var waves: GauntletWaves
+var street: GauntletView
 var wheel: Wheel = Wheel.new()
 
 
@@ -108,7 +109,7 @@ func _open(value: int, short: bool, progress: bool = false) -> void:
 
 func _view() -> void:
 	ViewMode.select("tilt70")
-	var street: GauntletView = GauntletView.new(session.street)
+	street = GauntletView.new(session.street)
 	street.px_per_m = 32
 	street.bind(session.stage, CollectCallWorld.new(session.stage), null)
 	add_child(street)
@@ -179,6 +180,5 @@ func _exit_tree() -> void:
 
 
 func _close() -> void:
-	session.pilot.ghosts.deploy.dump.stage_now = null
-	session.close()
+	TrialArenaClose.close_street(session, street)
 	session = null

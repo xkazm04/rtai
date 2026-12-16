@@ -137,3 +137,37 @@ func test_progress_starts_before_any_waves_with_the_expert_on_the_wheel() -> voi
 	assert_eq(entry.wheel.call_tick, -1)
 	entry._close()
 	entry.free()
+
+
+func test_closing_either_driver_releases_an_arena_bound_to_view_effects() -> void:
+	LaunchArgs.parse(["--n41=on"])
+	var entry: Take = Take.new()
+	entry._open(3, "file")
+	var file: WeakRef = _bind_effect(entry.session.stage.arena)
+	var road: WeakRef = _bind_sky(entry.session.street)
+	entry._close()
+	entry.free()
+	assert_true(file.get_ref() == null)
+	assert_true(road.get_ref() == null)
+	var wave: Wave = Wave.new()
+	wave._open(19, false)
+	var numbered: WeakRef = _bind_effect(wave.session.stage.arena)
+	wave._close()
+	wave.free()
+	assert_true(numbered.get_ref() == null)
+
+
+func _bind_effect(arena: CombatArena) -> WeakRef:
+	# A view callback that captures its arena forms a reference cycle.
+	@warning_ignore("return_value_discarded")
+	arena.struck.connect(
+		func(_foe: Fighter, _dir: Vector2, _lethal: bool, _weapon: StringName) -> void:
+			arena.set_meta(&"hit", true)
+	)
+	return weakref(arena)
+
+
+func _bind_sky(road: GauntletStreet) -> WeakRef:
+	@warning_ignore("return_value_discarded")
+	road.window_changed.connect(func() -> void: road.set_meta(&"block", road.index))
+	return weakref(road)

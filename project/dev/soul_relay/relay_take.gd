@@ -182,6 +182,5 @@ func _exit_tree() -> void:
 
 
 func _close() -> void:
-	session.pilot.ghosts.deploy.dump.stage_now = null
-	session.close()
+	TrialArenaClose.close_street(session, street)
 	session = null

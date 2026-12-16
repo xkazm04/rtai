@@ -31,24 +31,7 @@ func _exit_tree() -> void:
 	if HeatZoneCue._heat == s.pocket.heat:
 		@warning_ignore("return_value_discarded")
 		HeatZoneCue.track(null)
-	# Only this departing stage's own arena. A few view bindings close over
-	# the arena, including through its stance tally and graze feed.
-	s.arena.remove_meta(ClawGraze.SLOT)
-	s.arena.remove_meta(ImpactFx.CAM_KEY)
-	_release(s.arena.struck)
-	_release(s.arena.wounded)
-	_release(s.arena.kill_landed)
-	if s.arena.duel != null and s.arena.duel.stance != null:
-		var tally: StanceTally = s.arena.duel.stance.tally
-		_release(tally.parried)
-		_release(tally.broke)
-		_release(tally.finished)
-
-
-func _release(source: Signal) -> void:
-	for link: Dictionary in source.get_connections():
-		var callback: Callable = link["callable"]
-		source.disconnect(callback)
+	TrialArenaClose.release(s.arena)
 
 
 func _register_features(with_views: bool) -> void:
