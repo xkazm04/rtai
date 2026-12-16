@@ -3,6 +3,7 @@ extends "res://dev/field/minutes/paper.gd"
 
 func _draw() -> void:
 	draw_texture(OFFICE, Vector2.ZERO)
+	_leak()
 	_atmosphere()
 	_clerk()
 	_props()
@@ -15,6 +16,30 @@ func _draw() -> void:
 		if not hover.is_empty() and pos.y < 898:
 			_tag()
 		hand()
+
+
+func _leak() -> void:
+	var t: float = posmod(step + 59, 84) / 84.
+	var from := Vector2(633, 552)
+	var oil := Vector2(633, 696)
+	if t < .77:
+		var fall: float = pow(t / .77, 3.)
+		var drop: Vector2 = from.lerp(oil, fall)
+		draw_line(drop, drop + Vector2(0, -4 - 15 * fall), INK, 7., true)
+		draw_circle(drop, 4.8, INK, true, -1., true)
+		draw_circle(drop + Vector2(1, -2), 1.5, SKY, true, -1., true)
+	else:
+		var spread: float = (t - .77) / .23
+		draw_set_transform(oil, 0., Vector2(1., .33))
+		draw_circle(Vector2.ZERO, 4 + 56 * spread, Color(SKY, 1. - spread), false, 3., true)
+		draw_set_transform(Vector2.ZERO)
+	if hover == "hand" or step % 119 < 9:
+		var point := Vector2(671, 574)
+		draw_circle(point, 19, Color(RED, .4), true, -1., true)
+		draw_circle(point, 5, GOLD, true, -1., true)
+		for j: int in 5:
+			var dir := Vector2.from_angle(j * 1.25 + .16 * step)
+			draw_line(point + dir * 7., point + dir * (12 + step % 10), PAPER, 1.9, true)
 
 
 func _atmosphere() -> void:
@@ -72,7 +97,7 @@ func _bag() -> void:
 		var r: Rect2 = Case.Clues.slot(i)
 		var id: String = state.bag[i] if i < state.bag.size() else ""
 		var on: bool = not id.is_empty() and (hover == id or state.chosen == id)
-		box(r, SLATE if on else Color("1b243e"), GOLD if on else LINE)
+		_tray(r, on, not id.is_empty())
 		if id.is_empty():
 			continue
 		var jump: float = maxf(0., 1 - note_age / 24.) if state.say == id else 0.
@@ -85,6 +110,24 @@ func _bag() -> void:
 	text(Vector2(21, 953), copy("bag"), 23, SKY, 185.)
 	text(Vector2(21, 996), "%02d  /  06" % state.bag.size(), 34, PAPER, 185.)
 	button("hint", Case.SPOTS["hint"], copy("hint"))
+
+
+func _tray(r: Rect2, hot: bool, filled: bool) -> void:
+	var rim: Color = GOLD if hot else (SKY if filled else Color("455880"))
+	box(r.grow(4.), Color("070e21"), INK, 17)
+	box(r, Color("172139") if not hot else SLATE, rim, 15)
+	var left: Vector2 = r.position
+	var right: Vector2 = r.end
+	for x: float in [left.x + 14, right.x - 14]:
+		for y: float in [left.y + 14, right.y - 14]:
+			draw_circle(Vector2(x, y), 3.2, rim, true, -1., true)
+	if not filled:
+		var p := r.get_center()
+		draw_line(p - Vector2(12, 0), p + Vector2(12, 0), SLATE, 4.)
+		draw_line(p - Vector2(0, 12), p + Vector2(0, 12), SLATE, 4.)
+		return
+	var edge := Rect2(left.x + 58, right.y - 4, r.size.x - 116., 6.)
+	draw_rect(edge, GOLD if hot else MINT)
 
 
 func _speech() -> void:

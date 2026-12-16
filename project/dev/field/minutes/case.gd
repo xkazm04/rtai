@@ -1,8 +1,11 @@
 extends RefCounted
 ## Each transition comes from a hit-tested click, including the investigation replay.
 const Clues = preload("res://dev/field/minutes/clues.gd")
+const Evidence = preload("res://dev/field/evidence.gd")
+const TESTIMONY: Array[StringName] = [&"wrist", &"order", &"receipt"]
 const MINUTES: Array[int] = [-5, 5, 15]
 const SPOTS: Dictionary[String, Rect2] = {
+	"hand": Rect2(521, 536, 160, 101),
 	"gear": Rect2(1214, 516, 171, 130),
 	"bell": Rect2(880, 368, 92, 82),
 	"clerk": Rect2(1002, 293, 172, 157),
@@ -19,6 +22,7 @@ const SPOTS: Dictionary[String, Rect2] = {
 const ITEMS: Array[String] = ["gear", "key", "stub", "wire", "tape", "seal"]
 const EXIT: Rect2 = Rect2(1254, 149, 76, 75)
 const SUBMIT: Rect2 = Rect2(902, 647, 365, 80)
+var dossier := Evidence.new()
 var room: String = "office"
 var bag: Array[String] = []
 var say: String = "start"
@@ -89,6 +93,7 @@ func click(id: String) -> void:
 
 
 func inspect_spot(id: String) -> void:
+	Clues.trace(dossier, id)
 	chosen = ""
 	say = id
 	match id:
@@ -96,33 +101,37 @@ func inspect_spot(id: String) -> void:
 			awake = true
 			sound = &"impact_perfect_ring"
 		"clerk":
+			say = "clerk" if awake else "asleep"
 			if awake:
 				room = "audit" if repaired else "clerk"
-			else:
-				say = "asleep"
 		"gear", "stub":
 			collect(id)
-			if id == "stub":
-				room = "stub"
+			room = "stub" if id == "stub" else "office"
 		"locker":
 			if "key" in bag:
 				collect("wire")
 		"case":
-			if "tape" not in bag:
-				room = "case"
-			else:
+			if "tape" in bag:
 				say = "empty"
+			else:
+				room = "case"
 		"drawer":
 			if "tape" in bag and "wire" in bag:
 				room = "playback" if wired else "deck"
 		"clock":
 			if "gear" in bag and heard:
 				room = "audit" if repaired else "clock"
-		"board":
-			room = "board"
+		"board", "hand":
+			room = id
+			if id == "hand":
+				sound = &"servo"
 		"hint":
 			hints += 1
 			say = Clues.guide(awake, bag, heard, repaired)
+
+
+func exposed() -> bool:
+	return dossier.supports(TESTIMONY)
 
 
 func operate(i: int) -> void:
@@ -174,9 +183,11 @@ func submit() -> void:
 			repaired = true
 			say = "fixed"
 		"audit":
-			if verdict != 1 or not repaired:
+			if not repaired or (verdict != 1 and not (verdict == 2 and exposed())):
 				reject()
 				return
+			if verdict == 2:
+				dossier.record(&"identified")
 			collect("seal")
 			room = "solved"
 			return

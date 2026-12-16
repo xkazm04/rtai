@@ -1,5 +1,7 @@
 extends "res://dev/field/minutes/paper.gd"
 
+const TESTS: Array[String] = ["test_hand", "test_board", "test_stub"]
+
 
 ## Large controls use the exact same rectangles as the pointer and pad.
 func _draw() -> void:
@@ -31,6 +33,8 @@ func _draw() -> void:
 			_questions()
 		"playback":
 			_record()
+		"hand":
+			_scan()
 		"stub", "board":
 			_evidence()
 	text(Vector2(402, 698), copy("foot_" + state.room), 24, INK, 470)
@@ -108,6 +112,8 @@ func _pins() -> void:
 func _questions() -> void:
 	for i: int in 3:
 		var key: String = state.room + str(i)
+		if state.room == "audit" and i == 2 and state.exposed():
+			key = "identify"
 		button(str(i), Case.option(i), copy(key), state.room == "audit" and i == state.verdict)
 
 
@@ -136,6 +142,25 @@ func _evidence() -> void:
 	text(Vector2(823, 532), copy("departed" if ticket else "cabinet"), 26, RED, 424)
 
 
+func _scan() -> void:
+	var rect := Rect2(419, 338, 473, 277)
+	box(rect.grow(6), INK, SLATE, 8)
+	draw_texture_rect_region(OFFICE, rect, Rect2(497, 475, 220, 129))
+	var y: float = rect.position.y + rect.size.y * (1. - cos(age * .054)) * .5
+	draw_line(Vector2(419, y), Vector2(892, y), Color(MINT, .33), 19., true)
+	draw_line(Vector2(419, y), Vector2(892, y), MINT, 3., true)
+	for corner: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		var p := rect.get_center() + corner * Vector2(208, 112)
+		draw_line(p, p - Vector2(corner.x * 32, 0), PAPER, 6., true)
+		draw_line(p, p - Vector2(0, corner.y * 32), PAPER, 6., true)
+	text(Vector2(915, 392), copy("wrist"), 30, BLUE, 337)
+	text(Vector2(915, 453), copy("flat"), 41, RED, 337)
+	for i: int in TESTS.size():
+		var known: bool = state.dossier.has(Case.TESTIMONY[i])
+		draw_circle(Vector2(961, 494 + i * 44), 11, BLUE if known else LINE, true, -1., true)
+		text(Vector2(981, 503 + i * 44), copy(TESTS[i]), 23, INK if known else SLATE, 237)
+
+
 func _filed() -> void:
 	var press: float = minf(1., age / 18.)
 	var size: int = roundi(363 + 103 * (1. - press) - 48 * sin(press * PI))
@@ -146,4 +171,4 @@ func _filed() -> void:
 	text(Vector2(819, 411), copy("filed"), 51, BLUE, 423)
 	text(Vector2(795, 488), copy("arrived"), 30, INK, 470)
 	text(Vector2(795, 545), copy("corrected"), 30, INK, 470)
-	text(Vector2(375, 670), copy("note"), 32, RED, 930)
+	text(Vector2(375, 670), copy("named" if state.verdict == 2 else "note"), 32, RED, 930)

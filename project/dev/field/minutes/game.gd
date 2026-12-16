@@ -116,5 +116,7 @@ func report() -> Dictionary:
 		"items": state.bag,
 		"minute": state.minute,
 		"recording": state.channel + 1,
-		"filed": state.verdict
+		"filed": state.verdict,
+		"facts": state.dossier.facts(),
+		"identified": state.dossier.has(&"identified"),
 	}

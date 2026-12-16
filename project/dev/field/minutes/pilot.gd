@@ -2,7 +2,9 @@ extends RefCounted
 ## Plan a route in UI space. Never write evidence, lock state or outcome directly.
 const Case = preload("res://dev/field/minutes/case.gd")
 const PLAN: Array = [
-	["clerk", 131],
+	["hand", 133],
+	["apply", 187],
+	["clerk", 118],
 	["bell", 118],
 	["clerk", 97],
 	["0", 148],
@@ -38,8 +40,8 @@ const PLAN: Array = [
 	["1", 74],
 	["apply", 105],
 	["clerk", 144],
-	["1", 190],
-	["apply", 108],
+	["2", 211],
+	["apply", 148],
 ]
 var cursor := Vector2(1300, 579)
 var start: Vector2

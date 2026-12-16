@@ -1,5 +1,17 @@
 extends RefCounted
 
+const Evidence = preload("res://dev/field/evidence.gd")
+
+
+static func trace(dossier: Evidence, id: String) -> void:
+	match id:
+		"hand":
+			dossier.record(&"wrist")
+		"stub":
+			dossier.record(&"receipt")
+		"board":
+			dossier.record(&"order")
+
 
 ## Room clues are found in any order. Geometric controls are shared with the pilot.
 static func channel(i: int) -> Rect2:

@@ -103,7 +103,8 @@ func _draw() -> void:
 			jewel(b.end - Vector2(4, 4), MINT)
 	match state.mode:
 		ShiftCase01.Mode.TALK:
-			_panel.draw(self)
+			if state.page != ShiftCase01.Page.BLOWBACK or state.aired > 63:
+				_panel.draw(self)
 		ShiftCase01.Mode.WORK:
 			_meter.draw(self)
 		ShiftCase01.Mode.WALK:
@@ -162,7 +163,7 @@ func portrait(rect: Rect2, who: int, lit: bool) -> void:
 
 
 func _expression() -> int:
-	if state.page == ShiftCase01.Page.CLEARED:
+	if state.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BLOWBACK]:
 		return 3
 	if state.warned or state.page in [ShiftCase01.Page.REFUSAL, ShiftCase01.Page.RETRY]:
 		return 1

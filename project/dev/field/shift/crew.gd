@@ -1,6 +1,7 @@
 extends Node3D
 ## A short breadcrumb trail makes the crew round corners behind their leader.
 var actors: Array[ShiftActor01] = []
+var _lines := preload("res://dev/field/shift/lines.gd").new()
 var _ring: MeshInstance3D
 var _ink := ShaderMaterial.new()
 var _trail: Array[Vector2] = []
@@ -99,7 +100,19 @@ func _follow(c: ShiftCase01, i: int, to: Vector2, walking: bool) -> void:
 		node.position = p
 		node.rotation.y = yaw
 		shift = 0.
-	var speaker: bool = talking and i == c.leader
+	var voice: int = c.leader
+	if c.mode == ShiftCase01.Mode.TALK:
+		voice = _lines.speaker(c)
+	var speaker: bool = talking and i == voice
 	node.animate(c.tick, shift, speaker, c.mode == ShiftCase01.Mode.WORK and speaker)
 	if c.site == 0 and talking and i == 0:
 		node.head.rotation.y -= .35
+	if _motion and c.aired >= 18 and c.aired < 54:
+		_recoil(node, c.aired - 18)
+
+
+func _recoil(node: ShiftActor01, age: int) -> void:
+	var shock: float = sin(minf(1., age / 36.) * PI) * (1. - age / 36.)
+	node.head.rotation.x += .699 * shock
+	node.head.rotation.z -= .34 * shock
+	node.body.rotation.z = .18 * shock

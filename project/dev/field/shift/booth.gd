@@ -7,6 +7,7 @@ var _glove: MeshInstance3D
 var _knuckle: MeshInstance3D
 var _arch: MeshInstance3D
 var _desk: MeshInstance3D
+var _trip := preload("res://dev/field/shift/trip.gd").new()
 var _seal: float = 0.
 
 
@@ -26,12 +27,17 @@ func build(material: Material) -> void:
 	_glove = ShiftKit01.mount(_reach, Robot.new().palm(true), material, Vector3(0, -.48, 0))
 	var right := ShiftKit01.mount(_chest, Robot.new().shoulder(), material, Vector3(.793, 1.917, 0))
 	right.rotation.z = .334
+	add_child(_trip)
+	_trip.build(material)
 	_knuckle = ShiftKit01.mount(right, Robot.new().palm(false), material, Vector3(0, -.48, 0))
 
 
 func animate(c: ShiftCase01, zoom: float) -> void:
 	var t: float = c.tick / 60.
 	_arch.visible = zoom < .62
+	if c.aired >= 0:
+		_trip.animate(c.aired, _head, _chest, _reach)
+		return
 	var seal: bool = c.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BONDED]
 	_seal = move_toward(_seal, 1. if seal else 0., .041)
 	_chest.rotation.y = -.2 + .034 * sin(t * 2.7)

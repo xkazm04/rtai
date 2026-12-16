@@ -1306,6 +1306,12 @@ msgstr "Air Mail"
 msgid "FIELD__GENRE_10"
 msgstr "Arcade flight"
 
+msgid "FIELD__RAW"
+msgstr "Language    /    Uncensored"
+
+msgid "FIELD__MILD"
+msgstr "Language    /    Clean"
+
 msgid "MINS__BAG"
 msgstr "EVIDENCE"
 
@@ -1319,22 +1325,22 @@ msgid "MINS__NAME"
 msgstr "PIP    /    BAGGAGE CLERK"
 
 msgid "MINS__START"
-msgstr "My case left before I checked it in. Who stamped the tag?"
+msgstr "My case is leaking. And that sure isn’t my hand."
 
 msgid "MINS__ASLEEP"
-msgstr "Sleeping on the job. Is that a service bell?"
+msgstr "Somebody lost a hand. He’s sleeping through it. Try the bell."
 
 msgid "MINS__BELL"
-msgstr "I was just resting my diodes. What can I do for you?"
+msgstr "One bag or one body? We’ve got forms for both."
 
 msgid "MINS__KEY"
-msgstr "Take the locker key. Top shelf, the blue case."
+msgstr "Take the locker key. Mind the teeth. They’re his."
 
 msgid "MINS__REPLY0"
-msgstr "I stamp every departure by the wall clock. Never missed one."
+msgstr "Every bag I stamp is cargo. Even the ones that scream."
 
 msgid "MINS__REPLY2"
-msgstr "My recorder? In the red drawer. It needs a new cable."
+msgstr "Red drawer. It ate the cable the day the belt ate Len."
 
 msgid "MINS__GEAR"
 msgstr "The desk clock is missing a tooth. This cog might fit."
@@ -1343,13 +1349,13 @@ msgid "MINS__WIRE"
 msgstr "Copper wire. Just enough for the recorder in the red drawer."
 
 msgid "MINS__STUB"
-msgstr "Case 417 arrived at 12:10 and left at 12:05. Five minutes early."
+msgstr "417 went in at 12:10. Out at 12:05. Five minutes before it arrived."
 
 msgid "MINS__TAPE"
 msgstr "The flight announcement tape. I need a working recorder."
 
 msgid "MINS__SEAL"
-msgstr "Case closed. The label is safe to reissue."
+msgstr "Filed. Keep the original — they’ll lose it again."
 
 msgid "MINS__LOCKER"
 msgstr "The blue locker is locked. The clerk must have a key."
@@ -1361,10 +1367,10 @@ msgid "MINS__CLOCK"
 msgstr "It reads 12:05. I need a spare cog and the station time."
 
 msgid "MINS__CASE"
-msgstr "My blue case. I used the three numbers on the ticket."
+msgstr "417 is mine. The lock uses the ticket number."
 
 msgid "MINS__EMPTY"
-msgstr "Just a spare shirt and a little sand. The tape was all I needed."
+msgstr "A few screws and half a jaw. I’ve got the tape."
 
 msgid "MINS__CART"
 msgstr "Domestic arrivals. My flight came from the outer islands."
@@ -1373,13 +1379,13 @@ msgid "MINS__CUP"
 msgstr "Cold coffee. Pip’s been asleep for a while."
 
 msgid "MINS__BOARD"
-msgstr "Pip pinned a repair notice beside the postcards."
+msgstr "The foreman wants Len’s remains billed as baggage."
 
 msgid "MINS__CHIME"
 msgstr "The station said 12:25 when the wall clock showed 12:05."
 
 msgid "MINS__FIXED"
-msgstr "The clock works again. Pip needs to see these records."
+msgstr "A clerk can lose a bag. Only payroll can lose a man."
 
 msgid "MINS__CLERK"
 msgstr "Pip can help me clear up the timestamps."
@@ -1448,7 +1454,7 @@ msgid "MINS__TAG_CART"
 msgstr "Luggage cart"
 
 msgid "MINS__TAG_CASE"
-msgstr "My suitcase"
+msgstr "Split suitcase"
 
 msgid "MINS__TAG_DRAWER"
 msgstr "Red drawer"
@@ -1478,13 +1484,13 @@ msgid "MINS__HEAD_PLAYBACK"
 msgstr "Listen to the tape"
 
 msgid "MINS__HEAD_BOARD"
-msgstr "Maintenance notice"
+msgstr "Maintenance order   /   417"
 
 msgid "MINS__HEAD_SOLVED"
 msgstr "Lost property    /    Case closed"
 
 msgid "MINS__ASK_CLERK"
-msgstr "Pip lifts his head. “Something gone missing?”"
+msgstr "Pip nudges a fingertip under the counter. “Lost something?”"
 
 msgid "MINS__CLERK0"
 msgstr "Who stamps departing bags?"
@@ -1502,13 +1508,13 @@ msgid "MINS__DO_CLERK"
 msgstr "Leave"
 
 msgid "MINS__ASK_AUDIT"
-msgstr "The arrival time came from the airport. Which label is correct?"
+msgstr "The gate clock is right. What goes into the permanent record?"
 
 msgid "MINS__AUDIT0"
 msgstr "The case left at 12:05. Someone switched the tags."
 
 msgid "MINS__AUDIT1"
-msgstr "The case left at 12:25. The clerk used a slow clock."
+msgstr "12:25   /   File as luggage. Leave the name off."
 
 msgid "MINS__AUDIT2"
 msgstr "The case left at 11:45. The clock was running fast."
@@ -1517,7 +1523,7 @@ msgid "MINS__FOOT_AUDIT"
 msgstr "CHECK-IN    /    12:10"
 
 msgid "MINS__DO_AUDIT"
-msgstr "Stamp the record"
+msgstr "File for good"
 
 msgid "MINS__ERR_AUDIT"
 msgstr "Check the airport time against the clock at the desk."
@@ -1601,16 +1607,16 @@ msgid "MINS__DO_PLAYBACK"
 msgstr "Keep recording"
 
 msgid "MINS__ASK_BOARD"
-msgstr "The corner of a work order sticks out under a postcard."
+msgstr "A note on the back of the clock repair slip, signed by the foreman."
 
 msgid "MINS__REPAIR"
-msgstr "CLOCK FAULT"
+msgstr "BELT  7     /     JAM"
 
 msgid "MINS__SERVICE"
-msgstr "Replace the lost gear."
+msgstr "Scrape Len out. Bag him as 417."
 
 msgid "MINS__CABINET"
-msgstr "Sync to the gate chime."
+msgstr "Fix the clock after payroll."
 
 msgid "MINS__FOOT_BOARD"
 msgstr "MAINTENANCE CREW"
@@ -1625,7 +1631,7 @@ msgid "MINS__CORRECTED"
 msgstr "DESK OUT     12:25"
 
 msgid "MINS__NOTE"
-msgstr "Fifteen minutes in transit. One very embarrassed clerk."
+msgstr "Listed as luggage. His family gets a claim ticket."
 
 msgid "MINS__ERR_PLAYBACK"
 msgstr "Wrong gate. Check the passenger receipt in your evidence."
@@ -1638,6 +1644,51 @@ msgstr "GATE 8     /     12:15"
 
 msgid "MINS__CHIME2"
 msgstr "GATE 7     /     12:25"
+
+msgid "MINS__START@joke"
+msgstr "My suitcase is bleeding. Whose fucking hand is that?"
+
+msgid "MINS__HAND"
+msgstr "The wrist still has a serial. I can put a name to this."
+
+msgid "MINS__TAG_HAND"
+msgstr "Severed hand"
+
+msgid "MINS__HEAD_HAND"
+msgstr "Trace the wrist serial"
+
+msgid "MINS__ASK_HAND"
+msgstr "A porter’s hand. If the order and ticket match, I can name the dead."
+
+msgid "MINS__WRIST"
+msgstr "PORTER    /    LEN 07"
+
+msgid "MINS__FLAT"
+msgstr "NO PULSE"
+
+msgid "MINS__TEST_HAND"
+msgstr "Wrist serial"
+
+msgid "MINS__TEST_BOARD"
+msgstr "Notice board"
+
+msgid "MINS__TEST_STUB"
+msgstr "Claim ticket"
+
+msgid "MINS__FOOT_HAND"
+msgstr "PORT AUTHORITY     /     ID CHECK"
+
+msgid "MINS__DO_HAND"
+msgstr "Log serial"
+
+msgid "MINS__IDENTIFY"
+msgstr "12:25   /   Report Len’s death. Attach the order."
+
+msgid "MINS__NAMED"
+msgstr "Len died on shift. His family gets the payout."
+
+msgid "MINS__NAMED@joke"
+msgstr "Len died on shift. Payroll can shove that claim ticket up its arse."
 
 msgid "EXIT04__KEYS"
 msgstr "[move_up] Gas   [move_down] Brake   [move_left][move_right] Steer   [handbrake] Drift • release to boost"
@@ -1865,10 +1916,10 @@ msgid "SHIFT__EXIT"
 msgstr "Bonded gate"
 
 msgid "SHIFT__OPENING"
-msgstr "Who stamped this pass?"
+msgstr "Which idiot signed the death certificate for crate 54?"
 
 msgid "SHIFT__SEAL"
-msgstr "Show the seal"
+msgstr "Show him the dispatch stamp"
 
 msgid "SHIFT__FAVOR"
 msgstr "Call in a favor"
@@ -1877,28 +1928,28 @@ msgid "SHIFT__WALK"
 msgstr "Walk away"
 
 msgid "SHIFT__PASS"
-msgstr "Released at 07:50? Find two records that put crate 54 here after eight."
+msgstr "Stamped out at 07:50. Find two logs that put 54 here after eight."
 
 msgid "SHIFT__SEARCH"
 msgstr "Search the quay"
 
 msgid "SHIFT__BLUFF"
-msgstr "Swear to the 07:50 stamp"
+msgstr "Swear it left at 07:50"
 
 msgid "SHIFT__CREDIT"
-msgstr "I can wave you through on credit. A friend must sign at the union table."
+msgstr "One signature gets you out. The signer takes a night on the press."
 
 msgid "SHIFT__TO_CAFE"
 msgstr "Go to the union table"
 
 msgid "SHIFT__FROST"
-msgstr "The vaccine cooler is waking up. Catch three pulses to read its last seal."
+msgstr "The cooler still has a pulse. Three good readings should give us a time."
 
 msgid "SHIFT__WEIGHT"
-msgstr "Carbon paper under the scale. Three short lifts and I can pull it free."
+msgstr "Carbon copy under the scale. Three lifts and I can get it out."
 
 msgid "SHIFT__CLOCK"
-msgstr "Crate 54 rang this bell. Tune its three contacts to read the departure log."
+msgstr "Crate 54 tripped this bell. Tune in all three contacts."
 
 msgid "SHIFT__PATCH_SKILL"
 msgstr "Let Patch read the seal"
@@ -1913,13 +1964,13 @@ msgid "SHIFT__SOLO"
 msgstr "Try it alone"
 
 msgid "SHIFT__E1"
-msgstr "Cold chain intact. Crate 54 was right here at 08:12."
+msgstr "08:12. That’s not a cooler fault. Somebody was alive in there."
 
 msgid "SHIFT__E2"
-msgstr "Eight thirty-six. Our crate weighed in after the night crew went home."
+msgstr "08:36. Same crate, eighty kilos lighter. One porter’s worth."
 
 msgid "SHIFT__E3"
-msgstr "The last car took crate 54 at 08:42. Someone backdated that pass."
+msgstr "08:42. Empty. Signed by the foreman. I’ve got his voice on tape."
 
 msgid "SHIFT__NEXT"
 msgstr "Keep investigating"
@@ -1949,16 +2000,16 @@ msgid "SHIFT__TO_COLD"
 msgstr "Check the cold bay"
 
 msgid "SHIFT__SIGNED"
-msgstr "I'll put my name down. If we use it, I owe the port a whole extra shift."
+msgstr "I’ll sign. If you spend it, I’m next on the press. The last guy came out flat."
 
 msgid "SHIFT__OWE"
-msgstr "I have a slip from Patch. Put Patch down for the night shift?"
+msgstr "Patch signed. Do I put her on the press tonight?"
 
 msgid "SHIFT__ACCEPT"
-msgstr "Spend the favor"
+msgstr "Trade a friend for safe passage"
 
 msgid "SHIFT__QUESTION"
-msgstr "The night crew left at eight. Which shift had the crate last?"
+msgstr "Which shift gets billed for the cleanup?"
 
 msgid "SHIFT__TRUE"
 msgstr "Day shift, after the handoff"
@@ -1967,7 +2018,7 @@ msgid "SHIFT__FALSE"
 msgstr "Night shift, before the bell"
 
 msgid "SHIFT__WARN"
-msgstr "One more false statement and I lock the gate. Think carefully."
+msgstr "Lie again and I’ll have you riveted to the floor."
 
 msgid "SHIFT__RETRACT"
 msgstr "Retract the claim"
@@ -1982,10 +2033,10 @@ msgid "SHIFT__END"
 msgstr "Surrender the pass"
 
 msgid "SHIFT__CLEAR"
-msgstr "That seal was forged. Crate 54 is on the coast line. Go catch it!"
+msgstr "Fine. Day shift pays. You didn’t see a thing."
 
 msgid "SHIFT__BONDED"
-msgstr "One shift on the books. Take the west staff gate to the coast train."
+msgstr "One shift on the press. Staff gate to your left. Keep moving."
 
 msgid "SHIFT__UNLOCK"
 msgstr "Open the gate"
@@ -2015,10 +2066,10 @@ msgid "SHIFT__PROOFS"
 msgstr "Records  {n} / 2"
 
 msgid "SHIFT__GOAL"
-msgstr "Find two records or earn a witness"
+msgstr "Get two records or a witness"
 
 msgid "SHIFT__RETURN"
-msgstr "Present your evidence to the foreman"
+msgstr "Two clear us. Three and a witness expose him."
 
 msgid "SHIFT__LEAVE"
 msgstr "Cross the bonded gate"
@@ -2051,7 +2102,7 @@ msgid "SHIFT__WEST"
 msgstr "Take the staff gate on the west pier"
 
 msgid "SHIFT__OWE_TOW"
-msgstr "I have a slip from Tow. Put Tow down for the night shift?"
+msgstr "Tow signed. Do I put him on the press tonight?"
 
 msgid "SHIFT__ASK_PATCH"
 msgstr "I can't sign for you yet. Patch would. You did good work at the cold bay."
@@ -2079,6 +2130,36 @@ msgstr "Click inside the light on each contact"
 
 msgid "SHIFT__STEER"
 msgstr "Steer with [move] and press [use] inside the light"
+
+msgid "SHIFT__OPENING@joke"
+msgstr "Which prick signed a death certificate for a crate?"
+
+msgid "SHIFT__E1@joke"
+msgstr "08:12. Shit. The pulse came from inside the box."
+
+msgid "SHIFT__WARN@joke"
+msgstr "Lie again and I’ll bolt your arse to the fucking floor."
+
+msgid "SHIFT__LEVER"
+msgstr "[3 logs + witness] Play his signature"
+
+msgid "SHIFT__CROSS"
+msgstr "His collar pops if we go live. Take the deal or let the whole dock hear it?"
+
+msgid "SHIFT__LIVE"
+msgstr "Broadcast it. Trip his collar."
+
+msgid "SHIFT__DEAL"
+msgstr "Take the deal. Keep him alive."
+
+msgid "SHIFT__BACK"
+msgstr "Hear the offer again"
+
+msgid "SHIFT__DEAD"
+msgstr "Well. There’s an opening in management."
+
+msgid "SHIFT__DEAD@joke"
+msgstr "Fuck me. They really do use a headhunter."
 
 msgid "CLOUD__TAG"
 msgstr "TAG"

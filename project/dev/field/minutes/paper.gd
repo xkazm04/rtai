@@ -30,7 +30,7 @@ func _ready() -> void:
 
 
 func copy(key: String) -> String:
-	return tr(StringName("MINS__" + key.to_upper()))
+	return Loc.t(StringName("MINS__" + key.to_upper()))
 
 
 func text(at: Vector2, value: String, px: int, ink: Color, width: float = -1.) -> void:
@@ -84,6 +84,11 @@ func button(id: String, rect: Rect2, label: String, active: bool = false) -> voi
 
 
 func clock(at: Vector2, minute: int, radius: float) -> void:
+	for i: int in 60:
+		var dir: Vector2 = Vector2.UP.rotated(i * TAU / 60.)
+		var main: bool = i % 5 == 0
+		var a: Vector2 = at + dir * radius * (.74 if main else .87)
+		draw_line(a, at + dir * radius * .92, INK if main else LINE, 4. if main else 2., true)
 	var hours: Vector2 = Vector2.UP.rotated(minute * TAU / 720.)
 	var minutes: Vector2 = Vector2.UP.rotated(minute * TAU / 60.)
 	draw_line(at, at + radius * hours * .49, INK, 10., true)

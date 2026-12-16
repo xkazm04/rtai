@@ -11,9 +11,13 @@ const FOLLOW_UP: Array[int] = [
 
 
 func answer(c: ShiftCase01) -> void:
-	if c.page == ShiftCase01.Page.DENIED:
+	if c.page == ShiftCase01.Page.TESTIFY and c.row == 2 and c.leverage():
+		c.talk(ShiftCase01.Page.CROSS)
+	elif c.page == ShiftCase01.Page.CROSS:
+		_cross(c)
+	elif c.page == ShiftCase01.Page.DENIED:
 		c.outcome = &"loss"
-	elif c.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BONDED]:
+	elif c.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BONDED, ShiftCase01.Page.BLOWBACK]:
 		c.quay.unlock(c.debt)
 		c.leave()
 	elif c.row == 2:
@@ -21,15 +25,11 @@ func answer(c: ShiftCase01) -> void:
 	elif c.page in FOLLOW_UP:
 		_follow(c)
 	elif c.page == ShiftCase01.Page.WITNESS:
-		c.asked = c.row + 1
-		if c.trust[c.asked]:
-			c.signer = c.asked
-			c.talk(ShiftCase01.Page.ENDORSE)
-		else:
-			c.talk(ShiftCase01.Page.REFUSAL)
+		_witness(c)
 	elif c.page == ShiftCase01.Page.CHALLENGE:
 		if c.row == 0:
-			c.talk(ShiftCase01.Page.TESTIFY if c.count >= 2 else ShiftCase01.Page.PROVE)
+			var ready: bool = c.dossier.supports(ShiftCase01.RECORDS, 2)
+			c.talk(ShiftCase01.Page.TESTIFY if ready else ShiftCase01.Page.PROVE)
 		else:
 			c.talk(ShiftCase01.Page.OWE if c.signer >= 0 else ShiftCase01.Page.FAVOR)
 	elif c.page == ShiftCase01.Page.PROVE and c.row == 0:
@@ -50,9 +50,47 @@ func answer(c: ShiftCase01) -> void:
 
 func _follow(c: ShiftCase01) -> void:
 	if c.row == 1:
-		if c.page == ShiftCase01.Page.REFUSAL and c.trust[c.other_partner()]:
-			c.signer = c.other_partner()
+		if c.page == ShiftCase01.Page.REFUSAL and c.trust[_mate(c)]:
+			c.signer = _mate(c)
 			c.talk(ShiftCase01.Page.ENDORSE)
 			return
-		c.quay.go_to(c.referral())
+		c.quay.go_to(referral(c))
 	c.leave()
+
+
+func _cross(c: ShiftCase01) -> void:
+	if c.row == 0 and c.leverage():
+		c.aired = 0
+		c.dossier.record(&"broadcast")
+		c.sound = &"servo_horn"
+		c.talk(ShiftCase01.Page.BLOWBACK)
+	elif c.row == 1:
+		c.talk(ShiftCase01.Page.CLEARED)
+	else:
+		c.talk(ShiftCase01.Page.TESTIFY)
+
+
+static func _mate(c: ShiftCase01) -> int:
+	# Crew slot zero belongs to Rivet. Slots one and two work the cold bay and scale.
+	return 2 if c.asked == 1 else 1
+
+
+static func referral(c: ShiftCase01) -> int:
+	if c.page == ShiftCase01.Page.FAVOR:
+		return ShiftQuay01.Site.CAFE
+	if c.page == ShiftCase01.Page.REFUSAL:
+		var mate: int = _mate(c)
+		if not c.evidence[c.asked]:
+			return c.asked
+		if not c.evidence[mate]:
+			return mate
+	return ShiftQuay01.Site.DESK
+
+
+func _witness(c: ShiftCase01) -> void:
+	c.asked = c.row + 1
+	if c.trust[c.asked]:
+		c.signer = c.asked
+		c.talk(ShiftCase01.Page.ENDORSE)
+	else:
+		c.talk(ShiftCase01.Page.REFUSAL)

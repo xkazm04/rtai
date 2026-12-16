@@ -18,9 +18,9 @@ func draw(h: ShiftHUD01) -> void:
 	_sheet(h)
 	h.portrait(Rect2(47, 582, 173, 172), who, false)
 	_speaker(h, tr(h.scriptbook.NAMES[who]))
-	_quote(h, tr(words[0]))
+	_quote(h, Loc.t(words[0]))
 	for i: int in c.choices():
-		_row(h, i, tr(words[i + 1]))
+		_row(h, i, Loc.t(words[i + 1]))
 	if c.age >= 240:
 		_guide(h)
 
@@ -91,6 +91,7 @@ func _row(h: ShiftHUD01, i: int, words: String) -> void:
 	var focus: bool = h.state.row == i
 	var box: Rect2 = h.row_box(i).grow(-2.)
 	var risk: bool = i == 1 and h.state.warned and h.state.page in RISK
+	risk = risk or (i == 0 and h.state.page == ShiftCase01.Page.CROSS)
 	if risk:
 		h.plate(box.grow(3.2), h.INK, 11.)
 		h.plate(box.grow(2.5), PAPER if focus else WARNING, 11.)

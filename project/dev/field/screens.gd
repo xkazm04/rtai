@@ -16,6 +16,7 @@ const GOLD: Color = Color("ffc53b")
 var _shade: ColorRect
 var _panel: VBoxContainer
 var _focus: Button
+var _language: Button
 var _board_open: bool = false
 var _can_resume: bool = false
 var _session := Roster.new()
@@ -81,8 +82,11 @@ func roster(previous: String) -> void:
 			Card.stamp(b, tr(&"FIELD__CLEARED"))
 		if not _focus or id == previous:
 			_focus = b
+	var footer := HBoxContainer.new()
+	_panel.add_child(footer)
+	_language = _button(footer, _wording(), _toggle_language)
 	@warning_ignore("return_value_discarded")
-	_button(_panel, tr(&"DELIVERY__QUIT"), _exit)
+	_button(footer, tr(&"DELIVERY__QUIT"), _exit)
 	if _focus:
 		_focus.grab_focus.call_deferred()
 
@@ -99,6 +103,7 @@ func pause(id: String, result: StringName, interactive: bool = true) -> void:
 	if _can_resume:
 		_label(&"DELIVERY__PAUSE", 38, PAPER)
 		_focus = _button(_panel, tr(&"DELIVERY__RESUME"), _continue)
+		_language = _button(_panel, _wording(), _toggle_language)
 	elif interactive and result == &"win":
 		var next: String = _session.complete(id)
 		_label(&"FIELD__ALL" if next.is_empty() else &"FIELD__SUCCESS", 38, PAPER)
@@ -152,3 +157,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_board()
 	else:
 		_exit()
+
+
+func _wording() -> String:
+	return tr(&"FIELD__RAW") if Loc.joke else tr(&"FIELD__MILD")
+
+
+func _toggle_language() -> void:
+	Loc.joke = not Loc.joke
+	_language.text = _wording()

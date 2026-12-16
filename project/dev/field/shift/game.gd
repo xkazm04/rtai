@@ -12,6 +12,7 @@ var _hud := ShiftHUD01.new()
 var _lens := Camera3D.new()
 var _msaa: Viewport.MSAA
 var _calm: bool
+var _push: float = 0.
 var _wide: float = 0.
 var _focus := Vector3.ZERO
 
@@ -62,6 +63,8 @@ func advance(pilot: bool) -> void:
 func report() -> Dictionary:
 	return {
 		"records": state.count,
+		"testimony": state.dossier.facts(),
+		"broadcast": state.aired >= 0,
 		"trials": state.rounds,
 		"misses": state.misses,
 		"distance_m": roundi(state.quay.travelled),
@@ -85,6 +88,21 @@ func _sync() -> void:
 	_focus = _focus.lerp(mark, .176 if not _calm else .35)
 	var eye := Vector3(0., 2.953, 9.33).lerp(Vector3(0, 14.22, 8.85), weight)
 	var aim := Vector3(0., 1.074, .0).lerp(Vector3(0, .15, -.871), weight)
+	var close_up: bool = (
+		not walk
+		and desk
+		and (
+			state.page
+			in [ShiftCase01.Page.CROSS, ShiftCase01.Page.BLOWBACK, ShiftCase01.Page.DENIED]
+		)
+	)
+	_push = move_toward(_push, 1. if close_up else 0., 1. if _calm else .031)
+	var spot: float = smoothstep(0., 1., _push)
+	eye = eye.lerp(Vector3(1.727, 2.633, 6.249), spot)
+	aim = aim.lerp(Vector3(1.132, 1.32, -.664), spot)
+	if state.aired >= 0 and not _calm:
+		var air: float = clampf((state.aired - 16.) / 48., 0., 1.)
+		aim.y += .727 * sin(air * PI)
 	_lens.position = _focus + eye
 	_lens.look_at(_focus + aim)
 	_lens.fov = lerpf(44., 48.5, weight)

@@ -1,6 +1,7 @@
 extends RefCounted
 ## The selected partner speaks for a signed slip. Workbench dialogue follows
 ## the worker who actually acts and the briefing names the specialist.
+const Verdict = preload("res://dev/field/shift/verdict.gd")
 const NAMES: Array[StringName] = [
 	&"SHIFT__RIVET", &"SHIFT__PATCH", &"SHIFT__TOW", &"SHIFT__FOREMAN"
 ]
@@ -24,11 +25,11 @@ func speaker(c: ShiftCase01) -> int:
 			return ShiftQuay01.SPECIALIST[c.site]
 		ShiftCase01.Page.RETRY, ShiftCase01.Page.FINDING:
 			return c.leader
-		ShiftCase01.Page.WITNESS:
+		ShiftCase01.Page.WITNESS, ShiftCase01.Page.BLOWBACK:
 			return 0
 		ShiftCase01.Page.REFUSAL:
 			return c.asked
-		ShiftCase01.Page.ENDORSE:
+		ShiftCase01.Page.CROSS, ShiftCase01.Page.ENDORSE:
 			return c.signer
 	return 3
 
@@ -54,7 +55,11 @@ func speech(c: ShiftCase01) -> Array[StringName]:
 			var offer: StringName = &"SHIFT__OWE" if c.signer == 1 else &"SHIFT__OWE_TOW"
 			words = [offer, &"SHIFT__ACCEPT", &"SHIFT__BLUFF", &"SHIFT__WALK"]
 		ShiftCase01.Page.TESTIFY:
-			words = [&"SHIFT__QUESTION", &"SHIFT__TRUE", &"SHIFT__FALSE", &"SHIFT__WALK"]
+			words = _testify(c)
+		ShiftCase01.Page.CROSS:
+			words = [&"SHIFT__CROSS", &"SHIFT__LIVE", &"SHIFT__DEAL", &"SHIFT__BACK"]
+		ShiftCase01.Page.BLOWBACK:
+			words = [&"SHIFT__DEAD", &"SHIFT__UNLOCK"]
 		ShiftCase01.Page.WARNING:
 			words = [&"SHIFT__WARN", &"SHIFT__RETRACT", &"SHIFT__INSIST", &"SHIFT__WALK"]
 		ShiftCase01.Page.DENIED:
@@ -75,7 +80,7 @@ func _refusal(c: ShiftCase01) -> Array[StringName]:
 		return [&"SHIFT__ASK_PATCH", &"SHIFT__SEARCH", &"SHIFT__SIGN_PATCH"]
 	if c.trust[2]:
 		return [&"SHIFT__ASK_TOW", &"SHIFT__SEARCH", &"SHIFT__SIGN_TOW"]
-	match c.referral():
+	match Verdict.referral(c):
 		ShiftQuay01.Site.COLD:
 			return [&"SHIFT__DECLINE", &"SHIFT__SEARCH", &"SHIFT__TO_COLD"]
 		ShiftQuay01.Site.SCALE:
@@ -99,3 +104,8 @@ func goal(c: ShiftCase01) -> String:
 	if c.signer >= 0:
 		return tr(&"SHIFT__SIGNED_GOAL")
 	return tr(&"SHIFT__GOAL")
+
+
+func _testify(c: ShiftCase01) -> Array[StringName]:
+	var last: StringName = &"SHIFT__LEVER" if c.leverage() else &"SHIFT__WALK"
+	return [&"SHIFT__QUESTION", &"SHIFT__TRUE", &"SHIFT__FALSE", last]

@@ -10,6 +10,7 @@ var _id: String
 var _pointer: Input.MouseMode
 var _mode: String
 var _proof := Proof.new()
+var _previous_joke: bool
 var _ending: bool = false
 var _hold: int = 0
 
@@ -29,6 +30,9 @@ func _ready() -> void:
 	_ui.resume.connect(_resume, CONNECT_DEFERRED)
 	_mode = OS.get_environment("RTAI_FIELD_MODE")
 	_id = OS.get_environment("RTAI_FIELD_ID")
+	_previous_joke = Loc.joke
+	if _mode in ["check", "review", "film", "bench", "tour", "bench-board", "bench-120"]:
+		Loc.joke = true
 	if _mode in ["bench-board", "bench-120"] and Roster.available(_id):
 		_menu()
 		set_process_unhandled_input(false)
@@ -150,6 +154,7 @@ func _focus_lost() -> void:
 
 
 func _exit_tree() -> void:
+	Loc.joke = _previous_joke
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if is_instance_valid(_proof) and not _proof.get_parent():
 		_proof.free()

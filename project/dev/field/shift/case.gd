@@ -18,8 +18,13 @@ enum Page {
 	WARNING,
 	DENIED,
 	CLEARED,
-	BONDED
+	BONDED,
+	CROSS,
+	BLOWBACK
 }
+
+const Evidence = preload("res://dev/field/evidence.gd")
+const RECORDS: Array[StringName] = [&"seal", &"weight", &"tram"]
 
 var mode: Mode = Mode.TALK
 var page: Page = Page.CHALLENGE
@@ -31,6 +36,8 @@ var leader: int = 0
 var signer: int = -1
 var asked: int = 1
 var count: int = 0
+var dossier := Evidence.new()
+var aired: int = -1
 var evidence: Array[bool] = [false, false, false, false]
 var trust: Array[bool] = [false, false, false]
 var debt: bool = false
@@ -53,6 +60,10 @@ func advance(cmd: ShiftCommand01) -> void:
 	tick += 1
 	age += 1
 	sound = &""
+	if aired >= 0:
+		aired += 1
+		if aired in [18, 60]:
+			sound = &"impact_wreck_thud"
 	if quay.open:
 		seal = mini(120, seal + 1)
 	match mode:
@@ -65,12 +76,14 @@ func advance(cmd: ShiftCommand01) -> void:
 
 
 func _conversation(cmd: ShiftCommand01) -> void:
+	if page == Page.BLOWBACK and aired < 94:
+		return
 	if cmd.row >= 0 and cmd.row < choices():
 		row = cmd.row
 	if cmd.step != 0:
 		row = posmod(row + cmd.step, choices())
 		sound = &"ui_click"
-	if cmd.back and page not in [Page.DENIED, Page.CLEARED, Page.BONDED]:
+	if cmd.back and page not in [Page.DENIED, Page.CLEARED, Page.BONDED, Page.BLOWBACK]:
 		leave()
 	elif cmd.press and age >= 8:
 		orders += 1
@@ -118,6 +131,7 @@ func _work(cmd: ShiftCommand01) -> void:
 		return
 	count += 1
 	evidence[site] = true
+	dossier.record(RECORDS[site - 1])
 	if _expert:
 		trust[leader] = true
 	sound = &"objective_ping"
@@ -155,9 +169,13 @@ func _begin(expert: bool) -> void:
 	mode = Mode.WORK
 
 
+func leverage() -> bool:
+	return signer >= 1 and trust[signer] and dossier.supports(RECORDS)
+
+
 func choices() -> int:
 	match page:
-		Page.DENIED, Page.CLEARED, Page.BONDED:
+		Page.DENIED, Page.CLEARED, Page.BONDED, Page.BLOWBACK:
 			return 1
 		Page.FAVOR, Page.REFUSAL, Page.ENDORSE, Page.FINDING, Page.RETRY:
 			return 2
@@ -178,20 +196,3 @@ func _answer() -> void:
 				leave()
 		_:
 			_bench.answer(self)
-
-
-func other_partner() -> int:
-	# Crew slot 0 belongs to Rivet. Slots 1 and 2 work their respective stations.
-	return 2 if asked == 1 else 1
-
-
-func referral() -> int:
-	if page == Page.FAVOR:
-		return ShiftQuay01.Site.CAFE
-	if page == Page.REFUSAL:
-		var mate: int = other_partner()
-		if not evidence[asked]:
-			return asked
-		if not evidence[mate]:
-			return mate
-	return ShiftQuay01.Site.DESK
