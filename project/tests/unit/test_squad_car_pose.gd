@@ -129,3 +129,22 @@ func test_a_burst_crossing_the_stand_tick_never_flashes_the_brace_between_shots(
 	assert_false(SquadCarPose._busy(officer, arena, mind))
 	assert_eq(SquadCarPose._settling(officer, arena.tick, stand, mind), 0)
 	assert_eq(SquadCarPose._settling(officer, 159, stand, mind), SquadCarPose.DUCK_TICKS)
+
+
+func test_a_profile_sweeps_the_free_hand_back_without_passing_over_the_cap() -> void:
+	var box: Rect2 = SquadCarBoxes.of(Vector2.ZERO, Vector2.UP)
+	leave.post = box
+	for face: Vector2 in [Vector2.RIGHT, Vector2.LEFT]:
+		leave.face = face
+		officer.pos = -face * 1.65
+		officer.facing = face
+		for side: Vector2 in [Vector2.UP, Vector2.DOWN]:
+			leave.side = side
+			for danger: bool in [true, false]:
+				pose.wrecked = danger
+				pose.settle(officer, box, 7, leave, HEIGHT)
+				var free: Vector2 = pose._hand(-pose._brace_hand)
+				var delta: Vector2 = free - pose._chest
+				assert_lt(delta.dot(face), -0.6)
+				assert_gt(delta.y, -0.10)
+				assert_eq(officer.facing, face)
