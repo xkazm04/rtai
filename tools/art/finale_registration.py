@@ -91,6 +91,9 @@ def starts(actor, path):
     if actor in POLICE and path.parent.name == "p55":
         # StreetWalkerHit.GRIDS uses the same recoil sheet at both street pitches.
         yield path.parent.parent / "p70" / f"{POLICE[actor]}_hit.png", 1
+    if actor == "patrol_cop":
+        # The held side view uses the four-row walk at rest.
+        yield path.with_name("cop_patrol_planted_armed_walk.png"), 4
     if actor == "contractor":
         yield path.with_name("contractor_cast_hit.png"), 1
     name = POLICE.get(actor, actor)
