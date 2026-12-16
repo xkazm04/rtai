@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-16",
+  "tool": "Codex image_gen (built-in)",
+  "masters": "build/genres/",
+  "reference": "Servo Express Blue reveal, workshop revision 49ba465dd",
+  "common_prompt": "Use case: stylized-concept. Create one widescreen landscape 16:9 premium in-game screenshot prototype for our original all-robot indie game RTAI. The input image is a direct visual reference only for the character Rivet and the established Express Blue art direction. Make an entirely different gameplay composition with a new camera, space and purposeful genre-specific HUD. Match Rivet's chunky ivory industrial robot design, black articulated joints, orange striped safety collar, two bolt ear discs, single antenna, mint luminous cuffs. Preserve the game's bold dark indigo ink edgework, crisp layered cel-shaded 3D geometry with light hand-painted edge wear, sunny saturated cobalt sky, towering cream clouds, azure contact shadows, yellow gantries and concrete. Stylized, charming, highly legible and actually buildable in Godot. Every character is an original industrial robot. The screen must feel like the player is making a meaningful gameplay decision. No title, watermark, genre caption, poster, multi-panel collage, game logos, people or lengthy text. Do not copy the staging or giant boss from the reference.\n",
+  "concepts": [
+    {
+      "number": "01",
+      "file": "01_night_shift.png",
+      "name": "Shift Change",
+      "genre": "Party cRPG",
+      "scene": "Convince the foreman to open a bonded gate. Spend a favor or expose a forged seal.",
+      "prototype": "Dialogue choices, party reactions and checks against evidence.",
+      "outcome": "Win a pass into the depot, or owe a contact a favor.",
+      "next": [
+        "05",
+        "06"
+      ],
+      "prompt": "Three-quarter isometric party-based COMPUTER RPG mid-conversation at a bustling elevated union checkpoint in a freight market on the seafront. Miniature but distinct Rivet, a tall mint enamel cable nurse, and a squat orange diesel tug bot stand on a fine selection ring beside a big weathered brass gatekeeper robot at a stamp desk, arguing over a forged work pass. Curving train and containers behind them, glass terminal, canal, workers on lunch break. Detailed playable paths. UI: stack three gorgeous painted robot portraits down far left. A compact but beautifully typeset ink navy dialogue panel across lower quarter with a toothy square robot portrait, brass speaker label 'FOREMAN', one line 'Who stamped this pass?' and three clearly distinct understated choice rows 'Show the seal', 'Call in a favor', 'Walk away'. Give one a turquoise hover accent. No other UI text.",
+      "sha256": "432709da96e97a64482e359d40e0924690fad8b1de0f4eb1755d1b50fd823dee"
+    },
+    {
+      "number": "02",
+      "file": "02_relay_run.png",
+      "name": "Relay Run",
+      "genre": "First-person shooter",
+      "scene": "Ride a speeding sorter train and use a magnetic pulse to recover a missing relay.",
+      "prototype": "First-person traversal, aim and moving cargo in one short carriage.",
+      "outcome": "Return the relay intact or divert the courier to the highway.",
+      "next": [
+        "04",
+        "03"
+      ],
+      "prompt": "A fast FIRST PERSON arcade energy-shooter screenshot inside a high speed blue and cream package sorting train racing over a dazzling coastal viaduct. True through Rivet's eyes view. Only his black and ivory mechanical gloved hands and mint glowing wrists in foreground holding a chunky original whimsical yellow industrial magnet spool with luminous turquoise coils and round glass nose at lower right. A brilliant little cyan bolt is mid-flight toward a small orange drone, sparks flicking off a moving carrier, open roof ahead, belts of parcels, airships, sunlit sea racing past. Strong central perspective, central fine reticle. Sparse practical HUD, a sharp health strip with robot face in lower left '86', round charge gauge '07' lower right. No violence toward people, no real firearms. No third person avatar.",
+      "sha256": "85c209fd9162fc6f7cd03ae36749a762aca4862f633b4e81e6a4d353f2ab5af7"
+    },
+    {
+      "number": "03",
+      "file": "03_cloudbreak.png",
+      "name": "Cloudbreak",
+      "genre": "Command-based JRPG",
+      "scene": "Coordinate a three-bot crew to draw a solar manta off a mail carrier.",
+      "prototype": "Turn order, cooperative abilities and enemy intent. Start with one encounter.",
+      "outcome": "Save the plane or salvage a damaged guidance chip.",
+      "next": [
+        "10",
+        "09"
+      ],
+      "prompt": "A stunning turn-based JAPANESE RPG battle screen high above the ocean on the wing of a gigantic flying mail carrier. Classic theatrical three-quarter side battle composition. THREE different heroic robot party members on LEFT in staggered ready poses facing right: small stocky Rivet in front glowing mint, elegant tall ivory winged postal nurse with folded umbrella, plump red depot mechanic rolling on one wheel. Right: an enormous ornate blue and gold airborne storm manta made of hundreds of hinged solar panels unfurls, tiny orange underbelly. Sun rays through clouds, dramatic rim light, drifting envelopes. A crisp asymmetric navy white and orange slanted command fan in the left bottom corner 'Strike' 'Link' 'Guard' with Link lit cyan, three distinct diagonal robot portrait status bars across lower right, tiny row of alternating initiative portraits at top. Clear turn selection. No other words.",
+      "sha256": "9f41b35aafdef09694a6dafde7fb42712f8b41d1f7caec6df7f3ec9f914ccc47"
+    },
+    {
+      "number": "04",
+      "file": "04_last_exit.png",
+      "name": "Last Exit",
+      "genre": "Arcade driving",
+      "scene": "Catch a courier truck on a raised coastal road. Decide which falling parcels to recover.",
+      "prototype": "A chase camera, drift handling and one branching route.",
+      "outcome": "Recover the manifest or follow the truck to its last stop.",
+      "next": [
+        "05",
+        "08"
+      ],
+      "prompt": "Third-person arcade racing game, tight low chase camera behind a single purpose-built chunky ivory and hazard-orange parcel rally buggy with Rivet clearly visible in the open cockpit, his two circular ear bolts and antenna, four wide illustrated tires, mint exhaust. The buggy drifts with lively tire smoke around a banked azure dockside motorway turn banked left toward golden airport towers and transparent maglev viaducts. Piles of parcels fall from a distant fleeing navy delivery truck, spectacular coastline below. Bright road chevrons, skid marks, stylized speed streaks along edge, sharp readable center. Design race HUD with a small circular road map lower left, sweeping orange analog dial and big '148' lower right, and restrained split timer upper center. No text captions, no brands.",
+      "sha256": "7958c03d872417fc7e475540c980761a2e59de83ebff34d606430160e2a3c719"
+    },
+    {
+      "number": "05",
+      "file": "05_missing_minutes.png",
+      "name": "Missing Minutes",
+      "genre": "Point-and-click mystery",
+      "scene": "Reconstruct the last minute of a lost baggage shift. Match the bent gear to a broken clock.",
+      "prototype": "Inspectable objects, an evidence tray and two competing explanations.",
+      "outcome": "Find a forged seal or learn the patrol changeover time.",
+      "next": [
+        "01",
+        "06"
+      ],
+      "prompt": "Point-and-click detective adventure with a wide almost orthographic illustrated cutaway of an intimate sun-drenched lost baggage office. Painted three dimensional diorama fills entire width. Rivet examines a dented blue suitcase in profile left of center, a tiny sleepy red robot clerk behind a curved glass counter. Specific tactile objects: antique wall clock missing a hand, tipped oil mug, blue luggage tag, pneumatic tubes, parcels, paper scraps. Large shuttered window opens onto a coastal airport and fluttering laundry. Warm golden raking sunlight. Intriguing visual clues in space. One understated white magnifying pointer hovering over a cyan outlined broken brass cog. Extremely polished narrow dark inventory tray at bottom only showing gorgeous standalone inventory icons of key, folded ticket, copper wire and a cassette in 4 slots plus 2 empty. Small hover tooltip 'Bent cog'. No fighting, no other writing.",
+      "sha256": "5c9503d09b52680edad5f97437691945d8963f596f00342874527e409b66da21"
+    },
+    {
+      "number": "06",
+      "file": "06_silent_manifest.png",
+      "name": "Silent Manifest",
+      "genre": "Tactical stealth",
+      "scene": "Sneak Rivet through a rooftop loading yard during a patrol change.",
+      "prototype": "A cover route, sound feedback, suspicion and a playable escape after detection.",
+      "outcome": "Open the service gate quietly or flee across the cranes.",
+      "next": [
+        "08",
+        "07"
+      ],
+      "prompt": "TACTICAL STEALTH infiltration gameplay. High overhead oblique camera, enough readable figures and generous negative space. Rivet tucked flush against a stack of pearl white luggage crates between two patrolling tall navy service robots, an unlockable orange service hatch square across from him in bright sun. Blue rooftop ventilation machinery, diagonal jet shadows, vent passage, port far below, cool dark blue shadow/light paths. Two translucent amber wedge-shaped sight cones projected precisely from the two guards' feet onto the floor ending cleanly at obstacles. A mint dotted short projected movement path curls around one corner to cover. One small sound meter with a white ear icon and a few thin pips at left bottom. Absorbing game of cat and mouse, diegetic top-down readability. No giant mechs, no words.",
+      "sha256": "f53bf3eee96186319da5e92a627c88e44e1bfdfadbd76b833e5f3312153b7875"
+    },
+    {
+      "number": "07",
+      "file": "07_switchyard.png",
+      "name": "Switchyard",
+      "genre": "Precision platformer",
+      "scene": "Swing between cranes and moving hoists over the harbor.",
+      "prototype": "Side-on movement, a magnetic tether, momentum and safe retries.",
+      "outcome": "Reach the outgoing mail flight or drop into the train.",
+      "next": [
+        "10",
+        "02"
+      ],
+      "prompt": "Perfectly SIDE-ON pure 2.5D side-scrolling precision platformer game screenshot. Rivet in profile, small but clear just left of center, hangs mid-swing from a taut glowing mint magnetic tether connected to a circular overhead crane hook, a bright curved trail of sparks shows momentum across a dramatic drop to ocean spray. Clear separated playable platform silhouettes with black-and-yellow hazard trim, freight elevators, red spring pad, rotating yellow cargo carousel and a line of three floating blue energy cells leading right to a distant landing. Layers of atmospheric parallax cobalt cranes and big white cumulus. Narrow heart-cell UI in upper left. No over-the-shoulder perspective. Strong negative space around Rivet. No words.",
+      "sha256": "12d772dd31b04cefe545511c27bb561a80487df9f5611a7f99e66a0c74a9cb25"
+    },
+    {
+      "number": "08",
+      "file": "08_dockstrike.png",
+      "name": "Dockstrike",
+      "genre": "Real-time strategy",
+      "scene": "Direct a repair crew across a blocked bridge as freight barges arrive.",
+      "prototype": "Selection, formation movement, one choke point and a repair queue.",
+      "outcome": "Reopen the port or negotiate a temporary crossing.",
+      "next": [
+        "10",
+        "01"
+      ],
+      "prompt": "REAL TIME STRATEGY gameplay in an elevated wide isometric aerial view. Small readable industrial miniature coastal port spanning two opposing piers joined by a single bridge. On left intricate blue robot assembly depot with landing pad, glass roof repair bays, conveyor belts and mint energy generators. A squad of SIX small highly legible white service robots selected with cyan ground circles move over the bridge toward an orange union tower and a few orange squat cargo bots on right. Direction arrows, a huge moving cargo boat in the water. Asymmetric map. Classic strategy HUD at the bottom with beautifully framed square mini map lower left, Rivet as commander in a square portrait in lower center and nine clean icon-based command buttons lower right. Two small resource counters at top right. No large characters floating in environment, no labels.",
+      "sha256": "0c2327d493dcb6c03a760cbe15314d7183d991ba434b24cee97710dff05446e0"
+    },
+    {
+      "number": "09",
+      "file": "09_ghost_circuit.png",
+      "name": "Rewire",
+      "genre": "Deck-building roguelite",
+      "scene": "Rewire a stubborn sorting bot using a hand of salvaged ghost routines.",
+      "prototype": "A small deck, finite energy, visible intent and a reward draft.",
+      "outcome": "Recover a flight key or recruit a helper for the carrier.",
+      "next": [
+        "10",
+        "03"
+      ],
+      "prompt": "Distinctive polished DECKBUILDING CARD BATTLE gameplay in a sunny hangar cafe reclaimed as a repair pit. Physical toy robot duel staged on a workbench at top half. Small Rivet stands at far left opposite a sly boxy orange card-dealing automaton with origami fan fingers, hostile next-action lightning icon. Cobalt window behind, huge aircraft taxiing. Hero of composition is a fan of exactly FIVE large beautifully individually illustrated cream, orange and dark navy die-cut trading cards in foreground filling the lower 46% of frame with bold graphic cropped robot move illustrations, distinct single digit energy costs and geometric stat icons. Raised central mint card labeled 'REWIRE' casting a cyan arc to the enemy. Cards are tactile screen interface, no fine print. Left energy orb 3, tiny draw pile, no gambling imagery, no other words. Impeccable vector UI craft.",
+      "sha256": "d6f658923e337a8138e2729ab64e17a0c520971177db99e6099a49805e028b48"
+    },
+    {
+      "number": "10",
+      "file": "10_air_mail.png",
+      "name": "Air Mail",
+      "genre": "Arcade flight",
+      "scene": "Bank through harbor air gates and deliver the missing parcel before the docks close.",
+      "prototype": "A compact flight corridor, banking and optional gates.",
+      "outcome": "Return to the city with a receipt or visit the claims desk.",
+      "next": [
+        "01",
+        "05"
+      ],
+      "prompt": "Third person arcade air courier flight simulator gameplay. Rear chase perspective, bright and exhilarating as Rivet pilots a tiny enamel cream and orange stubby-winged mail plane with mechanical folding wings and elegant glowing mint thrusters. His familiar antenna and steel round ear housings stick out of open cockpit, rear view lower center in steep bank left. Flying through a sequence of airy turquoise checkpoint rings that shrink into the distance between incredible towering monolithic cobalt vertical airport skyscrapers above a sparkling turquoise harbor, clouds and a mail zeppelin high above, bridges, sunbeams, two tiny rival planes. Clear depth and direction, wind vortex streaks at wing tips. Sparse HUD, thin white pitch ladder on axis, small orange altitude tape and a '03 / 08' checkpoint number, no opaque menu.",
+      "sha256": "f24b59983fcbad3c45dde8648fb9aeedb8779c7e7e571c37eb8ef138d0207894"
+    }
+  ]
+}
