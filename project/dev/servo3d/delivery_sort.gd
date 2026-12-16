@@ -38,6 +38,8 @@ func _orbit(d: DuelState3D, rig: DuelRig3D, i: int, clear: float) -> void:
 			smoothstep(0, 17, d.duration - d.left) * (1. - smoothstep(54, 83, -d.left))
 		)
 		hover += Vector3(side * 1.22, .61, 1.73) * lane
+	if d.broken and d.move.id == &"sweep":
+		clear = smoothstep(.08, .47, clear)
 	hover += Vector3(side * 1.74, 1.11, -.52) * clear
 	var drone: MeshInstance3D = rig.drones[i]
 	drone.position = dock.lerp(hover, smoothstep(48, 130, d.tick))

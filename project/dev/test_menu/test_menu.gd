@@ -23,7 +23,7 @@ var mode_buttons: Array[Button] = []
 var settings_card: PanelContainer
 var _seed_label: Label
 var _column: VBoxContainer
-var _stack: MenuStack = MenuStack.new()
+var _stack: MenuStack
 
 
 func _ready() -> void:
@@ -43,6 +43,7 @@ func _ready() -> void:
 	_build_column()
 	settings_card = TestMenuStyle.settings_card(_close_settings)
 	add_child(settings_card)
+	_stack = MenuStack.new()
 	add_child(_stack)
 	mode_buttons[0].grab_focus.call_deferred()
 

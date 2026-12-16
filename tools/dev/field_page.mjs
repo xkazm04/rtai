@@ -9,7 +9,7 @@ const controls = {
   '01': 'Choose a party member and investigate the gate.',
   '02': 'W/S changes speed, A/D sidesteps. Aim and hold left click to tag cargo. Jump with Space. Right click lowers tall arrow gates for three cells. E rewinds an empty spool in the mint band. R recentres. On a pad, use both sticks, RT, B, LT, A and right-stick click.',
   '03': 'Choose party actions from the command menu.',
-  '04': 'W accelerates, S brakes. A/D steers. Hold Space to drift and release for boost. On a pad, use the left stick, A for gas, X to brake and B to drift.',
+  '04': 'W accelerates, S brakes. A/D steers. Hold Space to drift and release for boost. On a pad, use the left stick, RT/A for gas, LT/X to brake and B to drift.',
   '05': 'Point and click to inspect objects. Move the lens with the stick or arrows and confirm with A or Enter. Use Page Up/Down or the bumpers to cycle targets. Hint highlights the next clue.',
   '06': 'Read patrol paths and slip past the guards.',
   '07': 'Time the jumps between suspended platforms.',

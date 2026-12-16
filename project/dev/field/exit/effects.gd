@@ -84,7 +84,7 @@ func _draw() -> void:
 
 func _jet(side: float) -> void:
 	var p := Vector3(.194 * side, .369, 1.601)
-	var flicker: float = .106 * sin(_state.tick * .793 + side)
+	var flicker: float = 0. if calm else .106 * sin(_state.tick * .793 + side)
 	var boost: float = minf(1., _state.dash * .063)
 	var distance: float = smoothstep(14., 42., _state.speed) * .857 + .38 + flicker + boost * .38
 	var nozzle: Vector2 = _camera.unproject_position(_coach.to_global(p))
@@ -100,6 +100,8 @@ func _jet(side: float) -> void:
 		if i == 4:
 			tint = Color("c2fff5")
 		draw_colored_polygon(ribbon, tint)
+	if calm:
+		return
 	for i: int in 3:
 		var offset: Vector2 = normal * (i - 1) * 7.
 		var end: Vector2 = nozzle.lerp(tip, 1.1 + .26 * sin(_state.tick * .307 + i))
@@ -161,7 +163,8 @@ func _reward() -> void:
 	var u: float = (32. - _state.caught) / 32.
 	var origin := Vector3(_state.last_packet, .903, -1.7)
 	var p: Vector2 = _camera.unproject_position(_vehicle.to_global(origin))
-	var dest := Vector2(63., 43.) * size.y / 800.
+	var unit: float = minf(size.x / 1280., size.y / 800.)
+	var dest := (size - Vector2(1280., 800.) * unit) * .5 + Vector2(63., 43.) * unit
 	var gold := Color("ffbe26")
 	if calm:
 		return

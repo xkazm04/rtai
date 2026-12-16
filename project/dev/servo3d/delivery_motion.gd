@@ -18,18 +18,23 @@ var _route: float
 var _tip: float
 var _push: float
 var _column: float
+var _brake: float
 
 
 func pose(d: DuelState3D, rig: DuelRig3D) -> void:
 	if d.tick < d.INTRO:
 		return
 	if d.ended() or d.broken:
-		sweep = move_toward(sweep, 0., .089)
+		_brake = minf(1., _brake + .23)
+		# The raised return folds over a longer arc even if its blend has almost finished.
+		var brake_step: float = .089 * maxf(.36, 1. - _release)
+		sweep = move_toward(sweep, 0., brake_step)
 		sorting = move_toward(sorting, 0., .12)
 		launch = move_toward(launch, 0., .12)
 		_offset = _offset.move_toward(Vector3.ZERO, .092)
 		_lean = _lean.move_toward(Vector3.ZERO, .085)
 	else:
+		_brake = 0.
 		sweep = 0.
 		sorting = 0.
 		launch = 0.
@@ -129,6 +134,8 @@ func blade(side: float, base: Transform3D) -> Transform3D:
 		# Fold the disc up on the return so the recovery cannot read as a second swing.
 		var tuck: float = _return_arc()
 		blade_pose.origin += Vector3(0., 3.33, 1.85) * tuck
+		# Pull clear of the rack as a stagger folds the counterbalanced torso.
+		blade_pose.origin.z += 3.12 * sweep * (1. - sweep) * _brake * _turn * (1. - _release)
 		blade_pose.basis *= Basis(Vector3.RIGHT, -1.31 * tuck)
 		return blade_pose
 	target.origin = Vector3(side * 4.81, 3.81 + .54 * _turn, 1.96 - 1.43 * _turn)

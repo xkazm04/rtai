@@ -83,6 +83,12 @@ func report() -> Dictionary:
 func _controls() -> Vector3:
 	var x: float = Input.get_axis(&"move_left", &"move_right")
 	var y: float = Input.get_axis(&"move_down", &"move_up")
+	# Let a pad driver take the whole steering range without sacrificing throttle.
+	if InputDevice.shared().pad:
+		x = signf(x) * pow(maxf(0., (absf(x) - .08) / .92), 1.21)
+	var pedals: float = Input.get_axis(&"guard", &"fire")
+	if absf(pedals) > .08:
+		y = pedals
 	if Input.is_action_pressed(&"interact"):
 		y = 1.
 	if Input.is_action_pressed(&"melee"):

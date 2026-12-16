@@ -24,6 +24,7 @@ var stagger: float
 var hot: float
 var offset: Vector3
 var tilt: Vector3
+var _release: float
 var _tools: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 
 
@@ -33,6 +34,7 @@ func update(d: DuelState3D, yaw: float) -> void:
 	if d.broken or d.ended():
 		_unload()
 		return
+	_release = 0.
 	side = d.pattern.side
 	age = -d.left
 	var id: StringName = d.move.id
@@ -50,6 +52,7 @@ func update(d: DuelState3D, yaw: float) -> void:
 func _unload() -> void:
 	# A stagger can interrupt a moving jaw or an airborne fist. Feather the
 	# last pose into the damage response instead of popping back to idle.
+	_release = minf(1., _release + .24)
 	prep = move_toward(prep, 0., .12)
 	lift = move_toward(lift, 0., .1)
 	stamp = move_toward(stamp, 0., .14)
@@ -154,11 +157,17 @@ func tool(i: int, rest: Vector3) -> Vector3:
 	at += (set_back - rest) * ready + (ram - rest) * punch
 	# Arc around the retracting foot and keep both rams close on the charge.
 	at += Vector3(s * 1.71, 1.19 - .31 * lead, 1.09 - .74 * lead) * (4. * ready * punch)
-	if age > DuelFighter3D.RUSH_TICKS:
+	# Carry a stopped ram clear of the boiler while the broken pose loads.
+	if age <= DuelFighter3D.RUSH_TICKS:
+		at += Vector3(s * .53, .59, .87) * (4. * punch * (1. - punch) * _release)
+	else:
 		at += Vector3(s * .51, .44, .42) * (4. * punch * (1. - punch))
 	at = at.lerp(press, brace).lerp(_tools[i], squeeze)
 	at += Vector3(s * .98, 1.14, -.85) * load_arc
-	if age > DuelPattern3D.CLOSE:
+	if age <= DuelPattern3D.CLOSE:
+		var recoil_arc: float = _release * smoothstep(2., 10., age)
+		at += Vector3(s * .95, .75, .59) * (4. * squeeze * (1. - squeeze) * recoil_arc)
+	else:
 		# Unfold the wrists outwards before drawing them back past the knees.
 		at += Vector3(s * 1.18, .79, .77) * (4. * squeeze * (1. - squeeze))
 	at.y -= .24 * compression

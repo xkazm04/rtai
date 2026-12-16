@@ -22,7 +22,7 @@ ID 08, Dockstrike, remains a concept. The board only offers installed playable s
 | ID | Keyboard and mouse | Controller |
 | --- | --- | --- |
 | 02 | W/S speed, A/D sidestep, mouse aim, hold left click to tag or pull, right click to release a gate, Space jump, E rewind on mint, R recenter | Sticks move and aim, RT tags, LT opens a gate, B jumps, A rewinds, right-stick click recentres |
-| 04 | W or Up accelerates, S or Down brakes, A/D or arrows steer. Hold Space to drift, release to boost | Left stick, A gas, X brake, hold and release B for drift |
+| 04 | W or Up accelerates, S or Down brakes, A/D or arrows steer. Hold Space to drift, release to boost | Left stick, RT/A gas, LT/X brake, hold and release B for drift |
 | 05 | Left click to inspect. Arrows or WASD move the lens, Enter confirms. Page Up/Down cycle targets. Inspect collected evidence again or choose Hint | Left stick moves the lens, A confirms, bumpers cycle targets |
 
 ## Reproduce a run

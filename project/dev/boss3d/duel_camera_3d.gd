@@ -106,7 +106,9 @@ func _compose(d: DuelState3D) -> void:
 	if not d.ended():
 		_frame_rig(d)
 	var withdraw: float = maxf(_side, (_top - _bottom) / (_slope * 1.5))
-	withdraw = clampf(withdraw, 0., 2.2 + 1.06 * _lane)
+	# A narrow display needs more travel when Rivet runs across a locked row.
+	var narrow: float = 1. - smoothstep(1.3, 1.59, _aspect)
+	withdraw = clampf(withdraw, 0., 2.2 + 1.06 * _lane + 1.79 * narrow)
 	var roof: float = maxf(0., _top - withdraw * _slope * .69)
 	var raise: float = minf(roof, _bottom + withdraw * _slope * .81)
 	raise = clampf(raise, -.25 - .4 * _lane, 1.14)

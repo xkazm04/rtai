@@ -1,6 +1,5 @@
 extends RefCounted
 ## Carriage-relative runner simulation, one step per 60 Hz host tick.
-## Between pulses, brief rests top off the cells. Draining the bank forces a full wind-up.
 
 const Retrieval := preload("retrieval.gd")
 const Route := preload("route.gd")
@@ -167,6 +166,11 @@ func _hit() -> void:
 		if tagged < Route.NEED:
 			outcome = &"loss"
 		else:
+			# An early unlock lowers the final stack to clear the core's path.
+			var gate := course.closest_gate()
+			if gate and gate == course.gates[-1]:
+				gate.passed = true
+				gate.retract = 20
 			link.live = true
 			link.step(eye, direction, struck.position, true)
 			vent = 0

@@ -1634,7 +1634,7 @@ msgid "EXIT04__KEYS"
 msgstr "[move_up] Gas   [move_down] Brake   [move_left][move_right] Steer   [handbrake] Drift • release to boost"
 
 msgid "EXIT04__STICK"
-msgstr "[move] Steer   [use] Gas   [melee] Brake   [handbrake] Drift • release to boost"
+msgstr "[move] Steer   [fire]/[use] Gas   [guard]/[melee] Brake   [handbrake] Drift • release to boost"
 
 msgid "EXIT04__TASK"
 msgstr "Finish within 25 m of the truck or collect {n} parcels"
@@ -1646,7 +1646,7 @@ msgid "EXIT04__GOT"
 msgstr "Manifest secured   •   Reach the finish"
 
 msgid "EXIT04__LOSING"
-msgstr "Losing the truck   •   Drift to boost"
+msgstr "Losing the truck   •   Hold [{key}] for gas"
 
 msgid "EXIT04__LEAD"
 msgstr "{n} m"
@@ -1656,6 +1656,9 @@ msgstr "Release [handbrake] to boost"
 
 msgid "EXIT04__FINAL"
 msgstr "Final bend   •   Reach the chequered line"
+
+msgid "EXIT04__TAIL"
+msgstr "Catch the truck   •   Finish within 25 m"
 
 msgid "RELAY__TAG"
 msgstr "TAG CARRIERS"

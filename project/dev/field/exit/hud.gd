@@ -160,16 +160,20 @@ func _score(p: Vector2, words: String, ink: Color, bg: Color) -> void:
 func _tip() -> void:
 	var label: String = _prompt.message(chase)
 	if not label.is_empty():
-		var extent: float = _label.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		_strip(Vector2(640, 764), extent + 61., label, MILK)
+		var pt: int = 18
+		var extent: float = _label.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
+		if extent > 684.:
+			pt = floori(pt * 684. / extent)
+			extent = _label.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
+		_strip(Vector2(640, 764), extent + 61., label, pt)
 
 
-func _strip(p: Vector2, span: float, words: String, ink: Color) -> void:
+func _strip(p: Vector2, span: float, words: String, pt: int) -> void:
 	_slash(p, Vector2(span + 7., 42.), .396, INK)
 	_slash(p, Vector2(span, 36.), .396, NAVY)
-	_slash(p + Vector2(-span * .5 + 7., 0), Vector2(5., 29.), .396, ink)
+	_slash(p + Vector2(-span * .5 + 7., 0), Vector2(5., 29.), .396, MILK)
 	draw_string(
-		_label, p + Vector2(-span * .5, 6.), words, HORIZONTAL_ALIGNMENT_CENTER, span, 18, ink
+		_label, p + Vector2(-span * .5, 6.), words, HORIZONTAL_ALIGNMENT_CENTER, span, pt, MILK
 	)
 
 
