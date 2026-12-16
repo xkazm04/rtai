@@ -70,3 +70,39 @@ func test_the_partner_turns_late_while_both_already_move() -> void:
 	assert_true(pose.global_position.is_equal_approx(officer.pos * SimConst.PX_PER_M))
 	assert_gt(pose._stumble, 0.0)
 	assert_eq((pose.get_parent() as Sprite2D).frame, RigHeadCard.frame_of(PI).x)
+
+
+func test_the_nearer_hand_drops_through_then_rises_to_shield_the_face_on_a_wreck() -> void:
+	for side: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
+		leave.side = side
+		pose.wrecked = false
+		pose.settle(officer, CAR, 12, null, HEIGHT)
+		var inner: float = -side.x
+		var sill: Vector2 = pose._hand(inner)
+		pose.settle(officer, CAR, 7, leave, HEIGHT)
+		assert_eq(pose._brace_hand, inner)
+		assert_gte(pose._hand(inner).y - sill.y, 0.4 - 0.0001, "40 cm plus the pitch lift")
+		var free: Vector2 = pose._hand(-inner)
+		assert_gt((free - pose._chest).dot(side), 0.6)
+		pose.wrecked = true
+		pose.settle(officer, CAR, 7, leave, HEIGHT)
+		assert_lt(pose._hand(inner).y, pose._chest.y)
+		assert_gt(pose._hand(-inner).y, pose._chest.y)
+
+
+func test_the_replacement_restores_the_original_even_if_a_second_pose_never_arrives() -> void:
+	var source: Sprite2D = Sprite2D.new()
+	add_child_autofree(source)
+	source.self_modulate = Color(0.7, 0.8, 0.9, 0.4)
+	var view: SquadCarPose = SquadCarPose.new()
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child_autofree(view)
+	var stand_in: Sprite2D = view._replace(source)
+	assert_true(stand_in.visible)
+	assert_eq(source.self_modulate, Color(0.7, 0.8, 0.9, 0.4))
+	view._restore()
+	assert_false(stand_in.visible)
+	assert_eq(source.self_modulate, Color(0.7, 0.8, 0.9, 0.4))
+	assert_true(view._hidden.is_empty())
+	assert_same(view._replace(source), stand_in)
+	view._restore()
