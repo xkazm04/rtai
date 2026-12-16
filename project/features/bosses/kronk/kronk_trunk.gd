@@ -40,6 +40,7 @@ const HOLD_TICKS: int = 10
 
 var pins: Vector4 = Vector4.INF
 var sockets: bool
+var fixed_aim: bool
 var facing: Vector2 = Vector2.RIGHT
 var rise: float
 var lean_px: Vector2 = Vector2.ZERO

@@ -5,6 +5,7 @@ extends RefCounted
 ## foot into the current walk. The gait keeps its own phase and footfalls.
 ## Store both contacts in world print pixels so a turn need not release them.
 const FLAG: String = "--kronk-n41"
+const HITCH_SLACK_M: float = 0.25
 const PASS: int = 4
 const END: int = 20
 const RELEASE: Array[StringName] = [&"wide", &"lunge", &"stumble", &"buckle"]
@@ -19,6 +20,7 @@ var _from: int = -1
 var _left: bool
 var _at: Vector2
 var _dir: Vector2
+var _braced_at: Vector2
 var _placed: Vector4
 var _feet: Vector4
 var _row: int
@@ -30,7 +32,20 @@ var _art: KronkAnkles = KronkAnkles.new()
 func track(f: BossFight, stance: BossStance, gait: KronkGait, air: bool, ticks: int) -> void:
 	var pose: StringName = &"air" if air else KronkLegPose.of(f, stance, gait.vel.length())
 	shear = KronkDraw.px(gait.shear_m)
-	step(pose, f.body.pos, f.body.facing, gait.frame(), ticks)
+	var elapsed: int = 0 if _hold_hitch(f, pose) else ticks
+	step(pose, f.body.pos, f.body.facing, gait.frame(), elapsed)
+
+
+## A glancing hit can nudge a planted boss over the walking threshold.
+## During the locked tell, absorb that nudge at the ankles. A real step,
+## turn, hurt pose or the start of the strike releases them immediately.
+func _hold_hitch(f: BossFight, pose: StringName) -> bool:
+	if pose != &"" or age != 0 or _source != KronkLegPose.WIDE:
+		return false
+	if f.state != BossFight.State.WINDUP or _dir.dot(f.body.facing) < 0.95:
+		return false
+	var hitch: int = KronkPoses.hitch_at(f)
+	return hitch > 0 and f.t >= hitch and _braced_at.distance_to(f.body.pos) < HITCH_SLACK_M
 
 
 func step(pose: StringName, pos: Vector2, facing: Vector2, row: int, ticks: int) -> void:
@@ -45,15 +60,9 @@ func step(pose: StringName, pos: Vector2, facing: Vector2, row: int, ticks: int)
 	else:
 		age = mini(END, age + ticks)
 	# Mirroring down the middle swaps the two boots. A half-cycle swaps them back.
-	if (
-		_pose == &""
-		and pose == &""
-		and _dir.dot(facing) > 0.3
-		and col in [0, 4]
-		and _face % 5 == col
-		and _face != face
-	):
-		_reverse = 4 - _reverse
+	var walking: bool = _pose == &"" and pose == &"" and _dir.dot(facing) > 0.3
+	if walking and col in [0, 4] and _face % 5 == col and _face != face:
+		_reverse = KronkGait.STEP - _reverse
 	if _face != face:
 		_display = -1
 	_face = face
@@ -62,15 +71,27 @@ func step(pose: StringName, pos: Vector2, facing: Vector2, row: int, ticks: int)
 	_dir = facing
 	_row = (row + _reverse) % 8
 	if settling:
+		if age >= PASS and age - ticks < PASS:
+			_open_step(col)
 		_step_pads(ticks)
 		if age >= PASS:
 			var want: Vector4 = _feet - _point(KronkDraw.px(_at))
 			_display = KronkPads.match_feet(face, _row, want, _display, age)
 
 
+## In profile and the rear quarter, row 4 crosses both shins in the middle.
+## Come out of a wide plant on the open half of that same footfall. Wait
+## until the walk drawing takes over, so an early turn can change the choice.
+func _open_step(col: int) -> void:
+	if _source == KronkLegPose.WIDE and col in [2, 3] and _row == KronkGait.STEP:
+		_reverse = KronkGait.STEP - _reverse
+		_row = 0
+
+
 func _start() -> void:
 	_source = _pose
 	_from = _face
+	_braced_at = _at
 	_left = (_face % 5 in [0, 4]) != (_face >= 5)
 	_placed = KronkPads.pair(_source, _from, 0) + _point(KronkDraw.px(_at))
 	_feet = _placed
@@ -122,6 +143,7 @@ func carry() -> Vector2:
 
 
 func apply(trunk: KronkTrunk, f: BossFight) -> void:
+	trunk.fixed_aim = f.locked or (f.attack != null and f.attack.lock >= f.attack.windup)
 	trunk.rise = rise(f, trunk)
 	trunk.transfer = self if settling else null
 	if age >= END:

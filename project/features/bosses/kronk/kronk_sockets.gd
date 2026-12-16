@@ -76,21 +76,27 @@ static func pins(trunk: KronkTrunk, key: StringName, hip: Vector2, scale_px: flo
 	var dir: Vector2 = trunk.facing
 	var arm: Vector4 = SHOULDERS[row]
 	var anchor: Vector2 = Vector2(160.0 + arm.y * dir.y + arm.z * dir.x, arm.x - arm.w * dir.x)
-	var jib: Vector2 = _at(_ring(row * 5, trunk), trunk, hip, scale_px)
+	var jib: Vector2 = _at(_ring(row, trunk), trunk, hip, scale_px)
 	var claw: Vector2 = _at(anchor, trunk, hip, scale_px)
 	return Vector4(jib.x, jib.y, claw.x, claw.y)
 
 
 ## Follow the yaw through the seam where the body mirrors (x = -0.3).
 ## On a hard wind the ring tips over, so its inland edge sits lower.
-static func _ring(base: int, trunk: KronkTrunk) -> Vector2:
+static func _ring(row: int, trunk: KronkTrunk) -> Vector2:
+	var base: int = row * 5
 	var turn: float = clampf((1.0 - trunk.facing.y) * 2.0, 0.0, 4.0)
 	var low: int = mini(floori(turn), 3)
 	var centre: Vector2 = RINGS[base + low].lerp(RINGS[base + low + 1], turn - low)
 	centre.x = lerpf(320.0 - centre.x, centre.x, smoothstep(-0.8, 0.2, trunk.facing.x))
 	var print_x: float = RINGS[base + trunk.view].x
-	var delta: float = absf(centre.x - (320.0 - print_x if trunk.flip else print_x))
-	centre.y += maxf(0.0, delta - 16.0) * 0.44
+	if trunk.flip:
+		print_x = 320.0 - print_x
+	# On a locked sweep the ring tips far out over one shoulder. The
+	# turn interpolation can leave the pivot a full ring away from it.
+	if trunk.fixed_aim and KEYS[row] == &"wind":
+		centre.x = clampf(centre.x, print_x - 10.0, print_x + 10.0)
+	centre.y += maxf(0.0, absf(centre.x - print_x) - 16.0) * 0.44
 	return centre
 
 
