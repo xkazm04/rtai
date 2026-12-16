@@ -82,6 +82,14 @@ class ContactMeasureTest(unittest.TestCase):
         self.assertGreater(x, 280)
         self.assertLess(y, 250)
 
+    def test_still_lobber_uses_the_shoe_past_the_rim(self):
+        path = 'res://features/combat/foes/art/lobber.png'
+        for col, height in ((1, 241.5), (2, 242.5), (3, 236.5)):
+            with self.subTest(col=col):
+                x, y = body_and_sole(path, col, 0)[0]
+                self.assertTrue(281 <= x <= 293)
+                self.assertEqual(y, height)
+
     def test_up_right_lobber_tracks_the_toe_above_the_bowl(self):
         x, y = body_and_sole('res://features/combat/foes/art/lobber.png', 3, 2)[0]
         self.assertTrue(272 <= x < 289)

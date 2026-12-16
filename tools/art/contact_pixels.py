@@ -53,7 +53,9 @@ def walking_shoe(mask, name, pitch, col, row):
 # Col 3 row 1 hides the support behind it. Keep the visible raised toe for turn
 # comparisons, but never count that pose as grounded.
 LOBBER_WINDOWS = (
-    ((285, 351), (258, 308), (266, 312), (259, 319), (113, 207)),
+    # On a stop the hanging rim reaches x=269. Its lower edge sits in the
+    # same bottom band as the boot in each of the three middle facings.
+    ((285, 351), (272, 308), (273, 312), (274, 319), (113, 207)),
     ((284, 355), (271, 341), (277, 335), (305, 362), (149, 227)),
     ((282, 346), (279, 344), (266, 328), (272, 289), (146, 225)),
 )
