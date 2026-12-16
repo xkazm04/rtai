@@ -152,3 +152,25 @@ func test_lethal_tick_keeps_the_last_drawing_and_identity() -> void:
 	assert_eq(card.frame_coords, Vector2i(1, 2))
 	assert_true(card.flip_h)
 	assert_same(_cast._drawn[h], beat)
+
+
+func test_rest_correction_is_local_and_never_steals_the_action() -> void:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p55/robot_thug_attack.png")
+	card.hframes = 5
+	card.vframes = 4
+	card.frame_coords = Vector2i(3, 3)
+	var beat: StreetPerformancePose = StreetPerformancePose.new()
+	beat.kind = &"robot_thug"
+	beat.shot_age = -1
+	assert_eq(StreetBuild.rest_x(card, beat), 34.0)
+	card.flip_h = true
+	assert_eq(StreetBuild.rest_x(card, beat), -34.0)
+	beat.shot_age = 4
+	assert_eq(StreetBuild.rest_x(card, beat), 0.0)
+	beat.shot_age = -1
+	card.frame_coords.y = 1
+	assert_eq(StreetBuild.rest_x(card, beat), 0.0)
+	card.frame_coords.y = 3
+	beat.moving = true
+	assert_eq(StreetBuild.rest_x(card, beat), 0.0)

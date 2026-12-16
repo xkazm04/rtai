@@ -3,6 +3,35 @@ extends RefCounted
 ## Silhouette study. Keep the rig's support under its existing drawing. The
 ## resting poses that need a separate strip are selected in CastCardPose.
 
+## Rest row 3, offsets from cell centre in source pixels before the mirror.
+## Read the space between the boot edges. Favor the loaded boot where the
+## other just brushes the ground. Attack, recoil and travel keep their own marks.
+const REST_55: Dictionary[StringName, Array] = {
+	&"contractor": [0, 36, 26, 22, -20],
+	&"robot_thug": [0, 0, 4, 34, -32],
+	&"robot_gunner": [0, 10, 0, -12, 0],
+}
+const REST_70: Dictionary[StringName, Array] = {
+	&"contractor": [4, 32, 6, 0, 0],
+	&"robot_thug": [0, 42, 22, 0, 0],
+	&"robot_gunner": [0, 30, 4, 3, -12],
+}
+
+
+static func rest_x(card: Sprite2D, beat: StreetPerformancePose) -> float:
+	if beat.moving or beat.tell > 0 or card.vframes != 4 or card.frame_coords.y != 3:
+		return 0.0
+	if not REST_55.has(beat.kind) or card.frame_coords.x >= 5:
+		return 0.0
+	var art: String = card.texture.resource_path
+	if not art.ends_with("_attack.png"):
+		return 0.0
+	var marks: Dictionary[StringName, Array] = REST_55 if "/p55/" in art else REST_70
+	var x: float = marks[beat.kind][card.frame_coords.x]
+	if beat.shot_age >= 0:
+		x *= smoothstep(6.0, 12.0, beat.shot_age)
+	return -x if card.flip_h else x
+
 
 static func sole(card: Sprite2D, pin: StreetCopWalk.RigContact) -> Vector2:
 	if card.has_meta(&"contact_sole"):
