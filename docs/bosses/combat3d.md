@@ -125,6 +125,24 @@ hull also fell from 3,700 to 3,310 to keep duration near the earlier take. Survi
 time alone cannot isolate the effect of the AI. Circling still survives both 30-second
 samples without damaging either boss. Test whether that gives a useful breather.
 
+### Frame pacing reference
+
+On 2026-12-16 at `5aeeee5ae`, two consecutive benchmark passes on this machine
+covered all eight boss and style combinations. Run `node tools/dev/boss3d.mjs bench`
+with encoding and tests stopped. Godot 4.7.2 used D3D12 Forward+ on an NVIDIA RTX
+Spark N1X at 1280×800 with a 60 fps cap. The window starts at the first 3D tell
+and ends on victory. Each pass sampled 16,196 rendered intervals.
+
+| Pass | Mean fps across pairings | 95th percentile across pairings | Intervals ≥25 ms | Longest |
+| --- | --- | --- | --- | --- |
+| First | 59.968–60.006 | 18.59–20.35 ms | 2 Kiln Night Dispatch, 2 Kiln Express Blue | 40.65 ms |
+| Repeat | 60.000–60.011 | 18.40–20.26 ms | 1 Servo Night Dispatch | 25.19 ms |
+
+Over all 32,392 intervals the median is close to the cap, the 95th percentile is
+19.70 ms and the 99th is 21.04 ms. The same slow moments did not recur. Keep both
+passes when comparing an effect change. Record the opening separately and check
+other hardware before using these figures as a performance target.
+
 ## Design the next opponent
 
 Before scaffolding, write down the following in the encounter brief.
