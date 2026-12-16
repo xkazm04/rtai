@@ -49,6 +49,16 @@ export function checkStreams(streams, file) {
   return video;
 }
 
+// The quiet office ambience and harbour beds disappeared between two combat
+// shots. Fixed trims for this edit keep each sound's dynamics and leave the
+// raw recordings alone. Remeasure the peaks after a new capture or in-point.
+export function gain(film) {
+  const match = /^cuts\/02\/(\w+)\/(play|alternate|servo-express|kiln-express)\.mp4$/.exec(film);
+  if (!match) return 0;
+  if (match[2] === 'alternate') return match[1] === '03' ? -4 : 0;
+  return { '05': 12, '06': 4, '07': 6, '10': 5, servo: -3, kiln: -2 }[match[1]] ?? 0;
+}
+
 export function filters(parts) {
   const chains = [];
   const pads = [];
@@ -56,7 +66,7 @@ export function filters(parts) {
     const n = Math.round(length * 60);
     chains.push('[' + i + ':v]trim=end_frame=' + n + ',settb=expr=1/60,setpts=N[v' + i + ']');
     chains.push('[' + i + ':a]atrim=end_sample=' + n * 800 + ',asetpts=N/SR/TB,' +
-      'afade=t=in:st=0:d=0.018,afade=t=out:st=' + (length - .047) + ':d=0.04[a' + i + ']');
+      'volume=' + gain(parts[i].film) + 'dB,afade=t=in:st=0:d=0.018,afade=t=out:st=' + (length - .047) + ':d=0.04[a' + i + ']');
     pads.push('[v' + i + '][a' + i + ']');
   }
   chains.push(pads.join('') + 'concat=n=' + parts.length + ':v=1:a=1[out][mix]');
@@ -91,8 +101,8 @@ export function bossPlan() {
     id, film: '../boss3d/' + id + '-' + art + '.mp4', at: first / 60, length: (end - first) / 60,
   }));
   return [...edit('servo', [
-    ['express', 0, 237], ['edition', 237, 375], ['carbon', 375, 586], ['night', 586, 795],
-    ['express', 1020, 1280], ['edition', 1280, 1584], ['carbon', 1584, 1830], ['night', 1830, 2025],
+    ['express', 96, 237], ['edition', 237, 375], ['carbon', 375, 586], ['night', 586, 795],
+    ['express', 924, 1280], ['edition', 1280, 1584], ['carbon', 1584, 1830], ['night', 1830, 2025],
   ]), ...edit('kiln', [
     ['night', 59, 227], ['carbon', 227, 362], ['express', 362, 492], ['edition', 492, 762],
     ['night', 762, 1126], ['carbon', 1126, 1449], ['edition', 1449, 1637], ['express', 1637, 1859],

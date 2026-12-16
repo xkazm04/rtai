@@ -85,6 +85,9 @@ are relative to that sheet. The source and edit intervals start at frame
 zero and exclude the out frame. For example, 894 to 1254 yields 360 frames
 at 60 FPS. This is a cut list for an editor. The original source includes
 the game's own audio. The exported edits add short audio fades.
+The second edit also uses fixed gain changes in `studio_reel.mjs` for
+consistency between quiet ambience and close impacts. Recheck audio peaks
+when changing an in-point. The full movies keep the original mix.
 Generated captures and local control probes stay outside Git.
 
 ## Read the evidence

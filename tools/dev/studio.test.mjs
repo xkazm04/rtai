@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { jobs } from './field.mjs';
 import { nearest, embed } from './studio.mjs';
-import { plan, filters, bossPlan, alternatePlan, editList, checkStreams } from './studio_reel.mjs';
+import { plan, filters, bossPlan, alternatePlan, editList, checkStreams, gain } from './studio_reel.mjs';
 import { verifyRanges } from './studio_verify.mjs';
 import { order, shots, firstPass } from './studio_notes.mjs';
 
@@ -111,4 +111,12 @@ test('studio preflight checks audio, source limits and total frames of each inde
   assert.throws(check, /Wrong frame count/);
   sizes.source--;
   assert.throws(check, /Overruns/);
+});
+
+test('the combat montage begins with the playable turn and audio trims stay local to the edit', () => {
+  assert.equal(bossPlan()[0].at * 60, 96);
+  assert.equal(gain('cuts/02/05/play.mp4'), 12);
+  assert.equal(gain('cuts/01/05/play.mp4'), 0);
+  assert.equal(gain('cuts/02/03/alternate.mp4'), -4);
+  assert.equal(gain('../boss3d/servo-express.mp4'), 0);
 });
