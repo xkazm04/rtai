@@ -66,6 +66,7 @@ func offer(h: Fighter, event: KillEvent, host: RigHost) -> void:
 	_host = host as ArenaRigs
 	shot.body = FinaleBody.snapshot(_host, cue, _street.rest if _street != null else null)
 	if shot.body != null:
+		shot.body.prepare(cue, _view.kills.table)
 		add_child(shot.body)
 		_active.append(shot)
 

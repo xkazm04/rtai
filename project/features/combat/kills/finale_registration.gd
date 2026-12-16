@@ -17,7 +17,7 @@ class Sheet:
 
 	func lead(card: Sprite2D, fallback: Vector2) -> Vector2:
 		var file_id: String = card.texture.resource_path.get_file()
-		if not starts.has(file_id) or card.region_enabled:
+		if not starts.has(file_id):
 			return fallback
 		var grid: PackedFloat32Array = starts[file_id]
 		if grid.size() != card.hframes * card.vframes * 2:
@@ -25,6 +25,15 @@ class Sheet:
 		var at: int = 2 * card.frame
 		var point: Vector2 = Vector2(grid[at], grid[at + 1])
 		var rect: Rect2 = card.get_rect()
+		if card.region_enabled:
+			# A tighter cell can remove empty margin from one side of the atlas.
+			# First locate the crop in the original cell, then mirror what remains.
+			var size: Vector2 = card.texture.get_size() / Vector2(card.hframes, card.vframes)
+			var delta: Vector2 = Vector2(card.frame_coords) * (rect.size - size)
+			var crop: Rect2 = Rect2(card.region_rect.position + delta, rect.size)
+			if not Rect2(Vector2.ZERO, size).encloses(crop) or not crop.has_point(point):
+				return fallback
+			point -= crop.position
 		if card.flip_h:
 			point.x = rect.size.x - point.x
 		return card.transform * (rect.position + point)
@@ -105,6 +114,11 @@ func rest(face: Vector2i) -> Rect2:
 
 func orient(face: Vector2i) -> void:
 	_end = _local(_sheet.ink[_last + face.x], face.y == 1) * _scale
+
+
+func register_lead(card: Sprite2D) -> void:
+	card.position = Vector2.ZERO
+	card.position = (_standing - _sheet.lead(card, _standing)).limit_length(24.0)
 
 
 func register_pose(card: Sprite2D, fold: float) -> void:

@@ -16,9 +16,11 @@ var _fixed: bool
 var _new: bool
 var _base: Vector2
 var _reg: FinaleRegistration
+var _lead: FinaleLead
 var _end_heading: float
 var _start: Transform2D
 var _pivot: Node2D = Node2D.new()
+var _plate: FinaleLead.Plate
 
 
 static func snapshot(host: ArenaRigs, cue: FinaleCue, road: GauntletRest) -> FinaleBody:
@@ -31,6 +33,7 @@ static func snapshot(host: ArenaRigs, cue: FinaleCue, road: GauntletRest) -> Fin
 	shot.add_child(shot._pivot)
 	shot.ground = card.global_position
 	shot._live = GibCut._copy(card)
+	shot._plate = FinaleLead.Plate.capture(card, shot._live)
 	shot._pivot.add_child(shot._live)
 	shot._start = card.global_transform
 	shot._start.origin -= shot.ground
@@ -130,6 +133,10 @@ func _apron(card: Sprite2D) -> void:
 			_pivot.add_child(clone)
 
 
+func prepare(cue: FinaleCue, table: SignatureKillTable) -> void:
+	_lead = FinaleLead.select_pose(cue, _fall, table)
+
+
 func mount(holder: Node2D) -> void:
 	for node: Node in holder.get_children():
 		if node is CanvasItem:
@@ -155,9 +162,12 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 	_pivot.scale.y = 1.0 - m.dip
 	_live.visible = m.fold < 0.0
 	_fall.visible = not _live.visible
-	if age >= 2:
-		_live.material = null
 	if _live.visible:
+		var releasing: bool = _plate != null and _plate.unwind(_live, age)
+		if not releasing and age >= 2:
+			_live.material = CardKeyline.material()
+			if _lead != null:
+				_lead.show_pose(_live, age, _reg)
 		if _fixed and age > 0:
 			KillFallCells.face(_live, m.heading)
 		return

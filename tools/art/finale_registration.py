@@ -64,11 +64,34 @@ def measure(path, rows):
     return result
 
 
+def signature_poses(actor, path):
+    """Use only the grids bound to this victim and angle, with their actual row counts."""
+    rows = json.loads((ROOT / "data/tables/signature_kills.json").read_text(encoding="utf-8"))
+    cards = {"patrol_cop": "cop/head_cap", "riot_cop": "cop/head_helmet", "swat": "cop/head_swat"}
+    for row in rows["kills"]:
+        patch = row.get("variants", {}).get(actor, {})
+        # SignatureKillTable.variant_data inherits the grids for timing-only overrides.
+        cells = patch.get("cells", {})
+        if "grids" not in cells:
+            cells = {**row.get("cells", {}), **cells}
+        grids = cells.get("grids", {}).get(path.parent.name, {})
+        name = grids.get(cards.get(actor, "*"), grids.get("*"))
+        if name and not name.endswith("_fall.png"):
+            yield path.with_name(name), len(cells["at"])
+
+
 def starts(actor, path):
     """Ink centres of live poses with the largest differences in reach and weight."""
     if actor in NEW:
         yield path.with_name(f"{actor}.png"), 8
         return
+    if actor in POLICE or actor in ("contractor", "rocket_trooper"):
+        yield from signature_poses(actor, path)
+    if actor in POLICE and path.parent.name == "p55":
+        # StreetWalkerHit.GRIDS uses the same recoil sheet at both street pitches.
+        yield path.parent.parent / "p70" / f"{POLICE[actor]}_hit.png", 1
+    if actor == "contractor":
+        yield path.with_name("contractor_cast_hit.png"), 1
     name = POLICE.get(actor, actor)
     for suffix, rows in (("attack", 4), ("hit", 1), ("block_hit", 1), ("flinch_hit", 1),
                          ("planted8_armed_walk", 8), ("planted8_armed_run", 8)):
