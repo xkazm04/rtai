@@ -57,7 +57,11 @@ func _process(_delta: float) -> void:
 			var box: Rect2 = orders.cars.car_of[h.id]
 			var age: int = _settling(h, arena.tick, scatter.braced[h.id], squad.minds[h.id])
 			_pose(_replace(card), h, box, age, null)
-		elif arena.tick - escape.tick < CATCH_TICKS and not MotionPolicy.reduced():
+		elif (
+			arena.tick - escape.tick < CATCH_TICKS
+			and _free_tick(h, squad.minds[h.id]) <= escape.tick
+			and not MotionPolicy.reduced()
+		):
 			_pose(_replace(card), h, escape.post, arena.tick - escape.tick, escape)
 
 
@@ -68,16 +72,18 @@ func _exit_tree() -> void:
 ## A long hold can span several bursts. Let the hands find support again
 ## after the final round rather than restoring a fully braced pose at once.
 static func _settling(h: Fighter, tick: int, stand: int, mind: SquadMind) -> int:
-	var begin: int = maxi(stand, mind.agent.shot_tick + 5)
-	begin = maxi(begin, maxi(mind.stun_until, h.hurt_tick + 21))
-	return tick - begin
+	return tick - maxi(stand, _free_tick(h, mind))
+
+
+## An interrupted brace can start over. An interrupted catch cannot.
+## The officer was already occupied when the car left the street.
+static func _free_tick(h: Fighter, mind: SquadMind) -> int:
+	return maxi(mind.agent.shot_tick + 5, maxi(mind.stun_until, h.hurt_tick + 21))
 
 
 static func _busy(h: Fighter, arena: CombatArena, mind: SquadMind) -> bool:
 	return (
-		arena.tick - h.hurt_tick < 21
-		or arena.tick - mind.agent.shot_tick <= 4
-		or arena.tick < mind.stun_until
+		arena.tick < _free_tick(h, mind)
 		or h.burst_left > 0
 		or h.swing_left > 0
 		or mind.motion == EnemyAgent.State.PANIC
@@ -140,4 +146,5 @@ func _pose(card: Sprite2D, h: Fighter, box: Rect2, age: int, escape: SquadCarBre
 	var pose: SquadCarBrace = card.get_child(0) as SquadCarBrace
 	card.texture = StreetStrips.get_tex(P55 if ViewMode.shared().art == "p55" else P70)
 	pose.wrecked = escape != null and _wrecked(box)
+	pose.blocked = escape != null and not escape.goal.is_finite()
 	pose.settle(h, box, age, escape, _height(h))

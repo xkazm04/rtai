@@ -9,6 +9,8 @@ const CLOTH: Color = Color("#33405a")
 const SHADOW: Color = Color("#212939")
 
 var wrecked: bool = false
+var blocked: bool = false
+var _fold: float = 0.0
 var _arms: Hands = Hands.new()
 var _jerk: float = 0.0
 var _brace_hand: float = 1.0
@@ -66,12 +68,15 @@ func _pose(edge: Vector2, brace: float, height: float) -> void:
 	_height = height
 	_span = _inward.orthogonal()
 	_reach = brace
+	_fold = _stumble if blocked else 0.0
 	_jerk = _stumble if wrecked else 0.0
 	if wrecked:
 		_stumble = 0.0
 	var sink: float = (0.29 * brace + 0.24 * _stumble) * _height
+	sink += 0.24 * _fold
 	_hip = _inward * 0.13 * brace + Vector2.UP * (0.41 * _height - 0.24 * sink)
 	_chest = _inward * (0.12 * brace + 0.32 * _stumble - 0.47 * _jerk)
+	_chest -= _inward * 0.19 * _fold
 	_chest += _span * _brace_hand * (0.18 * _stumble - 0.10 * _jerk)
 	_chest += Vector2.UP * (0.62 * _height - 0.60 * sink)
 	_contact = edge + _inward * (0.05 + 0.20 * _stumble)
@@ -118,7 +123,7 @@ func _hand(side: float) -> Vector2:
 	if _brace_hand == side:
 		var guard: Vector2 = _chest - cross * 0.07 + Vector2(_inward.x * 0.34, -0.31)
 		hand += Vector2.DOWN * 0.20 * _stumble - cross * 0.13 * _stumble
-		hand = hand.lerp(guard, _jerk)
+		hand = hand.lerp(guard, minf(_jerk * 1.45, 1.0))
 	else:
 		# From the side the outside hand sweeps back below the elbow
 		# instead of travelling straight across the cap.
@@ -128,6 +133,8 @@ func _hand(side: float) -> Vector2:
 		balance.x -= _inward.x * (0.98 if wrecked else 0.86)
 		hand = hand.lerp(balance, _resist)
 		hand.y += profile * 1.16 * _resist * (1.0 - _resist)
+		var near: Vector2 = _chest + cross * 0.19 + Vector2.DOWN * 0.11
+		hand = hand.lerp(near, _fold)
 	return hand
 
 
@@ -149,7 +156,7 @@ func _arm(ci: Node2D, side: float) -> void:
 	var turn: Vector2 = along
 	if not shielding:
 		var sweep: Vector2 = cross - Vector2(_inward.x * 2.0, 0.0)
-		turn = along.lerp(sweep.normalized(), 0.57 * _resist).normalized()
+		turn = along.lerp(sweep.normalized(), 0.57 * (_resist - _fold)).normalized()
 	SquadCarInk.palm(ci, wrist, turn, side, _resist)
 
 

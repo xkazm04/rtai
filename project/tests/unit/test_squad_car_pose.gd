@@ -148,3 +148,30 @@ func test_a_profile_sweeps_the_free_hand_back_without_passing_over_the_cap() -> 
 				assert_lt(delta.dot(face), -0.6)
 				assert_gt(delta.y, -0.10)
 				assert_eq(officer.facing, face)
+
+
+func test_a_blocked_officer_pulls_the_outside_hand_alongside_the_ribs() -> void:
+	var start: Vector2 = officer.pos
+	for danger: bool in [true, false]:
+		pose.wrecked = danger
+		pose.blocked = false
+		pose.settle(officer, CAR, 7, leave, HEIGHT)
+		var wide: float = pose._hand(-pose._brace_hand).distance_to(pose._chest)
+		pose.blocked = true
+		pose.settle(officer, CAR, 7, leave, HEIGHT)
+		var held: float = pose._hand(-pose._brace_hand).distance_to(pose._chest)
+		assert_lt(held, wide * 0.45)
+	assert_eq(officer.pos, start)
+
+
+func test_the_last_round_owns_a_catch_that_started_inside_the_volley() -> void:
+	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
+	var mind: SquadMind = SquadMind.new(officer, roster.archetype(&"patrol_cop"))
+	leave.tick = 570
+	mind.agent.shot_tick = 573
+	assert_gt(SquadCarPose._free_tick(officer, mind), leave.tick)
+	mind.agent.shot_tick = 565
+	assert_eq(SquadCarPose._free_tick(officer, mind), leave.tick)
+	officer.hurt_tick = 551
+	assert_gt(SquadCarPose._free_tick(officer, mind), leave.tick)
+	assert_eq(SquadCarPose._settling(officer, 578, leave.tick, mind), 6)
