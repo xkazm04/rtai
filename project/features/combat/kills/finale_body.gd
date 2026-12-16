@@ -146,7 +146,7 @@ func mount(holder: Node2D) -> void:
 
 
 func step(m: FinaleMotion, age: int, sink: float) -> void:
-	position = _base + m.shift + landing.shift * smoothstep(0.0, 1.0, m.fold)
+	position = _base + m.shift + landing.offset(age, m.fold)
 	if contact != null:
 		contact.position.y = m.lift
 		contact.modulate.a = (1.0 - m.lift / 37.0) * (1.0 - smoothstep(0.5, 1.0, m.fold))

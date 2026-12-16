@@ -8,10 +8,12 @@ const STEPS: Array[int] = [0, 1, -1, 2, -2, 3, -3, 4]
 const CHANGE_COST: float = 11.0
 const INSET: float = 2.5
 const MAX_SLIDE: float = 42.0
+const SILL_LIMIT: float = 64.0
 
 var heading: float
 var shift: Vector2
 var blocked: bool
+var _sill: bool
 var _score: float = INF
 var _road: Rect2
 var _boxes: Array[Rect2] = []
@@ -45,14 +47,20 @@ func configure(rest: GauntletRest, at: Vector2, end: FinaleMotion, reg: FinaleRe
 func _try(cell: Rect2, angle: float, steps: int, slide: Vector2) -> void:
 	var start: Vector2 = _from + cell.position + slide
 	var body: Rect2 = Rect2(start, cell.size)
+	var sill: bool = false
 	body.position = start.clamp(_road.position, _road.end - cell.size)
 	for pass_index: int in 2:
 		for box: Rect2 in _boxes:
 			if body.intersects(box):
 				var push: Vector2 = same_side(body, box, _from)
+				if box.has_point(_from) and _pinched(box, body):
+					sill = true
+					var left: float = box.position.x - body.end.x
+					var right: float = box.end.x - body.position.x
+					push = Vector2(left if absf(left) < absf(right) else right, 0)
 				body.position += push
 				body.position = body.position.clamp(_road.position, _road.end - cell.size)
-	var move: Vector2 = (body.position - start).limit_length(MAX_SLIDE)
+	var move: Vector2 = (body.position - start).limit_length(SILL_LIMIT if sill else MAX_SLIDE)
 	body.position = start + move
 	var cost: float = move.length_squared() + pow(steps * CHANGE_COST, 2)
 	var clipped: float = _overlap(body)
@@ -63,6 +71,21 @@ func _try(cell: Rect2, angle: float, steps: int, slide: Vector2) -> void:
 		shift = move
 		heading = angle
 		blocked = clipped > 1.0
+		_sill = sill
+
+
+# A moving support can already be on the near side of a van with only a sliver of road
+# before the kerb. A straight projection has no legal ground. Slide along the sill
+# towards a bumper, spreading the motion over the full release rather than the last pose.
+func _pinched(box: Rect2, body: Rect2) -> bool:
+	if _from.y > box.get_center().y:
+		return _road.end.y - box.end.y < body.size.y
+	return box.position.y - _road.position.y < body.size.y
+
+
+func offset(age: int, fold: float) -> Vector2:
+	var weight: float = smoothstep(1.0, 21.0, float(age)) if _sill else smoothstep(0.0, 1.0, fold)
+	return shift * weight
 
 
 func _overlap(body: Rect2) -> float:

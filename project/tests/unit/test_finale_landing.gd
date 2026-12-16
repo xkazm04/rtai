@@ -120,3 +120,20 @@ func test_mount_never_restores_a_shed_plate_or_turns_the_floor() -> void:
 		assert_eq(old, 2)
 		assert_false(tracks.has(cells))
 		tracks.append(cells)
+
+
+func test_a_pose_already_over_the_van_slides_along_its_near_edge() -> void:
+	# Seed 42103, patrol 2 at tick 1680. The road in front is just 4.8 px deep.
+	var l: FinaleLanding = FinaleLanding.new()
+	l._road = Rect2(0, -192, 3008, 384)
+	l._boxes = [Rect2(1766.4, 126.4, 147.2, 60.8)]
+	l._from = Vector2(1818.198, 180.6785)
+	var pos: Vector2 = Vector2(1740.098, 172.8429) - l._from
+	l._try(Rect2(pos, Vector2(83.07854, 20.79451)), PI, 3, Vector2.ZERO)
+	assert_false(l.blocked)
+	assert_lt(l.shift.x, -56.0)
+	assert_lte(l.shift.length(), FinaleLanding.SILL_LIMIT)
+	assert_eq(l.offset(1, 0.0), Vector2.ZERO)
+	assert_eq(l.offset(21, 0.0), l.shift)
+	for age: int in range(1, 22):
+		assert_lt(l.offset(age, 1.0).distance_to(l.offset(age - 1, 0.0)), 5.0)
