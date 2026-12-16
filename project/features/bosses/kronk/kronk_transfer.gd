@@ -1,109 +1,172 @@
 class_name KronkTransfer
 extends RefCounted
-## Render-only release from a planted attack. The front pad carries the weight.
-## The rear boot folds in, then the matching walk cel takes over at that pad.
-## Positions are in the unmirrored 288 px sheet, measured on the last nine rows
-## of the bearing sole. Front and back views plant the near (left) boot.
 
+## Draw only. Unload the trailing leg, gather it, then push off the bearing
+## foot into the current walk. The gait keeps its own phase and footfalls.
+## Store both contacts in world print pixels so a turn need not release them.
 const FLAG: String = "--kronk-n41"
-const PASS: int = 5
-const END: int = 13
-const LUNGE: Array[Vector2] = [
-	Vector2(88, 272), Vector2(217, 269), Vector2(209, 258), Vector2(207, 237), Vector2(91, 263)
-]
-const WIDE: Array[Vector2] = [
-	Vector2(67, 272), Vector2(220, 254), Vector2(197, 258), Vector2(213, 243), Vector2(73, 263)
-]
-const WALK: Array[Vector2] = [
-	Vector2(107, 273), Vector2(210, 262), Vector2(194, 259), Vector2(207, 237), Vector2(107, 264)
-]
+const PASS: int = 6
+const END: int = 20
+const RELEASE: Array[StringName] = [&"wide", &"lunge", &"stumble", &"buckle"]
 
-var plant_px: Vector2
-var gather_px: Vector2
 var age: int = END
-var _pose: StringName = &""
-var _source: StringName = &""
-var _at: Vector2
+var settling: bool
+var shear: Vector2
 var _face: int = -1
-var _start: int = 0
-var _bias: int = 0
+var _pose: StringName
+var _source: StringName
+var _from: int = -1
+var _left: bool
+var _at: Vector2
+var _dir: Vector2
+var _placed: Vector4
+var _feet: Vector4
+var _row: int
+var _reverse: int
+var _display: int = -1
+var _art: KronkAnkles = KronkAnkles.new()
+
+
+func track(f: BossFight, stance: BossStance, gait: KronkGait, air: bool, ticks: int) -> void:
+	var pose: StringName = &"air" if air else KronkLegPose.of(f, stance, gait.vel.length())
+	shear = KronkDraw.px(gait.shear_m)
+	step(pose, f.body.pos, f.body.facing, gait.frame(), ticks)
 
 
 func step(pose: StringName, pos: Vector2, facing: Vector2, row: int, ticks: int) -> void:
 	var col: int = KronkBodyView.column(facing)
 	var face: int = col + (5 if facing.x < -0.3 else 0)
-	if pose != &"" or face != _face:
+	if pose != &"" or _dir.dot(facing) < 0.3:
+		_reverse = 0
+		settling = false
 		age = END
-		_bias = 0
-	elif _pose == KronkLegPose.LUNGE or _pose == KronkLegPose.WIDE:
-		_source = _pose
-		age = 0
-		_start = KronkGait.WIDE[col] if col != 4 else 0
-		_bias = _start - row
+	elif _pose in RELEASE:
+		_start()
 	else:
 		age = mini(END, age + ticks)
-	if pose != &"":
-		_at = pos
+	# Mirroring down the middle swaps the two boots. A half-cycle swaps them back.
+	if (
+		_pose == &""
+		and pose == &""
+		and _dir.dot(facing) > 0.3
+		and col in [0, 4]
+		and _face % 5 == col
+		and _face != face
+	):
+		_reverse = 4 - _reverse
+	if _face != face:
+		_display = -1
 	_face = face
 	_pose = pose
+	_at = pos
+	_dir = facing
+	_row = (row + _reverse) % 8
+	if settling:
+		_step_pads(ticks)
+		if age >= PASS:
+			var want: Vector4 = _feet - _point(KronkDraw.px(_at))
+			_display = KronkPads.match_feet(face, _row, want, _display, age)
 
 
-## Preserve the gait's distance clock and footfall events. Only the displayed
-## row is rephased. A turn, hop, new tell or hit always wins immediately.
+func _start() -> void:
+	_source = _pose
+	_from = _face
+	_left = (_face % 5 in [0, 4]) != (_face >= 5)
+	_placed = KronkPads.pair(_source, _from, 0) + _point(KronkDraw.px(_at))
+	_feet = _placed
+	_display = -1
+	settling = true
+	age = 0
+
+
+func _step_pads(ticks: int) -> void:
+	var natural: Vector4 = KronkPads.pair(&"", _face, _row) + _point(KronkDraw.px(_at) + shear)
+	var a: Vector2 = _move_pad(Vector2(_placed.x, _placed.y), Vector2(natural.x, natural.y), _left)
+	var b: Vector2 = _move_pad(
+		Vector2(_placed.z, _placed.w), Vector2(natural.z, natural.w), not _left
+	)
+	a = Vector2(_feet.x, _feet.y).move_toward(a, 23.0 * ticks)
+	b = Vector2(_feet.z, _feet.w).move_toward(b, 23.0 * ticks)
+	_feet = Vector4(a.x, a.y, b.x, b.y)
+	settling = age < END or _feet != natural
+
+
+func _move_pad(at: Vector2, goal: Vector2, bearing: bool) -> Vector2:
+	var first: float = 6.0 if bearing else 0.0
+	var last: float = 16.0 if bearing else 9.0
+	var k: float = smoothstep(first, last, float(age))
+	var lift: float = 16.0 if bearing else 34.0
+	return at.lerp(goal, k) + Vector2.UP * sin(k * PI) * lift
+
+
+static func _point(v: Vector2) -> Vector4:
+	return Vector4(v.x, v.y, v.x, v.y)
+
+
 func frame(row: int) -> int:
-	if age <= PASS:
-		return _start
-	return posmod(row + _bias, KronkGait.FRAMES)
+	return _display if age >= PASS and age < END else (row + _reverse) % 8
 
 
-func anchor(pos: Vector2, scale_px: float) -> Vector2:
-	var col: int = _face % 5
-	var planted: Vector2 = LUNGE[col] if _source == KronkLegPose.LUNGE else WIDE[col]
-	var diff: Vector2 = planted - WALK[col]
-	if _face >= 5:
-		diff.x = -diff.x
-	return (diff * scale_px + KronkDraw.px(_at - pos)).limit_length(48.0)
+func carry() -> Vector2:
+	if age >= END:
+		return Vector2.ZERO
+	var t: float = float(age)
+	var push: float = smoothstep(0.0, 4.0, t) * (1.0 - smoothstep(5.0, 10.0, t))
+	var settle: float = smoothstep(5.0, 10.0, t) * (1.0 - smoothstep(10.0, 17.0, t))
+	var dip: float = smoothstep(9.0, 11.0, t) * (1.0 - smoothstep(11.0, 19.0, t))
+	var lean: float = -1.0 if _left else 1.0
+	return Vector2(lean * (21.0 * push - 12.0 * settle), 21.0 * push - 12.0 * settle + 14.0 * dip)
 
 
-func apply(trunk: KronkTrunk, pos: Vector2, scale_px: float) -> void:
-	trunk.transfer = self
+func apply(trunk: KronkTrunk, f: BossFight) -> void:
+	trunk.rise = rise(f, trunk)
+	trunk.transfer = self if settling else null
 	if age >= END:
 		return
-	var weight: float = sin(PI * float(age) / END)
-	trunk.dip_px += 13.0 * weight
-	trunk.lean_px.x += (-1.0 if trunk.flip else 1.0) * 9.0 * weight
-	if age >= PASS:
-		var blend: float = smoothstep(float(PASS), float(END), float(age))
-		trunk.feet_px = anchor(pos, scale_px).lerp(trunk.feet_px, blend)
-		return
-	trunk.leg_pose = KronkLegPose.sheet(_source)
-	plant_px = KronkDraw.px(_at - pos).limit_length(32.0)
-	var near_left: bool = trunk.view == 0 or trunk.view == 4
-	var left: bool = near_left != trunk.flip
-	var k: float = smoothstep(0.0, float(PASS), float(age))
-	gather_px = Vector2(-1.0 if left else 1.0, -0.53) * k * 36.0
+	var burden: Vector2 = carry()
+	trunk.dip_px += burden.y
+	trunk.lean_px.x += burden.x
+	if age < PASS:
+		trunk.leg_pose = KronkLegPose.sheet(_source)
+		if trunk.leg_pose == null:
+			trunk.transfer = null
 
 
-## Two joined panels. The seam runs through the gap between the boots.
-## Hold the upper edge under the hip, bringing only the free ankle forward.
-func draw_pass(trunk: KronkTrunk, ci: CanvasItem, src: Rect2, dst: Rect2) -> void:
-	var tex: Texture2D = trunk.leg_pose
-	var near: float = (src.end.x if trunk.flip else src.position.x) / tex.get_width()
-	var far: float = (src.position.x if trunk.flip else src.end.x) / tex.get_width()
-	var middle: float = (near + far) * 0.5
-	var top: Vector2 = dst.position + Vector2.DOWN * trunk.dip_px
-	var bot: Vector2 = Vector2(dst.position.x, dst.end.y) + plant_px
-	var half: Vector2 = Vector2.RIGHT * dst.size.x * 0.5
-	var c: Color = trunk.shade
-	var l: Vector2 = gather_px if gather_px.x > 0.0 else Vector2.ZERO
-	var r: Vector2 = gather_px if gather_px.x < 0.0 else Vector2.ZERO
-	var uv: PackedVector2Array = [
-		Vector2(near, 0), Vector2(middle, 0), Vector2(middle, 1), Vector2(near, 1)
-	]
-	ci.draw_polygon([top, top + half, bot + half, bot + l], [c, c, c, c], uv, tex)
-	uv = [Vector2(middle, 0), Vector2(far, 0), Vector2(far, 1), Vector2(middle, 1)]
-	ci.draw_polygon(
-		[top + half, top + half * 2, bot + half * 2 + r, bot + half], [c, c, c, c], uv, tex
+func draw_pass(trunk: KronkTrunk, ci: CanvasItem, dst: Rect2) -> void:
+	var face: int = _from if age < PASS else _face
+	var ink: StringName = _source if age < PASS else &""
+	var nominal: Vector4 = KronkPads.pair(ink, face, maxi(_display, 0))
+	var desired: Vector4 = _feet - _point(KronkDraw.px(_at))
+	var adjustment: Vector4 = KronkAnkles.solve(nominal, desired)
+	var tex: Texture2D = trunk.leg_pose if age < PASS else trunk.legs
+	var tile: Rect2 = Rect2((face % 5) * 288, 0 if age < PASS else _display * 288, 288, 288)
+	if face >= 5:
+		tile.position.x += tile.size.x
+		tile.size.x = -tile.size.x
+	_art.nominal = nominal
+	_art.adjustment = adjustment
+	_art.dip = trunk.dip_px
+	_art.tint = trunk.shade
+	_art.show_legs(ci, tex, tile, dst)
+	var hip: Vector2 = Vector2(
+		dst.get_center().x, dst.position.y + dst.size.y * KronkTrunk.HIP_K + trunk.dip_px
 	)
-	var hip: Vector2 = top + half + Vector2.DOWN * dst.size.y * KronkTrunk.HIP_K
 	trunk.torso_on(ci, hip, dst.size.x / KronkTrunk.SHEET_CELL)
+
+
+## Keep the ring at the same height where a short brace becomes a tall walk.
+func rise(f: BossFight, trunk: KronkTrunk) -> float:
+	if age >= END or f.state != BossFight.State.RECOVER or f.attack == null:
+		return 0.0
+	if not BossPoseFlag.on() or trunk.broken or trunk.pose in KronkTrunk.HURT_POSES:
+		return 0.0
+	var pose: StringName = KronkTrunk.BLOW_POSE.get(KronkTrunk._row(f), &"")
+	if pose not in [&"brace", &"reach"] or not trunk.poses.has(pose):
+		return 0.0
+	var t: float = float(f.t - KronkTrunk.HOLD_TICKS)
+	var power: float = 1.0 if pose == &"brace" else 0.36
+	if t <= 0.0 and trunk.pose == pose:
+		return 0.37 * power * smoothstep(-5.0, 0.0, t)
+	if t > 0.0 and trunk.pose == &"":
+		return -0.24 * power * (1.0 - smoothstep(1.0, 7.0, t))
+	return 0.0

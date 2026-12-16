@@ -27,6 +27,7 @@ const PULL_RUN: float = 0.025
 ## With the floor zones off the pull's rings run in round the magnet only, out to this (m).
 const FIELD_M: float = 3.2
 
+var pins: Vector4 = Vector4.INF
 var _boom: KronkBoom = KronkBoom.new()
 ## BossTellView.zones_shown() (n38): the blow's shape painted on the floor only when zones show.
 var _zones: bool = BossTellView.zones_shown()
@@ -43,6 +44,8 @@ func arms(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	_boom.ink = Ink.INK
 	_boom.p = p
 	var root: Vector2 = Ink.px(f.body.pos) + Vector2(0.0, -SHOULDER_H_M * p) + s.lean_px
+	if pins.is_finite():
+		root = Vector2(pins.x, pins.y)
 	var ground: Vector2 = Ink.px(Vector2(s.at.x, s.at.y))
 	var disc: Vector2 = ground + Vector2(0.0, -s.at.z * p)
 	var high: float = clampf(s.at.z / KronkPoses.REST_H_M, 0.0, 1.0)
@@ -60,6 +63,8 @@ func arms(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	var claw: Vector2 = Ink.px(KronkPoses.claw_at(f)) + Vector2(0.0, -1.2 * p)
 	var side: Vector2 = f.body.facing.orthogonal() * ARM_SIDE_M
 	var shoulder: Vector2 = Ink.px(f.body.pos + side) + Vector2(0.0, -ARM_H_M * p) + s.lean_px * 0.6
+	if pins.is_finite():
+		shoulder = Vector2(pins.z, pins.w)
 	_boom.claw(ci, shoulder, claw, KronkPoses.claw_open(f))
 
 

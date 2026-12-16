@@ -1,42 +1,24 @@
 class_name KronkTrunk
 extends RefCounted
-## Draws one cell of Kronk's sheet as two joined quads, so the body can carry weight without a
-## new sprite: the trunk (cell top to the hip row) leans by `lean_px` at its top, and the legs
-## (hip row to the cell's bottom) are sheared so the feet land `feet_px` from where the cell
-## would put them (KronkGait.shear_m: the stance foot stays on its spot while the trunk travels).
-## `dip_px` drops the trunk onto the legs for a footfall. Render only; all in the caller's px.
+## Render only. The torso leans and dips about the hip. The walk shear
+## holds the stance foot at the sole line (255 of the 288 px sheet).
 
-## The hip row, as a share of the cell's height (row 160 of 288 on the war machine's sheet).
 const HIP_K: float = 0.556
-## The soles sit at this share of the cell's height (row 255): the shear is exact there.
 const SOLE_K: float = 0.885
-## A torso cell's side (px), where the sheet cell's centre line and hip row sit in it, and the
-## sheet cell's side: the torso is drawn at the sheet's own scale.
 const TORSO_CELL: float = 320.0
 const TORSO_HIP: Vector2 = Vector2(160.0, 250.0)
 const SHEET_CELL: float = 288.0
-## His own trunk, five views in a row, and his own legs (n38: the war machine's sheet layout, 5
-## columns x 8 walk frames, nothing above the hip row); each optional.
+## Optional art in five columns, front to back.
 const TORSO: String = "res://features/bosses/kronk/art/kronk_trunk.png"
 const LEGS: String = "res://features/bosses/kronk/art/kronk_legs.png"
-## n39 (--boss-poses; generated: gtai-art/n39-bossart-kronk): the same five views BROKEN: the
-## trunk listing, its lamps out, a shoulder plate hanging, steam off the turret ring. Drawn in
-## place of his own trunk while his stance is broken or a parry has him reeling.
+## --boss-poses. The broken trunk lists and vents steam at the turret ring.
 const BROKEN: String = "res://features/bosses/kronk/art/kronk_trunk_broken.png"
-## n39 round 2 (generated, the same cells): the trunk has a POSE per blow family, so his body
-## says which blow it is before the boom does (the jab against the magnet's pull measured 0.08
-## on one facing). REACH: pitched forward behind a leading shoulder. REAR: stretched up tall,
-## both shoulder plates raised like peaks. WIND: wound round and leaning, the cloth streaming.
-## BRACE: squat and wide, hunched, hauling back.
+## REACH leads with a shoulder, REAR lifts both, WIND twists, BRACE crouches.
 const POSE_DIR: String = "res://features/bosses/kronk/art/kronk_trunk_%s.png"
 const POSES: Array[StringName] = [&"reach", &"rear", &"wind", &"brace", &"recoil", &"struck"]
-## What Rivet's defence does to him has rows too (as on the other four): RECOIL, thrown back
-## off a perfect parry with both shoulder plates flown up; STRUCK, caved in and folded by the
-## counter-strike. They win over the broken trunk (a plain parry, a broken stance).
+## Recoil from a perfect parry and collapse under a counter win over BROKEN.
 const HURT_POSES: Array[StringName] = [&"recoil", &"struck"]
-## The pose a blow's tell shows, and the pose its strike shows (held HOLD_TICKS into the
-## recovery). The jab coils low and lunges; the pull throws the magnet out and hauls; the slams
-## and the stomp rear up and drop; the sweep and the backhand wind; the hurl only lunges.
+## The active pose is held HOLD_TICKS into recovery.
 const TELL_POSE: Dictionary[StringName, StringName] = {
 	&"claw_jab": &"brace",
 	&"magnet_pull": &"reach",
@@ -56,6 +38,10 @@ const BLOW_POSE: Dictionary[StringName, StringName] = {
 }
 const HOLD_TICKS: int = 10
 
+var pins: Vector4 = Vector4.INF
+var sockets: bool
+var facing: Vector2 = Vector2.RIGHT
+var rise: float
 var lean_px: Vector2 = Vector2.ZERO
 var feet_px: Vector2 = Vector2.ZERO
 var dip_px: float = 0.0
@@ -76,8 +62,8 @@ var pose: StringName = &""
 ## His own legs (with his own trunk only): drawn in place of the sheet's, in their own colours.
 var legs: Texture2D = null
 ## n40: a pose strip of his own legs (KronkLegPose.draw, whole and unsheared); null = the walk.
-var transfer: KronkTransfer
 var leg_pose: Texture2D = null
+var transfer: KronkTransfer
 
 
 ## Loads his own trunk and legs where they exist.
@@ -130,7 +116,7 @@ static func is_broken(f: BossFight, stance: BossStance) -> bool:
 
 ## `src` is the cell in the sheet (px), `dst` where it goes.
 func draw(ci: CanvasItem, sheet_in: Texture2D, src: Rect2, dst: Rect2) -> void:
-	if leg_pose != null and KronkLegPose.draw(self, ci, src, dst):
+	if (leg_pose != null or transfer != null) and KronkLegPose.draw(self, ci, src, dst):
 		return
 	var sheet: Texture2D = legs if legs != null else sheet_in
 	var tex: Vector2 = sheet.get_size()
@@ -176,9 +162,15 @@ func torso_on(ci: CanvasItem, hip: Vector2, k: float) -> void:
 	var cols: PackedColorArray = PackedColorArray([shade, shade, shade, shade])
 	var tl: Vector2 = hip - TORSO_HIP * k
 	var side: float = TORSO_CELL * k
+	var key: StringName = pose if poses.has(pose) else &""
 	var art: Texture2D = poses.get(pose, torso)
 	if broken and torso_broken != null and not (pose in HURT_POSES and poses.has(pose)):
 		art = torso_broken
+		key = &"broken"
+	if sockets:
+		pins = KronkSockets.pins(self, key, hip, k)
+	tl.y -= KronkSockets.HINGE * rise * k
+	var height: float = side * (1.0 + rise)
 	var n: float = art.get_size().x / TORSO_CELL
 	var u0: float = (float(view) + (1.0 if flip else 0.0)) / n
 	var u1: float = (float(view) + (0.0 if flip else 1.0)) / n
@@ -187,8 +179,8 @@ func torso_on(ci: CanvasItem, hip: Vector2, k: float) -> void:
 			[
 				tl + lean_px,
 				tl + Vector2(side, 0.0) + lean_px,
-				tl + Vector2(side, side),
-				tl + Vector2(0.0, side)
+				tl + Vector2(side, height),
+				tl + Vector2(0.0, height)
 			]
 		),
 		cols,
