@@ -3,6 +3,7 @@ extends RefCounted
 ## A distance-clocked footfall. Solve a world-space support once at touchdown, then
 ## roll the drawing about its registered shoe while the shoulders follow the motor.
 const PPM: float = SimConst.PX_PER_M
+const HEEL_PX: float = 1.7
 
 var book: FoeSupportProfile
 var row: int
@@ -36,9 +37,10 @@ func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Trans
 	if fresh:
 		travel = Vector2.ZERO
 		_shoulders = Vector2.INF
-	var shift: Vector2 = hint if fresh else delta
-	var speed: float = shift.length()
-	var direction: Vector2 = shift.normalized()
+		# Pool handovers and teleports can arrive with an arbitrarily large speed hint.
+		delta = hint if hint.length() <= PPM else Vector2.ZERO
+	var speed: float = delta.length()
+	var direction: Vector2 = delta.normalized()
 	var reverse: bool = travel.dot(direction) < 0.0
 	_weight(speed, fresh, reverse)
 	if fresh or turn or reverse or travel.is_zero_approx():
@@ -78,7 +80,7 @@ func _pose() -> Transform2D:
 	var rest: Vector2 = upper * scale_px
 	var target: Vector2 = rest + _stance.shoulders(ink)
 	if _shoulders.is_finite():
-		target = _shoulders.move_toward(target, 2.0)
+		target = _shoulders.move_toward(target, 1.25 if book.first == 1 else 2.0)
 	var move: Vector2 = target - rest
 	if not book.grounded(face.x, row):
 		shoe = neutral + move.limit_length(9.0)
@@ -86,8 +88,14 @@ func _pose() -> Transform2D:
 		return Transform2D(axis_x, axis_y, last + shoe - neutral)
 	shoe = neutral + (_lock - neutral).limit_length(0.5 * PPM)
 	var settle: Vector2 = Vector2.DOWN * (0.06 * PPM * _load)
-	var lean: Vector2 = (neutral - shoe + settle + move) / (ink.w - ink.y)
 	var limit: Vector2 = FoeLanding.LIMIT * scale_px
+	var goal: Vector2 = neutral + settle + move
+	var reach: Vector2 = limit * absf(ink.w - ink.y)
+	var residual: Vector2 = goal - shoe
+	# Past mid-stance, release just the excess tension to avoid jerking the shoulders.
+	var heel: float = smoothstep(0.60, 0.95, _stance.distance / (_stance.step * book.half))
+	shoe += (residual - residual.clamp(-reach, reach)).limit_length(HEEL_PX) * heel
+	var lean: Vector2 = (goal - shoe) / (ink.w - ink.y)
 	axis_y += lean.clamp(-limit, limit)
 	var xf := Transform2D(axis_x, axis_y, shoe - axis_x * sole.x - axis_y * sole.y)
 	_shoulders = xf * upper - last - settle

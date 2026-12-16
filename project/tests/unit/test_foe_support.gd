@@ -113,6 +113,43 @@ func test_teleports_and_repeated_renders_have_no_old_contact() -> void:
 	assert_lt(shifted.origin.distance_to(at), 12.0, "first backward step after a release")
 
 
+func test_pool_handover_is_neither_a_sprint_nor_a_step() -> void:
+	var warp: float = SimConst.PX_PER_M * 2.0 * SimClock.TICK_RATE
+	assert_eq(StreetCopWalk.gait(warp, true), 0.0)
+	assert_eq(StreetCopWalk.gait(warp, false), warp / SimConst.PX_PER_M)
+	assert_eq(StreetCopWalk.gait(5.5 * SimConst.PX_PER_M, true), 5.5)
+	var at := Vector2(220, 540)
+	var rig: FoeSupport = _cast(StreetCopWalk.EIGHT)
+	var rest: FoeSupport = _cast(StreetCopWalk.EIGHT)
+	var step: Transform2D = rig.draw(Vector2.ZERO, PROFILE, SCALE, Vector2.RIGHT)
+	step = rig.draw(at, PROFILE, SCALE, Vector2.RIGHT * 2.0 * SimConst.PX_PER_M)
+	assert_eq(step, rest.draw(at, PROFILE, SCALE, Vector2.ZERO))
+	assert_eq(rig.travel, Vector2.ZERO)
+	assert_eq(rig.row, 0)
+
+
+func test_perpendicular_strafing_exchanges_feet_without_a_jerk_at_the_shoulders() -> void:
+	var support: FoeSupport = _cast(CastThugAnchors.EIGHT, "p70")
+	var facing := Vector2i(3, 1)
+	var at := Vector2(200, 320)
+	var drift := Vector2(0.6, -0.6)
+	var previous: Vector2
+	var worst: float = 0.0
+	var changes: int = 0
+	for sample: int in 120:
+		at += drift
+		var leg: int = support.row >> 2
+		var xf: Transform2D = support.draw(at, facing, SCALE, drift)
+		var ink: Vector4 = support.book.ink(facing, support.row)
+		var shoulders: Vector2 = xf * Vector2(ink.z, ink.w) - at
+		if sample:
+			worst = maxf(worst, previous.distance_to(shoulders))
+			changes += int(leg != (support.row >> 2))
+		previous = shoulders
+	assert_gte(changes, 3)
+	assert_lt(worst, 8.0)
+
+
 func test_the_carrier_loads_before_reversing_except_with_reduced_motion() -> void:
 	LaunchArgs.parse(["--reduced-motion"])
 	var quiet: float = _brake()

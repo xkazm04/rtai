@@ -182,13 +182,18 @@ static func strip_for(speed_mps: float) -> String:
 	return RUN if PLANTED == EIGHT and speed_mps > RUN_MPS else PLANTED
 
 
+## A move of over one metre between ticks is a reposition or rig handover.
+static func gait(speed: float, active: bool) -> float:
+	var mps: float = speed / SimConst.PX_PER_M
+	return 0.0 if active and mps > SimClock.TICK_RATE else mps
+
+
 static func patrol_path(rig: CutRig, path: String) -> String:
-	var foe: String = CastCardKinds.eight_for(path.get_file(), rig.speed_now / SimConst.PX_PER_M)
+	var mps: float = gait(rig.speed_now, rig.contact_step)
+	var foe: String = CastCardKinds.eight_for(path.get_file(), mps)
 	if not foe.is_empty():
 		return path.get_base_dir().path_join(foe)
 	if path.get_file() not in [ORIGINAL, PLANTED, RUN]:
 		return path
 	var other: bool = rig.has_meta(OTHER_ID) and rig.get_meta(OTHER_ID) == rig.actor_id
-	return path.get_base_dir().path_join(
-		ORIGINAL if other else strip_for(rig.speed_now / SimConst.PX_PER_M)
-	)
+	return path.get_base_dir().path_join(ORIGINAL if other else strip_for(mps))

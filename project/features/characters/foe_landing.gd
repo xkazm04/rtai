@@ -7,6 +7,7 @@ const REACH: Vector2 = Vector2(0.23, 0.135)
 const ORIGIN: float = 0.43 * SimConst.PX_PER_M
 const LIMIT: Vector2 = Vector2(0.25, 0.16)
 const REPLANT: float = 0.26 * SimConst.PX_PER_M
+const SHORT_STEP: float = 0.76
 
 var book: FoeSupportProfile
 var face: Vector2i
@@ -32,11 +33,20 @@ func turn(facing: Vector2i, scale_px: Vector2, bearing: Vector2, previous: Vecto
 	along = bearing
 	step = book.length_px(along)
 	var angle: float = face.x * PI * (-0.25 if not face.y else 0.25)
-	backward = along.dot(Vector2.DOWN.rotated(angle)) < -0.15
+	var fore: float = along.dot(Vector2.DOWN.rotated(angle))
+	backward = fore < -0.15
 	if along.is_zero_approx():
 		_stand(previous)
 		return
 	_fit(previous)
+	# Sideways travel can use either order. Keep the closer loaded leg on a tie.
+	if book.half > 1 and absf(fore) < 0.55:
+		var was_backward: bool = backward
+		backward = not backward
+		var preferred: float = _best
+		_choose(previous)
+		if _best >= preferred:
+			backward = was_backward
 	if book.first == 1 and previous.is_finite() and previous.distance_to(sole) > 11.0:
 		var planted: Vector2 = foot(0).move_toward(previous, 7.0)
 		if previous.distance_to(planted) + 2.0 < previous.distance_to(sole):
@@ -75,6 +85,10 @@ func _stand(previous: Vector2) -> void:
 
 func _fit(previous: Vector2) -> void:
 	_best = INF
+	_choose(previous)
+
+
+func _choose(previous: Vector2) -> void:
 	for leg: int in 2:
 		var base: int = book.first + book.half * leg
 		for i: int in book.half:
@@ -103,6 +117,8 @@ func _offer(base: int, phase: int, previous: Vector2) -> void:
 		var reach: Vector2 = REACH * absf(ink.w - ink.y) * texel.y
 		var error: Vector2 = (foot(cell) + shoulders(ink) - target).abs() - reach
 		cost += error.max(Vector2.ZERO).length()
+		var breach: Vector2 = (_low - target).max(target - _high).max(Vector2.ZERO)
+		cost += maxf(0.0, breach.length() - 3.5) * 1.4
 		if book.first == 0:
 			cost += maxf(0.0, foot(cell).distance_to(target) - ORIGIN) * 2.5
 	if cost < _best:
@@ -117,17 +133,31 @@ func carry(direction: Vector2, speed: float) -> bool:
 	var span: float = step * book.half
 	if distance < span:
 		return false
+	along = direction
 	if start < book.first:
 		step = book.length_px(direction)
 		_fit(sole - direction * distance)
 		return true
 	var steps: int = floori(distance / span)
-	distance = fmod(distance, span)
+	# A corner or wall slide can change direction under a planted boot.
+	# Preserve the fractional overshoot when changing stride at the exchange.
+	step = book.length_px(direction)
+	distance = fmod(distance, span) * step * book.half / span
 	if steps % 2:
 		start = book.first + book.half if start == book.first else book.first
-	along = direction
 	_bounds(start, distance)
+	# If the drawings have no shared reach, shorten this step and fit once more.
+	if book.half > 2 and (_low - _high).max(Vector2.ZERO).length() > 5.0:
+		step *= SHORT_STEP
+		distance *= SHORT_STEP
+		_bounds(start, distance)
 	sole = (_low + _high) * 0.5 if _low.is_finite() else Vector2.ZERO
+	if book.half > 1:
+		var cell: int = row()
+		var ink: Vector4 = book.ink(face, cell)
+		var reach: Vector2 = REACH * absf(ink.w - ink.y) * texel.y
+		var goal: Vector2 = foot(cell) + shoulders(ink)
+		sole = sole.clamp(goal - reach, goal + reach)
 	return true
 
 

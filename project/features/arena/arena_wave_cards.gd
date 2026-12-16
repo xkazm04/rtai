@@ -27,10 +27,10 @@ class Card:
 		var view: ViewMode = ViewMode.shared()
 		var next_art: String = view.art if view.cards and StreetCopWalk.WALKS.has(view.art) else ""
 		var gait: String = ""
-		if patrol != null:
-			gait = StreetCopWalk.strip_for(feed.vel[i].length() / SimConst.PX_PER_M)
-		var aim: bool = feed.has_flag(i, RigFeed.Flag.AIM_TELL)
 		var active: bool = feed.has_flag(i, RigFeed.Flag.CONTACT)
+		if patrol != null:
+			gait = StreetCopWalk.strip_for(StreetCopWalk.gait(feed.vel[i].length(), active))
+		var aim: bool = feed.has_flag(i, RigFeed.Flag.AIM_TELL)
 		var swap: bool = active != (_step != null) or gait != patrol_strip
 		if aim != aim_tell or next_art != art or look != feed.look_of(i) or swap:
 			_step = StreetCopWalk.Contact.new() if active else null
