@@ -90,3 +90,33 @@ func test_numbers_at_the_top_choose_the_open_side_and_an_unseen_hit_stays_offscr
 		assert_gte(absf(edge.x - at.x), 60.0)
 	var outside: Vector2 = Vector2(1290, 200)
 	assert_eq(FinaleMarks.clear_point(outside, -1.0, 28.0, screen, avoid), outside)
+
+
+func test_mount_never_restores_a_shed_plate_or_turns_the_floor() -> void:
+	var tracks: Array[Array] = []
+	for id: StringName in [
+		&"pistol",
+		&"gatling",
+		&"rocket_launcher",
+		&"claw",
+		&"katana",
+		&"electro_baton",
+		&"burn",
+		&"plasma_rifle"
+	]:
+		var e: KillEvent = KillEvent.make(4, Vector2.ZERO, Vector2.LEFT, id)
+		e.archetype = &"sentry_turret"
+		var cue: FinaleCue = FinaleCue.capture(e, Vector2.RIGHT * 7.0, 100)
+		var cells: Array[Vector2i] = []
+		var old: int = -1
+		for age: int in FinaleMotion.SPAN + 1:
+			var m: FinaleMotion = FinaleMotion.sample(cue, age)
+			var row: int = -1 if m.fold < 0.0 else roundi(m.fold * 2)
+			assert_gte(row, old)
+			old = row
+			assert_eq(m.shift, Vector2.ZERO)
+			assert_eq(m.turn, 0.0)
+			cells.append(Vector2i(roundi(m.heading * 4.0 / PI), row))
+		assert_eq(old, 2)
+		assert_false(tracks.has(cells))
+		tracks.append(cells)

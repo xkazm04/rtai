@@ -14,6 +14,7 @@ var marks: FinaleMarks
 var _live: Sprite2D
 var _fall: Sprite2D
 var _fixed: bool
+var _cold: Texture2D
 var _new: bool
 var _broken: bool
 var _base: Vector2
@@ -81,6 +82,8 @@ func _sheet(cue: FinaleCue) -> bool:
 			return false
 		texture = StreetStrips.get_tex(set_of.fall)
 		k = set_of.scale_of(cue.victim)
+		if _fixed:
+			_cold = StreetStrips.get_tex(set_of.hit)
 	if texture == null:
 		return false
 	_fall = Sprite2D.new()
@@ -160,11 +163,17 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 		var releasing: bool = _plate != null and _plate.unwind(_live, age)
 		if not releasing and age >= 2:
 			_live.material = CardKeyline.material()
+			if _fixed:
+				FinaleMount.cool(_live, _cold)
 			if _lead != null:
 				_lead.show_pose(_live, age, _reg)
 		if _fixed and age > 0:
 			KillFallCells.face(_live, m.heading)
 		return
+	_settle(m)
+
+
+func _settle(m: FinaleMotion) -> void:
 	KillFallCells.face(_fall, m.heading if _fixed else _end_heading)
 	var row: int = roundi(m.fold * (_fall.vframes - 1))
 	if _new:

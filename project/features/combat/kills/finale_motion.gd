@@ -30,7 +30,7 @@ static func sample(cue: FinaleCue, age: int) -> FinaleMotion:
 	m._speed = cue.velocity.limit_length(4.0)
 	m.heading = cue.facing.angle()
 	if cue.fixed:
-		m._mount(cue.family)
+		FinaleMount.sample(m, cue)
 		return m
 	match cue.family:
 		&"impact":
@@ -158,24 +158,6 @@ func _power_down(weapon: StringName) -> void:
 	shift.y -= lift
 	turn = sin(_t * cycles) * _arc(0, 7, hang) * (0.17 if _metal else 0.08)
 	_fall(hang, hang + 13)
-
-
-func _mount(family: StringName) -> void:
-	var span: Vector2 = {
-		&"impact": Vector2(4, 14),
-		&"heavy": Vector2(2, 10),
-		&"claw": Vector2(7, 22),
-		&"blade": Vector2(13, 23),
-		&"electric": Vector2(17, 29),
-		&"fire": Vector2(20, 46),
-		&"energy": Vector2(25, 36)
-	}[family]
-	if family == &"claw":
-		heading += _sign * 1.4 * _ramp(1, 12)
-	if family == &"heavy" and _t >= 11 and _t < 16:
-		fold = 0.48
-		return
-	_fall(span.x, span.y)
 
 
 func _fall(begin: float, end: float) -> void:
