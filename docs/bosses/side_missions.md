@@ -53,8 +53,9 @@ node tools/dev/field.mjs page
 ```
 
 Open `build/field/index.html` in a browser. Use the arrow keys to step between
-captures, select Compare for the initial concept beside a Godot frame, or choose
-Playthrough. The filmstrip jumps to a selected moment in the movie. **Try this**
+captures or select Compare for the concept beside a rendered frame. In that
+view, choose **Slide to compare** and drag the divider to study either image
+at full size. Choose Side by side to return. For video, choose Playthrough. The filmstrip jumps to a selected moment in the movie. **Try this**
 shows additional screenshots from control tests. Use the arrows to follow an
 alternate choice or learn a timed input. Return to Game for the original frame.
 Those examples are optional. The gallery reads complete PNG sets from

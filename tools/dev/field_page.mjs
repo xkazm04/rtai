@@ -29,7 +29,7 @@ const focus = {
   '09': 'Can an unlucky draw be turned into a combo?',
   '10': "Fly three districts of eight rings and clear the final gate before time runs out. Aim for the centre to build a streak or risk the gold route for extra speed.",
 };
-const heroes = { '01': 26, '02': 1, '03': 30, '04': 12, '05': 30, '10': 119 };
+const heroes = { '01': 26, '02': 1, '03': 30, '04': 12, '05': 30, '07': 39, '09': 30, '10': 119 };
 const file = (base, path) => existsSync(join(base, path));
 const load = (base, path) => file(base, path) ? readJson(join(base, path)) : null;
 const latest = (base, path) => statSync(join(base, path), { throwIfNoEntry: false })?.mtimeMs ?? 0;
@@ -140,7 +140,9 @@ export function publish(dir, hour = '') {
   const history = ['01', '02', '03'].filter(key => file(dir, 'hour-' + key + '.html'));
   const meta = { label, built: new Date().toISOString(), data, history };
   const drill = readFileSync(new URL('./field_drill.html', import.meta.url), 'utf8');
+  const pairs = readFileSync(new URL('./field_compare.html', import.meta.url), 'utf8');
   const render = value => readFileSync(new URL('./field_view.html', import.meta.url), 'utf8')
+    .replace('<!--PAIR-->', () => pairs)
     .replace('</html>', () => drill + '</html>')
     .replace('/*PAYLOAD*/', () => JSON.stringify(value).replaceAll('<', '\\u003c'));
   const dest = join(dir, 'index.html');

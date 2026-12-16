@@ -67,6 +67,7 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:ri
 <div id="runs"><h3>Live runs</h3><label id="more"><input type="checkbox" id="reruns"> Include repeat runs with the same route. Other development work may have been running.</label><table><thead><tr><th>Mission</th><th>Hour</th><th>Play (s)</th><th>Mean fps</th><th>P95 (ms)</th><th>P99 (ms)</th><th>Peak (ms)</th><th>≥ 25 ms</th></tr></thead><tbody id="rows"></tbody></table></div>
 <footer><div id="history"></div>Captured in Godot 4.7.2. The pilot uses each mission’s gameplay rules. Duration is simulation time. Live timing uses separate runs capped at 60 fps unless marked 120 fps. VSync is off unless marked Game VSync. Board start and 120 fps runs open the mission board for 270 frames before play. The 120 fps cap tests rendering with the game clock still at 60 ticks per second. P95 is the frame time 95% of frames meet or beat. Concept art is labelled separately. <br>To play, open <b>Play Side Missions.cmd</b> beside this page. Press Esc to pause or return to the mission board.</footer>
 </main>
+<!--PAIR-->
 <script>
 const {data,built,label,history:archives}=/*PAYLOAD*/;
 const $=id=>document.getElementById(id);
@@ -217,6 +218,7 @@ function show(next){
  if(mode==='Training')still(f.guide,'Training');else if(mode!=='Game')still(d.frames[frame]?.before||d.art,d.id==='B'?'Previous':'Concept');
  if(!['Game','Compare','Previous','Training'].includes(mode))return;
  if(mode==='Game'||mode==='Compare')still(f.url,'Godot   /   '+f.label);
+ if(mode==='Compare')pairControl(stage);
  strip(d);
 }
 addEventListener('keydown',e=>{if($('read')?.open||e.target?.tagName==='VIDEO'||!['Game','Compare','Previous','Training','Motion','Playthrough','Try this'].includes(mode)||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();if(mode==='Try this'){const count=current.tips.length;tip=(tip+count+(e.key==='ArrowRight'?1:-1))%count;show(mode);return}const n=current.frames.length;frame=(frame+n+(e.key==='ArrowRight'?1:-1))%n;if(mode==='Playthrough')$('strip').children[frame].click();else show(mode)});

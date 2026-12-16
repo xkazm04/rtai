@@ -1,0 +1,42 @@
+<style>
+#stage .pair{position:absolute;z-index:3;top:10px;left:50%;transform:translateX(-50%);border-radius:5px;background:#fff;color:#12366d;font-weight:650;font-size:14px;padding:5px 13px;box-shadow:0 2px 6px #0004}
+#stage .pair:hover{background:#ffbf26}
+#stage.compare.slide{display:block}
+#stage.slide a{position:absolute;inset:0;pointer-events:none}
+#stage.slide a:first-child{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#stage.slide a:nth-child(2){clip-path:inset(0 0 0 var(--cut))}
+#stage.compare a:nth-child(2):after{left:auto;right:10px}
+#stage .split-axis{position:absolute;width:3px;top:0;bottom:0;left:var(--cut);margin-left:-1px;background:white;box-shadow:0 1px 5px #0007;pointer-events:none}
+#stage .split-axis:after{content:"‹ ›";display:grid;place-items:center;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;width:40px;height:40px;color:#0b2142;background:#ffbf26;font:700 22px/1 'Segoe UI',sans-serif;box-shadow:0 2px 8px #0005}
+#stage .split-control{position:absolute;inset:0;width:100%;height:100%;appearance:none;cursor:ew-resize;opacity:0;touch-action:pan-y;margin:0}
+#stage .split-control:focus-visible+.split-axis:after{outline:3px solid #fff}
+@media(max-width:600px){#stage .pair,#stage.compare a:after{font-size:11px;padding:4px 7px}#stage .split-axis:after{width:26px;height:26px;font-size:15px}}
+</style>
+<script>
+const pairControl=(()=>{
+ let overlay=false,amount=50;
+ return stage=>{
+  const range=document.createElement('input'),rule=document.createElement('span'),toggle=document.createElement('button');
+  toggle.className='pair';rule.className='split-axis';range.className='split-control';
+  range.type='range';range.min='2';range.max='98';range.value=amount;
+  range.setAttribute('aria-label','Image divider. Use left and right to move the split.');
+  function place(){
+   amount=range.valueAsNumber;
+   stage.style.setProperty('--cut',amount+'%');
+  }
+  function display(){
+   toggle.textContent=overlay?'Side by side':'Slide to compare';
+   stage.classList.toggle('slide',overlay);
+   toggle.setAttribute('aria-pressed',String(overlay));
+   range.hidden=rule.hidden=!overlay;
+   for(const a of stage.querySelectorAll('a'))a.tabIndex=overlay?-1:0;
+   place();
+  }
+  toggle.onclick=()=>{overlay=!overlay;display();if(overlay)range.focus({preventScroll:true})};
+  range.oninput=place;
+  range.onkeydown=e=>e.stopPropagation();
+  stage.append(toggle,range,rule);
+  display();
+ };
+})();
+</script>

@@ -76,6 +76,8 @@ test('field: only a matching live result gets a timing badge, snapshots stay fro
   const frozen = () => readFileSync(join(root, 'hour-01.html'), 'utf8');
   const first = frozen();
   assert.ok(!first.includes('/*PAYLOAD*/'));
+  assert.ok(!first.includes('<!--PAIR-->'));
+  assert.ok(first.includes('Slide to compare'));
   assert.ok(!first.includes('08_dockstrike'));
   write('review.json', { ...log, ticks: 4000 });
   publish(root, '1');
