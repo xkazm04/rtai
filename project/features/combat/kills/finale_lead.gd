@@ -114,10 +114,22 @@ func show_pose(card: Sprite2D, age: int, reg: FinaleRegistration) -> void:
 		if _rows > 1:
 			KillDeathCells.fit(card, row)
 		else:
-			var size: Vector2 = card.get_rect().size
-			card.scale *= StreetWalkerFall.STILL_PX / size.y
-			card.offset = -size * Vector2(0.5, StreetWalkerCards.FOOT_Y)
+			_fit_recoil(card)
 	reg.register_lead(card)
+
+
+# Match the living card. Its taller cells have room above the shoulders and below
+# the boots. Treating all of that margin as body height halves the gunner's mass.
+static func _fit_recoil(card: Sprite2D) -> void:
+	var size: Vector2 = card.get_rect().size
+	var path: String = card.texture.resource_path
+	var foot: float = StreetWalkerCards.FOOT_Y
+	card.scale *= StreetWalkerFall.STILL_PX / size.y
+	# At the low angle the whole plate already fills the unpadded cell.
+	if CastCards.padded(path) and not path.ends_with("p55/shield_robot_hit.png"):
+		card.scale *= CastCardKinds.cell_ratio(path, StreetCopWalk.CELL_RATIO)
+		foot = CastCardKinds.foot_y(path, StreetCopWalk.FOOT_Y)
+	card.offset = -size * Vector2(0.5, foot)
 
 
 # Continue the same drawing to rest. A generic fall can put a discarded helmet

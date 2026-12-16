@@ -85,6 +85,7 @@ func test_existing_machine_hit_and_delayed_release() -> void:
 	lead.show_pose(grid, 16, reg)
 	assert_eq(grid.texture.resource_path.get_file(), "robot_gunner_hit.png")
 	assert_eq(grid.vframes, 1)
+	assert_true(grid.scale.is_equal_approx(Vector2.ONE * 0.32))
 	assert_eq(grid.frame_coords.x, 2)
 	assert_true(grid.flip_h)
 	grid.free()
