@@ -1,0 +1,77 @@
+{
+  "tool": "Codex image_gen (built-in)",
+  "date": "2026-12-16",
+  "masters": "build/servo3d/concepts/",
+  "concepts": [
+    {
+      "name": "Carbon Sunset",
+      "file": "01-carbon-sunset.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: Graphic Inked Grime in 3D. Massive pale gold setting sun, layers of smoky violet industrial towers with cranes and hanging overhead cables, luminous apricot sky, long indigo cast shadows on scratched pale concrete with chipped black and yellow freight markings, heavy dark contour ink on bevelled hard surface 3D models, two-tone toon shadows, restrained screenprint grain, flying paper tickets.",
+      "assessment": "Selected. Bevelled models, stepped shading, procedural scuffs and a layered skyline suit the existing ink palette. The fine linework is the stretch goal.",
+      "sha256": "7c65258e0f1cc0030a6bf263a73c94df5bb3b8ff5fa898dec2352cdc23a6d824"
+    },
+    {
+      "name": "Night Dispatch",
+      "file": "02-night-dispatch.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: Rain soaked photoreal midnight logistics yard, deep cobalt ambient fog cut by banks of blazing sodium floodlights, wet reflections, red aircraft beacons, oily PBR surfaces, rain streaks and volumetric light.",
+      "assessment": "Higher cost. Convincing reflections, wet material variants and shadowed rain need a separate lighting pass. The scanner competes with reflections.",
+      "sha256": "7d057124086200f3f22d07f0ec6fea20b98c56af1dc2006e101b06e94a1031fd"
+    },
+    {
+      "name": "Paper Strike",
+      "file": "03-paper-strike.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: Stop motion miniature diorama built entirely out of torn and folded printed corrugated kraft cardboard, little metal paper fasteners at joints, warm studio bounce, tactile torn edges, layered paper clouds, screen printed ink.",
+      "assessment": "Feasible with custom edge textures and stepped animation. Cardboard joints could sell the courier theme, but would need a new damage language.",
+      "sha256": "2e0c0ad56d62b4c5d935aefdbfec054415823c9159269e1aad207cb3a3a79336"
+    },
+    {
+      "name": "Whiteout",
+      "file": "04-whiteout.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: High key polar brutalism, nearly white negative space, icy blowing snow, giant matte white monolithic silo towers fading into mist, powder snow trails, sparse ochre hazard paint, striking minimalist hard surface futurism.",
+      "assessment": "Low environment cost. Fog can hide distant geometry. Keeping cream Rivet visible against the snow would take careful rim lighting.",
+      "sha256": "a015ba910041f4aaf48cc23f4b60cb0f9a8ff57a8615a800c0c41932347c0f59"
+    },
+    {
+      "name": "Signal Lost",
+      "file": "05-signal-lost.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: Authentic late 90s console game rendered in chunky dithered low poly 3D, pixel painted textures, teal green monochrome CRT night vision sky with bright tangerine accents, massive satellite dishes silhouetted against a pale lime moon.",
+      "assessment": "Very achievable with low resolution buffers, palette mapping and pixel textures. Thin tells need to be drawn after downsampling.",
+      "sha256": "d6baca3b7bcecc6d3c145cd4f66756ee291b3e05eb38c363110271ad0b2ff5ff"
+    },
+    {
+      "name": "Bloom Shift",
+      "file": "06-bloom-shift.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: Painterly lush abandoned automated rooftop overrun with ivy, pink flowering vines, wind turbines and grass pushing between cracked concrete, luminous turquoise daylight sky, buttery sunlight, Ghibli-like gouache textures on chunky 3D forms.",
+      "assessment": "High art cost. Foliage needs authored clumps, wind and consistent light. Keep grass off the fighting surface.",
+      "sha256": "c064013e28157ddeb4d7936db89c6ff27c2c6e5849ac8f6cff27fa82c75ebbe4"
+    },
+    {
+      "name": "Ghost Circuit",
+      "file": "07-ghost-circuit.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: Supernatural corrupted spirit world, layers of giant translucent teal spectral factory workers looming in an obsidian void, floating fragments of conveyor belts, luminous wireframe trails and ink wash dissolves, dark mirror floor, high contrast.",
+      "assessment": "Feasible as a short phase shift with ghost layers. A full arena needs bespoke poses and careful sorting of transparent surfaces.",
+      "sha256": "be6a869e52016c70c5fd16f3a5d13e03cce1abc26b5b2fee18517f5d33555fa2"
+    },
+    {
+      "name": "Kiln",
+      "file": "08-kiln.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: Immense cavernous foundry, massive rivers of glowing molten gold spilling between cast iron pillars behind the ring, industrial dark fantasy, Gothic lattice, ember blizzard, hot backlighting, patinated metal, filmic high detail.",
+      "assessment": "Medium cost. Animated emissive channels and layered silhouettes sell heat. Orange danger markers would need a darker contact edge.",
+      "sha256": "2dd404f83fe50c01b984602dc28216d8b79c9371c5a26916f31309adbb4d1aa8"
+    },
+    {
+      "name": "Express Blue",
+      "file": "09-express-blue.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: Vivid clean graphic cel shaded 3D anime, endless summer sky, cobalt blue shadows, bright white billowing clouds, candy yellow airport gantries, dynamic graphic motion streaks, stylized angular sparks, pristine white runway.",
+      "assessment": "Very achievable with hard light bands and painted clouds. Reserve a separate value range for the yellow boss against the gantries.",
+      "sha256": "61219cf990aa742c6a83dc10d40f0f78a6b568c3a873420b112b185607c81167"
+    },
+    {
+      "name": "Last Edition",
+      "file": "10-last-edition.png",
+      "prompt": "Wide landscape 16:9 stylized concept art, a single convincing real-time 3D action RPG gameplay frame for RTAI Uprising. Lock-on camera slightly elevated behind small stocky industrial worker robot Rivet (lower left foreground, full body, cream scuffed armor, black joints, vermilion and black striped collar, teal ghost electricity on one fist). Confronting Servo, towering yellow and graphite courier automaton, long articulated reverse-jointed legs, small single glowing horizontal amber slit in a dark head, huge rectangular stacked drone launch cubbies like a brutalist backpack above shoulders, oversized rotor forearms. Two parcel quadcopters in flight. Open circular freight terminal rooftop, legible orange scanner line on ground, strong dramatic staging, credible game scale, designed silhouettes, atmospheric depth, readable negative space. No text, no HUD, no logos or watermark. Direction: Monochrome woodcut noir in fully spatial 3D. Ivory paper sky, coal black architecture and long crosshatched cast shadows, only orange scanner and teal fist in spot color, carved parallel strokes following surface forms, screenprint misregistration, German expressionist composition.",
+      "assessment": "Medium cost. Object-space hatching can follow the forms. Moving crosshatching needs filtering to avoid shimmer.",
+      "sha256": "0b7d24f0cbb286f95a8e0244820f19d0a36086c0c821a4bdbc15d10e17da225c"
+    }
+  ]
+}
