@@ -5,6 +5,8 @@ extends RefCounted
 const PPM: float = SimConst.PX_PER_M
 const WALK: Vector2 = Vector2(0.13, 0.175)
 const RUN: Vector2 = Vector2(0.20, 0.27)
+const RADIUS: float = 0.5 * PPM
+const HALF_BOX: float = RADIUS * sqrt(0.5)
 const NEW_STEP: float = 0.40
 ## The 70-degree thug hangs a claw below both boots on the front diagonals.
 ## Lower the boot line in source texels, shared across every row of each bearing.
@@ -18,6 +20,8 @@ var half: int
 var running: bool
 var first: int = 0
 var heavy: bool
+var rest_bias_px: float = 3.0
+var centred: bool
 var hidden: int = -1
 var corner_px: float = INF
 ## Constant across a strip. Recentring individual cells made the shoulders bob.
@@ -42,6 +46,13 @@ static func cast(path: String, pose: StreetPatrolPose) -> FoeSupportProfile:
 	if file == CastThugAnchors.EIGHT and not low:
 		book.ground_offset_y = 6.0
 		book._floor = THUG70_FLOOR
+	# The long diagonal sweep needs both axes at once. Centre it on the whole
+	# support and inscribe its square of possible offsets in the radial limit.
+	book.centred = file in [CastGunnerAnchors.EIGHT, CastGunnerAnchors.RUN_EIGHT]
+	# On a stationary patrol turn both legs can carry the body.
+	# Only a live warning requires row zero.
+	if file == StreetCopWalk.EIGHT:
+		book.rest_bias_px = 0.0
 	book.heavy = (
 		file
 		in [
@@ -101,7 +112,7 @@ static func pair(kind: StringName) -> FoeSupportProfile:
 	book.heavy = kind != &"pouncer"
 	match kind:
 		&"pouncer":
-			book.corner_px = 0.375 * PPM
+			book.corner_px = 0.20 * PPM
 			book.marks = NewFoeSoles.POUNCER
 		&"winch":
 			book.corner_px = 0.15 * PPM

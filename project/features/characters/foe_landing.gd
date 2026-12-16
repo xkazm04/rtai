@@ -79,7 +79,7 @@ func _stand(previous: Vector2) -> void:
 		var goal: Vector2 = centre + swing * 0.90
 		var cost: float = previous.distance_to(goal) + swing.length() * 0.15
 		if index > 0:
-			cost += 3.0
+			cost += book.rest_bias_px
 		if cost < _best:
 			start = index
 			sole = goal
@@ -139,8 +139,7 @@ func carry(direction: Vector2, speed: float) -> bool:
 		_fit(sole - direction * distance)
 		return true
 	var steps: int = floori(distance / span)
-	# A corner or wall slide can change direction under a planted boot.
-	# Preserve the fractional overshoot when changing stride at the exchange.
+	# Keep fractional progress when a corner or wall slide changes the stride.
 	step = book.length_px(direction)
 	distance = fmod(distance, span) * step * book.half / span
 	if steps % 2:
@@ -154,11 +153,12 @@ func carry(direction: Vector2, speed: float) -> bool:
 		distance *= SHORT_STEP
 		_bounds(start, distance)
 	sole = (_low + _high) * 0.5 if _low.is_finite() else Vector2.ZERO
-	if book.half > 1:
-		var cell: int = row()
+	# In reverse the first drawing can be airborne. Do not fit the next plant to it.
+	var cell: int = row()
+	if book.half > 1 and not book.centred and book.grounded(face.x, cell):
 		var ink: Vector4 = book.ink(face, cell)
 		var reach: Vector2 = REACH * absf(ink.w - ink.y) * texel.y + Vector2(2.5, 1.0)
-		var goal: Vector2 = foot(cell) + shoulders(ink)
+		var goal: Vector2 = Vector2(ink.x, ink.y) * texel + shoulders(ink)
 		sole = sole.clamp(goal - reach, goal + reach)
 	return true
 
@@ -185,6 +185,7 @@ func shoulders(ink: Vector4) -> Vector2:
 func _bounds(base: int, from: float) -> void:
 	_low = -Vector2.INF
 	_high = Vector2.INF
+	var pad: Vector2 = Vector2.ONE * (FoeSupportProfile.HALF_BOX if book.centred else ORIGIN)
 	for index: int in range(floori(from / step + 0.00001), book.half):
 		var cell: int = row_at(base, index)
 		if not book.grounded(face.x, cell):
@@ -195,6 +196,5 @@ func _bounds(base: int, from: float) -> void:
 		var neutral: Vector2 = shoe + shoulders(ink) * 0.8
 		var front: Vector2 = along * maxf(0.0, index * step - from)
 		var rear: Vector2 = along * ((index + 1) * step - from)
-		var pad: Vector2 = Vector2.ONE * ORIGIN
 		_low = _low.max((neutral - reach).max(shoe - pad) + front.max(rear))
 		_high = _high.min((neutral + reach).min(shoe + pad) + front.min(rear))
