@@ -15,5 +15,5 @@ func update(_duel: DuelState3D) -> void:
 	pass
 
 
-func uses_ink_hud() -> bool:
-	return false
+func make_lettering() -> DuelPrint3D:
+	return null

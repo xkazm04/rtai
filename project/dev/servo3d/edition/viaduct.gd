@@ -9,6 +9,7 @@ var service: Node3D = Node3D.new()
 
 func _ready() -> void:
 	var track: District = District.new()
+	var deck: District = District.new()
 	var tram: District = District.new()
 	var arch: ArrayMesh = _masonry()
 	for i: int in 18:
@@ -18,20 +19,69 @@ func _ready() -> void:
 		vault.mesh = arch
 		vault.basis = track.yaw
 		vault.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		vault.position.y = -3.2
 		add_child(vault)
-		_sills(track)
+		deck.yaw = track.yaw
+		_sills(deck)
 		if i % 3 == 2:
 			var offset: float = .32 if i % 2 == 0 else -.163
-			track.yaw = Basis(Vector3.UP, TAU * i / 18. - .029 + offset)
-			_crate(track, Vector3(1.7, 1., -23.8))
-			_crate(track, Vector3(-1., 1., -23.8))
-			_crate(track, Vector3(1.7, 3., -23.8))
+			if i == 2:
+				offset = .166
+			elif i == 17:
+				offset = .326
+			deck.yaw = Basis(Vector3.UP, TAU * i / 18. - .029 + offset)
+			_crate(deck, Vector3(1.7, 1., -23.8))
+			_crate(deck, Vector3(-1., 1., -23.8))
+			_crate(deck, Vector3(-1., 3., -23.8))
 	for i: int in 4:
 		tram.yaw = Basis(Vector3.UP, .115 * i)
 		_carriage(tram, i)
-	add_child(track.bake())
+	var girders := track.bake()
+	girders.position.y = -3.2
+	service.position.y = -3.2
+	add_child(deck.bake())
+	add_child(girders)
 	add_child(service)
 	service.add_child(tram.bake(true))
+	_works()
+
+
+func _works() -> void:
+	var mills := District.new()
+	mills.yaw = Basis(Vector3.UP, .437)
+	for i: int in 6:
+		var x: float = [-21., -17., -13., -8.7, -4.5, 15.][i]
+		var y: float = [9., 7., 11.8, 9.42, 2.03, 4.7][i]
+		var z: float = [-42., -46., -48., -45.4, -48., -57.][i]
+		_mill(mills, Vector3(x, y, z), i)
+	for i: int in 3:
+		var x: float = -9.91 + i * .91
+		var h: float = 6.42 - .986 * i
+		mills.box(Vector3(x, h + 4.4, -47.), Vector3(.25, h, .31), .016)
+		mills.box(Vector3(x, h * 1.5 + 4.36, -47.), Vector3(.36, .12, .36), .061)
+	add_child(mills.bake())
+
+
+func _mill(mills: District, at: Vector3, index: int) -> void:
+	var width: float = 4.6 if index % 2 == 0 else 4.13
+	var height: float = at.y + 3.
+	mills.box(at - Vector3.UP * height * .5, Vector3(width, height, 3.8), .017)
+	mills.box(at + Vector3(0, -.14, 0), Vector3(width + .22, .3, 4.), .058)
+	mills.box(at + Vector3(-1., .72, 0), Vector3(1.22, 1.67, 1.76), .023)
+	mills.box(at + Vector3(-1., 1.61, 0), Vector3(1.26, .15, 1.81), .14)
+	for i: int in 5:
+		var x: float = (i - 2.) * .57
+		mills.box(at + Vector3(x, -3.3, 1.91), Vector3(.269, 4.87, .08), .53)
+		mills.box(at + Vector3(x, -6.41, 1.91), Vector3(.276, .71, .08), .164)
+	for i: int in 4:
+		mills.box(at + Vector3(0., -1. - i * 1.14, 1.966), Vector3(width, .103, .08), .047)
+	for x: float in [-1., 1.]:
+		mills.box(
+			at + Vector3(x * width * .432, -height * .5, 2.), Vector3(.268, height, .436), .114
+		)
+		mills.box(
+			at + Vector3(x * width * .419, -height * .5, 2.24), Vector3(.077, height, .08), .29
+		)
 
 
 func _arch(track: District, i: int) -> void:
@@ -48,11 +98,11 @@ func _arch(track: District, i: int) -> void:
 		track.box(Vector3(s * 6.11, 1.4, -36), Vector3(1.16, .15, 2.), .245)
 		track.box(Vector3(s * 6.11, 3.28, -35.2), Vector3(.41, 3.53, .21), .12)
 		track.box(Vector3(s * 6.11, 4.93, -35.2), Vector3(.81, .38, .32), .09)
-	if i % 2 == 0:
-		track.box(Vector3(-5.41, 7.36, -36), Vector3(.086, 3.8, .09), .056)
-		track.box(Vector3(-5.41, 9.21, -36), Vector3(1.52, .42, .18), .046)
+	if i % 2 == 0 or i == 1:
+		track.box(Vector3(-6.06, 7.36, -36), Vector3(.086, 3.8, .09), .056)
+		track.box(Vector3(-6.06, 9.21, -36), Vector3(1.52, .42, .18), .046)
 		for j: int in 4:
-			track.box(Vector3(-5.91 + j * .34, 9.21, -35.89), Vector3(.26, .26, .12), .51)
+			track.box(Vector3(-6.56 + j * .34, 9.21, -35.89), Vector3(.26, .26, .12), .51)
 
 
 func _masonry() -> ArrayMesh:

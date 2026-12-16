@@ -5,7 +5,7 @@ render_mode unshaded, cull_front;
 void vertex() {
 	vec3 v = (MODELVIEW_MATRIX * vec4(VERTEX, 1.)).xyz;
 	vec3 normal = normalize(MODELVIEW_NORMAL_MATRIX * NORMAL);
-	float nib = 2.84 - normal.y * .64 + normal.x * .21;
+	float nib = 2.36 - normal.y * .64 + normal.x * .21;
 	float width = clamp(-v.z * nib / (410. * abs(PROJECTION_MATRIX[1][1])), .002, .11);
 	vec3 center = MODELVIEW_MATRIX[3].xyz;
 	vec3 outward = normalize(v-center);
@@ -15,5 +15,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = vec3(.00518, .00518, .0185);
+	ALBEDO = vec3(.00913, .007, .00561);
 }

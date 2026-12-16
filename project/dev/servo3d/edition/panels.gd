@@ -4,9 +4,9 @@ extends Node2D
 var _faces: Array[TextureRect] = []
 
 
-func setup(rivet: MeshInstance3D, servo: MeshInstance3D) -> void:
-	_portrait(rivet, true)
-	_portrait(servo, false)
+func setup(rivet: MeshInstance3D, rig: DuelRig3D) -> void:
+	_portrait(rivet, true, Vector3(.158, -.04, 1.029))
+	_portrait(rig.body, false, rig.portrait_eye)
 
 
 func opening(duel: DuelState3D) -> void:
@@ -25,7 +25,7 @@ func opening(duel: DuelState3D) -> void:
 		shader.set_shader_parameter(&"beat", progress / duel.ARRIVAL)
 
 
-func _portrait(source: MeshInstance3D, worker: bool) -> void:
+func _portrait(source: MeshInstance3D, worker: bool, eye: Vector3) -> void:
 	var image: SubViewport = SubViewport.new()
 	image.size = Vector2i(640, 400)
 	image.transparent_bg = true
@@ -33,14 +33,13 @@ func _portrait(source: MeshInstance3D, worker: bool) -> void:
 	image.msaa_3d = Viewport.MSAA_2X
 	image.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(image)
-	var head := MeshInstance3D.new()
-	head.mesh = source.mesh
-	head.material_override = source.material_override
+	var head := source.duplicate(0) as MeshInstance3D
+	head.position = Vector3.ZERO
 	head.rotation = Vector3(.14, .56, .19) if worker else Vector3(-.14, -.48, .16)
 	image.add_child(head)
 	var lens := Camera3D.new()
 	lens.fov = 31.
-	lens.position = Vector3(.158, -.04, 1.029) if worker else Vector3(-.68, .68, 3.99)
+	lens.position = eye
 	image.add_child(lens)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://dev/servo3d/edition/cut_in.gdshader")

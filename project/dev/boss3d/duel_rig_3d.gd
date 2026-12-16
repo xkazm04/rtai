@@ -6,6 +6,7 @@ var body: MeshInstance3D
 var feet: Array[MeshInstance3D] = []
 var impacts: Array[MeshInstance3D] = []
 var vents: Array[MeshInstance3D] = []
+var rotor_links: Array[MeshInstance3D] = []
 var rotors: Array[MeshInstance3D] = []
 var drones: Array[MeshInstance3D] = []
 var projectile: MeshInstance3D

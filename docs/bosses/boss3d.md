@@ -51,7 +51,7 @@ ID. Only source code may bind a script. Commit new Godot UIDs and import sidecar
    gauges. No second arena or input code is needed.
 2. Extend [DuelRig3D](../../project/dev/boss3d/duel_rig_3d.gd). In `setup`, assign `body`,
    two `feet` at ground contact and the local `eye_offset`. Register fists in `impacts`,
-   break points in `vents` and only supply `rotors`, `drones` or `projectile` when present.
+   break points in `vents` and only supply `rotors`, `rotor_links`, `drones` or `projectile` when present.
    Use the shared material slots 0 for Rivet, 1 for the boss and 2 for auxiliaries. The shaders
    read vertex colours. Match the palette and vertex colour conventions in [Express Blue](express_blue.md).
 3. In `animate`, read the fixed-step state and move the rig. Positions are metres in XZ with Y up.
@@ -73,7 +73,8 @@ ID. Only source code may bind a script. Commit new Godot UIDs and import sidecar
 [The stage](../../project/dev/boss3d/duel_stage_3d.gd) attaches the chosen rig, Rivet, deck,
 effects, HUD and camera to one scene. The style receives typed references to its own rig, hero
 and lens. Set up the environment and local passes once. Handle each presentation update from the
-shared clock. Guard optional sockets, preserve the gameplay camera after the reveal and release
+shared clock. Return a `DuelPrint3D` from `make_lettering` for custom HUD borders and contact words.
+Last Edition uses the optional `portrait_eye` offset to frame the rig's opening panel. Guard optional sockets, preserve the gameplay camera after the reveal and release
 viewport overrides when switching scenes. Inspect a still, the moving camera and the attack marks
 before approving a new treatment. [Servo capture commands](servo3d.md) reproduce the full fight.
 

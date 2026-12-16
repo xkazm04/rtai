@@ -7,9 +7,8 @@ const SOUL: Color = Color("42f4d0")
 const AMBER: Color = Color("ffaf31")
 const RED: Color = Color("ff592e")
 
-var comic: bool
 var duel: DuelState3D
-var _print: DuelPrint3D
+var lettering: DuelPrint3D
 var _bold: FontVariation = FontVariation.new()
 var _legend: DuelLegend3D = DuelLegend3D.new()
 var _pad: bool = false
@@ -25,17 +24,16 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bold.base_font = ThemeDB.fallback_font
 	_bold.variation_embolden = 1.2
-	if comic:
-		_print = DuelPrint3D.new()
-		add_child(_print)
+	if lettering:
+		add_child(lettering)
 		_bold.variation_transform = Transform2D(Vector2(1., 0), Vector2(-.18, 1.), Vector2.ZERO)
 	add_child(_legend)
 
 
 func update(d: DuelState3D) -> void:
 	duel = d
-	if _print:
-		_print.mark(d)
+	if lettering:
+		lettering.mark(d)
 	_pad = InputDevice.shared().pad
 	_legend.sync(d, _pad)
 	_phase = 54 if &"phase" in d.cues else maxi(0, _phase - 1)
@@ -87,7 +85,7 @@ func _meters(mid: float) -> void:
 	var x: float = mid - 235
 	_strip(Vector2(x, 21), Vector2(470, 62), INK)
 	_strip(Vector2(x, 21), Vector2(6, 62), AMBER)
-	_text(tr(duel.score.label(&"BOSS")), Vector2(x + 18, 49), 24, AMBER if comic else PAPER)
+	_text(tr(duel.score.label(&"BOSS")), Vector2(x + 18, 49), 24, AMBER if lettering else PAPER)
 	var phase: String = (
 		tr(duel.score.label(&"PHASE")) if duel.phase == 1 else tr(duel.score.label(&"EXPRESS"))
 	)
@@ -174,13 +172,9 @@ func _strip(at: Vector2, span: Vector2, color: Color) -> void:
 	var a: Vector2 = Vector2(span.x, 0)
 	var b: Vector2 = Vector2(-span.y * .2, span.y)
 	var corners: PackedVector2Array = [at, at + a, at + a + b, at + b]
-	if comic and span.y >= 32 and span.x >= 40:
-		var shadow: Vector2 = Vector2(6, 5)
-		draw_colored_polygon(Transform2D(0., shadow) * corners, DuelPrint3D.RED)
-		var rim: PackedVector2Array = corners + PackedVector2Array([at])
-		draw_polyline(rim, DuelPrint3D.INK, 9., true)
-		draw_polyline(rim, DuelPrint3D.STOCK, 4., true)
-	draw_colored_polygon(corners, color)
+	if lettering and span.y >= 32 and span.x >= 40:
+		lettering.border(self, corners)
+	draw_colored_polygon(corners, Color("231d18") if lettering and color == INK else color)
 
 
 func _text(value: String, at: Vector2, px: int, color: Color) -> void:

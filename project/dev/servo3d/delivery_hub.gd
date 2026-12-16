@@ -9,7 +9,6 @@ const TORSO: Texture2D = preload(SERVO + "torso.png")
 const HEAD: Texture2D = preload(SERVO + "head.png")
 
 var boom: Array[MeshInstance3D] = []
-var arm: Array[MeshInstance3D] = []
 var thigh: Array[MeshInstance3D] = []
 var shin: Array[MeshInstance3D] = []
 var _angle: float = 0
@@ -31,7 +30,7 @@ func setup(kit: DuelKit3D) -> void:
 		vents.append(kit.part(body, &"Rack", 1))
 		_cargo.load_rack(kit, vents[i])
 		boom.append(kit.part(self, &"Boom", 1))
-		arm.append(kit.part(self, &"Strut", 1))
+		rotor_links.append(kit.part(self, &"Strut", 1))
 		rotors.append(kit.part(self, &"Rotor", 1))
 		thigh.append(kit.part(self, &"Strut", 1))
 		shin.append(kit.part(self, &"Shin", 1))
@@ -147,7 +146,7 @@ func _lift(i: int, side: float, d: DuelState3D, slam: float) -> void:
 	DuelKit3D.link(boom[i], shoulder, elbow)
 	rotors[i].position = hand
 	rotors[i].basis = axle * Basis(Vector3.UP, side * _spin)
-	DuelKit3D.link(arm[i], elbow, hand - axle.y * .21)
+	DuelKit3D.link(rotor_links[i], elbow, hand - axle.y * .21)
 
 
 func _drone(i: int, side: float, d: DuelState3D, t: float) -> void:

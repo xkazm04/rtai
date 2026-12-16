@@ -64,7 +64,7 @@ func test_preview_mounts_swappable_art_with_the_correct_sockets() -> void:
 			stage.art = key
 			stage.preview = true
 			add_child(stage)
-			assert_eq(stage.style.uses_ink_hud(), key == &"edition")
+			assert_eq(stage.hud.lettering != null, key == &"edition")
 			assert_eq(stage.style.rig, stage.rig)
 			assert_not_null(stage.rig.body)
 			assert_eq(stage.rig.feet.size(), 2)

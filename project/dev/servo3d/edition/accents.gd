@@ -2,17 +2,60 @@ class_name EditionAccents
 extends Node2D
 ## Short tapered brush strokes around a world-space contact, always below the HUD.
 
-const INK: Color = Color("15162d")
-const CREAM: Color = Color("fff3d6")
-const GOLD: Color = Color("ffbe2e")
-const MINT: Color = Color("31f2d1")
-const RED: Color = Color("f1373f")
+const INK: Color = Color("211a16")
+const CREAM: Color = Color("ffe7c6")
+const GOLD: Color = Color("ffb32c")
+const MINT: Color = Color("5efde2")
+const RED: Color = Color("ff610d")
 var _camera: Camera3D
 var _center: Vector3
 var _tone: Color
 var _strength: float
 var _left: int = 0
 var _angle: float = 0.
+var _charge: float = 0.
+var _hand: Vector3
+var _beat: float = 0.
+
+
+func charge(hand: MeshInstance3D, strength: float, tick: int) -> void:
+	if strength <= 0. and _charge <= 0.:
+		return
+	_charge = strength
+	_hand = hand.to_global(Vector3(0., -.36, 0.))
+	_beat = tick * .27
+	queue_redraw()
+
+
+func _current() -> void:
+	if _charge <= 0. or _camera.is_position_behind(_hand):
+		return
+	var root: Vector2 = _camera.unproject_position(_hand)
+	var size: float = get_viewport_rect().size.y / 800. * _charge
+	for i: int in 10:
+		draw_circle(root, size * (18. + i * 2.7), Color(MINT, .032 * _charge))
+	var at := root + Vector2(-9., 23.) * size
+	for i: int in 16:
+		var t: float = i / 15.
+		var dir: Vector2 = Vector2.from_angle(1.84 - 3.64 * t)
+		var spike: float = 23. + 5.8 * cos(21. * t + _beat) + 2.9 * sin(i * 3.1)
+		var point: Vector2 = root + dir * size * spike
+		_spark(at, point, size)
+		at = point
+	for i: int in 7:
+		var jitter: float = cos(_beat + i * 2.35) * 5.6
+		var point := root + Vector2(-6. + jitter + i * 1.7, -23. - i * 8.) * size
+		_spark(at, point, size)
+		at = point
+
+
+func _spark(a: Vector2, b: Vector2, size: float) -> void:
+	for i: int in 3:
+		var hue := Color(MINT, (.16 + i * .38) * _charge)
+		if i == 2:
+			hue = Color("dffff3")
+			hue.a = _charge
+		draw_line(a, b, hue, (8. - 3. * i) * size, true)
 
 
 func update(duel: DuelState3D, camera: Camera3D) -> void:
@@ -47,6 +90,7 @@ func _stamp(center: Vector3, tone: Color, strength: float) -> void:
 
 
 func _draw() -> void:
+	_current()
 	if _left <= 0 or _camera.is_position_behind(_center):
 		return
 	var point: Vector2 = _camera.unproject_position(_center)

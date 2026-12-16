@@ -33,11 +33,11 @@ The help strip follows the input map. After the fight, confirm retries and pause
 | 01 Carbon Sunset | Worn paint, tapered sun reflections, spinning rotor blur and layered freight lifts | The silhouette of the drone crossing the sun during the camera turn |
 | 02 Night Dispatch | Boot spray, rotor wash, lamp reflections and industrial gantries | Wet highlights recede under the active delivery mark |
 | 09 Express Blue | Enamel shading, airport apron, moving tram and rotor strokes | The tight reveal opens up for the first attack |
-| 10 Last Edition | Portrait panels, outlined meshes, halftone shadows and a moving train | Return a parcel or break the rack for lettering timed to contact |
+| 10 Last Edition | Inked portraits, etched shadows, spinning discs and a low-angle industrial skyline | Watch the page open, then return a parcel for hand-drawn lettering |
 
 Signal Lost was retired after the first cycle. Concept numbers stay stable so the four surviving treatments still match the original pitch. Last Edition renders its opening portraits once, then releases the two small viewports before the perspective change.
 
-Carbon Sunset is the closest match to the original ink palette. Night Dispatch is a useful stress test for effects competing with gameplay cues. The concept images establish composition and atmosphere. Each live arena uses a reusable set of articulated rigid meshes, a real camera, collision marks tied to the simulation, and distant scenery with limited parallax. Small details, skyline depth and line quality differ from the still illustrations.
+Last Edition follows the warm paper, printed smoke and orange scan of concept 10. Its camera follows the two fighters and yields to gameplay as the first attack locks. Lettering uses pen paths for the English effects and falls back to translated type for unrecognised glyphs. Night Dispatch is a useful stress test for effects competing with gameplay cues. The concept images establish composition and atmosphere. Each live arena uses a reusable set of articulated rigid meshes, a real camera, collision marks tied to the simulation, and distant scenery with limited parallax. Small details, skyline depth and line quality differ from the still illustrations.
 
 ## Reproduce the review
 

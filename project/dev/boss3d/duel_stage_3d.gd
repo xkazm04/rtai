@@ -45,7 +45,7 @@ func _ready() -> void:
 	layer.layer = 10
 	add_child(layer)
 	layer.add_child(intro)
-	hud.comic = style.uses_ink_hud()
+	hud.lettering = style.make_lettering()
 	layer.add_child(hud)
 	layer.visible = not preview
 	worker.setup(kit)
