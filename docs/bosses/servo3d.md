@@ -54,7 +54,7 @@ node tools/tests/run_unit.mjs --select=test_delivery_duel,test_delivery_timing,t
 
 The comparison runs the first 900 fixed frames of each treatment in order. Each full take follows one treatment to frame 2820. The `duel` argument selects Carbon Sunset. All runs use a 60 Hz scripted pilot with the same commands as the player. A movie capture does not measure live frame rate.
 
-Local review files live under `build/servo3d/`. The comparison writes fourteen images per treatment to `reel/`. Every full take writes to the same `frame_*.png` names. Copy them between runs to preserve the different treatments. The local review gallery at `build/servo3d/index.html` compares twelve matched moments, with the original takes in `cycle1/` and the complete fight stills in `cycle2/`. The HTML, concept masters, performance samples and encoded videos are local review outputs outside source control.
+Local review files live under `build/servo3d/`. The comparison writes fourteen images per treatment to `reel/`. Every full take writes to the same `frame_*.png` names. Copy them between runs to preserve the different treatments. The local review gallery at `build/servo3d/index.html` compares nine moments in both fights and links to the previous two cycles. Regenerate the shared style comparison at `build/boss3d/review/index.html` with `node tools/dev/boss3d.mjs review`. The HTML, concept masters, performance samples and encoded videos are local review outputs outside source control.
 
 ## Implementation and limits
 

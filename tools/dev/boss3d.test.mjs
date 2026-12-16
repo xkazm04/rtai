@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PROJECT, readJson } from '../lib/repo.mjs';
-import { check, draft } from './boss3d.mjs';
+import { check, draft, take } from './boss3d.mjs';
 
 const book = readJson(PROJECT + '/data/tables/boss3d.json');
 const english = readFileSync(PROJECT + '/data/loc/en.po', 'utf8');
@@ -31,4 +31,13 @@ test('boss3d: reject unknown or duplicate inputs and missing copy before writing
   const broken = structuredClone(book);
   broken.bosses[0].tell_reduction = 54;
   assert.throws(() => check(broken, english), /cuts off/);
+});
+
+test('boss3d: record the default style or override it with an existing style', () => {
+  assert.equal(take(book, ['servo']).art, 'express');
+  assert.equal(take(book, ['kiln']).art, 'night');
+  assert.ok(take(book, ['kiln', 'edition']).output.endsWith('kiln-edition.avi'));
+  for (const spec of [[], ['../x'], ['servo', '../x'], ['servo', 'night', 'more']]) {
+    assert.throws(() => take(book, spec));
+  }
 });

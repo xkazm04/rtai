@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // RTAI boss workshop. The CLI only writes data and English copy when explicitly asked to create a boss.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { canonicalJson } from '../lib/canonical_json.mjs';
 import { runGodot } from '../lib/godot.mjs';
 import { validate } from '../lib/mini_schema.mjs';
 import { PROJECT, ROOT, readJson } from '../lib/repo.mjs';
+import { encode } from './boss3d_movie.mjs';
 import { writeReview } from './boss3d_review.mjs';
 
 const table = join(PROJECT, 'data/tables/boss3d.json');
@@ -15,7 +16,7 @@ const schema = readJson(join(PROJECT, 'data/schemas/boss3d.schema.json'));
 const fields = schema.properties.bosses.items.properties;
 const labels = ['BOSS', 'TITLE', 'DETAIL', 'START', 'CATCH', 'RUSH', 'DROP', 'OPEN', 'PHASE',
   'EXPRESS', 'PHASE2', 'RETURN', 'RETURNED', 'WIN'];
-const help = 'Usage: node tools/dev/boss3d.mjs [play | check | review | new <id> <style> [source-boss] [--dry-run]]';
+const help = 'Usage: node tools/dev/boss3d.mjs [play | check | review | film <boss> [style] | new <id> <style> [source-boss] [--dry-run]]';
 
 export function check(data, po) {
   const issues = validate(schema, data);
@@ -67,9 +68,37 @@ export function draft(data, po, id, style, source = 'kiln') {
   return { data: check(next, nextPo), po: nextPo, row };
 }
 
+export function take(data, [id, style, ...extra]) {
+  const boss = data.bosses.find(b => b.id === id);
+  if (!boss || extra.length) throw Error('Expected film <boss> [style]');
+  const art = style ?? boss.style;
+  if (!fields.style.enum.includes(art)) throw Error('Choose a style from ' + fields.style.enum.join(', '));
+  return { id, art, output: join(ROOT, 'build/boss3d', id + '-' + art + '.avi') };
+}
+
+async function launch(flags, place, env = process.env) {
+  const result = await runGodot(flags, { headless: false, name: 'boss-workshop', place, env,
+    timeoutMs: place ? 900000 : 86400000, onLine: line => console.log(line) });
+  if (result.status !== 0 || /^(?:SCRIPT |SHADER )?ERROR:/m.test(result.out)) {
+    throw Error('Boss workshop failed\n' + result.out.slice(-1400));
+  }
+}
+
 async function main([mode = 'play', ...args]) {
   const po = readFileSync(english, 'utf8');
   const data = check(readJson(table), po);
+  if (mode === 'film') {
+    const { id, art, output } = take(data, args);
+    mkdirSync(join(ROOT, 'build/boss3d'), { recursive: true });
+    const start = Date.now();
+    const flags = ['--fixed-fps', '60', '--write-movie', output, 'res://dev/boss3d/duel_take_3d.tscn'];
+    await launch(flags, true, { ...process.env, RTAI_DUEL_BOSS: id, RTAI_DUEL_STYLE: art });
+    const info = statSync(output);
+    if (!info.size || info.mtimeMs < start - 1000) throw Error('Movie was not written');
+    console.log(output);
+    encode(output);
+    return;
+  }
   if (mode === 'new') {
     const dry = args.at(-1) === '--dry-run';
     if (dry) args.pop();
@@ -95,11 +124,7 @@ async function main([mode = 'play', ...args]) {
   const review = mode === 'review';
   const flags = review ? ['--fixed-fps', '60', 'res://dev/boss3d/duel_review_3d.tscn']
     : ['--max-fps', '60', 'res://dev/servo3d/last_delivery.tscn'];
-  const result = await runGodot(flags, { headless: false, name: 'boss-workshop', place: review,
-    timeoutMs: review ? 900000 : 86400000, onLine: line => console.log(line) });
-  if (result.status !== 0 || /^(?:SCRIPT |SHADER )?ERROR:/m.test(result.out)) {
-    throw Error('Boss workshop failed\n' + result.out.slice(-1400));
-  }
+  await launch(flags, review);
   if (review) {
     const folder = join(ROOT, 'build/boss3d/review');
     console.log(writeReview(folder, data.bosses, fields.style.enum));

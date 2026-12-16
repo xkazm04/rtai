@@ -16,6 +16,7 @@ node tools/dev/boss3d.mjs new anvil express
 node tools/dev/boss3d.mjs check
 node tools/dev/boss3d.mjs play
 node tools/dev/boss3d.mjs review
+node tools/dev/boss3d.mjs film anvil edition
 ```
 
 The dry run prints the proposed row. The second command adds one entry to
@@ -28,6 +29,16 @@ The review runs a deterministic pilot for every boss and style. Open `build/boss
 to compare equivalent moments. It checks the opening catch, phase change, victory, remaining health
 and event timing across the styles. It draws selected frames and skips the rest. Use an ordinary
 interactive run for frame pacing. A red pilot can also mean the bot needs to learn a new mechanic.
+
+## Record any pairing
+
+Run `node tools/dev/boss3d.mjs film servo` for the Express Blue reference, or pass a style
+after the boss ID, for example `node tools/dev/boss3d.mjs film kiln edition`. The command runs
+both phases at 60 Hz and holds the result for five seconds. It writes the movie with sound to
+`build/boss3d/<boss>-<style>.avi`. With FFmpeg and ffprobe on PATH it also encodes a web-friendly
+MP4 beside it. Repeating the same pairing replaces its previous recording. The same pilot,
+rig and stage run here and in the still review. Recording stops with an error on defeat or
+after three minutes without a result.
 
 ## What to author
 
