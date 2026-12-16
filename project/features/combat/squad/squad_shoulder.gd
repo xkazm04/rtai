@@ -128,6 +128,43 @@ static func follow(
 	return Vector2.INF
 
 
+## A planted partner starts a fixed recovery step. If the screen has just
+## crossed in front, use the other side only when the whole step is available.
+static func step_side(
+	e: EnemyAgent, squad: ArenaSquad, map: GuardRouteMap, dir: Vector2
+) -> Vector2:
+	if not e.sees or dir == Vector2.ZERO or squad.shield_cover.carriers.is_empty():
+		return dir
+	var distance: Vector2 = dir * e.arch.sig.side_step_m
+	var next: Vector2 = e.pos - distance
+	for carrier: Fighter in squad.shield_cover.carriers:
+		if not carrier.alive() or not carrier.exposed:
+			continue
+		var m: SquadMind = squad.minds.get(carrier.id)
+		if m == null or m.decision == null or m.shield == null or m.shield.shoulder == null:
+			continue
+		if m.shield.shoulder.partner != e.id or e.facing.dot(carrier.pos - e.pos) < 0.0:
+			continue
+		var point: Vector2 = Geometry2D.get_closest_point_to_segment(
+			carrier.pos, e.pos, e.pos + distance
+		)
+		if point.distance_to(carrier.pos) >= CLEAR_M or not map.clear_line(e.pos, carrier.pos):
+			continue
+		if squad.pit.bounds.has_point(next) and map.clear_line(e.pos, next):
+			if map.sight_line(next, squad.pit.rivet_pos) and _room(e, squad.pit, map, next):
+				return -dir
+	return dir
+
+
+static func _room(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap, next: Vector2) -> bool:
+	for ally: EnemyAgent in pit.agents:
+		if ally != e and ally.alive():
+			var near: Vector2 = Geometry2D.get_closest_point_to_segment(ally.pos, e.pos, next)
+			if near.distance_to(ally.pos) < BODY_M and map.clear_line(e.pos, ally.pos):
+				return false
+	return true
+
+
 static func _taken(squad: ArenaSquad, place: Vector2, id: int) -> bool:
 	for other: EnemyAgent in squad.pit.agents:
 		if other.id == id:
