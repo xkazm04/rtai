@@ -4,6 +4,7 @@ signal select(id: String)
 signal resume
 signal back
 
+const Card = preload("res://dev/field/postcard.gd")
 const Roster = preload("res://dev/field/roster.gd")
 const INK: Color = Color("10192f")
 const SLATE: Color = Color("20345b")
@@ -56,6 +57,7 @@ func _label(key: StringName, px: int, color: Color) -> void:
 
 func roster(previous: String) -> void:
 	_sheet(INK)
+	Card.backdrop(_shade)
 	_board_open = true
 	_label(&"FIELD__BRAND", 18, GOLD)
 	_label(&"FIELD__JOBS", 43, PAPER)
@@ -73,8 +75,7 @@ func roster(previous: String) -> void:
 			continue
 		var copy: String = "%s     %s\n%s" % [id, Roster.title(id), Roster.genre(id)]
 		var b: Button = _button(grid, copy, _pick.bind(id))
-		b.custom_minimum_size = Vector2(309, 106)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		Card.decorate(b, id)
 		if not _focus or id == previous:
 			_focus = b
 	@warning_ignore("return_value_discarded")

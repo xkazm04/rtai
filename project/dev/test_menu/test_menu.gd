@@ -88,25 +88,20 @@ func _build_column() -> void:
 
 
 func _experiments() -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	var workshop: Button = _workshop_button()
-	workshop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(workshop)
-	var servo: Button = TestMenuStyle.small_button(tr(&"DELIVERY__MENU"))
-	servo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	@warning_ignore("return_value_discarded")
-	servo.pressed.connect(func() -> void: TestModeLaunch.open_scene(get_tree(), DuelPause3D.MENU))
-	row.add_child(servo)
+	var row := HBoxContainer.new()
+	var scenes: Dictionary[StringName,String] = {
+		&"MENU__WORKSHOP": TestModeLaunch.WORKSHOP,
+		&"DELIVERY__MENU": DuelPause3D.MENU,
+		&"FIELD__JOBS": "res://dev/field/host.tscn"
+	}
+	for key: StringName in scenes:
+		var b: Button = TestMenuStyle.small_button(tr(key))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override(&"font_size", 16)
+		@warning_ignore("return_value_discarded")
+		b.pressed.connect(TestModeLaunch.open_scene.bind(get_tree(), scenes[key]))
+		row.add_child(b)
 	return row
-
-
-func _workshop_button() -> Button:
-	var b: Button = TestMenuStyle.small_button(tr(&"MENU__WORKSHOP"))
-	@warning_ignore("return_value_discarded")
-	b.pressed.connect(
-		func() -> void: TestModeLaunch.open_scene(get_tree(), TestModeLaunch.WORKSHOP)
-	)
-	return b
 
 
 func _seed_row() -> HBoxContainer:

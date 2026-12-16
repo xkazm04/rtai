@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTAI / Side missions</title>
+<style>
+*{box-sizing:border-box}html{background:#e8eff3;color:#0b2142;font:15px/1.45 'Segoe UI',sans-serif;--ink:#0b2142;--blue:#124fbf;--gold:#ffbf26}
+body{margin:0}button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button{border:none;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #ee9f00;outline-offset:3px}button:hover,a:hover{color:#2465ca}
+.wrap{width:min(1580px,94%);margin:auto}header{background:#092049;color:white;border-bottom:5px solid var(--gold)}
+header .wrap,.tools,.flex,.strip,.tabs,nav{display:flex;align-items:center;gap:14px}header .wrap{min-height:67px}header .stamp{margin-left:auto}
+.logo{background:#155df5;font-weight:1000;font-style:italic;letter-spacing:-.08em;font-size:31px;padding:1px 18px 4px 11px;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
+.stamp,.eyebrow,.num,small,.count,.time,.chip,dt,.group{font:700 12px/1.45 Consolas,monospace;text-transform:uppercase;letter-spacing:.085em}
+.stamp{color:#aed2ff}.stamp b{color:#fff}.logo span{color:var(--gold)}header h1{font-size:21px;margin:0;font-weight:700;letter-spacing:-.03em}header a{color:white;font-weight:600}header a:hover{color:var(--gold)}
+main{padding:18px 0 42px}.tools{margin:0 0 12px;justify-content:space-between}.tools h2{font-size:20px;letter-spacing:-.035em;margin:0}.count{color:#4d6781}
+.frame{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,24vw,390px);background:white;box-shadow:0 3px 8px #081d4230;border-radius:12px;overflow:hidden}
+.media{min-width:0;background:#061328;display:flex;flex-direction:column;justify-content:center;position:relative}
+#stage{aspect-ratio:16/10;width:100%;margin:auto;min-width:0;position:relative;max-height:62vh}
+#stage img,video{position:absolute;width:100%;height:100%;object-fit:contain;inset:0;display:block}#stage a{display:block;width:100%;height:100%}
+#stage:fullscreen{background:#020a19;max-height:none}#stage.compare{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+#stage.compare a{position:relative}#stage.compare a:after{content:attr(aria-label);position:absolute;top:10px;left:10px;color:white;background:#10254c;padding:4px 9px;border-radius:5px;font-weight:600}
+.tabs{gap:4px;justify-content:start;padding:9px 13px;background:#0b2142;color:#bfd6f8}
+.tabs button,nav button{font-weight:600;border-radius:6px;padding:6px 13px;font-size:14px}
+.tabs button:hover,.tabs button[aria-pressed=true]{color:white;background:#255acf}.tabs button:last-child{margin-left:auto}
+.strip{gap:7px;padding:11px 13px;overflow:auto;background:#0b2142;color:white;scrollbar-width:thin;scrollbar-color:#46658d #091f42}
+.strip:empty,.hidden{display:none!important}.still{width:85px;flex-shrink:0;position:relative;color:white}
+.still span{position:absolute;bottom:2px;right:2px;background:#031020dc;color:white;font:11px/1.5 Consolas,monospace;padding:1px 4px;border-radius:3px}
+.still img{width:100%;aspect-ratio:16/10;display:block;object-fit:cover;border-radius:4px}
+.still[aria-pressed=true] img,.still:hover img{outline:2px solid var(--gold)}section{padding:24px;min-width:0}
+.eyebrow{display:flex;align-items:center;gap:10px;color:#0b55c6}.num{background:#ffbf26;color:#091f42;padding:4px 9px;display:inline-block;font-size:14px;letter-spacing:.01em}
+section h2{font-size:clamp(27px,2.4vw,43px);letter-spacing:-.05em;line-height:1.04;margin:15px 0}
+#note{margin:0 0 18px;font-size:16px}p{margin:3px 0 12px}#controls{color:#344d69}
+.stats{border:1px solid #ccdae8;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;margin:0 0 14px;overflow:hidden}
+.stats div{padding:10px 12px;background:#f2f7fc}.stats div:nth-child(even){border-left:1px solid #ccdae8}.stats div:nth-child(n+3){border-top:1px solid #ccdae8}
+dt,.group{font-size:11px;color:#50657d}dd{font:800 21px/1.3 'Segoe UI',sans-serif;margin:0;letter-spacing:-.02em}dd i{font-size:13px;font-style:normal}
+.action,.launch{background:#1358d0;color:white;display:block;padding:11px;width:100%;border-radius:7px;font-weight:700;text-align:center;margin:10px 0}
+.action:hover{background:#1044a6;color:white}.launch,.launch:hover{color:#092049;background:var(--gold)}
+#how{font:12px/1.5 Consolas,monospace;word-break:break-all;display:block;background:#edf3fb;padding:8px;border-radius:4px;user-select:all}
+details{margin-top:13px}summary{cursor:pointer;font-weight:700;color:#21476b;font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+nav{margin:22px 0 11px;justify-content:space-between}nav button{background:#d2dfeb;color:#304e6c;margin-left:4px}
+nav button[aria-pressed=true]{background:var(--ink);color:#fff}#list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}.job{position:relative;overflow:hidden;border-radius:9px;background:#fff;box-shadow:0 2px 6px #081d4220;text-align:left;transition:transform .14s}
+.job:hover{transform:translateY(-3px)}.job[aria-pressed=true]{outline:3px solid #1460d7;outline-offset:2px}
+.job img{width:100%;aspect-ratio:2/1;display:block;object-fit:cover;object-position:center}
+.job .num{position:absolute;top:9px;left:9px}.job strong,.job small{display:block;padding:0 13px}.job strong{font-size:18px;letter-spacing:-.025em;margin-top:8px}
+.job small{color:#506783;font-size:11px;margin:3px 0 13px}
+.chip{display:inline-block;color:white;background:#082040ee;border-radius:4px;padding:4px 7px;font-size:10px;position:absolute;top:10px;right:9px}
+.ok{background:#06745d}.group{color:#456281;font-size:12px}footer{margin-top:24px;color:#405b73;font-size:13px;border-top:1px solid #acbfd1;padding:13px 0}footer a{color:#0f54b9;font-weight:600}
+@media(min-width:1900px){#stage{max-height:none}}
+@media(max-width:1100px){.frame{grid-template-columns:minmax(0,1fr) 304px}section{padding:17px}#list{grid-template-columns:repeat(3,1fr)}.tabs button{padding:6px 8px}#note{font-size:14px}.stamp{display:none}header h1{margin-right:auto}}
+@media(max-width:850px){.frame{grid-template-columns:1fr}#stage{max-height:55vh}.stats{grid-template-columns:repeat(4,1fr)}.stats div:nth-child(n+3){border-top:0}.stats div{padding:8px}#list{grid-template-columns:1fr 1fr}.group{display:none}header h1{font-size:18px}nav button{padding:5px 10px}.tabs{gap:2px;flex-wrap:wrap}.tools h2{font-size:16px}.logo{font-size:24px}}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.stamp,.count{display:none}header a{font-size:12px}.tabs button{font-size:12px;padding:5px}header .wrap{gap:8px}.job .num,.job .chip{font-size:10px}.job strong{font-size:15px}nav button{padding:6px 8px}.job small{font-size:10px}.wrap{width:95%}}
+</style>
+<header><div class="wrap"><div class="logo">RTAI<span>.</span></div><h1>Side missions</h1><div class="stamp" id="stamp"></div><a href="../genres/index.html">Concepts ↗</a><a href="#list">Browse ↓</a></div></header>
+<main class="wrap">
+<div class="tools"><h2 id="line"></h2><span class="count" id="count"></span></div>
+<div class="frame"><div class="media"><div class="tabs" id="tabs"></div><div id="stage"></div><div class="strip" id="strip"></div></div>
+<section><div class="eyebrow" id="genre"></div><h2 id="name"></h2><p id="note"></p>
+<dl class="stats" id="metrics"></dl><div id="launch"></div><div id="guide"><div class="group">Controls</div><p id="controls"></p></div>
+<details id="details"><summary>Run details</summary><pre id="report"></pre></details>
+</section></div>
+<nav><div class="group">Choose a mission &nbsp; / &nbsp; ← → for frames</div><div id="filter"></div></nav>
+<div id="list"></div>
+<footer>Captured in Godot 4.7.2. The pilot uses each mission’s gameplay rules. Duration is simulation time. Live frame timing uses a separate run capped at 60 fps. P95 is the frame time 95% of frames meet or beat. Concept art is labelled separately. <br>To play, open <b>Play Side Missions.cmd</b> beside this page. Press Esc to pause or return to the mission board.</footer>
+</main>
+<script>
+const {data,built,label}=/*PAYLOAD*/;
+const $=id=>document.getElementById(id);
+const make=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls||'';el.textContent=txt||'';return el};
+const action=(txt,fn,on=false,cls='')=>{const el=make('button',cls,txt);el.onclick=fn;el.setAttribute('aria-pressed',String(on));return el};
+const img=(url,name)=>{const el=make('img');el.src=url;el.alt=name;return el};
+const link=(text,url,cls)=>{let a=make('a',cls,text);a.href=url;return a};
+const playable=data.filter(d=>d.id!=='B'&&d.ready).length;
+$('stamp').textContent='Hour '+label+'     /     '+new Date(built).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+$('count').textContent=playable+' / 9 playable   ·   08 excluded';
+let current,mode,frame=0,group=0;
+function browse(){
+ $('list').replaceChildren();$('filter').replaceChildren();
+ for(const h of [0,1,2,3]) $('filter').append(action(h?'Hour '+h:'All',()=>{group=h;browse()},h===group));
+ for(const d of data.filter(r=>!group||r.hour===group)){
+  const b=action('',()=>{location.hash=d.id;select(d);window.scrollTo({top:0,behavior:'smooth'})},d===current,'job');
+  let art=d.frames[d.hero]?.url||d.art;
+  if(art)b.append(img(art,d.name));
+  b.append(make('span','num',d.id),make('span','chip'+(d.ready?' ok':''),d.state),make('strong','',d.name),make('small','','H'+d.hour+'  /  '+d.genre));
+  $('list').append(b);
+ }
+}
+function select(d){
+ current=d;frame=d.hero;
+ $('genre').replaceChildren(make('span','num',d.id),make('span','',d.genre));
+ $('line').textContent=d.brief;$('name').textContent=d.name;$('note').textContent=d.focus;
+ $('guide').classList.toggle('hidden',!d.frames.length);
+ $('controls').textContent=d.controls;$('metrics').replaceChildren();
+ function metric(c,v,u){const b=make('div');const val=make('dd','',v);if(u)val.append(make('i','',' '+u));b.append(make('dt','',c),val);$('metrics').append(b)}
+ const stats=d.stats;
+ metric('Hour '+d.hour,d.state);metric('Pilot finish',d.time?d.time.toFixed(1):'—',d.time?'sec':'');
+ if(stats){metric('Live average',stats.mean_fps.toFixed(2),'fps');metric('P95 frame',stats.ms_95.toFixed(2),'ms')}
+ $('launch').replaceChildren();
+ if(d.ready){
+  let a=link('▶   '+d.name,d.id+' '+d.name+'.cmd','launch');a.title='Open local Windows launcher';$('launch').append(a);
+  let command=make('code','','node tools/dev/'+(d.id==='B'?'boss3d.mjs play':'field.mjs play '+d.id));command.id='how';$('launch').append(command);
+  if(d.id==='B')$('launch').append(link('Open all eight fights ↗','../boss3d/index.html','action'));
+ }
+ $('details').open=false;$('details').hidden=!d.info&&!stats;
+ $('report').textContent=JSON.stringify({...d.info,...stats},null,2);
+ show(d.frames.length?'Game':'Concept');browse();
+}
+function show(next){
+ const d=current;mode=next;
+ $('tabs').replaceChildren();$('strip').replaceChildren();const stage=$('stage');stage.replaceChildren();
+ const choices=[];if(d.frames.length)choices.push('Game');if(d.art)choices.push(d.id==='B'?'Previous':'Concept');
+ if(d.art&&d.frames.length)choices.push('Compare');if(d.film)choices.push('Playthrough');
+ for(const tab of choices)$('tabs').append(action(tab,()=>show(tab),tab===mode));
+ $('tabs').append(action('Full screen ↗',()=>stage.requestFullscreen?.()));
+ stage.className=mode==='Compare'?'compare':'';
+ if(mode==='Playthrough'){
+  const v=make('video');v.src=d.film;v.controls=true;v.playsInline=true;v.autoplay=true;stage.append(v);return;
+ }
+ function still(src,label){const a=link('',src);a.target='_blank';a.setAttribute('aria-label',label);a.append(img(src,label));stage.append(a)}
+ if(mode!=='Game')still(d.frames[frame]?.before||d.art,d.id==='B'?'Previous':'Concept');
+ if(!['Game','Compare','Previous'].includes(mode))return;
+ const f=d.frames[frame];if(mode!=='Previous')still(f.url,'Godot   /   '+f.label);
+ for(const [i,t] of d.frames.entries()){
+  const b=action('',()=>{frame=i;show(mode)},i===frame,'still');b.append(img(t.url,d.name+' '+t.label),make('span','',t.label));$('strip').append(b)
+ }
+ const active=$('strip').children[frame];$('strip').scrollLeft=active.offsetLeft-$('strip').offsetLeft-$('strip').clientWidth/2+40;
+}
+addEventListener('keydown',e=>{if(!['Game','Compare','Previous'].includes(mode)||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const n=current.frames.length;frame=(frame+n+(e.key==='ArrowRight'?1:-1))%n;show(mode)});
+function locationJob(){return data.find(d=>d.id===location.hash.slice(1))||data.find(d=>d.ready&&d.hour===Number(label))||data.find(d=>d.ready)||data[0]}
+addEventListener('hashchange',()=>{if(current!==locationJob())select(locationJob())});select(locationJob());
+</script></html>

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-16",
+  "tool": "Codex image_gen (built-in)",
+  "source": "05 Missing Minutes, art_src/campaign_modes.manifest.json",
+  "reference_sha256": "5c9503d09b52680edad5f97437691945d8963f596f00342874527e409b66da21",
+  "use": "Developer side mission. Draw the clock hands, Pip's eyes, working gear, receipts and player interface in Godot.",
+  "images": [
+    {
+      "path": "project/dev/field/minutes/office.png",
+      "size": [
+        1672,
+        941
+      ],
+      "sha256": "b132f1521cb9ebf615bce40c962a6fd4835cd23cd85656ce117b7d670e6670b8",
+      "prompt": "Create a final production quality fully painted panoramic background for an RTAI point and click adventure in the exact style of the input. Preserve the 16:9 frame, the sunny Express Blue atmosphere, all proportions and the framing of this composition, especially the small robot detective standing left of center, worn cobalt blue suitcase with tag, rows of cargo and laundry on the far left, the sleeping red robot clerk and brass call bell, and brass gear diagram pinned to the board. The round face of the clock high on the right is ivory with twelve tick marks but no hands. Full bleed art, clean, sharp, rich colored rim light, saturated blue sea. Four surgical corrections: 1) Take out the ENTIRE bottom inventory strip and instead finish the cabin floor, angular cast shadows, table legs, a loose leaf of paper on floor and foreground luggage to the bottom of frame. 2) Remove the huge \"Bent cog\" popup and all pointer lines, cursors, icons and glowing object outlines. 3) Remove the entire brass cog from the blue rag on the desk at the right, leave ONLY that plain blue rumpled fabric. An actual interactive cog will be placed there later. Keep the spilled mug. 4) The clerk's visor must be plain, dark polished black glass, no eyes (the eyes are animated separately). No text or watermarks, no UI elements. Preserve all character and environment detail, easily readable props. Make it feel like a lovingly painted adventurous skyport."
+    },
+    {
+      "path": "project/dev/field/minutes/items.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "a11b2874ae821dffe37fd08d23aba8d5360dcc9fe972222fabcdf734f5a4dae1",
+      "prompt": "Create a professional, richly illustrated transparent inventory sprite atlas for a point and click adventure game. Match the gorgeous expressive color, enamel, thick dark edges, graphic shape clarity and golden hour lighting of the reference's items using the art direction of that airport. Entirely TRANSPARENT background, no scene, no panels, no shadows outside objects. Aspect ratio 3:2 landscape. Arrange exactly SIX individual, completely isolated item icons in a precise 3 column by 2 row evenly spaced grid, all cells equal dimensions. Each object fits comfortably in its own virtual square cell with 15% breathing room on every side. Absolutely no crossing or overlapping, no outlines around the cells, no text, no marks. Center each subject in its virtual cell. TOP ROW left: single chunky dark golden brass machine gear tilted in three-quarter view with large central hole and one bent tooth, looks like it's resting on the ground, angled exactly as the reference cog, without outline glow. TOP middle: industrial passkey with a hexagonal yellow head and silver handle. TOP right: folded and torn airmail paper ticket, blue stripes contrasting cream, small airplane silhouette, blank otherwise. BOTTOM ROW left: spool-like loop of bright exposed copper wire, wound up loosely. BOTTOM middle: vintage orange and cream striped stereo audio cassette with two reel holes. BOTTOM right: a gorgeous glossy vermilion red sealing wax stamp impression, round, embossed airplane on seal with two small tails. Graphic novel quality game art with dark inky contour and hand-painted highlights on every piece. No other objects whatsoever. No labels."
+    }
+  ]
+}

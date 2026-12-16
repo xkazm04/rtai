@@ -1,6 +1,8 @@
 extends Node
 ## Measure completed play from the first input to the live outcome. The same advance
 ## call drives a human, the accelerated check, key frames, normal clock and film.
+signal result(outcome: StringName)
+
 const FOLDER: String = "res://../build/field/"
 const LIMIT: int = 10800
 const EARLY: Array[int] = [30, 120, 300, 540, 780, 1050, 1440, 1800, 2160, 2580, 2940, 3240, 3550]
@@ -14,6 +16,7 @@ var _intervals: Array[int] = []
 var _frames: Array[int] = []
 var _ticks: Array[int] = []
 var _closed: bool = false
+var _tail: int = 0
 
 
 func begin(game: Node, id: String, mode: String) -> void:
@@ -41,7 +44,7 @@ func _next() -> void:
 
 
 func _sample() -> void:
-	while _outcome.is_empty():
+	while _outcome.is_empty() and _step < LIMIT:
 		_next()
 		var save: bool = _mode == "review" and (_step in _ticks or not _outcome.is_empty())
 		if save or (_mode == "review" and _step % 50 == 0):
@@ -62,6 +65,10 @@ func _physics_process(_dt: float) -> void:
 
 func _rendered() -> void:
 	if _closed:
+		if _tail > 0:
+			_tail -= 1
+			if _tail == 0:
+				_leave()
 		return
 	if _mode == "bench" and _step > 0:
 		var now: int = Time.get_ticks_usec()
@@ -89,4 +96,21 @@ func _finish() -> void:
 		Log.warn("field", "Cannot save %s" % _dir)
 		get_tree().quit(2)
 		return
+	if _mode == "film":
+		# Let the movie mixer release streaming tracks while the result card is visible.
+		for child: Node in _game.find_children("*", "", true, false):
+			if (
+				child is AudioService
+				or child is AudioStreamPlayer
+				or child is AudioStreamPlayer3D
+				or child is AudioStreamPlayer2D
+			):
+				child.queue_free()
+		_tail = 90
+		result.emit(_outcome)
+	else:
+		_leave()
+
+
+func _leave() -> void:
 	get_tree().quit(0 if _outcome == &"win" and _step >= 3600 else 1)

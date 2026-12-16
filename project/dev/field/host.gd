@@ -44,12 +44,20 @@ func _start(id: String) -> void:
 		return
 	var scene: PackedScene = load(Roster.path(id))
 	_game = scene.instantiate()
+	if not _game.has_method(&"advance") or &"outcome" not in _game:
+		Log.warn("field", "Invalid adapter %s" % id)
+		_game.free()
+		_game = null
+		get_tree().quit(2)
+		return
 	var pilot: bool = _mode in ["check", "review", "bench", "film"]
 	if _game.has_method(&"set_pilot"):
 		_game.call(&"set_pilot", pilot)
 	add_child(_game)
 	if pilot:
 		add_child(_proof)
+		@warning_ignore("return_value_discarded")
+		_proof.result.connect(_pause)
 		_proof.begin(_game, _id, _mode)
 		_game = null
 		set_physics_process(false)
@@ -120,5 +128,5 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if not _proof.is_inside_tree() and not _proof.get_parent():
+	if is_instance_valid(_proof) and not _proof.get_parent():
 		_proof.free()

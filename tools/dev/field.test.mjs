@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { jobs, live, valid } from './field.mjs';
+import { mission, publish } from './field_page.mjs';
+import { PROJECT } from '../lib/repo.mjs';
+
+const log = { schema: 'gtai.field_run/1', ticks: 3600, outcome: 'win', frames: [30], mission: { clues: 5 } };
+
+function sandbox(t) {
+  const root = mkdtempSync(join(tmpdir(), 'gtai-field-'));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  mkdirSync(join(root, '05'));
+  return root;
+}
+
+test('field: every side mission has one folder and two localised labels', () => {
+  const roster = readFileSync(join(PROJECT, 'dev/field/roster.gd'), 'utf8');
+  const locale = readFileSync(join(PROJECT, 'data/loc/en.po'), 'utf8');
+  assert.deepEqual(jobs.map(x => x[0]), ['01', '02', '03', '04', '05', '06', '07', '09', '10']);
+  for (const [id, folder, name, genre] of jobs) {
+    assert.ok(roster.includes('"' + id + '": "' + folder + '"'));
+    for (const [key, text] of [['NAME', name], ['GENRE', genre]]) {
+      const row = 'msgid "FIELD__' + key + '_' + id + '"\nmsgstr "' + text + '"';
+      assert.ok(locale.replaceAll('\r', '').includes(row), row);
+    }
+  }
+});
+
+test('field: only a complete win can qualify and timing is based on actual frame intervals', () => {
+  for (const patch of [{ outcome: 'loss' }, { ticks: 3599 }, { ticks: 10801 }, { schema: 'other' }]) {
+    assert.equal(valid({ ...log, ...patch }), false);
+  }
+  assert.equal(valid(log), true);
+  assert.throws(() => live({ intervals: [] }));
+  const pace = live({ intervals: [15000, 10000, 25000] });
+  assert.equal(pace.mean_fps, 60);
+  assert.equal(pace.over_25, 1);
+  assert.equal(pace.ms_95, 25);
+});
+
+test('field: only a matching live result gets a timing badge, snapshots stay frozen', t => {
+  const root = sandbox(t);
+  const write = (key, data) => writeFileSync(join(root, '05', key), JSON.stringify(data));
+  const inspect = () => mission(root, jobs[4], 1);
+  assert.equal(inspect().ready, false);
+  write('review.json', log);
+  write('30.png', '');
+  assert.equal(inspect().ready, true);
+  assert.equal(inspect().stats, null);
+  write('bench.json', { ...log, ticks: 4000, intervals: [18000] });
+  assert.equal(inspect().stats, null);
+  write('bench.json', { ...log, intervals: [18000, 18000] });
+  assert.equal(inspect().stats.frames, 2);
+  assert.equal(inspect().film, null);
+  publish(root, '1');
+  const frozen = () => readFileSync(join(root, 'hour-01.html'), 'utf8');
+  const first = frozen();
+  assert.ok(!first.includes('/*PAYLOAD*/'));
+  assert.ok(!first.includes('08_dockstrike'));
+  write('review.json', { ...log, ticks: 4000 });
+  publish(root, '1');
+  assert.equal(frozen(), first);
+  assert.throws(() => publish(root, '../'));
+});

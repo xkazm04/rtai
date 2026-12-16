@@ -1296,3 +1296,336 @@ msgstr "Air Mail"
 
 msgid "FIELD__GENRE_10"
 msgstr "Arcade flight"
+
+msgid "MINS__BAG"
+msgstr "EVIDENCE"
+
+msgid "MINS__HINT"
+msgstr "Hint"
+
+msgid "MINS__RIVET"
+msgstr "RIVET    /    LOST PROPERTY"
+
+msgid "MINS__NAME"
+msgstr "PIP    /    BAGGAGE CLERK"
+
+msgid "MINS__START"
+msgstr "My case left before I checked it in. Who stamped the tag?"
+
+msgid "MINS__ASLEEP"
+msgstr "Sleeping on the job. Is that a service bell?"
+
+msgid "MINS__BELL"
+msgstr "I was just resting my diodes. What can I do for you?"
+
+msgid "MINS__KEY"
+msgstr "Take the locker key. Top shelf, the blue case."
+
+msgid "MINS__REPLY0"
+msgstr "I stamp every departure by the wall clock. Never missed one."
+
+msgid "MINS__REPLY2"
+msgstr "My recorder? In the red drawer. It needs a new cable."
+
+msgid "MINS__GEAR"
+msgstr "The desk clock is missing a tooth. This cog might fit."
+
+msgid "MINS__WIRE"
+msgstr "Copper wire. Just enough for the recorder in the red drawer."
+
+msgid "MINS__STUB"
+msgstr "Case 417 arrived at 12:10 and left at 12:05. Five minutes early."
+
+msgid "MINS__TAPE"
+msgstr "The flight announcement tape. I need a working recorder."
+
+msgid "MINS__SEAL"
+msgstr "Case closed. The label is safe to reissue."
+
+msgid "MINS__LOCKER"
+msgstr "The blue locker is locked. The clerk must have a key."
+
+msgid "MINS__DRAWER"
+msgstr "The recorder needs a tape and a length of copper wire."
+
+msgid "MINS__CLOCK"
+msgstr "It reads 12:05. I need a spare cog and the station time."
+
+msgid "MINS__CASE"
+msgstr "My blue case. I used the three numbers on the ticket."
+
+msgid "MINS__EMPTY"
+msgstr "Just a spare shirt and a little sand. The tape was all I needed."
+
+msgid "MINS__CART"
+msgstr "Domestic arrivals. My flight came from the outer islands."
+
+msgid "MINS__CUP"
+msgstr "Cold coffee. Pip’s been asleep for a while."
+
+msgid "MINS__BOARD"
+msgstr "Pip pinned a repair notice beside the postcards."
+
+msgid "MINS__CHIME"
+msgstr "The station said 12:25 when the wall clock showed 12:05."
+
+msgid "MINS__FIXED"
+msgstr "The clock works again. Pip needs to see these records."
+
+msgid "MINS__CLERK"
+msgstr "Pip can help me clear up the timestamps."
+
+msgid "MINS__HINT_BELL"
+msgstr "Ring the brass bell on the counter."
+
+msgid "MINS__HINT_KEY"
+msgstr "Ask Pip where he keeps the spare wire."
+
+msgid "MINS__HINT_STUB"
+msgstr "Look under the counter for a torn blue ticket."
+
+msgid "MINS__HINT_TAPE"
+msgstr "Dial the ticket number into the blue suitcase."
+
+msgid "MINS__HINT_WIRE"
+msgstr "Check the blue locker on the shelf behind the bell."
+
+msgid "MINS__HINT_GEAR"
+msgstr "Check the blue cloth beside the spilled coffee."
+
+msgid "MINS__HINT_DRAWER"
+msgstr "Fix the recorder in the bottom red drawer. Match the arrows."
+
+msgid "MINS__HINT_CLOCK"
+msgstr "Fit the cog to the wall clock and set it to the station time."
+
+msgid "MINS__HINT_CLERK"
+msgstr "Ask Pip to correct the departure stamp."
+
+msgid "MINS__TAG_GEAR"
+msgstr "Bent cog"
+
+msgid "MINS__TAG_STUB"
+msgstr "Flight ticket"
+
+msgid "MINS__TAG_SEAL"
+msgstr "Approved"
+
+msgid "MINS__TAG_WIRE"
+msgstr "Copper wire"
+
+msgid "MINS__TAG_TAPE"
+msgstr "Cassette"
+
+msgid "MINS__TAG_KEY"
+msgstr "Locker key"
+
+msgid "MINS__TAG_CLOCK"
+msgstr "Desk clock"
+
+msgid "MINS__TAG_CLERK"
+msgstr "Pip"
+
+msgid "MINS__TAG_BOARD"
+msgstr "Notice board"
+
+msgid "MINS__TAG_BELL"
+msgstr "Ring bell"
+
+msgid "MINS__TAG_LOCKER"
+msgstr "Blue locker"
+
+msgid "MINS__TAG_CART"
+msgstr "Luggage cart"
+
+msgid "MINS__TAG_CASE"
+msgstr "My suitcase"
+
+msgid "MINS__TAG_DRAWER"
+msgstr "Red drawer"
+
+msgid "MINS__TAG_CUP"
+msgstr "Cold coffee"
+
+msgid "MINS__HEAD_CLERK"
+msgstr "Lost property"
+
+msgid "MINS__HEAD_AUDIT"
+msgstr "File the correction"
+
+msgid "MINS__HEAD_STUB"
+msgstr "Passenger receipt"
+
+msgid "MINS__HEAD_CASE"
+msgstr "Suitcase lock"
+
+msgid "MINS__HEAD_DECK"
+msgstr "Repair the tape deck"
+
+msgid "MINS__HEAD_CLOCK"
+msgstr "Set the desk clock"
+
+msgid "MINS__HEAD_PLAYBACK"
+msgstr "Listen to the tape"
+
+msgid "MINS__HEAD_BOARD"
+msgstr "Maintenance notice"
+
+msgid "MINS__HEAD_SOLVED"
+msgstr "Lost property    /    Case closed"
+
+msgid "MINS__ASK_CLERK"
+msgstr "Pip lifts his head. “Something gone missing?”"
+
+msgid "MINS__CLERK0"
+msgstr "Who stamps departing bags?"
+
+msgid "MINS__CLERK1"
+msgstr "Do you have any spare wire?"
+
+msgid "MINS__CLERK2"
+msgstr "Where can I play a tape?"
+
+msgid "MINS__FOOT_CLERK"
+msgstr "SERVICE DESK    /    PIP"
+
+msgid "MINS__DO_CLERK"
+msgstr "Leave"
+
+msgid "MINS__ASK_AUDIT"
+msgstr "The arrival time came from the airport. Which label is correct?"
+
+msgid "MINS__AUDIT0"
+msgstr "The case left at 12:05. Someone switched the tags."
+
+msgid "MINS__AUDIT1"
+msgstr "The case left at 12:25. The clerk used a slow clock."
+
+msgid "MINS__AUDIT2"
+msgstr "The case left at 11:45. The clock was running fast."
+
+msgid "MINS__FOOT_AUDIT"
+msgstr "CHECK-IN    /    12:10"
+
+msgid "MINS__DO_AUDIT"
+msgstr "Stamp the record"
+
+msgid "MINS__ERR_AUDIT"
+msgstr "Check the airport time against the clock at the desk."
+
+msgid "MINS__ASK_STUB"
+msgstr "The lower stamp cuts through the paper. It was added last."
+
+msgid "MINS__SERIAL"
+msgstr "BAG   /   417"
+
+msgid "MINS__ARRIVED"
+msgstr "GATE 7    /    IN    12:10"
+
+msgid "MINS__DEPARTED"
+msgstr "DESK OUT     12:05"
+
+msgid "MINS__FOOT_STUB"
+msgstr "KEEP FOR COLLECTION"
+
+msgid "MINS__DO_STUB"
+msgstr "Pocket ticket"
+
+msgid "MINS__ASK_CASE"
+msgstr "Tap each wheel to turn it one digit forward."
+
+msgid "MINS__HELP_CASE"
+msgstr "Find the three digits on your ticket."
+
+msgid "MINS__FOOT_CASE"
+msgstr "BLUE LINE    /    CABIN CASE"
+
+msgid "MINS__DO_CASE"
+msgstr "Open case"
+
+msgid "MINS__ERR_CASE"
+msgstr "The catch stuck. Try the three digits on your ticket."
+
+msgid "MINS__ASK_DECK"
+msgstr "Turn each contact to follow the arrows on the wiring plan."
+
+msgid "MINS__HELP_DECK"
+msgstr "→       →       ←"
+
+msgid "MINS__FOOT_DECK"
+msgstr "POWER    /    THREE GREEN LIGHTS"
+
+msgid "MINS__DO_DECK"
+msgstr "Play tape"
+
+msgid "MINS__ERR_DECK"
+msgstr "Each arrow must match the plan below. Green means connected."
+
+msgid "MINS__ASK_CLOCK"
+msgstr "The new cog fits. Set the hands to the station announcement."
+
+msgid "MINS__HELP_CLOCK"
+msgstr "DESK CLOCK      12:%02d"
+
+msgid "MINS__FOOT_CLOCK"
+msgstr "ADJUST IN MINUTES"
+
+msgid "MINS__DO_CLOCK"
+msgstr "Wind clock"
+
+msgid "MINS__ERR_CLOCK"
+msgstr "Listen again. The station said 12:25."
+
+msgid "MINS__ASK_PLAYBACK"
+msgstr "Which recording matches the gate on your ticket?"
+
+msgid "MINS__CHIME_TIME"
+msgstr "STATION     12:25"
+
+msgid "MINS__CHIME_DESK"
+msgstr "DESK STAMP     12:05"
+
+msgid "MINS__FOOT_PLAYBACK"
+msgstr "LOG ONE RECORDING"
+
+msgid "MINS__DO_PLAYBACK"
+msgstr "Keep recording"
+
+msgid "MINS__ASK_BOARD"
+msgstr "The corner of a work order sticks out under a postcard."
+
+msgid "MINS__REPAIR"
+msgstr "CLOCK FAULT"
+
+msgid "MINS__SERVICE"
+msgstr "Replace the lost gear."
+
+msgid "MINS__CABINET"
+msgstr "Sync to the gate chime."
+
+msgid "MINS__FOOT_BOARD"
+msgstr "MAINTENANCE CREW"
+
+msgid "MINS__DO_BOARD"
+msgstr "Back to desk"
+
+msgid "MINS__FILED"
+msgstr "BAG   /   417"
+
+msgid "MINS__CORRECTED"
+msgstr "DESK OUT     12:25"
+
+msgid "MINS__NOTE"
+msgstr "Fifteen minutes in transit. One very embarrassed clerk."
+
+msgid "MINS__ERR_PLAYBACK"
+msgstr "Wrong gate. Check the passenger receipt in your evidence."
+
+msgid "MINS__CHIME0"
+msgstr "GATE 3     /     12:05"
+
+msgid "MINS__CHIME1"
+msgstr "GATE 8     /     12:15"
+
+msgid "MINS__CHIME2"
+msgstr "GATE 7     /     12:25"

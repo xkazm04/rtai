@@ -17,7 +17,7 @@ export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","In
   ["07","switchyard","Switchyard","Precision platformer","switchyard","Take the high route across the moving cranes."],
   ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
   ["10","mail","Air Mail","Arcade flight","air_mail","Carry the missing shipment across the harbour."]];
-const usage = 'node tools/dev/field.mjs [play [id] | check id | bench id | review id | film id | page [hour]]';
+const usage = 'node tools/dev/field.mjs [play [id] | walk | check id | bench id | review id | film id | page [hour]]';
 const root = join(ROOT, 'build/field');
 
 export function live(log) {
@@ -37,20 +37,24 @@ async function main([mode = 'play', id = '', ...extra]) {
     const { publish } = await import('./field_page.mjs');
     return console.log(publish(root, id));
   }
-  const manual = mode === 'play';
+  const walking = mode === 'walk' && !id;
+  const manual = mode === 'play' || walking;
   if (!manual && !['check', 'review', 'bench', 'film'].includes(mode)) throw Error(usage);
   if ((!manual || id) && !jobs.some(row => row[0] === id)) throw Error(usage);
   const dir = join(root, id);
   mkdirSync(dir, { recursive: true });
   const master = join(dir, 'play.avi');
-  const args = [manual || mode === 'bench' ? '--max-fps' : '--fixed-fps', '60'];
+  const args = [(manual && !walking) || mode === 'bench' ? '--max-fps' : '--fixed-fps', '60'];
+  if (mode === 'bench') args.push('--windowed', '--disable-vsync');
+  if (mode === 'check') args.push('--resolution', '1280x800');
   if (mode === 'film') args.push('--write-movie', master);
-  args.push('res://dev/field/host.tscn');
+  args.push(walking ? 'res://dev/field/walk.tscn' : 'res://dev/field/host.tscn');
   const start = Date.now();
   const result = await runGodot(args, {
-    headless: mode === 'check', place: !manual, name: 'field-' + (id || 'board'),
+    headless: mode === 'check', place: walking || !manual, name: 'field-' + (id || 'board'),
     env: { ...process.env, RTAI_FIELD_ID: id, RTAI_FIELD_MODE: mode },
-    timeoutMs: manual ? 86400000 : 900000, onLine: line => console.log(line),
+    stopOn: /^(?:SCRIPT |SHADER )?ERROR:/, stopGraceMs: 200,
+    timeoutMs: walking ? 170000 : manual ? 86400000 : 900000, onLine: line => console.log(line),
   });
   const failed = /^(?:SCRIPT |SHADER )?ERROR:/m.test(result.out) || result.status !== 0;
   if (!manual) {
@@ -68,7 +72,7 @@ async function main([mode = 'play', id = '', ...extra]) {
     }
     if (mode === 'film') {
       if (statSync(master).mtimeMs < start - 1000) throw Error('Missing capture');
-      encode(master);
+      encode(master, true);
     }
   }
   if (failed) throw Error(result.out.slice(-1300));
