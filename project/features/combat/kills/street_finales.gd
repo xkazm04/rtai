@@ -50,11 +50,13 @@ func offer(h: Fighter, event: KillEvent, host: RigHost) -> void:
 		return
 	if not GauntletCombat.regular_wave(_arena) or _view.reduced_motion or not host is ArenaRigs:
 		return
+	if ViewMode.shared().art not in ["p55", "p70"]:
+		return
 	var speed: Vector2 = Vector2.ZERO
 	if _arena.squad_ai != null and _arena.squad_ai.minds.has(h.id):
 		speed = _arena.squad_ai.minds[h.id].agent.vel
 	var cue: FinaleCue = FinaleCue.capture(event, speed, _arena.tick)
-	if cue == null:
+	if cue == null or (cue.machine and not RobotDeathType.on()):
 		return
 	var shot: Take = Take.new()
 	shot.cue = cue
