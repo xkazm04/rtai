@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from contact_measure import intervals, jumps, support
+from contact_measure import intervals, jumps, moving, support
 from contact_pixels import body_and_sole, camera, new_foot, point, source_map, strip
 
 
@@ -15,6 +15,21 @@ def sample(frame, col, row, x=0, y=0):
 
 
 class ContactMeasureTest(unittest.TestCase):
+    def test_scenery_push_is_not_a_completed_moving_support(self):
+        points = [sample(i, 2, row) for i, row in enumerate([7, 0, 1, 2, 3, 4])]
+        for p in points:
+            p.update(section='live', visible=True, vel=[4, 0], pos=np.array([5., 8.]))
+        for i, p in enumerate(points):
+            p['motion'] = moving(points[:i], p)
+        self.assertEqual(list(intervals(points)), [])
+        for i, p in enumerate(points):
+            p['pos'][0] += .02 * i
+            p['motion'] = moving(points[:i], p)
+        self.assertEqual(len(list(intervals(points))), 1)
+        points[2]['pos'] = points[1]['pos']
+        points[2]['motion'] = moving(points[:2], points[2])
+        self.assertEqual(list(intervals(points)), [])
+
     def test_return_to_origin_cannot_hide_a_slide(self):
         points = [sample(0, 0, 7), sample(1, 0, 0), sample(2, 0, 1, 3, 4),
                   sample(3, 0, 2), sample(4, 0, 3), sample(5, 0, 4)]

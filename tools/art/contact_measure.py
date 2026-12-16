@@ -14,6 +14,17 @@ import numpy as np
 from contact_pixels import MOBILE, NEW, SENTRY, camera, point
 
 
+def moving(track, sample):
+    """Visible travel is measured from the actual position after scenery contact.
+
+    A blocked fighter can keep a full-speed steering command. A hit stop
+    can repeat a pose. Neither counts as a fresh travelling sample.
+    """
+    if not track or not consecutive(track[-1], sample):
+        return False
+    return np.linalg.norm(sample['pos'] - track[-1]['pos']) * 60 > .1
+
+
 def tracks(files):
     for path in files:
         found = defaultdict(list)
@@ -30,10 +41,12 @@ def tracks(files):
                     if p is None:
                         continue
                     p['take'] = path.stem
-                    p['motion'] = np.linalg.norm(actor.get('vel', [0, 0])) > .1
+                    track = found[actor['id']]
+                    p['motion'] = moving(track, p)
+                    p['wave'] = frame.get('wave', 0)
                     p['visible'] = bool(np.all(p['screen'] >= 0)
                                         and np.all(p['screen'] < [1280, 720]))
-                    found[actor['id']].append(p)
+                    track.append(p)
         yield from found.values()
 
 
@@ -150,7 +163,8 @@ def report(files, prefix):
             samples.append(dict(**label(p), leg=p['leg'], flight=p['flight'], hidden=p['hidden'],
                                 visible=p['visible'], rx=p['root'][0], ry=p['root'][1],
                                 sx=p['screen'][0], sy=p['screen'][1], wx=p['foot'][0], wy=p['foot'][1],
-                                bx=p['body'][0], by=p['body'][1], source=p['card']))
+                                bx=p['body'][0], by=p['body'][1], source=p['card'],
+                                wave=p['wave'], moving=p['motion']))
     if not transitions:
         raise ValueError('no consecutive samples')
     prefix.parent.mkdir(parents=True, exist_ok=True)
