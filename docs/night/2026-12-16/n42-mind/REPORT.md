@@ -8,7 +8,8 @@ df23406ea. The main rules have the switch off. The candidate has it on.
 
 On 24 unseen seeds B cut rapid side changes from 114 to 29 and long pushes from seven
 to three. A later correction released all three blocked officers. The same 24 pilots
-then showed 30 rapid changes and one new push by a lobber.
+then showed 30 rapid changes and one new push by a lobber. Large turns grew
+more common, from one to five.
 
 I would hold promotion for a human pressure check. The changes cost more health in the
 scripted street tests and one original pilot now dies on wave 3.
@@ -138,6 +139,13 @@ All reach the first live boss frame of wave 5 at 110 HP. B is inactive in that w
   each way gives 16 to 14 in the original 30, 34 to 12 in the first 24, 14 on
   recheck and zero to one in the controls. The largest unexplained surviving turn in the
   original cases is officer 7 on chance-14, steps 366–420, 0.465 m out and 0.868 m back.
+- Larger turns became more common. Requiring 50 cm of actual motion each way on
+  the same 24 gives one on main, four on the first B and five on the revised B.
+  Three are contractors. The two patrol officers change sight between orders.
+  See review/turns.html for the reconstructed paths.
+- Counting every mobile hold, including braced and quiet waits, gives 18, 13 and
+  seven on those 24. The first B misses the half target under this broader rule.
+  Both checks are additional diagnostics after the first blind pass.
 - Early pressure increased. Over the first 600 common steps of wave 1, cut to the
   shorter wave, the original pilots lost 508.8 HP combined on main and 596.4 on B.
   The scripted chance encounters account for 75.6 of the difference. Chance-13 loses
