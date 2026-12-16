@@ -51,6 +51,7 @@ class Contact:
 	var drawings: int = 4
 	var step_m: float = FOUR_STEP_M
 	var registered: StreetPatrolPose
+	var support: FoeSupport
 	var placed: Transform2D
 
 	func configure(strip: String) -> void:
@@ -67,10 +68,13 @@ class Contact:
 			step_m = registered.configure(strip, drawings, running)
 
 	func reset() -> void:
+		FoeFootprint.detach(self)
 		last = Vector2.INF
 		travel = Vector2.ZERO
 
 	func place(at: Vector2, facing: Vector2i, texel: Vector2, ppm: float) -> Transform2D:
+		if support != null:
+			reset()
 		var step: float = CopDiagonalStep.drawing_metres(registered, facing.x, step_m) * ppm
 		var motion: Vector2 = at - last
 		var continuous: bool = motion.is_finite() and motion.length() <= ppm
@@ -124,6 +128,7 @@ class RigContact:
 			sprite.global_transform = placed
 
 	func release() -> void:
+		FoeFootprint.publish(sprite)
 		if RenderingServer.frame_pre_draw.is_connected(pin):
 			RenderingServer.frame_pre_draw.disconnect(pin)
 		if sprite.tree_exiting.is_connected(release):
@@ -166,22 +171,7 @@ static func bind(card: Sprite2D, path: String) -> void:
 
 
 static func plant(rig: CutRig, card: Sprite2D) -> void:
-	if not card.has_meta(CONTACT):
-		return
-	var contact: RigContact = card.get_meta(CONTACT)
-	if contact.actor != rig.actor_id or rig.speed_now <= StreetWalkerCards.MOVING:
-		contact.reset()
-		contact.actor = rig.actor_id
-		contact.pinned = false
-	if rig.speed_now <= StreetWalkerCards.MOVING:
-		return
-	CastCardPose.prime_rig_contact(rig, contact)
-	var facing: Vector2i = Vector2i(card.frame_coords.x, int(card.flip_h))
-	card.global_transform = contact.place(
-		rig.global_position, facing, card.global_scale, SimConst.PX_PER_M
-	)
-	card.frame_coords.y = posmod(contact.cell, contact.drawings)
-	contact.pinned = true
+	FoeFootprint.plant(rig, card)
 
 
 static func rows_of(path: String) -> int:

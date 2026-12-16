@@ -46,11 +46,13 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	var moved: bool = pose.previous.is_finite() and pose.previous != h.pos
 	pose.travel(h.pos)
 	pose.run_velocity = FoeGaitDrive.run_velocity(h, arena, pose.sheets)
+	pose.observe_step(EnemyRigFeed.contact_on(arena), arena.tick, moved)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
 	pose.attack = FoeCastView.attack_row(h, arena)
 	draw_pose(pose, h, moved, arena.tick)
-	_hold_stop(moved)
+	if not pose.contact_step:
+		_hold_stop(moved)
 	_shadow.follow(self, h.pos * SimConst.PX_PER_M)
 
 

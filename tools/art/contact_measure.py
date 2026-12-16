@@ -96,6 +96,8 @@ def jumps(track):
         held = same_support(a, b) and not a['flight'] and not b['flight']
         root = b['root'] - a['root']
         yield dict(**label(b), held=held, turn=turning, root=np.linalg.norm(root),
+                   hidden=a.get('hidden', False) or b.get('hidden', False),
+                   airborne=a['flight'] or b['flight'],
                    foot=np.linalg.norm(b['foot'] - a['foot']),
                    body=np.linalg.norm(b['body'] - a['body'] - root),
                    separation=np.linalg.norm(b['foot'] - b['root']))
@@ -145,7 +147,8 @@ def report(files, prefix):
             contacts.extend(support(stance) for stance in intervals(track))
         transitions.extend(jumps(track))
         for p in track:
-            samples.append(dict(**label(p), leg=p['leg'], flight=p['flight'], visible=p['visible'],
+            samples.append(dict(**label(p), leg=p['leg'], flight=p['flight'], hidden=p['hidden'],
+                                visible=p['visible'], rx=p['root'][0], ry=p['root'][1],
                                 sx=p['screen'][0], sy=p['screen'][1], wx=p['foot'][0], wy=p['foot'][1],
                                 bx=p['body'][0], by=p['body'][1], source=p['card']))
     if not transitions:

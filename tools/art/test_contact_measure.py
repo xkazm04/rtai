@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from contact_measure import intervals, jumps, support
-from contact_pixels import camera, new_foot, point, source_map, strip
+from contact_pixels import body_and_sole, camera, new_foot, point, source_map, strip
 
 
 def sample(frame, col, row, x=0, y=0):
@@ -66,6 +66,31 @@ class ContactMeasureTest(unittest.TestCase):
         x, y = new_foot(mask, 'lobber', 2, 1)
         self.assertGreater(x, 280)
         self.assertLess(y, 250)
+
+    def test_up_right_lobber_tracks_the_toe_above_the_bowl(self):
+        x, y = body_and_sole('res://features/combat/foes/art/lobber.png', 3, 2)[0]
+        self.assertTrue(272 <= x < 289)
+        self.assertTrue(210 < y < 219)
+
+    def test_a_low_hand_or_prop_cannot_win_the_trailing_shoe_search(self):
+        path = 'res://features/characters/art/view/p70/rocket_trooper_planted8_armed_walk.png'
+        x, y = body_and_sole(path, 1, 3)[0]
+        self.assertTrue(143 < x < 160)
+        self.assertTrue(183 < y < 196)
+        x, y = body_and_sole(path, 0, 2)[0]
+        self.assertTrue(156 < x < 175)
+        self.assertTrue(209 < y < 218)
+
+    def test_occluded_trailing_shoes_are_not_complete_supports(self):
+        frame = dict(tick=6, camera=[1, 0, 0, .8, 0, 0])
+        for pitch, hidden in ((55, 3), (70, 7)):
+            path = ('res://features/characters/art/view/'
+                    f'p{pitch}/contractor_planted8_armed_walk.png')
+            actor = dict(kind='contractor', id=2, pos=[2, 1], flip=True,
+                         card=dict(path=path, col=1, row=hidden, xf=[0, 0, -1, 0, 0, .8]))
+            self.assertTrue(point(frame, actor)['hidden'])
+            actor['card']['row'] -= 1
+            self.assertFalse(point(frame, actor)['hidden'])
 
 
 if __name__ == '__main__':

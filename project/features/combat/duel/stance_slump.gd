@@ -53,7 +53,9 @@ func _process(_delta: float) -> void:
 func hold(card: Sprite2D, ground: Vector2, angle: float) -> void:
 	var contact: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
 	var upright: Transform2D = Transform2D(0.0, card.global_scale, 0.0, ground)
-	var placed: Transform2D = Transform2D(angle, card.global_scale, 0.0, ground)
+	if contact.pinned and contact.support != null:
+		upright = contact.support.placed
+	var placed := Transform2D(upright.x.rotated(angle), upright.y.rotated(angle), upright.origin)
 	if contact.registered != null:
 		var ink: Vector4 = contact.registered.marks[
 			card.frame_coords.x * card.vframes + card.frame_coords.y

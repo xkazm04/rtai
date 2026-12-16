@@ -134,6 +134,17 @@ func settle_jolt() -> void:
 
 func _place(at: Vector2, face: Vector2i, moving: bool, pose: CastCardPose) -> void:
 	var running: bool = texture.resource_path == pose.sheets.run
+	if pose.contact_step and _contact != null and _contact.registered != null:
+		if not visible:
+			_contact.reset()
+		var hint: Vector2 = pose.run_velocity * SimConst.PX_PER_M / SimClock.TICK_RATE
+		transform = FoeFootprint.place(_contact, at, face, _base_scale, hint)
+		frame_coords.y = _contact.cell
+		FoeFootprint.publish(self, _contact.support)
+		return
+	FoeFootprint.publish(self)
+	if _contact != null and _contact.support != null:
+		_contact.reset()
 	if _contact != null and (moving or running):
 		pose.prime_run(_contact, texture.resource_path)
 		if running and at == _contact.last and face == _contact.face:

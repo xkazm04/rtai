@@ -16,7 +16,7 @@ import cast_foe_soles as foes
 import cast_patrol_soles as patrol
 import cast_thug_soles as thug
 import cast_warden_soles as warden
-from cast_soles import ROOT, bounds
+from cast_soles import ROOT, band, bounds
 
 sys.path.insert(0, str(ROOT / "tools" / "film"))
 from foot_slide import sole_x
@@ -28,19 +28,43 @@ MOBILE = ('patrol_cop', 'contractor', 'robot_thug', 'robot_gunner', 'riot_cop',
 SHEETS = {row[2]: key for key, row in foes.SHEETS.items()}
 
 
+def walking_shoe(mask, name, pitch, col, row):
+    """Overrides after overlay inspection. Windows are percentages of opaque width."""
+    if name == 'lancer' and pitch == 70:
+        # A low prop competes with the boot in front. In the next column, separate
+        # the small trailing boot from the hand above and to its left.
+        if col == 0 and row in (2, 6):
+            return band(mask, (35, 57))
+        if col == 1 and row in (3, 7):
+            return band(mask, (35, 46))
+    # Looking up-right the backwards toe is lower than the planted lead heel.
+    # The unmodified lowest-point search would jump two legs in a single stance.
+    if col == 3:
+        if name == 'thug' and (row in (0, 4) or (pitch == 70 and row in (1, 3))):
+            return band(mask, (43, 74))
+        if name == 'gunner' and row == 0:
+            return band(mask, (58, 83))
+        if name == 'contractor' and (row in (0, 4) or (pitch == 70 and row == 1)):
+            return band(mask, (52, 86))
+    return thug.sole(mask, name, pitch, col, row)
+
+
 # Windows [left, right) in the 512-texel cell. The bowl hangs below the sole.
 # Col 3 row 1 hides the support behind it. Keep the visible raised toe for turn
 # comparisons, but never count that pose as grounded.
 LOBBER_WINDOWS = (
     ((285, 351), (258, 308), (266, 312), (259, 319), (113, 207)),
     ((284, 355), (271, 341), (277, 335), (305, 362), (149, 227)),
-    ((282, 346), (279, 344), (266, 328), (125, 193), (146, 225)),
+    ((282, 346), (279, 344), (266, 328), (272, 289), (146, 225)),
 )
 
 
 def new_foot(mask, kind, col, row):
     left, right = LOBBER_WINDOWS[row][col] if kind == 'lobber' else (0, mask.shape[1])
-    window = mask[:, left:right]
+    # Col 3 row 2 shows the lead toe just above the bowl, with the other leg
+    # turned sole-first towards the viewer. There is a gap above the rim at y=218.
+    end = 219 if (kind, col, row) == ('lobber', 3, 2) else mask.shape[0]
+    window = mask[:end, left:right]
     x = left + sole_x(window) + .5
     y = np.flatnonzero(window.any(axis=1))[-1] + .5
     return np.array([x, y])
@@ -70,7 +94,7 @@ def body_and_sole(path, col, row):
     file = Path(path).name
     pitch = 55 if '/p55/' in path else 70
     if file in SHEETS:
-        foot = thug.sole(mask, SHEETS[file], pitch, col, row)
+        foot = walking_shoe(mask, SHEETS[file], pitch, col, row)
     elif file in door.ROWS:
         foot = door.sole(mask, pitch, col, row, file)
     elif file == warden.STRIP:
@@ -148,9 +172,14 @@ def point(frame, actor):
         body = origin + axes @ centre - offset
         half = 1 if kind in NEW else (door.ROWS.get(Path(path).name, 8) // 2)
         phase, leg = row % half, row // half
-    flight = ('_run' in path and phase == half - 1) or (kind, col, row) == ('lobber', 3, 1)
+    # These three cells hide the grounded leg. The clipped edge stays in the turn
+    # series as an explicit worst case. It cannot certify a complete stance.
+    hidden = ((kind, col, row) == ('lobber', 3, 1) or
+              (kind == 'contractor' and '_run' not in path and col == 1
+               and row == (3 if '/p55/' in path else 7)))
+    flight = ('_run' in path and phase == half - 1) or hidden
     return dict(kind=kind, id=actor['id'], tick=frame['tick'], section=frame.get('shot', 'live'),
                 frame=frame.get('frame', frame['tick']), local=frame.get('local'), root=root,
                 card=path, col=col, row=row, flip=flip, leg=leg, phase=phase, half=half,
-                flight=flight, foot=foot, body=body, screen=foot + offset,
+                flight=flight, hidden=hidden, foot=foot, body=body, screen=foot + offset,
                 body_screen=body + offset, pos=np.array(actor['pos']), cut=frame.get('cut', False))

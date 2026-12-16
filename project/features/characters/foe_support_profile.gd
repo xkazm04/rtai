@@ -1,0 +1,124 @@
+class_name FoeSupportProfile
+extends RefCounted
+## Registration is local to the drawn cell. Only the stance clock uses metres.
+## Four poses belong to one support, except the carrier (two) and the new pair (one).
+const PPM: float = SimConst.PX_PER_M
+const WALK: Vector2 = Vector2(0.13, 0.175)
+const RUN: Vector2 = Vector2(0.20, 0.27)
+const NEW_STEP: float = 0.40
+
+var marks: Array[Vector4]
+var original: Array[Vector4]
+var count: int
+var half: int
+var running: bool
+var first: int = 0
+var heavy: bool
+var hidden: int = -1
+var _shoulders: Array[Vector2] = []
+
+
+static func cast(path: String, pose: StreetPatrolPose) -> FoeSupportProfile:
+	var book := FoeSupportProfile.new()
+	book.original = pose.marks
+	book.count = pose.count
+	book.half = pose.half
+	book.running = pose.flight
+	var low: bool = path.get_base_dir().get_file() == "p55"
+	var file: String = path.get_file()
+	book.marks = book._measured(file, low)
+	book._shoulders = _upper(file, low)
+	book.heavy = (
+		file
+		in [
+			CastDoorAnchors.SHEET,
+			CastThugAnchors.EIGHT,
+			CastGunnerAnchors.EIGHT,
+			CastGunnerAnchors.RUN_EIGHT
+		]
+	)
+	# The active contact also supplies the pivot for a lean over a held boot.
+	pose.marks = book.marks
+	return book
+
+
+func _measured(file: String, low: bool) -> Array[Vector4]:
+	var table: Array[Vector4] = original
+	match file:
+		CastContractorAnchors.EIGHT:
+			# The trailing shoe disappears behind the front leg. Do not pin a cuff.
+			hidden = 8 + (3 if low else 7)
+			table = ContractorSoles.WALK55 if low else ContractorSoles.WALK70
+		CastContractorAnchors.RUN_EIGHT:
+			table = ContractorSoles.RUN55 if low else ContractorSoles.RUN70
+		CastGunnerAnchors.EIGHT:
+			table = GunnerSoles.WALK55 if low else GunnerSoles.WALK70
+		CastGunnerAnchors.RUN_EIGHT:
+			table = GunnerSoles.RUN55 if low else GunnerSoles.RUN70
+		CastThugAnchors.EIGHT:
+			table = FoeWalkSoles.THUG55 if low else FoeWalkSoles.THUG70
+		CastLancerAnchors.EIGHT:
+			table = FoeWalkSoles.LANCER55 if low else FoeWalkSoles.LANCER70
+	return table
+
+
+static func _upper(file: String, low: bool) -> Array[Vector2]:
+	match file:
+		StreetCopWalk.EIGHT:
+			return FoeCardShoulders.PATROL55 if low else FoeCardShoulders.PATROL70
+		StreetCopWalk.RUN:
+			return FoeCardShoulders.RUN55 if low else FoeCardShoulders.RUN70
+		CastRiotAnchors.EIGHT:
+			return FoeCardShoulders.RIOT55 if low else FoeCardShoulders.RIOT70
+		CastSwatAnchors.EIGHT:
+			return FoeCardShoulders.SWAT55 if low else FoeCardShoulders.SWAT70
+		CastSwatAnchors.RUN_EIGHT:
+			return FoeCardShoulders.SWAT_RUN55 if low else FoeCardShoulders.SWAT_RUN70
+		CastDoorAnchors.FOUR:
+			return FoeCardShoulders.CARRIER55 if low else FoeCardShoulders.CARRIER70
+	return []
+
+
+static func pair(kind: StringName) -> FoeSupportProfile:
+	var book := FoeSupportProfile.new()
+	book.count = 3
+	book.first = 1
+	book.half = 1
+	book.heavy = kind != &"pouncer"
+	match kind:
+		&"pouncer":
+			book.marks = NewFoeSoles.POUNCER
+		&"winch":
+			book.marks = NewFoeSoles.WINCH
+		&"lobber":
+			book.marks = NewFoeSoles.LOBBER
+			book.hidden = 3 * book.count + 1
+		&"snapper":
+			book.marks = NewFoeSoles.SNAPPER
+	return book
+
+
+func grounded(column: int, cell: int) -> bool:
+	var air: bool = running and posmod(cell, half) == half - 1
+	return not air and column * count + cell != hidden
+
+
+func length_px(along: Vector2) -> float:
+	if first == 1:
+		return NEW_STEP * PPM
+	var span: Vector2 = RUN if running else WALK
+	var metres: float = lerpf(span.x, span.y, absf(along.x))
+	if heavy and half > 2:
+		metres *= 1.18
+	return metres * PPM
+
+
+func ink(face: Vector2i, cell: int) -> Vector4:
+	var point: Vector4 = marks[face.x * count + cell]
+	if not _shoulders.is_empty():
+		point.z = _shoulders[face.x].x
+		point.w = _shoulders[face.x].y
+	if face.y:
+		point.x = -point.x
+		point.z = -point.z
+	return point

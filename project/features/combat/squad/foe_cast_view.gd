@@ -43,7 +43,6 @@ static func draws_launcher(h: Fighter) -> bool:
 	return h.archetype == &"rocket_trooper" and h.alive() and CastCards.current(h.archetype) == null
 
 
-## Called during normal arena feed construction, before the pool poses this tick.
 func feed(h: Fighter, i: int) -> void:
 	if h.archetype in [&"patrol_cop", &"swat"] and RangedTell.left(h, _arena) > 0:
 		_rigs.feed.flags[i] |= RigFeed.Flag.AIM_TELL
@@ -69,6 +68,7 @@ func feed(h: Fighter, i: int) -> void:
 	pose.tick = _arena.tick
 	pose.travel(h.pos)
 	pose.run_velocity = FoeGaitDrive.run_velocity(h, _arena, sheets)
+	pose.track_contact(_rigs.feed, i)
 	pose.attack = attack_row(h, _arena)
 	_rows[h] = i
 	var rig: CutRig = _rigs.rig_for(h.id)
