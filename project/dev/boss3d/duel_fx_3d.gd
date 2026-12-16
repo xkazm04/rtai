@@ -4,8 +4,7 @@ extends Node3D
 const HEAT: Color = Color(2.6, .24, .018)
 const GHOST: Color = Color(.06, 2.1, 1.73)
 const CORE: Color = Color(3, 2.5, 1.37)
-var _mark: MeshInstance3D = MeshInstance3D.new()
-var _shader: ShaderMaterial = ShaderMaterial.new()
+var _mark := DuelWarning3D.new()
 var _lines: ImmediateMesh = ImmediateMesh.new()
 var _streak: StandardMaterial3D = StandardMaterial3D.new()
 var _drawing: bool = false
@@ -15,12 +14,6 @@ var _sparks: Array[Spark] = []
 
 
 func _ready() -> void:
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = Vector2(48, 48)
-	_mark.mesh = plane
-	_mark.position.y = .038
-	_shader.shader = preload("res://dev/servo3d/hazard.gdshader")
-	_mark.material_override = _shader
 	add_child(_mark)
 	var strands: MeshInstance3D = MeshInstance3D.new()
 	strands.mesh = _lines
@@ -57,7 +50,7 @@ func animate(d: DuelState3D, worker: DuelWorker3D, rig: DuelRig3D) -> void:
 		_bolt(chest, rig.body.global_position, d.tick + 37)
 	if d.dodge:
 		_beam(chest, chest - DuelKit3D.at(d.dash_dir, 0) * 1.95, .18, GHOST)
-	if d.parry:
+	if d.parry or d.riposte:
 		_arc(chest, .86, 0, TAU, GHOST)
 	if d.swing:
 		var hand: MeshInstance3D = worker.glove[0 if d.combo == 2 else 1]
@@ -79,35 +72,23 @@ func _begin_frame(d: DuelState3D) -> void:
 		_eye = lens.global_position
 	_lines.clear_surfaces()
 	_drawing = false
-	var wave: bool = d.move.id == &"pulse" and d.left <= 0
-	var rush: bool = d.move.id == &"rush" and d.left >= -d.RUSH_TICKS
-	_mark.visible = (
-		d.tick >= d.INTRO and (d.left > 0 or wave or rush) and not d.ended() and not d.broken
-	)
-	if not _mark.visible:
-		return
-	var kind: int = 2 if wave else (1 if d.move.id == &"rush" else 0)
-	var pos: Vector2 = d.boss if d.move.id == &"pulse" else d.target
-	var radius: float = 3.6 if d.move.id == &"pulse" else d.move.reach
-	_shader.set_shader_parameter(&"start", d.boss)
-	_shader.set_shader_parameter(&"target", d.destination() if rush else pos)
-	_shader.set_shader_parameter(&"attack", kind)
-	_shader.set_shader_parameter(&"fill_amount", 1. - float(d.left) / d.duration)
-	_shader.set_shader_parameter(&"reach", radius)
-	_shader.set_shader_parameter(&"wave", d.wave())
-	_shader.set_shader_parameter(&"tick", float(d.tick))
+	_mark.project(d)
 
 
 func _events(d: DuelState3D, chest: Vector3, rig: DuelRig3D) -> void:
 	for cue: StringName in d.cues:
 		match cue:
-			&"counter", &"burst", &"slam":
+			&"counter", &"burst", &"slam", &"slip", &"punish":
 				_shower(chest, GHOST, 44)
 			&"hurt":
 				_shower(chest, HEAT, 31)
 			&"impact":
 				if d.move.id == &"drop":
 					_shower(DuelKit3D.at(d.target, .14), HEAT, 29)
+				elif d.move.id == &"sort":
+					@warning_ignore("integer_division")
+					var slot: int = -d.left / DuelPattern3D.INTERVAL
+					_shower(DuelKit3D.at(d.pattern.marks[slot], .14), HEAT, 29)
 				else:
 					for rim: MeshInstance3D in rig.impacts:
 						_shower(rim.global_position, HEAT, 26)

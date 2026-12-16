@@ -8,6 +8,7 @@ import { runGodot } from '../lib/godot.mjs';
 import { validate } from '../lib/mini_schema.mjs';
 import { PROJECT, ROOT, readJson } from '../lib/repo.mjs';
 import { encode } from './boss3d_movie.mjs';
+import { writeStudy } from './boss3d_study.mjs';
 import { writeReview } from './boss3d_review.mjs';
 
 const table = join(PROJECT, 'data/tables/boss3d.json');
@@ -16,7 +17,13 @@ const schema = readJson(join(PROJECT, 'data/schemas/boss3d.schema.json'));
 const fields = schema.properties.bosses.items.properties;
 const labels = ['BOSS', 'TITLE', 'DETAIL', 'START', 'CATCH', 'RUSH', 'DROP', 'OPEN', 'PHASE',
   'EXPRESS', 'PHASE2', 'RETURN', 'RETURNED', 'WIN'];
-const help = 'Usage: node tools/dev/boss3d.mjs [play | check | review | bench | film <boss> [style] | new <id> <style> [source-boss] [--dry-run]]';
+const help = 'Usage: node tools/dev/boss3d.mjs [play | check | study | review | bench | film <boss> [style] | new <id> <style> [source-boss] [--dry-run]]';
+
+// Mirror DuelThreat3D lock_time and last. The runtime validates these limits independently.
+const limits = {
+  drop: ['servo', 30, 0], sweep: ['servo', 34, 30], sort: ['servo', 38, 40],
+  pulse: ['kiln', 30, 74], rush: ['kiln', 30, 18], clamp: ['kiln', 34, 16], vent: ['kiln', 40, 38],
+};
 
 export function check(data, po) {
   const issues = validate(schema, data);
@@ -32,8 +39,13 @@ export function check(data, po) {
     for (const name of [...phase_one, ...phase_two]) {
       if (!moves.has(name)) throw Error(id + ' needs a move definition for ' + name);
     }
+    for (const pool of [phase_one, phase_two]) {
+      if (new Set(pool).size !== pool.length) throw Error(id + ' repeats a phase choice');
+    }
     for (const move of steps) {
-      if (move.tell - boss.tell_reduction <= 30 || move.recovery - boss.recovery_reduction <= 18) {
+      const [rig, lock, last] = limits[move.id];
+      if (boss.rig !== rig) throw Error(id + ' cannot animate ' + move.id + ' on ' + boss.rig);
+      if (move.tell - boss.tell_reduction <= lock || move.recovery - boss.recovery_reduction <= Math.max(last, 18)) {
         throw Error(id + ' cuts off target lock or contact on ' + move.id);
       }
     }
@@ -108,6 +120,24 @@ export function pacing({ schema, usec, px }, bosses, styles) {
 async function main([mode = 'play', ...args]) {
   const po = readFileSync(english, 'utf8');
   const data = check(readJson(table), po);
+  if (mode === 'study' && !args.length) {
+    const dir = join(ROOT, 'build/boss3d');
+    mkdirSync(dir, { recursive: true });
+    const output = join(dir, 'study.json');
+    const start = Date.now();
+    const flags = ['--fixed-fps', '60', 'res://dev/boss3d/duel_study_3d.tscn'];
+    const result = await runGodot(flags, { headless: true, name: 'boss-study', timeoutMs: 240000 });
+    if (result.status !== 0 || /^(?:SCRIPT )?ERROR:/m.test(result.out) || statSync(output).mtimeMs < start - 1000) {
+      throw Error('Study failed\n' + result.out.slice(-1400));
+    }
+    const log = readJson(output);
+    const page = writeStudy(dir, log, data.bosses);
+    console.table(log.rows.map(({ boss, profile, hp, hull, steps, repeats, moves }) =>
+      ({ boss, profile, hp, hull, steps, repeats, moves: moves.join(' ') })));
+    console.log(output);
+    console.log(page);
+    return;
+  }
   if (mode === 'bench' && !args.length) {
     const dir = join(ROOT, 'build/boss3d');
     mkdirSync(dir, { recursive: true });

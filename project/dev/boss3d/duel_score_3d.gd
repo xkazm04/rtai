@@ -4,6 +4,9 @@ extends RefCounted
 
 const TABLE: String = "res://data/tables/boss3d.json"
 const SCHEMA: String = "gtai.boss3d/1"
+const ACTIONS: Dictionary = {
+	&"servo": [&"drop", &"sort", &"sweep"], &"kiln": [&"pulse", &"rush", &"clamp", &"vent"]
+}
 static var _book: Dictionary[StringName, DuelScore3D] = {}
 
 var id: StringName
@@ -21,6 +24,8 @@ var opener_radius: float
 var return_damage: int
 var slam_damage: int
 var slam_range: float
+var spacing: float
+var footwork: float
 var speed: float
 var phase_one: Array[StringName] = []
 var phase_two: Array[StringName] = []
@@ -83,6 +88,8 @@ func _read(t: DataTable, row: Dictionary) -> void:
 	return_damage = t.integer(row, "return_damage")
 	slam_damage = t.integer(t.raw, "slam_damage")
 	slam_range = t.num(t.raw, "slam_range")
+	spacing = t.num(row, "spacing")
+	footwork = t.num(row, "footwork")
 	speed = t.num(t.raw, "speed")
 	phase_percent = t.integer(row, "phase_percent")
 	tell_reduction = t.integer(row, "tell_reduction")
@@ -101,9 +108,16 @@ func _moves(t: DataTable, row: Dictionary, errors: Array[String]) -> void:
 		move.reach = t.num(step, "radius")
 		move.recovery = t.integer(step, "recovery")
 		move.tell = t.integer(step, "tell")
-		if moves.has(move.id) or move.id not in [&"drop", &"rush", &"pulse"]:
+		move.inside = t.num(step, "inside")
+		move.outside = t.num(step, "outside")
+		move.lead = t.integer(step, "lead")
+		move.answer = StringName(t.text(step, "answer"))
+		if moves.has(move.id) or move.id not in ACTIONS.get(rig, []):
 			errors.append("%s invalid or repeated move %s" % [id, move.id])
-		if move.tell - tell_reduction <= 30 or move.recovery - recovery_reduction <= 18:
+		if (
+			move.tell - tell_reduction <= DuelThreat3D.lock_time(move.id)
+			or move.recovery - recovery_reduction <= _minimum(move.id)
+		):
 			errors.append("%s %s cuts off target lock or contact" % [id, move.id])
 		moves[move.id] = move
 	_route(t.array(row, "phase_one"), phase_one, errors)
@@ -115,10 +129,16 @@ func _moves(t: DataTable, row: Dictionary, errors: Array[String]) -> void:
 			errors.append("%s missing move %s" % [id, key])
 
 
+func _minimum(key: StringName) -> int:
+	return maxi(18, DuelThreat3D.last(key))
+
+
 func _route(items: Array, route: Array[StringName], errors: Array[String]) -> void:
 	for key: Variant in items:
 		if key is String:
 			var text: String = key
+			if route.has(StringName(text)):
+				errors.append("%s repeats %s in one phase" % [id, text])
 			route.append(StringName(text))
 		else:
 			errors.append("%s move ID must be a string" % id)
@@ -126,6 +146,10 @@ func _route(items: Array, route: Array[StringName], errors: Array[String]) -> vo
 
 class Move:
 	var id: StringName
+	var inside: float
+	var outside: float
+	var answer: StringName
+	var lead: int
 	var damage: int
 	var reach: float
 	var recovery: int

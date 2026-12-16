@@ -1,54 +1,61 @@
 {
   "bosses": [
     {
-      "boss_hp": 3700,
+      "boss_hp": 3310,
       "break_limit": 100,
+      "footwork": 5.1,
       "id": "servo",
       "loc_prefix": "DELIVERY",
       "opener_radius": 2.25,
       "phase_one": [
         "drop",
-        "rush",
-        "pulse",
-        "drop",
-        "pulse",
-        "rush"
+        "sweep",
+        "sort"
       ],
       "phase_percent": 50,
       "phase_two": [
-        "drop",
-        "drop",
-        "rush",
-        "pulse",
-        "rush",
-        "drop",
-        "pulse"
+        "sort",
+        "sweep",
+        "drop"
       ],
       "radius": 12,
       "recovery_reduction": 12,
       "return_damage": 92,
       "rig": "servo",
+      "spacing": 6.2,
       "steps": [
         {
+          "answer": "air",
           "damage": 20,
           "id": "drop",
+          "inside": 0.43,
+          "lead": 10,
+          "outside": 1.56,
           "radius": 2.25,
-          "recovery": 64,
+          "recovery": 72,
           "tell": 104
         },
         {
-          "damage": 24,
-          "id": "rush",
-          "radius": 2.25,
-          "recovery": 80,
-          "tell": 66
+          "answer": "flurry",
+          "damage": 23,
+          "id": "sweep",
+          "inside": 0.56,
+          "lead": 0,
+          "outside": 0,
+          "radius": 1.43,
+          "recovery": 78,
+          "tell": 82
         },
         {
+          "answer": "orbit",
           "damage": 18,
-          "id": "pulse",
-          "radius": 0.66,
-          "recovery": 81,
-          "tell": 64
+          "id": "sort",
+          "inside": 0.84,
+          "lead": 14,
+          "outside": 1.29,
+          "radius": 2,
+          "recovery": 104,
+          "tell": 103
         }
       ],
       "style": "express",
@@ -57,41 +64,72 @@
     {
       "boss_hp": 2580,
       "break_limit": 86,
+      "footwork": 4.8,
       "id": "kiln",
       "loc_prefix": "KILN",
       "opener_radius": 2.25,
       "phase_one": [
         "pulse",
-        "rush",
-        "rush",
-        "pulse"
+        "clamp",
+        "vent",
+        "rush"
       ],
       "phase_percent": 55,
       "phase_two": [
+        "vent",
         "rush",
-        "pulse",
-        "pulse",
-        "rush",
+        "clamp",
         "pulse"
       ],
       "radius": 12,
       "recovery_reduction": 8,
       "return_damage": 0,
       "rig": "kiln",
+      "spacing": 2.8,
       "steps": [
         {
+          "answer": "guard",
+          "damage": 21,
+          "id": "pulse",
+          "inside": 1.23,
+          "lead": 0,
+          "outside": 0.25,
+          "radius": 0.8,
+          "recovery": 84,
+          "tell": 72
+        },
+        {
+          "answer": "escape",
           "damage": 24,
           "id": "rush",
+          "inside": 0.14,
+          "lead": 16,
+          "outside": 1.38,
           "radius": 2.42,
           "recovery": 82,
           "tell": 73
         },
         {
-          "damage": 21,
-          "id": "pulse",
-          "radius": 0.8,
-          "recovery": 84,
-          "tell": 72
+          "answer": "flurry",
+          "damage": 26,
+          "id": "clamp",
+          "inside": 1.1,
+          "lead": 0,
+          "outside": 0,
+          "radius": 1.33,
+          "recovery": 76,
+          "tell": 80
+        },
+        {
+          "answer": "orbit",
+          "damage": 19,
+          "id": "vent",
+          "inside": 0.51,
+          "lead": 19,
+          "outside": 1.31,
+          "radius": 1.5,
+          "recovery": 97,
+          "tell": 94
         }
       ],
       "style": "night",

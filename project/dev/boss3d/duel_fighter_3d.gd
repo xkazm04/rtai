@@ -42,7 +42,10 @@ var burst: int = 0
 var freeze: int = 0
 var returns: int = 0
 var cues: Array[StringName] = []
-var _index: int = 0
+var brain: DuelBrain3D = DuelBrain3D.new()
+var pattern: DuelPattern3D = DuelPattern3D.new()
+var stride: Vector2
+var riposte: int = 0
 var _lock: int = 0
 var _chain: int = 0
 var _spent: bool = false
@@ -58,24 +61,17 @@ func _init(boss_id: StringName) -> void:
 	duration = left
 
 
-func ended() -> bool:
-	return hp <= 0 or hull <= 0
-
-
 func distance() -> float:
 	return player.distance_to(boss)
 
 
-func wave() -> float:
-	return WAVE_SPEED * (1 - left)
-
-
-func height() -> float:
-	var u: float = float(air) / AIR_TIME
+func height(ahead: int = 0) -> float:
+	var u: float = float(maxi(0, air - ahead)) / AIR_TIME
 	return 7.6 * u * (1. - u)
 
 
 func _decay() -> void:
+	riposte = maxi(0, riposte - 1)
 	air = maxi(0, air - 1)
 	slam = maxi(0, slam - 1)
 	dodge = maxi(0, dodge - 1)
@@ -150,7 +146,20 @@ func _strike(aim: Vector2) -> void:
 	if swing > contact and distance() > 2.45:
 		player += aim * .168
 	if swing == contact and distance() <= 3.36:
-		_hit(41 if height() > 1.0 else (32 if combo == 3 else 17), 9 if combo == 3 else 4)
+		var damage: int = 41 if height() > 1.0 else (32 if combo == 3 else 17)
+		var flank: bool = (
+			move.id == &"vent"
+			and left <= 0
+			and -left <= DuelPattern3D.FIRE
+			and not broken
+			and absf(boss.direction_to(player).dot(facing)) < .61
+		)
+		if riposte or flank:
+			_hit(damage + 31, 26)
+			riposte = 0
+			cues.append(&"punish")
+		else:
+			_hit(damage, 9 if combo == 3 else 4)
 
 
 func _separate() -> void:
@@ -173,7 +182,6 @@ func _hit(damage: int, stress: int) -> void:
 		cues.append(&"win")
 	elif phase == 1 and hull * 100 <= score.boss_hp * score.phase_percent:
 		phase = 2
-		_index = -1
 		_stun(90)
 		cues.append(&"phase")
 	elif broken == 0:

@@ -1,6 +1,13 @@
 class_name DuelLegend3D
 extends Control
 ## Show the controls for one rotation, on device changes and while paused.
+const HINTS: Dictionary[StringName, StringName] = {
+	&"sweep": &"DELIVERY__SWEEP",
+	&"sort": &"DELIVERY__SORT",
+	&"clamp": &"DELIVERY__CLAMP",
+	&"vent": &"DELIVERY__VENT",
+	&"pulse": &"DELIVERY__PULSE"
+}
 var _font: FontVariation = FontVariation.new()
 var _pad: bool = false
 var _help: String = ""
@@ -27,6 +34,39 @@ func device(pad: bool) -> void:
 	var text: String = tr(&"DELIVERY__PAD") if _pad else tr(&"DELIVERY__KEYS")
 	_help = ActionLabels.with_keys(text, _pad)
 	queue_redraw()
+
+
+func hint(d: DuelState3D, eta: int) -> String:
+	var id: StringName = d.move.id
+	if eta > 0:
+		if covered(d, eta):
+			return ""
+		if DuelThreat3D.can_guard(id) and eta < d.score.guard_ticks:
+			return _key(&"guard", &"DELIVERY__COUNTER")
+		if DuelThreat3D.can_jump(id) and eta <= 25 and eta >= 7:
+			return _key(&"sprint", &"DELIVERY__JUMP")
+		if not DuelThreat3D.can_guard(id) and eta <= 12:
+			var prompt: StringName = &"DELIVERY__DODGE" if id == &"pulse" else &"DELIVERY__EVADE"
+			return _key(&"roll" if _pad else &"dash", prompt)
+	if eta < 0 and (d.left <= 0 or id == &"drop") and id not in [&"vent", &"sort"]:
+		return ""
+	var name_key: StringName = d.score.label(&"RUSH" if id == &"rush" else &"DROP")
+	var key: StringName = HINTS.get(id, name_key)
+	return tr(key)
+
+
+static func covered(d: DuelState3D, eta: int) -> bool:
+	if d.dodge > eta or d.burst > eta or d.hurt > eta:
+		return true
+	if DuelThreat3D.can_guard(d.move.id) and d.parry > eta:
+		return true
+	if DuelThreat3D.can_jump(d.move.id) and d.air > eta:
+		return d.height(eta) > DuelThreat3D.CLEAR
+	return false
+
+
+func _key(action: StringName, copy: StringName) -> String:
+	return "[%s]  %s" % [ActionLabels.name_of(action, _pad), tr(copy)]
 
 
 func _draw() -> void:

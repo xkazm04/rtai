@@ -60,14 +60,14 @@ extra material passes if [live pacing](README.md#reproduce-and-critique) deterio
 ## Use the Servo checker within its limits
 
 ```powershell
-node tools/dev/servo3d.mjs express
-python tools/art/check_express.py --json
+node tools/dev/boss3d.mjs review
+python tools/art/check_express.py --review --json
 ```
 
 Run the [checker](../../../tools/art/check_express.py) immediately after the Servo
-capture. The next treatment reuses the same PNG names. With Pillow installed it measures
+review. The event-based set covers thirteen poses, including both new attacks. With Pillow it measures
 areas of the central 16:10 crop at 640×400. Its rectangles, including the collar, visor,
-racks and shadows around frame 0310, describe **a prior approved Servo take**.
+racks and shadows around frame 0310, describe **the Servo rig in Express Blue**. The numbered checks without `--review` apply to archived takes at `49ba465dd`.
 
 A change to the camera, pilot or encounter can move an action to a different image.
 Locate the corresponding pose first. Compare it with the approved take before proposing

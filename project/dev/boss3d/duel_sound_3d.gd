@@ -3,6 +3,8 @@ extends Node
 
 const CUES: Dictionary[StringName,StringName] = {
 	&"counter": &"impact_perfect_ring",
+	&"slip": &"stance_parry",
+	&"punish": &"foe_snap_clap",
 	&"guard": &"foe_shield",
 	&"dash": &"melee_cut",
 	&"jump": &"servo",
@@ -18,6 +20,15 @@ const CUES: Dictionary[StringName,StringName] = {
 	&"swing": &"melee_claw",
 	&"hit": &"hit_metal",
 	&"impact": &"ghost_press_land"
+}
+
+const TELLS: Dictionary[StringName, StringName] = {
+	&"sweep": &"foe_winch_cable",
+	&"sort": &"foe_lob_tell",
+	&"clamp": &"foe_snap_tell",
+	&"rush": &"foe_winch_tell",
+	&"pulse": &"ghost_press_tell",
+	&"vent": &"foe_cannon_charge"
 }
 
 var service: AudioService = AudioService.new(AudioTables.shipped(), BossMusic.SEED)
@@ -40,6 +51,7 @@ func play(d: DuelState3D) -> void:
 		if cue in [&"win", &"loss"]:
 			service.loops.set_on(&"boss_loop", false)
 		if CUES.has(cue):
+			var sound: StringName = TELLS.get(d.move.id, CUES[cue]) if cue == &"tell" else CUES[cue]
 			var pos: Vector2 = d.boss if cue in [&"tell", &"phase", &"break"] else d.player
 			@warning_ignore("return_value_discarded")
-			service.cue(CUES[cue], pos, _clock)
+			service.cue(sound, pos, _clock)

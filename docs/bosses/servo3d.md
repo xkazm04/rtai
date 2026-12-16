@@ -21,10 +21,14 @@ The help strip follows the input map. After the fight, confirm retries and pause
 ## First run
 
 1. **Catch the first parcel from above.** Counter as the two rings meet. A successful catch starts the fight with 32 ghost charge. A miss is safe. You can move during the camera turn.
-2. **Watch the ground.** The delivery mark tracks Rivet until 30 simulation steps before impact. A counter sends the package back with a visible return flight. Dodging out of the mark also works. The rush follows a marked lane. Guard just before contact or step across the lane.
-3. **Jump the shockwave.** The warning accounts for how far the expanding front has to travel. When the late cue appears, dodge inward through the wave. Guard cannot stop it.
+2. **Watch the ground.** The delivery mark tracks Rivet until 30 simulation steps before impact. A counter sends the package back with a visible return flight. Dodging out of the mark also works. When three couriers spread out, leave their marks. Only a single parcel can be returned.
+3. **Jump the rotor.** Watch for a disc turning flat. The low sweep follows the arrows. Dodge through a hit at the last instant to earn a stronger strike. Step out early if you need room.
 4. **Break the rack.** Strikes and counters build strain. When the rack buckles, damage doubles. At full charge, fire Ohm at range or jump within five metres and trigger Tonnage for a heavier slam. Taps during the first six steps of takeoff are buffered.
-5. **Watch Servo at half hull.** The wings open, boxes scatter and the route changes. Tells and recovery windows shorten. In the last collapse detached cargo follows visual trajectories with deck contact. Loose parts cause no damage.
+5. **Watch Servo at half hull.** The wings open, boxes scatter and the second phase begins. Tells and recovery windows shorten. In the last collapse detached cargo follows visual trajectories with deck contact. Loose parts cause no damage.
+
+**Against Kiln**, jump the wave and counter the rush. Step back when the presses open.
+When the furnace lights up, leave the lane and hit its side during the jet.
+See the [move list](combat3d.md#two-different-jobs) for exact contact and dodge windows.
 
 ## Compare the treatments
 
@@ -69,11 +73,11 @@ node tools/tests/run_unit.mjs --select=test_delivery_duel,test_delivery_timing,t
 
 The comparison runs the first 900 fixed frames of each treatment in order. Each full take follows one treatment to frame 2820. The `duel` argument selects Carbon Sunset. All runs use a 60 Hz scripted pilot with the same commands as the player. A movie capture does not measure live frame rate.
 
-Local review files live under `build/servo3d/`. The comparison writes fourteen images per treatment to `reel/`. Every full take writes to the same `frame_*.png` names. Copy them between runs to preserve the different treatments. The local review gallery at `build/servo3d/index.html` compares nine moments in both fights and links to the previous two cycles. Regenerate the shared style comparison at `build/boss3d/review/index.html` with `node tools/dev/boss3d.mjs review`. The HTML, concept masters, performance samples and encoded videos are local review outputs outside source control.
+Local review files live under `build/servo3d/`. The comparison writes fourteen images per treatment to `reel/`. Every full take writes to the same `frame_*.png` names. Copy them between runs to preserve the different treatments. Run `node tools/dev/boss3d.mjs study` to build the combat and behaviour gallery at `build/boss3d/index.html`. Regenerate the shared style comparison at `build/boss3d/review/index.html` with `node tools/dev/boss3d.mjs review`. The HTML, concept masters, performance samples and encoded videos are local review outputs outside source control.
 
 ## Implementation and limits
 
 - `project/dev/boss3d/duel_stage_3d.gd` mounts the selected presentation, input, HUD and audio. The live opening uses existing RTAI sprites and the same positions as the rigged mesh pass. A stage switch frees its environment.
-- `duel_state_3d.gd` and `duel_fighter_3d.gd` model a circular floor and jump height on fixed steps. Hit detection uses the parcel mark, the swept sequence of rush positions and the radial wave. Mesh contact is visual. Servo can momentarily obscure Rivet at close range. The feet can slide during fast lateral reversals.
+- `duel_state_3d.gd` and `duel_fighter_3d.gd` model a circular floor and jump height on fixed steps. The seven contact rules in `duel_threat_3d.gd` share poses with the warning and attack animations. Mesh contact is visual. Servo can momentarily obscure Rivet at close range. The feet can slide during fast lateral reversals.
 - Tuning lives in `project/data/tables/boss3d.json`. This study stays in the developer build. It has no campaign rewards, save migration or replay format changes. Scripted checks establish deterministic outcomes. Human difficulty and controller comfort still need playtesting.
 - Blender sources are `tools/art/servo3d.py` and `tools/art/servo3d_express.py`. The game loads the baked GLBs and sky textures directly. The study prompts and feasibility notes are in [the ten-image manifest](../../art_src/servo3d.manifest.json). Asset records are in the [kit](../../art_src/servo3d_kit.manifest.json), [night](../../art_src/servo3d_night.manifest.json) and [airport](../../art_src/servo3d_express.manifest.json) manifests.

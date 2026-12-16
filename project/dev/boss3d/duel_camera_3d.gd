@@ -8,6 +8,7 @@ var trauma: float = 0.0
 var _yaw: float = 0
 var _zoom: float = 0
 var _wide: float = 0
+var _lift: float = 0
 var _end: float = 0
 
 
@@ -26,6 +27,11 @@ func animate(d: DuelState3D) -> void:
 	var aim: Vector2 = d.player.lerp(d.boss, .49) + side * .24
 	var from: Vector3 = DuelKit3D.at(eye, 1.75 + 3.65 * _zoom + .99 * settle + .38 * _wide)
 	var to: Vector3 = DuelKit3D.at(aim, 1.58 + .60 * _zoom)
+	var wide: bool = d.move.id in [&"sort", &"clamp", &"sweep", &"vent"]
+	var live: bool = wide and not d.ended() and d.left >= -DuelThreat3D.last(d.move.id)
+	_lift = lerpf(_lift, 1. if live else 0., .079)
+	from.y += _lift * 2.45
+	to.y -= _lift * .42
 	_frame(d, from, to)
 	trauma *= .81
 	if &"hurt" in d.cues or &"break" in d.cues or &"win" in d.cues:
@@ -36,7 +42,7 @@ func animate(d: DuelState3D) -> void:
 	v_offset = trauma * cos(d.tick * 1.6)
 
 
-## Look a few steps down the committed rush so the close framing arrives with Servo.
+## Look a few steps down the committed rush so the close framing arrives with the boss.
 func _focus_range(d: DuelState3D) -> float:
 	if d.move.id != &"rush" or d.left > RUSH_LEAD or d.left <= -d.RUSH_TICKS:
 		return d.distance()
@@ -45,7 +51,7 @@ func _focus_range(d: DuelState3D) -> float:
 
 
 func _frame(d: DuelState3D, eye: Vector3, aim: Vector3) -> void:
-	fov = 48 + 6 * _zoom - 3 * _end
+	fov = 48 + 6 * _zoom - 3 * _end + 4 * _lift
 	if d.tick < 156:
 		# Orbit the midpoint. A straight line cuts too close to see either fighter.
 		var rise: float = smoothstep(43., 156., d.tick)

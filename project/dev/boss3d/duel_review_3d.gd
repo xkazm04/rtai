@@ -2,6 +2,9 @@ extends Node
 ## Exercise the same pilot and poses as a movie take. Draw only the selected milestones.
 const FOLDER: String = "res://../build/boss3d/review/"
 const FIXED: Dictionary[int, String] = {80: "opener", 235: "orbit", 310: "reveal", 365: "tell"}
+const ACTIONS: Dictionary[StringName, int] = {
+	&"drop": 0, &"sort": 17, &"sweep": 12, &"clamp": 12, &"vent": 11, &"pulse": 8, &"rush": 10
+}
 var _runs: Array[Dictionary] = []
 var _failed: bool = false
 
@@ -75,9 +78,11 @@ func _play(stage: DuelStage3D, dir: String, frames: Dictionary[String, int]) -> 
 		&"break": "break",
 		&"phase": "phase",
 		&"slam": "slam",
+		&"slip": "slip",
+		&"punish": "punish",
 		&"win": "finish"
 	}
-	var pending: Dictionary[int, String] = {}
+	var pending: Dictionary[String, int] = {}
 	var win: int = -1
 	for i: int in range(1, 10801):
 		stage.advance_pilot()
@@ -86,15 +91,22 @@ func _play(stage: DuelStage3D, dir: String, frames: Dictionary[String, int]) -> 
 			break
 		for cue: StringName in duel.cues:
 			if events.has(cue) and duel.tick >= duel.INTRO and not frames.has(events[cue]):
-				pending[i + 12] = events[cue]
+				if not pending.has(events[cue]):
+					pending[events[cue]] = i + (4 if cue == &"slip" else 12)
 				if cue == &"win":
 					win = i
-		if i % 60 == 0 or FIXED.has(i) or pending.has(i):
-			await RenderingServer.frame_post_draw
+		var move: StringName = duel.move.id
+		if &"lock" in duel.cues and duel.tick >= duel.INTRO:
+			pending[String(move) + "_tell"] = i
+		if duel.tick >= duel.INTRO and -duel.left == ACTIONS.get(move, 0):
+			pending[String(move)] = i
 		if FIXED.has(i):
-			_save(dir, FIXED[i], i, frames)
-		if pending.has(i):
-			_save(dir, pending[i], i, frames)
+			pending[FIXED[i]] = i
+		if i % 60 == 0 or pending.values().has(i):
+			await RenderingServer.frame_post_draw
+		for mark: String in pending:
+			if pending[mark] == i:
+				_save(dir, mark, i, frames)
 		if win >= 0 and i == win + 12:
 			break
 	return win

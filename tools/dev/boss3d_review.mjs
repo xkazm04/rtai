@@ -56,18 +56,25 @@ small,p,footer{color:#b6b7c8}p{font-size:14px;margin-top:8px}footer{margin-botto
 const {runs,bosses}=/*DATA*/;
 const get=q=>document.querySelector(q);
 const marks={opener:'2D opening',orbit:'Camera turn',reveal:'Reveal',tell:'Wind-up',counter:'Counter',break:'Stagger',phase:'Phase two',slam:'Air slam',finish:'Finish'};
-const select=get('#boss'); let mark='reveal',available=[];
+const moves={drop:'Single drop',sweep:'Rotor sweep',sort:'Sorting line',clamp:'Twin press',vent:'Furnace jet',rush:'Piston rush',pulse:'Shockwave'};
+for(const [id,title] of Object.entries(moves)){
+ marks[id]=title;marks[id+'_tell']=title+' · lock';
+}
+marks.punish='Punish';marks.slip='Perfect dodge';
+const select=get('#boss'); let mark=location.hash.slice(1).split('/')[1]||'reveal',available=[];
 for(const [id] of bosses)select.add(new Option(runs.find(r=>r.boss===id).title,id));
+if(bosses.some(([id])=>id===location.hash.slice(1).split('/')[0]))select.value=location.hash.slice(1).split('/')[0];
 function draw(){
  const list=runs.filter(r=>r.boss===select.value), row=list[0];
  const preferred=bosses.find(([id])=>id===row.boss)[1];
  available=Object.keys(marks).filter(k=>row.frames[k]).sort((a,b)=>row.frames[a]-row.frames[b]);
  if(!available.includes(mark))mark='reveal';
+ history.replaceState(null,'','#'+row.boss+'/'+mark);
  get('#beats').replaceChildren();get('section').replaceChildren();
  for(const key of available){
   const btn=document.createElement('button');btn.textContent=marks[key];
   btn.setAttribute('aria-pressed',String(mark===key));btn.onclick=()=>{mark=key;draw();get('[aria-pressed=true]').focus({preventScroll:true})};
-  get('#beats').append(btn);
+  btn.title='Frame '+row.frames[key];get('#beats').append(btn);
  }
  get('#status').textContent='Frame '+row.frames[mark]+' / '+(row.frames[mark]/60).toFixed(2)+' s';
  list.sort((a,b)=>Number(b.art===preferred)-Number(a.art===preferred));

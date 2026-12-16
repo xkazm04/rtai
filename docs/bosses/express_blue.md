@@ -13,21 +13,20 @@ preserve dark shapes at speed. Use the [fight guide](servo3d.md) for controls an
 ## Reproduce the reference
 
 Run from the checkout root with the usual Godot prerequisites and the art tools' Python
-(3.9+ with Pillow 9.1+). A successful full take writes `build/servo3d/frame_*.png`.
-Check it before capturing another treatment, which reuses the same names.
+(3.9+ with Pillow 9.1+). The [workshop review](boss3d.md) writes named poses
+to `build/boss3d/review/servo/express/`.
 
 ```powershell
-node tools/dev/servo3d.mjs express
-python tools/art/check_express.py
-python tools/art/check_express.py --json
+node tools/dev/boss3d.mjs review
+python tools/art/check_express.py --review
+python tools/art/check_express.py --review --json
 ```
 
-For the opening alone, the comparison writes `build/servo3d/reel/express_*.png`.
-
-```powershell
-node tools/dev/servo3d.mjs compare
-python tools/art/check_express.py --reel
-```
+These 58 checks cover thirteen poses. Among them are the sorting line and rotor sweep
+at lock and during release. Look for three separate courier silhouettes, three separate
+landing centres, and one lowered disc following the shrinking arc. The colour
+samples do not judge timing, control feel or occlusion between stills. Use
+`node tools/dev/boss3d.mjs film servo express` to check the moving shot.
 
 Pass a directory as the final argument to check an archived set. The
 [checker](../../tools/art/check_express.py) reads local PNGs only. Exit 0 means every
@@ -35,7 +34,10 @@ band passed, 1 means a visual mismatch and 2 means missing or invalid input. Use
 for all rectangles, measured percentages, limits and inspection hints. Keep the captures
 under `build/`, outside source control.
 
-## What to look for
+## Archived reference at `49ba465dd`
+
+The numbered-frame modes (no flag and `--reel`) belong to the earlier scripted fight.
+Use archived captures with those modes. Current pilots choose different moves after the opener.
 
 These are **rendered frame numbers** from the 60 Hz pilot. The reel check covers the first five
 rows (29 checks). The full take adds the phase change and collapse (36 checks). Measurements
@@ -158,7 +160,7 @@ blender --background --factory-startup --python-exit-code 1 --python tools/art/s
   way to the boss at 1.68 m, with 34.05° vertical FOV. Both heights add half the jump.
   Fade out at very close or long range and skip the blend in previews.
 - Play `node tools/dev/servo3d.mjs` at 1280×800, 1280×720 and 2240×960. Move during the
-  turn, orbit both ways, counter, dodge across a lane, jump the wave and watch the wreck.
+  turn, orbit both ways, counter, dodge out of the three drops, jump the rotor and watch the wreck.
   Check the HUD, loose cargo, joints, runway shimmer and foot sliding. Return to the picker
   and swap styles twice to catch accumulated lights or camera drift. PNG checks sample
   Servo poses only. For a new boss, keep the setup and add separate checks for its own

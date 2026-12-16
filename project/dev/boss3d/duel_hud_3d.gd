@@ -129,21 +129,16 @@ func _window(mid: float) -> void:
 		label = tr(duel.score.label(&"PHASE2")) if _phase > 0 else tr(duel.score.label(&"OPEN"))
 		paper = SOUL
 		fill = d.broken / 100.
-	elif eta > 0:
-		label = tr(duel.score.label(&"DROP"))
-		if d.move.id == &"pulse":
-			label = tr(&"DELIVERY__PULSE")
-		elif d.move.id == &"rush":
-			label = tr(duel.score.label(&"RUSH"))
-		fill = clampf(1. - float(eta) / d.duration, 0, 1)
-		if d.move.id == &"pulse" and eta <= 25:
-			label = tr(&"DELIVERY__JUMP") if eta >= 7 else tr(&"DELIVERY__DODGE")
-			var action: StringName = &"sprint" if eta >= 7 else (&"roll" if _pad else &"dash")
-			label = "[%s]  %s" % [ActionLabels.name_of(action, _pad), label]
-			paper = AMBER
-		elif eta <= d.score.guard_ticks - 1:
-			label = "[%s]  %s" % [ActionLabels.name_of(&"guard", _pad), tr(&"DELIVERY__COUNTER")]
-			paper = AMBER
+	elif d.riposte > 0 and (eta < 0 or eta > 24):
+		label = tr(&"DELIVERY__SLIP")
+		paper = SOUL
+		fill = d.riposte / 52.
+	elif d.left >= -DuelThreat3D.last(d.move.id):
+		label = _legend.hint(d, eta)
+		if eta > 0:
+			fill = clampf(1. - float(eta) / d.duration, 0, 1)
+			if label.begins_with("["):
+				paper = AMBER
 	if label.is_empty():
 		return
 	var w: float = maxf(204, _bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 52)

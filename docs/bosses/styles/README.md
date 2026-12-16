@@ -3,6 +3,8 @@
 **Start a new rig in [09 Express Blue](express_blue.md).** The pale apron exposes sliding feet,
 the sky exposes gaps in a silhouette and the hard light makes a bad bevel obvious. Then pick
 the look that best explains the boss's job. Keep the rig playable in all four.
+See the [combat guide](../combat3d.md) for designing a different opponent and the
+[campaign studies](../campaign_modes.md) for applying Express Blue to other genres.
 
 | Choose | When the player should notice | First thing to test |
 | --- | --- | --- |
@@ -115,9 +117,9 @@ runs of the same boss across styles. A successful comparison still needs a movin
   viewport settings or altered camera framing. Record the pairing and the action that failed.
 - [ ] **Pacing.** Aim for 60 Hz, about 16.67 ms per frame. Compare warmed runs on the same
   hardware, renderer and resolution. [The bench](../../../project/dev/boss3d/duel_bench_3d.gd)
-  samples early live combat. Read `ms_95`, `ms_99` and `over_25` in `build/boss3d/pacing.json`.
+  samples live combat from first tell through victory. Read `ms_95`, `ms_99` and `over_25` in `build/boss3d/pacing.json`.
   The last field counts intervals of at least 25 ms.
-  Play through the opening and later effects separately. Still reviews skip draws and
+  Play through the opening and victory card separately. Still reviews skip draws and
   [movie captures](../../../tools/dev/boss3d.mjs) use a fixed clock.
 
 Keep generated PNGs and movies outside source control. The tracked shaders, manifests,

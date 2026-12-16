@@ -18,6 +18,10 @@ func _run() -> void:
 			add_child(stage)
 			var key: String = String(boss) + "-" + String(art)
 			samples[key] = await _sample(stage.duel)
+			if stage.duel.hull > 0:
+				Log.warn("boss3d", "Incomplete benchmark for " + key)
+				get_tree().quit(1)
+				return
 			stage.queue_free()
 			await get_tree().process_frame
 			await get_tree().process_frame
@@ -33,7 +37,7 @@ func _run() -> void:
 func _sample(duel: DuelState3D) -> Array[int]:
 	var times: Array[int] = []
 	var previous: int = 0
-	while duel.tick < duel.INTRO + 660 and not duel.ended():
+	while duel.tick < 10800 and not duel.ended():
 		await RenderingServer.frame_post_draw
 		if duel.tick < duel.INTRO:
 			continue

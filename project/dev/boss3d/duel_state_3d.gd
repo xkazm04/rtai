@@ -6,6 +6,14 @@ var caught: bool = false
 var first_mark: Vector2
 
 
+func ended() -> bool:
+	return hp <= 0 or hull <= 0
+
+
+func wave() -> float:
+	return WAVE_SPEED * (1 - left)
+
+
 ## The opening counter runs before the first attack route starts.
 func _arrival(stick: Vector2, buttons: int) -> void:
 	_decay()
@@ -27,42 +35,20 @@ func _arrival(stick: Vector2, buttons: int) -> void:
 			cues.append(&"impact")
 
 
-## Time to first contact for a stationary player. Negative outside the committed attack.
+## Time to first contact for a stationary player. Negative when safely outside.
 func eta() -> int:
-	if _spent or broken or ended():
+	if (_spent and move.id != &"sort") or broken or ended():
 		return -1
-	if move.id == &"pulse":
-		var gap: float = distance()
-		var index: int = maxi(1, ceili((gap - move.reach) / WAVE_SPEED))
-		# Use the same edge test as contact, even at a floating point boundary.
-		if absf(gap - index * WAVE_SPEED) > move.reach:
-			index += 1
-		elif index > 1 and absf(gap - (index - 1) * WAVE_SPEED) <= move.reach:
-			index -= 1
-		return left + index - 1
-	if move.id == &"rush":
-		return _rush_eta()
-	if player.distance_to(target) > move.reach:
-		return -1
-	return left
+	return DuelThreat3D.eta(self)
 
 
 func destination() -> Vector2:
 	return target.limit_length(score.radius - 2.2)
 
 
-func _rush_eta() -> int:
-	var end: Vector2 = destination()
-	# Match discrete contacts, including a grazing miss between two positions.
-	for i: int in range(maxi(0, 1 - left), RUSH_TICKS + 1):
-		var at: Vector2 = origin.lerp(end, float(i) / RUSH_TICKS)
-		if at.distance_to(player) <= move.reach:
-			return left + i
-	return -1
-
-
 func step(stick: Vector2, buttons: int) -> void:
 	cues.clear()
+	stride = Vector2.ZERO
 	if approach > 0:
 		_arrival(stick, buttons)
 		return
@@ -73,6 +59,7 @@ func step(stick: Vector2, buttons: int) -> void:
 		_queued |= buttons
 		freeze -= 1
 		return
+	brain.observe(self)
 	tick += 1
 	_decay()
 	var next: int = buttons | _queued
@@ -86,6 +73,7 @@ func step(stick: Vector2, buttons: int) -> void:
 		return
 	if tick == INTRO:
 		origin = boss
+		pattern.side = brain.hand()
 		cues.append(&"tell")
 	if returning > 0:
 		returning -= 1
@@ -101,52 +89,70 @@ func step(stick: Vector2, buttons: int) -> void:
 
 
 func _next() -> void:
-	var route: Array[StringName] = score.phase_one if phase == 1 else score.phase_two
-	_index = (_index + 1) % route.size()
-	move = score.moves[route[_index]]
+	move = brain.choose(self)
 	duration = move.tell - (score.tell_reduction if phase == 2 else 0)
 	left = duration
 	origin = boss
-	target = player
-	facing = boss.direction_to(player)
+	pattern.side = brain.hand()
+	pattern.column = move.id == &"sort" and absf(brain.orbit) < .24 and distance() > 6.
+	_track()
 	_spent = false
 	cues.append(&"tell")
 
 
+func _track() -> void:
+	target = brain.aim(self)
+	facing = boss.direction_to(target)
+	pattern.aim(boss, facing, target, score.radius)
+
+
 func _attack() -> void:
 	left -= 1
-	if left > 30:
-		target = player
-		facing = boss.direction_to(target)
-	if left == 30:
+	var id: StringName = move.id
+	var lock: int = DuelThreat3D.lock_time(id)
+	if left > lock:
+		_track()
+	if left == lock:
 		cues.append(&"lock")
-	if left == 0:
-		cues.append(&"impact")
-	match move.id:
-		&"drop":
-			if left == 0 and player.distance_to(target) <= move.reach:
-				_contact()
-		&"rush":
-			if left <= 0 and left >= -RUSH_TICKS:
-				boss = origin.lerp(destination(), float(-left) / RUSH_TICKS)
-				if distance() <= move.reach:
-					_contact()
-		&"pulse":
-			if left <= 0 and absf(distance() - wave()) <= move.reach:
-				_contact()
-	if left < -24 and move.id == &"drop" and not broken:
-		boss = boss.move_toward(-player.normalized() * minf(8., score.radius - 2.2), .15)
-	if not broken and left <= -move.recovery + (score.recovery_reduction if phase == 2 else 0):
+	var elapsed: int = -left
+	var last: int = DuelThreat3D.last(id)
+	if elapsed >= 0 and elapsed <= last:
+		if id == &"rush":
+			_shift(origin.lerp(destination(), float(elapsed) / RUSH_TICKS))
+		if left == 0 or (id == &"sort" and elapsed % pattern.INTERVAL == 0):
+			cues.append(&"impact")
+			_spent = false
+		if not _spent and DuelThreat3D.touches(self, elapsed):
+			_contact()
+	if broken or ended():
+		return
+	var recovery: int = move.recovery - (score.recovery_reduction if phase == 2 else 0)
+	# Keep a real punish window before moving. A released pulse stays centred on its takeoff.
+	if id != &"pulse" and elapsed > last + 23:
+		_shift(brain.recover(self))
+		facing = boss.direction_to(player)
+	if elapsed >= recovery:
 		_next()
+
+
+func _shift(point: Vector2) -> void:
+	stride = (point - boss) / SimClock.TICK_DT
+	boss = point
 
 
 func _contact() -> void:
 	if _spent:
 		return
 	_spent = true
-	if dodge or burst or hurt or (move.id == &"pulse" and height() > .56):
+	if move.id == &"vent" and (dodge or burst):
+		_spent = false
+	if dodge and dodge > score.dash_ticks - 6 and not riposte:
+		riposte = 52
+		charge = mini(100, charge + 16)
+		cues.append(&"slip")
+	if dodge or burst or hurt or (DuelThreat3D.can_jump(move.id) and height() > DuelThreat3D.CLEAR):
 		return
-	if parry > 0 and move.id != &"pulse":
+	if parry > 0 and DuelThreat3D.can_guard(move.id):
 		_lock = 0
 		freeze = 5
 		charge = mini(100, charge + 32)

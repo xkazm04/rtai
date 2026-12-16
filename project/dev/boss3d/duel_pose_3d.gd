@@ -24,6 +24,7 @@ var hook: float = 0.
 var _last: Vector2
 var _placed: bool = false
 var _air: bool = false
+var _uppercut: bool = false
 var _end: float = 0.
 
 
@@ -64,6 +65,10 @@ func _walk(d: DuelState3D, yaw: float) -> void:
 
 
 func _strike(d: DuelState3D) -> void:
+	if &"swing" in d.cues:
+		_uppercut = d.riposte > 0
+	if &"punish" in d.cues:
+		_uppercut = true
 	lead = -1. if d.combo == 2 else 1.
 	heavy = 1. if d.combo == 3 else 0.
 	var length: float = 20. + 10. * heavy
@@ -82,6 +87,9 @@ func chest() -> Vector3:
 	var dip: float = maxf(.18 * land, .11 * brace - .12 * toss)
 	dip = maxf(dip, maxf(.19 * pound, .176 * dive))
 	dip = maxf(dip, (.075 + .098 * heavy) * wind)
+	if _uppercut:
+		dip = maxf(dip, .26 * wind)
+		z += .16 * snap
 	dip = maxf(dip, .346 * lost)
 	dip = maxf(dip, .116 * surge)
 	var bounce: float = -.041 * cos(2. * TAU * (stride - .124)) * speed
@@ -96,6 +104,9 @@ func twist() -> Vector3:
 	yaw += lead * ((.65 + .24 * heavy) * wind - .94 * snap - .4 * hook)
 	var bank: float = -.15 * walk.x - .64 * dive * slide.x
 	bank += lead * (.12 * wind + (.54 * heavy - .24) * snap) - .17 * tuck + .18 * pain
+	if _uppercut:
+		pitch += .29 * wind - .39 * snap
+		bank += .35 * lead * hook
 	var angles := Vector3(pitch, yaw * (1. - .81 * brace), bank)
 	angles = angles.lerp(Vector3(-.12, .43, .14), won)
 	return angles.lerp(Vector3(.76, -.21, .29), lost)
@@ -113,7 +124,7 @@ func fist(side: float) -> Vector3:
 	p = p.lerp(Vector3(.48 * side, -.71, .35), pound)
 	if side == lead:
 		p = p.lerp(Vector3(.83 * side, .19 - .54 * heavy, -.39), wind)
-		var upper: float = heavy * (.32 + .39 * hook)
+		var upper: float = .52 + .42 * hook if _uppercut else heavy * (.32 + .39 * hook)
 		var arc: float = side * (.31 - .78 * hook)
 		p = p.lerp(Vector3(arc, .259 + upper, 1.13 - .63 * upper), snap)
 	else:

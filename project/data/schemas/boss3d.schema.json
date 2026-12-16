@@ -16,6 +16,11 @@
             "minimum": 1,
             "type": "integer"
           },
+          "footwork": {
+            "maximum": 10,
+            "minimum": 0.1,
+            "type": "number"
+          },
           "id": {
             "pattern": "^[a-z][a-z0-9_]*$",
             "type": "string"
@@ -33,14 +38,19 @@
             "items": {
               "enum": [
                 "drop",
+                "sort",
+                "sweep",
+                "pulse",
                 "rush",
-                "pulse"
+                "clamp",
+                "vent"
               ],
               "type": "string"
             },
             "maxItems": 32,
             "minItems": 1,
-            "type": "array"
+            "type": "array",
+            "uniqueItems": true
           },
           "phase_percent": {
             "maximum": 99,
@@ -51,14 +61,19 @@
             "items": {
               "enum": [
                 "drop",
+                "sort",
+                "sweep",
+                "pulse",
                 "rush",
-                "pulse"
+                "clamp",
+                "vent"
               ],
               "type": "string"
             },
             "maxItems": 32,
             "minItems": 1,
-            "type": "array"
+            "type": "array",
+            "uniqueItems": true
           },
           "radius": {
             "maximum": 12,
@@ -83,10 +98,25 @@
             "pattern": "^[a-z][a-z0-9_]*$",
             "type": "string"
           },
+          "spacing": {
+            "maximum": 9,
+            "minimum": 2.2,
+            "type": "number"
+          },
           "steps": {
             "items": {
               "additionalProperties": false,
               "properties": {
+                "answer": {
+                  "enum": [
+                    "flurry",
+                    "orbit",
+                    "guard",
+                    "escape",
+                    "air"
+                  ],
+                  "type": "string"
+                },
                 "damage": {
                   "maximum": 5000,
                   "minimum": 1,
@@ -95,10 +125,29 @@
                 "id": {
                   "enum": [
                     "drop",
+                    "sort",
+                    "sweep",
+                    "pulse",
                     "rush",
-                    "pulse"
+                    "clamp",
+                    "vent"
                   ],
                   "type": "string"
+                },
+                "inside": {
+                  "maximum": 2,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "lead": {
+                  "maximum": 28,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "outside": {
+                  "maximum": 2,
+                  "minimum": 0,
+                  "type": "number"
                 },
                 "radius": {
                   "maximum": 20,
@@ -121,11 +170,15 @@
                 "id",
                 "radius",
                 "recovery",
-                "tell"
+                "tell",
+                "inside",
+                "outside",
+                "answer",
+                "lead"
               ],
               "type": "object"
             },
-            "maxItems": 3,
+            "maxItems": 7,
             "minItems": 1,
             "type": "array"
           },
@@ -160,7 +213,9 @@
           "rig",
           "steps",
           "style",
-          "tell_reduction"
+          "tell_reduction",
+          "spacing",
+          "footwork"
         ],
         "type": "object"
       },

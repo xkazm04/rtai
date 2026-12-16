@@ -1078,6 +1078,21 @@ msgstr "EXPRESS SERVICE"
 msgid "DELIVERY__COUNTER"
 msgstr "COUNTER NOW"
 
+msgid "DELIVERY__SWEEP"
+msgstr "ROTOR SWEEP   /   JUMP"
+
+msgid "DELIVERY__SORT"
+msgstr "SORTING LINE   /   CLEAR THE MARKS"
+
+msgid "DELIVERY__CLAMP"
+msgstr "TWIN PRESS   /   STEP BACK"
+
+msgid "DELIVERY__VENT"
+msgstr "FURNACE JET   /   STRIKE FROM THE SIDE"
+
+msgid "DELIVERY__SLIP"
+msgstr "PERFECT DODGE   /   STRIKE BACK"
+
 msgid "DELIVERY__DODGE"
 msgstr "DODGE IN"
 
@@ -1100,7 +1115,7 @@ msgid "DELIVERY__EDITION"
 msgstr "Last Edition"
 
 msgid "DELIVERY__DETAIL"
-msgstr "Counter a falling parcel. Jump the shockwave. At full charge, fire Ohm or jump and trigger Tonnage up close."
+msgstr "Counter the single parcel. Jump the rotor. Escape the three drops. Dodge at the last instant to strike back."
 
 msgid "DELIVERY__BACK"
 msgstr "Back"
@@ -1199,4 +1214,4 @@ msgid "KILN__RETURNED"
 msgstr "Opening catches   {n}"
 
 msgid "KILN__DETAIL"
-msgstr "Catch the molten core. Jump the shockwave and counter the piston rush. Strike while the vents are open."
+msgstr "Jump the wave. Counter the rush. Step out of the press. Flank the furnace jet for extra damage."

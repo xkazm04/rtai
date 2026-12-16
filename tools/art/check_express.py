@@ -1,4 +1,8 @@
-"""Check the Express Blue pilot PNGs. See docs/bosses/express_blue.md for calibration."""
+"""Check Servo's Express Blue captures. See docs/bosses/express_blue.md for calibration.
+
+Use --review after `node tools/dev/boss3d.mjs review` for the event-based pilot.
+The numbered full take and --reel modes use the approved captures from 49ba465dd.
+"""
 
 import argparse
 import json
@@ -8,6 +12,7 @@ from typing import Callable, Iterator, NamedTuple
 from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parents[2] / "build" / "servo3d"
+REVIEW = ROOT.parent / "boss3d" / "review" / "servo" / "express"
 SIZE = (640, 400)
 Box = tuple[int, int, int, int]
 Measure = Callable[[Image.Image, Box], float]
@@ -24,6 +29,8 @@ MASKS = {
     "cyan": lambda r, g, b: g > 170 and b > 163 and g > r + 46 and b > r + 44,
     "orange": lambda r, g, b: r > 212 and 77 <= g < 200 and b < 0.75 * g,
     "yellow": lambda r, g, b: r > 225 and g > 197 and b < 160,
+    # Include the shaded cardboard on the left courier while excluding the runway.
+    "box": lambda r, g, b: r >= 96 and 1.35 * g < r and g < 143 and 0.39 * g < b < 0.9 * g,
     "rust": lambda r, g, b: r > 155 and g < 160 and r > 1.36 * g and b < 1.08 * g,
 }
 
@@ -160,14 +167,82 @@ FULL_ONLY = {
 }
 
 
-def review(directory: Path, reel: bool) -> dict:
+# The pilot chooses its next move at runtime. Review exports an image per encounter
+# event, so changing the length of the fight does not change the required filenames.
+WORKSHOP = {
+    "opener.png": (
+        Check("2D racks", (260, 72, 379, 116), area("ink"), 16, 36, "overhead sprites"),
+        Check("2D box", (352, 186, 394, 230), area("gold"), 18, 38, "incoming token"),
+        Check("catch rings", (255, 239, 383, 353), area("ink"), 3, 10, "counter timing rings"),
+    ),
+    "orbit.png": SHARED[235],
+    "reveal.png": SHARED[310],
+    "tell.png": SHARED[365],
+    "drop.png": (
+        Check("guard", (151, 193, 275, 341), area("cyan"), 10, 27, "powered player and arc"),
+        Check("late ring", (0, 280, 409, 341), area("yellow"), 2, 7, "closing ring and contrast"),
+    ),
+    "counter.png": (
+        Check("return", (274, 77, 334, 126), area("cyan"), 4, 17, "lit parcel by the visor"),
+        Check("parry", (133, 213, 330, 340), area("cyan"), 8, 24, "Rivet and the return arc"),
+    ),
+    "sort_tell.png": (
+        Check("box left", (109, 91, 170, 146), area("box"), 7, 22, "left courier load"),
+        Check("box middle", (260, 82, 312, 130), area("box"), 14, 33, "central courier load"),
+        Check("box right", (467, 127, 539, 192), area("box"), 10, 27, "right courier load"),
+        Check("left mark", (136, 195, 244, 292), area("orange"), 6, 18, "left delivery ring"),
+        Check("middle mark", (239, 265, 341, 326), area("orange"), 5, 15, "centre ring"),
+        Check("right mark", (355, 245, 499, 336), area("orange"), 7, 20, "right delivery ring"),
+    ),
+    "sort.png": (
+        Check("falling box", (271, 202, 324, 257), area("box"), 15, 36, "second delivery"),
+        Check("active ring", (196, 239, 372, 326), area("yellow"), 4, 12, "second warning"),
+        Check("spent mark", (378, 279, 474, 334), area("orange"), 0, 3, "first ring clearing"),
+    ),
+    "sweep_tell.png": (
+        Check("arc start", (385, 232, 458, 299), area("orange"), 1.8, 6, "leading arc edge"),
+        Check("arc end", (180, 198, 246, 319), area("orange"), 5, 14, "trailing arc edge"),
+        Check("coiled", (395, 129, 500, 219), area("ink"), 13, 33, "raised leading rotor"),
+        Check("bracing", (158, 101, 224, 184), area("ink"), 11, 32, "high counterweight"),
+    ),
+    "sweep.png": (
+        Check("sweep front", (182, 214, 386, 340), area("yellow"), 5, 14, "live arc boundary"),
+        Check("blade", (270, 237, 381, 319), area("ink"), 11, 28, "lowered rotor and axle"),
+        Check("jump", (263, 162, 326, 222), area("scarlet"), 0.6, 3, "airborne collar"),
+        Check("raised disc", (161, 80, 224, 159), area("ink"), 12, 32, "opposite rotor"),
+    ),
+    "phase.png": (
+        Check("cargo", (357, 49, 467, 90), area("rust"), 8, 25, "airborne parcels"),
+        Check("rack left", (222, 88, 324, 166), area("ink"), 23, 48, "left rack hinge"),
+        Check("rack right", (348, 86, 457, 181), area("ink"), 19, 43, "right rack hinge"),
+    ),
+    "slam.png": (
+        Check("open centre", (295, 70, 366, 125), area("ink"), 0, 8, "gap between raised racks"),
+        Check("slam", (246, 210, 359, 307), area("cyan"), 4, 14, "discharge and player pose"),
+    ),
+    "finish.png": (
+        Check("drone left", (107, 152, 162, 214), area("gold"), 8, 24, "left drone falling"),
+        Check("drone right", (513, 186, 572, 263), area("gold"), 6, 19, "right drone falling"),
+        Check("exposed blades", (369, 178, 518, 300), area("ink"), 17, 40, "rotor settling"),
+        Check("loose parcel", (419, 116, 481, 170), area("rust"), 7, 23, "rack ejecting cargo"),
+        Check("separation", (303, 69, 374, 130), area("ink"), 0, 6, "gap above the wreck"),
+    ),
+}
+
+
+def numbered(reel: bool) -> dict[str, tuple[Check, ...]]:
     prefix = "express" if reel else "frame"
     frames = SHARED if reel else {**SHARED, **FULL_ONLY}
+    return {f"{prefix}_{frame:04d}.png": checks for frame, checks in frames.items()}
+
+
+def review(directory: Path, reel: bool, workshop: bool = False) -> dict:
+    frames = WORKSHOP if workshop else numbered(reel)
     results = {}
     errors = []
     failed = 0
-    for frame, checks in frames.items():
-        path = directory / f"{prefix}_{frame:04d}.png"
+    for name, checks in frames.items():
+        path = directory / name
         try:
             image = normalise(path)
         except (OSError, ValueError, Image.DecompressionBombError) as error:
@@ -187,12 +262,16 @@ def review(directory: Path, reel: bool) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", nargs="?", type=Path, help="override the capture directory")
-    parser.add_argument("--reel", action="store_true", help="check the five comparison shots")
+    parser.add_argument("directory", nargs="?", type=Path, help="folder containing the PNGs")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--reel", action="store_true", help="check the five comparison shots")
+    modes.add_argument("--review", action="store_true",
+                       help="check event PNGs in build/boss3d/review/servo/express")
     parser.add_argument("--json", action="store_true", help="show measurements and bounds")
     args = parser.parse_args()
-    directory = args.directory or (ROOT / "reel" if args.reel else ROOT)
-    result = review(directory, args.reel)
+    default = REVIEW if args.review else (ROOT / "reel" if args.reel else ROOT)
+    directory = args.directory or default
+    result = review(directory, args.reel, args.review)
     if args.json:
         print(json.dumps(result, indent=2))
     else:

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PROJECT, readJson } from '../lib/repo.mjs';
+import { validateStudy } from './boss3d_study.mjs';
 import { check, draft, take, pacing } from './boss3d.mjs';
 
 const book = readJson(PROJECT + '/data/tables/boss3d.json');
@@ -53,4 +54,38 @@ test('boss3d: live pacing uses elapsed time, nearest rank and the inclusive 25 m
   assert.throws(() => pacing(data, book.bosses, ['express']), /kiln/);
   values[0] = 0;
   assert.throws(measure, /invalid/);
+});
+
+test('boss3d: preserve distinct rigs, unique choices and complete danger periods', () => {
+  const copy = () => structuredClone(book);
+  for (const boss of book.bosses) {
+    for (const move of boss.steps) {
+      assert.equal(book.bosses.filter(b => b.steps.some(s => s.id === move.id)).length, 1);
+    }
+  }
+  const short = copy();
+  short.bosses[1].steps.find(m => m.id === 'pulse').recovery = 79;
+  assert.throws(() => check(short, english), /cuts off/);
+  const stale = copy();
+  stale.bosses[0].phase_two.push('sweep');
+  assert.throws(() => check(stale, english));
+  const rig = copy();
+  rig.bosses[0].rig = 'kiln';
+  assert.throws(() => check(rig, english), /cannot animate/);
+});
+
+test('boss3d: study requires one complete trace per policy and declared boss', () => {
+  const rows = ['still', 'chase', 'strike', 'circle', 'retreat', 'pilot'].map(profile => ({
+    boss: 'servo', profile, moves: ['drop'], at: [315], why: ['opener'], steps: 420,
+    samples: [[420, 0, 0, 0, 0, 80, 3310, '', 'recovery', [], 0]],
+  }));
+  const validate = () => validateStudy({ schema: 'gtai.boss3d_study/1', rows }, [book.bosses[0]]);
+  validate();
+  rows[0].steps++;
+  assert.throws(validate, /servo\/still/);
+  rows[0].steps--;
+  rows[1].moves[0] = 'clamp';
+  assert.throws(validate, /servo\/chase/);
+  rows.pop();
+  assert.throws(validate, /Incomplete study/);
 });
