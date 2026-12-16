@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { jobs, live, valid } from './field.mjs';
+import { cuts } from './field_cues.mjs';
 import { compare } from './field_tells.mjs';
 import { mission, peakSeries, publish } from './field_page.mjs';
 import { PROJECT } from '../lib/repo.mjs';
@@ -83,4 +84,13 @@ test('field: guides cannot change boss contact timing or pilot health', () => {
   compare(boss, structuredClone(boss));
   assert.throws(() => compare(boss, { ...boss, hp: 100 }));
   assert.throws(() => compare(boss, { ...boss, frames: { drop: 4 } }));
+});
+
+test('field: each question ends at lock even if a browser plays the entire clip', () => {
+  for (const tick of [356, 388, 721, 2050]) {
+    const [question, answer] = cuts(tick);
+    assert.equal(question.start + question.frames - 1, tick - 1);
+    assert.ok(answer.start < tick && answer.start + answer.frames > tick + 80);
+  }
+  assert.throws(() => cuts(-1));
 });

@@ -59,7 +59,7 @@ export function mission(dir, row, phase) {
   const source = ready ? prefix : 'early/' + prefix;
   const frames = (ready ? run.frames : load(dir, source + 'frames.json') || [])
     .filter(t => Number.isInteger(t) && file(dir, source + t + '.png'))
-    .map(t => ({ tick: t, label: (t / 60).toFixed(1) + ' s', url: source + t + '.png' }));
+    .map(t => ({ tick: t, label: ((t - 1) / 60).toFixed(1) + ' s', url: source + t + '.png' }));
   const proof = valid(run);
   const bench = ready && load(dir, prefix + 'bench.json');
   const match = other => valid(other) && other.ticks === run.ticks && other.px === run.px &&
@@ -105,6 +105,8 @@ function archive(dir, payload) {
       f.before = save(f.before);
       f.guide = save(f.guide);
       f.film = save(f.film);
+      f.ask = save(f.ask);
+      f.show = save(f.show);
     }
     job.film = save(job.film);
     if (job.id === 'B') job.art = save(job.art);
@@ -126,7 +128,9 @@ export function publish(dir, hour = '') {
   const label = String(phase).padStart(2, '0');
   const history = ['01', '02', '03'].filter(key => file(dir, 'hour-' + key + '.html'));
   const meta = { label, built: new Date().toISOString(), data, history };
+  const drill = readFileSync(new URL('./field_drill.html', import.meta.url), 'utf8');
   const render = value => readFileSync(new URL('./field_view.html', import.meta.url), 'utf8')
+    .replace('</html>', () => drill + '</html>')
     .replace('/*PAYLOAD*/', () => JSON.stringify(value).replaceAll('<', '\\u003c'));
   const dest = join(dir, 'index.html');
   writeFileSync(dest, render(meta));

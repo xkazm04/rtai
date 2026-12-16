@@ -26,6 +26,18 @@ to compare attacks in the [side mission gallery](side_missions.md). It checks
 the event ticks, health, counters and outcome across both sets of captures.
 Refresh movies after the review to include them in the study.
 
+Open **Read the move** in the gallery or append `#read` to its URL. The
+seven silent questions play in shuffled order and stop at the exact lock
+pose. Choose a prediction to play the release and see a response. After
+the round you can replay missed moves. Scores stay in the open page.
+The exercise tests recognition at the commitment pose. A player still
+needs to test the timing of the response during a live fight.
+
+For moving questions, capture `film servo express` and `film kiln night`
+with the boss tool after the reviews and run the side mission page command.
+It uses FFmpeg to cut each clip before the first active frame. Without
+movies or FFmpeg the exercise uses the recorded poses.
+
 ## Start with a playable draft
 
 Use a short, unique lowercase ID. Run from the checkout root with the usual Godot and native prerequisites.

@@ -1,0 +1,96 @@
+<style>
+#read{color:var(--ink);border:0;border-radius:12px;width:min(1440px,96vw);padding:0;max-height:96vh;overscroll-behavior:contain}
+#read::backdrop{background:#041127}
+#read .drill-bar{display:flex;align-items:center;gap:12px;background:#0b2142;padding:14px 20px;border-bottom:4px solid var(--gold);color:white}
+#read .drill-bar .group{color:#c4dbff;margin-left:auto}
+#read .drill-bar button{font:600 16px 'Segoe UI';margin-left:10px}
+#read .frame{grid-template-columns:minmax(0,1fr) clamp(285px,26vw,360px)}
+#read h2{margin-bottom:20px}
+#cue{align-self:stretch;background:#031020;display:flex;align-items:center;justify-content:center;min-height:0}
+#cue video,#cue img{position:static;width:100%;height:auto;max-height:74vh;object-fit:contain}
+#answers button{text-align:left;padding:13px;font-size:16px;border:1px solid #aac3e9;background:#f3f7ff;border-radius:8px;display:block;width:100%;font-weight:650;margin-bottom:8px}
+#answers button:hover{background:#e2eeff;border-color:#1a68d2}
+#answers .launch,#answers button.launch:hover{background:var(--gold);text-align:center;border-color:transparent}
+#answers p{font-size:16px}
+#read .replay{color:#1654ad;font-weight:650}
+#read .replay:hover{text-decoration:underline}
+#read .miss{color:#ae3a18}#read .correct{color:#087558}
+#tabs .read{background:var(--gold);color:var(--ink)}
+@media(max-width:850px){#read .frame{grid-template-columns:1fr}#cue video,#cue img{max-height:42vh}#read h2{font-size:22px;margin:6px 0 12px}#read .drill-bar{padding:9px 16px}#read .drill-bar button{margin-left:auto}}
+</style>
+<dialog id="read" aria-labelledby="drillTitle">
+ <div class="drill-bar"><span class="num">RTAI</span><strong>Read the move</strong><span class="group" id="score"></span><button id="leave">Close ×</button></div>
+ <div class="frame"><div id="cue"></div><section>
+  <div class="eyebrow" id="question"></div>
+  <h2 id="drillTitle" aria-live="polite"></h2>
+  <div id="answers"></div>
+  <button class="replay" id="replay"></button>
+ </section></div>
+</dialog>
+<script>
+(()=>{
+ const workshop=data.find(d=>d.id==='B');
+ if(!workshop?.frames[0]?.answer)return;
+ const questions=workshop.frames.filter((f,i)=>!(i%2));
+ const box=$('read'),cue=$('cue'),answers=$('answers'),title=$('drillTitle'),repeat=$('replay');
+ let queue,results;
+ function mix(list){
+  for(let i=list.length-1;i>0;i--){
+   const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);
+   [list[i],list[j]]=[list[j],list[i]];
+  }
+  return list;
+ }
+ function watch(f,answer=false){
+  const film=answer?f.show:f.ask;
+  const still=answer?workshop.frames[workshop.frames.indexOf(f)+1]:f;
+  const hold=()=>cue.replaceChildren(img(still.url,answer?f.answer:'Wind-up'));
+  repeat.hidden=!film;
+  if(!film)return hold();
+  const v=make('video');v.muted=true;v.playsInline=true;v.autoplay=true;
+  v.poster=f.url;v.src=film;
+  v.onended=()=>{if(v.parentElement===cue)hold()};
+  v.onerror=()=>{if(v.parentElement===cue){repeat.hidden=true;hold()}};
+  cue.replaceChildren(v);repeat.onclick=()=>watch(f,answer);
+  repeat.textContent=answer?'↻   Replay the release':'↻   Replay the cue';
+ }
+ function score(){return results.filter(r=>r.ok).length}
+ function result(f,pick){
+  const ok=pick===f;results.push({f,ok});
+  $('score').textContent=score()+' / '+results.length+' correct';
+  title.textContent=f.answer;
+  const note=make('strong',ok?'correct':'miss',ok?'Correct':'You chose '+pick.answer.toLowerCase());
+  const next=action(queue.length?'Next move →':'See results →',queue.length?ask:summary,false,'launch');
+  answers.replaceChildren(note,make('p','',f.note),make('p','',f.response),next);
+  watch(f,true);next.focus();
+ }
+ function ask(){
+  const f=queue.pop(),options=questions.filter(o=>o.boss===f.boss);
+  $('question').textContent=f.boss+'   /   '+(results.length+1)+' of '+questions.length;
+  title.textContent='What comes next?';
+  answers.replaceChildren(make('p','','Watch the wind-up. The picture stops when the boss commits.'));
+  for(const opt of options)answers.append(action(opt.answer,()=>result(f,opt)));
+  watch(f);repeat.focus();
+ }
+ function summary(){
+  const missed=results.filter(r=>!r.ok).map(r=>r.f);
+  $('question').textContent='First answers';title.textContent=score()+' of '+results.length+' correct';
+  answers.replaceChildren(make('p','',missed.length?'Review any missed move, then try the set again.':'You identified every move in the set. Try reading them during a full fight.'));
+  repeat.hidden=true;
+  for(const f of missed)answers.append(action('↻   '+f.answer,()=>watch(f,true)));
+  const again=action('Shuffle and try again',start,false,'launch');answers.append(again);again.focus();
+ }
+ function start(){
+  $('stage').querySelector('video')?.pause();
+  queue=mix([...questions]);results=[];
+  $('score').textContent='No impact areas';
+  if(!box.open)box.showModal();
+  ask();
+ }
+ $('leave').onclick=()=>box.close();
+ box.onclose=()=>{cue.replaceChildren();if(location.hash==='#read')location.hash='B'};
+ document.addEventListener('read-move',start);
+ if(location.hash==='#read')start();
+ addEventListener('hashchange',()=>{if(location.hash==='#read')start()});
+})();
+</script>

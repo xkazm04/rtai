@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { clip } from './field_cues.mjs';
 import { readJson } from '../lib/repo.mjs';
 
 const stories = {
@@ -11,6 +12,15 @@ const stories = {
   vent: 'Kiln braces to vent. The outlets set the direction before the heat streams out.',
   clamp: 'Follow the extended arms. Kiln spreads the presses, then brings them together.',
   rush: 'Kiln leans away and loads the boosters before committing to a straight dash.',
+};
+const responses = {
+  drop: ['One parcel', 'Counter as it lands to send it back. A late sidestep also clears the drop.'],
+  sort: ['Three staggered drops', 'Move off the line or dodge past one landing. These parcels cannot be returned.'],
+  sweep: ['Low sweep', 'Jump over the low disc. Close in for an airborne strike.'],
+  pulse: ['Expanding wave', 'Watch the wave reach Rivet. Jump over it or dodge inward through the front.'],
+  clamp: ['Closing presses', 'Back out of the gap or dodge through a moving press.'],
+  vent: ['Heat jet', 'Leave the lane and hit an exposed side. The jet keeps burning after a short dodge.'],
+  rush: ['Forward charge', 'Step across the line of travel or counter as the body arrives.'],
 };
 const casts = { servo: ['drop', 'sort', 'sweep'], kiln: ['pulse', 'clamp', 'vent', 'rush'] };
 const safe = (dir, url) => existsSync(join(dir, url));
@@ -54,7 +64,9 @@ export function tellFrames(dir) {
         const before = history?.frames[name] === tick && safe(dir, old + src) ? old + src : null;
         const label = move[0].toUpperCase() + move.slice(1) + (suffix ? ' 1' : ' 2');
         const text = names[boss] + '  /  ' + (suffix ? 'Wind-up' : 'Release') + '  ·  Frame ' + tick;
-        frames.push({ label, url, guide, before, tick, text, note: stories[move], film: filmed ? video : null });
+        const drill = suffix ? clip(dir, filmed && video, boss, move, tick) : {};
+        frames.push({ boss, move, answer: responses[move][0], response: responses[move][1],
+          ...drill, label, url, guide, before, tick, text, note: stories[move], film: filmed ? video : null });
       }
     }
   }

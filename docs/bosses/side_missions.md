@@ -43,7 +43,8 @@ node tools/dev/field.mjs page
 Open `build/field/index.html` in a browser. Use the arrow keys to step between
 captures, select Compare for the initial concept beside a Godot frame, or choose
 Playthrough. The filmstrip jumps to a selected moment in the movie. In the
-boss workshop, Motion loops the chosen attack at half speed. Open Run details
+boss workshop, Motion loops the chosen attack at half speed. Read the move
+lets you predict seven attacks using the unassisted wind-ups. Open Run details
 to inspect the slowest live frame in each second. Move the pointer across the
 chart for an individual sample. Movie capture uses a fixed clock, so a spike
 in the live chart will not be visible in the movie.
