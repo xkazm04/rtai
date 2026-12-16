@@ -31,6 +31,7 @@ var lights: LightLayer
 var held: PackedInt32Array = PackedInt32Array()
 ## Re-lays the street's retained blocks (follow()); a place's sky falling calls it (StreetSky).
 var refresh: Callable = Callable()
+var _street: GauntletStreet
 
 
 func _init(layer: LightLayer) -> void:
@@ -43,18 +44,30 @@ static func follow(layer: LightLayer, street: GauntletStreet) -> StreetLampPools
 	if layer == null or (SkyN39.id() == SkyN39.DAY and not StreetSky.any()):
 		return null
 	var pools: StreetLampPools = StreetLampPools.new(layer)
-	var relay: Callable = func() -> void:
-		var all: Array[Array] = []
-		for block: GauntletSegment in street.window:
-			all.append_array(
-				block_lights(block.dressing, block.start_x, block.length_m, block.road_bounds(0.0))
-			)
-		pools.lay(all, 0)
+	# An ordinary method reference lets the view release the lamp rig. A
+	# closure over pools kept its owner and the last loaded window alive.
+	pools._street = street
+	pools.refresh = pools._relay
 	@warning_ignore("return_value_discarded")
-	street.window_changed.connect(relay)
-	pools.refresh = relay
-	relay.call()
+	street.window_changed.connect(pools.refresh)
+	pools.refresh.call()
 	return pools
+
+
+func _relay() -> void:
+	var all: Array[Array] = []
+	var presses: Array[Array] = []
+	for block: GauntletSegment in _street.window:
+		all.append_array(
+			block_lights(block.dressing, block.start_x, block.length_m, block.road_bounds(0.0))
+		)
+		if block.id == &"loading_bay" and LaunchArgs.on(GauntletPrintworks.FLAG):
+			GauntletPrintworks.install(lights)
+			presses.append(GauntletPrintworks.work_lamp(block, true))
+			presses.append(GauntletPrintworks.work_lamp(block, false))
+	# Keep the street lights first if a full room competes for the last slot.
+	all.append_array(presses)
+	lay(all, 0)
 
 
 ## One block's lights as [kind, at (m)] rows: `deck` is its dressing, `road` the inside faces of

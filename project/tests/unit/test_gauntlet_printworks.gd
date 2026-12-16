@@ -3,6 +3,7 @@ extends GutTest
 
 
 func after_each() -> void:
+	SkyN39.forced = &""
 	LaunchArgs.parse()
 
 
@@ -123,3 +124,52 @@ func test_loose_sheet_skips_two_impressions_and_never_appears_in_reduced_motion(
 		await wait_process_frames(2)
 		assert_eq(_sample(press, &"snag"), 3.0)
 		assert_eq(_sample(press, &"cycle"), 0.0)
+
+
+func test_work_lamps_are_held_inside_the_loaded_bay_and_leave_the_other_kinds_alone() -> void:
+	var lights: LightLayer = autofree(LightLayer.new())
+	var original: Dictionary = lights.kinds[&"shop_spill"].duplicate(true)
+	var count: int = lights.kinds.size()
+	GauntletPrintworks.install(lights)
+	GauntletPrintworks.install(lights)
+	assert_eq(lights.kinds.size(), count + 1)
+	assert_eq(lights.kinds[&"shop_spill"], original)
+	var lamp: Dictionary = lights.kinds[GauntletPrintworks.LAMP]
+	var radius: float = lamp["radius_m"]
+	var cone: float = lamp["cone_deg"]
+	assert_lt(deg_to_rad(cone), 1.0, "no long ground-light streak")
+	for start: float in [0.0, 30.0, 60.0]:
+		var block: GauntletSegment = _block("loading_bay", start)
+		var deck: Vector2 = GauntletPrintworks.origin(block)
+		for feed: bool in [true, false]:
+			var light: Array = GauntletPrintworks.work_lamp(block, feed)
+			var at: Vector2 = light[1]
+			var angle: float = light[2]
+			assert_lt(at.y + radius, block.road_bounds(0.0).position.y)
+			assert_between(angle, PI * 0.4, PI * 0.6)
+			assert_between(at.x, deck.x, deck.x + GauntletPrintworks.WIDTH_M)
+
+
+func test_loading_bay_turns_both_lamps_off_by_day_and_removes_them_on_exit() -> void:
+	LaunchArgs.parse(["--printworks-n41=on"])
+	SkyN39.forced = SkyN39.RAIN
+	var layer: LightLayer = autofree(LightLayer.new())
+	layer.set_grade(&"dusk")
+	var street: GauntletStreet = GauntletStreet.new(RngRegistry.new(11))
+	street.window = [_block("loading_bay", 0.0), _block("loading_bay", 28.0)]
+	var pools: StreetLampPools = StreetLampPools.follow(layer, street)
+	assert_eq(pools.held.size(), 4)
+	layer.set_grade(&"day")
+	pools.refresh.call()
+	assert_true(pools.held.is_empty())
+	layer.set_grade(&"dusk")
+	@warning_ignore("return_value_discarded")
+	street.window.resize(1)
+	street.window_changed.emit()
+	assert_eq(pools.held.size(), 2)
+	LaunchArgs.parse(["--printworks-n41=off"])
+	pools.refresh.call()
+	assert_true(pools.held.is_empty())
+	var live: WeakRef = weakref(pools)
+	pools = null
+	assert_true(live.get_ref() == null, "a closed view must not keep the lamp callback alive")

@@ -24,17 +24,22 @@ float stripe(float x, float pitch) {
 	return abs(mod(x + pitch * 0.5, pitch) - pitch * 0.5);
 }
 
+// The opposite weight and pale inspection sector mark the turn of the
+// shaft. Six spokes leave the press-room light showing through each gap.
 vec3 wheel(vec2 p, float turn, vec3 base) {
 	float r = length(p);
-	if (r > 1.47) return base;
+	if (r > 1.53) return base;
 	vec2 spoke = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
-	float ray = min(min(abs(spoke.x), abs(spoke.y)), abs(abs(spoke.x) - abs(spoke.y)) * 0.707);
+	float ray = min(abs(spoke.y), abs(abs(spoke.x) * 0.866 - abs(spoke.y) * 0.5));
 	vec3 col = base;
-	if (r > 1.1 || ray < 0.095 || r < 0.43) col = INK;
-	if ((r > 1.21 && r < 1.39) || (r < 0.35 && r > 0.18)) col = IRON;
-	if ((r > 1.31 && r < 1.38 && p.y < 0.1) || (r < 0.34 && r > 0.27)) col = BRASS;
-	if (r > 1.25 && r < 1.36 && ray < 0.065) col = INK;
-	if (r < 0.115) col = PAPER;
+	if (r > 1.16 || ray < 0.134 || r < 0.46) col = INK;
+	if ((r > 1.22 && r < 1.41) || (r < 0.33 && r > 0.2)) col = IRON;
+	if (r > 1.28 && r < 1.40 && p.y < 0.1) col = BRASS;
+	if (spoke.x < -0.51 && abs(spoke.y) < -spoke.x * 0.59) {
+		col = abs(spoke.y) < -spoke.x * 0.38 && r < 1.37 ? PAPER : INK;
+	}
+	if (length(spoke + vec2(0.99, 0.0)) < 0.155) col = INK;
+	if (r < 0.13) col = PAPER;
 	return col;
 }
 
@@ -87,43 +92,54 @@ vec4 spill(vec2 p, float drop) {
 	return vec4(mix(LAMP_TONE, PAPER, wet), clamp(light + glint * 1.0, 0.0, 0.91));
 }
 
-// The last stock buckles against the roller, opens like a loose
-// broadsheet, and drops against the grate. A broad white fold survives
-// the street print at normal zoom.
+// A corner catches in the last nip. The whole sheet peels into the light.
+// Its shadow falls on the machine, then closes up as it hits the sill.
 vec4 misfeed(vec2 p, vec4 base) {
-	if (snag > 1.40 || p.x < 11.6 || p.y < 1.0) return base;
-	float buckle = smoothstep(0.0, 0.19, snag) * (1.0 - smoothstep(0.19, 0.37, snag));
-	float t = smoothstep(0.17, 0.76, snag);
-	float slide = smoothstep(0.63, 1.08, snag);
-	float flip = sin(t * PI);
-	vec2 at = vec2(16.52 + 0.26 * buckle - t * 1.88 - slide, 3.32 - 0.84 * buckle + t * 1.68);
-	float twist = 0.49 * buckle + t * 3.34 - 0.16 * slide;
-	vec2 d = p - at;
-	vec2 q = mat2(vec2(cos(twist), sin(twist)), vec2(-sin(twist), cos(twist))) * d;
-	q.y += buckle * (0.32 - abs(q.x) * 0.64);
-	q.y /= (1.0 - 0.72 * flip * sin(t * TAU) * sin(t * TAU)) * (1.0 - 0.50 * slide);
-	float edge = max(abs(q.x) - 0.96, abs(q.y) - 0.61);
-	if (edge > 0.06) return base;
-	vec3 ink = edge > 0.0 ? INK : PAPER;
-	if (q.x > -0.78 && q.x < 0.77) {
-		if (abs(q.y + 0.37) < 0.075) ink = INK;
-		if (q.x < -0.23 && abs(q.y - 0.13) < 0.23) ink = IRON;
-		if (q.x >= 0.03 && abs(q.y - 0.09) < 0.045) ink = IRON;
+	if (snag > 1.38 || p.x < 11.4 || p.y < 0.63) return base;
+	float buckle = smoothstep(0.0, 0.19, snag) * (1.0 - smoothstep(0.22, 0.45, snag));
+	float t = smoothstep(0.18, 0.83, snag);
+	float slide = smoothstep(0.68, 1.08, snag);
+	float lift = sin(t * PI);
+	vec2 at = vec2(16.32 - 0.30 * buckle - t * 1.5 - slide, 3.39 - 1.08 * buckle + t * 1.38);
+	float twist = 0.40 * buckle + t * 3.32 - 0.23 * slide;
+	mat2 mat = mat2(vec2(cos(twist), sin(twist)), vec2(-sin(twist), cos(twist)));
+	float turn = 0.48 * lift * sin(t * TAU) * sin(t * TAU);
+	float height = (1.0 - turn) * (1.0 - 0.44 * slide);
+	float fade = smoothstep(0.0, 0.065, snag) * (1.0 - smoothstep(1.05, 1.35, snag));
+	vec2 shade = mat * (p - at - vec2(-0.49, 0.57) * (buckle + lift + 0.14));
+	if (abs(shade.x) < 1.31 && abs(shade.y) < 0.89 * height) {
+		base = mix(base, vec4(INK, 1.0), fade * 0.86);
 	}
-	if (q.x + q.y > 1.22) ink = BRASS;
-	float fade = smoothstep(0.0, 0.065, snag) * (1.0 - smoothstep(1.0, 1.35, snag));
-	return mix(base, vec4(ink, 1.0 - 0.36 * wet * slide), fade);
+	vec2 q = mat * (p - at);
+	q.y += buckle * (0.25 - abs(q.x) * 0.41);
+	q.y /= height;
+	float edge = max(abs(q.x) - 1.18, abs(q.y) - 0.77);
+	if (edge > 0.078) return base;
+	vec3 ink = edge > 0.0 ? INK : PAPER;
+	if (q.x > -0.91 && q.x < 0.84 && abs(q.y + 0.45) < 0.084) ink = INK;
+	if (q.x < -0.29 && q.x > -0.93 && abs(q.y - 0.14) < 0.23) ink = IRON;
+	if (q.x + q.y > 1.34 && edge < 0.0) ink = BRASS;
+	float wetting = smoothstep(0.75, 1.22, snag) * wet;
+	return mix(base, vec4(ink, 1.0 - 0.32 * wetting), fade);
 }
 
 void fragment() {
 	vec2 p = UV * vec2(19.0, 8.0);
 	if (reverse) p.x = 19.0 - p.x;
 	float angle = cycle * TAU - PI * 0.5;
+	// Ease through the unloaded part, drive the stock down, and let the
+	// rollers start after contact. Each impression completes one turn.
+	angle -= 0.32 * sin(cycle * TAU);
 	float drop = 0.59 * (1.0 + sin(angle));
 	if (p.y < 4.5) {
 		vec3 col = glass(p, machinery(p, angle, drop));
+		// The lamp shade and the broad lit section of the moving beam.
+		float hood = min(abs(p.x - 15.6), abs(p.x - 4.65));
+		if (p.y > 0.39 && p.y < 0.92 && hood < 0.16 + 0.65 * p.y) {
+			col = p.y < 0.74 ? INK : PAPER;
+		}
 		float dust = grit(floor(p * 21.0));
-		float hatch = step(0.046, stripe(p.x + p.y * 0.88, 0.19));
+		float hatch = step(0.046, stripe(p.x + p.y * 0.88, 0.24));
 		col *= 0.87 + dust * 0.16 + hatch * 0.065;
 		if (dust < 0.023) col *= 0.56;
 		COLOR = vec4(col * (0.82 + night * 0.18), 1.0);
