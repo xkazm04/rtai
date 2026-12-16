@@ -14,6 +14,7 @@ var face: Vector2i
 var texel: Vector2
 var step: float
 var backward: bool
+var braced: bool
 var along: Vector2
 var sole: Vector2
 var start: int
@@ -67,7 +68,7 @@ func _stand(previous: Vector2) -> void:
 	if not previous.is_finite():
 		return
 	_best = INF
-	for index: int in book.count:
+	for index: int in 1 if braced else book.count:
 		if not book.grounded(face.x, index):
 			continue
 		var ink: Vector4 = book.ink(face, index)

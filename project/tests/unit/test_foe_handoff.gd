@@ -90,6 +90,42 @@ func test_fourth_rate_rig_keeps_the_support_until_the_visible_card_retires() -> 
 	assert_ne(returned.support, near.support)
 
 
+func test_braced_warning_registers_the_actual_held_row_on_every_bearing() -> void:
+	# Seed 2, t5171. SWAT 43 rotated into the diagonal with an active warning.
+	# The solver selected row six. The warning then displayed the other leg.
+	var feed := RigFeed.new(2)
+	var at := Vector2(3210, 60)
+	var scale_px := Vector2.ONE * 0.332526
+	var sprite: Sprite2D = autofree(Sprite2D.new())
+	for strip: String in [CastSwatAnchors.EIGHT, StreetCopWalk.EIGHT]:
+		var card: StreetCopWalk.Contact = _card("p70/" + strip)
+		for index: int in [0, 7, 6, 5, 4, 3, 2, 1]:
+			var face := Vector2i(mini(index, 8 - index), int(index > 4))
+			_frame(feed, 43).follow(card, 43, true)
+			var xf: Transform2D = FoeFootprint.place(card, at, face, scale_px, Vector2.ZERO)
+			assert_eq(card.cell, 0)
+			FoeFootprint.publish(sprite, card.support)
+			var ink: Vector4 = card.support.book.ink(face, 0)
+			var sole: Vector2 = sprite.get_meta(FoeFootprint.SOLE)
+			assert_eq(sole, Vector2(ink.x, ink.y))
+			assert_almost_eq(xf * sole, card.support.shoe, Vector2.ONE * 0.001)
+			assert_eq(FoeFootprint.place(card, at, face, scale_px, Vector2.ZERO), xf)
+		_frame(feed, 43).follow(card, 43)
+		@warning_ignore("return_value_discarded")
+		FoeFootprint.place(card, at + Vector2.UP, FACE, scale_px, Vector2.UP)
+		assert_eq(card.support.travel, Vector2.UP, "the gait restarts on the first step")
+
+
+func test_warning_does_not_replace_an_unrelated_drawing() -> void:
+	var feed := RigFeed.new(2)
+	for strip: String in [CastContractorAnchors.EIGHT, CastRiotAnchors.EIGHT, StreetCopWalk.RUN]:
+		var card: StreetCopWalk.Contact = _card("p70/" + strip)
+		_frame(feed, 7).follow(card, 7, true)
+		@warning_ignore("return_value_discarded")
+		FoeFootprint.place(card, Vector2.ZERO, FACE, SCALE, Vector2.LEFT)
+		assert_eq(card.support.travel, Vector2.LEFT)
+
+
 func test_contact_history_expires_after_a_missing_drawing() -> void:
 	var feed := RigFeed.new(2)
 	var card: StreetCopWalk.Contact = _card()

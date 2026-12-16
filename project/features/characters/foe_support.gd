@@ -46,6 +46,12 @@ func _bridge(at: Vector2) -> void:
 	_stance.turn(_stance.face, _stance.texel, _stance.along, previous)
 
 
+## A planted warning uses the first drawing. Fit that exact silhouette so
+## the final card selection cannot swap boots downstream of the solver.
+func brace(still: bool) -> void:
+	_stance.braced = still and CopAimGlint.uses_brace(book.strip)
+
+
 ## If the camera moved but the actor did not, the stored transform still applies.
 ## A fresh moving rig (pool entry, hit recovery) never inherits another actor's stance.
 func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Transform2D:
@@ -54,7 +60,7 @@ func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Trans
 	var fresh: bool = (
 		not delta.is_finite() or delta.length() > PPM or not texel.is_equal_approx(_stance.texel)
 	)
-	var turn: bool = not fresh and face != facing
+	var turn: bool = not fresh and (face != facing or (_stance.braced and row != 0))
 	if not fresh and not turn and delta.is_zero_approx():
 		if _load > 0.0 and MotionPolicy.reduced():
 			_load = 0.0
@@ -66,7 +72,7 @@ func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Trans
 		# Pool handovers and teleports can arrive with an arbitrarily large speed hint.
 		delta = hint if hint.length() <= PPM else Vector2.ZERO
 	var speed: float = delta.length()
-	var direction: Vector2 = delta.normalized()
+	var direction: Vector2 = Vector2.ZERO if _stance.braced else delta.normalized()
 	var reverse: bool = travel.dot(direction) < 0.0
 	_weight(speed, fresh, reverse)
 	var curve: bool = book.half > 2 and speed > 0.0 and _stance.along.dot(direction) < 0.35

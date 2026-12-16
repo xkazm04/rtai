@@ -22,7 +22,7 @@ func retain(actor_id: int, step: FoeSupport) -> void:
 		_drawn[actor_id] = step
 
 
-func follow(contact: StreetCopWalk.Contact, actor_id: int) -> void:
+func follow(contact: StreetCopWalk.Contact, actor_id: int, brace: bool = false) -> void:
 	if contact.support == null:
 		var step: FoeSupport = _previous.get(actor_id)
 		if step != null and step.book.strip == contact.path:
@@ -33,4 +33,5 @@ func follow(contact: StreetCopWalk.Contact, actor_id: int) -> void:
 			contact.support = FoeSupport.new(book)
 			if step != null:
 				contact.support.change_gait(step)
+	contact.support.brace(brace)
 	_drawn[actor_id] = contact.support

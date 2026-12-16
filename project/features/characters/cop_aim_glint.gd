@@ -17,14 +17,14 @@ const SWAT70: Array[Vector2] = [
 ]
 
 
+static func uses_brace(strip: String) -> bool:
+	return strip.get_file() in [StreetCopWalk.EIGHT, CastSwatAnchors.EIGHT]
+
+
 static func place(card: Sprite2D, active: bool, moving: bool = false) -> void:
 	var glint: CopAimGlint = card.get_node_or_null(MOUNT)
 	var tex: Texture2D = card.texture
-	if (
-		not active
-		or tex == null
-		or tex.resource_path.get_file() not in [StreetCopWalk.EIGHT, CastSwatAnchors.EIGHT]
-	):
+	if not active or tex == null or not uses_brace(tex.resource_path):
 		if glint != null:
 			glint.hide()
 		return

@@ -40,7 +40,8 @@ static func plant(rig: CutRig, card: Sprite2D) -> void:
 		return
 	var facing := Vector2i(card.frame_coords.x, int(card.flip_h))
 	if active:
-		rig.contact_steps.follow(contact, rig.actor_id)
+		var brace: bool = rig.aim_tell and rig.speed_now <= StreetWalkerCards.MOVING
+		rig.contact_steps.follow(contact, rig.actor_id, brace)
 		card.global_transform = place(
 			contact, rig.global_position, facing, card.global_scale, rig.vel_in / SimClock.TICK_RATE
 		)
