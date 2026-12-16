@@ -21,10 +21,19 @@ var aim: PackedVector2Array = PackedVector2Array()
 var flags: PackedByteArray = PackedByteArray()
 var clip: PackedByteArray = PackedByteArray()
 var clip_arg: PackedFloat32Array = PackedFloat32Array()
+var _steps: FoeHandoff
 
 
 func _init(capacity: int = 0) -> void:
 	reserve(capacity)
+
+
+func contacts(i: int) -> FoeHandoff:
+	if not has_flag(i, Flag.CONTACT):
+		return null
+	if _steps == null:
+		_steps = FoeHandoff.new()
+	return _steps
 
 
 func reserve(capacity: int) -> void:
@@ -45,6 +54,8 @@ func reserve(capacity: int) -> void:
 
 ## Overwrites row i (grows the arrays when needed); returns i.
 func put(i: int, id: int, kind: BodyPlan.Kind, at: Vector2, velocity: Vector2) -> int:
+	if i == 0 and _steps != null:
+		_steps.begin()
 	if i >= ids.size():
 		reserve(maxi(i + 1, ids.size() * 2))
 	ids[i] = id

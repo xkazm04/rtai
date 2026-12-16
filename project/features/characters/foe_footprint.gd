@@ -18,7 +18,7 @@ static func plant(rig: CutRig, card: Sprite2D) -> void:
 	if not card.has_meta(StreetCopWalk.CONTACT):
 		return
 	var contact: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
-	var active: bool = rig.contact_step and contact.registered != null
+	var active: bool = rig.contact_steps != null and contact.registered != null
 	if not active and contact.support != null:
 		publish(card)
 		contact.reset()
@@ -31,6 +31,7 @@ static func plant(rig: CutRig, card: Sprite2D) -> void:
 		return
 	var facing := Vector2i(card.frame_coords.x, int(card.flip_h))
 	if active:
+		rig.contact_steps.follow(contact, rig.actor_id)
 		card.global_transform = place(
 			contact, rig.global_position, facing, card.global_scale, rig.vel_in / SimClock.TICK_RATE
 		)

@@ -31,7 +31,7 @@ var vel_in: Vector2 = Vector2.ZERO
 var face_to: float = 0.0
 var aiming: bool = false
 var aim_tell: bool = false
-var contact_step: bool = false
+var contact_steps: FoeHandoff
 var aim_at: Vector2 = Vector2.ZERO
 var gun_out: bool = false
 ## rivet-arsenal: how both arms hold the weapon while aiming (RigGrip.Kind; 0 = one hand).
@@ -143,7 +143,7 @@ func reset_state(at_facing: float) -> void:
 	gun_out = false
 	aiming = false
 	aim_tell = false
-	contact_step = false
+	contact_steps = null
 	grip = 0
 	hold = &""
 	reload_k = -1.0

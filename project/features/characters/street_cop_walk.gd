@@ -189,7 +189,7 @@ static func gait(speed: float, active: bool) -> float:
 
 
 static func patrol_path(rig: CutRig, path: String) -> String:
-	var mps: float = gait(rig.speed_now, rig.contact_step)
+	var mps: float = gait(rig.speed_now, rig.contact_steps != null)
 	var foe: String = CastCardKinds.eight_for(path.get_file(), mps)
 	if not foe.is_empty():
 		return path.get_base_dir().path_join(foe)

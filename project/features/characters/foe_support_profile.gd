@@ -7,6 +7,7 @@ const WALK: Vector2 = Vector2(0.13, 0.175)
 const RUN: Vector2 = Vector2(0.20, 0.27)
 const NEW_STEP: float = 0.40
 
+var strip: String
 var marks: Array[Vector4]
 var original: Array[Vector4]
 var count: int
@@ -20,6 +21,7 @@ var _shoulders: Array[Vector2] = []
 
 static func cast(path: String, pose: StreetPatrolPose) -> FoeSupportProfile:
 	var book := FoeSupportProfile.new()
+	book.strip = path
 	book.original = pose.marks
 	book.count = pose.count
 	book.half = pose.half

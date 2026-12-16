@@ -82,7 +82,7 @@ func test_an_active_rig_does_not_carry_support_to_the_next_actor() -> void:
 	card.scale = SCALE
 	StreetCopWalk.bind(card, card.texture.resource_path)
 	rig.actor_id = 16
-	rig.contact_step = true
+	rig.contact_steps = FoeHandoff.new()
 	StreetCopWalk.plant(rig, card)
 	var contact: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
 	var step: FoeSupport = contact.support
@@ -91,7 +91,7 @@ func test_an_active_rig_does_not_carry_support_to_the_next_actor() -> void:
 	StreetCopWalk.plant(rig, card)
 	assert_ne(contact.support, step)
 	assert_eq(contact.actor, 17)
-	rig.contact_step = false
+	rig.contact_steps = null
 	StreetCopWalk.plant(rig, card)
 	assert_false(contact.pinned)
 	assert_false(card.has_meta(FoeFootprint.SOLE))

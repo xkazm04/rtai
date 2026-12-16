@@ -14,6 +14,7 @@ var flinch: HumanCardFlinch
 var attack: int = -1
 var run_velocity: Vector2 = Vector2.ZERO
 var contact_step: bool = false
+var contact_steps: FoeHandoff
 var hit_hold: float = 0.0
 var death_length: float = 0.3
 var opens_on_hit: bool = true
@@ -25,7 +26,8 @@ var _moving: bool
 
 func track_contact(feed: RigFeed, i: int) -> void:
 	var moving: bool = feed.vel[i].length() > StreetWalkerCards.MOVING
-	observe_step(feed.has_flag(i, RigFeed.Flag.CONTACT), tick, moving)
+	contact_steps = feed.contacts(i)
+	observe_step(contact_steps != null, tick, moving)
 
 
 ## A steering command into solid scenery must not put a stationary actor on the run sheet.

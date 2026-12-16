@@ -15,7 +15,7 @@ static func apply(rig: CutRig, feed: RigFeed, i: int) -> void:
 	rig.gun_out = feed.has_flag(i, RigFeed.Flag.GUN_OUT) and not rig.clips.rolling()
 	rig.aiming = rig.gun_out and feed.has_flag(i, RigFeed.Flag.AIMING)
 	rig.aim_tell = feed.has_flag(i, RigFeed.Flag.AIM_TELL)
-	rig.contact_step = feed.has_flag(i, RigFeed.Flag.CONTACT)
+	rig.contact_steps = feed.contacts(i)
 	rig.clips.fleeing = feed.has_flag(i, RigFeed.Flag.FLEE)
 	rig.clips.down = feed.has_flag(i, RigFeed.Flag.DOWN)
 	if feed.has_flag(i, RigFeed.Flag.DEAD):

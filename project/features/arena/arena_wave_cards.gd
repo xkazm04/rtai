@@ -68,6 +68,7 @@ class Card:
 
 	func _place(feed: RigFeed, i: int, facing: Vector2i, moving: bool) -> void:
 		if _step != null and _step.registered != null:
+			feed.contacts(i).follow(_step, feed.ids[i])
 			var hint: Vector2 = feed.vel[i] / SimClock.TICK_RATE
 			transform = FoeFootprint.place(_step, feed.pos[i], facing, base_scale, hint)
 			frame_coords.y = _step.cell

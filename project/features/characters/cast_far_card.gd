@@ -137,6 +137,8 @@ func _place(at: Vector2, face: Vector2i, moving: bool, pose: CastCardPose) -> vo
 	if pose.contact_step and _contact != null and _contact.registered != null:
 		if not visible:
 			_contact.reset()
+		if pose.contact_steps != null:
+			pose.contact_steps.follow(_contact, pose.actor_id)
 		var hint: Vector2 = pose.run_velocity * SimConst.PX_PER_M / SimClock.TICK_RATE
 		transform = FoeFootprint.place(_contact, at, face, _base_scale, hint)
 		frame_coords.y = _contact.cell
