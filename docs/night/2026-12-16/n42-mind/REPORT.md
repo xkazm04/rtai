@@ -57,8 +57,9 @@ observations. A human read at play speed remains open.
   rose from 40 to 73 ticks in the isolated sweep.
 
 `project/features/gauntlet/gauntlet_combat.gd` checks the full announced roster and live
-block. Bosses, their adds and overlapping waves stay excluded. No change to health,
-damage, movement speed, cooldowns or spawn rate.
+block. Bosses, their adds and any wave overlapping them stay excluded. Two ordinary
+waves can still share the block. No change to health, damage, movement speed,
+cooldowns or spawn rate.
 
 ## Tests on streets
 
