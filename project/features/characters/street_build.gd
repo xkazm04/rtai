@@ -8,6 +8,8 @@ extends RefCounted
 ## heavy chassis separately. Only the gunner needs a distinct resting mark.
 const TRIM: StringName = &"street_attack_trim"
 const EDGE: int = 20
+const THUG_IDLE_55: Array[float] = [0.0, 0.0, 4.0, 34.0, -32.0]
+const THUG_IDLE_70: Array[float] = [0.0, 42.0, 22.0, 0.0, 0.0]
 const REST_55: Dictionary[StringName, Array] = {
 	&"contractor": [0, 30, 26, 22, -20],
 	&"robot_thug": [0, 0, 4, 24, -24],
@@ -35,6 +37,13 @@ static func rest_x(card: Sprite2D, beat: StreetPerformancePose) -> float:
 	var x: float = marks[beat.kind][card.frame_coords.x]
 	if beat.kind == &"robot_thug" and card.frame_coords.y in [1, 2]:
 		x = _reach_x(card.frame_coords, x, "/p55/" in art)
+	if beat.kind == &"robot_thug" and card.frame_coords.y == 3 and not beat.moving:
+		# The folded hand is shared between the last three ticks of anticipation
+		# and the unhurried idle. Only settle onto the waiting boot in the latter.
+		var rest: Array[float] = THUG_IDLE_55 if "/p55/" in art else THUG_IDLE_70
+		var loaded: float = smoothstep(5.0, 12.0, beat.shot_age) if beat.shot_age >= 0 else 1.0
+		if beat.tell == 0:
+			x = lerpf(x, rest[card.frame_coords.x], loaded)
 	if not fixed and beat.shot_age >= 0:
 		x *= smoothstep(6.0, 12.0, beat.shot_age)
 	return -x if card.flip_h else x

@@ -104,3 +104,28 @@ func test_frontal_reach_moves_the_ink_instead_of_the_contact_mark() -> void:
 	assert_eq(StreetBuild.frontal_reach(card), 28.0)
 	card.frame_coords = Vector2i(1, 1)
 	assert_eq(StreetBuild.frontal_reach(card), 0.0)
+
+
+func test_thug_seats_the_boot_at_rest_and_keeps_the_loaded_pose_in_the_fold() -> void:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p55/robot_thug_attack.png")
+	card.hframes = 5
+	card.vframes = 4
+	card.frame_coords = Vector2i(3, 3)
+	card.flip_h = true
+	var beat: StreetPerformancePose = StreetPerformancePose.new()
+	beat.kind = &"robot_thug"
+	beat.shot_age = -1
+	assert_eq(StreetBuild.rest_x(card, beat), -34.0)
+	beat.tell = 3
+	assert_eq(StreetBuild.rest_x(card, beat), -24.0)
+	beat.tell = 0
+	beat.shot_age = 5
+	assert_eq(StreetBuild.rest_x(card, beat), -24.0)
+	beat.shot_age = 12
+	assert_eq(StreetBuild.rest_x(card, beat), -34.0)
+	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p70/robot_thug_attack.png")
+	card.frame_coords = Vector2i(1, 3)
+	assert_eq(StreetBuild.rest_x(card, beat), -42.0)
+	beat.tell = 2
+	assert_eq(StreetBuild.rest_x(card, beat), -22.0)
