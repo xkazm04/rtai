@@ -75,3 +75,32 @@ func test_whole_cut_inherits_exact_flat_kit_and_pose() -> void:
 	for piece: Node2D in groups:
 		piece.free()
 	beat.restore()
+
+
+func test_frontal_reach_moves_the_ink_instead_of_the_contact_mark() -> void:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.name = &"chassis"
+	card.hframes = 5
+	card.vframes = 4
+	card.offset = Vector2(-250, -224)
+	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p55/robot_thug_attack.png")
+	var beat: StreetPerformancePose = StreetPerformancePose.new()
+	beat.kind = &"robot_thug"
+	beat.facing = Vector2.DOWN
+	var expected: Array[float] = [-250.0, -340.0, -326.0, -250.0]
+	for row: int in 4:
+		card.frame_coords = Vector2i(0, row)
+		beat.draw_card(card, true, false)
+		assert_eq(card.global_position, Vector2.ZERO)
+		assert_eq(card.offset.x, expected[row])
+		var copy: Sprite2D = autofree(GibCut._copy(card))
+		assert_eq(copy.offset, card.offset)
+		beat.restore()
+		assert_eq(card.offset.x, -250.0)
+	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p70/robot_thug_attack.png")
+	card.frame_coords = Vector2i(0, 1)
+	assert_eq(StreetBuild.frontal_reach(card), -28.0)
+	card.flip_h = true
+	assert_eq(StreetBuild.frontal_reach(card), 28.0)
+	card.frame_coords = Vector2i(1, 1)
+	assert_eq(StreetBuild.frontal_reach(card), 0.0)

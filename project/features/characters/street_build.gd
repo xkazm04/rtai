@@ -50,6 +50,22 @@ static func _reach_x(cell: Vector2i, current: float, low: bool) -> float:
 	return current
 
 
+## The forward reach in both strips sits to the right of the standing figure.
+## Match the midpoint of the two shoes behind the claw. This is a local offset:
+## actor transform, contact shadow and gameplay reach must not travel laterally.
+static func frontal_reach(card: Sprite2D) -> float:
+	var cell: Vector2i = card.frame_coords
+	if cell.x != 0 or cell.y not in [1, 2]:
+		return 0.0
+	var art: String = card.texture.resource_path
+	if not art.ends_with("/robot_thug_attack.png"):
+		return 0.0
+	var x: float = 28.0
+	if "/p55/" in art:
+		x = 90.0 if cell.y == 1 else 76.0
+	return x if card.flip_h else -x
+
+
 static func sole(card: Sprite2D, pin: StreetCopWalk.RigContact) -> Vector2:
 	if card.has_meta(&"contact_sole"):
 		var point: Vector2 = card.get_meta(&"contact_sole")
