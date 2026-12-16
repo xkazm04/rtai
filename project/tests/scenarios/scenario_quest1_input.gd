@@ -11,8 +11,9 @@ const EVIDENCE_FILE: String = "quest1-input.json"
 const TIMEOUT_TICKS: int = 25 * 60 * SimClock.TICK_RATE
 const LOAD_BEAT: String = "b4-dock"
 var _save_path: String = TestTmp.dir("quest1").path_join("checkpoint.json")
+## The exported exe checks this input log with --replay.
 var _log_path: String
-## The run's input log, kept for the exported exe's own --replay check (build/evidence).
+var _expected: String
 
 
 func run(tree: SceneTree) -> String:
@@ -26,6 +27,7 @@ func run(tree: SceneTree) -> String:
 
 
 func _run_profile(tree: SceneTree, expected: String) -> String:
+	_expected = expected
 	_log_path = TestTmp.dir("quest1").path_join(expected.left(8) + ".replay.json")
 	var scene: PackedScene = load("res://boot/quest1.tscn") as PackedScene
 	var game: Quest1Game = scene.instantiate() as Quest1Game
@@ -49,7 +51,7 @@ func _run_profile(tree: SceneTree, expected: String) -> String:
 	var out: Dictionary = _evidence(s, driver, beats, log)
 	out["log"] = ProjectSettings.globalize_path(_log_path)
 	out["log_saved"] = log.save(_log_path) == OK
-	var reason: String = _verdict(s, log, out, expected)
+	var reason: String = _verdict(s, log, out)
 	out["hints"] = hints
 	if reason == "" and hints.size() < 10:
 		reason = "the objective hints covered only %d prompts: %s" % [hints.size(), hints]
@@ -95,13 +97,13 @@ func _play(
 	driver.release()
 
 
-func _verdict(s: Quest1Session, log: ReplayLog, out: Dictionary, expected: String) -> String:
+func _verdict(s: Quest1Session, log: ReplayLog, out: Dictionary) -> String:
 	if not s.paid():
 		var at: Array = [s.system.runner.state_name(), s.beat_id(), s.tick()]
 		return "not paid: state %s at beat %s, tick %d" % at
 	if log.input_changes() < 100:
 		return "too few input changes (%d): the input path was idle" % log.input_changes()
-	if log.final_hash != expected:
+	if log.final_hash != _expected:
 		return "quest 1 input final hash changed: " + log.final_hash
 	LaunchArgs.parse(["--controls=legacy" if s.actions.wheel else "--controls=wheel"])
 	var loaded: ReplayLog = ControlsReplay.load_for_playback(_log_path) if out.log_saved else null
@@ -114,7 +116,7 @@ func _verdict(s: Quest1Session, log: ReplayLog, out: Dictionary, expected: Strin
 	var divergence: String = again.world.verify_replay(loaded)
 	if again.actions.wheel != s.actions.wheel:
 		divergence = "quest replay opened with different controls from the recording"
-	if expected == BEFORE:
+	if _expected == BEFORE:
 		LaunchArgs.parse(["--n41=off"])
 	else:
 		LaunchArgs.parse()
