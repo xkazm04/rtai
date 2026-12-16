@@ -4,18 +4,18 @@ extends RefCounted
 ## resting poses that need a separate strip are selected in CastCardPose.
 
 ## Offsets from cell centre, in source pixels before the mirror. The contractor
-## keeps the same footing throughout all four rows. The two machines do not.
-## Their resting marks apply only to row 3 after recovery.
+## keeps the same footing throughout all four rows. Register the reach of the
+## heavy chassis separately. Only the gunner needs a distinct resting mark.
 const TRIM: StringName = &"street_attack_trim"
 const EDGE: int = 20
 const REST_55: Dictionary[StringName, Array] = {
 	&"contractor": [0, 30, 26, 22, -20],
-	&"robot_thug": [0, 0, 4, 34, -32],
+	&"robot_thug": [0, 0, 4, 24, -24],
 	&"robot_gunner": [0, 10, 0, -12, 0],
 }
 const REST_70: Dictionary[StringName, Array] = {
 	&"contractor": [0, 16, 6, 0, 0],
-	&"robot_thug": [0, 42, 22, 0, 0],
+	&"robot_thug": [0, 22, 22, 0, 0],
 	&"robot_gunner": [0, 30, 4, 3, -12],
 }
 
@@ -23,7 +23,7 @@ const REST_70: Dictionary[StringName, Array] = {
 static func rest_x(card: Sprite2D, beat: StreetPerformancePose) -> float:
 	if card.vframes != 4:
 		return 0.0
-	var fixed: bool = beat.kind == &"contractor"
+	var fixed: bool = beat.kind != &"robot_gunner"
 	if not fixed and (beat.moving or beat.tell > 0 or card.frame_coords.y != 3):
 		return 0.0
 	if not REST_55.has(beat.kind) or card.frame_coords.x >= 5:
@@ -33,9 +33,21 @@ static func rest_x(card: Sprite2D, beat: StreetPerformancePose) -> float:
 		return 0.0
 	var marks: Dictionary[StringName, Array] = REST_55 if "/p55/" in art else REST_70
 	var x: float = marks[beat.kind][card.frame_coords.x]
+	if beat.kind == &"robot_thug" and card.frame_coords.y in [1, 2]:
+		x = _reach_x(card.frame_coords, x, "/p55/" in art)
 	if not fixed and beat.shot_age >= 0:
 		x *= smoothstep(6.0, 12.0, beat.shot_age)
 	return -x if card.flip_h else x
+
+
+## Measure the load-bearing shoe, not the low swinging hand. A long step
+## still carries some weight forward instead of recentering the whole pose.
+static func _reach_x(cell: Vector2i, current: float, low: bool) -> float:
+	if low and cell.x == 2 and cell.y == 1:
+		return 24.0
+	if not low and cell.x == 1:
+		return 28.0
+	return current
 
 
 static func sole(card: Sprite2D, pin: StreetCopWalk.RigContact) -> Vector2:

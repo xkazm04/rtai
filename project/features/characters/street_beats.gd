@@ -44,7 +44,9 @@ static func claw_age(h: Fighter, agent: EnemyAgent, tick: int) -> int:
 
 static func claw(h: Fighter, agent: EnemyAgent, tick: int) -> int:
 	if h.swing_left > 0:
-		return 0
+		# In profile the arc crosses the entire body. Pass through the folded
+		# hand for 50 ms. The reach and contact still wait for the real strike.
+		return 3 if h.swing_left <= 3 and absf(h.facing.x) > 0.42 else 0
 	var age: int = claw_age(h, agent, tick)
 	if age < 0:
 		return -1

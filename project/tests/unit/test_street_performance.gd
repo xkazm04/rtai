@@ -79,6 +79,7 @@ func test_claw_holds_until_due_and_retracts_in_two_stages() -> void:
 	var agent: EnemyAgent = _arena.squad_ai.mind_for(h).agent
 	h.swing_tick = 8
 	h.swing_left = 1
+	h.facing = Vector2.DOWN
 	_arena.tick = h.swing_tick + agent.arch.telegraph_ticks - 1
 	assert_eq(FoeThugCardView.attack_row(h, _arena), 0)
 	h.swing_left = 0
@@ -154,18 +155,18 @@ func test_lethal_tick_keeps_the_last_drawing_and_identity() -> void:
 	assert_same(_cast._drawn[h], beat)
 
 
-func test_rest_correction_is_local_and_never_steals_the_action() -> void:
+func test_gunner_rest_correction_is_local_and_never_steals_the_action() -> void:
 	var card: Sprite2D = autofree(Sprite2D.new())
-	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p55/robot_thug_attack.png")
+	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p55/robot_gunner_attack.png")
 	card.hframes = 5
 	card.vframes = 4
 	card.frame_coords = Vector2i(3, 3)
 	var beat: StreetPerformancePose = StreetPerformancePose.new()
-	beat.kind = &"robot_thug"
+	beat.kind = &"robot_gunner"
 	beat.shot_age = -1
-	assert_eq(StreetBuild.rest_x(card, beat), 34.0)
+	assert_eq(StreetBuild.rest_x(card, beat), -12.0)
 	card.flip_h = true
-	assert_eq(StreetBuild.rest_x(card, beat), -34.0)
+	assert_eq(StreetBuild.rest_x(card, beat), 12.0)
 	beat.shot_age = 4
 	assert_eq(StreetBuild.rest_x(card, beat), 0.0)
 	beat.shot_age = -1
@@ -174,3 +175,20 @@ func test_rest_correction_is_local_and_never_steals_the_action() -> void:
 	card.frame_coords.y = 3
 	beat.moving = true
 	assert_eq(StreetBuild.rest_x(card, beat), 0.0)
+
+
+func test_side_reach_folds_for_three_ticks_before_contact_and_never_after_cancellation() -> void:
+	var h: Fighter = _member(&"robot_thug")
+	var agent: EnemyAgent = _arena.squad_ai.mind_for(h).agent
+	h.swing_tick = 8
+	for signum: int in [-1, 1]:
+		h.facing = Vector2(signum, 0)
+		for left: int in [4, 3, 2, 1]:
+			h.swing_left = left
+			_arena.tick = h.swing_tick + agent.arch.telegraph_ticks - left
+			assert_eq(FoeThugCardView.attack_row(h, _arena), 0 if left > 3 else 3)
+		h.swing_left = 0
+		_arena.tick += 1
+		agent.state = EnemyAgent.State.ENGAGE
+		agent.cooldown = 0
+		assert_eq(FoeThugCardView.attack_row(h, _arena), -1)
