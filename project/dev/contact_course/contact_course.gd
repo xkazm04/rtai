@@ -34,7 +34,6 @@ func _ready() -> void:
 	if not LaunchArgs.has("--view"):
 		ViewMode.select("tilt")
 	_ppm = 32
-	_pitch = int(ViewMode.shared().pitch_deg)
 	var host: ArenaRigs = _open_wave()
 	if host == null:
 		_fail("cannot open the motion course")
@@ -47,6 +46,7 @@ func _ready() -> void:
 	_pit = EnemyPit.new(_arena.squad_ai.pit.roster, null)
 	_pit.bounds = Rect2(MARK - Vector2(32, 32), Vector2(64, 64))
 	_arena.rivet.pos = MARK + Vector2(15.1, 6)
+	(_arena as GauntletCombat).note_roster(&"gauntlet", CAST)
 	(_arena as GauntletCombat).wave_live = true
 	for i: int in CAST.size():
 		if NewFoes.is_kind(CAST[i]) and not NewFoes.on():

@@ -10,6 +10,8 @@ const PRIORITY: int = 100
 var arena: CombatArena
 var figures: FigureTop
 var _leaning: Dictionary[Sprite2D, bool] = {}
+var _rest: Dictionary[Sprite2D, Transform2D] = {}
+var _slumped: Dictionary[Sprite2D, Transform2D] = {}
 
 
 static func over(host: CombatOverlays) -> StanceSlump:
@@ -21,6 +23,7 @@ static func over(host: CombatOverlays) -> StanceSlump:
 
 
 func _process(_delta: float) -> void:
+	restore_held()
 	for card: Sprite2D in _leaning.keys():
 		if is_instance_valid(card):
 			card.rotation = 0.0
@@ -32,5 +35,48 @@ func _process(_delta: float) -> void:
 		if card == null or not card.is_visible_in_tree():
 			continue
 		var side: float = 1.0 if h.id % 2 == 0 else -1.0
+		if (
+			not h.machine
+			and card.has_meta(StreetCopWalk.CONTACT)
+			and EnemyRigFeed.contact_on(arena)
+		):
+			var sway: float = (
+				0.0 if MotionPolicy.reduced() else sin(arena.tick * 0.16 + h.id) * SWAY
+			)
+			hold(card, h.pos * SimConst.PX_PER_M, side * LEAN + sway)
+			continue
 		card.rotation = side * LEAN + sin(arena.tick * 0.16 + h.id) * SWAY
 		_leaning[card] = true
+
+
+## A human card is a child of a turning head. Its lean lives in world space about the boot.
+func hold(card: Sprite2D, ground: Vector2, angle: float) -> void:
+	var contact: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
+	var upright: Transform2D = Transform2D(0.0, card.global_scale, 0.0, ground)
+	var placed: Transform2D = Transform2D(angle, card.global_scale, 0.0, ground)
+	if contact.registered != null:
+		var ink: Vector4 = contact.registered.marks[
+			card.frame_coords.x * card.vframes + card.frame_coords.y
+		]
+		var foot := Vector2(-ink.x if card.flip_h else ink.x, ink.y)
+		placed.origin += upright * foot - placed * foot
+	_rest[card] = upright
+	_set_pose(card, placed)
+	_slumped[card] = card.transform
+
+
+## A half-rate rig may have skipped this tick. Preserve a new hit or drawing if it did pose.
+func restore_held() -> void:
+	for card: Sprite2D in _slumped:
+		if is_instance_valid(card) and card.transform.is_equal_approx(_slumped[card]):
+			_set_pose(card, _rest[card])
+	_rest.clear()
+	_slumped.clear()
+
+
+static func _set_pose(card: Sprite2D, placed: Transform2D) -> void:
+	card.global_transform = placed
+	if card.has_meta(StreetCopWalk.CONTACT):
+		var contact: StreetCopWalk.RigContact = card.get_meta(StreetCopWalk.CONTACT)
+		if contact.pinned:
+			contact.placed = placed
