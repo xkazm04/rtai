@@ -4,7 +4,6 @@ extends RefCounted
 ## The cast direction, length per metre and shadow ink come from the painted arena.
 
 const INK: Color = KingCarStack.SHADOW
-const DECK: float = KingCarStack.ROOF_M
 const P: float = Ink.PX_PER_M
 
 
@@ -27,11 +26,11 @@ static func contact(steps: Vector2) -> PackedVector2Array:
 	_ring(pts, Vector2.ZERO, Vector2(3.54, 1.46), 0.38)
 	_ring(pts, Vector2(0.15 * P, 0), Vector2(1.37, 1.95), 0.15)
 	for i: int in 2:
-		if steps[i] <= 0.04:
+		if steps[i] <= 0.0:
 			continue
 		var side: float = 1.0 if i == 0 else -1.0
-		var step: Vector2 = Vector2(KingRigs.RIDERS[2].x, (1.405 + steps[i]) * side)
-		_ring(pts, step * P, Vector2(0.65, 0.49), 0.1)
+		var step: Vector2 = Vector2(KingRigs.RIDERS[2].x, (1.43 + steps[i]) * side)
+		_ring(pts, step * P, ThroneModel.STEP_HALF, 0.1)
 	return _hull(pts)
 
 
@@ -41,7 +40,7 @@ static func projection(
 	var pts: PackedVector2Array = road.duplicate()
 	_ring(pts, cast * 0.33, Vector2(3.54, 1.30), 0.27)
 	_ring(pts, cast * 1.10 + sway * 0.69, Vector2(3.32, 1.26), 0.25)
-	var roof: Vector2 = Vector2(-0.15 * P, 0) + cast * DECK + sway
+	var roof: Vector2 = Vector2(-0.15 * P, 0) + cast * KingCarStack.ROOF_M + sway
 	_ring(pts, roof, Vector2(2.89, 0.99), 0.13)
 	return _hull(pts)
 

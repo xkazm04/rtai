@@ -13,6 +13,7 @@ const L: float = KingBodyView.CAR_LEN_M * 0.5
 const W: float = KingBodyView.CAR_W_M * 0.5
 const SIDES: int = 24
 const SILL_M: float = 0.33
+const STEP_HALF: Vector2 = Vector2(0.65, 0.51)
 
 
 static func finish() -> ShaderMaterial:
@@ -51,7 +52,7 @@ static func boards() -> ThronePanels:
 	var m: ThronePanels = ThronePanels.new()
 	for side: float in [-1.0, 1.0]:
 		var seat: Vector3 = Vector3(0.15, 0.18, side * 1.55)
-		m.bar(Vector3(0.0, 0.18, side * 1.05), Vector3(1.20, 0.05, 0.32), Ink.INK)
+		m.bar(Vector3(0.15, 0.18, side * 1.05), Vector3(1.20, 0.05, 0.32), Ink.INK)
 		_tread(m, seat, 1.35, 0.38, 0.12)
 		for x: float in [-0.90, -0.75, -0.60, -0.45]:
 			m.bar(seat + Vector3(x, 0.013, 0.0), Vector3(0.032, 0.012, 0.22), DARK)
@@ -60,8 +61,8 @@ static func boards() -> ThronePanels:
 
 static func slide() -> ArrayMesh:
 	var m: ThronePanels = ThronePanels.new()
-	var mid: Vector3 = Vector3(KingRigs.RIDERS[2].x, 0.09, 1.405)
-	_tread(m, mid, 0.65, 0.485, 0.1)
+	var mid: Vector3 = Vector3(KingRigs.RIDERS[2].x, 0.09, 1.43)
+	_tread(m, mid, STEP_HALF.x, STEP_HALF.y, 0.1)
 	for x: float in [-0.45, 0.45]:
 		m.bar(mid + Vector3(x, 0.013, 0.0), Vector3(0.028, 0.01, 0.4), DARK)
 	return m.mesh()

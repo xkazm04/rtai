@@ -114,6 +114,18 @@ func test_extended_step_keeps_a_footprint_under_the_outside_boot() -> void:
 	assert_gt(box.position.y, 0.0)
 	assert_lt(box.position.z + KingRiderTells.LEAN_OUT_M, 1.93, "still on the runner")
 	assert_gt(box.end.z + 0.41, 2.19, "door-side reach during the swat")
+	var mark: Vector3 = Vector3(0.7, 2.5, 0) * Ink.PX_PER_M
+	var slide: Vector2 = ThroneStage.reach(Vector2.ZERO, 0.0, [mark])
+	assert_gt(box.end.z + slide.x, 2.81, "outside toe in the full spin")
+
+
+func test_inboard_bracket_under_the_leading_heel_in_a_swat() -> void:
+	var mesh: ArrayMesh = ThroneModel.boards().mesh()
+	var frame: Basis = ThroneStage.suspension(0.0, Vector2.ZERO)
+	var view: ViewMode = ViewMode.of("tilt")
+	for side: float in [-1.0, 1.0]:
+		var heel: Vector2 = _film(frame * Vector3(1.24, 0.23, 1.04 * side), view)
+		assert_true(_on_step(mesh, frame, view, heel))
 
 
 func test_sill_stays_on_the_chassis_with_the_roof_at_full_travel() -> void:
