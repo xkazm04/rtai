@@ -31,12 +31,26 @@
           "sheet": {
             "pattern": "^[a-z0-9_]+\\.png$",
             "type": "string"
+          },
+          "starts": {
+            "additionalProperties": {
+              "items": {
+                "maximum": 4096,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 80,
+              "minItems": 10,
+              "type": "array"
+            },
+            "type": "object"
           }
         },
         "required": [
           "cells",
           "id",
-          "sheet"
+          "sheet",
+          "starts"
         ],
         "type": "object"
       },

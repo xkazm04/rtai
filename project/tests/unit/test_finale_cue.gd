@@ -142,3 +142,20 @@ func test_registered_mid_fall_keeps_the_same_body_and_lands_exactly() -> void:
 			prev = ink
 		assert_lt(grid.position.length(), 0.01)
 	grid.free()
+
+
+func test_reach_is_mirrored_in_the_same_cell_as_the_final_live_drawing() -> void:
+	FinaleRegistration.warm()
+	var sheet: FinaleRegistration.Sheet = FinaleRegistration._sheets[&"robot_thug_p70"]
+	var grid: Sprite2D = Sprite2D.new()
+	grid.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p70/robot_thug_attack.png")
+	grid.hframes = 5
+	grid.vframes = 4
+	grid.frame_coords = Vector2i(2, 2)
+	var right: Vector2 = sheet.lead(grid, Vector2.ZERO)
+	grid.flip_h = true
+	var left: Vector2 = sheet.lead(grid, Vector2.ZERO)
+	assert_gt(absf(right.x), 5.0)
+	assert_eq(right.x, -left.x)
+	assert_eq(right.y, left.y)
+	grid.free()

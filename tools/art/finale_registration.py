@@ -1,6 +1,6 @@
 """Measure the existing street fall drawings. Never read a GPU texture on the lethal tick.
 
-The first pair is the centre of visible ink, the other four values bound the central 94%
+The first pair follows the visible body. The other four values bound the central 94%
 on each axis. Store cell-local coordinates before mirroring. The game already owns the
 anchor, pitch, fitted scale and which way the actor faces. No images are changed.
 
@@ -10,6 +10,7 @@ import argparse
 import json
 from pathlib import Path
 
+import cv2 as cv
 import numpy as np
 from PIL import Image
 
@@ -54,14 +55,38 @@ def measure(path, rows):
                 raise ValueError(f"empty pose in {path}")
             left, right = bounds(x)
             top, bottom = bounds(y)
+            # The last shield frame has two separate figures. Retain the chassis when
+            # registering the pose. Both pieces still contribute to the bounds.
+            if path.name == "shield_robot_fall.png" and len(result) >= 10:
+                _, labels, stats, _ = cv.connectedComponentsWithStats((cell > 100).astype(np.uint8))
+                y, x = np.where(labels == 1 + np.argmax(stats[1:, cv.CC_STAT_AREA]))
             result.append([round(x.mean() + 0.5), round(y.mean() + 0.5), left, top, right, bottom])
     return result
+
+
+def starts(actor, path):
+    """Ink centres of live poses with the largest differences in reach and weight."""
+    if actor in NEW:
+        yield path.with_name(f"{actor}.png"), 8
+        return
+    name = POLICE.get(actor, actor)
+    for suffix, rows in (("attack", 4), ("hit", 1), ("block_hit", 1), ("flinch_hit", 1),
+                         ("planted8_armed_walk", 8), ("planted8_armed_run", 8)):
+        source = path.with_name(f"{name}_{suffix}.png")
+        if source.exists():
+            yield source, rows
+    if actor == "shield_robot":
+        yield path.with_name("shield_robot_armed_walk.png"), 4
 
 
 def generate(root):
     table = {}
     for key, path, rows in sheets(root):
-        table[key] = {"id": key, "sheet": path.name, "cells": measure(path, rows)}
+        actor = key.removesuffix("_p55").removesuffix("_p70")
+        poses = {}
+        for source, count in starts(actor, path):
+            poses[source.name] = [v for cell in measure(source, count) for v in cell[:2]]
+        table[key] = {"id": key, "sheet": path.name, "cells": measure(path, rows), "starts": poses}
     return {"schema": "gtai.finale_registration/1", "sheets": table}
 
 

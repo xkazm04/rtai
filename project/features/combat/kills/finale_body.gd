@@ -38,7 +38,7 @@ static func snapshot(host: ArenaRigs, cue: FinaleCue) -> FinaleBody:
 		shot.free()
 		return null
 	shot._pivot.add_child(shot._fall)
-	shot._reg = FinaleRegistration.bind(cue, shot._fall, shot._start)
+	shot._reg = FinaleRegistration.bind(cue, shot._fall, shot._live)
 	shot._end_heading = FinaleMotion.sample(cue, FinaleMotion.SPAN).heading
 	if shot._reg != null:
 		shot._reg.orient(RigHeadCard.frame_of(shot._end_heading))

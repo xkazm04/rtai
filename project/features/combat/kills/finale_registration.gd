@@ -13,6 +13,21 @@ class Sheet:
 	var file: String
 	var ink: Array[Vector2] = []
 	var boxes: Array[Rect2] = []
+	var starts: Dictionary[String,PackedFloat32Array] = {}
+
+	func lead(card: Sprite2D, fallback: Vector2) -> Vector2:
+		var file_id: String = card.texture.resource_path.get_file()
+		if not starts.has(file_id) or card.region_enabled:
+			return fallback
+		var grid: PackedFloat32Array = starts[file_id]
+		if grid.size() != card.hframes * card.vframes * 2:
+			return fallback
+		var at: int = 2 * card.frame
+		var point: Vector2 = Vector2(grid[at], grid[at + 1])
+		var rect: Rect2 = card.get_rect()
+		if card.flip_h:
+			point.x = rect.size.x - point.x
+		return card.transform * (rect.position + point)
 
 
 static var _sheets: Dictionary[StringName,Sheet] = {}
@@ -34,6 +49,9 @@ static func warm() -> void:
 		var row: Dictionary = t.object(rows, key)
 		var data: Sheet = Sheet.new()
 		data.file = t.text(row, "sheet")
+		var poses: Dictionary = t.object(row, "starts")
+		for pose: String in poses:
+			data.starts[pose] = PackedFloat32Array(t.array(poses, pose))
 		for item: Variant in t.array(row, "cells"):
 			var cell: Array[float] = []
 			var values: Array = item if item is Array else []
@@ -50,7 +68,7 @@ static func warm() -> void:
 		Log.error("finale_registration", str(t.errors()))
 
 
-static func bind(cue: FinaleCue, fall: Sprite2D, start: Transform2D) -> FinaleRegistration:
+static func bind(cue: FinaleCue, fall: Sprite2D, start: Sprite2D) -> FinaleRegistration:
 	if cue.fixed:
 		return null
 	var key: StringName = StringName("%s_%s" % [cue.actor, ViewMode.shared().art])
@@ -65,7 +83,8 @@ static func bind(cue: FinaleCue, fall: Sprite2D, start: Transform2D) -> FinaleRe
 	reg._scale = fall.scale
 	reg._last = sheet.ink.size() - RigHeadCard.FRAMES
 	var height: float = StreetWalkerFall.STILL_PX * fall.scale.y
-	reg._standing = Vector2.UP.rotated(start.get_rotation()) * height * 0.53
+	var inferred: Vector2 = Vector2.UP.rotated(start.rotation) * height * 0.53
+	reg._standing = sheet.lead(start, inferred)
 	return reg
 
 
