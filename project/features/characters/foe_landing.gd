@@ -1,8 +1,7 @@
 class_name FoeLanding
 extends RefCounted
-## Feasible foot placement for one partial or whole support, in projected world pixels.
-## Intersect the reach of all its drawings. On a tight turn also consider entering
-## the neighbouring stance part way through, so the outside foot can catch the load.
+## In projected world pixels, intersect the reach of each drawing in a support.
+## On tight turns let the outside foot land partway through its next step.
 const REACH: Vector2 = Vector2(0.23, 0.135)
 const ORIGIN: float = 0.43 * SimConst.PX_PER_M
 const LIMIT: Vector2 = Vector2(0.25, 0.16)
@@ -60,21 +59,24 @@ func turn(facing: Vector2i, scale_px: Vector2, bearing: Vector2, previous: Vecto
 			sole = planted
 
 
-## On the spot prefer a loaded leg within reach, with the rest drawing first.
 func _stand(previous: Vector2) -> void:
 	start = 0
 	distance = 0.0
 	sole = foot(0)
 	if not previous.is_finite():
+		# Let a wide opening stance follow the shoulders towards the centre.
+		if not braced and book.first == 0 and absf(sole.x) > FoeSupportProfile.RADIUS:
+			var offset: float = shoulders(book.ink(face, 0)).x
+			if sole.x * offset < 0.0:
+				sole.x += offset
 		return
 	_best = INF
 	for index: int in 1 if braced else book.count:
 		if not book.grounded(face.x, index):
 			continue
 		var ink: Vector4 = book.ink(face, index)
-		var reach: Vector2 = REACH * absf(ink.w - ink.y) * texel.y
+		var reach: Vector2 = REACH * absf(ink.w - ink.y) * texel.y + Vector2(3.0, 0.5)
 		var centre: Vector2 = foot(index) + shoulders(ink) * 0.6
-		reach += Vector2(3.0, 0.5)
 		var swing: Vector2 = (previous - centre).clamp(-reach, reach)
 		var goal: Vector2 = centre + swing * 0.90
 		var cost: float = previous.distance_to(goal) + swing.length() * 0.15
@@ -176,10 +178,8 @@ func foot(cell: int) -> Vector2:
 	return Vector2(ink.x, ink.y) * texel
 
 
-## Ideal shoulder registration for this drawing, relative to its authored location.
 func shoulders(ink: Vector4) -> Vector2:
-	var correction: float = clampf(-ink.z * texel.x * 0.80, -11.0, 11.0)
-	return Vector2(correction, 0.0)
+	return Vector2(clampf(-ink.z * texel.x * 0.80, -11.0, 11.0), 0.0)
 
 
 func _bounds(base: int, from: float) -> void:

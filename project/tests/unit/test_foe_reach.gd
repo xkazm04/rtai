@@ -80,6 +80,25 @@ func test_shield_brace_releases_over_the_first_walking_boot() -> void:
 		assert_eq(step.placed, walk, "the previous reaction never feeds the next placement")
 
 
+func test_fresh_profile_stands_under_the_shoulders_before_the_first_turn() -> void:
+	# Facing right then up-right four frames after a fresh attachment.
+	# Starting the long stance at its full reach moved a boot by 15 px.
+	var scale_px: Vector2 = Vector2.ONE * 0.305882
+	for mirror: int in 2:
+		var step: FoeSupport = _cast("p70/" + CastLancerAnchors.EIGHT)
+		var heading := Vector2i(2, mirror)
+		var pose: Transform2D = step.draw(Vector2.ZERO, heading, scale_px, Vector2.ZERO)
+		var shoe: Vector2 = step.shoe
+		assert_eq(step.row, 0)
+		assert_almost_eq(pose.y.x, 0.0, 0.001)
+		assert_lt(shoe.length(), 12.0)
+		assert_eq(step.draw(Vector2.ZERO, heading, scale_px, Vector2.ZERO), pose)
+		heading.x = 3
+		pose = step.draw(Vector2.ZERO, heading, scale_px, Vector2.ZERO)
+		assert_lt(step.shoe.distance_to(shoe), 11.1)
+		assert_gt(pose.determinant(), 0.0)
+
+
 func test_full_speed_profile_strafe_has_room_to_land_across_the_body() -> void:
 	# Facing right while stepping up the screen. The front and rear drawings of the
 	# long steps put the two ends of the same stance more than 32 pixels apart.
