@@ -1,12 +1,9 @@
 class_name SquadCars
 extends RefCounted
-## n40 squad: the gauntlet's parked street cars are the wave's cover. While Rivet is slower than
-## SLOW_MPS, a gunman that takes cover (cover_bias, no signature move of its own) with a free car
-## spot within GO_M, whose run passes no nearer than PAST_M to Rivet, runs to it: behind the car
-## from Rivet, the far long side's two spots (bonnet and boot) or the far end's one; PER_CAR men a
-## car, MAX_HELD in all. At his spot he fights and fires over the car (SquadBonnet). When Rivet
-## comes round, he takes the new far side of the same car (the car stays between them), or holds
-## on LOST_TICKS; a Rivet at the car (NEAR_CAR_M) ends it.
+## Gunmen run to nearby free bonnet or boot posts while Rivet is slow.
+## They fire over the car (SquadBonnet) and change sides to keep it between
+## themselves and Rivet. Losing cover ends the hold after LOST_TICKS.
+## An approach inside NEAR_CAR_M ends it immediately.
 
 const GO_M: float = 8.0
 const PAST_M: float = 3.0
@@ -164,7 +161,7 @@ func _spot_at(box: Rect2, e: EnemyAgent, pit: EnemyPit, reach: float, fresh: boo
 		return Vector2.INF
 	var best: Vector2 = Vector2.INF
 	var best_d: float = reach
-	for at: Vector2 in spots(box, pit.rivet_pos, e.radius()):
+	for at: Vector2 in spots(box, pit.rivet_pos, e.radius(), scatter != null):
 		var d: float = e.pos.distance_to(at)
 		if d >= best_d or (fresh and _past_rivet(e.pos, at, pit.rivet_pos)) or _taken(at):
 			continue
@@ -177,13 +174,17 @@ func _spot_at(box: Rect2, e: EnemyAgent, pit: EnemyPit, reach: float, fresh: boo
 ## The spots behind `box` from `threat`: the far long side's two (bonnet and boot) and the far
 ## end's one. Callers keep those that hide and lie in the street (a kerb car's far long side is
 ## usually the wall, so the end is what is left).
-static func spots(box: Rect2, threat: Vector2, radius: float) -> Array[Vector2]:
+static func spots(
+	box: Rect2, threat: Vector2, radius: float, oriented: bool = false
+) -> Array[Vector2]:
 	var c: Vector2 = box.get_center()
 	var half: Vector2 = box.size * 0.5
 	var d: Vector2 = threat - c
 	var off: float = radius + GAP_M
 	var y: float = c.y - (signf(d.y) if d.y != 0.0 else 1.0) * (half.y + off)
 	var x: float = c.x - (signf(d.x) if d.x != 0.0 else 1.0) * (half.x + off)
+	if oriented and half.y > half.x:
+		return [Vector2(x, c.y - END_M), Vector2(x, c.y + END_M), Vector2(c.x, y)]
 	return [Vector2(c.x - END_M, y), Vector2(c.x + END_M, y), Vector2(x, c.y)]
 
 

@@ -1,7 +1,6 @@
 class_name GauntletStreet
 extends ArenaHook
-## An eastbound street. Only the leading block, its predecessor and its successor are resident.
-## RNG draws happen on first entry into a new block, independent of frames and backtracking.
+## Keep the leading block and its neighbours. Only first entry draws from the street RNG.
 
 signal window_changed
 
@@ -14,7 +13,7 @@ var max_alive: int
 var timeout_ticks: int
 var late_timeout_ticks: int
 var late_timeout_from: int
-## A wave can hold Rivet at its far seam without adding a prop or blocking the enemy squad.
+## A wave holds Rivet and its living squad at the far seam without adding a solid prop.
 var forward_limit: float = INF
 var rest: GauntletRest
 var _table: DataTable
@@ -139,6 +138,9 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	var arena: CombatArena = stage.arena
 	arena.rivet.pos.x = minf(arena.rivet.pos.x, forward_limit)
 	var limits: Rect2 = arena.squad_ai.pit.bounds
+	# Dent's gap can reopen routes past a live wave's seam. Keep both sides inside.
+	if limits.end.x > forward_limit and SquadCarBreak.enabled() and SquadN40.enabled():
+		limits.end.x = forward_limit
 	for foe: Fighter in arena.hostiles:
 		if not foe.alive():
 			# Melee shoves keep stepping after the lethal hit and after the clear.
@@ -150,14 +152,12 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		window_changed.emit()
 
 
-## n40 souls: the window's props changed under it (a car Dent threw took its curb box): the
-## walls, the rest spots and the squad's route map are built again from the stations.
+## Rebuild walls, rest spots and routes after Dent removes a car's cover box.
 func rebuild(stage: ArenaStage) -> void:
 	_install(stage)
 
 
-## Stations feed the existing shot culling and body collision. The back wall closes only
-## the retired end, so stepping backwards never takes the player off the retained street.
+## Stations supply shot and body collision. A back wall closes only the retired edge.
 func _install(stage: ArenaStage) -> void:
 	var stations: ArenaStations = stage.stations
 	stations.stations.clear()

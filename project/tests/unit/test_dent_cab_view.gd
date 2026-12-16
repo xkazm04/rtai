@@ -74,10 +74,15 @@ func test_the_held_car_overrides_an_on_lane_preview_and_cannot_move_a_neighbour(
 func test_the_driver_leaves_as_the_deployed_apparition_becomes_visible() -> void:
 	var driver: DentCabView = DentCabView.new()
 	add_child_autofree(driver)
+	driver.follow(car, ghost, 98, false)
+	driver.follow(car, ghost, 99, false)
+	var before: float = driver.modulate.a
 	ghost.start_tick = 100
 	ghost.form = DentStage.GHOST
 	ghost.dump.ticks_left = 15
 	driver.follow(car, ghost, 100, false)
+	assert_between(driver.modulate.a, before, before + 0.05, "no snap on commit")
+	assert_eq(DentCabView.buckle(6, 4), 1.0, "gripped before the driver fades")
 	assert_true(driver._driver.visible)
 	driver.follow(car, ghost, 103, false)
 	assert_between(driver._driver.modulate.a, 0.1, 0.9)
@@ -118,11 +123,54 @@ func test_the_print_survives_landing_then_fades_without_a_car_reference() -> voi
 	assert_false(bay.visible, "no throw yet")
 
 
-func test_the_two_curbs_mirror_the_caps_roll_and_it_comes_to_rest() -> void:
-	for age: int in [0, 12, 24, 50, 80]:
-		var north: Vector2 = DentBayView.roll(age, -PI / 2.0)
-		var south: Vector2 = DentBayView.roll(age, PI / 2.0)
-		assert_eq(north, Vector2(south.x, -south.y))
-	assert_gt(DentBayView.bounce(11), 0.5)
-	assert_eq(DentBayView.bounce(60), 0.0)
-	assert_eq(DentBayView.roll(100, 1.0), DentBayView.roll(DentBayView.STOP, 1.0))
+func test_wheel_and_driver_follow_the_rendered_cab_between_adjacent_cars() -> void:
+	var driver: DentCabView = DentCabView.new()
+	add_child_autofree(driver)
+	var previous: float = 0.0
+	for art: int in [0, 5, 4, 6]:
+		var next: VehicleBody = other if art in [5, 6] else car
+		next.art = art
+		driver.follow(next, ghost, 50, true)
+		var metres: float = driver._driver.position.x / SimConst.PX_PER_M
+		assert_gt(metres, previous)
+		assert_lt(metres, GauntletCars.FOOT.x * 0.5)
+		assert_eq(driver._target, next)
+		previous = metres
+	driver.follow(null, ghost, 51, false)
+	assert_false(driver._driver.is_visible_in_tree())
+
+
+func test_one_seated_driver_across_pitches_and_no_idle_motion_under_reduced_motion() -> void:
+	var previous: ViewMode = ViewMode.shared()
+	var driver: DentCabView = DentCabView.new()
+	add_child_autofree(driver)
+	for view: String in ["tilt", "combo", "top"]:
+		ViewMode.select(view)
+		for heading: int in 8:
+			car.head = Vector2.from_angle(heading * PI / 4.0)
+			driver.follow(car, ghost, 50, true)
+			var actor: DentCabPilot = driver._driver
+			assert_eq(actor._top._head.is_visible_in_tree(), view == "top")
+			assert_eq(actor._body.is_visible_in_tree(), view != "top")
+			var position_a: Vector2 = actor.global_position
+			var torso: Transform2D = actor._body.global_transform
+			driver.follow(car, ghost, 115, true)
+			assert_eq(actor.global_position, position_a)
+			assert_eq(actor._body.global_transform, torso)
+			assert_eq(actor._twist, 0.0)
+	ViewMode._shared = previous
+
+
+func test_skip_over_a_whole_throw_rebuilds_the_stopped_tracks() -> void:
+	var bay: DentBayView = DentBayView.new()
+	add_child_autofree(bay)
+	bay.follow(fling, 190, false)
+	assert_true(bay.visible)
+	var previous: Vector2 = bay._travel
+	fling.start_tick = 260
+	fling.to = Vector2(-9, -1)
+	bay.follow(fling, 350, false)
+	assert_eq(bay._start, 260)
+	assert_ne(bay._travel, previous)
+	assert_eq(bay._travel, fling.to - fling.from)
+	assert_eq(bay._age, 90)

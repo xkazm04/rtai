@@ -98,6 +98,18 @@ static func known(path: String) -> bool:
 	return _tex.has(path) or _asked.has(path)
 
 
+## Complete an unused request without blocking. Returns false only while
+## decoding. A disabled prefetch must never turn into a cold load here.
+static func collect_if_ready(path: String) -> bool:
+	if not _asked.has(path):
+		return true
+	if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return false
+	@warning_ignore("return_value_discarded")
+	get_tex(path)
+	return true
+
+
 ## Starts a worker-thread decode of `path` unless it is loaded, asked for, or prefetch is off.
 static func prefetch(path: String) -> void:
 	if path.is_empty() or _tex.has(path) or _asked.has(path) or not enabled():
