@@ -49,3 +49,18 @@ func test_the_replacement_restores_the_original_even_if_a_second_pose_never_arri
 	assert_true(view._hidden.is_empty())
 	assert_same(view._replace(source), stand_in)
 	view._restore()
+
+
+func test_ink_preserves_fill_and_overlap_order_on_short_or_folded_arms() -> void:
+	for strokes: int in [2, 8]:
+		var mesh: SquadCarInk = SquadCarInk.new(strokes)
+		for i: int in strokes:
+			mesh.stroke(Vector2.ZERO, Vector2(i % 2, 0), 0.17, SquadCarInk.TAN)
+		assert_eq(mesh._next, mesh._points.size())
+		assert_eq(mesh._colors.size(), mesh._points.size())
+		assert_eq(mesh._triangles.size(), strokes * 2 * SquadCarInk.RIM * 9)
+		assert_eq(mesh._colors[0], SquadCarInk.INK)
+		assert_eq(mesh._colors[SquadCarInk.VERTICES], SquadCarInk.TAN)
+		assert_eq(mesh._colors[2].a, 0.0)
+		assert_true(mesh._points[2].is_finite())
+		assert_eq(mesh._triangles, SquadCarInk.new(strokes)._triangles)

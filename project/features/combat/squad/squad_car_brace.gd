@@ -15,6 +15,8 @@ var _grip: float = 0.0
 var _fold: float = 0.0
 var _arms: Hands = Hands.new()
 var _jerk: float = 0.0
+var _body: SquadCarInk = SquadCarInk.new(8)
+var _sleeve: SquadCarInk = SquadCarInk.new(2)
 var _brace_hand: float = 1.0
 var _resist: float = 0.0
 var _chest: Vector2
@@ -120,11 +122,12 @@ func _draw() -> void:
 	for side: float in [-1.0, 1.0]:
 		var foot: Vector2 = _span * 0.20 * side + _inward * 0.11 * side
 		var knee: Vector2 = foot.lerp(_hip, 0.45) + _inward * (0.12 + _reach * 0.14)
-		SquadCarInk.stroke(self, foot, knee, 0.24, SHADOW)
-		SquadCarInk.stroke(self, knee, _hip + _span * 0.12 * side, 0.29, CLOTH)
-		SquadCarInk.stroke(self, foot, foot + _inward * 0.14, 0.19, Color("#292329"))
-	SquadCarInk.stroke(self, _hip, _chest, 0.56, CLOTH)
-	SquadCarInk.stroke(self, _hip - _span * 0.24, _hip + _span * 0.24, 0.12, SquadCarInk.INK)
+		_body.stroke(foot, knee, 0.24, SHADOW)
+		_body.stroke(knee, _hip + _span * 0.12 * side, 0.29, CLOTH)
+		_body.stroke(foot, foot + _inward * 0.14, 0.19, Color("#292329"))
+	_body.stroke(_hip, _chest, 0.56, CLOTH)
+	_body.stroke(_hip - _span * 0.24, _hip + _span * 0.24, 0.12, SquadCarInk.INK)
+	_body.draw(self)
 
 
 ## The arm nearest his mate reaches through, the outer arm counterbalances.
@@ -169,8 +172,9 @@ func _arm(ci: Node2D, side: float) -> void:
 	if not shielding:
 		wide *= 1.0 - _resist
 	elbow += cross * wide + Vector2.DOWN * (0.06 + (0.23 * _jerk if shielding else 0.0))
-	SquadCarInk.stroke(ci, shoulder, elbow, 0.24, CLOTH)
-	SquadCarInk.stroke(ci, elbow, wrist, 0.17, SquadCarInk.TAN)
+	_sleeve.stroke(shoulder, elbow, 0.24, CLOTH)
+	_sleeve.stroke(elbow, wrist, 0.17, SquadCarInk.TAN)
+	_sleeve.draw(ci)
 	var along: Vector2 = elbow.direction_to(wrist)
 	var turn: Vector2 = along
 	if not shielding:
