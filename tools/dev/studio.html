@@ -104,7 +104,7 @@ pre{font:13px/1.45 Consolas,monospace;white-space:pre-wrap;color:var(--mint);bac
 <div class="top">
 <div><div class="eyebrow" id="genre"></div><h1 id="heading"></h1></div>
 <div class="switch" id="switch" role="group" aria-label="View">
-<button data-view="frame">Stills</button><button data-view="compare">Before / after</button><button data-view="alternate">Input test</button><button data-view="art">Concept</button><button data-view="film">Full run</button>
+<button data-view="frame">Stills</button><button data-view="compare">Before / after</button><button data-view="alternate">Input test</button><button data-view="guide">Guides on</button><button data-view="art">Concept</button><button data-view="film">Full run</button>
 </div></div>
 <div id="stage">
 <img id="hero" alt="">
@@ -149,9 +149,9 @@ function link(id, path) {
 }
 function timing() {
   const b = row.stats, fmt = v => v == null ? '—' : v.toFixed(2);
-  const items = [['Run time',time(row.time)],['Avg FPS',fmt(b?.mean_fps)],['95% ms',fmt(b?.ms_95)],['Peak ms',fmt(b?.ms_peak)],['Over 25 ms',b?.over_25 ?? '—']];
+  const items = [['Run time',time(row.time)],['Avg FPS',fmt(b?.mean_fps)],['95% ms',fmt(b?.ms_95)],['Peak ms',fmt(b?.ms_peak)],['≥ 25 ms',b?.over_25 ?? '—']];
   el('meter').innerHTML = items.map(([name, val]) => '<div class="metric"><small>'+name+'</small><strong>'+val+'</strong></div>').join('');
-  value('match', b ? 'Live run at 1280 × 800 with a 60 FPS cap. The 95th percentile and peak are frame intervals in milliseconds. The last number counts intervals longer than 25 ms out of '+b.frames+'. Video playback is a separate fixed-rate capture.' : 'Live measurement pending. The 60 Hz recording does not measure live frame delivery.');
+  value('match', b ? 'Live run at 1280 × 800 with a 60 FPS cap. The 95th percentile and peak are frame intervals in milliseconds. The last number counts intervals at or above 25 ms out of '+b.frames+'. Video playback is a separate fixed-rate capture.' : 'Live measurement pending. The 60 Hz recording does not measure live frame delivery.');
 }
 function mode(name, play = true) {
   if (!row) return;
@@ -169,7 +169,7 @@ function mode(name, play = true) {
   }
   for(const id of ['hero','expand','show']) el(id).hidden=isVideo;
   el('slider').hidden = name!=='compare';
-  el('flag').hidden = !art;
+  el('flag').hidden = !art && name!=='guide';
   vid.hidden = !isVideo;
   vid.pause();
   const reel = name==='reel';
@@ -183,20 +183,20 @@ function mode(name, play = true) {
     }
     if (play) vid.play().catch(()=>{});
   } else {
-    el('hero').src = art ? row.concept : name==='compare' ? row.now : f.file;
+    el('hero').src = art ? row.concept : name==='compare' ? row.now : name==='guide' ? f.aid : f.file;
     el('hero').alt = row.name + (art?' concept': ' gameplay capture');
     if (name==='compare') el('base').src = row.before;
-    value('flag','Concept artwork');
+    value('flag',art?'Concept artwork':'Training   /   '+f.action);
   }
-  link('png',art ? row.concept : name==='compare' ? row.now : f.file);
-  [...el('frames').children].forEach((b, i) => b.classList.toggle('active',i===step && name==='frame'));
+  link('png',art ? row.concept : name==='compare' ? row.now : name==='guide' ? f.aid : f.file);
+  [...el('frames').children].forEach((b, i) => b.classList.toggle('active',i===step && ['frame','guide','alternate'].includes(name)));
   value('slot',pad(step+1)+' / '+pad(slides.length));
   el('gesture').hidden=name!=='alternate';
   value('gesture','Mapped input   /   Frame '+f.tick+'   ·   '+(f.action||''));
 }
 function pick(n) {
   step = (n+slides.length)%slides.length;
-  mode(view==='alternate'?'alternate':'frame');
+  mode(['guide','alternate'].includes(view)?view:'frame');
 }
 function select(r) {
   const prior = view;
@@ -216,6 +216,7 @@ function select(r) {
   value('proof',JSON.stringify(row.info,null,2));
   value('launch',boss?'node tools/dev/boss3d.mjs play':'node tools/dev/field.mjs play '+row.id);
   tab('art').hidden=!row.concept;
+  tab('guide').hidden=!row.frames.every(f=>f.aid);
   tab('film').hidden=!row.film;
   tab('compare').hidden=!row.before;
   link('film',row.film);
@@ -229,7 +230,7 @@ function thumbs() {
   slides.forEach(({tick,file,action},i)=>{
     const b = document.createElement('button');
     b.className='shot';
-    const mark = time((tick-1)/60);
+    const mark = slides===row.alternate ? 'F '+tick : time((tick-1)/60);
     b.title = (action || row.name)+' · '+mark+' · Frame '+tick;
     b.setAttribute('aria-label',b.title);
     b.innerHTML = '<img alt="" src="'+file+'"><span>'+mark+'</span>';

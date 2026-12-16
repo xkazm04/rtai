@@ -33,10 +33,26 @@ samples do not judge timing, control feel or occlusion between stills. Use
 `node tools/dev/boss3d.mjs film servo express` to check the moving shot.
 
 Pass a directory as the final argument to check an archived set. The
-[checker](../../tools/art/check_express.py) reads local PNGs only. Exit 0 means every
+[checker](../../tools/art/check_express.py) reads local PNGs and the review's projected part bounds when available. Exit 0 means every
 band passed, 1 means a visual mismatch and 2 means missing or invalid input. Use `--json`
 for all rectangles, measured percentages, limits and inspection hints. Keep the captures
 under `build/`, outside source control.
+
+### Poses after the movement pass
+
+The review now writes `anchors.json` beside each set of poses. Five samples
+follow the courier, returned parcel, active tool, airborne cargo and falling
+courier. The original palette bands still apply to those samples. The training
+check on the drop follows the right shoulder of the landing ring. It measures
+amber on the runway instead of sampling the old yellow countdown location.
+The current calibration is provisional until visual review. On this take its
+coverage was above 4.5% with training enabled and 2.11% with it off.
+
+Run the two negative controls when changing the rig. The training checker
+on the plain review must fail. The review checker on the training renders
+must also fail. An unreadable sidecar or missing required bounds are input
+errors. Archived sets without sidecars keep their old regions. A good result
+on these colour measurements cannot establish that an entire animation reads.
 
 ## Archived reference at `49ba465dd`
 

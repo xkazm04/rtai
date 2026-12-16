@@ -55,11 +55,14 @@ function boss(id, strict) {
   const live = get(statsFile)?.[key];
   const ticks = get(join(bosses, 'intervals.json'))?.ticks?.[key];
   const stats = live && ticks === run.finish ? live : null;
+  if (strict && !stats) throw Error('Run a matching boss benchmark for ' + id);
   const film = join(bosses, key + '.mp4');
   const before = join(history, 'boss3d', 'review', id, 'express', shots[id].marks[0] + '.png');
   const image = mark => join(bosses, 'review', id, 'express', mark + '.png');
+  const training = get(join(bosses, 'training', 'runs.json'))?.runs?.find(r => r.boss === id && r.art === 'express');
   const frames = shots[id].marks.map(mark => ({
     tick: run.frames[mark], file: image(mark), action: mark.replaceAll('_', ' '),
+    aid: training?.frames?.[mark] === run.frames[mark] ? join(bosses, 'training', id, 'express', mark + '.png') : null,
   }));
   if (strict && (!mtime(film) || frames.some(f => !Number.isInteger(f.tick) || !mtime(f.file)))) {
     throw Error('Incomplete boss review for ' + id);
@@ -77,11 +80,11 @@ export function embed(data) {
 
 function snapshot(row, phase) {
   const dest = join(root, 'cuts', phase, row.id);
-  const save = path => {
+  const save = (path, prefix = '') => {
     if (!path) return null;
     if (!existsSync(path)) throw Error('Missing ' + path);
     if (phase === 'preview') return url(path);
-    const target = join(dest, path.split(/[\\/]/).at(-1));
+    const target = join(dest, prefix + path.split(/[\\/]/).at(-1));
     mkdirSync(dirname(target), { recursive: true });
     if (mtime(target) < mtime(path) || statSync(target).size !== statSync(path).size) {
       copyFileSync(path, target);
@@ -99,7 +102,7 @@ function snapshot(row, phase) {
   return { ...row, title, body, engine, start, alternate,
     clip: existsSync(clip) && mtime(clip) >= mtime(row.film) ? url(clip) : null,
     film: save(row.film), now: save(row.now),
-    frames: row.frames.map(f => ({ ...f, file: save(f.file) })) };
+    frames: row.frames.map(f => ({ ...f, file: save(f.file), aid: save(f.aid, 'guide-') })) };
 }
 
 export function publish(phase) {

@@ -9,7 +9,7 @@ import { ROOT, readJson } from '../lib/repo.mjs';
 import { publish } from './studio.mjs';
 
 const home = join(ROOT, 'build/studio');
-const alternates = { '02': 8.45, '04': 22.4, servo: 13, kiln: 16.3, '01': 0, '05': 69.25 };
+const alternates = { '02': 8.45, '04': 22.4, servo: 0, kiln: 16.3, '01': 0, '05': 69.25 };
 
 export function plan(phase, rows) {
   const parts = [];
@@ -20,9 +20,9 @@ export function plan(phase, rows) {
     const add = (at, length) => parts.push({ id, film, at, length });
     if (phase === '01') {
       if (!(alternates[id] >= 0 && alternates[id] + 4 <= time)) throw Error('Missing second shot for ' + id);
-      if (id === '01') add(alternates[id], 4);
+      if (id === '01' || id === 'servo') add(alternates[id], 4);
       add(start, 6);
-      if (id !== '01') add(alternates[id], 4);
+      if (id !== '01' && id !== 'servo') add(alternates[id], 4);
     } else {
       add(start, id === 'servo' || id === 'kiln' ? 3 : 6);
     }

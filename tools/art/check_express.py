@@ -7,7 +7,7 @@ The numbered full take and --reel modes use the approved captures from 49ba465dd
 import argparse
 import json
 from pathlib import Path
-from typing import Callable, Iterator, NamedTuple
+from typing import Callable, Iterator, NamedTuple, Optional
 
 from PIL import Image, ImageChops, ImageStat
 
@@ -294,10 +294,57 @@ def numbered(reel: bool) -> dict[str, tuple[Check, ...]]:
     return {f"{prefix}_{frame:04d}.png": checks for frame, checks in frames.items()}
 
 
+# Animated rigs now export the *unclipped* screen bounds at capture time.
+# Older reels have no anchors and continue to use their fixed calibration.
+# Relative coordinates select a part within the named bounds. Both the
+# landing marker and the flying packages extend outside the parent volume.
+MOVING = {
+    ("tell.png", "wings"): ("drone_0", (-.12, -.12, 1.12, 1.12)),
+    ("counter.png", "return"): ("parcel", (0., 0., 1., 1.)),
+    ("sweep.png", "blade"): ("active_tool", (0., 0., 1., 1.)),
+    ("phase.png", "cargo"): ("vent_1", (.1, -.39, 1.11, .015)),
+    ("finish.png", "drone left"): ("drone_0", (-.25, -.25, 1.25, 1.25)),
+    ("drop_tell.png", "lock"): ("target", (.67, -.1, 1.1, .4)),
+}
+
+
+def moving_check(name: str, check: Check, anchors: Optional[dict]) -> Check:
+    """Track visible parts across poses without changing the historical reel checks."""
+    key = name, check.name
+    if anchors is None or key not in MOVING:
+        return check
+    frame = anchors["frames"][Path(name).stem]
+    subject, (u, v, r, s) = MOVING[key]
+    if subject == "active_tool":
+        subject = "tool_1" if frame["side"] > 0 else "tool_0"
+    x, y, a, b = frame["boxes"][subject]
+    if not (a > x and b > y and a > 0 and b > 0 and x < 1 and y < 1):
+        raise ValueError(f"{subject} missing or outside frame")
+    w, h = a - x, b - y
+    box = (round(640 * max(0, x + u * w)), round(400 * max(0, y + v * h)),
+           round(640 * min(1, x + r * w)), round(400 * min(1, y + s * h)))
+    if box[2] - box[0] < 6 or box[3] - box[1] < 6:
+        raise ValueError(f"unreadable {subject} bounds")
+    if subject == "target":
+        # The timed ring is amber. The right edge avoids the player and
+        # permanent runway stripe. The old yellow mask mostly counted paint.
+        return Check("lock", box, area("orange"), 4.5, 11., "restored landing ring")
+    return check._replace(box=box)
+
+
 def review(directory: Path, reel: bool, workshop: bool = False, training: bool = False) -> dict:
     frames = TRAINING if training else WORKSHOP if workshop else numbered(reel)
     results = {}
     errors = []
+    anchors = None
+    data = directory / "anchors.json"
+    if (workshop or training) and data.exists():
+        try:
+            anchors = json.loads(data.read_text(encoding="utf-8"))
+            if not isinstance(anchors, dict) or not isinstance(anchors.get("frames"), dict):
+                raise ValueError("missing frame anchors")
+        except (OSError, ValueError) as error:
+            errors.append(f"{data.name} - {error}")
     failed = 0
     for name, checks in frames.items():
         path = directory / name
@@ -308,6 +355,11 @@ def review(directory: Path, reel: bool, workshop: bool = False, training: bool =
             continue
         rows = []
         for check in checks:
+            try:
+                check = moving_check(name, check, anchors)
+            except (KeyError, TypeError, ValueError, OverflowError) as error:
+                errors.append(f"{name} {check.name} - invalid anchors: {error}")
+                continue
             value = check.measure(image, check.box)
             passed = check.low <= value <= check.high
             failed += int(not passed)
