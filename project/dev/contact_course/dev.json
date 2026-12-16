@@ -1,0 +1,7 @@
+{
+  "keep": "until 2027-02-01",
+  "owner_area": "03",
+  "purpose": "Exercise real arena cards with scripted motor commands. Trace painted ground contact and camera motion at 60 Hz.",
+  "schema": "gtai.dev-manifest/1",
+  "users": []
+}

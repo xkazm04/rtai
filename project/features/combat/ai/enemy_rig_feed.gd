@@ -8,6 +8,20 @@ extends RefCounted
 
 const AIM_LEAD_M: float = 6.0
 const SWING_COMBO: float = 1.0
+const CONTACT: String = "--contact-n42"
+
+
+## Only the street host knows whether a wave includes boss adds that survive their leader.
+static func contact_on(arena: CombatArena) -> bool:
+	return GauntletCombat.regular_wave(arena) and LaunchArgs.on(CONTACT)
+
+
+static func contact_actor(arena: CombatArena, h: Fighter) -> bool:
+	return (
+		h.alive()
+		and h.archetype in [&"patrol_cop", &"riot_cop", &"swat", &"contractor", &"rocket_trooper"]
+		and contact_on(arena)
+	)
 
 
 ## Writes every enemy of `pit` from feed row `first`; returns the number of rows written.

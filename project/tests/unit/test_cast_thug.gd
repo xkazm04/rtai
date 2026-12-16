@@ -20,6 +20,7 @@ func test_thug_row_off_his_rig_draws_as_before() -> void:
 	assert_null(CastCards.shipped().lookup(FoeThugCardView.ID, "p70"))
 	assert_null(CastCards.shipped().lookup(FoeThugCardView.ID, "p55"))
 	var host: ArenaRobotRigs = add_child_autofree(ArenaRobotRigs.new())
+	host.add_child(host.deaths)
 	var rig: CutRig = CutRig.new()
 	host.add_child(rig)
 	var h: Fighter = Fighter.new()
@@ -75,6 +76,7 @@ func test_thug_card_shows_hides_his_rig_and_draws_walk_hit_fall() -> void:
 	CastMulroneyPreview.enable(FoeThugCardView.ID)
 	ViewMode.select("combo")
 	var host: ArenaRobotRigs = add_child_autofree(ArenaRobotRigs.new())
+	host.add_child(host.deaths)
 	host.arena = CombatArena.new(
 		CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat")
 	)
@@ -109,6 +111,7 @@ func test_thug_rings_sit_on_the_ground_point_after_a_walk_and_a_stop() -> void:
 	CastMulroneyPreview.enable(FoeThugCardView.ID)
 	ViewMode.select("combo")
 	var host: ArenaRobotRigs = add_child_autofree(ArenaRobotRigs.new())
+	host.add_child(host.deaths)
 	host.arena = CombatArena.new(
 		CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat")
 	)
@@ -134,6 +137,7 @@ func test_thug_soles_sit_on_the_ground_row_after_a_walk_and_a_stop() -> void:
 	CastMulroneyPreview.enable(FoeThugCardView.ID)
 	ViewMode.select("combo")
 	var host: ArenaRobotRigs = add_child_autofree(ArenaRobotRigs.new())
+	host.add_child(host.deaths)
 	host.arena = CombatArena.new(
 		CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat")
 	)

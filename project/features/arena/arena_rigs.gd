@@ -1,8 +1,6 @@
 class_name ArenaRigs
 extends RigHost
-## --rigs replaces quest 1's CastView with CharacterRigs. Rivet uses the RIVET rig, squad
-## humans use cop variants, and ArenaRobotRigs draws machines. The render feed reads world
-## pixels at SimConst.PX_PER_M without changing the simulation or drawing RNG.
+## CharacterRigs draws Rivet and the human squad. ArenaRobotRigs draws machines.
 
 const DOWN_FLAGS: int = RigFeed.Flag.DEAD | RigFeed.Flag.DOWN
 ## The rig focus sits ahead of Rivet; wave members beyond its full rigs use arena wave cards.
@@ -217,6 +215,8 @@ func _put(i: int, who: Fighter, kind: BodyPlan.Kind) -> void:
 		f.clip[i] = RigClips.Clip.HIT  # the flinch, away from Rivet
 		f.clip_arg[i] = (who.pos - stage.arena.rivet.pos).angle()
 	_hurt_seen[who.id] = who.hurt_tick
+	if i > 0 and stage != null and EnemyRigFeed.contact_actor(stage.arena, who):
+		f.flags[i] |= RigFeed.Flag.CONTACT
 
 
 ## The LOD bubble's centre (m). human-reactions: the middle of the box around Rivet, the point

@@ -3,10 +3,14 @@ extends GutTest
 ## holds its gun out and aimed, a shot plays the SHOOT recoil, the dead lie down. Render only.
 
 
-func _rigs() -> ArenaRigs:
+func _rigs(with_setup: bool = false) -> ArenaRigs:
 	var r: ArenaRigs = ArenaRigs.new()
 	autofree(r)
 	autofree(r.rigs)
+	# Only setup parents these two nodes. Feed-only tests own them directly.
+	if not with_setup:
+		autofree(r.rigs.pool())
+		autofree(r.rigs.rest)
 	return r
 
 
@@ -68,7 +72,7 @@ func test_the_dead_lie_down_and_do_not_shoot() -> void:
 
 
 func test_wave_member_outside_rig_radius_keeps_one_drawn_body() -> void:
-	var host: ArenaRigs = _rigs()
+	var host: ArenaRigs = _rigs(true)
 	var pit: ArenaPit = ArenaPit.new()
 	var guard: Fighter = _armed(17)
 	pit.standing.append(guard)

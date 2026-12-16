@@ -27,6 +27,7 @@ func test_gunner_card_draws_walk_hit_fall_and_leaves_other_robots_alone() -> voi
 	CastMulroneyPreview.enable(FoeGunnerCardView.ID)
 	ViewMode.select("combo")
 	var host: ArenaRobotRigs = add_child_autofree(ArenaRobotRigs.new())
+	host.add_child(host.deaths)
 	host.arena = CombatArena.new(
 		CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat")
 	)

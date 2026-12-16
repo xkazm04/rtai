@@ -59,11 +59,16 @@ static func walk_sheet(path: String) -> String:
 func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	var moved: bool = pose.previous.is_finite() and pose.previous != h.pos
 	pose.travel(h.pos)
+	pose.observe_step(EnemyRigFeed.contact_on(arena), arena.tick, moved)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
 	pose.attack = attack_row(h, arena)
 	var last_ground: Vector2 = position
 	draw_pose(pose, h, moved, arena.tick)
+	if pose.contact_step and _contact != null:
+		_walk_cell = -1
+		_shadow.follow(self, h.pos * SimConst.PX_PER_M)
+		return
 	if not (moved and _plants(frame_coords.x)):
 		_rescale(moved)
 	if texture.resource_path == pose.sheets.walk and not _plants(frame_coords.x):
@@ -96,10 +101,10 @@ func _place(at: Vector2, face: Vector2i, moving: bool, data: CastCardPose) -> vo
 	var plant: bool = _plants(face.x)
 	if _contact != null and _contact.registered != null:
 		_contact.registered.plant_diagonals = plant and face.x == 1
-	if plant:
+	if plant or (data.contact_step and _contact != null):
 		_base_scale = Vector2.ONE * HEIGHT_M * data.sheets.body_scale * SimConst.PX_PER_M / BODY_PX
 	super._place(at, face, moving, data)
-	if plant and moving and face.x == 2:
+	if not data.contact_step and plant and moving and face.x == 2:
 		# The profile starts with zero travel. Commit its first moving foothold at
 		# touchdown instead of easing the support shoe across the following ticks.
 		var registered: StreetPatrolPose = _contact.registered

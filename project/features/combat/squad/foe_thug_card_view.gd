@@ -45,11 +45,13 @@ static func show_rig(host: ArenaRobotRigs, h: Fighter, rig: CutRig, shown: bool)
 func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	var moved: bool = pose.previous.is_finite() and pose.previous != h.pos
 	pose.travel(h.pos)
+	pose.observe_step(EnemyRigFeed.contact_on(arena), arena.tick, moved)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
 	pose.attack = attack_row(h, arena)
 	draw_pose(pose, h, moved, arena.tick)
-	_hold_stop(moved, h)
+	if not pose.contact_step:
+		_hold_stop(moved, h)
 	_shadow.follow(self, h.pos * SimConst.PX_PER_M)
 
 

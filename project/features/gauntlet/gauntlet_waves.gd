@@ -5,8 +5,7 @@ extends ArenaHook
 signal pick_offered(ids: Array[StringName])
 
 var done: bool = false
-## wk 02 CL-08: the encounter id wave_started announces (SurvivalWaves: &"survival").
-var encounter: StringName = &"gauntlet"
+var encounter: StringName = &"gauntlet"  # CL-08 wave_started id, &"survival" in SurvivalWaves
 var draw: GauntletDraw
 var manual_picks: bool = false
 var pending: Array[StringName] = []
@@ -159,6 +158,7 @@ func _make_wave(roster: Array[StringName], slots: int) -> GauntletLiveWave:
 
 func _schedule(stage: ArenaStage, tick: int) -> void:
 	var roster: Array[StringName] = _composer.compose(_run.wave + 1)
+	(stage.arena as GauntletCombat).note_roster(encounter, roster)
 	_live.append(_make_wave(roster, _slots(stage.arena)))
 	_fill(stage, tick)
 

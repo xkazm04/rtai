@@ -11,6 +11,7 @@ var pose: CastCardPose = CastCardPose.new()
 var _shadow: CardContactShadow
 var _planted: Transform2D
 var _planted_row: int = -1
+var _runner: int = -1
 
 
 func _init() -> void:
@@ -46,11 +47,14 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	var moved: bool = pose.previous.is_finite() and pose.previous != h.pos
 	pose.travel(h.pos)
 	pose.run_velocity = FoeGaitDrive.run_velocity(h, arena, pose.sheets)
+	pose.observe_step(EnemyRigFeed.contact_on(arena), arena.tick, moved)
+	_track_run(h.id)
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
 	pose.attack = FoeCastView.attack_row(h, arena)
 	draw_pose(pose, h, moved, arena.tick)
-	_hold_stop(moved)
+	if not pose.contact_step:
+		_hold_stop(moved)
 	_shadow.follow(self, h.pos * SimConst.PX_PER_M)
 
 
@@ -65,3 +69,17 @@ func _hold_stop(moved: bool) -> void:
 	elif _planted_row >= 0:
 		transform = _planted
 		frame_coords.y = _planted_row
+
+
+## A whole machine card never enters the human rig pool. Its own previous
+## drawing still matters when a heavy turn crosses the run threshold.
+func _track_run(actor: int) -> void:
+	if not pose.contact_step:
+		pose.contact_steps = null
+		return
+	if pose.contact_steps == null or actor != _runner:
+		pose.contact_steps = FoeHandoff.new()
+		_runner = actor
+		if _contact != null:
+			_contact.reset()
+	pose.contact_steps.begin()

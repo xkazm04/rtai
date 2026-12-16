@@ -1,9 +1,7 @@
 class_name NewFoeCard
 extends CastFarCard
-## A pouncer, a winch or a lobber drawn as one whole-figure card at its robot rig's ground point
-## (the rig stays the body: sim, hit flash, power-down). The card is 5 facings by 8 poses (stand,
-## walk a, walk b, hit, tell a, strike a, tell b, strike b: tools/art/new_foe_pack.py); the pose
-## comes from the kind's brain, so the wind-up on screen is the wind-up the sim is counting.
+## A whole figure at the robot rig's ground point. Its five facings and eight poses
+## (tools/art/new_foe_pack.py) follow the kind's actual wind-up and strike clocks.
 
 const CARD: StringName = &"new_foe_card"
 const ART: String = "res://features/combat/foes/art/%s.png"
@@ -43,6 +41,7 @@ var _last: Vector2 = Vector2.INF
 var _marks: NewFoeMarks
 var _shadow: NewFoeMarks
 var _neck: SnapperNeck
+var _support: FoeSupport
 
 
 ## Called for every machine each frame: false hides the articulated rig under the card.
@@ -104,6 +103,8 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	var at: Vector2 = ground - Vector2(0.0, lift_px(drawn, arena.tick))
 	at.x += lock_shake(drawn, arena.tick)
 	transform = Transform2D(0.0, Vector2.ONE * _k, 0.0, at)
+	_step(arena, face, at, drawn != null and at == ground)
+	FoeFootprint.publish(self, _support)
 	_jolt_on_hit(h, arena.tick, ground)
 	var inv: Transform2D = transform.affine_inverse()
 	_shadow.transform = inv * Transform2D(0.0, ground)
@@ -115,6 +116,16 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 		_neck.read(self, h, brain as SnapperBrain, held)
 	var head: Vector2 = at - Vector2(0.0, HEIGHT_M[kind] * HEAD_K * SimConst.PX_PER_M)
 	_marks.glint(head, locked(drawn, arena.tick), arena.tick)
+
+
+func _step(arena: CombatArena, face: Vector2i, at: Vector2, on_ground: bool) -> void:
+	if not on_ground or frame_coords.y > 2 or not EnemyRigFeed.contact_on(arena):
+		_support = null
+		return
+	if _support == null:
+		_support = FoeSupport.new(FoeSupportProfile.pair(kind))
+	transform = _support.draw(at, face, Vector2.ONE * _k, Vector2.ZERO)
+	frame_coords.y = _support.row
 
 
 ## n40 foes: the share of the cell's height FigureTop puts the figure's top at (its bar, the
