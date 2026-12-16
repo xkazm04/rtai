@@ -150,6 +150,30 @@ func test_perpendicular_strafing_exchanges_feet_without_a_jerk_at_the_shoulders(
 	assert_lt(worst, 8.0)
 
 
+func test_curving_from_retreat_to_forward_restarts_the_forward_stride() -> void:
+	var support: FoeSupport = _cast(CastThugAnchors.EIGHT, "p70")
+	var at := Vector2(940, 80)
+	var prior: int = -1
+	var advances: int = 0
+	var retreats: int = 0
+	for tick: int in 156:
+		var angle: float = PI * clampf((tick - 36.0) / 42.0, 0.0, 1.0)
+		var drift: Vector2 = Vector2.LEFT.rotated(angle) * 1.2
+		at += drift
+		@warning_ignore("return_value_discarded")
+		support.draw(at, PROFILE, SCALE, drift)
+		if prior >= 0 and prior >> 2 == support.row >> 2 and prior != support.row:
+			if tick < 36:
+				assert_lt(support.row, prior)
+				retreats += 1
+			if tick >= 108:
+				assert_gt(support.row, prior)
+				advances += 1
+		prior = support.row
+	assert_gte(advances, 4)
+	assert_gte(retreats, 3)
+
+
 func test_the_carrier_loads_before_reversing_except_with_reduced_motion() -> void:
 	LaunchArgs.parse(["--reduced-motion"])
 	var quiet: float = _brake()

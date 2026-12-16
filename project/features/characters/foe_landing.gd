@@ -18,6 +18,7 @@ var along: Vector2
 var sole: Vector2
 var start: int
 var distance: float
+var _look: Vector2
 var _best: float
 var _low: Vector2
 var _high: Vector2
@@ -33,7 +34,8 @@ func turn(facing: Vector2i, scale_px: Vector2, bearing: Vector2, previous: Vecto
 	along = bearing
 	step = book.length_px(along)
 	var angle: float = face.x * PI * (-0.25 if not face.y else 0.25)
-	var fore: float = along.dot(Vector2.DOWN.rotated(angle))
+	_look = Vector2.DOWN.rotated(angle)
+	var fore: float = along.dot(_look)
 	backward = fore < -0.15
 	if along.is_zero_approx():
 		_stand(previous)
@@ -44,7 +46,7 @@ func turn(facing: Vector2i, scale_px: Vector2, bearing: Vector2, previous: Vecto
 		var was_backward: bool = backward
 		backward = not backward
 		var preferred: float = _best
-		_choose(previous)
+		_fit(previous, false)
 		if _best >= preferred:
 			backward = was_backward
 	if book.first == 1 and previous.is_finite() and previous.distance_to(sole) > 11.0:
@@ -83,12 +85,9 @@ func _stand(previous: Vector2) -> void:
 			_best = cost
 
 
-func _fit(previous: Vector2) -> void:
-	_best = INF
-	_choose(previous)
-
-
-func _choose(previous: Vector2) -> void:
+func _fit(previous: Vector2, reset: bool = true) -> void:
+	if reset:
+		_best = INF
 	for leg: int in 2:
 		var base: int = book.first + book.half * leg
 		for i: int in book.half:
@@ -145,6 +144,8 @@ func carry(direction: Vector2, speed: float) -> bool:
 	distance = fmod(distance, span) * step * book.half / span
 	if steps % 2:
 		start = book.first + book.half if start == book.first else book.first
+	if book.half > 2:
+		backward = book.retreats(face, start, _look, along)
 	_bounds(start, distance)
 	# If the drawings have no shared reach, shorten this step and fit once more.
 	if book.half > 2 and (_low - _high).max(Vector2.ZERO).length() > 5.0:
@@ -155,7 +156,7 @@ func carry(direction: Vector2, speed: float) -> bool:
 	if book.half > 1:
 		var cell: int = row()
 		var ink: Vector4 = book.ink(face, cell)
-		var reach: Vector2 = REACH * absf(ink.w - ink.y) * texel.y
+		var reach: Vector2 = REACH * absf(ink.w - ink.y) * texel.y + Vector2(2.5, 1.0)
 		var goal: Vector2 = foot(cell) + shoulders(ink)
 		sole = sole.clamp(goal - reach, goal + reach)
 	return true

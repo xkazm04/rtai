@@ -27,12 +27,16 @@ func _init(registration: FoeSupportProfile) -> void:
 ## If the camera moved but the actor did not, the stored transform still applies.
 ## A fresh moving rig (pool entry, hit recovery) never inherits another actor's stance.
 func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Transform2D:
+	at.y += book.ground_offset_y * texel.y
 	var delta: Vector2 = at - last
 	var fresh: bool = (
 		not delta.is_finite() or delta.length() > PPM or not texel.is_equal_approx(_stance.texel)
 	)
 	var turn: bool = not fresh and face != facing
 	if not fresh and not turn and delta.is_zero_approx():
+		if _load > 0.0 and MotionPolicy.reduced():
+			_load = 0.0
+			placed = _pose()
 		return placed
 	if fresh:
 		travel = Vector2.ZERO
@@ -43,7 +47,8 @@ func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Trans
 	var direction: Vector2 = delta.normalized()
 	var reverse: bool = travel.dot(direction) < 0.0
 	_weight(speed, fresh, reverse)
-	if fresh or turn or reverse or travel.is_zero_approx():
+	var curve: bool = book.half > 2 and speed > 0.0 and _stance.along.dot(direction) < 0.35
+	if fresh or turn or reverse or curve or travel.is_zero_approx():
 		var lift: bool = fresh or (book.first == 1 and row == 0 and not turn)
 		_stance.turn(facing, texel, direction, Vector2.INF if lift else shoe - at)
 		_lock = at + _stance.sole
@@ -59,7 +64,11 @@ func draw(at: Vector2, facing: Vector2i, texel: Vector2, hint: Vector2) -> Trans
 
 
 func _weight(speed: float, fresh: bool, reverse: bool) -> void:
-	if not book.heavy or MotionPolicy.reduced():
+	if not book.heavy:
+		return
+	if MotionPolicy.reduced():
+		_load = 0.0
+		_pace = speed
 		return
 	if fresh:
 		_load = 0.0

@@ -16,6 +16,8 @@ var running: bool
 var first: int = 0
 var heavy: bool
 var hidden: int = -1
+## Constant across a strip. Recentring individual cells made the shoulders bob.
+var ground_offset_y: float = 0.0
 var _shoulders: Array[Vector2] = []
 
 
@@ -30,6 +32,8 @@ static func cast(path: String, pose: StreetPatrolPose) -> FoeSupportProfile:
 	var file: String = path.get_file()
 	book.marks = book._measured(file, low)
 	book._shoulders = _upper(file, low)
+	if file == CastDoorAnchors.FOUR:
+		book.ground_offset_y = -9.0
 	book.heavy = (
 		file
 		in [
@@ -93,6 +97,7 @@ static func pair(kind: StringName) -> FoeSupportProfile:
 		&"winch":
 			book.marks = NewFoeSoles.WINCH
 		&"lobber":
+			book.ground_offset_y = 7.5
 			book.marks = NewFoeSoles.LOBBER
 			book.hidden = 3 * book.count + 1
 		&"snapper":
@@ -103,6 +108,20 @@ static func pair(kind: StringName) -> FoeSupportProfile:
 func grounded(column: int, cell: int) -> bool:
 	var air: bool = running and posmod(cell, half) == half - 1
 	return not air and column * count + cell != hidden
+
+
+## Keep the leading shoe down as the motor turns from a strafe to forward travel.
+## For a sideways step follow the drawing's actual sweep, skipping flight or occlusion.
+func retreats(face: Vector2i, start: int, look: Vector2, bearing: Vector2) -> bool:
+	var fore: float = bearing.dot(look)
+	if absf(fore) > 0.75:
+		return fore < 0.0
+	var tail: int = start + half - 1
+	if not grounded(face.x, tail):
+		tail -= 1
+	var delta: Vector4 = ink(face, start) - ink(face, tail)
+	var sweep: Vector2 = Vector2(delta.x, delta.y).normalized()
+	return bearing.dot(sweep + look * 0.1) < 0.0
 
 
 func length_px(along: Vector2) -> float:

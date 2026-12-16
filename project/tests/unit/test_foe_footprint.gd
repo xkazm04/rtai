@@ -36,6 +36,24 @@ func test_wall_stops_the_run_clock_without_losing_a_duplicate_render() -> void:
 	assert_eq(pose.run_velocity, Vector2.RIGHT * 4.2, "unchanged with the option off")
 
 
+func test_reduced_motion_releases_an_already_held_brake_without_moving_the_shoe() -> void:
+	var contact: StreetCopWalk.Contact = StreetCopWalk.Contact.new()
+	contact.configure("p55/" + CastDoorAnchors.SHEET)
+	LaunchArgs.parse([])
+	var at := Vector2(32, 90)
+	var xf: Transform2D = FoeFootprint.place(contact, at, PROFILE, SCALE, Vector2.LEFT)
+	at.x -= 0.25
+	xf = FoeFootprint.place(contact, at, PROFILE, SCALE, Vector2.LEFT * 0.25)
+	var planted: Vector2 = contact.support.shoe
+	var p: Vector4 = contact.support.book.ink(PROFILE, contact.cell)
+	var upper := Vector2(p.z, p.w)
+	LaunchArgs.parse(["--reduced-motion"])
+	var rest: Transform2D = FoeFootprint.place(contact, at, PROFILE, SCALE, Vector2.ZERO)
+	assert_gt((xf * upper).y, (rest * upper).y + 0.5)
+	assert_almost_eq(planted, contact.support.shoe, Vector2.ONE * 0.001)
+	assert_eq(FoeFootprint.place(contact, at, PROFILE, SCALE, Vector2.ZERO), rest)
+
+
 func test_the_observed_support_survives_an_acted_pose_without_feeding_back() -> void:
 	var contact: StreetCopWalk.Contact = StreetCopWalk.Contact.new()
 	contact.configure("p70/" + CastContractorAnchors.EIGHT)
