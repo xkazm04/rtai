@@ -11,6 +11,7 @@ const CATCH_TICKS: int = SquadCarBreak.CATCH_TICKS
 const DUCK_TICKS: int = 7
 
 var host: ArenaRigs
+var _pending: String = ""
 var _hidden: Array[Sprite2D] = []
 
 
@@ -21,12 +22,16 @@ static func attach(rigs: ArenaRigs) -> void:
 	view.host = rigs
 	view.process_priority = rigs.rigs.process_priority + 2
 	rigs.add_child(view)
-	StreetStrips.prefetch(P70)
-	StreetStrips.prefetch(P55)
+	if ViewMode.shared().cards:
+		view._pending = P55 if ViewMode.shared().art == "p55" else P70
+		StreetStrips.prefetch(view._pending)
 
 
 func _process(_delta: float) -> void:
 	_restore()
+	# Collect a completed request even when this wave has no patrol.
+	if not _pending.is_empty() and StreetStrips.collect_if_ready(_pending):
+		_pending = ""
 	var arena: CombatArena = host.stage.arena
 	var squad: ArenaSquad = arena.squad_ai
 	if squad == null or squad.pit.tactics == null or not ViewMode.shared().cards:

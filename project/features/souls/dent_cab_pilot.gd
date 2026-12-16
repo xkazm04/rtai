@@ -11,6 +11,7 @@ const FINISH: Shader = preload("res://features/souls/dent_cab_ink.gdshader")
 var _top: DentSpectralTop = DentSpectralTop.new()
 var _hover: GhostHover = GhostHover.new(GhostHoverRow.of(DentStage.GHOST))
 var _body: Sprite2D = Sprite2D.new()
+var _pending: String = ""
 var _rear: bool = false
 var _bend: DentSteerMesh
 var _art: String = ""
@@ -21,7 +22,8 @@ var _rim: Vector2 = Vector2.ZERO
 func _init() -> void:
 	var art: String = ViewMode.shared().art
 	if art in ["p55", "p70"]:
-		StreetStrips.prefetch(GhostDrawn.path_of(art, "dent", "sp_act"))
+		_pending = GhostDrawn.path_of(art, "dent", "sp_act")
+		StreetStrips.prefetch(_pending)
 	_top.steer = DentStringSteer.new()
 	var overhead: ShaderMaterial = ShaderMaterial.new()
 	overhead.shader = FINISH
@@ -37,6 +39,13 @@ func _init() -> void:
 	_bend = DentSteerMesh.new(_body)
 	_body.centered = false
 	add_child(_body)
+
+
+## Many runs end without Dent ever taking a car. Collect this strip once
+## the worker is done, then stay off the per-frame list.
+func _process(_delta: float) -> void:
+	if _pending.is_empty() or StreetStrips.collect_if_ready(_pending):
+		set_process(false)
 
 
 ## The centre of the wheel along the hood axis, in metres from the shadow.
