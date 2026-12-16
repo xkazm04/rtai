@@ -1024,32 +1024,8 @@ msgstr "Payphone {n}   /   {m} m"
 msgid "METER__CAB"
 msgstr "Taxi   /   {m} m"
 
-msgid "METER__BANK"
-msgstr "Stay at the phone to bank the fare"
-
-msgid "METER__SALVAGE"
-msgstr "Cab wrecked! Carry the meter to the phone"
-
-msgid "METER__WALK"
-msgstr "Walk to the phone and stay there to cash out"
-
-msgid "METER__RETURN"
-msgstr "Get back in your taxi  [car]"
-
 msgid "METER__LAST"
-msgstr "Last stop!  [car]  Get out and walk to the phone"
-
-msgid "METER__CHOICE"
-msgstr "[car]  Get out to bank   /   Keep driving for {pts}"
-
-msgid "METER__COMMIT"
-msgstr "Fare at risk! Drive to the last phone for {pts}"
-
-msgid "METER__DRIVE"
-msgstr "[move] Drive west for {pts}   /   [car] Get out at the phone"
-
-msgid "METER__FORWARD"
-msgstr "[move_up] Drive   /   [move_down] Brake   /   [car] Get out for {pts}"
+msgstr "[car] Get out at the last phone"
 
 msgid "METER__LOST"
 msgstr "TIME UP"
@@ -1066,11 +1042,83 @@ msgstr "RIVET DOWN"
 msgid "METER__SWAP"
 msgstr "TAXI ABANDONED"
 
-msgid "METER__POINTS"
-msgstr "POINTS BANKED"
-
-msgid "METER__SPLIT"
-msgstr "Drive {drive}s    /    Choice {choice}s    /    Foot {walk}s"
-
 msgid "METER__AGAIN"
 msgstr "[ui_accept]   Run it again"
+
+msgid "METER__START"
+msgstr "[move_up] Drive   /   [move_down] Stop for {one}   /   Pass for {two}"
+
+msgid "METER__STICK"
+msgstr "[move] West   /   Stop for {one}   /   Pass for {two}"
+
+msgid "METER__BRAKE"
+msgstr "[move_down] Brake for {one}    /    Drive on for {two}"
+
+msgid "METER__BRAKE_PAD"
+msgstr "Brake for {one}    /    Drive on for {two}"
+
+msgid "METER__BRAKE_LAST"
+msgstr "[move_down] Brake now   /   Last stop pays {two}"
+
+msgid "METER__BRAKE_PAD_LAST"
+msgstr "Brake now   /   Last stop pays {two}"
+
+msgid "METER__JAM"
+msgstr "Stuck? Back up and steer around traffic"
+
+msgid "METER__OVERSHOT"
+msgstr "Missed the stop! Drive back to the phone"
+
+msgid "METER__FUSE"
+msgstr "Taxi on fire! Get close to the phone"
+
+msgid "METER__RISK"
+msgstr "Fare at risk   /   Stop at phone 2 for {two}"
+
+msgid "METER__ARRIVE"
+msgstr "[car] Exit for {one}   /   Drive on for {two}"
+
+msgid "METER__RUN"
+msgstr "Carry the meter to the phone   /   [sprint] Sprint"
+
+msgid "METER__WALK_TIP"
+msgstr "Stand at the red diamond to bank {fare}"
+
+msgid "METER__DEPOSIT"
+msgstr "Banking {fare}   /   Stay here"
+
+msgid "METER__BANKED_POINTS"
+msgstr "POINTS"
+
+msgid "METER__MISSED_POINTS"
+msgstr "{fare} LEFT UNBANKED"
+
+msgid "METER__DRIVING"
+msgstr "DRIVING"
+
+msgid "METER__DECISION"
+msgstr "FIRST STOP"
+
+msgid "METER__ON_FOOT"
+msgstr "ON FOOT"
+
+msgid "METER__SECONDS"
+msgstr "{s}s"
+
+msgid "METER__EXPIRED"
+msgstr "METER LOST"
+
+msgid "METER__SECOND"
+msgstr "FARE AT RISK"
+
+msgid "METER__RETURN_CAB"
+msgstr "[car] Back in   /   Drive within {gate} m of the phone"
+
+msgid "METER__WIDE"
+msgstr "Get closer! Drive within {gate} m of the phone"
+
+msgid "METER__PAD"
+msgstr "[move] Up to drive   /   Stop for {one}   /   Pass for {two}"
+
+msgid "METER__RETURN_FAR"
+msgstr "Get your taxi within {gate} m of the phone"

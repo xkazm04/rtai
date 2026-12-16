@@ -60,6 +60,7 @@ class TripMonitor:
 	var trace: bool
 	var seen: int = -1
 	var cast: ArenaRigs
+	var carried: LooseMeter
 
 	func _init(scene: World, meter: CabMeter, verbose: bool, actors: ArenaRigs) -> void:
 		world = scene
@@ -72,6 +73,10 @@ class TripMonitor:
 		# GhostFormView restores Rivet after the seat feed. Keep him hidden in the cab.
 		if cast != null and trip.stage.service.driving != null:
 			ArenaCarSeat.show_rivet(cast.rigs, trip.stage.arena.rivet)
+		if cast != null and trip.loose and carried == null:
+			var rig: CutRig = cast.rigs.rig_for(trip.stage.arena.rivet.id)
+			if rig != null:
+				carried = LooseMeter.carry(rig, trip)
 		var tick: int = world.context().clock.tick()
 		if tick == seen:
 			return
