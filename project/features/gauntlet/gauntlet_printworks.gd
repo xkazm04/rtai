@@ -11,8 +11,7 @@ const WIDTH_M: float = 19.0
 const HEIGHT_M: float = 4.5
 const SPILL_M: float = 3.5
 
-var _period: int = CYCLE
-var _offset: int = 0
+var _bay: int = 0
 var _stage: ArenaStage
 var _lights: LightLayer
 var _paint: ShaderMaterial = ShaderMaterial.new()
@@ -28,12 +27,8 @@ static func attach(
 	shop._lights = lights
 	shop.position = GauntletFrontage.px(Rect2(origin(block), Vector2.ZERO)).position
 	shop._paint.shader = PRESS
-	# A rebuild at the same address keeps its shaft phase and handedness.
-	# Neighbours differ in cadence even after their first strokes meet.
-	var bay: int = address(block)
-	shop._period = CYCLE + 10 * posmod(bay, 3)
-	shop._offset = roundi(block.start_x) * 11
-	shop._paint.set_shader_parameter(&"reverse", posmod(bay, 2) != 0)
+	shop._bay = address(block)
+	shop._paint.set_shader_parameter(&"reverse", posmod(shop._bay, 2) != 0)
 	shop.material = shop._paint
 	host.add_child(shop)
 
@@ -71,8 +66,23 @@ static func origin(block: GauntletSegment) -> Vector2:
 	)
 
 
-static func phase(tick: int, reduced: bool, period: int = CYCLE) -> float:
-	return 0.0 if reduced else posmod(tick, period) / float(period)
+## Neighbours take turns on the misfeed. A small phase difference from one
+## pair to the next still leaves >= 170 ticks between sheets (166 to slip away).
+static func sheet_age(tick: int, bay: int) -> float:
+	var offset: int = (CYCLE + (CYCLE >> 1)) * posmod(bay, 2) + 2 * posmod(bay, 6)
+	var age: int = tick + offset - roundi(CYCLE * 0.53)
+	return posmod(age, CYCLE * 3) / float(CYCLE)
+
+
+## Each shaft speeds and slows through a run of three impressions. Rejoin
+## at the loaded stroke so the sheet always leaves the last roller on time.
+static func phase(tick: int, reduced: bool, bay: int = 0) -> float:
+	if reduced:
+		return 0.0
+	var age: float = sheet_age(tick, bay)
+	var stroke: float = age + roundi(CYCLE * 0.53) / float(CYCLE)
+	stroke += 0.035 * posmod(bay, 3) * sin(age * TAU / 3.0)
+	return fposmod(stroke, 1.0)
 
 
 func _ready() -> void:
@@ -84,13 +94,10 @@ func _process(_delta: float) -> void:
 
 
 func _sync() -> void:
-	var now: int = _stage.tick + _offset
+	var now: int = _stage.tick
 	var calm: bool = MotionPolicy.reduced()
-	_paint.set_shader_parameter(&"cycle", phase(now, calm, _period))
-	# A snag every third impression. Sample from the clock, even on a skipped frame.
-	var age: int = now - roundi(_period * 0.53)
-	var feed: float = posmod(age, _period * 3) / float(_period)
-	_paint.set_shader_parameter(&"snag", 3.0 if calm else feed)
+	_paint.set_shader_parameter(&"cycle", phase(now, calm, _bay))
+	_paint.set_shader_parameter(&"snag", 3.0 if calm else sheet_age(now, _bay))
 	# --sky-n39=place keeps the startup sky id as the street grows dark.
 	# Follow the grade which actually controls the work lamps.
 	var dark: bool = _lights.grade != &"day" if _lights != null else SkyN39.id() != SkyN39.DAY

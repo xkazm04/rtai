@@ -80,6 +80,7 @@ vec3 glass(vec2 p, vec3 col) {
 }
 
 vec4 spill(vec2 p, float drop) {
+	if (wet <= 0.0 && night <= 0.0) return vec4(0.0);
 	// A shutter shadow on paving and a broken column in the rain. The wall
 	// crosses this pool later, occluding it without an extra mask pass.
 	float depth = p.y - 4.5;
@@ -90,12 +91,13 @@ vec4 spill(vec2 p, float drop) {
 	float hatch = step(0.08, stripe(x + depth, 0.57));
 	float light = lit * fade * gate * (0.26 + hatch * 0.17) * night;
 	float row = floor(depth * 6.0);
-	float ripple = grit(vec2(row, floor(cycle * 12.0)));
-	float xx = x + (ripple - 0.5) * 0.55;
+	// Keep the ragged edge, let a small continuous ripple slide through it.
+	float ridge = (grit(vec2(row, 2.0)) - 0.5) * 0.48;
+	float xx = x + ridge + sin(cycle * TAU + row * 1.59) * 0.082;
 	float pane = step(0.19, stripe(xx, 2.03));
 	float broken = step(0.26, grit(vec2(row, floor(xx * 1.7)))) * step(0.23, fract(depth * 6.0));
 	float glint = lit * broken * pane * wet * gate * (1.0 - smoothstep(1.86, 3.46, depth));
-	return vec4(mix(LAMP_TONE, PAPER, wet), clamp(light + glint * 1.0, 0.0, 0.91));
+	return vec4(mix(LAMP_TONE, PAPER, wet), clamp(light + glint, 0.0, 0.91));
 }
 
 // A corner catches in the last nip. The whole sheet peels into the light.
@@ -106,7 +108,10 @@ vec4 misfeed(vec2 p, vec4 base) {
 	float t = smoothstep(0.18, 0.83, snag);
 	float slide = smoothstep(0.68, 1.08, snag);
 	float lift = sin(t * PI);
-	vec2 at = vec2(16.32 - 0.30 * buckle - t * 1.5 - slide, 3.39 - 1.08 * buckle + t * 1.38);
+	// The front corner catches the sill. The crease flattens under its
+	// own weight before the page finally slips behind the parapet.
+	float catch_sill = smoothstep(0.44, 0.79, snag) * (1.0 - smoothstep(1.13, 1.36, snag));
+	vec2 at = vec2(16.32 - 0.30 * buckle - t * 1.5 - slide, 3.39 - 1.08 * buckle + t * 1.38 - 0.52 * catch_sill);
 	float twist = 0.40 * buckle + t * 3.32 - 0.23 * slide;
 	mat2 mat = mat2(vec2(cos(twist), sin(twist)), vec2(-sin(twist), cos(twist)));
 	float turn = 0.48 * lift * sin(t * TAU) * sin(t * TAU);
@@ -125,8 +130,14 @@ vec4 misfeed(vec2 p, vec4 base) {
 	if (q.x > -0.91 && q.x < 0.84 && abs(q.y + 0.45) < 0.084) ink = INK;
 	if (q.x < -0.29 && q.x > -0.93 && abs(q.y - 0.14) < 0.23) ink = IRON;
 	if (q.x + q.y > 1.34 && edge < 0.0) ink = BRASS;
-	float wetting = smoothstep(0.75, 1.22, snag) * wet;
-	return mix(base, vec4(ink, 1.0 - 0.32 * wetting), fade);
+	// Ink runs uphill from the low corner while the sheet lies across
+	// the wet gutter. On a dry street the page keeps its white face.
+	float soaking = smoothstep(0.70, 1.19, snag);
+	float grain = grit(floor(q * 24.0));
+	float level = (q.y + q.x * 0.4) * 0.28 + 0.47 - grain * 0.14;
+	float damp = smoothstep(level, level + 0.21, soaking) * wet;
+	vec3 stained = mix(ink, mix(INK, IRON, grain * 0.58), damp);
+	return mix(base, vec4(stained, 1.0), fade);
 }
 
 void fragment() {
