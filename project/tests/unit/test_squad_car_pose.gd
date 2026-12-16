@@ -45,7 +45,10 @@ func test_the_catch_starts_at_the_brace_and_recovers_over_the_moving_feet() -> v
 	pose.settle(officer, CAR, 2, leave, HEIGHT)
 	assert_eq(pose._arms.z_index, RenderLayers.z(&"vehicles") + 1)
 	var through: float = _lean(7)
-	assert_eq(pose._arms.z_index, RenderLayers.z(&"actors") + 1)
+	assert_true(pose._arms.z_as_relative)
+	var source: Sprite2D = pose.get_parent() as Sprite2D
+	source.z_index = RenderLayers.z(&"actors") + RigDepthSort.STEP + 12
+	assert_eq(RigDepthSort.eff_z(pose._arms), RigDepthSort.eff_z(source))
 	assert_eq(pose._grip, 0.0)
 	assert_gt(through, start)
 	officer.pos += Vector2.LEFT * 0.4
@@ -93,24 +96,6 @@ func test_the_nearer_hand_drops_through_then_rises_to_shield_the_face_on_a_wreck
 		pose.settle(officer, CAR, 7, leave, HEIGHT)
 		assert_lt(pose._hand(inner).y, pose._chest.y)
 		assert_gt(pose._hand(-inner).y, pose._chest.y)
-
-
-func test_the_replacement_restores_the_original_even_if_a_second_pose_never_arrives() -> void:
-	var source: Sprite2D = Sprite2D.new()
-	add_child_autofree(source)
-	source.self_modulate = Color(0.7, 0.8, 0.9, 0.4)
-	var view: SquadCarPose = SquadCarPose.new()
-	view.process_mode = Node.PROCESS_MODE_DISABLED
-	add_child_autofree(view)
-	var stand_in: Sprite2D = view._replace(source)
-	assert_true(stand_in.visible)
-	assert_eq(source.self_modulate, Color(0.7, 0.8, 0.9, 0.4))
-	view._restore()
-	assert_false(stand_in.visible)
-	assert_eq(source.self_modulate, Color(0.7, 0.8, 0.9, 0.4))
-	assert_true(view._hidden.is_empty())
-	assert_same(view._replace(source), stand_in)
-	view._restore()
 
 
 func test_a_burst_crossing_the_stand_tick_never_flashes_the_brace_between_shots() -> void:
@@ -195,6 +180,11 @@ func test_two_officers_at_the_same_end_do_not_both_wait_to_look() -> void:
 	pose.settle(officer, CAR, 3, leave, HEIGHT)
 	assert_gt(pose._stumble, 0.0)
 	officer.pos = far.release
-	pose.settle(officer, CAR, 3, far, HEIGHT)
+	pose.settle(officer, CAR, 5, far, HEIGHT)
 	assert_eq(pose._stumble, 0.0)
 	assert_eq(far.peer, -leave.peer)
+	pose.settle(officer, CAR, 8, far, HEIGHT)
+	assert_gt(pose._stumble, 0.0)
+	pose.wrecked = true
+	pose.settle(officer, CAR, 5, far, HEIGHT)
+	assert_gt(pose._jerk, 0.0)

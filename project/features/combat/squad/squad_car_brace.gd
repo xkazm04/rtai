@@ -52,23 +52,25 @@ func settle(h: Fighter, box: Rect2, age: int, escape: SquadCarBreak.Exit, height
 		_inward = escape.face
 		var beside: Vector2 = neighbour if escape.paired else -escape.side
 		_brace_hand = 1.0 if beside.dot(_inward.orthogonal()) >= 0 else -1.0
-		var lag: float = 3.0 if mate else 0.0
+		var lag: float = (3.0 if wrecked else 5.0) if mate else 0.0
 		var fall: float = smoothstep(lag, lag + 6.0, a)
 		var up: float = smoothstep(lag + 7.0, SquadCarPose.CATCH_TICKS, a)
 		_resist = smoothstep(lag, lag + 3.0, a) * (1.0 - up)
 		_stumble = fall * (1.0 - up) * (0.68 if mate else 1.0)
 		brace = 1.0 - up
 		if mate:
-			var glance: float = smoothstep(2.0, 7.0, a) * (1.0 - smoothstep(10.0, 16.0, a))
+			var glance: float = smoothstep(1.0, 5.0, a) * (1.0 - smoothstep(10.0, 16.0, a))
 			look = Vector2.from_angle(lerp_angle(look.angle(), neighbour.angle(), glance))
 	_grip = 1.0 - smoothstep(2.0, 5.0, a) if escape != null else 0.0
 	_pose(edge - h.pos, brace, height / PPM)
 	_place_head(h.pos, look)
 	global_transform = Transform2D(0.0, h.pos * PPM)
 	# Fingers overlap the sill until the suspension lifts. The off hand
-	# then passes behind the escaping roof at the ordinary actor depth.
+	# then passes behind the roof. Follow this officer's own depth
+	# to keep a folded wrist visible against the front of the shirt.
 	var touching: bool = escape == null or wrecked or age < 3
-	_arms.z_index = RenderLayers.z(&"vehicles" if touching else &"actors") + 1
+	_arms.z_as_relative = not touching
+	_arms.z_index = RenderLayers.z(&"vehicles") + 1 if touching else 0
 	_arms.queue_redraw()
 	queue_redraw()
 

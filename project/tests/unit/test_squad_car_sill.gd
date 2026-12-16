@@ -31,3 +31,21 @@ func test_sill_turns_around_the_chassis_under_both_palms() -> void:
 			assert_eq(car.pos, before)
 	fling.car = null
 	assert_eq(SquadCarPose.sill_motion(fling, start, 76), Transform2D.IDENTITY)
+
+
+func test_the_replacement_restores_the_original_even_if_a_second_pose_never_arrives() -> void:
+	var source: Sprite2D = Sprite2D.new()
+	add_child_autofree(source)
+	source.self_modulate = Color(0.7, 0.8, 0.9, 0.4)
+	var view: SquadCarPose = SquadCarPose.new()
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child_autofree(view)
+	var stand_in: Sprite2D = view._replace(source)
+	assert_true(stand_in.visible)
+	assert_eq(source.self_modulate, Color(0.7, 0.8, 0.9, 0.4))
+	view._restore()
+	assert_false(stand_in.visible)
+	assert_eq(source.self_modulate, Color(0.7, 0.8, 0.9, 0.4))
+	assert_true(view._hidden.is_empty())
+	assert_same(view._replace(source), stand_in)
+	view._restore()
