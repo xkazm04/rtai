@@ -1,18 +1,25 @@
 extends GutTest
 
 
-func test_diagonal_boot_stays_down_through_a_held_cell() -> void:
-	for dir: Vector2 in [Vector2(1, 1).normalized(), Vector2(-1, 1).normalized()]:
-		var start: Vector2 = RivetPlant.offset(0.0, false, 64.0, dir)
-		var end: Vector2 = RivetPlant.offset(0.09375, false, 64.0, dir)
-		assert_almost_eq(end + dir * 6.0, start, Vector2.ONE * 0.001)
+func test_diagonal_walk_reserves_the_whole_held_stride_for_either_boot() -> void:
+	for art: String in ["p55", "p70"]:
+		for row: int in [1, 5]:
+			var facing: Vector2 = Vector2(1 if row == 1 else -1, 1).normalized()
+			for stride: float in [7.0, 11.0, 15.0]:
+				for i: int in 8:
+					_check_walk(Vector2i(i, row), facing * stride, art)
 
 
-func test_flight_and_bounds() -> void:
-	for phase: float in [0.39, 0.9]:
-		assert_eq(RivetPlant.offset(phase, true, 280.0, Vector2.RIGHT), Vector2.ZERO)
-	assert_eq(RivetPlant.offset(0.5, true, 280.0, Vector2.LEFT).length(), RivetPlant.LIMIT_PX)
-	assert_eq(RivetPlant.offset(0.0625, false, 64.0, Vector2.RIGHT), Vector2.ZERO)
+func test_diagonal_rear_heel_switch_and_mismatched_facing() -> void:
+	var cell: Vector2i = Vector2i(4, 1)
+	var step: Vector2 = Vector2(8, 8)
+	var rear: Vector3 = RivetPlant.contact(cell, false, 0.5, step, "p70")
+	assert_eq(rear.z, -36.5)
+	assert_gt(rear.x, 23.0)
+	var strafe: Vector3 = RivetPlant.contact(cell, false, 0.5, -step, "p70")
+	assert_eq(Vector2(strafe.x, strafe.y), -step * 0.5)
+	var leap: Vector3 = RivetPlant.contact(cell, false, 0.5, step * 9.0, "p70")
+	assert_almost_eq(Vector2(leap.x, leap.y).length(), RivetPlant.TURN_REACH, 0.001)
 
 
 func test_braking_leans_once_and_clears_after_a_gap() -> void:
@@ -66,6 +73,54 @@ func test_repeated_poses_leave_one_draw_observer_and_preserve_the_guard_alpha() 
 	assert_eq(card.frame_coords, Vector2i(2, 2))
 
 
+func test_full_stride_corners_keep_their_winding_through_push_and_brake() -> void:
+	var card: Sprite2D = Sprite2D.new()
+	add_child_autofree(card)
+	card.texture = GradientTexture2D.new()
+	card.hframes = 8
+	card.vframes = 8
+	var sheet: RivetSoleSheet = RivetSoleSheet.new()
+	for run: bool in [true, false]:
+		for art: String in ["p55", "p70"]:
+			var min_area: float = INF
+			for row: int in [1, 2, 5, 6]:
+				for column: int in 8:
+					card.frame_coords = Vector2i(column, row)
+					min_area = minf(min_area, _sweep(card, sheet, art, run))
+			assert_gt(min_area, 0.0, "%s run=%s" % [art, run])
+
+
+## Use actual cell dimensions and the support from both ends of a held cell.
+func _sweep(card: Sprite2D, sheet: RivetSoleSheet, art: String, run: bool) -> float:
+	var size: Vector2 = Vector2(209, 199) if run else Vector2(149, 185)
+	if art == "p70":
+		size = Vector2(194, 197) if run else Vector2(158, 191)
+	var rect: Rect2 = Rect2(-size * 0.5, size)
+	var cell: Vector2i = card.frame_coords
+	var facing: Vector2 = Vector2(-1 if cell.y > 4 else 1, 1 if cell.y % 4 == 1 else 0)
+	var smallest: float = INF
+	for angle: float in [0.0, -0.5, 0.5, PI]:
+		var step: Vector2 = facing.normalized().rotated(angle) * (37.0 if run else 15.0)
+		for edge: float in [0.0, 0.999]:
+			var ink: Vector3 = RivetPlant.contact(cell, run, (cell.x + edge) / 8.0, step, art)
+			var shift: Vector2 = Vector2(ink.x, ink.y)
+			sheet.pose(card, shift, ink.z, run)
+			sheet._layout(rect, shift)
+			smallest = minf(smallest, _min_area(sheet._corners, sheet._quads))
+	sheet.release(card)
+	return smallest
+
+
+func _min_area(corners: PackedVector2Array, indices: PackedInt32Array) -> float:
+	var smallest: float = INF
+	for i: int in range(0, indices.size(), 3):
+		var a: Vector2 = corners[indices[i]]
+		var b: Vector2 = corners[indices[i + 1]]
+		var c: Vector2 = corners[indices[i + 2]]
+		smallest = minf(smallest, (b - a).cross(c - a))
+	return smallest
+
+
 ## Check each boot separately. The fourth run drawing is airborne.
 func _support(art: String, row: int, running: bool, cycles: Vector2) -> void:
 	var x: float = -1.0 if row > 4 else 1.0
@@ -84,3 +139,11 @@ func _support(art: String, row: int, running: bool, cycles: Vector2) -> void:
 				if goal == Vector2.INF:
 					goal = planted
 				assert_almost_eq(planted, goal, Vector2.ONE * 0.001)
+
+
+func _check_walk(cell: Vector2i, step: Vector2, art: String) -> void:
+	var ph: float = cell.x / 8.0
+	var a: Vector3 = RivetPlant.contact(cell, false, ph, step, art)
+	var b: Vector3 = RivetPlant.contact(cell, false, ph + 0.09375, step, art)
+	assert_almost_eq(Vector2(a.x - b.x, a.y - b.y), step * 0.75, Vector2.ONE * 0.001)
+	assert_lte(Vector2(a.x, a.y).length(), RivetPlant.TURN_REACH + 0.001)

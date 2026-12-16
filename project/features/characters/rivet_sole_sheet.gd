@@ -56,20 +56,7 @@ func _draw(card: Sprite2D) -> void:
 		return
 	var box: Rect2 = card.get_rect()
 	var shift: Vector2 = card.global_transform.affine_inverse().basis_xform(_shift)
-	var fore: bool = _run and _cell.x % 4 == 0
-	var rear: bool = _run and _cell.x % 4 == 2
-	var rails: Vector4 = _rails(shift.x, box.size.x, fore, rear)
-	for i: int in BAND.size():
-		for j: int in 4:
-			var left: bool = (j < 2) != (_cell.y > 4)
-			var free_leg: bool = (fore and left) or (rear and not left)
-			var at: Vector2 = Vector2(rails[j], BAND[i])
-			var pull: Vector2 = shift * LOAD[i]
-			if free_leg:
-				pull.x *= 0.0 if fore else 0.22
-				pull.y *= 0.70
-			_corners[i * 4 + j] = box.position + box.size * at + pull
-			_uvs[i * 4 + j] = (Vector2(_cell) + at) / 8.0
+	_layout(box, shift)
 	var item: RID = card.get_canvas_item()
 	RenderingServer.canvas_item_clear(item)
 	RenderingServer.canvas_item_add_triangle_array(
@@ -84,10 +71,42 @@ func _draw(card: Sprite2D) -> void:
 	)
 
 
+## A diagonal walker swings its glove lower than the runner. Put more of
+## the sideways load below that glove, on the inner two rails of the foot.
+func _layout(box: Rect2, shift: Vector2) -> void:
+	var diagonal: bool = not _run and _cell.y % 4 == 1
+	var fore: bool = _run and _cell.x % 4 == 0
+	var rear: bool = _run and _cell.x % 4 == 2
+	var rails: Vector4 = _rails(shift.x, box.size.x, fore, rear)
+	for i: int in BAND.size():
+		for j: int in 4:
+			var left: bool = (j < 2) != (_cell.y > 4)
+			var free_leg: bool = (fore and left) or (rear and not left)
+			var at: Vector2 = Vector2(rails[j], BAND[i])
+			var pull: Vector2 = shift * LOAD[i]
+			if diagonal:
+				if i == 3:
+					at.y = 0.785
+					pull = shift * 0.28
+				elif i == 4:
+					at.y = 0.94
+				if j == 0 or j == 3:
+					pull.x = 0.0
+					pull.y *= 0.62 if i >= 4 else 0.0
+			if free_leg:
+				pull.x *= 0.0 if fore else 0.22
+				pull.y *= 0.70
+			_corners[i * 4 + j] = box.position + box.size * at + pull
+			_uvs[i * 4 + j] = (Vector2(_cell) + at) / 8.0
+
+
 ## Front pad and trailing toe extend 26 and 17 texels from their datum.
 ## Pull the seam close on compression. The narrowest gap still exceeds the
 ## maximum allowed displacement, so the knees cannot fold inside out.
 func _rails(x: float, width: float, fore: bool, rear: bool) -> Vector4:
+	if not _run and _cell.y % 4 == 1:
+		var sole_x: float = clampf(_sole, -25.0, 25.0) * (-1.0 if _cell.y > 4 else 1.0)
+		return Vector4(0.0, 0.5 + (sole_x - 22.0) / width, 0.5 + (sole_x + 22.0) / width, 1.0)
 	if not fore and not rear:
 		return Vector4(0.0, 0.34, 0.66, 1.0)
 	var to_free: float = -1.0 if fore else 1.0

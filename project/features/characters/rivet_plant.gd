@@ -6,18 +6,17 @@ extends RefCounted
 
 const FLAG: String = "--rivet-n41"
 const META: StringName = &"rivet_plant"
-const LIMIT_PX: float = 4.0
 const LEAN: float = 0.075
 const KEEP: float = 0.73
 ## Maximum ankle excursion, in the sheet's texels. Half a pose either side of
 ## a short run step. Stops a strafe or a changed speed stretching the shin.
 const RUN_REACH: float = 28.5
 const WALK_REACH: float = 13.0
+const TURN_REACH: float = 28.0
 ## Signed sole midpoint from the centre of a cell, in texels toward the facing.
-## Order is run 1, 2, 5, 6, then walk 2, 6. tools/film/foot_slide.py:sole_x on
+## Order is run 1, 2, 5, 6, then walk 1, 2, 5, 6. tools/film/foot_slide.py:sole_x on
 ## alpha >= 64, left-facing cells reversed, trailing on run 2 and 6, 0 for flight.
-## Each Vector4 holds a single support. The diagonal
-## walk changes which boot is lowest, so it only uses the short hold correction.
+## Each Vector4 holds a single support.
 const P55: Array[Vector4] = [
 	Vector4(15.5, -6.0, -54.5, 0.0),
 	Vector4(13.0, -12.0, -54.5, 0.0),
@@ -27,8 +26,12 @@ const P55: Array[Vector4] = [
 	Vector4(17.5, -7.5, -54.5, 0.0),
 	Vector4(28.5, -1.5, -53.5, 0.0),
 	Vector4(23.0, -4.5, -47.0, 0.0),
+	Vector4(12.0, 4.5, -4.5, 9.5),
+	Vector4(-33.0, 5.5, -4.0, -14.0),
 	Vector4(18.0, 10.0, -4.5, -16.5),
 	Vector4(17.5, 11.5, -5.0, -11.0),
+	Vector4(23.5, 14.0, -0.5, -5.0),
+	Vector4(26.0, 6.5, 2.0, -7.5),
 	Vector4(25.5, 15.5, -1.5, -18.5),
 	Vector4(29.5, 4.5, -0.5, -7.5),
 ]
@@ -41,13 +44,16 @@ const P70: Array[Vector4] = [
 	Vector4(25.5, -2.5, -41.0, 0.0),
 	Vector4(21.0, -26.5, -72.5, 0.0),
 	Vector4(20.0, -24.0, -75.5, 0.0),
+	Vector4(6.5, 14.0, -2.0, -17.0),
+	Vector4(-36.5, -1.0, -2.0, -3.5),
 	Vector4(19.5, -1.5, -2.5, -12.0),
 	Vector4(21.5, 13.0, -6.5, -9.0),
+	Vector4(-7.5, -7.0, -3.0, -17.0),
+	Vector4(16.0, 12.5, -3.0, 13.5),
 	Vector4(17.5, 15.5, -3.0, -17.0),
 	Vector4(18.5, 15.5, -2.5, -12.5),
 ]
-const RUN_FROM: PackedInt32Array = [-1, 0, 2, -1, -1, 4, 6, -1]
-const WALK_FROM: PackedInt32Array = [-1, -1, 8, -1, -1, -1, 10, -1]
+const PAIR_FROM: PackedInt32Array = [-1, 0, 2, -1, -1, 4, 6, -1]
 
 var _last: float = -1.0
 var _carry: float = 0.0
@@ -70,7 +76,7 @@ static func apply(rig: CutRig, card: Sprite2D) -> void:
 		rig.set_meta(META, plant)
 	var angle: float = plant.lean(rig.t_alive, rig.vel_in.x)
 	var cell: Vector2i = card.frame_coords
-	if RUN_FROM[cell.y] < 0:
+	if PAIR_FROM[cell.y] < 0:
 		return
 	card.global_rotation += angle
 	var running: bool = RivetWalk.is_run(path)
@@ -84,10 +90,10 @@ static func apply(rig: CutRig, card: Sprite2D) -> void:
 static func contact(
 	cell: Vector2i, running: bool, ph: float, advance: Vector2, art: String
 ) -> Vector3:
-	var first: int = RUN_FROM[cell.y] if running else WALK_FROM[cell.y]
+	var first: int = PAIR_FROM[cell.y]
 	if first < 0 or (running and cell.x % 4 == 3):
 		return Vector3.ZERO
-	var pair: int = first + (1 if cell.x >= 4 else 0)
+	var pair: int = first + (0 if running else 8) + (1 if cell.x >= 4 else 0)
 	var ink: Vector4 = P55[pair] if art == "p55" else P70[pair]
 	var side: float = -1.0 if cell.y > 4 else 1.0
 	var sole: float = ink[cell.x % 4]
@@ -99,16 +105,16 @@ static func contact(
 	var match_k: float = smoothstep(0.82, 0.99, advance.normalized().dot(facing))
 	var hold: Vector2 = advance * (0.5 - fposmod(through, 1.0))
 	var amount: Vector2 = hold.lerp(planted, match_k)
-	amount = amount.limit_length(RUN_REACH if running else WALK_REACH)
+	if not running and cell.y % 4 == 1:
+		# On a quarter turn the glove crosses the thigh. Retain the vertical
+		# roll of the ankle and budget a full held stride before the switch.
+		var room: float = maxf(TURN_REACH - 0.5 * advance.length(), 0.0)
+		hold = hold.limit_length(TURN_REACH)
+		amount = hold + (amount - hold).limit_length(room)
+		amount.y = lerpf(hold.y, amount.y, 0.85)
+	else:
+		amount = amount.limit_length(RUN_REACH if running else WALK_REACH)
 	return Vector3(amount.x, amount.y, sole)
-
-
-## A short correction for a grid whose support foot is ambiguous.
-static func offset(phase: float, running: bool, cycle: float, dir: Vector2) -> Vector2:
-	var frame: float = phase * 8.0
-	if running and floori(frame) % 4 == 3:
-		return Vector2.ZERO
-	return (dir * (0.5 - fposmod(frame, 1.0)) * cycle / 8.0).limit_length(LIMIT_PX)
 
 
 ## Velocity memory lets the claw carry on into the turn. Same-time reposes
@@ -136,8 +142,6 @@ func _place(rig: CutRig, card: Sprite2D, cell: Vector2i, running: bool) -> void:
 	var step: Vector2 = dir * (cycle / (8.0 * pixel))
 	var ink: Vector3 = contact(cell, running, ph, step, art)
 	var shift: Vector2 = Vector2(ink.x, ink.y) * pixel
-	if not running and WALK_FROM[cell.y] < 0:
-		shift = offset(ph, running, cycle, dir)
 	if not shift.is_zero_approx():
 		_legs.pose(card, shift, ink.z, running)
 
