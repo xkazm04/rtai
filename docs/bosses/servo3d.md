@@ -39,6 +39,21 @@ Signal Lost was retired after the first cycle. Concept numbers stay stable so th
 
 Last Edition follows the warm paper, printed smoke and orange scan of concept 10. Its camera follows the two fighters and yields to gameplay as the first attack locks. Lettering uses pen paths for the English effects and falls back to translated type for unrecognised glyphs. Night Dispatch is a useful stress test for effects competing with gameplay cues. The concept images establish composition and atmosphere. Each live arena uses a reusable set of articulated rigid meshes, a real camera, collision marks tied to the simulation, and distant scenery with limited parallax. Small details, skyline depth and line quality differ from the still illustrations.
 
+### Last Edition art notes
+
+- Look at the opening, turn, reveal and counter in the [workshop](boss3d.md) together.
+  During the reveal the camera follows the line between Rivet and the boss. The close angle
+  eases out if the player moves too far or the camera nears the wall.
+- Keep the warm stock and near-black hatch consistent on the deck, steel, sky and fighters.
+  Save saturated orange for hostile marks and mint for Rivet. The page pass sits behind
+  the HUD. The two opening panels sample the live meshes, including child parts such as Kiln's eye.
+- [The lettering sheet](../../project/dev/servo3d/edition/sheet.gd) uses pairs of digits for
+  pen coordinates in a six-by-nine box. A slash lifts the pen. One transparent viewport
+  draws all five words at double size during the opening. Hits then move and scale one
+  rectangle. Rebuilding the outlines and round joins during combat caused measurable hitches.
+- After changing the pen paths, inspect **Counter**, **Stagger**, **Phase two**, **Air slam**
+  and **Finish** on both rigs. Run `node tools/dev/boss3d.mjs bench` to check frame pacing.
+
 ## Reproduce the review
 
 Run these from the checkout root. The movie arguments are optional. Omitting them still runs the pilot and captures PNGs.
