@@ -126,3 +126,41 @@ func test_the_two_curbs_mirror_the_caps_roll_and_it_comes_to_rest() -> void:
 	assert_gt(DentBayView.bounce(11), 0.5)
 	assert_eq(DentBayView.bounce(60), 0.0)
 	assert_eq(DentBayView.roll(100, 1.0), DentBayView.roll(DentBayView.STOP, 1.0))
+
+
+func test_wheel_and_driver_follow_the_rendered_cab_between_adjacent_cars() -> void:
+	var driver: DentCabView = DentCabView.new()
+	add_child_autofree(driver)
+	var previous: float = 0.0
+	for art: int in [0, 5, 4, 6]:
+		var next: VehicleBody = other if art in [5, 6] else car
+		next.art = art
+		driver.follow(next, ghost, 50, true)
+		var metres: float = driver._driver.position.x / SimConst.PX_PER_M
+		assert_gt(metres, previous)
+		assert_lt(metres, GauntletCars.FOOT.x * 0.5)
+		assert_eq(driver._target, next)
+		previous = metres
+	driver.follow(null, ghost, 51, false)
+	assert_false(driver._driver.is_visible_in_tree())
+
+
+func test_one_seated_driver_across_pitches_and_no_idle_motion_under_reduced_motion() -> void:
+	var previous: ViewMode = ViewMode.shared()
+	var driver: DentCabView = DentCabView.new()
+	add_child_autofree(driver)
+	for view: String in ["tilt", "combo", "top"]:
+		ViewMode.select(view)
+		for heading: int in 8:
+			car.head = Vector2.from_angle(heading * PI / 4.0)
+			driver.follow(car, ghost, 50, true)
+			var actor: DentCabPilot = driver._driver
+			assert_eq(actor._top._head.is_visible_in_tree(), view == "top")
+			assert_eq(actor._body.is_visible_in_tree(), view != "top")
+			var position_a: Vector2 = actor.global_position
+			var torso: Transform2D = actor._body.global_transform
+			driver.follow(car, ghost, 115, true)
+			assert_eq(actor.global_position, position_a)
+			assert_eq(actor._body.global_transform, torso)
+			assert_eq(actor._twist, 0.0)
+	ViewMode._shared = previous

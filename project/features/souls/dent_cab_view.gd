@@ -10,8 +10,7 @@ const INK: Color = Color(0.09, 0.08, 0.07)
 const GLOW: Color = Color(0.33, 1.0, 0.87)
 const ARRIVE: int = 12
 
-var _driver: DentSpectralTop = DentSpectralTop.new()
-var _hover: GhostHover = GhostHover.new(GhostHoverRow.of(DentStage.GHOST))
+var _driver: DentCabPilot = DentCabPilot.new()
 var _target: VehicleBody = null
 var _since: int = -1
 var _charge: float = 0.0
@@ -19,7 +18,6 @@ var _glint: float = 0.0
 
 
 func _init() -> void:
-	_driver.steer = DentStringSteer.new()
 	add_child(_driver)
 	hide()
 
@@ -62,32 +60,41 @@ func follow(car: VehicleBody, ghost: GhostDeploy, tick: int, calm: bool) -> void
 	position = body_at(car, fling, tick) * PPM
 	rotation = car.head.angle()
 	# The tilted card shows its roof slightly north of the shadow.
-	position += Vector2.UP * (0.32 if not ViewMode.shared().is_flat() else 0.0) * PPM
-	modulate.a = (0.40 + seat * 0.45) if not committed else 1.0
+	position += ViewMode.shared().lift_px(1.0)
+	modulate.a = (0.60 + seat * 0.37) if not committed else 1.0
 	_driver.modulate.a = driver_alpha(tick - ghost.start_tick) if committed else 1.0
 	_driver.visible = _driver.modulate.a > 0.0
-	_driver.position = Vector2(-0.88 * (1.0 - seat) + 0.07 * wave, 0.0) * PPM
-	_driver.scale = Vector2.ONE * (1.36 - 0.15 * seat + 0.12 * _charge)
-	_driver.steer.turn = 0.32 * wave
-	_driver.pose(_hover, DentSpectralDrawn.Pose.STEER, -1, to_global(Vector2.RIGHT * PPM * 2.8), 1)
+	if _driver.visible:
+		_driver.drive(car, seat, wave)
 	queue_redraw()
 
 
 func _draw() -> void:
-	# Dark windshield behind the driver so pale roof paint never washes out the hands.
-	var cab: Rect2 = Rect2(Vector2(-1.06, -0.57) * PPM, Vector2(2.28, 1.14) * PPM)
 	if _driver.visible:
-		draw_rect(cab, Color(0.01, 0.17, 0.16, _driver.modulate.a * 0.57))
-	# Two raking sidelights, plus a short rim of glass around the hands.
+		_window(_driver.position, _driver.modulate.a)
 	for side: float in [-1.0, 1.0]:
 		var a: Vector2 = Vector2(1.91, 0.60 * side) * PPM
-		var b: Vector2 = a + Vector2(0.42 + 0.48 * _charge, side * 0.07) * PPM
-		draw_line(a, b, Color(INK, 0.8), 6.0, true)
-		draw_line(a, b, Color(GLOW, _glint), 3.0, true)
-		var rear: Vector2 = Vector2(-1.25, 0.59 * side) * PPM
-		var front: Vector2 = Vector2(1.22, 0.59 * side) * PPM
-		draw_line(rear, front, Color(GLOW, 0.38 + 0.2 * _charge), 1.5, true)
-	if not _driver.visible:
-		return
-	draw_arc(Vector2(0.96, 0.0) * PPM, 0.43 * PPM, -PI, PI, 20, INK, 4.0, true)
-	draw_arc(Vector2(0.96, 0.0) * PPM, 0.43 * PPM, -PI, PI, 20, GLOW, 1.5, true)
+		var b: Vector2 = a + Vector2(0.25 + 0.67 * _charge, side * 0.07) * PPM
+		draw_line(a, b, Color(INK, 0.8), 5.0, true)
+		draw_line(a, b, Color(GLOW, _glint), 2.5, true)
+
+
+func _window(wheel: Vector2, alpha: float) -> void:
+	var lip: PackedVector2Array = [
+		Vector2(-1.30, -0.32),
+		Vector2(-1.12, -0.58),
+		Vector2(-0.25, -0.58),
+		Vector2(0.19, -0.47),
+		Vector2(0.29, -0.22),
+		Vector2(0.31, 0.14),
+		Vector2(0.20, 0.44),
+		Vector2(-0.28, 0.54),
+		Vector2(-1.12, 0.54),
+		Vector2(-1.30, 0.34),
+		Vector2(-1.30, -0.32),
+	]
+	for i: int in lip.size():
+		lip[i] = wheel + lip[i] * PPM
+	draw_colored_polygon(lip, Color(0.01, 0.10, 0.09, alpha * 0.85))
+	draw_polyline(lip, Color(INK, alpha), 3.0, true)
+	draw_polyline(lip.slice(2, 8), Color(GLOW, alpha * 0.58), 1.5, true)
