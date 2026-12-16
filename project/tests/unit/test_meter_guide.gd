@@ -155,3 +155,22 @@ func test_sideways_motion_far_from_the_stop_does_not_flash_get_closer() -> void:
 		trip.advance(car, car.pos, true)
 		guide.update(trip, true)
 		assert_eq(guide.cue, MeterGuide.Cue.DRIVE)
+
+
+func test_screen_brake_hint_really_brakes_across_headings() -> void:
+	var direction: Dictionary[StringName, Vector2] = {
+		&"move_left": Vector2.LEFT,
+		&"move_right": Vector2.RIGHT,
+		&"move_up": Vector2.UP,
+		&"move_down": Vector2.DOWN
+	}
+	var saved: String = VehicleControls.override
+	VehicleControls.override = "screen"
+	var controls: VehicleControls = VehicleControls.new()
+	for i: int in 72:
+		car.head = Vector2.from_angle(TAU * i / 72.0)
+		var axis: Vector2 = direction[MeterGuide.screen_brake(car.head)] * TickInput.AXIS_MAX
+		controls.read(TickInput.new(0, roundi(axis.x), roundi(axis.y)), car, null, true)
+		assert_eq(controls.throttle, -1.0, str(car.head))
+		assert_eq(controls.steer, 0.0, str(car.head))
+	VehicleControls.override = saved

@@ -17,6 +17,14 @@ var _stalled: int = 0
 var _stuck_at: Vector2
 
 
+## Screen steering brakes against the current heading. At least one cardinal key
+## is more than 110 degrees behind the nose, even for an oblique approach.
+static func screen_brake(heading: Vector2) -> StringName:
+	if absf(heading.x) >= absf(heading.y):
+		return &"move_right" if heading.x < 0 else &"move_left"
+	return &"move_down" if heading.y < 0 else &"move_up"
+
+
 ## Project a brief continued acceleration and then a full brake along the approach.
 ## The driver's real speed and the handling profile decide the warning distance.
 static func stopping_m(car: VehicleBody) -> float:

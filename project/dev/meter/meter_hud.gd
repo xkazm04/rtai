@@ -47,13 +47,15 @@ func _prompt(screen: Vector2) -> void:
 	var pad: bool = InputDevice.shared().pad
 	var words: String = ActionLabels.with_keys(_hint(), pad)
 	var size: int = 22
+	# Leave the wheel next to its ticket, including the opening readout on 16:10.
+	var room: float = screen.x - 884
 	var w: float = (
 		ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	)
-	while size > 17 and w > screen.x - 730:
+	while size > 17 and w > room:
 		size -= 1
 		w = ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var y: float = screen.y - 42 if w <= screen.x - 730 else screen.y - 175
+	var y: float = screen.y - 42 if w <= room else screen.y - 175
 	var at: Vector2 = Vector2((screen.x - w) * 0.5, y)
 	var bar: Rect2 = Rect2(at - Vector2(22, 32), Vector2(w + 44, 49))
 	draw_rect(bar, ink)
@@ -81,17 +83,23 @@ func _hint() -> String:
 func _driving_hint() -> String:
 	var pad: bool = InputDevice.shared().pad
 	var screen: bool = VehicleControls.screen_on()
-	var stick: bool = screen or pad
 	var args: Dictionary = {"one": trip.first_points, "two": trip.second_points}
 	var key: StringName = &"METER__RISK"
 	if not trip.doubled:
-		key = &"METER__STICK" if screen else (&"METER__PAD" if pad else &"METER__START")
+		key = &"METER__PAD" if pad else &"METER__START"
+		if screen:
+			key = &"METER__STICK" if pad else &"METER__WEST"
 	match guide.cue:
 		MeterGuide.Cue.BRAKE:
-			if trip.doubled:
-				key = &"METER__BRAKE_PAD_LAST" if stick else &"METER__BRAKE_LAST"
+			if not pad:
+				args["brake"] = MeterGuide.screen_brake(trip.cab.head) if screen else &"move_down"
+				key = &"METER__BRAKE_LAST" if trip.doubled else &"METER__BRAKE"
+			elif screen:
+				var action: StringName = MeterGuide.screen_brake(trip.cab.head)
+				args["brake"] = ActionLabels.action_name(action)
+				key = &"METER__PAD_BACK_LAST" if trip.doubled else &"METER__PAD_BACK"
 			else:
-				key = &"METER__BRAKE_PAD" if stick else &"METER__BRAKE"
+				key = &"METER__BRAKE_PAD_LAST" if trip.doubled else &"METER__BRAKE_PAD"
 		MeterGuide.Cue.WIDE:
 			args["gate"] = int(trip.gate_m)
 			key = &"METER__WIDE"

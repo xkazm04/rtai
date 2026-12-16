@@ -1052,16 +1052,16 @@ msgid "METER__STICK"
 msgstr "[move] West   /   Stop for {one}   /   Pass for {two}"
 
 msgid "METER__BRAKE"
-msgstr "[move_down] Brake for {one}    /    Drive on for {two}"
+msgstr "[{brake}] Brake for {one}    /    Drive on for {two}"
 
 msgid "METER__BRAKE_PAD"
-msgstr "Brake for {one}    /    Drive on for {two}"
+msgstr "[move] Down for {one}   /   Pass for {two}"
 
 msgid "METER__BRAKE_LAST"
-msgstr "[move_down] Brake now   /   Last stop pays {two}"
+msgstr "[{brake}] Brake now   /   Last stop pays {two}"
 
 msgid "METER__BRAKE_PAD_LAST"
-msgstr "Brake now   /   Last stop pays {two}"
+msgstr "[move] Down to brake   /   Last stop pays {two}"
 
 msgid "METER__JAM"
 msgstr "Stuck? Back up and steer around traffic"
@@ -1118,7 +1118,7 @@ msgid "METER__WIDE"
 msgstr "Get closer! Drive within {gate} m of the phone"
 
 msgid "METER__PAD"
-msgstr "[move] Up to drive   /   Stop for {one}   /   Pass for {two}"
+msgstr "[move] Up to drive   /   Down to brake"
 
 msgid "METER__RETURN_FAR"
 msgstr "Return to your taxi   /   Follow the diamond"
@@ -1149,3 +1149,12 @@ msgstr "GET BACK IN"
 
 msgid "METER__LIMIT"
 msgstr "Drive within {gate} m"
+
+msgid "METER__WEST"
+msgstr "[move_left] West   /   Stop for {one}   /   Pass for {two}"
+
+msgid "METER__PAD_BACK"
+msgstr "[move] {brake} for {one} / Pass for {two}"
+
+msgid "METER__PAD_BACK_LAST"
+msgstr "[move] {brake} to brake for {two}"
