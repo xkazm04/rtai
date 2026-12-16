@@ -1,11 +1,7 @@
 class_name TestModeLaunch
 extends RefCounted
-## n36 test menu (dev only): the handoff from the test-mode menu to the mode it opens.
-## `change_scene_to_file` cannot pass flags, so the menu stores the chosen scene and its flags
-## here; survival, the gauntlet and the range read them through `args_for` in addition to the
-## command line (a command-line flag wins). A mode opened from the menu returns to it on Esc
-## (the `pause` action) and when its run ends; opened any other way it quits as before. UX-02:
-## with the ux_pause_menu setting on, Esc / Start pause instead (TestModePause).
+## Pass the seed across scene changes. CLI flags win. Menu launches return here on exit.
+## With ux_pause_menu, Esc or Start opens the pause menu first.
 
 const MENU: String = "res://dev/test_menu/test_menu.tscn"
 const SURVIVAL: String = "res://dev/survival/survival.tscn"
@@ -13,6 +9,7 @@ const WAVES: String = "res://dev/gauntlet/gauntlet.tscn"
 const RANGE: String = "res://dev/range/range.tscn"
 const ARENA: String = "res://dev/arena/arena.tscn"
 const CITY: String = "res://dev/sim/city_drive.tscn"
+const METER: String = "res://dev/meter/meter.tscn"
 const WORKSHOP: String = "res://dev/gauntlet/workshop_panel.tscn"  # 02 CL-13
 const PAUSE_SCRIPT: String = "res://dev/test_menu/test_mode_pause.gd"
 ## The live-play flags every menu choice passes (the combo view and wheel controls).

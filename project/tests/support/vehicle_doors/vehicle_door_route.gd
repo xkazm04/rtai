@@ -18,8 +18,10 @@ static func park(svc: VehicleService, car: VehicleBody, lane: Vector2) -> void:
 func sample(tick: int) -> TickInput:
 	if tick == ENTER or tick == EXIT:
 		return TickInput.new(1 << VehicleService.BIT_USE)
-	if tick >= DRIVE and tick < DRIVE + 125:
+	# Start braking earlier with the faster sedan so the exit is still a walk.
+	var brake: int = DRIVE + (95 if CarsN39.on() else 125)
+	if tick >= DRIVE and tick < brake:
 		return TickInput.new(0, 0, -56)
-	if tick >= DRIVE + 125 and tick < EXIT:
+	if tick >= brake and tick < EXIT:
 		return TickInput.new(1 << VehicleService.BIT_HANDBRAKE)
 	return TickInput.new()

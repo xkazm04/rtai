@@ -1,10 +1,5 @@
 extends Control
-## n36 test menu (dev only): pick a test mode. Survival (the open yard), Waves (the gauntlet
-## street) and the Shooting range (every enemy kind as a standing dummy), plus the seed, the
-## settings card (Quest1SettingsPanel over PlayerSettings.shared()) and Quit. Mouse or keyboard
-## (arrows / Tab, Enter; 1-5 open a mode; Esc / pad B closes the settings card, else quits, asking
-## first with ux_pause_menu on). The choice
-## goes through TestModeLaunch; the mode comes back here on Esc or when its run ends.
+## Pick a mode with 1–6, a mouse or the pad. TestModeLaunch carries the seed and return path.
 
 const KNOWN_FLAGS: PackedStringArray = []
 const BACKDROP: Texture2D = preload("res://features/menus/art/d5/loading_rivet.png")
@@ -14,6 +9,7 @@ const MODES: Array[Array] = [
 	[TestModeLaunch.RANGE, &"MENU__MODE_RANGE", &"MENU__MODE_RANGE_HINT"],
 	[TestModeLaunch.ARENA, &"MENU__MODE_ARENA", &"MENU__MODE_ARENA_HINT"],  # UX-16 (C2 a)
 	[TestModeLaunch.CITY, &"MENU__MODE_CITY", &"MENU__MODE_CITY_HINT"],  # area 07's city drive
+	[TestModeLaunch.METER, &"MENU__MODE_METER", &"MENU__MODE_METER_HINT"],
 ]
 const SEED_MAX: int = 9999
 
@@ -28,8 +24,6 @@ var _stack: MenuStack = MenuStack.new()
 
 func _ready() -> void:
 	TestModeLaunch.clear()
-	# The game's actions (the settings card names their keys; Esc is `pause` in a mode) with the
-	# player's rebinds and volume applied.
 	PlayerActions.shipped(true).install()
 	PlayerSettings.shared().apply()
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
@@ -51,19 +45,21 @@ func _build_column() -> void:
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 56)
+		margin.add_theme_constant_override("margin_" + side, 24)
 	add_child(margin)
 	var plate: PanelContainer = PanelContainer.new()
 	plate.add_theme_stylebox_override(&"panel", TestMenuStyle.plate())
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	plate.custom_minimum_size = Vector2(430, 0)
 	margin.add_child(plate)
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override(&"separation", 12)
 	plate.add_child(_column)
 	_column.add_child(TestMenuStyle.label(tr(&"MENU__TITLE"), 15, Ink.CREAM.darkened(0.25)))
 	_column.add_child(TestMenuStyle.label(tr(&"MENU__TEST_MODE"), 40, Ink.CREAM))
+	var choices: GridContainer = GridContainer.new()
+	choices.columns = 2
+	_column.add_child(choices)
 	for i: int in MODES.size():
 		var row: Array = MODES[i]
 		var title: StringName = row[1]
@@ -71,8 +67,12 @@ func _build_column() -> void:
 		var b: Button = TestMenuStyle.mode_button("%d  %s" % [i + 1, tr(title)], tr(hint))
 		@warning_ignore("return_value_discarded")
 		b.pressed.connect(open_mode.bind(i))
-		_column.add_child(b)
+		choices.add_child(b)
 		mode_buttons.append(b)
+	_add_controls()
+
+
+func _add_controls() -> void:
 	_column.add_child(_seed_row())
 	_column.add_child(_workshop_button())  # 02 CL-13
 	var settings: Button = TestMenuStyle.small_button(tr(&"MENU__SETTINGS"))

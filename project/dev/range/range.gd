@@ -30,7 +30,6 @@ var hud: RangeHud
 ## UX-11: the machine read-out, written to `--range-log=<abs.json>` (and from the pause row).
 var read_log: RangeLog = RangeLog.new()
 var log_path: String = ""
-## UX-11: the pause menu's range rows (TestModePause reads them).
 var pause_rows: Array = []
 
 
@@ -173,11 +172,12 @@ func _wire_log(args: ArenaArgs) -> void:
 	for post: RangePost in dummies.posts:
 		read_log.add_post(post, post.fighter.max_hp)
 	dummies.read_log = read_log
-	pause_rows = [
-		[Loc.t(&"RANGE__SAVE_LOG"), _save_log],
-		[Loc.t(&"RANGE__TURN_AIMED"), _turn_aimed],
-		[Loc.t(&"RANGE__TURN_ALL"), dummies.toggle_all],
-	]
+	# The pause host already holds this array. Populate it in place.
+	@warning_ignore_start("return_value_discarded")
+	pause_rows.append([Loc.t(&"RANGE__SAVE_LOG"), _save_log])
+	pause_rows.append([Loc.t(&"RANGE__TURN_AIMED"), _turn_aimed])
+	pause_rows.append([Loc.t(&"RANGE__TURN_ALL"), dummies.toggle_all])
+	@warning_ignore_restore("return_value_discarded")
 
 
 func _turn_aimed() -> void:

@@ -8,6 +8,19 @@ var _trip: CabMeter
 var _restarting: bool = false
 
 
+func _ready() -> void:
+	if TestModeLaunch.handed(scene_file_path):
+		@warning_ignore("return_value_discarded")
+		TestModeLaunch.attach(self)
+	super._ready()
+
+
+func _seed_from_args() -> int:
+	if TestModeLaunch.handed(scene_file_path):
+		return int(TestModeLaunch.args_for(scene_file_path).number("--seed", DEFAULT_SEED))
+	return super._seed_from_args()
+
+
 ## A whole ride is one local event domain. Its parked cab, city and listeners
 ## go away together on retry. Ordinary roam keeps the caller's bus.
 func start(events: EventBus, data: DataStore, master_seed: int) -> void:

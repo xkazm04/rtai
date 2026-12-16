@@ -4,7 +4,7 @@ extends RefCounted
 ## The cast direction, length per metre and shadow ink come from the painted arena.
 
 const INK: Color = KingCarStack.SHADOW
-const P: float = Ink.PX_PER_M
+const P: float = BossView.INK_PX_PER_M
 
 
 static func paint(

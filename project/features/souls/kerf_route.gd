@@ -17,6 +17,9 @@ func point(foe: Fighter) -> Vector2:
 
 
 func trace(ghost: GhostDeploy, from: Vector2, first: Fighter, turn: bool) -> void:
+	# A bot may ask for a preview before the first pilot tick attaches its stage.
+	if ghost.dump.stage_now == null:
+		return
 	var chain: KerfChain = ghost.dump.kerf.chain
 	if not chain.enabled or first == null or point(first) == from or chain.tuning.chain_cuts <= 0:
 		return

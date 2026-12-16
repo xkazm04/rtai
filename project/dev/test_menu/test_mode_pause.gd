@@ -14,7 +14,7 @@ static func make(mode: Node, extra: Array = []) -> PauseHost:
 	var own: Variant = mode.get(&"pause_rows")  # UX-11: the range's rows
 	host.extra_rows = extra if own == null else own
 	host.on_restart = TestModeLaunch.restart.bind(mode)
-	host.on_leave = TestModeLaunch.leave.bind(mode, 0)
+	host.on_leave = func() -> void: TestModeLaunch.back_to_menu(mode.get_tree())
 	host.on_quit = Game.quit.bind(0)
 	host.make_options = settings_page
 	return host

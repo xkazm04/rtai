@@ -1,9 +1,6 @@
 class_name KingBodyView
 extends BossView
-## King from above: phase 1 the gilded throne-car (a black stretch body, the hood cannon forward,
-## the throne mid-car, King under a vermilion cape); phases 2-3 on foot. King and the gang are
-## cutout rigs (KingRigs, a child); `--boss-shapes` keeps the first drawn shapes. Car, cape, coins.
-
+## King rides the throne-car in phase one and fights on foot in phases two and three.
 const GOLD: Color = Color("#D9A933")
 const GOLD_DARK: Color = Color("#8A6418")
 const CAR_BLACK: Color = Color("#231F22")
@@ -27,6 +24,10 @@ var _rigs: KingRigs = null
 var _cannon_rot: float = 0.0
 ## View lab: the car-local screen lift per metre of height (ZERO straight down: the flat cannon).
 var _car_up: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	ThroneStage.attach(self)
 
 
 func _process(_delta: float) -> void:
@@ -90,10 +91,7 @@ func windup_px() -> Vector2:
 	return Ink.px(-fight.aim * WINDUP_BACK_M * k) + shake
 
 
-## The coin fan's hail in its active window: gold coins spraying down the locked cone in staggered
-## launches, scattered by the R2 low-discrepancy sequence (render only, no RNG). it10: the it2-it9
-## scatter took the reach from i * 0.382, which is 1 - the angle's i * 0.618, so every coin sat on
-## one diagonal arc (a thin dotted line at 48 px/m); the sheet shows a dense spray.
+## Separate R2 increments keep the coin fan from collapsing into one diagonal.
 func _coins() -> void:
 	var a: BossAttack = fight.attack
 	var half: float = KingPoses.coin_half(a) if fight.state == BossFight.State.ACTIVE else -1.0

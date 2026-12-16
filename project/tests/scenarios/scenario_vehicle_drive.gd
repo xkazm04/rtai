@@ -1,16 +1,13 @@
 extends Scenario
-## Vehicles feel test on the real World (CitySystem + VehicleService + CityVehicleWorld): Rivet
-## enters a parked sedan on a straight street and drives a fixed route (full throttle, a grip
-## turn, a handbrake slide, brake, reverse, exit) while a pedestrian stands in the lane ahead.
-## Asserts speed, a handbrake slip well above the grip-turn slip, the run-over, the exit, a
-## hijack of a traffic car (driver thrown out), and that the run records and replays identically.
-## Writes the per-tick trace (speed, slip angle, state) as evidence (vehicle-drive.json).
+## Drive a sedan through a grip turn and a handbrake slide on the real city port.
+## Check speed, slip, pedestrian contact, exit, hijack and identical playback.
+## Write a per-tick trace to vehicle-drive.json.
 
 const MASTER_SEED: int = 31
 const TICKS: int = 12 * SimClock.TICK_RATE
 const PED_AHEAD_M: float = 26.0
 const STRAIGHT_TILES: int = 10
-## Route phases (ticks): full throttle to GRIP_AT, an S-bend at half lock (grip), throttle to
+## Route phases (ticks): full throttle to GRIP_AT, an S-bend at partial lock (grip), throttle to
 ## HB_AT, a handbrake slide at full lock, brake and reverse to 560, coast, exit at EXIT_AT.
 const GRIP_AT: int = 170
 const HB_AT: int = 330
@@ -43,6 +40,9 @@ class RouteInput:
 			var buttons: int = row[1]
 			var mx: int = row[2]
 			var my: int = row[3]
+			# The faster car reaches the kerb on the original half-lock S-bend.
+			if CarsN39.on() and absi(mx) == 64:
+				mx = signi(mx) * 32
 			if tick < until:
 				return TickInput.new(buttons, mx, my)
 		return TickInput.new()

@@ -3,7 +3,7 @@ extends RefCounted
 ## A lacquered deck with a raised cabin, rolled bumpers and open wheel arches.
 ## The walls and roof use the same approved cuts at every angle.
 
-const FINISH: String = "res://dev/throne_study/throne_ink.gdshader"
+const FINISH: String = "res://features/bosses/king/throne_ink.gdshader"
 const GOLD: Color = KingCarTrim.GOLD
 const DARK: Color = KingCarTrim.GOLD_DARK
 const HI: Color = KingCarTrim.GOLD_HI
@@ -36,8 +36,8 @@ static func chassis() -> ArrayMesh:
 	var m: ThronePanels = boards()
 	var pan: PackedVector3Array = ThronePanels.ring(Vector3.UP * 0.19, L - 0.08, W - 0.08, 0.20)
 	var seam: PackedVector3Array = ThronePanels.ring(Vector3.UP * SILL_M, L, W, 0.21)
-	m.band(pan, seam, Ink.INK)
-	m.lid(seam, Ink.INK)
+	m.band(pan, seam, BossView.INK_INK)
+	m.lid(seam, BossView.INK_INK)
 	for sign_z: float in [-1.0, 1.0]:
 		for foot: float in KingCarStack.WHEELS_K:
 			_guard(m, foot * L * 2.0, sign_z)
@@ -52,7 +52,7 @@ static func boards() -> ThronePanels:
 	var m: ThronePanels = ThronePanels.new()
 	for side: float in [-1.0, 1.0]:
 		var seat: Vector3 = Vector3(0.15, 0.18, side * 1.55)
-		m.bar(Vector3(0.15, 0.18, side * 1.05), Vector3(1.20, 0.05, 0.32), Ink.INK)
+		m.bar(Vector3(0.15, 0.18, side * 1.05), Vector3(1.20, 0.05, 0.32), BossView.INK_INK)
 		_tread(m, seat, 1.35, 0.38, 0.12)
 		for x: float in [-0.90, -0.75, -0.60, -0.45]:
 			m.bar(seat + Vector3(x, 0.013, 0.0), Vector3(0.032, 0.012, 0.22), DARK)
@@ -75,7 +75,7 @@ static func _tread(m: ThronePanels, seat: Vector3, x: float, z: float, bevel: fl
 	var centre: PackedVector3Array = ThronePanels.ring(
 		seat + Vector3.UP * 0.015, x - 0.065, z - 0.065, bevel
 	)
-	m.band(base, edge, Ink.INK)
+	m.band(base, edge, BossView.INK_INK)
 	m.band(edge, trim, GOLD)
 	m.band(trim, centre, DARK)
 	m.lid(centre, KingCarStack.SIDE)
@@ -99,7 +99,7 @@ static func _panels(m: ThronePanels) -> void:
 		m.bar(sill_bar, Vector3(2.84, 0.018, 0.025), DARK)
 		for end_x: float in [-2.95, 2.92]:
 			var pin: Vector3 = Vector3(end_x, 1.24, 1.06 * sign_z)
-			m.bar(pin, Vector3(0.10, 0.035, 0.08), Ink.INK)
+			m.bar(pin, Vector3(0.10, 0.035, 0.08), BossView.INK_INK)
 			m.bar(pin + Vector3.UP * 0.028, Vector3(0.065, 0.03, 0.055), GOLD)
 	_cowl(m)
 	# Sloping windscreen and cabin sides. The painted ring on the bonnet stays at mount height.
@@ -117,7 +117,7 @@ static func _panels(m: ThronePanels) -> void:
 static func _cowl(m: ThronePanels) -> void:
 	m.bar(Vector3(3.095, 1.235, 0), Vector3(0.14, 0.02, 1.04), DARK)
 	m.bar(Vector3(3.15, 1.255, 0), Vector3(0.045, 0.012, 1.02), GOLD)
-	m.bar(Vector3(2.98, 1.245, 0), Vector3(0.13, 0.025, 0.55), Ink.INK)
+	m.bar(Vector3(2.98, 1.245, 0), Vector3(0.13, 0.025, 0.55), BossView.INK_INK)
 	for i: int in range(-4, 5):
 		var pos: Vector3 = Vector3(2.99, 1.27, 0.113 * float(i))
 		m.bar(pos, Vector3(0.115, 0.035, 0.028), GOLD if i % 2 == 0 else DARK)
@@ -129,13 +129,13 @@ static func _cowl(m: ThronePanels) -> void:
 
 static func _bumper(m: ThronePanels, s: float) -> void:
 	var mid: Vector3 = Vector3((L + 0.04) * s, 0.26, 0.0)
-	m.bar(mid, Vector3(0.16, 0.15, 1.19), Ink.INK)
+	m.bar(mid, Vector3(0.16, 0.15, 1.19), BossView.INK_INK)
 	m.bar(mid + Vector3(0.03 * s, 0.03, 0), Vector3(0.14, 0.09, 1.15), GOLD)
 	m.bar(mid + Vector3(0.04 * s, 0.16, 0), Vector3(0.10, 0.025, 1.10), DARK)
 	m.bar(mid + Vector3(0.08 * s, 0.19, 0), Vector3(0.035, 0.015, 1.06), HI)
 	for side: float in [-1.0, 1.0]:
 		var lug: Vector3 = mid + Vector3(0.12 * s, 0.08, 0.62 * side)
-		m.bar(lug, Vector3(0.13, 0.2, 0.10), Ink.INK)
+		m.bar(lug, Vector3(0.13, 0.2, 0.10), BossView.INK_INK)
 		m.bar(lug + Vector3.UP * 0.20, Vector3(0.10, 0.02, 0.06), GOLD)
 
 
@@ -148,7 +148,7 @@ static func _headlamps(m: ThronePanels) -> void:
 			var b: Vector3 = Vector3.UP.rotated(Vector3.RIGHT, TAU * float(i + 1) / 16.0)
 			var gold: Vector3 = start + Vector3.RIGHT * 0.13
 			var glass: Vector3 = gold + Vector3.RIGHT * 0.045
-			m.enamel = Ink.INK
+			m.enamel = BossView.INK_INK
 			m.quad(start + a * 0.23, start + b * 0.23, gold + b * 0.22, gold + a * 0.22)
 			m.enamel = GOLD
 			m.quad(gold + a * 0.22, gold + b * 0.22, glass + b * 0.15, glass + a * 0.15)
@@ -163,7 +163,7 @@ static func _guard(m: ThronePanels, x: float, s: float) -> void:
 		var b: Vector3 = Vector3.RIGHT.rotated(Vector3.BACK, PI * float(i + 1) / 12.0)
 		var p: Vector3 = Vector3(x, KingCarStack.TYRE_M.x, 1.53 * s)
 		var q: Vector3 = Vector3(x, KingCarStack.TYRE_M.x, 1.08 * s)
-		m.enamel = Ink.INK
+		m.enamel = BossView.INK_INK
 		m.triangle(q, q + a * 0.7, q + b * 0.7)
 		m.quad(p + a * 0.51, p + b * 0.51, p + b * 0.64, p + a * 0.64)
 		m.enamel = KingCarStack.SIDE

@@ -61,7 +61,7 @@ func test_flags_round_trip_sorted_with_bare_switches_and_last_value() -> void:
 		"--claw-graze", "--foe-fire=calm", "--foe-shooters=0.5:2", "--plasma-wide"
 	]
 	var flags: Array = tape.to_dict().get("flags", [])
-	assert_eq(flags, expected)
+	assert_eq(flags, TestStateGuard.comparison_flags(expected))
 	LaunchArgs.parse(["--bot=novice"])
 	assert_eq(tape.save(_path), OK)
 	var loaded: ReplayLog = ReplayLog.load_file(_path)
@@ -120,6 +120,8 @@ func test_absent_flags_keep_launch_options_and_existing_statics() -> void:
 	var tape: ReplayLog = _record(
 		["--seed=123", "--look=ink", "--wound-hold=off", "--claw-graze=off"]
 	)
+	# A historical header held controls alone. New recordings always name the profile.
+	tape.set_meta(&"record_options", {"controls": {"mode": "wheel"}})
 	assert_false(tape.to_dict().has("flags"))
 	assert_eq(tape.save(_path), OK)
 	LaunchArgs.parse(["--melee-sweep=off", "--foe-fire=hot"])
@@ -176,8 +178,8 @@ func test_a_tape_from_after_the_flip_replays_as_recorded() -> void:
 	assert_false(_graze_after({"flags": ["--claw-graze=off"]}))
 
 
-func test_a_fresh_launch_records_the_graze_and_off_records_nothing() -> void:
+func test_the_graze_is_recorded_only_when_on() -> void:
 	LaunchArgs.parse([])
-	assert_eq(ReplayLog.launch_flags(), ["--claw-graze"])
+	assert_eq(ReplayLog.launch_flags(), TestStateGuard.comparison_flags(["--claw-graze"]))
 	LaunchArgs.parse(["--claw-graze=off"])
-	assert_eq(ReplayLog.launch_flags(), [])
+	assert_eq(ReplayLog.launch_flags(), TestStateGuard.comparison_flags())

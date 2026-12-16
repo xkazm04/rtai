@@ -179,6 +179,16 @@
       ],
       "ends": "The headless gauntlet steps the whole run inside _ready (no frames): the bot plays one wave to its end."
     },
+    "meter": {
+      "arms": [
+        "off",
+        "on"
+      ],
+      "bot": [
+        "--seed=2",
+        "--meter-take=bank"
+      ]
+    },
     "prologue": {
       "arms": [
         "off",

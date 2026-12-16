@@ -1,5 +1,5 @@
 extends ArenaGame
-## The existing King arena with a single different paint call. Enter with --boss=king.
+## Check the King arena's active car renderer. Enter with --boss=king.
 
 const NEEDS_WINDOW: bool = true
 
@@ -13,9 +13,7 @@ func _ready() -> void:
 	for actor: Node in actors.get_children():
 		var king: KingBodyView = actor as KingBodyView
 		if king != null:
-			var stage: ThroneStage = ThroneStage.new()
-			king.add_child(stage)
-			king.car_shell = stage.paint
-			Log.info("throne", "orthographic car on King")
+			var mesh: bool = king.car_shell.is_valid()
+			Log.info("throne", "orthographic car on King" if mesh else "painted car on King")
 			return
 	Log.warn("throne", "no King here, launch with --boss=king")

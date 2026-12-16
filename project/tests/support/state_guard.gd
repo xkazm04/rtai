@@ -15,6 +15,16 @@ var paused: bool = false
 var _events: Dictionary[StringName, Array] = {}
 
 
+## Expected simulation header for the explicit comparison profile in gut_pre_run.
+static func comparison_flags(extra: Array[String] = []) -> Array[String]:
+	var flags: Array[String] = [
+		"--meter-n41=off", "--n41=off", "--relay-n41=off", "--squad-n41=off"
+	]
+	flags.append_array(extra)
+	flags.sort()
+	return flags
+
+
 static func snapshot(tree: SceneTree = null) -> TestStateGuard:
 	var g: TestStateGuard = TestStateGuard.new()
 	for action: StringName in InputMap.get_actions():

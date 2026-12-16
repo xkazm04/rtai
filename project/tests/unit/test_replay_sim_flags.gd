@@ -72,3 +72,11 @@ func test_a_taped_parent_squad_veto_survives_the_n41_umbrella() -> void:
 	assert_not_null(ControlsReplay.load_for_playback(_path))
 	assert_true(SquadCarBreak.enabled())
 	assert_false(SquadN40.enabled())
+
+
+func test_pre_promotion_header_keeps_the_old_profile_and_explicit_lane() -> void:
+	LaunchArgs.parse(["--n41=on"])
+	assert_true(ReplayFlags.restore({"flags": ["--squad-n41=on"]}, []))
+	assert_false(LaunchArgs.on("--n41"))
+	assert_false(LaunchArgs.on("--relay-n41"))
+	assert_true(LaunchArgs.on("--squad-n41"))

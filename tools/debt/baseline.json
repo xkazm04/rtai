@@ -2,7 +2,7 @@
   "metrics": {
     "dev_loc": {
       "files": {
-        "project/dev/arena": 791,
+        "project/dev/arena": 825,
         "project/dev/armedrun_n35": 184,
         "project/dev/audio": 367,
         "project/dev/bake_city.gd": 32,
@@ -37,7 +37,7 @@
         "project/dev/human_react": 412,
         "project/dev/melee_n31": 1878,
         "project/dev/melee_n32": 303,
-        "project/dev/meter": 397,
+        "project/dev/meter": 886,
         "project/dev/moves": 1046,
         "project/dev/n37_king": 171,
         "project/dev/n37_torque": 170,
@@ -74,15 +74,15 @@
         "project/dev/servo": 434,
         "project/dev/showcase": 7273,
         "project/dev/sim": 2884,
-        "project/dev/soul_relay": 157,
+        "project/dev/soul_relay": 370,
         "project/dev/survival": 332,
-        "project/dev/test_menu": 826,
+        "project/dev/test_menu": 824,
         "project/dev/test_player": 238,
-        "project/dev/throne_study": 323,
+        "project/dev/throne_study": 19,
         "project/dev/view": 725,
         "project/dev/weapon_art": 506
       },
-      "total": 66754
+      "total": 67184
     },
     "direct_cmdline_reads": {
       "files": {
@@ -316,7 +316,7 @@
         "project/features/bosses/boss_hook.gd": 299,
         "project/features/bosses/brain/boss_brain.gd": 204,
         "project/features/bosses/defence/boss_defence.gd": 213,
-        "project/features/bosses/king/king_body_view.gd": 233,
+        "project/features/bosses/king/king_body_view.gd": 231,
         "project/features/bosses/servo/servo_draw.gd": 220,
         "project/features/bosses/servo/servo_moves.gd": 238,
         "project/features/bosses/servo/servo_rig.gd": 253,

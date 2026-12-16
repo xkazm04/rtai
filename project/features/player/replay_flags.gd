@@ -29,7 +29,11 @@ static func restore(header: Dictionary, controls: PackedStringArray) -> bool:
 	var graze: PackedStringArray = PackedStringArray(
 		[] if flags.has("--claw-graze") else ["--claw-graze=off"]
 	)
-	LaunchArgs.parse(_cli(not has_flags) + controls + flags + graze)
+	# Header-bearing tapes predating promotion omitted the disabled night.
+	var previous: PackedStringArray = []
+	if has_flags and not flags.has("--n41") and not flags.has("--n41=on"):
+		previous = PackedStringArray(["--n41=off"])
+	LaunchArgs.parse(_cli(not has_flags) + controls + previous + flags + graze)
 	if has_flags:
 		_apply_statics(flags)
 	return true

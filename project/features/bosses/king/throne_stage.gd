@@ -7,7 +7,7 @@ const SPAN_M: float = 10.0
 const RES: int = 640
 const RADIUS: float = KingCarStack.TYRE_M.x
 ## The parent cast canvas measures ground at 48 px/m. ViewMode lifts heights at 32 px/m.
-const ELEVATION: Vector3 = Vector3(1, SimConst.PX_PER_M / Ink.PX_PER_M, 1)
+const ELEVATION: Vector3 = Vector3(1, SimConst.PX_PER_M / BossView.INK_PX_PER_M, 1)
 
 var _camera: Camera3D = Camera3D.new()
 var _body: MeshInstance3D
@@ -19,6 +19,15 @@ var _step_reach: Vector2 = Vector2.ZERO
 var _parked: bool = false
 var _paintwork: ShaderMaterial
 var _footprint: float = 0.0
+
+
+static func attach(king: KingBodyView) -> void:
+	if DisplayServer.get_name() == "headless" or not LaunchArgs.on("--throne-n41"):
+		return
+	if ViewMode.shared().has_lift() and not king.car_shell.is_valid():
+		var stage: ThroneStage = ThroneStage.new()
+		king.add_child(stage)
+		king.car_shell = stage.paint
 
 
 func _ready() -> void:
@@ -55,13 +64,13 @@ func _mount(geometry: ArrayMesh) -> MeshInstance3D:
 ## The same height-proportional shift as the painted stack. Keep the hub axle out of it.
 static func suspension(heading: float, shift_px: Vector2) -> Basis:
 	var frame: Basis = Basis(Vector3.UP, -heading)
-	var travel: Vector2 = shift_px / (Ink.PX_PER_M * KingCarStack.ROOF_M)
+	var travel: Vector2 = shift_px / (BossView.INK_PX_PER_M * KingCarStack.ROOF_M)
 	frame.y = Vector3(travel.x, 1.0, travel.y)
 	return frame.scaled(ELEVATION)
 
 
 static func film_size(view: ViewMode) -> Vector2:
-	return view.ground_of(Vector2.ONE * SPAN_M * Ink.PX_PER_M)
+	return view.ground_of(Vector2.ONE * SPAN_M * BossView.INK_PX_PER_M)
 
 
 static func camera_pose(view: ViewMode) -> Transform3D:
@@ -82,7 +91,7 @@ func paint(ci: KingBodyView, at: Vector2, heading: float) -> void:
 	var view: ViewMode = ViewMode.shared()
 	var riding: bool = KingBeats.riding(ci.fight)
 	var camera: Transform3D = camera_pose(view)
-	var ppm: float = ci.get_global_transform_with_canvas().x.length() * Ink.PX_PER_M
+	var ppm: float = ci.get_global_transform_with_canvas().x.length() * BossView.INK_PX_PER_M
 	set_print_scale(ppm)
 	var shift: Vector2 = KingCarWalls.sway if riding else Vector2.ZERO
 	var shell: Transform3D = carriage(heading, shift)
@@ -115,7 +124,7 @@ func draw_ink(ci: CanvasItem, at: Vector2, view: ViewMode) -> void:
 	for i: int in 8:
 		var dir: Vector2 = Vector2.from_angle(float(i) * PI / 4.0)
 		var offset: Vector2 = view.ground_of(dir * KingCarWalls.INK_PX)
-		ci.draw_texture_rect(tex, Rect2(origin + offset, span), false, Ink.INK)
+		ci.draw_texture_rect(tex, Rect2(origin + offset, span), false, BossView.INK_INK)
 	ci.draw_texture_rect(tex, Rect2(origin, span), false)
 
 
@@ -139,7 +148,9 @@ static func axle(i: int, heading: float, roll: float, steer: float = 0.0) -> Tra
 static func reach(at: Vector2, heading: float, marks: Array[Vector3]) -> Vector2:
 	var pair: Vector2 = Vector2.ZERO
 	for mark: Vector3 in marks:
-		var local: Vector2 = (Vector2(mark.x, mark.y) - at).rotated(-heading) / Ink.PX_PER_M
+		var local: Vector2 = (
+			(Vector2(mark.x, mark.y) - at).rotated(-heading) / BossView.INK_PX_PER_M
+		)
 		if local.x < 0.0:
 			continue
 		var extra: float = absf(local.y) - absf(KingRigs.RIDERS[2].y)

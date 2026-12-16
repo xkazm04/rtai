@@ -4,7 +4,7 @@ extends RefCounted
 enum Page { ENAMEL, ROOF, SIDE, FRONT, REAR }
 
 var page: Page = Page.ENAMEL
-var enamel: Color = Ink.INK
+var enamel: Color = BossView.INK_INK
 var glass: bool = false
 var _surface: SurfaceTool = SurfaceTool.new()
 

@@ -887,6 +887,12 @@ msgstr "Arena"
 msgid "MENU__MODE_ARENA_HINT"
 msgstr "The showcase arena and its stations"
 
+msgid "MENU__MODE_METER"
+msgstr "One more block"
+
+msgid "MENU__MODE_METER_HINT"
+msgstr "Drive a cab. Bank 100 or risk 200."
+
 msgid "MENU__MODE_CITY"
 msgstr "City drive"
 

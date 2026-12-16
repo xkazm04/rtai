@@ -159,3 +159,12 @@ func test_shadow_uses_the_moving_roof_and_the_fixed_ground_in_every_direction() 
 			assert_true(Geometry2D.is_point_in_polygon(roof, points))
 			assert_true(Geometry2D.is_point_in_polygon(-ahead, points))
 			assert_true(Geometry2D.triangulate_polygon(points).size() > 0)
+
+
+func test_throne_comparison_entry_uses_the_standard_arena_and_shipped_shader() -> void:
+	var scene: PackedScene = load("res://dev/throne_study/throne_arena.tscn")
+	var arena: ArenaGame = scene.instantiate()
+	assert_not_null(arena)
+	assert_true(ThroneModel.FINISH.begins_with("res://features/bosses/king/"))
+	assert_true(ResourceLoader.exists(ThroneModel.FINISH))
+	arena.free()

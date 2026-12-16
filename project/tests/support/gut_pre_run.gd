@@ -13,6 +13,10 @@ var _script: String = ""
 
 func run() -> void:
 	ViewMode.select("top")
+	# The original combat, art and replay fixtures measure the pre-night rules.
+	# Scenario runs use the shipped defaults. Explicit night arguments always win.
+	NightUmbrella.comparison = true
+	LaunchArgs.parse()
 	var mode: String = OS.get_environment("GTAI_CONTROLS")
 	if mode in ["wheel", "legacy"]:
 		_restore_controls(mode)
