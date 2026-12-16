@@ -20,6 +20,7 @@ enum Why {
 	REMOVED,
 	NEW_MAP,
 	NO_EXIT,
+	EXIT,
 	DOUBLED_BACK
 }
 

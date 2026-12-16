@@ -21,7 +21,7 @@ func after_each() -> void:
 	LaunchArgs.parse(_cli)
 
 
-func _street(mode: String, flip: bool = false, boss: bool = false) -> SquadMind:
+func _street(mode: String, flip: bool = false, boss: bool = false, wide: bool = false) -> SquadMind:
 	var args: PackedStringArray = [
 		"--squad-tactics=on", "--squad-n40=on", "--squad-n41=on", "--mind-n42=" + mode
 	]
@@ -29,7 +29,7 @@ func _street(mode: String, flip: bool = false, boss: bool = false) -> SquadMind:
 	_rng = RngRegistry.new(1).stream(&"combat")
 	_arena = GauntletCombat.new(CombatTuning.shipped(), Events, _rng)
 	var y: float = -1.0 if flip else 1.0
-	var box: Rect2 = CAR
+	var box: Rect2 = Rect2(113.2, 1.75, 4.6, 4.1) if wide else CAR
 	if flip:
 		box.position.y = -box.end.y
 	_arena.walls = ArenaWalls.new()
@@ -182,3 +182,14 @@ func test_same_side_replans_are_free_to_follow_a_moving_destination() -> void:
 	m.agent.goal = START + Vector2(0, -6.0)
 	m.decision.remember(m, pit)
 	assert_false(m.decision.prefers(m, pit, START + Vector2(1.0, -4.0)))
+
+
+func test_a_blind_member_can_follow_a_wall_toward_the_open_street() -> void:
+	var m: SquadMind = _street("on", false, false, true)
+	_arena.tick = 3679
+	_advance(2)
+	assert_false(m.agent.sees)
+	assert_false(_arena.squad_ai.pit.tactics.sight.last.is_finite())
+	_advance(315)
+	assert_true(m.agent.has_shot_at(_arena.rivet.pos))
+	assert_true(_arena.guard_map.clear_line(_member.pos, _arena.rivet.pos))

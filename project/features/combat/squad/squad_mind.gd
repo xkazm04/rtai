@@ -150,14 +150,13 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 	strafing = false
 	motion = S.ENGAGE
 	_return_until = SquadCoverHold.rest(pit, e, _hide, _return_until)
-	if pit.tick < _return_until and SquadCoverHold.walks_back(pit.roster.cover_sticky, e, _hide):
+	if SquadPosts.returning(self, pit, _hide, _return_until):
 		motion = S.COVER
 		_set_goal(_hide, map)
 		return
 	if seek_cover and pit.tick >= _return_until:
 		var boxes: Array[Rect2] = map.boxes_near(e.pos, COVER_RADIUS_M)
-		var area: Rect2 = pit.bounds if decision != null else Rect2()
-		var spot: Vector2 = EnemySenses.best_cover(e, pit.rivet_pos, boxes, pit.claims(e), area)
+		var spot: Vector2 = SquadPosts.best(self, pit, boxes)
 		if spot.is_finite() and (decision == null or not decision.prefers(self, pit, spot)):
 			motion = S.COVER
 			_hide = spot
