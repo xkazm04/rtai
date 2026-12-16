@@ -37,6 +37,25 @@ class PairChecks(unittest.TestCase):
         self.assertEqual(new["living_frames"], 3)
         self.assertEqual(new["onscreen_ticks"], 2)
 
+    def test_spawn_without_first_intent_is_explicitly_unscored(self):
+        before = [street_row(1, 79), street_row(2, 80)]
+        del before[0]["actors"][0]["shot_tick"]
+        trace = save(self.root, "a", before)
+        counts = compare(trace, trace)["after"]["counts"]["contractor"]
+        self.assertEqual(counts["without_intent"], 1)
+        self.assertEqual(counts["unscored_release"], 1)
+        self.assertEqual(counts["aligned"], 1)
+        self.assertEqual(counts["off_tick"], 0)
+
+    def test_incomplete_intent_still_rejects_pair(self):
+        before = street_row(1, 79)
+        actor = before["actors"][0]
+        actor["state"] = 0
+        del actor["shot_tick"]
+        trace = save(self.root, "a", [before])
+        with self.assertRaisesRegex(KeyError, "shot_tick"):
+            compare(trace, trace)
+
     def test_missing_frame_or_changed_actor_rejects_pair(self):
         before = save(self.root, "a", [street_row(1, 70), street_row(2, 71)])
         after = save(self.root, "b", [street_row(1, 70)])

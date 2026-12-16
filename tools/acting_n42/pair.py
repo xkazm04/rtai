@@ -74,9 +74,14 @@ class CueAudit:
         stats["onscreen_ticks"] += 1
         row = card["cell"][1]
         attack = card["sheet" if staged else "path"].endswith(kind + "_attack.png")
-        fired = actor["shot" if staged else "shot_tick"] == tick
         if kind in RELEASE:
             painted = attack and row == 1
+            if not staged and "shot_tick" not in actor and "state" not in actor:
+                # A new wave can draw a card before the first AI update.
+                stats["without_intent"] += 1
+                stats["unscored_release"] += int(painted)
+                return
+            fired = actor["shot" if staged else "shot_tick"] == tick
             stats["shot"] += int(fired)
             stats["aligned"] += int(fired and painted)
             stats["off_tick"] += int(painted and not fired)

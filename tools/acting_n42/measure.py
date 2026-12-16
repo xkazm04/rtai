@@ -22,7 +22,8 @@ KEYS = {"idle": 14, "walk": 34, "lock": 74, "act": 76, "recover": 81,
         "interrupted": 120, "hit": 123, "out": 139, "step": 144}
 PAIRS = (("patrol_cop", "contractor"), ("robot_thug", "robot_gunner"),
          ("patrol_cop", "swat"), ("contractor", "rocket_trooper"))
-X = np.arange(-100, 100, dtype=np.float32)[None, :] + .5
+# The reach at 55 degrees extends 125 pixels beyond the ground point.
+X = np.arange(-144, 144, dtype=np.float32)[None, :] + .5
 Y = np.arange(-120, 55, dtype=np.float32)[:, None] + .5
 
 
@@ -68,9 +69,13 @@ def measure_pair(a, b):
     # Align the centres, retain true scale. Neither equipment nor silhouette is labelled.
     ya, xa = np.where(a)
     yb, xb = np.where(b)
-    shift = (round(ya.mean() - yb.mean()), round(xa.mean() - xb.mean()))
-    aligned = np.roll(b, shift, axis=(0, 1))
-    return 1.0 - (a & aligned).sum() / (a | aligned).sum()
+    yb += round(ya.mean() - yb.mean())
+    xb += round(xa.mean() - xb.mean())
+    h, w = a.shape
+    inside = (yb >= 0) & (yb < h) & (xb >= 0) & (xb < w)
+    # Off-screen ink still contributes to the union. Never wrap it to the other edge.
+    shared = int(a[yb[inside], xb[inside]].sum())
+    return 1.0 - shared / (len(xa) + len(xb) - shared)
 
 
 def stats(path):
@@ -112,6 +117,8 @@ def stats(path):
                 if not x.size:
                     counts["empty"] += 1
                     continue
+                if x.min() == 0 or y.min() == 0 or x.max() >= mask.shape[1] - 1 or y.max() >= mask.shape[0] - 1:
+                    raise ValueError(f"{path}: {k} meets the probe boundary, frame {index}")
                 if t in KEYS.values():
                     keys[k][t] = mask
                 centre = (x.mean(), y.mean())
