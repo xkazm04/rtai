@@ -59,3 +59,16 @@ func test_the_taped_squad_car_rule_wins_over_the_playback_command_line() -> void
 		assert_not_null(ControlsReplay.load_for_playback(_path))
 		assert_eq(SquadCarBreak.enabled(), recorded == "on")
 		assert_eq(SquadCars.new().scatter != null, recorded == "on")
+
+
+func test_a_taped_parent_squad_veto_survives_the_n41_umbrella() -> void:
+	var tape: ReplayLog = _record(["--n41=on", "--squad-n40=off"])
+	var flags: Array = tape.to_dict().get("flags", [])
+	assert_has(flags, "--squad-n40=off")
+	assert_has(flags, "--squad-n41=on")
+	assert_eq(tape.save(_path), OK)
+	LaunchArgs.parse(["--n41=on", "--squad-n40=on"])
+	assert_true(SquadN40.enabled())
+	assert_not_null(ControlsReplay.load_for_playback(_path))
+	assert_true(SquadCarBreak.enabled())
+	assert_false(SquadN40.enabled())
