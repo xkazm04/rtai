@@ -2528,6 +2528,24 @@
         "loss"
       ]
     },
+    "mind_n42": {
+      "added": "2026-12-16",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-16 DECISION n42 mind",
+      "default": "off",
+      "flag": "--mind-n42",
+      "kind": "experiment",
+      "lane": "n42-mind",
+      "note": "Reconsider blocked approaches, cover and partner orders in ordinary gauntlet waves.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "n39": {
       "added": "2026-12-12",
       "area": "tools",

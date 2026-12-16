@@ -17,6 +17,7 @@ extends RefCounted
 
 const FLAG: String = "--squad-tactics"
 
+var reconsider: bool = LaunchArgs.on(SquadDecision.FLAG)
 var slots: SquadSlots = SquadSlots.new()
 var parry: SquadParry = SquadParry.new()
 var allies: SquadAllies = SquadAllies.new()
@@ -45,6 +46,8 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	entry.note(pit)
 	kinds.note(pit)
 	sight.note(pit)
+	if reconsider:
+		SquadDecision.observe(arena)
 	var squad: ArenaSquad = arena.squad_ai
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
 	kinds.covering = rally.active()
@@ -89,9 +92,11 @@ func counts() -> Dictionary:
 func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var out: Vector2 = car.scatter(mind.agent, pit)
 	out = out if out.is_finite() else rally.velocity(mind, map)
-	if n40 == null:
-		return out
-	return n40.order(mind, pit, map, out)  # n40: a parked car as cover
+	if n40 != null:
+		out = n40.order(mind, pit, map, out)  # n40: a parked car as cover
+	if mind.decision != null and not out.is_finite():
+		out = mind.decision.turn.velocity(mind, pit, map)
+	return out
 
 
 ## A member on an order of its own (running in from behind, falling back, on the line that

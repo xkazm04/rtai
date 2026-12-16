@@ -44,13 +44,19 @@ static func cover_spot(r: Rect2, threat: Vector2, radius: float) -> Vector2:
 
 ## The nearest free cover spot to `e` that actually hides it from `threat`.
 static func best_cover(
-	e: EnemyAgent, threat: Vector2, cover: Array[Rect2], taken: Array[Vector2]
+	e: EnemyAgent,
+	threat: Vector2,
+	cover: Array[Rect2],
+	taken: Array[Vector2],
+	bounds: Rect2 = Rect2()
 ) -> Vector2:
 	var best: Vector2 = Vector2.INF
 	var best_d: float = INF
 	var radius: float = e.radius()
 	for r: Rect2 in cover:
 		var spot: Vector2 = cover_spot(r, threat, radius)
+		if bounds.has_area() and not bounds.has_point(spot):
+			continue
 		var d: float = e.pos.distance_to(spot)
 		if d >= best_d or _taken(spot, taken):
 			continue

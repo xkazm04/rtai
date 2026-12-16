@@ -39,7 +39,8 @@ static func is_car(box: Rect2) -> bool:
 
 
 func note(arena: CombatArena, pit: EnemyPit) -> void:
-	_where.read(arena, scatter != null)
+	var mind: bool = pit.tactics != null and pit.tactics.reconsider
+	_where.read(arena, scatter != null or (mind and GauntletCombat.regular_wave(arena)))
 	boxes = _where.boxes
 	var alive: Dictionary[int, bool] = {}
 	for e: EnemyAgent in pit.agents:
@@ -76,12 +77,13 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		return Vector2.INF
 	if held.has(e.id):
 		return _keep(mind, pit, map)
-	var full: bool = held.size() >= MAX_HELD
+	var wait: bool = mind.decision != null and pit.tick < mind.decision.look_again
+	var full: bool = held.size() >= MAX_HELD or wait
 	if full or (pit.tick + e.id) % LOOK_TICKS != 0 or pit.rivet_vel.length() > SLOW_MPS:
 		return Vector2.INF
 	for box: Rect2 in boxes:
 		var at: Vector2 = _spot_at(box, e, pit, GO_M, true)
-		if at.is_finite():
+		if at.is_finite() and (mind.decision == null or not mind.decision.prefers(mind, pit, at)):
 			_take(e.id, box, at)
 			took += 1
 			Log.info(
@@ -124,8 +126,8 @@ func _go(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
 	var at: Vector2 = held[e.id]
 	e.goal = at
-	# FLANK on the way and ENGAGE at the car: never COVER, whose peek ends the token before the
-	# round (the car man fights from his car; his token runs out as a strafer's does).
+	if mind.decision != null:
+		mind.decision.remember(mind, pit, true)
 	mind.motion = EnemyAgent.State.FLANK
 	e.state = EnemyAgent.State.FLANK
 	if e.pos.distance_to(at) <= AT_M:
@@ -171,9 +173,7 @@ func _spot_at(box: Rect2, e: EnemyAgent, pit: EnemyPit, reach: float, fresh: boo
 	return best
 
 
-## The spots behind `box` from `threat`: the far long side's two (bonnet and boot) and the far
-## end's one. Callers keep those that hide and lie in the street (a kerb car's far long side is
-## usually the wall, so the end is what is left).
+## Callers keep hidden street-side posts or the far end of a parked car.
 static func spots(
 	box: Rect2, threat: Vector2, radius: float, oriented: bool = false
 ) -> Array[Vector2]:

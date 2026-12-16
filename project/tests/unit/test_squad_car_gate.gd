@@ -25,8 +25,10 @@ func after_each() -> void:
 			InputMap.erase_action(id)
 
 
-func _street(mode: String, previous: String = "on") -> GauntletWaves:
-	LaunchArgs.parse(["--n41=on", "--squad-n41=" + mode, "--squad-n40=" + previous])
+func _street(mode: String, previous: String = "on", mind: String = "off") -> GauntletWaves:
+	LaunchArgs.parse(
+		["--n41=on", "--squad-n41=" + mode, "--squad-n40=" + previous, "--mind-n42=" + mind]
+	)
 	var run: GauntletRun = GauntletRun.new()
 	run.seed = 3
 	var bot: GauntletPilot = GauntletPilot.new()
@@ -134,3 +136,50 @@ func test_a_gap_keeps_station_foes_and_open_streets_free() -> void:
 	street.step(stage, 2)
 	assert_gt(other.pos.x, edge)
 	assert_eq(down.pos, spot, "bodies still land at the nearest free spot")
+
+
+func test_reconsidering_squad_keeps_its_live_goals_inside_the_seam_after_a_car_is_taken() -> void:
+	var waves: GauntletWaves = _street("off", "on", "on")
+	assert_not_null(waves)
+	var stage: ArenaStage = _session.stage
+	var street: GauntletStreet = _session.street
+	var arena: GauntletCombat = stage.arena as GauntletCombat
+	street.hold_block(arena)
+	arena.note_roster(&"gauntlet", [&"patrol_cop"])
+	arena.wave_live = true
+	var edge: float = street.forward_limit
+	var guard: Fighter = _parked_guard(edge - 0.1)
+	@warning_ignore("return_value_discarded")
+	arena.squad_ai.assign(arena)
+	var mind: SquadMind = arena.squad_ai.minds[guard.id]
+	mind.decision.turn.bend = Vector2(edge - 2.0, 0)
+	_remove_car(true)
+	assert_false(mind.decision.turn.bend.is_finite())
+	assert_eq(mind.decision.why, SquadDecision.Why.NEW_MAP)
+	assert_almost_eq(arena.squad_ai.pit.bounds.end.x, edge, 0.0001)
+	@warning_ignore("return_value_discarded")
+	mind.walk_to(Vector2(edge + 10, 0), arena.guard_map)
+	assert_almost_eq(mind.agent.goal.x, edge, 0.0001)
+	guard.pos.x = edge + 0.2
+	street.step(stage, 1)
+	assert_almost_eq(guard.pos.x, edge, 0.0001)
+
+
+func test_reconsidering_squad_still_checks_for_a_wreck_with_scatter_disabled() -> void:
+	var waves: GauntletWaves = _street("off", "on", "on")
+	assert_not_null(waves)
+	var stage: ArenaStage = _session.stage
+	var arena: GauntletCombat = stage.arena as GauntletCombat
+	_session.street.hold_block(arena)
+	arena.note_roster(&"gauntlet", [&"patrol_cop"])
+	arena.wave_live = true
+	var pit: EnemyPit = arena.squad_ai.pit
+	var cars: SquadCars = pit.tactics.n40.cars
+	assert_null(cars.scatter)
+	var body: VehicleBody = stage.vehicles.cars[0]
+	var box: Rect2 = SquadCarBoxes.of(body.pos, body.head)
+	cars.note(arena, pit)
+	assert_true(cars.boxes.has(box))
+	body.state = VehicleBody.State.WRECK
+	cars.note(arena, pit)
+	assert_false(cars.boxes.has(box))
