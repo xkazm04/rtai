@@ -7,7 +7,7 @@ func test_roof_and_mount_follow_the_same_lean_at_both_pitches() -> void:
 		var view: ViewMode = ViewMode.of(id)
 		for heading: float in [0.0, 0.6, -PI * 0.5, 2.8]:
 			for shift: Vector2 in [Vector2.ZERO, Vector2(-36, 4), Vector2(17, 26)]:
-				var basis: Basis = ThroneStage.suspension(heading, shift)
+				var basis: Transform3D = ThroneStage.carriage(heading, shift)
 				var mount: float = KingCarWalls.ART_MOUNT_K * KingBodyView.CAR_LEN_M
 				for x: float in [KingRigs.THRONE_M, mount]:
 					var anchor: Vector3 = basis * Vector3(x, KingCarStack.ROOF_M, 0)
@@ -39,8 +39,8 @@ func test_full_height_geometry_includes_both_boards_and_real_tyres() -> void:
 	var wheel: ArrayMesh = ThroneModel.wheel()
 	var box: AABB = coach.get_aabb()
 	assert_almost_eq(box.end.y, KingCarStack.ROOF_M, 0.001)
-	assert_gt(box.size.x, KingBodyView.CAR_LEN_M, "proud bumpers")
-	var steps: AABB = ThroneModel.boards().get_aabb()
+	assert_gt(ThroneModel.chassis().get_aabb().size.x, KingBodyView.CAR_LEN_M, "proud bumpers")
+	var steps: AABB = ThroneModel.boards().mesh().get_aabb()
 	assert_gt(steps.end.z, absf(KingRigs.RIDERS[2].y))
 	assert_lt(steps.position.z, -absf(KingRigs.RIDERS[3].y))
 	assert_gt(steps.position.y, 0.0)
@@ -66,7 +66,7 @@ func test_mesh_reuses_the_four_painted_panels() -> void:
 
 
 func test_both_riders_stand_over_a_real_step_in_every_quarter_turn() -> void:
-	var mesh: ArrayMesh = ThroneModel.boards()
+	var mesh: ArrayMesh = ThroneModel.boards().mesh()
 	for id: String in ["tilt", "tilt70"]:
 		var view: ViewMode = ViewMode.of(id)
 		for index: int in 8:
@@ -114,3 +114,11 @@ func test_extended_step_keeps_a_footprint_under_the_outside_boot() -> void:
 	assert_gt(box.position.y, 0.0)
 	assert_lt(box.position.z + KingRiderTells.LEAN_OUT_M, 1.93, "still on the runner")
 	assert_gt(box.end.z + 0.41, 2.19, "door-side reach during the swat")
+
+
+func test_sill_stays_on_the_chassis_with_the_roof_at_full_travel() -> void:
+	for heading: float in [0.0, 0.7, PI, 4.7]:
+		var at_rest: Transform3D = ThroneStage.carriage(heading, Vector2.ZERO)
+		var leaned: Transform3D = ThroneStage.carriage(heading, Vector2(32, -24))
+		for point: Vector3 in ThronePanels.ring(Vector3.UP * ThroneModel.SILL_M, 3.3, 1.25, 0.21):
+			assert_almost_eq(leaned * point, at_rest * point, Vector3.ONE * 0.0001)

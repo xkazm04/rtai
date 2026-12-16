@@ -12,6 +12,7 @@ const ROOF: float = KingCarStack.ROOF_M
 const L: float = KingBodyView.CAR_LEN_M * 0.5
 const W: float = KingBodyView.CAR_W_M * 0.5
 const SIDES: int = 24
+const SILL_M: float = 0.33
 
 
 static func finish() -> ShaderMaterial:
@@ -25,20 +26,28 @@ static func finish() -> ShaderMaterial:
 
 static func coach() -> ArrayMesh:
 	var m: ThronePanels = ThronePanels.new()
-	# The sill and the painted body follow the spring. The two footplates do not.
-	m.bar(Vector3(0, 0.58, 0), Vector3(L - 0.05, 0.37, W - 0.28), Ink.INK)
+	_panels(m)
+	_headlamps(m)
+	return m.mesh()
+
+
+static func chassis() -> ArrayMesh:
+	var m: ThronePanels = boards()
+	var pan: PackedVector3Array = ThronePanels.ring(Vector3.UP * 0.19, L - 0.08, W - 0.08, 0.20)
+	var seam: PackedVector3Array = ThronePanels.ring(Vector3.UP * SILL_M, L, W, 0.21)
+	m.band(pan, seam, Ink.INK)
+	m.lid(seam, Ink.INK)
 	for sign_z: float in [-1.0, 1.0]:
 		for foot: float in KingCarStack.WHEELS_K:
 			_guard(m, foot * L * 2.0, sign_z)
 	for end: float in [-1.0, 1.0]:
 		_bumper(m, end)
-	_panels(m)
 	return m.mesh()
 
 
 ## Low footplates fixed to the frame, under the leaning coach. The brass rail is
 ## continuous, the shorter black strip slides out under a rider hanging off his side.
-static func boards() -> ArrayMesh:
+static func boards() -> ThronePanels:
 	var m: ThronePanels = ThronePanels.new()
 	for side: float in [-1.0, 1.0]:
 		var seat: Vector3 = Vector3(0.15, 0.18, side * 1.55)
@@ -46,7 +55,7 @@ static func boards() -> ArrayMesh:
 		_tread(m, seat, 1.35, 0.38, 0.12)
 		for x: float in [-0.90, -0.75, -0.60, -0.45]:
 			m.bar(seat + Vector3(x, 0.013, 0.0), Vector3(0.032, 0.012, 0.22), DARK)
-	return m.mesh()
+	return m
 
 
 static func slide() -> ArrayMesh:
@@ -76,21 +85,45 @@ static func _tread(m: ThronePanels, seat: Vector3, x: float, z: float, bevel: fl
 
 
 static func _panels(m: ThronePanels) -> void:
-	var base: PackedVector3Array = ThronePanels.ring(Vector3.UP * 0.33, L, W, 0.21)
+	var base: PackedVector3Array = ThronePanels.ring(Vector3.UP * SILL_M, L, W, 0.21)
 	var belt: PackedVector3Array = ThronePanels.ring(Vector3.UP * 1.02, L, W, 0.21)
 	var shoulder: PackedVector3Array = ThronePanels.ring(Vector3.UP * 1.10, L, W, 0.18)
 	var edge: PackedVector3Array = ThronePanels.ring(Vector3.UP * 1.22, L - 0.08, W - 0.08, 0.15)
 	m.band(base, belt, BLACK, true)
 	m.band(belt, shoulder, DARK)
-	m.band(shoulder, edge, BLACK, true)
-	m.lid(edge, BLACK, true)
+	m.band(shoulder, edge, BLACK)
+	m.lid(edge, BLACK)
+	for sign_z: float in [-1.0, 1.0]:
+		var sill_bar: Vector3 = Vector3(0, 1.24, (W - 0.10) * sign_z)
+		m.bar(sill_bar, Vector3(2.84, 0.018, 0.025), DARK)
+		for end_x: float in [-2.95, 2.92]:
+			var pin: Vector3 = Vector3(end_x, 1.24, 1.06 * sign_z)
+			m.bar(pin, Vector3(0.10, 0.035, 0.08), Ink.INK)
+			m.bar(pin + Vector3.UP * 0.028, Vector3(0.065, 0.03, 0.055), GOLD)
+	_cowl(m)
 	# Sloping windscreen and cabin sides. The painted ring on the bonnet stays at mount height.
 	var sill: PackedVector3Array = ThronePanels.ring(Vector3(-0.15, 1.22, 0), 3.04, 1.15, 0.13)
 	var lip: PackedVector3Array = ThronePanels.ring(Vector3(-0.15, 1.38, 0), 2.93, 1.03, 0.13)
 	var crown: PackedVector3Array = ThronePanels.ring(Vector3(-0.15, ROOF, 0), 2.89, 0.99, 0.13)
+	m.glass = true
 	m.band(sill, lip, KingCarStack.GLASS, true)
-	m.band(lip, crown, GOLD)
+	m.glass = false
+	m.band(lip, crown, DARK)
 	m.lid(crown, BLACK, true)
+
+
+## A stepped gold lip and the vertical slots above the sunburst grille.
+static func _cowl(m: ThronePanels) -> void:
+	m.bar(Vector3(3.095, 1.235, 0), Vector3(0.14, 0.02, 1.04), DARK)
+	m.bar(Vector3(3.15, 1.255, 0), Vector3(0.045, 0.012, 1.02), GOLD)
+	m.bar(Vector3(2.98, 1.245, 0), Vector3(0.13, 0.025, 0.55), Ink.INK)
+	for i: int in range(-4, 5):
+		var pos: Vector3 = Vector3(2.99, 1.27, 0.113 * float(i))
+		m.bar(pos, Vector3(0.115, 0.035, 0.028), GOLD if i % 2 == 0 else DARK)
+	for side: float in [-1.0, 1.0]:
+		var pos: Vector3 = Vector3(3.0, 1.245, 0.8 * side)
+		m.bar(pos, Vector3(0.095, 0.035, 0.2), KingCarStack.SIDE)
+		m.bar(pos + Vector3.UP * 0.035, Vector3(0.045, 0.02, 0.15), HI)
 
 
 static func _bumper(m: ThronePanels, s: float) -> void:
@@ -105,17 +138,38 @@ static func _bumper(m: ThronePanels, s: float) -> void:
 		m.bar(lug + Vector3.UP * 0.20, Vector3(0.10, 0.02, 0.06), GOLD)
 
 
+## Recessed ivory discs with gilded bezels align with the painted headlights.
+static func _headlamps(m: ThronePanels) -> void:
+	for s: float in [-1.0, 1.0]:
+		var start: Vector3 = Vector3(L + 0.01, 0.66, s * 0.88)
+		for i: int in 16:
+			var a: Vector3 = Vector3.UP.rotated(Vector3.RIGHT, TAU * float(i) / 16.0)
+			var b: Vector3 = Vector3.UP.rotated(Vector3.RIGHT, TAU * float(i + 1) / 16.0)
+			var gold: Vector3 = start + Vector3.RIGHT * 0.13
+			var glass: Vector3 = gold + Vector3.RIGHT * 0.045
+			m.enamel = Ink.INK
+			m.quad(start + a * 0.23, start + b * 0.23, gold + b * 0.22, gold + a * 0.22)
+			m.enamel = GOLD
+			m.quad(gold + a * 0.22, gold + b * 0.22, glass + b * 0.15, glass + a * 0.15)
+			m.enamel = KingCarStack.LAMP
+			m.triangle(glass + a * 0.15, glass + b * 0.15, glass + Vector3.RIGHT * 0.07)
+
+
 ## Raised rolled lip over a wheel, with a gilt ridge on each outer curve.
 static func _guard(m: ThronePanels, x: float, s: float) -> void:
 	for i: int in 12:
 		var a: Vector3 = Vector3.RIGHT.rotated(Vector3.BACK, PI * float(i) / 12.0)
 		var b: Vector3 = Vector3.RIGHT.rotated(Vector3.BACK, PI * float(i + 1) / 12.0)
 		var p: Vector3 = Vector3(x, KingCarStack.TYRE_M.x, 1.53 * s)
-		var q: Vector3 = Vector3(x, KingCarStack.TYRE_M.x, 1.16 * s)
+		var q: Vector3 = Vector3(x, KingCarStack.TYRE_M.x, 1.08 * s)
 		m.enamel = Ink.INK
+		m.triangle(q, q + a * 0.7, q + b * 0.7)
 		m.quad(p + a * 0.51, p + b * 0.51, p + b * 0.64, p + a * 0.64)
 		m.enamel = KingCarStack.SIDE
 		m.quad(p + a * 0.64, p + b * 0.64, q + b * 0.7, q + a * 0.7)
+		var pin: Vector3 = p.lerp(q, 0.24)
+		m.enamel = DARK if i < 10 else GOLD
+		m.quad(pin + a * 0.67, pin + b * 0.67, p + b * 0.65, p + a * 0.65)
 		m.enamel = GOLD
 		m.quad(p + a * 0.64, p + b * 0.64, p + b * 0.69, p + a * 0.69)
 
@@ -138,6 +192,8 @@ static func wheel() -> ArrayMesh:
 			var cap: Vector3 = p * 1.16
 			m.enamel = GOLD if i % 3 == 0 else DARK
 			m.quad(p + a * 0.32, p + b * 0.32, cap + b * 0.17, cap + a * 0.17)
-			m.enamel = HI
-			m.triangle(cap + a * 0.17, cap + b * 0.17, cap * 1.3)
+			m.enamel = HI if i < 12 else GOLD
+			m.quad(cap + a * 0.17, cap + b * 0.17, cap * 1.25 + b * 0.1, cap * 1.25 + a * 0.1)
+			m.enamel = DARK
+			m.triangle(cap * 1.25 + a * 0.1, cap * 1.25 + b * 0.1, cap * 1.35)
 	return m.mesh()

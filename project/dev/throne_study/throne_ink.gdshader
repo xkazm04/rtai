@@ -11,11 +11,19 @@ uniform sampler2D rear : source_color, filter_linear, repeat_disable;
 uniform float footprint = 1.0;
 varying vec3 local;
 varying float facet;
+varying float rim;
 
 void vertex() {
 	local = VERTEX;
 	vec3 light_dir = normalize(vec3(-0.45, 0.85, -0.3));
-	facet = dot(normalize(MODEL_NORMAL_MATRIX * NORMAL), light_dir);
+	// The springs shear the model. Transform the face by its inverse transpose,
+	// so a horizontal deck stays horizontal under a hard lean. Orthographic rays are parallel.
+	mat3 m = mat3(MODEL_MATRIX);
+	vec3 yz = cross(m[1], m[2]);
+	mat3 cofactors = mat3(yz, cross(m[2], m[0]), cross(m[0], m[1]));
+	vec3 face = normalize(cofactors * NORMAL) * sign(dot(m[0], yz));
+	facet = dot(face, light_dir);
+	rim = abs(dot(face, INV_VIEW_MATRIX[2].xyz));
 }
 
 vec4 printed(sampler2D panel, vec2 uv, vec2 dx, vec2 dy) {
@@ -47,6 +55,5 @@ void fragment() {
 	float band = 0.59 + 0.23 * step(-0.15, facet) + 0.22 * step(0.58, facet);
 	float phase = dot(local, vec3(79.0, -57.0, 39.0));
 	float thread = sin(phase) * (1.0 - smoothstep(2.4, 5.4, fwidth(phase) * footprint));
-	float rim = abs(dot(NORMAL, VIEW));
 	ALBEDO = mix(ink, pigment * (band + thread * 0.055), smoothstep(0.08, 0.21, rim));
 }

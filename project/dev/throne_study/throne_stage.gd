@@ -32,7 +32,7 @@ func _ready() -> void:
 	_camera.current = true
 	_paintwork = ThroneModel.finish()
 	_body = _mount(ThroneModel.coach())
-	_boards = _mount(ThroneModel.boards())
+	_boards = _mount(ThroneModel.chassis())
 	var slide: ArrayMesh = ThroneModel.slide()
 	for i: int in 2:
 		var step: MeshInstance3D = _mount(slide)
@@ -68,16 +68,25 @@ static func camera_pose(view: ViewMode) -> Transform3D:
 	return Transform3D(Basis(Vector3.RIGHT, -pitch), Vector3(0, sin(pitch), cos(pitch)) * SPAN_M)
 
 
+## The sprung part begins at the sill. Its lower seam stays on the chassis and
+## the roof still travels the full distance of the King's printed rig.
+static func carriage(heading: float, shift_px: Vector2) -> Transform3D:
+	var roof: float = KingCarStack.ROOF_M
+	var frame: Basis = suspension(heading, shift_px * roof / (roof - ThroneModel.SILL_M))
+	var pivot: Vector3 = Vector3.UP * ThroneModel.SILL_M
+	return Transform3D(frame, pivot * ELEVATION - frame * pivot)
+
+
 func paint(ci: KingBodyView, at: Vector2, heading: float) -> void:
 	var view: ViewMode = ViewMode.shared()
 	var riding: bool = KingBeats.riding(ci.fight)
 	var camera: Transform3D = camera_pose(view)
 	var ppm: float = ci.get_global_transform_with_canvas().x.length() * Ink.PX_PER_M
 	set_print_scale(ppm)
-	var shell: Basis = suspension(heading, KingCarWalls.sway if riding else Vector2.ZERO)
-	if riding or not _parked or camera != _camera.transform or shell != _body.basis:
+	var shell: Transform3D = carriage(heading, KingCarWalls.sway if riding else Vector2.ZERO)
+	if riding or not _parked or camera != _camera.transform or shell != _body.transform:
 		_camera.transform = camera
-		_body.basis = shell
+		_body.transform = shell
 		var marks: Array[Vector3] = []
 		if riding and ci._rigs != null:
 			marks = ci._rigs.rider_marks()
