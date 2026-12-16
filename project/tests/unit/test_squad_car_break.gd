@@ -178,3 +178,23 @@ func test_dead_or_removed_members_never_exit() -> void:
 	_lift()
 	assert_false(cars.held.has(a.agent.id))
 	assert_eq(cars.scatter.losses, 0)
+
+
+func test_north_south_car_uses_its_long_side_and_releases_to_opposite_ends() -> void:
+	var box: Rect2 = SquadCarBoxes.of(Vector2.ZERO, Vector2.UP)
+	arena.walls.boxes = [box]
+	map = GuardRouteMap.new(Rect2(-20, -14, 40, 28), [box], null, 0.4)
+	arena.guard_map = map
+	pit.rivet_pos = Vector2.RIGHT * 9.0
+	cars.note(arena, pit)
+	var a: SquadMind = _cop(-1.65, -1.3)
+	var b: SquadMind = _cop(-1.65, 1.3)
+	assert_eq(cars.scatter.braced.size(), 2)
+	assert_lt(cars.held[a.agent.id].x, box.position.x)
+	assert_lt(cars.held[b.agent.id].x, box.position.x)
+	assert_almost_eq(cars.held[a.agent.id].y, -SquadCars.END_M, 0.00001)
+	assert_almost_eq(cars.held[b.agent.id].y, SquadCars.END_M, 0.00001)
+	_lift()
+	assert_lt(cars.order(a, pit, map).y, 0.0)
+	assert_gt(cars.order(b, pit, map).y, 0.0)
+	assert_true(cars.scatter.reactions[a.agent.id].paired)

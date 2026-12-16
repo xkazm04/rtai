@@ -45,3 +45,17 @@ func test_a_tape_names_the_n33_to_n35_sim_flags_and_replays_without_them_on_the_
 	assert_false(DamageResist.on(), "the tape's --damage-types=off wins")
 	assert_eq(LaunchArgs.value("--foe-wall"), "hold")
 	assert_false(RobotDeathType.on())
+
+
+func test_the_taped_squad_car_rule_wins_over_the_playback_command_line() -> void:
+	for recorded: String in ["on", "off"]:
+		var arg: String = "--squad-n41=" + recorded
+		var tape: ReplayLog = _record(["--n41=on", arg])
+		var flags: Array = tape.to_dict().get("flags", [])
+		assert_has(flags, arg)
+		assert_eq(tape.save(_path), OK)
+		LaunchArgs.parse(["--n41=on", "--squad-n41=" + ("off" if recorded == "on" else "on")])
+		assert_eq(SquadCarBreak.enabled(), recorded != "on")
+		assert_not_null(ControlsReplay.load_for_playback(_path))
+		assert_eq(SquadCarBreak.enabled(), recorded == "on")
+		assert_eq(SquadCars.new().scatter != null, recorded == "on")
