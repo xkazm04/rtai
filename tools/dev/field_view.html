@@ -17,7 +17,7 @@ main{padding:18px 0 42px}.tools{margin:0 0 12px;justify-content:space-between}.t
 #stage img,video{position:absolute;width:100%;height:100%;object-fit:contain;inset:0;display:block}#stage a{display:block;width:100%;height:100%}
 #stage:fullscreen{background:#020a19;max-height:none}#stage.compare{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 #stage.compare a{position:relative}#stage.compare a:after{content:attr(aria-label);position:absolute;top:10px;left:10px;color:white;background:#10254c;padding:4px 9px;border-radius:5px;font-weight:600}
-.tabs{gap:4px;justify-content:start;padding:9px 13px;background:#0b2142;color:#bfd6f8}
+.tabs{flex-wrap:wrap;gap:4px;justify-content:start;padding:9px 13px;background:#0b2142;color:#bfd6f8}
 .tabs button,nav button{font-weight:600;border-radius:6px;padding:6px 13px;font-size:14px}
 .tabs button:hover,.tabs button[aria-pressed=true]{color:white;background:#255acf}.tabs button:last-child{margin-left:auto}
 .strip{gap:7px;padding:11px 13px;overflow:auto;background:#0b2142;color:white;scrollbar-width:thin;scrollbar-color:#46658d #091f42}
@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:ri
 <main class="wrap">
 <div class="tools"><h2 id="line"></h2><span class="count" id="count"></span></div>
 <div class="frame"><div class="media"><div class="tabs" id="tabs"></div><div id="stage"></div><div class="strip" id="strip"></div></div>
-<section><div class="eyebrow" id="genre"></div><h2 id="name"></h2><p id="note"></p>
+<section><div class="eyebrow" id="genre"></div><h2 id="name"></h2><div class="group" id="sample" hidden></div><p id="note" aria-live="polite"></p>
 <dl class="stats" id="metrics"></dl><div id="launch"></div><div id="guide"><div class="group">Controls</div><p id="controls"></p></div>
 <details id="details"><summary>Run details</summary><div id="trace"></div><pre id="report"></pre></details>
 </section></div>
@@ -77,7 +77,7 @@ const link=(text,url,cls)=>{let a=make('a',cls,text);a.href=url;return a};
 const playable=data.filter(d=>d.id!=='B'&&d.ready).length;
 $('stamp').textContent='Hour '+label+'     /     '+new Date(built).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 $('count').textContent=playable+' / 9 playable   ·   08 excluded';
-let current,mode,frame=0,group=0;
+let current,mode,frame=0,group=0,tip=0;
 function timeline(d){
  const box=$('trace');box.replaceChildren();if(!d.peaks?.length)return;
  const title=make('p','group','Slowest frame each second');
@@ -131,7 +131,7 @@ function browse(){
  }
 }
 function select(d){
- current=d;frame=d.hero;
+ current=d;frame=d.hero;tip=0;
  $('genre').replaceChildren(make('span','num',d.id),make('span','',d.genre));
  $('line').textContent=d.brief;$('name').textContent=d.name;$('note').textContent=d.focus;
  $('guide').classList.toggle('hidden',!d.frames.length);
@@ -151,21 +151,22 @@ function select(d){
  }
  timeline(d);$('details').open=false;$('details').hidden=!d.info&&!stats;
  $('report').textContent=JSON.stringify({...d.info,...stats},null,2);
- show(d.frames.length?'Game':'Concept');browse();
+ show(d.tips?.length&&location.hash==='#'+d.id+'-tips'?'Try this':d.frames.length?'Game':'Concept');browse();
 }
 const mediaTime=f=>Math.max(0,(f.tick-1)/60);
 function strip(d,video){
- const row=$('strip');
+ const row=$('strip'),hints=mode==='Try this',selected=hints?tip:frame;
  function mark(i){
   if(i<0||!row.children[i])return;
   for(let n=0;n<row.children.length;n++)row.children[n].setAttribute('aria-pressed',String(n===i));
   const b=row.children[i];row.scrollLeft=b.offsetLeft-row.offsetLeft-row.clientWidth/2+40;
  }
- for(const [i,t] of d.frames.entries()){
+ for(const [i,t] of (hints?d.tips:d.frames).entries()){
   const b=action('',()=>{
+   if(hints){tip=i;show(mode);return}
    frame=i;
    if(video){video.currentTime=mediaTime(t);mark(i)}else show(mode)
-  },i===frame,'still');
+  },i===selected,'still');
   b.append(img(mode==='Training'?t.guide:mode==='Previous'?t.before:t.url,d.name+' '+t.label),make('span','',t.label));row.append(b);
  }
  if(video){
@@ -176,15 +177,24 @@ function strip(d,video){
    if(i!==last){last=i;frame=i;mark(i)}
   };
  }
- mark(frame);
+ mark(selected);
 }
 function show(next){
  const d=current;const f=d.frames[frame];mode=next==='Motion'&&!f?.film?'Game':next;
- if(f?.text){$('line').textContent=f.text;$('note').textContent=f.note}
+ const hints=mode==='Try this',slide=hints?d.tips[tip]:f;
+ $('line').textContent=slide?.text||d.brief;$('note').textContent=slide?.note||d.focus;
+ $('sample').hidden=!hints;
+ if(hints)$('sample').textContent='Player controls   /   '+(tip+1)+' of '+d.tips.length;
+ $('metrics').classList.toggle('hidden',hints);
+ $('details').hidden=hints||(!d.info&&!d.stats);
  $('tabs').replaceChildren();$('strip').replaceChildren();const stage=$('stage');stage.replaceChildren();
  const choices=[];if(d.frames.length)choices.push('Game');if(d.art)choices.push(d.id==='B'?'Previous':'Concept');
  if(d.art&&d.frames.length)choices.push('Compare');if(f?.guide)choices.push('Training');if(d.film)choices.push('Playthrough');if(f?.film)choices.push('Motion');
- for(const tab of choices)$('tabs').append(action(tab,()=>show(tab),tab===mode));
+ if(d.tips?.length)choices.push('Try this');
+ for(const tab of choices)$('tabs').append(action(tab,()=>{
+  if(tab==='Try this'||hints)history.replaceState(null,'','#'+d.id+(tab==='Try this'?'-tips':''));
+  show(tab)
+ },tab===mode));
  if(d.id==='B'&&f?.answer)$('tabs').append(action('Read the move',()=>document.dispatchEvent(new Event('read-move')),false,'read'));
  $('tabs').append(action('Full screen ↗',()=>stage.requestFullscreen?.()));
  stage.className=mode==='Compare'?'compare':'';
@@ -203,12 +213,13 @@ function show(next){
   return;
  }
  function still(src,label){const a=link('',src);a.target='_blank';a.setAttribute('aria-label',label);a.append(img(src,label));stage.append(a)}
+ if(hints){still(slide.url,slide.text);strip(d);return}
  if(mode==='Training')still(f.guide,'Training');else if(mode!=='Game')still(d.frames[frame]?.before||d.art,d.id==='B'?'Previous':'Concept');
  if(!['Game','Compare','Previous','Training'].includes(mode))return;
  if(mode==='Game'||mode==='Compare')still(f.url,'Godot   /   '+f.label);
  strip(d);
 }
-addEventListener('keydown',e=>{if($('read')?.open||e.target?.tagName==='VIDEO'||!['Game','Compare','Previous','Training','Motion','Playthrough'].includes(mode)||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const n=current.frames.length;frame=(frame+n+(e.key==='ArrowRight'?1:-1))%n;if(mode==='Playthrough')$('strip').children[frame].click();else show(mode)});
-function locationJob(){return data.find(d=>d.id===(location.hash==='#read'?'B':location.hash.slice(1)))||data.find(d=>d.ready&&d.hour===Number(label))||data.find(d=>d.ready)||data[0]}
-addEventListener('hashchange',()=>{if(location.hash!=='#list'&&current!==locationJob())select(locationJob())});select(locationJob());
+addEventListener('keydown',e=>{if($('read')?.open||e.target?.tagName==='VIDEO'||!['Game','Compare','Previous','Training','Motion','Playthrough','Try this'].includes(mode)||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();if(mode==='Try this'){const count=current.tips.length;tip=(tip+count+(e.key==='ArrowRight'?1:-1))%count;show(mode);return}const n=current.frames.length;frame=(frame+n+(e.key==='ArrowRight'?1:-1))%n;if(mode==='Playthrough')$('strip').children[frame].click();else show(mode)});
+function locationJob(){return data.find(d=>d.id===(location.hash==='#read'?'B':location.hash.slice(1).replace(/-tips$/,'')))||data.find(d=>d.ready&&d.hour===Number(label))||data.find(d=>d.ready)||data[0]}
+addEventListener('hashchange',()=>{if(location.hash!=='#list'&&(current!==locationJob()||location.hash.endsWith('-tips')!==(mode==='Try this')))select(locationJob())});select(locationJob());
 </script></html>

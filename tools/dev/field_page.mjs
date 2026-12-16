@@ -1,6 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { examples } from './field_tips.mjs';
 import { tellFrames } from './field_tells.mjs';
 import { jobs, live, valid } from './field.mjs';
 import { readJson } from '../lib/repo.mjs';
@@ -80,7 +81,7 @@ export function mission(dir, row, phase) {
   const state = ready ? 'Playable' : frames.length || proof ? 'Preview' : hour <= phase ? 'In progress' : 'Planned';
   const art = '../genres/' + id + '_' + slug + '.png';
   return { id, name, genre, brief, focus: focus[id], controls: controls[id],
-    hour, state, repeats, peaks: stats ? peakSeries(bench.intervals) : [], art: file(dir, art) ? art : '', frames, ready, film, stats,
+    hour, state, repeats, tips: ready ? examples(dir, id) : [], peaks: stats ? peakSeries(bench.intervals) : [], art: file(dir, art) ? art : '', frames, ready, film, stats,
     hero: Math.max(0, frames.findIndex(f => f.url === source + heroes[id] + '.png')),
     time: proof ? run.ticks / 60 : null, info: proof ? run.mission : null };
 }
@@ -117,6 +118,7 @@ function archive(dir, payload) {
       f.ask = save(f.ask);
       f.show = save(f.show);
     }
+    for (const f of job.tips ?? []) f.url = save(f.url);
     job.film = save(job.film);
     if (job.id === 'B') job.art = save(job.art);
   }

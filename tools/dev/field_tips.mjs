@@ -1,0 +1,73 @@
+// Each still comes from a second run with player controls. Keep the sequence
+// separate from the timed pilot so seeking the movie always follows its clock.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const tips = {
+  '01': [
+    ["Crew", "Ask a crew member to sign",
+      "Find Tow by the umbrellas. Talk to him before returning to the desk. A signed favour can buy access even if you leave a job unfinished."],
+    ["Warning", "Back out of a bad story",
+      "The foreman has already caught one lie. Watch the red reply. Back out or show your evidence if you want to keep the pass."],
+    ["Favour", "Take the staff gate",
+      "Trading a favour puts you in debt. Take the west staff gate. For a debt-free crossing, bring the foreman enough records to expose the forgery."],
+  ],
+  '02': [
+    ["Empty", "Leave the spool empty",
+      "Hold the pulse until the tenth cell runs out. Wait for the dial to reach the mint band. An early tap spends the attempt."],
+    ["Rewind", "Catch the mint band",
+      "Tap E or A once while the rewind cue is mint. You have 21 ticks. If you miss, wait for the spool to refill."],
+    ["Double", "Spend the double pulse",
+      "A successful rewind refills ten cells immediately. Aim the next pulse at a red carrier to clear both layers at once."],
+  ],
+  '03': [
+    ["Flare", "Start a Flare run",
+      "Wait a moment at the first command. Click the switch or press left or right to try a tougher Daystar. The setting locks when you choose a move."],
+    ["Siphon", "Watch the charge meters",
+      "Siphon goes after the character with the most charge. Check the target after changing your command. Cover can stop the drain."],
+    ["Miss", "Miss the timing",
+      "A late, unprotected response lets Daystar steal up to 24 charge. You may need to change your next Link."],
+    ["Parry", "Turn the drain around",
+      "Confirm as the rings meet. The Flare window lasts 11 ticks. A perfect parry returns up to 18 charge."],
+    ["Rescue", "Keep Daystar alive",
+      "Give all three allies three Links apiece. This crew restored the signal with health left on the manta."],
+  ],
+  '04': [
+    ["Ramp", "Launch from the ramp",
+      "Take the left fork and release a drift on the straight. The ramp can carry you past traffic if the landing is clear."],
+    ["Chase", "Stay on the truck",
+      "Check the distance in the top right. Crossing within 25 metres can win the pursuit even if you leave some parcels behind."],
+    ["Cargo", "Secure the manifest instead",
+      "Take the sidings to collect more parcels. Once you have 24, protect the car and finish before time runs out."],
+    ["Finish", "Let the truck go",
+      "This driver crossed outside the pursuit distance with the manifest complete. Either objective counts once you cross the line."],
+  ],
+  '05': [
+    ["Cog", "Start with the clockwork",
+      "Take the loose cog before talking to the clerk. You can collect the evidence in several orders. Inspect an item again to read your notes."],
+    ["Lock", "Recover from a wrong code",
+      "A bad guess leaves the case locked. Close it and look for the matching ticket. No reset needed."],
+    ["Hint", "Ask for a nudge",
+      "Use Hint if you lose the thread. It points you towards the next lead. Page Up and Page Down or the bumpers cycle between targets."],
+    ["Wire", "Follow the wiring plan",
+      "Compare each arrow to the marks under the contacts. Turn one contact at a time. You can test the circuit without losing any parts."],
+  ],
+  '10': [
+    ["Line up", "Spend charge on a roll",
+      "Line up the centre and wait for the mint strip. Tap F or X once. A roll costs charge and you only get one attempt at each ring."],
+    ["Roll", "Cross while inverted",
+      "Hold your line through the ring. A clean crossing during the middle of the roll earns 250 extra points and restores boost."],
+    ["Fork", "Pick the last gold route",
+      "Gold gives a faster exit. If you are late moving across, the mint ring on the right is a safer line to the finish."],
+    ["Exit", "Bank right as you exit",
+      "Turn right as soon as you clear the last gold ring. Briefly brake to line up the final gate if you drift too far left."],
+  ],
+};
+
+export function examples(dir, id) {
+  const rows = tips[id] || [];
+  const slides = rows.map(([label, text, note], i) => ({
+    url: 'tips/' + id + '/' + (i + 1) + '.png', label, text, note,
+  }));
+  return slides.every(f => existsSync(join(dir, f.url))) ? slides : [];
+}

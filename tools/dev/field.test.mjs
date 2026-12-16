@@ -117,3 +117,23 @@ test('field: report board launches separately and reject different pilot outcome
   assert.equal(repeats[0].label, 'Board start');
   assert.equal(repeats[0].stats.ms_peak, 17.5);
 });
+
+test('field: optional examples stay separate from the pilot and freeze with the review', t => {
+  const root = sandbox(t);
+  const write = (target, data) => writeFileSync(join(root, target), data);
+  const inspect = () => mission(root, jobs[4], 1);
+  write('05/review.json', JSON.stringify(log));
+  write('05/30.png', 'pilot');
+  mkdirSync(join(root, 'tips/05'), { recursive: true });
+  for (const n of [1, 2, 4]) write('tips/05/' + n + '.png', 'step ' + n);
+  assert.deepEqual(inspect().tips, []);
+  write('tips/05/3.png', 'step 3');
+  const current = inspect();
+  assert.equal(current.tips.length, 4);
+  assert.deepEqual(current.frames.map(f => f.tick), [30]);
+  publish(root, '3');
+  write('tips/05/3.png', 'changed');
+  const page = readFileSync(join(root, 'hour-03.html'), 'utf8');
+  assert.ok(page.includes('history/03/tips/05/3.png'));
+  assert.equal(readFileSync(join(root, 'history/03/tips/05/3.png'), 'utf8'), 'step 3');
+});
