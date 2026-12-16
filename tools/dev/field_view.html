@@ -34,7 +34,7 @@ dt,.group{font-size:11px;color:#50657d}dd{font:800 21px/1.3 'Segoe UI',sans-seri
 .action,.launch{background:#1358d0;color:white;display:block;padding:11px;width:100%;border-radius:7px;font-weight:700;text-align:center;margin:10px 0}
 .action:hover{background:#1044a6;color:white}.launch,.launch:hover{color:#092049;background:var(--gold)}
 #how{font:12px/1.5 Consolas,monospace;word-break:break-all;display:block;background:#edf3fb;padding:8px;border-radius:4px;user-select:all}
-details{margin-top:13px}summary{cursor:pointer;font-weight:700;color:#21476b;font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+details{margin-top:13px}summary{cursor:pointer;font-weight:700;color:#21476b;font-size:14px}pre{max-height:184px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 nav{margin:22px 0 11px;justify-content:space-between}nav button{background:#d2dfeb;color:#304e6c;margin-left:4px}
 nav button[aria-pressed=true]{background:var(--ink);color:#fff}#list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}.job{position:relative;overflow:hidden;border-radius:9px;background:#fff;box-shadow:0 2px 6px #081d4220;text-align:left;transition:transform .14s}
 .job:hover{transform:translateY(-3px)}.job[aria-pressed=true]{outline:3px solid #1460d7;outline-offset:2px}
@@ -49,6 +49,10 @@ nav button[aria-pressed=true]{background:var(--ink);color:#fff}#list{display:gri
 @media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.stamp,.count{display:none}header a{font-size:12px}.tabs button{font-size:12px;padding:5px}header .wrap{gap:8px}.job .num,.job .chip{font-size:10px}.job strong{font-size:15px}nav button{padding:6px 8px}.job small{font-size:10px}.wrap{width:95%}}
 #runs{margin-top:24px;overflow-x:auto;background:white;border-radius:10px;padding:8px 18px 15px}
 table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #dfe8ef;padding:10px 12px;font-variant-numeric:tabular-nums}th{font:700 12px/1.5 Consolas,monospace;text-transform:uppercase;color:#50657d}td:first-child,th:first-child{text-align:left;padding-left:0}td button{font-weight:700;color:#1255b3}#runs h3{margin:4px 0;font-size:17px}
+.bars{height:74px;background:#e8eff6;display:flex;align-items:end;position:relative;cursor:crosshair;margin-bottom:5px}
+.bars i{flex:1;background:#2863bb}.bars b{position:absolute;width:100%;border-top:1px dashed #7a4116;pointer-events:none}
+.bars .slow{background:#e6960a}.bars .late{background:#bc3939}.timing{font:12px/1.35 Consolas,monospace;color:#304e6c;margin:4px 0}
+#history{display:flex;gap:12px;margin-bottom:9px}#trace>p:first-child{margin:14px 0 6px}
 </style>
 <header><div class="wrap"><div class="logo">RTAI<span>.</span></div><h1>Side missions</h1><div class="stamp" id="stamp"></div><a href="../genres/index.html">Concepts ↗</a><a href="#list">Browse ↓</a></div></header>
 <main class="wrap">
@@ -56,15 +60,15 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:ri
 <div class="frame"><div class="media"><div class="tabs" id="tabs"></div><div id="stage"></div><div class="strip" id="strip"></div></div>
 <section><div class="eyebrow" id="genre"></div><h2 id="name"></h2><p id="note"></p>
 <dl class="stats" id="metrics"></dl><div id="launch"></div><div id="guide"><div class="group">Controls</div><p id="controls"></p></div>
-<details id="details"><summary>Run details</summary><pre id="report"></pre></details>
+<details id="details"><summary>Run details</summary><div id="trace"></div><pre id="report"></pre></details>
 </section></div>
 <nav><div class="group">Choose a mission &nbsp; / &nbsp; ← → for frames</div><div id="filter"></div></nav>
 <div id="list"></div>
 <div id="runs"><h3>Live runs</h3><table><thead><tr><th>Mission</th><th>Hour</th><th>Play (s)</th><th>Mean fps</th><th>P95 (ms)</th><th>P99 (ms)</th><th>Peak (ms)</th><th>≥ 25 ms</th></tr></thead><tbody id="rows"></tbody></table></div>
-<footer>Captured in Godot 4.7.2. The pilot uses each mission’s gameplay rules. Duration is simulation time. Live frame timing uses a separate run capped at 60 fps. P95 is the frame time 95% of frames meet or beat. Concept art is labelled separately. <br>To play, open <b>Play Side Missions.cmd</b> beside this page. Press Esc to pause or return to the mission board.</footer>
+<footer><div id="history"></div>Captured in Godot 4.7.2. The pilot uses each mission’s gameplay rules. Duration is simulation time. Live frame timing uses a separate run capped at 60 fps. P95 is the frame time 95% of frames meet or beat. Concept art is labelled separately. <br>To play, open <b>Play Side Missions.cmd</b> beside this page. Press Esc to pause or return to the mission board.</footer>
 </main>
 <script>
-const {data,built,label}=/*PAYLOAD*/;
+const {data,built,label,history:archives}=/*PAYLOAD*/;
 const $=id=>document.getElementById(id);
 const make=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls||'';el.textContent=txt||'';return el};
 const action=(txt,fn,on=false,cls='')=>{const el=make('button',cls,txt);el.onclick=fn;el.setAttribute('aria-pressed',String(on));return el};
@@ -74,6 +78,28 @@ const playable=data.filter(d=>d.id!=='B'&&d.ready).length;
 $('stamp').textContent='Hour '+label+'     /     '+new Date(built).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 $('count').textContent=playable+' / 9 playable   ·   08 excluded';
 let current,mode,frame=0,group=0;
+function timeline(d){
+ const box=$('trace');box.replaceChildren();if(!d.peaks?.length)return;
+ const title=make('p','group','Slowest frame each second');
+ const plot=make('div','bars'),desc=make('p','timing');
+ const update=i=>desc.textContent=i+'–'+(i+1)+' s   /   '+(d.peaks[i]?d.peaks[i].toFixed(2)+' ms':'No frame started');
+ let high=0;const top=Math.max(36,...d.peaks);
+ for(const [i,t] of d.peaks.entries()){
+  if(t>d.peaks[high])high=i;
+  const bar=make('i',t>=33.33?'late':t>=25?'slow':'');
+  bar.style.height=(100*t/top)+'%';plot.append(bar)
+ }
+ const guide=make('b');guide.style.bottom=(100*25/top)+'%';plot.append(guide);
+ plot.onpointermove=e=>{const r=plot.getBoundingClientRect();update(Math.max(0,Math.min(d.peaks.length-1,Math.floor((e.clientX-r.left)*d.peaks.length/r.width))))};
+ plot.onpointerleave=()=>update(high);update(high);
+ box.append(title,plot,desc,make('p','timing','Dashed line at 25 ms. Peak shown by default. This is a separate live run.'));
+}
+function archiveLinks(){
+ const list=$('history');
+ list.append(link('Live board','index.html'));
+ for(const key of archives)list.append(link('Hour '+key,'hour-'+key+'.html'));
+}
+archiveLinks();
 function results(){
  const clean=data.filter(d=>d.stats&&(!group||group===d.hour));
  const body=$('rows');body.replaceChildren();$('runs').hidden=!clean.length;
@@ -117,12 +143,36 @@ function select(d){
    $('metrics').children[1].replaceChildren(make('dt','','Matching runs'),make('dd','',d.checked+' / 8'));
   }
  }
- $('details').open=false;$('details').hidden=!d.info&&!stats;
+ timeline(d);$('details').open=false;$('details').hidden=!d.info&&!stats;
  $('report').textContent=JSON.stringify({...d.info,...stats},null,2);
  show(d.frames.length?'Game':'Concept');browse();
 }
+function strip(d,video){
+ const row=$('strip');
+ function mark(i){
+  if(i<0||!row.children[i])return;
+  for(let n=0;n<row.children.length;n++)row.children[n].setAttribute('aria-pressed',String(n===i));
+  const b=row.children[i];row.scrollLeft=b.offsetLeft-row.offsetLeft-row.clientWidth/2+40;
+ }
+ for(const [i,t] of d.frames.entries()){
+  const b=action('',()=>{
+   frame=i;
+   if(video){video.currentTime=t.tick/60;mark(i)}else show(mode)
+  },i===frame,'still');
+  b.append(img(mode==='Training'?t.guide:mode==='Previous'?t.before:t.url,d.name+' '+t.label),make('span','',t.label));row.append(b);
+ }
+ if(video){
+  let last=-1;
+  video.ontimeupdate=()=>{
+   let i=0;
+   while(i+1<d.frames.length&&d.frames[i+1].tick/60<=video.currentTime)i++;
+   if(i!==last){last=i;frame=i;mark(i)}
+  };
+ }
+ mark(frame);
+}
 function show(next){
- const d=current;const f=d.frames[frame];mode=next;
+ const d=current;const f=d.frames[frame];mode=next==='Motion'&&!f?.film?'Game':next;
  if(f?.text){$('line').textContent=f.text;$('note').textContent=f.note}
  $('tabs').replaceChildren();$('strip').replaceChildren();const stage=$('stage');stage.replaceChildren();
  const choices=[];if(d.frames.length)choices.push('Game');if(d.art)choices.push(d.id==='B'?'Previous':'Concept');
@@ -131,24 +181,26 @@ function show(next){
  $('tabs').append(action('Full screen ↗',()=>stage.requestFullscreen?.()));
  stage.className=mode==='Compare'?'compare':'';
  if(mode==='Playthrough'||mode==='Motion'){
-  const v=make('video');v.src=f?.film||d.film;
+  const v=make('video');v.poster=f.url;v.src=f?.film||d.film;
   if(mode==='Motion'){
    const begin=Math.max(0,f.tick/60-1.6);v.muted=true;v.playbackRate=.5;
    v.onloadedmetadata=()=>{v.currentTime=begin};
    v.ontimeupdate=()=>{if(v.currentTime>begin+2.9)v.currentTime=begin};
   }
-  v.controls=true;v.playsInline=true;v.autoplay=true;stage.append(v);return;
+  v.controls=true;v.playsInline=true;v.autoplay=true;stage.append(v);
+  if(mode==='Playthrough'){
+   if(frame!==d.hero)v.onloadedmetadata=()=>{v.currentTime=f.tick/60};
+   strip(d,v);
+  }else strip(d);
+  return;
  }
  function still(src,label){const a=link('',src);a.target='_blank';a.setAttribute('aria-label',label);a.append(img(src,label));stage.append(a)}
  if(mode==='Training')still(f.guide,'Training');else if(mode!=='Game')still(d.frames[frame]?.before||d.art,d.id==='B'?'Previous':'Concept');
  if(!['Game','Compare','Previous','Training'].includes(mode))return;
  if(mode==='Game'||mode==='Compare')still(f.url,'Godot   /   '+f.label);
- for(const [i,t] of d.frames.entries()){
-  const b=action('',()=>{frame=i;show(mode)},i===frame,'still');b.append(img(mode==='Training'?t.guide:mode==='Previous'?t.before:t.url,d.name+' '+t.label),make('span','',t.label));$('strip').append(b)
- }
- const active=$('strip').children[frame];$('strip').scrollLeft=active.offsetLeft-$('strip').offsetLeft-$('strip').clientWidth/2+40;
+ strip(d);
 }
-addEventListener('keydown',e=>{if(!['Game','Compare','Previous','Training'].includes(mode)||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const n=current.frames.length;frame=(frame+n+(e.key==='ArrowRight'?1:-1))%n;show(mode)});
+addEventListener('keydown',e=>{if(e.target?.tagName==='VIDEO'||!['Game','Compare','Previous','Training','Motion','Playthrough'].includes(mode)||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const n=current.frames.length;frame=(frame+n+(e.key==='ArrowRight'?1:-1))%n;if(mode==='Playthrough')$('strip').children[frame].click();else show(mode)});
 function locationJob(){return data.find(d=>d.id===location.hash.slice(1))||data.find(d=>d.ready&&d.hour===Number(label))||data.find(d=>d.ready)||data[0]}
-addEventListener('hashchange',()=>{if(current!==locationJob())select(locationJob())});select(locationJob());
+addEventListener('hashchange',()=>{if(location.hash!=='#list'&&current!==locationJob())select(locationJob())});select(locationJob());
 </script></html>

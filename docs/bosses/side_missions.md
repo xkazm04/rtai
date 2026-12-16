@@ -42,7 +42,13 @@ node tools/dev/field.mjs page
 
 Open `build/field/index.html` in a browser. Use the arrow keys to step between
 captures, select Compare for the initial concept beside a Godot frame, or choose
-Playthrough. Run the Windows launcher next to the page if your browser blocks
+Playthrough. The filmstrip jumps to a selected moment in the movie. In the
+boss workshop, Motion loops the chosen attack at half speed. Open Run details
+to inspect the slowest live frame in each second. Move the pointer across the
+chart for an individual sample. Movie capture uses a fixed clock, so a spike
+in the live chart will not be visible in the movie.
+
+Run the Windows launcher next to the page if your browser blocks
 command files. Original art lives under `build/genres/`. If those local concept
 files are absent, captured gameplay and the launcher still work. The
 [workshop](boss3d.md) supplies the optional boss comparison. Its Previous view
@@ -66,9 +72,12 @@ uses an archived review at `build/field/boss-previous/review/` when available.
   restoration, restart, return and focus. See `build/field/board.png` and the
   pause cards. It exercises the real scenes with pilot control disabled.
 - **Page** reads completed runs from `build/field/<id>/`. Pass a number from 1
-  to 3 to also write the first snapshot for that hour. The snapshot copies the captured media into its own history folder. Launchers
-  always open the current build.
+  to 3 to also write the first snapshot for that hour. The snapshot copies
+  the captured media into its own history folder. Previous snapshots are
+  linked in the footer. Launchers always open the current build.
   Gameplay, timings and movie evidence are collected in separate passes.
+  The live timings and movie only appear if resolution, mission report and
+  finish tick agree with the rendered review.
 
 ## Adapter contract
 

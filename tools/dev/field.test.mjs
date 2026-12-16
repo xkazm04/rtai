@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { jobs, live, valid } from './field.mjs';
 import { compare } from './field_tells.mjs';
-import { mission, publish } from './field_page.mjs';
+import { mission, peakSeries, publish } from './field_page.mjs';
 import { PROJECT } from '../lib/repo.mjs';
 
 const log = { schema: 'gtai.field_run/1', ticks: 3600, outcome: 'win', frames: [30], mission: { clues: 5 } };
@@ -42,16 +42,27 @@ test('field: only a complete win can qualify and timing is based on actual frame
   assert.equal(pace.ms_95, 25);
 });
 
+test('field: chart seconds use elapsed frame time and preserve isolated stalls', () => {
+  const times = [...Array(48).fill(20000), 40000, 20200, 12500];
+  assert.deepEqual(peakSeries(times), [40, 20.2]);
+  assert.deepEqual(peakSeries([16500, 2050000, 14999]), [2050, 0, 14.999]);
+});
+
 test('field: only a matching live result gets a timing badge, snapshots stay frozen', t => {
   const root = sandbox(t);
   const write = (key, data) => writeFileSync(join(root, '05', key), JSON.stringify(data));
   const inspect = () => mission(root, jobs[4], 1);
   assert.equal(inspect().ready, false);
   write('review.json', log);
+  assert.equal(inspect().ready, false);
   write('30.png', '');
   assert.equal(inspect().ready, true);
   assert.equal(inspect().stats, null);
   write('bench.json', { ...log, ticks: 4000, intervals: [18000] });
+  assert.equal(inspect().stats, null);
+  write('bench.json', { ...log, mission: { clues: 4 }, intervals: [18000] });
+  assert.equal(inspect().stats, null);
+  write('bench.json', { ...log, px: '(960, 600)', intervals: [18000] });
   assert.equal(inspect().stats, null);
   write('bench.json', { ...log, intervals: [18000, 18000] });
   assert.equal(inspect().stats.frames, 2);

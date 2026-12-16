@@ -1,5 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { tellFrames } from './field_tells.mjs';
 import { jobs, live, valid } from './field.mjs';
 import { readJson } from '../lib/repo.mjs';
@@ -34,19 +35,35 @@ const latest = (base, path) => statSync(join(base, path), { throwIfNoEntry: fals
 const cmd = (name, args, folder) => writeFileSync(join(folder, name + '.cmd'),
   '@echo off\r\ncd /d "%~dp0..\\.."\r\nnode tools/dev/' + args + '\r\nif errorlevel 1 pause\r\n');
 
+// Group by elapsed time, not nominal ticks. A hitch must stay visible even if the
+// next few frames are short. Classify each interval by when it began.
+export function peakSeries(us) {
+  const values = [];
+  let elapsed = 0;
+  for (const delay of us) {
+    const second = Math.floor(elapsed / 1e6);
+    while (values.length <= second) values.push(0);
+    values[second] = Math.max(values[second], delay / 1000);
+    elapsed += delay;
+  }
+  return values;
+}
+
 export function mission(dir, row, phase) {
   const [id, , name, genre, slug, brief] = row;
   const prefix = id + '/';
   const review = load(dir, prefix + 'review.json');
-  const ready = valid(review) && review.frames?.length > 0;
+  const ready = valid(review) && Array.isArray(review.frames) && review.frames.length > 0 &&
+    review.frames.every(t => Number.isInteger(t) && file(dir, prefix + t + '.png'));
   const run = ready ? review : load(dir, 'early/' + id + '/check.json');
   const source = ready ? prefix : 'early/' + prefix;
   const frames = (ready ? run.frames : load(dir, source + 'frames.json') || [])
     .filter(t => Number.isInteger(t) && file(dir, source + t + '.png'))
-    .map(t => ({ label: (t / 60).toFixed(1) + ' s', url: source + t + '.png' }));
+    .map(t => ({ tick: t, label: (t / 60).toFixed(1) + ' s', url: source + t + '.png' }));
   const proof = valid(run);
   const bench = ready && load(dir, prefix + 'bench.json');
-  const match = other => valid(other) && other.ticks === run.ticks;
+  const match = other => valid(other) && other.ticks === run.ticks && other.px === run.px &&
+    isDeepStrictEqual(other.mission, run.mission);
   const stats = ready && match(bench) ? live(bench) : null;
   const movie = prefix + 'play.mp4';
   const film = ready && match(load(dir, prefix + 'film.json')) &&
@@ -55,7 +72,7 @@ export function mission(dir, row, phase) {
   const state = ready ? 'Playable' : frames.length || proof ? 'Preview' : hour <= phase ? 'In progress' : 'Planned';
   const art = '../genres/' + id + '_' + slug + '.png';
   return { id, name, genre, brief, focus: focus[id], controls: controls[id],
-    hour, state, art: file(dir, art) ? art : '', frames, ready, film, stats,
+    hour, state, peaks: stats ? peakSeries(bench.intervals) : [], art: file(dir, art) ? art : '', frames, ready, film, stats,
     hero: Math.max(0, frames.findIndex(f => f.url === source + heroes[id] + '.png')),
     time: proof ? run.ticks / 60 : null, info: proof ? run.mission : null };
 }
@@ -107,7 +124,8 @@ export function publish(dir, hour = '') {
   }
   cmd('Play Side Missions', 'field.mjs play', dir);
   const label = String(phase).padStart(2, '0');
-  const meta = { label, built: new Date().toISOString(), data };
+  const history = ['01', '02', '03'].filter(key => file(dir, 'hour-' + key + '.html'));
+  const meta = { label, built: new Date().toISOString(), data, history };
   const render = value => readFileSync(new URL('./field_view.html', import.meta.url), 'utf8')
     .replace('/*PAYLOAD*/', () => JSON.stringify(value).replaceAll('<', '\\u003c'));
   const dest = join(dir, 'index.html');
