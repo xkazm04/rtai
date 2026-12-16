@@ -33,43 +33,60 @@ static func sample(cue: FinaleCue, age: int) -> FinaleMotion:
 		return m
 	match cue.family:
 		&"impact":
-			m._break_stride()
+			m._break_stride(cue.weapon)
 		&"heavy":
-			m._unload()
+			m._unload(cue.weapon)
 		&"claw":
 			m._pivot()
 		&"blade":
 			m._release(cue.weapon)
 		&"electric":
-			m._lock()
+			m._lock(cue.weapon)
 		&"fire":
 			m._seize()
 		&"energy":
-			m._power_down()
+			m._power_down(cue.weapon)
 	m.turn *= m._sign
 	return m
 
 
-func _break_stride() -> void:
+func _break_stride(weapon: StringName) -> void:
 	var snap: float = _arc(0, 3, 11)
+	var burst: bool = weapon in [&"machine_pistol", &"assault_rifle", &"assault-rifle", &"gatling"]
+	var delay: int = 0
+	if burst:
+		delay = 9 if weapon == &"gatling" else 5
+		snap = _arc(0, 3, 7) + _arc(5, 8, 14) * 0.83
+		if delay > 5:
+			snap += _arc(11, 14, 19) * 0.58
+	elif weapon == &"gloria":
+		snap = _arc(0, 4, 16)
+		delay = 4
 	if _step:
 		shift = _speed * 4.0 * _ramp(0, 15)
-		var skip: float = _arc(6, 9, 16)
+		var skip: float = _arc(6 + delay, 9 + delay, 16 + delay)
 		turn = snap * 0.19 + skip * 0.31
 		lift = skip * (4.0 if _metal else 2.0)
 		shift.y -= lift
 		dip = snap * 0.13 + skip * 0.19
-		_fall(13, 25)
+		_fall(13 + delay, 25 + delay)
 	else:
 		turn = snap * (0.13 if _metal else 0.29)
 		dip = snap * (0.27 if _metal else 0.08)
 		shift = _dir * 4.0 * _ramp(0, 6)
-		_fall(6, 17 if _metal else 21)
+		_fall(6 + delay, (17 if _metal else 21) + delay)
 
 
-func _unload() -> void:
+func _unload(weapon: StringName) -> void:
 	var land: float = 21.0 if _step else 14.0
-	var arc: float = _arc(0, land * 0.44, land)
+	var power: float = 1.0
+	if weapon == &"hand_cannon":
+		power = 0.68
+		land -= 2.0
+	elif weapon == &"mini_nuke":
+		power = 1.16
+		land += 3.0
+	var arc: float = _arc(0, land * 0.44, land) * power
 	var rock: float = _arc(land, land + 3, land + 9)
 	shift = _dir * (23.0 if _step else 12.0) * _ramp(0, land + 4)
 	shift += _speed * 1.6 * _ramp(0, land)
@@ -103,10 +120,16 @@ func _release(weapon: StringName) -> void:
 	_fall(cut + 2, cut + (10.0 if _step else 16.0))
 
 
-func _lock() -> void:
+func _lock(weapon: StringName) -> void:
 	var lock: float = 13.0 if _step else 19.0
+	if weapon == &"electro_baton":
+		lock += 5.0
+	elif weapon == &"claw_shock":
+		lock -= 3.0
 	dip = -0.10 * _arc(0, 2, lock) + 0.25 * _arc(lock, lock + 4, lock + 9)
 	turn = -0.13 * _arc(0, 2, 8)
+	if weapon == &"claw_shock":
+		turn += 0.27 * _arc(5, lock, lock + 6)
 	shift = _speed * (2.7 if _metal else 1.6) * _ramp(lock - 5, lock + 4)
 	_fall(lock + 4, lock + (14.0 if _metal else 11.0))
 
@@ -119,12 +142,19 @@ func _seize() -> void:
 	_fall(24 if _step else 17, 45 if _step else 39)
 
 
-func _power_down() -> void:
+func _power_down(weapon: StringName) -> void:
 	var hang: float = 26.0 if _step else 18.0
+	var cycles: float = 0.58
+	if weapon == &"ray_gun":
+		hang += 6.0
+		cycles = 0.0
+	elif weapon == &"plasma_rifle":
+		hang -= 4.0
+		cycles = 0.22
 	shift = _speed * 1.7 * _ramp(0, hang)
 	lift = (14.0 if _step else 8.0) * _ramp(0, 8) * (1.0 - _ramp(hang, hang + 8))
 	shift.y -= lift
-	turn = sin(_t * 0.58) * _arc(0, 7, hang) * (0.17 if _metal else 0.08)
+	turn = sin(_t * cycles) * _arc(0, 7, hang) * (0.17 if _metal else 0.08)
 	_fall(hang, hang + 13)
 
 

@@ -17,6 +17,12 @@ class Sheet:
 
 	func lead(card: Sprite2D, fallback: Vector2) -> Vector2:
 		var file_id: String = card.texture.resource_path.get_file()
+		if file_id == file and card.frame < ink.size():
+			var source: Vector2 = ink[card.frame]
+			var box: Rect2 = card.get_rect()
+			if card.flip_h:
+				source.x = box.size.x - source.x
+			return card.transform * (box.position + source)
 		if not starts.has(file_id):
 			return fallback
 		var grid: PackedFloat32Array = starts[file_id]

@@ -14,6 +14,7 @@ var _live: Sprite2D
 var _fall: Sprite2D
 var _fixed: bool
 var _new: bool
+var _broken: bool
 var _base: Vector2
 var _reg: FinaleRegistration
 var _lead: FinaleLead
@@ -40,6 +41,7 @@ static func snapshot(host: ArenaRigs, cue: FinaleCue, road: GauntletRest) -> Fin
 	shot._live.transform = shot._start
 	shot._fixed = cue.fixed
 	shot._new = card is NewFoeCard
+	shot._broken = shot._new and card.vframes == NewFoeDown.ROWS
 	if not shot._sheet(cue):
 		shot.free()
 		return null
@@ -160,7 +162,9 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 	scale = Vector2.ONE * sink
 	_pivot.rotation = m.turn
 	_pivot.scale.y = 1.0 - m.dip
-	_live.visible = m.fold < 0.0
+	# A stance break is a bent, recoverable pose. Playing it before DYING
+	# makes the snapper drop its neck then stand up again.
+	_live.visible = m.fold < (0.25 if _new else 0.0)
 	_fall.visible = not _live.visible
 	if _live.visible:
 		var releasing: bool = _plate != null and _plate.unwind(_live, age)
@@ -174,7 +178,7 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 	KillFallCells.face(_fall, m.heading if _fixed else _end_heading)
 	var row: int = roundi(m.fold * (_fall.vframes - 1))
 	if _new:
-		row = NewFoeDown.BROKEN_A if m.fold < 0.25 else NewFoeDown.DYING
+		row = NewFoeDown.BROKEN_B if _broken else NewFoeDown.DYING
 		if m.fold >= 0.84:
 			row = NewFoeDown.WRECK
 	_fall.frame_coords = Vector2i(_fall.frame_coords.x, row)

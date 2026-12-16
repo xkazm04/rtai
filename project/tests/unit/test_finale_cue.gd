@@ -159,3 +159,31 @@ func test_reach_is_mirrored_in_the_same_cell_as_the_final_live_drawing() -> void
 	assert_eq(right.x, -left.x)
 	assert_eq(right.y, left.y)
 	grid.free()
+
+
+func test_single_burst_and_sustained_hits_have_distinct_body_timing() -> void:
+	for actor: StringName in [&"robot_thug", &"patrol_cop"]:
+		for speed: Vector2 in [Vector2.ZERO, Vector2.LEFT * 2.0]:
+			for family: StringName in [&"impact", &"heavy", &"electric", &"blade", &"energy"]:
+				var unique: Array[Array] = []
+				for id: StringName in FAMILIES[family]:
+					var track: Array[float] = _trace(_cue(actor, id, speed))
+					if not unique.has(track):
+						unique.append(track)
+				assert_gte(unique.size(), 3, "%s at %s %s" % [actor, speed, family])
+
+
+func test_grounded_starts_and_limited_clearance_for_every_source() -> void:
+	for family: StringName in FAMILIES:
+		for id: StringName in FAMILIES[family]:
+			for speed: Vector2 in [Vector2.ZERO, Vector2.RIGHT * 4.0]:
+				var cue: FinaleCue = _cue(&"robot_gunner", id, speed)
+				var first: FinaleMotion = FinaleMotion.sample(cue, 0)
+				assert_eq(first.shift, Vector2.ZERO)
+				assert_eq(first.turn, 0.0)
+				assert_eq(first.dip, 0.0)
+				var within: bool = true
+				for age: int in FinaleMotion.SPAN + 1:
+					var m: FinaleMotion = FinaleMotion.sample(cue, age)
+					within = within and m.lift >= 0.0 and m.lift < 25.0 and absf(m.turn) < 0.8
+				assert_true(within, id)

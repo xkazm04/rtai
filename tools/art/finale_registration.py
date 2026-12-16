@@ -55,9 +55,10 @@ def measure(path, rows):
                 raise ValueError(f"empty pose in {path}")
             left, right = bounds(x)
             top, bottom = bounds(y)
-            # The last shield frame has two separate figures. Retain the chassis when
-            # registering the pose. Both pieces still contribute to the bounds.
-            if path.name == "shield_robot_fall.png" and len(result) >= 10:
+            # Keep tracking the chassis or jacket after the shield or pack comes
+            # loose. Both pieces still contribute to the footprint for street placement.
+            if ((path.name == "shield_robot_fall.png" and len(result) >= 10)
+                    or (path.name == "rocket_trooper_fall.png" and len(result) >= 5)):
                 _, labels, stats, _ = cv.connectedComponentsWithStats((cell > 100).astype(np.uint8))
                 y, x = np.where(labels == 1 + np.argmax(stats[1:, cv.CC_STAT_AREA]))
             result.append([round(x.mean() + 0.5), round(y.mean() + 0.5), left, top, right, bottom])
