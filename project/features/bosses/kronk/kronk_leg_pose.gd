@@ -120,8 +120,8 @@ static func sheet(pose: StringName) -> Texture2D:
 static func draw(trunk: KronkTrunk, ci: CanvasItem, src: Rect2, dst: Rect2) -> bool:
 	if trunk.legs == null or trunk.torso == null:
 		return false
-	if trunk.transfer != null and trunk.transfer.age < KronkTransfer.PASS:
-		trunk.transfer.draw_pass(trunk, ci, src, dst)
+	if trunk.transfer != null:
+		trunk.transfer.draw_pass(trunk, ci, dst)
 		return true
 	var n: float = trunk.leg_pose.get_size().x
 	var u0: float = (src.end.x if trunk.flip else src.position.x) / n

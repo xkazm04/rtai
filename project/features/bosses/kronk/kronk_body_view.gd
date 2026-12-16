@@ -47,8 +47,9 @@ func _ready() -> void:
 	if ResourceLoader.exists(SHEET):
 		_sheet = load(SHEET) as Texture2D
 	_trunk.load_art()
-	if LaunchArgs.on(KronkTransfer.FLAG) and not MotionPolicy.reduced():
+	if LaunchArgs.on(KronkTransfer.FLAG) and BossArtN40.on() and not MotionPolicy.reduced():
 		_transfer = KronkTransfer.new()
+		_trunk.sockets = true
 	_gait.scale_k = BODY_SCALE / KronkGait.SHEET_SCALE
 	_beats.steps = _steps
 	_beats.view = self
@@ -91,10 +92,7 @@ func _walk(ticks: int) -> void:
 	else:
 		_gait.step(fight.body.pos, fight.body.facing, column(fight.body.facing), ticks)
 	if _transfer != null:
-		var pose: StringName = KronkLegPose.of(fight, stance, _gait.vel.length())
-		if _hop > 0.0:
-			pose = &"air"
-		_transfer.step(pose, fight.body.pos, fight.body.facing, _gait.frame(), ticks)
+		_transfer.track(fight, stance, _gait, _hop > 0.0, ticks)
 	_vel = _vel.lerp(_gait.vel, 1.0 - pow(1.0 - LEAN_FOLLOW, float(ticks)))
 	for at: Vector2 in _gait.falls:
 		_beats.footfall(fight, at)
@@ -122,6 +120,7 @@ func _draw() -> void:
 		var top_left: Vector2 = at - Vector2(size.x * 0.5, size.y - FEET_PX * BODY_SCALE)
 		top_left.y -= HOP_PX * _hop  # the lurch leaves the ground
 		_trunk.view = col
+		_trunk.facing = fight.body.facing
 		_trunk.flip = fight.body.facing.x < -0.3
 		_trunk.broken = KronkTrunk.is_broken(fight, stance)  # n39: he looks broken
 		_trunk.pose = KronkTrunk.pose_of(fight)  # n39 r2: a trunk per blow family
@@ -134,8 +133,9 @@ func _draw() -> void:
 		_trunk.leg_pose = KronkLegPose.sheet(KronkLegPose.of(fight, stance, _gait.vel.length()))
 		if _transfer != null:
 			src.position.y = _transfer.frame(_gait.frame()) * CELL
-			_transfer.apply(_trunk, fight.body.pos, BODY_SCALE)
+			_transfer.apply(_trunk, fight)
 		_trunk.draw(self, _sheet, src, Rect2(top_left, size))
+		_paint.pins = _trunk.pins
 	_paint.cultists(self, standing_adds(), fight.body.pos.y, false)
 
 

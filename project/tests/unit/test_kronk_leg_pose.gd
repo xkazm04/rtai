@@ -126,3 +126,45 @@ func test_the_lurch_gathers_low_and_lands_spread() -> void:
 	assert_eq(KronkLegPose.of(f, null), KronkLegPose.WIDE, "and lands on spread feet")
 	m.stride.lurch = KronkStride.Lurch.NONE
 	assert_eq(KronkLegPose.of(f, null), &"")
+
+
+## During release the same drawings are loaded through two planted soles.
+func test_close_feet_share_the_correction() -> void:
+	var at: Vector4 = KronkPads.pair(&"", 2, 4)
+	var d: Vector4 = KronkAnkles.solve(at, at + Vector4(-90, 54, 94, -47))
+	assert_eq(Vector2(d.x, d.y), Vector2(d.z, d.w))
+
+
+func test_a_high_crossing_knee_keeps_the_centre_ribbon_face_up() -> void:
+	var art: KronkAnkles = KronkAnkles.new()
+	art.dip = 30.3
+	art.nominal = KronkPads.pair(&"", 3, 5)
+	art.adjustment = Vector4(97.9, -37.9, 52.5, 91.0)
+	var rails: Vector4 = Vector4(0.0, 0.453125, 0.5572917, 1.0)
+	art._bend(Rect2(0, 0, 576, 576), rails, 0.0)
+	for i: int in range(0, art._indices.size(), 3):
+		var a: Vector2 = art._points[art._indices[i]]
+		var b: Vector2 = art._points[art._indices[i + 1]]
+		var c: Vector2 = art._points[art._indices[i + 2]]
+		assert_gt((b - a).cross(c - a), 0.0)
+
+
+func test_boot_and_knee_keep_room_to_bend_under_full_chassis_load() -> void:
+	var rear: Vector4 = KronkPads.pair(KronkLegPose.WIDE, 8, 0)
+	var goal: Vector4 = rear + Vector4(2.0, 2.0, -34.0, -98.0)
+	var load_y: float = 28.5
+	var motion: Vector4 = KronkAnkles.solve(rear, goal, load_y)
+	var height: float = (KronkAnkles.BAND[3] - KronkAnkles.BAND[2]) * 576.0
+	assert_gt(height + (motion.w - load_y) * 0.5, height * 0.6)
+	assert_almost_eq(motion.x, 2.0, 0.001)
+	assert_almost_eq(motion.y, 2.0, 0.001)
+
+
+func test_crowding_the_shins_does_not_crush_the_inner_boot_edge() -> void:
+	for face: int in 10:
+		for row: int in 8:
+			var at: Vector4 = KronkPads.pair(&"", face, row)
+			var goal: Vector4 = at + Vector4(80, 65, -96, -64)
+			var motion: Vector4 = KronkAnkles.solve(at, goal, 12.0)
+			var seam: float = 2.0 * KronkAnkles._seam(at.z - at.x)
+			assert_gte(seam + motion.z - motion.x, 0.49 * seam)
