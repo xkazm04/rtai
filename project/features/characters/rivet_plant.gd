@@ -60,6 +60,7 @@ var _carry: float = 0.0
 var _sheet: RID
 var _support: int = -1
 var _ground: Vector2
+var _origin: Vector2
 var _when: float = -1.0
 var _legs: RivetSoleSheet = RivetSoleSheet.new()
 
@@ -168,6 +169,11 @@ func _follow(card: Sprite2D, offset: Vector2, reach: float, time: float, sole: f
 		var carry: Vector2 = _ground - point
 		if carry.distance_to(offset) < reach * 1.4:
 			chosen = carry.limit_length(reach)
+		elif card.global_position.distance_to(_origin) < reach:
+			# The body is still here, but the next drawing has already
+			# crossed it. Meet the trailing toe without folding the shin.
+			chosen = offset.move_toward(carry, reach * 0.5).limit_length(reach)
+	_origin = card.global_position
 	_sheet = rid
 	_support = leg
 	_when = time

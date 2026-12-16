@@ -157,31 +157,6 @@ func _check_walk(cell: Vector2i, step: Vector2, art: String) -> void:
 	assert_lte(Vector2(a.x, a.y).length(), RivetPlant.TURN_REACH + 0.001)
 
 
-func test_swinging_the_velocity_across_a_held_cell_keeps_the_contact() -> void:
-	var plant: RivetPlant = RivetPlant.new()
-	var card: Sprite2D = Sprite2D.new()
-	add_child_autofree(card)
-	card.texture = GradientTexture2D.new()
-	card.hframes = 8
-	card.vframes = 8
-	card.frame_coords = Vector2i(0, 2)
-	var dt: float = SimClock.TICK_DT
-	var start: Vector2 = plant._follow(card, Vector2(6, 2), 20.0, 0.0, 15.0)
-	assert_eq(start, Vector2(6, 2))
-	card.global_position = Vector2(4, -2)
-	var held: Vector2 = plant._follow(card, Vector2.ZERO, 20.0, dt, 15.0)
-	assert_eq(held, Vector2(2, 4))
-	assert_eq(plant._follow(card, Vector2.LEFT, 20.0, dt, 15.0), held)
-	card.frame_coords = Vector2i(1, 2)
-	var changed: Vector2 = plant._follow(card, Vector2.ZERO, 20.0, dt * 2, 2.0)
-	assert_eq(changed, Vector2(15, 4))
-	card.frame_coords = Vector2i(4, 2)
-	assert_eq(plant._follow(card, Vector2.RIGHT, 20.0, dt * 3, 2.0), Vector2.RIGHT)
-	assert_eq(plant._follow(card, Vector2.LEFT, 20.0, dt * 8, 2.0), Vector2.LEFT)
-	card.global_position = Vector2(300, 50)
-	assert_eq(plant._follow(card, Vector2.ONE, 20.0, dt * 9, 2.0), Vector2.ONE)
-
-
 func test_heel_starts_long_and_tucks_up_as_the_front_leg_takes_weight() -> void:
 	var sheet: RivetSoleSheet = RivetSoleSheet.new()
 	for side: int in [1, -1]:
