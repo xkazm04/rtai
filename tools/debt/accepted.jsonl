@@ -987,3 +987,4 @@
 {"branch":"main","date":"2026-12-16","file":"project/dev/boss3d","from":0,"metric":"dev_loc","reason":"Add development adapters, testable driving and carrier motion rigs, and responsive boss poses across the workshop","to":4750}
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Add development adapters, testable driving and carrier motion rigs, and responsive boss poses across the workshop","to":25385}
 {"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Dev stealth encounter adds observer memory, a cancellable terminal trade and a pose-driven 3D press","to":25695}
+{"branch":"main","date":"2026-12-16","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Dev-only mapped button runner, Rewire trade, forecast, articulated payout and deterministic balance study for branch verification","to":26196}

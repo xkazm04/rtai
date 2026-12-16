@@ -104,7 +104,7 @@ func _extra(p: Vector2, extra: int, col: Color) -> void:
 
 func _power() -> void:
 	var center := Vector2(77, 655)
-	var factor: int = 4 if d.turn >= 5 else 3
+	var factor: int = maxi(4 if d.turn >= 5 else 3, d.energy)
 	var color: Color = MINT if d.energy else GRAY
 	disc(center, 81., BLACK)
 	disc(center, 77., SLATE)

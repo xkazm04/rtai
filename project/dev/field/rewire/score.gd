@@ -53,6 +53,9 @@ func update(d: RewireClock09) -> void:
 		_play(SOUND.ZAP, -17, -14.)
 	if d.age == 0:
 		_turn(d)
+	if d.stage == STAGE.TAKE and d.pledge.paid >= 0 and d.age == 9:
+		_play(SOUND.THUD, 3, -9.)
+		_play(SOUND.ZAP, -12, -9.)
 	if d.stage == STAGE.DRAW and d.age in [3, 7, 11, 15, 19]:
 		_play(SOUND.CARD, 1 + d.age % 8, -19.)
 	if d.stage in [STAGE.PLAY, STAGE.REPLY]:
@@ -127,6 +130,9 @@ func _rhythm(t: int, night: bool) -> void:
 
 
 func _finale(d: RewireClock09) -> void:
+	if d.hp > 0 and d.dealer == 0 and d.vault < 3 and d.age in [8, 24, 50, 67]:
+		_play(SOUND.THUD, 7 - (d.age >> 1), -10.)
+		_play(SOUND.CARD, -12 + (d.age >> 2), -15.)
 	if d.age in [1, 9, 17, 25, 33, 49]:
 		var phrase: Array[int] = [0, 4, 7, 11, 14, 19]
 		if d.hp <= 0:

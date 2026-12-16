@@ -17,7 +17,7 @@ export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","In
   ["07","switchyard","Switchyard","Precision platformer","switchyard","Take the high route across the moving cranes."],
   ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
   ["10","mail","Air Mail","Arcade flight","air_mail","Carry the missing shipment across the harbour."]];
-const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | review id | film id | page [hour]]';
+const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | study id | review id | film id | page [hour]]';
 const root = join(ROOT, 'build/field');
 
 export function live(log) {
@@ -33,6 +33,10 @@ export function valid(log) {
 
 async function main([mode = 'play', id = '', ...extra]) {
   if (extra.length) throw Error(usage);
+  if (mode === 'study') {
+    const { study } = await import('./field_study.mjs');
+    return study(id);
+  }
   if (mode === 'page') {
     const { publish } = await import('./field_page.mjs');
     return console.log(publish(root, id));

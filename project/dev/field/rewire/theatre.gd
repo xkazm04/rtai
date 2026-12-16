@@ -14,6 +14,7 @@ var art := RewireFloor09.new()
 var front := CanvasLayer.new()
 var rear := CanvasLayer.new()
 var calm: bool
+var _payout := RewirePayout09.new()
 var _prior: Camera3D
 var _aliasing: Viewport.MSAA
 var _aa: Viewport.ScreenSpaceAA
@@ -68,6 +69,8 @@ func _rig() -> void:
 	dealer.position = Vector3(3.19, 0, 0)
 	dealer.build(kit.armor[1])
 	add_child(vault)
+	add_child(_payout)
+	_payout.build(dealer, calm)
 
 
 func _exit_tree() -> void:
@@ -101,6 +104,7 @@ func pose(d: RewireClock09) -> void:
 		_resize()
 	courier.pose(d)
 	dealer.pose(d)
+	_payout.pose(d, courier, dealer)
 	vault.pose(d, courier)
 	if d.shoe.night != art.night:
 		_swap(d.shoe.night)

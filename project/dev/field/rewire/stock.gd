@@ -13,7 +13,7 @@ func _draw() -> void:
 	panel(blue, DARK, 18., SLATE, 3.)
 	title(tr(&"REWIRE__DECK_TITLE"), Vector2(262, 162), 33, MINT, 275.)
 	label(tr(&"REWIRE__DECK_DRAFT"), Vector2(701, 162), 18, PAPER, 557.)
-	var count: int = d.shoe.STOCK.size() + d.shoe.additions.size()
+	var count: int = d.shoe.STOCK.size() + d.shoe.additions.size() - d.pledge.removed.size()
 	var tag := Rect2(1007, 144, 157, 38)
 	panel(tag, INK, 13., GOLD, 2.)
 	label(tr(&"REWIRE__DECK_CARD").format({"n": count}), tag.get_center(), 19, PALE)

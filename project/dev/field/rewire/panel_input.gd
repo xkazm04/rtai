@@ -3,6 +3,7 @@ extends RefCounted
 ## Input events are buffered only until the next live physics tick.
 const STAGE = RewireClock09.Stage
 const SWITCH := Rect2(125, 705, 1030, 65)
+const PAWN := Rect2(1051, 446, 213, 147)
 const END := Rect2(1132, 530, 134, 91)
 var pointer := Vector2.INF
 var mouse: bool
@@ -62,7 +63,10 @@ func read(d: RewireClock09, layout: RewireTheatre09, hand: RewireHand09) -> void
 		mouse = false
 	var timing: bool = d.stage in [STAGE.PLAY, STAGE.REPLY]
 	tap = _confirm or (click and (timing or option >= 0))
-	if _peek(d, point, click):
+	if d.stage == STAGE.DRAFT and (_end or (click and PAWN.has_point(point))):
+		option = RewirePledge09.OPTION
+		tap = false
+	elif _peek(d, point, click):
 		option = -1
 		tap = false
 	elif d.stage in [STAGE.HAND, STAGE.DRAFT]:

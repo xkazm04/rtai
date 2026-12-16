@@ -80,6 +80,7 @@ func _place(index: int, d: RewireClock09, draft: bool, fresh: bool) -> void:
 	var x: float = 650 + side * (267 if draft else 179)
 	if raised >= 0 and not draft and d.cards().size() == 5:
 		x += 17. * signi(index - raised)
+	x -= 10. if draft and side > 0. else 0.
 	var y: float = 601. + side * side * 5.
 	var rot: float = .091 * side
 	var size: float = 1.

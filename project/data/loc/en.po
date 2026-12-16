@@ -2806,6 +2806,69 @@ msgstr "Play the Key or return a hit to turn another lock."
 msgid "REWIRE__CLOSE_NIGHT"
 msgstr "Red-eye  /  {turns} turns   /   {cards} plays   /   {perfect} perfect"
 
+msgid "REWIRE__IF_PLAY"
+msgstr "Play this and end • no timing bonus"
+
+msgid "REWIRE__IF_END"
+msgstr "End now • no timing bonus"
+
+msgid "REWIRE__AFTER"
+msgstr "Rivet  {hp} HP     /     Dealer  {house} HP"
+
+msgid "REWIRE__FINGER"
+msgstr "PAWN A FINGER"
+
+msgid "REWIRE__OBTAINED"
+msgstr "FINGER SOLD"
+
+msgid "REWIRE__COST"
+msgstr "−{n} hull     +{bonus} energy now"
+
+msgid "REWIRE__BURN"
+msgstr "Remove {card}"
+
+msgid "REWIRE__SELL"
+msgstr "Add trade"
+
+msgid "REWIRE__UNSELL"
+msgstr "Cancel trade"
+
+msgid "REWIRE__TOO_LOW"
+msgstr "Too little hull"
+
+msgid "REWIRE__DOWN"
+msgstr "↓   {name}"
+
+msgid "REWIRE__SELECT"
+msgstr "Click   {name}"
+
+msgid "REWIRE__SOLD"
+msgstr "Paid in full"
+
+msgid "REWIRE__OFFER"
+msgstr "Trade a digit for a better hand?"
+
+msgid "REWIRE__OFFER@joke"
+msgstr "How attached are you to that finger?"
+
+msgid "REWIRE__CUT"
+msgstr "I'll keep the finger."
+
+msgid "REWIRE__CUT@joke"
+msgstr "I’ll put it with the other poor bastards."
+
+msgid "REWIRE__REPO"
+msgstr "Dealer offline. All accounts closed."
+
+msgid "REWIRE__REPO@joke"
+msgstr "Keep the fucking change."
+
+msgid "REWIRE__HUMAN"
+msgstr "Dealer wins. Rivet goes to parts."
+
+msgid "REWIRE__HUMAN@joke"
+msgstr "The house takes the rest of the hand."
+
 msgid "SILENT__APRON"
 msgstr "Take the lift or the service duct"
 

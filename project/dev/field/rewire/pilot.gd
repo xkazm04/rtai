@@ -6,6 +6,8 @@ const STAGE = RewireClock09.Stage
 var tap: bool
 var option: int
 var aim: int
+var sell_on: int = 5
+var unlock: bool = false
 
 
 func read(d: RewireClock09) -> void:
@@ -21,17 +23,24 @@ func read(d: RewireClock09) -> void:
 func _choose(d: RewireClock09) -> void:
 	var draft: bool = d.stage == STAGE.DRAFT
 	var hesitation: int = 36 if draft else 18
+	if draft and d.turn == sell_on and d.age == 62 and d.pledge.available(d.hp):
+		option = RewirePledge09.OPTION
+		return
 	if d.age == 0:
 		aim = _draft(d) if draft else _plan(d)
 	if d.age >= hesitation:
 		var step: int = signi(aim - d.pick)
 		if d.age % 10 == 0 and step:
 			option = d.pick + step
-	var delay: int = 104 if draft else 71 + (d.turn + d.plays * 3) % 13
+	var delay: int = 139 if draft else 71 + (d.turn + d.plays * 3) % 13
 	tap = d.pick == aim and d.age >= delay
 
 
 func _draft(d: RewireClock09) -> int:
+	if unlock:
+		for id: int in [CARD.KEY, CARD.PRISM, CARD.REWIRE]:
+			if d.shoe.offers.has(id):
+				return d.shoe.offers.find(id)
 	match d.turn:
 		3:
 			return 0
@@ -57,6 +66,11 @@ func _plan(d: RewireClock09) -> int:
 
 
 func _rank(d: RewireClock09, card: int) -> int:
+	if unlock and card == CARD.KEY:
+		return 201
+	if unlock and d.vault > 0 and not d.thorn and not d.flipped:
+		if card in [CARD.REWIRE, CARD.GUARD, CARD.PRISM]:
+			return 188
 	var rank: int = 1
 	var risk: int = d.total() - d.block
 	var vulnerable: bool = risk >= d.hp

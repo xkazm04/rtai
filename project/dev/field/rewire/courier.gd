@@ -68,6 +68,9 @@ func pose(d: RewireClock09) -> void:
 	_closing = _attack * float(d.card != CARD.ROLL)
 	_skip = _swing * float(d.card == CARD.DASH)
 	_reach = _swing - _attack - _skip + float(d.card == CARD.ROLL) * _attack
+	if d.stage == STAGE.TAKE and d.pledge.paid >= 0:
+		_reach = 1. - smoothstep(13., 36., d.age)
+		_hurt = sin(PI * smoothstep(8., 27., d.age))
 	var raised: bool = d.stage == STAGE.REPLY and not d.flipped
 	_guard = (
 		float(raised)

@@ -75,7 +75,7 @@ func _counter(color: Color) -> void:
 
 func _close() -> void:
 	var cash: bool = d.vault >= 3
-	if d.hp <= 0:
+	if d.hp <= 0 or not cash:
 		return
 	var count: int = 16 if calm else 60
 	for i: int in count:
@@ -85,13 +85,9 @@ func _close() -> void:
 		var p: Vector2 = _pop(i, t)
 		var angle: float = .67 * i + .171 * t
 		draw_set_transform(p, angle, Vector2(maxf(.057, absf(sin(angle))), 1.))
-		if cash:
-			disc(Vector2.ZERO, 14., HEAT)
-			disc(Vector2.ZERO, 11., GOLD)
-			bolt(Vector2.ZERO, 8., PALE)
-		else:
-			var colors: Array[Color] = [GOLD, MINT, HEAT, PAPER, SKY]
-			draw_rect(Rect2(-4, -9, 8, 18), colors[i % colors.size()])
+		disc(Vector2.ZERO, 14., HEAT)
+		disc(Vector2.ZERO, 11., GOLD)
+		bolt(Vector2.ZERO, 8., PALE)
 	draw_set_transform(Vector2.ZERO)
 
 

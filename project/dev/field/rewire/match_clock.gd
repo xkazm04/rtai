@@ -12,6 +12,7 @@ const TRANSFER: int = 47
 const DEAL: int = 36
 const FINALE: int = 109
 
+var pledge := RewirePledge09.new()
 var stage: int = Stage.HAND
 var tick: int
 var age: int
@@ -76,6 +77,9 @@ func advance(option: int, tap: bool, switch: bool = false) -> void:
 
 
 func _choose(option: int, tap: bool) -> void:
+	if stage == Stage.DRAFT and option == RewirePledge09.OPTION:
+		pledge.toggle(hp)
+		return
 	if (option >= 0 and option < cards().size()) or (stage == Stage.HAND and option == END_TURN):
 		if pick != option:
 			pick = option
@@ -85,6 +89,7 @@ func _choose(option: int, tap: bool) -> void:
 	slot = pick
 	previous = cards().size()
 	if stage == Stage.DRAFT:
+		pledge.settle(self, tick)
 		card = shoe.take(pick)
 		_change(Stage.TAKE)
 	elif pick == END_TURN:
@@ -136,6 +141,7 @@ func _finish() -> void:
 		reset()
 		if turn in [3, 5, 7, 9]:
 			shoe.offer()
+			pledge.offer(shoe.tray)
 			pick = 1
 			_change(Stage.DRAFT)
 		else:

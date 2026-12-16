@@ -3,6 +3,7 @@ extends Node3D
 var outcome: StringName
 var d := RewireClock09.new()
 var theatre := RewireTheatre09.new()
+var counter := RewireCounter09.new()
 var readout := RewireReadout09.new()
 var hand := RewireHand09.new()
 var route := RewireWire09.new()
@@ -23,6 +24,8 @@ func _ready() -> void:
 	route.hand = hand
 	route.board = theatre
 	readout.d = d
+	counter.d = d
+	counter.z_index = 33
 	notes.d = d
 	hand.calm = theatre.calm
 	attacks.board = theatre
@@ -39,6 +42,7 @@ func _ready() -> void:
 	theatre.front.add_child(tickets)
 	theatre.front.add_child(hand)
 	theatre.front.add_child(notes)
+	theatre.front.add_child(counter)
 	notes.z_index = 38
 	late.d = d
 	late.hand = hand
@@ -71,6 +75,8 @@ func _paint() -> void:
 	hand.update(d)
 	attacks.update()
 	impacts.update()
+	counter.mouse = controls.mouse
+	counter.queue_redraw()
 	readout.mouse = controls.mouse
 	notes.mouse = controls.mouse
 	notes.pad = controls.pad
@@ -96,6 +102,8 @@ func report() -> Dictionary:
 		"taps": d.taps,
 		"drafts": d.shoe.additions,
 		"shuffles": d.shoe.reshuffles,
+		"removed": d.pledge.removed,
+		"pledge_ticks": d.pledge.bought_at,
 		"vault": d.vault
 	}
 	if d.shoe.night:
