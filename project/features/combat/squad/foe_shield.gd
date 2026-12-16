@@ -6,6 +6,7 @@ extends RefCounted
 const LUNGE_TICKS: int = 15
 const SLAB_HALF_M: float = 0.32
 
+var shoulder: SquadShoulder
 var lunge_left: int = 0
 var block_tick: int = -1000
 var block_dir: Vector2 = Vector2.ZERO
@@ -26,7 +27,7 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 		return
 	e.cooldown = maxi(0, e.cooldown - 1)
 	var pit: EnemyPit = arena.squad_ai.pit
-	EnemyMotor.steer(e, _walk(mind, pit, map), pit.rivet_pos, pit)
+	EnemyMotor.steer(e, _walk(mind, arena.squad_ai, map), pit.rivet_pos, pit)
 	if map.clear_line(h.pos, e.pos):
 		h.pos = e.pos
 	e.pos = h.pos
@@ -44,12 +45,22 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 	arena.announce_tell(e.arch.weapon.id)
 
 
-func _walk(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+func _walk(mind: SquadMind, squad: ArenaSquad, map: GuardRouteMap) -> Vector2:
+	var pit: EnemyPit = squad.pit
 	var e: EnemyAgent = mind.agent
 	var walk: Vector2 = mind.velocity(pit, map, 0.0)
 	if FoeSig.on(pit.roster, e.arch.id):
-		var screen: Vector2 = FoeSigScreen.target(e, pit)
+		var screen: Vector2
+		if mind.decision != null:
+			if shoulder == null:
+				shoulder = SquadShoulder.new()
+			screen = shoulder.target(mind, squad, map)
+		else:
+			shoulder = null
+			screen = FoeSigScreen.target(e, pit)
 		if screen.is_finite():
+			if shoulder != null and shoulder.giving_way:
+				return e.pos.direction_to(screen) * e.arch.speed_mps
 			return EnemyMotor.arrive(e, screen, e.arch.speed_mps)
 	if not e.sees:
 		return walk

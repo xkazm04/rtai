@@ -62,3 +62,21 @@ static func removed(m: SquadMind, pit: EnemyPit, at: Vector2) -> void:
 		m.decision.cancel(W.REMOVED, pit.tick)
 		m.decision.note(W.REMOVED, pit.tick, at)
 		m.plan_pending = true
+
+
+## The route grid includes the next block and padding beyond the kerbs. Rebuilding
+## the map after losing a car must not make that space available to the squad.
+static func rebuilt(arena: CombatArena, limit: float) -> void:
+	if not is_finite(limit) or not GauntletCombat.regular_wave(arena):
+		return
+	var squad: ArenaSquad = arena.squad_ai
+	if squad.pit.tactics == null or not squad.pit.tactics.reconsider:
+		return
+	squad.pit.bounds.end.x = minf(limit, squad.pit.bounds.end.x)
+	for m: SquadMind in squad.minds.values():
+		if m.decision != null:
+			m.decision.bounds = squad.pit.bounds
+			if m.decision.turn.bend.is_finite():
+				m.decision.cancel(W.NEW_MAP, squad.pit.tick)
+				m.decision.turn.clear()
+				m.plan_pending = true

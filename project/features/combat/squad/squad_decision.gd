@@ -23,7 +23,9 @@ enum Why {
 	EXIT,
 	DOUBLED_BACK,
 	REGROUP,
-	PARTNER_LOST
+	PARTNER_LOST,
+	SCREEN,
+	MAKE_ROOM
 }
 
 const FLAG: String = "--mind-n42"
@@ -70,24 +72,6 @@ static func observe(arena: CombatArena) -> void:
 			m.decision = SquadDecision.new()
 		m.decision.bounds = squad.pit.bounds
 		m.decision.sense(m, squad.pit)
-
-
-## The route grid includes the next block and padding beyond the kerbs. Rebuilding
-## the map after losing a car must not make that space available to the squad.
-static func rebuilt(arena: CombatArena, limit: float) -> void:
-	if not is_finite(limit) or not GauntletCombat.regular_wave(arena):
-		return
-	var squad: ArenaSquad = arena.squad_ai
-	if squad.pit.tactics == null or not squad.pit.tactics.reconsider:
-		return
-	squad.pit.bounds.end.x = minf(limit, squad.pit.bounds.end.x)
-	for m: SquadMind in squad.minds.values():
-		if m.decision != null:
-			m.decision.bounds = squad.pit.bounds
-			if m.decision.turn.bend.is_finite():
-				m.decision.cancel(Why.NEW_MAP, squad.pit.tick)
-				m.decision.turn.clear()
-				m.plan_pending = true
 
 
 func note(reason: Why, tick: int, goal: Vector2 = Vector2.INF) -> void:

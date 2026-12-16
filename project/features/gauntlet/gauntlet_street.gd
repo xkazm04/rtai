@@ -154,7 +154,7 @@ func step(stage: ArenaStage, _tick: int) -> void:
 
 func rebuild(stage: ArenaStage) -> void:
 	_install(stage)
-	SquadDecision.rebuilt(stage.arena, forward_limit)
+	SquadPosts.rebuilt(stage.arena, forward_limit)
 
 
 ## Stations supply shot and body collision. A back wall closes only the retired edge.
