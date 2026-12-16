@@ -1,0 +1,195 @@
+extends "res://dev/cast/cast_lineup.gd"
+## Staged drawing study. The studio supplies marks and intent, then the live feed, LOD,
+## damage events and views own every pixel. One tick per frame under --fixed-fps 60.
+## GTAI_ACTING_TRACE writes the pose visible AFTER frame_pre_draw, including planted feet.
+
+const KNOWN_FLAGS: PackedStringArray = ["--pitch", "--ticks", "--cut", "--matte"]
+const LEADS: Array[StringName] = [&"patrol_cop", &"contractor", &"robot_thug", &"robot_gunner"]
+const OTHERS: Array[StringName] = [&"riot_cop", &"swat", &"rocket_trooper", &"shield_robot"]
+const CYCLE: int = 180
+const STRIKE: int = 76
+const IMPACT: int = 121
+const DUE: int = 129
+const STEP_M: float = 0.045
+const TURRET: StringName = &"sentry_turret"
+const FACES: Array[Vector2] = [
+	Vector2(1, 1),
+	Vector2(-1, 1),
+	Vector2.RIGHT,
+	Vector2.LEFT,
+	Vector2(1, -1),
+	Vector2(-1, -1),
+	Vector2.DOWN,
+	Vector2.UP,
+]
+
+var _host: ArenaRigs
+var _cast: Array[Fighter] = []
+var _trace: ActingTrace
+var _frame: int = -1
+var _ticks: int
+var _cut: int
+
+
+func _ready() -> void:
+	_board.free()
+	var args: ArenaArgs = ArenaArgs.parse()
+	_pitch = args.text("--pitch", "55").to_int()
+	_ticks = args.text("--ticks", "1440").to_int()
+	_cut = args.text("--cut", "-1").to_int()
+	_ppm = 32
+	if _pitch not in [0, 55, 70] or _ticks <= 0 or _cut >= _ticks:
+		_fail("use pitch 0, 55 or 70 and cut < ticks")
+		return
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	ViewMode.select("top" if _pitch == 0 else "combo")
+	if _pitch > 0:
+		ViewMode.shared().set_pitch(float(_pitch))
+		ViewMode.shared().art = "p%d" % _pitch
+	_host = _open_wave()
+	if _host == null:
+		_fail("no arena cast")
+		return
+	_stage(args.text("--matte", "dark"))
+	_trace = ActingTrace.new()
+	if not _trace.open(_host, _pitch):
+		_fail("could not write GTAI_ACTING_TRACE")
+		return
+	process_priority = RigTickOrder.WORLD_FIRST
+	@warning_ignore("return_value_discarded")
+	RenderingServer.frame_post_draw.connect(_sample)
+
+
+## The top view deliberately has no RigCastShadows layer.
+func _studio() -> bool:
+	var shadows: bool = super._studio()
+	return shadows or _pitch == 0
+
+
+func _stage(matte: String) -> void:
+	for node: Node in _view.print_stage.actor_layer().get_children():
+		if node is ColorRect and (node as ColorRect).z_index == -4096:
+			(node as ColorRect).color = CastPlate.PAPER if matte == "day" else Color("292728")
+	for parked: Fighter in _arena.hostiles:
+		parked.pos = PARK
+	var stage: GauntletCombat = _arena as GauntletCombat
+	stage.run.begin_wave({})
+	stage.wave_live = true
+	_view.hud_view.visible = false
+	_arena.rivet.pos = MARK + Vector2(0, 11)
+	_arena.rivet.facing = Vector2.UP
+	var ids: Array[StringName] = LEADS + OTHERS
+	ids.append(TURRET)
+	if NewFoes.on():
+		ids.append_array(NewFoes.KINDS)
+	for i: int in ids.size():
+		var h: Fighter = _arena.squad_ai.spawn_member(_arena, _mark(i), ids[i])
+		@warning_ignore("return_value_discarded")
+		_arena.squad_ai.mind_for(h)
+		_cast.append(h)
+
+
+func _mark(i: int) -> Vector2:
+	if i < 4:
+		return MARK + Vector2((i - 1.5) * 5.0, -4.5)
+	if i < 9:
+		return MARK + Vector2((i - 6) * 5.0, 0)
+	return MARK + Vector2((i - 10.5) * 5.0, 4.5)
+
+
+func _process(_delta: float) -> void:
+	_frame += 1
+	if _frame >= _ticks:
+		set_process(false)
+		get_tree().quit()
+		return
+	_clock.complete_tick()
+	_arena.tick = _clock.tick()
+	for i: int in _cast.size():
+		var h: Fighter = _cast[i]
+		if h.alive():
+			_direct(h, i, _frame % CYCLE)
+			if _frame == _cut:
+				_damage(h, true)
+
+
+func _direct(h: Fighter, i: int, t: int) -> void:
+	var sector: int = floori(float(_frame) / CYCLE) % FACES.size()
+	h.facing = FACES[sector].normalized()
+	h.pos = _mark(i) if h.archetype == TURRET else _mark(i) + h.facing * _travel(t)
+	var mind: SquadMind = _arena.squad_ai.mind_for(h)
+	var agent: EnemyAgent = mind.agent
+	agent.pos = h.pos
+	agent.facing = h.facing
+	var wind: int = agent.arch.telegraph_ticks
+	# The second wind-up is cancelled. Never start it on the first action or its release.
+	var left: int = STRIKE - t if t < 96 else DUE - t
+	if left > wind or left < 1 or t >= IMPACT:
+		left = 0
+	agent.token = left > 0
+	agent.state = EnemyAgent.State.WINDUP if left > 0 else EnemyAgent.State.ENGAGE
+	h.tell_left = 0
+	h.swing_left = 0
+	if h.archetype in RangedTell.STREET:
+		RangedTell.set_due(h, _arena.tick, _arena.tick + left, wind)
+	elif agent.melee():
+		h.swing_left = left
+		if left > 0:
+			h.swing_tick = _arena.tick + left - wind
+	else:
+		h.tell_left = left
+	if t == STRIKE:
+		agent.state = EnemyAgent.State.FIRE
+		agent.shot_tick = _arena.tick
+	_new_pose(h, t, left)
+	if t == IMPACT:
+		_damage(h, false)
+
+
+## A stop after a short stride, then the first step out of a hit. Return to the same
+## mark facing forward next pass. Facing flips only while stationary.
+func _travel(t: int) -> float:
+	if t < 18:
+		return 0.0
+	if t < 48:
+		return (t - 18) * STEP_M
+	if t < 140:
+		return 30.0 * STEP_M
+	return maxi(170 - t, 0) * STEP_M
+
+
+func _new_pose(h: Fighter, t: int, left: int) -> void:
+	var brain: NewFoeBrain = NewFoes.brain_for(_arena, h)
+	if brain == null:
+		return
+	brain.aim = h.facing
+	brain.now = _arena.tick
+	brain.pose = NewFoeBrain.WALK
+	if left > 0:
+		brain.pose = NewFoeBrain.TELL_A
+		brain.until = _arena.tick + left
+	elif t >= STRIKE and t < STRIKE + 10:
+		brain.pose = NewFoeBrain.STRIKE_A
+	elif t >= STRIKE + 10 and t < STRIKE + 18:
+		brain.pose = NewFoeBrain.RECOVER
+
+
+func _damage(h: Fighter, lethal: bool) -> void:
+	_arena.hit_dir = -h.facing
+	_arena.hit_at = h.pos
+	_arena.damage(h, 100000.0 if lethal else 0.05, _arena.rivet.id, &"pistol")
+	_arena.struck.emit(h, _arena.hit_dir, not h.alive(), &"pistol")
+
+
+func _sample() -> void:
+	if _frame >= 0 and _frame < _ticks:
+		_trace.write(_frame, _arena, _cast)
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_post_draw.is_connected(_sample):
+		RenderingServer.frame_post_draw.disconnect(_sample)
+	if _trace != null:
+		_trace.close()
+	if _session != null:
+		_session.close()
