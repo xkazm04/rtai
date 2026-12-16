@@ -97,7 +97,7 @@ export async function main(argv) {
     const rows = all.get(name);
     const base = join(dir, name).replaceAll('\\', '/');
     const spec = { revision, flags: game, rows, seed: 0, pitch: rows[0].pitch_deg,
-      length: frames + 2, body_only: Boolean(opt['body-only']) };
+      frames, body_only: Boolean(opt['body-only']) };
     writeFileSync(base + '.json', JSON.stringify(spec, null, 2) + '\n');
     const code = await take([SCENE, '--out=' + base + '.mp4', '--frames=' + frames, '--crf=15', '--', ...game], {
       runner: (args, opts) => runGodot(args, { ...opts, env: { ...opts.env, GTAI_STUDY: base } }),

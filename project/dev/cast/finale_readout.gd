@@ -118,6 +118,9 @@ func _sample(h: Fighter) -> Dictionary:
 		"holder": holder != null,
 		"fx": fx.kind if fx != null else ""
 	}
+	var owner: Node2D = holder if holder != null else fx
+	if owner != null:
+		row["variant"] = owner.get_meta(&"finale_variant", "")
 	row["ground"] = _hook.view._grounds.has(_serial.get(h.id, -1))
 	if frame == _hit or frame == _hit - 1:
 		row["request"] = cases[h.id]

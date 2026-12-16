@@ -15,6 +15,7 @@ var _rigs: RigHost = null
 var _game: Node = null
 var _lab: KillLab = null
 var _fire: KillFireSource = null
+var _finales: StreetFinales
 
 
 func setup(stage: ArenaStage, ctx: WorldContext) -> void:
@@ -116,6 +117,7 @@ func attach_view(p_view: Node) -> void:
 	view.styles.burst_fx.flinch = not ArenaArgs.parse().has("--no-shard-flinch")  # the A/B's before
 	FightShardArt.own_pop = view.styles.burst_fx.flinch
 	layer.add_child(view)
+	_finales = StreetFinales.attach(_stage.arena, view)
 
 
 ## Owner call (combat note item 4, n7-ranged): `--shard-pop=<ticks>` sets how long a homing
@@ -156,6 +158,8 @@ func _on_kill_landed(
 	e.damage_type = kind
 	if kills.on_kill(e):
 		_hide(victim.id)
+	if _finales != null:
+		_finales.offer(victim, e, _find_rigs())
 
 
 ## A part against the arena's walls (and the city block's buildings and cars).

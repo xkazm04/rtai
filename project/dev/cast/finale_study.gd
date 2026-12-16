@@ -10,7 +10,6 @@ var _cast: Array[Fighter] = []
 var _rows: Array[Dictionary] = []
 var _readout: FinaleReadout = FinaleReadout.new()
 var _frame: int = -1
-var _length: int
 
 
 func _ready() -> void:
@@ -23,7 +22,6 @@ func _ready() -> void:
 	var rows: Array = spec.rows
 	_rows.assign(rows)
 	_pitch = str(spec.pitch).to_int()
-	_length = str(spec.length).to_int()
 	var isolate: bool = spec.get("body_only", false)
 	_ppm = 32
 	var opened: bool = _readout.open(_out + ".jsonl", HIT, isolate)
@@ -57,6 +55,7 @@ func _prepare() -> void:
 		other.pos = PARK
 	var stage: GauntletCombat = _arena as GauntletCombat
 	stage.run.begin_wave({})
+	stage.note_roster(&"gauntlet", [&"patrol_cop"])
 	stage.wave_live = true
 	_arena.rivet.pos = MARK + Vector2(0, 16)
 	if _host.ghost_view != null:
@@ -84,9 +83,6 @@ func _mark(i: int) -> Vector2:
 func _process(_delta: float) -> void:
 	_frame += 1
 	_readout.frame = _frame
-	if _frame >= _length:
-		get_tree().quit()
-		return
 	_clock.complete_tick()
 	_arena.tick = _clock.tick()
 	_session.stage.tick = _arena.tick
