@@ -145,3 +145,26 @@ func test_leaving_a_stacked_pair_drops_the_cue_on_the_first_away_sample() -> voi
 	assert_false(relay.reserved)
 	_run(30)
 	assert_eq(chain.bent_index, -1)
+
+
+func test_neither_a_boss_lock_nor_a_boss_beyond_the_corner_can_offer_a_turn() -> void:
+	_charge()
+	var first: Fighter = _foe(-1.5, 0)
+	var other: Fighter = _foe(0, 2.0)
+	var regular := first.kind
+	_tick()
+	var view: KerfChainView = _view()
+	assert_true(view._idle)
+	for boss: Fighter in [first, other]:
+		boss.kind = Fighter.Kind.BOSS
+		_tick()
+		var before: String = session.world.loop().state_hash()
+		view._process(0.0)
+		assert_eq(view._target, first)
+		assert_false(view._idle)
+		assert_false(view._ready_turn)
+		assert_eq(session.world.loop().state_hash(), before)
+		boss.kind = regular
+		_tick()
+		view._process(0.0)
+		assert_true(view._idle)

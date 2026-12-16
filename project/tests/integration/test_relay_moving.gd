@@ -122,3 +122,18 @@ func test_wave_six_needs_the_corner_for_the_last_cut_to_turn() -> void:
 	assert_eq(short.bend, -1)
 	assert_eq(control.buttons, aimed.buttons)
 	assert_ne(short.buttons, aimed.buttons)
+
+
+func test_progress_starts_before_any_waves_with_the_expert_on_the_wheel() -> void:
+	LaunchArgs.parse(["--n41=on"])
+	var entry: Wave = Wave.new()
+	entry._open(13, false, true)
+	for i: int in 8:
+		entry._step()
+	assert_eq(entry.run.wave, 0)
+	assert_eq(entry.run.loadout.size(), 4)
+	assert_true(entry.wheel.bot is GauntletTestPlayer)
+	assert_eq(entry.wheel.tape.size(), 8)
+	assert_eq(entry.wheel.call_tick, -1)
+	entry._close()
+	entry.free()
