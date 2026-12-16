@@ -73,11 +73,11 @@ func _register_features(with_views: bool) -> void:
 		view.rig.snap(&"car")
 		view.rig.reduced_motion = MotionPolicy.reduced()
 		view.markers.reduced_motion = view.rig.reduced_motion
-		view.rig.listen(Events, _ctx.clock)
+		view.rig.listen(_ctx.events, _ctx.clock)
 		RoamWorld.add_view(_roam, self, view, city)
 		var rivet_px: Callable = func() -> Vector2: return city.target * SimConst.PX_PER_M
 		view.fx_triggers.player_id = CityCharacters.RIVET_ID
-		view.fx_triggers.listen(Events, _ctx.clock, rivet_px)
+		view.fx_triggers.listen(_ctx.events, _ctx.clock, rivet_px)
 		# n39 vehicles: under --cars-n39 the siren bed follows the hunting cruisers
 		VehicleSirenBed.mount(WorldAudio.attach(self, _ctx, view, city), vehicles, _ctx.events)
 		var characters: CityCharacters = CityCharacters.new(city, view, _ctx)
