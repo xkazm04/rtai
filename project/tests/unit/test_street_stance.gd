@@ -124,3 +124,76 @@ func test_reduced_motion_preserves_pouncer_cue_and_the_actual_leap() -> void:
 	assert_gt(card.lift_px(brain, 90), 0.0)
 	_arena.wave_live = false
 	assert_false(StreetPerformance.quiet(h, _arena))
+
+
+func _action_card() -> Sprite2D:
+	var card: Sprite2D = autofree(Sprite2D.new())
+	card.name = &"head_card"
+	card.texture = StreetStrips.get_tex(StreetWalkerCards.DIR + "p55/contractor_attack.png")
+	card.centered = false
+	card.offset = Vector2(-160, -224)
+	card.hframes = 5
+	card.vframes = 4
+	return card
+
+
+func test_contractor_keeps_both_boot_marks_on_the_same_line_across_rows() -> void:
+	var card: Sprite2D = _action_card()
+	var beat: StreetPerformancePose = StreetPerformancePose.new()
+	beat.kind = &"contractor"
+	beat.tell = 4
+	beat.moving = true
+	for row: int in 4:
+		card.frame_coords = Vector2i(1, row)
+		card.flip_h = false
+		assert_eq(StreetBuild.rest_x(card, beat), 30.0)
+		card.flip_h = true
+		assert_eq(StreetBuild.rest_x(card, beat), -30.0)
+		StreetBuild.trim(card)
+		assert_false(card.region_enabled)
+
+
+func test_edge_trim_keeps_the_ink_in_place_and_releases_on_texture_change() -> void:
+	var card: Sprite2D = _action_card()
+	var base: Vector2 = card.offset
+	for col: int in range(2, 5):
+		card.frame_coords = Vector2i(col, 1)
+		for mirror: bool in [true, false]:
+			card.flip_h = mirror
+			StreetBuild.trim(card)
+			assert_true(card.region_enabled)
+			assert_eq(card.region_rect.position.x, 20.0 * (col + 1))
+			assert_eq(card.region_rect.size, Vector2(1500, 1024))
+			assert_eq(card.offset.x, -160.0 if mirror else -140.0)
+			assert_eq(card.frame_coords, Vector2i(col, 1))
+			StreetBuild.untrim(card)
+			assert_eq(card.offset, base)
+			assert_false(card.region_enabled)
+	StreetBuild.trim(card)
+	card.texture = GradientTexture2D.new()
+	assert_eq(card.offset, base)
+	assert_eq(card.region_rect, Rect2())
+	assert_false(card.region_enabled)
+	assert_false(card.has_meta(StreetBuild.TRIM))
+
+
+func test_interrupted_pose_hands_the_exact_active_region_to_the_next_owner() -> void:
+	var h: Fighter = _member(&"contractor")
+	var card: Sprite2D = _action_card()
+	card.frame_coords = Vector2i(2, 1)
+	var beat: StreetPerformancePose = StreetPerformancePose.new()
+	_cast._drawn[h] = beat
+	beat.kind = h.archetype
+	beat.draw_card(card, true, true)
+	assert_true(card.region_enabled)
+	_cast.restore()
+	assert_false(card.region_enabled)
+	beat.draw_card(card, true, true)
+	h.hp = 0.0
+	_cast.restore()
+	var copy: Sprite2D = autofree(GibCut._copy(card))
+	assert_true(copy.region_enabled)
+	assert_eq(copy.region_rect, card.region_rect)
+	assert_eq(copy.frame_coords, card.frame_coords)
+	assert_eq(copy.flip_h, card.flip_h)
+	assert_eq(copy.offset, card.offset)

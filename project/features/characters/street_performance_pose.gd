@@ -53,6 +53,8 @@ func read(h: Fighter, arena: CombatArena, reduced: bool) -> void:
 
 func restore() -> void:
 	if is_instance_valid(_card) and _card.texture == _sheet:
+		if kind == &"contractor":
+			StreetBuild.untrim(_card)
 		_card.transform = _base
 		if _frame < _card.hframes * _card.vframes:
 			_card.frame = _frame
@@ -94,6 +96,8 @@ func draw_card(card: Sprite2D, shape: bool, timing: bool) -> void:
 	var result: Transform2D = pivot(source, stance, sole)
 	if shape:
 		result.origin -= result.x * StreetBuild.rest_x(card, self)
+		if kind == &"contractor":
+			StreetBuild.trim(card)
 	card.global_transform = result
 	if _contact != null:
 		_contact.placed = result

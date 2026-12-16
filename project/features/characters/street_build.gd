@@ -3,23 +3,28 @@ extends RefCounted
 ## Silhouette study. Keep the rig's support under its existing drawing. The
 ## resting poses that need a separate strip are selected in CastCardPose.
 
-## Rest row 3, offsets from cell centre in source pixels before the mirror.
-## Read the space between the boot edges. Favor the loaded boot where the
-## other just brushes the ground. Attack, recoil and travel keep their own marks.
+## Offsets from cell centre, in source pixels before the mirror. The contractor
+## keeps the same footing throughout all four rows. The two machines do not.
+## Their resting marks apply only to row 3 after recovery.
+const TRIM: StringName = &"street_attack_trim"
+const EDGE: int = 20
 const REST_55: Dictionary[StringName, Array] = {
-	&"contractor": [0, 36, 26, 22, -20],
+	&"contractor": [0, 30, 26, 22, -20],
 	&"robot_thug": [0, 0, 4, 34, -32],
 	&"robot_gunner": [0, 10, 0, -12, 0],
 }
 const REST_70: Dictionary[StringName, Array] = {
-	&"contractor": [4, 32, 6, 0, 0],
+	&"contractor": [0, 16, 6, 0, 0],
 	&"robot_thug": [0, 42, 22, 0, 0],
 	&"robot_gunner": [0, 30, 4, 3, -12],
 }
 
 
 static func rest_x(card: Sprite2D, beat: StreetPerformancePose) -> float:
-	if beat.moving or beat.tell > 0 or card.vframes != 4 or card.frame_coords.y != 3:
+	if card.vframes != 4:
+		return 0.0
+	var fixed: bool = beat.kind == &"contractor"
+	if not fixed and (beat.moving or beat.tell > 0 or card.frame_coords.y != 3):
 		return 0.0
 	if not REST_55.has(beat.kind) or card.frame_coords.x >= 5:
 		return 0.0
@@ -28,7 +33,7 @@ static func rest_x(card: Sprite2D, beat: StreetPerformancePose) -> float:
 		return 0.0
 	var marks: Dictionary[StringName, Array] = REST_55 if "/p55/" in art else REST_70
 	var x: float = marks[beat.kind][card.frame_coords.x]
-	if beat.shot_age >= 0:
+	if not fixed and beat.shot_age >= 0:
 		x *= smoothstep(6.0, 12.0, beat.shot_age)
 	return -x if card.flip_h else x
 
@@ -95,3 +100,35 @@ static func pose_rig(rig: CutRig, beat: StreetPerformancePose) -> void:
 	rig.torso.rotation += turn
 	rig.pelvis.rotation -= turn * 0.50
 	rig.head.rotation -= turn
+
+
+## Columns 1..3 run into their right cut line. The mip chain leaks a sliver
+## backwards into the next column. Narrow its transparent left margin without
+## moving the ink. Keep frame_coords intact for copies made on a lethal hit.
+static func trim(card: Sprite2D) -> void:
+	var col: int = card.frame_coords.x
+	if col < 2 or card.hframes != 5 or card.vframes != 4 or card.centered:
+		return
+	if card.region_enabled or card.region_rect != Rect2():
+		return
+	if card.texture.resource_path.get_file() != "contractor_attack.png":
+		return
+	card.set_meta(TRIM, card.offset)
+	if not card.texture_changed.is_connected(untrim.bind(card)):
+		@warning_ignore("return_value_discarded")
+		card.texture_changed.connect(untrim.bind(card))
+	var span: Vector2 = card.texture.get_size() - Vector2(EDGE * card.hframes, 0)
+	card.region_rect = Rect2(Vector2(EDGE * (col + 1), 0), span)
+	card.region_enabled = true
+	if not card.flip_h:
+		card.offset.x += EDGE
+
+
+## A living card resets before its next pose. A dead one may be reused by its
+## authored fall, even if the actor has already left the live performance pass.
+static func untrim(card: Sprite2D) -> void:
+	if card.has_meta(TRIM):
+		card.offset = card.get_meta(TRIM)
+		card.remove_meta(TRIM)
+		card.region_enabled = false
+		card.region_rect = Rect2()
