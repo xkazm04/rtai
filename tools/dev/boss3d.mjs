@@ -16,7 +16,7 @@ const schema = readJson(join(PROJECT, 'data/schemas/boss3d.schema.json'));
 const fields = schema.properties.bosses.items.properties;
 const labels = ['BOSS', 'TITLE', 'DETAIL', 'START', 'CATCH', 'RUSH', 'DROP', 'OPEN', 'PHASE',
   'EXPRESS', 'PHASE2', 'RETURN', 'RETURNED', 'WIN'];
-const help = 'Usage: node tools/dev/boss3d.mjs [play | check | review | film <boss> [style] | new <id> <style> [source-boss] [--dry-run]]';
+const help = 'Usage: node tools/dev/boss3d.mjs [play | check | review | bench | film <boss> [style] | new <id> <style> [source-boss] [--dry-run]]';
 
 export function check(data, po) {
   const issues = validate(schema, data);
@@ -84,9 +84,39 @@ async function launch(flags, place, env = process.env) {
   }
 }
 
+export function pacing({ schema, usec, px }, bosses, styles) {
+  if (schema !== 'gtai.boss3d_intervals/1') throw Error('Bad interval data');
+  const output = {};
+  for (const { id } of bosses) {
+    for (const art of styles) {
+      const key = id + '-' + art;
+      const values = usec[key];
+      if (!Array.isArray(values) || !values.length || values.some(v => !(Number.isInteger(v) && v > 0))) {
+        throw Error('Missing or invalid frame intervals for ' + key);
+      }
+      const times = [...values].sort((a, b) => a - b);
+      const n = times.length;
+      const ms = q => times[Math.ceil(n * q) - 1] / 1000;
+      const fps = 1e6 * n / times.reduce((a, b) => a + b, 0);
+      output[key] = { px, frames: n, mean_fps: Number(fps.toFixed(3)), ms_50: ms(.5), ms_95: ms(.95),
+        ms_99: ms(.99), ms_peak: ms(1), over_25: times.filter(t => t >= 25000).length };
+    }
+  }
+  return output;
+}
+
 async function main([mode = 'play', ...args]) {
   const po = readFileSync(english, 'utf8');
   const data = check(readJson(table), po);
+  if (mode === 'bench' && !args.length) {
+    const dir = join(ROOT, 'build/boss3d');
+    mkdirSync(dir, { recursive: true });
+    await launch(['--max-fps', '60', 'res://dev/boss3d/duel_bench_3d.tscn'], true);
+    const result = pacing(readJson(join(dir, 'intervals.json')), data.bosses, fields.style.enum);
+    console.table(result);
+    writeFileSync(join(dir, 'pacing.json'), JSON.stringify(result, null, 2) + '\n');
+    return;
+  }
   if (mode === 'film') {
     const { id, art, output } = take(data, args);
     mkdirSync(join(ROOT, 'build/boss3d'), { recursive: true });

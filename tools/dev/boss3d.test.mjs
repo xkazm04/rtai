@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PROJECT, readJson } from '../lib/repo.mjs';
-import { check, draft, take } from './boss3d.mjs';
+import { check, draft, take, pacing } from './boss3d.mjs';
 
 const book = readJson(PROJECT + '/data/tables/boss3d.json');
 const english = readFileSync(PROJECT + '/data/loc/en.po', 'utf8');
@@ -40,4 +40,17 @@ test('boss3d: record the default style or override it with an existing style', (
   for (const spec of [[], ['../x'], ['servo', '../x'], ['servo', 'night', 'more']]) {
     assert.throws(() => take(book, spec));
   }
+});
+
+test('boss3d: live pacing uses elapsed time, nearest rank and the inclusive 25 ms boundary', () => {
+  const values = Array(19).fill(15000).concat(25000);
+  const data = { schema: 'gtai.boss3d_intervals/1', px: 'test', usec: { 'servo-express': values } };
+  const measure = () => pacing(data, [{ id: 'servo' }], ['express'])['servo-express'];
+  assert.equal(measure().ms_95, 15);
+  assert.equal(measure().ms_peak, 25);
+  assert.equal(measure().over_25, 1);
+  assert.equal(measure().mean_fps, 64.516);
+  assert.throws(() => pacing(data, book.bosses, ['express']), /kiln/);
+  values[0] = 0;
+  assert.throws(measure, /invalid/);
 });

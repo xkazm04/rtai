@@ -40,6 +40,16 @@ MP4 beside it. Repeating the same pairing replaces its previous recording. The s
 rig and stage run here and in the still review. Recording stops with an error on defeat or
 after three minutes without a result.
 
+## Check frame pacing
+
+Run `node tools/dev/boss3d.mjs bench` on a quiet machine. The live pilot measures the first
+660 combat ticks after the reveal for every boss and look, or until victory or defeat if earlier.
+It caps rendering at 60 fps, with the normal physics clock. The table shows wall time between
+rendered frames. FPS comes from elapsed time, the percentiles use nearest rank, and `over_25`
+includes intervals of exactly 25 ms. Inspect `build/boss3d/pacing.json` for the summary or
+`build/boss3d/intervals.json` for the raw microseconds. Compare the same machine and resolution.
+This sample excludes startup, the orbit and later phases. Use a longer play session to judge those.
+
 ## What to author
 
 | Change | Edit | What stays shared |
