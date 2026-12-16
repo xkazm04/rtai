@@ -11,7 +11,8 @@ if (!scenes.has(mode) || (output && (mode === 'play' || !/^[\w-]+\.avi$/i.test(o
   console.error('Usage: node tools/dev/servo3d.mjs [play | duel [take.avi] | compare [take.avi]]');
   process.exit(2);
 }
-const args = [];
+// Present one frame per simulation step. The rigs and the camera both update at 60 Hz.
+const args = mode === 'play' ? ['--max-fps', '60'] : [];
 if (mode !== 'play') {
   mkdirSync(resolve('build/servo3d'), { recursive: true });
   if (output) args.push('--write-movie', resolve('build/servo3d', output));

@@ -4,7 +4,7 @@ Last Delivery is an opt-in RTAI boss experiment. The existing [Servo fight](serv
 
 ## Play
 
-Run `node tools/dev/servo3d.mjs` from the repository root with the usual Godot and native prerequisites. Alternatively open **Servo / 3D duel** on the RTAI test menu. Hover a row or use the directional controls to preview the actual rooftop. Click or confirm to start.
+Run `node tools/dev/servo3d.mjs` from the repository root with the usual Godot and native prerequisites. The standalone launcher caps the window at 60 fps to match the combat and camera update rate. Alternatively open **Servo / 3D duel** on the RTAI test menu. Hover a row or use the directional controls to preview the actual rooftop. Click or confirm to start.
 
 | Action | Keyboard and mouse | Default Xbox layout |
 | --- | --- | --- |
