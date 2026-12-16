@@ -1,5 +1,7 @@
 # RTAI · Night 41 integration
 
+> Historical review. Both passes are now on main. See the [promotion decision](../2026-12-16/VERDICT.md) for the shipped defaults, switches and next batch.
+
 This is a local trial on `int-n41` from `520f14771`. The eight selected briefs are 1, 2, 3, 4, 5, 7, 8 and 10. Nothing here changes the owner's verdicts. There was no hand play.
 
 ## Start here

@@ -19,8 +19,10 @@ All three comparisons use the same local game at 60 fps, ticks 760–1095. First
 
 ## Implementation and coverage
 
-- `project/dev/throne_study/throne_stage.gd` positions the orthographic film. `project/dev/throne_study/throne_model.gd`, `project/dev/throne_study/throne_panels.gd` and `project/dev/throne_study/throne_ink.gdshader` produce the geometry and finish.
-- `project/dev/throne_study/throne_tyres.gd` and `project/dev/throne_study/throne_shadow.gd` track travel and ground contact. The callback is in `project/features/bosses/king/king_car_stack.gd`.
+Paths updated after [promotion](../VERDICT.md). The recommendation below records the earlier design review.
+
+- `project/features/bosses/king/throne_stage.gd` positions the orthographic film. `project/features/bosses/king/throne_model.gd`, `project/features/bosses/king/throne_panels.gd` and `project/features/bosses/king/throne_ink.gdshader` produce the geometry and finish.
+- `project/features/bosses/king/throne_tyres.gd` and `project/features/bosses/king/throne_shadow.gd` track travel and ground contact. The callback is in `project/features/bosses/king/king_car_stack.gd`.
 - `project/tests/unit/test_throne_model.gd` and `project/tests/unit/test_throne_tyres.gd` cover geometry, lean, shadows, wheel travel and discontinuities.
 
 ## What survived comparison

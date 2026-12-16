@@ -1,6 +1,8 @@
 # RTAI · Night 41 second pass
 
-Local integration on `int-n41b`, based on the completed first pass `9fc5c6a58`. The branch name distinguishes the reviews. Launch both builds with `--n41=on`. The first pass is still in the `n41-int` worktree. The three workers and the director split the eight selected experiments across four branches. All play here used scripts or bots. Human decisions from the previous review remain open.
+> Historical review. Both passes are now on main. See the [promotion decision](VERDICT.md) for the shipped defaults, switches and next batch.
+
+Local integration on `int-n41b`, based on the completed first pass `9fc5c6a58`. The branch name distinguishes the reviews. Launch both builds with `--n41=on`. The first pass is preserved at `9fc5c6a58`. The three workers and the director split the eight selected experiments across four branches. All play here used scripts or bots. Human decisions from the previous review remain open.
 
 ## What to play
 
