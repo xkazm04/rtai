@@ -38,6 +38,8 @@ func _ready() -> void:
 		return
 	_prepare()
 	if isolate:
+		ViewMode.shared().cast_k = 0.0
+		_shadow.hide()
 		_view.fx_view.hide()
 		if _view.blood != null:
 			_view.blood.hide()

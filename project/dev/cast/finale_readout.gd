@@ -56,8 +56,6 @@ func _isolate() -> void:
 	for h: Fighter in _cast:
 		var fx: RobotDeathFx = _host.robots.deaths.fx_of(h.id)
 		var body: FinaleBody = FinaleFrame.find(_hook, fx, h.id)
-		if body != null and body.contact != null:
-			body.contact.hide()
 		if body != null and body.marks != null:
 			body.marks.hide()
 		if fx != null:
