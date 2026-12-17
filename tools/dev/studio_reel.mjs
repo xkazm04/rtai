@@ -64,20 +64,22 @@ export function filters(parts) {
   const pads = [];
   for (const [i, { length }] of parts.entries()) {
     const n = Math.round(length * 60);
+    const db = parts[i].db ?? gain(parts[i].film);
+    if (!Number.isFinite(db) || Math.abs(db) > 24) throw Error('Invalid audio trim');
     chains.push('[' + i + ':v]trim=end_frame=' + n + ',settb=expr=1/60,setpts=N[v' + i + ']');
     chains.push('[' + i + ':a]atrim=end_sample=' + n * 800 + ',asetpts=N/SR/TB,' +
-      'volume=' + gain(parts[i].film) + 'dB,afade=t=in:st=0:d=0.018,afade=t=out:st=' + (length - .047) + ':d=0.04[a' + i + ']');
+      'volume=' + db + 'dB,afade=t=in:st=0:d=0.018,afade=t=out:st=' + (length - .047) + ':d=0.04[a' + i + ']');
     pads.push('[v' + i + '][a' + i + ']');
   }
   chains.push(pads.join('') + 'concat=n=' + parts.length + ':v=1:a=1[out][mix]');
   return chains.join(';');
 }
 
-function render(parts, output) {
+export function render(parts, output, folder = home) {
   const args = ['-v', 'error', '-y'];
   for (const { film, at, length } of parts) {
     args.push('-threads', '1', '-ss', (Math.round(at * 60) / 60).toFixed(7),
-      '-t', String(length + .25), '-i', join(home, film));
+      '-t', String(length + .25), '-i', join(folder, film));
   }
   const temp = output + '.' + process.pid + '.mp4';
   args.push('-filter_complex_threads', '4', '-filter_complex', filters(parts), '-map', '[out]', '-map', '[mix]');
