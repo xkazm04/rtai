@@ -6,6 +6,7 @@ const Roster = preload("res://dev/field/roster.gd")
 const OUTPUT: String = "res://../build/field/"
 var _host := Host.new()
 var _errors: Array[String] = []
+var _scale: float
 var _msaa: Viewport.MSAA
 var _art: Viewport.MSAA
 var _aspect: Window.ContentScaleAspect
@@ -21,6 +22,7 @@ func _ready() -> void:
 func _walk() -> void:
 	await _settle()
 	await _capture("board")
+	_scale = get_window().scaling_3d_scale
 	_msaa = get_viewport().msaa_3d
 	_art = get_viewport().msaa_2d
 	_aspect = get_window().content_scale_aspect
@@ -108,12 +110,20 @@ func _restart(id: String, old: int) -> void:
 		_errors.append("Board " + id)
 	elif _host._ui._focus != get_viewport().gui_get_focus_owner():
 		_errors.append("Focus " + id)
-	elif get_viewport().msaa_3d != _msaa or Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+	elif not _viewport_restored():
 		_errors.append("Viewport " + id)
 	elif get_viewport().msaa_2d != _art or get_window().content_scale_aspect != _aspect:
 		_errors.append("Canvas " + id)
 	elif is_instance_id_valid(old):
 		_errors.append("Kept old game " + id)
+
+
+func _viewport_restored() -> bool:
+	return (
+		get_viewport().msaa_3d == _msaa
+		and is_equal_approx(get_window().scaling_3d_scale, _scale)
+		and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
+	)
 
 
 func _navigate(played: int) -> void:

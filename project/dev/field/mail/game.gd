@@ -14,7 +14,7 @@ var _sky := MailHorizon.new()
 var _port := MailPort.new()
 var _traffic := MailTraffic.new()
 var _wake := MailWake.new()
-var _msaa: Viewport.MSAA
+var _sampling := preload("res://dev/field/lens.gd").new()
 var _hud := MailHud.new()
 var _sound := MailSound.new()
 var _mouse: bool
@@ -22,8 +22,7 @@ var _manual: bool
 
 
 func _ready() -> void:
-	_msaa = get_viewport().msaa_3d
-	get_viewport().msaa_3d = Viewport.MSAA_2X
+	_sampling.mount(get_window())
 	add_child(_camera)
 	add_child(_sky)
 	add_child(_course)
@@ -44,7 +43,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	get_viewport().msaa_3d = _msaa
+	_sampling.release()
 	if _manual:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

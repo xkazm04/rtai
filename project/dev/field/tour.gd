@@ -6,6 +6,7 @@ extends "res://dev/field/walk.gd"
 func _walk() -> void:
 	_host.set_physics_process(false)
 	await _settle()
+	_scale = get_window().scaling_3d_scale
 	_msaa = get_viewport().msaa_3d
 	var jobs: Array[String] = []
 	for id: String in Roster.FOLDERS:
@@ -44,7 +45,7 @@ func _chain(jobs: Array[String]) -> void:
 	await _capture("tour-cleared")
 	if _host._ui._session.cleared.size() != jobs.size() or is_instance_id_valid(prior):
 		_errors.append("Incomplete board")
-	if get_viewport().msaa_3d != _msaa or Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+	if not _viewport_restored():
 		_errors.append("Viewport leak")
 
 

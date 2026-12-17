@@ -18,7 +18,7 @@ var _pilot := preload("res://dev/field/shift/pilot.gd").new()
 var _sound := preload("res://dev/field/shift/sound.gd").new()
 var _hud := ShiftHUD01.new()
 var _lens := Camera3D.new()
-var _msaa: Viewport.MSAA
+var _sampling := preload("res://dev/field/lens.gd").new()
 var _calm: bool
 var _push: float = 0.
 var _wide: float = 0.
@@ -26,8 +26,7 @@ var _focus := Vector3.ZERO
 
 
 func _ready() -> void:
-	_msaa = get_viewport().msaa_3d
-	get_viewport().msaa_3d = Viewport.MSAA_4X
+	_sampling.mount(get_window())
 	_calm = PlayerSettings.shared().reduced_motion
 	_light()
 	var enamel := ShaderMaterial.new()
@@ -53,7 +52,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	get_viewport().msaa_3d = _msaa
+	_sampling.release()
 
 
 func _input(event: InputEvent) -> void:

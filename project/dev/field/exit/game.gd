@@ -16,14 +16,13 @@ var _frame := preload("res://dev/field/exit/suspension.gd").new()
 var _contact := preload("res://dev/field/exit/contact.gd").new()
 var _treads := preload("res://dev/field/exit/skids.gd").new()
 var _wreck := preload("res://dev/field/exit/wreck.gd").new()
-var _msaa: Viewport.MSAA
+var _sampling := preload("res://dev/field/lens.gd").new()
 var _lens := preload("res://dev/field/exit/camera.gd").new()
 var _paint := ShaderMaterial.new()
 
 
 func _ready() -> void:
-	_msaa = get_viewport().msaa_3d
-	get_viewport().msaa_3d = Viewport.MSAA_2X
+	_sampling.mount(get_window())
 	_calm = PlayerSettings.shared().reduced_motion
 	add_child(_sound)
 	add_child(_lens)
@@ -59,7 +58,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	get_viewport().msaa_3d = _msaa
+	_sampling.release()
 
 
 func advance(pilot: bool) -> void:
