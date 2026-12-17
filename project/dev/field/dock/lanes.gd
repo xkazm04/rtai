@@ -78,6 +78,19 @@ func _open(p: Vector2) -> Vector2i:
 	return best
 
 
+func clear_line(a: Vector2, b: Vector2) -> bool:
+	for box: Rect2 in blocks:
+		var low: Vector2 = box.position
+		var high: Vector2 = box.end
+		if (a.x < low.x and b.x < low.x) or (a.x >= high.x and b.x >= high.x):
+			continue
+		if (a.y < low.y and b.y < low.y) or (a.y >= high.y and b.y >= high.y):
+			continue
+		# Keep corner clearance when steering diagonally through a formation.
+		return false
+	return true
+
+
 func order(p: DockPiece08, target: Vector2) -> void:
 	var start: Vector2i = _open(p.at)
 	var finish: Vector2i = _open(target)

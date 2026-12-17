@@ -82,18 +82,13 @@ const HORN: Array[int] = [
 	REST,
 	REST,
 ]
-var _voices: Array[AudioStreamPlayer] = []
+var _band := preload("res://dev/field/ensemble.gd").new()
 var _reed: AudioStreamWAV
-var _next := 0
 
 
 func _ready() -> void:
-	RewireSamples09.prepare()
+	add_child(_band)
 	_reed = _mouthpiece()
-	for i: int in 19:
-		var player := AudioStreamPlayer.new()
-		add_child(player)
-		_voices.append(player)
 
 
 func _mouthpiece() -> AudioStreamWAV:
@@ -169,9 +164,5 @@ func _low(bar: int, beat: int) -> void:
 
 
 func _play(patch: int, key: int, gain: float) -> void:
-	var player := _voices[_next]
-	_next = (_next + 1) % _voices.size()
-	player.stream = _reed if patch < 0 else RewireSamples09.at(patch)
-	player.pitch_scale = pow(2., float(key) / 12.)
-	player.volume_db = gain
-	player.play()
+	var wave: AudioStreamWAV = _reed if patch < 0 else RewireSamples09.at(patch)
+	_band.strike(wave, key, gain + 6.)

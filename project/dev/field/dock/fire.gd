@@ -98,6 +98,8 @@ func _resolve(s: DockFront08, shot: Volley) -> void:
 
 
 func _hurt(s: DockFront08, q: DockPiece08, power: int) -> void:
+	if q.role == R.RADIO:
+		power = s.battery.shell(s, power)
 	if q.role == R.WALL:
 		s.prevented += mini(q.hp, power)
 	q.hp -= power

@@ -44,7 +44,8 @@ func _header(h: DockCanvas08) -> void:
 	h.draw_rect(Rect2(66, 0, 3, 68), h.GOLD)
 	h.stamp(_t(&"DOCK__TITLE"), Rect2(80, 4, 202, 55), 27, h.CREAM, true)
 	h.stamp(_t(&"DOCK__BRIEF"), Rect2(304, 4, 311, 28), 20, h.CREAM)
-	h.stamp(_t(&"DOCK__KEEP"), Rect2(304, 32, 311, 22), 15, h.SKY)
+	var hint: StringName = &"DOCK__LINK" if s.battery.active(s) > 0 else &"DOCK__KEEP"
+	h.stamp(_t(hint), Rect2(304, 32, 311, 22), 15, h.SKY)
 	h.slab(Rect2(625, 5, 116, 53), h.NAVY, h.STEEL)
 	h.stamp(
 		_time(s.END - s.tick),
@@ -152,7 +153,9 @@ func _tip(h: DockCanvas08) -> void:
 	var s: DockFront08 = h.s
 	var hover: int = -1 if h.pilot else h.input.over(h.input.pointer)
 	var line: StringName = &"DOCK__HINT" if s.tick % 600 < 330 else &"DOCK__TIP_AIM"
-	if s.tick < s.until and s.ops.armed >= 0:
+	if s.units[1].stun > s.tick and s.ops.armed < 0:
+		line = &"DOCK__RAID"
+	elif s.tick < s.until and s.ops.armed >= 0:
 		line = s.banner
 	elif hover >= 0:
 		line = HINTS[hover]

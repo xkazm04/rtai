@@ -13,6 +13,8 @@ func flags(h: DockCanvas08) -> void:
 		if p.role in [R.FORGE, R.RADIO]:
 			bar = 105.
 			var key: StringName = &"DOCK__FORGE" if p.role == R.FORGE else &"DOCK__RADIO"
+			if p.role == R.RADIO:
+				_armor(h, top)
 			h.slab(Rect2(top - Vector2(45, 28), Vector2(90, 24)), h.INK, tone)
 			h.stamp(
 				TranslationServer.translate(key),
@@ -29,6 +31,21 @@ func flags(h: DockCanvas08) -> void:
 			h.draw_line(top + Vector2(-2, -15), top + Vector2(1, -6), h.SKY, 3.5, true)
 	for i: int in 2:
 		_flag(h, i)
+
+
+func _armor(h: DockCanvas08, top: Vector2) -> void:
+	var battery: int = h.s.battery.active(h.s)
+	if battery == 0:
+		return
+	var level := Rect2(top - Vector2(57, 57), Vector2(114, 24))
+	h.slab(level, Color("3c1723"), h.GOLD, 5.)
+	var percent := roundi(h.s.battery.REDUCTION * 100. * battery)
+	var word := TranslationServer.translate(&"DOCK__ARMOR").format({"n": percent})
+	h.stamp(word, level, 14, h.GOLD)
+	for i: int in 2:
+		var p := top + Vector2(-54 + 108 * i, -16)
+		h.dot(p, 8., h.INK)
+		h.dot(p, 5., h.GOLD if h.s.battery.live(h.s, i) else Color("4a3831"))
 
 
 func _flag(h: DockCanvas08, index: int) -> void:

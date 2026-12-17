@@ -10,6 +10,13 @@ before the 105 second deadline. The first order starts the clock. The blue walls
 intercept direct rounds aimed through them. Trucks can lob shells over them.
 Pull a unit out of the landing area while a rocket is still in flight.
 
+Each pump that you do not own feeds a mortar and adds 41 percentage points
+of armor at the transmitter. Trace its pipe to the corresponding amber light
+above the radio. Capturing both exposes the radio. An EMP centred on the
+radio bypasses both defenses for 238 ticks, even if the army has the pumps.
+Already launched shells keep flying. Raid with the fast gunners during the
+jam or build forward sentries and escort the howitzers under cover.
+
 | Order | Mouse and keyboard | Controller |
 | --- | --- | --- |
 | Select | Click a robot or drag a box. Hold Shift to extend the group | Left stick moves the reticle. Press or drag with A |
@@ -26,11 +33,20 @@ four purchases and reserves room for them against the fifteen-robot limit.
 New recruits join the selection. The army reads strength in each lane and can
 send a column to the weakest one. Red chevrons warn which approach it chose.
 
+For a balance check run `node tools/tests/run_unit.mjs --select=test_dock_orders,test_dockstrike`.
+This covers the one-order rush, aiming with a moving camera, input events arriving
+within one tick, blocked spawns, control of the pumps and a full siege.
+
 ## Build a different map
 
 - `lanes.gd` owns the navigation grid, rubble, pump footprints and cover. Both
   teams use the same path query. Rebuild the grid when structures fall or rise.
   Set the visible markers from those positions. Keep the three approaches open.
+- `piece.gd` steers ahead along a clear stretch of the path. Separate mobile
+  units while walking as well as at rest so tanks and squads can meet at a
+  choke point. Check intermediate footprints and the final position.
+- `battery.gd` assigns threats to the two mortars. Their coverage and strength
+  come from the same pump and EMP state as the pipes, header and armor readout.
 - `front.gd` runs the 60 Hz simulation. Units contest each pump within 88
   logical pixels. A team with a majority captures a neutral pump in 132 ticks.
   Capture takes twice as long against an occupied meter. An owned pump pays
@@ -45,12 +61,17 @@ send a column to the weakest one. Red chevrons warn which approach it chose.
   show its decisions. Manual players control zoom and pan. Reduced motion
   suppresses automatic zoom and impact shake.
 - `report()` records remaining forge and radio health, casualties, spawns,
-  orders, pulses, damage absorbed by barricades, remaining scrap and time
+  orders, pulses, mortar rounds, damage absorbed by armor or walls, scrap and time
   holding pumps. A second held pump contributes one more pump tick per tick.
 
 Use `node tools/tests/run_unit.mjs --select=test_dockstrike,test_field_board`
 for coverage. Run `node tools/dev/field.mjs check 08` for the accelerated
 fight. `review 08`, `film 08` and `bench 08` exercise the same orders.
+
+The field's `ensemble.gd` plays original cached samples and per-scene instruments
+through the game music bus. Create an AudioService before mounting it. Advance
+the score on mission ticks. The march gains a new part per controlled pump and
+the radio sounds a warning as each wave is dispatched.
 
 The original bridge repair concept remains in the first gallery. This combat
 pass uses the [plaza and unit sheets](../../../art_src/dock_quay.manifest.json)

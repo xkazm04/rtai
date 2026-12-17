@@ -1327,6 +1327,15 @@ msgstr "Combat RTS"
 msgid "FIELD__FAIL_08"
 msgstr "The army sealed the docks"
 
+msgid "DOCK__LINK"
+msgstr "Take pumps to disable the mortars"
+
+msgid "DOCK__ARMOR"
+msgstr "ARMOR  {n}%"
+
+msgid "DOCK__RAID"
+msgstr "Radio jammed    /    Mortars and armor offline"
+
 msgid "DOCK__CAPTURE"
 msgstr "Pump online    /    +4 scrap per second"
 

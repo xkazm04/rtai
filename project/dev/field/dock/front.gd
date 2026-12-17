@@ -34,6 +34,7 @@ var lead: int
 var outcome: StringName
 var fire := DockFire08.new()
 var ops := DockOrders08.new()
+var battery := preload("res://dev/field/dock/battery.gd").new()
 var _enemy := DockAssault08.new()
 
 
@@ -112,6 +113,7 @@ func advance() -> void:
 	if tick % 60 == 0:
 		money += 3 + pumps.count(1) * 4
 	_enemy.assault(self)
+	battery.guard(self)
 	fire.step(self)
 	for p: DockPiece08 in units:
 		if p.hp > 0:
@@ -136,7 +138,7 @@ func _turn(p: DockPiece08) -> void:
 		elif p.path.is_empty() or tick % 42 == p.id % 42:
 			grid.order(p, units[p.focus].at)
 	if not p.path.is_empty():
-		p.walk(tick)
+		p.walk(tick, grid)
 	if p.rest <= 0:
 		fire.attack(self, p)
 
@@ -149,15 +151,17 @@ func _separate() -> void:
 			var q: DockPiece08 = units[i]
 			if q.hp <= 0 or not q.mobile():
 				continue
-			var reach: float = p.radius() + q.radius() + 4.
+			var moving: bool = not (p.path.is_empty() and q.path.is_empty())
+			var reach: float = p.radius() + q.radius()
+			reach = reach * .941 if moving else reach + 4.
 			var drift: Vector2 = p.at - q.at
 			if drift.length_squared() >= reach * reach:
 				continue
 			var axis: Vector2 = drift.normalized() if not drift.is_zero_approx() else Vector2.UP
 			var correction: Vector2 = axis * minf((reach - drift.length()) * .51, 2.)
-			if p.path.is_empty() and grid.allowed(p.at + correction):
+			if grid.allowed(p.at + correction):
 				p.at += correction
-			if q.path.is_empty() and grid.allowed(q.at - correction):
+			if grid.allowed(q.at - correction):
 				q.at -= correction
 
 
@@ -174,5 +178,8 @@ func report() -> Dictionary:
 		"emp": pulses,
 		"blocked": prevented,
 		"pump_ticks": scraps,
+		"salvos": battery.salvos,
+		"shielded": battery.absorbed,
+		"pumps": pumps.count(1),
 		"stock": money
 	}

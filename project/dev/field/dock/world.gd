@@ -7,6 +7,7 @@ func floor_marks(h: DockCanvas08) -> void:
 	var s: DockFront08 = h.s
 	for idx: int in 2:
 		var pump: Vector2 = DockLanes08.PUMPS[idx]
+		_conduit(h, idx, pump)
 		var col: Color = h.GOLD if not s.pumps[idx] else h.TEAL if s.pumps[idx] > 0 else h.CHERRY
 		h.dot(pump, 88., Color(col, .12))
 		h.draw_arc(pump, 88., 0, TAU, 60, Color(h.INK, .46), 4., true)
@@ -54,6 +55,37 @@ func _command_posts(h: DockCanvas08) -> void:
 		h.sprites.decal(h, 12, at + Vector2(13, 1), 66.)
 	for at: Vector2 in DockLanes08.STONE:
 		h.sprites.decal(h, 13, at + Vector2(-18, 10), 56.)
+
+
+# Supply pipes point to the radio. Direction and lit bulbs indicate whether
+# a pump still serves the enemy even while ownership is changing.
+func _conduit(h: DockCanvas08, i: int, p: Vector2) -> void:
+	var sign_y := -1. if i == 0 else 1.
+	var on: bool = h.s.battery.live(h.s, i)
+	var end := Vector2(1148, 385 + sign_y * 22)
+	var path := PackedVector2Array(
+		[
+			p,
+			Vector2(837, p.y),
+			Vector2(901, 385 + sign_y * 92),
+			Vector2(1085, 385 + sign_y * 92),
+			end
+		]
+	)
+	h.draw_polyline(path, Color("351e22", .52), 7., true)
+	h.draw_polyline(path, Color("c67748", .83 if on else .52), 3., true)
+	h.draw_polyline(path, Color("fec790", .539 if on else .216), 1., true)
+	for j: int in range(1, path.size()):
+		var from: Vector2 = path[j - 1]
+		var to: Vector2 = path[j]
+		var n := maxi(1, roundi(from.distance_to(to) / 47.))
+		for k: int in n:
+			h.dot(from.lerp(to, float(k) / n), 4., Color("714431"))
+		if on:
+			var pos := from.lerp(to, fposmod(h.s.tick / 68. + j * .44, 1.))
+			var d := from.direction_to(to)
+			h.draw_line(pos - d * 8., pos + d * 5., h.CHERRY, 4.)
+			h.dot(pos, 2.45, h.CREAM)
 
 
 func _track(h: DockCanvas08, p: DockPiece08) -> void:

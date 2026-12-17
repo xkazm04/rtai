@@ -2,7 +2,9 @@ extends Node
 ## Cues respect the shared mixer limits. Fire, metal contact and a rocket hit
 ## each speak once even if an entire squad acts in the same frame.
 const R = DockPiece08.Role
+const March = preload("res://dev/field/dock/march.gd")
 var _service: AudioService
+var _score: March
 
 
 func _ready() -> void:
@@ -11,12 +13,18 @@ func _ready() -> void:
 	_service = AudioService.new(AudioTables.shipped(), BossMusic.SEED)
 	add_child(_service)
 	_service.loops.set_on(&"city_ambience", true, -21.)
+	_score = March.new()
+	add_child(_score)
 
 
 func sync(s: DockFront08) -> void:
 	if not _service:
 		return
-	if s.issued + 1 == s.tick or s.ops.last_buy + 1 == s.tick:
+	_score.sync(s)
+	if (
+		(s.issued >= 0 and s.issued + 1 == s.tick)
+		or (s.ops.last_buy >= 0 and s.ops.last_buy + 1 == s.tick)
+	):
 		_play(&"ui_click", 640., s.tick)
 	if s.ops.discharge + 1 == s.tick:
 		_play(&"ghost_slam", s.ops.emp.x, s.tick)

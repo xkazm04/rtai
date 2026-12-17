@@ -80,14 +80,25 @@ func fraction() -> float:
 	return maxf(0., float(hp) / HEALTH[role])
 
 
-func walk(tick: int) -> void:
+func walk(tick: int, grid: DockLanes08) -> void:
 	if path.is_empty():
 		return
+	# Crowd spacing may take a walker out of the centre of its A* cell.
+	# Steer towards the furthest clear step to avoid backtracking.
+	var node: int = mini(3, path.size() - 1)
+	while node > 0 and not grid.clear_line(at, path[node]):
+		node -= 1
 	var before := at
-	at = at.move_toward(path[0], PACE[role] / 60.)
+	var next := at.move_toward(path[node], PACE[role] / 60.)
+	if not grid.allowed(next):
+		grid.order(self, goal)
+		return
+	at = next
 	last_move = tick
 	travel += before.distance_to(at)
 	if absf(at.x - before.x) > .1:
 		facing = 1 if at.x > before.x else -1
-	if at.distance_squared_to(path[0]) < .02:
+	if at.distance_squared_to(path[node]) < 4.:
+		path = path.slice(node + 1)
+	elif node > 0 and at.distance_squared_to(path[0]) > at.distance_squared_to(path[1]):
 		path.remove_at(0)
