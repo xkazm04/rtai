@@ -25,6 +25,10 @@ func shell(s: DockFront08, power: int) -> int:
 	return power - stopped
 
 
+func post(s: DockFront08, i: int) -> Vector2:
+	return s.units[1].at + Vector2(-49., i * 95. - 47.)
+
+
 func guard(s: DockFront08) -> void:
 	for i: int in 2:
 		if not live(s, i) or s.tick < _ready[i]:
@@ -60,7 +64,7 @@ func _fire(s: DockFront08, i: int, p: DockPiece08) -> void:
 	shot.role = R.TRUCK
 	shot.enemy = true
 	shot.start = s.tick
-	shot.source = s.units[1].center() + Vector2(-27., i * 41. - 19.)
+	shot.source = post(s, i) - Vector2(17, 53)
 	shot.victim = p.id
 	shot.dest = p.at
 	shot.damage = 67

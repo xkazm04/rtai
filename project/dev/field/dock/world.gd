@@ -1,6 +1,7 @@
 extends RefCounted
 ## Detail pass on the customs plaza, then y-ordered units and their signals.
 const R = DockPiece08.Role
+var _city := preload("res://dev/field/dock/district.gd").new()
 
 
 func floor_marks(h: DockCanvas08) -> void:
@@ -40,7 +41,7 @@ func _command_posts(h: DockCanvas08) -> void:
 	for i: int in 2:
 		var side: float = 1. if not i else -1.
 		var origin := Vector2(91 if i == 0 else 1191, 382)
-		h.sprites.decal(h, 15 - i, origin + Vector2(42 * side, -81.), 114.)
+
 		for n: int in 2:
 			var pos := origin + Vector2(-42. * side, 99. if n else -82.)
 			h.sprites.decal(h, 13 if i == 0 else 12, pos, 83.)
@@ -48,9 +49,7 @@ func _command_posts(h: DockCanvas08) -> void:
 			var end: Vector2 = pos + Vector2(69. * side, -131. if n == 0 else 117.)
 			h.sprites.decal(h, 12, end, 95.)
 			h.sprites.draw(h, 6, end + Vector2(-85. * side, 9.), 54.)
-	for x: int in [438, 879]:
-		h.sprites.decal(h, 13, Vector2(x, 171), 45.)
-		h.sprites.draw(h, 7, Vector2(x + 39, 168), 33.)
+	_city.frame(h)
 	for at: Vector2 in DockLanes08.JUNK:
 		h.sprites.decal(h, 12, at + Vector2(13, 1), 66.)
 	for at: Vector2 in DockLanes08.STONE:
@@ -113,7 +112,11 @@ func paint(h: DockCanvas08) -> void:
 	for p: DockPiece08 in active:
 		_shadow(h, p)
 	for p: DockPiece08 in active:
+		if p.role == R.RADIO:
+			_city.mortar(h, 0)
 		_body(h, p)
+		if p.role == R.RADIO:
+			_city.mortar(h, 1)
 
 
 func _scenery(h: DockCanvas08, id: int, base: Vector2, size: float) -> void:

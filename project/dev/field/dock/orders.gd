@@ -20,6 +20,11 @@ func pick(s: DockFront08, point: Vector2, allied: bool) -> int:
 		if p.hp <= 0 or p.hostile() == allied or (allied and not p.selectable()):
 			continue
 		var distance: float = p.center().distance_to(point)
+		if p.role == R.RADIO:
+			for i: int in 2:
+				var gun: Vector2 = s.battery.post(s, i) - Vector2(0, 24)
+				if gun.distance_squared_to(point) < 33. * 33.:
+					distance = 0.
 		if distance < maxf(29., p.radius() + 10.) and distance < score:
 			chosen = p.id
 			score = distance

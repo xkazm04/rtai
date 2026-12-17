@@ -162,3 +162,16 @@ func test_a_column_steers_around_the_pier_without_stacking_on_one_point() -> voi
 	assert_lt(stacked, 8)
 	for unit: DockPiece08 in s.ops.group(s):
 		assert_gt(unit.at.x, 494.)
+
+
+func test_both_mortar_crews_belong_to_the_live_radio() -> void:
+	var s := DockFront08.new()
+	for i: int in 2:
+		var sight := s.battery.post(s, i) - Vector2(0, 24)
+		assert_eq(s.ops.pick(s, sight, false), 1)
+		assert_ne(s.ops.pick(s, sight, true), 1)
+	s.units[1].hp = 0
+	for i: int in 2:
+		var sight := s.battery.post(s, i) - Vector2(0, 24)
+		assert_ne(s.ops.pick(s, sight, false), 1)
+		assert_false(s.battery.live(s, i))

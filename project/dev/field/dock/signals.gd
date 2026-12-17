@@ -11,6 +11,10 @@ func flags(h: DockCanvas08) -> void:
 		var top: Vector2 = p.at - Vector2(0, p.height() * .94 + 6)
 		var tone: Color = h.CHERRY if p.hostile() else h.TEAL
 		if p.role in [R.FORGE, R.RADIO]:
+			var visible: Vector2 = h.input.scope.project(top)
+			top = h.input.scope.ground(visible.clamp(Vector2(82, 148), Vector2(1187, 598)))
+			if visible.x < -24. or visible.x > 1304.:
+				continue
 			bar = 105.
 			var key: StringName = &"DOCK__FORGE" if p.role == R.FORGE else &"DOCK__RADIO"
 			if p.role == R.RADIO:
