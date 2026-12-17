@@ -2,8 +2,10 @@ extends ShiftKit01
 ## The actual exit runs east. The boom swings clear when the stamp lands.
 
 
-func post() -> Mesh:
+func post(side: int = 0) -> Mesh:
 	for d: int in [-1, 1]:
+		if side != 0 and d != side:
+			continue
 		var p := Vector3(0, 1.321, d * 1.781)
 		box(p, Vector3(.659, 2.781, .512), BRASS, .078)
 		box(p - Vector3.UP * .891, Vector3(.801, 1.046, .591), ASH, .078)

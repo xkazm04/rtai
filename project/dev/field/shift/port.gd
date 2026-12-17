@@ -51,9 +51,10 @@ func _deck(kit: SumpKit01, x: float, y: float, end: float, far: float) -> void:
 	kit.box(at + Vector3.UP * .322, Vector3(width + .057, .081, depth + .061), kit.PLATE)
 
 
-func sync(c: ShiftCase01) -> void:
+func sync(c: ShiftCase01, lens: Vector3, lead: Vector3) -> void:
 	_vista.sync(c.tick)
 	_market.sync(c)
 	_pier.sync(c.tick)
 	_trio.sync(c)
+	_trio.reveal(lens, lead)
 	_water.set_shader_parameter(&"beat", c.tick / 60.)

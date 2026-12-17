@@ -164,3 +164,26 @@ func test_pilot_fights_with_standard_orders_and_reaches_the_radio() -> void:
 	assert_gt(s.losses, 0)
 	var radio: int = s.report()["radio"]
 	assert_eq(radio, 0)
+
+
+func test_a_column_steers_around_the_pier_without_stacking_on_one_point() -> void:
+	var s := DockFront08.new()
+	for p: DockPiece08 in s.units:
+		if p.mobile() and p.hostile():
+			p.hp = 0
+	s.ops.all(s)
+	s.ops.issue(s, Vector2(649, 386))
+	var blocked := 0
+	var stacked := 0
+	for i: int in 410:
+		s.advance()
+		for a: DockPiece08 in s.ops.group(s):
+			if not s.grid.allowed(a.at):
+				blocked += 1
+			for b: DockPiece08 in s.ops.group(s):
+				if a.id < b.id and a.at.distance_to(b.at) < (a.radius() + b.radius()) * .65:
+					stacked += 1
+	assert_eq(blocked, 0)
+	assert_lt(stacked, 8)
+	for unit: DockPiece08 in s.ops.group(s):
+		assert_gt(unit.at.x, 494.)

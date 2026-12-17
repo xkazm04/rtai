@@ -143,7 +143,7 @@ func _sync() -> void:
 	focus.dof_blur_far_distance = lerpf(14.31, 20.48, weight)
 	_crew.sync(state)
 	_booth.animate(state, weight, _crew.actors[0].body)
-	_port.sync(state)
+	_port.sync(state, _lens.position, _crew.actors[state.leader].position + Vector3.UP)
 	_hud.sync()
 
 

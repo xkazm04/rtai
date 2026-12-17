@@ -56,6 +56,7 @@ var misses: int = 0
 var rounds: int = 0
 var orders: int = 0
 var seal: int = 0
+var ride := preload("res://dev/field/shift/ride.gd").new()
 var swaps: int = 0
 var _jobs := preload("res://dev/field/shift/jobs.gd").new()
 var _bench := preload("res://dev/field/shift/verdict.gd").new()
@@ -65,6 +66,11 @@ func advance(cmd: ShiftCommand01) -> void:
 	tick += 1
 	age += 1
 	sound = &""
+	if ride.elapsed >= 0:
+		if ride.done(cmd.press):
+			outcome = &"win"
+		sound = ride.effect()
+		return
 	if aired >= 0:
 		aired += 1
 		if aired in [18, 60]:
@@ -85,6 +91,8 @@ func advance(cmd: ShiftCommand01) -> void:
 
 
 func presenting() -> bool:
+	if ride.elapsed >= 0:
+		return true
 	if page == Page.PAID and freed():
 		return paid < 71
 	return page == Page.BLOWBACK and aired < 94
@@ -125,7 +133,9 @@ func _explore(cmd: ShiftCommand01) -> void:
 		quay.at = ShiftQuay01.SPOTS[site]
 	sound = &"ui_confirm"
 	match arrival:
-		ShiftQuay01.Site.EXIT, ShiftQuay01.Site.SERVICE:
+		ShiftQuay01.Site.EXIT:
+			ride.elapsed = 0
+		ShiftQuay01.Site.SERVICE:
 			outcome = &"win"
 		ShiftQuay01.Site.DESK:
 			talk(Page.CHALLENGE)
@@ -184,13 +194,4 @@ func leverage() -> bool:
 
 
 func choices() -> int:
-	match page:
-		Page.DENIED, Page.CLEARED, Page.BONDED, Page.PAID:
-			return 1
-		Page.BLOWBACK:
-			return 3 if copied_key >= 0 else 2
-		Page.CALL:
-			return 2
-		Page.FAVOR, Page.REFUSAL, Page.ENDORSE, Page.FINDING, Page.RETRY:
-			return 2
-	return 3
+	return _bench.choices(self)

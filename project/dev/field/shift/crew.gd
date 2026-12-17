@@ -35,6 +35,10 @@ func build(material: Material, calm: bool) -> void:
 
 
 func sync(c: ShiftCase01) -> void:
+	if c.ride.elapsed >= 0:
+		_ring.visible = false
+		c.ride.board(actors, c.tick)
+		return
 	var q: ShiftQuay01 = c.quay
 	var pos: Vector2 = q.at
 	var walk: bool = c.mode == ShiftCase01.Mode.WALK

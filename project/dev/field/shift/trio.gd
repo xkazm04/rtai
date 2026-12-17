@@ -53,3 +53,24 @@ func sync(c: ShiftCase01) -> void:
 	_brass.rotation.x = .108 + .082 * sin(beat * .434)
 	_pluck.rotation.y = .247 * sin(beat)
 	_pluck.rotation.x = -.119 * cos(beat * 2.)
+
+
+## Clear the stage curtains where the line from lens to party crosses them.
+## Include the poles down to deck level and a margin for the two followers.
+static func cutaway(lens: Vector3, lead: Vector3) -> float:
+	var depth := lens.z - lead.z
+	if depth < .01:
+		return 0.
+	var at := (lens.z + 1.058) / depth
+	if at <= 0. or at >= 1.:
+		return 0.
+	var point := lens.lerp(lead, at)
+	var span := 1. - smoothstep(3.37, 5.23, absf(point.x - .958))
+	var height := 1. - smoothstep(4.62, 5.96, point.y)
+	return span * height * smoothstep(.0, .145, 1. - at)
+
+
+func reveal(lens: Vector3, lead: Vector3) -> void:
+	var conceal := cutaway(lens, lead)
+	_drape.visible = conceal < .999
+	_drape.transparency = conceal

@@ -17,6 +17,10 @@ var _target := Vector3.ZERO
 
 
 func view(c: ShiftCase01, camera: Camera3D, at: Vector3) -> void:
+	if c.quay.open and not c.debt and c.mode == ShiftCase01.Mode.WALK:
+		_arrival(camera, at)
+		if c.ride.elapsed >= 0:
+			c.ride.pan(camera)
 	var close: bool = c.mode == ShiftCase01.Mode.TALK
 	var shoot: bool = false
 	if close and c.site == ShiftQuay01.Site.DESK and c.page in REBUTTAL:
@@ -43,3 +47,15 @@ func view(c: ShiftCase01, camera: Camera3D, at: Vector3) -> void:
 	var end := Transform3D(Basis.IDENTITY, at + _eye + follow).looking_at(at + _target)
 	camera.transform = camera.transform.interpolate_with(end, u)
 	camera.fov = lerpf(camera.fov, _angle, u)
+
+
+func _arrival(camera: Camera3D, at: Vector3) -> void:
+	var exit := ShiftQuay01.SPOTS[ShiftQuay01.Site.EXIT]
+	var left := Vector2(at.x, at.z).distance_to(exit)
+	var phase := 1. - smoothstep(1.48, 9.61, left)
+	if phase <= .0:
+		return
+	var end := Transform3D(Basis.IDENTITY, at + Vector3(-3.538, 3.318, 7.883))
+	end = end.looking_at(at + Vector3(1.37, 1.436, -.831))
+	camera.transform = camera.transform.interpolate_with(end, phase)
+	camera.fov = lerpf(camera.fov, 41.53, phase)

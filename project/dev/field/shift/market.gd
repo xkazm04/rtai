@@ -8,6 +8,9 @@ var _cooler: MeshInstance3D
 var _lift: MeshInstance3D
 var _wheel: MeshInstance3D
 var _bar: MeshInstance3D
+var _cage: MeshInstance3D
+var _stanchion: MeshInstance3D
+var _fold: Array[MeshInstance3D] = []
 var _staff: MeshInstance3D
 var _clock: MeshInstance3D
 var _spools: Array[MeshInstance3D] = []
@@ -53,7 +56,9 @@ func build(paint: Material) -> void:
 func _gates() -> void:
 	const Gate = preload("res://dev/field/shift/barrier.gd")
 	@warning_ignore("return_value_discarded")
-	_add(Gate.new().post(), Vector3(6.982, 0., -6.))
+	_add(Gate.new().post(-1), Vector3(6.982, 0., -6.))
+	_stanchion = _add(Gate.new().post(1), Vector3(6.982, 0., -6.))
+	_elevator()
 	_bar = _add(Gate.new().boom(), Vector3(6.994, 1.323, -7.781))
 	var staff_post := _add(Gate.new().post(), Vector3(-13.5, 0., -4.45))
 	staff_post.scale = Vector3(.81, .727, .831)
@@ -63,6 +68,20 @@ func _gates() -> void:
 	_staff.rotation.y = PI * .5
 	@warning_ignore("return_value_discarded")
 	_add(Gate.new().zigzag(), Vector3.ZERO)
+
+
+func _elevator() -> void:
+	const Lift = preload("res://dev/field/shift/elevator.gd")
+	const Ride = preload("res://dev/field/shift/ride.gd")
+	_cage = _add(Lift.new().cab(), Ride.BASE)
+	_cage.rotation.y = Ride.ANGLE
+	var grille := Lift.new().grille()
+	for d: int in [-1, 1]:
+		var place := Vector3(d * 1.339, 0, 1.288)
+		var leaf := ShiftKit01.mount(_cage, grille, _material, place)
+		if d > 0:
+			leaf.rotation.y = PI
+		_fold.append(leaf)
 
 
 func _tables() -> void:
@@ -91,6 +110,14 @@ func sync(c: ShiftCase01) -> void:
 		_staff.rotation.x = swing
 	else:
 		_bar.rotation.x = swing
+		_stanchion.scale.y = lerpf(1., .241, smoothstep(25., 86., c.seal))
+		var distance := c.quay.at.distance_to(ShiftQuay01.SPOTS[ShiftQuay01.Site.EXIT])
+		var opening := smoothstep(.0, 90., c.seal) * (1. - smoothstep(2.42, 5.86, distance))
+		if c.ride.elapsed >= 0:
+			_cage.position.y = c.ride.BASE.y + c.ride.height()
+			opening = c.ride.doors()
+		for leaf: MeshInstance3D in _fold:
+			leaf.scale.x = 1. - .925 * opening
 	var active: bool = c.mode == ShiftCase01.Mode.WORK
 	_cooler.rotation.z = .027 * sin(t * 4.5) if active and c.site == 1 else 0.
 	_lift.position.y = .414 + (.861 if c.evidence[2] else 0.)

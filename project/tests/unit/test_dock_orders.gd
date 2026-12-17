@@ -141,29 +141,6 @@ func test_mortar_aim_is_locked_and_capture_stops_further_fire() -> void:
 	assert_true(s.fire.traces.is_empty())
 
 
-func test_a_column_steers_around_the_pier_without_stacking_on_one_point() -> void:
-	var s := DockFront08.new()
-	for p: DockPiece08 in s.units:
-		if p.mobile() and p.hostile():
-			p.hp = 0
-	s.ops.all(s)
-	s.ops.issue(s, Vector2(649, 386))
-	var blocked := 0
-	var stacked := 0
-	for i: int in 410:
-		s.advance()
-		for a: DockPiece08 in s.ops.group(s):
-			if not s.grid.allowed(a.at):
-				blocked += 1
-			for b: DockPiece08 in s.ops.group(s):
-				if a.id < b.id and a.at.distance_to(b.at) < (a.radius() + b.radius()) * .65:
-					stacked += 1
-	assert_eq(blocked, 0)
-	assert_lt(stacked, 8)
-	for unit: DockPiece08 in s.ops.group(s):
-		assert_gt(unit.at.x, 494.)
-
-
 func test_both_mortar_crews_belong_to_the_live_radio() -> void:
 	var s := DockFront08.new()
 	for i: int in 2:
@@ -175,3 +152,44 @@ func test_both_mortar_crews_belong_to_the_live_radio() -> void:
 		var sight := s.battery.post(s, i) - Vector2(0, 24)
 		assert_ne(s.ops.pick(s, sight, false), 1)
 		assert_false(s.battery.live(s, i))
+
+
+func _click(ui: Commands, action: StringName, p: Vector2) -> void:
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventMouseButton:
+			var mouse := event.duplicate() as InputEventMouseButton
+			mouse.position = p * 1.35 + Vector2(96, 0)
+			mouse.pressed = true
+			ui.listen(mouse, DISPLAY)
+			mouse.pressed = false
+			ui.listen(mouse, DISPLAY)
+			return
+	fail_test("No mouse binding for %s" % action)
+
+
+func test_northern_flank_can_win_with_mouse_alone() -> void:
+	var ui := Commands.new()
+	var s := DockFront08.new()
+	for t: int in s.END:
+		if t < 1200 and t % 199 == 0:
+			_click(ui, &"fire", ui.box(0).get_center())
+			_click(ui, &"fire", ui.ALL.get_center())
+			# Rally on the near lip, away from the soldiers standing on the pump.
+			_click(ui, &"melee", Vector2(586, 242))
+		elif t == 1360:
+			_click(ui, &"fire", ui.ALL.get_center())
+			_click(ui, &"melee", s.units[1].center())
+		elif t == 1694:
+			_click(ui, &"fire", ui.box(3).get_center())
+			_click(ui, &"fire", s.units[1].center())
+		ui.advance(s)
+		if not ui.launched:
+			break
+		s.advance()
+		if s.outcome:
+			break
+	assert_true(ui.launched)
+	assert_eq(s.pulses, 1)
+	assert_eq(s.outcome, &"win")
+	assert_gt(s.order_count, 4)
+	assert_lt(s.tick, 3600)

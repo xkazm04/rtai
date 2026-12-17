@@ -77,3 +77,34 @@ func test_camera_returns_control_after_finding_each_record() -> void:
 				assert_lt(lens.fov, 43.)
 		assert_true(lens.transform.is_equal_approx(wide.translated(spot)))
 		assert_eq(lens.fov, 49.)
+
+
+func test_bandstand_recedes_between_camera_and_leader_only() -> void:
+	const Trio = preload("res://dev/field/shift/trio.gd")
+	var eye := Vector3(1., 6.34, 5.)
+	var front := Vector3(0., 1., 0.)
+	var behind := Vector3(0., 1., -5.)
+	assert_eq(Trio.cutaway(eye, front), 0.)
+	assert_eq(Trio.cutaway(eye, behind), 1.)
+	assert_eq(Trio.cutaway(eye + Vector3.RIGHT * 7., behind + Vector3.RIGHT * 7.), 0.)
+	assert_eq(Trio.cutaway(eye + Vector3.UP * 8., behind), 0.)
+	assert_eq(Trio.cutaway(eye, eye), 0.)
+	assert_eq(Trio.cutaway(behind, eye), 0.)
+
+
+func test_lift_has_closed_before_departure_and_can_be_skipped() -> void:
+	var c := ShiftCase01.new()
+	c.mode = ShiftCase01.Mode.WALK
+	c.quay.unlock()
+	c.quay.at = ShiftQuay01.SPOTS[ShiftQuay01.Site.EXIT]
+	c.advance(ShiftCommand01.new())
+	assert_true(c.presenting())
+	for step: int in 151:
+		c.advance(ShiftCommand01.new())
+	assert_eq(c.ride.doors(), .0)
+	assert_gt(c.ride.height(), .0)
+	assert_eq(c.outcome, &"")
+	var confirm := ShiftCommand01.new()
+	confirm.press = true
+	c.advance(confirm)
+	assert_eq(c.outcome, &"win")

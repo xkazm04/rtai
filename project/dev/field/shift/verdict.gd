@@ -117,3 +117,15 @@ func _witness(c: ShiftCase01) -> void:
 		c.talk(ShiftCase01.Page.ENDORSE)
 	else:
 		c.talk(ShiftCase01.Page.REFUSAL)
+
+
+func choices(c: ShiftCase01) -> int:
+	const P = ShiftCase01.Page
+	match c.page:
+		P.DENIED, P.CLEARED, P.BONDED, P.PAID:
+			return 1
+		P.BLOWBACK:
+			return 3 if c.copied_key >= 0 else 2
+		P.CALL, P.FAVOR, P.REFUSAL, P.ENDORSE, P.FINDING, P.RETRY:
+			return 2
+	return 3

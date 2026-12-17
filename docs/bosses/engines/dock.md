@@ -36,6 +36,10 @@ send a column to the weakest one. Red chevrons warn which approach it chose.
 For a balance check run `node tools/tests/run_unit.mjs --select=test_dock_orders,test_dockstrike`.
 This covers the one-order rush, aiming with a moving camera, input events arriving
 within one tick, blocked spawns, control of the pumps and a full siege.
+The mouse test flanks north, rallies just inside the near lip of the pump,
+then targets the radio and jams it. Clicking on a soldier instead selects
+that soldier as the focus target. Clicking on a mortar focuses the entire
+radio emplacement, even if its pump has disabled the gun.
 
 ## Build a different map
 
@@ -74,7 +78,8 @@ the score on mission ticks. The march gains a new part per controlled pump and
 the radio sounds a warning as each wave is dispatched.
 
 The original bridge repair concept remains in the first gallery. This combat
-pass uses the [plaza and unit sheets](../../../art_src/dock_quay.manifest.json)
-and [effects sheet](../../../art_src/dock_aftermath.manifest.json).
+pass uses the [plaza and unit sheets](../../../art_src/dock_quay.manifest.json),
+[effects sheet](../../../art_src/dock_aftermath.manifest.json)
+and [district props](../../../art_src/dock_outskirts.manifest.json).
 The overview and attack map assume one bounded battlefield. Test travel and
 reinforcement time again before using this for a scrolling campaign map.

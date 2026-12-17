@@ -79,15 +79,30 @@ time. `footlights.gd` sets up the light pools, shadows, fog and reflections.
 Both material sheets have provenance records in
 [`art_src/shift_light.manifest.json`](../../../art_src/shift_light.manifest.json).
 
+## Conversation and departure
+
+The [portraits and trim](../../../art_src/shift_regalia.manifest.json)
+share a warm lamp color with the stage. `regalia.gd` tiles the frame edges
+without stretching the corners. `expressions.gd` poses Rivet’s visor and the
+others’ eye lights, with scratches sampled in local space from
+[painted enamel](../../../art_src/shift_enamel.manifest.json).
+
+`coverage.gd` cuts in for testimony and for a specialist’s report. The
+bandstand in `trio.gd` clears the sightline between the lens and the
+leader. The lift opens as the crew approaches. `ride.gd` brings each robot
+to a berth before the grille closes and the cage rises. Interact skips the
+departure after the first 16 ticks. The collateral route still uses the
+separate service exit. Reduced motion keeps the walking camera throughout.
+
 ## Verification
 
-Run `node tools/tests/run_unit.mjs --import --select=test_field_harbour,test_studio_evidence,test_field_routes,test_shift_sump,test_shift_troupe`.
+Run `node tools/tests/run_unit.mjs --import --select=test_field_harbour,test_studio_evidence,test_field_routes,test_shift_sump,test_shift_troupe,test_shift_fittings`.
 Exercise the live pilot with `node tools/dev/field.mjs review 01` and
 record its full route with `node tools/dev/field.mjs film 01`. Set
-`RTAI_FIELD_TICKS` to `30,540,1050,1800,2479,2940,3125,4150,4353,4388,4620,4777,4820,4900`
+`RTAI_FIELD_TICKS` to `30,540,1050,1800,2479,2940,3125,4150,4353,4388,4620,4777,4820,4900,5200,5290,5432,5490`
 before a review to include the three stations, testimony, detonation, radio
-offer and release in the stills. The Fuse route takes 5,322 ticks, or
-88.70 seconds at 60 ticks per second.
+offer, release and lift in the stills. The recorded Fuse route takes 5,518 ticks,
+or 91.97 seconds at 60 ticks per second including the ride.
 
 For a manual check, collect both companions’ signatures in separate runs,
 try selling each one, and compare the two remaining portraits and escort.
