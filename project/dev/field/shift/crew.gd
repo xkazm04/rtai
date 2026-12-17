@@ -19,6 +19,8 @@ func build(material: Material, calm: bool) -> void:
 		var agent := ShiftActor01.new()
 		add_child(agent)
 		agent.build(kind, material)
+		var footprint := Vector2(2.28, 1.73) if kind == 2 else Vector2(1.823, 1.368)
+		preload("res://dev/field/shift/pool.gd").cast(agent, footprint, Vector2(0, .029), .97)
 		actors.append(agent)
 	const Safe = preload("res://dev/field/shift/counter.gd")
 	const Coat = preload("res://dev/field/shift/canteen.gd")
@@ -88,12 +90,32 @@ func _mark(q: ShiftQuay01, order: int, who: int, walking: bool) -> Vector2:
 			return q.at
 		var lag: int = 12 * order
 		if _trail.size() > lag:
-			return _trail[lag]
+			return _lane(q, _trail[lag], order)
 		return q.at + Vector2(-1.48 * order, -.46)
 	if q.at.distance_to(q.SPOTS[0]) < 2.4:
 		return _stations[who] + q.SPOTS[0]
 	var x: float = 0. if order == 0 else (-1.42 if order == 1 else 1.34)
 	return q.at + Vector2(x, .51 if order else 0.)
+
+
+func _lane(q: ShiftQuay01, here: Vector2, order: int) -> Vector2:
+	var weight := smoothstep(.54, 1.44, absf(here.y - q.at.y))
+	if weight < .005:
+		return here
+	var x := here.x - q.at.x
+	var side := 1. if x > .441 else -1.
+	if here.y < 5.464 and here.y > -3.621 and q.at.x < -3.15:
+		side = 1.
+	if order == 2:
+		side *= -1.
+	for hand: float in [side, -side]:
+		var aim := q.at.x + hand * (.974 if order == 1 else .641)
+		var total := clampf(aim - here.x, -1.074, 1.074)
+		var candidate := Vector2(here.x + weight * total, here.y)
+		var probe := Vector2(signf(total) * .121, 0.)
+		if q.accessible(candidate) and q.accessible(candidate + probe):
+			return candidate
+	return here
 
 
 func _follow(c: ShiftCase01, i: int, to: Vector2, walking: bool) -> void:
@@ -114,7 +136,7 @@ func _follow(c: ShiftCase01, i: int, to: Vector2, walking: bool) -> void:
 		elif i == 1:
 			yaw = .805
 		elif i == 0:
-			yaw = 1.318
+			yaw = 1.059
 	var shift: float = minf(.136, d.length())
 	var pace: float = .127 if talking else .145
 	node.position = node.position.move_toward(p, pace)
@@ -150,7 +172,7 @@ func _pose(c: ShiftCase01, i: int, shift: float, talking: bool) -> void:
 	elif talking and c.page == ShiftCase01.Page.FINDING and speaker:
 		node.salute(c.age)
 	if c.site == 0 and talking and i == 0:
-		node.head.rotation.y -= .159
+		node.head.rotation.y -= .183
 	if _motion and c.aired >= 18 and c.aired < 54:
 		_recoil(node, c.aired - 18)
 

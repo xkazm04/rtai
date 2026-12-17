@@ -1,0 +1,62 @@
+{
+  "skyline_light": {
+    "file": "project/dev/field/exit/skyline_light.png",
+    "sha256": "a12e2c63c40618136d08e5fcf64dc1de61b2c9f535b1ef2773fe3b800a17c3d8",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/exit_light.manifest.json#skyline_light",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-987e5a45-bc7f-401c-865c-ee86405a3308.png",
+    "prompt": "Use case: game environment material. Deliver a 2:1 ultra-wide equirectangular night-city panorama sky map texture for a 3D game. Cover entire canvas edge to edge, no inset, no frame. Panoramic skyline of an imaginary humid art-deco port metropolis, dense cinematic distant towers lit from a lamp-filled midnight carnival below. The entire UPPER HALF is indigo and cobalt stormy night sky, sweeping broken moonlit clouds, barely visible distant glints, three thin faint shafts of creamy searchlights. Layered silhouettes of gothic deco spires and modern glass towers and clusters of skyscraper crowns interlaced with blinking amber pearl and occasional magenta and turquoise light, peaks at 30% from top on tallest and 47% from top elsewhere. A few ornate gold-lit crowns and blinking red antennae. At 50% from top is the far eye-level HORIZON. At horizon generous streaks of soft luminous amber, cool aqua and muted pink haze separating countless skyscraper profiles. The lower half is only receding dark endless city blocks dotted with golden pinpricks of city light disappearing almost into black shadow. No foreground. No water, no road, no very close buildings, no text, no billboards, no people, no sun, no border. Beautiful premium realistic matte painting, extraordinary intricate and varied architecture, atmospheric and cinematic. Broad light shapes, night photography with luminous bloom only around brightest lights, graceful transition from dark teal to deep royal blue to amber. The leftmost and rightmost edges of the texture match for 360-degree tiling. Clean detailed and rich contrast with deep shadows. 2:1 horizontal format."
+  },
+  "wet_street": {
+    "file": "project/dev/field/exit/wet_street.png",
+    "sha256": "add2ec58f9da7303fefe98216f2d1b0f998a720e501835f662016113c404a4e6",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/exit_light.manifest.json#wet_street",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-fe94cf6f-db27-4340-aa85-4e3e66029b03.png",
+    "prompt": "Use case: game material, a physically convincing photoreal asphalt pavement seamless tile for a high-end urban racing game. Output a square orthographic top down albedo and roughness reference, no borders. An unmarked black city asphalt road seen perfectly from overhead. The frame covers an 8 metre square section of wet dark grey fine-grained bitumen, drenched after rain. Very subtle fine pale crack network and a few scattered pale grey aggregated pebbles, delicate thin scuff marks from rubber tires. A few dark slick tire trails running vertically from top to bottom. The wet pavement is mostly dark charcoal with complex mottled patches of overlapping shallow puddles, silvery wet areas catching diffuse white overcast light as soft silvery grey patches, some completely dark dry spots. Random natural rhythm and scale in the surface. Medium contrast, mostly deep charcoal. Tile should flow seamlessly in all directions with no dominant unique shapes, no center focal point, no horizon, no perspective, no lane markings, no paint lines, no isolated shapes, no text, no cars, no plants, no stains, no neon reflections, no edges or shadowing. Fine rich material detail, cinematic realism, sharp and in focus throughout. Grayscale."
+  },
+  "interiors": {
+    "file": "project/dev/field/exit/interiors.png",
+    "sha256": "25caed590f0402081d801758ced1417227c92c4660a2ab1a93da607aef963de2",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/exit_light.manifest.json#interiors",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-ecdb99e9-7ea7-4ebd-b2f0-4ccec15ff4cb.png",
+    "prompt": "Use case: game material atlas. A perfectly square 2 by 2 grid, four equally sized SQUARE texture tiles. Each tile fills its quadrant edge to edge, no external framing, no labels, no gutters. EXACTLY two columns, two rows in regular orthographic grid. FOUR different richly lit NIGHTTIME interiors in buildings visible through glass storefronts, shot perfectly front-on from just outside the glass, realistic atmospheric photography as a texture for 3D windows. No foreground window frame, no foreground street, no borders, no door. The square texture itself is the inside of a building seen as light, shadow and distant furniture. All four are dark night interiors, luxurious 1930s Art Deco entertainment district, deeply evocative and intricately detailed, warm glowing lamps against deep jewel colored inky shadows. Top left tile ornate velvet theatre bar gold and crimson with round opaline bulbs along a wall, dark profiles of adult patrons, an amber glass bar. Top right tile mysterious teal blue opulent Art Deco ballroom with tall peacock feather stained glass in teal and warm amber, chandelier in the background. Bottom left tile warmly amber lit 1940s warehouse cafe workshop with antique industrial green lamps, rich hanging foliage, wood paneling and rich layered shadows. Bottom right tile seductive magenta and copper burgundy jazz club under a beautiful ornate metallic casino chandelier, dark silhouettes of adult patrons dancing far in the background. No text or lettering or logos anywhere. Each quadrant is a complete image, the center of the image is where the four tiles meet, no overlaps. Square layout."
+  },
+  "masonry": {
+    "file": "project/dev/field/exit/masonry.png",
+    "sha256": "94801204eb41bf57e36f7c91566e4b375ac4f2628978d47ed16d4b64b9b98f48",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/exit_light.manifest.json#masonry",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-aa71e0a2-3ea5-46fd-82e4-5ff2a93cc88c.png",
+    "prompt": "A Physically Based Rendering game texture tile of dark weathered Old Havana red brick wall with remnants of peeling soot-black painted plaster. Perfect orthographic flat front-on architecture texture, high-end realism. Close-up of rough dark broad old red and brown brickwork, dirty warm gray lime mortar, wisps of black peeling paint, subtly soot-darkened and dusty with age. Uniform diffuse soft lighting everywhere without any directional shadows. Beautiful fine detail. Square frame covering ten meters of wall, about 30 to 40 bricks across, many thin horizontal rows. Minor variation in brick tones, small sections of pale worn and peeling plaster; most of the wall is brick. Brick rows exactly horizontal. Seamless tileable texture in all directions with no dominant unique shapes, no focal points, no text or lettering or shapes, no windows, no trim. Actual photographed material, sharp and in focus throughout. Fills entire frame."
+  }
+}

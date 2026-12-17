@@ -20,7 +20,7 @@ void fragment() {
 		float stamp = 1.-smoothstep(.907,.948,length(poster));
 		skin = mix(canvas,icon,stamp);
 	}
-	vec3 c = mix(rim,skin*1.526,smoothstep(-.4,.09,local.z));
-	c += vec3(.9,.22,.038)*glow;
+	vec3 c = mix(rim,skin*.931,smoothstep(-.4,.09,local.z));
+	c += vec3(.55,.14,.026)*glow;
 	ALBEDO = mix(c,vec3(.141,.032,.076),smoothstep(41.,151.,length(VERTEX)));
 }

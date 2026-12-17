@@ -46,21 +46,42 @@ func _plume(path: Array[Vector3], age: int) -> void:
 		var depth := _pov.z - p.z
 		if depth < 11.:
 			continue
-		if not _smoking:
-			_smoke.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-			_smoking = true
 		var u := i / 34.
 		var r := 2.52 + u * 3.646
 		var v := p + Vector3(sin(.833 * i + age * .041) * .46, u * 2.9, 0.)
 		var tone := Color(1. - u, .7 * u, .0, .837 * (1. - u) * smoothstep(11., 23., depth))
-		var a := _eye.x * r
-		var b := _eye.y * r
-		_soot(v - a - b, Vector2.ZERO, tone)
-		_soot(v + a - b, Vector2.RIGHT, tone)
-		_soot(v + a + b, Vector2.ONE, tone)
-		_soot(v - a - b, Vector2.ZERO, tone)
-		_soot(v + a + b, Vector2.ONE, tone)
-		_soot(v - a + b, Vector2.DOWN, tone)
+		_puff(v, r, tone)
+
+
+func _fireball(p: Vector3, age: int, variation: int) -> void:
+	var age_s := age / 60.
+	var cool := 1. - smoothstep(.16, .86, age_s)
+	var grow := sqrt(age_s + .013)
+	for i: int in 7:
+		var v := i * 2.74 + variation * 1.638
+		var distance := 4.42 + sin(i) * 1.73
+		var a := Vector3(sin(v) * distance, cos(v) * distance, 5.51 + sin(v * 4.76) * 2.6)
+		var center := p + a * grow + Vector3.BACK * (age_s * age_s) * 26.
+		var strength := smoothstep(13., 28., _pov.z - center.z)
+		var size := 1.13 + grow * (4.38 + cos(v) * 1.47)
+		var tint := Color(.57 + .43 * cool, .0, .1 + .816 * i / 7., .83 * cool * strength)
+		_puff(center, size, tint)
+
+
+func _puff(v: Vector3, r: float, tone: Color) -> void:
+	if tone.a < .01:
+		return
+	if not _smoking:
+		_smoke.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		_smoking = true
+	var a := _eye.x * r
+	var b := _eye.y * r
+	_soot(v - a - b, Vector2.ZERO, tone)
+	_soot(v + a - b, Vector2.RIGHT, tone)
+	_soot(v + a + b, Vector2.ONE, tone)
+	_soot(v - a - b, Vector2.ZERO, tone)
+	_soot(v + a + b, Vector2.ONE, tone)
+	_soot(v - a + b, Vector2.DOWN, tone)
 
 
 func _soot(p: Vector3, uv: Vector2, tone: Color) -> void:

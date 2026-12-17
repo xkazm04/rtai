@@ -22,7 +22,7 @@ func build(path: ExitRoad04, calm: bool) -> void:
 	_specks.use_colors = true
 	_specks.mesh = sheet
 	_goal = path.frame(ExitRoad04.FINISH + 4.1)
-	_foil = 74 if calm else 312
+	_foil = 28 if calm else 105
 	_specks.instance_count = _foil if calm else _foil + 184
 	_specks.visible_instance_count = _foil
 	stream.multimesh = _specks
@@ -30,14 +30,16 @@ func build(path: ExitRoad04, calm: bool) -> void:
 	add_child(stream)
 	var inks: Array[Color] = [Color("ff2169"), Color("ff8113"), Color("ddff47"), Color("ffd986")]
 	for i: int in _specks.instance_count:
-		var shine: float = 1.4 if i < _foil else 4.27
+		var shine: float = 1.13 if i < _foil else 4.27
 		_specks.set_instance_color(i, inks[i % inks.size()].srgb_to_linear() * shine)
 
 
 func sync(car: ExitChase04) -> void:
 	var t: float = car.tick * SimClock.TICK_DT
+	var release: float = .21 + .79 * smoothstep(-.316, .56, cos((car.s + 42.) * .022))
+	_specks.visible_instance_count = floori(release * _foil)
 	var basis_at: Transform3D = _path.frame(car.s, car.route)
-	for i: int in _foil:
+	for i: int in _specks.visible_instance_count:
 		var s: float = fposmod(i * 13.47 - car.s, 52.)
 		var x: float = 7.24 * sin(i * 13.248) + sin(t * 3. + i)
 		var y: float = fposmod(9.4 * i - t * 1.86, 8.75)

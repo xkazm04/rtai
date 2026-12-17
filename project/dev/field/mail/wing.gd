@@ -101,12 +101,36 @@ func _tail(s: float) -> void:
 		var r := b.lerp(c, .785)
 		m.quad(a, b, r, q, base)
 		m.quad(q, r, c, e, paint)
+		_tail_mark(a, b, c, e, h)
 		m.stripe(b, c, Vector3.RIGHT, .048, KEEL)
 		m.stripe(a, e, Vector3.RIGHT, .077, paint)
 	m.box(tip, Vector3(.147, .109, .611), KEEL, .044)
+	m.box(tip + Vector3.BACK * .284, Vector3(.164, .116, .094), MailNozzle.BRASS, .022)
+	if not enemy:
+		m.box(tip + Vector3.BACK * .346, Vector3(.105, .07, .07), MailNozzle.RED, .012)
+
+
+func _tail_mark(a: Vector3, b: Vector3, c: Vector3, e: Vector3, h: float) -> void:
+	var depth := Vector3.RIGHT * .006 * h
+	var dark := paint if enemy else KEEL
+	var d := a.lerp(e, .62) + depth
+	var f := b.lerp(c, .62) + depth
+	var g := a.lerp(e, .691) + depth
+	var j := b.lerp(c, .691) + depth
+	m.quad(d, f, j, g, dark)
+	var u := a.lerp(e, .331) + depth
+	var v := b.lerp(c, .331) + depth
+	var l := a.lerp(e, .491) + depth
+	var r := b.lerp(c, .491) + depth
+	m.quad(u.lerp(v, .474), u.lerp(v, .61), l.lerp(r, .964), l.lerp(r, .842), dark)
+	m.quad(u.lerp(v, .474), u.lerp(v, .61), l.lerp(r, .413), l.lerp(r, .266), dark)
+	if a.x < 0:
+		var dot := d.lerp(f, .781) + Vector3.BACK * .072
+		m.box(dot, Vector3(.037, .068, .126), MailNozzle.BRASS, .012)
 
 
 func _details(s: float) -> void:
+	_service(s)
 	var pod := GUN * Vector3(s, 1., 1.)
 	m.drum(pod, .126, 1.691, m.TIRES, m.FACE)
 	m.drum(pod + Vector3.BACK * .247, .15, 1.31, base, m.FACE)
@@ -120,8 +144,46 @@ func _details(s: float) -> void:
 		m.box(a, Vector3(.17, .032, .063), KEEL, .019)
 
 
+func _service(s: float) -> void:
+	var mid := _plan(s, .411, .748, 1.16)
+	m.box(mid, Vector3(.481, .034, .241), SEAMS, .044)
+	m.box(mid + Vector3.UP * .013, Vector3(.445, .038, .194), base, .036)
+	for k: int in 2:
+		var step := Vector3(k * .292 - .146, .037, .0)
+		m.box(mid + step, Vector3(.067, .017, .024), KEEL, .007)
+	var latch := _plan(s, .786, .882, 1.21)
+	m.box(latch, Vector3(.462, .073, .174), KEEL, .034)
+	m.box(latch + Vector3.UP * .023, Vector3(.412, .071, .086), MailNozzle.BRASS, .017)
+	if s > .0:
+		return
+	for k: int in 3:
+		var x := .296 + .042 * k
+		m.quad(
+			_plan(s, x, .31, 1.09),
+			_plan(s, x + .024, .348, 1.09),
+			_plan(s, x + .024, .573, 1.09),
+			_plan(s, x, .538, 1.09),
+			paint
+		)
+
+
 func _blade(s: float) -> void:
 	var p := Vector3(.76 * s, .0, .0)
 	m.box(p, Vector3(.42, .662, 2.85), paint, .122)
 	m.box(p + Vector3.FORWARD * 1.04, Vector3(.391, .576, 1.03), KEEL, .083)
-	m.drum(Vector3(s * 2.13, -.116, .01), .132, 2.647, MARK, m.FACE)
+	var gun := Vector3(s * 2.13, -.116, .01)
+	m.drum(gun, .132, 2.647, MARK, m.FACE)
+	m.drum(gun + Vector3.FORWARD * 1.292, .143, .371, m.TIRES, m.FACE)
+	m.drum(gun + Vector3.FORWARD * 1.478, .103, .077, SEAMS, m.FACE)
+	m.drum(gun + Vector3.FORWARD * 1.514, .077, .034, KEEL, m.FACE)
+	for i: int in 4:
+		var x := Vector3((.917 - i * .041) * s, .296, -1.046)
+		m.box(x, Vector3(.016, .068, .768), paint, .004)
+	var stripe := m.HONEY if paint.g > .554 else paint
+	for i: int in 3:
+		var p0 := _plan(s, .363 + .026 * i, .186, 1.08)
+		var p1 := _plan(s, .363 + .026 * i, .674, 1.08)
+		m.stripe(p0, p1, Vector3.UP, .066, stripe)
+	var end := _plan(s, .961, .63, 1.)
+	m.box(end, Vector3(.271, .071, .38), KEEL, .026)
+	m.box(end + Vector3.UP * .043, Vector3(.169, .029, .36), stripe, .011)

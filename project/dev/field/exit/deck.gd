@@ -12,7 +12,8 @@ var _rail: SurfaceTool
 func build(path: ExitRoad04) -> void:
 	_road = path
 	pavement.shader = preload("res://dev/field/exit/tarmac.gdshader")
-	pavement.set_shader_parameter(&"stone", preload("res://dev/field/exit/patina.png"))
+	pavement.set_shader_parameter(&"stone", preload("res://dev/field/exit/wet_street.png"))
+	pavement.set_shader_parameter(&"glass", preload("res://dev/field/exit/interiors.png"))
 	_trim.shader = preload("res://dev/field/exit/rail.gdshader")
 	_run(-28, 1120, 0)
 	_run(1120, 1540, -1)
@@ -46,6 +47,8 @@ func _slice(s: float, route: int) -> void:
 	var ln: Vector3 = _road.point(s + 2., route, -8.)
 	var rn: Vector3 = _road.point(s + 2., route, 8.)
 	_asphalt.set_normal((right - left).cross(ln - left).normalized())
+	var lane: Vector3 = (right - left).normalized() * .5 + Vector3.ONE * .5
+	_asphalt.set_color(Color(lane.x, lane.y, lane.z))
 	for id: int in [0, 2, 1, 1, 2, 3]:
 		_asphalt.set_uv(Vector2(-8. if id % 2 == 0 else 8., s if id < 2 else s + 2.))
 		var corner_point: Vector3 = (
@@ -66,17 +69,26 @@ func _edge(a: Vector3, b: Vector3, outward: Vector3, s: float, corner: float) ->
 	var k: float = 1. if corner > 0 else 0.
 	_rail.set_normal(-outward)
 	_strip(a, b, s, Vector2(-1.3, -.05), Color(.3, k, 0.))
-	_strip(a, b, s, Vector2(-.05, .34), Color(.2, k, 0.))
+	_strip(a, b, s, Vector2(-.05, .51), Color(.2, k, 0.))
 	if is_wall:
-		_strip(a, b, s, Vector2(.34, h), Color(0., k, 0.))
+		_strip(a, b, s, Vector2(.51, h), Color(0., k, 0.))
 	elif fmod(s, 4.) == 0.:
-		_strip(a, a.lerp(b, .084), s, Vector2(.34, h), Color(.4, k, 0.))
+		_strip(a, a.lerp(b, .084), s, Vector2(.51, h), Color(.4, k, 0.))
 	_strip(a, b, s, Vector2(h, h + .115), Color(.1, k, 0.))
 	_rail.set_normal(Vector3.UP)
 	_lip(a, b, s, outward * .183, h + .115)
 	if not is_wall:
-		_lip(a, b, s, outward * .19, .34)
-	_lip(a, b, s, outward * 4.7, -.079)
+		_lip(a, b, s, outward * .19, .51)
+	var walk: float = 7.226
+	if ExitRoad04.split(s):
+		var distance: float = minf(s - ExitRoad04.FORK, ExitRoad04.JOIN - s)
+		walk = .381 + 2.146 * smoothstep(42., 79., distance)
+		var rear: Vector3 = outward * walk
+		_rail.set_normal(outward)
+		_strip(a + rear, b + rear, s, Vector2(-1.28, -.015), Color(.3, k, 0.))
+		_strip(a + rear, b + rear, s, Vector2(-.229, -.067), Color(.1, k, 0.))
+		_rail.set_normal(Vector3.UP)
+	_lip(a, b, s, outward * walk, -.014)
 
 
 func _strip(a: Vector3, b: Vector3, s: float, h: Vector2, ink: Color) -> void:

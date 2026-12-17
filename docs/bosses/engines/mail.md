@@ -61,25 +61,51 @@ no scene nodes or physics bodies.
   `MailControls.target` converts screen aim into a camera ray for the manual route.
 - `MailAirframe` lofts both aircraft from painted cross-sections. `MailWing` adds
   the swept panels, fins and pylons. `MailWake` uses their attachment points to
-  place tracers, smoke and engine exhaust on the two `MailStreaks` surfaces.
+  place tracers, smoke and debris on two `MailStreaks` surfaces. `MailNozzle`
+  builds the segmented turbines and the jets of hot gas leaving them. Nearby
+  blasts light the enamel and canopy as the aircraft pass.
   `MailFleet` poses the opposing formation. `MailChase` banks the horizon less than
   the airframe. Reduced motion keeps the horizon and field of view stable, hides
   wingtip wakes and suppresses the full visual roll. Combat timing remains identical.
-- `MailPort` and `MailCourse` reuse two blocks of city geometry. The moving cars
-  follow the same road curve as the tarmac. `MailLoop` suspends upright cabins on
-  a rotating observation wheel. `MailHorizon` draws the procedural cloud bank,
-  lightning and rain. `MailSound` synthesises the turbine and wind in memory and
-  uses the shared mixer for weapons, music and city ambience.
+- `MailPort` fixes the buildings, elevated railways, bridges and piers in the
+  world. `MailBlock` groups repeated meshes in 520 m sections for culling.
+  `MailCourse.center` and `road.gdshaderinc` share the approach to each span so
+  the traffic stays on the tarmac. `MailDistrict` selects scenery by distance.
+  The clock hand, train timetables and animation of the suspended cabins on
+  `MailLoop` use the flight clock.
+- `MailHorizon` projects the clouds, draws lightning and adds wind-driven rain.
+  The shared `dev/field/lens.gd` supersamples the 3D scene on eligible desktop
+  viewports. HUD and input use the original canvas. `MailSound` synthesises the
+  turbine and wind in memory and uses the shared mixer for weapons and music.
 
-The A02 concept guided the staging. All new geometry, surface effects and the
-turbine loop are procedural. The game loads no concept artwork.
+## Flight path
+
+The first trip through town passes the following districts. The ground speed
+changes during a roll, so the distance to each landmark is the reliable cue.
+
+| Metres from start | Landmark |
+| --- | --- |
+| 0?664 | Stock exchange and observation wheel |
+| 664?1590 | Suspension bridge and parallel commuter tracks |
+| 1590?2410 | Foundries with red-brick mills and chimneys |
+| 2410?3290 | Stepped hotels and illuminated carp signs |
+| 3290?4140 | Harbour cranes against the orange horizon |
+| 4140?5010 | Power station and cooling towers |
+| 5010?6240 | The avenue and elevated clock of the night terminal |
+
+The city continues past the terminal for late encounters with the ace. The
+A02 concept guided staging. Meshes, decals, animated effects and the turbine
+loop are procedural. Seven original AI-generated source images provide the
+cloud layer, surface finishes, fa?ade details and signage. See
+`art_src/mail_light.manifest.json` for prompts, hashes and review status.
+The game does not load the concept painting.
 
 ## Verify
 
 ```powershell
-node tools/tests/run_unit.mjs --select=test_studio_mail,test_mail_controls,test_field_harbour
+node tools/tests/run_unit.mjs --select=test_studio_mail,test_mail_controls,test_mail_scenery,test_field_harbour
 node tools/dev/field.mjs check 10
-$env:RTAI_FIELD_TICKS='1,8,29,39,65,188,225,1045,1450,3610,3700,3760,3860'
+$env:RTAI_FIELD_TICKS='1,29,164,188,430,846,1370,1450,1890,2111,2750,3040,3680,3700,3860'
 node tools/dev/field.mjs review 10
 node tools/dev/field.mjs film 10
 node tools/dev/field.mjs bench 10
@@ -88,6 +114,7 @@ node tools/dev/field.mjs bench 10
 Look in `build/field/10/` for the mission totals, stills, recorded flight and pacing.
 Measure pacing separately from movie encoding. The tests cover missed and timed
 defences, weapon tracking, repair, the leader's arrival, timeout, replay and the
-controller action map. Additional routes compare intermittent digital steering,
+controller action map. Scenery checks cover the crossing approaches, wing clearance,
+wheel motion and the location of the clock. Additional routes compare intermittent digital steering,
 continuous movement with independent aim and firing without steering. Those scripted
 runs cannot establish comfort on physical hardware.

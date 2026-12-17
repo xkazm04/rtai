@@ -3,11 +3,13 @@ extends Node3D
 ## The nozzles, pylons and wingtip vortices all use this exact frame.
 
 var _paint := MailMetal.enamel()
+var _plasma: ShaderMaterial
 
 
 func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	MailMetal.mount(self, MailAirframe.new().build(false), _paint)
+	_plasma = MailNozzle.plasma(self)
 
 
 func pose(f: MailFlight, calm: bool) -> void:
@@ -28,6 +30,24 @@ func pose(f: MailFlight, calm: bool) -> void:
 	if not calm:
 		rotation.z += f.roll.angle()
 		position.x += sin(f.roll.angle()) * .415
+	_plasma.set_shader_parameter(&"power", s)
+	_plasma.set_shader_parameter(&"bend", -bank * .57)
+	_plasma.set_shader_parameter(&"clock", t)
 	_paint.set_shader_parameter(&"engine", s)
+	_paint.set_shader_parameter(&"blast", _radiance(f) if not calm else Vector4.ZERO)
+	_paint.set_shader_parameter(&"glare", .0 if calm else 1.)
 	_paint.set_shader_parameter(&"soot", 1. - f.hull / float(f.MAX_HULL))
 	_paint.set_shader_parameter(&"clock", t)
+
+
+func _radiance(f: MailFlight) -> Vector4:
+	var source := Vector4.ZERO
+	for foe: MailInterceptor in f.squad:
+		if foe.down == 0 or foe.down > 53:
+			continue
+		var point := foe.p + Vector3.UP * 1.813
+		var flash := exp(-foe.down * .0534)
+		var strength := flash * (1. - smoothstep(13., 125., point.distance_to(f.p)))
+		if strength > source.w:
+			source = Vector4(point.x, point.y, point.z, strength)
+	return source

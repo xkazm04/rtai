@@ -33,11 +33,9 @@ func _ready() -> void:
 	add_child(_deck)
 	add_child(_traffic)
 	_deck.build(_path)
-	_paint.shader = preload("res://dev/field/exit/body.gdshader")
+	_paint.shader = preload("res://dev/field/exit/lacquer.gdshader")
 	_paint.set_shader_parameter(&"rust", preload("res://dev/field/exit/patina.png"))
-	var ink := ShaderMaterial.new()
-	ink.shader = preload("res://dev/servo3d/outline.gdshader")
-	_paint.next_pass = ink
+	_paint.set_shader_parameter(&"city", preload("res://dev/field/exit/skyline_light.png"))
 	_traffic.build(_path, chase, _paint)
 	add_child(_frame)
 	_frame.build(_paint)

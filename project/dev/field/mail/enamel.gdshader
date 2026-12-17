@@ -1,77 +1,135 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+#include "weather.gdshaderinc"
+
+uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D city : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D clouds : source_color, filter_linear_mipmap, repeat_disable;
 uniform float pulse = 0.;
 uniform float clock = 0.;
 uniform float hostile = 0.;
 uniform float engine = 0.;
 uniform float soot = 0.;
+uniform float glare = 1.;
+uniform vec4 blast = vec4(0.);
 varying vec3 local;
-float grit(vec2 p){
-	vec3 z=fract(p.xyx*vec3(.1031,.11369,.13787));
-	z+=dot(z,z.yzx+19.19);
-	return fract((z.x+z.y)*z.z);
+varying vec3 body_axis;
+varying vec3 world;
+varying vec3 sky;
+varying float burst;
+
+void vertex() {
+	local = VERTEX;
+	body_axis = NORMAL;
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+	sky = air(-CAMERA_POSITION_WORLD.z);
+	burst = thunder(clock) * glare;
 }
-void vertex() { local=VERTEX; }
-void fragment(){
-	vec3 n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
-	vec3 v=normalize(mat3(INV_VIEW_MATRIX)*VIEW);
-	if(dot(n,v)<0.)n=-n;
-	vec3 r=reflect(-v,n);
-	float incidence=max(dot(n,v),0.);
-	float edge=pow(1.-incidence,3.);
-	vec3 b=COLOR.rgb;
-	float glass=step(b.r,.013)*step(.043,b.b);
-	float lamp=step(.987,b.b)*step(.88,b.r);
-	float orange=step(.16,b.r-b.b);
-	float sky=smoothstep(-.4,.74,n.y);
-	float key=pow(max(0.,dot(n,normalize(vec3(.712,.61,-.381)))),2.);
-	float shadow=smoothstep(.78,1.35,abs(local.x))+smoothstep(.213,.643,local.y);
-	vec3 c=b*mix(vec3(.058,.049,.093),vec3(.657,.528,.582),sky)*(.64+.36*min(shadow,1.));
-	c+=b*key*vec3(.219,.262,.619);
-	c+=b*orange*vec3(.63,.691,.026);
-	c+=b*hostile*vec3(.67,.411,.399);
-	vec2 uv=(local.xy+local.z*vec2(.31,.82));
-	float detail=1.-smoothstep(.011,.051,length(fwidth(uv)));
-	float g=grit(floor(uv*141.));
-	float wear=step(.969,g)*step(.79,grit(floor(uv*32.)));
-	vec2 seam=abs(fract(uv*vec2(1.66,1.03))-.5);
-	c*=1.+detail*((g-.5)*.136-.67*wear-.293*step(.495,max(seam.x,seam.y)));
-	float ripple=sin(clock*4.2 +local.z*3.+local.x*2.);
-	float stripe=pow(abs(cos(r.x*12.+r.z*17.+ripple*.122)),28.);
-	float rim=pow(max(dot(r,normalize(vec3(-.442,.667,-.711))),0.),14.);
-	float sun=pow(max(dot(r,normalize(vec3(.882,.278,-.38))),0.),41.);
-	float neon=pow(abs(sin(r.z*8.46+r.y*9.)),6.);
-	vec3 city=vec3(.119,.153,.351)*stripe+vec3(.079,.022,.163)*neon;
-	c+=city*(edge*.84+glass*2.46+.33)*(1.-.674*orange);
-	c+=vec3(.177,.253,.528)*(rim*1.68+edge*.524)*(1.-.834*orange);
-	c+=vec3(1.,.51,.255)*sun*(1.31+edge);
-	c+=vec3(1.12,.19,.146)*smoothstep(.911,1.,local.z*.54)*(.054+engine*.131);
-	float scorch=1.-smoothstep(.014,.117,abs(abs(local.x)-1.22));
-	c*=1.-scorch*.13*smoothstep(.15,1.9,local.z);
-	float strike=exp(-length(local.xz-vec2(-2.436,.811))*1.437);
-	strike+=.773*exp(-length(local.xz-vec2(1.191,.571))*1.384);
-	float score=clamp(strike*soot*2.843+soot*(g-.46)*.376,0.,.884);
-	c*=1.-score;
-	c+=vec3(1.,.092,.014)*score*wear*(.663+.48*ripple);
-	float topcoat=1.-.311*exp(-abs(abs(local.x)-1.812)*3.241);
-	c*=mix(.694*topcoat,.819,hostile);
-	// Countersunk fasteners follow the sweep of each wing. Fade the
-	// impressions as soon as the pitch drops below a few screen pixels.
-	vec2 panel=vec2(abs(local.x),local.z-abs(local.x)*.328)*vec2(.972,1.56);
-	vec2 band=abs(fract(panel)-.5);
-	vec2 fw=max(fwidth(panel),vec2(.001));
-	vec2 groove=(1.-smoothstep(vec2(.003),fw*.82+vec2(.003),band));
-	vec2 studs=vec2(fract(panel.x*7.)-.5,(band.y-.066)*7.);
-	float rivet=1.-smoothstep(.059,.102+fw.x*4.,length(studs));
-	float plated=detail*smoothstep(.86,1.92,abs(local.x));
-	c*=1.-plated*max(.564*max(groove.x,groove.y),.721*rivet);
-	// A red instrument reflection travels across the interceptor canopy.
-	float closeup=1.-smoothstep(19.,48.,length(VERTEX));
-	float coating=hostile*closeup;
-	c*=1.-coating*(1.-orange)*.592;
-	c+=vec3(.692,.012,.003)*glass*coating*(stripe+.184*neon);
-	c+=vec3(2.33,.463,2.77)*lamp;
-	c+=vec3(3.43,1.67,.42)*pulse;
-	float mist=smoothstep(21.,252.,length(VERTEX));
-	ALBEDO=mix(c,vec3(.063,.094,.186),mist*.69);
+
+float tooling(vec3 p) {
+	vec3 weight = pow(abs(normalize(body_axis)), vec3(5.));
+	weight /= max(.001, weight.x + weight.y + weight.z);
+	vec2 wing = vec2(abs(p.x) - .56, p.z - abs(p.x) * .211 + .683);
+	vec3 plate = vec3(texture(skin, p.zy * .531 + .091).r,
+		texture(skin, wing * .511).r, texture(skin, p.xy * .511).r);
+	return dot(plate, weight);
+}
+
+vec3 reflection(vec3 r, float k) {
+	float phi = atan(r.x, -r.z);
+	float skyward = smoothstep(.081, .274, r.y);
+	vec2 uv = vec2(.5 + phi * .151, .947 - r.y * .826);
+	vec3 cumulus = texture(clouds, uv).rgb;
+	vec2 panel = vec2(phi * 2.67 - world.z * .0031, -r.y * 1.917 + world.y * .023);
+	vec3 offices = texture(city, panel + k * .186).rgb;
+	float cap = pow(max(.0, dot(r, normalize(vec3(-.386,.604,-.723)))), 26.);
+	float rail = pow(max(.0, dot(r, normalize(vec3(.683,.357,-.559)))), 64.);
+	float neon = pow(abs(cos(r.z * 18.1 + r.x * 2.76)), 26.);
+	vec3 road = vec3(.824, .077, .231) * neon * (1. - smoothstep(-.73, -.18, r.y));
+	vec3 street = offices * vec3(1., .974, 1.324) + road;
+	vec3 reflection_color = mix(street, cumulus * (1.21 + 1.82 * burst), skyward);
+	reflection_color += vec3(.379, .578, 1.377) * cap + vec3(1.472,.644,.226) * rail;
+	return reflection_color;
+}
+
+// Soft contact at the wing fillet, nacelle seams, fin roots and canopy seal.
+float occlusion(vec3 p) {
+	float x = abs(p.x);
+	float wing = length(vec2((x-1.812)*2.71, (p.y-.125)*3.3));
+	float root = length(vec2((x-.811)*2.54,(p.y-.42)*3.6));
+	float harness = length(vec2((x-.314)*4.751,(p.y-.614)*6.));
+	float fin = abs(x - (.706 + .367*p.y));
+	float above = smoothstep(.47, 1.6, p.y);
+	float w = 1. - exp(-wing * 1.37) * .68;
+	w *= 1. - exp(-root * 1.23) * .77;
+	w *= 1. - exp(-harness) * .33;
+	float edge = smoothstep(-.36, .51,p.z) * (1. - smoothstep(1.284, 1.627, p.z));
+	w *= 1. - .508 * edge * exp(-fin*3.969) * (1. - above);
+	return w;
+}
+
+vec3 flare(vec3 n, vec3 r, float glass, float ivory, float k) {
+	vec3 d = normalize(blast.xyz - world + vec3(.0001));
+	vec3 ember = vec3(2.421,.647,.063);
+	float spec = pow(max(.0,dot(r,d)), 17.);
+	float facing = clamp(dot(n, d) * .54 + .46, .0, 1.);
+	float flash = spec * (1.03 + glass * 1.75) + facing * (.19 + .571*ivory);
+	float side = .673 + .071 * local.x * sign(d.x);
+	float wave = exp(-12. * abs(r.y - d.y) - 6. * abs(r.x - d.x));
+	return ember * blast.w * (flash * side + wave * glass) * (.737 + .459 * k);
+}
+
+void fragment() {
+	vec3 n = normalize(mat3(INV_VIEW_MATRIX) * NORMAL);
+	vec3 v = normalize(CAMERA_POSITION_WORLD - world);
+	if (dot(n,v) < .0) n = -n;
+	vec3 ink = COLOR.rgb;
+	float glass = step(ink.r, .013) * step(.043, ink.b);
+	float lamp = step(.987, ink.b) * step(.88, ink.r);
+	float stripe = step(.152, ink.r - ink.b);
+	float ivory = smoothstep(.36, .694, ink.g);
+	float fin = smoothstep(.774, 1.896, local.y);
+	float nacelle = 1. - smoothstep(.12, .839, abs(abs(local.x) - 1.132));
+	float plate = tooling(local);
+	float key = max(0., dot(n, normalize(vec3(.761,.557,-.331))));
+	float rain = 1. - smoothstep(.063, .121, abs(plate - .661));
+	float groove = 1. - smoothstep(.364, .689, plate);
+	float skyward = smoothstep(-.329, .892, n.y);
+	float fresnel = pow(1. - clamp(dot(n, v), 0., 1.), 3.);
+	float pass = .5 + .5 * sin(world.z * .0448 + world.x * .21);
+	float lamps = pow(pass, 4.) * clamp(n.x * .5 + .64, .0, 1.);
+	vec3 bounced = mix(vec3(.034,.031,.069), vec3(.483,.392,.349), skyward);
+	bounced += sky * (.264 + .74 * key);
+	bounced += vec3(.094, .117, .347) * (key + fin * .39 + burst * .63);
+	bounced += vec3(.341, .122, .025) * lamps;
+	float keel = .62 + .38 * smoothstep(.03, .57, local.y);
+	float shade = (1. - nacelle * (1. - fin) * .163) * occlusion(local);
+	shade *= max(keel, smoothstep(.92, 1.95, abs(local.x)));
+	vec3 c = ink * bounced * shade;
+	c += ink * stripe * vec3(.614, .42, .112);
+	c *= mix(.97, .456 + stripe * .334, hostile);
+	c *= 1. + (plate - .675) * .326 - groove * .813;
+	vec3 r = reflect(-v,n);
+	vec3 reflected = reflection(r, (plate - .671) * (1. - glass));
+	float shine = .128 + fresnel * .573 + glass * .42 + rain * .034;
+	c += reflected * shine * (1. - .587 * stripe) * (1. - .793 * groove);
+	c += vec3(.153,.251,.654) * fresnel * (.314 + .438 * ivory);
+	float key_rim = max(0., dot(r, normalize(vec3(.384,.346,-.86))));
+	float edge_glint = pow(key_rim,51.);
+	c += vec3(.83,.927,1.467) * edge_glint * (.479 + burst) * (.651 + .976 * glass);
+	c += flare(n,r,glass,ivory,plate) * sqrt(shade);
+	c *= mix(.74, 1., shade);
+	c += vec3(.613,.137,.321) * pow(max(0.,-n.z),4.) * engine;
+	c += vec3(1.16,.037,.021) * glass * hostile * (.114 + reflected.r * .835);
+	float glow = smoothstep(1.61, 2.537, local.z) * (.119 + engine * .17) * nacelle;
+	c += vec3(1.074,.146,.464) * glow;
+	float strike = exp(-length(local.xz - vec2(-2.436,.811)) * 1.437);
+	strike += .773 * exp(-length(local.xz - vec2(1.191,.571)) * 1.384);
+	float score = clamp(strike * soot * 2.843 + soot * (.661 - plate), .0, .884);
+	c = mix(c, vec3(.011,.012,.019), score);
+	c += vec3(.591,.082,.011) * score * groove;
+	float target = (.214 + stripe * .721 + fresnel * .714) * pulse;
+	c += vec3(2.83,1.47,.52) * target + vec3(3.02, .497, 2.17) * lamp;
+	float haze = smoothstep(34., 192., length(VERTEX)) * .371;
+	ALBEDO = mix(c, sky, haze);
 }

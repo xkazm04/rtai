@@ -1,7 +1,7 @@
 extends "res://dev/boss3d/examples/kiln_mesh.gd"
 ## Segmented bent neon, runway bulbs and a foil fan at the apex.
-const PINK := Color("ff0871")
-const LIME := Color("bbff17")
+const PINK := Color("fa1958")
+const LIME := Color("76e7d7")
 const COPPER := Color("9c3412")
 const CARAMEL := Color("ff8119")
 

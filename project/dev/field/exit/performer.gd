@@ -1,171 +1,161 @@
-extends "res://dev/boss3d/examples/kiln_mesh.gd"
-## 1.94 m figures. Y is up, forward is +Z, all body lengths in metres.
-## Each part is batched across the crowd and pivots at its proximal joint.
-const SKIN: Array[Color] = [Color("de9661"), Color("874426"), Color("edaf84")]
-const CLOTH: Array[Color] = [Color("2b182f"), Color("ffa91b"), Color("efe7db")]
-const PINK := Color("fb176d")
-const ACID := Color("dafe1e")
-const BOOT := Color("28172a")
-const TIE := Color("cf1031")
+extends "res://dev/field/exit/anatomy.gd"
+## One internally batched mesh per limb. All joints pivot about their top.
 
 
 func body(style: int) -> Mesh:
 	var fabric: Color = CLOTH[style]
-	var h: float = .292 if style == 0 else .254
-	_taper(Vector3(0, -.076, 0), Vector2(.192, .135), Vector2(.184, .138), .197, BOOT)
-	_taper(Vector3(0, .08, 0), Vector2(.185, .156), Vector2(.167, .124), .176, fabric)
-	_taper(Vector3(0, .256, 0), Vector2(.167, .124), Vector2(h, .157), .218, fabric)
-	_taper(Vector3(0, .414, 0), Vector2(h, .157), Vector2(h * .86, .116), .108, fabric)
-	drum(Vector3(0, .495, 0), .09, .167, SKIN[style])
-	box(Vector3(0, .134, .0), Vector3(.375, .07, .29), BOOT, .082)
-	box(Vector3(0, .132, .148), Vector3(.076, .056, .023), GOLD)
-	if style == 0:
-		for side: int in [-1, 1]:
-			box(
-				Vector3(.121 * side, .353, .142),
-				Vector3(.039, .237, .039),
-				STEEL,
-				.013,
-				Basis(Vector3.BACK, -side * .49)
-			)
-	elif style == 1:
-		box(Vector3(0, .276, -.164), Vector3(.262, .324, .082), PINK)
-		for j: int in range(-4, 5):
-			var rot := Basis(Vector3.BACK, j * .26)
-			var p := Vector3(0, .336, -.207) + rot.y * .439
-			box(p, Vector3(.094, .736, .072), PINK if j % 2 else GOLD, .028, rot)
-	else:
-		box(Vector3(.034, .32, .178), Vector3(.092, .305, .043), TIE, .017, Basis(Vector3.BACK, .2))
-	return finish()
-
-
-func head(style: int) -> Mesh:
-	var skin: Color = SKIN[style]
+	var shoulders: float = .279 if style == 0 else .244
+	oval(Vector3(0, -.021, 0), Vector3(.214, .142, .149), BOOT, 12)
+	cut(
+		[
+			Vector4(.019, .211, .156, 0),
+			Vector4(.078, .181, .137, 0),
+			Vector4(.151, .167, .134, 0),
+			Vector4(.232, .198, .142, .009),
+			Vector4(.343, shoulders * .932, .161, .014),
+			Vector4(.419, shoulders, .141, 0),
+			Vector4(.49, .117, .093, 0),
+			Vector4(.493, .061, .084, 0)
+		],
+		fabric,
+		16
+	)
+	oval(Vector3(0, .488, 0), Vector3(.087, .132, .093), SKIN[style])
+	coat(Finish.LEATHER)
+	oval_band(.084, Vector2(.192, .147), .061, BOOT)
+	coat(Finish.CHROME)
+	box(Vector3(0, .084, .144), Vector3(.086, .052, .016), GOLD)
+	coat(Finish.PAINT)
 	for side: int in [-1, 1]:
-		var pin := Vector3(.144 * side, .107, 0)
-		drum(pin, .043, .039, skin, AXLE)
-		drum(pin - Vector3.UP * .052, .035, .038, GOLD, FACE)
-	_taper(Vector3(0, .111, 0), Vector2(.103, .116), Vector2(.146, .152), .218, skin)
-	_taper(Vector3(0, .25, 0), Vector2(.154, .173), Vector2(.116, .139), .114, BOOT)
-	box(Vector3(0, .128, .151), Vector3(.064, .087, .078), skin, .021)
+		var start := Vector3(.029 * side, .226, .173)
+		var pin := Vector3(.142 * side, .434, .132)
+		thread(start, pin, .022, STEEL if style == 0 else GOLD)
+		oval(pin, Vector3(.052, .031, .023), fabric.lightened(.23), 8)
 	if style == 1:
-		_bird()
+		_wings()
 	else:
-		box(Vector3(0, .041, .086), Vector3(.216, .124, .143), CLAY if style == 2 else BOOT, .045)
-		for side: int in [-1, 1]:
-			var point := Vector3(.076 * side, .175, .131)
-			box(point, Vector3(.136, .071, .061), DARK, .018)
-			box(
-				point + Vector3.BACK * .034, Vector3(.091, .027, .014), PINK if style == 2 else ACID
-			)
-		if style == 0:
-			for j: int in range(-2, 3):
-				var angle := Basis(Vector3.RIGHT, j * .35)
-				box(
-					Vector3(0, .16, .0) + angle.y * .22,
-					Vector3(.087, .382, .094),
-					PINK,
-					.012,
-					angle
-				)
-		else:
-			drum(Vector3(0, .293, 0), .196, .036, DARK)
-			drum(Vector3(0, .393, 0), .146, .24, INK)
-			drum(Vector3(0, .353, 0), .153, .063, TIE)
-	box(Vector3(0, .049, .166), Vector3(.129, .093, .046), DARK, .021)
-	box(Vector3(0, .069, .189), Vector3(.102, .024, .012), Color.WHITE)
+		_jacket(style)
 	return finish()
 
 
-func _bird() -> void:
-	drum(Vector3(0, .247, 0), .183, .154, PINK)
-	box(Vector3(0, .182, .208), Vector3(.21, .113, .32), GOLD, .067, Basis(Vector3.RIGHT, .32))
+func _wings() -> void:
+	var pack := Vector3(0, .253, -.139)
+	oval(pack, Vector3(.177, .214, .092), PINK, 9)
+	for j: int in range(-5, 6):
+		var a: float = j * .226
+		var point := Vector3(sin(a), cos(a), -.146) * (.768 - .117 * absf(a))
+		quill(pack, point, .095, PINK if j % 2 else Color("f37a22"))
+		var p2 := Vector3(sin(a), cos(a), -.39) * .473
+		quill(pack, p2, .071, GOLD if j % 2 else Color("e81257"))
+	oval_band(.467, Vector2(.137, .124), .042, GOLD)
+
+
+func _jacket(style: int) -> void:
+	if style == 0:
+		coat(Finish.CHROME)
+		for j: int in 6:
+			oval(Vector3(-.061, .177 + .044 * j, .16), Vector3.ONE * .014, STEEL, 6)
+		oval_band(.475, Vector2(.155, .109), .061, BOOT)
+		box(Vector3(.223, .409, .071), Vector3(.069, .129, .054), PINK)
+		return
+	thread(Vector3(0, .429, .169), Vector3(.041, .107, .166), .039, TIE)
+	oval(Vector3(0, .439, .163), Vector3(.051, .041, .039), TIE)
 	for side: int in [-1, 1]:
-		var p := Vector3(.091 * side, .294, .157)
-		drum(p, .096, .082, Color.WHITE, FACE)
-		drum(p + Vector3.BACK * .044, .054, .035, DARK, FACE)
-		var rot := Basis(Vector3.BACK, side * .63)
-		box(Vector3(.14 * side, .358, 0), Vector3(.087, .314, .063), PINK, .03, rot)
+		thread(Vector3(0, .414, .166), Vector3(.121 * side, .489, .073), .041, Color.WHITE)
 
 
 func thigh(style: int) -> Mesh:
-	var tone := SKIN[style] if style == 1 else BOOT
-	_taper(Vector3(0, -.209, 0), Vector2(.079, .081), Vector2(.121, .122), .454, tone)
-	drum(Vector3(0, -.109, 0), .121, .146, CLOTH[style] if style < 2 else INK)
-	box(Vector3(0, -.426, .036), Vector3(.163, .154, .135), BOOT, .055)
+	var tone := SKIN[style] if style == 1 else INK
+	cut(
+		[
+			Vector4(-.47, .038, .049, 0),
+			Vector4(-.431, .079, .084, 0),
+			Vector4(-.32, .081, .099, .009),
+			Vector4(-.168, .109, .131, 0),
+			Vector4(-.051, .109, .121, -.013),
+			Vector4(.061, .083, .086, -.021)
+		],
+		tone
+	)
+	oval_band(-.109, Vector2(.114, .141), .178, CLOTH[style] if style < 2 else BOOT)
+	oval_band(-.181, Vector2(.119, .141), .039, PINK if style == 1 else STEEL)
+	oval(Vector3(0, -.407, .071), Vector3(.077, .086, .041), BOOT, 9)
 	return finish()
 
 
 func shin(style: int) -> Mesh:
-	var tone := SKIN[style] if style == 1 else INK
-	_taper(Vector3(0, -.205, 0), Vector2(.052, .06), Vector2(.086, .089), .454, tone)
-	drum(Vector3(0, -.345, 0), .089, .21, BOOT)
-	box(Vector3(0, -.461, .053), Vector3(.166, .136, .304), BOOT, .049)
-	box(Vector3(0, -.512, .056), Vector3(.166, .043, .298), GOLD if style == 1 else STEEL)
+	var tone := SKIN[style] if style == 1 else CLOTH[style].darkened(.34)
+	cut(
+		[
+			Vector4(-.447, .057, .058, 0),
+			Vector4(-.287, .066, .079, -.023),
+			Vector4(-.173, .078, .099, -.033),
+			Vector4(-.087, .082, .084, -.014),
+			Vector4(.024, .068, .071, 0)
+		],
+		tone
+	)
+	coat(Finish.LEATHER)
+	oval_band(-.327, Vector2(.083, .098), .203, BOOT)
+	oval_band(-.241, Vector2(.091, .103), .033, GOLD if style == 1 else PINK)
+	cut(
+		[
+			Vector4(-.524, .043, .095, .044),
+			Vector4(-.512, .086, .162, .062),
+			Vector4(-.479, .091, .171, .071),
+			Vector4(-.437, .086, .161, .063),
+			Vector4(-.407, .079, .114, .028),
+			Vector4(-.367, .081, .096, 0)
+		],
+		BOOT
+	)
+	coat(Finish.CHROME)
+	oval(Vector3(0, -.519, .063), Vector3(.089, .019, .162), GOLD if style == 1 else STEEL, 10)
+	for step: int in 3:
+		oval(
+			Vector3(0, -.389 - .015 * step, .098 + .027 * step), Vector3(.057, .012, .014), STEEL, 7
+		)
 	if style == 1:
-		for z: float in [-.023, .151]:
-			drum(Vector3(0, -.554, z), .059, .173, PINK, AXLE)
+		for z: float in [-.037, .156]:
+			for side: int in [-1, 1]:
+				var p := Vector3(.07 * side, -.553, z)
+				drum(p, .057, .043, PINK, AXLE)
+				oval(p, Vector3(.029, .032, .032), GOLD, 8)
 	return finish()
 
 
 func arm(style: int) -> Mesh:
-	drum(Vector3(0, -.154, 0), .079, .372, SKIN[style])
-	drum(Vector3(0, -.034, 0), .11, .185, CLOTH[style])
-	drum(Vector3(0, -.219, 0), .087, .052, BOOT)
+	oval(Vector3(0, -.176, 0), Vector3(.076, .199, .084), SKIN[style])
+	oval(Vector3(0, -.019, 0), Vector3(.101, .123, .119), CLOTH[style])
+	oval_band(-.093, Vector2(.102, .116), .059, CLOTH[style])
+	coat(Finish.LEATHER)
+	oval_band(-.226, Vector2(.087, .091), .052, PINK if style == 1 else BOOT)
+	if style == 0:
+		coat(Finish.CHROME)
+		for j: int in range(-2, 3):
+			var p := Vector3(.086 * sin(.68 * j), .051, .097 * cos(.68 * j))
+			thread(p * .741, p * 1.436, .021, STEEL)
 	return finish()
 
 
 func hand(style: int) -> Mesh:
-	_taper(Vector3(0, -.148, 0), Vector2(.041, .045), Vector2(.075, .078), .297, SKIN[style])
-	drum(Vector3(0, -.247, 0), .073, .079, GOLD if style == 1 else BOOT)
-	box(Vector3(0, -.342, 0), Vector3(.109, .164, .119), SKIN[style], .041)
-	return finish()
-
-
-func _taper(c: Vector3, bottom: Vector2, top: Vector2, h: float, hue: Color) -> void:
-	_surface.set_color(hue.srgb_to_linear())
-	var lift: Vector3 = Vector3.UP * h * .5
-	for i: int in 10:
-		var low: Vector2 = Vector2.from_angle(i * TAU / 10.)
-		var high: Vector2 = Vector2.from_angle((i + 1) * TAU / 10.)
-		var a := c + Vector3(low.x * bottom.x, 0, low.y * bottom.y) - lift
-		var b := c + Vector3(high.x * bottom.x, 0, high.y * bottom.y) - lift
-		var u := c + Vector3(low.x * top.x, 0, low.y * top.y) + lift
-		var v := c + Vector3(high.x * top.x, 0, high.y * top.y) + lift
-		_triangle(a, u, v)
-		_triangle(a, v, b)
-		_triangle(a, b, c - lift)
-		_triangle(u, c + lift, v)
-
-
-func spectator(style: int) -> Mesh:
-	var fabric: Color = CLOTH[style]
-	_taper(Vector3(0, 1.127, 0), Vector2(.187, .161), Vector2(.282, .145), .636, fabric)
-	_taper(Vector3(0, 1.604, 0), Vector2(.125, .122), Vector2(.139, .161), .329, SKIN[style])
-	_taper(Vector3(0, 1.771, 0), Vector2(.161, .182), Vector2(.14, .143), .166, BOOT)
-	if style == 0:
-		_taper(Vector3(0, 1.871, 0), Vector2(.067, .162), Vector2(.041, .183), .296, PINK)
-	elif style == 1:
-		_taper(Vector3(0, 1.83, 0), Vector2(.17, .142), Vector2(.224, .179), .286, PINK)
-		box(Vector3(0, 1.715, .206), Vector3(.214, .121, .256), GOLD)
-	else:
-		drum(Vector3(0, 1.844, 0), .217, .043, BOOT)
-		drum(Vector3(0, 1.938, 0), .15, .2, INK)
-		drum(Vector3(0, 1.908, 0), .158, .048, TIE)
-	box(Vector3(0, 1.651, .144), Vector3(.269, .076, .064), DARK)
-	box(Vector3(0, 1.523, .136), Vector3(.129, .069, .056), BOOT)
-	box(Vector3(0, 1.546, .167), Vector3(.102, .019, .016), Color.WHITE)
-	for side: int in [-1, 1]:
-		var rot := Basis(Vector3.BACK, -side * (.42 + .281 * (side + 1) + style * .339))
-		var eyes := Vector3(.077 * side, 1.65, .18)
-		box(eyes, Vector3(.091, .054, .02), GOLD if style == 1 else ACID)
-		var shoulder := Vector3(.249 * side, 1.36, 0)
-		var elbow: Vector3 = shoulder + rot.y * .32 + Vector3.BACK * .078
-		var point := Basis(Vector3.BACK, side * (.33 - style * .41)) * rot
-		var tip: Vector3 = elbow + point.y * .342 + Vector3.BACK * .18
-		tube(shoulder, elbow, .088, fabric if style == 2 else SKIN[style])
-		tube(elbow, tip, .068, SKIN[style])
-		tube(tip.lerp(elbow, .31), tip.lerp(elbow, .17), .083, ACID if style == 2 else BOOT)
-		_taper(tip, Vector2(.081, .081), Vector2(.082, .083), .158, SKIN[style])
-		_taper(Vector3(side * .139, .43, 0), Vector2(.077, .086), Vector2(.116, .127), .88, BOOT)
+	var tone: Color = SKIN[style]
+	cut(
+		[
+			Vector4(-.311, .038, .049, 0),
+			Vector4(-.246, .048, .057, 0),
+			Vector4(-.115, .067, .081, -.008),
+			Vector4(-.039, .078, .076, 0),
+			Vector4(.017, .059, .067, 0)
+		],
+		tone
+	)
+	oval_band(-.243, Vector2(.072, .071), .067, GOLD if style == 1 else BOOT)
+	oval(Vector3(0, -.327, 0), Vector3(.062, .076, .054), tone)
+	thread(Vector3(0, -.287, .034), Vector3(.069, -.331, .041), .026, tone)
+	for k: int in 4:
+		var x: float = (k - 1.5) * .026
+		var p := Vector3(x, -.366, .018)
+		var spread := Vector3(x * 1.266, -.427 + absf(x) * .68, .035)
+		thread(p, spread, .017, tone, 6)
 	return finish()

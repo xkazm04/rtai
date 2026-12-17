@@ -1,0 +1,33 @@
+{
+  "schema": "gtai.dev-art/1",
+  "images": [
+    {
+      "file": "project/dev/field/shift/finishes.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "date": "2026-12-17",
+      "references": [],
+      "seed": null,
+      "human_edits": "none",
+      "accepted_by": "pending owner review",
+      "ships_in": "developer prototype only",
+      "prompt": "Use case: stylized-concept. Production game texture atlas, square 1:1, maximum resolution. Four independent tileable material swatches in an EXACT 2x2 grid of equal quadrants. No padding or borders between quarters. Each swatch is a perfectly orthographic close-up flat scan with even neutral lighting, no shading gradients, no specular reflections, no objects, no lettering. Consistently tactile and intricately hand painted with delicate inkwork, for an opulent decaying underwater gangster club.\nTOP LEFT quarter: subtly worn glossy pale ivory painted iron enamel with a few clusters of flaking paint revealing dark gunmetal and rust underneath, worn hairline scratches, hairline craquelure and warm patina around the chips. Mostly clean.\nTOP RIGHT quarter: rich antique bronze, a warm weathered brass casting etched by salt spray. Deep teal green verdigris patina accumulating in organic irregular islands around texture cracks, flecks of copper and countless fine scratches. Turquoise and golden.\nBOTTOM LEFT quarter: regal very dark royal violet silk, intricate small-scale Art Nouveau floral scroll brocade, fine metallic gold vines and curling tendrils, with tiny amber and sapphire details. Repeating all-over pattern, filling the quarter with detail but still lots of deep purple negative space.\nBOTTOM RIGHT quarter: tightly pebbled oxblood red leather, very fine grain texture, irregular branching creases and scuff marks. \nAll four tileable edge to edge, each representing about a square metre of material. Absolutely no bolts, no panels, no stitches, no bevels, no objects, no drapery, no figures, no UI. This is a raw texture atlas for arbitrary curved 3D surfaces.",
+      "sha256": "6efe6dbd2cb0cffd127a2c43574b9350b9c376b99e843eae9096b4f685c8be2d",
+      "prompt_ref": "art_src/shift_light.manifest.json#images/0/prompt"
+    },
+    {
+      "file": "project/dev/field/shift/marquetry.png",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "date": "2026-12-17",
+      "references": [],
+      "seed": null,
+      "human_edits": "none",
+      "accepted_by": "pending owner review",
+      "ships_in": "developer prototype only",
+      "prompt": "Use case: stylized-concept. A pro game texture artist's 2x2 square albedo atlas. Exactly four unique equal quadrant texture swatches with no dividers, no margins or outside border. Every swatch perfectly flat square orthographic overhead scan, seamless near all four edges. Even neutral diffuse light and high resolution with hand painted illustrated realism. These are luxury floor materials in an extravagant decaying 1920s industrial riverboat supper club, a secret den under the city. \nTop LEFT is a fine floor of distressed medium-dark honey-brown and antique mahogany wooden planks with tight irregular seams, plank ends staggered, old countersunk square nails, swirling wood grain, six boards across, planks running vertically. Top RIGHT is a blue green oxidized cast iron metal steamer deck, panelled in dark teal square metal plates, bronze round rivet studs and brass edging, worn and stained in patches and scratched from years of use. Bottom LEFT is an elegant Art Nouveau black jade marble mosaic tile pattern with thin bronze inlay and traces of pale oyster shells, repeating curving scallop motif like peacock feathers, just six curving fan shells across, very deep teal shadows and uneven chipping on stone grain. Bottom RIGHT is a single exquisitely decorated symmetrical solid brass drain grille in a dark blue-green brass panel with subtle red-brown rust and corners with stepped bronze frames. Overlapping forms of a Victorian octopus coiling its baroque tentacles forming a perforated cast metal design, black gaps to see through the fine perforated filigree. \nEach quarter fills all available space. This is a material scan meant to wrap over geometry in real time. No lettering, numbers, labels, light pools, objects, characters, badges, surrounding room, perspective or drop shadow.",
+      "sha256": "94a0325df0a00af2dcaac7660be360f925f7dc477095f1548685ff7a95e1a9e2",
+      "prompt_ref": "art_src/shift_light.manifest.json#images/1/prompt"
+    }
+  ]
+}

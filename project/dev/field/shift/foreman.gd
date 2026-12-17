@@ -21,31 +21,44 @@ func head() -> Mesh:
 		var rot := Basis(Vector3.UP, s * 1.42)
 		drum(rot.z * .673, .232, .199, INLAY, rot * FACE)
 		drum(rot.z * .783, .169, .129, JET, rot * FACE)
-		arc(rot.z * .81, Vector3(s, .034, -.349), Vector3(s * .802, -.659, -.624), .081, JET)
-		arc(
+		_hose(rot.z * .81, Vector3(s * 1.342, .034, -.349), Vector3(s * .802, -.659, -.624))
+		_hose(
 			Vector3(s * .13, .711, 0),
-			Vector3(s * .58, 1.264, -.456),
-			Vector3(s * .551, -.48, -.78),
-			.078,
-			COAL
+			Vector3(s * .719, 1.528, -.456),
+			Vector3(s * .551, -.48, -.78)
 		)
 		drum(Vector3(s * .164, .735, -.045), .101, .112, BRASS)
 	return finish()
 
 
+func _hose(a: Vector3, b: Vector3, c: Vector3) -> void:
+	var last := a
+	for i: int in range(1, 21):
+		var f := i / 20.
+		var p := a.lerp(b, f).lerp(b.lerp(c, f), f)
+		tube(last, p, .079, JET)
+		var bushing := Basis(Quaternion(Vector3.UP, last.direction_to(p)))
+		drum(p, .092, .032, PLATE if i % 5 == 1 else NAVY, bushing)
+		last = p
+
+
 func _port(turn: float, tilt: float, r: float) -> void:
 	var rot := Basis(Vector3.UP, turn) * Basis(Vector3.RIGHT, -tilt)
 	var p := rot.z * .691
+	hoop(p + rot.z * .017, r * 1.164, .036, PLATE, rot * FACE)
+	hoop(p + rot.z * .133, r * .885, .013, INLAY, rot * FACE)
 	drum(p, r * 1.187, .116, INLAY, rot * FACE)
 	drum(p + rot.z * .055, r * 1.019, .096, BRASS, rot * FACE)
 	drum(p + rot.z * .104, r * .923, .051, JET, rot * FACE)
-	drum(p + rot.z * .132, r * .834, .027, LANTERN, rot * FACE)
-	for i: int in 8:
-		var axis := (rot * Basis(Vector3.BACK, i * PI / 4.)).x
-		drum(p + axis * r * 1.061 + rot.z * .062, .021, .04, PLATE, rot * FACE)
+	drum(p + rot.z * .132, r * .834, .027, GLINT, rot * FACE)
+	for i: int in 12:
+		var stud := (rot * Basis(Vector3.BACK, i * PI / 6.)).x
+		var nose := p + stud * r * 1.083 + rot.z * .083
+		drum(nose, .023, .044, BOTTLE, rot * FACE)
+		drum(nose + rot.z * .022, .015, .013, INLAY, rot * FACE)
 	for d: int in [-1, 1]:
-		box(p + rot.z * .15 + rot.x * d * r * .277, Vector3(.023, r * 1.6, .022), PLATE, .005, rot)
-		box(p + rot.z * .15 + rot.y * d * r * .277, Vector3(r * 1.6, .023, .022), PLATE, .005, rot)
+		box(p + rot.z * .15 + rot.x * d * r * .277, Vector3(.031, r * 1.6, .026), JET, .005, rot)
+		box(p + rot.z * .15 + rot.y * d * r * .277, Vector3(r * 1.6, .031, .026), JET, .005, rot)
 
 
 func torso() -> Mesh:
@@ -60,11 +73,12 @@ func torso() -> Mesh:
 			var bottom := Vector3(s * (.12 + j * .143), .16, 2.026)
 			var seam := Vector3(s * (.563 + j * .1), 2.1, .461)
 			arc(seam, Vector3(s * .18, 1.603, 2.036), bottom, .03, BRASS if j == 0 else INLAY)
-		_fur(s)
 	for n: int in [0, 1]:
 		_chain(n)
 	spigot(Vector3(0, 1.287, 1.416), .186, BRASS)
-	drum(Vector3(0, 1.287, 1.533), .084, .046, Color("f33454"), FACE)
+	drum(Vector3(0, 1.287, 1.533), .093, .046, Color("f33454"), FACE)
+	oval(Vector3(0, 1.287, 1.562), Vector3(.081, .081, .037), Color("ff2c3b"))
+	oval(Vector3(.031, 1.322, 1.592), Vector3(.018, .014, .006), GLINT)
 	return finish()
 
 
@@ -72,21 +86,10 @@ func _chain(i: int) -> void:
 	for j: int in 17:
 		var u: float = (j - 8.) / 8.
 		var p := Vector3(u * .723, 1.464 + i * .29 + u * u * .685, 1.402 - u * u * .659 - .13 * i)
-		var rot := Basis(Vector3.BACK, u * .85)
-		oval(p, Vector3(.082, .049, .046), BRASS if j % 2 == 0 else INLAY, rot, 8)
+		var rot := Basis(Vector3.BACK, u * .831) * Basis(Vector3.RIGHT, .942 if j % 2 else .013)
+		hoop(p, .065, .016, BRASS, rot * FACE)
 		if j % 2 == 0:
-			oval(p + Vector3.BACK * .042, Vector3(.047, .021, .011), LEATHER, rot, 6)
-			oval(p + Vector3(.018, .031, .028), Vector3(.029, .012, .014), GLINT, rot, 6)
-
-
-func _fur(s: float) -> void:
-	for n: int in 14:
-		var f := n / 13.
-		var p := Vector3(
-			s * (.414 + f * .853), 2.202 - .475 * f + .073 * sin(n * 2.), .724 - f * .713
-		)
-		var b := Basis(Vector3.BACK, s * (.107 + .6 * f))
-		oval(p, Vector3(.193, .287, .311), SILK if n % 3 else SHADE, b, 8)
+			oval(p + Vector3(.018, .059, .012), Vector3(.024, .012, .012), GLINT, rot, 6)
 
 
 func shoulder() -> Mesh:

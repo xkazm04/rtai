@@ -20,17 +20,19 @@ var enemy: bool
 func build(hostile: bool, ace: bool = false) -> ArrayMesh:
 	enemy = hostile
 	if enemy:
-		base = Color("3b3044") if not ace else Color("c32a27")
+		base = Color("302634") if not ace else Color("971b28")
 		paint = Color("ff2c12") if not ace else Color("ffd25b")
 	_body()
 	_canopy()
+	if hostile:
+		_overwatch(ace)
 	var wing := MailWing.new(m, base, paint, enemy)
 	for s: float in [-1., 1.]:
 		wing.build(s)
 		if not enemy:
 			_engine(s)
 	if enemy:
-		_nozzle(Vector3(0., -.056, -.4), .92)
+		_nozzle(Vector3(0., -.056, -.4), .92)  # Lighter single engine on the interceptor.
 	else:
 		_brake()
 	return m.finish()
@@ -82,6 +84,21 @@ func _brake() -> void:
 			m.bolt(p + screw, .029)
 
 
+func _overwatch(lead: bool) -> void:
+	var p := Vector3(0., .506, -2.111)
+	var light_strip := Color("ff1b12") if not lead else Color("fff094")
+	for side: int in [-1, 1]:
+		var sill := p + Vector3.RIGHT * .458 * side
+		m.box(sill, Vector3(.147, .125, 1.3), KEEL, .044)
+		m.box(sill + Vector3.UP * .063, Vector3(.069, .091, .964), light_strip, .019)
+		var intake := Vector3(side * .776, .0, -1.592)
+		m.box(intake, Vector3(.456, .557, .12), MARK, .047)
+		m.box(intake + Vector3.FORWARD * .061, Vector3(.397, .44, .037), KEEL, .037)
+		for j: int in 3:
+			var blade := intake + Vector3(.0, (j - 1.) * .133, -.092)
+			m.cuboid(blade, Vector3(.337, .023, .029), m.IRON)
+
+
 func _canopy() -> void:
 	var p := Vector3(0., .401, -2.116)
 	m.ellipse(p, Vector3(.536, .658, 1.411), KEEL, 28)
@@ -117,7 +134,7 @@ func _engine(s: float) -> void:
 		if i == 2:
 			tone = paint
 		_loft(p, shell[i - 1], shell[i], tone)
-	_nozzle(p, 1.)
+	MailNozzle.new().build(m, p + Vector3.BACK * 1.839)
 	for i: int in 10:
 		var a := i * TAU / 10.
 		var d := Vector3(sin(a), cos(a), 0.)
@@ -158,8 +175,17 @@ func _loft(p: Vector3, a: Vector4, b: Vector4, tone: Color) -> void:
 	for i: int in n:
 		var u := i * TAU / n
 		var v := (i + 1) * TAU / n
-		var shade := tone.darkened(.04) if i % 6 == 0 else tone
-		m.quad(p + _radial(a, u), p + _radial(b, u), p + _radial(b, v), p + _radial(a, v), shade)
+		var a0 := _radial(a, u)
+		var a1 := _radial(a, v)
+		var b0 := _radial(b, u)
+		var b1 := _radial(b, v)
+		var nu := (b0 - a0).cross(Vector3(cos(u), -sin(u), 0.)).normalized()
+		var nv := (b1 - a1).cross(Vector3(cos(v), -sin(v), 0.)).normalized()
+		m.curved(
+			PackedVector3Array([p + a0, p + b0, p + b1, p + a1]),
+			PackedVector3Array([nu, nu, nv, nv]),
+			tone
+		)
 
 
 func _radial(station: Vector4, angle: float) -> Vector3:

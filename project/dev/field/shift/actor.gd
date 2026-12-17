@@ -9,6 +9,7 @@ var arms: Array[MeshInstance3D] = []
 var hands: Array[MeshInstance3D] = []
 var role: int
 var _chart: MeshInstance3D
+var _pulse: MeshInstance3D
 var _phase: float = 0.
 var _gait: float = 0.
 var _ink: Material
@@ -59,6 +60,7 @@ func _medic() -> void:
 	const Kit = preload("res://dev/field/shift/patch.gd")
 	body = ShiftKit01.mount(self, Kit.new().torso(), _ink)
 	head = ShiftKit01.mount(body, Kit.new().head(), _ink)
+	_pulse = ShiftKit01.mount(head, Kit.new().pulse(), _ink, Vector3(0, -.016, .434))
 	upper.append(ShiftKit01.mount(self, Kit.new().thigh(), _ink))
 	lower.append(ShiftKit01.mount(upper[0], Kit.new().boot(), _ink))
 	arms.append(ShiftKit01.mount(body, Kit.new().arm(), _ink))
@@ -92,6 +94,10 @@ func animate(tick: int, stride: float, speech: bool, task: bool) -> void:
 	head.rotation.y = .13 * sin(t * 1.7)
 	head.rotation.z = .077 * sin(t * 2.27)
 	head.rotation.x = .103 * sin(t * 8.15) if speech else .036 * cos(t * 2.07)
+	if _pulse:
+		var cycle := fposmod(t * 1.36, 1.)
+		var rise := sin(PI * smoothstep(.04, .48, cycle))
+		_pulse.scale.y = .463 + rise * .713 + (.219 if speech else 0.)
 	if task:
 		head.rotation.x += .173
 	if role == 2:

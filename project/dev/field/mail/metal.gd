@@ -2,6 +2,9 @@ class_name MailMetal
 extends "res://dev/boss3d/examples/kiln_mesh.gd"
 ## Batch whole rigid assemblies and painted markings into one surface.
 
+const OFFICES := preload("offices.png")
+const GRAIN := preload("patina.png")
+const SKY := preload("supercell.png")
 const CARBON := Color("141a32")
 const TIRES := Color("293045")
 const SLATE := Color("465273")
@@ -22,6 +25,26 @@ const MOSS := Color("39958e")
 static func enamel() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("enamel.gdshader")
+	mat.set_shader_parameter(&"skin", preload("aviation.png"))
+	mat.set_shader_parameter(&"city", OFFICES)
+	mat.set_shader_parameter(&"clouds", SKY)
+	return mat
+
+
+static func iron() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("lights.gdshader")
+	mat.set_shader_parameter(&"grain", GRAIN)
+	return mat
+
+
+static func windows() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("facade.gdshader")
+	mat.set_shader_parameter(&"offices", OFFICES)
+	mat.set_shader_parameter(&"hotel", preload("balconies.png"))
+	mat.set_shader_parameter(&"mill", preload("wharf.png"))
+	mat.set_shader_parameter(&"stone", GRAIN)
 	return mat
 
 
@@ -31,6 +54,7 @@ static func mount(
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = model
 	mesh.material_override = mat
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh.position = at
 	host.add_child(mesh)
 	return mesh
@@ -81,13 +105,22 @@ func ellipse(p: Vector3, radii: Vector3, tone: Color, steps: int = 20) -> void:
 		for i: int in steps:
 			var a := i * TAU / steps
 			var b := (i + 1) * TAU / steps
-			quad(
-				p + radii * _globe(lat, a),
-				p + radii * _globe(lat, b),
-				p + radii * _globe(lat + PI * .1, b),
-				p + radii * _globe(lat + PI * .1, a),
-				tone
+			var corners := PackedVector3Array(
+				[_globe(lat, a), _globe(lat, b), _globe(lat + PI * .1, b), _globe(lat + PI * .1, a)]
 			)
+			var normals := PackedVector3Array()
+			for k: int in corners.size():
+				@warning_ignore("return_value_discarded")
+				normals.push_back((corners[k] / radii).normalized())
+				corners[k] = p + corners[k] * radii
+			curved(corners, normals, tone)
+
+
+func curved(corners: PackedVector3Array, normals: PackedVector3Array, tone: Color) -> void:
+	_surface.set_color(tone.srgb_to_linear())
+	for k: int in [0, 2, 1, 0, 3, 2]:
+		_surface.set_normal(normals[k])
+		_surface.add_vertex(corners[k])
 
 
 func _globe(lat: float, lon: float) -> Vector3:

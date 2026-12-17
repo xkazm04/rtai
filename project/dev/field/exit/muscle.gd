@@ -1,129 +1,175 @@
-extends "res://dev/boss3d/examples/kiln_mesh.gd"
-## Stamped armour, louvres and inset brake lenses on a wide rear axle.
-const BLACK := Color("17101d")
-const RED := Color("ff2609")
-const PLATE := Color("dac5a0")
-const TRIM := Color("898091")
+extends "res://dev/field/exit/boot_lid.gd"
+## Weathered sheet metal, bolt-on louvers, handmade chain, ribbed rear lenses.
 
 
 func body(hull: Color = PLATE, player: bool = true) -> Mesh:
-	box(Vector3(0, .54, 0), Vector3(2.62, .59, 4.52), BLACK, .21)
-	box(Vector3(0, .875, 0), Vector3(2.85, .545, 4.68), hull, .21)
-	box(Vector3(0, 1.132, -.377), Vector3(2.38, .481, 2.45), BLACK, .26)
-	box(Vector3(0, 1.461, -.349), Vector3(2.07, .5, 1.997), Color("362440"), .21)
-	box(Vector3(0, 1.763, -.416), Vector3(2.12, .13, 1.91), hull, .15)
-	box(Vector3(0, .871, 2.303), Vector3(2.774, .54, .176), BLACK, .065)
-	box(Vector3(0, .463, 2.323), Vector3(2.93, .201, .229), TRIM, .07)
-	box(Vector3(0, 1.154, 1.689), Vector3(2.771, .135, 1.24), hull, .063)
-	for i: int in 5:
-		box(Vector3(0, 1.284 + .108 * i, 1.107 - .119 * i), Vector3(2.113, .069, .256), DARK)
-	for sign_x: float in [-1., 1.]:
-		_plates(sign_x, hull, player)
-		_tail(sign_x)
-	if player:
+	press(hull, player)
+	rear_panel()
+	_window()
+	for side: int in [-1, 1]:
+		_tail(side)
+		_door(side)
+		_head(side)
+		_fender(side)
+	_kit()
+	if driver:
 		_hook()
-		_guard()
 	else:
-		_fangs()
+		_wing()
 	return finish()
 
 
-func _plates(side: float, hue: Color, player: bool) -> void:
-	var p := Vector3(1.256 * side, 1.178, 1.47)
-	box(p, Vector3(.546, .211, 1.57), hue, .094)
+func _window() -> void:
+	for j: int in 7:
+		var z: float = .479 + j * .146
+		var h: float = cabin(z) + .049
+		var rise: float = atan((cabin(z - .043) - cabin(z + .043)) / .086)
+		var rot := Basis(Vector3.RIGHT, rise * .4)
+		coat(Finish.ENAMEL)
+		box(Vector3(0, h, z), Vector3(1.982, .043, .156), BLACK, .019, rot)
+		coat(Finish.CHROME)
+		box(Vector3(0, h + .016, z + .069), Vector3(1.956, .008, .013), TRIM, .002, rot)
+	for side: int in [-1, 1]:
+		for joint: float in [.478, .911]:
+			var bar := PackedVector3Array()
+			for i: int in 10:
+				var z: float = .388 + i * .128
+				var y: float = cabin(z) + .083
+				var x: float = side * (joint + .057 * (z - .447))
+				@warning_ignore("return_value_discarded")
+				bar.append(Vector3(x, y, z))
+				if i % 2 == 0:
+					drum(Vector3(x, y + .017, z), .029, .064, IRON)
+			coat(Finish.CHROME)
+			pipe(bar, .028, STEEL)
+
+
+func _door(side: int) -> void:
+	coat(Finish.ENAMEL)
+	var seam: PackedVector3Array = [
+		Vector3(side * 1.392, 1.218, -.792),
+		Vector3(side * 1.371, .778, -.742),
+		Vector3(side * 1.251, .46, -.596),
+		Vector3(side * 1.276, .443, .557),
+		Vector3(side * 1.407, .683, .723),
+		Vector3(side * 1.425, 1.231, .785)
+	]
+	pipe(seam, .013, BLACK)
+	box(Vector3(side * 1.315, .396, .019), Vector3(.191, .096, 1.596), BLACK, .029)
+	tube(Vector3(side * 1.408, .429, .868), Vector3(side * 1.367, .411, -.931), .043, TRIM)
+	coat(Finish.CHROME)
+	box(Vector3(side * 1.419, 1.028, .493), Vector3(.064, .061, .215), TRIM, .021)
+	tube(Vector3(side * 1.23, 1.188, -.774), Vector3(side * 1.496, 1.371, -.807), .051, IRON)
+	coat(Finish.PAINT)
+	oval(Vector3(side * 1.486, 1.371, -.841), Vector3(.205, .092, .146), finish_color, 12)
+	coat(Finish.GLASS)
+	oval(Vector3(side * 1.482, 1.368, -.799), Vector3(.187, .076, .122), GLASS, 10)
+
+
+func _fender(side: int) -> void:
 	for j: int in 6:
-		drum(p + Vector3(.194 * side, .112, j * .243 - .596), .025, .019, TRIM)
+		var z: float = 1.139 + .206 * j
+		var x: float = waist(z) - .063
+		var h: float = deck_y(x, z)
+		coat(Finish.CHROME)
+		drum(Vector3(side * x, h + .006, z), .024, .028, TRIM)
+		coat(Finish.ENAMEL)
+		drum(Vector3(side * (x - .077), h + .009, z), .043, .014, BLACK)
+	coat(Finish.CHROME)
 	for j: int in 3:
-		drum(p + Vector3(.278 * side, -.032, .26 * j - .27), .081, .018, BLACK, AXLE)
-	box(Vector3(1.369 * side, .447, 0), Vector3(.219, .185, 1.5), IRON)
-	box(Vector3(1.447 * side, .822, 0), Vector3(.112, .563, 1.42), GOLD if player else BLACK)
-	for j: int in 3:
-		var rot := Basis(Vector3.RIGHT, -.54)
-		box(Vector3(1.504 * side, .82, j * .422 - .417), Vector3(.019, .633, .212), BLACK, .01, rot)
-	var bar := Vector3(.786 * side, 1.791, .487)
-	tube(bar, Vector3(.95 * side, 1.192, 1.162), .043, TRIM)
-	tube(bar, Vector3(.22 * side, 1.196, 1.213), .044, TRIM)
-	box(Vector3(1.017 * side, 1.487, -.383), Vector3(.057, .346, 1.532), Color("103375"))
-	box(Vector3(1.045 * side, 1.464, .066), Vector3(.069, .457, .087), TRIM)
-	box(Vector3(1.407 * side, 1.31, -.931), Vector3(.373, .185, .24), hue, .073)
-	for j: int in 2:
-		var pos := Vector3(side * (.337 + j * .32), 1.229, 1.74)
-		box(pos, Vector3(.241, .019, 1.173), BLACK, .003)
-		box(Vector3(pos.x, 1.835, -.415), Vector3(.237, .019, 1.738), BLACK, .003)
-	box(Vector3(1.13 * side, .884, -2.323), Vector3(.449, .229, .104), GLOW, .047)
+		var z: float = -1.353 + .142 * j
+		var y: float = deck_y(1., z) + .003
+		box(Vector3(side * 1.035, y, z), Vector3(.37, .04, .055), IRON, .019)
 
 
-func _tail(side: float) -> void:
-	var origin := Vector3(.878 * side, .862, 2.411)
-	box(origin, Vector3(.966, .415, .088), TRIM, .054)
-	box(origin, Vector3(.925, .37, .09), BLACK, .054)
-	for j: int in 5:
-		var p := origin + Vector3(.166 * j - .333, 0, .045)
-		box(p, Vector3(.138, .254, .032), RED, .014)
-		box(p + Vector3.BACK * .019, Vector3(.12, .054, .021), GOLD, .009)
-	for i: int in [-1, 1]:
-		var bar := origin + Vector3(0, i * .104, .074)
-		box(bar, Vector3(.993, .027, .049), IRON, .009)
-		box(bar + Vector3(side * .451, -i * .104, .0), Vector3(.037, .323, .037), TRIM)
-	var vent := Vector3(.894 * side, .302, 2.352)
-	drum(vent, .164, .41, TRIM, FACE)
-	drum(vent + Vector3.BACK * .205, .132, .034, BLACK, FACE)
-	drum(vent + Vector3.BACK * .227, .079, .026, RED, FACE)
-	box(Vector3(1.232 * side, .39, 2.418), Vector3(.092, .329, .123), DARK)
-	tube(Vector3(.916 * side, .51, 2.437), Vector3(.916 * side, .394, 2.445), .041, STEEL)
+func _tail(side: int) -> void:
+	var pos := Vector3(.874 * side, .836, 2.447)
+	coat(Finish.ENAMEL)
+	box(pos, Vector3(1.02, .413, .149), BLACK, .07)
+	coat(Finish.CHROME)
+	box(pos + Vector3.BACK * .056, Vector3(.972, .342, .085), TRIM, .039)
+	coat(Finish.ENAMEL)
+	box(pos + Vector3.BACK * .069, Vector3(.949, .309, .101), Color("600308"), .047)
+	coat(Finish.SIGNAL)
+	var lens := pos + Vector3.BACK * .136
+	for j: int in 7:
+		var p := lens + Vector3(.126 * j - .378, 0, 0)
+		if driver:
+			box(p, Vector3(.108, .214, .032), RED, .014)
+		else:
+			for dir: int in [-1, 1]:
+				box(p + Vector3.UP * .068 * dir, Vector3(.129, .05, .024), RED, .009)
+	coat(Finish.CHROME)
+	for j: int in [-1, 1]:
+		tube(
+			lens + Vector3(-.478, j * .073, .027), lens + Vector3(.478, j * .073, .027), .011, IRON
+		)
+	var vent := Vector3(.894 * side, .30, 2.344)
+	drum(vent, .164, .427, TRIM, FACE)
+	coat(Finish.RUBBER)
+	drum(vent + Vector3.BACK * .216, .127, .046, BLACK, FACE)
+	coat(Finish.SIGNAL)
+	drum(vent + Vector3.BACK * .234, .082, .022, RED, FACE)
+
+
+func _head(side: int) -> void:
+	var origin := Vector3(.911 * side, .776, -2.478)
+	coat(Finish.ENAMEL)
+	box(origin, Vector3(.79, .328, .13), SEAL, .063)
+	for n: int in 2:
+		var spot := origin + Vector3((n - .5) * .341, .0, -.074)
+		coat(Finish.CHROME)
+		drum(spot, .16, .108, TRIM, FACE)
+		coat(Finish.LAMP)
+		drum(spot + Vector3.FORWARD * .059, .129, .05, Color("ffdda5"), FACE)
+	coat(Finish.CHROME)
+	box(Vector3(side * .323, .764, -2.49), Vector3(.576, .292, .194), IRON, .047)
+	for i: int in 6:
+		box(Vector3(side * (.079 + i * .092), .766, -2.597), Vector3(.057, .234, .041), BLACK, .017)
+
+
+func _kit() -> void:
+	coat(Finish.ENAMEL)
+	box(Vector3(0, .468, 2.416), Vector3(2.697, .195, .214), BLACK, .079)
+	coat(Finish.CHROME)
+	var bumper: PackedVector3Array = [
+		Vector3(-1.392, .465, 2.328),
+		Vector3(-1.204, .481, 2.532),
+		Vector3(-.628, .493, 2.548),
+		Vector3(.628, .493, 2.548),
+		Vector3(1.204, .481, 2.532),
+		Vector3(1.392, .465, 2.328)
+	]
+	pipe(bumper, .063, TRIM, 12)
+	for dir: int in [-1, 1]:
+		pipe([Vector3(dir * .876, .272, 2.48), Vector3(dir * .746, .164, -1.56)], .068, TRIM)
+		box(Vector3(dir * .784, .199, .522), Vector3(.266, .202, .767), IRON, .061)
+		tube(Vector3(-1.38, .29, dir * 1.327), Vector3(1.38, .29, dir * 1.327), .112, IRON)
 
 
 func _hook() -> void:
-	box(Vector3(0, .866, 2.403), Vector3(.687, .273, .058), GOLD, .021)
-	for i: int in 6:
-		var angle := Basis(Vector3.BACK, .521)
-		box(Vector3(i * .095 - .23, .866, 2.441), Vector3(.041, .15, .021), BLACK, .007, angle)
-	for i: int in 18:
-		var x: float = i * .08 - .68
-		var p := Vector3(x, .253 + x * x * .51, 2.517)
-		var rot := Basis(Vector3.BACK, x) * Basis(Vector3.RIGHT, PI * .5 * (i % 2))
-		drum(p, .057, .032, IRON, rot)
-		drum(p, .027, .039, DARK, rot)
+	plate()
+	coat(Finish.CHROME)
+	for i: int in 16:
+		var x: float = i * .076 - .572
+		var center := Vector3(x, .23 + x * x * .768, 2.585)
+		var spin := Basis(Vector3.BACK, x) * Basis(Vector3.RIGHT, PI * .5 * (i % 2))
+		var link := PackedVector3Array()
+		for j: int in 11:
+			@warning_ignore("return_value_discarded")
+			link.append(
+				center + spin * Vector3(.061 * cos(TAU * j * .1), .033 * sin(TAU * j * .1), 0)
+			)
+		pipe(link, .012, IRON, 4)
 
 
-func _fangs() -> void:
-	box(Vector3(0, .224, 0), Vector3(.34, .162, 3.35), DARK)
-	for z: float in [-1.4, 1.4]:
-		tube(Vector3(-1.32, .219, z), Vector3(1.32, .219, z), .083, IRON)
-		box(Vector3(0, .202, z), Vector3(.634, .21, .546), TRIM, .105)
-	for side: int in [-1, 1]:
-		var pipe := Vector3(side * .843, .18, 2.073)
-		tube(pipe, Vector3(.637 * side, .193, -1.13), .068, TRIM)
-		box(Vector3(side * .718, .172, .34), Vector3(.294, .179, .92), IRON, .074)
-	for i: int in range(-4, 5):
-		var x: float = i * .181
-		var pos := Vector3(x, .49 + x * x * .22, 2.51)
-		box(pos, Vector3(.146, .233, .097), PLATE, .028, Basis(Vector3.BACK, x * .47))
-	for side: int in [-1, 1]:
-		box(Vector3(1.16 * side, 1.346, 1.672), Vector3(.115, .516, .422), IRON)
-	box(Vector3(0, 1.604, 1.76), Vector3(3.21, .12, .559), BLACK, .047)
-
-
-func racer(hue: Color) -> Mesh:
-	for side: int in [-1, 1]:
-		for z: float in [-1.4, 1.4]:
-			var p := Vector3(1.28 * side, .526, z)
-			drum(p, .53, .484, BLACK, AXLE)
-			drum(p + Vector3.RIGHT * .247 * side, .36, .065, hue, AXLE)
-			drum(p + Vector3.RIGHT * .29 * side, .226, .069, IRON, AXLE)
-	return body(hue, false)
-
-
-func _guard() -> void:
-	for side: int in [-1, 1]:
-		var a := Vector3(side * .57, 1.869, .527)
-		var b := Vector3(side * .816, 1.22, 1.224)
-		tube(a, b, .052, IRON)
-		for j: int in 5:
-			var p := a.lerp(b, j * .231) + Vector3(0, .026, .062)
-			drum(p, .023, .012, PLATE, FACE)
-		var latch := Vector3(side * .977, 1.232, 2.117)
-		box(latch, Vector3(.094, .026, .169), IRON)
-		drum(latch + Vector3.UP * .021, .027, .038, TRIM)
-		box(Vector3(side * 1.229, .418, 2.504), Vector3(.135, .243, .047), TRIM, .014)
-	tube(Vector3(-1.43, .485, 2.547), Vector3(1.43, .485, 2.547), .052, STEEL)
+func _wing() -> void:
+	coat(Finish.ENAMEL)
+	for dir: int in [-1, 1]:
+		box(Vector3(.892 * dir, 1.351, 2.098), Vector3(.073, .52, .279), BLACK, .027)
+		box(Vector3(1.48 * dir, 1.603, 2.115), Vector3(.037, .232, .558), finish_color, .018)
+	box(
+		Vector3(0, 1.619, 2.094), Vector3(2.97, .087, .462), BLACK, .04, Basis(Vector3.RIGHT, -.124)
+	)
+	coat(Finish.SIGNAL)
+	box(Vector3(0, 1.644, 2.31), Vector3(2.831, .021, .058), RED, .018)

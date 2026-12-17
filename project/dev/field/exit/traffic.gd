@@ -3,6 +3,7 @@ extends Node3D
 ## Two rivals and a stream of crowns, ramps, boost plates and barricades.
 var cyan: MeshInstance3D
 var pink: MeshInstance3D
+var _hubs: Array[MeshInstance3D] = []
 var _items: Array[MeshInstance3D] = []
 var _landing: Array[MeshInstance3D] = []
 var _road: ExitRoad04
@@ -26,9 +27,13 @@ func build(path: ExitRoad04, sim: ExitChase04, coat: ShaderMaterial) -> void:
 	_scrap = kit.tug(false)
 	var paint: ShaderMaterial = coat.duplicate() as ShaderMaterial
 	paint.next_pass = null
-	pink = ExitCast04.mount(self, BODY.new().racer(Color("f71585")), paint)
-	cyan = ExitCast04.mount(self, BODY.new().racer(Color("19c7d1")), paint)
+	pink = ExitCast04.mount(self, BODY.new().body(Color("e51568"), false), paint)
+	cyan = ExitCast04.mount(self, BODY.new().body(Color("17a6c2"), false), paint)
+	_wheels(paint)
 	_landing_points(sim)
+	var powder := ShaderMaterial.new()
+	powder.shader = preload("res://dev/field/exit/body.gdshader")
+	powder.set_shader_parameter(&"rust", preload("res://dev/field/exit/patina.png"))
 	for item: ExitFreight04.Drop in sim.freight.items:
 		var mesh: Mesh = _cargo
 		if item.kind == ExitFreight04.Kind.BLOCK:
@@ -39,9 +44,20 @@ func build(path: ExitRoad04, sim: ExitChase04, coat: ShaderMaterial) -> void:
 			mesh = _lift
 		elif item.kind == ExitFreight04.Kind.TUG:
 			mesh = _tug
-		var m: MeshInstance3D = ExitCast04.mount(self, mesh, coat)
+		var m: MeshInstance3D = ExitCast04.mount(self, mesh, powder)
 		m.transform = path.frame(item.s, item.side, item.x)
 		_items.append(m)
+
+
+func _wheels(coat: Material) -> void:
+	var tire: Mesh = ExitCast04.new().wheel()
+	for shell: MeshInstance3D in [pink, cyan]:
+		for z: float in [1.71, -1.4]:
+			for side: float in [-1., 1.]:
+				var hub := ExitCast04.mount(shell, tire, coat)
+				hub.position = Vector3(1.387 * side, .626 if z > 0 else .461, z)
+				hub.scale = Vector3(.974, 1.16, 1.16) if z > 0 else Vector3.ONE * .86
+				_hubs.append(hub)
 
 
 func sync(sim: ExitChase04) -> void:
@@ -92,6 +108,11 @@ func _rival(sim: ExitChase04, shell: MeshInstance3D, i: int) -> void:
 		var cover: float = 1. - smoothstep(1.63, 3.54, lateral)
 		hide = maxf(hide, cover * (1. - smoothstep(-.78, 1.67, s - sim.s)))
 	shell.set_instance_shader_parameter(&"hide", hide)
+	if shell.visible:
+		for j: int in 4:
+			var hub: MeshInstance3D = _hubs[i * 4 + j]
+			hub.rotation.x = -fmod(s / (.626 if j < 2 else .461), TAU)
+			hub.set_instance_shader_parameter(&"hide", hide)
 	shell.transform = _road.frame(s, route, rival.lane(i))
 	var k: float = 1. - rival.roll[i] / 85.
 	var dir: float = rival.launch[i]

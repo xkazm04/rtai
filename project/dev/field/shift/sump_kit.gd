@@ -21,32 +21,59 @@ const SILK := Color("ffe6ba")
 
 func oval(p: Vector3, radii: Vector3, tone: Color, b: Basis = Basis.IDENTITY, n: int = 12) -> void:
 	_surface.set_color(tone.srgb_to_linear())
-	var sides := maxi(4, n >> 1)
+	var sides := maxi(5, n >> 1)
 	for i: int in n:
 		var azimuth: float = i * TAU / n
 		var a := Vector3(sin(azimuth), 0., cos(azimuth))
 		var z := a.rotated(Vector3.UP, TAU / n)
 		var prev := p - b.y * radii.y
 		var last := prev
+		var first := -b.y
+		var second := first
 		for j: int in range(1, sides + 1):
 			var t: float = j * PI / sides
-			var offset := p - b.y * cos(t) * radii.y
-			var left := offset + b * (a * radii) * sin(t)
-			var right := offset + b * (z * radii) * sin(t)
+			var low := a * sin(t) - Vector3.UP * cos(t)
+			var high := z * sin(t) - Vector3.UP * cos(t)
+			var left := p + b * (low * radii)
+			var right := p + b * (high * radii)
+			var third := b * (low / radii).normalized()
+			var fourth := b * (high / radii).normalized()
 			if j > 1:
-				_triangle(prev, last, left)
+				point(prev, first)
+				point(left, third)
+				point(last, second)
 			if j < sides:
-				_triangle(last, right, left)
+				point(last, second)
+				point(left, third)
+				point(right, fourth)
 			prev = left
 			last = right
+			first = third
+			second = fourth
 
 
 func hoop(p: Vector3, r: float, gauge: float, tone: Color, b: Basis = FACE) -> void:
-	var a := p + b.z * r
-	for i: int in range(1, 21):
-		var theta := TAU * i / 20.
-		var z := p + (b.z * cos(theta) + b.x * sin(theta)) * r
-		tube(a, z, gauge, tone)
+	var sides: int = 20 if r < .18 else 40
+	var a := b.z
+	_surface.set_color(tone.srgb_to_linear())
+	for i: int in range(1, sides + 1):
+		var theta := TAU * i / sides
+		var z := b.z * cos(theta) + b.x * sin(theta)
+		var first := a
+		var second := z
+		for j: int in range(1, 9):
+			var angle := TAU * j / 8.
+			var third := z * cos(angle) + b.y * sin(angle)
+			var fourth := a * cos(angle) + b.y * sin(angle)
+			quad(
+				p + a * r + first * gauge,
+				p + z * r + second * gauge,
+				p + z * r + third * gauge,
+				p + a * r + fourth * gauge,
+				[first, second, third, fourth]
+			)
+			first = fourth
+			second = third
 		a = z
 
 

@@ -16,6 +16,7 @@ func build(paint: Material) -> void:
 	var tarmac := ShaderMaterial.new()
 	tarmac.shader = preload("res://dev/field/shift/paving.gdshader")
 	tarmac.set_shader_parameter(&"rug", preload("res://dev/field/shift/brocade.png"))
+	tarmac.set_shader_parameter(&"boards", preload("res://dev/field/shift/marquetry.png"))
 	var plaza := SumpKit01.new()
 	_deck(plaza, -5.972, 5.206, 5.341, 9.839)
 	_deck(plaza, -4.776, -3.407, -1.461, 5.206)

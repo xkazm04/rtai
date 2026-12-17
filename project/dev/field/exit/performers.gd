@@ -18,13 +18,14 @@ func build(road: ExitRoad04, calm: bool) -> void:
 	_path = road
 	_ink.shader = preload("res://dev/field/exit/figure.gdshader")
 	_cheer.shader = _ink.shader
+	_cheer.set_shader_parameter(&"stands", true)
 	_cheer.set_shader_parameter(&"cheering", not calm)
 	add_child(_confetti)
 	_confetti.build(road, calm)
 	for i: int in 3:
 		for part: Mesh in [
 			ART.new().body(i),
-			ART.new().head(i),
+			preload("res://dev/field/exit/mask.gd").new().head(i),
 			ART.new().thigh(i),
 			ART.new().shin(i),
 			ART.new().arm(i),
@@ -33,7 +34,9 @@ func build(road: ExitRoad04, calm: bool) -> void:
 			_batch.append(_pool(part, SLOTS * 2, _ink))
 			@warning_ignore("return_value_discarded")
 			_count.append(0)
-		_fans.append(_pool(ART.new().spectator(i), 96, _cheer))
+	for i: int in 8:
+		var fan := preload("res://dev/field/exit/audience.gd").new().spectator(i)
+		_fans.append(_pool(fan, 76, _cheer))
 
 
 func _pool(mesh: Mesh, cap: int, mat: Material) -> MultiMesh:
@@ -45,7 +48,8 @@ func _pool(mesh: Mesh, cap: int, mat: Material) -> MultiMesh:
 	batch.visible_instance_count = 0
 	draw.multimesh = batch
 	draw.material_override = mat
-	draw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if mat == _cheer:
+		draw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(draw)
 	return batch
 
@@ -127,23 +131,30 @@ func _place(index: int, pose: Transform3D) -> void:
 
 
 func _mob(car: ExitChase04) -> void:
-	var next: Array[int] = [0, 0, 0]
+	var next: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0]
 	var anchor: int = floori(car.s)
-	for step: int in range(anchor - 9, anchor + 80):
+	for step: int in range(anchor - 9, anchor + 86):
+		if preload("res://dev/field/exit/procession.gd").clear_lane(step):
+			continue
 		var route: int = car.route if ExitRoad04.split(step) else 0
-		if not route and ExitRoad04.split(step):
+		if ExitRoad04.split(step) and (not route or step < 1192 or step > 1468):
 			continue
 		for side: int in [-1, 1]:
 			var r: float = sin(step * 18.731 + side * 7.349)
 			if sin(step * .17 + side) + r * .5 < -.858:
 				continue
-			var x: float = side * (8.603 + .327 * r)
-			var pos := _path.frame(step + r * .186, route, x)
-			var id: int = posmod(step * 7 + side, 3)
-			var k: float = 1.065 + r * .172
-			pos.basis *= Basis(Vector3.UP, -.844 * side + r * .631)
-			pos.basis = pos.basis.scaled(Vector3.ONE * k)
-			_fans[id].set_instance_transform(next[id], pos)
-			next[id] += 1
-	for id: int in 3:
+			if route and cos(step * .23 + side) < .35:
+				continue
+			for row: int in 2:
+				var lane: float = sin(step * 3.721 + side * 8.947 + row)
+				var x: float = side * (8.647 + .271 * r + row * .839)
+				var pos := _path.frame(step + lane * .211 + row * .55, route, x)
+				var id: int = posmod(step * 7 + side + row * 3 + roundi(lane * 13.4), 8)
+				var k: float = .983 + lane * .097 + row * .128
+				pos.basis *= Basis(Vector3.UP, -1.149 * side + lane * .47)
+				pos.basis = pos.basis.scaled(Vector3.ONE * k)
+				if next[id] < _fans[id].instance_count:
+					_fans[id].set_instance_transform(next[id], pos)
+					next[id] += 1
+	for id: int in 8:
 		_fans[id].visible_instance_count = next[id]

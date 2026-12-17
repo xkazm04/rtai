@@ -1,0 +1,124 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
+uniform float run;
+instance uniform float hide = 0.;
+uniform sampler2D rust : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D city : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+varying vec3 local;
+varying vec3 normal_local;
+varying vec3 location;
+
+void vertex() {
+	local = VERTEX;
+	normal_local = NORMAL;
+	location = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+}
+
+float stripe(float v,float width) {
+	return 1.-smoothstep(width-.008,width+.008,abs(v));
+}
+
+vec3 reflection(vec3 direction) {
+	vec2 arc = vec2(atan(direction.z,direction.x)*.15915494,.5-asin(clamp(direction.y,-1.,1.))*.31831);
+	vec3 town = textureLod(city,arc,1.874).rgb;
+	vec3 ray = normalize(direction);
+	float truss = sin(run*.72+ray.y*21.+ray.x*2.7+.047*location.z);
+	float rib = smoothstep(.804,.944,truss)*smoothstep(.0,.45,abs(ray.x));
+	vec3 neon = mix(vec3(1.,.112,.066),vec3(.143,.586,1.),smoothstep(-.8,.4,ray.x));
+	float angle = dot(ray,normalize(vec3(.39,.724,-.41)));
+	float patch = smoothstep(.872,.985,angle);
+	return town*1.12+neon*rib*.916+vec3(.438,.625,1.)*patch;
+}
+
+vec3 livery(vec3 base, vec3 grain) {
+	float x = abs(local.x);
+	float z = local.z;
+	float bars = max(stripe(x-.274,.217),stripe(x-.575,.026));
+	vec3 paint = mix(base,vec3(.038,.032,.066),bars);
+	float flank = smoothstep(1.19,1.32,x)*stripe(z-.121,1.027);
+	float hazard = smoothstep(.13,.161,cos(z*11.-local.y*6.86));
+	vec3 band = mix(vec3(.024,.022,.021),vec3(.922,.279,.023),hazard);
+	paint = mix(paint,band,flank*.91);
+	float exposed = 1.-smoothstep(.13,.293,grain.r);
+	float erosion = smoothstep(.04,.44,local.y)*exposed;
+	paint = mix(paint,vec3(.037,.022,.017),erosion*.87);
+	return paint*clamp(grain*vec3(.91,.957,1.04)+.33,.25,1.18);
+}
+
+void fragment() {
+	if(hide>.0) {
+		float threshold = fract(52.982 * fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))));
+		if (threshold < hide) { discard; }
+	}
+	int role = int(UV2.x+.5);
+	vec3 base = COLOR.rgb;
+	vec3 painted = base;
+	vec2 panel = vec2(local.x+.518*local.y,local.z-.677*local.y);
+	vec3 material = texture(rust,panel*.287).rgb;
+	float rough = .224;
+	float metal = .424;
+	float env = .441;
+	float varnish = .577;
+	vec3 glow = vec3(.0);
+	if(role==1 || role==7){
+		rough = role==1?.664:.612;
+		if (UV2.y>.5) {
+			float width = abs(local.x);
+			float crosscut = fract(atan(local.y,local.z)*6.3662+width*2.7);
+			float channel = smoothstep(.383,.465,abs(fract(width*10.82)-.5));
+			float groove = max(channel,smoothstep(.367,.449,abs(crosscut-.5)));
+			painted *= 1.-.73*groove;
+			rough = mix(.482,.866,groove);
+		}
+		metal = .054;
+		varnish = .031;
+		env = .067;
+		painted *= .7+material*.335;
+	} else if(role==2) {
+		rough = .178+.11*material.b;
+		metal = .819;
+		env = .848;
+		painted *= .661+material*.422;
+	} else if(role==3) {
+		rough = .128;
+		metal = .475;
+		env = .734;
+		painted *= .732;
+	} else if(role==4) {
+		float rib = .67+.33*sin(local.y*167.);
+		glow = vec3(1.61,.003,.001)+vec3(1.78,.038,.006)*rib;
+		painted*=.61;
+	} else if(role==8) {
+		glow = vec3(3.73,2.733,1.593);
+	} else if(role==5) {
+		rough = .36;
+		metal = .631;
+		env = .312;
+	} else if(role==6) {
+		painted = livery(base, material);
+		rough = .179+.174*(1.-material.g);
+		metal=.608;
+		env=.874;
+	} else if(role==10) {
+		painted = base;
+		metal = .144;
+		glow = painted*.26;
+	}
+	vec3 n = NORMAL * (FRONT_FACING ? 1. : -1.);
+	NORMAL = n;
+	vec3 direction = (INV_VIEW_MATRIX * vec4(reflect(-VIEW,n),0.)).xyz;
+	float edge = 1.-clamp(dot(n,VIEW),0.,1.);
+	float fresnel = .197 + pow(edge,2.452)*.737;
+	glow += reflection(direction) * env * fresnel;
+	vec3 sun = mix(vec3(1.,.236,.042),vec3(1.,.041,.329),smoothstep(.32,.954,sin(run*.341)));
+	float sweep = dot(direction,normalize(vec3(-.26,.842,.377)));
+	glow += sun*env*(.042+.49*smoothstep(.844,.944,sweep));
+	float recess = 1.-.67*(1.-smoothstep(.296,.794,local.y));
+	if(role==6 || role==5 || role==2)painted *= recess;
+	ALBEDO = painted;
+	ROUGHNESS = rough;
+	METALLIC = metal;
+	CLEARCOAT = varnish*.453;
+	CLEARCOAT_ROUGHNESS = .18;
+	EMISSION = glow;
+}

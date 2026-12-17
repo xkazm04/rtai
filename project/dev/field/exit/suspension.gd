@@ -16,11 +16,11 @@ func build(paint: Material) -> void:
 	for z: float in [1.71, -1.4]:
 		for side: float in [-1., 1.]:
 			var hub := ExitCast04.mount(self, tire, paint)
-			hub.position = Vector3(1.477 * side, .626 if z > 0 else .461, z)
+			hub.position = Vector3(1.387 * side, .626 if z > 0 else .461, z)
 			if z < 0:
 				hub.scale *= .86
 			else:
-				hub.scale = Vector3(1.15, 1.16, 1.16)
+				hub.scale = Vector3(.974, 1.16, 1.16)
 			_wheels.append(hub)
 
 
@@ -78,7 +78,7 @@ func _loads(race: ExitChase04, calm: bool) -> void:
 func _stop_lights() -> void:
 	var lens := ExitCast04.new()
 	for side: int in [-1, 1]:
-		var p := Vector3(.878 * side, .863, 2.496)
+		var p := Vector3(.878 * side, .863, 2.623)
 		lens.box(p, Vector3(.822, .22, .036), ExitCast04.RED)
 	var lit := StandardMaterial3D.new()
 	lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

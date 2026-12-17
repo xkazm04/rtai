@@ -1,8 +1,11 @@
 extends Node3D
-## The night parade follows the banked deck. Draw the four wall panels in
-## different combinations, with a second layer of towers behind the gaps.
+## Distinct blocks follow the banked deck. Cull the full street section
+## rather than updating the geometry or lights of distant scenery.
+const SITES := preload("res://dev/field/exit/procession.gd")
+const CARNIVAL := preload("res://dev/field/exit/carnival.gd")
 const METRO := preload("res://dev/field/exit/metro.gd")
 const MARQUEE := preload("res://dev/field/exit/marquee.gd")
+var _lights := preload("res://dev/field/exit/lamplighter.gd").new()
 var _path: ExitRoad04
 var _skyline := preload("res://dev/field/exit/skyline.gd").new()
 var _gold := ShaderMaterial.new()
@@ -14,6 +17,10 @@ var _airships: Array[Node3D] = []
 var _truss: Mesh
 var _pier: Mesh
 var _trams: Array[MeshInstance3D] = []
+var _harbor := preload("res://dev/field/exit/harbor.gd").new()
+var _span: Mesh
+var _lanterns: Mesh
+var _palace: Mesh
 var _arch: Mesh
 var _rays: Mesh
 var _flags: Mesh
@@ -27,6 +34,7 @@ var _active: int = 0
 func build(path: ExitRoad04) -> void:
 	_path = path
 	_gold.shader = preload("res://dev/field/exit/coast.gdshader")
+	_lights.prepare(_gold)
 	_bridge = METRO.new().viaduct()
 	_bus = METRO.new().car()
 	_gondola = METRO.new().gondola()
@@ -34,6 +42,9 @@ func build(path: ExitRoad04) -> void:
 	_pier = METRO.new().support()
 	_paper.shader = preload("res://dev/field/exit/face.gdshader")
 	_paper.set_shader_parameter(&"face", preload("res://dev/field/exit/sun.png"))
+	_span = CARNIVAL.new().span()
+	_lanterns = CARNIVAL.new().lanterns()
+	_palace = CARNIVAL.new().fan()
 	_arch = MARQUEE.new().gate()
 	_rays = MARQUEE.new().rays()
 	_flags = MARQUEE.new().flags()
@@ -46,13 +57,15 @@ func build(path: ExitRoad04) -> void:
 	_street(1120, 1540, 1)
 	_street(1540, 2980, 0)
 	_signs()
-	_floor()
+	add_child(_harbor)
+	_harbor.build(path, _gold, _skyline)
 
 
 func sync(chase: ExitChase04) -> void:
 	var age: float = chase.tick * SimClock.TICK_DT
 	_gold.set_shader_parameter(&"time", age)
 	_skyline.sync(age)
+	_harbor.sync(chase.s, age)
 	for i: int in _trams.size():
 		var bus: MeshInstance3D = _trams[i]
 		var side: float = -1. if i % 4 > 1 else 1.
@@ -91,28 +104,39 @@ func _street(start: int, end: int, route: int) -> void:
 			if edge or (s > 1165 and s < 1493):
 				_skyline.build(section, side, k, s, edge)
 		if route:
-			_elevated(section, k)
-		if route == 0 and k % 16 == 7:
+			_elevated(section, k, s)
+		if s in SITES.TRAM:
 			_overhead(section)
-		if route != 0 and (s < 1175 or s > 1485):
-			continue
-		if k % 5 == 3 and absf(s - ExitRoad04.FINISH) > 24. and k % 7 != 2:
-			var arch := _show(section, _arch, _gold)
-			arch.set_instance_shader_parameter(&"mint", float(k % 2 == 0))
-		if k % 10 == 4:
-			_airship(section)
-		if k % 5 == 0:
-			@warning_ignore("return_value_discarded")
-			_show(section, _flags, _gold)
-		if k % 7 == 2:
-			var dir: int = 1 if k % 14 == 2 else -1
-			_float(section, dir)
+		_festival(section, s, k, route)
+		_lights.block(section, s, k, route)
 
 
-func _elevated(section: Node3D, k: int) -> void:
+func _festival(section: Node3D, s: int, k: int, route: int) -> void:
+	var model: Mesh
+	if s in SITES.GATE:
+		model = _arch
+	if s in SITES.MARKET:
+		model = _lanterns
+	if s in SITES.PALACE:
+		model = _palace
+	if s in SITES.BRIDGE:
+		model = _span
+	if not route and ((s < 128 or s > 2490) and k % 3 == 1 or s in [1932, 2394]):
+		model = _flags if model == null else model
+	if model:
+		var piece := _show(section, model, _gold)
+		piece.set_instance_shader_parameter(&"mint", float(s > 1394 and s < 2344))
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if s in SITES.AIRSHIP and route >= 0:
+		_airship(section)
+	if s in SITES.SOLAR:
+		_float(section, 1 if s < 300 or s > 2260 else -1, s)
+
+
+func _elevated(section: Node3D, k: int, s: int) -> void:
 	for dir: int in [-1, 1]:
 		var beam := _show(section, _truss, _gold)
-		beam.position = Vector3(7.7 * dir, -.57, 0)
+		beam.position = Vector3((ExitRoad04.width(s) - .3) * dir, -.57, 0)
 		beam.rotation.y = PI if dir == -1 else 0.
 	if k % 2 == 0:
 		@warning_ignore("return_value_discarded")
@@ -140,10 +164,10 @@ func _airship(section: Node3D) -> void:
 	_airships.append(ship)
 
 
-func _float(section: Node3D, dir: int) -> void:
+func _float(section: Node3D, dir: int, s: int) -> void:
 	var sun := Node3D.new()
 	section.add_child(sun)
-	sun.position = Vector3(9.54 * dir, 7.19, -1.89)
+	sun.position = Vector3((9.54 if s < 300 else 11.49) * dir, 7.19, -1.89)
 	sun.rotation.y = -.629 * dir
 	var disk := _show(sun, _face, _paper)
 	disk.scale = Vector3(5.24, 5.24, 3.98)
@@ -166,13 +190,3 @@ func _signs() -> void:
 	median.transform = _path.frame(ExitRoad04.FORK + 21.)
 	var finish := _show(self, signs.sign(true), _gold)
 	finish.transform = _path.frame(ExitRoad04.FINISH)
-
-
-func _floor() -> void:
-	var base := PlaneMesh.new()
-	base.size = Vector2(2200., 4200.)
-	var paint := StandardMaterial3D.new()
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.albedo_color = Color("22122a")
-	var plane := _show(self, base, paint)
-	plane.position = Vector3(0, -18., -1300.)

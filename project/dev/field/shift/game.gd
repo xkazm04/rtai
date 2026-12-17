@@ -31,10 +31,8 @@ func _ready() -> void:
 	_light()
 	var enamel := ShaderMaterial.new()
 	enamel.shader = preload("res://dev/field/shift/casino.gdshader")
-	enamel.set_shader_parameter(&"silk", preload("res://dev/field/shift/brocade.png"))
-	var ink := ShaderMaterial.new()
-	ink.shader = preload("res://dev/servo3d/outline.gdshader")
-	enamel.next_pass = ink
+	enamel.set_shader_parameter(&"finish", preload("res://dev/field/shift/finishes.png"))
+	enamel.set_shader_parameter(&"gallery", preload("res://dev/field/shift/reservoir.png"))
 	add_child(_port)
 	_port.build(enamel)
 	add_child(_booth)
@@ -44,11 +42,22 @@ func _ready() -> void:
 	add_child(_sound)
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	_iris(layer)
 	_hud.state = state
 	_hud.lens = _lens
 	layer.add_child(_hud)
 	_focus = state.quay.position3(0)
 	_sync()
+
+
+func _iris(layer: CanvasLayer) -> void:
+	var frame := ColorRect.new()
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var glass := ShaderMaterial.new()
+	glass.shader = preload("res://dev/field/shift/iris.gdshader")
+	frame.material = glass
+	layer.add_child(frame)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func hide_capture_hud() -> void:
@@ -98,14 +107,14 @@ func report() -> Dictionary:
 func _sync() -> void:
 	var walk: bool = state.mode == ShiftCase01.Mode.WALK
 	var desk: bool = state.site == ShiftQuay01.Site.DESK
-	var blend: float = 1. if walk else (0. if desk else .34)
+	var blend: float = 1. if walk else (0. if desk else .257)
 	_wide = move_toward(_wide, blend, 1. if _calm else .032)
 	var weight: float = smoothstep(0., 1., _wide)
 	var pos: Vector2 = state.quay.at
 	var mark := Vector3(pos.x, 0, pos.y) if walk else state.quay.position3(state.site)
 	_focus = _focus.lerp(mark, .176 if not _calm else .35)
-	var eye := Vector3(.156, 3.204, 7.72).lerp(Vector3(0, 14.22, 8.85), weight)
-	var aim := Vector3(.074, 1.247, -.184).lerp(Vector3(0, .15, -.871), weight)
+	var eye := Vector3(.24, 2.89, 8.16).lerp(Vector3(1.367, 6.342, 10.294), weight)
+	var aim := Vector3(.115, 1.162, -.173).lerp(Vector3(.051, .694, -1.054), weight)
 	var close_up: bool = not walk and desk and state.page in CLOSE
 	_push = move_toward(_push, 1. if close_up else 0., 1. if _calm else .031)
 	var spot: float = smoothstep(0., 1., _push)
@@ -122,7 +131,10 @@ func _sync() -> void:
 		aim += Vector3(.92, .154, .176) * release
 	_lens.position = _focus + eye
 	_lens.look_at(_focus + aim)
-	_lens.fov = lerpf(44., 48.5, weight)
+	_lens.fov = lerpf(41.8, 48.5, weight)
+	var focus := _lens.attributes as CameraAttributesPractical
+	focus.dof_blur_amount = lerpf(.045, .018, weight)
+	focus.dof_blur_far_distance = lerpf(12.81, 18.86, weight)
 	_booth.animate(state, weight)
 	_crew.sync(state)
 	_port.sync(state)
@@ -134,35 +146,6 @@ func _light() -> void:
 	_lens.current = true
 	_lens.near = .054
 	_lens.far = 409.
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("160c24")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("d887db")
-	env.ambient_light_energy = .041
-	env.ssao_enabled = true
-	env.ssao_radius = .38
-	env.ssao_intensity = 2.45
-	env.ssao_light_affect = .72
-	env.glow_enabled = true
-	env.glow_bloom = .008
-	env.glow_intensity = .692
-	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = 9.
-	env.fog_depth_end = 68.
-	env.fog_depth_curve = .714
-	env.fog_light_color = Color("441143")
-	env.fog_density = .427
-	env.fog_sky_affect = .058
-	_lens.environment = env
-	var lamp := DirectionalLight3D.new()
-	add_child(lamp)
-	lamp.rotation_degrees = Vector3(-53, 47, 0)
-	lamp.light_color = Color("ffce94")
-	lamp.light_energy = .793
-	lamp.shadow_enabled = true
-	lamp.directional_shadow_max_distance = 56.
-	lamp.shadow_blur = .92
-	lamp.shadow_normal_bias = .57
-	lamp.shadow_bias = .041
+	var stage := preload("res://dev/field/shift/footlights.gd").new()
+	add_child(stage)
+	stage.install(_lens)

@@ -36,6 +36,75 @@ static func mount(
 	return part
 
 
+# Lathed turnings have independent cap and curved normals. The rings at the
+# lip catch the light without the hard facets of a flat polygon fan.
+func drum(p: Vector3, r: float, h: float, tone: Color, axes: Basis = Basis.IDENTITY) -> void:
+	var count: int = 8 if r < .054 else (16 if r < .177 else 32)
+	var bevel := minf(.035, minf(r * .122, h * .216))
+	var end := h * .5
+	var skin := r - bevel
+	_surface.set_color(tone.srgb_to_linear())
+	var prev: Vector3 = axes.z
+	for i: int in range(1, count + 1):
+		var theta := TAU * i / count
+		var dir := axes.x * sin(theta) + axes.z * cos(theta)
+		for side: int in [-1, 1]:
+			var up: Vector3 = axes.y * side
+			var cap := p + up * end
+			var lip := cap - up * bevel
+			var a := cap + prev * skin
+			var b := cap + dir * skin
+			var c := lip + prev * r
+			var d := lip + dir * r
+			var n0 := (up + prev).normalized()
+			var n1 := (up + dir).normalized()
+			if side > 0:
+				_triangle(cap, a, b)
+				quad(c, d, b, a, [n0, n1, n1, n0])
+			else:
+				_triangle(cap, b, a)
+				quad(a, b, d, c, [n0, n1, n1, n0])
+		_wall(p - axes.y * (end - bevel), axes.y * (h - bevel * 2.), prev, dir, r)
+		prev = dir
+
+
+func _wall(p: Vector3, span: Vector3, a: Vector3, b: Vector3, r: float) -> void:
+	var start := p + a * r
+	var next := p + b * r
+	quad(start, next, next + span, start + span, [a, b, b, a])
+
+
+func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, normals: Array[Vector3]) -> void:
+	point(a, normals[0])
+	point(c, normals[2])
+	point(b, normals[1])
+	point(a, normals[0])
+	point(d, normals[3])
+	point(c, normals[2])
+
+
+func point(p: Vector3, n: Vector3) -> void:
+	_surface.set_normal(n)
+	_surface.add_vertex(p)
+
+
+func tube(a: Vector3, b: Vector3, radius: float, tone: Color) -> void:
+	if a.is_equal_approx(b):
+		return
+	var count: int = 6 if radius < .065 else 12
+	var axes := Basis(Quaternion(Vector3.UP, a.direction_to(b)))
+	var prev: Vector3 = axes.z
+	_surface.set_color(tone.srgb_to_linear())
+	for i: int in range(1, count + 1):
+		var theta := TAU * i / count
+		var dir := axes.x * sin(theta) + axes.z * cos(theta)
+		if radius >= .023:
+			_triangle(a, a + dir * radius, a + prev * radius)
+			_triangle(b, b + prev * radius, b + dir * radius)
+		_wall(a, b - a, prev, dir, radius)
+		prev = dir
+
+
 func cog(pos: Vector3, r: float, c: Color, center: Color) -> void:
 	drum(pos, r * .82, .033, c, FACE)
 	for i: int in 8:

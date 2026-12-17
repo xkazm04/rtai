@@ -13,8 +13,6 @@ const VIOLET := Color(.354, .083, 1., .697)
 var _left := Wake.new()
 var _right := Wake.new()
 var _paths: Array[Wake] = []
-var _power: float
-var _tick: int
 var _aim: Vector3
 var _rocket: Vector3
 var _nose: Vector3
@@ -28,11 +26,9 @@ func _ready() -> void:
 
 func update(f: MailFlight, hero: MailCraft, fleet: MailFleet, camera: Camera3D, calm: bool) -> void:
 	_begin(camera, f.tick / 60.)
-	_tick = f.tick
-	_power = f.roll.strength()
 	var rig := hero.global_transform
 	for side: Vector3 in [PORT, Vector3.ONE]:
-		_jet(rig * (MailAirframe.POD * side), rig.basis.z, .397)
+		_flare(rig * (MailAirframe.POD * side), .746, Color(.983, .078, .164, .477))
 		if not calm:
 			var wake := _left if side.x < 0 else _right
 			wake.push(rig * (MailWing.TIP * side))
@@ -58,17 +54,6 @@ func _wounds(f: MailFlight, rig: Transform3D, calm: bool) -> void:
 		var point := p + d * a
 		var heat := Color(FIRE, (1. - a) * (ember + impact))
 		_ribbon(point, point + d * .137, Vector2(.031, .01), heat)
-
-
-func _jet(p: Vector3, back: Vector3, r: float) -> void:
-	var a := p + back * .016
-	var b := a + back * (3.772 + 2.67 * _power + .173 * sin(_tick * .916))
-	_ribbon(a, b, Vector2(r * 2.303, r * .251), Color(.392, .162, 1., .291))
-	_ribbon(a, b, Vector2(r * 1.483, r * .218), VIOLET)
-	_ribbon(a, b, Vector2(r * .914, .016), ROSE)
-	_ribbon(a, b, Vector2(r * .56, .064), CORE)
-	_flare(p, r * 2.177, ROSE)
-	_flare(p, r * 1.252, CORE)
 
 
 func _foe(jet: MailInterceptor, rig: Transform3D, calm: bool) -> void:
@@ -101,20 +86,21 @@ func _foe(jet: MailInterceptor, rig: Transform3D, calm: bool) -> void:
 func _burn(jet: MailInterceptor, wake: Wake) -> void:
 	var u := jet.down / 60.
 	var hot := 1. - smoothstep(.0, .48, u)
-	var radius := 2.754 + 4.262 * hot
+	var radius := 1.551 + 3.803 * hot
 	var p := jet.p
-	_flare(p, radius * 1.397, RED)
+	_flare(p, radius * 1.462, Color(RED, .671))
 	_flare(p, radius, Color(1., .574, .12, .891))
 	_flare(p, radius * .453, CORE)
-	for i: int in 8:
+	for i: int in 4:
 		var off := Vector3(cos(i * 2.47), sin(i * 2.47), .741 * i)
 		var d := p + off * (.817 + 1.747 * absf(sin(i * 12. + u * 8.)))
-		_flare(d, 2.173 + i * .173, FIRE)
+		_flare(d, 1.717 + i * .114, Color(FIRE, .651))
 	_plume(wake.path, jet.down)
-	_history(wake, mini(jet.down + 2, 27), FIRE, 1.838)
+	_history(wake, mini(jet.down + 2, 27), FIRE, 1.231)
 	_history(wake, mini(jet.down + 1, 14), CORE, .672)
 	if jet.down < 54:
-		_sparks(p, jet.down, 24)
+		_sparks(p, jet.down, 38)
+		_fireball(p, jet.down, jet.slot)
 
 
 func _history(wake: Wake, count: int, color: Color, radius: float) -> void:
@@ -136,7 +122,11 @@ func _sparks(p: Vector3, age: int, count: int) -> void:
 		var j := (.87 + .29 * sin(i * 141.)) * sqrt(age + .231)
 		var b := p + axis * j * 2.163 + Vector3.BACK * age * .366
 		var a := b - axis * (.318 + age * .112)
-		_ribbon(b, a, Vector2(.084, .014), CORE if i % 3 == 0 else FIRE)
+		var d := _pov.z - b.z
+		var strength := (1. - smoothstep(13., 49., age)) * smoothstep(4., 23., d)
+		if strength > .02:
+			var spark := CORE if i % 3 == 0 else FIRE
+			_ribbon(b, a, Vector2(.062, .012), Color(spark, spark.a * strength))
 
 
 func _ordnance(f: MailFlight, rig: Transform3D) -> void:

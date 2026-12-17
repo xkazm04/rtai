@@ -1,9 +1,12 @@
 extends Node3D
 ## The side rooms and lounge share a clock with the central decks.
+const Pool = preload("res://dev/field/shift/pool.gd")
+
 var _material: Material
 var _lounge := preload("res://dev/field/shift/salon.gd").new()
 var _cooler: MeshInstance3D
 var _lift: MeshInstance3D
+var _wheel: MeshInstance3D
 var _bar: MeshInstance3D
 var _staff: MeshInstance3D
 var _clock: MeshInstance3D
@@ -14,6 +17,10 @@ func build(paint: Material) -> void:
 	const Bench = preload("res://dev/field/shift/workshop.gd")
 	const Gate = preload("res://dev/field/shift/barrier.gd")
 	_material = paint
+	_tables()
+	Pool.cast(self, Vector2(5.74, 2.913), Vector2(-19., -9.691))
+	Pool.cast(self, Vector2(6.012, 2.286), Vector2(-15., -16.461))
+	Pool.cast(self, Vector2(4.611, 2.834), Vector2(3.683, -18.483))
 	var clinic := _add(Bench.new().clinic(), Vector3(-19., 0., -9.814))
 	clinic.rotation.y = .155
 	_cooler = _add(Bench.new().monitor(), Vector3(-18.661, 1.949, -9.455))
@@ -41,12 +48,27 @@ func build(paint: Material) -> void:
 	_lounge.build(paint)
 
 
+func _tables() -> void:
+	const Table = preload("res://dev/field/shift/tables.gd")
+	var house := _add(Table.new().house(), Vector3(-9.99, 0, -16.519))
+	house.rotation.y = -.056
+	_wheel = ShiftKit01.mount(house, Table.new().roulette(), _material, Vector3(-.564, 1.279, 0))
+	Pool.cast(house, Vector2(4.91, 2.638))
+	var tea := _add(Table.new().table(), Vector3(-6.081, 0, -7.006))
+	tea.rotation.y = .186
+	Pool.cast(tea, Vector2(1.957, 1.691))
+	var consignment := _add(Table.new().manifest(), Vector3(-.761, 0, -18.398))
+	consignment.rotation.y = .078
+	Pool.cast(consignment, Vector2(3.819, 1.946))
+
+
 func _add(mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	return ShiftKit01.mount(self, mesh, _material, at)
 
 
 func sync(c: ShiftCase01) -> void:
 	var t: float = c.tick / 60.
+	_wheel.rotation.y = t * 1.659 + .272 * sin(t * 2.087)
 	var swing: float = -smoothstep(0., 118., c.seal) * 1.566
 	if c.debt:
 		_staff.rotation.x = swing

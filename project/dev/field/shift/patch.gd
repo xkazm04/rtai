@@ -7,7 +7,7 @@ func head() -> Mesh:
 	box(Vector3(0, -.021, .18), Vector3(.45, .269, .361), COAL, .079)
 	box(Vector3(0, -.016, .356), Vector3(.383, .18, .079), SHADE, .04)
 	box(Vector3(0, -.016, .393), Vector3(.318, .126, .041), COAL, .024)
-	box(Vector3(0, -.016, .42), Vector3(.233, .052, .016), MINT, .008)
+	box(Vector3(0, -.016, .42), Vector3(.271, .102, .016), PINE, .008)
 	for x: int in [-1, 1]:
 		drum(Vector3(.224 * x, 0., 0.), .13, .072, NAVY, AXLE)
 		drum(Vector3(.264 * x, 0., 0.), .096, .036, BRASS, AXLE)
@@ -18,6 +18,24 @@ func head() -> Mesh:
 	drum(Vector3(0, .397, -.04), .31, .02, FROST)
 	box(Vector3(0, .272, .285), Vector3(.175, .057, .024), PINE, .007)
 	box(Vector3(0, .272, .285), Vector3(.056, .178, .026), PINE, .007)
+	return finish()
+
+
+func pulse() -> Mesh:
+	var trace: Array[Vector2] = [
+		Vector2(-.127, 0.),
+		Vector2(-.063, 0.),
+		Vector2(-.041, -.019),
+		Vector2(-.013, .044),
+		Vector2(.016, -.038),
+		Vector2(.041, .011),
+		Vector2(.065, 0.),
+		Vector2(.127, 0.)
+	]
+	for k: int in range(1, trace.size()):
+		var low := trace[k - 1]
+		var high := trace[k]
+		tube(Vector3(low.x, low.y, 0), Vector3(high.x, high.y, 0), .011, MINT)
 	return finish()
 
 

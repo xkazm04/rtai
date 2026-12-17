@@ -1,69 +1,63 @@
 shader_type sky;
-uniform float clock=0.;
+#include "weather.gdshaderinc"
 
-float hash(vec2 p){
-	vec3 z=fract(p.xyx*vec3(.1031,.11369,.13787));
-	z+=dot(z,z.yzx+19.19);
-	return fract((z.x+z.y)*z.z);
+uniform sampler2D clouds : source_color, filter_linear_mipmap, repeat_disable;
+uniform float clock = 0.;
+uniform float kilometre = .0;
+uniform float energy = 1.;
+
+float hash(vec2 p) {
+	vec3 z = fract(p.xyx * vec3(.1031, .11369, .13787));
+	z += dot(z, z.yzx + 19.19);
+	return fract((z.x + z.y) * z.z);
 }
-float noise(vec2 p){
-	vec2 i=floor(p);
-	vec2 f=fract(p);
-	f=f*f*(3.-2.*f);
-	return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
-	           mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3. - 2. * f);
+	return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x),
+		mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
 }
-float fork(vec2 uv) {
-	float x=uv.x+.037*noise(vec2(uv.y*13.,.11))+.047*noise(vec2(uv.y*34.,.7));
-	x+=.012*noise(vec2(uv.y*142.,.3))+.004*noise(vec2(uv.y*369.,.1));
-	return (1.-smoothstep(.00045,.00175,abs(x)))+.42*exp(-abs(x)*167.);
+float shift(float v, float code) {
+	return .051 * noise(vec2(v * 14., code)) + .019 * noise(vec2(v * 43., .7)) +
+		.015 * noise(vec2(v * 121., .3)) + .005 * noise(vec2(v * 411., .1));
 }
-float bank(vec2 uv) {
-	float v=0.;
-	float weight=.461;
-	for(int i=0;i<7;i++){
-		v+=weight*noise(uv);
-		uv=mat2(vec2(.842,1.948),vec2(-1.949,.842))*uv+vec2(3.229,6.413);
-		weight*=.544;
+float fork(vec2 uv, float k) {
+	float d = abs(uv.x - shift(uv.y, k));
+	return 1.31 * (1. - smoothstep(.00041, .00181, d)) + .29 * exp(-d * 106.);
+}
+float bolt(vec2 uv, float k) {
+	float y = .317;
+	float join = shift(y, k) - shift(y, k + 1.);
+	float flash = fork(uv, k);
+	float leg = fork(vec2(uv.x - join - (y - uv.y) * .713, uv.y), k + 1.);
+	flash += leg * .47 * (1. - step(y, uv.y)) * smoothstep(.165, .299, uv.y);
+	return flash * smoothstep(.068, .211, uv.y) * (1. - smoothstep(.39, .468, uv.y));
+}
+
+void sky() {
+	vec2 angle = vec2(atan(EYEDIR.x, -EYEDIR.z), asin(clamp(EYEDIR.y, -1., 1.)));
+	float m = kilometre * 1000.;
+	vec3 haze = air(m + 353.);
+	vec2 uv = vec2(.584 + angle.x * .413, .926 - angle.y * 1.38);
+	uv.x += sin(clock * .066) * .082;
+	vec3 stack = textureLod(clouds, uv, .1).rgb;
+	vec3 light = normalize(haze + .005) * 1.37 + vec3(.34, .27, .29);
+	float dawn = district(m, 3210., 4300.);
+	float fire = district(m, 1530., 2400.);
+	float sweep = floor(clock / 11.73);
+	float strike = cos(sweep * PI) * (.108 + .116 * sin(sweep * 3.73));
+	vec2 pulse = angle - vec2(strike, .358);
+	float flash = thunder(clock) * energy;
+	float beam = flash * exp(-length(pulse) * 10.);
+	vec3 atmosphere = stack * light * (.74 + dawn * .39 + beam * 1.26);
+	atmosphere += vec3(.916, .283, .035) * dawn * exp(-abs(angle.y - .081) * 10.);
+	atmosphere += vec3(.462, .124, .023) * fire * exp(-abs(angle.y - .08) * 13.);
+	vec3 sky = mix(haze, atmosphere, smoothstep(-.02, .113, angle.y));
+	if (flash > .018 && abs(pulse.x) < .347) {
+		float spark = bolt(angle - vec2(strike - .054, .0), sweep * 5. + .31);
+		sky += vec3(.692, 1.057, 2.09) * flash * spark;
 	}
-	return v;
-}
-vec3 skyline(vec2 uv,vec3 sky){
-	// Distant high rises behind the last physical block.
-	float x=uv.x*38.;
-	float tower=floor(x);
-	float h=hash(vec2(tower,2.4));
-	float height=.043+.134*h;
-	float front=1.-smoothstep(.2,.206,abs(fract(x)-.5)*.49);
-	float block=front*(1.-smoothstep(height-.003,height,uv.y));
-	float lit=hash(vec2(floor(x*7.),floor(uv.y*246.)));
-	vec3 haze=vec3(.039,.066,.148)*(.689+.29*h);
-	haze+=vec3(.046,.047,.107)*smoothstep(.804,.974,lit);
-	vec2 signal_pos=vec2(fract(x)-.5,uv.y-height)*vec2(.026,1.);
-	haze+=vec3(.206,.026,.153)*exp(-length(signal_pos)*394.);
-	return mix(sky,haze,block*.864*smoothstep(-.123,.013,uv.y));
-}
-void sky(){
-	vec2 uv=vec2(atan(EYEDIR.x,-EYEDIR.z), asin(clamp(EYEDIR.y,-1.,1.)));
-	vec2 tex=vec2(uv.x*5.-clock*.026,uv.y*5.7);
-	float cycle=mod(clock,7.194);
-	float flash=max(exp(-cycle*2.08),.537*exp(-abs(cycle-.474)*10.127));
-	float sign_flip=cos(floor(clock/7.194)*PI);
-	float burst=.112*sign_flip;
-	float broad=bank(tex-2.17);
-	float billow=bank(tex*2.7+vec2(broad,.5*broad));
-	float n=broad+.51*billow;
-	float glow=exp(-length(uv-vec2(burst,.329))*8.127);
-	glow+=.464*exp(-length(uv+vec2(.154,-.241))*7.485);
-	float light=smoothstep(.57,.881,n);
-	vec3 sky=mix(vec3(.002,.003,.011),vec3(.031,.063,.151),light*.632+.082);
-	sky+=vec3(.245,.433,.867)*glow*(.416+flash)*(.17+.433*smoothstep(.437,.631,billow))*light;
-	float edge=1.-smoothstep(.0,.053,abs(n-.814));
-	sky+=vec3(.069,.121,.277)*glow*edge;
-	uv.x*=sign_flip;
-	float spark=fork(uv-vec2(.13,.0));
-	spark+=.474*fork(vec2(uv.x-.141-.582*(uv.y-.319),uv.y*.712))*(1.-smoothstep(.27,.32,uv.y));
-	sky+=spark*flash*vec3(.831,1.113,2.327)*smoothstep(.156,.354,uv.y)*(1.-smoothstep(.394,.467,uv.y));
-	uv.x*=sign_flip;
-	COLOR=skyline(uv,mix(vec3(.047,.075,.153),sky,smoothstep(-.072,.232,uv.y)));
+	sky += vec3(.113, .227, .527) * beam;
+	COLOR = sky;
 }

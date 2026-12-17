@@ -16,7 +16,7 @@
 The bottom strip uses [mapped actions](../../../project/data/tables/input_actions.json) via ActionLabels. Letting go of the accelerator coasts. A brief steering tap trims the line. Hold for a lane change, then centre the wheel before reaching the target.
 
 - Above 20 m/s, hold the handbrake through a bend to break rear grip. Release when the strip under the speedometer turns lime at 28% charge. Gold segments track the resulting thrust. Braking on release, losing contact or dropping under the speed threshold cancels the bank. Clear a barrier or tug by less than 69 cm for a short boost.
-- Follow green chevrons to the next pickup or ramp. A crown also restores speed. At 1,120 m, take the left ramp road for two jumps or the lower right road through the casino for more crowns. The roads merge at 1,540 m. The progress strip shows the split, merge and each driver's position.
+- Follow green chevrons to the next pickup or ramp. A crown also restores speed. At 1,120 m, take the left ramp road for two jumps or the lower right road across the harbor for more crowns. The roads merge at 1,540 m. The progress strip shows the split, merge and each driver's position.
 - Watch for groups of adult performers crossing the route. A horn blast redirects nearby runners away from your projected lane. Sound it before contact, while they are within 36 m. The speaker badge recharges in just under two seconds. Hitting a runner takes speed and cancels boost. A wheel strike knocks the victim under the car, a centre hit sends them tumbling. The protected spectators stay behind the rail.
 
 ## Reuse the model
@@ -29,7 +29,13 @@ The bottom strip uses [mapped actions](../../../project/data/tables/input_action
 
 ## Staging the parade
 
-[Districts](../../../project/dev/field/exit/bay.gd) place illustrated façades and towers around the moving road frame. A tram crosses above the route. Marquee bulbs, foil fans, airborne advertising and sun floats are separate meshes. Four original textures have prompts and provenance in the [asset manifest](../../../art_src/exit_afterparty.manifest.json). The street scene is assembled in Godot.
+[Districts](../../../project/dev/field/exit/bay.gd) place matching street modules along the banked deck. [Procession](../../../project/dev/field/exit/procession.gd) marks the tram crossings, lantern rows, Art Deco gates, floats and bridge pylons. Keep these metre marks on a section centre. Before the split, that means a multiple of 14 m from -12 m. From 1,120 m onward, use a multiple of 14 m from the start line. The crowd uses the same marks to leave room for supports.
+
+[Arcade](../../../project/dev/field/exit/arcade.gd) combines projecting shop fronts, lamps, balconies, windows and awnings into one surface per module. The first UV set addresses the interior atlas. UV2 selects the material and atlas panel. [Office towers](../../../project/dev/field/exit/spire.gd) share a different material with separate windows, pilasters, lights and rooftop machinery. On the [waterfront](../../../project/dev/field/exit/harbor.gd), the wheel turns at its hub. Each suspended car counter-rotates locally. Cranes, piers and excursion boats sit beyond the two carriageways.
+
+The [car](../../../project/dev/field/exit/coachwork.gd) is a loft of transverse sections. The wheel openings match the axle positions. [Paint](../../../project/dev/field/exit/lacquer.gdshader) uses a surface finish code for the weathering, glass, rubber, ribbed lamps and chrome, so the body remains one draw per car. All twelve hubs rotate separately. [Asphalt](../../../project/dev/field/exit/tarmac.gdshader) derives a reflection ray from the bank normal and the lane direction. It samples the shop interiors along that ray, perturbs the lookup with the asphalt grain and adds separate pools under each moving car. These reflections approximate the street geometry. They do not trace arbitrary objects.
+
+The [material manifest](../../../art_src/exit_light.manifest.json) records the generated skyline, shop interior atlas, masonry and road texture. The [original manifest](../../../art_src/exit_afterparty.manifest.json) records the parade mask and patina. The race uses live 3D geometry, including the street furniture and vehicles.
 
 [Performers](../../../project/dev/field/exit/performers.gd) instance a torso, head, thighs, shins, arms and hands per costume. World-space contact stamps and projected impact effects use the same positions. The `--blood=ink` launch setting changes the splashes and pavement stains to ink. Reduced motion steadies the camera, reduces confetti and debris, and suppresses edge streaks, tire clouds and spray.
 

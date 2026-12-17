@@ -9,7 +9,7 @@ var _push: float
 
 func _ready() -> void:
 	current = true
-	far = 936.
+	far = 1298.
 	near = .117
 
 

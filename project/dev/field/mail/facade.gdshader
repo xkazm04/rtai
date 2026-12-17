@@ -1,66 +1,91 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
-uniform float clock=0.;
-varying vec3 world;
+#include "weather.gdshaderinc"
 
-float hash(vec2 p){
-	vec3 z=fract(p.xyx*vec3(.1031,.11369,.13787));
-	z+=dot(z,z.yzx+19.19);
-	return fract((z.x+z.y)*z.z);
+uniform sampler2D offices : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D hotel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D mill : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D stone : filter_linear_mipmap, repeat_enable;
+uniform float clock = 0.;
+varying vec3 world;
+varying vec3 veil;
+varying vec3 azimuth;
+varying float identity;
+varying float burst;
+varying vec2 arc;
+
+float hash(vec2 p) {
+	vec3 r = fract(p.xyx * vec3(.1031, .11369, .13787));
+	r += dot(r, r.yzx + 19.19);
+	return fract((r.x + r.y) * r.z);
 }
-void vertex(){
-	world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+	identity = hash(MODEL_MATRIX[3].xz);
+	arc = VERTEX.xz;
+	azimuth = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	veil = air(-CAMERA_POSITION_WORLD.z + min(242., length(world - CAMERA_POSITION_WORLD) * .282));
+	burst = thunder(clock);
 }
-void fragment(){
-	vec3 n=mat3(INV_VIEW_MATRIX)*NORMAL;
-	vec3 dir=normalize(world-CAMERA_POSITION_WORLD);
-	float dist=length(VERTEX);
-	vec2 uv=vec2(dot(world.xz,vec2(n.z,-n.x)),world.y);
-	float id=hash(round(COLOR.rb*255.));
-	float high=step(.51,id);
-	vec2 tile=uv*vec2(.437+.29*high,.313+.124*high);
-	vec2 cell=floor(tile);
-	vec2 q=fract(tile);
-	vec2 aa=min(vec2(.4),fwidth(tile)*.56);
-	float h=hash(cell);
-	float strip=hash(vec2(cell.y,id));
-	float home=hash(vec2(floor(cell.x*.253),cell.y));
-	float lit=smoothstep(.663,.924,h*.564+home*.321+strip*.253);
-	float mullion=smoothstep(.014,.059+aa.x,min(q.x,1.-q.x));
-	float slab=smoothstep(.151,.181+aa.y,q.y)*(1.-smoothstep(.85-aa.y,.939,q.y));
-	float window=mullion*slab;
-	// At close range the far wall of the office shifts behind the glass.
-	float near=1.-smoothstep(57.,149.,dist);
-	vec2 inside=fract(tile+.293*vec2(dir.z+dir.x,dir.y));
-	float blind=.618+.382*smoothstep(-.659,.34,sin(inside.y*47.)+.773);
-	float desk=(1.-smoothstep(.247,.375,inside.y))*step(.183,inside.x);
-	float post=1.-smoothstep(.0,.053,abs(inside.x-.147));
-	float curtain=smoothstep(.13,.185,inside.x);
-	float fit=blind*(.42+.58*curtain)*(1.-.682*desk)*(1.-.63*post);
-	window*=mix(1.,fit+.219*smoothstep(.744,.85,q.y),near);
-	vec3 light=mix(vec3(.078,.193,.719),vec3(.472,.675,1.129),home);
-	if(strip>.77)light=vec3(1.441,.667,.215);
-	if(strip<.22)light=vec3(.724,.207,1.174);
-	float depth=1.-smoothstep(80.,487.,dist)*.77;
-	vec3 c=COLOR.rgb*(.133+.114*id+.152*h);
-	c+=light*window*lit*(.418+.716*h)*depth;
-	vec3 r=reflect(dir,n);
-	float bend=sin(world.z*.271+world.y*.543+clock*.276);
-	float bands=sin(r.x*19.+r.z*27.+world.x*.13+bend*.273);
-	float street=pow(max(0.,bands),9.)*(.44+.51*h);
-	c+=vec3(.032,.066,.186)*street*(.31+.69*window);
-	c+=vec3(.014,.013,.036)*pow(1.-abs(dot(dir,n)),3.);
-	float clip=step(.954,strip)*step(id,.57);
-	c+=mix(vec3(.257,.164,1.559),vec3(.967,.079,1.47),h*.37+id)*clip*smoothstep(.883,.938,q.y);
-	c*=.77+.23*smoothstep(-.36,.41,sin(tile.x*1.42));
-	float reflection=pow(abs(cos(r.z*12.+r.x*29.+r.y*8.+bend*.09)),24.);
-	c+=vec3(.058,.093,.239)*reflection*near*(.25+.75*window);
-	float lintel=1.-smoothstep(.012,.053+aa.y,abs(q.y-.127));
-	c+=vec3(.027,.043,.077)*lintel*(.5+.5*street);
-	float sill=pow(abs(cos(tile.y*PI*.25)),41.);
-	c+=vec3(.107,.073,.247)*sill*near*(.28+street);
-	c*=1.-.575*abs(n.y);
-	float haze=smoothstep(7.,691.,dist);
-	c=mix(c,vec3(.047,.075,.153),haze);
-	ALBEDO=c;
+
+void fragment() {
+	vec3 n = normalize(azimuth);
+	vec3 ray = normalize(world - CAMERA_POSITION_WORLD);
+	float dist = length(VERTEX);
+	vec2 p = vec2(dot(world.xz, vec2(n.z, -n.x)), -world.y);
+	float id = identity;
+	if (COLOR.b > .36) {
+		p.x = atan(arc.x, arc.y) * 22.;
+	}
+	vec2 proj = p * vec2(.0214, .0245);
+	float code = COLOR.r;
+	float hotel_wall = step(.324, code) * (1. - step(.714, code));
+	float plant = step(.714, code);
+	float office = 1. - hotel_wall - plant;
+	proj *= 1. + vec2(.174, .068) * id;
+	vec2 uv = proj + vec2(id, -id * .123);
+	float course = floor(uv.y);
+	uv.x += hash(vec2(course, id)) * .744;
+	vec2 dx = dFdx(proj);
+	vec2 dy = dFdy(proj);
+	vec3 room;
+	if (plant > .5) {
+		room = textureGrad(mill, uv, dx, dy).rgb * vec3(1.241, .974, .819);
+	} else if (hotel_wall > .5) {
+		room = textureGrad(hotel, uv, dx, dy).rgb;
+		room *= mix(vec3(.146, .211, .317), vec3(.89, .746, .668), smoothstep(.33, .71, room.r));
+	} else {
+		room = textureGrad(offices, uv, dx, dy).rgb;
+	}
+	float lights = smoothstep(.107, .711, room.r);
+	float diffuse = .341 + .216 * max(0., n.x) + .157 * id;
+	vec3 light_color = mix(vec3(1.31,1.211,.937), vec3(.511,1.19,2.4), smoothstep(.59,.87,id));
+	float patch = hash(vec2(course, id + 2.83));
+	float terrace = step(.371,patch);
+	vec3 rooms = mix(light_color,vec3(1.15,.88,.729),terrace * .517);
+	room *= mix(vec3(.86,.95,1.29), rooms, lights * office);
+	vec3 film = texture(stone, p * vec2(.068, .043)).rgb;
+	float patina = 1.21 - film.r * .493;
+	vec3 r = reflect(ray, n);
+	vec2 reflected = p * vec2(-.017, .015) + r.xy * vec2(1.21, 1.84) + .0006 * world.z;
+	vec3 panes = texture(offices, reflected + .084 * (film.r - .43)).rgb;
+	float edge = pow(1. - abs(dot(n, ray)), 2.45);
+	float floor_glow = smoothstep(-42., 26., world.y);
+	vec3 incoming = mix(veil * .57, vec3(.037, .072, .219), .673);
+	incoming += vec3(.089, .146, .377) * burst;
+	float reflection = (1. - lights * .682) * (.116 + edge * .646) * (.136 + .864 * office);
+	vec3 c = room * (diffuse + (.439 + .59 * patch + .52 * id) * lights) * patina;
+	c += (incoming * (.194 + .936 * floor_glow) + panes * vec3(.453, .696, 1.52)) * reflection;
+	c *= 1. - .121 * smoothstep(87., 312., dist);
+	c *= mix(.549, 1., floor_glow);
+	float roof = smoothstep(.31, .75, abs(n.y));
+	c = mix(c, vec3(.034, .053, .087) * patina, roof);
+	float marque = 1. - smoothstep(26., 127., length(world - vec3(89.,31.,-221.)));
+	c += vec3(.182,.024,.293) * marque * marque * (.4 + .67 * film.r);
+	vec3 final_ink = veiling(c, veil, dist, world.y);
+	float far = smoothstep(707., 1290., dist);
+	float atmosphere = 1. - smoothstep(.032, .314, world.y / max(27., dist));
+	vec3 depth_air = mix(veil * .471, veil, atmosphere);
+	ALBEDO = mix(final_ink, depth_air, far);
 }

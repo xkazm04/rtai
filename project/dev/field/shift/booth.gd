@@ -15,11 +15,17 @@ var _seal: float = 0.
 func build(material: Material) -> void:
 	const Robot = preload("res://dev/field/shift/foreman.gd")
 	const Seat = preload("res://dev/field/shift/counter.gd")
+	const Pool = preload("res://dev/field/shift/pool.gd")
+	Pool.cast(self, Vector2(5.316, 4.472), Vector2(0, .847), .91)
+	Pool.cast(self, Vector2(3.545, 1.429), Vector2(0, 1.966), .713)
 	position = Vector3(2.628, 0., 6.649)
 	rotation.y = -.473
 	@warning_ignore("return_value_discarded")
 	ShiftKit01.mount(self, Seat.new().throne(), material)
 	_chest = ShiftKit01.mount(self, Robot.new().torso(), material)
+	const Stole = preload("res://dev/field/shift/ermine.gd")
+	@warning_ignore("return_value_discarded")
+	ShiftKit01.mount(_chest, Stole.new().stole(), material)
 	_head = ShiftKit01.mount(_chest, Robot.new().head(), material, Vector3(0, 2.619, .388))
 	_reach = ShiftKit01.mount(_chest, Robot.new().shoulder(), material, Vector3(-1.07, 1.874, .536))
 	_hand = ShiftKit01.mount(_reach, Robot.new().palm(false), material, Vector3(0, -.99, 0))
