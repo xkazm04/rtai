@@ -57,6 +57,14 @@ still in 01, 04 or 10 uses the same tick at two rendering budgets.
 The **4K** gallery contains 45 HUD-free PNGs from separate 3840 × 2160 renders.
 The framing changes slightly from the 1280 × 800 review movies.
 
+In **10**, switch between **City pass** and **HUD-free** for the opening
+20 seconds with and without instruments. The HUD-free tab uses a separate
+1920 × 1080 render and links directly to the matching 4K stills. To make
+another copy, take the first 1,200 frames of a fresh
+`node tools/dev/field.mjs clean-film 10` recording, preserving stereo
+sound at 48 kHz. The viewer includes the optional H.264 file at
+`build/round/10/city-clean.mp4` when you run `node tools/dev/round.mjs`.
+
 The page keeps feedback in the current browser under a key separate from
 the first review. **+ Timestamp** pauses the clip and inserts the take name
 and position into the note. Export Markdown from **Notes** before moving

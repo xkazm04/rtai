@@ -147,6 +147,21 @@ function duel(runs, kitShots) {
     note: 'Sword 0:00   /   Pistol 0:06   /   Machine gun 0:12' };
 }
 
+// The optional 16:9 pass covers the opening of the flight. Its 4K stills
+// share the camera and pilot with the clean take, unlike the 16:10 film.
+function addCityPass(list, strip) {
+  const video = '10/city-clean.mp4';
+  if (!statSync(join(home, video), { throwIfNoEntry: false })) return;
+  const stream = probe(join(home, asset(video)), [1920, 1080]);
+  if (strip.first !== 0 || stream.codec_name !== 'h264' || Number(stream.nb_frames) !== strip.ticks) {
+    throw Error('Expected the first 20 seconds of the HUD-free flight');
+  }
+  const shots = strip.frames.map(({ tick, label, large }) => ({ tick, label, image: large }));
+  list.push({ label: 'HUD-free · 20s', video, ticks: strip.ticks, date: '17 Dec',
+    poster: shots[0].image, frames: shots,
+    note: 'Opening flight at 1920 × 1080 with instruments hidden. Select a frame to open the corresponding 4K still.' });
+}
+
 function edits(parts, film, first, renderNow) {
   const kits = parts.filter(s => s.id === 'servo');
   const cuts = { 'reel.mp4': parts, 'servo/weapons.mp4': kits, '10/highlight.mp4': [
@@ -209,6 +224,7 @@ function publish(mode) {
     if (id === '10') list.unshift({ ...strip, label: 'City pass · 20s', video: '10/highlight.mp4',
       compare: run.compare, limits: run.limits, changes: run.changes, scale: run.scale });
     if (row.runs[0]) list.push({ ...row.runs[0], label: 'Previous', stats: null });
+    if (id === '10') addCityPass(list, strip);
     const details = id === '08' ? { slug: 'dock', guide: '../../docs/bosses/engines/dock.md',
       launcher: 'Play 08.cmd', command: 'node tools/dev/field.mjs play 08' } : {};
     if (id === '01') {
