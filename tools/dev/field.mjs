@@ -15,14 +15,14 @@ export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","Wi
   ["03","cloud","Cloudbreak","Command JRPG","cloudbreak","Defend the mail carrier from a solar manta."],
   ["04","exit","Last Exit","Arcade driving","last_exit","Beat both rivals or buy the result with 24 crowns."],
   ["05","minutes","Missing Minutes","Point-and-click mystery","missing_minutes","Find out how a suitcase left before it arrived."],
-  ["06","silent","Silent Manifest","Tactical stealth","silent_manifest","Cross the sorting yard without alerting its patrols."],
+  ["06","silent","Silent Manifest","Turn-based tactics","silent_manifest","Steal the records and escape the yard before the alarm closes the way out."],
   ["07","switchyard","Switchyard","Precision platformer","switchyard","Escape the sabotaged factory with a detonator and six possible witnesses."],
   ["08","dock","Dockstrike","Combat RTS","dockstrike","Lead the barricade robots and break the military radio blockade."],
-  ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
+  ["09","rewire","Rewire","Tactical deck-builder","ghost_circuit","Cross the hexes to break the dealer or open the vault."],
   ["10","mail","Blackout Overpass","Air combat","air_mail","Fight the interceptors and shoot down their ace over the expressway."]];
 // The December 16 captures and their original 60 s cut predate playable Dockstrike.
 export const firstBoard = jobs.filter(([id]) => id !== '08');
-const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | study id | review id | film id | clean-review id | clean-film id | clean-4k id | page [hour]]';
+const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | study id | review id | play-stills id | film id | clean-review id | clean-film id | clean-4k id | page [hour]]';
 const root = join(ROOT, 'build/field');
 
 export function live(log) {
@@ -54,14 +54,15 @@ async function main([mode = 'play', id = '', ...extra]) {
   }
   const clean = cleanCapture(mode, id);
   const poster = mode === 'clean-4k';
+  const liveStills = mode === 'play-stills';
   if (clean) mode = poster ? 'review' : mode.slice(6);
   const highRate = mode === 'bench-120';
   const fromBoard = highRate || mode === 'bench-board';
   const walking = ['walk', 'tour'].includes(mode) && !id;
   const manual = mode === 'play' || walking;
-  if (!manual && !fromBoard && !['check', 'review', 'bench', 'film'].includes(mode)) throw Error(usage);
+  if (!manual && !fromBoard && !['check', 'review', 'play-stills', 'bench', 'film'].includes(mode)) throw Error(usage);
   if ((!manual || id) && !jobs.some(row => row[0] === id)) throw Error(usage);
-  const dir = join(root, poster ? 'uhd' : clean ? 'clean' : highRate ? 'fast' : fromBoard ? 'warm' : '', id);
+  const dir = join(root, liveStills ? 'live' : poster ? 'uhd' : clean ? 'clean' : highRate ? 'fast' : fromBoard ? 'warm' : '', id);
   mkdirSync(dir, { recursive: true });
   const master = join(dir, 'play.avi');
   const bench = fromBoard || mode === 'bench';
@@ -85,7 +86,7 @@ async function main([mode = 'play', id = '', ...extra]) {
   });
   const failed = /^(?:SCRIPT |SHADER )?ERROR:/m.test(result.out) || result.status !== 0;
   if (!manual) {
-    const path = join(dir, (fromBoard ? 'bench' : mode) + '.json');
+    const path = join(dir, (fromBoard ? 'bench' : liveStills ? 'review' : mode) + '.json');
     if ((statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0) < start - 1000) {
       throw Error('No current run record\n' + result.out.slice(-1300));
     }

@@ -27,7 +27,7 @@ var _focus := Vector3.ZERO
 
 
 func _ready() -> void:
-	_sampling.mount(get_window())
+	_sampling.mount(get_window(), 1280. * 800.)
 	_calm = PlayerSettings.shared().reduced_motion
 	_light()
 	var enamel := ShaderMaterial.new()

@@ -122,6 +122,9 @@ func _conversation(cmd: ShiftCommand01) -> void:
 
 
 func _explore(cmd: ShiftCommand01) -> void:
+	if cmd.study:
+		quay.moved = false
+		return
 	if available(cmd.member):
 		choose_leader(cmd.member)
 	var arrival: int = quay.advance(cmd)

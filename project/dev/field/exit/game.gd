@@ -22,7 +22,7 @@ var _paint := ShaderMaterial.new()
 
 
 func _ready() -> void:
-	_sampling.mount(get_window())
+	_sampling.mount(get_window(), 1600. * 1000.)
 	_calm = PlayerSettings.shared().reduced_motion
 	add_child(_sound)
 	add_child(_lens)

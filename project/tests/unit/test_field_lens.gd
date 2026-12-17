@@ -44,3 +44,28 @@ func test_preserve_callers_quality_settings() -> void:
 	lens.release()
 	assert_eq(screen.scaling_3d_scale, 0.75)
 	screen.free()
+
+
+func test_scene_pixel_targets_only_limit_extra_samples() -> void:
+	var size := Vector2i(1280, 800)
+	assert_eq(Lens.scale_for(size, 1280. * 800.), 1.)
+	assert_eq(Lens.scale_for(size, 1600. * 1000.), 1.25)
+	assert_eq(Lens.scale_for(Vector2i(1920, 1080), 1600. * 1000.), 1.)
+	assert_eq(Lens.scale_for(Vector2i(600, 300), 1280. * 800.), 2.)
+	assert_eq(Lens.scale_for(size, 0.), 1.)
+
+
+func test_switching_missions_does_not_carry_over_a_smaller_target() -> void:
+	if DeviceProfile.shared().is_handheld():
+		return
+	var screen := Window.new()
+	screen.size = Vector2i(1280, 800)
+	var lens := Lens.new()
+	lens.mount(screen, 1600. * 1000.)
+	assert_eq(screen.scaling_3d_scale, 1.25)
+	lens.release()
+	lens.mount(screen)
+	assert_eq(screen.scaling_3d_scale, 2.)
+	lens.release()
+	assert_eq(screen.scaling_3d_scale, 1.)
+	screen.free()

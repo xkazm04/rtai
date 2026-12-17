@@ -95,6 +95,9 @@ func _top(h: ShiftHUD01) -> void:
 	h.label(h.scriptbook.goal(h.state), r.grow(-22.), 22, h.PALE, true)
 	if h.state.quay.open:
 		return
+	if h.book.manual:
+		h.book.sheet.badge(h)
+		return
 	var count: String = tr(&"SHIFT__PROOFS").format({"n": h.state.count})
 	if h.state.count == 3:
 		count = tr(&"SHIFT__COMPLETE")

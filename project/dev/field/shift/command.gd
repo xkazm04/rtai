@@ -10,3 +10,5 @@ var row: int = -1
 var member: int = -1
 var destination := Vector2.INF
 var site: int = -1
+var study: bool = false
+var toggle_book: bool = false

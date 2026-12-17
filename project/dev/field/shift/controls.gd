@@ -39,20 +39,21 @@ func read(c: ShiftCase01, hud: ShiftHUD01) -> ShiftCommand01:
 		or Input.is_action_just_pressed(&"handbrake") and InputDevice.shared().pad
 	)
 	cmd.motion = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down", .16)
-	cmd.step = _navigation(cmd.motion.y)
+	var axis: float = cmd.motion.y
+	if hud.book.active and absf(cmd.motion.x) > absf(axis):
+		axis = cmd.motion.x
+	cmd.step = _navigation(axis)
 	if c.mode == ShiftCase01.Mode.TALK:
 		if changed or click:
 			cmd.row = hud.option(p)
 		cmd.press = cmd.press or (fire and (not click or cmd.row >= 0))
 	elif c.mode == ShiftCase01.Mode.WORK:
-		cmd.hold = cmd.hold or Input.is_action_pressed(&"fire")
-		if click and c.site == ShiftQuay01.Site.TRAM:
-			if Rect2(297, 613, 686, 95).has_point(p):
-				cmd.destination = Vector2((p.x - 318.) / 644., 0.)
-				cmd.press = true
-		else:
-			cmd.press = cmd.press or fire
+		_work(cmd, p, c.site, click, fire)
 	else:
+		hud.book.manual = true
+		cmd.toggle_book = Input.is_action_just_pressed(&"card_reroll")
+		if hud.book.inspect(hud, cmd, p, click, changed):
+			return cmd
 		_field(cmd, hud, p, click)
 		cmd.press = cmd.press or (fire and not click)
 	return cmd
@@ -97,3 +98,13 @@ func _field(cmd: ShiftCommand01, hud: ShiftHUD01, p: Vector2, click: bool) -> vo
 	if ray.y < -.01:
 		var dest: Vector3 = eye - ray * eye.y / ray.y
 		cmd.destination = Vector2(dest.x, dest.z)
+
+
+func _work(cmd: ShiftCommand01, p: Vector2, site: int, click: bool, fire: bool) -> void:
+	cmd.hold = cmd.hold or Input.is_action_pressed(&"fire")
+	if click and site == ShiftQuay01.Site.TRAM:
+		if Rect2(297, 613, 686, 95).has_point(p):
+			cmd.destination = Vector2((p.x - 318.) / 644., 0.)
+			cmd.press = true
+	else:
+		cmd.press = cmd.press or fire

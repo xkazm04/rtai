@@ -6,6 +6,7 @@ signal mission_finished(receipt: Dictionary)
 const Roster = preload("res://dev/field/roster.gd")
 const Screens = preload("res://dev/field/screens.gd")
 const Proof = preload("res://dev/field/proof.gd")
+const PILOT_RUNS: Array[String] = ["check", "review", "play-stills", "film", "bench"]
 var _run: FieldSession
 var _game: Node
 var _ui := Screens.new()
@@ -34,7 +35,7 @@ func _ready() -> void:
 	_mode = OS.get_environment("RTAI_FIELD_MODE")
 	_id = OS.get_environment("RTAI_FIELD_ID")
 	_previous_joke = Loc.joke
-	if _mode in ["check", "review", "film", "bench", "tour", "bench-board", "bench-120"]:
+	if _mode in PILOT_RUNS or _mode in ["tour", "bench-board", "bench-120"]:
 		Loc.joke = true
 	if _mode in ["bench-board", "bench-120"] and Roster.available(_id):
 		_menu()
@@ -66,7 +67,7 @@ func _start(id: String) -> void:
 		return
 	var scene: PackedScene = load(Roster.path(id))
 	_game = scene.instantiate()
-	var pilot: bool = _mode in ["check", "review", "bench", "film"]
+	var pilot: bool = _mode in PILOT_RUNS
 	_run = FieldSession.new()
 	if not _run.begin(id, _game, pilot or _mode == "tour"):
 		Log.warn("field", "Invalid adapter %s" % id)

@@ -7,6 +7,7 @@ const INK := Color("0e0b1c")
 const PALE := Color("fff3d4")
 const AMBER := Color("f6b342")
 const MINT := Color("4bfccc")
+var book := preload("res://dev/field/shift/casebook.gd").new()
 var fittings := preload("res://dev/field/shift/regalia.gd").new()
 var state: ShiftCase01
 var lens: Camera3D
@@ -112,7 +113,10 @@ func _draw() -> void:
 		ShiftCase01.Mode.WORK:
 			_meter.draw(self)
 		ShiftCase01.Mode.WALK:
-			_marker.draw(self)
+			if book.active:
+				book.sheet.draw(self)
+			else:
+				_marker.draw(self)
 
 
 func shape(r: Rect2, cut: float) -> PackedVector2Array:

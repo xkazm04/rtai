@@ -10,6 +10,12 @@ Steering cancels the route. Select a leader with the party portraits, Tab or the
 controller shoulder buttons. Walk up and interact, then select and confirm
 a reply or click it. Back leaves a job. A commitment closes that branch.
 
+While walking, click **Casebook** or press R (Y on a controller). The party
+stops while you read. Select a row to go there, or close the book to resume
+your route. The three diamonds correspond to the clinic, scales and wire
+room. A saved statement replaces its lead. The smoke den updates as people
+gain trust or sign. When the contract closes, the exit replaces the book.
+
 ## Choices the crew remembers
 
 | Decision | Consequence |
@@ -35,6 +41,10 @@ take the advance and work for themselves. The pilot takes Ma’s deal.
 - `case.gd` runs the mission at 60 ticks per second. `quay.gd` handles
   steering and arrival, while `deck.gd` maps both gates and obstacles.
   `controls.gd` and `pilot.gd` produce the same command type.
+- `casebook.gd` and `folio.gd` read the existing case state. The study
+  command pauses foot travel while leaving the room animated. Selecting an
+  entry sends a normal destination order. The automated route never opens
+  the notebook. Run `test_shift_casebook` to check navigation and reveals.
 - `jobs.gd` requires the button to come up after choosing an operator.
   `trial.gd` resolves a timed pulse, hold and release, or steered and
   confirmed signal. The wire room also accepts direct pointer presses.
@@ -108,3 +118,15 @@ For a manual check, collect both companions’ signatures in separate runs,
 try selling each one, and compare the two remaining portraits and escort.
 For the independent ending, take a specialist to earn a signature, make a
 clean solo pass on a different rig and send the recording to the families.
+
+## Live and offline lighting
+
+At the 1280 × 800 reference size the game uses the native 3D buffer, 2× MSAA,
+the painted reservoir on the metal and one 25 m directional shadow map.
+Keeping the same fog, contact ink and local stage lights preserves the edges
+of the cast. Use `node tools/dev/field.mjs play-stills 01` for screenshots
+of these settings. The files are in `build/field/live/01/`.
+
+The offline `review` and `film` paths spend the larger 2560 × 1600 sample
+budget on fine edges. They also allow extra screen-space reflections and
+the longer 36 m split shadows. Use `bench 01` for actual play timings.

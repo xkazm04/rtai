@@ -3,6 +3,7 @@ extends Node3D
 ## come through the water and from the upper gallery. A single high key casts
 ## stable shadows across the whole island.
 
+const Lens = preload("res://dev/field/lens.gd")
 const HONEY := Color("ffaf61")
 const DEEP := Color("559eff")
 const AQUA := Color("2de2de")
@@ -16,23 +17,15 @@ func install(camera: Camera3D) -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("9b90da")
 	env.ambient_light_energy = .161
-	env.ssr_enabled = true
+	# Live enamel already reflects the painted gallery. The offline pass can
+	# trace additional glints from nearby objects on the screen.
+	env.ssr_enabled = Lens.offline()
 	env.ssr_max_steps = 32
 	env.ssao_enabled = true
 	env.ssao_radius = .79
 	env.ssao_intensity = 3.17
 	env.ssao_light_affect = .72
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.137
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.078
-	env.adjustment_saturation = 1.096
-	env.tonemap_white = 4.12
-	env.glow_enabled = true
-	env.glow_intensity = .351
-	env.glow_hdr_threshold = .988
-	env.glow_hdr_scale = .821
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	_grade(env)
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_depth_begin = 8.15
@@ -48,6 +41,20 @@ func install(camera: Camera3D) -> void:
 	_booth()
 	_stage()
 	_market()
+
+
+func _grade(env: Environment) -> void:
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.137
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.078
+	env.adjustment_saturation = 1.096
+	env.tonemap_white = 4.12
+	env.glow_enabled = true
+	env.glow_intensity = .351
+	env.glow_hdr_threshold = .988
+	env.glow_hdr_scale = .821
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 
 
 func _depth(camera: Camera3D) -> void:
@@ -82,6 +89,9 @@ func _key() -> void:
 	lamp.light_volumetric_fog_energy = .269
 	lamp.shadow_enabled = true
 	lamp.directional_shadow_max_distance = 36.
+	if not Lens.offline():
+		lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		lamp.directional_shadow_max_distance = 25.
 	lamp.shadow_blur = 1.19
 	lamp.shadow_normal_bias = .424
 	lamp.shadow_bias = .032

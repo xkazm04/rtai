@@ -39,6 +39,9 @@ func measure_board(id: String, high_rate: bool) -> bool:
 func begin(session: FieldSession, mode: String) -> void:
 	_run = session
 	var id: String = session.id
+	if mode == "play-stills":
+		_dir = FOLDER + "live/" + id + "/"
+		mode = "review"
 	_mode = mode
 	var plate: String = OS.get_environment("RTAI_FIELD_CLEAN")
 	var poster: bool = mode == "review" and plate == "uhd"
@@ -115,6 +118,8 @@ func _finish() -> void:
 		"ticks": _step,
 		"outcome": _outcome,
 		"px": str(get_viewport().get_visible_rect().size),
+		"scale_3d": get_window().scaling_3d_scale,
+		"msaa_3d": get_window().msaa_3d,
 		"intervals": _intervals,
 		"frames": _frames,
 	}

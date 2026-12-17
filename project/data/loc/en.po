@@ -1310,7 +1310,7 @@ msgid "FIELD__NAME_06"
 msgstr "Silent Manifest"
 
 msgid "FIELD__GENRE_06"
-msgstr "Tactical stealth"
+msgstr "Turn-based tactics"
 
 msgid "FIELD__NAME_07"
 msgstr "Switchyard"
@@ -1514,7 +1514,7 @@ msgid "FIELD__NAME_09"
 msgstr "Rewire"
 
 msgid "FIELD__GENRE_09"
-msgstr "Deckbuilder"
+msgstr "Tactical deck-builder"
 
 msgid "FIELD__NAME_10"
 msgstr "Blackout Overpass"
@@ -2349,6 +2349,51 @@ msgstr "{n} / 3"
 
 msgid "SHIFT__PROOFS"
 msgstr "Traces  {n} / 3"
+
+msgid "SHIFT__CASE_KEY"
+msgstr "[card_reroll] Casebook"
+
+msgid "SHIFT__CASE_GUIDE"
+msgstr "[move] Select     [use] Go there     [card_reroll] Close"
+
+msgid "SHIFT__CASE_CLINIC"
+msgstr "Patch knows the lock reader. Check when they cut Theo’s collar."
+
+msgid "SHIFT__CASE_SCALE"
+msgstr "Tow runs the winch. Get the carbon slip for the last load."
+
+msgid "SHIFT__CASE_WIRE"
+msgstr "Brine tapes every call. Rivet can get into the line."
+
+msgid "SHIFT__CASE_PATCH"
+msgstr "Patch signed. She can erase one slip each time you work a rig."
+
+msgid "SHIFT__CASE_TOW"
+msgstr "Tow signed. He can widen the target on every rig."
+
+msgid "SHIFT__CASE_CREW"
+msgstr "PATCH & TOW"
+
+msgid "SHIFT__CASE_DEN_BOTH"
+msgstr "Both of them trust you now. Only one can sign."
+
+msgid "SHIFT__CASE_DEN"
+msgstr "Get Patch or Tow to run a rig first. Then ask for a signature."
+
+msgid "SHIFT__CASE_AIR"
+msgstr "All three traces and a witness. You can play the tape for the families."
+
+msgid "SHIFT__CASE_CLOCK"
+msgstr "Theo clocked out at 07:50. The day crew took over at eight. Check the times before you point a finger."
+
+msgid "SHIFT__CASE_OWE"
+msgstr "One signature buys you the job. Your witness stays with Brine until dawn."
+
+msgid "SHIFT__CASE_DON"
+msgstr "Get two traces for Brine or leave a witness with him till dawn."
+
+msgid "SHIFT__CASENAME"
+msgstr "The sale of Theo"
 
 msgid "SHIFT__GOAL"
 msgstr "Two traces for Brine or a witness in the den"

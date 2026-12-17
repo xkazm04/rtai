@@ -23,8 +23,6 @@ static func decorate(b: Button, id: String) -> void:
 		if light:
 			b.add_theme_color_override("font_" + state + "_color", INK)
 	var path: String = "res://dev/field/cards/%s.jpg" % Roster.FOLDERS[id]
-	if id == "08":
-		path = "res://dev/field/dock/quay.png"
 	if ResourceLoader.exists(path):
 		var pic := TextureRect.new()
 		pic.texture = load(path) as Texture2D
