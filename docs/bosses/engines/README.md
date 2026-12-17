@@ -18,6 +18,9 @@ They have no authority over campaign progress, saves, money or quest rewards.
 | How far off line can I risk flying? | [10 · Air Mail](mail.md) | Flight response, gates and route scoring |
 | Which part of the body tells me to act? | [Boss workshop](boss.md) | Servo and Kiln share a separate combat host and swappable styles |
 
+See [weapon handling across cameras](weapon_handling.md) for the shared arm solver,
+contact timing, weapon-specific boss replies and the December 17 review.
+
 See the [studio playtest](studio_results.md) for measured runs, alternate endings,
 recording locations and the questions that still need a human playtest.
 
