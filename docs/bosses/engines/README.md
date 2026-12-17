@@ -12,22 +12,26 @@ They have no authority over campaign progress, saves, money or quest rewards.
 | When do I risk the next timing window? | [03 · Cloudbreak](cloud.md) | Command order, party roles and timed reactions |
 | Hold the racing line or clear the street? | [04 · Last Exit](exit.md) | Steering, drift, traffic reactions and a second win condition |
 | Who was the baggage clerk covering for? | [05 · Missing Minutes](minutes.md) | Clue graph, physical inventory and optional corroboration |
-| What did the patrol actually see? | [06 · Silent Manifest](silent.md) | Patrols, perception and a recoverable escape |
+| What did the patrol actually see? | [06 · Silent Manifest](silent.md) | Two-action turns, patrols, cover and overwatch |
 | Can I reach the emergency door and still get the crew out? | [07 · Switchyard](switchyard.md) | Moving platforms, release timing and persistent rescues |
 | Can I leave the barricades to secure a pump before the tanks arrive? | [08 · Dockstrike](dock.md) | Formation movement, cover, production, contested income and artillery |
-| What should I spend this hand on? | [09 · Rewire](rewire.md) | Intent, turn costs, interrupts and drafts |
+| What should I spend this hand on? | [09 · Rewire](rewire.md) | Hex movement, ranged and melee cards, forecasts and drafts |
 | Can I break the firing line and still hold the target? | [10 · Blackout Overpass](mail.md) | Flight, independent aim, attack timing and a squadron leader |
 | Which part of the body tells me to act? | [Boss workshop](boss.md) | Servo and Kiln share a separate combat host and swappable styles |
 
 ## Review all modes offline
 
-Open `build/review/index.html` in the original checkout. The first December 16–17
-review includes the nine missions, Servo and Kiln, plus Dockstrike as a
-concept. Dockstrike has since become playable. Select a frame to jump to that moment. Notes live in the current
-browser. Export them from **Notes** before moving the page or changing browsers.
+Open `build/round/index.html` in the original checkout for the [17 December
+revisions](revisions.md). It covers ten playable side missions and two bosses.
+Eight entries have new recordings. See **Run data** for live timings, and **4K**
+for HUD-free stills. Run `node tools/dev/round.mjs --check` to verify the report.
+
+The earlier review, `build/review/index.html`, includes nine missions, Servo
+and Kiln, plus Dockstrike as a concept. The two reviews keep separate notes.
+Export them from **Notes** before moving the page or changing browsers.
 
 Run `node tools/dev/roundup.mjs --render` with FFmpeg and ffprobe to build the
-one-minute reel and report. Run without flags to refresh just the page and
+earlier one-minute reel and report. Run without flags to refresh just the page and
 launchers, or use `--check` to verify the local output against the source
 passes. The report links directly to the existing media and receipts under
 `build/{genres,studio,boss3d,after,pick,light}`. Keep these directories together.

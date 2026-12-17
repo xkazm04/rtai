@@ -1,7 +1,7 @@
 'use strict';
 
 const $ = selector => document.querySelector(selector);
-const { entries, parts } = JSON.parse($('#data').textContent);
+const { entries, parts, edition } = JSON.parse($('#data').textContent);
 const root = $('#root');
 const modes = new Map(entries.map(row => [row.id, row]));
 const html = text => String(text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -9,7 +9,7 @@ const html = text => String(text ?? '').replaceAll('&', '&amp;').replaceAll('<',
 const external = (url, name) => `<a href="${html(url)}" target="_blank" rel="noopener">${html(name)} ↗</a>`;
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const play = '<svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 0l11 7L1 14z"/></svg>';
-const storageKey = 'rtai.review.2026-12.v1';
+const storageKey = edition?.storage || 'rtai.review.2026-12.v1';
 const priorities = ['', 'Next', 'Later', 'Hold'];
 const notes = {};
 let stored = false;
@@ -78,7 +78,7 @@ function bindEditors() {
 }
 
 function markdown() {
-  const result = ['# RTAI · Minigame review'];
+  const result = ['# RTAI · ' + (edition?.title || 'Minigame review')];
   if (marked('overall')) result.push('## Overall\n\n' + notes.overall.text.trim());
   for (const row of entries) {
     if (!marked(row.id)) continue;
@@ -120,20 +120,20 @@ function notebook() {
 }
 
 function overview() {
-  root.innerHTML = `<div class="lead"><div><h1>Minigame review</h1>
-    <p>9 side missions <i> / </i> 2 workshop bosses <i> / </i> 1 concept</p></div>
+  root.innerHTML = `<div class="lead"><div><h1>${html(edition?.title || 'Minigame review')}</h1>
+    <p>${edition ? html(edition.line) : '9 side missions <i> / </i> 2 workshop bosses <i> / </i> 1 concept'}</p></div>
     <button id="watch" class="gold">${play} Watch 60s reel</button></div>
     <div class="grid">${entries.map(row => {
       const first = row.runs[0], note = notes[row.id];
-      return `<a class="card" href="#${row.id}">
+      return `${row.group ? '<h2 class="group">' + html(row.group) + '</h2>' : ''}<a class="card" href="#${row.id}">
         <div class="picture"><img src="${row.cover}" alt=""><span class="num">${row.badge}</span>
           <span class="length ${first ? '' : 'held'}">${first ? clock(Math.round(first.ticks / 60)) : 'CONCEPT ONLY'}</span></div>
         <div class="caption"><div><strong>${html(row.name)}</strong><small>${html(row.genre)}</small></div>
           ${marked(row.id) ? `<span class="flag tag">${note.priority || 'Note'}</span>` : '<span aria-hidden="true">↗</span>'}</div>
         </a>`;
     }).join('')}</div>
-    <footer>Times show active gameplay. Use ← and → to switch games. Save next steps in Notes.
-    ${external('reel.mp4', 'Reel MP4')}</footer>`;
+    <footer>${edition ? 'Open Play board.cmd in this folder for the ten missions or Play B1.cmd for bosses. Times show the first clip.' : 'Times show active gameplay.'} Use ← and → to switch games. Save next steps in Notes.
+    ${external('reel.mp4', 'Reel MP4')}${edition ? external('../review/index.html', 'Earlier review') : ''}</footer>`;
   $('#watch').onclick = () => {
     $('#cinema').showModal();
     $('#film').currentTime = 0;
@@ -143,7 +143,7 @@ function overview() {
 }
 
 function dataView() {
-  const rows = entries.flatMap(row => row.runs.filter(run => run.stats).map(run => {
+  const rows = entries.flatMap(row => row.runs.filter(run => run.stats && (!edition || row.updated)).map(run => {
     const { ms_99, ms_peak, mean_fps, over_25 } = run.stats;
     const title = row.name + (row.boss ? ' · ' + run.label : '');
     return `<tr><th><a href="#${row.id}/${row.runs.indexOf(run)}">${row.badge}　${html(title)}</a></th>
@@ -153,9 +153,10 @@ function dataView() {
   }));
   root.innerHTML = `<div class="lead"><div><h1>Run data</h1><p>${rows.length} recorded pilot runs · 1280 × 800 · 60 fps target</p></div></div>
     <div class="scroll"><table><thead><tr><th>Game / kit</th><th>Pass</th><th>Active</th><th>Avg fps</th>
-    <th>P99 ms</th><th>Peak ms</th><th>&gt;25 ms</th><th>Result · spoilers</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
-    <p class="explain">These figures come from live tests during each development pass. The videos were captured separately at 60 fps and include the result screen. Averages can hide stutters. P99 is the time that 99% of frames met or beat. The last timing column counts frames longer than 25 ms.</p>
-    <p class="explain">These are development scenes with scripted pilots. Dockstrike has no playable build. Alternate edits and HUD-free recordings have no separate timings here.</p>`;
+    <th>P99 ms</th><th>Peak ms</th><th>≥25 ms</th><th>Result · spoilers</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+    <p class="explain">These figures come from live tests during each development pass. The videos were captured separately at 60 fps and include the result screen. Averages can hide stutters. P99 is the time that 99% of frames met or beat. The last timing column counts frames lasting at least 25 ms.</p>
+    <p class="explain">These are development scenes with scripted pilots. ${edition ? html(edition.scope) : 'These recordings predate the playable Dockstrike mission.'} Alternate edits and HUD-free recordings have no separate timings here.</p>`;
+  if (edition) timingInspector(root, entries);
 }
 
 function controls(row, run) {
@@ -176,46 +177,62 @@ function archive(row) {
 
 function media(row, run, index) {
   const tabs = row.runs.map((r, i) => `<a href="#${row.id}/${i}" ${i === index ? 'aria-current="true"' : ''}>${html(r.label)}</a>`);
-  const art = row.version ? 'Concept ' + row.version : 'Early concept';
+  const art = row.id === '08' && edition ? 'Old concept' : row.version ? 'Concept ' + row.version : 'Early concept';
+  if (run?.pages) tabs.push('<button id="journal">' + html(run.guideTab || 'Casebook') + '</button>');
+  if (run?.compare) tabs.push('<button id="compare">Compare stills</button>');
   if (row.concept && run) tabs.push(`<button id="art">${art}</button>`);
   const thumbs = run?.frames.map((f, i) => `<button data-frame="${i}" title="${html(f.label)}">
     <img src="${f.image}" alt=""><span>${html(f.label)}</span></button>`).join('');
   return `<div class="viewer">
     ${tabs.length > 1 ? `<div class="tabs">${tabs.join('')}</div>` : ''}
     <div id="screen"></div><div class="split meta" id="caption"></div>
+    ${edition && row.updated ? '<div id="steps"></div>' : ''}
     ${run?.note ? `<p class="clipNote">${html(run.note)}</p>` : ''}
     ${thumbs ? `<div class="frames" style="--shots:${run.frames.length}">${thumbs}</div>` : ''}
-    ${run?.frames[0]?.large ? `<div class="extras">Select a frame above for its 4K still. More 4K stills
-      ${row.extra.map(x => external(x.url, x.name)).join(' ')}</div>` : ''}
+    ${run?.frames[0]?.large ? `<div class="extras">${edition
+        ? (!run.stats || !row.updated ? 'Select a frame for its 4K still.' : run.scale ? 'Select a frame to compare live graphics with film settings or open a HUD-free 4K still.' : 'Select a frame to open its HUD-free 4K still.')
+        : 'Select a frame above for its 4K still. More 4K stills ' + row.extra.map(x => external(x.url, x.name)).join(' ')}</div>` : ''}
+    ${run?.changes ? '<section class="work"><h2>Changes in this run</h2><ul>' +
+      run.changes.map(s => '<li>' + html(s) + '</li>').join('') + '</ul></section>' : ''}
     ${archive(row)}</div>`;
 }
 
 function bindMedia(row, run) {
   const screen = $('#screen'), caption = $('#caption');
-  let label = '', offset = 0;
+  let label = '', offset = 0, resumeAt = 0;
+  function remember() {
+    const player = $('#player');
+    if (player && player.getAttribute('src') === run.video) resumeAt = player.currentTime;
+    player?.pause();
+    $('#steps')?.replaceChildren();
+  }
   function show({ video, poster, title, image, large, seconds = 0, autoplay = false }) {
-    screen.querySelector('video')?.pause();
+    remember();
     label = title;
     offset = seconds;
     const small = image || poster;
     const links = [image ? external(image, 'Full image') : external(video, 'Open MP4')];
-    if (large) links.push(external(large, '4K PNG'));
+    if (large) links.push(external(large, edition && run?.stats && row.updated ? 'HUD-free 4K' : '4K PNG'));
     if (video && image) links.unshift(`<button class="link" id="seek">${play} Play from ${clock(seconds)}</button>`);
     if (run && !video) links.unshift('<button class="link" id="restore">← Back to run</button>');
     screen.innerHTML = image ? `<a href="${small}" target="_blank" rel="noopener"><img src="${small}" alt="${html(title)}"></a>` :
       `<video id="player" aria-label="${html(title)}" controls preload="metadata" playsinline poster="${poster}" src="${video}"></video>
       <button id="start" class="start" aria-label="Play ${html(title)}">${play}</button>`;
     caption.innerHTML = `<span>${html(title)}</span><div class="actions">${links.join('')}</div>`;
-    if ($('#restore')) $('#restore').onclick = () => normal();
-    if ($('#seek')) $('#seek').onclick = () => normal(seconds, true);
+    if ($('#restore')) $('#restore').onclick = () => normal(resumeAt);
+    if ($('#seek')) {
+      $('#seek').onclick = () => normal(seconds, true);
+      if ($('#steps')) offerLoop($('#seek'), () => normal(seconds));
+    }
     if (!$('#player')) return;
     const player = $('#player');
     const start = () => {
       player.play().catch(() => { if (player.isConnected) toast('Use the player controls to start'); });
     };
     $('#start').onclick = start;
-    player.onplay = () => screen.querySelector('.start')?.remove();
+    player.onplay = () => { if (player.isConnected) screen.querySelector('.start')?.remove(); };
     if (seconds) player.currentTime = seconds;
+    if ($('#steps')) playback($('#steps'), player, run.video === video ? run.cues : null);
     if (autoplay) start();
   }
   function normal(seconds = 0, autoplay = false) {
@@ -228,10 +245,21 @@ function bindMedia(row, run) {
   if (!run) return concept();
   normal();
   if ($('#art')) $('#art').onclick = concept;
+  if ($('#journal')) $('#journal').onclick = () => journal(run.pages, show, caption);
+  if ($('#compare')) $('#compare').onclick = () => {
+    remember();
+    label = 'Comparison';
+    offset = 0;
+    comparison(run, screen, caption, () => normal(resumeAt));
+  };
   for (const button of root.querySelectorAll('[data-frame]')) {
     button.onclick = () => {
       const frame = run.frames[button.dataset.frame];
-      show({ ...frame, video: run.video, title: run.label + ' · ' + frame.label, seconds: (frame.tick - 1) / 60 });
+      const open = () => {
+        show({ ...frame, video: run.video, title: run.label + ' · ' + frame.label, seconds: (frame.tick - 1) / 60 });
+        if (frame.live) liveCompare(run, frame, screen, caption, open);
+      };
+      open();
     };
   }
   for (const button of root.querySelectorAll('[data-style]')) {
@@ -250,7 +278,8 @@ function bindMedia(row, run) {
     const player = $('#player');
     player?.pause();
     const area = root.querySelector('textarea');
-    const time = player || offset ? ' ' + clock(player?.currentTime ?? offset) : '';
+    const stamp = t => edition && row.updated ? frameLabel(t) : clock(t);
+    const time = player || offset ? ' ' + stamp(player?.currentTime ?? offset) : '';
     area.setRangeText(`[${label}${time}] `, area.selectionStart, area.selectionEnd, 'end');
     area.dispatchEvent(new Event('input'));
     area.focus();
@@ -274,6 +303,10 @@ function detail(row, index) {
         ${noteEditor(row.id, 'Next step', !!run)}
         <details><summary>${run ? 'Reusable mechanics' : 'Possible prototype'}</summary><p>${html(row.reuse)}</p></details>
         ${controls(row, run)}
+        ${row.updated && run.stats ? '<div class="refs"><a href="#data/' + row.id + '/' + index + '">' +
+          run.stats.mean_fps.toFixed(2) + ' fps avg · Inspect frame times →</a></div>' : ''}
+        ${run?.limits?.length ? '<details open><summary>Test notes</summary>' +
+          run.limits.map(s => '<p>' + html(s) + '</p>').join('') + '</details>' : ''}
         <div class="refs">${external(row.guide, 'Design notes')} &nbsp; ${external(row.source, 'Original review')}</div>
       </aside>
     </div>`;
@@ -284,14 +317,15 @@ function chapter() {
   const time = $('#film').currentTime;
   const shot = parts.findLast(part => part.offset <= time) || parts[0];
   const row = modes.get(shot.id);
-  $('#inspect').href = '#' + row.id;
-  $('#inspect').textContent = `Review ${row.badge} · ${row.name} →`;
+  $('#inspect').href = '#' + row.id + (shot.tab ? '/' + shot.tab : '');
+  const sub = shot.tab ? ' · ' + row.runs[shot.tab].label : '';
+  $('#inspect').textContent = `Review ${row.badge} · ${row.name}${sub} →`;
 }
 
 function route() {
   const [id, variant] = location.hash.slice(1).split('/');
   const row = modes.get(id);
-  const section = ['data', 'notes'].includes(id) ? id : 'all';
+  const section = ['data', 'notes'].includes(id) || (edition && id === 'prints') ? id : 'all';
   $('#cinema').close();
   $('#player')?.pause();
   for (const link of document.querySelectorAll('nav a')) {
@@ -300,6 +334,7 @@ function route() {
   }
   if (row) detail(row, row.runs[variant]?.video ? Number(variant) : 0);
   else if (section === 'notes') notebook();
+  else if (section === 'prints') printRoom(entries, root);
   else if (section === 'data') dataView();
   else overview();
   document.title = (row?.name || $('h1').textContent) + ' · RTAI';
@@ -324,5 +359,6 @@ window.addEventListener('storage', event => {
   if (!root.querySelector('textarea:focus,select:focus') && !$('#player') && !$('#cinema').open) route();
   else updateCount();
 });
+if (edition) installRound(edition, entries);
 restore(true);
 route();
