@@ -31,16 +31,16 @@ export function plan(phase, rows) {
   return parts;
 }
 
-export function probe(file) {
+export function probe(file, dimensions) {
   const text = execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', file],
     { encoding: 'utf8', windowsHide: true });
-  return checkStreams(JSON.parse(text).streams, file);
+  return checkStreams(JSON.parse(text).streams, file, dimensions);
 }
 
-export function checkStreams(streams, file) {
+export function checkStreams(streams, file, [width, height] = [1280, 800]) {
   const video = streams.find(s => s.codec_type === 'video');
   const audio = streams.find(s => s.codec_type === 'audio');
-  if (video?.r_frame_rate !== '60/1' || video.width !== 1280 || video.height !== 800 ||
+  if (video?.r_frame_rate !== '60/1' || video.width !== width || video.height !== height ||
       audio?.sample_rate !== '48000' || audio.channels !== 2) throw Error('Check stream format in ' + file);
   const frames = Number(video.nb_frames);
   const duration = Number(video.duration);
@@ -75,7 +75,7 @@ export function filters(parts) {
   return chains.join(';');
 }
 
-export function render(parts, output, folder = home) {
+export function render(parts, output, folder = home, dimensions) {
   const args = ['-v', 'error', '-y'];
   for (const { film, at, length } of parts) {
     args.push('-threads', '1', '-ss', (Math.round(at * 60) / 60).toFixed(7),
@@ -91,7 +91,7 @@ export function render(parts, output, folder = home) {
     run(['-c:v', 'libx264', '-threads', '8', '-preset', 'fast', '-crf', '15']);
   }
   const expected = parts.reduce((sum, p) => sum + Math.round(p.length * 60), 0);
-  if (Number(probe(temp).nb_frames) !== expected) throw Error('Unexpected duration in ' + temp);
+  if (Number(probe(temp, dimensions).nb_frames) !== expected) throw Error('Unexpected duration in ' + temp);
   renameSync(temp, output);
   console.log(output, expected + ' frames');
 }

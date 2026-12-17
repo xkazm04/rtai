@@ -20,5 +20,11 @@ test('film project: junction per dir, copied files, 1920x1080 override', () => {
   assert.match(cfg, /viewport_width=1920/);
   assert.match(cfg, /viewport_height=1080/);
   assert.doesNotMatch(cfg, /never copied/);
+  const alternate = prepareFilmProject(root, 'field-film-10', 0.81);
+  assert.match(readFileSync(join(alternate, 'override.cfg'), 'utf8'), /video_quality=0\.81/);
+  assert.match(readFileSync(join(film, 'override.cfg'), 'utf8'), /video_quality=0\.32/);
+  assert.throws(() => prepareFilmProject(root, '../project'), /Invalid capture/);
+  assert.throws(() => prepareFilmProject(root, 'film', NaN), /Invalid capture/);
+  assert.equal(readFileSync(join(root, 'project', 'override.cfg'), 'utf8'), 'never copied');
   rmSync(root, { recursive: true, force: true });
 });

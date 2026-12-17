@@ -3,6 +3,7 @@
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { prepareFilmProject } from '../art/prologue_yard_film.mjs';
 import { runGodot } from '../lib/godot.mjs';
 import { ROOT, readJson } from '../lib/repo.mjs';
 import { encode } from './boss3d_movie.mjs';
@@ -18,7 +19,7 @@ export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","Wi
   ["07","switchyard","Switchyard","Precision platformer","switchyard","Escape the sabotaged factory with a detonator and six possible witnesses."],
   ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
   ["10","mail","Blackout Overpass","Air combat","air_mail","Fight the interceptors and shoot down their ace over the expressway."]];
-const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | study id | review id | film id | page [hour]]';
+const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | study id | review id | film id | clean-review id | clean-film id | page [hour]]';
 const root = join(ROOT, 'build/field');
 
 export function live(log) {
@@ -32,6 +33,12 @@ export function valid(log) {
     Number.isInteger(log.ticks) && log.ticks >= 3600 && log.ticks <= 10800;
 }
 
+export function cleanCapture(mode, id) {
+  const clean = mode === 'clean-review' || mode === 'clean-film';
+  if (clean && !['01', '04', '10'].includes(id)) throw Error('No HUD-free camera for ' + id);
+  return clean;
+}
+
 async function main([mode = 'play', id = '', ...extra]) {
   if (extra.length) throw Error(usage);
   if (mode === 'study') {
@@ -42,17 +49,24 @@ async function main([mode = 'play', id = '', ...extra]) {
     const { publish } = await import('./field_page.mjs');
     return console.log(publish(root, id));
   }
+  const clean = cleanCapture(mode, id);
+  if (clean) mode = mode.slice(6);
   const highRate = mode === 'bench-120';
   const fromBoard = highRate || mode === 'bench-board';
   const walking = ['walk', 'tour'].includes(mode) && !id;
   const manual = mode === 'play' || walking;
   if (!manual && !fromBoard && !['check', 'review', 'bench', 'film'].includes(mode)) throw Error(usage);
   if ((!manual || id) && !jobs.some(row => row[0] === id)) throw Error(usage);
-  const dir = join(root, highRate ? 'fast' : fromBoard ? 'warm' : '', id);
+  const dir = join(root, clean ? 'clean' : highRate ? 'fast' : fromBoard ? 'warm' : '', id);
   mkdirSync(dir, { recursive: true });
   const master = join(dir, 'play.avi');
   const bench = fromBoard || mode === 'bench';
   const args = [(manual && !walking) || bench ? '--max-fps' : '--fixed-fps', highRate ? '120' : '60'];
+  if (clean) {
+    // Movie Maker reads the startup viewport before applying --resolution.
+    const path = prepareFilmProject(ROOT, 'field-film-' + id, 0.81);
+    args.push('--path', path, '--resolution', '1920x1080', '--windowed');
+  }
   if (bench) args.push('--windowed', '--disable-vsync');
   if (mode === 'check') args.push('--resolution', '1280x800');
   if (mode === 'film') args.push('--write-movie', master);
@@ -60,7 +74,7 @@ async function main([mode = 'play', id = '', ...extra]) {
   const start = Date.now();
   const result = await runGodot(args, {
     headless: mode === 'check', place: walking || !manual, name: 'field-' + (id || 'board'),
-    env: { ...process.env, RTAI_FIELD_ID: id, RTAI_FIELD_MODE: mode },
+    env: { ...process.env, RTAI_FIELD_ID: id, RTAI_FIELD_MODE: mode, RTAI_FIELD_CLEAN: clean ? '1' : '' },
     stopOn: /^(?:SCRIPT |SHADER )?ERROR:/, stopGraceMs: 200,
     timeoutMs: walking ? 170000 : manual ? 86400000 : 900000, onLine: line => console.log(line),
   });
@@ -71,6 +85,9 @@ async function main([mode = 'play', id = '', ...extra]) {
       throw Error('No current run record\n' + result.out.slice(-1300));
     }
     const log = readJson(path);
+    if (clean && (!log.clean || log.pixels !== '(1920, 1080)' || log.px !== '(1920.0, 1080.0)')) {
+      throw Error('Expected native 1080p');
+    }
     console.log(id, mode, log.outcome, (log.ticks / 60).toFixed(2) + 's', log.mission ?? '');
     if (failed || !valid(log)) throw Error('Expected at least 60 seconds of play and a win');
     if (bench) {
@@ -84,6 +101,13 @@ async function main([mode = 'play', id = '', ...extra]) {
     if (mode === 'film') {
       if (statSync(master).mtimeMs < start - 1000) throw Error('Missing capture');
       encode(master, true);
+      if (clean) {
+        const { probe } = await import('./studio_reel.mjs');
+        const file = join(dir, 'play.mp4');
+        if (statSync(file).mtimeMs < start - 1000 || Number(probe(file, [1920, 1080]).nb_frames) !== log.ticks + 91) {
+          throw Error('Check the clean capture');
+        }
+      }
     }
   }
   if (failed) throw Error(result.out.slice(-1300));

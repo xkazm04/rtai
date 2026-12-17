@@ -17,6 +17,7 @@ var _frames: Array[int] = []
 var _ticks: Array[int] = []
 var _closed: bool = false
 var _tail: int = 0
+var _clean: bool = false
 
 
 ## Measure the first 270 board frames in the same process and put
@@ -39,6 +40,14 @@ func begin(session: FieldSession, mode: String) -> void:
 	_run = session
 	var id: String = session.id
 	_mode = mode
+	_clean = mode in ["review", "film"] and OS.get_environment("RTAI_FIELD_CLEAN") == "1"
+	if _clean:
+		if not session.game.has_method(&"hide_capture_hud"):
+			Log.warn("field", "Cannot hide HUD for %s" % id)
+			get_tree().quit(2)
+			return
+		session.game.call(&"hide_capture_hud")
+		_dir = "res://../field/clean/" + id + "/"
 	if _dir.is_empty():
 		_dir = FOLDER + id + "/"
 	_ticks = EARLY.duplicate()
@@ -106,6 +115,9 @@ func _finish() -> void:
 		"intervals": _intervals,
 		"frames": _frames,
 	}
+	if _clean:
+		summary["clean"] = true
+		summary["pixels"] = str(get_window().size)
 	if not _run.outcome.is_empty():
 		summary["mission"] = _run.receipt()["mission"]
 	var file: FileAccess = FileAccess.open(_dir + _mode + ".json", FileAccess.WRITE)
@@ -114,10 +126,11 @@ func _finish() -> void:
 		get_tree().quit(2)
 		return
 	if _mode == "film":
-		# Let the movie mixer release streaming tracks while the result card is visible.
+		# Let the movie mixer release streaming tracks before the process exits.
 		_run.release_movie_audio()
 		_tail = 90
-		result.emit(_outcome)
+		if not _clean:
+			result.emit(_outcome)
 	else:
 		_leave()
 

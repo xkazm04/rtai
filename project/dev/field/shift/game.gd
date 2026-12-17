@@ -51,6 +51,10 @@ func _ready() -> void:
 	_sync()
 
 
+func hide_capture_hud() -> void:
+	_hud.hide()
+
+
 func _exit_tree() -> void:
 	_sampling.release()
 

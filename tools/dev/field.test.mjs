@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { jobs, live, valid } from './field.mjs';
+import { cleanCapture, jobs, live, valid } from './field.mjs';
 import { clipPlan } from './field_reel.mjs';
 import { cuts } from './field_cues.mjs';
 import { compare } from './field_tells.mjs';
@@ -181,4 +181,14 @@ test('field: latest mapped inputs must match the whole run before replacing tips
   studioExamples(dir, [job]);
   assert.equal(job.tips[0].url, '../studio/' + file);
   assert.equal(job.tips[0].text, 'Look');
+});
+
+test('field: restrict clean recordings to games with an explicit HUD hook', () => {
+  for (const id of ['01', '10', '04']) {
+    assert.ok(cleanCapture('clean-film', id));
+    assert.ok(cleanCapture('clean-review', id));
+    for (const mode of ['bench', 'film', 'review', 'play']) assert.ok(!cleanCapture(mode, id));
+  }
+  assert.throws(() => cleanCapture('clean-film', '07'), /No HUD/);
+  assert.throws(() => cleanCapture('clean-review', '../01'), /No HUD/);
 });
