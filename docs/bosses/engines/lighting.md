@@ -98,3 +98,47 @@ changes. Resize the layers together to retain the same transform as the HUD.
 Check the edge where a colour changes without adding a segment, and advance
 the needle by less than a single displayed unit. Both are covered by
 `project/tests/unit/test_exit_dial.gd`.
+
+## December 17, 2026 visual pass
+
+The playable art is at `3abd1ac21`. Gallery support for the extra 4K
+links is at `5f9f938b6`. The shots use Godot 4.7.2, Forward+ over D3D12 on a
+Windows machine with an NVIDIA RTX Spark N1X. These are development builds
+using the automated pilot. Neither capture resolution is a performance claim.
+
+The first run started the mission directly. For the second, run
+`node tools/dev/field.mjs bench-board 10` with each id. The host shows the
+mission board for 270 frames before entering the game. Both runs use the
+same resolution (1280 × 800) and a 60 fps cap with recording off. The table
+excludes time on the board. Timing varies between runs.
+
+| Game | Entry | Mean fps | 99th percentile | Frames over 25 ms | Slowest frame |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Shift Change | Direct | 59.99 | 21.82 ms | 4 / 5314 | 63.82 ms |
+| Shift Change | Via board | 60.02 | 21.94 ms | 3 / 5318 | 36.78 ms |
+| Blackout Overpass | Direct | 60.01 | 21.74 ms | 7 / 3941 | 57.29 ms |
+| Blackout Overpass | Via board | 60.03 | 21.76 ms | 4 / 3943 | 41.39 ms |
+| Last Exit | Direct | 60.01 | 21.20 ms | 5 / 4250 | 46.92 ms |
+| Last Exit | Via board | 60.01 | 21.01 ms | 4 / 4253 | 69.49 ms |
+
+On the direct starts the longest intervals fell near simulation ticks 133 to
+137. Inspect the first three seconds separately when comparing builds.
+After a board start the largest in-game interval fell within the first
+quarter second for all three missions. Each 269-interval board sample also
+contained one frame over 25 ms. Menu peaks were 35.76 ms for Shift Change,
+65.19 ms for Blackout Overpass and 61.61 ms for Last Exit. Launching from
+the board alone does not eliminate the startup hitch.
+
+Two practical lessons from the race came from timing individual drawing
+and update routines. Rebuilding the spectator rows and redrawing every
+gauge every frame both consumed CPU time. In spot checks on the route,
+caching spectator positions brought the crowd update from 8.22 ms to 0.99 ms
+at the 99th percentile. Retaining the dial artwork then produced identical
+pixels on 50 before and after frames of the same art pass.
+
+Use the full movies to check effects that accumulate as frames are drawn.
+For example, one road stain visible at tick 780 in the Last Exit film is
+missing in the accelerated still for that tick. A rolling vehicle can briefly
+overlap a barrier or another car. The wet road uses approximate reflections.
+The timings and route checks do not measure controller comfort or the
+readability of alternate routes for a first-time player.
