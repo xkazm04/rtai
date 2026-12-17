@@ -18,6 +18,22 @@ They have no authority over campaign progress, saves, money or quest rewards.
 | Can I break the firing line and still hold the target? | [10 · Blackout Overpass](mail.md) | Flight, independent aim, attack timing and a squadron leader |
 | Which part of the body tells me to act? | [Boss workshop](boss.md) | Servo and Kiln share a separate combat host and swappable styles |
 
+## Review all modes offline
+
+Open `build/review/index.html` in the original checkout. The December 16–17
+review includes the nine missions, Servo and Kiln, plus Dockstrike as a
+concept. Select a frame to jump to that moment. Notes live in the current
+browser. Export them from **Notes** before moving the page or changing browsers.
+
+Run `node tools/dev/roundup.mjs --render` with FFmpeg and ffprobe to build the
+one-minute reel and report. Run without flags to refresh just the page and
+launchers, or use `--check` to verify the local output against the source
+passes. The report links directly to the existing media and receipts under
+`build/{genres,studio,boss3d,after,pick,light}`. Keep these directories together.
+A fresh checkout has the generator and design notes only.
+
+## Selected missions
+
 The [four selected concepts](selected_missions.md) link the original directions M09, F10, A02 and L05 to the playable missions, evidence and capture workflow.
 
 [Lighting for a moving camera](lighting.md) covers the second pass on Shift Change, Blackout Overpass and Last Exit, including the playable comparisons and HUD-free 1080p recordings.

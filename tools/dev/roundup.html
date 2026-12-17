@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>RTAI · Minigame review</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <a class="brand" href="#all" aria-label="RTAI home"><svg width="37" height="22" viewBox="0 0 42 24" fill="currentColor" aria-hidden="true"><path d="M10 0h8L8 24H0zm12 0h8L20 24h-8zm12 0h8L32 24h-8z"/></svg>RTAI</a>
+  <nav aria-label="Report">
+    <a href="#all">Games</a>
+    <a href="#data">Run data</a>
+    <a href="#notes">Notes <span id="count"></span></a>
+  </nav>
+  <span class="date tag">16–17 DEC 2026</span>
+</div></header>
+<main id="root" class="wrap"></main>
+<dialog id="cinema" aria-label="Minigame reel">
+  <div class="split dialogBar"><strong>RTAI / 60-second reel</strong><button id="close" aria-label="Close reel">Close ×</button></div>
+  <video id="film" playsinline controls src="reel.mp4" preload="none"></video>
+  <div class="split dialogBar"><a id="inspect" href="#all"></a><a href="reel.mp4" target="_blank" rel="noopener">Open MP4 ↗</a></div>
+</dialog>
+<dialog id="manual"><h2>Copy this text</h2><textarea readonly aria-label="Text to copy"></textarea><form method="dialog"><button>Close</button></form></dialog>
+<div id="toast" role="status"></div>
+<script id="data" type="application/json">/* DATA */</script>
+<script>
+/* UI */
+</script>
+</body>
+</html>
