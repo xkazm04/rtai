@@ -1,7 +1,7 @@
 extends RefCounted
-## Show the active bindings on a device change. A driver who missed too much freight
-## can still win by catching the courier. Announce the switch once, then remind
-## them on the home stretch.
+## Announce the switch to a race-only finish on missing too many crowns.
+var horn_key: String
+var _display: String
 var _meter_cue: int = 0
 var _changed: int = 0
 var _pursuit: int = -1
@@ -32,6 +32,8 @@ func message(chase: ExitChase04) -> String:
 		label = _gas
 	elif chase.tick < 440:
 		label = tr(&"EXIT04__TASK").format({"n": ExitChase04.PACKETS})
+	elif chase.tick < 652:
+		label = _display
 	elif chase.s > ExitRoad04.FORK - 185. and chase.s < ExitRoad04.FORK:
 		label = tr(&"EXIT04__FORK")
 	elif _meter_cue > 0:
@@ -50,6 +52,8 @@ func message(chase: ExitChase04) -> String:
 func bind_actions() -> void:
 	_pad = InputDevice.shared().pad
 	var key: StringName = &"EXIT04__STICK" if _pad else &"EXIT04__KEYS"
+	horn_key = ActionLabels.name_of(&"car", _pad)
+	_display = ActionLabels.with_keys(tr(&"EXIT04__HORN"), _pad)
 	_hint = ActionLabels.with_keys(tr(key), _pad)
 	_release = ActionLabels.with_keys(tr(&"EXIT04__CHARGE"), _pad)
 	var throttle: String = ActionLabels.name_of(&"fire" if _pad else &"move_up", _pad)

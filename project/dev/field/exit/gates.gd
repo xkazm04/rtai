@@ -1,5 +1,5 @@
 extends RefCounted
-## Repeat the same truck and parcel symbols above the fork and on the HUD.
+## A chequered finish. Fork markers match the launch ramp and the crown.
 const MILK := Color("fbebcd")
 const INK := Color("202244")
 const BLUE := Color("194782")
@@ -55,14 +55,19 @@ func _board(a: ExitCast04) -> void:
 					hinge
 				)
 		a.box(Vector3(4.062 * side, 6.511, .484), Vector3(7.265, .221, .162), k)
-	a.box(Vector3(2.435, 7.665, .452), Vector3(1.286, 1.326, .286), GOLD, .09)
-	a.box(Vector3(2.435, 7.71, .643), Vector3(.301, 1.242, .119), MILK)
-	a.box(Vector3(-2.141, 7.872, .48), Vector3(1.532, .858, .174), MILK)
-	a.box(Vector3(-3.321, 7.686, .49), Vector3(.693, .702, .174), JADE)
-	a.box(Vector3(-2.51, 7.242, .488), Vector3(2.331, .364, .152), MILK)
-	for x: float in [-3.23, -1.873]:
-		a.drum(Vector3(x, 7.146, .623), .218, .09, INK, ExitCast04.FACE)
-		a.drum(Vector3(x, 7.146, .673), .122, .067, MILK, ExitCast04.FACE)
+	var crown := Vector3(2.63, 7.053, .528)
+	a.box(crown, Vector3(2.23, .318, .214), GOLD, .043)
+	for i: int in range(-1, 2):
+		var prong := Basis(Vector3.BACK, -i * .318)
+		var spike: Vector3 = crown + Vector3.RIGHT * i * .811 + prong.y * .486
+		a.box(spike, Vector3(.433, 1.13, .223), GOLD, .064, prong)
+		a.drum(spike + prong.y * .542, .193, .227, MILK, ExitCast04.FACE)
+	var ramp := Vector3(-2.611, 7.292, .529)
+	a.box(ramp, Vector3(2.268, .31, .213), JADE, .05, Basis(Vector3.BACK, -.314))
+	a.box(ramp + Vector3.LEFT, Vector3(.22, .715, .188), JADE)
+	for j: int in 5:
+		var dot := Vector3(-3.887 + j * .361, 8.26 - j * j * .027, .561)
+		a.drum(dot, .105, .229, MILK, ExitCast04.FACE)
 
 
 func fork() -> Mesh:

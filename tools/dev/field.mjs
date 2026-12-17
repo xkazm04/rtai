@@ -8,15 +8,16 @@ import { ROOT, readJson } from '../lib/repo.mjs';
 import { encode } from './boss3d_movie.mjs';
 import { pacing } from './boss3d.mjs';
 
-export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","Interview the night crew and decide how to get through the gate."],
+export const directions = { '01': 'M09', '07': 'F10', '10': 'A02', '04': 'L05' };
+export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","Win a mob contract and decide who takes the fall for Theo’s sale."],
   ["02","relay","Relay Run","First-person chase","relay_run","Recover the stolen relay on a speeding cargo train."],
   ["03","cloud","Cloudbreak","Command JRPG","cloudbreak","Defend the mail carrier from a solar manta."],
-  ["04","exit","Last Exit","Arcade driving","last_exit","Stay on the truck or collect the scattered manifest."],
+  ["04","exit","Last Exit","Arcade driving","last_exit","Beat both rivals or buy the result with 24 crowns."],
   ["05","minutes","Missing Minutes","Point-and-click mystery","missing_minutes","Find out how a suitcase left before it arrived."],
   ["06","silent","Silent Manifest","Tactical stealth","silent_manifest","Cross the sorting yard without alerting its patrols."],
-  ["07","switchyard","Switchyard","Precision platformer","switchyard","Take the high route across the moving cranes."],
+  ["07","switchyard","Switchyard","Precision platformer","switchyard","Escape the sabotaged factory with a detonator and six possible witnesses."],
   ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
-  ["10","mail","Air Mail","Arcade flight","air_mail","Carry the missing shipment across the harbour."]];
+  ["10","mail","Blackout Overpass","Air combat","air_mail","Fight the interceptors and shoot down their ace over the expressway."]];
 const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | study id | review id | film id | page [hour]]';
 const root = join(ROOT, 'build/field');
 

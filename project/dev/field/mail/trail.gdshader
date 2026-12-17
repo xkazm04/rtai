@@ -1,7 +1,13 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, blend_add, depth_draw_never, shadows_disabled;
 void fragment() {
-	float edge=abs(UV.x*2.-1.);
-	ALBEDO=COLOR.rgb*1.61;
-	ALPHA=COLOR.a*(1.-smoothstep(.16,1.,edge));
+	vec2 uv=UV*2.-vec2(1.,3.);
+	float edge=abs(uv.x);
+	float core=1.-smoothstep(.082,1.,edge);
+	if(UV.y>.5){
+		float d=length(uv);
+		core=exp(-d*d*7.61)*.843 + exp(-d*12.01)*.751;
+	}
+	ALBEDO=COLOR.rgb*1.363;
+	ALPHA=COLOR.a*core;
 }

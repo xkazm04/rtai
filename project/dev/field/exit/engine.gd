@@ -2,6 +2,7 @@ extends Node
 ## Use the same buses, samples and player mix as the 2D vehicles.
 const GEARS: Array[float] = [9.5, 19., 29., 37., 43., 49.]
 var _service: AudioService
+var _radio: CarRadio
 var _rev: float = 1.
 var _grip: bool = true
 var _shift: int = 0
@@ -14,8 +15,12 @@ func _ready() -> void:
 		return
 	_service = AudioService.new(AudioTables.shipped(), BossMusic.SEED)
 	add_child(_service)
+	_radio = CarRadio.new()
+	add_child(_radio)
+	_radio.station = 2
+	_radio.power(true)
 	_service.loops.set_on(&"engine_loop", true)
-	_service.loops.set_on(&"city_ambience", true, -11.)
+	_service.loops.set_on(&"crowd_roar", true, -8.)
 
 
 func sync(race: ExitChase04) -> void:
@@ -40,7 +45,14 @@ func sync(race: ExitChase04) -> void:
 		_sound(&"impact_wreck_short", race.tick, race.contact_side * 4.2)
 	elif race.landing == 15:
 		_sound(&"impact_wreck_thud", race.tick, 0.)
-	if race.tick == 58:
+	if race.crowd.alarm == 52:
+		_sound(&"crowd_panic", race.tick, 0.)
+	if race.crowd.burst == 44:
+		_sound(&"hit_flesh", race.tick, race.crowd.side * 1.2)
+		_sound(&"impact_wreck_thud", race.tick, race.crowd.side * 2.)
+	if race.crowd.horn == race.crowd.RELOAD:
+		_sound(&"horn", race.tick, 0.)
+	elif race.tick == 58:
 		_sound(&"horn", race.tick, 7.)
 
 

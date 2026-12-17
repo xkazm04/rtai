@@ -1,7 +1,6 @@
 class_name YardRunway
 extends RefCounted
-## A short introductory dock, the lift works, a lower train route, then a
-## higher set of closely spaced hooks on the approach to the airfield.
+## The blast floor, lift works and freight line end at the emergency exit.
 
 var piers: Array[YardPier] = []
 var stop: float
@@ -11,8 +10,8 @@ var _x: float
 func _init() -> void:
 	var l := YardPier.Link
 	var d := YardPier.Drive
-	_add(285., 459., l.SWING, 241.)
-	_add(472., 551., l.SPRING, 132., d.DRUM)
+	_add(355., 515., l.SWING, 275.)
+	_add(770., 515., l.SPRING, 132.)
 	_add(478., 384., l.HOP, 174.)
 	_add(441., 440., l.HOP, 183.)
 	_add(404., 491., l.FORK, 487.)

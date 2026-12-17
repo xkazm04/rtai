@@ -169,6 +169,11 @@ func test_showcase_wins_with_both_routes_and_skill_inputs() -> void:
 	assert_gt(f.spent, 0)
 	assert_gt(f.coins.sealed.size(), 0)
 	assert_lt(f.coins.sealed.size(), f.coins.trains)
+	assert_eq(f.rescue.count(), f.coins.trains + 1)
+	assert_eq(f.rescue.remote + f.coins.sealed.size(), f.coins.trains)
+	assert_true(f.rescue.isolated(33, f.tick))
+	assert_gt(f.rescue.remote, 0)
+	assert_gt(f.rescue.key, f.rescue.first)
 
 
 func test_stick_emerges_smoothly_and_reaches_speed_before_full_deflection() -> void:

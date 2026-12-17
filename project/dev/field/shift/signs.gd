@@ -16,7 +16,8 @@ func place(h: ShiftHUD01) -> void:
 		var point: Vector2 = h.local(h.lens.unproject_position(pos))
 		if h.lens.is_position_behind(pos):
 			point = Vector2(640 + signf(pos.x - c.quay.at.x) * 488, 780.)
-		var mark: Vector2 = point.clamp(Vector2(179, 107), Vector2(1189, 664))
+		var high: float = 127. if c.quay.open else 107.
+		var mark: Vector2 = point.clamp(Vector2(179, high), Vector2(1189, 664))
 		for j: int in i:
 			if not c.quay.enabled(j):
 				continue
@@ -96,6 +97,8 @@ func _top(h: ShiftHUD01) -> void:
 	h.plate(r.grow(2.), h.PALE)
 	h.fade(r, Color("292942"), h.NIGHT, 11.)
 	h.label(h.scriptbook.goal(h.state), r.grow(-9.), 20, h.PALE, true)
+	if h.state.quay.open:
+		return
 	var count: String = tr(&"SHIFT__PROOFS").format({"n": h.state.count})
 	if h.state.count == 3:
 		count = tr(&"SHIFT__COMPLETE")
@@ -116,7 +119,9 @@ func _bottom(h: ShiftHUD01) -> void:
 	h.plate(rect, h.NIGHT)
 	var tip: String = tr(&"SHIFT__CLICK") if not pad else h.scriptbook.goal(h.state)
 	var closest: int = h.state.quay.nearest()
-	if closest >= 0:
+	if h.state.quay.open:
+		tip = h.scriptbook.goal(h.state)
+	elif closest >= 0:
 		tip = tr(&"SHIFT__INSPECT").format({"site": tr(h.scriptbook.SITES[closest])})
 		tip = ActionLabels.with_keys(tip, pad)
 	h.label(_help, Rect2(243, 725, 401, 50), 17)

@@ -32,7 +32,7 @@ func sync(race: ExitChase04, car: Node3D) -> void:
 	if race.impact > 5 or race.landing > 4:
 		abrasion = maxf(abrasion, .76)
 	_strength[index] = smoothstep(.16, .6, abrasion) if contact else 0.
-	_origins[index] = car.to_global(Vector3(0, .039, 1.034))
+	_origins[index] = car.to_global(Vector3(0, .039, 1.638))
 	_axes[index] = car.basis.x
 	_strip.clear_surfaces()
 	if race.tick < 1:
@@ -42,8 +42,8 @@ func sync(race: ExitChase04, car: Node3D) -> void:
 			return
 	var count: int = mini(race.tick + 1, HISTORY)
 	for side: int in [-1, 1]:
-		_trail(index, count, 1.285 * side, .205)
-		_trail(index, count, 1.533 * side, .027)
+		_trail(index, count, 1.468 * side, .205)
+		_trail(index, count, 1.74 * side, .027)
 
 
 func _trail(index: int, count: int, shift: float, half: float) -> void:

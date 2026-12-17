@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://dev/field/mail/game.gd" id="1_mail"]
 
-[node name="AirMail" type="Node3D"]
+[node name="BlackoutOverpass" type="Node3D"]
 script = ExtResource("1_mail")

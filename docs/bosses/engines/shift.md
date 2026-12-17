@@ -1,45 +1,58 @@
-# Party RPG · Shift Change
+# Shift Change · The Sump
 
-## The decision to prototype
+Don Brine offers Rivet a place in his book if someone takes the blame for
+selling Theo, his enslaved barman. Day shift took over at eight. Find two
+traces, put up a friend as collateral, or get the other families on the line.
 
-A witness can do more than unlock a cheaper way out. What changes if the
-witness knows exactly what a public statement will cost? Keep the paperwork,
-crew conversations and verdicts replaceable until a quest has an owner.
+Run `node tools/dev/field.mjs play 01` for the development mission. On foot,
+steer with the movement controls or click a name to route there. Steering
+cancels the route. Select a leader with the party portraits, Tab or the
+controller shoulder buttons. Walk up and interact, then select and confirm
+a reply or click it. Back leaves a job. A commitment closes that branch.
 
-[Lis Moberly and Kate Dollarhyde on companion relationships, slides 31–36](https://media.gdcvault.com/gdc2025/Slides/Moberly%26Dollarhyde_Lis%26Kate_DesigningRelationshipsHow.pdf)
-distinguish an ally having a stake in a decision from their immediate reaction
-and its consequences. [Obsidian’s account of designing choices](https://news.xbox.com/en-us/2025/01/24/avowed-choose-your-own-adventure-incredible-freedom/)
-also describes signalling consequences before committing a decision.
-In this scene, the person who volunteered to sign is the one who warns Rivet
-about the foreman's collar. A pilot that always selects the first reply misses it.
+## Choices the crew remembers
 
-## Reuse the loop
+| Decision | Consequence |
+| --- | --- |
+| Give the clinic to Patch | She can sign in the smoke den and erase one slip per later attempt. |
+| Put Tow on the scales | His signature widens every later target. Only one crew member can sign. |
+| Run a rig solo | Narrower window and no new trust. An error-free result copies Brine’s master key. |
+| Report two traces and name day shift | Brine hires Rivet, the crew keeps his case and the street lift opens. |
+| Spend a signature | The signer stays at the throne, loses trust and cannot lead. Two leave through the slave tunnel. |
+| Blame night shift twice | The second accusation costs the crew the job. |
+| Bring all three traces and a willing witness | Play the tape, then broadcast, spare Brine or go back to testimony. |
 
-- `project/dev/field/shift/quay.gd` converts direct movement, click destinations
-  and companion orders into visits on one navigable surface. One visit has a
-  stable site, party member and action. Rebuild the walkable regions if the set changes.
-- In `case.gd`, a specialist earns trust by doing their own job. `trial.gd` resolves
-  timing, release or tracking input. Let the player take over at a narrower tolerance,
-  retry, or walk away. Releasing a dialogue choice cannot accidentally operate a machine.
-- `project/dev/field/evidence.gd` records each distinct source once. Two out of
-  three logs support testimony. The public route also requires every source,
-  an actual signer and that signer's continued willingness. A signature alone
-  can buy a staff exit at the cost of the companion's trust. Two lies lose the pass.
-- `lines.gd` identifies the speaker for the portrait, text and world animation.
-  `verdict.gd` makes the decision. `trip.gd` stages the fallout from one tick
-  counter. The same choice controls the head, disconnected lead, visor outage,
-  secondary bounce, scattered hardware, oil pool and crew recoil. The camera
-  follows the arc only with motion enabled.
-- Preserve the cause in the adapter's report. A campaign caller may care about
-  the witness, debt or broadcast even when all three routes return a win.
-  These experiments never write a consequence to a save.
+After a broadcast, Ma Fuse wants a driver. Spend the advance with her and
+four servers lose their collars and ankle irons. Jack Gilt offers the gold
+for collecting his debts and keeps the staff in chains. Hear either offer
+and return to the calls before committing. A stolen key gives the crew a
+third option. They can free the servers, take the advance and work for
+themselves. The pilot takes Ma’s deal.
 
-## Try to break it
+## Implementation
 
-Pick one expert, get their signature, then spend it. Next get any two records
-without a witness. Finally collect all three, recruit either witness and play
-the signature at the desk. Choose the deal, go back or broadcast. Check every
-path with a pad and a pointer. Confirm the warned lie still fails. Automated
-coverage lives in `test_studio_evidence.gd`, `test_field_harbour.gd` and
-`test_field_routes.gd`. The timing, humour and willingness of a real person
-to risk a friend still need a blind playtest.
+- `case.gd` runs the mission at 60 ticks per second. `quay.gd` handles
+  steering and arrival, while `deck.gd` maps both gates and obstacles.
+  `controls.gd` and `pilot.gd` produce the same command type.
+- `jobs.gd` requires the button to come up after choosing an operator.
+  `trial.gd` resolves a timed pulse, hold and release, or steered and
+  confirmed signal. The wire room also accepts direct pointer presses.
+  Three slips offer a reset. `meter.gd` paints the instrument and contacts.
+- `verdict.gd` routes testimony, collateral and recruitment. The shared
+  evidence ledger keeps the established IDs `seal`, `weight`, `tram` and
+  `broadcast`. `lines.gd` selects speakers and localized lines.
+- `trip.gd` synchronizes collar detonation, loose wiring, oil and hardware
+  with the camera and crew recoil. `salon.gd` handles the servers’ release.
+  `crew.gd` leaves a bonded signer at the table or straps the case to Rivet.
+- The mission report retains the employer, personnel count, rescue, advance,
+  witness, debt, copied key location and evidence. These choices last through
+  the exit and appear in the receipt. The development mission writes no save.
+
+## Verification
+
+Run `node tools/tests/run_unit.mjs --select=test_field_harbour,test_studio_evidence,test_field_routes,test_shift_sump`.
+Exercise the live pilot separately with `node tools/dev/field.mjs review 01`.
+For a manual check, collect both companions’ signatures in separate runs,
+try selling each one, and compare the two remaining portraits and escort.
+For the independent ending, take a specialist to earn a signature, make a
+clean solo pass on a different rig and send the recording to the families.

@@ -3,7 +3,12 @@ extends RefCounted
 ## the worker who actually acts and the briefing names the specialist.
 const Verdict = preload("res://dev/field/shift/verdict.gd")
 const NAMES: Array[StringName] = [
-	&"SHIFT__RIVET", &"SHIFT__PATCH", &"SHIFT__TOW", &"SHIFT__FOREMAN"
+	&"SHIFT__RIVET",
+	&"SHIFT__PATCH",
+	&"SHIFT__TOW",
+	&"SHIFT__FOREMAN",
+	&"SHIFT__FUSE",
+	&"SHIFT__GILT"
 ]
 const SITES: Array[StringName] = [
 	&"SHIFT__DESK",
@@ -20,25 +25,37 @@ const TIPS: Array[StringName] = [&"SHIFT__HIT", &"SHIFT__LIFT", &"SHIFT__HOLD"]
 
 
 func speaker(c: ShiftCase01) -> int:
+	var who: int = 3
 	match c.page:
 		ShiftCase01.Page.JOB:
-			return ShiftQuay01.SPECIALIST[c.site]
+			who = ShiftQuay01.SPECIALIST[c.site]
 		ShiftCase01.Page.RETRY, ShiftCase01.Page.FINDING:
-			return c.leader
+			who = c.leader
 		ShiftCase01.Page.WITNESS, ShiftCase01.Page.BLOWBACK:
-			return 0
+			who = 0
 		ShiftCase01.Page.REFUSAL:
-			return c.asked
-		ShiftCase01.Page.CROSS, ShiftCase01.Page.ENDORSE:
-			return c.signer
-	return 3
+			who = c.asked
+		ShiftCase01.Page.CALL:
+			match c.caller:
+				ShiftCase01.Hire.FUSE:
+					who = 4
+				ShiftCase01.Hire.GILT:
+					who = 5
+				_:
+					who = c.signer
+		ShiftCase01.Page.CROSS, ShiftCase01.Page.ENDORSE, ShiftCase01.Page.PAID:
+			who = c.signer
+	return who
 
 
 func speech(c: ShiftCase01) -> Array[StringName]:
 	var words: Array[StringName]
 	match c.page:
 		ShiftCase01.Page.CHALLENGE:
-			words = [&"SHIFT__OPENING", &"SHIFT__SEAL", &"SHIFT__FAVOR", &"SHIFT__WALK"]
+			if c.count >= 2:
+				words = [&"SHIFT__RETURNED", &"SHIFT__PROVE", &"SHIFT__FAVOR", &"SHIFT__WALK"]
+			else:
+				words = [&"SHIFT__OPENING", &"SHIFT__SEAL", &"SHIFT__FAVOR", &"SHIFT__WALK"]
 		ShiftCase01.Page.PROVE:
 			words = [&"SHIFT__PASS", &"SHIFT__TRACE", &"SHIFT__BLUFF", &"SHIFT__WALK"]
 		ShiftCase01.Page.FAVOR:
@@ -50,7 +67,8 @@ func speech(c: ShiftCase01) -> Array[StringName]:
 		ShiftCase01.Page.REFUSAL:
 			words = _refusal(c)
 		ShiftCase01.Page.ENDORSE:
-			words = [&"SHIFT__SIGNED", &"SHIFT__NEXT", &"SHIFT__HOME"]
+			var pledge: StringName = &"SHIFT__SIGNED" if c.signer == 1 else &"SHIFT__TOW_SIGNS"
+			words = [pledge, &"SHIFT__NEXT", &"SHIFT__HOME"]
 		ShiftCase01.Page.OWE:
 			var offer: StringName = &"SHIFT__OWE" if c.signer == 1 else &"SHIFT__OWE_TOW"
 			words = [offer, &"SHIFT__ACCEPT", &"SHIFT__BLUFF", &"SHIFT__WALK"]
@@ -58,21 +76,44 @@ func speech(c: ShiftCase01) -> Array[StringName]:
 			words = _testify(c)
 		ShiftCase01.Page.CROSS:
 			words = [&"SHIFT__CROSS", &"SHIFT__LIVE", &"SHIFT__DEAL", &"SHIFT__BACK"]
-		ShiftCase01.Page.BLOWBACK:
-			words = [&"SHIFT__DEAD", &"SHIFT__UNLOCK"]
 		ShiftCase01.Page.WARNING:
 			words = [&"SHIFT__WARN", &"SHIFT__RETRACT", &"SHIFT__INSIST", &"SHIFT__WALK"]
-		ShiftCase01.Page.DENIED:
-			words = [&"SHIFT__FAILED", &"SHIFT__END"]
-		ShiftCase01.Page.CLEARED:
-			words = [&"SHIFT__CLEAR", &"SHIFT__UNLOCK"]
-		ShiftCase01.Page.BONDED:
-			words = [&"SHIFT__BONDED", &"SHIFT__UNLOCK"]
+		ShiftCase01.Page.JOB:
+			words = _brief(c.site)
 		ShiftCase01.Page.FINDING:
 			words = [NOTES[c.site - 1], &"SHIFT__NEXT", &"SHIFT__HOME"]
 		_:
-			words = _brief(c.site)
+			words = _closing(c)
 	return words
+
+
+func _closing(c: ShiftCase01) -> Array[StringName]:
+	match c.page:
+		ShiftCase01.Page.DENIED:
+			return [&"SHIFT__FAILED", &"SHIFT__END"]
+		ShiftCase01.Page.CLEARED:
+			return [&"SHIFT__CLEAR", &"SHIFT__UNLOCK"]
+		ShiftCase01.Page.BONDED:
+			return [&"SHIFT__BONDED", &"SHIFT__UNLOCK"]
+		ShiftCase01.Page.BLOWBACK:
+			return [&"SHIFT__DEAD", &"SHIFT__DIAL_FUSE", &"SHIFT__DIAL_GILT", &"SHIFT__DIAL_CREW"]
+		ShiftCase01.Page.CALL:
+			return _pitch(c)
+	var line: StringName = &"SHIFT__CREW_JOB"
+	if c.employer == ShiftCase01.Hire.GILT:
+		line = &"SHIFT__GILT_JOB"
+	if c.employer == ShiftCase01.Hire.FUSE:
+		line = &"SHIFT__FUSE_JOB"
+	return [line, &"SHIFT__UNLOCK"]
+
+
+func _pitch(c: ShiftCase01) -> Array[StringName]:
+	match c.caller:
+		ShiftCase01.Hire.FUSE:
+			return [&"SHIFT__FUSE_PITCH", &"SHIFT__BUY", &"SHIFT__OTHER"]
+		ShiftCase01.Hire.GILT:
+			return [&"SHIFT__GILT_PITCH", &"SHIFT__SELL", &"SHIFT__OTHER"]
+	return [&"SHIFT__CREW_PITCH", &"SHIFT__STEAL", &"SHIFT__OTHER"]
 
 
 func _refusal(c: ShiftCase01) -> Array[StringName]:
@@ -99,8 +140,12 @@ func _brief(site: int) -> Array[StringName]:
 func goal(c: ShiftCase01) -> String:
 	if c.quay.open:
 		return tr(&"SHIFT__WEST" if c.debt else &"SHIFT__LEAVE")
+	if c.leverage():
+		return tr(&"SHIFT__WIRETAP")
 	if c.count >= 2:
-		return tr(&"SHIFT__RETURN")
+		if not c.trust[1] and not c.trust[2]:
+			return tr(&"SHIFT__TWO_SOLO")
+		return tr(&"SHIFT__RETURN" if c.signer < 0 else &"SHIFT__LAST")
 	if c.signer >= 0:
 		return tr(&"SHIFT__SIGNED_GOAL")
 	return tr(&"SHIFT__GOAL")

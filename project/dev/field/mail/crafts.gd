@@ -1,58 +1,73 @@
 class_name MailFleet
-extends RefCounted
-## High-altitude mail tender and pair of scout couriers.
+extends Node3D
+## Bank into pursuit, roll toward the camera on a firing pass, then drop a
+## struck wing. Slot ownership keeps transforms stable when reinforcements land.
 
-var m := MailMetal.new()
-
-
-func airship() -> ArrayMesh:
-	m.ellipse(Vector3.ZERO, Vector3(26., 7.53, 7.53), m.IVORY, 40)
-	m.ellipse(Vector3(15., 0, 0), Vector3(12.1, 5.87, 5.87), m.HONEY, 24)
-	m.ellipse(Vector3(-24.6, 0., 0.), Vector3(4., 2., 2.), m.TIRES)
-	m.drum(Vector3(26., 0, 0), 1.812, 1.8, m.HONEY, m.AXLE)
-	for s: float in [-1., 1.]:
-		m.drum(Vector3(s * 11.7, 0., 0), 6.82, .423, m.TIN, m.AXLE)
-		m.drum(Vector3(s * 17.98, 0., 0), 5.622, .633, m.HONEY, m.AXLE)
-		var rot := Basis(Vector3.RIGHT, s * .22)
-		m.box(Vector3(-20., s * 4., 0.), Vector3(6., 6.6, .6), m.IVORY, .213, rot)
-		m.box(Vector3(-21., s * 6., 0.), Vector3(4.72, 1.23, .67), m.HONEY, .14, rot)
-		m.box(Vector3(-18., 0., s * 5.2), Vector3(8.86, .66, 6.), m.IVORY, .62)
-		m.box(Vector3(-18., 0., s * 7.8), Vector3(8.86, .66, 2.), m.HONEY, .62)
-		m.letter(
-			Vector3(0., 0., s * 7.56), Vector3.RIGHT * 10.4 * s, Vector3.UP * 6.86, m.HONEY, m.IVORY
-		)
-		for y: float in [-1.76, 1.76]:
-			m.cuboid(Vector3(-14.6, y, s * 5.91), Vector3(3.1, .624, .233), m.SLATE)
-	m.box(Vector3(3., -7.9, 0), Vector3(14.67, 3.98, 4.7), m.TIRES, .787)
-	m.box(Vector3(3., -8.8, 0), Vector3(14.27, 1.893, 5.3), m.TIN, .837)
-	m.cuboid(Vector3(3., -7.841, 0), Vector3(13.71, .692, 5.2), m.AZURE)
-	for i: int in 7:
-		m.box(Vector3(9. - 2. * i, -8., 2.61), Vector3(1.46, .312, .31), m.JADE, .077)
-	return m.finish()
+var _models: Array[MeshInstance3D] = []
+var _paint: Array[ShaderMaterial] = []
+var _wing := MailAirframe.new().build(true)
+var _ace := MailAirframe.new().build(true, true)
 
 
-func scout(paint: Color) -> ArrayMesh:
-	m.ellipse(Vector3(0, 0, -.496), Vector3(.677, .66, 1.92), m.IVORY)
-	m.ellipse(Vector3(0, .29, -.45), Vector3(.527, .782, .881), m.TIRES)
-	m.ellipse(Vector3(0, .421, -.454), Vector3(.46, .693, .735), m.BLUE)
-	m.box(Vector3(0, .066, .542), Vector3(1.212, 1., 1.75), m.TIRES, .254)
-	for s: float in [-1., 1.]:
-		var rot := Basis(Vector3.UP, -s * .147)
-		var p := Vector3(s * 1.67, .008, .252)
-		m.box(p, Vector3(2.94, .286, 1.249), paint, .213, rot)
-		m.box(p + rot.x * .96 * s, Vector3(.323, .313, 1.271), m.IVORY, .027, rot)
-		m.box(Vector3(.693 * s, .123, .456), Vector3(.589, .628, 1.78), m.IVORY, .112)
-		m.drum(Vector3(.683 * s, 0., 1.232), .31, .887, m.SLATE, m.FACE)
-		m.drum(Vector3(.683 * s, 0., 1.697), .23, .118, m.JADE, m.FACE)
-		m.box(
-			Vector3(s * .631, .619, .957),
-			Vector3(.182, 1.173, .664),
-			paint,
-			.058,
-			Basis(Vector3.BACK, -s * .348)
-		)
-		m.letter(p + Vector3.UP * .165, rot.x * .713, rot.z * -.56)
-	m.drum(Vector3(0., 0., 1.395), .523, .53, m.CARBON, m.FACE)
-	m.drum(Vector3(0., 0., 1.646), .416, .165, paint, m.FACE)
-	m.drum(Vector3(0., 0., 1.729), .329, .138, m.JADE, m.FACE)
-	return m.finish()
+func _ready() -> void:
+	for i: int in MailChart.FORMATION.size():
+		var ink := MailMetal.enamel()
+		ink.set_shader_parameter(&"hostile", 1.)
+		_paint.append(ink)
+		_models.append(MailMetal.mount(self, _wing, ink))
+
+
+func frame(f: MailFlight) -> void:
+	for jet: MailInterceptor in f.squad:
+		var obj := _models[jet.slot]
+		obj.position = jet.p
+		obj.visible = jet.p.z < f.p.z + 4. and jet.p.y > -30.
+		if not obj.visible:
+			continue
+		var shape := _ace if jet.ace else _wing
+		if obj.mesh != shape:
+			obj.mesh = shape
+		var ink := _paint[jet.slot]
+		ink.set_shader_parameter(&"pulse", jet.flash * .043)
+		ink.set_shader_parameter(&"clock", f.tick / 60.)
+		if jet.down:
+			# Preserve the attitude at impact, including during a head-on turn.
+			obj.rotate_object_local(Vector3.RIGHT, -.021)
+			obj.rotate_object_local(Vector3.BACK, .065 if jet.slot % 2 == 0 else -.067)
+		else:
+			obj.rotation = _attitude(f, jet)
+		var scale_factor := 1.26 if jet.ace else .926
+		obj.scale = Vector3.ONE * scale_factor
+
+
+func rig(jet: MailInterceptor) -> Transform3D:
+	return _models[jet.slot].global_transform
+
+
+func _attitude(f: MailFlight, jet: MailInterceptor) -> Vector3:
+	var d := jet.velocity
+	var turn := atan2(d.x, f.speed)
+	var heading := _heading(jet, f.tick)
+	var at := f.p
+	if jet.pass_by and f.salvo:
+		at = Vector3(f.danger.x, f.danger.y, f.p.z)
+	var delta := at - jet.p
+	var yaw := lerpf(-turn, PI + atan2(delta.x, delta.z), heading)
+	var bank := .331 * sin(jet.slot + f.tick * .049) - turn + .453 * heading
+	var pitch := clampf(atan2(d.y, f.speed), -.57, .57)
+	var dive := atan2(delta.y, Vector2(delta.x, delta.z).length())
+	pitch = lerpf(pitch, clampf(dive, -.619, .328), heading)
+	var attitude := Vector3(pitch, yaw, bank)
+	if jet.slot == 0 and f.tick < 27:
+		attitude = Vector3(-.761, 3.887, .388).lerp(attitude, smoothstep(3., 26., f.tick))
+	if jet.break_turn > 0 and not jet.pass_by:
+		attitude.z += TAU * smoothstep(0., 58., jet.break_turn)
+	return attitude
+
+
+func _heading(jet: MailInterceptor, tick: int) -> float:
+	if tick < 42 and not jet.slot:
+		return 1. - smoothstep(4., 38., tick)
+	if jet.attacking:
+		return smoothstep(0., 39., jet.TELL - jet.tell)
+	return smoothstep(17., 31., jet.pass_by)

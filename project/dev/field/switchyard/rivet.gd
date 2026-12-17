@@ -33,7 +33,7 @@ func update(runner: YardRunner) -> void:
 	var breath := 1.52 * sin(_time * 4.62)
 	var bob := cos(_phase * 2.) * 3.07 * _motion
 	var bend := sin(f.land * PI / 10.) * 13. * f.motor.load_force
-	_base = Vector2(0., -37. + breath)
+	_base = Vector2(0., -44. + breath)
 	_lean = clampf(f.v.x * _dir * .00039, -.08, .187)
 	if _on:
 		_base.y += bob + bend
@@ -81,7 +81,7 @@ func _draw() -> void:
 	var turn := .052 * sin(_phase) * _motion
 	if f.line.enabled:
 		turn = clampf(_goal.angle() * .18, -.34, .12)
-	_go(origin + Vector2(1., -61.).rotated(_lean), _lean * .52 + turn)
+	_go(origin + Vector2(1., -69.).rotated(_lean), _lean * .52 + turn)
 	helmet(true)
 	_go(origin, 0.)
 	_arm(-1.)
@@ -135,8 +135,8 @@ func _leg(side: float) -> void:
 	_link(start, knee, 12., tint)
 	_link(knee, end, 10., tint)
 	bolt(knee, 5.4)
-	_go(_base + end, d)
-	art(PARTS, BOOT, Vector2(6., 1.), Vector2(30., 26.), tint)
+	_go(_base + end + Vector2.UP * 1.7, d)
+	art(PARTS, BOOT, Vector2(6., 1.), Vector2(38., 29.), tint)
 	_go(_base, 0.)
 
 
@@ -145,9 +145,9 @@ func _arm(side: float) -> void:
 	var tint := Color.WHITE if not upper or f.line.enabled else SHADOW
 	var start := Vector2(17. * side, -29.).rotated(_lean)
 	var t := -side * sin(_phase) * _motion
-	var end := Vector2(12. * side + 30. * t, 6. - absf(t) * 16.)
+	var end := Vector2(23. * side + 35. * t, 6. - absf(t) * 16.)
 	if not _on:
-		end = Vector2(side * 51., -24. - side * 19. + f.v.y * .009)
+		end = Vector2(side * 64., -27. - side * 19. + f.v.y * .009)
 	if f.motor.diving:
 		end = Vector2(side * 31., -58.)
 	elif f.line.enabled:
@@ -157,20 +157,20 @@ func _arm(side: float) -> void:
 	_link(elbow, end, 14., tint)
 	var cuff := end.lerp(elbow, .34)
 	var n := (end - elbow).normalized().orthogonal() * 6.6
-	rule(cuff - n, cuff + n, Color(JADE, .52), 7.)
-	rule(cuff - n, cuff + n, JADE, 3.)
+	rule(cuff - n, cuff + n, Color(LEMON, .52), 7.)
+	rule(cuff - n, cuff + n, OJ, 3.)
 	bolt(elbow, 5.)
 	var direction := end - elbow
 	if f.line.enabled and upper:
 		direction = _goal - end
 	_go(_base + end, direction.angle())
-	art(PARTS, FIST, Vector2(3., 0.), Vector2(29., 21.), tint)
+	art(PARTS, FIST, Vector2(8., 0.), Vector2(31., 24.), tint)
 	_go(_base, 0.)
 
 
 func _link(a: Vector2, b: Vector2, w: float, c: Color) -> void:
-	beam(a, b, NAVY * c, w)
-	beam(a.lerp(b, .21), a.lerp(b, .72), Color("e3cfb0") * c, w * .74)
+	beam(a, b, VISOR * c, w)
+	beam(a.lerp(b, .17), a.lerp(b, .81), Color("e9be95") * c, w * .89)
 	bolt(a, w * .405)
 
 

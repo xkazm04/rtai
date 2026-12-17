@@ -19,13 +19,9 @@ const VIOLET := Color("7a51cc")
 const MOSS := Color("39958e")
 
 
-static func enamel(ink: bool = false) -> ShaderMaterial:
+static func enamel() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("enamel.gdshader")
-	if ink:
-		var under := ShaderMaterial.new()
-		under.shader = preload("stroke.gdshader")
-		mat.next_pass = under
 	return mat
 
 
@@ -55,20 +51,6 @@ func mark(p: Vector3, right: Vector3, up: Vector3, tone: Color) -> void:
 func stripe(a: Vector3, b: Vector3, normal: Vector3, width: float, tone: Color) -> void:
 	var edge := normal.cross(a.direction_to(b)).normalized() * width * .5
 	quad(a - edge, b - edge, b + edge, a + edge, tone)
-
-
-func letter(
-	p: Vector3, width: Vector3, up: Vector3, tone: Color = IVORY, trim: Color = CITRUS
-) -> void:
-	var r := width * .456
-	var u := up * .45
-	var lift := r.cross(u).normalized() * r.length() * .011
-	mark(p, width, up, tone)
-	var size := up.length() * .12
-	stripe(p - r + u + lift, p - u * .42 + lift, lift, size, trim)
-	stripe(p + r + u + lift, p - u * .42 + lift, lift, size, trim)
-	stripe(p - r - u + lift, p - r * .41 + lift, lift, size * .62, trim)
-	stripe(p + r - u + lift, p + r * .41 + lift, lift, size * .62, trim)
 
 
 func bolt(p: Vector3, radius: float, basis: Basis = FACE) -> void:

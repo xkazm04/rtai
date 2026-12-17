@@ -29,7 +29,15 @@ func _answer(c: ShiftCase01, cmd: ShiftCommand01) -> void:
 		choice = 1
 	if c.page == ShiftCase01.Page.TESTIFY and c.leverage():
 		choice = 2
-	if c.page in [ShiftCase01.Page.CROSS, ShiftCase01.Page.BLOWBACK]:
+	if (
+		c.page
+		in [
+			ShiftCase01.Page.CROSS,
+			ShiftCase01.Page.BLOWBACK,
+			ShiftCase01.Page.CALL,
+			ShiftCase01.Page.PAID
+		]
+	):
 		reading = 203
 	if c.age >= reading - 39 and c.row != choice:
 		cmd.step = 1

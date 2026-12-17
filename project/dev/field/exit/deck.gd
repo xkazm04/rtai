@@ -12,6 +12,7 @@ var _rail: SurfaceTool
 func build(path: ExitRoad04) -> void:
 	_road = path
 	pavement.shader = preload("res://dev/field/exit/tarmac.gdshader")
+	pavement.set_shader_parameter(&"stone", preload("res://dev/field/exit/patina.png"))
 	_trim.shader = preload("res://dev/field/exit/rail.gdshader")
 	_run(-28, 1120, 0)
 	_run(1120, 1540, -1)
@@ -60,8 +61,8 @@ func _slice(s: float, route: int) -> void:
 
 
 func _edge(a: Vector3, b: Vector3, outward: Vector3, s: float, corner: float) -> void:
-	var is_wall: bool = outward.x < 0 and s < ExitRoad04.FINISH and corner > -.37
-	var h: float = 1.54 if is_wall else .73
+	var is_wall: bool = absf(corner) > .85 and corner * outward.x < 0.
+	var h: float = 1.14 if is_wall else .89
 	var k: float = 1. if corner > 0 else 0.
 	_rail.set_normal(-outward)
 	_strip(a, b, s, Vector2(-1.3, -.05), Color(.3, k, 0.))
@@ -75,6 +76,7 @@ func _edge(a: Vector3, b: Vector3, outward: Vector3, s: float, corner: float) ->
 	_lip(a, b, s, outward * .183, h + .115)
 	if not is_wall:
 		_lip(a, b, s, outward * .19, .34)
+	_lip(a, b, s, outward * 4.7, -.079)
 
 
 func _strip(a: Vector3, b: Vector3, s: float, h: Vector2, ink: Color) -> void:

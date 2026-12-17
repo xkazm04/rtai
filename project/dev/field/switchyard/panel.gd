@@ -1,62 +1,49 @@
 extends YardPaint
-## Riveted, recessed heart lamps. Groups of three battery windows
-## share a frame because an air kick spends one complete group.
+## A short strip of three life lamps and three sets of charge contacts.
+## The rescued worker tally replaces the cargo counter after the blast.
 
-const DARK := Color("102034")
-const DEEP := Color("070f25")
-const ENAMEL := Color("ff8521")
-const GLOW := Color("17ffd0")
+const DEEP := Color("0d0e11")
+const GLOW := Color("ff7429")
 
 
 func health(f: YardRunner) -> void:
-	block(Rect2(24, 22, 174, 54), 14., Color(DEEP, .53))
-	block(Rect2(23, 17, 174, 55), 14., DEEP)
-	block(Rect2(24, 18, 171, 53), 13., SIDE)
-	block(Rect2(34, 20, 152, 49), 10., NAVY)
-	block(Rect2(39, 23, 142, 43), 9., DARK)
-	rule(Vector2(49., 63.), Vector2(171., 63.), Color("425b79"), 1.5)
-	rule(Vector2(49., 24.), Vector2(171., 24.), INK, 1.6)
-	rule(Vector2(82., 19.), Vector2(117., 19.), Color(TIN, .75), 1.4)
-	_caps()
+	var plate := PackedVector2Array(
+		[Vector2(22, 20), Vector2(177, 20), Vector2(162, 66), Vector2(22, 66)]
+	)
+	poly(plate, DEEP)
+	rule(Vector2(22, 21), Vector2(176, 21), OJ, 3.)
+	rule(Vector2(23, 66), Vector2(163, 66), Color(TIN, .64), 2.)
 	for i: int in 3:
-		_heart(Vector2(70. + i * 39., 45.), i < f.hearts)
+		_heart(Vector2(55. + i * 38., 43.), i < f.hearts)
+	bolt(Vector2(31., 32.), 2.1)
+	bolt(Vector2(31., 55.), 2.1)
 	if f.coins.total > 0 or f.coins.charge > 0:
 		_bank(f.coins.charge)
 
 
-func _caps() -> void:
-	var shape := PackedVector2Array(
-		[
-			Vector2(36., 18.),
-			Vector2(55., 18.),
-			Vector2(41., 34.),
-			Vector2(41., 56.),
-			Vector2(55., 71.),
-			Vector2(36., 71.),
-			Vector2(24., 58.),
-			Vector2(24., 32.)
-		]
+func crew(f: YardRunner, font: Font) -> void:
+	if f.rescue.key < 0:
+		return
+	var back := PackedVector2Array(
+		[Vector2(183, 20), Vector2(345, 20), Vector2(330, 66), Vector2(168, 66)]
 	)
-	poly(shape, ENAMEL)
-	poly([shape[0], shape[1], shape[2], Vector2(29., 41.), shape[7]], Color("ffae25"))
-	poly([shape[3], shape[4], shape[5], shape[6]], OJ)
-	@warning_ignore("return_value_discarded")
-	shape.append(shape[0])
-	draw_polyline(shape, INK, 2.2)
-	rule(Vector2(38., 20.), Vector2(50., 20.), MILK, 2.)
-	rule(Vector2(26., 33.), Vector2(37., 20.), Color("ffe67a"), 1.7)
-	rule(Vector2(42., 26.), Vector2(38., 31.), Color(MILK, .7), 2.)
-	rule(Vector2(38., 68.), Vector2(47., 68.), LEMON, 1.5)
-	bolt(Vector2(32., 44.), 2.5)
-	bolt(Vector2(40., 61.), 1.8)
-	for s: float in [-1., 1.]:
-		var a := Vector2(181., 45. + s * 23.)
-		var b := Vector2(191., 45. + s * 12.)
-		rule(a, b, INK, 7.)
-		rule(a, b, LEMON, 4.4)
-		rule(a, b, MILK, 1.3)
-	rule(Vector2(191., 35.), Vector2(191., 54.), ENAMEL, 5.)
-	bolt(Vector2(191., 44.), 2.2)
+	poly(back, DEEP)
+	rule(Vector2(184, 21), Vector2(344, 21), JADE, 3.)
+	rule(Vector2(169, 66), Vector2(331, 66), Color(TIN, .72), 2.)
+	art(CREW, Rect2(170., 1., 295., 197.), Vector2(207., 42.), Vector2(42., 30.))
+	var total := f.coins.trains + 1
+	var count := f.rescue.count()
+	var text := tr(&"YARD__COUNT").format({"saved": count, "total": total})
+	draw_string(
+		font,
+		Vector2(231., 50.),
+		text,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		55.,
+		18,
+		JADE if count == total else MILK
+	)
+	art(SCENE, TRIGGER, Vector2(310., 42.), Vector2(39., 19.))
 
 
 func _heart(p: Vector2, lit: bool) -> void:
@@ -76,16 +63,16 @@ func _heart(p: Vector2, lit: bool) -> void:
 		draw_set_transform(p, 0., Vector2(1.09, 1.09))
 		poly(shape, GLOW)
 	draw_set_transform(p)
-	poly(shape, Color("c2fff0") if lit else SIDE)
+	poly(shape, Color("ffb11f") if lit else SIDE)
 	draw_set_transform(p + Vector2.UP, 0., Vector2.ONE * .94)
 	poly(shape, WHITE if lit else NAVY)
 	draw_set_transform(Vector2.ZERO)
 
 
 func _bank(charge: int) -> void:
-	block(Rect2(40., 65., 146., 22.), 6., NAVY)
+	block(Rect2(23., 65., 141., 20.), 6., NAVY)
 	for group: int in 3:
-		var x := 44. + 46. * group
+		var x := 25. + 46. * group
 		var charged := charge >= (group + 1) * 3
 		block(Rect2(x, 68., 44., 16.), 3., DEEP)
 		for j: int in 3:
@@ -97,5 +84,5 @@ func _bank(charge: int) -> void:
 			rule(a, b, c, 9.)
 			rule(a.lerp(b, .66), b, c.lightened(.42), 9.)
 			if charged:
-				rule(a, b, Color(GLOW, .115), 14.)
+				rule(a, b, Color(JADE, .115), 14.)
 				rule(a.lerp(b, .25), a.lerp(b, .75), Color(WHITE, .88), 2.)

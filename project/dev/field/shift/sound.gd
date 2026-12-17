@@ -1,5 +1,7 @@
 extends Node
 ## Cues go through the project's shared mixer.
+const Club = preload("res://dev/field/shift/club.gd")
+var _band: Club
 var _service: AudioService
 var _step: int
 
@@ -9,12 +11,15 @@ func _ready() -> void:
 		return
 	_service = AudioService.new(AudioTables.shipped(), BossMusic.SEED)
 	add_child(_service)
-	_service.loops.set_on(&"city_ambience", true, -9.)
+	_service.loops.set_on(&"city_ambience", true, -18.)
+	_band = Club.new()
+	add_child(_band)
 
 
 func sync(c: ShiftCase01) -> void:
 	if not _service:
 		return
+	_band.advance(c)
 	var step: int = floori(c.quay.travelled / .776)
 	if c.sound != &"":
 		_play(c.sound, c.tick)

@@ -1,10 +1,10 @@
 extends RefCounted
 ## A small, event-driven speech balloon. The driver card is the shipped 2D Rivet.
 const RIVET := preload("res://features/characters/art/view/p55/rivet_bust_card.png")
-const PAPER := Color("fff4d8")
-const INK := Color("1a1e36")
+const PAPER := Color("ffe9c4")
+const INK := Color("230d1b")
 const GOLD := Color("ffac21")
-const MINT := Color("3bffd2")
+const MINT := Color("beff36")
 var _line: String
 var _remaining: int = 0
 var _last: StringName
@@ -17,7 +17,9 @@ func sync(race: ExitChase04) -> void:
 	_quiet = maxi(0, _quiet - 1)
 	_cooldown = maxi(0, _cooldown - 1)
 	if race.impact == 34 and _quiet == 0:
-		if race.contact == &"tug":
+		if race.contact == &"rival":
+			_speak(&"EXIT04__SPIN")
+		elif race.contact == &"tug":
 			var id: StringName = &"EXIT04__BACKUP" if race.smashed > 1 else &"EXIT04__HEAD"
 			_speak(id)
 		elif race.contact == &"gate":
@@ -26,7 +28,9 @@ func sync(race: ExitChase04) -> void:
 			_speak(&"EXIT04__RAIL")
 	if _cooldown > 0:
 		return
-	if race.jumps == 1 and race.airborne == 47:
+	if race.crowd.burst == 44:
+		_speak(&"EXIT04__HURT")
+	elif race.jumps == 1 and race.airborne == 47:
 		_speak(&"EXIT04__AIR")
 	elif race.skim == 42:
 		_speak(&"EXIT04__SKIM")
@@ -51,7 +55,7 @@ func _speak(key: StringName) -> void:
 func draw(screen: Control, font: Font) -> void:
 	if _remaining < 1:
 		return
-	var p := Vector2(57, 117)
+	var p := Vector2(57, 680)
 	var pt: int = 17
 	var w: float = font.get_string_size(_line, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x
 	if w > 331.:

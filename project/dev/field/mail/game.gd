@@ -1,5 +1,5 @@
 extends Node3D
-## Air Mail. The field host owns the fixed clock, pause and retry lifecycle.
+## Blackout Overpass. Field owns pause, retry and the fixed tick.
 
 var outcome: StringName = &""
 
@@ -7,18 +7,18 @@ var _flight := MailFlight.new()
 var _controls := MailControls.new()
 var _pilot := MailPilot.new()
 var _hero := MailCraft.new()
+var _fleet := MailFleet.new()
 var _camera := MailChase.new()
 var _course := MailCourse.new()
 var _sky := MailHorizon.new()
 var _port := MailPort.new()
 var _traffic := MailTraffic.new()
-var _wisps := MailRoute.new()
 var _wake := MailWake.new()
-var _strokes := ColorRect.new()
-var _wind := ShaderMaterial.new()
 var _msaa: Viewport.MSAA
 var _hud := MailHud.new()
 var _sound := MailSound.new()
+var _mouse: bool
+var _manual: bool
 
 
 func _ready() -> void:
@@ -26,22 +26,18 @@ func _ready() -> void:
 	get_viewport().msaa_3d = Viewport.MSAA_2X
 	add_child(_camera)
 	add_child(_sky)
-	_sky.setup(_camera)
 	add_child(_course)
 	add_child(_port)
 	add_child(_traffic)
-	add_child(_wisps)
 	add_child(_hero)
+	add_child(_fleet)
 	add_child(_wake)
 	var ui := CanvasLayer.new()
 	add_child(ui)
-	ui.add_child(_strokes)
-	_strokes.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_strokes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_wind.shader = preload("res://dev/servo3d/express/speed.gdshader")
-	_strokes.material = _wind
+	_sky.setup(_camera, ui)
 	_hud.flight = _flight
 	_hud.camera = _camera
+	_hud.controls = _controls
 	ui.add_child(_hud)
 	add_child(_sound)
 	_pose()
@@ -49,6 +45,19 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	get_viewport().msaa_3d = _msaa
+	if _manual:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _manual:
+		return
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		_mouse = true
+	elif event.is_action_pressed(&"interact") or InputDevice.shared().pad:
+		_mouse = false
+	if event.is_action_pressed(&"reload"):
+		_hud.compact = not _hud.compact
 
 
 func advance(pilot: bool) -> void:
@@ -57,8 +66,12 @@ func advance(pilot: bool) -> void:
 	if pilot:
 		_pilot.steer(_flight, _controls)
 	else:
+		if not _manual:
+			_manual = true
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+			_hud.coach = true
 		_controls.read()
-		_hud.coach_enabled = true
+		_controls.target(_camera, _mouse, _flight.p)
 	_flight.advance(_controls)
 	outcome = _flight.outcome
 	_sound.update(_flight)
@@ -73,14 +86,10 @@ func _pose() -> void:
 	var t := _flight.tick / 60.
 	var calm := PlayerSettings.shared().reduced_motion
 	_camera.frame(_flight, _hero, calm)
-	_sky.update(_camera, t)
+	_fleet.frame(_flight)
+	_sky.update(_flight, calm)
 	_course.update(_flight, t)
 	_port.update(_flight, t)
-	_traffic.update(_flight, t, _camera)
-	_wisps.update(_flight, calm)
-	_wake.update(_flight, _hero, _camera, calm)
-	_strokes.visible = not calm
+	_traffic.update(_flight, t)
+	_wake.update(_flight, _hero, _fleet, _camera, calm)
 	_hud.queue_redraw()
-	_wind.set_shader_parameter(&"sweep", _flight.p.z * -.088)
-	var force := smoothstep(_flight.GLIDE, _flight.BURN, _flight.speed)
-	_wind.set_shader_parameter(&"surge", .028 + .267 * force)

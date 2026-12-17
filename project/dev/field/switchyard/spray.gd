@@ -1,7 +1,7 @@
 class_name YardSpray
 extends "wake.gd"
-## Motion trails use actual recent sole positions. Tiny deterministic spray
-## arcs break against the piles at the foot of the piers.
+## Motion trails use actual recent sole positions. Landing dust, arcs and flashes
+## follow launches on the simulation tick.
 
 var f: YardRunner
 var _history: Array[Vector2] = []
@@ -25,14 +25,6 @@ func update(runner: YardRunner, calm: bool) -> void:
 
 func _draw() -> void:
 	if not _calm:
-		for i: int in range(maxi(0, f.latest - 2), mini(f.latest + 4, f.map.piers.size())):
-			var deck := f.map.at(i)
-			if not deck.moving():
-				var inset := deck.width * .12
-				if deck.id % 3 == 2:
-					inset = deck.width * .33
-				_foam(deck.origin.x + inset, i * 1.12, -1.)
-				_foam(deck.origin.x + deck.width - inset, i + 1.7, 1.)
 		if f.line.enabled:
 			crescent(f)
 		else:
@@ -88,34 +80,6 @@ func _puff(p: Vector2, t: float, c: Color, radius: float) -> void:
 		var tone := WHITE if i % 2 else c
 		rule(at, at + d * (1. - t) * 17., Color(tone, 1. - t), 3.)
 		draw_circle(at, maxf(.25, 3. - 3. * t), tone)
-
-
-func _foam(x: float, phase: float, s: float) -> void:
-	var screen_x := x + global_position.x
-	if screen_x < -138. or screen_x > 1418.:
-		return
-	var t := _time + phase
-	var amp := .61 + .39 * sin(t * 3.1)
-	var y := 776. - global_position.y + sin(t * 3.) * 9. + sin(x * .25) * 14.
-	for i: int in 73:
-		var u := fposmod(i * .274 + t * (.74 + .23 * cos(i * 17.)), 1.)
-		var v := float((i * 37) % 57) / 57.
-		var dx := u * (23. + v * 80.) + 13. * sin(i * 1.51)
-		var dy := (u * u * 1.13 - u) * (141. + v * 395.) * (.25 + amp)
-		var p := Vector2(x + dx * s, y + dy)
-		var size := (3. - u * 2.) * (1.34 - v)
-		var slope := Vector2(s * (.55 + v * .45), 2.26 * u - 1.)
-		rule(p - slope * size * 3.2, p + slope * size, Color("d8f8ff"), size * 1.58)
-		if i % 2 == 0:
-			# A tiny quad avoids rebuilding a circle mesh per droplet.
-			var d := size * .74
-			rule(p - Vector2(d, d * 1.6), p + Vector2(d, -d * 1.6), Color("f7ffff"), d * 2.)
-	for i: int in 23:
-		var d := i / 22.
-		var a := Vector2(x + d * 63. * s, y - 2. - 30. * sin(d * PI) * amp)
-		var b := a + Vector2(s * 13., 7. + 14. * sin(i + t * 5.))
-		rule(a, b, Color("bbecffba"), 6.)
-		rule(a, b, Color("e7ffffdc"), 4.)
 
 
 func _contact() -> void:

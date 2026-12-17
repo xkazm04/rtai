@@ -1,154 +1,178 @@
 extends Node3D
-## Alternate exposed water with the freight line and the terminal islands.
-const SHOALS := preload("res://dev/field/exit/shoals.gd")
-var _skyway := preload("res://dev/field/exit/skyway.gd").new()
+## The night parade follows the banked deck. Draw the four wall panels in
+## different combinations, with a second layer of towers behind the gaps.
+const METRO := preload("res://dev/field/exit/metro.gd")
+const MARQUEE := preload("res://dev/field/exit/marquee.gd")
 var _path: ExitRoad04
-var _art := preload("res://dev/field/exit/terminal.gd").new()
-var _coat := ShaderMaterial.new()
-var _water := ShaderMaterial.new()
-var _tower: Mesh
-var _hall: Mesh
-var _stone: Mesh
-var _reef: Mesh
+var _skyline := preload("res://dev/field/exit/skyline.gd").new()
+var _gold := ShaderMaterial.new()
+var _paper := ShaderMaterial.new()
+var _bridge: Mesh
+var _bus: Mesh
+var _gondola: Mesh
+var _airships: Array[Node3D] = []
+var _truss: Mesh
 var _pier: Mesh
-var _crane: Mesh
-var _stack: Mesh
+var _trams: Array[MeshInstance3D] = []
+var _arch: Mesh
+var _rays: Mesh
+var _flags: Mesh
+var _face := SphereMesh.new()
+var _blocks: Array[Node3D] = []
+var _distances: Array[float] = []
+var _suns: Array[Node3D] = []
+var _active: int = 0
 
 
 func build(path: ExitRoad04) -> void:
 	_path = path
-	_coat.shader = preload("res://dev/field/exit/coast.gdshader")
-	add_child(_skyway)
-	_skyway.build(path, _coat)
-	_ocean()
-	_tower = _art.tower()
-	_hall = _art.terminal()
-	_stone = SHOALS.new().island()
-	_reef = SHOALS.new().reef()
-	_pier = _art.pier()
-	_crane = _art.crane()
-	_stack = _art.stack()
-	_coast()
-	_pylons()
-	_gates()
-	for s: float in [
-		27., 198., 397., 609., 738., 965., 1054., 1642., 1842., 2085., 2326., 2550., 2640.
-	]:
-		_wharf(s)
-	for s: float in [118., 306., 540., 851., 1593., 1813., 2000., 2259., 2464., 2773., 2926.]:
-		_port(s, -1)
-	for s: float in [132., 427., 682., 926., 1091., 1691., 1876., 2146., 2422., 2672., 2894.]:
-		_port(s, 1)
-	_fork()
+	_gold.shader = preload("res://dev/field/exit/coast.gdshader")
+	_bridge = METRO.new().viaduct()
+	_bus = METRO.new().car()
+	_gondola = METRO.new().gondola()
+	_truss = METRO.new().truss()
+	_pier = METRO.new().support()
+	_paper.shader = preload("res://dev/field/exit/face.gdshader")
+	_paper.set_shader_parameter(&"face", preload("res://dev/field/exit/sun.png"))
+	_arch = MARQUEE.new().gate()
+	_rays = MARQUEE.new().rays()
+	_flags = MARQUEE.new().flags()
+	_face.radius = 1.
+	_face.height = 2.
+	_face.radial_segments = 48
+	_face.rings = 24
+	_street(-12, 1120, 0)
+	_street(1120, 1540, -1)
+	_street(1120, 1540, 1)
+	_street(1540, 2980, 0)
+	_signs()
+	_floor()
 
 
 func sync(chase: ExitChase04) -> void:
-	_skyway.sync(chase)
-	_water.set_shader_parameter(&"time", chase.tick * SimClock.TICK_DT)
+	var age: float = chase.tick * SimClock.TICK_DT
+	_gold.set_shader_parameter(&"time", age)
+	_skyline.sync(age)
+	for i: int in _trams.size():
+		var bus: MeshInstance3D = _trams[i]
+		var side: float = -1. if i % 4 > 1 else 1.
+		bus.position.x = (
+			side * (fposmod(age * 7.54 + (i % 2) * 13.92 + floorf(i * .5) * 9.7, 44.) - 22.)
+		)
+	for i: int in _airships.size():
+		var ship := _airships[i]
+		if ship.is_visible_in_tree():
+			ship.position = Vector3(
+				sin(age * .377 + i - 1.414) * 7.794, 19.436 + cos(age * .92 + i) * .94, 0
+			)
+			ship.rotation.z = .086 * cos(age * .711 + i)
+	if chase.tick == 0 or chase.s > _active:
+		_active = int(chase.s) + 10
+		for i: int in _blocks.size():
+			var d: float = _distances[i] - chase.s
+			_blocks[i].visible = d > -31. and d < 198.
+	for i: int in _suns.size():
+		var sun := _suns[i]
+		if sun.is_visible_in_tree():
+			sun.rotation.z = .179 * sin(age * 1.98 + i)
+			sun.position.y = 7.19 + .423 * sin(age * 2.7 + i)
 
 
-func _ocean() -> void:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(1800, 3900)
-	_water.shader = preload("res://dev/field/exit/sea.gdshader")
-	var water := ExitCast04.mount(self, plane, _water)
-	water.position = Vector3(0, -19.8, -1340.)
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-func _pylons() -> void:
-	var support: Mesh = _art.support()
-	for dist: int in range(10, 3000, 26):
-		if not ExitRoad04.split(dist):
-			var pillar := ExitCast04.mount(self, support, _coat)
-			pillar.position = _path.point(dist) + Vector3.DOWN * 1.13
-			pillar.rotation.y = -ExitRoad04.heading(dist)
-		elif ExitRoad04.width(dist) > 7.3:
-			for side: int in [-1, 1]:
-				var column := ExitCast04.mount(self, support, _coat)
-				column.position = _path.point(dist, side) + Vector3.DOWN * 1.13
-				column.rotation.y = -ExitRoad04.angle(dist, side)
-
-
-func _port(s: float, side: int) -> void:
-	var offset: float = side * (45.4 + 8.6 * sin(s * .239))
-	var p: Vector3 = _path.point(s, 0, offset)
-	p.y = -3.4 + 3.46 * sin(s * .071)
-	# Reject a candidate under a different bend. Islands should never rise through the deck.
-	for against: int in range(int(s) - 150, int(s) + 150, 7):
-		if _path.point(against).distance_to(p) < 32.:
-			return
-	var angle: float = -ExitRoad04.heading(s) + side * .16
-	var tower_scale: float = 1.666 if s < 130. else .818 + .49 * absf(sin(s * 1.442))
-	_place(_stone, p, angle, 1.)
-	_place(_tower, p + Basis(Vector3.UP, angle) * Vector3(4., 0, -5.64), angle, tower_scale)
-	_place(_hall, p + Basis(Vector3.UP, angle) * Vector3(0, 0, 5.6), angle, 1.)
-
-
-func _wharf(s: float) -> void:
-	var p: Vector3 = _path.point(s, 0, -22.6)
-	var angle: float = -ExitRoad04.heading(s)
-	p.y -= 2.
-	_place(_pier, p, angle, 1.)
-	_place(_crane, p, angle, 1.)
-	_place(_stack, p + Basis(Vector3.UP, angle) * Vector3(0, 0, 4.14), angle, 1.)
-
-
-func _fork() -> void:
-	for dist: int in range(1176, 1513, 60):
+func _street(start: int, end: int, route: int) -> void:
+	for s: int in range(start, end, 14):
+		var section := Node3D.new()
+		add_child(section)
+		section.transform = _path.frame(s, route)
+		_blocks.append(section)
+		_distances.append(s)
+		var k: int = roundi((s - start) / 14.)
 		for side: int in [-1, 1]:
-			var p: Vector3 = _path.point(dist, side, 21. * side)
-			p.y -= 2.
-			_place(_pier, p, 0., 1.)
-			_place(_stack, p, 0., 1.)
-			if side == 1:
-				_place(_crane, p + Vector3.FORWARD * 4.6, 0., 1.)
-	for z: float in [1306., 1354.]:
-		var focus: Vector3 = _path.point(z)
-		_place(_stone, focus, 0., .86)
-		_place(_tower, focus, 0., .84)
-		_place(_hall, focus + Vector3.BACK * 6.41, 0., .84)
+			var edge: bool = route == 0 or side == route
+			if edge or (s > 1165 and s < 1493):
+				_skyline.build(section, side, k, s, edge)
+		if route:
+			_elevated(section, k)
+		if route == 0 and k % 16 == 7:
+			_overhead(section)
+		if route != 0 and (s < 1175 or s > 1485):
+			continue
+		if k % 5 == 3 and absf(s - ExitRoad04.FINISH) > 24. and k % 7 != 2:
+			var arch := _show(section, _arch, _gold)
+			arch.set_instance_shader_parameter(&"mint", float(k % 2 == 0))
+		if k % 10 == 4:
+			_airship(section)
+		if k % 5 == 0:
+			@warning_ignore("return_value_discarded")
+			_show(section, _flags, _gold)
+		if k % 7 == 2:
+			var dir: int = 1 if k % 14 == 2 else -1
+			_float(section, dir)
 
 
-func _place(mesh: Mesh, p: Vector3, angle: float, k: float) -> void:
-	var item := ExitCast04.mount(self, mesh, _coat)
-	item.position = p
-	item.rotation.y = angle
-	item.scale *= k
+func _elevated(section: Node3D, k: int) -> void:
+	for dir: int in [-1, 1]:
+		var beam := _show(section, _truss, _gold)
+		beam.position = Vector3(7.7 * dir, -.57, 0)
+		beam.rotation.y = PI if dir == -1 else 0.
+	if k % 2 == 0:
+		@warning_ignore("return_value_discarded")
+		_show(section, _pier, _gold)
 
 
-func _gates() -> void:
-	var gestures := preload("res://dev/field/exit/gates.gd").new()
-	var board := ExitCast04.mount(self, gestures.sign(false), _coat)
+func _overhead(section: Node3D) -> void:
+	var bridge := _show(section, _bridge, _gold)
+	bridge.rotation.y = .157
+	for i: int in 2:
+		var car := _show(bridge, _bus, _gold)
+		car.position.y = 8.996
+		_trams.append(car)
+
+
+func _airship(section: Node3D) -> void:
+	var ship := Node3D.new()
+	section.add_child(ship)
+	ship.rotation.y = .341
+	var skin := _show(ship, _face, _paper)
+	skin.scale = Vector3(8.51, 3.36, 3.36)
+	skin.set_instance_shader_parameter(&"airship", true)
+	@warning_ignore("return_value_discarded")
+	_show(ship, _gondola, _gold)
+	_airships.append(ship)
+
+
+func _float(section: Node3D, dir: int) -> void:
+	var sun := Node3D.new()
+	section.add_child(sun)
+	sun.position = Vector3(9.54 * dir, 7.19, -1.89)
+	sun.rotation.y = -.629 * dir
+	var disk := _show(sun, _face, _paper)
+	disk.scale = Vector3(5.24, 5.24, 3.98)
+	var rays := _show(sun, _rays, _gold)
+	rays.scale = Vector3.ONE * 4.93
+	_suns.append(sun)
+
+
+func _show(parent: Node3D, model: Mesh, coat: Material) -> MeshInstance3D:
+	var piece := ExitCast04.mount(parent, model, coat)
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return piece
+
+
+func _signs() -> void:
+	var signs := preload("res://dev/field/exit/gates.gd").new()
+	var board := _show(self, signs.sign(false), _gold)
 	board.transform = _path.frame(ExitRoad04.FORK - 8.)
-	var median := ExitCast04.mount(self, gestures.fork(), _coat)
+	var median := _show(self, signs.fork(), _gold)
 	median.transform = _path.frame(ExitRoad04.FORK + 21.)
-	var finish := ExitCast04.mount(self, gestures.sign(true), _coat)
+	var finish := _show(self, signs.sign(true), _gold)
 	finish.transform = _path.frame(ExitRoad04.FINISH)
 
 
-func _coast() -> void:
-	var docks := preload("res://dev/field/exit/harbor.gd").new()
-	var ship: Mesh = docks.barge()
-	for s: float in [42., 182., 492., 810., 1146., 1364., 1733., 2052., 2429., 2689.]:
-		var p: Vector3 = _path.point(s, 0, 83. * signf(cos(s * .0304)))
-		p.y = -19.8
-		if _waterway(p, s, 26.):
-			_place(ship, p, s * .018, .928)
-	for i: int in range(1, 38):
-		var s: float = i * 77.
-		var side: float = 1. if i % 2 == 0 else -1.
-		var p: Vector3 = _path.point(s, 0, side * (93. + 26. * sin(i * 13.4)))
-		p.y = -19.81
-		if _waterway(p, s, 42.):
-			_place(_reef, p, 1.19 * i, .76 + absf(sin(i * 3.412)))
-
-
-func _waterway(pos: Vector3, s: float, clearance: float) -> bool:
-	for test: int in range(int(s) - 150, int(s) + 150, 8):
-		var radius: float = clearance + 36. if ExitRoad04.split(test) else clearance
-		var point: Vector3 = _path.point(test)
-		point.y = pos.y
-		if point.distance_to(pos) < radius:
-			return false
-	return true
+func _floor() -> void:
+	var base := PlaneMesh.new()
+	base.size = Vector2(2200., 4200.)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = Color("22122a")
+	var plane := _show(self, base, paint)
+	plane.position = Vector3(0, -18., -1300.)

@@ -1,7 +1,7 @@
 class_name ExitRoad04
 extends RefCounted
-## The same metre coordinate drives handling, the overhead map and both ribbons of tarmac.
-## Longitudinal distance always increases, even where the carriageways part over the bay.
+## The same metre coordinate drives handling, the minimap and both ribbons of tarmac.
+## Distance increases even where the carriageways part above the casino.
 
 const FINISH := 2736.
 const FORK := 1120.

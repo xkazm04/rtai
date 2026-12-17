@@ -1,56 +1,77 @@
 extends Node3D
-## The foreman's gloved hand responds to testimony and seals the paperwork.
+## The Don offers a sealed case. His arm and the clasp follow the same
+## contract clock. A handoff can be refused, accepted or blown wide open.
+
 var _head: MeshInstance3D
 var _chest: MeshInstance3D
 var _reach: MeshInstance3D
-var _glove: MeshInstance3D
+var _hand: MeshInstance3D
+var _case: MeshInstance3D
 var _knuckle: MeshInstance3D
-var _arch: MeshInstance3D
-var _desk: MeshInstance3D
 var _trip := preload("res://dev/field/shift/trip.gd").new()
 var _seal: float = 0.
 
 
 func build(material: Material) -> void:
 	const Robot = preload("res://dev/field/shift/foreman.gd")
-	const Counter = preload("res://dev/field/shift/counter.gd")
-	position = Vector3(2.937, 0., -1.008)
-	rotation.y = -.567
-	_desk = ShiftKit01.mount(self, Counter.new().desk(), material)
-	_arch = ShiftKit01.mount(self, Counter.new().arch(), material)
-	_arch.scale.y = 1.109
-	_arch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_chest = ShiftKit01.mount(self, Robot.new().torso(), material, Vector3(-.216, -.165, -1.195))
-	_chest.scale = Vector3.ONE * 1.132
-	_head = ShiftKit01.mount(_chest, Robot.new().head(), material, Vector3(0, 2.426, 0))
-	_reach = ShiftKit01.mount(_chest, Robot.new().shoulder(), material, Vector3(-.788, 1.906, 0))
-	_glove = ShiftKit01.mount(_reach, Robot.new().palm(true), material, Vector3(0, -.48, 0))
-	var right := ShiftKit01.mount(_chest, Robot.new().shoulder(), material, Vector3(.793, 1.917, 0))
-	right.rotation.z = .334
+	const Seat = preload("res://dev/field/shift/counter.gd")
+	position = Vector3(2.628, 0., 6.649)
+	rotation.y = -.473
+	@warning_ignore("return_value_discarded")
+	ShiftKit01.mount(self, Seat.new().throne(), material)
+	_chest = ShiftKit01.mount(self, Robot.new().torso(), material)
+	_head = ShiftKit01.mount(_chest, Robot.new().head(), material, Vector3(0, 2.619, .388))
+	_reach = ShiftKit01.mount(_chest, Robot.new().shoulder(), material, Vector3(-1.07, 1.874, .536))
+	_hand = ShiftKit01.mount(_reach, Robot.new().palm(false), material, Vector3(0, -.99, 0))
+	_case = ShiftKit01.mount(_hand, Seat.new().briefcase(), material, Vector3(0, .289, .327))
+	var right := ShiftKit01.mount(
+		_chest, Robot.new().shoulder(), material, Vector3(1.075, 1.881, .37)
+	)
+	right.rotation.x = -1.179
+	right.rotation.z = .355
+	_knuckle = ShiftKit01.mount(right, Robot.new().palm(true), material, Vector3(0, -.922, .057))
 	add_child(_trip)
 	_trip.build(material)
-	_knuckle = ShiftKit01.mount(right, Robot.new().palm(false), material, Vector3(0, -.48, 0))
 
 
 func animate(c: ShiftCase01, zoom: float) -> void:
 	var t: float = c.tick / 60.
-	_arch.visible = zoom < .62
 	if c.aired >= 0:
 		_trip.animate(c.aired, _head, _chest, _reach)
+		_case.visible = c.aired <= 18
 		return
 	var seal: bool = c.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BONDED]
+	_case.visible = not c.carries_gold() or c.paid < 20
 	_seal = move_toward(_seal, 1. if seal else 0., .041)
-	_chest.rotation.y = -.2 + .034 * sin(t * 2.7)
-	_chest.position.y = -.117 + .016 * sin(t * 2.8)
+	var breath := sin(t * 2.56)
+	_chest.rotation.z = 0.
+	_chest.rotation.y = -.041 + .037 * sin(t * 1.47)
+	_chest.position.y = .016 * breath
 	_head.rotation = Vector3(
-		.139 + .054 * cos(t * 6.66), -.142 + .067 * sin(t * 1.1), .093 + .027 * sin(t * 3.1)
+		.144 + .051 * cos(t * 5.), -.143 + .1 * sin(t * 1.1), .124 + .056 * breath
 	)
-	_reach.rotation.z = -.709 + .082 * sin(t * 2.55)
-	_reach.rotation.x = -.979 - .12 * sin(t * 3.15) + _seal * .445
-	_glove.rotation = Vector3(.344, .014, .028)
-	var aim := Vector3(-1.854, 1.543, -.364)
-	if seal:
-		aim = Vector3(-.119, 1.451, -.071)
-	_glove.look_at(to_global(aim), Vector3.UP, true)
-	_knuckle.rotation.x = .064 + .032 * sin(t * 3.9)
-	_knuckle.rotation.y = -.048
+	var extend := smoothstep(.1, 1.2, t) * (1. - zoom * .6)
+	_reach.rotation.z = -.142 - .15 * sin(t * 1.365)
+	_reach.rotation.x = -.754 - .28 * extend - .095 * sin(t * 2.3) - _seal * .294
+	_hand.basis = _reach.basis.inverse() * Basis(Vector3.UP, -.316)
+	_case.position.z = .327 + _seal * .256
+	_case.rotation.x = .069 + .032 * sin(t * 3.9)
+	_knuckle.rotation.x = 1.029 + .048 * sin(t * 2.13)
+	_knuckle.rotation.z = -.194
+	_reply(c)
+
+
+func _reply(c: ShiftCase01) -> void:
+	if c.mode != ShiftCase01.Mode.TALK or c.site != ShiftQuay01.Site.DESK:
+		return
+	var lunge := sin(PI * smoothstep(0., 45., c.age))
+	if c.page in [ShiftCase01.Page.WARNING, ShiftCase01.Page.DENIED]:
+		_head.rotation.x += .347 * lunge
+		_chest.rotation.z += lunge * .167
+		_reach.rotation.x += lunge * .229
+	elif c.page == ShiftCase01.Page.CROSS:
+		_head.rotation.x -= .183 * lunge
+		_head.rotation.y -= .319 * lunge
+		_knuckle.rotation.x -= lunge * .384
+	else:
+		_head.rotation.x += .112 * sin(c.age * .124) * lunge

@@ -2,13 +2,13 @@ class_name ShiftHUD01
 extends Control
 ## Painted plates share one coordinate system with mouse picking and projected markers.
 const FRAME := Vector2(1280, 800)
-const NIGHT := Color("181c3c")
-const INK := Color("0d112a")
+const NIGHT := Color("251129")
+const INK := Color("0e0b1c")
 const PALE := Color("fff3d4")
-const AMBER := Color("ffbf4a")
-const MINT := Color("5bffdc")
+const AMBER := Color("f6b342")
+const MINT := Color("4bfccc")
 const RIVET: Texture2D = preload("res://dev/field/shift/rivet_faces.png")
-const ATLAS: Texture2D = preload("res://dev/field/shift/portraits.png")
+const ATLAS: Texture2D = preload("res://dev/field/shift/syndicate.png")
 var state: ShiftCase01
 var lens: Camera3D
 var scriptbook := preload("res://dev/field/shift/lines.gd").new()
@@ -18,6 +18,7 @@ var marks: Array[Vector2] = []
 var hovered: int = -1
 var pointing: bool = false
 var _panel := preload("res://dev/field/shift/dialog.gd").new()
+var _ribbon := preload("res://dev/field/shift/ribbon.gd").new()
 var _marker := preload("res://dev/field/shift/signs.gd").new()
 var _meter := preload("res://dev/field/shift/meter.gd").new()
 var _unit: float = 1.
@@ -99,11 +100,11 @@ func _draw() -> void:
 		var b: Rect2 = portrait_box(i)
 		var focus: bool = i == state.leader and state.mode != ShiftCase01.Mode.TALK
 		portrait(b, i, focus)
-		if state.trust[i]:
-			jewel(b.end - Vector2(4, 4), MINT)
+		_ribbon.member(self, i, b)
+	_ribbon.receipt(self)
 	match state.mode:
 		ShiftCase01.Mode.TALK:
-			if state.page != ShiftCase01.Page.BLOWBACK or state.aired > 63:
+			if not state.presenting():
 				_panel.draw(self)
 		ShiftCase01.Mode.WORK:
 			_meter.draw(self)
@@ -163,7 +164,7 @@ func portrait(rect: Rect2, who: int, lit: bool) -> void:
 
 
 func _expression() -> int:
-	if state.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BLOWBACK]:
+	if state.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BLOWBACK] or state.freed():
 		return 3
 	if state.warned or state.page in [ShiftCase01.Page.REFUSAL, ShiftCase01.Page.RETRY]:
 		return 1

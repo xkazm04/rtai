@@ -1,8 +1,9 @@
 class_name ShiftCase01
 extends RefCounted
-## A fork in the paperwork. Two independent logs clear the crew. A trusted
-## partner can instead vouch at the union table and owe a shift to the port.
+## Two traces buy a place in Brine’s book. Bringing a witness makes either
+## betrayal possible. Quest facts keep their stable IDs across changes of setting.
 enum Mode { TALK, WALK, WORK }
+enum Hire { NONE, BRINE, FUSE, GILT, CREW }
 enum Page {
 	CHALLENGE,
 	PROVE,
@@ -20,7 +21,9 @@ enum Page {
 	CLEARED,
 	BONDED,
 	CROSS,
-	BLOWBACK
+	BLOWBACK,
+	CALL,
+	PAID
 }
 
 const RECORDS: Array[StringName] = [&"seal", &"weight", &"tram"]
@@ -40,6 +43,10 @@ var aired: int = -1
 var evidence: Array[bool] = [false, false, false, false]
 var trust: Array[bool] = [false, false, false]
 var debt: bool = false
+var copied_key: int = -1
+var caller: Hire = Hire.NONE
+var employer: Hire = Hire.NONE
+var paid: int = -1
 var warned: bool = false
 var outcome: StringName = &""
 var sound: StringName = &""
@@ -50,8 +57,7 @@ var rounds: int = 0
 var orders: int = 0
 var seal: int = 0
 var swaps: int = 0
-var _expert: bool = false
-var _armed: bool = false
+var _jobs := preload("res://dev/field/shift/jobs.gd").new()
 var _bench := preload("res://dev/field/shift/verdict.gd").new()
 
 
@@ -63,6 +69,10 @@ func advance(cmd: ShiftCommand01) -> void:
 		aired += 1
 		if aired in [18, 60]:
 			sound = &"impact_wreck_thud"
+	if paid >= 0:
+		paid += 1
+		if paid == 20:
+			sound = &"servo" if freed() else &"cash_ding"
 	if quay.open:
 		seal = mini(120, seal + 1)
 	match mode:
@@ -71,28 +81,41 @@ func advance(cmd: ShiftCommand01) -> void:
 		Mode.WALK:
 			_explore(cmd)
 		Mode.WORK:
-			_work(cmd)
+			_jobs.operate(self, cmd)
+
+
+func presenting() -> bool:
+	if page == Page.PAID and freed():
+		return paid < 71
+	return page == Page.BLOWBACK and aired < 94
 
 
 func _conversation(cmd: ShiftCommand01) -> void:
-	if page == Page.BLOWBACK and aired < 94:
+	if presenting():
 		return
 	if cmd.row >= 0 and cmd.row < choices():
 		row = cmd.row
 	if cmd.step != 0:
 		row = posmod(row + cmd.step, choices())
 		sound = &"ui_click"
-	if cmd.back and page not in [Page.DENIED, Page.CLEARED, Page.BONDED, Page.BLOWBACK]:
+	if cmd.back and page == Page.CALL:
+		talk(Page.BLOWBACK)
+	elif (
+		cmd.back and page not in [Page.DENIED, Page.CLEARED, Page.BONDED, Page.BLOWBACK, Page.PAID]
+	):
 		leave()
 	elif cmd.press and age >= 8:
 		orders += 1
 		sound = &"ui_confirm"
-		_answer()
+		if page in [Page.JOB, Page.RETRY]:
+			_jobs.choose(self)
+		else:
+			_bench.answer(self)
 
 
 func _explore(cmd: ShiftCommand01) -> void:
-	if cmd.member >= 0 and cmd.member != leader:
-		_choose(cmd.member)
+	if available(cmd.member):
+		choose_leader(cmd.member)
 	var arrival: int = quay.advance(cmd)
 	if arrival < 0:
 		return
@@ -112,31 +135,6 @@ func _explore(cmd: ShiftCommand01) -> void:
 			talk(Page.FINDING if evidence[site] else Page.JOB)
 
 
-func _work(cmd: ShiftCommand01) -> void:
-	if cmd.back:
-		leave()
-		return
-	if not _armed:
-		_armed = not cmd.hold and not cmd.press
-		return
-	var before: int = trades.errors
-	var result: int = trades.advance(cmd)
-	sound = trades.sound
-	misses += trades.errors - before
-	if result == 0:
-		return
-	if result < 0:
-		talk(Page.RETRY)
-		return
-	count += 1
-	evidence[site] = true
-	dossier.record(RECORDS[site - 1])
-	if _expert:
-		trust[leader] = true
-	sound = &"objective_ping"
-	talk(Page.FINDING)
-
-
 func talk(next: Page) -> void:
 	page = next
 	mode = Mode.TALK
@@ -150,22 +148,35 @@ func leave() -> void:
 	mode = Mode.WALK
 
 
-func _choose(member: int) -> void:
+func available(member: int) -> bool:
+	return member >= 0 and member < trust.size() and not (debt and member == signer)
+
+
+func next_leader(direction: int) -> int:
+	var candidate := posmod(leader + direction, 3)
+	return candidate if available(candidate) else posmod(candidate + direction, 3)
+
+
+func freed() -> bool:
+	return employer in [Hire.FUSE, Hire.CREW]
+
+
+func carries_gold() -> bool:
+	return employer in [Hire.GILT, Hire.CREW] or (employer == Hire.BRINE and not debt)
+
+
+func hire(boss: Hire) -> void:
+	employer = boss
+	paid = 0
+	if not available(leader):
+		choose_leader(0)
+
+
+func choose_leader(member: int) -> void:
 	if leader != member:
 		swaps += 1
 		leader = member
 		sound = &"servo"
-
-
-func _begin(expert: bool) -> void:
-	_armed = false
-	_expert = expert
-	if expert:
-		_choose(ShiftQuay01.SPECIALIST[site])
-	trades.start(site, expert, trust[leader])
-	rounds += 1
-	age = 0
-	mode = Mode.WORK
 
 
 func leverage() -> bool:
@@ -174,24 +185,12 @@ func leverage() -> bool:
 
 func choices() -> int:
 	match page:
-		Page.DENIED, Page.CLEARED, Page.BONDED, Page.BLOWBACK:
+		Page.DENIED, Page.CLEARED, Page.BONDED, Page.PAID:
 			return 1
+		Page.BLOWBACK:
+			return 3 if copied_key >= 0 else 2
+		Page.CALL:
+			return 2
 		Page.FAVOR, Page.REFUSAL, Page.ENDORSE, Page.FINDING, Page.RETRY:
 			return 2
 	return 3
-
-
-func _answer() -> void:
-	match page:
-		Page.JOB:
-			if row == 2:
-				leave()
-			else:
-				_begin(row == 0)
-		Page.RETRY:
-			if row == 0:
-				_begin(_expert)
-			else:
-				leave()
-		_:
-			_bench.answer(self)

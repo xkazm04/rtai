@@ -67,9 +67,7 @@ static func _touching(pier: YardPier, tick: int, old: Vector2, p: Vector2, ridin
 
 static func _pad(pier: YardPier, p: Vector2) -> Vector2:
 	var pad := Vector2.ZERO
-	if pier.id == 1 and p.x < pier.origin.x + 168.:
-		pad = pier.origin + Vector2(94., -60.)
-	elif pier.link == YardPier.Link.SPRING:
+	if pier.link == YardPier.Link.SPRING:
 		pad = pier.pad()
 	elif pier.link == YardPier.Link.FORK:
 		pad = pier.lower()
@@ -114,7 +112,7 @@ static func hit(f: YardRunner) -> void:
 	if f.immunity > 0:
 		return
 	var deck := f.map.at(f.latest)
-	if deck.drive != YardPier.Drive.PRESS:
+	if deck.drive != YardPier.Drive.PRESS or f.rescue.isolated(deck.id, f.tick):
 		return
 	var rise := deck.pier_arm(f.tick)
 	if rise < .28 or absf(f.p.x - deck.press()) > 54.:

@@ -67,7 +67,7 @@ func test_waiting_in_the_command_menu_preserves_initiative() -> void:
 	assert_true(battle.outcome.is_empty())
 
 
-func test_air_mail_pilot_flies_alternate_gates_and_finishes_cleanly() -> void:
+func test_intercept_pilot_flies_a_complete_dogfight() -> void:
 	var f := MailFlight.new()
 	var pilot := MailPilot.new()
 	var input := MailControls.new()
@@ -76,45 +76,51 @@ func test_air_mail_pilot_flies_alternate_gates_and_finishes_cleanly() -> void:
 		f.advance(input)
 	assert_eq(f.outcome, &"win")
 	assert_gte(f.tick, 3600)
-	assert_eq(f.hits, MailChart.STOPS.size())
-	assert_gt(f.express, 0)
-	assert_gt(f.burned, 0)
-	assert_gt(f.slowed, 0)
+	assert_gte(f.kills, MailChart.QUOTA + 1)
+	assert_true(f.cleared())
+	assert_gt(f.roll.landed, 0)
+	assert_gt(f.rockets, 0)
 
 
-func test_air_mail_requires_steering() -> void:
+func test_unattended_jet_is_shot_down() -> void:
 	var f := MailFlight.new()
 	var input := MailControls.new()
 	while f.outcome.is_empty() and f.tick <= f.DEADLINE:
 		f.advance(input)
 	assert_eq(f.outcome, &"loss")
-	assert_gt(f.missed, 0)
+	assert_eq(f.hull, 0)
+	assert_eq(f.shots, f.MAX_HULL)
+	assert_eq(f.kills, 0)
 
 
-func test_a_nearer_gold_fork_cannot_cancel_a_valid_blue_hit() -> void:
-	var index: int = 2
-	var point: Vector3 = MailChart.target(index).lerp(MailChart.target(index, true), .51)
-	assert_false(MailChart.near(index, point))
-	assert_true(MailChart.near(index, MailChart.target(index, true)))
-
-
-func test_a_single_timed_roll_earns_bonus_and_costs_no_ring() -> void:
-	var pilot := MailPilot.new()
+func test_manoeuvring_after_an_enemy_fires_can_avoid_the_salvo() -> void:
+	var f := MailFlight.new()
 	var input := MailControls.new()
+	while not f.salvo and f.tick < 300:
+		f.advance(input)
+	assert_eq(f.salvo, f.SALVO)
+	input.steer = Vector2.RIGHT
+	for i: int in f.SALVO:
+		f.advance(input)
+	assert_eq(f.evaded, 1)
+	assert_eq(f.hull, f.MAX_HULL)
+	assert_eq(f.roll.attempts, 0)
+
+
+func test_one_timed_roll_earns_a_bonus_and_prevents_damage() -> void:
 	var normal := MailFlight.new()
 	var trick := MailFlight.new()
-	while normal.index == 0 and normal.tick < 600:
-		pilot.steer(normal, input)
-		var frames: float = (normal.p.z - MailChart.STOPS[0].z) / normal.speed * 60.
+	var input := MailControls.new()
+	while not normal.hurt and normal.tick < 300:
+		input.evade = false
 		normal.advance(input)
-		input.roll = frames < 28.
+		input.evade = trick.salvo == 15
 		trick.advance(input)
-	assert_eq(normal.index, 1)
-	assert_eq(trick.index, 1)
+	assert_eq(normal.hull, normal.MAX_HULL - 1)
+	assert_eq(trick.hull, trick.MAX_HULL)
 	assert_eq(trick.roll.attempts, 1)
 	assert_eq(trick.roll.landed, 1)
-	assert_eq(trick.score, normal.score + MailRoll.BONUS)
-	assert_gte(trick.energy, normal.energy)
+	assert_gt(trick.score, normal.score)
 
 
 func test_flare_changes_the_battle_forecast_only_before_the_first_cast() -> void:

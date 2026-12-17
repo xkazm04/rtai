@@ -6,6 +6,7 @@ var _state: ExitChase04
 var _camera: Camera3D
 var _coach: Node3D
 var _vehicle: Node3D
+var _beads := preload("res://dev/field/exit/impact.gd").new()
 var _brush := ShaderMaterial.new()
 var _edge := ColorRect.new()
 var _smoke: Array[MeshInstance3D] = []
@@ -19,6 +20,7 @@ func build(car: Node3D, rear: Node3D, camera: Camera3D, chase: ExitChase04) -> v
 	_coach = rear
 	_vehicle = car
 	_state = chase
+	_beads.build(self, camera, path)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_edge)
@@ -82,12 +84,13 @@ func _draw() -> void:
 	for side: float in [-1., 1.]:
 		_jet(side)
 	_mark()
-	_impact()
 	_reward()
+	if not calm:
+		_beads.draw(_state, _vehicle)
 
 
 func _jet(side: float) -> void:
-	var p := Vector3(.194 * side, .369, 1.601)
+	var p := Vector3(.894 * side, .302, 2.581)
 	var flicker: float = 0. if calm else .106 * sin(_state.tick * .793 + side)
 	var boost: float = minf(1., _state.dash * .063)
 	var distance: float = smoothstep(14., 42., _state.speed) * .857 + .38 + flicker + boost * .38
@@ -103,16 +106,16 @@ func _jet(side: float) -> void:
 		var ribbon: PackedVector2Array = [
 			nozzle - normal * width, nozzle + normal * width, nozzle + dir
 		]
-		var tint := Color(.156, 1., .817, .119 + i * .074)
+		var tint := Color(1., .23, .017, .119 + i * .074)
 		if i == 4:
-			tint = Color("c2fff5")
+			tint = Color("ffedad")
 		draw_colored_polygon(ribbon, tint)
 	if calm:
 		return
 	for i: int in 3:
 		var offset: Vector2 = normal * (i - 1) * 7.
 		var end: Vector2 = nozzle.lerp(tip, 1.1 + .26 * sin(_state.tick * .307 + i))
-		draw_line(nozzle + offset * .55, end + offset, Color(.223, 1., .844, .63), 1.4, true)
+		draw_line(nozzle + offset * .55, end + offset, Color(1., .208, .048, .63), 1.4, true)
 
 
 func _mark() -> void:
@@ -149,21 +152,6 @@ func _badge(p: Vector2, unit: float) -> void:
 	draw_polyline(edge, Color("151e40"), 2.8 * unit, true)
 
 
-func _impact() -> void:
-	if _state.impact <= 7 or calm:
-		return
-	var t: float = (34 - _state.impact) / 27.
-	var center: Vector2 = _camera.unproject_position(
-		_vehicle.to_global(Vector3(_state.contact_side * 1.424, .64, -.77))
-	)
-	for i: int in 18:
-		var ray := Vector2.from_angle(i * 2.39)
-		var start: Vector2 = (
-			center + ray * (96. + 72. * sin(i * 1.77)) * t + Vector2.DOWN * t * t * 151.
-		)
-		draw_line(start, start + ray * 46. * (1. - t), Color("ffc64b"), 3.7 * (1. - t), true)
-
-
 func _reward() -> void:
 	if _state.caught == 0:
 		return
@@ -171,7 +159,7 @@ func _reward() -> void:
 	var origin := Vector3(_state.last_packet, .903, -1.7)
 	var p: Vector2 = _camera.unproject_position(_vehicle.to_global(origin))
 	var unit: float = minf(size.x / 1280., size.y / 800.)
-	var dest := (size - Vector2(1280., 800.) * unit) * .5 + Vector2(63., 43.) * unit
+	var dest := (size - Vector2(1280., 800.) * unit) * .5 + Vector2(1129., 41.) * unit
 	var gold := Color("ffbe26")
 	if calm:
 		return

@@ -18,7 +18,12 @@ func command(f: YardRunner, c: YardControl) -> void:
 		c.hook = end - f.p.x < 101.
 	if f.floor_id >= 0 and hold == 0:
 		var hazard := deck.press() - f.p.x
-		if deck.drive == YardPier.Drive.PRESS and hazard > 74. and hazard < 133.:
+		if (
+			deck.drive == YardPier.Drive.PRESS
+			and hazard > 74.
+			and hazard < 133.
+			and not f.rescue.isolated(deck.id, f.tick)
+		):
 			hold = 33
 		if deck.link == YardPier.Link.HOP and end - f.p.x < 35.:
 			hold = 33
@@ -37,7 +42,7 @@ func _variation(f: YardRunner, c: YardControl, deck: YardPier, edge: float) -> v
 		if f.floor_id < 0 and f.v.y > 322. and f.pogo == 0:
 			c.down = true
 			c.jump = false
-	if f.line.enabled and deck.id in [7, 14, 26, 33] and f.line.angle > .237:
+	if f.line.enabled and deck.id in [7, 11, 14, 22, 26, 33] and f.line.angle > .237:
 		c.jump = true
 	if deck.id in [5, 20] and f.coins.charge >= 3 and f.v.y > 230. and edge < -93.:
 		if not f.boosted and f.floor_id < 0:

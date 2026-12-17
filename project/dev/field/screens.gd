@@ -110,7 +110,7 @@ func pause(id: String, result: StringName, interactive: bool = true) -> void:
 			var copy: String = tr(&"FIELD__NEXT").format({"job": Roster.title(next)})
 			_focus = _button(_panel, copy, _pick.bind(next))
 	else:
-		_label(&"FIELD__SUCCESS" if result == &"win" else &"FIELD__FAIL", 38, PAPER)
+		_label(&"FIELD__SUCCESS" if result == &"win" else _loss(id), 38, PAPER)
 	var retry: Button = _button(_panel, tr(&"DELIVERY__RESTART"), _pick.bind(id))
 	@warning_ignore("return_value_discarded")
 	_button(_panel, tr(&"FIELD__BACK"), _board)
@@ -119,6 +119,19 @@ func pause(id: String, result: StringName, interactive: bool = true) -> void:
 	if not _focus:
 		_focus = retry
 	_focus.grab_focus.call_deferred()
+
+
+func _loss(id: String) -> StringName:
+	match id:
+		"01":
+			return &"FIELD__FAIL_01"
+		"04":
+			return &"FIELD__FAIL_04"
+		"07":
+			return &"FIELD__FAIL_07"
+		"10":
+			return &"FIELD__FAIL_10"
+	return &"FIELD__FAIL"
 
 
 func _button(container: Control, copy: String, action: Callable) -> Button:

@@ -3,22 +3,23 @@ extends RefCounted
 ## A repeatable alternate controller take. Install in a test host only with
 ## a binding snapshot. No reads from the scene or writes to the flight.
 
-const AXES: Array[StringName] = [&"move_right", &"move_up", &"fire", &"guard"]
-const BUTTON := &"melee"
+const AXES: Array[StringName] = [&"move_right", &"move_up", &"fire", &"aim_right", &"aim_up"]
+const BUTTONS: Array[StringName] = [&"melee", &"handbrake"]
 
 var pilot := MailPilot.new()
 var wish := MailControls.new()
 var _axis_events: Dictionary[StringName, InputEventJoypadMotion] = {}
-var _button: InputEventJoypadButton
+var _buttons: Dictionary[StringName, InputEventJoypadButton] = {}
 
 
 func install() -> bool:
-	pilot.dives.assign(MailChart.VIOLET)
 	for row: Dictionary in PlayerActions.shipped(true).rows:
 		var action := StringName(str(row.id))
 		if (
 			action not in AXES
-			and action not in [&"move_left", &"move_down", &"interact", &"handbrake", BUTTON]
+			and action not in [&"move_left", &"move_down", &"interact", &"roll"]
+			and action not in BUTTONS
+			and action not in [&"aim_right", &"aim_left", &"aim_down", &"aim_up"]
 		):
 			continue
 		if InputMap.has_action(action):
@@ -29,35 +30,37 @@ func install() -> bool:
 			InputMap.action_add_event(action, event)
 			if event is InputEventJoypadMotion and action in AXES:
 				_axis_events[action] = event
-			elif event is InputEventJoypadButton and action == BUTTON:
-				_button = event
-	return _axis_events.size() == AXES.size() and _button != null
+			elif event is InputEventJoypadButton and action in BUTTONS:
+				_buttons[action] = event
+	return _axis_events.size() == AXES.size() and _buttons.size() == BUTTONS.size()
 
 
 func send(f: MailFlight) -> void:
 	pilot.steer(f, wish)
-	# Throw away the first fare with a premature roll. Keep the third safe.
-	if f.index == 8:
-		wish.roll = f.p.z - MailChart.target(8).z < 39.
-	elif f.index == 21:
-		wish.roll = false
-	_move(wish.steer, wish.boost, wish.brake, wish.roll)
+	_move(wish)
+
+
+func point(value: Vector2) -> void:
+	_axis(&"aim_right", value.x)
+	_axis(&"aim_up", value.y)
+	Input.flush_buffered_events()
 
 
 func release() -> void:
-	_move(Vector2.ZERO, false, false, false)
+	point(Vector2.ZERO)
+	_move(MailControls.new())
 
 
-func _move(steer: Vector2, boost: bool, brake: bool, roll: bool) -> void:
-	var motion := steer.normalized() * (.178 + .822 * steer.length())
+func _move(c: MailControls) -> void:
+	var motion := c.steer.normalized() * (.178 + .822 * c.steer.length())
 	_axis(&"move_right", motion.x)
 	_axis(&"move_up", motion.y)
-	_axis(&"fire", float(boost))
-	_axis(&"guard", float(brake))
-	var press: InputEventJoypadButton = _button.duplicate()
-	press.device = 0
-	press.pressed = roll
-	Input.parse_input_event(press)
+	_axis(&"fire", float(c.fire))
+	for action: StringName in BUTTONS:
+		var press: InputEventJoypadButton = _buttons[action].duplicate()
+		press.device = 0
+		press.pressed = c.evade if action == &"handbrake" else c.missile
+		Input.parse_input_event(press)
 	Input.flush_buffered_events()
 
 

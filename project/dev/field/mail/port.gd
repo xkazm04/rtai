@@ -1,135 +1,162 @@
 class_name MailPort
 extends Node3D
-## Static landmarks share meshes. Altitude and route direction change the
-## composition between the tower district, open bay and sorting yard.
+## The fly-through block wraps behind the camera. Setbacks around the
+## promenade keep the wheel in view until the pilot passes its hub.
 
-const BRIDGES := MailChart.BRIDGES
-const HOOKS := MailChart.HOOKS
-const QUAYS: Array[int] = [0, 1, 3, 4, 7, 8, 11, 13, 16, 17, 20, 21, 23]
-
-var _paint := MailMetal.enamel()
-var _tower: ArrayMesh
-var _control: ArrayMesh
-var _ramps: ArrayMesh
-var _arms: Array[ArrayMesh] = []
-var _docks: Array[ArrayMesh] = []
-var _pieces: Array[MeshInstance3D] = []
-var _boats: Array[MeshInstance3D] = []
-var _quay: Array[Vector3] = []
-var _foam := ShaderMaterial.new()
-var _wash := PlaneMesh.new()
+const RUN := MailChart.RUN
+var _block: Array[Node3D] = []
+var _wheels: Array[Node3D] = []
+var _fair := MailLoop.new()
+var _lamp: Array[Node3D] = []
+var _glass := ShaderMaterial.new()
+var _bulbs := ShaderMaterial.new()
+var _beam := ShaderMaterial.new()
 
 
 func _ready() -> void:
-	_paint.set_shader_parameter(&"grit", 1.58)
-	_paint.set_shader_parameter(&"light_power", 1.1)
-	_tower = MailMast.new().tower()
-	_control = MailMast.new().traffic_control()
-	_ramps = MailArch.new().road()
-	_arms.append(MailArch.new().hook(-1.))
-	_arms.append(MailArch.new().hook(1.))
-	_docks.append(MailDock.new().pier(false))
-	_docks.append(MailDock.new().pier(true))
-	_foam.shader = preload("squall.gdshader")
-	_wash.size = Vector2(27., 62.)
-	var boat := MailDock.new().boat()
-	var island := MailBeacon.new().island()
-	var city := MailBeacon.new().city()
-	for i: int in MailChart.STOPS.size():
-		var p := MailChart.target(i)
-		_lanes(i, p)
-		_quays(i, p, boat)
-		_distant(i, p, island, city)
-
-
-func _lanes(i: int, p: Vector3) -> void:
-	var bridge := i in BRIDGES
-	var hook := i in HOOKS
-	var s := MailChart.side(i)
-	var width := 48. if i != 0 else 36.
-	if bridge:
-		var at := Vector3(p.x, MailChart.deck(i), p.z)
-		@warning_ignore("return_value_discarded")
-		_place(_ramps, at, Vector3.ONE, true)
+	_glass.shader = preload("facade.gdshader")
+	_bulbs.shader = preload("lights.gdshader")
+	_beam.shader = preload("light.gdshader")
+	var city := MailMetal.new()
+	var skyline := MailMetal.new()
 	for side: float in [-1., 1.]:
-		if not bridge and side != s:
-			continue
-		if not bridge and not hook and i % 2 == 0:
-			continue
-		var hanging := hook and side == s
-		var tower := _tower if hanging or (i + int(side)) % 3 != 0 else _control
-		var at := Vector3(p.x + side * width, 0., p.z)
-		var design := (p.y + 31. + sin(i * 2.83 + side) * 15.) / 100.
-		var scale_x := .79 if i == 0 else .944
+		for i: int in 24:
+			var z := -i * RUN / 24.
+			var plaza := i in range(1, 7) if side > 0 else i in range(14, 18)
+			if not plaza:
+				_tower(city, skyline, Vector3(62. * side, 0., z), i, 0)
+			if side < 0. or i not in range(3, 7):
+				_tower(city, skyline, Vector3(117. * side, 0., z - 15.), i, 1)
+			_tower(city, skyline, Vector3(188. * side, 0., z + 6.), i, 2)
+		var lower := Vector3(side * 63., -58., -RUN * .5)
+		city.cuboid(lower, Vector3(39., 92., RUN), Color("2d2438"))
+	var towers := city.finish()
+	var trim := skyline.finish()
+	var wheel := _fair.build()
+	var spot := _spotlight()
+	for i: int in 2:
+		var root := Node3D.new()
+		add_child(root)
+		_block.append(root)
 		@warning_ignore("return_value_discarded")
-		_place(tower, at, Vector3(scale_x, design, scale_x), true)
-		if hanging:
-			var height := MailChart.arm(i)
-			@warning_ignore("return_value_discarded")
-			_place(_arms[0 if side < 0. else 1], p + Vector3.UP * height, Vector3.ONE, true)
-
-
-func _quays(i: int, p: Vector3, boat: ArrayMesh) -> void:
-	var sign_x := 1. if i % 2 == 0 else -1.
-	if i in QUAYS:
-		var pier := Vector3(p.x + sign_x * 87., 0., p.z - 52.)
-		var wharf := _place(_docks[0 if i % 3 != 1 else 1], pier, Vector3.ONE, true)
-		if sign_x > 0.:
-			wharf.rotation.y = PI
-		var second := _place(_docks[1], pier + Vector3.RIGHT * sign_x * 56., Vector3.ONE, false)
-		second.rotation.y = PI
-	if i % 3 != 2:
-		var at := Vector3(p.x + sign_x * 34., 0., p.z - 68.)
-		var hull := _place(boat, at, Vector3(1.24, 1., 1.24), true)
-		var wake := MailMetal.mount(hull, _wash, _foam, Vector3(0, .35, 22.))
-		wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_boats.append(hull)
-		_quay.append(at)
-		hull.rotation.y = .217 * sin(i + .7)
-
-	if i in [0, 4, 8, 14, 18, 22]:
-		var inner := Vector3(p.x - sign_x * 26., 0., p.z - 92.)
-		var tug := _place(boat, inner, Vector3(.833, .908, .917), true)
-		_boats.append(tug)
-		_quay.append(inner)
-		tug.rotation.y = -.358 * sign_x
-
-
-func _distant(i: int, p: Vector3, island: ArrayMesh, city: ArrayMesh) -> void:
-	for s: float in [-1., 1.]:
-		if i % 2 == 0:
-			continue
-		var sea := s < 0. and i > 6 and i < 17
-		var far := Vector3(p.x + s * (174. if sea else 235.), 0., p.z)
-		var model := island if sea or i % 3 == 1 else city
-		var high := 1.33 + .46 * sin(i * 3.77 + s)
+		MailMetal.mount(root, towers, _glass)
 		@warning_ignore("return_value_discarded")
-		_place(model, far, Vector3(1., high, 1.3), false)
-
-
-func _place(model: Mesh, p: Vector3, scale_factor: Vector3, shadows: bool) -> MeshInstance3D:
-	var obj := MailMetal.mount(self, model, _paint, p)
-	obj.scale = scale_factor
-	if not shadows:
-		obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_pieces.append(obj)
-	return obj
+		MailMetal.mount(root, trim, _bulbs)
+		_prom(root, wheel)
+		_floods(root, spot)
 
 
 func update(f: MailFlight, t: float) -> void:
-	for obj: MeshInstance3D in _pieces:
-		var depth := f.p.z - obj.position.z
-		obj.visible = depth > -104. and depth < 698.
-	_foam.set_shader_parameter(&"clock", t)
-	for i: int in _boats.size():
-		var hull := _boats[i]
-		var phase := t + i * 6.41
-		hull.position = (
-			_quay[i]
-			+ Vector3(
-				3. * cos(phase * .19),
-				.18 * sin(phase),
-				clampf((_quay[i].z / -39.4 - t) * 1.84, -23., 23.)
-			)
-		)
-		hull.rotation.z = sin(phase * 1.1) * .025
+	for i: int in _block.size():
+		_block[i].position.z = MailChart.block(f.p.z, i)
+	var angle := _fair.revolve(t)
+	for wheel: Node3D in _wheels:
+		wheel.rotation.z = angle
+	for i: int in _lamp.size():
+		var lamp := _lamp[i]
+		lamp.rotation.z = .554 + .383 * sin(t * 1.697 + i * 3.59)
+	_glass.set_shader_parameter(&"clock", t)
+	_bulbs.set_shader_parameter(&"clock", t)
+
+
+func _tower(city: MailMetal, trim: MailMetal, at: Vector3, i: int, row: int) -> void:
+	var angle := i * 6.546 + at.x * 1.56 + row * 2.628
+	var h := 75. + (1. + sin(angle * 5.41)) * 56. + row * 37.
+	var w := 29. + 5.3 * sin(angle * 1.451) + row * 9.728
+	at.x += 4. * cos(angle)
+	var p := at + Vector3.UP * (h * .5 - 59.)
+	var tone := Color(.207 + .061 * sin(angle), .218, .29 + .078 * cos(angle))
+	var bevel := 9. if i % 4 == 0 else .645
+	city.box(p, Vector3(w, h, 33.), tone, bevel)
+	var crown := at + Vector3.UP * (h - 59.)
+	city.box(crown, Vector3(w * .73, 11.37, 26.8), tone, .476)
+	_roof(trim, crown, w, i)
+	var neon := Color("bd48eb") if i % 3 else Color("6b8afb")
+	for side: float in [-1., 1.]:
+		var antenna := crown + Vector3(w * .251 * side, 13., -11.)
+		trim.cuboid(antenna, Vector3(.34, 21., .39), MailMetal.TIRES)
+		trim.cuboid(antenna + Vector3.UP * 10.51, Vector3(.46, .725, .46), Color("ff2c34"))
+		if i % 2 == 0:
+			var rib := p + Vector3(side * (w * .5 - .146), .0, 5.)
+			trim.cuboid(rib, Vector3(.62, h, 1.7), MailMetal.TIRES)
+			trim.cuboid(rib + Vector3(0., 2., .79), Vector3(.76, h * .87, .32), neon)
+	if i % 3:
+		for j: int in 3:
+			var belt := crown + Vector3.UP * (3. - j * .781)
+			trim.cuboid(belt, Vector3(w * .75, .334, 27.1), neon)
+
+
+func _roof(m: MailMetal, p: Vector3, w: float, index: int) -> void:
+	var lift := p + Vector3.UP * 6.
+	var sign_lamp := Color("ff2748")
+	m.cuboid(lift, Vector3(w * .741, 1.67, 27.343), m.SLATE)
+	m.cuboid(lift + Vector3.UP * .71, Vector3(w * .752, .321, 27.671), m.TIN)
+	if index % 3 == 0:
+		for i: int in 4:
+			var d := Vector3((i - 1.5) * w * .15, 1.957, 3.)
+			m.cuboid(lift + d, Vector3(w * .13, 2.638, 9.), m.TIRES)
+			m.cuboid(lift + d + Vector3.UP * 1.336, Vector3(w * .137, .291, 9.295), m.TIN)
+		return
+	var z := 17. + 16. * sin(index * 3.415)
+	var tip := lift + Vector3.UP * (12. + z)
+	m.girder(lift, tip, .763, m.TIRES)
+	m.cuboid(tip, Vector3(.854, .916, .854), sign_lamp)
+	for s: float in [-1., 1.]:
+		var base := lift + Vector3(s * w * .164, 1., .0)
+		m.girder(base, tip - Vector3.UP * 6., .317, m.SLATE)
+		m.cuboid(base + Vector3.UP * 3.1, Vector3(.454, 7.235, .447), m.TIN)
+		m.cuboid(base + Vector3.UP * 6.912, Vector3(.561, .878, .557), sign_lamp)
+
+
+func _prom(root: Node3D, wheel: ArrayMesh) -> void:
+	var p := Vector3(91., 28., -205.)
+	var hinge := Node3D.new()
+	root.add_child(hinge)
+	hinge.position = p
+	hinge.rotation.y = -.542
+	var spine := MailMetal.new()
+	for side: float in [-1., 1.]:
+		var foot := Vector3(31. * side, -84., -.0)
+		for z: float in [-6., 6.]:
+			var tip := Vector3.BACK * z
+			spine.girder(foot + tip, tip, 2.1, MailMetal.SLATE)
+			spine.girder(foot + tip * 1.217, tip * 1.217, .383, Color("d776ff"))
+	@warning_ignore("return_value_discarded")
+	MailMetal.mount(hinge, spine.finish(), _bulbs)
+	_wheels.append(MailMetal.mount(hinge, wheel, _bulbs))
+	var cars := MultiMeshInstance3D.new()
+	cars.multimesh = _fair.cabins
+	cars.material_override = _bulbs
+	cars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hinge.add_child(cars)
+
+
+func _spotlight() -> ArrayMesh:
+	var m := MailMetal.new()
+	m.cuboid(Vector3(0., -27., 0.), Vector3(1., 54., 1.), m.TIRES)
+	m.cuboid(Vector3(0., -8., 0.), Vector3(1.7, .716, 1.7), m.CITRUS)
+	m.drum(Vector3.ZERO, 2.21, 3.8, m.SLATE, m.AXLE)
+	m.drum(Vector3.LEFT * 1.968, 1.679, 1.311, m.TIRES, m.AXLE)
+	m.drum(Vector3.LEFT * 2.311, 1.498, 1.124, Color("ffad47"), m.AXLE)
+	m.drum(Vector3.LEFT * 2.591, 1.217, .684, Color("ffda79"), m.AXLE)
+	for s: float in [-1., 1.]:
+		m.cuboid(Vector3(0., -.891, s * 2.347), Vector3(1., 4.7, .62), m.SLATE)
+		m.cuboid(Vector3(0., -.161, s * 2.679), Vector3(.51, .641, .39), m.TIN)
+	return m.finish()
+
+
+func _floods(root: Node3D, spot: ArrayMesh) -> void:
+	var lamp := QuadMesh.new()
+	lamp.size = Vector2(114., 45.)
+	for i: int in 11:
+		var side := -1. if i % 2 else 1.
+		var at := Vector3(41.8 * side, 12. + 8.5 * sin(i * 2.451), -29. - RUN * i / 11.)
+		var pole := MailMetal.mount(root, spot, _bulbs, at)
+		pole.rotation.y = PI if side < 0 else 0.
+		var axis := Node3D.new()
+		root.add_child(axis)
+		axis.position = at
+		axis.rotation.y = pole.rotation.y
+		_lamp.append(axis)
+		@warning_ignore("return_value_discarded")
+		MailMetal.mount(axis, lamp, _beam, Vector3.LEFT * 58.)

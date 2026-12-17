@@ -1,98 +1,93 @@
-# Air Mail
+# Blackout Overpass
 
-Start `node tools/dev/field.mjs play 10` in the repository root. The host adds
-`project/dev/field/mail/game.tscn`, owns pause and retry, and keeps the campaign independent
-of the delivery. Rivet has 85 seconds to clear the final ring across three eight-gate districts.
-Each missed ring or sustained contact with a lane edge costs hull. Three clean centers restore
-one point. A gold ring repairs a point and grants a short burst of speed.
+Run `node tools/dev/field.mjs play 10` in the repository root. Rivet flies a twin jet
+through a storm over the expressway. The host owns pause and retry. This mission keeps
+its score in the current session.
+
+Down 16 interceptors and survive the first minute. The amber countdown tells you when
+the squadron leader can enter. Destroy the jet marked **ACE** before the 100-second
+clock runs out. Losing all seven hull sections ends the sortie.
 
 | Action | Mouse and keyboard | Default Xbox layout |
 | --- | --- | --- |
-| Climb, dive and bank | W A S D or arrows | Left stick or D-pad |
-| Boost | Left click or E | RT or A |
-| Brake and line up | Right click or Space | LT or B |
-| Roll | F | X |
+| Climb, dive and bank | WASD or arrows | Left stick or D-pad |
+| Aim independently | Mouse | Right stick |
+| Hold for cannon fire | Left click or E | RT or A |
+| Launch a locked missile | F or right click | X |
+| Roll clear | Space or Ctrl | B |
+| Toggle instruments | R | Right stick click |
 
-The hollow triangle forecasts where the craft will cross if you release the steering controls.
-Its pointer shows which way to correct. Braking near a ring eases the craft toward the selected
-opening. A roll costs one fifth of the boost bar and is available once per gate. In a manual
-run the timing strip appears as the crossing approaches. Tap during the mint band and stay
-on center for 250 bonus points and a refill.
+Steer to line up a target, or aim the gun separately while dodging. E returns the
+sight to forward fire. On a controller the sight recentres shortly after you release
+the right stick. The jet maintains forward speed and levels its wings when you let go.
+The flight envelope keeps you clear of the buildings and the bridge decks.
 
-## Try a fragile fare
+## Read the fight
 
-At gates 8, 16 and 21, follow the violet ribbon under the road and aim between the three
-horizontal lights on either side. Get below the road early. The route narrows 32 metres
-before the bridge. The upper mint ring remains open. Either ring advances the course once.
+- A small cross marks the gun direction. Gold brackets show the selected target and
+  its armour. Keep aiming at the same pilot for 0.3 seconds. Blue brackets mean the
+  missile is ready. Holding the launch button fires on lock. A missile takes six of
+  a standard interceptor's seven armour points.
+- The red chevron and charging sound warn you that a pilot is lining up a strafe.
+  Destroy it before release to prevent that attack. Once rounds are in flight, break
+  away from the firing line or roll just before impact. Some pilots lead their shots,
+  so reverse your turn on a change-of-heading warning.
+- A roll protects you for 39 ticks and recharges after 119 ticks. Release the control
+  before the next roll. A roll through incoming fire earns 100 points.
+- Each four kills without taking a hit restore one missing hull section. Keep hunting
+  after the first 16 for more points and a chance to repair before the ace arrives.
+- The ace has 34 armour points, leads every shot and makes a rolling break at half
+  armour. The upper-left instrument tracks its health. Compact mode leaves the gun
+  sight, horizon, threat cues and critical hull warning visible.
 
-A passenger rides on the right wing for one leg. Brake for the climb out of the bridge and
-watch the fare slip. Hitting the next ring pays 500 points. A perfect roll pays 1,000 plus
-the usual roll bonus. Starting a roll commits the fare. Roll too early, too late or off center
-and the bot comes apart, even if you keep the stamp. Hitting a lane edge or missing the ring
-also loses the fare. A delivered passenger unfolds a pair of glider wings and leaves intact.
+## Engine
 
-## Reuse the course
+The stable field ID is `10` and the adapter is `project/dev/field/mail/game.tscn`.
+The engine keeps the existing `Mail` class prefix. To reuse it, construct `MailFlight`
+and call `advance` once per 60 Hz tick with a `MailControls`. Check `outcome` for
+`win` or `loss` and call `report()` for the combat totals. The simulation requires
+no scene nodes or physics bodies.
 
-- `MailChart` stores the route along negative Z. Set bridge gates in `BRIDGES`, gold
-  alternatives in `FORKS` and optional hatches in `VIOLET`. Keep at least one regular leg
-  between hatches, a free exit to the next ring, and room for the full aperture above the
-  sea floor. Check the exit both at cruise and with a braked climb. `below`, `choice`,
-  `offset` and `aperture` serve the brake assist, flight test and sight. The crossing test
-  interpolates the craft center between consecutive ticks.
-- `MailFlight.advance` consumes one `MailControls` at 60 Hz. The live reader and
-  `MailPilot.steer` share that lane. `MailRoll` scores the crossing first. `MailParcel`
-  then settles the outstanding fare and can issue one new ticket. Its lift limiter eases
-  upward steering until the trailing edge clears the truss, only after a successful pickup.
-  The event tick, outcome and total paid are sufficient to drive other fare presentations.
-- `MailCourse.aperture` scales the visible ring and its rack together at the very end
-  of an off-center pass and holds them clear of the chase camera. The scoring radius
-  stays fixed. `MailChase` begins looking up just before a steep exit. The camera rolls
-  less than the airframe. `MailGauges` leaves the lower portion of the pitch scale off the
-  projected cockpit silhouette.
-- `MailRide` separates body inertia, glances, shoulder response and hand positions from
-  simulation. Advance once per tick with the current bank, hit and roll state. The sockets
-  are in the airframe's local space. `MailGrip` solves each elbow toward an outer pole.
-  The opening salute releases one hand while the bar stays under steering control.
-  `MailScarf` propagates a bend from collar to tip. `MailSpoilers` moves the outer brakes,
-  sheds a panel on impact and restores it when the corresponding damage is repaired.
-- `MailHanger` and `MailRider` use the same aerials, lamp shapes and three-stripe wings.
-  `MailPassenger` uses prebuilt separate parts for boarding, bracing, a safe departure
-  and a broken fare. `MailDispatch` presents the fare in a perforated slip. Its four
-  optional `@joke` rows use the same `Loc.t` base keys as the regular lines.
-- Reduced motion keeps a steady horizon and field of view, suppresses the visible full
-  roll and wingtip streaks, and softens secondary motion. Crossings still use the same
-  inputs, timings and scoring. Hit reaction controls camera and body recoil separately.
+- `MailChart` owns the flight envelope, formation paths, pace and mission timing.
+  `MailSquadron` schedules each attack. `MailInterceptor` carries a pilot from
+  formation through a strafe and breakaway.
+  A downed pilot cannot attack again. Each slot holds a falling wreck before the
+  replacement enters. The leader uses a distinct manoeuvre and livery.
+- `MailFlight` chooses the closest normalised aim error. Player weapons resolve on the
+  firing tick. Tracers show the path. An enemy salvo resolves after a 39-tick delay
+  against its stored aim point. Steering and `MailRoll` can both defeat that shot.
+- `MailPilot` writes ordinary steering, cannon, missile and roll commands.
+  `MailPadRoute` injects the same decisions as controller events in a test host.
+  `MailControls.target` converts screen aim into a camera ray for the manual route.
+- `MailAirframe` lofts both aircraft from painted cross-sections. `MailWing` adds
+  the swept panels, fins and pylons. `MailWake` uses their attachment points to
+  place tracers, smoke and engine exhaust on the two `MailStreaks` surfaces.
+  `MailFleet` poses the opposing formation. `MailChase` banks the horizon less than
+  the airframe. Reduced motion keeps the horizon and field of view stable, hides
+  wingtip wakes and suppresses the full visual roll. Combat timing remains identical.
+- `MailPort` and `MailCourse` reuse two blocks of city geometry. The moving cars
+  follow the same road curve as the tarmac. `MailLoop` suspends upright cabins on
+  a rotating observation wheel. `MailHorizon` draws the procedural cloud bank,
+  lightning and rain. `MailSound` synthesises the turbine and wind in memory and
+  uses the shared mixer for weapons, music and city ambience.
 
-## Art references
-
-The shell profile, service block and diagonal collar follow the existing
-`project/features/characters/art/view/p55/rivet_bust_card.png`. The two warm eyes and
-carrying loop come from `project/features/characters/art/d5/portraits/rivet_neutral.png`.
-The cockpit claws use `project/features/characters/art/d5/rivet/claw_grip.png` as a
-silhouette reference. All new geometry is procedural.
-
-[R8's racing design interview](https://www.unrealengine.com/developer-interviews/how-formula-fusion-nailed-the-feeling-of-fast)
-informed the extra detail on the slow dive, pickup and climb.
-[Microsoft's guidance on visual motion](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/117)
-informed the stable field of view and restrained secondary movement in reduced motion.
-[Riot's notes on clarity](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)
-informed the winged silhouette and the separate on-screen fare receipt.
+The A02 concept guided the staging. All new geometry, surface effects and the
+turbine loop are procedural. The game loads no concept artwork.
 
 ## Verify
 
 ```powershell
-node tools/tests/run_unit.mjs --select=test_studio_mail,test_field_harbour
+node tools/tests/run_unit.mjs --select=test_studio_mail,test_mail_controls,test_field_harbour
 node tools/dev/field.mjs check 10
-$env:RTAI_FIELD_TICKS='1,11,119,753,2604,2644,2730,2912,2924,2981,4054'
+$env:RTAI_FIELD_TICKS='1,8,29,39,65,188,225,1045,1450,3610,3700,3760,3860'
 node tools/dev/field.mjs review 10
-node tools/dev/field.mjs bench 10
 node tools/dev/field.mjs film 10
+node tools/dev/field.mjs bench 10
 ```
 
-Look in `build/field/10/` for the outcome, screenshots, pacing and film. Measure pacing in
-the live window separately from movie encoding. The pilot takes the second violet gate and
-rolls through the high gold exit. `project/tests/unit/test_studio_mail.gd` runs the alternate
-`MailPadRoute` through the input map. It collects all three passengers, misses a roll,
-doubles the second fare and plays the third safe. That test injects controller events and
-restores the action map. Check actual controller comfort separately, including the first
-steep climb and the optional roll with reduced motion enabled.
+Look in `build/field/10/` for the mission totals, stills, recorded flight and pacing.
+Measure pacing separately from movie encoding. The tests cover missed and timed
+defences, weapon tracking, repair, the leader's arrival, timeout, replay and the
+controller action map. Additional routes compare intermittent digital steering,
+continuous movement with independent aim and firing without steering. Those scripted
+runs cannot establish comfort on physical hardware.

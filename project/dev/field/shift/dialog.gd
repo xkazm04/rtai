@@ -1,8 +1,8 @@
 extends RefCounted
 ## The brass speaker plate, beveled response slots and portrait wells retain a
 ## reserved margin for controller selection. All words are live localized labels.
-const ROYAL := Color("242543")
-const TEAL := Color("00515a")
+const ROYAL := Color("451f46")
+const TEAL := Color("163447")
 const PAPER := Color("fff5d8")
 const WARNING := Color("ff996e")
 const RISK: Array[int] = [
@@ -10,18 +10,23 @@ const RISK: Array[int] = [
 ]
 const BASE := Rect2(26., 589., 1228., 184.)
 
+var _call := preload("res://dev/field/shift/phone.gd").new()
+
 
 func draw(h: ShiftHUD01) -> void:
 	var c: ShiftCase01 = h.state
 	var who: int = h.scriptbook.speaker(c)
 	var words: Array[StringName] = h.scriptbook.speech(c)
 	_sheet(h)
-	h.portrait(Rect2(47, 582, 173, 172), who, false)
+	if who >= 4:
+		_call.draw(h, who == 4)
+	else:
+		h.portrait(Rect2(47, 582, 173, 172), who, false)
 	_speaker(h, tr(h.scriptbook.NAMES[who]))
 	_quote(h, Loc.t(words[0]))
 	for i: int in c.choices():
 		_row(h, i, Loc.t(words[i + 1]))
-	if c.age >= 240:
+	if c.age >= 240 and c.page != ShiftCase01.Page.BLOWBACK:
 		_guide(h)
 
 
@@ -91,7 +96,9 @@ func _row(h: ShiftHUD01, i: int, words: String) -> void:
 	var focus: bool = h.state.row == i
 	var box: Rect2 = h.row_box(i).grow(-2.)
 	var risk: bool = i == 1 and h.state.warned and h.state.page in RISK
-	risk = risk or (i == 0 and h.state.page == ShiftCase01.Page.CROSS)
+	risk = risk or (i == 0 and h.state.page in [ShiftCase01.Page.CROSS, ShiftCase01.Page.OWE])
+	if i == 0 and h.state.page == ShiftCase01.Page.CALL:
+		risk = h.state.caller == ShiftCase01.Hire.GILT
 	if risk:
 		h.plate(box.grow(3.2), h.INK, 11.)
 		h.plate(box.grow(2.5), PAPER if focus else WARNING, 11.)

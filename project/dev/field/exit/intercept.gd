@@ -1,6 +1,6 @@
 extends RefCounted
 ## Gates are swept on the longitudinal clock. A shoulder scrape deflects the
-## buggy. A square hit costs speed and sends the other machine over the rail.
+## car. A square hit costs speed and sends the other machine over the rail.
 
 
 func rails(car: ExitChase04) -> void:

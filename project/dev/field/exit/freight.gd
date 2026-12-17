@@ -1,6 +1,6 @@
 class_name ExitFreight04
 extends RefCounted
-## Each gate has a viable line on both sides. A packet of cargo can lead into a second,
+## Each gate has a viable line on both sides. A crown can lead into a second,
 ## faster line across the next bend. Lap coordinates are in metres.
 
 enum Kind { PARCEL, BLOCK, PAD, RAMP, TUG }
@@ -43,7 +43,7 @@ func _init() -> void:
 
 
 func _split() -> void:
-	# Chase over the high viaduct or dive through the parcel sidings.
+	# Chase over the high viaduct or dive through the crown district.
 	_row(1170, 3., Kind.RAMP, -1)
 	_row(1170, -3., Kind.PARCEL, 1)
 	_row(1191, 3., Kind.BLOCK, -1)

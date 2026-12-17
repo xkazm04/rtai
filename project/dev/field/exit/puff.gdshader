@@ -13,8 +13,8 @@ void fragment() {
 	float core = length(p+vec2(.163,.19)) + .07*cos(a*5.+index);
 	float glint = smoothstep(.592,.63,core) * (1.-smoothstep(.62,.67,core));
 	float shade = smoothstep(.614,.641,core);
-	vec3 cream = vec3(1.,.921,.956);
-	vec3 dusk = vec3(.481,.524,.759);
+	vec3 cream = vec3(.342,.147,.219);
+	vec3 dusk = vec3(.213,.103,.188);
 	ALBEDO = mix(cream,dusk,.06+shade*.773) + glint*.139;
-	ALPHA = scallop*(1.-smoothstep(.55,1.,age))*.941;
+	ALPHA = scallop*(1.-smoothstep(.55,1.,age))*.621;
 }

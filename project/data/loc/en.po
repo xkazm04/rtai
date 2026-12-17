@@ -1325,10 +1325,10 @@ msgid "FIELD__GENRE_09"
 msgstr "Deckbuilder"
 
 msgid "FIELD__NAME_10"
-msgstr "Air Mail"
+msgstr "Blackout Overpass"
 
 msgid "FIELD__GENRE_10"
-msgstr "Arcade flight"
+msgstr "Air combat"
 
 msgid "FIELD__RAW"
 msgstr "Language    /    Uncensored"
@@ -1721,16 +1721,16 @@ msgid "EXIT04__STICK"
 msgstr "[move] Steer   [fire]/[use] Gas   [guard]/[melee] Brake   [handbrake] Drift • release to boost"
 
 msgid "EXIT04__TASK"
-msgstr "Finish within 25 m of the truck or collect {n} parcels"
+msgstr "Beat both rivals or buy the result with {n} crowns"
 
 msgid "EXIT04__FORK"
-msgstr "‹   Truck lane                          Parcel lane   ›"
+msgstr "‹   Stunt ramps                         Crown alley   ›"
 
 msgid "EXIT04__GOT"
-msgstr "Manifest secured   •   Reach the finish"
+msgstr "Judges paid   •   Reach the finish"
 
 msgid "EXIT04__LOSING"
-msgstr "Losing the truck   •   Hold [{key}] for gas"
+msgstr "Rivals pulling away   •   Hold [{key}] for gas"
 
 msgid "EXIT04__LEAD"
 msgstr "{n} m"
@@ -1742,7 +1742,7 @@ msgid "EXIT04__FINAL"
 msgstr "Final bend   •   Reach the chequered line"
 
 msgid "EXIT04__TAIL"
-msgstr "Catch the truck   •   Finish within 25 m"
+msgstr "Too few crowns to bribe the judges. Finish first!"
 
 msgid "EXIT04__HEAD"
 msgstr "His head is still on the clock."
@@ -1787,7 +1787,7 @@ msgid "EXIT04__HIGH@joke"
 msgstr "Look at that bastard's corner office."
 
 msgid "EXIT04__LOW"
-msgstr "Freight gets the basement."
+msgstr "Cheap seats down here."
 
 msgid "EXIT04__LOW@joke"
 msgstr "Down in the guts of this shithole."
@@ -1799,10 +1799,10 @@ msgid "EXIT04__RUBBER@joke"
 msgstr "Those were the good fucking tires."
 
 msgid "EXIT04__BONUS"
-msgstr "I've earned a paid bathroom break."
+msgstr "The judges take cash."
 
 msgid "EXIT04__BONUS@joke"
-msgstr "All that for a paid piss break."
+msgstr "We just bought the damn podium."
 
 msgid "RELAY__TAG"
 msgstr "TAG CARRIERS"
@@ -1939,134 +1939,14 @@ msgstr "EARLY RETIREMENT"
 msgid "RELAY__PENSION@joke"
 msgstr "SHIT. I HAD A PENSION."
 
-msgid "MAIL__PORT"
-msgstr "PARCEL PORT"
-
-msgid "MAIL__BAY"
-msgstr "TIDAL BAY"
-
-msgid "MAIL__SORT"
-msgstr "POST CENTRAL"
-
 msgid "MAIL__TIME"
-msgstr "TIME"
-
-msgid "MAIL__PTS"
-msgstr "PTS"
+msgstr "TIME LEFT"
 
 msgid "MAIL__INTRO"
-msgstr "[move]   Fly through the rings"
-
-msgid "MAIL__THRUST"
-msgstr "[fire]   Boost    [handbrake]   Air brake"
-
-msgid "MAIL__CENTER"
-msgstr "Three clean centers repair a hull point"
-
-msgid "MAIL__ALT"
-msgstr "Gold rings repair and boost"
-
-msgid "MAIL__BRAKE"
-msgstr "Hold [guard] to slow down and line up"
-
-msgid "MAIL__LAST"
-msgstr "Finish through the final ring"
-
-msgid "MAIL__PRESS"
-msgstr "[fire]   Boost to beat the clock"
-
-msgid "MAIL__DAMAGE"
-msgstr "Lane edge   •   Steer inward"
-
-msgid "MAIL__MISSING"
-msgstr "Missed ring"
-
-msgid "MAIL__REPAIR"
-msgstr "Hull repaired"
-
-msgid "MAIL__BULL"
-msgstr "Clean center"
-
-msgid "MAIL__GOLD"
-msgstr "Express route"
-
-msgid "MAIL__ACK"
-msgstr "Stamp collected"
-
-msgid "MAIL__RUN"
-msgstr "{n} linked"
-
-msgid "MAIL__CRITICAL"
-msgstr "Last hull point"
+msgstr "[move]   Fly     [fire]   Cannons     [handbrake]   Roll"
 
 msgid "MAIL__AIM"
-msgstr "Steer the triangle inside the ring"
-
-msgid "MAIL__TRICK"
-msgstr "[melee]   Roll through the center"
-
-msgid "MAIL__SPIN"
-msgstr "[melee]   Roll now"
-
-msgid "MAIL__WRONG"
-msgstr "Roll missed"
-
-msgid "MAIL__SWEET"
-msgstr "Precision roll   +{n}"
-
-msgid "MAIL__EMPTY"
-msgstr "Roll needs one fifth of the boost bar"
-
-msgid "MAIL__FRAGILE"
-msgstr "FRAGILE   +{n}"
-
-msgid "MAIL__UNDER"
-msgstr "Pick up below the bridge"
-
-msgid "MAIL__TRAPPED"
-msgstr "HANDLE WITH CARE"
-
-msgid "MAIL__TRAPPED@joke"
-msgstr "DON’T FUCKING ROLL"
-
-msgid "MAIL__SAFE"
-msgstr "Climb to the next ring for {n}"
-
-msgid "MAIL__WAGER"
-msgstr "Roll on center for {n}"
-
-msgid "MAIL__RISK"
-msgstr "Bad roll loses the fare"
-
-msgid "MAIL__PUNCH"
-msgstr "Delivered   +{n}"
-
-msgid "MAIL__PUNCH@joke"
-msgstr "In one damn piece   +{n}"
-
-msgid "MAIL__PAID"
-msgstr "FARE PAID"
-
-msgid "MAIL__DOUBLE"
-msgstr "DOUBLE FARE"
-
-msgid "MAIL__SPILL"
-msgstr "LOST IN TRANSIT"
-
-msgid "MAIL__SPILL@joke"
-msgstr "OH FUCK, MY LEGS"
-
-msgid "MAIL__SCRAP"
-msgstr "Passenger lost   +0"
-
-msgid "MAIL__COMMITTED"
-msgstr "FARE AT RISK"
-
-msgid "MAIL__DOUBLE_OR"
-msgstr "DOUBLE OR LOSE IT"
-
-msgid "MAIL__DOUBLE_OR@joke"
-msgstr "DOUBLE OR SCRAP"
+msgstr "[aim]   Aim     Down 16 jets to draw out their ace"
 
 msgid "SHIFT__RIVET"
 msgstr "RIVET"
@@ -2078,88 +1958,88 @@ msgid "SHIFT__TOW"
 msgstr "TOW"
 
 msgid "SHIFT__FOREMAN"
-msgstr "FOREMAN"
+msgstr "DON BRINE"
 
 msgid "SHIFT__DESK"
-msgstr "Checkpoint"
+msgstr "The Don"
 
 msgid "SHIFT__COLD"
-msgstr "Cold bay"
+msgstr "Lock clinic"
 
 msgid "SHIFT__SCALE"
-msgstr "Weighbridge"
+msgstr "Gold scales"
 
 msgid "SHIFT__TRAM"
-msgstr "Tram clock"
+msgstr "Wire room"
 
 msgid "SHIFT__CAFE"
-msgstr "Union table"
+msgstr "Smoke den"
 
 msgid "SHIFT__EXIT"
-msgstr "Bonded gate"
+msgstr "Street lift"
 
 msgid "SHIFT__OPENING"
-msgstr "Which idiot signed the death certificate for crate 54?"
+msgstr "You want work? Find out who sold my barman. Every boss in town reads my book."
 
 msgid "SHIFT__SEAL"
-msgstr "Show him the dispatch stamp"
+msgstr "Take the case"
 
 msgid "SHIFT__FAVOR"
-msgstr "Call in a favor"
+msgstr "Buy a place in his book"
 
 msgid "SHIFT__WALK"
 msgstr "Walk away"
 
 msgid "SHIFT__PASS"
-msgstr "Stamped out at 07:50. Find two logs that put 54 here after eight."
+msgstr "Theo clocked out at 07:50. Day crew took over at eight. Find two traces after that."
 
 msgid "SHIFT__SEARCH"
-msgstr "Search the quay"
+msgstr "Search the Sump"
 
 msgid "SHIFT__BLUFF"
-msgstr "Swear it left at 07:50"
+msgstr "Blame the night crew"
 
 msgid "SHIFT__CREDIT"
-msgstr "One signature gets you out. The signer takes a night on the press."
+msgstr "Bring a guarantor. I get one of your crew for a night. You get a job."
 
 msgid "SHIFT__TO_CAFE"
-msgstr "Go to the union table"
+msgstr "Ask in the smoke den"
 
 msgid "SHIFT__FROST"
-msgstr "The cooler still has a pulse. Three good readings should give us a time."
+msgstr "The clinic logs every slave collar. Three clean pulses and I can read Theo’s."
 
 msgid "SHIFT__WEIGHT"
-msgstr "Carbon copy under the scale. Three lifts and I can get it out."
+msgstr "They weigh the sacks here. Three lifts and I can pull the carbon slip."
 
 msgid "SHIFT__CLOCK"
-msgstr "Crate 54 tripped this bell. Tune in all three contacts."
+msgstr "The Don records every call. Match three signals and we can listen in."
 
 msgid "SHIFT__PATCH_SKILL"
-msgstr "Let Patch read the seal"
+msgstr "Let Patch tap the lock  ·  Earn trust"
 
 msgid "SHIFT__TOW_SKILL"
-msgstr "Ask Tow to lift the scale"
+msgstr "Put Tow on the winch  ·  Earn trust"
 
 msgid "SHIFT__RIVET_SKILL"
-msgstr "Have Rivet tune the bell"
+msgstr "Rivet cracks the line  ·  Wide target"
 
 msgid "SHIFT__SOLO"
-msgstr "Try it alone"
+msgstr "Solo  ·  A clean run steals a key"
 
 msgid "SHIFT__E1"
-msgstr "08:12. That’s not a cooler fault. Somebody was alive in there."
+msgstr "08:12. Theo was alive when they cut his collar out. They left the skin on it."
 
 msgid "SHIFT__E2"
-msgstr "08:36. Same crate, eighty kilos lighter. One porter’s worth."
+msgstr "08:36. One sack of coffee. Eighty kilos. Somebody paid extra to keep it breathing."
 
 msgid "SHIFT__E3"
-msgstr "08:42. Empty. Signed by the foreman. I’ve got his voice on tape."
+msgstr "08:42. Brine sold Theo himself. No cut for the families. I’ve got his voice."
 
 msgid "SHIFT__NEXT"
 msgstr "Keep investigating"
 
 msgid "SHIFT__HOME"
-msgstr "Return to the foreman"
+msgstr "Go back to Brine"
 
 msgid "SHIFT__RETRY"
 msgstr "Three slips. We can reset the rig or try another lead."
@@ -2168,64 +2048,64 @@ msgid "SHIFT__AGAIN"
 msgstr "Reset the rig"
 
 msgid "SHIFT__WITNESS"
-msgstr "A second name will get us through. Who will sign for the crew?"
+msgstr "I need a witness the families will believe. Who’ll put their neck on the line?"
 
 msgid "SHIFT__SIGN_PATCH"
-msgstr "Ask Patch to sign"
+msgstr "Patch  ·  Erase a slip"
 
 msgid "SHIFT__SIGN_TOW"
-msgstr "Ask Tow to sign"
+msgstr "Tow  ·  Widen the target"
 
 msgid "SHIFT__DECLINE"
-msgstr "I need to see how we work together. Give one of us the lead on a job."
+msgstr "You want me to sign my life away? Let me lead one job first."
 
 msgid "SHIFT__TO_COLD"
-msgstr "Check the cold bay"
+msgstr "Visit the lock clinic"
 
 msgid "SHIFT__SIGNED"
-msgstr "I’ll sign. If you spend it, I’m next on the press. The last guy came out flat."
+msgstr "I’ll erase one slip per rig. Trade my signature and I’m his till dawn."
 
 msgid "SHIFT__OWE"
-msgstr "Patch signed. Do I put her on the press tonight?"
+msgstr "Patch signed. Do I fit her for a collar?"
 
 msgid "SHIFT__ACCEPT"
-msgstr "Trade a friend for safe passage"
+msgstr "Give him my witness till dawn"
 
 msgid "SHIFT__QUESTION"
-msgstr "Which shift gets billed for the cleanup?"
+msgstr "I need a shift to hang this on. Which crew gets the knives?"
 
 msgid "SHIFT__TRUE"
-msgstr "Day shift, after the handoff"
+msgstr "Day crew. The sale was after eight."
 
 msgid "SHIFT__FALSE"
-msgstr "Night shift, before the bell"
+msgstr "Night crew. They did it before eight."
 
 msgid "SHIFT__WARN"
-msgstr "Lie again and I’ll have you riveted to the floor."
+msgstr "I gave you the answer. Say that again and I’ll have you gutted."
 
 msgid "SHIFT__RETRACT"
-msgstr "Retract the claim"
+msgstr "Take it back"
 
 msgid "SHIFT__INSIST"
-msgstr "Stand by it and lose the pass"
+msgstr "Stand by it and lose the job"
 
 msgid "SHIFT__FAILED"
-msgstr "You had your warning. Hand over the pass. The gate stays shut."
+msgstr "You’ll never work in this town. Get this tin shit out of my sight."
 
 msgid "SHIFT__END"
-msgstr "Surrender the pass"
+msgstr "Give back the case"
 
 msgid "SHIFT__CLEAR"
-msgstr "Fine. Day shift pays. You didn’t see a thing."
+msgstr "Day crew it is. The case is your advance. Three families already want your number."
 
 msgid "SHIFT__BONDED"
-msgstr "One shift on the press. Staff gate to your left. Keep moving."
+msgstr "Your friend stays here. You work for me now. Out through the slave tunnel."
 
 msgid "SHIFT__UNLOCK"
-msgstr "Open the gate"
+msgstr "Leave the Sump"
 
 msgid "SHIFT__COOL"
-msgstr "Read the pulse"
+msgstr "Read the collar"
 
 msgid "SHIFT__WEIGH"
 msgstr "Lift the scale"
@@ -2246,19 +2126,19 @@ msgid "SHIFT__METER"
 msgstr "{n} / 3"
 
 msgid "SHIFT__PROOFS"
-msgstr "Records  {n} / 2"
+msgstr "Traces  {n} / 3"
 
 msgid "SHIFT__GOAL"
-msgstr "Get two records or a witness"
+msgstr "Two traces for Brine or a witness in the den"
 
 msgid "SHIFT__RETURN"
-msgstr "Two clear us. Three and a witness expose him."
+msgstr "Take the job or sign a witness in the den"
 
 msgid "SHIFT__LEAVE"
-msgstr "Cross the bonded gate"
+msgstr "Reach the street lift"
 
 msgid "SHIFT__SIGNED_GOAL"
-msgstr "Take your witness slip to the desk"
+msgstr "Take the guarantee to Brine"
 
 msgid "SHIFT__KEYS"
 msgstr "[move] Move    [use] Talk    [weapon_next] Lead"
@@ -2267,37 +2147,37 @@ msgid "SHIFT__PAD"
 msgstr "[move] Move    [use] Talk    [menu_tab_next] Lead"
 
 msgid "SHIFT__CLICK"
-msgstr "Click a pennant to walk there"
+msgstr "Click a name to walk there"
 
 msgid "SHIFT__INSPECT"
 msgstr "[use] {site}"
 
 msgid "SHIFT__COMPLETE"
-msgstr "All records found"
+msgstr "All traces found"
 
 msgid "SHIFT__TRACE"
-msgstr "Follow the next lead"
+msgstr "Follow the blood trail"
 
 msgid "SHIFT__SERVICE"
-msgstr "Staff gate"
+msgstr "Slave tunnel"
 
 msgid "SHIFT__WEST"
-msgstr "Take the staff gate on the west pier"
+msgstr "Leave through the slave tunnel"
 
 msgid "SHIFT__OWE_TOW"
-msgstr "Tow signed. Do I put him on the press tonight?"
+msgstr "Tow signed. Do I fit him for a collar?"
 
 msgid "SHIFT__ASK_PATCH"
-msgstr "I can't sign for you yet. Patch would. You did good work at the cold bay."
+msgstr "Ask Patch. She trusts you after that stunt at the clinic."
 
 msgid "SHIFT__ASK_TOW"
-msgstr "I can't sign for you yet. Tow would. You two did good work at the scale."
+msgstr "Tow saw what you did at the scales. He’ll risk it."
 
 msgid "SHIFT__TO_SCALE"
-msgstr "Visit the weighbridge"
+msgstr "Visit the scales"
 
 msgid "SHIFT__PROVEN"
-msgstr "You have two records already. Tell the foreman. Save us all a night shift."
+msgstr "We’ve got enough to buy the job. I’m keeping my neck."
 
 msgid "SHIFT__ANSWER"
 msgstr "Click a reply    [use] Confirm    [guard] Back"
@@ -2315,34 +2195,34 @@ msgid "SHIFT__STEER"
 msgstr "Steer with [move] and press [use] inside the light"
 
 msgid "SHIFT__OPENING@joke"
-msgstr "Which prick signed a death certificate for a crate?"
+msgstr "A slave walks out of my bar in a sack. Find me a neck to cut and you’re hired."
 
 msgid "SHIFT__E1@joke"
-msgstr "08:12. Shit. The pulse came from inside the box."
+msgstr "08:12. They cut the lock out of his neck. Fuck. He was still pouring drinks."
 
 msgid "SHIFT__WARN@joke"
-msgstr "Lie again and I’ll bolt your arse to the fucking floor."
+msgstr "Wrong fucking neck. Try again before I put yours on the block."
 
 msgid "SHIFT__LEVER"
-msgstr "[3 logs + witness] Play his signature"
+msgstr "[3 traces + witness] Play the tape"
 
 msgid "SHIFT__CROSS"
-msgstr "His collar pops if we go live. Take the deal or let the whole dock hear it?"
+msgstr "His own collar is wired to the families. Send them the tape and they’ll pop it."
 
 msgid "SHIFT__LIVE"
-msgstr "Broadcast it. Trip his collar."
+msgstr "Send it. Blow his head off."
 
 msgid "SHIFT__DEAL"
-msgstr "Take the deal. Keep him alive."
+msgstr "Take the job. Let him live."
 
 msgid "SHIFT__BACK"
-msgstr "Hear the offer again"
+msgstr "Hear him out"
 
 msgid "SHIFT__DEAD"
-msgstr "Well. There’s an opening in management."
+msgstr "Six missed calls. Every other family wants to hire us."
 
 msgid "SHIFT__DEAD@joke"
-msgstr "Fuck me. They really do use a headhunter."
+msgstr "First day in the mob and I’m headhunted by six fucking families."
 
 msgid "CLOUD__TAG"
 msgstr "RIVET"
@@ -2651,7 +2531,7 @@ msgid "DRILL__CLEAN"
 msgstr "{move}    /    Avoided"
 
 msgid "YARD__WALK"
-msgstr "[move] Move right and hold [fire] to catch the crane"
+msgstr "[move] Move right   ·   Hold [fire] to lift the welder"
 
 msgid "YARD__SWING"
 msgstr "Hold [fire] or [melee] to swing across"
@@ -2666,13 +2546,13 @@ msgid "YARD__PRESS"
 msgstr "Jump the press or wait for the mint light"
 
 msgid "YARD__DOWN"
-msgstr "[fire] Crane     [handbrake] Jump for the freight seal"
+msgstr "Hold [fire] for the crane   ·   [handbrake] Jump to the rescue train"
 
 msgid "YARD__LAST"
-msgstr "Reach the departure beacon"
+msgstr "Get the detonator through the gate"
 
 msgid "YARD__WAVE"
-msgstr "Return to the last safe pier"
+msgstr "Back to the last safe platform"
 
 msgid "YARD__HOLD"
 msgstr "Keep holding to launch automatically"
@@ -2684,73 +2564,73 @@ msgid "YARD__KICK"
 msgstr "Three cells power a second jump"
 
 msgid "YARD__SEAL"
-msgstr "Freight seal collected"
+msgstr "Worker clear"
 
 msgid "YARD__REPAIR"
-msgstr "Freight seal collected     +1 heart"
+msgstr "Worker clear   ·   +1 heart"
 
 msgid "YARD__CHARGE"
-msgstr "Freight seal collected     Jump charged"
+msgstr "Worker clear   ·   Jump charged"
 
 msgid "YARD__CARGO"
-msgstr "That spring passed inspection."
+msgstr "That detonator has my number on it."
 
 msgid "YARD__CARGO@joke"
-msgstr "My nuts just hit my teeth."
+msgstr "That’s my damn number on the detonator."
 
 msgid "YARD__MAIL"
-msgstr "Look at me. I'm priority mail."
+msgstr "Five more on the lower line."
 
 msgid "YARD__MAIL@joke"
-msgstr "Fragile? Kiss my iron arse."
+msgstr "Five more down there. Move your ass."
 
 msgid "YARD__SKATE"
-msgstr "Arm's still attached."
+msgstr "I saw him go through the red door."
 
 msgid "YARD__SKATE@joke"
-msgstr "Thank fuck that arm screws on."
+msgstr "That bastard went through the red door."
 
 msgid "YARD__FLAT"
-msgstr "Now I fit the mail slot."
+msgstr "Wait for green or go over the press."
 
 msgid "YARD__FLAT@joke"
-msgstr "Fuck. Now I fit the mail slot."
+msgstr "Jump the damn press next time."
 
 msgid "YARD__SALT"
-msgstr "Sea water voids my warranty."
+msgstr "I can still feel the heat."
 
 msgid "YARD__SALT@joke"
-msgstr "Great. Now I piss rust."
+msgstr "Hell of a place to melt."
 
 msgid "YARD__DESK"
-msgstr "I asked for a desk job."
+msgstr "Payroll says we all clocked out."
 
 msgid "YARD__DESK@joke"
-msgstr "They fired the fucking stairs."
+msgstr "Payroll clocked us all out. Bullshit."
 
 msgid "YARD__PUNCH"
-msgstr "So that's how they stamp a ticket."
+msgstr "The doors locked before the blast."
 
 msgid "YARD__PUNCH@joke"
-msgstr "That's where they flatten interns."
+msgstr "They locked us in before the damn blast."
 
 msgid "YARD__SPARE"
-msgstr "I found a spare heart."
+msgstr "They signed it out in my name."
 
 msgid "YARD__SPARE@joke"
-msgstr "Huh. This heart's still warm."
+msgstr "Somebody forged my damn signature."
 
 msgid "YARD__HOURS"
-msgstr "Made it before the whistle."
+msgstr "Six witnesses. Try burying that."
 
 msgid "YARD__HOURS@joke"
-msgstr "Fuck you, unpaid overtime."
+msgstr "Six witnesses. Bury that, assholes."
 
 msgid "YARD__SPRINT"
 msgstr "[handbrake] Jump on gold for a longer throw"
 
 msgid "YARD__DIVE"
-msgstr "Hold [move_down] on descent for a bigger rebound"
+msgstr "Release jump and hold [move_down] for a faster rebound"
 
 msgid "YARD__PLUS"
 msgstr "Press [handbrake] again in the air to spend 3 cells"
@@ -2759,7 +2639,7 @@ msgid "YARD__LATE"
 msgstr "[fire] Hold to launch    [handbrake] Jump on gold to fly farther"
 
 msgid "YARD__TRAIN"
-msgstr "[fire] Crane    [handbrake] Jump then [move_down] to slam the train"
+msgstr "[fire] Hold for the crane    [handbrake] Jump then [move_down] to dive"
 
 msgid "REWIRE__PUNCH"
 msgstr "PUNCH"
@@ -3255,3 +3135,234 @@ msgstr "Three-way spread"
 
 msgid "SERVO__DRILL_SHEAR"
 msgstr "Rotor pincers"
+
+msgid "SHIFT__FUSE"
+msgstr "MA FUSE"
+
+msgid "SHIFT__GILT"
+msgstr "JACK GILT"
+
+msgid "SHIFT__DIAL_FUSE"
+msgstr "Take Ma Fuse’s call"
+
+msgid "SHIFT__DIAL_GILT"
+msgstr "Take Jack Gilt’s call"
+
+msgid "SHIFT__DIAL_CREW"
+msgstr "Use the stolen master key"
+
+msgid "SHIFT__FUSE_PITCH"
+msgstr "I smuggle people out. Give me his gold and I’ll burn off four collars. You drive."
+
+msgid "SHIFT__FUSE_PITCH@joke"
+msgstr "I move people out of this shithole. His gold burns four collars. You’re my driver."
+
+msgid "SHIFT__GILT_PITCH"
+msgstr "Keep the advance. I get the bar and its staff. Can you start collecting tonight?"
+
+msgid "SHIFT__GILT_PITCH@joke"
+msgstr "You keep the gold. I get the bar and every poor bastard bolted to it. Deal?"
+
+msgid "SHIFT__CREW_PITCH"
+msgstr "We copied his master key. Pop the locks, pocket his gold and hire ourselves."
+
+msgid "SHIFT__BUY"
+msgstr "Spend the gold. Free all four."
+
+msgid "SHIFT__SELL"
+msgstr "Keep the gold. Leave them chained."
+
+msgid "SHIFT__STEAL"
+msgstr "Break the locks and take the gold"
+
+msgid "SHIFT__OTHER"
+msgstr "Hear the other offers"
+
+msgid "SHIFT__FUSE_JOB"
+msgstr "Four locks just hit the floor. Ma’s got a truck outside. First stop, find Theo."
+
+msgid "SHIFT__GILT_JOB"
+msgstr "Hear the band? Same tune. Same chains. New name on the payroll."
+
+msgid "SHIFT__GILT_JOB@joke"
+msgstr "We just sold four people for a briefcase. Fuck me, we’re management."
+
+msgid "SHIFT__CREW_JOB"
+msgstr "Our own family. First rule of the house, the bar staff can walk out."
+
+msgid "SHIFT__TOW_SIGNS"
+msgstr "My stamp buys a wider margin on every rig. Sell it and he keeps me till dawn."
+
+msgid "SHIFT__TWO_SOLO"
+msgstr "Two traces are enough. Take them to Brine."
+
+msgid "SHIFT__LAST"
+msgstr "One more trace to expose Brine"
+
+msgid "SHIFT__WIRETAP"
+msgstr "Return to Brine. Play the tape or take the job."
+
+msgid "SHIFT__SIGNATORY"
+msgstr "Signed"
+
+msgid "SHIFT__CUSTODY"
+msgstr "Bonded"
+
+msgid "SHIFT__KEY"
+msgstr "Key copied"
+
+msgid "SHIFT__GRIP"
+msgstr "Tow’s wide target"
+
+msgid "SHIFT__WAIVER"
+msgstr "One slip covered"
+
+msgid "SHIFT__SAVED"
+msgstr "Slip erased"
+
+msgid "SHIFT__MISS"
+msgstr "Slip"
+
+msgid "SHIFT__HIT_OK"
+msgstr "Contact locked"
+
+msgid "SHIFT__STAFF_FREE"
+msgstr "Four freed"
+
+msgid "SHIFT__CARRY"
+msgstr "Gold secured"
+
+msgid "SHIFT__BOUND"
+msgstr "One left behind"
+
+msgid "SHIFT__PARTNER"
+msgstr "Working for {boss}"
+
+msgid "SHIFT__OWN"
+msgstr "Independent"
+
+msgid "SHIFT__DANGER"
+msgstr "Three slips reset the rig"
+
+msgid "SHIFT__PROVE"
+msgstr "Show him the traces"
+
+msgid "SHIFT__FAITH"
+msgstr "Trusted"
+
+msgid "SHIFT__RETURNED"
+msgstr "Finally. Did you find enough to put a name in my book?"
+
+msgid "SHIFT__BOTH"
+msgstr "Four freed  ·  Gold secured"
+
+msgid "YARD__TITLE"
+msgstr "THE WITNESS"
+
+msgid "YARD__OPERATOR"
+msgstr "RIVET"
+
+msgid "YARD__RESCUE"
+msgstr "[handbrake] Jump when the cable turns gold to lift the worker"
+
+msgid "YARD__REMOTE"
+msgstr "Worker clear   ·   Remote release"
+
+msgid "YARD__EVIDENCE"
+msgstr "Brass detonator recovered"
+
+msgid "YARD__ALONE"
+msgstr "I saw his face. I can name the shift."
+
+msgid "YARD__USER"
+msgstr "My badge opens that gate."
+
+msgid "YARD__COUNT"
+msgstr "{saved} / {total}"
+
+msgid "YARD__ROLL"
+msgstr "I’m keeping a copy of the timecards."
+
+msgid "YARD__BREAKER"
+msgstr "That welder killed the power. Run!"
+
+msgid "YARD__BYPASS"
+msgstr "Press disabled   ·   Keep moving"
+
+msgid "MAIL__SQUAD"
+msgstr "INTERCEPTORS"
+
+msgid "MAIL__ACE"
+msgstr "SQUADRON LEADER"
+
+msgid "MAIL__LEAD"
+msgstr "ACE"
+
+msgid "MAIL__COUNT"
+msgstr "{n} / {quota}"
+
+msgid "MAIL__HULL"
+msgstr "RIVET   /   HULL"
+
+msgid "MAIL__FOX"
+msgstr "MISSILE"
+
+msgid "MAIL__ROLL"
+msgstr "ROLL"
+
+msgid "MAIL__CLEAR"
+msgstr "AIRSPACE CLEAR"
+
+msgid "MAIL__BREAK"
+msgstr "EVADING"
+
+msgid "MAIL__AMBUSH"
+msgstr "TAKE DOWN THE ACE"
+
+msgid "MAIL__DODGE"
+msgstr "CHANGE HEADING"
+
+msgid "MAIL__MOVE"
+msgstr "BREAK AWAY"
+
+msgid "MAIL__EVADE"
+msgstr "[handbrake]   ROLL NOW"
+
+msgid "MAIL__MISSILE"
+msgstr "[melee]   Launch a missile when the brackets turn blue"
+
+msgid "MAIL__HUD"
+msgstr "[reload]   Toggle instruments"
+
+msgid "MAIL__TALLY"
+msgstr "{n} DOWN"
+
+msgid "MAIL__REINFORCE"
+msgstr "ACE IN   {s}s"
+
+msgid "EXIT04__HURT"
+msgstr "They sold tickets for the fast lane?"
+
+msgid "EXIT04__HURT@joke"
+msgstr "Who the hell signed that permit?"
+
+msgid "EXIT04__SPIN"
+msgstr "The sponsor calls that a rollover."
+
+msgid "EXIT04__SPIN@joke"
+msgstr "That asshole just lost his deposit."
+
+msgid "EXIT04__HORN"
+msgstr "[car] Horn clears the road   •   Crowd hits cost speed and boost"
+
+msgid "FIELD__FAIL_01"
+msgstr "Contract refused"
+
+msgid "FIELD__FAIL_07"
+msgstr "Lost in the fire"
+
+msgid "FIELD__FAIL_10"
+msgstr "Mission failed"
+
+msgid "FIELD__FAIL_04"
+msgstr "Race lost"

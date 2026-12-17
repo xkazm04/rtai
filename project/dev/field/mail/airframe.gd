@@ -1,172 +1,166 @@
 class_name MailAirframe
 extends RefCounted
-## The three nozzles, tapered outer panels and the cockpit are one rigid airframe.
-## Rivet and both flaperons have their own pivots.
+## Section lofts run from nose (-Z) to tail. The swept paint and all
+## inspection panels share the planform, including the small tip dihedral.
 
-const TAIL := Vector3(0., -.015, 1.237)
-const POD := Vector3(.94, -.197, 1.025)
-const TIP := Vector3(3.21, .117, .459)
-
+const POD := Vector3(1.194, -.056, 2.463)
+const PAINT := Color("fb6909")
+const KEEL := MailWing.KEEL
+const WARM := Color("ede2df")
+const GLASS := Color("142343")
+const MARK := MailWing.MARK
+const THRUST := Color("ffe6ff")
+const SEAMS := MailWing.SEAMS
 var m := MailMetal.new()
+var paint := PAINT
+var base := WARM
+var enemy: bool
 
 
-func build() -> ArrayMesh:
-	m.box(Vector3(0, -.095, -.175), Vector3(1.59, .929, 2.4), m.TIRES, .37)
-	m.ellipse(Vector3(0, .01, -1.012), Vector3(.774, .561, .739), m.HONEY)
-	m.box(Vector3(0, .09, .799), Vector3(1.361, .934, .65), m.IVORY, .268)
-	m.box(Vector3(0, .537, .664), Vector3(.922, .10, .29), m.IVORY, .045)
-	m.box(Vector3(0, -.034, .895), Vector3(1.281, .952, .449), m.IVORY, .258)
-	m.box(Vector3(0, -.389, .484), Vector3(1.34, .286, 1.26), m.CARBON, .11)
-	m.box(Vector3(0, .363, -.137), Vector3(1.25, .289, 1.489), m.CARBON, .212)
-	m.box(Vector3(0, .498, -.135), Vector3(1.124, .068, 1.34), m.TIRES, .153)
-	_motor(TAIL, .467)
+func build(hostile: bool, ace: bool = false) -> ArrayMesh:
+	enemy = hostile
+	if enemy:
+		base = Color("3b3044") if not ace else Color("c32a27")
+		paint = Color("ff2c12") if not ace else Color("ffd25b")
+	_body()
+	_canopy()
+	var wing := MailWing.new(m, base, paint, enemy)
 	for s: float in [-1., 1.]:
-		_socket(s)
-		_wing(s)
-		_motor(POD * Vector3(s, 1, 1), .271)
+		wing.build(s)
+		if not enemy:
+			_engine(s)
+	if enemy:
+		_nozzle(Vector3(0., -.056, -.4), .92)
+	else:
+		_brake()
 	return m.finish()
 
 
-func _socket(s: float) -> void:
-	var x := s * .711
-	m.box(Vector3(x, .26, -.091), Vector3(.246, .452, 1.811), m.IVORY, .149)
-	m.box(Vector3(x, .139, -.461), Vector3(.282, .432, 1.15), m.HONEY, .094)
-	m.box(Vector3(s * .583, .502, -.17), Vector3(.156, .097, 1.54), m.IVORY, .052)
-	m.box(Vector3(x, .433, .685), Vector3(.201, .112, .327), m.CARBON, .038)
-	m.box(Vector3(s * .822, -.1, .07), Vector3(.571, .641, 1.926), m.IVORY, .172)
-	m.box(Vector3(s * .91, -.144, .347), Vector3(.603, .643, 1.311), m.IVORY, .153)
-	m.box(Vector3(s * .902, -.377, .243), Vector3(.572, .307, 1.431), m.CARBON, .135)
-	for z: float in [-.61, .426]:
-		m.bolt(Vector3(.605 * s, .564, z), .033, Basis.IDENTITY)
-	m.box(Vector3(s * .542, -.42, 1.), Vector3(.193, .227, .259), m.TIRES, .031)
-	m.bolt(Vector3(s * .54, -.414, 1.139), .057)
-	m.box(Vector3(s * .542, .346, 1.089), Vector3(.185, .146, .105), m.HONEY, .046)
-	for k: int in 3:
-		m.box(Vector3(s * .768, .053, .689 - k * .144), Vector3(.402, .16, .069), m.CARBON, .02)
+func _body() -> void:
+	# A station is (width, height, elevation, depth).
+	var hull: Array[Vector4] = [
+		Vector4(.015, .015, -.173, -5.34),
+		Vector4(.225, .227, -.086, -4.59),
+		Vector4(.448, .389, -.05, -3.76),
+		Vector4(.649, .524, -.028, -2.61),
+		Vector4(.845, .69, .005, -1.05),
+		Vector4(.957, .701, .015, -.416),
+		Vector4(.953, .696, .02, -.369),
+		Vector4(.904, .637, .04, .45),
+		Vector4(.894, .598, .045, 1.14),
+		Vector4(.849, .535, .013, 1.357),
+		Vector4(.781, .44, .0, 1.57),
+		Vector4(.622, .403, .0, 1.935),
+		Vector4(.562, .358, .0, 1.99),
+		Vector4(.02, .02, .0, 2.01)
+	]
+	for i: int in range(1, hull.size()):
+		var tone := base
+		if i in [1, 6, 12, 13]:
+			tone = KEEL
+		if i == 2 or i == 10:
+			tone = paint
+		_loft(Vector3.ZERO, hull[i - 1], hull[i], tone)
+	m.box(Vector3(.0, .596, .346), Vector3(.482, .223, 1.858), base, .13)
+	m.box(Vector3(.0, .696, .963), Vector3(.463, .08, .512), paint, .06)
+	for i: int in 6:
+		m.box(Vector3(.0, .714, -.213 + .102 * i), Vector3(.314, .028, .064), KEEL, .012)
 
 
-func _motor(center: Vector3, r: float) -> void:
-	for row: Vector3 in [
-		Vector3(1.06, -.6, .72),
-		Vector3(1., -.37, .411),
-		Vector3(.93, -.18, .19),
-		Vector3(.91, .001, .209),
-		Vector3(.82, .104, .137),
-		Vector3(.69, .164, .119),
-		Vector3(.514, .221, .063),
-		Vector3(.464, .25, .108)
-	]:
-		var color := m.CARBON
-		if row.x == 1.:
-			color = m.SLATE
-		elif is_equal_approx(row.x, .91):
-			color = m.TIRES
-		elif is_equal_approx(row.x, .69):
-			color = Color("116968")
-		elif row.x < .49:
-			color = m.JADE
-		elif row.x < .56:
-			color = Color("abfff5")
-		m.drum(center + Vector3.BACK * r * row.y, r * row.x, r * row.z, color, m.FACE)
-	for i: int in 16:
-		var a := i * TAU / 16.
-		var rot := Basis(Vector3.BACK, a)
-		var pin := center + rot * Vector3(0, r * .626, r * .248)
-		m.box(pin, Vector3(.144, .102, .069) * r, m.JADE, .008, rot)
-		if i % 4 == 0:
-			m.bolt(center + rot * Vector3(0, r * .886, r * .114), r * .062)
-
-
-func _point(x: float, f: float) -> Vector3:
-	var t := (absf(x) - .85) / 2.4
-	var edge := .472 + .114 * t
-	var z := lerpf(edge, -1.028 + .558 * t, f)
-	return Vector3(x, .104 + .091 * f - .012 * t, z)
-
-
-func _panel(a: float, b: float, tone: Color) -> void:
-	var u := _point(a, 0.)
-	var v := _point(b, 0.)
-	var w := _point(b, 1.)
-	var y := _point(a, 1.)
-	var drop := Vector3.DOWN * .204
-	m.quad(u, v, w, y, tone)
-	m.quad(y, w, w + drop, y + drop, m.HONEY)
-	m.quad(u + drop, v + drop, v, u, tone.darkened(.16))
-	m.quad(u + drop, y + drop, w + drop, v + drop, m.SLATE)
-	m.quad(u, y, y + drop, u + drop, m.SLATE)
-	m.quad(v, v + drop, w + drop, w, m.SLATE)
-
-
-func _wing(s: float) -> void:
-	var xs: Array[float] = [.721, 1.21, 1.277, 2.686, 2.71, 3.051, 3.227]
-	for i: int in range(1, xs.size()):
-		var c: Color = [m.TIRES, m.TIRES, m.IVORY, m.CITRUS, m.HONEY, m.IVORY, m.TIRES][i]
-		var a: float = xs[i - 1] * s
-		var b: float = xs[i] * s
-		_panel(minf(a, b), maxf(a, b), c)
-	var p := _point(2.197 * s, .548) + Vector3.UP * .009
-	m.letter(p, Vector3(.514, -.002 * s, .076 * s), Vector3(0, .042, -.507))
-	var line := _point(1.27 * s, .196)
-	m.stripe(
-		line + Vector3.UP * .007,
-		_point(3.086 * s, .196) + Vector3.UP * .007,
-		Vector3.UP,
-		.014,
-		m.TIRES
-	)
-	for i: int in 8:
-		m.bolt(_point((1.343 + i * .226) * s, .244) + Vector3.UP * .003, .017, Basis.IDENTITY)
-	m.box(_point(1.31 * s, .174), Vector3(.348, .135, .44), m.TIRES, .045)
-	m.box(_point(1.31 * s, .192) + Vector3.UP * .086, Vector3(.169, .037, .139), m.SLATE, .026)
-	m.box(_point(3.144 * s, .62) + Vector3.UP * .027, Vector3(.086, .042, .575), m.JADE, .018)
-
-
-func aileron(s: float) -> ArrayMesh:
-	var span := Vector3(1.433, .103, .313)
-	m.box(Vector3(s * .693, -.057, .128), span, m.IVORY, .044)
-	m.box(Vector3(s * .693, -.111, .131), Vector3(1.433, .087, .313), m.SLATE, .03)
-	for x: float in [.054, 1.34]:
-		m.box(Vector3(s * x, -.019, .098), Vector3(.087, .132, .368), m.CARBON, .035)
-	return m.finish()
-
-
-## Vented underside and registration plates exposed by a score roll.
-func registration() -> ArrayMesh:
-	m.box(Vector3(0, -.489, -.01), Vector3(1.05, .216, 1.751), m.TIRES, .123)
-	m.box(Vector3(0, -.611, -.023), Vector3(.874, .078, 1.368), m.HONEY, .131)
-	m.box(Vector3(0, -.644, .291), Vector3(.729, .068, .625), m.CARBON, .073)
-	for i: int in 4:
-		var z := .059 + i * .146
-		m.box(Vector3(0, -.681, z), Vector3(.61, .038, .067), m.TIN, .018)
-	m.box(Vector3(0, -.66, -.34), Vector3(.755, .053, .364), m.IVORY, .041)
-	m.box(Vector3(0, -.697, -.34), Vector3(.384, .039, .159), m.CARBON, .026)
-	m.box(Vector3(0, -.724, -.34), Vector3(.303, .036, .076), m.JADE, .022)
+func _brake() -> void:
+	var p := Vector3(0., -.017, 1.914)
+	m.box(p, Vector3(1.11, .593, .498), m.TIRES, .183)
+	m.box(p + Vector3.BACK * .133, Vector3(.874, .432, .492), SEAMS, .089)
 	for s: float in [-1., 1.]:
-		m.box(Vector3(.916 * s, -.491, .026), Vector3(.389, .131, 1.505), m.IVORY, .072)
-		m.box(Vector3(.916 * s, -.551, .145), Vector3(.325, .08, .597), m.SLATE, .049)
-		_registration(s)
-	return m.finish()
+		var d := Vector3(s * .253, .0, .0)
+		m.box(p + d + Vector3.BACK * .244, Vector3(.342, .34, .284), KEEL, .029)
+		m.box(p + d + Vector3.UP * .238, Vector3(.301, .187, .464), paint, .042)
+		m.drum(p + d + Vector3.BACK * .395, .131, .091, m.TIN, m.FACE)
+		m.drum(p + d + Vector3.BACK * .443, .095, .026, KEEL, m.FACE)
+		for j: int in 3:
+			var screw := d + Vector3(.182 * s, .048 + j * .077, .393)
+			m.bolt(p + screw, .029)
 
 
-func _registration(s: float) -> void:
-	var band := Vector3.DOWN * .225
-	var xs: Array[float] = [1.13, 1.4, 1.47, 2.788, 3.012, 3.18]
-	var colors: Array[Color] = [m.CARBON, m.IVORY, m.SLATE, m.CITRUS, m.IVORY, m.TIRES]
-	for i: int in range(1, xs.size()):
-		var low := minf(s * xs[i], s * xs[i - 1])
-		var high := maxf(s * xs[i], s * xs[i - 1])
-		m.quad(
-			_point(low, .117) + band,
-			_point(low, .96) + band,
-			_point(high, .96) + band,
-			_point(high, .117) + band,
-			colors[i]
+func _canopy() -> void:
+	var p := Vector3(0., .401, -2.116)
+	m.ellipse(p, Vector3(.536, .658, 1.411), KEEL, 28)
+	m.ellipse(p + Vector3.UP * .021, Vector3(.471, .666, 1.317), GLASS, 28)
+	for i: int in 2:
+		var frame := p + Vector3.BACK * (.166 + i * .572)
+		m.ellipse(frame, Vector3(.485 - i * .049, .727 - i * .126, .113), m.TIN, 28)
+		m.ellipse(
+			frame + Vector3.BACK * .041, Vector3(.477 - i * .05, .726 - i * .124, .114), KEEL, 28
 		)
-	var at := _point(2.167 * s, .538) + Vector3.DOWN * .251
-	m.letter(at, Vector3(.75, -.004 * s, .11 * s), Vector3(0., -.039, .524))
-	m.box(_point(3.127 * s, .571) + band, Vector3(.068, .06, .667), m.JADE, .018)
-	for x: float in [1.32, 2.893]:
-		var a := _point(s * x, .88) + Vector3.DOWN * .243
-		var b := _point(s * x, .233) + Vector3.DOWN * .243
-		m.stripe(a, b, Vector3.DOWN, .043, m.HONEY)
+
+
+func _engine(s: float) -> void:
+	var p := Vector3(POD.x * s, POD.y, .0)
+	var shell: Array[Vector4] = [
+		Vector4(.03, .03, .0, -2.361),
+		Vector4(.35, .351, .0, -2.283),
+		Vector4(.427, .437, .0, -2.212),
+		Vector4(.503, .461, .0, -1.857),
+		Vector4(.61, .55, .0, -1.022),
+		Vector4(.616, .55, .0, -.933),
+		Vector4(.627, .57, .0, -.31),
+		Vector4(.627, .574, .0, .421),
+		Vector4(.643, .592, .0, .578),
+		Vector4(.66, .613, .0, 1.337),
+		Vector4(.644, .595, .0, 1.753),
+		Vector4(.605, .542, .0, 1.833)
+	]
+	for i: int in range(1, shell.size()):
+		var tone := base
+		if i in [1, 5, 8, 11]:
+			tone = KEEL
+		if i == 2:
+			tone = paint
+		_loft(p, shell[i - 1], shell[i], tone)
+	_nozzle(p, 1.)
+	for i: int in 10:
+		var a := i * TAU / 10.
+		var d := Vector3(sin(a), cos(a), 0.)
+		m.box(
+			p + d * Vector3(.643, .593, 0.) + Vector3.BACK * 1.168,
+			Vector3(.023, .017, 1.071),
+			SEAMS,
+			.009,
+			Basis(Vector3.BACK, -a)
+		)
+
+
+func _nozzle(offset: Vector3, k: float) -> void:
+	var p := offset + Vector3.BACK * 1.839
+	m.drum(p, .564 * k, .267, m.TIRES, m.FACE)
+	m.drum(p + Vector3.BACK * .163, .523 * k, .082, MARK, m.FACE)
+	m.drum(p + Vector3.BACK * .313, .476 * k, .416, KEEL, m.FACE)
+	m.drum(p + Vector3.BACK * .489, .477 * k, .041, MARK, m.FACE)
+	m.drum(p + Vector3.BACK * .513, .462 * k, .023, KEEL, m.FACE)
+	m.drum(p + Vector3.BACK * .542, .454 * k, .065, MARK, m.FACE)
+	m.drum(p + Vector3.BACK * .576, .408 * k, .085, m.CITRUS if enemy else m.VIOLET, m.FACE)
+	m.drum(p + Vector3.BACK * .602, .342 * k, .064, THRUST, m.FACE)
+	for i: int in 12 if enemy else 24:
+		var a := i * TAU / (12. if enemy else 24.)
+		var d := Vector3(sin(a), cos(a), 0.)
+		var tone := m.TIN if i % 3 else m.SLATE
+		m.box(
+			p + d * .486 * k + Vector3.BACK * .324,
+			Vector3(.118, .06, .298),
+			tone,
+			.026,
+			Basis(Vector3.BACK, -a)
+		)
+
+
+func _loft(p: Vector3, a: Vector4, b: Vector4, tone: Color) -> void:
+	var n := 12 if enemy else 24
+	for i: int in n:
+		var u := i * TAU / n
+		var v := (i + 1) * TAU / n
+		var shade := tone.darkened(.04) if i % 6 == 0 else tone
+		m.quad(p + _radial(a, u), p + _radial(b, u), p + _radial(b, v), p + _radial(a, v), shade)
+
+
+func _radial(station: Vector4, angle: float) -> Vector3:
+	return Vector3(sin(angle) * station.x, cos(angle) * station.y + station.z, station.w)

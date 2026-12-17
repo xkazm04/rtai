@@ -24,8 +24,6 @@ func _draw() -> void:
 			continue
 		if pier.has_hook():
 			_hook(pier)
-		if pier.id == 1:
-			_spring(pier.origin + Vector2(94., -60.), 60.)
 		if pier.link == YardPier.Link.SPRING:
 			if pier.drive == YardPier.Drive.DRUM:
 				drum(pier, f, _t)
@@ -38,7 +36,8 @@ func _draw() -> void:
 		if pier.moving():
 			_lift(pier)
 		if pier.link == YardPier.Link.FINISH:
-			_goal(pier)
+			for k: int in 3:
+				_arrow(Vector2(f.map.stop - 80. + k * 26., pier.origin.y - 97.), 0., JADE)
 	_cells()
 
 
@@ -46,23 +45,61 @@ func _hook(deck: YardPier) -> void:
 	var p := deck.pin(f.tick)
 	var attached := f.line.enabled and deck.id == f.line.at
 	var active := deck.id == f.latest and f.line.available(f)
-	var glow := Color(JADE, .238 if attached else .086)
-	draw_circle(p, 25. + sin(_t * 3.1) * 4., glow)
-	var s := Vector2(193., 161.)
-	art(PLANT, BLOCK, p + Vector2(0, -62.), s)
-	draw_arc(p + Vector2.UP * 44., 34., .422, PI - .422, 18, Color(JADE, .132), 8.)
+	var high := attached and f.line.angle >= f.line.SNAP
+	var hot := LEMON if high else JADE
+	var h := minf(224., p.y - 27.)
+	var y := p.y - h * .84
+	beam(Vector2(p.x, 33.), Vector2(p.x, y + 23.), TIN, 14.)
+	block(Rect2(p.x - 39., 27., 78., 37.), 6., SIDE)
+	for k: float in [-1., 1.]:
+		bolt(Vector2(p.x + k * 24., 45.), 7.)
+	if deck.id == 0:
+		_timecard(p)
+	if deck.id == 0 or deck.id == f.latest or active:
+		_cone(deck, p, hot)
+	art(SCENE, HOOK, p + Vector2.UP * h * .352, Vector2(h * .369, h))
+	glow(p, Vector2(61., 73.), Color(hot, .49))
 	if active:
-		var r := 25. + 2. * sin(_t * 8.)
+		var r := 36. + 2. * sin(_t * 8.)
 		for i: int in 4:
 			var a := i * PI * .5 + _t * 1.7
-			draw_arc(p, r, a, a + .692, 7, Color(INK, .45), 4.)
-			draw_arc(p, r, a, a + .692, 7, JADE, 2.)
+			draw_arc(p, r, a, a + .692, 7, Color(INK, .53), 5.)
+			draw_arc(p, r, a, a + .692, 7, hot, 3.)
 	if attached:
-		var ready_throw := f.line.angle >= f.line.SNAP
-		var hot := LEMON if ready_throw else JADE
 		lamp(p, 4., hot)
 		if deck.id > 0:
-			_throw_meter(p, hot, ready_throw)
+			_throw_meter(p, hot, high)
+
+
+func _timecard(p: Vector2) -> void:
+	var calm := PlayerSettings.shared().reduced_motion
+	var a := .024 if calm else sin(_t * 3.8) * .17
+	draw_set_transform(Vector2(p.x + 169., 47.), a)
+	art(PLANT, TAG, Vector2(-9., 69.), Vector2(94., 145.))
+	glow(Vector2(-4., 128.), Vector2(48., 58.), Color(OJ, .54))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _cone(deck: YardPier, p: Vector2, c: Color) -> void:
+	var target := f.map.at(deck.id + 1).place(f.tick) + Vector2(94., 0.)
+	var w := 83. + sin(_t * 2.7) * 7.
+	var points := PackedVector2Array(
+		[
+			p - Vector2(16., 0.),
+			p + Vector2(16., 0.),
+			target + Vector2(w, 0.),
+			target - Vector2(w, 0.)
+		]
+	)
+	var up := Color(c, .37)
+	var low := Color(c, .108)
+	draw_polygon(points, PackedColorArray([up, up, low, low]))
+	glow(target, Vector2(w * 1.72, 53.), Color(c, .7))
+	draw_set_transform(target, 0., Vector2(1., .139))
+	draw_circle(Vector2.ZERO, w, Color(c, .3))
+	draw_arc(Vector2.ZERO, w, 0., TAU, 51, c, 9.)
+	draw_arc(Vector2.ZERO, w - 3., 0., TAU, 51, WHITE, 4.)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _throw_meter(p: Vector2, c: Color, ready_throw: bool) -> void:
@@ -96,23 +133,29 @@ func _arrow(p: Vector2, r: float, c: Color) -> void:
 
 func _rescue(deck: YardPier) -> void:
 	var p := deck.lower()
-	draw_set_transform(p)
-	var ax := deck.gap * .5
-	beam(Vector2(-ax - 65., 151.), Vector2(ax + 65., 151.), SIDE, 13.)
-	art(TRANSIT, ENGINE, Vector2(0., 104. + sin(_t * 14.) * 1.12), Vector2(244., 100.))
-	art(STEEL, DECK, Vector2(0, 51), Vector2(190., 26.))
-	draw_set_transform(Vector2.ZERO)
 	var pad := deck.catcher(f)
-	if not f.coins.sealed.has(deck.id):
-		seal(pad + Vector2.UP * (38. + 4. * sin(_t * 5.)), 1.12, true)
+	var ax := deck.gap * .5
+	beam(p + Vector2(-ax - 65., 165.), p + Vector2(ax + 65., 165.), SIDE, 15.)
+	var old := f.rescue.saved.has(deck.id)
+	var c := JADE if old else RED
+	art(PLANT, ENGINE, p + Vector2(0., 106. + sin(_t * 14.) * 1.12), Vector2(278., 122.))
+	glow(p + Vector2(114., 98.), Vector2(57., 41.), Color(LEMON, .82))
+	if not old:
+		var trapped := p + Vector2(-106., 9. + 4. * sin(_t * 3.1))
+		art(SCENE, HAND, trapped, Vector2(127., 96.))
+	art(STEEL, DECK, p + Vector2(0, 51), Vector2(261., 26.))
+	lamp(p + Vector2(-75., 53.), 5., c)
 	_spring(pad, 40.)
+	if not old:
+		_arrow(pad + Vector2(0., -33. + 5. * sin(_t * 5.)), PI * .5, JADE)
 
 
 func _press(deck: YardPier) -> void:
 	var p := Vector2(deck.press(), deck.origin.y)
-	var rise := deck.pier_arm(f.tick)
+	var cut := f.rescue.isolated(deck.id, f.tick)
+	var rise := 0. if cut else deck.pier_arm(f.tick)
 	var phase := deck.phase(f.tick)
-	var danger := phase >= 18. and phase < 144.
+	var danger := not cut and phase >= 18. and phase < 144.
 	draw_set_transform(p)
 	var c := RED if danger else JADE
 	var y := -86. * rise
@@ -125,6 +168,7 @@ func _press(deck: YardPier) -> void:
 	for i: int in range(-1, 2):
 		lamp(Vector2(i * 36., y), 4., c)
 	if danger:
+		glow(Vector2(0., y), Vector2(88., 57.), Color(RED, .32))
 		_arrow(Vector2(0., y - 26. + sin(_t * 12.) * 4.), -PI * .5, RED)
 	draw_set_transform(Vector2.ZERO)
 
@@ -134,16 +178,6 @@ func _lift(deck: YardPier) -> void:
 	var d := deck.place(f.tick + 5) - deck.place(f.tick)
 	for i: int in 3:
 		_arrow(p + Vector2((i - 1) * 23., 0.), d.angle(), JADE)
-
-
-func _goal(deck: YardPier) -> void:
-	var p := Vector2(f.map.stop, deck.origin.y)
-	art(TRANSIT, PLANE, p + Vector2(232., -113.), Vector2(448., 245.))
-	p.x -= 57.
-	beam(p, p + Vector2.UP * 179., SIDE, 9.)
-	for i: int in 3:
-		_arrow(p + Vector2(-88. + i * 26., -97.), 0., JADE)
-	lamp(p + Vector2.UP * 177., 12., LEMON)
 
 
 func _cells() -> void:
@@ -156,8 +190,7 @@ func _cells() -> void:
 			continue
 		var p := f.coins.spots[i] + Vector2.DOWN * 3. * sin(_t * 3.8 + i * 1.5)
 		var fade := 0. if caught < 0 else age / 16.
-		draw_set_transform(p + Vector2.UP * fade * 34., .64 + .083 * sin(_t * 4. + i) + fade * PI)
-		draw_circle(Vector2.ZERO, 26., Color(JADE, .142 * (1. - fade)))
-		draw_circle(Vector2.ZERO, 34., Color(JADE, .054 * (1. - fade)))
-		art(PLANT, CELL, Vector2.ZERO, Vector2(21., 43.) * (1. - fade))
+		draw_set_transform(p + Vector2.UP * fade * 34., -.58 + .083 * sin(_t * 4. + i) + fade * PI)
+		glow(Vector2.ZERO, Vector2(49., 37.), Color(JADE, .39 * (1. - fade)))
+		art(PLANT, CELL, Vector2.ZERO, Vector2(46., 23.) * (1. - fade))
 	draw_set_transform(Vector2.ZERO)

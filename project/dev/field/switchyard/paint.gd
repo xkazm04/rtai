@@ -3,32 +3,61 @@ extends Node2D
 ## Atlas regions are in source pixels. All placement and joint coordinates
 ## are in the same 1280 x 800 side view as the course.
 
-const PARTS: Texture2D = preload("rivet.png")
-const PLANT: Texture2D = preload("props.png")
-const TRANSIT: Texture2D = preload("transit.png")
-const CRANE := Rect2(28, 38, 786, 545)
-const PLANE := Rect2(842, 180, 656, 328)
-const SHIP := Rect2(27, 650, 752, 284)
-const ENGINE := Rect2(814, 653, 698, 294)
-const STEEL: Texture2D = preload("steel.png")
-const BUMPER := Rect2(94, 123, 459, 404)
-const CRATE := Rect2(702, 101, 454, 430)
-const BLOCK := Rect2(35, 660, 564, 539)
-const CELL := Rect2(820, 694, 236, 423)
-const DECK := Rect2(21, 42, 1734, 138)
-const BEAM := Rect2(17, 245, 1743, 167)
-const PIER := Rect2(408, 452, 295, 402)
-const BRACE := Rect2(906, 450, 476, 404)
-const INK := Color("101c3b")
-const NAVY := Color("243355")
-const SIDE := Color("3c537e")
-const TIN := Color("7c96b5")
+const PARTS: Texture2D = preload("foreman.png")
+const PLANT: Texture2D = preload("evac.png")
+const ENGINE := Rect2(14, 4, 1016, 496)
+const BUMPER := Rect2(1023, 566, 436, 403)
+const CRATE := Rect2(1096, 71, 414, 422)
+const CELL := Rect2(424, 677, 533, 217)
+const TAG := Rect2(51, 514, 319, 491)
+const STEEL: Texture2D = preload("works.png")
+const DECK := Rect2(24, 27, 1727, 126)
+const BEAM := Rect2(25, 187, 1722, 183)
+const PIER := Rect2(102, 409, 502, 452)
+const KILN := Rect2(644, 373, 330, 485)
+const PIPE := Rect2(1040, 427, 684, 421)
+const CREW: Texture2D = preload("evacuees.png")
+const WELDER := Rect2(769, 0, 367, 595)
+const FITTER := Rect2(65, 0, 418, 595)
+const FLASH := Rect2(1, 604, 658, 639)
+const SHUTTER := Rect2(687, 619, 520, 612)
+const SCENE: Texture2D = preload("witness.png")
+const DOOR := Rect2(19, 3, 475, 509)
+const RUN := Rect2(513, 25, 465, 480)
+const PUSH := Rect2(1029, 69, 466, 434)
+const HAND := Rect2(12, 585, 505, 393)
+const TRIGGER := Rect2(520, 643, 500, 207)
+const HOOK := Rect2(1186, 507, 180, 504)
+const INK := Color("0d0e14")
+const NAVY := Color("172729")
+const SIDE := Color("4a5050")
+const TIN := Color("a48670")
 const MILK := Color("fff1cf")
-const LEMON := Color("ffb711")
-const OJ := Color("ed6621")
-const RED := Color("ed4523")
-const JADE := Color("49f6df")
+const LEMON := Color("ffaf1a")
+const OJ := Color("ef481c")
+const RED := Color("ff261b")
+const JADE := Color("57ffb4")
 const WHITE := Color("fcfffe")
+
+static var _light: GradientTexture2D
+
+
+## Soft falloff shared by inspection lights, slag flares and Rivet's eye lamps.
+func glow(p: Vector2, radius: Vector2, color: Color) -> void:
+	if not _light:
+		_light = GradientTexture2D.new()
+		_light.width = 224
+		_light.height = 224
+		_light.fill = GradientTexture2D.FILL_RADIAL
+		_light.fill_from = Vector2.ONE * .5
+		_light.fill_to = Vector2(1., .5)
+		var ramp := Gradient.new()
+		ramp.offsets = PackedFloat32Array([0., .3, .61, 1.])
+		ramp.colors = PackedColorArray(
+			[WHITE, Color(WHITE, .56), Color(WHITE, .16), Color(WHITE, 0.)]
+		)
+		_light.gradient = ramp
+	draw_texture_rect(_light, Rect2(p - radius, radius * 2.), false, color)
 
 
 func art(
@@ -86,21 +115,9 @@ func block(r: Rect2, k: float, c: Color) -> void:
 
 
 func lamp(p: Vector2, r: float, c: Color) -> void:
-	for j: int in 4:
-		draw_circle(p, r * (3.46 - .61 * j), Color(c, .051 + .027 * j))
+	glow(p, Vector2.ONE * r * 5., Color(c, .62))
 	draw_circle(p, r, c)
 	draw_circle(p, r * .66, WHITE)
-
-
-func seal(p: Vector2, size: float, lit: bool) -> void:
-	draw_set_transform(p, -.085, Vector2.ONE * size)
-	if lit:
-		draw_circle(Vector2.ZERO, 19., Color(LEMON, .26))
-	block(Rect2(-13., -9., 26., 18.), 2.5, LEMON if lit else SIDE)
-	for s: float in [-1., 1.]:
-		rule(Vector2(s * 12., -7.), Vector2(0., 2.), INK, 2.8)
-		rule(Vector2(s * 12., -8.), Vector2(0., 1.), MILK if lit else TIN, 1.65)
-	draw_set_transform(Vector2.ZERO)
 
 
 func cable(a: Vector2, b: Vector2, sag: float, w: float) -> void:

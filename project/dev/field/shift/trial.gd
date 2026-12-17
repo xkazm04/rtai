@@ -1,7 +1,7 @@
 class_name ShiftTrial01
 extends RefCounted
 ## Three jobs, three different operations. Filled lights persist until a reset.
-## A bonded specialist can tolerate a wider miss on the last operation.
+## An explicit guarantee lets Patch erase a miss or Tow widen the target.
 const SLOTS: Array[float] = [.66, .24, .8, .42, .71, .31, .52, .79, .27]
 var station: int
 var count: int
@@ -12,12 +12,18 @@ var width: float
 var pulse: int
 var target: float
 var sound: StringName
+var insured: bool
+var saved: bool
+var solo: bool
 var _speed: float
 var _grip: bool
 
 
-func start(id: int, expert: bool, trusted: bool) -> void:
+func start(id: int, expert: bool, trusted: bool, witness: int = -1) -> void:
 	station = id
+	insured = witness == 1
+	saved = false
+	solo = not expert
 	count = 0
 	errors = 0
 	age = 0
@@ -26,6 +32,8 @@ func start(id: int, expert: bool, trusted: bool) -> void:
 	_grip = false
 	_speed = 0.
 	width = .126 if expert else .089
+	if witness == 2:
+		width += .045
 	if trusted:
 		width += .023
 	target = SLOTS[(station - 1) * 3]
@@ -49,12 +57,18 @@ func advance(cmd: ShiftCommand01) -> int:
 
 
 func _read() -> void:
+	saved = false
 	if absf(cursor - target) <= width:
 		count += 1
 		pulse = 18
 		sound = &"cash_ding"
 		if count < 3:
 			target = SLOTS[(station - 1) * 3 + count]
+	elif insured:
+		insured = false
+		saved = true
+		pulse = -18
+		sound = &"servo"
 	else:
 		errors += 1
 		pulse = -18

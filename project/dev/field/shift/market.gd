@@ -1,14 +1,13 @@
 extends Node3D
-## Crowds sit beyond the walking paths. Keep the table readable when the
-## player gets close enough to negotiate with the union.
+## The side rooms and lounge share a clock with the central decks.
 var _material: Material
-var _patrons: Array[MeshInstance3D] = []
-var _shades: Array[MeshInstance3D] = []
+var _lounge := preload("res://dev/field/shift/salon.gd").new()
 var _cooler: MeshInstance3D
 var _lift: MeshInstance3D
 var _bar: MeshInstance3D
 var _staff: MeshInstance3D
 var _clock: MeshInstance3D
+var _spools: Array[MeshInstance3D] = []
 
 
 func build(paint: Material) -> void:
@@ -24,6 +23,9 @@ func build(paint: Material) -> void:
 	_lift = _add(Bench.new().tray(), Vector3(-15., .41, -16.734))
 	_clock = _add(Bench.new().clock(), Vector3(3.691, 0., -18.747))
 	_clock.rotation.y = -.235
+	var reel := Bench.new().spool()
+	for side: int in [-1, 1]:
+		_spools.append(ShiftKit01.mount(_clock, reel, _material, Vector3(.641 * side, 2.411, .754)))
 	@warning_ignore("return_value_discarded")
 	_add(Gate.new().post(), Vector3(6.982, 0., -6.))
 	_bar = _add(Gate.new().boom(), Vector3(6.994, 1.323, -7.781))
@@ -35,31 +37,12 @@ func build(paint: Material) -> void:
 	_staff.rotation.y = PI * .5
 	@warning_ignore("return_value_discarded")
 	_add(Gate.new().zigzag(), Vector3.ZERO)
-	_tables()
+	add_child(_lounge)
+	_lounge.build(paint)
 
 
 func _add(mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	return ShiftKit01.mount(self, mesh, _material, at)
-
-
-func _tables() -> void:
-	const Food = preload("res://dev/field/shift/canteen.gd")
-	var table: Mesh = Food.new().lunch()
-	var canopy: Mesh = Food.new().shade()
-	var yellow: Mesh = Food.new().worker(ShiftKit01.BRASS)
-	var cold: Mesh = Food.new().worker(ShiftKit01.JADE)
-	var crew: Array[Mesh] = [yellow, cold, Food.new().worker(ShiftKit01.IVORY)]
-	for pos: Vector3 in [
-		Vector3(-4.64, 0., -11.874), Vector3(1.411, 0., -11.74), Vector3(-.74, 0., -18.28)
-	]:
-		@warning_ignore("return_value_discarded")
-		_add(table, pos)
-		_shades.append(_add(canopy, pos + Vector3.UP * 2.661))
-		for i: int in 3:
-			var p: Vector3 = pos + Vector3(-.59 + i * .559, 0., .78 if i == 1 else -.78)
-			var npc: MeshInstance3D = _add(crew[i], p)
-			npc.rotation.y = PI if i == 1 else (.54 if i == 0 else -.54)
-			_patrons.append(npc)
 
 
 func sync(c: ShiftCase01) -> void:
@@ -74,11 +57,6 @@ func sync(c: ShiftCase01) -> void:
 	_lift.position.y = .414 + (.861 if c.evidence[2] else 0.)
 	if active and c.site == 2:
 		_lift.position.y += .844 * c.trades.cursor
-	for i: int in _patrons.size():
-		var dir: float = PI if i % 3 == 1 else (.54 if i % 3 == 0 else -.54)
-		_patrons[i].rotation.y = dir + .21 * sin(i * 3.71 + t * 1.746)
-		_patrons[i].rotation.x = .024 * cos(i * 4.19 + t * 3.13)
-	for s: MeshInstance3D in _shades:
-		var p := Vector2(s.position.x, s.position.z)
-		var d: Vector2 = p - c.quay.at
-		s.visible = not (absf(d.x) < 2.693 and d.y > -.51 and d.y < 4.2)
+	for spindle: MeshInstance3D in _spools:
+		spindle.rotation.z = -t * .719 - (c.trades.cursor * TAU if active and c.site == 3 else 0.)
+	_lounge.sync(c)

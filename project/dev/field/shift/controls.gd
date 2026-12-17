@@ -80,9 +80,9 @@ func _field(cmd: ShiftCommand01, hud: ShiftHUD01, p: Vector2, click: bool) -> vo
 		Input.is_action_just_pressed(&"menu_tab_next")
 		or Input.is_action_just_pressed(&"weapon_next")
 	):
-		cmd.member = (hud.state.leader + 1) % 3
+		cmd.member = hud.state.next_leader(1)
 	if Input.is_action_just_pressed(&"menu_tab_prev"):
-		cmd.member = (hud.state.leader + 2) % 3
+		cmd.member = hud.state.next_leader(-1)
 	if not click:
 		return
 	cmd.member = hud.member_at(p)

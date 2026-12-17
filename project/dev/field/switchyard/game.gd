@@ -10,6 +10,8 @@ var _sky := YardHarbor.new()
 var _world := Node2D.new()
 var _actor := YardRivet.new()
 var _effects := YardSpray.new()
+var _escape := preload("escape.gd").new()
+var _breaker := preload("breaker.gd").new()
 var _plant := YardMachinery.new()
 var _hud := YardHud07.new()
 var _audio := YardSound.new()
@@ -32,11 +34,14 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_sky)
 	add_child(_world)
+	_escape.background(_world)
 	for pier: YardPier in _f.map.piers:
 		var art := YardStanchion.new()
 		art.pier = pier
 		_deck.append(art)
 		_world.add_child(art)
+	_world.add_child(_escape)
+	_world.add_child(_breaker)
 	_world.add_child(_plant)
 	_world.add_child(_effects)
 	_world.add_child(_actor)
@@ -68,10 +73,12 @@ func _show() -> void:
 		item.visible = point.x < _left + 1670. and point.x + item.pier.width > _left - 969.
 		if item.visible:
 			item.position = point
+	_escape.update(_f)
+	_breaker.update(_f)
 	_plant.update(_f)
 	_effects.update(_f, calm)
 	_actor.update(_f)
-	_hud.update(_left)
+	_hud.update()
 
 
 ## A late air kick can put Rivet above the rail. Ease the camera up
@@ -88,13 +95,17 @@ func advance(pilot: bool) -> void:
 		_control.read()
 	_f.advance(_control)
 	outcome = _f.outcome
-	_audio.update(_f)
 	_show()
+	_audio.update(_f, _sky.fracture)
 
 
 func report() -> Dictionary:
 	var summary := {
 		"pier": _f.latest + 1,
+		"detonator": _f.rescue.key >= 0,
+		"rescues": _f.rescue.count(),
+		"remote": _f.rescue.remote,
+		"isolated": _f.rescue.isolated(_f.rescue.LAST_PRESS, _f.tick),
 		"hearts": _f.hearts,
 		"swings": _f.line.swings,
 		"jumps": _f.jumps,

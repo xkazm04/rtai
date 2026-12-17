@@ -1,197 +1,189 @@
 class_name MailFlight
 extends RefCounted
-## One fixed host tick. The pilot and human both fly with the same acceleration,
-## ring-crossing tests, brake assist and recovery rules.
+## Pure 60 Hz interception model. Use the same command for a human or a pilot.
+## The reticle locks to a small angular aperture. Enemy rounds aim at a snapshot
+## of your position, so a change of heading after release defeats the salvo.
 
-const CRUISE := 34.9
-const BURN := 51.
-const GLIDE := 24.6
-const RATE := Vector2(22.8, 20.4)
-const MAX_HULL := 4
-const DEADLINE := 85 * 60
-const PERFECT := .425
-const IGNITION := .003
-const DRAIN := .004
-
-var parcel := MailParcel.new()
+const MAX_HULL := 7
+const DEADLINE := MailChart.DEADLINE
+const LOCK := 18
+const RACK := 262
+const SALVO := 39
+const CYCLE := 7
+const DANGER := 8.
 var roll := MailRoll.new()
+var squad: Array[MailInterceptor] = []
 var tick: int
-var p := MailChart.SPAWN
+var p := Vector3.ZERO
 var velocity: Vector2
-var speed := CRUISE
-var bank: Vector2
-var index: int
+var speed := MailChart.SPEED
+var bank := Vector2(-.66, .0)
 var hull := MAX_HULL
-var energy := .7
-var boost: bool
-var throttle_held: bool
-var brake: bool
-var heat: int
-var chain: int
-var top_chain: int
-var hits: int
-var express: int
-var bullseyes: int
-var repaired: int
-var missed: int
-var streak: int
-var invulnerable: int
 var hurt: int
-var flash: int
-var grade: StringName
+var rack: int
+var lock: int
+var cannon: int
+var target: MailInterceptor
+var aim: Vector3
+var sight: Vector3
+var fired: int
+var landed: int
+var rockets: int
+var kills: int
+var repaired: int
+var evaded: int
+var shots: int
+var lead: bool
+var ace_tick: int
+var salvo: int
+var danger: Vector3
+var chain: int
 var score: int
-var burned: int
-var slowed: int
+var captain: MailInterceptor
 var outcome: StringName = &""
+var _squadron := MailSquadron.new()
+
+
+func _init() -> void:
+	for slot: int in MailChart.FORMATION.size():
+		squad.append(MailInterceptor.new(slot))
 
 
 func advance(c: MailControls) -> void:
+	if not outcome.is_empty():
+		return
 	tick += 1
-	invulnerable = maxi(0, invulnerable - 1)
 	hurt = maxi(0, hurt - 1)
-	flash = maxi(0, flash - 1)
-	heat = maxi(0, heat - 1)
-	if roll.advance(c, index, energy, bank.x):
-		energy -= roll.COST
-	_throttle(c)
-	var origin := p
+	rack = maxi(0, rack - 1)
+	cannon = maxi(0, cannon - 1)
+	roll.advance(c, p.x)
 	_motion(c)
-	_lane()
-	if p.z <= MailChart.STOPS[index].z:
-		_cross(origin)
-	if hull <= 0 or tick >= DEADLINE:
+	_attack()
+	_sight(c)
+	_fire(c)
+	if hull <= 0 or (tick >= DEADLINE and not cleared()):
 		outcome = &"loss"
+	elif cleared() and captain.down >= 76:
+		outcome = &"win"
 
 
-func next_speed(current: float, burn: bool, delay: int) -> float:
-	var target := BURN if burn else CRUISE
-	if brake or hurt > delay:
-		target = GLIDE
-	return move_toward(current, target, .61 if brake else .424)
-
-
-func _throttle(c: MailControls) -> void:
-	brake = c.brake
-	throttle_held = c.boost
-	boost = not brake and (heat > 0 or (throttle_held and energy > IGNITION))
-	if brake:
-		slowed += 1
-	elif boost:
-		burned += 1
-		if heat == 0:
-			energy = maxf(0., energy - DRAIN)
-	elif not throttle_held:
-		energy = minf(1., energy + .00058)
-	speed = next_speed(speed, boost, 0)
+func cleared() -> bool:
+	return captain != null and captain.hp <= 0
 
 
 func _motion(c: MailControls) -> void:
-	var requested := c.steer * RATE
-	var left := p.z - MailChart.STOPS[index].z
-	if brake and left < 37.:
-		var delta := MailChart.offset(index, p)
-		var gain := (1. - smoothstep(10., 24., delta.length())) * (1. - smoothstep(20., 37., left))
-		var help := (delta * 1.65).limit_length(15.)
-		requested = requested.lerp(help, gain * .71)
-	if parcel.aboard:
-		var cap := parcel.lift(index, p) * RATE.y
-		requested.y = minf(requested.y, cap)
-		velocity.y = minf(velocity.y, cap)
-	var accel := 1.96 if brake else 1.53
-	velocity = velocity.move_toward(requested, accel)
-	bank = bank.lerp(velocity / RATE, .117)
-	p += Vector3(velocity.x, velocity.y, -speed) / 60.
+	var requested := c.steer.limit_length() * MailChart.RATE
+	velocity = velocity.move_toward(requested, 3.13)
+	var arena := MailChart.BOUNDS
+	var q := MailChart.xy(p) + velocity / 60.
+	var clipped := q.clamp(arena.position, arena.end)
+	if clipped.x != q.x:
+		velocity.x = 0.
+	if clipped.y != q.y:
+		velocity.y = 0.
+	bank = bank.lerp(velocity / MailChart.RATE, .121)
+	speed = MailChart.SPEED + 26. * roll.strength()
+	p = Vector3(clipped.x, clipped.y, p.z - speed / 60.)
 
 
-func _lane() -> void:
-	var limits := MailChart.rails(index, p)
-	var safe := MailChart.xy(p).clamp(limits.position, limits.end)
-	var aligned := Vector3(safe.x, safe.y, p.z)
-	if not p.is_equal_approx(aligned):
-		var n := MailChart.xy(aligned - p).normalized()
-		p = aligned
-		velocity = velocity.slide(n) + n * 7.
-		_damage(&"edge")
+func _attack() -> void:
+	if salvo:
+		salvo -= 1
+		if salvo == 0:
+			_impact()
+	_squadron.advance(self)
+	for enemy: MailInterceptor in squad:
+		if enemy.release:
+			salvo = SALVO
+			lead = enemy.ace or (tick >= 1200 and shots % 4 == 2)
+			danger = p
+			if lead:
+				danger += Vector3(velocity.x, velocity.y, .0) * .33
+			shots += 1
 
 
-func _damage(reason: StringName) -> void:
-	parcel.spill(tick)
+func _impact() -> void:
+	if cleared():
+		return
+	if roll.active() or MailChart.xy(danger - p).length() > DANGER:
+		evaded += 1
+		if roll.active():
+			roll.landed += 1
+			score += 100
+		return
+	hull -= 1
 	chain = 0
-	streak = 0
-	heat = 0
-	if not invulnerable:
-		hull -= 1
-		hurt = 24
-		invulnerable = 76
-		grade = reason
-		flash = 54
+	hurt = 30
 
 
-func _cross(origin: Vector3) -> void:
-	# The gate can land between ticks. Test the crossing, including at the
-	# thin boundary where a gold gate is nearer but the larger ring is valid.
-	var u := inverse_lerp(origin.z, p.z, MailChart.STOPS[index].z)
-	var at := origin.lerp(p, u)
-	var gold := MailChart.near(index, at)
-	var error := MailChart.offset(index, at).length() / MailChart.aperture(index, at)
-	var clean := error <= PERFECT or (gold and error <= 1.)
-	if roll.crossing(index, clean):
-		score += roll.BONUS
-		energy = minf(1., energy + roll.REFILL)
-	if error <= 1.:
-		_stamp(gold, error)
-		score += parcel.arrive(tick, roll.gate == index, roll.won)
-		if MailChart.below(index, at):
-			parcel.pick(tick)
-	else:
-		missed += 1
-		_damage(&"miss")
-	index += 1
-	if index == MailChart.STOPS.size():
-		outcome = &"win" if error <= 1. else &"loss"
+func _sight(c: MailControls) -> void:
+	var candidate: MailInterceptor
+	var best := 1.
+	var from := c.aim_from if c.independent else p
+	var dir := c.aim_dir if c.independent else Vector3.FORWARD
+	sight = from + dir * 65.
+	for enemy: MailInterceptor in squad:
+		if enemy.down or enemy.p.z > p.z - 3.:
+			continue
+		var distance := dir.dot(enemy.p - from)
+		if distance < 0.:
+			continue
+		var span := 4.217 if enemy.ace else 3.1
+		var radius := span + distance * (.046 if c.independent else .071)
+		var error := enemy.p.distance_to(from + dir * distance) / radius
+		if error < best:
+			candidate = enemy
+			best = error
+	if candidate != target:
+		lock = 0
+	target = candidate
+	if target:
+		lock = mini(lock + 1, LOCK)
+	aim = target.p if target else from + dir * 131.
 
 
-func _stamp(gold: bool, error: float) -> void:
-	hits += 1
-	chain += 1
-	top_chain = maxi(chain, top_chain)
-	flash = 54
-	grade = &"hit"
-	var clean := error <= PERFECT
-	if gold:
-		express += 1
-		heat = 83
-		grade = &"gold"
-	if clean:
-		bullseyes += 1
-		if not gold:
-			grade = &"center"
-	energy = minf(1., energy + (.54 if gold else (.257 if clean else .117)))
-	score += 100 + mini(125, chain * 5) + (250 if gold else 0) + (75 if clean else 0)
-	streak = streak + 1 if clean else 0
-	if gold or streak >= 3:
-		if hull < MAX_HULL:
+func _fire(c: MailControls) -> void:
+	if cleared():
+		return
+	var damage := 0
+	if c.fire and not cannon:
+		fired += 1
+		cannon = CYCLE
+		if target:
+			damage = 1
+			landed += 1
+	if c.missile and target and lock >= LOCK and not rack:
+		rack = RACK
+		rockets += 1
+		damage += 6
+	if not damage:
+		return
+	target.shoot(damage)
+	if target.down:
+		kills += 1
+		chain += 1
+		score += (1500 if target.ace else 300) + mini(chain, 5) * 50
+		if chain % 4 == 0 and hull < MAX_HULL:
 			hull += 1
 			repaired += 1
-			grade = &"repair"
-		streak = 0
+		if target.ace:
+			salvo = 0
+		target = null
+		lock = 0
 
 
 func report() -> Dictionary:
-	var summary: Dictionary = {
-		"stamps": hits,
-		"clean": bullseyes,
-		"chain": top_chain,
-		"gold": express,
-		"missed": missed,
-		"boost_ticks": burned,
-		"brake_ticks": slowed,
+	return {
+		"kills": kills,
+		"ace_down": cleared(),
+		"shots": fired,
+		"hits": landed,
+		"missiles": rockets,
+		"attacks": shots,
+		"dodged": evaded,
+		"rolls": roll.attempts,
+		"perfect_rolls": roll.landed,
 		"repaired": repaired,
 		"hull": hull,
 		"score": score
 	}
-	if roll.attempts:
-		summary["rolls"] = roll.attempts
-		summary["perfect_rolls"] = roll.landed
-	parcel.report(summary)
-	return summary

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Angular, tabular rally numerals. Coordinates are on a sixteen by twenty grid.
-const INK := Color("16203f")
+const INK := Color("180b17")
 var _figures: Dictionary[String,PackedVector2Array] = {}
 var _holes: Dictionary[String,PackedVector2Array] = {}
 

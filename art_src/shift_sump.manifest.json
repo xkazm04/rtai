@@ -1,0 +1,54 @@
+{
+  "schema": "gtai.dev-art/1",
+  "images": [
+    {
+      "file": "project/dev/field/shift/reservoir.png",
+      "sha256": "50f865b43b3b1f9df96bb42cf35403dbc1e4b95ce335d787683c294d06afee05",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "date": "2026-12-17",
+      "prompt_ref": "art_src/shift_sump.manifest.json#images/0/prompt",
+      "references": [
+        "build/after/art/M09.png"
+      ],
+      "seed": null,
+      "human_edits": "none",
+      "accepted_by": "pending owner review",
+      "ships_in": "developer prototype only",
+      "prompt": "Based on the upper background of this reference, make one production panoramic architectural matte, a rectangular UV wall texture for a 3D game, 3:1 ultra wide landscape. TILE HORIZONTALLY with identical dark stone at both lateral edges. Completely flat front elevation of the remote curved FAR WALL of this enormous circular underground sewage treatment reservoir converted into a secret gangster nightclub. Use the same sublime lavish painterly hand-inked dieselpunk style, indigo and verdigris green, teal uplights, amber industrial cage lanterns, wine-purple velvet and smoky magenta in the upper levels. Every pixel is the far vertical wall and its overlooking balconies, no floor or ceiling. Across the bottom third huge copper grilles inside broad brick arches and outlet tunnels rising straight from the bottom edge of the image, corroded green copper drain pipes. The waterline would be at the very bottom edge of the image. No water in frame. Middle levels have long high steel galleries with black lace railings, silhouetted tiny robot gangsters partying and watching from above, theatrical swags of velvet, violet haze hanging in shadow, warm backlit arches and brass cage lanterns. Top third recedes to deep dark purple-black shadow of the vaulted roof crisscrossed with more distant bare pipework. Subtle distant contrast, not overly bright. Horizontal lines, orthographic, front-on. No closeup figures, palm trees, water, musicians, throne, or foreground props. No words, type, icons, UI or border. This will wrap the interior of a 3D drum. One single ultra-wide texture."
+    },
+    {
+      "file": "project/dev/field/shift/syndicate.png",
+      "sha256": "73e6561f1211b6537cbbb70aebfa41602806452b1faf48b43dc41b62efc412df",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "date": "2026-12-17",
+      "prompt_ref": "art_src/shift_sump.manifest.json#images/1/prompt",
+      "references": [
+        "project/dev/field/shift/portraits.png",
+        "build/after/art/M09.png"
+      ],
+      "seed": null,
+      "human_edits": "none",
+      "accepted_by": "pending owner review",
+      "ships_in": "developer prototype only",
+      "prompt": "Create a FINAL production dialogue PORTRAIT ATLAS for a game. Use reference ONE (four portraits) for the exact layout dimensions, characters and scale, reference TWO for the setting, kingpin and color lighting. Deliver a SQUARE 1:1, exact 2x2 grid of equal square close-up head-and-shoulders bust portraits. Each portrait fills its own quadrant, no outer border, no panel dividers, no margins, absolutely no writing or letters. Repaint in beautiful hand-drawn animated dieselpunk comic style with fine ink, high detail and brilliant amber highlights on faces, jade plus violet rim lighting, deep purple nightclub bokeh backgrounds behind every portrait. Keep the 3 existing crew robot identities EXACTLY like reference one in the first three slots. TOP LEFT ivory robot, orange black striped collar, raised dark cable rail, cyan visor. TOP RIGHT white nurse robot with green cross. BOTTOM LEFT squat stocky orange robot with beacon head and yellow visor. REPLACE the fourth portrait, BOTTOM RIGHT entirely, by the Don from reference TWO. He is a grossly opulent crime lord robot, a bulbous teal oxidized brass antique diving-bell helmet with five round glowing golden yellow barred portholes and hose loops, purple velvet embroidered with gold, a thick fur collar, chunky gold chains. Like the others his entire head and shoulders fill this quadrant. He has no human eyes or skin. The Don faces toward viewer slightly to the left, very imposing. Full-bleed illustration. No other figures."
+    },
+    {
+      "file": "project/dev/field/shift/brocade.png",
+      "sha256": "97eafeebe2c952751060c020e312d4f7d8387d4ad81b5e73a86dfab612a3d610",
+      "tool": "Codex image_gen (built-in)",
+      "model": "GPT Image (version not reported)",
+      "date": "2026-12-17",
+      "prompt_ref": "art_src/shift_sump.manifest.json#images/2/prompt",
+      "references": [
+        "build/after/art/M09.png"
+      ],
+      "seed": null,
+      "human_edits": "none",
+      "accepted_by": "pending owner review",
+      "ships_in": "developer prototype only",
+      "prompt": "Square 1:1 single seamless PBR albedo texture, edge to edge, flat orthographic overhead scan of the most ornate red Persian carpet in the underground casino of the style reference. No figures, no room, no objects, just flat carpeting viewed perfectly straight on. Superb hand painted animated comic illustration. Worn jewel oxblood burgundy and gold silk, intricate warm brass filigree arabesques with celadon and purple blossoms and small repeated brass mechanical cogwheels worked subtly into the pattern. Make an intricate rich series of fine repeating rectangular borders with cream and gold motifs around an exquisite central navy medallion. Rectilinear and axis-aligned. Threadbare at the edges but royal in quality. Tightly cropped, no tassels, no blank edges, no floor, no fabric folds, no text or lettering or branding, no lighting or shadows baked into this flat 2D game material."
+    }
+  ]
+}

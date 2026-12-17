@@ -1,37 +1,33 @@
 class_name ExitTraffic04
 extends Node3D
-## Shared parcel mesh mounted both inside the truck and on the moving carriageway.
-var lorry: MeshInstance3D
+## Two rivals and a stream of crowns, ramps, boost plates and barricades.
+var cyan: MeshInstance3D
+var pink: MeshInstance3D
 var _items: Array[MeshInstance3D] = []
 var _landing: Array[MeshInstance3D] = []
 var _road: ExitRoad04
 var _cargo: Mesh
-var _van: Mesh
 var _pad: Mesh
 var _barricade: Mesh
 var _lift: Mesh
 var _tug: Mesh
 var _scrap: Mesh
-var _van_load: Array[MeshInstance3D] = []
 
 
 func build(path: ExitRoad04, sim: ExitChase04, coat: ShaderMaterial) -> void:
 	_road = path
 	var kit := preload("res://dev/field/exit/cargo_cast.gd").new()
 	_cargo = kit.parcel()
-	_van = kit.lorry()
+	const BODY := preload("res://dev/field/exit/muscle.gd")
 	_pad = kit.boost_pad()
 	_barricade = kit.barrier()
 	_lift = kit.ramp()
 	_tug = kit.tug()
 	_scrap = kit.tug(false)
-	lorry = ExitCast04.mount(self, _van, coat)
-	for i: int in 3:
-		var loaded: MeshInstance3D = ExitCast04.mount(lorry, _cargo, coat)
-		loaded.position = Vector3(.43 if i == 0 else -.38, 2.3 if i == 2 else 1.53, 1.96)
-		_van_load.append(loaded)
-		loaded.scale *= .78
-		loaded.rotation.z = .24 - i * .14
+	var paint: ShaderMaterial = coat.duplicate() as ShaderMaterial
+	paint.next_pass = null
+	pink = ExitCast04.mount(self, BODY.new().racer(Color("f71585")), paint)
+	cyan = ExitCast04.mount(self, BODY.new().racer(Color("19c7d1")), paint)
 	_landing_points(sim)
 	for item: ExitFreight04.Drop in sim.freight.items:
 		var mesh: Mesh = _cargo
@@ -49,21 +45,9 @@ func build(path: ExitRoad04, sim: ExitChase04, coat: ShaderMaterial) -> void:
 
 
 func sync(sim: ExitChase04) -> void:
-	var route: int = -1 if ExitRoad04.split(sim.truck) else 0
-	lorry.transform = _road.frame(sim.truck, route, sim.truck_x())
-	var facing: float = (
-		(sim.drivers.truck_lane(sim.truck - 1.) - sim.drivers.truck_lane(sim.truck + 1.)) * .5
-	)
-	lorry.rotate_object_local(Vector3.UP, facing - ExitRoad04.bend(sim.truck, route) * .132)
-	lorry.rotate_object_local(Vector3.BACK, ExitRoad04.bend(sim.truck, route) * .084)
-	lorry.scale *= 1.087
-	for i: int in _van_load.size():
-		var loose := _van_load[i]
-		var mass: float = 1. if i == 2 else .427
-		var sway: float = sin(sim.truck * .29 + i * 2.7) * .09
-		loose.rotation.z = .24 - i * .14 + sway * mass
-		loose.position.y = (2.31 if i == 2 else 1.524) + absf(sway) * mass
-		loose.position.z = 2.123 + sin(sim.truck * .158 + i) * mass * .192
+	(pink.material_override as ShaderMaterial).set_shader_parameter(&"run", sim.s * .283)
+	_rival(sim, pink, 0)
+	_rival(sim, cyan, 1)
 	for i: int in _items.size():
 		var d: ExitFreight04.Drop = sim.freight.items[i]
 		var item: MeshInstance3D = _items[i]
@@ -96,26 +80,39 @@ func _landing_points(sim: ExitChase04) -> void:
 		_landing.append(marker)
 
 
+func _rival(sim: ExitChase04, shell: MeshInstance3D, i: int) -> void:
+	var rival := sim.rivals
+	var s: float = rival.dist(i)
+	shell.visible = s - sim.s > -7. and s - sim.s < 114.
+	var route: int = rival.route(i)
+	var lateral: float = absf(sim.x - rival.lane(i))
+	var cut: float = 1. - smoothstep(2.4, 5.2, lateral)
+	var hide: float = 1. - smoothstep(-6.9 + cut * 3.8, -4.7 + cut * 4.4, s - sim.s)
+	if rival.flipped[i] and rival.roll[i] > 0:
+		var cover: float = 1. - smoothstep(1.63, 3.54, lateral)
+		hide = maxf(hide, cover * (1. - smoothstep(-.78, 1.67, s - sim.s)))
+	shell.set_instance_shader_parameter(&"hide", hide)
+	shell.transform = _road.frame(s, route, rival.lane(i))
+	var k: float = 1. - rival.roll[i] / 85.
+	var dir: float = rival.launch[i]
+	var yaw: float = -ExitRoad04.bend(s, route) * .18
+	yaw += dir * (k * TAU if rival.flipped[i] else -.862 * sin(TAU * k) * (1. - k))
+	shell.rotate_object_local(Vector3.UP, yaw)
+	if rival.roll[i] > 0 and not rival.flipped[i]:
+		shell.rotate_object_local(Vector3.BACK, -dir * .125 * sin(k * TAU))
+	elif rival.roll[i] > 0:
+		shell.position.y += sin(k * PI) * 2.814
+		shell.rotate_object_local(Vector3.BACK, -dir * k * TAU)
+	shell.scale *= .94
+
+
 func _fall(part: MeshInstance3D, d: ExitFreight04.Drop, sim: ExitChase04) -> void:
-	# Leave the hatch with the truck's velocity and skid to the painted landing point.
-	var u: float = clampf((sim.truck - d.s + 12.) / 27., 0., 1.)
-	if d.side == 1:
-		u = 1.
-	if u <= 0.:
-		part.visible = false
-		return
-	var z: float = d.s - 14.68 * (1. - u) * (1. - u)
-	var from_x: float = sim.drivers.truck_lane(d.s - 12.) + .43
-	var x: float = lerpf(from_x, d.x, smoothstep(0., .913, u))
-	var pos: Transform3D = _road.frame(z, d.side, x)
-	var age: float = sim.tick * .034 + d.s
-	var bounce: float = absf(sin(u * PI * 1.6)) * (1. - u)
-	var h: float = .693 + 1.116 * (1. - u) + .96 * bounce + .092 * absf(sin(age * 2.7))
-	pos.origin += pos.basis.y * h
-	pos.basis *= Basis(Vector3.UP, .59 * sin(age))
-	pos.basis *= Basis(Vector3.BACK, .24 * sin(age * 1.6) + u * PI)
-	pos.basis *= Basis(Vector3.RIGHT, .21 * cos(age * 1.3) + u * TAU)
-	part.transform = pos
+	var pose: Transform3D = _road.frame(d.s, d.side, d.x)
+	var age: float = sim.tick * .046 + d.s
+	pose.origin += pose.basis.y * (1.07 + .146 * sin(age))
+	pose.basis *= Basis(Vector3.UP, .48 * sin(age))
+	pose.basis *= Basis(Vector3.BACK, .104 * sin(age * 1.6))
+	part.transform = pose
 
 
 func _roll_in(sim: ExitChase04, d: ExitFreight04.Drop, part: MeshInstance3D) -> void:

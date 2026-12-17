@@ -1,0 +1,62 @@
+{
+  "sun": {
+    "file": "project/dev/field/exit/sun.png",
+    "sha256": "e753b4a0ca3ec7d3407cdd9a384cbdf774d5665f77d7bfd33bbf90ee512e9b1e",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/exit_afterparty.manifest.json#sun",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-bc91dcd9-7784-4b23-a339-396ae23ff0c0.png",
+    "prompt": "Use case: stylized-concept. A production game texture for a 3D sculpted carnival float prop. A single perfectly ROUND grinning sun face, alone, perfectly front-on, orthographic, centered on plain flat black, filling the square almost to edges. Face only, NO rays or flares or spikes outside the circular outline. It is an old handmade papier mâché prop for a decadent violent street carnival. A mocking enormous wide-open laughing grin with huge disconcertingly broad off-white piano key upper teeth, gleaming wet red painted lips curling upward, enormous exaggerated rosy red rouged cheeks, crescent eyes pinched in raucous laughter with thick curving black painted eyelashes, big sculptural hooked chipped yellow ochre nose and golden orange skin fractured into paper panels with riveted seams and painterly dirty scuffs. Extreme personality. Midnight lighting with warm paper lantern glow from below, violet magenta rim lights. Stunning gritty comic book realism, punchy ambitious colorful artwork with deep black shadows, chunky edges, painterly bruise-purple shading, painted highlights, pop art. No text. Without neck. Square image."
+  },
+  "facades": {
+    "file": "project/dev/field/exit/facades.png",
+    "sha256": "8e4cfbcf5604869042166a7aed4d2a1bdc6fd9b3150e6fee37b61199080d8456",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/exit_afterparty.manifest.json#facades",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-28a1e49f-43ff-49f4-854d-b53573cc7d84.png",
+    "prompt": "Use case: stylized-concept. A production game texture sheet for the NIGHT CITY in a darkly satirical carnival racing game. Digital art with lavish hand-painted detail for large 3D surfaces. ONE wide landscape image divided into 4 equal width VERTICAL rectangles side by side, edge to edge, each rectangle is a different asset. Each one is a different tall early 20th century industrial brick building FACADE filled with balconies of cheering adult silhouettes, partying in front of glowing amber windows with some dark windows, neon lights, pipes, strings of triangular parade banners, arched ornate iron balconies and hanging festival bunting. Orthographic perfectly straight FRONT view of the wall, flat elevation, all vertical lines STRAIGHT, horizontal lines STRAIGHT, texture fills the entire canvas. Walls touch top, bottom, left, right. Only the walls with windows and balconies, no sidewalk, no ground, no sky. Midnight. Ink black, blue violet shadows, bright splashes of pink, red and gold. First building from left has massive hot pink neon painted laughing ADULT harlequin woman's face MURAL spanning many floors in a vertical banner, exaggerated theatrical makeup eyes closed big laughing mouth. Second building has gold light bulbs and pink neon on rust-colored brick, metallic balcony rails, glimmering warm amber windows. Third building has a massive acid green laughing wicked moustached jester mural in a vertical banner spanning the entire building, expressive eyes. Fourth has maroon tinted brick and golden wrought iron art deco facade, arched windows and neon tubes. All four facades edge-to-edge touching, no gaps and no borders. Rich dynamic graphic novel illustration, black shadows, chunky edges, painterly shading, painted highlights, pop art. No lettering, no typography, no text. Four panels only."
+  },
+  "casino": {
+    "file": "project/dev/field/exit/casino.png",
+    "sha256": "872175cdf4f8d6fe8fbb146a2002407918212661f663f14488ef4a0a0c4581e0",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/exit_afterparty.manifest.json#casino",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-f4057f27-7cd7-4354-ad47-2ac667b74da8.png",
+    "prompt": "Use case: stylized-concept. A production game texture sheet for the NIGHT CITY in a darkly satirical carnival racing game. Digital art with lavish hand-painted detail for large 3D surfaces. ONE wide landscape image divided into 4 equal width VERTICAL rectangles side by side, edge to edge, each rectangle is a different asset. Each one is a different tall early 20th century industrial brick casino and train station building FACADE filled with glowing windows and pipes, arches, backlit canopies and art deco detail. Orthographic perfectly straight FRONT view of the wall, flat elevation, all vertical lines STRAIGHT, horizontal lines STRAIGHT, texture fills the entire canvas. Walls touch top, bottom, left, right. Only the walls with windows and balconies, no sidewalk, no ground, no sky. Midnight. Ink black, blue violet shadows, bright splashes of pink, red and gold. First building from left has massive yellow neon painted laughing robot king face MURAL spanning many floors in a vertical banner, wearing a crown, LED eyes and enormous mechanical grin. Second building has gold light bulbs and neon on navy-colored brick, metallic balcony rails, glimmering warm amber windows. Third building has a massive acid magenta laughing wicked red devil face mural in a vertical banner spanning the entire building, expressive eyes. Fourth has maroon tinted brick and golden wrought iron art deco facade, arched windows and luminous turquoise neon tubes. All four facades edge-to-edge touching, no gaps and no borders. Rich dynamic graphic novel illustration, black shadows, chunky edges, painterly shading, painted highlights, pop art. No lettering, no typography, no text. Four panels only."
+  },
+  "patina": {
+    "file": "project/dev/field/exit/patina.png",
+    "sha256": "1c27d00331735c7ff019511e2757cdbbdd9d0cda292b64e83ea667f2617a10ad",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/exit_afterparty.manifest.json#patina",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-cd905e02-813c-4af1-baa7-19d2cc96e3ab.png",
+    "prompt": "Use case: stylized-concept. A production game texture for the painted body of a very battered racing car. A seamless tiling square flat sheet of ivory-painted steel, aged, scratched up and decaying with chips of paint falling off and pits of black, dark maroon rust, bare steel and orange oxide underneath, tire scuffs, gritty grease drips. Macro detail of heavily weathered enamel hard surface, organic irregular chaotic chips, big and tiny scratches. Hand-painted realistic grunge, crisp high pixel detail, physically believable. Wear and chips cover about a third of the surface. Warm but neutral mid ivory paint. Orthographic, flat diffuse even lighting. Absolutely no panels, no seams, no shapes or silhouettes or borders, no shadows, no highlights, no reflections, no text, no humans, no logos, no car, no scenery. One texture edge to edge, fills the entire square."
+  }
+}

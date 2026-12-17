@@ -1,9 +1,9 @@
 extends Node3D
-## A disposable manager. The union broadcast trips his corporate recall collar.
+## The families hear the recording and trip Brine’s collar.
 ## One clock drives the recoil, launch, secondary bounce, oil and metal scatter.
 const DEBRIS: int = 34
-const ORIGIN := Vector3(-.216, 2.463, -1.195)
-const LAND := Vector3(.029, 1.707, .03)
+const ORIGIN := Vector3(0, 2.619, .388)
+const LAND := Vector3(-.74, .714, 2.299)
 var _bits: Array[MeshInstance3D] = []
 var _pool: MeshInstance3D
 var _wire: MeshInstance3D
@@ -16,13 +16,13 @@ func build(material: Material) -> void:
 	kit.drum(Vector3.ZERO, .45, .012, ShiftKit01.COAL)
 	kit.drum(Vector3(-.37, 0, .04), .228, .013, ShiftKit01.NAVY)
 	kit.drum(Vector3(-.75, -.003, .13), .096, .014, ShiftKit01.COAL)
-	_pool = ShiftKit01.mount(self, kit.finish(), material, Vector3(.072, 1.199, .17))
+	_pool = ShiftKit01.mount(self, kit.finish(), material, Vector3(-.74, .022, 2.299))
 	kit = ShiftKit01.new()
 	kit.arc(Vector3.ZERO, Vector3(.37, .1, -.02), Vector3(.21, -.19, .13), .031, ShiftKit01.COAL)
 	kit.bar(Vector3(.21, -.19, .13), Vector3(.19, -.3, .11), Vector2(.038, .034), ShiftKit01.CITRUS)
 	_wire = ShiftKit01.mount(self, kit.finish(), material)
 	kit = ShiftKit01.new()
-	kit.box(Vector3(.0, .029, .564), Vector3(.53, .096, .039), ShiftKit01.COAL, .017)
+	kit.drum(Vector3(.0, -.021, .823), .243, .065, ShiftKit01.COAL, ShiftKit01.FACE)
 	_eye = ShiftKit01.mount(self, kit.finish(), material)
 	kit = ShiftKit01.new()
 	var parts: Array[Mesh] = []
@@ -57,7 +57,7 @@ func animate(tick: int, head: MeshInstance3D, chest: MeshInstance3D, arm: MeshIn
 	var lift: float = t * (1. - t) * 4.86 + .847 * bounce * (1. - bounce)
 	var at: Vector3 = ORIGIN.lerp(LAND, t) + Vector3(-.184 * bounce, lift, .148 * bounce)
 	head.position = chest.to_local(to_global(at))
-	head.rotation = Vector3(t * 5.86 + .29 * bounce, -.157 + t * .779, t + .286 * bounce)
+	head.rotation = Vector3(t * 6.03 + .312 * bounce, -.157 + t * .748, t + .286 * bounce)
 	_eye.global_transform = head.global_transform
 	_eye.visible = age > 67 or (age > 47 and age % 8 < 5)
 	_wire.position = at - head.basis.y * .426

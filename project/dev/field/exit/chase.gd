@@ -5,7 +5,7 @@ extends RefCounted
 const PACKETS := 24
 const TIME := 82 * 60
 const LOST := 116.
-const TAIL := 25.
+const TAIL := 0.
 const CHARGE_FLOOR := .28
 const DT := 1. / 60.
 const RAIL := 6.14
@@ -14,6 +14,8 @@ var grip := ExitGrip04.new()
 var contacts := preload("res://dev/field/exit/intercept.gd").new()
 var freight := ExitFreight04.new()
 var drivers := preload("res://dev/field/exit/drivers.gd").new(freight)
+var rivals := preload("res://dev/field/exit/field.gd").new()
+var crowd := preload("res://dev/field/exit/crowd.gd").new()
 var tick: int = 0
 var s: float = 0.
 var x: float = -.85
@@ -60,7 +62,7 @@ var skim: int = 0
 var passes: int = 0
 
 
-func advance(command: Vector3) -> StringName:
+func advance(command: Vector3, horn: bool = false) -> StringName:
 	tick += 1
 	impact = maxi(0, impact - 1)
 	caught = maxi(0, caught - 1)
@@ -73,7 +75,9 @@ func advance(command: Vector3) -> StringName:
 	var previous: float = s
 	s += speed * DT * maxf(.942, cos(grip.slip))
 	_divide(previous)
-	truck = drivers.next_distance(truck, s, DT)
+	rivals.step(self)
+	truck = maxf(rivals.pink, rivals.cyan)
+	crowd.step(self, horn)
 	contacts.check(self)
 	_ballistic()
 	if s >= ExitRoad04.FINISH:
@@ -88,7 +92,7 @@ func pilot() -> Vector3:
 
 
 func truck_x() -> float:
-	return drivers.truck_lane(truck)
+	return rivals.lane(0 if rivals.pink > rivals.cyan else 1)
 
 
 func charged() -> bool:

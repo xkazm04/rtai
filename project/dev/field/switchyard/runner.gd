@@ -13,11 +13,12 @@ const COYOTE := 7
 const BOOTS := 17.
 const SEAS := 754.
 
+var rescue := preload("rescue.gd").new()
 var motor := preload("motor.gd").new()
 var map := YardRunway.new()
 var line := YardLine.new()
 var coins := YardCells.new(map)
-var p := Vector2(158., 459.)
+var p := Vector2(175., 515.)
 var v := Vector2.ZERO
 var floor_id: int = 0
 var checkpoint: int = 0
@@ -64,6 +65,7 @@ func advance(c: YardControl) -> void:
 	held = c.jump
 	if absf(c.dir) > .05:
 		face = signf(c.dir)
+	rescue.signal_breaker(self)
 	var old := p
 	if c.hook and line.available(self):
 		motor.diving = false
@@ -78,6 +80,7 @@ func advance(c: YardControl) -> void:
 	else:
 		YardFooting.hit(self)
 		coins.collect(self)
+		rescue.advance(self)
 	if floor_id == map.piers.size() - 1 and p.x >= map.stop:
 		outcome = &"win"
 

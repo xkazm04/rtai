@@ -1,37 +1,37 @@
 class_name MailPilot
 extends RefCounted
-## An input-only racer. Prefer the narrow route when the exit still leaves
-## enough time to change lanes. Feather speed before steep approaches.
+## A legal left stick and three buttons. Hunt the closest lane first,
+## switch to the ace on arrival and save the roll for a real threat.
 
-const GOLD_RUN: Array[int] = [2, 9, 13, 16, 19, 22]
-
-var dives: Array[int] = [15]
-
-
-func marker(index: int) -> Vector3:
-	return MailChart.under(index) if index in dives else MailChart.target(index, index in GOLD_RUN)
+var _prey: MailInterceptor
 
 
 func steer(f: MailFlight, c: MailControls) -> void:
-	c.roll = false
-	var i := f.index
-	var target := marker(i)
-	var offset := MailChart.xy(target - f.p)
-	var distance := f.p.z - target.z
-	var eta := distance / f.speed
-	var t := f.tick / 60.
-	var wake := Vector2(sin(t * 1.77), cos(t * 1.69)) * .168 * smoothstep(.22, 1.3, eta)
-	var ahead := marker(i + 1)
-	var next := (MailChart.xy(ahead - target) * .158).limit_length(6.)
-	var request := offset / maxf(.188, eta * .746) + next * (1. - smoothstep(.0, .53, eta))
-	c.steer = (request / f.RATE + wake).limit_length()
-	c.brake = eta < 1.38 and offset.length() > eta * 15. + .64
-	if i in dives:
-		c.steer.y = clampf((offset.y / maxf(.21, eta * .429)) / f.RATE.y, -1., 1.)
-	if f.parcel.aboard:
-		if MailChart.target(i - 1).z - f.p.z < 21.:
-			c.steer.y = minf(c.steer.y, .16)
-		c.brake = eta > .96 and offset.length() > eta * 13.2
-		c.roll = eta < .465
-	c.steer = c.steer.limit_length()
-	c.boost = not f.parcel.aboard and (distance > 37. and (i % 3 == 1 or i > 19)) and f.energy > .16
+	if f.captain and not f.cleared():
+		_prey = f.captain
+	elif not _prey or _prey.down > 0:
+		_pick(f)
+	var delta := Vector2.ZERO
+	if _prey:
+		delta = MailChart.xy(_prey.p - f.p) + MailChart.xy(_prey.velocity) * .19
+	if f.salvo > 16 and f.roll.age < f.roll.RELOAD - 12:
+		var escape := MailChart.xy(f.p - f.danger)
+		delta = (
+			escape.normalized() * 18. if escape.length() > 1. else Vector2.LEFT * signf(f.p.x) * 20.
+		)
+	c.steer = (delta / 5.2).limit_length()
+	c.fire = f.tick >= 24 and (delta.length() < 12. or f.target != null)
+	c.evade = f.salvo == 15 and not f.cleared()
+	c.missile = f.lock >= f.LOCK - 1 and _prey != null and _prey.hp >= 4
+
+
+func _pick(f: MailFlight) -> void:
+	var best := INF
+	_prey = null
+	for jet: MailInterceptor in f.squad:
+		if jet.down:
+			continue
+		var cost := MailChart.xy(jet.p - f.p).length() + absf(jet.p.z - f.p.z) * .041
+		if cost < best:
+			_prey = jet
+			best = cost

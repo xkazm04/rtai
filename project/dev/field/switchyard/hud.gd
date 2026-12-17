@@ -10,7 +10,8 @@ var _radio := preload("dispatch.gd").new()
 var _status: Vector4i
 var _prompt: StringName
 var _gold: bool
-var _origin: Vector2
+var _rescued: int
+var _evidence: bool
 
 
 func _ready() -> void:
@@ -23,11 +24,15 @@ func _ready() -> void:
 func _bind() -> void:
 	_is_pad = InputDevice.shared().pad
 	var keys: Array[StringName] = [
+		&"YARD__RESCUE",
+		&"YARD__REMOTE",
+		&"YARD__EVIDENCE",
 		&"YARD__SWING",
 		&"YARD__WALK",
 		&"YARD__JUMP",
 		&"YARD__KICK",
 		&"YARD__PRESS",
+		&"YARD__BYPASS",
 		&"YARD__DOWN",
 		&"YARD__HOLD",
 		&"YARD__LAST",
@@ -47,10 +52,12 @@ func _bind() -> void:
 		var value := tr(key)
 		if _is_pad:
 			value = value.replace("[handbrake]", "[interact]")
+		else:
+			value = value.replace("[move]", "[move_right]")
 		_labels[key] = ActionLabels.with_keys(value, _is_pad)
 
 
-func update(left: float) -> void:
+func update() -> void:
 	var spoken := _radio.sync(f)
 	var pad := InputDevice.shared().pad
 	if _is_pad != pad:
@@ -62,9 +69,11 @@ func update(left: float) -> void:
 	if gold != _gold:
 		_gold = gold
 		queue_redraw()
-	if f.tick == f.coins.last_stamp:
-		_origin = f.last_pad - Vector2(left + 42., 28.)
-	if spoken or status != _status or prompt != _prompt or f.tick - f.coins.last_stamp <= 34:
+	if _rescued != f.rescue.count() or _evidence != (f.rescue.key >= 0):
+		_rescued = f.rescue.count()
+		_evidence = f.rescue.key >= 0
+		queue_redraw()
+	if spoken or status != _status or prompt != _prompt:
 		_status = status
 		_prompt = prompt
 		queue_redraw()
@@ -72,8 +81,7 @@ func update(left: float) -> void:
 
 func _draw() -> void:
 	health(f)
-	if not f.coins.sealed.is_empty():
-		_stamps()
+	crew(f, _font)
 	if manual:
 		_message()
 	if _status.z > 0:
@@ -87,12 +95,26 @@ func _hint() -> StringName:
 	if f.respawn > 0:
 		return &"YARD__WAVE"
 	if f.line.enabled:
-		if f.latest > 0 and f.line.snaps > 0:
-			return &"YARD__SPRINT"
-		return &"YARD__HOLD" if f.latest == 0 else &"YARD__LATE"
+		return _swing_hint(deck)
+	return _route_hint(deck)
+
+
+func _swing_hint(deck: YardPier) -> StringName:
+	if deck.link == YardPier.Link.FORK and not f.rescue.saved.has(deck.id):
+		return &"YARD__RESCUE"
+	if f.latest > 0 and f.line.snaps > 0:
+		return &"YARD__SPRINT"
+	return &"YARD__HOLD" if f.latest == 0 else &"YARD__LATE"
+
+
+func _route_hint(deck: YardPier) -> StringName:
+	if f.rescue.key >= 0 and f.tick - f.rescue.key < 89:
+		return &"YARD__EVIDENCE"
+	if f.rescue.remote_tick >= 0 and f.tick - f.rescue.remote_tick < 77:
+		return &"YARD__REMOTE"
 	if f.tick - f.coins.last_stamp < 77:
 		return f.coins.receipt
-	if f.latest == 0 and f.p.x < 185.:
+	if f.latest == 0 and not f.line.available(f):
 		return &"YARD__WALK"
 	return _climb(deck)
 
@@ -114,7 +136,7 @@ func _climb(deck: YardPier) -> StringName:
 
 func _other(deck: YardPier) -> StringName:
 	if deck.drive == YardPier.Drive.PRESS and deck.press() > f.p.x - 22.:
-		return &"YARD__PRESS"
+		return &"YARD__BYPASS" if f.rescue.isolated(deck.id, f.tick) else &"YARD__PRESS"
 	if (
 		f.floor_id < 0
 		and f.coins.charge >= 3
@@ -132,39 +154,16 @@ func _other(deck: YardPier) -> StringName:
 	return &""
 
 
-func _stamps() -> void:
-	block(Rect2(41., 86., 140., 25.), 5., INK)
-	for i: int in f.coins.trains:
-		var target := Vector2(59. + i * 26., 99.)
-		var t := minf(1., (f.tick - f.coins.last_stamp) / 34.)
-		var flying := i == f.coins.sealed.size() - 1 and t < 1.
-		flying = flying and not PlayerSettings.shared().reduced_motion
-		seal(target, .75, i < f.coins.sealed.size() and not flying)
-		if flying:
-			_post(target, t)
-
-
-func _post(target: Vector2, t: float) -> void:
-	var a := _origin + Vector2(-185., 34.)
-	var b := target + Vector2(-48., 143.)
-	for j: int in 5:
-		var u := clampf(t - j * .036, 0., 1.)
-		var p := _origin.bezier_interpolate(a, b, target, u)
-		var prev := _origin.bezier_interpolate(a, b, target, maxf(0., u - .034))
-		rule(prev, p, Color(LEMON, (5. - j) * .17), 6. - j)
-	var center := _origin.bezier_interpolate(a, b, target, t)
-	seal(center, 1.22 + .45 * sin(t * PI) - .47 * t, true)
-
-
 func _message() -> void:
 	var key := _prompt
 	if key == &"":
 		return
 	var copy := _labels[key]
 	var w := ceilf(_font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x) + 61.
-	block(Rect2(24., 730., w, 47.), 10., OJ)
-	block(Rect2(32., 730., w - 6., 47.), 10., NAVY)
-	block(Rect2(36., 734., w - 14., 39.), 8., Color(INK, .93))
+	poly(
+		[Vector2(23, 731), Vector2(w + 33., 731), Vector2(w + 18., 778), Vector2(23, 778)],
+		Color(INK, .94)
+	)
 	var c := LEMON if _gold else JADE
 	rule(Vector2(44., 765.), Vector2(50., 743.), c, 5.)
 	_print(copy, Vector2(61., 760.), WHITE, 18)

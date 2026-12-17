@@ -113,10 +113,51 @@ func _step(i: int, t: float, working: bool) -> void:
 	var elbow: float = .66 if working else .15
 	arms[i].rotation.x = stride * .523 - elbow * .47 + .05 * sin(t * 2.56)
 	arms[i].rotation.z = side * (.158 + .046 * sin(t * 3.04))
+	hands[i].rotation.y = 0.
 	hands[i].rotation.x = -.216 - elbow * .7
 	if working:
 		hands[i].rotation.x -= (.5 + .5 * side) * (.4 + .234 * sin(t * 5.87))
 	if role == 1:
 		arms[i].rotation = Vector3(-.406, .01, side * .022)
 		hands[i].rotation = Vector3(-1.428, side * -.202, side * -.097)
+		_chart.rotation.y = 0.
+		_chart.position.y = 1.561
 		_chart.rotation.x = .421 + .041 * sin(t * 3.75)
+
+
+func operate(trial: ShiftTrial01, leading: bool) -> void:
+	var punch := sin(absf(trial.pulse) * PI / 18.)
+	var nod := .188 if trial.pulse > 0 or trial.saved else -.23
+	head.rotation.x += punch * nod
+	if not leading:
+		head.rotation.y += punch * .163
+		return
+	var value := trial.cursor - .5
+	if trial.station == ShiftQuay01.Site.SCALE:
+		body.position.y += .105 * trial.cursor
+		body.rotation.z -= .113 * trial.cursor
+		head.rotation.x -= trial.cursor * .39
+	else:
+		head.rotation.y += .741 * value
+		body.rotation.z += .119 * value
+	if role == 0:
+		arms[1].rotation.x -= .521 + trial.cursor * .446 - punch * .429
+		hands[1].rotation.y += .916 * value
+	elif role == 1:
+		_chart.rotation.y = .461 * value
+		_chart.position.y -= .062 * punch
+		hands[1].rotation.x -= .153 * punch
+
+
+func salute(age: int) -> void:
+	var rise := sin(PI * clampf(age / 53., 0., 1.))
+	head.rotation.x -= .173 * rise
+	head.rotation.z += .245 * rise
+	body.position.y += .063 * rise
+	if role == 0:
+		arms[1].rotation.x -= rise * 1.78
+		arms[1].rotation.z += rise * .49
+	elif role == 1:
+		_chart.position.y += .147 * rise
+		hands[0].rotation.x -= .484 * rise
+		hands[1].rotation.x -= .484 * rise

@@ -1,57 +1,49 @@
 shader_type spatial;
-render_mode specular_disabled;
-varying vec3 world_p;
-float noise2(vec2 uv) {
-	vec3 q = fract(vec3(uv.xyx)*.1063);
-	q += dot(q,q.yzx+35.331);
-	return fract((q.x+q.z)*q.y);
+render_mode ambient_light_disabled,specular_disabled;
+uniform sampler2D rug : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+varying vec3 world;
+float hash(vec2 p){
+	vec3 q=fract(vec3(p.xyx)*.1031);
+	q+=dot(q,q.yzx+33.33);
+	return fract((q.x+q.y)*q.z);
 }
-
-float segment(vec2 v, vec2 a, vec2 b, float width, float feather) {
-	vec2 dir = b-a;
-	vec2 d = v-a;
-	float u = clamp(dot(d,dir)/dot(dir,dir),0.,1.);
-	return 1.-smoothstep(width,width+feather,length(d-dir*u));
+void vertex(){world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+void fragment(){
+	vec2 p=world.xz;
+	vec2 planks=p*vec2(.48,2.1);
+	vec2 panel=fract(planks);
+	vec2 d=min(panel,1.-panel);
+	float board=hash(floor(planks));
+	float grain=hash(floor(p*vec2(15.,70.)));
+	float seam=smoothstep(.0,.017,min(d.x,d.y*.52));
+	vec3 wood=mix(vec3(.049,.012,.024),vec3(.306,.118,.074),board*.76+grain*.21)*(.25+.75*seam);
+	vec3 base=wood;
+	float edge=abs(p.x+.21);
+	float path=abs(p.y+8.33);
+	vec2 weave=vec2((p.x+.21)/2.07+.5,(p.y+4.)/3.2);
+	float coverage=1.-step(1.034,edge);
+	if(p.x<-.79&&path<1.17){
+		coverage=1.;
+		weave=vec2((p.y+8.33)/2.34+.5,p.x/3.14);
+	}
+	if(p.y>5.461&&p.y<9.214&&abs(p.x-.84)<4.83){
+		coverage=1.;
+		weave=vec2((p.x+3.99)/4.83,(p.y-5.461)/3.753);
+	}
+	if(p.y<5.461&&p.y> -3.5&&abs(p.x+3.1)<1.17){
+		coverage=1.;
+		weave=vec2((p.x+3.1)/2.34+.5,p.y/3.88);
+	}
+	if(p.y< -11.71&&p.y> -14.48&&p.x> -2.3){
+		coverage=1.;
+		weave=vec2((p.y+14.48)/2.77,(p.x+2.3)/3.317);
+	}
+	vec3 textile=texture(rug,weave).rgb;
+	base=mix(wood,textile,coverage*.893);
+	float shimmer=smoothstep(.804,.958,grain);
+	base+=vec3(.048,.019,.011)*shimmer;
+	vec3 up=mat3(INV_VIEW_MATRIX)*NORMAL;
+	base=mix(COLOR.rgb,base,step(.6,up.y));
+	ALBEDO=base;
+	EMISSION=base*vec3(.286,.202,.331)+vec3(.009,.004,.015);
 }
-
-float arrow(vec2 v,float w) {
-	float tail = segment(v,vec2(0.,-.29),vec2(0.,.44),.099,w);
-	float head = segment(vec2(abs(v.x),v.y),vec2(.31,-.168),vec2(.0,-.477),.089,w);
-	return max(tail,head);
-}
-
-void vertex() { world_p = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
-void fragment() {
-	vec2 v = world_p.xz;
-	vec2 uv = v*.717;
-	vec2 p = abs(fract(uv)-.5);
-	float d = .5-max(p.x,p.y);
-	float w = max(.001,length(fwidth(uv))*.6);
-	float edge = smoothstep(.003,.003+w,d);
-	float rivet = smoothstep(.009,.009+w,length(p-vec2(.452)));
-	float grit = noise2(floor(uv*83.))*.019+noise2(floor(uv*18.))*.026;
-	float salt = noise2(floor(uv*138.));
-	float value = .49+.094*noise2(floor(uv));
-	vec3 stone = vec3(.968,.861,.873)*(value+grit);
-	float stop = segment(v,vec2(-20.,-6.055),vec2(-6.19,-6.055),.043,w);
-	stop = max(stop,segment(v,vec2(-6.19,-6.055),vec2(-3.209,-1.416),.043,w));
-	stop = max(stop,segment(v,vec2(-3.209,-1.416),vec2(-3.209,1.231),.043,w));
-	stop = max(stop,segment(v,vec2(-3.209,1.231),vec2(-.329,3.122),.087,w));
-	float traffic = segment(v,vec2(-16.1,-8.512),vec2(5.2,-8.512),.077,w);
-	traffic = max(traffic,segment(v,vec2(-2.083,-8.513),vec2(-2.083,-17.126),.051,w));
-	float street = max(stop,traffic);
-	street = max(street,segment(v,vec2(1.088,1.278),vec2(2.893,2.369),.149,w));
-	street = max(street,segment(v,vec2(1.088,1.278),vec2(1.089,2.799),.149,w));
-	float paint = arrow((v+vec2(3.606,2.282))*1.13,w);
-	paint = max(paint,arrow((v+vec2(1.128,5.252))*.87,w));
-	vec2 stripes = abs(v+vec2(8.66,7.263));
-	float zebra = step(stripes.y,1.01)*step(stripes.x,1.202)*step(.49,fract(v.x*2.35));
-	float border = max(street,paint+zebra);
-	float wear = (1.-.44*smoothstep(.931,.98,salt))*smoothstep(.0,.004,d);
-	vec3 dye = mix(vec3(.995,.522,.031),vec3(.997,.964,.892),min(1.,paint+zebra));
-	float tile = (.526+edge*.474)*(.38+rivet*.62);
-	stone = mix(stone,dye,border*wear)*tile;
-	ALBEDO = stone;
-	EMISSION = stone*vec3(.291,.32,.5);
-}
-void light() { DIFFUSE_LIGHT += vec3(.713,.616,.473)*ATTENUATION; }

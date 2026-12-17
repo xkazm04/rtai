@@ -1,19 +1,37 @@
-# Last Exit · arcade pursuit
+# Last Exit · Afterparty
 
-[Play the scene](../../../project/dev/field/exit/game.tscn) through `node tools/dev/field.mjs play 04`. Finish the 2,736 m run with 24 parcels **or** within 25 m of the courier. Until the manifest is full, a gap beyond 116 m ends the chase. The clock stops at 82 seconds.
+[Play the scene](../../../project/dev/field/exit/game.tscn) with `node tools/dev/field.mjs play 04`. Rivet has 82 seconds to get a battered coupe through 2,736 metres of the midnight parade. Beat both rival cars across the line or collect **24 crowns** to bribe the judges and finish in any place. Falling more than 116 m behind the leader before paying the judges ends the race early. The time limit always applies. Pause with Escape or P to retry or return to the field board.
 
 ## Driving the line
 
-Defaults use **A/D** to steer, **W/S** to accelerate and brake, and **Space** for the handbrake. Arrow keys also work. A pad uses the left stick or D-pad for steering, **RT/A** for throttle, **LT/X** for brake and **B** for handbrake on the Xbox layout. The hint reflects [shipped actions](../../../project/data/tables/input_actions.json) and player rebindings through ActionLabels. Letting go of the accelerator coasts. A brief steering tap trims the line. Hold for a lane change, then centre the wheel before reaching the target.
+| Action | Keyboard | Xbox layout |
+|---|---|---|
+| Steer | A / D or left / right | Left stick or D-pad |
+| Accelerate | W or up | RT or A |
+| Brake | S or down | LT or X |
+| Handbrake | Space | B |
+| Horn | 1 | Y |
+| Next radio station | R | Press right stick |
 
-Hold the handbrake through a bend above 20 m/s. The rear loses grip and the gauge fills. Release when the top edge turns mint at 28% charge. An orange edge tracks the resulting thrust. Braking on release, losing contact or dropping under the speed threshold cancels the bank. Pass just outside a barrier or tug to get a short boost. A glancing impact deflects the buggy and a square one costs more speed. At the split, go left for two jumping overtakes or right for the six-parcel loading road.
+The bottom strip uses [mapped actions](../../../project/data/tables/input_actions.json) via ActionLabels. Letting go of the accelerator coasts. A brief steering tap trims the line. Hold for a lane change, then centre the wheel before reaching the target.
+
+- Above 20 m/s, hold the handbrake through a bend to break rear grip. Release when the strip under the speedometer turns lime at 28% charge. Gold segments track the resulting thrust. Braking on release, losing contact or dropping under the speed threshold cancels the bank. Clear a barrier or tug by less than 69 cm for a short boost.
+- Follow green chevrons to the next pickup or ramp. A crown also restores speed. At 1,120 m, take the left ramp road for two jumps or the lower right road through the casino for more crowns. The roads merge at 1,540 m. The progress strip shows the split, merge and each driver's position.
+- Watch for groups of adult performers crossing the route. A horn blast redirects nearby runners away from your projected lane. Sound it before contact, while they are within 36 m. The speaker badge recharges in just under two seconds. Hitting a runner takes speed and cancels boost. A wheel strike knocks the victim under the car, a centre hit sends them tumbling. The protected spectators stay behind the rail.
 
 ## Reuse the model
 
-1. Feed [ExitChase04](../../../project/dev/field/exit/chase.gd) one `Vector3` per 60 Hz simulation tick. X steers from −1 to +1, Y runs from full brake to full throttle and positive Z holds the handbrake. Both human and [pilot](../../../project/dev/field/exit/drivers.gd) use this API. Keep steering separate from pedal strength so a driver can hold full throttle while turning.
-2. [ExitGrip04](../../../project/dev/field/exit/grip.gd) integrates two 1/120 s force steps per command. Use metres, seconds and radians. Forward motion increases road distance, positive lateral velocity and positive yaw turn right. The road follows a centre line automatically. Steering controls the path across the deck. This approximation suits a pursuit on a narrow ribbon with no reversing.
-3. [ExitRoad04](../../../project/dev/field/exit/road.gd) supplies centre, grade, curvature, bank and split width to camera, deck, map and traffic. [ExitFreight04](../../../project/dev/field/exit/freight.gd) lists encounters by increasing distance. Put a ramp before its obstacle at the same local X and keep the route id consistent. [Contacts](../../../project/dev/field/exit/intercept.gd) consume all crossed gates once, including simultaneous lanes. Clearance tests use the buggy's elevation.
-4. Keep presentation downstream. [Suspension](../../../project/dev/field/exit/suspension.gd) uses fore/aft loading, lateral transfer and landing impulses to drive the chassis independently of its four spinning hubs. The screen-space needle reads actual speed in km/h. The map stays aligned to the road while its arrow follows yaw. The [engine loop](../../../project/dev/field/exit/engine.gd) follows a five-gear pitch curve with separate upshift and downshift points. It never sets vehicle speed. Smoke, skid marks, steering kick and engine strain all sample the same tire state. Reduced motion suppresses edge streaks, tire clouds and spray, cuts the debris pool and steadies the camera.
+1. Feed [ExitChase04](../../../project/dev/field/exit/chase.gd) one `advance(command, horn)` per 60 Hz simulation tick. The `Vector3` holds steering from -1 to +1, brake to throttle from -1 to +1, and positive Z for the handbrake. The second argument is a one-tick horn press. The built-in demonstration calls `race.advance(race.pilot(), race.drivers.horn(race))` so the driver sounds the horn on the final sprint. Both the human driver and the [pilot](../../../project/dev/field/exit/drivers.gd) use this API. Continue while the return value is empty. The resolved result is `win` or `loss`.
+2. [ExitGrip04](../../../project/dev/field/exit/grip.gd) integrates two 1/120 s force steps per command. Use metres, seconds and radians. Forward motion increases road distance, positive lateral velocity and positive yaw turn right. The road follows a centre line automatically. Steering controls the path across the deck. This approximation suits a race on a narrow ribbon with no reversing.
+3. [ExitRoad04](../../../project/dev/field/exit/road.gd) supplies centre, grade, curvature, bank and split width to camera, deck and traffic. [ExitFreight04](../../../project/dev/field/exit/freight.gd) lists encounters by increasing distance. Put a ramp before its obstacle at the same local X and keep the route id consistent. [Contacts](../../../project/dev/field/exit/intercept.gd) consume all crossed gates once, including simultaneous lanes. Clearance tests use the car's elevation.
+4. [Rivals](../../../project/dev/field/exit/field.gd) draft, change lanes for hazards and choose opposite forks. A sideswipe causes a skid. Boosting, sliding hard or catching a rival squarely launches a roll. The tow fades before the final bend. [Crossings](../../../project/dev/field/exit/crowd.gd) use a pool of 36 performers indexed by route, distance and lane. Reactions use deterministic strides, lateral velocity, forward throw and an impact timer. Rival hits have separate counters. The older receipt names `parcels`, `manifest` and `tail` still mean crown count, bribe paid and first across.
+5. Keep presentation downstream. [Suspension](../../../project/dev/field/exit/suspension.gd) uses fore/aft loading, lateral transfer and landing impulses to drive the chassis independently of its four spinning hubs. The needle reads km/h. The [engine loop](../../../project/dev/field/exit/engine.gd) follows a five-gear pitch curve with separate upshift and downshift points. The existing radio starts on Static Punk. Smoke, skid marks, steering kick and engine strain all sample the same tire state.
+
+## Staging the parade
+
+[Districts](../../../project/dev/field/exit/bay.gd) place illustrated façades and towers around the moving road frame. A tram crosses above the route. Marquee bulbs, foil fans, airborne advertising and sun floats are separate meshes. Four original textures have prompts and provenance in the [asset manifest](../../../art_src/exit_afterparty.manifest.json). The street scene is assembled in Godot.
+
+[Performers](../../../project/dev/field/exit/performers.gd) instance a torso, head, thighs, shins, arms and hands per costume. World-space contact stamps and projected impact effects use the same positions. The `--blood=ink` launch setting changes the splashes and pavement stains to ink. Reduced motion steadies the camera, reduces confetti and debris, and suppresses edge streaks, tire clouds and spray.
 
 ## The axle calculation
 
@@ -35,14 +53,13 @@ Clamp and smooth load transfer before computing grip. Subtract the squared braki
 | A stick feels binary | Inspect the action map dead zone and the response curve in [game.gd](../../../project/dev/field/exit/game.gd). | Hold half stick while accelerating, then compare full stick and mirrored turns. |
 | A slide snaps back too hard | Reduce `ALIGNMENT` first. Retune `YAW_SPRING` and `YAW_DAMPING` together if the heading wobbles. | Repeat the 24-tick test with handbrake. Expect roughly 21° peak slip and 2.3 m of carry after release. |
 | Braking and throttle feel identical under steering | Check the mass-height factor `WEIGHT_HEIGHT`, the axle distances, `GRIP` and `TIRE_RATE`. | Front loading rises while braking. Ramps isolate the steering rack until touchdown. |
-| The chase is trivial or impossible | Tune the courier's drafting response and gate spacing after handling. | Idle must lose. Both forks should support a human win. Keep at least a minute of active pilot play. |
+| The race is trivial or impossible | Tune the rivals' drafting response and gate spacing after handling. | Idle must lose. Both forks should support a human win. Keep at least a minute of active pilot play. |
 
 The grip values exaggerate acceleration for a short arcade course. A speed-sensitive rack and independent input rise and return rates follow the gamepad and keyboard guidance in [NVIDIA's vehicle manual](https://nvidiagameworks.github.io/PhysX/4.0/documentation/PhysXGuide/Manual/Vehicles.html). Air resistance, longitudinal load shift, axle slip angles and yaw torque draw on [Marco Monster's Car Physics for Games](https://rsms.me/etc/car-physics/). Each axle spends part of its available traction on acceleration or braking, leaving a bounded lateral force. This adapts the combined tire-force idea in [NVIDIA's tire model](https://nvidiagameworks.github.io/PhysX/3.3/PhysXGuide/Manual/Vehicles.html). A saturating curve, lane centring and reduced rear grip under handbrake are local arcade choices.
 
 ## Checks before handoff
 
-- `node tools/tests/run_unit.mjs --select=test_studio_exit,test_field_routes` exercises the steering envelope, mirrored input, braking, drift release, airborne isolation, collision response, cancelled charges, deterministic replay, both routes and idle failure.
-- `node tools/dev/field.mjs check 04` runs the full pilot. Run `review 04` for stills and `bench 04` separately to measure pacing. Fixed-rate film captures cannot establish live performance.
-- Inspect a hard drift, a crest and the merge. Check that the rig leaves the road readable, smoke stays behind the wheels, the map follows the chosen deck and callouts clear the apex. Repeat with reduced motion and keyboard and pad bindings.
-- For a player-input probe, instantiate the field host, disable its automatic physics tick and call the mission's `advance(false)` exactly once per test step. Duplicate the action's mapped event and preserve its keyboard device id. Send press and release via `Input.parse_input_event`, then flush the input buffer. For the pad, choose a bound joystick motion event for a partial stick or trigger. Test 7–12 tick holds as well as a continuously updated driver.
-- Keep dialogue keyed through `Loc.t`. The shipped Rivet card sits beside impact and route remarks. Every optional `@joke` line has a neutral base. No campaign state or permanent preference is written by the mission.
+- `node tools/tests/run_unit.mjs --select=test_studio_exit,test_field_routes,test_exit_parade` exercises steering, grip, digital taps, analog actions, both routes, airborne clearance, crowd reactions, horn cooldown, rival contacts and both ways to win.
+- `node tools/dev/field.mjs check 04` runs the full pilot. Run `review 04` for stills and `film 04` for video. Measure live pacing with `bench 04` separately.
+- Inspect the first drift, a crest and the merge. Check the rig leaves the road readable, smoke stays behind the wheels, the progress strip follows all three cars and callouts clear the apex. Repeat with reduced motion and keyboard and pad bindings.
+- Keep dialogue keyed through Loc.t. The shipped Rivet card sits beside impact and route remarks. Every optional joke line has a neutral base. The mission writes no campaign state or permanent preference.

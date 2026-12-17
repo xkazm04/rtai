@@ -35,7 +35,7 @@ func has_hook() -> bool:
 
 func pin(tick: int) -> Vector2:
 	if id == 0:
-		return Vector2(561., 188.)
+		return Vector2(663., 248.)
 	var travel := 0. if id == 0 else sin(tick * .022 + id * 2.7) * 44.
 	return Vector2(origin.x + width + gap * .537 + travel, minf(193., to_y - 211.))
 

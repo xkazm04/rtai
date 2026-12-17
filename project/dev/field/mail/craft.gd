@@ -1,62 +1,33 @@
 class_name MailCraft
 extends Node3D
+## The nozzles, pylons and wingtip vortices all use this exact frame.
 
-var ride := MailRide.new()
-var _hull: MeshInstance3D
-var _plates: MeshInstance3D
-var _head: MeshInstance3D
-var _body: MeshInstance3D
-var _bar: MeshInstance3D
-var _lamps: Array[MeshInstance3D] = []
-var _arms: Array[MailGrip] = []
-var _flaps: Array[MeshInstance3D] = []
-var _paint := MailMetal.enamel(true)
-var _passenger := MailPassenger.new()
-var _spoilers := MailSpoilers.new()
-var _scarf := MailScarf.new()
+var _paint := MailMetal.enamel()
 
 
 func _ready() -> void:
-	_paint.set_shader_parameter(&"grit", 24.)
-	_hull = MailMetal.mount(self, MailAirframe.new().build(), _paint)
-	_body = MailMetal.mount(self, MailRivet.new().body(), _paint)
-	_head = MailMetal.mount(self, MailRivet.new().head(), _paint)
-	add_child(_spoilers)
-	add_child(_passenger)
-	add_child(_scarf)
-	_scarf.setup(_paint)
-	var bar := MailMetal.new()
-	bar.drum(Vector3.ZERO, .044, .847, bar.TIRES, bar.AXLE)
-	bar.box(Vector3.DOWN * .113, Vector3(.104, .271, .096), bar.SLATE)
-	_bar = MailMetal.mount(self, bar.finish(), _paint)
-	_plates = MailMetal.mount(self, MailAirframe.new().registration(), _paint)
-	_plates.visible = false
-	var lamp := MailRivet.new().eye()
-	for s: float in [-1., 1.]:
-		_lamps.append(MailMetal.mount(_head, lamp, _paint, Vector3(.121 * s, -.019, -.36)))
-		var part := MailAirframe.new().aileron(s)
-		_flaps.append(MailMetal.mount(self, part, _paint, Vector3(1.405 * s, .061, .389)))
-		var arm := MailGrip.new()
-		_arms.append(arm)
-		add_child(arm)
-		arm.setup(s, _paint)
+	@warning_ignore("return_value_discarded")
+	MailMetal.mount(self, MailAirframe.new().build(false), _paint)
 
 
-func pose(f: MailFlight, look: Vector2, hit: float, spin: float, calm: bool) -> void:
-	ride.advance(f, look, hit, spin, calm)
-	_plates.visible = spin > .18
-	_body.transform = ride.body
-	_head.transform = ride.head
-	_bar.position = ride.yoke
-	_bar.basis = Basis(Quaternion(Vector3.RIGHT, ride.hand(-1.).direction_to(ride.hand(1.))))
-	_scarf.advance(ride)
-	_spoilers.advance(f, ride, calm)
-	_passenger.advance(f, ride, calm)
-	for i: int in 2:
-		var s := 2. * i - 1.
-		_arms[i].place(ride)
-		var wink := 1. - smoothstep(2., 6., absf(f.tick - 17.))
-		_lamps[i].scale.y = 1. - wink * .872 if i == 1 and not calm else 1.
-		var flap := -f.bank.y * .372 + f.bank.x * .388 * s
-		_flaps[i].rotation.x = flap - ride.brake * .66 + ride.thrust * .138 + ride.recoil * .763 * s
-	_paint.set_shader_parameter(&"pulse", hit + spin * .208)
+func pose(f: MailFlight, calm: bool) -> void:
+	var scale_motion := .46 if calm else 1.
+	var s := f.roll.strength()
+	var t := f.tick / 60.
+	var bank := f.bank
+	var hit := f.hurt / 30. if PlayerSettings.shared().hit_reaction else 0.
+	var recoil := smoothstep(3., f.CYCLE, f.cannon)
+	position = f.p
+	position.y += .051 * sin(4.47 * t) * scale_motion
+	position.z += (.068 * recoil + .336 * hit) * scale_motion
+	rotation = Vector3(
+		.113 + (.242 * bank.y + .018 * recoil) * scale_motion,
+		-.11 - .293 * bank.x * scale_motion,
+		(-.461 * bank.x + .086 * sin(t * 1.523)) * scale_motion
+	)
+	if not calm:
+		rotation.z += f.roll.angle()
+		position.x += sin(f.roll.angle()) * .415
+	_paint.set_shader_parameter(&"engine", s)
+	_paint.set_shader_parameter(&"soot", 1. - f.hull / float(f.MAX_HULL))
+	_paint.set_shader_parameter(&"clock", t)

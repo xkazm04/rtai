@@ -1,6 +1,6 @@
 extends RefCounted
 ## Declaring a false time leads to a warning. A second false statement locks
-## the yard, so even a player who lacks documents can choose to take a risk.
+## the lift, so even a player who lacks documents can choose to take a risk.
 
 const FOLLOW_UP: Array[int] = [
 	ShiftCase01.Page.FINDING,
@@ -17,7 +17,9 @@ func answer(c: ShiftCase01) -> void:
 		_cross(c)
 	elif c.page == ShiftCase01.Page.DENIED:
 		c.outcome = &"loss"
-	elif c.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BONDED, ShiftCase01.Page.BLOWBACK]:
+	elif c.page in [ShiftCase01.Page.BLOWBACK, ShiftCase01.Page.CALL]:
+		_recruit(c)
+	elif c.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BONDED, ShiftCase01.Page.PAID]:
 		c.quay.unlock(c.debt)
 		c.leave()
 	elif c.row == 2:
@@ -36,16 +38,36 @@ func answer(c: ShiftCase01) -> void:
 		c.quay.go_to(ShiftQuay01.Site.SCALE if c.evidence[1] else ShiftQuay01.Site.COLD)
 		c.leave()
 	elif c.page == ShiftCase01.Page.TESTIFY and c.row == 0:
+		c.hire(ShiftCase01.Hire.BRINE)
 		c.talk(ShiftCase01.Page.CLEARED)
 	elif c.page == ShiftCase01.Page.OWE and c.row == 0:
 		c.debt = true
 		c.trust[c.signer] = false
+		c.hire(ShiftCase01.Hire.BRINE)
 		c.talk(ShiftCase01.Page.BONDED)
 	elif c.row == 0:
 		c.leave()
 	else:
 		c.talk(ShiftCase01.Page.DENIED if c.warned else ShiftCase01.Page.WARNING)
 		c.warned = true
+
+
+func _recruit(c: ShiftCase01) -> void:
+	if c.page == ShiftCase01.Page.BLOWBACK:
+		match c.row:
+			0:
+				c.caller = ShiftCase01.Hire.FUSE
+			1:
+				c.caller = ShiftCase01.Hire.GILT
+			2:
+				c.caller = ShiftCase01.Hire.CREW
+		c.sound = &"objective_ping"
+		c.talk(ShiftCase01.Page.CALL)
+	elif c.row == 0:
+		c.hire(c.caller)
+		c.talk(ShiftCase01.Page.PAID)
+	else:
+		c.talk(ShiftCase01.Page.BLOWBACK)
 
 
 func _follow(c: ShiftCase01) -> void:
@@ -65,13 +87,14 @@ func _cross(c: ShiftCase01) -> void:
 		c.sound = &"servo_horn"
 		c.talk(ShiftCase01.Page.BLOWBACK)
 	elif c.row == 1:
+		c.hire(ShiftCase01.Hire.BRINE)
 		c.talk(ShiftCase01.Page.CLEARED)
 	else:
 		c.talk(ShiftCase01.Page.TESTIFY)
 
 
 static func _mate(c: ShiftCase01) -> int:
-	# Crew slot zero belongs to Rivet. Slots one and two work the cold bay and scale.
+	# Crew slot zero belongs to Rivet. Slots one and two work the collar reader and scales.
 	return 2 if c.asked == 1 else 1
 
 

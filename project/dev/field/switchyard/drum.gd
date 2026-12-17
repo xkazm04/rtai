@@ -9,7 +9,7 @@ const PEACH := Color("ff7422")
 func drum(deck: YardPier, f: YardRunner, t: float) -> void:
 	var p := deck.origin + Vector2(deck.width - 145., -31.)
 	draw_set_transform(p)
-	art(PLANT, Rect2(168., 283., 300., 228.), Vector2(0., 18.), Vector2(64., 25.))
+	art(PLANT, Rect2(1102., 681., 280., 223.), Vector2(0., 18.), Vector2(64., 25.))
 	art(STEEL, DECK, Vector2(0, 1), Vector2(219., 28.))
 	var pulse: float = 1. - f.pogo / 30. if f.last_pad == deck.pad() else 1.
 	var axis := (t - .5) * 2.7
@@ -23,7 +23,7 @@ func drum(deck: YardPier, f: YardRunner, t: float) -> void:
 			var x := sin(phase) * 82.
 			var y := -38. + depth * 4.
 			var s := Vector2.ONE * (58. + depth * 4.)
-			var tint := Color("b1c2dd") if behind else Color.WHITE
+			var tint := Color("bc7563") if behind else Color.WHITE
 			art(PLANT, CRATE, Vector2(x, y), s, tint)
 			if i == 0:
 				_ivory(Vector2(x, y), s.x)
@@ -35,9 +35,9 @@ func drum(deck: YardPier, f: YardRunner, t: float) -> void:
 
 func _cap(pulse: float) -> void:
 	var d := .77 + .23 * pulse
-	art(PLANT, CRATE, Vector2(0, -38), Vector2(59., 61.), Color("99aed9"))
+	art(PLANT, CRATE, Vector2(0, -38), Vector2(59., 61.), Color("9e6459"))
 	_ivory(Vector2(0, -38), 59.)
-	art(PLANT, Rect2(816., 694., 241., 120.), Vector2(0, -73. * d), Vector2(79., 30.))
+	art(PLANT, Rect2(1023., 566., 436., 125.), Vector2(0, -73. * d), Vector2(79., 30.))
 	rule(Vector2(-18., -84. * d), Vector2(12., -84. * d), Color(MILK, .84), 2.)
 
 
