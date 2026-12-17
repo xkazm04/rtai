@@ -78,13 +78,34 @@ Use the [gear table](../../../project/data/tables/servo_gear.json) and
 [matching schema](../../../project/data/schemas/servo_gear.schema.json) for the
 kit and timing data. Give a new enemy its own evidence, silhouette and reply.
 
+## Make constant circling a decision
+
+With the pistol, a steady circle at eight metres used to beat Servo with full
+health. The ordinary lead still applies to the first reply. From the second
+reply on, a single return disc can lead a sustained sideways run beyond
+4.5 m. The [brain](../../../project/dev/boss3d/duel_brain_3d.gd) averages
+completed movement, sampled every nine ticks. It blends in a prediction along
+the circle when lateral speed exceeds 56% of running speed, reaching full
+weight at 82%. The forecast includes time to release and disc flight.
+On the lock sound Servo stops steering. There are 25 ticks until release.
+
+At eight metres, holding either direction now lost. Reversing between ten
+and sixteen ticks after the cue won in both directions at each tested delay.
+Reversals at 27, 30 and 34 ticks lost. These results belong to a repeatable
+test with continuous trigger input. Arena edges can change the outcome.
+Before tightening any window, ask a new player whether they can hear the
+lock and see the expected line of fire. For another boss, choose a distinct
+repeatable habit to observe and give the player a way to exploit the read.
+
+Recheck with `test_servo_reach`. In the [review](revisions.md), compare
+the three independent fights and inspect the timing of the reply.
+
 ## Prove the player has a choice
 
 - Run an accurate pilot, a stationary hold, a moving hold and a no-input case.
   In the December 17 builds all three armed pilots beat Servo at full health.
-  Holding attack in place lost with every kit. Circling with the pistol also
-  won at full health. The same tactic with the sword left 77 HP and with
-  the machine gun lost. Watch sustained pistol strafing in a blind playtest.
+  Holding attack in place lost with every kit. Before the circling adjustment,
+  moving with the sword left 77 HP and a similar machine gun run lost.
 - For Cloudbreak, perfectly timed Strike spam lost. Cover and Link won without
   timed presses. Protect this difference when tuning the timing bonuses.
 - Inspect the smallest supported view and the brightest background. Relay's

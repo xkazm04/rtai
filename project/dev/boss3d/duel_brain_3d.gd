@@ -113,11 +113,23 @@ func hand() -> float:
 
 
 func aim(d: DuelFighter3D) -> Vector2:
-	# Bounded lead. A reversal after commit always fools the machine.
+	# Bounded lead. The aiming direction freezes on the lock cue.
 	var lead: Vector2 = pace * d.move.lead * SimClock.TICK_DT
-	return (d.player + lead.limit_length(minf(d.distance() * .52, 2.35))).limit_length(
+	var ordinary := (d.player + lead.limit_length(minf(d.distance() * .52, 2.35))).limit_length(
 		d.score.radius
 	)
+	# Give the first response its usual lead. Later discs can cut across
+	# sustained circling. The attack still stops tracking before release.
+	if d.move.id != &"mailshot" or not d.gear or d.gear.reply.casts < 2:
+		return ordinary
+	if absf(orbit) <= .56 or d.distance() < 4.5:
+		return ordinary
+	var radius := d.distance()
+	var horizon := float(DuelThreat3D.lock_time(d.move.id)) + radius / ServoReply3D.STEP
+	var angle := orbit * d.score.speed * SimClock.TICK_DT * horizon / radius
+	var arc := (d.player - d.boss).rotated(-clampf(angle, -.76, .76))
+	var weight := smoothstep(.56, .82, absf(orbit))
+	return ordinary.lerp(d.boss + arc, weight).limit_length(d.score.radius)
 
 
 func recover(d: DuelFighter3D) -> Vector2:

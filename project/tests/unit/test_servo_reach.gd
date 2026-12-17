@@ -90,3 +90,58 @@ func test_the_distant_cut_leans_through_the_boot_without_stretching_the_steel() 
 	assert_almost_eq(g.edge.distance_to(g.root), ServoHardware3D.EDGE.length(), .001)
 	far.free()
 	near.free()
+
+
+func _circle(direction: float, reaction: int) -> DuelState3D:
+	var d := DuelState3D.new(&"servo")
+	d.equip(&"pistol")
+	d.approach = d.ARRIVAL
+	var side := direction
+	var turn_at := -1
+	var bearing := Vector2.ZERO
+	var drift := false
+	for i: int in 3100:
+		if d.ended():
+			break
+		if turn_at >= 0 and d.tick >= turn_at:
+			side = -side
+			turn_at = -1
+		var out := d.boss.direction_to(d.player)
+		var radial := out * clampf(8. - d.distance(), -1., 1.)
+		var stick := (out.orthogonal() * side + radial).normalized()
+		d.step(stick, d.STRIKE)
+		if d.move.id != &"mailshot" or d.broken:
+			continue
+		if &"lock" in d.cues:
+			bearing = d.pattern.forward
+			if reaction >= 0:
+				turn_at = d.tick + reaction
+		elif d.left < DuelThreat3D.lock_time(d.move.id) and d.left >= -ServoReply3D.FLIGHT:
+			drift = drift or d.pattern.forward != bearing
+	assert_false(drift)
+	return d
+
+
+func test_a_committed_disc_catches_a_predictable_orbit_but_allows_a_late_turn() -> void:
+	for side: float in [-1., 1.]:
+		assert_eq(_circle(side, -1).hp, 0)
+		for delay: int in [10, 16]:
+			var d := _circle(side, delay)
+			assert_eq(d.hull, 0)
+			assert_gt(d.hp, 0)
+
+
+func test_the_first_reply_and_slow_strafing_keep_the_ordinary_lead() -> void:
+	var d := DuelState3D.new(&"servo")
+	d.equip(&"pistol")
+	d.boss = Vector2.ZERO
+	d.player = Vector2.DOWN * 8.
+	d.move = ServoSpec3D.book().replies[&"mailshot"]
+	d.brain.pace = Vector2.RIGHT * d.score.speed
+	d.brain.orbit = .92
+	d.gear.reply.casts = 1
+	var first := d.brain.aim(d)
+	d.gear.reply.casts = 2
+	assert_gt(d.brain.aim(d).x - first.x, 2.)
+	d.brain.orbit = .5
+	assert_eq(d.brain.aim(d), first)
