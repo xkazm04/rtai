@@ -26,7 +26,7 @@ export const lights = [
     notes: 'Keep an eye on the lead interceptor as the expressway bends. Look for its wing lights against the storm, then the ace over the city.',
     shots: [[1,'First contact'], [188,'Pursuit'], [780,'Suspension bridge'], [1450,'Flameout'],
       [1800,'The hotel'], [2160,'Storm front'], [2580,'Dock cranes'], [2940,'Head-on'], [3700,'The ace']],
-    clips: [[0, 4], [11, 3], [22.5, 3], [35, 3], [47, 3], [-5, 4]] },
+    clips: [[0, 4], [11, 3], [22.5, 3], [37.5, 3], [47, 3], [-5, 4]] },
   { id: '04', color: '#ffacb9',
     notes: 'Track the silhouettes of the two rivals through the glow. Watch the road surface and the parade crowd on the approach to each corner.',
     shots: [[1,'On the grid'], [53,'The parade'], [343,'Chasing the lead'], [482,'Contact'], [1456,'Run-over'],
@@ -110,13 +110,29 @@ function prints(pick, ref, ticks) {
   return ticks.map(t => frame(dir + t + '.png', [3840, 2160]));
 }
 
+function extras(pick, ref) {
+  const best = {
+    M09: [[4820, 'Released']],
+    A02: [[1650, 'The hotel signs'], [2320, 'Sunset over the cranes'], [3733, 'Close pass']],
+    L05: [[1278, 'Running first'], [4103, 'Silver mask']],
+  };
+  const dir = 'uhd/' + pick + '/';
+  const review = read(dir + 'review.json');
+  return best[pick].filter(([tick]) => review.frames.includes(tick)).map(([tick, title]) => {
+    matchPrint(ref, review, [tick]);
+    return [title, frame(dir + tick + '.png', [3840, 2160])];
+  });
+}
+
 function plates(pick, ref, ticks) {
   const dir = 'clean/' + pick + '/';
   matchWide(ref, read(dir + 'review.json'), ticks);
   matchWide(ref, read(dir + 'film.json'));
   const mp4 = asset(dir + 'play.mp4');
   if (Number(probe(join(home, mp4), wide).nb_frames) !== ref.ticks + 91) throw Error('Short HD film ' + mp4);
-  return { mp4, prints: prints(pick, ref, ticks), pictures: ticks.map(t => frame(dir + t + '.png', wide)) };
+  const stills = prints(pick, ref, ticks);
+  return { mp4, prints: stills, extras: stills ? extras(pick, ref) : [],
+    pictures: ticks.map(t => frame(dir + t + '.png', wide)) };
 }
 
 function inspect(spec, phase, movie, writeLaunch) {

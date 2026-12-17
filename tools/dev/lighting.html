@@ -300,6 +300,7 @@ function metrics() {
     link.href = path; link.target = '_blank'; link.rel = 'noopener'; link.textContent = name + ' ↗';
     $('sources').append(link);
   };
+  for (const [title, path] of row.clean?.extras || []) src(title + ' · 4K', path);
   src('New stills log', row.now.review);
   src('Gameplay montage', data.reel);
   src('HUD-free montage', data.hd);

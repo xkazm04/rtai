@@ -47,6 +47,7 @@ node tools/dev/field.mjs review $id
 node tools/dev/field.mjs film $id
 node tools/dev/field.mjs clean-review $id
 node tools/dev/field.mjs clean-film $id
+$env:RTAI_FIELD_TICKS += ',1278,1650,2320,3733,4103,4820'
 node tools/dev/field.mjs clean-4k $id
 Remove-Item Env:RTAI_FIELD_TICKS
 node tools/dev/field.mjs bench $id
