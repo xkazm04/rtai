@@ -102,6 +102,22 @@ input and 416 projections across 16 turns, two rule sets and 13 choices.
 `test_rewire_hex.gd` and `test_rewire_forces.gd` cover cursor reachability,
 hit bands, route costs, knockback and pull directions, and forecast parity.
 
+## Drawing the board
+
+Each hex keeps its own face, engraving and symbol draw lists. Selecting an
+attack can change reach symbols on several cells at once. The enamel and
+scratches only need new commands when their colours or threat marks
+change. Shadows sit below the cells and the route still crosses the top.
+The grid and input projection stay in logical board coordinates.
+
+Across the same 4,796 ticks at 1280 × 800, the original combined build had
+121 intervals at least 25 ms long. With the retained cells that fell to 26.
+P99 fell from 30.80 to 22.63 ms. The two runs averaged 59.89 and 60.01 fps.
+The peak in the second pass was still 40.2 ms. A separate rendering check
+compared 196 captured frames byte for byte, including the nine review marks.
+When changing the painter, repeat the comparison at hand changes, on the
+rim, after moving and while previewing dealer fire.
+
 ## Design references
 
 The [designers' interface retrospective](https://arstechnica.com/video/watch/war-stories-slay-the-spire-war-stories/)

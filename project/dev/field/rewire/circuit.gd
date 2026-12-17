@@ -1,6 +1,7 @@
 class_name RewireCircuit09
-extends "res://dev/field/rewire/plate.gd"
+extends RewirePrint09
 ## Projected axial board. Reprint only when a rule, hover or range changes.
+const PLATE = preload("res://dev/field/rewire/plate.gd")
 const ORIGIN := Vector2(640, 319)
 const SIZE := Vector2(72, 35)
 var hover := RewireGrid09.EMPTY
@@ -9,9 +10,8 @@ var legal: bool
 var can_shoot: bool
 var step: float = -1.
 var _stamp: Array[Variant]
-var _game: RewireClock09
+var _cells: Array[PLATE] = []
 var _choosing: bool
-var _finish: bool
 var _attack: int = -1
 
 
@@ -28,11 +28,9 @@ static func pick(g: RewireGrid09, screen: Vector2) -> Vector2i:
 
 
 func update(d: RewireClock09) -> void:
-	_game = d
 	grid = d.grid
 	step = float(d.age) / grid.STRIDE if d.stage == STAGE.STEP else -1.
 	_choosing = d.stage == STAGE.HAND
-	_finish = d.stage == STAGE.END
 	_attack = -1
 	if (
 		_choosing
@@ -50,7 +48,7 @@ func update(d: RewireClock09) -> void:
 		d.grid.zones,
 		d.grid.anchor,
 		_choosing,
-		_finish,
+		d.stage == STAGE.END,
 		_attack,
 		hover,
 		d.flipped,
@@ -58,87 +56,44 @@ func update(d: RewireClock09) -> void:
 	]
 	if k != _stamp:
 		_stamp = k
+		if _cells.is_empty():
+			_build()
+		for plate: PLATE in _cells:
+			plate.update(d, hover, _attack)
 		queue_redraw()
 
 
+# Keep the original painter order. Shadows and tiles sit behind the
+# parent, which draws the route and push/pull arrows last.
+func _build() -> void:
+	var shadow := Node2D.new()
+	shadow.show_behind_parent = true
+	@warning_ignore("return_value_discarded")
+	shadow.draw.connect(_shadows.bind(shadow))
+	add_child(shadow)
+	for p: Vector2i in grid.tiles:
+		var plate := PLATE.new()
+		plate.show_behind_parent = true
+		plate.tile = p
+		plate.center = cell(p)
+		_cells.append(plate)
+		add_child(plate)
+
+
+func _shadows(shadow: Node2D) -> void:
+	var shape := PackedVector2Array(PLATE.SHAPE)
+	for p: Vector2i in grid.tiles:
+		shadow.draw_set_transform(cell(p) + Vector2(0, 19), 0, Vector2(1.09, 1.08))
+		shadow.draw_colored_polygon(shape, Color(BLACK, .55))
+
+
 func _draw() -> void:
-	if not _game:
+	if not grid:
 		return
-	var g: RewireGrid09 = _game.grid
-	for p: Vector2i in g.tiles:
-		var center: Vector2 = cell(p)
-		draw_set_transform(center + Vector2(0, 19), 0, Vector2(1.09, 1.08))
-		draw_colored_polygon(PackedVector2Array(SHAPE), Color(BLACK, .55))
-	for p: Vector2i in g.tiles:
-		_tile(g, p)
-	draw_set_transform(Vector2.ZERO)
-	if _choosing and hover != g.EMPTY:
-		_plot(g)
+	if _choosing and hover != grid.EMPTY:
+		_plot(grid)
 	if _attack in [CARD.BREAKER, CARD.MAGNET]:
-		_landing(g)
-
-
-func _tile(g: RewireGrid09, p: Vector2i) -> void:
-	var center: Vector2 = cell(p)
-	var threat: bool = not _finish and g.exposed(p) and not _game.flipped
-	var can: bool = g.order(p) >= 0 and _choosing
-	var port: bool = g.PORTS.has(p)
-	var active: bool = hover == p and can
-	var ink: Color = HEAT if threat else BLUE
-	var base: Color = STEEL if _game.shoe.night else Color("374d75")
-	var face: Color = base.lerp(COPPER, .71) if threat else base
-	var strip: Color = MINT if can else ink
-	if _finish:
-		face = base.lerp(DEEP, .32)
-	elif p == g.hero:
-		face = TEAL
-		strip = MINT
-	elif p == g.house:
-		face = RED
-		strip = HEAT
-	elif active:
-		face = MINT
-		strip = PAPER
-	elif can:
-		face = face.lerp(TEAL, .21)
-	if port and not _finish and not active and not p in [g.hero, g.house]:
-		face = Color("805032")
-	_side(center, strip)
-	draw_set_transform(center, 0, PLATE)
-	_face(face, strip, can)
-	_etch(p, threat)
-	if not _finish:
-		_print_tile(g, p, threat, active)
-
-
-func _print_tile(g: RewireGrid09, p: Vector2i, threat: bool, active: bool) -> void:
-	var port: bool = g.PORTS.has(p)
-	var can: bool = g.order(p) >= 0 and _choosing
-	var target: bool = can_shoot and g.legal(_attack, p)
-	var ink: Color = INK if active else MINT
-	if threat and p != g.house:
-		for i: int in range(-2, 3):
-			var x: float = i * 8.
-			draw_line(
-				Vector2(x - 2, 24 - absf(i) * 2), Vector2(x + 2, 18 - absf(i) * 2), GOLD, 3.8, true
-			)
-	if p in [g.house, g.hero]:
-		if port:
-			for side: int in [-1, 1]:
-				var pin := Vector2(side * 54, 4)
-				disc(pin, 12., BLACK)
-				bolt(pin, 10.3, GOLD)
-		return
-	if port:
-		disc(Vector2.ZERO, 17., Color(BLACK, .76))
-		bolt(Vector2.ZERO, 13., HONEY)
-	elif can:
-		disc(Vector2.ZERO, 4., ink)
-	if can and target:
-		for dir: float in [-1., 1.]:
-			var q := Vector2(29 * dir, 0)
-			draw_line(q - Vector2(6 * dir, 6), q, ink, 2.6, true)
-			draw_line(q - Vector2(6 * dir, -6), q, ink, 2.6, true)
+		_landing(grid)
 
 
 func _landing(g: RewireGrid09) -> void:

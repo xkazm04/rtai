@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inspect, plan } from './servo_take.mjs';
+import { inspect, plan, passFlags } from './servo_take.mjs';
 
 test('bench always times the three kits and never captures individual frames', () => {
   const request = plan(['bench'], '5,120');
@@ -42,4 +42,10 @@ test('every ranged contact has a usable muzzle-to-impact ray', () => {
   for (const traces of [[], [[24, .2, 8.63]], [[24, .05, 0]], [[65, .05, 8.63]], [[24, null, 8.6]]]) {
     assert.throws(() => inspect({ ...shot, traces }, 'pistol', []), /release axis/);
   }
+});
+
+test('use the same 60 Hz live window and vsync settings as the side missions', () => {
+  const scene = 'res://dev/boss3d/duel_gear_3d.tscn';
+  assert.deepEqual(passFlags('bench'), ['--max-fps', '60', '--windowed', '--disable-vsync', scene]);
+  for (const mode of ['check','review']) assert.deepEqual(passFlags(mode), ['--fixed-fps','60',scene]);
 });

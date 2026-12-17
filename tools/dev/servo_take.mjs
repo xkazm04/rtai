@@ -60,6 +60,12 @@ function fresh(file, since) {
   return file;
 }
 
+// Match the field timing pass. A live run must use the real physics clock.
+export function passFlags(mode) {
+  const clock = mode === 'bench' ? ['--max-fps', '60', '--windowed', '--disable-vsync'] : ['--fixed-fps', '60'];
+  return [...clock, 'res://dev/boss3d/duel_gear_3d.tscn'];
+}
+
 async function launch(flags, { mode, ids, ticks }) {
   const start = Date.now();
   const env = { ...process.env, RTAI_DUEL_MODE: mode, RTAI_DUEL_BOSS: 'servo', RTAI_DUEL_STYLE: 'express',
@@ -90,8 +96,7 @@ async function main(args) {
     for (const id of ids) await film(id);
     return;
   }
-  const flags = [mode === 'bench' ? '--max-fps' : '--fixed-fps', '60', 'res://dev/boss3d/duel_gear_3d.tscn'];
-  const output = await launch(flags, request);
+  const output = await launch(passFlags(mode), request);
   if (mode === 'bench') {
     const result = pacing(readJson(output('bench.json')), [{ id: 'servo' }], kits);
     console.table(result);

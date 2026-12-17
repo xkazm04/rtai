@@ -49,7 +49,8 @@ func _pass(kit: StringName) -> bool:
 		var key := "servo-" + String(kit)
 		_samples[key] = await _sample(stage.duel)
 		_endings[key] = stage.pilot_ticks
-		ok = stage.duel.hull <= 0
+		var receipt := {"kit": kit, "ticks": stage.pilot_ticks, "mission": _stats(stage.duel)}
+		ok = stage.duel.hull <= 0 and _save(ROOT + String(kit) + "/bench.json", receipt)
 	else:
 		stage.set_physics_process(false)
 		ok = await _record(stage)
