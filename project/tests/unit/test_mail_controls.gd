@@ -44,6 +44,22 @@ func test_controller_can_finish_the_dogfight_with_sticks_and_buttons() -> void:
 	assert_gt(f.roll.landed, 0)
 
 
+func test_field_secondary_action_launches_a_missile_without_pressing_melee() -> void:
+	var initial := TestStateGuard.snapshot(get_tree())
+	PlayerActions.shipped(true).install()
+	var c := MailControls.new()
+	Input.action_press(&"guard")
+	c.read()
+	var launched := c.missile and not c.fire and not Input.is_action_pressed(&"melee")
+	Input.action_release(&"guard")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	c.read()
+	initial.restore(get_tree())
+	assert_true(launched)
+	assert_false(c.missile)
+
+
 func test_slow_keyboard_corrections_with_no_missiles_can_still_clear() -> void:
 	var f := MailFlight.new()
 	var c := MailControls.new()

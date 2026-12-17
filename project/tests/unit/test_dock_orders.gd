@@ -170,3 +170,29 @@ func test_waypoint_modifier_is_sampled_with_the_order_event() -> void:
 		ui.advance(s)
 		assert_true(s.units[3].queued.is_empty())
 		assert_eq(s.order_count, 3)
+
+
+func test_invalid_or_cancelled_flag_preserves_rally_and_double_forge_resets() -> void:
+	var ui := Commands.new()
+	var s := DockFront08.new()
+	var factory: Vector2 = s.units[0].at
+	var south := DockLanes08.PUMPS[1]
+	_click(ui, &"fire", s.units[0].center())
+	_click(ui, &"fire", south)
+	_click(ui, &"fire", factory)
+	_click(ui, &"fire", s.units[2].at)
+	ui.advance(s)
+	assert_eq(s.ops.armed, DockOrders08.Card.RALLY)
+	assert_eq(s.banner, &"DOCK__BLOCKED")
+	assert_eq(s.ops.forge.flag, s.ops.forge.target(south))
+	_click(ui, &"guard", south)
+	ui.advance(s)
+	assert_eq(s.ops.armed, -1)
+	assert_eq(s.ops.forge.flag, s.ops.forge.target(south))
+	_click(ui, &"fire", factory)
+	_click(ui, &"fire", factory)
+	ui.advance(s)
+	assert_false(s.ops.forge.flag.is_finite())
+	assert_eq(s.order_count, 0)
+	assert_eq(s.money, 125)
+	assert_false(ui.launched)

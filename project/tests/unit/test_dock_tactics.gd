@@ -114,3 +114,23 @@ func test_dead_mark_is_skipped_when_order_comes_due() -> void:
 	assert_true(scout.queued.is_empty())
 	assert_eq(scout.focus, -1)
 	assert_lt(scout.at.distance_to(Vector2(550, 265)), 45.)
+
+
+func test_forge_routes_a_pair_without_interrupting_a_raid() -> void:
+	var s := DockFront08.new()
+	s.ops.select_one(s, 3)
+	var north := DockLanes08.PUMPS[0]
+	s.ops.action(s, DockOrders08.Card.PAIR)
+	s.ops.forge.set_flag(s, north)
+	assert_true(s.grid.allowed(s.ops.forge.flag))
+	for tick: int in DockOrders08.TIME[0]:
+		s.ops.produce(s)
+	assert_eq(s.recruits, 2)
+	assert_eq(s.ops.group(s), [s.units[3]])
+	var a := s.units[-1]
+	var b := s.units[-2]
+	assert_lt(a.goal.distance_to(north), 75.)
+	assert_lt(b.goal.distance_to(north), 75.)
+	assert_gt(a.goal.distance_to(b.goal), 25.)
+	assert_false(a.path.is_empty())
+	assert_false(b.path.is_empty())

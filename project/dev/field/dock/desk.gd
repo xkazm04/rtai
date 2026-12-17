@@ -155,7 +155,10 @@ func _tip(h: DockCanvas08) -> void:
 		line = &"DOCK__HOW"
 	elif s.tick < s.until:
 		line = s.banner
-	h.stamp(_t(Ranks.tip(h, line)), Rect2(24, 772, 690, 25), 15, h.GOLD)
+	line = Ranks.tip(h, line)
+	if not h.pilot:
+		line = Ranks.flag_tip(h, line)
+	h.stamp(_t(line), Rect2(24, 772, 690, 25), 15, h.GOLD)
 	h.stamp(
 		_t(&"DOCK__PAD" if h.input.pad else &"DOCK__COMMAND"), Rect2(724, 772, 527, 25), 14, h.STEEL
 	)

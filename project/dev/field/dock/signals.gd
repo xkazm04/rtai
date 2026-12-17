@@ -1,5 +1,6 @@
 extends RefCounted
 ## Command highlights, health strips and tactical selection.
+const Ranks = preload("res://dev/field/dock/ranks.gd")
 const R = DockPiece08.Role
 
 
@@ -72,7 +73,10 @@ func target(h: DockCanvas08) -> void:
 		h.draw_line(s.placed - Vector2(0, 24), s.placed, h.TEAL, 2.)
 	if h.pilot:
 		return
-	preload("res://dev/field/dock/ranks.gd").plan(h)
+	Ranks.plan(h)
+	Ranks.flag_paint(h)
+	if s.ops.armed == DockOrders08.Card.RALLY:
+		return
 	if h.input.drag.is_finite():
 		var selection := Rect2(h.input.drag, pos - h.input.drag).abs()
 		h.draw_rect(selection, Color(h.TEAL, .16))

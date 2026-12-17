@@ -24,6 +24,7 @@ jam or build forward sentries and escort the howitzers under cover.
 | Add to route | Shift + right click | Hold Y and press X |
 | Select by portrait | Click one or right click to select its whole class | A or X over a portrait |
 | Select every mobile robot | Space | B |
+| Rally new recruits | Click the forge, then a point on the street | A on the forge, then A on the street |
 | Build or use EMP | Click a command or press 1 through 4 | Point at a command with the reticle and press A |
 | Place a sentry or EMP | Click the target. Right click to cancel | A to place, X to cancel |
 | Zoom | Wheel or Page Up and Page Down | Shoulder buttons |
@@ -38,7 +39,12 @@ squad reaches it, the next order takes over.
 A pair of gunners costs 45 scrap. A howitzer costs 70. Its splash can punish a
 column but a moving target may leave the impact point. The forge queues up to
 four purchases and reserves room for them against the fifteen-robot limit.
-New recruits join the selection. The army reads strength in each lane and can
+Recruits normally join the selection. With a rally flag up, new units go
+straight to it without joining your current squad. Pick a lane before the first
+purchase or redirect the next batch during assembly. Right click or press X to
+cancel a change. Select the forge twice to clear the flag.
+
+The army reads strength in each lane and can
 send a column to the weakest one. Red chevrons warn which approach it chose.
 
 For a balance check run `node tools/tests/run_unit.mjs --select=test_dock_orders,test_dock_tactics,test_dockstrike`.

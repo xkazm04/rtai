@@ -1390,6 +1390,21 @@ msgstr "Destroy the military radio"
 msgid "DOCK__KEEP"
 msgstr "Keep the forge alive"
 
+msgid "DOCK__FORGE_TIP"
+msgstr "Select the forge to send new recruits to a rally point"
+
+msgid "DOCK__SET_FLAG"
+msgstr "Pick a rally point or select the forge again to clear it"
+
+msgid "DOCK__GARRISON"
+msgstr "Recruits will join the selection at the forge"
+
+msgid "DOCK__RELAY"
+msgstr "Recruits will march to the flag on their own"
+
+msgid "DOCK__BLOCKED"
+msgstr "Blocked ground. Place the flag in the street."
+
 msgid "DOCK__FORGE"
 msgstr "FORGE"
 

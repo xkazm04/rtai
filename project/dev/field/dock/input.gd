@@ -86,7 +86,9 @@ func _down(s: DockFront08, p: Vector2, additive: bool = false) -> void:
 		s.ops.action(s, index)
 		launched = true
 	elif FIELD.has_point(p):
-		if s.ops.armed >= 0:
+		if s.ops.armed == DockOrders08.Card.RALLY:
+			s.ops.forge.set_flag(s, scope.ground(p))
+		elif s.ops.armed >= 0:
 			s.ops.place(s, scope.ground(p))
 			launched = true
 		else:
@@ -109,6 +111,9 @@ func _up(s: DockFront08, p: Vector2) -> void:
 	var target: int = s.ops.pick(s, p, false)
 	if who >= 0:
 		s.ops.select_one(s, who, _add)
+	elif inside and s.ops.forge.hit(s, p):
+		s.ops.armed = DockOrders08.Card.RALLY
+		s.notice(&"DOCK__SET_FLAG")
 	elif inside:
 		s.ops.issue(s, p, target)
 		launched = true

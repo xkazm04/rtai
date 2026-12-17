@@ -13,7 +13,7 @@ clock runs out. Losing all seven hull sections ends the sortie.
 | Climb, dive and bank | WASD or arrows | Left stick or D-pad |
 | Aim independently | Mouse | Right stick |
 | Hold for cannon fire | Left click or E | RT or A |
-| Launch a locked missile | F or right click | X |
+| Launch a locked missile | F or right click | X or LT |
 | Roll clear | Space or Ctrl | B |
 | Toggle instruments | R | Right stick click |
 

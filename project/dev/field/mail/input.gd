@@ -20,7 +20,15 @@ func read() -> void:
 	_right = Input.get_vector(&"aim_left", &"aim_right", &"aim_up", &"aim_down", .218)
 	fire = Input.is_action_pressed(&"fire") or Input.is_action_pressed(&"interact")
 	evade = Input.is_action_pressed(&"roll") or Input.is_action_pressed(&"handbrake")
-	missile = Input.is_action_pressed(&"melee") or Input.is_action_just_pressed(&"melee")
+	# The field's wheel mapping assigns right click and the left trigger
+	# to guard. The melee action still carries F and the west face button.
+	var secondary := (
+		InputMap.has_action(&"guard")
+		and (Input.is_action_pressed(&"guard") or Input.is_action_just_pressed(&"guard"))
+	)
+	missile = (
+		secondary or Input.is_action_pressed(&"melee") or Input.is_action_just_pressed(&"melee")
+	)
 
 
 func target(camera: Camera3D, mouse: bool, p: Vector3) -> void:

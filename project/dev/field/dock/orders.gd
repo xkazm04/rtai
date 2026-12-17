@@ -2,11 +2,12 @@ class_name DockOrders08
 extends RefCounted
 ## Command policy is shared by mouse, pad and pilot. A rejected build never
 ## takes resources or changes selection.
-enum Card { PAIR, CANNON, GUN, EMP }
+enum Card { PAIR, CANNON, GUN, EMP, RALLY }
 const R = DockPiece08.Role
 const TIME: Array[int] = [135, 192]
 const REBOOT: int = 1020
 const WAYPOINTS: int = 6
+var forge := preload("res://dev/field/dock/forge.gd").new()
 var armed: int = -1
 var flash: int = -1
 var last_buy: int = -1
@@ -185,8 +186,7 @@ func produce(s: DockFront08) -> void:
 		var spawn := Vector2(158, 380 - i * 36)
 		var unit: DockPiece08 = s.put(R.SCOUT if card == Card.PAIR else R.BREACH, spawn)
 		s.recruits += 1
-		unit.selected = true
-		s.grid.order(unit, Vector2(265, DockLanes08.ROUTES[s.recruits % 3]))
+		forge.deploy(s, unit, card == Card.PAIR)
 	if not s.bench.is_empty():
 		s.lead = TIME[s.bench.front()]
 	s.notice(&"DOCK__FRESH", 90)
