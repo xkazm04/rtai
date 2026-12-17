@@ -49,13 +49,7 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), heat)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(ALERT, heat.a * 3.), false, 32.)
 	_integrity(Vector2(62, bot))
-	if (
-		size.aspect() < 1.55
-		or state.cells <= 2
-		or state.vent > 0
-		or PlayerSettings.shared().reduced_motion
-	):
-		_gauge(size - Vector2(94, 94))
+	_gauge(size - Vector2(94, 94))
 	_sight(center)
 	_task(center.x)
 

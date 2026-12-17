@@ -29,7 +29,7 @@ func _ready() -> void:
 	if not _pilot:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_msaa = get_viewport().msaa_3d
-	get_viewport().msaa_3d = Viewport.MSAA_2X
+	get_viewport().msaa_3d = Viewport.MSAA_4X
 	add_child(_camera)
 	_camera.fov = 66.
 	_camera.near = .029
@@ -54,6 +54,10 @@ func _ready() -> void:
 	_dash.state = _state
 	ui.add_child(_dash)
 	_pose()
+
+
+func hide_capture_hud() -> void:
+	_dash.hide()
 
 
 func _exit_tree() -> void:

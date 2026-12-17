@@ -1,170 +1,171 @@
 class_name RelayMagnet02
-extends RelayPaint02
-## Split induction fork. The inboard grip and the squeeze lever have their own
-## camera-space mounts, so the pose and the machined parts share exactly the same axes.
+extends "lathe.gd"
+## An axial magnetic launcher. The camera, rear cap, spool and muzzle share
+## one tilted optical axis. Both grasp frames travel with the handle.
 
-const GIMBAL := Basis(Vector3.UP, -.894) * Basis(Vector3.RIGHT, -.362)
-const CAP := Vector3(-.067, .053, .101)
-const SCREEN := .761
-const CENTER := Vector3(.364, -.191, -.573)
-const PORT := Vector3(-.079, -.142, -.627)
-const STARBOARD := Vector3(.129, -.216, -.603)
-const HEART := Vector3(.0, .127, -.254)
-const INK_BLUE := Color("102749")
-const EXHAUST := Color("374c70")
-const VERMILION := Color("ff4b22")
-const SUN := Color("ffab0c")
-const PORCELAIN := Color("fff3dc")
+const CENTER := Vector3(.346, -.249, -.623)
+const PORT := Vector3(-.058, -.251, -.681)
+const STARBOARD := Vector3(.178, -.331, -.657)
+const HEART := Vector3(0, .146, -.449)
+const GRIP := .083
 
 
 static func rest_pose() -> Transform3D:
-	return Transform3D(Basis.from_euler(Vector3(.062, .548, -.19)), CENTER)
+	return Transform3D(Basis.from_euler(Vector3(.104, .329, -.084)), CENTER)
 
 
 static func grip(side: float) -> Transform3D:
+	# X wrist to knuckles, negative Y to thumb and positive Z through the
+	# curved dorsal plate. The two palms turn in toward the trigger together.
 	var slot := PORT if side < .0 else STARBOARD
-	var roll := .498 if side < 0 else -.191
-	var axis := Basis.from_euler(Vector3(-.18, -.24 * side, roll))
-	axis = axis * Basis.from_scale(Vector3(-side, 1., 1.))
-	return Transform3D(axis, slot)
+	var direction := Vector3(.326, .516, -.812)
+	if side > .0:
+		direction = Vector3(.373, .345, -.866)
+	direction = direction.normalized()
+	var dorsal := Vector3(-.554, .73, .469)
+	if side > .0:
+		dorsal = Vector3(-.521, .755, .439)
+	var across := dorsal.cross(direction).normalized()
+	var basis := Basis(direction, across, direction.cross(across))
+	return Transform3D(Basis.from_scale(Vector3(-side, 1, 1)) * basis, slot)
 
 
 func shell() -> ArrayMesh:
+	_barrel()
+	_bail()
+	_charge()
 	_frame()
-	_saddle()
-	_fin()
-	_grip(-1.)
-	_grip(1.)
-	box(CAP - GIMBAL.z * .071, Vector3(.126, .096, .088), INK_BLUE, .012, GIMBAL * FACE)
 	return finish()
+
+
+func _barrel() -> void:
+	# Rear bezel sitting proud of a three-part gold casing. The glass sits
+	# on the spindle and the steel rims separate it from the fresh paint.
+	_ring(-.087, .108, .141, CHARCOAL)
+	_ring(-.145, .114, .021, SILVER)
+	_ring(-.128, .116, .017, PEWTER)
+	_ring(-.085, .113, .073, HONEY)
+	_ring(-.067, .1135, .094, SAFFRON)
+	_ring(-.018, .112, .039, SAFFRON)
+	_ring(.002, .103, .012, CHARCOAL)
+	_ring(.009, .098, .015, SILVER)
+	_ring(.013, .094, .014, NAVY)
+	# Expanding bell at the front keeps a distinct gold ring visible even
+	# with the cap nearest the eye and the muzzle furthest from it.
+	_ring(-.338, .151, .034, CHARCOAL)
+	_ring(-.357, .157, .018, SILVER)
+	_ring(-.397, .163, .067, SAFFRON)
+	_ring(-.432, .156, .023, HONEY)
+	_ring(-.452, .143, .035, CHARCOAL)
+	_ring(-.471, .12, .026, PEWTER)
+	_ring(-.483, .091, .019, MINT)
+	_ring(-.492, .084, .019, CHARCOAL)
+	for i: int in 10:
+		var rot := Basis(Vector3.BACK, i * TAU / 10.)
+		stud(rot * Vector3(.099, 0, -.002), .004, FACE)
+		stud(rot * Vector3(.139, 0, -.314), .006, FACE)
+
+
+func _ring(z: float, radius: float, h: float, tone: Color) -> void:
+	spindle(Vector3(0, 0, z), radius, h, tone, FACE)
+
+
+func _bail() -> void:
+	# A built-in carrying strap curves over the drum, pinned to two saddles.
+	var rot := Basis(Vector3.BACK, .12) * Basis(Vector3.UP, .79)
+	for sign_z: float in [-1., 1.]:
+		var a := rot * Vector3(0, .112, .066 * sign_z) + Vector3.FORWARD * .067
+		box(a, Vector3(.046, .016, .038), CHARCOAL, .005, rot)
+		drum(a + rot.y * .009, .019, .042, PEWTER, rot * AXLE)
+		var pin := a + rot.y * .009 - rot.x * .022
+		drum(pin, .0123, .0034, SILVER, rot * AXLE)
+		stud(pin - rot.x * .0031, .01, rot * Basis(Vector3.BACK, PI * .5))
+	var handle := PackedVector3Array()
+	for i: int in 9:
+		var theta := i * PI / 8.
+		var point := Vector3(.0, .119 + .032 * sin(theta), .066 * cos(theta))
+		@warning_ignore("return_value_discarded")
+		handle.append(rot * point + Vector3.FORWARD * .067)
+	bend(handle, .0105, .47, SAFFRON)
+
+
+func _charge() -> void:
+	var rot := Basis(Vector3.BACK, 1.04)
+	var p := rot * Vector3(0, .112, -.075)
+	box(p, Vector3(.066, .014, .07), CHARCOAL, .009, rot)
+	box(p + rot.y * .007, Vector3(.056, .008, .062), PEWTER, .006, rot)
+	box(p + rot.y * .01, Vector3(.047, .007, .053), NAVY, .006, rot)
+	for hand: float in [-1., 1.]:
+		var q := p + rot * Vector3(.0, .014, .012 * hand)
+		box(q, Vector3(.035, .006, .01), MINT, .003, rot)
+		stud(p + rot * Vector3(.026 * hand, .011, .024 * hand), .003, rot)
 
 
 func _frame() -> void:
-	box(Vector3(0, -.013, -.092), Vector3(.174, .132, .376), INK_BLUE, .033)
-	box(Vector3(0, -.033, -.126), Vector3(.183, .089, .294), EXHAUST, .025)
-	box(Vector3(0, -.025, -.18), Vector3(.191, .116, .094), SUN, .019)
-	box(Vector3(0, -.036, -.289), Vector3(.189, .097, .128), RUBBER, .023)
-	box(Vector3(0, -.036, -.321), Vector3(.192, .084, .076), SLATE, .018)
-	box(Vector3(0, -.022, -.341), Vector3(.128, .072, .089), SUN, .016)
-	for x: float in [-1., 1.]:
-		var a := Vector3(.089 * x, .0, -.199)
-		drum(a, .061, .041, INK_BLUE, AXLE)
-		drum(a, .052, .044, CHROME, AXLE)
-		drum(a, .043, .049, EXHAUST, AXLE)
-		drum(a, .026, .057, VERMILION, AXLE)
-		hex_head(a + Vector3.RIGHT * x * .03, .014, AXLE)
-		var pin := a + Vector3(0, .034, -.046)
-		tube(pin, pin + Vector3(0, .0, -.088), .014, CHROME)
-		tube(pin, pin + Vector3(0, .0, -.049), .019, NAVY)
-	# Opposing stanchions leave a gap through which the charged bead is visible.
-	drum(HEART + Vector3.DOWN * .074, .068, .072, INK_BLUE)
-	drum(HEART + Vector3.DOWN * .045, .063, .019, ALLOY)
-
-
-func _saddle() -> void:
-	box(Vector3(0, .001, -.034), Vector3(.191, .149, .213), VERMILION, .032)
-	box(Vector3(0, .006, -.035), Vector3(.199, .143, .186), SUN, .025)
-	box(Vector3(0, .059, -.023), Vector3(.149, .067, .145), INK_BLUE, .019)
-	box(Vector3(0, .073, -.032), Vector3(.141, .049, .156), SUN, .021)
-	box(Vector3(0, .084, -.051), Vector3(.073, .037, .113), INK_BLUE, .012)
-	box(Vector3(0, .098, -.091), Vector3(.116, .026, .144), INK_BLUE, .009)
-	for side: float in [-1., 1.]:
-		var p := Vector3(side * .081, .072, -.025)
-		box(p, Vector3(.036, .054, .143), VERMILION, .009)
-		box(p + Vector3.UP * .009, Vector3(.032, .05, .135), PORCELAIN, .009)
-		for j: int in 2:
-			hex_head(p + Vector3(0, .034, .044 - j * .084), .006)
-		var lamp := Vector3(side * .066, .057, -.134)
-		box(lamp, Vector3(.036, .074, .042), INK_BLUE, .008)
-		box(lamp + Vector3.UP * .035, Vector3(.028, .017, .031), CHROME, .004)
-		box(lamp + Vector3.UP * .041, Vector3(.022, .015, .022), MINT, .004)
-
-
-func _fin() -> void:
-	var p := Vector3(-.101, .004, -.055)
-	box(p, Vector3(.011, .096, .137), INK_BLUE, .011)
-	box(p + Vector3.LEFT * .009, Vector3(.023, .081, .114), SUN, .008)
-	for i: int in 3:
-		var root := p + Vector3(-.021, -.012, -.038 + .031 * i)
-		box(root, Vector3(.006, .041, .016), INK_BLUE, .003, Basis(Vector3.RIGHT, -.39))
-	for z: float in [-1., 1.]:
-		hex_head(p + Vector3(-.021, .028, z * .039), .006, AXLE)
-	box(p + Vector3(-.022, .023, 0), Vector3(.006, .011, .051), PORCELAIN, .003)
-
-
-func display() -> ArrayMesh:
-	var axis := GIMBAL * FACE
-	box(CAP - GIMBAL.z * .046, Vector3(.154, .101, .117), INK_BLUE, .023, axis)
-	box(CAP - GIMBAL.z * .019, Vector3(.162, .057, .118), SUN, .021, axis)
-	box(CAP - GIMBAL.z * .006, Vector3(.166, .013, .123), VERMILION, .02, axis)
-	box(CAP, Vector3(.173, .025, .129), EXHAUST, .023, axis)
-	box(CAP + GIMBAL.z * .009, Vector3(.161, .016, .115), INK_BLUE, .019, axis)
-	for x: float in [-1., 1.]:
-		for y: float in [-1., 1.]:
-			var p := CAP + GIMBAL * Vector3(x * .067, y * .045, .017)
-			hex_head(p, .005, axis)
-		var ear := CAP + GIMBAL * Vector3(x * .085, -.002, .0)
-		box(ear, Vector3(.017, .044, .061), SUN, .004, axis)
-	return finish()
+	var tool := rest_pose().affine_inverse()
+	var left := tool * grip(-1.)
+	var right := tool * grip(1.)
+	var start := left * (Vector3.DOWN * GRIP)
+	var end := tool * Vector3(.154, -.284, -.633)
+	var path := PackedVector3Array(
+		[
+			start,
+			tool * Vector3(.014, -.191, -.63),
+			tool * Vector3(.033, -.181, -.629),
+			tool * Vector3(.049, -.176, -.628),
+			tool * Vector3(.121, -.168, -.625),
+			tool * Vector3(.133, -.172, -.624),
+			tool * Vector3(.145, -.18, -.623),
+			tool * Vector3(.157, -.198, -.622),
+			tool * Vector3(.158, -.238, -.625),
+			end,
+		]
+	)
+	bend(path, .022, .36, SAFFRON)
+	tube(path[3], path[4], .027, CHARCOAL)
+	tube(path[3].lerp(path[4], .05), path[4].lerp(path[3], .05), .028, PEWTER)
+	var lock := right * (Vector3.UP * .061)
+	var collar := Basis(Quaternion(Vector3.UP, right.basis.y))
+	tube(lock, Vector3(0, -.082, -.085), .046, HONEY)
+	spindle((right.origin + lock) * .5, .033, .115, CHARCOAL, collar)
+	spindle(lock, .039, .017, SAFFRON, collar)
+	tube(path[8], end, .026, CHARCOAL)
+	drum(start, .032, .027, CHARCOAL, left.basis)
+	drum(start + left.basis.y * .012, .032, .016, SAFFRON, left.basis)
+	var toe := tool * Vector3(.166, -.392, -.654)
+	var axis := Basis(Quaternion(Vector3.UP, toe.direction_to(end)))
+	spindle((end + toe) * .5, .033, end.distance_to(toe) + .032, CHARCOAL, axis)
+	spindle(toe, .039, .026, SAFFRON, axis)
 
 
 func shutter() -> ArrayMesh:
-	var edge := Vector3(0, .026, .0)
-	box(edge, Vector3(.143, .064, .021), INK_BLUE, .009)
-	box(edge + Vector3.UP * .021, Vector3(.137, .031, .023), VERMILION, .006)
-	box(edge + Vector3.UP * .028, Vector3(.128, .017, .024), SUN, .005)
-	box(edge + Vector3.BACK * .011, Vector3(.116, .011, .005), MINT, .002)
-	for x: float in [-1., 1.]:
-		var pin := Vector3(x * .069, 0, 0)
-		drum(pin, .013, .024, EXHAUST, AXLE)
-		hex_head(pin + Vector3.RIGHT * x * .012, .008, AXLE)
+	# Rear-facing cooling vanes tilt apart on the first frame of extraction.
+	box(Vector3(0, .023, 0), Vector3(.04, .051, .012), CHARCOAL, .003)
+	box(Vector3(0, .028, 0), Vector3(.037, .04, .014), SAFFRON, .003)
+	box(Vector3(0, .035, .007), Vector3(.026, .005, .003), MINT, .001)
 	return finish()
 
 
-func _grip(side: float) -> void:
-	var anchor := rest_pose().affine_inverse() * grip(side)
-	var axis := anchor.basis
-	if axis.determinant() < .0:
-		axis.x = -axis.x
-	var top := anchor * (Vector3.UP * .092)
-	var end := Vector3(-.066, -.01, -.275 if side < 0 else -.111)
-	var mid := top.lerp(end, .39) + Vector3.UP * .012
-	if side > 0.:
-		drum(anchor.origin, .034, .185, INK_BLUE, axis)
-	for sign_y: float in [-1., 1.]:
-		if side < 0. and sign_y < 0.:
-			continue
-		var p := anchor * (Vector3.UP * .086 * sign_y)
-		drum(p, .041, .018, SLATE, axis)
-		drum(p + axis.y * .006 * sign_y, .039, .014, SUN, axis)
-	drum(top, .039, .029, INK_BLUE, axis * FACE)
-	hex_head(top + axis.z * .019, .015, axis * FACE)
-	tube(top, mid, .029, SUN)
-	tube(mid, end, .033, EXHAUST)
-	tube(mid.lerp(end, .33), end, .034, VERMILION)
-
-
 func tine() -> ArrayMesh:
-	# Rotation pivot is the bronze pin on each rail. Positive X is outboard.
-	box(Vector3(0, .039, -.114), Vector3(.054, .075, .26), INK_BLUE, .018)
-	box(Vector3(.009, .051, -.162), Vector3(.062, .066, .181), SUN, .017)
-	box(Vector3(.011, .072, -.109), Vector3(.056, .038, .129), VERMILION, .012)
-	box(Vector3(.01, .071, -.167), Vector3(.062, .042, .026), PORCELAIN, .006)
-	box(Vector3(.01, .073, -.222), Vector3(.063, .061, .079), INK_BLUE, .016)
-	var angle := Basis(Vector3.RIGHT, .592)
-	box(Vector3(.009, .085, -.245), Vector3(.057, .061, .082), SUN, .015, angle)
-	box(Vector3(.009, .099, -.273), Vector3(.045, .054, .041), EXHAUST, .009, angle)
-	box(Vector3(.009, .113, -.276), Vector3(.034, .031, .048), MINT, .008, angle)
-	for i: int in 3:
-		var p := Vector3(.041, .045, -.111 - .022 * i)
-		box(p, Vector3(.007, .036, .012), INK_BLUE, .004, Basis(Vector3.RIGHT, -.38))
-	hex_head(Vector3(.041, .089, -.24), .012, AXLE)
+	# One half of the throat. The other is mirrored across the spindle.
+	box(Vector3(0, .109, -.229), Vector3(.042, .043, .103), CHARCOAL, .014)
+	box(Vector3(0, .122, -.226), Vector3(.036, .032, .082), PEWTER, .011)
+	box(Vector3(0, .128, -.215), Vector3(.035, .024, .061), SAFFRON, .007)
+	box(Vector3(0, .141, -.258), Vector3(.03, .023, .044), CHARCOAL, .006)
+	box(Vector3(0, .149, -.277), Vector3(.024, .018, .027), MINT, .006)
 	return finish()
 
 
 func inductors() -> ArrayMesh:
-	hoop(HEART + Vector3.DOWN * .037, .061, .009, MINT)
-	hoop(HEART + Vector3.UP * .011, .074, .004, MINT)
-	for x: float in [-1., 1.]:
-		box(Vector3(x * .037, .015, -.333), Vector3(.023, .018, .119), MINT, .005)
+	_ring(-.238, .098, .208, MINT)
+	for i: int in 7:
+		var u := i / 6.
+		var radius := .103 + .017 * u
+		var p := Vector3(0, 0, -.158 - .155 * u)
+		var path := PackedVector2Array()
+		for j: int in 13:
+			var a := j * TAU / 12.
+			@warning_ignore("return_value_discarded")
+			path.append(Vector2(radius + .009 * sin(a), .014 * -cos(a)))
+		lathe(Transform3D(FACE, p), path, MINT)
 	return finish()

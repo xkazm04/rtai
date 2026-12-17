@@ -26,16 +26,7 @@ func pilot(car: ExitChase04) -> Vector3:
 	return Vector3(turn, 1., float(drift))
 
 
-## Once the judges are paid, protect the finish from another crossing.
+## Reserve the horn for a committed crossing. Sounding it at maximum
+## range clears only the first runner, leaving the rest of the group behind.
 func horn(car: ExitChase04) -> bool:
-	var crowd := car.crowd
-	if car.collected < ExitChase04.PACKETS or crowd.horn > 0:
-		return false
-	var lane: float = car.x + .21 * car.slide
-	for i: int in crowd.count:
-		var ahead: float = crowd.s[i] - car.s
-		if crowd.route[i] != car.route or crowd.impact[i] > 0:
-			continue
-		if ahead > 13. and ahead < 35. and absf(crowd.x[i] - lane) < 3.2:
-			return true
-	return false
+	return car.collected >= ExitChase04.PACKETS and car.crowd.horn_window(car, 23.)

@@ -1,8 +1,8 @@
 class_name SilentMotion06
 extends RefCounted
 ## Human steering, a click on the deck and a click on a terminal all feed here.
-const SNEAK: float = 2.143
-const DASH: float = 4.674
+const SNEAK: float = 4.78
+const DASH: float = 8.15
 var at: Vector2
 var face: float = 1.829
 var speed: float = 0.
@@ -28,7 +28,7 @@ func cancel() -> void:
 	target = -1
 
 
-func advance(roof: SilentDeck06, cmd: SilentIntent06) -> void:
+func advance(roof: SilentDeck06, cmd: SilentIntent06, budget: float = INF) -> void:
 	var manual: bool = cmd.move.length_squared() > .007
 	if manual or cmd.stop:
 		cancel()
@@ -41,27 +41,20 @@ func advance(roof: SilentDeck06, cmd: SilentIntent06) -> void:
 		target = -1
 		route = roof.path(at, cmd.walk_to)
 	var before: Vector2 = at
-	var length: float = (DASH if cmd.quick else SNEAK) / 60.
+	var length: float = minf(budget, (DASH if cmd.quick else SNEAK) / 60.)
 	if manual:
 		at = roof.slide(at, cmd.move.limit_length() * length)
 	elif not route.is_empty():
 		_follow(length)
 	var moved: float = before.distance_to(at)
 	travelled += moved
-	gait += moved
+	gait += moved * (2.417 if cmd.quick else 3.28)
 	speed = moved * 60.
 	loud = cmd.quick and speed > SNEAK + .1
 	if moved > .00001:
 		var next: float = before.direction_to(at).angle()
 		face = rotate_toward(face, next, .209)
-	tucked = not loud and _beside(roof)
-
-
-func _beside(roof: SilentDeck06) -> bool:
-	for prop: SilentCover06 in roof.cover:
-		if prop.rect.grow(1.02).has_point(at):
-			return true
-	return false
+	tucked = not loud and roof.screened(at)
 
 
 func _follow(length: float) -> void:

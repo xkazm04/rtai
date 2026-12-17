@@ -64,7 +64,7 @@ func _train() -> void:
 
 
 func _scenery() -> void:
-	var viaduct := RelayCoast02.new().pier()
+	var viaduct := RelayExpress02.new().pier()
 	var dock := RelayCoast02.new().crane()
 	var isle := RelayCoast02.new().cliff()
 	var craft := RelayCoast02.new().airship()
@@ -81,7 +81,8 @@ func _scenery() -> void:
 	for i: int in 3:
 		var obj := RelayPaint02.mount(self, craft, _paint)
 		obj.position = Vector3(56. - i * 48., 35. - i * 4., -76. - i * 37.)
-		obj.rotation = Vector3(0, .15 + i * .3, .14)
+		obj.rotation = Vector3(0, .321 + i * .24, .068)
+		obj.scale = Vector3.ONE * (1.157 - .112 * i)
 		obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_blimps.append(obj)
 
@@ -100,8 +101,9 @@ func scroll(meters: float, seconds: float) -> void:
 	_move(_cliffs, meters + seconds * 7., 96., 66.)
 	for i: int in _blimps.size():
 		var obj := _blimps[i]
-		obj.position.x = 62. - i * 51. - seconds * 1.27
-		obj.position.y = 26. - i * 3. + sin(seconds * .51 + i) * 1.44
+		obj.position.x = 57. - i * 48. - seconds * (1.441 + .341 * i)
+		obj.position.y = 25. - i * 3. + sin(seconds * .51 + i) * 1.44
+		obj.rotation.z = .038 + sin(seconds * .431 + i) * .052
 	for i: int in _mail.size():
 		var t := meters + seconds * (2. if i % 2 else -1.)
 		_mail[i].position.z = (

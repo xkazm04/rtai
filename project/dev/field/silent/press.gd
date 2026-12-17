@@ -3,7 +3,6 @@ extends Node3D
 const ART := preload("res://dev/field/silent/kit.gd")
 const IMPACT := SilentRecall06.IMPACT
 var _ram: MeshInstance3D
-var _spill: MeshInstance3D
 var _scraps: Array[MeshInstance3D] = []
 var _motion: bool
 
@@ -24,17 +23,6 @@ func build(paint: Material, moving: bool) -> void:
 		plate.drum(edge + Vector3.UP * .135, .12, .079, ART.SHINE)
 		plate.drum(edge + Vector3.BACK * .43 + Vector3.UP * 5.053, .049, 10.77, ART.COAL)
 	_ram = ART.mount(self, plate.finish(), paint)
-	var spill := ART.new()
-	spill.drum(Vector3(0., .038, .0), 1.397, .04, Color("351626"))
-	for i: int in 10:
-		var ray := Vector3(cos(i * 2.4), 0., sin(i * 2.4))
-		spill.drum(
-			ray * (1.29 + .19 * (i % 3)) + Vector3.UP * .05,
-			.08 + .053 * (i % 5),
-			.031,
-			Color("491727")
-		)
-	_spill = ART.mount(self, spill.finish(), paint)
 	_cast(paint)
 
 
@@ -72,8 +60,6 @@ func sync(cue: SilentRecall06, crew: Array[SilentActor06]) -> void:
 	bot.paint.set_shader_parameter(&"crushed", crush)
 	bot.paint.set_shader_parameter(&"panic", (1. - crush) * smoothstep(12., 22., cue.age))
 	bot.scale = Vector3(1. + .43 * crush, 1. - .912 * crush, 1. + .394 * crush)
-	_spill.visible = t >= 0
-	_spill.scale = Vector3(1.16, 1., .81) * (.02 + smoothstep(-1., 28., t))
 	for i: int in _scraps.size():
 		var piece: MeshInstance3D = _scraps[i]
 		piece.visible = t >= 0

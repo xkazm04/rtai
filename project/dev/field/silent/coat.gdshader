@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 uniform float charge=0.0;
+uniform float unit=0.0;
 uniform float panic=0.0;
 uniform float crushed=0.0;
 varying vec3 local;
@@ -41,6 +42,11 @@ void fragment() {
 	EMISSION=base*bounce+vec3(.004,.006,.017)+yellow*vec3(.231,.159,.012);
 	float orange=step(.766,c.r)*smoothstep(.056,.136,c.g)*(1.-smoothstep(.306,.412,c.g))*step(c.b,.064);
 	EMISSION+=vec3(.469,.109,.002)*orange;
+	if (unit < .001 && c.r - c.b > .33 && c.r - c.g > .253) {
+		ALBEDO = vec3(dot(ALBEDO, vec3(.23,.68,.09)));
+		EMISSION = vec3(dot(EMISSION, vec3(.24,.69,.07)));
+	}
+	EMISSION += unit * (base * .76 + vec3(.039 + .36 * trim) + .038 * nd.y);
 	EMISSION+=sky*(.46*trim+.61*smoothstep(.026,.29,cut));
 	EMISSION+=bulb*lamp*(4.2+charge)*(1.-crushed)+charge*.087*vec3(.09,.89,.82);
 }

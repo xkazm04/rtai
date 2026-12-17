@@ -4,6 +4,7 @@
   "purpose": "Side mission prototypes, campaign handoff experiments and replay measurement.",
   "schema": "gtai.dev-manifest/1",
   "users": [
-    "tool tools/dev/field.mjs"
+    "tool tools/dev/field.mjs",
+    "tool tools/dev/relay_take.mjs"
   ]
 }

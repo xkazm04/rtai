@@ -1,5 +1,5 @@
 extends RefCounted
-## Ink beads, foil and weld sparks projected from the same world pose as contact.
+## Ink beads, foil and guardrail sparks projected from the same world pose as contact.
 const DRIP := Color("bd0317")
 const DARK := Color("430012")
 const PINK := Color("ff1e78")
@@ -36,7 +36,8 @@ func _dot(p: Vector2, r: float, shade: Color) -> void:
 
 
 func draw(sim: ExitChase04, vehicle: Node3D) -> void:
-	_impact(sim, vehicle)
+	if sim.contact != &"rival":
+		_impact(sim, vehicle)
 	if sim.dash > 0:
 		_shimmer(sim, vehicle)
 	var crowd := sim.crowd
@@ -53,19 +54,6 @@ func draw(sim: ExitChase04, vehicle: Node3D) -> void:
 		if not Rect2(Vector2.ZERO, _canvas.size).grow(4.6 * scale).has_point(p):
 			continue
 		_spray(p, age / 39., scale, i)
-	if sim.impact > 8 and sim.contact == &"rival":
-		for i: int in 2:
-			if sim.rivals.roll[i] < 60 or sim.rivals.dist(i) < sim.s - 2.92:
-				continue
-			var lane: float = sim.rivals.lane(i) - 1.25 * sim.rivals.launch[i]
-			var pos := _road.point(sim.rivals.dist(i), sim.rivals.route(i), lane)
-			pos += Vector3.UP * .321
-			if not _lens.is_position_behind(pos):
-				_shower(
-					_lens.unproject_position(pos),
-					(85 - sim.rivals.roll[i]) / 26.,
-					sim.rivals.launch[i]
-				)
 
 
 func _spray(origin: Vector2, t: float, k: float, offset: int) -> void:
@@ -88,24 +76,6 @@ func _spray(origin: Vector2, t: float, k: float, offset: int) -> void:
 		_dot(end - Vector2.ONE * r * .173, r * .73, hue)
 		if i % 3 == 0:
 			_dot(end - Vector2.ONE * r * .43, r * .204, GLOW)
-
-
-func _shower(pos: Vector2, t: float, side: float) -> void:
-	var k: float = _canvas.size.y / 800.
-	for i: int in 47:
-		var age: float = t - .337 * absf(sin(i * 3.18))
-		if age < .0:
-			continue
-		var speed: float = 106. + 182. * absf(cos(i * 2.45))
-		var vx: float = (.457 + sin(i * 1.17)) * side
-		var vy: float = -(.321 + .78 * cos(i * 1.452))
-		var launch := Vector2(vx, vy)
-		var velocity := launch * speed + Vector2.DOWN * 382. * age
-		var tip := pos + k * age * (launch * speed + Vector2.DOWN * 191. * age)
-		var from := tip - velocity * k * (1. - age) * .097
-		var width: float = k * (1. - t) * (1.1 + .82 * sin(i * 1.89))
-		_canvas.draw_line(from, tip, Color(1., .165, .024, .67), 4.78 * width, true)
-		_canvas.draw_line(from, tip, GOLD if i % 2 else GLOW, 1.57 * width, true)
 
 
 func _impact(sim: ExitChase04, vehicle: Node3D) -> void:

@@ -1,18 +1,54 @@
 extends RefCounted
 ## Capture the location of each mapped button press before the next tick.
 ## The last pointer position may already be on a different cargo stack.
+const ACTIONS: Array[StringName] = [
+	&"fire", &"guard", &"interact", &"melee", &"car", &"reload", &"cover", &"menu_tab_prev"
+]
+var _pressed: Dictionary[StringName, bool] = {}
+var _axis: Dictionary[int, bool] = {}
 var _click := Vector2.INF
 var _sound := Vector2.INF
+var _aiming: bool
+var _pointer := Vector2.INF
 
 
 func feed(event: InputEvent) -> void:
-	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button == null:
+	if event is InputEventMouse:
+		_pointer = (event as InputEventMouse).position
+	elif event is InputEventJoypadButton or event is InputEventKey:
+		_pointer = Vector2.INF
+	if event is InputEventJoypadMotion:
+		var stick := event as InputEventJoypadMotion
+		if absf(stick.axis_value) < .31:
+			_axis[stick.axis] = false
+		if absf(stick.axis_value) < .57 or _axis.get(stick.axis, false):
+			return
+		_axis[stick.axis] = true
+		_pointer = Vector2.INF
+	if event is InputEventAction:
+		var tap := event as InputEventAction
+		if tap.pressed and tap.action in ACTIONS:
+			_pressed[tap.action] = true
 		return
-	if event.is_action_pressed(&"fire"):
-		_click = button.position
-	if event.is_action_pressed(&"guard"):
-		_sound = button.position
+	if event is InputEventMouseMotion:
+		return
+	var button := event as InputEventMouseButton
+	if button != null:
+		if event.is_action_pressed(&"fire"):
+			if not _aiming:
+				_click = button.position
+			_aiming = false
+			return
+		if event.is_action_pressed(&"guard"):
+			_aiming = true
+			return
+		if _aiming and event.is_action_released(&"guard"):
+			_sound = button.position
+			_aiming = false
+			return
+	for action: StringName in ACTIONS:
+		if InputMap.has_action(action) and event.is_action_pressed(action):
+			_pressed[action] = true
 
 
 func read(h: SilentHUD06) -> SilentIntent06:
@@ -28,27 +64,104 @@ func read(h: SilentHUD06) -> SilentIntent06:
 	cmd.survey = (
 		Input.is_action_pressed(&"weapon_next") or Input.is_action_pressed(&"menu_tab_next")
 	)
-	cmd.use = Input.is_action_just_pressed(&"interact")
-	cmd.ping = Input.is_action_just_pressed(&"melee")
-	if Input.is_action_just_pressed(&"fire"):
-		if _click.is_finite():
-			_walk(h, cmd)
-		else:
-			cmd.use = true
-	if Input.is_action_just_pressed(&"guard"):
-		cmd.ping = true
-		if _sound.is_finite():
-			_aim(h, cmd)
-	if cmd.use and h.state.roof.nearest(h.state.runner.at) < 0:
-		h.report_problem(tr(&"SILENT__NEAR"))
-	if cmd.ping:
-		h.notice_until = 0
-		if h.state.watch.charge > 0:
-			h.report_problem(tr(&"SILENT__COOL"))
-			h.notice_until = mini(h.notice_until, h.state.tick + h.state.watch.charge)
+	consume(h, cmd)
+	return cmd
+
+
+func consume(h: SilentHUD06, cmd: SilentIntent06) -> void:
+	if h.state.orders.busy():
+		_aiming = false
+	h.aiming = _aiming
+	_preview(h)
+	if not h.state.orders.busy():
+		_actions(h, cmd)
+		_validate(h, cmd)
+	elif h.state.orders.patrol > 0 and not h.state.orders.shot.active():
+		var halt: bool = _pressed.has(&"cover") or _pressed.has(&"menu_tab_prev")
+		cmd.stop = halt or (_click.is_finite() and h.action_at(_click) == 4)
 	_click = Vector2.INF
 	_sound = Vector2.INF
-	return cmd
+	_pressed.clear()
+
+
+func _preview(h: SilentHUD06) -> void:
+	h.slot = -1
+	h.target = -1
+	h.cursor = Vector2.INF
+	if not _pointer.is_finite() or h.state.orders.busy():
+		return
+	h.slot = h.action_at(_pointer)
+	if _aiming:
+		if h.slot < 0:
+			h.cursor = h.state.roof.landing(h.floor_point(_pointer))
+		h.slot = 2
+		return
+	if h.slot >= 0:
+		return
+	h.target = h.guard_at(_pointer)
+	if h.target >= 0:
+		return
+	var post: int = h.pick(_pointer)
+	h.cursor = (
+		h.state.roof.marks[post].at if post >= 0 else h.state.roof.landing(h.floor_point(_pointer))
+	)
+
+
+func _actions(h: SilentHUD06, cmd: SilentIntent06) -> void:
+	# A native mouse event can arrive one physics tick before just_pressed.
+	# Its screen coordinate and its action must be consumed together, once.
+	cmd.use = _pressed.has(&"interact")
+	cmd.ping = _pressed.has(&"melee") or _pressed.has(&"guard")
+	cmd.ambush = _pressed.has(&"car")
+	cmd.fire = _pressed.has(&"reload") or _pressed.has(&"fire")
+	cmd.end_turn = _pressed.has(&"cover") or _pressed.has(&"menu_tab_prev")
+	if _click.is_finite():
+		_click_order(h, cmd)
+	if _sound.is_finite():
+		cmd.ping = true
+		_aim(h, cmd)
+
+
+func _validate(h: SilentHUD06, cmd: SilentIntent06) -> void:
+	var s: SilentRun06 = h.state
+	if cmd.use and s.roof.nearest(s.runner.at) < 0:
+		h.report_problem(tr(&"SILENT__NEAR"))
+	if cmd.end_turn or cmd.fire or cmd.ping or cmd.ambush:
+		h.notice_until = 0
+		if s.operating >= 0:
+			cmd.stop = true
+			return
+	if (cmd.fire or cmd.ping or cmd.ambush) and not s.orders.can_act():
+		h.report_problem(tr(&"SILENT__LOW"))
+	elif cmd.ping and s.watch.charge > 0:
+		h.report_problem(tr(&"SILENT__COOL"))
+		h.notice_until = mini(h.notice_until, s.tick + s.watch.charge)
+	elif cmd.fire or cmd.ambush:
+		var i: int = s.orders.shot.nearest(s) if cmd.aim < 0 else cmd.aim
+		if s.orders.rounds == 0 and (cmd.ambush or not s.orders.shot.viable(s, i)):
+			h.report_problem(tr(&"SILENT__DRY"))
+		elif cmd.fire and not s.orders.shot.viable(s, i):
+			h.report_problem(tr(&"SILENT__BLOCKED"))
+
+
+func _click_order(h: SilentHUD06, cmd: SilentIntent06) -> void:
+	match h.action_at(_click):
+		0:
+			cmd.fire = true
+		1:
+			cmd.ambush = true
+		2:
+			cmd.ping = true
+		3:
+			cmd.use = true
+		4:
+			cmd.end_turn = true
+		_:
+			cmd.aim = h.guard_at(_click)
+			if cmd.aim >= 0:
+				cmd.fire = true
+			else:
+				_walk(h, cmd)
 
 
 func _walk(h: SilentHUD06, cmd: SilentIntent06) -> void:
@@ -56,7 +169,7 @@ func _walk(h: SilentHUD06, cmd: SilentIntent06) -> void:
 	cmd.request = h.pick(_click)
 	if cmd.request >= 0:
 		return
-	cmd.walk_to = _landing(h.state.roof, _floor(h.lens, _click))
+	cmd.walk_to = h.state.roof.landing(h.floor_point(_click))
 	if not cmd.walk_to.is_finite():
 		h.report_problem(tr(&"SILENT__DECK"))
 		return
@@ -65,37 +178,13 @@ func _walk(h: SilentHUD06, cmd: SilentIntent06) -> void:
 
 func _aim(h: SilentHUD06, cmd: SilentIntent06) -> void:
 	h.notice_until = 0
-	cmd.lure_at = _landing(h.state.roof, _floor(h.lens, _sound))
+	if h.action_at(_sound) >= 0:
+		cmd.ping = false
+		return
+	cmd.lure_at = h.state.roof.landing(h.floor_point(_sound))
 	if not cmd.lure_at.is_finite():
 		cmd.ping = false
 		h.report_problem(tr(&"SILENT__DECK"))
 	elif cmd.lure_at.distance_to(h.state.runner.at) > SilentWatch06.CHIME_RANGE:
 		cmd.ping = false
 		h.report_problem(tr(&"SILENT__RANGE"))
-
-
-# Forgive a click on the narrow margin where a parcel leaves too little
-# room for Rivet. A click deep inside a stack never replaces a pending order.
-func _landing(deck: SilentDeck06, at: Vector2) -> Vector2:
-	if not at.is_finite() or deck.accessible(at):
-		return at
-	var anchor: Vector2 = (at * 2.).round() * .5
-	var candidate := Vector2.INF
-	var distance: float = .787
-	for x: int in range(-2, 3):
-		for z: int in range(-2, 3):
-			var p := anchor + Vector2(x, z) * .5
-			var d: float = p.distance_to(at)
-			if d < distance and deck.accessible(p):
-				candidate = p
-				distance = d
-	return candidate
-
-
-func _floor(lens: Camera3D, p: Vector2) -> Vector2:
-	var eye: Vector3 = lens.project_ray_origin(p)
-	var dir: Vector3 = lens.project_ray_normal(p)
-	if dir.y > -.017:
-		return Vector2.INF
-	var dest: Vector3 = eye - dir * (eye.y / dir.y)
-	return Vector2(dest.x, dest.z)

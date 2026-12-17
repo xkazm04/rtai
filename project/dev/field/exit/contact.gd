@@ -41,8 +41,8 @@ func sync(race: ExitChase04) -> void:
 	for i: int in 2:
 		var s: float = race.rivals.dist(i)
 		var pose := _path.frame(s, race.rivals.route(i), race.rivals.lane(i))
-		var roll: float = race.rivals.roll[i] / 85.
-		_car(pose, sin(roll * PI) * 2.814 if race.rivals.flipped[i] else 0.)
+		pose = pose.rotated_local(Vector3.UP, race.rivals.angle(i))
+		_car(pose, race.rivals.clearance(i))
 	var crowd := race.crowd
 	for i: int in crowd.count:
 		var d: float = crowd.s[i] - race.s

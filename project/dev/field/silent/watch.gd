@@ -4,6 +4,8 @@ extends RefCounted
 ## closes the docks. A sound can redirect a porter without revealing the runner.
 const HIDE_TICKS: int = 63
 const CHIME_RANGE: float = 14.2
+const AUDIBLE: float = 9.4
+const COOLDOWN: int = 369
 
 var dispatch := SilentDispatch06.new()
 var guards: Array[SilentWarden06] = []
@@ -13,6 +15,7 @@ var reports: int = 0
 var lost: bool = false
 var onsets: int = 0
 var escapes: int = 0
+var steps: int = 0
 var calls: int = 0
 var shouts: int = 0
 var disabled: int = 0
@@ -72,16 +75,17 @@ func throw_beacon(roof: SilentDeck06, at: Vector2, aim: Vector2) -> bool:
 		return false
 	var p: Vector2 = aim
 	if not p.is_finite():
-		p = _suggest(roof, at)
+		p = suggest(roof, at)
 	if not roof.accessible(p) or p.distance_to(at) > CHIME_RANGE:
 		return false
-	divert(roof, p, 9.4, dispatch.choose(guards, p, 9.4))
+	divert(roof, p, AUDIBLE, dispatch.choose(guards, p, AUDIBLE))
 	shouts += 1
-	charge = 434
+	charge = COOLDOWN
 	return true
 
 
-func advance(roof: SilentDeck06, m: SilentMotion06) -> void:
+func advance(roof: SilentDeck06, m: SilentMotion06, patrol: bool = true) -> void:
+	steps += 1
 	echo_age = maxi(0, echo_age - 1)
 	charge = maxi(0, charge - 1)
 	disabled = maxi(0, disabled - 1)
@@ -97,7 +101,7 @@ func advance(roof: SilentDeck06, m: SilentMotion06) -> void:
 		if heard and g.at.distance_to(m.at) < 5.92:
 			@warning_ignore("return_value_discarded")
 			g.listen(roof, m.at)
-		g.advance(roof, m.at, disabled > 0)
+		g.advance(roof, m.at, disabled > 0, patrol)
 		visible = visible or g.sees
 		peak = maxf(peak, g.certainty)
 		if g.sees and g.at.distance_to(m.at) < .834:
@@ -132,7 +136,7 @@ func _alarm() -> void:
 				escapes += 1
 
 
-func _suggest(roof: SilentDeck06, source: Vector2) -> Vector2:
+func suggest(roof: SilentDeck06, source: Vector2) -> Vector2:
 	var chosen: SilentWarden06 = guards[0]
 	for g: SilentWarden06 in guards:
 		if g.scrapped:
@@ -145,3 +149,30 @@ func _suggest(roof: SilentDeck06, source: Vector2) -> Vector2:
 		if p.distance_to(source) < CHIME_RANGE and roof.accessible(p):
 			return p
 	return chosen.at
+
+
+func report() -> Dictionary:
+	return {
+		"reports": reports,
+		"escapes": escapes,
+		"beacons": shouts,
+		"investigations": calls,
+		"calls": dispatch.relays,
+		"repeat_lures": dispatch.repeats
+	}
+
+
+## Only fields which can affect a stationary runner over the next patrol.
+## Pending echoes, statistics and old decoys cannot fire another chime.
+func projection() -> SilentWatch06:
+	var lens := SilentWatch06.new()
+	lens.danger = danger
+	lens.reports = reports
+	lens.peak = peak
+	lens.disabled = disabled
+	lens.hidden_for = hidden_for
+	lens.visible = visible
+	lens.dispatch.shared_for = dispatch.shared_for
+	for unit: SilentWarden06 in guards:
+		lens.guards.append(unit.projection())
+	return lens

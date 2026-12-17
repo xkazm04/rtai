@@ -5,18 +5,24 @@ uniform float bank = 0.;
 uniform float phase;
 uniform float flash;
 varying vec3 local;
-void vertex() { local=VERTEX; }
+
+void vertex() {
+	local = VERTEX;
+}
 
 void fragment() {
-	float edge=max(0.,dot(NORMAL,VIEW));
-	float hot=smoothstep(.15,.83,edge);
-	float wave=local.y*105.+phase*2.+atan(local.x,local.z)*2.;
-	float bands=sin(wave)*.5+.5;
-	float arc=smoothstep(.73,.979,bands);
-	vec3 fill=mix(vec3(.0,.13,.224),vec3(.0,1.38,1.32),hot);
-	fill=mix(fill,vec3(1.7,.39,.01)+vec3(1.7,.98,.12)*hot,bank);
-	fill+=vec3(.61,.97,1.)*arc*.73;
-	fill+=vec3(1.37,1.61,1.73)*smoothstep(.86,.917,edge);
-	fill=mix(vec3(1.,.04,.003)+vec3(1.09,.22,.036)*hot+vec3(.63,.19,.021)*arc,fill,smoothstep(.0,.1,charge));
-	ALBEDO=fill*(.39+.74*charge)+flash*mix(vec3(.43,1.51,1.13),vec3(1.21,.66,.03),bank);
+	float edge = clamp(dot(NORMAL,VIEW),0.,1.);
+	float shine = reflect(-VIEW, NORMAL).y;
+	float hot = smoothstep(.06,.68,edge);
+	float azimuth = atan(local.x,local.y);
+	float travelling = phase * 4. + local.z * 36. - azimuth;
+	float wave = .5 + .5 * sin(travelling);
+	float spec = smoothstep(.69,.88,shine);
+	vec3 cold = vec3(.0,.151,.208);
+	vec3 cell = mix(vec3(.0,1.18,.989),vec3(1.63,.53,.003),bank);
+	vec3 fill = mix(cold, cell, hot * (.72 + .28 * wave));
+	fill += vec3(.337,.824,.974) * spec * (.43 + .537 * wave);
+	fill += vec3(.52,.91,1.) * smoothstep(.898,.936,edge);
+	fill = mix(vec3(.67,.021,.0)+vec3(.69,.069,.004)*hot,fill,smoothstep(.0,.1,charge));
+	ALBEDO = fill * (.42 + .83 * charge) + flash * cell * (.216 + .927*wave);
 }

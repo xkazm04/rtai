@@ -1,7 +1,9 @@
 class_name RelaySpool02
 extends Node3D
-## Two opposing arms brace the recall fork on a sprung carrier. The tines travel
-## along their seats as the pulse leaves, then fan apart during a rewind.
+## Two sprung grips carry the whole launcher. Each shot pushes a pressure
+## wave down the winding, rocks the jaws and briefly opens the side vents.
+
+const RIM := Vector3(.057, .077, .0)
 
 var muzzle := Node3D.new()
 var motion := RelayGesture02.new()
@@ -21,8 +23,9 @@ var _right := RelayArmature02.new()
 
 func _ready() -> void:
 	scale = Vector3.ONE * .225
-	position = Vector3(-.004, -.027, -.058) * .225
+	position = Vector3.ZERO
 	_body.shader = preload("tempered.gdshader")
+	(_body.next_pass as ShaderMaterial).shader = preload("stroke.gdshader")
 	_cells.shader = preload("coil.gdshader")
 	add_child(_support)
 	_support.transform = RelayMagnet02.rest_pose()
@@ -36,7 +39,7 @@ func _ready() -> void:
 	_assemble()
 	_gates()
 	_support.add_child(muzzle)
-	muzzle.position = RelayMagnet02.HEART + Vector3(0, .036, -.041)
+	muzzle.position = RelayMagnet02.HEART + Vector3(0, .011, -.013)
 	add_child(_left)
 	add_child(_right)
 	_left.build(-1., _body)
@@ -45,8 +48,8 @@ func _ready() -> void:
 
 func _gates() -> void:
 	var orb := SphereMesh.new()
-	orb.radius = .053
-	orb.height = .106
+	orb.radius = .028
+	orb.height = .056
 	orb.radial_segments = 24
 	orb.rings = 12
 	_heart = RelayPaint02.mount(_support, orb, _cells, RelayMagnet02.HEART)
@@ -70,23 +73,22 @@ func _assemble() -> void:
 func _fan() -> void:
 	var vane := RelayMagnet02.new().shutter()
 	for i: int in 4:
-		var obj := RelayPaint02.mount(_support, vane, _body, Vector3(0, .112, -.157 + i * .032))
+		var obj := RelayPaint02.mount(
+			_support, vane, _body, Vector3(-.108, -.004, -.104 + i * .022)
+		)
 		obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_fins.append(obj)
 
 
 func _lens() -> void:
-	var shroud := RelayPaint02.mount(_support, RelayMagnet02.new().display(), _body)
-	shroud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shroud.scale = Vector3.ONE * RelayMagnet02.SCREEN
-	shroud.position = RelayMagnet02.CAP * (1. - RelayMagnet02.SCREEN)
-	var lens := QuadMesh.new()
-	lens.size = Vector2(.147, .098)
+	var lens := SphereMesh.new()
+	lens.radius = .085
+	lens.height = .17
+	lens.radial_segments = 56
+	lens.rings = 27
 	_glass.shader = preload("lens.gdshader")
-	var port := RelayPaint02.mount(
-		shroud, lens, _glass, RelayMagnet02.CAP + RelayMagnet02.GIMBAL.z * .018
-	)
-	port.basis = RelayMagnet02.GIMBAL
+	var port := RelayPaint02.mount(_support, lens, _glass, Vector3(.0, .0, .017))
+	port.scale.z = .462
 	port.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -94,26 +96,58 @@ func pose(d: RelayRun02, turn: Vector2, calm: bool) -> void:
 	motion.advance(d, turn, calm, PlayerSettings.shared().hit_reaction)
 	var pivot := Vector3(.126, -.176, -.514)
 	var root := motion.support
-	root.origin += pivot - root.basis * pivot
+	root.origin += pivot - root.basis * pivot + Vector3(.013, -.052, -.058)
+	root = _clear_gauge(root)
 	_support.transform = root * RelayMagnet02.rest_pose()
 	var parcel := _meet(d.link.core) if motion.dock.x > .0 else Vector3.ZERO
+	var lamp := (parcel + RIM) * scale.x
+	_body.set_shader_parameter(&"tether", Vector4(lamp.x, lamp.y, lamp.z, motion.dock.x * .56))
 	_left.pose(root * RelayMagnet02.grip(-1.), motion, parcel)
 	_right.pose(root * RelayMagnet02.grip(1.), motion, Vector3.ZERO)
+	_light(d)
 	_pressure(d)
 	_cycle(d)
 	_flip(root * RelayMagnet02.grip(-1.), d)
 
 
+## Ease the whole assembly inward before the glass crosses the charge dial.
+## The dial sits 94px from the right, with a radius of 74px. The 66° FOV
+## scales with height, so protect a little more room on a 4:3 canvas.
+func _clear_gauge(root: Transform3D) -> Transform3D:
+	var lens := root * RelayMagnet02.rest_pose() * Vector3(.0, .0, .042)
+	var size := get_viewport().get_visible_rect().size
+	var focal := maxf(1., size.y * .77)
+	var bound := clampf((size.x * .5 - 189.) / focal, .607, .731)
+	var spill := lens.x + .085 + lens.z * bound
+	if spill > -.021:
+		root.origin.x -= spill + .021 * exp(-(spill + .021) / .021)
+	return root
+
+
 func _flip(slot: Transform3D, d: RelayRun02) -> void:
 	var arc := motion.arc
 	var hand := _left.seat if motion.pull > .0 else slot
-	hand.origin += Vector3(-.084, .241, .046) * arc
-	hand.basis = hand.basis * Basis.from_euler(Vector3(.29 * arc, .51 * arc, motion.turn_reel))
+	hand.origin += Vector3(-.079, .254, .019) * arc
+	var axis := Vector3(.25, .164, .934).normalized()
+	var tilt := Basis.from_euler(Vector3(.19 * arc, .48 * arc, .0))
+	hand.basis = Basis(axis, -motion.turn_reel) * tilt * hand.basis
 	_reel.transform = hand
 	var fresh := smoothstep(.28, .65, motion.winding) if d.vent > 0 else 1.
 	_winding.set_shader_parameter(&"charge", fresh)
 	_winding.set_shader_parameter(&"phase", motion.spool)
 	_winding.set_shader_parameter(&"bank", 1. if d.rewind.armed else .0)
+
+
+func _light(d: RelayRun02) -> void:
+	# The sorting bays pass overhead between metre 90 and 138. Pan the
+	# sunlight with the camera, and keep a cool rim from the inspection lamps.
+	var roof := smoothstep(89., 93., d.meters) * (1. - smoothstep(136., 140., d.meters))
+	var key := Basis.from_euler(Vector3(d.aim.y, -d.aim.x, .0)).inverse()
+	var sun := key * Vector3(-.69, .75, .44)
+	_body.set_shader_parameter(&"sun", sun)
+	_body.set_shader_parameter(&"roof", roof)
+	_glass.set_shader_parameter(&"roof", roof)
+	_glass.set_shader_parameter(&"sun", sun)
 
 
 func _pressure(d: RelayRun02) -> void:
@@ -130,7 +164,7 @@ func _pressure(d: RelayRun02) -> void:
 	_cells.set_shader_parameter(&"phase", motion.spool)
 	_cells.set_shader_parameter(&"charge", charge + smoothstep(.76, .97, motion.winding) * .51)
 	_glass.set_shader_parameter(&"rush", kick * .34)
-	_glass.set_shader_parameter(&"scan", motion.spool * .1)
+	_glass.set_shader_parameter(&"scan", motion.spool)
 	_glass.set_shader_parameter(&"charge", charge)
 
 
@@ -141,20 +175,15 @@ func _cycle(d: RelayRun02) -> void:
 		var ripple := .071 * sin(motion.spool * 2. + i * .882)
 		var flap := clampf(motion.squeeze + .34 * stage + width * 1.35, motion.lock * .331, 1.)
 		_fins[i].rotation.x = 1.094 + ripple - (.758 - i * .076) * flap
-	var swing := .046 * stage + .061 * width
+	var swing := .016 * stage + .023 * width
 	for index: int in 2:
 		var side: float = -1. if index == 0 else 1.
 		var tine := _prongs[index]
-		tine.position = Vector3((.089 + swing * .36) * side, .0, -.199 + stage * .063)
-		var tilt := .089 * stage + .137 * width
-		if index == 0:
-			# The inboard tip dips clear of the sight as its opposite number rises.
-			tilt = -.21 - .102 * stage - .17 * width
-			tine.position.z += .048
-		var rot := Basis.from_euler(Vector3(tilt, -swing * side, .0))
+		tine.position = Vector3((.031 + swing * .56) * side, .0, -.18 + stage * .036)
+		var rot := Basis.from_euler(Vector3(.066 * stage, -swing * side, .0))
 		tine.basis = rot * Basis.from_scale(Vector3(side, 1, 1))
-	_heart.position = RelayMagnet02.HEART + Vector3.UP * (.011 + .055 * width)
-	_heart.position.z -= motion.feedback * .102
+	_heart.position = RelayMagnet02.HEART + Vector3.UP * (.002 + .019 * width)
+	_heart.position.z -= motion.feedback * .021
 	var radius := 1. + .066 * sin(motion.spool * 2.) - .61 * motion.squeeze
 	if d.vent > 0:
 		radius *= .093 + .29 * width
@@ -165,4 +194,4 @@ func _cycle(d: RelayRun02) -> void:
 func _meet(core: Vector3) -> Vector3:
 	var local := to_local(core)
 	var end := local * (.581 / maxf(.2, -local.z))
-	return Vector3(clampf(end.x, -.18, .16) - .069, clampf(end.y, -.141, .079) - .047, -.581)
+	return Vector3(clampf(end.x, -.18, .16), clampf(end.y, -.141, .079), -.581) - RIM

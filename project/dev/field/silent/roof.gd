@@ -106,16 +106,21 @@ func sync(beat: float, s: SilentRun06, eye: Vector3) -> void:
 		box.position.y -= 1.236 * (1. - smoothstep(.0, .124, minf(phase, 1. - phase)))
 
 
-# Fade only the foreground obstacle that crosses the sightline to the courier.
+# Keep both ends of a shot visible during an attack.
 # A faded rack still has the same footprint and blocks a porter's sight.
 func _cutaway(s: SilentRun06, eye: Vector3) -> void:
 	var at: Vector2 = s.runner.at
 	var slope: Vector2 = (Vector2(eye.x, eye.z) - at) / maxf(eye.y - .33, .01)
+	var shot: SilentShot06 = s.orders.shot
+	var enemy: Vector2 = shot.origin if shot.incoming else shot.dest
+	var ray: Vector2 = (Vector2(eye.x, eye.z) - enemy) / maxf(eye.y - .77, .01)
 	for i: int in s.roof.cover.size():
 		var part: SilentCover06 = s.roof.cover[i]
 		var prop: MeshInstance3D = _props[i]
 		var top: float = prop.mesh.get_aabb().end.y
 		var occluded: bool = _blocks(part.rect, at, slope * (top - .27))
+		if shot.active() and top > .77:
+			occluded = occluded or _blocks(part.rect, enemy, ray * (top - .77))
 		var amount: float = move_toward(prop.transparency, .913 if occluded else 0., .133)
 		prop.transparency = amount
 		if part.kind == SilentCover06.Kind.COOLER:
@@ -123,6 +128,7 @@ func _cutaway(s: SilentRun06, eye: Vector3) -> void:
 				(fan as MeshInstance3D).transparency = amount
 		elif part.kind == SilentCover06.Kind.CONVEYOR:
 			var high: bool = _blocks(part.rect, at, slope * 2.311)
+			high = high or (shot.active() and _blocks(part.rect, enemy, ray * 1.853))
 			for item: Node3D in _parcels:
 				(item as MeshInstance3D).transparency = .91 if high else .0
 

@@ -62,11 +62,17 @@ func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, tone: Color) -> void:
 		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 		_empty = false
 	mesh.surface_set_color(tone)
+	mesh.surface_set_uv(Vector2(-1., .0))
 	mesh.surface_add_vertex(a)
+	mesh.surface_set_uv(Vector2(1., .0))
 	mesh.surface_add_vertex(b)
+	mesh.surface_set_uv(Vector2(1., .0))
 	mesh.surface_add_vertex(c)
+	mesh.surface_set_uv(Vector2(-1., .0))
 	mesh.surface_add_vertex(a)
+	mesh.surface_set_uv(Vector2(1., .0))
 	mesh.surface_add_vertex(c)
+	mesh.surface_set_uv(Vector2(-1., .0))
 	mesh.surface_add_vertex(d)
 
 

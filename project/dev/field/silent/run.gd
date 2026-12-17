@@ -8,6 +8,7 @@ var tick: int = 0
 var age: int = 0
 var total: int = 0
 var papers: int = 0
+var orders := SilentOrders06.new()
 var runner := SilentMotion06.new()
 var watch := SilentWatch06.new()
 var recall := SilentRecall06.new()
@@ -23,8 +24,10 @@ var scanned: int = 0
 var survey: bool = false
 
 
-func _init() -> void:
-	roofs = preload("res://dev/field/silent/sectors.gd").new().assemble()
+func _init(decks: Array[SilentDeck06] = []) -> void:
+	roofs = decks
+	if roofs.is_empty():
+		roofs = preload("res://dev/field/silent/sectors.gd").new().assemble()
 	_arrive()
 
 
@@ -33,7 +36,9 @@ func _arrive() -> void:
 	age = 0
 	var vent: bool = sector == 1 and via_vent
 	runner.spawn(roof.alternate if vent else roof.entry)
+	runner.tucked = roof.screened(runner.at)
 	watch.prepare(roof)
+	orders.arrive()
 	if sector == 1 and not vent:
 		watch.divert(roof, runner.at, 14.06)
 
@@ -55,16 +60,53 @@ func advance(cmd: SilentIntent06) -> void:
 	age += 1
 	sound = &"impact_wreck_thud" if recall.advance() else &""
 	survey = cmd.survey
-	if cmd.ping and watch.throw_beacon(roof, runner.at, cmd.lure_at):
+	if orders.busy() or orders.available <= 0.:
+		if cmd.stop and orders.patrol > 0:
+			runner.cancel()
+		_patrol()
+		return
+	if cmd.stop:
+		_stop()
+	if operating < 0 and orders.opening(self, cmd):
+		return
+	var chimed: bool = _chime(cmd)
+	var distance: float = runner.travelled
+	runner.advance(roof, cmd, orders.available * orders.pace(cmd.quick))
+	orders.walk(runner.travelled - distance, cmd.quick)
+	var use: bool = runner.target >= 0 and runner.route.is_empty()
+	if runner.speed > .0 or operating >= 0 or use or cmd.use or chimed:
+		_scan(false)
+	if outcome.is_empty() and watch.danger == 0:
+		_action(cmd)
+
+
+func _patrol() -> void:
+	runner.speed = 0.
+	runner.loud = false
+	if not orders.shot.active() and orders.patrol > 0:
+		_scan(true)
+	if outcome.is_empty():
+		orders.advance(self)
+
+
+func _chime(cmd: SilentIntent06) -> bool:
+	if not cmd.ping or operating >= 0 or not orders.can_act():
+		return false
+	if watch.throw_beacon(roof, runner.at, cmd.lure_at):
 		sound = &"objective_ping"
-	runner.advance(roof, cmd)
+		orders.spend()
+		return true
+	return false
+
+
+func _scan(patrol: bool) -> void:
 	if runner.tucked:
 		cover_ticks += 1
 	if runner.loud:
 		noise += 1
 	var before: float = watch.peak
 	var past: int = watch.danger
-	watch.advance(roof, runner)
+	watch.advance(roof, runner, patrol)
 	if watch.visible:
 		scanned += 1
 	if watch.lost:
@@ -74,12 +116,10 @@ func advance(cmd: SilentIntent06) -> void:
 		_stop()
 		if past == 0:
 			sound = &"servo_horn"
-	else:
-		if past > 0:
-			sound = &"cash_ding"
-		elif before < .165 and watch.peak >= .165:
-			sound = &"ui_click"
-		_action(cmd)
+	elif past > 0:
+		sound = &"cash_ding"
+	elif before < .165 and watch.peak >= .165:
+		sound = &"ui_click"
 
 
 func _stop() -> void:
@@ -100,6 +140,11 @@ func _action(cmd: SilentIntent06) -> void:
 		runner.cancel()
 	if operating < 0:
 		return
+	if not orders.can_act():
+		runner.target = operating
+		operating = -1
+		orders.finish_turn()
+		return
 	var post: SilentMark06 = roof.marks[operating]
 	runner.face = rotate_toward(runner.face, -PI * .5, .135)
 	if post.kind == SilentMark06.Kind.RELAY:
@@ -113,6 +158,7 @@ func _action(cmd: SilentIntent06) -> void:
 
 
 func _finish(post: SilentMark06) -> void:
+	orders.spend()
 	total += 1
 	sound = &"cash_ding"
 	post.done = true
@@ -136,7 +182,7 @@ func _finish(post: SilentMark06) -> void:
 
 
 func report() -> Dictionary:
-	return {
+	var result := {
 		"decks": sector + 1,
 		"stations": total,
 		"records": papers,
@@ -145,13 +191,10 @@ func report() -> Dictionary:
 		"cover_ticks": cover_ticks,
 		"burst_ticks": noise,
 		"spotted_ticks": scanned,
-		"reports": watch.reports,
-		"escapes": watch.escapes,
-		"beacons": watch.shouts,
-		"investigations": watch.calls,
 		"relay": relayed,
-		"calls": watch.dispatch.relays,
-		"repeat_lures": watch.dispatch.repeats,
 		"scrapped": recall.target >= 0,
 		"recall_tick": tick - recall.age if recall.target >= 0 else -1
 	}
+	result.merge(watch.report())
+	result.merge(orders.report())
+	return result

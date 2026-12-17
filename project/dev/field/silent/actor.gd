@@ -1,95 +1,16 @@
 class_name SilentActor06
-extends Node3D
-## A common biped rig drives the carrier and the tall binocular porters.
-
-const PORTER := preload("res://dev/field/silent/porter.gd")
-const CARRIER := preload("res://dev/field/silent/carrier.gd")
-
-var frame := Node3D.new()
-var head := Node3D.new()
-var thighs: Array[Node3D] = []
-var shins: Array[Node3D] = []
-var ankles: Array[Node3D] = []
-var arms: Array[Node3D] = []
-var wrists: Array[Node3D] = []
-var paint: ShaderMaterial
-var _tall: bool
-var _pace: float = .0
-var _kneel: float = 1.
-var _motion: bool
-var _bundle: Node3D
+extends "res://dev/field/silent/rig.gd"
+## Poses for movement, operations and combat share the same rigid links.
+var _short: bool
 
 
-func build(guard: bool, mat: ShaderMaterial, motion: bool) -> void:
-	_tall = guard
-	_motion = motion
-	paint = mat.duplicate() as ShaderMaterial if guard else mat
-	add_child(frame)
-	frame.add_child(head)
-	if guard:
-		_place(frame, PORTER.new().body())
-		_place(head, PORTER.new().optic())
-		head.position = Vector3(0., .476, 0.)
-		_limbs(PORTER.new().thigh(), PORTER.new().shin(), PORTER.new().shoe())
-	else:
-		_carrier()
-
-
-func _carrier() -> void:
-	_place(frame, CARRIER.new().body())
-	var shell := SilentArt06.mount(head, RivetShell3D.new().helmet(), paint)
-	shell.scale = Vector3.ONE * 1.57
-	head.position = Vector3(0., .691, .048)
-	_limbs(CARRIER.new().thigh(), CARRIER.new().shin(), CARRIER.new().shoe())
-	for side: int in [-1, 1]:
-		var shoulder := Node3D.new()
-		frame.add_child(shoulder)
-		shoulder.position = Vector3(.504 * side, .091, .004)
-		_place(shoulder, CARRIER.new().arm(side))
-		arms.append(shoulder)
-		var elbow := Node3D.new()
-		shoulder.add_child(elbow)
-		elbow.position = Vector3(0., -.393, .016)
-		_place(elbow, CARRIER.new().cuff(side))
-		wrists.append(elbow)
-	var packet := SilentArt06.new()
-	packet.box(Vector3(.0, -.038, -.452), Vector3(.687, .475, .243), packet.SAFETY, .068)
-	packet.box(Vector3(.0, -.038, -.578), Vector3(.477, .271, .034), packet.EGG, .012)
-	packet.box(Vector3(.0, -.038, -.601), Vector3(.134, .497, .034), packet.NAVY, .013)
-	packet.box(Vector3(.0, -.038, -.627), Vector3(.091, .136, .021), packet.AQUA, .013)
-	_bundle = SilentArt06.mount(frame, packet.finish(), paint)
-
-
-func _place(root: Node3D, shape: Mesh) -> void:
-	@warning_ignore("return_value_discarded")
-	SilentArt06.mount(root, shape, paint)
-
-
-func _limbs(thigh: Mesh, shin: Mesh, shoe: Mesh) -> void:
-	for i: int in 2:
-		var hip := Node3D.new()
-		var knee := Node3D.new()
-		var ankle := Node3D.new()
-		add_child(hip)
-		hip.add_child(knee)
-		knee.add_child(ankle)
-		knee.position.y = -.711 if _tall else -.431
-		ankle.position.y = -.663 if _tall else -.403
-		thighs.append(hip)
-		shins.append(knee)
-		ankles.append(ankle)
-		_place(hip, thigh)
-		_place(knee, shin)
-		_place(ankle, shoe)
-
-
-func carry(s: SilentRun06) -> void:
+func carry(s: SilentRun06, target: int = -1) -> void:
 	var m: SilentMotion06 = s.runner
 	_bundle.visible = s.papers > 0
 	position = SilentArt06.world(m.at)
-	rotation.y = PI * .5 - m.face
+	_stance(s, target)
 	_pace = lerpf(_pace, clampf(m.speed / 1.53, 0., 1.), .29)
-	var phase: float = m.gait * 4.86
+	var phase: float = m.gait
 	var work: bool = s.operating >= 0
 	var low: float = 1. if m.tucked and not work else (.0 if m.loud or work else .42)
 	_kneel = move_toward(_kneel, low, .062)
@@ -110,11 +31,96 @@ func carry(s: SilentRun06) -> void:
 		if work:
 			arms[i].rotation.x = -.42 + .135 * sin(s.press * .192 + i * PI)
 			wrists[i].rotation.x = -1.426
+	_attack(s.orders.shot)
+
+
+func _stance(s: SilentRun06, target: int) -> void:
+	var m: SilentMotion06 = s.runner
+	var yaw: float = PI * .5 - m.face
+	var ready: bool = m.speed < .04 and s.orders.can_act() and s.operating < 0
+	ready = ready and s.orders.shot.viable(s, target)
+	if ready:
+		var mark: Vector2 = s.watch.guards[target].at
+		yaw = PI * .5 - m.at.direction_to(mark).angle()
+		_short = m.at.distance_to(mark) <= s.orders.shot.GRIP
+	var rate: float = .22 if _motion else TAU
+	rotation.y = rotate_toward(rotation.y, yaw, rate) if s.age > 1 else yaw
+	_aim = move_toward(_aim, 1. if ready else .0, .13)
+
+
+func muzzle() -> Vector3:
+	if _tall:
+		return head.to_global(Vector3(.0, -.33, .85))
+	if _claw.visible:
+		return _claw.to_global(Vector3(.0, .04, .81))
+	return _hand.to_global(Vector3(.0, .22, .888))
+
+
+func _attack(shot: SilentShot06) -> void:
+	var fight: bool = shot.active() and not shot.incoming
+	_hand.visible = fight and not shot.blade
+	_claw.visible = fight and shot.blade
+	if not shot.active():
+		_ready_pose()
+		return
+	var t: float = shot.age
+	if shot.incoming:
+		var pain: float = smoothstep(23., 27., t) * (1. - smoothstep(29., 48., t))
+		frame.rotation.x -= pain * .524
+		head.rotation.x -= pain * .215
+		return
+	var raise: float = maxf(_aim * .57, smoothstep(0., 14., t)) * (1. - smoothstep(38., 55., t))
+	var kick: float = smoothstep(18., 21., t) * (1. - smoothstep(22., 34., t))
+	frame.rotation.x = lerpf(frame.rotation.x, -.14 * kick, raise)
+	head.rotation.x = -frame.rotation.x - .084
+	arms[0].rotation.z = lerpf(arms[0].rotation.z, .119, raise)
+	arms[0].rotation.x = lerpf(arms[0].rotation.x, -.918 - .024 * kick, raise)
+	wrists[0].rotation.x = lerpf(wrists[0].rotation.x, -.95 - .29 * kick, raise)
+	arms[1].rotation.x -= raise * .87
+	if shot.blade:
+		_cut(t, raise)
+	else:
+		if shot.finisher:
+			frame.rotation.y -= raise * .134
+			arms[1].rotation.z -= raise * .941
+			wrists[1].rotation.x -= raise * .438
+		var aim := SilentArt06.world(shot.dest, 1.864 + kick * .55)
+		_hand.look_at(aim, Vector3.UP, true)
+
+
+func _ready_pose() -> void:
+	if _aim <= .0:
+		return
+	_hand.visible = not _short
+	_claw.visible = _short
+	_hand.rotation = Vector3(1.237, .0, .0)
+	_gap(.17)
+	arms[0].rotation.x -= _aim * .687
+	wrists[0].rotation.x -= _aim * .364
+	frame.rotation.y -= _aim * .166
+	head.rotation.y += _aim * .105
+
+
+func _cut(t: float, lift: float) -> void:
+	var cut: float = smoothstep(14., 26., t) * (1. - smoothstep(37., 55., t))
+	frame.rotation.y += -.971 * lift + 1.46 * cut
+	frame.rotation.x += .232 * cut
+	arms[0].rotation.x += -.47 * lift
+	arms[0].rotation.z += -.638 * lift + .941 * cut
+	var jaw: float = smoothstep(18., 23., t) * (1. - smoothstep(31., 46., t))
+	_gap(.496 - jaw * .523)
+	position += basis.z * (.406 * cut)
+
+
+func _gap(spread: float) -> void:
+	for i: int in 2:
+		_jaws[i].rotation.y = spread * (2 * i - 1)
 
 
 func scan(g: SilentWarden06, tick: int) -> void:
 	position = SilentArt06.world(g.at)
-	rotation.y = PI * .5 - g.bearing
+	rotation = Vector3(0., PI * .5 - g.bearing, 0.)
+	frame.rotation.x = 0.
 	_pace = lerpf(_pace, clampf(g.pace / 1.25, 0., 1.), .214)
 	var phase: float = g.stride * 3.47
 	var pelvis: float = 1.428 + .046 * sin(phase * 2.) * _pace
@@ -123,31 +129,23 @@ func scan(g: SilentWarden06, tick: int) -> void:
 	head.rotation.x = .051 + .107 * g.certainty + .037 * _idle(tick)
 	head.rotation.y = sin(phase + .733) * .063 * _pace
 	paint.set_shader_parameter(&"panic", g.certainty)
+	paint.set_shader_parameter(&"crushed", .0)
 	for i: int in 2:
 		_leg(i, pelvis, phase + i * PI, .495)
+	if g.struck >= 0:
+		_topple(g, tick - g.struck)
 
 
-func _idle(tick: int) -> float:
-	return sin(tick * .047) if _motion else 0.
-
-
-func _leg(i: int, pelvis: float, t: float, span: float) -> void:
-	var side: int = i * 2 - 1
-	var upper: float = -shins[i].position.y
-	var lower: float = -ankles[i].position.y
-	var lift: float = pow(maxf(.0, cos(t)), 2.) * (.183 if _tall else .147) * _pace
-	var floor_y: float = .192 if _tall else .184
-	var forward: float = sin(t) * span * _pace + side * .106 * (1. - _pace)
-	var height: float = pelvis - floor_y - lift
-	var d: float = clampf(Vector2(height, forward).length(), .18, upper + lower - .002)
-	var bend: float = acos(
-		clampf((d * d + upper * upper - lower * lower) / (2. * d * upper), -1., 1.)
-	)
-	var shin: float = (
-		PI - acos(clampf((upper * upper + lower * lower - d * d) / (2. * upper * lower), -1., 1.))
-	)
-	thighs[i].position = Vector3(side * (.216 if _tall else .236), pelvis, 0.)
-	thighs[i].rotation.x = -atan2(forward, height) - bend
-	shins[i].rotation.x = shin
-	ankles[i].rotation.x = -thighs[i].rotation.x - shin + .966 * lift
-	ankles[i].rotation.y = side * (.051 if _tall else .139)
+func _topple(g: SilentWarden06, t: int) -> void:
+	var hit: float = smoothstep(0., 5., t) * (1. - smoothstep(6., 23., t))
+	frame.rotation.x -= hit * .423
+	if not g.scrapped:
+		return
+	var fall: float = smoothstep(2., 19., t)
+	var skid: float = smoothstep(0., 28., t)
+	var bounce: float = sin(minf(PI, maxf(0., t - 19.) * .251))
+	var axis := Vector3(g.force.y, 0., -g.force.x)
+	quaternion = Quaternion(axis, fall * 1.431 - bounce * .231) * quaternion
+	position += SilentArt06.world(g.force * skid * .392, fall * .324 + bounce * .227)
+	head.rotation.y += fall * .689
+	paint.set_shader_parameter(&"crushed", fall)

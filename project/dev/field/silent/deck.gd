@@ -46,6 +46,19 @@ func accessible(p: Vector2) -> bool:
 	return true
 
 
+## Cargo only screens an incoming hit on the sheltered side. A shot
+## through the crate is already impossible under clear().
+func screened(at: Vector2, enemy: Vector2 = Vector2.INF) -> bool:
+	for prop: SilentCover06 in cover:
+		var r: Rect2 = prop.rect
+		if not r.grow(1.02).has_point(at):
+			continue
+		var edge: Vector2 = at.clamp(r.position, r.end)
+		if not enemy.is_finite() or at.direction_to(edge).dot(at.direction_to(enemy)) >= -.036:
+			return true
+	return false
+
+
 func slide(p: Vector2, offset: Vector2) -> Vector2:
 	if accessible(p + Vector2(offset.x, 0.)):
 		p.x += offset.x
@@ -130,3 +143,21 @@ func _cell(p: Vector2) -> Vector2i:
 				found = n
 				best = d
 	return found
+
+
+# Forgive a click on the narrow margin where a parcel leaves too little
+# room for Rivet. A click deep inside a stack never replaces a pending order.
+func landing(at: Vector2) -> Vector2:
+	if not at.is_finite() or accessible(at):
+		return at
+	var anchor: Vector2 = (at * 2.).round() * .5
+	var candidate := Vector2.INF
+	var best_gap: float = .787
+	for x: int in range(-2, 3):
+		for z: int in range(-2, 3):
+			var p := anchor + Vector2(x, z) * .5
+			var d: float = p.distance_to(at)
+			if d < best_gap and accessible(p):
+				candidate = p
+				best_gap = d
+	return candidate

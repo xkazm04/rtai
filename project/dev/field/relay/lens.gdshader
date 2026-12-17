@@ -1,56 +1,72 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode unshaded, shadows_disabled;
 uniform float charge = .8;
 uniform float damage = 0.;
+uniform float roof;
+uniform vec3 sun = vec3(-.69,.75,.44);
 uniform float rush = 0.;
 uniform float bank = 0.;
 uniform float scan = 0.;
+varying vec3 shell;
+varying vec2 spindle;
 
-float rect(vec2 p, vec2 size) {
-	vec2 d=abs(p)-size;
-	return 1.0-smoothstep(-.008,.012,max(d.x,d.y));
+void vertex() {
+	shell = VERTEX / .085;
+	// Offset the recessed spindle from the glass center as the tool rocks.
+	vec3 eye = normalize(-MODELVIEW_MATRIX[3].xyz);
+	spindle = vec2(dot(eye, normalize(MODELVIEW_MATRIX[0].xyz)), dot(eye, normalize(MODELVIEW_MATRIX[1].xyz))) * .376;
 }
 
-float digit(vec2 p,int value) {
-	// Seven light strips, indexed clockwise from the cap with the waist last.
-	const int bits[10]=int[10](63,6,91,79,102,109,125,7,127,111);
-	int code=bits[clamp(value,0,9)];
-	float sum=0.;
-	for(int i=0;i<7;i++) {
-		vec2 seg;
-		if (i%3==0) {
-			float h=i==0?.45:(i==3?-.45:0.);
-			seg=abs(p-vec2(0.,h)).xy;
-		} else {
-			seg=abs(p-vec2(i<3?.247:-.247,i==1||i==5?.225:-.225)).yx;
-		}
-		float d=max(seg.y-.074,seg.x+seg.y-.212);
-		sum+=float((code>>i)&1)*(1.-smoothstep(-.011,.012,d));
-	}
-	return min(sum,1.);
+float band(float r, float d, float w) {
+	return 1. - smoothstep(w, w + .017, abs(r - d));
 }
 
 void fragment() {
-	vec2 p=(UV-.5)*vec2(2.84,-2.);
-	float q=floor(charge*10.+.5);
-	vec3 teal=mix(vec3(.032,1.88,1.42),vec3(2.5,1.02,.051),bank);
-	teal=mix(teal,vec3(2.,.105,.014),max(damage,1.-step(2.1,q)));
-	float shine=1.-smoothstep(.028,.71,abs(p.x+p.y*.63+1.23));
-	vec3 bg=mix(vec3(.002,.006,.02),vec3(.012,.036,.089),.5+.5*p.y);
-	bg+=teal*(.051*shine+.02)+vec3(.027,.063,.071)*shine;
-	float u=fract((p.x+1.165)/.233);
-	float step_id=floor((p.x+1.165)/.233);
-	float marks=rect(vec2(u-.5,p.y+.697),vec2(.411,.129))*step(0.,step_id)*(1.-step(10.,step_id));
-	float lit=mix(.073,.93,1.-step(q,step_id));
-	p.x-=.153*p.y;
-	vec2 s=p-vec2(.377,.144);
-	float label=digit(s+vec2(.361,0.),int(q*.1))+digit(s-vec2(.361,0.),int(mod(q,10.)));
-	float emblem=0.;
-	for(int i=0;i<2;i++) {
-		vec2 a=p-vec2(-.76,.144);
-		a*=i==0?1.:-1.;
-		emblem+=rect(vec2(a.x-.47*a.y+.087,a.y-.246),vec2(.153,.25))*(1.-smoothstep(.211,.573,a.y));
-	}
-	float flicker=1.-.061*cos((p.y+scan)*93.);
-	ALBEDO=bg+teal*flicker*(emblem*.79+label+lit*marks)+rush*vec3(.063,.21,.23);
+	vec3 n = normalize(NORMAL);
+	vec3 sky = reflect(-VIEW, n);
+	float fresnel = 1. - clamp(dot(VIEW, n), .0, 1.);
+	vec2 p = shell.xy - spindle;
+	float rad = length(p);
+	float angle = atan(p.y, p.x);
+	float turn = angle * 6. + scan;
+	float lit = charge + .21 * rush;
+	vec3 cell = mix(vec3(.015,1.58,1.32), vec3(2.4,.74,.032), bank);
+	cell = mix(cell,vec3(2.1,.176,.045),max(damage,1.-smoothstep(.0,.21,charge)));
+	// Collet with five steel lugs turned around the actual spindle.
+	vec3 tint = mix(vec3(.002,.009,.031), vec3(.067,.119,.237), smoothstep(-.8,.89,p.y));
+	float teeth = band(rad,.329,.073) * smoothstep(.166,.421,cos(turn));
+	float white = band(rad,.183,.031) + step(rad,.048);
+	float panel = abs(p.x)*.866 + abs(p.y)*.5;
+	float hex = max(panel,abs(p.y));
+	float bezel = band(hex, .261, .036);
+	float edge = smoothstep(.688,.964,length(shell.xy));
+	float lamp = pow(1. - min(1.,rad), 3.);
+	tint += cell * (lamp * .594 + .19 * teeth + .78 * white) * (.33 + lit);
+	tint += bezel * mix(vec3(.066,.121,.149),vec3(.034,.734,.728), smoothstep(.0,.17,p.y));
+	tint += vec3(.88, 1., .86) * (white + band(rad,.411,.013)*.252) * (.68 + rush);
+	tint += vec3(.022,.064,.091) * band(rad,.575,.138) * (.63 + .37 * cos(angle*7.+scan));
+	tint *= 1. - .68 * edge;
+	// Reflections of the waterline, the bright sky and overhead gantries.
+	float wave = sky.y + sin(sky.x * 17.) * .017;
+	float track = smoothstep(.165, .188, abs(sky.x + sky.z * .38 - .392));
+	float light = smoothstep(.088, .132, wave) * (.14 + .86 * track);
+	vec3 glass = mix(vec3(.003,.012,.052), vec3(.171,.401,.79),light);
+	glass += vec3(.23,.41,.69) * band(wave,.094,.013) * track;
+	glass += vec3(.86,.95,1.) * smoothstep(.79,.849,sky.y) * track * .51;
+	float sunlit = dot(sky, normalize(sun));
+	glass += vec3(1.,.98,.91) * (smoothstep(.892,.99,sunlit)*.372 + smoothstep(.927,.955,sunlit));
+	vec2 top = p - vec2(-.231,.491) - .21 * (sun.xy - vec2(-.69,.75));
+	float spot = length(top * vec2(.913,1.157));
+	float gleam = 1. - smoothstep(.121,.15,spot);
+	gleam += (1. - smoothstep(.021,.039,length(top - vec2(.18,-.087))));
+	tint += vec3(.99,.97,.85) * gleam;
+	tint += vec3(.23,.43,.69) * smoothstep(.713,.757,p.y + .344*p.x);
+	float ceiling = band(p.y+.21*p.x,.61,.039) + band(p.y+.21*p.x,.54,.016);
+	glass = mix(glass, glass * .23 + vec3(.621,.883,.998)*ceiling,roof);
+	float detail = band(hex, .583, .062) * smoothstep(.171,.619,cos(turn+.913));
+	tint *= 1. - .43*detail;
+	vec3 reflection = glass * (.254 + .743*fresnel);
+	tint += reflection + band(fresnel,.639,.037)*vec3(.111,.164,.186);
+	tint += vec3(.68,.87,1.) * band(fresnel,.87,.047);
+	ALBEDO = tint + rush * cell * lamp * .4;
 }

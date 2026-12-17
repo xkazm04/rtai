@@ -80,10 +80,12 @@ func sync(sim: ExitChase04) -> void:
 			_begin = i + 1
 			continue
 		item.visible = d.kind != ExitFreight04.Kind.PARCEL or i >= sim.freight.next
-		if d.kind == ExitFreight04.Kind.TUG and item.visible:
-			_roll_in(sim, d, item)
-		if i == sim.knocked and item.visible:
+		if d.hit >= 0:
 			_crumple(item, d, sim)
+		elif d.kind == ExitFreight04.Kind.TUG:
+			var spot := d.spot(sim.s)
+			item.transform = _road.frame(spot.y, d.side, spot.x)
+			item.scale.x *= ExitHull04.TUG_SCALE
 		if d.kind == ExitFreight04.Kind.PARCEL:
 			var pad: MeshInstance3D = _landing[i]
 			pad.visible = item.visible and d.s - sim.s < 79.
@@ -126,16 +128,11 @@ func _rival(sim: ExitChase04, shell: MeshInstance3D, i: int) -> void:
 			hub.rotation.x = -fmod(s / (.626 if j < 2 else .461), TAU)
 			hub.set_instance_shader_parameter(&"hide", hide)
 	shell.transform = _road.frame(s, route, rival.lane(i))
-	var k: float = 1. - rival.roll[i] / 85.
-	var dir: float = rival.launch[i]
-	var yaw: float = -ExitRoad04.bend(s, route) * .18
-	yaw += dir * (k * TAU if rival.flipped[i] else -.862 * sin(TAU * k) * (1. - k))
-	shell.rotate_object_local(Vector3.UP, yaw)
-	if rival.roll[i] > 0 and not rival.flipped[i]:
-		shell.rotate_object_local(Vector3.BACK, -dir * .125 * sin(k * TAU))
-	elif rival.roll[i] > 0:
-		shell.position.y += sin(k * PI) * 2.814
-		shell.rotate_object_local(Vector3.BACK, -dir * k * TAU)
+	# Rotation about the mass centre keeps the car over its contact footprint.
+	shell.position += shell.basis.y * rival.pivot(i)
+	shell.rotate_object_local(Vector3.UP, rival.angle(i))
+	shell.rotate_object_local(Vector3.BACK, rival.bank(i))
+	shell.position -= shell.basis.y * .92
 	shell.scale *= .94
 
 
@@ -148,21 +145,17 @@ func _fall(part: MeshInstance3D, d: ExitFreight04.Drop, sim: ExitChase04) -> voi
 	part.transform = pose
 
 
-func _roll_in(sim: ExitChase04, d: ExitFreight04.Drop, part: MeshInstance3D) -> void:
-	var approach: float = clampf((d.s - sim.s) / 86., 0., 1.)
-	var offset: float = signf(d.x) * 2.12 * smoothstep(.22, .96, approach)
-	var z: float = d.s - 23. * approach
-	part.transform = _road.frame(z, d.side, d.x + offset)
-	part.rotate_object_local(Vector3.UP, .086 * signf(d.x) * sin(approach * PI))
-
-
 func _crumple(item: MeshInstance3D, d: ExitFreight04.Drop, sim: ExitChase04) -> void:
+	var age: float = (sim.tick - d.hit) / 22.
+	if age >= 1.:
+		item.visible = false
+		return
 	if d.kind == ExitFreight04.Kind.TUG and item.mesh == _tug:
 		item.mesh = _scrap
-	var age: float = 1. - sim.impact / 34.
-	var kick: float = 1. - pow(1. - age, 3.)
-	var dir: float = sim.knock_side
-	item.transform = _road.frame(d.s + kick * 4.06, d.side, d.x + dir * kick * 5.2)
-	item.position.y += sin(age * PI) * 1.32
-	item.rotate_object_local(Vector3.UP, dir * age * 1.41)
-	item.rotate_object_local(Vector3.BACK, -dir * age * 1.862)
+	var kick: float = 1. - pow(1. - age, 2.)
+	var x: float = clampf(d.from.x + d.kick * kick * 5.2, -6.21, 6.21)
+	item.transform = _road.frame(d.from.y + kick * 9.46, d.side, x)
+	item.position.y += sin(age * PI) * 1.67 + .79 * kick
+	item.rotate_object_local(Vector3.UP, d.kick * age * 1.41)
+	item.rotate_object_local(Vector3.BACK, -d.kick * age * 2.7)
+	item.scale *= maxf(.01, 1. - smoothstep(.08, .96, age))

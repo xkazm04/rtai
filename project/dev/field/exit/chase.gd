@@ -49,8 +49,6 @@ var landing: int = 0
 var jumps: int = 0
 var dodged: int = 0
 var boosts: int = 0
-var knocked: int = -1
-var knock_side: float = 0.
 var scuffs: int = 0
 var smashed: int = 0
 var style: int = 0
@@ -70,21 +68,28 @@ func advance(command: Vector3, horn: bool = false) -> StringName:
 	dash = maxi(0, dash - 1)
 	bend = ExitRoad04.bend(s, route)
 	skim = maxi(0, skim - 1)
+	rivals.pack.begin(self)
 	_drive(command)
-	contacts.rails(self)
 	var previous: float = s
 	s += speed * DT * maxf(.942, cos(grip.slip))
 	_divide(previous)
+	contacts.rails(self)
 	rivals.step(self)
 	truck = maxf(rivals.pink, rivals.cyan)
 	crowd.step(self, horn)
-	contacts.check(self)
-	_ballistic()
 	if s >= ExitRoad04.FINISH:
 		return &"win" if collected >= PACKETS or truck - s <= TAIL else &"loss"
 	if tick >= TIME or (truck - s > LOST and collected < PACKETS):
 		return &"loss"
 	return &""
+
+
+## Collect pickups after every driver moved. Resolve a jump or landing before
+## the final body projection, so the recorded positions match the visible rig.
+func track_contacts() -> void:
+	contacts.check(self)
+	_ballistic()
+	contacts.rails(self)
 
 
 func pilot() -> Vector3:
@@ -125,12 +130,10 @@ func _divide(previous: float) -> void:
 	if previous < ExitRoad04.FORK and s >= ExitRoad04.FORK:
 		route = 1 if x >= 0. else -1
 		bridge = &"sidings" if route == 1 else &"overpass"
-		x = clampf(x * 2. - route * ExitRoad04.EDGE, -4.5, 4.5)
+		x = x * 2. - route * ExitRoad04.EDGE
 	if previous < ExitRoad04.JOIN and s >= ExitRoad04.JOIN:
 		x = x * .5 + route * ExitRoad04.EDGE * .5
 		route = 0
-		# The full-width deck has a narrower usable shoulder than the final split metre.
-		contacts.rails(self)
 
 
 func boost(length_ticks: int) -> void:

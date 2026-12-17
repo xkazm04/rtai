@@ -38,7 +38,7 @@ export function valid(log) {
 
 export function cleanCapture(mode, id) {
   const clean = ['clean-review', 'clean-film', 'clean-4k'].includes(mode);
-  if (clean && !['01', '04', '10'].includes(id)) throw Error('No HUD-free camera for ' + id);
+  if (clean && !['01', '02', '04', '06', '10'].includes(id)) throw Error('No HUD-free camera for ' + id);
   return clean;
 }
 

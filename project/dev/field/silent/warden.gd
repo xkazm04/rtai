@@ -12,6 +12,9 @@ var stride: float = 0.
 var certainty: float = 0.
 var sees: bool = false
 var scrapped: bool = false
+var armour: int = 2
+var struck: int = -1
+var force := Vector2.ZERO
 var pace: float = 0.
 var tracing: bool = false
 var angle: float = 0.
@@ -30,7 +33,7 @@ func _init(points: PackedVector2Array, rank: int) -> void:
 	at = points[0]
 	bearing = at.direction_to(points[1]).angle()
 	angle = bearing
-	_speed = 1.526 + .097 * rank
+	_speed = 1.976 + .123 * rank
 	@warning_ignore("return_value_discarded")
 	_walk.append(points[1])
 
@@ -49,10 +52,10 @@ func listen(roof: SilentDeck06, p: Vector2, priority: bool = false) -> bool:
 	return true
 
 
-func advance(roof: SilentDeck06, runner: Vector2, shield: bool) -> void:
+func advance(roof: SilentDeck06, runner: Vector2, shield: bool, patrol: bool = true) -> void:
 	if scrapped:
 		return
-	sees = _visible(roof, runner, shield)
+	sees = visible_from(roof, runner, shield)
 	var range_to: float = at.distance_to(runner)
 	_learn(range_to)
 	if sees and certainty >= .172:
@@ -66,14 +69,19 @@ func advance(roof: SilentDeck06, runner: Vector2, shield: bool) -> void:
 		tracing = false
 		if not _walk.is_empty():
 			_walk = roof.path(at, _walk[-1])
-	_drive(roof)
+	if patrol and not (sees and mode == Mode.TRACK and range_to < 3.17):
+		_drive(roof)
+	else:
+		pace = 0.
+		if sees and mode == Mode.TRACK:
+			bearing = rotate_toward(bearing, at.direction_to(runner).angle(), .065)
 
 
 func length_now(quiet: bool) -> float:
 	return 4.25 if quiet else REACH
 
 
-func _visible(roof: SilentDeck06, runner: Vector2, shield: bool) -> bool:
+func visible_from(roof: SilentDeck06, runner: Vector2, shield: bool = false) -> bool:
 	var delta: Vector2 = runner - at
 	var d2: float = delta.length_squared()
 	var reach: float = length_now(shield)
@@ -105,9 +113,9 @@ func _drive(roof: SilentDeck06) -> void:
 		bearing = rotate_toward(bearing, angle, .081 if mode != Mode.ROUND else .057)
 		var rate: float = _speed
 		if mode == Mode.TRACK:
-			rate = 2.74
+			rate = 3.47
 		elif mode != Mode.ROUND:
-			rate = 2.148
+			rate = 2.83
 		var forward: float = smoothstep(.05, .81, cos(angle - bearing))
 		var next: Vector2 = at.move_toward(_walk[0], rate * forward / 60.)
 		var moved: float = at.distance_to(next)
@@ -138,3 +146,24 @@ func _rethink(roof: SilentDeck06) -> void:
 		_base = bearing
 		_search = 145 if mode == Mode.TRACK else 102
 		mode = Mode.LOOK
+
+
+func projection() -> SilentWarden06:
+	var lens := SilentWarden06.new(_course, 0)
+	lens.at = at
+	lens.angle = angle
+	lens.bearing = bearing
+	lens.mode = mode
+	lens.certainty = certainty
+	lens.sees = sees
+	lens.scrapped = scrapped
+	lens.armour = armour
+	lens.tracing = tracing
+	lens._speed = _speed
+	lens._post = _post
+	lens._lost = _lost
+	lens._search = _search
+	lens._base = _base
+	lens._diverted = _diverted
+	lens._walk = _walk.duplicate()
+	return lens

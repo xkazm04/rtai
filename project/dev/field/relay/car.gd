@@ -109,6 +109,7 @@ func _sorter(s: float) -> void:
 		box(p + Vector3.UP * .011 + Vector3.LEFT * .109 * s, Vector3(.033, .15, .82), MINT)
 		box(p + Vector3.UP * .086 + Vector3.FORWARD * 1.1, Vector3(.163, .441, .79), SHELL)
 		hex_head(p + Vector3.BACK * 1.74 + Vector3.LEFT * .10 * s, .065, AXLE)
+		_locker(p)
 
 
 func _gate() -> void:
@@ -121,6 +122,7 @@ func _gate() -> void:
 		box(arm + Vector3.DOWN * 1.82, Vector3(.83, .63, .94), SLATE, .061)
 		box(arm + Vector3.DOWN * 1.89, Vector3(.67, .58, .76), YELLOW, .17)
 		hex_head(arm + Vector3.BACK * .72, .194, FACE)
+		_clamp(arm, s)
 		box(
 			p + Vector3.RIGHT * s * 2.9 + Vector3.UP * .84,
 			Vector3(.41, 2., .38),
@@ -136,3 +138,51 @@ func _gate() -> void:
 		for s: float in [-1., 1.]:
 			var arrow := Vector3(x, .13 * s, .991)
 			box(p + arrow, Vector3(.13, .42, .09), MINT, .02, Basis(Vector3.BACK, s * .77))
+
+
+## The mail chute always faces inward from the port rail.
+func _locker(p: Vector3) -> void:
+	var hatch := p + Vector3(.082, .086, -1.1)
+	for i: int in 5:
+		var vent := hatch + Vector3(.004, .098, .197 - i * .094)
+		panel(vent, Vector3.FORWARD * .053, Vector3.UP * .091, SLATE)
+	box(hatch + Vector3(.006, -.078, .04), Vector3(.017, .118, .472), RUBBER, .004)
+	box(hatch + Vector3(.018, -.049, .04), Vector3(.027, .043, .423), ALLOY, .004)
+	var stripe := p + Vector3(.091, .304, -.913)
+	for i: int in 4:
+		panel(stripe + Vector3.BACK * i * .193, Vector3.FORWARD * .098, Vector3(0, .162, .09), NAVY)
+	box(p + Vector3(.138, .095, 0), Vector3(.023, .037, .946), ALLOY, .008)
+	for sign_x: float in [-1., 1.]:
+		var edge := p + Vector3(.135, .011, .429 * sign_x)
+		box(edge, Vector3(.033, .186, .061), CHROME, .011)
+		box(p + Vector3(.087, .156, 1.15 + .28 * sign_x), Vector3(.034, .256, .058), RUBBER, .009)
+	box(p + Vector3(.091, .094, 1.15), Vector3(.074, .05, .599), ORANGE, .017)
+
+
+func _clamp(p: Vector3, side: float) -> void:
+	# Two actuator pistons and a replaceable rubber shoe.
+	var sole := p + Vector3(0, -1.82, .474)
+	box(sole, Vector3(.706, .476, .08), RUBBER, .037)
+	box(sole + Vector3.BACK * .041, Vector3(.623, .376, .076), CHROME, .033)
+	box(sole + Vector3.BACK * .086, Vector3(.539, .261, .046), SLATE, .014)
+	for i: int in 3:
+		var face := sole + Vector3(.165 - i * .165, .012, .112)
+		panel(face, Vector3.RIGHT * .088, Vector3(.078, .209, 0), YELLOW)
+	for k: float in [-1., 1.]:
+		var piston := p + Vector3(k * .136, -.944, .409)
+		drum(piston, .056, 1.19, RUBBER)
+		drum(piston, .058, .673, CHROME)
+		drum(piston + Vector3.DOWN * .341, .069, .154, ORANGE)
+	box(sole + Vector3.UP * .302, Vector3(.752, .077, .19), YELLOW, .023)
+	var plate := p + Vector3(-.824 * side, .019, .704)
+	box(plate, Vector3(.709, .369, .052), ORANGE, .016)
+	for i: int in 3:
+		panel(
+			plate + Vector3(.209 - i * .209, 0, .029),
+			Vector3.RIGHT * .102,
+			Vector3(side * .1, .316, 0),
+			NAVY
+		)
+	var cap := p + Vector3(.461 * side, .34, .482)
+	box(cap, Vector3(.484, .153, .351), CHROME, .044)
+	box(cap + Vector3.UP * .102, Vector3(.349, .106, .223), LAMP, .039)

@@ -9,6 +9,9 @@ var _previous: int = -1
 var _motion: bool
 var _ram_yaw: float = INF
 var _keep_player: bool = false
+var _face: float = .0
+var _follow: int = -1
+var _shift: float = .0
 
 
 func setup(motion: bool) -> void:
@@ -34,7 +37,7 @@ func setup(motion: bool) -> void:
 	env.ssao_radius = .52
 	env.ssao_intensity = 2.79
 	env.ssao_light_affect = .83
-	env.glow_enabled = true
+	env.glow_enabled = false
 	env.glow_bloom = .008
 	env.glow_intensity = .486
 	env.fog_enabled = true
@@ -70,17 +73,44 @@ func sync(s: SilentRun06) -> void:
 	if not _motion:
 		walk = 1.
 	walk = maxf(walk, _survey)
-	var lateral: float = clampf(p.x - 1.28, -7.54, 8.678)
-	var depth: float = clampf(p.y - 3.51, -11.02, 4.118)
-	var target := Vector3(lateral, 0., depth) * walk
-	target = target.lerp(Vector3(1.48, .0, -1.237), _survey)
+	var lateral: float = clampf(p.x - 1.24, -7.54, 8.678)
+	var depth: float = clampf(p.y - 2.45, -11.02, 4.118)
+	var target := Vector3(1.64, .02, 2.67).lerp(Vector3(lateral, 0., depth), walk)
+	target = _pan(s, target).lerp(Vector3(1.48, .0, -.518), _survey)
 	if _previous != s.sector:
 		_focus = target
 		_previous = s.sector
 	_focus = _focus.lerp(target, .106 if _motion else 1.)
-	var pitch: float = lerpf(.437, .543, walk) + .541 * _survey
-	var distance: float = lerpf(23.563, 24.34, walk) + 17.423 * _survey
-	var yaw: float = AZIMUTH - .066 * walk - .291 * _survey
+	_setup(s, walk)
+
+
+func _pan(s: SilentRun06, target: Vector3) -> Vector3:
+	var t: int = s.orders.patrol
+	_shift = 0.
+	if t < 1 or not _motion:
+		_follow = -1
+		return target
+	if _follow < 0:
+		var low: float = INF
+		for i: int in s.watch.guards.size():
+			var g: SilentWarden06 = s.watch.guards[i]
+			var score: float = g.at.distance_to(s.runner.at) - 7. * g.certainty
+			if not g.scrapped and score < low:
+				low = score
+				_follow = i
+	if _follow < 0:
+		return target
+	var unit: SilentWarden06 = s.watch.guards[_follow]
+	var drift: Vector3 = (SilentArt06.world(unit.at) - target).limit_length(11.)
+	_shift = smoothstep(0., 26., t) * (1. - smoothstep(72., 98., t)) * (1. - _survey)
+	return target + drift * .217 * _shift
+
+
+func _setup(s: SilentRun06, walk: float) -> void:
+	var m: SilentMotion06 = s.runner
+	var pitch: float = lerpf(.578, .811, walk) + .354 * _survey + .077 * _shift
+	var distance: float = lerpf(22.8, 24.2, walk) + 21.3 * _survey + 3.08 * _shift
+	var yaw: float = AZIMUTH + .112 * walk - .437 * _survey
 	if s.recall.age >= 0 and (m.speed > .1 or s.survey):
 		_keep_player = true
 	var cut: float = s.recall.focus() if _motion and not _keep_player else 0.
@@ -89,12 +119,40 @@ func sync(s: SilentRun06) -> void:
 		focus = focus.lerp(SilentArt06.world(s.recall.point, 1.37), cut)
 		if not is_finite(_ram_yaw):
 			_ram_yaw = _choose(s, yaw)
-		distance = lerpf(distance, 8.67, cut)
+		distance = lerpf(distance, 9.83, cut)
 		pitch = lerpf(pitch, .51, cut)
 		yaw = lerp_angle(yaw, _ram_yaw, cut)
+	if _motion and s.orders.shot.active():
+		var shot: SilentShot06 = s.orders.shot
+		var vol: float = smoothstep(0., 17., shot.age) * (1. - smoothstep(37., 55., shot.age))
+		var dir: Vector2 = shot.origin.direction_to(shot.dest)
+		var d: float = shot.origin.distance_to(shot.dest)
+		var centre := SilentArt06.world(shot.origin.lerp(shot.dest, .536), 1.323)
+		if shot.age == 0:
+			_face = _bearing(dir, yaw)
+			if shot.finisher:
+				_face += .433
+		distance = lerpf(distance, maxf(6.11, 5.84 + d * .744), vol)
+		pitch = lerpf(pitch, .387 if d < 3. else .517, vol)
+		if shot.finisher:
+			pitch -= .091 * vol
+			distance -= .471 * vol
+		yaw = lerp_angle(yaw, _face, vol)
+		focus = focus.lerp(centre, vol)
+	_place(focus, distance, pitch, yaw)
+
+
+func _place(focus: Vector3, distance: float, pitch: float, yaw: float) -> void:
 	var offset := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	position = focus + offset * distance
 	look_at(focus)
+
+
+func _bearing(axis: Vector2, yaw: float) -> float:
+	var a: float = atan2(axis.y, -axis.x)
+	if cos(yaw - a) < 0.:
+		a += PI
+	return lerp_angle(a, yaw, .32)
 
 
 func _choose(s: SilentRun06, bearing: float) -> float:

@@ -76,7 +76,9 @@ func _reel(d: RelayRun02, calm: bool) -> void:
 	if d.vent > 0:
 		winding = 1. - d.vent / float(RelayRun02.VENT)
 	elif winding > .0:
-		winding = minf(1., winding + .115)
+		# The feed motor has finished. The hand still needs to catch the
+		# loose reel. Leave roughly twelve frames for that motion.
+		winding = minf(1., winding + .048)
 		if winding >= 1.:
 			winding = 0.
 	var t := winding
@@ -86,8 +88,7 @@ func _reel(d: RelayRun02, calm: bool) -> void:
 	pull = smoothstep(.037, .239, t) * (1. - smoothstep(.733, .924, t))
 	seat = sin(PI * clampf((t - .744) / .23, .0, 1.))
 	var spread := smoothstep(.186, .317, t) * (1. - smoothstep(.599, .731, t))
-	var prime := .56 * (1. - smoothstep(3., 16., d.tick))
-	open = spread if t > 0. else maxf(prime, stagger * .447)
+	open = spread if t > 0. else stagger * .447
 	if calm:
 		pull *= .56
 		arc *= .37
@@ -150,8 +151,8 @@ func _impulse(d: RelayRun02) -> void:
 	var gain := 1.34 if d.rewind.amplified or d.moved else 1.
 	gain *= 1. + .17 * burst
 	var side := 1. if d.pulses % 2 else -.86
-	_tray.rate += Vector3(.008 * side, .013, .033) * gain
-	_tilt.rate += Vector3(.038, -.023, .056 * side) * gain
+	_tray.rate += Vector3(.006 * side, .018, .054) * gain
+	_tilt.rate += Vector3(.064, -.021, .067 * side) * gain
 	_port.rate.y -= .066 * gain
 	feedback = 1.68 * gain
 
@@ -163,10 +164,10 @@ func _pose(d: RelayRun02, cycle: float, gate: float, calm: bool) -> void:
 	var tension := d.link.progress / float(RelayRetrieval02.TICKS)
 	var goal := Vector3(sway, lift - gate * .031, .016 * tension + lead)
 	goal += Vector3(-.016, .009, -.019) * sight
-	goal += Vector3(.036, -.018, .031) * gate
+	goal += Vector3(-.018, -.028, .004) * gate
 	if d.link.drawing:
 		goal += Vector3(.006 * sin(d.tick * 1.41), .004 * cos(d.tick * .84), -.014)
-	var tilt := Vector3(-lift * .82, -sway * 1.36, gate * .446 + cycle * .024 - d.slide * .0057)
+	var tilt := Vector3(-lift * .82, -sway * 1.36, gate * .371 + cycle * .024 - d.slide * .0057)
 	var pos := _tray.step(goal, .132, .634)
 	var angles := _tilt.step(tilt, .112, .591)
 	if calm:

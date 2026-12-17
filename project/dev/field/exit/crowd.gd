@@ -2,7 +2,6 @@ extends RefCounted
 ## Groups of adult performers at parade crossings. Read the player's approach
 ## once on alarm. A committed escape can put a runner into an oncoming lane.
 const LOOK := 76.
-const HIT := 1.65
 const ACTIVE := 36
 const RELOAD := 119
 var horn: int = 0
@@ -26,6 +25,7 @@ var flee := PackedFloat32Array()
 var impact := PackedInt32Array()
 var launch := PackedFloat32Array()
 var height := PackedFloat32Array()
+var _tumble := preload("res://dev/field/exit/tumble.gd").new(ACTIVE)
 var _next: int = 0
 var _index: int = 0
 
@@ -52,7 +52,24 @@ func _init() -> void:
 	s.fill(-99.)
 
 
+## A runner in the predicted lane, with time left to clear the wheel path.
+## The instrument warns earlier than the pilot acts, to allow a human input.
+func horn_window(car: ExitChase04, reach: float) -> bool:
+	if horn > 0:
+		return false
+	var lane: float = car.x + .21 * car.slide
+	for i: int in count:
+		var ahead: float = s[i] - car.s
+		if route[i] != car.route or impact[i] > 0:
+			continue
+		if ahead > 10. and ahead < reach and absf(x[i] - lane) < 3.2:
+			return true
+	return false
+
+
 func step(car: ExitChase04, sound: bool = false) -> void:
+	if car.tick == 0 or not car.rivals.pack.bodies[0].ready:
+		car.rivals.pack.begin(car)
 	horn = maxi(0, horn - 1)
 	if sound and not horn:
 		horn = RELOAD
@@ -66,9 +83,14 @@ func step(car: ExitChase04, sound: bool = false) -> void:
 		_next += 1
 	for i: int in count:
 		if impact[i] > 0:
-			_scatter(i)
-		elif s[i] - car.s >= -2.:
-			_run(i, car)
+			_tumble.scatter(i, car)
+		elif s[i] > -90.:
+			if s[i] < car.s - 7.:
+				if car.route == route[i]:
+					dodges += 1
+				s[i] = -99.
+			else:
+				_run(i, car)
 
 
 func _crossing() -> float:
@@ -93,6 +115,7 @@ func _spawn(at: float, group: int) -> void:
 		flee[i] = .0
 		impact[i] = 0
 		height[i] = .0
+		_tumble.reset_slot(i)
 		runs[i] = 0
 		kind[i] = (group + j) % 3
 
@@ -113,23 +136,45 @@ func _run(i: int, car: ExitChase04) -> void:
 			flee[i] = dir * (3.2 + sin(i * 1.44) * 1.55)
 		if alarm == 0:
 			alarm = 52
-	x[i] = clampf(x[i] + flee[i] * car.DT, -7.43, 7.43)
-	if _rival_contact(car, i):
+	var width: float = ExitHull04.lane_scale(s[i], route[i])
+	var old: float = x[i]
+	x[i] = clampf(old + flee[i] * car.DT / width, -7.43, 7.43)
+	_check(car, i, old)
+
+
+func _check(car: ExitChase04, i: int, old: float) -> void:
+	var pack := car.rivals.pack
+	var first := Vector2(ExitHull04.NO_CONTACT, 0.)
+	var owner: int = -1
+	var before := Vector2.ZERO
+	var after := Vector2.ZERO
+	for id: int in 3:
+		var at: float = car.s if id == 0 else car.rivals.dist(id - 1)
+		var deck: int = car.route if id == 0 else car.rivals.route(id - 1)
+		if absf(s[i] - at) > 5.6 or deck != route[i]:
+			continue
+		if before == Vector2.ZERO:
+			before = ExitHull04.plan(pack.road.point(s[i], deck, old))
+			after = ExitHull04.plan(pack.road.point(s[i], deck, x[i]))
+		var hit: Vector2 = pack.bodies[id].person(before, after)
+		if hit.x <= 1. and hit.x < first.x:
+			first = hit
+			owner = id
+	if owner == -1:
 		return
-	if delta_s > 1.92 or car.route != route[i]:
-		return
-	var dx: float = x[i] - car.x
-	if car.lift > 1.52 or absf(dx) > HIT:
-		if delta_s <= -1.3:
-			dodges += 1
-			s[i] = -99.
-		return
-	_hit(car, i, dx)
+	x[i] = lerpf(old, x[i], first.x)
+	if owner == 0:
+		_hit(car, i, first.y)
+	else:
+		impact[i] = 1
+		rival_hits += 1
+		launch[i] = 36.2
+		flee[i] = 6.1 if first.y >= 0. else -6.1
 
 
 func _hit(car: ExitChase04, i: int, dx: float) -> void:
 	impact[i] = 1
-	if absf(dx) > 1.21:
+	if absf(dx) > 1.21 and absf(dx) < 1.77:
 		runs[i] = 1
 		crushed += 1
 		if crushed == 1:
@@ -142,33 +187,3 @@ func _hit(car: ExitChase04, i: int, dx: float) -> void:
 	car.grip.speed = maxf(ExitGrip04.MIN_SPEED, car.speed - 1.97)
 	car.dash = 0
 	car.charge = 0.
-
-
-func _rival_contact(car: ExitChase04, i: int) -> bool:
-	for j: int in 2:
-		var gap: float = s[i] - car.rivals.dist(j)
-		if gap > 1.93 or gap < -1.93 or car.rivals.route(j) != route[i] or car.rivals.roll[j] > 0:
-			continue
-		var dx: float = x[i] - car.rivals.lane(j)
-		if absf(dx) > 1.5:
-			continue
-		impact[i] = 1
-		rival_hits += 1
-		launch[i] = 36.2
-		flee[i] = 6.1 if dx >= 0. else -6.1
-		return true
-	return false
-
-
-func _scatter(i: int) -> void:
-	impact[i] += 1
-	var t: float = impact[i] * SimClock.TICK_DT
-	x[i] = clampf(x[i] + flee[i] * SimClock.TICK_DT, -7.6, 7.6)
-	s[i] += (launch[i] - 6. * t) * SimClock.TICK_DT
-	height[i] = maxf(-.65, (11.4 - 15.7 * t) * t)
-	if runs[i]:
-		height[i] = maxf(-.66, -8.7 * t)
-		s[i] -= launch[i] * .47 * SimClock.TICK_DT
-	if impact[i] >= 68:
-		s[i] = -99.
-		impact[i] = 0

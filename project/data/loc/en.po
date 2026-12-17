@@ -1888,6 +1888,36 @@ msgstr "Len died on shift. His family gets the payout."
 msgid "MINS__NAMED@joke"
 msgstr "Len died on shift. Payroll can shove that claim ticket up its arse."
 
+msgid "EXIT04__METRES"
+msgstr "{n} m"
+
+msgid "EXIT04__KMH"
+msgstr "KM/H"
+
+msgid "EXIT04__DOOR"
+msgstr "That door was brand new."
+
+msgid "EXIT04__DOOR@joke"
+msgstr "You owe me a fucking door."
+
+msgid "EXIT04__RESALE"
+msgstr "For sale. One previous owner."
+
+msgid "EXIT04__RESALE@joke"
+msgstr "For sale. One dead owner. Slight dent."
+
+msgid "EXIT04__CLOCK"
+msgstr "That's one way to clock out."
+
+msgid "EXIT04__CLOCK@joke"
+msgstr "Clocked him the fuck out."
+
+msgid "EXIT04__WAIVER"
+msgstr "Hope they signed the waiver."
+
+msgid "EXIT04__WAIVER@joke"
+msgstr "Did nobody read the damn waiver?"
+
 msgid "EXIT04__KEYS"
 msgstr "[move_up] Gas   [move_down] Brake   [move_left][move_right] Steer   [handbrake] Drift • release to boost"
 
@@ -3127,6 +3157,192 @@ msgstr "Dealer wins. Rivet goes to parts."
 msgid "REWIRE__HUMAN@joke"
 msgstr "The house takes the rest of the hand."
 
+msgid "SILENT__RIVET"
+msgstr "Rivet"
+
+msgid "SILENT__TURN"
+msgstr "Turn {n}"
+
+msgid "SILENT__ENEMY"
+msgstr "Porters"
+
+msgid "SILENT__YOUR_MOVE"
+msgstr "Your move"
+
+msgid "SILENT__AP"
+msgstr "{n} m"
+
+msgid "SILENT__SHOOT"
+msgstr "Fire"
+
+msgid "SILENT__CUT"
+msgstr "Claw"
+
+msgid "SILENT__AMBUSH"
+msgstr "Overwatch"
+
+msgid "SILENT__PLAY"
+msgstr "Chime"
+
+msgid "SILENT__WORK"
+msgstr "Operate"
+
+msgid "SILENT__PASS"
+msgstr "End turn"
+
+msgid "SILENT__ONE_ACTION"
+msgstr "1 AP"
+
+msgid "SILENT__AMMO"
+msgstr "1 AP    {n} / 2"
+
+msgid "SILENT__BLOCKED"
+msgstr "Find a clear shot within 8.6 m"
+
+msgid "SILENT__DRY"
+msgstr "Empty. Close to 1.8 m to cut"
+
+msgid "SILENT__LOW"
+msgstr "Reserve one point to act"
+
+msgid "SILENT__RUSH"
+msgstr "Loud"
+
+msgid "SILENT__OPEN"
+msgstr "Exposed"
+
+msgid "SILENT__COVER"
+msgstr "Cover"
+
+msgid "SILENT__IN_VIEW"
+msgstr "In sight"
+
+msgid "SILENT__SMART"
+msgstr "Flank"
+
+msgid "SILENT__FRONT"
+msgstr "Armour"
+
+msgid "SILENT__FALL"
+msgstr "Down"
+
+msgid "SILENT__CRACK"
+msgstr "CRACK!"
+
+msgid "SILENT__CLANK"
+msgstr "CLANK!"
+
+msgid "SILENT__SLASH"
+msgstr "SNIP!"
+
+msgid "SILENT__CRASH"
+msgstr "CRASH!"
+
+msgid "SILENT__RETALIATE"
+msgstr "Return fire"
+
+msgid "SILENT__PRECISION"
+msgstr "Flank shot"
+
+msgid "SILENT__BRACE"
+msgstr "Blocked one hit"
+
+msgid "SILENT__HARM"
+msgstr "{n} damage"
+
+msgid "SILENT__RECALL"
+msgstr "Recall"
+
+msgid "SILENT__ALARM"
+msgstr "Reports {n}/3"
+
+msgid "SILENT__SILENT"
+msgstr "Undetected"
+
+msgid "SILENT__TARGET"
+msgstr "{n} DMG    /    1 AP"
+
+msgid "SILENT__RELOAD"
+msgstr "Next deck"
+
+msgid "SILENT__END_ORDER"
+msgstr "Ends turn"
+
+msgid "SILENT__AP_AVAILABLE"
+msgstr "Refill {n} AP"
+
+msgid "SILENT__COLD"
+msgstr "{n}% charged"
+
+msgid "SILENT__GUIDE"
+msgstr "[fire] Move, target or operate    [guard] Aim chime    [handbrake] Dash    [weapon_next] Survey"
+
+msgid "SILENT__PAD_GUIDE"
+msgstr "[move] Move    [handbrake] Dash    [menu_tab_next] Survey"
+
+msgid "SILENT__OVER_CAPTION"
+msgstr "Shoot the first clear target in the patrol phase"
+
+msgid "SILENT__WARN_CONTACT"
+msgstr "1 AP to shoot. Rear hits bypass armour"
+
+msgid "SILENT__WARN_CHIME"
+msgstr "Distract a patrol. [guard] Aim the chime"
+
+msgid "SILENT__WARN_TURN"
+msgstr "Let the patrol move, then recover both points"
+
+msgid "SILENT__RESERVE"
+msgstr "1 AP left"
+
+msgid "SILENT__SPENT"
+msgstr "Move only"
+
+msgid "SILENT__LONG"
+msgstr "Turn {n}"
+
+msgid "SILENT__FLANKED"
+msgstr "Flanked"
+
+msgid "SILENT__WARN_CUT"
+msgstr "Close cuts cost 1 AP and no ammunition"
+
+msgid "SILENT__FINISH"
+msgstr "Finish"
+
+msgid "SILENT__CANCEL"
+msgstr "Cancel"
+
+msgid "SILENT__ROUTE"
+msgstr "Stop route"
+
+msgid "SILENT__END_SAFE"
+msgstr "If you wait   /   No contact"
+
+msgid "SILENT__END_LOSS"
+msgstr "If you wait   /   Mission lost"
+
+msgid "SILENT__END_ALARM"
+msgstr "If you wait   /   Alarm raised"
+
+msgid "SILENT__END_DAMAGE"
+msgstr "If you wait   /   −{n} HP"
+
+msgid "SILENT__END_ESCAPE"
+msgstr "If you wait   /   Alert cleared"
+
+msgid "SILENT__END_EYE"
+msgstr "If you wait   /   Seen by patrol"
+
+msgid "SILENT__DECOY"
+msgstr "Known lure   /   1 porter"
+
+msgid "SILENT__BAIT"
+msgstr "In earshot   /   {n}"
+
+msgid "SILENT__AIM"
+msgstr "Release to throw the chime. [fire] cancels."
+
 msgid "SILENT__APRON"
 msgstr "Take the lift or the service duct"
 
@@ -3203,7 +3419,7 @@ msgid "SILENT__RANGE"
 msgstr "Aim the chime closer to Rivet"
 
 msgid "SILENT__WAIT"
-msgstr "Stay hidden until the bar fills"
+msgstr "Hidden. Stay out of sight"
 
 msgid "SILENT__SAFE"
 msgstr "Patrol lost you. Route open"

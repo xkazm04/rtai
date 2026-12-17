@@ -7,9 +7,9 @@ const LIME := Color("bdfd35")
 const RED := Color("ff360a")
 const WHITE := Color("fff5d5")
 const PINK := Color("ff2565")
-const DIAL := Vector2(1149, 735)
-const ZERO := PI * .997
-const SWEEP := PI * .785
+const FACE := preload("res://dev/field/exit/meter_face.gd")
+const DIAL := FACE.DIAL
+var _plate := FACE.new()
 var _pen: Control
 var _figures := preload("res://dev/field/exit/digits.gd").new()
 var _needle_layer: Control
@@ -72,7 +72,7 @@ func sync(race: ExitChase04) -> void:
 
 func _clock() -> void:
 	var value: String = "%d:%02d" % [floori(_seconds / 60.), _seconds % 60]
-	_stamp(value, Vector2(184, 52), 23., RED if _seconds < 10 else WHITE)
+	_stamp(value, Vector2(209, 58), 24., RED if _seconds < 10 else WHITE)
 
 
 func _draw() -> void:
@@ -80,53 +80,38 @@ func _draw() -> void:
 
 
 func _gauge() -> void:
-	var frame := PackedVector2Array()
-	for i: int in 47:
-		var ray := Vector2.from_angle(ZERO + SWEEP * i / 46.)
-		var arc := Vector2(ray.x * 132., ray.y * 109.)
-		@warning_ignore("return_value_discarded")
-		frame.append(DIAL + arc)
-	frame.append_array([DIAL + Vector2(106, -53), DIAL + Vector2(79, 14), DIAL + Vector2(-136, 14)])
-	_pen.draw_colored_polygon(frame, Color(.083, .012, .026, .87))
-	@warning_ignore("return_value_discarded")
-	frame.append(frame[0])
-	_pen.draw_polyline(frame, INK, 7., true)
-	_pen.draw_polyline(frame, GOLD, 2., true)
-	for i: int in 23:
-		var ray := Vector2.from_angle(ZERO + SWEEP * i / 23.)
-		var hue: Color = WHITE if i < 13 else (RED if i >= 18 else GOLD)
-		var arc := Vector2(ray.x * 123., ray.y * 99.)
-		var outer := DIAL + arc
-		var thick: float = 6. if i >= 18 else 3.
-		_pen.draw_line(outer, outer - ray * (21. if i % 2 == 0 else 10.), hue, thick, true)
+	_plate.draw(_pen)
 
 
 func _needle() -> void:
-	var needle := Vector2.from_angle(ZERO + SWEEP * _speed / 49.)
-	var tip := DIAL + needle * 97.
-	var side := needle.orthogonal() * 6.
-	_pen.draw_line(DIAL, tip, Color(1., .139, .004, .37), 12., true)
+	var unit := Vector2.from_angle(FACE.ZERO + FACE.SWEEP * _speed / 50.)
+	var tip := DIAL + unit * FACE.RADIUS * .89
+	var side := (tip - DIAL).normalized().orthogonal() * 5.4
+	_pen.draw_line(DIAL, tip, Color("ff4a083e"), 13., true)
 	_pen.draw_colored_polygon([DIAL - side, DIAL + side, tip], RED)
-	_pen.draw_line(DIAL, tip, GOLD, 2., true)
-	_pen.draw_circle(DIAL, 11., RED, true, -1., true)
-	_pen.draw_circle(DIAL, 8., INK, true, -1., true)
+	_pen.draw_line(DIAL, tip, GOLD, 2.3, true)
+	_pen.draw_circle(DIAL, 13., INK, true, -1., true)
+	_pen.draw_circle(DIAL, 10., Color("ff6632"), true, -1., true)
+	_pen.draw_circle(DIAL, 7.7, Color("582527"), true, -1., true)
+	_pen.draw_circle(DIAL + Vector2(0, -1), 5., INK, true, -1., true)
+	_pen.draw_arc(DIAL, 6., PI * 1.08, PI * 1.63, 10, WHITE, 1., true)
 
 
 func _speed_text() -> void:
-	_stamp(str(_kmh), DIAL + Vector2(-55, 4), 26., WHITE)
+	_stamp(str(_kmh), DIAL + Vector2(-72, 6), 26., WHITE)
 
 
 func _boost() -> void:
 	for i: int in 12:
-		var q := DIAL + Vector2(-132 + i * 17.77, 29)
-		var edge := Vector2(6, -14)
-		var w := Vector2(8, 0)
+		var q := DIAL + Vector2(-124 + i * 16.91, 29)
+		var edge := Vector2(5, -11)
+		var w := Vector2(7.43, 0)
 		var shape: PackedVector2Array = [q - w, q + w, q + w + edge, q - w + edge]
-		var color: Color = _accent if i < _lit else Color("481331")
+		var color: Color = _accent if i < _lit else Color("511d30")
 		_pen.draw_colored_polygon(shape, color)
-		@warning_ignore("return_value_discarded")
-		shape.append(shape[0])
-		_pen.draw_polyline(shape, INK, 2.1, true)
+		_pen.draw_line(q - w + edge, q + w + edge, color.lightened(.26), 1.2, true)
+	var marker := DIAL + Vector2(-74., 34)
+	_pen.draw_colored_polygon([marker, marker + Vector2(8, 0), marker + Vector2(4, -5)], LIME)
 
 
 func _stamp(value: String, p: Vector2, height: float, tint: Color) -> void:

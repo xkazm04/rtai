@@ -184,7 +184,10 @@ test('field: latest mapped inputs must match the whole run before replacing tips
 });
 
 test('field: restrict clean recordings to games with an explicit HUD hook', () => {
-  for (const id of ['01', '10', '04']) {
+  for (const id of ['01', '02', '04', '06', '10']) {
+    const [, folder] = jobs.find(job => job[0] === id);
+    const script = readFileSync(join(PROJECT, 'dev/field', folder, 'game.gd'), 'utf8');
+    assert.match(script, /^func hide_capture_hud\(\) -> void:/m);
     assert.ok(cleanCapture('clean-4k', id));
     assert.ok(cleanCapture('clean-film', id));
     assert.ok(cleanCapture('clean-review', id));

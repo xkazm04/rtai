@@ -90,7 +90,8 @@ func _hint() -> void:
 
 func _render_hint(copy: String, tone: Color) -> void:
 	if not copy.is_empty():
-		var p := Vector2(32., size.y - 162.)
+		var lift := (1. - smoothstep(1.33, 1.59, size.x / maxf(1., size.y))) * 97.
+		var p := Vector2(32., size.y - 162. - lift)
 		var w := bold.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 35.
 		_strip(p, w, 31., WASH)
 		_strip(p, 5., 31., tone)
@@ -122,9 +123,9 @@ func _approach() -> void:
 
 func _feedback() -> void:
 	if chain > 1 and state.chain_age > 48:
-		var end := Vector2(347., size.y - 76.)
 		var chain_text := Loc.t(&"RELAY__CHAIN", {"n": chain})
 		var w := bold.get_string_size(chain_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 24.
+		var end := Vector2(size.x * .5 - w * .5, 68.)
 		_strip(end, w, 28., WASH)
 		_strip(end + Vector2(-5.6, 28), w * (state.chain_age - 48) / 150., 3., CELL)
 		_label(chain_text, end + Vector2(w * .5, 19.), 15, CELL)
@@ -170,13 +171,13 @@ func _brackets() -> void:
 func _rewind() -> void:
 	var bank := state.rewind
 	if bank.armed or (bank.success_tick >= 0 and state.tick - bank.success_tick < 36):
-		var at := size - Vector2(125, 68)
+		var at := size - Vector2(96, 187)
 		_strip(at - Vector2(71, 18), 146, 26., WASH)
 		_label(tr(&"RELAY__POWER"), at, 15, GOLD)
 	if state.vent <= 0 or bank.locked:
 		return
 	var prompt := _tips[&"RELAY__NOW"] if bank.aligned(state.vent) else _tips[&"RELAY__SYNC"]
-	var mid := size * .5 + Vector2.DOWN * 159.
+	var mid := Vector2(size.x * .5, size.y * .5 - 125.)
 	var start := mid - Vector2(123, 0)
 	var unit := 246. / RelayRun02.VENT
 	var pad := int(bank.START - bank.END)

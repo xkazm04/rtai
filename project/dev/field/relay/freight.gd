@@ -22,10 +22,42 @@ func carton(accent: Color) -> ArrayMesh:
 	box(Vector3.ZERO, Vector3(.165, .739, .882), Color("dcac74"), .011)
 	box(Vector3(0, .366, 0), Vector3(.44, .008, .38), SHELL, .012)
 	label(Vector3(.274, .093, .438))
+	_stamp(accent)
 	for s: float in [-1., 1.]:
 		var tape := Vector3(-.25 + s * .13, -.227, .438)
 		panel(tape, Vector3.RIGHT * .11, Vector3(.223, .263, 0), ORANGE)
 	return finish()
+
+
+func _stamp(accent: Color) -> void:
+	var mark := Color("aa7258") if accent == SHELL else Color("693d3f")
+	# Sealing strips, a folded seam and two upward freight arrows.
+	for side: float in [-1., 1.]:
+		var x := side * .255
+		panel(Vector3(x, .362, -.131), Vector3.RIGHT * .298, Vector3.FORWARD * .012, mark)
+		panel(Vector3(x * .694, .363, .041), Vector3.RIGHT * .029, Vector3.FORWARD * .77, CHROME)
+		var front := Vector3(-.253 + side * .046, .159, .438)
+		for s: float in [-1., 1.]:
+			panel(
+				front + Vector3(.014 * s, .031, 0),
+				Vector3.RIGHT * .017,
+				Vector3(-.028 * s, .031, 0),
+				mark
+			)
+		panel(front, Vector3.RIGHT * .022, Vector3.UP * .107, mark)
+		var corner := Vector3(.483 * side, -.205, 0)
+		panel(corner, Vector3.FORWARD * .547 * side, Vector3.UP * .072, mark)
+		panel(corner + Vector3.UP * .039, Vector3.FORWARD * .548 * side, Vector3.UP * .018, CHROME)
+	panel(Vector3(-.253, .087, .438), Vector3.RIGHT * .159, Vector3.UP * .018, mark)
+	var tape := Vector3(0, .01, .443)
+	panel(tape, Vector3.RIGHT * .008, Vector3.UP * .64, mark)
+	for i: int in 6:
+		panel(
+			tape + Vector3(-.045, .24 - i * .107, .003),
+			Vector3.RIGHT * .023,
+			Vector3.UP * .041,
+			mark
+		)
 
 
 func label(p: Vector3) -> void:

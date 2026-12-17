@@ -23,10 +23,16 @@ void fragment() {
 	float q = noise(p+.18*n);
 	float l = noise(p*1.9+q*.5);
 	float wave = mix(q, l, .32);
-	float surf = smoothstep(.59,.87,n);
-	vec3 color = mix(vec3(.002,.09,.43), vec3(.012,.361,.97),n);
-	color += surf*vec3(.004,.344,.19)+.043*q;
-	float foam = smoothstep(.815,.86,wave+surf*.117) + (1.-smoothstep(.01,.033,abs(wave-.5)))*surf;
-	color += vec3(.584,.69,.79)*foam*(1.-smoothstep(68.,124.,length(VERTEX)));
+	float surf = smoothstep(.56,.84,n);
+	float wake = 1.-smoothstep(.5,8.,abs(world_pos.x-38.));
+	float shoal = smoothstep(48.,89.,world_pos.x+n*16.);
+	vec3 deep = mix(vec3(.002,.047,.248), vec3(.006,.373,.956), n);
+	vec3 color = deep + surf*vec3(.007,.242,.067) + .038*q;
+	color += vec3(.013,.146,.071)*(wake+shoal);
+	float crest = smoothstep(.773,.842,wave+surf*.151+wake*.229);
+	float lace = 1.-smoothstep(.01,.057,abs(wave-.5));
+	float foam = crest + lace*(surf + wake*.646 + shoal*.191);
+	float gleam = smoothstep(.814,.842,l+q*.079)*smoothstep(.43,.64,n);
+	color += vec3(.613,.779,.894)*(foam + gleam)*(1.-smoothstep(68.,124.,length(VERTEX)));
 	ALBEDO = mix(color, vec3(.35,.566,.92),smoothstep(26.,224.,length(VERTEX)));
 }

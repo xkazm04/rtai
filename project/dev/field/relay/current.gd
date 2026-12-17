@@ -5,7 +5,6 @@ extends MeshInstance3D
 
 const CONTACT := 2
 const LIFT := Color(.15, 1., .303)
-const RUPTURE := Color(1., .148, .006)
 const TETHER := Color(.073, 1., .642)
 
 var _brush := RelayWake02.new()
@@ -48,7 +47,8 @@ func _cast(d: RelayRun02, start: Vector3, age: int) -> void:
 		_tone = TETHER
 	var goal := d.beam_end
 	if d.struck:
-		goal += d.struck.impact.relative
+		# Keep the hit offset, but carry it along with the moving parcel.
+		goal = d.struck.position + d.struck.impact.relative
 		goal += goal.direction_to(d.eye) * .649
 	if _brush.depth(goal) < .117:
 		return
@@ -56,7 +56,7 @@ func _cast(d: RelayRun02, start: Vector3, age: int) -> void:
 	var end := _brush.path(start, goal, transit(age))
 	_trail(start, end, age, tagged)
 	if age < CONTACT:
-		_bolt(end, .047, age)
+		_bolt(end, .026, age)
 	if age < 7:
 		_release(start, age / 7., powered)
 	if tagged and age >= CONTACT:
@@ -72,35 +72,31 @@ static func transit(age: int) -> float:
 
 
 func _trail(a: Vector3, b: Vector3, age: int, tagged: bool) -> void:
-	var t := age / (10. if tagged else 8.)
+	var t := age / (11.8 if tagged else 8.)
 	if t >= 1.:
 		return
-	var thick := Vector2(.018, .013) * _width * (1. - t * .893)
+	var thick := Vector2(.0162, .011) * _width * (1. - t * .879)
 	var end := _brush.path(a, b, 1. - .18 * smoothstep(.74, 1., t))
-	var start := a
-	_brush.streak(start, end, thick * 2.39, Color(_tone, .23))
-	_brush.streak(start, end, thick * 1.35, RelayWake02.DARK)
-	_brush.streak(start, end, thick * 1.15, _heat)
-	_brush.streak(start, end, thick * .908, _tone)
-	_brush.streak(start, end, thick * .51, RelayWake02.WHITE)
-	if not _calm:
-		_braid(start, end, thick.x, age)
-
-
-func _braid(a: Vector3, b: Vector3, r: float, age: int) -> void:
-	var normal := (b - a).cross(_brush.eye - a).normalized()
-	for side: float in [-1., 1.]:
-		var last := a
-		for i: int in 17:
-			var u := (i + 1) / 17.
-			var p := _brush.path(a, b, u)
-			var theta := u * 15.3 + age * .72
-			var wave := sin(theta) + sin(theta * 2.731) * .28
-			p += normal * side * wave * r * 3.1 * _brush.depth(p) * sin(PI * u)
-			var size := Vector2(.26, .136) * r
-			_brush.streak(last, p, size * 1.28, RelayWake02.DARK)
-			_brush.streak(last, p, size, RelayWake02.WHITE if i % 3 else _tone)
-			last = p
+	_brush.streak(a, end, thick * 4.02, Color(_tone, .433))
+	_brush.streak(a, end, thick * 2.39, Color(_tone, .732))
+	var normal := (end - a).cross(_brush.eye - a).normalized()
+	var prev := a
+	var fork := prev
+	for i: int in 18:
+		var u := (i + 1) / 18.
+		var p := _brush.path(a, end, u)
+		var arc := sin(u * PI) * minf(.023, thick.x * 2.8) * _brush.depth(p)
+		var phase := i * 1.19 + age * .73
+		if not _calm:
+			p += normal * arc * (.333 * cos(phase) + .53 * sin(i * 3.78 - age * .48))
+			var tip := p + normal * arc * sin(phase * .58) * 1.244
+			if i % 8 < 6:
+				_brush.streak(fork, tip, thick * .36, _tone)
+				_brush.streak(fork, tip, thick * .174, RelayWake02.WHITE)
+			fork = tip
+		_brush.streak(prev, p, thick * 1.29, _tone)
+		_brush.streak(prev, p, thick * .63, RelayWake02.WHITE)
+		prev = p
 
 
 func _bolt(p: Vector3, r: float, age: int) -> void:
@@ -111,12 +107,12 @@ func _bolt(p: Vector3, r: float, age: int) -> void:
 
 
 func _release(p: Vector3, t: float, powered: bool) -> void:
-	var size := (.051 + .068 * t) * _width
-	var force := .011 * (1. - t) * _width
+	var size := (.035 + .047 * t) * _width
+	var force := .007 * (1. - t) * _width
 	_brush.ring(p, size, force * 1.39, RelayWake02.DARK, .17 + t * .91)
 	_brush.ring(p, size, force, _tone, .17 + t * .91)
 	if not _calm:
-		_brush.spray(p, t, .131 * _width, 11, _tone)
+		_brush.spray(p, t, .084 * _width, 8, _tone)
 	if powered:
 		_brush.ring(p, size * 1.34, force, RelayWake02.GOLD, .56 - t)
 	if t < .441:
@@ -125,7 +121,7 @@ func _release(p: Vector3, t: float, powered: bool) -> void:
 
 func _contact(d: RelayRun02, p: Vector3, t: float) -> void:
 	var split := d.struck != null and d.struck.layers == 0
-	var color := LIFT if d.moved else (RelayWake02.AMBER if split else RelayWake02.ICE)
+	var color := LIFT if d.moved else _tone
 	if d.struck and d.struck.kind == &"boost":
 		color = TETHER
 	var force := (1. - t) * _width
@@ -134,12 +130,12 @@ func _contact(d: RelayRun02, p: Vector3, t: float) -> void:
 	_brush.ring(p, radius, .012 * force, RelayWake02.DARK, arc)
 	_brush.ring(p, radius, .008 * force, color, arc)
 	if t < .37:
-		var outer := RUPTURE if split else _heat
-		_brush.star(p, .123 * force, .022 * force, outer, .21)
-		_brush.star(p, .111 * force, .012 * force, RelayWake02.WHITE, .21)
+		var outer := _tone if split else _heat
+		_brush.star(p, .087 * force, .016 * force, outer, .21)
+		_brush.star(p, .072 * force, .013 * force, RelayWake02.WHITE, .21)
 		_brush.bead(p, .028 * force, color)
 	if not _calm:
-		_brush.spray(p, t, .179 * _width, 19 if split else 11, color)
+		_brush.spray(p, t, .179 * _width, 14 if split else 9, color)
 
 
 func _link(d: RelayRun02, muzzle: Vector3) -> void:

@@ -29,6 +29,8 @@ func order(guards: Array[SilentWarden06], source: Vector2) -> bool:
 	age = 0
 	point = guards[target].at
 	guards[target].scrapped = true
+	guards[target].struck = -1
+	guards[target].armour = 0
 	guards[target].sees = false
 	guards[target].certainty = 0.
 	guards[target].pace = 0.

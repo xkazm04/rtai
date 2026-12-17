@@ -7,7 +7,7 @@ const GOLD := Color("ffac21")
 const MINT := Color("beff36")
 var _line: String
 var _remaining: int = 0
-var _last: StringName
+var _said: Dictionary[StringName, bool] = {}
 var _quiet: int = 0
 var _cooldown: int = 0
 
@@ -18,7 +18,7 @@ func sync(race: ExitChase04) -> void:
 	_cooldown = maxi(0, _cooldown - 1)
 	if race.impact == 34 and _quiet == 0:
 		if race.contact == &"rival":
-			_speak(&"EXIT04__SPIN")
+			_bump(race)
 		elif race.contact == &"tug":
 			var id: StringName = &"EXIT04__BACKUP" if race.smashed > 1 else &"EXIT04__HEAD"
 			_speak(id)
@@ -29,7 +29,7 @@ func sync(race: ExitChase04) -> void:
 	if _cooldown > 0:
 		return
 	if race.crowd.burst == 44:
-		_speak(&"EXIT04__HURT")
+		_speak(&"EXIT04__HURT" if not _said.has(&"EXIT04__HURT") else &"EXIT04__WAIVER")
 	elif race.jumps == 1 and race.airborne == 47:
 		_speak(&"EXIT04__AIR")
 	elif race.skim == 42:
@@ -42,12 +42,21 @@ func sync(race: ExitChase04) -> void:
 		_speak(&"EXIT04__BONUS")
 
 
+func _bump(race: ExitChase04) -> void:
+	var field := race.rivals
+	for i: int in 2:
+		if field.roll[i] == 85 and field.flipped[i]:
+			_speak(&"EXIT04__SPIN" if not _said.has(&"EXIT04__SPIN") else &"EXIT04__RESALE")
+			return
+	_speak(&"EXIT04__DOOR" if not _said.has(&"EXIT04__DOOR") else &"EXIT04__CLOCK")
+
+
 func _speak(key: StringName) -> void:
-	if _last == key:
+	if _said.has(key):
 		return
-	_last = key
+	_said[key] = true
 	_remaining = 151
-	_quiet = 83
+	_quiet = 198
 	_cooldown = 341
 	_line = Loc.t(key)
 

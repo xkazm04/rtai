@@ -10,3 +10,7 @@ var ping: bool = false
 var lure_at := Vector2.INF
 var stop: bool = false
 var survey: bool = false
+var end_turn: bool = false
+var fire: bool = false
+var aim: int = -1
+var ambush: bool = false

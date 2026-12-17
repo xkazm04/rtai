@@ -38,10 +38,22 @@ func _ready() -> void:
 	add_child(_effects)
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	var press := ColorRect.new()
+	press.material = ShaderMaterial.new()
+	(press.material as ShaderMaterial).shader = preload("res://dev/field/silent/ink.gdshader")
+	layer.add_child(press)
+	press.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	press.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.moving = _moving
 	_hud.state = state
 	_hud.lens = _view
 	layer.add_child(_hud)
 	_sync()
+
+
+func hide_capture_hud() -> void:
+	_hud.hide()
+	_lines.hide()
 
 
 func _exit_tree() -> void:
@@ -56,6 +68,12 @@ func advance(pilot: bool) -> void:
 	if not outcome.is_empty():
 		return
 	var cmd: SilentIntent06 = _pilot.read(state) if pilot else _controls.read(_hud)
+	if pilot:
+		_hud.slot = _pilot.slot
+		_hud.target = _pilot.target
+		_hud.cursor = _pilot.cursor
+		_hud.aiming = _pilot.slot == 2 and _pilot.cursor.is_finite()
+	_hud.quick = cmd.quick
 	state.advance(cmd)
 	_effects.sync(state)
 	_sync()
@@ -72,8 +90,11 @@ func _sync() -> void:
 	_view.sync(state)
 	_roofs[state.sector].call(&"sync", state.tick / 60. if _moving else 0., state, _view.position)
 	_bay.sync(state.tick)
-	_actors.sync(state)
-	_lines.sync(state)
+	_actors.sync(state, _hud.target)
+	_lines.sync(
+		state,
+		state.runner.speed < .04 and (_hud.target >= 0 or _hud.cursor.is_finite() or _hud.slot == 0)
+	)
 	_hud.sync()
 
 

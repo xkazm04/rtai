@@ -20,12 +20,16 @@ func reset() -> void:
 
 
 func choose(guards: Array[SilentWarden06], point: Vector2, radius: float) -> int:
-	var familiar: bool = point.distance_squared_to(decoy) < REPEAT_RADIUS * REPEAT_RADIUS
+	var next: int = prediction(guards, point, radius)
 	decoy = point
-	if not familiar:
-		return -1
-	repeats += 1
-	return _nearest(guards, point, radius, -1)
+	repeats += int(next != -1)
+	return next
+
+
+func prediction(guards: Array[SilentWarden06], point: Vector2, radius: float) -> int:
+	if point.distance_squared_to(decoy) < REPEAT_RADIUS * REPEAT_RADIUS:
+		return _nearest(guards, point, radius, -1)
+	return -1
 
 
 func observe(roof: SilentDeck06, guards: Array[SilentWarden06], pos: Vector2) -> void:

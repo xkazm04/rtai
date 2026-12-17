@@ -11,6 +11,19 @@ class Drop:
 	var x: float
 	var side: int
 	var kind: Kind
+	var hit: int = -1
+	var kick: float
+	var from: Vector2
+	var cleared: bool
+	var bonus: bool
+
+	## A tug eases into its final lane. Both simulation and mesh use this point.
+	func spot(front: float) -> Vector2:
+		if kind != Kind.TUG:
+			return Vector2(x, s)
+		var ahead: float = s - front
+		var sway: float = signf(x) * 2.1 * smoothstep(18., 83., ahead)
+		return Vector2(x + sway, s - 19. * smoothstep(10., 86., ahead))
 
 
 var items: Array[Drop] = []

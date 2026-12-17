@@ -1,10 +1,10 @@
 extends MeshInstance3D
 ## A single transparent ground pass. The patrol sectors trace the same freight
 ## footprints as sight. The mint beads follow the actual order round corners.
-const TEAL := Color(.107, 1., .736, .98)
+const TEAL := Color(.0, 1., .857, .98)
 const SHADE := Color(.008, .015, .047, .294)
-const BRASS := Color(1., .494, .012, 1.)
-const VERMILION := Color(1., .066, .018, 1.)
+const BRASS := Color(.971, .008, .016, 1.)
+const VERMILION := Color(.655, .0, .005, 1.)
 var _wax := ImmediateMesh.new()
 var _path := PackedVector2Array()
 var _last := Vector2.INF
@@ -20,8 +20,10 @@ func _ready() -> void:
 	custom_aabb = AABB(Vector3(-12., -.117, -16.), Vector3(28., 1.4, 28.))
 
 
-func sync(s: SilentRun06) -> void:
+func sync(s: SilentRun06, preview: bool = false) -> void:
 	_wax.clear_surfaces()
+	if s.orders.shot.active() or (s.recall.focus() > .15 and s.runner.speed < .1 and not s.survey):
+		return
 	_wax.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for unit: SilentWarden06 in s.watch.guards:
 		if unit.scrapped:
@@ -34,7 +36,7 @@ func sync(s: SilentRun06) -> void:
 	_circle(s.runner.at, .646, SHADE, 18)
 	if s.operating >= 0:
 		_ring(s.runner.at, .911, .051, TEAL)
-	else:
+	elif not preview:
 		_trail(s)
 	if s.watch.echo_age > 0:
 		var t: float = s.watch.echo_age / 102.
@@ -51,7 +53,7 @@ func _cone(s: SilentRun06, unit: SilentWarden06) -> void:
 	var reach: float = unit.length_now(s.watch.disabled > 0)
 	var base: Color = BRASS if s.watch.disabled == 0 else Color(.269, .667, .974)
 	var border: Color = base.lerp(VERMILION, smoothstep(.094, .683, unit.certainty))
-	var paint := Color(border, .534 + .153 * unit.certainty)
+	var paint := Color(border, .231 + .197 * unit.certainty)
 	var before: Vector2
 	var p: Vector2 = unit.at
 	for i: int in 35:
@@ -62,9 +64,9 @@ func _cone(s: SilentRun06, unit: SilentWarden06) -> void:
 		var next := p + dir * limit
 		if i > 0:
 			_tri(p, before, next, paint)
-			_line(before, next, .038, Color(border, .936))
+			_line(before, next, .079, Color(border, .986))
 		if i == 0 or i == 34:
-			_line(p, next, .052, border)
+			_line(p, next, .091, border)
 		before = next
 
 

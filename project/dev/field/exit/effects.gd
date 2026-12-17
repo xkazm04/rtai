@@ -7,6 +7,7 @@ var _state: ExitChase04
 var _camera: Camera3D
 var _coach: Node3D
 var _vehicle: Node3D
+var _sparks := preload("res://dev/field/exit/sparks.gd").new()
 var _beads := preload("res://dev/field/exit/impact.gd").new()
 var _afterburn := ShaderMaterial.new()
 var _brush := ShaderMaterial.new()
@@ -32,6 +33,8 @@ func build(car: Node3D, rear: Node3D, camera: Camera3D, chase: ExitChase04) -> v
 	_edge.material = _brush
 	_edge.visible = not calm
 	_nozzles()
+	if not calm:
+		_sparks.build(car)
 	var puff := QuadMesh.new()
 	var ink := ShaderMaterial.new()
 	ink.shader = preload("res://dev/field/exit/puff.gdshader")
@@ -55,6 +58,7 @@ func sync() -> void:
 	_afterburn.set_shader_parameter(&"time", 0. if calm else _state.tick * SimClock.TICK_DT)
 	_afterburn.set_shader_parameter(&"drive", rpm * (1. - _state.grip.pedal))
 	_afterburn.set_shader_parameter(&"boost", dash)
+	_sparks.sync(_state)
 	_dust()
 	queue_redraw()
 
