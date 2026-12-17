@@ -1,7 +1,7 @@
 class_name DuelDrill3D
 extends RefCounted
-## Each attempt owns its health, input buffer and decision history. Only display
-## settings cross from the paused fight. Grade after the entire hazard has passed.
+## Each attempt owns its health, input buffer and decision history. The loadout and
+## display settings cross from the paused fight. Grade after the entire hazard has passed.
 const FEEDBACK: int = 72
 const TITLES: Dictionary[StringName, StringName] = {
 	&"drop": &"DRILL__DROP",
@@ -10,7 +10,10 @@ const TITLES: Dictionary[StringName, StringName] = {
 	&"rush": &"DRILL__RUSH",
 	&"pulse": &"DRILL__PULSE",
 	&"clamp": &"DRILL__CLAMP",
-	&"vent": &"DRILL__VENT"
+	&"vent": &"DRILL__VENT",
+	&"mailshot": &"SERVO__DRILL_SHOT",
+	&"salvo": &"SERVO__DRILL_SPREAD",
+	&"shear": &"SERVO__DRILL_SHEAR"
 }
 
 var current: DuelState3D
@@ -23,11 +26,18 @@ var _rotation: Array[StringName] = []
 var _counter: bool
 
 
+static func choices(fight: DuelState3D) -> Array[StringName]:
+	var moves: Array[StringName] = []
+	moves.assign(fight.score.moves.keys())
+	if fight.gear:
+		moves.append_array(ServoSpec3D.REPLIES)
+	return moves
+
+
 func begin(fight: DuelState3D, choice: StringName) -> void:
 	_rotation.clear()
 	if choice.is_empty():
-		for key: StringName in fight.score.moves:
-			_rotation.append(key)
+		_rotation = choices(fight)
 	else:
 		_rotation.append(choice)
 	count = 0
@@ -39,7 +49,13 @@ func begin(fight: DuelState3D, choice: StringName) -> void:
 func _enter(source: DuelState3D) -> void:
 	var id: StringName = _rotation[count % _rotation.size()]
 	var d := Attempt.new(source.score.id)
-	d.move = d.score.moves[id]
+	if source.gear:
+		d.equip(source.gear.id)
+	if d.gear and id in ServoSpec3D.REPLIES:
+		d.gear.reply.axis = Vector2.DOWN
+		d.move = ServoSpec3D.book().replies[id]
+	else:
+		d.move = d.score.moves[id]
 	d.phase = source.phase
 	d.pattern.overdrive = d.phase == 2
 	d.duration = d.move.tell - (d.score.tell_reduction if d.phase == 2 else 0)
@@ -49,7 +65,7 @@ func _enter(source: DuelState3D) -> void:
 	var gap: float = d.score.radius * .6
 	if id == &"sweep":
 		gap = d.pattern.arm()
-	elif id == &"clamp":
+	elif id == &"clamp" or id == &"shear":
 		gap = DuelPattern3D.PRESS_Z
 	d.player = Vector2.DOWN * gap * .5
 	d.boss = -d.player

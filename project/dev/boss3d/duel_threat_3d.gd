@@ -7,6 +7,10 @@ const CLEAR: float = .56
 
 static func lock_time(id: StringName) -> int:
 	match id:
+		&"shear":
+			return 30
+		&"mailshot", &"salvo":
+			return 25
 		&"sort":
 			return 38
 		&"vent":
@@ -22,8 +26,10 @@ static func last(id: StringName) -> int:
 			return DuelFighter3D.RUSH_TICKS
 		&"sweep":
 			return DuelPattern3D.SWING
-		&"clamp":
+		&"clamp", &"shear":
 			return DuelPattern3D.CLOSE
+		&"mailshot", &"salvo":
+			return ServoReply3D.FLIGHT
 		&"sort":
 			return DuelPattern3D.INTERVAL * 2
 		&"vent":
@@ -34,11 +40,11 @@ static func last(id: StringName) -> int:
 
 
 static func can_guard(id: StringName) -> bool:
-	return id == &"drop" or id == &"rush"
+	return id in [&"drop", &"rush", &"mailshot", &"salvo"]
 
 
 static func can_jump(id: StringName) -> bool:
-	return id == &"pulse" or id == &"sweep"
+	return id in [&"pulse", &"sweep", &"shear"]
 
 
 static func eta(d: DuelState3D) -> int:
@@ -79,7 +85,9 @@ static func touches(d: DuelState3D, at: int) -> bool:
 			return at % p.INTERVAL == 0 and d.player.distance_to(p.marks[index]) <= r
 		&"sweep":
 			return d.player.distance_to(p.sweep_at(at)) <= r
-		&"clamp":
+		&"mailshot", &"salvo":
+			return ServoReply3D.touches(d, at)
+		&"clamp", &"shear":
 			return (
 				d.player.distance_to(p.clamp_at(0, at)) <= r
 				or d.player.distance_to(p.clamp_at(1, at)) <= r

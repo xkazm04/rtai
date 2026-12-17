@@ -22,7 +22,7 @@ const LEMON := Color("ffc443")
 
 static func enamel(outline: bool = true) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://dev/servo3d/express/enamel.gdshader")
+	mat.shader = preload("stock.gdshader")
 	if outline:
 		var stroke := ShaderMaterial.new()
 		stroke.shader = preload("res://dev/servo3d/outline.gdshader")

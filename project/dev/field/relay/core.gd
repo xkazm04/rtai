@@ -48,6 +48,10 @@ func _make_key() -> ArrayMesh:
 func update(d: RelayRun02, debris: RelayScrap02) -> void:
 	var target := d.course.flights[-1]
 	var t := d.tick / 60.
+	if d.struck == target and RelayCurrent02.in_flight(d):
+		_keyring.position = target.position + Vector3.BACK * .527
+		_keyring.rotation.z = t * 1.41
+		return
 	_keyring.visible = target.layers > 0 and target.position.z > -29.
 	_body.visible = d.link.live
 	if _keyring.visible or target.blink:

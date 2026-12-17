@@ -2,7 +2,7 @@ class_name CloudManta03
 extends Node3D
 ## A pair of continuous spars sets the phase of every collector and balances
 ## an independently articulated prow. Two residual waves roll down the tails.
-const HOME := Vector3(3.592, 3.512, -11.237)
+const HOME := Vector3(4.019, 3.418, -8.231)
 const SPAN: int = 11
 const TAIL: int = 18
 
@@ -61,13 +61,12 @@ func pose(d: CloudBattle03) -> void:
 	_fold += .3 * hit
 	_paint(d, t)
 	_fly(d)
-	prow.rotation.x = .18 + .08 * cos(_angle) + .25 * thrust - .19 * hit
-	prow.rotation.y = .076 * sin(_angle * .51)
 	for i: int in 2:
 		_wing(i, 2. * i - 1.)
 		_tail(i, 2. * i - 1.)
 	if d.stage != d.Stage.END and (thrust > 0. or charge > 0. or hit > 0. or d.salvage.ruined()):
 		_clear_deck()
+	CloudCrown03.sight(d, self, _angle)
 	collectors.pose(d)
 	if d.stage == d.Stage.END and not d.healed and d.finisher == &"win":
 		collectors.break_up(wing, d.age)
@@ -93,7 +92,7 @@ func _fly(d: CloudBattle03) -> void:
 	position = home + Vector3(.837 * hit, .39 * hit, -1.167 * hit)
 	position.y += .215 * limp - .124 * absf(hurt)
 	var nose: float = .136 + .073 * _swell - .279 * hit
-	var turn: float = -.326 + .055 * sin(_angle * .71) + .213 * hit * bounce
+	var turn: float = -.575 + .055 * sin(_angle * .71) + .213 * hit * bounce
 	var bank: float = (
 		-.017 + .105 * cos(_angle * .58) - .164 * hurt + .08 * limp + .256 * hit * bounce
 	)
@@ -116,10 +115,10 @@ func _loss(d: CloudBattle03, id: int) -> float:
 
 
 func _dive(player: Vector3, aim: float) -> void:
-	var attitude := Vector3(.471, aim, .087)
-	var strike: Vector3 = player - Basis.from_euler(attitude).z * 3.314
-	position += Vector3(.726, 1.623, -1.97) * charge
-	rotation += Vector3(-.413, -.111, -.335) * charge
+	var attitude := Vector3(.467, aim - .181, .087)
+	var strike: Vector3 = player - Basis.from_euler(attitude).z * 4.491
+	position += Vector3(.726, 1.146, -1.97) * charge
+	rotation += Vector3(-.336, -.111, -.335) * charge
 	position = position.lerp(strike, thrust)
 	rotation = rotation.lerp(attitude, thrust)
 

@@ -62,7 +62,18 @@ func _exit_tree() -> void:
 func _pose() -> void:
 	enemy.pose(battle)
 	for bot: CloudFighter03 in party:
-		var aim: Vector3 = enemy.prow.global_position
+		var aim: Vector3 = enemy.prow.to_global(Vector3(0, 0, .53))
+		if (
+			bot.id == 1
+			and battle.actor == 1
+			and battle.kind == battle.Action.LINK
+			and battle.stage == battle.Stage.CAST
+		):
+			var cast: float = (
+				smoothstep(0, 18, battle.age)
+				* (1. - smoothstep(battle.duration - 29, battle.duration, battle.age))
+			)
+			aim = aim.lerp(party[0].chest.global_position, cast)
 		if (
 			battle.actor == bot.id
 			and battle.kind == battle.Action.SCRAP

@@ -39,9 +39,12 @@ func radio(d: CloudBattle03, p: CloudInk03) -> void:
 		var lost: bool = d.salvage.ruined()
 		message = tr(&"CLOUD__SCAR" if lost else &"CLOUD__GOAL")
 		tone = p.ROSE if lost else p.PAPER
-	p.slab(Rect2(26, 79, 343, 34), Color(p.INK, .937))
-	p.slab(Rect2(26, 79, 19, 34), tone)
-	p.text(message, Vector2(45, 102), 304, 16, tone)
+	var x: float = 26.
+	if d.stage == d.Stage.CAST and d.actor == 1:
+		x = 403.
+	p.film.glaze(Rect2(x, 79, 343, 34), Color(p.BLUE, .977), Color(p.INK, .937))
+	p.slab(Rect2(x, 79, 19, 34), tone)
+	p.text(message, Vector2(x + 19, 102), 304, 16, tone)
 
 
 func ending(d: CloudBattle03, p: CloudInk03, size: Vector2) -> void:

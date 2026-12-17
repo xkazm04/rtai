@@ -10,8 +10,8 @@ const WINDUP: Array[StringName] = [
 	&"servo_horn",
 	&"foe_cannon_charge"
 ]
-const RUSH: Array[StringName] = [&"melee_cut", &"ghost_bolt", &"foe_winch_throw"]
-const HIT: Array[StringName] = [&"impact_riposte_punch", &"ghost_lash", &"kronk_slam"]
+const RUSH: Array[StringName] = [&"servo", &"ghost_bolt", &"foe_winch_throw"]
+const HIT: Array[StringName] = [&"shot_hand_cannon", &"ghost_lash", &"kronk_slam"]
 
 var _audio := AudioService.new(AudioTables.shipped(), BossMusic.SEED)
 var _step: int
@@ -71,6 +71,8 @@ func _act(d: CloudBattle03) -> void:
 		_taps = d.taps
 		if d.perfect:
 			_play(&"stance_parry" if enemy else &"impact_perfect_ring")
+	if d.age > d.contact and CloudRifle03.report(d):
+		_play(&"shot_assault_rifle", -2.)
 	if d.age != d.contact:
 		return
 	if enemy:

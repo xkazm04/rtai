@@ -97,7 +97,7 @@ func _resolve() -> void:
 	if returning > 0:
 		returning -= 1
 		if returning == 0:
-			_hit(score.return_damage, 47)
+			hit(score.return_damage, 47)
 	if broken > 0:
 		broken -= 1
 		if broken == 0:
@@ -107,7 +107,8 @@ func _resolve() -> void:
 
 
 func _next() -> void:
-	move = brain.choose(self)
+	var response: DuelScore3D.Move = gear.reply.choose(self) if gear else null
+	move = response if response else brain.choose(self)
 	duration = move.tell - (score.tell_reduction if phase == 2 else 0)
 	left = duration
 	origin = boss
@@ -122,6 +123,7 @@ func _track() -> void:
 	target = brain.aim(self)
 	facing = boss.direction_to(target)
 	pattern.overdrive = phase == 2
+	pattern.shearing = move.id == &"shear"
 	pattern.aim(boss, facing, target, score.radius)
 
 
@@ -176,11 +178,14 @@ func _contact() -> void:
 		freeze = 6
 		charge = mini(100, charge + 32)
 		cues.append(&"counter")
-		if move.id == &"drop":
+		if ServoReply3D.ranged(self):
+			returning = 14
+			returns += 1
+		elif move.id == &"drop":
 			returning = 23
 			returns += 1
 		else:
-			_hit(45, 34)
+			hit(45, 34)
 			_spent = true
 		return
 	hp = maxi(0, hp - move.damage)

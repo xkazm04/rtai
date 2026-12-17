@@ -4,6 +4,7 @@ extends Node3D
 const HEAT: Color = Color(2.6, .24, .018)
 const GHOST: Color = Color(.06, 2.1, 1.73)
 const CORE: Color = Color(3, 2.5, 1.37)
+var _gear := ServoEffects3D.new()
 var _trail := preload("res://dev/boss3d/duel_trail_3d.gd").new()
 var _mark := DuelWarning3D.new()
 var _lines: ImmediateMesh = ImmediateMesh.new()
@@ -38,9 +39,9 @@ func animate(d: DuelState3D, worker: DuelWorker3D, rig: DuelRig3D) -> void:
 			if i == 1 or d.charge >= 50:
 				_bolt(tip, hand.to_global(Vector3(-.2, -.19, .23)), (d.tick >> 1) + i * 22)
 	if _mark.visible and d.move.id == &"drop" and d.left > 0:
-		_beam(visor, target, .019, HEAT)
-		_beam(visor, target, .07, Color(1, .08, .01, .23))
-	if d.returning and rig.projectile:
+		beam(visor, target, .019, HEAT)
+		beam(visor, target, .07, Color(1, .08, .01, .23))
+	if d.returning and rig.projectile and not ServoReply3D.ranged(d):
 		_bolt(rig.projectile.global_position, chest, d.tick)
 	if d.slam:
 		var r: float = d.score.slam_range * (1. - d.slam / 29.)
@@ -50,10 +51,12 @@ func animate(d: DuelState3D, worker: DuelWorker3D, rig: DuelRig3D) -> void:
 		_bolt(chest, visor, d.tick)
 		_bolt(chest, rig.body.global_position, d.tick + 37)
 	if d.dodge:
-		_beam(chest, chest - DuelKit3D.at(d.dash_dir, 0) * 1.95, .18, GHOST)
+		beam(chest, chest - DuelKit3D.at(d.dash_dir, 0) * 1.95, .18, GHOST)
 	if d.parry or d.riposte:
 		_arc(chest, .86, 0, TAU, GHOST)
-	if _trail.sample(d, worker):
+	if d.gear:
+		_gear.paint(d, worker, rig, self)
+	elif _trail.sample(d, worker):
 		_begin_lines()
 		_trail.draw(_lines, _facing, d.combo == 3)
 		if _trail.hit > .21:
@@ -80,30 +83,32 @@ func _events(d: DuelState3D, chest: Vector3, rig: DuelRig3D) -> void:
 	for cue: StringName in d.cues:
 		match cue:
 			&"counter", &"burst", &"slam", &"slip", &"punish":
-				_shower(chest, GHOST, 44)
+				shower(chest, GHOST, 44)
 			&"hurt":
-				_shower(chest, HEAT, 31)
+				shower(chest, HEAT, 31)
 			&"impact":
 				if d.move.id == &"drop":
-					_shower(DuelKit3D.at(d.target, .14), HEAT, 29)
+					shower(DuelKit3D.at(d.target, .14), HEAT, 29)
 				elif d.move.id == &"sort":
 					@warning_ignore("integer_division")
 					var slot: int = -d.left / DuelPattern3D.INTERVAL
-					_shower(DuelKit3D.at(d.pattern.marks[slot], .14), HEAT, 29)
+					shower(DuelKit3D.at(d.pattern.marks[slot], .14), HEAT, 29)
 				else:
 					for rim: MeshInstance3D in rig.impacts:
-						_shower(rim.global_position, HEAT, 26)
+						shower(rim.global_position, HEAT, 26)
 			&"hit":
+				if d.gear and (&"fire" in d.cues or &"slash" in d.cues or &"spray" in d.cues):
+					continue
 				var point: Vector3 = chest.lerp(DuelKit3D.at(d.boss, 1.51), .64)
 				if d.swing and d.swing == d.LENGTH[d.combo] - d.CONTACT[d.combo]:
 					point = _trail.point
-				_shower(point if d.distance() < 3.5 else rig.body.global_position, CORE, 24)
+				shower(point if d.distance() < 3.5 else rig.body.global_position, CORE, 24)
 			&"win", &"phase", &"break":
 				for bay: MeshInstance3D in rig.vents:
-					_shower(bay.global_position, HEAT, 69)
+					shower(bay.global_position, HEAT, 69)
 
 
-func _shower(pos: Vector3, color: Color, count: int) -> void:
+func shower(pos: Vector3, color: Color, count: int) -> void:
 	for j: int in count:
 		var sp: Spark = Spark.new()
 		sp.pos = pos
@@ -147,8 +152,8 @@ func _bolt(a: Vector3, b: Vector3, tick: int) -> void:
 		var p: Vector3 = a.lerp(b, i / 13.)
 		if i < 13:
 			p += Vector3(sin(i * 12. + tick), cos(i * 4. + tick), sin(i * 7. + tick)) * .119
-		_beam(last, p, .06, Color(.04, .94, .74, .22))
-		_beam(last, p, .018, Color(.94, 2.4, 2.31))
+		beam(last, p, .06, Color(.04, .94, .74, .22))
+		beam(last, p, .018, Color(.94, 2.4, 2.31))
 		last = p
 
 
@@ -158,7 +163,7 @@ func _arc(origin: Vector3, r: float, yaw: float, span: float, color: Color) -> v
 		var u: float = i / 28.
 		var a: float = yaw + span * u
 		var p: Vector3 = origin + Vector3(sin(a), .21 * sin(TAU * u), cos(a)) * r
-		_beam(last, p, .012 + .066 * sin(u * PI), color)
+		beam(last, p, .012 + .066 * sin(u * PI), color)
 		last = p
 
 
@@ -168,12 +173,20 @@ func _begin_lines() -> void:
 		_drawing = true
 
 
-func _beam(a: Vector3, b: Vector3, r: float, color: Color) -> void:
+func beam(a: Vector3, b: Vector3, r: float, color: Color) -> void:
 	_begin_lines()
 	var w: Vector3 = (b - a).cross(_facing).normalized() * r
 	_lines.surface_set_color(color)
 	for point: Vector3 in [a - w, b + w, a + w, a - w, b - w, b + w]:
 		_lines.surface_add_vertex(point)
+
+
+func fan(a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
+	_begin_lines()
+	_lines.surface_set_color(color)
+	_lines.surface_add_vertex(a)
+	_lines.surface_add_vertex(b)
+	_lines.surface_add_vertex(c)
 
 
 class Spark:

@@ -21,10 +21,13 @@ void fragment() {
 	float lamp = step(.93,c.g);
 	vec3 sky_n = (INV_VIEW_MATRIX * vec4(NORMAL,0.)).xyz;
 	float up = smoothstep(-.62,.65,sky_n.y);
+	vec3 ray = (INV_VIEW_MATRIX * vec4(reflect(-VIEW,NORMAL),0.)).xyz;
+	float canopy = smoothstep(.39,.718,ray.y);
+	float grazing = smoothstep(.701,.846,dot(ray,normalize(vec3(.631,.681,-.315))));
 	float edge = 1.-max(dot(NORMAL,VIEW),0.);
 	float stroke = smoothstep(.879,.948,edge);
 	float rim = smoothstep(.416,.809,edge)*(1.-stroke);
-	float shine = smoothstep(.922,.987,sin(phase*1.387 + dot(world,vec3(.68,.75,-.716))));
+	float shine = smoothstep(.933,.999,sin(phase*.553 + dot(world,vec3(.73,.65,-.538))));
 	float key = .097 + .178*up + .187*charge;
 	float strips = smoothstep(.56,.98,sin(local.z*4.68 - phase*3.1));
 	vec3 sea = mix(vec3(.24,.278,.462),vec3(.463,.542,.716),up);
@@ -37,14 +40,22 @@ void fragment() {
 	float band = step(.0,local.z + 1.63*(level-.68));
 	base = mix(base,vec3(.014,.091,.26)+relay.rgb*.39,level*(.35+.65*band)*ceramic);
 	gold = mix(gold,relay.rgb,smoothstep(.03,1.,level));
+	float panel = smoothstep(.06,.274,abs(local.x));
+	float sweep = fract(ray.x*.503+ray.y*.416 + world.x*.126 - world.z*.039 + .5);
+	float streak = smoothstep(.508,.554,sweep)*(1.-smoothstep(.559,.651,sweep));
+	base *= 1.+ceramic*(.154*canopy-.148*panel);
 	ALBEDO = base;
 	EMISSION = sea*base+vec3(.005,.007,.018);
 	EMISSION += rim*vec3(.096,.153,.283)*(.29+.71*up);
+	EMISSION += ceramic*(.049*canopy+.127*streak)*vec3(.42,.694,1.)*(1.-stroke);
+	EMISSION += (brass*vec3(.96,.61,.184)+vec3(.18,.161,.138))*grazing*.576;
+	EMISSION += brass*(1.-stroke)*(1.-up)*vec3(.116,.046,.017);
+	EMISSION += brass*rim*vec3(.26,.207,.086);
 	EMISSION += gold*brass*(key*.54+shine*.193+charge*.76+heat*.184);
 	EMISSION += ceramic*vec3(.21,.341,.681)*shine*key;
 	EMISSION += ceramic*(heat*.16+charge*.33)*gold*strips;
 	EMISSION += relay.rgb * level * (.094*ceramic+brass*.39+strips*ceramic*.27);
-	EMISSION += lamp*gold*(4.67 + 2.8*charge) + flash*vec3(.77,.582,.283);
+	EMISSION += lamp*gold*(4.67 + 2.8*charge) + flash*vec3(.534,.314,.184);
 }
 
 void light() {

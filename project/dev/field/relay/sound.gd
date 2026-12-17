@@ -20,7 +20,8 @@ func _ready() -> void:
 func update(d: RelayRun02) -> void:
 	_audio.loops.set_pitch(&"engine_loop", .87 + .04 * d.speed)
 	if d.cooldown == RelayRun02.PULSE:
-		_play(&"ghost_bolt", d.tick)
+		_play(&"shot_plasma" if d.rewind.amplified else &"ghost_bolt", d.tick)
+	if d.cooldown == RelayRun02.PULSE - RelayCurrent02.CONTACT:
 		if d.moved:
 			_play(&"ghost_seize", d.tick, d.beam_end.x)
 		if d.struck:
@@ -31,10 +32,7 @@ func update(d: RelayRun02) -> void:
 			else:
 				_play(&"stance_break", d.tick, d.struck.position.x)
 	_shed(d)
-	if d.rewind.success_tick == d.tick:
-		_play(&"ui_confirm", d.tick)
-	if d.vent == RelayRun02.VENT:
-		_play(&"tazer_charge", d.tick)
+	_feed(d)
 	if d.hurt == 36:
 		_play(&"impact_wreck_thud", d.tick)
 		_play(&"hit_metal", d.tick)
@@ -48,6 +46,21 @@ func update(d: RelayRun02) -> void:
 		if d.jump == 0.:
 			_play(&"footstep", d.tick)
 	_signals(d)
+
+
+func _feed(d: RelayRun02) -> void:
+	var rewind := d.rewind.success_tick
+	var age := d.tick - rewind if rewind > 0 else -1
+	if d.cooldown == RelayRun02.PULSE - 7:
+		_play(&"foe_snap_armed", d.tick, 1.)
+	if d.vent == RelayRun02.VENT:
+		_play(&"tazer_charge", d.tick)
+	if d.vent == RelayRun02.VENT - 5 or d.vent == 23 or age == 2:
+		_play(&"foe_snap_clap", d.tick, -2.)
+	if d.vent == 6 or age == 4:
+		_play(&"ghost_seize", d.tick, -1.)
+	if age == 0:
+		_play(&"ui_confirm", d.tick)
 
 
 func _shed(d: RelayRun02) -> void:

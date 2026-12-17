@@ -11,8 +11,8 @@ var duel: DuelState3D
 var drill: DuelDrill3D
 var lettering: DuelPrint3D
 var _bold: FontVariation = FontVariation.new()
+var _gear := ServoPlate3D.new()
 var _legend: DuelLegend3D = DuelLegend3D.new()
-var _pad: bool = false
 var _phase: int = 0
 var _return: int = 0
 var _result: int = 0
@@ -38,10 +38,10 @@ func update(d: DuelState3D) -> void:
 		_trail = float(d.hull) / d.score.boss_hp
 		_hp = float(d.hp) / d.score.player_hp
 	duel = d
+	_gear.observe(d)
 	if lettering:
 		lettering.mark(d)
-	_pad = InputDevice.shared().pad
-	_legend.sync(d, _pad)
+	_legend.sync(d, InputDevice.shared().pad)
 	_phase = 54 if &"phase" in d.cues else maxi(0, _phase - 1)
 	_return = 51 if &"counter" in d.cues else maxi(0, _return - 1)
 	_result = _result + 1 if d.ended() else 0
@@ -70,6 +70,7 @@ func _draw() -> void:
 		_center(drill.response(), Vector2(mid, 75), 18, AMBER if drill.grade.is_empty() else tint)
 	else:
 		_meters(mid)
+	_gear.paint(self, _bold, duel)
 	_window(mid)
 	if duel.hurt > 20:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(RED, (duel.hurt - 20) * .012))

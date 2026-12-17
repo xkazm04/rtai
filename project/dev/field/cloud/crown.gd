@@ -122,3 +122,26 @@ static func _brow(m: CloudMetal03, s: float) -> void:
 			ridge
 		)
 	_crest(m, s)
+
+
+## Steer the face independently of the wing bank. The helm tracks Rivet until
+## a targeted cast shifts to another ally. Return to level on departure.
+static func sight(d: CloudBattle03, body: CloudManta03, angle: float) -> void:
+	var id: int = 0
+	if d.actor == d.FOE and d.kind != d.Action.TIDE:
+		id = d.victim
+	var desired: Basis = _lock(body, id)
+	if id > 0:
+		var turn: float = (
+			smoothstep(0, 21, d.age) * (1. - smoothstep(d.duration - 25, d.duration, d.age))
+		)
+		desired = _lock(body, 0).slerp(desired, turn)
+	if d.stage == d.Stage.END:
+		desired = desired.slerp(Basis.IDENTITY, smoothstep(0, 53, d.age))
+	body.prow.basis = desired * Basis(Vector3.BACK, .092 * sin(angle * .87))
+
+
+static func _lock(body: CloudManta03, id: int) -> Basis:
+	var p: Vector3 = CloudFighter03.HOME[id] + Vector3.UP * (CloudFighter03.WAIST[id] + .26)
+	var dir: Vector3 = body.prow.global_position.direction_to(p)
+	return body.global_basis.inverse() * Basis.looking_at(dir, Vector3.UP, true)

@@ -18,6 +18,7 @@ func _ready() -> void:
 	_stage = DuelStage3D.new()
 	_stage.demo = true
 	_stage.boss_id = boss
+	_stage.weapon = StringName(OS.get_environment("RTAI_DUEL_WEAPON"))
 	_stage.art = art
 	add_child(_stage)
 	@warning_ignore("return_value_discarded")

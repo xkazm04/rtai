@@ -5,8 +5,8 @@ const NAVY := Color("111d3a")
 const INK := Color("0d1226")
 const PAPER := Color("fff9ed")
 const GREY := Color("95abce")
-const BLUE := Color("1f305a")
-const TEAL := Color("008d9f")
+const BLUE := Color("192b5a")
+const TEAL := Color("01677e")
 const CYAN := Color("40faff")
 const MINT := Color("52ffd9")
 const GOLD := Color("ffbf43")
@@ -21,15 +21,18 @@ const JABS: Array[StringName] = [&"CLOUD__TAG_HIT", &"CLOUD__HALO_HIT", &"CLOUD_
 const ATTACKS: Array[StringName] = [&"CLOUD__TELL_DIVE", &"CLOUD__TELL_TIDE", &"CLOUD__TELL_LANCE"]
 const BAND: Array[StringName] = [&"CLOUD__HINT_TAG", &"CLOUD__HINT_HALO", &"CLOUD__HINT_TORQUE"]
 
+const Finish := preload("lacquer.gd")
+var film: Finish
 var _canvas: CanvasItem
 var _face := FontVariation.new()
 
 
 func _init(canvas: CanvasItem) -> void:
 	_canvas = canvas
+	film = Finish.new(canvas)
 	_face.base_font = ThemeDB.fallback_font
-	_face.variation_embolden = 1.37
-	_face.variation_transform = Transform2D(Vector2.RIGHT, Vector2(-.155, 1), Vector2.ZERO)
+	_face.variation_embolden = 1.07
+	_face.variation_transform = Transform2D(Vector2(.976, 0), Vector2(-.108, 1), Vector2.ZERO)
 
 
 func text(value: String, p: Vector2, width: float, px: int, color: Color = PAPER) -> void:
@@ -81,17 +84,11 @@ func slab(r: Rect2, tone: Color, slide: float = .46) -> void:
 
 
 func plate(r: Rect2, tone: Color, edge: Color = PAPER, slide: float = .46) -> void:
-	var back := Rect2(r.position + Vector2(-3, 4), r.size)
-	slab(back.grow(2.), Color(INK, .724), slide)
-	slab(r, edge, slide)
-	slab(r.grow(-2.31), tone, slide)
+	film.plate(r, tone, edge, slide)
 
 
 func meter(p: Vector2, length: float, height: float, f: float, tint: Color) -> void:
-	slab(Rect2(p, Vector2(length, height)), INK)
-	var w: float = clampf(f, 0., 1.) * (length - 5.)
-	if w > 0.1:
-		slab(Rect2(p, Vector2(w + height * .46, height)), tint)
+	film.meter(p, length, height, f, tint)
 
 
 func diamond(p: Vector2, r: float, tone: Color) -> void:

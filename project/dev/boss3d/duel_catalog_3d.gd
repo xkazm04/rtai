@@ -23,6 +23,7 @@ const NUMBERS: Dictionary[StringName, String] = {
 
 static var selected_boss: StringName = &"servo"
 static var selected_art: StringName
+static var selected_weapon: StringName = &"fists"
 
 
 static func rig_for(id: StringName) -> DuelRig3D:

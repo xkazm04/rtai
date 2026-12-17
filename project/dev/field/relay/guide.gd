@@ -49,7 +49,7 @@ func _bind_tips() -> void:
 func _hint() -> void:
 	var copy := ""
 	var tone := WHITE
-	if state.link.live:
+	if tether:
 		copy = _tips[&"RELAY__TETHER"]
 	elif state.tick < 153:
 		copy = _tips[&"RELAY__INTRO"]
@@ -66,7 +66,7 @@ func _hint() -> void:
 	elif state.meters < 66.:
 		copy = _tips[&"RELAY__SHIELD"]
 	elif state.meters > 308.:
-		var need := RelayRoute02.NEED - state.tagged
+		var need := RelayRoute02.NEED - tags
 		if need > 0:
 			copy = Loc.t(&"RELAY__GATHER", {"n": need})
 			tone = GOLD
@@ -121,15 +121,20 @@ func _approach() -> void:
 
 
 func _feedback() -> void:
-	if state.combo > 1 and state.chain_age > 48:
+	if chain > 1 and state.chain_age > 48:
 		var end := Vector2(347., size.y - 76.)
-		var chain := Loc.t(&"RELAY__CHAIN", {"n": state.combo})
-		var w := bold.get_string_size(chain, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 24.
+		var chain_text := Loc.t(&"RELAY__CHAIN", {"n": chain})
+		var w := bold.get_string_size(chain_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 24.
 		_strip(end, w, 28., WASH)
 		_strip(end + Vector2(-5.6, 28), w * (state.chain_age - 48) / 150., 3., CELL)
-		_label(chain, end + Vector2(w * .5, 19.), 15, CELL)
+		_label(chain_text, end + Vector2(w * .5, 19.), 15, CELL)
 	var age := RelayRun02.PULSE - state.cooldown
-	if state.struck and state.struck.kind == &"boost" and age < RelayRun02.PULSE:
+	if (
+		state.struck
+		and state.struck.kind == &"boost"
+		and age >= RelayCurrent02.CONTACT
+		and age < RelayRun02.PULSE
+	):
 		var p := size * .5 - Vector2(0, 68 + age)
 		_strip(p - Vector2(69, 19), 144, 27., WASH)
 		var copy := tr(&"RELAY__COOL")
@@ -165,7 +170,7 @@ func _brackets() -> void:
 func _rewind() -> void:
 	var bank := state.rewind
 	if bank.armed or (bank.success_tick >= 0 and state.tick - bank.success_tick < 36):
-		var at := size - Vector2(94, 187)
+		var at := size - Vector2(125, 68)
 		_strip(at - Vector2(71, 18), 146, 26., WASH)
 		_label(tr(&"RELAY__POWER"), at, 15, GOLD)
 	if state.vent <= 0 or bank.locked:

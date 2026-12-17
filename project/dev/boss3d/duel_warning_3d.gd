@@ -2,7 +2,16 @@ class_name DuelWarning3D
 extends MeshInstance3D
 ## Draw the remaining danger. Each moving leading edge samples the rig's world positions.
 const SHAPES: Dictionary[StringName, int] = {
-	&"drop": 0, &"rush": 1, &"pulse": 2, &"sort": 3, &"sweep": 4, &"clamp": 5, &"vent": 6
+	&"drop": 0,
+	&"rush": 1,
+	&"pulse": 2,
+	&"sort": 3,
+	&"sweep": 4,
+	&"clamp": 5,
+	&"vent": 6,
+	&"shear": 5,
+	&"mailshot": 7,
+	&"salvo": 7
 }
 var _shader: ShaderMaterial = ShaderMaterial.new()
 
@@ -17,16 +26,22 @@ func _init() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func project(d: DuelState3D) -> void:
+static func visible_for(d: DuelState3D) -> bool:
 	var id: StringName = d.move.id
-	visible = (
+	return (
 		d.show_areas
 		and d.tick >= d.INTRO
 		and not d.ended()
 		and not d.broken
+		and not d.reply_spent()
 		and -d.left <= DuelThreat3D.last(id)
 		and (id != &"pulse" or d.left > 0)
 	)
+
+
+func project(d: DuelState3D) -> void:
+	visible = visible_for(d)
+	var id: StringName = d.move.id
 	if not visible:
 		return
 	var windup: bool = id == &"pulse" and d.left > 0
@@ -55,10 +70,15 @@ func _shape(id: StringName, d: DuelState3D) -> void:
 			_shader.set_shader_parameter(&"first", d.pattern.sweep_at(-d.left))
 			_shader.set_shader_parameter(&"arc", d.pattern.side * DuelPattern3D.ARC)
 			_shader.set_shader_parameter(&"arm", d.pattern.arm())
-		&"clamp":
+		&"mailshot", &"salvo":
+			_shader.set_shader_parameter(&"first", ServoReply3D.shot(d, 0, maxi(0, -d.left)))
+			_shader.set_shader_parameter(&"third", ServoReply3D.shot(d, 0, ServoReply3D.FLIGHT))
+			_shader.set_shader_parameter(&"arc", ServoReply3D.SPREAD if id == &"salvo" else 0.)
+			_shader.set_shader_parameter(&"stop_at", ServoReply3D.PORT if id == &"salvo" else 0.)
+		&"clamp", &"shear":
 			_shader.set_shader_parameter(&"first", d.pattern.clamp_at(1, -d.left))
 			_shader.set_shader_parameter(&"third", d.pattern.clamp_at(0, -d.left))
-			_shader.set_shader_parameter(&"stop_at", DuelPattern3D.SHUT)
+			_shader.set_shader_parameter(&"stop_at", d.pattern.stop())
 		&"vent":
 			_shader.set_shader_parameter(&"first", d.pattern.vent_tip())
 			_shader.set_shader_parameter(&"stop_at", DuelPattern3D.THROAT)

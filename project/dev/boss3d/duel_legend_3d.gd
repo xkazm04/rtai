@@ -2,12 +2,16 @@ class_name DuelLegend3D
 extends Control
 ## Show the controls for one rotation, on device changes and while paused.
 const HINTS: Dictionary[StringName, StringName] = {
+	&"shear": &"SERVO__SHEAR",
+	&"mailshot": &"SERVO__RETURN",
+	&"salvo": &"SERVO__SALVO",
 	&"sweep": &"DELIVERY__SWEEP",
 	&"sort": &"DELIVERY__SORT",
 	&"clamp": &"DELIVERY__CLAMP",
 	&"vent": &"DELIVERY__VENT",
 	&"pulse": &"DELIVERY__PULSE"
 }
+var kit: StringName
 var _font: FontVariation = FontVariation.new()
 var _pad: bool = false
 var _help: String = ""
@@ -25,13 +29,18 @@ func sync(d: DuelState3D, pad: bool) -> void:
 	if _pad != pad:
 		_hide_at = maxi(_hide_at, d.tick + 360)
 	visible = d.tick >= d.INTRO and d.tick < _hide_at and not d.ended()
-	if _help.is_empty() or _pad != pad:
+	var current: StringName = d.gear.id if d.gear else &""
+	if _help.is_empty() or _pad != pad or current != kit:
+		kit = current
 		device(pad)
 
 
 func device(pad: bool) -> void:
 	_pad = pad
 	var text: String = tr(&"DELIVERY__PAD") if _pad else tr(&"DELIVERY__KEYS")
+	if not kit.is_empty():
+		var action: String = tr(&"SERVO__SLASH" if kit == &"sword" else &"SERVO__FIRE")
+		text = tr(&"SERVO__PAD" if pad else &"SERVO__KEYS").format({"action": action})
 	_help = ActionLabels.with_keys(text, _pad)
 	queue_redraw()
 

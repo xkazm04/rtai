@@ -24,6 +24,7 @@ var _deploy: float = 0
 var _flare: float = 0
 var _spin: float = 0
 var _cargo: DeliveryCargo = DeliveryCargo.new()
+var _guard := ServoGuard3D.new()
 var _motion: DeliveryMotion = DeliveryMotion.new()
 var _couriers: DeliverySort = DeliverySort.new()
 var _wake: DeliveryWake = DeliveryWake.new()
@@ -46,6 +47,7 @@ func setup(kit: DuelKit3D) -> void:
 	impacts = rotors
 	_couriers.setup(kit, self)
 	_wake.mount(self)
+	_guard.kit = kit
 
 
 func animate(d: DuelState3D) -> void:
@@ -69,6 +71,7 @@ func animate(d: DuelState3D) -> void:
 		_spin = fmod(_spin + spin * (1. - _fall), TAU)
 	_body(t)
 	_motion.pose(d, self)
+	_guard.animate(d, self)
 	react(d)
 	_plant.place(d, self, _motion.stance(-1.), _motion.stance(1.))
 	body.position.x += _plant.sway
@@ -148,11 +151,12 @@ func _lift(i: int, side: float, d: DuelState3D) -> void:
 	var tilt: float = lerpf(.54 + .47 * _deploy, .12, _fall)
 	var axle: Basis = Basis(Vector3.BACK, -side * .27 * (1. - _fall)) * Basis(Vector3.RIGHT, tilt)
 	var blade: Transform3D = _motion.blade(side, Transform3D(axle, hand))
+	blade = _guard.blade(side, blade)
 	hand = blade.origin
 	axle = blade.basis
 	# Support the rotating rim on the deck even during a stagger.
 	hand.y = maxf(hand.y, 1.158 * sqrt(maxf(0., 1. - axle.y.y ** 2)) + .22 * axle.y.y)
-	elbow = _motion.elbow(side, elbow, shoulder, hand)
+	elbow = _guard.elbow(side, _motion.elbow(side, elbow, shoulder, hand))
 	DuelKit3D.link(boom[i], shoulder, elbow)
 	rotors[i].position = hand
 	rotors[i].basis = axle * Basis(Vector3.UP, side * _spin)

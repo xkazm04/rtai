@@ -41,6 +41,87 @@ clock. The jump lock lasts three steps, so an early discharge must still slam on
 step three if charged and within 5 m. Avoid treating frame rate or movie duration
 as measurements of input latency.
 
+## Arm Rivet against Servo
+
+Run `node tools/dev/boss3d.mjs play`. Choose Servo, click **Kit** or press
+Left or Right to cycle the preview, then start any arena. Retry keeps that
+choice for this session. Pause and choose **Weapon and arena** to change it
+before a new fight. Fists are the initial kit. Kiln keeps its unarmed rules.
+
+Fire or Melee uses the selected weapon. Tap for one attack or hold to chain.
+Rivet aims at Servo while moving, so strafe to change the attack angle.
+The first 2D catch is still a swat or counter. After arrival the strip below
+Rivet's health shows uses remaining, recovery and the next special strike.
+The timings below count live ticks from attack start. Contact spends one use
+even on a miss or deflection. A dodge or guard before contact cancels for free.
+Movement, Counter, Jump and Ghost still work while the strip refills.
+
+| Kit | Reach | Contact / duration | Damage | Cost and opportunity |
+| --- | ---: | --- | --- | --- |
+| Pistol | 18 m | 2 / 16 | 27 | Six rounds, then a 45-tick reload. Start with Focus. Wait 25 ticks after firing before the next trigger for +32 damage and a piercing shot. |
+| Machine gun | 14 m | 6 / 9, then 1 / 4 | 12, then 10 | Spin up, then fire at 62% travel speed. Recover a cell per six idle ticks. Empty all 12 and vent for 55 ticks. |
+| Sword | 3.98 m plus lunge | 4 / 15, 6 / 18, 9 / 27 | 30, 40, 70 | Three cuts, then recover for 24 ticks. Restore one cut per 14 idle ticks. Strike over 1 m high for +19 damage. |
+
+### Give Servo evidence before it acts
+
+`ServoReply3D` sees landed strikes while Servo is upright. Store the live tick
+and whether Rivet was within 4.32 m. Clear the history on a range change and
+forget hits after 79 ticks. Only choose a reply at a natural cast boundary,
+after at least two such hits. Leave an ordinary cast between replies. A gun at
+point-blank range can earn the same pincers as a sword. A player can bait
+that response, circle the committed guard, counter or withdraw.
+
+Servo commits its guard direction at the start of the tell. The front covers
+about 57° either side. It closes nine ticks into the tell and opens when the
+countdown drops below 14. The weapon can still track its eventual attack
+until lock. A deflection costs a use and deals no damage. Focus, a heavy
+third cut, a vaulting cut or a perfect-dodge riposte pierces it. Stagger
+cancels the guard. The badge reports the current guard and contact result.
+Training prompts and floor areas remain optional.
+
+| Response | Condition | Tell | Lock | Active ticks | Recovery | Read and answer |
+| --- | --- | ---: | ---: | --- | ---: | --- |
+| Rotor pincers | Close hits and still within 5.3 m | 57 / 47 | 30 | 0–16 | 44 / 36 | Crossed horizontal rotors unfold low. Jump or retreat. |
+| Return shot | Spaced distant hits | 56 / 46 | 25 | 0–32 | 42 / 34 | One rotor shields the torso. Step off axis or counter the single disc. |
+| Three-way spread | Last three distant hits span at most 11 ticks | 64 / 54 | 25 | 0–32 | 46 / 38 | Both rotors stand upright. Dodge through the fan or counter one of its three lanes. |
+
+Use the pause menu's practice list to repeat any response with the equipped
+kit. Each attempt gets its own fresh resources and fixed initial guard axis.
+A counter holds six steps and sends the caught shot back over 14 live ticks.
+The spread is a single volley and can hurt the player at most once.
+
+### Extend a kit
+
+1. Set reach, capacity, reload, movement factor and per-stroke contact,
+   duration, damage and stress in `servo_gear.json` and update its schema.
+   Register stable IDs and exact stroke counts in `ServoSpec3D`. Reject
+   incomplete tables atomically. Keep mutable counters in `ServoArm3D` on
+   the duel. Equip when constructing a stage or drill.
+2. Author the hold points in `ServoHardware3D` and the pose in `ServoGrip3D`.
+   Inspect the off hand, muzzle, blade and helmet in a strafe and at contact.
+   Build meshes once. Reuse the arsenal effects during sustained fire.
+3. For each new response, decide what landed evidence is sufficient, commit
+   its shield axis, and publish its lock, last contact and evasion rules in
+   `DuelThreat3D`. Reuse the same path for physical poses, ETA, training
+   and damage. The disc advances 0.675 m per tick. The two outer ports are
+   0.876 m either side of center and fan outward by 0.146 radians.
+4. Add localized kit text, practice titles, a pilot that uses ordinary
+   commands and tests for cancellation, cost, miss, flank, contact and
+   return. Compare pilots with both aids off and on. These Express pilots
+   finished at 100 HP in 1,988 steps with fists, 1,340 with pistol, 2,017
+   with machine gun and 1,410 with sword, including arrival and hit-stop.
+
+To record a kit, set the film process environment to `pistol`, `machine_gun`
+or `sword`. Each take writes the same master, so save its MP4 before
+recording another. An unset weapon records fists.
+
+~~~powershell
+$env:RTAI_DUEL_WEAPON = "pistol"
+node tools/dev/boss3d.mjs film servo express
+Copy-Item build/boss3d/servo-express.mp4 build/boss3d/pistol.mp4
+Remove-Item Env:RTAI_DUEL_WEAPON
+~~~
+
 ## The seven signatures
 
 A tell counts down through zero. Lock is the number of live ticks still to go
@@ -176,7 +257,7 @@ graphics device for the live benchmark and run the two films separately.
 
 ~~~powershell
 node tools/dev/boss3d.mjs check
-node tools/tests/run_unit.mjs --select=test_studio_boss,test_boss3d,test_delivery_duel,test_delivery_timing,test_duel_brain,test_duel_drill
+node tools/tests/run_unit.mjs --select=test_servo_gear,test_studio_boss,test_boss3d,test_delivery_duel,test_delivery_timing,test_duel_brain,test_duel_drill
 node tools/dev/boss3d.mjs study
 node tools/dev/boss3d.mjs review
 node tools/dev/boss3d.mjs training

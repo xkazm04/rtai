@@ -48,13 +48,14 @@ func animate(d: RelayRun02, debris: RelayScrap02, calm: bool) -> void:
 		return
 	var frame := d.tick
 	var f := unit.impact
-	var wobble := f.flinch(frame) * (.44 if calm else 1.)
+	var pending := frame - f.tick < RelayCurrent02.CONTACT
+	var wobble := Vector3.ZERO if pending else f.flinch(frame) * (.44 if calm else 1.)
 	var swing := sin(frame * .091 + unit.serial * 1.33)
 	var size := smoothstep(-34., -27., unit.position.z)
 	var rise := 0.
 	if unit.kind == &"relay":
 		size *= 1.41
-	elif unit.kind == &"boost" and not unit.layers:
+	elif unit.kind == &"boost" and not unit.layers and not pending:
 		rise = 1. - unit.blink / 11.
 		size *= 1. - rise * rise
 		wobble *= .22
@@ -80,7 +81,8 @@ func _track(eye: Vector3, alerted: bool) -> void:
 func _act(frame: int, swing: float, kick: Vector3) -> void:
 	var shock := absf(kick.x)
 	var blink := unit.kind == &"post" and (frame + unit.serial * 57) % 161 > 154
-	_skin.set_shader_parameter(&"flash", pow(unit.blink / 11., 2.8) * .268)
+	var light := .0 if frame - unit.impact.tick < RelayCurrent02.CONTACT else unit.blink / 10.
+	_skin.set_shader_parameter(&"flash", pow(light, 2.8) * .268)
 	_head.mesh = _stock.blink if blink else _stock.heads[unit.kind]
 	var listen := .071 + .51 * _look.y + .041 * swing
 	_head.rotation = Vector3(listen, _look.x, -.091 * swing) - kick * .56

@@ -81,9 +81,7 @@ static func helmet() -> ArrayMesh:
 		m.drum(Vector3(.451 * side, .027, -.046), .078, .026, m.MILK, m.AXLE)
 		m.drum(Vector3(.459 * side, .027, -.046), .041, .033, m.IRON, m.AXLE)
 		_cable(m, side)
-	for h: float in [-.137, 0., .137, .25]:
-		m.bolt(Vector3(0, h, -.35), .021)
-	m.box(Vector3(0, -.115, -.343), Vector3(.527, .063, .029), m.IRON, .011)
+	_back(m)
 	return m.finish()
 
 
@@ -113,3 +111,15 @@ static func collar(m: CloudMetal03) -> void:
 		m.box(p, Vector3(.106, .222, .037), PAINT, .01, basis * Basis(Vector3.BACK, -.606))
 	m.drum(Vector3(0, .501, 0), .435, .035, m.INK)
 	m.drum(Vector3(0, .53, 0), .345, .061, m.IRON)
+
+
+static func _back(m: CloudMetal03) -> void:
+	m.box(Vector3(0, .015, -.325), Vector3(.574, .467, .091), m.CREAM, .061)
+	m.box(Vector3(0, .047, -.371), Vector3(.402, .221, .042), m.INK, .034)
+	for i: int in 3:
+		m.box(Vector3(0, .107 - .06 * i, -.396), Vector3(.286, .028, .024), m.STEEL, .011)
+	for side: float in [-1., 1.]:
+		for h: float in [-.135, .169]:
+			m.bolt(Vector3(side * .222, h, -.384), .021)
+	m.box(Vector3(0, -.139, -.381), Vector3(.271, .05, .024), m.TAR, .011)
+	m.box(Vector3(0, -.139, -.396), Vector3(.196, .026, .014), m.CYAN, .006)

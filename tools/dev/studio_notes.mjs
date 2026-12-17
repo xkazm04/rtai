@@ -3,9 +3,9 @@
 export const shots = {
   '02': {
     title: 'The courier still has a grip',
-    body: 'Rivet’s articulated pincer opens to vent the spool. Watch the rig kick on contact, then follow a broken carrier as its panels bounce down the train.',
+    body: 'Rivet braces the spool, squeezes the trigger and catches the recoil with both hands. The carrier breaks apart when the bolt reaches it.',
     engine: 'A power window, hit events and individual break points drive the hand, the target and the debris together.',
-    marks: [31, 1, 120, 527, 1010, 2430, 3745, 4124], compare: [1, 1], start: 0,
+    marks: [27, 1, 24, 26, 31, 527, 598, 4096], compare: [1, 1], start: 0,
   },
   '04': {
     title: 'The back end can let go',
@@ -43,7 +43,7 @@ export const shots = {
     title: 'The cost of a quick win',
     body: 'Link all three party members to free Daystar. In the alternate run, stripping the first collector ends the rescue. Watch the crippled manta struggle to fly.',
     engine: 'A shared command clock and separate role effects let the same party rescue a creature or dismantle it. The choice changes the animation and the outcome.',
-    marks: [3385, 30, 458, 766, 1665, 2887, 3541, 3635], compare: [30, 30], start: 56, alternateStart: 14.9,
+    marks: [520, 30, 105, 213, 370, 527, 1257, 4100], compare: [30, 30], start: 3.25, alternateStart: 8.25,
   },
   '06': {
     title: 'The dock counts people as cargo',

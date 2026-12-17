@@ -13,6 +13,7 @@ const TAPS: Dictionary[StringName, int] = {
 @export var art: StringName
 var duel: DuelState3D
 var pilot_ticks: int = 0
+var weapon: StringName
 var camera: DuelCamera3D = DuelCamera3D.new()
 var kit: DuelKit3D = DuelKit3D.new()
 var worker: DuelWorker3D = DuelWorker3D.new()
@@ -64,7 +65,7 @@ func _ready() -> void:
 	hud.lettering = style.make_lettering()
 	layer.add_child(hud)
 	layer.visible = not preview
-	worker.setup(kit)
+	worker.setup(kit, duel.gear)
 	rig.setup(kit)
 	intro.rig = rig
 	_mount()
@@ -78,9 +79,11 @@ func _exit_tree() -> void:
 func _select() -> void:
 	if boss_id.is_empty():
 		boss_id = DuelCatalog3D.selected_boss
+		weapon = DuelCatalog3D.selected_weapon
 		if art.is_empty():
 			art = DuelCatalog3D.selected_art
 	duel = DuelState3D.new(boss_id)
+	duel.equip(weapon)
 	if art.is_empty():
 		art = duel.score.style
 	rig = DuelCatalog3D.rig_for(duel.score.rig)

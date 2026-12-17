@@ -1,0 +1,169 @@
+{
+  "$id": "gtai.servo_gear/1",
+  "additionalProperties": false,
+  "properties": {
+    "focus": {
+      "maximum": 80,
+      "minimum": 12,
+      "type": "integer"
+    },
+    "focus_bonus": {
+      "maximum": 200,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "memory": {
+      "maximum": 180,
+      "minimum": 30,
+      "type": "integer"
+    },
+    "replies": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "damage": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "id": {
+            "enum": [
+              "shear",
+              "mailshot",
+              "salvo"
+            ],
+            "type": "string"
+          },
+          "lead": {
+            "maximum": 20,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "radius": {
+            "maximum": 3,
+            "minimum": 0.2,
+            "type": "number"
+          },
+          "recovery": {
+            "maximum": 120,
+            "minimum": 48,
+            "type": "integer"
+          },
+          "tell": {
+            "maximum": 120,
+            "minimum": 49,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "damage",
+          "id",
+          "lead",
+          "radius",
+          "recovery",
+          "tell"
+        ],
+        "type": "object"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.servo_gear/1"
+    },
+    "weapons": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "capacity": {
+            "maximum": 30,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "id": {
+            "enum": [
+              "pistol",
+              "machine_gun",
+              "sword"
+            ],
+            "type": "string"
+          },
+          "reach": {
+            "maximum": 24,
+            "minimum": 1,
+            "type": "number"
+          },
+          "reload": {
+            "maximum": 150,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "strokes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "contact": {
+                  "maximum": 20,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "damage": {
+                  "maximum": 250,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "duration": {
+                  "maximum": 60,
+                  "minimum": 2,
+                  "type": "integer"
+                },
+                "stress": {
+                  "maximum": 80,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "contact",
+                "damage",
+                "duration",
+                "stress"
+              ],
+              "type": "object"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          },
+          "travel": {
+            "maximum": 1,
+            "minimum": 0.2,
+            "type": "number"
+          }
+        },
+        "required": [
+          "capacity",
+          "id",
+          "reach",
+          "reload",
+          "strokes",
+          "travel"
+        ],
+        "type": "object"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    }
+  },
+  "required": [
+    "focus",
+    "focus_bonus",
+    "memory",
+    "replies",
+    "schema",
+    "weapons"
+  ],
+  "type": "object"
+}

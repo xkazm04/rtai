@@ -8,8 +8,8 @@ enum Action { STRIKE, LINK, COVER, SCRAP, DIVE, TIDE, LANCE }
 const FOE: int = 3
 const MAX_HP: Array[int] = [162, 128, 182, 1750]
 const NEED: int = 60
-const CONTACT: Array[int] = [39, 52, 34, 56, 52, 63, 45]
-const LENGTH: Array[int] = [81, 101, 63, 118, 103, 119, 96]
+const CONTACT: Array[int] = [47, 52, 34, 56, 55, 63, 45]
+const LENGTH: Array[int] = [100, 109, 63, 118, 110, 119, 96]
 const COST: Array[int] = [0, 17, -16, 23]
 
 var stage: Stage = Stage.CHOOSE
@@ -17,7 +17,7 @@ var kind: int = Action.STRIKE
 var actor: int
 var cursor: int = Action.LINK
 var hp: Array[int] = MAX_HP.duplicate()
-var energy: Array[int] = [60, 28, 16]
+var energy: Array[int] = [60, 60, 60]
 var tuned: Array[int] = [0, 0, 0]
 var change: Array[int] = [0, 0, 0, 0]
 var watch := CloudWatch03.new()
@@ -64,6 +64,8 @@ func _offer() -> void:
 	turns += 1
 	actor = watch.active(hp)
 	cursor = Action.LINK if actor < FOE and energy[actor] >= NEED else Action.STRIKE
+	if turns == 1 or (turns == 4 and actor == 0):
+		cursor = Action.STRIKE
 	_forecast()
 	stage = Stage.CHOOSE
 	if actor == FOE:

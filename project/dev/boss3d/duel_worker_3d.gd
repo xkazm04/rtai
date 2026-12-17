@@ -8,11 +8,14 @@ var glove: Array[MeshInstance3D] = []
 var thigh: Array[MeshInstance3D] = []
 var boot: Array[MeshInstance3D] = []
 var gait: float = 0.0
+var grip := ServoGrip3D.new()
 var _pose: DuelPose3D = DuelPose3D.new()
 var _tick: int = -1
 
 
-func setup(kit: DuelKit3D) -> void:
+func setup(kit: DuelKit3D, gear: ServoArm3D = null) -> void:
+	if gear:
+		grip.mount(self, kit, gear.id)
 	coat = kit.part(self, &"Coat", 0)
 	helmet = kit.part(self, &"Helmet", 0)
 	for i: int in 2:
@@ -31,10 +34,11 @@ func animate(d: DuelState3D) -> void:
 	rotation.y = atan2(dir.x, dir.y)
 	position = DuelKit3D.at(d.player, d.height())
 	_pose.update(d, rotation.y)
+	grip.shape(d, _pose)
 	gait = _pose.stride * TAU
-	coat.position = _pose.chest()
+	coat.position = _pose.chest() + grip.offset
 	coat.position.y += .017 * sin(d.tick * .084)
-	coat.rotation = _pose.twist()
+	coat.rotation = _pose.twist() + grip.twist
 	helmet.position = coat.transform * Vector3(0, .542, .031)
 	var pitch: float = -.14 + coat.rotation.x * .33 - .31 * _pose.toss
 	pitch += .43 * _pose.lost - .16 * _pose.won + .26 * _pose.land
@@ -43,11 +47,12 @@ func animate(d: DuelState3D) -> void:
 		var side: float = i * 2 - 1
 		_arm(i, side)
 		_leg(i, side, fposmod(_pose.stride + i * .5, 1.))
+	grip.place(self)
 
 
 func _arm(i: int, side: float) -> void:
 	var shoulder: Vector3 = coat.transform * Vector3(side * .344, .105, 0)
-	var goal: Vector3 = coat.position + _pose.fist(side) - shoulder
+	var goal: Vector3 = coat.position + grip.target(side, _pose.fist(side)) - shoulder
 	# Elbows flare out on the draw, then the forearms straighten into contact.
 	var pole := Vector3(side * (.63 + _pose.wind), -.89, -.54)
 	var forward: Vector3 = goal.normalized()

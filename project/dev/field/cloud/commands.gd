@@ -12,8 +12,8 @@ func _init(canvas: CanvasItem, pen: CloudInk03) -> void:
 
 
 func _bounds(i: int, selected: bool) -> Rect2:
-	var left: float = [18., 36., 36., 18.][i]
-	return Rect2(left, -234. + 55. * i, 234. if selected else 213., 51.)
+	var left: float = [31., 50., 51., 29.][i]
+	return Rect2(left, -234. + 55. * i, 218. if selected else 201., 51.)
 
 
 func hover(pointer: Vector2, selected: int) -> int:
@@ -38,7 +38,7 @@ func paint(d: CloudBattle03, pad: bool, mouse: bool) -> void:
 
 func _choices(d: CloudBattle03) -> void:
 	var p := _pen
-	p.slab(Rect2(-47, -236, 178, 225), p.NAVY, 0.)
+	p.film.glaze(Rect2(-48, -236, 117, 225), p.INK, p.BLUE, 0.)
 	for i: int in 4:
 		var selected: bool = i == d.cursor
 		var locked: bool = d.salvage.locked(d, i)
@@ -53,15 +53,25 @@ func _choices(d: CloudBattle03) -> void:
 			edge = p.ROSE if d.salvage.armed else p.GOLD
 		if locked:
 			edge = p.ROSE if d.error else p.GREY
-		p.slab(Rect2(r.position - Vector2(18, 0), Vector2(44, 51)), p.HOT, slide)
-		if selected:
-			p.slab(r.grow(6.), Color(edge, .29), slide)
+		p.film.glaze(
+			Rect2(r.position - Vector2(21, 0), Vector2(17 + 51 * slide, 51)), p.HOT, p.GOLD, slide
+		)
 		var tone: Color = p.TEAL if selected and not locked else p.BLUE
 		p.plate(r, tone, edge, slide)
-		var at: Vector2 = r.position + Vector2(46, 26)
+		if selected:
+			p.film.shine(r, edge, slide)
+		var at: Vector2 = r.position + Vector2(35. + slide * 24., 26)
 		var ink: Color = p.GREY if locked else p.PAPER
 		p.symbol(i, at, ink)
-		p.text(label.to_upper(), at + Vector2(22, 7), 109, 20, ink)
+		var line := Vector2(27, 0) + at
+		_canvas.draw_line(
+			line + Vector2(slide * 13., -14),
+			line + Vector2(-slide * 13., 14),
+			Color(ink, .39),
+			1.2,
+			true
+		)
+		p.text(label.to_upper(), at + Vector2(34, 7), 97, 19, ink)
 		if selected:
 			p.arrow(at + Vector2(144, 0), 11, p.PAPER)
 		if i == 1 and not selected:
@@ -88,12 +98,14 @@ func _guide(d: CloudBattle03, pad: bool, mouse: bool) -> void:
 		if d.salvage.ruined():
 			message = tr(&"CLOUD__PRICE")
 		p.text(message, Vector2(311, -129), 314, 16, p.ROSE if d.salvage.armed else p.GOLD)
-	p.slab(Rect2(285, -116, 340, 100), Color(p.INK, .87), .339)
-	p.slab(Rect2(301, -116, 321, 3), p.CYAN)
+	p.film.glaze(Rect2(280, -117, 352, 103), Color(p.BLUE, .969), Color(p.INK, .967), .296)
+	p.film.rim(Rect2(280, -117, 352, 103), p.INK, 2., .296)
+	p.slab(Rect2(309, -117, 323, 3), p.CYAN)
+	p.slab(Rect2(284, -44, 322, 27), Color(p.INK, .72), .296)
 	p.text(move.to_upper(), Vector2(301, -87), 319, 19, p.MINT)
-	p.text(detail, Vector2(290, -60), 319, 16)
+	p.text(detail, Vector2(293, -60), 321, 16)
 	var hint: StringName = &"CLOUD__PAD" if pad else &"CLOUD__KEYS"
-	p.text(tr(&"CLOUD__MOUSE" if mouse else hint), Vector2(287, -32), 311, 15, p.GOLD)
+	p.text(tr(&"CLOUD__MOUSE" if mouse else hint), Vector2(287, -25), 311, 15, p.GOLD)
 
 
 func _scrap_info(d: CloudBattle03) -> String:
@@ -117,9 +129,12 @@ func _timing(d: CloudBattle03, pad: bool, mouse: bool) -> void:
 		tone = p.MINT
 	elif d.pressed:
 		tone = p.ROSE
-	var center := Vector2(103, -110)
-	p.plate(Rect2(73, -143, 346, 75), p.NAVY, tone, .4)
-	p.text(p.label(d).to_upper(), Vector2(163, -110), 214, 22, p.PAPER)
+	var center := Vector2(85, -75)
+	var tag := Rect2(53, -113, 318, 78)
+	p.plate(tag, p.NAVY, tone)
+	if d.perfect or (lit and not d.pressed):
+		p.film.shine(tag, tone)
+	p.text(p.label(d).to_upper(), Vector2(141, -79), 190, 21, p.PAPER)
 	var hint: String = tr(&"CLOUD__PARRY" if foe else &"CLOUD__BEAT")
 	if d.perfect:
 		hint = tr(&"CLOUD__BLOCK" if foe else &"CLOUD__PERFECT")
@@ -129,18 +144,16 @@ func _timing(d: CloudBattle03, pad: bool, mouse: bool) -> void:
 		hint = tr(&"CLOUD__MISSED")
 	elif lit:
 		hint = tr(&"CLOUD__NOW")
-	p.text(hint, Vector2(154, -85), 223, 16, tone)
-	_canvas.draw_circle(center, 51, p.INK)
-	_canvas.draw_circle(center, 47, p.BLUE)
-	_canvas.draw_arc(center, 43, 0, TAU, 64, p.PAPER, 3., true)
+	p.text(hint, Vector2(130, -52), 196, 15, tone)
+	p.film.dial(center, tone, float(d.age) / d.contact)
 	var radius: float = (
-		43. + clampf(float(diff) / float(d.contact - d.flight.window), -.52, 1.) * 47.
+		39. + clampf(float(diff) / float(d.contact - d.flight.window), -.52, 1.) * 33.
 	)
 	if not d.pressed and d.age < d.contact:
 		_canvas.draw_arc(center, radius, 0, TAU, 64, p.INK, 8., true)
 		_canvas.draw_arc(center, radius, 0, TAU, 64, tone, 4., true)
 	else:
-		p.symbol(2 if foe else 0, center, tone)
+		p.symbol(2 if foe else d.kind, center, tone)
 		return
 	var button: StringName = &"CLOUD__TAP_PAD" if pad else &"CLOUD__TAP"
 	p.text(tr(&"CLOUD__CLICK" if mouse else button), center - Vector2(37, -7), 74, 20, tone)

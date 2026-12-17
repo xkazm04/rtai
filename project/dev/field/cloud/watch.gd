@@ -7,7 +7,7 @@ const INTERVAL: Array[int] = [91, 98, 116, 69]
 const PREVIEW: int = 9
 
 var order: Array[int] = []
-var _due: Array[int] = [0, 27, 38, 51]
+var _due: Array[int] = [62, 23, 0, 9]
 
 
 func active(hp: Array[int]) -> int:

@@ -3,15 +3,16 @@ extends Node3D
 ## A small forward-kinematic rig for each postal bot. Feet stay on the
 ## carrier while the chassis loads up. The struts follow separate knee hubs.
 const HOME: Array[Vector3] = [
-	Vector3(-1.064, 0, -.268), Vector3(-4.291, 0, -2.822), Vector3(-3.971, 0, -6.667)
+	Vector3(-.643, 0, -.496), Vector3(-4.551, 0, -2.931), Vector3(-3.758, 0, -6.212)
 ]
-const YAW: Array[float] = [.451, .884, 1.047]
+const YAW: Array[float] = [1.475, 1.263, 1.279]
 const HEIGHT: Array[float] = [.939, .967, 1.037]
 const WAIST: Array[float] = [1.207, 1.956, 1.314]
 const NECK: Array[float] = [.836, .632, .731]
 const SHOULDER: Array[Vector3] = [
 	Vector3(.51, .106, 0), Vector3(.427, .151, 0), Vector3(.789, .21, 0)
 ]
+var rifle: CloudRifle03
 var id: int
 var palm: Vector3
 var head: MeshInstance3D
@@ -45,6 +46,10 @@ func build(index: int) -> void:
 	scale = Vector3.ONE * HEIGHT[id]
 	chest = CloudMetal03.attach(self, CloudShells03.chest(id), paint)
 	head = CloudMetal03.attach(chest, CloudFaces03.make(id), paint, Vector3.UP * NECK[id])
+	if id == 0:
+		rifle = CloudRifle03.new()
+		chest.add_child(rifle)
+		rifle.build(paint)
 	var poses: Array[ArrayMesh] = [CloudLimbs03.shoulder(id), CloudLimbs03.forearm(id)]
 	for i: int in 2:
 		var arm := CloudMetal03.attach(chest, poses[0], paint)
@@ -83,13 +88,14 @@ func pose(d: CloudBattle03, aim: Vector3) -> void:
 	_ward = _path.ward + _path.brace
 	_down = move_toward(_down, float(d.hp[id] == 0), .052)
 	glow = move_toward(glow, float(d.stage == d.Stage.CHOOSE and d.actor == id), .11)
-	paint.set_shader_parameter(&"powered", .089 * glow + .143 * _link + .127 * _ward)
-	paint.set_shader_parameter(&"flash", .394 * _hurt)
+	_path.lights(paint, glow, d.change[id])
 	position = _path.at
 	rotation = Vector3(_path.pitch, _path.yaw, _path.roll)
 	_pose_special(d)
 	_torso(aim)
 	_limbs()
+	if rifle:
+		rifle.seat(d, self, aim)
 
 
 func _pose_special(d: CloudBattle03) -> void:
@@ -135,13 +141,11 @@ func _torso(aim: Vector3) -> void:
 		- .473 * _link * float(id == 1)
 	)
 	chest.rotation.z = .047 * cos(_path.clock * 2.67) + .209 * _hurt - .27 * _path.recoil
-	var gaze: Vector3 = to_local(aim)
-	head.rotation.y = clampf(
-		atan2(gaze.x, gaze.z) - chest.rotation.y, -.32, .174 if id == 0 else .48
-	)
-	head.rotation.x = (
-		-.145 - .106 * glow + .366 * _down - .11 * _link - .312 * _cheer + .36 * _path.mourn
-	)
+	if id == 0:
+		chest.rotation.y = .047 * breath - .091 * _ward - .062 * _load
+		chest.rotation.x += -.183 * _load - .15 * _off
+		chest.rotation.z *= .34
+	_path.track(head, chest.to_local(aim), _down, _cheer)
 	if id == 2:
 		wheel.rotation.x = -.33 * _path.clock + _off * PI * 3.
 	if id == 1:
@@ -154,6 +158,9 @@ func _limbs() -> void:
 		var socket: Vector3 = SHOULDER[id]
 		socket.x *= s
 		arms[i].position = socket
+		if id == 0:
+			_leg(i, s)
+			continue
 		var forward: float = .17 + .136 * sin(_path.clock * 3. + i * PI)
 		if id == 2 and i == 1:
 			forward += .665 * (1. - _off)
@@ -178,10 +185,10 @@ func _limbs() -> void:
 
 
 func _leg(i: int, s: float) -> void:
-	var step: float = .217 if id == 1 else .466
-	var p := Vector3(step * s, .0, -.179 * s)
-	p.y += .164 * _off * float(i == 0)
-	p.z += .329 * s * (_off - _path.ward)
+	var step: float = .217 if id == 1 else .333
+	var p := Vector3(step * s, .0, (.389 if id == 0 else -.179) * s)
+	p.y += .164 * _off * float(i == 0 and id != 0)
+	p.z += (.329 if id == 1 else .093) * s * (_off - _path.ward)
 	p.x += .094 * s * _ward
 	feet[i].position = p
 	feet[i].rotation.y = s * .236

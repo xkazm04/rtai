@@ -7,34 +7,34 @@ func test_first_cut_must_be_confirmed_and_can_be_cancelled() -> void:
 	d.advance(d.Action.SCRAP, true)
 	assert_true(d.salvage.armed)
 	assert_eq(d.stage, d.Stage.CHOOSE)
-	assert_eq(d.energy[0], 60)
+	assert_eq(d.energy[2], 60)
 	d.advance(d.Action.COVER, false)
 	assert_false(d.salvage.armed)
 	d.advance(d.Action.SCRAP, true)
 	d.advance(d.Action.SCRAP, true)
 	assert_eq(d.stage, d.Stage.CAST)
-	assert_eq(d.energy[0], 0)
+	assert_eq(d.energy[2], 0)
 	for i: int in d.contact - 1:
 		d.advance(-1, false)
 	assert_false(d.salvage.ruined())
 	assert_eq(d.hp[d.FOE], initial)
 	d.advance(-1, true)
-	assert_eq(d.salvage.taken[0], d.tick)
-	assert_eq(d.hp[d.FOE], initial - 259)
+	assert_eq(d.salvage.taken[2], d.tick)
+	assert_eq(d.hp[d.FOE], initial - 306)
 	assert_true(d.angry)
 	assert_true(d.perfect)
 
 
 func test_link_and_salvage_both_respect_charge_and_only_one_cut_per_crew_member() -> void:
 	var d := CloudBattle03.new()
-	d.energy[0] = 59
+	d.energy[2] = 59
 	for i: int in [d.Action.SCRAP, d.Action.LINK]:
 		d.advance(i, true)
 		assert_eq(d.stage, d.Stage.CHOOSE)
-		assert_eq(d.energy[0], 59)
+		assert_eq(d.energy[2], 59)
 		assert_gt(d.error, 0)
-	d.energy[0] = 60
-	d.salvage.taken[0] = 0
+	d.energy[2] = 60
+	d.salvage.taken[2] = 0
 	d.advance(d.Action.SCRAP, true)
 	assert_false(d.salvage.armed)
 	assert_eq(d.stage, d.Stage.CHOOSE)
@@ -44,7 +44,7 @@ func test_link_and_salvage_both_respect_charge_and_only_one_cut_per_crew_member(
 
 func test_last_link_cannot_restore_an_ejected_collector() -> void:
 	var d := CloudBattle03.new()
-	d.tuned = [2, 3, 3]
+	d.tuned = [3, 3, 2]
 	d.salvage.taken[1] = 0
 	d.advance(d.Action.LINK, true)
 	for i: int in d.contact:
@@ -85,7 +85,7 @@ func test_different_button_timing_and_phase_do_not_duplicate_contact() -> void:
 					assert_eq(beat, -1.)
 				elif i == d.contact or i == d.contact + 5:
 					assert_eq(beat, 0.)
-			assert_eq(d.salvage.taken[0], start + d.contact)
+			assert_eq(d.salvage.taken[2], start + d.contact)
 			perfect += int(d.perfect)
 		assert_eq(perfect, 11 if flight else 17)
 
@@ -120,7 +120,7 @@ func test_switching_route_cancels_the_armed_salvage_before_any_charge_is_paid() 
 	assert_eq(d.stage, d.Stage.CHOOSE)
 	d.advance(d.Action.SCRAP, true)
 	assert_true(d.salvage.armed)
-	assert_eq(d.energy[0], 60)
+	assert_eq(d.energy[2], 60)
 	assert_false(d.salvage.ruined())
 
 
@@ -128,9 +128,10 @@ func test_siphon_preview_accounts_for_sun_thief_and_charge_cap() -> void:
 	var d := CloudBattle03.new()
 	_flare(d)
 	d.advance(d.Action.STRIKE, true)
-	for i: int in d.duration:
+	while d.stage == d.Stage.CAST:
 		d.advance(-1, false)
 	assert_eq(d.actor, 1)
+	d.volleys = 0
 	d.energy = [91, 96, 99]
 	d.advance(d.Action.SCRAP, true)
 	assert_eq(d.target(), 0)
@@ -158,7 +159,7 @@ func test_recovery_times_leave_room_for_every_hold() -> void:
 
 func test_final_link_wins_a_tie_with_zero_hull() -> void:
 	var d := CloudBattle03.new()
-	d.tuned = [2, 3, 3]
+	d.tuned = [3, 3, 2]
 	d.hp[d.FOE] = 1
 	d.advance(d.Action.LINK, true)
 	for i: int in d.contact:

@@ -10,6 +10,7 @@ var _paint := CloudMetal03.enamel(false)
 var _floor := ShaderMaterial.new()
 var _sun := DirectionalLight3D.new()
 var _sky := Sky.new()
+var _drift: bool
 var _mail: Array[MeshInstance3D] = []
 var _loads: Array[Node3D] = []
 
@@ -48,11 +49,14 @@ func _light(camera: Camera3D) -> void:
 	brush.shader = preload("ocean.gdshader")
 	brush.set_shader_parameter(&"seascape", preload("bluewater.png"))
 	_sky.sky_material = brush
-	_sky.radiance_size = Sky.RADIANCE_SIZE_128
+	_sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	_drift = not PlayerSettings.shared().reduced_motion
+	_sky.radiance_size = Sky.RADIANCE_SIZE_256
 	var env := Environment.new()
 	env.sky = _sky
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.ambient_light_color = Color("bed7ff")
 	env.ambient_light_energy = .03
 	env.ssao_enabled = true
@@ -61,8 +65,8 @@ func _light(camera: Camera3D) -> void:
 	env.ssao_light_affect = .772
 	env.glow_enabled = true
 	env.glow_bloom = .008
-	env.glow_intensity = .681
-	env.glow_strength = .759
+	env.glow_intensity = .789
+	env.glow_strength = .806
 	camera.environment = env
 	add_child(_sun)
 	_sun.rotation_degrees = Vector3(-47, 105, 0)
@@ -140,6 +144,9 @@ func _perimeter() -> void:
 
 
 func drift(t: float, team: Array[CloudFighter03]) -> void:
+	if _drift:
+		var brush := _sky.sky_material as ShaderMaterial
+		brush.set_shader_parameter(&"flight_time", t)
 	_floor.set_shader_parameter(&"tag", team[0].position)
 	_floor.set_shader_parameter(&"halo", team[1].position)
 	_floor.set_shader_parameter(&"torque", team[2].position)

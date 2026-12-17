@@ -12,6 +12,10 @@ const RIVET := preload("res://features/characters/art/view/p55/rivet_bust_card.p
 
 var state: RelayRun02
 var bold := FontVariation.new()
+var tags: int
+var chain: int
+var layers: int
+var tether: bool
 
 
 func _ready() -> void:
@@ -20,6 +24,17 @@ func _ready() -> void:
 	bold.base_font = ThemeDB.fallback_font
 	bold.variation_embolden = 1.62
 	bold.variation_transform = Transform2D(Vector2.RIGHT, Vector2(-.18, 1.), Vector2.ZERO)
+
+
+func sync() -> void:
+	# Freeze only the confirmed-target counters for the bolt's travel. The actual
+	# mission keeps advancing, including when a rendered frame is skipped.
+	if RelayCurrent02.in_flight(state):
+		return
+	tags = state.tagged
+	chain = state.combo
+	layers = state.course.flights[-1].layers
+	tether = state.link.live
 
 
 func _draw() -> void:
@@ -34,7 +49,13 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), heat)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(ALERT, heat.a * 3.), false, 32.)
 	_integrity(Vector2(62, bot))
-	_gauge(size - Vector2(94, 94))
+	if (
+		size.aspect() < 1.55
+		or state.cells <= 2
+		or state.vent > 0
+		or PlayerSettings.shared().reduced_motion
+	):
+		_gauge(size - Vector2(94, 94))
 	_sight(center)
 	_task(center.x)
 
@@ -120,16 +141,16 @@ func _gauge(p: Vector2) -> void:
 func _task(x: float) -> void:
 	var relay := state.course.flights[-1]
 	var ready := relay.position.z >= -RelayRoute02.RANGE
-	var tone := CELL if state.tagged >= RelayRoute02.NEED else GOLD
-	var count := str(state.tagged) + "/" + str(RelayRoute02.NEED)
+	var tone := CELL if tags >= RelayRoute02.NEED else GOLD
+	var count := str(tags) + "/" + str(RelayRoute02.NEED)
 	var action := tr(&"RELAY__TAG")
-	if state.tagged >= RelayRoute02.NEED:
+	if tags >= RelayRoute02.NEED:
 		action = tr(&"RELAY__READY")
-		count = str(state.tagged)
+		count = str(tags)
 	if ready:
 		action = tr(&"RELAY__FETCH")
-		count = str(RelayRoute02.RELAY_LAYERS - relay.layers) + "/" + str(RelayRoute02.RELAY_LAYERS)
-	if state.link.live:
+		count = str(RelayRoute02.RELAY_LAYERS - layers) + "/" + str(RelayRoute02.RELAY_LAYERS)
+	if tether:
 		action = tr(&"RELAY__RETURN")
 		count = "%d%%" % roundi(state.link.progress * 100. / RelayRetrieval02.TICKS)
 	var p := Vector2(x - 134., 21.)
@@ -144,7 +165,9 @@ func _sight(p: Vector2) -> void:
 	var locked := state.focus != null
 	var tone := CELL if locked else WHITE
 	var radius := 26. if locked else 39.
-	var recent := state.cooldown > 6 and state.struck != null
+	var recent := (
+		state.cooldown > 6 and state.struck != null and not RelayCurrent02.in_flight(state)
+	)
 	draw_circle(p, 5.6, Color(INK, .45), true, -1., true)
 	draw_circle(p, 3.8, CELL, true, -1., true)
 	for i: int in 4:

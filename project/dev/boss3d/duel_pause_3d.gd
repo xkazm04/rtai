@@ -45,8 +45,11 @@ func _build(column: VBoxContainer) -> void:
 	column.add_child(TestMenuStyle.label(tr(&"DELIVERY__PAUSE"), 32, DuelHud3D.PAPER))
 	_first = _button(column, tr(&"DELIVERY__RESUME"), _resume)
 	_retry_button = _button(column, tr(&"DELIVERY__RESTART"), _retry)
+	var change: StringName = (
+		&"SERVO__WORKSHOP" if state.score.id == &"servo" else &"DELIVERY__STYLES"
+	)
 	@warning_ignore("return_value_discarded")
-	_button(column, tr(&"DELIVERY__STYLES"), _choose)
+	_button(column, tr(change), _choose)
 	column.add_child(TestMenuStyle.label(tr(&"DELIVERY__AIDS"), 17, DuelHud3D.AMBER))
 	_practice = _button(column, tr(&"DRILL__CHOOSE"), _select)
 	_areas = _button(column, "", _toggle.bind(true))
@@ -59,7 +62,7 @@ func _drills(column: VBoxContainer) -> void:
 	column.add_theme_constant_override(&"separation", 10)
 	column.add_child(TestMenuStyle.label(tr(&"DRILL__PICK"), 25, DuelHud3D.PAPER))
 	_mix = _button(column, tr(&"DRILL__MIX"), _begin.bind(&""))
-	for key: StringName in state.score.moves:
+	for key: StringName in DuelDrill3D.choices(state):
 		@warning_ignore("return_value_discarded")
 		_button(column, tr(DuelDrill3D.TITLES[key]), _begin.bind(key))
 	@warning_ignore("return_value_discarded")
@@ -115,6 +118,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_resume()
 	else:
 		get_tree().paused = true
+		_legend.kit = state.gear.id if state.gear else &""
 		_legend.device(InputDevice.shared().pad)
 		show()
 		_first.grab_focus()

@@ -27,13 +27,15 @@ func update(
 		if d.actor == d.FOE:
 			_manta(d, enemy)
 		else:
-			if d.kind == d.Action.SCRAP:
+			if CloudRifle03.firing(d):
+				CloudSalvo03.draw(fx, d, _crew[0], _eye)
+			elif d.kind == d.Action.SCRAP:
 				CloudResonance03.cast(fx, d, _crew[d.actor], enemy)
 			else:
 				_ally(d)
 			if d.kind == d.Action.LINK:
 				CloudResonance03.relay(fx, d, _crew[d.actor], enemy)
-		if d.perfect and _contact >= 0.:
+		if d.perfect and _contact >= 0. and d.actor != 0:
 			var p: Vector3 = _crew[d.victim].palm if d.actor == d.FOE else _crew[d.actor].palm
 			fx.burst(p, _contact / 22., fx.SUN, .531 if d.actor == 1 else .831)
 	_protect(d)
@@ -142,16 +144,15 @@ func _ally(d: CloudBattle03) -> void:
 		from = _wheel(hero)
 	if d.actor == 1 and d.kind == d.Action.LINK:
 		_heal(from)
+		CloudResonance03.triage(fx, d, _crew, _contact)
 		return
 	if power > 0.:
 		fx.star(from, power * .372, hue)
 		fx.ring(from, fx.basis_view.z, .217 + .066 * sin(d.tick * .33), .031 * power, hue)
-	if d.actor != 1 and _contact > -28 and _contact <= 12:
+	if d.actor == 2 and _contact > -28 and _contact <= 12:
 		var back: Vector3 = hero.global_basis.z
 		for j: int in 2:
-			var a: Vector3 = (
-				hero.feet[j].global_position if d.actor == 0 else hero.wheel.global_position
-			)
+			var a: Vector3 = hero.wheel.global_position
 			a += hero.global_basis.x * (j - .5) * .394
 			fx.stroke(a, a - back * power * 1.811 - Vector3.UP * .42, .116 * power, hue, 0.)
 	var w: float = smoothstep(-14, -1, _contact) * (1. - smoothstep(4, 17, _contact))
@@ -161,7 +162,7 @@ func _ally(d: CloudBattle03) -> void:
 		fx.beam(from, tip, .216 * w, hue)
 	elif w > 0.:
 		fx.stroke(from, tip, .163 * w, hue, .294)
-	fx.burst(_eye, _contact / 34., hue, 2.77 if big else 1.93)
+	fx.burst(_eye, _contact / 34., hue, 1.54 if big else 1.26)
 
 
 func _wheel(hero: CloudFighter03) -> Vector3:

@@ -46,10 +46,19 @@ func animate(d: DuelState3D) -> void:
 	eye += side * (3.35 + .35 * _zoom - .4 * settle)
 	eye += (side * 3.49 + back * 1.71) * _lane
 	var aim: Vector2 = d.player.lerp(d.boss, .49) + side * .24
+	if d.gear:
+		var tilt: float = smoothstep(d.INTRO - 6, d.INTRO + 38, d.tick)
+		var sword: bool = d.gear.id == &"sword"
+		var close: float = .526 * _zoom if sword else .071
+		eye = aim + (eye - aim).rotated(-close * tilt)
+		eye -= back * (.057 if sword else .746) * tilt
 	var from: Vector3 = DuelKit3D.at(eye, 1.75 + 3.65 * _zoom + .99 * settle + .38 * _wide)
 	var to: Vector3 = DuelKit3D.at(aim, 1.58 + .60 * _zoom)
 	from.y += _lift * 2.45 + _lane * 2.18
 	to.y -= _lift * .42
+	if d.gear:
+		var drop: float = .89 if d.gear.id == &"sword" else .428
+		from.y -= drop * smoothstep(d.INTRO, d.INTRO + 38, d.tick)
 	_frame(d, from, to)
 	_shake(d)
 
@@ -60,6 +69,8 @@ func _shake(d: DuelState3D) -> void:
 		trauma = .18
 	elif &"hit" in d.cues or &"counter" in d.cues:
 		trauma = .044 + .071 * d.weight
+		if d.gear and d.gear.id == &"machine_gun" and &"spray" in d.cues:
+			trauma *= .33
 	if trauma > 0. and SettingsStore.shared().b(&"reduced_motion"):
 		trauma = 0.
 	h_offset = trauma * sin(d.tick * 2.7)
@@ -70,7 +81,7 @@ func _shake(d: DuelState3D) -> void:
 ## in depth needs an oblique sightline all the way through its third landing.
 func _track(d: DuelState3D) -> void:
 	var id: StringName = d.move.id
-	var wide: bool = id in [&"sort", &"clamp", &"sweep", &"vent"]
+	var wide: bool = id in [&"sort", &"clamp", &"sweep", &"vent", &"shear"]
 	var live: float = 0.
 	if wide and not d.ended() and not d.broken:
 		var age: int = -d.left - DuelThreat3D.last(id)

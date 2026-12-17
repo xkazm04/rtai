@@ -46,6 +46,7 @@ var returns: int = 0
 var cues: Array[StringName] = []
 var brain: DuelBrain3D = DuelBrain3D.new()
 var pattern: DuelPattern3D = DuelPattern3D.new()
+var gear: ServoArm3D
 var stride: Vector2
 var riposte: int = 0
 var impulse: Vector2
@@ -65,6 +66,17 @@ func _init(boss_id: StringName) -> void:
 	move = score.moves[score.phase_one[0]]
 	left = move.tell
 	duration = left
+
+
+func equip(id: StringName) -> void:
+	gear = null
+	if score.id == &"servo" and id in ServoSpec3D.STROKES and id in ServoSpec3D.book().weapons:
+		gear = ServoArm3D.new(id)
+
+
+## A stopped or evaded volley spends its one contact across every lane.
+func reply_spent() -> bool:
+	return _spent and ServoReply3D.active(self)
 
 
 func distance() -> float:
@@ -92,6 +104,8 @@ func _decay() -> void:
 
 func _walk(stick: Vector2, buttons: int) -> void:
 	var aim: Vector2 = player.direction_to(boss)
+	if gear and tick >= INTRO:
+		gear.wind(self)
 	_buffer.offer(buttons, self)
 	if _lock == 0 and hurt < 30:
 		var action: int = _buffer.defence(air > 0)
@@ -105,13 +119,24 @@ func _walk(stick: Vector2, buttons: int) -> void:
 		var ratio: float = float(dodge) / score.dash_ticks
 		player += dash_dir * (.14 + .374 * ratio)
 	elif hurt < 30:
-		player += velocity * SimClock.TICK_DT * (.63 if swing or parry else 1.)
-		if tick >= INTRO and _lock == 0 and swing == 0 and _buffer.take():
+		var rate: float = gear.spec.travel if gear and swing else .63
+		player += velocity * SimClock.TICK_DT * (rate if swing or parry else 1.)
+		var launch: bool = (
+			tick >= INTRO
+			and _lock == 0
+			and swing == 0
+			and (not gear or gear.units > 0)
+			and _buffer.take()
+		)
+		if gear:
+			gear.attack(self, aim, launch)
+		elif launch:
 			combo = combo % 3 + 1 if _chain > 0 else 1
 			swing = LENGTH[combo]
 			_chain = swing + 24
 			cues.append(&"swing")
-		_strike(aim)
+		if not gear:
+			_buffer.punch(self, aim)
 	_separate()
 
 
@@ -129,34 +154,11 @@ func _discharge() -> void:
 		slam = burst
 		air = 0
 		cues.append(&"slam")
-		_hit(score.slam_damage, 60)
+		hit(score.slam_damage, 60)
 		freeze = 8
 	else:
 		cues.append(&"burst")
-		_hit(score.burst_damage, 28)
-
-
-func _strike(aim: Vector2) -> void:
-	if not swing:
-		return
-	var contact: int = LENGTH[combo] - CONTACT[combo]
-	if swing > contact and distance() > 2.45:
-		player += aim * (.242 if combo == 3 else .275)
-	if swing == contact and distance() <= 3.36:
-		var damage: int = 41 if height() > 1.0 else (32 if combo == 3 else 17)
-		var flank: bool = (
-			move.id == &"vent"
-			and left <= 0
-			and -left <= DuelPattern3D.FIRE
-			and not broken
-			and absf(boss.direction_to(player).dot(facing)) < .61
-		)
-		if riposte or flank:
-			_hit(damage + 31, 26)
-			riposte = 0
-			cues.append(&"punish")
-		else:
-			_hit(damage, 9 if combo == 3 else 4)
+		hit(score.burst_damage, 28)
 
 
 func _separate() -> void:
@@ -167,11 +169,11 @@ func _separate() -> void:
 		player = player.limit_length(score.radius)
 
 
-func _hit(damage: int, stress: int) -> void:
+func hit(damage: int, stress: int, pips: int = 5) -> void:
 	if hull <= 0:
 		return
 	hull = maxi(0, hull - damage * (2 if broken else 1))
-	charge = mini(100, charge + 5) if burst == 0 else charge
+	charge = mini(100, charge + pips) if burst == 0 else charge
 	recoil = 10
 	striking = combo if swing and swing == LENGTH[combo] - CONTACT[combo] else 0
 	weight = 1. if stress >= 14 else (.74 if striking == 3 else .44)

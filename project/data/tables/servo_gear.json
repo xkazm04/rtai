@@ -1,0 +1,97 @@
+{
+  "focus": 25,
+  "focus_bonus": 32,
+  "memory": 79,
+  "replies": [
+    {
+      "damage": 24,
+      "id": "shear",
+      "lead": 7,
+      "radius": 1.42,
+      "recovery": 60,
+      "tell": 57
+    },
+    {
+      "damage": 22,
+      "id": "mailshot",
+      "lead": 8,
+      "radius": 0.96,
+      "recovery": 74,
+      "tell": 56
+    },
+    {
+      "damage": 18,
+      "id": "salvo",
+      "lead": 11,
+      "radius": 0.91,
+      "recovery": 78,
+      "tell": 64
+    }
+  ],
+  "schema": "gtai.servo_gear/1",
+  "weapons": [
+    {
+      "capacity": 6,
+      "id": "pistol",
+      "reach": 18,
+      "reload": 45,
+      "strokes": [
+        {
+          "contact": 2,
+          "damage": 27,
+          "duration": 16,
+          "stress": 3
+        }
+      ],
+      "travel": 1
+    },
+    {
+      "capacity": 12,
+      "id": "machine_gun",
+      "reach": 14,
+      "reload": 55,
+      "strokes": [
+        {
+          "contact": 6,
+          "damage": 12,
+          "duration": 9,
+          "stress": 2
+        },
+        {
+          "contact": 1,
+          "damage": 10,
+          "duration": 4,
+          "stress": 1
+        }
+      ],
+      "travel": 0.62
+    },
+    {
+      "capacity": 3,
+      "id": "sword",
+      "reach": 3.98,
+      "reload": 24,
+      "strokes": [
+        {
+          "contact": 4,
+          "damage": 30,
+          "duration": 15,
+          "stress": 6
+        },
+        {
+          "contact": 6,
+          "damage": 40,
+          "duration": 18,
+          "stress": 7
+        },
+        {
+          "contact": 9,
+          "damage": 70,
+          "duration": 27,
+          "stress": 15
+        }
+      ],
+      "travel": 0.86
+    }
+  ]
+}

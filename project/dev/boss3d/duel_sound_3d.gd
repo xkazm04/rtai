@@ -17,6 +17,14 @@ const CUES: Dictionary[StringName, StringName] = {
 	&"phase": &"servo_horn",
 	&"win": &"stance_finish",
 	&"loss": &"car_wreck",
+	&"fire": &"shot_hand_cannon",
+	&"spray": &"shot_gatling",
+	&"slash": &"melee_cut",
+	&"draw": &"foe_baton_draw",
+	&"clang": &"foe_shield",
+	&"pierce": &"impact_riposte",
+	&"cocked": &"shotgun_pump",
+	&"empty": &"foe_snap_catch",
 	&"swing": &"foe_baton_draw",
 	&"hit": &"hit_metal",
 	&"impact": &"ghost_press_land"
@@ -24,6 +32,9 @@ const CUES: Dictionary[StringName, StringName] = {
 
 # Give each physical release a distinct onset. Never play a hit on a whiff.
 const RELEASE: Dictionary[StringName, StringName] = {
+	&"shear": &"foe_snap",
+	&"mailshot": &"shot_rivet_rifle",
+	&"salvo": &"foe_war_cannon",
 	&"drop": &"foe_lob",
 	&"sort": &"foe_lob_swat",
 	&"sweep": &"foe_winch_finish",
@@ -34,6 +45,9 @@ const RELEASE: Dictionary[StringName, StringName] = {
 }
 const CONTACT: Array[StringName] = [&"hit_metal", &"melee_claw", &"melee_zap", &"foe_winch_punch"]
 const TELLS: Dictionary[StringName, StringName] = {
+	&"shear": &"foe_snap_tell",
+	&"mailshot": &"foe_cannon_charge",
+	&"salvo": &"ghost_press_tell",
 	&"drop": &"foe_pounce_tell",
 	&"sweep": &"foe_winch_cable",
 	&"sort": &"foe_lob_tell",
@@ -78,6 +92,10 @@ func _sound(d: DuelState3D, cue: StringName) -> StringName:
 		return TELLS.get(d.move.id, CUES[cue])
 	if cue == &"impact" and d.tick >= d.INTRO:
 		return RELEASE.get(d.move.id, CUES[cue])
+	if d.gear and cue == &"cocked" and d.gear.id == &"sword":
+		return &"servo"
+	if d.gear and cue == &"hit" and d.gear.id != &"sword":
+		return &"hit_metal"
 	if cue == &"hit":
 		return CONTACT[d.striking]
 	return CUES[cue]

@@ -1,102 +1,156 @@
 class_name RelayCurrent02
 extends MeshInstance3D
-## One additive surface for the braided magnetic pulse, arcs and retrieval burst.
+## The actual tag resolves immediately. A two-tick travelling bolt meets the
+## carrier just before its parts break apart. Misses have no contact bloom.
 
-const SURGE := Color(.09, .92, 1., .452)
-const AURA := Color(.005, .64, 1., .061)
-const CORE := Color(.807, 1., 1., .84)
+const CONTACT := 2
+const LIFT := Color(.15, 1., .303)
+const RUPTURE := Color(1., .148, .006)
+const TETHER := Color(.073, 1., .642)
 
-var _mesh := ImmediateMesh.new()
-var _eye: Vector3
-var _right: Vector3
-var _up: Vector3
+var _brush := RelayWake02.new()
+var _calm: bool
+var _width: float
+var _tone: Color
+var _heat: Color
 
 
 func _ready() -> void:
-	mesh = _mesh
+	mesh = _brush.mesh
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("current.gdshader")
+	mat.shader = preload("pulse.gdshader")
 	material_override = mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-func update(d: RelayRun02, cam: Camera3D, muzzle: Vector3) -> void:
+func update(d: RelayRun02, cam: Camera3D, muzzle: Vector3, calm: bool) -> void:
 	var age := RelayRun02.PULSE - d.cooldown
-	var life := 11 if d.struck or d.moved else 8
-	visible = (d.pulses + d.opened > 0 and age < life) or d.link.drawing
+	visible = (d.pulses + d.opened > 0 and age < 12) or d.link.drawing
 	if not visible:
 		return
-	_mesh.clear_surfaces()
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	_eye = d.eye
-	_right = cam.global_basis.x
-	_up = cam.global_basis.y
+	_calm = calm
+	_brush.begin(cam)
 	if d.link.drawing and age >= 6:
-		_arc(muzzle, d.link.core, d.tick % 6)
-		_burst(d.link.core, d.tick % 12 / 12., .22, 11)
-		_mesh.surface_end()
-		return
-	var dest := d.beam_end
+		_link(d, muzzle)
+	else:
+		_cast(d, muzzle, age)
+	visible = _brush.finish()
+
+
+func _cast(d: RelayRun02, start: Vector3, age: int) -> void:
+	var powered := d.rewind.amplified or d.moved
+	_width = (1.34 if powered else 1.) * (.72 if _calm else 1.)
+	_tone = RelayWake02.GOLD if powered else RelayWake02.ICE
+	_heat = RelayWake02.AMBER if powered else RelayWake02.SKY
+	if d.moved:
+		_tone = LIFT
+	elif d.struck and d.struck.kind == &"boost":
+		_tone = TETHER
+	var goal := d.beam_end
 	if d.struck:
-		dest += dest.direction_to(d.eye) * .52
-	if age < 8:
-		_arc(muzzle, dest, age)
-		_burst(muzzle, age * .125, .022, 11)
-		if d.rewind.amplified:
-			_ring(muzzle.lerp(dest, .056), age * .125)
-	if d.struck or d.moved:
-		_burst(dest, age / 11., .94, 23)
-	_mesh.surface_end()
+		goal += d.struck.impact.relative
+		goal += goal.direction_to(d.eye) * .649
+	if _brush.depth(goal) < .117:
+		return
+	var tagged := d.struck != null or d.moved
+	var end := _brush.path(start, goal, transit(age))
+	_trail(start, end, age, tagged)
+	if age < CONTACT:
+		_bolt(end, .047, age)
+	if age < 7:
+		_release(start, age / 7., powered)
+	if tagged and age >= CONTACT:
+		_contact(d, goal, (age - CONTACT) * .1)
 
 
-func _ring(point: Vector3, t: float) -> void:
-	var radius := point.distance_to(_eye) * (.037 + t * .075)
-	var previous := point + _right * radius
-	for i: int in 24:
-		var angle := (i + 1) * TAU / 24.
-		var next := point + (_right * cos(angle) + _up * sin(angle)) * radius
-		_streak(previous, next, radius * .14 * (1. - t), Color(1., .51, .02, .71))
-		previous = next
+static func in_flight(d: RelayRun02) -> bool:
+	return d.struck != null and RelayRun02.PULSE - d.cooldown < CONTACT and d.outcome == &""
 
 
-func _arc(origin: Vector3, dest: Vector3, age: int) -> void:
-	var prev := origin
-	var gain := 1. - age * .104
-	var side := origin.direction_to(dest).cross(origin.direction_to(_eye)).normalized()
-	for i: int in 24:
-		var t := pow((i + 1) / 24., 3.16)
-		var pulse := i * 4.82 + age * .93
-		var point := origin.lerp(dest, t)
-		var depth := point.distance_to(_eye)
-		point += side * sin(pulse) * depth * .012 * sin(t * PI)
-		var r := gain * depth * (.0042 + .0017 * sin(pulse * .28))
-		_streak(prev, point, r * 8., AURA)
-		_streak(prev, point, r * 2.7, SURGE)
-		_streak(prev, point, r, CORE)
-		if i % 4 == 0:
-			_streak(prev, point + side * r * 7., r * .72, SURGE)
-		prev = point
+static func transit(age: int) -> float:
+	return clampf(.286 + .714 * age / CONTACT, .0, 1.)
 
 
-func _burst(p: Vector3, t: float, size: float, count: int) -> void:
-	for i: int in count:
-		var w := i * TAU / count
-		var dir := _right * cos(w) + _up * sin(w)
-		var len := size * (.58 + .35 * sin(i * 1.77))
-		var a := p + dir * t * len
-		var b := a + dir * len * .69 * (1. - t)
-		var radius := size * .033 * (1. - t) * (1. + .5 * sin(w * 3.))
-		_streak(a, b, radius * 4., AURA)
-		_streak(a, b, radius, CORE if i % 3 else SURGE)
-		_streak(b, b + dir * len * .294, radius * .37, SURGE)
+func _trail(a: Vector3, b: Vector3, age: int, tagged: bool) -> void:
+	var t := age / (10. if tagged else 8.)
+	if t >= 1.:
+		return
+	var thick := Vector2(.018, .013) * _width * (1. - t * .893)
+	var end := _brush.path(a, b, 1. - .18 * smoothstep(.74, 1., t))
+	var start := a
+	_brush.streak(start, end, thick * 2.39, Color(_tone, .23))
+	_brush.streak(start, end, thick * 1.35, RelayWake02.DARK)
+	_brush.streak(start, end, thick * 1.15, _heat)
+	_brush.streak(start, end, thick * .908, _tone)
+	_brush.streak(start, end, thick * .51, RelayWake02.WHITE)
+	if not _calm:
+		_braid(start, end, thick.x, age)
 
 
-func _streak(a: Vector3, b: Vector3, r: float, tone: Color) -> void:
-	var side := (b - a).cross(_eye - a).normalized() * r
-	_mesh.surface_set_color(tone)
-	_mesh.surface_add_vertex(a - side)
-	_mesh.surface_add_vertex(b - side * .37)
-	_mesh.surface_add_vertex(b + side * .37)
-	_mesh.surface_add_vertex(a - side)
-	_mesh.surface_add_vertex(b + side * .37)
-	_mesh.surface_add_vertex(a + side)
+func _braid(a: Vector3, b: Vector3, r: float, age: int) -> void:
+	var normal := (b - a).cross(_brush.eye - a).normalized()
+	for side: float in [-1., 1.]:
+		var last := a
+		for i: int in 17:
+			var u := (i + 1) / 17.
+			var p := _brush.path(a, b, u)
+			var theta := u * 15.3 + age * .72
+			var wave := sin(theta) + sin(theta * 2.731) * .28
+			p += normal * side * wave * r * 3.1 * _brush.depth(p) * sin(PI * u)
+			var size := Vector2(.26, .136) * r
+			_brush.streak(last, p, size * 1.28, RelayWake02.DARK)
+			_brush.streak(last, p, size, RelayWake02.WHITE if i % 3 else _tone)
+			last = p
+
+
+func _bolt(p: Vector3, r: float, age: int) -> void:
+	var radius := r * _width
+	_brush.star(p, radius * 2.6, radius * .46, _heat, .32 + age * .41)
+	_brush.star(p, radius * 2.21, radius * .26, RelayWake02.WHITE, .32 + age * .41)
+	_brush.bead(p, radius, _tone)
+
+
+func _release(p: Vector3, t: float, powered: bool) -> void:
+	var size := (.051 + .068 * t) * _width
+	var force := .011 * (1. - t) * _width
+	_brush.ring(p, size, force * 1.39, RelayWake02.DARK, .17 + t * .91)
+	_brush.ring(p, size, force, _tone, .17 + t * .91)
+	if not _calm:
+		_brush.spray(p, t, .131 * _width, 11, _tone)
+	if powered:
+		_brush.ring(p, size * 1.34, force, RelayWake02.GOLD, .56 - t)
+	if t < .441:
+		_brush.star(p, size * 1.53, force * 1.63, RelayWake02.WHITE, -.098)
+
+
+func _contact(d: RelayRun02, p: Vector3, t: float) -> void:
+	var split := d.struck != null and d.struck.layers == 0
+	var color := LIFT if d.moved else (RelayWake02.AMBER if split else RelayWake02.ICE)
+	if d.struck and d.struck.kind == &"boost":
+		color = TETHER
+	var force := (1. - t) * _width
+	var radius := (.034 + .079 * t) * _width
+	var arc := .16 + t
+	_brush.ring(p, radius, .012 * force, RelayWake02.DARK, arc)
+	_brush.ring(p, radius, .008 * force, color, arc)
+	if t < .37:
+		var outer := RUPTURE if split else _heat
+		_brush.star(p, .123 * force, .022 * force, outer, .21)
+		_brush.star(p, .111 * force, .012 * force, RelayWake02.WHITE, .21)
+		_brush.bead(p, .028 * force, color)
+	if not _calm:
+		_brush.spray(p, t, .179 * _width, 19 if split else 11, color)
+
+
+func _link(d: RelayRun02, muzzle: Vector3) -> void:
+	var end := d.link.core
+	if _brush.depth(end) < .117:
+		return
+	_tone = TETHER
+	_heat = RelayWake02.SKY
+	_width = .472 if _calm else .691
+	_trail(muzzle, end, d.tick % 3, true)
+	for i: int in 3:
+		var u := 1. - fposmod(d.tick / 21. + i / 3., 1.)
+		var p := _brush.path(muzzle, end, u)
+		_brush.ring(p, .041, .004, TETHER, u * 2.)

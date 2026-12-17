@@ -18,6 +18,7 @@ var origin: Vector2
 var forward: Vector2 = Vector2.DOWN
 var side: float = 1.
 var overdrive: bool
+var shearing: bool
 var column: bool = false
 var marks: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 
@@ -64,8 +65,12 @@ func clamp_at(index: int, elapsed: int) -> Vector2:
 	var early: bool = (index == 1) == (side > 0.)
 	var a: int = 4 if overdrive and not early else 0
 	var b: int = CLOSE - 4 if overdrive and early else CLOSE
-	var width: float = lerpf(OPEN, SHUT, smoothstep(a, b, elapsed))
+	var width: float = lerpf(OPEN, stop(), smoothstep(a, b, elapsed))
 	return origin + forward * PRESS_Z + right() * width * (2 * index - 1)
+
+
+func stop() -> float:
+	return 1.174 if shearing else SHUT
 
 
 func vent_tip() -> Vector2:

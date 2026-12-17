@@ -108,3 +108,32 @@ static func relay(
 		fx.stroke(origin, tip, .064 * wave, tone, .62)
 		fx.ring(at, fx.basis_view.z, .836 * travel + .371 * wave, .049 * wave, tone)
 		fx.star(at, 1.311 * wave, tone)
+
+
+## Mark only those who can receive HP. A falling cross travels from Halo's
+## open hand to each recipient alongside the softer ambient recovery rings.
+static func triage(
+	fx: CloudStreak03, d: CloudBattle03, crew: Array[CloudFighter03], age: float
+) -> void:
+	var u: float = smoothstep(-29, -9, age) * (1. - smoothstep(8, 29, age))
+	if u <= 0.:
+		return
+	var palm: Vector3 = crew[1].hands[1].to_global(Vector3.DOWN * CloudLimbs03.REACH[1])
+	for i: int in 3:
+		if d.hp[i] >= d.MAX_HP[i] and d.change[i] == 0:
+			continue
+		var point: Vector3 = crew[i].chest.global_position
+		var at: Vector3 = point + fx.basis_view.x * .657 + fx.basis_view.z * .325
+		var f: float = smoothstep(-28, -1, age)
+		var prev := palm
+		for j: int in 16:
+			var t: float = (j + 1.) * f / 16.
+			var arc: Vector3 = palm.lerp(at, t) + Vector3.UP * sin(t * PI) * .371
+			fx.stroke(prev, arc, .031 * u, Color(fx.MINT, .731 * u))
+			prev = arc
+		var mark: Vector3 = prev + Vector3.UP * smoothstep(0, 29, age) * .716
+		var w: float = .155 * u
+		if age > 0.:
+			fx.ring(mark, fx.basis_view.z, w * 1.41, .016 * u, fx.MINT)
+		for dir: Vector3 in [fx.basis_view.x, fx.basis_view.y]:
+			fx.stroke(mark - dir * w, mark + dir * w, w * .431, fx.MINT)

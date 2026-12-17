@@ -78,3 +78,26 @@ func take() -> bool:
 	var active: bool = _strike > 0
 	_strike = 0
 	return active
+
+
+func punch(d: DuelFighter3D, aim: Vector2) -> void:
+	if not d.swing:
+		return
+	var contact: int = d.LENGTH[d.combo] - d.CONTACT[d.combo]
+	if d.swing > contact and d.distance() > 2.45:
+		d.player += aim * (.242 if d.combo == 3 else .275)
+	if d.swing == contact and d.distance() <= 3.36:
+		var damage: int = 41 if d.height() > 1.0 else (32 if d.combo == 3 else 17)
+		var flank: bool = (
+			d.move.id == &"vent"
+			and d.left <= 0
+			and -d.left <= DuelPattern3D.FIRE
+			and not d.broken
+			and absf(d.boss.direction_to(d.player).dot(d.facing)) < .61
+		)
+		if d.riposte or flank:
+			d.hit(damage + 31, 26)
+			d.riposte = 0
+			d.cues.append(&"punish")
+		else:
+			d.hit(damage, 9 if d.combo == 3 else 4)

@@ -6,10 +6,23 @@ extends RefCounted
 var support := Transform3D.IDENTITY
 var feedback: float
 var released: float
+var open: float
+var squeeze: float
+var sight: float
+var pull: float
+var arc: float
+var turn_reel: float
+var seat: float
+var winding: float
+var slide: float
+var burst: float
+var lock: float
 var flex: float
 var spool: float
 var stagger: float
 var dock: Vector2
+var _fire_tick := -100
+var _pull := Spring.new()
 var _turn: Vector2
 var _port := Spring.new()
 var _tray := Spring.new()
@@ -36,13 +49,12 @@ func advance(d: RelayRun02, turn: Vector2, calm: bool, hurt_enabled: bool) -> vo
 	var phase := d.meters * 2.581
 	var cycle := sin(phase) * (1. - smoothstep(.0, .32, d.jump))
 	var gate := sin(d.vent * PI / RelayRun02.VENT)
-	var snap := d.rewind.success_tick == d.tick
-	var firing := d.cooldown == RelayRun02.PULSE
-	if firing:
+	if d.cooldown == RelayRun02.PULSE:
 		_impulse(d)
-	if snap:
+	if d.rewind.success_tick == d.tick:
 		_tilt.rate.z -= .083
 		_port.rate.x += .193
+	_actuate(d, calm)
 	_stumble(d, hurt_enabled and not calm)
 	if d.landing == 10:
 		_tray.rate.y -= .023
@@ -55,6 +67,50 @@ func advance(d: RelayRun02, turn: Vector2, calm: bool, hurt_enabled: bool) -> vo
 	feedback = clampf(feedback * .71, .0, 1.45)
 	_pose(d, cycle, gate, calm)
 	_offer(d.link, calm)
+	_reel(d, calm)
+
+
+func _reel(d: RelayRun02, calm: bool) -> void:
+	# The ordinary rewind has time for one full turn. A successful shortcut
+	# compresses only the remaining animation. The next pulse is never gated.
+	if d.vent > 0:
+		winding = 1. - d.vent / float(RelayRun02.VENT)
+	elif winding > .0:
+		winding = minf(1., winding + .115)
+		if winding >= 1.:
+			winding = 0.
+	var t := winding
+	var flight := clampf((t - .233) / .47, .0, 1.)
+	arc = maxf(.0, sin(PI * flight))
+	turn_reel = TAU * smoothstep(.0, 1., flight)
+	pull = smoothstep(.037, .239, t) * (1. - smoothstep(.733, .924, t))
+	seat = sin(PI * clampf((t - .744) / .23, .0, 1.))
+	var spread := smoothstep(.186, .317, t) * (1. - smoothstep(.599, .731, t))
+	var prime := .56 * (1. - smoothstep(3., 16., d.tick))
+	open = spread if t > 0. else maxf(prime, stagger * .447)
+	if calm:
+		pull *= .56
+		arc *= .37
+		open *= .47
+		turn_reel = 0.
+		seat *= .24
+		slide *= .48
+
+
+func _actuate(d: RelayRun02, calm: bool) -> void:
+	var age := d.tick - _fire_tick
+	var held := d.focus != null and d.vent == 0
+	var weight := 1. - smoothstep(3., 11., age)
+	var contact := 1. - smoothstep(4., 17., age) if d.struck else .0
+	var target := Vector3(weight, .74 if held else .0, contact)
+	var stage := _pull.step(target, .32, .49)
+	squeeze = clampf(stage.x, 0., 1.24)
+	sight = clampf(stage.y, 0., 1.)
+	lock = clampf(stage.z, 0., 1.)
+	slide = sin(minf(age / 9., 1.) * PI) * weight
+	burst = move_toward(burst, .0, .033)
+	if calm:
+		sight *= .31
 
 
 func _offer(link: RelayRetrieval02, calm: bool) -> void:
@@ -88,10 +144,14 @@ func _stumble(d: RelayRun02, enabled: bool) -> void:
 
 
 func _impulse(d: RelayRun02) -> void:
-	var gain := 1.48 if d.rewind.amplified or d.moved else 1.
+	if d.tick - _fire_tick <= RelayRun02.PULSE + 1:
+		burst = minf(1., burst + .71)
+	_fire_tick = d.tick
+	var gain := 1.34 if d.rewind.amplified or d.moved else 1.
+	gain *= 1. + .17 * burst
 	var side := 1. if d.pulses % 2 else -.86
-	_tray.rate += Vector3(.004 * side, .009, .021) * gain
-	_tilt.rate += Vector3(.048, -.021, .034 * side) * gain
+	_tray.rate += Vector3(.008 * side, .013, .033) * gain
+	_tilt.rate += Vector3(.038, -.023, .056 * side) * gain
 	_port.rate.y -= .066 * gain
 	feedback = 1.68 * gain
 
@@ -101,10 +161,12 @@ func _pose(d: RelayRun02, cycle: float, gate: float, calm: bool) -> void:
 	var lift := .008 * (cycle * cycle * 2. - 1.) - _turn.y * .52 - d.rise * .003
 	var lead := .012 * (4.85 - d.speed)
 	var tension := d.link.progress / float(RelayRetrieval02.TICKS)
-	var goal := Vector3(sway, lift - gate * .043, .016 * tension + lead)
+	var goal := Vector3(sway, lift - gate * .031, .016 * tension + lead)
+	goal += Vector3(-.016, .009, -.019) * sight
+	goal += Vector3(.036, -.018, .031) * gate
 	if d.link.drawing:
 		goal += Vector3(.006 * sin(d.tick * 1.41), .004 * cos(d.tick * .84), -.014)
-	var tilt := Vector3(-lift * .82, -sway * 1.36, gate * .291 + cycle * .024 - d.slide * .0057)
+	var tilt := Vector3(-lift * .82, -sway * 1.36, gate * .446 + cycle * .024 - d.slide * .0057)
 	var pos := _tray.step(goal, .132, .634)
 	var angles := _tilt.step(tilt, .112, .591)
 	if calm:

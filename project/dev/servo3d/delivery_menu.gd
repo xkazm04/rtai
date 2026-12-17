@@ -8,6 +8,7 @@ const COLORS: Dictionary[StringName, Color] = {
 	&"edition": Color("fff0d3")
 }
 
+var _gear: Button
 var _boss: Button
 var _hint: Label
 var _title: Label
@@ -34,6 +35,12 @@ func _ready() -> void:
 	left.add_child(center)
 	_list.add_theme_constant_override(&"separation", 10)
 	center.add_child(_list)
+	_choices()
+	_select()
+	_buttons[_selected()].grab_focus.call_deferred()
+
+
+func _choices() -> void:
 	_title = TestMenuStyle.label("", 29, DuelHud3D.PAPER)
 	_list.add_child(TestMenuStyle.label(tr(&"MENU__TITLE"), 18, DuelHud3D.AMBER))
 	_list.add_child(_title)
@@ -41,6 +48,11 @@ func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	_boss.pressed.connect(_switch_boss)
 	_list.add_child(_boss)
+	_gear = TestMenuStyle.small_button("")
+	_gear.add_theme_color_override(&"font_color", DuelHud3D.SOUL)
+	@warning_ignore("return_value_discarded")
+	_gear.pressed.connect(_switch_gear.bind(1))
+	_list.add_child(_gear)
 	_list.add_child(TestMenuStyle.label(tr(&"DELIVERY__STYLE"), 17, DuelHud3D.PAPER))
 	for id: StringName in DuelCatalog3D.STYLES:
 		_add_choice(id)
@@ -52,8 +64,13 @@ func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	back.pressed.connect(_leave)
 	_list.add_child(back)
+
+
+func _switch_gear(direction: int) -> void:
+	var list: Array[StringName] = ServoSpec3D.IDS
+	var index: int = posmod(list.find(DuelCatalog3D.selected_weapon) + direction, list.size())
+	DuelCatalog3D.selected_weapon = list[index]
 	_select()
-	_buttons[_selected()].grab_focus.call_deferred()
 
 
 func _selected() -> int:
@@ -73,6 +90,11 @@ func _select() -> void:
 	_title.text = tr(boss.label(&"TITLE"))
 	_boss.text = tr(&"DUEL__OPPONENT").format({"name": tr(boss.label(&"BOSS"))})
 	_hint.text = tr(boss.label(&"DETAIL"))
+	_gear.visible = boss.id == &"servo"
+	if _gear.visible:
+		var id: StringName = DuelCatalog3D.selected_weapon
+		_gear.text = tr(&"SERVO__KIT").format({"name": tr(ServoPlate3D.NAME[id])})
+		_hint.text = tr(ServoPlate3D.DETAIL[id])
 	if DuelCatalog3D.selected_art.is_empty():
 		DuelCatalog3D.selected_art = boss.style
 	_show_style(DuelCatalog3D.selected_art)
@@ -97,7 +119,11 @@ func _add_choice(id: StringName) -> void:
 
 func _show_style(id: StringName) -> void:
 	if _preview:
-		if id == _preview.art and _preview.boss_id == DuelCatalog3D.selected_boss:
+		if (
+			id == _preview.art
+			and _preview.boss_id == DuelCatalog3D.selected_boss
+			and _preview.weapon == DuelCatalog3D.selected_weapon
+		):
 			return
 		remove_child(_preview)
 		_preview.queue_free()
@@ -119,5 +145,10 @@ func _leave() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _gear.visible:
+		if event.is_action_pressed(&"ui_left"):
+			_switch_gear(-1)
+		elif event.is_action_pressed(&"ui_right"):
+			_switch_gear(1)
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		_leave()

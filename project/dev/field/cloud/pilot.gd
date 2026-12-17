@@ -12,13 +12,15 @@ func decide(d: CloudBattle03) -> void:
 	if d.stage == d.Stage.CHOOSE:
 		if d.age >= 15:
 			option = _choose(d)
-			tap = d.age == 40 + (17 * d.turns) % 21
+			tap = d.age == (40 if d.turns <= 4 else 68) + (17 * d.turns) % 21
 	elif d.stage == d.Stage.CAST:
-		var offset: int = [1, -2, 3, 0, -11, 5, 2][d.turns % 7]
-		tap = d.age + 1 == d.contact - d.flight.window + offset
+		var offset: int = [1, -2, 3, 0, 0, 5, 2][d.turns % 7]
+		tap = d.turns != 2 and d.age + 1 == d.contact - d.flight.window + offset
 
 
 func _choose(d: CloudBattle03) -> int:
+	if d.turns <= 4:
+		return d.cursor
 	var id: int = d.actor
 	if d.energy[id] >= d.NEED and d.tuned[id] < 3:
 		return d.Action.LINK

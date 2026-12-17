@@ -22,7 +22,6 @@ var clock: float
 var _point: Vector3
 var _birth: Vector3
 var _time: float
-var _contact: float
 var _air: float
 
 
@@ -67,7 +66,6 @@ func play(d: CloudBattle03, id: int, aim: Vector3) -> void:
 	mourn = smoothstep(9, 58, d.age) if end and not d.healed else 0.
 	turn = smoothstep(16, 87, d.age) if end else 0.
 	_birth = CloudFighter03.HOME[id]
-	_contact = 0. if d.kind == d.Action.COVER else f * smoothstep(-30, 0, _time)
 	_air = release - ward
 	_flight(id)
 
@@ -82,7 +80,7 @@ func _flight(id: int) -> void:
 	at = _birth + travel.normalized() * (.137 * load_up - .34 * hurt)
 	match id:
 		0:
-			_dash(travel)
+			_plant(travel)
 		1:
 			_glide(travel)
 		2:
@@ -95,19 +93,11 @@ func _flight(id: int) -> void:
 	yaw += .224 * mourn - .08 * brace
 
 
-func _dash(travel: Vector3) -> void:
-	var back: float = smoothstep(2., 39., _time) * _contact
-	var sweep: float = sin(back * PI)
-	var side: Vector3 = Vector3.UP.cross(travel).normalized()
-	var distance: float = travel.length()
-	var reach: float = clampf(1. - 1.86 / maxf(1., distance), .49, .808)
-	var stretch: float = sin(_air * PI)
-	at += travel * (reach * _air) - travel.normalized() * (.382 * load_up + recoil * .57)
-	at += side * (stretch * .63 + .727 * _air - 1.672 * sweep)
-	at.y += stretch * .847 - .452 * _air + .355 * sweep + .683 * scrap
-	yaw += .531 * recoil - .446 * scrap
-	pitch += .236 * _air - .353 * recoil
-	roll += .217 * stretch - .394 * recoil - .5 * scrap
+func _plant(travel: Vector3) -> void:
+	var direction := Vector3(travel.x, 0, travel.z).normalized()
+	var yaw_to: float = atan2(direction.x, direction.z)
+	yaw = lerp_angle(CloudFighter03.YAW[0], yaw_to - .745, .135 + .865 * release)
+	at = _birth + direction * (.044 * load_up - .173 * hurt - .076 * recoil)
 
 
 func umbrella(node: MeshInstance3D, body: Basis, cheer: float) -> void:
@@ -117,17 +107,17 @@ func umbrella(node: MeshInstance3D, body: Basis, cheer: float) -> void:
 		.289 + .109 * (link + scrap)
 	)
 	var base := Basis.from_euler(angle)
-	var side: Vector3 = body.inverse() * Vector3(-.72, .674, .184)
+	var side: Vector3 = body.inverse() * Vector3(-.851, .439, .128)
 	var to := Basis(Quaternion(Vector3.DOWN, side.normalized()))
 	node.basis = base.slerp(to, smoothstep(.454, .946, link))
 
 
 func _glide(travel: Vector3) -> void:
-	at += Vector3.UP * (.16 + .075 * sin(clock * 2.1) + .67 * link + 1.12 * scrap - .18 * load_up)
+	at += Vector3.UP * (.16 + .075 * sin(clock * 2.1) + .496 * link + 1.02 * scrap - .18 * load_up)
 	at += travel.normalized() * (.714 * _air + .522 * scrap - .294 * recoil)
 	pitch += -.213 * link - .171 * scrap + .117 * recoil
 	roll += .189 * load_up - .336 * scrap - .214 * link
-	yaw -= 1.692 * link + .574 * scrap + .62 * ward
+	yaw -= .061 * link + .574 * scrap + .62 * ward
 
 
 func _wheel(travel: Vector3) -> void:
@@ -159,3 +149,22 @@ func spread(
 		wings[i].rotation.z = (-.075 + .127 * sin(clock * 2.09) + strength * .846 + .453 * cheer)
 		wings[i].scale.x = .843 + .157 * strength
 	skirt.rotation.x = .168 + .112 * sin(clock * 2.) + .385 * reach
+
+
+func track(head: Node3D, aim: Vector3, down: float, cheer: float) -> void:
+	var gaze: Vector3 = aim - head.position
+	var yaw_to: float = clampf(atan2(gaze.x, gaze.z), -1.08, 1.278)
+	var pitch_to: float = atan2(-gaze.y, Vector2(gaze.x, gaze.z).length())
+	head.rotation.y = yaw_to * (1. - .55 * down)
+	head.rotation.x = clampf(pitch_to, -.68, .447) + .36 * down - .312 * cheer + .36 * mourn
+
+
+func lights(paint: ShaderMaterial, glow: float, change: int) -> void:
+	var aid: float = 0.
+	if change > 0 and _time >= 0.:
+		aid = sin(PI * clampf(_time / 32., 0., 1.))
+	paint.set_shader_parameter(
+		&"powered", .117 * glow + .139 * (link + scrap) + .149 * (ward + brace)
+	)
+	paint.set_shader_parameter(&"flash", .421 * hurt)
+	paint.set_shader_parameter(&"aid", aid)

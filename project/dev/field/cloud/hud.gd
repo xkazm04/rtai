@@ -7,11 +7,12 @@ var state: CloudBattle03
 var mouse: bool
 var actor_points: Array[Vector2] = []
 var _pen: CloudInk03
+var _cards := preload("cards.gd").new()
 var _dispatch := CloudDispatch03.new()
 var _menu: CloudCommands03
 var _route := CloudRouteCard03.new()
 var _pad: bool
-var _selected: float
+var _lift: Array[float] = [0., 0., 0.]
 var _health: float = 1.
 
 
@@ -40,7 +41,8 @@ func update(lens: CloudLens03, party: Array[CloudFighter03], enemy: CloudManta03
 		actor_points.append(lens.unproject_position(bot.head.global_position))
 	actor_points.append(lens.unproject_position(enemy.prow.global_position))
 	_health = move_toward(_health, float(state.hp[3]) / state.MAX_HP[3], .008)
-	_selected = move_toward(_selected, float(state.actor), .19)
+	for i: int in 3:
+		_lift[i] = move_toward(_lift[i], float(state.actor == i), .116)
 	queue_redraw()
 
 
@@ -50,10 +52,10 @@ func _draw() -> void:
 		_dispatch.ending(d, _pen, size)
 		return
 	if d.finisher.is_empty():
-		_order(d)
+		_cards.order(d, _pen)
 		_status(d)
 	for i: int in 3:
-		_pilot_card(d, i)
+		_cards.party(d, _pen, i, size, _lift[i])
 	draw_set_transform(Vector2(0, size.y))
 	_menu.paint(d, _pad, mouse)
 	draw_set_transform(Vector2.ZERO)
@@ -62,46 +64,23 @@ func _draw() -> void:
 	_route.draw(d, _pen, size)
 
 
-func _order(d: CloudBattle03) -> void:
-	var p := _pen
-	p.slab(Rect2(15, 34, 724, 13), p.NAVY)
-	p.slab(Rect2(18, 38, 732, 3), p.PAPER)
-	p.diamond(Vector2(752, 39), 8, p.CYAN)
-	p.diamond(Vector2(752, 39), 5, p.PAPER)
-	p.slab(Rect2(0, 19, 116, 43), p.NAVY)
-	for i: int in 2:
-		p.arrow(
-			Vector2(26 + i * 12 + sin(d.tick * .11) * 3., 39), 12, p.CYAN if i == 0 else p.PAPER
-		)
-	var x: float = 63.
-	for i: int in d.watch.order.size():
-		var id: int = d.watch.order[i]
-		var foe: bool = id == 3
-		var h: float = 52. if i < 4 else 34.
-		var w: float = h * 1.72
-		var at := Vector2(x, 40. - h * .5)
-		var edge: Color = p.HOT if foe else p.PAPER
-		if i == 0:
-			edge = p.GOLD if foe else p.CYAN
-			p.slab(Rect2(at, Vector2(w, h)).grow(4.), Color(edge, .43))
-		p.plate(Rect2(at, Vector2(w, h)), p.INK, edge)
-		p.avatar(id, at + Vector2(h * .254, 1.), h * 1.024)
-		x += w - .29 * h
-
-
 func _status(d: CloudBattle03) -> void:
 	var p := _pen
 	var x := size.x - 334.
 	var tone: Color = p.ROSE if d.angry else p.GOLD
-	p.plate(Rect2(x, 14, 316, 61), p.NAVY, tone)
+	p.plate(Rect2(x, 13, 316, 61), p.NAVY, tone)
+	p.film.glaze(Rect2(x + 10, 17, 31, 53), tone, p.HOT)
+	p.slab(Rect2(x + 15, 17, 28, 53), p.INK)
+	p.film.glaze(Rect2(x + 20, 17, 28, 53), tone, p.HOT)
 	var title: String = tr(&"CLOUD__RAGE" if d.angry else &"CLOUD__DAYSTAR")
-	p.text(title.to_upper(), Vector2(x + 30, 42), 178, 18, tone)
-	p.text(str(d.hp[3]), Vector2(x + 212, 42), 73, 21)
+	p.text(title.to_upper(), Vector2(x + 59, 42), 155, 19, tone)
+	p.text(str(d.hp[3]), Vector2(x + 212, 42), 73, 24)
 	p.slab(Rect2(x + 27, 52, 248, 11), p.INK)
-	p.slab(Rect2(x + 27, 52, 243 * _health + 5, 11), p.PAPER)
+
 	if d.hp[3] > 0:
-		p.slab(Rect2(x + 27, 52, 243 * float(d.hp[3]) / d.MAX_HP[3] + 5, 11), tone)
+		p.meter(Vector2(x + 27, 52), 248, 11, float(d.hp[3]) / d.MAX_HP[3], tone)
 		_projection(d, x, tone)
+		_trail(d, x)
 	p.slab(Rect2(x + 34, 77, 239, 29), Color(p.INK, .93))
 	var move: int = d.kind if d.actor == d.FOE else d.tell()
 	var target: int = d.victim if d.actor == d.FOE else d.target()
@@ -112,6 +91,13 @@ func _status(d: CloudBattle03) -> void:
 		var buff: String = tr(&"CLOUD__STATUS" if d.cover else &"CLOUD__BREAK")
 		p.slab(Rect2(x - 87, 74, 126, 29), p.BLUE)
 		p.text(buff, Vector2(x - 82, 95), 112, 15, p.CYAN)
+
+
+func _trail(d: CloudBattle03, x: float) -> void:
+	var length: float = 243. * float(d.hp[3]) / d.MAX_HP[3]
+	var lead: float = 243. * _health - length
+	if lead > .2:
+		_pen.slab(Rect2(x + 27 + length, 52, 5. + lead, 11), _pen.PAPER)
 
 
 func _projection(d: CloudBattle03, x: float, tone: Color) -> void:
@@ -132,41 +118,11 @@ func _projection(d: CloudBattle03, x: float, tone: Color) -> void:
 	_pen.slab(Rect2(start, 52, (d.hp[3] - hp) * length + 5., 11), ink)
 
 
-func _pilot_card(d: CloudBattle03, i: int) -> void:
-	var p := _pen
-	var active: bool = d.actor == i
-	var lift: float = maxf(0., 1. - absf(_selected - i))
-	var x: float = size.x - 628. + i * 194.
-	var y: float = size.y - 106. - 10. * lift
-	var outline: Color = p.CYAN if active else p.PAPER
-	var alive: bool = d.hp[i] > 0
-	if not alive:
-		outline = p.ROSE
-	p.plate(Rect2(x, y, 222, 93), p.BLUE if active else p.NAVY, outline)
-	p.avatar(i, Vector2(x + 29, y - 26), 82, p.PAPER if alive else Color("697392"))
-	p.text(tr(p.NAMES[i]), Vector2(x + 106, y + 21), 95, 16)
-	p.text(str(d.hp[i]), Vector2(x + 110, y + 47), 67, 19, p.MINT if alive else p.ROSE)
-	for j: int in 3:
-		var pip := Vector2(x + 129 + 18 * j, y - 1)
-		p.diamond(pip, 8, p.INK)
-		if d.salvage.ruined():
-			p.diamond(pip, 4, p.ROSE if d.salvage.taken[i] >= 0 else p.INK)
-		else:
-			p.diamond(pip, 5, p.CYAN if j < d.tuned[i] else p.GREY)
-	var hp: float = float(d.hp[i]) / d.MAX_HP[i]
-	p.meter(Vector2(x + 29, y + 55), 157, 12, hp, p.MINT if hp > .31 else p.ROSE)
-	CloudWarning03.risk(d, p, i, Vector2(x + 29, y + 55))
-	p.meter(Vector2(x + 22, y + 72), 130, 10, d.energy[i] * .01, p.HOT)
-	p.slab(Rect2(x + 98, y + 71, 3, 12), p.PAPER, 0.)
-	p.text(str(d.energy[i]), Vector2(x + 147, y + 83), 31, 13, p.GOLD)
-
-
 func _feedback(d: CloudBattle03) -> void:
 	var p := _pen
 	if d.stage == d.Stage.CHOOSE:
 		var point: Vector2 = actor_points[d.actor] - Vector2(0, 78. + 4. * sin(d.tick * .143))
-		p.diamond(point, 11, p.INK)
-		p.diamond(point, 8, p.CYAN)
+		p.film.crosshair(point, p.CYAN)
 		return
 	if d.actor == d.FOE and d.age < d.contact:
 		CloudWarning03.lock(d, p, actor_points)

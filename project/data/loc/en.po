@@ -2369,7 +2369,7 @@ msgid "CLOUD__COVER"
 msgstr "Cover"
 
 msgid "CLOUD__TAG_HIT"
-msgstr "Piston jab"
+msgstr "Rifle burst"
 
 msgid "CLOUD__HALO_HIT"
 msgstr "Sun dart"
@@ -2378,7 +2378,7 @@ msgid "CLOUD__TORQUE_HIT"
 msgstr "Axle crush"
 
 msgid "CLOUD__TAG_LINK"
-msgstr "Phase skip"
+msgstr "Phase burst"
 
 msgid "CLOUD__HALO_LINK"
 msgstr "First light"
@@ -3174,3 +3174,84 @@ msgstr "One porter recycled. Credit issued."
 
 msgid "SILENT__RECEIPT@joke"
 msgstr "They docked him for the dent in the floor."
+
+msgid "SERVO__KIT"
+msgstr "Kit     ‹  {name}  ›"
+
+msgid "SERVO__FISTS"
+msgstr "Fists"
+
+msgid "SERVO__PISTOL"
+msgstr "Pistol"
+
+msgid "SERVO__MG"
+msgstr "Machine gun"
+
+msgid "SERVO__SWORD"
+msgstr "Sword"
+
+msgid "SERVO__LOAD"
+msgstr "Reload"
+
+msgid "SERVO__VENT"
+msgstr "Venting"
+
+msgid "SERVO__REST"
+msgstr "Recover"
+
+msgid "SERVO__FOCUSED"
+msgstr "Focus  {n}"
+
+msgid "SERVO__FINISH"
+msgstr "Heavy"
+
+msgid "SERVO__PIERCE"
+msgstr "Guard pierced"
+
+msgid "SERVO__BLOCKED"
+msgstr "Deflected"
+
+msgid "SERVO__PLATE"
+msgstr "Rotor guard"
+
+msgid "SERVO__WORKSHOP"
+msgstr "Weapon and arena"
+
+msgid "SERVO__RETURN"
+msgstr "Catch the return shot"
+
+msgid "SERVO__SALVO"
+msgstr "Counter the spread"
+
+msgid "SERVO__SHEAR"
+msgstr "Jump the pincers"
+
+msgid "SERVO__FIRE"
+msgstr "Fire"
+
+msgid "SERVO__SLASH"
+msgstr "Cut"
+
+msgid "SERVO__PAD"
+msgstr "[move]  Move     [melee]  {action}     [guard]  Counter     [roll]  Dodge     [sprint]  Jump     [interact]  Ghost"
+
+msgid "SERVO__KEYS"
+msgstr "[move]  Move     [fire]  {action}     [guard]  Counter     [dash]  Dodge     [sprint]  Jump     [interact]  Ghost"
+
+msgid "SERVO__AIM"
+msgstr "Hold to fire six shots. Pause for Focus to pierce the rotor guard. Counter the shot Servo sends back."
+
+msgid "SERVO__FAN"
+msgstr "Hold to spin up. Ease off to cool the barrels. Strafe around raised rotors and counter the spread."
+
+msgid "SERVO__CUT"
+msgstr "Hold for three cuts. The heavy cut and jumping attacks pierce guards. Jump the low pincers."
+
+msgid "SERVO__DRILL_SHOT"
+msgstr "Return shot"
+
+msgid "SERVO__DRILL_SPREAD"
+msgstr "Three-way spread"
+
+msgid "SERVO__DRILL_SHEAR"
+msgstr "Rotor pincers"

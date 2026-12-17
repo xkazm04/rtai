@@ -86,6 +86,17 @@ void fragment(){
 		vec2 q = local_point(world);
 		sweep = max(abs(q.x)-reach,max(stop_at-q.y,q.y-distance(first,start)));
 		extra = chevrons(q.y,q.x)*.59*step(sweep,0.);
+	} else if (attack==7) {
+		vec2 q = local_point(world);
+		vec2 wing = vec2(sin(arc), cos(arc));
+		vec2 ends = vec2(length(first-start), length(third-start));
+		vec2 center = vec2(0., clamp(q.y, ends.x, ends.y));
+		q.x = abs(q.x);
+		vec2 port = vec2(stop_at,0.);
+		vec2 outer = port + wing*clamp(dot(q-port,wing), ends.x, ends.y);
+		d = min(distance(q,center),distance(q,outer));
+		sweep = d-reach;
+		extra = chevrons(q.y,d)*.58*step(sweep,0.);
 	} else {
 		float sector=fract(atan(v.x,v.y)*3.8197);
 		extra=step(.49,sector)*line(sweep-.19,.063);
