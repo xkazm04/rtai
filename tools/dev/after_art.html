@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTAI · Art room</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#eef0f1;--quiet:#a3b0be;--gold:#ffbf40;--accent:#e5afff;--line:#28313d;--base:#0a1018}
+body{margin:0 auto;width:min(95%,1780px);background:var(--base);color:var(--paper);font:15px/1.5 "Segoe UI",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button,a{cursor:pointer;background:none;border:none;text-decoration:none;padding:0;color:inherit;transition:color .12s,border-color .12s}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+button:hover,a:hover{color:var(--accent)}
+[hidden]{display:none!important}
+img{display:block;width:100%;height:auto}
+header,.brand,.links,.row,.tools,footer,.facts,.pin,.group,.flags,.callout{display:flex;align-items:center;gap:14px}
+header,footer,.row,.facts{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.logo{display:inline-block;padding:0 12px;line-height:32px;background:var(--gold);color:#091422;transform:skewX(-11deg);font-family:"Arial Black",sans-serif;font-size:23px;letter-spacing:-1px;font-weight:1000}
+.brand strong{font-size:20px;letter-spacing:-.7px}
+.mono,small,.stamp{font:700 11px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:1.55px}
+.mono,.stamp{color:var(--accent)}
+.stamp{padding-left:16px;border-left:1px solid var(--line);color:var(--quiet)}
+.links{gap:23px;font-size:14px;font-weight:600}
+.links a{color:var(--quiet)}
+.links a:hover{color:white}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;border:1px solid #344255;border-radius:6px;padding:7px 13px;font-size:14px;font-weight:600}
+.pill:not(:disabled):hover,.pill[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#121d2b}
+.gold{background:var(--gold);border-color:var(--gold);color:var(--base);font-weight:750}
+.gold:hover:not(:disabled){background:#ffd477;color:var(--base);border-color:#ffd477}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.group{background:#121b26;border-radius:7px;text-align:left;overflow:hidden;border:1px solid var(--line);gap:14px;padding-right:6px}
+.group img{width:clamp(67px,7vw,108px);height:68px;object-fit:cover}
+.group small{display:block;color:var(--quiet);font-size:10px;letter-spacing:1.25px}
+.group strong{font-size:clamp(14px,1.12vw,18px);font-weight:650;letter-spacing:-.4px}
+.group[aria-pressed=true],.group:hover{border-color:var(--tint);color:var(--tint)}
+.group[aria-pressed=true] small{color:#d8dfe8}
+.group[aria-pressed=true]{box-shadow:inset 0 -2px var(--tint)}
+.group div{padding:7px 0}
+#titlebar{margin:24px 0 16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,2.1vw,38px);letter-spacing:-1.1px;line-height:1.16;font-weight:690}
+h2{font-size:23px;line-height:1.3;letter-spacing:-.6px}
+.title{display:flex;align-items:center;gap:16px}
+#code{background:var(--accent);border-radius:4px;padding:5px 10px;color:#0a1018;line-height:1;font-family:Consolas,monospace;font-size:20px}
+.tools{gap:8px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(254px,21vw,322px);gap:clamp(18px,2vw,34px)}
+article{min-width:0}
+#stage{background:#05090c;border-radius:8px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+#stage:fullscreen{border-radius:0}
+#stage:fullscreen #hero{height:100vh;object-fit:contain}
+#hero{aspect-ratio:16/9;object-fit:contain;cursor:zoom-in}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(7,11,18,.74);height:55px;width:38px;line-height:1;border-radius:5px;color:white;font-size:32px}
+#prev{left:10px}#next{right:10px}
+#stage:hover .arrow{opacity:1}
+.arrow:hover{background:#0d1725}
+.facts{font-size:12px;color:var(--quiet);margin:10px 0 17px}
+.facts a{font-weight:650;color:var(--paper)}
+#filmstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.thumb{position:relative;border-radius:4px;overflow:hidden;outline:2px solid transparent;outline-offset:1px}
+.thumb:hover{outline-color:#8290a1}
+.thumb[aria-pressed=true]{outline-color:var(--accent)}
+.thumb img{aspect-ratio:16/9;object-fit:cover}
+.thumb span,.thumb em{position:absolute;left:4px;bottom:4px;padding:2px 6px;font:700 12px/1.3 Consolas,monospace;background:#0b1524dd;color:#fff;border-radius:3px}
+.thumb[aria-pressed=true] span{background:var(--accent);color:#080d13}
+.thumb em{right:4px;left:auto;top:4px;bottom:auto;color:var(--gold);font-size:16px}
+aside p{color:#c4cdda;margin:9px 0 16px;line-height:1.57;font-size:15px}
+aside h2{margin-top:7px}
+#pick{flex:1}
+#note{margin:8px 0;display:block;width:100%;border:1px solid #344255;padding:10px 12px;background:#111b26;resize:vertical;min-height:78px;border-radius:6px;font-size:14px}
+#note::placeholder{color:#889bad}
+#picks{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+#picks button{color:var(--accent);font:700 14px Consolas,monospace;padding:6px 9px;border-radius:5px;background:#142335}
+.sep{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#reference{display:block;margin:10px 0;width:100%;text-align:left}
+#reference img{border-radius:6px;margin-bottom:8px}
+sub,.muted{color:var(--quiet);font-size:13px}
+footer{padding:16px 0 30px;border-top:1px solid var(--line);margin-top:24px;color:var(--quiet);font-size:12px;flex-wrap:wrap}
+footer a{color:#eff1f3}
+dialog{background:var(--base);color:var(--paper);border:1px solid #344255;border-radius:10px;width:min(96vw,1720px);max-width:98vw;padding:24px;max-height:96vh}
+dialog::backdrop{background:#03060be8}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px 0}
+.split img{background:#060a10;aspect-ratio:16/9;object-fit:contain;margin:8px 0;border-radius:6px}
+.split>div{min-width:0}.split .row{flex-wrap:wrap;gap:8px}.split select{min-width:0;max-width:100%;padding:7px 10px;background:#142335;border-radius:4px;color:#fff;font:650 15px "Segoe UI";border:1px solid #344255}
+#summary{width:min(700px,94vw)}
+#summary textarea{width:100%;margin:18px 0;padding:16px;background:#111b26;border:1px solid var(--line);font-size:16px}
+#copyState{font-size:13px;color:var(--quiet)}
+@media(min-width:1450px){#filmstrip{grid-template-columns:repeat(10,1fr)}}
+@media(max-width:1180px){.group img{width:66px}.group{gap:8px}.group strong{font-size:14px}.group small{font-size:9px}.stamp{display:none}.links{gap:12px}}
+@media(max-width:930px){main{grid-template-columns:1fr}#filmstrip{grid-template-columns:repeat(5,1fr)}nav{grid-template-columns:1fr 1fr}.group img{height:50px;width:74px}.group strong{font-size:16px}#reference img{max-width:400px}.links a{display:none}.split{grid-template-columns:minmax(0,1fr)}.tools{gap:6px}.links{gap:8px}.links a#lab{display:inline}}
+@media(max-width:700px){body{width:94%}#titlebar{flex-wrap:wrap;margin:15px 0 10px}.links a#lab{display:none}.brand strong{font-size:16px}header{height:61px;margin-bottom:12px}.logo{line-height:27px;font-size:18px;padding:0 8px}.group{gap:7px}.group img{width:24%;height:54px}.group small{font-size:9px;letter-spacing:.3px}.group strong{font-size:14px}.title{gap:10px}#code{font-size:16px}.pill{font-size:12px;min-height:33px;padding:5px 10px}.arrow{width:29px;height:40px;font-size:24px}#prev{left:5px}#next{right:5px}#filmstrip,nav{gap:7px}.thumb span{font-size:10px;padding:1px 3px;bottom:2px;left:2px}.thumb em{padding:0 2px;font-size:13px}dialog{padding:12px}.mono{font-size:10px}.links .pill{white-space:nowrap}h1{font-size:22px}.facts{font-size:11px}.facts span{max-width:65%}}
+</style></head>
+<body>
+<header><div class="brand"><i class="logo">RTAI</i><strong>Art room</strong><span id="tally" class="stamp"></span></div>
+<div class="links"><a id="lab" href="play.html">Gameplay</a><a href="../studio/hour-02.html">Previous build</a><button class="pill gold" id="list"></button></div></header>
+<nav aria-label="Settings" id="settings"></nav>
+<div class="row" id="titlebar">
+<div class="title"><b id="code"></b><h1 id="name"></h1></div>
+<div class="tools"><button class="pill" id="toggle">☆ Shortlist</button><button class="pill" id="compare">Compare two</button><button class="pill" id="fullscreen">Full screen</button></div></div>
+<main><article>
+<div id="stage"><img id="hero" alt=""><button id="prev" class="arrow" aria-label="Previous concept">‹</button><button id="next" class="arrow" aria-label="Next concept">›</button></div>
+<div class="facts"><span id="fact"></span><a id="full" target="_blank" rel="noopener">Open original ↗</a></div>
+<div id="filmstrip"></div>
+</article><aside>
+<div class="mono" id="tagline"></div>
+<h2 id="question"></h2>
+<p id="approach"></p>
+<label class="mono" id="notelabel" for="note">Notes</label><textarea rows="3" maxlength="1600" id="note" placeholder="Keep the lighting, change the route…"></textarea>
+<div class="sep"><div class="row"><span class="mono">Your picks</span><button class="muted" id="export">Copy list ↗</button></div>
+<div id="picks"></div>
+<div id="saved" class="muted"></div></div>
+<div class="sep" id="then"><span class="mono">Previous build</span>
+<button id="reference"><img id="old" alt=""><span id="versus"></span></button>
+</div>
+</aside></main>
+<footer><span>Concept illustrations · Mature themes and stylized violence</span><a href="play.html">Gameplay review ↗</a><a href="prompts.json">Generation prompts ↗</a><span>← → Browse &nbsp; S Shortlist &nbsp; C Compare &nbsp; F Full screen</span></footer>
+<dialog id="pair"><div class="row"><h2>Compare directions</h2><button class="pill" onclick="this.closest('dialog').close()">Close ×</button></div><div class="split" id="split"></div></dialog>
+<dialog id="summary"><div class="row"><h2>Your directions</h2><button class="pill" onclick="this.closest('dialog').close()">Close ×</button></div>
+<textarea id="choices" rows="10" readonly></textarea><div class="row"><div id="copyState"></div><button id="copy" class="pill gold">Copy text</button></div></dialog>
+<script>
+'use strict';
+const {groups,images}=/* ART_DATA */;
+const el=id=>document.getElementById(id);
+const make=(tag,label='')=>Object.assign(document.createElement(tag),{textContent:label});
+const image=(src,alt)=>Object.assign(new Image(),{src,alt});
+const value=(id,str)=>el(id).textContent=str;
+const key='rtai.artroom.20261217';
+let selected=new Set(),notes={},storage=true;
+try{
+  const prev=JSON.parse(localStorage.getItem(key)||'{}');
+  selected=new Set(images.filter(i=>prev.picks?.includes(i.id)).map(i=>i.id));
+  for (const i of images) if(typeof prev.notes?.[i.id]==='string') notes[i.id]=prev.notes[i.id];
+}catch{storage=false}
+let active,group,line,at;
+const inGroup=g=>images.filter(i=>i.id.startsWith(g.id));
+const sourceOf=g=>({id:g.id+'00',name:g.name+' · Current game',file:g.prior,prior:true});
+const options=groups.flatMap(g=>[...inGroup(g),...(g.prior?[sourceOf(g)]:[])]);
+const lookup=id=>images.find(i=>i.id===id);
+const opt=id=>options.find(i=>i.id===id);
+const picks=()=>images.filter(i=>selected.has(i.id));
+function remember(){
+  try{localStorage.setItem(key,JSON.stringify({picks:[...selected],notes}));storage=true}catch{storage=false}
+  statusLine();
+}
+function statusLine(){
+  value('saved',storage?'Saved in this browser. Copy your picks to share.':'Saved for this tab only. Copy your list before closing.');
+}
+function toggle(id){
+  if(selected.has(id))selected.delete(id);else selected.add(id);
+  remember();refresh();
+}
+function refresh(){
+  value('list','Shortlist  ·  '+selected.size);
+  el('picks').replaceChildren();
+  for(const item of picks()){
+    const b=make('button',item.id);b.title=item.name;b.onclick=()=>openItem(item.id);
+    el('picks').append(b);
+  }
+  for(const b of document.querySelectorAll('[data-pick]')){
+    const checked=selected.has(b.dataset.pick);
+    b.textContent=checked?'★ Shortlisted':'☆ Shortlist';
+    b.setAttribute('aria-pressed',String(checked));
+  }
+  for(const b of document.querySelectorAll('.thumb em'))b.hidden=!selected.has(b.dataset.code);
+  statusLine();
+}
+function openItem(id){
+  if(!lookup(id))return;
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  show(id);
+}
+function show(id){
+  active=lookup(id)||images[0];
+  const next=groups.find(g=>active.id.startsWith(g.id));
+  if(next!==group){
+    group=next;line=inGroup(group);
+    document.documentElement.style.setProperty('--accent',group.color);
+    for(const n of el('settings').children)n.setAttribute('aria-pressed',String(n.dataset.code===group.id));
+    el('filmstrip').replaceChildren();
+    for(const item of line){
+      const b=make('button');b.className='thumb';b.dataset.code=item.id;
+      b.title=item.id+' · '+item.name;b.setAttribute('aria-label',b.title);
+      const star=make('em','★');star.dataset.code=item.id;
+      b.append(image(item.file,''),make('span',item.id),star);
+      b.onclick=()=>openItem(item.id);el('filmstrip').append(b);
+    }
+    value('question',group.question);value('tagline',group.name+'  /  '+group.code);
+    el('then').hidden=!group.prior;
+    if(group.prior){el('old').src=group.prior;el('old').alt=group.name+' · Earlier frame'}
+    value('versus','Compare with '+group.name+' ↗');
+  }
+  at=line.indexOf(active);
+  for(const b of el('filmstrip').children)b.setAttribute('aria-pressed',String(b.dataset.code===active.id));
+  value('name',active.name);value('code',active.id);value('approach',active.approach);
+  value('notelabel','Notes for '+active.id);
+  value('fact',(at+1)+' of '+line.length+'   /   '+active.width+' × '+active.height+'   /   Concept');
+  document.title=active.id+' · '+active.name+' · RTAI';
+  el('hero').src=active.file;el('hero').alt=active.name;
+  el('full').href=active.file;el('toggle').dataset.pick=active.id;
+  el('note').value=notes[active.id]||'';refresh();
+}
+function move(step){openItem(line[(at+step+line.length)%line.length].id)}
+function compare(other){
+  el('split').replaceChildren();
+  for(const initial of [active,other]){
+    const card=make('div'),menu=make('select'),picture=new Image(),link=make('a'),bar=make('div'),pick=make('button');
+    bar.className='row';pick.className='pill';link.target='_blank';link.rel='noopener';
+    for(const item of options)menu.add(new Option((item.prior?'Game':item.id)+'  ·  '+item.name,item.id));
+    menu.value=initial.id;menu.setAttribute('aria-label','View '+initial.id);
+    const change=()=>{
+      const item=opt(menu.value);
+      picture.src=item.file;picture.alt=item.name;link.href=item.file;
+      pick.hidden=!!item.prior;pick.dataset.pick=item.id;
+      pick.onclick=()=>toggle(item.id);
+      card.querySelector('p').textContent=item.approach||'Frame from the previous playable build.';
+      refresh();
+    };
+    menu.onchange=change;link.append(picture);bar.append(menu,pick);card.append(bar,link,make('p'));el('split').append(card);change();
+  }
+  el('pair').showModal();
+}
+function shortlist(){
+  const result=[];
+  for(const g of groups){
+    const rows=inGroup(g).filter(i=>selected.has(i.id)||notes[i.id]?.trim());
+    if(!rows.length)continue;
+    result.push(g.name+' / '+g.label);
+    for(const i of rows)result.push((selected.has(i.id)?'★ ':'  ')+i.id+' '+i.name+(notes[i.id]?.trim()?' — '+notes[i.id].trim():''));
+    result.push('');
+  }
+  el('choices').value=result.join('\n').trim()||'Shortlist a direction or add a note to start a list.';
+  el('copy').disabled=!result.length;
+  value('copyState','Nothing leaves this page until you share it.');
+  el('summary').showModal();
+}
+function full(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(el('stage').requestFullscreen)el('stage').requestFullscreen().catch(()=>el('full').click());
+  else el('full').click();
+}
+for(const g of groups){
+  const first=inGroup(g)[0];if(!first)continue;
+  const b=make('button'),desc=make('div');b.className='group';b.dataset.code=g.id;
+  b.style.setProperty('--tint',g.color);
+  desc.append(make('small',g.code+' / '+g.name),make('strong',g.label));b.append(image(first.file,''),desc);
+  b.onclick=()=>openItem(first.id);el('settings').append(b);
+}
+value('tally',images.length+' concepts');
+el('toggle').onclick=()=>toggle(active.id);
+el('compare').onclick=()=>compare(picks().find(i=>i.id!==active.id&&i.id[0]===active.id[0])||line[(at+1)%line.length]);
+el('reference').onclick=()=>compare(sourceOf(group));
+el('next').onclick=()=>move(1);el('prev').onclick=()=>move(-1);
+el('hero').onclick=el('fullscreen').onclick=full;
+el('note').oninput=e=>{notes[active.id]=e.target.value;remember()};
+el('list').onclick=el('export').onclick=shortlist;
+el('copy').onclick=async()=>{
+  el('choices').select();
+  try{await navigator.clipboard.writeText(el('choices').value);value('copyState','Copied.')}
+  catch{value('copyState','Text selected. Press Ctrl+C to copy.')}
+};
+addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('textarea,select'))return;
+  const key=e.key.toLowerCase();
+  if(key==='arrowleft'||key==='arrowright'){move(key==='arrowleft'?-1:1);e.preventDefault()}
+  if(key==='s'&&!e.repeat)toggle(active.id);
+  if(key==='c')el('compare').click();
+  if(key==='f')full();
+});
+let touch=0;
+el('hero').addEventListener('touchstart',e=>touch=e.changedTouches[0].clientX,{passive:true});
+el('hero').addEventListener('touchend',e=>{const d=touch-e.changedTouches[0].clientX;if(Math.abs(d)>60)move(d>0?1:-1)},{passive:true});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script></body></html>
