@@ -10,18 +10,9 @@ const PAIN := Color("ff6953")
 
 func draw(h: ShiftHUD01) -> void:
 	var t: ShiftTrial01 = h.state.trades
-	var sheet := Rect2(199., 552., 891., 218.)
-	h.plate(sheet.grow(9.), h.INK, 19.)
-	h.fade(sheet.grow(5.), GOLD, COPPER, 17.)
-	h.plate(sheet.grow(2.), h.INK, 14.)
-	h.fade(sheet, Color("432449"), h.NIGHT, 12.)
-	h.portrait(Rect2(128, 595, 115, 138), h.state.leader, true)
-	for y: int in [570, 752]:
-		for x: int in [218, 1070]:
-			var p := Vector2(x, y)
-			h.draw_circle(p, 7., h.INK, true, -1., true)
-			h.draw_circle(p, 5., GOLD, true, -1., true)
-			h.draw_line(p - Vector2(3, 3), p + Vector2(3, 3), COPPER, 2., true)
+	h.fittings.frame(h, Rect2(182., 529., 926., 260.))
+	h.fittings.bust(h, Rect2(78, 589, 166, 166), h.state.leader)
+	h.fittings.line(h, Vector2(80, 755), Vector2(244, 755))
 	_title(h, t)
 	_scope(h, t)
 	h.label(_tip(h, t.station), Rect2(286, 715, 714, 42), 21)
@@ -29,7 +20,7 @@ func draw(h: ShiftHUD01) -> void:
 
 func _title(h: ShiftHUD01, t: ShiftTrial01) -> void:
 	var title: String = tr(h.scriptbook.JOBS[t.station - 1])
-	h.label(title, Rect2(275, 566, 247, 43), 24, h.PALE, true)
+	h.label(title, Rect2(275, 566, 247, 43), 25, GOLD, true)
 	var count: String = tr(&"SHIFT__METER").format({"n": t.count})
 	h.label(count, Rect2(534, 565, 64, 46), 21, MOSS)
 	for i: int in 3:

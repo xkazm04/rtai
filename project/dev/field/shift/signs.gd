@@ -79,33 +79,31 @@ func _pin(h: ShiftHUD01, i: int) -> void:
 	if p.distance_to(_tips[i]) < 9.:
 		dir = Vector2.DOWN
 	var start: Vector2 = p + Vector2(dir.x * 64., dir.y * 15.)
-	var wing: Vector2 = dir.orthogonal() * 9.
+	var wing: Vector2 = dir.orthogonal() * 7.
 	h.draw_colored_polygon(
 		PackedVector2Array([start + wing, start + dir * 16., start - wing]), tone
 	)
-	h.plate(r.grow(4.), h.INK)
-	h.plate(r.grow(2.), tone)
-	h.plate(r, Color("076e6c") if active else h.NIGHT)
-	h.label(tr(h.scriptbook.SITES[i]), r.grow(-7.), 17, tone)
+	h.fittings.tag(h, r, tone, active)
+	h.label(tr(h.scriptbook.SITES[i]), r.grow(-8.), 18, tone if active or done else h.PALE)
 	if done:
-		h.jewel(r.end - Vector2(1, 3), tone)
+		h.fittings.lozenge(h, r.end - Vector2(4, 5), 10., tone)
 
 
 func _top(h: ShiftHUD01) -> void:
-	var r := Rect2(409, 19, 462, 52)
-	h.plate(r.grow(5.), h.INK)
-	h.plate(r.grow(2.), h.PALE)
-	h.fade(r, Color("292942"), h.NIGHT, 11.)
-	h.label(h.scriptbook.goal(h.state), r.grow(-9.), 20, h.PALE, true)
+	var r := Rect2(371, 11, 538, 65)
+	h.fittings.frame(h, r)
+	h.label(h.scriptbook.goal(h.state), r.grow(-22.), 22, h.PALE, true)
 	if h.state.quay.open:
 		return
 	var count: String = tr(&"SHIFT__PROOFS").format({"n": h.state.count})
 	if h.state.count == 3:
 		count = tr(&"SHIFT__COMPLETE")
-	var box := Rect2(1060, 25, 191, 42)
-	h.plate(box.grow(4.), h.INK)
-	h.plate(box, h.NIGHT)
-	h.label(count, box, 19, h.MINT if h.state.count >= 2 else h.AMBER)
+	var box := Rect2(1044, 23, 211, 40)
+	h.fittings.tag(h, box, h.AMBER, false)
+	h.label(count, Rect2(1051, 23, 122, 40), 19, h.PALE)
+	for i: int in 3:
+		var tint := h.MINT if i < h.state.count else Color("664053")
+		h.fittings.lozenge(h, Vector2(1188 + 22 * i, 43), 10., tint)
 
 
 func _bottom(h: ShiftHUD01) -> void:
@@ -113,10 +111,8 @@ func _bottom(h: ShiftHUD01) -> void:
 	if _help.is_empty() or pad != _pad:
 		_pad = pad
 		_help = ActionLabels.with_keys(tr(&"SHIFT__PAD" if pad else &"SHIFT__KEYS"), pad)
-	var rect := Rect2(224, 723, 832, 54)
-	h.plate(rect.grow(5.), h.INK)
-	h.plate(rect.grow(2.), h.PALE)
-	h.plate(rect, h.NIGHT)
+	var rect := Rect2(206, 715, 868, 69)
+	h.fittings.frame(h, rect)
 	var tip: String = tr(&"SHIFT__CLICK") if not pad else h.scriptbook.goal(h.state)
 	var closest: int = h.state.quay.nearest()
 	if h.state.quay.open:
@@ -124,6 +120,6 @@ func _bottom(h: ShiftHUD01) -> void:
 	elif closest >= 0:
 		tip = tr(&"SHIFT__INSPECT").format({"site": tr(h.scriptbook.SITES[closest])})
 		tip = ActionLabels.with_keys(tip, pad)
-	h.label(_help, Rect2(243, 725, 401, 50), 17)
-	h.label(tip, Rect2(688, 725, 347, 50), 17, h.MINT)
-	h.draw_line(Vector2(663, 736), Vector2(663, 762), h.PALE, 2.)
+	h.label(_help, Rect2(243, 725, 401, 50), 18)
+	h.label(tip, Rect2(688, 725, 347, 50), 18, h.MINT)
+	h.fittings.lozenge(h, Vector2(663, 749), 10., h.AMBER)

@@ -7,8 +7,7 @@ const INK := Color("0e0b1c")
 const PALE := Color("fff3d4")
 const AMBER := Color("f6b342")
 const MINT := Color("4bfccc")
-const RIVET: Texture2D = preload("res://dev/field/shift/rivet_faces.png")
-const ATLAS: Texture2D = preload("res://dev/field/shift/syndicate.png")
+var fittings := preload("res://dev/field/shift/regalia.gd").new()
 var state: ShiftCase01
 var lens: Camera3D
 var scriptbook := preload("res://dev/field/shift/lines.gd").new()
@@ -30,12 +29,15 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var serif := SystemFont.new()
-	serif.font_names = PackedStringArray(["Georgia", "Cambria", "Noto Serif"])
-	serif.font_weight = 700
+	serif.font_names = PackedStringArray(["Palatino Linotype", "Georgia", "Noto Serif"])
+	serif.font_weight = 500
 	display.base_font = serif
-	display.variation_embolden = .21
-	text.base_font = ThemeDB.fallback_font
-	text.variation_embolden = .83
+	display.variation_embolden = .3
+	var sans := SystemFont.new()
+	sans.font_names = PackedStringArray(["Segoe UI", "Noto Sans", "DejaVu Sans"])
+	sans.font_weight = 600
+	text.base_font = sans
+	text.variation_embolden = .14
 
 
 func sync() -> void:
@@ -88,14 +90,16 @@ func row_box(i: int) -> Rect2:
 
 
 func portrait_box(i: int) -> Rect2:
-	var s: float = 1. if state.mode == ShiftCase01.Mode.TALK else .766
-	return Rect2(Vector2(15, 26 + i * 132 * s), Vector2(103, 120) * s)
+	var s: float = 82. if state.mode == ShiftCase01.Mode.TALK else 72.
+	return Rect2(Vector2(19, 22 + i * (s + 17.)), Vector2(s, s + 3.))
 
 
 func _draw() -> void:
 	if not state or not lens:
 		return
 	draw_set_transform(_origin, 0., Vector2.ONE * _unit)
+	if state.presenting():
+		return
 	for i: int in 3:
 		var b: Rect2 = portrait_box(i)
 		var focus: bool = i == state.leader and state.mode != ShiftCase01.Mode.TALK
@@ -104,8 +108,7 @@ func _draw() -> void:
 	_ribbon.receipt(self)
 	match state.mode:
 		ShiftCase01.Mode.TALK:
-			if not state.presenting():
-				_panel.draw(self)
+			_panel.draw(self)
 		ShiftCase01.Mode.WORK:
 			_meter.draw(self)
 		ShiftCase01.Mode.WALK:
@@ -144,38 +147,11 @@ func fade(rect: Rect2, top: Color, bottom: Color, r: float) -> void:
 
 
 func portrait(rect: Rect2, who: int, lit: bool) -> void:
-	var p: Rect2 = rect
-	p.position.y += 4.
-	plate(p.grow(6.), INK, 17.)
-	fade(rect.grow(5.), Color("f4ebce"), Color("516485"), 16.)
-	plate(rect.grow(2.), Color("152f46"), 14.)
-	plate(rect.grow(-1.), MINT if lit else PALE, 13.)
-	var path: PackedVector2Array = shape(rect.grow(-4.), 10.)
-	var uv := PackedVector2Array()
-	for v: Vector2 in path:
-		var d: Vector2 = (v - rect.position - Vector2.ONE * 4.) / (rect.size - Vector2.ONE * 8.)
-		var card: int = _expression() if who == 0 else who
-		var tile := Vector2(card % 2, 1. if card >= 2 else 0.)
-		@warning_ignore("return_value_discarded")
-		uv.append((tile + d * .984 + Vector2.ONE * .008) * .5)
-	draw_polygon(path, PackedColorArray([Color.WHITE]), uv, RIVET if who == 0 else ATLAS)
-	if lit:
-		plate(Rect2(rect.position.x - 8, rect.position.y + 26, 6, 40), MINT, 3.)
-
-
-func _expression() -> int:
-	if state.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BLOWBACK] or state.freed():
-		return 3
-	if state.warned or state.page in [ShiftCase01.Page.REFUSAL, ShiftCase01.Page.RETRY]:
-		return 1
-	return 2 if state.mode == ShiftCase01.Mode.WORK or state.debt else 0
+	fittings.portrait(self, rect, who, lit)
 
 
 func jewel(center: Vector2, tint: Color) -> void:
-	draw_circle(center, 10., INK, true, -1., true)
-	draw_circle(center, 7.8, tint, true, -1., true)
-	draw_circle(center, 4.4, Color("128581"), true, -1., true)
-	draw_circle(center - Vector2(3, 3), 2., PALE, true, -1., true)
+	fittings.lozenge(self, center, 11., tint)
 
 
 func label(words: String, r: Rect2, pt: int, tone: Color = PALE, fancy: bool = false) -> void:

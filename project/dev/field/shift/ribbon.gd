@@ -40,8 +40,6 @@ func receipt(h: ShiftHUD01) -> void:
 	elif c.freed() and c.carries_gold():
 		detail = tr(&"SHIFT__BOTH")
 	var box := Rect2(962, 14, 293, 63)
-	h.plate(box.grow(5.), h.INK)
-	h.fade(box.grow(2.), h.PALE, h.AMBER, 11.)
-	h.plate(box, h.NIGHT, 9.)
+	h.fittings.tag(h, box, h.AMBER, false)
 	h.label(employer, Rect2(976, 16, 265, 26), 17, h.PALE, true)
 	h.label(detail, Rect2(976, 42, 265, 30), 18, RUST if c.debt else h.MINT)
