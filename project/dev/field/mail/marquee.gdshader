@@ -21,11 +21,11 @@ void fragment() {
 	float window = step(.324, tint.g) * step(tint.b,.47);
 	float radius = length(vec2(x,d.y));
 	float aura = 1. - smoothstep(4., 46.,radius);
-	float heat = .913 + .57 * wave + 3.26 * chase + 1.21 * aura;
+	float heat = 1.27 + .84 * wave + 4.93 * chase + 1.86 * aura;
 	float flash = thunder(clock);
 	float shade = .362 + .291 * face.y + .067 * cos(theta*3.) + .223*flash;
 	vec3 steel = tint * (vec3(.243,.321,.477)*shade + vec3(.132,.043,.249)*wave);
-	vec3 bulb = mix(tint * heat,tint * vec3(.434,.417,.81) * (.77 + .16 * wave),window);
+	vec3 bulb = mix(tint * heat,tint * vec3(.79,.81,1.04) * (.91 + .23 * wave),window);
 	vec3 c = mix(steel,bulb,led);
 	c += vec3(.172,.017,.241) * (.36 + .67 * aura) * (.5 + wave);
 	float dist = length(VERTEX);

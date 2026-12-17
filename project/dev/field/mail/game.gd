@@ -22,7 +22,7 @@ var _manual: bool
 
 
 func _ready() -> void:
-	_sampling.mount(get_window())
+	_sampling.mount(get_window(), 2112. * 1320.)
 	add_child(_camera)
 	add_child(_sky)
 	add_child(_course)

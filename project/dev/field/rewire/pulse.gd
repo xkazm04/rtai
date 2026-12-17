@@ -18,6 +18,7 @@ var _notes: Array[Pop] = []
 var _right: Vector2
 var _left: Vector2
 var _locks: int
+var _block: int
 
 
 func update() -> void:
@@ -35,6 +36,7 @@ func update() -> void:
 		_locks = d.vault
 		var point: Vector2 = board.project(board.vault.lights[_locks - 1].global_position)
 		_add(point, 0, GOLD, .54)
+	_block = d.block
 	queue_redraw()
 
 
@@ -65,9 +67,7 @@ func _player() -> void:
 	elif d.card in [CARD.CELL, CARD.TURBO]:
 		_add(_left, 0, GOLD, .805)
 	else:
-		var amount: int = d.preview(d.card, d.precise)
-		if d.card == CARD.MAGNET:
-			amount = d.block
+		var amount: int = d.block - _block
 		_add(_left + Vector2(21, 8), amount, SKY, .773, true)
 		if d.gain:
 			_add(_left - Vector2(54, 0), d.gain, MINT, .8)
@@ -103,8 +103,7 @@ func _amount(note: Pop, age: int) -> void:
 	var path: float = 1. - (1. - u) * (1. - u)
 	var p: Vector2 = note.point - Vector2(0., 24. + 91. * path)
 	p.x += (-1. if p.x < 640. else 1.) * 47. * u
-	if note.point.x > 700:
-		p.x -= 173.
+	p.x = clampf(p.x, 62., 1218.)
 	p.y = maxf(121., p.y)
 	var pop: float = 1. + .139 * sin(smoothstep(0., .39, u) * PI)
 	draw_set_transform(p, .063 * sin(u * PI), Vector2.ONE * size * pop * note.radius)

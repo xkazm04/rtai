@@ -1,8 +1,9 @@
 class_name MailBridge
 extends RefCounted
 ## A suspension span above and beside the winding expressway. The deck carries
-## two unlit lower tracks. The main cable follows a parabola under uniform load.
+## two lower tracks. The main cable follows a parabola under uniform load.
 
+const Rivets := preload("rivets.gd")
 const PIER := 47.
 const LENGTH := 468.
 const RED := Color("bd4032")
@@ -33,6 +34,7 @@ func build(steel: ShaderMaterial) -> ArrayMesh:
 		_subway(side)
 		_canopy(side)
 	_deck()
+	Rivets.new().fit(m, PIER, LENGTH)
 	return MailBlock.layer(m, steel)
 
 
@@ -105,6 +107,7 @@ func _canopy(side: float) -> void:
 	for end: float in [-1., 1.]:
 		var station := Vector3(30.1 * side, -17.07, -LENGTH * .5 + end * 437.)
 		m.box(station, Vector3(11.45, 1.53, 65.), METAL, .163)
+		preload("depot.gd").shelter(m, station)
 		for edge: float in [-1., 1.]:
 			var p := station + Vector3.RIGHT * edge * 5.37
 			m.cuboid(p + Vector3.DOWN * 3.4, Vector3(.73, 7.3, 64.9), DECK)
@@ -126,6 +129,8 @@ func _service(side: float) -> void:
 			m.cuboid(p + Vector3.UP * .33, Vector3(3.11, .234, .173), Color("db8c43"))
 	for end: float in [1., -1.]:
 		var root := Vector3(PIER * side, -44., -LENGTH * .5 + end * (extent * .5 - 4.))
+		var at := cable(-19 if end > .0 else 59, side)
+		Rivets.anchor(m, at, side, end)
 		m.box(root, Vector3(16., 52., 24.), DECK, 2.)
 		m.box(root + Vector3.UP * 25., Vector3(15., 4., 23.), METAL, 2.)
 		m.box(root + Vector3.UP * 27., Vector3(14.4, .571, 22.26), Color("a76d4b"), 2.)
@@ -146,24 +151,34 @@ func _tracks(side: float) -> void:
 
 
 func _cables(side: float) -> void:
-	for i: int in range(-19, 60):
-		var a := _sag(i, side)
-		var b := _sag(i + 1, side)
+	for i: int in range(-19, 59):
+		var a := cable(i, side)
+		var b := cable(i + 1, side)
 		m.girder(a, b, .932, METAL)
+		var outer := Vector3.RIGHT * side * 1.22
+		m.girder(a + outer, b + outer, .571, CABLE)
+		m.girder(
+			a + outer * .48 + Vector3.DOWN * .47,
+			b + outer * .48 + Vector3.DOWN * .47,
+			.237,
+			Color("f78863")
+		)
 		m.girder(a + Vector3.UP * .511, b + Vector3.UP * .511, .249, CREAM)
 		var base := Vector3(a.x, -22., a.z)
 		m.girder(base, a, .267, CABLE)
+		m.girder(base + outer, a + outer, .134, METAL)
+		m.cuboid(a + outer * .5, Vector3(2.42, 1.64, .823), METAL)
 		m.cuboid(a, Vector3(.912, 1.113, .924), CREAM if i % 5 else FLASH)
 		var lamp := base + Vector3.UP * 2.
 		m.cuboid(lamp, Vector3(1.412, 1., 1.3), m.IRON)
 		m.cuboid(lamp + Vector3.UP * .352, Vector3(1.397, .474, 1.43), Color("ffac73"))
 
 
-func _sag(i: int, side: float) -> Vector3:
+static func cable(i: int, side: float) -> Vector3:
 	var t := i / 40.
 	var k := t * (1. - t)
 	if t < .0:
-		k = -t * .46
+		k = -t * .58
 	elif t > 1.:
-		k = (t - 1.) * .46
+		k = (t - 1.) * .58
 	return Vector3(PIER * side, 102. - 432. * k, -LENGTH * t)

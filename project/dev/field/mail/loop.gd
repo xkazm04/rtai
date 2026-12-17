@@ -4,7 +4,7 @@ extends RefCounted
 ## illuminated gondolas and a pier carrying its weight to the sea wall.
 
 const BULB := Color("ff9be8")
-const PURPLE := Color("a13bf3")
+const PURPLE := Color("cf47ff")
 const CHROME := Color("66627d")
 const R := 51.
 const SPEED := .053
@@ -87,7 +87,10 @@ func _segment(u: Vector3, v: Vector3, side: float, i: int) -> void:
 	m.girder(u * R + d, v * 47. + d, .248, CHROME)
 	m.girder(u * 47. + d, v * R + d, .196, CHROME)
 	m.girder(u * R + d, u * 4. - d, .214, CHROME)
-	m.girder(u * 47. + d, v * 3. + d * 1.427, .228, spoke)
+	m.girder(u * 47. + d, v * 3. + d * 1.427, .278, spoke)
+	m.girder(u * 47. + d * 1.142, v * 47. + d * 1.142, .198, BULB)
+	if i % 2 == 0:
+		m.girder(v * 46. + d, u * 5. + d, .231, BULB)
 	for j: int in 5:
 		var light := d * 1.096 + u.lerp(v, (j + .5) / 5.) * 47.
 		m.cuboid(light, Vector3.ONE * .366, BULB if j % 3 else PURPLE)

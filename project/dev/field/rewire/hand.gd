@@ -3,10 +3,11 @@ extends Node2D
 ## Five independently transformed faces plus the card in flight.
 const STAGE = RewireClock09.Stage
 const ORIGIN := Vector2(151, 696)
-const ACTIVE := Vector2(650, 548)
+const ACTIVE := Vector2(650, 632)
 const STACK := Vector2(1185, 714)
 var faces: Array[RewireCard09] = []
 var flight := RewireCard09.new()
+var target := RewireGrid09.EMPTY
 var focus: Vector2
 var calm: bool
 var raised: int
@@ -66,9 +67,10 @@ func update(d: RewireClock09) -> void:
 
 func _ink(index: int, d: RewireClock09, draft: bool) -> void:
 	var card: int = d.cards()[index]
-	var legal: bool = draft or RewireShoe09.COST[card] <= d.energy
+	var from: Vector2i = target if d.stage == STAGE.HAND and target != d.grid.EMPTY else d.grid.hero
+	var legal: bool = draft or (d.COST[card] <= d.energy and d.grid.legal(card, from))
 	var active: bool = index == raised
-	faces[index].show_face(card, d.preview(card), legal, active, draft)
+	faces[index].show_face(card, d.preview(card, false, from), legal, active, draft)
 	faces[index].z_index = 10 if active else index
 
 
@@ -77,16 +79,16 @@ func _place(index: int, d: RewireClock09, draft: bool, fresh: bool) -> void:
 	var choose: bool = index == raised
 	var side: float = index - (d.cards().size() - 1) * .5
 	var hover: float = 0. if calm else sin(d.tick * .078) * 3.
-	var x: float = 650 + side * (267 if draft else 179)
+	var x: float = 650 + side * (267 if draft else 169)
 	if raised >= 0 and not draft and d.cards().size() == 5:
 		x += 17. * signi(index - raised)
 	x -= 10. if draft and side > 0. else 0.
-	var y: float = 601. + side * side * 5.
+	var y: float = 627. + side * side * 2.
 	var rot: float = .091 * side
-	var size: float = 1.
+	var size: float = .79
 	if choose:
-		y = 557 + hover + 7. * absf(side)
-		size = 1.253
+		y = (557 if draft else 611) + hover + 4. * absf(side)
+		size = 1.213 if draft else .927
 		rot = .024 * side
 		x += sin(d.error * 1.13) * 6. * minf(1., d.error * .071)
 	elif draft:
@@ -96,8 +98,8 @@ func _place(index: int, d: RewireClock09, draft: bool, fresh: bool) -> void:
 	if d.stage == STAGE.PLAY:
 		var near: float = 1. if side >= 0 else -1.
 		x = 650. + near * (209. + 165. * floorf(absf(side + .2)))
-		y = 601. + 8. * absf(side)
-		size = .927
+		y = 633. + 4. * absf(side)
+		size = .755
 	var rate: float = 1. if fresh or calm else .286
 	if d.stage in [STAGE.DRAW, STAGE.DRAFT] and not calm:
 		var u: float = smoothstep(index * 3., index * 3. + 21., d.age)
@@ -126,5 +128,5 @@ func _flight(d: RewireClock09, draft: bool) -> void:
 	flight.position = flight_from.lerp(center, lift).lerp(direction, away)
 	flight.position.y -= sin(away * PI) * 102.
 	flight.rotation = away * (-.642 if draft else .631)
-	flight.scale = Vector2.ONE * lerpf(lerpf(flight_zoom, 1.128, lift), .244, away)
+	flight.scale = Vector2.ONE * lerpf(lerpf(flight_zoom, .972, lift), .244, away)
 	flight.modulate.a = 1. - smoothstep(.76, 1., away)

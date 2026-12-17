@@ -36,10 +36,10 @@ func _ready() -> void:
 	theatre.front.add_child(route)
 	theatre.front.add_child(attacks)
 	theatre.front.add_child(impacts)
-	theatre.front.add_child(readout)
 	tickets.d = d
 	tickets.calm = theatre.calm
 	theatre.front.add_child(tickets)
+	theatre.front.add_child(readout)
 	theatre.front.add_child(hand)
 	theatre.front.add_child(notes)
 	theatre.front.add_child(counter)
@@ -61,9 +61,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func advance(pilot: bool) -> void:
 	if pilot:
 		bot.read(d)
+		theatre.circuit.hover = bot.hover
 		d.advance(bot.option, bot.tap)
 	else:
 		controls.read(d, theatre, hand)
+		theatre.circuit.hover = controls.hover
+		notes.aiming = controls.aiming
 		d.advance(controls.option, controls.tap, controls.change_rules)
 	score.update(d)
 	outcome = d.outcome
@@ -72,11 +75,17 @@ func advance(pilot: bool) -> void:
 
 func _paint() -> void:
 	theatre.pose(d)
+	counter.mouse = controls.mouse
+	counter.target = (
+		theatre.circuit.hover if d.grid.order(theatre.circuit.hover) >= 0 else d.grid.EMPTY
+	)
+	hand.target = counter.target
 	hand.update(d)
 	attacks.update()
 	impacts.update()
-	counter.mouse = controls.mouse
+	notes.destination = counter.target
 	counter.queue_redraw()
+	readout.aiming = controls.aiming
 	readout.mouse = controls.mouse
 	notes.mouse = controls.mouse
 	notes.pad = controls.pad
@@ -95,6 +104,14 @@ func _paint() -> void:
 func report() -> Dictionary:
 	var data: Dictionary = {
 		"turns": d.turn,
+		"steps": d.grid.walked,
+		"shots": d.grid.slugs,
+		"melee": d.grid.blows,
+		"evaded": d.skips,
+		"pushes": d.grid.pushes,
+		"pulls": d.grid.pulls,
+		"rim_hits": d.grid.jams,
+		"charged_hits": d.grid.charged,
 		"hp": d.hp,
 		"dealer": d.dealer,
 		"plays": d.plays,

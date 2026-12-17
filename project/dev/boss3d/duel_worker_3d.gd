@@ -53,11 +53,27 @@ func animate(d: DuelState3D) -> void:
 func _arm(i: int, side: float) -> void:
 	var shoulder: Vector3 = coat.transform * Vector3(side * .344, .105, 0)
 	var goal: Vector3 = coat.position + grip.target(side, _pose.fist(side)) - shoulder
+	_links(i, side, shoulder, goal, .49)
+
+
+## When a close target crosses the bore, its final sight adjustment can carry
+## the handle outside the glove. Re-seat the palm without stretching the links.
+func support(socket: Vector3) -> void:
+	var palm := glove[1].to_global(Vector3.DOWN * .421)
+	if palm.distance_to(socket) <= .129:
+		return
+	var shoulder := coat.transform * Vector3(.344, .105, 0)
+	var goal := to_local(socket) - shoulder
+	shoulder += goal.normalized() * clampf(goal.length() - .82, 0., .078)
+	_links(1, 1., shoulder, to_local(socket) - shoulder, .421)
+
+
+func _links(i: int, side: float, shoulder: Vector3, goal: Vector3, length: float) -> void:
 	# Elbows flare out on the draw, then the forearms straighten into contact.
 	var pole := Vector3(side * (.63 + _pose.wind), -.89, -.54)
 	var forward: Vector3 = goal.normalized()
-	var dist: float = clampf(goal.length(), .28, .809)
-	var along: float = (.32 * .32 - .49 * .49 + dist * dist) / (2. * dist)
+	var dist: float = clampf(goal.length(), .28, .319 + length)
+	var along: float = (.32 * .32 - length * length + dist * dist) / (2. * dist)
 	var bend: float = sqrt(maxf(0, .32 * .32 - along * along))
 	var upper: Vector3 = forward * along + pole.slide(forward).normalized() * bend
 	var lower: Vector3 = forward * dist - upper
@@ -75,6 +91,8 @@ func _leg(i: int, side: float, phase: float) -> void:
 	var span: float = .306 + .41 * (1. - speed)
 	var step: float = span * (1. - 2. * minf(1, phase / plant) + 2. * smoothstep(0, 1, swing))
 	var hip := Vector3(side * .187, coat.position.y - .38, coat.position.z * .43)
+	var lunge := maxf(0., grip.offset.z - .434)
+	hip.z += .51 * lunge
 	var crouch: float = 1. - smoothstep(.46, .69, hip.y)
 	var x: float = side * (.286 + .088 * crouch) + _pose.walk.x * step * .49
 	var z: float = -.128 * side * (1. - speed) + _pose.walk.y * step
@@ -82,7 +100,7 @@ func _leg(i: int, side: float, phase: float) -> void:
 	x += .095 * side * _pose.step_in + .056 * _pose.slide.x * _pose.dive
 	z += drive * .193 + .041 * _pose.hook - .092 * _pose.wind
 	var knee := Vector3(x, .444 + .172 * lift, z + .14 * lift + crouch * .21)
-	knee.z += .116 * _pose.snap + .092 * _pose.dive * _pose.slide.y
+	knee.z += .116 * _pose.snap + .092 * _pose.dive * _pose.slide.y + .69 * lunge
 	knee.x += .093 * _pose.dive * _pose.slide.x
 	var pitch: float = .51 * lift + .137 * crouch
 	knee.y += .27 * sin(.137 * crouch)

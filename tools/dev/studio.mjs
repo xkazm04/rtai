@@ -96,13 +96,16 @@ function snapshot(row, phase) {
     }
     return url(target);
   };
-  const { title, body, engine, start, alternateStart } = shots[row.id];
+  const { title, body, engine, start } = shots[row.id];
   const altDir = join(root, 'alternate', row.id);
   const tests = get(join(altDir, 'index.json')) || [];
   const alternate = tests.map(({ tick, file, action }) => {
     if (!/^device-\d+\.png$/.test(file) || !Number.isInteger(tick)) throw Error('Bad controller still');
     return { tick, action, file: save(join(altDir, file)) };
   });
+  // The archived five-turn tape reached its last lock later than the hex route.
+  const legacyVault = row.id === '09' && alternate.some(f => f.tick === 2504);
+  const alternateStart = legacyVault ? 35.8 : shots[row.id].alternateStart;
   const other = join(altDir, 'alternate.mp4');
   const alternateFilm = existsSync(other) && mtime(other) >= mtime(join(altDir, 'index.json'))
     ? save(other) : null;

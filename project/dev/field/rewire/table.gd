@@ -1,10 +1,9 @@
 class_name RewireTable09
 extends RefCounted
 ## Resolution and preview use the same numbers. Guard reflects only absorbed damage.
-## If the vault is armed by a Key, two subsequent reflected attacks unlock it.
 const CARD = RewireShoe09.Card
 const MAX_HP: int = 24
-const DEALER_HP: int = 96
+const DEALER_HP: int = 108
 const COST = RewireShoe09.COST
 const OVERTIME: Array[int] = [2, 1, 0, 4, 3, 7, 5, 6]
 const STRIKE: Array[int] = [9, 5, 3, 6, 12, 4, 8, 7]
@@ -21,6 +20,7 @@ const INTENT: Array[StringName] = [
 	&"REWIRE__PLATE",
 	&"REWIRE__PAIR"
 ]
+var grid := RewireGrid09.new()
 var shoe := RewireShoe09.new()
 var turn: int = 1
 var hp: int = MAX_HP
@@ -48,24 +48,31 @@ func index() -> int:
 	return OVERTIME[i] if shoe.night else i
 
 
+func stakes() -> int:
+	@warning_ignore("integer_division")
+	return maxi(0, (turn - 4) / 3)
+
+
 func intent() -> int:
-	return STRIKE[index()] + int(shoe.night) + 2 * ((turn - 1) >> 3)
+	var charged: int = grid.POWER if grid.PORTS.has(grid.house) else 0
+	return STRIKE[index()] + int(shoe.night) + stakes() + charged
 
 
 func total() -> int:
 	return intent() * HITS[index()]
 
 
-func preview(card: int, precise: bool = false) -> int:
+func preview(card: int, precise: bool = false, from: Vector2i = RewireGrid09.EMPTY) -> int:
 	var skill: int = int(precise) * 2
+	var port: int = grid.bonus(card, grid.hero if from == grid.EMPTY else from)
 	var value: int = 0
 	match card:
 		CARD.PUNCH:
-			value = (4 + attacks + boost + skill) * multiply
+			value = (4 + port + attacks + boost + skill) * multiply
 		CARD.BREAKER:
-			value = (10 + boost + skill) * multiply
+			value = (11 + port + boost + skill) * multiply
 		CARD.ROLL:
-			value = ((12 if precise else 3) + boost) * multiply
+			value = ((10 if precise else 5) + boost + port) * multiply
 		CARD.GUARD:
 			value = 5 + skill
 		CARD.DASH, CARD.REPAIR:
@@ -89,6 +96,8 @@ func cast(card: int, precise: bool) -> void:
 	var amount: int = preview(card, precise)
 	if RewireShoe09.attacks(card):
 		damage(amount, card == CARD.BREAKER)
+		grid.slugs += int(card == CARD.ROLL)
+		grid.blows += int(card != CARD.ROLL)
 		multiply = 1
 		boost = 0
 		attacks += 1
@@ -104,6 +113,7 @@ func cast(card: int, precise: bool) -> void:
 		boost += int(precise) * 2
 	else:
 		_guard(card, amount)
+	grid.impact(card)
 
 
 func _guard(card: int, amount: int) -> void:
@@ -113,6 +123,7 @@ func _guard(card: int, amount: int) -> void:
 			thorn = true
 		CARD.DASH:
 			boost += 3
+			grid.charge()
 		CARD.REPAIR:
 			restore(amount)
 		CARD.MAGNET:
@@ -147,7 +158,8 @@ func reply(precise: bool, first: bool) -> void:
 		damage(hit + int(first) * reflection)
 		backfire = hit
 	else:
-		var net: int = hit - 2 * int(first and precise)
+		var cover: int = grid.COVER if first and not grid.exposed(grid.hero) else 0
+		var net: int = maxi(0, hit - cover - 2 * int(first and precise))
 		absorbed = mini(block, net)
 		block -= absorbed
 		change = mini(hp, net - absorbed)
@@ -173,6 +185,7 @@ func clear() -> void:
 
 func reset() -> void:
 	turn += 1
+	grid.next(turn, index())
 	energy = 3 + int(turn >= 5)
 	block = 0
 	attacks = 0

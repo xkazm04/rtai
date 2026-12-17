@@ -11,7 +11,10 @@ const CHROME := Color("a6c1ca")
 const CHERRY := Color("fd3525")
 const GAS := Color("00b1c8")
 const PISTOL_TIP := Vector3(0, .204, .792)
-const MG_TIP := Vector3(0, .18, 1.351)
+const MG_TIP := Vector3(0, .18, 1.358)
+const SIDE_GRIP := Vector3(.462, .024, .158)
+const DRUM := Vector3(0, -.141, .387)
+const CELL := Vector3(0, -.197, -.049)
 const EDGE := Vector3(0, .099, 2.24)
 
 
@@ -90,7 +93,21 @@ func _slide() -> void:
 			)
 
 
+func _support() -> void:
+	var p := SIDE_GRIP
+	var top := p + Vector3.UP * .229
+	box(top - Vector3.RIGHT * .16, Vector3(.442, .091, .164), BLUE, .035)
+	box(top - Vector3.RIGHT * .144, Vector3(.22, .102, .093), DARK, .014)
+	drum(top + Vector3.UP * .045, .059, .037, CHROME)
+	drum(p, .066, .457, LINER)
+	for i: int in 6:
+		drum(p + Vector3.UP * (.067 * i - .168), .073, .021, INK)
+	for side: float in [-1., 1.]:
+		drum(p + Vector3.UP * .206 * side, .094, .046, GOLD)
+
+
 func _gun() -> void:
+	_support()
 	box(Vector3(0, .174, .14), Vector3(.301, .284, .822), BLUE, .046)
 	box(Vector3(0, .289, .199), Vector3(.265, .101, .603), LINER, .021)
 	box(Vector3(0, .368, .099), Vector3(.173, .063, .389), IRON, .014)
@@ -100,7 +117,6 @@ func _gun() -> void:
 	drum(Vector3(0, .18, .603), .164, .058, DARK, FACE)
 	box(Vector3(0, .151, -.365), Vector3(.202, .177, .238), DARK, .032)
 	box(Vector3(0, .102, -.508), Vector3(.192, .287, .149), CREAM, .035)
-	_magazine()
 	for side: float in [-1., 1.]:
 		box(Vector3(.15 * side, .181, .22), Vector3(.032, .175, .332), LINER)
 		box(Vector3(.174 * side, .179, .214), Vector3(.016, .09, .244), GAS)
@@ -118,15 +134,29 @@ func _gun() -> void:
 		drum(Vector3(.19 * side, .188, -.111), .026, .028, BRASS, AXLE)
 
 
-func _magazine() -> void:
-	var p := Vector3(0, -.141, .387)
+func feed(id: StringName) -> ArrayMesh:
+	if id == &"machine_gun":
+		_drum()
+	else:
+		var b := Basis(Vector3.RIGHT, .29)
+		box(Vector3.ZERO, Vector3(.158, .56, .14), LINER, .013, b)
+		box(Vector3(0, -.151, -.045), Vector3(.189, .179, .172), CHERRY, .017, b)
+		box(Vector3(0, -.252, -.075), Vector3(.196, .049, .172), CHROME, .007, b)
+		for i: int in 4:
+			var p := b * Vector3(0., -.032 + .068 * i, 0.)
+			drum(p, .031, .2, BRASS, FACE)
+	return finish()
+
+
+func _drum() -> void:
+	var p := Vector3.ZERO
 	drum(p, .213, .392, LINER, AXLE)
 	for side: float in [-1., 1.]:
 		drum(p + Vector3.RIGHT * .201 * side, .216, .041, BRASS, AXLE)
 		drum(p + Vector3.RIGHT * .226 * side, .163, .019, DARK, AXLE)
-		drum(p + Vector3.RIGHT * .24 * side, .095, .023, IRON, AXLE)
+		drum(p + Vector3.RIGHT * .24 * side, .105, .023, BLUE, AXLE)
 		drum(p + Vector3.RIGHT * .25 * side, .047, .029, GLOW, AXLE)
-		var start := Vector3(side * .135, -.034, .43)
+		var start := Vector3(side * .135, .107, .043)
 		tube(start, start + Vector3(side * .12, .16, .12), .04, CHROME)
 	for i: int in 8:
 		var turn := Basis(Vector3.RIGHT, 1.72 + i * .32)

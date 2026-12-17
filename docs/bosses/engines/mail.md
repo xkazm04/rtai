@@ -62,7 +62,9 @@ no scene nodes or physics bodies.
   `MailPadRoute` injects the same decisions as controller events in a test host.
   `MailControls.target` converts screen aim into a camera ray for the manual route.
 - `MailAirframe` lofts both aircraft from painted cross-sections. `MailWing` adds
-  the swept panels, fins and pylons. `MailWake` uses their attachment points to
+  the swept panels, fins and pylons. The rear wing panels pivot with steering
+  at the same chord station as the hinges on the mesh.
+  `MailWake` uses their attachment points to
   place tracers, smoke and debris on two `MailStreaks` surfaces. `MailNozzle`
   builds the segmented turbines and the jets of hot gas leaving them. Nearby
   blasts light the enamel and canopy as the aircraft pass. A hard turn forms
@@ -90,9 +92,9 @@ changes during a roll, so the distance to each landmark is the reliable cue.
 
 | Metres from start | Landmark |
 | --- | --- |
-| 0 to 664 | Stock exchange, canal arcades and observation wheel |
-| 664 to 1590 | Suspension bridge and parallel commuter tracks |
-| 1590 to 2410 | Foundries with red-brick mills and chimneys |
+| 0 to 664 | Observation wheel, arched hotels, promenade and high railway |
+| 664 to 1590 | Suspension bridge, station clocks, ocean liner and revolving beacons |
+| 1590 to 2410 | Foundries, tipping ladles and a mill carrying glowing billets |
 | 2410 to 3290 | Stepped hotels and illuminated carp and egret signs |
 | 3290 to 4140 | Harbour cranes, moored freighters and low sun |
 | 4140 to 5010 | Power station and cooling towers |
@@ -100,17 +102,55 @@ changes during a roll, so the distance to each landmark is the reliable cue.
 
 The city continues past the terminal for late encounters with the ace. The
 A02 concept guided staging. Meshes, decals, animated effects and the turbine
-loop are procedural. Eight original AI-generated source images provide the
+loop are procedural. Nine original AI-generated source images provide the
 cloud layer, surface finishes, facade details and signage. See
-`art_src/mail_light.manifest.json` for prompts, hashes and review status.
+`art_src/mail_light.manifest.json` and `art_src/mail_harbor.manifest.json`
+for prompts, source hashes and review status.
 The game does not load the concept painting.
+
+### Building the waterfront
+
+The first twenty seconds use the same path as the playable sortie. No camera
+cuts or separate cinematic geometry enter the live mission. To build another
+stretch, keep longitudinal placements in metres along negative Z.
+
+1. Reserve the frontage in `skyline.gd` before inserting a large landmark.
+   The rounded hotels in `palace.gd` share the same arched-window atlas as
+   the footbridge and steamer. `galleria.gd` maps one UV unit to one window.
+   Put the trim and balcony rails on the steel mesh so they stand clear of
+   their reflected interiors at an oblique angle.
+2. Build the underpass, roof, bridge bracing or vehicle as an indexed assembly
+   once. `MailBlock` instances each static assembly in its district and keeps
+   the materials of each surface. Moving pieces belong on their own pivots.
+   For example, `lido.gd` uses the real track height for the upper train,
+   `depot.gd` turns each second hand at its dial and `tide.gd` rotates the
+   opposing light cones with the lamp housings.
+3. Allow for the entire roll about the aircraft centre and for camera travel.
+   In the current span all placements within 40.5 m of the centre line should
+   stay below −15.5 m or above 32.5 m. Test the final transformed vertices on
+   both sides, including alternate headings on the return reaches. Make sure
+   the bridge cables terminate inside the anchors at both ends.
+4. Use the same tick clock for machines, material movement and reflected light.
+   The rolling mill in `haul.gd` carries a hot slab every 20 m. Its vertex shift
+   and the pool of light below it use the same travel speed. The ladle, mould
+   and turning wheel in `casting.gd` share a local frame. Keep the two reserved
+   bays free of high-rises and test the conveyor against the road height.
+5. Keep moving cargo outside the hoist support structure. In `berth.gd` the
+   trolley turns around at the outer quay above the apron, before it reaches
+   the legs of the gantry. The longer cable run on the landward side lowers a
+   container close to the apron. The shorter run clears the stacked cargo and
+   the tops of the tanks on both ship variants.
+
+For a short capture, take the opening 20 seconds of the regular `film 10`
+output. That continuous pass covers the promenade, bridge and first furnace.
+The rest of the map and final ace fight remain playable.
 
 ## Verify
 
 ```powershell
-node tools/tests/run_unit.mjs --select=test_studio_mail,test_mail_controls,test_mail_scenery,test_field_harbour
+node tools/tests/run_unit.mjs --select=test_studio_mail,test_mail_controls,test_mail_scenery,test_field_harbour,test_mail_waterfront
 node tools/dev/field.mjs check 10
-$env:RTAI_FIELD_TICKS='1,29,135,164,188,430,846,1370,1450,1650,1890,2111,2230,2320,2380,2750,3040,3680,3700,3733,3860,3882'
+$env:RTAI_FIELD_TICKS='1,35,138,307,365,411,469,535,620,744,780,840,931,980,1106,1190,1450,1777,2100,2363,3120,3580,3901'
 node tools/dev/field.mjs review 10
 node tools/dev/field.mjs film 10
 node tools/dev/field.mjs bench 10
@@ -120,7 +160,12 @@ Look in `build/field/10/` for the mission totals, stills, recorded flight and pa
 Measure pacing separately from movie encoding. The tests cover missed and timed
 defences, weapon tracking, repair, the leader's arrival, timeout, replay and the
 controller action map. Scenery checks cover the crossing approaches, wing clearance,
-bridge mesh clearance, wheel motion and the location of the clock. Additional routes
+bridge mesh clearance, crane travel, wheel motion and the location of the clock. Additional routes
 compare intermittent digital steering, continuous movement with independent aim and
 firing without steering. Those scripted runs cannot establish comfort on physical
 hardware.
+
+At the 1280 × 800 reference size the live 3D pass draws 2112 × 1320 samples
+with 2× MSAA. Use `node tools/dev/field.mjs play-stills 10` to inspect the
+play settings. The offline review and film passes use 2560 × 1600 samples.
+The HUD uses the original viewport in either case.

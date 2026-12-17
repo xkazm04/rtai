@@ -20,6 +20,7 @@ func reset_slot(i: int) -> void:
 func scatter(i: int, car: ExitChase04) -> void:
 	var crowd := car.crowd
 	crowd.impact[i] += 1
+	var before: float = crowd.s[i]
 	var t: float = crowd.impact[i] * SimClock.TICK_DT
 	crowd.x[i] = clampf(crowd.x[i] + crowd.flee[i] * SimClock.TICK_DT, -7.6, 7.6)
 	crowd.s[i] += (crowd.launch[i] - 6. * t) * SimClock.TICK_DT
@@ -29,6 +30,7 @@ func scatter(i: int, car: ExitChase04) -> void:
 		crowd.s[i] -= crowd.launch[i] * .47 * SimClock.TICK_DT
 	else:
 		_deflect(i, car)
+	_barricade(i, car, before)
 	if crowd.impact[i] >= 68:
 		crowd.s[i] = -99.
 		crowd.impact[i] = 0
@@ -72,3 +74,54 @@ func _deflect(i: int, car: ExitChase04) -> void:
 			crowd.launch[i] *= .87
 		_drop[i] = minf(floor_y, maxf(crowd.height[i], _drop[i]) + .402)
 	crowd.height[i] = maxf(_drop[i], crowd.height[i])
+
+
+## A grounded performer catches the near face of an intact barricade.
+## Only the already scored body rebounds. It never breaks the gate or
+## converts a later miss into a bonus for the driver.
+func _barricade(i: int, car: ExitChase04, before: float) -> void:
+	var crowd := car.crowd
+	if crowd.height[i] > 1.18 or crowd.s[i] <= before:
+		return
+	var nose: float = ExitHull04.GATE.y + .79
+	for gate: ExitFreight04.Drop in car.freight.items:
+		if gate.s > crowd.s[i] + nose:
+			break
+		if gate.s - nose < before or gate.hit >= 0:
+			continue
+		if gate.kind != ExitFreight04.Kind.BLOCK or gate.side != crowd.route[i]:
+			continue
+		var offset: float = crowd.x[i] - gate.x
+		var scale: float = ExitHull04.lane_scale(gate.s, gate.side)
+		if absf(offset) * scale > ExitHull04.GATE.x + .28:
+			continue
+		crowd.s[i] = gate.s - nose
+		crowd.launch[i] *= -.13
+		var side: float = 1. if offset > 0. else -1.
+		crowd.flee[i] = side * maxf(2.94, absf(crowd.flee[i]) * .72)
+		_drop[i] = maxf(_drop[i], -.53)
+		_fall[i] = maxf(_fall[i], 3.64)
+		_separate(i, car)
+		break
+
+
+## Two bodies hitting the same face part sideways instead of tracing
+## the same path back from the rail. Use their incoming lane order.
+func _separate(i: int, car: ExitChase04) -> void:
+	var crowd := car.crowd
+	for other: int in crowd.count:
+		if other == i or not crowd.impact[other] or crowd.launch[other] >= 0.:
+			continue
+		if crowd.route[i] != crowd.route[other] or absf(crowd.s[i] - crowd.s[other]) > .79:
+			continue
+		var dx: float = crowd.x[i] - crowd.x[other]
+		if absf(dx) >= .64:
+			continue
+		var side: float = 1. if dx > 0. else -1.
+		var step: float = minf(.136, .5 * (.64 - absf(dx)))
+		crowd.x[i] = clampf(crowd.x[i] + step * side, -7.6, 7.6)
+		crowd.x[other] = clampf(crowd.x[other] - step * side, -7.6, 7.6)
+		crowd.flee[i] = side * 6.13
+		crowd.flee[other] = -side * 6.13
+		_fall[i] = maxf(_fall[i], 4.93)
+		break

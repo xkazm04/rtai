@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D city : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D clouds : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec2 trim = vec2(.0);
 uniform float pulse = 0.;
 uniform float clock = 0.;
 uniform float hostile = 0.;
@@ -24,6 +25,20 @@ varying float dawn;
 void vertex() {
 	local = VERTEX;
 	body_axis = NORMAL;
+	// Rotate the hinged rear panel about the 86.7% chord station. The
+	// rudders, hinge covers and base of the engine remain on the fixed skin.
+	float station = (abs(local.x)-.631)/5.109;
+	float hinge = mix(-2.31 + station*3.952, 1.343 + .726*station, .867);
+	if (hostile < .5 && station > .232 && local.z > hinge) {
+		float solid = smoothstep(.232,.419,station)*(1.-smoothstep(.844,.971,station));
+		float deflection = solid*clamp(trim.y*.27 + trim.x*.418*sign(local.x)-.047,-.571,.713);
+		float cs = cos(deflection);
+		float sn = sin(deflection);
+		mat2 swing = mat2(vec2(cs,-sn),vec2(sn,cs));
+		vec2 pivot = vec2(station*.115, hinge);
+		VERTEX.yz = pivot + swing*(VERTEX.yz - pivot);
+		NORMAL.yz = swing*NORMAL.yz;
+	}
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 	sky = air(-CAMERA_POSITION_WORLD.z);
 	burst = thunder(clock) * glare;
@@ -107,7 +122,8 @@ void fragment() {
 	float plate = tooling(local);
 	float key = max(0., dot(n, normalize(vec3(.761,.557,-.331))));
 	float rain = 1. - smoothstep(.063, .121, abs(plate - .661));
-	float groove = 1. - smoothstep(.364, .689, plate);
+	float groove = 1. - smoothstep(.466, .697, plate);
+	float wet_edge = smoothstep(.129,.23,groove) * (1.-smoothstep(.343,.671,groove));
 	float skyward = smoothstep(-.329, .892, n.y);
 	float fresnel = pow(1. - clamp(dot(n, v), 0., 1.), 3.);
 	float pass = .5 + .5 * sin(world.z * .0448 + world.x * .21);
@@ -122,10 +138,10 @@ void fragment() {
 	vec3 c = ink * bounced * shade;
 	c += ink * stripe * vec3(.614, .42, .112);
 	c *= mix(.97, .456 + stripe * .334, hostile);
-	c *= 1. + (plate - .675) * .326 - groove * .813;
+	c *= 1. + (plate - .675) * .544 - groove * .736;
 	vec3 r = reflect(-v,n);
 	vec3 reflected = reflection(r, (plate - .671) * (1. - glass));
-	float shine = .127 + fresnel * .504 + glass * .426 + rain * .039;
+	float shine = .141 + fresnel * .581 + glass * .653 + rain * .063;
 	vec2 beads = local.xz * vec2(4.7,1.14);
 	float sheen = texture(skin, beads + .013 * v.xz).g;
 	float dew = smoothstep(.71,.928,sheen) * (.227 + .633 * skyward);
@@ -141,7 +157,27 @@ void fragment() {
 	vec3 scatter = vec3(.338,.119,.024) * ink * skyward * (.351 + .661*morning);
 	c += (rim + scatter) * dawn * shade * (.444 + .788*plate);
 	c += flare(n,r,glass,ivory,plate) * sqrt(shade);
-	if (hostile < .5) c += searchlight(n,r,glass) * glare * shade;
+	if (hostile < .5) {
+		// Wet seams pick up passing lights at the rail and station clocks.
+		float beacon = abs(mod(-world.z + 24., 294.) - 145.);
+		float pool = 1.-smoothstep(4.,47.,beacon);
+		float off_axis = abs(local.x);
+		float turbine = smoothstep(1.43,1.98,local.z)*nacelle;
+		float collar = (1.-smoothstep(.012,.053,abs(local.z-1.865)))*nacelle;
+		float tooth = pow(max(.0, dot(r, normalize(vec3(-.351,.771,.718)))), 8.);
+		c *= 1.-.139*ivory*(1.-key);
+		c += vec3(.193,.421,.941)*(pool+.24)*(.117+.49*fresnel)*(.32+wet_edge);
+		c += vec3(.991,.493,.144)*(.089+tooth)*(.37+turbine)*collar;
+		c += vec3(.431,.521,.792)*tooth*turbine;
+		float rail_light = (1.-smoothstep(.012,.059,abs(off_axis-3.98)))*smoothstep(.0,.17,local.y);
+		c += vec3(.671,.527,.421)*rail_light*pool*ivory;
+		c += searchlight(n,r,glass) * glare * shade;
+		float left = 1.-smoothstep(35.,132.,abs(world.z+1811.));
+		float right = 1.-smoothstep(35.,132.,abs(world.z+2116.));
+		float copper = max(.0,-n.x) * left + max(.0,n.x) * right;
+		float hot = (left + right) * (.09 + .24 * max(.0,-n.y));
+		c += vec3(1.,.181,.037) * (.54 * copper + hot) * glare * shade;
+	}
 	c *= mix(.74, 1., shade);
 	c += vec3(.613,.137,.321) * pow(max(0.,-n.z),4.) * engine;
 	c += vec3(1.16,.037,.021) * glass * hostile * (.114 + reflected.r * .835);

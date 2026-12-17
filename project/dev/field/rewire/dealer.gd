@@ -11,11 +11,13 @@ var wrist: Array[MeshInstance3D] = []
 var grip: Array[MeshInstance3D] = []
 var fan: Array[MeshInstance3D] = []
 var held: MeshInstance3D
+var direction: float
 var paint: ShaderMaterial
 var _readying: float
 var _strike: float
 var _recoil: float
 var _slump: float
+var _shock: float
 var _clock: float
 var _victory: float
 
@@ -53,6 +55,7 @@ func pose(d: RewireClock09) -> void:
 	_victory = (
 		float(d.stage == STAGE.END and (d.hp <= 0 or d.vault >= 3)) * smoothstep(0., 22., d.age)
 	)
+	_shock = float(d.card == CARD.BREAKER and direct) * _recoil
 	_body(d)
 	for i: int in 2:
 		_hands(i, i * 2 - 1)
@@ -63,14 +66,17 @@ func pose(d: RewireClock09) -> void:
 
 
 func _body(d: RewireClock09) -> void:
-	rotation.y = -.339
+	rotation.y = direction * (.427 + .48 * _strike)
 	var hum: float = sin(_clock)
 	trunk.rotation.z = .174 * _readying - .18 * _strike - .227 * _recoil - .32 * _slump
 	trunk.rotation.x = .062 + .047 * hum + .256 * _strike - .31 * _recoil + .48 * _slump
 	trunk.rotation.y = -.051 + .241 * _readying - .339 * _strike
 	trunk.position.y = .377 + .018 * hum - .118 * _slump
+	trunk.rotation.z -= _shock * .362
+	trunk.position.y -= _shock * .267
+	trunk.position.x = -.212 * _recoil * direction
 	visor.position.y = 1.104 + .035 * sin(_clock * .861) - .136 * _slump
-	visor.rotation.z = .109 + .059 * hum - .348 * _recoil - .283 * _slump
+	visor.rotation.z = .639 * _shock + .109 + .059 * hum - .348 * _recoil - .283 * _slump
 	visor.rotation.y = -.18 + .08 * sin(.461 * _clock) + .153 * _strike
 	visor.rotation.x = .044 * sin(_clock * .579) + .101 - .16 * _strike + .63 * _slump
 	var blink: float = absf(sin(d.tick * .0114))

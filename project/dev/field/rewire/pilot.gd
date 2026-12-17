@@ -8,6 +8,8 @@ var option: int
 var aim: int
 var sell_on: int = 5
 var unlock: bool = false
+var hover := RewireGrid09.EMPTY
+var _moved: int
 
 
 func read(d: RewireClock09) -> void:
@@ -23,6 +25,9 @@ func read(d: RewireClock09) -> void:
 func _choose(d: RewireClock09) -> void:
 	var draft: bool = d.stage == STAGE.DRAFT
 	var hesitation: int = 36 if draft else 18
+	if not draft and d.turn > _moved:
+		if _move(d):
+			return
 	if draft and d.turn == sell_on and d.age == 62 and d.pledge.available(d.hp):
 		option = RewirePledge09.OPTION
 		return
@@ -31,7 +36,7 @@ func _choose(d: RewireClock09) -> void:
 	if d.age >= hesitation:
 		var step: int = signi(aim - d.pick)
 		if d.age % 10 == 0 and step:
-			option = d.pick + step
+			option = aim if aim == d.END_TURN or d.pick == d.END_TURN else d.pick + step
 	var delay: int = 139 if draft else 71 + (d.turn + d.plays * 3) % 13
 	tap = d.pick == aim and d.age >= delay
 
@@ -56,7 +61,7 @@ func _plan(d: RewireClock09) -> int:
 	var best: int = -1
 	for i: int in d.shoe.hand.size():
 		var card: int = d.shoe.hand[i]
-		if d.COST[card] > d.energy:
+		if d.COST[card] > d.energy or not d.grid.legal(card, d.grid.hero):
 			continue
 		var rank: int = _rank(d, card)
 		if rank > best:
@@ -94,9 +99,54 @@ func _rank(d: RewireClock09, card: int) -> int:
 		CARD.PUNCH:
 			rank = 51 + int(d.boost > 0) * 16
 		CARD.ROLL:
-			rank = 72
+			rank = 80
 		CARD.BREAKER:
 			rank = 73 + int(d.armor > 0) * 1 + int(d.multiply == 2) * 6
 	if RewireShoe09.attacks(card) and d.preview(card) >= d.dealer + d.armor:
 		rank = 160
 	return rank
+
+
+# Look for a firing lane that permits an attack instead of chasing
+# the closest cell. No direct writes into the game state.
+func _move(d: RewireClock09) -> bool:
+	var g: RewireGrid09 = d.grid
+	if not d.age:
+		var best: int = _place(d, g.hero)
+		for p: Vector2i in g.costs:
+			var value: int = _place(d, p)
+			if value > best:
+				best = value
+				hover = p
+	if hover == g.EMPTY:
+		_moved = d.turn
+		return false
+	if d.age >= 34:
+		option = g.order(hover)
+		tap = true
+		_moved = d.turn
+		hover = g.EMPTY
+	return true
+
+
+func _place(d: RewireClock09, at: Vector2i) -> int:
+	var g: RewireGrid09 = d.grid
+	var gap: int = g.distance(at, g.house)
+	var aimed: bool = g.exposed(at)
+	var score: int = 0 if aimed else 11
+	if g.PORTS.has(at):
+		score += 5
+	score -= g.costs[at]
+	var v: Vector2i = at - g.house
+	if absi(v.x * 2 + v.y) < 2:
+		score -= 9
+	if gap == 2:
+		score += 2
+	for id: int in d.shoe.hand:
+		if id == CARD.BREAKER and gap == 1:
+			score += 34
+		if id == CARD.ROLL and g.legal(id, at):
+			score += 25 + mini(4, gap) * 7 + 16 * int(gap >= 3)
+		if id == CARD.PUNCH and gap <= 2:
+			score += 7 if gap == 2 else 13
+	return score

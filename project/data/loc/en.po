@@ -2908,6 +2908,132 @@ msgstr "[fire] Hold to launch    [handbrake] Jump on gold to fly farther"
 msgid "YARD__TRAIN"
 msgstr "[fire] Hold for the crane    [handbrake] Jump then [move_down] to dive"
 
+msgid "REWIRE__NAV"
+msgstr "Use the arrows to choose a hex. {key} cancels."
+
+msgid "REWIRE__MOVE_CLOSER"
+msgstr "Too far. Move within two hexes to strike."
+
+msgid "REWIRE__MOVE_RANGE"
+msgstr "Find an open shot from 2–5 hexes away."
+
+msgid "REWIRE__STEPS"
+msgstr "MOVE  {n}"
+
+msgid "REWIRE__RANGE"
+msgstr "{n} AWAY"
+
+msgid "REWIRE__MAP"
+msgstr "{key}    Move"
+
+msgid "REWIRE__CLICK_HEX"
+msgstr "Click a hex"
+
+msgid "REWIRE__EXPOSED"
+msgstr "In the line of fire"
+
+msgid "REWIRE__EVADE"
+msgstr "−3 incoming"
+
+msgid "REWIRE__HOT"
+msgstr "+2 on gold"
+
+msgid "REWIRE__IF_MOVE"
+msgstr "Move, play and end • no timing bonus"
+
+msgid "REWIRE__IF_MOVE_END"
+msgstr "Move and end • no timing bonus"
+
+msgid "REWIRE__ROUTE"
+msgstr "Move {cost}    /    {left} left"
+
+msgid "REWIRE__UNREACHABLE"
+msgstr "Move {cost}    /    {left} left    •    Card out of range"
+
+msgid "REWIRE__WALK"
+msgstr "Click to move"
+
+msgid "REWIRE__JAM"
+msgstr "Pinned at the rim. Pierce for {n} including +4 crush."
+
+msgid "REWIRE__BOOST"
+msgstr "+{n}"
+
+msgid "REWIRE__GROW"
+msgstr "STAKES +{n} PER HIT"
+
+msgid "REWIRE__CLOSE_IN"
+msgstr "Dealer closes in"
+
+msgid "REWIRE__BACK_OFF"
+msgstr "Dealer backs away"
+
+msgid "REWIRE__SHIFT"
+msgstr "Repositioning"
+
+msgid "REWIRE__REACH"
+msgstr "Dash grants 2 moves"
+
+msgid "REWIRE__RETURN"
+msgstr "Dealer fires"
+
+msgid "REWIRE__ADJACENT"
+msgstr "Point-blank  +3"
+
+msgid "REWIRE__SHOVE"
+msgstr "Knockback"
+
+msgid "REWIRE__CRUSH"
+msgstr "Rim crush  +4"
+
+msgid "REWIRE__SNATCH"
+msgstr "Magnetic pull"
+
+msgid "REWIRE__GUN"
+msgstr "Ranged attack"
+
+msgid "REWIRE__STRIKE"
+msgstr "Melee attack"
+
+msgid "REWIRE__PICK_HEX"
+msgstr "Confirm move"
+
+msgid "REWIRE__NO_ENERGY"
+msgstr "Move {cost}    /    {left} left    •    Not enough energy for this card"
+
+msgid "REWIRE__SET_UP"
+msgstr "Move {cost}    /    {left} left    •    {card} for {n} here"
+
+msgid "REWIRE__SPENT"
+msgstr "No moves left"
+
+msgid "REWIRE__ONE_LOCK"
+msgstr "+1 lock"
+
+msgid "REWIRE__RULE_MOVE"
+msgstr "Open hex"
+
+msgid "REWIRE__RULE_HIT"
+msgstr "Attack position"
+
+msgid "REWIRE__RULE_LANE"
+msgstr "Under fire"
+
+msgid "REWIRE__RULE_PORT"
+msgstr "Power port"
+
+msgid "REWIRE__RULE_COST"
+msgstr "Moving costs no energy."
+
+msgid "REWIRE__RULE_LEGAL"
+msgstr "Your card hits from here."
+
+msgid "REWIRE__RULE_MISS"
+msgstr "Leave to cut the first hit by 3."
+
+msgid "REWIRE__RULE_DAMAGE"
+msgstr "Both sides deal +2 per hit."
+
 msgid "REWIRE__PUNCH"
 msgstr "PUNCH"
 
@@ -2936,7 +3062,7 @@ msgid "REWIRE__MAGNET"
 msgstr "MAGNET"
 
 msgid "REWIRE__ROLL"
-msgstr "ROLL"
+msgstr "RAIL DICE"
 
 msgid "REWIRE__TURBO"
 msgstr "TURBO"
@@ -2948,7 +3074,7 @@ msgid "REWIRE__DOUBLE"
 msgstr "×2"
 
 msgid "REWIRE__PUNCH_TIP"
-msgstr "Hit for {n}. Each hit adds 1 to your next Punch."
+msgstr "Melee 1–2 • Hit for {n}. Adjacent hits include +3."
 
 msgid "REWIRE__GUARD_TIP"
 msgstr "Block {n}. Return blocked hits this turn."
@@ -2960,10 +3086,10 @@ msgid "REWIRE__REPAIR_TIP"
 msgstr "Heal {n} hull and block {n}."
 
 msgid "REWIRE__DASH_TIP"
-msgstr "Block 3. Your next attack deals 3 more."
+msgstr "Block {n}, gain two moves and +3 next attack."
 
 msgid "REWIRE__BREAKER_TIP"
-msgstr "Hit for {n}. Ignore all enemy armor."
+msgstr "Pierce for {n} in melee. Knock back one hex."
 
 msgid "REWIRE__PRISM_TIP"
 msgstr "Block {n}. Return blocked hits this turn."
@@ -2972,16 +3098,16 @@ msgid "REWIRE__CELL_TIP"
 msgstr "Draw a card and gain 1 energy."
 
 msgid "REWIRE__MAGNET_TIP"
-msgstr "Steal all enemy armor and block 4 more."
+msgstr "Steal all armor for {n} block. Pull one hex."
 
 msgid "REWIRE__ROLL_TIP"
-msgstr "Hit for {n}. Time it for {high} instead."
+msgstr "Shoot 2–5 • Hit for {n}. Time it for {high}."
 
 msgid "REWIRE__TURBO_TIP"
 msgstr "Double your next attack this turn."
 
 msgid "REWIRE__KEY_TIP"
-msgstr "Block 6. Fill 3 locks with Keys or counters to win."
+msgstr "Block {n}. Fill 3 locks with Keys or counters to win."
 
 msgid "REWIRE__BOLT"
 msgstr "Bolt"
@@ -3032,7 +3158,7 @@ msgid "REWIRE__DRAFT"
 msgstr "ADD TO DECK"
 
 msgid "REWIRE__DRAFT_TIP"
-msgstr "Choose one. Draw it next turn."
+msgstr "Your next draw starts here."
 
 msgid "REWIRE__ADDED"
 msgstr "IN YOUR DECK"
@@ -3152,7 +3278,7 @@ msgid "REWIRE__CARRIED"
 msgstr "SAVED"
 
 msgid "REWIRE__LOCK_TIP"
-msgstr "Play the Key or return a hit to turn another lock."
+msgstr "Key or counter"
 
 msgid "REWIRE__CLOSE_NIGHT"
 msgstr "Red-eye  /  {turns} turns   /   {cards} plays   /   {perfect} perfect"

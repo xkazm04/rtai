@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_back, depth_draw_never, blend_add, shadows_disabled;
 uniform sampler2D grain : filter_linear_mipmap,repeat_enable;
+uniform vec3 hue = vec3(1.637,.614,.153);
 uniform float clock = .0;
 varying vec3 locator;
 varying vec3 eye;
@@ -24,6 +25,6 @@ void fragment() {
 	float focus = 1. - smoothstep(.0,.841,v);
 	float ends = smoothstep(-.003, .024, u) * (1.-smoothstep(.71,.99,u));
 	float range_fade = smoothstep(13.,47.,t) * (1. - smoothstep(252.,492.,t));
-	ALBEDO = vec3(1.637,.614,.153);
+	ALBEDO = hue;
 	ALPHA = range_fade * ((.146 + .16 * streak + .073 * focus)*width*ends + .856 * halo);
 }

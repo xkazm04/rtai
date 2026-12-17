@@ -4,11 +4,14 @@ extends RewirePrint09
 ## before committing a card. Never peek into the draw pile or count a bonus.
 var d: RewireClock09
 var mouse: bool
+var target := RewireGrid09.EMPTY
+var _target := RewireGrid09.EMPTY
 var _receipt := RewireForecast09.new()
 var _pick: int = -2
 var _night: bool
 var _turn: int
 var _plays: int
+var _walked: int
 
 
 func _draw() -> void:
@@ -25,23 +28,38 @@ func _quote() -> void:
 	if d.pick < 0:
 		return
 	var end: bool = d.pick == d.END_TURN
-	if _turn != d.turn or _pick != d.pick or _night != d.shoe.night or _plays != d.plays:
+	if not end:
+		var card: int = d.shoe.hand[d.pick]
+		var at: Vector2i = d.grid.hero if target == d.grid.EMPTY else target
+		end = d.COST[card] > d.energy or not d.grid.legal(card, at)
+	if (
+		_target != target
+		or _walked != d.grid.walked
+		or _turn != d.turn
+		or _pick != d.pick
+		or _night != d.shoe.night
+		or _plays != d.plays
+	):
+		_target = target
+		_walked = d.grid.walked
 		_pick = d.pick
 		_turn = d.turn
 		_night = d.shoe.night
 		_plays = d.plays
-		_receipt.quote(d, -1 if end else d.shoe.hand[d.pick])
+		_receipt.quote(d, -1 if end else d.shoe.hand[d.pick], target)
 	if not _receipt.valid:
 		return
 	var tint: Color = HEAT if not _receipt.rivet else MINT
-	var screen := Rect2(468, 21, 364, 71)
+	var screen := Rect2(468, 12, 364, 66)
 	panel(screen, INK, 16., tint, 3.)
 	var key: StringName = &"REWIRE__IF_END" if end else &"REWIRE__IF_PLAY"
+	if target != d.grid.EMPTY:
+		key = &"REWIRE__IF_MOVE_END" if end else &"REWIRE__IF_MOVE"
 	if _receipt.locks >= 3 and _receipt.rivet:
 		key = &"REWIRE__BANK"
-	label(tr(key), Vector2(650, 41), 16, PALE, 343.)
+	label(tr(key), Vector2(650, 31), 16, PALE, 343.)
 	var row: Dictionary = {"hp": _receipt.rivet, "house": _receipt.house}
-	title(tr(&"REWIRE__AFTER").format(row), Vector2(650, 68), 22, tint, 335.)
+	title(tr(&"REWIRE__AFTER").format(row), Vector2(650, 58), 22, tint, 335.)
 
 
 func _sell() -> void:
@@ -81,11 +99,11 @@ func _sell() -> void:
 
 
 func _bark(copy: String, tint: Color) -> void:
-	var rect := Rect2(463., 151., 365., 51.)
+	var rect := Rect2(467., 12., 364., 66.)
 	panel(rect, INK, 15., tint, 3.)
-	var tail := Vector2(826., 173.)
+	var tail := Vector2(782., 74.)
 	draw_colored_polygon(
-		PackedVector2Array([tail, tail + Vector2(25, 12), tail + Vector2(0, 10)]), tint
+		PackedVector2Array([tail, tail + Vector2(31, 16), tail + Vector2(23, 0)]), tint
 	)
 	label(copy, rect.get_center(), 18, PAPER, 341.)
 

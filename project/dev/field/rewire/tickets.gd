@@ -22,10 +22,10 @@ func _showdown() -> void:
 			var x: float = 645. + side * index * 174. * spread
 			var y: float = 573. + index * 21. + (1. - rel) * 149.
 			var rot: float = side * index * .105 * spread
-			draw_set_transform(Vector2(x, y), rot, Vector2.ONE * (.864 + .1 * rel))
+			draw_set_transform(Vector2(x, y), rot, Vector2.ONE * (.715 + .082 * rel))
 			_back(color, side)
 	draw_set_transform(Vector2.ZERO)
-	var sheet := Rect2(522, 418, 246, 316)
+	var sheet := Rect2(522, 458, 246, 276)
 	halo(sheet, color, 21., 3.2)
 	panel(sheet, INK, 21., PALE, 5.)
 	panel(sheet.grow(-8.), SLATE, 16., color, 3.)
@@ -33,7 +33,7 @@ func _showdown() -> void:
 	var slot := Rect2(546, 571, 198, 121)
 	panel(slot, INK, 11., color, 1.8)
 	for s: float in [-1., 1.]:
-		bolt(Vector2(645. + 91. * s, 451.), 11., color)
+		bolt(Vector2(645. + 91. * s, 471.), 11., color)
 		bolt(Vector2(645. + 91. * s, 702.), 11., color)
 	if d.flipped:
 		_counter(color)

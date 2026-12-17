@@ -83,6 +83,12 @@ static func _armed(d: DuelState3D) -> void:
 	var side: float = .15 if blade else (.08 if d.gear.id == &"pistol" else -.16)
 	var move: Vector2 = aim * along + aim.orthogonal() * side
 	var buttons: int = _shoot(d)
+	# Spend a step closing the gap before the draw. Keep the three cuts for contact.
+	if blade and d.distance() > d.gear.spec.reach + .12:
+		buttons = 0
+		if d.distance() > 2. * d.gear.spec.reach and not d.dodge:
+			buttons = d.DODGE
+			move = aim
 	if DuelThreat3D.can_guard(d.move.id) and eta > 0 and eta <= 7 and not d.parry:
 		buttons = d.GUARD
 	elif DuelThreat3D.can_jump(d.move.id) and eta > 6 and eta <= 15:

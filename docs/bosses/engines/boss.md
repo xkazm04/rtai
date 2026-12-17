@@ -109,18 +109,77 @@ The spread is a single volley and can hurt the player at most once.
    commands and tests for cancellation, cost, miss, flank, contact and
    return. Compare pilots with both aids off and on. These Express pilots
    finished at 100 HP in 1,988 steps with fists, 1,340 with pistol, 2,017
-   with machine gun and 1,410 with sword, including arrival and hit-stop.
+   with machine gun and 1,358 with sword, including arrival and hit-stop.
 
-To record a kit, set the film process environment to `pistol`, `machine_gun`
-or `sword`. Each take writes the same master, so save its MP4 before
-recording another. An unset weapon records fists.
+### Keep the weapon and the reply in the same frame
+
+The pilot uses the live attack commands. A sword opening spends a dash to close
+distance before drawing. The first cut crosses the body and settles beside the
+opposite hip. The next cut rises out of that pose. The last plants a boot and
+takes both hands overhead. On a jump, pitch the blade down toward the plate.
+Use [the pose keys](../../../project/dev/servo3d/arsenal/cuts.gd) in actor space.
+Key the wrist, edge orientation, chest translation, turn and lead foot together.
+At the outer end of reach, lean over the lead boot. Preserve the length of the
+blade and the outgoing pose when the player starts another action.
+At long reach a recoiling plate can leave the steel on the contact tick.
+The charged tip then conducts briefly to the chassis or a nearer knee.
+
+A slash follows the fitted glove. The live effect uses the plate bounds to
+place the impact cheaply. The separate review traces the blade segment against
+the rendered triangles on each contact, after recoil. For a block, only a
+rotor counts. Keep both tests out of damage resolution. Check the first held
+frame, release and recovery, especially when the arms cover each other.
+The [trail](../../../project/dev/servo3d/arsenal/streak.gd) follows the recent
+tip and root samples. It interpolates angles to keep the tip on an arc.
+
+For a gun, put the barrel origin on the mesh with the slide forward. Turn the
+bore toward the selected plate on release. The machine gun chooses the upper
+barrel as the drum rotates. A lateral grip lets Rivet reach across without
+stretching the elbow past its limit. The supporting hand returns from a
+counter before the next shot. Fold the shooting elbow when Servo crowds Rivet.
+Read the final muzzle after aiming, then check whether the other palm still
+encloses its handle. A jump can bring the visor inside the gun. Aim for the
+exposed shoulder plate or the lip of the raised rotor in that case.
+A cyan focus round pierces the shield. An amber
+stream can glance off both raised rotors. The spent case travels in world
+space even when Rivet turns. The [magazine](../../../project/dev/servo3d/arsenal/feeder.gd)
+drops from the animated socket and the replacement comes from Rivet's belt.
+The clock still decides when the weapon is ready.
+
+### Capture armed play
+
+The Express Blue launcher keeps a separate folder per kit under
+`build/round/servo/`. With no kit argument, it plays pistol, machine gun and
+sword in sequence. Check and review record the live events, contact geometry
+and outcome. Review also saves frames and checks both the weapon hand and
+helmet against the viewport. The bench records real frame intervals with
+no capture or contact inspection. The movie includes the arrival, fight and
+result hold with game sound. The ordinary `boss3d.mjs film servo express`
+route still films fists by default.
 
 ~~~powershell
-$env:RTAI_DUEL_WEAPON = "pistol"
-node tools/dev/boss3d.mjs film servo express
-Copy-Item build/boss3d/servo-express.mp4 build/boss3d/pistol.mp4
-Remove-Item Env:RTAI_DUEL_WEAPON
+node tools/dev/servo_take.mjs check
+node tools/dev/servo_take.mjs review
+node tools/dev/servo_take.mjs film
+node tools/dev/servo_take.mjs bench
+$env:RTAI_DUEL_TICKS = "212,216,220,236,266,270,612,635"
+node tools/dev/servo_take.mjs review sword
+$env:RTAI_DUEL_TICKS = $null
 ~~~
+
+Count pilot steps from one, including held frames. In the movie frame zero
+corresponds to step one. Inspect these transitions at playback speed first.
+
+| Kit | Steps | Check |
+| --- | --- | --- |
+| Sword | 212–241 | Draw, cut, carry across, rise |
+| Sword | 261–277 | Both hands lift, drive, stop and follow through |
+| Sword | 612–635 | Deflection, recoil, guard pierced |
+| Pistol | 182–201 | First focus shot, lifted muzzle, case and second shot |
+| Pistol | 280–354 | Eject the empty cell, seat the next and break the single shield |
+| Machine gun | 186–230 | Twelve shots, moving aim and barrel recoil |
+| Machine gun | 331–343 | Four rounds skip off the double guard |
+| Machine gun | 385–412 | Defend against the three-way cast and return one disc |
 
 ## The seven signatures
 
@@ -257,7 +316,7 @@ graphics device for the live benchmark and run the two films separately.
 
 ~~~powershell
 node tools/dev/boss3d.mjs check
-node tools/tests/run_unit.mjs --select=test_servo_gear,test_studio_boss,test_boss3d,test_delivery_duel,test_delivery_timing,test_duel_brain,test_duel_drill
+node tools/tests/run_unit.mjs --select=test_servo_gear,test_servo_grip,test_servo_reach,test_studio_boss,test_boss3d,test_delivery_duel,test_delivery_timing,test_duel_brain,test_duel_drill
 node tools/dev/boss3d.mjs study
 node tools/dev/boss3d.mjs review
 node tools/dev/boss3d.mjs training

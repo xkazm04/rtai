@@ -3,6 +3,8 @@ extends RewirePrint09
 var d: RewireClock09
 var mouse: bool
 var pad: bool
+var aiming: bool
+var destination := RewireGrid09.EMPTY
 
 
 func _draw() -> void:
@@ -20,12 +22,22 @@ func _draw() -> void:
 
 
 func _hand() -> void:
+	if destination != d.grid.EMPTY:
+		_move()
+		return
+	if aiming:
+		var nav: String = tr(&"REWIRE__NAV").format({"key": ActionLabels.name_of(&"melee", pad)})
+		_ribbon(nav, tr(&"REWIRE__PAD_A" if pad else &"REWIRE__CONFIRM"), MINT)
+		return
 	var copy: String = tr(&"REWIRE__END_MORE")
 	var tint: Color = PAPER
 	if d.pick != d.END_TURN:
 		var id: int = d.shoe.hand[d.pick]
 		copy = _tip(id)
-		if d.error > 0:
+		if not d.grid.legal(id, d.grid.hero):
+			copy = tr(&"REWIRE__MOVE_CLOSER" if id != CARD.ROLL else &"REWIRE__MOVE_RANGE")
+			tint = GOLD
+		if d.COST[id] > d.energy:
 			copy = tr(&"REWIRE__HELP")
 			tint = GOLD
 	var name_key: StringName = &"REWIRE__PAD" if pad else &"REWIRE__HAND"
@@ -33,10 +45,38 @@ func _hand() -> void:
 	_ribbon(copy, tip, tint)
 
 
+func _move() -> void:
+	var price: int = d.grid.costs[destination]
+	var data: Dictionary = {"cost": price, "left": d.grid.left - price}
+	var key: StringName = &"REWIRE__ROUTE"
+	var tint: Color = MINT
+	if d.pick != d.END_TURN:
+		var card: int = d.shoe.hand[d.pick]
+		if d.COST[card] > d.energy:
+			key = &"REWIRE__NO_ENERGY"
+			tint = GOLD
+		elif not d.grid.legal(card, destination):
+			key = &"REWIRE__UNREACHABLE"
+			tint = GOLD
+		elif RewireShoe09.attacks(card):
+			data["n"] = d.preview(card, false, destination)
+			data["card"] = tr(RewireShoe09.NAME[card])
+			key = &"REWIRE__SET_UP"
+	var hint: StringName = &"REWIRE__PAD_A" if pad else &"REWIRE__CONFIRM"
+	_ribbon(tr(key).format(data), tr(&"REWIRE__WALK" if mouse else hint), tint)
+
+
 func _tip(card: int) -> String:
 	var low: int = d.preview(card)
 	var high: int = d.preview(card, true)
-	return tr(RewireShoe09.HELP[card]).format({"n": low, "high": high})
+	var message: StringName = RewireShoe09.HELP[card]
+	if (
+		card == CARD.BREAKER
+		and d.grid.legal(card, d.grid.hero)
+		and d.grid.displacement(card, d.grid.hero) == d.grid.house
+	):
+		message = &"REWIRE__JAM"
+	return tr(message).format({"n": low, "high": high})
 
 
 func _ribbon(copy: String, hint: String, tint: Color) -> void:
@@ -51,10 +91,10 @@ func _ribbon(copy: String, hint: String, tint: Color) -> void:
 func _draft() -> void:
 	var chosen: bool = d.stage == STAGE.TAKE
 	var tag: StringName = &"REWIRE__ADDED" if chosen else &"REWIRE__DRAFT"
-	var rect := Rect2(486, 292, 308, 71)
-	panel(rect, INK, 17., GOLD, 4.)
-	title(tr(tag), rect.get_center() - Vector2(0, 12), 24, GOLD, 278.)
-	label(tr(&"REWIRE__DRAFT_TIP"), rect.get_center() + Vector2(0, 13), 16)
+	var rect := Rect2(232, 12, 214, 66)
+	panel(rect, INK, 16., GOLD, 3.)
+	title(tr(tag), rect.get_center() - Vector2(0, 11), 22, GOLD, 193.)
+	label(tr(&"REWIRE__DRAFT_TIP"), rect.get_center() + Vector2(0, 14), 16, PALE, 191.)
 	var key: StringName = &"REWIRE__PAD_A" if pad else &"REWIRE__CONFIRM"
 	if mouse:
 		key = &"REWIRE__MOUSE"
@@ -74,11 +114,11 @@ func _time() -> void:
 		key = &"REWIRE__PERFECT" if d.precise else &"REWIRE__EARLY"
 	if d.flipped and not player:
 		key = &"REWIRE__REVERSAL"
-	var center := Vector2(645, 326)
+	var center := Vector2(683, 45)
 	if not player:
 		center.y = 549
 	var color: Color = MINT if precise or d.precise or d.flipped else GOLD
-	var spot: Vector2 = center - Vector2(0, 54)
+	var spot: Vector2 = Vector2(545, 45) if player else center - Vector2(0, 54)
 	if age < 0 and not d.tapped and not (d.flipped and not player):
 		_pulse(spot, age, color)
 	elif not player and not d.flipped:
@@ -92,7 +132,7 @@ func _time() -> void:
 
 
 func _pulse(p: Vector2, age: float, col: Color) -> void:
-	var radius: float = 22. - (age + d.tolerance()) * 1.029
+	var radius: float = 22. - (age + d.tolerance()) * .565
 	disc(p, 31., Color(INK, .84))
 	draw_arc(p, 22., 0, TAU, 45, Color(MINT, .76), 12., true)
 	draw_arc(p, radius, 0, TAU, 64, INK, 8., true)
@@ -117,7 +157,9 @@ func _incoming() -> void:
 
 func _label_turn() -> void:
 	var text: String = tr(&"REWIRE__POWER" if d.turn == 5 else &"REWIRE__DEAL")
-	var area := Rect2(498, 258, 284, 53)
+	if d.turn >= 7 and d.turn % 3 == 1:
+		text = tr(&"REWIRE__GROW").format({"n": d.stakes()})
+	var area := Rect2(498, 26, 284, 53)
 	panel(area, INK, 11., GOLD, 3.)
 	title(text, area.get_center(), 24, PALE, 251.)
 

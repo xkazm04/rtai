@@ -4,21 +4,26 @@ extends RewirePrint09
 var d: RewireClock09
 var mouse: bool
 var pad: bool
+var aiming: bool
+var target := RewireGrid09.EMPTY
 var left: Vector2
 var right: Vector2
+var _status := preload("res://dev/field/rewire/status.gd").new()
 
 
 func update(layout: RewireTheatre09) -> void:
-	left = layout.art.left
-	right = layout.art.right
+	target = layout.circuit.hover
+	left = Vector2(114, 38)
+	right = Vector2(1164, 38)
 	queue_redraw()
 
 
 func _draw() -> void:
-	_hull(left + Vector2(0, 22), d.hp, d.MAX_HP, d.block, true)
-	_hull(right + Vector2(0, 22), d.dealer, d.DEALER_HP, d.armor, false)
+	_hull(left, d.hp, d.MAX_HP, d.block, true)
+	_hull(right, d.dealer, d.DEALER_HP, d.armor, false)
 	if d.stage == STAGE.END:
 		return
+	_status.draw(self)
 	_intent()
 	_power()
 	_pile(Vector2(148, 707), d.shoe.pile.size(), false)
@@ -64,14 +69,14 @@ func _hull(p: Vector2, hp: int, maximum: int, armor: int, ally: bool) -> void:
 			)
 	number(hp, p + Vector2(13, -1), 20, PAPER, 5)
 	if armor > 0:
-		var spot := p + Vector2(124 if ally else -124, 0)
+		var spot := p + Vector2(70 if ally else -70, 36)
 		panel(Rect2(spot - Vector2(28, 16), Vector2(56, 32)), INK, 10., SKY, 2.)
 		shield(spot + Vector2(-12, 0), 11., SKY)
 		number(armor, spot + Vector2(10, 0), 18)
 
 
 func _intent() -> void:
-	var source := Vector2(right.x + 13, 60.)
+	var source := Vector2(948, 45.)
 	var plate := Rect2(source - Vector2(97, 32), Vector2(194, 64))
 	var line: Color = MINT if d.flipped else HEAT
 	var text: String = tr(d.INTENT[d.index()])
@@ -84,8 +89,16 @@ func _intent() -> void:
 	panel(plate.grow(2), line, 19., PALE, 2.)
 	panel(plate.grow(-3), INK, 18.)
 	var pos: Vector2 = plate.position + Vector2(24, 56)
-	stamp(pos, 1., PackedVector2Array([Vector2(-10, 30), Vector2(0, 0), Vector2(28, 0)]), line)
-	bolt(source + Vector2(-64, 1), 20., MINT if d.flipped else GOLD)
+	stamp(pos, 1., PackedVector2Array([Vector2(-4, 13), Vector2(0, 0), Vector2(19, 0)]), line)
+	var charged: bool = d.grid.PORTS.has(d.grid.house)
+	bolt(
+		source + Vector2(-64, -8 if charged else 1),
+		17. if charged else 20.,
+		MINT if d.flipped else GOLD
+	)
+	if charged:
+		var buff: String = tr(&"REWIRE__BOOST").format({"n": d.grid.POWER})
+		title(buff, source + Vector2(-64, 14), 17, GOLD, 42.)
 	label(text, source + Vector2(-4, -13), 17, PALE, 84.)
 	label(amount, source + Vector2(-4, 9), 23, PAPER, 96.)
 	_extra(source + Vector2(62, 0), extra, line)
@@ -119,7 +132,7 @@ func _power() -> void:
 	disc(center, 49., color)
 	draw_arc(center, 40., 3.787, 4.229, 14, PAPER, 5., true)
 	number(d.energy, center + Vector2(0, 0), 56, INK)
-	var tag := Rect2(18, 501, 118, 61) if d.stage == STAGE.HAND else Rect2(18, 527, 118, 36)
+	var tag := Rect2(18, 509, 118, 61) if d.stage == STAGE.HAND else Rect2(18, 527, 118, 36)
 	var top: Vector2 = tag.get_center()
 	panel(tag, INK, 12., PALE, 3.)
 	if d.stage == STAGE.HAND:
@@ -161,6 +174,6 @@ func _end_turn() -> void:
 
 
 func _lock() -> void:
-	var p := Rect2(23, 28, 169, 36)
+	var p := Rect2(1114, 102, 144, 36)
 	panel(p, INK, 12., GOLD, 3.)
 	title(tr(&"REWIRE__VAULT").format({"n": d.vault}), p.get_center(), 20, GOLD, 146.)

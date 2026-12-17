@@ -39,8 +39,9 @@ func pose(d: RewireClock09, hero: RewireCourier09) -> void:
 	var done: bool = d.stage == STAGE.END and d.vault >= 3 and d.hp > 0
 	var final: float = smoothstep(0., 29., d.age) if done else 0.
 	var swing: float = sin(t * .038)
-	frame.position = Vector3(swing * .068, 2.228 + .045 * cos(t * .059), -.63)
-	frame.position.y += 2.1 * (1. - smoothstep(0., 31., t)) - 1.134 * final
+	frame.position = Vector3(-8.31 + swing * .068, 1.17 + .045 * cos(t * .059), .7)
+	frame.position.x += 8.31 * final
+	frame.position.y += 2.1 * (1. - smoothstep(0., 31., t)) - .22 * final
 	frame.rotation = Vector3(.072, .129 * swing, .021 * cos(t * .06))
 	frame.scale = Vector3.ONE * (1. + final * .557)
 	door.rotation.y = -1.846 * smoothstep(.561, 1., final)
@@ -63,7 +64,7 @@ func _insert(d: RewireClock09, hero: RewireCourier09) -> void:
 	var u: float = smoothstep(-39., 0., t)
 	var pull: float = smoothstep(13., 29., t)
 	var socket: Vector3 = wheel.to_global(Vector3(0, 0, .152))
-	var begin: Vector3 = hero.fist() + Vector3(1.03, 0, 0)
+	var begin: Vector3 = hero.fist()
 	var pos: Vector3 = begin.lerp(socket, u)
 	pos.y += sin(PI * u) * .46
 	pos.z += sin(PI * u) * .651 + pull * .911

@@ -3,6 +3,11 @@ extends RefCounted
 ## A loading bay stays aligned with its moored ship. The spreader travels
 ## horizontally along the crane and the cables pay out from its trolley.
 
+# The deck beams end at x = -24. Keep the 10 m trolley on the seaward
+# side of the legs while paying out cable to both the ship and the dock.
+const SHIP_X := -54.
+const QUAY_X := -32.
+
 var _steel: ShaderMaterial
 var _head: ArrayMesh
 var _ropes: ArrayMesh
@@ -31,7 +36,7 @@ func add(block: MailBlock, crane: ArrayMesh, at: Vector3, yaw: float, ferry: boo
 	block.add(crane, at, Vector3.ONE, yaw)
 	block.add(_shore, at, Vector3.ONE, yaw)
 	var along := Basis(Vector3.UP, yaw)
-	var berth := at + along * Vector3(-54., -1.368, 0.)
+	var berth := at + along * Vector3(SHIP_X, -1.368, 0.)
 	var ship := _tanker if ferry else _cargo
 	block.add(ship, berth, Vector3.ONE, yaw)
 	var root := Node3D.new()
@@ -53,8 +58,8 @@ func update(t: float, travel: float) -> void:
 		var cycle := t * .327 + i * 1.316
 		var path := smoothstep(-.773, .773, sin(cycle))
 		var depth := smoothstep(.49, 1., absf(sin(cycle + .21)))
-		var y := 30. + 24.7 * depth
-		carrier.position = Vector3(lerpf(-51., 23., path), 80.4, 0.)
+		var y := 30. + (29.7 + 11. * path) * depth
+		carrier.position = Vector3(lerpf(SHIP_X, QUAY_X, path), 80.4, 0.)
 		_payload[i].position.y = -y
 		_hoist[i].scale.y = y
 		_payload[i].rotation.y = .056 * cos(t * 2.173 + i)

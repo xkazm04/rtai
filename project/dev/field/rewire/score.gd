@@ -49,6 +49,8 @@ func update(d: RewireClock09) -> void:
 	if d.stage in [STAGE.HAND, STAGE.DRAFT] and d.pick != _picked:
 		_play(SOUND.TICK, d.pick * 2, -17.)
 	_picked = d.pick
+	if d.stage == STAGE.STEP and d.age % d.grid.STRIDE == d.grid.STRIDE - 2:
+		_play(SOUND.TICK, 5, -12.)
 	if d.error == 34:
 		_play(SOUND.ZAP, -17, -14.)
 	if d.age == 0:
@@ -64,6 +66,9 @@ func update(d: RewireClock09) -> void:
 
 func _turn(d: RewireClock09) -> void:
 	match d.stage:
+		STAGE.STEP:
+			_play(SOUND.ZAP, 6, -21.)
+			_play(SOUND.TICK, -9, -9.)
 		STAGE.PLAY:
 			_play(SOUND.CARD, 0, -12.)
 			_play(SOUND.CHIME, -12 + 2 * d.slot, -20.)
@@ -86,6 +91,9 @@ func _cast(d: RewireClock09) -> void:
 	if d.taps != _taps:
 		_taps = d.taps
 		_play(SOUND.CHIME if d.precise else SOUND.TICK, 7 if d.precise else -22, -16.)
+	if d.stage == STAGE.PLAY and d.card == CARD.ROLL and t == -20:
+		_play(SOUND.ZAP, 8, -11.)
+		_play(SOUND.THUD, -6, -12.)
 	if t == -15 and not d.tapped and not (d.stage == STAGE.REPLY and d.flipped):
 		_play(SOUND.TICK, 3, -15.)
 	if d.stage == STAGE.REPLY:

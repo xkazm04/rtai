@@ -95,3 +95,14 @@ The grip values exaggerate acceleration for a short arcade course. A speed-sensi
 - `node tools/dev/field.mjs check 04` runs the full pilot. Run `review 04` for stills and `film 04` for video. Measure live pacing with `bench 04` separately.
 - Inspect the first drift, a crest and the merge. Check the rig leaves the road readable, smoke stays behind the wheels, the progress strip follows all three cars and callouts clear the apex. Repeat with reduced motion and keyboard and pad bindings.
 - Keep dialogue keyed through Loc.t. The shipped Rivet card sits beside impact and route remarks. Every optional joke line has a neutral base. The mission writes no campaign state or permanent preference.
+
+## Rebounds and play settings
+
+A thrown performer can hit the near face of an intact barricade after
+the score is settled. A second body arriving at the same spot deflects
+sideways according to lane order. This does not award a second hit. Check
+the gate at 330 m on frames 483–507, then repeat with the gate already broken.
+
+At 1280 × 800, `play 04` and `bench 04` draw the 3D layer at 1600 × 1000
+with 2× MSAA. The dash stays at display resolution. Use `play-stills 04`
+to compare with the higher sample count in `review 04` or `film 04`.

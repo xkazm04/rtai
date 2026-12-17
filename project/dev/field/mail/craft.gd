@@ -35,6 +35,7 @@ func pose(f: MailFlight, calm: bool) -> void:
 	_plasma.set_shader_parameter(&"power", s)
 	_plasma.set_shader_parameter(&"bend", -bank * .57)
 	_plasma.set_shader_parameter(&"clock", t)
+	_paint.set_shader_parameter(&"trim", bank * scale_motion)
 	_paint.set_shader_parameter(&"engine", s)
 	_paint.set_shader_parameter(&"blast", _radiance(f) if not calm else Vector4.ZERO)
 	_paint.set_shader_parameter(&"glare", .0 if calm else 1.)

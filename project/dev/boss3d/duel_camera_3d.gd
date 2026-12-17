@@ -11,6 +11,7 @@ var _zoom: float = 0
 var _wide: float = 0
 var _lift: float = 0
 var _lane: float = 0.
+var _courier: float = 0.
 var _end: float = 0
 var _lift_frame: float = 0.
 var _retreat: float = 0.
@@ -46,21 +47,33 @@ func animate(d: DuelState3D) -> void:
 	eye += side * (3.35 + .35 * _zoom - .4 * settle)
 	eye += (side * 3.49 + back * 1.71) * _lane
 	var aim: Vector2 = d.player.lerp(d.boss, .49) + side * .24
-	if d.gear:
-		var tilt: float = smoothstep(d.INTRO - 6, d.INTRO + 38, d.tick)
-		var sword: bool = d.gear.id == &"sword"
-		var close: float = .526 * _zoom if sword else .071
-		eye = aim + (eye - aim).rotated(-close * tilt)
-		eye -= back * (.057 if sword else .746) * tilt
 	var from: Vector3 = DuelKit3D.at(eye, 1.75 + 3.65 * _zoom + .99 * settle + .38 * _wide)
 	var to: Vector3 = DuelKit3D.at(aim, 1.58 + .60 * _zoom)
 	from.y += _lift * 2.45 + _lane * 2.18
 	to.y -= _lift * .42
 	if d.gear:
-		var drop: float = .89 if d.gear.id == &"sword" else .428
-		from.y -= drop * smoothstep(d.INTRO, d.INTRO + 38, d.tick)
+		from = _shoulder(d, from, to)
 	_frame(d, from, to)
 	_shake(d)
+
+
+## Show the striking arm against clear ground. Ease back to the wider overhead
+## view while the boss closes two blades over Rivet's feet.
+func _shoulder(d: DuelState3D, eye: Vector3, aim: Vector3) -> Vector3:
+	var t := smoothstep(d.INTRO - 6, d.INTRO + 38, d.tick)
+	var swing: bool = d.gear.id == &"sword"
+	var near := _zoom * (1. - .72 * _lift)
+	var offset: Vector3 = eye - aim
+	# Keep Rivet clear of the courier line when closing with a blade.
+	var angle: float = (.635 - .185 * _lift - .314 * _courier) * _zoom if swing else .148
+	offset = offset.rotated(Vector3.UP, angle * t)
+	if swing:
+		offset.x *= 1. - .35 * near * t
+		offset.z *= 1. - .35 * near * t
+		offset.y -= (.78 + 1.22 * near) * t
+	else:
+		offset -= DuelKit3D.at(back * .804, .513) * t
+	return aim + offset
 
 
 func _shake(d: DuelState3D) -> void:
@@ -86,6 +99,7 @@ func _track(d: DuelState3D) -> void:
 	if wide and not d.ended() and not d.broken:
 		var age: int = -d.left - DuelThreat3D.last(id)
 		live = smoothstep(0, 25, d.duration - d.left) * (1. - smoothstep(3, 26, age))
+	_courier = lerpf(_courier, 1. if id == &"sort" and not d.ended() else 0., .135)
 	var runway: float = live if id == &"sort" and d.pattern.column else 0.
 	_lane = lerpf(_lane, runway, .18 if runway > _lane else .11)
 	_lift = lerpf(_lift, live, .17 if live > _lift else .12)

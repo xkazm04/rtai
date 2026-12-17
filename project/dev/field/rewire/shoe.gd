@@ -39,7 +39,7 @@ const STOCK: Array[int] = [
 	Card.REWIRE,
 	Card.REPAIR,
 	Card.DASH,
-	Card.PUNCH,
+	Card.ROLL,
 	Card.PUNCH,
 	Card.DASH,
 	Card.GUARD,

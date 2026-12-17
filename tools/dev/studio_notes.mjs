@@ -61,7 +61,7 @@ export const shots = {
     title: 'The house takes a finger',
     body: 'Pawn a finger to remove a card and get one more energy this turn. Break the dealer or take the Vault Key. The second recording shows a heist with a living dealer.',
     engine: 'The forecast plays out the selected card and the reply without spending anything. A second set of inputs checks the exact vault and hull totals.',
-    marks: [30, 205, 950, 1966, 2048, 3849, 3908, 3959], compare: [30, 30], start: 60.45, alternateStart: 35.8,
+    marks: [30, 205, 950, 1966, 2048, 3849, 3908, 3959], compare: [30, 30], start: 60.45, alternateStart: 31,
   },
   '10': {
     title: 'No seat belts in First Class',

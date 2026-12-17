@@ -3,6 +3,10 @@ extends Node3D
 ## Rivet uses the existing Express kit with hand-posed links specific to these cards.
 const STAGE = RewireClock09.Stage
 const CARD = RewireShoe09.Card
+var anchor: Vector3
+var target: Vector3
+var stride: float
+var cannon := preload("res://dev/field/rewire/caster.gd").new()
 var paint: ShaderMaterial
 var coat: MeshInstance3D
 var helmet: MeshInstance3D
@@ -10,6 +14,9 @@ var sleeves: Array[MeshInstance3D] = []
 var gloves: Array[MeshInstance3D] = []
 var thighs: Array[MeshInstance3D] = []
 var boots: Array[MeshInstance3D] = []
+var _aim: float
+var _recoil: float
+var _overhand: float
 var _hum: float
 var _load: float
 var _hurt: float
@@ -26,30 +33,16 @@ var _hop: float
 
 func build(kit: DuelKit3D) -> void:
 	paint = kit.armor[0]
+	add_child(cannon)
+	cannon.build(paint)
 	coat = kit.part(self, &"Coat", 0)
 	helmet = kit.part(self, &"Helmet", 0)
-	_detail()
+	RewireMetal09.new().coat_trim(coat, paint)
 	for i: int in 2:
 		sleeves.append(kit.part(self, &"Sleeve", 0))
 		gloves.append(kit.part(self, &"Glove", 0))
 		thighs.append(kit.part(self, &"Thigh", 0))
 		boots.append(kit.part(self, &"Boot", 0))
-
-
-func _detail() -> void:
-	var t := RewireMetal09.new()
-	t.box(Vector3(0, -.015, .207), Vector3(.32, .276, .061), t.CREAM, .019)
-	for j: int in 3:
-		t.box(Vector3(0, .075 - .063 * j, .24), Vector3(.219, .033, .021), t.DARK, .004)
-	t.box(Vector3(0, -.144, .242), Vector3(.209, .077, .034), t.DARK)
-	t.box(Vector3(0, -.144, .265), Vector3(.162, .037, .019), t.SPARK)
-	for s: float in [-1., 1.]:
-		t.box(Vector3(.251 * s, -.033, .187), Vector3(.043, .302, .048), t.INK)
-		t.box(Vector3(.169 * s, -.353, .22), Vector3(.138, .146, .086), t.STEEL)
-		t.box(Vector3(.169 * s, -.331, .278), Vector3(.051, .084, .027), t.GOLD)
-		t.axle(Vector3(.249 * s, .06, .221), Vector3.BACK * .024, .018, t.ALLOY, 7)
-	@warning_ignore("return_value_discarded")
-	t.mount(coat, paint)
 
 
 func pose(d: RewireClock09) -> void:
@@ -78,21 +71,52 @@ func pose(d: RewireClock09) -> void:
 		* (1. - smoothstep(-26., -3., d.age - d.duration()))
 	)
 	_hop = sin(_closing * PI) * .36 + sin(_skip * PI) * .197
+	_weapon(d, t, play)
 	_root(d)
 	for i: int in 2:
 		var s: float = i * 2 - 1
 		_leg(i, s)
 		_arm(i, s, d)
+	cannon.aim(fist(), target + Vector3.UP * 1.214, t if play and d.card == CARD.ROLL else 99.)
 	paint.set_shader_parameter(&"powered", .56 * _reach + .29 * _guard + .48 * _up)
 	paint.set_shader_parameter(&"flash", _hurt * .69)
 
 
+func _weapon(d: RewireClock09, t: float, play: float) -> void:
+	_aim = (
+		play
+		* float(d.card == CARD.ROLL)
+		* smoothstep(-44., -24., t)
+		* (1. - smoothstep(-4., 20., t))
+	)
+	_recoil = _aim * sin(PI * clampf((t + 20.) / 12., 0., 1.))
+	_overhand = (
+		play
+		* float(d.card == CARD.BREAKER)
+		* smoothstep(-35., -15., t)
+		* (1. - smoothstep(-14., 3., t))
+	)
+	_hop += .61 * _overhand
+
+
 func _root(d: RewireClock09) -> void:
-	var step: float = 4.886 * _closing + .77 * _skip - .175 * _load - .301 * _hurt
-	position.x = -3.062 + step
-	position.z = .629 * _closing + .241 * _skip
-	position.y = _hop + .56 * _skip + .22 * sin(_up * PI)
-	rotation.y = .452 + .832 * _closing + TAU * _skip + .157 * _guard - .51 * _up
+	var ray: Vector3 = (target - anchor).normalized()
+	var side: float = 1. if ray.x < 0. else -1.
+	var strike := Vector3(side * maxf(absf(ray.x), .75), 0., -ray.z * .69).normalized()
+	var approach: Vector3 = target + strike * 1.401
+	position = (
+		anchor.lerp(approach, _closing)
+		+ ray * (.49 * _skip - .175 * _load - .301 * _hurt - .142 * _recoil)
+	)
+	position.y = _hop + .56 * _skip + .22 * sin(_up * PI) + .17 * absf(sin(stride * PI))
+	var reach: Vector3 = (target - position).normalized()
+	var face: float = atan2(reach.x, reach.z)
+	var lean: float = clampf(ray.x * 1.19, -1., 1.) * (.6 + .157 * _guard)
+	rotation.y = (
+		lerp_angle(lean, face, maxf(_aim, _closing + .51 * _reach)) * (1. - _up) + TAU * _skip
+	)
+	if d.stage == STAGE.PLAY and d.card == CARD.KEY:
+		rotation.y = lerp_angle(rotation.y, -1.19, _reach)
 	coat.position = Vector3(.048 * _hum, 1.071 + .021 * _hum, .026)
 	coat.position += Vector3(
 		-.066 * _attack, -.142 * _load - .113 * _guard - .27 * _loss, .114 * _closing
@@ -101,6 +125,7 @@ func _root(d: RewireClock09) -> void:
 		.175 * _load - .44 * _hurt + .513 * _loss, .361 * _load - .438 * _attack, .081 * _hum
 	)
 	coat.rotation.z += .14 * _guard + .202 * _hurt + .121 * _loss
+	coat.rotation.x += -.187 * _recoil - .32 * _overhand
 	helmet.position = coat.transform * Vector3(0, .554, .034)
 	var pitch: float = .079 + .031 * sin(.086 * d.tick) + .41 * _loss - .214 * _up
 	helmet.rotation = Vector3(pitch, .264 + .143 * _hum - .17 * _guard, .046 * _hum - .139 * _hurt)
@@ -110,6 +135,8 @@ func _leg(i: int, s: float) -> void:
 	var knee := Vector3(.343 * s, .445, .182 * s)
 	var hip := Vector3(.179 * s, coat.position.y - .358, coat.position.z * .431)
 	var toe: float = .212 * s
+	knee.z += .26 * s * sin(stride * TAU)
+	knee.y += .16 * maxf(0., s * sin(stride * TAU))
 	knee.z += .151 * _load + .152 * s * _attack + .169 * _loss
 	knee.y += _hop * (.21 + s * .41) + _skip * (.183 + .061 * s)
 	knee.x += .057 * s * _guard + .122 * s * _loss
@@ -130,12 +157,15 @@ func _arm(i: int, s: float, d: RewireClock09) -> void:
 	goal = goal.lerp(Vector3(.737 * s, .167, -.184), _hurt)
 	goal = goal.lerp(Vector3(.65 * s, -.595, .13), _loss)
 	goal = goal.lerp(Vector3(.922 * s, .153, 0), _skip)
+	goal.z -= .21 * s * sin(stride * TAU)
 	var both: bool = d.card in [CARD.BREAKER, CARD.GUARD, CARD.PRISM, CARD.MAGNET]
 	if i == 1 or both:
 		goal = goal.lerp(Vector3(.274 * s, .271, 1.057), _closing)
 		goal = goal.lerp(Vector3(.406 * s, .385, .779), _reach)
 	else:
 		goal = goal.lerp(Vector3(.479 * s, .279, .381), maxf(_closing, _reach))
+	goal = goal.lerp(Vector3(.34 * s, .677, .597), _overhand)
+	goal = goal.lerp(Vector3(.228 * s, .042 + .163 * _recoil, .827 - .185 * _recoil), _aim)
 	_solve(i, s, shoulder, coat.position + goal - shoulder)
 
 

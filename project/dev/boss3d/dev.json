@@ -5,6 +5,7 @@
   "schema": "gtai.dev-manifest/1",
   "users": [
     "dev project/dev/servo3d/last_delivery.tscn",
-    "tool tools/dev/boss3d.mjs"
+    "tool tools/dev/boss3d.mjs",
+    "tool tools/dev/servo_take.mjs"
   ]
 }

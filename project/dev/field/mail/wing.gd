@@ -63,6 +63,8 @@ func _wing(s: float) -> void:
 
 
 func _plan(s: float, u: float, v: float, top: float) -> Vector3:
+	if not enemy:
+		u += (v - .52) * .148 * smoothstep(.22, .451, u) * (1. - smoothstep(.752, 1., u))
 	var z := lerpf(-2.31 + u * 3.952, 1.343 + .726 * u, v)
 	var rise := u * .115 + .141 * (1. - u * .69) * top * (1. - v * .33)
 	return Vector3(s * lerpf(.631, TIP.x, u), rise, z)

@@ -12,6 +12,25 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 }
 
+// Sample an opposite bank with a reflected view ray. The moving ripples
+// shear the reflected floors and lamps while the quays hold their position.
+vec3 waterfront(vec3 r, float ripple, float distance_m) {
+	float across = max(.077,abs(r.x));
+	float span = max(.0,108. - world.x * sign(r.x));
+	float travel_m = span/across;
+	vec3 hit = world + r*travel_m;
+	float visible = smoothstep(-64.,-37.,hit.y) * (1.-smoothstep(68.,159.,hit.y));
+	visible *= (1.-smoothstep(327.,587.,travel_m)) * (1.-smoothstep(340.,661.,distance_m));
+	vec2 panes = hit.zy * vec2(.0071,-.0056);
+	vec3 rooms = textureLod(city,panes+vec2(.004,.023)*ripple,2.67).rgb;
+	float pilaster = fract(hit.z/58.);
+	float color = step(.0,sin(floor(hit.z/58.)*2.731));
+	float glints = exp(-abs(pilaster-.64)*38.);
+	vec3 lights = mix(vec3(.911,.311,.069),vec3(.039,.368,.691),color);
+	float t = clamp(.561+ripple,.0,1.);
+	return visible * t * (rooms * vec3(1.47,1.311,1.44) + lights*glints*.48);
+}
+
 void fragment() {
 	vec3 v = normalize(world - CAMERA_POSITION_WORLD);
 	float d = length(VERTEX);
@@ -29,7 +48,10 @@ void fragment() {
 	float light = smoothstep(.47, .93, rough + .52) * (.313 + depth);
 	vec3 c = sky * (.176 + .446 * depth) + shore * vec3(1.,.817,.761) * light;
 	c += tint * (.163 + .28 * smoothstep(.0, .61, rough + .184));
-	c *= .392 + .307 * depth;
+	c *= .461 + .326 * depth;
+	c += waterfront(reflection, rough, d) * (.48 + .77*depth);
+	float slant = pow(max(.0,dot(reflection,normalize(vec3(-.37,.337,-.834)))),36.);
+	c += vec3(.247,.341,.571) * slant * depth * smoothstep(.044,.481,rough+.103);
 	float flare = abs(reflection.x-BREAK.x) + .21 * abs(reflection.y-BREAK.y);
 	float cloud = smoothstep(.11,.64,rough + .131);
 	c += vec3(1.924,.739,.224) * backlight(-travel) * exp(-15.*flare) * (.147+cloud);

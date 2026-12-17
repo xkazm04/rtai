@@ -87,7 +87,14 @@ func _footer(edge: Color) -> void:
 	var col: Color = edge if selected else PALE
 	var point := Vector2(-22, 92)
 	match face:
-		CARD.PUNCH, CARD.BREAKER, CARD.ROLL:
+		CARD.ROLL:
+			draw_arc(point, 13., 0, TAU, 24, col, 3., true)
+			disc(point, 4., col)
+			for i: int in 4:
+				var dir := Vector2.from_angle(PI * i * .5)
+				draw_line(point + dir * 9, point + dir * 19, col, 3., true)
+			number(value, Vector2(22, 91), 32)
+		CARD.PUNCH, CARD.BREAKER:
 			_blade(point, 16., col)
 			number(value, Vector2(22, 91), 32)
 		CARD.GUARD, CARD.PRISM, CARD.MAGNET:

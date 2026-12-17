@@ -11,6 +11,8 @@ var _calm: bool
 var _start := Vector3.ZERO
 var _head := Vector3.ZERO
 var _turned: bool
+var _side: float
+var _origins: Array[Vector3] = []
 
 
 func build(house: RewireDealer09, calm: bool) -> void:
@@ -36,7 +38,7 @@ func build(house: RewireDealer09, calm: bool) -> void:
 			var tilt := Basis(Vector3.BACK, .777 * sign_side)
 			cross.box(Vector3.ZERO, Vector3(.223, .05, .033), cross.LAMP, .008, tilt)
 		_dead.append(cross.mount(house.visor, house.paint, Vector3(side * .19, -.029, .421)))
-	_spill = _pool().mount(self, house.paint, Vector3(1.601, .018, .721))
+	_spill = _pool().mount(self, house.paint)
 
 
 func _knuckle() -> RewireMetal09:
@@ -81,6 +83,10 @@ func pose(d: RewireClock09, courier: RewireCourier09, house: RewireDealer09) -> 
 	if not _turned:
 		_turned = true
 		_head = house.visor.global_position
+		_side = 1. if courier.anchor.x <= house.position.x else -1.
+		_spill.position = house.position + Vector3(_side * 1.151, .015, 1.064)
+		for ticket: MeshInstance3D in house.fan:
+			_origins.append(ticket.global_position)
 	for eye: MeshInstance3D in house.eyes:
 		eye.visible = false
 	var t: int = 88 if _calm else d.age - 8
@@ -94,7 +100,7 @@ func _sale(piece: MeshInstance3D, i: int, t: int, courier: RewireCourier09) -> v
 		piece.visible = false
 		return
 	var f: float = 1. if _calm else clampf((t - 10.) / 33., 0., 1.)
-	var spot := Vector3(1.532 + i * .293, .189, .53 + .11 * (i % 2))
+	var spot := Vector3(6.76 + i * .34, .148, 4.712 + .13 * (i % 2))
 	piece.position = _start.lerp(spot, f)
 	piece.position.y += 1.813 * 4. * f * (1. - f)
 	piece.rotation = Vector3(0., 0., (TAU * 2. + 1.315) * f)
@@ -105,8 +111,8 @@ func _bounce(house: RewireDealer09, t: int) -> void:
 	var h: float = clampf(t / 34., 0., 1.)
 	var hop: float = clampf((t - 34.) / 19., 0., 1.)
 	var rest: float = smoothstep(53., 66., t)
-	var p: Vector3 = _head.lerp(Vector3(1.649, .414, .74), h)
-	p.x -= .421 * hop + .218 * rest
+	var p: Vector3 = _head.lerp(_spill.position + Vector3(-_side * .383, .398, 0.), h)
+	p.x += _side * (.387 * hop + .179 * rest)
 	p.y += (4.72 * h) * (1. - h) + 1.286 * hop * (1. - hop)
 	house.visor.global_position = p
 	house.visor.global_rotation = Vector3(
@@ -118,7 +124,10 @@ func _bounce(house: RewireDealer09, t: int) -> void:
 func _scatter(house: RewireDealer09, t: int) -> void:
 	for i: int in _parts.size():
 		var f: float = minf(1., float(t) / (33 + (i % 6) * 5))
-		var p := Vector3(.26 + (i * 13 % 16) * .297, .092, .673 + .075 * (i % 6))
+		var p: Vector3 = (
+			house.position
+			+ Vector3(_side * (-2.47 + (i * 13 % 16) * .334), .092, .73 + .197 * (i % 6))
+		)
 		var bit: MeshInstance3D = _parts[i]
 		var up: float = f * (1. - f) * (2.062 + .669 * (i % 7))
 		bit.position = _head.lerp(p, f) + Vector3.UP * up
@@ -126,7 +135,9 @@ func _scatter(house: RewireDealer09, t: int) -> void:
 	for i: int in house.fan.size():
 		var card: MeshInstance3D = house.fan[i]
 		var u: float = minf(1., float(t) / (46 + i * 5))
-		var q := Vector3(.222 + .911 * i, .06, -.252)
-		card.global_position = Vector3(4.179, .918, .737).lerp(q, u)
-		card.global_position.y += u * (1. - u) * (6.2 + i * .507)
+		var q: Vector3 = (
+			house.position + Vector3(_side * (-2.431 + 1.012 * i), .06, .46 * (i % 3) - .59)
+		)
+		card.global_position = _origins[i].lerp(q, u)
+		card.global_position.y += u * (1. - u) * (4.94 + i * .392)
 		card.global_rotation = Vector3(-1.571 * u, i * .354, u * (TAU + .431 * i))

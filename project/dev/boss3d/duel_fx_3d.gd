@@ -32,24 +32,24 @@ func animate(d: DuelState3D, worker: DuelWorker3D, rig: DuelRig3D) -> void:
 	var chest: Vector3 = worker.coat.global_position
 	var visor: Vector3 = rig.eye()
 	var target: Vector3 = DuelKit3D.at(d.target, .09)
-	if not d.ended():
+	if not d.ended() and (not d.gear or d.parry or d.burst or d.charge >= 100):
 		for i: int in 2:
 			var hand: MeshInstance3D = worker.glove[i]
 			var tip: Vector3 = hand.to_global(Vector3(.22, -.45, .05))
 			if i == 1 or d.charge >= 50:
-				_bolt(tip, hand.to_global(Vector3(-.2, -.19, .23)), (d.tick >> 1) + i * 22)
+				bolt(tip, hand.to_global(Vector3(-.2, -.19, .23)), (d.tick >> 1) + i * 22)
 	if _mark.visible and d.move.id == &"drop" and d.left > 0:
 		beam(visor, target, .019, HEAT)
 		beam(visor, target, .07, Color(1, .08, .01, .23))
 	if d.returning and rig.projectile and not ServoReply3D.ranged(d):
-		_bolt(rig.projectile.global_position, chest, d.tick)
+		bolt(rig.projectile.global_position, chest, d.tick)
 	if d.slam:
 		var r: float = d.score.slam_range * (1. - d.slam / 29.)
 		_arc(DuelKit3D.at(d.player, .14), r, 0, TAU, GHOST)
 		_arc(DuelKit3D.at(d.player, .12), r * .75, .6, TAU, CORE)
 	elif d.burst:
-		_bolt(chest, visor, d.tick)
-		_bolt(chest, rig.body.global_position, d.tick + 37)
+		bolt(chest, visor, d.tick)
+		bolt(chest, rig.body.global_position, d.tick + 37)
 	if d.dodge:
 		beam(chest, chest - DuelKit3D.at(d.dash_dir, 0) * 1.95, .18, GHOST)
 	if d.parry or d.riposte:
@@ -62,7 +62,7 @@ func animate(d: DuelState3D, worker: DuelWorker3D, rig: DuelRig3D) -> void:
 		if _trail.hit > .21:
 			var plate: Vector3 = rig.conductor(_trail.point)
 			if plate.distance_squared_to(_trail.point) < 6.25:
-				_bolt(_trail.point, plate, d.tick)
+				bolt(_trail.point, plate, d.tick)
 	_events(d, chest, rig)
 	_particles()
 	if _drawing:
@@ -146,7 +146,7 @@ func _shard(sp: Spark, width: float) -> void:
 	_lines.surface_add_vertex(sp.pos - sp.dir * 2.45)
 
 
-func _bolt(a: Vector3, b: Vector3, tick: int) -> void:
+func bolt(a: Vector3, b: Vector3, tick: int) -> void:
 	var last: Vector3 = a
 	for i: int in range(1, 14):
 		var p: Vector3 = a.lerp(b, i / 13.)
@@ -181,12 +181,14 @@ func beam(a: Vector3, b: Vector3, r: float, color: Color) -> void:
 		_lines.surface_add_vertex(point)
 
 
-func fan(a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
+## A tapered stroke on the same batched surface as the sparks and trails.
+func wedge(a: Vector3, b: Vector3, tip: Vector3, base: Color, tail: Color) -> void:
 	_begin_lines()
-	_lines.surface_set_color(color)
+	_lines.surface_set_color(base)
 	_lines.surface_add_vertex(a)
 	_lines.surface_add_vertex(b)
-	_lines.surface_add_vertex(c)
+	_lines.surface_set_color(tail)
+	_lines.surface_add_vertex(tip)
 
 
 class Spark:

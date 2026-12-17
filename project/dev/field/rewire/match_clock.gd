@@ -1,7 +1,7 @@
 class_name RewireClock09
 extends RewireTable09
 ## All control methods, including the pilot, advance one tick at a time.
-enum Stage { HAND, PLAY, REPLY, DRAFT, TAKE, DRAW, END }
+enum Stage { HAND, PLAY, REPLY, DRAFT, TAKE, DRAW, END, STEP }
 const END_TURN: int = 5
 const WINDOW: int = 7
 const IMPACT: int = 49
@@ -22,6 +22,8 @@ var slot: int
 var previous: int
 var card: int
 var error: int
+var range_error: bool
+var skips: int
 var plays: int
 var returns: int
 var taps: int
@@ -43,7 +45,7 @@ func duration() -> int:
 
 
 func first_choice() -> bool:
-	return turn == 1 and plays == 0 and stage == Stage.HAND
+	return turn == 1 and plays == 0 and not grid.walked and stage == Stage.HAND
 
 
 func tolerance() -> int:
@@ -56,12 +58,17 @@ func advance(option: int, tap: bool, switch: bool = false) -> void:
 	error = maxi(0, error - 1)
 	if switch and first_choice():
 		shoe.rematch()
+		age = 0  # Reopen the planning tick under the new rules.
+		grid.zones = index() % 4
 		pick = 2
 		error = 0
 		return
 	match stage:
 		Stage.HAND, Stage.DRAFT:
 			_choose(option, tap)
+		Stage.STEP:
+			if age >= (grid.track.size() - 1) * grid.STRIDE:
+				_change(Stage.HAND)
 		Stage.PLAY, Stage.REPLY:
 			_perform(tap)
 		Stage.DRAW:
@@ -77,6 +84,11 @@ func advance(option: int, tap: bool, switch: bool = false) -> void:
 
 
 func _choose(option: int, tap: bool) -> void:
+	if stage == Stage.HAND and option >= grid.STEP:
+		if tap and grid.go(option):
+			error = 0
+			_change(Stage.STEP)
+		return
 	if stage == Stage.DRAFT and option == RewirePledge09.OPTION:
 		pledge.toggle(hp)
 		return
@@ -94,7 +106,8 @@ func _choose(option: int, tap: bool) -> void:
 		_change(Stage.TAKE)
 	elif pick == END_TURN:
 		_reply()
-	elif COST[shoe.hand[pick]] > energy:
+	elif COST[shoe.hand[pick]] > energy or not grid.legal(shoe.hand[pick], grid.hero):
+		range_error = COST[shoe.hand[pick]] <= energy
 		error = 34
 	else:
 		card = shoe.use(pick)
@@ -106,6 +119,7 @@ func _choose(option: int, tap: bool) -> void:
 
 
 func _reply() -> void:
+	skips += int(not grid.exposed(grid.hero))
 	contact = COUNTER
 	shoe.discard()
 	returns += 1
@@ -126,9 +140,10 @@ func _perform(tap: bool) -> void:
 		else:
 			reply(precise, true)
 	elif stage == Stage.REPLY and age > contact and (age - contact) % AGAIN == 0:
-		if age - contact < AGAIN * HITS[index()] and hp > 0 and dealer > 0 and vault < 3:
+		if age - contact < AGAIN * HITS[index()]:
 			clear()
-			reply(false, false)
+			if hp > 0 and dealer > 0 and vault < 3:
+				reply(false, false)
 	if age == duration():
 		_finish()
 
@@ -146,10 +161,12 @@ func _finish() -> void:
 			_change(Stage.DRAFT)
 		else:
 			_draw()
-	elif shoe.legal(energy) < 0:
+	elif shoe.legal(energy) < 0 and not grid.left:
 		_reply()
 	else:
 		pick = shoe.legal(energy)
+		if pick < 0:
+			pick = END_TURN
 		_change(Stage.HAND)
 
 

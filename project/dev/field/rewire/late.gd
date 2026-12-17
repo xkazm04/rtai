@@ -12,12 +12,12 @@ func _draw() -> void:
 		_message()
 	if not d.shoe.night:
 		return
-	var x: float = 203. if d.vault else 23.
-	var badge := Rect2(x, 25, 163, 39)
+	var x: float = 17.
+	var badge := Rect2(x, 103, 163, 34)
 	panel(badge, INK, 13., Color("abacff"), 3.)
-	disc(Vector2(x + 28, 44), 12., PALE)
-	disc(Vector2(x + 33, 38), 11., INK)
-	title(tr(&"REWIRE__REDEYE"), Vector2(x + 93, 44), 21, PAPER, 103.)
+	disc(Vector2(x + 28, 120), 12., PALE)
+	disc(Vector2(x + 33, 114), 11., INK)
+	title(tr(&"REWIRE__REDEYE"), Vector2(x + 93, 120), 21, PAPER, 103.)
 	if d.stage == STAGE.HAND and not d.shoe.hand.is_empty():
 		var card: RewireCard09 = hand.faces[0]
 		var point: Vector2 = card.transform * Vector2(38, -100)
@@ -37,6 +37,9 @@ func _mark(point: Vector2, text: String, w: float) -> void:
 
 
 func _message() -> void:
-	var rect := Rect2(22, 72, 345, 32)
-	panel(rect, INK, 7., GOLD, 1.8)
-	label(tr(&"REWIRE__LOCK_TIP"), rect.get_center(), 16, PALE, 327.)
+	var rect := Rect2(18, 336, 111, 79)
+	panel(rect, INK, 12., GOLD, 2.)
+	var p: Vector2 = rect.get_center()
+	bolt(p + Vector2(0, -23), 11., GOLD)
+	label(tr(&"REWIRE__LOCK_TIP"), p, 15, PALE, 99.)
+	title(tr(&"REWIRE__ONE_LOCK"), p + Vector2(0, 21), 17, GOLD, 98.)

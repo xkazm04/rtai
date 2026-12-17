@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode ambient_light_disabled, specular_disabled;
 uniform float flash = 0.0;
 uniform float powered = 0.0;
+uniform vec4 pulse = vec4(0.);
+uniform vec3 tint = vec3(0.);
 varying vec3 local;
 
 float freckles(vec2 p) {
@@ -34,6 +36,15 @@ void fragment() {
 	EMISSION += sky_rim*vec3(.06,.142,.25) + trim*vec3(.047,.063,.071);
 	vec3 lamp = mix(c,c*vec3(1.13,.77,.39),step(.88,c.r));
 	EMISSION += light*lamp*4.9 + flash*vec3(.74,.492,.244)+powered*vec3(.018,.85,.77)*(.068+edge);
+	if (pulse.w > 0.) {
+		vec3 delta = (VIEW_MATRIX * vec4(pulse.xyz, 1.)).xyz - VERTEX;
+		float dist = max(.001, length(delta));
+		float bounce = 1. - smoothstep(.16, 2.26, dist);
+		float facing = smoothstep(-.28, .63, dot(NORMAL, delta / dist));
+		float reflection = smoothstep(.7, .96, dot(reflect(-delta / dist, NORMAL), VIEW));
+		float glint = (.031 + .59 * facing + .36 * edge + .81 * reflection) * bounce * pulse.w;
+		EMISSION += tint * glint;
+	}
 }
 
 void light() {

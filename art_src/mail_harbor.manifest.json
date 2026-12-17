@@ -1,0 +1,17 @@
+{
+  "galleria": {
+    "file": "project/dev/field/mail/galleria.png",
+    "sha256": "1bb6ffc0f8e00642ccab4f58ca05bb1843236cbaa90182707730632f613e845d",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/mail_harbor.manifest.json#galleria",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a28518-53df-76a3-bffc-be55b9b8d03e/exec-921f9aac-c4d0-4d90-b341-76daebb3aff2.png",
+    "prompt": "Create a single square 1:1 game texture for a large building facade. Orthographic, flat architectural front elevation, absolutely straight, no perspective. Frame filled edge-to-edge by a section of magnificent 1930s Art Deco glass-and-bronze entertainment palace seen at rainy midnight in an opulent retro-future port city. EXACTLY four horizontal stacked floors of real spaces, each floor aligned, with four elegant wide bays per floor, one complete repeating building surface, seamless when tiled. Each bay is a double-height arched storefront window with a blackened bronze ornamental rib and intricate golden sunburst fan motif. Inside: glamorous bronze mezzanine galleries, glowing gold chandeliers and copper pendant lights, warm amber, coral and honey, deep inviting darker recesses with occasional tiny distant silhouetted patrons against the lit windows. Moody graphic AAA 3D game realism with crisp painted edges, glamorous reflections on polished blue-black lacquer and brass. Dark structure, high dynamic range and beautifully selective warm light. Top and bottom end in the same thin dark stone lintel. Vertical sides align on thin dark vertical metal mullions. Exactly front-on flat texture, no curved lines except window arches, no exterior space, no sky, no street, no horizon, no sidewalk, no roofs, no camera effects. No letters, no text, no logos or symbols of any kind. The glass structure must go straight all the way off all four edges. Maximum clean architectural detail."
+  }
+}

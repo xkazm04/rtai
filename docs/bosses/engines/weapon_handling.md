@@ -37,6 +37,19 @@ and [the rifle](../../../project/dev/field/cloud/rifle.gd) for both policies.
 poses and visible consequences. Servo has its own moving wrist and blade
 poses. A sword needs a readable moving edge in addition to a convincing grip.
 
+The order also works in reverse. In an over-the-shoulder view, key the
+shoulder, wrist and foot first. Then carry the weapon on the solved hand.
+When the weapon fires, place the muzzle at its physical socket and turn the
+bore toward the chosen plate. Measure the lateral offset of the barrel from
+the wrist. Use the resulting right triangle to find the point along the
+local bore at the same distance as the target, then rotate the whole gun
+to line them up. At minimum separation, inspect the vector from the
+final muzzle to the hit. An overlap can make a correctly aimed gun appear to
+fire backwards. Preserve the pose during hit-stop. Once ejected,
+a case or magazine inherits its own velocity. Turn the actor sharply to
+check the spent part continues in world space. See the [Servo handling
+notes](boss.md#keep-the-weapon-and-the-reply-in-the-same-frame).
+
 ## Make one contact legible
 
 **First person.** A Relay hit resolves in game state when the player presses
@@ -74,10 +87,10 @@ kit and timing data. Give a new enemy its own evidence, silhouette and reply.
   the machine gun lost. Watch sustained pistol strafing in a blind playtest.
 - For Cloudbreak, perfectly timed Strike spam lost. Cover and Link won without
   timed presses. Protect this difference when tuning the timing bonuses.
-- Inspect the smallest supported view and the brightest background. The
-  Relay sight, cartridge and cell count compete for the same pixels. Narrow
-  screens below a 1.55 aspect ratio keep the fixed dial visible. A portion of
-  the on-gun readout can still leave the frame on a 4∶3 display.
+- Inspect the smallest supported view and the brightest background. Relay's
+  fixed dial now carries the cell count at all widths. The winding and
+  spindle repeat the charge state through color. On a 4∶3 display check the
+  dial, grip, flying reel and reticle through a full turn and jump.
 - Compare normal and reduced motion. Check the gun's muzzle, grip and
   magazine against the ground through a fall as well as standing poses.
   In a party shot, test projected heads and ankles against the HUD during
@@ -86,13 +99,15 @@ kit and timing data. Give a new enemy its own evidence, silhouette and reply.
   injection exercises bindings and timing. It cannot judge hand comfort.
 
 ~~~powershell
-node tools/tests/run_unit.mjs --select=test_rivet_arm_ik,test_relay_response,test_cloud_opening,test_servo_gear
+node tools/tests/run_unit.mjs --select=test_rivet_arm_ik,test_relay_response,test_relay_launcher,test_cloud_opening,test_servo_gear,test_servo_grip,test_servo_reach
+node tools/dev/relay_take.mjs
+node tools/dev/servo_take.mjs review
 node tools/dev/field.mjs play 02
 node tools/dev/field.mjs play 03
 node tools/dev/boss3d.mjs play
 ~~~
 
-## Review and reproduce
+## Reproduce the earlier art selection
 
 Open `build/after/index.html` for the [forty setting briefs](../../../art_src/after_hours.manifest.json).
 The selected directions are M09 The Sump, F10 The Witness, A02 Blackout Overpass and L05 Afterparty. None of their images
@@ -121,9 +136,10 @@ film. The gallery reads live timing from a separate uncaptured run, checking
 the field mission outcome, route, resolution and gameplay length against
 its review and movie receipts. Capture cadence alone cannot measure live FPS.
 
-## Recorded pass on 17 December 2026
+## Earlier pass on 17 December 2026
 
-The figures below are individual live desktop runs at 1280 × 800, targeting
+These figures precede the rebuilt Relay launcher and Servo weapon poses.
+They are individual live desktop runs at 1280 × 800, targeting
 60 fps. Use the percentiles and hitch counts when choosing shots. Each average
 can hide missed frames. The automated test paths and game recordings use
 the same actions. Durations stop at the result, before the recording tail.

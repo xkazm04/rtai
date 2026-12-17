@@ -42,7 +42,8 @@ func animate(d: DuelState3D, rig: DuelRig3D) -> void:
 		_brace = move_toward(_brace, 0., .151)
 		return
 	_type = d.move.id
-	_clash = 1. - smoothstep(0., 8., d.tick - d.gear.bounced)
+	var since := d.tick - d.gear.bounced
+	_clash = smoothstep(0., 2., since) * (1. - smoothstep(2., 9., since))
 	_stagger = sin(PI * smoothstep(-1., 15., d.tick - d.gear.breached))
 	var elapsed: int = d.duration - d.left
 	var end: int = DuelThreat3D.last(d.move.id)
@@ -83,8 +84,9 @@ func _guard(d: DuelState3D, rig: DuelRig3D, side: float) -> Transform3D:
 		var grind: float = sin((d.duration - d.left) * .187)
 		bank = -side * .179
 		tilt = .048 + .122 * grind
-		reach = 1.39 - .16 * side + .161 * _clash
-		x = side * (-.54 + .248 * grind - 1.11 * _clash + 2.42 * _stagger)
+		# Keep the leading rim clear of the attacker until the shears close.
+		reach = .556 - .108 * side + .091 * _clash
+		x = side * (-.283 + .214 * grind - 1.11 * _clash + 2.42 * _stagger)
 		y = 1.559 + side * (.615 + .067 * grind + .164 * _clash + .346 * _stagger)
 	else:
 		x += .19 * sin(d.tick * .132) - side * _clash * .075

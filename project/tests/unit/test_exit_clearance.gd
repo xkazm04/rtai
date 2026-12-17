@@ -68,3 +68,55 @@ func test_airborne_roll_follows_one_arc_while_roof_and_wheels_trade_places() -> 
 		assert_true(descending)
 		assert_true(floor_clear)
 		assert_almost_eq(last, .92, .001)
+
+
+func test_post_impact_slide_rebounds_only_from_an_intact_gate_on_the_same_deck() -> void:
+	var race := ExitChase04.new()
+	var crowd := race.crowd
+	var gate := ExitFreight04.Drop.new()
+	gate.kind = ExitFreight04.Kind.BLOCK
+	gate.s = 330.
+	gate.x = 3.
+	race.freight.items.clear()
+	race.freight.items.append(gate)
+	race.rivals.pack.begin(race)
+	crowd.count = 5
+	for i: int in crowd.count:
+		crowd.impact[i] = 48
+		crowd.s[i] = 328.1
+		crowd.x[i] = 3.
+		crowd.launch[i] = 36.
+	crowd.route[1] = -1
+	crowd.x[2] = -2.
+	crowd.impact[3] = 18
+	for i: int in 4:
+		crowd._tumble.scatter(i, race)
+	assert_lt(crowd.s[0], 328.5)
+	assert_lt(crowd.launch[0], .0)
+	assert_eq(gate.hit, -1)
+	gate.hit = 1
+	crowd._tumble.scatter(4, race)
+	for i: int in range(1, 5):
+		assert_gt(crowd.s[i], 328.5)
+		assert_eq(crowd.launch[i], 36.)
+	assert_eq(crowd.hits + crowd.rival_hits + race.struck, 0)
+
+
+func test_two_throws_at_the_same_barricade_part_sideways_on_rebound() -> void:
+	var race := ExitChase04.new()
+	var crowd := race.crowd
+	race.rivals.pack.begin(race)
+	crowd.count = 2
+	for i: int in crowd.count:
+		crowd.impact[i] = 48
+		crowd.s[i] = 328.1
+		crowd.x[i] = 3. + .085 * i
+		crowd.launch[i] = 36.
+		crowd._tumble.scatter(i, race)
+	for tick: int in 5:
+		for i: int in crowd.count:
+			crowd._tumble.scatter(i, race)
+	assert_lt(crowd.s[0], 328.)
+	assert_lt(crowd.s[1], 328.)
+	assert_gt(crowd.x[1] - crowd.x[0], 1.)
+	assert_eq(crowd.hits + crowd.rival_hits + race.struck, 0)

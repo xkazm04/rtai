@@ -3,6 +3,7 @@ extends RefCounted
 ## Relics of a coal furnace, the working container terminal and the exhaust
 ## towers of the tidal generators. Steam has a separate transparent surface.
 
+const Catwalk := preload("catwalk.gd")
 const OXIDE := Color("bd5929")
 const ALLOY := Color("818994")
 const STONE := Color("a3a39c")
@@ -95,6 +96,8 @@ func _cooler() -> ArrayMesh:
 				m.girder(base, tip, .61, ALLOY)
 			if j in [1, 8, 9]:
 				m.girder(base, _wall(b, j), .892, SEA if j == 8 else m.TIRES)
+		for level: int in [4, 8]:
+			Catwalk.walk(m, _wall(a, level), _wall(b, level), i)
 		m.girder(_wall(a, 10), _wall(b, 10), 2.917, m.SLATE)
 		if i % 4 == 0:
 			m.cuboid(_wall(a, 10) + Vector3.UP * 1.4, Vector3(1., .844, 1.), MailTower.DIODE)
@@ -157,6 +160,7 @@ func _crane() -> ArrayMesh:
 		m.girder(head, Vector3(64., 81., j * 7.), .97, m.TIN)
 		m.cuboid(head, Vector3(2., 2., 2.), MailTower.DIODE)
 		_arm(m, j)
+	Catwalk.gantry(m)
 	m.cuboid(Vector3(38., 86., .0), Vector3(29., 11., 16.), STONE)
 	m.cuboid(Vector3(38., 87., .0), Vector3(30., 2., 16.9), MailTower.LINER)
 	for y: float in [21., 51., 79.]:

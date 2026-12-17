@@ -18,7 +18,7 @@ void vertex() {
 	float layer = VERTEX.y;
 	wing = VERTEX;
 	float gust = .42 * abs(bank.x) + .27 * max(.0,bank.y) + surge * .81;
-	pressure = (.19 + gust) * motion;
+	pressure = (.267 + gust) * motion;
 	float eddy = sin(17.3 * u - 3.76 * v + clock * 5.94 + s) * .035;
 	float height = (.067 + layer * .311 + pressure * .278) * sin(v * 2.71);
 	VERTEX.x = s*(.631 + u * 5.109 + .131 * v * v);
@@ -41,5 +41,5 @@ void fragment() {
 	float curl = bridge * trail * (.321 + .58*pressure);
 	float light = (curl + .613 * edge * (filament*.79+.34));
 	ALBEDO = vec3(.691,.822,1.176);
-	ALPHA = span * light * pressure * (.259 - .127 * layer);
+	ALPHA = span * light * pressure * (.393 - .149 * layer);
 }

@@ -183,6 +183,6 @@ func _pose() -> void:
 	kit.armor[0].set_shader_parameter(&"flash", smoothstep(27, 36, duel.hurt))
 	kit.armor[0].set_shader_parameter(&"powered", minf(1, duel.parry + duel.dodge + duel.burst))
 	var glare: float = smoothstep(7, 10, duel.recoil) * (.135 + .38 * duel.weight)
-	kit.armor[1].set_shader_parameter(&"flash", glare)
+	kit.armor[1].set_shader_parameter(&"flash", glare * (.39 if duel.gear else 1.))
 	kit.armor[2].set_shader_parameter(&"powered", minf(1, duel.returning))
 	style.update(duel)

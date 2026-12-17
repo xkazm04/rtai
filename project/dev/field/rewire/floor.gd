@@ -23,10 +23,7 @@ func _draw() -> void:
 	if night:
 		_rain(start)
 	_lights(start)
-	_shadows(dealer, 88., 1.)
-	_shadows(hero, 74., 1. - lift * .55)
-	_ring(left, cool)
-	_ring(right, heat)
+	draw_rect(Rect2(start, span), Color(.038, .071, .162, .286))
 	if flare > 0.:
 		draw_rect(Rect2(start, span), Color(1., .817, .568, .146 * flare))
 
@@ -50,35 +47,6 @@ func _lights(start: Vector2) -> void:
 		draw_circle(
 			Vector2(x, y), 1.321, Color(1., .95, .779, .19 + .16 * sin(clock + j)), true, -1., true
 		)
-
-
-func _shadows(point: Vector2, w: float, power: float) -> void:
-	draw_set_transform(point, -.019, Vector2(1., .125))
-	draw_circle(
-		Vector2(19., -38.), w * 1.09, Color(.109, .092, .225, .261 * power), true, -1., true
-	)
-	draw_circle(Vector2(4., -7.), w, Color(.097, .066, .175, .427 * power), true, -1., true)
-	draw_circle(Vector2.ZERO, w * .648, Color(.07, .059, .161, .442 * power), true, -1., true)
-	draw_set_transform(Vector2.ZERO)
-
-
-func _ring(point: Vector2, glow: float) -> void:
-	draw_set_transform(point, 0, Vector2(1., .121))
-	var col := Color("fff6d8").lerp(Color("65ffde"), glow)
-	col.a = .792
-	for i: int in 4:
-		var angle: float = PI * .5 * i + .063 * clock
-		var path: Array[Vector2] = []
-		for j: int in 22:
-			path.append(Vector2.from_angle(angle + 1.473 * j / 21.))
-		var ends: Array[Vector2] = []
-		for v: Vector2 in path:
-			ends.append(v * 142.)
-		path.reverse()
-		for v: Vector2 in path:
-			ends.append(v * 131.)
-		draw_colored_polygon(PackedVector2Array(ends), col)
-	draw_set_transform(Vector2.ZERO)
 
 
 func _rain(origin: Vector2) -> void:

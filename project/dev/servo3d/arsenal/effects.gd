@@ -7,13 +7,17 @@ const LIGHT := Color(3.18, 2.77, 1.71)
 const COOL := Color(.048, 2.3, 1.96)
 var _fx: DuelFx3D
 var _blade := preload("res://dev/servo3d/arsenal/streak.gd").new()
+var _spark := preload("res://dev/servo3d/arsenal/contact.gd").new()
+var _round := preload("res://dev/servo3d/arsenal/discharge.gd").new()
 var _release: int = -800
+var _hit: bool
+var _bridge: bool
+var _finish: int
 var _from: Vector3
 var _to: Vector3
-var _aim: Vector3
 var _color: Color
 var _rebound: bool
-var _states: Array[Casing] = []
+var _brass := preload("res://dev/servo3d/arsenal/brass.gd").new()
 var _gear: ServoArm3D
 
 
@@ -21,7 +25,7 @@ func paint(d: DuelState3D, w: DuelWorker3D, rig: DuelRig3D, brush: DuelFx3D) -> 
 	_fx = brush
 	if _gear != d.gear:
 		_gear = d.gear
-		_states.clear()
+		_brass.reset()
 		_blade.reset()
 		_release = -800
 	var gear: ServoArm3D = d.gear
@@ -32,12 +36,17 @@ func paint(d: DuelState3D, w: DuelWorker3D, rig: DuelRig3D, brush: DuelFx3D) -> 
 		_blade.draw(d, w.grip, brush)
 	if &"fire" in d.cues or &"slash" in d.cues or &"spray" in d.cues:
 		_fire(d, w.grip, rig)
-	if d.ended():
-		return
-	var age: int = d.tick - _release
-	if age >= 0 and age < 5:
-		_trace(age, blade)
-	_brass(d.tick)
+		if &"spray" in d.cues:
+			w.support(w.grip.frame.to_global(ServoHardware3D.SIDE_GRIP))
+	_finish = _finish + 1 if d.ended() else 0
+	var age: int = d.tick - _release + maxi(0, _finish - 1)
+	if _hit:
+		_spark.show(brush, age)
+		if _bridge and age <= 3:
+			brush.bolt(_from, _to, d.tick)
+	if not blade:
+		_round.draw(brush, w.grip, age)
+	_brass.animate(d.tick + _finish)
 
 
 func _fire(d: DuelState3D, g: ServoGrip3D, rig: DuelRig3D) -> void:
@@ -45,16 +54,28 @@ func _fire(d: DuelState3D, g: ServoGrip3D, rig: DuelRig3D) -> void:
 	_release = d.tick
 	_from = g.edge if blade else g.muzzle
 	_rebound = &"clang" in d.cues
-	_color = COOL if blade or _gear.precise else HOT
+	_bridge = false
+	_color = (
+		COOL
+		if blade or _gear.precise
+		else (HOT if _gear.id == &"machine_gun" else Color(.264, .802, 2.4))
+	)
 	_to = rig.eye()
 	if blade:
-		_to = rig.conductor(g.edge).move_toward(g.root, .217)
+		_to = _cut(d, g, rig)
+		g.impact = _to
 	elif _gear.id == &"machine_gun":
 		var offset := Vector3(.32 * sin(d.tick * .31), -.26 + .29 * sin(d.tick * .47), -.051)
 		_to = rig.body.to_global(rig.eye_offset + offset)
-	if _rebound:
-		_to = _block(rig, d, blade)
-	if &"hit" in d.cues or _rebound:
+	_hit = &"hit" in d.cues or _rebound
+	if _hit and not blade:
+		var reach := g.root.distance_to(_from) + .162
+		if _rebound:
+			_to = _block(rig, d, g, reach)
+		elif g.root.distance_to(_to) < reach:
+			_to = _shoulder(rig.body, g.root)
+	if _hit:
+		_spark.light(d, _to, HOT if _rebound else _color)
 		_fx.shower(_to, HOT if _rebound else _color, 17 if blade else 9)
 		_fx.shower(_to, LIGHT, 21 if &"pierce" in d.cues else 5)
 	elif not blade:
@@ -63,15 +84,38 @@ func _fire(d: DuelState3D, g: ServoGrip3D, rig: DuelRig3D) -> void:
 		_release = -800
 		return
 	if not blade:
-		_from = g.sight(_to)
-	_aim = _from.direction_to(_to)
-	if not blade:
-		_eject(d, g)
+		_round.release(d, g, _to, _color)
+		_brass.eject(d, g)
 
 
-func _block(rig: DuelRig3D, d: DuelState3D, blade: bool) -> Vector3:
+## At the edge of melee range Servo can recoil beyond the steel on the hit
+## frame. Let the charged tip arc to the same contact used by a Ghost punch.
+func _cut(d: DuelState3D, g: ServoGrip3D, rig: DuelRig3D) -> Vector3:
+	var steel := _spark.strike(d, g, rig)
+	if _rebound or d.distance() <= 3.03:
+		return steel
+	var plate := rig.conductor(g.edge)
+	var gap := g.edge.distance_squared_to(plate)
+	_bridge = gap > .046 and gap < 3.4
+	return plate if _bridge else steel
+
+
+## A jumping player can pass the face before the shot. Pick a shoulder
+## plate still ahead of the muzzle.
+func _shoulder(body: MeshInstance3D, hand: Vector3) -> Vector3:
+	var side := -1. if body.to_local(hand).x > 0 else 1.
+	var front := body.to_global(Vector3(side * 1.067, .453, .595))
+	if hand.distance_squared_to(front) > 2.45:
+		return front
+	return body.to_global(Vector3(side * 1.15, .55, .082))
+
+
+func _block(rig: DuelRig3D, d: DuelState3D, g: ServoGrip3D, reach: float) -> Vector3:
 	var drum := rig.rotors[0]
-	if d.move.id != &"mailshot":
+	var low := d.move.id == &"shear"
+	if low:
+		drum = rig.rotors[1]
+	elif d.move.id != &"mailshot":
 		var other := rig.rotors[1]
 		if (
 			other.global_position.distance_squared_to(_from)
@@ -81,58 +125,14 @@ func _block(rig: DuelRig3D, d: DuelState3D, blade: bool) -> Vector3:
 	var axle: Vector3 = drum.global_basis.y
 	var to_hand: Vector3 = _from - drum.global_position
 	var offset: Vector3 = to_hand.slide(axle)
-	if blade:
-		offset = offset.normalized() * 1.14
-	else:
-		offset = offset.limit_length(.82)
-	return drum.global_position + offset + axle * signf(to_hand.dot(axle)) * .271
-
-
-func _trace(age: int, blade: bool) -> void:
-	var fade: float = 1. - age * .21
-	var p: Vector3 = _from.lerp(_to, age * .125)
-	var radius: float = .021 if _gear.id == &"machine_gun" else .042
-	if not blade:
-		_fx.beam(p, _to, radius * 3., Color(_color, .194 * fade))
-		_fx.beam(p, _to, radius, Color(LIGHT, .92 * fade))
-		var mouth: Vector3 = _from + _aim * .26
-		_star(mouth, radius * 11. * fade)
-		_fx.beam(_from, mouth + _aim * .24, .106 * fade, _color)
-	if blade or _rebound:
-		_star(_to, .31 * fade)
-	if _rebound:
-		var turn: Vector3 = _aim.rotated(Vector3.UP, 1.89)
-		_fx.beam(_to, _to + turn * (1.4 + age * .3) + Vector3.UP * .43, .056 * fade, HOT)
-
-
-func _star(point: Vector3, r: float) -> void:
-	for i: int in 4:
-		var t: float = .199 + i * .785
-		var v: Vector3 = Vector3(sin(t), cos(t), .27) * r * (.653 if i % 2 else 1.)
-		_fx.beam(point - v, point + v, r * .127, _color)
-		_fx.beam(point - v * .82, point + v * .82, r * .041, LIGHT)
-
-
-func _eject(d: DuelState3D, g: ServoGrip3D) -> void:
-	var brass := Casing.new()
-	brass.at = d.tick
-	brass.start = g.frame.to_global(Vector3(-.14, .245, .023))
-	var kick := Vector3(-.083 - .021 * cos(d.tick * .26), .072, -.033 + .042 * sin(d.tick * .42))
-	brass.speed = g.frame.global_basis * kick
-	_states.append(brass)
-
-
-func _brass(tick: int) -> void:
-	for i: int in range(_states.size() - 1, -1, -1):
-		var brass: Casing = _states[i]
-		var t: float = tick - brass.at
-		var p: Vector3 = brass.start + brass.speed * t + Vector3.DOWN * .0045 * t * t
-		if p.y < .03 or t > 44:
-			_states.remove_at(i)
-			continue
-		var ray := Vector3(sin(t * .83), cos(t * .83), -.235) * .064
-		_fx.beam(p - ray, p + ray, .038, Color(1.38, .49, .065))
-		_fx.beam(p + ray * .68, p + ray * 1.08, .043, LIGHT)
+	offset = offset.limit_length(.33 if low else .82)
+	var center := drum.global_position + axle * signf(to_hand.dot(axle)) * .271
+	var point := drum.global_position + offset + axle * signf(to_hand.dot(axle)) * .271
+	if g.root.distance_to(point) >= reach:
+		return point
+	# A raised rotor can pass inside the bore during an evasive jump.
+	var far := (center - g.root).slide(axle).normalized()
+	return center + far * 1.013
 
 
 func _shields(d: DuelState3D, rig: DuelRig3D) -> void:
@@ -156,9 +156,3 @@ func _shields(d: DuelState3D, rig: DuelRig3D) -> void:
 			if i % 8 < 7:
 				_fx.beam(last, next, .043, color)
 			last = next
-
-
-class Casing:
-	var at: int
-	var start: Vector3
-	var speed: Vector3

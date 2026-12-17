@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/boss3d/duel_gear_3d.gd" id="1"]
+
+[node name="DuelGear" type="Node"]
+script = ExtResource("1")

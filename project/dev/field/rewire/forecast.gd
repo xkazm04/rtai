@@ -8,11 +8,17 @@ var rivet: int
 var house: int
 
 
-func quote(d: RewireTable09, card_id: int = -1) -> void:
-	valid = card_id < 0 or COST[card_id] <= d.energy
+func quote(d: RewireTable09, card_id: int = -1, spot: Vector2i = RewireGrid09.EMPTY) -> void:
+	var moving: bool = spot != grid.EMPTY
+	var target: Vector2i = spot if moving else d.grid.hero
+	valid = card_id < 0 or (COST[card_id] <= d.energy and d.grid.legal(card_id, target))
 	if not valid:
 		return
 	_copy(d)
+	if moving:
+		valid = grid.go(grid.order(spot))
+		if not valid:
+			return
 	if card_id >= 0:
 		# Cell has no effect on a reply if we end here. Its draw stays private.
 		if card_id != CARD.CELL:
@@ -28,6 +34,7 @@ func quote(d: RewireTable09, card_id: int = -1) -> void:
 
 
 func _copy(d: RewireTable09) -> void:
+	grid.copy_from(d.grid)
 	turn = d.turn
 	shoe.night = d.shoe.night
 	hp = d.hp

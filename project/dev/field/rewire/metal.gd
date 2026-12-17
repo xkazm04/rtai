@@ -109,6 +109,21 @@ func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	_triangle(c, d, a)
 
 
+func coat_trim(coat: MeshInstance3D, paint: ShaderMaterial) -> void:
+	box(Vector3(0, -.015, .207), Vector3(.32, .276, .061), CREAM, .019)
+	for j: int in 3:
+		box(Vector3(0, .075 - .063 * j, .24), Vector3(.219, .033, .021), DARK, .004)
+	box(Vector3(0, -.144, .242), Vector3(.209, .077, .034), DARK)
+	box(Vector3(0, -.144, .265), Vector3(.162, .037, .019), SPARK)
+	for s: float in [-1., 1.]:
+		box(Vector3(.251 * s, -.033, .187), Vector3(.043, .302, .048), INK)
+		box(Vector3(.169 * s, -.353, .22), Vector3(.138, .146, .086), STEEL)
+		box(Vector3(.169 * s, -.331, .278), Vector3(.051, .084, .027), GOLD)
+		axle(Vector3(.249 * s, .06, .221), Vector3.BACK * .024, .018, ALLOY, 7)
+	@warning_ignore("return_value_discarded")
+	mount(coat, paint)
+
+
 func _triangle(a: Vector3, b: Vector3, c: Vector3) -> void:
 	var reverse: bool = (b - a).cross(c - a).dot(_n) > 0.
 	_mesh.set_color(_paint)

@@ -4,8 +4,26 @@ extends RefCounted
 ## connects the lamp to the wet road. Its axis also lights the aircraft.
 
 const MARKS: Array[float] = [
-	134., 239., 528., 1870., 2210., 2790., 3230., 4340., 4860., 5520., 5860., 6590., 8130., 9540.
+	134.,
+	239.,
+	528.,
+	1870.,
+	2210.,
+	2790.,
+	3230.,
+	4340.,
+	4860.,
+	5520.,
+	5860.,
+	6590.,
+	8130.,
+	9540.,
+	713.35,
+	994.15,
+	1239.85,
+	1510.39
 ]
+const MAST_X := 44.35
 const AMBER := Color("ff9f3a")
 const WHITE := Color("ffe486")
 const COPPER := Color("ae652a")
@@ -22,7 +40,7 @@ func build(parent: Node3D, steel: ShaderMaterial) -> void:
 	var lantern := _barrel()
 	for i: int in MARKS.size():
 		var side := -1. if i % 2 == 0 else 1.
-		var at := Vector3(44.1 * side, 12. + 7. * cos(i * 2.451), -MARKS[i])
+		var at := Vector3(MAST_X * side, 12. + 7. * cos(i * 2.451), -MARKS[i])
 		var stand := MailMetal.mount(parent, mast, steel, at)
 		stand.rotation.y = PI if side < 0 else .0
 		var head := MailMetal.mount(stand, lantern, steel)

@@ -1,6 +1,9 @@
 extends DuelStyle3D
 ## Express Blue. Mount all scenery and the sun here to free them on a style swap.
 
+var _armor: Array[ShaderMaterial]
+var _pulse: float
+var _contacted: bool
 var _tram: Node3D
 var _yard: ShaderMaterial = ShaderMaterial.new()
 var _env: Environment
@@ -12,6 +15,7 @@ var _trails: Array[MeshInstance3D] = []
 
 
 func setup(deck: MeshInstance3D, armor: Array[ShaderMaterial], camera: Camera3D) -> void:
+	_armor = armor
 	_daylight(camera)
 	_streaks()
 	_wind()
@@ -49,13 +53,44 @@ func update(duel: DuelState3D) -> void:
 	_reveal(duel)
 	_contact(duel.tick >= DuelIntro3D.CUT)
 	_surge(duel)
+	if duel.gear:
+		_glint(duel)
 	_tram.rotation.y = .74 - seconds * .19
 	_env.sky_rotation = Vector3(0, -seconds * .0043, 0)
 	_deck.set_shader_parameter(&"pulse", seconds)
 	_yard.set_shader_parameter(&"seconds", seconds)
 	for i: int in _hubs.size():
+		if duel.gear and _hubs[i] is MeshInstance3D:
+			_trails[i].transparency = (_hubs[i] as MeshInstance3D).transparency
 		_trails[i].visible = duel.tick >= DuelIntro3D.CUT and duel.hull > 0 and duel.broken == 0
 		_trails[i].global_transform = _hubs[i].global_transform.translated_local(Vector3.UP * .319)
+
+
+## Tint nearby armor at the muzzle and strike point. The material uses the
+## distance and normal of each surface, and leaves distant plates untouched.
+func _glint(d: DuelState3D) -> void:
+	var fresh: bool = &"fire" in d.cues or &"slash" in d.cues or &"spray" in d.cues
+	if not fresh and _pulse <= 0.:
+		return
+	var rapid: bool = d.gear.id == &"machine_gun"
+	var blade: bool = d.gear.id == &"sword"
+	if fresh:
+		_contacted = &"hit" in d.cues or &"clang" in d.cues
+		_pulse = .61 if rapid else 1.
+		if SettingsStore.shared().b(&"reduced_motion"):
+			_pulse *= .31
+		var tint := Vector3(.016, 1., .733) if blade or d.gear.precise else Vector3(.04, .36, 1.)
+		if rapid:
+			tint = Vector3(1., .296, .031)
+		for index: int in 2:
+			_armor[index].set_shader_parameter(&"tint", tint)
+	else:
+		_pulse = maxf(0., _pulse * .786 - .062)
+	var grip := hero.grip
+	var origin := grip.root.lerp(grip.edge, .48) if blade else grip.muzzle
+	_armor[0].set_shader_parameter(&"pulse", Vector4(origin.x, origin.y, origin.z, _pulse))
+	var p := grip.impact
+	_armor[1].set_shader_parameter(&"pulse", Vector4(p.x, p.y, p.z, _pulse if _contacted else 0.))
 
 
 # Land briefly on the box-art angle at the end of the dive. DuelCamera3D supplies

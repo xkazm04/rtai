@@ -12,12 +12,22 @@ var inspect: bool
 var change_rules: bool
 var option: int
 var tap: bool
+var hover := RewireGrid09.EMPTY
+var aiming: bool
+var _toggle: bool
 var _click: bool
 var _confirm: bool
 var _move: int
 var _end: bool
 var _back: bool
 var _tilted: Dictionary[int,bool] = {}
+
+
+static func _pressed(event: InputEvent, action: StringName) -> bool:
+	if event is InputEventAction:
+		var tap_event := event as InputEventAction
+		return tap_event.action == action and tap_event.pressed
+	return InputMap.has_action(action) and event.is_action_pressed(action)
 
 
 func listen(event: InputEvent) -> void:
@@ -33,17 +43,19 @@ func listen(event: InputEvent) -> void:
 			return
 		_tilted[axis.axis] = true
 		pad = true
-	if event is InputEventMouseButton and event.is_action_pressed(&"fire"):
+	if event is InputEventMouseButton and _pressed(event, &"fire"):
 		_click = true
-	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"interact"):
+	elif _pressed(event, &"melee"):
+		_toggle = true
+	elif _pressed(event, &"ui_accept") or _pressed(event, &"interact"):
 		_confirm = true
-	elif event.is_action_pressed(&"move_left") or event.is_action_pressed(&"ui_left"):
+	elif _pressed(event, &"move_left") or _pressed(event, &"ui_left"):
 		_move = -1
-	elif event.is_action_pressed(&"move_right") or event.is_action_pressed(&"ui_right"):
+	elif _pressed(event, &"move_right") or _pressed(event, &"ui_right"):
 		_move = 1
-	elif event.is_action_pressed(&"move_down") or event.is_action_pressed(&"ui_down"):
+	elif _pressed(event, &"move_down") or _pressed(event, &"ui_down"):
 		_end = true
-	elif event.is_action_pressed(&"move_up") or event.is_action_pressed(&"ui_up"):
+	elif _pressed(event, &"move_up") or _pressed(event, &"ui_up"):
 		_back = true
 
 
@@ -59,19 +71,22 @@ func read(d: RewireClock09, layout: RewireTheatre09, hand: RewireHand09) -> void
 		option = hand.ray(point)
 		if END.has_point(point) and d.stage == STAGE.HAND:
 			option = d.END_TURN
-	if _confirm or _move or _end or _back:
+	if _confirm or _move or _end or _back or _toggle:
 		mouse = false
 	var timing: bool = d.stage in [STAGE.PLAY, STAGE.REPLY]
 	tap = _confirm or (click and (timing or option >= 0))
 	if d.stage == STAGE.DRAFT and (_end or (click and PAWN.has_point(point))):
 		option = RewirePledge09.OPTION
 		tap = false
+	elif _board(d, point, click):
+		pass
 	elif _peek(d, point, click):
 		option = -1
 		tap = false
 	elif d.stage in [STAGE.HAND, STAGE.DRAFT]:
 		_navigate(d)
 	_confirm = false
+	_toggle = false
 	_click = false
 	_back = false
 	_move = 0
@@ -88,7 +103,7 @@ func _peek(d: RewireClock09, point: Vector2, click: bool) -> bool:
 		return true
 	if d.stage != STAGE.HAND:
 		return false
-	var deck: bool = Rect2(13, 491, 129, 79).has_point(point)
+	var deck: bool = Rect2(13, 498, 129, 83).has_point(point)
 	deck = deck or Rect2(111, 638, 72, 122).has_point(point)
 	deck = deck or Rect2(1157, 634, 85, 123).has_point(point)
 	if (deck and click and option < 0) or (_back and d.pick != d.END_TURN):
@@ -99,9 +114,66 @@ func _peek(d: RewireClock09, point: Vector2, click: bool) -> bool:
 func _navigate(d: RewireClock09) -> void:
 	if _move:
 		var size: int = d.cards().size()
+		if not size:
+			return
 		var start: int = -1 if d.pick == d.END_TURN and _move > 0 else mini(d.pick, size)
 		option = posmod(start + _move, size)
 	if _end and d.stage == STAGE.HAND:
 		option = d.END_TURN
 	if _back and d.pick == d.END_TURN:
 		option = d.shoe.legal(d.energy)
+
+
+func _board(d: RewireClock09, point: Vector2, click: bool) -> bool:
+	var g: RewireGrid09 = d.grid
+	if d.stage != STAGE.HAND or inspect or not g.left:
+		aiming = false
+		hover = g.EMPTY
+		return false
+	if _toggle:
+		aiming = not aiming
+		hover = g.hero if aiming else g.EMPTY
+		return true
+	if mouse and point.is_finite():
+		aiming = false
+		hover = RewireCircuit09.pick(g, point)
+		if option >= 0 or g.order(hover) < 0:
+			hover = g.EMPTY
+			return false
+		option = g.order(hover)
+		tap = click
+		return true
+	if not aiming:
+		if not mouse:
+			hover = g.EMPTY
+		return false
+	if _move or _end or _back:
+		_shift(g, Vector2(_move, int(_end) - int(_back)))
+	if tap:
+		option = g.order(hover)
+		aiming = false
+		hover = g.EMPTY
+		if option < 0:
+			tap = false
+	return true
+
+
+## Walk across a rank with left/right. Up/down always change by the
+## nearest available rank. A screen-space nearest-neighbour search can skip
+## both diagonal hexes in favour of a two-step straight line on this board.
+func _shift(g: RewireGrid09, axis: Vector2) -> void:
+	var nearest: float = INF
+	var target: Vector2i = hover
+	for tile: Vector2i in g.costs:
+		var step: Vector2 = RewireCircuit09.cell(tile) - RewireCircuit09.cell(hover)
+		var distance: float = absf(step.x)
+		if axis.y:
+			if step.y * axis.y <= 0.:
+				continue
+			distance = 32. * absf(step.y) + absf(step.x - axis.x * RewireCircuit09.SIZE.x)
+		elif step.y or step.x * axis.x <= 0.:
+			continue
+		if distance < nearest:
+			nearest = distance
+			target = tile
+	hover = target
