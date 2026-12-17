@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 uniform float run;
+uniform vec3 pull;
 instance uniform float hide = 0.;
 uniform sampler2D rust : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D city : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -9,6 +10,10 @@ varying vec3 normal_local;
 varying vec3 location;
 
 void vertex() {
+	if(UV2.x>10.5 && UV2.x<11.5){
+		float free_link = 1.-pow(min(1.,abs(VERTEX.x)/.56),2.);
+		VERTEX += pull*free_link;
+	}
 	local = VERTEX;
 	normal_local = NORMAL;
 	location = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
@@ -34,12 +39,13 @@ vec3 livery(vec3 base, vec3 grain) {
 	float x = abs(local.x);
 	float z = local.z;
 	float bars = max(stripe(x-.274,.217),stripe(x-.575,.026));
-	vec3 paint = mix(base,vec3(.038,.032,.066),bars);
+	vec3 paint = mix(base,vec3(.019,.017,.031),bars);
+	paint = mix(paint,vec3(.324,.048,.019),stripe(x-.636,.009));
 	float flank = smoothstep(1.19,1.32,x)*stripe(z-.121,1.027);
 	float hazard = smoothstep(.13,.161,cos(z*11.-local.y*6.86));
 	vec3 band = mix(vec3(.024,.022,.021),vec3(.922,.279,.023),hazard);
 	paint = mix(paint,band,flank*.91);
-	float exposed = 1.-smoothstep(.13,.293,grain.r);
+	float exposed = 1.-smoothstep(.16,.364,grain.r);
 	float erosion = smoothstep(.04,.44,local.y)*exposed;
 	paint = mix(paint,vec3(.037,.022,.017),erosion*.87);
 	return paint*clamp(grain*vec3(.91,.957,1.04)+.33,.25,1.18);
@@ -74,7 +80,7 @@ void fragment() {
 		varnish = .031;
 		env = .067;
 		painted *= .7+material*.335;
-	} else if(role==2) {
+	} else if(role==2 || role==11) {
 		rough = .178+.11*material.b;
 		metal = .819;
 		env = .848;
@@ -85,8 +91,8 @@ void fragment() {
 		env = .734;
 		painted *= .732;
 	} else if(role==4) {
-		float rib = .67+.33*sin(local.y*167.);
-		glow = vec3(1.61,.003,.001)+vec3(1.78,.038,.006)*rib;
+		float rib = .57+.33*sin(local.y*167.)+.097*sin(local.x*261.);
+		glow = vec3(1.59,.003,.001)+vec3(1.61,.024,.004)*rib;
 		painted*=.61;
 	} else if(role==8) {
 		glow = vec3(3.73,2.733,1.593);
@@ -99,6 +105,16 @@ void fragment() {
 		rough = .179+.174*(1.-material.g);
 		metal=.608;
 		env=.874;
+	} else if(role==12){
+		vec3 buff = texture(rust,panel*1.27).rgb;
+		float crack = 1.-smoothstep(.194,.472,buff.g);
+		float wear = smoothstep(.267,.972,material.g);
+		vec3 foil = vec3(.23,.194,.154)+buff*.341;
+		painted = mix(foil,vec3(.098,.029,.012),crack);
+		painted = mix(painted,base,wear*.411);
+		rough=.168+.216*crack;
+		metal=.941;
+		env=1.31;
 	} else if(role==10) {
 		painted = base;
 		metal = .144;

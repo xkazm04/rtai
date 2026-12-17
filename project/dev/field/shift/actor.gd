@@ -89,6 +89,7 @@ func animate(tick: int, stride: float, speech: bool, task: bool) -> void:
 	bounce += .024 * sin(_phase * 2. - 1.4) * _gait
 	body.position.y = bounce
 	body.rotation.z = .021 * sin(_phase) * _gait
+	body.rotation.x = 0.
 	body.rotation.y = .094 * cos(_phase) * _gait
 	head.position.y = _height + .009 * sin(t * 2.7)
 	head.rotation.y = .13 * sin(t * 1.7)
@@ -167,3 +168,23 @@ func salute(age: int) -> void:
 		_chart.position.y += .147 * rise
 		hands[0].rotation.x -= .484 * rise
 		hands[1].rotation.x -= .484 * rise
+
+
+# Rivet anticipates the throw, cradles the case, then lifts at the elbow.
+func receive(age: int, paid: int) -> void:
+	var reach := smoothstep(6., 22., age) * (1. - smoothstep(4., 24., paid))
+	var kick := smoothstep(26., 31., age) * (1. - smoothstep(31., 44., age))
+	var pitch := sin(PI * smoothstep(.0, 22., paid))
+	var gaze := smoothstep(9., 31., age) * (1. - smoothstep(52., 98., age))
+	head.rotation.x += .269 * gaze - .221 * pitch
+	head.rotation.y += .131 * reach
+	body.rotation.x = .082 * kick - .057 * pitch
+	for k: int in 2:
+		var s := float(k * 2 - 1)
+		var upper_arm := arms[k]
+		upper_arm.rotation.x = (
+			lerpf(upper_arm.rotation.x, -1.24 + .139 * kick, reach) - .739 * pitch
+		)
+		upper_arm.rotation.z = lerpf(upper_arm.rotation.z, -.107 * s, reach) + s * .243 * pitch
+		hands[k].rotation.x = lerpf(hands[k].rotation.x, -.231, reach)
+		hands[k].rotation.y = s * .231 * reach

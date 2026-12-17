@@ -40,6 +40,10 @@ func pose(f: MailFlight, calm: bool) -> void:
 	_paint.set_shader_parameter(&"clock", t)
 
 
+func spotlight(flood: Vector4) -> void:
+	_paint.set_shader_parameter(&"flood", flood)
+
+
 func _radiance(f: MailFlight) -> Vector4:
 	var source := Vector4.ZERO
 	for foe: MailInterceptor in f.squad:

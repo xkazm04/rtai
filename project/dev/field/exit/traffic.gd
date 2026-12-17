@@ -7,6 +7,7 @@ var _hubs: Array[MeshInstance3D] = []
 var _items: Array[MeshInstance3D] = []
 var _landing: Array[MeshInstance3D] = []
 var _road: ExitRoad04
+var _begin: int = 0
 var _cargo: Mesh
 var _pad: Mesh
 var _barricade: Mesh
@@ -46,6 +47,7 @@ func build(path: ExitRoad04, sim: ExitChase04, coat: ShaderMaterial) -> void:
 			mesh = _tug
 		var m: MeshInstance3D = ExitCast04.mount(self, mesh, powder)
 		m.transform = path.frame(item.s, item.side, item.x)
+		m.visible = false
 		_items.append(m)
 
 
@@ -64,18 +66,25 @@ func sync(sim: ExitChase04) -> void:
 	(pink.material_override as ShaderMaterial).set_shader_parameter(&"run", sim.s * .283)
 	_rival(sim, pink, 0)
 	_rival(sim, cyan, 1)
-	for i: int in _items.size():
+	for i: int in range(_begin, _items.size()):
 		var d: ExitFreight04.Drop = sim.freight.items[i]
 		var item: MeshInstance3D = _items[i]
-		item.visible = d.s - sim.s > -11. and d.s - sim.s < 139.
+		if d.s - sim.s >= 139.:
+			break
+		if d.s - sim.s <= -11.:
+			item.visible = false
+			if _landing[i]:
+				_landing[i].visible = false
+			_begin = i + 1
+			continue
+		item.visible = d.kind != ExitFreight04.Kind.PARCEL or i >= sim.freight.next
 		if d.kind == ExitFreight04.Kind.TUG and item.visible:
 			_roll_in(sim, d, item)
 		if i == sim.knocked and item.visible:
 			_crumple(item, d, sim)
 		if d.kind == ExitFreight04.Kind.PARCEL:
 			var pad: MeshInstance3D = _landing[i]
-			pad.visible = item.visible and d.s - sim.s < 79. and i >= sim.freight.next
-			item.visible = item.visible and i >= sim.freight.next
+			pad.visible = item.visible and d.s - sim.s < 79.
 		if not item.visible or d.kind != ExitFreight04.Kind.PARCEL:
 			continue
 		_fall(item, d, sim)
@@ -90,6 +99,7 @@ func _landing_points(sim: ExitChase04) -> void:
 		var marker: MeshInstance3D
 		if d.kind == ExitFreight04.Kind.PARCEL:
 			marker = ExitCast04.mount(self, decal, paint)
+			marker.visible = false
 			marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			marker.transform = _road.frame(d.s, d.side, d.x)
 			marker.position.y += .085

@@ -3,11 +3,16 @@ extends SumpKit01
 ## stay vertical on a separate pivot between both hands.
 
 
-func carafe() -> Mesh:
+func platter() -> Mesh:
 	var tray := Vector3.ZERO
 	drum(tray, .37, .04, INLAY)
 	drum(tray + Vector3.UP * .021, .348, .016, BRASS)
-	var flask := Vector3(-.166, .154, .091)
+	return finish()
+
+
+func carafe() -> Mesh:
+	var tray := Vector3.ZERO
+	var flask := Vector3(-.121, .137, .159)
 	oval(flask, Vector3(.133, .169, .133), HONEY)
 	drum(flask + Vector3.UP * .15, .051, .23, INLAY)
 	drum(flask + Vector3.UP * .261, .061, .048, GLINT)
@@ -17,15 +22,18 @@ func carafe() -> Mesh:
 		var b := Basis(Vector3.UP, TAU * i / 10.)
 		oval(flask + b.z * .126, Vector3(.009, .058, .009), LANTERN, b, 6)
 	for i: int in 2:
-		var pos := tray + Vector3(.123, .102, .147 - i * .264)
+		var pos := tray + Vector3(.137, .102, .094 - i * .248)
 		drum(pos, .059, .143, PATINA)
 		drum(pos + Vector3.UP * .079, .062, .032, LANTERN)
 	return finish()
 
 
 func collar() -> Mesh:
-	drum(Vector3.ZERO, .139, .116, INLAY)
-	drum(Vector3.ZERO, .146, .101, BOTTLE)
+	hoop(Vector3.UP * .041, .134, .015, INLAY, Basis.IDENTITY)
+	hoop(Vector3.DOWN * .041, .134, .015, INLAY, Basis.IDENTITY)
+	for k: int in 24:
+		var b := Basis(Vector3.UP, k * TAU / 24.)
+		box(b.z * .135, Vector3(.037, .081, .017), BOTTLE, .006, b)
 	for i: int in 12:
 		var b := Basis(Vector3.UP, TAU * i / 12.)
 		var p := b.z * .15
@@ -33,7 +41,7 @@ func collar() -> Mesh:
 		box(p + Vector3.UP * .033, Vector3(.039, .017, .024), INLAY, .007, b)
 	drum(Vector3(0., 0., .144), .052, .049, BRASS, FACE)
 	drum(Vector3(0., 0., .17), .041, .014, LANTERN, FACE)
-	drum(Vector3.ZERO, .154, .045, INLAY)
+	hoop(Vector3.ZERO, .139, .016, INLAY, Basis.IDENTITY)
 	drum(Vector3(0, 0, -.149), .061, .051, LANTERN, FACE)
 	drum(Vector3(0, 0, -.176), .024, .012, OXBLOOD, FACE)
 	return finish()
@@ -42,7 +50,7 @@ func collar() -> Mesh:
 func irons() -> Mesh:
 	for side: float in [-1., 1.]:
 		var foot := Vector3(.143 * side, 0, .141 * side)
-		drum(foot + Vector3.UP * .166, .103, .071, INLAY)
+		hoop(foot + Vector3.UP * .166, .089, .029, INLAY, Basis.IDENTITY)
 	for j: int in 11:
 		var u: float = j / 10.
 		var a := Vector3(-.144, .158, -.141)

@@ -116,3 +116,55 @@ func _vertex(p: Vector3, c: Color, u: float, v: float = .0) -> void:
 	_mesh.surface_set_color(c)
 	_mesh.surface_set_uv(Vector2(u, v))
 	_mesh.surface_add_vertex(p)
+
+
+func _history(wake: Wake, count: int, color: Color, radius: float) -> void:
+	var total := mini(count, wake.path.size())
+	if total < 2:
+		return
+	var a := wake.path[0]
+	var b := wake.smooth(1)
+	var cross := (b - a).cross(_pov - a).normalized()
+	var tail := cross * radius * .417
+	var ink := color
+	for i: int in range(1, total):
+		var depth := _pov.z - b.z
+		if depth <= 1.6:
+			break
+		var c := wake.smooth(i + 1) if i + 1 < total else b
+		var tangent := (c - a).cross(_pov - b).normalized()
+		var progress := i / float(total - 1)
+		var width := radius * (.417 + progress)
+		var edge := tangent * width
+		var fade := sqrt(smoothstep(1.6, 6., depth))
+		var next := Color(color, color.a * (1. - progress) * fade)
+		_vertex(a - tail, ink, .0)
+		_vertex(b - edge, next, .0)
+		_vertex(a + tail, ink, 1.)
+		_vertex(a + tail, ink, 1.)
+		_vertex(b - edge, next, .0)
+		_vertex(b + edge, next, 1.)
+		a = b
+		b = c
+		tail = edge
+		ink = next
+
+
+class Wake:
+	var path: Array[Vector3] = []
+
+	func smooth(i: int) -> Vector3:
+		if i < 1 or i >= path.size() - 1:
+			return path[i]
+		var point := .5 * path[i] + .25 * (path[i - 1] + path[i + 1])
+		if i > 1 and i + 2 < path.size():
+			point = point * .746 + (path[i - 2] + path[i + 2]) * .127
+		return point
+
+	func push(p: Vector3) -> void:
+		if not path.is_empty() and path[0].distance_squared_to(p) > 128.:
+			path.clear()
+		path.push_front(p)
+		if path.size() > 34:
+			@warning_ignore("return_value_discarded")
+			path.pop_back()

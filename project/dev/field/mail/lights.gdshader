@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 #include "weather.gdshaderinc"
 #include "road.gdshaderinc"
+#include "distance.gdshaderinc"
 uniform bool verge = false;
 
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
@@ -44,5 +45,7 @@ void fragment() {
 	float alert = step(.943, tint.r) * step(tint.b, .063) * step(tint.g, .047);
 	float glint = (.913 + .097 * max(0., n.y)) * (1. - alert * .61 * smoothstep(.51, .63, cos(clock * 4.8)));
 	c = mix(c, tint * (glint * 2.29 * pulse), neon);
-	ALBEDO = veiling(c, veil, dist, world.y);
+	vec3 final_ink = veiling(c, veil, dist, world.y);
+	vec3 ray = normalize(world - CAMERA_POSITION_WORLD);
+	ALBEDO = vanish(final_ink, ray, dist, -CAMERA_POSITION_WORLD.z, clock);
 }

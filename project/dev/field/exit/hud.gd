@@ -23,11 +23,13 @@ func _ready() -> void:
 	_label.variation_transform = Transform2D(Vector2(1., 0), Vector2(-.157, 1.), Vector2.ZERO)
 	_label.variation_embolden = .72
 	_prompt.bind_actions()
+	add_child(_dash)
 
 
 func sync() -> void:
 	_prompt.sync(chase)
 	_comic.sync(chase)
+	_dash.sync(chase)
 	queue_redraw()
 
 
@@ -37,7 +39,6 @@ func _draw() -> void:
 	var unit: float = minf(size.x / 1280., size.y / 800.)
 	draw_set_transform((size - Vector2(1280, 800) * unit) * .5, 0., Vector2.ONE * unit)
 	_counter()
-	_dash.draw(self, chase)
 	_chart.draw(self, chase)
 	_horn()
 	if chase.tick >= 52 or (chase.tick >= 10 and chase.grip.throttle < .42):

@@ -15,18 +15,23 @@ var m := MailMetal.new()
 var paint := PAINT
 var base := WARM
 var enemy: bool
+var commander: bool
 
 
 func build(hostile: bool, ace: bool = false) -> ArrayMesh:
 	enemy = hostile
+	commander = ace
 	if enemy:
-		base = Color("302634") if not ace else Color("971b28")
+		base = Color("302634") if not ace else Color("6d1021")
 		paint = Color("ff2c12") if not ace else Color("ffd25b")
 	_body()
 	_canopy()
 	if hostile:
 		_overwatch(ace)
+	if ace:
+		MailCommander.new().build(m)
 	var wing := MailWing.new(m, base, paint, enemy)
+	wing.ace = ace
 	for s: float in [-1., 1.]:
 		wing.build(s)
 		if not enemy:
@@ -171,7 +176,7 @@ func _nozzle(offset: Vector3, k: float) -> void:
 
 
 func _loft(p: Vector3, a: Vector4, b: Vector4, tone: Color) -> void:
-	var n := 12 if enemy else 24
+	var n := 16 if enemy and not commander else 24
 	for i: int in n:
 		var u := i * TAU / n
 		var v := (i + 1) * TAU / n

@@ -80,3 +80,12 @@ func _coiffure() -> void:
 	for s: float in [-1., 1.]:
 		var p := Vector3(.042 * s, -.069, .147)
 		oval(p, Vector3(.046, .016, .018), HAIR, Basis(Vector3.BACK, -.287 * s))
+
+
+func blink() -> Mesh:
+	for s: float in [-1., 1.]:
+		var aim := Basis(Vector3.UP, s * .408)
+		var p := Vector3(s * .056, .008, .127)
+		oval(p + aim.z * .007, Vector3(.037, .022, .015), LIGHT, aim)
+		oval(p + aim.z * .022 - aim.y * .002, Vector3(.032, .004, .005), HAIR, aim)
+	return finish()

@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_a
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform float clock = .0;
 uniform float power = .0;
+uniform float hostile = .0;
 uniform vec2 bend = vec2(.0);
 varying vec3 local;
 varying float pressure;
@@ -37,5 +38,6 @@ void fragment() {
 	vec3 shell_color = mix(vec3(1.,.112,.211), vec3(.251,.116,1.069),smoothstep(.0,.109,t));
 	float heat = mix(.476 + .54 * pressure, .323 * flame + .12 * pressure, shell);
 	ALBEDO = mix(core, shell_color, shell);
+	ALBEDO *= mix(vec3(1.), vec3(1.462,.526,1.16),hostile);
 	ALPHA = heat * quench * rise * (.36 + .71 * flame) * (.923 + .184 * power);
 }

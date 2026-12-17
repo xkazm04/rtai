@@ -85,3 +85,12 @@ the grandstand transforms were expensive to rebuild each time the visible
 crowd advanced. Keep fixed poses cached and check the interpolation error
 against the original road on tight bends. Physics and steering still use the
 original road.
+
+The dial in `project/dev/field/exit/dash.gd` shows how to draw a moving
+instrument economically. Keep the printed dial in its own Control. The
+needle follows the full speed value. The digits, countdown and boost bar each
+invalidate their own drawing commands only when the visible value or colour
+changes. Resize the layers together to retain the same transform as the HUD.
+Check the edge where a colour changes without adding a segment, and advance
+the needle by less than a single displayed unit. Both are covered by
+`project/tests/unit/test_exit_dial.gd`.

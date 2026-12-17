@@ -93,6 +93,7 @@ func _pose() -> void:
 	_sky.update(_flight, calm)
 	_course.update(_flight, t)
 	_port.update(_flight, t)
+	_hero.spotlight(_port.flood)
 	_traffic.update(_flight, t)
 	_wake.update(_flight, _hero, _fleet, _camera, calm)
 	_hud.queue_redraw()

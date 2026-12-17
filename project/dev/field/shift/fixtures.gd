@@ -6,6 +6,8 @@ func rail(a: Vector3, b: Vector3, n: int) -> void:
 	var last := a
 	for i: int in range(n + 1):
 		var p := a.lerp(b, float(i) / n)
+		if a.z > 9.5 and b.z > 9.5 and i in [4, 5]:
+			p.x -= .296
 		drum(p + Vector3.UP * .18, .144, .577, BOTTLE)
 		drum(p + Vector3.UP * .44, .093, .439, PLATE)
 		drum(p + Vector3.UP * .561, .138, .071, INLAY)
@@ -14,7 +16,9 @@ func rail(a: Vector3, b: Vector3, n: int) -> void:
 			lantern(p + Vector3.UP * .811, .148)
 		else:
 			oval(p + Vector3.UP * .693, Vector3.ONE * .127, BRASS, Basis.IDENTITY, 8)
-		if i:
+		if i and p.z >= 5.204 and last.z >= 5.204:
+			_braid(last, p)
+		elif i:
 			var mid := p.lerp(last, .5)
 			arc(
 				last + Vector3.UP * .531,
@@ -24,6 +28,44 @@ func rail(a: Vector3, b: Vector3, n: int) -> void:
 				INLAY
 			)
 		last = p
+
+
+func _braid(a: Vector3, b: Vector3) -> void:
+	var side := a.direction_to(b).cross(Vector3.UP)
+	for index: int in 3:
+		var path := PackedVector3Array()
+		for i: int in 49:
+			var t := i / 48.
+			var swing := TAU * (4.88 * t + index / 3.)
+			var cord := (side * sin(swing) + Vector3.UP * cos(swing)) * .019
+			var p := a.lerp(b, t) + Vector3.UP * (.509 - 1.144 * t * (1. - t)) + cord
+			@warning_ignore("return_value_discarded")
+			path.append(p)
+		_strand(path, side, Color("be9560") if index != 2 else Color("8c6538"))
+	for k: int in 3:
+		hoop(a + Vector3.UP * (.311 + .044 * k), .117, .02, Color("b68349"), Basis.IDENTITY)
+
+
+func _strand(path: PackedVector3Array, side: Vector3, tone: Color) -> void:
+	var last := Basis.IDENTITY
+	_surface.set_color(tone.srgb_to_linear())
+	for i: int in path.size():
+		var along := path[maxi(i - 1, 0)].direction_to(path[mini(i + 1, path.size() - 1)])
+		var z := side.cross(along).normalized()
+		var b := Basis(along.cross(z), along, z)
+		if i > 0:
+			for j: int in 6:
+				var a0 := Vector3.BACK.rotated(Vector3.UP, j * TAU / 6.)
+				var a1 := Vector3.BACK.rotated(Vector3.UP, (j + 1) * TAU / 6.)
+				var n: Array[Vector3] = [last * a0, last * a1, b * a1, b * a0]
+				quad(
+					path[i - 1] + n[0] * .021,
+					path[i - 1] + n[1] * .021,
+					path[i] + n[2] * .021,
+					path[i] + n[3] * .021,
+					n
+				)
+		last = b
 
 
 func outer() -> Mesh:

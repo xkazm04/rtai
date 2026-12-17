@@ -72,16 +72,6 @@ func balcony() -> Mesh:
 			if k:
 				tube(last, p, .057, INLAY)
 			last = p
-	for k: int in 3:
-		var p := Vector3((k - 1) * 1.52, 4.57, .537)
-		arc(
-			p - Vector3.RIGHT * .781,
-			p - Vector3.UP * 1.671,
-			p + Vector3.RIGHT * .781,
-			.362,
-			OXBLOOD
-		)
-		arc(p - Vector3.RIGHT * .781, p - Vector3.UP * 1.671, p + Vector3.RIGHT * .781, .045, BRASS)
 	for x: float in [-1.25, 1.25]:
 		tube(Vector3(x, 3.356, .107), Vector3(x, 5.79, .107), .029, INLAY)
 		lantern(Vector3(x, 3.13, .107), .208)

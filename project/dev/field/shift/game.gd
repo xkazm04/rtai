@@ -127,16 +127,16 @@ func _sync() -> void:
 		eye += Vector3(.162, .507, .942) * settle
 	if state.freed() and not _calm:
 		var release := smoothstep(0., 33., state.paid) * (1. - smoothstep(61., 117., state.paid))
-		eye += Vector3(-.312, -.196, -.652) * release
-		aim += Vector3(.92, .154, .176) * release
+		eye += Vector3(-.463, .146, -1.587) * release
+		aim += Vector3(.136, .264, .305) * release
 	_lens.position = _focus + eye
 	_lens.look_at(_focus + aim)
 	_lens.fov = lerpf(41.8, 48.5, weight)
 	var focus := _lens.attributes as CameraAttributesPractical
 	focus.dof_blur_amount = lerpf(.045, .018, weight)
 	focus.dof_blur_far_distance = lerpf(12.81, 18.86, weight)
-	_booth.animate(state, weight)
 	_crew.sync(state)
+	_booth.animate(state, weight, _crew.actors[0].body)
 	_port.sync(state)
 	_hud.sync()
 
@@ -149,3 +149,15 @@ func _light() -> void:
 	var stage := preload("res://dev/field/shift/footlights.gd").new()
 	add_child(stage)
 	stage.install(_lens)
+	_engrave()
+
+
+func _engrave() -> void:
+	var glass := ShaderMaterial.new()
+	glass.shader = preload("res://dev/field/shift/ink.gdshader")
+	glass.render_priority = -14
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(2., 2.)
+	var filter := ShiftKit01.mount(_lens, sheet, glass, Vector3.FORWARD)
+	filter.extra_cull_margin = 14.
+	filter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

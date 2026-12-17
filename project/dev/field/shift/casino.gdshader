@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 // The four swatches retain a gutter when reflecting the texture at its seam.
+instance uniform float power = 1.;
 uniform float distant = 0.;
 uniform sampler2D finish : source_color, repeat_disable, filter_linear_mipmap;
 uniform sampler2D gallery : source_color, repeat_enable, filter_linear_mipmap;
@@ -92,6 +93,6 @@ void fragment() {
 	METALLIC = metal;
 	ROUGHNESS = glaze;
 	SPECULAR = mix(.281,.151,fabric);
-	EMISSION = (shine+light)*(1.-.84*distant)*(1.-.76*skin)+radiance*glow*(1.-.337*distant);
+	EMISSION = (shine+light)*(1.-.84*distant)*(1.-.76*skin)+radiance*glow*(1.-.337*distant)*power;
 	EMISSION += skin * vec3(.031,.011,.006);
 }

@@ -55,5 +55,5 @@ func sync(c: ShiftCase01) -> void:
 	_vista.sync(c.tick)
 	_market.sync(c)
 	_pier.sync(c.tick)
-	_trio.sync(c.tick)
+	_trio.sync(c)
 	_water.set_shader_parameter(&"beat", c.tick / 60.)

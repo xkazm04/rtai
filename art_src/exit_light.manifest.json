@@ -58,5 +58,20 @@
     "ships_in": "dev only",
     "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-aa71e0a2-3ea5-46fd-82e4-5ff2a93cc88c.png",
     "prompt": "A Physically Based Rendering game texture tile of dark weathered Old Havana red brick wall with remnants of peeling soot-black painted plaster. Perfect orthographic flat front-on architecture texture, high-end realism. Close-up of rough dark broad old red and brown brickwork, dirty warm gray lime mortar, wisps of black peeling paint, subtly soot-darkened and dusty with age. Uniform diffuse soft lighting everywhere without any directional shadows. Beautiful fine detail. Square frame covering ten meters of wall, about 30 to 40 bricks across, many thin horizontal rows. Minor variation in brick tones, small sections of pale worn and peeling plaster; most of the wall is brick. Brick rows exactly horizontal. Seamless tileable texture in all directions with no dominant unique shapes, no focal points, no text or lettering or shapes, no windows, no trim. Actual photographed material, sharp and in focus throughout. Fills entire frame."
+  },
+  "billposters": {
+    "file": "project/dev/field/exit/billposters.png",
+    "sha256": "68317f3b95ddaa2e74e2183aa83c5ce1625d74f69935e27a4e4ba3999accaceb",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/exit_light.manifest.json#billposters",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-7543-7731-8c6c-9b08b933530e/exec-8e00885d-113b-42bf-ad2c-82057dcf31d1.png",
+    "prompt": "Use case: original game environment art, silk-screen poster atlas texture. Generate a single landscape 3:2 sheet divided into exactly FOUR EQUAL-WIDTH TALL VERTICAL POSTERS from left to right with straight edges exactly at 25%, 50%, 75%. Each poster has aspect 3:8 filling its exact quarter, flush edge to edge, no gaps, no margins, no text, letterforms, digits, or logos anywhere, no black bars or gutters. Four different colourful luminous carnival posters in an extravagantly graphic art deco screen print aesthetic, witty and wildly energetic, sophisticated bold negative space. Distressed ink and gold foil texture on lacquered dark performance hall walls. Rich midnight black dominant ground. Each panel depicts ONE SUBJECT filling most of the panel area with no part crossing into adjacent panel. Far left quarter: A striking fuchsia and cream large adult cabaret clown woman's FACE mid hearty laugh, heavy black eyeliner, diamond makeup, stars and feather headdress radiating into a hot magenta halo. Second quarter: A sinuous turquoise and gold peacock looking left, cascading tail outlined in cobalt, intricate repeating eyespots. Third quarter: A heraldic gilded golden lion with mouth open holding a huge gold crown high, triangular red stage curtains and dark ruby sun rays. Fourth quarter: A jubilant cyan mechanical trumpeter, curving brass trumpet with huge bell above his head, black circular monocles with dazzling gold glints, brass keys, subtle aqua smoke. Everything printed flat full bleed, detailed premium vintage illustrated texture lit evenly, visible material tooth in the inks, coherent contrast and limited palettes, strong graphic silhouettes readable small. No people outside of the original subjects in panels, no environment, no frames or typography. Each panel fills precisely one quarter of image. No photograph, no existing character."
   }
 }

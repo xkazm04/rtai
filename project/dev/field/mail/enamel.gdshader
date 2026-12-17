@@ -8,10 +8,12 @@ uniform sampler2D clouds : source_color, filter_linear_mipmap, repeat_disable;
 uniform float pulse = 0.;
 uniform float clock = 0.;
 uniform float hostile = 0.;
+uniform float leader = 0.;
 uniform float engine = 0.;
 uniform float soot = 0.;
 uniform float glare = 1.;
 uniform vec4 blast = vec4(0.);
+uniform vec4 flood = vec4(0.,0.,2048.,0.);
 varying vec3 local;
 varying vec3 body_axis;
 varying vec3 world;
@@ -79,6 +81,16 @@ vec3 flare(vec3 n, vec3 r, float glass, float ivory, float k) {
 	return ember * blast.w * (flash * side + wave * glass) * (.737 + .459 * k);
 }
 
+vec3 searchlight(vec3 n,vec3 r, float glass) {
+	vec3 d = flood.xyz-world;
+	float radius = 4.913 + abs(d.x)*.209;
+	float reach = length(vec2(d.z,d.y-abs(d.x)*flood.w));
+	float falloff = exp(-reach*reach/(radius*radius));
+	float diffuse = max(.0,dot(n,normalize(d)));
+	float spec = pow(max(.0,dot(r,normalize(d))),21.);
+	return vec3(1.33,.618,.13) * falloff * (.037 + .413*diffuse + spec*(1.021+glass));
+}
+
 void fragment() {
 	vec3 n = normalize(mat3(INV_VIEW_MATRIX) * NORMAL);
 	vec3 v = normalize(CAMERA_POSITION_WORLD - world);
@@ -118,6 +130,7 @@ void fragment() {
 	float edge_glint = pow(key_rim,51.);
 	c += vec3(.83,.927,1.467) * edge_glint * (.479 + burst) * (.651 + .976 * glass);
 	c += flare(n,r,glass,ivory,plate) * sqrt(shade);
+	if (hostile < .5) c += searchlight(n,r,glass) * glare * shade;
 	c *= mix(.74, 1., shade);
 	c += vec3(.613,.137,.321) * pow(max(0.,-n.z),4.) * engine;
 	c += vec3(1.16,.037,.021) * glass * hostile * (.114 + reflected.r * .835);
@@ -128,6 +141,18 @@ void fragment() {
 	float score = clamp(strike * soot * 2.843 + soot * (.661 - plate), .0, .884);
 	c = mix(c, vec3(.011,.012,.019), score);
 	c += vec3(.591,.082,.011) * score * groove;
+	if (leader > .5) {
+		float gold = smoothstep(.239,.561,ink.g) * step(.37, ink.r);
+		float light = smoothstep(.683,.857,ink.g) * step(.361,ink.b);
+		float accent = pow(max(.0,dot(r,normalize(vec3(.4,.26,-.643)))), 13.);
+		float belly = max(.0, -n.y);
+		c += ink * vec3(.24,.114,.095) * belly;
+		c *= 1. - gold * (.226 + .153 * max(.0,-n.y));
+		c += gold * (vec3(.881,.471,.067) * (.273 + .275 * key + .338 * fresnel + accent));
+		c += gold * reflected * vec3(.841,.482,.127) * .63;
+		c += vec3(2.813,1.485,.17) * light;
+		c += vec3(.421,.042,.016) * fresnel * stripe;
+	}
 	float target = (.214 + stripe * .721 + fresnel * .714) * pulse;
 	c += vec3(2.83,1.47,.52) * target + vec3(3.02, .497, 2.17) * lamp;
 	float haze = smoothstep(34., 192., length(VERTEX)) * .371;

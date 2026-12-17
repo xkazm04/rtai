@@ -7,6 +7,7 @@ const BULB := Color("ff9be8")
 const PURPLE := Color("a13bf3")
 const CHROME := Color("66627d")
 const R := 51.
+const SPEED := .053
 const COUNT := 30
 var m := MailMetal.new()
 var cabins := MultiMesh.new()
@@ -40,7 +41,7 @@ func build() -> ArrayMesh:
 
 
 func revolve(t: float) -> float:
-	var theta := t * .053
+	var theta := t * SPEED
 	bulbs.set_shader_parameter(&"clock", t)
 	for i: int in COUNT:
 		cabins.set_instance_transform(i, cabin_pose(i, t))
@@ -48,7 +49,7 @@ func revolve(t: float) -> float:
 
 
 func cabin_pose(i: int, t: float) -> Transform3D:
-	var a := i * TAU / COUNT + t * .053
+	var a := i * TAU / COUNT + t * SPEED
 	var p := Vector3(cos(a), sin(a), .0) * (R + 5.)
 	var d := Basis(Vector3.BACK, .061 * sin(t * 1.713 + i * 1.923))
 	return Transform3D(d, p)

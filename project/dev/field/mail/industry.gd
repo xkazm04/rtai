@@ -10,10 +10,12 @@ const ORANGE := Color("ff722c")
 const SEA := Color("57f7d1")
 const BOTTOM := Vector3.DOWN * 67.
 var steam := ShaderMaterial.new()
+var dock := MailBerth.new()
 var _iron: ShaderMaterial
 
 
-func build(block: MailBlock, steel: ShaderMaterial) -> void:
+func build(block: MailBlock, steel: ShaderMaterial, host: Node3D) -> void:
+	dock.setup(host, steel)
 	_iron = steel
 	steam.shader = preload("steam.gdshader")
 	steam.set_shader_parameter(&"grain", MailMetal.GRAIN)
@@ -28,11 +30,11 @@ func build(block: MailBlock, steel: ShaderMaterial) -> void:
 		block.add(brick, BOTTOM + d, Vector3(1., .787 + k * .481, 1.))
 		block.add(brick, BOTTOM + d - Vector3.RIGHT * s * 165., Vector3(1., .794, 1.))
 		if i % 3:
-			var port := BOTTOM + Vector3(s * (97. + k * 64.), 0., -3229. - i * 121.)
-			block.add(crane, port, Vector3.ONE, -.23 if s > 0 else PI + .237)
-			block.add(crane, port + Vector3.FORWARD * 4486., Vector3.ONE, PI if s < 0 else 0.)
-		var p := BOTTOM + Vector3(s * (110. + k * 70.), 0., -4177. - i * 102.)
-		block.add(tower, p, Vector3.ONE * (.84 + k * .26))
+			var port := BOTTOM + Vector3(s * (114. + k * 37.), 0., -3229. - i * 121.)
+			dock.add(block, crane, port, -.23 if s > 0 else PI + .237, i % 3 == 2)
+			dock.add(block, crane, port + Vector3.FORWARD * 4486., PI if s < 0 else 0., i % 3 == 1)
+		var p := BOTTOM + MailDistrict.cooler(i)
+		block.add(tower, p, Vector3.ONE * (.82 + k * .333))
 		block.add(tower, p + Vector3.FORWARD * 4923.)
 
 
@@ -50,6 +52,12 @@ func _chimney() -> ArrayMesh:
 		m.cuboid(Vector3(s * 6.74, 130.4, .0), Vector3(.99, .61, .98), MailTower.DIODE)
 	m.drum(Vector3.UP * 129., 7.31, 1.88, m.SLATE)
 	m.drum(Vector3.UP * 130., 6.32, .31, ORANGE)
+	for i: int in 10:
+		var step := Vector3(1.71, 63. + 6.1 * i, 6.71)
+		m.cuboid(step, Vector3(2.741, .241, 1.951), m.IRON)
+		m.cuboid(step + Vector3.UP * 1.22, Vector3(2.264, .129, 1.923), OXIDE)
+		m.cuboid(step + Vector3.UP * 2.813, Vector3(.581, 6., .641), m.SLATE)
+		m.girder(step + Vector3.LEFT, step + Vector3.RIGHT + Vector3.UP * 6.1, .251, m.TIN)
 	return _plume(m, 130., 79., ORANGE)
 
 
@@ -63,7 +71,8 @@ func _cooler() -> ArrayMesh:
 		for j: int in range(1, 10):
 			var base := _wall(a, j)
 			var tip := _wall(a, j + 1)
-			m.quad(base, _wall(b, j), _wall(b, j + 1), tip, STONE)
+			var tone := STONE.darkened(.042 * (i % 3) + .061 * (j % 2))
+			m.quad(base, _wall(b, j), _wall(b, j + 1), tip, tone)
 			if i % 4 == 0:
 				m.girder(base, tip, .61, ALLOY)
 			if j in [1, 8, 9]:
@@ -71,13 +80,34 @@ func _cooler() -> ArrayMesh:
 		m.girder(_wall(a, 10), _wall(b, 10), 2.917, m.SLATE)
 		if i % 4 == 0:
 			m.cuboid(_wall(a, 10) + Vector3.UP * 1.4, Vector3(1., .844, 1.), MailTower.DIODE)
+	for i: int in 3:
+		_hoops(m, i * TAU / 3. + .736)
+	m.drum(Vector3.UP * 1.1, 52.3, 5., m.TIRES)
+	m.drum(Vector3.UP * 3.73, 52.6, .436, OXIDE)
 	return _plume(m, 148., 143., SEA)
+
+
+func _hoops(m: MailMetal, a: float) -> void:
+	var block := Basis(Vector3.UP, a)
+	for j: int in range(1, 10):
+		var p := _wall(a, j) + block.z * 1.414
+		var q := _wall(a, j + 1) + block.z * 1.414
+		for side: int in [-1, 1]:
+			var rail := block.x * side * .961
+			m.girder(p + rail, q + rail, .401, m.IRON)
+		for i: int in 6:
+			var rung := p.lerp(q, i / 6.)
+			m.cuboid(rung, Vector3(2.041, .316, .376), OXIDE, block)
+		m.cuboid(p, Vector3(5.5, .641, 3.8), m.TIRES, block)
+		m.cuboid(p + block.z * 1.926, Vector3(5., .226, .413), MailTower.LINER, block)
+		if j % 3 == 2:
+			m.cuboid(p + block.x * 2.163, Vector3(1.61, 4., 1.16), m.SLATE, block)
 
 
 func _wall(angle: float, section: int) -> Vector3:
 	var t := section / 10.
 	var r := 22. + (t - .731) * (t - .731) * 55.
-	return Vector3(sin(angle) * r, t * 15., cos(angle) * r)
+	return Vector3(sin(angle) * r, t * 150., cos(angle) * r)
 
 
 func _plume(m: MailMetal, y: float, h: float, ink: Color) -> ArrayMesh:

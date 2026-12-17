@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
 #include "weather.gdshaderinc"
+#include "distance.gdshaderinc"
 
 uniform sampler2D offices : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D hotel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -84,8 +85,5 @@ void fragment() {
 	float marque = 1. - smoothstep(26., 127., length(world - vec3(89.,31.,-221.)));
 	c += vec3(.182,.024,.293) * marque * marque * (.4 + .67 * film.r);
 	vec3 final_ink = veiling(c, veil, dist, world.y);
-	float far = smoothstep(707., 1290., dist);
-	float atmosphere = 1. - smoothstep(.032, .314, world.y / max(27., dist));
-	vec3 depth_air = mix(veil * .471, veil, atmosphere);
-	ALBEDO = mix(final_ink, depth_air, far);
+	ALBEDO = vanish(final_ink, ray, dist, -CAMERA_POSITION_WORLD.z, clock);
 }

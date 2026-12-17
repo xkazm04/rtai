@@ -22,15 +22,18 @@ func _ready() -> void:
 	env.ambient_light_energy = .227
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = .779
+	env.tonemap_exposure = .733
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.061
+	env.adjustment_saturation = .934
 	env.fog_enabled = true
-	env.fog_light_color = Color("57547f")
+	env.fog_light_color = Color("475480")
 	env.fog_light_energy = .61
 	env.fog_density = .0094
 	env.fog_sky_affect = .189
 	env.glow_enabled = true
 	env.glow_bloom = .026
-	env.glow_intensity = .67
+	env.glow_intensity = .739
 	environment = env
 	_moon()
 
@@ -64,7 +67,7 @@ func follow(road: Transform3D, chase: ExitChase04, calm: bool) -> void:
 	_pull = lerpf(_pull, force, .089)
 	_rush = lerpf(_rush, minf(1., chase.dash * .073), .086)
 	var eye := Vector3(_look, .0, 0.)
-	eye.y = 2.827 + chase.speed * .008
+	eye.y = 2.694 + chase.speed * .009
 	eye.z = 7.51
 	if not calm:
 		eye.z = maxf(7.356, 7.482 + .022 * (chase.speed - 35.) + .112 * _pull + .103 * _rush)
@@ -75,8 +78,8 @@ func follow(road: Transform3D, chase: ExitChase04, calm: bool) -> void:
 	aim.y += chase.lift * .433
 	if not calm and chase.tick < 48:
 		var track: float = 1. - smoothstep(0., 48., chase.tick)
-		eye += Vector3(1.752, -.31, -1.093) * track
-		aim += Vector3(1.302, 1.162, .0) * track
+		eye += Vector3(1.924, -.422, -1.082) * track
+		aim += Vector3(1.279, 1.081, .0) * track
 	position = road * eye
 	var up: Vector3 = road.basis.y.lerp(Vector3.UP, .997 if calm else .506)
 	look_at(road * aim, up)

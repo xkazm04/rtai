@@ -15,6 +15,7 @@ var _paint: Material
 var _bay: Mesh
 var _stairs: Mesh
 var _balcony: Mesh
+var _swag: Mesh
 var _sluice: Mesh
 var _door: Mesh
 var _string: Mesh
@@ -35,6 +36,7 @@ func build(paint: Material) -> void:
 	_bay = Arcade.new().bay()
 	_stairs = Arcade.new().stairs()
 	_balcony = Arcade.new().balcony()
+	_swag = preload("res://dev/field/shift/velvet.gd").new().balcony()
 	_sluice = Arcade.new().sluice()
 	_door = Arcade.new().door()
 	_staff = Porter.new().trader(false)
@@ -98,6 +100,8 @@ func _arch(pos: Vector3, yaw: float, kind: int, index: int) -> void:
 		2:
 			@warning_ignore("return_value_discarded")
 			_place(base, _balcony)
+			@warning_ignore("return_value_discarded")
+			_place(base, _swag)
 			_traders.append(_place(base, _staff, Vector3(.689, 1.035, .788)))
 			_traders.append(_place(base, _party, Vector3(-.623, 1.035, .557)))
 			_lamp(base, Vector3(.167, 3.247, 1.431), GOLD if index % 2 else NIGHT, 4.931)

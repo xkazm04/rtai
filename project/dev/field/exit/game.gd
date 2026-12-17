@@ -3,7 +3,7 @@ extends Node3D
 var outcome: StringName = &""
 var chase := ExitChase04.new()
 
-var _path := ExitRoad04.new()
+var _path := preload("res://dev/field/exit/road_view.gd").new()
 var _deck := ExitDeck04.new()
 var _traffic := ExitTraffic04.new()
 var _bay := preload("res://dev/field/exit/bay.gd").new()

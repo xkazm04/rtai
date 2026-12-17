@@ -3,6 +3,7 @@ extends Node3D
 
 var coach: MeshInstance3D
 var _stops: MeshInstance3D
+var _pull := Vector3.ZERO
 var _wheels: Array[MeshInstance3D] = []
 var _spin := Vector2.ZERO
 var _lean := Vector3.ZERO
@@ -36,6 +37,17 @@ func sync(path: ExitRoad04, race: ExitChase04, calm: bool) -> void:
 	var past: float = sin(race.s * .61) * (.009 if not calm else .003)
 	coach.position.y = _lean.y + past
 	coach.rotation = Vector3(_lean.x, 0, _lean.z)
+	if not calm:
+		_link_motion(race, past)
+
+
+func _link_motion(race: ExitChase04, flutter: float) -> void:
+	var strain: float = clampf(race.grip.side_load, -1., 1.)
+	var lift: float = smoothstep(.0, .29, race.lift)
+	var slack: float = minf(.155, absf(_rate.y) * .083 + lift * .056)
+	var target := Vector3(-strain * .082, slack + flutter * 2., .027 + lift * .041)
+	_pull = _pull.lerp(target, .146)
+	(coach.material_override as ShaderMaterial).set_shader_parameter(&"pull", _pull)
 
 
 func _axles(race: ExitChase04) -> void:

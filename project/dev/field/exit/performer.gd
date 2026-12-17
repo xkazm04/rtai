@@ -1,11 +1,12 @@
-extends "res://dev/field/exit/anatomy.gd"
+extends "res://dev/field/exit/wardrobe.gd"
 ## One internally batched mesh per limb. All joints pivot about their top.
 
 
 func body(style: int) -> Mesh:
 	var fabric: Color = CLOTH[style]
-	var shoulders: float = .279 if style == 0 else .244
+	var shoulders: float = .283 if style == 0 else .239
 	oval(Vector3(0, -.021, 0), Vector3(.214, .142, .149), BOOT, 12)
+	_surface.set_uv2(Vector2(13. if style == 1 else 11., 0.))
 	cut(
 		[
 			Vector4(.019, .211, .156, 0),
@@ -20,6 +21,7 @@ func body(style: int) -> Mesh:
 		fabric,
 		16
 	)
+	coat(Finish.PAINT)
 	oval(Vector3(0, .488, 0), Vector3(.087, .132, .093), SKIN[style])
 	coat(Finish.LEATHER)
 	oval_band(.084, Vector2(.192, .147), .061, BOOT)
@@ -31,23 +33,12 @@ func body(style: int) -> Mesh:
 		var pin := Vector3(.142 * side, .434, .132)
 		thread(start, pin, .022, STEEL if style == 0 else GOLD)
 		oval(pin, Vector3(.052, .031, .023), fabric.lightened(.23), 8)
+	harness(style)
 	if style == 1:
-		_wings()
+		wings()
 	else:
 		_jacket(style)
 	return finish()
-
-
-func _wings() -> void:
-	var pack := Vector3(0, .253, -.139)
-	oval(pack, Vector3(.177, .214, .092), PINK, 9)
-	for j: int in range(-5, 6):
-		var a: float = j * .226
-		var point := Vector3(sin(a), cos(a), -.146) * (.768 - .117 * absf(a))
-		quill(pack, point, .095, PINK if j % 2 else Color("f37a22"))
-		var p2 := Vector3(sin(a), cos(a), -.39) * .473
-		quill(pack, p2, .071, GOLD if j % 2 else Color("e81257"))
-	oval_band(.467, Vector2(.137, .124), .042, GOLD)
 
 
 func _jacket(style: int) -> void:
@@ -66,6 +57,7 @@ func _jacket(style: int) -> void:
 
 func thigh(style: int) -> Mesh:
 	var tone := SKIN[style] if style == 1 else INK
+	_surface.set_uv2(Vector2(12. if style == 1 else 11., 0.))
 	cut(
 		[
 			Vector4(-.47, .038, .049, 0),
@@ -77,14 +69,16 @@ func thigh(style: int) -> Mesh:
 		],
 		tone
 	)
+	coat(Finish.LEATHER)
 	oval_band(-.109, Vector2(.114, .141), .178, CLOTH[style] if style < 2 else BOOT)
 	oval_band(-.181, Vector2(.119, .141), .039, PINK if style == 1 else STEEL)
-	oval(Vector3(0, -.407, .071), Vector3(.077, .086, .041), BOOT, 9)
+	kneepad(style)
 	return finish()
 
 
 func shin(style: int) -> Mesh:
 	var tone := SKIN[style] if style == 1 else CLOTH[style].darkened(.34)
+	_surface.set_uv2(Vector2(12. if style == 1 else 11., 0.))
 	cut(
 		[
 			Vector4(-.447, .057, .058, 0),
@@ -125,9 +119,10 @@ func shin(style: int) -> Mesh:
 
 
 func arm(style: int) -> Mesh:
-	oval(Vector3(0, -.176, 0), Vector3(.076, .199, .084), SKIN[style])
+	oval(Vector3(0, -.175, 0), Vector3(.077, .214, .082), SKIN[style])
+	_surface.set_uv2(Vector2(13. if style == 1 else 11., 0.))
 	oval(Vector3(0, -.019, 0), Vector3(.101, .123, .119), CLOTH[style])
-	oval_band(-.093, Vector2(.102, .116), .059, CLOTH[style])
+	oval_band(-.093, Vector2(.099, .109), .045, CLOTH[style])
 	coat(Finish.LEATHER)
 	oval_band(-.226, Vector2(.087, .091), .052, PINK if style == 1 else BOOT)
 	if style == 0:
@@ -150,7 +145,7 @@ func hand(style: int) -> Mesh:
 		],
 		tone
 	)
-	oval_band(-.243, Vector2(.072, .071), .067, GOLD if style == 1 else BOOT)
+	wristband(style)
 	oval(Vector3(0, -.327, 0), Vector3(.062, .076, .054), tone)
 	thread(Vector3(0, -.287, .034), Vector3(.069, -.331, .041), .026, tone)
 	for k: int in 4:

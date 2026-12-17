@@ -59,14 +59,19 @@ func _fin(p: Vector3, index: int) -> void:
 	_m.quad(root, root + v * .028, root - d * .119 + v * .092, root - d * .119, _m.CARBON)
 
 
-static func plasma(host: Node3D) -> ShaderMaterial:
+static func gas(hostile: bool = false) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("plasma.gdshader")
 	mat.set_shader_parameter(&"grain", MailMetal.GRAIN)
+	mat.set_shader_parameter(&"hostile", 1. if hostile else .0)
+	return mat
+
+
+static func volume(n: int) -> ArrayMesh:
 	var m := MailMetal.new()
-	for i: int in 24:
-		var a := TAU * i / 24.
-		var b := TAU * (i + 1) / 24.
+	for i: int in n:
+		var a := TAU * i / n
+		var b := TAU * (i + 1) / n
 		var u := Vector3(sin(a), cos(a), 0.)
 		var v := Vector3(sin(b), cos(b), 0.)
 		for j: int in 16:
@@ -75,7 +80,12 @@ static func plasma(host: Node3D) -> ShaderMaterial:
 			# White outer sheath, dark inner shock train.
 			m.quad(u + start, v + start, v + end, u + end, Color.WHITE)
 			m.quad(u + start, v + start, v + end, u + end, Color.BLACK)
-	var model := m.finish()
+	return m.finish()
+
+
+static func plasma(host: Node3D) -> ShaderMaterial:
+	var mat := gas()
+	var model := volume(24)
 	for side: float in [-1., 1.]:
 		var origin := MailAirframe.POD * Vector3(side, 1., 1.)
 		var jet := MailMetal.mount(host, model, mat, origin)

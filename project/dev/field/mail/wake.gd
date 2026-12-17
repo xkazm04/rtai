@@ -9,10 +9,10 @@ const FIRE := Color(1., .172, .019, .888)
 const RED := Color(1., .049, .011, .947)
 const CORE := Color(1., .947, .763, .954)
 const ROSE := Color(.918, .046, .427, .644)
-const VIOLET := Color(.354, .083, 1., .697)
 var _left := Wake.new()
 var _right := Wake.new()
 var _paths: Array[Wake] = []
+var _vane: Array[Wake] = []
 var _aim: Vector3
 var _rocket: Vector3
 var _nose: Vector3
@@ -22,6 +22,8 @@ func _ready() -> void:
 	super._ready()
 	for i: int in MailChart.FORMATION.size():
 		_paths.append(Wake.new())
+		_vane.append(Wake.new())
+		_vane.append(Wake.new())
 
 
 func update(f: MailFlight, hero: MailCraft, fleet: MailFleet, camera: Camera3D, calm: bool) -> void:
@@ -66,21 +68,41 @@ func _foe(jet: MailInterceptor, rig: Transform3D, calm: bool) -> void:
 		_burn(jet, wake)
 		return
 	if jet.flash > 0:
-		_flare(pod, 1.92, FIRE)
-		_sparks(jet.p, 5 - jet.flash, 10)
-	var end := pod + rig.basis.z * 5.
-	_ribbon(pod, end, Vector2(.615, .029), VIOLET)
-	_ribbon(pod, end, Vector2(.344, .019), CORE)
-	_flare(pod, 1.728, ROSE)
-	_flare(pod, .763, CORE)
+		var s := -1. if jet.hp % 2 else 1.
+		var at := rig * Vector3((1.21 + .328 * (jet.hp % 5)) * s, .1, .414)
+		_flare(at, 1.849, FIRE)
+		_sparks(at, 5 - jet.flash, 11)
+		if jet.ace:
+			_flare(at, .872, CORE)
+			_sparks(at - Vector3.UP * .681, 5 - jet.flash, 9)
+	if jet.ace:
+		for side: int in [-1, 1]:
+			var p := rig * Vector3(side * .993, -.042, 2.2)
+			_flare(p, 1.057, Color(1., .416, .053, .379))
+			_flare(p, .373, CORE)
+	_flare(pod, 1.39, ROSE)
+	_flare(pod, .711, CORE)
 	if not calm:
-		_history(wake, 34, Color(.461, .355, 1., .436), .495)
+		_history(wake, 34, Color(.461, .355, 1., .384), .463)
+		_vortices(jet, rig)
 	if jet.release:
 		_nose = rig * Vector3(0., .0, -3.816)
 	if jet.attacking:
 		var nose := rig * Vector3(0., .0, -3.816)
 		_flare(nose, 4.383, RED)
 		_flare(nose, 2.4 - jet.tell * .024, CORE)
+
+
+func _vortices(jet: MailInterceptor, rig: Transform3D) -> void:
+	var turn := smoothstep(13., 47., jet.velocity.length())
+	var thickness := .077 + turn * .047 if jet.ace else .077 * turn
+	var strength := turn * .147 + (.076 if jet.ace else .0)
+	for i: int in 2:
+		var stream := _vane[jet.slot * 2 + i]
+		var side := PORT if i == 0 else Vector3.ONE
+		stream.push(rig * (MailWing.TIP * side))
+		if strength > .05:
+			_history(stream, 12, Color(.461, .557, .916, strength), thickness)
 
 
 func _burn(jet: MailInterceptor, wake: Wake) -> void:
@@ -101,18 +123,26 @@ func _burn(jet: MailInterceptor, wake: Wake) -> void:
 	if jet.down < 54:
 		_sparks(p, jet.down, 38)
 		_fireball(p, jet.down, jet.slot)
+		if jet.ace:
+			_scatter(jet)
 
 
-func _history(wake: Wake, count: int, color: Color, radius: float) -> void:
-	var a := wake.path[0]
-	for i: int in range(1, mini(count, wake.path.size()), 2):
-		var b := wake.path[i]
-		var progress := i / float(count)
-		var g := Color(color, color.a * (1. - progress))
-		if b.z >= _pov.z - 1.6:
-			break
-		_ribbon(a, b, Vector2(.413 + progress, .538 + progress) * radius, g, false)
-		a = b
+func _scatter(jet: MailInterceptor) -> void:
+	var age := float(jet.down)
+	var plume := sqrt(age + .217)
+	for i: int in 11:
+		var theta := 4.12 * i
+		var d := Vector3(cos(theta), sin(theta), .336 + .333 * sin(1.43 * i))
+		var v := d * (2.31 + cos(i) * 1.12)
+		var point := jet.p + v * plume + Vector3.BACK * .278 * age
+		var scale := (1. - smoothstep(26., 51., age)) * smoothstep(11., 27., _pov.z - point.z)
+		if scale < .021:
+			continue
+		var ember := Color(FIRE, .913 * scale)
+		_ribbon(point, point - v * (.86 + .028 * age), Vector2(.147, .037), ember)
+		_flare(point, .837, ember)
+		var soot := Color(.716, .557, .361, .72 * scale)
+		_puff(point - v * .31, 1.314, soot)
 
 
 func _sparks(p: Vector3, age: int, count: int) -> void:
@@ -162,15 +192,3 @@ func _tracer(a: Vector3, b: Vector3, phase: float, tone: Color) -> void:
 	_ribbon(y, x, Vector2(.184, .213), tone)
 	_ribbon(y, x, Vector2(.073, .051), CORE)
 	_flare(y, .777, tone)
-
-
-class Wake:
-	var path: Array[Vector3] = []
-
-	func push(p: Vector3) -> void:
-		if not path.is_empty() and path[0].distance_squared_to(p) > 128.:
-			path.clear()
-		path.push_front(p)
-		if path.size() > 34:
-			@warning_ignore("return_value_discarded")
-			path.pop_back()

@@ -27,22 +27,13 @@ func lanterns() -> Mesh:
 func _paper(pos: Vector3, k: float) -> void:
 	var p: Vector3 = pos - Vector3.UP * (.79 * k)
 	var height: float = .623 * k
-	oval(p, Vector3(.456 * k, height, .456 * k), LANTERN, 12)
-	pipe(PackedVector3Array([pos, p - Vector3.UP * height]), .027, COAL, 5)
+	_surface.set_uv2(Vector2(17., k))
+	oval(p, Vector3(.456 * k, height, .456 * k), LANTERN, 11)
+	coat(Finish.PAINT)
+	pipe(PackedVector3Array([pos, p - Vector3.UP * height]), .027, COAL, 4)
 	for dir: int in [-1, 1]:
-		var pin := p + Vector3.UP * height * .9 * dir
-		drum(pin, .229 * k, .119, BRASS)
-		drum(pin + Vector3.UP * .062, .222 * k, .021, GLOW)
-	for i: int in range(-3, 4):
-		var rib: float = .203 * i
-		var point: Vector3 = p + Vector3.UP * height * rib
-		var curve := PackedVector3Array()
-		for j: int in 13:
-			var a: float = TAU * j / 12.
-			var chord := Vector3(sin(a), 0, cos(a))
-			@warning_ignore("return_value_discarded")
-			curve.append(point + chord * .459 * k * sqrt(1. - rib * rib))
-		pipe(curve, .0093, CLAY, 3)
+		var pin := p + Vector3.UP * height * .917 * dir
+		oval(pin, Vector3(.229 * k, .092, .229 * k), BRASS, 6)
 	oval(p - Vector3.UP * (height + .17), Vector3(.047, .16, .047), GOLD, 6)
 
 

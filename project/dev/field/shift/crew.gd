@@ -2,8 +2,8 @@ extends Node3D
 ## A short breadcrumb trail makes the crew round corners behind their leader.
 var actors: Array[ShiftActor01] = []
 var _lines := preload("res://dev/field/shift/lines.gd").new()
+var _blocking := preload("res://dev/field/shift/blocking.gd").new()
 var _ring: MeshInstance3D
-var _gold: MeshInstance3D
 var _shackle: MeshInstance3D
 var _ink := ShaderMaterial.new()
 var _trail: Array[Vector2] = []
@@ -22,11 +22,7 @@ func build(material: Material, calm: bool) -> void:
 		var footprint := Vector2(2.28, 1.73) if kind == 2 else Vector2(1.823, 1.368)
 		preload("res://dev/field/shift/pool.gd").cast(agent, footprint, Vector2(0, .029), .97)
 		actors.append(agent)
-	const Safe = preload("res://dev/field/shift/counter.gd")
 	const Coat = preload("res://dev/field/shift/canteen.gd")
-	_gold = ShiftKit01.mount(actors[0].body, Safe.new().briefcase(), material)
-	_gold.rotation.x = PI * .5
-	_gold.visible = false
 	_shackle = ShiftKit01.mount(self, Coat.new().collar(), material)
 	_shackle.scale = Vector3(3.21, 1.94, 3.21)
 	_shackle.visible = false
@@ -50,20 +46,19 @@ func sync(c: ShiftCase01) -> void:
 			@warning_ignore("return_value_discarded")
 			_trail.pop_back()
 		_last = pos
-	for i: int in 3:
-		var order: int = posmod(i - c.leader, 3)
+	_blocking.begin()
+	for k: int in 3:
+		var i: int = posmod(c.leader + k, 3)
+		var order: int = k
 		if not c.available(i):
 			_detain(c, i)
 			continue
 		if c.debt and order > 0:
 			order = 1
 		var dest: Vector2 = _mark(q, order, i, walk)
+		if not walk and i == 0 and c.aired >= 0:
+			dest += Vector2(-.437, .143) * smoothstep(7., 28., c.aired)
 		_follow(c, i, dest, walk)
-	_gold.visible = c.carries_gold() and c.paid >= 20
-	if _gold.visible:
-		var grab := smoothstep(20., 46., c.paid)
-		_gold.position = Vector3(0, .979 + (1. - grab) * 1.71, -.387)
-		_gold.rotation.z = .056 + .614 * (1. - grab)
 	_ring.position = actors[c.leader].position + Vector3.UP * .021
 	_ink.set_shader_parameter(&"beat", .5 + .5 * sin(c.tick * .056) if _motion else .5)
 
@@ -90,7 +85,7 @@ func _mark(q: ShiftQuay01, order: int, who: int, walking: bool) -> Vector2:
 			return q.at
 		var lag: int = 12 * order
 		if _trail.size() > lag:
-			return _lane(q, _trail[lag], order)
+			return _blocking.lane(q, _trail[lag], order)
 		return q.at + Vector2(-1.48 * order, -.46)
 	if q.at.distance_to(q.SPOTS[0]) < 2.4:
 		return _stations[who] + q.SPOTS[0]
@@ -98,29 +93,14 @@ func _mark(q: ShiftQuay01, order: int, who: int, walking: bool) -> Vector2:
 	return q.at + Vector2(x, .51 if order else 0.)
 
 
-func _lane(q: ShiftQuay01, here: Vector2, order: int) -> Vector2:
-	var weight := smoothstep(.54, 1.44, absf(here.y - q.at.y))
-	if weight < .005:
-		return here
-	var x := here.x - q.at.x
-	var side := 1. if x > .441 else -1.
-	if here.y < 5.464 and here.y > -3.621 and q.at.x < -3.15:
-		side = 1.
-	if order == 2:
-		side *= -1.
-	for hand: float in [side, -side]:
-		var aim := q.at.x + hand * (.974 if order == 1 else .641)
-		var total := clampf(aim - here.x, -1.074, 1.074)
-		var candidate := Vector2(here.x + weight * total, here.y)
-		var probe := Vector2(signf(total) * .121, 0.)
-		if q.accessible(candidate) and q.accessible(candidate + probe):
-			return candidate
-	return here
-
-
 func _follow(c: ShiftCase01, i: int, to: Vector2, walking: bool) -> void:
 	var node: ShiftActor01 = actors[i]
-	var p := Vector3(to.x, 0., to.y)
+	var pace := .145 if walking else .127
+	var p := node.position.move_toward(Vector3(to.x, 0., to.y), pace)
+	if walking:
+		p = _blocking.reserve(c.quay, i, p, node.position)
+	if c.tick == 0:
+		p = Vector3(to.x, 0., to.y)
 	var d: Vector3 = p - node.position
 	var yaw: float = atan2(d.x, d.z) if d.length_squared() > .001 else node.rotation.y
 	var talking: bool = not walking
@@ -138,8 +118,7 @@ func _follow(c: ShiftCase01, i: int, to: Vector2, walking: bool) -> void:
 		elif i == 0:
 			yaw = 1.059
 	var shift: float = minf(.136, d.length())
-	var pace: float = .127 if talking else .145
-	node.position = node.position.move_toward(p, pace)
+	node.position = p
 	node.rotation.y = lerp_angle(node.rotation.y, yaw, .187)
 	if c.tick == 0:
 		node.position = p
@@ -173,6 +152,8 @@ func _pose(c: ShiftCase01, i: int, shift: float, talking: bool) -> void:
 		node.salute(c.age)
 	if c.site == 0 and talking and i == 0:
 		node.head.rotation.y -= .183
+	if i == 0 and c.aired >= 0 and talking:
+		node.receive(c.aired, c.paid)
 	if _motion and c.aired >= 18 and c.aired < 54:
 		_recoil(node, c.aired - 18)
 

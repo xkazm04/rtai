@@ -1,11 +1,14 @@
 extends Node3D
 ## Brass-collared servers, lounging clients and water pipes.
 const Pool = preload("res://dev/field/shift/pool.gd")
+const Server = preload("res://dev/field/shift/service.gd")
+const Rack = preload("res://dev/field/shift/uniform.gd")
 const Food = preload("res://dev/field/shift/canteen.gd")
 
 var _paint: Material
 var _guests: Array[MeshInstance3D] = []
-var _service: Array[MeshInstance3D] = []
+var _service: Array[Server] = []
+var _rack := Rack.new()
 var _incense := ShaderMaterial.new()
 var _smoke := QuadMesh.new()
 var _heads: Array[Mesh] = []
@@ -14,18 +17,7 @@ var _wardrobe: Array[Mesh] = []
 var _jackets: Array[MeshInstance3D] = []
 var _type: Array[int] = []
 var _chair: Mesh
-var _torso: Mesh
-var _face: Array[Mesh] = []
-var _staff: Array[MeshInstance3D] = []
-var _legs: Mesh
 var _pipes: Mesh
-var _tray: Mesh
-var _start: Array[Vector3] = []
-var _lock: Mesh
-var _chain: Mesh
-var _collars: Array[MeshInstance3D] = []
-var _irons: Array[MeshInstance3D] = []
-var _drinks: Array[MeshInstance3D] = []
 
 
 func build(paint: Material) -> void:
@@ -37,15 +29,7 @@ func build(paint: Material) -> void:
 		_heads.append(Baron.new().head(i))
 		_shoes.append(Lounge.new().legs(i))
 		_wardrobe.append(Lounge.new().jacket(i))
-	const Tailor = preload("res://dev/field/shift/attendant.gd")
-	const Barber = preload("res://dev/field/shift/faces.gd")
-	_torso = Tailor.new().shirt()
-	_legs = Tailor.new().shoes()
-	_face = [Barber.new().server(true), Barber.new().server(false)]
 	_pipes = Food.new().pipe()
-	_tray = Food.new().carafe()
-	_lock = Food.new().collar()
-	_chain = Food.new().irons()
 	_incense.shader = preload("res://dev/field/shift/incense.gdshader")
 	_smoke.size = Vector2(2.6, 3.1)
 	_smoke.subdivide_depth = 26
@@ -98,19 +82,12 @@ func _pipe(p: Vector3, yaw: float) -> void:
 
 
 func _waiter(place: Vector3, yaw: float) -> void:
-	var feet := ShiftKit01.mount(self, _legs, _paint, place)
-	feet.rotation.y = yaw
-	Pool.cast(feet, Vector2(1.247, 1.166))
-	if _service.is_empty():
-		feet.scale = Vector3.ONE * 1.213
-	var server := ShiftKit01.mount(feet, _torso, _paint, Vector3.UP * .852)
-	var face := ShiftKit01.mount(server, _face[_staff.size() % 2], _paint, Vector3(0, .811, .211))
-	_staff.append(face)
-	_service.append(server)
-	_start.append(Vector3.ZERO)
-	_collars.append(ShiftKit01.mount(feet, _lock, _paint))
-	_irons.append(ShiftKit01.mount(feet, _chain, _paint))
-	_drinks.append(ShiftKit01.mount(server, _tray, _paint, Vector3(0, .269, .534)))
+	var staff := Server.new()
+	add_child(staff)
+	staff.position = place
+	staff.rotation.y = yaw
+	staff.build(_rack, _paint, _service.size())
+	_service.append(staff)
 
 
 func sync(c: ShiftCase01) -> void:
@@ -132,45 +109,5 @@ func sync(c: ShiftCase01) -> void:
 			var dir := guest.get_parent_node_3d().to_local(Vector3(2., .7, 8.))
 			var look := clampf(atan2(dir.x, dir.z), -.937, .937)
 			guest.rotation.y = lerpf(guest.rotation.y, look, stare * .893)
-	for i: int in _service.size():
-		var server := _service[i]
-		var bow := smoothstep(-.4, .62, sin(t * 1.147 + i))
-		server.rotation.x = .128 + .253 * bow
-		server.rotation.z = .043 * sin(t * 2.456 + i)
-		server.rotation.y = .131 * sin(t * 1.09 + i)
-		server.position.y = .896 - .084 * bow
-		if i == 0:
-			server.rotation.x += flinch * .354 + stare * .211
-			server.rotation.z += flinch * .29
-			server.rotation.y -= stare * .37
-			server.position.y -= flinch * .107
-		_release(i, c.paid if c.freed() else -1, t)
-		var freed := smoothstep(25., 69., c.paid) if c.freed() else .0
-		_staff[i].rotation.y = .297 + .191 * sin(t * 1.04 + i * 2.091) + .29 * freed
-		_staff[i].rotation.x = .134 - .094 * bow - .413 * flinch - .156 * freed
-		_staff[i].rotation.z = .058 * cos(t * 1.542 + i * .55)
-		_drinks[i].basis = server.basis.inverse() * Basis(Vector3.UP, server.rotation.y)
-
-
-# Collars and shackles begin in each server's local pose. The first server is
-# nearest the Don. After the other three locks pop, nobody bows again.
-func _release(i: int, paid: int, t: float) -> void:
-	var age: int = paid - 20 - i * 5
-	var server := _service[i]
-	var collar := _collars[i]
-	var up := smoothstep(0., 44., age)
-	server.rotation.x = lerpf(server.rotation.x, -.086 + sin(t * 1.9) * .024, up)
-	server.rotation.y = lerpf(server.rotation.y, .561 + sin(t * .81) * .21, up)
-	server.position.y += .093 * up
-	if age <= 0:
-		collar.position = server.transform * Vector3(0, .618, .142)
-		_start[i] = collar.position
-		collar.basis = server.basis * Basis(Vector3.RIGHT, .264)
-		return
-	var jump := minf(1., age / 42.)
-	var heel := minf(1., age / 19.)
-	_irons[i].position.y = -.062 * heel
-	_irons[i].position.z = .408 * heel
-	collar.position = _start[i].lerp(Vector3(-.481, .089, .852), jump)
-	collar.position.y += 4.01 * jump * (1. - jump)
-	collar.rotation = Vector3(jump * TAU, jump * 1.921, jump * TAU)
+	for server: Server in _service:
+		server.sync(c)

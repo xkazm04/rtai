@@ -33,6 +33,8 @@ func _street(block: MailBlock, side: int, i: int) -> void:
 	var edge := Vector3(side * 113., MailDistrict.QUAY, -m)
 	block.add(_island, edge)
 	var court := side > 0 and m >= 0. and m < 293.
+	if zone == MailDistrict.Area.POWER and MailDistrict.utility_gap(edge):
+		return
 	if absi(i - MailConcourse.BAY) <= 1:
 		court = true
 	if not court and (v > .176 or i in [1, 2, 3]):

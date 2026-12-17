@@ -11,6 +11,7 @@ var m: MailMetal
 var base: Color
 var paint: Color
 var enemy: bool
+var ace: bool
 
 
 func _init(parts: MailMetal, body: Color, band: Color, hostile: bool) -> void:
@@ -42,14 +43,20 @@ func _wing(s: float) -> void:
 			ink = paint
 		if i in [7, 9, 10]:
 			ink = MARK if enemy else KEEL
+		if ace:
+			ink = paint if i in [3, 6, 9, 10] else base
+			if i in [5, 7, 11]:
+				ink = KEEL
 		for j: int in range(1, cuts.size()):
 			var c := cuts[j - 1]
 			var d := cuts[j]
 			var color := KEEL if j in [3, 5, 9] else ink
-			if i == 10:
+			if i == 10 and not ace:
 				color = paint if j < 8 else KEEL
 			if j == 1:
 				color = m.TIN if i % 2 else m.SLATE
+				if ace:
+					color = MailCommander.GOLD
 			_panel(s, Vector4(a, b, c, d), color)
 		_seal(s, Vector2(a, b))
 	m.drum(TIP * Vector3(s, 1., 1.) + Vector3.FORWARD * .154, .044, .426, paint, m.FACE)
@@ -179,7 +186,7 @@ func _blade(s: float) -> void:
 	for i: int in 4:
 		var x := Vector3((.917 - i * .041) * s, .296, -1.046)
 		m.box(x, Vector3(.016, .068, .768), paint, .004)
-	var stripe := m.HONEY if paint.g > .554 else paint
+	var stripe := m.HONEY if ace else paint
 	for i: int in 3:
 		var p0 := _plan(s, .363 + .026 * i, .186, 1.08)
 		var p1 := _plan(s, .363 + .026 * i, .674, 1.08)

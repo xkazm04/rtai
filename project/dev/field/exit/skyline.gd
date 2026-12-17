@@ -1,14 +1,20 @@
 extends RefCounted
 ## Matching modules share their meshes. Scale and detail vary from street to street.
+const BILL := preload("res://dev/field/exit/bill.gd")
 const BRICK := preload("res://dev/field/exit/masonry.png")
 const SKY := preload("res://dev/field/exit/skyline_light.png")
 var _front := ShaderMaterial.new()
 var _glass := ShaderMaterial.new()
+var _printed := ShaderMaterial.new()
+var _banner: Mesh
 var _towers: Array[Mesh] = []
 var _modules: Array[ArrayMesh] = []
 
 
 func _init() -> void:
+	_banner = BILL.new().silk()
+	_printed.shader = preload("res://dev/field/exit/bill.gdshader")
+	_printed.set_shader_parameter(&"silk", preload("res://dev/field/exit/billposters.png"))
 	_glass.shader = preload("res://dev/field/exit/tower.gdshader")
 	_front.shader = preload("res://dev/field/exit/facade.gdshader")
 	_front.set_shader_parameter(&"masonry", BRICK)
@@ -24,6 +30,7 @@ func _init() -> void:
 
 
 func sync(age: float) -> void:
+	_printed.set_shader_parameter(&"time", age)
 	_front.set_shader_parameter(&"time", age)
 	_glass.set_shader_parameter(&"time", age)
 
@@ -43,6 +50,11 @@ func build(section: Node3D, side: int, k: int, s: int, outer: bool) -> void:
 		face.position = Vector3(side * (13.509 + jitter), -.396, 0)
 		if s in preload("res://dev/field/exit/procession.gd").SOLAR:
 			face.position.x += 5.14 * side
+		if BILL.SITES.has(s):
+			var panel: int = BILL.SITES[s]
+			if signi(panel) == side:
+				face.position.x += 1.721 * side
+				BILL.hang(section, s, side, _banner, _printed)
 		face.rotation.y = -side * PI * .5 + slope * .123
 		face.scale = Vector3(.989, .988 + jitter * .099, 1.)
 		face.set_instance_shader_parameter(&"variation", .5 + .5 * slope)

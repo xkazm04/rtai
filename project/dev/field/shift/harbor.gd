@@ -3,7 +3,7 @@ extends SumpKit01
 
 
 func stage() -> Mesh:
-	box(Vector3(0, -.342, 0), Vector3(4.843, .667, 2.373), PATINA, .254)
+	box(Vector3(0, -.54, 0), Vector3(4.843, 1.064, 2.373), PATINA, .254)
 	box(Vector3(0, -.149, 0), Vector3(4.898, .112, 2.426), INLAY, .246)
 	box(Vector3(0, -.03, 0), Vector3(4.846, .064, 2.372), LEATHER, .25)
 	box(Vector3(0, .016, 0), Vector3(4.391, .016, 1.858), VELVET)
@@ -47,6 +47,10 @@ func drums() -> Mesh:
 	drum(kick, .477, .742, OXBLOOD, FACE)
 	drum(kick + Vector3.BACK * .36, .48, .116, INLAY, FACE)
 	drum(kick + Vector3.BACK * .423, .438, .026, SILK, FACE)
+	hoop(kick + Vector3.BACK * .436, .353, .011, LEATHER)
+	for i: int in 12:
+		var rot := Basis(Vector3.BACK, i * TAU / 12.)
+		drum(kick + rot.x * .389 + Vector3.BACK * .438, .019, .016, INLAY, FACE)
 	spigot(kick + Vector3.BACK * .448, .123, PLATE)
 	for s: float in [-1., 1.]:
 		var place := Vector3(.563 * s, .009, .083)
@@ -71,10 +75,35 @@ func trumpet() -> Mesh:
 	drum(p + Vector3.BACK * .815, .244, .078, BRASS, FACE)
 	drum(p + Vector3.BACK * .854, .215, .014, PLATE, FACE)
 	drum(p + Vector3.BACK * .864, .127, .013, JET, FACE)
+	hoop(p + Vector3.BACK * .854, .241, .021, BRASS)
+	arc(
+		p + Vector3(0, 0, .068),
+		p + Vector3(0, -.416, -.327),
+		p + Vector3(0, -.236, .467),
+		.027,
+		INLAY
+	)
+	arc(
+		p + Vector3(0, -.236, .467),
+		p + Vector3(0, -.153, .841),
+		p + Vector3(0, 0, .536),
+		.025,
+		INLAY
+	)
 	for i: int in 3:
 		drum(p + Vector3(0., -.083, .184 + i * .091), .04, .341, INLAY)
+		drum(p + Vector3(0, .121, .184 + i * .091), .036, .046, BRASS)
 	tube(Vector3(-.316, .337, .177), Vector3(0, .727, .54), .069, PATINA)
 	tube(Vector3(.392, .316, .067), Vector3(0, .776, .694), .064, PATINA)
+	return finish()
+
+
+func pluck() -> Mesh:
+	var hand := Vector3(-.263, .084, .359)
+	tube(Vector3.ZERO, hand, .067, PATINA)
+	oval(hand, Vector3(.099, .083, .086), PLATE)
+	for j: int in 3:
+		box(hand + Vector3((j - 1) * .056, -.014, .091), Vector3(.036, .054, .142), INLAY, .016)
 	return finish()
 
 
@@ -83,6 +112,17 @@ func bass() -> Mesh:
 	oval(Vector3(0, 1.097, 0.), Vector3(.303, .384, .146), OXBLOOD)
 	box(Vector3(0, 1.668, 0.), Vector3(.103, 1.474, .136), LEATHER)
 	oval(Vector3(0, 2.369, 0), Vector3(.123, .159, .119), INLAY)
+	for s: float in [-1., 1.]:
+		var f := Vector3(s * .176, .741, .177)
+		arc(
+			f + Vector3(0, .196, -.044),
+			f + Vector3(-s * .076, 0, .036),
+			f - Vector3.UP * .183,
+			.023,
+			JET
+		)
+		for j: int in 2:
+			drum(Vector3(s * .123, 2.369 - j * .103, 0), .032, .126, PLATE, AXLE)
 	for i: int in 3:
 		var x := i * .037 - .036
 		tube(Vector3(x, .227, .162), Vector3(x, 2.293, .123), .009, BRASS)

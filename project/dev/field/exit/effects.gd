@@ -28,7 +28,7 @@ func build(car: Node3D, rear: Node3D, camera: Camera3D, chase: ExitChase04) -> v
 	add_child(_edge)
 	_edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_brush.shader = preload("res://dev/servo3d/express/speed.gdshader")
+	_brush.shader = preload("res://dev/field/exit/rush.gdshader")
 	_edge.material = _brush
 	_edge.visible = not calm
 	_nozzles()

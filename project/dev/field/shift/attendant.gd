@@ -29,7 +29,6 @@ func shirt() -> Mesh:
 	sleeve(Vector3(0, .447, .053), Vector3(0, .811, .211), SKIN, [.117, .076, .073, .085, .097])
 	sleeve(Vector3(0, .501, .073), Vector3(0, .593, .128), CUFF, [.173, .157, .128])
 	for s: float in [-1., 1.]:
-		_arm(s)
 		_straps(s)
 	for k: int in 4:
 		drum(Vector3(0, .437 - k * .093, .222 - k * k * .0066), .016, .031, INLAY, FACE)
@@ -55,15 +54,20 @@ func _straps(s: float) -> void:
 	arc(knot, Vector3(.047 * s, .033, -.193), Vector3(.097 * s, -.113, -.188), .017, APRON)
 
 
-func _arm(s: float) -> void:
+func upper(s: float) -> Mesh:
 	var shoulder := Vector3(.231 * s, .445, .053)
 	var elbow := Vector3(.302 * s, .159, .124)
-	var palm := Vector3(.294 * s, .222, .474)
 	oval(shoulder, Vector3(.097, .097, .118), LINEN, Basis.IDENTITY, 16)
 	sleeve(shoulder, elbow, LINEN, [.09, .104, .094, .084, .085, .072, .062])
 	sleeve(
 		shoulder.lerp(elbow, .65), shoulder.lerp(elbow, .939), CUFF, [.092, .096, .091, .092, .081]
 	)
+	return finish()
+
+
+func lower(s: float) -> Mesh:
+	var elbow := Vector3(.302 * s, .159, .124)
+	var palm := Vector3(.294 * s, .222, .474)
 	sleeve(elbow, palm, SKIN, [.062, .066, .056, .046, .039, .037])
 	oval(elbow, Vector3(.065, .067, .067), SKIN)
 	sleeve(elbow.lerp(palm, .685), elbow.lerp(palm, .796), INLAY, [.053, .052])
@@ -73,6 +77,7 @@ func _arm(s: float) -> void:
 		var rot := Basis(Vector3.RIGHT, -.111 + j * .022)
 		oval(p + Vector3(0., -.001, .041), Vector3(.012, .012, .046 - .003 * j), LIGHT, rot, 8)
 	oval(palm + Vector3(-.048 * s, .019, .016), Vector3(.021, .017, .041), LIGHT)
+	return finish()
 
 
 func shoes() -> Mesh:

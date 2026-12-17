@@ -6,8 +6,9 @@ var _head: MeshInstance3D
 var _chest: MeshInstance3D
 var _reach: MeshInstance3D
 var _hand: MeshInstance3D
-var _case: MeshInstance3D
+var _case := preload("res://dev/field/shift/bond.gd").new()
 var _knuckle: MeshInstance3D
+var _support: MeshInstance3D
 var _trip := preload("res://dev/field/shift/trip.gd").new()
 var _seal: float = 0.
 
@@ -29,25 +30,26 @@ func build(material: Material) -> void:
 	_head = ShiftKit01.mount(_chest, Robot.new().head(), material, Vector3(0, 2.619, .388))
 	_reach = ShiftKit01.mount(_chest, Robot.new().shoulder(), material, Vector3(-1.07, 1.874, .536))
 	_hand = ShiftKit01.mount(_reach, Robot.new().palm(false), material, Vector3(0, -.99, 0))
-	_case = ShiftKit01.mount(_hand, Seat.new().briefcase(), material, Vector3(0, .289, .327))
-	var right := ShiftKit01.mount(
+	add_child(_case)
+	_case.build(material)
+	_support = ShiftKit01.mount(
 		_chest, Robot.new().shoulder(), material, Vector3(1.075, 1.881, .37)
 	)
-	right.rotation.x = -1.179
-	right.rotation.z = .355
-	_knuckle = ShiftKit01.mount(right, Robot.new().palm(true), material, Vector3(0, -.922, .057))
+	_support.rotation.x = -1.179
+	_support.rotation.z = .355
+	_knuckle = ShiftKit01.mount(_support, Robot.new().palm(true), material, Vector3(0, -.922, .057))
 	add_child(_trip)
 	_trip.build(material)
 
 
-func animate(c: ShiftCase01, zoom: float) -> void:
+func animate(c: ShiftCase01, zoom: float, rivet: Node3D) -> void:
 	var t: float = c.tick / 60.
 	if c.aired >= 0:
 		_trip.animate(c.aired, _head, _chest, _reach)
-		_case.visible = c.aired <= 18
+		_case.handoff(c, _hand, rivet, 0.)
+		_distress(c.aired)
 		return
 	var seal: bool = c.page in [ShiftCase01.Page.CLEARED, ShiftCase01.Page.BONDED]
-	_case.visible = not c.carries_gold() or c.paid < 20
 	_seal = move_toward(_seal, 1. if seal else 0., .041)
 	var breath := sin(t * 2.56)
 	_chest.rotation.z = 0.
@@ -60,11 +62,23 @@ func animate(c: ShiftCase01, zoom: float) -> void:
 	_reach.rotation.z = -.142 - .15 * sin(t * 1.365)
 	_reach.rotation.x = -.754 - .28 * extend - .095 * sin(t * 2.3) - _seal * .294
 	_hand.basis = _reach.basis.inverse() * Basis(Vector3.UP, -.316)
-	_case.position.z = .327 + _seal * .256
-	_case.rotation.x = .069 + .032 * sin(t * 3.9)
 	_knuckle.rotation.x = 1.029 + .048 * sin(t * 2.13)
 	_knuckle.rotation.z = -.194
 	_reply(c)
+	_case.handoff(c, _hand, rivet, _seal)
+
+
+func _distress(age: int) -> void:
+	var shiver := smoothstep(0., 13., age) * (1. - smoothstep(17., 41., age))
+	var slump := smoothstep(28., 71., age)
+	_hand.basis = _reach.basis.inverse() * Basis(Vector3.UP, -.316)
+	_hand.rotation.z += .487 * shiver - .312 * slump
+	_hand.rotation.x += .173 * shiver + .577 * slump
+	_support.rotation.x = -1.179 - .211 * slump - .253 * shiver
+	_support.rotation.z = .355 + .157 * slump
+	_support.rotation.y = -1.307 * slump
+	_knuckle.rotation.x = 1.029 - .487 * shiver + .411 * slump
+	_knuckle.rotation.z = -.194 + .119 * sin(age * .673) * shiver + .382 * slump
 
 
 func _reply(c: ShiftCase01) -> void:

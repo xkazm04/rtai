@@ -1,4 +1,4 @@
-extends "res://dev/field/exit/boot_lid.gd"
+extends "res://dev/field/exit/quarter.gd"
 ## Weathered sheet metal, bolt-on louvers, handmade chain, ribbed rear lenses.
 
 
@@ -11,6 +11,8 @@ func body(hull: Color = PLATE, player: bool = true) -> Mesh:
 		_door(side)
 		_head(side)
 		_fender(side)
+		if driver:
+			quarter(side)
 	_kit()
 	if driver:
 		_hook()
@@ -67,7 +69,7 @@ func _door(side: int) -> void:
 
 
 func _fender(side: int) -> void:
-	for j: int in 6:
+	for j: int in 0 if driver else 6:
 		var z: float = 1.139 + .206 * j
 		var x: float = waist(z) - .063
 		var h: float = deck_y(x, z)
@@ -149,18 +151,18 @@ func _kit() -> void:
 
 func _hook() -> void:
 	plate()
-	coat(Finish.CHROME)
+	_surface.set_uv2(Vector2(11., .0))
 	for i: int in 16:
 		var x: float = i * .076 - .572
-		var center := Vector3(x, .23 + x * x * .768, 2.585)
+		var center := Vector3(x, .217 + x * x * .799, 2.623)
 		var spin := Basis(Vector3.BACK, x) * Basis(Vector3.RIGHT, PI * .5 * (i % 2))
 		var link := PackedVector3Array()
 		for j: int in 11:
 			@warning_ignore("return_value_discarded")
 			link.append(
-				center + spin * Vector3(.061 * cos(TAU * j * .1), .033 * sin(TAU * j * .1), 0)
+				center + spin * Vector3(.064 * cos(TAU * j * .1), .042 * sin(TAU * j * .1), 0)
 			)
-		pipe(link, .012, IRON, 4)
+		pipe(link, .016, STEEL, 6)
 
 
 func _wing() -> void:

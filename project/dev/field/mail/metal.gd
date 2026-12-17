@@ -34,6 +34,7 @@ static func enamel() -> ShaderMaterial:
 static func iron() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("lights.gdshader")
+	mat.set_shader_parameter(&"clouds", SKY)
 	mat.set_shader_parameter(&"grain", GRAIN)
 	return mat
 
@@ -41,6 +42,7 @@ static func iron() -> ShaderMaterial:
 static func windows() -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("facade.gdshader")
+	mat.set_shader_parameter(&"clouds", SKY)
 	mat.set_shader_parameter(&"offices", OFFICES)
 	mat.set_shader_parameter(&"hotel", preload("balconies.png"))
 	mat.set_shader_parameter(&"mill", preload("wharf.png"))
