@@ -4,6 +4,7 @@ extends RefCounted
 const HOT: Array[StringName] = [
 	&"ghost_deploy_1", &"ghost_deploy_2", &"ghost_deploy_3", &"ghost_deploy_4"
 ]
+const PORTRAITS := Rect2(203, 694, 208, 68)
 const ALL := Rect2(27, 676, 168, 79)
 const FIELD := Rect2(0, 68, 1280, 570)
 const CARD_SIZE := Vector2(188, 94)
@@ -18,6 +19,19 @@ var _add: bool = false
 
 func box(id: int) -> Rect2:
 	return Rect2(Vector2(449 + 201 * id, 663), CARD_SIZE)
+
+
+func portrait(index: int) -> Vector2:
+	return PORTRAITS.position + Vector2(13. + 26 * (index % 8), 30. + floori(index / 8.) * 34)
+
+
+func picked(s: DockFront08, p: Vector2) -> int:
+	if not PORTRAITS.has_point(p):
+		return -1
+	var offset := p - PORTRAITS.position
+	var i := floori(offset.y / 34.) * 8 + floori(offset.x / 26.)
+	var units := s.ops.group(s)
+	return units[i].id if i < units.size() else -1
 
 
 func over(p: Vector2) -> int:
@@ -44,13 +58,13 @@ func listen(event: InputEvent, port: Vector2) -> void:
 		scope.wheel(1., pointer)
 	elif event.is_action_pressed(&"weapon_next") or event.is_action_pressed(&"menu_tab_prev"):
 		scope.wheel(-1., pointer)
+	var extend := Input.is_action_pressed(&"dash") or Input.is_action_pressed(&"card_reroll")
 	if event.is_action_pressed(&"fire") or event.is_action_pressed(&"interact"):
-		var mark: int = -1 if Input.is_action_pressed(&"dash") else 1
-		_queue.append(Vector3(pointer.x, pointer.y, mark))
+		_queue.append(Vector3(pointer.x, pointer.y, -1 if extend else 1))
 	if event.is_action_released(&"fire") or event.is_action_released(&"interact"):
 		_queue.append(Vector3(pointer.x, pointer.y, 2))
 	if event.is_action_pressed(&"melee") or event.is_action_pressed(&"guard"):
-		_queue.append(Vector3(pointer.x, pointer.y, 3))
+		_queue.append(Vector3(pointer.x, pointer.y, -3 if extend else 3))
 	if event.is_action_pressed(&"handbrake"):
 		_queue.append(Vector3(pointer.x, pointer.y, 4))
 	for i: int in HOT.size():
@@ -63,7 +77,10 @@ func _down(s: DockFront08, p: Vector2, additive: bool = false) -> void:
 		scope.jump(p)
 		return
 	var index: int = over(p)
-	if index == 4:
+	var id := picked(s, p)
+	if id >= 0:
+		s.ops.select_one(s, id, additive)
+	elif index == 4:
 		s.ops.all(s)
 	elif index >= 0:
 		s.ops.action(s, index)
@@ -97,6 +114,24 @@ func _up(s: DockFront08, p: Vector2) -> void:
 		launched = true
 
 
+func _command(s: DockFront08, point: Vector2, extend: bool) -> void:
+	drag = Vector2.INF
+	if s.ops.armed >= 0:
+		s.ops.armed = -1
+		s.notice(&"DOCK__CANCEL", 50)
+		return
+	var unit := picked(s, point)
+	if unit >= 0:
+		for p: DockPiece08 in s.units:
+			p.selected = p.selectable() and p.role == s.units[unit].role
+		return
+	if FIELD.has_point(point):
+		var overview := scope.zoom > 1.08 and scope.WINDOW.has_point(point)
+		var dest := scope.map_point(point) if overview else scope.ground(point)
+		s.ops.issue(s, dest, s.ops.pick(s, dest, false), extend)
+		launched = true
+
+
 func advance(s: DockFront08) -> void:
 	var stick: Vector2 = Input.get_vector(
 		&"move_left", &"move_right", &"move_up", &"move_down", .18
@@ -111,19 +146,8 @@ func advance(s: DockFront08) -> void:
 				_down(s, point, command.z < 0.)
 			2:
 				_up(s, point)
-			3:
-				drag = Vector2.INF
-				if s.ops.armed >= 0:
-					s.ops.armed = -1
-					s.notice(&"DOCK__CANCEL", 50)
-				elif FIELD.has_point(point):
-					point = (
-						scope.map_point(point)
-						if scope.zoom > 1.08 and scope.WINDOW.has_point(point)
-						else scope.ground(point)
-					)
-					s.ops.issue(s, point, s.ops.pick(s, point, false))
-					launched = true
+			-3, 3:
+				_command(s, point, command.z < 0.)
 			4:
 				s.ops.all(s)
 			_:

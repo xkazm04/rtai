@@ -1480,6 +1480,24 @@ msgstr "Convoy approaching"
 msgid "DOCK__TIP_AIM"
 msgstr "Wheel to zoom    /    Space selects all"
 
+msgid "DOCK__SQUAD"
+msgstr "Click to select one  /  Right click for all robots of that type"
+
+msgid "DOCK__SQUAD_PAD"
+msgstr "A selects one  /  X selects all robots of that type"
+
+msgid "DOCK__ADD"
+msgstr "Hold Shift and right click to add a waypoint or a target"
+
+msgid "DOCK__ADD_PAD"
+msgstr "Hold Y and press X to add a waypoint or a target"
+
+msgid "DOCK__PLAN"
+msgstr "Orders linked. Use the squad portraits to check each route."
+
+msgid "DOCK__PLAN_FULL"
+msgstr "Route full. Give a new order to replace it."
+
 msgid "DOCK__HOW"
 msgstr "Order a squad or start production"
 

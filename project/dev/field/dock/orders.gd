@@ -6,6 +6,7 @@ enum Card { PAIR, CANNON, GUN, EMP }
 const R = DockPiece08.Role
 const TIME: Array[int] = [135, 192]
 const REBOOT: int = 1020
+const WAYPOINTS: int = 6
 var armed: int = -1
 var flash: int = -1
 var last_buy: int = -1
@@ -66,13 +67,19 @@ func group(s: DockFront08) -> Array[DockPiece08]:
 	return chosen
 
 
-func issue(s: DockFront08, point: Vector2, mark: int = -1) -> void:
+func issue(s: DockFront08, point: Vector2, mark: int = -1, append: bool = false) -> void:
 	var troops: Array[DockPiece08] = group(s)
 	if troops.is_empty():
 		s.notice(&"DOCK__SELECT")
 		return
 	if mark != -1 and (not s.living(mark) or not s.units[mark].hostile()):
 		return
+	if append:
+		for troop: DockPiece08 in troops:
+			if troop.queued.size() >= WAYPOINTS:
+				s.notice(&"DOCK__PLAN_FULL")
+				return
+		s.notice(&"DOCK__PLAN", 88)
 	s.placed = point
 	s.issued = s.tick
 	s.order_count += 1
@@ -83,10 +90,9 @@ func issue(s: DockFront08, point: Vector2, mark: int = -1) -> void:
 		var col: int = floori(float(i) / rows)
 		var dy: float = (i % rows - mid) * 41.
 		var dest: Vector2 = point + Vector2(-51 * col, dy)
-		p.focus = mark
 		if mark >= 0:
 			dest = s.units[mark].at
-		s.grid.order(p, dest)
+		p.route(s, dest, mark, append)
 
 
 func cost(s: DockFront08, card: int) -> StringName:

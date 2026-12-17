@@ -130,6 +130,8 @@ func _turn(p: DockPiece08) -> void:
 		return
 	if p.rest > 0:
 		p.rest -= 1
+	if not p.queued.is_empty():
+		p.resume_orders(self)
 	if p.hostile():
 		_enemy.steer(self, p)
 	elif living(p.focus):

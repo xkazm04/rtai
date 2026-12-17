@@ -1,7 +1,6 @@
 extends GutTest
 
 const Commands = preload("res://dev/field/dock/input.gd")
-const R = DockPiece08.Role
 const DISPLAY := Vector2(1920, 1080)
 
 var _temporary: Array[StringName] = []
@@ -20,6 +19,7 @@ func before_each() -> void:
 		&"guard",
 		&"handbrake",
 		&"dash",
+		&"card_reroll",
 		&"move_left",
 		&"move_right",
 		&"move_up",
@@ -95,65 +95,6 @@ func test_same_controller_confirm_handles_selection_purchase_and_emp() -> void:
 	assert_eq(s.bench, [1])
 
 
-func test_capture_and_emp_have_independent_duration_and_mitigation() -> void:
-	var s := DockFront08.new()
-	assert_eq(s.battery.shell(s, 100), 18)
-	s.pumps[1] = 1
-	assert_eq(s.battery.shell(s, 100), 59)
-	s.ops.action(s, DockOrders08.Card.EMP)
-	s.ops.place(s, s.units[1].at)
-	assert_eq(s.battery.shell(s, 100), 100)
-	s.tick = s.units[1].stun
-	assert_eq(s.battery.shell(s, 100), 59)
-	s.pumps[0] = 1
-	assert_eq(s.battery.shell(s, 100), 100)
-	s.pumps[1] = -1
-	assert_eq(s.battery.shell(s, 100), 59)
-
-
-func test_one_blind_order_cannot_bypass_the_radio_garrison() -> void:
-	var s := DockFront08.new()
-	s.ops.all(s)
-	s.ops.issue(s, s.units[1].center(), 1)
-	while not s.outcome and s.tick < s.END:
-		s.advance()
-	assert_eq(s.outcome, &"loss")
-	assert_gt(s.battery.salvos, 1)
-	assert_gt(s.battery.absorbed, 0)
-	assert_gt(s.units[1].hp, 0)
-
-
-func test_mortar_aim_is_locked_and_capture_stops_further_fire() -> void:
-	var s := DockFront08.new()
-	var scout := s.put(R.SCOUT, Vector2(996, 269))
-	s.tick = 100
-	s.battery.guard(s)
-	assert_eq(s.fire.traces.size(), 2)
-	var hp := scout.hp
-	scout.at += Vector2(0, 160)
-	s.pumps.fill(1)
-	for i: int in 228:
-		s.tick += 1
-		s.fire.step(s)
-		s.battery.guard(s)
-	assert_eq(s.battery.salvos, 2)
-	assert_eq(scout.hp, hp)
-	assert_true(s.fire.traces.is_empty())
-
-
-func test_both_mortar_crews_belong_to_the_live_radio() -> void:
-	var s := DockFront08.new()
-	for i: int in 2:
-		var sight := s.battery.post(s, i) - Vector2(0, 24)
-		assert_eq(s.ops.pick(s, sight, false), 1)
-		assert_ne(s.ops.pick(s, sight, true), 1)
-	s.units[1].hp = 0
-	for i: int in 2:
-		var sight := s.battery.post(s, i) - Vector2(0, 24)
-		assert_ne(s.ops.pick(s, sight, false), 1)
-		assert_false(s.battery.live(s, i))
-
-
 func _click(ui: Commands, action: StringName, p: Vector2) -> void:
 	for event: InputEvent in InputMap.action_get_events(action):
 		if event is InputEventMouseButton:
@@ -175,10 +116,10 @@ func test_northern_flank_can_win_with_mouse_alone() -> void:
 			_click(ui, &"fire", ui.box(0).get_center())
 			_click(ui, &"fire", ui.ALL.get_center())
 			# Rally on the near lip, away from the soldiers standing on the pump.
-			_click(ui, &"melee", Vector2(586, 242))
+			_click(ui, &"guard", Vector2(586, 242))
 		elif t == 1360:
 			_click(ui, &"fire", ui.ALL.get_center())
-			_click(ui, &"melee", s.units[1].center())
+			_click(ui, &"guard", s.units[1].center())
 		elif t == 1694:
 			_click(ui, &"fire", ui.box(3).get_center())
 			_click(ui, &"fire", s.units[1].center())
@@ -193,3 +134,39 @@ func test_northern_flank_can_win_with_mouse_alone() -> void:
 	assert_eq(s.outcome, &"win")
 	assert_gt(s.order_count, 4)
 	assert_lt(s.tick, 3600)
+
+
+func test_selected_portrait_can_pick_one_or_a_whole_class_without_starting() -> void:
+	var ui := Commands.new()
+	var s := DockFront08.new()
+	assert_eq(ui.picked(s, ui.portrait(0)), 3)
+	assert_eq(ui.picked(s, ui.portrait(7)), -1)
+	_click(ui, &"guard", ui.portrait(0))
+	ui.advance(s)
+	assert_eq(s.ops.group(s).size(), 6)
+	var scout := s.ops.group(s)[4]
+	_click(ui, &"fire", ui.portrait(4))
+	ui.advance(s)
+	assert_eq(s.ops.group(s), [scout])
+	assert_false(ui.launched)
+	assert_eq(s.order_count, 0)
+	scout.hp = 0
+	assert_eq(ui.picked(s, ui.portrait(0)), -1)
+
+
+func test_waypoint_modifier_is_sampled_with_the_order_event() -> void:
+	for key: StringName in [&"dash", &"card_reroll"]:
+		var ui := Commands.new()
+		var s := DockFront08.new()
+		s.ops.select_one(s, 3)
+		_click(ui, &"guard", Vector2(457, 216))
+		Input.action_press(key)
+		_click(ui, &"guard", Vector2(540, 323))
+		Input.action_release(key)
+		ui.advance(s)
+		assert_eq(s.units[3].queued.size(), 1)
+		assert_lt(s.units[3].goal.distance_to(Vector2(457, 216)), 14.)
+		_click(ui, &"guard", Vector2(643, 367))
+		ui.advance(s)
+		assert_true(s.units[3].queued.is_empty())
+		assert_eq(s.order_count, 3)

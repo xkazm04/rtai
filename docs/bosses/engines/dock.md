@@ -21,11 +21,19 @@ jam or build forward sentries and escort the howitzers under cover.
 | --- | --- | --- |
 | Select | Click a robot or drag a box. Hold Shift to extend the group | Left stick moves the reticle. Press or drag with A |
 | Move or focus fire | Right click ground or an enemy | X |
+| Add to route | Shift + right click | Hold Y and press X |
+| Select by portrait | Click one or right click to select its whole class | A or X over a portrait |
 | Select every mobile robot | Space | B |
 | Build or use EMP | Click a command or press 1 through 4 | Point at a command with the reticle and press A |
 | Place a sentry or EMP | Click the target. Right click to cancel | A to place, X to cancel |
 | Zoom | Wheel or Page Up and Page Down | Shoulder buttons |
 | Pan when zoomed | Move to a field edge or click the overview | Move the reticle to the edge of the field |
+
+Hover a portrait to see that robot's range. To plan a raid, pick the gunners,
+right click a rally point, then hold Shift and right click the pump and radio
+in turn. Each robot can queue six more orders after the active one. A new
+order without Shift replaces the route. If a target is destroyed before the
+squad reaches it, the next order takes over.
 
 A pair of gunners costs 45 scrap. A howitzer costs 70. Its splash can punish a
 column but a moving target may leave the impact point. The forge queues up to
@@ -33,9 +41,10 @@ four purchases and reserves room for them against the fifteen-robot limit.
 New recruits join the selection. The army reads strength in each lane and can
 send a column to the weakest one. Red chevrons warn which approach it chose.
 
-For a balance check run `node tools/tests/run_unit.mjs --select=test_dock_orders,test_dockstrike`.
+For a balance check run `node tools/tests/run_unit.mjs --select=test_dock_orders,test_dock_tactics,test_dockstrike`.
 This covers the one-order rush, aiming with a moving camera, input events arriving
-within one tick, blocked spawns, control of the pumps and a full siege.
+within one tick, blocked spawns, formation orders, full queues, lost
+targets, control of the pumps and a full siege.
 The mouse test flanks north, rallies just inside the near lip of the pump,
 then targets the radio and jams it. Clicking on a soldier instead selects
 that soldier as the focus target. Clicking on a mortar focuses the entire

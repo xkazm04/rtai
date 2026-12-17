@@ -28,6 +28,7 @@ var goal: Vector2
 var path := PackedVector2Array()
 var lane: int
 var focus: int = -1
+var queued: Array[Vector3] = []
 
 
 func _init(serial: int, kind: Role, pos: Vector2) -> void:
@@ -102,3 +103,32 @@ func walk(tick: int, grid: DockLanes08) -> void:
 		path = path.slice(node + 1)
 	elif node > 0 and at.distance_squared_to(path[0]) > at.distance_squared_to(path[1]):
 		path.remove_at(0)
+
+
+## A move is satisfied at the destination cell, within a footprint when
+## another robot already holds that cell. A focus order waits for a kill.
+func route(s: DockFront08, point: Vector2, target: int, append: bool) -> void:
+	if not append:
+		queued.clear()
+	elif not queued.is_empty() or not path.is_empty() or s.living(focus):
+		queued.append(Vector3(point.x, point.y, target))
+		return
+	focus = target
+	s.grid.order(self, point)
+
+
+func resume_orders(s: DockFront08) -> void:
+	if focus >= 0:
+		if s.living(focus):
+			return
+	elif not path.is_empty() and at.distance_squared_to(goal) > 30. * 30.:
+		return
+	while not queued.is_empty():
+		var order: Vector3 = queued.pop_front()
+		var target := int(order.z)
+		if target >= 0 and not s.living(target):
+			continue
+		var point := s.units[target].at if target >= 0 else Vector2(order.x, order.y)
+		focus = target
+		s.grid.order(self, point)
+		return

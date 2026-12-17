@@ -1,4 +1,5 @@
 extends RefCounted
+const Ranks = preload("res://dev/field/dock/ranks.gd")
 const PORTRAIT: Texture2D = preload("res://features/characters/art/d5/portraits/rivet.png")
 const TITLES: Array[StringName] = [
 	&"DOCK__PAIR", &"DOCK__BREACH", &"DOCK__TURRET", &"DOCK__EMP", &"DOCK__ALL"
@@ -83,16 +84,7 @@ func _panel(h: DockCanvas08) -> void:
 		true
 	)
 	h.stamp("%02d   %s" % [n, _t(&"DOCK__CHOSEN")], Rect2(201, 657, 220, 37), 18, h.CREAM, true)
-	var count: int = 0
-	for p: DockPiece08 in s.units:
-		if not p.selected:
-			continue
-		var at := Vector2(216 + 26 * (count % 8), 724 + floori(count / 8.) * 34)
-		h.draw_texture_rect_region(
-			h.sprites.MEN, Rect2(at - Vector2(14, 29), Vector2(29, 29)), h.sprites.troop(p.role, 0)
-		)
-		h.meter(Rect2(at + Vector2(-12, 0), Vector2(24, 2.5)), p.fraction(), h.TEAL)
-		count += 1
+	Ranks.paint(h)
 	if not s.bench.is_empty():
 		var length: float = DockOrders08.TIME[s.bench.front()]
 		h.meter(Rect2(33, 661, 154, 6), 1. - s.lead / length, h.GOLD)
@@ -163,7 +155,7 @@ func _tip(h: DockCanvas08) -> void:
 		line = &"DOCK__HOW"
 	elif s.tick < s.until:
 		line = s.banner
-	h.stamp(_t(line), Rect2(24, 772, 690, 25), 15, h.GOLD)
+	h.stamp(_t(Ranks.tip(h, line)), Rect2(24, 772, 690, 25), 15, h.GOLD)
 	h.stamp(
 		_t(&"DOCK__PAD" if h.input.pad else &"DOCK__COMMAND"), Rect2(724, 772, 527, 25), 14, h.STEEL
 	)
