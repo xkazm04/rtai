@@ -23,10 +23,13 @@ func install(camera: Camera3D) -> void:
 	env.ssao_intensity = 3.17
 	env.ssao_light_affect = .72
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.04
+	env.tonemap_exposure = 1.137
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.078
+	env.adjustment_saturation = 1.096
 	env.tonemap_white = 4.12
 	env.glow_enabled = true
-	env.glow_intensity = .43
+	env.glow_intensity = .351
 	env.glow_hdr_threshold = .988
 	env.glow_hdr_scale = .821
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
@@ -35,8 +38,8 @@ func install(camera: Camera3D) -> void:
 	env.fog_depth_begin = 8.15
 	env.fog_depth_end = 51.08
 	env.fog_depth_curve = 1.39
-	env.fog_light_color = Color("301c45")
-	env.fog_density = .816
+	env.fog_light_color = Color("332244")
+	env.fog_density = .699
 	env.fog_sky_affect = .058
 	_haze(env)
 	camera.environment = env
@@ -58,7 +61,7 @@ func _depth(camera: Camera3D) -> void:
 
 func _haze(env: Environment) -> void:
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = .0098
+	env.volumetric_fog_density = .0079
 	env.volumetric_fog_albedo = Color("ac8fbc")
 	env.volumetric_fog_ambient_inject = .214
 	env.volumetric_fog_emission = Color("150d29")
@@ -73,8 +76,8 @@ func _key() -> void:
 	var lamp := DirectionalLight3D.new()
 	add_child(lamp)
 	lamp.rotation_degrees = Vector3(-58, -37, 0)
-	lamp.light_color = Color("ffe6cd")
-	lamp.light_energy = .61
+	lamp.light_color = Color("ffe3bf")
+	lamp.light_energy = .712
 	lamp.light_specular = .35
 	lamp.light_volumetric_fog_energy = .269
 	lamp.shadow_enabled = true
@@ -85,18 +88,18 @@ func _key() -> void:
 	var wash := DirectionalLight3D.new()
 	add_child(wash)
 	wash.rotation_degrees = Vector3(-21, 143, 0)
-	wash.light_color = Color("71c6f7")
-	wash.light_energy = .543
+	wash.light_color = Color("81dbec")
+	wash.light_energy = .68
 	wash.light_specular = .361
 	wash.light_volumetric_fog_energy = .359
 
 
 func _booth() -> void:
-	_spot(Vector3(-2.2, 6.21, 9.92), Vector3(1.34, 1.46, 7.82), Color("ffcd82"), 7., 33.)
+	_spot(Vector3(-2.2, 6.21, 9.92), Vector3(1.34, 1.46, 7.82), Color("ffd685"), 8.62, 33.)
 	_spot(Vector3(5., 5., 4.66), Vector3(2., 1.9, 7.1), JAZZ, 5.7, 37.)
-	_pool(Vector3(2.33, 1.4, 9.91), HONEY, 1.63, 3.8)
+	_pool(Vector3(2.33, 1.4, 9.91), HONEY, 2.19, 3.8)
 	_pool(Vector3(-3.48, 1.42, 8.86), JAZZ, 1.92, 3.7)
-	_pool(Vector3(.001, .6, 4.626), AQUA, 2.4, 5.28)
+	_pool(Vector3(.001, .6, 4.626), AQUA, 3.7, 5.78)
 	_pool(Vector3(-4.37, 3., 6.08), HONEY, 2.7, 4.48)
 
 

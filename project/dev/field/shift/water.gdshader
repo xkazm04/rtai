@@ -52,6 +52,15 @@ vec3 quayside(vec2 p, float w) {
 	return (gold+fringe)*smoothstep(.0,.234,d);
 }
 
+float shard(vec2 p, float seed) {
+	vec2 cell = floor(p);
+	float shift = n(cell + vec2(41.7,21.5));
+	vec2 local = (fract(p)-.5) * vec2(.634,1.941);
+	float size = .224 * smoothstep(.64,.951,shift);
+	float energy = max(0.,sin(beat*2.853+seed+shift*42.3));
+	return (1.-smoothstep(.001,.043+size,length(local)))*energy*energy;
+}
+
 float bow_wave(vec2 p, float w) {
 	float route=beat*.073-1.36;
 	vec2 skiff=vec2(-7.3+18.47*sin(route),-22.39+.623*cos(route));
@@ -63,16 +72,17 @@ float bow_wave(vec2 p, float w) {
 }
 
 void fragment(){
-	vec2 p=world.xz*vec2(.91,4.);
+	vec2 p=world.xz*vec2(1.316,5.17);
 	float a=noise(p+vec2(beat*.27,beat*.68))+.34*noise(p*2.7-vec2(beat,-beat*.38));
 	float b=noise(p*.51*.77+vec2(beat*.32,-beat*.4));
-	float wave=a*.55+b*.45;
-	float glint=smoothstep(.71,.928,wave);
+	float detail=noise(p*2.577+vec2(-.327, .956)*beat);
+	float wave=a*.435+b*.382+detail*.228;
+	float glint=smoothstep(.729,.839,wave);
 	vec3 dir=normalize(world-CAMERA_POSITION_WORLD);
 	float u=atan(dir.x,dir.z)/6.283185*5.+.14*(wave-.45);
 	vec3 mirrored=texture(pane,vec2(u,.73+dir.y*.23+(a-.6)*.426)).rgb;
 	float bank=noise(world.xz*.19);
-	vec3 base=mix(vec3(.002,.011,.036),vec3(.008,.123,.114),bank*wave*1.354);
+	vec3 base=mix(vec3(.003,.052,.059),vec3(.014,.229,.198),bank*wave*1.51);
 	float streak=pow(max(0.,sin(world.x*.986+wave*1.33)),8.);
 	vec3 source=mix(vec3(.016,.626,.551),vec3(1.,.386,.133),streak);
 	float spill=plume(world.xz-vec2(-.346,-26.933),a)+plume(world.xz-vec2(12.628,-26.933),b);
@@ -81,6 +91,9 @@ void fragment(){
 	METALLIC=.912;
 	ROUGHNESS=.264+.085*wave;
 	SPECULAR=.354;
-	EMISSION=base*.87+mirrored*.153+glint*source*.21+vec3(.012,.417,.352)*spill;
+	EMISSION=base*.87+mirrored*.277+glint*source*.82+vec3(.012,.417,.352)*spill;
+	vec2 broken = world.xz*vec2(2.2,5.3) + .36*vec2(a,b);
+	EMISSION += shard(broken, 2.7)*source*2.05;
+	EMISSION += shard(broken*1.77, wave)*vec3(.241,.839,.816);
 	EMISSION+=quayside(world.xz,wave-.47)+vec3(.117,.583,.528)*bow_wave(world.xz,a-.617);
 }

@@ -28,7 +28,7 @@ void fragment() {
 	vec2 uv=SCREEN_UV;
 	float z=depth_at(uv,INV_PROJECTION_MATRIX);
 	vec3 n=textureLod(normal_map,uv,0.).rgb*2.-1.;
-	vec2 px=clamp(VIEWPORT_SIZE.y/783.,1.,2.183)/VIEWPORT_SIZE;
+	vec2 px=clamp(VIEWPORT_SIZE.y/715.,1.,2.183)/VIEWPORT_SIZE;
 	vec2 d=vec2(px.x,0.);
 	vec2 e=vec2(0.,px.y);
 	vec2 a=contour(uv+d,n,z,INV_PROJECTION_MATRIX);
@@ -38,7 +38,7 @@ void fragment() {
 	float silhouette=smoothstep(.15,1.21,a.r+b.r+c.r+f.r);
 	float seam=smoothstep(.3,1.23,a.g+b.g+c.g+f.g);
 	float distance_fade=1.-smoothstep(8.9,19.82,z);
-	float dark=max(.812*silhouette,.51*seam);
+	float dark=max(.874*silhouette,.622*seam);
 	ALBEDO=vec3(.012,.004,.014);
 	ALPHA=dark*distance_fade;
 }

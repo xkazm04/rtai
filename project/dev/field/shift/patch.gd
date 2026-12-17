@@ -17,11 +17,32 @@ func head() -> Mesh:
 	_cap()
 	drum(Vector3(0, .154, -.03), .293, .085, JADE)
 	drum(Vector3(0, .273, -.039), .32, .19, WHITE)
+	_facings()
 	drum(Vector3(0, .371, -.04), .334, .035, PINE)
 	drum(Vector3(0, .397, -.04), .31, .02, FROST)
 	box(Vector3(0, .272, .285), Vector3(.175, .057, .024), PINE, .007)
 	box(Vector3(0, .272, .285), Vector3(.056, .178, .026), PINE, .007)
 	return finish()
+
+
+func _facings() -> void:
+	var brow := Vector3(0, -.015, .425)
+	box(brow, Vector3(.323, .14, .02), COAL, .019)
+	studs(brow - Vector3.BACK * .015, .169, .071, BOLT, .008)
+	for s: float in [-1., 1.]:
+		var z := Vector3(.267 * s, .0, .0)
+		hoop(z, .106, .012, INLAY, AXLE)
+		hoop(z + Vector3(.027 * s, .0, .0), .068, .009, BOLT, AXLE)
+		var p := Vector3(.199 * s, -.017, .178)
+		box(p, Vector3(.062, .206, .238), FROST, .027)
+		for j: int in 3:
+			var bar_pos := p + Vector3(.028 * s, -.051 + j * .041, 0.)
+			box(bar_pos, Vector3(.018, .017, .123), PINE, .007)
+		var mark := Vector3(.14 * s, .272, .253)
+		drum(mark, .014, .028, PLATE, FACE)
+		drum(mark + Vector3.BACK * .013, .007, .01, INLAY, FACE)
+		var lip := Vector3(.137 * s, -.087, .309)
+		tube(lip, lip + Vector3(0, -.071, .0), .014, PLATE)
 
 
 func pulse() -> Mesh:
@@ -46,6 +67,8 @@ func torso() -> Mesh:
 	drum(Vector3(0, 2.035, 0), .089, .482, NAVY)
 	drum(Vector3(0, 2.013, 0), .095, .079, BOLT)
 	drum(Vector3(0, 1.825, 0), .184, .175, FROST)
+	for i: int in 6:
+		drum(Vector3(0, 1.93 + i * .041, 0), .104, .019, BOLT if i % 3 == 0 else ASH)
 	box(Vector3(0, 1.654, 0), Vector3(.475, .416, .366), JADE, .098)
 	box(Vector3(0, 1.682, .085), Vector3(.47, .27, .325), WHITE, .066)
 	box(Vector3(0, 1.37, 0), Vector3(.37, .21, .301), PINE, .058)
@@ -69,7 +92,16 @@ func torso() -> Mesh:
 
 
 func arm() -> Mesh:
-	drum(Vector3.ZERO, .121, .121, IVORY, AXLE)
+	drum(Vector3.ZERO, .129, .168, PINE, AXLE)
+	oval(Vector3(0, -.048, 0), Vector3(.105, .144, .116), IVORY)
+	for side: float in [-1., 1.]:
+		var bolt := Vector3(.086 * side, 0, 0)
+		drum(bolt, .103, .023, WHITE, AXLE)
+		drum(bolt + Vector3.RIGHT * .017 * side, .043, .031, PLATE, AXLE)
+		drum(bolt + Vector3.RIGHT * .032 * side, .026, .016, BOLT, AXLE)
+		drum(Vector3(.073 * side, -.317, 0), .056, .031, ASH, AXLE)
+		drum(Vector3(.092 * side, -.317, 0), .026, .011, INLAY, AXLE)
+	drum(Vector3(0, -.204, 0), .088, .035, JADE)
 	drum(Vector3(0, -.149, 0), .084, .294, WHITE)
 	drum(Vector3(0, -.322, 0), .082, .144, COAL, AXLE)
 	return finish()
@@ -78,6 +110,7 @@ func arm() -> Mesh:
 func fist() -> Mesh:
 	drum(Vector3(0, -.166, 0), .086, .278, WHITE)
 	drum(Vector3(0, -.29, 0), .082, .05, PINE)
+	drum(Vector3(0, -.248, 0), .089, .023, BOLT)
 	box(Vector3(0, -.367, 0), Vector3(.149, .154, .121), ASH, .03)
 	for z: int in 3:
 		box(Vector3(0, -.402, .056 * (z - 1)), Vector3(.156, .081, .047), COAL, .009)
@@ -89,6 +122,14 @@ func board() -> Mesh:
 	box(Vector3(0, 0, -.026), Vector3(.386, .469, .015), FROST, .006)
 	box(Vector3(0, .241, .001), Vector3(.147, .066, .07), BOLT, .02)
 	box(Vector3(0, 0, .027), Vector3(.18, .055, .012), JADE, .006)
+	for s: int in [-1, 1]:
+		box(Vector3(.202 * s, 0., .023), Vector3(.018, .391, .016), INLAY, .006)
+	for k: int in 6:
+		box(
+			Vector3(.022 * k - .054, -.169, .027),
+			Vector3(.012, .023, .008),
+			MINT if k < 2 else PINE
+		)
 	box(Vector3(0, 0, .027), Vector3(.056, .18, .012), JADE, .006)
 	studs(Vector3(0, 0, .029), .182, .226, INLAY, .009)
 	for i: int in 5:

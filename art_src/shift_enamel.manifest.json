@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "file": "project/dev/field/shift/enamel.png",
+      "prompt": "Create a SQUARE full-bleed tileable albedo texture for a 3D game character's enamel material. One flat seamless surface, orthographic 1:1, no perspective, no light source, no baked highlights or shadows, edge to edge, no border. This is the OFF-WHITE lacquered ivory paint on the worn little industrial robot in the reference. Do NOT draw the robot or any objects. It is ONLY a close-up scan of the scratched surface of his helmet as a 12-inch by 12-inch square sample. High-quality hand-inked adult graphic novel aesthetic, fine flat animation cel painting. Main color is pale bone white. Include beautiful deliberate fine black detail work around small irregular rust chips where it was struck, slight ochre pooling along a few hairline scratches, dark fine broken lines, rust fleck clusters, subtle diagonal hatching at two or three abrasions and a few thin streaks of rusty orange grime. Lively, sparse variation in very small scale hand-drawn markings. Paint chips like tiny uneven islands of black-brown raw iron with edges of vermilion rust. Draw most of it, at least 83 percent, as clean smooth ivory enamel where paint hasn't chipped away, still with visible fine warm graphic scratches. Distribute wear across the image surface, never concentrate wear along borders. No panels, no bolt holes, no mechanical parts, no edges or corners, no lettering or symbols, no frame. A single square seamless hand-painted material texture, consistent scale throughout, neutral diffuse light and high-fidelity precise line work.",
+      "transparent": false,
+      "references": [
+        "project/dev/field/shift/den_rivet.png"
+      ],
+      "sha256": "42f3283e360ee0dc360b477ff15cdf9fdf68072c182d6368e3484f1dabb539dd"
+    }
+  ]
+}

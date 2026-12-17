@@ -50,3 +50,30 @@ func test_tread_shoes_round_both_idlers_and_meet_at_the_seam() -> void:
 			var b := drive.link_at(edge + .0001, x)
 			assert_lt(a.origin.distance_to(b.origin), .00021)
 			assert_gt(a.basis.y.dot(b.basis.y), .999)
+
+
+func test_camera_returns_control_after_finding_each_record() -> void:
+	const Close = preload("res://dev/field/shift/coverage.gd")
+	var c := ShiftCase01.new()
+	var lens := Camera3D.new()
+	autofree(lens)
+	var wide := Transform3D(Basis.IDENTITY, Vector3(1.4, 6.306, 10.221))
+	for i: int in 3:
+		var director := Close.new()
+		c.site = i + 1
+		c.leader = ShiftQuay01.SPECIALIST[c.site]
+		c.talk(ShiftCase01.Page.FINDING)
+		var spot := c.quay.position3(c.site)
+		for tick: int in 168:
+			lens.transform = wide.translated(spot)
+			lens.fov = 49.
+			if tick == 131:
+				c.leave()
+			director.view(c, lens, spot)
+			if tick == 88:
+				var chest := spot + Vector3.UP * Close.HEIGHTS[c.leader]
+				var delta := lens.transform.origin.direction_to(chest)
+				assert_gt(delta.dot(-lens.basis.z), .97)
+				assert_lt(lens.fov, 43.)
+		assert_true(lens.transform.is_equal_approx(wide.translated(spot)))
+		assert_eq(lens.fov, 49.)

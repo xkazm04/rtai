@@ -8,7 +8,7 @@ var lower: Array[MeshInstance3D] = []
 var arms: Array[MeshInstance3D] = []
 var hands: Array[MeshInstance3D] = []
 var role: int
-var _chart: MeshInstance3D
+var chart: MeshInstance3D
 var _pulse: MeshInstance3D
 var _phase: float = 0.
 var _gait: float = 0.
@@ -52,7 +52,7 @@ func _worker() -> void:
 	head = ShiftKit01.mount(body, RivetShell3D.new().helmet(), _ink)
 	head.scale = Vector3.ONE * 1.18
 	@warning_ignore("return_value_discarded")
-	ShiftKit01.mount(head, Kit.new().hardware(), _ink)
+	ShiftKit01.mount(head, preload("res://dev/field/shift/mask.gd").new().hardware(), _ink)
 	upper.append(ShiftKit01.mount(self, Kit.new().thigh(), _ink))
 	lower.append(ShiftKit01.mount(upper[0], Kit.new().boot(), _ink))
 	arms.append(ShiftKit01.mount(body, Kit.new().arm(), _ink))
@@ -68,9 +68,9 @@ func _medic() -> void:
 	lower.append(ShiftKit01.mount(upper[0], Kit.new().boot(), _ink))
 	arms.append(ShiftKit01.mount(body, Kit.new().arm(), _ink))
 	hands.append(ShiftKit01.mount(arms[0], Kit.new().fist(), _ink))
-	_chart = ShiftKit01.mount(body, Kit.new().board(), _ink)
-	_chart.position = Vector3(0, 1.561, .546)
-	_chart.rotation.x = .406
+	chart = ShiftKit01.mount(body, Kit.new().board(), _ink)
+	chart.position = Vector3(0, 1.561, .546)
+	chart.rotation.x = .406
 
 
 func _tracks() -> void:
@@ -128,9 +128,9 @@ func _step(i: int, t: float, working: bool) -> void:
 	if role == 1:
 		arms[i].rotation = Vector3(-.406, .01, side * .022)
 		hands[i].rotation = Vector3(-1.428, side * -.202, side * -.097)
-		_chart.rotation.y = 0.
-		_chart.position.y = 1.561
-		_chart.rotation.x = .421 + .041 * sin(t * 3.75)
+		chart.rotation.y = 0.
+		chart.position.y = 1.561
+		chart.rotation.x = .421 + .041 * sin(t * 3.75)
 
 
 func operate(trial: ShiftTrial01, leading: bool) -> void:
@@ -152,8 +152,8 @@ func operate(trial: ShiftTrial01, leading: bool) -> void:
 		arms[1].rotation.x -= .521 + trial.cursor * .446 - punch * .429
 		hands[1].rotation.y += .916 * value
 	elif role == 1:
-		_chart.rotation.y = .461 * value
-		_chart.position.y -= .062 * punch
+		chart.rotation.y = .461 * value
+		chart.position.y -= .062 * punch
 		hands[1].rotation.x -= .153 * punch
 
 
@@ -166,7 +166,7 @@ func salute(age: int) -> void:
 		arms[1].rotation.x -= rise * 1.78
 		arms[1].rotation.z += rise * .49
 	elif role == 1:
-		_chart.position.y += .147 * rise
+		chart.position.y += .147 * rise
 		hands[0].rotation.x -= .484 * rise
 		hands[1].rotation.x -= .484 * rise
 

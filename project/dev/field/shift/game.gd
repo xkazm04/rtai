@@ -18,6 +18,7 @@ var _pilot := preload("res://dev/field/shift/pilot.gd").new()
 var _sound := preload("res://dev/field/shift/sound.gd").new()
 var _hud := ShiftHUD01.new()
 var _lens := Camera3D.new()
+var _coverage := preload("res://dev/field/shift/coverage.gd").new()
 var _sampling := preload("res://dev/field/lens.gd").new()
 var _calm: bool
 var _push: float = 0.
@@ -38,7 +39,10 @@ func _ready() -> void:
 	add_child(_booth)
 	_booth.build(enamel)
 	add_child(_crew)
-	_crew.build(enamel, _calm)
+	var worn := enamel.duplicate() as ShaderMaterial
+	worn.set_shader_parameter(&"crew", true)
+	worn.set_shader_parameter(&"painted", preload("res://dev/field/shift/enamel.png"))
+	_crew.build(worn, _calm)
 	add_child(_sound)
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -132,9 +136,11 @@ func _sync() -> void:
 	_lens.position = _focus + eye
 	_lens.look_at(_focus + aim)
 	_lens.fov = lerpf(41.8, 48.5, weight)
+	if not _calm:
+		_coverage.view(state, _lens, _focus)
 	var focus := _lens.attributes as CameraAttributesPractical
-	focus.dof_blur_amount = lerpf(.045, .018, weight)
-	focus.dof_blur_far_distance = lerpf(12.81, 18.86, weight)
+	focus.dof_blur_amount = lerpf(.028, .011, weight)
+	focus.dof_blur_far_distance = lerpf(14.31, 20.48, weight)
 	_crew.sync(state)
 	_booth.animate(state, weight, _crew.actors[0].body)
 	_port.sync(state)

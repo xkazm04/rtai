@@ -90,7 +90,7 @@ func row_box(i: int) -> Rect2:
 
 
 func portrait_box(i: int) -> Rect2:
-	var s: float = 82. if state.mode == ShiftCase01.Mode.TALK else 72.
+	var s: float = 79. if state.mode == ShiftCase01.Mode.TALK else 72.
 	return Rect2(Vector2(19, 22 + i * (s + 17.)), Vector2(s, s + 3.))
 
 

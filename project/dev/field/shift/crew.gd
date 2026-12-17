@@ -1,6 +1,7 @@
 extends Node3D
 ## A short breadcrumb trail makes the crew round corners behind their leader.
 var actors: Array[ShiftActor01] = []
+var _eyes := preload("res://dev/field/shift/expressions.gd").new()
 var _lines := preload("res://dev/field/shift/lines.gd").new()
 var _blocking := preload("res://dev/field/shift/blocking.gd").new()
 var _ring: MeshInstance3D
@@ -121,7 +122,6 @@ func _follow(c: ShiftCase01, i: int, to: Vector2, walking: bool) -> void:
 	node.position = p
 	node.rotation.y = lerp_angle(node.rotation.y, yaw, .187)
 	if c.tick == 0:
-		node.position = p
 		node.rotation.y = yaw
 		shift = 0.
 	_pose(c, i, shift, talking)
@@ -146,6 +146,7 @@ func _pose(c: ShiftCase01, i: int, shift: float, talking: bool) -> void:
 		voice = _lines.speaker(c)
 	var speaker: bool = talking and i == voice
 	node.animate(c.tick, shift, speaker, c.mode == ShiftCase01.Mode.WORK and speaker)
+	_eyes.react(node, c, talking, voice)
 	if talking and c.mode == ShiftCase01.Mode.WORK:
 		node.operate(c.trades, speaker)
 	elif talking and c.page == ShiftCase01.Page.FINDING and speaker:

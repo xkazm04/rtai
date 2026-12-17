@@ -12,6 +12,7 @@ var _knuckle: MeshInstance3D
 var _support: MeshInstance3D
 var _trip := preload("res://dev/field/shift/trip.gd").new()
 var _seal: float = 0.
+var _fury: float = 0.
 
 
 func build(material: Material) -> void:
@@ -46,6 +47,7 @@ func build(material: Material) -> void:
 
 func animate(c: ShiftCase01, zoom: float, rivet: Node3D) -> void:
 	var t: float = c.tick / 60.
+	_portholes(c, t)
 	if c.aired >= 0:
 		_trip.animate(c.aired, _head, _chest, _reach)
 		_case.handoff(c, _hand, rivet, 0.)
@@ -69,6 +71,20 @@ func animate(c: ShiftCase01, zoom: float, rivet: Node3D) -> void:
 	_knuckle.rotation.z = -.194
 	_reply(c)
 	_case.handoff(c, _hand, rivet, _seal)
+
+
+func _portholes(c: ShiftCase01, t: float) -> void:
+	var risk := c.warned or c.count > 1
+	var talk := c.mode == ShiftCase01.Mode.TALK and c.site == ShiftQuay01.Site.DESK
+	var heat := 1. if talk and risk else .0
+	if c.aired >= 0:
+		heat = 1. - smoothstep(19., 89., c.aired)
+	_fury = move_toward(_fury, heat, .041)
+	_head.set_instance_shader_parameter(&"furnace", _fury)
+	if c.aired < 0:
+		var pulse := .873 + .189 * sin(t * 3.841) + .114 * sin(t * 6.713)
+		var stress := .618 + .242 * sin(t * 11.)
+		_head.set_instance_shader_parameter(&"power", pulse + stress * _fury)
 
 
 func _distress(age: int) -> void:
