@@ -110,6 +110,14 @@ function prints(pick, ref, ticks) {
   return ticks.map(t => frame(dir + t + '.png', [3840, 2160]));
 }
 
+// The bonus shots are exclusive to this pass. Verify the same run and a
+// captured UHD tick, without requiring that the old build photographed it.
+export function bonusTick(ref, review, tick) {
+  matchPrint(ref, review, []);
+  if (!Number.isInteger(tick) || tick < 1 || tick > review.ticks) throw Error('Invalid bonus tick');
+  return review.frames.includes(tick);
+}
+
 function extras(pick, ref) {
   const best = {
     M09: [[4820, 'Released']],
@@ -118,8 +126,7 @@ function extras(pick, ref) {
   };
   const dir = 'uhd/' + pick + '/';
   const review = read(dir + 'review.json');
-  return best[pick].filter(([tick]) => review.frames.includes(tick)).map(([tick, title]) => {
-    matchPrint(ref, review, [tick]);
+  return best[pick].filter(([tick]) => bonusTick(ref, review, tick)).map(([tick, title]) => {
     return [title, frame(dir + tick + '.png', [3840, 2160])];
   });
 }

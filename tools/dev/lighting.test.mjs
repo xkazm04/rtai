@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lights, pair, matchWide, matchPrint, checkFrame } from './lighting.mjs';
+import { lights, pair, matchWide, matchPrint, bonusTick, checkFrame } from './lighting.mjs';
 import { timeline } from './pick.mjs';
 import { directions } from './field.mjs';
 
@@ -65,4 +65,13 @@ test('lighting: poster and movie passes have separate size and tick checks', () 
   assert.throws(() => matchPrint(plain, { ...image, px: '(1920.0, 1080.0)' }, [1]), /HUD-free/);
   assert.throws(() => matchPrint(plain, { ...image, pixels: '(1920, 1080)' }, [1]), /HUD-free/);
   assert.throws(() => matchPrint(plain, image, [150]), /Unpaired/);
+});
+
+test('lighting: current-only 4K links do not change the required split-view pairs', () => {
+  const shot = { ...plain, frames: [140], px: '(3840.0, 2160.0)', pixels: '(3840, 2160)', clean: true };
+  assert.ok(bonusTick(plain, shot, 140));
+  assert.ok(!bonusTick(plain, shot, 200));
+  assert.throws(() => bonusTick(plain, shot, 4101), /Invalid bonus/);
+  assert.throws(() => bonusTick(plain, { ...shot, ticks: 4101 }, 140), /mismatch/);
+  assert.throws(() => matchPrint(plain, shot, [140]), /Unpaired/);
 });
