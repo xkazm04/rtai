@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTAI · Night shift</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6f3eb;--quiet:#adb2bd;--surface:#14161a;--line:#31343c;--a:#ffc093;--cut:48%;--num:'Cascadia Mono',Consolas,monospace}
+body{margin:0;background:#0d0e11;color:var(--ink);font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+main{width:min(96%,1660px);margin:0 auto 60px}
+h1,h2,p{margin:0}
+button,a,summary,input,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button,select{border:0;background:none;padding:0}
+a{text-decoration:none}
+button{font-weight:600;white-space:nowrap;line-height:1.2}
+:is(button,a,select,summary):hover{color:white;background:#ffffff0d}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+[hidden]{display:none!important}
+.mono,small,time,output{font:12px/1.3 var(--num);letter-spacing:.035em}
+.tag{font:600 11px/1.3 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.17em}
+.row,nav,.modes,.controls,header,.metric,.group{display:flex;align-items:center}
+.row,header,.metric{justify-content:space-between;gap:12px}
+header{height:74px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.logo{font:1000 italic 29px/.95 'Arial Black',system-ui;letter-spacing:-.08em;transform:skewX(-6deg)}
+.brand{display:flex;align-items:center;gap:15px}
+.brand .tag{color:var(--quiet);padding-left:17px;border-left:1px solid #444852}
+nav{height:100%;gap:6px}
+nav button{position:relative;display:flex;align-items:center;gap:10px;height:100%;color:#b5b8c2;padding:0 20px;font-size:15px}
+nav button:after{content:'';position:absolute;inset:auto 0 -1px;height:3px;transform:scaleX(0);background:var(--a)}
+nav button[aria-pressed=true]:after{transform:none}
+nav button[aria-pressed=true]{color:var(--ink)}
+nav small{font-weight:700;color:var(--t)}
+.mainlink{background:var(--a);color:#141519;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:10px 15px;border-radius:4px}
+.mainlink:hover{background:#fff;color:#0b0c0e}
+svg{display:block;width:17px;height:17px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,23vw,348px);align-items:start;gap:clamp(18px,2.1vw,38px)}
+.stage{position:relative;aspect-ratio:8/5;width:100%;background:#030406;isolation:isolate;overflow:hidden;--cut:48%;user-select:none;container-type:inline-size}
+.stage :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.stage video{cursor:pointer}
+.stage .before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.stage[data-view=before] .before{clip-path:none}
+.stage[data-view=before] .current,.stage[data-view=after] .before{visibility:hidden}
+.stage:is([data-view=art],[data-view=hd]) :is(.before,.current),.stage:not([data-view=art],[data-view=hd]) #art{visibility:hidden}
+#drag{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:pan-y;appearance:none}
+#drag::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:2px}
+.stage:not([data-view=split]) :is(#drag,.handle,.flag){display:none}
+.handle{pointer-events:none;position:absolute;left:var(--cut);top:0;bottom:0;background:#fff;width:2px;box-shadow:0 0 4px #000b}
+.handle b{display:grid;place-items:center;position:absolute;top:50%;height:40px;width:40px;left:1px;background:white;color:#101216;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 2px 10px #0006}
+.flag{position:absolute;top:12%;color:white;background:#101115e8;border:1px solid #ffffff42;left:10px;padding:5px 10px;border-radius:2px;pointer-events:none}
+.flag.right{right:10px;left:auto;color:var(--a)}
+.stage:has(#drag:focus-visible){outline:2px solid white;outline-offset:3px}
+.toolbar{background:var(--surface);padding:10px 12px;border-top:1px solid #2f3238;flex-wrap:wrap}
+.modes{gap:4px}
+.modes button,.tool{display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 12px;border-radius:3px;font-size:14px;color:#c1c5ce}
+.modes [aria-pressed=true]{background:var(--a);color:#15151a}
+.tool{border:1px solid #3c4047;color:var(--ink)}
+.tool.primary{background:#ebedf1;color:#121419;border:0}
+.tool.primary:hover{background:white}
+.group{gap:8px;flex-wrap:wrap}
+.select{display:flex;gap:5px;align-items:center;font-size:13px;color:var(--quiet)}
+select{padding:5px 3px;border:0;background:var(--surface);border-radius:3px}
+.controls{background:#191b20;padding:8px 10px;gap:9px}
+.controls button{width:30px;display:grid;place-items:center;height:32px}
+.controls input{min-width:40px;flex:1}
+.controls output{font-size:13px;color:var(--a)}
+.controls select{font-family:var(--num);font-size:13px}
+input[type=range]{accent-color:var(--a)}
+.caption{padding:13px 0 9px;min-height:42px}
+.caption span{color:var(--quiet);font-size:13px}
+.caption strong{color:var(--ink);font-weight:600}.caption a{white-space:nowrap}
+.caption a,.line a{color:var(--a)}
+aside{padding-top:2px;min-width:0}
+aside .tag{color:var(--a);margin:0 0 8px}
+aside h1{font:700 clamp(32px,3vw,49px)/.99 Bahnschrift,'Segoe UI',sans-serif;letter-spacing:-.052em;text-wrap:balance}
+aside p{color:#c1c4cb;margin:13px 0 21px;text-wrap:pretty}
+h2{font-size:15px;font-weight:650;line-height:1.2}
+#takes{margin:13px 0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#takes button{position:relative;border-radius:2px;overflow:hidden;aspect-ratio:8/5;box-shadow:0 0 0 1px #ffffff18;background:#1a1b20}
+#takes img{width:100%;height:100%;object-fit:cover;opacity:.82}
+#takes button:hover img,#takes button[aria-pressed=true] img{opacity:1}
+#takes button[aria-pressed=true]{box-shadow:0 0 0 2px var(--a)}
+#takes small{position:absolute;bottom:0;right:0;background:#101216d9;padding:2px 4px;font-size:11px;color:#eee}
+#takes button[aria-pressed=true] small{background:var(--a);color:#141414;font-weight:bold}
+.jump{display:flex;gap:5px}
+.jump button{width:31px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:3px}
+.card{border-top:1px solid var(--line);padding:14px 0 2px}
+.metric{font-size:14px;padding:3px 0;color:var(--quiet)}
+.metric b{color:var(--ink);font:13px var(--num)}
+.metric strong{color:var(--a)}
+.quiet{color:var(--quiet)}
+.side-note{font-size:13px;color:var(--quiet);margin:6px 0 0}
+summary{font-weight:600;padding:11px 0}
+details{border-top:1px solid var(--line);margin-top:7px}
+details p{font-size:14px;color:#c4c6cf;margin:4px 0 12px;max-width:84ch}
+code{font:13px var(--num);overflow-wrap:anywhere;user-select:all;color:var(--a)}
+.line{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-bottom:12px}
+.line a{font-size:14px;font-weight:600}
+#movies{gap:10px;font-size:13px}#gameCut{margin:0 0 14px}footer{padding-top:20px;color:var(--quiet);font-size:12px}
+dialog{background:#111318;color:var(--ink);width:min(97vw,1440px);max-width:100%;max-height:100vh;padding:0;border:1px solid #444853}
+dialog::backdrop{background:#000d}
+dialog .row{padding:10px 18px}
+dialog video{display:block;width:100%;max-height:calc(100vh - 100px);background:#000}
+#viewer:fullscreen,#viewer.wide{background:#090a0d;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0}
+#viewer.wide{position:fixed;inset:0;z-index:10}
+#viewer:is(:fullscreen,.wide) .stage{width:min(100vw,calc((100dvh - 136px) * 1.6))}
+#viewer:is(:fullscreen,.wide) :is(.toolbar,.controls){width:min(100vw,calc((100dvh - 136px) * 1.6));justify-content:center}
+#viewer:is(:fullscreen,.wide) .caption{display:none}
+#error{background:#4b2224;color:white;font-size:15px;padding:10px}
+@media(min-width:1051px) and (max-height:930px){
+main{max-width:max(1120px,calc((100vh - 193px) * 1.6 + clamp(290px,23vw,348px) + 32px))}
+header{height:62px;margin-bottom:17px}
+aside p{margin:10px 0 13px;font-size:14px}
+}
+@media(max-width:1210px){
+nav button{padding:0 11px;font-size:14px}
+nav small{display:none}
+.brand .tag{font-size:10px}
+.toolbar{gap:8px}
+.modes button,.tool{padding:0 9px}
+}
+@media(max-width:1050px){
+main{width:95%;max-width:875px}
+header{height:auto;flex-wrap:wrap;padding-top:13px;gap:4px;margin-bottom:12px}
+nav{order:3;flex:100%;margin-top:6px;height:47px;justify-content:space-around}
+nav button{padding:0 5px}
+nav small{display:block}
+.layout{grid-template-columns:minmax(0,1fr);gap:8px}
+aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+aside .card{grid-column:1/-1}
+.mainlink{padding:8px 12px}
+}
+@media(max-width:680px){
+nav button{font-size:clamp(11px,3.2vw,15px);padding:0 2px}
+nav small,.brand .tag,.caption .extra,.modes svg{display:none}
+aside{display:flex;flex-direction:column;gap:0}
+aside h1{font-size:34px}
+aside p{margin:8px 0 14px}
+.toolbar{padding:8px;gap:6px;justify-content:center}
+.caption{padding:10px 0}
+.caption span,.caption a{font-size:12px}
+.controls{gap:4px;padding:5px}
+.controls button{width:25px}
+.controls output{font-size:11px;letter-spacing:0}
+.controls .end{display:none}
+.modes button,.tool{padding:0 7px;min-height:33px;font-size:13px}dialog .row{flex-wrap:wrap}
+#takes{gap:9px}
+.flag{font-size:9px}
+.handle b{height:30px;width:30px}
+#viewer:is(:fullscreen,.wide) :is(.stage,.toolbar,.controls){width:100%}
+}
+</style>
+<style>@media(max-width:380px){.modes button{padding-inline:4px;font-size:12px}}</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM15 4h4v16h-4z" fill="currentColor"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></symbol>
+<symbol id="divide" viewBox="0 0 24 24"><path d="M12 2v20M6 9l-3 3 3 3M18 9l3 3-3 3M3 12h5m8 0h5"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l6-6 4 4 3-3 5 5M15 8h1"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 9q3 3 0 6M19 6q6 6 0 12"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 10l5 5M16 15l5-5"/></symbol>
+</svg>
+<main>
+<header>
+<div class="brand"><div class="logo">RTAI</div><div class="tag">Night shoot</div></div>
+<nav id="games" aria-label="Game"></nav>
+<button id="cut" class="mainlink"><svg><use href="#play"/></svg>Watch 60s reel</button>
+<small class="quiet" id="progress" hidden>First look</small>
+</header>
+<div id="error" role="alert" hidden></div>
+<section class="layout">
+<div>
+<div id="viewer">
+<div class="stage" data-view="after" id="stage">
+<img class="current" id="now" alt="">
+<img class="before" id="then" alt="">
+<video class="current" id="film" playsinline preload="none" hidden></video>
+<video class="before" id="prior" playsinline preload="none" muted hidden></video>
+<img id="art" alt="">
+<small class="flag" id="earlier">Original</small><small class="flag right" id="later">New</small>
+<div class="handle"><b><svg><use href="#divide"/></svg></b></div>
+<input id="drag" type="range" min="0" max="100" step="0.1" value="48" aria-label="Compare earlier and new gameplay">
+</div>
+<div class="controls" id="transport" hidden>
+<button id="toggle" aria-label="Play or pause"><svg><use href="#play"/></svg></button>
+<button id="back" title="Previous frame" aria-label="Previous frame"><svg><use href="#left"/></svg></button>
+<button id="advance" title="Next frame" aria-label="Next frame"><svg><use href="#right"/></svg></button>
+<input type="range" id="position" min="0" value="0" step="1" aria-label="Movie frame">
+<output id="clock">00:00</output><small class="quiet end" id="end"></small>
+<select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select>
+<button id="volume" title="Toggle sound" aria-label="Toggle sound"><svg><use href="#sound"/></svg></button>
+</div>
+<div class="toolbar row">
+<div class="modes" aria-label="Compare">
+<button data-show="after">New</button>
+<button data-show="split"><svg><use href="#divide"/></svg>Split</button>
+<button data-show="before">Earlier</button>
+<button id="cleanButton" data-show="hd">Clean HD</button>
+<button data-show="art">Concept</button>
+</div>
+<div class="group">
+<label class="select" id="against"><select id="basis" aria-label="Compare with"><option value="prior">vs. original</option><option value="first">vs. hour 1</option></select></label>
+<button id="mode" class="tool primary"><svg><use href="#play"/></svg><span>Play from here</span></button>
+<button id="zoom" class="tool" aria-label="Toggle fullscreen" title="Fullscreen"><svg><use href="#expand"/></svg></button>
+</div>
+</div>
+<div class="caption row"><span id="label" aria-live="polite"></span><a class="mono" id="open" target="_blank" rel="noopener">Open PNG ↗</a></div>
+</div>
+</div>
+<aside>
+<div>
+<div id="kicker" class="tag"></div>
+<h1 id="title"></h1>
+<p id="notes"></p>
+</div>
+<div>
+<div class="row"><h2>Key moments</h2><div class="jump"><button id="prev" aria-label="Previous moment"><svg><use href="#left"/></svg></button><button id="next" aria-label="Next moment"><svg><use href="#right"/></svg></button></div></div>
+<div id="takes"></div>
+<div class="line" id="movies"><button class="tool" id="full"><svg><use href="#play"/></svg>Full run <small id="duration"></small></button><a id="raw" target="_blank" rel="noopener">MP4 ↗</a><a id="hdLink" target="_blank" rel="noopener">1080p ↗</a></div>
+</div>
+<div class="card">
+<div class="row"><h2 id="pass"></h2><small class="quiet">1280 × 800</small></div>
+<div id="metrics"></div>
+<p class="side-note" id="why"></p>
+</div>
+</aside>
+</section>
+<details id="details"><summary>Play this mission</summary>
+<p id="lead"></p><p id="result"></p><p id="controls"></p>
+<div class="line"><code id="command"></code><a id="launch" download>Windows launcher ↓</a></div>
+</details>
+<details><summary>Capture and performance</summary>
+<p id="method"></p><p id="beforeStats"></p>
+<p>The footage follows the same pilot and mission decisions. Each still comes from a numbered simulation tick. The two video players follow a shared clock, with the new audio playing. Select a thumbnail for a frame comparison unaffected by playback drift.</p>
+<button id="gameCut" class="tool">Watch gameplay reel</button><div id="sources" class="line"></div>
+</details>
+<footer>RTAI · Uprising &nbsp; / &nbsp; Developer build &nbsp; / &nbsp; Mature content, violence and flashing lights</footer>
+</main>
+<dialog id="montage" aria-labelledby="movieTitle">
+<div class="row"><h2 id="movieTitle"></h2><div class="group"><a id="save" download class="tool">Download MP4</a><button id="close" class="tool">Close</button></div></div>
+<video controls playsinline id="reel" preload="none"></video>
+</dialog>
+<script>
+'use strict';
+const data = /* REVIEW */;
+const $ = id => document.getElementById(id);
+const show = (name, value) => { $(name).hidden = !value; };
+const icon = (name, symbol) => $(name).querySelector('use').setAttribute('href', '#' + symbol);
+const modes = [...document.querySelectorAll('[data-show]')];
+const film = $('film'), prior = $('prior'), viewer = $('viewer');
+let row, frame, moving = false, view = 'after', generation = 0, scrub = false, resume = false;
+const lastFrame = () => row.ticks + 90;
+const earlier = () => row[$('basis').value];
+const seconds = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const time = tick => seconds(tick / 60) + '.' + String(Math.floor(tick % 60 / 60 * 100)).padStart(2, '0');
+const laterName = data.stage === 'final' ? 'Final' : data.reel ? 'Hour 1' : 'In progress';
+const priorName = () => $('basis').value === 'first' ? 'Hour 1' : 'Original';
+const pressed = (b, yes) => b.setAttribute('aria-pressed', String(yes));
+const title = (id, text) => { $(id).textContent = text; };
+const waitFor = e => {
+  if (e.name !== 'AbortError') {
+    title('error', 'Playback stopped. Use the MP4 link for this run. ' + e.message);
+    show('error', true);
+  }
+};
+
+function metrics() {
+  const box = $('metrics');
+  box.replaceChildren();
+  const add = (name, value) => {
+    const line = document.createElement('div'), label = document.createElement('span'), text = document.createElement('b');
+    line.className = 'metric';
+    label.textContent = name;
+    text.textContent = value;
+    line.append(label, text);
+    box.append(line);
+  };
+  title('pass', row.now.pace ? 'Live performance' : laterName);
+  if (row.now.pace) {
+    const p = row.now.pace;
+    add('Mean frame rate', p.mean_fps.toFixed(2) + ' fps');
+    add('99th percentile', p.ms_99.toFixed(2) + ' ms');
+    add('Over 25 ms', p.over_25 + ' of ' + p.frames);
+  } else {
+    add('Gameplay', (row.ticks / 60).toFixed(2) + ' s');
+    add('Outcome', 'Win');
+  }
+  title('why', row.now.pace ? 'Measured live with recording off.' : 'Live timing will follow the final art pass.');
+  title('beforeStats', 'Original run · ' + row.prior.pace.mean_fps.toFixed(2) + ' fps on average · ' + row.prior.pace.over_25 + ' frames over 25 ms.');
+  show('beforeStats', !!row.now.pace);
+  title('method', row.now.pace ? 'Benchmarks run separately, one mission at a time, capped at 60 fps. Delivery can vary from frame to frame. The fixed 60 fps of the movie comes from the capture clock.' : 'Work in progress. No live benchmark is attached to this pass.');
+  $('sources').replaceChildren();
+  const src = (name, path) => {
+    if (!path) return;
+    const link = document.createElement('a');
+    link.href = path; link.target = '_blank'; link.rel = 'noopener'; link.textContent = name + ' ↗';
+    $('sources').append(link);
+  };
+  src('New stills log', row.now.review);
+  src('Gameplay montage', data.reel);
+  src('HUD-free montage', data.hd);
+  src('New live run', row.now.bench);
+  src('Original live run', row.prior.bench);
+  src('Original video', row.prior.mp4);
+  src('First hour video', row.first?.mp4);
+}
+
+function caption() {
+  const [tick, shot] = row.shots[frame];
+  const which = view === 'before' ? earlier() : row.now;
+  const info = $('label'), main = document.createElement('strong');
+  const link = $('open');
+  const art = view === 'art', hd = view === 'hd';
+  link.href = art ? row.concept : hd ? row.clean.pictures[frame] : moving ? which.mp4 : which.pictures[frame];
+  link.textContent = (art ? 'Art' : moving ? 'MP4' : 'PNG') + ' ↗';
+  main.textContent = art ? row.pick + ' · Concept art' : moving ? row.name : shot;
+  const note = document.createElement('span');
+  note.className = 'extra';
+  note.textContent = art ? ' · Original reference' : moving ? ' · 60 fps capture' : ' · Tick ' + tick;
+  const version = hd ? 'HUD-free · 1080p' : view === 'before' ? priorName() : view === 'split' ? priorName() + ' / ' + laterName : laterName;
+  info.replaceChildren(main, '  ·  ' + (art ? 'Art direction' : version), '  ', note);
+  if (!moving && !art) info.append(' · ' + seconds((tick - 1) / 60));
+}
+
+function switchView(value) {
+  if (['art','hd'].includes(value) && moving) stopMovie();
+  view = value;
+  $('stage').dataset.view = view;
+  for (const b of modes) pressed(b, b.dataset.show === view);
+  if (value === 'hd') {
+    $('art').src = row.clean.pictures[frame];
+    $('art').alt = row.shots[frame][1] + ' · 1920 × 1080';
+  } else if (value === 'art') {
+    $('art').src = row.concept;
+    $('art').alt = 'Original ' + row.pick + ' concept';
+  }
+  title('earlier', priorName());
+  title('later', laterName);
+  caption();
+}
+
+function playPair() {
+  const request = ++generation;
+  for (const v of [film, prior]) {
+    v.playbackRate = Number($('speed').value);
+    v.play().catch(e => { if (generation === request) waitFor(e); });
+  }
+}
+function pausePair() {
+  generation++;
+  film.pause(); prior.pause();
+}
+function stopMovie() {
+  moving = false;
+  pausePair();
+  scrub = false;
+  for (const id of ['film','prior','transport']) show(id, false);
+  show('now', true); show('then', true);
+  icon('mode', 'play');
+  $('mode').querySelector('span').textContent = 'Play from here';
+  caption();
+}
+function loadMovie(v, file) {
+  if (v.getAttribute('src') !== file) {
+    v.src = file;
+    v.load();
+  }
+}
+function setFrame(n) {
+  const i = Math.max(0, Math.min(lastFrame(), n));
+  for (const v of [film, prior]) v.currentTime = (i + .4) / 60;
+  $('position').value = i;
+  title('clock', time(i));
+}
+function startMovie(first = false) {
+  if (!row.movie) return;
+  if (view === 'hd' && !first) return modal(row.clean.mp4, row.name + ' · 1080p', (row.shots[frame][0] - 1) / 60);
+  if (view === 'art' || first) switchView('after');
+  show('error', false);
+  moving = true;
+  show('now', false); show('then', false);
+  for (const id of ['film','prior','transport']) show(id, true);
+  icon('mode', 'image');
+  $('mode').querySelector('span').textContent = 'Still frames';
+  loadMovie(film, row.movie);
+  loadMovie(prior, earlier().mp4);
+  $('position').max = lastFrame();
+  title('end', '/ ' + seconds((lastFrame() + 1) / 60));
+  setFrame(first ? 0 : row.shots[frame][0] - 1);
+  playPair();
+  caption();
+}
+function playPause() {
+  if (!moving) return;
+  if (!film.paused) { pausePair(); return; }
+  if (film.ended || film.currentTime >= lastFrame() / 60) setFrame(0);
+  playPair();
+}
+function update() {
+  if (!moving || scrub || film.seeking) return;
+  const i = Math.floor(film.currentTime * 60);
+  $('position').value = Math.min(lastFrame(), i);
+  title('clock', time(i));
+  if (prior.seeking || prior.readyState < 2) return;
+  const lag = film.currentTime - prior.currentTime;
+  const rate = Number($('speed').value);
+  if (Math.abs(lag) > .066) prior.currentTime = film.currentTime;
+  else if (!film.paused) prior.playbackRate = rate * (Math.abs(lag) > .019 ? 1 + lag : 1);
+}
+function step(n) {
+  pausePair();
+  setFrame(Number($('position').value) + n);
+}
+
+function pickFrame(index, updateURL = true) {
+  frame = (index + row.shots.length) % row.shots.length;
+  if (moving) stopMovie();
+  $('now').src = row.now.pictures[frame];
+  $('then').src = earlier().pictures[frame];
+  $('now').alt = laterName + ' · ' + row.shots[frame][1];
+  $('then').alt = priorName() + ' · ' + row.shots[frame][1];
+  $('takes').querySelectorAll('button').forEach((b, i) => pressed(b, i === frame));
+  switchView(view === 'art' ? 'after' : view);
+  if (updateURL) history.replaceState(null, '', '#' + row.pick + '/' + row.shots[frame][0]);
+}
+function select(item, index = 0, updateURL = true) {
+  if (moving) stopMovie();
+  row = item;
+  frame = index;
+  document.title = row.name + ' · RTAI';
+  document.documentElement.style.setProperty('--a', row.color);
+  $('games').querySelectorAll('button').forEach((b,i) => pressed(b, data.rows[i] === row));
+  $('takes').replaceChildren();
+  row.shots.forEach(([tick, name], i) => {
+    const b = document.createElement('button'), img = document.createElement('img'), s = document.createElement('small');
+    b.title = name + ' · tick ' + tick;
+    b.setAttribute('aria-label', b.title);
+    img.alt = '';
+    img.src = row.now.pictures[i];
+    s.textContent = seconds((tick - 1) / 60);
+    b.append(img,s); b.onclick = () => pickFrame(i);
+    $('takes').append(b);
+  });
+  title('kicker', row.pick + '  /  ' + row.genre);
+  title('title', row.name);
+  title('notes', row.notes);
+  title('lead', row.lead + ' ' + row.choice);
+  title('result', 'Pilot · ' + (row.ticks / 60).toFixed(2) + ' s · ' + row.score);
+  title('controls', row.controls);
+  title('command', row.movie ? row.command : 'Launcher available after integration.');
+  show('launch', !!row.movie);
+  title('duration', seconds((lastFrame() + 1) / 60));
+  $('art').src = row.concept;
+  $('art').alt = 'Original ' + row.pick + ' concept';
+  $('launch').href = row.launch;
+  show('movies', !!row.movie); show('mode', !!row.movie);
+  show('against', !!row.first);
+  show('cleanButton', !!row.clean);
+  show('hdLink', !!row.clean);
+  if (row.clean) $('hdLink').href = row.clean.mp4;
+  if (row.movie) $('raw').href = row.movie;
+  if (view === 'hd' && !row.clean) view = 'after';
+  metrics();
+  pickFrame(index, updateURL);
+}
+function route() {
+  const [game,tick] = location.hash.slice(1).split('/');
+  const item = data.rows.find(r => r.pick === game) || data.rows[0];
+  select(item, Math.max(0, item.shots.findIndex(([t]) => t === Number(tick))), false);
+}
+async function resize() {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (viewer.classList.contains('wide')) return viewer.classList.remove('wide');
+  try { await viewer.requestFullscreen(); } catch { viewer.classList.add('wide'); }
+}
+for (const item of data.rows) {
+  const b = document.createElement('button'), s = document.createElement('small');
+  b.dataset.game = item.pick;
+  b.style.setProperty('--t', item.color);
+  s.textContent = item.pick;
+  b.append(s, item.name); b.onclick = () => select(item);
+  $('games').append(b);
+}
+show('cut', !!data.reel); show('progress', !data.reel);
+function modal(file, name, at = 0) {
+  pausePair();
+  title('movieTitle', name);
+  $('save').href = file;
+  $('reel').src = file;
+  $('reel').currentTime = at;
+  $('montage').showModal();
+  $('reel').play().catch(waitFor);
+}
+$('cut').onclick = () => modal(data.hd || data.reel, data.hd ? 'Night shoot · HUD-free 1080p' : 'Night shoot · Gameplay');
+show('gameCut', !!data.hd);
+$('gameCut').onclick = () => modal(data.reel, 'Night shoot · Gameplay');
+$('close').onclick = () => $('montage').close();
+$('montage').onclose = () => $('reel').pause();
+for (const b of modes) b.onclick = () => switchView(b.dataset.show);
+$('basis').onchange = () => {
+  $('then').src = earlier().pictures[frame];
+  $('then').alt = priorName() + ' · ' + row.shots[frame][1];
+  if (moving) {
+    loadMovie(prior, earlier().mp4);
+    prior.currentTime = film.currentTime;
+    if (!film.paused) playPair();
+  }
+  switchView(view === 'before' ? 'before' : 'split');
+};
+$('drag').oninput = () => $('stage').style.setProperty('--cut', $('drag').value + '%');
+$('mode').onclick = () => moving ? stopMovie() : startMovie();
+$('next').onclick = () => pickFrame(frame + 1);
+$('prev').onclick = () => pickFrame(frame - 1);
+$('full').onclick = () => startMovie(true);
+$('zoom').onclick = resize;
+$('volume').onclick = () => { film.muted = !film.muted; icon('volume', film.muted ? 'mute' : 'sound'); };
+$('speed').onchange = () => { film.playbackRate = prior.playbackRate = Number($('speed').value); };
+$('back').onclick = () => step(-1);
+$('advance').onclick = () => step(1);
+$('toggle').onclick = playPause;
+$('position').oninput = () => {
+  if (!scrub) { resume = !film.paused; scrub = true; pausePair(); }
+  setFrame(Number($('position').value));
+};
+$('position').onchange = () => { if (scrub && resume) playPair(); scrub = false; };
+film.onplay = () => icon('toggle','pause');
+film.onpause = () => { icon('toggle','play'); if (!prior.paused) prior.pause(); };
+film.ontimeupdate = update;
+film.onseeked = update;
+film.onclick = prior.onclick = playPause;
+$('now').onclick = $('then').onclick = $('art').onclick = resize;
+window.onhashchange = route;
+document.addEventListener('keydown', e => {
+  if ($('montage').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') viewer.classList.remove('wide');
+  if (['INPUT','SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    const d = e.key === 'ArrowLeft' ? -1 : 1;
+    if (moving) step(d); else pickFrame(frame + d);
+  }
+});
+route();
+</script>
+</body>
+</html>

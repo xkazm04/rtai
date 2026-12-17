@@ -20,6 +20,8 @@ They have no authority over campaign progress, saves, money or quest rewards.
 
 The [four selected concepts](selected_missions.md) link the original directions M09, F10, A02 and L05 to the playable missions, evidence and capture workflow.
 
+[Lighting for a moving camera](lighting.md) covers the second pass on Shift Change, Blackout Overpass and Last Exit, including the playable comparisons and HUD-free 1080p recordings.
+
 See [weapon handling across cameras](weapon_handling.md) for the shared arm solver,
 contact timing, weapon-specific boss replies and the December 17 review.
 
