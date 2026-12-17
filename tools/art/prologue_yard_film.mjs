@@ -12,17 +12,17 @@ import { fileURLToPath } from 'node:url';
 // before scene scripts run, and `--path project` has 1280x800. So a movie runs from `build/prologue-film`:
 // junctions to every project dir, copies of its files, plus an override.cfg (the same profile as
 // project/dev/prologue/capture/film.ps1). Rebuilt on every movie take so it never goes stale.
-const profile = quality => `[display]
-window/size/viewport_width=1920
-window/size/viewport_height=1080
-window/size/window_width_override=1920
-window/size/window_height_override=1080
+const profile = (quality, scale) => `[display]
+window/size/viewport_width=${1920 * scale}
+window/size/viewport_height=${1080 * scale}
+window/size/window_width_override=${1920 * scale}
+window/size/window_height_override=${1080 * scale}
 [editor]
 movie_writer/video_quality=${quality}
 `;
 
-export function prepareFilmProject(root, folder = 'prologue-film', quality = 0.32) {
-  if (!/^[a-z0-9_-]+$/.test(folder) || !Number.isFinite(quality) || quality < 0 || quality > 1) {
+export function prepareFilmProject(root, folder = 'prologue-film', quality = 0.32, scale = 1) {
+  if (!/^[a-z0-9_-]+$/.test(folder) || !Number.isFinite(quality) || quality < 0 || quality > 1 || ![1, 2].includes(scale)) {
     throw Error('Invalid capture profile');
   }
   const project = join(root, 'project');
@@ -34,7 +34,7 @@ export function prepareFilmProject(root, folder = 'prologue-film', quality = 0.3
       if (!existsSync(to)) symlinkSync(join(project, e.name), to, 'junction');
     } else if (e.name !== 'override.cfg') copyFileSync(join(project, e.name), to);
   }
-  writeFileSync(join(film, 'override.cfg'), profile(quality));
+  writeFileSync(join(film, 'override.cfg'), profile(quality, scale));
   return film;
 }
 

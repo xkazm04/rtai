@@ -96,13 +96,27 @@ export function matchWide(ref, plate, marks = []) {
   pair(ref, { ...plate, px: size }, marks);
 }
 
+export function matchPrint(ref, plate, marks) {
+  if (plate?.clean !== true || plate.px !== '(3840.0, 2160.0)' || plate.pixels !== '(3840, 2160)') {
+    throw Error('Expected HUD-free, native 3840 × 2160');
+  }
+  pair(ref, { ...plate, px: size }, marks);
+}
+
+function prints(pick, ref, ticks) {
+  const dir = 'uhd/' + pick + '/';
+  if (!statSync(join(home, 'uhd'), { throwIfNoEntry: false })) return null;
+  matchPrint(ref, read(dir + 'review.json'), ticks);
+  return ticks.map(t => frame(dir + t + '.png', [3840, 2160]));
+}
+
 function plates(pick, ref, ticks) {
   const dir = 'clean/' + pick + '/';
   matchWide(ref, read(dir + 'review.json'), ticks);
   matchWide(ref, read(dir + 'film.json'));
   const mp4 = asset(dir + 'play.mp4');
   if (Number(probe(join(home, mp4), wide).nb_frames) !== ref.ticks + 91) throw Error('Short HD film ' + mp4);
-  return { mp4, pictures: ticks.map(t => frame(dir + t + '.png', wide)) };
+  return { mp4, prints: prints(pick, ref, ticks), pictures: ticks.map(t => frame(dir + t + '.png', wide)) };
 }
 
 function inspect(spec, phase, movie, writeLaunch) {

@@ -24,7 +24,8 @@ Open `build/light/index.html` locally. Pick a scene and a moment. **Split**
 compares the two cameras at the same tick. Drag the divider and select the
 original run or hour one as the earlier version. **Play from here** starts
 both gameplay recordings. Use the arrow keys to step while watching or switch
-moments while examining stills. Use the PNGs for alignment. The browser may
+moments while examining stills. Use the PNGs for alignment. The **4K still** link opens the latest native
+3840 × 2160 rendering of the selected moment with the interface hidden. The browser may
 briefly show different frames while it seeks in two compressed movies.
 
 **Clean HD** opens a 16:9 view with the overlay hidden. In-world effects
@@ -46,6 +47,7 @@ node tools/dev/field.mjs review $id
 node tools/dev/field.mjs film $id
 node tools/dev/field.mjs clean-review $id
 node tools/dev/field.mjs clean-film $id
+node tools/dev/field.mjs clean-4k $id
 Remove-Item Env:RTAI_FIELD_TICKS
 node tools/dev/field.mjs bench $id
 ```
@@ -60,9 +62,10 @@ another pass, using M09, A02 and L05 for the three directory names.
 | first | `field/<id>` | numbered PNGs, review.json, film.json, play.mp4 |
 | final | `field/<id>` | same as first plus bench.json |
 | clean | `field/clean/<id>` | numbered PNGs, review.json, film.json, play.mp4 |
+| uhd | `field/uhd/<id>` | numbered PNGs and review.json for the optional 4K stills |
 
 These files are local evidence. A fresh checkout contains the pilots and
-tools. Historical captures stay with the review. To publish an intermediate
+tools. Historical captures stay with the review. Include all three UHD passes together or omit the entire `uhd` directory. To publish an intermediate
 page run `node tools/dev/lighting.mjs --first` once first and previous exist.
 For the complete set run `node tools/dev/lighting.mjs --final`, then
 `node tools/dev/lighting.mjs --check`. The latter checks mission reports,

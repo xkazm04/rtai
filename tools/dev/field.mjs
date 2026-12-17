@@ -19,7 +19,7 @@ export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","Wi
   ["07","switchyard","Switchyard","Precision platformer","switchyard","Escape the sabotaged factory with a detonator and six possible witnesses."],
   ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
   ["10","mail","Blackout Overpass","Air combat","air_mail","Fight the interceptors and shoot down their ace over the expressway."]];
-const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | study id | review id | film id | clean-review id | clean-film id | page [hour]]';
+const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | study id | review id | film id | clean-review id | clean-film id | clean-4k id | page [hour]]';
 const root = join(ROOT, 'build/field');
 
 export function live(log) {
@@ -34,7 +34,7 @@ export function valid(log) {
 }
 
 export function cleanCapture(mode, id) {
-  const clean = mode === 'clean-review' || mode === 'clean-film';
+  const clean = ['clean-review', 'clean-film', 'clean-4k'].includes(mode);
   if (clean && !['01', '04', '10'].includes(id)) throw Error('No HUD-free camera for ' + id);
   return clean;
 }
@@ -50,22 +50,24 @@ async function main([mode = 'play', id = '', ...extra]) {
     return console.log(publish(root, id));
   }
   const clean = cleanCapture(mode, id);
-  if (clean) mode = mode.slice(6);
+  const poster = mode === 'clean-4k';
+  if (clean) mode = poster ? 'review' : mode.slice(6);
   const highRate = mode === 'bench-120';
   const fromBoard = highRate || mode === 'bench-board';
   const walking = ['walk', 'tour'].includes(mode) && !id;
   const manual = mode === 'play' || walking;
   if (!manual && !fromBoard && !['check', 'review', 'bench', 'film'].includes(mode)) throw Error(usage);
   if ((!manual || id) && !jobs.some(row => row[0] === id)) throw Error(usage);
-  const dir = join(root, clean ? 'clean' : highRate ? 'fast' : fromBoard ? 'warm' : '', id);
+  const dir = join(root, poster ? 'uhd' : clean ? 'clean' : highRate ? 'fast' : fromBoard ? 'warm' : '', id);
   mkdirSync(dir, { recursive: true });
   const master = join(dir, 'play.avi');
   const bench = fromBoard || mode === 'bench';
   const args = [(manual && !walking) || bench ? '--max-fps' : '--fixed-fps', highRate ? '120' : '60'];
   if (clean) {
     // Movie Maker reads the startup viewport before applying --resolution.
-    const path = prepareFilmProject(ROOT, 'field-film-' + id, 0.81);
-    args.push('--path', path, '--resolution', '1920x1080', '--windowed');
+    const folder = poster ? 'field-stills-' : 'field-film-';
+    const path = prepareFilmProject(ROOT, folder + id, 0.81, poster ? 2 : 1);
+    args.push('--path', path, '--resolution', poster ? '3840x2160' : '1920x1080', '--windowed');
   }
   if (bench) args.push('--windowed', '--disable-vsync');
   if (mode === 'check') args.push('--resolution', '1280x800');
@@ -74,7 +76,7 @@ async function main([mode = 'play', id = '', ...extra]) {
   const start = Date.now();
   const result = await runGodot(args, {
     headless: mode === 'check', place: walking || !manual, name: 'field-' + (id || 'board'),
-    env: { ...process.env, RTAI_FIELD_ID: id, RTAI_FIELD_MODE: mode, RTAI_FIELD_CLEAN: clean ? '1' : '' },
+    env: { ...process.env, RTAI_FIELD_ID: id, RTAI_FIELD_MODE: mode, RTAI_FIELD_CLEAN: poster ? 'uhd' : clean ? '1' : '' },
     stopOn: /^(?:SCRIPT |SHADER )?ERROR:/, stopGraceMs: 200,
     timeoutMs: walking ? 170000 : manual ? 86400000 : 900000, onLine: line => console.log(line),
   });
@@ -85,8 +87,10 @@ async function main([mode = 'play', id = '', ...extra]) {
       throw Error('No current run record\n' + result.out.slice(-1300));
     }
     const log = readJson(path);
-    if (clean && (!log.clean || log.pixels !== '(1920, 1080)' || log.px !== '(1920.0, 1080.0)')) {
-      throw Error('Expected native 1080p');
+    const pixels = poster ? '(3840, 2160)' : '(1920, 1080)';
+    const logical = poster ? '(3840.0, 2160.0)' : '(1920.0, 1080.0)';
+    if (clean && (!log.clean || log.pixels !== pixels || log.px !== logical)) {
+      throw Error('Expected native capture at ' + pixels);
     }
     console.log(id, mode, log.outcome, (log.ticks / 60).toFixed(2) + 's', log.mission ?? '');
     if (failed || !valid(log)) throw Error('Expected at least 60 seconds of play and a win');

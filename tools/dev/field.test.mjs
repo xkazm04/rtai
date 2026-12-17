@@ -185,10 +185,12 @@ test('field: latest mapped inputs must match the whole run before replacing tips
 
 test('field: restrict clean recordings to games with an explicit HUD hook', () => {
   for (const id of ['01', '10', '04']) {
+    assert.ok(cleanCapture('clean-4k', id));
     assert.ok(cleanCapture('clean-film', id));
     assert.ok(cleanCapture('clean-review', id));
     for (const mode of ['bench', 'film', 'review', 'play']) assert.ok(!cleanCapture(mode, id));
   }
+  assert.throws(() => cleanCapture('clean-4k', '07'), /No HUD/);
   assert.throws(() => cleanCapture('clean-film', '07'), /No HUD/);
   assert.throws(() => cleanCapture('clean-review', '../01'), /No HUD/);
 });

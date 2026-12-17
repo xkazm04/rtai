@@ -208,7 +208,7 @@ aside p{margin:8px 0 14px}
 <button id="zoom" class="tool" aria-label="Toggle fullscreen" title="Fullscreen"><svg><use href="#expand"/></svg></button>
 </div>
 </div>
-<div class="caption row"><span id="label" aria-live="polite"></span><a class="mono" id="open" target="_blank" rel="noopener">Open PNG ↗</a></div>
+<div class="caption row"><span id="label" aria-live="polite"></span><div class="group mono"><a id="open" target="_blank" rel="noopener">Open PNG ↗</a><a id="poster" title="Open the latest HUD-free 3840 × 2160 PNG" target="_blank" rel="noopener" hidden>4K still ↗</a></div></div>
 </div>
 </div>
 <aside>
@@ -315,6 +315,9 @@ function caption() {
   const info = $('label'), main = document.createElement('strong');
   const link = $('open');
   const art = view === 'art', hd = view === 'hd';
+  const picture = row.clean?.prints?.[frame];
+  show('poster', !!picture && !moving && !art && view !== 'before');
+  if (picture) $('poster').href = picture;
   link.href = art ? row.concept : hd ? row.clean.pictures[frame] : moving ? which.mp4 : which.pictures[frame];
   link.textContent = (art ? 'Art' : moving ? 'MP4' : 'PNG') + ' ↗';
   main.textContent = art ? row.pick + ' · Concept art' : moving ? row.name : shot;

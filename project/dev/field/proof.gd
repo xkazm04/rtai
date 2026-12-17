@@ -40,14 +40,17 @@ func begin(session: FieldSession, mode: String) -> void:
 	_run = session
 	var id: String = session.id
 	_mode = mode
-	_clean = mode in ["review", "film"] and OS.get_environment("RTAI_FIELD_CLEAN") == "1"
+	var plate: String = OS.get_environment("RTAI_FIELD_CLEAN")
+	var poster: bool = mode == "review" and plate == "uhd"
+	_clean = poster or (mode in ["review", "film"] and plate == "1")
 	if _clean:
 		if not session.game.has_method(&"hide_capture_hud"):
 			Log.warn("field", "Cannot hide HUD for %s" % id)
 			get_tree().quit(2)
 			return
 		session.game.call(&"hide_capture_hud")
-		_dir = "res://../field/clean/" + id + "/"
+		var folder: String = "uhd" if poster else "clean"
+		_dir = "res://../field/%s/%s/" % [folder, id]
 	if _dir.is_empty():
 		_dir = FOLDER + id + "/"
 	_ticks = EARLY.duplicate()

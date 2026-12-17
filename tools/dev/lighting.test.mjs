@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lights, pair, matchWide, checkFrame } from './lighting.mjs';
+import { lights, pair, matchWide, matchPrint, checkFrame } from './lighting.mjs';
 import { timeline } from './pick.mjs';
 import { directions } from './field.mjs';
 
@@ -56,4 +56,13 @@ test('lighting: check physical picture dimensions independently of the run log',
   assert.throws(() => checkFrame(head.subarray(0, 17), [1920, 1080]), /PNG/);
   head[3] = 0;
   assert.throws(() => checkFrame(head, [1920, 1080]), /PNG/);
+});
+
+test('lighting: poster and movie passes have separate size and tick checks', () => {
+  const image = { ...plain, px: '(3840.0, 2160.0)', pixels: '(3840, 2160)', clean: true };
+  matchPrint(plain, image, [1, 200]);
+  assert.throws(() => matchWide(plain, image), /HUD-free/);
+  assert.throws(() => matchPrint(plain, { ...image, px: '(1920.0, 1080.0)' }, [1]), /HUD-free/);
+  assert.throws(() => matchPrint(plain, { ...image, pixels: '(1920, 1080)' }, [1]), /HUD-free/);
+  assert.throws(() => matchPrint(plain, image, [150]), /Unpaired/);
 });
