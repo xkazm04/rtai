@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { jobs } from './field.mjs';
+import { firstBoard as jobs } from './field.mjs';
 import { launcher, montage } from './roundup.mjs';
 import { topics } from './roundup_notes.mjs';
 

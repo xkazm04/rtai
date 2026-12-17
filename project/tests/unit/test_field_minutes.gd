@@ -6,8 +6,8 @@ const Roster = preload("res://dev/field/roster.gd")
 
 
 func test_roster_loads_only_declared_missions() -> void:
-	assert_eq(Roster.FOLDERS.size(), 9)
-	assert_false(Roster.available("08"))
+	assert_eq(Roster.FOLDERS.size(), 10)
+	assert_true(Roster.available("08"))
 	assert_false(Roster.available("../boss3d"))
 	assert_false(Roster.available(""))
 	assert_true(Roster.available("05"))

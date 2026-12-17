@@ -4,6 +4,7 @@ signal select(id: String)
 signal resume
 signal back
 
+const COLUMNS: int = 5
 const Card = preload("res://dev/field/postcard.gd")
 const Roster = preload("res://dev/field/roster.gd")
 const INK: Color = Color("10192f")
@@ -69,7 +70,7 @@ func roster(previous: String) -> void:
 	_panel.add_child(strip)
 	var grid := GridContainer.new()
 	_panel.add_child(grid)
-	grid.columns = 3
+	grid.columns = COLUMNS
 	grid.add_theme_constant_override(&"h_separation", 12)
 	grid.add_theme_constant_override(&"v_separation", 12)
 	for id: String in Roster.FOLDERS:
@@ -129,6 +130,8 @@ func _loss(id: String) -> StringName:
 			return &"FIELD__FAIL_04"
 		"07":
 			return &"FIELD__FAIL_07"
+		"08":
+			return &"FIELD__FAIL_08"
 		"10":
 			return &"FIELD__FAIL_10"
 	return &"FIELD__FAIL"

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { jobs } from './field.mjs';
+import { firstBoard as jobs } from './field.mjs';
 import { nearest, embed } from './studio.mjs';
 import { plan, filters, bossPlan, alternatePlan, editList, checkStreams, gain } from './studio_reel.mjs';
 import { verifyRanges } from './studio_verify.mjs';

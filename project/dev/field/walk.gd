@@ -127,11 +127,11 @@ func _viewport_restored() -> bool:
 
 
 func _navigate(played: int) -> void:
-	if played % 3:
+	if played % _host._ui.COLUMNS:
 		await _tap(&"ui_right")
 	else:
-		await _tap(&"ui_left")
-		await _tap(&"ui_left")
+		for i: int in _host._ui.COLUMNS - 1:
+			await _tap(&"ui_left")
 		await _tap(&"ui_down")
 
 

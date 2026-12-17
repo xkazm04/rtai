@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { examples } from './field_tips.mjs';
 import { tellFrames } from './field_tells.mjs';
-import { directions, jobs, live, valid } from './field.mjs';
+import { directions, firstBoard as jobs, live, valid } from './field.mjs';
 import { readJson } from '../lib/repo.mjs';
 
 const shifts = [['02', '04', '05'], ['01', '03', '10'], ['06', '07', '09']];

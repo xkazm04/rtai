@@ -6,7 +6,7 @@ import { existsSync, renameSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { jobs, valid } from './field.mjs';
+import { firstBoard as jobs, valid } from './field.mjs';
 import { ROOT, readJson } from '../lib/repo.mjs';
 
 const cuts = {

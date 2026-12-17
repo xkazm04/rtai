@@ -1318,6 +1318,171 @@ msgstr "Switchyard"
 msgid "FIELD__GENRE_07"
 msgstr "Precision platformer"
 
+msgid "FIELD__NAME_08"
+msgstr "Dockstrike"
+
+msgid "FIELD__GENRE_08"
+msgstr "Combat RTS"
+
+msgid "FIELD__FAIL_08"
+msgstr "The army sealed the docks"
+
+msgid "DOCK__CAPTURE"
+msgstr "Pump online    /    +4 scrap per second"
+
+msgid "DOCK__SELECT"
+msgstr "Select robots first"
+
+msgid "DOCK__CANCEL"
+msgstr "Order cancelled"
+
+msgid "DOCK__RECHARGE"
+msgstr "The EMP is recharging"
+
+msgid "DOCK__POOR"
+msgstr "Need more scrap"
+
+msgid "DOCK__FULL"
+msgstr "No free unit slots"
+
+msgid "DOCK__QUEUE"
+msgstr "Build queue full"
+
+msgid "DOCK__ASSEMBLING"
+msgstr "Reinforcements in production"
+
+msgid "DOCK__SITE"
+msgstr "Place in your district or near a blue pump"
+
+msgid "DOCK__PICK_EMP"
+msgstr "Place EMP to jam the army for 4 seconds"
+
+msgid "DOCK__NO_SITE"
+msgstr "Choose a clear site in blue territory"
+
+msgid "DOCK__BUILT"
+msgstr "Sentry online"
+
+msgid "DOCK__DISABLED"
+msgstr "EMP discharged"
+
+msgid "DOCK__FRESH"
+msgstr "Reinforcements deployed"
+
+msgid "DOCK__INCOMING"
+msgstr "Incoming column"
+
+msgid "DOCK__TITLE"
+msgstr "DOCKSTRIKE"
+
+msgid "DOCK__BRIEF"
+msgstr "Destroy the military radio"
+
+msgid "DOCK__KEEP"
+msgstr "Keep the forge alive"
+
+msgid "DOCK__FORGE"
+msgstr "FORGE"
+
+msgid "DOCK__RADIO"
+msgstr "RADIO"
+
+msgid "DOCK__PUMP"
+msgstr "PUMP"
+
+msgid "DOCK__POWER"
+msgstr "+4/s"
+
+msgid "DOCK__SUPPLY"
+msgstr "SCRAP"
+
+msgid "DOCK__FORCE"
+msgstr "CREW"
+
+msgid "DOCK__CHOSEN"
+msgstr "SELECTED"
+
+msgid "DOCK__ALL"
+msgstr "All units"
+
+msgid "DOCK__PAIR"
+msgstr "Gunners"
+
+msgid "DOCK__BREACH"
+msgstr "Howitzer"
+
+msgid "DOCK__TURRET"
+msgstr "Sentry"
+
+msgid "DOCK__EMP"
+msgstr "EMP"
+
+msgid "DOCK__STATUS"
+msgstr "READY"
+
+msgid "DOCK__COMMAND"
+msgstr "Drag to select    /    Right click to move or attack"
+
+msgid "DOCK__HINT"
+msgstr "Capture pumps to pay for reinforcements"
+
+msgid "DOCK__PAD"
+msgstr "Stick moves    /    A selects    /    X orders    /    B selects all"
+
+msgid "DOCK__OPEN"
+msgstr "Give an order to begin"
+
+msgid "DOCK__PAIR_TIP"
+msgstr "Two mobile rifle units. Good against infantry."
+
+msgid "DOCK__BREACH_TIP"
+msgstr "Heavy shells break armour and hit grouped enemies."
+
+msgid "DOCK__TURRET_TIP"
+msgstr "Build a fixed gun near the forge or a pump."
+
+msgid "DOCK__EMP_TIP"
+msgstr "Jam an area for 4 seconds. Recharges in 17."
+
+msgid "DOCK__ALL_TIP"
+msgstr "Select every mobile robot."
+
+msgid "DOCK__WAVE"
+msgstr "WAVE"
+
+msgid "DOCK__NEXT"
+msgstr "NEXT"
+
+msgid "DOCK__PRODUCE"
+msgstr "BUILD"
+
+msgid "DOCK__SECS"
+msgstr "{n}s"
+
+msgid "DOCK__GROUP_KEY"
+msgstr "SPACE"
+
+msgid "DOCK__GROUP_PAD"
+msgstr "B"
+
+msgid "DOCK__ALERT"
+msgstr "Convoy approaching"
+
+msgid "DOCK__TIP_AIM"
+msgstr "Wheel to zoom    /    Space selects all"
+
+msgid "DOCK__HOW"
+msgstr "Order a squad or start production"
+
+msgid "DOCK__CLEAR"
+msgstr "Military radio destroyed"
+
+msgid "DOCK__CRASH"
+msgstr "Forge breached"
+
+msgid "DOCK__OVERRUN"
+msgstr "Military broadcast complete"
+
 msgid "FIELD__NAME_09"
 msgstr "Rewire"
 

@@ -8,7 +8,8 @@ const load = id => readJson(join(ROOT, 'tools/dev/field_tapes', id + '.json'));
 test('scene ids, actions and one-based tick stamps are closed sets', () => {
   const d = check(load('09'));
   assert.equal(check(load('03')).id, '03');
-  for (const id of ['08', '../03', '99']) assert.throws(() => check({ ...d, id }));
+  assert.equal(check({ ...d, id: '08' }).id, '08');
+  for (const id of ['00', '../03', '99']) assert.throws(() => check({ ...d, id }));
   for (const k of ['0', '01', '-1', '1e3', '2536', '1/2', '1.0']) {
     assert.throws(() => check({ ...d, taps: { [k]: 'ui_left' } }));
   }

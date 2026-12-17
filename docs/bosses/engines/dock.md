@@ -1,0 +1,59 @@
+# Dockstrike · the radio blockade
+
+Run `node tools/dev/field.mjs play 08` in the repository root. The host can
+return a mission result to a caller. The prototype changes no campaign data.
+
+## Play
+
+Hold the western robot forge and destroy the military transmitter in the east
+before the 105 second deadline. The first order starts the clock. The blue walls
+intercept direct rounds aimed through them. Trucks can lob shells over them.
+Pull a unit out of the landing area while a rocket is still in flight.
+
+| Order | Mouse and keyboard | Controller |
+| --- | --- | --- |
+| Select | Click a robot or drag a box. Hold Shift to extend the group | Left stick moves the reticle. Press or drag with A |
+| Move or focus fire | Right click ground or an enemy | X |
+| Select every mobile robot | Space | B |
+| Build or use EMP | Click a command or press 1 through 4 | Point at a command with the reticle and press A |
+| Place a sentry or EMP | Click the target. Right click to cancel | A to place, X to cancel |
+| Zoom | Wheel or Page Up and Page Down | Shoulder buttons |
+| Pan when zoomed | Move to a field edge or click the overview | Move the reticle to the edge of the field |
+
+A pair of gunners costs 45 scrap. A howitzer costs 70. Its splash can punish a
+column but a moving target may leave the impact point. The forge queues up to
+four purchases and reserves room for them against the fifteen-robot limit.
+New recruits join the selection. The army reads strength in each lane and can
+send a column to the weakest one. Red chevrons warn which approach it chose.
+
+## Build a different map
+
+- `lanes.gd` owns the navigation grid, rubble, pump footprints and cover. Both
+  teams use the same path query. Rebuild the grid when structures fall or rise.
+  Set the visible markers from those positions. Keep the three approaches open.
+- `front.gd` runs the 60 Hz simulation. Units contest each pump within 88
+  logical pixels. A team with a majority captures a neutral pump in 132 ticks.
+  Capture takes twice as long against an occupied meter. An owned pump pays
+  four scrap per second over the passive three and permits forward sentries.
+- `orders.gd` validates the price, population and site before charging the
+  player. Sentries cost 65. EMP jams a 124-pixel area for almost four seconds
+  and needs 17 seconds to recharge. Both the player and pilot use those checks.
+- `fire.gd` commits each artillery destination at launch. A shell keeps flying
+  if its shooter dies. The view reconstructs trails and debris from hit times.
+  The simulation never reads back from the view or its zoom.
+- `scope.gd` converts between map and screen. The pilot moves the camera to
+  show its decisions. Manual players control zoom and pan. Reduced motion
+  suppresses automatic zoom and impact shake.
+- `report()` records remaining forge and radio health, casualties, spawns,
+  orders, pulses, damage absorbed by barricades, remaining scrap and time
+  holding pumps. A second held pump contributes one more pump tick per tick.
+
+Use `node tools/tests/run_unit.mjs --select=test_dockstrike,test_field_board`
+for coverage. Run `node tools/dev/field.mjs check 08` for the accelerated
+fight. `review 08`, `film 08` and `bench 08` exercise the same orders.
+
+The original bridge repair concept remains in the first gallery. This combat
+pass uses the [plaza and unit sheets](../../../art_src/dock_quay.manifest.json)
+and [effects sheet](../../../art_src/dock_aftermath.manifest.json).
+The overview and attack map assume one bounded battlefield. Test travel and
+reinforcement time again before using this for a scrolling campaign map.

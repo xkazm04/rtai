@@ -17,8 +17,11 @@ export const jobs = [["01","shift","Shift Change","Party cRPG","night_shift","Wi
   ["05","minutes","Missing Minutes","Point-and-click mystery","missing_minutes","Find out how a suitcase left before it arrived."],
   ["06","silent","Silent Manifest","Tactical stealth","silent_manifest","Cross the sorting yard without alerting its patrols."],
   ["07","switchyard","Switchyard","Precision platformer","switchyard","Escape the sabotaged factory with a detonator and six possible witnesses."],
+  ["08","dock","Dockstrike","Combat RTS","dockstrike","Lead the barricade robots and break the military radio blockade."],
   ["09","rewire","Rewire","Deckbuilder","ghost_circuit","Break the sorting loop and recover the flight key."],
   ["10","mail","Blackout Overpass","Air combat","air_mail","Fight the interceptors and shoot down their ace over the expressway."]];
+// The December 16 captures and their original 60 s cut predate playable Dockstrike.
+export const firstBoard = jobs.filter(([id]) => id !== '08');
 const usage = 'node tools/dev/field.mjs [play [id] | walk | tour | check id | bench id | bench-board id | bench-120 id | study id | review id | film id | clean-review id | clean-film id | clean-4k id | page [hour]]';
 const root = join(ROOT, 'build/field');
 
@@ -78,7 +81,7 @@ async function main([mode = 'play', id = '', ...extra]) {
     headless: mode === 'check', place: walking || !manual, name: 'field-' + (id || 'board'),
     env: { ...process.env, RTAI_FIELD_ID: id, RTAI_FIELD_MODE: mode, RTAI_FIELD_CLEAN: poster ? 'uhd' : clean ? '1' : '' },
     stopOn: /^(?:SCRIPT |SHADER )?ERROR:/, stopGraceMs: 200,
-    timeoutMs: walking ? 170000 : manual ? 86400000 : 900000, onLine: line => console.log(line),
+    timeoutMs: walking ? 300000 : manual ? 86400000 : 900000, onLine: line => console.log(line),
   });
   const failed = /^(?:SCRIPT |SHADER )?ERROR:/m.test(result.out) || result.status !== 0;
   if (!manual) {

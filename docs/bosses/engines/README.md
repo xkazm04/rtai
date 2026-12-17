@@ -14,15 +14,16 @@ They have no authority over campaign progress, saves, money or quest rewards.
 | Who was the baggage clerk covering for? | [05 · Missing Minutes](minutes.md) | Clue graph, physical inventory and optional corroboration |
 | What did the patrol actually see? | [06 · Silent Manifest](silent.md) | Patrols, perception and a recoverable escape |
 | Can I reach the emergency door and still get the crew out? | [07 · Switchyard](switchyard.md) | Moving platforms, release timing and persistent rescues |
+| Can I leave the barricades to secure a pump before the tanks arrive? | [08 · Dockstrike](dock.md) | Formation movement, cover, production, contested income and artillery |
 | What should I spend this hand on? | [09 · Rewire](rewire.md) | Intent, turn costs, interrupts and drafts |
 | Can I break the firing line and still hold the target? | [10 · Blackout Overpass](mail.md) | Flight, independent aim, attack timing and a squadron leader |
 | Which part of the body tells me to act? | [Boss workshop](boss.md) | Servo and Kiln share a separate combat host and swappable styles |
 
 ## Review all modes offline
 
-Open `build/review/index.html` in the original checkout. The December 16–17
+Open `build/review/index.html` in the original checkout. The first December 16–17
 review includes the nine missions, Servo and Kiln, plus Dockstrike as a
-concept. Select a frame to jump to that moment. Notes live in the current
+concept. Dockstrike has since become playable. Select a frame to jump to that moment. Notes live in the current
 browser. Export them from **Notes** before moving the page or changing browsers.
 
 Run `node tools/dev/roundup.mjs --render` with FFmpeg and ffprobe to build the

@@ -8,6 +8,7 @@ const FOLDERS: Dictionary[String, String] = {
 	"05": "minutes",
 	"06": "silent",
 	"07": "switchyard",
+	"08": "dock",
 	"09": "rewire",
 	"10": "mail",
 }

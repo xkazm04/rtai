@@ -4,7 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileS
 import { join, relative, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, readJson } from '../lib/repo.mjs';
-import { jobs } from './field.mjs';
+import { firstBoard as jobs } from './field.mjs';
 import { mission, peakSeries } from './field_page.mjs';
 import { shots, order, firstPass } from './studio_notes.mjs';
 

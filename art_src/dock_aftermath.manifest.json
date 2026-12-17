@@ -1,0 +1,11 @@
+{
+  "images": [
+    {
+      "file": "project/dev/field/dock/aftermath.png",
+      "prompt": "A crisp high resolution 4x4 grid TRANSPARENT game asset sprite sheet of 16 unique tiny top down tactical videogame effects and decals. Square canvas divided into a strict grid of four equal SQUARE columns by four equal SQUARE rows, no visible gridlines, all 16 individual sprites isolated, fully intact, with air margins and TRANSPARENT GUTTERS between each. Richly detailed hand-inked comic book art with cel-painted billowing curls, black contours and textures. Printed 1990s sci-fi videogame art. No writing or UI, no people, no characters, no background. Ensure NO overlap between cells. Top row is a comic book EXPLOSION in 4 animation frames in order across: 1) white and yellow sharp compact spark near ground with orange debris 2) incandescent bright orange flame ball and sparks 3) violently boiling red orange fireball with rising dark charcoal smoke 4) charcoal smoke cloud with a few red glowing embers. Second row is 4 distinct decals for an overhead RTS battlefield: blackened impact crater with charred earth radial marks, scattered broken blue robot metal parts and oil, a destroyed tank wreck with glowing engine travelling left in three-quarter view, dark blood-red ink pool splatter decal like gouache spatter. Third row is 4 distinct shooting effects in a row: a small bright white and gold star muzzle flash flaring to the RIGHT, a burst of dusty sand from bullet hitting dirt, pale beige drifting wispy dust plume, a small dark grey curled smoke wisp rising from embers. Bottom row is 4 distinct isometric three quarter urban props: 1) short cluster of barbed wire entanglement 2) a tangled coil of black heavy cable and small sand crates 3) a torn scarlet red military banner on upright metal pole with sandbag base 4) a ripped blue flag on upright pole tied with a gold cord. The effect sprites are cutouts without any surrounding surface or background behind them.",
+      "transparent": true,
+      "references": [],
+      "sha256": "f11bf767382ed53828f95b6f8de843981da2da562ec5fa3fa13420993d9e4601"
+    }
+  ]
+}

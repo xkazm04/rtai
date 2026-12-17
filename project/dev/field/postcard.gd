@@ -7,22 +7,24 @@ const GOLD: Color = Color("ffc53b")
 
 
 static func decorate(b: Button, id: String) -> void:
-	b.custom_minimum_size = Vector2(338, 159)
+	b.custom_minimum_size = Vector2(232, 183)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_size_override(&"font_size", 17)
+	b.add_theme_font_size_override(&"font_size", 15)
 	for state: StringName in [&"normal", &"focus", &"hover", &"pressed", &"hover_pressed"]:
 		var light: bool = state != &"normal"
 		var plate: StyleBoxFlat = TestMenuStyle.plate(GOLD if light else Color("203861"))
 		plate.border_color = GOLD if light else SKY
 		plate.set_border_width_all(2)
 		plate.set_corner_radius_all(8)
-		plate.content_margin_top = 99
+		plate.content_margin_top = 124
 		plate.content_margin_bottom = 6
 		plate.content_margin_left = 15
 		b.add_theme_stylebox_override(state, plate)
 		if light:
 			b.add_theme_color_override("font_" + state + "_color", INK)
 	var path: String = "res://dev/field/cards/%s.jpg" % Roster.FOLDERS[id]
+	if id == "08":
+		path = "res://dev/field/dock/quay.png"
 	if ResourceLoader.exists(path):
 		var pic := TextureRect.new()
 		pic.texture = load(path) as Texture2D
@@ -34,7 +36,7 @@ static func decorate(b: Button, id: String) -> void:
 		pic.offset_left = 6.
 		pic.offset_top = 6.
 		pic.offset_right = -6.
-		pic.offset_bottom = 95.
+		pic.offset_bottom = 120.
 
 
 static func stamp(b: Button, caption: String) -> void:

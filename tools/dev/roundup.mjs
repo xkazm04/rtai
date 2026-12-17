@@ -5,7 +5,7 @@ import { readFileSync, renameSync, writeFileSync, mkdirSync, statSync } from 'no
 import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, readJson } from '../lib/repo.mjs';
-import { jobs } from './field.mjs';
+import { firstBoard as jobs } from './field.mjs';
 import { probe, render } from './studio_reel.mjs';
 import { edit, topics } from './roundup_notes.mjs';
 

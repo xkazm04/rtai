@@ -1,0 +1,93 @@
+class_name DockPiece08
+extends RefCounted
+## Pixel positions are footprint centres in a 1280 by 800 command surface.
+## Runtime targets are serial numbers. Defeated units never retain each other.
+enum Role { SCOUT, BREACH, MARINE, FORGE, WALL, SENTRY, TANK, TRUCK, RADIO }
+const HEALTH: Array[int] = [180, 250, 91, 1350, 390, 236, 335, 219, 1710]
+const RANGE: Array[int] = [226, 283, 206, 0, 0, 255, 257, 359, 0]
+const POWER: Array[int] = [17, 72, 13, 0, 0, 19, 45, 37, 0]
+const RELOAD: Array[int] = [35, 122, 42, 0, 0, 26, 107, 157, 0]
+const PACE: Array[float] = [96., 65., 67., 0., 0., 0., 41., 50., 0.]
+const RADIUS: Array[float] = [14., 16., 13., 49., 19., 26., 27., 26., 51.]
+const HEIGHT: Array[float] = [50., 60., 48., 136., 97., 73., 77., 77., 139.]
+var role: Role
+var id: int
+var at: Vector2
+var hp: int
+var selected: bool
+var facing: int
+var rest: int
+var stun: int
+var fire_tick: int = -200
+var hurt_tick: int = -200
+var dead_tick: int = -1
+var last_move: int = -100
+var travel: float
+var aim: int = -1
+var goal: Vector2
+var path := PackedVector2Array()
+var lane: int
+var focus: int = -1
+
+
+func _init(serial: int, kind: Role, pos: Vector2) -> void:
+	role = kind
+	at = pos
+	goal = pos
+	id = serial
+	hp = HEALTH[role]
+	facing = -1 if hostile() else 1
+	rest = 6 + (serial * 19) % 29
+
+
+func hostile() -> bool:
+	return role in [Role.MARINE, Role.TRUCK, Role.TANK, Role.RADIO]
+
+
+func selectable() -> bool:
+	return hp > 0 and role in [Role.SCOUT, Role.BREACH]
+
+
+func mobile() -> bool:
+	return PACE[role] > 0.
+
+
+func artillery() -> bool:
+	return role in [Role.BREACH, Role.TRUCK, Role.TANK]
+
+
+func height() -> float:
+	return HEIGHT[role]
+
+
+func radius() -> float:
+	return RADIUS[role]
+
+
+func center() -> Vector2:
+	return at - Vector2(0, height() * .36)
+
+
+func reach(other: DockPiece08) -> float:
+	return RANGE[role] + other.radius()
+
+
+func reaches(other: DockPiece08) -> bool:
+	return at.distance_squared_to(other.at) <= reach(other) * reach(other)
+
+
+func fraction() -> float:
+	return maxf(0., float(hp) / HEALTH[role])
+
+
+func walk(tick: int) -> void:
+	if path.is_empty():
+		return
+	var before := at
+	at = at.move_toward(path[0], PACE[role] / 60.)
+	last_move = tick
+	travel += before.distance_to(at)
+	if absf(at.x - before.x) > .1:
+		facing = 1 if at.x > before.x else -1
+	if at.distance_squared_to(path[0]) < .02:
+		path.remove_at(0)

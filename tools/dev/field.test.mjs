@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { cleanCapture, jobs, live, valid } from './field.mjs';
+import { cleanCapture, firstBoard, jobs, live, valid } from './field.mjs';
 import { clipPlan } from './field_reel.mjs';
 import { cuts } from './field_cues.mjs';
 import { compare } from './field_tells.mjs';
@@ -22,7 +22,7 @@ function sandbox(t) {
 test('field: every side mission has one folder and two localised labels', () => {
   const roster = readFileSync(join(PROJECT, 'dev/field/roster.gd'), 'utf8');
   const locale = readFileSync(join(PROJECT, 'data/loc/en.po'), 'utf8');
-  assert.deepEqual(jobs.map(x => x[0]), ['01', '02', '03', '04', '05', '06', '07', '09', '10']);
+  assert.deepEqual(jobs.map(x => x[0]), ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']);
   for (const [id, folder, name, genre] of jobs) {
     assert.ok(roster.includes('"' + id + '": "' + folder + '"'));
     for (const [key, text] of [['NAME', name], ['GENRE', genre]]) {
@@ -154,10 +154,10 @@ test('field: optional examples stay separate from the pilot and freeze with the 
 });
 
 test('field: the highlights use two original-speed clips per mission and stay in bounds', () => {
-  const sources = jobs.map(([id, , title, genre]) => ({ id, title, genre, ticks: 3600, source: id + '.mp4' }));
+  const sources = firstBoard.map(([id, , title, genre]) => ({ id, title, genre, ticks: 3600, source: id + '.mp4' }));
   const plan = clipPlan(sources);
   assert.equal(plan.frames, 60 * 60);
-  assert.equal(plan.inputs.filter(item => item === '-i').length, jobs.length * 2);
+  assert.equal(plan.inputs.filter(item => item === '-i').length, firstBoard.length * 2);
   assert.match(plan.graph, /concat=n=18:v=1:a=1/);
   assert.doesNotMatch(plan.graph, /Dockstrike/);
   assert.throws(() => clipPlan([{ ...sources[0], ticks: 240 }]), /Review cuts/);
