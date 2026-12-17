@@ -122,7 +122,8 @@ function notebook() {
 function overview() {
   root.innerHTML = `<div class="lead"><div><h1>${html(edition?.title || 'Minigame review')}</h1>
     <p>${edition ? html(edition.line) : '9 side missions <i> / </i> 2 workshop bosses <i> / </i> 1 concept'}</p></div>
-    <button id="watch" class="gold">${play} Watch 60s reel</button></div>
+    <div class="actions trailers">${edition?.pairs ? external(edition.pairs, 'Before & after · 50s') : ''}
+      <button id="watch" class="gold">${play} Watch 60s reel</button></div></div>
     <div class="grid">${entries.map(row => {
       const first = row.runs[0], note = notes[row.id];
       return `${row.group ? '<h2 class="group">' + html(row.group) + '</h2>' : ''}<a class="card" href="#${row.id}">

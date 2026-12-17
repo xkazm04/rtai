@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { ROOT, readJson } from '../lib/repo.mjs';
 import { launcher } from './roundup.mjs';
+import { pairedMovie } from './round_pairs.mjs';
 import { probe, render } from './studio_reel.mjs';
 import { weaponCues, clips, excerpt, missions, partNames, sameKit, sameRoute, selected, verifyAlternate, verifyLength, weapons } from './round_evidence.mjs';
 
@@ -248,7 +249,7 @@ function publish(mode) {
   const rest = previous.filter(e => !entries.some(done => done.id === e.id));
   if (rest.map(e => e.id).join() !== '03,05,07,kiln') throw Error('Check prior coverage');
   entries.push({ ...rest[0], group: 'Unchanged from the earlier review' }, ...rest.slice(1));
-  const data = { edition, entries, parts };
+  const data = { edition: { ...edition, pairs: pairedMovie(entries) }, entries, parts };
   const page = name => readFileSync(join(ROOT, 'tools/dev/round' + name), 'utf8');
   const html = page('up.html').replace('/* STYLE */', () => page('up.css') + page('.css'))
     .replace('/* UI */', () => page('up_ui.mjs') + '\n' + page('_compare.mjs'))

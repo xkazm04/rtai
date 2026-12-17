@@ -84,3 +84,8 @@
 .cueNav:not([hidden]){justify-content:space-between}
 .cueNav output{flex:1;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
 .cueNav button{font-size:20px;line-height:1.1;min-width:36px}
+
+.trailers a{color:var(--gold);font-size:15px;font-weight:600;padding:11px 6px}
+.trailers a:hover{text-decoration:underline}
+@media(max-width:900px){.trailers{justify-content:end}}
+@media(max-width:650px){.trailers{justify-content:start}.trailers a{padding:0;font-size:14px}.trailers .gold{order:-1}}

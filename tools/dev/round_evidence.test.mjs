@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { live } from './field.mjs';
+import { pairList } from './round_pairs.mjs';
 import { pacing } from './boss3d.mjs';
 import { weaponCues, timeline, clips, excerpt, selected, missions, weapons, sameKit, sameRoute, verifyLength, verifyAlternate } from './round_evidence.mjs';
 
@@ -107,4 +108,26 @@ test('attack explorer matches release receipts and groups a burst across hit and
   assert.throws(() => weaponCues('machine_gun', check, review), /Unmeasured/);
   review.events[0][0]++;
   assert.throws(() => weaponCues('machine_gun', check, review), /mismatch/);
+});
+
+test('motion pairs select the correct weapon by name and reserve the concept for Dockstrike', () => {
+  function rows(prefix) {
+    return [...missions, 'servo'].map(id => ({
+      id, badge: id, name: id, concept: id + '.png',
+      runs: (id === 'servo' ? ['Pistol','Machine gun','Sword'] : ['Main']).map(label => ({
+        label, stats: {}, video: prefix + '/' + id + '/' + label, ticks: 4100,
+      })),
+    }));
+  }
+  const before = rows('old'), now = rows('new');
+  before.find(r => r.id === '08').runs = [];
+  now.at(-1).runs.reverse();
+  const pairs = pairList(before, now);
+  assert.equal(pairs.length, 10);
+  assert.deepEqual(pairs.filter(p => p.still).map(p => p.previous), ['08.png']);
+  assert.deepEqual(pairs.slice(-3).map(p => p.current), [
+    'new/servo/Sword', 'new/servo/Pistol', 'new/servo/Machine gun',
+  ]);
+  before[0].runs = [];
+  assert.throws(() => pairList(before, now), /Short pair 01/);
 });

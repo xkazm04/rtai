@@ -23,6 +23,20 @@ Godot installation. None of the scenes writes campaign progress.
 runs remain available under the workshop bosses. The comparison for 08 starts
 with the bridge repair concept, since this is the first playable combat version.
 
+## Compare the motion
+
+**Before & after** opens a 50-second split-screen MP4. Each pair lasts five
+seconds and keeps both 1280 × 800 images at their native size. The earlier
+version is on the left. The right side supplies the sound. The films use
+similar situations, with the timing allowed to differ on redesigned routes.
+For Dockstrike the left side shows the earlier static concept. Servo has
+separate chapters at 0:35, 0:40 and 0:45 for sword, pistol and machine gun.
+
+To make this optional video, run `node tools/dev/round_pairs.mjs` after the
+first publication. Run `node tools/dev/round.mjs` again to attach it. The
+pair generator defaults to Segoe UI Bold on Windows. Set `RTAI_PAIR_FONT`
+to a local bold sans-serif font file elsewhere. It needs FFmpeg with drawtext.
+
 ## Reading a shot
 
 Select a thumbnail for the original still, then choose **Play from**.
