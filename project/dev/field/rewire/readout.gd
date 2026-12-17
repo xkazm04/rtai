@@ -138,7 +138,7 @@ func _power() -> void:
 	if d.stage == STAGE.HAND:
 		top.y -= 10.
 		var hint: StringName = &"REWIRE__DECK" if mouse else &"REWIRE__DECK_OPEN"
-		if d.pick == d.END_TURN:
+		if d.pick == d.END_TURN and not mouse and not d.shoe.hand.is_empty():
 			hint = &"REWIRE__DECK_CLOSE"
 		label(tr(hint), top + Vector2(0, 23), 15, PALE, 96.)
 	title(tr(&"REWIRE__TURN").format({"n": d.turn}), top, 20, GOLD, 95.)

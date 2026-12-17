@@ -106,8 +106,8 @@ func _peek(d: RewireClock09, point: Vector2, click: bool) -> bool:
 	var deck: bool = Rect2(13, 498, 129, 83).has_point(point)
 	deck = deck or Rect2(111, 638, 72, 122).has_point(point)
 	deck = deck or Rect2(1157, 634, 85, 123).has_point(point)
-	if (deck and click and option < 0) or (_back and d.pick != d.END_TURN):
-		inspect = true
+	var back_to_hand: bool = d.pick == d.END_TURN and not d.shoe.hand.is_empty()
+	inspect = (deck and click and option < 0) or (_back and not back_to_hand)
 	return inspect
 
 
@@ -121,7 +121,7 @@ func _navigate(d: RewireClock09) -> void:
 	if _end and d.stage == STAGE.HAND:
 		option = d.END_TURN
 	if _back and d.pick == d.END_TURN:
-		option = d.shoe.legal(d.energy)
+		option = maxi(0, d.shoe.legal(d.energy))
 
 
 func _board(d: RewireClock09, point: Vector2, click: bool) -> bool:

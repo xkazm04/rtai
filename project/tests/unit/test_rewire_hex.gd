@@ -184,3 +184,17 @@ func test_four_way_cursor_reaches_every_destination_even_beside_a_blocker() -> v
 				assert_eq(found.size(), g.costs.size())
 				checks += 1
 	assert_gt(checks, 300)
+
+
+func test_up_leaves_end_turn_even_without_a_playable_card() -> void:
+	var d := RewireClock09.new()
+	var pad := RewireInput09.new()
+	d.energy = 0
+	_press(d, pad, &"ui_down")
+	_press(d, pad, &"ui_up")
+	assert_eq(d.pick, 0)
+	d.shoe.discard()
+	_press(d, pad, &"ui_down")
+	_press(d, pad, &"ui_up")
+	assert_true(pad.inspect)
+	assert_eq(d.plays, 0)
