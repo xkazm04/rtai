@@ -19,7 +19,18 @@ float strike_position(float t) {
 	return cos(sweep * PI) * (.108 + .116 * sin(sweep * 3.73));
 }
 
-vec3 distant_air(vec2 angle, float t, float m, float flash) {
+vec3 afterglow(vec2 angle, vec3 stack, float day, float clear) {
+	vec2 d = angle - vec2(-.284,.161);
+	float fog = length(d);
+	float band = length(d * vec2(.46,2.1));
+	float disc = (1. - smoothstep(.015,.018,fog)) * smoothstep(.0,.017,stack.r);
+	float halo = exp(-12.*fog) * (.271 + 1.91 * stack.r);
+	vec3 fog_light = vec3(.939,.231,.029) * exp(-band * 10.1);
+	vec3 corona = vec3(1.69,.783,.279) * halo;
+	return day * (fog_light + corona + vec3(1.578,1.187,.827)*disc*clear);
+}
+
+vec3 distant_air(vec2 angle, float t, float m, float flash, float clear) {
 	vec3 haze = air(m + 353.);
 	float pan = .496 + .132 * cos(t * .162 + .77) - .082 * sin(t * .064);
 	vec2 uv = vec2(pan + angle.x * .421, .926 - angle.y * (1.378 + .151 * sin(t * .183)));
@@ -42,13 +53,14 @@ vec3 distant_air(vec2 angle, float t, float m, float flash) {
 	sky = mix(sky, mix(haze*.74,sky,.518), 1. - smoothstep(land - .003, land+.001,h));
 	sky += vec3(.136,.071,.047) * glow * (.41 + .347 * sin(angle.x * 27.1));
 	sky += vec3(.113, .227, .527) * beam;
+	if (dawn > .001) sky += afterglow(angle,stack,backlight(m),clear);
 	return mix(haze,sky,smoothstep(-.023,.047,angle.y));
 }
 
 vec3 vanish(vec3 c, vec3 ray, float dist, float m, float t) {
-	if (dist > 782.) {
-		vec3 background = distant_air(bearings(ray), t, m, thunder(t));
-		float opacity = 1. - smoothstep(782.,1266.,dist);
+	if (dist > 893.) {
+		vec3 background = distant_air(bearings(ray), t, m, thunder(t), smoothstep(1221.,1282.,dist));
+		float opacity = 1. - smoothstep(893.,1266.,dist);
 		return mix(background,c,opacity);
 	}
 	return c;

@@ -5,8 +5,8 @@ selling Theo, his enslaved barman. Day shift took over at eight. Find two
 traces, put up a friend as collateral, or get the other families on the line.
 
 Run `node tools/dev/field.mjs play 01` for the development mission. On foot,
-steer with the movement controls or click a name to route there. Steering
-cancels the route. Select a leader with the party portraits, Tab or the
+steer with the movement controls or click a name or a clear patch of deck.
+Steering cancels the route. Select a leader with the party portraits, Tab or the
 controller shoulder buttons. Walk up and interact, then select and confirm
 a reply or click it. Back leaves a job. A commitment closes that branch.
 
@@ -22,12 +22,13 @@ a reply or click it. Back leaves a job. A commitment closes that branch.
 | Blame night shift twice | The second accusation costs the crew the job. |
 | Bring all three traces and a willing witness | Play the tape, then broadcast, spare Brine or go back to testimony. |
 
-After a broadcast, Ma Fuse wants a driver. Spend the advance with her and
-four servers lose their collars and ankle irons. Jack Gilt offers the gold
-for collecting his debts and keeps the staff in chains. Hear either offer
-and return to the calls before committing. A stolen key gives the crew a
-third option. They can free the servers, take the advance and work for
-themselves. The pilot takes Ma’s deal.
+After a broadcast, two offers come in over the radio. A lightning bolt
+marks Ma Fuse’s call. She wants a driver. Spend the advance with her and
+four servers lose their collars and ankle irons. Three ingots mark Jack
+Gilt’s offer. Collect his debts to keep the gold and leave the staff in
+chains. Hear either offer and return to the calls before committing.
+A stolen key gives the crew a third option. They can free the servers,
+take the advance and work for themselves. The pilot takes Ma’s deal.
 
 ## Implementation
 
@@ -42,16 +43,52 @@ themselves. The pilot takes Ma’s deal.
   evidence ledger keeps the established IDs `seal`, `weight`, `tram` and
   `broadcast`. `lines.gd` selects speakers and localized lines.
 - `trip.gd` synchronizes collar detonation, loose wiring, oil and hardware
-  with the camera and crew recoil. `salon.gd` handles the servers’ release.
-  `crew.gd` leaves a bonded signer at the table or straps the case to Rivet.
+  with the camera and crew recoil. `crew.gd` leaves a bonded signer at the
+  table. `bond.gd` moves the same hinged case from Brine’s hand to Rivet,
+  then onto his back or open on the deck if he spends the advance.
 - The mission report retains the employer, personnel count, rescue, advance,
   witness, debt, copied key location and evidence. These choices last through
   the exit and appear in the receipt. The development mission writes no save.
 
+## Reading the room
+
+The clinic monitor sweeps across a pulse. Press when the line enters the
+green window. At the scales, hold to raise the tray and release when the
+brass needle lies between the two turquoise pointers. In the wire room,
+steer and confirm each contact, or click the target in the signal display.
+The three meters respond in turn. `market.gd` reads the operator’s cursor
+and window directly from `trial.gd`.
+
+The walk camera keeps more of the far bank in focus than the camera at
+Brine’s table. `blocking.gd` offsets the followers on the narrow bridge
+without moving the player’s waypoint. `treads.gd` turns Tow’s links and
+rollers from the distance and yaw of the tug. Patch’s visor draws a pulse.
+Rivet’s harness, pressure seams and ear grilles sit on the shared helmet.
+
+Eight guests lounge in four different poses in `salon.gd`.
+Each server keeps the tray balanced with two jointed arms. `reach.gd`
+solves the elbows and palms against the tray, then brings one hand to
+the throat after release. `service.gd` staggers the collars, chains,
+flinches and expressions across all four staff.
+
+The far reservoir painting sits behind two tiers of modeled lock galleries.
+The skiff, sluice spray, water, hookah smoke and musicians move on mission
+time. `footlights.gd` sets up the light pools, shadows, fog and reflections.
+`casino.gdshader` projects enamel, patina, silk and leather in local space.
+`paving.gdshader` places the carpets, timber, stone and drains on the deck.
+Both material sheets have provenance records in
+[`art_src/shift_light.manifest.json`](../../../art_src/shift_light.manifest.json).
+
 ## Verification
 
-Run `node tools/tests/run_unit.mjs --select=test_field_harbour,test_studio_evidence,test_field_routes,test_shift_sump`.
-Exercise the live pilot separately with `node tools/dev/field.mjs review 01`.
+Run `node tools/tests/run_unit.mjs --import --select=test_field_harbour,test_studio_evidence,test_field_routes,test_shift_sump,test_shift_troupe`.
+Exercise the live pilot with `node tools/dev/field.mjs review 01` and
+record its full route with `node tools/dev/field.mjs film 01`. Set
+`RTAI_FIELD_TICKS` to `30,540,1050,1800,2479,2940,3125,4150,4353,4388,4620,4777,4820,4900`
+before a review to include the three stations, testimony, detonation, radio
+offer and release in the stills. The Fuse route takes 5,322 ticks, or
+88.70 seconds at 60 ticks per second.
+
 For a manual check, collect both companions’ signatures in separate runs,
 try selling each one, and compare the two remaining portraits and escort.
 For the independent ending, take a specialist to earn a signature, make a

@@ -44,7 +44,7 @@ void fragment() {
 	float rim = smoothstep(.37,.84,grazing);
 	float glow = material==4. ? 1.43 : .0;
 	float gloss = material==2. || material==3. ? .243 : .539;
-	float energy = stands ? .36 : 1.096;
+	float energy = stands ? .419 : 1.096;
 	float metal = material==2. ? .83 : .0;
 	vec3 fill = base * energy;
 	vec3 edge = hue*(.132*pow(max(0.,key),6.)+.276*rim);
@@ -52,7 +52,7 @@ void fragment() {
 		float chance = .5+.5*sin(identity*23.);
 		vec3 back = mix(gold,ice,chance);
 		fill *= mix(vec3(1.,.428,.372),vec3(.613,.86,1.),identity);
-		edge = back*(.018+.213*rim)*(.53+.33*chance)*smoothstep(.028,.72,NORMAL.y+.325);
+		edge = back*(.018+.283*rim)*(.53+.33*chance)*smoothstep(.028,.72,NORMAL.y+.325);
 	} else {
 		vec2 cloth = vec2(local.x+.382*local.z,local.y+.514*local.z);
 		vec3 grain = texture(patina,cloth*2.17).rgb;

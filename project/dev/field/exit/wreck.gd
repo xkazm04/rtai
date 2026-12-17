@@ -14,22 +14,16 @@ func build(ink: Material) -> void:
 	var cast := preload("res://dev/field/exit/cargo_cast.gd").new()
 	var tire: Mesh = ExitCast04.new().wheel()
 	var visor: Mesh = cast.distress()
-	var drum: Mesh = _make_shard()
+	var debris: Array[Mesh] = []
+	for kind: int in 5:
+		debris.append(preload("res://dev/field/exit/scrap.gd").new().cut(kind))
 	for i: int in COUNT:
-		var mesh: Mesh = drum
+		var mesh: Mesh = debris[i % debris.size()]
 		if i < 2:
 			mesh = tire if i else visor
 		var part := ExitCast04.mount(self, mesh, ink)
 		part.visible = false
 		_parts.append(part)
-
-
-func _make_shard() -> Mesh:
-	var a := ExitCast04.new()
-	a.box(Vector3.ZERO, Vector3(.269, .157, .307), ExitCast04.ORANGE, .028)
-	a.box(Vector3(.043, 0, 0), Vector3(.069, .165, .313), ExitCast04.SHELL, .013)
-	a.drum(Vector3(-.052, .075, 0), .051, .055, ExitCast04.INK)
-	return a.finish()
 
 
 func sync(race: ExitChase04, pose: Transform3D, calm: bool) -> void:

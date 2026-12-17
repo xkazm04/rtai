@@ -15,6 +15,7 @@ func build(path: ExitRoad04) -> void:
 	pavement.set_shader_parameter(&"stone", preload("res://dev/field/exit/wet_street.png"))
 	pavement.set_shader_parameter(&"glass", preload("res://dev/field/exit/interiors.png"))
 	_trim.shader = preload("res://dev/field/exit/rail.gdshader")
+	_trim.set_shader_parameter(&"steel", preload("res://dev/field/exit/patina.png"))
 	_run(-28, 1120, 0)
 	_run(1120, 1540, -1)
 	_run(1120, 1540, 1)

@@ -25,6 +25,7 @@ var _arch: Mesh
 var _rays: Mesh
 var _flags: Mesh
 var _face := SphereMesh.new()
+var _mask: Mesh
 var _blocks: Array[Node3D] = []
 var _distances: Array[float] = []
 var _suns: Array[Node3D] = []
@@ -46,6 +47,7 @@ func build(path: ExitRoad04) -> void:
 	_lanterns = CARNIVAL.new().lanterns()
 	_palace = CARNIVAL.new().fan()
 	_arch = MARQUEE.new().gate()
+	_mask = preload("res://dev/field/exit/solar.gd").new().float_mask()
 	_rays = MARQUEE.new().rays()
 	_flags = MARQUEE.new().flags()
 	_face.radius = 1.
@@ -169,10 +171,12 @@ func _float(section: Node3D, dir: int, s: int) -> void:
 	section.add_child(sun)
 	sun.position = Vector3((9.54 if s < 300 else 11.49) * dir, 7.19, -1.89)
 	sun.rotation.y = -.629 * dir
-	var disk := _show(sun, _face, _paper)
+	var disk := _show(sun, _mask, _paper)
+	disk.set_instance_shader_parameter(&"finish", .724 if s == 870 or s > 2300 else .0)
 	disk.scale = Vector3(5.24, 5.24, 3.98)
 	var rays := _show(sun, _rays, _gold)
 	rays.scale = Vector3.ONE * 4.93
+	rays.set_instance_shader_parameter(&"mint", float(s == 870 or s > 2300))
 	_suns.append(sun)
 
 

@@ -38,6 +38,8 @@ void fragment(){
 	vec3 sheen = texture(city, p).rgb;
 	c += vec3(.173,.121,.073) * light * (wet + .622);
 	c += sheen * vec3(.16,.244,.391) * (.21 + .754 * puddle);
-	vec3 tint = air(-CAMERA_POSITION_WORLD.z + min(dist*.26, 271.));
-	ALBEDO = mix(c,tint,smoothstep(42., 587.,dist));
+	vec3 tint = air(-CAMERA_POSITION_WORLD.z + min(dist*.282, 242.));
+	vec3 lane_fog = veiling(c,tint,dist,world.y);
+	vec3 far_fog = air(-CAMERA_POSITION_WORLD.z + 353.);
+	ALBEDO = mix(lane_fog,far_fog,smoothstep(576.,1196.,dist));
 }

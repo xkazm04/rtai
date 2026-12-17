@@ -11,11 +11,14 @@ var _bar: MeshInstance3D
 var _staff: MeshInstance3D
 var _clock: MeshInstance3D
 var _spools: Array[MeshInstance3D] = []
+var _needles: Array[MeshInstance3D] = []
+var _load: MeshInstance3D
+var _trace: MeshInstance3D
+var _marks: Array[MeshInstance3D] = []
 
 
 func build(paint: Material) -> void:
 	const Bench = preload("res://dev/field/shift/workshop.gd")
-	const Gate = preload("res://dev/field/shift/barrier.gd")
 	_material = paint
 	_tables()
 	Pool.cast(self, Vector2(5.74, 2.913), Vector2(-19., -9.691))
@@ -25,6 +28,11 @@ func build(paint: Material) -> void:
 	clinic.rotation.y = .155
 	_cooler = _add(Bench.new().monitor(), Vector3(-18.661, 1.949, -9.455))
 	_cooler.rotation.y = .134
+	_trace = ShiftKit01.mount(_cooler, Bench.new().scan(), paint, Vector3(0, 0, .318))
+	_load = _add(Bench.new().needle(), Vector3(-15., 3.372, -16.594))
+	var jaw := Bench.new().bracket()
+	for i: int in 2:
+		_marks.append(_add(jaw, _load.position + Vector3.BACK * .051))
 	@warning_ignore("return_value_discarded")
 	_add(Bench.new().scales(), Vector3(-15., 0., -16.732))
 	_lift = _add(Bench.new().tray(), Vector3(-15., .41, -16.734))
@@ -33,6 +41,17 @@ func build(paint: Material) -> void:
 	var reel := Bench.new().spool()
 	for side: int in [-1, 1]:
 		_spools.append(ShiftKit01.mount(_clock, reel, _material, Vector3(.641 * side, 2.411, .754)))
+	var pointer := Bench.new().radio_needle()
+	for i: int in range(-1, 2):
+		var p := Vector3(.782 * i, 1.294, .733)
+		_needles.append(ShiftKit01.mount(_clock, pointer, paint, p))
+	_gates()
+	add_child(_lounge)
+	_lounge.build(paint)
+
+
+func _gates() -> void:
+	const Gate = preload("res://dev/field/shift/barrier.gd")
 	@warning_ignore("return_value_discarded")
 	_add(Gate.new().post(), Vector3(6.982, 0., -6.))
 	_bar = _add(Gate.new().boom(), Vector3(6.994, 1.323, -7.781))
@@ -44,8 +63,6 @@ func build(paint: Material) -> void:
 	_staff.rotation.y = PI * .5
 	@warning_ignore("return_value_discarded")
 	_add(Gate.new().zigzag(), Vector3.ZERO)
-	add_child(_lounge)
-	_lounge.build(paint)
 
 
 func _tables() -> void:
@@ -81,4 +98,28 @@ func sync(c: ShiftCase01) -> void:
 		_lift.position.y += .844 * c.trades.cursor
 	for spindle: MeshInstance3D in _spools:
 		spindle.rotation.z = -t * .719 - (c.trades.cursor * TAU if active and c.site == 3 else 0.)
+	_indicate(c, active, t)
 	_lounge.sync(c)
+
+
+func _indicate(c: ShiftCase01, active: bool, t: float) -> void:
+	var reading := c.trades.cursor
+	var phase := t * 1.617
+	var working_radio := active and c.site == ShiftQuay01.Site.TRAM
+	_trace.position.x = -.489 * cos(t * 2.04)
+	if active and c.site == ShiftQuay01.Site.COLD:
+		_trace.position.x = -.489 + reading * .978
+	_load.rotation.z = .647 + .029 * sin(t * 1.94)
+	for i: int in 2:
+		_marks[i].visible = active and c.site == ShiftQuay01.Site.SCALE
+		var edge := c.trades.target + c.trades.width * (2. * i - 1.)
+		_marks[i].rotation.z = 1.77 - 3.54 * edge
+	if active and c.site == ShiftQuay01.Site.SCALE:
+		_load.rotation.z = 1.77 - 3.54 * reading
+	elif c.evidence[2]:
+		_load.rotation.z = -1.571
+	for i: int in 3:
+		var angle := .531 * sin(phase + i * 2.356)
+		if working_radio and c.trades.count == i:
+			angle = .721 - reading * 1.442
+		_needles[i].rotation.z = angle

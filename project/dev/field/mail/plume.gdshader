@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 uniform float clock=0.;
+uniform vec2 focus=vec2(-1.);
 
 float hash(vec2 p) {
 	vec3 z=fract(p.xyx*vec3(.1031,.11369,.13787));
@@ -32,5 +33,8 @@ void fragment() {
 	vec3 flame=mix(vec3(1.673,.094,.012),vec3(3.2,1.529,.176),hot);
 	flame += vec3(.83,.642,.127)*smoothstep(.497,.611,filament);
 	ALBEDO=mix(soot,flame,smoothstep(.792,1.179,fuel));
-	ALPHA=(1.-edge)*COLOR.a;
+	// Thin billowing smoke where the next interceptor crosses the wreck.
+	vec2 sight = (SCREEN_UV-focus) * vec2(VIEWPORT_SIZE.x/VIEWPORT_SIZE.y,1.);
+	float clearance = .611*exp(-dot(sight,sight)*385.);
+	ALPHA=(1.-edge)*COLOR.a*(1.-clearance);
 }

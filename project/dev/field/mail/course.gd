@@ -7,7 +7,9 @@ const RUN := MailChart.RUN
 const SECTIONS := 150
 const Y := -22.
 const EDGE := 13.6
-const LINE := -18.4
+const LINE := -19.406
+const TRACK_HEIGHT := 1.67
+const COACH_SCALE := .79
 const MARKS: Array[float] = [
 	91., 483., 1728., 2161., 2596., 3169., 4563., 5206., 5644., 6141., 6701., 8391., 9022., 9680.
 ]
@@ -47,6 +49,7 @@ func _ready() -> void:
 		@warning_ignore("return_value_discarded")
 		MailMetal.mount(self, roadbed, _tar, at)
 	_railway()
+	_road_lamps()
 
 
 static func center(z: float) -> float:
@@ -59,7 +62,7 @@ func update(f: MailFlight, t: float) -> void:
 		var tram := _trains[i]
 		var sign_x := -1. if i % 2 else 1.
 		var metro := MARKS[i]
-		var at := Vector3(0., LINE + 1.67, -metro)
+		var at := Vector3(0., LINE + TRACK_HEIGHT, -metro)
 		var along := fposmod((t - metro / 89.4) * 28. + 126. + i % 4 * 13., 262.) - 131.
 		tram.position = at + tram.basis.x * along * sign_x
 		tram.visible = absf(f.p.z + metro) < 481.
@@ -71,13 +74,14 @@ func update(f: MailFlight, t: float) -> void:
 
 func _railway() -> void:
 	var viaduct := _overpass()
-	var local := _express()
+	var local := express()
 	for i: int in MARKS.size():
 		var at := Vector3(0., LINE, -MARKS[i])
 		var span := MailMetal.mount(self, viaduct, _steel, at)
-		span.rotation.y = (-.41 if i % 2 else .288) + .13 * sin(i * 6.731)
+		span.rotation.y = _azimuth(i)
 		var tram := MailMetal.mount(self, local, _steel)
 		tram.rotation.y = span.rotation.y
+		tram.scale.y = COACH_SCALE
 		_trains.append(tram)
 	for i: int in 6:
 		var tram := MailMetal.mount(self, local, _steel)
@@ -95,6 +99,34 @@ func _crossing(z: float, t: float) -> void:
 		train.visible = absf(mid + z) < 893. and absf(at) < 436.
 
 
+func _azimuth(i: int) -> float:
+	return (-.41 if i % 2 else .288) + .13 * sin(i * 6.731)
+
+
+func _clear(x: float, z: float) -> bool:
+	for i: int in MARKS.size():
+		if absf(z + MARKS[i] + x * tan(_azimuth(i))) < 7.64:
+			return false
+	return true
+
+
+func _road_lamps() -> void:
+	var m := MailMetal.new()
+	m.cuboid(Vector3.UP * 2.421, Vector3(.156, 4.87, .167), m.SLATE)
+	var bulb := Vector3(-.748, 4.77, .0)
+	m.cuboid(bulb, Vector3(1.841, .227, .871), m.TIN)
+	m.cuboid(bulb - Vector3.UP * .147, Vector3(1.127, .151, .748), Color("ffcc88"))
+	var lamp := MailBlock.layer(m, _steel)
+	var block := MailBlock.new()
+	for i: int in range(0, SECTIONS * 12, 6):
+		var z := -i * RUN / SECTIONS
+		for side: int in [-1, 1]:
+			var x := center(z) + EDGE * side
+			if _clear(x, z):
+				block.add(lamp, Vector3(x, Y, z), Vector3.ONE, PI if side < 0 else .0)
+	block.mount(self)
+
+
 func _details(m: MailMetal, a: Vector3, b: Vector3, i: int) -> void:
 	for side: float in [-1., 1.]:
 		var d := Vector3.RIGHT * EDGE * side
@@ -102,11 +134,6 @@ func _details(m: MailMetal, a: Vector3, b: Vector3, i: int) -> void:
 		m.girder(a + d + Vector3.UP * .681, b + d + Vector3.UP * .681, .374, m.SLATE)
 		m.girder(a + d + Vector3.UP * .906, b + d + Vector3.UP * .906, .083, Color("d9976f"))
 		m.cuboid(a + d + Vector3.UP * .405, Vector3(.279, 1., .276), m.TIRES)
-		if i % 6 == 0:
-			m.cuboid(a + d + Vector3.UP * 2.421, Vector3(.156, 4.87, .167), m.SLATE)
-			var bulb := a + d * .945 + Vector3.UP * 4.77
-			m.cuboid(bulb, Vector3(1.841, .227, .871), m.TIN)
-			m.cuboid(bulb - Vector3.UP * .147, Vector3(1.127, .151, .748), Color("ffcc88"))
 	if i % 8 == 0:
 		m.cuboid(a + Vector3.DOWN * 26., Vector3(4., 51., 5.), m.TIRES)
 		m.cuboid(a + Vector3.DOWN * 2., Vector3(22., 3., 5.), m.SLATE)
@@ -116,7 +143,7 @@ func _details(m: MailMetal, a: Vector3, b: Vector3, i: int) -> void:
 
 func _overpass() -> ArrayMesh:
 	var m := MailMetal.new()
-	m.cuboid(Vector3.ZERO, Vector3(192., 2.474, 8.), m.TIRES)
+	m.cuboid(Vector3.UP * .647, Vector3(192., 1.262, 8.), m.TIRES)
 	m.cuboid(Vector3.UP * 1.31, Vector3(192., .38, 8.52), m.SLATE)
 	for edge: float in [-1., 1.]:
 		var curb := Vector3.BACK * edge * 4.12
@@ -133,12 +160,12 @@ func _overpass() -> ArrayMesh:
 			m.cuboid(rail + Vector3.UP * 1.96, Vector3(.171, 1.131, .217), m.TIRES)
 			m.cuboid(rail + Vector3.UP * 2.571, Vector3(.228, .186, .538), Color("d97336"))
 		var p := s + Vector3.BACK * 4.078
-		m.girder(p + Vector3(0., .926, 0.), p + Vector3(4., -1.11, 0.), .274, m.IRON)
-		m.girder(p + Vector3(4., -1.11, 0.), p + Vector3(8., .926, 0.), .274, m.IRON)
+		m.girder(p + Vector3(0., .926, 0.), p + Vector3(4., .111, 0.), .274, m.IRON)
+		m.girder(p + Vector3(4., .111, 0.), p + Vector3(8., .926, 0.), .274, m.IRON)
 	return m.finish()
 
 
-func _express() -> ArrayMesh:
+static func express() -> ArrayMesh:
 	var m := MailMetal.new()
 	for i: int in 5:
 		var at := Vector3((i - 2.) * 10., 1.312, .0)

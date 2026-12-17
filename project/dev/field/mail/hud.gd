@@ -59,9 +59,10 @@ func _sight(f: MailFlight) -> void:
 	var point := controls.pointer if controls.independent else camera.unproject_position(f.sight)
 	for i: int in 4:
 		var d := Vector2.RIGHT.rotated(i * PI * .5)
-		draw_line(point + d * 4., point + d * 10., g.INK, 3.8, true)
+		draw_line(point + d * 3.4, point + d * 11.6, g.INK, 4.33, true)
 		draw_line(point + d * 4., point + d * 10., g.WHITE, 1.8, true)
-	draw_circle(point, 1.674, g.AMBER, true, -1., true)
+	draw_circle(point, 3.12, g.INK, true, -1., true)
+	draw_circle(point, 1.671, g.AMBER, true, -1., true)
 	if f.target == null:
 		return
 	var jet := f.target
@@ -77,20 +78,37 @@ func _bracket(p: Vector2, r: Vector2, tone: Color) -> void:
 	for x: float in [-1., 1.]:
 		for y: float in [-1., 1.]:
 			var q := p + Vector2(x, y) * r
-			var shape := PackedVector2Array([q - Vector2(x * 12., 0.), q, q - Vector2(0., y * 11.)])
-			draw_polyline(shape, g.INK, 3.1, true)
-			draw_polyline(shape, tone, 1.73, true)
+			var dx := Vector2(x, .0)
+			var dy := Vector2(.0, y)
+			var shape := PackedVector2Array([q - dx * 15., q - dx * 4., q - dy * 4., q - dy * 13.])
+			draw_polyline(shape, g.INK, 4.28, true)
+			draw_polyline(shape, tone, 1.96, true)
+			if tone == g.JADE:
+				var tip := q - (dx + dy) * 6.
+				draw_line(tip - dx * 4., tip - dy * 4., g.INK, 4.2, true)
+				draw_line(tip - dx * 4., tip - dy * 4., tone, 2.4, true)
 
 
 func _threat(jet: MailInterceptor) -> void:
 	var projected := camera.unproject_position(jet.p)
-	var p := (projected - Vector2.DOWN * 52.).clamp(Vector2(28., 94.), size - Vector2(28., 71.))
+	var close := 1. - smoothstep(21., 59., camera.global_position.distance_to(jet.p))
+	var clearance := 52. + close * (82. if jet.ace else 37.)
+	var lo := Vector2(32., 136. if jet.ace else 112.)
+	var hi := size - Vector2(32., 87.)
+	var p := (projected - Vector2.DOWN * clearance).clamp(lo, hi)
 	var tone := g.AMBER if jet.ace else g.SALMON
-	var path := PackedVector2Array([p + Vector2(-9, -5), p + Vector2(0, 2), p + Vector2(9, -5)])
+	# A clamped marker should point out through the appropriate edge.
+	var direction := p.direction_to(projected)
+	if direction.is_zero_approx():
+		direction = Vector2.DOWN
+	var across := direction.orthogonal() * 9.
+	var tail := p - direction * 5.
+	var path := PackedVector2Array([tail - across, p + direction * 2., tail + across])
 	draw_polyline(path, g.INK, 6., true)
 	draw_polyline(path, tone, 3., true)
 	if jet.ace:
-		g.text(tr(&"MAIL__LEAD"), p - Vector2.DOWN * 11., 14, g.AMBER)
+		var label := p - Vector2.DOWN * 13.
+		g.callsign(tr(&"MAIL__LEAD"), label)
 
 
 func _warning(f: MailFlight) -> void:
@@ -103,8 +121,7 @@ func _warning(f: MailFlight) -> void:
 		tone = g.AMBER
 	if not safe and f.roll.age < f.roll.RELOAD:
 		hint = tr(&"MAIL__MOVE")
-	g.text(hint, p, 17, tone)
-	g.bar(p + Vector2(-62., 9.), 124., f.salvo / float(f.SALVO), tone)
+	g.annunciator(hint, p, tone, f.salvo / float(f.SALVO))
 
 
 func _coaching(f: MailFlight) -> void:

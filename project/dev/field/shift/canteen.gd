@@ -7,12 +7,19 @@ func platter() -> Mesh:
 	var tray := Vector3.ZERO
 	drum(tray, .37, .04, INLAY)
 	drum(tray + Vector3.UP * .021, .348, .016, BRASS)
+	drum(tray + Vector3.UP * .029, .328, .006, PATINA)
+	hoop(tray + Vector3.UP * .02, .354, .011, BRASS, Basis.IDENTITY)
+	hoop(tray - Vector3.UP * .014, .367, .009, PLATE, Basis.IDENTITY)
+	for k: int in 20:
+		var b := Basis(Vector3.UP, k * TAU / 20.)
+		drum(tray + b.z * .37, .014, .007, INLAY, b * FACE)
 	return finish()
 
 
 func carafe() -> Mesh:
 	var tray := Vector3.ZERO
-	var flask := Vector3(-.121, .137, .159)
+	var flask := Vector3(-.121, .173, .159)
+	drum(flask - Vector3.UP * .119, .108, .044, INLAY)
 	oval(flask, Vector3(.133, .169, .133), HONEY)
 	drum(flask + Vector3.UP * .15, .051, .23, INLAY)
 	drum(flask + Vector3.UP * .261, .061, .048, GLINT)
@@ -24,7 +31,12 @@ func carafe() -> Mesh:
 	for i: int in 2:
 		var pos := tray + Vector3(.137, .102, .094 - i * .248)
 		drum(pos, .059, .143, PATINA)
-		drum(pos + Vector3.UP * .079, .062, .032, LANTERN)
+		drum(pos + Vector3.UP * .079, .061, .016, LANTERN)
+		drum(pos + Vector3.UP * .065, .064, .017, INLAY)
+		drum(pos - Vector3.UP * .055, .061, .018, BRASS)
+		for j: int in 6:
+			var b := Basis(Vector3.UP, j * TAU / 6.)
+			oval(pos + b.z * .059, Vector3(.013, .024, .004), INLAY, b, 6)
 	return finish()
 
 

@@ -74,3 +74,16 @@ func wheel() -> Mesh:
 		oval(dir * .811, Vector3.ONE * .073, INLAY, Basis.IDENTITY, 8)
 	drum(Vector3.BACK * .093, .079, .072, LANTERN, FACE)
 	return finish()
+
+
+# Vertex paint stores launch origins and arc parameters for the GPU.
+func spray() -> Mesh:
+	for k: int in 490:
+		var air := k >= 296
+		var seed_a := fposmod(k * .4433447, 1.)
+		var seed_b := fposmod(k * .3641556, 1.)
+		var seed_c := fposmod(k * .3165671, 1.)
+		var code := Color(seed_a, seed_b, seed_c * .321 + (.465 if air else .017))
+		var size := Vector3(.026, .043, .031) if air else Vector3(.237, .121, .174)
+		oval(Vector3.ZERO, size * (.424 + seed_c * .615), code.linear_to_srgb(), Basis.IDENTITY, 5)
+	return finish()

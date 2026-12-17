@@ -44,8 +44,16 @@ func _leaf(p: Vector3, index: int) -> void:
 	_m.quad(l1, r1, r2, l2, BRASS if index % 4 == 2 else SHELL)
 	_m.quad(l2, r2, r0 - right * .111, l0 - left * .111, OXIDE)
 	_m.quad(l1, l2, l0 - left * .111, l0, _m.CARBON)
-	_m.quad(l0, l0.lerp(r0, .117), l1.lerp(r1, .111), l1, _m.CARBON)
-	_m.quad(l0, r0, r0.lerp(r1, .139), l0.lerp(l1, .139), BRASS if index % 2 else _m.IRON)
+	var lip := (left + right) * .003
+	_m.quad(l0 + lip, l0.lerp(r0, .117) + lip, l1.lerp(r1, .111) + lip, l1 + lip, _m.CARBON)
+	lip *= 2.
+	_m.quad(
+		l0 + lip,
+		r0 + lip,
+		r0.lerp(r1, .139) + lip,
+		l0.lerp(l1, .139) + lip,
+		BRASS if index % 2 else _m.IRON
+	)
 
 
 func _fin(p: Vector3, index: int) -> void:

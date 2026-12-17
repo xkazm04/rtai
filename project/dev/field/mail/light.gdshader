@@ -6,8 +6,8 @@ varying vec3 locator;
 varying vec3 eye;
 
 void vertex() {
-	locator = VERTEX - vec3(46.,0.,0.);
-	eye = (inverse(MODEL_MATRIX)*vec4(CAMERA_POSITION_WORLD,1.)).xyz - vec3(46.,0.,0.);
+	locator = VERTEX - vec3(41.,0.,0.);
+	eye = (inverse(MODEL_MATRIX)*vec4(CAMERA_POSITION_WORLD,1.)).xyz - vec3(41.,0.,0.);
 }
 
 void fragment() {
@@ -18,7 +18,8 @@ void fragment() {
 	float radius = 1.736 + 13.12 * u;
 	float v = length(p.yz)/max(.37,radius);
 	float streak = texture(grain,p.xy * .031 + clock*.026).r;
-	float halo = exp(-length(p*vec3(.397,1.,1.))*.44);
+	float halo = exp(-length(p*vec3(.671,1.,1.))*.419);
+	halo *= 1. - smoothstep(5.,12.,abs(p.x));
 	float width = (1.-smoothstep(.527,.996,v)) * exp(-max(u,.0)*3.439);
 	float focus = 1. - smoothstep(.0,.841,v);
 	float ends = smoothstep(-.003, .024, u) * (1.-smoothstep(.71,.99,u));

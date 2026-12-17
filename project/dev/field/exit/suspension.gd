@@ -2,7 +2,7 @@ extends Node3D
 ## Separate chassis and hubs. Fixed-rate springs follow simulated loading.
 
 var coach: MeshInstance3D
-var _stops: MeshInstance3D
+var _mist := preload("res://dev/field/exit/spray.gd").new()
 var _pull := Vector3.ZERO
 var _wheels: Array[MeshInstance3D] = []
 var _spin := Vector2.ZERO
@@ -12,7 +12,7 @@ var _rate := Vector3.ZERO
 
 func build(paint: Material) -> void:
 	coach = ExitCast04.mount(self, preload("res://dev/field/exit/muscle.gd").new().body(), paint)
-	_stop_lights()
+	add_child(_mist)
 	var tire: Mesh = ExitCast04.new().wheel()
 	for z: float in [1.71, -1.4]:
 		for side: float in [-1., 1.]:
@@ -27,7 +27,9 @@ func build(paint: Material) -> void:
 
 func sync(path: ExitRoad04, race: ExitChase04, calm: bool) -> void:
 	var g: ExitGrip04 = race.grip
-	_stops.visible = g.pedal > .16
+	_mist.sync(race, calm)
+	var brake: float = maxf(g.pedal, .41 * g.hand)
+	(coach.material_override as ShaderMaterial).set_shader_parameter(&"brake", brake)
 	transform = path.frame(race.s, race.route, race.x)
 	position += basis.y * race.lift
 	rotate_object_local(Vector3.UP, -g.yaw - race.bend * .067)
@@ -85,18 +87,3 @@ func _loads(race: ExitChase04, calm: bool) -> void:
 	var target := Vector3(dive, ride, roll) * (.48 if calm else 1.)
 	_rate += ((target - _lean) * 367. - _rate * 21.) * SimClock.TICK_DT
 	_lean += _rate * SimClock.TICK_DT
-
-
-func _stop_lights() -> void:
-	var lens := ExitCast04.new()
-	for side: int in [-1, 1]:
-		var p := Vector3(.878 * side, .863, 2.623)
-		lens.box(p, Vector3(.822, .22, .036), ExitCast04.RED)
-	var lit := StandardMaterial3D.new()
-	lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	lit.albedo_color = Color("f42e18")
-	lit.emission_enabled = true
-	lit.emission = Color("ff1c0c")
-	lit.emission_energy_multiplier = 3.24
-	_stops = ExitCast04.mount(coach, lens.finish(), lit)
-	_stops.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

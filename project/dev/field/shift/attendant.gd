@@ -31,7 +31,10 @@ func shirt() -> Mesh:
 	for s: float in [-1., 1.]:
 		_straps(s)
 	for k: int in 4:
-		drum(Vector3(0, .437 - k * .093, .222 - k * k * .0066), .016, .031, INLAY, FACE)
+		var button := Vector3(0, .432 - k * .08, .231 - k * k * .0066)
+		drum(button, .017, .031, INLAY, FACE)
+		drum(button + Vector3.BACK * .019, .008, .016, SEAM, FACE)
+	_braid()
 	return finish()
 
 
@@ -62,6 +65,12 @@ func upper(s: float) -> Mesh:
 	sleeve(
 		shoulder.lerp(elbow, .65), shoulder.lerp(elbow, .939), CUFF, [.092, .096, .091, .092, .081]
 	)
+	var axis := Basis(Quaternion(Vector3.UP, shoulder.direction_to(elbow)))
+	for t: float in [.671, .779, .924]:
+		hoop(shoulder.lerp(elbow, t), .091, .0043, SEAM if t > .7 else INLAY, axis)
+	var pin := shoulder.lerp(elbow, .843) + axis.x * .09 * s
+	drum(pin, .021, .021, INLAY, axis * AXLE)
+	drum(pin + axis.x * .011 * s, .011, .011, APRON, axis * AXLE)
 	return finish()
 
 
@@ -70,6 +79,7 @@ func lower(s: float) -> Mesh:
 	var palm := Vector3(.294 * s, .222, .474)
 	sleeve(elbow, palm, SKIN, [.062, .066, .056, .046, .039, .037])
 	oval(elbow, Vector3(.065, .067, .067), SKIN)
+	_tally(elbow, palm, s)
 	sleeve(elbow.lerp(palm, .685), elbow.lerp(palm, .796), INLAY, [.053, .052])
 	oval(palm, Vector3(.047, .031, .064), LIGHT)
 	for j: int in 4:
@@ -106,3 +116,28 @@ func shoes() -> Mesh:
 		oval(foot + Vector3(0, .09, .024), Vector3(.086, .08, .113), LEATHER, Basis.IDENTITY, 14)
 		box(foot + Vector3(0, .123, .104), Vector3(.101, .028, .034), INLAY, .012)
 	return finish()
+
+
+# Four ink bars below the cuff repeat the wheel of the four witnesses.
+func _tally(elbow: Vector3, palm: Vector3, s: float) -> void:
+	var basis := Basis(Quaternion(Vector3.UP, elbow.direction_to(palm)))
+	for i: int in 4:
+		var t := .234 + .0343 * i
+		var p := elbow.lerp(palm, t) + basis.x * s * (.073 - t * .034)
+		var b := basis * Basis(Vector3.RIGHT, -.261)
+		oval(p, Vector3(.0038, .004, .022 if i == 2 else .018), BOOT, b, 7)
+
+
+func _braid() -> void:
+	for s: float in [-1., 1.]:
+		var shoulder := Vector3(.13 * s, .406, .214)
+		var waist := Vector3(.072 * s, .051, .148)
+		arc(shoulder, Vector3(.151 * s, .313, .217), waist, .006, SEAM)
+		arc(shoulder, Vector3(.072 * s, .313, .283), Vector3(0, .374, .245), .0038, INLAY)
+		var collar := Vector3(.094 * s, .478, .219)
+		oval(collar, Vector3(.051, .039, .017), CUFF, Basis(Vector3.BACK, s * .821))
+		oval(collar - Vector3.UP * .03, Vector3(.012, .012, .012), INLAY)
+	oval(Vector3(0, .464, .234), Vector3(.027, .031, .026), LEATHER)
+	for i: int in 10:
+		var p := Vector3(.142, .088 + i * .016, .117 + i * .0049)
+		tube(p, p + Vector3(.003, .009, .004), .0027, LINEN)

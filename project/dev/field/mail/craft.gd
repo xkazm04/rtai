@@ -4,12 +4,14 @@ extends Node3D
 
 var _paint := MailMetal.enamel()
 var _plasma: ShaderMaterial
+var _mist := ShaderMaterial.new()
 
 
 func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	MailMetal.mount(self, MailAirframe.new().build(false), _paint)
 	_plasma = MailNozzle.plasma(self)
+	_wings()
 
 
 func pose(f: MailFlight, calm: bool) -> void:
@@ -38,6 +40,26 @@ func pose(f: MailFlight, calm: bool) -> void:
 	_paint.set_shader_parameter(&"glare", .0 if calm else 1.)
 	_paint.set_shader_parameter(&"soot", 1. - f.hull / float(f.MAX_HULL))
 	_paint.set_shader_parameter(&"clock", t)
+	_mist.set_shader_parameter(&"clock", t)
+	_mist.set_shader_parameter(&"bank", bank)
+	_mist.set_shader_parameter(&"surge", s)
+	_mist.set_shader_parameter(&"motion", .0 if calm else 1.)
+
+
+func _wings() -> void:
+	_mist.shader = preload("condensation.gdshader")
+	_mist.set_shader_parameter(&"grain", MailMetal.GRAIN)
+	var m := MailMetal.new()
+	for layer: int in 2:
+		for side: int in [-1, 1]:
+			for i: int in range(4, 16):
+				for j: int in 8:
+					var root := Vector3(side * i / 16., layer, j / 8.)
+					var x := Vector3.RIGHT * side / 16.
+					var z := Vector3.BACK / 8.
+					m.quad(root, root + x, root + x + z, root + z, m.TIN)
+	var wake := MailMetal.mount(self, m.finish(), _mist)
+	wake.extra_cull_margin = 7.
 
 
 func spotlight(flood: Vector4) -> void:

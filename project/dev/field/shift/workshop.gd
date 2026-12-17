@@ -1,8 +1,9 @@
-extends SumpKit01
+extends "res://dev/field/shift/instruments.gd"
 ## The three rooms trade in bodies, bullion and blackmail.
 
 
 func clinic() -> Mesh:
+	collar_probe()
 	box(Vector3(0, .141, 0), Vector3(3.086, .278, 1.607), LEATHER, .051)
 	box(Vector3(0, .763, 0), Vector3(2.889, 1.116, 1.543), BOTTLE, .088)
 	box(Vector3(0, 1.327, 0), Vector3(3.017, .137, 1.688), PATINA, .066)
@@ -71,8 +72,7 @@ func scales() -> Mesh:
 	for i: int in range(-5, 6):
 		var b := Basis(Vector3.BACK, i * .354)
 		box(p + b * Vector3(0, .485, .18), Vector3(.039, .109, .029), LEATHER, .006, b)
-	tube(p + Vector3.BACK * .2, p + Vector3(.261, .316, .2), .026, CLAY)
-	drum(p + Vector3.BACK * .21, .086, .073, JET, FACE)
+	dial(p)
 	return finish()
 
 
@@ -89,14 +89,12 @@ func tray() -> Mesh:
 				box(p + Vector3.UP * .096, Vector3(.127, .01, .177), INLAY, .004)
 	for i: int in 2:
 		var p := Vector3(.421 + i * .576, .618, -.152 + i * .284)
-		oval(p, Vector3(.378, .481, .471), SHADE)
-		oval(p + Vector3.UP * .456, Vector3(.147, .22, .172), IVORY)
-		drum(p + Vector3.UP * .401, .189, .115, LEATHER)
-		drum(p + Vector3.BACK * .428, .122, .082, OXBLOOD, FACE)
+		sack(p - Vector3.UP * .035, i)
 	return finish()
 
 
 func clock() -> Mesh:
+	recording_head()
 	box(Vector3(0, .161, 0), Vector3(2.941, .315, 1.488), LEATHER, .115)
 	box(Vector3(0, 1.722, 0), Vector3(2.881, 3.081, 1.024), WOOD, .121)
 	box(Vector3(0, 1.721, .49), Vector3(2.694, 2.865, .163), INLAY, .071)
@@ -105,7 +103,7 @@ func clock() -> Mesh:
 		var p := Vector3(.782 * i, 1.413, .624)
 		box(p, Vector3(.688, .418, .071), PLATE, .04)
 		box(p + Vector3.BACK * .041, Vector3(.579, .28, .035), LANTERN, .027)
-		tube(p + Vector3(.004, -.126, .077), p + Vector3(i * .107, .089, .077), .017, LEATHER)
+		control(p)
 		spigot(Vector3(.776 * i, .858, .629), .202, INLAY)
 	for side: int in [-1, 1]:
 		var p := Vector3(.641 * side, 2.411, .614)
@@ -117,10 +115,19 @@ func clock() -> Mesh:
 	return finish()
 
 
+func radio_needle() -> Mesh:
+	tube(Vector3.ZERO, Vector3.UP * .256, .012, LEATHER)
+	return finish()
+
+
 func spool() -> Mesh:
 	hoop(Vector3.ZERO, .518, .037, HONEY)
 	drum(Vector3.ZERO, .209, .081, INLAY, FACE)
 	drum(Vector3.BACK * .06, .102, .093, GLINT, FACE)
+	for k: int in 18:
+		var d := Vector3.RIGHT.rotated(Vector3.BACK, k * TAU / 18.)
+		drum(d * .512 + Vector3.BACK * .029, .015, .023, INLAY, FACE)
+		drum(d * .173 + Vector3.BACK * .044, .014, .016, PLATE, FACE)
 	for i: int in 3:
 		var b := Basis(Vector3.BACK, TAU * i / 3.)
 		box(b * Vector3(0, .334, 0), Vector3(.161, .402, .066), INLAY, .022, b)

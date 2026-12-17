@@ -18,6 +18,13 @@ vec3 air(float m) {
 	return tint;
 }
 
+// Very low light under the shelf cloud, visible along the harbour reach.
+const vec3 BREAK = vec3(-.278, .16, -.947);
+
+float backlight(float m) {
+	return district(m, 3317., 4050.);
+}
+
 float thunder(float t) {
 	float k = mod(t, 11.73);
 	return exp(-k * 4.1) + .43 * exp(-abs(k - .351) * 13.1);

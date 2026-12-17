@@ -1,4 +1,4 @@
-extends "res://dev/boss3d/examples/kiln_mesh.gd"
+extends "res://dev/field/exit/loft.gd"
 ## Segmented bent neon, runway bulbs and a foil fan at the apex.
 const PINK := Color("fa1958")
 const LIME := Color("76e7d7")
@@ -44,16 +44,18 @@ func _fan() -> void:
 
 
 func rays() -> Mesh:
+	coat(Finish.PAINT)
+	_collar()
 	for i: int in 20:
 		var turn := Basis(Vector3.BACK, i * TAU / 20.)
 		var span: float = 1.68 if i % 2 else 1.467
 		if turn.y.y < -.24:
 			span = minf(span, 1.24)
 		var point: Vector3 = turn.y * span
-		var crown: Vector3 = turn.y * .864 + Vector3.BACK * .211
+		var crown: Vector3 = turn.y * 1.034 + Vector3.BACK * .126
 		var left: Vector3 = crown - turn.x * .149
 		var right: Vector3 = crown + turn.x * .149
-		var ridge: Vector3 = crown + Vector3.BACK * .332
+		var ridge: Vector3 = crown + Vector3.BACK * .087
 		_surface.set_color(CARAMEL.srgb_to_linear())
 		_triangle(point, ridge, left)
 		_surface.set_color(GOLD.srgb_to_linear())
@@ -75,3 +77,19 @@ func flags() -> Mesh:
 		drum(a, .083, .086, GLOW, FACE)
 		a = b
 	return finish()
+
+
+func _collar() -> void:
+	for offset: int in 2:
+		var rail := PackedVector3Array()
+		var radius: float = 1.028 + .08 * offset
+		for i: int in 81:
+			var a: float = TAU * i / 80.
+			@warning_ignore("return_value_discarded")
+			rail.append(Vector3(sin(a) * radius, cos(a) * radius, .207))
+		pipe(rail, .021, COPPER if offset else GOLD)
+	for j: int in 60:
+		var rot := Basis(Vector3.BACK, j * TAU / 60.)
+		var p := rot.y * 1.07 + Vector3.BACK * .213
+		box(p, Vector3(.117, .088, .053), COPPER, .022, rot)
+		oval(p + Vector3.BACK * .037, Vector3(.026, .026, .027), GLOW if j % 3 else LIME, 6)

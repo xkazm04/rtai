@@ -14,6 +14,7 @@ var _phase: float = 0.
 var _gait: float = 0.
 var _ink: Material
 var _height: float
+var _drive := preload("res://dev/field/shift/treads.gd").new()
 
 
 func build(kind: int, material: Material) -> void:
@@ -50,6 +51,8 @@ func _worker() -> void:
 	body = ShiftKit01.mount(self, Kit.new().torso(), _ink)
 	head = ShiftKit01.mount(body, RivetShell3D.new().helmet(), _ink)
 	head.scale = Vector3.ONE * 1.18
+	@warning_ignore("return_value_discarded")
+	ShiftKit01.mount(head, Kit.new().hardware(), _ink)
 	upper.append(ShiftKit01.mount(self, Kit.new().thigh(), _ink))
 	lower.append(ShiftKit01.mount(upper[0], Kit.new().boot(), _ink))
 	arms.append(ShiftKit01.mount(body, Kit.new().arm(), _ink))
@@ -75,10 +78,7 @@ func _tracks() -> void:
 	body = ShiftKit01.mount(self, Kit.new().hull(), _ink)
 	head = ShiftKit01.mount(body, Kit.new().head(), _ink)
 	_height = .973
-	var belt: Mesh = Kit.new().track()
-	for d: int in [-1, 1]:
-		@warning_ignore("return_value_discarded")
-		ShiftKit01.mount(self, belt, _ink, Vector3(.456 * d, .224, 0))
+	_drive.fit(self, _ink)
 
 
 func animate(tick: int, stride: float, speech: bool, task: bool) -> void:
@@ -102,6 +102,7 @@ func animate(tick: int, stride: float, speech: bool, task: bool) -> void:
 	if task:
 		head.rotation.x += .173
 	if role == 2:
+		_drive.roll(transform)
 		head.rotation.y += .214 * sin(t * 3.14)
 		body.rotation.x = .023 * sin(t * 13.) * _gait
 		return

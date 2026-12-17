@@ -71,28 +71,7 @@ func ramp() -> Mesh:
 
 
 func tug(intact: bool = true) -> Mesh:
-	var a := ExitCast04.new()
-	a.box(Vector3(0, .64, 0), Vector3(3.128, .656, 3.32), ExitCast04.RED, .122)
-	a.box(Vector3(0, 1.748, -.73), Vector3(2.476, 1.739, 1.831), ExitCast04.ORANGE, .169)
-	a.box(Vector3(0, 2.067, -.747), Vector3(2.541, .828, 1.867), ExitCast04.NAVY, .147)
-	a.box(Vector3(0, 2.589, -.751), Vector3(2.726, .267, 2.071), ExitCast04.WHITE, .083)
-	a.drum(Vector3(0, 2.872, -.734), .154, .327, ExitCast04.GOLD)
-	a.drum(Vector3(0, 3.051, -.734), .119, .175, ExitCast04.GLOW if intact else ExitCast04.INK)
-	a.box(Vector3(0, 1.294, .915), Vector3(2.69, .862, 1.428), ExitCast04.RED, .096)
-	for x: int in range(-2, 3):
-		var rot := Basis(Vector3.BACK, -.304)
-		a.box(
-			Vector3(x * .541, 1.295, 1.657), Vector3(.253, .808, .059), ExitCast04.WHITE, .016, rot
-		)
-	for side: int in [-1, 1]:
-		var optics := Color("ffed87") if intact else ExitCast04.INK
-		a.box(Vector3(side * .431, 2.095, .197), Vector3(.267, .312, .09), optics, .043)
-		a.box(Vector3(side * 1.169, .641, 1.679), Vector3(.322, .197, .16), ExitCast04.GLOW)
-		for z: float in [-1.12, 1.12]:
-			var p := Vector3(1.456 * side, .457, z)
-			a.drum(p, .464, .42, ExitCast04.INK, ExitCast04.AXLE)
-			a.drum(p + Vector3(.21 * side, 0, 0), .276, .116, ExitCast04.STEEL, ExitCast04.AXLE)
-	return a.finish()
+	return preload("res://dev/field/exit/tractor.gd").new().build(intact)
 
 
 func distress() -> Mesh:

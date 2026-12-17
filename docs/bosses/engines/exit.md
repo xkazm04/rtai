@@ -29,15 +29,31 @@ The bottom strip uses [mapped actions](../../../project/data/tables/input_action
 
 ## Staging the parade
 
-[Districts](../../../project/dev/field/exit/bay.gd) place matching street modules along the banked deck. [Procession](../../../project/dev/field/exit/procession.gd) marks the tram crossings, lantern rows, Art Deco gates, floats and bridge pylons. Keep these metre marks on a section centre. Before the split, that means a multiple of 14 m from -12 m. From 1,120 m onward, use a multiple of 14 m from the start line. The crowd uses the same marks to leave room for supports.
+[Districts](../../../project/dev/field/exit/bay.gd) place street modules along the banked deck. [Procession](../../../project/dev/field/exit/procession.gd) assigns the tram crossings, lantern rows, Art Deco gates, floats and bridge pylons. Keep these metre marks on a section centre. Before the split, count in 14 m steps from −12 m. After it, start from 1,120 m. The crowd uses these same marks to leave room for supports.
 
-[Arcade](../../../project/dev/field/exit/arcade.gd) combines projecting shop fronts, lamps, balconies, windows and awnings into one surface per module. The first UV set addresses the interior atlas. UV2 selects the material and atlas panel. [Office towers](../../../project/dev/field/exit/spire.gd) share a different material with separate windows, pilasters, lights and rooftop machinery. On the [waterfront](../../../project/dev/field/exit/harbor.gd), the wheel turns at its hub. Each suspended car counter-rotates locally. Cranes, piers and excursion boats sit beyond the two carriageways.
+### Buildings and water
 
-The [car](../../../project/dev/field/exit/coachwork.gd) is a loft of transverse sections. The wheel openings match the axle positions. [Paint](../../../project/dev/field/exit/lacquer.gdshader) uses a surface finish code for the weathering, glass, rubber, ribbed lamps and chrome, so the body remains one draw per car. All twelve hubs rotate separately. [Asphalt](../../../project/dev/field/exit/tarmac.gdshader) derives a reflection ray from the bank normal and the lane direction. It samples the shop interiors along that ray, perturbs the lookup with the asphalt grain and adds separate pools under each moving car. These reflections approximate the street geometry. They do not trace arbitrary objects.
+[Arcade](../../../project/dev/field/exit/arcade.gd) combines projecting shop fronts, lamps, balconies, windows and awnings into one surface per module. The first UV set addresses the interior atlas. UV2 selects the material and atlas panel. [Silk banners](../../../project/dev/field/exit/bill.gd) hang from the walls, with fixed anchor points and wind displacement down the cloth. [Bent glass signs](../../../project/dev/field/exit/neon.gd) project over the footpath. The painted [sun float](../../../project/dev/field/exit/solar.gd) has raised cheeks, brow, lips and teeth and a separate collar of bulbs.
 
-The [material manifest](../../../art_src/exit_light.manifest.json) records the generated skyline, shop interior atlas, masonry and road texture. The [original manifest](../../../art_src/exit_afterparty.manifest.json) records the parade mask and patina. The race uses live 3D geometry, including the street furniture and vehicles.
+[Office towers](../../../project/dev/field/exit/spire.gd) share a second material with individual windows, pilasters, lights and rooftop machinery. On the [waterfront](../../../project/dev/field/exit/harbor.gd), the wheel turns at its hub. Each suspended car counter-rotates locally. Cranes, piers, excursion boats and the breakwater sit beyond the two carriageways. The skyline texture fills the distance beyond these buildings.
 
-[Performers](../../../project/dev/field/exit/performers.gd) instance a torso, head, thighs, shins, arms and hands per costume. World-space contact stamps and projected impact effects use the same positions. The `--blood=ink` launch setting changes the splashes and pavement stains to ink. Reduced motion steadies the camera, reduces confetti and debris, and suppresses edge streaks, tire clouds and spray.
+The [material manifest](../../../art_src/exit_light.manifest.json) records the generated skyline, shop interior atlas, masonry, road texture and banner designs. The [original manifest](../../../art_src/exit_afterparty.manifest.json) records the parade mask and patina. Keep the corresponding Godot import settings beside each PNG. Mesh construction and all motion happen at runtime.
+
+### Cars and wet pavement
+
+[Coachwork](../../../project/dev/field/exit/coachwork.gd) lofts the car from transverse sections around the two axle positions. Rivet’s coupe has punched metal guards, louvers and a hanging chain. The [rivals](../../../project/dev/field/exit/sport.gd) share the wheelbase. The pink car has a raised wing and split rear lamps. Look for the curved lip, roof intake and four round lamps on the blue car. The [tow tractor](../../../project/dev/field/exit/tractor.gd) has a separate silhouette with amber beacons and an impact variant.
+
+[Paint](../../../project/dev/field/exit/lacquer.gdshader) uses a surface finish code for weathering, glass, rubber, ribbed lamps and chrome, so each body uses one mesh surface. All twelve race wheels spin separately. The [camera](../../../project/dev/field/exit/camera.gd) samples the same lateral load as the suspension. A damped spring follows fast lane changes and takes a single impulse on landing.
+
+[Asphalt](../../../project/dev/field/exit/tarmac.gdshader) derives a reflection ray from the bank normal and lane direction. It samples the shop interiors along that ray, perturbs the lookup with asphalt grain and adds separate pools under the moving cars. These reflections approximate the street geometry. The player's tail lights turn with the rear axle, brighten on braking and throw colour into the [water spray](../../../project/dev/field/exit/spray.gdshader). The spray uses one multi-instance draw for both tyre tracks.
+
+### Performers and spectators
+
+[Performers](../../../project/dev/field/exit/performers.gd) instance a torso, head, thighs, shins, arms and hands per costume. [Stride](../../../project/dev/field/exit/dancer.gd) turns the hips into a run, counter-rotates the head and folds the arms as a runner reaches the rail. On impact the [stunt](../../../project/dev/field/exit/stunt.gd) takes the current pose, applies angular momentum and settles onto the bank. Four [two-link chains](../../../project/dev/field/exit/limb.gd) limit extension, joint angles and ground penetration. The pose follows the contact recorded by the simulation. It has no authority over speed, hit counts or lane positions.
+
+[Road view](../../../project/dev/field/exit/road_view.gd) caches frames every half metre on both branches. [Bleachers](../../../project/dev/field/exit/bleachers.gd) build spectator placements once and update the visible instance buffers every six metres or on a route change. A vertex shader animates the gestures. Keep the half-metre cache bounds and branch lengths in step with the road when extending the course.
+
+World-space contact stamps and projected impact effects use the same positions. A shared alpha mask batches the droplets. The `--blood=ink` launch setting changes splashes and pavement stains to ink. Reduced motion steadies the camera, reduces confetti and debris, and suppresses edge streaks, tire clouds and spray.
 
 ## The axle calculation
 
@@ -65,7 +81,7 @@ The grip values exaggerate acceleration for a short arcade course. A speed-sensi
 
 ## Checks before handoff
 
-- `node tools/tests/run_unit.mjs --select=test_studio_exit,test_field_routes,test_exit_parade` exercises steering, grip, digital taps, analog actions, both routes, airborne clearance, crowd reactions, horn cooldown, rival contacts and both ways to win.
+- `node tools/tests/run_unit.mjs --select=test_studio_exit,test_field_routes,test_exit_parade,test_exit_pose,test_exit_dial` exercises steering, grip, digital taps, analog actions, both routes, airborne clearance, crowd reactions, horn cooldown, rival contacts and both ways to win. The [pose tests](../../../project/tests/unit/test_exit_pose.gd) also check limb lengths through all six impact variants, sheltering at the rail, road interpolation on each branch and all three body meshes.
 - `node tools/dev/field.mjs check 04` runs the full pilot. Run `review 04` for stills and `film 04` for video. Measure live pacing with `bench 04` separately.
 - Inspect the first drift, a crest and the merge. Check the rig leaves the road readable, smoke stays behind the wheels, the progress strip follows all three cars and callouts clear the apex. Repeat with reduced motion and keyboard and pad bindings.
 - Keep dialogue keyed through Loc.t. The shipped Rivet card sits beside impact and route remarks. Every optional joke line has a neutral base. The mission writes no campaign state or permanent preference.

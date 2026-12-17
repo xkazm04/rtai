@@ -72,3 +72,34 @@ func test_visual_frames_follow_banks_and_both_branches() -> void:
 			tilt = maxf(tilt, exact.basis.y.angle_to(view.basis.y))
 	assert_lt(error, .006)
 	assert_lt(tilt, .007)
+
+
+func test_sheltering_at_the_rail_lowers_the_body_without_moving_the_runner() -> void:
+	var race := ExitChase04.new()
+	var dancer := DANCER.new()
+	var crowd := race.crowd
+	crowd.kind[0] = 2
+	crowd.s[0] = 3.
+	crowd.x[0] = 7.43
+	crowd.flee[0] = 4.7
+	for tick: int in 29:
+		race.tick = tick
+		dancer.trace(race, 0, true)
+	assert_lt(dancer.parts[0].origin.y, .837)
+	assert_lt(_joint_error(dancer.parts), .002)
+	assert_almost_eq(crowd.x[0], 7.43, .001)
+	assert_eq(crowd.s[0], 3.)
+	assert_eq(crowd.hits, 0)
+
+
+func test_moving_bodies_keep_one_surface_and_fit_the_shared_axles() -> void:
+	const BODY := preload("res://dev/field/exit/muscle.gd")
+	for model: BODY.Model in [BODY.Model.RIVET, BODY.Model.WING, BODY.Model.COMET]:
+		var shell := BODY.new().body(Color.WHITE, model)
+		var bounds := shell.get_aabb()
+		assert_eq(shell.get_surface_count(), 1)
+		assert_true(bounds.is_finite())
+		assert_true(bounds.has_point(Vector3(0., .626, 1.71)))
+		assert_true(bounds.has_point(Vector3(0., .461, -1.4)))
+		assert_gt(bounds.position.y, -.034)
+		assert_lt(bounds.size.x, 3.719)

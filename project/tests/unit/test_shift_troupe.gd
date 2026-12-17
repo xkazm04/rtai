@@ -1,0 +1,52 @@
+extends GutTest
+
+const Blocking = preload("res://dev/field/shift/blocking.gd")
+const Drive = preload("res://dev/field/shift/treads.gd")
+
+
+func test_followers_share_a_narrow_bridge_without_changing_the_route() -> void:
+	var quay := ShiftQuay01.new()
+	quay.at = Vector2(-3.16, 0)
+	quay.go_to(ShiftQuay01.Site.COLD)
+	var route := quay.steps.duplicate()
+	assert_false(route.is_empty())
+	var block := Blocking.new()
+	var first := block.lane(quay, Vector2(-3.16, 1.7), 1)
+	var second := block.lane(quay, Vector2(-3.16, 3.4), 2)
+	assert_true(quay.accessible(first))
+	assert_true(quay.accessible(second))
+	assert_gt(first.x, quay.at.x)
+	assert_lt(second.x, quay.at.x)
+	assert_eq(quay.at, Vector2(-3.16, 0))
+	assert_eq(quay.steps, route)
+	assert_eq(quay.target, ShiftQuay01.Site.COLD)
+
+
+func test_blocking_resets_between_frames_and_leaves_the_leader_on_their_mark() -> void:
+	var quay := ShiftQuay01.new()
+	var block := Blocking.new()
+	var p := Vector3(-3.04, 0, .33)
+	var other := Vector3(-3.04, 0, 1.61)
+	for i: int in 2:
+		block.begin()
+		assert_eq(block.reserve(quay, i, p, p), p)
+		var behind := block.reserve(quay, 2, other, other)
+		assert_true(quay.accessible(Vector2(behind.x, behind.z)))
+		assert_lt(behind.x, other.x)
+
+
+func test_tread_shoes_round_both_idlers_and_meet_at_the_seam() -> void:
+	var drive := Drive.new()
+	for side: int in [-1, 1]:
+		var x := side * Drive.AXLE
+		var first := drive.link_at(0., x)
+		var last := drive.link_at(Drive.LOOP, x)
+		assert_true(first.is_equal_approx(last))
+		var opposite := drive.link_at(Drive.LOOP * .5, x)
+		assert_true(first.basis.y.is_equal_approx(-opposite.basis.y))
+		assert_between(opposite.origin.y, .019, .021)
+		for edge: float in [Drive.RUN, Drive.RUN + Drive.ARC, Drive.LOOP - Drive.ARC]:
+			var a := drive.link_at(edge - .0001, x)
+			var b := drive.link_at(edge + .0001, x)
+			assert_lt(a.origin.distance_to(b.origin), .00021)
+			assert_gt(a.basis.y.dot(b.basis.y), .999)

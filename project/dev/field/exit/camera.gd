@@ -3,6 +3,9 @@ extends Camera3D
 var _look: float = 0.
 var _pull: float = .0
 var _rush: float = .0
+var _bank: float = .0
+var _spring := Vector2.ZERO
+var _velocity := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -71,7 +74,9 @@ func follow(road: Transform3D, chase: ExitChase04, calm: bool) -> void:
 	eye.z = 7.51
 	if not calm:
 		eye.z = maxf(7.356, 7.482 + .022 * (chase.speed - 35.) + .112 * _pull + .103 * _rush)
-		eye.y += .087 * _pull + .111 * _rush - .116
+		_track(chase)
+		eye.x += _spring.x
+		eye.y += .087 * _pull + .111 * _rush - .116 + _spring.y
 	eye.x += .362 * bend - .087 * chase.x
 	eye.y += chase.lift * .881
 	var aim := Vector3(_look * 1.18 - chase.x * .256, .784, -7.3)
@@ -83,4 +88,24 @@ func follow(road: Transform3D, chase: ExitChase04, calm: bool) -> void:
 	position = road * eye
 	var up: Vector3 = road.basis.y.lerp(Vector3.UP, .997 if calm else .506)
 	look_at(road * aim, up)
+	if not calm:
+		rotate_object_local(Vector3.BACK, _bank)
 	fov = 62. if calm else 58.2 + maxf(0., chase.speed - 38.) * .46 + .914 * _rush
+
+
+## A sprung chase mount lags rapid changes of direction. A hard landing or
+## glancing impact starts one damped impulse, independent of render time.
+func _track(race: ExitChase04) -> void:
+	var g: ExitGrip04 = race.grip
+	var drift: float = clampf(g.slide * .018 + g.spin * .055, -.364, .364)
+	var rear: float = -.49 * g.side_load - drift
+	var target := Vector2(rear, .044 * absf(drift) - .084 * g.hand)
+	if race.landing == 15:
+		_velocity.y -= 1.363
+	if race.impact == 34:
+		_velocity.x += race.contact_side * 1.964 * race.severity
+		_velocity.y += 1.153 * race.severity
+	_velocity += ((target - _spring) * 124. - _velocity * 16.8) * SimClock.TICK_DT
+	_spring += _velocity * SimClock.TICK_DT
+	var lean: float = .051 * g.side_load + .029 * g.slip + .009 * _velocity.x
+	_bank = lerpf(_bank, clampf(lean, -.045, .045), .129)

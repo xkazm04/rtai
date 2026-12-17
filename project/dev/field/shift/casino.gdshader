@@ -3,6 +3,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 // The four swatches retain a gutter when reflecting the texture at its seam.
 instance uniform float power = 1.;
+instance uniform float nap = 0.;
 uniform float distant = 0.;
 uniform sampler2D finish : source_color, repeat_disable, filter_linear_mipmap;
 uniform sampler2D gallery : source_color, repeat_enable, filter_linear_mipmap;
@@ -90,9 +91,11 @@ void fragment() {
 	float glass = .274+.331*(1.-edge*edge)+.056*sin(local_p.y*105.);
 	glow *= mix(1.,glass,wick);
 	ALBEDO = mix(base,c*.13,radiance) * (1.-.49*distant);
-	METALLIC = metal;
-	ROUGHNESS = glaze;
+	ALBEDO = mix(ALBEDO, c * (.803 + .143 * lum), nap);
+	METALLIC = metal * (1.-nap);
+	ROUGHNESS = mix(glaze, .976, nap);
 	SPECULAR = mix(.281,.151,fabric);
 	EMISSION = (shine+light)*(1.-.84*distant)*(1.-.76*skin)+radiance*glow*(1.-.337*distant)*power;
 	EMISSION += skin * vec3(.031,.011,.006);
+	EMISSION = mix(EMISSION, c * (.041+.214*edge*edge), nap);
 }

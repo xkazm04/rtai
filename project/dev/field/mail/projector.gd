@@ -15,7 +15,7 @@ var _beam := ShaderMaterial.new()
 
 func build(parent: Node3D, steel: ShaderMaterial) -> void:
 	var volume := BoxMesh.new()
-	volume.size = Vector3(92., 31., 31.)
+	volume.size = Vector3(122., 39., 39.)
 	_beam.shader = preload("light.gdshader")
 	_beam.set_shader_parameter(&"grain", MailMetal.GRAIN)
 	var mast := _tower()
@@ -28,7 +28,7 @@ func build(parent: Node3D, steel: ShaderMaterial) -> void:
 		var head := MailMetal.mount(stand, lantern, steel)
 		_lamps.append(head)
 		@warning_ignore("return_value_discarded")
-		MailMetal.mount(head, volume, _beam, Vector3.LEFT * 48.8)
+		MailMetal.mount(head, volume, _beam, Vector3.LEFT * 43.8)
 
 
 func update(t: float, z: float) -> Vector4:

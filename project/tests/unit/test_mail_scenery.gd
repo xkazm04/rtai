@@ -40,6 +40,43 @@ func test_jet_fits_between_suspension_supports_in_a_full_bank() -> void:
 	assert_lt(outside, MailBridge.PIER - 4.)
 
 
+func test_suspension_rigging_and_stations_clear_the_chase_camera_and_wings() -> void:
+	# The camera trails the hull and can swing wider than the wing.
+	# Project each triangle onto XY, giving the jet 6.5 m below its
+	# centre and the camera 9.5 m above. Include the station canopies.
+	var mesh := MailBridge.new().build(MailMetal.iron())
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var outside := MailChart.BOUNDS.end.x + 8.5
+	var floor_y := MailChart.BOUNDS.position.y - 6.5
+	var ceiling := MailChart.BOUNDS.end.y + 9.5
+	var intrusions := 0
+	for i: int in range(0, indices.size(), 3):
+		var a := points[indices[i]]
+		var b := points[indices[i + 1]]
+		var c := points[indices[i + 2]]
+		var low := a.min(b).min(c)
+		var high := a.max(b).max(c)
+		if low.x > outside or high.x < -outside:
+			continue
+		if high.y >= floor_y and low.y <= ceiling:
+			intrusions += 1
+	assert_eq(intrusions, 0)
+
+
+func test_full_roll_at_minimum_altitude_clears_the_highest_train_roof() -> void:
+	var model := MailAirframe.new().build(false)
+	var vertices: PackedVector3Array = model.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var radius := .0
+	for point: Vector3 in vertices:
+		radius = maxf(radius, point.length())
+	var bottom := MailChart.BOUNDS.position.y - radius - .051
+	var rail := MailCourse.LINE + MailCourse.TRACK_HEIGHT
+	var roof := MailCourse.express().get_aabb().end.y * MailCourse.COACH_SCALE
+	assert_gt(bottom, rail + roof)
+
+
 func test_cabin_centres_rotate_independently_of_their_swing() -> void:
 	var wheel := MailLoop.new()
 	var shape := wheel.build()

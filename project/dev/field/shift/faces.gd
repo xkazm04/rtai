@@ -19,8 +19,6 @@ func server(long_hair: bool) -> Mesh:
 	loft(Vector3.ZERO, Basis.IDENTITY, outline, LIGHT)
 	oval(Vector3(0, -.013, .142), Vector3(.023, .054, .021), SKIN, Basis(Vector3.RIGHT, -.31))
 	oval(Vector3(0, -.041, .162), Vector3(.022, .018, .021), LIGHT)
-	oval(Vector3(0, -.086, .143), Vector3(.044, .014, .011), Color("8a3235"))
-	arc(Vector3(-.041, -.09, .142), Vector3(0, -.077, .158), Vector3(.041, -.09, .142), .004, HAIR)
 	for side: float in [-1., 1.]:
 		_features(side)
 	if long_hair:
@@ -36,8 +34,11 @@ func _features(s: float) -> void:
 	oval(p, Vector3(.033, .016, .009), HAIR, angle)
 	oval(p + angle.y * .002, Vector3(.03, .012, .011), SILK, angle)
 	oval(p + angle.z * .012, Vector3(.012, .012, .005), JET, angle)
-	var brow := p + angle.y * .033
-	oval(brow, Vector3(.043, .008, .013), HAIR, angle * Basis(Vector3.BACK, s * -.237))
+	oval(p + angle.z * .018 + angle.y * .005 - angle.x * .003, Vector3.ONE * .0039, SILK)
+	var edge := p + angle.x * .033 * s
+	var tip := edge + angle.x * s * .012 + angle.y * .011
+	tube(edge, tip, .0034, HAIR)
+	_rose(angle, s)
 	var ear := Vector3(.134 * s, -.013, -.009)
 	oval(ear, Vector3(.027, .048, .03), SKIN)
 	oval(ear + Vector3(s * .019, 0, 0), Vector3(.009, .029, .015), Color("b8644d"))
@@ -62,6 +63,7 @@ func _bun() -> void:
 		arc(p, m, b, .021, HAIR)
 		arc(p + Vector3.UP * .021, m + Vector3.UP * .024, b, .0038, GLOSS)
 	for s: float in [-1., 1.]:
+		_pin(s)
 		arc(
 			Vector3(.121 * s, .075, .05),
 			Vector3(.177 * s, -.025, .01),
@@ -87,5 +89,50 @@ func blink() -> Mesh:
 		var aim := Basis(Vector3.UP, s * .408)
 		var p := Vector3(s * .056, .008, .127)
 		oval(p + aim.z * .007, Vector3(.037, .022, .015), LIGHT, aim)
-		oval(p + aim.z * .022 - aim.y * .002, Vector3(.032, .004, .005), HAIR, aim)
+		var q := p + aim.z * .016
+		arc(q - aim.x * .034, q - aim.y * .017 + aim.z * .011, q + aim.x * .034, .0038, HAIR)
+	return finish()
+
+
+func _rose(axes: Basis, s: float) -> void:
+	var p := Vector3(s * .066, -.027, .126)
+	for i: int in 5:
+		var x := (i * .0092 - .011) * s
+		var point_at := p + axes.x * x + axes.y * sin(i * 3.587) * .007 - axes.z * absf(x) * .14
+		oval(point_at, Vector3(.0033, .0031, .0038), Color("b15b3c"), axes, 6)
+	var nose := Vector3(.017 * s, -.045, .171)
+	oval(nose, Vector3(.008, .004, .006), Color("b15b3c"), axes, 7)
+
+
+func _pin(s: float) -> void:
+	var lock := Vector3(.098 * s, .138, -.211)
+	oval(lock, Vector3(.024, .023, .033), BRASS)
+	tube(lock, lock + Vector3(.029 * s, .073, -.024), .0057, INLAY)
+	oval(lock + Vector3(.029 * s, .073, -.024), Vector3(.014, .018, .014), JADE)
+	var temple := Vector3(.123 * s, .076, .071)
+	arc(temple, Vector3(.137 * s, .033, .117), Vector3(.116 * s, -.011, .084), .009, GLOSS)
+	arc(temple, Vector3(.137 * s, .026, .126), Vector3(.107 * s, -.025, .09), .005, HAIR)
+
+
+func brow() -> Mesh:
+	var a := Vector3(-.041, .006, -.004)
+	var b := Vector3(.042, -.007, -.006)
+	var m := Vector3(.018, .017, .008)
+	arc(a, m, b, .0053, HAIR)
+	oval(Vector3(-.007, .005, 0), Vector3(.033, .0065, .006), HAIR, Basis.IDENTITY, 9)
+	return finish()
+
+
+func lips(smile: bool) -> Mesh:
+	var hue := Color("91323c")
+	var center := Vector3(0, -.005, .006)
+	var corner := Vector3(.043, .009 if smile else -.007, -.004)
+	for s: float in [-1., 1.]:
+		var edge := Vector3(s * corner.x, corner.y, corner.z)
+		var upper := Vector3(s * .027, .012 if smile else .011, .007)
+		var lower := Vector3(s * .013, -.01, .006)
+		arc(Vector3(0, .003, .005), upper, edge, .0055, hue)
+		arc(center, lower, edge, .0054, Color("b54948"))
+		arc(Vector3(0., -.001, .011), lower + Vector3.UP * .006, edge, .0036, HAIR)
+	oval(center + Vector3(.009, -.002, .005), Vector3(.011, .0017, .0019), Color("ef865b"))
 	return finish()

@@ -11,6 +11,8 @@ const GOLD := Color("ffc162")
 
 var _clock := ShaderMaterial.new()
 var _current := ShaderMaterial.new()
+var _aeration := ShaderMaterial.new()
+var _froth: Mesh
 var _paint: Material
 var _bay: Mesh
 var _stairs: Mesh
@@ -47,6 +49,8 @@ func build(paint: Material) -> void:
 	_sheet.subdivide_width = 56
 	_sheet.subdivide_depth = 20
 	_current.shader = preload("res://dev/field/shift/millrace.gdshader")
+	_aeration.shader = preload("res://dev/field/shift/spray.gdshader")
+	_froth = Porter.new().spray()
 	_arcades()
 	_skiff = _place(self, Porter.new().ferry())
 	_skiff.position = Vector3(1., -.481, -22.4)
@@ -85,13 +89,10 @@ func _arch(pos: Vector3, yaw: float, kind: int, index: int) -> void:
 	base.rotation.y = yaw
 	var sizes: Array[float] = [1.046, .956, 1., 1.078]
 	base.scale.y = sizes[index % 4]
+	_gallery(base, index)
 	match kind:
 		0:
-			@warning_ignore("return_value_discarded")
-			_place(base, _sluice)
-			var fall := ShiftKit01.mount(base, _sheet, _current, Vector3(0, 1.072, 1.983))
-			fall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			_lamp(base, Vector3(0, 1.134, 3.376), COOL, 4.935)
+			_overflow(base)
 		1:
 			@warning_ignore("return_value_discarded")
 			_place(base, _door)
@@ -116,6 +117,31 @@ func _arch(pos: Vector3, yaw: float, kind: int, index: int) -> void:
 		_place(base, _string).scale.y = .716 + .073 * (index % 5)
 
 
+func _gallery(base: MeshInstance3D, index: int) -> void:
+	if index % 4 == 1:
+		return
+	var edge := Vector3(.74, 7.678, .074)
+	_traders.append(_place(base, _party if index % 3 else _staff, edge))
+	if index % 2:
+		_traders.append(_place(base, _staff, edge - Vector3.RIGHT * 1.039))
+	if index in [0, 2, 4, 6, 8, 10, 16]:
+		var lamps := _place(base, _string, Vector3(0, 5.231, -1.834))
+		lamps.scale.y = .743
+		_lamp(base, Vector3(-1.741, 9.233, 2.837), GOLD if index % 4 else RED, 4.038)
+
+
+func _overflow(base: MeshInstance3D) -> void:
+	@warning_ignore("return_value_discarded")
+	_place(base, _sluice)
+	var fall := ShiftKit01.mount(base, _sheet, _current, Vector3(0, .979, 1.983))
+	fall.scale.y = 1.062
+	fall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var froth := ShiftKit01.mount(base, _froth, _aeration, Vector3(0, -.636 / base.scale.y, 3.054))
+	froth.custom_aabb = AABB(Vector3(-2, -.341, -.529), Vector3(4., 1.491, 2.073))
+	froth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_lamp(base, Vector3(0, 1.134, 3.376), COOL, 4.935)
+
+
 func _lamp(parent: Node3D, p: Vector3, tone: Color, strength: float) -> void:
 	var lamp := OmniLight3D.new()
 	parent.add_child(lamp)
@@ -136,6 +162,7 @@ func sync(tick: int) -> void:
 	var t: float = tick / 60.
 	_clock.set_shader_parameter(&"beat", t)
 	_current.set_shader_parameter(&"beat", t)
+	_aeration.set_shader_parameter(&"beat", t)
 	for k: int in _wheel.size():
 		_wheel[k].rotation.z = t * (.637 + .048 * k)
 	for k: int in _traders.size():

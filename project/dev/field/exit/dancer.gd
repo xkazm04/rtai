@@ -12,6 +12,7 @@ var _run: float
 var _last: int = -9
 var _roller: bool
 var _tilt: float
+var _brace: float
 
 
 func _init() -> void:
@@ -32,11 +33,16 @@ func trace(race: ExitChase04, index: int, calm: bool) -> void:
 		_pace = 0.
 		_run = 0.
 		_tilt = 0.
+		_brace = 0.
 		_phase = index * 1.93
 		_animate(speed, variant, calm)
 	_last = race.tick
 	if age == 0:
-		var dash: float = speed if absf(crowd.x[index]) < 7.4 else .0
+		var stopped: bool = speed != .0 and absf(crowd.x[index]) >= 7.4
+		var distance: float = crowd.s[index] - race.s
+		var shield: float = .61 + .39 * (1. - smoothstep(.0, 13., distance))
+		_brace = lerpf(_brace, shield if stopped else .0, .218)
+		var dash: float = .0 if stopped else speed
 		_animate(dash, variant, calm)
 		return
 	if age == 1 or fresh:
@@ -54,12 +60,16 @@ func _animate(velocity: float, variation: float, calm: bool) -> void:
 	_tilt = lerpf(_tilt, cos(_phase) * _run, .251)
 	var recoil: float = .02 * cos(2. * _phase) if not calm else .0
 	var h: float = .927 + recoil - .113 * _run + .073 * int(_roller)
-	var rise: float = h + .009 * sin(_phase * .41)
+	var rise: float = h + .009 * sin(_phase * .41) - .148 * _brace
 	var hips := Transform3D(Basis(Vector3.UP, _turn), Vector3.UP * rise)
 	var lean := Vector3(.062 + _run * .287, wave * (.118 + .191 * _run), .144 * _tilt)
+	lean.x += _brace * (.311 + .074 * variation)
+	lean.z -= .182 * _brace * variation
 	var torso := hips * Transform3D(Basis.from_euler(lean), Vector3.ZERO)
 	parts[0] = torso
 	var head := Vector3(-.171 - _run * .238, -.43 * _turn - .197 * wave, .053 * variation)
+	head.x += .232 * _brace
+	head.y += _brace * variation * .382
 	var neck := Transform3D(Basis.from_euler(head).scaled(Vector3.ONE * 1.117), Vector3.UP * .504)
 	parts[1] = torso * neck
 	for side: int in [-1, 1]:
@@ -94,15 +104,19 @@ func _leg(hips: Transform3D, side: int, slot: int) -> void:
 
 func _arm(torso: Transform3D, side: int, slot: int, variation: float) -> void:
 	var swing: float = sin(_phase) * side
-	var welcome: float = 1.697 + .63 * sin(_phase * .671 + side * 2.675) + variation * .323
+	var welcome: float = 1.76 + .739 * sin(_phase * .671 + side * 1.397) + variation * side * .439
 	var lift: float = lerpf(welcome, .27 + absf(_tilt) * .21, _run)
 	if _roller:
 		lift += _run * .472
 	var sweep: float = lerpf(.29 * cos(_phase * .71), swing * .842 + .172, _run)
+	lift = lerpf(lift, .361 + variation * side * .212, _brace)
+	sweep = lerpf(sweep, -1.462 + .171 * swing, _brace)
 	var arm := torso.translated_local(Vector3(.247 * side, .396, .0))
 	arm = arm.rotated_local(Vector3.BACK, side * lift)
 	arm = arm.rotated_local(Vector3.RIGHT, sweep)
 	parts[slot] = arm
 	var bend: float = lerpf(.936, 1.282 + .22 * swing, _run)
+	bend = lerpf(bend, 1.843 + .09 * variation, _brace)
 	var wrist := arm.translated_local(Vector3.DOWN * .323)
-	parts[slot + 1] = wrist.rotated_local(Vector3.RIGHT, -bend)
+	wrist = wrist.rotated_local(Vector3.RIGHT, -bend)
+	parts[slot + 1] = wrist.rotated_local(Vector3.BACK, -side * .726 * _brace)

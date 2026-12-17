@@ -26,19 +26,29 @@ void fragment() {
 	} else if (role==2.) {
 		light = base * (1.72 + .34*theater);
 	} else if (role == 3. || role == 4.) {
-		vec2 box = vec2(mod(round(UV2.y),2.),floor(UV2.y*.5+.09));
+		float slot = round(UV2.y);
+		float column = floor((local.x+6.88)/(slot==3.?6.88:4.58667));
+		float offset = step(.537,fract(column*.329+variation*1.71));
+		float poster = mod(slot+offset*step(3.5,role),4.);
+		vec2 box = vec2(mod(poster,2.),floor(poster*.5));
 		vec3 view = (vec4(VIEW,0.) * VIEW_MATRIX * MODEL_MATRIX).xyz;
-		vec2 uv = UV*.841+.079+vec2(-view.x,view.y)*.07;
-		uv.x = mix(uv.x, 1.-uv.x,step(.5,variation));
+		float volume = .088 + .043*variation;
+		vec2 uv = UV*.771+.112+vec2(-view.x,view.y)*volume;
+		uv.x = mix(uv.x, 1.-uv.x,step(.47,fract(variation+.473*column)));
+		uv=clamp(uv,vec2(.007),vec2(.993));
 		vec3 lamp = texture(scene, (uv+box)*.5).rgb;
 		vec2 edge = smoothstep(vec2(0.),vec2(.19),min(UV,1.-UV));
 		vec3 bounce = texture(skyline,vec2(variation+view.x*.028, .481+view.y*.17)).rgb;
 		float blind = .5+.5*sin(variation*38.+floor(UV2.y)*6.19+local.y*.023);
-		float power = role == 3. ? 1.78 : .331 + 1.84*blind;
+		float room = .5+.5*sin(column*5.41+variation*21.35);
+		float power = role == 3. ? 1.26+room*.92 : .251 + 1.86*blind;
 		light = lamp * power * (.76+.328*theater)*(.69+edge.x*edge.y*.731);
 		light += bounce * (.094+glint*.309);
 		base = vec3(.003,.004,.009);
 		gloss = .323;
+	} else if (role==7.) {
+		light = base * (2.43 + .64*theater);
+		gloss = .236;
 	} else if (role==5.) {
 		light = base * (.55 + .483*theater);
 	} else if (role==6.) {

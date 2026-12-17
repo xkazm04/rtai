@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 uniform vec3 buggy = vec3(0.);
+uniform vec3 axle = vec3(1.,0.,0.);
+uniform float brake = 0.;
 uniform vec3 pink_car = vec3(0.);
 uniform vec3 cyan_car = vec3(0.);
 uniform sampler2D stone : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -55,7 +57,7 @@ vec3 lamps(vec3 rel, vec3 lateral, vec3 forward, vec2 grain) {
 	float red = smoothstep(1.75,2.911,-z)*(1.-smoothstep(1.7,8.,-z));
 	float white = smoothstep(1.81,3.6,z)*(1.-smoothstep(3.,13.,z));
 	float fresnel = .19 + grain.y*1.35;
-	vec3 c = red*vec3(1.341,.021,.002)+white*vec3(.39,.343,.211);
+	vec3 c = red*vec3(1.186,.019,.002)+white*vec3(.39,.343,.211);
 	float spill = smoothstep(.34,2.73,abs(x));
 	return c*mix(lens,1.-spill,.21)*fresnel;
 }
@@ -75,6 +77,32 @@ vec3 cues(float x, float s, vec2 aa) {
 		light += wave*echo*vec3(.029,1.574,1.39);
 	}
 	return light;
+}
+
+float footprint(vec3 rel, vec3 lateral, vec3 forward, float spread) {
+	vec2 point = abs(vec2(dot(rel,lateral),dot(rel,forward)));
+	vec2 edge = max(point-vec2(1.115,1.861),vec2(.0));
+	float tire = length(vec2(point.x-1.397,point.y-1.63));
+	float body = .042+.958*smoothstep(.04,1.154,length(edge)*spread);
+	float level = abs(dot(rel,cross(forward,lateral)));
+	float occult = min(body,smoothstep(.21,.6,tire));
+	return mix(occult,1.,smoothstep(.144,1.068,level));
+}
+
+vec3 grating(vec3 road, vec2 p, vec3 grain, vec2 aa) {
+	float x = abs(p.x);
+	float s = p.y;
+	float border = mark(x-7.679,.143,aa.x);
+	float gutter = mark(x-7.716,.217,aa.x);
+	float cover = mark(interval(s,10.81),.681,aa.y);
+	float edge = cover*gutter;
+	float slit = mark(interval(s,.163),.041,aa.y)*border;
+	float sediment = (.12+grain.r*.811)*gutter;
+	vec3 cast = vec3(.092,.077,.081) * (.79+.76*grain.b);
+	vec3 metal = cast*(1.-slit*.98);
+	vec3 curb = mix(road,metal,edge);
+	float dirty = smoothstep(.166,.537,grain.b);
+	return curb * (1.-.77*dirty*sediment);
 }
 
 void fragment() {
@@ -98,22 +126,31 @@ void fragment() {
 	vec3 asphalt = vec3(.012,.017,.031)*(.61+g.r*1.71);
 	asphalt += vec3(.46,.395,.235)*max(dash,edge)*smoothstep(.145,.318,g.g);
 	asphalt *= 1.-seam*.85;
+	asphalt = grating(asphalt,p,g,aa);
 	float checker = mod(floor(x*1.5)+floor(s*1.5), 2.);
 	asphalt = mix(asphalt,vec3(.03+checker*.9),mark(s-2736.,1.333,aa.y));
 	vec3 sheen = bounce(ray,p,g);
 	sheen += vec3(.42,.131,.078)*mark(abs(x)-6.76,.22,.464);
 	sheen += vec3(.36,.059,.112)*mark(abs(x)-6.319,.046,.117);
-	vec3 light = lamps(world-buggy,lat,fwd,g.xy);
+	vec3 aim = normalize(cross(n,axle));
+	vec3 light = lamps(world-buggy,axle,aim,g.xy);
+	light.r *= 1.+.938*brake;
+	light.g += light.r*.021*brake;
 	light += lamps(world-pink_car,lat,fwd,g.yx);
 	light += lamps(world-cyan_car,lat,fwd,g.xy);
+	vec3 offset = world-cyan_car;
+	float skirt = 1.-smoothstep(.04,.571,abs(abs(dot(offset,lat))-1.483));
+	skirt *= (1.-smoothstep(.717,1.52,abs(dot(offset,fwd))));
+	skirt *= (1.-smoothstep(.0,.719,abs(dot(offset,n))));
+	light += vec3(.011,.479,.913)*skirt*(.21+g.r*1.663);
 	vec3 guide = cues(x,s,aa)*(.394+g.r*2.821);
-	float grit = .093+.931*wet;
-	float contact = smoothstep(.87,2.35,length(world-buggy));
-	contact *= smoothstep(.871,2.557,length(world-pink_car))*smoothstep(.871,2.557,length(world-cyan_car));
+	float grit = (.093+.931*wet)*(1.-.694*smoothstep(7.43,7.77,abs(x)));
+	float contact = footprint(world-buggy,axle,aim,1.);
+	contact *= footprint(world-pink_car,lat,fwd,1.129)*footprint(world-cyan_car,lat,fwd,1.129);
 	vec3 glow = (light+sheen*grit*(.47+g.g*1.341)+guide)*contact;
-	ALBEDO = asphalt;
+	ALBEDO = asphalt*(.063+.937*contact);
 	ROUGHNESS = mix(.68,.341,wet);
 	METALLIC = .138;
-	SPECULAR = .183;
+	SPECULAR = .183*contact;
 	EMISSION = glow;
 }

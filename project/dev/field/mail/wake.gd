@@ -27,7 +27,7 @@ func _ready() -> void:
 
 
 func update(f: MailFlight, hero: MailCraft, fleet: MailFleet, camera: Camera3D, calm: bool) -> void:
-	_begin(camera, f.tick / 60.)
+	_begin(camera, f.tick / 60., f.target)
 	var rig := hero.global_transform
 	for side: Vector3 in [PORT, Vector3.ONE]:
 		_flare(rig * (MailAirframe.POD * side), .746, Color(.983, .078, .164, .477))
@@ -108,15 +108,16 @@ func _vortices(jet: MailInterceptor, rig: Transform3D) -> void:
 func _burn(jet: MailInterceptor, wake: Wake) -> void:
 	var u := jet.down / 60.
 	var hot := 1. - smoothstep(.0, .48, u)
-	var radius := 1.551 + 3.803 * hot
 	var p := jet.p
+	var close := smoothstep(6., 15., _pov.z - p.z)
+	var radius := (1.551 + 3.803 * hot) * close
 	_flare(p, radius * 1.462, Color(RED, .671))
 	_flare(p, radius, Color(1., .574, .12, .891))
 	_flare(p, radius * .453, CORE)
 	for i: int in 4:
 		var off := Vector3(cos(i * 2.47), sin(i * 2.47), .741 * i)
 		var d := p + off * (.817 + 1.747 * absf(sin(i * 12. + u * 8.)))
-		_flare(d, 1.717 + i * .114, Color(FIRE, .651))
+		_flare(d, (1.717 + i * .114) * close, Color(FIRE, .651))
 	_plume(wake.path, jet.down)
 	_history(wake, mini(jet.down + 2, 27), FIRE, 1.231)
 	_history(wake, mini(jet.down + 1, 14), CORE, .672)

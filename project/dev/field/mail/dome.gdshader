@@ -41,7 +41,7 @@ void sky() {
 	float strike = strike_position(clock);
 	float sweep = floor(clock / 11.73);
 	vec2 pulse = angle - vec2(strike, .358);
-	vec3 sky = distant_air(angle,clock,kilometre * 1000.,flash);
+	vec3 sky = distant_air(angle,clock,kilometre * 1000.,flash,1.);
 	if (flash > .018 && abs(pulse.x) < .347) {
 		float spark = bolt(angle - vec2(strike - .054, .0), sweep * 5. + .31);
 		sky += vec3(.692, 1.057, 2.09) * flash * spark;

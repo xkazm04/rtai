@@ -18,7 +18,7 @@ func build(paint: Material) -> void:
 	for i: int in 3:
 		var p := Vector3((i - 1) * 1.381, .0, -.271 if i != 1 else -.623)
 		var lower := ShiftKit01.mount(self, legs, paint, p)
-		lower.rotation.y = .353 * (1 - i)
+		lower.rotation.y = -.522 if i == 0 else .353 * (1 - i)
 		var body := ShiftKit01.mount(lower, Band.new().player(i), paint, Vector3.UP * .812)
 		_players.append(body)
 	_brass = ShiftKit01.mount(_players[0], Band.new().trumpet(), paint)
@@ -50,6 +50,6 @@ func sync(c: ShiftCase01) -> void:
 	_sticks[1].rotation.x = -.476 + .843 * cos(beat * 2. + .72)
 	_fiddle.rotation.z = -.143 + .034 * cos(beat * .5)
 	_drape.rotation.x = .017 * sin(t * .831)
-	_brass.rotation.x = -.088 + .067 * sin(beat * .434)
+	_brass.rotation.x = .108 + .082 * sin(beat * .434)
 	_pluck.rotation.y = .247 * sin(beat)
 	_pluck.rotation.x = -.119 * cos(beat * 2.)

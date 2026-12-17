@@ -154,7 +154,9 @@ func _cables(side: float) -> void:
 		var base := Vector3(a.x, -22., a.z)
 		m.girder(base, a, .267, CABLE)
 		m.cuboid(a, Vector3(.912, 1.113, .924), CREAM if i % 5 else FLASH)
-		m.cuboid(base + Vector3.UP * 2., Vector3(1., 1., 1.), CREAM)
+		var lamp := base + Vector3.UP * 2.
+		m.cuboid(lamp, Vector3(1.412, 1., 1.3), m.IRON)
+		m.cuboid(lamp + Vector3.UP * .352, Vector3(1.397, .474, 1.43), Color("ffac73"))
 
 
 func _sag(i: int, side: float) -> Vector3:

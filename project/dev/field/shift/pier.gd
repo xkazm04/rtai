@@ -15,7 +15,7 @@ func build(paint: Material) -> void:
 		Vector2(4.861, 5.581),
 		Vector2(-4.537, -12.756),
 		Vector2(-9.854, -5.58),
-		Vector2(-16.426, -16.764),
+		Vector2(-17.134, -16.986),
 		Vector2(5.83, -18.46),
 		Vector2(-20.924, -11.743)
 	]:

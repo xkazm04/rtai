@@ -66,6 +66,10 @@ void fragment() {
 	float terrace = step(.371,patch);
 	vec3 rooms = mix(light_color,vec3(1.15,.88,.729),terrace * .517);
 	room *= mix(vec3(.86,.95,1.29), rooms, lights * office);
+	float phase = mod(clock - .37 * patch - id * .421, 11.73);
+	float outage = smoothstep(.127,.59,phase) * (1.-smoothstep(1.27,2.48,phase));
+	float bank = smoothstep(.43,.64,id+patch*.317);
+	room *= 1. - outage * bank * .807 * lights;
 	vec3 film = texture(stone, p * vec2(.068, .043)).rgb;
 	float patina = 1.21 - film.r * .493;
 	vec3 r = reflect(ray, n);
@@ -84,6 +88,11 @@ void fragment() {
 	c = mix(c, vec3(.034, .053, .087) * patina, roof);
 	float marque = 1. - smoothstep(26., 127., length(world - vec3(89.,31.,-221.)));
 	c += vec3(.182,.024,.293) * marque * marque * (.4 + .67 * film.r);
+	float carp = length(world-vec3(-54.5,10.27,-2676.));
+	float bird = length(world-vec3(54.5,10.27,-3003.));
+	float halo = 1. - smoothstep(13.,112.,min(carp,bird));
+	vec3 mural = mix(vec3(.483,.078,.147),vec3(.041,.277,.521),step(bird,carp));
+	c += mural * (.231 + .532*edge) * halo * halo;
 	vec3 final_ink = veiling(c, veil, dist, world.y);
 	ALBEDO = vanish(final_ink, ray, dist, -CAMERA_POSITION_WORLD.z, clock);
 }

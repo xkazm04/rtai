@@ -9,5 +9,7 @@ void fragment() {
 		core=exp(-d*d*7.61)*.843 + exp(-d*12.01)*.751;
 	}
 	ALBEDO=COLOR.rgb*1.363;
-	ALPHA=COLOR.a*core;
+	// Late wreckage can pass through the chase camera. Dissolve there,
+	// leaving the nearer turbine cores intact.
+	ALPHA = COLOR.a * core * smoothstep(3.1, 6.43, -VERTEX.z);
 }

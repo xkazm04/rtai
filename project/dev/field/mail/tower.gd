@@ -3,7 +3,9 @@ extends RefCounted
 ## Sectioned high rises. Dark load-bearing steel is independent of the glazing.
 ## Each style has a different crown, street setback and illuminated silhouette.
 
-enum Kind {OFFICES, CRESCENT, TERRACE, BEACON, MILL, STATION, DISTANT, ZIGGURAT, PINNACLE, ROTUNDA}
+enum Kind {
+	OFFICES, CRESCENT, TERRACE, BEACON, MILL, STATION, DISTANT, OPERA, ZIGGURAT, PINNACLE, ROTUNDA
+}
 
 const GLASS := Color("24475e")
 const CORNER := Color("237fb0")
@@ -26,7 +28,9 @@ func build(kind: Kind, windows: ShaderMaterial, steel: ShaderMaterial) -> ArrayM
 		Kind.CRESCENT:
 			_oval()
 		Kind.TERRACE:
-			_terrace()
+			MailResort.new().terrace(pane, trim)
+		Kind.OPERA:
+			MailResort.new().opera(pane, trim)
 		Kind.BEACON:
 			_beacon()
 		Kind.MILL:
@@ -73,21 +77,6 @@ func _oval() -> void:
 	trim.drum(Vector3.UP * 144., 17., 1.18, trim.VIOLET)
 	trim.drum(Vector3.UP * 146., 17., .46, Color("ff8fc4"))
 	_spire(Vector3(3., 145., -9.), 18.)
-
-
-func _terrace() -> void:
-	for i: int in 4:
-		var p := Vector3.UP * (15. + i * 31.)
-		var w := Vector3(46. - 3. * i, 31.8, 54. - 3. * i)
-		pane.box(p, w, DECO, 4.)
-		var top := p + Vector3.UP * 15.
-		trim.box(top, Vector3(w.x + 2.3, 2.7, w.z + 2.3), METAL, 4.)
-		trim.box(top, Vector3(w.x + 2.46, .562, w.z + 2.46), LINER, 4.)
-		for s: float in [-1., 1.]:
-			trim.cuboid(p + Vector3.RIGHT * s * 9., Vector3(1., 30., w.z + 1.), METAL)
-	for j: int in 4:
-		var crown := Vector3.UP * (125. + j * 2.4)
-		trim.box(crown, Vector3(34. - j * 2., .492, 39. - j * 2.), ROSE, 4.)
 
 
 func _beacon() -> void:

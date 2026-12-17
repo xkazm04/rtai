@@ -19,6 +19,7 @@ varying vec3 body_axis;
 varying vec3 world;
 varying vec3 sky;
 varying float burst;
+varying float dawn;
 
 void vertex() {
 	local = VERTEX;
@@ -26,6 +27,7 @@ void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 	sky = air(-CAMERA_POSITION_WORLD.z);
 	burst = thunder(clock) * glare;
+	dawn = backlight(-CAMERA_POSITION_WORLD.z);
 }
 
 float tooling(vec3 p) {
@@ -123,12 +125,21 @@ void fragment() {
 	c *= 1. + (plate - .675) * .326 - groove * .813;
 	vec3 r = reflect(-v,n);
 	vec3 reflected = reflection(r, (plate - .671) * (1. - glass));
-	float shine = .128 + fresnel * .573 + glass * .42 + rain * .034;
+	float shine = .127 + fresnel * .504 + glass * .426 + rain * .039;
+	vec2 beads = local.xz * vec2(4.7,1.14);
+	float sheen = texture(skin, beads + .013 * v.xz).g;
+	float dew = smoothstep(.71,.928,sheen) * (.227 + .633 * skyward);
+	c += vec3(.374,.573,.967) * dew * (.171 + .627 * fresnel + .67 * glass);
 	c += reflected * shine * (1. - .587 * stripe) * (1. - .793 * groove);
 	c += vec3(.153,.251,.654) * fresnel * (.314 + .438 * ivory);
 	float key_rim = max(0., dot(r, normalize(vec3(.384,.346,-.86))));
 	float edge_glint = pow(key_rim,51.);
 	c += vec3(.83,.927,1.467) * edge_glint * (.479 + burst) * (.651 + .976 * glass);
+	float morning = max(.0,dot(n,BREAK));
+	float glints = pow(max(.0,dot(r,BREAK)), 37.);
+	vec3 rim = vec3(1.671,.557,.114) * (morning*(.041 + fresnel*.571) + glints*(1.337+glass));
+	vec3 scatter = vec3(.338,.119,.024) * ink * skyward * (.351 + .661*morning);
+	c += (rim + scatter) * dawn * shade * (.444 + .788*plate);
 	c += flare(n,r,glass,ivory,plate) * sqrt(shade);
 	if (hostile < .5) c += searchlight(n,r,glass) * glare * shade;
 	c *= mix(.74, 1., shade);

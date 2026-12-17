@@ -25,6 +25,7 @@ func build(path: ExitRoad04, lamps: Material, towers: SKYLINE) -> void:
 	add_child(_shore)
 	_shore.transform = plane.transform
 	_waterfront(lamps, towers)
+	_breakwater(lamps, towers)
 	add_child(_park)
 	_park.transform = path.frame(1399, 0, -1.8)
 	_park.position.y = 18.4
@@ -45,13 +46,13 @@ func _waterfront(lamps: Material, towers: SKYLINE) -> void:
 	var crane := QUAY.new().crane()
 	var hull := QUAY.new().launch()
 	for side: int in [-1, 1]:
-		for j: int in range(-11, 12):
+		for j: int in range(-17, 13):
 			var z: float = j * 23.
 			var jitter: float = cos(7.127 * j + side * 2.184)
 			var quay := _place(_shore, dock, lamps)
 			quay.position = Vector3(side * 115., 0, z)
 			quay.rotation.y = PI if side == 1 else 0.
-			if j in [-7, -2, -1, 4, 8]:
+			if j in [-14, -11, -7, -2, -1, 4, 8]:
 				var rig := _place(_shore, crane, lamps)
 				rig.position = Vector3(side * 102., 2.52, z)
 				rig.rotation.y = quay.rotation.y + .227 * jitter
@@ -59,7 +60,7 @@ func _waterfront(lamps: Material, towers: SKYLINE) -> void:
 			office.position = Vector3(side * (138. + jitter * 13.), 0., z + 2. * jitter)
 			office.scale = Vector3(1., .85 + .472 * jitter, 1.)
 			office.rotation.y = jitter * .37
-			if j in [-5, -3, 1, 6]:
+			if j in [-12, -9, -5, -3, 1, 6]:
 				var ship := _place(_shore, hull, lamps)
 				ship.position = Vector3(side * (76. + jitter * 11.), 0., z)
 				ship.rotation.y = quay.rotation.y + .046 * jitter
@@ -87,3 +88,18 @@ func _place(parent: Node3D, model: Mesh, coat: Material) -> MeshInstance3D:
 	var piece := ExitCast04.mount(parent, model, coat)
 	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return piece
+
+
+func _breakwater(lamps: Material, towers: SKYLINE) -> void:
+	var dock := QUAY.new().shore()
+	for side: int in [-1, 1]:
+		for i: int in 3:
+			var x: float = side * (46. + 23. * i)
+			var pos := Vector3(x, .0, -301.)
+			var shore := _place(_shore, dock, lamps)
+			shore.position = pos
+			shore.rotation.y = -PI * .5
+			var office := towers.place(_shore, i, cos(1.47 * i + side))
+			office.position = pos + Vector3(.0, .0, -21.)
+			office.scale = Vector3(1., .51 + sin(i * 1.9 + side) * .267, 1.)
+			office.rotation.y = side * .144

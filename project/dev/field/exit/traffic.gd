@@ -28,8 +28,10 @@ func build(path: ExitRoad04, sim: ExitChase04, coat: ShaderMaterial) -> void:
 	_scrap = kit.tug(false)
 	var paint: ShaderMaterial = coat.duplicate() as ShaderMaterial
 	paint.next_pass = null
-	pink = ExitCast04.mount(self, BODY.new().body(Color("e51568"), false), paint)
-	cyan = ExitCast04.mount(self, BODY.new().body(Color("17a6c2"), false), paint)
+	pink = ExitCast04.mount(self, BODY.new().body(Color("fc0c6d"), BODY.Model.WING), paint)
+	cyan = ExitCast04.mount(self, BODY.new().body(Color("0bccf1"), BODY.Model.COMET), paint)
+	pink.set_instance_shader_parameter(&"team", 1.)
+	cyan.set_instance_shader_parameter(&"team", 2.)
 	_wheels(paint)
 	_landing_points(sim)
 	var powder := ShaderMaterial.new()
@@ -45,7 +47,7 @@ func build(path: ExitRoad04, sim: ExitChase04, coat: ShaderMaterial) -> void:
 			mesh = _lift
 		elif item.kind == ExitFreight04.Kind.TUG:
 			mesh = _tug
-		var m: MeshInstance3D = ExitCast04.mount(self, mesh, powder)
+		var m: MeshInstance3D = ExitCast04.mount(self, mesh, paint if mesh == _tug else powder)
 		m.transform = path.frame(item.s, item.side, item.x)
 		m.visible = false
 		_items.append(m)
@@ -115,7 +117,7 @@ func _rival(sim: ExitChase04, shell: MeshInstance3D, i: int) -> void:
 	var cut: float = 1. - smoothstep(2.4, 5.2, lateral)
 	var hide: float = 1. - smoothstep(-6.9 + cut * 3.8, -4.7 + cut * 4.4, s - sim.s)
 	if rival.flipped[i] and rival.roll[i] > 0:
-		var cover: float = 1. - smoothstep(1.63, 3.54, lateral)
+		var cover: float = 1. - smoothstep(.973, 2.227, lateral)
 		hide = maxf(hide, cover * (1. - smoothstep(-.78, 1.67, s - sim.s)))
 	shell.set_instance_shader_parameter(&"hide", hide)
 	if shell.visible:

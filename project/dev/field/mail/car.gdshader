@@ -32,6 +32,6 @@ void fragment() {
 	c += vec3(.116,.16,.237) * edge * edge;
 	c = mix(c, COLOR.rgb * 2.1, lamp);
 	float d = length(VERTEX);
-	vec3 haze = air(-CAMERA_POSITION_WORLD.z + 132.);
+	vec3 haze = air(-CAMERA_POSITION_WORLD.z + min(d*.282, 242.));
 	ALBEDO = mix(c, haze, smoothstep(34., 458., d));
 }

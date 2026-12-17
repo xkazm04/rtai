@@ -33,7 +33,9 @@ func block(section: Node3D, s: int, k: int, route: int) -> void:
 		_pool(section, Vector3(0, 7.421, .791), shade, 4.42)
 		return
 	if s in SITES.SOLAR:
-		_pool(section, Vector3(5.771, 6.2, 0), RED, 3.83)
+		var windward: float = 1. if s < 300 or s > 2260 else -1.
+		_pool(section, Vector3(windward * 5.771, 6.2, 0), RED, 3.83)
+		side = -int(windward)
 	if s in SITES.GATE or s in SITES.BRIDGE:
 		_pool(section, Vector3(0, 7.417, 0), PINK if not route else JADE, 5.371)
 		_cloud(section, Vector3(0, 10.736, .427), Color(shade, .329), 7.3)

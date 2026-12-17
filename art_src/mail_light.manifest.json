@@ -103,5 +103,20 @@
     "ships_in": "dev only",
     "source": "C:/Users/kazda/.codex/generated_images/01a283aa-29c5-74d3-bd76-45e737374fc6/exec-1d29a848-289a-453d-86ad-e1b992a5df47.png",
     "prompt": "Use case: photorealistic-natural. Asset type: seamlessly tileable square material texture for a large storm soaked surface in a realistic video game. A perfectly flat, orthographic, close straight-on shot of a single large unpainted poured concrete wall slab after the rain fills the entire frame. Mottled neutral mid-grey rough industrial concrete, soft variations of dark discoloration, subtle weathering, small granular pores, tiny speckles, signs of water flowing down the face, faint white streaks from repeated rain and oxidation, some patches of gritty aggregate and faint hairline cracks. Excellent tactile surface detail both small and medium scale. Slightly reflective damp surface. Neutral monochromatic, diffuse flat overcast lighting, no cast shadows, even illumination. No visible borders or panels, straight lines, decorative details, markings, people, words, text, shapes or vignettes. Full bleed seamless square material photograph."
+  },
+  "egret": {
+    "file": "project/dev/field/mail/egret.png",
+    "sha256": "9d72db8f91d53948605601982e148b32ed33f180c0c29b5d43917377e61ebb94",
+    "tool": "Codex image_gen (built-in)",
+    "model": "Codex image_gen (GPT image)",
+    "date": "2026-12-17",
+    "prompt_ref": "art_src/mail_light.manifest.json#egret",
+    "references": [],
+    "seed": null,
+    "human_edits": "none",
+    "accepted_by": "pending owner review",
+    "ships_in": "dev only",
+    "source": "C:/Users/kazda/.codex/generated_images/01a283aa-29c5-74d3-bd76-45e737374fc6/exec-b8eeca09-2eb7-4d63-bab5-03978e06a08b.png",
+    "prompt": "Use case: stylized-concept. Asset type: original illustration for a tall vertical illuminated LED billboard in a fictional nocturnal harbor city. Tall portrait 1:2 poster. One luminous silver white egret with a beautifully curved long neck and a long golden beak flying up and to the right in profile. Its extended snowy wings sweep from the lower left toward the upper right as it rises out of curling sumptuous violet-blue waves with gold and lavender edges. An elegant round, glowing azure-turquoise disc of the full moon rises in the background behind this single white bird's head. Almost-black midnight indigo sky full of stars. Fine sweeping ice-blue lines, hints of vermilion and gold, painterly white feather detail with decorative pearly gold trim, indigo wave shapes, subtle star sparks and glistening water droplets. Sophisticated contemporary Japanese screenprint-inspired graphic art. Strong instantly readable silhouette. No letters, no typography or symbols, absolutely no writing or watermark, no frame or border, no scene around the poster. Artwork only, rectangular full bleed top to bottom."
   }
 }

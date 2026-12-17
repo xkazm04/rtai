@@ -7,6 +7,7 @@ var _styles: Array[ArrayMesh] = []
 var _windows: ShaderMaterial
 var _iron: ShaderMaterial
 var _island := ArrayMesh.new()
+var _shops := ArrayMesh.new()
 
 
 func build(block: MailBlock, windows: ShaderMaterial, steel: ShaderMaterial) -> void:
@@ -15,6 +16,7 @@ func build(block: MailBlock, windows: ShaderMaterial, steel: ShaderMaterial) -> 
 	for kind: MailTower.Kind in MailTower.Kind.values():
 		_styles.append(MailTower.new().build(kind, _windows, _iron))
 	_island = _apron()
+	_shops = _arcade()
 	for side: int in [-1, 1]:
 		for i: int in range(-1, 188):
 			_street(block, side, i)
@@ -31,8 +33,8 @@ func _street(block: MailBlock, side: int, i: int) -> void:
 	if MailDistrict.channel(zone):
 		return
 	var edge := Vector3(side * 113., MailDistrict.QUAY, -m)
-	block.add(_island, edge)
-	var court := side > 0 and m >= 0. and m < 293.
+	_frontage(block, edge, zone, v)
+	var court := side > 0 and ((m >= 0. and m < 293.) or i == 48)
 	if zone == MailDistrict.Area.POWER and MailDistrict.utility_gap(edge):
 		return
 	if absi(i - MailConcourse.BAY) <= 1:
@@ -99,15 +101,54 @@ func _style(zone: MailDistrict.Area, id: int, index: int) -> MailTower.Kind:
 		MailDistrict.Area.FOUNDRY:
 			return MailTower.Kind.MILL if id % 3 else MailTower.Kind.STATION
 		MailDistrict.Area.RESORT:
+			if posmod(id, 5) == 1 and index > 38:
+				return MailTower.Kind.OPERA
 			return MailTower.Kind.TERRACE if id % 4 else MailTower.Kind.CRESCENT
 		MailDistrict.Area.POWER:
 			return MailTower.Kind.STATION
 		MailDistrict.Area.GARDEN:
-			if index % 4 == 0:
-				return MailTower.Kind.PINNACLE
-			return MailTower.Kind.BEACON if id % 3 else MailTower.Kind.CRESCENT
+			var gem := MailTower.Kind.BEACON if id % 3 else MailTower.Kind.CRESCENT
+			return MailTower.Kind.PINNACLE if index % 4 == 0 else gem
 	var linear := MailTower.Kind.OFFICES if id % 3 else MailTower.Kind.BEACON
 	return MailTower.Kind.CRESCENT if index % 4 == 0 else linear
+
+
+func _frontage(block: MailBlock, edge: Vector3, zone: MailDistrict.Area, scale: float) -> void:
+	block.add(_island, edge)
+	if zone not in [MailDistrict.Area.SQUARE, MailDistrict.Area.RESORT, MailDistrict.Area.GARDEN]:
+		return
+	var starboard := edge.x > 0.
+	var shore := Vector3(44. * signf(edge.x), edge.y, edge.z)
+	var h := .749 + .292 * scale
+	block.add(_shops, shore, Vector3(1., h, .979), .0 if starboard else PI)
+
+
+func _arcade() -> ArrayMesh:
+	# Two storeys of shopfronts under a set-back terrace, with a landing at the canal.
+	var m := MailMetal.new()
+	var glass := MailMetal.new()
+	glass.box(Vector3(.0, 13., .0), Vector3(10., 27., 58.), MailTower.GLASS, .689)
+	glass.box(Vector3(2., 28., .0), Vector3(6., 6., 51.), MailTower.DECO, .736)
+	m.cuboid(Vector3(-3.1, 25.8, .0), Vector3(7.5, 1.959, 58.8), m.TIRES)
+	m.cuboid(Vector3(2., 30.91, .0), Vector3(6.6, .873, 51.45), MailTower.METAL)
+	m.cuboid(Vector3(-4., 8., .0), Vector3(12.6, 1.14, 61.), m.TIRES)
+	for i: int in 8:
+		var s := Vector3(-5.41, 12.41, (i - 3.5) * 7.086)
+		var post := s - Vector3.BACK * 3.532
+		m.cuboid(post, Vector3(.864, 24.9, .728), m.SLATE)
+		m.cuboid(s, Vector3(.42, 4.941, 6.17), m.CARBON)
+		m.cuboid(
+			s + Vector3(-1.3, 5., .0), Vector3(4., .438, 6.788), m.TIN, Basis(Vector3.BACK, .21)
+		)
+		m.cuboid(post + Vector3(-3.24, -4.43, .0), Vector3(.683, 16., .718), m.SLATE)
+		var tone := MailTower.LINER if i % 3 else MailTower.BLUE
+		var warmth := tone.darkened(.036 + MailDistrict.variation(i, 2) * .19)
+		m.cuboid(s + Vector3(-3.3, 4.61, .0), Vector3(.173, .29, 5.86), warmth)
+		m.cuboid(post + Vector3(-3.24, 3.92, .0), Vector3(.741, .742, .741), tone)
+		if i % 3 != 1:
+			m.cuboid(s - Vector3.RIGHT * .315, Vector3(.241, 2.337, 5.358), warmth)
+			m.cuboid(s - Vector3.RIGHT * .481, Vector3(.311, 3.846, .349), m.CARBON)
+	return MailBlock.layer(m, _iron, MailBlock.layer(glass, _windows))
 
 
 func _apron() -> ArrayMesh:

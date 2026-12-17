@@ -31,31 +31,7 @@ func viaduct() -> Mesh:
 
 
 func car() -> Mesh:
-	box(Vector3(0, 2.311, 0), Vector3(12.4, 3.82, 2.89), RED, .167)
-	box(Vector3(0, 4.242, 0), Vector3(12.542, .217, 3.041), INK, .141)
-	box(Vector3(0, 2.371, 0), Vector3(12.53, .1, 3.003), GOLD)
-	box(Vector3(0, .442, 0), Vector3(12.416, .227, 3.074), IRON)
-	for j: int in 2:
-		var y: float = 1.49 + 1.79 * j
-		box(Vector3(0, y, 1.457), Vector3(12.173, 1.36, .196), GLASS, .079)
-		for i: int in range(-4, 5):
-			var x: float = i * 1.298
-			var tone: Color = LAMP if (i + j) % 3 else GOLD
-			box(Vector3(x, y, 1.547), Vector3(1.119, 1.074, .136), tone, .066)
-			var pos := Vector3(x + .137 * sin(i * 7.), y - .27, 1.644)
-			box(pos, Vector3(.456, .522, .16), GLASS)
-			drum(pos + Vector3.UP * .352, .176, .215, GLASS, FACE)
-			if (i + j) % 3 == 0:
-				tube(pos, pos + Vector3(.481, .594, 0), .078, GLASS)
-	for side: int in [-1, 1]:
-		var x: float = 5.38 * side
-		for j: int in 2:
-			drum(Vector3(x - j * 1.13 * side, .354, 1.143), .396, .452, DARK, FACE)
-			drum(Vector3(x - j * 1.13 * side, .354, 1.388), .24, .138, IRON, FACE)
-		box(Vector3(side * 6.166, 1.011, 1.223), Vector3(.194, .326, .168), GLOW)
-		tube(Vector3(side * 1.397, 4.29, 0), Vector3(0, 5.76, 0), .083, IRON)
-	box(Vector3(0, 5.82, 0), Vector3(1.6, .104, .141), GOLD)
-	return finish()
+	return preload("res://dev/field/exit/streetcar.gd").new().build()
 
 
 func truss() -> Mesh:

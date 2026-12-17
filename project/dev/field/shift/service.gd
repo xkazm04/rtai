@@ -9,6 +9,8 @@ const NECK := Vector3(0, .618, .142)
 var _body: MeshInstance3D
 var _face: MeshInstance3D
 var _eyelids: MeshInstance3D
+var _brows: Array[MeshInstance3D] = []
+var _mouth: Array[MeshInstance3D] = []
 var _collar: MeshInstance3D
 var _irons: MeshInstance3D
 var _tray: MeshInstance3D
@@ -37,6 +39,12 @@ func build(rack: Rack, paint: Material, index: int) -> void:
 	_tray = ShiftKit01.mount(_body, rack.tray, paint)
 	_drinks = ShiftKit01.mount(_tray, rack.carafe, paint)
 	for side: int in 2:
+		var s := side * 2. - 1.
+		var brow := ShiftKit01.mount(_face, rack.brow, paint, Vector3(s * .055, .043, .132))
+		brow.scale.x = s
+		_brows.append(brow)
+		var lip := ShiftKit01.mount(_face, rack.lips[side], paint, Vector3(.0, -.085, .146))
+		_mouth.append(lip)
 		var arm := Arm.new()
 		arm.build(_body, rack, paint, side)
 		_arms.append(arm)
@@ -50,6 +58,7 @@ func sync(c: ShiftCase01) -> void:
 	_freedom = smoothstep(0., 44., release)
 	_turn = smoothstep(31., 59., shock)
 	_pose(shock, release)
+	_expression(release)
 	_unlock(release)
 	_balance(release, shock)
 
@@ -107,3 +116,20 @@ func _unlock(age: int) -> void:
 	_collar.position.z -= .08 * bounce + .105 * sin(PI * jump)
 	_collar.rotation = Vector3(jump * TAU, jump * 1.921 + bounce * .774, jump * TAU)
 	_collar.rotation.z += .418 * sin(PI * bounce)
+
+
+func _expression(age: int) -> void:
+	var gasp := sin(PI * smoothstep(0., 33., age))
+	var ease := smoothstep(17., 43., age)
+	_mouth[1].visible = age >= 29
+	_mouth[0].visible = not _mouth[1].visible
+	_mouth[0].scale = Vector3(1. - .327 * gasp, 1. + gasp * .881 + .715 * _shock, 1.)
+	_mouth[1].scale.x = 1. + .11 * ease
+	for i: int in 2:
+		var brow := _brows[i]
+		var side := i * 2. - 1.
+		brow.position.y = (
+			.043 + .014 * gasp + .01 * _shock - .004 * _turn + .003 * sin(_t * 2.127 + i)
+		)
+		brow.rotation.y = side * .439
+		brow.rotation.z = side * (-.113 - .271 * _shock - .117 * gasp + .153 * ease)

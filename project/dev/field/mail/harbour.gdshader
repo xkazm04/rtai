@@ -30,6 +30,10 @@ void fragment() {
 	vec3 c = sky * (.176 + .446 * depth) + shore * vec3(1.,.817,.761) * light;
 	c += tint * (.163 + .28 * smoothstep(.0, .61, rough + .184));
 	c *= .392 + .307 * depth;
+	float flare = abs(reflection.x-BREAK.x) + .21 * abs(reflection.y-BREAK.y);
+	float cloud = smoothstep(.11,.64,rough + .131);
+	c += vec3(1.924,.739,.224) * backlight(-travel) * exp(-15.*flare) * (.147+cloud);
+	c += vec3(.068,.025,.009) * backlight(-travel) * sky.r;
 	vec3 shore_fog = air(-travel + min(242., d * .282));
 	vec3 deck = veiling(c,shore_fog,d,world.y);
 	ALBEDO = mix(deck, tint, smoothstep(562., 1041., d));

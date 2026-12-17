@@ -14,7 +14,7 @@ void vertex() {
 	float shell = COLOR.r;
 	float k = MODEL_MATRIX[3].x * 1.21 - clock * 6.14;
 	float phase = t * 28. - k * .286;
-	float shock = .65 + .35 * cos(phase + local.x * .311);
+	float shock = .566 + .434 * cos(phase + local.x * .311);
 	float breath = .024 * sin(k + 3.14 * local.y);
 	float width = mix(.136 + .076 * shock, .268 + t * .511, shell);
 	width *= 1. - (.721 - .416 * shell) * t;
@@ -35,8 +35,9 @@ void fragment() {
 	float quench = (1. - smoothstep(.126, .974, t + (1. - flame) * .224));
 	float rise = smoothstep(.0, .038, t);
 	vec3 core = mix(vec3(2.7,.372,.421),vec3(.871,1.091,2.1),smoothstep(.0,.153,t));
-	vec3 shell_color = mix(vec3(1.,.112,.211), vec3(.251,.116,1.069),smoothstep(.0,.109,t));
-	float heat = mix(.476 + .54 * pressure, .323 * flame + .12 * pressure, shell);
+	vec3 shell_color = mix(vec3(1.,.112,.211), vec3(.417,.132,1.249),smoothstep(.0,.109,t));
+	float flicker = .537 + .51 * smoothstep(.273,.846,brush + .117 * flame);
+	float heat = mix(.32 + .667 * pressure, .313 * flame + .102 * pressure, shell) * flicker;
 	ALBEDO = mix(core, shell_color, shell);
 	ALBEDO *= mix(vec3(1.), vec3(1.462,.526,1.16),hostile);
 	ALPHA = heat * quench * rise * (.36 + .71 * flame) * (.923 + .184 * power);

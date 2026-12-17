@@ -1,4 +1,4 @@
-extends ShiftKit01
+extends SumpKit01
 ## The field medic has a narrow ceramic frame and two braided service lines.
 
 
@@ -12,6 +12,9 @@ func head() -> Mesh:
 		drum(Vector3(.224 * x, 0., 0.), .13, .072, NAVY, AXLE)
 		drum(Vector3(.264 * x, 0., 0.), .096, .036, BRASS, AXLE)
 		drum(Vector3(.288 * x, 0., 0.), .061, .029, PINE, AXLE)
+		drum(Vector3(.303 * x, 0., 0.), .036, .01, INLAY, AXLE)
+		drum(Vector3(.314 * x, 0., 0.), .017, .016, NAVY, AXLE)
+	_cap()
 	drum(Vector3(0, .154, -.03), .293, .085, JADE)
 	drum(Vector3(0, .273, -.039), .32, .19, WHITE)
 	drum(Vector3(0, .371, -.04), .334, .035, PINE)
@@ -60,6 +63,8 @@ func torso() -> Mesh:
 		drum(a, .138, .145, BRASS)
 		arc(a, m, b, .047, PINE)
 		arc(a + Vector3.BACK * .041, m + Vector3.BACK * .04, b, .026, JADE)
+		_couplings(a, m, b)
+		_tank(x)
 	return finish()
 
 
@@ -85,6 +90,11 @@ func board() -> Mesh:
 	box(Vector3(0, .241, .001), Vector3(.147, .066, .07), BOLT, .02)
 	box(Vector3(0, 0, .027), Vector3(.18, .055, .012), JADE, .006)
 	box(Vector3(0, 0, .027), Vector3(.056, .18, .012), JADE, .006)
+	studs(Vector3(0, 0, .029), .182, .226, INLAY, .009)
+	for i: int in 5:
+		box(Vector3(.012, .126 - i * .061, -.036), Vector3(.264, .011, .008), JADE)
+	for s: float in [-1., 1.]:
+		drum(Vector3(.054 * s, .241, .041), .011, .017, ASH, FACE)
 	return finish()
 
 
@@ -101,3 +111,37 @@ func boot() -> Mesh:
 	box(Vector3(0, -.518, .045), Vector3(.186, .129, .321), FROST, .039)
 	box(Vector3(0, -.587, .045), Vector3(.191, .054, .352), PINE, .022)
 	return finish()
+
+
+func _cap() -> void:
+	var center := Vector3(0, .273, -.039)
+	for t: float in [-.082, .079]:
+		hoop(center + Vector3.UP * t, .319, .007, INLAY, Basis.IDENTITY)
+	for s: float in [-1., 1.]:
+		var p := center + Vector3(.32 * s, 0., 0.)
+		tube(p + Vector3.UP * .081, p - Vector3.UP * .082, .006, JADE)
+		drum(p, .018, .013, INLAY, AXLE)
+	var cap := center + Vector3.UP * .135
+	hoop(cap, .261, .006, JADE, Basis.IDENTITY)
+	box(cap, Vector3(.238, .003, .079), JADE)
+	box(cap, Vector3(.079, .005, .238), JADE)
+
+
+func _couplings(a: Vector3, m: Vector3, b: Vector3) -> void:
+	for i: int in range(1, 21):
+		var t := i / 21.
+		var edge := a.lerp(m, t)
+		var far := m.lerp(b, t)
+		var p := edge.lerp(far, t)
+		var axis := Basis(Quaternion(Vector3.UP, edge.direction_to(far)))
+		drum(p, .054, .019, INLAY if i % 5 == 0 else NAVY, axis)
+
+
+func _tank(s: float) -> void:
+	var p := Vector3(.144 * s, 1.619, -.253)
+	for t: float in [-.227, .18]:
+		drum(p + Vector3.UP * t, .142, .037, PINE)
+	box(p - Vector3.BACK * .125, Vector3(.129, .314, .022), NAVY, .01)
+	box(p + Vector3(0, -.034, -.141), Vector3(.069, .208, .012), MINT, .006)
+	for k: int in 5:
+		box(p + Vector3(0, .088 - k * .041, -.149), Vector3(.086, .012, .008), JADE)

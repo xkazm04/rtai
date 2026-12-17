@@ -4,6 +4,7 @@ extends Node3D
 
 var _head: MeshInstance3D
 var _chest: MeshInstance3D
+var _lap: MeshInstance3D
 var _reach: MeshInstance3D
 var _hand: MeshInstance3D
 var _case := preload("res://dev/field/shift/bond.gd").new()
@@ -24,9 +25,10 @@ func build(material: Material) -> void:
 	@warning_ignore("return_value_discarded")
 	ShiftKit01.mount(self, Seat.new().throne(), material)
 	_chest = ShiftKit01.mount(self, Robot.new().torso(), material)
+	_lap = ShiftKit01.mount(self, Robot.new().regalia(), material)
 	const Stole = preload("res://dev/field/shift/ermine.gd")
-	@warning_ignore("return_value_discarded")
-	ShiftKit01.mount(_chest, Stole.new().stole(), material)
+	var stole := ShiftKit01.mount(_chest, Stole.new().stole(), material)
+	stole.set_instance_shader_parameter(&"nap", 1.)
 	_head = ShiftKit01.mount(_chest, Robot.new().head(), material, Vector3(0, 2.619, .388))
 	_reach = ShiftKit01.mount(_chest, Robot.new().shoulder(), material, Vector3(-1.07, 1.874, .536))
 	_hand = ShiftKit01.mount(_reach, Robot.new().palm(false), material, Vector3(0, -.99, 0))
@@ -55,6 +57,7 @@ func animate(c: ShiftCase01, zoom: float, rivet: Node3D) -> void:
 	_chest.rotation.z = 0.
 	_chest.rotation.y = -.041 + .037 * sin(t * 1.47)
 	_chest.position.y = .016 * breath
+	_lap.rotation.y = _chest.rotation.y
 	_head.rotation = Vector3(
 		.144 + .051 * cos(t * 5.), -.143 + .1 * sin(t * 1.1), .124 + .056 * breath
 	)
@@ -71,6 +74,9 @@ func animate(c: ShiftCase01, zoom: float, rivet: Node3D) -> void:
 func _distress(age: int) -> void:
 	var shiver := smoothstep(0., 13., age) * (1. - smoothstep(17., 41., age))
 	var slump := smoothstep(28., 71., age)
+	_lap.position = Vector3(-.171, -.018, -.203) * slump
+	_lap.scale = Vector3(1., 1. - .289 * slump, 1. - .181 * slump)
+	_lap.rotation.y = _chest.rotation.y - .081 * slump
 	_hand.basis = _reach.basis.inverse() * Basis(Vector3.UP, -.316)
 	_hand.rotation.z += .487 * shiver - .312 * slump
 	_hand.rotation.x += .173 * shiver + .577 * slump

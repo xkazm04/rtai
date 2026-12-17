@@ -128,6 +128,8 @@ func _sync() -> void:
 	_treads.sync(chase, _frame)
 	_wreck.sync(chase, _path.frame(chase.s, chase.route, chase.x), _calm)
 	_deck.pavement.set_shader_parameter(&"buggy", _frame.position - Vector3.UP * chase.lift * .78)
+	_deck.pavement.set_shader_parameter(&"axle", _frame.basis.x)
+	_deck.pavement.set_shader_parameter(&"brake", maxf(chase.grip.pedal, .41 * chase.grip.hand))
 	_deck.pavement.set_shader_parameter(&"pink_car", _traffic.pink.position)
 	_deck.pavement.set_shader_parameter(&"cyan_car", _traffic.cyan.position)
 	_line()

@@ -1,13 +1,16 @@
-extends "res://dev/field/exit/quarter.gd"
+extends "res://dev/field/exit/sport.gd"
 ## Weathered sheet metal, bolt-on louvers, handmade chain, ribbed rear lenses.
 
 
-func body(hull: Color = PLATE, player: bool = true) -> Mesh:
-	press(hull, player)
+func body(hull: Color = PLATE, model: Model = Model.RIVET) -> Mesh:
+	press(hull, model == Model.RIVET)
 	rear_panel()
 	_window()
 	for side: int in [-1, 1]:
-		_tail(side)
+		if model == Model.COMET:
+			buckets(side)
+		else:
+			_tail(side)
 		_door(side)
 		_head(side)
 		_fender(side)
@@ -17,7 +20,7 @@ func body(hull: Color = PLATE, player: bool = true) -> Mesh:
 	if driver:
 		_hook()
 	else:
-		_wing()
+		sport(model)
 	return finish()
 
 
@@ -143,10 +146,7 @@ func _kit() -> void:
 		Vector3(1.392, .465, 2.328)
 	]
 	pipe(bumper, .063, TRIM, 12)
-	for dir: int in [-1, 1]:
-		pipe([Vector3(dir * .876, .272, 2.48), Vector3(dir * .746, .164, -1.56)], .068, TRIM)
-		box(Vector3(dir * .784, .199, .522), Vector3(.266, .202, .767), IRON, .061)
-		tube(Vector3(-1.38, .29, dir * 1.327), Vector3(1.38, .29, dir * 1.327), .112, IRON)
+	undercarriage()
 
 
 func _hook() -> void:
@@ -163,15 +163,3 @@ func _hook() -> void:
 				center + spin * Vector3(.064 * cos(TAU * j * .1), .042 * sin(TAU * j * .1), 0)
 			)
 		pipe(link, .016, STEEL, 6)
-
-
-func _wing() -> void:
-	coat(Finish.ENAMEL)
-	for dir: int in [-1, 1]:
-		box(Vector3(.892 * dir, 1.351, 2.098), Vector3(.073, .52, .279), BLACK, .027)
-		box(Vector3(1.48 * dir, 1.603, 2.115), Vector3(.037, .232, .558), finish_color, .018)
-	box(
-		Vector3(0, 1.619, 2.094), Vector3(2.97, .087, .462), BLACK, .04, Basis(Vector3.RIGHT, -.124)
-	)
-	coat(Finish.SIGNAL)
-	box(Vector3(0, 1.644, 2.31), Vector3(2.831, .021, .058), RED, .018)

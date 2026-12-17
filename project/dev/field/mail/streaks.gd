@@ -23,10 +23,15 @@ func _ready() -> void:
 	MailMetal.mount(self, _smoke, _ash)
 
 
-func _begin(camera: Camera3D, t: float) -> void:
+func _begin(camera: Camera3D, t: float, target: MailInterceptor) -> void:
 	_smoking = false
 	_smoke.clear_surfaces()
 	_ash.set_shader_parameter(&"clock", t)
+	var focus := Vector2(-1., -1.)
+	if target:
+		var bounds := camera.get_viewport().get_visible_rect()
+		focus = (camera.unproject_position(target.p) - bounds.position) / bounds.size
+	_ash.set_shader_parameter(&"focus", focus)
 	_mesh.clear_surfaces()
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	_pov = camera.global_position

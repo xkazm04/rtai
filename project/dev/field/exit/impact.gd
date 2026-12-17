@@ -115,14 +115,27 @@ func _impact(sim: ExitChase04, vehicle: Node3D) -> void:
 	var center: Vector2 = _lens.unproject_position(
 		vehicle.to_global(Vector3(sim.contact_side * 1.424, .64, -.77))
 	)
-	for i: int in 18:
-		var ray := Vector2.from_angle(i * 2.39)
-		var start: Vector2 = (
-			center + ray * (96. + 72. * sin(i * 1.77)) * t + Vector2.DOWN * t * t * 151.
-		)
-		_canvas.draw_line(
-			start, start + ray * 46. * (1. - t), Color("ffc64b"), 3.7 * (1. - t), true
-		)
+	var k: float = _canvas.size.y / 800.
+	var heat: float = 1. - smoothstep(.0, .163, t)
+	var orange := Color(1., .232, .013, heat * .31)
+	if heat > 0.:
+		_dot(center, 12.41 * k * heat, orange)
+		_dot(center, 6.41 * k * heat, GLOW)
+	for index: int in 19:
+		var age: float = t - .127 * absf(sin(index * 3.412))
+		if age < .0:
+			continue
+		var shell: float = cos(index * 2.39)
+		var x: float = sim.contact_side * (122. + 167. * shell)
+		var v := Vector2(x, -67. + 196. * sin(index * 1.713))
+		var fall: float = 191. * age
+		var end: Vector2 = center + k * age * (v + Vector2.DOWN * fall)
+		var tail: Vector2 = (v + Vector2.DOWN * 2. * fall) * k * (.12 - .08 * age)
+		var width: float = (1. - age) * k * (1.46 + .47 * shell)
+		_canvas.draw_line(end - tail, end, Color(1., .169, .019, .581), width * 2.16, true)
+		_canvas.draw_line(end - tail * .721, end, GLOW if index % 3 else GOLD, width, true)
+		if index % 3 == 0:
+			_dot(end, width * 1.233, GOLD)
 
 
 func _shimmer(sim: ExitChase04, vehicle: Node3D) -> void:

@@ -12,7 +12,7 @@ var _lamps := MailProjector.new()
 var _glass := MailMetal.windows()
 var _bulbs := MailMetal.iron()
 var _water := ShaderMaterial.new()
-var _poster := ShaderMaterial.new()
+var _posters: Array[ShaderMaterial] = []
 
 
 func _ready() -> void:
@@ -40,7 +40,8 @@ func update(f: MailFlight, t: float) -> void:
 	_industry.steam.set_shader_parameter(&"clock", t)
 	_water.set_shader_parameter(&"clock", t)
 	_water.set_shader_parameter(&"travel", f.p.z)
-	_poster.set_shader_parameter(&"clock", t)
+	for signboard: ShaderMaterial in _posters:
+		signboard.set_shader_parameter(&"clock", t)
 
 
 func _harbour() -> void:
@@ -55,8 +56,7 @@ func _harbour() -> void:
 
 
 func _sign() -> void:
-	_poster.shader = preload("screen.gdshader")
-	_poster.set_shader_parameter(&"image", preload("carp.png"))
+	var images: Array[Texture2D] = [preload("carp.png"), preload("egret.png")]
 	var signboard := QuadMesh.new()
 	signboard.size = Vector2(31., 62.)
 	var pillar := MailMetal.new()
@@ -69,12 +69,17 @@ func _sign() -> void:
 		pillar.cuboid(p, Vector3(32.3, .741, 4.2), MailTower.ROSE)
 	var shape := pillar.finish()
 	for index: int in 2:
+		var poster := ShaderMaterial.new()
+		poster.shader = preload("screen.gdshader")
+		poster.set_shader_parameter(&"image", images[index])
+		poster.set_shader_parameter(&"intensity", 1.16 if index == 0 else .717)
+		_posters.append(poster)
 		var s := -1. if index == 0 else 1.
 		var pos := Vector3(54.5 * s, 10.27, -2676. - 327. * index)
 		var frame := MailMetal.mount(self, shape, _bulbs, pos)
 		frame.rotation.y = -s * .941
 		@warning_ignore("return_value_discarded")
-		MailMetal.mount(frame, signboard, _poster, Vector3.BACK * 2.11)
+		MailMetal.mount(frame, signboard, poster, Vector3.BACK * 2.11)
 
 
 func _prom() -> void:

@@ -50,6 +50,7 @@ func _chimney() -> ArrayMesh:
 	for s: float in [-1., 1.]:
 		m.cuboid(Vector3(s * 6.74, 81., .0), Vector3(.45, 98., .8), m.IRON)
 		m.cuboid(Vector3(s * 6.74, 130.4, .0), Vector3(.99, .61, .98), MailTower.DIODE)
+	_gallery(m)
 	m.drum(Vector3.UP * 129., 7.31, 1.88, m.SLATE)
 	m.drum(Vector3.UP * 130., 6.32, .31, ORANGE)
 	for i: int in 10:
@@ -59,6 +60,23 @@ func _chimney() -> ArrayMesh:
 		m.cuboid(step + Vector3.UP * 2.813, Vector3(.581, 6., .641), m.SLATE)
 		m.girder(step + Vector3.LEFT, step + Vector3.RIGHT + Vector3.UP * 6.1, .251, m.TIN)
 	return _plume(m, 130., 79., ORANGE)
+
+
+func _gallery(m: MailMetal) -> void:
+	# Two external maintenance decks bridge the ladder and the inspection rail.
+	for y: float in [74., 118.]:
+		m.drum(Vector3.UP * y, 8.372, .571, m.TIRES)
+		for i: int in 18:
+			var a := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 18.)
+			var b := Vector3.RIGHT.rotated(Vector3.UP, (i + 1.) * TAU / 18.)
+			var rail := a * 8.32 + Vector3.UP * (y + 1.52)
+			m.girder(rail, rail - Vector3.UP * 1.632, .18, ALLOY)
+			m.girder(rail, b * 8.32 + Vector3.UP * (y + 1.52), .231, ALLOY)
+			if not i % 3:
+				m.girder(
+					rail - Vector3.UP * 1.77, a * 5.94 + Vector3.UP * (y - 3.617), .473, m.SLATE
+				)
+				m.cuboid(rail, Vector3(.43, .758, .48), ORANGE)
 
 
 func _cooler() -> ArrayMesh:
@@ -130,6 +148,11 @@ func _crane() -> ArrayMesh:
 			m.girder(p, k, 3.91, OXIDE)
 			m.girder(k, head, 2.927, OXIDE)
 			m.cuboid(p + Vector3.UP * 4., Vector3(11., 7., 8.), m.TIRES)
+		for i: int in 3:
+			var foot := Vector3((25. - i * 3.) * j, 4. + i * 25., j * (15. - i * 2.517))
+			var peak := Vector3(-(22. - i * 3.) * j, 29. + i * 25., j * (12.48 - i * 2.517))
+			m.girder(foot, peak, 1.157, OXIDE)
+			m.girder(foot * Vector3(-1., 1., 1.), peak * Vector3(-1., 1., 1.), 1.157, OXIDE)
 		m.girder(head, Vector3(-56., 81., j * 7.), .978, m.TIN)
 		m.girder(head, Vector3(64., 81., j * 7.), .97, m.TIN)
 		m.cuboid(head, Vector3(2., 2., 2.), MailTower.DIODE)
@@ -148,6 +171,8 @@ func _arm(m: MailMetal, side: float) -> void:
 	m.cuboid(p - Vector3.UP * 1.349, Vector3(129., .27, 1.738), ORANGE)
 	for j: int in 16:
 		var a := p + Vector3.RIGHT * (j - 8.) * 8.
-		m.girder(a, a + Vector3(8., 5., 0.), .617, ALLOY)
+		var top := a + Vector3(4., 5., 0.)
+		m.girder(a, top, .617, ALLOY)
+		m.girder(a + Vector3.RIGHT * 8., top, .617, ALLOY)
 		if j % 4 == 0:
 			m.cuboid(a + Vector3.UP * 5., Vector3(1.69, .79, 1.22), MailTower.LINER)

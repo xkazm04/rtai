@@ -1,8 +1,10 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 uniform float run;
+uniform float brake;
 uniform vec3 pull;
 instance uniform float hide = 0.;
+instance uniform float team = 0.;
 uniform sampler2D rust : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D city : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec3 local;
@@ -36,6 +38,21 @@ vec3 reflection(vec3 direction) {
 }
 
 vec3 livery(vec3 base, vec3 grain) {
+	if(team>.5){
+		float x = local.x;
+		float y = local.y;
+		float z = local.z;
+		float band = stripe(x-.498,.129)+stripe(x-.258,.036);
+		float aeroline = stripe(y-.721+.087*z,.095);
+		if(team>1.5){
+			band = stripe(x+.43,.143)+stripe(x+.704,.033);
+			aeroline = stripe(y-.903-.072*z,.091);
+		}
+		float flank = smoothstep(1.163,1.364,abs(x));
+		float racing = mix(band,aeroline,flank);
+		vec3 hue = mix(base,vec3(.943,.891,.726),racing);
+		return hue*(.714+.281*grain);
+	}
 	float x = abs(local.x);
 	float z = local.z;
 	float bars = max(stripe(x-.274,.217),stripe(x-.575,.026));
@@ -93,6 +110,7 @@ void fragment() {
 	} else if(role==4) {
 		float rib = .57+.33*sin(local.y*167.)+.097*sin(local.x*261.);
 		glow = vec3(1.59,.003,.001)+vec3(1.61,.024,.004)*rib;
+		if(local.y>.54 && local.z>2.39)glow += vec3(3.84,.086,.013)*brake*(.64+.47*rib);
 		painted*=.61;
 	} else if(role==8) {
 		glow = vec3(3.73,2.733,1.593);
@@ -105,6 +123,11 @@ void fragment() {
 		rough = .179+.174*(1.-material.g);
 		metal=.608;
 		env=.874;
+		if(team>.5){
+			metal=.438;
+			env=.684;
+			glow += painted*.219;
+		}
 	} else if(role==12){
 		vec3 buff = texture(rust,panel*1.27).rgb;
 		float crack = 1.-smoothstep(.194,.472,buff.g);
@@ -115,6 +138,21 @@ void fragment() {
 		rough=.168+.216*crack;
 		metal=.941;
 		env=1.31;
+	} else if(role==15){
+		glow = painted*1.46;
+		metal=.211;
+		env=.16;
+	} else if(role==13){
+		float warn = smoothstep(-.116,.116,cos(local.x*16.133-local.y*8.));
+		vec3 enamel = mix(vec3(.917,.041,.013),vec3(.959,.846,.542),warn);
+		float edge_wear = smoothstep(.124,.349,material.r);
+		painted = mix(vec3(.163,.029,.012),enamel,.22+.665*edge_wear);
+		rough = .39;
+		metal = .322;
+		glow = painted*.15;
+	} else if(role==14){
+		float rotating = UV2.y==0.?1.:.56+.42*cos(run*2.166+UV2.y*1.57);
+		glow = vec3(4.761,1.451,.031)*rotating;
 	} else if(role==10) {
 		painted = base;
 		metal = .144;

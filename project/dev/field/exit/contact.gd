@@ -15,6 +15,7 @@ func build(path: ExitRoad04, calm: bool) -> void:
 	_path = path
 	_calm = calm
 	_brush.shader = preload("res://dev/field/exit/decal.gdshader")
+	_brush.set_shader_parameter(&"road", preload("res://dev/field/exit/wet_street.png"))
 	_brush.set_shader_parameter(&"ink", LaunchArgs.value("--blood") == "ink")
 	var sheet := PlaneMesh.new()
 	sheet.size = Vector2.ONE
