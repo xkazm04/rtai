@@ -7,16 +7,18 @@ They have no authority over campaign progress, saves, money or quest rewards.
 
 | Player decision | Playable reference | Reusable starting point |
 | --- | --- | --- |
-| Who puts their name on a lie? | [01 · Shift Change](shift.md) | Companion trust, distinct evidence and a verdict |
+| Is a friend’s signature worth a mob contract? | [01 · Shift Change](shift.md) | Companion trust, evidence, specialist jobs and competing offers |
 | How long can I keep the line clear? | [02 · Relay Run](relay.md) | Moving targets, mechanical hands and hit feedback |
 | When do I risk the next timing window? | [03 · Cloudbreak](cloud.md) | Command order, party roles and timed reactions |
-| Carry speed, take the jump or collect the cargo? | [04 · Last Exit](exit.md) | Handling, road grip and a target vehicle |
+| Hold the racing line or clear the street? | [04 · Last Exit](exit.md) | Steering, drift, traffic reactions and a second win condition |
 | Who was the baggage clerk covering for? | [05 · Missing Minutes](minutes.md) | Clue graph, physical inventory and optional corroboration |
 | What did the patrol actually see? | [06 · Silent Manifest](silent.md) | Patrols, perception and a recoverable escape |
-| Where should I release? | [07 · Switchyard](switchyard.md) | Platform motion and traversal input |
+| Can I reach the emergency door and still get the crew out? | [07 · Switchyard](switchyard.md) | Moving platforms, release timing and persistent rescues |
 | What should I spend this hand on? | [09 · Rewire](rewire.md) | Intent, turn costs, interrupts and drafts |
-| How far off line can I risk flying? | [10 · Air Mail](mail.md) | Flight response, gates and route scoring |
+| Can I break the firing line and still hold the target? | [10 · Blackout Overpass](mail.md) | Flight, independent aim, attack timing and a squadron leader |
 | Which part of the body tells me to act? | [Boss workshop](boss.md) | Servo and Kiln share a separate combat host and swappable styles |
+
+The [four selected concepts](selected_missions.md) link the original directions M09, F10, A02 and L05 to the playable missions, evidence and capture workflow.
 
 See [weapon handling across cameras](weapon_handling.md) for the shared arm solver,
 contact timing, weapon-specific boss replies and the December 17 review.

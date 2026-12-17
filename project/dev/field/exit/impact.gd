@@ -9,6 +9,7 @@ var _canvas: Control
 var _lens: Camera3D
 var _road: ExitRoad04
 var _ink: bool = false
+var _disc := GradientTexture2D.new()
 
 
 func build(canvas: Control, lens: Camera3D, path: ExitRoad04) -> void:
@@ -16,6 +17,22 @@ func build(canvas: Control, lens: Camera3D, path: ExitRoad04) -> void:
 	_lens = lens
 	_road = path
 	_ink = LaunchArgs.value("--blood") == "ink"
+	_disc.width = 64
+	_disc.height = 64
+	_disc.fill = GradientTexture2D.FILL_RADIAL
+	_disc.fill_from = Vector2(.5, .5)
+	_disc.fill_to = Vector2(1., .5)
+	var mask := Gradient.new()
+	mask.offsets = PackedFloat32Array([0., .916, 1.])
+	mask.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1., 1., 1., 0.)])
+	_disc.gradient = mask
+
+
+## A projected cluster can contain hundreds of dots. A shared alpha mask
+## lets the canvas batch them without triangulating each circular outline.
+func _dot(p: Vector2, r: float, shade: Color) -> void:
+	var extent := Vector2.ONE * (r + .212)
+	_canvas.draw_texture_rect(_disc, Rect2(p - extent, extent * 2.), false, shade)
 
 
 func draw(sim: ExitChase04, vehicle: Node3D) -> void:
@@ -33,6 +50,8 @@ func draw(sim: ExitChase04, vehicle: Node3D) -> void:
 			continue
 		var p := _lens.unproject_position(point)
 		var scale: float = _canvas.size.y / maxf(5., point.distance_to(_lens.position))
+		if not Rect2(Vector2.ZERO, _canvas.size).grow(4.6 * scale).has_point(p):
+			continue
 		_spray(p, age / 39., scale, i)
 	if sim.impact > 8 and sim.contact == &"rival":
 		for i: int in 2:
@@ -65,10 +84,10 @@ func _spray(origin: Vector2, t: float, k: float, offset: int) -> void:
 		var hue: Color = Color("481338") if _ink else DRIP
 		var end: Vector2 = p + ray * f * (.041 if i % 3 else .198)
 		_canvas.draw_line(p, end, shade, r * 1.41, true)
-		_canvas.draw_circle(end, r, shade, true, -1., true)
-		_canvas.draw_circle(end - Vector2.ONE * r * .173, r * .73, hue, true, -1., true)
+		_dot(end, r, shade)
+		_dot(end - Vector2.ONE * r * .173, r * .73, hue)
 		if i % 3 == 0:
-			_canvas.draw_circle(end - Vector2.ONE * r * .43, r * .204, GLOW, true, -1., true)
+			_dot(end - Vector2.ONE * r * .43, r * .204, GLOW)
 
 
 func _shower(pos: Vector2, t: float, side: float) -> void:
@@ -123,4 +142,4 @@ func _shimmer(sim: ExitChase04, vehicle: Node3D) -> void:
 				point, point + dir * k * .094, Color(1., .352, .08, .71), 2.34 * width, true
 			)
 			if j % 3 == 0:
-				_canvas.draw_circle(point, 1.81 * width, Color("ffe084"))
+				_dot(point, 1.81 * width, Color("ffe084"))

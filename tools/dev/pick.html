@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RTAI • Four side missions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--a:#f6b3e8;--line:#353842;--white:#f7f6f1;--muted:#a9acb8}
+body{margin:0;color:var(--white);background:radial-gradient(ellipse at 33% -25%,#20212e,transparent 58%),#0c0d12;font:15px/1.49 "Segoe UI",system-ui,sans-serif}
+main{width:min(96%,1788px);margin:0 auto;padding-bottom:38px}a,button{cursor:pointer;color:inherit;text-decoration:none}
+button{border:0;background:transparent;font:inherit;padding:0}button:hover,a:hover{color:white;filter:brightness(1.16)}
+:focus-visible{outline:2px solid white;outline-offset:3px} [hidden]{display:none!important}
+small,.small,.status,.time,.stamp{font:600 11px/1.3 Consolas,monospace;text-transform:uppercase;letter-spacing:.13em}
+header,.bar,nav,footer,.facts,.tools,.strip{display:flex;align-items:center;gap:14px}header{height:64px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.logo{font:1000 italic 30px/.85 "Arial Black","Segoe UI",sans-serif;letter-spacing:-.08em}
+header small{border-left:1px solid #525361;padding:5px 16px;color:#ceced6}.status{margin-left:auto;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border:1px solid var(--line);background:#191c23;border-radius:6px;color:#eee;font-size:13px;font-weight:650}
+.btn:hover{border-color:var(--a)}.btn.hot{background:var(--a);border-color:var(--a);color:#110f13}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tab{--accent:#fff;display:flex;align-items:center;text-align:left;background:#181920;border-radius:8px;overflow:hidden;border:1px solid var(--line);position:relative;padding:0}
+.tab .image{width:37%;align-self:stretch;min-height:74px;background-position:50% 40%;background-size:cover}
+.tab b{display:block;font-size:clamp(14px,1.3vw,20px);line-height:1.04;letter-spacing:-.03em;margin-top:3px}
+.tab .text{padding:10px 12px}.tab small{color:var(--accent)}
+.tab[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent);background:color-mix(in srgb,var(--accent) 10%,#101118)}
+.bar{margin:19px 0 12px;gap:3px;flex-wrap:wrap}
+.view{padding:8px 13px;font-weight:600;color:#b5b6c1;font-size:14px;border-radius:6px}
+.view[aria-pressed=true]{background:#e8e8ec;color:#101117}.view:hover{background:#292c35}.view:hover[aria-pressed=true]{background:white}
+.bar .right{margin-left:auto;display:flex;gap:6px}.bare{border:1px solid var(--line);border-radius:5px;min-width:36px;padding:5px 10px;color:#d4d7e4;font-size:14px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,24vw,400px);gap:clamp(18px,2.1vw,38px)}section,aside{min-width:0}
+.screen{background:#050508;position:relative;display:grid;align-items:center;aspect-ratio:1.6;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.screen img,.screen video{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0}.screen img{cursor:zoom-in}
+.screen.dual{grid-template-columns:1fr 1fr;aspect-ratio:3.05;align-items:stretch}
+.screen.dual img{position:static;align-self:center;cursor:zoom-in}
+.screen:fullscreen{background:#050508;width:100vw;height:100vh;aspect-ratio:auto;border:none;position:relative}
+.screen:fullscreen img{cursor:zoom-out;max-height:100vh}
+.facts{justify-content:space-between;margin:9px 0 12px;color:var(--muted);gap:8px;font-size:13px;flex-wrap:wrap}
+#caption{color:var(--white);font-weight:600}.strip{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:flex-start}
+.thumb{font-size:12px;line-height:1.2;text-align:left;color:#c0c3ce}.thumb img{width:100%;aspect-ratio:1.6;border-radius:4px;object-fit:cover;opacity:.72;border:2px solid transparent;display:block;margin:0 0 6px}
+.thumb:hover img,.thumb[aria-pressed=true] img{opacity:1;border-color:var(--a)}
+.thumb[aria-pressed=true]{color:var(--a)}
+aside{padding:6px 0}.stamp{color:var(--a)}h1{font-size:clamp(34px,3.3vw,62px);letter-spacing:-.056em;line-height:1.02;margin:9px 0 13px}
+p{margin:0 0 13px;color:#c7c9d2}#lead{font-size:clamp(16px,1.13vw,20px);line-height:1.38;color:#fcf9f2}#score{font-size:13px;font-weight:650;color:var(--a);margin:8px 0 16px}
+.tools{flex-wrap:wrap;gap:8px}#play{flex-grow:1}.command{font:12px/1.5 Consolas,monospace;padding:10px 0;color:#a5a9b8;overflow-wrap:anywhere;display:flex;justify-content:space-between;gap:4px}.command button{color:var(--a)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0;gap:7px}.stats b{font-size:23px;display:block;letter-spacing:-.04em;font-weight:650;line-height:1.2}.stats small{font-size:10px;letter-spacing:.045em;color:var(--muted)}
+details{border-top:1px solid var(--line);padding:11px 0}summary{cursor:pointer;font-weight:650;color:#edeef8}details p{font-size:14px;margin:9px 0 2px}
+#overview{color:#aaaebd;font-size:12px}#files{margin-top:14px;display:flex;flex-wrap:wrap;gap:13px}
+#files a{color:var(--a);font-size:13px}
+footer{justify-content:space-between;margin-top:26px;border-top:1px solid var(--line);padding-top:16px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+footer strong{color:var(--white)}footer a{border-bottom:1px dotted #777}
+dialog{background:#090a0d;color:#eef;border:1px solid var(--line);max-width:min(95vw,1300px);padding:11px;border-radius:11px}dialog::backdrop{background:#030408e5}dialog video{display:block;width:min(90vw,1280px);max-height:80vh}dialog .facts{margin:0 3px 10px}
+@media(min-width:1500px){main{width:94%}.screen:not(.dual):not(:fullscreen){max-height:calc(100vh - 298px);min-height:530px;width:100%}}
+@media(max-width:1100px){.board{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:24px}.tab .image{width:31%}.tab small{font-size:10px;letter-spacing:.03em}.tab b{font-size:15px}}
+@media(max-width:760px){header{height:54px;margin-bottom:12px;gap:8px}header small{font-size:9px;letter-spacing:.03em;flex-grow:1;padding:2px 6px}.status{display:none}.logo{font-size:23px}nav{grid-template-columns:1fr 1fr;gap:6px}.tab .image{width:28%;min-height:60px}.tab .text{padding:7px}.tab b{font-size:14px}.tab small{font-size:10px}.bar{margin:10px 0}.view{font-size:13px;padding:5px 7px}.bar .right{margin-top:4px;gap:4px}.bare{font-size:12px;padding:5px}.screen.dual{grid-template-columns:1fr;aspect-ratio:auto}.strip{grid-template-columns:repeat(4,1fr)}aside{display:block}main{width:94%}.facts{font-size:12px}#reel{padding:7px;font-size:12px}.btn{font-size:13px}.board{gap:12px}.thumb{font-size:11px}.screen.dual:fullscreen img{max-height:50vh}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="logo">RTAI</span><small>Side missions &nbsp; / &nbsp; Four picks</small><span class="status" id="status"></span><button class="btn hot" id="reel">▶ &nbsp; 60s reel</button></header>
+<nav aria-label="Missions" id="nav"></nav>
+<div class="bar" id="views" role="group" aria-label="View">
+<button class="view" data-mode="now">In game</button><button class="view" data-mode="art">Concept</button><button class="view" data-mode="dual">Compare</button><button class="view" data-mode="prior">Previous</button><button class="view" id="movie" data-mode="film">▶ &nbsp; Full run</button>
+<div class="right"><button class="bare" title="Previous mission" id="prev" aria-label="Previous mission">←</button><button class="bare" title="Next mission" id="next" aria-label="Next mission">→</button><button class="bare" id="zoom">Full screen</button></div>
+</div>
+<div class="board">
+<section>
+<div class="screen" id="stage"><img id="left" alt=""><img id="still" alt=""><video id="film" controls playsinline preload="none" hidden></video></div>
+<div class="facts"><span id="caption" aria-live="polite"></span><span class="time" id="stamp"></span></div>
+<div id="strip" class="strip" aria-label="Gameplay moments"></div>
+</section>
+<aside>
+<div>
+<span class="stamp" id="type"></span><h1 id="title"></h1>
+<p id="lead"></p><p id="choice"></p><div id="score"></div>
+<div class="tools"><a class="btn hot" id="play" download>Get launcher</a><a class="btn" id="open" target="_blank" rel="noopener">Open full image</a></div>
+<div class="command"><code id="cmd"></code><button id="copy">Copy</button></div>
+</div>
+<div>
+<details open><summary>How to play</summary><p id="focus"></p><p id="control"></p></details>
+<details open><summary id="measure">Live performance</summary><div id="stats" class="stats"></div><p id="overview"></p></details>
+<div id="files"></div>
+</div>
+</aside>
+</div>
+<footer><span><strong>RTAI</strong> &nbsp; Developer build &nbsp;·&nbsp; Automated playthroughs &nbsp;·&nbsp; Runs stay outside campaign saves</span>
+<span>← → &nbsp; Mission &nbsp; / &nbsp; ↑ ↓ &nbsp; Moment &nbsp; / &nbsp; C &nbsp; Concept &nbsp; / &nbsp; F &nbsp; Full screen</span></footer>
+</main>
+<dialog id="modal"><div class="facts"><b>RTAI &nbsp; / &nbsp; Four missions in sixty seconds</b><a href="reel.mp4" download>Save MP4</a><button class="btn" id="close">Close ×</button></div><video controls playsinline id="cut" preload="none"></video></dialog>
+<script>
+const data=/* CAPTURES */;
+const $=id=>document.getElementById(id);
+const {rows,reel,draft}=data;
+let which=0,mode='now',frame=0;
+const row=()=>rows[which];
+const seconds=t=>((t-1)/60).toFixed(2)+' s';
+const film=$('film');
+function link(name,href){
+ const a=document.createElement('a');a.textContent=name;a.href=href;a.target='_blank';a.rel='noopener';$('files').appendChild(a);
+}
+function button(home,css,fn){
+ const b=document.createElement('button');b.className=css;b.onclick=fn;$(home).appendChild(b);return b;
+}
+function step(n){which=(which+n+rows.length)%rows.length;location.hash=row().pick}
+function select(n,seek=false){
+ frame=(n+row().frames.length)%row().frames.length;
+ if(mode==='film' && seek){
+   const t=(row().frames[frame].tick-1)/60;
+   if(film.readyState)film.currentTime=t;
+   else {film.addEventListener('loadedmetadata',()=>film.currentTime=t,{once:true});film.load()}
+   show('film',false);
+ } else show(mode==='dual'?'dual':'now');
+}
+function pressed(el,on){el.setAttribute('aria-pressed',String(on))}
+function fullscreen(){
+ if(document.fullscreenElement) document.exitFullscreen();
+ else $('stage').requestFullscreen().catch(()=>window.open($('open').href,'_blank','noopener'));
+}
+function show(next,play=true){
+ mode=next;
+ const r=row(),m=r.frames[frame],moving=mode==='film',pair=mode==='dual';
+ for(const item of document.querySelectorAll('.view'))pressed(item,item.dataset.mode===mode);
+ $('stage').classList.toggle('dual',pair);$('left').hidden=!pair;$('still').hidden=moving;film.hidden=!moving;
+ $('left').src=r.concept;$('left').alt=r.pick+' selected concept';
+ if(!moving)film.pause();
+ let asset=m.file,caption=m.label,time='Tick '+m.tick+'   /   '+seconds(m.tick);
+ if(mode==='art'){asset=r.concept;caption=r.pick+'  /  Selected art direction';time='Concept art'}
+ if(mode==='prior'){asset=r.previous;caption='Previous build';time='Gameplay still'}
+ if(pair){caption='Concept  /  In game   ·   '+m.label}
+ if(moving){asset=r.movie;caption=r.title+'  /  Uncut run';time='1280 × 800    /    60 fps';if(play)film.play().catch(()=>{});}
+ else {$('still').src=asset;$('still').alt=r.title+' — '+caption}
+ $('open').href=asset;$('open').textContent=moving?'Open MP4':'Open full image';
+ $('caption').textContent=caption;$('stamp').textContent=time;
+ [...$('strip').children].forEach((b,i)=>pressed(b,i===frame&&!['prior','art'].includes(mode)));
+}
+function setup(){
+ const pos=rows.findIndex(r=>r.pick===location.hash.slice(1).toUpperCase());
+ which=pos<0?0:pos;frame=0;const r=row(),s=r.pace;
+ document.title='RTAI • '+r.pick+' / '+r.title;
+ document.documentElement.style.setProperty('--a',r.color);
+ [...$('nav').children].forEach((b,i)=>pressed(b,i===which));
+ $('type').textContent=r.pick+'   /   '+r.genre;
+ $('title').textContent=r.title;$('lead').textContent=r.lead;$('choice').textContent=r.choice;$('focus').textContent=r.focus;$('control').textContent=r.controls;
+ $('score').textContent=(r.ticks/60).toFixed(2)+' s  ·  '+r.score;$('cmd').textContent=r.command;
+ $('play').href=r.launch;$('play').title='Run the command from this checkout, or open the launcher in build/pick';
+ $('movie').hidden=!r.movie;film.pause();film.poster=r.frames[0].file;
+ if(r.movie){film.src=r.movie;film.load()}
+ $('strip').replaceChildren();r.frames.forEach((f,i)=>{
+   const b=button('strip','thumb',()=>select(i,true));b.title=seconds(f.tick);
+   const img=new Image();img.src=f.file;img.alt='';b.append(img,f.label);
+ });
+ $('stats').replaceChildren();$('stats').hidden=!s;
+ if(s)for(const [v,k] of [[s.mean_fps.toFixed(2),'Mean fps'],[s.ms_99.toFixed(1)+' ms','99th pct.'],[s.over_25,'Over 25 ms']]){
+   const box=document.createElement('div'),b=document.createElement('b'),sub=document.createElement('small');b.textContent=v;sub.textContent=k;box.append(b,sub);$('stats').append(box)
+ }
+ $('overview').textContent=s?s.frames.toLocaleString('en-US')+' intervals at 1280 × 800. Longest frame '+s.ms_peak.toFixed(1)+' ms. Measured in a separate live run at the 60 fps cap on this computer.':'Uncaptured timing pass pending.';
+ $('files').replaceChildren();link('Concept ↗',r.concept);link('Previous ↗',r.previous);
+ if(r.movie)link('Full recording ↗',r.movie);if(s)link('Frame times ↗','takes/'+r.pick+'/bench.json');
+ if(s && r.early.length){
+  $('overview').textContent+=' '+r.early.map(x=>x.stats.mean_fps.toFixed(2)).join(' and ')+' fps before batching the impact particles. The movie was recorded before this change.';
+  r.early.forEach((take,i)=>link('Earlier pass '+(i+1)+' ↗',take.path));
+ }
+ show(mode,false)
+}
+$('status').textContent=draft?'In progress':'Four complete runs';
+rows.forEach((r,i)=>{
+ const b=button('nav','tab',()=>{if(which===i)show('now');else location.hash=r.pick});
+ b.style.setProperty('--accent',r.color);
+ const cover=document.createElement('span');cover.className='image';cover.style.backgroundImage='url("'+r.frames[0].file+'")';
+ const text=document.createElement('span');text.className='text';
+ const tag=document.createElement('small'),name=document.createElement('b');tag.textContent=r.pick+' / '+r.genre;name.textContent=r.name;
+ text.append(tag,name);b.append(cover,text)
+});
+for(const b of document.querySelectorAll('.view'))b.onclick=()=>show(b.dataset.mode);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('zoom').onclick=$('left').onclick=$('still').onclick=fullscreen;
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(row().command);$('copy').textContent='Copied'}
+ catch{const range=document.createRange();range.selectNodeContents($('cmd'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent='Ctrl+C'}
+ setTimeout(()=>$('copy').textContent='Copy',2000)
+};
+$('reel').hidden=!reel;
+$('reel').onclick=()=>{film.pause();$('cut').src=reel;$('modal').showModal();$('cut').play().catch(()=>{})};
+$('close').onclick=()=>$('modal').close();$('modal').onclose=()=>$('cut').pause();
+window.addEventListener('keydown',e=>{
+ if($('modal').open||e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='VIDEO')return;
+ const actions={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),ArrowDown:()=>select(frame+1,true),ArrowUp:()=>select(frame-1,true),
+ c:()=>show(mode==='art'?'now':'art'),f:fullscreen};
+ if(actions[e.key]){e.preventDefault();actions[e.key]()}
+});
+window.addEventListener('hashchange',setup);setup();
+</script>
+</body></html>
