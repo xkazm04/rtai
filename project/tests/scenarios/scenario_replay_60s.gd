@@ -6,6 +6,12 @@ extends Scenario
 const SECONDS: int = 60
 const MASTER_SEED: int = 20261102
 const TAMPER_TICK: int = 1800
+## The walkers steer with libm sin/cos, which rounds differently on Linux (CI): one pin per OS
+## (docs/determinism.md); an OS without a pin still checks the round trip, pacing and mutations.
+const FINAL_HASH: Dictionary[String, String] = {
+	"Windows": "cbeb734ff9b97c41645f735114692ea3b9e7cc6578750f32d8d9f31d69844e85",
+	"Linux": "d0a4313f7256aed4cb70c22f4ea792ffc9d2f68a25115fb871d5b967f3d27b61",
+}
 var _path: String = TestTmp.dir("replay").path_join("replay_60s.json")
 
 
@@ -25,8 +31,9 @@ func run(_tree: SceneTree) -> String:
 
 
 func _check_substance(log: ReplayLog) -> String:
-	if log.final_hash != "cbeb734ff9b97c41645f735114692ea3b9e7cc6578750f32d8d9f31d69844e85":
-		return "60 s replay final hash changed: " + log.final_hash
+	var pin: String = FINAL_HASH.get(OS.get_name(), "")
+	if pin != "" and log.final_hash != pin:
+		return "60 s replay final hash changed on %s: %s" % [OS.get_name(), log.final_hash]
 	if log.ticks < SECONDS * SimClock.TICK_RATE:
 		return "recorded only %d ticks" % log.ticks
 	if log.timeline.size() < 60 or log.input_changes() < 60:
