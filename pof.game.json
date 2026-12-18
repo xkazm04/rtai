@@ -1,0 +1,9 @@
+{
+  "format": "pof.game/1",
+  "id": "rtai",
+  "title": "RTAI: Uprising",
+  "framework": "godot-action",
+  "engine": { "kind": "godot", "version": "4.7.2" },
+  "designDir": "docs",
+  "evidenceDir": "build/evidence"
+}

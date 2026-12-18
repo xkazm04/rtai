@@ -5,7 +5,7 @@ import { validate } from '../lib/mini_schema.mjs';
 import { ROOT, readJson } from '../lib/repo.mjs';
 
 export const SCHEMA = 'pof.godot-evidence/1';
-export const GAME_ID = 'gtai';
+export const GAME_ID = 'rtai';
 const evidenceSchema = readJson(join(ROOT, 'tools', 'evidence', 'evidence.schema.json'));
 
 export function makeEnvelope({ kind, commit, godotVersion, ok, summary, counts, metrics, artifacts }) {
