@@ -62,7 +62,7 @@ Each has a telegraphed moveset, phases, and a bot that judges the fight's envelo
 
 | Boss | Act | The fight | Design |
 |---|---|---|---|
-| **The King** | 1 | a procession on a gilded throne-car pushed by his gang, then his court, then the King on foot | [`docs/bosses/king.md`](docs/bosses/king.md) |
+| **The King** | later (not 1; open) | a procession on a gilded throne-car pushed by his gang, then his court, then the King on foot | [`docs/bosses/king.md`](docs/bosses/king.md) |
 | **Servo** | 2 | a courier hub: drone swarms that drop packages, a scanner beam that marks Rivet, a rotor dash | [`docs/bosses/servo.md`](docs/bosses/servo.md) |
 
 ![A tall courier-hub robot on long legs with a launch rack of drones on its back, beside sketches of the rack from above, drones dropping parcels, and a red scanner beam aimed at a tiny figure](docs/readme/poster-boss-servo.jpg)
