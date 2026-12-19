@@ -97,6 +97,7 @@ func stick(
 	var since_pit: int = tick - _pit_until.get(b.id, -PIT_EASE)
 	if tick < _backoff.get(b.id, 0) and (p.speed() >= PIN_MPS or since_pit < PIT_EASE):
 		throttle = minf(throttle, -0.3)
+	throttle = VehiclePursuitGap.ease(b, pu, svc, throttle)  # d40: not into another cruiser
 	var around: Vector2 = VehiclePursuitAvoid.around(b, svc, Vector2(steer, throttle))
 	steer = around.x
 	throttle = around.y
@@ -118,8 +119,12 @@ func _aim(
 ) -> Vector2:
 	var to: Vector2 = p.pos - b.pos
 	var d: float = to.length()
-	var near: float = FLANK_M if role == Role.FLANK else RAM_M
+	var near: float = maxf(FLANK_M if role == Role.FLANK else RAM_M, pu.head_in.reach(b.id))
 	var pitting: bool = pu.tick < _pit_until.get(b.id, 0)
+	var head_in: Vector3 = pu.head_in.aim(b)  # d40: on its way in from a side street
+	if head_in.z >= 0.0:
+		_entry = head_in.z
+		return Vector2(head_in.x, head_in.y)
 	var since_pit: int = pu.tick - _pit_until.get(b.id, -PIT_EASE)
 	var easing: bool = (
 		pu.tick < _backoff.get(b.id, 0) and (p.speed() >= PIN_MPS or since_pit < PIT_EASE)

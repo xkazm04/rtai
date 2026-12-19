@@ -289,6 +289,40 @@
       },
       "type": "object"
     },
+    "street_cars_n40": {
+      "additionalProperties": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "at": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "kind": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "at",
+            "kind"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "properties": {
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "wrecks": {
       "additionalProperties": false,
       "properties": {

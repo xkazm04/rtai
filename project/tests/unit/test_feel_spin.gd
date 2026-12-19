@@ -3,12 +3,20 @@ extends GutTest
 ## barrels' spin, stops once they reach firing speed (the fire kick takes over), and --feel=off or
 ## a weapon without the row means none.
 
+# The live session owns the arena. Stand in for it until the test closes the fight.
+var _arenas: Array[CombatArena] = []
+
+
+func after_each() -> void:
+	_arenas.clear()
+
 
 func _cam(weapon: StringName) -> FeelCam:
 	var bus: EventBus = autofree(EventBus.new())
 	var reg: RngRegistry = RngRegistry.new(5)
 	var arena: CombatArena = CombatArena.new(CombatTuning.shipped(), bus, reg.stream(&"combat"))
 	arena.gun = GunHand.make(WeaponTable.shipped(), weapon, reg.stream(&"gunplay"))
+	_arenas.append(arena)
 	return FeelCam.attach(arena, null, HitFeel.shipped())
 
 
@@ -39,3 +47,12 @@ func test_off_and_other_weapons_mean_no_tremor() -> void:
 	assert_eq(_peak(cam, 10), 0.0, "--feel=off")
 	var pistol: FeelCam = _cam(&"pistol")
 	assert_eq(_peak(pistol, 10), 0.0, "no spin, no row")
+
+
+func test_camera_can_outlive_a_closed_fight_without_retaining_its_arena() -> void:
+	var cam: FeelCam = _cam(&"gatling")
+	var source: WeakRef = weakref(_arenas[0])
+	assert_true(source.get_ref() != null)
+	_arenas.clear()
+	assert_true(source.get_ref() == null)
+	assert_eq(cam.spin_tremor(100), Vector2.ZERO)

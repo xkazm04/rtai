@@ -7,8 +7,7 @@ extends RefCounted
 ## Under --duel-stack a boss answers a perfect parry himself (no knock-down, no finisher): the
 ## first hit Rivet lands in the window it earned is the `answer`. A perfect parry outside a boss
 ## duel is sized for a crowd (sized()).
-## The duel can be made after the view (BossDefence.enrol at the boss's mount), so bind() is
-## called every frame and connects once per duel and per tally.
+## A duel may start after the view. bind() connects once per duel and per tally.
 
 signal clashed(kind: StringName, at: Vector2, dir: Vector2)
 
@@ -63,7 +62,7 @@ func bind() -> void:
 	if tally != null and tally != _tally:
 		_tally = tally
 		@warning_ignore_start("return_value_discarded")
-		tally.parried.connect(func(foe: Fighter) -> void: _parried = foe)
+		tally.parried.connect(_remember_foe)
 		tally.broke.connect(_on_broke)
 		tally.finished.connect(_on_finished)
 		@warning_ignore_restore("return_value_discarded")
@@ -96,6 +95,10 @@ func _street() -> void:
 	_landed = t.landed
 	var r: Fighter = arena.rivet
 	clashed.emit(PERFECT, RivetBeatPose.clash_at(r, r.pos + r.facing * r.radius_m), r.facing)
+
+
+func _remember_foe(foe: Fighter) -> void:
+	_parried = foe
 
 
 func _on_parried(at: Vector2, back: Vector2) -> void:

@@ -1,0 +1,7 @@
+{
+  "keep": "until 2027-01-15",
+  "owner_area": "03",
+  "purpose": "n41 street film. The bot waits for a member to settle at a parked car before calling Dent, then logs whether that car left its bay.",
+  "schema": "gtai.dev-manifest/1",
+  "users": []
+}

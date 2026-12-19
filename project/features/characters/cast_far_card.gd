@@ -75,7 +75,7 @@ func draw_pose(pose: CastCardPose, h: Fighter, moving: bool, tick: int) -> void:
 		path = pose.living_hit(tick)
 		row = 0
 		angle = (-pose.flinch.direction).angle()
-	elif since_hit >= 0.0 and since_hit < pose.hit_hold and not jolt:
+	elif since_hit >= 0.0 and since_hit < pose.hit_hold and not jolt and not pose.resumed:
 		path = pose.sheets.hit
 		row = 0
 		angle = (-blow).angle()
@@ -121,6 +121,10 @@ func settle_jolt() -> void:
 	if _jolt_age < 0 or _jolt_age >= MachineJolt.TICKS:
 		_jolt_age = -1
 		return
+	var robots: ArenaRobotRigs = get_parent() as ArenaRobotRigs
+	if robots != null and _fighter != null and StreetPerformance.quiet(_fighter, robots.arena):
+		_jolt_age = -1
+		return
 	if _jolt != null:
 		transform = MachineJolt.jolted_gain(
 			transform, _jolt_at, _jolt.gain, _jolt_blow, _jolt_age, SimConst.PX_PER_M
@@ -134,6 +138,19 @@ func settle_jolt() -> void:
 
 func _place(at: Vector2, face: Vector2i, moving: bool, pose: CastCardPose) -> void:
 	var running: bool = texture.resource_path == pose.sheets.run
+	if pose.contact_step and _contact != null and _contact.registered != null:
+		if not visible:
+			_contact.reset()
+		if pose.contact_steps != null:
+			pose.contact_steps.follow(_contact, pose.actor_id)
+		var hint: Vector2 = pose.run_velocity * SimConst.PX_PER_M / SimClock.TICK_RATE
+		transform = FoeFootprint.place(_contact, at, face, _base_scale, hint)
+		frame_coords.y = _contact.cell
+		FoeFootprint.publish(self, _contact.support)
+		return
+	FoeFootprint.publish(self)
+	if _contact != null and _contact.support != null:
+		_contact.reset()
 	if _contact != null and (moving or running):
 		pose.prime_run(_contact, texture.resource_path)
 		if running and at == _contact.last and face == _contact.face:

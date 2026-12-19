@@ -54,3 +54,15 @@ func needs_reprint(tick: int) -> bool:
 		return true
 	var age: int = tick - mark.tick - mark.ash_from
 	return mark.ash_m > 0.0 and age >= 0 and age <= 46
+
+
+## A retained street card can be on the near side of a car from the loot cell.
+## Keep its flash on the print without changing the simulation's Mark.
+static func flash(layer: KillView, m: KillMarks.Mark, age: int) -> void:
+	for sheet: KillGround in layer._grounds.values():
+		if sheet.mark == m and sheet.position != Vector2.ZERO:
+			layer.draw_set_transform(sheet.position)
+			KillMarkArt.flash(layer, m, age, layer.ppm, m.flash_ticks)
+			layer.draw_set_transform(Vector2.ZERO)
+			return
+	KillMarkArt.flash(layer, m, age, layer.ppm, m.flash_ticks)

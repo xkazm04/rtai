@@ -26,8 +26,10 @@ test('no lock: stale only after the idle limit', () => {
 });
 
 test('the run\'s own worktree is never chosen, compared case- and slash-blind', () => {
-  const rows = [{ path: 'C:\\Tmp\\gtai-mutate-aa', mtimeMs: 0, pid: null }];
-  assert.deepEqual(staleRows(rows, { nowMs: NOW, maxIdleMs: H, alive, self: 'c:/tmp/gtai-mutate-aa' }), []);
+  // Backslashes separate only on Windows; elsewhere the same row is spelled with a doubled and a trailing slash.
+  const [path, self] = process.platform === 'win32' ? ['C:\\Tmp\\gtai-mutate-aa', 'c:/tmp/gtai-mutate-aa']
+    : ['/Tmp//gtai-mutate-aa/', '/tmp/gtai-mutate-aa'];
+  assert.deepEqual(staleRows([{ path, mtimeMs: 0, pid: null }], { nowMs: NOW, maxIdleMs: H, alive, self }), []);
 });
 
 test('lockPid reads a positive integer and nothing else', () => {

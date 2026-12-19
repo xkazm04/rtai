@@ -37,13 +37,20 @@ func _process(_delta: float) -> void:
 			_marked = crossed(arena.hostiles, _lane, dent.num(&"car_reach_m"))
 	var ghost: GhostDeploy = ghosts.deploy
 	var ram: bool = ghost.phase == GhostDeploy.Phase.ACTIVE and ghost.form == DentStage.GHOST
-	if host.stage.vehicles != null and ram and ghost.dump.pending() and ghost.dump.dread.enabled:
-		var reach: float = ghost.dump.dread.tuning.car_reach_m  # the drop: the car it will blow
-		_car = DentCarBomb.pick(host.stage.cars(), ghost.origin, ghost.spot, reach)
-	if ram and ghost.dump.fling.car != null:
-		_car = ghost.dump.fling.car  # n40: the curb car he threw, on his tether while it flies
+	if host.stage.vehicles != null and ram and ghost.dump.pending():
+		_car = ram_target(ghost, host.stage.cars())
 	visible = _car != null or _lane.size() >= 2
 	queue_redraw()
+
+
+## During the drop use exactly the same body for the tether, brackets and driver.
+static func ram_target(ghost: GhostDeploy, cars: Array[VehicleBody]) -> VehicleBody:
+	if ghost.dump.fling.car != null:
+		return ghost.dump.fling.car
+	if not ghost.dump.dread.enabled:
+		return null
+	var reach: float = ghost.dump.dread.tuning.car_reach_m
+	return DentCarBomb.pick(cars, ghost.origin, ghost.spot, reach)
 
 
 ## The car a seize pressed now would take (null = the press would miss).
@@ -102,8 +109,13 @@ func _draw() -> void:
 	var ppm: float = SimConst.PX_PER_M
 	if _car != null:
 		var hands: Vector2 = host.stage.arena.rivet.pos * ppm
-		_dashed(hands, _car.pos * ppm, ppm)
-		_brackets(_car.pos * ppm, _car.head.angle(), CAR_HALF * ppm, 3.0)
+		var at: Vector2 = _car.pos
+		if _car.soul_hijacked and LaunchArgs.on(DentCabView.FLAG):
+			at = DentCabView.body_at(
+				_car, host.stage.pilot.ghosts.deploy.dump.fling, host.stage.tick
+			)
+		_dashed(hands, at * ppm, ppm)
+		_brackets(at * ppm, _car.head.angle(), CAR_HALF * ppm, 3.0)
 	if _lane.size() < 2:
 		return
 	var half: float = host.stage.pilot.ghosts.dent.num(&"car_reach_m") * 0.5 * ppm

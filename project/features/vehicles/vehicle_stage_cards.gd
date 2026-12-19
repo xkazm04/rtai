@@ -16,6 +16,8 @@ extends Node2D
 const SOUL: Color = Color.WHITE
 ## A fighter wider than this (radius, m) adds its edges to the front grid (people are 0.45).
 const WIDE_M: float = 0.6
+## Optional presentation-only callback for a body whose living rig just retired.
+const FRONT: StringName = &"vehicle_front_poses"
 ## True: on a print the cards draw in the vehicles band over the actors with the front grid (the
 ## depot van stands in front of its bay's shutter, a fighter behind it is covered). On since view's
 ## GhostAttackViews.dent_dz drew the tether and the seized car's halo over the vehicles band (and
@@ -30,6 +32,8 @@ static var _claimed: bool = false
 
 var cards: VehicleCards = VehicleCards.new()
 var _cars: Callable = Callable()
+## Optional stage view offset in metres. Only the thrown car moves away from its shadow.
+var _body_at: Callable
 ## () -> PackedVector2Array: the ground points (m) of the stage's living fighters.
 var _people: Callable = Callable()
 ## wk 05 GA-21: the stage service's wreck ledger for the ink-out (null: car combat off).
@@ -100,11 +104,12 @@ func _follow() -> void:
 ## `have`, or new cards for `view`'s stage once it has one under a card view (StageView calls it
 ## every frame; `top` never adds a node: an empty one on a print's actor layer moved its frames).
 static func ensure(
-	have: VehicleStageCards, view: Node2D, stage: CollectCallStage
+	have: VehicleStageCards, view: Node2D, stage: CollectCallStage, body_at: Callable = Callable()
 ) -> VehicleStageCards:
 	if have != null or stage == null or VehicleCards.atlas() == null:  # `top` adds no node
 		return have
 	var node: VehicleStageCards = attach(view, stage.cars)
+	node._body_at = body_at
 	node._people = fighters.bind(stage.arena)
 	node._wrecks = VehicleFuseLook.attach_fire(node, stage.vehicles)  # wk 05 GA-21 (car combat)
 	node.refresh()  # stand this frame: the stage view's _draw follows and asks standing()
@@ -118,6 +123,10 @@ static func fighters(arena: CombatArena) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
 	if arena == null:
 		return out
+	if arena.has_meta(FRONT):
+		var more: Callable = arena.get_meta(FRONT)
+		if more.is_valid():
+			more.call(out)
 	var all: Array[Fighter] = arena.hostiles.duplicate()
 	all.append_array([arena.rivet, arena.boss])
 	for f: Fighter in all:
@@ -166,7 +175,8 @@ func refresh() -> void:
 	var list: Array[VehicleBody] = _cars.call()
 	for b: VehicleBody in list:
 		var worn: int = VehicleCards.wear(b.state, b.id) + VehicleCards.duty(b.art, b.vel.length())
-		cards.put(b.art, b.pos, b.head, tint_of(b.state) * VehicleFuseLook.fade(_wrecks, b), worn)
+		var at: Vector2 = _body_at.call(b) if b.soul_hijacked and _body_at.is_valid() else b.pos
+		cards.put(b.art, at, b.head, tint_of(b.state) * VehicleFuseLook.fade(_wrecks, b), worn)
 	if _parked:  # the kerb cars round the screen (stage metres are the city's on the city)
 		var seen: Rect2 = VehicleCull.screen_m(cards, VehicleCards.CELL_M)
 		if seen.has_area():

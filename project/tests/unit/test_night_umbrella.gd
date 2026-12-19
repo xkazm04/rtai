@@ -15,11 +15,14 @@ func test_explicit_n39_off_wins() -> void:
 	assert_false(out.has("--n39=on"))
 
 
-func test_nothing_without_the_umbrella() -> void:
+func test_explicit_earlier_profile_disables_later_defaults() -> void:
 	var out: PackedStringArray = NightUmbrella.expand(
 		PackedStringArray(["--n40=off", "--boss=king"])
 	)
-	assert_eq(out.size(), 2)
+	assert_has(out, "--n41=off")
+	assert_has(out, "--relay-n41=off")
+	assert_has(out, "--boss=king")
+	assert_false(out.has("--n39=on"))
 
 
 func test_launch_args_see_the_implied_night() -> void:
@@ -29,3 +32,98 @@ func test_launch_args_see_the_implied_night() -> void:
 	LaunchArgs.parse()
 	assert_true(n39)
 	assert_true(stack)
+
+
+func test_n41_inherits_both_nights_and_respects_explicit_opt_out() -> void:
+	var all_on: PackedStringArray = NightUmbrella.expand(PackedStringArray(["--n41"]))
+	assert_true(all_on.has("--n40=on"))
+	assert_true(all_on.has("--n39=on"))
+	assert_eq(NightUmbrella.expand(all_on), all_on)
+	var off: PackedStringArray = PackedStringArray(["--n40=off", "--n41=on"])
+	var result: PackedStringArray = NightUmbrella.expand(off)
+	assert_false(result.has("--n40=on"))
+	assert_false(result.has("--n39=on"))
+
+
+func test_last_umbrella_value_wins_as_in_launch_args() -> void:
+	var args: PackedStringArray = PackedStringArray(["--n41=on", "--n41=off"])
+	assert_has(NightUmbrella.expand(args), "--squad-n41=off")
+
+
+func test_n41_lane_overrides_and_utility_flags() -> void:
+	var flags: Dictionary = {}
+	for kind: String in ["experiment", "dev", "capture", "setting"]:
+		flags[kind] = {"flag": "--%s-n41" % kind, "kind": kind}
+	var table: String = JSON.stringify({"schema": FlagRegistry.SCHEMA, "flags": flags})
+	var registry: FlagRegistry = FlagRegistry.parse(table, "n41 test")
+	assert_true(registry.ok())
+	var args: PackedStringArray = []
+	NightUmbrella._set_lanes(args, registry, "on", "-n41")
+	assert_eq(args, PackedStringArray(["--experiment-n41=on"]))
+	args = PackedStringArray(["--experiment-n41=off"])
+	NightUmbrella._set_lanes(args, registry, "on", "-n41")
+	assert_eq(args, PackedStringArray(["--experiment-n41=off"]))
+
+
+func test_shipped_defaults_equal_the_reviewed_profile_and_preserve_switches() -> void:
+	var saved: PackedStringArray = TestStateGuard.launch_args()
+	var prior: bool = NightUmbrella.comparison
+	NightUmbrella.comparison = false
+	LaunchArgs.parse([])
+	assert_true(NewFoes.on())
+	var composer: GauntletComposer = GauntletComposer.shipped(RngRegistry.new(11))
+	assert_has(composer.compose(2), NewFoes.POUNCER)
+	assert_true(BossPoseFlag.on())
+	assert_true(SoulsN39.on())
+	assert_true(SquadN40.enabled())
+	assert_true(SquadCarBreak.enabled())
+	var defaults: Array[String] = ReplayLog.launch_flags()
+	_assert_default_lanes(defaults)
+	LaunchArgs.parse(["--n42=on"])
+	assert_eq(ReplayLog.launch_flags(), defaults)
+	LaunchArgs.parse(["--n42=off"])
+	assert_true(LaunchArgs.on("--n41"))
+	assert_false(LaunchArgs.on("--mind-n42"))
+	var old: Array[String] = ReplayLog.launch_flags()
+	LaunchArgs.parse(["--n41=on"])
+	assert_eq(ReplayLog.launch_flags(), old)
+	LaunchArgs.parse(["--n41=off", "--rivet-n41=on"])
+	assert_false(LaunchArgs.on("--throne-n41"))
+	assert_true(LaunchArgs.on("--rivet-n41"))
+	NightUmbrella.comparison = prior
+	LaunchArgs.parse(saved)
+
+
+func test_n42_inherits_and_preserves_individual_overrides() -> void:
+	var args: PackedStringArray = ["--n42", "--acting-n42=shape", "--mind-n42=off"]
+	var out: PackedStringArray = NightUmbrella.expand(args)
+	for night: int in [39, 40, 41]:
+		assert_has(out, "--n%d=on" % night)
+	assert_has(out, "--contact-n42=on")
+	assert_has(out, "--finales-n42=on")
+	assert_has(out, "--acting-n42=shape")
+	assert_false(out.has("--acting-n42=on"))
+	assert_has(out, "--mind-n42=off")
+	assert_false(out.has("--mind-n42=on"))
+	assert_eq(NightUmbrella.expand(out), out)
+
+
+func _assert_default_lanes(defaults: Array[String]) -> void:
+	for id: String in ["acting", "contact", "mind", "finales"]:
+		assert_eq(LaunchArgs.value("--%s-n42" % id), "on", id)
+		if id != "mind":
+			assert_false(defaults.has("--%s-n42=on" % id))
+	for id: String in ["dent", "printworks", "squad", "rivet", "kronk", "meter", "relay", "throne"]:
+		assert_true(LaunchArgs.on("--%s-n41" % id), id)
+	for flag: String in [
+		"--n42=on",
+		"--mind-n42=on",
+		"--n41=on",
+		"--n40=on",
+		"--n39=on",
+		"--street-cars=on",
+		"--relay-n41=on",
+		"--meter-n41=on",
+		"--squad-n41=on"
+	]:
+		assert_has(defaults, flag)

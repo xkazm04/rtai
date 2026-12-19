@@ -1,0 +1,25 @@
+{
+  "bank_ticks": 45,
+  "deadline_ticks": 2100,
+  "doc": "One more block. Westbound on District 01, using the two kerb payphones. Distances in metres and times in sim ticks. Points stay on the attempt.",
+  "drop_m": 3,
+  "first": [
+    756.369,
+    197.3
+  ],
+  "first_points": 100,
+  "gate_m": 12,
+  "id": "westbound",
+  "origin": [
+    825,
+    202
+  ],
+  "salvage_ticks": 480,
+  "schema": "gtai.meter/1",
+  "second": [
+    619.792,
+    197.3
+  ],
+  "second_points": 200,
+  "traffic": 24
+}

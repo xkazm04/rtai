@@ -13,7 +13,16 @@ var ticks_left: int = -1
 var kerf: KerfDrop = KerfDrop.new()
 ## n39: this tick's stage (GhostPilot.drive sets it) for the lane's classes, and the humans
 ## who fear a soul (SoulDread; nothing with the flag off).
-var stage_now: CollectCallStage = null
+var stage_now: CollectCallStage:
+	get:
+		var current: CollectCallStage = _host.get_ref() if _host != null else null
+		return current
+	set(value):
+		# The stage owns the pilot and this dump. Reuse the weak handle every tick.
+		if value == null:
+			_host = null
+		elif _host == null or _host.get_ref() != value:
+			_host = weakref(value)
 var dread: SoulDread = SoulDread.new()
 var bowl: DentBowl = DentBowl.new()
 var circuit: OhmCircuit = OhmCircuit.new()
@@ -21,6 +30,7 @@ var pin: TonnagePin = TonnagePin.new()
 var car_bomb: DentCarBomb = DentCarBomb.new()
 ## n40: Dent's drop takes a curb car to the lane's end when the lane has none (DentCarFling).
 var fling: DentCarFling = DentCarFling.new()
+var _host: WeakRef
 
 
 func pending() -> bool:
@@ -64,6 +74,9 @@ func press(
 		ghost.refuse(id)
 		ghost.clear()
 		return
+	if id == KerfStage.GHOST and kerf.chain.relay.left > 0:
+		var from: Vector2 = stage.arena.rivet.pos
+		kerf.chain.relay.claim(from, kerf.aim_spot if c.aim != Vector2.ZERO else from)
 	ghost.activate(row, stage.tick)
 	dread.behold(ghost, row)
 	if id == DentStage.GHOST:

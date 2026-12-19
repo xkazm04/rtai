@@ -190,5 +190,9 @@ static func shield_pose(rig: CutRig, sheet_scale: Vector2) -> Transform2D:
 	var pose: Transform2D = Transform2D(tilt, sheet_scale, 0.0, rig.global_position)
 	if rig.head_card.has_meta(StreetCopWalk.CONTACT):
 		var contact: StreetCopWalk.RigContact = rig.head_card.get_meta(StreetCopWalk.CONTACT)
+		# The walking drawing can resume before the brace has finished.
+		if contact.pinned and contact.support != null:
+			var foot: Vector2 = contact.support.shoe
+			pose = Transform2D(tilt, foot - foot.rotated(tilt)) * contact.support.placed
 		contact.placed = pose
 	return pose

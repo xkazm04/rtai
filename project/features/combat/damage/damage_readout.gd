@@ -11,6 +11,12 @@ extends RefCounted
 ## the shield robot whenever a shield carrier stands (it is one).
 const DETONATE_UNPLATED: Array[StringName] = [&"war_machine", &"shield_robot"]
 
+## d40 frames: weapons.json parsed once for the readout (WeaponTable.shipped parses it anew on each
+## call: two parses a read, eight a frame for the wheel's pips, 7-11 ms a frame for a second after
+## each weapon switch with a robot in sight). Read only here, so the values are the table's.
+static var _weapons: WeaponTable = null
+static var _weapons_old: bool = false
+
 
 class Reading:
 	extends RefCounted
@@ -60,7 +66,7 @@ static func plate_of(h: Fighter, weapon: StringName, dir: Vector2, squad: ArenaS
 
 ## The kind CombatArena.damage gets for a `weapon` hit on `h` (FoeArmor reads only `blown`).
 static func death_kind(h: Fighter, weapon: StringName) -> StringName:
-	var table: WeaponTable = WeaponTable.shipped()
+	var table: WeaponTable = weapons()
 	if not table.weapons.has(weapon):
 		return &"shot"
 	var w: WeaponSpec = table.weapon(weapon)
@@ -72,7 +78,7 @@ static func death_kind(h: Fighter, weapon: StringName) -> StringName:
 ## Fighter hp of one unscaled hit: a table gun's damage x pellets / target_hp.human, or a melee
 ## weapon's (the claw's) first hit.
 static func raw_hp(weapon: StringName) -> float:
-	var table: WeaponTable = WeaponTable.shipped()
+	var table: WeaponTable = weapons()
 	if table.weapons.has(weapon):
 		var w: WeaponSpec = table.weapon(weapon)
 		var human: float = table.target_hp.get(&"human", 100.0)
@@ -81,3 +87,12 @@ static func raw_hp(weapon: StringName) -> float:
 		MeleeTable.shipped() if weapon == MeleeTable.CLAW else MeleeTable.weapon(weapon)
 	)
 	return m.hits[0].damage if not m.hits.is_empty() else 0.0
+
+
+## WeaponTable.shipped() for the cadence profile in force, parsed once (read only).
+static func weapons() -> WeaponTable:
+	var old: bool = GunCadence.old_profile()
+	if _weapons == null or old != _weapons_old:
+		_weapons = WeaponTable.shipped(WeaponTable.TABLE, old)
+		_weapons_old = old
+	return _weapons

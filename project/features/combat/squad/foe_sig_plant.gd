@@ -54,10 +54,13 @@ func turn_cap(mind: SquadMind) -> float:
 	return mind.agent.arch.sig.planted_turn_rad_per_tick if _planted else -1.0
 
 
-func step(mind: SquadMind, h: Fighter, pit: EnemyPit, map: GuardRouteMap) -> Shot:
+func step(mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRouteMap) -> Shot:
+	var pit: EnemyPit = squad.pit
 	var e: EnemyAgent = mind.agent
 	var row: FoeSigRow = e.arch.sig
 	if not _can_arm or (not _planted and (_side_left > 0.0 or h.cooldown > 0)):
+		if _side_left == row.side_step_m and pit.tactics != null and pit.tactics.reconsider:
+			_side_dir = SquadShoulder.step_side(e, squad, map, _side_dir)
 		_recover(e, h, pit, map)
 		return null
 	if not _planted or h.burst_left == 0:

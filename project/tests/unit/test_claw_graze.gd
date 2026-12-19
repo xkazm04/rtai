@@ -154,14 +154,14 @@ func test_on_by_default_and_off_with_the_flag() -> void:
 	_swing()
 	assert_eq(victims.size(), 0)
 	var off: Array = ReplayLog.new(51).to_dict().get("flags", [])
-	assert_eq(off, [])
+	assert_eq(off, TestStateGuard.comparison_flags())
 
 
 func test_graze_only_during_a_claw_cut() -> void:
 	var f: Fighter = _body(Vector2(2.1, 0.0))
 	LaunchArgs.parse(["--claw-graze"])
 	var flags: Array = ReplayLog.new(51).to_dict().get("flags", [])
-	assert_eq(flags, ["--claw-graze"])
+	assert_eq(flags, TestStateGuard.comparison_flags(["--claw-graze"]))
 	f.pos = Vector2(20.0, 0.0)
 	_tick(true)
 	for i: int in MeleeSweep.window(hands.combo.current()).y:

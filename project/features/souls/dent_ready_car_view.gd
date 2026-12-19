@@ -14,6 +14,13 @@ const HALF: Vector2 = Vector2(2.5, 1.15)
 ## The deploy view this draws under (its stage is the one drawn).
 var host: GhostDeployView
 var _car: VehicleBody = null
+var _driver: DentCabView
+
+
+func _ready() -> void:
+	if LaunchArgs.on(DentCabView.FLAG):
+		_driver = DentCabView.new()
+		add_child(_driver)
 
 
 func _process(_delta: float) -> void:
@@ -21,7 +28,14 @@ func _process(_delta: float) -> void:
 	var ghosts: GhostPilot = host.stage.pilot.ghosts
 	if ready_for(ghosts) and host.stage.vehicles != null and host.stage.arena.rivet.alive():
 		_car = next_car(ghosts)
-	visible = _car != null
+	if _driver != null:
+		var target: VehicleBody = _car
+		var drop: GhostDeploy = ghosts.deploy
+		if drop.phase == GhostDeploy.Phase.ACTIVE and drop.form == DentStage.GHOST:
+			if host.stage.vehicles != null and drop.dump.pending() and drop.dump.fling.enabled:
+				target = DentAimView.ram_target(drop, host.stage.cars())
+		_driver.follow(target, drop, host.stage.tick, host.reduced_motion)
+	visible = _car != null or (_driver != null and _driver.visible)
 	if visible:
 		queue_redraw()
 

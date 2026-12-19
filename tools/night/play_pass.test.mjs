@@ -79,7 +79,7 @@ test('the CLI: plays each case windowed with a watch file, reads it, writes the 
   const code = await main(['--only=gauntlet,arena:king', '--frames=300', `--out=${join(dir, 'o')}`, `--report=${join(dir, 'pp.md')}`], say);
   assert.equal(code, 0);
   assert.equal(calls.length, 2);
-  assert.ok(calls.every((c) => c.opts.headless === false && c.args.includes('--n40=on') && c.args.some((a) => a.startsWith('--play-watch='))));
+  assert.ok(calls.every((c) => c.opts.headless === false && c.args.includes('--n42=on') && c.args.some((a) => a.startsWith('--play-watch='))));
   assert.ok(calls[0].args.includes('--waves=5'), 'the soak\'s swaps: the gauntlet plays on');
   assert.match(lines.at(-1), /^play-pass: DONE: 2 run\(s\), 0 failed; idle-in-reach 1/);
   assert.match(readFileSync(join(dir, 'pp.md'), 'utf8'), /- \*\*foes\*\*: gauntlet@on: a lobber stood idle/);
@@ -87,13 +87,13 @@ test('the CLI: plays each case windowed with a watch file, reads it, writes the 
   calls.length = 0;
   assert.equal(await main(['--only=gauntlet,arena:king', '--frames=300', '--recheck-off', `--out=${join(dir, 'o2')}`, `--report=${join(dir, 'pp2.md')}`], say), 0);
   assert.equal(calls.length, 3, 'only the case with an anomaly plays again');
-  assert.ok(calls[2].args.includes('--n40=off') && calls[2].args.includes('--n39=on') && !calls[2].args.includes('--n40=on'));
+  assert.ok(calls[2].args.includes('--n42=off') && calls[2].args.includes('--n41=on') && !calls[2].args.includes('--n42=on'));
   assert.ok(calls[2].args.some((a) => /gauntlet_on\.off\.watch\.json$/.test(a)), 'its own watch file');
   assert.match(readFileSync(join(dir, 'pp2.md'), 'utf8'), /a lobber stood idle .*\(also with the night off: not the night's\)/);
   writeFileSync(join(dir, 'cases.json'), JSON.stringify([{ id: 'roam-take', entry: 'res://dev/arena/arena.tscn', flags: ['--bot=pit'] }]));
   lines.length = 0;
   assert.equal(await main(['--list', `--cases=${join(dir, 'cases.json')}`], say), 0);
-  assert.ok(lines.some((l) => /^roam-take@on\s+res:\/\/dev\/arena\/arena\.tscn -- --bot=pit --n40=on$/.test(l)), 'a lane\'s scene from --cases, the night on');
+  assert.ok(lines.some((l) => /^roam-take@on\s+res:\/\/dev\/arena\/arena\.tscn -- --bot=pit --n42=on$/.test(l)), 'a lane\'s scene from --cases, the night on');
   assert.equal(await main(['--cases=nope.json'], say), 2);
   calls.length = 0;
   assert.equal(await main(['--list'], say), 0);

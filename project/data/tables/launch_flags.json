@@ -18,6 +18,26 @@
         "on"
       ]
     },
+    "acting_n42": {
+      "added": "2026-12-16",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 42 promotion",
+      "default": "on",
+      "flag": "--acting-n42",
+      "kind": "arm",
+      "lane": "n42-acting",
+      "note": "Ordinary gauntlet poses. Compare silhouette or timing alone at native scale.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on",
+        "shape",
+        "timing"
+      ]
+    },
     "alley_print": {
       "added": "2026-12-02",
       "area": "07",
@@ -785,7 +805,7 @@
       "flag": "--chase-",
       "kind": "dev",
       "lane": "n39-vehicles",
-      "note": "n39 vehicles: the flags of dev/n39_vehicles/chase_probe.tscn (--chase-out=<abs json>, --chase-seconds, --chase-heat, --chase-hold=on, --chase-traffic=off, --chase-trace=on, --chase-thin=<the chase's traffic share 0..1>, --chase-driver=careful, n40: --chase-calm=<s>, the heat dropped to 0 that long after it was raised) and pin_probe.tscn (--chase-pin=stay|out|reverse, --chase-seconds)",
+      "note": "n39 vehicles: the flags of dev/n39_vehicles/chase_probe.tscn (--chase-out=<abs json>, --chase-seconds, --chase-heat, --chase-hold=on, --chase-traffic=off, --chase-trace=on, --chase-thin=<the chase's traffic share 0..1>, --chase-driver=careful, n40: --chase-calm=<s>, the heat dropped to 0 that long after it was raised; d40: --chase-head-in=off, the flank on the trail as n40) and pin_probe.tscn (--chase-pin=stay|out|reverse, --chase-seconds)",
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
@@ -883,6 +903,24 @@
       "retire": "keep: capture",
       "sim": false,
       "status": "live"
+    },
+    "contact_n42": {
+      "added": "2026-12-16",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 42 promotion",
+      "default": "on",
+      "flag": "--contact-n42",
+      "kind": "arm",
+      "lane": "n42-motion",
+      "note": "Set ordinary street walkers over their visible supports. Preserve the mounted base and the recovery stance across camera and rig changes.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "controls": {
       "added": "2026-12-01",
@@ -1039,6 +1077,24 @@
       "retire": "owner verdict",
       "sim": false,
       "status": "live"
+    },
+    "dent_n41": {
+      "added": "2026-12-15",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 41 promotion",
+      "default": "on",
+      "flag": "--dent-n41",
+      "kind": "arm",
+      "lane": "n41-dent",
+      "note": "Dent buckles into the bracketed car. His throw loads its springs and leaves tyre scars, dust and a loose hubcap in the empty bay. View only, requires the n40 drop.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "dent_tether": {
       "added": "2026-12-01",
@@ -1296,6 +1352,24 @@
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
+    },
+    "finales_n42": {
+      "added": "2026-12-16",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 42 promotion",
+      "default": "on",
+      "flag": "--finales-n42",
+      "kind": "arm",
+      "lane": "n42-finales",
+      "note": "Carry the last visible pose and motion into ordinary gauntlet enemy reactions.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "fire_burst": {
       "added": "2026-12-02",
@@ -2138,7 +2212,7 @@
       "flag": "--impact-n40",
       "kind": "experiment",
       "lane": "n40-impact",
-      "note": "n40 impact: hits and deaths (features/combat/kills, features/fx/impact): a dropped gun is laid beside a settled body from a baked outline table (data/generated/kill_outlines.json) instead of reading the kill strip back from the GPU on the frame of a kill; also on under --n40=on (--impact-n40=off wins); off = as on a12aa6fcd. View only: nothing here is read by the sim",
+      "note": "n40 impact: hits and deaths (features/combat/kills, features/fx/impact): a dropped gun is laid beside a settled body from a baked outline table (data/generated/kill_outlines.json) instead of reading the kill strip back from the GPU on the frame of a kill; also on under --n40=on (--impact-n40=off wins); off = as on a12aa6fcd. View only: nothing here is read by the sim. d40 (2026-12-14 DECISION d40 frames): its warm-ups (FirstKillWarm in quest 1, the prologue and free roam, ShaderWarm, the kill rows parse, the baked outlines) are on by default under --warm-kills; an explicit --impact-n40=off is their before",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",
@@ -2275,6 +2349,24 @@
         "on"
       ]
     },
+    "kronk_n41": {
+      "added": "2026-12-15",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 41 promotion",
+      "default": "on",
+      "flag": "--kronk-n41",
+      "kind": "arm",
+      "lane": "n41-kronk",
+      "note": "On release from a jab or planted stance, fold the trailing leg and match the walk to the supporting sole. Preserve attack rows and the gait clock.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "light_floor": {
       "added": "2026-12-01",
       "area": "03",
@@ -2330,7 +2422,7 @@
       "flag": "--look-n39",
       "kind": "arm",
       "lane": "n39-gfx",
-      "note": "n39 gfx: the street wear print (cracks, patches, tyre arcs, oil on the cool charcoal), hatched actor and prop shadows, light printed into the ground; render only; DEFAULT ON by day since the round-4 verdict (2026-12-13); --look-n39=off is the before. Round-4 additions behind it (the roof lift) need it asked for by name or --n39=on (LookN39.asked)",
+      "note": "n39 gfx: the street wear print (cracks, patches, tyre arcs, oil on the cool charcoal), hatched actor and prop shadows, light printed into the ground; render only; DEFAULT ON by day since the round-4 verdict (2026-12-13); --look-n39=off is the before. Round-4 additions behind it (the roof lift) need it asked for by name or --n39=on (LookN39.asked). d40 gfx (2026-12-14 DECISION d40 gfx arena look back): on in the boss arena too, after its floor's pen shadows were batched and kept (the arena p99 hitch was the per-frame stroke rebuild in the boss pitch ease)",
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live",
@@ -2456,6 +2548,60 @@
       "sim": false,
       "status": "live"
     },
+    "meter_n41": {
+      "added": "2026-12-15",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 41 promotion",
+      "default": "on",
+      "flag": "--meter-n41",
+      "kind": "arm",
+      "lane": "n41-meter",
+      "note": "The standalone dev/meter scene starts the two-stop taxi challenge in free roam. Off leaves normal free roam in that scene.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "meter_take": {
+      "added": "2026-12-15",
+      "area": "07",
+      "decision": "2026-12-15 DECISION n41 meter",
+      "flag": "--meter-take",
+      "kind": "dev",
+      "lane": "n41-meter",
+      "note": "Scripted input in dev/meter. Salvage and loss stage a damaged cab and a parked van.",
+      "retire": "keep: dev",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "bank",
+        "double",
+        "salvage",
+        "loss"
+      ]
+    },
+    "mind_n42": {
+      "added": "2026-12-16",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 42 promotion",
+      "default": "on",
+      "flag": "--mind-n42",
+      "kind": "arm",
+      "lane": "n42-mind",
+      "note": "Reconsider blocked approaches, cover and partner orders in ordinary gauntlet waves.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "n39": {
       "added": "2026-12-12",
       "area": "tools",
@@ -2485,6 +2631,42 @@
       "lane": "n40",
       "note": "night n40 umbrella: on = every n40 lane upgrade at once, and the shipped n39 night (--n39=on) unless --n39 is given; off = the game as on a12aa6fcd",
       "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "n41": {
+      "added": "2026-12-15",
+      "area": "tools",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 41 promotion",
+      "default": "on",
+      "flag": "--n41",
+      "kind": "arm",
+      "lane": "n41",
+      "note": "Night 41 profile. Inherits n40 and n39. Select explicitly to compare with the previous build.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "n42": {
+      "added": "2026-12-16",
+      "area": "tools",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 42 promotion",
+      "default": "on",
+      "flag": "--n42",
+      "kind": "arm",
+      "lane": "n42",
+      "note": "Night 42 ordinary enemy movement, decisions, acting and final reactions. Off retains the Night 41 profile.",
+      "retire": "when previous-build comparisons and replay review are complete",
       "sim": true,
       "status": "live",
       "values": [
@@ -2844,6 +3026,24 @@
       "sim": false,
       "status": "live"
     },
+    "printworks_n41": {
+      "added": "2026-12-15",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 41 promotion",
+      "default": "on",
+      "flag": "--printworks-n41",
+      "kind": "arm",
+      "lane": "n41-printworks",
+      "note": "Draw the moving newspaper press in the gauntlet loading bay. Its windows cast a moving shadow and a broken reflection in the rain. Render only.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "prologue_splits": {
       "added": "2026-12-01",
       "area": "01",
@@ -3047,6 +3247,24 @@
       "retire": "keep: setting",
       "sim": false,
       "status": "live"
+    },
+    "relay_n41": {
+      "added": "2026-12-15",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 41 promotion",
+      "default": "on",
+      "flag": "--relay-n41",
+      "kind": "arm",
+      "lane": "n41-relay",
+      "note": "Aiming Kerf through Ohm's spent circuit can turn a single gauntlet chain. Requires the n39 soul rules and both cards.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "repair_delay": {
       "added": "2026-12-02",
@@ -3322,6 +3540,24 @@
       "retire": "7 days after default ON",
       "sim": false,
       "status": "live"
+    },
+    "rivet_n41": {
+      "added": "2026-12-15",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 41 promotion",
+      "default": "on",
+      "flag": "--rivet-n41",
+      "kind": "arm",
+      "lane": "n41-rivet",
+      "note": "Dampen boot travel within each bare profile and front diagonal contact. Use a bounded rigid pivot to carry the chassis through braking. Keep guard and input timing.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "rivet_noflash": {
       "added": "2026-12-02",
@@ -3936,6 +4172,24 @@
         "on"
       ]
     },
+    "squad_n41": {
+      "added": "2026-12-15",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 41 promotion",
+      "default": "on",
+      "flag": "--squad-n41",
+      "kind": "arm",
+      "lane": "n41-squad",
+      "note": "n41 squad: officers brace at a parked car and break apart when it is taken or wrecked. Uses n40 squad orders and respects an explicit --squad-n40=off.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "squad_overlay": {
       "added": "2026-12-01",
       "area": "04",
@@ -4162,6 +4416,24 @@
       "status": "live",
       "values": [
         "auto",
+        "off",
+        "on"
+      ]
+    },
+    "throne_n41": {
+      "added": "2026-12-16",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-16 DECISION night 41 promotion",
+      "default": "on",
+      "flag": "--throne-n41",
+      "kind": "arm",
+      "lane": "n41-throne",
+      "note": "Render the orthographic throne-car in tilted King fights. Off keeps the painted stack.",
+      "retire": "when previous-build comparisons and replay review are complete",
+      "sim": false,
+      "status": "live",
+      "values": [
         "off",
         "on"
       ]

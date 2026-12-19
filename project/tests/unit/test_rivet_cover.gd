@@ -33,9 +33,17 @@ func test_disabled_script_matches_pre_cover_stage_bytes() -> void:
 		stage.step(i, TickInput.new(bits, 90, 15))
 		stage.write_state(out)
 	# Re-pinned n31 melee 02p3 (2026-11-26): --melee-sweep on by default adds the sweep state.
+	# The aim goes through libm sin/cos, which rounds differently on Linux: one pin per OS, the
+	# Linux one from the CI runner's log (another Linux machine can differ; docs/determinism.md).
+	var pins: Dictionary[String, String] = {
+		"Windows": "9f6382561997c479c6af0ea0543ab9a7a1bb994e5b59f01420ebd97c8f245116",
+		"Linux": "9ce939bdbdded50363657ffd5fc3ea2023c47d4adbed12c51f977e543cf9437c",
+	}
+	if not pins.has(OS.get_name()):
+		pending("no stage-byte pin for %s (docs/determinism.md, per-OS pins)" % OS.get_name())
+		return
 	assert_eq(
-		out.data_array.hex_encode().sha256_text(),
-		"9f6382561997c479c6af0ea0543ab9a7a1bb994e5b59f01420ebd97c8f245116"
+		out.data_array.hex_encode().sha256_text(), pins[OS.get_name()], OS.get_name() + " pin"
 	)
 
 

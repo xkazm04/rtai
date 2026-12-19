@@ -1,17 +1,14 @@
 extends SceneTree
-## n36 testmenu (dev only): the menu's round trip, windowed (a headless mode simulates and quits).
-## Opens the test menu, picks each mode by its number key, lets it run STAY frames, then (UX-02,
-## the pause menu on in memory) presses Esc: the tree must pause with the pause page up; then
-## Down x3 to "Back to the test menu", Enter, Down to Yes, Enter: the menu must be back and the
-## tree unpaused. Exit 0 when all three came back, 1 otherwise.
-##   godot --path project --position 0,1440 -s res://dev/test_menu/test_menu_flow.gd
+## Use number shortcuts to open all six modes, pause, confirm Leave and check the menu resumes.
+## Run windowed via tools/dev/run.mjs test_menu_flow.
 
 const KNOWN_FLAGS: PackedStringArray = []
+const DIGITS: PackedStringArray = ["1", "2", "3", "4", "5", "6"]
 const STAY: int = 240
 const SETTLE: int = 40
 const GAP: int = 8
-## After Esc: the keys that reach Yes on "Leave this run?" from Resume.
-const LEAVE_KEYS: Array[String] = ["Down", "Down", "Down", "Enter", "Down", "Enter"]
+## After Esc: reach Yes on "Leave this run?" from Resume.
+const CONFIRM: Array[String] = ["Enter", "Down", "Enter"]
 
 var _frame: int = 0
 var _mode: int = 0
@@ -32,25 +29,29 @@ func _process(_delta: float) -> bool:
 	_frame += 1
 	var age: int = _frame - _phase_at
 	if _phase == &"menu" and age == SETTLE:
-		if _mode >= 3:
-			printerr("test-menu flow: %d of 3 paused, %d of 3 back at the menu" % [_paused, _back])
-			quit(0 if _back == 3 and _paused == 3 else 1)
+		if _mode >= DIGITS.size():
+			printerr("test-menu flow: %d of 6 paused, %d of 6 back at the menu" % [_paused, _back])
+			quit(0 if _back == DIGITS.size() and _paused == DIGITS.size() else 1)
 			return false
-		_press(str(_mode + 1))
+		_press(DIGITS[_mode])
 		_next(&"mode")
 	elif _phase == &"mode" and age == STAY:
 		var path: String = current_scene.scene_file_path if current_scene != null else ""
-		printerr("test-menu flow: mode %d is %s" % [_mode + 1, path])
+		printerr("test-menu flow: mode %d is %s" % [int(DIGITS[_mode]), path])
+		if not TestModeLaunch.handed(path):
+			quit(1)
+			return false
 		_press("Escape")
 		_next(&"paused")
 	elif _phase == &"paused" and age == SETTLE:
 		_paused += int(paused)
-		printerr("test-menu flow: Esc in mode %d -> paused %s" % [_mode + 1, paused])
-		_key = 0
+		printerr("test-menu flow: Esc in mode %d -> paused %s" % [int(DIGITS[_mode]), paused])
+		var extra: Array = current_scene.get_node(^"TestModePause").get(&"extra_rows")
+		_key = -3 - extra.size()
 		_next(&"leave")
 	elif _phase == &"leave" and age == GAP:
-		if _key < LEAVE_KEYS.size():
-			_press(LEAVE_KEYS[_key])
+		if _key < CONFIRM.size():
+			_press("Down" if _key < 0 else CONFIRM[_key])
 			_key += 1
 			_next(&"leave")
 		else:
@@ -63,7 +64,7 @@ func _process(_delta: float) -> bool:
 func _check_home() -> void:
 	var home: bool = current_scene != null and current_scene.scene_file_path == TestModeLaunch.MENU
 	_back += int(home and not paused)
-	printerr("test-menu flow: Back from mode %d -> menu %s, paused %s" % [_mode + 1, home, paused])
+	printerr("test-menu flow: mode %d back unpaused %s" % [_mode + 1, home and not paused])
 	_mode += 1
 	_next(&"menu")
 

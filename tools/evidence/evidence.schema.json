@@ -41,7 +41,7 @@
       "type": "object"
     },
     "gameId": {
-      "const": "gtai"
+      "const": "rtai"
     },
     "godotVersion": {
       "minLength": 1,

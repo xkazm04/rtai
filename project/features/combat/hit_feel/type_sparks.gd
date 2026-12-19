@@ -48,10 +48,7 @@ static func attach(p_arena: CombatArena) -> TypeSparks:
 	@warning_ignore("return_value_discarded")
 	p_arena.wounded.connect(s.on_hit)
 	@warning_ignore("return_value_discarded")
-	p_arena.kill_landed.connect(
-		func(v: Fighter, w: StringName, _d: Vector2, _a: Vector2, _k: StringName) -> void:
-			s.on_hit(v, w)
-	)
+	p_arena.kill_landed.connect(s.on_hit.unbind(3))
 	return s
 
 

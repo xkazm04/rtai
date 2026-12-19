@@ -52,6 +52,7 @@ func _ready() -> void:
 	process_priority = 10  # after CharacterRigs poses this frame
 	add_child(RivetSwipeView.make(rigs, pilot, rivet_id))  # n11: the swing goes where he aims
 	warm()
+	CarryWarm.attach(self)  # d40 frames: a gun gained mid-fight warms his strips before he runs
 
 
 ## perf-city: loads the art of every gun Rivet carries now, behind the load. WeaponArt loads a

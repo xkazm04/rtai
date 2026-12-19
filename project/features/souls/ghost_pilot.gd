@@ -71,6 +71,8 @@ func drive(
 	if free and stage.arena.rivet.alive():
 		_select(stage, c, actions)
 	deploy.dump.stage_now = stage
+	if deploy.dump.kerf.chain.relay.left > 0:
+		deploy.dump.kerf.chain.relay.view_input = c
 	deploy.step(stage, c, actions, forms)
 	answer.step(self)
 	if not free:

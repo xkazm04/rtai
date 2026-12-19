@@ -40,6 +40,7 @@ var still: int = 0
 var sees: bool = false
 var drive_by: VehiclePursuitDrive = VehiclePursuitDrive.new()
 var crew: VehiclePursuitCrew = VehiclePursuitCrew.new()
+var head_in: VehiclePursuitHeadIn = VehiclePursuitHeadIn.new()  # d40: the flank from a side street
 ## The tick each stalled cruiser runs again.
 var stall_until: Dictionary[int, int] = {}
 ## Cruisers sent and stalls so far (evidence and tests).
@@ -77,6 +78,8 @@ func track(svc: VehicleService) -> void:
 			retire(cars[k])
 			continue
 		_read(b, svc, rivet)
+	if p != null:
+		_episode -= head_in.step(self, svc, p)
 	if level >= FROM_LEVEL:
 		crew.step(self, svc, rivet)
 	var pack: int = cars.size() + crew.holding(svc, rivet)
@@ -123,6 +126,7 @@ func retire(id: int) -> void:
 	_was_vf.erase(id)
 	drive_by.forget(id)
 	crew.forget(id)
+	head_in.forget(id)
 
 
 static func body(svc: VehicleService, id: int) -> VehicleBody:
@@ -145,6 +149,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(cursor[id])
 		var until: int = stall_until.get(id, 0)
 		out.put_32(until)
+	if CarsN40.on():
+		head_in.write_state(out)
 
 
 ## One cruiser after its step: a nose hit stalls it; a clear line to Rivet is a sighting.
@@ -173,6 +179,11 @@ static func clear(svc: VehicleService, a: Vector2, b: Vector2) -> bool:
 
 
 func _send(svc: VehicleService, p: VehicleBody) -> void:
+	var ahead: int = head_in.send(self, svc, p)
+	if ahead != VehiclePursuitHeadIn.PASS:
+		if ahead >= 0:
+			_join(ahead, trail_end())
+		return
 	var back: int = trail.size() - 1 - ceili(SPAWN_BACK_M / TRAIL_STEP_M)
 	if back < 0:
 		return
@@ -184,8 +195,12 @@ func _send(svc: VehicleService, p: VehicleBody) -> void:
 		return
 	var b: VehicleBody = svc.spawn_parked(KIND, at, trail[back + 1] - at, ART)
 	b.vel = b.head * SPAWN_MPS
-	cars.append(b.id)
-	cursor[b.id] = dropped + back + 1
+	_join(b.id, dropped + back + 1)
+
+
+func _join(id: int, at: int) -> void:
+	cars.append(id)
+	cursor[id] = at
 	sent += 1
 	_episode += 1
 	_next_spawn = tick + SPAWN_GAP_TICKS

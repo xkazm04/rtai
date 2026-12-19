@@ -9,7 +9,7 @@ extends RefCounted
 ## (SoundBank loads a take on its first play: the kill punch, the blood spurt, the impact thuds).
 ## Asked of a worker at the fight's attach (FightWarm), so the kill finds them loaded. Only WHEN a
 ## load runs moves (the same resource comes back), never a pixel or a sound.
-## `--impact-n40` (or `--n40`) only.
+## On by default since d40 (ImpactN40.warm: `--warm-kills=off` is the before).
 
 const SFX: String = "res://assets/audio/sfx/"
 
@@ -28,6 +28,8 @@ static func paths(art: String) -> PackedStringArray:
 		_add(out, GunFxImpactCells.DIR + file)
 	for kind: StringName in NewFoes.KINDS:  # a robot wave's card sheet, loaded on its arrival frame
 		_add(out, NewFoeCard.ART % kind)
+		if NewFoesN40.on():  # d40: its slumped card, loaded on its first break (20-30 ms)
+			_add(out, NewFoeDown.ART % kind)
 	for file: String in ResourceLoader.list_directory(SFX):
 		if file.ends_with(".wav") or file.ends_with(".ogg"):
 			_add(out, SFX + file)
@@ -40,7 +42,7 @@ static func paths(art: String) -> PackedStringArray:
 ## the free-roam fight's view) mounts it with its stage (an object with `arena`); no stage or no
 ## arena yet (the view's own tests) mounts nothing.
 static func mount(parent: Node, stage: Object = null) -> void:
-	if not ImpactN40.on() or stage == null:
+	if not ImpactN40.warm() or stage == null:
 		return
 	var got: Object = stage.get("arena") if "arena" in stage else null
 	var arena: CombatArena = got as CombatArena
@@ -65,19 +67,22 @@ static func _late(parent: Node, arena: CombatArena) -> void:
 ## asked and the shaders drawn, behind the load, not at a kill.
 static func attach(warm: FightWarm) -> void:
 	KillOutlines.warm()
-	if ImpactN40.on():  # signature_kills' extra rows: a 4.7 ms parse, on the first kill's frame
+	if ImpactN40.warm():  # signature_kills' extra rows: a 4.7 ms parse, on the first kill's frame
 		@warning_ignore("return_value_discarded")
 		KillTrackRows.of(&"")
 	@warning_ignore("return_value_discarded")
 	ask(warm.view_art)
 	@warning_ignore("return_value_discarded")
 	ShaderWarm.attach(warm)
+	if ImpactN40.warm():  # d40: the boss pitch's car atlas, swapped in as a boss engages
+		@warning_ignore("return_value_discarded")
+		WarmArts.ask_boss_atlas()
 
 
 ## Asks a worker for each of `paths(art)` (none headless: the dummy renderer is not thread-safe).
 ## Returns how many were asked.
 static func ask(art: String) -> int:
-	if not ImpactN40.on() or art.is_empty() or not TextureThreads.allowed():
+	if not ImpactN40.warm() or art.is_empty() or not TextureThreads.allowed():
 		return 0
 	var n: int = 0
 	for path: String in paths(art):

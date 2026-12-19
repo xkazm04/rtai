@@ -56,7 +56,7 @@ func test_world_without_controls_binding_takes_its_flags_at_creation() -> void:
 	LaunchArgs.parse()
 	var expected: Array[String] = ["--bikes=1", "--claw-graze", "--traffic-yields"]
 	var flags: Array = tape.to_dict().get("flags", [])
-	assert_eq(flags, expected)
+	assert_eq(flags, TestStateGuard.comparison_flags(expected))
 	assert_eq(tape.save(_path), OK)
 	assert_eq(ReplayLog.load_file(_path).to_dict(), tape.to_dict())
 	tape.set_meta(&"record_options", {"controls": {"mode": "wheel"}})

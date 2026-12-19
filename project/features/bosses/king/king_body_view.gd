@@ -1,9 +1,6 @@
 class_name KingBodyView
 extends BossView
-## King from above: phase 1 the gilded throne-car (a black stretch body, the hood cannon forward,
-## the throne mid-car, King under a vermilion cape); phases 2-3 on foot. King and the gang are
-## cutout rigs (KingRigs, a child); `--boss-shapes` keeps the first drawn shapes. Car, cape, coins.
-
+## King rides the throne-car in phase one and fights on foot in phases two and three.
 const GOLD: Color = Color("#D9A933")
 const GOLD_DARK: Color = Color("#8A6418")
 const CAR_BLACK: Color = Color("#231F22")
@@ -20,11 +17,17 @@ const GOLD_HI: Color = Color("#F6D678")
 const BARREL_M: float = 0.45  # view lab: the hood cannon's barrel over the roof under a tilt (m)
 const CAPE_ON_CAR_K: float = 1.3  # the cape on the throne-car spreads near the car's width
 
+## An optional replacement for the walls and roof together, on this instance only.
+var car_shell: Callable
 var _rigs: KingRigs = null
 ## The hood cannon's swivel off the car's heading (the stalled car aims only its cannon).
 var _cannon_rot: float = 0.0
 ## View lab: the car-local screen lift per metre of height (ZERO straight down: the flat cannon).
 var _car_up: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	ThroneStage.attach(self)
 
 
 func _process(_delta: float) -> void:
@@ -42,7 +45,7 @@ func _process(_delta: float) -> void:
 		accents.z_index = KingAccents.OVER_RIG_Z  # the rig's parts carry their own z
 		add_child(accents)
 	if _rigs != null:
-		_rigs.pose(fight, adds, _windup_px())
+		_rigs.pose(fight, adds, windup_px())
 
 
 func _draw() -> void:
@@ -50,7 +53,7 @@ func _draw() -> void:
 		return
 	var heading: Vector2 = KingBeats.heading(fight)
 	_cannon_rot = heading.angle_to(fight.aim)
-	var car_at: Vector2 = Ink.px(fight.body.pos) + _windup_px()
+	var car_at: Vector2 = Ink.px(fight.body.pos) + windup_px()
 	if KingBeats.riding(fight):  # view lab: the body's stack under a tilt, the roof on top of it
 		var l: float = CAR_LEN_M * Ink.PX_PER_M
 		KingCarStack.draw(self, car_at, heading.angle(), l, CAR_W_M * Ink.PX_PER_M)
@@ -77,13 +80,9 @@ func _draw() -> void:
 
 
 ## The tell offset KingRigs and KingAccents share.
-func windup_px() -> Vector2:
-	return _windup_px()
-
-
 ## A charge's anticipation: through the tell the body rocks back (up to WINDUP_BACK_M against the
 ## aim) and shakes harder as the lock nears; render only, the sim body does not move.
-func _windup_px() -> Vector2:
+func windup_px() -> Vector2:
 	var a: BossAttack = fight.attack
 	if a == null or fight.state != BossFight.State.WINDUP or a.shape != BossAttack.Shape.CHARGE:
 		return KingCarTells.spin_rock(fight) + KingCarLean.body_px(fight)  # n38 rock; n39 hop
@@ -92,10 +91,7 @@ func _windup_px() -> Vector2:
 	return Ink.px(-fight.aim * WINDUP_BACK_M * k) + shake
 
 
-## The coin fan's hail in its active window: gold coins spraying down the locked cone in staggered
-## launches, scattered by the R2 low-discrepancy sequence (render only, no RNG). it10: the it2-it9
-## scatter took the reach from i * 0.382, which is 1 - the angle's i * 0.618, so every coin sat on
-## one diagonal arc (a thin dotted line at 48 px/m); the sheet shows a dense spray.
+## Separate R2 increments keep the coin fan from collapsing into one diagonal.
 func _coins() -> void:
 	var a: BossAttack = fight.attack
 	var half: float = KingPoses.coin_half(a) if fight.state == BossFight.State.ACTIVE else -1.0
@@ -130,7 +126,7 @@ func _car(with_king: bool = true) -> void:
 	var body: Rect2 = Rect2(-l * 0.5, -w * 0.5, l, w)
 	if _car_up == Vector2.ZERO:  # under a tilt KingCarStack stacks them at bumper height
 		KingCarTrim.bumpers(self, l, w, p)  # rounded gold bars past both ends, under the body
-	if _car_up == Vector2.ZERO or not KingCarWalls.roof(self, body):  # d8: a court pitch's roof art
+	if _car_up == Vector2.ZERO or (not car_shell.is_valid() and not KingCarWalls.roof(self, body)):
 		KingCarTrim.roof(self, body, p)  # black lacquer, gold trim and grille, plum panels, swags
 	_cannon(Vector2(l * KingCarWalls.mount_k(), 0.0), l, _cannon_rot if with_king else 0.0)
 	if _rigs == null:  # first pass: the gang at the four corners, King on the throne

@@ -1,0 +1,9 @@
+{
+  "keep": "until 2026-12-31",
+  "owner_area": "07",
+  "purpose": "One more block, a standalone free-roam taxi trial with two payphone drops and an input pilot for review",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "n41-meter"
+  ]
+}

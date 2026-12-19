@@ -16,6 +16,7 @@ class Card:
 	var block_arena: CombatArena
 	var block_until: int
 	var block_dir: Vector2
+	var _step: StreetCopWalk.Contact
 
 	func brace(arena: CombatArena, dir: Vector2) -> void:
 		block_arena = arena
@@ -26,16 +27,21 @@ class Card:
 		var view: ViewMode = ViewMode.shared()
 		var next_art: String = view.art if view.cards and StreetCopWalk.WALKS.has(view.art) else ""
 		var gait: String = ""
+		var active: bool = feed.has_flag(i, RigFeed.Flag.CONTACT)
 		if patrol != null:
-			gait = StreetCopWalk.strip_for(feed.vel[i].length() / SimConst.PX_PER_M)
+			gait = StreetCopWalk.strip_for(StreetCopWalk.gait(feed.vel[i].length(), active))
 		var aim: bool = feed.has_flag(i, RigFeed.Flag.AIM_TELL)
-		if aim != aim_tell or next_art != art or look != feed.look_of(i) or gait != patrol_strip:
+		var swap: bool = active != (_step != null) or gait != patrol_strip
+		if aim != aim_tell or next_art != art or look != feed.look_of(i) or swap:
+			_step = StreetCopWalk.Contact.new() if active else null
 			aim_tell = aim
 			CopAimGlint.place(self, false)
 			patrol_strip = gait
 			art = next_art
 			look = feed.look_of(i)
 			_configure(feed.ids[i])
+		if _step != null and not visible:
+			_step.reset()
 		if visible:
 			walked += position.distance_to(feed.pos[i])
 		position = feed.pos[i]
@@ -56,7 +62,18 @@ class Card:
 		if moving and texture.resource_path.get_file() == CastRiotAnchors.EIGHT:
 			stride *= 2  # The original four poses are the even rows of the registered strip.
 		frame_coords = Vector2i(facing.x, stride)
-		if patrol != null and texture.resource_path.get_file() == patrol_strip:
+		_place(feed, i, facing, moving)
+		flip_h = facing.y != 0
+		CopAimGlint.place(self, aim_tell, moving)
+
+	func _place(feed: RigFeed, i: int, facing: Vector2i, moving: bool) -> void:
+		if _step != null and _step.registered != null:
+			feed.contacts(i).follow(_step, feed.ids[i], aim_tell and not moving)
+			var hint: Vector2 = feed.vel[i] / SimClock.TICK_RATE
+			transform = FoeFootprint.place(_step, feed.pos[i], facing, base_scale, hint)
+			frame_coords.y = _step.cell
+			FoeFootprint.publish(self, _step.support)
+		elif patrol != null and texture.resource_path.get_file() == patrol_strip:
 			if moving:
 				transform = patrol.place(feed.pos[i], facing, base_scale, SimConst.PX_PER_M)
 				frame_coords.y = posmod(patrol.cell, vframes)
@@ -64,10 +81,12 @@ class Card:
 				patrol.reset()
 				skew = 0.0
 				scale = base_scale
-		flip_h = facing.y != 0
-		CopAimGlint.place(self, aim_tell, moving)
 
 	func _draw_block(id: int) -> void:
+		if _step != null:
+			FoeFootprint.publish(self)
+			_step.reset()
+			skew = 0.0
 		CopAimGlint.place(self, false)
 		var path: String = StreetWalkerCards.DIR + HumanCardFlinch.brace_path(art)
 		texture = StreetStrips.get_tex(path)
@@ -82,6 +101,7 @@ class Card:
 		StreetWalkerHit.face(self, block_dir)
 
 	func _configure(id: int) -> void:
+		FoeFootprint.publish(self)
 		rotation = 0.0
 		skew = 0.0
 		flip_h = false
@@ -98,14 +118,16 @@ class Card:
 			scale = QuestArt.shared().size_m(&"cop") * SimConst.PX_PER_M / texture.get_size()
 			return
 		var file: String = sheets[row]
-		if aim_tell and file == CastSwatAnchors.FOUR:
+		if (aim_tell or _step != null) and file == CastSwatAnchors.FOUR:
 			file = CastSwatAnchors.EIGHT
-		if HumanCardFlinch.enabled() and file == CastRiotAnchors.FOUR:
+		if (HumanCardFlinch.enabled() or _step != null) and file == CastRiotAnchors.FOUR:
 			file = CastRiotAnchors.WALK
 		if patrol != null and file == StreetCopWalk.ORIGINAL:
 			file = patrol_strip
 			patrol.configure(art.path_join(file))
 		var path: String = StreetWalkerCards.DIR + art + "/" + file
+		if _step != null:
+			_step.configure(path)
 		texture = StreetStrips.get_tex(path)
 		hframes = RigHeadCard.FRAMES
 		vframes = StreetCopWalk.rows_of(file)

@@ -7,24 +7,28 @@ import { SNAPSHOT_SKIP } from '../lib/checkout.mjs';
 import { LOCK, MARKER, SIDECAR, UnsafePath, assertSafe, defaultWorktreePath, ensureWorktree, removeWorktree, repairSidecars, restoreFile,
   writeSidecar } from './worktree.mjs';
 
-const ROOT = 'C:/Users/kazda/kiro/gtai';
+// The fixtures are absolute paths of the host OS: a drive-letter path is not absolute on Linux (CI),
+// and only Windows folds case and backslashes (the module's norm()).
+const WIN = process.platform === 'win32';
+const HOME = WIN ? 'C:/Users/kazda' : '/home/kazda';
+const ROOT = `${HOME}/kiro/gtai`;
 const TMP = tmpdir();
 const slash = (p) => p.replace(/\\/g, '/');
 const ident = (p) => p; // fixture paths do not exist: no symlink resolution
 const opts = (extra = {}) => ({ root: ROOT, tmp: TMP, realpath: ident, ...extra });
-const KIRO = { tmp: 'C:/Users/kazda/kiro' }; // a fake temp dir so repo-internal fixtures reach the right check
+const KIRO = { tmp: `${HOME}/kiro` }; // a fake temp dir so repo-internal fixtures reach the right check
 
 test('default path is under the temp dir, stable per root, differs per root', () => {
   const p = defaultWorktreePath(ROOT);
   assert.match(slash(p), /\/gtai-mutate-[0-9a-f]{8}$/);
-  assert.equal(p, defaultWorktreePath('c:\\Users\\kazda\\kiro\\gtai\\'));
-  assert.notEqual(p, defaultWorktreePath('C:/other/repo'));
+  assert.equal(p, defaultWorktreePath(WIN ? 'c:\\Users\\kazda\\kiro\\gtai\\' : `${ROOT}/`));
+  assert.notEqual(p, defaultWorktreePath(WIN ? 'C:/other/repo' : '/other/repo'));
   assert.doesNotThrow(() => assertSafe(p, opts()));
 });
 
 test('refuses the repo root', () => {
   assert.throws(() => assertSafe(ROOT, opts(KIRO)), /repo root/);
-  assert.throws(() => assertSafe('c:\\Users\\kazda\\kiro\\gtai\\', opts(KIRO)), UnsafePath);
+  assert.throws(() => assertSafe(WIN ? 'c:\\Users\\kazda\\kiro\\gtai\\' : `${ROOT}/`, opts(KIRO)), UnsafePath);
 });
 
 test('refuses paths inside the repo root (project/, build/, tools/)', () => {
@@ -35,13 +39,15 @@ test('refuses paths inside the repo root (project/, build/, tools/)', () => {
 
 test('refuses gtai-wt lane worktrees', () => {
   for (const lane of ['d6-combat-notes', 'n7-king/project', '']) {
-    assert.throws(() => assertSafe(`C:/Users/kazda/kiro/gtai-wt/${lane}`, opts(KIRO)), /gtai-wt/);
+    assert.throws(() => assertSafe(`${HOME}/kiro/gtai-wt/${lane}`, opts(KIRO)), /gtai-wt/);
   }
   assert.throws(() => assertSafe(`${TMP}/gtai-wt/x`, opts()), /gtai-wt/);
 });
 
 test('refuses anything outside the OS temp dir', () => {
-  for (const p of ['D:/elsewhere/gtai-mutate-abcd1234', 'C:/Windows/System32', 'C:/Users/kazda/Desktop/wt']) {
+  const outside = WIN ? ['D:/elsewhere/gtai-mutate-abcd1234', 'C:/Windows/System32', `${HOME}/Desktop/wt`]
+    : ['/elsewhere/gtai-mutate-abcd1234', '/usr/bin', `${HOME}/Desktop/wt`];
+  for (const p of outside) {
     assert.throws(() => assertSafe(p, opts()), /not under the OS temp dir/);
   }
   assert.throws(() => assertSafe(TMP, opts()), /not under the OS temp dir/, 'the temp dir itself');

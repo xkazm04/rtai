@@ -19,7 +19,13 @@ var street: GauntletStreet = null
 var stage: ArenaStage = null
 ## "segment id@start x#row" -> the parked car.
 var parked: Dictionary[String, VehicleBody] = {}
-var _rows: Dictionary = VehicleCombatRules.shipped().street_cars
+var _rows: Dictionary = VehicleCombatRules.shipped().street_rows(CarsN40.on())  # d40: n40 more
+
+
+## Only the vehicle draws here. Painting the low cover as street furniture as well
+## would leave a crate and its ink shadow on the held floor when Dent takes the car.
+class CarFootprint:
+	extends ArenaStation.Prop
 
 
 static func on() -> bool:
@@ -38,6 +44,8 @@ static func attach(world: World, p_stage: ArenaStage, p_street: GauntletStreet) 
 	cars.service = svc
 	world.add_system(svc)
 	p_stage.vehicles = svc
+	if SquadCarBreak.enabled() or LaunchArgs.on(SquadDecision.FLAG):
+		p_stage.arena.set_meta(SquadCarBoxes.STREET, svc)
 	@warning_ignore("return_value_discarded")
 	ArenaCarCombat.attach(world, p_stage.arena, svc)
 	var g: GauntletCars = GauntletCars.new()
@@ -78,7 +86,9 @@ func _park(seg: GauntletSegment, row: Dictionary) -> VehicleBody:
 	var x: float = at_v[0]
 	var y: float = at_v[1]
 	var at: Vector2 = Vector2(seg.start_x + x, y)
-	var prop: ArenaStation.Prop = ArenaStation.Prop.new()
+	var prop: ArenaStation.Prop = (
+		CarFootprint.new() if LaunchArgs.on("--dent-n41") else ArenaStation.Prop.new()
+	)
 	prop.kind = "cover_low"
 	prop.at = at
 	prop.size = FOOT

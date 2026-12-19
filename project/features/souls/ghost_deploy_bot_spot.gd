@@ -51,10 +51,14 @@ func best(
 		return _kerf()
 	if require_fit and not _fits(_nearby.size(), machines, special):
 		return Vector2.ZERO
-	return _area(gun, _nearby.size() + (10 * machines if form == OhmStage.GHOST else 0))
+	var bonus: int = OhmBotSweep.MACHINE_BONUS * machines if form == OhmStage.GHOST else 0
+	return _area(gun, _nearby.size() + bonus)
 
 
 func _area(gun: Vector2, maximum: int) -> Vector2:
+	var sweep: OhmBotSweep
+	if _form == OhmStage.GHOST:
+		sweep = OhmBotSweep.new(_nearby, _row.radius_m, _require_fit)
 	var cursor: Vector2 = Vector2.ZERO
 	var high: int = 0
 	var first: int = roundi(gun.angle() * _actions.aim_steps / TAU)
@@ -68,7 +72,9 @@ func _area(gun: Vector2, maximum: int) -> Vector2:
 		for step: int in range(1, reaches + 1):
 			var dist: float = minf(_row.range_m, step * _actions.aim_reach_step_m)
 			var spot: Vector2 = from + face * dist
-			var score: int = _score(face, spot)
+			var score: int = (
+				sweep.score_at(from, spot, maximum, high) if sweep != null else _score(face, spot)
+			)
 			if score > high and GhostDeploySpot.clear(_stage, from, spot):
 				high = score
 				cursor = face * dist
@@ -85,9 +91,6 @@ func _score(face: Vector2, spot: Vector2) -> int:
 	var special: bool = false
 	for foe: BotView.Hostile in _nearby:
 		match _form:
-			OhmStage.GHOST:
-				if spot.distance_to(foe.pos) > _row.radius_m and not _on_circuit(spot, foe.pos):
-					continue
 			HaulerStage.GHOST:
 				if _row.drops():
 					# n31: the dump is a full circle on the spot (or on Rivet, drop_at rivet).
@@ -110,7 +113,7 @@ func _score(face: Vector2, spot: Vector2) -> int:
 	bodies += _car_worth(side, spot)
 	if _require_fit and not _fits(bodies, machines, special):
 		return 0
-	return bodies + (10 * machines if _form == OhmStage.GHOST else 0)
+	return bodies
 
 
 ## n39: the bodies the car on Dent's lane would take when the ram sets it off (DentCarBomb).
@@ -125,16 +128,6 @@ func _car_worth(from: Vector2, spot: Vector2) -> int:
 	return worth
 
 
-## n39: a body on the line from Ohm at `spot` through Rivet is struck too (OhmCircuit).
-func _on_circuit(spot: Vector2, at: Vector2) -> bool:
-	if not SoulsN39.on():
-		return false
-	var from: Vector2 = _stage.arena.rivet.pos
-	var far: Vector2 = OhmCircuit.far_end(spot, from)
-	var near: Vector2 = Geometry2D.get_closest_point_to_segment(at, far, spot)
-	return near.distance_to(at) <= SoulsN39.shipped().circuit_half_m
-
-
 ## n39: a body the dump will not kill is worth two more when he lands on it (TonnagePin).
 func _pin_worth(at: Vector2, foe: BotView.Hostile) -> int:
 	if not SoulsN39.on() or foe.hp <= _row.dump_damage:
@@ -144,8 +137,7 @@ func _pin_worth(at: Vector2, foe: BotView.Hostile) -> int:
 
 func _special(foe: BotView.Hostile) -> bool:
 	return (
-		(_form == OhmStage.GHOST and foe.archetype == &"sentry_turret")
-		or (_form == OhmStage.GHOST and SoulsN39.on() and NewFoes.is_kind(foe.archetype))
+		(_form == OhmStage.GHOST and OhmBotSweep.special(foe, SoulsN39.on()))
 		or (_form == HaulerStage.GHOST and foe.archetype == &"war_machine")
 	)
 

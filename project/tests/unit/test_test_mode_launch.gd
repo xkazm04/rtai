@@ -93,6 +93,21 @@ func test_menu_lists_every_mode_with_its_strings() -> void:
 		var hint: StringName = row[2]
 		assert_ne(Loc.lookup(title), "", "%s has a name" % title)
 		assert_ne(Loc.lookup(hint), "", "%s has a hint" % hint)
-	assert_eq(Menu.MODES.size(), 5)
+	assert_eq(Menu.MODES.size(), 6)
+	assert_has(paths, TestModeLaunch.METER)
 	assert_has(paths, TestModeLaunch.CITY)
 	assert_has(paths, TestModeLaunch.ARENA)
+
+
+func test_six_opens_the_cab_with_the_selected_seed() -> void:
+	var menu: Menu = Menu.new()
+	var old: int = Menu.seed_value
+	Menu.seed_value = 19
+	menu.open_mode(5)
+	Menu.seed_value = old
+	menu.free()
+	assert_true(TestModeLaunch.handed(TestModeLaunch.METER))
+	var scene: PackedScene = load(TestModeLaunch.METER)
+	var cab: World = scene.instantiate()
+	assert_eq(cab._seed_from_args(), 19)
+	cab.free()

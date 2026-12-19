@@ -210,9 +210,9 @@ test('the CLI: --list launches nothing; --windowed opens on the second screen; a
   const log = say();
   const none = async () => { throw new Error('launched'); };
   assert.equal(await main(['--list', '--only=gauntlet'], { ...log, runner: none }), 0);
-  assert.match(log.lines[0], /^gauntlet@off\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n39=on --n40=off$/);
+  assert.match(log.lines[0], /^gauntlet@off\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n41=on --n42=off$/);
   assert.match(log.lines.at(-1), /^smoke: 4 run\(s\) planned, nothing launched$/);
-  assert.match(log.lines[3], /^gauntlet@on\+rain\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n40=on --sky-n39=rain$/, 'the sky the umbrella does not turn on');
+  assert.match(log.lines[3], /^gauntlet@on\+rain\s+res:\/\/dev\/gauntlet\/gauntlet\.tscn -- --bot=average --waves=1 --seed=1 --n42=on --sky-n39=rain$/, 'the sky the umbrella does not turn on');
   assert.equal(await main(['--only=no_such_mode'], { ...say(), runner: none }), 2);
   assert.equal(await main(['--arms=sideways'], { ...say(), runner: none }), 2);
   assert.equal(await main(['--tree=x', '--rev=y'], { ...say(), runner: none }), 2);
@@ -412,7 +412,7 @@ test('the CLI: --quick is the close\'s pair: headless on off and on only, then t
   const short = windowed.filter((c) => c.frames === String(CFG.quick.windowed.frames));
   assert.equal(short.length, CFG.quick.windowed.only.length * 2, 'the four cases, off and on');
   assert.equal(bosses.length, 5, 'then each boss longer, the night on');
-  assert.ok(bosses.every((c) => c.args.includes('--n40=on') && c.args.some((x) => x.startsWith('--boss='))));
+  assert.ok(bosses.every((c) => c.args.includes('--n42=on') && c.args.some((x) => x.startsWith('--boss='))));
   assert.match(log.lines.at(-1), /^smoke: PASS: quick, both passes: headless PASS, windowed PASS, bosses PASS/);
   assert.equal(await main(['--quick', '--both'], { ...say(), runner }), 2);
 });

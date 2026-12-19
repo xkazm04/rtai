@@ -19,6 +19,8 @@ var wrecks: Dictionary = {}
 var ram: Dictionary = {}
 var seat: Dictionary = {}
 var street_cars: Dictionary = {}
+## d40: the cars --cars-n40 adds to each gauntlet segment (street_rows).
+var street_cars_n40: Dictionary = {}
 var drive_by: Dictionary = {}
 
 
@@ -44,8 +46,28 @@ static func load_table(path: String) -> VehicleCombatRules:
 	r.ram = t.object(t.raw, "ram")
 	r.seat = t.object(t.raw, "seat")
 	r.street_cars = t.raw.get("street_cars", {})
+	r.street_cars_n40 = t.raw.get("street_cars_n40", {})
 	r.drive_by = t.raw.get("drive_by", {})
 	return r
+
+
+## The gauntlet street's parked car rows per segment id: `street_cars`, and with `more` (d40, the
+## n40 cars) each segment's `street_cars_n40` rows after its own (so a row's index stays its key).
+func street_rows(more: bool) -> Dictionary:
+	if not more:
+		return street_cars
+	var out: Dictionary = {}
+	for id: String in street_cars:
+		if id != "doc":
+			var own: Array = street_cars[id]
+			out[id] = own.duplicate()
+	for id: String in street_cars_n40:
+		if id != "doc":
+			var rows: Array = out.get(id, [])
+			var added: Array = street_cars_n40[id]
+			rows.append_array(added)
+			out[id] = rows
+	return out
 
 
 ## The factor a `weapon` hit takes on a car: DamageResist.factor_row on the car row with no plate

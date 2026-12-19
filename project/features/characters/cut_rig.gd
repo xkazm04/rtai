@@ -1,8 +1,6 @@
 class_name CutRig
 extends Node2D
-## A cutout (2D skeletal) character for the straight-down camera, ported from the spike
-## (gtai-spike evolve/project/game/cutrig.gd, the cutout lane's v2 rig) for Rivet, cops and peds.
-## The HOST owns movement and rules; the rig turns its velocity, facing, aim and clip triggers
+## The host owns movement and rules. This 2D rig turns velocity, facing, aim and clip triggers
 ## into a pose: speed-driven gait with world-planted feet (RigGait), torso counter-sway, a facing
 ## spring and hit springs (RigPose), aim IK and end-on arm cells (RigArm), the torch hose
 ## (RigHose), and the authored clip envelopes (RigClips). Parts are plain Sprite2D children with
@@ -33,6 +31,7 @@ var vel_in: Vector2 = Vector2.ZERO
 var face_to: float = 0.0
 var aiming: bool = false
 var aim_tell: bool = false
+var contact_steps: FoeHandoff
 var aim_at: Vector2 = Vector2.ZERO
 var gun_out: bool = false
 ## rivet-arsenal: how both arms hold the weapon while aiming (RigGrip.Kind; 0 = one hand).
@@ -144,6 +143,7 @@ func reset_state(at_facing: float) -> void:
 	gun_out = false
 	aiming = false
 	aim_tell = false
+	contact_steps = null
 	grip = 0
 	hold = &""
 	reload_k = -1.0

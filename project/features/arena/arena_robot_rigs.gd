@@ -33,6 +33,7 @@ var _hurt_seen: Dictionary[int, int] = {}
 var _dead: Dictionary[int, Fighter] = {}
 var _ticks: int = -1
 var _answer: RobotHitAnswer
+var _spares: RobotRigSpares = RobotRigSpares.new()  # d40: each kind's rig built before it arrives
 
 
 ## True for the fighters this view draws (ArenaRigs leaves them out of the cop feed).
@@ -55,6 +56,7 @@ func _process(_delta: float) -> void:
 	var steps: int = 0 if _ticks < 0 else mini(rigs.ticks_stepped - _ticks, MAX_STEPS)
 	_ticks = rigs.ticks_stepped
 	_bind_deaths()
+	_spares.step(self, arena)
 	if _answer == null and RobotHitAnswer.enabled():
 		_answer = RobotHitAnswer.new()
 		_answer.bind(self)
@@ -106,6 +108,8 @@ func _pose_fighter(h: Fighter, steps: int) -> void:
 	rig.visible = NewFoeCard.show_rig(self, h, rig, rig.visible)  # n39 foes
 	_row(h)
 	RigInput.apply(rig, _feed, 0)
+	if rig.t_alive == 0.0:
+		StreetPerformance.start_flat_robot(rig, h, arena)
 	_react(h, rig)
 	for _k: int in steps:
 		rig.drive(SimClock.TICK_DT)
@@ -120,9 +124,8 @@ func _pose_fighter(h: Fighter, steps: int) -> void:
 
 func _rig(h: Fighter) -> CutRig:
 	if not _by_id.has(h.id):
-		var rig: CutRig = CutRig.new()
-		add_child(rig)
-		rig.setup(FoeLooks.robot_plan(h.archetype, ThugPlan.build(), rig), RigVariant.rivet())
+		var rig: CutRig = _spares.take(self, h.archetype)
+		rig = RobotRigSpares.build(self, h.archetype) if rig == null else rig
 		rig.actor_id = h.id
 		rig.position = h.pos * SimConst.PX_PER_M
 		rig.snap_facing(h.facing.angle())

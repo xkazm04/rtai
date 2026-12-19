@@ -17,9 +17,13 @@ func test_cop_and_war_machine_rest_on_the_road_side_after_a_wall_hit() -> void:
 	assert_eq(wall.kind, "wall_high")
 	var hit: Vector2 = Vector2(block.start_x + 3.0, wall.at.y)
 	var foe: Fighter = arena.squad_ai.spawn_member(arena, hit, &"patrol_cop")
+	var prior: Vector2 = foe.pos
+	var forecast: Vector2 = s.street.rest.body_at(foe, hit)
+	assert_eq(foe.pos, prior)
 	foe.pos = hit
 	arena.damage(foe, foe.max_hp, arena.rivet.id, &"claw", &"melee")
 	assert_false(foe.alive())
+	assert_eq(foe.pos, forecast)
 	var expected: float = wall.at.y - wall.size.y * 0.5 - 1.65
 	assert_almost_eq(foe.pos.y, expected, 0.001)
 	foe.pos.y = wall.at.y + 5.0

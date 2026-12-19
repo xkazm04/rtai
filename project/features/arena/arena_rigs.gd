@@ -1,9 +1,6 @@
 class_name ArenaRigs
 extends RigHost
-## Dev flag --rigs: the arena's fighters drawn on the cast rigs (CharacterRigs, d5-cast) instead of
-## quest 1's stills and guard sprites (CastView is hidden). Rivet uses the RIVET rig. Squad
-## humans use the cop variants, and ArenaRobotRigs draws the machines. The render feed reads
-## positions in world pixels at SimConst.PX_PER_M without changing the sim or drawing RNG.
+## CharacterRigs draws Rivet and the human squad. ArenaRobotRigs draws machines.
 
 const DOWN_FLAGS: int = RigFeed.Flag.DEAD | RigFeed.Flag.DOWN
 ## The rig focus sits ahead of Rivet; wave members beyond its full rigs use arena wave cards.
@@ -77,6 +74,7 @@ func attach(p_stage: CollectCallStage, view: CollectCallView, ctx: WorldContext)
 	_add_robots(layer, p_stage.arena, view.blood)
 	wave_cards = ArenaWaveCards.attach(rigs, p_stage.arena.hostiles)
 	SquadOverlay.attach(rigs, arena_stage, self)
+	SquadCarPose.attach(self)
 	for t: ArenaTargets.Target in arena_stage.targets.targets:
 		var look: Vector2i = ReactLineBot.look_of(t.spawn.id)
 		if look.x >= 0:
@@ -217,6 +215,8 @@ func _put(i: int, who: Fighter, kind: BodyPlan.Kind) -> void:
 		f.clip[i] = RigClips.Clip.HIT  # the flinch, away from Rivet
 		f.clip_arg[i] = (who.pos - stage.arena.rivet.pos).angle()
 	_hurt_seen[who.id] = who.hurt_tick
+	if i > 0 and stage != null and EnemyRigFeed.contact_actor(stage.arena, who):
+		f.flags[i] |= RigFeed.Flag.CONTACT
 
 
 ## The LOD bubble's centre (m). human-reactions: the middle of the box around Rivet, the point

@@ -39,3 +39,15 @@ static func gate(e: EnemyAgent, pit: EnemyPit) -> Vector2:
 	var from: float = 1.0 if e.pos.x >= pit.rivet_pos.x else -1.0
 	var y: float = mid + side * (pit.bounds.size.y * 0.5 - KERB_IN_M)
 	return Vector2(pit.rivet_pos.x + from * GATE_M, y)
+
+
+## The member's normal orbit once it sees Rivet.
+static func orbit(e: EnemyAgent, pit: EnemyPit, press: float) -> Vector2:
+	var ring: float = (
+		e.arch.preferred_m * (1.0 if e.melee() else 1.0 - press)
+		if e.token
+		else lerpf(e.arch.attack_m, e.arch.preferred_m, minf(e.arch.aggression + press, 1.0))
+	)
+	if pit.tactics != null:  # n39 --squad-tactics: to its slot, off a mate's line
+		return pit.tactics.strafe(e, pit, ring)
+	return EnemyBrain.strafe(e, pit.rivet_pos, ring)

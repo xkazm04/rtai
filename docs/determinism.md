@@ -4,6 +4,16 @@
 - **SHOULD:** the native sim is bit-identical across machines.
 - **Never deterministic:** Godot physics and rendering. Nothing a test asserts or a replay
   reproduces may depend on them (SIM-03).
+- **Across OSes, GDScript is not bit-identical.** Godot's `sin`/`cos`/`Vector2.rotated()` call the
+  platform libm, and glibc (Linux CI) and the MSVC runtime (Windows) round some inputs a last ulp
+  apart (2026-12-18 probe: 128 of 20000 `sin`/`cos` inputs). A pinned digest of GDScript sim state
+  that passes through them is therefore pinned per OS (`OS.get_name()`: `Windows`, `Linux`), as in
+  `scenario_replay_60s` and `test_rivet_cover`; take the Linux value from the CI `tests`/`evidence`
+  log line (the GitHub runner is the reference), never by deleting the pin. Even one OS is not one
+  answer: the same Godot and glibc 2.39 in Docker on a Ryzen 7800X3D gave `test_rivet_cover`
+  `24f1d43c...` where the runner gives `9ce939bd...`, and moved `test_foe_gait`'s legacy trace,
+  which the runner matches to Windows. The native core (`/fp:strict`, + - * / sqrt floor only) is
+  the cross-machine path.
 
 ## Mechanics (landed in F-05)
 

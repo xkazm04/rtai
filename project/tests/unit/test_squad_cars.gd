@@ -170,3 +170,29 @@ func test_a_man_away_from_any_car_sees_nothing_new() -> void:
 	assert_false(SquadBonnet.sees(map, pit, Vector2(0, 5)))
 	pit.tactics.n40 = null
 	assert_false(SquadBonnet.sees(map, pit, Vector2(1.3, CAR.end.y + 0.7)))
+
+
+func test_axis_choice_keeps_all_three_horizontal_posts_in_the_same_order() -> void:
+	for centre: Vector2 in [Vector2.ZERO, Vector2(26.4, -4.7), Vector2(-7.3, 5.2)]:
+		var box: Rect2 = Rect2(CAR.position + centre, CAR.size)
+		for x: float in [-9.0, 0.0, 9.0]:
+			for y: float in [-11.0, 0.0, 11.0]:
+				for radius: float in [0.2, 0.35, 0.48]:
+					var threat: Vector2 = centre + Vector2(x, y)
+					var before: Array[Vector2] = SquadCars.spots(box, threat, radius)
+					assert_eq(SquadCars.spots(box, threat, radius, true), before)
+
+
+func test_a_vertical_post_keeps_the_old_order_when_disabled() -> void:
+	LaunchArgs.parse(["--n40=on", "--squad-n41=off"])
+	var box: Rect2 = SquadCarBoxes.of(Vector2.ZERO, Vector2.UP)
+	map = GuardRouteMap.new(Rect2(-20, -14, 40, 28), [box], null, 0.4)
+	var arena: CombatArena = _arena()
+	var pit: EnemyPit = arena.squad_ai.pit
+	pit.rivet_pos = Vector2.RIGHT * 9.0
+	var cars: SquadCars = pit.tactics.n40.cars
+	cars.boxes = [box]
+	var mind: SquadMind = _member(arena, Vector2(-1.65, -1.3))
+	assert_true(_order(arena, mind).is_finite())
+	assert_eq(cars.held[mind.agent.id].y, 0.0)
+	assert_null(cars.scatter)

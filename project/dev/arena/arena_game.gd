@@ -48,7 +48,7 @@ var _probe: DrawOrderProbe = (
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Ink.CREAM)
-	var args: ArenaArgs = ArenaArgs.parse()
+	var args: ArenaArgs = TestModeLaunch.attach(self)
 	px_per_m = args.number("--ppm", 48.0 if args.text("--arena") == "alley" else px_per_m)
 	_shot = args.text("--shot")
 	_shot_tick = int(args.number("--shot-tick", 600.0))

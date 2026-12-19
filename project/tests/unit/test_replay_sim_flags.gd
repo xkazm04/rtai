@@ -45,3 +45,53 @@ func test_a_tape_names_the_n33_to_n35_sim_flags_and_replays_without_them_on_the_
 	assert_false(DamageResist.on(), "the tape's --damage-types=off wins")
 	assert_eq(LaunchArgs.value("--foe-wall"), "hold")
 	assert_false(RobotDeathType.on())
+
+
+func test_the_taped_squad_car_rule_wins_over_the_playback_command_line() -> void:
+	for recorded: String in ["on", "off"]:
+		var arg: String = "--squad-n41=" + recorded
+		var tape: ReplayLog = _record(["--n41=on", arg])
+		var flags: Array = tape.to_dict().get("flags", [])
+		assert_has(flags, arg)
+		assert_eq(tape.save(_path), OK)
+		LaunchArgs.parse(["--n41=on", "--squad-n41=" + ("off" if recorded == "on" else "on")])
+		assert_eq(SquadCarBreak.enabled(), recorded != "on")
+		assert_not_null(ControlsReplay.load_for_playback(_path))
+		assert_eq(SquadCarBreak.enabled(), recorded == "on")
+		assert_eq(SquadCars.new().scatter != null, recorded == "on")
+
+
+func test_a_taped_parent_squad_veto_survives_the_n41_umbrella() -> void:
+	var tape: ReplayLog = _record(["--n41=on", "--squad-n40=off"])
+	var flags: Array = tape.to_dict().get("flags", [])
+	assert_has(flags, "--squad-n40=off")
+	assert_has(flags, "--squad-n41=on")
+	assert_eq(tape.save(_path), OK)
+	LaunchArgs.parse(["--n41=on", "--squad-n40=on"])
+	assert_true(SquadN40.enabled())
+	assert_not_null(ControlsReplay.load_for_playback(_path))
+	assert_true(SquadCarBreak.enabled())
+	assert_false(SquadN40.enabled())
+
+
+func test_pre_promotion_header_keeps_the_old_profile_and_explicit_lane() -> void:
+	LaunchArgs.parse(["--n41=on"])
+	assert_true(ReplayFlags.restore({"flags": ["--squad-n41=on"]}, []))
+	assert_false(LaunchArgs.on("--n41"))
+	assert_false(LaunchArgs.on("--relay-n41"))
+	assert_true(LaunchArgs.on("--squad-n41"))
+
+
+func test_n42_decisions_follow_the_header_across_promotion() -> void:
+	for mode: String in ["on", "off"]:
+		var tape: ReplayLog = _record(["--n42=on", "--mind-n42=" + mode])
+		assert_eq(tape.save(_path), OK)
+		LaunchArgs.parse(["--n42=off" if mode == "on" else "--n42=on"])
+		assert_not_null(ControlsReplay.load_for_playback(_path))
+		assert_eq(LaunchArgs.value("--mind-n42"), mode)
+	LaunchArgs.parse(["--n42=on"])
+	assert_true(ReplayFlags.restore({"flags": ["--n41=on"]}, []))
+	assert_false(LaunchArgs.on("--mind-n42"))
+	assert_true(LaunchArgs.on("--n41"))
+	assert_true(ReplayFlags.restore({"flags": ["--n41=on", "--mind-n42=on"]}, []))
+	assert_true(LaunchArgs.on("--mind-n42"))

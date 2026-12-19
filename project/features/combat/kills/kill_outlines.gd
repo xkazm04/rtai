@@ -6,7 +6,8 @@ extends RefCounted
 ## 1.5-2.7 ms polygon trace even when the pixels were kept). The polygons are baked offline into
 ## `kill_outlines.json` by `node tools/dev/run.mjs bake_kill_outlines` (KillOutlineCensus names the
 ## strips), from the same pixels with the same trace (`measure`), so placement is identical; a strip
-## the table lacks, or whose size moved, falls back to the read. `--impact-n40` (or `--n40`) only.
+## the table lacks, or whose size moved, falls back to the read. On by default since d40
+## (ImpactN40.warm).
 
 const PATH: String = "res://data/generated/kill_outlines.json"
 const SCHEMA: String = "gtai.kill-outlines/1"
@@ -46,7 +47,7 @@ static func centred(poly: PackedVector2Array, cell: Vector2i) -> PackedVector2Ar
 ## The baked outline of `frame` (centred), or empty: flag off, a strip not in the table, or one
 ## whose size no longer matches the bake.
 static func baked(tex: Texture2D, grid: Vector2i, frame: Vector2i) -> PackedVector2Array:
-	if tex == null or tex.resource_path.is_empty() or not ImpactN40.on():
+	if tex == null or tex.resource_path.is_empty() or not ImpactN40.warm():
 		return PackedVector2Array()
 	var strip: Dictionary = table().get(tex.resource_path, {})
 	var size: Array = strip.get("size", [0.0, 0.0])
@@ -101,7 +102,7 @@ static func table() -> Dictionary:
 
 ## Parses the table now when the pass is on (FightWarm.attach: behind the load, not at a kill).
 static func warm() -> void:
-	if ImpactN40.on():
+	if ImpactN40.warm():
 		@warning_ignore("return_value_discarded")
 		table()
 

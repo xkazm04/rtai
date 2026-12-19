@@ -1,12 +1,9 @@
 class_name SquadCars
 extends RefCounted
-## n40 squad: the gauntlet's parked street cars are the wave's cover. While Rivet is slower than
-## SLOW_MPS, a gunman that takes cover (cover_bias, no signature move of its own) with a free car
-## spot within GO_M, whose run passes no nearer than PAST_M to Rivet, runs to it: behind the car
-## from Rivet, the far long side's two spots (bonnet and boot) or the far end's one; PER_CAR men a
-## car, MAX_HELD in all. At his spot he fights and fires over the car (SquadBonnet). When Rivet
-## comes round, he takes the new far side of the same car (the car stays between them), or holds
-## on LOST_TICKS; a Rivet at the car (NEAR_CAR_M) ends it.
+## Gunmen run to nearby free bonnet or boot posts while Rivet is slow.
+## They fire over the car (SquadBonnet) and change sides to keep it between
+## themselves and Rivet. Losing cover ends the hold after LOST_TICKS.
+## An approach inside NEAR_CAR_M ends it immediately.
 
 const GO_M: float = 8.0
 const PAST_M: float = 3.0
@@ -33,6 +30,7 @@ var took: int = 0
 var turned: int = 0
 var over_rounds: int = 0
 var stand_ticks: int = 0
+var scatter: SquadCarBreak = SquadCarBreak.new() if SquadCarBreak.enabled() else null
 var _where: SquadCarBoxes = SquadCarBoxes.new()
 
 
@@ -41,40 +39,52 @@ static func is_car(box: Rect2) -> bool:
 
 
 func note(arena: CombatArena, pit: EnemyPit) -> void:
-	_where.read(arena)
+	var watch: bool = pit.tactics != null and pit.tactics.reconsider
+	_where.read(arena, scatter != null or (watch and GauntletCombat.regular_wave(arena)))
 	boxes = _where.boxes
 	var alive: Dictionary[int, bool] = {}
 	for e: EnemyAgent in pit.agents:
 		if e.alive():
 			alive[e.id] = true
+	if scatter != null:
+		scatter.prune(alive, pit.tick)
 	for id: int in held.keys():
-		if not alive.has(id) or not boxes.has(car_of[id]):
-			release(id)
+		if alive.has(id) and boxes.has(car_of[id]):
+			continue
+		var squad: ArenaSquad = arena.squad_ai
+		if alive.has(id) and squad != null and squad.minds.has(id):
+			SquadPosts.removed(squad.minds[id], pit, held[id])
+			if scatter != null:
+				scatter.gone(squad.minds[id], held[id], car_of[id], pit)
+		release(id)
 
 
 func release(id: int) -> void:
 	@warning_ignore("return_value_discarded")
 	held.erase(id)
+	if scatter != null:
+		scatter.up(id)
 	@warning_ignore("return_value_discarded")
 	lost.erase(id)
 	@warning_ignore("return_value_discarded")
 	car_of.erase(id)
 
 
-## The velocity of a member at or on its way to a car (INF: no car for it, its brain decides).
 func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
+	if scatter != null and scatter.exits.has(e.id):
+		return scatter.order(mind, pit, map)
 	if boxes.is_empty() or e.melee() or mind.sig != null or e.arch.cover_bias <= 0.0:
 		return Vector2.INF
 	if held.has(e.id):
 		return _keep(mind, pit, map)
-	if (pit.tick + e.id) % LOOK_TICKS != 0 or held.size() >= MAX_HELD:
-		return Vector2.INF
-	if pit.rivet_vel.length() > SLOW_MPS:  # a Rivet on the run: no sprint to a car he passes
+	var wait: bool = mind.decision != null and pit.tick < mind.decision.look_again
+	var full: bool = held.size() >= MAX_HELD or wait
+	if full or (pit.tick + e.id) % LOOK_TICKS != 0 or pit.rivet_vel.length() > SLOW_MPS:
 		return Vector2.INF
 	for box: Rect2 in boxes:
 		var at: Vector2 = _spot_at(box, e, pit, GO_M, true)
-		if at.is_finite():
+		if SquadPosts.accepts(mind, pit, at):
 			_take(e.id, box, at)
 			took += 1
 			Log.info(
@@ -84,8 +94,7 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	return Vector2.INF
 
 
-## A holder keeps his car: a spot that stops hiding him is traded for the new far side of the same
-## car (the car stays between them); with none he holds on LOST_TICKS; a Rivet at the car ends it.
+## Keep the car between the member and Rivet. Allow LOST_TICKS if no better post is free.
 func _keep(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
 	var box: Rect2 = car_of[e.id]
@@ -97,7 +106,7 @@ func _keep(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		lost.erase(e.id)
 		return _go(mind, pit, map)
 	var again: Vector2 = _spot_at(box, e, pit, TURN_M, false)
-	if again.is_finite():
+	if again.is_finite() and not SquadPosts.occupied(mind, pit, again):
 		_take(e.id, box, again)
 		turned += 1
 		return _go(mind, pit, map)
@@ -117,16 +126,20 @@ func _go(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
 	var at: Vector2 = held[e.id]
 	e.goal = at
-	# FLANK on the way and ENGAGE at the car: never COVER, whose peek ends the token before the
-	# round (the car man fights from his car; his token runs out as a strafer's does).
+	if mind.decision != null:
+		mind.decision.remember(mind, pit, true)
 	mind.motion = EnemyAgent.State.FLANK
 	e.state = EnemyAgent.State.FLANK
 	if e.pos.distance_to(at) <= AT_M:
 		mind.motion = EnemyAgent.State.ENGAGE
 		e.state = EnemyAgent.State.ENGAGE
 		stand_ticks += 1
+		if scatter != null:
+			scatter.stand(e.id, pit.tick)
 		e.facing = e.pos.direction_to(pit.rivet_pos)
 		return Vector2.ZERO
+	if scatter != null:
+		scatter.up(e.id)
 	if not map.clear_line(e.pos, at):
 		return mind.walk_to(at, map)
 	return EnemyMotor.arrive(e, at, e.arch.speed_mps, 0.03)
@@ -150,7 +163,7 @@ func _spot_at(box: Rect2, e: EnemyAgent, pit: EnemyPit, reach: float, fresh: boo
 		return Vector2.INF
 	var best: Vector2 = Vector2.INF
 	var best_d: float = reach
-	for at: Vector2 in spots(box, pit.rivet_pos, e.radius()):
+	for at: Vector2 in spots(box, pit.rivet_pos, e.radius(), scatter != null):
 		var d: float = e.pos.distance_to(at)
 		if d >= best_d or (fresh and _past_rivet(e.pos, at, pit.rivet_pos)) or _taken(at):
 			continue
@@ -160,16 +173,18 @@ func _spot_at(box: Rect2, e: EnemyAgent, pit: EnemyPit, reach: float, fresh: boo
 	return best
 
 
-## The spots behind `box` from `threat`: the far long side's two (bonnet and boot) and the far
-## end's one. Callers keep those that hide and lie in the street (a kerb car's far long side is
-## usually the wall, so the end is what is left).
-static func spots(box: Rect2, threat: Vector2, radius: float) -> Array[Vector2]:
+## Callers keep hidden street-side posts or the far end of a parked car.
+static func spots(
+	box: Rect2, threat: Vector2, radius: float, oriented: bool = false
+) -> Array[Vector2]:
 	var c: Vector2 = box.get_center()
 	var half: Vector2 = box.size * 0.5
 	var d: Vector2 = threat - c
 	var off: float = radius + GAP_M
 	var y: float = c.y - (signf(d.y) if d.y != 0.0 else 1.0) * (half.y + off)
 	var x: float = c.x - (signf(d.x) if d.x != 0.0 else 1.0) * (half.x + off)
+	if oriented and half.y > half.x:
+		return [Vector2(x, c.y - END_M), Vector2(x, c.y + END_M), Vector2(c.x, y)]
 	return [Vector2(c.x - END_M, y), Vector2(c.x + END_M, y), Vector2(x, c.y)]
 
 

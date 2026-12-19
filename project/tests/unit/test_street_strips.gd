@@ -67,3 +67,17 @@ func test_the_gib_and_char_grids_go_through_the_cache() -> void:
 			assert_true(StreetStrips.known(GibCardPieces.GRIDS[row]))
 			return
 	pass_test("no gib grid on disk")
+
+
+func test_collect_skips_an_unrequested_path_and_never_reloads_a_cached_strip() -> void:
+	StreetStrips.reset_stats()
+	var unrequested: String = DIR + "no_strip_requested.png"
+	assert_true(StreetStrips.collect_if_ready(unrequested))
+	assert_false(StreetStrips.known(unrequested))
+	var path: String = DIR + "p70/ped_worker_walk.png"
+	var texture: Texture2D = StreetStrips.get_tex(path)
+	var before: Dictionary = StreetStrips.stats()
+	assert_true(StreetStrips.collect_if_ready(path))
+	assert_same(StreetStrips.get_tex(path), texture)
+	assert_eq(StreetStrips.stats(), before)
+	StreetStrips.reset_stats()

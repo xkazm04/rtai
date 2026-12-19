@@ -28,19 +28,23 @@ static func attach(arena: CombatArena, play: Callable) -> void:
 	if not DuelParry.on(arena) or not NewFoesN40.on():
 		return
 	var tally: StanceTally = arena.duel.stance.tally
+	var watch: WeakRef = weakref(arena)
 	@warning_ignore_start("return_value_discarded")
-	tally.broke.connect(func(foe: Fighter) -> void: _cue(play, BREAK, foe, foe.pos, arena.tick))
+	tally.broke.connect(func(foe: Fighter) -> void: _cue(watch, play, foe, foe.pos, false))
 	tally.finished.connect(
-		func(foe: Fighter, at: Vector2) -> void: _later(play, FINISH, foe, at, arena.tick)
+		func(foe: Fighter, at: Vector2) -> void: _cue(watch, play, foe, at, true)
 	)
 	@warning_ignore_restore("return_value_discarded")
 
 
-static func _cue(
-	play: Callable, cues: Dictionary[StringName, StringName], foe: Fighter, at: Vector2, tick: int
-) -> void:
-	if cues.has(foe.archetype):
-		play.call(cues[foe.archetype], at, tick)
+static func _cue(watch: WeakRef, play: Callable, foe: Fighter, at: Vector2, finish: bool) -> void:
+	var arena: CombatArena = watch.get_ref()
+	if arena == null or not play.is_valid():
+		return
+	if finish:
+		_later(play, FINISH, foe, at, arena.tick)
+	elif BREAK.has(foe.archetype):
+		play.call(BREAK[foe.archetype], at, arena.tick)
 
 
 ## The finisher's moment already starts the slam, the kill, the hit and the death (AudioService
@@ -57,4 +61,8 @@ static func _later(
 		play.call(id, at, tick)
 		return
 	@warning_ignore("return_value_discarded")
-	tree.create_timer(PART_DELAY_S).timeout.connect(func() -> void: play.call(id, at, tick))
+	tree.create_timer(PART_DELAY_S).timeout.connect(
+		func() -> void:
+			if play.is_valid():
+				play.call(id, at, tick)
+	)

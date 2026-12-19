@@ -25,6 +25,7 @@ func _ready() -> void:
 	while s.tick() < from_tick and not _driver.done():
 		_driver.act()
 		s.step()
+	NodeSpans.attach(self, ArenaArgs.parse())
 	for i: int in 30:
 		await get_tree().process_frame
 	_last_us = Time.get_ticks_usec()
@@ -59,6 +60,7 @@ func _finish() -> void:
 		"max_ms": sorted[-1] / 1000.0 if not sorted.is_empty() else 0.0,
 		"wall_ms": _times.map(func(us: int) -> float: return us / 1000.0),  # d9-perf: ab.mjs `quest1`
 		"vsync": "off",
+		"strips": StreetStrips.stats(),
 		"size":
 		[get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y],
 	}

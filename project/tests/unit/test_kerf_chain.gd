@@ -162,3 +162,10 @@ func test_a_robot_in_the_file_takes_the_robot_cut() -> void:
 	assert_false(first.alive())
 	var cut: float = ghost.strike.attacks.num(&"kerf", &"robot_damage")
 	assert_almost_eq(robot.hp, 100.0 - cut, 0.001)
+
+
+func test_preview_before_first_pilot_tick_has_no_follow_up_targets() -> void:
+	var first: Fighter = _spawn(Vector2(5, 0))
+	var chain: KerfChain = ghost.dump.kerf.chain
+	ghost.dump.stage_now = null
+	assert_true(chain.plan(ghost, Vector2.ZERO, first).is_empty())

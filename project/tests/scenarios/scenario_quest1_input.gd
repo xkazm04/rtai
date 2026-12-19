@@ -5,15 +5,30 @@ extends Scenario
 ## samples them into TickInput, and StagePilot moves Rivet. The run is recorded and the log
 ## replays bit-identically on a fresh session (SIM-05). Leaves quest1-input.json.
 
+const BEFORE: String = "1111b382a4df6c875c9e75718faa4c281cbd340b947ab5905982691691f8bbb2"
+const PROMOTED: String = "dcb2e76a37860eb0241dc4873a8c5758017df2edc8863daed2d652e20e11bdea"
 const EVIDENCE_FILE: String = "quest1-input.json"
 const TIMEOUT_TICKS: int = 25 * 60 * SimClock.TICK_RATE
 const LOAD_BEAT: String = "b4-dock"
 var _save_path: String = TestTmp.dir("quest1").path_join("checkpoint.json")
-var _log_path: String = TestTmp.dir("quest1").path_join("input-run.replay.json")
-## The run's input log, kept for the exported exe's own --replay check (build/evidence).
+## The exported exe checks this input log with --replay.
+var _log_path: String
+var _expected: String
 
 
 func run(tree: SceneTree) -> String:
+	# Keep the original golden too. The new pilot reaches hot-walk one tick earlier.
+	LaunchArgs.parse(["--n41=off"])
+	var control: String = _run_profile(tree, BEFORE)
+	LaunchArgs.parse()
+	if control != "":
+		return "pre-promotion control: " + control
+	return _run_profile(tree, PROMOTED)
+
+
+func _run_profile(tree: SceneTree, expected: String) -> String:
+	_expected = expected
+	_log_path = TestTmp.dir("quest1").path_join(expected.left(8) + ".replay.json")
 	var scene: PackedScene = load("res://boot/quest1.tscn") as PackedScene
 	var game: Quest1Game = scene.instantiate() as Quest1Game
 	game.save_path = ""
@@ -46,7 +61,8 @@ func run(tree: SceneTree) -> String:
 	if reason == "":
 		reason = _check_restart(game)
 	out["verdict"] = "pass" if reason == "" else reason
-	var write_error: String = write_evidence(EVIDENCE_FILE, out)
+	var file: String = EVIDENCE_FILE if expected == PROMOTED else "quest1-input-before.json"
+	var write_error: String = write_evidence(file, out)
 	Log.info("scenario", "quest1 input: %s" % JSON.stringify(out))
 	game.free()
 	return reason if reason != "" else write_error
@@ -87,9 +103,7 @@ func _verdict(s: Quest1Session, log: ReplayLog, out: Dictionary) -> String:
 		return "not paid: state %s at beat %s, tick %d" % at
 	if log.input_changes() < 100:
 		return "too few input changes (%d): the input path was idle" % log.input_changes()
-	# n31 melee 03p3: re-pinned for the kill feed's state only (on by default; --kill-feed=off gives
-	# 08e20727.. with the same ticks, kills, shots and checkpoints); quest 1's script is unchanged
-	if log.final_hash != "1111b382a4df6c875c9e75718faa4c281cbd340b947ab5905982691691f8bbb2":
+	if log.final_hash != _expected:
 		return "quest 1 input final hash changed: " + log.final_hash
 	LaunchArgs.parse(["--controls=legacy" if s.actions.wheel else "--controls=wheel"])
 	var loaded: ReplayLog = ControlsReplay.load_for_playback(_log_path) if out.log_saved else null
@@ -102,7 +116,10 @@ func _verdict(s: Quest1Session, log: ReplayLog, out: Dictionary) -> String:
 	var divergence: String = again.world.verify_replay(loaded)
 	if again.actions.wheel != s.actions.wheel:
 		divergence = "quest replay opened with different controls from the recording"
-	LaunchArgs.parse()
+	if _expected == BEFORE:
+		LaunchArgs.parse(["--n41=off"])
+	else:
+		LaunchArgs.parse()
 	out["replay"] = "identical" if divergence == "" else divergence
 	again.world.free()
 	bus.free()

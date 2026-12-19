@@ -60,6 +60,12 @@
     },
     {
       "flags": [],
+      "id": "meter",
+      "scene": "res://dev/meter/meter.tscn",
+      "title": "One more block · the two-stop cab challenge"
+    },
+    {
+      "flags": [],
       "id": "test_menu",
       "scene": "res://dev/test_menu/test_menu.tscn",
       "title": "The test menu: pick a mode in the game"
