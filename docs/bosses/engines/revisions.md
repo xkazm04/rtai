@@ -1,6 +1,10 @@
 # Reviewing the playable revisions · 17 December
 
-Open `build/round/index.html` in the original checkout. Everything on the page
+This is a record of the December exercise. The [subengine library](README.md)
+has the current play commands. The following instructions apply to a retained
+copy of the local recordings and report.
+
+Open `build/round/index.html` in that checkout. Everything on the page
 runs offline. The films use scripted inputs in the playable Godot scenes.
 To try the controls, use `Play board.cmd` or the matching `Play <badge>.cmd`
 in that folder. Use `Play B1.cmd` for the boss workshop. The launchers depend on the repository, Node and the local

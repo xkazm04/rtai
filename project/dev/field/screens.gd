@@ -88,8 +88,13 @@ func roster(previous: String) -> void:
 	_language = _button(footer, _wording(), _toggle_language)
 	@warning_ignore("return_value_discarded")
 	_button(footer, tr(&"DELIVERY__QUIT"), _exit)
-	if _focus:
-		_focus.grab_focus.call_deferred()
+	_focus_current.call_deferred()
+
+
+## A caller can replace the sheet before the deferred focus request runs.
+func _focus_current() -> void:
+	if is_inside_tree() and is_instance_valid(_focus) and _focus.is_inside_tree():
+		_focus.grab_focus()
 
 
 func _pick(id: String) -> void:
@@ -119,7 +124,7 @@ func pause(id: String, result: StringName, interactive: bool = true) -> void:
 		_language = _button(_panel, _wording(), _toggle_language)
 	if not _focus:
 		_focus = retry
-	_focus.grab_focus.call_deferred()
+	_focus_current.call_deferred()
 
 
 func _loss(id: String) -> StringName:

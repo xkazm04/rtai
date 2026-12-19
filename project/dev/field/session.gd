@@ -11,6 +11,7 @@ var game: Node
 var ticks: int = 0
 var outcome: StringName
 var _receipt: Dictionary = {}
+var _advancing: bool = false
 
 
 ## Only trusted in-process callers supply a context. It never names a scene.
@@ -74,24 +75,42 @@ static func accepts_script(script: Script) -> bool:
 
 
 func advance(pilot: bool) -> StringName:
-	if id.is_empty() or not outcome.is_empty():
+	if id.is_empty() or _advancing or not outcome.is_empty():
 		return outcome
-	if not is_instance_valid(game):
-		return _finish(&"cancelled", {})
+	_advancing = true
+	_step(pilot)
+	_advancing = false
+	return outcome
+
+
+## Signals inside advance or report can synchronously close the scene.
+## Recheck ownership after each call before reading or publishing anything.
+func _active() -> bool:
+	if not is_instance_valid(game) or game.is_queued_for_deletion():
+		cancel()
+	return outcome.is_empty()
+
+
+func _step(pilot: bool) -> void:
+	if not _active():
+		return
 	ticks += 1
 	game.call(&"advance", pilot)
+	if not _active():
+		return
 	var result: StringName = game.get(&"outcome")
 	if result.is_empty():
-		return result
+		return
 	if result not in FINAL:
-		return _finish(&"invalid", {})
+		_finish(&"invalid", {})
+		return
 	var details: Dictionary = game.call(&"report")
-	return _finish(result, details)
+	if _active():
+		_finish(result, details)
 
 
 func cancel() -> void:
-	if not id.is_empty() and outcome.is_empty():
-		@warning_ignore("return_value_discarded")
+	if not id.is_empty():
 		_finish(&"cancelled", {})
 
 
@@ -99,7 +118,9 @@ func receipt() -> Dictionary:
 	return _receipt.duplicate(true)
 
 
-func _finish(result: StringName, details: Dictionary) -> StringName:
+func _finish(result: StringName, details: Dictionary) -> void:
+	if not outcome.is_empty():
+		return
 	outcome = result
 	_receipt = {
 		"schema": SCHEMA,
@@ -109,7 +130,6 @@ func _finish(result: StringName, details: Dictionary) -> StringName:
 		"mission": details.duplicate(true),
 	}
 	settled.emit(receipt())
-	return result
 
 
 ## Movie Maker needs a tail with the picture still mounted and the mixer empty.

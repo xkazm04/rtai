@@ -124,8 +124,14 @@ func _physics_process(_dt: float) -> void:
 func advance(pilot: bool) -> void:
 	if not _run or _ending:
 		return
-	var result: StringName = _run.advance(pilot)
-	if not result.is_empty():
+	var active: FieldSession = _run
+	var result: StringName = active.advance(pilot)
+	# A completion listener may already have returned to the board or started another job.
+	if active != _run or result.is_empty():
+		return
+	if result == &"cancelled":
+		_menu()
+	else:
 		_ending = true
 		_pause(result)
 

@@ -19,12 +19,19 @@ They have no authority over campaign progress, saves, money or quest rewards.
 | Can I break the firing line and still hold the target? | [10 · Blackout Overpass](mail.md) | Flight, independent aim, attack timing and a squadron leader |
 | Which part of the body tells me to act? | [Boss workshop](boss.md) | Servo and Kiln share a separate combat host and swappable styles |
 
-## Review all modes offline
+## Start from a clean checkout
 
-Open `build/round/index.html` in the original checkout for the [17 December
-revisions](revisions.md). It covers ten playable side missions and two bosses.
-Eight entries have new recordings. See **Run data** for live timings, and **4K**
-for HUD-free stills. Run `node tools/dev/round.mjs --check` to verify the report.
+With Git LFS assets present and the pinned Godot installed, run
+`node tools/dev/field.mjs play` for the ten missions or
+`node tools/dev/boss3d.mjs play` for the boss workshop. Append a two-digit
+mission id to the first command to go straight to that job. For a quick
+headless run, use `node tools/dev/field.mjs check 08`.
+
+The [17 December review](revisions.md) describes the original exercise.
+Its movies, editorial marks and HTML pages are disposable local outputs.
+If you still have that set, open `build/round/index.html` and use
+`node tools/dev/round.mjs --check` to verify it. For a new campaign job,
+start with fresh runs using the commands below.
 
 The earlier review, `build/review/index.html`, includes nine missions, Servo
 and Kiln, plus Dockstrike as a concept. The two reviews keep separate notes.
@@ -87,6 +94,25 @@ The adapter boundary is exercised by `test_field_session.gd`, the board walk
 and the chained tour. A future release needs an explicit production adapter,
 scenario validation, save policy and authored outcomes. Keep the current
 development host out of release exports.
+
+## What survives a change of genre
+
+Keep the rules of the attempt in the host and the rules of the fight, race
+or puzzle in the job. A customer of the session only needs to know which
+attempt ended and what it reported. These are the boundaries worth testing.
+
+| Failure to provoke | Invariant to keep | Test to start with |
+| --- | --- | --- |
+| A scoring callback advances again, cancels or queues the scene for deletion | One outer tick. A cancellation during scoring or reporting wins over the pending score. Publish one copied result. | [Attempt and host](../../../project/tests/unit/test_field_session.gd) |
+| A listener opens another job before the old update returns | Compare the actual session object after the call. A retry can reuse the same mission id. Only the current board can take focus or present results. | [Board](../../../project/tests/unit/test_field_board.gd) and [tour](../../../project/dev/field/tour.gd) |
+| A car slides along a barrier and a second hit moves it back into traffic | Check the final positions after all corrections. Also check the path across the tick for a narrow target that ends outside the hull. | [Clearance](../../../project/tests/unit/test_exit_clearance.gd) and [contacts](../../../project/tests/unit/test_exit_contacts.gd) |
+| A sword hits the intended pose in one recording | Exercise distance, lateral motion and height separately. Record the blade position at the damage tick and retain the misses. | [Reach](../../../project/tests/unit/test_servo_reach.gd) and [weapon handling](weapon_handling.md) |
+| A movie looks smooth while play stutters | Match mission counters and active ticks across separate play and capture runs. Measure intervals during play. Compare picture quality at corresponding simulation ticks. | [Review checks](../../../tools/dev/round_evidence.test.mjs) |
+
+The single-result guarantee ends at the lifetime of the attempt. A future
+quest that grants rewards across save and load must persist its own attempt
+identity and reward decision. A mission id alone would suppress a legitimate
+replay. A fresh runtime object alone would pay twice after loading a save.
 
 ## Keep Rivet recognizable across cameras
 
