@@ -37,3 +37,13 @@ project/data/generated/city/
 
 # tools/where/where.mjs output: generated on demand, stale by its own commit if committed
 /WHERE.md
+
+# Evidence media stays on the machine that made it (2026-12-20, LFS quota): new png/jpg/webp/mp4/wav/ogg
+# under evidence/ are not committed. Text evidence (json, logs, md) stays tracked; media tracked before this
+# line stays tracked. A lane that needs its media after the worktree is removed copies it to the main checkout.
+/evidence/**/*.png
+/evidence/**/*.jpg
+/evidence/**/*.webp
+/evidence/**/*.mp4
+/evidence/**/*.wav
+/evidence/**/*.ogg

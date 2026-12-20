@@ -47,7 +47,7 @@ Version 1.1, 2026-12-02 (1.0 was 2026-11-02). Engine **Godot 4.7.2** (GDScript +
 gtai/                      STANDARDS.md AGENTS.md versions.toml justfile .gitattributes .gitignore .editorconfig gdlintrc
   .github/workflows/ci.yml
   docs/                    decisions.md determinism.md data-contracts.md week/ day/ (lane plans and reports)
-  evidence/                committed evidence (LFS for media)
+  evidence/                committed text evidence; media (png/jpg/webp/mp4/wav/ogg) is git-ignored, local only
   tools/                   lint/ (+ checks/ plug-ins) tests/ flags/ debt/ evidence/ dev/ merge/ mutate/ film/ perf/ achievements/ ...
   steam/                   manifest.json achievements/ ai-provenance/ content/ store/ build/ legal/ qa/ input/ richpresence/
   native/                  GODOT_CPP_VERSION  godot-cpp/  sim_core/  binding/  SConstruct
