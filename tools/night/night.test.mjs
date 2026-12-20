@@ -194,7 +194,9 @@ test('clean: lists runs in the int worktree, the sweep\'s leftovers and old raw 
   const runs = [{ pid: 11, childPid: 12, kind: 'unit', start: Date.now() - 600000, worktree: r.int, branch: 'int-n3' }, { pid: 21, childPid: 22, kind: 'film', start: Date.now(), worktree: gfx, branch: 'n3-gfx' }];
   const killed = [];
   const sweeps = [];
+  const prunes = [];
   const deps = { here: r.main, runs, kill: (pid) => { killed.push(pid); return true; },
+    pruneMain: (argv, d) => { prunes.push(`${argv.join(' ')}@${d.root}`); d.out('prune: DRY RUN: build 0 of 0 folder(s)'); return 0; },
     sweepMain: (argv, d) => { sweeps.push(argv.join(' ')); d.out('stale  9 h  1800 MB worktree T/gtai-film-abc'); d.out('sweep: 1 gtai-* leftover(s), 1800 MB, 1 stale (older than 60 min, no live owner) (dry run; --apply removes them)'); return 0; } };
   const dry = say();
   assert.equal(clean(['--night=n3'], { ...dry, ...deps }), 0);
@@ -204,12 +206,14 @@ test('clean: lists runs in the int worktree, the sweep\'s leftovers and old raw 
   assert.ok(dry.lines.some((l) => /^clean: note  1 live Godot run\(s\) in lane worktrees are left alone \(n3-gfx\); --lanes includes them$/.test(l)));
   assert.ok(dry.lines.some((l) => /^clean: temp  stale .*gtai-film-abc$/.test(l)));
   assert.ok(dry.lines.some((l) => /^clean: avi .* 3\.0 h old .*shot\.avi$/.test(l)));
+  assert.ok(dry.lines.includes('clean: store DRY RUN: build 0 of 0 folder(s)'), dry.lines.join('\n'));
   assert.match(dry.lines.at(-1), /^clean: DRY RUN: 1 Godot run\(s\); temp: 1 gtai-\* leftover\(s\), .*; 1 raw avi older than 60 min, 0 MB; --apply removes what is listed as stale$/);
   assert.ok(existsSync(join(gfx, 'build/film/take/shot.avi')));
   const real = say();
   assert.equal(clean(['--night=n3', '--older=30', '--lanes', '--apply'], { ...real, ...deps }), 0);
   assert.deepEqual(killed, [12, 11, 22, 21], '--lanes ends the lane runs too, by the ledger\'s pids only');
   assert.deepEqual(sweeps.at(-1), '--older=30 --apply');
+  assert.deepEqual(prunes, [`@${r.main}`, `--apply@${r.main}`], 'the retention pass runs on the checkout, with --apply only when clean has it');
   assert.equal(existsSync(join(gfx, 'build/film/take/shot.avi')), false);
   assert.ok(existsSync(join(gfx, 'build/film/take/new.avi')) && existsSync(join(gfx, 'build/film/take/shot.mp4')), 'a young avi and every mp4 stay');
   assert.match(real.lines.at(-1), /^clean: DONE: 2 Godot run\(s\) \(2 ended\); .*1 raw avi older than 30 min, 0 MB \(1 removed\)$/);

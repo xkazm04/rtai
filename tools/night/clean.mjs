@@ -8,6 +8,8 @@
 //   branch `rehearse-<night>-*` branches no worktree is on (a killed `night rehearse`); --apply deletes them.
 //   avi    raw captures (*.avi) under the night worktrees' build/ folders, older than --older: a film
 //          deletes its avi after a good encode, a killed one leaves gigabytes. --apply deletes them.
+//   store  the retention pass over the checkout's own build/ and evidence/ media (tools/storage/prune.mjs:
+//          7 days for a build/<run>/ folder, 14 for uncited evidence media); --apply removes what is stale.
 // Without --apply nothing is changed (a dry run is the default). Only pids from the ledger are ended,
 // never a process by name. Exit: 0 (the last line is the verdict), 2 usage.
 import { spawnSync } from 'node:child_process';
@@ -17,6 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { filmedRoot } from '../film/side.mjs';
 import { activeRuns } from '../lib/run_ledger.mjs';
 import { main as sweep } from '../merge/sweep.mjs';
+import { main as prune } from '../storage/prune.mjs';
 import { ago, git, nightTrees, parseFlags } from './lib.mjs';
 
 const USAGE = 'usage: node tools/night/night.mjs clean --night=<name> [--older=<minutes>] [--lanes] [--apply]';
@@ -44,7 +47,7 @@ export function rawCaptures(dir, now = Date.now(), depth = 6) {
   return out;
 }
 
-export function main(argv, { out = console.log, err = console.error, here = filmedRoot(), run = git, runs = null, kill = endTree, sweepMain = sweep, now = Date.now(), sweepDeps = {} } = {}) {
+export function main(argv, { out = console.log, err = console.error, here = filmedRoot(), run = git, runs = null, kill = endTree, sweepMain = sweep, pruneMain = prune, now = Date.now(), sweepDeps = {} } = {}) {
   const p = parseFlags(argv, SPEC, 'clean');
   const f = p.flags ?? {};
   if (p.error || !f.night || (f.older && !/^\d+$/.test(f.older))) { err(`${p.error ?? (f.night ? 'clean: --older=<minutes> is a number' : 'clean: --night=<name> is required')}\n${USAGE}`); return 2; }
@@ -81,6 +84,9 @@ export function main(argv, { out = console.log, err = console.error, here = film
   const held = new Set(trees.all.map((w) => w.branch));
   const stale = run(here, ['for-each-ref', '--format=%(refname:short)', `refs/heads/rehearse-${f.night}-*`]).stdout.split('\n').filter((b) => b && !held.has(b));
   for (const b of stale) out(`clean: branch ${b} (a rehearsal's, no worktree is on it)${apply ? (run(here, ['branch', '-D', b]).ok ? ' REMOVED' : ' NOT REMOVED') : ''}`);
+  const storeLines = [];
+  pruneMain(apply ? ['--apply'] : [], { out: (l) => storeLines.push(l), err: (l) => storeLines.push(l), root: here });
+  for (const l of storeLines) out(`clean: store ${l.replace(/^prune: /, '')}`);
   const temp = (sweepLines.at(-1) ?? 'sweep: nothing').replace(/^sweep: /, '');
   out(`clean: ${apply ? 'DONE' : 'DRY RUN'}: ${inTree(mine).length} Godot run(s)${apply ? ` (${ended} ended)` : ''}; temp: ${temp}; `
     + `${captures.length} raw avi older than ${older} min, ${aviMb} MB${apply ? ` (${aviGone} removed)` : ''}${apply ? '' : '; --apply removes what is listed as stale'}`);

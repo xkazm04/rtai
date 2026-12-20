@@ -18,6 +18,10 @@ ach *args="validate":
 evidence:
     node tools/evidence/run.mjs
 
+# Retention for git-ignored output (tools/storage/prune.mjs): a dry run; `just prune --apply` removes what is stale.
+prune *args="":
+    node tools/storage/prune.mjs {{args}}
+
 import:
     {{godot}} --headless --path project --import
 

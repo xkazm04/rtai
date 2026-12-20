@@ -29,6 +29,7 @@ Run these from the root of your worktree. Exit codes are shared: `0` pass, `1` f
 | know whether the native DLLs here are this tree's, and build them if not | `node tools/native/build.mjs --check`, then without `--check` |
 | give every worktree the freshly built DLLs | `node tools/native/sync.mjs --dry-run`, then without |
 | see what is lying in Temp and who owns it | `node tools/merge/sweep.mjs [--older=<minutes>]` (`--apply` removes the stale ones) |
+| free the disk of old run output: build/<run>/ folders untouched for 7 days, uncited evidence media older than 14 (pin one with a `.keep`) | `node tools/storage/prune.mjs` (`--apply` removes them; `night clean --apply` runs it) |
 | set a night's lanes up, see where they stand | `node tools/night/night.mjs setup --night=<n> --lanes=<a,b> --int`, `... status --night=<n>` |
 | check every lane left a REPORT and a complete frames.json, and get them on one page | `node tools/night/night.mjs collect --night=<n> --out=<file.md>` |
 | know everything the night's merge will hit, before the merge window | `node tools/night/night.mjs rehearse --night=<n> --lanes=<a,b,c>` |

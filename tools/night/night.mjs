@@ -20,7 +20,7 @@ const ABOUT = {
   collect: '[--masters=<dir>] [--out=<file.md>] [--json]                              what each lane left: REPORT, flags, takes; missing ones named',
   rehearse: '[--lanes=<a,b,c>] [--lint=scoped|full|off] [--keep]                       the merge on a throwaway worktree: every stop it would hit',
   merge: '--lanes=<a,b,c> [--debt-reason="<why>"] [--dry-run] [--resume]             lanes into int: lint per lane, gates once, debt fold',
-  clean: '[--older=<minutes>] [--lanes] [--apply]                                    runs left behind, Temp leftovers, raw avi',
+  clean: '[--older=<minutes>] [--lanes] [--apply]                                    runs left behind, Temp leftovers, raw avi, expired build/ and evidence media',
   smoke: '[--tree=<worktree>|--rev=<ref>] [--only=<ids>] [--windowed] [--report=<md>]  every mode, the night off and on: errors, crashes, slow frames',
   page: '--out=<dir> [--from=<dir>/lanes.json] [--max=3] [--cap-mb=40]                the owner\'s morning page from the reports and the masters',
   verdict: '[--page=<dir>] [--date=<yyyy-mm-dd>] [--partial] [--force] [--dry-run]      the owner\'s answers from PoF (verdicts.json) as docs/night/<date>/VERDICT.md',
