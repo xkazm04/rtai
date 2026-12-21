@@ -1,0 +1,355 @@
+{
+  "$id": "gtai.street_life/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "fronts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "scenes": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "sheet": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scenes",
+          "sheet"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "scenes": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "half_m": {
+            "maximum": 4,
+            "minimum": 0.3,
+            "type": "number"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "prop": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "roles": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "items": {
+                    "maximum": 6,
+                    "minimum": -6,
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "beats": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "face": {
+                        "enum": [
+                          "e",
+                          "n",
+                          "ne",
+                          "nw",
+                          "s",
+                          "se",
+                          "sw",
+                          "w"
+                        ],
+                        "type": "string"
+                      },
+                      "item": {
+                        "enum": [
+                          "broom",
+                          "paper",
+                          "read",
+                          "smoke"
+                        ],
+                        "type": "string"
+                      },
+                      "mark": {
+                        "enum": [
+                          "call",
+                          "rant"
+                        ],
+                        "type": "string"
+                      },
+                      "pose": {
+                        "enum": [
+                          "fling",
+                          "hush",
+                          "stand",
+                          "walk"
+                        ],
+                        "type": "string"
+                      },
+                      "s": {
+                        "maximum": 30,
+                        "minimum": 0.1,
+                        "type": "number"
+                      },
+                      "to": {
+                        "items": {
+                          "maximum": 6,
+                          "minimum": -6,
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "face",
+                      "pose",
+                      "s"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "who": {
+                  "items": {
+                    "enum": [
+                      "cap",
+                      "elder",
+                      "hat",
+                      "hood",
+                      "jogger",
+                      "punk",
+                      "shopper",
+                      "suit",
+                      "worker"
+                    ],
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "at",
+                "beats",
+                "who"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "shelter": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "half_m",
+          "id",
+          "roles"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.street_life/1",
+      "type": "string"
+    },
+    "sheets": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "pattern": "^res://.+\\.png$",
+            "type": "string"
+          },
+          "cells": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "ground_y": {
+            "maximum": 2048,
+            "minimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "openings": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "awning",
+                    "door",
+                    "gate",
+                    "pane",
+                    "window"
+                  ],
+                  "type": "string"
+                },
+                "rect": {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "kind",
+                "rect"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "art",
+          "cells",
+          "ground_y",
+          "id",
+          "openings"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "timing": {
+      "additionalProperties": false,
+      "properties": {
+        "flinch_s": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "hear_m": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "lift_s": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "look_m": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "news_mps": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "peek_open": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "peek_s": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "quiet_s": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "run_mps": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "shut_after_s": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "shut_s": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "stagger_s": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "step_aside_m": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "walk_mps": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "flinch_s",
+        "hear_m",
+        "lift_s",
+        "look_m",
+        "news_mps",
+        "peek_open",
+        "peek_s",
+        "quiet_s",
+        "run_mps",
+        "shut_after_s",
+        "shut_s",
+        "stagger_s",
+        "step_aside_m",
+        "walk_mps"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "fronts",
+    "scenes",
+    "schema",
+    "sheets",
+    "timing"
+  ],
+  "type": "object"
+}

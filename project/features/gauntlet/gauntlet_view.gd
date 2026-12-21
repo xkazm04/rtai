@@ -26,6 +26,8 @@ func _ready() -> void:
 		_sky = StreetSky.follow(print_stage.lights, _street, _lamps)  # n39 gfx: dusk by place
 		@warning_ignore("return_value_discarded")
 		FootSplash.attach(self, _stage.arena)  # n40 gfx: feet splash on the wet street (--look-n40)
+		@warning_ignore("return_value_discarded")
+		StreetLife.mount_street(print_stage, _street, _stage as ArenaStage)  # n43 street
 	if blood != null:
 		# The quest's pool hook reads the victim again before the fighter is moved.
 		# With no second lookup, both human blood and machine oil use _locate's free point.
