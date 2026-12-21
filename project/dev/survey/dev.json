@@ -1,0 +1,9 @@
+{
+  "keep": "permanent",
+  "owner_area": "05",
+  "purpose": "Survey capture: an area's real level content seen straight down with no combat, tiled at a fixed px/m and stitched, for the Floor Plan's L2 (tools/survey/survey.mjs)",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/survey/survey.mjs"
+  ]
+}
