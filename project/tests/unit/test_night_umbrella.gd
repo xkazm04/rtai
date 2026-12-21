@@ -108,6 +108,21 @@ func test_n42_inherits_and_preserves_individual_overrides() -> void:
 	assert_eq(NightUmbrella.expand(out), out)
 
 
+func test_n43_is_opt_in_and_builds_on_n42() -> void:
+	var plain: PackedStringArray = NightUmbrella.expand(PackedStringArray([]))
+	for arg: String in plain:
+		assert_false(arg.contains("n43"), arg)
+	var out: PackedStringArray = NightUmbrella.expand(
+		PackedStringArray(["--n43=on", "--claw-n43=off"])
+	)
+	for night: int in [39, 40, 41, 42]:
+		assert_has(out, "--n%d=on" % night)
+	assert_has(out, "--conductor-n43=on")
+	assert_has(out, "--claw-n43=off")
+	assert_false(out.has("--claw-n43=on"))
+	assert_eq(NightUmbrella.expand(out), out)
+
+
 func _assert_default_lanes(defaults: Array[String]) -> void:
 	for id: String in ["acting", "contact", "mind", "finales"]:
 		assert_eq(LaunchArgs.value("--%s-n42" % id), "on", id)

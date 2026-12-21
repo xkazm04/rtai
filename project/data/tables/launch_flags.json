@@ -445,6 +445,24 @@
         "on"
       ]
     },
+    "bossmind_n43": {
+      "added": "2026-12-22",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--bossmind-n43",
+      "kind": "experiment",
+      "lane": "n43-bossmind",
+      "note": "One model of the player shared by the five bosses; it lasts across retries within a launch.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "bot": {
       "added": "2026-12-01",
       "area": "02",
@@ -895,6 +913,24 @@
       "sim": true,
       "status": "live"
     },
+    "claw_n43": {
+      "added": "2026-12-22",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--claw-n43",
+      "kind": "experiment",
+      "lane": "n43-claw",
+      "note": "Distinct claw hits and finishers that hold the foe.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "clip": {
       "added": "2026-12-01",
       "area": "tools",
@@ -903,6 +939,24 @@
       "retire": "keep: capture",
       "sim": false,
       "status": "live"
+    },
+    "conductor_n43": {
+      "added": "2026-12-22",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--conductor-n43",
+      "kind": "experiment",
+      "lane": "n43-conductor",
+      "note": "Group attacks arrive in phrases with a gap a parry earns.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "contact_n42": {
       "added": "2026-12-16",
@@ -1939,6 +1993,24 @@
       "sim": false,
       "status": "live"
     },
+    "halves_n43": {
+      "added": "2026-12-22",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--halves-n43",
+      "kind": "experiment",
+      "lane": "n43-halves",
+      "note": "Rivet acts with his upper body while his legs keep the gait.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "heat_ladder": {
       "added": "2026-12-02",
       "area": "02",
@@ -2161,6 +2233,24 @@
         "on"
       ]
     },
+    "hunters_n43": {
+      "added": "2026-12-22",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--hunters-n43",
+      "kind": "experiment",
+      "lane": "n43-hunters",
+      "note": "The squad believes only what it saw or heard, and picks its tactic from how Rivet plays.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "impact": {
       "added": "2026-12-12",
       "area": "03",
@@ -2377,6 +2467,24 @@
       "lane": "n36-soften",
       "note": "n36 soften: =off light rounds take plate x resist on robots (n35 before)",
       "retire": "7 days after default ON",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "light_n43": {
+      "added": "2026-12-22",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--light-n43",
+      "kind": "experiment",
+      "lane": "n43-light",
+      "note": "Lamps throw hatched figure shadows; each boss room has its own light.",
+      "retire": "owner verdict",
       "sim": false,
       "status": "live",
       "values": [
@@ -2667,6 +2775,24 @@
       "lane": "n42",
       "note": "Night 42 ordinary enemy movement, decisions, acting and final reactions. Off retains the Night 41 profile.",
       "retire": "when previous-build comparisons and replay review are complete",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "n43": {
+      "added": "2026-12-22",
+      "area": "tools",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--n43",
+      "kind": "experiment",
+      "lane": "n43",
+      "note": "Night 43: turns on every -n43 lane over the promoted night 42; an explicit lane value wins.",
+      "retire": "owner verdict",
       "sim": true,
       "status": "live",
       "values": [
@@ -3793,6 +3919,24 @@
         "on"
       ]
     },
+    "run_n43": {
+      "added": "2026-12-22",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--run-n43",
+      "kind": "experiment",
+      "lane": "n43-run",
+      "note": "Routes, wave goals and modifiers between gauntlet waves.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "save_cross": {
       "added": "2026-12-01",
       "area": "08",
@@ -4302,6 +4446,24 @@
         "on"
       ]
     },
+    "street_n43": {
+      "added": "2026-12-22",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--street-n43",
+      "kind": "experiment",
+      "lane": "n43-street",
+      "note": "Draw-only street life that answers rain and gunfire.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "street_take": {
       "added": "2026-12-14",
       "area": "05",
@@ -4708,6 +4870,24 @@
       "retired": "2026-12-02",
       "sim": false,
       "status": "retired"
+    },
+    "weight_n43": {
+      "added": "2026-12-22",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night n43 umbrella",
+      "default": "off",
+      "flag": "--weight-n43",
+      "kind": "experiment",
+      "lane": "n43-weight",
+      "note": "Boss and machine poses carry motion from one drawing to the next.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "wheel_start": {
       "added": "2026-12-01",

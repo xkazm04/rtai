@@ -2,7 +2,9 @@ class_name NightUmbrella
 extends RefCounted
 ## Expand newest first so each enabled night inherits earlier defaults. Each earlier
 ## umbrella and each lane can be disabled independently for comparison.
-const IMPLIES: Dictionary[String, String] = {"--n42": "--n41", "--n41": "--n40", "--n40": "--n39"}
+const IMPLIES: Dictionary[String, String] = {
+	"--n43": "--n42", "--n42": "--n41", "--n41": "--n40", "--n40": "--n39"
+}
 
 ## Override the implicit profile for historical fixtures. Explicit profiles still win.
 static var comparison: bool = false
@@ -11,6 +13,9 @@ static var comparison: bool = false
 static func expand(args: PackedStringArray) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray(args)
 	var registry: FlagRegistry = FlagRegistry.shared()
+	# Night 43 is opt-in and builds on the promoted night 42.
+	if _given(out, "--n43") == "on" and _given(out, "--n42") == "":
+		out += PackedStringArray(["--n42=on"])
 	# Explicit earlier profiles keep their original defaults. Disabling only n42
 	# leaves the promoted n41 profile active on a normal launch.
 	var older: bool = _given(out, "--n40") != "" or _given(out, "--n39") != ""
@@ -26,6 +31,8 @@ static func expand(args: PackedStringArray) -> PackedStringArray:
 			out += PackedStringArray([implied + "=on"])
 	_set_lanes(out, registry, _given(out, "--n41"), "-n41")
 	_set_lanes(out, registry, _given(out, "--n42"), "-n42")
+	if _given(out, "--n43") != "":
+		_set_lanes(out, registry, _given(out, "--n43"), "-n43")
 	return out
 
 
