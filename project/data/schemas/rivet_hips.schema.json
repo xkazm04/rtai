@@ -1,0 +1,161 @@
+{
+  "$id": "gtai.rivet-hips/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "legs": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "additionalProperties": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "items": {
+                    "maximum": 1024,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "cut": {
+                  "items": {
+                    "pattern": "^[0-9]+( [0-9]+)+$",
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "from": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "at",
+                "cut"
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          },
+          "cols": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rows": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tone": {
+            "items": {
+              "items": {
+                "maximum": 2,
+                "minimum": 0.4,
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "cells",
+          "cols",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.rivet-hips/1",
+      "type": "string"
+    },
+    "upper": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "cells": {
+            "additionalProperties": {
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "items": {
+                    "maximum": 1024,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "cut": {
+                  "items": {
+                    "pattern": "^[0-9]+( [0-9]+)+$",
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "from": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "at",
+                "cut"
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          },
+          "cols": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "rows": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tone": {
+            "items": {
+              "items": {
+                "maximum": 2,
+                "minimum": 0.4,
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "cells",
+          "cols",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "doc",
+    "legs",
+    "upper"
+  ],
+  "type": "object"
+}

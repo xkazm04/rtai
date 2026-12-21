@@ -1,0 +1,79 @@
+class_name RivetHalfSheet
+extends RefCounted
+## n43 halves: draws one half of a Sprite2D's cell (RivetHips.Cut) in place of the whole cell. The
+## sprite keeps its texture, frame, tint, material and visibility; only its draw command changes,
+## and only while the cut still belongs to what the sprite shows (as RivetSoleSheet).
+
+const META: StringName = &"rivet_half"
+
+var _cut: RivetHips.Cut
+var _texture: Texture2D
+var _frame: int
+var _flip: bool
+var _cell: Vector2
+var _corners: PackedVector2Array = []
+
+
+static func show(card: Sprite2D, cut: RivetHips.Cut) -> void:
+	var half: RivetHalfSheet = card.get_meta(META) if card.has_meta(META) else null
+	if half == null:
+		half = RivetHalfSheet.new()
+		card.set_meta(META, half)
+		@warning_ignore("return_value_discarded")
+		card.draw.connect(half._draw.bind(card))
+	if half._same(card, cut):
+		return
+	half._cut = cut
+	half._texture = card.texture
+	half._frame = card.frame
+	half._flip = card.flip_h
+	half._cell = card.texture.get_size() / Vector2(card.hframes, card.vframes)
+	half._corners = cut.points.duplicate()
+	for i: int in half._corners.size():
+		if half._flip:
+			half._corners[i].x = half._cell.x - half._corners[i].x
+		half._corners[i] += card.offset
+	card.queue_redraw()
+
+
+## The whole cell again.
+static func release(card: Sprite2D) -> void:
+	var half: RivetHalfSheet = card.get_meta(META) if card.has_meta(META) else null
+	if half != null and half._cut != null:
+		half._cut = null
+		card.queue_redraw()
+
+
+## True while `card` draws a half.
+static func on(card: Sprite2D) -> bool:
+	var half: RivetHalfSheet = card.get_meta(META) if card.has_meta(META) else null
+	return half != null and half._cut != null
+
+
+func _same(card: Sprite2D, cut: RivetHips.Cut) -> bool:
+	return _cut == cut and _texture == card.texture and _flip == card.flip_h
+
+
+func _draw(card: Sprite2D) -> void:
+	if _cut == null or card.texture != _texture or card.frame != _frame or card.flip_h != _flip:
+		return
+	var origin: Vector2 = Vector2(
+		_cut.frame % card.hframes, floori(_cut.frame / float(card.hframes))
+	)
+	var size: Vector2 = _texture.get_size()
+	var uvs: PackedVector2Array = []
+	for p: Vector2 in _cut.points:
+		@warning_ignore("return_value_discarded")
+		uvs.append((origin * _cell + p) / size)
+	var item: RID = card.get_canvas_item()
+	RenderingServer.canvas_item_clear(item)
+	RenderingServer.canvas_item_add_triangle_array(
+		item,
+		_cut.triangles,
+		_corners,
+		PackedColorArray([_cut.tone]),
+		uvs,
+		PackedInt32Array(),
+		PackedFloat32Array(),
+		_texture.get_rid()
+	)

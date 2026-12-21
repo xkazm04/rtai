@@ -70,6 +70,14 @@ static func _drawn(rig: CutRig, art: String, weapon: StringName, fallback: Strin
 	return _grid(dir, fallback, fast)
 
 
+## The bare stride for the speed he moves at now: the legs under an action (RivetHalves).
+static func bare_path(rig: CutRig, art: String) -> String:
+	if not enabled or frames != 8:
+		return ""
+	var fast: bool = run and rig.speed_now > RUN_FROM_MPS * CharacterRigs.PX_PER_M
+	return _grid(RivetStrips.DIR + art + "/", RivetFramesGrids.BARE, fast)
+
+
 static func _grid(dir: String, id: StringName, fast: bool) -> String:
 	var bare: bool = id == &"" or id == RivetFramesGrids.BARE
 	var walk: String = (STRIP if frames == 8 else STRIP4) if bare else ARMED + String(id) + ".png"
@@ -111,13 +119,14 @@ static func frame_of(o: int, phase: float, n: int = frames) -> int:
 
 ## Changing sheets preserves phase so a moving weapon swap stays on the same step.
 ## Each pose step carries the ground-distance phase between grids. Walk4 uses the gait phase.
-static func phase_of(rig: CutRig, art: String, scale: float) -> float:
+## `legs`: the sprite that shows the stride when it is not his card (RivetHalves).
+static func phase_of(rig: CutRig, art: String, scale: float, legs: Sprite2D = null) -> float:
 	var at: Vector2 = rig.get_meta(META_AT, rig.global_position)
 	rig.set_meta(META_AT, rig.global_position)
-	var card: Sprite2D = rig.head_card
+	var card: Sprite2D = legs if legs != null else rig.head_card
 	var running: bool = card != null and is_run(str(card.get_meta(RivetFrames.ON, "")))
 	var cycle: float = cycle_cell(card, art, running) * scale * row_k(card, art, rig)
-	if (frames != 8 and not is_armed(rig.head_card)) or cycle <= 0.0:
+	if (frames != 8 and not is_armed(card)) or cycle <= 0.0:
 		return rig.phase
 	var was: float = rig.get_meta(META_PH, 0.0)
 	var distance: float = rig.global_position.distance_to(at) * _direction(rig)
@@ -174,7 +183,9 @@ static func bare_phase(was: float, distance: float, cycles: Vector2) -> float:
 
 
 static func _bare_cycles(card: Sprite2D, art: String, rig: CutRig, scale: float) -> Vector2:
-	if card == null or card.texture == null or RivetFrames.weapon_of(rig) != &"":
+	if card == null or card.texture == null:
+		return Vector2.ZERO
+	if card == rig.head_card and RivetFrames.weapon_of(rig) != &"":
 		return Vector2.ZERO
 	var file: String = str(card.get_meta(RivetFrames.ON, "")).get_file()
 	if file != STRIP and file != RUN:
