@@ -232,6 +232,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		areas.write_state(out)
 	if duel != null:
 		duel.write_state(out)
+	SquadMemory.write(self, out)  # n43 --hunters-n43: what the squad knows (nothing when off)
 
 
 func _step_hostile(h: Fighter) -> void:

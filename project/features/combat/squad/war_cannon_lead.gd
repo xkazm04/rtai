@@ -25,7 +25,7 @@ static func on() -> bool:
 
 ## The cannon's landing point this tell tick (`h` the machine, `w` its cannon).
 func landing(h: Fighter, arena: CombatArena, w: EnemyWeapon) -> Vector2:
-	var target: Vector2 = arena.rivet.pos
+	var target: Vector2 = SquadMemory.target(arena)
 	if not on() or w.aim_lead <= 0.0:
 		return target
 	var lock: int = arena.squad_ai.pit.roster.aim_lock_ticks

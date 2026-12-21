@@ -18,10 +18,19 @@ var heading: Vector2 = Vector2.ZERO
 var blind: int = 0
 ## Searches begun so far (a run's count).
 var searches: int = 0
+## n43 --hunters-n43: what the squad knows (null = off).
+var knows: SquadMemory = null
 
 
 ## Once per tick, from the members' sight on the tick before.
-func note(pit: EnemyPit) -> void:
+func note(pit: EnemyPit, memory: SquadMemory = null) -> void:
+	knows = memory
+	if memory != null:  # n43: the memory keeps the last spot; this layer only repeats it
+		last = memory.spot
+		heading = memory.heading
+		blind = memory.blind
+		searches = memory.losses
+		return
 	var seen: bool = pit.agents.is_empty()
 	for e: EnemyAgent in pit.agents:
 		seen = seen or e.sees
@@ -41,14 +50,16 @@ static func where(e: EnemyAgent, pit: EnemyPit) -> Vector2:
 
 
 func searching() -> bool:
+	if knows != null:
+		return knows.lost()
 	return last.is_finite() and blind > LOST_TICKS and blind <= GIVE_UP_TICKS
 
 
 ## Where a member without a line walks: Rivet himself while the squad knows where he is, its
 ## own search spot while it does not.
 func goal(e: EnemyAgent, pit: EnemyPit) -> Vector2:
-	if not searching():
-		return pit.rivet_pos
+	if knows != null or not searching():
+		return pit.rivet_pos  # n43: already this member's own search spot (SquadMemory.show)
 	@warning_ignore("integer_division")
 	var k: int = (e.id + (blind - LOST_TICKS) / LEG_TICKS) % 4
 	var on: Vector2 = heading if heading != Vector2.ZERO else Vector2.RIGHT

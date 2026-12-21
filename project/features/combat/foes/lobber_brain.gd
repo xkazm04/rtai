@@ -31,7 +31,7 @@ var _rivet_was: Vector2 = Vector2.INF
 
 
 func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
-	_watch(arena.rivet)
+	_watch(SquadMemory.target(arena))
 	_shell(mind, h, arena)
 	if not h.alive() or phase == P_STAGGER and arena.tick < until:
 		wait_out(mind, arena.tick)
@@ -58,15 +58,15 @@ func shell_at(tick: int) -> Vector3:
 	return Vector3(at.x, at.y, t)
 
 
-func _watch(rivet: Fighter) -> void:
-	var moved: bool = _rivet_was.is_finite() and rivet.pos.distance_to(_rivet_was) > STILL_M
+func _watch(rivet: Vector2) -> void:
+	var moved: bool = _rivet_was.is_finite() and rivet.distance_to(_rivet_was) > STILL_M
 	_still = 0 if moved else _still + 1
-	_rivet_was = rivet.pos
+	_rivet_was = rivet
 
 
 func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
-	var dist: float = h.pos.distance_to(arena.rivet.pos)
+	var dist: float = h.pos.distance_to(SquadMemory.target(arena))
 	if NewFoePace.faces(self, mind, h, arena, row.num("swat_m")):
 		pass
 	elif not _denned(mind, h, arena, map):
@@ -118,7 +118,7 @@ func _lead(arena: CombatArena) -> Vector2:
 	var pit: EnemyPit = arena.squad_ai.pit
 	var ahead: Vector2 = pit.rivet_vel * row.num("flight_s") * row.num("lead_k")
 	var region: Rect2 = arena.guard_map.region()
-	return (arena.rivet.pos + ahead).clamp(region.position, region.end)
+	return (SquadMemory.target(arena) + ahead).clamp(region.position, region.end)
 
 
 ## The tick the next lob may start: sooner at a Rivet who has stood still for camp_s.

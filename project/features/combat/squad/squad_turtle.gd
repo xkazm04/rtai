@@ -35,6 +35,8 @@ var _facing: Vector2 = Vector2.RIGHT
 func note(arena: CombatArena, pit: EnemyPit, busy: Callable) -> void:
 	_still = _still + 1 if pit.rivet_vel.length() < SquadSpin.STILL_MPS else 0
 	var up: bool = arena.guard != null and arena.guard.up()
+	if pit.tactics != null and pit.tactics.memory != null:
+		up = up and pit.tactics.memory.blind == 0  # n43: nobody sees the guard: nobody answers it
 	if _still <= STAND_TICKS or not up:
 		runs.clear()
 		back_of.clear()

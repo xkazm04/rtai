@@ -16,7 +16,11 @@ const RUSH: StringName = &"rush"
 const CAMP: StringName = &"camp"
 ## Weekend lab: BotDuel reads melee blows, parries them and finishes broken enemies.
 const DUEL: StringName = &"duel"
-const ALL: Array[StringName] = [BRAWL, KITE, RUSH, CAMP, DUEL]
+## n43 hunters: stands behind the raised guard for TURTLE_HOLD_TICKS, then brawls for a peek.
+const TURTLE: StringName = &"turtle"
+const ALL: Array[StringName] = [BRAWL, KITE, RUSH, CAMP, DUEL, TURTLE]
+const TURTLE_NEAR_M: float = 14.0
+const TURTLE_HOLD_TICKS: int = 300
 const KITE_MIN_M: float = 9.0
 const KITE_MAX_M: float = 12.0
 const KITE_MELEE_M: float = 5.0
@@ -70,7 +74,18 @@ func steer(
 			_camp(intent, view, foe, cover_m)
 		DUEL:
 			BotDuel.steer(intent, view)
+		TURTLE:
+			_turtle(intent, distance)
 	return intent
+
+
+func _turtle(intent: GauntletBot.Intent, distance: float) -> void:
+	_camp_clock = (_camp_clock + 1) % (TURTLE_HOLD_TICKS + CAMP_PEEK_TICKS)
+	if _camp_clock >= TURTLE_HOLD_TICKS or distance > TURTLE_NEAR_M:
+		return
+	intent.move = Vector2.ZERO
+	intent.attack = &"guard"
+	intent.slot = &""
 
 
 func _kite(

@@ -27,6 +27,7 @@ var rally: SquadRally = SquadRally.new()
 var sight: SquadSight = SquadSight.new()
 var car: SquadCar = SquadCar.new()
 var n40: SquadN40 = SquadN40.shipped()  # n40 --squad-n40 (null = off)
+var memory: SquadMemory = SquadMemory.shipped()  # n43 --hunters-n43 (null = off)
 
 
 ## Null when the flag is off: every hook is `if tactics != null`.
@@ -45,7 +46,7 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	allies.note(arena)
 	entry.note(pit)
 	kinds.note(pit)
-	sight.note(pit)
+	sight.note(pit, memory)
 	var squad: ArenaSquad = arena.squad_ai
 	if reconsider:
 		SquadDecision.observe(arena)
