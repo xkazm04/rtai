@@ -5,12 +5,25 @@ extends RefCounted
 ## Rivet is never shredded from every side; the rest reposition (cover, flank, orbit). A holder
 ## keeps its token through its windup and shot, then for token_hold ticks at most; free tokens
 ## go to whoever waited longest, then the nearest, then the lowest id (deterministic).
+## n43: with a `conductor` an attacker is only given one while it has a part in the phrase.
+
+
+## The wave's tokens this tick, given to the members free to attack (`ready`).
+static func hand_out(arena: CombatArena, ready: Array[EnemyAgent]) -> void:
+	var pit: EnemyPit = arena.squad_ai.pit
+	if pit.conductor != null:
+		pit.conductor.step(arena, ready)
+	assign(ready, pit.rivet_pos, pit.roster, ranged(pit.agents), pit.conductor)
 
 
 ## `ranged_alive` < 0 counts the ranged members of `agents`; a caller that passes only the
 ## agents free to attack passes the whole squad's count.
 static func assign(
-	agents: Array[EnemyAgent], target: Vector2, roster: EnemyRoster, ranged_alive: int = -1
+	agents: Array[EnemyAgent],
+	target: Vector2,
+	roster: EnemyRoster,
+	ranged_alive: int = -1,
+	conductor: SquadConductor = null
 ) -> void:
 	var slots: int = shooter_slots(roster, ranged_alive if ranged_alive >= 0 else ranged(agents))
 	var shooters: int = 0
@@ -29,6 +42,8 @@ static func assign(
 			var hold: int = roster.token_hold_ticks if e.sees else roster.token_hold_ticks / 3
 			if not attacking and e.token_ticks > hold:
 				e.token = false
+			if conductor != null and not conductor.keeps(e, attacking):
+				e.token = false
 		if e.token:
 			if e.melee():
 				swingers += 1
@@ -36,6 +51,8 @@ static func assign(
 				shooters += 1
 			continue
 		e.waited += 1
+		if conductor != null and not conductor.admits(e):  # n43: not its turn in the phrase
+			continue
 		if e.sees or e.arch.uses_cover:
 			want.append(e)
 			if e.melee():

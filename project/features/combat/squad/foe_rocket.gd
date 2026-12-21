@@ -60,6 +60,9 @@ func step(
 		EnemyMotor.steer(e, SquadLanes.sidestep(e, pit), pit.rivet_pos, pit)
 		e.enter(EnemyAgent.State.ENGAGE)
 	elif e.token and h.cooldown == 0 and squad.rockets.count() < pit.roster.max_shooters:
+		if not SquadConductor.launches(arena, e):  # n43: not its beat
+			e.vel = Vector2.ZERO
+			return null
 		e.vel = Vector2.ZERO
 		h.tell_left = e.arch.telegraph_ticks
 		_still.clamp_tell(h)

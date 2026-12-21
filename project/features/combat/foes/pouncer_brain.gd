@@ -60,7 +60,7 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 	if tick < cooldown_until or not e.sees or not arena.rivet.alive():
 		return
 	var dist: float = h.pos.distance_to(arena.rivet.pos)
-	if NewFoePace.close_ready(self, e, tick, dist <= row.num("rake_m")):
+	if NewFoePace.close_ready(self, e, tick, dist <= row.num("rake_m"), arena):
 		wind_up(P_RAKE, row.ticks("rake_tell_s"), mind, h, arena)
 		pose = TELL_B
 		arena.announce_tell(e.arch.alt_weapon.id)

@@ -1,0 +1,162 @@
+extends GutTest
+## n43 --conductor-n43: group attacks arrive as phrases, and a timed parry earns a gap.
+
+var arena: CombatArena
+var guard: PlayerGuard
+var conductor: SquadConductor
+var landed: Array[int] = []
+var now: int
+
+
+func before_each() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	arena = CombatArena.new(CombatTuning.shipped(), bus, RngRegistry.new(5).stream(&"combat"))
+	arena.duel = Duel.make(true, false)
+	arena.guard_map = GuardRouteMap.new(Rect2(-20, -20, 40, 40), [], null, 0.45)
+	arena.squad_ai = ArenaSquad.new(arena.guard_map)
+	conductor = SquadConductor.new()
+	arena.squad_ai.pit.conductor = conductor
+	guard = PlayerGuard.new()
+	arena.guard = guard
+	DuelParry.arm(arena, guard)
+	arena.rivet.hp = 100000.0
+	arena.rivet.max_hp = 100000.0
+	landed.clear()
+	now = 0
+	@warning_ignore("return_value_discarded")
+	arena.damaged.connect(
+		func(who: Fighter, _hp: float, weapon: StringName, _at: Vector2, _k: float) -> void:
+			if who == arena.rivet and EnemyRounds.is_melee(weapon):
+				landed.append(arena.tick)
+	)
+
+
+func _foe(id: StringName, at: Vector2) -> Fighter:
+	var h: Fighter = arena.squad_ai.spawn_member(arena, at, id)
+	h.pos = at
+	h.facing = at.direction_to(Vector2.ZERO)
+	return h
+
+
+func _ring(id: StringName, n: int) -> void:
+	for i: int in n:
+		@warning_ignore("return_value_discarded")
+		_foe(id, Vector2.from_angle(TAU * i / n) * 3.0)
+
+
+func _tick(guard_up: bool = false) -> void:
+	now += 1
+	guard.step(guard_up, true)
+	arena.step(now)
+
+
+func test_the_flag_decides_and_off_leaves_no_object() -> void:
+	LaunchArgs.parse(["--conductor-n43=off"])
+	assert_null(ArenaSquad.new(arena.guard_map).pit.conductor)
+	LaunchArgs.parse(["--conductor-n43=on"])
+	assert_not_null(ArenaSquad.new(arena.guard_map).pit.conductor)
+	LaunchArgs.parse()
+
+
+func test_a_ring_of_attackers_lands_a_beat_apart_then_rests() -> void:
+	_ring(&"robot_thug", 6)
+	for i: int in 1200:
+		_tick()
+	assert_gt(landed.size(), 6, "they do attack")
+	var rests: int = 0
+	var phrase: int = 1
+	for i: int in range(1, landed.size()):
+		var gap: int = landed[i] - landed[i - 1]
+		assert_gte(gap, conductor.rules.beat, "no two blows inside a beat")
+		if gap >= conductor.rules.rest:
+			rests += 1
+			phrase = 1
+		else:
+			phrase += 1
+			assert_lte(phrase, 3, "a phrase holds three at most")
+	assert_gt(rests, 1, "phrases are parted by rests")
+
+
+func test_what_was_promised_is_when_it_lands() -> void:
+	_ring(&"riot_cop", 4)
+	for i: int in 900:
+		_tick()
+	assert_gt(conductor.calendar.arrived, 4)
+	assert_eq(conductor.calendar.slip, 0, "a planted blow lands on the tick it was booked for")
+
+
+## Parries the first blow: the guard goes up a few ticks before it lands.
+func _parry_one() -> bool:
+	for i: int in 600:
+		var due: int = -1
+		var facing: Vector2 = Vector2.RIGHT
+		for h: Fighter in arena.hostiles:
+			if conductor.calendar.has(h.id):
+				due = conductor.calendar.due(h.id) if due < 0 else due
+				facing = h.pos if conductor.calendar.due(h.id) == due else facing
+		arena.rivet.facing = facing.normalized()
+		_tick(due > 0 and due - now <= 3)
+		if guard.perfect.timed > 0:
+			return true
+	return false
+
+
+func test_a_parry_calls_the_rest_off_and_earns_the_gap() -> void:
+	_ring(&"robot_thug", 6)
+	assert_true(_parry_one(), "one blow was parried")
+	var parried: int = now
+	landed.clear()
+	_tick()
+	assert_eq(conductor.phase, SquadConductor.Phase.EARNED)
+	for h: Fighter in arena.hostiles:
+		assert_eq(h.swing_left, 0, "every raised arm came down")
+	for i: int in 400:
+		_tick()
+	assert_gt(landed.size(), 0, "they come again")
+	assert_gte(landed[0] - parried, conductor.rules.earned, "not before the gap is over")
+
+
+func test_the_ring_steps_back_from_a_parry_and_the_guns_fall_silent() -> void:
+	_ring(&"robot_thug", 4)
+	var gun: Fighter = _foe(&"patrol_cop", Vector2(9, 0))
+	assert_true(_parry_one())
+	var before: Dictionary[int, float] = {}
+	for h: Fighter in arena.hostiles:
+		before[h.id] = h.pos.length()
+	var backed: int = 0
+	for i: int in conductor.rules.recoil:
+		_tick()
+	for h: Fighter in arena.hostiles:
+		backed += int(h != gun and h.pos.length() > before[h.id] + 0.2)
+	assert_gte(backed, 2, "the ring opened")
+	assert_true(conductor.hushed(now))
+	assert_false(arena.squad_ai.minds[gun.id].agent.token, "no gun holds a token in the hush")
+
+
+func test_a_lone_attacker_is_not_made_to_wait_for_a_partner() -> void:
+	@warning_ignore("return_value_discarded")
+	_foe(&"robot_thug", Vector2(2.5, 0))
+	for i: int in 400:
+		_tick()
+	assert_gt(landed.size(), 1)
+
+
+func test_a_plan_and_a_hint_choose_who_opens_and_never_how_many() -> void:
+	_ring(&"riot_cop", 3)
+	var thug: Fighter = _foe(&"robot_thug", Vector2(0, 3))
+	conductor.set_plan(&"cage", {thug.id: SquadConductor.Part.LEAD})
+	assert_eq(conductor.plan(), &"cage")
+	_tick()
+	_tick()
+	var agent: EnemyAgent = arena.squad_ai.minds[thug.id].agent
+	assert_eq(conductor.part_of(agent), SquadConductor.Part.LEAD)
+	conductor.set_plan(&"no_such_plan")
+	assert_eq(conductor.plan(), &"cage", "an unknown plan changes nothing")
+
+
+func test_the_table_loads_with_every_plan() -> void:
+	var r: ConductorRules = ConductorRules.shipped()
+	for id: StringName in [&"press", &"cage", &"cut_off", &"flush", &"meet"]:
+		assert_true(r.plans.has(id), id)
+	assert_gt(r.earned, r.rest, "a parry earns more than waiting does")
+	assert_eq([r.size(0), r.size(1), r.size(2), r.size(4), r.size(5)], [0, 1, 2, 2, 3])

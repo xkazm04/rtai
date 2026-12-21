@@ -26,8 +26,8 @@ var stats: Dictionary[String, float] = {}
 var plant_no_squad: bool = false
 var plant_no_lock: bool = false
 var plant_no_flinch: bool = false
-## n39 --squad-tactics: the wave's group layer (null = off); ArenaSquad owns and plans it.
-var tactics: SquadTactics = null
+var tactics: SquadTactics = null  # n39 --squad-tactics (null = off); ArenaSquad plans it
+var conductor: SquadConductor = null  # n43 --conductor-n43 (null = off); ArenaSquad steps it
 var _rng: RandomNumberGenerator
 var _events: EventBus
 var _next_id: int = 1

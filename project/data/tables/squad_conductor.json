@@ -1,0 +1,44 @@
+{
+  "doc": "n43 conductor (--conductor-n43): when a squad's attacks may arrive. Seconds and metres. An attack that Rivet must answer (a swing, a shove, a leap, a hook, a lob, a rocket) is a commit; gunfire is not, it runs on outside the phrase. A phrase is a pin (a gun fires for pin_s at most), then commits that land beat_s apart, then rest_s in which none lands. few: up to this many attackers alive a phrase holds two commits, above it three; one attacker alone holds one. ready_m: how far outside its own range an attacker may stand and still be cast. patience_s: a cast attacker that has not begun by then gives its place away. A timed parry breaks the phrase: every wind-up still going is called off, no commit lands for earned_s, the guns hold for hush_s and whoever stands inside recoil_m steps back for recoil_s. plans: which attacker is preferred to open (lead: any, melee, leap or heavy) and where the next one stands (follow: any, apart or same side, side_rad round Rivet). A plan never changes how many attack or how often.",
+  "plans": [
+    {
+      "follow": "apart",
+      "id": "cage",
+      "lead": "melee"
+    },
+    {
+      "follow": "any",
+      "id": "cut_off",
+      "lead": "leap"
+    },
+    {
+      "follow": "apart",
+      "id": "flush",
+      "lead": "heavy"
+    },
+    {
+      "follow": "same",
+      "id": "meet",
+      "lead": "melee"
+    },
+    {
+      "follow": "apart",
+      "id": "press",
+      "lead": "any"
+    }
+  ],
+  "rules": {
+    "beat_s": 0.65,
+    "earned_s": 1.8,
+    "few": 4,
+    "hush_s": 0.7,
+    "patience_s": 1.5,
+    "pin_s": 0.5,
+    "ready_m": 2.5,
+    "recoil_m": 5,
+    "recoil_s": 0.4,
+    "rest_s": 1,
+    "side_rad": 1.05
+  },
+  "schema": "gtai.squad_conductor/1"
+}
