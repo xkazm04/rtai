@@ -25,3 +25,15 @@ men staggered per finisher over several seeds; a count of roof overlaps over man
 - Robots in the street (`FinaleCue` family `crush`): flat on their own fall sheet; a bolted sentry keeps its own.
 - Seen: gauntlet seed 1, tick 2170, off against on: two upright men -> two men flat, feet at the crater.
 - `test_kill_crush_fall` (5), lint 23 of 23.
+
+## 10:21 Item 2, a car hit costs health
+
+- `RivetBody._knocked` had worked out the price since n9 and only put it in an event. `CarKnock.take` now takes it
+  once, on the stage's tick after the city's, through `CombatArena.damage`; the stick is dead while he lies.
+- View: `RivetKnockFeed` gives the stage's figure the knock-down strip the city figure already had (n43 hunt: "he
+  slides on his feet"), and plays the crash. The hurt edge and the camera kick come with the damage.
+- Found while testing: he never repaired afterwards. `holds_repair` waited for any officer who saw him, wanted or
+  not. Now only while wanted.
+- `dev/n40_roam/car_hits.tscn`: a car at 14 m/s from 11 m brakes to 10 and costs 18.7; five hits leave 6.3, the
+  sixth kills; he wakes at home at full health after 59 ticks, with "Run down in traffic."; the next hit costs
+  18.7 again. At 12 m/s without braking: 23.8.

@@ -116,6 +116,7 @@ func _respawn() -> void:
 	follow.target = home
 	if follow.body != null:
 		follow.body.pos = home
+		CarKnock.stand(follow.body)
 	if pilot != null:
 		pilot.stop()
 	Log.info("roam", "Rivet destroyed: wakes at %s (deaths %d, tick %d)" % [home, deaths, tick])
