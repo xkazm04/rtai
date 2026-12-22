@@ -18,11 +18,11 @@ var _events: EventBus = EventBus.new()
 var _home: Vector2
 
 
-## `act` is the act, or act:weapon (a claw for claw, else a pistol).
+## `act` is the act, or act:weapon (a claw for claw and dodge, else a pistol).
 func open(act: String, ppm: int) -> bool:
 	process_priority = 2000  # the rival bends what every pose of the frame left
 	_act = act.get_slice(":", 0)
-	var weapon: StringName = MeleeTable.CLAW if _act == "claw" else &"pistol"
+	var weapon: StringName = MeleeTable.CLAW if _act in ["claw", "dodge"] else &"pistol"
 	if act.contains(":"):
 		weapon = StringName(act.get_slice(":", 1))
 	var run: GauntletRun = GauntletRun.new()
@@ -73,6 +73,8 @@ func step(heading: float, age: int, fresh: bool) -> void:
 	hands.aim = dir.rotated(turn)
 	hands.press = &""
 	match _act:
+		"dodge":
+			hands.press = &"roll" if age == 0 else &""
 		"claw":
 			hands.press = &"melee" if age in [0, 14, 28] else &""
 		"reload":

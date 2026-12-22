@@ -1231,3 +1231,4 @@
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/tests/unit/test_squad_memory.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":270}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/tests/unit/test_squad_playbook.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":213}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":635}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 slide: a dodge act on the halves course","to":3286}

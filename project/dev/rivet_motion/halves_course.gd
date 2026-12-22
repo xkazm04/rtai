@@ -1,6 +1,6 @@
 extends Node
 ## n43 halves (dev): on an empty gauntlet street Rivet runs each of eight headings and acts on the
-## way. Every `--act` (claw, reload, fire, hit; a comma list; `reload:gatling` names the weapon) is
+## way. Every `--act` (claw, dodge, reload, fire, hit; comma list; `reload:gatling` = the weapon) is
 ## played under every `--view` (tilt70 the street, tilt the boss pitch), with `--pair` first with
 ## --halves-n43 off, then on, with `--rival` also HalvesRival. `--turn=<deg>` the aim off the
 ## heading, `--speed=<0..1>` of the stick, `--change=start|stop` (he starts or stops walking
