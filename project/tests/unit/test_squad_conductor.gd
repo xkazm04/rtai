@@ -131,6 +131,31 @@ func _dodge_one(before: int) -> bool:
 	return false
 
 
+func test_one_kept_waiting_for_its_beat_does_not_walk_into_him() -> void:
+	var h: Fighter = _foe(&"robot_thug", Vector2(3, 0))
+	var nearest: float = INF
+	for i: int in 240:
+		conductor.free_from = now + 1000  # on its cue, but no blow may land yet
+		conductor.phase = SquadConductor.Phase.COMMIT
+		_tick()
+		nearest = minf(nearest, h.pos.length())
+	assert_true(landed.is_empty())
+	assert_lt(nearest, 2.0, "it does step up")
+	assert_gt(nearest, h.radius_m + arena.rivet.radius_m, "their bodies do not overlap")
+
+
+func test_who_has_struck_steps_back_out() -> void:
+	var foes: Array[Fighter] = [_foe(&"robot_thug", Vector2(1.7, 0))]
+	foes.append(_foe(&"robot_thug", Vector2(-3.3, 0)))
+	while landed.is_empty() and now < 600:
+		_tick()
+	assert_false(landed.is_empty())
+	var struck: Fighter = foes[0] if foes[0].pos.length() < foes[1].pos.length() else foes[1]
+	for i: int in 45:
+		_tick()
+	assert_gt(struck.pos.length(), 2.2, "out of the way of the next one")
+
+
 func test_a_perfect_dodge_breaks_the_phrase_and_an_early_roll_does_not() -> void:
 	_ring(&"robot_thug", 6)
 	assert_true(_dodge_one(3), "the blow went through the first frames of the roll")
@@ -192,6 +217,8 @@ func test_the_one_that_follows_steps_up_only_when_the_first_has_begun() -> void:
 		for h: Fighter in arena.hostiles:
 			var e: EnemyAgent = arena.squad_ai.minds[h.id].agent
 			if conductor.part_of(e) != SquadConductor.Part.LEAD or conductor.calendar.has(h.id):
+				continue
+			if conductor.holds_back(e):  # its blow has landed: the follower's turn
 				continue
 			opened += 1
 			for o: Fighter in arena.hostiles:

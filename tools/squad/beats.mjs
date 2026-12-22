@@ -6,6 +6,8 @@
 //   overlap     share of them another one made unanswerable: closer than REARM ticks to the one
 //               before it, unless one raised guard takes both (JOIN ticks, one arc)
 //   after_parry ticks from a parry to the next attack that arrives in reach (median, quartile)
+//   on_him      share of the ticks with foes about in which one's body overlaps Rivet's; on_him_idle:
+//               one that is not winding up (both need a log made with --beat-trace)
 //   quiet       share of the fight with no attack told, under way or in the air
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -61,6 +63,26 @@ export function quietShare(log) {
   return { quiet, all, longest };
 }
 
+/** Body radii of the sim, in metres: Rivet's, a robot's, a person's. */
+const RIVET_M = 0.6;
+const PEOPLE = ['patrol_cop', 'riot_cop', 'swat', 'contractor', 'rocket_trooper', 'sergeant_mulroney'];
+const T = { tick: 0, kind: 2, x: 3, y: 4, tell: 6 };
+
+/** Ticks of the trace with a foe's body over Rivet's: all, by any foe, by one that is not striking. */
+export function onHim(log) {
+  const all = new Set();
+  const any = new Set();
+  const idle = new Set();
+  for (const r of log.trace ?? []) {
+    all.add(r[T.tick]);
+    const body = (PEOPLE.includes(r[T.kind]) ? 0.35 : 0.5) + RIVET_M;
+    if (Math.hypot(r[T.x], r[T.y]) >= body) continue;
+    any.add(r[T.tick]);
+    if (r[T.tell] <= 0) idle.add(r[T.tick]);
+  }
+  return { all: all.size, any: any.size, idle: idle.size };
+}
+
 export function measure(logs) {
   const out = { files: logs.length, minutes: 0, arrived: 0, broken_off: 0, overlaps: 0, rounds: 0, parries: 0, hits: 0, hp: 0 };
   const after = [];
@@ -97,6 +119,7 @@ export function measure(logs) {
     }
   }
   out.minutes = fight / 3600;
+  const body = logs.map(onHim).reduce((a, b) => ({ all: a.all + b.all, any: a.any + b.any, idle: a.idle + b.idle }));
   const n = (v, d = 1) => (v === null ? null : Number(v.toFixed(d)));
   return {
     ...out,
@@ -111,6 +134,8 @@ export function measure(logs) {
     slip_p50_p90: [quantile(slip, 0.5), quantile(slip, 0.9)],
     quiet: n(quiet / Math.max(1, fight), 3),
     longest_quiet: longest,
+    on_him: body.all ? n(body.any / body.all, 3) : null,
+    on_him_idle: body.all ? n(body.idle / body.all, 3) : null,
   };
 }
 

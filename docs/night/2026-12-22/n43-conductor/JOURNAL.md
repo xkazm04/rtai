@@ -95,6 +95,8 @@ rush only on a free beat, and not in the gap a parry earned.
 
 In a crowd made of attackers (3 thugs, a riot cop, a pouncer, 2 patrols; 2 fights, expert bot) the
 rate is above main: 23.0 to 26.0 a minute. The loss is in the mixed waves, where few can attack.
+(**Corrected at 04:55:** that rested on two fights and was wrong. On six fresh ones the crowd loses
+rate as well, 34.1 to 26.9 a minute, see cycle 4.)
 
 ## 03:35 Cycle 3: a perfect dodge breaks the phrase too
 
@@ -114,3 +116,42 @@ no digest moved.
 | unanswerable | 13 of 118 | 2 of 114 |
 | ticks from a parry to the next, p25 / p50 | 21 / 112 | 113 / 166 |
 | HP lost a minute | 92 | 93 |
+
+**Fresh seeds** (21 to 26, two a style, 12 waves, average bot; none of them used while building):
+unanswerable 25 of 395 on main, 3 of 300 now; attacks a minute 16.4 to 13.5. Per seed the change runs
+from -10.2 to +7.7 (mean -3.4, standard error 2.6), so the size of the loss is not pinned down.
+
+## 04:10 A sweep that changed nothing
+
+To win back pressure I tried three rule sets on seeds 21 to 26: `few` 2; `few` 2 and `pin` 0.2 s; both
+with `rest` 0.9 s. Attacks a minute 12.8, 12.9 and 14.1 against 13.5 as shipped; paired by seed -0.4,
+-0.6 and +0.7 with standard errors 0.7, 1.7 and 3.4. None can be told from the shipped values (the best
+one is +8.4 on one seed and -14.2 on another), so the table stays.
+A shorter pin moved its ticks into COMMIT: phrases wait for attackers, not for the rules.
+
+## 04:20 Cycle 4: nobody stands on him (the director's find)
+
+**Worst thing:** in `seed13_after.mp4` two claw machines stand on Rivet for two seconds and nobody can
+see whose turn it is. Main does it too at that moment, but **my lane made it worse**: a foe's body over
+his in 16.0 % of the ticks on main, 23.5 % with cycle 3 (crowd, seeds 11, 12, 13, `--beat-trace`).
+
+**Cause.** The thug's charge walks straight in for as long as it holds a token. On main it swings the
+moment it is in reach; with the conductor it holds the token while it waits for its beat, and kept walking.
+
+**Fix.** 0.7 m of ground stays free (`body_m`): the next to strike waits there for its beat, who struck
+steps back out at full pace, and who waits keeps clear of the one striking.
+My first test of it passed on the old footwork too (a Rivet who stands still gets his blow too soon);
+it was replaced by one that holds a machine on its cue.
+
+That test is red on the old footwork (the waiting machine ends 0.02 m from his centre) and green now.
+
+| crowd, expert bot, 6 fresh fights (seeds 31 to 36) | main | cycle 4 |
+|---|---|---|
+| a foe's body over Rivet's, share of ticks | 14.6 % | 15.0 % |
+| the same by one that is not winding up | 7.9 % | 8.8 % |
+| unanswerable | 21 of 127 | 0 of 97 |
+| ticks from a parry to the next, p25 / p50 | 15 / 60 | 121 / 167 |
+| attacks a minute | 34.1 | 26.9 |
+
+So the crowding I had added is gone, but it is no better than main. Paired by seed the rate is
+-8.5 a minute, standard error 3.1: a real loss.
