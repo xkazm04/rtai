@@ -57,7 +57,8 @@ func test_every_cut_cell_draws() -> void:
 				)
 				assert_not_null(cut, "%s %d" % [sheet, frame])
 				if cut != null:
-					assert_eq(cut.colors.size(), cut.points.size())
+					assert_eq(cut.colors(Color.WHITE).size(), cut.points.size())
+					assert_gt(cut.bronze.r, 100.0, "%s %d has its metal measured" % [sheet, frame])
 					assert_gt(cut.triangles.size(), 20, "%s %d" % [sheet, frame])
 
 
@@ -150,3 +151,14 @@ func test_a_heavy_hit_rides_his_running_legs() -> void:
 	rig.t_alive += 1.0  # past the reversal's grace (RivetWalk.moving)
 	RivetHalves.ride(rig)
 	assert_false(RivetHalfSheet.on(pose), "standing: the whole drawn hit")
+
+
+## Both halves end in one metal, the running grid's: nothing flashes when he acts.
+func test_the_halves_share_their_metal() -> void:
+	var low: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, P70 + "rivet_run8.png", 16)
+	var top: RivetHips.Cut = RivetHips.cut(RivetHips.UPPER, STRIKE, 6)
+	assert_eq(low.tone(low.bronze), Color.WHITE, "his running legs are drawn as they are")
+	var tint: Color = top.tone(low.bronze)
+	assert_almost_eq(top.bronze.r * tint.r, low.bronze.r, 0.1)
+	assert_almost_eq(top.bronze.g * tint.g, low.bronze.g, 0.1)
+	assert_almost_eq(top.bronze.b * tint.b, low.bronze.b, 0.1)

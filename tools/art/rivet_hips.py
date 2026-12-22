@@ -46,8 +46,9 @@ DOC = (
     "tools/art/rivet_hips.json). legs: the walk and run grids; upper: the action sheets. A cell: "
     "at = the hazard collar's centre in cell texels, the point both halves share; cut = the half's "
     "outlines, x y pairs in cell texels; shade = the arms drawn across the legs, kept as dark "
-    "metal so no hole shows; from = the cell the legs are drawn from; tone = the "
-    "factor that brings a sheet's bronze to the strike sheet's (r g b per row)."
+    "metal so no hole shows; from = the cell the legs are drawn from; bronze = "
+    "the mean metal of the sheet's own legs (r g b per row, 0 = not measured), so both halves "
+    "are drawn in one; to = the armed run's, for a reload."
 )
 
 
@@ -227,6 +228,21 @@ def bronze(a: np.ndarray, m: np.ndarray) -> np.ndarray:
     return rgb[ok].sum(axis=0), int(ok.sum())
 
 
+def armed(art: str, gun: str) -> list:
+    """The legs' mean metal in the gun's own running grid: what a reload on the run is drawn in."""
+    path = ART / art / f"rivet_run8_eq_{gun}.png"
+    if not path.exists():
+        path = ART / art / "rivet_run8_eq_pistol.png"
+    total, count = np.zeros(3), 0
+    for a in [a for row in cells(path, 8, 8) for a in row]:
+        ys = np.nonzero((a[..., 3] > 100).any(axis=1))[0]
+        m = np.zeros(a.shape[:2])
+        m[int(ys.min() + 0.7 * (ys.max() - ys.min())) :] = 1
+        s, n = bronze(a, m)
+        total, count = total + s, count + n
+    return np.round(total / count, 1).tolist()
+
+
 def build(spec: dict, only: str) -> tuple:
     table = {"legs": {}, "upper": {}}
     shown, tones = {}, {}
@@ -235,7 +251,7 @@ def build(spec: dict, only: str) -> tuple:
             continue
         art, half = name.split("/")[0], row["half"]
         grid = cells(ART / (name + ".png"), row["cols"], row["rows"])
-        out, masks, sums = {}, {}, []
+        out, masks, sums = {}, {}, [np.zeros(3)] * row["rows"]
         for r in row.get("cut_rows", range(row["rows"])):
             total, count = np.zeros(3), 0
             for c in range(row["cols"]):
@@ -255,19 +271,20 @@ def build(spec: dict, only: str) -> tuple:
                     cell["from"] = fr * row["cols"] + fc
                 out[str(r * row["cols"] + c)] = cell
                 masks[(r, c)] = (a, m, at)
-                s, n = bronze(a, m)
+                s, n = bronze(a, m if half == "legs" else 1 - m)  # like with like: his legs
                 total, count = total + s, count + n
-            sums.append(total / max(count, 1))
+            sums[r] = total / max(count, 1)
         tones[name] = np.array(sums)
         table[half][name] = {"cells": out, "cols": row["cols"], "rows": row["rows"]}
         shown[name] = masks
     for name, mean in tones.items():
-        ref = tones.get(name.split("/")[0] + "/rivet_strike")
-        if ref is not None and spec["sheets"][name]["half"] == "legs":
-            tone = ref.mean(axis=0) / np.maximum(mean, 1.0)
-            table[spec["sheets"][name]["half"]][name]["tone"] = [
-                [int(v) if v == int(v) else v for v in row] for row in np.round(tone, 3).tolist()
-            ]
+        table[spec["sheets"][name]["half"]][name]["bronze"] = [
+            [int(v) if v == int(v) else v for v in row] for row in np.round(mean, 1).tolist()
+        ]
+        if "/rivet_reload_" in name:
+            gun = name.split("/rivet_reload_")[1].removesuffix("_left")
+            to = armed(name.split("/")[0], gun)
+            table["upper"][name]["to"] = [int(v) if v == int(v) else v for v in to]
     return table, shown
 
 

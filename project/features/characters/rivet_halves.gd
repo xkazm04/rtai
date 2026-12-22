@@ -71,9 +71,7 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 	card.global_position += to - from
 	legs.global_transform = at
 	rig.set_meta(SHIFT, to - from)
-	RivetHalfSheet.show(card, top)
-	RivetHalfSheet.show(legs, low, RivetPlant.bend(rig))
-	legs.show()
+	_draw(rig, card, top, low)
 
 
 ## A heavy hit's drawn cell stands in for his card (PlayerGuardPose): on the move it loses its own
@@ -100,8 +98,22 @@ static func ride(rig: CutRig) -> void:
 	pose.set_meta(SHIFT, by)
 	pose.global_position += by
 	legs.self_modulate = pose.self_modulate
-	RivetHalfSheet.show(pose, top)
-	RivetHalfSheet.show(legs, low, RivetPlant.bend(rig))
+	_draw(rig, pose, top, low)
+
+
+## Both halves in the metal of the run he is in, so nothing flashes when an action starts or ends:
+## the bare grid's as RivetBeatsDraw grades it, or for a reload the armed grid's.
+static func _draw(rig: CutRig, upper: Sprite2D, top: RivetHips.Cut, low: RivetHips.Cut) -> void:
+	var legs: Sprite2D = _legs(rig.head_card, false)
+	var metal: Color = top.to
+	if metal == Color.BLACK:
+		var name: String = str(legs.get_meta(RivetFrames.ON)).trim_prefix(RivetStrips.DIR)
+		var graded: bool = RivetBeatsDraw.of(rig) != null
+		metal = (
+			low.bronze * (RivetBeatsDraw.GRADE.get(name, Color.WHITE) if graded else Color.WHITE)
+		)
+	RivetHalfSheet.show(upper, top, top.tone(metal))
+	RivetHalfSheet.show(legs, low, low.tone(metal), RivetPlant.bend(rig))
 	legs.show()
 
 

@@ -11,6 +11,8 @@ const LEGS: String = "legs"
 const UPPER: String = "upper"
 ## How dark an arm across the thighs is drawn: a shape in the shadow, not an arm.
 const SHADE: float = 0.7
+## A sheet's metal is moved this far at most.
+const TONE: float = 0.3
 
 static var _sheets: Dictionary[String, Sheet] = {}
 static var _loaded: bool = false
@@ -43,8 +45,13 @@ static func warm() -> void:
 			sheet.table = t
 			sheet.cells = t.object(row, "cells")
 			sheet.cols = t.integer(row, "cols")
-			sheet.tones = t.array(row, "tone") if row.has("tone") else []
+			sheet.bronze = t.array(row, "bronze")
+			sheet.to = _metal(t.array(row, "to")) if row.has("to") else Color.BLACK
 			_sheets["%s:%s%s.png" % [half, RivetStrips.DIR, name]] = sheet
+
+
+static func _metal(rgb: Array) -> Color:
+	return Color(float(str(rgb[0])), float(str(rgb[1])), float(str(rgb[2])))
 
 
 class Sheet:
@@ -52,7 +59,8 @@ class Sheet:
 	var table: DataTable
 	var cells: Dictionary
 	var cols: int = 1
-	var tones: Array = []
+	var bronze: Array = []
+	var to: Color
 	var _cuts: Dictionary[int, Cut] = {}
 
 	func cut(frame: int) -> Cut:
@@ -67,15 +75,15 @@ class Sheet:
 		out.frame = table.integer(row, "from") if row.has("from") else frame
 		@warning_ignore("integer_division")
 		var r: int = frame / cols
-		var tone: Color = Color.WHITE
-		if r < tones.size():
-			var k: Array = tones[r]
-			tone = Color(float(str(k[0])), float(str(k[1])), float(str(k[2])))
+		var rgb: Array = bronze[r]
+		out.bronze = RivetHips._metal(rgb)
+		out.to = to
 		if row.has("shade"):  # under the rest: the arm that hid his thighs, as dark metal
 			for line: String in table.array(row, "shade"):
-				out.add(line.split_floats(" "), tone.darkened(SHADE))
+				out.add(line.split_floats(" "))
+			out.dark = out.points.size()
 		for line: String in table.array(row, "cut"):
-			out.add(line.split_floats(" "), tone)
+			out.add(line.split_floats(" "))
 		return out
 
 
@@ -88,9 +96,30 @@ class Cut:
 	var frame: int
 	var points: PackedVector2Array = []
 	var triangles: PackedInt32Array = []
-	var colors: PackedColorArray = []
+	## The first `dark` points are an arm kept as shade.
+	var dark: int = 0
+	## The mean metal of the sheet's own legs in this row (0-255), and of the armed run a reload
+	## is played in (black: none).
+	var bronze: Color
+	var to: Color
 
-	func add(flat: PackedFloat64Array, tone: Color) -> void:
+	## The factor that brings this half's metal to `metal`.
+	func tone(metal: Color) -> Color:
+		return Color(
+			_level(metal.r, bronze.r), _level(metal.g, bronze.g), _level(metal.b, bronze.b)
+		)
+
+	static func _level(want: float, have: float) -> float:
+		return clampf(want / maxf(have, 1.0), 1.0 - TONE, 1.0 + TONE)
+
+	func colors(tint: Color) -> PackedColorArray:
+		var out: PackedColorArray = []
+		for i: int in points.size():
+			@warning_ignore("return_value_discarded")
+			out.append(tint.darkened(SHADE) if i < dark else tint)
+		return out
+
+	func add(flat: PackedFloat64Array) -> void:
 		var line: PackedVector2Array = []
 		for i: int in range(0, flat.size() - 1, 2):
 			@warning_ignore("return_value_discarded")
@@ -100,6 +129,3 @@ class Cut:
 			@warning_ignore("return_value_discarded")
 			triangles.append(from + i)
 		points.append_array(line)
-		for i: int in line.size():
-			@warning_ignore("return_value_discarded")
-			colors.append(tone)

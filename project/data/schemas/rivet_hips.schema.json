@@ -10,6 +10,19 @@
       "additionalProperties": {
         "additionalProperties": false,
         "properties": {
+          "bronze": {
+            "items": {
+              "items": {
+                "maximum": 255,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": "array"
+          },
           "cells": {
             "additionalProperties": {
               "additionalProperties": false,
@@ -61,21 +74,19 @@
             "minimum": 1,
             "type": "integer"
           },
-          "tone": {
+          "to": {
             "items": {
-              "items": {
-                "maximum": 2,
-                "minimum": 0.4,
-                "type": "number"
-              },
-              "maxItems": 3,
-              "minItems": 3,
-              "type": "array"
+              "maximum": 255,
+              "minimum": 0,
+              "type": "number"
             },
+            "maxItems": 3,
+            "minItems": 3,
             "type": "array"
           }
         },
         "required": [
+          "bronze",
           "cells",
           "cols",
           "rows"
@@ -92,6 +103,19 @@
       "additionalProperties": {
         "additionalProperties": false,
         "properties": {
+          "bronze": {
+            "items": {
+              "items": {
+                "maximum": 255,
+                "minimum": 0,
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            },
+            "type": "array"
+          },
           "cells": {
             "additionalProperties": {
               "additionalProperties": false,
@@ -135,21 +159,19 @@
             "minimum": 1,
             "type": "integer"
           },
-          "tone": {
+          "to": {
             "items": {
-              "items": {
-                "maximum": 2,
-                "minimum": 0.4,
-                "type": "number"
-              },
-              "maxItems": 3,
-              "minItems": 3,
-              "type": "array"
+              "maximum": 255,
+              "minimum": 0,
+              "type": "number"
             },
+            "maxItems": 3,
+            "minItems": 3,
             "type": "array"
           }
         },
         "required": [
+          "bronze",
           "cells",
           "cols",
           "rows"

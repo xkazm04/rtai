@@ -13,20 +13,24 @@ var _flip: bool
 var _bent: bool = false
 var _cell: Vector2
 var _corners: PackedVector2Array = []
+var _tint: Color
 
 
-## `bend` (a planted boot) moves the outline with it.
-static func show(card: Sprite2D, cut: RivetHips.Cut, bend: RivetSoleSheet = null) -> void:
+## `tint` levels its metal; `bend` (a planted boot) moves the outline with it.
+static func show(
+	card: Sprite2D, cut: RivetHips.Cut, tint: Color, bend: RivetSoleSheet = null
+) -> void:
 	var half: RivetHalfSheet = card.get_meta(META) if card.has_meta(META) else null
 	if half == null:
 		half = RivetHalfSheet.new()
 		card.set_meta(META, half)
 		@warning_ignore("return_value_discarded")
 		card.draw.connect(half._draw.bind(card))
-	if half._same(card, cut) and bend == null and not half._bent:
+	if half._same(card, cut, tint) and bend == null and not half._bent:
 		return
 	half._bent = bend != null
 	half._cut = cut
+	half._tint = tint
 	half._texture = card.texture
 	half._frame = card.frame
 	half._flip = card.flip_h
@@ -56,8 +60,8 @@ static func on(card: Sprite2D) -> bool:
 	return half != null and half._cut != null
 
 
-func _same(card: Sprite2D, cut: RivetHips.Cut) -> bool:
-	return _cut == cut and _texture == card.texture and _flip == card.flip_h
+func _same(card: Sprite2D, cut: RivetHips.Cut, tint: Color) -> bool:
+	return _cut == cut and _tint == tint and _texture == card.texture and _flip == card.flip_h
 
 
 func _draw(card: Sprite2D) -> void:
@@ -77,7 +81,7 @@ func _draw(card: Sprite2D) -> void:
 		item,
 		_cut.triangles,
 		_corners,
-		_cut.colors,
+		_cut.colors(_tint),
 		uvs,
 		PackedInt32Array(),
 		PackedFloat32Array(),
