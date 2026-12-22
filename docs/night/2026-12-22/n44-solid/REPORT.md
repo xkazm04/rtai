@@ -83,8 +83,8 @@ I found this late, after the time for new work, and did not try a fix.
   machine, the other 16 ran after it.
 - **Flag on:** 19 scenarios run, 17 pass, 2 fail:
   - `prologue_pilot`: every pinned length and result moves, and `line_fire` seed 3 never ends.
-  - `rivet_city_melee`: nine kills in 30 s on and off, but on none of them is by the chainsaw, which the
-    scenario asks for. It reads as a changed fight, not a harder one.
+  - `rivet_city_melee`: nine kills in 30 s with it off and with it on, but with it on none of them is by
+    the chainsaw, which the scenario asks for. It reads as a changed fight, not a harder one.
   - The other 33 were **not** run with the flag on, among them `quest1_ohm`, `quest1_input`,
     `quest1_city_cover`, `arena_squad`, `brutality_kills` and `car_combat`.
 - **The brief's way to switch a flag on does nothing** for tonight's rows: `default` counts only when `kind`
@@ -107,8 +107,8 @@ I found this late, after the time for new work, and did not try a fix.
 1. **Switch it on in street fights, not in the prologue yet?** I recommend that: the gain is in the
    waves. The prologue needs its own look first. It needs a small switch for the prologue, not built.
 2. **A sprint now floors any man for 1.4 s**, as the city's rule already says. A player could use it as
-   free crowd control; the bots do not sprint at people, so nothing here measures it. I recommend to
-   keep it and judge it by hand.
+   free crowd control. I did not measure how often it happens. I recommend to keep it and judge it by
+   hand.
 
 ## Still weak
 
