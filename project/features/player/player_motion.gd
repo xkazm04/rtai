@@ -29,6 +29,7 @@ var recovery_ticks: int = 10
 var recovery_move_scale: float = 0.35
 var cooldown_ticks: int = 8
 var exit_speed_k: float = 0.5
+var pace: RollPace = null
 ## n11 (rivet_motion.json face_aim): the look is the aim wherever a device aims, a sprint too.
 var face_aim: bool = true
 var errors: Array[String] = []
@@ -175,12 +176,10 @@ func _start_roll(stick: Vector2) -> void:
 	rolls += 1
 
 
-## Ease-out: f(u) = 1 - (1 - u)^2, so the covered distance is exactly roll_m.
+## RollPace spreads the distance over the ticks: it is exactly roll_m in all.
 func _roll_step(walk_mps: float) -> Vector2:
 	var k: int = _phase_tick
-	var u0: float = float(k) / float(roll_ticks)
-	var u1: float = float(k + 1) / float(roll_ticks)
-	var ds: float = roll_m * ((1.0 - u0) * (1.0 - u0) - (1.0 - u1) * (1.0 - u1))
+	var ds: float = roll_m * RollPace.share_of(pace, k, roll_ticks)
 	_roll_tick = k
 	_phase_tick += 1
 	mover.velocity = roll_dir * ds / SimClock.TICK_DT

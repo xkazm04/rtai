@@ -24,6 +24,7 @@ var _hp: float = 0.0
 var _rolling: bool = false
 var _alive: bool = true
 var _sway: RivetSway = RivetSway.new()
+var _touch: RivetDodgeTouch = RivetDodgeTouch.new()
 var _fresh: bool = false
 var _logged: RivetBeats.Beat = RivetBeats.Beat.NONE
 
@@ -61,6 +62,8 @@ func _process(_delta: float) -> void:
 	var elapsed: int = clampi(_arena.tick - _tick, 0, 8) if _tick >= 0 else 0
 	_tick = _arena.tick
 	if elapsed > 0:
+		@warning_ignore("return_value_discarded")
+		_touch.step(rig, _arena, _sway.dust)
 		_poll()
 		_sway.step(feel, _arena.rivet, elapsed)
 		for i: int in elapsed - int(_fresh):
@@ -114,7 +117,8 @@ func _poll() -> void:
 	var rolling: bool = _motion != null and _motion.phase == PlayerMotion.Phase.ROLL
 	if rolling != _rolling:
 		feel.on_roll(rolling)
-		_sway.rolled(rolling, _motion.roll_dir)
+		if RivetDodge.age(_rigs.rig_for(rivet.id)) < 0:  # n44: a drawn dodge has its own touches
+			_sway.rolled(rolling, _motion.roll_dir)
 		_fresh = true
 	_rolling = rolling
 	_poll_swing(rivet)

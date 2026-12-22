@@ -6,6 +6,16 @@ extends RefCounted
 
 const FACINGS: int = 5
 
+
+## A moment he meets the road: dust thrown the given ways off his path (degrees), a sound.
+class Touch:
+	extends RefCounted
+	var tick: int
+	var dust: float
+	var ways_deg: Array
+	var cue: StringName
+
+
 var id: StringName
 var flag: String
 var strip: String
@@ -13,6 +23,7 @@ var cols: int
 var rows: int
 var foot_px: float
 var ticks: int = 0
+var touches: Array[Touch] = []
 var _holds: PackedInt32Array = []
 var _lift: PackedFloat32Array = []
 var _shadow: PackedFloat32Array = []
@@ -44,6 +55,13 @@ static func read(t: DataTable, row: Dictionary) -> RivetDodgeMove:
 		var to: float = pair[1]
 		@warning_ignore("return_value_discarded")
 		m._along.append(Vector2(from, to))
+	for at: Dictionary in t.array(row, "touches"):
+		var touch: Touch = Touch.new()
+		touch.tick = t.integer(at, "tick")
+		touch.dust = t.num(at, "dust")
+		touch.ways_deg = t.array(at, "ways_deg")
+		touch.cue = StringName(t.text(at, "cue"))
+		m.touches.append(touch)
 	return m
 
 

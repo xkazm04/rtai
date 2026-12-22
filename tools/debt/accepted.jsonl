@@ -1237,3 +1237,6 @@
 {"branch":"n44-slide","date":"2026-12-22","file":"project/features/characters/rivet_walk.gd","from":203,"metric":"files_past_soft_cap","reason":"n44 slide: the slide's marks on the road, and a start offset for the dodge course","to":223}
 {"branch":"n44-slide","date":"2026-12-22","file":"project/features/player/rivet_slide_marks.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 slide: the slide's marks on the road, and a start offset for the dodge course","to":247}
 {"branch":"n44-slide","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 slide: the slide's marks on the road, and a start offset for the dodge course","to":3296}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: the course films the dodge","to":3302}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: the bots that weigh a dodge, and the course films its exits","to":3391}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 slide: the two dodge lanes' course options together","to":3395}

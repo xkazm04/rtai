@@ -58,3 +58,20 @@ func test_marks_are_bounded_and_die_out() -> void:
 	for i: int in RivetSlideMarks.LINE_STAY + RivetSlideMarks.LINE_FADE + 1:
 		marks._age()
 	assert_eq(marks.count(), 0)
+
+
+## He goes down fast and is still moving when he rises: as far and as long as the roll, and the
+## slide's pace counts before the roll's with both flags on.
+func test_the_slide_runs_down_over_the_roll_s_own_ticks_and_metres() -> void:
+	LaunchArgs.parse(PackedStringArray(["--slide-n44=on", "--roll-n44=on"]))
+	var motion: PlayerMotion = PlayerMotion.shipped()
+	LaunchArgs.parse(PackedStringArray())
+	var sum: float = 0.0
+	var last: float = INF
+	for k: int in motion.roll_ticks:
+		var share: float = motion.pace.share(k)
+		assert_lt(share, last, "slower tick by tick (%d)" % k)
+		last = share
+		sum += share
+	assert_almost_eq(sum, 1.0, 0.0001)
+	assert_between(last * motion.roll_m / SimClock.TICK_DT, 3.0, 4.5, "he leaves it at a jog")
