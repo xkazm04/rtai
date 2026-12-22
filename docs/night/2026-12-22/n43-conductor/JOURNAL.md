@@ -71,3 +71,27 @@ A provoked leap and a winch's haul keep the beat too. The prologue keeps no cond
 
 The gauge now plays a whole batch in one process (`--beat-jobs`, `--beat-arms`), the same fight tick
 for tick as a process of its own (checked on duel 11 and brawl 12).
+
+## 02:50 Cycle 2: the follower waits for its cue
+
+**Worst thing**, seen in a plan drawing of a fight (`--beat-trace`): the opener and both followers
+walked in together, so three bodies stood in reach and one of them struck. The step out of the ring
+told nothing. Also: a riot line held its opener back in the line for ever (a unit test caught it:
+one blow in fifteen seconds), and after a parry nobody came near for almost four seconds.
+
+**Fix.** Only the one on its cue steps up, straight in, out of the ring or the riot line; the next
+keeps to the ring until the attack before it has begun, which leaves it exactly the walk before its
+own beat. The next phrase is cast while the last blow is still on its way. After a parry the ring
+stays back for as long as the guns are silent (0.7 s), then one comes. A gunman's whip answers a
+rush only on a free beat, and not in the gap a parry earned.
+
+| 9 fights, seeds 11 to 13, average bot | main | now |
+|---|---|---|
+| attacks a minute (brawl, duel, rush) | 13.1 (10.4, 11.8, 16.9) | 11.2 (8.5, 10.8, 14.5) |
+| unanswerable | 28 of 330 (8.5 %) | 3 of 286 (1.0 %) |
+| ticks from a parry to the next, p25 / p50 | 56 / 77 | 145 / 186 |
+| HP lost a minute | 154 | 145 |
+| share of the fight with nothing told | 61 % | 62 % |
+
+In a crowd made of attackers (3 thugs, a riot cop, a pouncer, 2 patrols; 2 fights, expert bot) the
+rate is above main: 23.0 to 26.0 a minute. The loss is in the mixed waves, where few can attack.

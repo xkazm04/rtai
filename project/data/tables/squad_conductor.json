@@ -30,7 +30,7 @@
   "rules": {
     "balk_s": 0.3,
     "beat_s": 0.65,
-    "cue_s": 1.2,
+    "cue_s": 1.5,
     "earned_s": 1.8,
     "few": 4,
     "hush_s": 0.7,
@@ -39,7 +39,7 @@
     "ready_m": 2.5,
     "recoil_m": 5,
     "recoil_s": 0.4,
-    "rest_s": 0.8,
+    "rest_s": 1.1,
     "side_rad": 1.05,
     "wait_m": 1.5
   },

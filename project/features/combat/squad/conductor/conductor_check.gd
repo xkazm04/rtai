@@ -73,7 +73,7 @@ static func parried(arena: CombatArena) -> int:
 
 ## A member's walk this tick, `want` with no conductor. After his parry the ring near Rivet goes
 ## straight back, still facing him. An attacker whose turn it is not waits `wait_m` outside its own
-## reach, so the one that steps out of the ring is the one that will strike.
+## reach, and the one on its cue walks straight in: whoever leaves the ring is the one to watch.
 static func steer(e: EnemyAgent, pit: EnemyPit, want: Vector2) -> Vector2:
 	var c: SquadConductor = pit.conductor
 	var out: Vector2 = e.pos - pit.rivet_pos
@@ -83,8 +83,10 @@ static func steer(e: EnemyAgent, pit: EnemyPit, want: Vector2) -> Vector2:
 	out /= dist
 	if c.earned(pit.tick, c.rules.recoil) and dist <= c.rules.recoil_m:
 		return out * e.arch.speed_mps
-	if not e.sees or c.part_of(e) != SquadConductor.Part.WAIT:
+	if not e.sees or not SquadConductor.commits(e) or c.calendar.has(e.id):
 		return want
+	if not c.holds_back(e):  # its cue: straight in, out of the line or the ring it stood in
+		return want if dist <= e.arch.attack_m else -out * e.arch.speed_mps
 	var short: float = e.arch.attack_m + c.rules.wait_m - dist
 	if short < -BAND_M:
 		return want

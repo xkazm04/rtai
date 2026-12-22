@@ -4,8 +4,7 @@ extends RefCounted
 ## bearing round Rivet and whether he stood in it. Reads the same fields the views and bots read.
 
 const NEAR_M: float = 14.0
-## A round that ends this close to Rivet reached him (he took it, turned it or rolled it).
-const ROUND_NEAR_M: float = 1.6
+const ROUND_NEAR_M: float = 1.6  # a round that ends this close to Rivet reached him
 const SPARE_M: float = 0.6
 
 
@@ -26,16 +25,13 @@ var _shots: Array[Array] = []
 var _parries: Array[int] = []
 var _blocks: Array[int] = []
 var _hits: Array[Array] = []
-## Runs of ticks with a foe in sight inside NEAR_M: [from, to].
-var _fight: Array[Array] = []
-var _breaks: Array[int] = []
+var _fight: Array[Array] = []  # runs of ticks with a foe in sight inside NEAR_M: [from, to]
 var _launches: int = 0
 var _arena: CombatArena
 var _blocked: int = 0
 var _wave: int = 0
-## Ticks of fight spent in each phase of the conductor (SquadConductor.Phase).
-var _phases: Array[int] = [0, 0, 0, 0, 0]
-## Why nothing is told: "<phase>/<kind>/<why>" -> ticks, for every attacker near Rivet.
+var _phases: Array[int] = [0, 0, 0, 0, 0]  # ticks of fight in each SquadConductor.Phase
+## Why nothing is told: "<phase>/<part>/<kind>/<why>" -> ticks, for every attacker near Rivet.
 var _stalls: Dictionary[String, int] = {}
 
 

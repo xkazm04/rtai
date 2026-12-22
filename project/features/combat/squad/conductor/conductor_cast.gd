@@ -43,19 +43,32 @@ func asks(id: int, tick: int) -> void:
 	_seats[index(id)].asked = tick
 
 
+## Its attack is under way; who comes after it has its own time from now.
 func begun(id: int, tick: int) -> void:
 	_seats[index(id)].began = tick
+	for s: Seat in _seats:
+		s.since = tick if s.began < 0 else s.since
 
 
-## The phrase is over: nothing is on its way and either all `parts` were played, or one was and
-## nobody took up the next for as long as a rest.
+## True for the one that should be stepping up now: everyone cast before it has begun.
+func on_cue(id: int) -> bool:
+	for s: Seat in _seats:
+		if s.began < 0:
+			return s.id == id
+	return false
+
+
+## Nobody has to be cast any more: all `parts` have begun (the last may still be on its way), or
+## one landed and nobody took up the next for as long as a rest.
 func spent(c: SquadConductor, tick: int) -> bool:
 	var played: int = 0
+	var coming: bool = false
 	for s: Seat in _seats:
-		if c.calendar.has(s.id):
-			return false
+		coming = coming or c.calendar.has(s.id)
 		played += int(s.began >= 0)
-	return played > 0 and (played >= c.parts or tick - c.calendar.last >= c.rules.rest)
+	if played >= c.parts:
+		return played > 0
+	return played > 0 and not coming and tick - c.calendar.last >= c.rules.rest
 
 
 ## Who gives its place away, to the back of the queue: the dead, whoever has not begun within
@@ -155,3 +168,11 @@ static func pinner(ready: Array[EnemyAgent], pit: EnemyPit, c: SquadConductor) -
 			best_d = d
 			best = e.id
 	return best
+
+
+## The gun `id` has fired since `from`, or there is none to wait for.
+func pinned(pit: EnemyPit, id: int, from: int) -> bool:
+	for e: EnemyAgent in pit.agents:
+		if e.id == id:
+			return e.shot_tick >= from
+	return true

@@ -7,11 +7,14 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## folder; with --beat-arms=<off,on,rival> each is played once per arm (<out>/<arm>/<style>-<seed>).
 
 const Log43 = preload("res://dev/squad_beat/beat_log.gd")
+const Trace43 = preload("res://dev/squad_beat/beat_trace.gd")
 const Rival = preload("res://dev/squad_beat/calendar_rival.gd")
 const OUT_FLAG: String = "--beat-out"
 ## The calendar-only conductor in place of the cast phrase (the approach that lost).
 const RIVAL_FLAG: String = "--beat-rival"
 const CROWD_FLAG: String = "--beat-crowd"
+## Where everybody stood goes into the log too (beat_trace.gd).
+const TRACE_FLAG: String = "--beat-trace"
 const JOBS_FLAG: String = "--beat-jobs"
 const ARMS_FLAG: String = "--beat-arms"
 
@@ -22,6 +25,7 @@ var _out_path: String = ""
 var _rival: bool = false
 var _crowd: Array[StringName] = []
 var _beats: Log43 = Log43.new()
+var _trace: Trace43 = null
 
 
 class Crowd:
@@ -77,9 +81,10 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	if args.has(OUT_FLAG) and not _out_path.is_absolute_path():
 		return "%s=%s" % [OUT_FLAG, _out_path]
 	_rival = args.has(RIVAL_FLAG)
+	_trace = Trace43.new() if args.has(TRACE_FLAG) else null
 	var rest: ArenaArgs = ArenaArgs.new()
 	for flag: String in args.values:
-		if flag not in [OUT_FLAG, RIVAL_FLAG, CROWD_FLAG]:
+		if flag not in [OUT_FLAG, RIVAL_FLAG, CROWD_FLAG, TRACE_FLAG]:
 			rest.values[flag] = args.values[flag]
 	return super._invalid_arg(rest)
 
@@ -107,6 +112,8 @@ func _run_headless() -> void:
 	while not waves.done and session.tick() < RUN_TICKS:
 		session.step()
 		_beats.observe(session.stage, run.wave)
+		if _trace != null:
+			_trace.observe(session.stage.arena)
 		if pilot != null and (session.stage.arena as GauntletCombat).report_bot_freeze():
 			break
 	_write_beats()
@@ -122,6 +129,8 @@ func _write_beats() -> void:
 	out["waves"] = run.wave
 	out["ticks"] = session.tick()
 	out["alive"] = run.alive
+	if _trace != null:
+		out["trace"] = _trace.rows
 	if file == null or not file.store_string(JSON.stringify(out) + "\n"):
 		Log.error("beats", "cannot write %s" % _out_path)
 		return

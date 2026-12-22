@@ -37,7 +37,7 @@ var _parries: int = 0
 var _tick: int = 0
 
 
-## Null when the flag is off: every hook is `if conductor != null`.
+## Null when the flag is off.
 static func shipped() -> SquadConductor:
 	return SquadConductor.new() if LaunchArgs.on(FLAG) else null
 
@@ -71,9 +71,14 @@ func part_of(e: EnemyAgent) -> Part:
 	if not commits(e):
 		return Part.FREE
 	var at: int = _cast.index(e.id)
-	if at < 0:
+	if at < 0 and not calendar.has(e.id):
 		return Part.WAIT
 	return Part.LEAD if at == 0 else Part.FOLLOW
+
+
+## True for an attacker that keeps to the waiting ring: no part, or the one before it has not begun.
+func holds_back(e: EnemyAgent) -> bool:
+	return commits(e) and not calendar.has(e.id) and not _cast.on_cue(e.id)
 
 
 ## True for a member whose attack Rivet has to answer by itself (not a burst of small rounds).
@@ -81,7 +86,7 @@ static func commits(e: EnemyAgent) -> bool:
 	return e.melee() or e.arch.weapon.id in HEAVY
 
 
-## True for `ticks` after his parry: the ring recoils, the guns are silent.
+## For `ticks` after his parry: the ring recoils, the guns are silent.
 func earned(tick: int, ticks: int) -> bool:
 	return tick - broke_at < ticks
 
@@ -100,11 +105,11 @@ func step(arena: CombatArena, ready: Array[EnemyAgent]) -> void:
 		_break(arena)
 	_parries = parries
 	if phase == Phase.REST or phase == Phase.EARNED:
-		if _tick < free_from - rules.cue:  # the next one steps up while the rest still runs
+		if _tick < free_from - rules.cue or hushed(_tick):  # the next steps up while the rest runs
 			return
 		_enter(Phase.OPEN)
 	_fill(pit, ConductorCheck.able(arena, ready))
-	if phase == Phase.PIN and _pinned(pit):
+	if phase == Phase.PIN and (_tick - since >= rules.pin or _cast.pinned(pit, _pinner, since)):
 		_enter(Phase.COMMIT)
 	if phase == Phase.COMMIT and _cast.spent(self, _tick):
 		phrases += 1
@@ -176,16 +181,6 @@ func _fill(pit: EnemyPit, ready: Array[EnemyAgent]) -> void:
 		_enter(Phase.PIN)
 	elif phase == Phase.COMMIT and _cast.size() == 0:
 		_enter(Phase.OPEN)
-
-
-## A gun has fired since the pin began, there is none to fire, or it took too long.
-func _pinned(pit: EnemyPit) -> bool:
-	if _pinner < 0 or _tick - since >= rules.pin:
-		return true
-	for e: EnemyAgent in pit.agents:
-		if e.id == _pinner:
-			return e.shot_tick >= since
-	return true
 
 
 func _break(arena: CombatArena) -> void:

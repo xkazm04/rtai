@@ -152,6 +152,27 @@ func test_whoever_has_no_part_waits_outside_its_own_reach() -> void:
 	assert_between(struck, 0.1, reach + 0.5, "the one with the part has stepped in")
 
 
+func test_the_one_that_follows_steps_up_only_when_the_first_has_begun() -> void:
+	_ring(&"robot_thug", 4)
+	var early: int = 0
+	var opened: int = 0
+	for i: int in 900:
+		_tick()
+		for h: Fighter in arena.hostiles:
+			var e: EnemyAgent = arena.squad_ai.minds[h.id].agent
+			if conductor.part_of(e) != SquadConductor.Part.LEAD or conductor.calendar.has(h.id):
+				continue
+			opened += 1
+			for o: Fighter in arena.hostiles:
+				var other: EnemyAgent = arena.squad_ai.minds[o.id].agent
+				if conductor.part_of(other) == SquadConductor.Part.FOLLOW and o != h:
+					early += int(
+						not conductor.calendar.has(o.id) and not conductor.holds_back(other)
+					)
+	assert_gt(opened, 0)
+	assert_eq(early, 0, "while the opener walks in, its follower keeps to the ring")
+
+
 func test_a_lone_attacker_is_not_made_to_wait_for_a_partner() -> void:
 	@warning_ignore("return_value_discarded")
 	_foe(&"robot_thug", Vector2(2.5, 0))
