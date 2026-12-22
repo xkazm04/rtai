@@ -63,9 +63,9 @@ number shows the two are drawn together, not that it looks held. The films are t
 
 ## Gates
 
-On `d120340a2`, with `--changed=int-n43`: lint 23 of 23, unit 2054 passed, scenarios 24 passed, no
-digest moved. Then halves' `ea8a7a207` came in (two leg cells of the run, a dev course). The same unit
-and scenario gates on the final head `1d530b8e3`: running as this is written, see the next commit.
+On the final code, `1d530b8e3` (only this report came after it), with `--changed=int-n43`: lint 23 of
+23, unit 2054 passed and 0 failed (34 leaking scripts, all on the existing allow list, which did not
+change), scenarios 24 passed, no digest moved.
 
 No damage, reach, cooldown or contact tick changed. The three-hit chain is still off in the street.
 
