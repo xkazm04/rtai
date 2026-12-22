@@ -6,6 +6,8 @@ extends RefCounted
 signal parried(foe: Fighter)
 signal broke(foe: Fighter)
 signal finished(foe: Fighter, at: Vector2)
+## n44: a thrown body met `foe`, flying along `line`.
+signal knocked(foe: Fighter, line: Vector2)
 
 var parries: int = 0
 var breaks: int = 0

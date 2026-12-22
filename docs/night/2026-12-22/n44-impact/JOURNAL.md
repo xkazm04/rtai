@@ -37,3 +37,17 @@ men staggered per finisher over several seeds; a count of roof overlaps over man
 - `dev/n40_roam/car_hits.tscn`: a car at 14 m/s from 11 m brakes to 10 and costs 18.7; five hits leave 6.3, the
   sixth kills; he wakes at home at full health after 59 ticks, with "Run down in traffic."; the next hit costs
   18.7 again. At 12 m/s without braking: 23.8.
+
+## 10:50 Item 3, a thrown man knocks others off balance
+
+- The hold was a picture: the view chose the landing spot and the moment of letting go. `ClawThrow`
+  (`combat/duel/`, stepped by `Duel`, hashed) now decides both; `ClawHold` and `FinaleHold` read it. Same clock as
+  before: overhead at 11 ticks, let go at 16 or at once for a new swing, a shot, a roll or a hit taken, down 13 later.
+- He turns with Rivet until the release and goes to the nearest enemy still standing (a kneeling one only when
+  nobody stands). Whoever the body passes or lands beside is held as a parried foe is (`foe_hold_ticks`, 24), his
+  blow, burst and squad turn dropped, and shoved through `FightShove` with his own weight. No health, no stance.
+- War machine, warden and turret do not reel. Only in the street's regular waves: nowhere else is a dead man held.
+- Rival, same seeds 1 to 5, average duelling bot, waves 1 to 8: the target fixed at the kill (the old picture's way)
+  met somebody in 6 of 46 throws; followed until the release, 16 of 48. In the rest nobody stood in front of him.
+- Unit: `test_claw_throw` (4). `claw_yard` off and on, same case: he leaves the claw toward the next one and the burst
+  is on that body as it lands. The yard's extras are held still, so the reel itself does not show there.

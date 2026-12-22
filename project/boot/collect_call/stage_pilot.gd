@@ -109,6 +109,7 @@ func _attacks(stage: CollectCallStage, c: PlayerCommand, rivet: Fighter) -> void
 		car_presses += 1 if c.was_pressed(actions, &"car") else 0  # VehicleService takes the key
 	@warning_ignore("return_value_discarded")
 	RivetRead.watch(stage.arena, motion, melee)  # the squad and bosses read Rivet's hands
+	ClawThrow.watch(stage.arena, motion, melee)  # n44: his hands are needed elsewhere
 
 
 ## The ghost forms (features/souls GhostPilot); true when a form owns the melee press this tick

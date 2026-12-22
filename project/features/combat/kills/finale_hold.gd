@@ -23,6 +23,7 @@ var machine: bool = false
 var _neck: Vector2 = Vector2(0.0, -34.0)
 var _middle: Vector2 = Vector2(0.0, -24.0)
 var _ground: Vector2
+var _stood: Vector2
 var _side: float
 var _from: Vector2
 var _over: Vector2
@@ -54,6 +55,8 @@ static func make(h: Fighter, e: KillEvent, host: ArenaRigs, stage: ArenaStage) -
 	HoldMarks.open(f.hold, rivet)
 	f._ground = h.pos * SimConst.PX_PER_M
 	f.end = (to - h.pos) * SimConst.PX_PER_M
+	f.hold.thrown = ClawThrow.of(arena, h)
+	f._stood = h.pos
 	f._side = 1.0 if to.x >= arena.rivet.pos.x else -1.0
 	return f
 
@@ -92,6 +95,8 @@ func bind(body: FinaleBody) -> void:
 
 func sample(m: FinaleMotion, cue: FinaleCue, age: int) -> FinaleMotion:
 	m.heading = cue.facing.angle()
+	if hold.thrown != null:
+		end = (hold.thrown.to - _stood) * SimConst.PX_PER_M
 	if age >= FinaleMotion.SPAN:
 		m.shift = end
 		m.fold = 1.0
