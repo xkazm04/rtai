@@ -142,3 +142,9 @@ as folded cloth to him, in the run as well as in the braking pose.
 - "The long shadow barely changes when he lies down": at the boss pitch it is now half as long.
 - Not fixed, drawings: straight toward us on the street the rise is a head on one leg; the slide's metal and build differ from the
   run's, most of all away from us at the boss pitch, where the run itself is olive (lane stand evens the runs out).
+
+## Cycle 8 (14:41 to 15:32): the merges
+
+- n44-roll dropped its speed list too; `RollPace` is out of this branch, and the slide's test asks main's own ease-out.
+- int-n44 (seen, impact, stand) merged. Slide and stand filmed together, sideways both ways, away, up-left, at both
+  pitches: his metal and build carry from the slide into the run, but for straight away at the boss pitch (run greyer).
