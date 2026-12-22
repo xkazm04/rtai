@@ -155,3 +155,45 @@ That test is red on the old footwork (the waiting machine ends 0.02 m from his c
 
 So the crowding I had added is gone, but it is no better than main. Paired by seed the rate is
 -8.5 a minute, standard error 3.1: a real loss.
+
+## 05:08 Reverted: the one beside him takes the cue
+
+Idea: Rivet runs at 6.75 m/s and a machine walks at 2.4, so the one on its cue chases him while another
+stands next to him and holds back. Whoever he stands beside took the cue, and nobody still reloading was cast.
+Predicted: the rate comes back and fewer idle bodies on him. **It did neither**: on the same six fights
+-9.8 attacks a minute against main (-8.5 without it), idle bodies on him 9.8 % (8.8 %). Reverted.
+
+## 05:10 Not taken: a shallower ring (`wait_m` 1.0 for 1.5)
+
+Bar set before the run: paired gain over two standard errors, and no more bodies on him. On the same six
+fights the rate gains 2.2 a minute (standard error 0.95), but a foe's body is over his in 15.9 % of the
+ticks (15.0 %), an idle one in 10.7 % (8.8 %). The second half fails, so the ring stays at 1.5 m. It is a
+trade between pressure and a clear view, and goes to the owner.
+
+In the duel fights part of the lost rate is what the parries bought: seed 32 has seven parries, and each
+of the long gaps follows one.
+
+## 05:20 A suspicion that was wrong
+
+The stall log had rocket troopers "cast, in range, not begun" for a fifth of COMMIT, and I took it for
+heavies losing the shooter tokens to the rifles. Split by token, no cast attacker is short of one. The log
+counts a rocket as a round, not as an attack under way, so these are most likely its own tell. Nothing changed.
+
+## 05:45 Cycle 5: a blow begun on top of him draws back first
+
+**Worst thing left:** Rivet walks into a machine, it winds up pressed against him, and neither can be read.
+
+**Fix.** A blow begun inside the 0.7 m of free ground steps back out of it while the arm goes up. The aim
+stays and the claw still reaches him from there. Red without the line (0.81 m), green with it.
+Bar set before the run: two points less overlap in the crowd, and no rate lost.
+
+| crowd, expert bot, seeds 31 to 36 | main | cycle 4 | cycle 5 |
+|---|---|---|---|
+| a foe's body over Rivet's | 14.6 % | 15.0 % | 12.6 % |
+| by one winding up a claw | 5.9 % | 5.7 % | 3.7 % |
+| attacks a minute | 34.1 | 26.9 | 25.9 |
+
+Ordinary waves on cycle 4 (six fights, seeds 31 to 36, nine waves, average bot): attacks a minute 13.8 to
+13.3 (paired -1.4, standard error 2.4), unanswerable 11 of 225 to 2 of 230, a body over his 13.8 to 16.0 %.
+That rise is one fight (seed 33, 20.1 to 28.5 %), which spent most of its time beside a war machine; a war
+machine stands on him in 21.6 % of its ticks both off and on.

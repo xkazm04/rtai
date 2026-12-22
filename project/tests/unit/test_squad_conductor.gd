@@ -144,13 +144,25 @@ func test_one_kept_waiting_for_its_beat_does_not_walk_into_him() -> void:
 	assert_gt(nearest, h.radius_m + arena.rivet.radius_m, "their bodies do not overlap")
 
 
+func test_a_blow_begun_on_top_of_him_draws_back_and_still_lands() -> void:
+	var h: Fighter = _foe(&"robot_thug", Vector2(0.8, 0))
+	while h.swing_left == 0 and now < 300:
+		h.pos = Vector2(0.8, 0)  # he keeps on its toes until it swings
+		_tick()
+	while landed.is_empty() and now < 400:
+		_tick()
+	assert_gt(h.pos.length(), h.radius_m + arena.rivet.radius_m, "clear of his body")
+	assert_eq(landed.size(), 1, "and the claw still reaches him")
+
+
 func test_who_has_struck_steps_back_out() -> void:
 	var foes: Array[Fighter] = [_foe(&"robot_thug", Vector2(1.7, 0))]
 	foes.append(_foe(&"robot_thug", Vector2(-3.3, 0)))
 	while landed.is_empty() and now < 600:
 		_tick()
 	assert_false(landed.is_empty())
-	var struck: Fighter = foes[0] if foes[0].pos.length() < foes[1].pos.length() else foes[1]
+	var reloads: bool = arena.squad_ai.minds[foes[0].id].agent.cooldown > 0
+	var struck: Fighter = foes[0] if reloads else foes[1]
 	for i: int in 45:
 		_tick()
 	assert_gt(struck.pos.length(), 2.2, "out of the way of the next one")

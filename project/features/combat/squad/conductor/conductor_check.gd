@@ -87,8 +87,7 @@ static func steer(e: EnemyAgent, pit: EnemyPit, want: Vector2) -> Vector2:
 		return out * e.arch.speed_mps
 	if not e.sees or not SquadConductor.commits(e) or c.calendar.has(e.id):
 		return want
-	var room: float = minf(e.radius() + pit.rivet_radius + c.rules.body_m, e.arch.attack_m)
-	if dist < room:
+	if dist < _room(e, pit):
 		return out * e.arch.speed_mps
 	var held: Vector2 = want - out * minf(want.dot(out), 0.0)
 	if not c.holds_back(e):  # its cue: straight in, out of the line or the ring it stood in
@@ -98,6 +97,20 @@ static func steer(e: EnemyAgent, pit: EnemyPit, want: Vector2) -> Vector2:
 		return want
 	var pace: float = e.arch.speed_mps * (1.0 if dist < e.arch.attack_m else GIVE)
 	return held + out * clampf(short, 0.0, 1.0) * pace + _aside(e, pit, out)
+
+
+## A blow begun on top of him: the body draws back while the arm goes up, so both can be read. Its
+## aim stays, and it still reaches him from there.
+static func draw_back(e: EnemyAgent, pit: EnemyPit) -> Vector2:
+	var out: Vector2 = e.pos - pit.rivet_pos
+	if pit.conductor == null or out.length() >= _room(e, pit):
+		return Vector2.ZERO
+	return out.normalized() * e.arch.speed_mps
+
+
+## How far from Rivet's centre `e` keeps its own while it does not strike.
+static func _room(e: EnemyAgent, pit: EnemyPit) -> float:
+	return minf(e.radius() + pit.rivet_radius + pit.conductor.rules.body_m, e.arch.attack_m)
 
 
 ## Who waits also keeps `body_m` off the one striking, round Rivet or outward, never towards him.

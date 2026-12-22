@@ -157,7 +157,7 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 		var desired: Vector2 = shield_cover.velocity(mind, self, _map, _fallen)
 		desired = ConductorCheck.steer(e, pit, SquadEntry.paced(pit, e, desired))  # n43, n39
 		if h.swing_left > 0:
-			desired = Vector2.ZERO
+			desired = ConductorCheck.draw_back(e, pit)  # n43: zero but on top of him
 		if not plant_no_separation and not mind.mobile_goal.is_finite():
 			var gap: float = EnemyMotor.SEPARATION_GAP_M if e.melee() else SquadMind.SPACING_GAP_M
 			var push: Vector2 = EnemyMotor.separation(e, pit.agents, pit, gap, true)
