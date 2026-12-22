@@ -16,6 +16,7 @@ func setup(ctx: WorldContext) -> void:
 	combat.rivet = arena.rivet
 	combat.guard_map = arena.guard_map
 	combat.walls = walls
+	combat.solid = SolidBodies.make_scripted()  # n44 solid: street fights only, unless =all
 	arena = combat
 
 

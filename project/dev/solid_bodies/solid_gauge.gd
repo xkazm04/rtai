@@ -2,13 +2,17 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## n44 solid: the gauntlet, with a read-only count of how Rivet and the enemies share the ground.
 ## Same flags, plus --solid-out=<abs json>, --solid-jobs=<style:seed,...> (played one after another
 ## in one process) and --solid-arms=<off,on,rival>: each job once per value. One JSON row a fight.
+## --solid-ram: the bot sprints into every man on his feet (ram_pilot.gd).
 
 const Log44 = preload("res://dev/solid_bodies/solid_log.gd")
+const Ram = preload("res://dev/solid_bodies/ram_pilot.gd")
+const Falls = preload("res://dev/solid_bodies/solid_falls.gd")
 const Rival = preload("res://dev/solid_bodies/size_rival.gd")
 const OUT_FLAG: String = "--solid-out"
 const JOBS_FLAG: String = "--solid-jobs"
 const ARMS_FLAG: String = "--solid-arms"
 const CROWD_FLAG: String = "--solid-crowd"
+const RAM_FLAG: String = "--solid-ram"
 const SOLID_FLAG: String = "--solid-n44"
 
 static var job: Dictionary[String, String] = {}
@@ -18,6 +22,7 @@ static var results: Array[Dictionary] = []
 var _out_path: String = ""
 var _crowd: Array[StringName] = []
 var _seen: Log44 = Log44.new()
+var _falls: Falls = Falls.new()
 
 
 class Crowd:
@@ -69,7 +74,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 		_crowd.append(StringName(kind))
 	var rest: ArenaArgs = ArenaArgs.new()
 	for flag: String in args.values:
-		if flag not in [OUT_FLAG, JOBS_FLAG, ARMS_FLAG, CROWD_FLAG]:
+		if flag not in [OUT_FLAG, JOBS_FLAG, ARMS_FLAG, CROWD_FLAG, RAM_FLAG]:
 			rest.values[flag] = args.values[flag]
 	return super._invalid_arg(rest)
 
@@ -93,13 +98,18 @@ func _run_headless() -> void:
 	_set_crowd()
 	if rival:
 		session.stage.arena.solid = Rival.new()
+	if ArenaArgs.parse().has(RAM_FLAG):
+		session.world.loop().set_input(Ram.new(pilot, session.stage))
 	_seen.watch(session.stage)
+	_falls.watch(session.stage.arena)
 	while not waves.done and session.tick() < RUN_TICKS:
 		session.step()
 		_seen.observe()
+		_falls.observe()
 		if pilot != null and (session.stage.arena as GauntletCombat).report_bot_freeze():
 			break
 	var row: Dictionary = _seen.to_dict()
+	row.merge(_falls.to_dict())
 	row["arm"] = "rival" if rival else job.get(SOLID_FLAG, "as-is")
 	row["style"] = job.get("--bot-style", "")
 	row["seed"] = run.seed

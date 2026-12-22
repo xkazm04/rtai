@@ -76,7 +76,7 @@ func _meet(h: Fighter, at: Vector2) -> Vector2:
 		return at
 	if who == SolidRules.ROBOT:
 		blocked = true
-		if not _own.stuck() or SolidBodies.pinned(_arena, h):
+		if not _own.stuck() or SolidRules.pinned(_arena, h):
 			return _round(h, n, keep)
 	_shove(h, n, (keep - d) * table.share(RivetBody.CLASS, who))
 	var left: Vector2 = h.pos - at

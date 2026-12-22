@@ -1243,3 +1243,4 @@
 {"branch":"n44-solid","date":"2026-12-22","file":"project/dev/solid_bodies","from":0,"metric":"dev_loc","reason":"n44 solid: the gauge names what holds him","to":562}
 {"branch":"n44-solid","date":"2026-12-22","file":"project/dev/solid_bodies/solid_log.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 solid: the gauge says how far he got while held","to":218}
 {"branch":"n44-solid","date":"2026-12-22","file":"project/dev/solid_bodies","from":0,"metric":"dev_loc","reason":"n44 solid: the gauge says how far he got while held","to":564}
+{"branch":"n44-solid","date":"2026-12-22","file":"project/dev/solid_bodies","from":0,"metric":"dev_loc","reason":"n44 solid: two dev measurements, men floored by a sprint and the player who only tackles","to":659}

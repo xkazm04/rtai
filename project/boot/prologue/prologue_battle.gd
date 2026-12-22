@@ -3,6 +3,10 @@ extends RefCounted
 ## The scripted contact and the recurring orders share one clock. The spoken row starts
 ## the tell. Only its deadline releases the flank or the rifle burst.
 
+## A retry starts no farther than this from the fallen pistol: past it, NEAR_GUN_M off.
+const FAR_GUN_M: float = 8.0
+const NEAR_GUN_M: float = 4.0 * WeaponPickups.REACH_M
+
 var formation: PrologueFormation
 var fire: PrologueSquadFire
 var pistol: ProloguePistol
@@ -46,7 +50,8 @@ func enter(stage: ArenaStage, patrol: ProloguePatrol, tick: int) -> void:
 		_patrol = patrol
 	else:
 		deaths += 1
-		stage.arena.rivet.pos = _start_at
+		var kept: bool = stage.arena.solid == null  # n44 solid: only with the new contact
+		stage.arena.rivet.pos = _start_at if kept else retry_at(stage)
 		pistol.clear(stage)
 		if pistol.marked_tick >= 0:
 			pistol.mark(stage.pilot.carry, _pistol_at, tick)
@@ -60,6 +65,17 @@ func enter(stage: ArenaStage, patrol: ProloguePatrol, tick: int) -> void:
 	_lines.begin(2, tick)
 	stage.arena.announce_boss(spec.id)
 	_order(stage.arena, _line_up, tick)
+
+
+## n44 solid: he fought to where he stood, the pistol lies where a cop fell. Across the yard from
+## it, unarmed, every retry was the same walk into the same rifles.
+func retry_at(stage: ArenaStage) -> Vector2:
+	if pistol.marked_tick < 0 or _start_at.distance_to(_pistol_at) <= FAR_GUN_M:
+		return _start_at
+	var yard: PrologueYard = stage.plan as PrologueYard
+	var radius: float = stage.arena.rivet.radius_m
+	var at: Vector2 = yard.clear_spot(_pistol_at.move_toward(_start_at, NEAR_GUN_M), radius)
+	return stage.arena.walls.push_out(at, radius)
 
 
 func _fallen_pistol(stage: ArenaStage) -> Vector2:

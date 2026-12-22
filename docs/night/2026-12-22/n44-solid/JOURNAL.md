@@ -84,3 +84,21 @@ Prologue bot, seeds 100-179, off -> on: runs that never end 0 -> 4 (103, 108, 13
 4 -> 11. My first guess, shield men who press him and cannot be moved, was wrong: in the two runs I
 traced (108, 131) no body touches him. 108 dies again and again from a bad checkpoint; in 131 the bot
 jams on a corner that a player can walk out of. No fix tried this late.
+
+## Cycle 4 (14:35): the prologue's own switch, and a retry that is not the same walk
+
+**Switch.** `--solid-n44=on` is now street fights only; `PrologueStage` asks `SolidBodies.make_scripted()`,
+which builds the contact only for `=all`. With the row really on (kind arm, default on), `prologue_pilot`,
+`prologue_checkpoint` and `prologue_handover` pass with today's pins.
+
+**The cause.** 103, 174 and 108 are one loop: after a death he is put back where he stood when the ranged
+fight began, and the pistol stays where a cop fell in the first fight. In 103 and 174 (the same run twice)
+the two are 58 m apart, in 108 13 m. He walks to it unarmed and the rifles kill him on the way, every time.
+131 is something else: the bot, not Rivet, jams on a corner on its way to the pistol.
+
+**Main can get there.** Flag off, same start and same pistol: 103 never ends (11 deaths), 131 jams on the
+same corner, 108 dies twice and then wins. Main does not get there by itself in these 80 seeds.
+
+**The fix** (with the contact only, so main and its digests stay): a retry whose start is over 8 m from
+the pistol starts 3.6 m from it. My first try moved him for any distance over 3.6 m: that only reshuffled
+fights (170 went from 1 death to 6), so near starts stay.

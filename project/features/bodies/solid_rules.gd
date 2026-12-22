@@ -57,3 +57,8 @@ static func class_of(h: Fighter) -> StringName:
 ## How far apart their centres are when `h` and Rivet touch.
 func reach(h: Fighter) -> float:
 	return rivet_m + kinds.get(h.archetype, robot_m if h.machine else person_m)
+
+
+## Bolted to the ground (a turret): it never gives.
+static func pinned(arena: CombatArena, h: Fighter) -> bool:
+	return arena.squad_ai != null and arena.squad_ai.mounts.anchors.has(h)

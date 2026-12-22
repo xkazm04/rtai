@@ -10,6 +10,7 @@ extends RefCounted
 ## victim are not here.
 
 const FLAG: String = "--solid-n44"
+const EVERYWHERE: String = "all"  # the prologue's stages too
 ## Shorter than any body, so no piece of a dash jumps over one.
 const PIECE_M: float = 0.2
 const PASSES: int = 3
@@ -40,6 +41,12 @@ var _solid: Array[Fighter] = []
 ## null with the flag off: nothing is built, stepped or hashed.
 static func make() -> SolidBodies:
 	return SolidBodies.new() if LaunchArgs.on(FLAG) else null
+
+
+## The prologue's own: null unless the flag says `all`. Its yard is a scripted fight, tuned and
+## pinned with the old contact.
+static func make_scripted() -> SolidBodies:
+	return SolidBodies.new() if LaunchArgs.value(FLAG) == EVERYWHERE else null
 
 
 ## A living street enemy (not a boss or his adds: ArenaBodies keeps their rule).
@@ -191,8 +198,3 @@ static func _off_walls(at: Vector2, arena: CombatArena) -> Vector2:
 ## He has pushed at robots for lean_s without getting on.
 func stuck() -> bool:
 	return leaning >= rules.lean_ticks
-
-
-## Bolted to the ground (a turret): it never gives.
-static func pinned(arena: CombatArena, h: Fighter) -> bool:
-	return arena.squad_ai != null and arena.squad_ai.mounts.anchors.has(h)
