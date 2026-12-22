@@ -5,7 +5,8 @@ extends RefCounted
 ##   RING     no habit: the slots round him, as before
 ##   BEHIND   he turtles: two gunmen at a time run round to his back (SquadTurtle)
 ##   FLUSH    he camps: the same run, to the side his cover leaves open; the others keep him there
-##   CUT_OFF  he kites: the slots close in front of his run and behind it, not beside him
+##   CUT_OFF  he kites: the same run, to where he is running to; the slots close ahead of him and
+##            behind, not beside him
 ##   GIVE     he rushes: the gunman he runs at gives ground, his mates stay where they were
 ## A plan never changes how many may attack, how hard or how often: the tokens are EnemySquad's.
 ## It is told: one man turns to the others and calls it (SquadCall), with a word over his head
@@ -109,13 +110,19 @@ func _call(pit: EnemyPit) -> void:
 	Log.info("squad", "plan %s at tick %d (he plays %s)" % [plan, pit.tick, habits.now])
 
 
-## True while two men at a time run round him: behind his guard, or past his cover.
+## True while two men at a time run round him: behind his guard, past his cover, ahead of him.
 func goes_round() -> bool:
-	return plan == BEHIND or plan == FLUSH
+	return plan == BEHIND or aims()
 
 
-func flushes() -> bool:
-	return plan == FLUSH
+## True when that run has a bearing of its own (run_to), not the back of a raised guard.
+func aims() -> bool:
+	return plan == FLUSH or (plan == CUT_OFF and _run.length() >= RUN_MPS)
+
+
+## The bearing from him the runners make for (NAN: there is none).
+func run_to(pit: EnemyPit, map: GuardRouteMap, ring_m: float) -> float:
+	return _run.angle() if plan == CUT_OFF else open_side(pit, map, ring_m)
 
 
 ## The ring a gunman holds, given the one his own brain asked for.

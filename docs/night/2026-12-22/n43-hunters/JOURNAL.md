@@ -59,3 +59,27 @@ First cut on the same seeds, and it was wrong in two ways:
 
 Also: `scratchpad/ci.sh` is shared by the lanes' agents; mine was overwritten by another lane's and
 ran in their tree once (nothing staged, nothing committed). My scripts moved to their own folder.
+
+## 02:20 Search rivals, habits on the bots, a staged scene
+
+Same seeds, slip bot (fights 4.5 s, then walks from one hidden spot to the next), 6 seeds:
+
+| search | times lost | median ticks lost | belief off by | longest quiet | waves |
+|---|---|---|---|---|---|
+| main | 13 | 71 | 1.2 m | 725 | 3.0 |
+| fan (4 spots, 2 s turn) | 21 | 73 | 2.0 m | 1105 | 2.8 |
+| places (box by box) | 20 | 102 | 2.4 m | 627 | 3.2 |
+
+Places wins: men lose him for longer, yet the longest stretch without a hit is the shortest. The
+fan either stands on him by luck or walks past for 18 seconds. The fan goes.
+
+Habits, tuned on two seeds and to be judged on others: the camper is now read by his place (the
+slow middle of where they saw him, 4 m wide), a lunge out of it is no charge, and the time he sat
+unseen counts once they find him still there. Plan shares (of the ticks he is seen):
+brawl give .56 flush .09, camp give .47 flush .21, rush give .83, turtle behind .71, slip flush .29.
+The camp bot really does charge out of its box every three seconds, so half "give" is fair.
+
+Staged scene `dev/squad_belief/show.tscn` (loading bay, five cops, a scripted Rivet). First trace,
+Rivet standing still behind the first cargo block, says more than the tables: on **main** two men
+leave the group at tick 380 and walk along the back wall straight to his other side, which nobody
+has seen. With the flag they all go to where he went out of sight.

@@ -41,7 +41,7 @@ func note(arena: CombatArena, pit: EnemyPit, busy: Callable, map: GuardRouteMap 
 	var called: bool = play != null and play.goes_round() and pit.tactics.memory.blind == 0
 	if play != null:
 		up = up and pit.tactics.memory.blind == 0  # n43: nobody sees the guard: nobody answers it
-	_open = play.open_side(pit, map, RING_M) if called and play.flushes() else NAN
+	_open = play.run_to(pit, map, RING_M) if called and play.aims() else NAN
 	if (not called and (_still <= STAND_TICKS or not up)) or (called and _shut(play)):
 		runs.clear()
 		back_of.clear()
@@ -54,13 +54,15 @@ func note(arena: CombatArena, pit: EnemyPit, busy: Callable, map: GuardRouteMap 
 	for id: int in runs.keys():
 		if not alive.get(id, false) or pit.tick - runs[id] > RUN_TICKS:
 			_drop(id)
+		elif play != null and play.plan == SquadPlaybook.CUT_OFF and not is_nan(_open):
+			back_of[id] = _open  # a kiter turns, and the runner with him
 	if best != null and runs.size() < RUNNERS:
 		_send(best, pit)
 
 
 ## n43: he camps where no side is open: nobody has anywhere to run.
 func _shut(play: SquadPlaybook) -> bool:
-	return play.flushes() and is_nan(_open)
+	return play.aims() and is_nan(_open)
 
 
 ## The man in front of the guard nearest its edge (or, n43, of a camper: the one with least of the

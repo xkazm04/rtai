@@ -3,13 +3,11 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ##   --hunt-out=<abs json>         gtai.n43-hunt/1
 ##   --style-then=<style>@<tick>   the bot changes how it plays at that tick
 ##   --hunt-trace                  a log line of positions each half second
-##   --hunt-fan                    the rival search (SquadSearch.fan)
 
 const Tally = preload("res://dev/squad_belief/hunt_tally.gd")
 const OUT_FLAG: String = "--hunt-out"
 const THEN_FLAG: String = "--style-then"
 const TRACE_FLAG: String = "--hunt-trace"
-const FAN_FLAG: String = "--hunt-fan"
 const BATCH_FLAG: String = "--hunt-batch"
 
 var _out_path: String = ""
@@ -40,10 +38,9 @@ func _invalid_arg(args: ArenaArgs) -> String:
 		_then = then[0]
 		_then_tick = then[1].to_int()
 	_trace = args.has(TRACE_FLAG)
-	SquadSearch.fan = args.has(FAN_FLAG)
 	var rest: ArenaArgs = ArenaArgs.new()
 	for flag: String in args.values:
-		if flag not in [OUT_FLAG, THEN_FLAG, TRACE_FLAG, FAN_FLAG, BATCH_FLAG]:
+		if flag not in [OUT_FLAG, THEN_FLAG, TRACE_FLAG, BATCH_FLAG]:
 			rest.values[flag] = args.values[flag]
 	return super._invalid_arg(rest)
 

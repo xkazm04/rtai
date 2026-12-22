@@ -99,7 +99,7 @@ func show(e: EnemyAgent, pit: EnemyPit) -> void:
 	elif blind == 0:
 		_view(pit, _radio, false)
 	else:
-		_view(pit, search.spot_of(e, spot, heading, blind) if lost() else spot, false)
+		_view(pit, search.spot_of(e, spot, heading) if lost() else spot, false)
 
 
 func restore(pit: EnemyPit) -> void:

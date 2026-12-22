@@ -24,9 +24,6 @@ const TRY_TICKS: int = 6 * SimClock.TICK_RATE
 ## This close to a place is having looked at it, line or not.
 const THERE_M: float = 1.2
 
-## The rival, for the comparison only: SquadSight's four spots on a two-second turn.
-static var fan: bool = false
-
 ## Where the member stood that saw him last.
 var eye: Vector2 = Vector2.INF
 var places: Array[Vector2] = []
@@ -62,13 +59,7 @@ func plan(pit: EnemyPit, map: GuardRouteMap, spot: Vector2, heading: Vector2) ->
 
 
 ## The place member `e` believes he may be: its own, else a watch post beside the last spot.
-func spot_of(e: EnemyAgent, spot: Vector2, heading: Vector2, blind: int = 0) -> Vector2:
-	if fan:
-		@warning_ignore("integer_division")
-		var k: int = (e.id + (blind - SquadSight.LOST_TICKS) / SquadSight.LEG_TICKS) % 4
-		var to: Vector2 = heading if heading != Vector2.ZERO else Vector2.RIGHT
-		var side: Array[Vector2] = [Vector2.ZERO, to, to.orthogonal(), -to.orthogonal()]
-		return spot + side[k] * SquadSight.FAN_M
+func spot_of(e: EnemyAgent, spot: Vector2, heading: Vector2) -> Vector2:
 	if given.has(e.id):
 		return places[given[e.id]]
 	var on: Vector2 = heading if heading != Vector2.ZERO else Vector2.RIGHT
