@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "motion": {
+      "additionalProperties": false,
+      "properties": {
+        "aside_k": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "carry_mps": {
+          "maximum": 12,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "carry_s": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ease_mps": {
+          "maximum": 18,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "lean_s": {
+          "maximum": 2,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "slide_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "aside_k",
+        "carry_mps",
+        "carry_s",
+        "ease_mps",
+        "lean_s",
+        "slide_k"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.solid_bodies/1"
+    },
+    "sizes": {
+      "additionalProperties": false,
+      "properties": {
+        "kinds": {
+          "additionalProperties": {
+            "maximum": 1.2,
+            "minimum": 0.2,
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "person_m": {
+          "maximum": 1,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "rivet_m": {
+          "maximum": 1,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "robot_m": {
+          "maximum": 1,
+          "minimum": 0.2,
+          "type": "number"
+        }
+      },
+      "required": [
+        "kinds",
+        "person_m",
+        "rivet_m",
+        "robot_m"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "doc",
+    "motion",
+    "schema",
+    "sizes"
+  ],
+  "title": "gtai.solid_bodies/1",
+  "type": "object"
+}

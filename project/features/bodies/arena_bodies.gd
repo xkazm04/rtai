@@ -24,17 +24,20 @@ static func class_of(f: Fighter) -> StringName:
 
 
 ## Resolves Rivet (moving at rivet_vel m/s this tick) against every live hostile; returns the
-## number of contacts.
-static func resolve(arena: CombatArena, rivet_vel: Vector2) -> int:
+## number of contacts. `clear` takes a spot of his out of the stage's walls (n44 solid).
+static func resolve(arena: CombatArena, rivet_vel: Vector2, clear: Callable = Callable()) -> int:
 	var t: BodyTable = table()
 	var n: int = 0
+	var from: Vector2 = arena.rivet.pos - rivet_vel * SimClock.TICK_DT
 	if arena.settle != null:  # n43 hunt
 		arena.settle.slide([arena.rivet])
 		arena.settle.slide(arena.hostiles)
 	if not arena.rivet.alive():
 		return 0
+	if arena.solid != null:  # n44 solid: the street's enemies; bosses stay below
+		n += arena.solid.step(arena, from, clear)
 	for h: Fighter in arena.hostiles:
-		if not h.alive():
+		if not h.alive() or (arena.solid != null and SolidBodies.covers(h)):
 			continue
 		var c: BodyContact = BodyContact.resolve(
 			t, RivetBody.CLASS, class_of(h), PackedVector2Array([arena.rivet.pos, h.pos]), rivet_vel

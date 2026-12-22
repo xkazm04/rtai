@@ -86,8 +86,8 @@ func clip_move(stage: CollectCallStage, motion: PlayerMotion, move: Vector2) -> 
 func _body_limit(arena: CombatArena, pos: Vector2, next: Vector2, velocity: Vector2) -> Vector2:
 	var table: BodyTable = ArenaBodies.table()
 	for other: Fighter in arena.hostiles:
-		if not other.alive():
-			continue
+		if not other.alive() or (arena.solid != null and SolidBodies.covers(other)):
+			continue  # n44 solid walks a street enemy's part again after the arena's tick
 		var contact: BodyContact = BodyContact.resolve(
 			table, RivetBody.CLASS, ArenaBodies.class_of(other), [next, other.pos], velocity
 		)
