@@ -7,7 +7,7 @@ extends RefCounted
 ## truth back for the views and the next tick. So a member without a line cannot read where he
 ## is, whichever file its brain lives in (tests/unit/test_squad_memory.gd moves an unseen Rivet
 ## and compares every body).
-##   A member that sees him     his true position
+##   A member that sees him     his true position (SquadEyes: the props as they are)
 ##   A mate sees him            the mate's last radio report (RADIO_TICKS apart)
 ##   Nobody sees him            the spot this member searches (SquadSearch), round the last place
 ##                              he was seen or heard (SquadEars)
@@ -22,6 +22,7 @@ const LOST_TICKS: int = 45
 ## The pace the squad assumes while it cannot see him (leads and the ring's stand-still read it).
 const GUESS_MPS: float = 2.0
 
+var eyes: SquadEyes = SquadEyes.new()
 var ears: SquadEars = SquadEars.new()
 var search: SquadSearch = SquadSearch.new()
 var shout: SquadShout = SquadShout.new()
@@ -80,6 +81,7 @@ static func end_for(pit: EnemyPit) -> void:
 func begin(arena: CombatArena, pit: EnemyPit, map: GuardRouteMap) -> void:
 	_truth = pit.rivet_pos
 	_truth_vel = pit.rivet_vel
+	eyes.look(arena.walls, map)
 	if pit.agents.is_empty():
 		forget()
 		return
@@ -97,7 +99,7 @@ func begin(arena: CombatArena, pit: EnemyPit, map: GuardRouteMap) -> void:
 
 ## What member `e` knows, for its own step.
 func show(e: EnemyAgent, pit: EnemyPit) -> void:
-	if e.sees:
+	if eyes.notices(e, _truth):
 		_view(pit, _truth, true)
 	elif blind == 0:
 		_view(pit, _radio, false)
@@ -132,7 +134,7 @@ func forget() -> void:
 func _witness(pit: EnemyPit) -> EnemyAgent:
 	var best: EnemyAgent = null
 	for e: EnemyAgent in pit.agents:
-		if not e.alive() or not e.sees:
+		if not e.alive() or not eyes.notices(e, _truth):
 			continue
 		if best == null or e.pos.distance_to(_truth) < best.pos.distance_to(_truth):
 			best = e
