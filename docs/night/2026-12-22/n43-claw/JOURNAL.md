@@ -121,3 +121,11 @@ by the dome against the strike grid of the same pitch.
   standing strip is painted larger than his run, so he shrank into every blow thrown standing.
 - Correction to my own numbers: the yard's 1.72 m is not the end of the reach. A body is 0.45 m, the
   claw 1.4 m: the edge is 1.85 m.
+
+## Close (06:30)
+
+- `reach.png`: both blows in eight facings on the frozen frame, man at 1.84 m of 1.85, main above mine.
+  It touches in the five facings where it is in view; the three away from the camera cannot be judged; no lunge and no longer arc was needed.
+- Real waves again on the final code with halves on, seeds 7, 11, 23: 25 finishers, 24 gripped, 0.14 m.
+- Takes shot before the marks fix were shot again; `frames.json` lists every file.
+- Left as found: off a parry its teal ring and star overlap the first frames of the grab.
