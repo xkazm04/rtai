@@ -1,0 +1,42 @@
+# n43-hunters journal
+
+## 00:30 Design note
+
+**What I saw.** `EnemyPit.rivet_pos` is read in about a hundred places by every enemy brain, and it
+is always Rivet's true position. `SquadSight` (n39) covers one of those readers: a member with no
+line that has nothing else to do walks to the last seen spot, from tick 45 to second 8. Before and
+after that it walks to where he really is. Cover spots, flank spots, the lobber's shell, the
+winch's ground, the war machine's facing and the riot wall use the true position the whole time.
+Nothing in the squad records how the player fights.
+
+**The worst three things a player notices**
+1. Stepping behind a van buys nothing: they come round the correct side of it, every time.
+2. When the squad does "search", four men turn on a two-second clock round one point. It does not
+   look like looking for somebody.
+3. Camp, turtle, kite or rush: the same wave does the same thing.
+
+**What I will build**
+- One gate in front of `rivet_pos` (`squad/memory/`): a member that sees him gets the truth; one
+  that does not gets a mate's last radio report, or the place it is searching itself.
+- Ears: a shot draws them, a thrown bottle is heard where it lands (a decoy), sprinting is heard
+  close by, walking is silent. After six quiet seconds a rough guess that narrows, so no fight stalls.
+- Habits: four running shares (turtle, camp, rush, kite) from what the squad saw. A named habit
+  picks another of the tactics that already exist, called out by one man. Never more attackers.
+
+**Rivals.** Search A: the old four spots round the last place, now fed by the belief. Search B: the
+places where he can be hiding, box by box, each man his own, ticked off when somebody has looked.
+
+**Prediction.** By morning a player who breaks the line and walks off sideways is lost for two
+seconds or more in most cases, and the men can be seen checking boxes he is not behind. One can
+tell by (a) a test with an unseen Rivet in two different places and identical bodies, (b) the
+distance between the spot the squad works from and Rivet, 0 m on main while he is lost before
+second 8 ends and after it, several metres here, (c) different plan shares per bot style, which
+swap within about ten seconds of a style change, (d) attacks per minute within ten percent of main.
+
+## 00:50 The gate
+
+`tests/unit/test_squad_memory.gd` puts all fifteen kinds round a closed court, moves the unseen
+Rivet from one corner to the other and compares every body for six seconds. Main fails it (the
+control). The first version of the gate passed at once for the cops; the test then caught bodies
+that had drifted into a wall in the fixture and saw him from there, so the fixture now pushes
+bodies out of props as the stage does.

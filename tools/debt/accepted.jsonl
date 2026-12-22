@@ -1072,3 +1072,4 @@
 {"branch":"n43-hunters","date":"2026-12-21","file":"project/features/combat/squad/arena_squad.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the squad memory layer, its gauge and tests","to":216}
 {"branch":"n43-hunters","date":"2026-12-21","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the squad memory layer, its gauge and tests","to":212}
 {"branch":"n43-hunters","date":"2026-12-21","file":"project/dev/squad_belief","from":0,"metric":"lane_named_dev_dirs","reason":"n43 hunters: the squad memory layer, its gauge and tests","to":1}
+{"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the squad_belief gauge grows its habit and plan log; it is the proof the lane is asked for","to":255}

@@ -28,6 +28,7 @@ var sight: SquadSight = SquadSight.new()
 var car: SquadCar = SquadCar.new()
 var n40: SquadN40 = SquadN40.shipped()  # n40 --squad-n40 (null = off)
 var memory: SquadMemory = SquadMemory.shipped()  # n43 --hunters-n43 (null = off)
+var playbook: SquadPlaybook = SquadPlaybook.new() if memory != null else null  # n43
 
 
 ## Null when the flag is off: every hook is `if tactics != null`.
@@ -47,6 +48,8 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	entry.note(pit)
 	kinds.note(pit)
 	sight.note(pit, memory)
+	if playbook != null:
+		playbook.note(arena, pit, memory)
 	var squad: ArenaSquad = arena.squad_ai
 	if reconsider:
 		SquadDecision.observe(arena)
@@ -61,10 +64,10 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
 	if rally.regroup != null:
 		rally.regroup.report(squad, rally)
-	kinds.covering = rally.active()
+	kinds.covering = rally.active() or _gives_ground()
 	car.note(arena)
 	if n40 != null:
-		n40.note(arena, pit, _n39_busy)
+		n40.note(arena, pit, _n39_busy, map)
 	slots.held.note(squad, pit)  # round 4: the men in cover hold their arc of the ring
 	slots.plan(pit, map)
 
@@ -73,7 +76,8 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 func strafe(e: EnemyAgent, pit: EnemyPit, ring: float) -> Vector2:
 	if parry.wary(e, pit):
 		return parry.leave(e, pit, ring, slots.bearing(e.id))
-	var v: Vector2 = slots.strafe(e, pit, allies.ring(ring))
+	var hold: float = playbook.ring(e, ring) if playbook != null else ring
+	var v: Vector2 = slots.strafe(e, pit, allies.ring(hold))
 	if not e.melee() and e.token:
 		v += SquadLanes.sidestep(e, pit)
 	return v + SquadLanes.give_way(e, pit)
@@ -95,12 +99,16 @@ func counts() -> Dictionary:
 	}
 	if n40 != null:
 		out.merge(n40.counts())
+	if playbook != null:
+		out.merge(playbook.counts())
 	return out
 
 
 ## A squad order that overrides a member's own brain this tick: out of the line of a car Rivet
 ## drives, then the fallback. INF: none.
 func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	if playbook != null and playbook.call.holds(mind.agent.id, pit.tick):
+		return playbook.call.hold(mind)
 	var out: Vector2 = car.scatter(mind.agent, pit)
 	out = out if out.is_finite() else rally.velocity(mind, map)
 	if n40 != null:
@@ -164,6 +172,13 @@ func may_fire(e: EnemyAgent, pit: EnemyPit) -> bool:
 	return not parry.wary(e, pit) and clear(e, pit) and not calling(e.id, pit.tick)
 
 
+## n43: the gunmen give a rusher ground; the shields hold the street as in a fallback.
+func _gives_ground() -> bool:
+	return playbook != null and playbook.plan == SquadPlaybook.GIVE
+
+
 ## True for the cop who is calling the fallback or the push (round 4, SquadCall): he holds fire.
 func calling(id: int, tick: int) -> bool:
+	if playbook != null and playbook.call.holds(id, tick):
+		return true
 	return rally.call.holds(id, tick) or rally.push.call.holds(id, tick)

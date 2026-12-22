@@ -41,10 +41,10 @@ func plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 	_bearing.clear()
 	var at: Dictionary[int, float] = {}
 	var members: Array[EnemyAgent] = _members(pit, at)
-	var open: PackedFloat32Array = held.thin(_spin.turn(open_bearings(pit, map), pit), members)
+	var all: PackedFloat32Array = SquadPlaybook.narrowed(pit, open_bearings(pit, map), members)
+	var open: PackedFloat32Array = held.thin(_spin.turn(all, pit), members)
 	if members.size() < 2 or open.is_empty():
-		_runs.clear()
-		return
+		return _runs.clear()
 	var best: int = 0
 	var best_cost: float = INF
 	for r: int in open.size():

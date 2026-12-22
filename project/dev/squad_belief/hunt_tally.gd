@@ -11,6 +11,8 @@ var episodes: Array[Dictionary] = []
 var plans: Dictionary[String, int] = {}
 var plan_log: Array[Dictionary] = []
 var habits: Array[Dictionary] = []
+## Every sixth tick: what a habit could be read from (tools read it, the game does not).
+var features: Array[Array] = []
 var live_ticks: int = 0
 var member_ticks: int = 0
 var blind_ticks: int = 0
@@ -18,6 +20,8 @@ var lost_ticks: int = 0
 var quiet_max: int = 0
 var attack_starts: int = 0
 var _blind: int = 0
+var _anchor: Vector2 = Vector2.INF
+var _stayed: int = 0
 var _quiet: int = 0
 var _hp: Dictionary[int, float] = {}
 var _tell: Dictionary[int, bool] = {}
@@ -50,6 +54,7 @@ func observe(arena: CombatArena) -> void:
 		lost_ticks += 1
 		_note(arena, squad, near)
 	_note_plan(arena, squad)
+	_note_features(arena, squad)
 
 
 func _note(arena: CombatArena, squad: ArenaSquad, near: float) -> void:
@@ -105,8 +110,44 @@ func _hit(h: Fighter) -> void:
 	_hp[h.id] = h.hp
 
 
-func _note_plan(_arena: CombatArena, _squad: ArenaSquad) -> void:
-	pass
+func _note_plan(arena: CombatArena, squad: ArenaSquad) -> void:
+	var tactics: SquadTactics = squad.pit.tactics
+	if tactics == null or tactics.playbook == null or tactics.memory.blind > 0:
+		return
+	var play: SquadPlaybook = tactics.playbook
+	plans[String(play.plan)] = plans.get(String(play.plan), 0) + 1
+	if play.plan != _plan:
+		_plan = play.plan
+		plan_log.append({"tick": arena.tick, "plan": String(_plan)})
+	if arena.tick % 120 == 0:
+		var row: Dictionary = {"tick": arena.tick, "now": String(play.habits.now)}
+		for id: StringName in SquadHabits.ALL:
+			row[String(id)] = snappedf(play.habits.share[id], 0.01)
+		habits.append(row)
+
+
+## [tick, nearest member's metres, his speed, his speed toward it, ticks inside 2.2 m, flags].
+func _note_features(arena: CombatArena, squad: ArenaSquad) -> void:
+	var at: Vector2 = arena.rivet.pos
+	if not _anchor.is_finite() or at.distance_to(_anchor) > 2.2:
+		_anchor = at
+		_stayed = 0
+	_stayed += 1
+	if arena.tick % 6 != 0:
+		return
+	var near: EnemyAgent = null
+	for e: EnemyAgent in squad.pit.agents:
+		if near == null or e.pos.distance_to(at) < near.pos.distance_to(at):
+			near = e
+	var vel: Vector2 = squad.pit.rivet_vel
+	var read: RivetRead = RivetRead.of(arena)
+	var flags: int = int(_blind == 0) + 2 * int(read.guarding) + 4 * int(read.swinging)
+	flags += 8 * int(read.shooting) + 16 * int(read.sprinting) + 32 * int(read.rolling)
+	var row: Array = [
+		arena.tick, snappedf(near.pos.distance_to(at), 0.1), snappedf(vel.length(), 0.1)
+	]
+	row.append_array([snappedf(vel.dot(at.direction_to(near.pos)), 0.1), _stayed, flags])
+	features.append(row)
 
 
 func to_dict() -> Dictionary:
@@ -127,5 +168,7 @@ func to_dict() -> Dictionary:
 		"attacks_per_min": snappedf(attack_starts * 3600.0 / maxi(live_ticks, 1), 0.1),
 		"episodes": episodes,
 		"plans": plans,
+		"features": features,
+		"habits": habits,
 		"plan_log": plan_log,
 	}

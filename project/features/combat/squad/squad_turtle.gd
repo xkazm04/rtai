@@ -30,42 +30,66 @@ var sent: int = 0
 var arrived: int = 0
 var _still: int = 0
 var _facing: Vector2 = Vector2.RIGHT
+## n43 --hunters-n43: the bearing a camper's cover leaves open (NAN: not flushing one).
+var _open: float = NAN
 
 
-func note(arena: CombatArena, pit: EnemyPit, busy: Callable) -> void:
+func note(arena: CombatArena, pit: EnemyPit, busy: Callable, map: GuardRouteMap = null) -> void:
 	_still = _still + 1 if pit.rivet_vel.length() < SquadSpin.STILL_MPS else 0
 	var up: bool = arena.guard != null and arena.guard.up()
-	if pit.tactics != null and pit.tactics.memory != null:
+	var play: SquadPlaybook = pit.tactics.playbook if pit.tactics != null else null
+	var called: bool = play != null and play.goes_round() and pit.tactics.memory.blind == 0
+	if play != null:
 		up = up and pit.tactics.memory.blind == 0  # n43: nobody sees the guard: nobody answers it
-	if _still <= STAND_TICKS or not up:
+	_open = play.open_side(pit, map, RING_M) if called and play.flushes() else NAN
+	if (not called and (_still <= STAND_TICKS or not up)) or (called and _shut(play)):
 		runs.clear()
 		back_of.clear()
 		return
 	_facing = arena.rivet.facing if not arena.rivet.facing.is_zero_approx() else _facing
-	var half: float = deg_to_rad(arena.guard.tuning.arc_deg * 0.5 + FRONT_MARGIN_DEG)
-	var best: EnemyAgent = null
-	var best_a: float = -1.0
+	var best: EnemyAgent = _next(arena, pit, busy)
 	var alive: Dictionary[int, bool] = {}
 	for e: EnemyAgent in pit.agents:
-		if not e.alive():
-			continue
-		alive[e.id] = true
-		if runs.has(e.id) or busy.call(e.id) or not _runs_kind(e, pit):
+		alive[e.id] = e.alive()
+	for id: int in runs.keys():
+		if not alive.get(id, false) or pit.tick - runs[id] > RUN_TICKS:
+			_drop(id)
+	if best != null and runs.size() < RUNNERS:
+		_send(best, pit)
+
+
+## n43: he camps where no side is open: nobody has anywhere to run.
+func _shut(play: SquadPlaybook) -> bool:
+	return play.flushes() and is_nan(_open)
+
+
+## The man in front of the guard nearest its edge (or, n43, of a camper: the one with least of the
+## way round left to run).
+func _next(arena: CombatArena, pit: EnemyPit, busy: Callable) -> EnemyAgent:
+	var half: float = PI
+	if is_nan(_open) and arena.guard != null:
+		half = deg_to_rad(arena.guard.tuning.arc_deg * 0.5 + FRONT_MARGIN_DEG)
+	var best: EnemyAgent = null
+	var best_a: float = -1.0
+	for e: EnemyAgent in pit.agents:
+		if not e.alive() or runs.has(e.id) or busy.call(e.id) or not _runs_kind(e, pit):
 			continue
 		var to: Vector2 = e.pos - pit.rivet_pos
 		var a: float = absf(_facing.angle_to(to))
+		if not is_nan(_open):
+			a = PI - absf(angle_difference(to.angle(), _open))
 		if to.length() <= NEAR_M and a <= half and a > best_a:
 			best = e
 			best_a = a
-	for id: int in runs.keys():
-		if not alive.has(id) or pit.tick - runs[id] > RUN_TICKS:
-			_drop(id)
-	if best != null and runs.size() < RUNNERS:
-		runs[best.id] = pit.tick
-		var turn: float = signf(_facing.cross(best.pos - pit.rivet_pos))
-		turn = turn if turn != 0.0 else (1.0 if best.id % 2 == 0 else -1.0)
-		back_of[best.id] = (-_facing).angle() - turn * BACK_RAD
-		sent += 1
+	return best
+
+
+func _send(e: EnemyAgent, pit: EnemyPit) -> void:
+	runs[e.id] = pit.tick
+	var turn: float = signf(_facing.cross(e.pos - pit.rivet_pos))
+	turn = turn if turn != 0.0 else (1.0 if e.id % 2 == 0 else -1.0)
+	back_of[e.id] = (-_facing).angle() - turn * BACK_RAD if is_nan(_open) else _open
+	sent += 1
 
 
 static func _runs_kind(e: EnemyAgent, pit: EnemyPit) -> bool:

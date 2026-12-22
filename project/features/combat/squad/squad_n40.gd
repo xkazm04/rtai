@@ -25,9 +25,9 @@ static func enabled() -> bool:
 
 
 ## Once per tick, before the slots are planned.
-func note(arena: CombatArena, pit: EnemyPit, n39_busy: Callable) -> void:
+func note(arena: CombatArena, pit: EnemyPit, n39_busy: Callable, map: GuardRouteMap = null) -> void:
 	cars.note(arena, pit)
-	turtle.note(arena, pit, n39_busy)
+	turtle.note(arena, pit, n39_busy, map)
 
 
 ## True for a member on an n40 order (at or on the way to a car, running round a turtle).
