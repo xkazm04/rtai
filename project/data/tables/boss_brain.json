@@ -67,11 +67,11 @@
     },
     "keep": 0.9,
     "lasting_k": 0.6,
-    "least": 4,
+    "least": 3,
     "lost_keep": 0.5,
     "prior": 4,
     "probe": {
-      "first": 0.4,
+      "first": 1,
       "known": 0.1
     },
     "retry_keep": 0.85,

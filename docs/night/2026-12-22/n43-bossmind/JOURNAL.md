@@ -103,3 +103,44 @@ left .13 to .19. The habit costs the player, the mixed player's fight is about t
 
 Not done: no clip yet. The first take ended without a frame because my own time limit also counted the wait for
 the shared capture slot; it is queued again without that limit.
+
+## Cycle 4 (03:10): all five bosses against a Rivet who swings (measurement only)
+
+From phase 1, seeds 1-3, 90 s. Blows that got through after the twelfth exchange, off to on:
+
+| boss | mixed | on the count | rolls left | bets on mixed |
+|---|---|---|---|---|
+| King | .60 > .56 | .08 > .37 | .59 > .66 | 3 % |
+| Torque | .24 > .29 | .01 > .24 | .13 > .19 | 2 % |
+| Servo | .45 > .57 | .17 > .40 | .50 > .58 | 5 % |
+| Krump | .54 > .53 | .20 > .42 | .45 > .67 | 4 % |
+| Kronk | .54 > .61 | .39 > .50 | .58 > .73 | 5 % |
+
+Against the prediction: the mixed player is under one bet in ten on all five. The parry on the count gains 11 to
+29 points, so +25 is reached by King only and nearly by Torque, Servo and Krump. The roll to one side gains 6 to 22
+and misses it on all five, mostly because a roller is hit half the time already.
+Open: the mixed player is hit a little more on three bosses, most on Servo, which 5 % of bets cannot explain. Three
+seeds are too few to tell; the row factors are the suspect. Next: more seeds, and the factors alone.
+
+## Cycle 5 (03:45): he tries you sooner
+
+*The mixed player's drift was noise.* Seeds 4-10, late blows through, off / on / weights only: Servo .47 / .49 / .49,
+Kronk .63 / .66 / .63.
+
+*Worst thing now:* on a slow boss the read came too late to notice (Krump: no bet in the first 32 s). The first held
+beat, which is what tells him the player's timing, is now tried as soon as the parry is a habit (`probe.first`
+.4 to 1, `least` 4 to 3). First bet on the player who parries on the count, seeds 1-3, exchange and second:
+
+| | before | after |
+|---|---|---|
+| Krump | 15, 10, 9 (21-36 s) | 9, 10, 6 (16-29 s) |
+| Torque | 17, 11, 16 (22-33 s) | 11, 11, 12 (22 s) |
+| King | 16, 11, 13 (25-36 s) | 11, 11, 11 (23-25 s) |
+| Servo | 16, 8, 15 (14-31 s) | 9, 8, 12 (14-23 s) |
+
+Mixed players are still bet against on 3 to 5 % of blows. The roller's first bet does not move except on King and Servo.
+
+*Tried and put back:* `prior` 3 instead of 4. One or two exchanges sooner, but King's false bets went from 4 to 7 %.
+
+*First clip looked at* (King phase 3, rolls left): he turns and steps down the road after the roll and the blow lands
+where it ends. It reads from the body. The held beat and the lost bet have not been looked at yet.
