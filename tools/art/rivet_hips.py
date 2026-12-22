@@ -156,11 +156,10 @@ def run_girths(art: str) -> list:
 
 
 def sizes(name: str, grid: list, told) -> list:
-    """How much larger than the run each cell of an action sheet is painted. A grid's row is one
-    facing: a cell whose outline is sure (0 and 4 show his ear discs) has its own, else the row's.
-    A strip or a beat row is one size, the median over its cells of the known facings (0 to 4 from
-    the left, or 5 to 7 on a `_left` sheet). `told` (the spec's `size`, one a sheet or a row)
-    overrules it where a blade or a pack hides the helmet."""
+    """How much larger than the run each cell of an action sheet is painted. A row has one size,
+    the median of its cells: a grid's row is one facing, a strip or a beat row holds the known
+    facings (0 to 4 from the left, or 5 to 7 on a `_left` sheet). `told` (the spec's `size`, one
+    a sheet or a row) overrules it where an arm, a blade or a pack hides the helmet."""
     run = run_girths(name.split("/")[0])
     res, out = density(name, len(grid)), []
     for r, row in enumerate(grid):
@@ -176,9 +175,7 @@ def sizes(name: str, grid: list, told) -> list:
         near = [(girth(a, 0.75 * w * res, 1.6 * w * res), w * res) for a, w in zip(row, want)]
         sure = [wide / w for (wide, on), w in near if on > SURE]
         mid = float(np.median(sure)) if len(sure) * 2 >= len(row) else 1.0
-        own = len(grid) == 8 and r % 4 != 0
-        near += [((0, 0), 1)] * (len(row) - len(near))
-        out += [round(wide / w if own and on > SURE else mid, 3) for (wide, on), w in near]
+        out += [round(mid, 3)] * len(row)
     return [int(v) if v == int(v) else v for v in out]
 
 
