@@ -9,7 +9,7 @@ extends RefCounted
 const FIGHT_M: float = 7.5
 const POST_M: float = 0.6
 ## Past this from Rivet a runner has left the picture (the view is 20 m a side).
-const OUT_M: float = 23.0
+const OUT_M: float = 21.5
 ## A runner that is boxed in for this long is let go where he stands.
 const GIVE_UP_TICKS: int = 7 * SimClock.TICK_RATE
 ## Running for his life, everyone is at least this fast (Rivet still catches him).
@@ -31,8 +31,8 @@ var call_at: Vector2 = Vector2.ZERO
 var posts: Dictionary[int, Vector2] = {}
 ## runner id -> the tick he broke.
 var runners: Dictionary[int, int] = {}
-## runner id -> the way he runs (-1 or 1), chosen once: away from Rivet if that road is long enough.
-var heading: Dictionary[int, float] = {}
+## runner id -> the point he runs for, chosen once: away from Rivet if that road is long enough.
+var exits: Dictionary[int, Vector2] = {}
 
 
 static func of(arena: CombatArena) -> RouteOrders:
@@ -65,17 +65,19 @@ func break_off(foe: Fighter, tick: int, rivet_x: float, road: Rect2) -> void:
 	if not runners.has(foe.id):
 		runners[foe.id] = tick
 		var east: bool = foe.pos.x >= rivet_x
-		var room: float = road.end.x - rivet_x if east else rivet_x - road.position.x
-		if room < OUT_M + EDGE_M * 2.0:
-			east = not east  # his end of the street is still in the picture: he runs past
-		heading[foe.id] = 1.0 if east else -1.0
+		var ahead: float = road.end.x - rivet_x
+		var behind: float = rivet_x - road.position.x
+		if (ahead if east else behind) < OUT_M + EDGE_M * 2.0:
+			east = ahead > behind  # his end of the street is still in the picture: he runs past
+		var end_x: float = road.end.x - EDGE_M if east else road.position.x + EDGE_M
+		exits[foe.id] = Vector2(end_x, foe.pos.y)
 
 
 func clear() -> void:
 	wanted.clear()
 	posts.clear()
 	runners.clear()
-	heading.clear()
+	exits.clear()
 
 
 func call_out(at: Vector2) -> void:
@@ -92,7 +94,7 @@ func step(h: Fighter, arena: CombatArena, squad: ArenaSquad, map: GuardRouteMap)
 		return false
 	if runners.has(h.id):
 		_quiet(mind, h)
-		_run(mind, h, squad, map, heading[h.id])
+		_run(mind, h, squad, map, exits[h.id])
 		return true
 	if not posts.has(h.id) or h.pos.distance_to(arena.rivet.pos) < FIGHT_M:
 		return false
@@ -117,7 +119,7 @@ func gone(arena: CombatArena) -> Array[Fighter]:
 			@warning_ignore_restore("return_value_discarded")
 			out.append(h)
 			if not far:
-				Log.info("gauntlet", "runner %s stuck at %s" % [h.archetype, h.pos])
+				Log.info("gauntlet", "runner %s let go at %s" % [h.archetype, h.pos])
 	return out
 
 
@@ -131,14 +133,14 @@ static func _quiet(mind: SquadMind, h: Fighter) -> void:
 
 
 static func _run(
-	mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRouteMap, side: float
+	mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRouteMap, exit: Vector2
 ) -> void:
 	var pit: EnemyPit = squad.pit
-	var region: Rect2 = map.region()
-	var end_x: float = region.end.x - EDGE_M if side > 0.0 else region.position.x + EDGE_M
 	mind.motion = EnemyAgent.State.PANIC
 	mind.agent.state = EnemyAgent.State.PANIC
-	var want: Vector2 = mind.walk_to(Vector2(end_x, h.pos.y), map)
+	var want: Vector2 = mind.walk_to(exit, map)
+	if mind.route_pending:  # no search left this tick: his old route may lead back to the fight
+		want = h.pos.direction_to(exit) * mind.agent.arch.speed_mps
 	want = want.normalized() * maxf(want.length() * HURRY_K, RUN_MPS)
 	var e: EnemyAgent = mind.agent
 	want += EnemyMotor.separation(e, pit.agents, pit, SquadMind.SPACING_GAP_M, true)
