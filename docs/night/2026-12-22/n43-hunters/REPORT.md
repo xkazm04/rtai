@@ -19,14 +19,13 @@ Two flags, both off by default, so each half can be judged by playing it:
    back (ccfa8427c). So a lone winch cannot catch a runner under main's rules either (one run).
    With the senses alone the longest stretch there is 9.5 s, but that bot died in wave 2 and never met
    the winch alone: not proof that the senses are free of it.
-2. **Senses: men can stand next to him and not see him.** Turtle bot, seed 43104, senses alone: for about
-   94 s (ticks 5830 to 11450, one short sighting between) he stands in the narrow strip between a box and
-   the wall, with up to nine men searching round him. In 68 of 187 samples a man who does not see him is
-   in the same strip within 2.5 m, the nearest at 0.7 m. The longest stretch without a hit is 31.2 s. From
-   reading the code: their eyes use the line test made for walking (`GuardRouteMap.sight_line`), in which
-   a box is grown by a man's body radius on every side. Main has the same test, but there they know where he
-   is anyway. Not fixed, and the cause is not proven by a test. With both flags seed 43109 has a similar
-   stretch (lost for 28 s, no hit for 27.1 s), not traced. The other 18 fights: lost for 6 s at most.
+2. **Senses: men stood next to him and did not see him. Fixed in 65dc418fa.** Turtle bot, seed 43104: for
+   about 94 s he stood in the 1 m strip between a crate and a building, and men 0.7 m away looked past
+   him. Cause, proven by a unit test that fails without the fix for all 14 kinds: their eyes used the
+   walking line, in which every prop is grown by a body's radius, and flat against the wall he stood
+   inside the wall's padding. They now look past the props as they are; crates and cars still hide him.
+   What is left: hiding at a crate's edge is shorter than before, because they see round its corner. A man
+   may know where he is and still not attack: who may shoot or strike goes by main's line, as before.
 3. **Plans: "Cut him off!" hardly ever comes.** In the four final kite fights that plan stood for no tick:
    the kite bot is read as a camper (flush) or as nothing (ring).
 
@@ -41,8 +40,8 @@ Two flags, both off by default, so each half can be judged by playing it:
 
 ## Prediction, and whether it held
 
-(a) An unseen Rivet in two places, identical bodies: held, for all fifteen kinds (unit test, main
-fails it). (b) The spot they work from is metres off while you are lost: held in part (median 1.2 to
+(a) An unseen Rivet in two places, identical bodies: held, for 14 kinds (unit test, main
+fails it; the bosses Mulroney and the Warden are not in it). (b) The spot they work from is metres off while you are lost: held in part (median 1.2 to
 2.4 m in the search lab, 0 to 3.5 m on main in the few cases it loses him). (c) Plan shares differ per
 style and swap after a change: held for turtle, rush and duel, not for kite (fault 3); the swap was
 measured before the last changes. (d) Attacks per minute within ten percent of main: held for turtle on
@@ -60,6 +59,7 @@ the ten new seeds (121 -> 115 senses, 121 both), not for brawl (127 -> 109) and 
 | b11db29a8 | a claw man really comes round a parked car |
 | 0095ebbcb | a last winch fights by main's rules; nobody shouts "Flush him out!" |
 | e64c6f7d6 | the senses and the plans on two flags |
+| 65dc418fa | a man who stands next to Rivet against a wall sees him |
 | 5162d0066, 0327aa452, d2e007d1e | merges of n43-conductor; 163cb49e8 makes the two read the same place |
 
 **Two commit messages are wrong.** d4f9d0927 says the rocket man's stall is fixed; it was not until
@@ -98,7 +98,8 @@ alone and the main bot died in wave 2 on 43003 and 43022, with both flags later.
 
 ### Is it harder for a turtle? Not shown
 
-Ten new seeds, turtle bot, average skill, four waves, code of e64c6f7d6. The rule was committed before the
+**Measured before the fix of fault 2 (65dc418fa) and not run again after it.** Ten new seeds, turtle bot,
+average skill, four waves, code of e64c6f7d6. The rule was committed before the
 first fight (JOURNAL, 07:37): harder = median life more than 20 % below main AND an earlier death than on
 main on at least 7 of 10 seeds. Time of death:
 
@@ -121,8 +122,15 @@ main on at least 7 of 10 seeds. Time of death:
 
 - By the rule neither setting is harder. I had expected "both" to be; that was wrong.
 - This is not "equal": lives run from 82 to 260 s, so ten fights cannot show a small difference.
-- Fault 2 helped him in two fights. Had he died first of all in both, the rule would still say no
-  (senses 17 % below and 5 of 10, both 15 % and 6 of 10).
+- Fault 2 helped him in two fights. Run again with the fix, those two seeds only:
+
+  | seed | setting | life | longest without a hit | longest time lost |
+  |---|---|---|---|---|
+  | 43104 | senses alone | 253 -> 91 s (main 112 s) | 31.2 -> 10.7 s | 47.7 -> 3.9 s |
+  | 43109 | both | 260 -> 234 s (main alive) | 27.1 -> 9.0 s | 27.7 -> 1.0 s |
+
+  The other 18 fights with a flag on may change too, so do not put these two into the table. Had he died
+  first of all in both, the rule would still say no (senses 17 % below and 5 of 10, both 15 % and 6 of 10).
 - The two older seeds that raised the question are not in the count: 43001 main 190 s, senses 113 s, both
   104 s; 43002 main 177 s, senses 188 s, both 90 s. Added afterwards they give senses 8 % below and 5 of
   12, both 18 % below and 8 of 12: still under the rule, but "both" leans to harder.
@@ -156,11 +164,11 @@ the final code was not measured with it.
 
 ## Checks
 
-Run on e64c6f7d6, the split; only documents came after.
+Run on 65dc418fa, the last code commit; only documents came after.
 
-- `run_unit --changed=int-n43`: 4382 passed, 0 failed, 0 skipped.
+- `run_unit --changed=int-n43`: 4386 passed, 0 failed, 0 skipped. The unseen-Rivet proof is among them.
 - `run_scenarios --changed=int-n43`: 50 of 50 passed.
-- Full lint: all 23 checks pass over 4475 files.
+- Full lint: all 23 checks pass.
 - Digests: no golden, replay or parity file changed; the replay scenarios pass with both flags off.
 - Split: `--n43=on` leaves the plans off, the plans do nothing without the senses, and with the plans off
   no plan reaches the conductor (unit tests).
@@ -177,9 +185,9 @@ turtle on/off and hide on/off, with stills and `frames.json`.
 ## Calls for the owner
 
 1. Keep the senses (`--hunters-n43`)? Recommendation: yes, play them first and alone. It is the part you
-   feel. Before they are on for everybody, men must see him at arm's length (fault 2): a small job.
+   feel. Look whether hiding behind a crate still lasts long enough for you (fault 2).
 2. Turn on the plans (`--hunters-plans`) as well? Recommendation: not yet, because of faults 1 and 3. The
-   turtle is no longer a reason against them: ten seeds do not show a harder fight.
+   turtle is no longer a reason against them: ten seeds do not show a harder fight (before the last fix).
 3. The winch against a player who runs. Recommendation: a small piece of work on the winch himself, with
    or without this flag.
 
@@ -187,4 +195,6 @@ turtle on/off and hide on/off, with stills and `frames.json`.
 
 - Kiting is misread, so its plan and shout are close to dead.
 - Orders were counted on two seeds and one bot style.
+- Every fight number except 43104 and 43109 "with the fix" is older than the eyes (65dc418fa): the kite
+  and turtle tables, the search lab and the attacks per minute.
 - The search reads well in one staged scene; nobody but a bot has played against it.

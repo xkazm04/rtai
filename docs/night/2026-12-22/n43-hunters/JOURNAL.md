@@ -219,3 +219,12 @@ both 148 s (10 % below, earlier on 6 of 10). My expectation for "both" was wrong
 A traced replay of 43104 with the senses alone (same last tick, 15169) shows why he lived 253 s there: he
 stands in the strip between a box and the wall, and men 0.7 m away do not see him. Their eyes use the
 walking line test, with boxes grown by a body. Reported as fault 2, not touched.
+
+## 08:22 They see him against a wall
+
+Failing test first (`test_squad_eyes.gd`): in the strip, 1.4 m apart, all 14 kinds miss him; along the wall at
+9.5 m too. Cause: the wall's padding (0.44 m) reaches y -5.56, he is squeezed to -5.6. I had named the crate's
+padding; it is the wall's. `SquadEyes` asks the props as they are, for the squad's knowledge only. No rule for
+arm's length was needed. 43104 senses: 31.2 -> 10.7 s without a hit, dead at 91 s; 43109 both: 27.1 -> 9.0 s,
+dead at 234 s. The ten-seed table is older than this. Both "on" clips filmed again: behind the crate they now
+find him round the corner 0.7 s after the question. Gates green on 65dc418fa.
