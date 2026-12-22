@@ -52,7 +52,17 @@
           "minimum": 0.1,
           "type": "number"
         },
+        "body_m": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
         "cue_s": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "dodged_s": {
           "maximum": 4,
           "minimum": 0,
           "type": "number"
@@ -116,7 +126,9 @@
       "required": [
         "balk_s",
         "beat_s",
+        "body_m",
         "cue_s",
+        "dodged_s",
         "earned_s",
         "few",
         "hush_s",

@@ -12,7 +12,7 @@ func step(arena: CombatArena, _ready: Array[EnemyAgent]) -> void:
 	calendar.sync(arena)
 	var parries: int = ConductorCheck.parried(arena)
 	if parries > _parries:
-		_break(arena)
+		_break(arena, rules.earned)
 		_count = 0
 	_parries = parries
 	if phase == Phase.EARNED and _tick >= free_from - rules.beat:

@@ -116,6 +116,74 @@ func test_a_parry_calls_the_rest_off_and_earns_the_gap() -> void:
 	assert_gte(landed[0] - parried, conductor.rules.earned, "not before the gap is over")
 
 
+func _dodge_one(before: int) -> bool:
+	for i: int in 600:
+		var due: int = 1000000
+		for h: Fighter in arena.hostiles:
+			if conductor.calendar.has(h.id):
+				due = mini(due, conductor.calendar.due(h.id))
+		arena.rivet.exposed = due - now > before
+		_tick()
+		if conductor.broken > 0:
+			return true
+		if conductor.calendar.arrived > 0:
+			return false
+	return false
+
+
+func test_one_kept_waiting_for_its_beat_does_not_walk_into_him() -> void:
+	var h: Fighter = _foe(&"robot_thug", Vector2(3, 0))
+	var nearest: float = INF
+	for i: int in 240:
+		conductor.free_from = now + 1000  # on its cue, but no blow may land yet
+		conductor.phase = SquadConductor.Phase.COMMIT
+		_tick()
+		nearest = minf(nearest, h.pos.length())
+	assert_true(landed.is_empty())
+	assert_lt(nearest, 2.0, "it does step up")
+	assert_gt(nearest, h.radius_m + arena.rivet.radius_m, "their bodies do not overlap")
+
+
+func test_a_blow_begun_on_top_of_him_draws_back_and_still_lands() -> void:
+	var h: Fighter = _foe(&"robot_thug", Vector2(0.8, 0))
+	while h.swing_left == 0 and now < 300:
+		h.pos = Vector2(0.8, 0)  # he keeps on its toes until it swings
+		_tick()
+	while landed.is_empty() and now < 400:
+		_tick()
+	assert_gt(h.pos.length(), h.radius_m + arena.rivet.radius_m, "clear of his body")
+	assert_eq(landed.size(), 1, "and the claw still reaches him")
+
+
+func test_who_has_struck_steps_back_out() -> void:
+	var foes: Array[Fighter] = [_foe(&"robot_thug", Vector2(1.7, 0))]
+	foes.append(_foe(&"robot_thug", Vector2(-3.3, 0)))
+	while landed.is_empty() and now < 600:
+		_tick()
+	assert_false(landed.is_empty())
+	var reloads: bool = arena.squad_ai.minds[foes[0].id].agent.cooldown > 0
+	var struck: Fighter = foes[0] if reloads else foes[1]
+	for i: int in 45:
+		_tick()
+	assert_gt(struck.pos.length(), 2.2, "out of the way of the next one")
+
+
+func test_a_perfect_dodge_breaks_the_phrase_and_an_early_roll_does_not() -> void:
+	_ring(&"robot_thug", 6)
+	assert_true(_dodge_one(3), "the blow went through the first frames of the roll")
+	arena.rivet.exposed = true
+	assert_eq(conductor.gap_until, now + conductor.rules.dodged)
+	assert_false(conductor.hushed(now), "the guns do not fall silent for a dodge")
+	var dodged: int = now
+	landed.clear()
+	for i: int in 400:
+		_tick()
+	assert_gte(landed[0] - dodged, conductor.rules.dodged - 1)
+	before_each()
+	_ring(&"robot_thug", 6)
+	assert_false(_dodge_one(12), "rolled too early: untouched, but it bought nothing")
+
+
 func test_the_ring_steps_back_from_a_parry_and_the_guns_fall_silent() -> void:
 	_ring(&"robot_thug", 4)
 	var gun: Fighter = _foe(&"patrol_cop", Vector2(9, 0))
@@ -162,6 +230,8 @@ func test_the_one_that_follows_steps_up_only_when_the_first_has_begun() -> void:
 			var e: EnemyAgent = arena.squad_ai.minds[h.id].agent
 			if conductor.part_of(e) != SquadConductor.Part.LEAD or conductor.calendar.has(h.id):
 				continue
+			if conductor.holds_back(e):  # its blow has landed: the follower's turn
+				continue
 			opened += 1
 			for o: Fighter in arena.hostiles:
 				var other: EnemyAgent = arena.squad_ai.minds[o.id].agent
@@ -199,7 +269,7 @@ func test_a_blow_he_drew_on_himself_keeps_the_beat_and_the_gap() -> void:
 	conductor.calendar.book(99, 200, 200)
 	assert_false(conductor.may_answer(e, 210), "not onto another one's beat")
 	assert_true(conductor.may_answer(e, 200 + conductor.rules.beat))
-	conductor.broke_at = 100
+	conductor.gap_until = 100 + conductor.rules.earned
 	conductor.calendar.wipe()
 	assert_false(conductor.may_answer(e, 100 + conductor.rules.earned - 1), "he earned this gap")
 	assert_true(conductor.may_answer(e, 100 + conductor.rules.earned))

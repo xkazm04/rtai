@@ -5,6 +5,7 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## --beat-crowd=<kind+kind+...>: every wave is this crowd (a steady sample, or a film).
 ## --beat-jobs=<style:seed,...> plays them one after another in one process, --beat-out is then a
 ## folder; with --beat-arms=<off,on,rival> each is played once per arm (<out>/<arm>/<style>-<seed>).
+## An arm may also be rule values to try, in ticks or metres: --beat-arms=on,few=2+pin=12.
 
 const Log43 = preload("res://dev/squad_beat/beat_log.gd")
 const Trace43 = preload("res://dev/squad_beat/beat_trace.gd")
@@ -15,14 +16,17 @@ const RIVAL_FLAG: String = "--beat-rival"
 const CROWD_FLAG: String = "--beat-crowd"
 ## Where everybody stood goes into the log too (beat_trace.gd).
 const TRACE_FLAG: String = "--beat-trace"
+const PPM_FLAG: String = "--beat-ppm"  # pixels per metre, for a film
 const JOBS_FLAG: String = "--beat-jobs"
 const ARMS_FLAG: String = "--beat-arms"
+const TUNE_FLAG: String = "--beat-tune"
 
 ## The fight a batch is playing: flag -> value over the command line's ({} = no batch).
 static var job: Dictionary[String, String] = {}
 
 var _out_path: String = ""
 var _rival: bool = false
+var _tune: String = ""
 var _crowd: Array[StringName] = []
 var _beats: Log43 = Log43.new()
 var _trace: Trace43 = null
@@ -58,6 +62,8 @@ func _play(folder: String, arm: String, named: String) -> void:
 		job[SquadConductor.FLAG] = "off" if arm == "off" else "on"
 	if arm == "rival":
 		job[RIVAL_FLAG] = ""
+	if arm.contains("="):
+		job[TUNE_FLAG] = arm
 	var line: PackedStringArray = OS.get_cmdline_user_args()
 	for flag: String in job:
 		@warning_ignore("return_value_discarded")
@@ -80,11 +86,13 @@ func _invalid_arg(args: ArenaArgs) -> String:
 		_crowd.append(StringName(kind))
 	if args.has(OUT_FLAG) and not _out_path.is_absolute_path():
 		return "%s=%s" % [OUT_FLAG, _out_path]
+	camera_ppm = args.text(PPM_FLAG, str(camera_ppm)).to_float()
 	_rival = args.has(RIVAL_FLAG)
+	_tune = args.text(TUNE_FLAG)
 	_trace = Trace43.new() if args.has(TRACE_FLAG) else null
 	var rest: ArenaArgs = ArenaArgs.new()
 	for flag: String in args.values:
-		if flag not in [OUT_FLAG, RIVAL_FLAG, CROWD_FLAG, TRACE_FLAG]:
+		if flag not in [OUT_FLAG, RIVAL_FLAG, CROWD_FLAG, TRACE_FLAG, PPM_FLAG, TUNE_FLAG]:
 			rest.values[flag] = args.values[flag]
 	return super._invalid_arg(rest)
 
@@ -97,6 +105,15 @@ func _open_view(film: bool) -> void:
 func _arrange() -> void:
 	if _rival:
 		session.stage.arena.squad_ai.pit.conductor = Rival.new()
+	if not _tune.is_empty():
+		var tried: ConductorRules = ConductorRules.from_table(
+			DataTable.open(ConductorRules.TABLE, ConductorRules.SCHEMA)
+		)
+		for pair: String in _tune.split("+"):
+			var to: float = pair.get_slice("=", 1).to_float()
+			var named: String = pair.get_slice("=", 0)
+			tried.set(named, int(to) if tried.get(named) is int else to)
+		session.stage.arena.squad_ai.pit.conductor.rules = tried
 	if _crowd.is_empty():
 		return
 	var rules: DataTable = DataTable.open(GauntletStreet.TABLE, GauntletStreet.SCHEMA)

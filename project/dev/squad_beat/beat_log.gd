@@ -90,6 +90,8 @@ func _note_stalls(arena: CombatArena, c: SquadConductor) -> void:
 			continue
 		var why: String = "far" if d > e.arch.attack_m + c.rules.ready_m else "ring"
 		why = "blind" if not e.sees else ("in" if d <= e.arch.attack_m else why)
+		if why == "in" and not e.token:
+			why = "tokenless"
 		var part: String = "wait" if c.part_of(e) == SquadConductor.Part.WAIT else "cast"
 		var key: String = "%d/%s/%s/%s" % [c.phase, part, e.arch.id, why]
 		_stalls[key] = _stalls.get(key, 0) + 1

@@ -95,3 +95,129 @@ rush only on a free beat, and not in the gap a parry earned.
 
 In a crowd made of attackers (3 thugs, a riot cop, a pouncer, 2 patrols; 2 fights, expert bot) the
 rate is above main: 23.0 to 26.0 a minute. The loss is in the mixed waves, where few can attack.
+(**Corrected at 04:55:** that rested on two fights and was wrong. On six fresh ones the crowd loses
+rate as well, 34.1 to 26.9 a minute, see cycle 4.)
+
+## 03:35 Cycle 3: a perfect dodge breaks the phrase too
+
+**Worst thing:** only the parry paid. A roll through a blow in its first frames (`Perfect`, the one
+definition) was untouched and bought nothing on the street, while the next blow was on its way.
+
+**Fix.** The calendar knows which blow arrives this tick and whether he stood in its reach, and the
+roll shows on `rivet.exposed`; when both meet inside the perfect frames the phrase breaks for 1.2 s:
+the raised arms come down, but nobody steps back and the guns go on. A roll begun early is as before.
+
+**Gates on the state of 02:52** (flag off, `--changed=int-n43`): unit 2545 passed, scenarios 23 of 23,
+no digest moved.
+
+| expert bot, duel, seeds 11 to 14 | main | now |
+|---|---|---|
+| attacks a minute | 11.2 | 9.9 |
+| unanswerable | 13 of 118 | 2 of 114 |
+| ticks from a parry to the next, p25 / p50 | 21 / 112 | 113 / 166 |
+| HP lost a minute | 92 | 93 |
+
+**Fresh seeds** (21 to 26, two a style, 12 waves, average bot; none of them used while building):
+unanswerable 25 of 395 on main, 3 of 300 now; attacks a minute 16.4 to 13.5. Per seed the change runs
+from -10.2 to +7.7 (mean -3.4, standard error 2.6), so the size of the loss is not pinned down.
+
+## 04:10 A sweep that changed nothing
+
+To win back pressure I tried three rule sets on seeds 21 to 26: `few` 2; `few` 2 and `pin` 0.2 s; both
+with `rest` 0.9 s. Attacks a minute 12.8, 12.9 and 14.1 against 13.5 as shipped; paired by seed -0.4,
+-0.6 and +0.7 with standard errors 0.7, 1.7 and 3.4. None can be told from the shipped values (the best
+one is +8.4 on one seed and -14.2 on another), so the table stays.
+A shorter pin moved its ticks into COMMIT: phrases wait for attackers, not for the rules.
+
+## 04:20 Cycle 4: nobody stands on him (the director's find)
+
+**Worst thing:** in `seed13_after.mp4` two claw machines stand on Rivet for two seconds and nobody can
+see whose turn it is. Main does it too at that moment, but **my lane made it worse**: a foe's body over
+his in 16.0 % of the ticks on main, 23.5 % with cycle 3 (crowd, seeds 11, 12, 13, `--beat-trace`).
+
+**Cause.** The thug's charge walks straight in for as long as it holds a token. On main it swings the
+moment it is in reach; with the conductor it holds the token while it waits for its beat, and kept walking.
+
+**Fix.** 0.7 m of ground stays free (`body_m`): the next to strike waits there for its beat, who struck
+steps back out at full pace, and who waits keeps clear of the one striking.
+My first test of it passed on the old footwork too (a Rivet who stands still gets his blow too soon);
+it was replaced by one that holds a machine on its cue.
+
+That test is red on the old footwork (the waiting machine ends 0.02 m from his centre) and green now.
+
+| crowd, expert bot, 6 fresh fights (seeds 31 to 36) | main | cycle 4 |
+|---|---|---|
+| a foe's body over Rivet's, share of ticks | 14.6 % | 15.0 % |
+| the same by one that is not winding up | 7.9 % | 8.8 % |
+| unanswerable | 21 of 127 | 0 of 97 |
+| ticks from a parry to the next, p25 / p50 | 15 / 60 | 121 / 167 |
+| attacks a minute | 34.1 | 26.9 |
+
+So the crowding I had added is gone, but it is no better than main. Paired by seed the rate is
+-8.5 a minute, standard error 3.1: a real loss.
+
+## 05:08 Reverted: the one beside him takes the cue
+
+Idea: Rivet runs at 6.75 m/s and a machine walks at 2.4, so the one on its cue chases him while another
+stands next to him and holds back. Whoever he stands beside took the cue, and nobody still reloading was cast.
+Predicted: the rate comes back and fewer idle bodies on him. **It did neither**: on the same six fights
+-9.8 attacks a minute against main (-8.5 without it), idle bodies on him 9.8 % (8.8 %). Reverted.
+
+## 05:10 Not taken: a shallower ring (`wait_m` 1.0 for 1.5)
+
+Bar set before the run: paired gain over two standard errors, and no more bodies on him. On the same six
+fights the rate gains 2.2 a minute (standard error 0.95), but a foe's body is over his in 15.9 % of the
+ticks (15.0 %), an idle one in 10.7 % (8.8 %). The second half fails, so the ring stays at 1.5 m. It is a
+trade between pressure and a clear view, and goes to the owner.
+
+In the duel fights part of the lost rate is what the parries bought: seed 32 has seven parries, and each
+of the long gaps follows one.
+
+## 05:20 A suspicion that was wrong
+
+The stall log had rocket troopers "cast, in range, not begun" for a fifth of COMMIT, and I took it for
+heavies losing the shooter tokens to the rifles. Split by token, no cast attacker is short of one. The log
+counts a rocket as a round, not as an attack under way, so these are most likely its own tell. Nothing changed.
+
+## 05:45 Cycle 5: a blow begun on top of him draws back first
+
+**Worst thing left:** Rivet walks into a machine, it winds up pressed against him, and neither can be read.
+
+**Fix.** A blow begun inside the 0.7 m of free ground steps back out of it while the arm goes up. The aim
+stays and the claw still reaches him from there. Red without the line (0.81 m), green with it.
+Bar set before the run: two points less overlap in the crowd, and no rate lost.
+
+| crowd, expert bot, seeds 31 to 36 | main | cycle 4 | cycle 5 |
+|---|---|---|---|
+| a foe's body over Rivet's | 14.6 % | 15.0 % | 12.6 % |
+| by one winding up a claw | 5.9 % | 5.7 % | 3.7 % |
+| attacks a minute | 34.1 | 26.9 | 25.9 |
+
+Ordinary waves on cycle 4 (six fights, seeds 31 to 36, nine waves, average bot): attacks a minute 13.8 to
+13.3 (paired -1.4, standard error 2.4), unanswerable 11 of 225 to 2 of 230, a body over his 13.8 to 16.0 %.
+That rise is one fight (seed 33, 20.1 to 28.5 %), which spent most of its time beside a war machine; a war
+machine stands on him in 21.6 % of its ticks both off and on.
+
+**05:50, checked on seeds 41 to 46, which no choice was made on** (crowd, expert bot, final code):
+
+| | main | now |
+|---|---|---|
+| a foe's body over Rivet's | 12.0 % | 13.8 % (paired +1.2, standard error 0.8) |
+| unanswerable | 17 of 120 | 0 of 103 |
+| ticks from a parry to the next, p25 / p50 | 20 / 101 | 121 / 155 |
+| attacks a minute | 32.1 | 25.7 (paired -6.3, standard error 1.3) |
+| HP lost a minute | 196 | 164 |
+
+So "less crowded than main" (12.6 against 14.6 %) was the luck of seeds 31 to 36, which I had looked at four
+times. What holds: the crowding the phrases had added is mostly gone, and he is about as crowded as on main.
+Most of the rest is Rivet himself: he walks through bodies at 6.75 m/s, and the duel bot stands in them
+(20 % of its ticks, 7 % for brawl), off and on alike. The rate is a fifth lower in a crowd of attackers.
+
+## 06:25 The closing numbers
+
+Free roam with the flag on: one 45 s fight, no error. Ordinary waves on the final code, seeds 41 to 46, not
+used before: attacks a minute 13.4 to 9.9, down on all six (paired -3.3, standard error 0.6); unanswerable 19 of
+223 to 4 of 157. That is worse on both counts than seeds 31 to 36 had shown, and replaces them in the report.
+All four collisions left are a gunner's cannon round beside a pouncer's leap. After a timed parry no blow came
+inside 1.8 s in 24 of 24 (on main 21 of 32 did); the early ones the gauge shows follow untimed blocks.
+Gates on `602a82127`: unit 2549 passed, scenarios 23 of 23, no digest moved.

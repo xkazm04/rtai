@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { apart, arrivals, measure, quantile, unanswerable } from './beats.mjs';
+import { apart, arrivals, measure, onHim, quantile, unanswerable } from './beats.mjs';
 
 const blow = (tick, deg, over = {}) => {
   const row = ['baton', 1, tick - 33, tick, tick, 1, 1, deg, 1, 1];
@@ -28,4 +28,10 @@ test('the gap after a parry is measured to the next arrival', () => {
   assert.deepEqual(m.after_parry_p25_p50, [160, 160]);
   assert.equal(m.overlaps, 0);
   assert.equal(quantile([], 0.5), null);
+});
+
+test('a body over his counts by its own size, and one winding up is not idle', () => {
+  const trace = [[2, 1, 'robot_thug', 1.05, 0, 4, 0, 0], [4, 2, 'riot_cop', 1.05, 0, 4, 0, 0], [6, 1, 'robot_thug', 0, 1, 2, 30, 0]];
+  assert.deepEqual(onHim({ trace }), { all: 3, any: 2, idle: 1 });
+  assert.equal(measure([log({})]).on_him, null);
 });

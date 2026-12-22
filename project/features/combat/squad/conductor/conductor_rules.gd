@@ -12,6 +12,7 @@ static var _shipped: ConductorRules = null
 var beat: int = 39
 var rest: int = 60
 var earned: int = 108
+var dodged: int = 72
 var hush: int = 42
 var recoil: int = 24
 var pin: int = 30
@@ -22,6 +23,7 @@ var few: int = 4
 var ready_m: float = 2.5
 var recoil_m: float = 5.0
 var wait_m: float = 1.5
+var body_m: float = 0.7
 var side_rad: float = 1.05
 var plans: Dictionary[StringName, Plan] = {}
 
@@ -45,6 +47,7 @@ static func from_table(t: DataTable) -> ConductorRules:
 	r.beat = CombatTuning.ticks(t.num(row, "beat_s"))
 	r.rest = CombatTuning.ticks(t.num(row, "rest_s"))
 	r.earned = CombatTuning.ticks(t.num(row, "earned_s"))
+	r.dodged = CombatTuning.ticks(t.num(row, "dodged_s"))
 	r.hush = CombatTuning.ticks(t.num(row, "hush_s"))
 	r.recoil = CombatTuning.ticks(t.num(row, "recoil_s"))
 	r.pin = CombatTuning.ticks(t.num(row, "pin_s"))
@@ -55,6 +58,7 @@ static func from_table(t: DataTable) -> ConductorRules:
 	r.ready_m = t.num(row, "ready_m")
 	r.recoil_m = t.num(row, "recoil_m")
 	r.wait_m = t.num(row, "wait_m")
+	r.body_m = t.num(row, "body_m")
 	r.side_rad = t.num(row, "side_rad")
 	for item: Variant in t.array(t.raw, "plans"):
 		var raw: Dictionary = item if item is Dictionary else {}

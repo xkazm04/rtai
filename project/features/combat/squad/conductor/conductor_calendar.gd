@@ -4,6 +4,8 @@ extends RefCounted
 ## attack as it starts; `sync` then follows the body (a leap at a Rivet who walks in lands
 ## sooner) and strikes out a wind-up that was broken off.
 
+const BODY_M: float = 0.3
+
 
 class Due:
 	extends RefCounted
@@ -11,6 +13,8 @@ class Due:
 	var promised: int
 	## Until this tick the body is winding up: if it stops before, the attack is off.
 	var told_until: int
+	## Rivet stood in its reach when its body was last seen.
+	var near: bool = false
 
 
 ## The last tick an attack arrived (-100000: none yet).
@@ -18,6 +22,9 @@ var last: int = -100000
 ## Of the attacks that arrived: how many, and the ticks they came off their first promise.
 var arrived: int = 0
 var slip: int = 0
+## True for one tick: a blow just went through him in the first frames of a roll (Perfect.DODGE).
+var slipped: bool = false
+var _rolled: int = -1  # ticks since a roll made him untouchable, -1 while he can be hit
 var _due: Dictionary[int, Due] = {}
 
 
@@ -78,6 +85,7 @@ func latest() -> int:
 ## Before the squad steps on `arena.tick`: what each attacker's body says about its arrival.
 func sync(arena: CombatArena) -> void:
 	var live: Dictionary[int, bool] = {}
+	slipped = false
 	for h: Fighter in arena.hostiles:
 		if not h.alive():
 			continue
@@ -88,6 +96,7 @@ func sync(arena: CombatArena) -> void:
 				_due[h.id].lands = lands
 			else:  # an attack nobody asked for: a provoked leap, a jaw after a roll
 				book(h.id, lands, lands)
+			_due[h.id].near = _reaches(arena, h)
 		elif _due.has(h.id) and arena.tick < _due[h.id].told_until and h.tell_left <= 0:
 			drop(h.id)
 	for id: int in ids():
@@ -96,9 +105,18 @@ func sync(arena: CombatArena) -> void:
 			last = maxi(last, d.lands)
 			arrived += 1
 			slip += absi(d.lands - d.promised)
+			slipped = slipped or (d.near and Perfect.timed(Perfect.DODGE, _rolled))
 			drop(id)
 		elif not live.has(id) and arena.tick < d.told_until:
 			drop(id)
+	_rolled = -1 if arena.rivet.exposed else _rolled + 1
+
+
+## Rivet is close enough for the blow `h` is making (a shell or a canister is no blow).
+static func _reaches(arena: CombatArena, h: Fighter) -> bool:
+	var e: EnemyAgent = arena.squad_ai.minds[h.id].agent
+	var reach: float = e.arch.weapon.reach_m + arena.rivet.radius_m + BODY_M
+	return e.melee() and h.pos.distance_to(arena.rivet.pos) <= reach
 
 
 ## The tick the attack `h` is making reaches Rivet, or -1 when its body shows none. Called before

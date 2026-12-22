@@ -5,7 +5,8 @@ extends RefCounted
 ## the next blow was already on its way. Now attacks come as a phrase: a gun pins, one attacker
 ## commits, the next lands a beat later from another side, then nothing lands for a rest. A timed
 ## parry breaks the phrase: what is still being wound up is called off, the ring steps back and
-## Rivet has `earned` ticks. Gunfire is not in the phrase; it only falls silent after a parry.
+## Rivet has `earned` ticks; a perfect dodge breaks it too, for `dodged` ticks and no step back.
+## Gunfire is not in the phrase; it only falls silent after a parry.
 ##
 ## For a tactics layer: `set_plan` names a plan of squad_conductor.json and may hint who opens,
 ## follows or pins. The plan decides who and from where, the conductor when; a hint that cannot
@@ -22,7 +23,8 @@ const LEAPS: Array[StringName] = [&"pounce", &"hook", &"snap"]
 var rules: ConductorRules = ConductorRules.shipped()
 var phase: Phase = Phase.OPEN
 var since: int = 0  # the tick the phase began
-var broke_at: int = -100000
+var broke_at: int = -100000  # his last parry
+var gap_until: int = 0  # what he earned: not even a blow he walks into lands before this
 ## No commit lands before this tick (the rest after a phrase, or what a parry earned).
 var free_from: int = 0
 var parts: int = 0  # how many attacks this phrase holds
@@ -102,7 +104,10 @@ func step(arena: CombatArena, ready: Array[EnemyAgent]) -> void:
 	var pit: EnemyPit = arena.squad_ai.pit
 	var parries: int = ConductorCheck.parried(arena)
 	if parries > _parries:
-		_break(arena)
+		broke_at = _tick
+		_break(arena, rules.earned)
+	elif calendar.slipped:
+		_break(arena, rules.dodged)
 	_parries = parries
 	if phase == Phase.REST or phase == Phase.EARNED:
 		if _tick < free_from - rules.cue or hushed(_tick):  # the next steps up while the rest runs
@@ -161,7 +166,7 @@ func may_commit(e: EnemyAgent, tick: int, lands: int, told: int = -1) -> bool:
 ## The same for a blow Rivet asked for by walking up (a rake, a punch, a swat): no part needed,
 ## only a beat of its own and not in the gap a parry earned.
 func may_answer(e: EnemyAgent, lands: int) -> bool:
-	if earned(lands, rules.earned):
+	if lands < gap_until:
 		return false
 	return calendar.clear(e.id, lands, rules.beat)
 
@@ -185,11 +190,11 @@ func _fill(pit: EnemyPit, ready: Array[EnemyAgent]) -> void:
 		_enter(Phase.OPEN)
 
 
-func _break(arena: CombatArena) -> void:
+func _break(arena: CombatArena, gap: int) -> void:
 	broken += 1
 	_enter(Phase.EARNED)
-	broke_at = _tick
-	free_from = _tick + rules.earned
+	gap_until = _tick + gap
+	free_from = gap_until
 	_cast.clear()
 	_pinner = -1
 	for h: Fighter in arena.hostiles:
