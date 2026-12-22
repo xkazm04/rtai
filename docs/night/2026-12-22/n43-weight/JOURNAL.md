@@ -115,3 +115,12 @@ Worst thing on Torque: his arm set out for a strike drawing that never came. The
 (his opening pose outlived its reset, so this run's Torque tells do not count), but any blow whose
 drawing does not change now lands with the limbs home, and he does not set out while squaring up.
 Krump's run was stopped at the slot's ten minutes, waiting for memory; both are in the queue again.
+
+## Cycle 6 (03:10 - 03:22): stopping short
+
+A street machine that lunges, leaps or is shoved stopped dead and upright on one tick. Now what is
+over its feet goes on: 0.6 of the lost speed goes into the upper marks, by height, the feet stay
+(tested), and it is upright again within 40 ticks. Only from 3 px a tick (a walk is under 2). Not on
+the bosses: King and Torque already lean when they brake. Not seen in film yet.
+
+The machine runs three engines at a time for ten lanes tonight; a capture waits 20 to 60 minutes.

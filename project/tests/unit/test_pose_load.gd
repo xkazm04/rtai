@@ -35,10 +35,10 @@ func test_a_held_tell_coils_away_from_the_blow_and_then_sets_out() -> void:
 		most = maxf(most, -c.offsets()[i].dot(path.normalized()))
 	assert_gt(most, 2.0, "some limb is drawn back from the blow")
 	assert_true(c.live())
-	assert_false(c.stirs(), "a body that holds its load is not drawn again")
+	assert_false(c.stirs, "a body that holds its load is not drawn again")
 	for due: int in range(PoseBeat.SET_OUT, 0, -1):
 		c.follow(tell, PoseBeat.Kind.TELL, 1, tell.blow(5, due))
-	assert_true(c.stirs())
+	assert_true(c.stirs)
 	var on: float = 0.0
 	for i: int in rest.size():
 		on = maxf(on, c.offsets()[i].dot((way[i] - rest[i]).normalized()))
@@ -54,3 +54,22 @@ func test_a_blow_with_no_drawing_of_its_own_lands_with_the_limbs_home() -> void:
 	c.follow(tell, PoseBeat.Kind.STRIKE, 0)
 	for v: Vector2 in c.offsets():
 		assert_lt(v.length(), 4.5)
+
+
+func test_a_machine_that_stops_short_tips_on_over_its_feet() -> void:
+	assert_eq(PoseBeat.lost(Vector2(2.0, 0.0), Vector2.ZERO), Vector2.ZERO, "a walk just stops")
+	assert_eq(PoseBeat.lost(Vector2(8.0, 0.0), Vector2(7.0, 0.0)), Vector2.ZERO, "still going")
+	var stand: PoseDrawing = _winch(Vector2i(1, 0))
+	stand.place.origin.y = -0.4 * stand.marks().cell.y
+	var c: PoseCarry = PoseCarry.new(&"machine")
+	c.follow(stand, PoseBeat.Kind.REST, 1)
+	c.tip(PoseBeat.lost(Vector2(8.0, 0.0), Vector2.ZERO))
+	var most: float = 0.0
+	for _t: int in 40:
+		c.follow(stand, PoseBeat.Kind.REST, 1)
+		for i: int in c.offsets().size():
+			most = maxf(most, c.offsets()[i].x)
+			if stand.marks().pace[i] >= PoseSettle.FOOT_PACE:
+				assert_lt(c.offsets()[i].length(), 0.01, "a foot stays where it is")
+	assert_between(most, 1.5, 16.0, "his head goes on")
+	assert_false(c.live(), "and he is upright again")

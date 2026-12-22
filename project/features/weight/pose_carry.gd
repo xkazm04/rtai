@@ -19,6 +19,8 @@ var body: StringName = &""
 ## An ink rim this wide (px of the host) under the drawing, or none.
 var rim: float = 0.0
 var rim_ink: Color = Color.BLACK
+## Has the bend changed since the last call? A body that holds its load need not draw again.
+var stirs: bool = false
 var _now: PoseDrawing = null
 var _old: PoseDrawing = null
 var _ahead: PoseDrawing = null
@@ -32,17 +34,15 @@ var _live: bool = false
 ## Ticks since the limbs set out for the blow ahead, or began to load for it.
 var _out: int = 0
 var _loads: bool = false
-var _stirs: bool = false
 
 
 func _init(p_body: StringName) -> void:
 	body = p_body
 
 
-## The drawing the body shows now, `ticks` sim ticks after the last call (0: a held frame).
-## `kind`: the beat, should this be a new drawing. `ahead`: the blow about to land, or null.
+## The drawing shown now, `ticks` sim ticks after the last call; the beat; the blow ahead or null.
 func follow(d: PoseDrawing, kind: PoseBeat.Kind, ticks: int, ahead: PoseDrawing = null) -> void:
-	_stirs = _stirs and ticks == 0
+	stirs = stirs and ticks == 0
 	var rest: PackedVector2Array = d.rest()
 	if rest.is_empty() or _now == null or rest.size() != _rest.size():
 		_forget(d, rest)
@@ -63,14 +63,22 @@ func follow(d: PoseDrawing, kind: PoseBeat.Kind, ticks: int, ahead: PoseDrawing 
 		_step()
 
 
+## He stops short, `lost` px a tick slower: what is over his feet goes on, the head the most.
+func tip(lost: Vector2) -> void:
+	if _rest.is_empty() or lost == Vector2.ZERO:
+		return
+	var tall: float = maxf(_now.marks().box(_now.cell).size.y * _now.place.y.length(), 1.0)
+	var pace: PackedFloat32Array = _now.marks().pace
+	for i: int in _vel.size():
+		if pace[i] < PoseSettle.FOOT_PACE:
+			_vel[i] += lost * PoseBeat.TIP_K * clampf(-_rest[i].y / tall, 0.0, 1.0)
+	_live = true
+	stirs = true
+
+
 ## True while the drawing is bent (the host asks its sprite to draw itself again, once more after).
 func live() -> bool:
 	return _live
-
-
-## Has the bend changed since the last call? A body that holds its load need not draw again.
-func stirs() -> bool:
-	return _stirs
 
 
 ## How far each mark still is from its place in the drawing (px).
@@ -101,7 +109,7 @@ func _change(d: PoseDrawing, rest: PackedVector2Array, kind: PoseBeat.Kind) -> v
 	var turned: bool = d.mirrored != _now.mirrored
 	var same_row: bool = d.path == _now.path and d.cell.y == _now.cell.y
 	_kind = PoseBeat.Kind.TURN if same_row else kind
-	_stirs = true
+	stirs = true
 	_old = null if turned or _kind == PoseBeat.Kind.STRIKE else _now
 	_age = 0
 	_live = true
@@ -122,7 +130,7 @@ func _change(d: PoseDrawing, rest: PackedVector2Array, kind: PoseBeat.Kind) -> v
 
 ## The blow lands on this tick: what is left of the way is next to nothing.
 func _land(rest: PackedVector2Array) -> void:
-	_stirs = true
+	stirs = true
 	for i: int in rest.size():
 		_off[i] = _off[i].limit_length(PoseBeat.LAND_K * _rest[i].distance_to(rest[i]) + 4.0)
 
@@ -150,14 +158,14 @@ func _step() -> void:
 		_off[i] = off.limit_length(far) if _old == null else off
 		_vel[i] = vel
 		moving = moving or off.length() > STILL or vel.length() > STILL
-		_stirs = _stirs or vel.length() > CREEP
+		stirs = stirs or vel.length() > CREEP
 	_live = moving
 	if not moving:
 		_off.fill(Vector2.ZERO)
 		_vel.fill(Vector2.ZERO)
 	if _old != null and (_age > PoseBeat.LINGER[_kind] or _nearer_new()):
 		_old = null
-		_stirs = true
+		stirs = true
 
 
 ## Are the limbs nearer to the new drawing than to the one it took over from?

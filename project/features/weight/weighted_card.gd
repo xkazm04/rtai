@@ -5,8 +5,11 @@ extends RefCounted
 ## the frame; while the limbs travel the sprite draws the bent drawing, else its own.
 
 var carry: PoseCarry = null
+## He tips on over his feet when he stops short (the bosses' own bodies lean by themselves).
+var tips: bool = false
 var _tick: int = -1
 var _ground: Vector2 = Vector2.ZERO
+var _speed: Vector2 = Vector2.ZERO
 var _bent: bool = false
 var _heard: Dictionary[int, bool] = {}
 
@@ -21,13 +24,18 @@ func step(
 ) -> void:
 	var ticks: int = 0 if _tick < 0 else maxi(now - _tick, 0)
 	_tick = now
+	if ticks > 0 and ticks < 8:
+		var speed: Vector2 = (d.ground - _ground) / ticks
+		if tips:
+			carry.tip(PoseBeat.lost(_speed, speed))
+		_speed = speed
 	_ground = d.ground
 	if not _heard.has(card.get_instance_id()):
 		_heard[card.get_instance_id()] = true
 		var err: Error = card.draw.connect(_draw.bind(card)) as Error
 		assert(err == OK)
 	carry.follow(d, kind, ticks, ahead)
-	if carry.stirs() or carry.live() != _bent:
+	if carry.stirs or carry.live() != _bent:
 		card.queue_redraw()
 	_bent = carry.live()
 

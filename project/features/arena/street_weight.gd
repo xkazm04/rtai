@@ -53,6 +53,7 @@ func _carry(h: Fighter) -> void:
 		return
 	if not _bodies.has(h):
 		_bodies[h] = WeightedCard.new(&"machine")
+		_bodies[h].tips = true
 	var d: PoseDrawing = PoseDrawing.of_sprite(card, h.pos * SimConst.PX_PER_M)
 	var kind: PoseBeat.Kind = PoseBeat.Kind.REST
 	var ahead: PoseDrawing = null

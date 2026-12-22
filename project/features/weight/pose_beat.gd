@@ -48,10 +48,22 @@ const LAND_K: float = 0.14
 ## way, over this many ticks. The bosses' own bodies already load through a tell.
 const COIL_K: float = 0.12
 const COIL_TICKS: int = 14
+## A machine that was going faster than BRAKE_FROM (px a tick; a walk is under 2) and stops within
+## a tick keeps this much of the lost speed in his upper body: he tips on over his feet.
+const BRAKE_FROM: float = 3.0
+const TIP_K: float = 0.6
+const TIP_MOST: float = 12.0
 
 
 static func pull(kind: Kind, body: StringName) -> float:
 	return PULL[kind] / MASS.get(body, 1.0)
+
+
+## The speed a body has just lost, or nothing: `was` and `now` in px a tick.
+static func lost(was: Vector2, now: Vector2) -> Vector2:
+	if was.length() < BRAKE_FROM or now.length() > was.length() * 0.5:
+		return Vector2.ZERO
+	return (was - now).limit_length(TIP_MOST)
 
 
 ## How much of the way to the blow a body is asked to be, `ticks` into its load or its setting out.
