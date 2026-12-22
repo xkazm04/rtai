@@ -7,6 +7,8 @@ extends RefCounted
 const MIN_TELL_TICKS: int = 10
 const OLD_SWING_TICKS: int = 240
 const SPARE_M: float = 0.5
+## Blows that leave the foe: a jaw on a neck, a canister, a hook, a leap.
+const THROWN: Array[StringName] = [&"snap", &"lob", &"hook", &"pounce"]
 
 var _play: WavePlay
 var _note: Callable
@@ -46,5 +48,5 @@ func _on_damaged(
 		return
 	if not told:
 		_note.call(&"no_tell", String(weapon), "%.0f hp by a %s" % [amount, last])
-	if near > spec.reach_m + spec.lunge_m + victim.radius_m + SPARE_M:
+	if weapon not in THROWN and near > spec.reach_m + spec.lunge_m + victim.radius_m + SPARE_M:
 		_note.call(&"far_blow", String(weapon), "%.1f m away, %s" % [near, last])

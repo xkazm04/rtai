@@ -122,6 +122,11 @@ func test_a_blow_nobody_could_see_coming_breaks_two_rules() -> void:
 		rules.append(f.rule)
 	assert_has(rules, &"no_tell")
 	assert_has(rules, &"far_blow")
+	var first: FuzzFault = trial.faults[0]
+	var again: FuzzTrial = _trial(4, SuckerPunch.new())
+	again.case.start_wave = 9
+	again.taped(trial.words.slice(0, first.tick + 1), trial.choices, true, "")
+	assert_not_null(again.fault(first.signature()), "a fault told by a signal has its own tick")
 
 
 func test_watching_a_run_does_not_change_it() -> void:

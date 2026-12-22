@@ -15,6 +15,7 @@ var _play: WavePlay
 var _bodies: FuzzBodyRules
 var _fair: FuzzFairRules
 var _errors: FuzzErrors
+var _held: Array[FuzzFault] = []
 var _seen: Dictionary[String, bool] = {}
 var _killed: Dictionary[int, bool] = {}
 var _phase_since: int = 0
@@ -30,7 +31,7 @@ func _init(play: WavePlay, errors: FuzzErrors) -> void:
 	_play = play
 	_errors = errors
 	_bodies = FuzzBodyRules.new(play, note)
-	_fair = FuzzFairRules.new(play, note)
+	_fair = FuzzFairRules.new(play, hold)
 	@warning_ignore("return_value_discarded")
 	play.session.world.context().events.actor_killed.connect(_on_killed)
 	@warning_ignore("return_value_discarded")
@@ -44,8 +45,16 @@ func note(rule: StringName, subject: String, detail: String) -> void:
 		faults.append(fault)
 
 
+## A fault seen from inside a step (a signal): it gets its tick once the step is over.
+func hold(rule: StringName, subject: String, detail: String) -> void:
+	_held.append(FuzzFault.new(rule, subject, 0, detail))
+
+
 ## After tick `tick` ran with input `word`.
 func check(word: int) -> void:
+	for fault: FuzzFault in _held:
+		note(fault.rule, fault.subject, fault.detail)
+	_held.clear()
 	for row: Array in _errors.drain():
 		note(&"error", str(row[0]), str(row[1]))
 	_bodies.check(word)
@@ -64,7 +73,7 @@ func _on_damaged() -> void:
 
 func _on_killed(_killer: int, victim: int, kind: StringName) -> void:
 	if _killed.has(victim):
-		note(&"killed_twice", String(kind), "fighter %d died again" % victim)
+		hold(&"killed_twice", String(kind), "fighter %d died again" % victim)
 	_killed[victim] = true
 
 
