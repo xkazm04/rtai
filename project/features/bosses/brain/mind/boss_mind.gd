@@ -11,8 +11,6 @@ extends RefCounted
 const FLAG: String = "--bossmind-n43"
 const STREAM: StringName = &"boss_mind"
 const KEY: String = "boss_mind/%s"
-## What he has seen this clearly is always the first thing he plays on a Rivet who comes back.
-const SURE: float = 0.4
 
 ## Dev only (the lab's rival arm): false = the record weighs the picks and no bet is placed.
 static var betting: bool = true
@@ -23,12 +21,12 @@ var bet: BossBet
 var x: BossExchange = null
 ## What was bet and how it went (telemetry).
 var book: BossMindLog = BossMindLog.new()
+## What he says to a Rivet who comes back, and owes him.
+var recall: BossRecall = BossRecall.new()
 var _key: String = ""
 var _rng: RandomNumberGenerator
 var _open: bool = false
 var _rest: bool = false
-## Rivet is back after a death or a retry: the first blow that can answer a known habit does.
-var _greet: bool = false
 
 
 func _init(boss: StringName, rng: RandomNumberGenerator, t: BossMindTable = null) -> void:
@@ -85,19 +83,21 @@ func step(f: BossFight, target: Vector2, target_r: float) -> void:
 ## Rivet was destroyed: the boss remembers him, a little fainter, and shows it. Kept before it
 ## fades: a new fight fades it as it opens, and one loss is to cost one fade.
 func died() -> void:
-	_greet = true
 	RunMemory.keep(_key, sees.memory.pack())
 	sees.memory.fade(table.retry_keep)
+	recall.greet(sees)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
 	sees.memory.write_state(out)
 	bet.write_state(out)
-	out.put_8(int(_open) | int(_rest) << 1 | int(_greet) << 2)
+	out.put_8(int(_open) | int(_rest) << 1 | recall.code() << 2)
 
 
 func telemetry() -> Dictionary:
-	return book.telemetry(sees)
+	var out: Dictionary = book.telemetry(sees)
+	out["recall"] = [recall.said, recall.kept, recall.released]
+	return out
 
 
 func _wake(f: BossFight) -> void:
@@ -106,7 +106,7 @@ func _wake(f: BossFight) -> void:
 	if not kept.is_empty():
 		sees.memory = BossMemory.unpack(kept)
 		sees.memory.fade(table.retry_keep)
-		_greet = true
+		recall.greet(sees)
 		Log.info("bosses", "%s remembers: %s %s" % [f.spec.id, sees.answer(), sees.side()])
 	_share(f)
 
@@ -116,18 +116,20 @@ func _wake(f: BossFight) -> void:
 func _on_tell(_id: StringName, f: BossFight) -> void:
 	x = BossExchange.open(f)
 	bet.clear()
-	if (_rest and not _greet) or not betting:
+	recall.review(sees)
+	var owes: bool = recall.owed != BossBet.NONE
+	if (_rest and not owes) or not betting:
 		_rest = false
 		return
 	var kind: StringName = _choose(f)
-	if kind == BossBet.NONE:
+	if kind == BossBet.NONE or (owes and kind != recall.owed):
 		return
 	var hold: int = _rng.randi_range(table.hold_ticks.x, table.hold_ticks.y)
 	if kind == BossBet.CUT:
 		hold = table.cut_late if BossBet.can_hold(f.attack) else 0
 	bet.place(kind, 1.0 if sees.side() == BossMemory.RIGHT else -1.0, hold)
 	_rest = true
-	_greet = false
+	recall.keep()
 	book.place(kind)
 
 
@@ -151,7 +153,7 @@ func _choose(f: BossFight) -> StringName:
 
 ## `seen` is evidence only: a probe of a beat he has never seen is no memory to greet him with.
 func _rolls(sure: float, seen: float) -> bool:
-	if _greet and seen > SURE:
+	if recall.owed != BossBet.NONE and seen > BossRecall.SURE:
 		return true
 	return _rng.randf() < table.bet_max * clampf(sure, 0.0, 1.0)
 

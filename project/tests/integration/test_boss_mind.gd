@@ -161,6 +161,7 @@ func _teach(m: BossMind, answer: StringName, side: StringName) -> void:
 
 func test_the_first_blow_after_a_death_answers_the_habit() -> void:
 	for salt: int in 12:
+		RunMemory.restore({})
 		var m: BossMind = _first_bet(
 			salt,
 			func(it: BossMind) -> void:
@@ -169,6 +170,7 @@ func test_the_first_blow_after_a_death_answers_the_habit() -> void:
 		)
 		assert_eq(m.bet.kind, BossBet.CUT)
 		assert_lt(m.bet.side, 0.0, "to his left")
+		assert_eq([m.recall.said, m.recall.kept], [1, 1], "said, and kept")
 
 
 func test_a_beat_he_never_saw_is_not_greeted_as_known() -> void:
@@ -181,6 +183,7 @@ func test_a_beat_he_never_saw_is_not_greeted_as_known() -> void:
 				it.died()
 		)
 		held += int(m.bet.kind == BossBet.HOLD)
+		assert_eq(m.recall.said, 0, "he claims nothing he has not seen")
 	assert_between(held, 1, 39, "a probe stays a throw of the dice")
 
 

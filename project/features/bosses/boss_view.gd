@@ -75,6 +75,7 @@ static func _attach_bars(v: CollectCallView, hook: BossHook) -> void:
 	if hook.stance != null and hook.stance.breakable():
 		bar.deeper = BossStanceBar.HEIGHT + BossStanceBar.GAP
 		bar.add_child(BossStanceBar.of(hook.stance, hook.fight))
+	BossRecallView.mount(bar)  # n43: what he says to a Rivet who comes back (flagged inside)
 
 
 ## The boss's own body view, or the base disc.

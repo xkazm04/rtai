@@ -1074,3 +1074,5 @@
 {"branch":"n43-bossmind","date":"2026-12-22","file":"project/features/bosses/brain/mind/boss_mind.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 bossmind: the greeting after a death, and the lab's death ticks","to":205}
 {"branch":"n43-bossmind","date":"2026-12-22","file":"project/dev/boss_mind","from":0,"metric":"dev_loc","reason":"n43 bossmind: the greeting after a death, and the lab's death ticks","to":298}
 {"branch":"n43-bossmind","date":"2026-12-22","file":"project/features/bosses/brain/mind/boss_mind.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 bossmind: greeting on evidence only, one fade a loss","to":209}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/features/bosses/brain/mind/boss_mind.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 bossmind: the line he says to a Rivet who comes back","to":211}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/tests/integration/test_boss_mind.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 bossmind: the line he says to a Rivet who comes back","to":201}

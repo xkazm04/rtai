@@ -205,3 +205,15 @@ None had to do with a blow that cannot lean.
 *A false habit, found and fixed.* With the greeting the King bet on 7 % of a mixed player's blows (4 % before it). 20 of the 34
 bets on mixed players over four bosses were greetings: his probe of a beat he had never seen counts as "fully sure", and the
 greeting took it for knowledge. It now asks for evidence only (`SURE` .4 on what he has seen).
+
+## Cycle 10 (06:20): he says it
+
+The director asked how a player knows he is remembered and not just unlucky. Nothing told him: the blow alone did. The
+`BossTaunt` strip under the boss bar was built for such lines and no game code used it. Now, when Rivet comes back, the
+boss looks at what he has clearly seen. Enough: one line ("Same way out again? I'll be there first." or "Same beat again?
+I can wait.") and his first blow that can play that answer plays it. Not enough: no line and nothing forced. If Rivet has
+changed before that blow, he is released from it. The line names no left or right: Rivet's left is the screen's right
+when he faces down.
+
+*Looked at* (`king-remembers-on`, seed 800): line from 5.0 s to 7.9 s, the charge lands where he rolls at 7.0 s. It does
+not cover the fight or the stance bar.

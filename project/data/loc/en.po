@@ -365,6 +365,12 @@ msgstr "Frame cap: %d fps"
 msgid "SLICE__FRAME_CAP_DEVICE"
 msgstr "Frame cap: device"
 
+msgid "BOSS_MIND__SAME_BEAT"
+msgstr "Same beat again? I can wait."
+
+msgid "BOSS_MIND__SAME_WAY"
+msgstr "Same way out again? I’ll be there first."
+
 msgid "SLICE__HINT_BOSS"
 msgstr "Mertz: shoot him when he vents. [fire]"
 
