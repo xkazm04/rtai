@@ -39,6 +39,7 @@ static func takes(h: Fighter) -> bool:
 func _process(_delta: float) -> void:
 	for h: Fighter in _bodies.keys():
 		if not h.alive() or not arena.hostiles.has(h):
+			_bodies[h].let_go()
 			@warning_ignore("return_value_discarded")
 			_bodies.erase(h)
 	for h: Fighter in arena.hostiles:

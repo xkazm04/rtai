@@ -173,3 +173,13 @@ the hook); with the lane it does not show.
 
 The lab's first picture is taken one tick after the tell begins, so today's jump into the tell is
 not in Krump's and Torque's numbers; the tell row is left out for them.
+
+## Cycle 9 (04:30 - 05:02): the parries in real fights, and a body let go
+
+Krump and Torque, seed 3, both arms: positions, states, health, attacks and facings are the same
+on all 760 and 755 ticks. Krump's perfect parry (frame 361) is the best picture of the lane: today
+the finished sprawl stands there on the held frame; with the lane he is folded back from the fist
+that was turned, and arms and boots fly out over five ticks on release. The King's second crown is
+gone from the film (frames 707 to 736).
+A machine that dies is now let go: its sprite is drawn as painted from then on, tested.
+Unit `--changed=int-n43`: 401 passed. Hunt rounds 1 and 2 name nothing of this lane.

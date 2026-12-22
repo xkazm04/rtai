@@ -91,3 +91,5 @@ func test_only_the_card_that_shows_him_is_bent() -> void:
 		body.step(cards[i], d, i, PoseBeat.Kind.SPENT)
 	assert_true(body.bends(cards[1]), "his limbs travel on the card he changed to")
 	assert_false(body.bends(cards[0]), "the card he left stays hidden")
+	body.let_go()
+	assert_false(body.bends(cards[1]), "and a body let go is drawn as painted")

@@ -48,6 +48,13 @@ func step(
 	_bent = carry.live()
 
 
+## The body is no longer carried (it died): its sprite draws itself as it was painted.
+func let_go() -> void:
+	if is_instance_valid(_on):
+		_on.queue_redraw()
+	_on = null
+
+
 ## Is `card` drawn bent now?
 func bends(card: Sprite2D) -> bool:
 	return card == _on and card.texture != null and carry.live()
