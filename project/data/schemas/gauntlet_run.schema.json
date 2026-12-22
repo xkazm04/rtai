@@ -310,6 +310,49 @@
           "minimum": 0,
           "type": "integer"
         },
+        "route": {
+          "additionalProperties": false,
+          "description": "n43 run (--run-n43): what this wave asked and how it was answered. won is false once a clock ran out; groups counts the groups called in after the first, ran_off those who fled after the goal was met; met_s is when it was met, seconds into the wave (-1: it was not, or everyone fell first).",
+          "properties": {
+            "crowd": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "goal": {
+              "enum": [
+                "caller",
+                "clear",
+                "guns",
+                "hold",
+                "quick"
+              ]
+            },
+            "groups": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "met_s": {
+              "minimum": -1,
+              "type": "number"
+            },
+            "ran_off": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "won": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "crowd",
+            "goal",
+            "groups",
+            "met_s",
+            "ran_off",
+            "won"
+          ],
+          "type": "object"
+        },
         "scrap": {
           "description": "wk 02 CL-09: scrap this cleared wave paid",
           "minimum": 0,
@@ -497,6 +540,75 @@
       "description": "survival: contacts from behind Rivet",
       "minimum": 0,
       "type": "integer"
+    },
+    "route": {
+      "description": "n43 run (--run-n43): the blocks taken after wave 1, in order. open_lanes are the ways offered; forced marks a block that walked in because the wave before it ran out of time.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "crowd": {
+            "type": "string"
+          },
+          "forced": {
+            "type": "boolean"
+          },
+          "goal": {
+            "enum": [
+              "caller",
+              "clear",
+              "guns",
+              "hold",
+              "quick"
+            ]
+          },
+          "lane": {
+            "maximum": 2,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "open_lanes": {
+            "items": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "place": {
+            "type": "string"
+          },
+          "reward": {
+            "type": "string"
+          },
+          "risk": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "stake": {
+            "type": "string"
+          },
+          "wave": {
+            "minimum": 2,
+            "type": "integer"
+          },
+          "won": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "crowd",
+          "goal",
+          "lane",
+          "place",
+          "reward",
+          "risk",
+          "stake",
+          "wave"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "schema": {
       "const": "gtai.gauntlet-run/1"

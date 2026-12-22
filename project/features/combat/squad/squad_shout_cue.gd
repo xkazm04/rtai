@@ -8,10 +8,15 @@ extends RefCounted
 const CUE: StringName = &"squad_call"
 
 var _seen: Dictionary[SquadCall, int] = {}
+var _road_calls: int = 0  # n43 run: the caller of a route block brings a group
 
 
 ## One view frame: plays the cue once per new call. `play` is (id, pos_m, tick).
 func step(arena: CombatArena, play: Callable) -> void:
+	var orders: RouteOrders = RouteOrders.of(arena)
+	if orders != null and orders.calls > _road_calls:
+		_road_calls = orders.calls
+		play.call(CUE, orders.call_at, arena.tick)
 	var squad: ArenaSquad = arena.squad_ai
 	var tactics: SquadTactics = squad.pit.tactics if squad != null else null
 	if tactics == null:

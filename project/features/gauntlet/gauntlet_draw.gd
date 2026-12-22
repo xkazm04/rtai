@@ -8,6 +8,8 @@ const SCHEMA: String = "gtai.gauntlet_bonuses/1"
 var rows: Dictionary[StringName, Dictionary] = {}
 var moves: MoveTable = MoveTable.shipped()
 var last_offer: Array[StringName] = []
+## n43 run: what the block just cleared pays: its kinds of card are dealt first (null = no say).
+var asked: RouteTable.Reward = null
 var _rng: RandomNumberGenerator
 
 
@@ -27,6 +29,8 @@ func offer(
 ) -> Array[StringName]:
 	var pool: Array[StringName] = _eligible(wave, history, held)
 	var offered: Array[StringName] = _reserve_mastery(pool, history)
+	if asked != null and not asked.kinds.is_empty():
+		_deal_asked(offered, pool, wave, history, held)
 	if not reserve.is_empty() and offered.size() < 3:
 		var counter: StringName = _counter(reserve, history, held)
 		if counter != &"":
@@ -47,6 +51,33 @@ func offer(
 				break
 	last_offer = offered.duplicate()
 	return offered
+
+
+## The asked kinds fill the hand while any is eligible (`early_waves` ahead of its unlock too);
+## the ordinary draw deals the rest.
+func _deal_asked(
+	offered: Array[StringName],
+	pool: Array[StringName],
+	wave: int,
+	history: Array[Dictionary],
+	held: Array[StringName]
+) -> void:
+	var wanted: Array[StringName] = []
+	var total: int = 0
+	for id: StringName in _eligible(wave + asked.early_waves, history, held):
+		if asked.kinds.has(StringName(str(rows[id]["kind"]))) and not offered.has(id):
+			wanted.append(id)
+			total += _weight(id)
+	while offered.size() < 3 and not wanted.is_empty():
+		var ticket: int = _rng.randi_range(1, total)
+		for id: StringName in wanted:
+			ticket -= _weight(id)
+			if ticket <= 0:
+				offered.append(id)
+				total -= _weight(id)
+				wanted.erase(id)
+				pool.erase(id)
+				break
 
 
 ## Records the card taken from the hand and returns what is left to pick from. A free mastery

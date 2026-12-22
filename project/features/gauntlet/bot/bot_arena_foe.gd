@@ -14,6 +14,7 @@ static func read(fighter: Fighter, arena: CombatArena) -> BotView.Hostile:
 	foe.hp = fighter.hp
 	foe.robot = fighter.machine
 	foe.shooter = fighter.weapon != &""
+	foe.pull = RouteOrders.pull(arena, fighter)
 	_read_tell(fighter, foe, arena)
 	_read_blow(fighter, foe, arena)
 	return foe

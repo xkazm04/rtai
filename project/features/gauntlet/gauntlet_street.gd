@@ -27,6 +27,7 @@ class StreetSquad:
 
 	var mods: StatMods
 	var rifle_lead: float = GuardBrain.street_rifle_lead()
+	var orders: RouteOrders = null  # n43 run: a caller holds his post, a broken wave runs off
 
 	func _ranged(
 		mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberGenerator
@@ -36,6 +37,11 @@ class StreetSquad:
 				h, arena.tuning.weapon(h.weapon), mind, pit, rifle_lead
 			)
 		return super._ranged(mind, h, arena, rng)
+
+	func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
+		if orders != null and orders.step(h, arena, self, _map):
+			return null
+		return super.step(h, arena, rng)
 
 	func follow_map(map: GuardRouteMap) -> void:
 		_map = map
@@ -145,6 +151,8 @@ func step(stage: ArenaStage, _tick: int) -> void:
 		if not foe.alive():
 			# Melee shoves keep stepping after the lethal hit and after the clear.
 			rest.place(foe)
+		elif RouteOrders.leaving(arena, foe):
+			continue
 		elif is_finite(forward_limit) and arena.squad_ai.owns(foe):
 			foe.pos = foe.pos.clamp(limits.position, limits.end)
 			var held: bool = arena.settle != null and not foe.brain_owned  # n43 hunt

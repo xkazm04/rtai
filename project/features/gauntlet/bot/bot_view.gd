@@ -62,6 +62,7 @@ class Hostile:
 	var can_crack: bool
 	var cracked: bool
 	var can_blink: bool
+	var pull: float = 1.0  # n43 run: the goal wants him down (more) or he is running off (less)
 
 
 class Round:

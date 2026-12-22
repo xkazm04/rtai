@@ -13,6 +13,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--wave-timeout",
 	"--pick-hold",
 	"--tape",
+	"--route",
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
 ## as that death needs (LastKillHold), 0 = the old behaviour (cards on the clear tick, world frozen
@@ -32,6 +33,7 @@ var waves: GauntletWaves
 var view: GauntletView
 var hud: GauntletHud
 var pick_view: GauntletPickView
+var road_view: RouteChoiceView  # n43 run
 var cast: ArenaRigs
 var _rockets: GauntletRocketProbe = GauntletRocketProbe.new()
 var _result_path: String = ""
@@ -62,6 +64,7 @@ func _ready() -> void:
 	PlayerSettings.shared().apply()  # n36: keep rebinds saved in the test menu
 	var picker: GauntletPilot = pilot if pilot != null else GauntletPilot.new()
 	picker.configure(run.profile, StringName(args.text("--pick", "random")), run.seed)
+	picker.route_policy = StringName(args.text("--route", "random"))
 	picker.bind(run, session)
 	waves = GauntletWaves.attach(session, run, picker, args.text("--waves", "0").to_int())
 	RunMeta.open_run(session, run, waves, args.text("--start-loadout"))  # wk 02
@@ -112,10 +115,12 @@ func _physics_process(_delta: float) -> void:
 	if session == null or waves.done:
 		return
 	var holding: bool = pick_view != null and pick_view.holding()
-	if waves.pending.is_empty() or holding:
+	if not waves.choosing() or holding:
 		session.world.loop().frame(SimClock.TICK_DT)
 		if holding:
 			pick_view.hold_step()
+	elif road_view != null and pilot != null and waves.pending.is_empty():
+		road_view.advance()
 	elif pick_view != null and pilot != null:
 		pick_view.advance()
 
@@ -164,6 +169,7 @@ func _open_view(film: bool) -> void:
 
 ## --gauntlet-boss: the boss wave's tells, body and bar join the view as the boss is mounted.
 func _boss_views() -> void:
+	road_view = RouteChoiceView.mount(hud, view.fx_view, cast, waves, pilot)
 	if waves.bosses != null:
 		@warning_ignore("return_value_discarded")
 		waves.bosses.mounted.connect(func(hook: BossHook) -> void: hook.attach_view(view))
@@ -171,7 +177,7 @@ func _boss_views() -> void:
 
 func _input(event: InputEvent) -> void:
 	var held: bool = pick_view != null and pick_view.holding()
-	if session != null and waves != null and (waves.pending.is_empty() or held):
+	if session != null and waves != null and (not waves.choosing() or held):
 		session.live.note_event(event)
 
 
@@ -228,6 +234,8 @@ static func invalid_flag(args: ArenaArgs, own: PackedStringArray) -> String:
 				valid = s in ["novice", "average", "expert"]
 			"--pick":
 				valid = s in ["random", "greedy", "scout"]
+			"--route":
+				valid = s in ["random", "safe", "loud"] or RouteTable.shared().goal(s) != null
 			"--result":
 				valid = s.is_absolute_path()
 		if not valid:

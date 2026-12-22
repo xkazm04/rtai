@@ -931,6 +931,159 @@ msgstr "Re-roll: {price} scrap"
 msgid "GAUNTLET__EXTRA_PICK"
 msgstr "Second card: {price} scrap"
 
+msgid "ROUTE__HEADING"
+msgstr "Wave {wave}: which way?"
+
+msgid "ROUTE__MORE"
+msgstr "{crowd}, more coming"
+
+msgid "ROUTE__END_GOALS"
+msgstr "Road: {won} of {all} goals met"
+
+msgid "ROUTE__END_LOUDEST"
+msgstr "Loudest block won: {place}, risk {risk}"
+
+msgid "ROUTE__CARD_NAME"
+msgstr "{place}. {crowd}. {goal}. Pays {pay}. Risk {risk} of 5."
+
+msgid "ROUTE__TIMES"
+msgstr "x{count}"
+
+msgid "ROUTE__PLACE__PLAIN_BLOCK"
+msgstr "Bus stop"
+
+msgid "ROUTE__PLACE__CROSSWALK"
+msgstr "Crossing"
+
+msgid "ROUTE__PLACE__BARRICADE_LINE"
+msgstr "Barricades"
+
+msgid "ROUTE__PLACE__LOADING_BAY"
+msgstr "Loading bay"
+
+msgid "ROUTE__PLACE__ALLEY_NECK"
+msgstr "The neck"
+
+msgid "ROUTE__PLACE__KIOSK_PLAZA"
+msgstr "Kiosk square"
+
+msgid "ROUTE__PLACE__UNDERPASS"
+msgstr "Underpass"
+
+msgid "ROUTE__PLACE__MARKET_STALLS"
+msgstr "Market stalls"
+
+msgid "ROUTE__CROWD__BEAT"
+msgstr "The usual police"
+
+msgid "ROUTE__CROWD__BOTH_ENDS"
+msgstr "From both ends"
+
+msgid "ROUTE__CROWD__DOUBLE_SHIFT"
+msgstr "A third more police"
+
+msgid "ROUTE__CROWD__MACHINE_CREW"
+msgstr "Mostly robots"
+
+msgid "ROUTE__CROWD__NIGHT_PACK"
+msgstr "Mostly pouncers"
+
+msgid "ROUTE__CROWD__RIFLE_TEAM"
+msgstr "Mostly SWAT rifles"
+
+msgid "ROUTE__CROWD__RIOT_LINE"
+msgstr "Mostly riot shields"
+
+msgid "ROUTE__CROWD__SHORT_SHIFT"
+msgstr "Fewer police"
+
+msgid "ROUTE__CROWD__BOSS"
+msgstr "The boss"
+
+msgid "ROUTE__GOAL__BOSS"
+msgstr "Beat the boss"
+
+msgid "ROUTE__GOAL__CLEAR"
+msgstr "Clear the block"
+
+msgid "ROUTE__ASK__CLEAR"
+msgstr "Leave nobody standing."
+
+msgid "ROUTE__GOAL__QUICK"
+msgstr "Beat the clock"
+
+msgid "ROUTE__ASK__QUICK"
+msgstr "{seconds} s, or no pay."
+
+msgid "ROUTE__GOAL__CALLER"
+msgstr "Cut the call"
+
+msgid "ROUTE__ASK__CALLER"
+msgstr "Drop the caller. They run."
+
+msgid "ROUTE__GOAL__HOLD"
+msgstr "Hold the block"
+
+msgid "ROUTE__ASK__HOLD"
+msgstr "Outlast them for {seconds} s."
+
+msgid "ROUTE__GOAL__GUNS"
+msgstr "Silence the guns"
+
+msgid "ROUTE__ASK__GUNS"
+msgstr "Wreck both guns. They run."
+
+msgid "ROUTE__PAY__ARMS"
+msgstr "Weapon hand"
+
+msgid "ROUTE__PAY__ARMS_EARLY"
+msgstr "Heavy weapons"
+
+msgid "ROUTE__PAY__CHASSIS"
+msgstr "Chassis hand"
+
+msgid "ROUTE__PAY__SCRAP_LARGE"
+msgstr "45 scrap"
+
+msgid "ROUTE__PAY__SCRAP_MEDIUM"
+msgstr "30 scrap"
+
+msgid "ROUTE__PAY__SCRAP_SMALL"
+msgstr "20 scrap"
+
+msgid "ROUTE__PAY__SECOND_CARD"
+msgstr "Two cards"
+
+msgid "ROUTE__PAY__SOULS"
+msgstr "Ghost hand"
+
+msgid "ROUTE__HUD__CLEAR"
+msgstr "{left} left"
+
+msgid "ROUTE__HUD__HOLD"
+msgstr "{seconds} s to hold"
+
+msgid "ROUTE__HUD__QUICK"
+msgstr "{seconds} s left"
+
+msgid "ROUTE__HUD__LATE"
+msgstr "Too late: no pay"
+
+msgid "ROUTE__HUD__CALLER_DUE"
+msgstr "A caller is on his way"
+
+msgid "ROUTE__HUD__CALLER"
+msgstr "Caller standing"
+
+msgid "ROUTE__HUD__GUNS"
+msgstr "{left} guns left"
+
+msgid "ROUTE__HUD__MET"
+msgstr "They run!"
+
+msgid "ROUTE__HUD__MORE"
+msgstr "More on the way"
+
 msgid "PROGRESS__SCRAP_LINE"
 msgstr "Scrap: {earned} earned, {spent} spent"
 

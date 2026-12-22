@@ -1,0 +1,238 @@
+{
+  "crowds": [
+    {
+      "both_ends": false,
+      "budget_k": 1,
+      "from_wave": 1,
+      "id": "beat",
+      "risk": 1,
+      "weights": {}
+    },
+    {
+      "both_ends": true,
+      "budget_k": 1,
+      "from_wave": 3,
+      "id": "both_ends",
+      "risk": 1,
+      "weights": {}
+    },
+    {
+      "both_ends": false,
+      "budget_k": 1.35,
+      "from_wave": 2,
+      "id": "double_shift",
+      "risk": 2,
+      "weights": {}
+    },
+    {
+      "both_ends": false,
+      "budget_k": 1,
+      "from_wave": 7,
+      "id": "machine_crew",
+      "risk": 2,
+      "weights": {
+        "robot_gunner": 2,
+        "robot_thug": 3,
+        "shield_robot": 1
+      }
+    },
+    {
+      "both_ends": false,
+      "budget_k": 1,
+      "from_wave": 4,
+      "id": "night_pack",
+      "risk": 1,
+      "weights": {
+        "patrol_cop": 2,
+        "pouncer": 3,
+        "riot_cop": 1
+      }
+    },
+    {
+      "both_ends": false,
+      "budget_k": 1,
+      "from_wave": 3,
+      "id": "rifle_team",
+      "risk": 0,
+      "weights": {
+        "patrol_cop": 2,
+        "robot_gunner": 1,
+        "rocket_trooper": 1,
+        "swat": 4
+      }
+    },
+    {
+      "both_ends": false,
+      "budget_k": 1,
+      "from_wave": 3,
+      "id": "riot_line",
+      "risk": 0,
+      "weights": {
+        "patrol_cop": 1,
+        "riot_cop": 4,
+        "robot_thug": 1
+      }
+    },
+    {
+      "both_ends": false,
+      "budget_k": 0.7,
+      "from_wave": 2,
+      "id": "short_shift",
+      "risk": 0,
+      "weights": {}
+    }
+  ],
+  "doc": "n43 run (--run-n43): the gauntlet's route map. An act is five waves, the last its boss; a column holds one block per lane, one per stake. A block's crowd and goal are drawn among the pairs whose risks add up to its stake's range; its reward is one of the stake's. budget_k scales the composer's own wave budget; weights pick the kinds (empty = the ordinary mix). Risk is measured: a point is about 10 hp a bot loses there, wave and road taken out (n43 run, 293 blocks).",
+  "goals": [
+    {
+      "first_share": 0.7,
+      "from_wave": 2,
+      "gap_s": 7,
+      "group": 3,
+      "guns": 0,
+      "id": "caller",
+      "risk": 0,
+      "seconds": 0
+    },
+    {
+      "first_share": 1,
+      "from_wave": 1,
+      "gap_s": 0,
+      "group": 0,
+      "guns": 0,
+      "id": "clear",
+      "risk": 1,
+      "seconds": 0
+    },
+    {
+      "first_share": 0.6,
+      "from_wave": 6,
+      "gap_s": 7,
+      "group": 2,
+      "guns": 2,
+      "id": "guns",
+      "risk": 3,
+      "seconds": 0
+    },
+    {
+      "first_share": 0.5,
+      "from_wave": 3,
+      "gap_s": 5,
+      "group": 3,
+      "guns": 0,
+      "id": "hold",
+      "risk": 1,
+      "seconds": 25
+    },
+    {
+      "first_share": 1,
+      "from_wave": 2,
+      "gap_s": 0,
+      "group": 0,
+      "guns": 0,
+      "id": "quick",
+      "risk": 1,
+      "seconds": 22
+    }
+  ],
+  "lanes": 3,
+  "rewards": [
+    {
+      "cards": 0,
+      "early_waves": 0,
+      "id": "arms",
+      "kinds": [
+        "weapon"
+      ],
+      "scrap": 0
+    },
+    {
+      "cards": 0,
+      "early_waves": 4,
+      "id": "arms_early",
+      "kinds": [
+        "weapon"
+      ],
+      "scrap": 0
+    },
+    {
+      "cards": 0,
+      "early_waves": 0,
+      "id": "chassis",
+      "kinds": [
+        "stat"
+      ],
+      "scrap": 0
+    },
+    {
+      "cards": 0,
+      "early_waves": 0,
+      "id": "scrap_large",
+      "kinds": [],
+      "scrap": 45
+    },
+    {
+      "cards": 0,
+      "early_waves": 0,
+      "id": "scrap_medium",
+      "kinds": [],
+      "scrap": 30
+    },
+    {
+      "cards": 0,
+      "early_waves": 0,
+      "id": "scrap_small",
+      "kinds": [],
+      "scrap": 20
+    },
+    {
+      "cards": 1,
+      "early_waves": 0,
+      "id": "second_card",
+      "kinds": [],
+      "scrap": 0
+    },
+    {
+      "cards": 0,
+      "early_waves": 0,
+      "id": "souls",
+      "kinds": [
+        "ghost",
+        "mastery"
+      ],
+      "scrap": 0
+    }
+  ],
+  "schema": "gtai.gauntlet_routes/1",
+  "stakes": [
+    {
+      "id": "loud",
+      "rewards": [
+        "arms_early",
+        "second_card",
+        "scrap_large"
+      ],
+      "risk_max": 5,
+      "risk_min": 3
+    },
+    {
+      "id": "quiet",
+      "rewards": [
+        "chassis",
+        "scrap_small"
+      ],
+      "risk_max": 1,
+      "risk_min": 0
+    },
+    {
+      "id": "steady",
+      "rewards": [
+        "arms",
+        "scrap_medium",
+        "souls"
+      ],
+      "risk_max": 2,
+      "risk_min": 2
+    }
+  ]
+}

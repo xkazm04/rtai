@@ -119,8 +119,10 @@ func _advance() -> void:
 func _apply(kind: StringName, value: int) -> bool:
 	if not _handlers.has(kind):
 		return false
-	var tick: int = _tick
+	# Noted first: a card's handler may open the next question, which a bot answers on the spot.
+	var at: int = _entries.size()
+	_entries.append([_tick, int(_inside), String(kind), value])
 	var ok: bool = _handlers[kind].call(value)
-	if ok:
-		_entries.append([tick, int(_inside), String(kind), value])
+	if not ok:
+		_entries.remove_at(at)
 	return ok
