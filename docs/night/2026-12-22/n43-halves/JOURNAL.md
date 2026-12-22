@@ -149,3 +149,10 @@ the reload sheet still reads a little more orange at a distance; that is the dra
 My course refilled his health on the tick of the blow, so his view saw health fall only once a take:
 seven of eight rows in every hit sheet so far, main's too, show a plain run. The sheets of 03:55 and
 04:52 prove the heavy hit in the first heading only. Course fixed (refilled at the start line).
+
+## Cycle 11 (05:09): whole legs on the passing step to the right
+
+Worst thing left in the street claw sheet: running right, two of eight steps had torn thighs, because
+in the bare run his forearm is painted over them. The molotov run holds both arms clear on the same
+step, boots on the same spot, so those two cells now take their legs from it (`sheet` in the spec;
+metal levelled to his run like every other half). No new art.

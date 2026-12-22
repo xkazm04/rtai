@@ -10,7 +10,8 @@ those islands first and every ink texel goes to its nearest one; the cut then ru
 Spec: tools/art/rivet_hips.json. For each sheet ("<art>/<file>"): cols, rows, `half` and `cells`:
   legs  (a walk or run grid)  every part whose centre lies under the hazard collar, less the parts
         whose centre is in one of the cell's `arms` boxes. `from` borrows another cell's legs
-        (the two half-strides draw the same legs, one with an arm over them).
+        (the two half-strides draw the same legs, one with an arm over them); `sheet` takes the
+        cell from another grid of the same layout (a weapon's run that holds the arms clear).
   upper (an action sheet)     the whole figure less the parts whose centre is in a `legs` box, or
         (a standing pose: a reload) lower than the sheet's `hem` under the collar and in no
         `arms` box. `collar_y`: a long gun hides the collar, take the helmet's middle and this.
@@ -369,6 +370,11 @@ def build(spec: dict, only: str) -> tuple:
                 fr, fc = own.get("from", [r, c])
                 src = row["cells"].get(f"{fr},{fc}", {}) if "from" in own else own
                 a = grid[fr][fc]
+                if "sheet" in own:  # the same step in a sibling grid, where no arm hides it
+                    b = cells(ART / (own["sheet"] + ".png"), row["cols"], row["rows"])[fr][fc]
+                    y, x = a.shape[0] - b.shape[0], (a.shape[1] - b.shape[1]) // 2
+                    a, src = np.zeros_like(a), own  # both stand on the cell's lower edge, centred
+                    a[y:, x : x + b.shape[1]] = b
                 at = tuple(src.get("at", collar(a, art)))
                 if "collar_y" in row:
                     at = (dome(a), row["collar_y"])
@@ -382,6 +388,9 @@ def build(spec: dict, only: str) -> tuple:
                 out[str(r * row["cols"] + c)] = cell
                 masks[(r, c)] = (a, m, at)
                 s, n = bronze(a, m)
+                if "sheet" in own:
+                    cell["sheet"], cell["bronze"] = own["sheet"], whole(np.array([s / n]))[0]
+                    continue
                 total, count = total + s, count + n
                 head.append(helmet(a))
             sums[r] = total / max(count, 1)

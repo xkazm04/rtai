@@ -70,11 +70,15 @@ func _draw(card: Sprite2D) -> void:
 	var origin: Vector2 = Vector2(
 		_cut.frame % card.hframes, floori(_cut.frame / float(card.hframes))
 	)
-	var size: Vector2 = _texture.get_size()
+	var from: Texture2D = _cut.sheet if _cut.sheet != null else _texture
+	var size: Vector2 = from.get_size()
+	var cell: Vector2 = size / Vector2(card.hframes, card.vframes)
+	# a sibling's smaller cell stands on the same lower edge, centred (tools/art/rivet_hips.py)
+	var pad: Vector2 = ((_cell - cell) * Vector2(0.5, 1.0)).floor()
 	var uvs: PackedVector2Array = []
 	for p: Vector2 in _cut.points:
 		@warning_ignore("return_value_discarded")
-		uvs.append((origin * _cell + p) / size)
+		uvs.append((origin * cell + p - pad) / size)
 	var item: RID = card.get_canvas_item()
 	RenderingServer.canvas_item_clear(item)
 	RenderingServer.canvas_item_add_triangle_array(
@@ -85,5 +89,5 @@ func _draw(card: Sprite2D) -> void:
 		uvs,
 		PackedInt32Array(),
 		PackedFloat32Array(),
-		_texture.get_rid()
+		from.get_rid()
 	)

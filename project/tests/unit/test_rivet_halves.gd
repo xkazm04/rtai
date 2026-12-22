@@ -262,3 +262,18 @@ func test_a_standing_card_keeps_its_size() -> void:
 		@warning_ignore("return_value_discarded")
 		sizes.append(rig.head_card.global_scale.x)
 	assert_eq(sizes[0], sizes[1])
+
+
+## Running right, an arm hides both passing legs in the bare run: they come from a sibling grid.
+func test_a_hidden_step_is_borrowed_whole() -> void:
+	var path: String = RivetStrips.DIR + "p70/rivet_run8.png"
+	for frame: int in [17, 21]:
+		var cut: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, path, frame)
+		assert_not_null(cut.sheet)
+		var own: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, path, frame - 1)
+		assert_null(own.sheet)
+		assert_lt(cut.at.distance_to(own.at), 16.0, "the collar bobs, it does not jump")
+		var foot: float = 0.0
+		for p: Vector2 in cut.points:
+			foot = maxf(foot, p.y)
+		assert_almost_eq(foot, 195.0, 2.5, "his boot stands on the cell's lower edge")

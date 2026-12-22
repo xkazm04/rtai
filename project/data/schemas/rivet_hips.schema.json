@@ -37,6 +37,16 @@
                   "minItems": 2,
                   "type": "array"
                 },
+                "bronze": {
+                  "items": {
+                    "maximum": 255,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
                 "cut": {
                   "items": {
                     "pattern": "^[0-9]+( [0-9]+)+$",
@@ -56,6 +66,10 @@
                   },
                   "minItems": 1,
                   "type": "array"
+                },
+                "sheet": {
+                  "pattern": "^p(55|70)/[a-z0-9_]+$",
+                  "type": "string"
                 }
               },
               "required": [
