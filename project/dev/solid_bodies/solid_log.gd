@@ -25,6 +25,8 @@ var _run: int = 0
 var _rolling: int = 0
 var _why: String = ""
 var _stays: Array[String] = []
+var _hold: String = ""
+var _holds: Array[String] = []
 var _longest_inside: int = 0
 var _held: int = 0
 var _held_all: int = 0
@@ -126,9 +128,13 @@ func _note_way(r: Fighter) -> void:
 	var open: bool = _stage.walls.push_out(ahead, r.radius_m).distance_to(ahead) < 0.05
 	open = open and _stage.pilot.motion.cover.spot == null
 	if made > want.length() * HELD_K or not open:
+		if _held > 20:
+			_holds.append("%s, %d ticks" % [_hold, _held])
 		_held = 0
 		return
 	_held += 1
+	if _held == 10:
+		_hold = _pin_story(r, want)
 	_held_all += 1
 	if _held > _longest_held:
 		_longest_held = _held
@@ -152,6 +158,22 @@ func _story(r: Fighter) -> String:
 		]
 		return "tick %d %s at %.2f m %s" % [_arena.tick, h.archetype, gap, doing]
 	return "?"
+
+
+## Who stands at him while he gets nowhere, and what his legs and arms were doing.
+func _pin_story(r: Fighter, want: Vector2) -> String:
+	var at_him: Array[String] = []
+	for h: Fighter in _arena.hostiles:
+		var over: float = h.pos.distance_to(r.pos) - SolidRules.shared().reach(h)
+		if h.alive() and over < 0.05:
+			var way: float = want.normalized().dot((h.pos - r.pos).normalized())
+			at_him.append("%s %+.2f" % [h.archetype, way])
+	var phase: String = PlayerMotion.Phase.keys()[_stage.pilot.motion.phase]
+	var busy: Array = [phase, _stage.pilot.melee.busy(), r.exposed]
+	return (
+		"tick %d at %s asks %.2f m, touching %s %s"
+		% [_arena.tick, r.pos, want.length(), at_him, busy]
+	)
 
 
 func _pass(h: Fighter, out: Vector2, touching: bool) -> void:
@@ -189,5 +211,6 @@ func to_dict() -> Dictionary:
 		"hp": snappedf(_hp, 0.1),
 		"foe_step": snappedf(_foe_step, 0.01),
 		"stays": _stays,
+		"holds": _holds,
 		"by_kind": _by_kind,
 	}

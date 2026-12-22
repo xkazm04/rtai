@@ -1239,3 +1239,5 @@
 {"branch":"n44-solid","date":"2026-12-22","file":"project/dev/solid_bodies","from":0,"metric":"lane_named_dev_dirs","reason":"n44 solid: the lab, gauge and rival that measure Rivet against bodies, and three hook lines in the arena","to":1}
 {"branch":"n44-solid","date":"2026-12-22","file":"project/dev/solid_bodies/solid_lab.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 solid: the lab that stages contacts","to":207}
 {"branch":"n44-solid","date":"2026-12-22","file":"project/dev/solid_bodies","from":0,"metric":"dev_loc","reason":"n44 solid: the lab that stages contacts","to":539}
+{"branch":"n44-solid","date":"2026-12-22","file":"project/dev/solid_bodies/solid_log.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 solid: the gauge names what holds him","to":216}
+{"branch":"n44-solid","date":"2026-12-22","file":"project/dev/solid_bodies","from":0,"metric":"dev_loc","reason":"n44 solid: the gauge names what holds him","to":562}

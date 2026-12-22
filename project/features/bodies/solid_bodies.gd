@@ -188,5 +188,11 @@ static func _off_walls(at: Vector2, arena: CombatArena) -> Vector2:
 	return off_walls(arena, arena.rivet, at)
 
 
+## He has pushed at robots for lean_s without getting on.
+func stuck() -> bool:
+	return leaning >= rules.lean_ticks
+
+
+## Bolted to the ground (a turret): it never gives.
 static func pinned(arena: CombatArena, h: Fighter) -> bool:
 	return arena.squad_ai != null and arena.squad_ai.mounts.anchors.has(h)

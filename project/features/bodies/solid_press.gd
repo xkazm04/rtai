@@ -76,7 +76,7 @@ func _meet(h: Fighter, at: Vector2) -> Vector2:
 		return at
 	if who == SolidRules.ROBOT:
 		blocked = true
-		if _own.leaning < _own.rules.lean_ticks or SolidBodies.pinned(_arena, h):
+		if not _own.stuck() or SolidBodies.pinned(_arena, h):
 			return _round(h, n, keep)
 	_shove(h, n, (keep - d) * table.share(RivetBody.CLASS, who))
 	var left: Vector2 = h.pos - at
@@ -98,16 +98,17 @@ func _shove(h: Fighter, n: Vector2, back: float) -> void:
 	h.pos = SolidBodies.off_walls(_arena, h, h.pos + n * back + out * aside)
 
 
-## A robot stands: he goes round it, by the side he is already on, and no slower than slide_k of his
-## pace while he pushes straight at it. With a swing under way he just stands against it.
+## A robot stands: he goes round it, by the side he is already on, and no slower than slide_k of
+## his pace while he pushes straight at it. Stuck between two, he keeps his side and goes round
+## both. With a swing under way he just stands against it.
 func _round(h: Fighter, n: Vector2, keep: float) -> Vector2:
 	var turn: Vector2 = n.orthogonal()
 	var along: float = _piece.dot(turn)
-	if absf(along) >= SIDE_M:
+	if absf(along) >= SIDE_M and (_own.side == 0.0 or not _own.stuck()):
 		_own.side = signf(along)
 	elif _own.side == 0.0:
 		_own.side = 1.0 if h.id % 2 == 0 else -1.0
 	var more: float = 0.0
 	if not _swings() and _piece.normalized().dot(n) > HEAD_ON:
-		more = maxf(_piece.length() * _own.rules.slide_k - absf(along), 0.0)
+		more = maxf(_piece.length() * _own.rules.slide_k - along * _own.side, 0.0)
 	return h.pos + (turn * more * _own.side - n * keep).normalized() * keep

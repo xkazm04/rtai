@@ -68,6 +68,25 @@ knockback for the caller's state.
 human (guards, quartermaster Mertz): a walk shoves, a run knocks back `knockback_m` (no lying state
 in the arena yet). A robot or big-boss fighter needs its own class in `ArenaBodies.class_of`.
 
+## Street enemies, solid: `SolidBodies` (`--solid-n44`, off by default)
+
+With the flag on `ArenaBodies` hands every street enemy to `arena.solid` and keeps only bosses, their
+adds and drones. After the arena's tick Rivet's step is walked again in pieces of 0.2 m (`SolidPress`):
+
+- Sizes are the fight's (`data/tables/solid_bodies.json`), not the city circles above: 0.6 m for him,
+  0.45 a man, 0.5 a machine, more for the machines that stand wider. A machine is a `robot` in the
+  matrix whatever its row says.
+- Whoever walks into the other pays. An enemy that steps into Rivet stops where it touches him; a
+  Rivet who stands still is moved by nobody.
+- A walk shoulders a man back (mass split) and off his line. A robot stands and he goes round it. A
+  sprint or a dash that beats the matrix's run line knocks a man down for `down_s`.
+- A roll goes through bodies while he cannot be hit, and is carried on until he is out of the last one.
+- Nothing pens him in: a robot he has leaned on for `lean_s` gives ground.
+- The dead, the knocked down and a boss are not in it.
+
+`dev/solid_bodies/solid_lab.tscn -- --lab=<case>` stages each contact, `solid_gauge.tscn` counts ticks
+inside a body and ticks held over whole fights.
+
 ## Proof
 
 - `tests/scenarios/scenario_bodies_crowd.gd`: a walk through 15 standing peds; worst Rivet overlap

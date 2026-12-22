@@ -150,6 +150,20 @@ func test_a_roll_leaves_the_ring_at_once_and_never_ends_in_a_body() -> void:
 		assert_gt(arena.rivet.pos.distance_to(Vector2(0.0, -0.6)), 1.9, "way %s" % way)
 
 
+func test_two_bolted_turrets_side_by_side_are_walked_round() -> void:
+	var arena: CombatArena = _arena()
+	arena.guard_map = GuardRouteMap.new(Rect2(-30, -30, 60, 60), [], null, 0.45)
+	arena.squad_ai = ArenaSquad.new(arena.guard_map)
+	for y: float in [-0.7, 0.6]:
+		var turret: Fighter = _foe(arena, Vector2(2.0, y), true)
+		arena.squad_ai.mounts.anchors[turret] = turret.pos
+	for i: int in 150:
+		_tick(arena, Vector2(STEP, 0.0))
+		assert_lt(_deepest(arena), 0.01, "tick %d" % i)
+	assert_eq(arena.hostiles[0].pos, Vector2(2.0, -0.7), "it is bolted down")
+	assert_gt(arena.rivet.pos.x, 4.0, "the notch between them does not hold him")
+
+
 func test_a_dash_cannot_jump_a_robot() -> void:
 	var arena: CombatArena = _arena()
 	var robot: Fighter = _foe(arena, Vector2(1.6, 0.0), true)
