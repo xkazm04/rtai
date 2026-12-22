@@ -6,7 +6,7 @@ extends RefCounted
 ##   BEHIND   he turtles: two gunmen at a time run round to his back (SquadTurtle)
 ##   FLUSH    he camps: the same run, to the side his cover leaves open; the others keep him there
 ##   CUT_OFF  he kites: the slots close in front of his run and behind it, not beside him
-##   GIVE     he rushes: the gunmen give ground, the shields hold the street
+##   GIVE     he rushes: the gunman he runs at gives ground, his mates stay where they were
 ## A plan never changes how many may attack, how hard or how often: the tokens are EnemySquad's.
 ## It is told: one man turns to the others and calls it (SquadCall), with a word over his head
 ## (SquadShout). It ends when the habit does.
@@ -32,8 +32,9 @@ const HOLD_TICKS: int = 4 * SimClock.TICK_RATE
 const MIN_MEN: int = 2
 ## An order waits this long for a man who is not attacking; then whoever is not mid-swing calls.
 const CALL_WAIT: int = 45
-## The gunmen's ring while they give ground.
-const GIVE_K: float = 1.4
+## How much further off the hunted gunman wants to be, and within what reach he is hunted.
+const GIVE_K: float = 1.6
+const HUNTED_M: float = 9.0
 ## Half widths of the two arcs a kiter is held between: ahead of his run, and behind it.
 const AHEAD_RAD: float = 1.2
 const TAIL_RAD: float = 0.7
@@ -117,8 +118,10 @@ func flushes() -> bool:
 
 
 ## The ring a gunman holds, given the one his own brain asked for.
-func ring(e: EnemyAgent, asked: float) -> float:
-	return asked * GIVE_K if plan == GIVE and not e.melee() else asked
+func ring(e: EnemyAgent, asked: float, pit: EnemyPit) -> float:
+	if plan != GIVE or e.melee() or e.pos.distance_to(pit.rivet_pos) > HUNTED_M:
+		return asked
+	return asked * GIVE_K if SquadPick.hunted(e, pit) else asked
 
 
 static func narrowed(

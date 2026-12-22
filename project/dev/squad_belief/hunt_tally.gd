@@ -5,6 +5,7 @@ extends RefCounted
 ##   off_m     how far the spot the blind members work from lies from where he really is
 
 const LOST: int = 45
+const Shape = preload("res://dev/squad_belief/hunt_shape.gd")
 const STALL: int = 60 * SimClock.TICK_RATE
 
 var episodes: Array[Dictionary] = []
@@ -13,6 +14,7 @@ var plan_log: Array[Dictionary] = []
 var habits: Array[Dictionary] = []
 ## Every sixth tick: what a habit could be read from (tools read it, the game does not).
 var features: Array[Array] = []
+var shape: Shape = Shape.new()
 var live_ticks: int = 0
 var member_ticks: int = 0
 var blind_ticks: int = 0
@@ -49,6 +51,7 @@ func observe(arena: CombatArena) -> void:
 	_watch_hits(arena)
 	_blind = 0 if seen else _blind + 1
 	if seen:
+		shape.observe(arena, squad)
 		_close(arena.tick, "seen")
 	elif _blind > LOST:
 		lost_ticks += 1
@@ -126,7 +129,7 @@ func _note_plan(arena: CombatArena, squad: ArenaSquad) -> void:
 		habits.append(row)
 
 
-## [tick, nearest member's metres, his speed, his speed toward it, ticks inside 2.2 m, flags].
+## [tick, nearest member's metres, his speed, his speed toward it, ticks inside 2.2 m, flags, x, y].
 func _note_features(arena: CombatArena, squad: ArenaSquad) -> void:
 	var at: Vector2 = arena.rivet.pos
 	if not _anchor.is_finite() or at.distance_to(_anchor) > 2.2:
@@ -146,7 +149,15 @@ func _note_features(arena: CombatArena, squad: ArenaSquad) -> void:
 	var row: Array = [
 		arena.tick, snappedf(near.pos.distance_to(at), 0.1), snappedf(vel.length(), 0.1)
 	]
-	row.append_array([snappedf(vel.dot(at.direction_to(near.pos)), 0.1), _stayed, flags])
+	row.append_array(
+		[
+			snappedf(vel.dot(at.direction_to(near.pos)), 0.1),
+			_stayed,
+			flags,
+			snappedf(at.x, 0.1),
+			snappedf(at.y, 0.1)
+		]
+	)
 	features.append(row)
 
 
@@ -156,7 +167,7 @@ func to_dict() -> Dictionary:
 		var n: int = row["ticks"]
 		lengths.append(n)
 	lengths.sort()
-	return {
+	var out: Dictionary = {
 		"live_ticks": live_ticks,
 		"blind_share": snappedf(float(blind_ticks) / maxi(member_ticks, 1), 0.001),
 		"lost_share": snappedf(float(lost_ticks) / maxi(live_ticks, 1), 0.001),
@@ -172,3 +183,5 @@ func to_dict() -> Dictionary:
 		"habits": habits,
 		"plan_log": plan_log,
 	}
+	out.merge(shape.to_dict())
+	return out

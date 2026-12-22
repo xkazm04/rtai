@@ -18,7 +18,9 @@ const CAMP: StringName = &"camp"
 const DUEL: StringName = &"duel"
 ## n43 hunters: stands behind the raised guard for TURTLE_HOLD_TICKS, then brawls for a peek.
 const TURTLE: StringName = &"turtle"
-const ALL: Array[StringName] = [BRAWL, KITE, RUSH, CAMP, DUEL, TURTLE]
+## n43 hunters: breaks their line and walks away from where they lost him (BotSlip).
+const SLIP: StringName = &"slip"
+const ALL: Array[StringName] = [BRAWL, KITE, RUSH, CAMP, DUEL, TURTLE, SLIP]
 const TURTLE_NEAR_M: float = 14.0
 const TURTLE_HOLD_TICKS: int = 300
 const KITE_MIN_M: float = 9.0
@@ -43,6 +45,7 @@ var camp_hold_ticks: int = 0
 ## ticks steered on a live foe, target distance by whole metre, camp ticks near the shadow spot.
 var wave_stats: Dictionary = {}
 var _camp_clock: int = 0
+var _slip: BotSlip = BotSlip.new()
 
 
 static func named(style: String) -> BotStyle:
@@ -76,6 +79,8 @@ func steer(
 			BotDuel.steer(intent, view)
 		TURTLE:
 			_turtle(intent, distance)
+		SLIP:
+			_slip.steer(intent, view)
 	return intent
 
 

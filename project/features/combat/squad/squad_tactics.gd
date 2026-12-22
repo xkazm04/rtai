@@ -64,7 +64,7 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	rally.note(pit, map, squad.fallen(), rally.routed(squad))
 	if rally.regroup != null:
 		rally.regroup.report(squad, rally)
-	kinds.covering = rally.active() or _gives_ground()
+	kinds.covering = rally.active()
 	car.note(arena)
 	if n40 != null:
 		n40.note(arena, pit, _n39_busy, map)
@@ -76,7 +76,7 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 func strafe(e: EnemyAgent, pit: EnemyPit, ring: float) -> Vector2:
 	if parry.wary(e, pit):
 		return parry.leave(e, pit, ring, slots.bearing(e.id))
-	var hold: float = playbook.ring(e, ring) if playbook != null else ring
+	var hold: float = playbook.ring(e, ring, pit) if playbook != null else ring
 	var v: Vector2 = slots.strafe(e, pit, allies.ring(hold))
 	if not e.melee() and e.token:
 		v += SquadLanes.sidestep(e, pit)
@@ -170,11 +170,6 @@ func waypoint(e: EnemyAgent, pit: EnemyPit) -> Vector2:
 ## now the others have a way off a blocked line too: SquadKinds.)
 func may_fire(e: EnemyAgent, pit: EnemyPit) -> bool:
 	return not parry.wary(e, pit) and clear(e, pit) and not calling(e.id, pit.tick)
-
-
-## n43: the gunmen give a rusher ground; the shields hold the street as in a fallback.
-func _gives_ground() -> bool:
-	return playbook != null and playbook.plan == SquadPlaybook.GIVE
 
 
 ## True for the cop who is calling the fallback or the push (round 4, SquadCall): he holds fire.
