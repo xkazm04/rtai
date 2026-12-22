@@ -263,3 +263,33 @@ func test_a_standing_card_keeps_its_size() -> void:
 		@warning_ignore("return_value_discarded")
 		sizes.append(rig.head_card.global_scale.x)
 	assert_eq(sizes[0], sizes[1])
+
+
+## Running right, an arm hides both passing legs in the bare run: they come from a sibling grid.
+func test_a_hidden_step_is_borrowed_whole() -> void:
+	var path: String = RivetStrips.DIR + "p70/rivet_run8.png"
+	for frame: int in [17, 21]:
+		var cut: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, path, frame)
+		assert_not_null(cut.sheet)
+		var own: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, path, frame - 1)
+		assert_null(own.sheet)
+		assert_lt(cut.at.distance_to(own.at), 16.0, "the collar bobs, it does not jump")
+		var foot: float = 0.0
+		for p: Vector2 in cut.points:
+			foot = maxf(foot, p.y)
+		assert_almost_eq(foot, 195.0, 2.5, "his boot stands on the cell's lower edge")
+
+
+func test_a_dash_ghost_has_both_halves() -> void:
+	var rig: CutRig = _rig(0, 200.0)
+	var ghost: Sprite2D = Sprite2D.new()
+	add_child_autofree(ghost)
+	ghost.texture = rig.head_card.texture
+	ghost.hframes = rig.head_card.hframes
+	ghost.vframes = rig.head_card.vframes
+	RivetHalfSheet.echo(rig.head_card, ghost)
+	var low: Sprite2D = ghost.get_node(RivetHalves.LEGS)
+	assert_true(RivetHalfSheet.on(ghost) and RivetHalfSheet.on(low) and low.visible)
+	rig = _rig(0, 0.0)
+	RivetHalfSheet.echo(rig.head_card, ghost)
+	assert_false(RivetHalfSheet.on(ghost) or low.visible, "a whole figure, a whole ghost")

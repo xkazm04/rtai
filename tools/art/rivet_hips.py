@@ -10,7 +10,8 @@ those islands first and every ink texel goes to its nearest one; the cut then ru
 Spec: tools/art/rivet_hips.json. For each sheet ("<art>/<file>"): cols, rows, `half` and `cells`:
   legs  (a walk or run grid)  every part whose centre lies under the hazard collar, less the parts
         whose centre is in one of the cell's `arms` boxes. `from` borrows another cell's legs
-        (the two half-strides draw the same legs, one with an arm over them).
+        (the two half-strides draw the same legs, one with an arm over them); `sheet` takes the
+        cell from another grid of the same layout (a weapon's run that holds the arms clear).
   upper (an action sheet)     the whole figure less the parts whose centre is in a `legs` box, or
         (a standing pose: a reload) lower than the sheet's `hem` under the collar and in no
         `arms` box. `collar_y`: a long gun hides the collar, take the helmet's middle and this.
@@ -156,11 +157,10 @@ def run_girths(art: str) -> list:
 
 
 def sizes(name: str, grid: list, told) -> list:
-    """How much larger than the run each cell of an action sheet is painted. A grid's row is one
-    facing: a cell whose outline is sure (0 and 4 show his ear discs) has its own, else the row's.
-    A strip or a beat row is one size, the median over its cells of the known facings (0 to 4 from
-    the left, or 5 to 7 on a `_left` sheet). `told` (the spec's `size`, one a sheet or a row)
-    overrules it where a blade or a pack hides the helmet."""
+    """How much larger than the run each cell of an action sheet is painted. A row has one size,
+    the median of its cells: a grid's row is one facing, a strip or a beat row holds the known
+    facings (0 to 4 from the left, or 5 to 7 on a `_left` sheet). `told` (the spec's `size`, one
+    a sheet or a row) overrules it where an arm, a blade or a pack hides the helmet."""
     run = run_girths(name.split("/")[0])
     res, out = density(name, len(grid)), []
     for r, row in enumerate(grid):
@@ -176,9 +176,7 @@ def sizes(name: str, grid: list, told) -> list:
         near = [(girth(a, 0.75 * w * res, 1.6 * w * res), w * res) for a, w in zip(row, want)]
         sure = [wide / w for (wide, on), w in near if on > SURE]
         mid = float(np.median(sure)) if len(sure) * 2 >= len(row) else 1.0
-        own = len(grid) == 8 and r % 4 != 0
-        near += [((0, 0), 1)] * (len(row) - len(near))
-        out += [round(wide / w if own and on > SURE else mid, 3) for (wide, on), w in near]
+        out += [round(mid, 3)] * len(row)
     return [int(v) if v == int(v) else v for v in out]
 
 
@@ -372,6 +370,11 @@ def build(spec: dict, only: str) -> tuple:
                 fr, fc = own.get("from", [r, c])
                 src = row["cells"].get(f"{fr},{fc}", {}) if "from" in own else own
                 a = grid[fr][fc]
+                if "sheet" in own:  # the same step in a sibling grid, where no arm hides it
+                    b = cells(ART / (own["sheet"] + ".png"), row["cols"], row["rows"])[fr][fc]
+                    y, x = a.shape[0] - b.shape[0], (a.shape[1] - b.shape[1]) // 2
+                    a, src = np.zeros_like(a), own  # both stand on the cell's lower edge, centred
+                    a[y:, x : x + b.shape[1]] = b
                 at = tuple(src.get("at", collar(a, art)))
                 if "collar_y" in row:
                     at = (dome(a), row["collar_y"])
@@ -385,6 +388,9 @@ def build(spec: dict, only: str) -> tuple:
                 out[str(r * row["cols"] + c)] = cell
                 masks[(r, c)] = (a, m, at)
                 s, n = bronze(a, m)
+                if "sheet" in own:
+                    cell["sheet"], cell["bronze"] = own["sheet"], whole(np.array([s / n]))[0]
+                    continue
                 total, count = total + s, count + n
                 head.append(helmet(a))
             sums[r] = total / max(count, 1)

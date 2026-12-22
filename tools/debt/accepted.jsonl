@@ -1093,4 +1093,8 @@
 {"branch":"n43-claw","date":"2026-12-22","file":"project/tests/unit/test_rivet_halves.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 claw: the halves' cut test also knows the two claw sheets with rows drawn whole","to":235}
 {"branch":"n43-halves","date":"2026-12-22","file":"project/tests/unit/test_rivet_halves.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 halves: an action drawn at his running size","to":264}
 {"branch":"n43-halves","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n43 halves: an action drawn at his running size","to":3274}
+{"branch":"n43-halves","date":"2026-12-22","file":"project/tests/unit/test_rivet_halves.gd","from":0,"metric":"files_near_cap","reason":"n43 halves: one test file for the split figure","to":279}
+{"branch":"n43-halves","date":"2026-12-22","file":"project/tests/unit/test_rivet_halves.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 halves: one test file for the split figure","to":279}
+{"branch":"n43-halves","date":"2026-12-22","file":"project/tests/unit/test_rivet_halves.gd","from":0,"metric":"files_near_cap","reason":"n43 halves: one test file for the split figure","to":294}
+{"branch":"n43-halves","date":"2026-12-22","file":"project/tests/unit/test_rivet_halves.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 halves: one test file for the split figure","to":294}
 {"branch":"n43-claw","date":"2026-12-22","file":"project/tests/unit/test_rivet_halves.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 claw: the halves' cut and size test also knows the two claw sheets","to":265}

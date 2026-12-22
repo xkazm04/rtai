@@ -5,6 +5,7 @@ extends RefCounted
 ## and only while the cut still belongs to what the sprite shows (as RivetSoleSheet).
 
 const META: StringName = &"rivet_half"
+const GHOST: float = 0.3  ## A dash ghost's legs; its body fades from 0.5.
 
 var _cut: RivetHips.Cut
 var _texture: Texture2D
@@ -60,6 +61,41 @@ static func on(card: Sprite2D) -> bool:
 	return half != null and half._cut != null
 
 
+## A dash's ghost (PlayerMotionDashView) of `card`, already placed: both halves, or the whole cell.
+static func echo(card: Sprite2D, ghost: Sprite2D) -> void:
+	_twin(card, ghost)
+	var legs: Sprite2D = card.get_node_or_null(RivetHalves.LEGS) as Sprite2D
+	var low: Sprite2D = ghost.get_node_or_null(RivetHalves.LEGS) as Sprite2D
+	if low == null and legs != null:
+		low = Sprite2D.new()
+		low.name = RivetHalves.LEGS.get_name(0)
+		low.centered = false
+		low.show_behind_parent = true
+		low.self_modulate.a = GHOST
+		ghost.add_child(low)
+	if low == null:
+		return
+	low.visible = legs != null and legs.visible and on(card)
+	if low.visible:
+		low.texture = legs.texture
+		low.hframes = legs.hframes
+		low.vframes = legs.vframes
+		low.frame = legs.frame
+		low.offset = legs.offset
+		low.global_transform = legs.global_transform
+		_twin(legs, low)
+
+
+static func _twin(item: Sprite2D, ghost: Sprite2D) -> void:
+	if not on(item):
+		release(ghost)
+		return
+	var half: RivetHalfSheet = item.get_meta(META)
+	show(ghost, half._cut, half._tint)
+	var twin: RivetHalfSheet = ghost.get_meta(META)
+	twin._corners = half._corners.duplicate()
+
+
 func _same(card: Sprite2D, cut: RivetHips.Cut, tint: Color) -> bool:
 	return _cut == cut and _tint == tint and _texture == card.texture and _flip == card.flip_h
 
@@ -70,11 +106,15 @@ func _draw(card: Sprite2D) -> void:
 	var origin: Vector2 = Vector2(
 		_cut.frame % card.hframes, floori(_cut.frame / float(card.hframes))
 	)
-	var size: Vector2 = _texture.get_size()
+	var from: Texture2D = _cut.sheet if _cut.sheet != null else _texture
+	var size: Vector2 = from.get_size()
+	var cell: Vector2 = size / Vector2(card.hframes, card.vframes)
+	# a sibling's smaller cell stands on the same lower edge, centred (tools/art/rivet_hips.py)
+	var pad: Vector2 = ((_cell - cell) * Vector2(0.5, 1.0)).floor()
 	var uvs: PackedVector2Array = []
 	for p: Vector2 in _cut.points:
 		@warning_ignore("return_value_discarded")
-		uvs.append((origin * _cell + p) / size)
+		uvs.append((origin * cell + p - pad) / size)
 	var item: RID = card.get_canvas_item()
 	RenderingServer.canvas_item_clear(item)
 	RenderingServer.canvas_item_add_triangle_array(
@@ -85,5 +125,5 @@ func _draw(card: Sprite2D) -> void:
 		uvs,
 		PackedInt32Array(),
 		PackedFloat32Array(),
-		_texture.get_rid()
+		from.get_rid()
 	)

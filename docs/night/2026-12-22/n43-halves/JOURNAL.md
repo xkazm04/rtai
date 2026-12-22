@@ -134,3 +134,31 @@ itself: 1.00. It is the paint, not the splice: main grows the same way.
   pack hides the helmet. Blade wind-ups where no helmet circle is found keep their size (by eye
   within 8 %).
 - His claw reaches less far on screen by the same factor; the blow's reach in the sim is untouched.
+
+## Cycle 9 (04:53): seen in the engine
+
+Twenty sheets at 6793e30f7, 0 script errors. The claw holds one size in all eight facings at the
+boss pitch; in the street two spots were over-corrected (down-left, one down-right cell: an arm
+beside the helmet had pulled the measuring circle wide, 1.26 measured, 1.13 by overlay). So: one
+size per facing, not per cell, and the street claw's eight values checked against the cells by eye.
+Reload next to his own armed run: metal medians within 4 % (helmet, boss pitch). Rust ink painted on
+the reload sheet still reads a little more orange at a distance; that is the drawing.
+
+## Cycle 10 (05:05): the hit course measured nothing after its first heading
+
+My course refilled his health on the tick of the blow, so his view saw health fall only once a take:
+seven of eight rows in every hit sheet so far, main's too, show a plain run. The sheets of 03:55 and
+04:52 prove the heavy hit in the first heading only. Course fixed (refilled at the start line).
+
+## Cycle 11 (05:09): whole legs on the passing step to the right
+
+Worst thing left in the street claw sheet: running right, two of eight steps had torn thighs, because
+in the bare run his forearm is painted over them. The molotov run holds both arms clear on the same
+step, boots on the same spot, so those two cells now take their legs from it (`sheet` in the spec;
+metal levelled to his run like every other half). No new art.
+
+## Cycle 12 (05:18): his dash ghost keeps his running legs
+
+A dash begun mid-reload or mid-swing left a ghost of the uncut cell: planted legs beside the running
+ones. The ghost now copies both halves (one flag-gated line in `player_motion_dash_view.gd`). Proved
+by unit test, not yet seen in a take.

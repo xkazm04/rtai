@@ -58,6 +58,10 @@ static func warm() -> void:
 			for k: Variant in t.array(row, "size") if row.has("size") else []:
 				@warning_ignore("return_value_discarded")
 				sheet.sizes.append(float(str(k)))
+			for at: String in sheet.cells:  # a borrowed cell's grid is loaded here, not mid-stride
+				if t.object(sheet.cells, at).has("sheet"):
+					@warning_ignore("return_value_discarded")
+					sheet.cut(int(at))
 			_sheets["%s:%s%s.png" % [half, RivetStrips.DIR, name]] = sheet
 
 
@@ -95,6 +99,9 @@ class Sheet:
 		out.head = RivetHips._metal(head, r)
 		out.to = RivetHips._metal(to, 0)
 		out.to_head = RivetHips._metal(to, 1)
+		if row.has("sheet"):
+			out.bronze = RivetHips._metal([row["bronze"]], 0)
+			out.sheet = load("%s%s.png" % [RivetStrips.DIR, table.text(row, "sheet")])
 		if row.has("shade"):  # under the rest: the arm that hid his thighs, as dark metal
 			for line: String in table.array(row, "shade"):
 				out.add(line.split_floats(" "))
@@ -111,6 +118,8 @@ class Cut:
 	var at: Vector2
 	## The cell the texels come from (a legs cell may borrow its twin's).
 	var frame: int
+	## The grid the texels come from when it is not the card's own (a sibling of the same layout).
+	var sheet: Texture2D
 	var points: PackedVector2Array = []
 	var triangles: PackedInt32Array = []
 	## The first `dark` points are an arm kept as shade.
