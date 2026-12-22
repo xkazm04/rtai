@@ -61,10 +61,10 @@ All ten lanes merged, `--n43=on`, five rounds, 123 runs, 126 minutes: three kind
 ## Checks
 - Unit `--changed=int-n43`: 5424 passed, 0 failed, at c0ebfcb6e (07:29).
 - Scenarios `--changed=int-n43`: 66 passed, at c0ebfcb6e (07:40).
-- Lint: all 23 checks pass at 07e579ccb and at this report's commit.
+- Lint: all 23 checks passed at 07e579ccb. The one code line after it (c0ebfcb6e) passed the 22 checks of the commit hook. A last full lint, started at 07:49 and again at 07:52, did not finish before the end of the night: not a failure, but not a pass either.
 - Digests moved with the flag off: none; no golden or digest file is changed on this branch.
 
-**Shared edits** (each behind the flag unless noted): `features/bodies/arena_bodies.gd`, `features/arena/arena_stage.gd`, `features/combat/combat_arena.gd`, `features/combat/squad/foe_attacks.gd`, `features/survival/survival_waves.gd`, `features/bosses/boss_hook.gd` (one line), `features/roam_fight/roam_cars.gd`, `features/roam_fight/roam_stage.gd`, and in `features/gauntlet/` the street, rest, live wave, waves and waves state. Not behind the flag, because they only record: `core/clock/sim_loop.gd`, `core/replay/`, `features/gauntlet/gauntlet_offers.gd` (split out of the waves). `core/replay/run_memory.gd` and three hook lines are bossmind's, copied byte for byte so the branches merge. Debt rises are signed in `tools/debt/accepted.jsonl`.
+**Shared edits** (each behind the flag unless noted): `features/bodies/arena_bodies.gd`, `features/arena/arena_stage.gd`, `features/combat/combat_arena.gd`, `features/combat/squad/foe_attacks.gd`, `features/survival/survival_waves.gd`, `features/bosses/boss_hook.gd` (one line), `features/roam_fight/roam_cars.gd`, `features/roam_fight/roam_stage.gd`, and in `features/gauntlet/` the street, rest, live wave, waves and waves state. Not behind the flag, because they only record: `core/clock/sim_loop.gd`, `core/replay/`, `features/gauntlet/gauntlet_offers.gd` (split out of the waves). `core/replay/run_memory.gd` and three hook lines are bossmind's, copied byte for byte so the branches merge. Also `data/tables/launch_flags.json` (the row), `docs/decisions.md`, `tools/README.md`, and `--tape` in `dev/gauntlet/gauntlet.gd` and `dev/survival/survival.gd`. Debt rises are signed in `tools/debt/accepted.jsonl`.
 
 ## Calls for the owner
 1. **Turn `--hunt-n43` on by default?** Yes. It changes no damage, health or timing table, but a fight on the same seed runs differently.
