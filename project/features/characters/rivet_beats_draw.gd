@@ -90,6 +90,9 @@ static func shape(rig: CutRig) -> Vector3:
 	var size: Vector2 = RivetBeatPose.scale(feel)
 	if RivetClawSheet.shows(rig.head_card, RivetClawSheet.GRAB):
 		size = Vector2.ONE  # n43 claw: he keeps his size while he grips a man
+	if RivetDodge.shows(rig):  # n44: the drawing tucks and lands; only a perfect dodge pops
+		var pop: float = size.x if feel.beat == RivetBeats.Beat.PERFECT else 1.0
+		return Vector3(0.0, pop, pop)
 	if rig.clips.rolling():  # the roll ball only pops: a shear would bend its spin
 		return Vector3(0.0, size.x, size.x)
 	var push: Vector2 = RivetBeatPose.push(feel)

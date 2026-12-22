@@ -4002,7 +4002,7 @@
       "lane": "n44-roll",
       "note": "Rivet's dodge is a drawn shoulder roll from push-off to rising (it was one drawn ball, spun once).",
       "retire": "owner verdict",
-      "sim": true,
+      "sim": false,
       "status": "live",
       "values": [
         "off",

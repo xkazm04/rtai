@@ -52,6 +52,7 @@ static func step(rig: CutRig) -> void:
 		path = RivetReload.held_or(rig, art, weapon, path)
 	path = MoveCells.path_or(rig, art, RivetWindup.path_or(rig, art, weapon, path))
 	path = RivetKnock.path_or(rig, art, RivetStrike.path_or(rig, art, weapon, path))
+	path = RivetDodge.path_or(rig, art, path)  # n44: a drawn roll or slide
 	if not ENABLED or path.is_empty():
 		release(rig)
 		return
@@ -91,6 +92,8 @@ static func drawn(rig: CutRig) -> bool:
 ## True while the drawn frame carries the weapon (RivetHeldView hides its held part then).
 static func owns_weapon(rig: CutRig) -> bool:
 	var card: Sprite2D = rig.head_card
+	if RivetDodge.shows(rig):
+		return true  # n44: both hands are empty until the dodge is over
 	var grid: bool = RivetWalk.is_grid(card) and not RivetWalk.is_armed(card)
 	var bare: bool = card != null and (card.hframes == BASE_CELLS or grid)
 	return card != null and not bare and card.has_meta(ON)
@@ -141,6 +144,8 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 	rig.set_meta(RigCastShadows.CAST_LIFT, 0.0)  # a pose or a strike places the card itself
 	card.skew = 0.0  # n33 04c: only a fire cell's snap shears it (RivetLean.snap_card below)
 	if MotionRigPose.draw(rig, s) or RivetStrike.placed(rig, card, s, h * CharacterRigs.PX_PER_M):
+		return
+	if RivetDodge.placed(rig, card, s, h * CharacterRigs.PX_PER_M):
 		return
 	var drawn_walk: bool = RivetWalk.is_grid(card)
 	var ph: float = RivetWalk.phase_of(rig, art, s)

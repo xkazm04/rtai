@@ -28,6 +28,7 @@ static func apply(rig: CutRig, feed: RigFeed, i: int) -> void:
 		RigClips.Clip.ROLL:
 			var roll_s: float = feed.clip_arg[i]
 			rig.clips.roll(roll_s if roll_s > 0.0 else RigClips.ROLL_S)
+			RivetDodge.begin(rig, Vector2.from_angle(rig.face_to))  # n44: his dodge faces its way
 		RigClips.Clip.SHOOT:
 			rig.clips.shoot(feed.clip_arg[i] if feed.clip_arg[i] != 0.0 else 1.0)
 		RigClips.Clip.HIT:

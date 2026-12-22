@@ -42,6 +42,9 @@ static func paths(art: String, weapons: Array[StringName]) -> PackedStringArray:
 		_add(out, RivetStand.base(art))
 	for file: String in BASE_FILES:
 		_add(out, RivetStand.sheet(dir + file))
+	var dodge: RivetDodgeMove = RivetDodge.drawn(art)
+	if dodge != null:  # n44: his first dodge must not wait for its sheet
+		_add(out, dodge.path(art))
 	for weapon: StringName in weapons:
 		if weapon == &"":
 			continue

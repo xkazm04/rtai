@@ -10,6 +10,9 @@ var hands: HalvesInput = HalvesInput.new()
 var turn: float = 0.0
 var speed: float = 1.0
 var rival: HalvesRival
+var then: StringName = &""  ## What he presses `then_at` ticks after the roll's press.
+var then_at: int = 0
+var still: bool = false  ## The camera waits where he pressed.
 var _act: String
 var _session: GauntletSession
 var _view: GauntletView
@@ -22,7 +25,7 @@ var _home: Vector2
 func open(act: String, ppm: int) -> bool:
 	process_priority = 2000  # the rival bends what every pose of the frame left
 	_act = act.get_slice(":", 0)
-	var weapon: StringName = MeleeTable.CLAW if _act == "claw" else &"pistol"
+	var weapon: StringName = MeleeTable.CLAW if _act in ["claw", "roll"] else &"pistol"
 	if act.contains(":"):
 		weapon = StringName(act.get_slice(":", 1))
 	var run: GauntletRun = GauntletRun.new()
@@ -62,11 +65,11 @@ func _equip(weapon: StringName) -> bool:
 	return _session.bonuses.apply({"kind": "weapon", "ref": weapon})
 
 
-## One tick on `heading` (radians), `age` ticks from the act; `fresh` puts him back at the start.
+## One tick on `heading` (radians), `age` ticks from the act; `fresh` = back (a roll 2.5 m short).
 func step(heading: float, age: int, fresh: bool) -> void:
 	var arena: CombatArena = _session.stage.arena
 	if fresh:
-		arena.rivet.pos = _home
+		arena.rivet.pos = _home - Vector2(0.0, sin(heading) * (2.5 if _act == "roll" else 0.0))
 		arena.rivet.hp = arena.rivet.max_hp  # well before the hit: his view reads the drop
 	var dir: Vector2 = Vector2.from_angle(heading)
 	hands.move = dir * speed
@@ -81,13 +84,16 @@ func step(heading: float, age: int, fresh: bool) -> void:
 			hands.press = &"reload" if age == 0 else &""
 		"fire":
 			hands.press = &"fire" if age >= 0 and age % 16 < 2 else &""
+		"roll":
+			hands.press = &"roll" if age == 0 else then if age in [then_at, then_at + 1] else &""
 		"hit":
 			if age == 0:
 				arena.hit_dir = dir.rotated(PI * 0.75)
 				var hp: float = HIT_HP if arena.gun != null else HEAVY_HP
 				arena.damage(arena.rivet, hp, 0, &"pistol")
 	_session.step()
-	_view.focus = arena.rivet.pos
+	if not still or age < 0:
+		_view.focus = arena.rivet.pos + (dir * 1.6 if still else Vector2.ZERO)
 
 
 func _process(_delta: float) -> void:
