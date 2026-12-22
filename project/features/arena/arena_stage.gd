@@ -132,6 +132,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 func _collide(p: Vector2) -> Vector2:
 	var r: float = arena.tuning.rivet["radius_m"]
 	var out: Vector2 = walls.push_out(p, r)
+	if arena.settle != null and out != p:  # n43 hunt: a dash never ends behind the wall
+		out = BodySettle.step_of(arena.rivet.pos, p, r, walls)
 	return cells.push_out(out, r) if cells != null else out
 
 

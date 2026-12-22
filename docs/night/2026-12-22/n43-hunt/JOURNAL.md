@@ -109,3 +109,33 @@ The car fix stands: the stage, the city and its cars are systems of the sim, not
 - Round 4 on the ten heads of 05:34: 12 mixed runs and 8 boss waves, no fault, every run replays, the bosses' tells judged for the first time.
 - `views` on two of its tapes: one clean with 1205 of 3214 canvas items drawn; one with script errors from a rocket trooper. Mine: the tape scene played 2.5 s on after Rivet's death, over the point where the game stops. It stops there now.
 - Films, same tape or seed, fix off and on. Torque: off, Rivet stands on a roof; on, he stands at the wall. City: it is a police cruiser that carries him; with the fix it hits him and stops. The film shows what the numbers did not: he slides on his feet. The lying pose belongs to the city's own Rivet figure, which this mode does not use. Not fixed.
+
+## Cycle 11 (06:47): the same 40 seeds with the final rules and the final code
+
+The table of cycle 3 was measured before most of the fixes and before some rules were corrected, so both sides ran again (mutant, seeds 1 to 40, at most 3600 ticks, no other lane on):
+
+| runs in which it broke | off | on |
+|---|---|---|
+| a dead body jumps over 0.8 m in a tick | 24 | 0 |
+| a living body jumps over 1.6 m in a tick | 18 | 0 |
+| a blow moves someone over 0.75 m in a tick | 11 | 0 |
+| a body crosses a wall | 3 | 0 |
+| a body stuck inside a prop | 2 | 0 |
+| any rule at all | 34 | 0 |
+
+Off: 109547 ticks, 75 waves. On: 102540 ticks, 72 waves. The bot's own chance rolls are the same, the fights are not, so these are two samples of the same street and not one fight twice. Not covered in either: bosses' tells and the scrap purse.
+
+Round 5 on the ten heads of 06:25: 11 mixed runs and 10 boss waves, no fault. All rounds together: 123 runs, 126 minutes of play with every lane on.
+
+Gates at 008632093 with `--changed=int-n43`: unit 5423 passed, 0 failed; scenarios 66 passed.
+
+## Cycle 12 (07:14): the boss seeds again, and two faults the clean rounds had missed
+
+Before the report I ran the 34 boss seeds (200 to 233, no other lane on) on the final code. Rounds 4 and 5 were clean, this was not: Torque stood in a prop in 5 runs (as deep as 1.37 m), and in seed 220 Rivet went through the street's wall again.
+
+- Torque: my way out was 4.5 m/s, and he walked back in at his own pace while Rivet stood beyond the prop. The step out is now longer than his own step in.
+- Rivet: he dashed into the corner of a prop and the wall, was put out of the prop into the wall, and out of the wall on its far side. A walked step that would end behind a wall is now not taken, and Rivet's own steps are walked too (`BodySettle.step_of`). A question about a far spot (cover, a vault's landing) is answered as before.
+
+After it: seeds 217 to 233, 17 runs without a fault, 220 among them; seeds 200 to 216, no body in a prop or through a wall, one step out of a prop that was too long after a hit (0.79 m, now capped at 0.23 m).
+
+What I take from it: twenty clean runs on fresh seeds say little about a fault that comes in one run of thirty. The seeds that once failed have to be run again at the end.

@@ -13,6 +13,8 @@ const STEP_M: float = 0.3
 ## No walk, leap or dash of a foe moves this far in one tick (the fastest leaps at 15 m/s).
 const SNAP_M: float = 0.5
 const EASE_M: float = 0.3
+## Rivet's longest step in one tick (a dash) with room to spare.
+const RIVET_STEP_M: float = 1.5
 ## A dying body leaves the wall it was killed at this fast (9 m/s, inside its fall).
 const LAY_M: float = 0.15
 ## A man wedged between a prop and the kerb works himself free at least this fast (1.2 m/s).
@@ -78,20 +80,34 @@ static func kept_in(settle: BodySettle, f: BossFight, inner: Rect2) -> Vector2:
 
 
 ## A boss a prop has pushed against the kerb stands in it (his floor's edge holds him there): a
-## step of his way out, to the nearest free spot of the street.
+## step of his way out, to the nearest free spot of the street, longer than his own step into it.
 func unwedge(h: Fighter) -> Vector2:
 	if ground == null or ground.open_at(h.pos, h.radius_m):
 		return h.pos
-	return h.pos.move_toward(ground.nearest(h.pos, h.radius_m), UNWEDGE_M)
+	var from: Vector2 = _from.get(h.id, h.pos)
+	var own: float = minf(h.pos.distance_to(from), LAY_M)
+	return h.pos.move_toward(ground.nearest(h.pos, h.radius_m), own + UNWEDGE_M)
 
 
 ## Where a body going `from` - `to` ends: against the first wall on its way, slid along it.
+## Between a prop and a wall the way out of the one can lead through the other: there he stays.
 static func walk(from: Vector2, to: Vector2, radius: float, walls: ArenaWalls) -> Vector2:
 	var steps: int = maxi(1, ceili(from.distance_to(to) / STEP_M))
 	var at: Vector2 = from
 	for i: int in steps:
-		at = walls.push_out(at + (to - from) / steps, radius)
+		var next: Vector2 = walls.push_out(at + (to - from) / steps, radius)
+		if walls.blocks(at, next) and not walls.blocks(at, at):
+			return at
+		at = next
 	return at
+
+
+## Rivet's own step from `from` to a blocked `to`. A spot further off is somebody asking about it
+## (cover, a vault's landing), not a step.
+static func step_of(from: Vector2, to: Vector2, radius: float, walls: ArenaWalls) -> Vector2:
+	if from.distance_to(to) > RIVET_STEP_M:
+		return walls.push_out(to, radius)
+	return walk(from, to, radius, walls)
 
 
 ## Rivet out of a body that blocks him: as far as he came in this tick and EASE_M more, so a roll

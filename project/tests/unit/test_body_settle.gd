@@ -166,6 +166,24 @@ func test_a_prop_on_the_kerb_never_puts_a_man_out_of_the_street() -> void:
 	assert_lt(foe.pos.distance_to(at), 0.5, "and is not carried across the prop")
 
 
+## Gauntlet seed 220, tick 3056: he dashed into the corner of a prop and the street's wall.
+func test_a_step_into_a_corner_never_ends_behind_the_wall() -> void:
+	var walls: ArenaWalls = ArenaWalls.new()
+	walls.boxes.append(Rect2(-2.0, 4.2, 4.0, 2.0))
+	walls.boxes.append(Rect2(-30.0, 6.0, 60.0, 1.0))
+	walls.kinds.append_array(["wall_high", "wall_high"])
+	var from: Vector2 = Vector2(-2.4, 5.5)
+	var to: Vector2 = Vector2(-1.5, 5.75)
+	var old: Vector2 = walls.push_out(to, RADIUS)
+	assert_gt(old.y, 7.0, "the fault: the prop's way out leads through the wall")
+	var at: Vector2 = from
+	for i: int in 20:
+		at = BodySettle.step_of(at, at + (to - from), RADIUS, walls)
+		assert_lt(at.y, 6.0)
+	var far: Vector2 = Vector2(0.0, 9.0)
+	assert_eq(BodySettle.step_of(from, far, RADIUS, walls), far, "a question about a far spot")
+
+
 func test_a_boss_does_not_stay_in_a_prop_on_the_kerb() -> void:
 	var walls: ArenaWalls = ArenaWalls.new()
 	walls.boxes.append(Rect2(4.4, -5.85, 4.6, 1.9))
@@ -182,6 +200,12 @@ func test_a_boss_does_not_stay_in_a_prop_on_the_kerb() -> void:
 	assert_true(settle.ground.open_at(boss.pos, boss.radius_m), "he stands on the street")
 	assert_lt(most, 0.08, "and walked there")
 	assert_eq(settle.unwedge(boss), boss.pos)
+	boss.pos = Vector2(6.7, -5.05)
+	for i: int in 90:  # he walks at Rivet, who stands beyond the prop
+		settle.begin([boss])
+		boss.pos.y += 0.1 if boss.pos.y < -5.0 else 0.0
+		boss.pos = settle.unwedge(boss)
+	assert_true(settle.ground.open_at(boss.pos, boss.radius_m), "his own walk does not hold him")
 
 
 func test_a_man_keeps_walking_along_the_kerb_and_round_a_prop() -> void:
