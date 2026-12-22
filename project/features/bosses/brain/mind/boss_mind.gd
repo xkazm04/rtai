@@ -11,8 +11,8 @@ extends RefCounted
 const FLAG: String = "--bossmind-n43"
 const STREAM: StringName = &"boss_mind"
 const KEY: String = "boss_mind/%s"
-## A read this sure is always the first one played on a Rivet who comes back.
-const SURE: float = 0.25
+## What he has seen this clearly is always the first thing he plays on a Rivet who comes back.
+const SURE: float = 0.4
 
 ## Dev only (the lab's rival arm): false = the record weighs the picks and no bet is placed.
 static var betting: bool = true
@@ -82,11 +82,12 @@ func step(f: BossFight, target: Vector2, target_r: float) -> void:
 	bet.step(f, target)
 
 
-## Rivet was destroyed: the boss remembers him, a little fainter, and shows it.
+## Rivet was destroyed: the boss remembers him, a little fainter, and shows it. Kept before it
+## fades: a new fight fades it as it opens, and one loss is to cost one fade.
 func died() -> void:
 	_greet = true
-	sees.memory.fade(table.retry_keep)
 	RunMemory.keep(_key, sees.memory.pack())
+	sees.memory.fade(table.retry_keep)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -138,16 +139,19 @@ func _choose(f: BossFight) -> StringName:
 	var by: StringName = sees.side()
 	var leaves: bool = does == BossMemory.ROLL or does == BossMemory.STEP
 	if leaves and by != &"" and BossBet.can_cut(f, a):
-		return BossBet.CUT if _rolls(sees.sure(sees.memory.sides, by)) else &""
+		var known: float = sees.sure(sees.memory.sides, by)
+		return BossBet.CUT if _rolls(known, known) else &""
 	var rolls: bool = does == BossMemory.ROLL and not sees.retreats()
 	var presses: bool = (does == BossMemory.PARRY and a.parryable) or rolls
 	if presses and BossBet.can_hold(a):
-		return BossBet.HOLD if _rolls(sees.count_sure()) else &""
+		var seen: float = sees.sure(sees.memory.beats, BossMemory.COUNT)
+		return BossBet.HOLD if _rolls(sees.count_sure(), seen) else &""
 	return BossBet.NONE
 
 
-func _rolls(sure: float) -> bool:
-	if _greet and sure > SURE:
+## `seen` is evidence only: a probe of a beat he has never seen is no memory to greet him with.
+func _rolls(sure: float, seen: float) -> bool:
+	if _greet and seen > SURE:
 		return true
 	return _rng.randf() < table.bet_max * clampf(sure, 0.0, 1.0)
 

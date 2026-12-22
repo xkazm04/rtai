@@ -191,3 +191,17 @@ the last three exchanges before the switch, .13 in the first three after; every 
 again, then falls and lands. 11.3 s: the held cut is parried and he is thrown back, arms open. Both read from the body.
 
 hunt.md rounds 1 and 2: nothing to fix here; ten boss waves replay once the hunter starts each run with no memory.
+
+## Cycle 9 (05:50): the greeting was partly false, and two corrections to cycle 8
+
+*Correction 1.* Cycle 8 says the test covers a death and a retry. It covered a death only. There is a retry test now, and it
+failed at first: a death followed by a new fight faded the memory twice, so eight rolls to the left came back as "no side"
+(share .67, the bar is .68). One loss now costs one fade (.70).
+
+*Correction 2.* Cycle 8 gives reasons for the nine first blows that were no answer. I had not looked. In the log four of them
+were already under way when Rivet died (2 to 18 ticks), and five followed a first death, before he had bet more than once.
+None had to do with a blow that cannot lean.
+
+*A false habit, found and fixed.* With the greeting the King bet on 7 % of a mixed player's blows (4 % before it). 20 of the 34
+bets on mixed players over four bosses were greetings: his probe of a beat he had never seen counts as "fully sure", and the
+greeting took it for knowledge. It now asks for evidence only (`SURE` .4 on what he has seen).
