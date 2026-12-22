@@ -84,3 +84,20 @@
 - Seen in that run, the same with the life off, so not this lane's: Rivet stands in the road after
   the fight and at 19.5 s is pushed east at 17 m/s for 80 m with no damage.
 - The capture queue: 50 minutes of waiting for one slot so far.
+
+## Cycle 7, 03:45: takes for the owner, and who can be taken for a target
+
+- The director asked for takes. Saved from the films there are: the city still pair (seed 1, tick
+  460, same camera, life off and on), the gauntlet arc (interim), a gauntlet still, the rain. The
+  three-phase before/after pairs are queued; an hour of waiting for the capture slot ran out
+  without one, and is queued again.
+- Stepped through both fights frame by frame (a clip cannot be watched at speed from here). In
+  the gauntlet foes are blue, outlined and on the road; bystanders brown, without the outline,
+  behind the parapet, and gone 2 s after the first shot. In the city one stood touching Rivet,
+  inside the claw's reach: people now keep 2.4 m from him (was 1.35), with a test.
+- 03:45, the slot came: gauntlet pair filmed on one seed and camera (life off and on). Three faults
+  seen and changed: in the city an officer fought inside the knot of bystanders, because they
+  only ran at a bang (now a foe within 7 m of an open pavement empties it before any shot, and with
+  one within 3 m nobody freezes first); everybody who came back looked from the same door in one
+  brown pile (now from his own spot); papers drawn with two edges read as broken black letters.
+- Reverted: the two-edge papers. The closed outline of the first version is back.

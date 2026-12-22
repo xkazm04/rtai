@@ -12,6 +12,8 @@ const PX: float = SimConst.PX_PER_M
 ## Two steps, in px: how far a body travels for one turn of the walk sheet.
 const STRIDE_PX: float = 1.45 * PX
 const NEAR_PX: float = 5.0
+## A foe this close: no freezing, run.
+const FOE_M: float = 3.0
 const FADE: float = 1.0 / 7.0
 ## The share of people who stop and look when they come back out.
 const GAPERS: float = 0.6
@@ -70,7 +72,8 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 				_live(env, loop)
 		State.FLINCH:
 			_hold(&"brace")
-			if env.tick - _since > _t.ticks(&"flinch_s") + roundi(16.0 * salt):
+			var frozen: int = _t.ticks(&"flinch_s") + roundi(16.0 * salt)
+			if env.tick - _since > frozen or env.foe_near(pos, FOE_M):
 				_enter(State.RUN if door != StreetEnv.NOWHERE else State.COWER, env.tick)
 		State.RUN:
 			if _walk(door, _t.num(&"run_mps") * (0.9 + 0.2 * salt)):
@@ -106,11 +109,11 @@ func _hold(with: StringName) -> void:
 	item = &""
 
 
-## A few steps out of the door, then a hand at the mouth and a look at where the shots were.
+## Back at his own spot (never a crowd at the door), then a hand at the mouth and a look at where
+## the shots were.
 func _gape(env: StreetEnv, alarm: StreetAlarm) -> void:
 	item = &""
-	var spot: Vector2 = Vector2(door.x + 120.0 * (salt - 0.5 * GAPERS), _home.y)
-	if not _walk(spot.clamp(_strip.position, _strip.end), _t.num(&"walk_mps")):
+	if not _walk(_aside(_home, env), _t.num(&"walk_mps")):
 		_since = env.tick
 		return
 	_hold(&"hush" if (env.tick - _since) % 90 < 60 else &"stand")

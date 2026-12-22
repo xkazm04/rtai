@@ -139,10 +139,7 @@ func _scrap(s: Scrap, k: float) -> void:
 	draw_set_transform(s.pos - Vector2(0.0, s.z), s.spin + s.salt * TAU)
 	draw_rect(Rect2(-half, half * 2.0), PAPER)
 	draw_rect(Rect2(-half * 0.7, Vector2(half.x * 1.4, 1.2)), SHADE)
-	var edge: PackedVector2Array = [Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)]
-	draw_polyline(edge, INK, 1.0)  # lit from one side: no box round it
-	if s.z > 0.0:
-		draw_rect(Rect2(-half, half * 2.0), INK, false, 0.9)
+	draw_rect(Rect2(-half, half * 2.0), INK, false, 0.9)
 	draw_set_transform(Vector2.ZERO)
 
 

@@ -11,6 +11,8 @@ const PX: float = SimConst.PX_PER_M
 const MAX_STEPS: int = 4
 ## A living foe this near keeps a frightened place shut (px).
 const THREAT_PX: float = 22.0 * PX
+## No parapet between the pavement and the fight: a foe this close empties it before any shot.
+const BOLT_PX: float = 7.0 * PX
 
 var env: StreetEnv = StreetEnv.new()
 var ears: StreetEars = StreetEars.new()
@@ -24,6 +26,8 @@ var snap_of: Callable = Callable()
 ## Brings places in and drops them round the city's focus; held here (a Callable holds nothing).
 var chunks: StreetChunks = null
 var blocks: StreetBlocks = null
+## The city: fighters may come up on the pavement.
+var open_street: bool = false
 ## Over the city's own crowd; null in the gauntlet, which has none.
 var umbrellas: StreetUmbrellas = null
 var _walls: Dictionary[StreetPlace, StreetWallArt] = {}
@@ -68,6 +72,7 @@ static func mount_city(view: CityView, city: CitySystem) -> StreetLife:
 	life.chunks = StreetChunks.new(life, view, city)
 	view.add_child(life)
 	life._actors(view.actor_layer())
+	life.open_street = true
 	life.umbrellas = StreetUmbrellas.new()
 	life.umbrellas.z_index = RenderLayers.z(&"actors") + 1
 	view.actor_layer().add_child(life.umbrellas)
@@ -138,7 +143,8 @@ func step() -> void:
 		for foe: Vector2 in ears.threats:
 			if foe.distance_squared_to(place.centre) < THREAT_PX * THREAT_PX:
 				place.alarm.hold(env.tick)
-				break
+				if open_street and place.alarm.calm() and place.strip.grow(BOLT_PX).has_point(foe):
+					place.hear(env.tick, foe)
 		place.step(env)
 	air.step()
 	ears.bangs.clear()
@@ -151,6 +157,7 @@ func _notice(tick: int) -> void:
 	if snap_of.is_valid():
 		_snap = snap_of.call()
 	ears.gather(_snap, env.rivet)
+	env.foes = ears.threats
 	if chunks != null:
 		chunks.sync()
 

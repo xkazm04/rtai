@@ -96,6 +96,39 @@ func test_some_stop_to_look_where_it_happened() -> void:
 	assert_between(lookers, 3, 11)
 
 
+func test_a_gun_on_the_pavement_empties_it_before_any_shot() -> void:
+	for open_street: bool in [true, false]:
+		var place: StreetPlace = StreetPlace.new(
+			_table(), 41, Vector2(200.0, 20.0), Rect2(0.0, 0.0, 400.0, 40.0)
+		)
+		place.open_wall(&"door", Rect2(300.0, -60.0, 24.0, 60.0))
+		assert_true(place.stage(_table().scenes[&"argument"], 1))
+		var life: StreetLife = autofree(StreetLife.new())
+		life.places = [place] as Array[StreetPlace]
+		life.open_street = open_street
+		life.ears.threats = PackedVector2Array([Vector2(200.0, 120.0)])
+		life.env.foes = life.ears.threats
+		for tick: int in 200:
+			life.env.tick = tick
+			life.step()
+		for p: StreetPerson in place.people:
+			assert_eq(p.hidden(), open_street, "behind the gauntlet's parapet they wait")
+
+
+func test_nobody_stays_within_rivets_reach() -> void:
+	var place: StreetPlace = StreetPlace.new(
+		_table(), 41, Vector2(300.0, 20.0), Rect2(0.0, 0.0, 600.0, 40.0)
+	)
+	assert_true(place.stage(_table().scenes[&"argument"], 1, 300.0))
+	var env: StreetEnv = StreetEnv.new()
+	env.rivet = Vector2(300.0, 24.0)
+	for tick: int in 180:
+		env.tick = tick
+		place.step(env)
+	for p: StreetPerson in place.people:
+		assert_gt(p.pos.distance_to(env.rivet), 2.0 * SimConst.PX_PER_M)
+
+
 func test_pigeons_go_up_at_a_shot_and_come_down_after() -> void:
 	var alarm: StreetAlarm = StreetAlarm.new(_table(), 0.5)
 	var flock: StreetFlock = StreetFlock.new(Vector2(100.0, 100.0), 7)
