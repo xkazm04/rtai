@@ -73,6 +73,7 @@ func step(melee: PlayerMelee, arena: CombatArena) -> Vector2:
 		melee.landed += 1
 		melee.last_land_tick = arena.tick
 		melee.last_land_index = combo.hit_index
+		ClawThrow.begin(arena, _foe, melee)  # n44: he is lifted and thrown, if this kills him
 		_land(arena, combo.table.id, dir)
 	elif combo.tick_in >= h.windup + h.active + TAIL_TICKS:
 		combo.tick_in = maxi(combo.tick_in, h.length() - 1)

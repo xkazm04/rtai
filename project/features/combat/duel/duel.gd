@@ -19,6 +19,8 @@ const HURT: StringName = &"hurt"
 var stance: StanceBook = null
 ## Null unless --overclock=on.
 var clock: Overclock = null
+## n44: the dead men in Rivet's claw or in the air, oldest first.
+var thrown: Array[ClawThrow] = []
 ## An enrolled opponent can turn a contact before damage is applied.
 var brace: Callable
 
@@ -39,6 +41,7 @@ static func make(with_stance: bool, with_clock: bool) -> Duel:
 func step(arena: CombatArena) -> void:
 	if stance != null:
 		stance.step()
+	ClawThrow.step_all(arena, thrown)
 	if clock != null:
 		clock.step(arena)
 
@@ -88,5 +91,7 @@ func beat(arena: CombatArena, id: StringName, amount: float = 0.0) -> void:
 func write_state(out: StreamPeerBuffer) -> void:
 	if stance != null:
 		stance.write_state(out)
+	for t: ClawThrow in thrown:
+		t.write_state(out)
 	if clock != null:
 		clock.write_state(out)

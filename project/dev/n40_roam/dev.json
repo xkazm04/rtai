@@ -1,7 +1,7 @@
 {
   "keep": "until 2026-12-31",
   "owner_area": "07",
-  "purpose": "n40 roam: the free-roam fight on foot (the pin and the foot chase that become a fight), filmed and counted (roam_probe)",
+  "purpose": "n40 roam: the free-roam fight on foot (the pin and the foot chase that become a fight), filmed and counted (roam_probe); n44: city cars that hit Rivet on foot (car_hits)",
   "schema": "gtai.dev-manifest/1",
   "users": [
     "none found by the census"
