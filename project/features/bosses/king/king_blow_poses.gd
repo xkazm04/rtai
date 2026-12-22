@@ -129,6 +129,14 @@ static func row_of(f: BossFight, riding: bool) -> int:
 	return ROWS.find("%s/strike" % style) if striking else -1
 
 
+## n43 weight: the row this tell will strike in, or -1 (none of these sheets).
+static func strike_row(f: BossFight, riding: bool) -> int:
+	if f.attack == null or not BossPoseFlag.on():
+		return -1
+	var style: StringName = (RIDE_STYLE if riding else STYLE).get(f.attack.id, &"")
+	return ROWS.find("%s/strike" % style) if style != &"" else -1
+
+
 ## n39 r2: the counter-strike folds him (hurt/struck) and a perfect parry throws him back
 ## (hurt/recoil); NO_HURT: neither shows, or the sheet has no such row yet (-1: the n38 reel).
 static func _hurt(f: BossFight) -> int:

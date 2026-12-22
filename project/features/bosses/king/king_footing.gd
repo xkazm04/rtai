@@ -25,6 +25,8 @@ var fx: KingGroundFx = null
 var car: KingCarSway = KingCarSway.new()
 ## n37: his blows on his body (the thrown press plates), over the rigs.
 var plates: KingPlates = null
+## n43 weight: his limbs from one drawing to the next.
+var weight: KingWeight = KingWeight.new()
 var _hurt_seen: int = -1
 var _down: bool = false
 var _rode: bool = false
@@ -65,7 +67,7 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 		fx.take(car.marks, fight.now())
 	if riding:
 		king.set_meta(KingLegsCard.META_FORCE, -1)
-		KingPoseCard.show(king, fight, true)
+		_dress(king, fight, true)
 		fx.take(motion.marks, fight.now())  # coins off the car
 		_rode = true
 		return
@@ -78,8 +80,14 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 	plates.hop_m = motion.hop_m
 	apply(king)
 	_spin(king, fight)
-	KingPoseCard.show(king, fight)  # n38: his body tells the blow; n39: each blow its own
+	_dress(king, fight, false)
 	fx.take(motion.marks, fight.now())
+
+
+## n38: his body tells the blow; n39: each blow its own; n43: and travels from one to the next.
+func _dress(king: CutRig, fight: BossFight, riding: bool) -> void:
+	KingPoseCard.show(king, fight, riding)
+	weight.follow(king, fight, riding)
 
 
 ## n38: a blow Rivet left before its lock is dropped with a stamp (a squash and a ring of dust).

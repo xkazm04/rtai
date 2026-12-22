@@ -25,11 +25,16 @@ static func king_px(f: BossFight, windup_px: Vector2) -> Vector2:
 	var b: Fighter = f.body
 	var at: Vector2 = Ink.px(b.pos) + windup_px
 	if f.phase >= foot(f):
-		return at
+		return at + Ink.px(BossThrow.feet_m(f, null))  # n43: thrown, he goes with his feet
 	var dir: Vector2 = car_dir(f)
 	var throne: Vector2 = at + dir * KingRigs.THRONE_M * Ink.PX_PER_M
 	var s: float = step_k(f)
 	return throne.lerp(Ink.px(b.pos + KingMoves.step_down(dir)), s) if s > 0.0 else throne
+
+
+## Where his feet are drawn on foot, in metres: a throw carries them off the sim's place (n43).
+static func stands_m(f: BossFight) -> Vector2:
+	return f.body.pos + (BossThrow.feet_m(f, null) if f.phase >= foot(f) else Vector2.ZERO)
 
 
 ## The car's heading: the body's while it drives, the stall's once it stops (the court); n39

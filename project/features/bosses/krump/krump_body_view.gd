@@ -39,6 +39,8 @@ var _eject: int = -1  # frames since he ejected (-1 in the suit)
 func _ready() -> void:
 	_suit = KrumpSuitSheet.new()
 	_man = KrumpGeneral.new()
+	_suit.weight = KrumpWeight.make(&"suit", _body, KrumpSuitSheet.WALK)  # n43 (null: off)
+	_man.weight = KrumpWeight.make(&"general", _body, KrumpGeneral.WALK)
 	_ground.z_index = -1
 	add_child(_ground)
 	add_child(_body)
@@ -112,8 +114,9 @@ func _draw_body() -> void:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	var parried: bool = BossHurt.parried(fight, stance)  # n39: a turned blow staggers him
 	var cell: Vector2i = KrumpSuitSheet.cell(fight, m.gait.frame(), parried)
-	_suit.bend = BossRecoilPose.bend(fight, stance)  # n39 r2: thrown back, folded by the counter
-	_suit.draw(_body, b.pos + BossRecoilPose.shove_m(fight, stance), b.facing, cell, _tint)
+	_suit.weigh(fight, parried or KrumpWeight.thrown(cell))  # n43
+	_suit.bend = BossThrow.bend(fight, stance)  # n39 r2: thrown back, folded by the counter
+	_suit.draw(_body, b.pos + BossThrow.shove_m(fight, stance), b.facing, cell, _tint)
 	if b.facing.y >= 0.0:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	if flash:
@@ -137,8 +140,9 @@ func _draw_general(m: KrumpMoves, b: Fighter) -> void:
 	var pose: int = KrumpGeneral.row(fight, m.fence, near, moving)
 	pose = KrumpGeneral.hurt_row(fight, stance, pose)  # n39: a turned blow knocks him back
 	var cell: Vector2i = Vector2i(pose if fly == Vector2.ZERO else -1, m.gait.frame())
-	_man.bend = BossRecoilPose.bend(fight, stance)
-	_man.draw(_body, b.pos + fly + BossRecoilPose.shove_m(fight, stance), b.facing, cell, _tint)
+	_man.weigh(fight, pose)  # n43
+	_man.bend = BossThrow.bend(fight, stance)
+	_man.draw(_body, b.pos + fly + BossThrow.shove_m(fight, stance), b.facing, cell, _tint)
 	if _eject >= KrumpEject.FRAMES:
 		_paint.sabre(_body, fight, m.fence)
 	if m.tempo.left > 0 and m.tempo.gloating:
@@ -152,7 +156,12 @@ func _draw_ground() -> void:
 	_floor.draw(_ground)
 	var flying: bool = m.ejected and _eject < KrumpEject.FRAMES
 	if fight.state != BossFight.State.DEFEATED and not flying:
-		_floor.shadow(_ground, fight.body.pos, fight.body.radius_m, m.gait.lift)
+		_floor.shadow(
+			_ground,
+			fight.body.pos + BossThrow.feet_m(fight, stance),
+			fight.body.radius_m,
+			m.gait.lift
+		)
 		if not m.ejected:
 			_floor.wash(_ground, fight.body.pos, fight.body.radius_m, m.gait.lift)
 	_tells.ground(_ground, fight, m, _paint)

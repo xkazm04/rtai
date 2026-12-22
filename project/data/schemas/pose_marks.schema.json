@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.pose_marks/1"
+    },
+    "sheets": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "cells": {
+            "items": {
+              "pattern": "^[0-9]+( [0-9]+){9,}$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "cols": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "give": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "lines": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pace": {
+            "items": {
+              "exclusiveMinimum": 0,
+              "maximum": 2,
+              "type": "number"
+            },
+            "minItems": 3,
+            "type": "array"
+          },
+          "pairs": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "cell",
+          "cells",
+          "cols",
+          "lines",
+          "pace",
+          "pairs"
+        ],
+        "type": "object"
+      },
+      "propertyNames": {
+        "pattern": "^res://.*\\.png$"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "doc",
+    "schema",
+    "sheets"
+  ],
+  "type": "object"
+}

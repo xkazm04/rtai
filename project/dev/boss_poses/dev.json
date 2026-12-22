@@ -4,6 +4,7 @@
   "purpose": "n39 bossart: the silhouette measure of every boss's blows (wind-up, strike, recovery per facing) drawn alone on a clear canvas",
   "schema": "gtai.dev-manifest/1",
   "users": [
-    "tool tools/bossart/poses.mjs"
+    "tool tools/bossart/poses.mjs",
+    "tool tools/bossart/travel.mjs"
   ]
 }
