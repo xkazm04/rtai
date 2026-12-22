@@ -16,7 +16,6 @@ var late_timeout_from: int
 ## A wave holds Rivet and its living squad at the far seam without adding a solid prop.
 var forward_limit: float = INF
 var rest: GauntletRest
-var _combat: GauntletCombat
 var _table: DataTable
 var _rows: Array[Dictionary] = []
 var _rng: RandomNumberGenerator
@@ -98,7 +97,6 @@ func advance_to(x: float) -> bool:
 
 func setup(stage: ArenaStage, _ctx: WorldContext) -> void:
 	var combat: GauntletCombat = stage.arena as GauntletCombat
-	_combat = combat
 	combat.enemy_damage_k = enemy_damage_multiplier(_table)
 	combat.configure_repair(_table)
 	_install(stage)
@@ -115,17 +113,7 @@ static func enemy_damage_multiplier(rules: DataTable) -> float:
 func _death(
 	foe: Fighter, _weapon: StringName, _dir: Vector2, _at: Vector2, _kind: StringName
 ) -> void:
-	if _combat.settle == null:  # n43 hunt: else step() eases him there
-		rest.place(foe)
-
-
-## The dead lie where the whole body has room. Without --hunt-n43 a man shot at a wall is there
-## (up to 2 m away) on the tick he falls.
-func _lay(foe: Fighter, arena: CombatArena) -> void:
-	if arena.settle != null:
-		foe.pos = foe.pos.move_toward(rest.body_position(foe), BodySettle.LAY_M)
-	else:
-		rest.place(foe)
+	rest.place(foe)
 
 
 func hold_block(arena: CombatArena) -> void:
@@ -156,7 +144,7 @@ func step(stage: ArenaStage, _tick: int) -> void:
 	for foe: Fighter in arena.hostiles:
 		if not foe.alive():
 			# Melee shoves keep stepping after the lethal hit and after the clear.
-			_lay(foe, arena)
+			rest.place(foe)
 		elif is_finite(forward_limit) and arena.squad_ai.owns(foe):
 			foe.pos = foe.pos.clamp(limits.position, limits.end)
 			if arena.settle != null and not foe.brain_owned:  # n43 hunt: not into the wall there
@@ -191,6 +179,7 @@ func _install(stage: ArenaStage) -> void:
 	stage.walls.kinds.assign(solids.kinds)
 	var road: Rect2 = window[0].road_bounds(0.0).merge(window[-1].road_bounds(0.0))
 	rest = GauntletRest.new(road, stage.walls.boxes)
+	rest.ease_m = BodySettle.LAY_M if stage.arena.settle != null else INF  # n43 hunt
 	var arena: CombatArena = stage.arena
 	var map: GuardRouteMap = GuardRouteMap.new(
 		bounds, stage.walls.boxes, null, arena.tuning.human["radius_m"]

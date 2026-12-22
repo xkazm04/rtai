@@ -130,5 +130,23 @@ func test_a_boss_never_presses_rivet_through_the_wall_behind_him() -> void:
 		assert_lt(arena.rivet.pos.x, WALL.position.x)
 
 
+func test_a_man_shot_at_a_wall_falls_away_from_it_and_is_not_put_there() -> void:
+	var solids: Array[Rect2] = [WALL]
+	var rest: GauntletRest = GauntletRest.new(Rect2(-30.0, -30.0, 60.0, 60.0), solids)
+	var foe: Fighter = _foe(Vector2(WALL.position.x - RADIUS, 0.0))
+	var lie: Vector2 = rest.body_position(foe)
+	assert_gt(lie.distance_to(foe.pos), 1.0)
+	rest.ease_m = BodySettle.LAY_M
+	rest.place(foe)
+	assert_almost_eq(foe.pos.distance_to(lie), WALL.position.x - RADIUS - lie.x - 0.15, 0.001)
+	for i: int in 20:
+		rest.place(foe)
+	assert_almost_eq(foe.pos.distance_to(lie), 0.0, 0.001)
+	foe.pos = Vector2(WALL.position.x - RADIUS, 0.0)
+	rest.ease_m = INF
+	rest.place(foe)
+	assert_eq(foe.pos, lie, "the flag off: there at once, as before")
+
+
 func test_nothing_is_built_with_the_flag_off() -> void:
 	assert_null(BodySettle.make())

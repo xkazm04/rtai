@@ -13,6 +13,7 @@ var _session: GauntletSession
 var _from: int = 0
 var _stay: bool = false
 var _after: int = 0
+var _verdict: String = ""
 var _trace: int = 0  # the last ticks told line by line (TapeTrace)
 
 
@@ -58,13 +59,20 @@ func _physics_process(_delta: float) -> void:
 	for i: int in SKIP_PER_FRAME if skip else 1:
 		if not deck.over():
 			_session.world.loop().frame(SimClock.TICK_DT)
-	_after += int(deck.over())
+	if deck.over():
+		if _after == 0:
+			_verdict = deck.verdict()
+			_session.world.loop().set_input(FuzzTape.new(PackedInt64Array()))  # hands off
+		_after += 1
+		_session.world.loop().frame(SimClock.TICK_DT)  # what became of it
 	if _after > END_FRAMES and not _stay:
 		_end()
 
 
 func _end() -> void:
 	set_physics_process(false)
-	var verdict: String = deck.verdict() if deck != null else "no tape"
+	var verdict: String = "no tape"
+	if deck != null:
+		verdict = deck.verdict() if _after == 0 else _verdict
 	Log.info("tape", "identical" if verdict.is_empty() else "DIVERGED: " + verdict)
 	(Engine.get_main_loop() as SceneTree).quit(0 if verdict.is_empty() else 1)

@@ -16,6 +16,7 @@ const CORPSE_M: float = 0.8
 const IDLE_TICKS: int = 25 * SimClock.TICK_RATE
 const IDLE_M: float = 0.6
 const POST_REACH_M: float = 8.0
+const FAR_M: float = 28.0
 const DEAF_TICKS: int = 90
 const DEAF_M: float = 0.15
 
@@ -164,8 +165,9 @@ func _idle(f: Fighter, kind: String, t: Track, tick: int) -> void:
 	if mind != null:
 		acting = acting or mind.agent.shot_tick >= t.anchor_tick or mind.stun_until > tick
 	var away: float = f.pos.distance_to(arena.rivet.pos)
-	# A turret waits for him to come: its time counts only while he is near.
-	var waits: bool = mind != null and mind.agent.arch.speed_mps < 0.1 and away > POST_REACH_M
+	# A turret waits for him to come, and so may anybody he left two screens behind.
+	var post: bool = mind != null and mind.agent.arch.speed_mps < 0.1
+	var waits: bool = away > (POST_REACH_M if post else FAR_M)
 	if acting or waits or f.pos.distance_to(t.anchor) > IDLE_M or not arena.rivet.alive():
 		t.anchor = f.pos
 		t.anchor_tick = tick

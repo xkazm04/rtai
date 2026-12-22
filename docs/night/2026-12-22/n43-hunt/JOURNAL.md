@@ -67,3 +67,9 @@ The six left were men killed by the same blow that throws them; they are now thr
 - **Bosses on the street** (`--gauntlet-boss=on`, wave 5, 34 runs of 38 min): in 7 of 34 runs **Rivet goes through the street's wall** and in 5 he stays out there, where nobody can reach him and he can reach nobody: the run is dead. Seed 208, tick 450: he rolls into Torque beside the wall; when the roll ends the bodies are parted by moving Rivet 2.2 m in one tick, into the wall, and the walls put him out on the far side. The same contact code runs in the arena. With `--hunt-n43` he is carried out of the boss over some ticks and stops at the wall.
 - New rules: `no_tell` (a melee blow that hurts comes from a foe who wound up for at least 10 ticks) and `far_blow` (and who stands near enough to touch him).
 - `views`: five of those tapes in the real scenes with every view open: all came out identical, no script error.
+
+## Cycle 5 (03:20): the boss wave after the fix, and room for `run`
+
+`--gauntlet-boss=on --hunt-n43=on`, the same 34 seeds (200 to 233) before and after f4fd1093a: Rivet through the wall 7 runs to 0, Rivet left outside 5 to 0, dead fights 5 to 0, rule:kind pairs 15 to 2. Left: Torque stands up to 0.45 m inside a prop at the street's edge (his own mover clamps him to the street and not to the props: 6 of 34 runs, only seen with the flag for street bosses, left to the owner's list), and a rocket trooper who waits where he is while Rivet is 43 m behind him (the rule was too strict: two screens away is not idle).
+
+The easing of the dead moved from `GauntletStreet` into `GauntletRest.place`, because `run` adds a line at the same spot and the two did not merge.

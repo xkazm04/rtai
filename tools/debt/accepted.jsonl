@@ -1086,3 +1086,5 @@
 {"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":1623}
 {"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz/fuzz_body_rules.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":219}
 {"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":1681}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz/fuzz_body_rules.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":221}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":1691}

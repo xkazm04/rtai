@@ -3,6 +3,9 @@ extends RefCounted
 ## A prone body occupies a square footprint. Project its centre into the road and outside the
 ## grown solid rectangles. The closest free centre lies on a projected face or two faces' corner.
 
+## How far place() moves a body in one call. INF: a man shot at a wall is where he will lie (up to
+## 4.5 m away) on the tick he falls; --hunt-n43 lets him fall there.
+var ease_m: float = INF
 var _road: Rect2
 var _boxes: Array[Rect2]
 
@@ -32,7 +35,7 @@ func _outside(point: Vector2, margin: float) -> bool:
 
 
 func place(foe: Fighter) -> void:
-	foe.pos = body_position(foe)
+	foe.pos = foe.pos.move_toward(body_position(foe), ease_m)
 
 
 func body_position(foe: Fighter) -> Vector2:
