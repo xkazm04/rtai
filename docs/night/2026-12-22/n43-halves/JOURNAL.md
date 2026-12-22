@@ -99,3 +99,38 @@ belt. Four faults the offline composites had hidden:
 4. The striking helmet was 15 % too dark (110 against 128; main 131). I had matched the action's
    legs to the run's legs, but the sheets paint helmet and legs in different ratios. Each half is
    now matched to its own half of the run: helmet by its median, legs by their mean.
+
+## Cycle 7 (03:58): both pitches in the engine, sixteen sheets
+
+- The four fixes of cycle 6 hold at both pitches: visor whole through a shot, armed legs keep their
+  length, no blob, helmet back in the run's metal. No gap at the waist in any of 8 facings x 4 acts.
+- Colour, honestly: against the run's helmet the striking one is off by 4 % at the boss pitch (main
+  6 %, cycle 5's version 15 %) and 7 % in the street (main 13 %), mean of the five facings with
+  bare road behind him. The three others have a car or a wall in the crop and cannot be judged so.
+- Scraps the strike's own legs left behind (a thigh plate that read as a second, torn claw) are cut
+  in five boss-pitch cells.
+- Still ragged: the street's passing step seen from the side, where the drawing hides both thighs
+  behind an arm and there is no other cell to borrow them from.
+- Scenarios `--changed=int-n43`: 20 passed, no golden moved.
+
+## Cycle 8 (04:16): he no longer grows when he acts
+
+The director saw it on the street claw sheet: the upper body grows as a strike starts. Measured, a
+circle fitted to the helmet's outline per cell, against the same facing of his run (x 1.00 = same):
+
+| sheet | right side (0 to 3) | up, down-left, left, up-left |
+|---|---|---|
+| street claw | 1.08 1.13 1.03 1.13 | 0.99 1.26 1.19 1.18 |
+| boss claw | 1.13 1.07 1.04 1.09 | 1.12 1.16 1.21 1.26 |
+
+Reloads: 0.91 to 1.11 in the street; at the boss pitch, with the strips' own x1.15 fit, 1.02 to 1.27
+and the assault rifle 1.42. Heavy hit 1.09 and 1.04. A shot on the run is the running sheet
+itself: 1.00. It is the paint, not the splice: main grows the same way.
+
+- `rivet_hips.json` now carries `size` per action cell; `RivetHalves.join` and `ride` draw the cell
+  by 1/size, then join it at the collar as before, so the seam holds. Standing too, or a strike that
+  ends standing would pop.
+- Not measured but set by eye: the boss-pitch claw per facing, and five sheets where a blade or a
+  pack hides the helmet. Blade wind-ups where no helmet circle is found keep their size (by eye
+  within 8 %).
+- His claw reaches less far on screen by the same factor; the blow's reach in the sim is untouched.

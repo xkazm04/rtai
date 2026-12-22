@@ -232,3 +232,33 @@ func test_a_round_on_the_run_rocks_him_whole() -> void:
 			assert_almost_eq(stretch.length(), crown.distance_to(warp.muzzle), 0.5, view)
 			assert_gt(warp.moved(warp.muzzle).length(), 3.0, "the gun kicks")
 			assert_eq(warp.moved(Vector2(crown.x, warp.waist.y + 5.0)), Vector2.ZERO)
+
+
+## A strike, a blade and a heavy hit are drawn at the size he runs at: helmet against helmet.
+func test_an_action_is_his_running_size() -> void:
+	for view: String in ["tilt70", "tilt"]:
+		ViewMode._shared = ViewMode.of(view)
+		for o: int in 8:
+			for speed: float in [0.0, 200.0]:
+				var rig: CutRig = _rig(o, speed)
+				var card: Sprite2D = rig.head_card
+				var path: String = str(card.get_meta(RivetFrames.ON))
+				var s: float = RivetFrames.scale_of(ViewMode.shared().art) / RivetWalk.RES
+				var size: float = RivetHips.size(path, card.frame)
+				assert_between(size, 0.95, 1.35, "%s %d" % [path, card.frame])
+				assert_almost_eq(card.global_scale.x * size, s, 0.001, "%s %d" % [view, o])
+				RivetFrames.step(rig)
+				assert_almost_eq(card.global_scale.x * size, s, 0.001, "and does not creep")
+
+
+## His own standing card is his size already: the boss pitch's strip fit stays on it.
+func test_a_standing_card_keeps_its_size() -> void:
+	ViewMode._shared = ViewMode.of("tilt")
+	var sizes: PackedFloat32Array = []
+	for on: String in ["on", "off"]:
+		LaunchArgs.parse(PackedStringArray(["--rivet-feel=on", "--halves-n43=" + on]))
+		var rig: CutRig = _rig(0, 0.0, -1.0)
+		RivetFrames.step(rig)
+		@warning_ignore("return_value_discarded")
+		sizes.append(rig.head_card.global_scale.x)
+	assert_eq(sizes[0], sizes[1])
