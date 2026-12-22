@@ -31,14 +31,14 @@ func _on_struck(victim: Fighter, _dir: Vector2, _lethal: bool, _weapon: StringNa
 
 
 ## Gathers this frame's bangs from the arena and, in the city, from the sim's last snapshot.
-func gather(snap: PackedFloat64Array, near: Vector2) -> void:
+func gather(snap: PackedFloat64Array, near: Vector2, wanted: bool) -> void:
 	bangs = _landed.duplicate()
 	_landed.clear()
 	threats.clear()
 	if _arena != null:
 		_fight()
 	if not snap.is_empty():
-		_city(snap, near)
+		_city(snap, near, wanted)
 	if bangs.size() > MAX_BANGS:
 		bangs = bangs.slice(0, MAX_BANGS)
 
@@ -64,17 +64,25 @@ func _fight() -> void:
 			threats.append(h.pos * PX)
 
 
-## A pedestrian running from something is news of it; so is a round in the air.
-func _city(snap: PackedFloat64Array, near: Vector2) -> void:
+## A pedestrian running from something is news of it; so is a round in the air. Once Rivet is
+## `wanted`, every officer on his feet is a fight about to start.
+func _city(snap: PackedFloat64Array, near: Vector2, wanted: bool) -> void:
 	var r: int = 0
 	var n: int = snap.size()
 	while r + SimConst.SNAP_STRIDE <= n and snap[r] < SimConst.SNAP_PROJ_BASE:
 		if int(snap[r + 1]) == SimConst.K_PED and int(snap[r + 2]) == SimConst.M_FLEE:
 			_news(Vector2(snap[r + 4], snap[r + 5]) * PX, near)
+		elif wanted and int(snap[r + 1]) == SimConst.K_COP and _armed(int(snap[r + 2])):
+			@warning_ignore("return_value_discarded")
+			threats.append(Vector2(snap[r + 4], snap[r + 5]) * PX)
 		r += SimConst.SNAP_STRIDE
 	while r + SimConst.SNAP_PROJ_STRIDE <= n:
 		_news(Vector2(snap[r + 1], snap[r + 2]) * PX, near)
 		r += SimConst.SNAP_PROJ_STRIDE
+
+
+static func _armed(mode: int) -> bool:
+	return mode != SimConst.M_DEAD and mode != SimConst.M_DOWN
 
 
 func _news(at: Vector2, near: Vector2) -> void:

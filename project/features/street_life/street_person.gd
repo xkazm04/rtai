@@ -2,18 +2,18 @@ class_name StreetPerson
 extends RefCounted
 ## One bystander (n43 street): plays its role's loop at its spot, glances at Rivet when he is
 ## near and steps out of his way; on the place's alarm it flinches, bolts through the door it
-## belongs to (or drops against the wall with none near) and comes back out once it is calm, some
-## with a long look at where it happened first.
+## belongs to (or drops at the wall with none near) and comes back once it is calm, some to stare.
 ## A drawing with a memory: no fighter, no collider, nothing in the replay state.
 
 enum State { LOOP, FLINCH, RUN, INSIDE, COWER, GAPE }
 
 const PX: float = SimConst.PX_PER_M
-## Two steps, in px: how far a body travels for one turn of the walk sheet.
+## How far a body travels for one turn of the walk sheet: two steps.
 const STRIDE_PX: float = 1.45 * PX
 const NEAR_PX: float = 5.0
 ## A foe this close: no freezing, run.
 const FOE_M: float = 3.0
+const REROUTE: int = 12
 const FADE: float = 1.0 / 7.0
 ## The share of people who stop and look when they come back out.
 const GAPERS: float = 0.6
@@ -35,6 +35,7 @@ var state: State = State.LOOP
 ## Stands under an awning in the rain: needs no umbrella.
 var sheltered: bool = false
 var door: Vector2 = StreetEnv.NOWHERE
+var exits: StreetExits = null
 
 var _role: StreetLifeTable.Role
 var _home: Vector2
@@ -42,6 +43,7 @@ var _strip: Rect2
 var _t: StreetLifeTable
 var _since: int = 0
 var _gait: float = 0.0
+var _path: PackedVector2Array = PackedVector2Array()
 var _sample: StreetLifeTable.Sample = StreetLifeTable.Sample.new()
 
 
@@ -75,9 +77,14 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 			var frozen: int = _t.ticks(&"flinch_s") + roundi(16.0 * salt)
 			if env.tick - _since > frozen or env.foe_near(pos, FOE_M):
 				_enter(State.RUN if door != StreetEnv.NOWHERE else State.COWER, env.tick)
+				_flee(env)
 		State.RUN:
-			if _walk(door, _t.num(&"run_mps") * (0.9 + 0.2 * salt)):
-				_enter(State.INSIDE, env.tick)
+			if env.open_street and env.tick % REROUTE == 0 and env.foe_near(pos, FOE_M * 1.5):
+				_flee(env)
+			if _walk(_path[0], _t.num(&"run_mps") * (0.9 + 0.2 * salt)):
+				_path.remove_at(0)
+				if _path.is_empty():
+					_enter(State.INSIDE, env.tick)
 		State.INSIDE:
 			if alarm.calm() and alarm.age(env.tick) > roundi(140.0 * salt):
 				_enter(State.GAPE if salt < GAPERS else State.LOOP, env.tick)
@@ -86,6 +93,14 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 			if alarm.calm() and alarm.age(env.tick) > roundi(90.0 * salt):
 				_enter(State.LOOP, env.tick)
 	_shade(env)
+
+
+## Behind a parapet the nearest door will do; on an open pavement, a way out of the fight.
+func _flee(env: StreetEnv) -> void:
+	_path = [door]
+	if env.open_street and exits != null and not exits.ways.is_empty():
+		_path = StreetRoute.pick(pos, exits.ways, exits.kerb_y, env)
+		door = _path[-1]
 
 
 ## Walks inside `lane` (px) only.

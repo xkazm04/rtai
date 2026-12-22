@@ -57,8 +57,8 @@ func _fill(place: StreetPlace, row: Array[StreetPlace]) -> void:
 		return
 	for other: StreetPlace in row:
 		if absf(other.strip.position.y - place.strip.position.y) < PX:
-			place.lend_doors(other, REACH_M * PX)
-	if place.has_exit():
+			place.exits.lend(other.exits, REACH_M * PX)
+	if place.exits.any():
 		_people(place, SHARE)
 		StreetExtras.doorman(place, 0.25)
 		StreetExtras.pass_by(place, 0.3)
@@ -90,8 +90,31 @@ func _building(out: Array[StreetPlace], t: int, body: Rect2) -> void:
 			var c: float = o.rect.get_center().x
 			if c >= x and c < x + w:
 				place.open_wall(o.kind, o.rect)
+		if i == 0:
+			_corner(place, x - PX, base)
+		if i == n - 1:
+			_corner(place, x + w + PX, base)
+		place.exits.kerb_y = _outer_lane(x + w * 0.5, base)
 		_props(place, feet)
 		out.append(place)
+
+
+## Open ground beside the front at `x` (px): somebody can step round the corner.
+func _corner(place: StreetPlace, x: float, base: float) -> void:
+	for y: float in [-1.6, -0.5, 0.5]:
+		if cell(Vector2(x / PX, base / PX + y)) != SimConst.C_WALK:
+			return
+	place.exits.corners.append(Vector2(x, base - 1.2 * PX))
+
+
+## A metre in from the kerb below the wall at (x, base), in px.
+func _outer_lane(x: float, base: float) -> float:
+	var deep: float = 1.5
+	while deep < 9.0 and cell(Vector2(x, base) / PX + Vector2(0.0, deep)) != SimConst.C_LANE:
+		if cell(Vector2(x, base) / PX + Vector2(0.0, deep)) == SimConst.C_PARK:
+			break
+		deep += 0.5
+	return base + maxf(deep - 1.5, 1.0) * PX
 
 
 ## The strip above a lifted roof whose top edge is at `edge`, x .. x + w (px).
@@ -105,6 +128,7 @@ func _north(out: Array[StreetPlace], x: float, w: float, edge: float) -> void:
 		_t, roundi(x) * 37 + roundi(edge), feet.get_center(), feet
 	)
 	place.south = true
+	place.exits.face_away()
 	_props(place, feet)
 	out.append(place)
 

@@ -40,6 +40,7 @@ static func places(table: StreetLifeTable, block: GauntletSegment) -> Array[Stre
 		if low.size.y > 0.3:
 			var south: StreetPlace = _place(table, key + 3, low)
 			south.south = true
+			south.exits.face_away()
 			_furniture(south, table, block, false)
 			_people(south, table, front, 1)
 			StreetExtras.pass_by(south, 0.35)

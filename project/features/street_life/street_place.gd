@@ -41,11 +41,12 @@ var dirty: bool = true
 var struck: bool = false
 ## Spans nobody walks through: props, fixtures.
 var fixed: Array[Vector2] = []
+## The ways off this pavement.
+var exits: StreetExits
 
 var _loop0: int
 var _t: StreetLifeTable
 var _taken: Array[Vector2] = []
-var _ways: Array[Vector2] = []
 
 
 func _init(table: StreetLifeTable, p_key: int, at: Vector2, feet: Rect2) -> void:
@@ -53,6 +54,7 @@ func _init(table: StreetLifeTable, p_key: int, at: Vector2, feet: Rect2) -> void
 	key = p_key
 	centre = at
 	strip = feet
+	exits = StreetExits.new(self)
 	alarm = StreetAlarm.new(table, StreetEnv.unit(key, 1))
 	_loop0 = int(StreetEnv.unit(key, 2) * 5000.0)
 
@@ -113,36 +115,12 @@ func stage(s: StreetLifeTable.Scene, salt: int, at_x: float = INF) -> bool:
 
 ## Nobody looks out of the glass right behind somebody's head.
 func join(p: StreetPerson) -> void:
-	p.door = exit_near(p.pos)
+	p.door = exits.near(p.pos)
+	p.exits = exits
 	people.append(p)
 	for f: StreetFace in faces.duplicate():
 		if not f.upper and absf(f.rect.get_center().x - p.pos.x) < 28.0:
 			faces.erase(f)
-
-
-## Doors of `other`, a front in the same row, that somebody from here could reach in `far` px.
-func lend_doors(other: StreetPlace, far: float) -> void:
-	for d: Rect2 in other.doors:
-		var foot: Vector2 = Vector2(d.get_center().x, d.end.y + 1.0)
-		if absf(foot.x - centre.x) < far and not _ways.has(foot):
-			_ways.append(foot)
-
-
-func has_exit() -> bool:
-	return south or not doors.is_empty() or not _ways.is_empty()
-
-
-## The nearest way in from `at`: a drawn door, or on the south side the wall we look over.
-func exit_near(at: Vector2) -> Vector2:
-	if south:
-		var side: float = 40.0 * (StreetEnv.unit(int(at.x), 3) - 0.5)
-		return Vector2(at.x + side, strip.end.y + 4.0)
-	lend_doors(self, INF)
-	var best: Vector2 = StreetEnv.NOWHERE
-	for foot: Vector2 in _ways:
-		if best == StreetEnv.NOWHERE or absf(foot.x - at.x) < absf(best.x - at.x):
-			best = foot
-	return best
 
 
 ## The middle of a free stretch `half` px to either side, picked by `salt`; INF when full.

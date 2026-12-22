@@ -117,3 +117,17 @@
   671dba290, before the last commit).
 - Seen, not this lane's: a pedestrian the sim walks at 1.4 m/s is drawn lying on the pavement, with
   the life off as well; my umbrella floats over him in the rain still.
+
+## Cycle 9, 04:50: the way out, and the half-size walkers
+
+- The director, on city-arc.mp4: bystanders ran to a door behind the aiming officer. Everybody now
+  picks among all doors of the row and the open corners of its buildings, straight or out along
+  the kerb: never within 3 m of a fighter, never over the line between Rivet and the nearest
+  foe, never ending nearer to the fight. While Rivet is wanted, officers on foot count as a fight
+  about to start, so the pavement clears before one of them draws. Three tests. Not filmed yet.
+- The pale walkers at half size off their shadow: on main too. HumanReact.post put the top-down
+  cower (0.72 x the head's 0.86, about the hidden body) on the whole-figure card that
+  StreetWalkerHit.shove had already placed; its exemption named flinch, stagger and shield only.
+  With this lane's flag the card keeps its place and ducks a little about the boots, for the cower
+  and the trip. Not filmed yet; whether the walker drawn lying down was the trip is open.
+- hunt has the 80 m push (features/roam_fight, their flag).

@@ -12,6 +12,8 @@ var rivet: Vector2 = NOWHERE
 var rain: float = 0.0
 ## Living foes of the fight in the street (world px).
 var foes: PackedVector2Array = PackedVector2Array()
+## No parapet between the pavement and the fight (the city).
+var open_street: bool = false
 
 
 ## An armed foe closer than `m` metres to `at`.

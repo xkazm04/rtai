@@ -105,7 +105,7 @@ func test_a_gun_on_the_pavement_empties_it_before_any_shot() -> void:
 		assert_true(place.stage(_table().scenes[&"argument"], 1))
 		var life: StreetLife = autofree(StreetLife.new())
 		life.places = [place] as Array[StreetPlace]
-		life.open_street = open_street
+		life.env.open_street = open_street
 		life.ears.threats = PackedVector2Array([Vector2(200.0, 120.0)])
 		life.env.foes = life.ears.threats
 		for tick: int in 200:

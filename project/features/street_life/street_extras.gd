@@ -30,7 +30,7 @@ static func doorman(place: StreetPlace, share: float) -> void:
 	if place.doors.is_empty() or StreetEnv.unit(place.key, 14) >= share:
 		return
 	var t: StreetLifeTable = StreetLifeTable.shared()
-	var foot: Vector2 = place.exit_near(place.centre)
+	var foot: Vector2 = place.exits.near(place.centre)
 	if place.fixed.any(func(f: Vector2) -> bool: return foot.x > f.x and foot.x < f.y):
 		return
 	var role: StreetLifeTable.Role = t.scenes[&"doorway"].roles[0]

@@ -26,8 +26,8 @@ var snap_of: Callable = Callable()
 ## Brings places in and drops them round the city's focus; held here (a Callable holds nothing).
 var chunks: StreetChunks = null
 var blocks: StreetBlocks = null
-## The city: fighters may come up on the pavement.
-var open_street: bool = false
+## Whether the police want him (the city); then its own officers count as a fight about to start.
+var wanted_of: Callable = Callable()
 ## Over the city's own crowd; null in the gauntlet, which has none.
 var umbrellas: StreetUmbrellas = null
 var _walls: Dictionary[StreetPlace, StreetWallArt] = {}
@@ -72,7 +72,8 @@ static func mount_city(view: CityView, city: CitySystem) -> StreetLife:
 	life.chunks = StreetChunks.new(life, view, city)
 	view.add_child(life)
 	life._actors(view.actor_layer())
-	life.open_street = true
+	life.env.open_street = true
+	life.wanted_of = func() -> bool: return city.sim.heat_level() > 0
 	life.umbrellas = StreetUmbrellas.new()
 	life.umbrellas.z_index = RenderLayers.z(&"actors") + 1
 	view.actor_layer().add_child(life.umbrellas)
@@ -143,7 +144,11 @@ func step() -> void:
 		for foe: Vector2 in ears.threats:
 			if foe.distance_squared_to(place.centre) < THREAT_PX * THREAT_PX:
 				place.alarm.hold(env.tick)
-				if open_street and place.alarm.calm() and place.strip.grow(BOLT_PX).has_point(foe):
+				if (
+					env.open_street
+					and place.alarm.calm()
+					and place.strip.grow(BOLT_PX).has_point(foe)
+				):
 					place.hear(env.tick, foe)
 		place.step(env)
 	air.step()
@@ -156,7 +161,8 @@ func _notice(tick: int) -> void:
 	env.rivet = rivet_of.call() if rivet_of.is_valid() else StreetEnv.NOWHERE
 	if snap_of.is_valid():
 		_snap = snap_of.call()
-	ears.gather(_snap, env.rivet)
+	var wanted: bool = wanted_of.call() if wanted_of.is_valid() else false
+	ears.gather(_snap, env.rivet, wanted)
 	env.foes = ears.threats
 	if chunks != null:
 		chunks.sync()
