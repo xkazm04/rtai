@@ -219,3 +219,10 @@ its size to the strike's end, the waist holds, no boot is left behind. Not fixed
 metal turns redder on the tick he starts walking, because the run sheet is painted redder than the
 stand and the action follows the sheet its legs come from. Between stand and run without a strike
 the same jump is on main.
+
+## Close (06:40)
+
+- Blind check: a helper got four claw sheets under neutral names and no word on what changed. Mine
+  ranked first and second ("running"), main's third and fourth ("sliding"). Faults he named in mine
+  are in the report's Still weak; the worst is the waist at the boss pitch, running up-left.
+- Gates on ea8a7a207, `--changed=int-n43`: unit 2014 passed, scenarios 24 passed, lint 23 of 23.
