@@ -64,6 +64,25 @@ func test_a_sim_car_is_solid_to_a_body_on_foot() -> void:
 	)
 
 
+## n43 hunt: who has no body in the sim is not carried by a driving car either.
+func test_an_officer_steps_out_of_a_driving_cars_way() -> void:
+	var rec: PackedFloat64Array = PackedFloat64Array()
+	@warning_ignore("return_value_discarded")
+	rec.resize(SimConst.SNAP_STRIDE)
+	rec[1] = SimConst.K_CAR
+	rec[6] = 1.0
+	rec[8] = 17.0
+	var drives: Vector2 = Vector2(RoamCars.REST_MPS, INF)
+	var cars: Array[Vector4] = RoamCars.near(rec, Vector2.ZERO, 30.0, drives)
+	assert_eq(cars.size(), 1)
+	assert_eq(RoamCars.near(rec, Vector2.ZERO, 30.0, Vector2(0.0, RoamCars.REST_MPS)).size(), 0)
+	var man: Vector2 = Vector2(3.0, 0.4)
+	var out: Vector2 = RoamCars.aside(cars, man, 0.45)
+	assert_almost_eq(out.x, man.x, 0.001, "not one step along the road")
+	assert_almost_eq(out.y, VehicleBody.PARKED_HALF.y + 0.45, 0.001, "out by its side")
+	assert_eq(RoamCars.aside(cars, out, 0.45), out, "and stands there")
+
+
 func test_the_stage_takes_only_cars_near_him() -> void:
 	var snap: PackedFloat64Array = PackedFloat64Array()
 	for row: Array in [

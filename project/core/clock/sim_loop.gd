@@ -6,6 +6,8 @@ extends RefCounted
 
 signal replay_started(log: ReplayLog)
 
+## Decisions that are not buttons (cards, routes): recorded with the tape, played with it.
+var choices: ChoiceTape = ChoiceTape.new()
 var _ctx: WorldContext
 var _systems: Array[WorldSystem] = []
 var _input: InputSource = InputSource.new()
@@ -51,6 +53,7 @@ func finish_recording() -> ReplayLog:
 	log.ticks = _ctx.clock.tick()
 	log.final_hash = state_hash()
 	log.timeline.assign(_timeline.lines())
+	log.choices = choices.entries()
 	_timeline.detach()
 	_recording = null
 	_timeline = null
@@ -68,8 +71,10 @@ func step() -> void:
 	var input: TickInput = _input.sample(tick)
 	if _recording != null:
 		_recording.record_input(tick, input)
+	choices.begin_step(tick)
 	for system: WorldSystem in _systems:
 		system.step(tick, input)
+	choices.end_step()
 	_ctx.clock.complete_tick()
 	if _recording != null and _ctx.clock.tick() % ReplayLog.CHECKPOINT_EVERY == 0:
 		_recording.checkpoints.append(state_hash())
@@ -78,11 +83,14 @@ func step() -> void:
 ## Re-runs `log` from its inputs on this (freshly seeded) world and records the result.
 ## Compare with log.first_divergence(result). The world must use log.master_seed.
 func replay(log: ReplayLog) -> ReplayLog:
+	RunMemory.play(log)
 	replay_started.emit(log)
 	set_input(ReplayInput.new(log))
+	choices.play(log.choices)
 	start_recording()
 	while _ctx.clock.tick() < log.ticks:
 		step()
+	choices.play_last()
 	return finish_recording()
 
 

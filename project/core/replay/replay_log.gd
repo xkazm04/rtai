@@ -13,6 +13,8 @@ var ticks: int = 0
 var final_hash: String = ""
 var checkpoints: Array[String] = []
 var timeline: Array[String] = []
+## ChoiceTape entries [tick, inside, kind, value]; saved only when a run took one.
+var choices: Array[Array] = []
 var _change_ticks: Array[int] = []
 var _change_inputs: Array[int] = []
 var _unbound_flags: Array[String] = launch_flags()
@@ -21,6 +23,7 @@ var _unbound_flags: Array[String] = launch_flags()
 func _init(p_master_seed: int = 0, p_build: String = build_id()) -> void:
 	master_seed = p_master_seed
 	build = p_build
+	RunMemory.stamp(self)
 
 
 ## Snapshot the launch at record time for worlds with no player-controls binding (e.g. city).
@@ -60,6 +63,7 @@ static func load_file(path: String) -> ReplayLog:
 		return null
 	var log: ReplayLog = ReplayLog.new(_int(d.get("master_seed")), str(d.get("build", "")))
 	log._unbound_flags.clear()
+	RunMemory.read(log, d)
 	var options: Dictionary = {"controls": d.controls} if d.has("controls") else {}
 	if d.has("flags"):
 		var flags: Array = d.flags if d.flags is Array else []
@@ -67,11 +71,9 @@ static func load_file(path: String) -> ReplayLog:
 			Log.error("replay", "%s: flags must be an array of strings" % path)
 			return null
 		options["flags"] = flags
-	if d.get("externals") is Array:  # inputs from outside the game, by tick (--ringside)
-		options["externals"] = d.externals
-	if d.get("start_cash") is float or d.get("start_cash") is int:  # the run's starting cash
-		options["start_cash"] = _int(d.start_cash)
+	_outside(d, options)
 	log.set_meta(&"record_options", options)
+	log.choices = ChoiceTape.normalised(d.get("choices"))
 	log.ticks = _int(d.get("ticks"))
 	log.final_hash = str(d.get("final_hash", ""))
 	var saved_checkpoints: Array = d.get("checkpoints", [])
@@ -82,6 +84,17 @@ static func load_file(path: String) -> ReplayLog:
 		log._change_ticks.append(_int(input_ticks[i]))
 		log._change_inputs.append(_int(inputs[i]))
 	return log
+
+
+## What the tape needs from outside the input words, each only when it has it.
+static func _outside(d: Dictionary, options: Dictionary) -> void:
+	if d.get("externals") is Array:  # inputs from outside the game, by tick (--ringside)
+		options["externals"] = d.externals
+	for key: String in ["run", "fault"]:  # dev/fuzz: the waves run it opens, the rule it breaks
+		if d.get(key) is Dictionary:
+			options[key] = d[key]
+	if d.get("start_cash") is float or d.get("start_cash") is int:  # the run's starting cash
+		options["start_cash"] = _int(d.start_cash)
 
 
 ## JSON numbers arrive as floats (DAT-05); anything that is not a number reads as -1.
@@ -166,10 +179,12 @@ func to_dict() -> Dictionary:
 		"input_ticks": _change_ticks,
 		"inputs": _change_inputs,
 	}
+	if not choices.is_empty():
+		tape["choices"] = choices
 	var options: Dictionary = get_meta(&"record_options", {})
 	if options.is_empty() and not _unbound_flags.is_empty():
 		tape["flags"] = _unbound_flags
-	return tape.merged(options)
+	return RunMemory.write(self, tape.merged(options))
 
 
 func save(path: String) -> Error:

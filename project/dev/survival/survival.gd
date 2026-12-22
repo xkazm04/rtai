@@ -12,6 +12,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pick-view",
 	"--wave-timeout",
 	"--pick-hold",
+	"--tape",
 ]
 const RUN_TICKS: int = 216000
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
@@ -37,11 +38,12 @@ var view: CollectCallView
 var _path: String
 var _rear: int = 0
 var _directional: int = 0
+var _tape: WaveTape
 
 
 func _ready() -> void:
 	var args: ArenaArgs = TestModeLaunch.attach(self)  # n36 testmenu: the menu's handoff
-	var problem: String = StreetEntry.invalid_flag(args, KNOWN_FLAGS)
+	var problem: String = StreetEntry.invalid_flag(args, _own_flags())
 	if not problem.is_empty():
 		Log.error("survival", "invalid argument %s" % problem)
 		get_tree().quit(2)
@@ -71,12 +73,17 @@ func _ready() -> void:
 	)
 	RunMeta.open_run(session, run, waves, args.text("--start-loadout"))  # wk 02
 	_arrange()
+	_tape = WaveTape.attach(WaveCase.from_args(&"survival", run, args), session, waves, args)
 	@warning_ignore("return_value_discarded")
 	session.stage.arena.struck.connect(_impact)
 	if DisplayServer.get_name() == "headless":
 		_simulate()
 	else:
 		_open_view(args)
+
+
+func _own_flags() -> PackedStringArray:
+	return KNOWN_FLAGS
 
 
 ## A dev entry built on this one changes the waves here, before the first tick.
@@ -196,6 +203,9 @@ func _exit_tree() -> void:
 		Log.error("survival", "cannot write result to %s" % _path)
 		get_tree().quit(1)
 	RunMeta.close(run, &"survival", waves != null and waves.done)  # wk 02 CL-11/CL-14
+	if _tape != null:
+		@warning_ignore("return_value_discarded")
+		_tape.close()
 	session.close()
 
 

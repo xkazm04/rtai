@@ -2233,6 +2233,24 @@
         "on"
       ]
     },
+    "hunt_n43": {
+      "added": "2026-12-22",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-22 DECISION n43 hunt",
+      "default": "off",
+      "flag": "--hunt-n43",
+      "kind": "experiment",
+      "lane": "n43-hunt",
+      "note": "Fixes of rules the fuzzer broke on main: a thrown body stops at the near side of a wall and a tackle slides instead of jumping.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "hunters_n43": {
       "added": "2026-12-22",
       "area": "03",

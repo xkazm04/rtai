@@ -92,6 +92,8 @@ func setup(ctx: WorldContext) -> void:
 func step(p_tick: int, tick_input: TickInput) -> void:
 	var from: Vector2 = arena.rivet.pos
 	var hp: float = arena.rivet.hp
+	if arena.settle != null:  # n43 hunt
+		arena.settle.begin(arena.hostiles)
 	RivetBlast.cull_at_tick(dodges, arena, walls, p_tick)
 	super.step(p_tick, tick_input)
 	if shots_fired > _shots_before:
@@ -130,13 +132,18 @@ func write_state(out: StreamPeerBuffer) -> void:
 func _collide(p: Vector2) -> Vector2:
 	var r: float = arena.tuning.rivet["radius_m"]
 	var out: Vector2 = walls.push_out(p, r)
+	if arena.settle != null and out != p:  # n43 hunt: a dash never ends behind the wall
+		out = BodySettle.step_of(arena.rivet.pos, p, r, walls)
 	return cells.push_out(out, r) if cells != null else out
 
 
 func _collide_hostiles() -> void:
+	var settle: BodySettle = arena.settle  # n43 hunt
 	for h: Fighter in arena.hostiles:
+		if settle != null and not h.alive():
+			settle.fall(h, walls)
 		if h.alive():
-			h.pos = walls.push_out(h.pos, h.radius_m)
+			h.pos = settle.place(h, walls) if settle else walls.push_out(h.pos, h.radius_m)
 			h.pos = cells.push_out(h.pos, h.radius_m) if cells != null else h.pos
 
 

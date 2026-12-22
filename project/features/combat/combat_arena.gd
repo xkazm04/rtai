@@ -54,6 +54,7 @@ var guard: PlayerGuard = null
 ## Weekend lab: stance, parry and overclock; null with their flags off.
 var duel: Duel = Duel.from_flags()
 var walls: ArenaWalls = null
+var settle: BodySettle = BodySettle.make()  # n43 hunt: thrown bodies (null = --hunt-n43 off)
 ## Area effects start with the first GunHand shot, so quest 1 (no gun) keeps its goldens.
 var areas: FightAreas = null
 var hit_dir: Vector2 = Vector2.ZERO
@@ -228,6 +229,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(tazer_hits)
 	if tazer != null:
 		tazer.write_state(out)
+	if settle != null:
+		settle.write_state(out)
 	if areas != null:
 		areas.write_state(out)
 	if duel != null:

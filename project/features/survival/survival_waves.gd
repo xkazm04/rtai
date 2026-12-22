@@ -62,6 +62,11 @@ func _between(stage: ArenaStage, tick: int) -> void:
 	_schedule(stage, tick)
 
 
+func write_state(out: StreamPeerBuffer) -> void:
+	super.write_state(out)
+	out.put_32(_rest_left)
+
+
 func resting() -> bool:
 	return _rest_left > 0 and not done and pending.is_empty()
 
