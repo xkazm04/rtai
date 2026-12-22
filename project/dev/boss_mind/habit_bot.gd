@@ -6,12 +6,17 @@ extends InputSource
 ##   count    parries on the count of the tell (deaf to a held beat); what no parry takes, it rolls
 ##            straight back from
 ##   release  parries (or rolls) on the real release
+##   react    parries on the count, but when he sees the tell stop he waits and presses a human
+##            reaction (REACT, give or take REACT_OFF ticks) after it moves again
 ##   left / right   rolls every blow to one side (the boss's), on the count
 ##   mixed    parry, block, roll left, roll right, on the count or on the release, by the dice
 ##   block    the guard up through every tell
 
 const COUNT: StringName = &"count"
 const RELEASE: StringName = &"release"
+const REACT: StringName = &"react"
+const REACT_TICKS: int = 15
+const REACT_OFF: int = 3
 const LEFT: StringName = &"left"
 const RIGHT: StringName = &"right"
 const MIXED: StringName = &"mixed"
@@ -40,6 +45,9 @@ var _guard: int = 0
 var _spent: bool = false
 ## This blow is answered on its release, not on the count.
 var _waits: bool = false
+## The tick the stopped tell last stood still (REACT), -1 = it never stopped.
+var _stood: int = -1
+var _late: int = 0
 
 
 func _init(p_stage: ArenaStage, p_actions: PlayerActions, plan: String, salt: int) -> void:
@@ -104,17 +112,23 @@ func _read(f: BossFight, tick: int) -> void:
 		_seen = f.attack
 		_told = tick - f.t
 		_spent = false
+		_stood = -1
+		_late = REACT_TICKS + _rng.randi_range(-REACT_OFF, REACT_OFF)
 		_off = _rng.randi_range(-HAND, HAND)
 		_answer = _pick(f, habit(tick))
 		_waits = habit(tick) == RELEASE
 		if habit(tick) == MIXED:  # his timing is mixed too, not only what he does
 			_waits = _rng.randi_range(0, 1) == 1
+	elif f.t == _seen_t:
+		_stood = tick
 	_seen_t = f.t
 
 
 func _pick(f: BossFight, id: StringName) -> StringName:
 	if id == MIXED:
 		id = [COUNT, BLOCK, LEFT, RIGHT][_rng.randi_range(0, 3)]
+	if id == REACT:
+		id = COUNT
 	if id in [COUNT, RELEASE] and not f.attack.parryable:
 		return BACK
 	if id == BLOCK and not f.attack.blockable:
@@ -132,6 +146,8 @@ func _left(f: BossFight, tick: int) -> int:
 	var seen: int = BossBotDuel.eta(f, me.pos, me.radius_m)
 	if _waits:
 		return seen
+	if habit(tick) == REACT and _stood >= 0:
+		return _early() + _off + _late - (tick - _stood)
 	return seen - f.tell_left() + f.attack.windup - (tick - _told)
 
 

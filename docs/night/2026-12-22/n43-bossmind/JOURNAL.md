@@ -144,3 +144,20 @@ Mixed players are still bet against on 3 to 5 % of blows. The roller's first bet
 
 *First clip looked at* (King phase 3, rolls left): he turns and steps down the road after the roll and the blow lands
 where it ends. It reads from the body. The held beat and the lost bet have not been looked at yet.
+
+## Cycle 6 (04:25): can a person answer the held beat?
+
+The waiting bot reads the sim, so it proves nothing about a hand. New bot `react`: parries on the count, but when it
+sees the tell stop it presses 250 ms (give or take 50) after it moves again. Phase 3 Krump and phase 1 Torque, seeds
+1-4, 90 s, he released with 16 ticks left: it parried 18 of 21 held blows; the player deaf to the hold parried 0 of 63.
+
+The parry counts only in the last 8 ticks, so 16 ticks asks for a press 133 to 267 ms after the release, 21 ticks for
+217 to 350 ms, about what a quick jab asks. Set to 21 (`hold.at_s` .27 to .35). On Krump the bot's result is the same at
+both (3 of 14 still hit), so this rests on the timing, not on a measured gain. The hold can now begin up to three ticks
+before the aim locks; the lock itself still comes 18 ticks before the blow, as on any blow.
+
+Seen in the same runs, to fix next: Torque holds his cross against a player who rolls straight back, and it missed
+19 of 19 times. He is already out of reach; it is a wasted bet.
+
+Clips `krump-switch-on/off` are NOT usable yet: the film shows Krump down and being hit at a moment where the lab's run
+of the same seed has him swinging. Being compared.
