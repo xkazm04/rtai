@@ -1,8 +1,15 @@
-# n43-hunters: the squad knows only what it saw or heard (`--hunters-n43`, off by default)
+# n43-hunters: the squad knows only what it saw or heard
+
+Two flags, both off by default, so each half can be judged by playing it:
+
+- `--hunters-n43`: the **senses**. What they see and hear, the search, "Where'd he go?", claw men
+  walking round cars, the rocket man's fix. `--n43=on` turns it on.
+- `--hunters-plans`: the **plans**. Habits, tactics and their shouts, the split ring, men sent behind a
+  turtle, the stand-off rule, the last winch. Needs `--hunters-n43=on`; `--n43=on` leaves it off.
 
 ## Known faults, first
 
-1. **Seed 43022, kite bot: 51.0 s without a hit** on the final code (main 11.9 s, but main's bot died
+1. **Plans: seed 43022, kite bot: 51.0 s without a hit** with both flags (main 11.9 s, but main's bot died
    in wave 2 and this one lived to wave 4, so it is not the same fight). The trace shows two causes:
    - A patrol cop stands on one spot for at least 36 s, 4 m from Rivet, with an attack token and no
      clear shot. My own stand-off rule (`SquadStandoff`) walks a gunman in to 5 m and holds him there.
@@ -10,13 +17,21 @@
    Letting the cop go inside 5 m (c6f8f96c7) made it 60.0 s, the point where the lab stops: the cop
    moved and died, and the winch was then alone for nearly a minute **on main's rules**. It is taken
    back (ccfa8427c). So a lone winch cannot catch a runner under main's rules either (one run).
-2. **The turtle bot dies sooner with the flag**, on both seeds measured (43001, 43002): at 104 s and
-   90 s in wave 2, on main at 190 s and 177 s in wave 3. Attacks per minute are not higher (120
-   against 146). He guards as much (56 % and 58 % of the time, main 53 % and 58 %) but dies after 238
-   and 129 attacks, on main after 420 and 358: more of each attack gets through. The logs do not record
-   where a hit came from, so whether it is from behind or outside the arm is **not known**. This is the
-   "hidden difficulty" risk of the brief, and it is open.
-3. **"Cut him off!" hardly ever comes.** In the four final kite fights that plan stood for no tick:
+   With the senses alone the longest stretch there is 9.5 s, but that bot died in wave 2 and never met
+   the winch alone: not proof that the senses are free of it.
+2. **The turtle bot can die much sooner, and which half does it is not settled.** Time of death:
+
+   | seed | main | senses alone | both |
+   |---|---|---|---|
+   | 43001 | 190 s, wave 3 | 113 s, wave 2 | 104 s, wave 2 |
+   | 43002 | 177 s, wave 3 | 188 s, wave 4 | 90 s, wave 2 |
+
+   On 43002 the early death needs the plans; on 43001 the senses alone bring it. One fight a cell.
+   Attacks per minute: main 152 and 141, senses 171 and 122, both 147 and 93. With both flags he guards
+   as much as on main (56 % and 58 % of the time, main 53 % and 58 %) and dies after 238 and 129
+   attacks, on main after 420 and 358. The logs do not record where a hit came from, so whether it is
+   from behind or outside the arm is **not known**. This is the "hidden difficulty" risk of the brief.
+3. **Plans: "Cut him off!" hardly ever comes.** In the four final kite fights that plan stood for no tick:
    the kite bot is read as a camper (flush) or as nothing (ring).
 
 ## How it plays against main
@@ -48,6 +63,7 @@ turtle, brawl (127 -> 109) and slip (129 -> 109).
 | fefbb3451 | "Get behind him!" sends men with a move of their own too; the stand-off rule (fault 1) |
 | b11db29a8 | a claw man really comes round a parked car |
 | 0095ebbcb | a last winch fights by main's rules; nobody shouts "Flush him out!" |
+| e64c6f7d6 | the senses and the plans on two flags |
 | 5162d0066, 0327aa452, d2e007d1e | merges of n43-conductor; 163cb49e8 makes the two read the same place |
 
 **Two commit messages are wrong.** d4f9d0927 says the rocket man's stall is fixed; it was not until
@@ -67,22 +83,26 @@ step with the flag off), but it did not shorten the stretch on 43022. It is kept
 ## See it
 
 `node tools/dev/run.mjs dev/squad_belief/show.tscn --windowed --case=hide --hunters-n43=on`
+and for the plans `--case=turtle --guns --hunters-n43=on --hunters-plans=on`
 (cases hide, away, camp, turtle, kite; `--guns` for SWAT and contractors)
 
 ## Measured (4 waves, average bot)
 
 Longest stretch without a hit, kite bot, main -> flag, final code:
 
-| seed | main | flag |
-|---|---|---|
-| 43003 | 9.0 s | 6.8 s |
-| 43021 | 45.6 s | 20.1 s |
-| 43022 | 11.9 s | **51.0 s** |
-| 43023 | 6.7 s | 9.4 s |
+| seed | main | senses alone | both |
+|---|---|---|---|
+| 43003 | 9.0 s | 10.8 s | 6.8 s |
+| 43021 | 45.6 s | not run | 20.1 s |
+| 43022 | 11.9 s | 9.5 s | **51.0 s** |
+| 43023 | 6.7 s | not run | 9.4 s |
 
-Turtle bot, seeds 43001 and 43002, final code:
+"Both" was measured before the split; kite 43003 run again after it ends on the same tick. The senses
+alone and the main bot died in wave 2 on 43003 and 43022, with both flags later.
 
-| | main | flag |
+Turtle bot, seeds 43001 and 43002, both flags (senses alone: at his back 0.63):
+
+| | main | both flags |
 |---|---|---|
 | share of time somebody is at his back | 0.64 | 0.60 |
 | on the far side when the order comes, of the men near him | 2.5 of 5.2 (48 %) | 1.2 of 4.8 (24 %) |
@@ -93,7 +113,7 @@ On main nobody calls; the count is taken when the order would have come. So the 
 flanked more often than on main, and that the order moves men is a hint, not proof: 6 orders
 on two seeds, and those fights started with fewer men on the far side.
 
-Older code (before the split), attacks per minute, main -> flag: camp 97 -> 95, duel 140 -> 128, rush
+Older code (before the ring was split in two), attacks per minute, main -> flag: camp 97 -> 95, duel 140 -> 128, rush
 132 -> 142, turtle 146 -> 105, brawl 127 -> 109 (seeds 43001-6), kite 122 -> 125.
 
 **Not proved:** the brief's "no stalled wave on 24 seeds". The final code was run on 6 seeds (4
@@ -109,13 +129,15 @@ the final code was not measured with it.
 
 ## Checks
 
-Run on ccfa8427c; only this report and the journal came after.
+Run on e64c6f7d6, the split; only documents came after.
 
-- `run_unit --changed=int-n43`: 4367 passed, 0 failed, 0 skipped.
-- `run_scenarios --changed=int-n43`: 42 of 42 passed.
-- `lint.mjs`: all 23 checks pass over 4475 files.
-- Digests: no golden, replay or parity file changed, and the replay scenarios pass with the flag off.
-- Not run: the full suites, and the final code with `--conductor-n43=on` or `--n43=on`.
+- `run_unit --changed=int-n43`: 4382 passed, 0 failed, 0 skipped.
+- `run_scenarios --changed=int-n43`: 50 of 50 passed.
+- Full lint: all 23 checks pass over 4475 files.
+- Digests: no golden, replay or parity file changed; the replay scenarios pass with both flags off.
+- Split: `--n43=on` leaves the plans off, the plans do nothing without the senses, and with the plans off
+  no plan reaches the conductor (unit tests).
+- Not run: the full suites, and fights of the final code with `--conductor-n43=on` or `--n43=on`.
 
 The hunt lane ran all ten lanes together at b11db29a8 (round 5, 21 runs): no fault for any lane. The
 later commits are not in a hunt round.
@@ -127,9 +149,10 @@ turtle on/off and hide on/off, with stills and `frames.json`.
 
 ## Calls for the owner
 
-1. Keep the squad's blindness? Recommendation: yes. It is the part you feel, and it stands on its own.
-2. Keep the plans and shouts on together with it? Recommendation: not before faults 1 and 2 are
-   understood; the turtle dying in about half the time could come from the plans.
+1. Keep the senses (`--hunters-n43`)? Recommendation: yes, play them first and alone. It is the part you
+   feel. Watch whether a raised guard still holds as long as you expect (fault 2).
+2. Turn on the plans (`--hunters-plans`) as well? Recommendation: not yet. Fault 1 is theirs, and the
+   turtle needs about ten seeds for each setting (main, senses, both) before anybody can say who costs what.
 3. The winch against a player who runs. Recommendation: a small piece of work on the winch himself, with
    or without this flag.
 
@@ -137,4 +160,4 @@ turtle on/off and hide on/off, with stills and `frames.json`.
 
 - Kiting is misread, so its plan and shout are close to dead.
 - Orders were counted on two seeds and one bot style.
-- The search looks good in the staged scene; nobody but a bot has played against it.
+- The search reads well in one staged scene; nobody but a bot has played against it.

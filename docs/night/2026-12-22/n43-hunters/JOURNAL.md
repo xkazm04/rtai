@@ -190,3 +190,23 @@ winch alone, on main's rules, threw at a runner for nearly a minute. Reverted (c
 at the order and 8 s later: 24 -> 59 % with the flag, 48 -> 45 % at the same moment without. The count
 rises in 9 of 13 cases without any order, so my "7 of 8" from 06:00 proved little. A hint, not proof.
 The turtle bot dies sooner with the flag on both seeds (104 and 90 s against 190 and 177 s).
+
+## 07:20 The senses and the plans on two flags
+
+`--hunters-plans` (off, needs `--hunters-n43`, not switched on by `--n43=on`). Only wiring: with both on,
+kite 43003 ends on the same tick as before (13052). The first look at the halves does not settle who
+costs the turtle bot his life: 43001 main 190 s, senses 113 s, both 104 s; 43002 177, 188, 90 s.
+
+## 07:37 The turtle lab: the rule, written before the first fight
+
+Question: is the fight harder for a turtle with the senses alone, or with senses and plans?
+- Bot: average skill, turtle style, 4 waves. Ten new seeds, 43101 to 43110, never run before. Three
+  settings on the code of e64c6f7d6: main (both flags off), senses alone, both.
+- A life is the time from the start to his death. A run that ends with him alive (four waves done, or
+  stopped by the lab) counts as longer than any death and is printed as "alive".
+- A setting is HARDER when its median life over the ten seeds is more than 20 % below main's AND he dies
+  earlier than on main on at least 7 of the 10 seeds. Anything else is "not shown harder", which is not
+  the same as "shown to be equal".
+- If time runs out, only seeds with all three fights count, and the count is given.
+- Nothing is tuned on the result. No seed is dropped or replaced.
+- What I expect: both HARDER, senses alone not shown harder.
