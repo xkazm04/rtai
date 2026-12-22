@@ -90,11 +90,11 @@ func _invalid_arg(args: ArenaArgs) -> String:
 
 
 func _open_view(film: bool) -> void:
-	_arrange()
+	_set_crowd()
 	super._open_view(film)
 
 
-func _arrange() -> void:
+func _set_crowd() -> void:
 	if _rival:
 		session.stage.arena.squad_ai.pit.conductor = Rival.new()
 	if _crowd.is_empty():
@@ -107,7 +107,7 @@ func _arrange() -> void:
 
 
 func _run_headless() -> void:
-	_arrange()
+	_set_crowd()
 	_beats.watch(session.stage.arena)
 	while not waves.done and session.tick() < RUN_TICKS:
 		session.step()
