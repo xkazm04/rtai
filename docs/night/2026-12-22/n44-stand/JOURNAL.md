@@ -119,3 +119,18 @@ told nothing about a change. "Same robot, build, material and light?"
 - Two fresh blind readers, boss pitch only: A2 alone 2 yes, 5 nearly, 1 no (the salmon run); A2 and the graded
   run 1 yes, 7 nearly, 0 no. On main: 0 yes, 4 nearly, 4 no. What they still name: runs have more
   contrast than the calm stand, and the down-left run shrinks its body under the head (pair 4).
+
+## Cycle 4 (11:50): he shrank in every block, and what the frames say
+
+- Looked at the guard and hit rows at their drawn size beside the new stand: at the boss pitch the crossed
+  arms and the thrown-back pose came out a fifth too small (sizes 1.211 and 1.243: the arms hide the
+  helmet, so its width was misread). Heads matched row to row are one size: now one size a sheet, from
+  the open guard, with a test. This was in the first commit of this lane, never on main.
+- The table's metal is 174 115 83 (street) and 134 95 68 (boss); the numbers in the note for `roll`
+  and `slide` above were an early reading. `RivetLevel` levels whatever has a row, so nothing to redo.
+- Metal over his whole body in captured frames, stand against run, distance in rgb, mean of eight
+  facings (worst): street 14.1 (19) to 4.2 (10); boss 7.9 (17) to 4.5 (8).
+- Helmet width, stand over walk and run: street 1.02 to 1.28, now 0.95 to 1.05; boss 0.92 to 1.14, now
+  0.97 to 1.02 (heads matched drawing to drawing, `reg.py` in the lane's scratch).
+- The prediction asked for 1.00 and one robot. Width and metal hold within 5 %. "One robot" holds as
+  "nearly": no reader says no any more, and most say nearly.

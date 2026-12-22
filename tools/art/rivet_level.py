@@ -25,6 +25,8 @@ GRADE = {
     "p55/rivet_walk8": (0.79, 0.83, 0.75),
     "p55/rivet_run8": (0.78, 0.83, 0.75),
 }
+# Both sheets are painted at one size (heads matched row to row: within 3 % at the boss pitch), and only
+# the open guard shows the whole helmet: crossed arms or a thrown-back head read up to 24 % too wide.
 SIZED = ("rivet_guard", "rivet_beat")
 # The strike grids' sizes are the spec's (rivet_hips.json) but for the facing away: there the ear
 # discs had passed for the helmet. Read off a sheet of heads at 4x (row 4 = straight away).
@@ -116,8 +118,9 @@ def main() -> None:
             cols, rows = SHEETS[name.split("/", 1)[1]]
             row = {"by": 1 if rows == 1 else cols, "gain": gains}
             if name.split("/")[1] in SIZED:
-                wide = hips.sizes(name, hips.cells(hips.ART / f"{name}.png", cols, rows), None)
-                row["size"] = plain([round(v * hips.STAND_FIT[art], 3) for v in wide[::cols]])
+                guard = f"{art}/{SIZED[0]}"
+                wide = hips.sizes(guard, hips.cells(hips.ART / f"{guard}.png", cols, rows), None)
+                row["size"] = plain([round(wide[0] * hips.STAND_FIT[art], 3)] * rows)
                 print(name, "size", row["size"])
             if name in AWAY:
                 row["size"] = list(json.loads(hips.SPEC.read_text(encoding="utf-8"))["sheets"][name]["size"])

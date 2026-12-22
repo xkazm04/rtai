@@ -123,6 +123,18 @@ func test_the_graded_run_is_the_same_grid() -> void:
 	assert_eq(drawn.get_size(), shipped.get_size())
 
 
+## Crossed arms once read as a wider helmet, and he shrank by a fifth in every block.
+func test_he_keeps_his_size_in_a_block_and_a_hit() -> void:
+	_flags("on")
+	for art: String in ["p55", "p70"]:
+		for sheet: String in ["rivet_guard.png", "rivet_beat.png"]:
+			var path: String = RivetStrips.DIR + art + "/" + sheet
+			var first: float = RivetLevel.size(path, 0)
+			assert_between(first, 0.95, 1.15, path)
+			for frame: int in 20:
+				assert_eq(RivetLevel.size(path, frame), first, "%s %d" % [path, frame])
+
+
 ## Up-left at the boss pitch the strike's body turns about the collar; his running legs do not.
 func test_the_bent_strike_turns_over_legs_that_stay() -> void:
 	ViewMode._shared = ViewMode.of("tilt")
