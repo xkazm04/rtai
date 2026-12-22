@@ -57,11 +57,13 @@ func _draw() -> void:
 	for p: StreetPerson in out:
 		_person(p)
 	drawn = out.size()
-	draw_set_transform(Vector2.ZERO)
 	for place: StreetPlace in places:
 		for a: Rect2 in place.awnings:
 			if view.grow(80.0).has_point(a.get_center()):
-				StreetPropArt.awning(self, a, place.awning_k, place.key)
+				# From its own corner: at city coordinates a stripe is too thin to triangulate.
+				draw_set_transform(a.position)
+				StreetPropArt.awning(self, Rect2(Vector2.ZERO, a.size), place.awning_k, place.key)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _person(p: StreetPerson) -> void:
