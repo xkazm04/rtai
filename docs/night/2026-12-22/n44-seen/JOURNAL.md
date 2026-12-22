@@ -137,3 +137,6 @@ Krump's canopy the two are nearly alike. Kept 70 %. What it costs: whatever is i
 
 Behind a building (Rivet moved there by hand, 12 frames): main shows a cap and a black diamond, 41.7 %
 of frames half seen or marked; with the flag 100 %.
+
+Final: the three "on" clips and all stills re-made at 70 % (12:00-12:07); the watch points hold in
+both arms (Torque 3.0 s and 7.0 s, Krump 17.0 s, gauntlet 9.8 s).
