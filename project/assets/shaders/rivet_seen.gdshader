@@ -7,7 +7,7 @@ shader_type canvas_item;
 uniform vec4 paper : source_color = vec4(0.949, 0.910, 0.835, 1.0);  // palette.json `paper`
 uniform float width_px = 1.0;   // the keyline's width in screen pixels
 uniform float strength = 0.9;   // the keyline's opacity (CardKeyline); 0 = the cards have none
-uniform float fill = 0.55;       // how strongly his flat fills print
+uniform float fill = 0.7;       // how strongly his flat fills print
 uniform float ink_lo = 0.10;    // luminance below which a texel is ink ...
 uniform float ink_hi = 0.24;    // ... and above which it is a flat
 uniform float red_gate = 0.30;  // red over the other channels: the hazard collar prints in full

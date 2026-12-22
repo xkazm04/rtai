@@ -73,3 +73,67 @@ matter of moments (rolls behind crates, a slam on top of him), and those are the
 - One city frame (tick 804) reads 76 % in both arms with nothing over him: a fault of the meter in
   that frame, not cover. Left in the numbers.
 - The table of cycle 1 was taken at a 50 % fill; the kept value is 55 %.
+
+## Cycle 3: final numbers and the blind reading (11:05-11:15)
+
+Re-measured at the kept 55 % fill (same runs as cycle 1): the "off" column is identical, "on" as well
+to the third decimal. Half seen / 80 % seen / mean, off -> on: gauntlet seed 1 waves 2-3
+98.1 -> 100 / 96.2 -> 100 / .950 -> .995; Torque 97.1 -> 100 / 87.9 -> 100 / .879 -> .998; Krump
+97.0 -> 100 / 87.4 -> 100 / .869 -> .997; King 100 -> 100 / 96.4 -> 100 / .914 -> .997; Kronk
+100 -> 100 / 92.1 -> 100 / .906 -> .998.
+
+Blind reading: the 12 moments where main shows least of him (Torque 3, Krump 3, King 2, Kronk 1,
+gauntlet 3), cropped to 800x450 so that he is not mid-frame, no labels. Two helpers, each saw every
+moment once, half of them off and half on.
+
+| | found | ease 1-5 (mean) |
+|---|---|---|
+| off | 9 of 12 | 2.1 |
+| on | 12 of 12 | 3.6 |
+
+The three misses are Torque 444, Torque 840 and Krump 1380. What they disliked with the flag on: over
+the pale crates the boards show through the ball, and he can read as on top of the crates and not
+behind them. Kept: the alternative on main is that he is not there.
+
+## Cycle 4: my "before" was unfair to main (11:25-11:50)
+
+Looking at the roof case I found a fault in my own instrument. Both arms came from one run with the
+flag ON, and "off" only hid the second print. But the flag also leaves out the ink capsules with which
+main marks him behind crates, Kronk and roofs, so the "off" pictures of cycles 1-3, the stills and
+the first blind reading showed a main with no capsule. The "off" shares above are "visible", not the
+brief's "visible or marked". The takes were right: they are two runs, flag off and flag on.
+Fixed: the meter now draws the off arm by main's rules (`dev/seen/seen_main.gd`) and counts the
+capsule (`off_marked`). Every number, still and blind answer above this line is replaced below.
+
+Fair numbers (`off` = main as it is, its capsule counted as a mark), fill 55 %, same frame for both arms:
+
+| run | frames | half seen or marked | 80 % | mean | worst frame |
+|---|---|---|---|---|---|
+| gauntlet seed 1, waves 2-3 | 157 | 98.1 -> 100 | 96.2 -> 100 | .950 -> .995 | .46 -> .94 |
+| Torque | 140 | 97.1 -> 100 | 88.6 -> 100 | .882 -> .998 | .04 -> .99 |
+| Krump | 135 | 97.0 -> 100 | 87.4 -> 100 | .870 -> .997 | .00 -> .92 |
+| King | 140 | 100 -> 100 | 96.4 -> 100 | .914 -> .997 | .50 -> .99 |
+| Kronk | 140 | 100 -> 100 | 93.6 -> 100 | .907 -> .998 | .67 -> .99 |
+
+Main's capsule moves these by a point at most: it is cut to the prop and lands beside a roll.
+
+Blind reading again, two new helpers, new crops, main drawn as main (12 moments, each seen once by
+each helper, half off and half on):
+
+| | found | ease 1-5 (mean) |
+|---|---|---|
+| off | 9 of 12 | 2.0 |
+| on | 12 of 12 | 3.7 |
+
+One helper missed Krump 1380, Torque 444 and Torque 840 with the flag off. With it on, both still
+note the crate boards showing through him, and that he can look as if he were on top of the crates.
+
+## Cycle 5: the fill goes to 70 % (11:45-11:55)
+
+Three of the four blind readers complained about the boards showing through him, so the same Torque and Krump
+moments were drawn at 70 % beside 55 %. On the crates he keeps his brown and reads as one body; on
+Krump's canopy the two are nearly alike. Kept 70 %. What it costs: whatever is in front of him keeps
+30 % of itself over his figure and no more. The table and the blind readings above are from 55 %.
+
+Behind a building (Rivet moved there by hand, 12 frames): main shows a cap and a black diamond, 41.7 %
+of frames half seen or marked; with the flag 100 %.

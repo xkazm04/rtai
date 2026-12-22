@@ -4,13 +4,14 @@ extends Node
 ## frame a few times: his figure on top of everything and tinted (his whole silhouette), then as
 ## the game shows it, tinted and not, without and with the second print (RivetSeen). A pixel of the
 ## silhouette counts as seen when tinting him changes it. Both arms come from the same frame, so
-## the numbers pair exactly. Needs a window.
+## the numbers pair exactly. "off" is main (seen_main.gd), its ink capsules counted in off_marked.
 ##   GTAI_SEEN_SCENE res:// path   GTAI_SEEN_OUT absolute folder (rows.json, stills)
 ##   GTAI_SEEN_FROM / _TO ticks    GTAI_SEEN_EVERY ticks (default 6)
 ##   GTAI_SEEN_RIVAL=ink the ink figure in place of the second print (seen_ink.gdshader)
 ##   GTAI_SEEN_STILLS most stills kept   GTAI_SEEN_BELOW keep one when he shows less than this
 
 const Pixels = preload("res://dev/seen/seen_pixels.gd")
+const MainRule = preload("res://dev/seen/seen_main.gd")
 const TINT: Color = Color(0.1, 5.0, 0.1)
 const BOX: Vector2i = Vector2i(220, 240)
 const TOP_Z: int = 4000
@@ -88,12 +89,13 @@ func _sample(tick: int) -> void:
 		return
 	get_tree().paused = true
 	var feet: Vector2 = rig.get_global_transform_with_canvas().origin
-	var size: Vector2i = get_viewport().get_visible_rect().size
-	var at: Vector2i = Vector2i(feet) - Vector2i(BOX.x / 2, BOX.y - 60)
-	var box: Rect2i = Rect2i(at, BOX).intersection(Rect2i(Vector2i.ZERO, size))
+	var box: Rect2i = _box(feet)
 	seen.visible = false
+	var bare: Image = await _shot()
+	MainRule.rule(get_tree().root, true)
 	var off: Image = await _shot()
 	var off_lit: Image = await _tinted(rig, null)
+	MainRule.rule(get_tree().root, false)
 	seen.visible = true
 	_rival(seen)
 	var on: Image = await _shot()
@@ -109,7 +111,10 @@ func _sample(tick: int) -> void:
 	var n: int = mask.count(1)
 	var row: Dictionary = {"tick": tick, "px": n, "x": feet.x, "y": feet.y}
 	if n > 200:
-		row["off"] = Pixels.share(mask, Pixels.moved(off, off_lit, box), n)
+		var shown: PackedByteArray = Pixels.moved(off, off_lit, box)
+		row["off"] = Pixels.share(mask, shown, n)
+		shown = Pixels.either(shown, Pixels.moved(bare, off, box))
+		row["off_marked"] = Pixels.share(mask, shown, n)
 		var marked: PackedByteArray = Pixels.moved(on, on_lit, box)
 		if _ink != null:  # the ink figure is only where he is covered: seen or marked
 			marked = Pixels.either(marked, Pixels.moved(off, off_lit, box))
@@ -117,6 +122,11 @@ func _sample(tick: int) -> void:
 		_keep(row, off, on)
 		_rows.append(row)
 	get_tree().paused = false
+
+
+func _box(feet: Vector2) -> Rect2i:
+	var at: Vector2i = Vector2i(feet) - Vector2i(BOX.x / 2, BOX.y - 60)
+	return Rect2i(at, BOX).intersection(Rect2i(get_viewport().get_visible_rect()))
 
 
 func _rival(seen: RivetSeen) -> void:
@@ -136,12 +146,9 @@ func _keep(row: Dictionary, off: Image, on: Image) -> void:
 	if share >= _below or _stills <= 0:
 		return
 	_stills -= 1
-	var tick: int = row["tick"]
-	var stem: String = _out.path_join("t%05d" % tick)
-	@warning_ignore("return_value_discarded")
-	off.save_png(stem + "_off.png")
-	@warning_ignore("return_value_discarded")
-	on.save_png(stem + "_on.png")
+	var stem: String = _out.path_join("t%05d" % [row["tick"]])
+	if off.save_png(stem + "_off.png") != OK or on.save_png(stem + "_on.png") != OK:
+		Log.error("seen", "cannot write " + stem)
 
 
 func _shot() -> Image:
@@ -187,13 +194,7 @@ func _above(node: Node) -> void:
 func _finish() -> void:
 	_busy = true
 	var file: FileAccess = FileAccess.open(_out.path_join("rows.json"), FileAccess.WRITE)
-	@warning_ignore("return_value_discarded")
-	file.store_string(JSON.stringify(_rows))
-	file.close()
-	var half: Vector2i = Vector2i.ZERO
-	for r: Dictionary in _rows:
-		var off: float = r["off"]
-		var on: float = r["on"]
-		half += Vector2i(int(off >= 0.5), int(on >= 0.5))
-	Log.info("seen", "%d frames; half of him seen: off %d, on %d" % [_rows.size(), half.x, half.y])
+	if not file.store_string(JSON.stringify(_rows)):
+		Log.error("seen", "cannot write rows.json")
+	Log.info("seen", "%d frames measured" % _rows.size())
 	get_tree().quit(0)

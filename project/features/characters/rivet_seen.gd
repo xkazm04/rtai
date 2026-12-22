@@ -12,7 +12,7 @@ const FLAG: String = "--seen-n44"
 const BAND: StringName = &"hero_over"
 const SHADER: String = "res://assets/shaders/rivet_seen.gdshader"
 ## How strongly his flat fills print over what covers them.
-const FILL: float = 0.55
+const FILL: float = 0.7
 ## A man he holds by the neck (n43 claw's finisher) is his own picture, not cover: the print rests
 ## through the hold and comes back over this many ticks, as the thrown body leaves him.
 const BACK_TICKS: float = 10.0
