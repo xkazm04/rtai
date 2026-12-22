@@ -10,12 +10,25 @@ const OUT_FLAG: String = "--hunt-out"
 const THEN_FLAG: String = "--style-then"
 const TRACE_FLAG: String = "--hunt-trace"
 const FAN_FLAG: String = "--hunt-fan"
+const BATCH_FLAG: String = "--hunt-batch"
 
 var _out_path: String = ""
 var _tally: Tally = Tally.new()
 var _then: String = ""
 var _then_tick: int = -1
 var _trace: bool = false
+
+
+func _ready() -> void:
+	super._ready()
+	if session != null and _then_tick >= 0 and _then_tick <= 1:
+		_switch()  # a windowed take: the style from the start
+
+
+func _switch() -> void:
+	if pilot is GauntletTestPlayer:
+		(pilot as GauntletTestPlayer)._skill.style = BotStyle.named(_then)
+		Log.info("hunt", "the bot plays %s from tick %d" % [_then, _then_tick])
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
@@ -30,23 +43,27 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	SquadSearch.fan = args.has(FAN_FLAG)
 	var rest: ArenaArgs = ArenaArgs.new()
 	for flag: String in args.values:
-		if flag not in [OUT_FLAG, THEN_FLAG, TRACE_FLAG, FAN_FLAG]:
+		if flag not in [OUT_FLAG, THEN_FLAG, TRACE_FLAG, FAN_FLAG, BATCH_FLAG]:
 			rest.values[flag] = args.values[flag]
 	return super._invalid_arg(rest)
 
 
 func _run_headless() -> void:
 	while not waves.done and session.tick() < RUN_TICKS:
-		if session.tick() == _then_tick and pilot is GauntletTestPlayer:
-			(pilot as GauntletTestPlayer)._skill.style = BotStyle.named(_then)
-			Log.info("hunt", "the bot plays %s from tick %d" % [_then, _then_tick])
+		if session.tick() == _then_tick:
+			_switch()
 		session.step()
 		_tally.observe(session.stage.arena)
+		if _tally.walk >= Tally.WALK_MOST:
+			break
 		if _trace and session.tick() % 30 == 0:
 			_trace_line(session.stage.arena)
 		if pilot != null and (session.stage.arena as GauntletCombat).report_bot_freeze():
 			break
 	_write()
+	if _tally.walk >= Tally.WALK_MOST:
+		get_tree().quit(0)  # the bot is wedged between two blocks; the row says so
+		return
 	super._run_headless()
 
 

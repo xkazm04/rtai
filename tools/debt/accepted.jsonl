@@ -1078,3 +1078,4 @@
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/features/combat/squad/conductor/squad_conductor.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: squad_conductor.gd came over 200 lines with the merge of n43-conductor","to":202}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the gauge measures the squad's shape, so a plan can be told from none","to":314}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the gauge measures the squad's shape, so a plan can be told from none","to":322}
+{"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the gauge runs a batch in one engine, so the lane holds one of the night's three","to":373}

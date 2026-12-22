@@ -40,3 +40,22 @@ Rivet from one corner to the other and compares every body for six seconds. Main
 control). The first version of the gate passed at once for the cops; the test then caught bodies
 that had drifted into a wall in the fixture and saw him from there, so the fixture now pushes
 bodies out of props as the stage does.
+
+## 01:20 Habits and plans, first cut, and what the bots said
+
+Conductor landed early and is merged: its plan names (press, cage, flush, cut_off, meet) were made
+for this layer, `SquadPlaybook._brief` feeds them and hints the man who ran round as FOLLOW.
+
+Main, 3 seeds a style, 4 waves (`hunt_gauge`): the squad has lost him 0 to 6 % of the time, and in
+such an episode the spot it works from lies 0.0 (kite) to 3.5 m from him. It never loses him.
+
+First cut on the same seeds, and it was wrong in two ways:
+- **The camper was read as a rusher** (62 % "give", 4 % "flush"). A cop walking up to him counted as
+  him rushing, and the time behind his box did not count at all because nobody saw it. A camper is
+  the man who is still there when they look again. That has to be the measure.
+- **"Give ground" took the guns out of the fight**: attacks per minute fell from 112 to 90 for the
+  brawler. Every gunman stepped back, so a rush bought a quieter fight. Now only the man he runs
+  at gives ground and his mates stay.
+
+Also: `scratchpad/ci.sh` is shared by the lanes' agents; mine was overwritten by another lane's and
+ran in their tree once (nothing staged, nothing committed). My scripts moved to their own folder.

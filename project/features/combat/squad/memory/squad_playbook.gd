@@ -60,6 +60,7 @@ func note(arena: CombatArena, pit: EnemyPit, knows: SquadMemory) -> void:
 		_call(pit)
 	shout.note(pit, knows)
 	if knows.blind > 0:
+		habits.missed()
 		return
 	ticks[plan] = ticks.get(plan, 0) + 1
 	_run += (pit.rivet_vel - _run) / RUN_FADE

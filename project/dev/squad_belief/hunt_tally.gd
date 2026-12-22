@@ -6,6 +6,7 @@ extends RefCounted
 
 const LOST: int = 45
 const Shape = preload("res://dev/squad_belief/hunt_shape.gd")
+const WALK_MOST: int = 120 * SimClock.TICK_RATE
 const STALL: int = 60 * SimClock.TICK_RATE
 
 var episodes: Array[Dictionary] = []
@@ -16,6 +17,8 @@ var habits: Array[Dictionary] = []
 var features: Array[Array] = []
 var shape: Shape = Shape.new()
 var live_ticks: int = 0
+## Ticks since the last tick with a wave alive: a bot wedged on its walk to the next block.
+var walk: int = 0
 var member_ticks: int = 0
 var blind_ticks: int = 0
 var lost_ticks: int = 0
@@ -39,7 +42,9 @@ func observe(arena: CombatArena) -> void:
 	if squad == null or squad.pit.agents.is_empty() or not arena.rivet.alive():
 		_close(arena.tick, "over")
 		_blind = 0
+		walk += 1
 		return
+	walk = 0
 	live_ticks += 1
 	var seen: bool = false
 	var near: float = INF
@@ -175,6 +180,7 @@ func to_dict() -> Dictionary:
 		"lost_max": lengths[-1] if not lengths.is_empty() else 0,
 		"quiet_max": quiet_max,
 		"stalled": quiet_max >= STALL,
+		"wedged": walk >= WALK_MOST,
 		"attack_starts": attack_starts,
 		"attacks_per_min": snappedf(attack_starts * 3600.0 / maxi(live_ticks, 1), 0.1),
 		"episodes": episodes,
