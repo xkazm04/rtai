@@ -51,14 +51,16 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 	if not pose.visible or card.self_modulate.a != 0.0:
 		pose.self_modulate = card.self_modulate
 		card.self_modulate.a = 0.0
-	if late:  # n39: the card's sheet grade (RivetBeatsDraw.GRADE) is not this sheet's
-		pose.self_modulate = Color(1.0, 1.0, 1.0, pose.self_modulate.a)
-	pose.show()
 	pose.frame = (phase % PHASES) * RigHeadCard.FRAMES + RigHeadCard.OCT_FRAME[octant]
+	if late:  # n39: the card's sheet grade (RivetBeatsDraw.GRADE) is not this sheet's
+		var tint: Color = RivetLevel.gain(pose.texture.resource_path, pose.frame)
+		pose.self_modulate = Color(tint.r, tint.g, tint.b, pose.self_modulate.a)
+	pose.show()
 	pose.flip_h = RigHeadCard.OCT_FLIP[octant] == 1
 	pose._size_k = pose._px * RivetFrames.height_k * PlayerScale.k()
 	# n39 round 4: every row takes his standing strips' fit (the fall ends on their sprawl cell).
 	pose._size_k *= RivetFit.of(art)
+	pose._size_k /= RivetLevel.size(pose.texture.resource_path, pose.frame)  # n44: his own size
 	pose._place(card)
 
 

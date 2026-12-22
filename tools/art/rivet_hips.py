@@ -51,6 +51,7 @@ HEAD = 45  # half his helmet, texels
 DOME = 52  # from his crown down to the visor, texels
 PLUG = 26  # half his width at the hips, texels
 CROSSED = 0.8  # an arm this much inside the legs' outline is kept as shade
+STAND_FIT = {"p70": 1.0, "p55": 1.15}  # RivetFit.K, which the game draws one-row strips larger by
 GRAIN = 1.0  # outline simplification, texels
 DOC = (
     "Where Rivet's drawn cells part at the hips (tools/art/rivet_hips.py from "
@@ -188,14 +189,22 @@ def width_of(name: str, row: dict) -> float:
     return float(np.median(run)) * density(name, row["rows"]) * size
 
 
+def stand_sizes(art: str) -> list:
+    """The shipped bare stand against his run, per octant."""
+    run = run_girths(art)
+    stand = cells(ART / art / "rivet_frames.png", 14, 1)[0]
+    res = density(f"{art}/rivet_frames", 1)
+    wide = [girth(stand[c], 0.75 * run[c] * res, 1.6 * run[c] * res)[0] for c in OCT]
+    return [w / (run[r] * res) for w, r in zip(wide, OCT)]
+
+
 def starts(art: str) -> dict:
     """The strips an action can start from, against his run as in sizes(): the bare stand per
     octant (0 = right, 2 = to the camera), a weapon's stand or run one number."""
     run, out = run_girths(art), {}
-    stand = cells(ART / art / "rivet_frames.png", 14, 1)[0]
-    res = density(f"{art}/rivet_frames", 1)
-    wide = [girth(stand[c], 0.75 * run[r] * res, 1.6 * run[r] * res)[0] for c, r in zip(OCT, OCT)]
-    out[f"{art}/rivet_frames"] = [w / (run[r] * res) for w, r in zip(wide, OCT)]
+    out[f"{art}/rivet_frames"] = stand_sizes(art)
+    # n44: the repainted stand is packed at his running size (rivet_stand.py)
+    out[f"{art}/stand/rivet_frames"] = [1.0 / STAND_FIT[art]]
     for path in sorted((ART / art).glob("rivet_*eq_*.png")):
         name = f"{art}/{path.stem}"
         if re.search("diag|_fire|windup|strike|noflash|thrust", name):

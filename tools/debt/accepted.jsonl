@@ -1242,3 +1242,4 @@
 {"branch":"n44-impact","date":"2026-12-22","file":"project/dev/n40_roam","from":248,"metric":"dev_loc","reason":"n44 impact: a car hits Rivet: one hook line each in the stage, the rigs and the pocket","to":303}
 {"branch":"n44-impact","date":"2026-12-22","file":"project/boot/collect_call/stage_pilot.gd","from":258,"metric":"files_past_soft_cap","reason":"n44 impact: the simulation throws the man the claw holds: hook lines in the pilot, the marks and the hold","to":259}
 {"branch":"n44-impact","date":"2026-12-22","file":"project/features/combat/duel/stance_marks.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 impact: the simulation throws the man the claw holds: hook lines in the pilot, the marks and the hold","to":207}
+{"branch":"n44-stand","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 stand: the repainted stand, the level table and its tool","to":3286}
