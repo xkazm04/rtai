@@ -94,8 +94,15 @@ func unwedge(h: Fighter) -> Vector2:
 static func walk(from: Vector2, to: Vector2, radius: float, walls: ArenaWalls) -> Vector2:
 	var steps: int = maxi(1, ceili(from.distance_to(to) / STEP_M))
 	var at: Vector2 = from
+	# A step shorter than the radius whose end is clear of every box by the radius crossed none:
+	# nearly every body's every tick, so the test of all the boxes is kept for the others.
+	var short: bool = radius > STEP_M and walls.moving.is_empty()
 	for i: int in steps:
-		var next: Vector2 = walls.push_out(at + (to - from) / steps, radius)
+		var end: Vector2 = at + (to - from) / steps
+		var next: Vector2 = walls.push_out(end, radius)
+		if short and next == end:
+			at = next
+			continue
 		if walls.blocks(at, next) and not walls.blocks(at, at):
 			return at
 		at = next
