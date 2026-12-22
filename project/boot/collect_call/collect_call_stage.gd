@@ -114,6 +114,7 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	StageLines.apply(self, _current_line())
 	if follow != null and follow.body != null and follow.body.on:
 		arena.rivet.pos = follow.target  # features/bodies: where the city's people left him
+		tick_input = CarKnock.take(follow.body, arena, tick_input)  # n44
 	var from: Vector2 = arena.rivet.pos
 	if guns != null:
 		guns.sync(arena)
@@ -274,6 +275,7 @@ func _respawn() -> void:
 	arena.rivet.hp = arena.rivet.max_hp
 	arena.rivet.pos = layout.marker("The Toner Room").at
 	hidden_in = ""
+	CarKnock.stand(follow.body if follow != null else null)
 	Log.info("stage", "Rivet destroyed: respawn at the Toner Room (tape bill %d)" % deaths)
 
 

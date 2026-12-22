@@ -102,6 +102,8 @@ func parts(
 		KillXray.tag(groups[SignatureKill.BODY], rig)  # n16: the kind's drawn X-ray
 	elif row.style == &"burn":
 		KillCharCells.tag(groups[SignatureKill.BODY], rig)  # n15: a drawn charred man
+	elif row.style == &"crush":
+		KillCrushFx.lay(rig, groups[SignatureKill.BODY], dir)  # n44: he goes down under the press
 	elif KillNewStyles.owns(row.style):
 		new_fx.parts(rig, serial, row, groups, dir)
 	if row.style == &"shutdown":

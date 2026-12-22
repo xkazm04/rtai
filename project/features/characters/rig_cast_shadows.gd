@@ -11,8 +11,7 @@ extends Node2D
 const SHADOW: Color = Color(0.09, 0.075, 0.106, 0.38)
 ## A body's height in hip heights (RigTilt: torso 0.55 and head 0.45 above the hips).
 const BODY_IN_HIPS: float = 2.0
-## A rig drawn as one card (RivetFrames) publishes its drawn hip height here (global px): the
-## shadow and the occlusion silhouette take the drawing's height, not the hidden parts' plan.
+## A rig drawn as one card (RivetFrames) publishes its drawn hip height here (global px).
 const CAST_HIP: StringName = &"cast_hip_px"
 ## n31: and its lift (px): the contact ellipse loses LIFT_ANSWER per hip lifted, to LIFT_FLOOR.
 const CAST_LIFT: StringName = &"cast_lift_px"
@@ -56,6 +55,7 @@ static func attach(layer: Node) -> void:
 	s.material = ContactHatch.material()  # n39 gfx: pen strokes under --look-n39, else null
 	layer.add_child(s)
 	LampShadows.attach(layer)  # n43 light: the lamps' own figure shadows (--light-n43)
+	RivetSeen.attach(layer)  # n44 seen: Rivet printed once more over what covers him (--seen-n44)
 
 
 func _process(_delta: float) -> void:

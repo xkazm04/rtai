@@ -70,6 +70,8 @@ static func _hang(item: Sprite2D, feel: RivetBeats) -> void:
 static func grade(item: Sprite2D) -> void:
 	var path: String = str(item.get_meta(RivetFrames.ON, ""))
 	var tint: Color = GRADE.get(path.trim_prefix(RivetStrips.DIR), Color.WHITE)
+	if not RivetHalfSheet.on(item):  # n44; a half carries its metal in its own tint
+		tint = RivetLevel.gain(path, item.frame, tint)
 	var now: Color = item.self_modulate
 	if now.r != tint.r or now.g != tint.g or now.b != tint.b:
 		item.self_modulate = Color(tint.r, tint.g, tint.b, now.a)

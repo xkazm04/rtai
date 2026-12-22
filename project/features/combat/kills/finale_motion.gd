@@ -49,6 +49,8 @@ static func sample(cue: FinaleCue, age: int) -> FinaleMotion:
 			m._seize()
 		&"energy":
 			m._power_down(cue.weapon)
+		&"crush":  # n44: down under the press head before it lifts
+			m._fall(0, KillCrushFx.FALL_TICKS)
 	m.turn *= m._sign
 	return m
 

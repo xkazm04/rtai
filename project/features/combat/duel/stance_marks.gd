@@ -46,6 +46,7 @@ static func mount(host: CombatOverlays) -> void:
 	tally.parried.connect(m._on_parried)
 	tally.broke.connect(m._on_broke)
 	tally.finished.connect(m._on_finished)
+	tally.knocked.connect(m._on_knocked)
 	@warning_ignore_restore("return_value_discarded")
 	host.add_child(m)
 	m.add_child(StanceSlump.over(host))
@@ -175,6 +176,12 @@ func _on_parried(foe: Fighter) -> void:
 
 func _on_broke(foe: Fighter) -> void:
 	_burst(foe.pos, 1.2, false)
+
+
+## n44: a thrown body meets him: the burst of a blow that knocks a man off balance.
+func _on_knocked(foe: Fighter, line: Vector2) -> void:
+	_burst(foe.pos - line * foe.radius_m, 1.2, false)
+	_feel(&"stance_parry", &"melee_heavy", foe.pos)
 
 
 func _on_finished(foe: Fighter, at: Vector2) -> void:

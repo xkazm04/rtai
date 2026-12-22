@@ -93,6 +93,7 @@ func _add_hand_views(layer: CanvasLayer, p_stage: CollectCallStage) -> void:
 	held.z_index = rigs.z_index + 60  # above every rig part (they stack their own z offsets)
 	layer.add_child(held)  # showcase glue: the city view has no print stage
 	PlayerGuardView.attach(layer, p_stage, rigs)
+	RivetKnockFeed.attach(self, rigs, p_stage.arena, p_stage.get.bind(&"follow"))  # n44
 	OverclockGroundView.attach(layer, p_stage.arena, rigs)
 	var mag: WeaponMagView = WeaponMagView.new()  # weapon-art: the reload magazine in the off claw
 	mag.rigs = rigs

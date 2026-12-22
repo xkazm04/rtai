@@ -1,16 +1,17 @@
 extends Node
 ## n43 halves (dev): on an empty gauntlet street Rivet runs each of eight headings and acts on the
-## way. Every `--act` (claw, roll, reload, fire, hit; comma list; `reload:gatling` = the weapon) is
-## played under every `--view` (tilt70 the street, tilt the boss pitch), with `--pair` first with
-## --halves-n43 off, then on, with `--rival` also HalvesRival. `--turn=<deg>` the aim off the
-## heading, `--speed=<0..1>` of the stick, `--change=start|stop` (he starts or stops walking
-## CHANGE_AT ticks into the act), `--sprint`. `--sheets=<abs dir>` saves one contact sheet
-## a take: crops of him every `--every` ticks over `--span` ticks from the press, a row per heading
-## (`--rows`), and quits. Without it (a film) the takes play one by one and the last goes round.
+## way. Every `--act` (claw, roll, reload, fire, hit, none; comma list; `reload:gatling` names the
+## weapon) is played under every `--view` (tilt70 the street, tilt the boss pitch), with `--pair`
+## first with --halves-n43 (or the flag `--lane` names) off, then on, with `--rival` also
+## HalvesRival. `--turn=<deg>` the aim off the heading, `--speed=<0..1>` of the stick,
+## `--change=start|stop` (he starts or stops walking CHANGE_AT ticks into the act), `--sprint`.
+## `--sheets=<abs dir>` saves one contact sheet a take: crops of him every `--every` ticks over
+## `--span` ticks from the press, a row per heading (`--rows`), and quits. Without it (a film) the
+## takes play one by one and the last goes round.
 ## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
 ##   --view=tilt70,tilt --pair --sheets=<dir>
 ## n44: `--act=roll` presses the dodge (`--change=press`: out of standing); `--flag=<--name>` is the
-## flag --pair switches instead of --halves-n43. `--from=<x>,<y>`: his start (clear of a bench);
+## flag --pair switches (as `--lane`). `--from=<x>,<y>`: his start (clear of a bench);
 ## `--then=<action>@<tick>` presses again after the dodge (melee, fire, guard);
 ## `--still` holds the camera from the press on (larger crops, for the way he covers the ground).
 
@@ -34,6 +35,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--from",
 	"--still",
 	"--then",
+	"--lane",
 ]
 const LEAD: int = 26
 const CHANGE_AT: int = 6  ## Inside the first claw strike, after its wind-up.
@@ -110,7 +112,7 @@ func _open() -> bool:
 	var take: PackedStringArray = _takes[0]
 	if take[2] != "":
 		var to: String = "on" if take[2] == "on" else "off"
-		var flag: String = _args.text("--flag", RivetHalves.FLAG)
+		var flag: String = _args.text("--flag", _args.text("--lane", RivetHalves.FLAG))
 		LaunchArgs.parse(PackedStringArray(["--n43=on", flag + "=" + to]))
 	ViewMode.select(take[1])
 	_run = HalvesRun.new()

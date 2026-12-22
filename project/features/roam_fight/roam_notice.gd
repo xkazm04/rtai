@@ -5,6 +5,7 @@ extends Node
 ## The view's notice line (quest 1's SaveNotice under the HUD) says what happened.
 
 const KEY: StringName = &"ROAM__WOKE"
+const CAR_KEY: StringName = &"ROAM__WOKE_CAR"
 
 var stage: RoamStage = null
 var notice: SaveNotice = null
@@ -24,4 +25,4 @@ func _process(_delta: float) -> void:
 	if stage == null or notice == null or stage.deaths == _deaths:
 		return
 	_deaths = stage.deaths
-	notice.show(Loc.t(KEY))
+	notice.show(Loc.t(CAR_KEY if CarKnock.ran_down(stage.arena.rivet) else KEY))

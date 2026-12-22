@@ -4,8 +4,9 @@ extends RefCounted
 ## 72; court: the zone's plaza ground), C_WALK cells, a thin crowd, and the dressing from the
 ## zone's alley_props / court_props through KerbDresser.prop (solid props stamp their cells).
 ## An alley tile takes one prop flush to its north or south wall (alternating by column, so the
-## lane between stays 5 m open); a court tile takes up to two in its corners; the court's mouth
-## stays clear.
+## lane between stays 5 m open; a car always to the north one: the south house's roof is drawn
+## over the strip along its wall, and a car there stood on the roof, n44); a court tile takes
+## up to two in its corners; the court's mouth stays clear.
 
 const T_ASPHALT: int = 72
 const ALLEY_SHARE: float = 0.7
@@ -69,7 +70,7 @@ static func _alley_prop(
 		return
 	var tex: int = props[int(g.rnd(t.x, t.y, 0, 94) * props.size())]
 	var half: float = g.sizes[tex].y * 0.5
-	var north: bool = posmod(t.x, 2) == 0
+	var north: bool = posmod(t.x, 2) == 0 or KerbDresser.PARKED.has(tex)
 	var y: float = half + 0.1 if north else 8.0 - half - 0.1
 	kerb.prop(g, b, tex, TilePainter.origin(t) + Vector2(4.0, y), 0.0)
 

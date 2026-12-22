@@ -87,7 +87,7 @@ static func has_file(path: String) -> bool:
 ## The strip under view art `art` for the weapon out ("" = bare claw): the weapon's own strip if
 ## cut, else the base; "" when the art has no strips (top, or an art key without Rivet frames).
 static func strip_of(art: String, weapon: StringName) -> String:
-	var base: String = DIR + art + "/" + BASE
+	var base: String = RivetStand.base(art)  # n44: the repainted stand
 	if art.is_empty() or not has_file(base):
 		return ""
 	var eq: String = RivetGunDiag.equipped_path(art, weapon) + ".png"
@@ -139,7 +139,7 @@ static func left_of(art: String, weapon: StringName) -> String:
 	if not _logged.has(weapon):
 		_logged[weapon] = true
 		Log.info("rivet", "no drawn left view for %s at %s: base left + held part" % [weapon, art])
-	return DIR + art + "/" + BASE
+	return RivetStand.base(art)
 
 
 ## True while the drawn figure carries the weapon and draws its whole read: RivetHeldView shows

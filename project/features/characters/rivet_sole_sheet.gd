@@ -59,6 +59,14 @@ func posed() -> bool:
 	return _sheet != null
 
 
+## n44 seen: `twin`, laid on `card` with its own sheet `to`, bends as `card` does this frame.
+func mirror(card: Sprite2D, twin: Sprite2D, to: RivetSoleSheet) -> void:
+	if _sheet != null and _sheet == card.texture and _cell == card.frame_coords:
+		to.pose(twin, _shift, _sole, _run, _band == BAND_ARMED)
+	else:
+		to.release(twin)
+
+
 ## n43: where the bend moves the cell points `at` (texels) of `card`, for a cut half of the cell.
 func moved(card: Sprite2D, at: PackedVector2Array) -> PackedVector2Array:
 	var box: Rect2 = card.get_rect()

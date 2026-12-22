@@ -8,6 +8,8 @@ extends RefCounted
 const SOLID: Array[String] = ["wall_high", "cover_high", "cover_low"]
 
 const FACE_NUDGE_M: float = 0.05
+## Wider than the tolerance of the engine's segment test (1e-5 of the segment's length).
+const REACH_M: float = 0.01
 
 var boxes: Array[Rect2] = []
 var kinds: Array[String] = []
@@ -105,6 +107,8 @@ static func eject_circle(p: Vector2, b: Rect2, r: float) -> Vector2:
 
 
 static func _crosses(box: Rect2, a: Vector2, b: Vector2) -> bool:
+	if _apart(box, a, b):
+		return false
 	if box.has_point(a) or box.has_point(b):
 		return true
 	var c: PackedVector2Array = [
@@ -117,3 +121,14 @@ static func _crosses(box: Rect2, a: Vector2, b: Vector2) -> bool:
 		if Geometry2D.segment_intersects_segment(a, b, c[i], c[(i + 1) % 4]) != null:
 			return true
 	return false
+
+
+## The segment lies wholly to one side of the box: nearly every box of a street, for a body's step
+## or a round's tick (each asks about every box, every tick).
+static func _apart(box: Rect2, a: Vector2, b: Vector2) -> bool:
+	return (
+		maxf(a.x, b.x) < box.position.x - REACH_M
+		or minf(a.x, b.x) > box.end.x + REACH_M
+		or maxf(a.y, b.y) < box.position.y - REACH_M
+		or minf(a.y, b.y) > box.end.y + REACH_M
+	)

@@ -25,7 +25,8 @@ import { staleNote } from '../native/stamp.mjs';
 
 export const LOG_NAME = 'scenario-tests.log';
 // the suite takes ~8 min on a loaded machine; a hang past this is a parse error or a deadlock
-const SCENARIOS_TIMEOUT_MS = 25 * 60 * 1000;
+// The suite takes 13 min here and 16 to 21 on GitHub, whose machines differ by half in speed.
+const SCENARIOS_TIMEOUT_MS = 40 * 60 * 1000;
 /** Quest scenario detail files and the metric prefix each one's numbers get. */
 export const QUEST_EVIDENCE = [
   ['quest-selftest.json', 'quest'],

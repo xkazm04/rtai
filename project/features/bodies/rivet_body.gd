@@ -35,6 +35,8 @@ var knock_vel: Vector2 = Vector2.ZERO
 var knock_left: float = 0.0
 var knock_heading: Vector2 = Vector2.ZERO
 var knock_speed: float = 0.0
+## n44: that hit's price in hp, until the stage takes it (CarKnock).
+var knock_cost: float = 0.0
 var _events: EventBus = null
 
 
@@ -129,5 +131,6 @@ func _knocked(heading: Vector2, speed: float) -> void:
 	knock_vel = heading * speed * ch.y
 	knock_left = ch.z
 	var dmg: float = maxf(0.0, ch.w * (speed - ch.x * 0.5))
+	knock_cost = dmg
 	if _events != null:
 		_events.rivet_knocked.emit(heading, speed, dmg)

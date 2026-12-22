@@ -52,8 +52,18 @@ static func family_of(source: StringName) -> StringName:
 	return &""
 
 
+## n44: a robot under Tonnage's press goes flat on its own fall sheet; without it the press only
+## squeezed the standing frame. A human's press death is KillCrushFx, a bolted sentry keeps its own.
+static func pressed(e: KillEvent) -> bool:
+	if e.weapon != &"stomp" or e.archetype == &"sentry_turret":
+		return false
+	return MACHINES.has(e.archetype) and KillCrushFx.falls()
+
+
 static func capture(e: KillEvent, speed: Vector2, tick: int) -> FinaleCue:
 	var family_id: StringName = family_of(e.weapon)
+	if pressed(e):
+		family_id = &"crush"
 	if family_id == &"" or not (HUMANS.has(e.archetype) or MACHINES.has(e.archetype)):
 		return null
 	var cue: FinaleCue = FinaleCue.new()

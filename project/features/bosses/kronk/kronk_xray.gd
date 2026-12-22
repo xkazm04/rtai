@@ -14,6 +14,8 @@ var view: KronkBodyView = null
 
 
 static func attach(to: KronkBodyView) -> void:
+	if RivetSeen.on() and ViewMode.shared().cards:
+		return  # n44 seen: he prints through every boss
 	var x: KronkXray = KronkXray.new()
 	x.view = to
 	x.z_index = 3

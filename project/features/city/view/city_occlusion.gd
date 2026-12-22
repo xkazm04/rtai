@@ -106,7 +106,8 @@ func _scan() -> void:
 				continue
 			if feet.y < b.r.position.y + NORTH_TOL_PX:
 				_patches.append(patch)
-				_hits.append(silhouette(feet, head))
+				var through: bool = RivetSeen.shows_through(rig)  # n44: he prints through, no ink figure
+				_hits.append(PackedVector2Array() if through else silhouette(feet, head))
 				_hit_area.append(b.area)
 			else:
 				front[rig] = b.area
@@ -184,6 +185,8 @@ func _draw() -> void:
 ## Each hidden body's silhouette, cut to its building's drawn area (on the child: the ink print).
 func _draw_ink() -> void:
 	for i: int in _hits.size():
+		if _hits[i].is_empty():
+			continue
 		var r: Rect2 = _hit_area[i]
 		var box: PackedVector2Array = PackedVector2Array(
 			[r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
