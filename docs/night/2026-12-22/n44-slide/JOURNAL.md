@@ -30,3 +30,35 @@ says low. Side lean varies by direction (`SIDE`), or straight diagonals foreshor
 c = 0.6 he leaves the slide at 3.5 m/s, the recovery's own 3.4: constant braking, no halt.
 
 The mannequin sheets are also the pose guides for the drawings (Ref 2), his run the model (Ref 1).
+
+## Cycle 1 (10:20 to 10:55): drawn, in the game, on film
+
+- 16 cells a sheet (drop, slide, brake, rise in four facings), front and back, both pitches, painted over
+  my clay mannequin. 4 calls. The street's two were right at once.
+- Boss pitch, back facings: the rise had its arms swapped and the collar hung like cloth. Drawn again, then
+  the front for the collar (calls 5 and 6).
+- On film the feet were wrong, not the drawings: he sank a boot's height into the road as he dropped and
+  hopped as he rose, because a run stands on its lowest sole and my cells on the middle of the pose. The
+  packer now raises the upright poses; the slide itself stays where it was measured.
+- He came out of the slide into the walk, upright for four ticks, then ran: the recovery holds him under
+  the run's threshold. Out of a slide his stride is now the run, on its lowest step.
+- Dust read as a string of beads: one merged plume. Sparks flew beside the claw: read off the cells by eye.
+
+## Cycle 2 (11:25): the director's two faults (collar, metal)
+
+- Metal, helmet median against `rivet_level.json` (lane stand): street within 3 %, boss pitch within 4 %,
+  every facing. The dullness at the boss pitch was the missing pale edges, not the shade.
+- Collar: the street's is his flat band. The boss pitch's was a twisted rope, and my own words had made it:
+  I had asked for "a torus, round like a rubber tyre in section". Drawn again (calls 7 and 8, the last):
+  flat, straight edges, broad near-black stripes. From behind it stands out a little wider than on his run.
+- **For `roll`, what worked** (`gtai-art/n44-slide/r3/`, `jobs.json` and `refs/`): not a new drawing but an
+  *edit*: Ref 1 = the finished sheet ("paint it again, figure for figure, correct only two things"), Ref 2 =
+  head and chest of his run enlarged, in stand's levelled metal (`collar_front_55.png`,
+  `collar_back_55.png`: ready to use). Words: "a FLAT, WIDE, RIGID SHEET-METAL BAND like a barrel hoop,
+  crisp straight-cut upper and lower edge, no roundness; FEW, BROAD, STRAIGHT stripes, orange and
+  NEAR-BLACK, five to seven across the front" and "the finish of Ref 2: pale worn highlights along the plate
+  edges". Do not say ring, torus, pipe or flange. All sixteen figures kept their poses to the pixel (the
+  packer found the same ground points), so nothing had to be measured again. Add "no wider than the
+  shoulders, no pointed corners" for figures seen from behind.
+- Rejected: laying the run's own collar over the painted one in the packer. Tried on 32 cells; the bend
+  differs from pose to pose and it tore.

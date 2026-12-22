@@ -9,6 +9,7 @@ const HEAVY_HP: float = 40.0
 var hands: HalvesInput = HalvesInput.new()
 var turn: float = 0.0
 var speed: float = 1.0
+var from: Vector2 = Vector2(7.0, 0.0)  ## Where he starts, m off the street's own start.
 var rival: HalvesRival
 var _act: String
 var _session: GauntletSession
@@ -38,7 +39,7 @@ func open(act: String, ppm: int) -> bool:
 		return false
 	for i: int in 45:
 		_session.step()
-	_home = _session.stage.arena.rivet.pos + Vector2(7.0, 0.0)
+	_home = _session.stage.arena.rivet.pos + from
 	_view = GauntletView.new(_session.street)
 	_view.px_per_m = ppm
 	_view.focus = _home

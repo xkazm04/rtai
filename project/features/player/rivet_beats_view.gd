@@ -39,6 +39,8 @@ static func attach(layer: Node, arena: CombatArena, rigs: CharacterRigs) -> Rive
 	view._sway.bind(layer, arena, rigs.z_index + 1)
 	@warning_ignore("return_value_discarded")
 	arena.damaged.connect(view._on_damaged)
+	@warning_ignore("return_value_discarded")
+	RivetSlideMarks.attach(layer, arena, rigs)  # n44: the road under a slide (null with it off)
 	view.process_priority = 10  # before PlayerGuardView (11) asks for the guard's row
 	layer.add_child(view)
 	return view

@@ -74,6 +74,18 @@ func col(tick: int) -> int:
 	return int(_at(tick).x)
 
 
+## The tick pose `pose_col` begins on, and how long it holds.
+func starts(pose_col: int) -> int:
+	var sum: int = 0
+	for i: int in pose_col:
+		sum += _holds[i]
+	return sum
+
+
+func hold(pose_col: int) -> int:
+	return _holds[pose_col]
+
+
 func along_m(tick: float) -> float:
 	var at: Vector2 = _at(tick)
 	return lerpf(_along[int(at.x)].x, _along[int(at.x)].y, at.y)

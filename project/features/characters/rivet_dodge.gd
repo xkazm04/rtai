@@ -103,6 +103,7 @@ static func placed(rig: CutRig, card: Sprite2D, s: float, h_px: float) -> bool:
 	rig.set_meta(RigCastShadows.CAST_HIP, h_px * d.move.shadow_k(at) / RigCastShadows.BODY_IN_HIPS)
 	@warning_ignore("return_value_discarded")
 	RivetWalk.phase_of(rig, art, s)  # his stride goes on from here, not from the press
+	RivetSlideSettle.apply(rig, d, card)  # n44 slide: a held pose lives
 	return true
 
 

@@ -10,7 +10,7 @@ extends Node
 ## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
 ##   --view=tilt70,tilt --pair --sheets=<dir>
 ## n44: `--act=roll` presses the dodge (`--change=press`: out of standing); `--flag=<--name>` is the
-## flag --pair switches instead of --halves-n43.
+## flag --pair switches instead of --halves-n43. `--from=<x>,<y>`: his start (clear of a bench).
 
 const NEEDS_WINDOW: bool = true
 const RUN_TICKS: int = 216000
@@ -29,6 +29,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pair",
 	"--rival",
 	"--flag",
+	"--from",
 ]
 const LEAD: int = 26
 const CHANGE_AT: int = 6  ## Inside the first claw strike, after its wind-up.
@@ -110,6 +111,8 @@ func _open() -> bool:
 	_run = HalvesRun.new()
 	_run.rival = HalvesRival.new() if take[2] == "rival" else null
 	_run.turn = deg_to_rad(_args.number("--turn", 0.0))
+	var from: PackedStringArray = _args.text("--from", "7,0").split(",")
+	_run.from = Vector2(from[0].to_float(), from[1].to_float())
 	_run.hands.sprint = _args.has("--sprint")
 	add_child(_run)
 	if not _run.open(take[0], int(_args.number("--ppm", 64.0))):
