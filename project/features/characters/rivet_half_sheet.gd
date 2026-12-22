@@ -5,6 +5,7 @@ extends RefCounted
 ## and only while the cut still belongs to what the sprite shows (as RivetSoleSheet).
 
 const META: StringName = &"rivet_half"
+const GHOST: float = 0.3  ## A dash ghost's legs; its body fades from 0.5.
 
 var _cut: RivetHips.Cut
 var _texture: Texture2D
@@ -58,6 +59,41 @@ static func release(card: Sprite2D) -> void:
 static func on(card: Sprite2D) -> bool:
 	var half: RivetHalfSheet = card.get_meta(META) if card.has_meta(META) else null
 	return half != null and half._cut != null
+
+
+## A dash's ghost (PlayerMotionDashView) of `card`, already placed: both halves, or the whole cell.
+static func echo(card: Sprite2D, ghost: Sprite2D) -> void:
+	_twin(card, ghost)
+	var legs: Sprite2D = card.get_node_or_null(RivetHalves.LEGS) as Sprite2D
+	var low: Sprite2D = ghost.get_node_or_null(RivetHalves.LEGS) as Sprite2D
+	if low == null and legs != null:
+		low = Sprite2D.new()
+		low.name = RivetHalves.LEGS.get_name(0)
+		low.centered = false
+		low.show_behind_parent = true
+		low.self_modulate.a = GHOST
+		ghost.add_child(low)
+	if low == null:
+		return
+	low.visible = legs != null and legs.visible and on(card)
+	if low.visible:
+		low.texture = legs.texture
+		low.hframes = legs.hframes
+		low.vframes = legs.vframes
+		low.frame = legs.frame
+		low.offset = legs.offset
+		low.global_transform = legs.global_transform
+		_twin(legs, low)
+
+
+static func _twin(item: Sprite2D, ghost: Sprite2D) -> void:
+	if not on(item):
+		release(ghost)
+		return
+	var half: RivetHalfSheet = item.get_meta(META)
+	show(ghost, half._cut, half._tint)
+	var twin: RivetHalfSheet = ghost.get_meta(META)
+	twin._corners = half._corners.duplicate()
 
 
 func _same(card: Sprite2D, cut: RivetHips.Cut, tint: Color) -> bool:

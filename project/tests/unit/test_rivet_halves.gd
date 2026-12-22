@@ -277,3 +277,18 @@ func test_a_hidden_step_is_borrowed_whole() -> void:
 		for p: Vector2 in cut.points:
 			foot = maxf(foot, p.y)
 		assert_almost_eq(foot, 195.0, 2.5, "his boot stands on the cell's lower edge")
+
+
+func test_a_dash_ghost_has_both_halves() -> void:
+	var rig: CutRig = _rig(0, 200.0)
+	var ghost: Sprite2D = Sprite2D.new()
+	add_child_autofree(ghost)
+	ghost.texture = rig.head_card.texture
+	ghost.hframes = rig.head_card.hframes
+	ghost.vframes = rig.head_card.vframes
+	RivetHalfSheet.echo(rig.head_card, ghost)
+	var low: Sprite2D = ghost.get_node(RivetHalves.LEGS)
+	assert_true(RivetHalfSheet.on(ghost) and RivetHalfSheet.on(low) and low.visible)
+	rig = _rig(0, 0.0)
+	RivetHalfSheet.echo(rig.head_card, ghost)
+	assert_false(RivetHalfSheet.on(ghost) or low.visible, "a whole figure, a whole ghost")

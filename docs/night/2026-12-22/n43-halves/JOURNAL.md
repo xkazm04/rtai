@@ -156,3 +156,9 @@ Worst thing left in the street claw sheet: running right, two of eight steps had
 in the bare run his forearm is painted over them. The molotov run holds both arms clear on the same
 step, boots on the same spot, so those two cells now take their legs from it (`sheet` in the spec;
 metal levelled to his run like every other half). No new art.
+
+## Cycle 12 (05:18): his dash ghost keeps his running legs
+
+A dash begun mid-reload or mid-swing left a ghost of the uncut cell: planted legs beside the running
+ones. The ghost now copies both halves (one flag-gated line in `player_motion_dash_view.gd`). Proved
+by unit test, not yet seen in a take.
