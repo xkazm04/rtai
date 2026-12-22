@@ -129,6 +129,7 @@ func test_cutting_the_call_stops_the_groups_and_the_rest_run_off() -> void:
 	var arena: CombatArena = session.stage.arena
 	var caller: Fighter = wave.goal.marked[0]
 	assert_gt(caller.pos.distance_to(arena.rivet.pos), 15.0, "from out of the picture")
+	assert_eq(RouteOrders.of(arena).calls, 1, "heard once")
 	arena.damage(caller, caller.max_hp * 10, arena.rivet.id, &"claw")
 	session.step()
 	assert_eq(wave.goal.state, RouteGoal.State.MET)

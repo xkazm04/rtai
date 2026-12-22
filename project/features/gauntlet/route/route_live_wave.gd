@@ -41,7 +41,10 @@ func spawn(
 	var open: int = mini(slots, goal.release(self, tick))
 	while goal.endless() and super.remaining() < open:
 		_roster.append(_roster[_roster.size() % _size])
-	return super.spawn(stage, block, open, tick, run) if open > 0 else 0
+	var count: int = super.spawn(stage, block, open, tick, run) if open > 0 else 0
+	if count > 0 and goal.block.goal.id == RouteGoal.CALLER and goal.marks_left() > 0:
+		RouteOrders.of(stage.arena).call_out(goal.marked[0].pos)
+	return count
 
 
 ## More are always on the way to a held block.

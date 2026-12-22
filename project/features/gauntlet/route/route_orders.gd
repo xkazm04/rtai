@@ -24,6 +24,9 @@ const RUNNER_PULL: float = 0.0
 
 ## Ids of those the goal is about.
 var wanted: Array[int] = []
+## Groups a caller has brought, and where he stood at the last one (the sound of it).
+var calls: int = 0
+var call_at: Vector2 = Vector2.ZERO
 ## caller id -> his post.
 var posts: Dictionary[int, Vector2] = {}
 ## runner id -> the tick he broke.
@@ -73,6 +76,11 @@ func clear() -> void:
 	posts.clear()
 	runners.clear()
 	heading.clear()
+
+
+func call_out(at: Vector2) -> void:
+	calls += 1
+	call_at = at
 
 
 ## True when the order drove `h` this tick (his own brain stays out).

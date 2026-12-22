@@ -92,6 +92,8 @@ func _road(from: RouteBlock, to: RouteBlock, taken: Array[RouteBlock]) -> void:
 		draw_line(a, b, INK, 6.0, true)
 	elif from.wave == here.wave and from.lane == here.lane and ways.has(to):
 		draw_line(a, b, INK, 6.0 if ways.find(to) == aimed else 2.5, true)
+	elif aimed >= 0 and ways[aimed] == from:  # where that road can lead after it
+		draw_dashed_line(a, b, INK, 2.5, 7.0)
 	elif from.wave > here.wave:
 		draw_dashed_line(a, b, Color(INK, 0.4), 1.5, 7.0)
 	else:
