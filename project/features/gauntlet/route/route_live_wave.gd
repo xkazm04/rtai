@@ -86,7 +86,7 @@ func _foe(stage: ArenaStage, block: GauntletSegment, i: int, at: Vector2) -> Fig
 	var foe: Fighter = super._foe(stage, block, i, at)
 	if post.is_finite():
 		foe.pos = stage.walls.push_out(post, foe.radius_m)
-		goal.marked.append(foe)
+		_mark(stage, foe)
 	elif at != block.spawns[i % block.spawns.size()]:
 		_hurry(stage, foe)
 	return foe
@@ -104,8 +104,13 @@ func _caller(stage: ArenaStage, block: GauntletSegment, i: int) -> Fighter:
 	var foe: Fighter = super._foe(stage, block, i, at + Vector2(0.0, ROW_M * n))
 	RouteOrders.of(stage.arena).posts[foe.id] = stage.walls.push_out(post, foe.radius_m)
 	if n == 0:
-		goal.marked.append(foe)
+		_mark(stage, foe)
 	return foe
+
+
+func _mark(stage: ArenaStage, foe: Fighter) -> void:
+	goal.marked.append(foe)
+	RouteOrders.of(stage.arena).wanted.append(foe.id)
 
 
 func _post(block: GauntletSegment, i: int) -> Vector2:

@@ -138,6 +138,7 @@ func test_cutting_the_call_stops_the_groups_and_the_rest_run_off() -> void:
 		if waves.live_wave_count() == 0:
 			break
 	assert_eq(waves.live_wave_count(), 0)
+	assert_lt(session.tick() - wave.goal.met_tick, 6 * SimClock.TICK_RATE, "a rout is short")
 	assert_gt(wave.goal.ran_off, 0)
 	assert_eq(run.route.size(), 1, "the next block is chosen")
 

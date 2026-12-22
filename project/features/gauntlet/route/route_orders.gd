@@ -11,10 +11,19 @@ const POST_M: float = 0.6
 ## Past this from Rivet a runner has left the picture (the view is 20 m a side).
 const OUT_M: float = 23.0
 ## A runner that is boxed in for this long is let go where he stands.
-const GIVE_UP_TICKS: int = 12 * SimClock.TICK_RATE
+const GIVE_UP_TICKS: int = 7 * SimClock.TICK_RATE
+## Running for his life, everyone is at least this fast (Rivet still catches him).
+const RUN_MPS: float = 5.4
+const RUN_ACCEL: float = 18.0
 const HURRY_K: float = 1.55
 const EDGE_M: float = 1.2
 
+## How much a bot is drawn to a caller or a gun, and to a man who is running off.
+const WANTED_PULL: float = 4.0
+const RUNNER_PULL: float = 0.2
+
+## Ids of those the goal is about.
+var wanted: Array[int] = []
 ## caller id -> his post.
 var posts: Dictionary[int, Vector2] = {}
 ## runner id -> the tick he broke.
@@ -31,6 +40,15 @@ static func leaving(arena: CombatArena, foe: Fighter) -> bool:
 	return orders != null and orders.runners.has(foe.id)
 
 
+static func pull(arena: CombatArena, foe: Fighter) -> float:
+	var orders: RouteOrders = of(arena)
+	if orders == null:
+		return 1.0
+	if orders.runners.has(foe.id):
+		return RUNNER_PULL
+	return WANTED_PULL if orders.wanted.has(foe.id) else 1.0
+
+
 ## Rooted guns, a real boss and the dead do not run.
 static func can_run(squad: ArenaSquad, foe: Fighter) -> bool:
 	return foe.alive() and squad.owns(foe) and squad.mind_for(foe).agent.arch.speed_mps > 0.0
@@ -44,6 +62,7 @@ func break_off(foe: Fighter, tick: int) -> void:
 
 
 func clear() -> void:
+	wanted.clear()
 	posts.clear()
 	runners.clear()
 
@@ -102,8 +121,15 @@ static func _run(mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRoute
 	var end_x: float = region.end.x - EDGE_M if east else region.position.x + EDGE_M
 	mind.motion = EnemyAgent.State.PANIC
 	mind.agent.state = EnemyAgent.State.PANIC
-	var want: Vector2 = mind.walk_to(Vector2(end_x, h.pos.y), map) * HURRY_K
-	_walk(mind, h, squad, want)
+	var want: Vector2 = mind.walk_to(Vector2(end_x, h.pos.y), map)
+	want = want.normalized() * maxf(want.length() * HURRY_K, RUN_MPS)
+	var e: EnemyAgent = mind.agent
+	want += EnemyMotor.separation(e, pit.agents, pit, SquadMind.SPACING_GAP_M, true)
+	# The motor would hold a slow kind to his marching pace; nobody marches out of a rout.
+	EnemyMotor.dash(e, e.vel.move_toward(want, RUN_ACCEL * SimClock.TICK_DT), pit)
+	EnemyMotor.turn_toward(e, e.vel)
+	h.pos = e.pos
+	h.facing = e.facing
 
 
 static func _stand(mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRouteMap) -> void:

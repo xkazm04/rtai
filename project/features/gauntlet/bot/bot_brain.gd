@@ -139,7 +139,7 @@ func priority_target() -> BotView.Hostile:
 		if not foe.alive:
 			continue
 		var weight: float = _profile.threat_weights.get(foe.archetype, 1.0)
-		var score: float = weight / maxf(0.25, foe.pos.distance_to(_view.player().pos))
+		var score: float = weight * foe.pull / maxf(0.25, foe.pos.distance_to(_view.player().pos))
 		if foe.tell == &"large":
 			score += _profile.large_tell_bonus
 		if score > high or (score == high and foe.id < best.id):

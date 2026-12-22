@@ -1031,10 +1031,10 @@ msgid "ROUTE__PAY__SCRAP_LARGE"
 msgstr "45 scrap"
 
 msgid "ROUTE__PAY__SCRAP_MEDIUM"
-msgstr "25 scrap"
+msgstr "30 scrap"
 
 msgid "ROUTE__PAY__SCRAP_SMALL"
-msgstr "10 scrap"
+msgstr "20 scrap"
 
 msgid "ROUTE__PAY__SECOND_CARD"
 msgstr "Two cards"

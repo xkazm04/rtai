@@ -176,14 +176,14 @@
       "early_waves": 0,
       "id": "scrap_medium",
       "kinds": [],
-      "scrap": 25
+      "scrap": 30
     },
     {
       "cards": 0,
       "early_waves": 0,
       "id": "scrap_small",
       "kinds": [],
-      "scrap": 10
+      "scrap": 20
     },
     {
       "cards": 1,

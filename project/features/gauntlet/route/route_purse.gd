@@ -1,7 +1,7 @@
 class_name RoutePurse
 extends RunPurse
 ## The purse of a run with a map: a cleared wave pays no scrap by itself, the block's reward does,
-## so "45 scrap" on a card is one more card later and "10 scrap" is a small thing. With --purse=on
+## so "45 scrap" on a card is one more card later and "20 scrap" is one re-roll. With --purse=on
 ## the run keeps the ordinary purse, which pays for both.
 
 

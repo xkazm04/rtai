@@ -3,11 +3,11 @@ extends Button
 ## One way on, on the HUD's memo paper: the block's plan from above, the foes that hold it, what
 ## is asked, what it pays and how risky it is.
 
-const SIZE: Vector2 = Vector2(372, 440)
+const SIZE: Vector2 = Vector2(372, 452)
 const INK: Color = HudArt.INK
 const PAD: float = 34.0
 ## The memo's tape and torn head: everything on the card starts below them.
-const HEAD: float = 14.0
+const HEAD: float = 26.0
 const PLAN: Rect2 = Rect2(34, 66, 304, 84)
 const FEET_Y: float = 236.0
 const FIGURE_PX: float = 74.0

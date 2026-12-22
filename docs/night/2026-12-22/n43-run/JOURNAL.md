@@ -48,3 +48,14 @@ the numbers said, and what changed:
 
 **A bug in the tape** (hunt's file, shared edit): a bot's card opens the road and the road is taken inside the
 card's handler, so the tape noted road before card and playback refused it. The entry is noted first now.
+
+## Cycle 2 (01:45 to 02:20): two roads, one seed
+
+`safe` against `loud`, seeds 1 to 8, average and expert, 10 waves: of 58 blocks both walked and could choose,
+56 differ in place, crowd, goal or pay; 5 of 10 cards or fewer are shared. Depth reached stays where main is
+(average 7.3 main, 6.9 safe, 7.1 loud; expert 8.6, 7.9, 7.3).
+
+- Worst: a quiet road paid nothing worth having (10 scrap buys nothing), so safe bots met the boss at wave 5
+  with stat cards only and 8 of 16 died there. Now 20, 30 and 45: a re-roll, a re-roll and a half, a card.
+- Bots treated a caller as one more cop. They now see who the goal is about (`pull`) and stop chasing runners.
+- The rout took up to 12 s because a snapper or a winch walks: everybody runs at 5.4 m/s or more now.
