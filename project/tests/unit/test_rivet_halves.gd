@@ -39,20 +39,22 @@ func _rig(o: int, speed: float, t: float = 0.1) -> CutRig:
 	return rig
 
 
+## Every cell of every sheet in the table is an outline the game can fill.
 func test_every_cut_cell_draws() -> void:
+	var t: DataTable = DataTable.open(RivetHips.TABLE, RivetHips.SCHEMA)
 	for half: String in [RivetHips.LEGS, RivetHips.UPPER]:
-		var seen: int = 0
-		for frame: int in 64:
-			var sheet: String = (
-				P70 + ("rivet_run8.png" if half == RivetHips.LEGS else "rivet_strike.png")
-			)
-			var cut: RivetHips.Cut = RivetHips.cut(half, sheet, frame)
-			if cut == null:
-				continue
-			seen += 1
-			assert_gt(cut.triangles.size(), 20, "%s %d" % [half, frame])
-			assert_eq(cut.triangles.size() % 3, 0)
-		assert_eq(seen, 64 if half == RivetHips.LEGS else 24, half)
+		var sheets: Dictionary = t.object(t.raw, half)
+		assert_gt(sheets.size(), 1, half)
+		for sheet: String in sheets:
+			var row: Dictionary = t.object(sheets, sheet)
+			for frame: int in t.integer(row, "cols") * t.integer(row, "rows"):
+				var cut: RivetHips.Cut = RivetHips.cut(
+					half, RivetStrips.DIR + sheet + ".png", frame
+				)
+				assert_not_null(cut, "%s %d" % [sheet, frame])
+				if cut != null:
+					assert_eq(cut.colors.size(), cut.points.size())
+					assert_gt(cut.triangles.size(), 20, "%s %d" % [sheet, frame])
 
 
 func test_a_running_claw_keeps_his_legs() -> void:
@@ -63,3 +65,56 @@ func test_a_running_claw_keeps_his_legs() -> void:
 		var legs: Sprite2D = rig.head_card.get_node(RivetHalves.LEGS)
 		assert_true(legs.visible)
 		assert_eq(legs.texture.resource_path, P70 + "rivet_run8.png")
+
+
+func test_the_two_halves_share_the_collar() -> void:
+	var rig: CutRig = _rig(1, 200.0)
+	var card: Sprite2D = rig.head_card
+	var legs: Sprite2D = card.get_node(RivetHalves.LEGS)
+	var top: RivetHips.Cut = RivetHips.cut(RivetHips.UPPER, STRIKE, card.frame)
+	var low: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, P70 + "rivet_run8.png", legs.frame)
+	var gap: Vector2 = card.to_global(card.offset + top.at) - legs.to_global(legs.offset + low.at)
+	assert_lt(gap.length(), 3.0, "the strike's lean may shear the card, no more")
+
+
+func test_his_legs_step_on_under_one_strike_cell() -> void:
+	var rig: CutRig = _rig(0, 200.0)
+	var legs: Sprite2D = rig.head_card.get_node(RivetHalves.LEGS)
+	var seen: Dictionary[int, bool] = {}
+	for i: int in 80:
+		rig.global_position.x += 4.0
+		rig.clips.strike_t = 0.1
+		RivetFrames.step(rig)
+		seen[legs.frame] = true
+	assert_eq(seen.size(), 8, "a whole stride")
+
+
+func test_standing_or_switched_off_is_the_whole_figure() -> void:
+	var stood: CutRig = _rig(0, 0.0)
+	assert_false(RivetHalves.split(stood))
+	LaunchArgs.parse(PackedStringArray(["--halves-n43=off"]))
+	var off: CutRig = _rig(0, 200.0)
+	assert_false(RivetHalves.split(off))
+	assert_null(off.head_card.get_node_or_null(RivetHalves.LEGS))
+
+
+func test_the_hit_is_named_only_while_it_plays() -> void:
+	var rig: CutRig = _rig(0, 200.0)
+	RivetHalves.tell_hit(rig, 3)
+	assert_eq(RivetHalves.hit_index(rig), 3)
+	rig.clips.strike_t = -1.0
+	assert_eq(RivetHalves.hit_index(rig), 0)
+
+
+func test_a_reload_plays_on_running_legs() -> void:
+	var rig: CutRig = _rig(1, 200.0)
+	rig.clips.strike_t = -1.0
+	rig.gun_out = true
+	rig.set_meta(RivetFrames.WEAPON, "pistol")
+	rig.reload_k = 0.5
+	RivetFrames.step(rig)
+	assert_true(RivetReload.shows(rig.head_card))
+	assert_true(RivetHalves.split(rig))
+	LaunchArgs.parse(PackedStringArray(["--halves-n43=off"]))
+	RivetFrames.step(rig)
+	assert_false(RivetReload.shows(rig.head_card), "off: the armed grid wins, as before")

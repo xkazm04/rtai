@@ -161,6 +161,12 @@ static func cycle_cell(card: Sprite2D, art: String, running: bool) -> float:
 	return grid.cycle_cell.get(art, 0.0)
 
 
+## The ground an armed running stride covers now (phase_of's own cycle).
+static func armed_run_cycle(card: Sprite2D, art: String, rig: CutRig, scale: float) -> float:
+	var cycle: float = cycle_cell(card, art, true) * scale * row_k(card, art, rig)
+	return maxf(cycle, rig.speed_now / MAX_RUN_CYCLES_S)
+
+
 ## Ratio of the armed row travel to the bare run. Unmeasured rows keep 1.
 static func row_k(card: Sprite2D, art: String, rig: CutRig) -> float:
 	var file: String = str(card.get_meta(RivetFrames.ON, "")).get_file() if card != null else ""

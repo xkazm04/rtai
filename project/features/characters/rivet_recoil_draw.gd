@@ -4,10 +4,11 @@ extends RefCounted
 ## (RivetLean.snap_card) and does not read in play. A round now also bends the drawn ARM and
 ## WEAPON on the card itself (rivet_recoil.gdshader): the gun turns up about his shoulder (the
 ## muzzle flip) and folds back along the barrel toward him, then eases to rest by the recoil clock's
-## fire cell's last tick (REST_TICK), no pop back. The boots and body stay put (the weight is 0
-## at the shoulder). Clocked by the same recoil decay as the kick (RivetLean.age_ticks); weighted
-## per gun in DRAW. Only on a cell with a measured muzzle (rivet_muzzle.json). View only: no sim.
-## Enabled by default. `--gun-recoil-draw=off` keeps the body kick alone.
+## fire cell's last tick (REST_TICK), no pop back. The boots and body stay put (the weight is 0 at
+## the shoulder). n43: on an armed walk or run grid too. Clocked by the same recoil decay as the
+## kick (RivetLean.age_ticks); weighted per gun in DRAW. Only on a cell with a measured muzzle
+## (rivet_muzzle.json). View only: no sim. Enabled by default. `--gun-recoil-draw=off` keeps the
+## body kick alone.
 
 const SHADER: String = "res://features/characters/rivet_recoil.gdshader"
 ## The shoulder above the boot line, in drawn figure heights (RivetFrames.FIG_PX).
@@ -97,10 +98,12 @@ static func warp_of(rig: CutRig, card: Sprite2D) -> Warp:
 	var path: String = str(card.get_meta(RivetFrames.ON, ""))
 	var weapon: StringName = RivetFrames.weapon_of(rig)
 	var e: float = envelope(weapon, RivetLean.age_ticks(rig))
-	var at: Vector2 = RivetMuzzle.point(path, card.frame)
-	if e <= 0.0 or at.x < 0.0 or RivetWalk.is_grid(card):
-		return null
 	var res: float = RivetWalk.res_of(card)
+	var at: Vector2 = RivetMuzzle.point(path, card.frame) * res
+	if RivetWalk.is_grid(card):  # n43: fired on the run, his arm kicks and his legs run on
+		at = RivetArmedRun.point(path, card.frame) if RivetHalves.on() else RivetArmedRun.NONE
+	if e <= 0.0 or at.x < 0.0:
+		return null
 	var w: Warp = Warp.new()
 	w.tex_px = Vector2(card.texture.get_size())
 	var size: Vector2 = w.tex_px / Vector2(card.hframes, card.vframes)
@@ -109,7 +112,7 @@ static func warp_of(rig: CutRig, card: Sprite2D) -> Warp:
 	var cell: Vector2 = Vector2(card.frame % card.hframes, row) * size
 	w.cell_px = Vector4(cell.x, cell.y, size.x, size.y)
 	w.pivot = Vector2(size.x * 0.5, -card.offset.y - SHOULDER_K * RivetFrames.FIG_PX * res)
-	w.muzzle = at * res
+	w.muzzle = at
 	w.radius = RADIUS_PX * res
 	var half: float = FOOT_K * RivetFrames.FIG_PX * res
 	w.feet = Vector4(size.x * 0.5 - half, -card.offset.y, size.x * 0.5 + half, -card.offset.y)

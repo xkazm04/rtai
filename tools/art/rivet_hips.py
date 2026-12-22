@@ -11,9 +11,12 @@ Spec: tools/art/rivet_hips.json. For each sheet ("<art>/<file>"): cols, rows, `h
   legs  (a walk or run grid)  every part whose centre lies under the hazard collar, less the parts
         whose centre is in one of the cell's `arms` boxes. `from` borrows another cell's legs
         (the two half-strides draw the same legs, one with an arm over them).
-  upper (an action sheet)     the whole figure less the parts whose centre is in a `legs` box.
+  upper (an action sheet)     the whole figure less the parts whose centre is in a `legs` box, or
+        (a standing pose: a reload) lower than the sheet's `hem` under the collar and in no
+        `arms` box. `collar_y`: a long gun hides the collar, take the helmet's middle and this.
 Boxes are [x0, y0, x1, y1] in cell texels; the key is "row,col". `at` overrules the measured
-collar centre: the point both halves share. `ink` overrules INK where two parts touch. --check writes the cut cells beside each other.
+collar centre: the point both halves share. `ink` overrules INK where two parts touch. A legs sheet's
+`chest`: how far under the collar his chest reaches; what is painted beside it is an arm. --check writes the cut cells beside each other.
 Deterministic.
 """
 
@@ -31,14 +34,18 @@ SPEC = ROOT / "tools/art/rivet_hips.json"
 TABLE = ROOT / "project/data/tables/rivet_hips.json"
 INK = 62  # a texel whose brightest channel is under this is ink
 SPECK = 14  # smaller islands are print grain
-UNDER = 14  # legs: a part's centre this far under the collar's (a sheet's own `under` wins)
+UNDER = {"p70": 14, "p55": 6}  # legs: a part's centre this far under the collar's
 COLLAR = {"p70": (66, 30, 65, 112), "p55": (56, 26, 52, 90)}  # window w, h, search from, to
+STANCE = 46  # an upper sheet's `hem`: a boot stands no further off the collar's centre
+PLUG = 26  # half his width at the hips, texels
+CROSSED = 0.8  # an arm this much inside the legs' outline is kept as shade
 GRAIN = 1.0  # outline simplification, texels
 DOC = (
     "Where Rivet's drawn cells part at the hips (tools/art/rivet_hips.py from "
     "tools/art/rivet_hips.json). legs: the walk and run grids; upper: the action sheets. A cell: "
     "at = the hazard collar's centre in cell texels, the point both halves share; cut = the half's "
-    "outlines, x y pairs in cell texels; from = the cell the legs are drawn from; tone = the "
+    "outlines, x y pairs in cell texels; shade = the arms drawn across the legs, kept as dark "
+    "metal so no hole shows; from = the cell the legs are drawn from; tone = the "
     "factor that brings a sheet's bronze to the strike sheet's (r g b per row)."
 )
 
@@ -85,28 +92,49 @@ def collar(a: np.ndarray, art: str) -> tuple:
     return round(float(cx)), round(float(cy))
 
 
+def dome(a: np.ndarray) -> int:
+    """The middle of his helmet: where the collar is when a long gun hides half of it."""
+    top = int(np.nonzero((a[..., 3] > 100).any(axis=1))[0].min())
+    xs = [np.nonzero(line > 100)[0] for line in a[top + 14 : top + 34, :, 3]]
+    return round(float(np.mean([(x.min() + x.max()) / 2 for x in xs])))
+
+
 def inside(box: list, x: float, y: float) -> bool:
     return box[0] <= x <= box[2] and box[1] <= y <= box[3]
 
 
-def mask_of(a: np.ndarray, half: str, row: dict, at: tuple, under: int = UNDER) -> np.ndarray:
+def mask_of(a: np.ndarray, half: str, row: dict, at: tuple, under: int, chest: int = 0) -> tuple:
+    """The half's texels, and (legs) the arms drawn across them: a dark plug, never a hole."""
     lab = parts(a, row.get("ink", INK))
     solid = a[..., 3] > 120
-    keep = []
+    keep, arms = [], []
     for i in np.unique(lab):
         ys, xs = np.nonzero((lab == i) & solid)
         if i == 0 or not len(xs):
             continue
         x, y = xs.mean(), ys.mean()
-        if half == "legs":
-            ok = y > at[1] + under and not any(inside(b, x, y) for b in row.get("arms", []))
-        else:
-            ok = not any(inside(b, x, y) for b in row.get("legs", []))
-        if ok:
-            keep.append(i)
+        if half == "upper":
+            low = under > 0 and y > at[1] + under and abs(x - at[0]) < STANCE
+            low = low and not any(inside(b, x, y) for b in row.get("arms", []))
+            if not low and not any(inside(b, x, y) for b in row.get("legs", [])):
+                keep.append(i)
+        elif y > at[1] + under:
+            arm = any(inside(b, x, y) for b in row.get("arms", []))
+            arm = arm or (y < at[1] + chest and abs(x - at[0]) > PLUG)
+            (arms if arm else keep).append(i)
     m = np.isin(lab, keep).astype(np.uint8)
     near = cv2.dilate((a[..., 3] > 8).astype(np.uint8), np.ones((5, 5), np.uint8))
-    return m & near
+    plug = np.zeros_like(m)
+    if arms and m.any():
+        ys, xs = np.nonzero(m & solid)
+        hips = [[at[0] - PLUG, at[1]], [at[0] + PLUG, at[1]]]
+        hull = cv2.convexHull(np.concatenate([np.stack([xs, ys], 1), hips]).astype(np.int32))
+        hull = cv2.fillConvexPoly(np.zeros_like(m), hull, 1)
+        for i in arms:
+            part = (lab == i) & solid
+            if hull[part].mean() > CROSSED:
+                plug |= part.astype(np.uint8)
+    return m & near, plug
 
 
 def slit(m: np.ndarray) -> np.ndarray:
@@ -122,7 +150,7 @@ def slit(m: np.ndarray) -> np.ndarray:
         d = ((out[:, None, :] - np.stack([ys, xs], 1)[None, ::7, :]) ** 2).sum(-1)
         o, i = np.unravel_index(int(np.argmin(d)), d.shape)
         a, b = out[o], (ys[::7][i], xs[::7][i])
-        cv2.line(m, (int(a[1]), int(a[0])), (int(b[1]), int(b[0])), 0, 2)
+        cv2.line(m, (int(a[1]), int(a[0])), (int(b[1]), int(b[0])), 0, 3)
 
 
 def crosses(p: np.ndarray) -> bool:
@@ -151,9 +179,33 @@ def crosses(p: np.ndarray) -> bool:
 
 
 def outlines(m: np.ndarray) -> list:
+    """Simple outlines of `m`; necks too thin to fill are opened a little wider until all are."""
+    whole = slit(m)
+    for k in (3, 4, 5, 7):
+        square = np.ones((k, k), np.uint8)
+        m = cv2.morphologyEx(whole, cv2.MORPH_OPEN, square)
+        out = traced(cv2.morphologyEx(slit(m), cv2.MORPH_OPEN, square))
+        if out is not None:
+            return out
+    raise SystemExit("an outline crosses itself at every grain")
+
+
+def joined(m: np.ndarray) -> np.ndarray:
+    """No two texels that touch by a corner only (an outline through them meets itself)."""
+    m = m.copy()
+    while True:
+        a, b, c, d = m[:-1, :-1], m[:-1, 1:], m[1:, :-1], m[1:, 1:]
+        down = (a & d & (1 - b) & (1 - c)) > 0
+        up = (b & c & (1 - a) & (1 - d)) > 0
+        if not down.any() and not up.any():
+            return m
+        b[down] = 1
+        a[up] = 1
+
+
+def traced(m: np.ndarray):
     out = []
-    m = cv2.morphologyEx(slit(m), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    found, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    found, _ = cv2.findContours(joined(m), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     for c in sorted(found, key=cv2.contourArea, reverse=True):
         if cv2.contourArea(c) < 40:
             continue
@@ -162,16 +214,15 @@ def outlines(m: np.ndarray) -> list:
             if len(p) >= 3 and not crosses(p):
                 break
         else:
-            raise SystemExit("an outline crosses itself at every grain")
-        if len(p) >= 3:
-            out.append(" ".join(f"{x} {y}" for x, y in p))
+            return None
+        out.append(" ".join(f"{x} {y}" for x, y in p))
     return out
 
 
 def bronze(a: np.ndarray, m: np.ndarray) -> np.ndarray:
     rgb = a[..., :3].astype(float)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    ok = (m > 0) & (a[..., 3] > 200) & (rgb.max(axis=2) > 80) & (r - g < 70) & (r > b)
+    ok = (m > 0) & (a[..., 3] > 200) & (rgb.max(axis=2) > 80) & (r - g < 110) & (r > b)
     return rgb[ok].sum(axis=0), int(ok.sum())
 
 
@@ -192,8 +243,13 @@ def build(spec: dict, only: str) -> tuple:
                 src = row["cells"].get(f"{fr},{fc}", {}) if "from" in own else own
                 a = grid[fr][fc]
                 at = tuple(src.get("at", collar(a, art)))
-                m = mask_of(a, half, src, at, row.get("under", UNDER))
+                if "collar_y" in row:
+                    at = (dome(a), row["collar_y"])
+                under = UNDER[art] if half == "legs" else row.get("hem", 0)
+                m, plug = mask_of(a, half, src, at, under, row.get("chest", 0))
                 cell = {"at": list(at), "cut": outlines(m)}
+                if plug.any() and outlines(plug):
+                    cell["shade"] = outlines(plug)
                 if (fr, fc) != (r, c):
                     cell["from"] = fr * row["cols"] + fc
                 out[str(r * row["cols"] + c)] = cell
@@ -206,7 +262,7 @@ def build(spec: dict, only: str) -> tuple:
         shown[name] = masks
     for name, mean in tones.items():
         ref = tones.get(name.split("/")[0] + "/rivet_strike")
-        if ref is not None:
+        if ref is not None and spec["sheets"][name]["half"] == "legs":
             tone = ref.mean(axis=0) / np.maximum(mean, 1.0)
             table[spec["sheets"][name]["half"]][name]["tone"] = [
                 [int(v) if v == int(v) else v for v in row] for row in np.round(tone, 3).tolist()

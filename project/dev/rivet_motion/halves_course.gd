@@ -1,178 +1,119 @@
 extends Node
-## n43 halves (dev): on an empty gauntlet street Rivet runs each of eight headings and acts once
-## or twice on the way: `--act=claw|reload|fire|hit`, `--weapon=<id>` in hand, `--turn=<deg>` the
-## aim off the heading, `--speed=<0..1>` of the stick, `--sprint`. `--sheet=<abs png>` saves crops
-## of him every `--every` ticks over `--span` ticks from the press, a row per heading, and quits;
-## without it the headings go round for a film.
-## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw
-##   --sheet=<png>
+## n43 halves (dev): on an empty gauntlet street Rivet runs each of eight headings and acts on the
+## way. Every `--act` (claw, reload, fire, hit; a comma list; `reload:gatling` names the weapon) is
+## played under every `--view` (tilt70 the street, tilt55 the boss pitch), with `--pair` first with
+## --halves-n43 off, then on. `--turn=<deg>` the aim off the heading, `--speed=<0..1>` of the
+## stick, `--sprint`. `--sheets=<abs dir>` saves one contact sheet a take: crops of him every
+## `--every` ticks over `--span` ticks from the press, a row per heading (`--rows`), and quits.
+## Without it the first take goes round for a film.
+## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
+##   --view=tilt70,tilt55 --pair --sheets=<dir>
 
 const NEEDS_WINDOW: bool = true
 const RUN_TICKS: int = 216000
 const KNOWN_FLAGS: PackedStringArray = [
 	"--act",
-	"--weapon",
 	"--turn",
 	"--speed",
 	"--sprint",
-	"--sheet",
+	"--sheets",
 	"--every",
 	"--span",
 	"--ppm",
 	"--rows",
+	"--view",
+	"--pair",
 ]
 const LEAD: int = 26
 const CROP: Vector2i = Vector2i(200, 200)
 
-var _session: GauntletSession
-var _view: GauntletView
-var _cast: ArenaRigs = ArenaRigs.new()
-var _hands: HalvesInput = HalvesInput.new()
-var _events: EventBus = EventBus.new()
-var _act: String
-var _weapon: StringName
-var _sheet: String
+var _args: ArenaArgs
+var _takes: Array[PackedStringArray] = []
+var _run: HalvesRun
+var _dir: String
 var _every: int
 var _span: int
-var _turn: float
-var _speed: float
 var _age: int = -LEAD
 var _row: int = 0
 var _rows: PackedInt32Array = []
-var _home: Vector2
 var _strips: Array[Image] = []
 
 
 func _ready() -> void:
-	var args: ArenaArgs = ArenaArgs.parse()
-	_act = args.text("--act", "claw")
-	_weapon = StringName(args.text("--weapon", "claw" if _act == "claw" else "pistol"))
-	_sheet = args.text("--sheet")
-	_every = int(args.number("--every", 3.0))
-	_span = int(args.number("--span", 30.0))
-	_turn = deg_to_rad(args.number("--turn", 0.0))
-	_speed = args.number("--speed", 1.0)
-	_hands.sprint = args.has("--sprint")
-	for r: String in args.text("--rows", "0,1,2,3,4,5,6,7").split(","):
+	_args = ArenaArgs.parse()
+	_dir = _args.text("--sheets")
+	_every = int(_args.number("--every", 3.0))
+	_span = int(_args.number("--span", 30.0))
+	for r: String in _args.text("--rows", "0,1,2,3,4,5,6,7").split(","):
 		@warning_ignore("return_value_discarded")
 		_rows.append(int(r))
-	ViewMode.select("tilt70")
+	for view: String in _args.text("--view", "tilt70").split(","):
+		for act: String in _args.text("--act", "claw").split(","):
+			for on: String in ["off", "on"] if _args.has("--pair") else ["as launched"]:
+				_takes.append(PackedStringArray([act, view, on]))
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	if not _open(int(args.number("--ppm", 64.0))):
-		Log.error("halves", "no street, or no %s" % _weapon)
-		get_tree().quit(1)
-		return
-	if _sheet != "":
+	if _dir != "":
 		@warning_ignore("return_value_discarded")
 		RenderingServer.frame_post_draw.connect(_crop)
 
 
-func _open(ppm: int) -> bool:
-	var run: GauntletRun = GauntletRun.new()
-	run.controls = &"wheel"
-	run.seed = 1
-	add_child(_events)
-	_session = GauntletSession.open_street(_events, Data, run, _hands)
-	_hands.actions = _session.actions
-	add_child(_session.world)
-	_session.world.set_process(false)
-	_session.step()
-	var arena: CombatArena = _session.stage.arena
-	if _weapon == RivetCarry.RIFLE:
-		arena.rifle_drops.append(arena.rivet.pos)
-		if not StageActions.interact(_session.stage):
-			return false
-	elif _weapon != MeleeTable.CLAW:
-		if not _session.bonuses.apply({"kind": "weapon", "ref": _weapon}):
-			return false
-	for i: int in 45:
-		_session.step()
-	_home = arena.rivet.pos + Vector2(7.0, 0.0)
-	_view = GauntletView.new(_session.street)
-	_view.px_per_m = ppm
-	_view.focus = _home
-	_view.bind(_session.stage, CollectCallWorld.new(_session.stage), null)
-	add_child(_view)
-	_view.hud_view.visible = false
-	add_child(_cast)
-	var ok: bool = _cast.attach(_session.stage, _view, _session.world.context())
-	if _cast.ghost_view != null:
-		_cast.ghost_view.hud.visible = false
-	return ok
-
-
 func _process(_delta: float) -> void:
-	if _session == null:
+	if _run == null and not _open():
 		return
 	if _age > _span:
-		_next()
-	if _session == null:
-		return
-	_drive()
-	_session.step()
-	_view.focus = _session.stage.arena.rivet.pos
+		_age = -LEAD
+		_row += 1
+		if _row == _rows.size():
+			_row = 0
+			if _dir != "":
+				_save()
+				return
+	_run.step(_rows[_row] * PI * 0.25, _age, _age == -LEAD)
 	_age += 1
 
 
-func _drive() -> void:
-	var rivet: Fighter = _session.stage.arena.rivet
-	if _age == -LEAD:
-		rivet.pos = _home
-	var heading: Vector2 = Vector2.from_angle(_rows[_row] * PI * 0.25)
-	_hands.move = heading * _speed
-	_hands.aim = heading.rotated(_turn)
-	_hands.press = &""
-	match _act:
-		"claw":
-			_hands.press = &"melee" if _age in [0, 14, 28] else &""
-		"reload":
-			if _age == -1 and _session.stage.arena.gun != null:
-				_session.stage.arena.gun.trigger.ammo = 1
-			_hands.press = &"reload" if _age == 0 else &""
-		"fire":
-			_hands.press = &"fire" if _age >= 0 and _age % 16 < 2 else &""
-		"hit":
-			if _age == 0:
-				var arena: CombatArena = _session.stage.arena
-				rivet.hp = rivet.max_hp
-				arena.hit_dir = heading.rotated(PI * 0.75)
-				arena.damage(rivet, 8.0, 0, &"pistol")
-
-
-func _next() -> void:
-	_age = -LEAD
-	_row += 1
-	if _row < _rows.size():
-		return
-	_row = 0
-	if _sheet != "":
-		_save()
+func _open() -> bool:
+	if _takes.is_empty():
+		get_tree().quit(0)
+		return false
+	var take: PackedStringArray = _takes[0]
+	if take[2] in ["off", "on"]:
+		LaunchArgs.parse(PackedStringArray([RivetHalves.FLAG + "=" + take[2]]))
+	ViewMode.select(take[1])
+	_run = HalvesRun.new()
+	_run.turn = deg_to_rad(_args.number("--turn", 0.0))
+	_run.speed = _args.number("--speed", 1.0)
+	_run.hands.sprint = _args.has("--sprint")
+	add_child(_run)
+	if not _run.open(take[0], int(_args.number("--ppm", 64.0))):
+		Log.error("halves", "no street, or no weapon for %s" % take[0])
+		get_tree().quit(1)
+		return false
+	return true
 
 
 func _crop() -> void:
 	var n: int = _age - 1
-	if n < 0 or n > _span or n % _every != 0:
+	if _run == null or n < 0 or n > _span or n % _every != 0:
 		return
-	var rig: CutRig = _cast.rigs.rig_for(_session.stage.arena.rivet.id)
-	var at: Vector2 = rig.get_canvas_transform() * rig.global_position
-	var from: Vector2i = Vector2i(at) - Vector2i(CROP.x >> 1, CROP.y - 36)
+	var from: Vector2i = Vector2i(_run.on_screen()) - Vector2i(CROP.x >> 1, CROP.y - 36)
 	_strips.append(get_viewport().get_texture().get_image().get_region(Rect2i(from, CROP)))
 
 
 func _save() -> void:
-	RenderingServer.frame_post_draw.disconnect(_crop)
 	@warning_ignore("integer_division")
 	var cols: int = _span / _every + 1
-	@warning_ignore("integer_division")
-	var rows: int = _strips.size() / cols
-	var out: Image = Image.create(CROP.x * cols, CROP.y * rows, false, _strips[0].get_format())
+	var size: Vector2i = Vector2i(CROP.x * cols, CROP.y * _rows.size())
+	var out: Image = Image.create(size.x, size.y, false, _strips[0].get_format())
 	for i: int in _strips.size():
 		@warning_ignore("integer_division")
 		var cell: Vector2i = Vector2i(i % cols, i / cols) * CROP
 		out.blit_rect(_strips[i], Rect2i(Vector2i.ZERO, CROP), cell)
+	_strips.clear()
+	var file: String = "_".join(_takes.pop_front()).replace(" ", "-").replace(":", "-") + ".png"
 	@warning_ignore("return_value_discarded")
-	DirAccess.make_dir_recursive_absolute(_sheet.get_base_dir())
-	Log.info("halves", "sheet %s (%s)" % [_sheet, error_string(out.save_png(_sheet))])
-	_session.close()
-	_session = null
-	get_tree().quit(0)
+	DirAccess.make_dir_recursive_absolute(_dir)
+	Log.info("halves", "%s (%s)" % [file, error_string(out.save_png(_dir.path_join(file)))])
+	_run.close()
+	_run.free()
+	_run = null

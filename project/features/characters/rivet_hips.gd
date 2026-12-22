@@ -9,6 +9,8 @@ const TABLE: String = "res://data/tables/rivet_hips.json"
 const SCHEMA: String = "gtai.rivet-hips/1"
 const LEGS: String = "legs"
 const UPPER: String = "upper"
+## How dark an arm across the thighs is drawn: a shape in the shadow, not an arm.
+const SHADE: float = 0.7
 
 static var _sheets: Dictionary[String, Sheet] = {}
 static var _loaded: bool = false
@@ -16,13 +18,21 @@ static var _loaded: bool = false
 
 ## The cut of `path`'s cell `frame` for `half`, null when the sheet or the cell has none.
 static func cut(half: String, path: String, frame: int) -> Cut:
-	if not _loaded:
-		_load()
+	warm()
 	var sheet: Sheet = _sheets.get(half + ":" + path)
 	return sheet.cut(frame) if sheet != null else null
 
 
-static func _load() -> void:
+## True when `path` has cuts for `half`.
+static func has(half: String, path: String) -> bool:
+	warm()
+	return _sheets.has(half + ":" + path)
+
+
+## Reads the table once (a carried weapon's warm-up, RivetStripWarm, or the first cut asked for).
+static func warm() -> void:
+	if _loaded:
+		return
 	_loaded = true
 	var t: DataTable = DataTable.open(TABLE, SCHEMA)
 	for half: String in [LEGS, UPPER]:
@@ -55,13 +65,17 @@ class Sheet:
 		var out: Cut = Cut.new()
 		out.at = table.vec(row, "at")
 		out.frame = table.integer(row, "from") if row.has("from") else frame
-		for line: String in table.array(row, "cut"):
-			out.add(line.split_floats(" "))
 		@warning_ignore("integer_division")
 		var r: int = frame / cols
+		var tone: Color = Color.WHITE
 		if r < tones.size():
 			var k: Array = tones[r]
-			out.tone = Color(float(str(k[0])), float(str(k[1])), float(str(k[2])))
+			tone = Color(float(str(k[0])), float(str(k[1])), float(str(k[2])))
+		if row.has("shade"):  # under the rest: the arm that hid his thighs, as dark metal
+			for line: String in table.array(row, "shade"):
+				out.add(line.split_floats(" "), tone.darkened(SHADE))
+		for line: String in table.array(row, "cut"):
+			out.add(line.split_floats(" "), tone)
 		return out
 
 
@@ -74,9 +88,9 @@ class Cut:
 	var frame: int
 	var points: PackedVector2Array = []
 	var triangles: PackedInt32Array = []
-	var tone: Color = Color.WHITE
+	var colors: PackedColorArray = []
 
-	func add(flat: PackedFloat64Array) -> void:
+	func add(flat: PackedFloat64Array, tone: Color) -> void:
 		var line: PackedVector2Array = []
 		for i: int in range(0, flat.size() - 1, 2):
 			@warning_ignore("return_value_discarded")
@@ -86,3 +100,6 @@ class Cut:
 			@warning_ignore("return_value_discarded")
 			triangles.append(from + i)
 		points.append_array(line)
+		for i: int in line.size():
+			@warning_ignore("return_value_discarded")
+			colors.append(tone)

@@ -46,7 +46,10 @@ static func step(rig: CutRig) -> void:
 	var walk: String = RivetWalk.motion_path(rig, art, weapon) if path != "" else ""
 	if path != "" and LEFT[oct_of(rig)] == 1 and RivetWindup.left_drawn(weapon):
 		path = RivetStrips.left_of(art, weapon)
-	path = walk if walk != "" else RivetReload.held_or(rig, art, weapon, path)
+	if walk != "":
+		path = RivetReload.over_walk(rig, art, weapon, walk)
+	else:
+		path = RivetReload.held_or(rig, art, weapon, path)
 	path = MoveCells.path_or(rig, art, RivetWindup.path_or(rig, art, weapon, path))
 	path = RivetKnock.path_or(rig, art, RivetStrike.path_or(rig, art, weapon, path))
 	if not ENABLED or path.is_empty():

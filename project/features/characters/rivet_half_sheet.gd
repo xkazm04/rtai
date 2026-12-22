@@ -10,30 +10,36 @@ var _cut: RivetHips.Cut
 var _texture: Texture2D
 var _frame: int
 var _flip: bool
+var _bent: bool = false
 var _cell: Vector2
 var _corners: PackedVector2Array = []
 
 
-static func show(card: Sprite2D, cut: RivetHips.Cut) -> void:
+## `bend` (a planted boot) moves the outline with it.
+static func show(card: Sprite2D, cut: RivetHips.Cut, bend: RivetSoleSheet = null) -> void:
 	var half: RivetHalfSheet = card.get_meta(META) if card.has_meta(META) else null
 	if half == null:
 		half = RivetHalfSheet.new()
 		card.set_meta(META, half)
 		@warning_ignore("return_value_discarded")
 		card.draw.connect(half._draw.bind(card))
-	if half._same(card, cut):
+	if half._same(card, cut) and bend == null and not half._bent:
 		return
+	half._bent = bend != null
 	half._cut = cut
 	half._texture = card.texture
 	half._frame = card.frame
 	half._flip = card.flip_h
 	half._cell = card.texture.get_size() / Vector2(card.hframes, card.vframes)
+	card.queue_redraw()
+	if bend != null:  # the walk and run grids are never mirrored
+		half._corners = bend.moved(card, cut.points)
+		return
 	half._corners = cut.points.duplicate()
 	for i: int in half._corners.size():
 		if half._flip:
 			half._corners[i].x = half._cell.x - half._corners[i].x
 		half._corners[i] += card.offset
-	card.queue_redraw()
 
 
 ## The whole cell again.
@@ -71,7 +77,7 @@ func _draw(card: Sprite2D) -> void:
 		item,
 		_cut.triangles,
 		_corners,
-		PackedColorArray([_cut.tone]),
+		_cut.colors,
 		uvs,
 		PackedInt32Array(),
 		PackedFloat32Array(),

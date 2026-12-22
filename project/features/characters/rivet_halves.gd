@@ -71,7 +71,7 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 	legs.global_transform = at
 	rig.set_meta(SHIFT, to - from)
 	RivetHalfSheet.show(card, top)
-	RivetHalfSheet.show(legs, low)
+	RivetHalfSheet.show(legs, low, RivetPlant.bend(rig))
 	legs.show()
 
 
@@ -91,6 +91,7 @@ static func _stride(rig: CutRig, card: Sprite2D, legs: Sprite2D, s: float) -> Ri
 	legs.global_scale = Vector2(s, s * RivetBob.stretch(legs)) * RivetFit.texel(legs)
 	legs.global_position = rig.global_position - RivetBob.up(legs, s)
 	legs.self_modulate = Color(1.0, 1.0, 1.0, card.self_modulate.a)
+	RivetPlant.apply(rig, legs)
 	return RivetHips.cut(RivetHips.LEGS, path, legs.frame)
 
 
