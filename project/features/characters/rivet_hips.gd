@@ -46,11 +46,15 @@ static func warm() -> void:
 			sheet.cells = t.object(row, "cells")
 			sheet.cols = t.integer(row, "cols")
 			sheet.bronze = t.array(row, "bronze")
-			sheet.to = _metal(t.array(row, "to")) if row.has("to") else Color.BLACK
+			sheet.head = t.array(row, "head") if row.has("head") else []
+			sheet.to = t.array(row, "to") if row.has("to") else []
 			_sheets["%s:%s%s.png" % [half, RivetStrips.DIR, name]] = sheet
 
 
-static func _metal(rgb: Array) -> Color:
+static func _metal(rows: Array, at: int) -> Color:
+	if at >= rows.size():
+		return Color.BLACK
+	var rgb: Array = rows[at]
 	return Color(float(str(rgb[0])), float(str(rgb[1])), float(str(rgb[2])))
 
 
@@ -60,7 +64,8 @@ class Sheet:
 	var cells: Dictionary
 	var cols: int = 1
 	var bronze: Array = []
-	var to: Color
+	var head: Array = []
+	var to: Array = []
 	var _cuts: Dictionary[int, Cut] = {}
 
 	func cut(frame: int) -> Cut:
@@ -75,9 +80,10 @@ class Sheet:
 		out.frame = table.integer(row, "from") if row.has("from") else frame
 		@warning_ignore("integer_division")
 		var r: int = frame / cols
-		var rgb: Array = bronze[r]
-		out.bronze = RivetHips._metal(rgb)
-		out.to = to
+		out.bronze = RivetHips._metal(bronze, r)
+		out.head = RivetHips._metal(head, r)
+		out.to = RivetHips._metal(to, 0)
+		out.to_head = RivetHips._metal(to, 1)
 		if row.has("shade"):  # under the rest: the arm that hid his thighs, as dark metal
 			for line: String in table.array(row, "shade"):
 				out.add(line.split_floats(" "))
@@ -98,10 +104,12 @@ class Cut:
 	var triangles: PackedInt32Array = []
 	## The first `dark` points are an arm kept as shade.
 	var dark: int = 0
-	## The mean metal of the sheet's own legs in this row (0-255), and of the armed run a reload
-	## is played in (black: none).
+	## The metal of this half in this row (0-255), and of a legs sheet's helmet.
 	var bronze: Color
+	var head: Color
+	## The armed run's legs and helmet, for a reload or a blade (black: none).
 	var to: Color
+	var to_head: Color
 
 	## The factor that brings this half's metal to `metal`.
 	func tone(metal: Color) -> Color:

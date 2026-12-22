@@ -40,6 +40,8 @@ UNDER = {"p70": 14, "p55": 6}  # legs: a part's centre this far under the collar
 COLLAR = {"p70": (66, 30, 65, 112), "p55": (56, 26, 52, 90)}  # window w, h, search from, to
 STANCE = 46  # an upper sheet's `hem`: a boot stands no further off the collar's centre
 BLADES = ("chainsaw", "electro_baton", "katana", "plasma_sword")  # steel in the running grid
+HEAD = 45  # half his helmet, texels
+DOME = 52  # from his crown down to the visor, texels
 PLUG = 26  # half his width at the hips, texels
 CROSSED = 0.8  # an arm this much inside the legs' outline is kept as shade
 GRAIN = 1.0  # outline simplification, texels
@@ -49,8 +51,10 @@ DOC = (
     "at = the hazard collar's centre in cell texels, the point both halves share; cut = the half's "
     "outlines, x y pairs in cell texels; shade = the arms drawn across the legs, kept as dark "
     "metal so no hole shows; from = the cell the legs are drawn from; bronze = "
-    "the mean metal of the sheet's own legs (r g b per row, 0 = not measured), so both halves "
-    "are drawn in one; to = the armed run's, for a reload or a blade."
+    "the metal of the half in the sheet (r g b per row, 0 = not measured): a legs sheet's "
+    "own legs, an action sheet's helmet; head = the helmet of a legs sheet: "
+    "both halves are drawn in the metal of the run they interrupt; to = the armed run's legs and "
+    "helmet, for a reload or a blade."
 )
 
 
@@ -138,6 +142,11 @@ def mask_of(a: np.ndarray, half: str, row: dict, at: tuple, under: int, chest: i
             part = (lab == i) & solid
             if hull[part].mean() > CROSSED:
                 plug |= part.astype(np.uint8)
+        for y in np.nonzero(plug.any(axis=1))[0]:  # only between his legs, never beside them
+            own = np.nonzero(m[y])[0]
+            lo, hi = (own.min(), own.max()) if len(own) else (at[0], at[0])
+            plug[y, : max(lo, 0)] = 0
+            plug[y, hi + 1 :] = 0
     return filled(m & near, a), plug
 
 
@@ -234,39 +243,55 @@ def traced(m: np.ndarray):
     return out
 
 
-def bronze(a: np.ndarray, m: np.ndarray) -> np.ndarray:
+def helmet(a: np.ndarray) -> np.ndarray:
+    """The metal of his helmet, the one part every drawing shows whole: its texels."""
+    top, x = int(np.nonzero((a[..., 3] > 100).any(axis=1))[0].min()), dome(a)
+    b = a[top : top + DOME, max(0, x - HEAD) : x + HEAD]
+    rgb = b[..., :3].astype(float)
+    warm = rgb[..., 0] - rgb[..., 1]
+    return rgb[(b[..., 3] > 200) & (rgb.max(axis=2) > 60) & (warm > 12) & (warm < 70)]
+
+
+def bronze(a: np.ndarray, m: np.ndarray) -> tuple:
     rgb = a[..., :3].astype(float)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     ok = (m > 0) & (a[..., 3] > 200) & (rgb.max(axis=2) > 80) & (r - g < 110) & (r - g > 25)
     return rgb[ok].sum(axis=0), int(ok.sum())
 
 
-def armed(art: str, gun: str) -> list:
-    """The legs' mean metal in the gun's own running grid: what a reload or a blade on the run is drawn in."""
+def armed(art: str, gun: str) -> tuple:
+    """The legs' and the helmet's metal in the gun's own running grid: what a reload or a blade on the run is drawn in."""
     path = ART / art / f"rivet_run8_eq_{gun}.png"
     if not path.exists():
         path = ART / art / "rivet_run8_eq_pistol.png"
-    total, count = np.zeros(3), 0
+    total, count, head = np.zeros(3), 0, []
     for a in [a for row in cells(path, 8, 8) for a in row]:
+        head.append(helmet(a))
         ys = np.nonzero((a[..., 3] > 100).any(axis=1))[0]
         m = np.zeros(a.shape[:2])
         m[int(ys.min() + 0.7 * (ys.max() - ys.min())) :] = 1
         s, n = bronze(a, m)
         total, count = total + s, count + n
-    return np.round(total / count, 1).tolist()
+    return np.round(total / count, 1).tolist(), np.round(np.median(np.concatenate(head), axis=0), 1).tolist()
+
+
+def whole(mean: np.ndarray) -> list:
+    """Rows of r g b to one place, 90 and not 90.0 (canonical JSON)."""
+    return [[int(v) if v == int(v) else v for v in row] for row in np.round(mean, 1).tolist()]
 
 
 def build(spec: dict, only: str) -> tuple:
     table = {"legs": {}, "upper": {}}
-    shown, tones = {}, {}
+    shown, tones, heads = {}, {}, {}
     for name, row in spec["sheets"].items():
         if only not in name:
             continue
         art, half = name.split("/")[0], row["half"]
         grid = cells(ART / (name + ".png"), row["cols"], row["rows"])
         out, masks, sums = {}, {}, [np.zeros(3)] * row["rows"]
+        tops = [np.zeros(3)] * row["rows"]
         for r in row.get("cut_rows", range(row["rows"])):
-            total, count = np.zeros(3), 0
+            total, count, head = np.zeros(3), 0, []
             for c in row.get("cut_cols", range(row["cols"])):
                 own = row["cells"].get(f"{r},{c}", {})
                 fr, fc = own.get("from", [r, c])
@@ -284,20 +309,24 @@ def build(spec: dict, only: str) -> tuple:
                     cell["from"] = fr * row["cols"] + fc
                 out[str(r * row["cols"] + c)] = cell
                 masks[(r, c)] = (a, m, at)
-                s, n = bronze(a, m if half == "legs" else 1 - m)  # like with like: his legs
+                s, n = bronze(a, m)
                 total, count = total + s, count + n
+                head.append(helmet(a))
             sums[r] = total / max(count, 1)
-        tones[name] = np.array(sums)
+            tops[r] = np.median(np.concatenate(head), axis=0)
+        tones[name] = np.array(sums if half == "legs" else tops)
+        heads[name] = np.array(tops)
         table[half][name] = {"cells": out, "cols": row["cols"], "rows": row["rows"]}
         shown[name] = masks
     for name, mean in tones.items():
-        table[spec["sheets"][name]["half"]][name]["bronze"] = [
-            [int(v) if v == int(v) else v for v in row] for row in np.round(mean, 1).tolist()
-        ]
+        half = spec["sheets"][name]["half"]
+        table[half][name]["bronze"] = whole(mean)
+        if half == "legs":
+            table[half][name]["head"] = whole(heads[name])
         gun = re.sub(".*/rivet_(reload|eq)_|_left|_windup|_strike", "", name)
         if "/rivet_reload_" in name or "/rivet_eq_" in name:
             to = armed(name.split("/")[0], "pistol" if gun in BLADES else gun)
-            table["upper"][name]["to"] = [int(v) if v == int(v) else v for v in to]
+            table["upper"][name]["to"] = whole(np.array(to))
     return table, shown
 
 

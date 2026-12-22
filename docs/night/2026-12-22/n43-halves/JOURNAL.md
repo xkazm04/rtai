@@ -75,10 +75,27 @@ Two approaches:
 ## Cycle 5 (03:05): the rival, and the boot that switched sprites
 
 - Rival B filmed on the street, same seed and course as the splice's "off" sheet: the strike's own
-  legs bent by a mesh. It LOST: the crotch tears open between the two legs in six facings, the hose
+  legs bent by a mesh. It LOST: the crotch tears open between the two legs in most facings, the hose
   and glove hanging over a thigh stretch with it, and he still never takes a step, because one
   drawn stance is all there is to bend. The splice stays.
 - The run stopped at the first "on" take: the planted boot moves from his card to the legs under a
   strike and back, and `RivetSoleSheet` connected its draw signal twice. Fixed, with a test that
   goes back and forth. The same test found that a boot under an armed action was never planted (an
   edit of cycle 2 had not been applied, though that cycle's entry did not say so).
+
+## Cycle 6 (03:27 to 03:50): what the first full sheets in the engine showed (boss pitch, 6 acts)
+
+The waist holds: claw, reload, hit and blade keep his stride in all eight facings, no gap at the
+belt. Four faults the offline composites had hidden:
+
+1. A shot on the run pulled the visor into a beak: the arm's bend is a capsule wide enough to
+   catch the helmet. Tried a guard ring round the helmet: it saved the visor and sheared the barrel
+   where the gun is drawn against it. Kept: on the run his whole upper body rocks back about his
+   hips as one piece and bends at the waist only. The paper keyline stays on while it does.
+2. An armed boot planted on a down diagonal squashed the leg (there is less leg to bend under a
+   gun). Its reach there is 13 texels, not 28.5: a little slide is left, the leg keeps its length.
+3. Up-right a black blob hung beside the waist: the running cell's own fist kept as shade. Shade is
+   now only drawn between his legs, and 13 cells lost a fist, shoulder or hose stub.
+4. The striking helmet was 15 % too dark (110 against 128; main 131). I had matched the action's
+   legs to the run's legs, but the sheets paint helmet and legs in different ratios. Each half is
+   now matched to its own half of the run: helmet by its median, legs by their mean.

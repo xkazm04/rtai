@@ -101,18 +101,20 @@ static func ride(rig: CutRig) -> void:
 	_draw(rig, pose, top, low)
 
 
-## Both halves in the metal of the run he is in, so nothing flashes when an action starts or ends:
-## the bare grid's as RivetBeatsDraw grades it, or for a reload the armed grid's.
+## Each half in the metal of that half of the run he is in, so nothing flashes when an action starts
+## or ends: the bare grid's as RivetBeatsDraw grades it, or for a reload the armed grid's.
 static func _draw(rig: CutRig, upper: Sprite2D, top: RivetHips.Cut, low: RivetHips.Cut) -> void:
 	var legs: Sprite2D = _legs(rig.head_card, false)
+	var head: Color = top.to_head
 	var metal: Color = top.to
 	if metal == Color.BLACK:
 		var name: String = str(legs.get_meta(RivetFrames.ON)).trim_prefix(RivetStrips.DIR)
-		var graded: bool = RivetBeatsDraw.of(rig) != null
-		metal = (
-			low.bronze * (RivetBeatsDraw.GRADE.get(name, Color.WHITE) if graded else Color.WHITE)
-		)
-	RivetHalfSheet.show(upper, top, top.tone(metal))
+		var grade: Color = Color.WHITE
+		if RivetBeatsDraw.of(rig) != null:
+			grade = RivetBeatsDraw.GRADE.get(name, Color.WHITE)
+		head = low.head * grade
+		metal = low.bronze * grade
+	RivetHalfSheet.show(upper, top, top.tone(head))
 	RivetHalfSheet.show(legs, low, low.tone(metal), RivetPlant.bend(rig))
 	legs.show()
 

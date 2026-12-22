@@ -162,10 +162,10 @@ func test_the_halves_share_their_metal() -> void:
 	var low: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, P70 + "rivet_run8.png", 16)
 	var top: RivetHips.Cut = RivetHips.cut(RivetHips.UPPER, STRIKE, 6)
 	assert_eq(low.tone(low.bronze), Color.WHITE, "his running legs are drawn as they are")
-	var tint: Color = top.tone(low.bronze)
-	assert_almost_eq(top.bronze.r * tint.r, low.bronze.r, 0.1)
-	assert_almost_eq(top.bronze.g * tint.g, low.bronze.g, 0.1)
-	assert_almost_eq(top.bronze.b * tint.b, low.bronze.b, 0.1)
+	var tint: Color = top.tone(low.head)
+	assert_almost_eq(top.bronze.r * tint.r, low.head.r, 0.1)
+	assert_almost_eq(top.bronze.g * tint.g, low.head.g, 0.1)
+	assert_almost_eq(top.bronze.b * tint.b, low.head.b, 0.1)
 
 
 func test_a_blade_swings_on_running_legs() -> void:
@@ -211,3 +211,25 @@ func test_the_boot_stays_planted_through_a_strike() -> void:
 			RivetFrames.step(rig)
 			held += int(RivetHalves.split(rig) and RivetPlant.bend(rig) != null)
 		assert_gt(held, 12, "of 30 struck ticks, with '%s'" % gun)
+
+
+## A round on the run rocks helmet and gun back as one piece; his boots do not move.
+func test_a_round_on_the_run_rocks_him_whole() -> void:
+	for view: String in ["tilt70", "tilt"]:
+		ViewMode._shared = ViewMode.of(view)
+		for o: int in 8:
+			var rig: CutRig = _rig(o, 200.0, -1.0)
+			rig.gun_out = true
+			rig.set_meta(RivetFrames.WEAPON, "pistol")
+			RivetFrames.step(rig)
+			rig.clips.shoot(1.0)
+			rig.clips.sample(rig, SimClock.TICK_DT)
+			var warp: RivetRecoilDraw.Warp = RivetRecoilDraw.warp_of(rig, rig.head_card)
+			assert_not_null(warp, "%s %d" % [view, o])
+			if warp == null:
+				continue
+			var crown: Vector2 = Vector2(warp.cell_px.z * 0.5, warp.waist.x - 60.0)
+			var stretch: Vector2 = crown + warp.moved(crown) - warp.muzzle - warp.moved(warp.muzzle)
+			assert_almost_eq(stretch.length(), crown.distance_to(warp.muzzle), 0.5, view)
+			assert_gt(warp.moved(warp.muzzle).length(), 3.0, "the gun kicks")
+			assert_eq(warp.moved(Vector2(crown.x, warp.waist.y + 5.0)), Vector2.ZERO)
