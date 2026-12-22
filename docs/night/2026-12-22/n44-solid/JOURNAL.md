@@ -75,3 +75,12 @@ bot walking at a turret or a war machine it means to hit: its stick turns with i
 **The hunt** (`fuzz.mjs hunt --minutes=4 --seed=1`): off 22 runs, 25.9 min of play, 0 faults; on 20
 runs, 26.2 min, 0 faults. No rule broken. Takes: ring, robot, cop and sprint, each off and on, same seed
 and camera, in `gtai-masters/n44/solid/`.
+
+## Cycle 3 (14:00): the prologue gets harder
+
+The first flag-on pass (31 green) had digests identical to flag off: `default` is read only for a row of
+kind `arm`, so it was a flag-off run. Done again as an arm: `prologue_pilot` and `rivet_city_melee` fail.
+Prologue bot, seeds 100-179, off -> on: runs that never end 0 -> 4 (103, 108, 131, 174), runs with a death
+4 -> 11. My first guess, shield men who press him and cannot be moved, was wrong: in the two runs I
+traced (108, 131) no body touches him. 108 dies again and again from a bad checkpoint; in 131 the bot
+jams on a corner that a player can walk out of. No fix tried this late.
