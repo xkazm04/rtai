@@ -146,3 +146,14 @@
   figure and not the shadow; the card now stays on the walker's own spot.
 - Too many came back at the same moment out of one door: in the city the times are spread wider.
 - None of these four edits is filmed yet.
+
+## Cycle 11, 05:30: a proof of mine that proved nothing
+
+- CORRECTION to cycle 6 and to 4b72dca18's check with --n43=on: the city hash proofs (49 of 49, 81
+  of 81, 40 of 40) are void. World builds no city view in a headless run, so there was no street
+  life in either half; two runs of the same thing agreed. Found because a new counter of
+  bystanders near a gun read 0 on three seeds, calm included.
+- What stands: the gauntlet's replay test, which steps a live StreetLife beside the recorded run.
+- In its place: the next film runs the city windowed with the life on and off and keeps both logs,
+  with the state hash each half second and the count of people within 2 m of a foe or on the line.
+- The cower has its test (size, spot, duck; flag off still shrinks twice, as on main).

@@ -9,10 +9,15 @@ extends "res://dev/n40_roam/roam_probe.gd"
 const HEAT_S: float = 3.0
 const PEACE_S: float = 9.5
 const LEAN_M: Vector2 = Vector2(0.0, -1.0)
+const BESIDE_M: float = 2.0
+const LINE_M: float = 0.6
 
 var _lock: Vector2 = Vector2.INF
 var _view: CollectCallView = null
 var _wanted: bool = false
+## Person-ticks in the open within BESIDE_M of a foe, and on the line from Rivet to the nearest.
+var _beside: int = 0
+var _on_line: int = 0
 
 
 func _ready() -> void:
@@ -44,13 +49,32 @@ func _process(_delta: float) -> void:
 				(sys as CityHeat).meter.set_level(0)
 		if _stage.pocket.open:
 			_stage.pocket._close(_stage, &"escaped")
+	_count_bystanders()
 	if _view != null:
 		_lock = _stage.arena.rivet.pos + LEAN_M if _lock == Vector2.INF else _lock
 		_view.city_lean_m = _lock - _stage.arena.rivet.pos
+
+
+## Who is where he should not be this frame, against the fight's living foes.
+func _count_bystanders() -> void:
+	var life: StreetLife = _view.find_child("StreetLife", true, false) if _view != null else null
+	if life == null or life.env.foes.is_empty():
+		return
+	var rivet: Vector2 = life.env.rivet
+	var foe: Vector2 = StreetRoute.nearest(rivet, life.env.foes)
+	for place: StreetPlace in life.places:
+		for p: StreetPerson in place.people:
+			if p.hidden():
+				continue
+			_beside += int(life.env.foe_near(p.pos, BESIDE_M))
+			var at: Vector2 = Geometry2D.get_closest_point_to_segment(p.pos, rivet, foe)
+			_on_line += int(at.distance_to(p.pos) < LINE_M * SimConst.PX_PER_M)
 
 
 ## The probe's line, with the sim's own state hash: the same with the street's life on and off.
 func _line() -> Dictionary:
 	var out: Dictionary = super._line()
 	out["hash"] = _world.loop().state_hash().left(16)
+	out["beside"] = _beside
+	out["on_line"] = _on_line
 	return out

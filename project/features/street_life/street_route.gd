@@ -36,7 +36,7 @@ static func price(from: Vector2, path: PackedVector2Array, env: StreetEnv) -> fl
 	if env.rivet != StreetEnv.NOWHERE:
 		@warning_ignore("return_value_discarded")
 		danger.append(env.rivet)
-	var foe: Vector2 = _nearest(env.rivet, env.foes)
+	var foe: Vector2 = nearest(env.rivet, env.foes)
 	var cost: float = 0.0
 	var a: Vector2 = from
 	for b: Vector2 in path:
@@ -64,7 +64,7 @@ static func _brush(d: Vector2, a: Vector2, b: Vector2) -> float:
 	return BROKEN * (1.0 + 2.0 * (1.0 - near / CLEAR_PX))
 
 
-static func _nearest(at: Vector2, foes: PackedVector2Array) -> Vector2:
+static func nearest(at: Vector2, foes: PackedVector2Array) -> Vector2:
 	var best: Vector2 = StreetEnv.NOWHERE
 	if at != StreetEnv.NOWHERE:
 		for f: Vector2 in foes:
