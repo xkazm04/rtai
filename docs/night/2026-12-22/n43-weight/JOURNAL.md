@@ -43,3 +43,8 @@ view and checked by drawing them back on the sheets.
 State at this commit: 25 unit tests green over the carry, the suit's sheet and the King's footing.
 Seen in the game: the King only, with the first version of the bend. Torque, Krump and the street
 machines are wired and their in-betweens looked at offline, not yet in the game.
+
+01:46: commit a3f138f22 did not parse: I took a line out of `krump_general.gd` to stay under the
+size cap and committed on a green lint while the unit run was still in the queue. Lint does not
+compile scripts. The next commit repairs it (25 tests green on the exact files). From here on the
+unit run comes back before a commit, not after.

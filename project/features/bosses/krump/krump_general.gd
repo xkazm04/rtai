@@ -140,11 +140,11 @@ static func hurt_row(f: BossFight, stance: BossStance, pose: int) -> int:
 
 ## n43 weight: his beat, and the sheet and line `pose` is about to strike in.
 func weigh(f: BossFight, pose: int) -> void:
-	if weight == null:
-		return
-	var goal: Array = _sheet_of(STRIKES[pose]) if STRIKES.has(pose) else [null, 0, 0]
+	var goal: Array = _sheet_of(STRIKES[pose] if STRIKES.has(pose) else pose)
 	var tex: Texture2D = goal[0]
-	weight.read(f, pose in RIM_ROWS, tex, goal[1])
+	var line: int = goal[1]
+	if weight != null:
+		weight.read(f, pose in RIM_ROWS, tex if STRIKES.has(pose) else null, line)
 
 
 ## The sheet and its line for fence pose `pose` (a missing later sheet falls back a sheet).
