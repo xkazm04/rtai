@@ -31,5 +31,5 @@ func may_commit(e: EnemyAgent, tick: int, lands: int, told: int = -1) -> bool:
 	if _count >= 3:
 		_count = 0
 		phrases += 1
-		free_from = calendar.latest() + rules.rest
+		free_from = calendar.closes(rules.rest) + rules.rest
 	return true

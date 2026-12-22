@@ -6,6 +6,7 @@ extends RefCounted
 const NEAR_M: float = 14.0
 const ROUND_NEAR_M: float = 1.6  # a round that ends this close to Rivet reached him
 const SPARE_M: float = 0.6
+const SALVO: int = 20
 
 
 class Attack:
@@ -33,6 +34,15 @@ var _wave: int = 0
 var _phases: Array[int] = [0, 0, 0, 0, 0]  # ticks of fight in each SquadConductor.Phase
 ## Why nothing is told: "<phase>/<part>/<kind>/<why>" -> ticks, for every attacker near Rivet.
 var _stalls: Dictionary[String, int] = {}
+## n44 turns: salvos fired per weapon (rounds of one shooter less than SALVO ticks apart are one),
+## the ticks an enemy was hurt, and what the hook throwers did: throws and catches.
+var _salvos: Dictionary[String, int] = {}
+var _last_round: Dictionary[int, int] = {}
+var _foe_hits: Array[int] = []
+var _hooks: Dictionary[String, int] = {"thrown": 0, "caught": 0}
+var _winch: Dictionary[int, int] = {}
+var _rests: Array[Array] = []
+var _phrases: int = 0
 
 
 func watch(arena: CombatArena) -> void:
@@ -49,6 +59,8 @@ func watch(arena: CombatArena) -> void:
 func _damaged(victim: Fighter, amount: float, weapon: StringName, _at: Vector2, _k: float) -> void:
 	if victim == _arena.rivet:
 		_hits.append([_arena.tick, String(weapon), snappedf(amount, 0.1)])
+	elif amount > 0.0 and (_foe_hits.is_empty() or _foe_hits[-1] != _arena.tick):
+		_foe_hits.append(_arena.tick)
 
 
 func observe(stage: ArenaStage, wave: int) -> void:
@@ -60,6 +72,7 @@ func observe(stage: ArenaStage, wave: int) -> void:
 	for h: Fighter in arena.hostiles:
 		live[h.id] = true
 		_note_foe(arena, h)
+		_note_winch(arena, h)
 	for id: int in _open.keys():
 		if not live.has(id):
 			@warning_ignore("return_value_discarded")
@@ -76,11 +89,22 @@ func _note_fight(arena: CombatArena) -> void:
 	var c: SquadConductor = arena.squad_ai.pit.conductor
 	if c != null:
 		_phases[c.phase] += 1
+		_note_rest(c)
 		_note_stalls(arena, c)
 	if not _fight.is_empty() and _fight[-1][1] == arena.tick - 1:
 		_fight[-1][1] = arena.tick
 	else:
 		_fight.append([arena.tick, arena.tick])
+
+
+## The rest each phrase promised: from its last blow to the first one that may follow.
+func _note_rest(c: SquadConductor) -> void:
+	if c.phase != SquadConductor.Phase.REST:
+		return
+	if c.phrases != _phrases:
+		_rests.append([c.free_from - c.rules.rest, c.free_from])
+	_phrases = c.phrases
+	_rests[-1] = [c.free_from - c.rules.rest, c.free_from]
 
 
 func _note_stalls(arena: CombatArena, c: SquadConductor) -> void:
@@ -169,7 +193,9 @@ func _note_rounds(arena: CombatArena) -> void:
 		if s.from_rivet:
 			continue
 		live[s] = s.pos
-		_launches += int(not _rounds.has(s))
+		if not _rounds.has(s):
+			_launches += 1
+			_note_salvo(s, arena.tick)
 	for s: Shot in _rounds:
 		if live.has(s):
 			continue
@@ -187,6 +213,24 @@ func _note_rounds(arena: CombatArena) -> void:
 	_rounds = live
 
 
+func _note_salvo(s: Shot, tick: int) -> void:
+	if tick - _last_round.get(s.shooter_id, -SALVO) >= SALVO:
+		_salvos[String(s.weapon)] = _salvos.get(String(s.weapon), 0) + 1
+	_last_round[s.shooter_id] = tick
+
+
+func _note_winch(arena: CombatArena, h: Fighter) -> void:
+	var brain: WinchBrain = NewFoes.brain_for(arena, h) as WinchBrain
+	if brain == null:
+		return
+	var was: int = _winch.get(h.id, NewFoeBrain.P_STALK)
+	_winch[h.id] = brain.phase
+	if brain.phase == was:
+		return
+	_hooks["thrown"] += int(brain.phase == WinchBrain.P_THROW)
+	_hooks["caught"] += int(brain.phase == WinchBrain.P_REEL)
+
+
 func to_dict() -> Dictionary:
 	return {
 		"schema": "gtai.n43-beats/1",
@@ -199,4 +243,8 @@ func to_dict() -> Dictionary:
 		"fight": _fight,
 		"phases": _phases,
 		"stalls": _stalls,
+		"salvos": _salvos,
+		"foe_hits": _foe_hits,
+		"hooks": _hooks,
+		"rests": _rests,
 	}

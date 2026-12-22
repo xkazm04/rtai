@@ -20,6 +20,7 @@ const PPM_FLAG: String = "--beat-ppm"  # pixels per metre, for a film
 const JOBS_FLAG: String = "--beat-jobs"
 const ARMS_FLAG: String = "--beat-arms"
 const TUNE_FLAG: String = "--beat-tune"
+const TURNS_FLAG: String = "--turns-n44"
 
 ## The fight a batch is playing: flag -> value over the command line's ({} = no batch).
 static var job: Dictionary[String, String] = {}
@@ -60,6 +61,11 @@ func _play(folder: String, arm: String, named: String) -> void:
 	job = {"--bot-style": named.get_slice(":", 0), "--seed": named.get_slice(":", 1), OUT_FLAG: out}
 	if arm != "as-is":
 		job[SquadConductor.FLAG] = "off" if arm == "off" else "on"
+	# n44: "turns" = with the lane, "turns-gunner" and "turns-winch" = one half of it
+	job[TURNS_FLAG] = (
+		"off" if not arm.begins_with("turns") else arm.trim_prefix("turns").trim_prefix("-")
+	)
+	job[TURNS_FLAG] = "on" if job[TURNS_FLAG].is_empty() else job[TURNS_FLAG]
 	if arm == "rival":
 		job[RIVAL_FLAG] = ""
 	if arm.contains("="):

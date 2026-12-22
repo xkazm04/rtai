@@ -4844,13 +4844,15 @@
       "flag": "--turns-n44",
       "kind": "experiment",
       "lane": "n44-turns",
-      "note": "The robot gunner's cannon waits its turn in the attack phrase, and a hook thrower alone is a threat to a runner.",
+      "note": "The robot gunner's cannon waits its turn in the attack phrase, and a hook thrower alone is a threat to a runner; gunner or winch = that half alone, on = both.",
       "retire": "owner verdict",
       "sim": true,
       "status": "live",
       "values": [
+        "gunner",
         "off",
-        "on"
+        "on",
+        "winch"
       ]
     },
     "type_hint": {

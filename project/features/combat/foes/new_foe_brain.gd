@@ -22,13 +22,12 @@ var began: int = 0
 var until: int = 0
 var aim: Vector2 = Vector2.RIGHT
 var cooldown_until: int = 0
-## The strike drawing to hold through the first ticks of a recovery ("" = none).
-var struck_pose: StringName = &""
+var struck_pose: StringName = &""  # strike drawing held into a recovery ("" = none)
 var lands_at: int = -1  # the tick its first attack is due to reach Rivet (NewFoePace)
+var lock_more: int = 0  # ticks its first attack's aim locks sooner than the row's lock_s (n44)
 var attack_no: int = 0  # counts its wind-ups, so a watcher can tell two attacks apart
 var close_since: int = -1  # the tick Rivet came inside its close range (NewFoePace.close_ready)
-## The tick being stepped (resync writes it before every step).
-var now: int = -1
+var now: int = -1  # the tick being stepped (resync writes it before every step)
 
 
 func step(_mind: SquadMind, _h: Fighter, _arena: CombatArena, _map: GuardRouteMap) -> void:

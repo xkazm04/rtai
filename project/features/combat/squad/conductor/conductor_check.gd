@@ -51,11 +51,11 @@ static func _spans(brain: NewFoeBrain, e: EnemyAgent, target: Vector2) -> bool:
 ## Calls off the attack `h` is winding up. False when it has already left the body (a leap in the
 ## air, a hook or a rocket on its way): that one still arrives.
 static func off(arena: CombatArena, h: Fighter) -> bool:
-	if h.swing_left <= 0 and h.tell_left <= 0:
-		return false
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id, null)
 	if mind == null:
 		return false
+	if h.swing_left <= 0 and h.tell_left <= 0:
+		return ConductorShells.cut(mind.agent, h)
 	var brain: NewFoeBrain = NewFoes.brain_of(mind)
 	if brain != null:
 		brain.interrupt(arena.tick, h, mind)

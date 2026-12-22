@@ -189,7 +189,7 @@ func lift_px(brain: NewFoeBrain, tick: int) -> float:
 func locked(brain: NewFoeBrain, tick: int) -> bool:
 	if brain == null or not brain.attacking() or brain.pose != NewFoeBrain.TELL_A:
 		return false
-	return brain.until - tick <= brain.row.ticks("lock_s")
+	return brain.until - tick <= brain.row.ticks("lock_s") + brain.lock_more
 
 
 func lock_shake(brain: NewFoeBrain, tick: int) -> float:
