@@ -26,6 +26,7 @@ var _rolling: int = 0
 var _why: String = ""
 var _stays: Array[String] = []
 var _hold: String = ""
+var _hold_from: Vector2
 var _holds: Array[String] = []
 var _longest_inside: int = 0
 var _held: int = 0
@@ -129,12 +130,13 @@ func _note_way(r: Fighter) -> void:
 	open = open and _stage.pilot.motion.cover.spot == null
 	if made > want.length() * HELD_K or not open:
 		if _held > 20:
-			_holds.append("%s, %d ticks" % [_hold, _held])
+			_holds.append("%s, %d ticks, %.2f m on" % [_hold, _held, _hold_from.distance_to(r.pos)])
 		_held = 0
 		return
 	_held += 1
 	if _held == 10:
 		_hold = _pin_story(r, want)
+		_hold_from = r.pos
 	_held_all += 1
 	if _held > _longest_held:
 		_longest_held = _held

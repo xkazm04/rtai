@@ -55,3 +55,23 @@ of him; now the robot goes off his line and he comes out: 0.37 %, longest 9 tick
 **A roll goes through bodies, not between them.** While he cannot be hit he cannot be held; a roll that
 stopped at bodies left the ring of robots shut (rival A's row). It is carried on, at most 0.3 s, so it
 never ends inside one.
+
+## Cycle 2 (11:30): whole fights, and what still held him
+
+First run of the wave bot: inside a body 12.3 -> 0.15 % of ticks, but the longest time held went from
+102 to 191 ticks. I made the gauge name who stands at him: two turrets bolted down side by side. He
+slid into the notch between them, each one sending him back to the other. Now, once stuck, he keeps the
+side he took and walks round both (unit test: two bolted turrets). Same six seeds again:
+
+| 6 fights each, off -> on | inside a body | longest stay | time held | longest held | hits/min | hp/min |
+|---|---|---|---|---|---|---|
+| wave bot, 6 waves, brawl 41/44, duel 42/45, rush 43/46 | 12.3 -> 0.28 % | 211 -> 43 ticks | 3.3 -> 3.5 % | 102 -> 103 | 30.1 -> 27.6 | 121 -> 119 |
+| claw crowd, expert bot, 2 waves, brawl 31/34, duel 32/35, rush 33/36 | 16.1 -> 0.15 % | 56 -> 6 ticks | 0.6 -> 2.1 % | 7 -> 18 | 18.4 -> 19.1 | 175 -> 165 |
+
+"Inside" is more than 5 cm inside the size a body has at its feet, rolls while he cannot be hit left
+out. The 43 ticks are 6 cm deep in a turret with others at its side. The long holds, on and off, are the
+bot walking at a turret or a war machine it means to hit: its stick turns with it.
+
+**The hunt** (`fuzz.mjs hunt --minutes=4 --seed=1`): off 22 runs, 25.9 min of play, 0 faults; on 20
+runs, 26.2 min, 0 faults. No rule broken. Takes: ring, robot, cop and sprint, each off and on, same seed
+and camera, in `gtai-masters/n44/solid/`.
