@@ -20,10 +20,16 @@ static var _last_cut: Dictionary[Vector3, int] = {}
 
 ## The strike grid under `art` while a bare claw strikes, else `path`.
 static func path_or(rig: CutRig, art: String, weapon: StringName, path: String) -> String:
+	var grab: String = RivetClawSheet.grab_path(rig, art)
+	if grab != "":  # n43 claw: a finisher that took hold
+		return grab
 	if not RivetSwipe.enabled or path.is_empty() or weapon != &"" or not _striking(rig):
 		return path
 	var grid: String = RivetStrips.DIR + art + "/" + STRIP
-	return grid if RivetStrips.has_file(grid) else path
+	if not RivetStrips.has_file(grid):
+		return path
+	RivetBlow.watch(rig)
+	return RivetBlow.path_or(rig, art, grid)  # n43 claw: the backhand and the slam
 
 
 static func _striking(rig: CutRig) -> bool:
@@ -32,9 +38,9 @@ static func _striking(rig: CutRig) -> bool:
 	return rig.clips.strike_t >= 0.0 or rig.clips.active() == RigClips.Clip.PUNCH
 
 
-## True when `card` shows the strike grid.
+## True when `card` shows the strike grid, or n43 claw's sheet of blows.
 static func shows(card: Sprite2D) -> bool:
-	return card != null and str(card.get_meta(RivetFrames.ON, "")).ends_with("/" + STRIP)
+	return RivetClawSheet.shows(card, STRIP) or RivetClawSheet.shows(card, RivetBlow.FILE)
 
 
 ## The grid's column (0 wind-up, 1 strike, 2 follow-through) for the clip's progress.
@@ -74,6 +80,9 @@ static func reeled_in(rig: CutRig) -> bool:
 
 ## Poses a drawn whole-figure strip (a knock, a strike); false: the caller poses a facing strip.
 static func placed(rig: CutRig, card: Sprite2D, s: float, h_px: float) -> bool:
+	if RivetClawSheet.placed(rig, card, s) or RivetBlow.placed(rig, card, s):
+		rig.set_meta(RigCastShadows.CAST_HIP, h_px / RigCastShadows.BODY_IN_HIPS)
+		return true
 	if RivetKnock.shows(card):
 		RivetKnock.place(rig, card, s, h_px)
 		return true

@@ -6,7 +6,8 @@ extends RefCounted
 ## 3/4 toward right (magazine out, magazine in, ready) keyed by the reload phase. The left facings
 ## take rivet_reload_<weapon>_left.png (3 drawn views, never mirrored). A walk wins over it: a
 ## standing reload pose carried across the ground is the glide the owner rejected (DECISION
-## rivet/reload-vs-walk); --rivet-reload=off keeps the at-rest cell through a reload (d9).
+## rivet/reload-vs-walk); --rivet-reload=off keeps the at-rest cell through a reload (d9). n43: his
+## legs run under it (RivetHalves), so on the move it plays too (over_walk).
 
 const PREFIX: String = "rivet_reload_"
 const SEQ_OCT: int = 1
@@ -28,6 +29,12 @@ static func path_or(rig: CutRig, art: String, weapon: StringName, path: String) 
 	var key: StringName = WeaponArtKey.of(weapon)
 	var file: String = RivetStrips.DIR + art + "/" + PREFIX + String(key) + left + ".png"
 	return file if RivetStrips.has_file(file) else path
+
+
+## The walk or run grid `walk`, or (n43) the reload whose upper body rides on those legs.
+static func over_walk(rig: CutRig, art: String, weapon: StringName, walk: String) -> String:
+	var path: String = path_or(rig, art, weapon, walk) if RivetHalves.on() else walk
+	return path if path != walk and RivetHips.has(RivetHips.UPPER, path) else walk
 
 
 ## True while a reload plays and the drawn reload is on.

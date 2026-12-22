@@ -78,6 +78,7 @@ static func pose(rig: CutRig, phase: PlayerGuardPose.Phase) -> void:
 		var oct: int = RivetBeatsDraw.oct(rig, phase)
 		PlayerGuardPose.apply(rig.head_card, ViewMode.shared().art, phase, oct)
 		RivetBeatsDraw.guard(rig)
+		RivetHalves.ride(rig)  # n43: a heavy hit on the move keeps his legs running
 	elif phase != PlayerGuardPose.Phase.REST:
 		_flat(rig, phase)
 

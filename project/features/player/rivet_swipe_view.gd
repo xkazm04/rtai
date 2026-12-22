@@ -51,6 +51,8 @@ static func make(rigs: CharacterRigs, pilot: StagePilot, rivet_id: int) -> Rivet
 
 func _ready() -> void:
 	process_priority = 12  # after the held view fed this frame
+	if RivetBlow.on():  # n43 claw: the slam falls, it does not sweep
+		add_child(RivetSlamMark.make(_rigs, _rivet_id))
 
 
 func _process(_frame: float) -> void:
@@ -80,7 +82,7 @@ func _process(_frame: float) -> void:
 		_after = 0
 		_drawn_tip(rig.head_card)
 		var sweep: float = MeleeSweep.span(c, h).y if claw else _sweep(rig)
-		var a: float = rig.face_to + sweep - global_rotation
+		var a: float = rig.face_to + sweep * RivetBlow.swoosh(rig) - global_rotation
 		if not _angles.is_empty():  # one sweep, not the long way round when the aim crosses +-PI
 			a = RivetSwipeTip.unwrap(_angles[_angles.size() - 1], a)
 		@warning_ignore("return_value_discarded")
@@ -173,6 +175,8 @@ func _drawn_tip(card: Sprite2D) -> void:
 
 ## n33 fight 02b: the smear draws wherever a strike is drawn; --plasma-wide's blade keeps its fan.
 static func smears(rig: CutRig, o: int) -> bool:
+	if RivetClawSheet.shows(rig.head_card, RivetClawSheet.GRAB) or RivetBlow.falls(rig):
+		return false  # n43 claw: a grip cuts nothing, a slam comes straight down
 	if RivetSwipe.needs_arc(rig, o):
 		return true
 	if not RivetSwipe.enabled or not RivetFrames.drawn(rig) or rig.clips.strike_t < 0.0:

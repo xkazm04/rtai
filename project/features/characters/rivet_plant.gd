@@ -13,46 +13,10 @@ const KEEP: float = 0.73
 const RUN_REACH: float = 28.5
 const WALK_REACH: float = 13.0
 const TURN_REACH: float = 34.5
-## Signed sole midpoint from the centre of a cell, in texels toward the facing.
-## Order is run 1, 2, 5, 6, then walk 1, 2, 5, 6. tools/film/foot_slide.py:sole_x on
-## alpha >= 64, left-facing cells reversed, trailing on run 2 and 6, 0 for flight.
-## Each Vector4 holds a single support.
-const P55: Array[Vector4] = [
-	Vector4(15.5, -6.0, -54.5, 0.0),
-	Vector4(13.0, -12.0, -54.5, 0.0),
-	Vector4(20.5, -11.0, -65.0, 0.0),
-	Vector4(27.0, -8.5, -58.0, 0.0),
-	Vector4(23.5, -6.0, -52.5, 0.0),
-	Vector4(17.5, -7.5, -54.5, 0.0),
-	Vector4(28.5, -1.5, -53.5, 0.0),
-	Vector4(23.0, -4.5, -47.0, 0.0),
-	Vector4(12.0, 4.5, -4.5, 9.5),
-	Vector4(-33.0, 5.5, -4.0, -14.0),
-	Vector4(18.0, 10.0, -4.5, -16.5),
-	Vector4(17.5, 11.5, -5.0, -11.0),
-	Vector4(23.5, 14.0, -0.5, -5.0),
-	Vector4(26.0, 6.5, 2.0, -7.5),
-	Vector4(25.5, 15.5, -1.5, -18.5),
-	Vector4(29.5, 4.5, -0.5, -7.5),
-]
-const P70: Array[Vector4] = [
-	Vector4(18.5, -9.5, -51.0, 0.0),
-	Vector4(17.0, -17.5, -56.0, 0.0),
-	Vector4(34.5, -10.0, -69.0, 0.0),
-	Vector4(27.0, -17.5, -70.0, 0.0),
-	Vector4(28.0, 0.0, -39.0, 0.0),
-	Vector4(25.5, -2.5, -41.0, 0.0),
-	Vector4(21.0, -26.5, -72.5, 0.0),
-	Vector4(20.0, -24.0, -75.5, 0.0),
-	Vector4(6.5, 14.0, -2.0, -17.0),
-	Vector4(-36.5, -1.0, -2.0, -3.5),
-	Vector4(19.5, -1.5, -2.5, -12.0),
-	Vector4(21.5, 13.0, -6.5, -9.0),
-	Vector4(-7.5, -7.0, -3.0, -17.0),
-	Vector4(16.0, 12.5, -3.0, 13.5),
-	Vector4(17.5, 15.5, -3.0, -17.0),
-	Vector4(18.5, 15.5, -2.5, -12.5),
-]
+## n43: an armed boot running down a diagonal. Under a gun there is less leg to bend: further, the
+## planted leg is squashed.
+const ARMED_TURN_REACH: float = 13.0
+const NO_GUN: PackedVector4Array = []
 const PAIR_FROM: PackedInt32Array = [-1, 0, 2, -1, -1, 4, 6, -1]
 
 var _last: float = -1.0
@@ -71,10 +35,12 @@ static func apply(rig: CutRig, card: Sprite2D) -> void:
 		plant._legs.release(card)
 	if not RivetWalk.is_grid(card) or card.hframes != 8 or not LaunchArgs.on(FLAG):
 		return
-	if MotionPolicy.reduced() or rig.dead or rig.gun_out:
+	if MotionPolicy.reduced() or rig.dead:
 		return
 	var path: String = card.get_meta(RivetFrames.ON, "")
-	if path.get_file() not in [RivetWalk.STRIP, RivetWalk.RUN]:
+	var gun: bool = rig.gun_out and card == rig.head_card  # n43: an action's own legs carry none
+	var armed: PackedVector4Array = RivetSoles.of(path) if gun and RivetHalves.on() else NO_GUN
+	if armed.is_empty() and (gun or path.get_file() not in [RivetWalk.STRIP, RivetWalk.RUN]):
 		return
 	if plant == null:
 		plant = RivetPlant.new()
@@ -83,23 +49,37 @@ static func apply(rig: CutRig, card: Sprite2D) -> void:
 	var cell: Vector2i = card.frame_coords
 	if PAIR_FROM[cell.y] < 0:
 		return
-	card.global_rotation += angle
+	if armed.is_empty() and card == rig.head_card:  # n43: a drawn gun stays on its aim
+		card.global_rotation += angle
 	var running: bool = RivetWalk.is_run(path)
 	if running and cell.x % 4 == 3:
 		return
-	plant._place(rig, card, cell, running)
+	plant._place(rig, card, cell, armed)
+
+
+## The bend holding this rig's boot now, null when none is posed (RivetHalves draws it cut).
+static func bend(rig: CutRig) -> RivetSoleSheet:
+	var plant: RivetPlant = rig.get_meta(META) if rig.has_meta(META) else null
+	return plant._legs if plant != null and plant._legs.posed() else null
 
 
 ## Support position relative to the ordinary heel, in sheet texels.
 ## Z is the signed anchor the free ankle must stay clear of.
 static func contact(
-	cell: Vector2i, running: bool, ph: float, advance: Vector2, art: String
+	cell: Vector2i,
+	running: bool,
+	ph: float,
+	advance: Vector2,
+	art: String,
+	armed: PackedVector4Array = NO_GUN
 ) -> Vector3:
 	var first: int = PAIR_FROM[cell.y]
 	if first < 0 or (running and cell.x % 4 == 3):
 		return Vector3.ZERO
 	var pair: int = first + (0 if running else 8) + (1 if cell.x >= 4 else 0)
-	var ink: Vector4 = P55[pair] if art == "p55" else P70[pair]
+	var ink: Vector4 = RivetSoles.P55[pair] if art == "p55" else RivetSoles.P70[pair]
+	if not armed.is_empty():
+		ink = armed[pair]
 	var side: float = -1.0 if cell.y > 4 else 1.0
 	var sole: float = ink[cell.x % 4]
 	var last: int = 2 if running else 3
@@ -134,23 +114,29 @@ func lean(now: float, speed: float) -> float:
 	return clampf((_carry - speed) / (CharacterRigs.PX_PER_M * 8.0), -1.0, 1.0) * LEAN
 
 
-func _place(rig: CutRig, card: Sprite2D, cell: Vector2i, running: bool) -> void:
+func _place(rig: CutRig, card: Sprite2D, cell: Vector2i, armed: PackedVector4Array) -> void:
+	var running: bool = RivetWalk.is_run(str(card.get_meta(RivetFrames.ON, "")))
 	var ph: float = rig.get_meta(RivetWalk.META_PH, 0.0)
 	var art: String = ViewMode.shared().art
 	var pixel: float = card.global_scale.x
 	if is_zero_approx(pixel):
 		return
 	var lengths: Vector2 = RivetWalk._bare_cycles(card, art, rig, pixel * RivetWalk.RES)
+	if not armed.is_empty():
+		lengths = Vector2.ONE * RivetWalk.armed_run_cycle(card, art, rig, pixel * RivetWalk.RES)
 	var cycle: float = lengths.x if ph < 0.5 else lengths.y
 	var sign_k: float = RivetStride.direction(rig, RivetFrames.oct_of(rig))
 	var dir: Vector2 = rig.vel_in.normalized() * sign_k
 	var step: Vector2 = dir * (cycle / (8.0 * pixel))
-	var ink: Vector3 = contact(cell, running, ph, step, art)
+	var ink: Vector3 = contact(cell, running, ph, step, art, armed)
 	var shift: Vector2 = Vector2(ink.x, ink.y) * pixel
 	var limit: float = RUN_REACH if running else (TURN_REACH if cell.y % 4 == 1 else WALK_REACH)
+	if not armed.is_empty() and cell.y % 4 == 1:
+		limit = ARMED_TURN_REACH
+		shift = shift.limit_length(pixel * limit)
 	shift = _follow(card, shift, pixel * limit, rig.t_alive, ink.z)
 	if not shift.is_zero_approx():
-		_legs.pose(card, shift, ink.z, running)
+		_legs.pose(card, shift, ink.z, running, not armed.is_empty())
 
 
 ## A turn can run the phase backwards or swing the velocity away from

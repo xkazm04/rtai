@@ -22,6 +22,8 @@ var _t: float
 
 static func sample(cue: FinaleCue, age: int) -> FinaleMotion:
 	var m: FinaleMotion = FinaleMotion.new()
+	if cue.hold != null:  # n43 claw
+		return cue.hold.sample(m, cue, age)
 	m._t = clampf(age, 0, SPAN)
 	m._metal = cue.machine
 	m._step = cue.carried

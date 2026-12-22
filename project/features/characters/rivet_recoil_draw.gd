@@ -1,13 +1,12 @@
 class_name RivetRecoilDraw
 extends RefCounted
-## n34 recoil R1 (owner list "drawn recoil"): n33's gun kick pushes the whole drawn figure back
-## (RivetLean.snap_card) and does not read in play. A round now also bends the drawn ARM and
-## WEAPON on the card itself (rivet_recoil.gdshader): the gun turns up about his shoulder (the
-## muzzle flip) and folds back along the barrel toward him, then eases to rest by the recoil clock's
-## fire cell's last tick (REST_TICK), no pop back. The boots and body stay put (the weight is 0
-## at the shoulder). Clocked by the same recoil decay as the kick (RivetLean.age_ticks); weighted
-## per gun in DRAW. Only on a cell with a measured muzzle (rivet_muzzle.json). View only: no sim.
-## Enabled by default. `--gun-recoil-draw=off` keeps the body kick alone.
+## n34 recoil R1: beside the whole figure's kick (RivetLean.snap_card) a round bends the drawn ARM
+## and WEAPON on the card itself (rivet_recoil.gdshader): the gun turns up about his shoulder (the
+## muzzle flip), folds back along the barrel, then eases to rest by the fire cell's last tick
+## (REST_TICK), no pop back. The boots and body stay put. n43: on an armed walk or run grid his
+## whole upper body rocks. Clocked by the kick's decay (RivetLean.age_ticks); weighted per gun in
+## DRAW. Only on a cell with a measured muzzle. View only. `--gun-recoil-draw=off` keeps the body
+## kick alone.
 
 const SHADER: String = "res://features/characters/rivet_recoil.gdshader"
 ## The shoulder above the boot line, in drawn figure heights (RivetFrames.FIG_PX).
@@ -18,6 +17,13 @@ const RADIUS_PX: float = 26.0
 ## of them (110-space px; the camera fire cell draws the gun between his boots).
 const FOOT_K: float = 0.15
 const FOOT_GUARD_PX: float = 14.0
+## n43, on the run: his whole upper body rocks about his hips (HIP_K up) and bends between WAIST_K
+## (still, whole; shares of the figure height), by ROCK of the standing lift.
+const HIP_K: float = 0.30
+const WAIST_K: Vector2 = Vector2(0.24, 0.40)
+const ROCK: float = 0.6
+## card_keyline.gdshader's strength.
+const RIM: float = 0.9
 ## The rise: full this many ticks after the round (half on the round's own frame).
 const RISE_TICKS: float = 1.0
 ## The fire cell holds FIRE_TICKS after a round (RivetFrames); the rest cell after it has no
@@ -27,7 +33,7 @@ const REST_TICK: float = RivetFrames.FIRE_TICKS - 1.0
 const FALL_SMOOTH: float = 0.3
 ## Per gun: x = the muzzle's lift (110-space px, turned about the shoulder), y = the fold back along
 ## the barrel (110-space px), z = ticks held full, w = the rest tick (capped at REST_TICK).
-## ZERO = no drawn recoil (the flamer's jet). At 32 px/m one 110-space px is about 0.75 screen px.
+## ZERO = no drawn recoil (the flamer's jet).
 const DRAW_DEFAULT: Vector4 = Vector4(8.0, 3.0, 1.0, 6.0)
 const DRAW: Dictionary[StringName, Vector4] = {
 	&"pistol": Vector4(9.0, 4.0, 1.0, 6.0),
@@ -97,10 +103,12 @@ static func warp_of(rig: CutRig, card: Sprite2D) -> Warp:
 	var path: String = str(card.get_meta(RivetFrames.ON, ""))
 	var weapon: StringName = RivetFrames.weapon_of(rig)
 	var e: float = envelope(weapon, RivetLean.age_ticks(rig))
-	var at: Vector2 = RivetMuzzle.point(path, card.frame)
-	if e <= 0.0 or at.x < 0.0 or RivetWalk.is_grid(card):
-		return null
 	var res: float = RivetWalk.res_of(card)
+	var at: Vector2 = RivetMuzzle.point(path, card.frame) * res
+	if RivetWalk.is_grid(card):  # n43: fired on the run, his arm kicks and his legs run on
+		at = RivetArmedRun.point(path, card.frame) if RivetHalves.on() else RivetArmedRun.NONE
+	if e <= 0.0 or at.x < 0.0:
+		return null
 	var w: Warp = Warp.new()
 	w.tex_px = Vector2(card.texture.get_size())
 	var size: Vector2 = w.tex_px / Vector2(card.hframes, card.vframes)
@@ -109,7 +117,8 @@ static func warp_of(rig: CutRig, card: Sprite2D) -> Warp:
 	var cell: Vector2 = Vector2(card.frame % card.hframes, row) * size
 	w.cell_px = Vector4(cell.x, cell.y, size.x, size.y)
 	w.pivot = Vector2(size.x * 0.5, -card.offset.y - SHOULDER_K * RivetFrames.FIG_PX * res)
-	w.muzzle = at * res
+	w.turn = w.pivot
+	w.muzzle = at
 	w.radius = RADIUS_PX * res
 	var half: float = FOOT_K * RivetFrames.FIG_PX * res
 	w.feet = Vector4(size.x * 0.5 - half, -card.offset.y, size.x * 0.5 + half, -card.offset.y)
@@ -119,6 +128,8 @@ static func warp_of(rig: CutRig, card: Sprite2D) -> Warp:
 	var side: float = clampf(2.0 * d.x / maxf(d.length(), 1.0), -1.0, 1.0)
 	w.theta = -k.x * res / maxf(d.length(), 1.0) * e * side
 	w.fold = k.y * res * e
+	if RivetWalk.is_grid(card):
+		w.rock(-card.offset.y, RivetFrames.FIG_PX * res)
 	for i: int in 3:  # keep the lifted muzzle inside the cell (a gun drawn near its top edge)
 		if (w.muzzle + w.moved(w.muzzle)).y >= 2.0 * res:
 			break
@@ -141,11 +152,23 @@ class Warp:
 	var tex_px: Vector2
 	var pivot: Vector2
 	var muzzle: Vector2
+	## Where it turns: the shoulder, or on the run his hips, with the bend's two heights.
+	var turn: Vector2
+	var waist: Vector2 = Vector2(-1.0, -1.0)
+	var rim: float = 0.0
 	var theta: float
 	var fold: float
 	var radius: float
 	var feet: Vector4
 	var foot_guard: float
+
+	## The whole upper body in place of the arm, over boots at `foot`, `tall` texels high.
+	func rock(foot: float, tall: float) -> void:
+		var reach: float = maxf(muzzle.distance_to(pivot), 1.0)
+		turn = Vector2(pivot.x, foot - HIP_K * tall)
+		theta *= ROCK * reach / maxf(muzzle.distance_to(turn), 1.0)
+		waist = Vector2(foot - WAIST_K.y * tall, foot - WAIST_K.x * tall)
+		rim = RIM if CardKeyline.on() else 0.0
 
 	## The push (cell texels) the warp gives the point `q` (cell texels): rivet_recoil.gdshader.
 	func moved(q: Vector2) -> Vector2:
@@ -156,8 +179,11 @@ class Warp:
 			q.distance_to(Vector2(feet.x, feet.y)), q.distance_to(Vector2(feet.z, feet.w))
 		)
 		var wt: float = smoothstep(0.2, 0.7, t) * (1.0 - smoothstep(radius * 0.6, radius, off))
+		if waist.y > 0.0:
+			wt = smoothstep(0.0, 0.35, t) * (1.0 - smoothstep(radius * 0.45, radius * 0.8, off))
+			wt = maxf(1.0 - smoothstep(waist.x, waist.y, q.y), wt)
 		wt *= smoothstep(foot_guard * 0.4, foot_guard, foot)
-		var turned: Vector2 = (q - pivot).rotated(theta) + pivot
+		var turned: Vector2 = (q - turn).rotated(theta) + turn
 		return (turned - q - d.normalized() * fold) * wt
 
 	func feed(mat: ShaderMaterial) -> void:
@@ -165,6 +191,9 @@ class Warp:
 		mat.set_shader_parameter("tex_px", tex_px)
 		mat.set_shader_parameter("pivot", pivot)
 		mat.set_shader_parameter("muzzle", muzzle)
+		mat.set_shader_parameter("turn", turn)
+		mat.set_shader_parameter("waist", waist)
+		mat.set_shader_parameter("keyline", rim)
 		mat.set_shader_parameter("theta", theta)
 		mat.set_shader_parameter("fold", fold)
 		mat.set_shader_parameter("radius", radius)

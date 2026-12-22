@@ -58,7 +58,10 @@ func _draw() -> void:
 				_art.smoke(_at, _age - 9, 2, 0.10, 28)
 		&"claw":
 			if not _cue.fixed:
-				_art.dust(Vector2.ZERO, _age - 15, 0.38)
+				if _cue.hold == null:
+					_art.dust(Vector2.ZERO, _age - 15, 0.38)
+				elif _cue.hold.landed >= 0:
+					_art.dust(Vector2.ZERO, _age - _cue.hold.landed, 0.7)
 		&"energy":
 			_art.pale = 0.65
 			_art.smoke(_at, _age, 3, 0.12, 29)

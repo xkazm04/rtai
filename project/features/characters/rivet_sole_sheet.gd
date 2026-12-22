@@ -8,6 +8,8 @@ extends RefCounted
 ## Leave three transparent texels at the crown. The outline shader can
 ## otherwise collect a sliver of the adjacent row while the sprite leans.
 const BAND: PackedFloat32Array = [0.016, 0.48, 0.64, 0.77, 0.87, 1.0]
+## n43: with a gun out the bend starts under his hands, so the barrel and its muzzle hold still.
+const BAND_ARMED: PackedFloat32Array = [0.016, 0.62, 0.73, 0.82, 0.90, 1.0]
 const LOAD: PackedFloat32Array = [0.0, 0.0, 0.08, 0.57, 1.0, 1.0]
 const VERTICES: int = 24
 
@@ -15,8 +17,8 @@ var _shift: Vector2
 var _cell: Vector2i
 var _sole: float
 var _run: bool
+var _band: PackedFloat32Array = BAND
 var _sheet: Texture2D
-var _observer: int = 0
 var _quads: PackedInt32Array = []
 var _corners: PackedVector2Array = []
 var _uvs: PackedVector2Array = []
@@ -34,9 +36,9 @@ func _init() -> void:
 
 ## The draw signal follows Sprite2D's own command. Replace just that command
 ## for a matching contact. A late hold or sheet swap leaves the sprite intact.
-func pose(card: Sprite2D, shift: Vector2, sole: float, running: bool) -> void:
-	if _observer != card.get_instance_id():
-		_observer = card.get_instance_id()
+func pose(card: Sprite2D, shift: Vector2, sole: float, running: bool, armed: bool = false) -> void:
+	_band = BAND_ARMED if armed else BAND
+	if not card.draw.is_connected(_draw.bind(card)):  # n43: his card, or his legs under an action
 		var status: Error = card.draw.connect(_draw.bind(card))
 		assert(status == OK)
 	_shift = shift
@@ -53,8 +55,43 @@ func release(card: Sprite2D) -> void:
 		card.queue_redraw()
 
 
+func posed() -> bool:
+	return _sheet != null
+
+
+## n43: where the bend moves the cell points `at` (texels) of `card`, for a cut half of the cell.
+func moved(card: Sprite2D, at: PackedVector2Array) -> PackedVector2Array:
+	var box: Rect2 = card.get_rect()
+	_layout(box, card.global_transform.affine_inverse().basis_xform(_shift))
+	var out: PackedVector2Array = at.duplicate()
+	for i: int in at.size():
+		var k: Vector2 = at[i] / box.size
+		var row: int = 0
+		while row < BAND.size() - 2 and k.y > _source(row + 1, 0).y:
+			row += 1
+		var col: int = 0
+		while col < 2 and k.x > _source(row, col + 1).x:
+			col += 1
+		var a: Vector2 = _source(row, col)
+		var b: Vector2 = _source(row + 1, col + 1)
+		var t: Vector2 = (k - a) / (b - a).max(Vector2.ONE * 0.001)
+		var p: int = row * 4 + col
+		var top: Vector2 = _corners[p].lerp(_corners[p + 1], t.x)
+		out[i] = top.lerp(_corners[p + 4].lerp(_corners[p + 5], t.x), t.y)
+	return out
+
+
+func _source(row: int, col: int) -> Vector2:
+	return _uvs[row * 4 + col] * 8.0 - Vector2(_cell)
+
+
 func _draw(card: Sprite2D) -> void:
-	if _sheet == null or _sheet != card.texture or _cell != card.frame_coords:
+	if (
+		RivetHalfSheet.on(card)
+		or _sheet == null
+		or _sheet != card.texture
+		or _cell != card.frame_coords
+	):
 		return
 	var box: Rect2 = card.get_rect()
 	var shift: Vector2 = card.global_transform.affine_inverse().basis_xform(_shift)
@@ -86,7 +123,7 @@ func _layout(box: Rect2, shift: Vector2) -> void:
 		for j: int in 4:
 			var left: bool = (j < 2) != (_cell.y > 4)
 			var free_leg: bool = (fore and left) or (rear and not left)
-			var at: Vector2 = Vector2(rails[j], BAND[i])
+			var at: Vector2 = Vector2(rails[j], _band[i])
 			var pull: Vector2 = shift * LOAD[i]
 			if diagonal:
 				if i == 2:

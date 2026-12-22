@@ -82,5 +82,7 @@ func _expose(rig: CutRig) -> void:
 	copy.texture_filter = card.texture_filter
 	copy.global_transform = card.global_transform
 	copy.z_index = rig.z_index - 1
+	if RivetHalves.on():
+		RivetHalfSheet.echo(card, copy)
 	_born[_next] = _tick
 	_next = (_next + 1) % _copies.size()

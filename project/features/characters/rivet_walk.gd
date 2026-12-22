@@ -46,7 +46,9 @@ static func path_of(
 ) -> String:
 	if not enabled or not moving(rig):
 		return ""
-	if rig.dead or rig.clips.rolling() or rig.clips.hit_t > 0.0 or rig.clips.strike_t >= 0.0:
+	if rig.dead or rig.clips.rolling() or rig.clips.strike_t >= 0.0:
+		return ""
+	if rig.clips.hit_t > 0.0 and not RivetHalves.on():  # n43: a hit rocks him, his legs run on
 		return ""
 	if rig.clips.active() == RigClips.Clip.PUNCH or (weapon != &"" and not armed):
 		return ""
@@ -68,6 +70,14 @@ static func _drawn(rig: CutRig, art: String, weapon: StringName, fallback: Strin
 	if own != "" or fallback == &"" or fallback == weapon:
 		return own
 	return _grid(dir, fallback, fast)
+
+
+## The bare stride for the speed he moves at now: the legs under an action (RivetHalves).
+static func bare_path(rig: CutRig, art: String) -> String:
+	if not enabled or frames != 8:
+		return ""
+	var fast: bool = run and rig.speed_now > RUN_FROM_MPS * CharacterRigs.PX_PER_M
+	return _grid(RivetStrips.DIR + art + "/", RivetFramesGrids.BARE, fast)
 
 
 static func _grid(dir: String, id: StringName, fast: bool) -> String:
@@ -111,13 +121,14 @@ static func frame_of(o: int, phase: float, n: int = frames) -> int:
 
 ## Changing sheets preserves phase so a moving weapon swap stays on the same step.
 ## Each pose step carries the ground-distance phase between grids. Walk4 uses the gait phase.
-static func phase_of(rig: CutRig, art: String, scale: float) -> float:
+## `legs`: the sprite that shows the stride when it is not his card (RivetHalves).
+static func phase_of(rig: CutRig, art: String, scale: float, legs: Sprite2D = null) -> float:
 	var at: Vector2 = rig.get_meta(META_AT, rig.global_position)
 	rig.set_meta(META_AT, rig.global_position)
-	var card: Sprite2D = rig.head_card
+	var card: Sprite2D = legs if legs != null else rig.head_card
 	var running: bool = card != null and is_run(str(card.get_meta(RivetFrames.ON, "")))
 	var cycle: float = cycle_cell(card, art, running) * scale * row_k(card, art, rig)
-	if (frames != 8 and not is_armed(rig.head_card)) or cycle <= 0.0:
+	if (frames != 8 and not is_armed(card)) or cycle <= 0.0:
 		return rig.phase
 	var was: float = rig.get_meta(META_PH, 0.0)
 	var distance: float = rig.global_position.distance_to(at) * _direction(rig)
@@ -152,6 +163,12 @@ static func cycle_cell(card: Sprite2D, art: String, running: bool) -> float:
 	return grid.cycle_cell.get(art, 0.0)
 
 
+## The ground an armed running stride covers now (phase_of's own cycle).
+static func armed_run_cycle(card: Sprite2D, art: String, rig: CutRig, scale: float) -> float:
+	var cycle: float = cycle_cell(card, art, true) * scale * row_k(card, art, rig)
+	return maxf(cycle, rig.speed_now / MAX_RUN_CYCLES_S)
+
+
 ## Ratio of the armed row travel to the bare run. Unmeasured rows keep 1.
 static func row_k(card: Sprite2D, art: String, rig: CutRig) -> float:
 	var file: String = str(card.get_meta(RivetFrames.ON, "")).get_file() if card != null else ""
@@ -174,7 +191,9 @@ static func bare_phase(was: float, distance: float, cycles: Vector2) -> float:
 
 
 static func _bare_cycles(card: Sprite2D, art: String, rig: CutRig, scale: float) -> Vector2:
-	if card == null or card.texture == null or RivetFrames.weapon_of(rig) != &"":
+	if card == null or card.texture == null:
+		return Vector2.ZERO
+	if card == rig.head_card and RivetFrames.weapon_of(rig) != &"":
 		return Vector2.ZERO
 	var file: String = str(card.get_meta(RivetFrames.ON, "")).get_file()
 	if file != STRIP and file != RUN:

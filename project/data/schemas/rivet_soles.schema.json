@@ -1,0 +1,40 @@
+{
+  "$id": "gtai.rivet-soles/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "grids": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "items": {
+            "items": {
+              "maximum": 128,
+              "minimum": -128,
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "maxItems": 8,
+          "minItems": 8,
+          "type": "array"
+        },
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.rivet-soles/1"
+    }
+  },
+  "required": [
+    "doc",
+    "grids",
+    "schema"
+  ],
+  "type": "object"
+}
