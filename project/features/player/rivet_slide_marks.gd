@@ -147,7 +147,7 @@ func _scratch(part: StringName, at: Vector2, along: Vector2) -> void:
 func _throw(pose: int, claw: Vector2, boot: Vector2, along: Vector2) -> void:
 	_key += 1
 	if pose == 1:
-		_puff(boot, along * 1.2 + along.orthogonal() * (0.5 - _rnd(0)) * 1.8, 0.7)
+		_puff(boot, along * 1.2 + along.orthogonal() * (0.5 - _rnd(0)) * 1.8, 0.85)
 		for i: int in 0 if MotionPolicy.reduced() else 2:
 			_spark(claw, along, i)
 	elif pose == 2 and _pose != 2:  # the boot bites: the dust goes on without him
@@ -233,7 +233,7 @@ func _draw_scratch(line: Scratch) -> void:
 func _draw_puff(b: Bit, edge: bool) -> void:
 	var t: float = float(b.age) / b.life
 	var r: float = 7.0 * b.size * minf(0.45 + t * 1.6, 1.0) * (1.0 - t * t)
-	if r > 1.8:  # a last bead would read as a pebble
+	if r > 3.0:  # a last bead would read as a pebble
 		draw_circle(b.at, r + 0.9 if edge else r, INK if edge else DUST)
 
 

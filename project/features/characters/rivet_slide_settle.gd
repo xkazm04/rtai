@@ -13,10 +13,10 @@ const SPRING: float = 2.2
 const TIP_FROM: float = -0.045
 const TIP_TO: float = 0.06
 const RATTLE_PX: float = 0.7
-## He unfolds through the rise, and his stride takes over on its lowest cell (the weight is over
-## the front boot, as in the last drawing), so his head does not jump.
-const GROW: float = 0.08
-const OUT_PHASE: float = 0.13
+## He unfolds through the rise, and his stride takes over on its lowest cell (hose arm back, claw
+## forward, as in the last drawing), so his head does not jump.
+const GROW: float = 0.12
+const OUT_PHASE: float = 0.38
 const OUT: StringName = &"rivet_slide_out"
 const OUT_TICKS: int = 12
 

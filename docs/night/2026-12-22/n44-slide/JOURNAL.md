@@ -62,3 +62,21 @@ The mannequin sheets are also the pose guides for the drawings (Ref 2), his run 
   shoulders, no pointed corners" for figures seen from behind.
 - Rejected: laying the run's own collar over the painted one in the packer. Tried on 32 cells; the bend
   differs from pose to pose and it tore.
+
+## Cycle 3 (11:45 to 12:15): the pace, the way out, a shot out of it
+
+- Pace in (roll's table, my row first): 13.7 m/s on the first tick, 3.7 on the last, still 3.2 m in 22.
+- Coming out he stood on a flight cell of the run while the recovery held him back: a man hanging in the
+  air. The rise is now held to the end of the recovery (3, 13, 6, 9 ticks), unfolding by an eighth, and the
+  run takes over on its lowest step with the same arm back. Head height no longer jumps.
+- Looked at frame by frame: out of a run, from a stand, with a pistol (gone while he slides, back in his
+  hand on the first step), a shot fired two ticks after the slide (the rise is cut, the gun is there on the
+  same frame). A claw press that early did nothing in the film (not yet compared with the flag off).
+- Against Torque with a bot that dodges every blow to the left (`dev/boss_mind/mind_take.tscn`,
+  `GTAI_MIND_PLAN=left`): he goes out flat from under the cannon arm while it swings over him. This is the
+  picture the brief asked for.
+
+**The picture to judge (13:30):** `C:\Users\kazda\kiro\gtai-masters\n44\slide\strip.png`. Real frames, play size,
+every second tick from the press; today's roll over the slide, going right, toward us and away; the street
+first, then the boss pitch. One line: *today a ball with stripes, now a robot going under a blow feet first;
+plainest sideways, weakest straight away, where his helmet hides the leg.*
