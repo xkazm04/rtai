@@ -30,6 +30,8 @@ static func resolve(arena: CombatArena, rivet_vel: Vector2) -> int:
 	var n: int = 0
 	if not arena.rivet.alive():
 		return 0
+	if arena.settle != null:  # n43 hunt
+		arena.settle.slide(arena.hostiles)
 	for h: Fighter in arena.hostiles:
 		if not h.alive():
 			continue
@@ -42,5 +44,9 @@ static func resolve(arena: CombatArena, rivet_vel: Vector2) -> int:
 		arena.rivet.pos = c.a_pos
 		h.pos = c.b_pos
 		if c.knockback_m > 0.0:
-			h.pos += (c.b_pos - c.a_pos).normalized() * c.knockback_m
+			var by: Vector2 = (c.b_pos - c.a_pos).normalized() * c.knockback_m
+			if arena.settle != null:  # n43 hunt: a slide, as the table says
+				arena.settle.throw(h, by)
+			else:
+				h.pos += by
 	return n

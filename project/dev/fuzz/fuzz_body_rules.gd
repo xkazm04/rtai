@@ -9,6 +9,7 @@ const OUTSIDE_M: float = 1.0
 const OUTSIDE_TICKS: int = 180
 const JUMP_M: float = 1.6
 const STEP_M: float = 0.3
+const CORPSE_M: float = 0.8
 const IDLE_TICKS: int = 25 * SimClock.TICK_RATE
 const IDLE_M: float = 0.6
 const DEAF_TICKS: int = 90
@@ -83,6 +84,8 @@ func _body(f: Fighter, kind: String, tick: int) -> void:
 		_tracks[f.id] = t
 	if t.hp <= 0.0 and f.hp > 0.0:
 		_note.call(&"revived", kind, "hp %.2f after death" % f.hp)
+	if not f.alive() and t.pos.distance_to(f.pos) > CORPSE_M:
+		_note.call(&"corpse_jump", kind, "%s to %s as it fell" % [t.pos, f.pos])
 	if f.alive():
 		_step(f, kind, t, tick)
 		_place(f, kind, t)

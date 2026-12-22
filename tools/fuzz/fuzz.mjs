@@ -6,17 +6,19 @@
 //   node tools/fuzz/fuzz.mjs table <hunt dir>       the distinct faults of a hunt, most often first
 //   node tools/fuzz/fuzz.mjs play <tape.json> [--windowed] [--from=<tick>] [--stay] [--dry-run]
 //   node tools/fuzz/fuzz.mjs why <tape.json> [--trace=20]      the last ticks in words: Rivet, and the bodies of the broken kind
+//   node tools/fuzz/fuzz.mjs views <hunt dir> [--limit=<n>]    plays the run_*.json of `hunt --keep=<n>` with the game's
+//        views open and undrawn, and lists the script errors: the rules above only see the simulation
 // `play` opens the tape's own scene with the tape's own flags. Headless it says whether the run comes out as
 // recorded; --windowed shows it, fast up to 6 s before the fault. A person's windowed runs leave their tapes in
 // user://tapes (Windows: %APPDATA%\<user dir>\tapes), so a run that went wrong can be played again too.
 // Exit: 0 the hunt ran / the tape came out as recorded, 1 it did not, 2 usage.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
 import { describe, runGodot } from '../lib/godot.mjs';
 
-const USAGE = 'usage: node tools/fuzz/fuzz.mjs hunt [--minutes=<m>] [--seed=<n>] [--out=<dir>] [flags] | table <dir> | play <tape.json> [--windowed] [--from=<tick>] [--stay] [--dry-run] | why <tape.json> [--trace=<ticks>]';
+const USAGE = 'usage: node tools/fuzz/fuzz.mjs hunt [--minutes=<m>] [--seed=<n>] [--out=<dir>] [flags] | table <dir> | play <tape.json> [--windowed] [--from=<tick>] [--stay] [--dry-run] | why <tape.json> [--trace=<ticks>] | views <dir> [--limit=<n>]';
 const SHRINK_MIN = 15; // minutes the shrinking may take after the hunt's own time
 const LEAD_TICKS = 360;
 const value = (args, key) => args.find((a) => a.startsWith(`${key}=`))?.slice(key.length + 1) ?? null;
@@ -79,6 +81,44 @@ export function playArgs(tape, file, { windowed = false, from = null, stay = fal
   return { args: [`res://dev/fuzz/tape_${run.mode}.tscn`, '--', ...args] };
 }
 
+/** Script errors of an engine log, {"file.gd:12 what": times}. */
+export function scriptErrors(text) {
+  const seen = {};
+  const lines = text.split('\n');
+  lines.forEach((l, i) => {
+    if (!/SCRIPT ERROR|^ERROR: /.test(l)) return;
+    const next = lines.slice(i + 1, i + 8);
+    const end = next.findIndex((x) => /ERROR: /.test(x));
+    const at = next.slice(0, end < 0 ? next.length : end).map((x) => /\((res:\/\/[^)]+\.gd:\d+)\)/.exec(x)?.[1]).find(Boolean) ?? 'engine';
+    const key = `${at.replace('res://', '')} ${l.trim().slice(0, 160)}`;
+    seen[key] = (seen[key] ?? 0) + 1;
+  });
+  return seen;
+}
+
+async function views(rest, { runner, out }) {
+  const dir = rest.find((a) => !a.startsWith('-'));
+  const limit = Number(value(rest, '--limit') ?? 20);
+  const tapes = dir && existsSync(dir) ? readdirSync(dir).filter((f) => /^run_\d+\.json$/.test(f)).slice(0, limit) : [];
+  if (!tapes.length) { out(dir ? `fuzz: no run_*.json in ${dir} (hunt --keep=<n>)` : USAGE); return 2; }
+  const all = {};
+  let bad = 0;
+  for (const name of tapes) {
+    const file = resolve(dir, name).replace(/\\/g, '/');
+    const tape = JSON.parse(readFileSync(file, 'utf8'));
+    const p = playArgs(tape, file);
+    const res = await runner(['--fixed-fps', '60', ...p.args, '--view'], { name: 'fuzz-views', headless: true, timeoutMs: 10 * 60000 });
+    writeFileSync(file.replace(/\.json$/, '.view.log'), res.out);
+    const verdict = /\] tape: (.*)/.exec(res.out)?.[1] ?? describe(res);
+    const errors = scriptErrors(res.out);
+    for (const [k, n] of Object.entries(errors)) (all[k] ??= []).push(`${tape.run.seed} (${n}x)`);
+    bad += Number(verdict.trim() !== 'identical' || Object.keys(errors).length > 0);
+    out(`  ${name}: ${tape.run.mode} from wave ${tape.run.start_wave}, ${tape.ticks} ticks, ${verdict.trim()}, ${Object.keys(errors).length} kinds of error`);
+  }
+  for (const [k, seeds] of Object.entries(all).sort((a, b) => b[1].length - a[1].length)) out(`  ${k}\n       seeds ${seeds.slice(0, 6).join(' ')}`);
+  return bad ? 1 : 0;
+}
+
 async function hunt(rest, { runner, out }) {
   const dir = resolve(value(rest, '--out') ?? join(ROOT, 'build', 'fuzz', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')));
   mkdirSync(dir, { recursive: true });
@@ -114,6 +154,7 @@ export async function main(argv, { runner = runGodot, out = console.log } = {}) 
   const [command, ...rest] = argv;
   if (command === 'hunt') return hunt(rest, { runner, out });
   if (command === 'play') return play(rest, { runner, out });
+  if (command === 'views') return views(rest, { runner, out });
   if (command === 'why') return play(rest, { runner, out, trace: Number(value(rest, '--trace') ?? 20) });
   const file = rest[0] ? join(rest[0], 'hunt.jsonl') : null;
   if (command !== 'table' || !file || !existsSync(file)) { out(file ? `fuzz: no ${file}` : USAGE); return 2; }

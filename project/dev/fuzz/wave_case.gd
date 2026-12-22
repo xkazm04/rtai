@@ -21,6 +21,8 @@ var loadout: String = ""
 ## The first wave fought (1 = from the start). A later one is dealt every card the skipped waves
 ## would have paid, on tick 0, so a tape of wave 8 is a minute long and not twenty.
 var start_wave: int = 1
+## A fault put in on purpose (tests only; it is not in the tape). Stateless: every replay shares it.
+var planted: ArenaHook = null
 
 
 ## Deals the skipped waves' cards inside tick 0, before the waves' own first step.
@@ -102,6 +104,8 @@ func open(events: EventBus, data: DataStore, pilot: GauntletPilot = null) -> Wav
 	w.waves = GauntletWaves.attach(w.session, w.run, picker, waves, own)
 	RunMeta.open_run(w.session, w.run, w.waves, loadout)
 	skip_waves(w.session.stage, w.run)
+	if planted != null:
+		w.session.stage.hooks.append(planted)
 	tag(w.session.world.loop(), w.session.actions)
 	return w
 

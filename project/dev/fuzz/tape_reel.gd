@@ -1,9 +1,10 @@
 class_name TapeReel
 extends Node
 ## Drives a tape on an open waves scene, windowed (a tick a frame, fast and undrawn up to
-## `--from-tick`) or at once when headless, then prints whether the run came out as recorded.
+## `--from-tick`) or at once when headless (`--view` opens the view there too, undrawn, so its
+## script errors show), then prints whether the run came out as recorded.
 
-const FLAGS: PackedStringArray = ["--play-tape", "--from-tick", "--stay", "--trace"]
+const FLAGS: PackedStringArray = ["--play-tape", "--from-tick", "--stay", "--trace", "--view"]
 const SKIP_PER_FRAME: int = 40
 const END_FRAMES: int = 150
 
@@ -28,6 +29,10 @@ static func mount(args: ArenaArgs, session: GauntletSession, run: GauntletRun) -
 	return reel
 
 
+static func wants_view() -> bool:
+	return ArenaArgs.parse().has("--view")
+
+
 func run_now() -> void:
 	var trace: TapeTrace = null
 	if deck != null and _trace > 0:
@@ -49,7 +54,7 @@ func _physics_process(_delta: float) -> void:
 		_end()
 		return
 	var skip: bool = _session.tick() < _from
-	RenderingServer.render_loop_enabled = not skip
+	RenderingServer.render_loop_enabled = not skip or wants_view()
 	for i: int in SKIP_PER_FRAME if skip else 1:
 		if not deck.over():
 			_session.world.loop().frame(SimClock.TICK_DT)

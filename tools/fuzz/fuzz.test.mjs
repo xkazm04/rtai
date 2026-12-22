@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { main, playArgs, rowsOf, summarise, table } from './fuzz.mjs';
+import { main, playArgs, rowsOf, scriptErrors, summarise, table } from './fuzz.mjs';
 
 const RUN = { mode: 'survival', seed: 7, waves: 0, controls: 'wheel', profile: 'fuzz', wave_timeout_s: 0, breather: false, loadout: '' };
 const TAPE = { schema: 'gtai.replay/1', run: RUN, flags: ['--n42=on'], fault: { tick: 900 } };
@@ -31,6 +31,11 @@ test('a tape opens in its own scene with its own flags', () => {
 test('a tape of a person keeps the person\'s trigger, and another tape is refused', () => {
   assert.ok(!playArgs({ ...TAPE, run: { ...RUN, profile: 'human' } }, 't').args.includes('--bot=average'));
   assert.ok(playArgs({ schema: 'gtai.replay/1' }, 't').error);
+});
+
+test('script errors are counted by the first script line they name', () => {
+  const log = 'x\nSCRIPT ERROR: Bad call\n   at: draw (res://a/b.gd:12)\n   GDScript backtrace\nERROR: engine thing\n   at: foo (core/x.cpp:3)\nSCRIPT ERROR: Bad call\n   at: draw (res://a/b.gd:12)\n';
+  assert.deepEqual(scriptErrors(log), { 'a/b.gd:12 SCRIPT ERROR: Bad call': 2, 'engine ERROR: engine thing': 1 });
 });
 
 test('usage errors exit 2 and launch nothing', async () => {

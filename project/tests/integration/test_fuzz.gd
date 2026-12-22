@@ -1,0 +1,108 @@
+extends GutTest
+## The fuzzer (dev/fuzz): a fault put in on purpose is found by random play, cut down to a short
+## tape, and that tape breaks the same rule on its last tick when it is played again.
+
+const LIMIT: int = 1500
+const CASES: int = 6
+const BUDGET: int = 14000
+
+var _guard: TestStateGuard
+var _errors: FuzzErrors
+
+
+## Swinging out of a dash soon after a hit mends him past his full health: the kind of fault that
+## needs three things at once, and that no scripted fight does.
+class DashSwing:
+	extends ArenaHook
+
+	func step(stage: ArenaStage, _tick: int) -> void:
+		var arena: CombatArena = stage.arena
+		var dash: bool = stage.pilot.motion.phase == PlayerMotion.Phase.DASH
+		if dash and stage.pilot.melee.busy() and arena.tick - arena.rivet.hurt_tick < 90:
+			arena.rivet.hp = arena.rivet.max_hp + 5.0
+
+
+## A foe mended past his health, and one with endless health.
+class BadBodies:
+	extends ArenaHook
+
+	func step(stage: ArenaStage, tick: int) -> void:
+		var foes: Array[Fighter] = stage.arena.hostiles
+		if foes.size() < 2:
+			return
+		if tick % 2 == 0:
+			foes[0].hp = foes[0].max_hp + 5.0
+		foes[1].hp = INF
+
+
+func before_all() -> void:
+	_guard = TestStateGuard.snapshot(get_tree())
+	_errors = FuzzErrors.new()
+
+
+func after_all() -> void:
+	_guard.restore(get_tree())
+
+
+func _trial(seed: int, planted: ArenaHook) -> FuzzTrial:
+	var c: WaveCase = WaveCase.new()
+	c.seed = seed
+	c.planted = planted
+	return FuzzTrial.new(c, _errors)
+
+
+func _bot(seed: int) -> GauntletPilot:
+	var bot: FuzzMutant = FuzzMutant.new()
+	bot.configure(&"average", &"random", seed)
+	return bot
+
+
+func test_a_planted_fault_is_found_cut_down_and_breaks_again_from_its_tape() -> void:
+	var found: FuzzTrial = null
+	var want: String = ""
+	for seed: int in range(1, CASES + 1):
+		var trial: FuzzTrial = _trial(seed, DashSwing.new())
+		trial.live(_bot(seed), LIMIT)
+		for f: FuzzFault in trial.faults:
+			if f.signature() == "hp_over:rivet" and found == null:
+				found = trial
+				want = f.signature()
+	assert_not_null(found, "random play does it within %d runs" % CASES)
+	if found == null:
+		return
+	var from: int = found.fault(want).tick
+	var shrink: FuzzShrink = FuzzShrink.new(found, want, _errors, BUDGET)
+	var cut: FuzzTrial = shrink.run()
+	assert_not_null(cut, "it fails again from its own tape")
+	assert_lt(cut.words.size(), from * 3 / 4, "cut from %d ticks" % from)
+	assert_eq(cut.fault(want).tick, cut.words.size() - 1, "and breaks on its last tick")
+	var again: FuzzTrial = _trial(found.case.seed, DashSwing.new())
+	again.taped(cut.words, cut.choices, true, want)
+	assert_not_null(again.fault(want), "the short tape breaks the rule again")
+	var healed: FuzzTrial = _trial(found.case.seed, null)
+	healed.taped(cut.words, cut.choices, true, want)
+	assert_null(healed.fault(want), "and with the fault taken out it does not")
+	gut.p("cut %d ticks to %d in %d replays" % [from, cut.words.size(), shrink.replays])
+
+
+func test_the_rules_name_what_broke_once_a_run() -> void:
+	var trial: FuzzTrial = _trial(3, BadBodies.new())
+	trial.live(_bot(3), 300)
+	var rules: Array[StringName] = []
+	for f: FuzzFault in trial.faults:
+		rules.append(f.rule)
+	assert_has(rules, &"hp_over")
+	assert_has(rules, &"not_finite")
+	var signatures: Dictionary[String, bool] = {}
+	for f: FuzzFault in trial.faults:
+		assert_false(signatures.has(f.signature()), "%s told twice" % f.signature())
+		signatures[f.signature()] = true
+
+
+func test_watching_a_run_does_not_change_it() -> void:
+	var trial: FuzzTrial = _trial(5, null)
+	trial.live(_bot(5), 600)
+	var again: FuzzTrial = _trial(5, null)
+	again.taped(trial.words, trial.choices, false, "")
+	assert_eq(again.final_hash, trial.final_hash)
+	assert_eq(again.ticks, trial.ticks)

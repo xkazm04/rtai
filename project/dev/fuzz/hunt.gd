@@ -14,7 +14,9 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--ticks",
 	"--shrink",
 	"--waves-from",
-	"--verify"
+	"--verify",
+	"--per-rule",
+	"--keep"
 ]
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
 const SHRINK_TICKS: int = 40000
@@ -53,7 +55,7 @@ func _hunt() -> void:
 	for i: int in cases:
 		if Time.get_ticks_msec() >= until:
 			break
-		total += _case(first + i)
+		total += _case(first + i, i < _args.text("--keep", "0").to_int())
 	for signature: String in _worth_cutting():
 		_keep(_found[signature], signature)
 	Log.info("fuzz", "hunt over: %d ticks, %d distinct faults" % [total, _found.size()])
@@ -77,7 +79,8 @@ func _worth_cutting() -> Array[String]:
 	return out
 
 
-func _case(seed: int) -> int:
+## Plays one case; `keep` saves its whole tape as run_<seed>.json (for `fuzz.mjs views`).
+func _case(seed: int, keep: bool) -> int:
 	var started: int = Time.get_ticks_msec()
 	var rng: RandomNumberGenerator = RngRegistry.new(seed).stream(&"fuzz_case")
 	var case: WaveCase = _draw_case(seed, rng)
@@ -100,6 +103,8 @@ func _case(seed: int) -> int:
 	if _args.text("--verify", "off") == "on":
 		row["replay"] = _verify(trial)
 	_write_line(row)
+	if keep and trial.to_log().save(_out.path_join("run_%d.json" % seed)) != OK:
+		Log.error("fuzz", "cannot keep the tape of seed %d" % seed)
 	for fault: FuzzFault in trial.faults:
 		var name_of: String = fault.signature()
 		_times[name_of] = _times.get(name_of, 0) + 1

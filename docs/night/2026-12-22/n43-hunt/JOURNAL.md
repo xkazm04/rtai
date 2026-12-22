@@ -20,3 +20,12 @@
   3. where a headless bot would answer inside the step, a tape answers first: `if choices.playing: choices.settle(&"route", func() -> bool: return _route_open()); return`.
 - `GauntletWavesState.write` is the hash of the run; append a route's state there.
 - `dev/fuzz/wave_case.gd` (`WaveCase`) is a run as data and goes in the tape's header (`run`); add a field there for anything that changes how a run opens.
+
+## Cycle 1 (01:25): the machine runs, and what it found first
+
+- `tools/fuzz/fuzz.mjs hunt | table | play | why | views`. A run is played by a bot, every tick is checked (`project/dev/fuzz/fuzz_rules.gd`, `fuzz_body_rules.gd`), each broken rule is cut to a tape, and the tape plays in the real scene. `why` prints its last ticks in words.
+- A person's windowed gauntlet or survival run leaves its tape in `user://tapes` (the last eight).
+- **Cutting needed a second idea.** Classic delta debugging (drop half, then quarters) stalls here: a stretch cut out of a fight gives another fight, so 32 replays brought 2392 ticks only to 2244. Playing the same street again under other hands, each time with less time than the best so far, brought `jump:shield_robot` from 906 ticks to 664 in 27 replays. Both are kept: replay first, cut second.
+- **First real fault on main: a knocked man goes through a wall.** Survival seed 3, tick 1408: Rivet dashes into a cop who stands against the yard wall (x = 21.55). The tackle adds its whole 1.6 m to his position in one tick, which puts him inside the 1 m wall, and `push_out` then takes the shortest way out, which is the far side (x = 23.45): he stands outside the yard. The same rule sends knocked foes across every thin prop. `bodies.json` calls that knockback a slide.
+- **Second: a man stuck inside a prop at the street's edge** (gauntlet seed 7, 0.75 m deep). The walls put him out, then `GauntletStreet.step` clamps him to the street's edge, back inside.
+- Fix behind `--hunt-n43` (`features/bodies/body_settle.gd`): the way from where he stood is walked in 0.3 m steps, each taken out of the walls, so he stops at the near face; the tackle's knockback is slid over 10 ticks; the street's clamp looks for a free spot.

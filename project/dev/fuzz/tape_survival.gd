@@ -13,7 +13,10 @@ func _arrange() -> void:
 
 
 func _simulate() -> void:
-	reel.run_now()
+	if TapeReel.wants_view():
+		_open_view(ArenaArgs.parse())
+	else:
+		reel.run_now()
 
 
 func _open_view(args: ArenaArgs) -> void:

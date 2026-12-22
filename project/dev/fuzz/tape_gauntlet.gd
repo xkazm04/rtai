@@ -18,7 +18,10 @@ func _arrange(args: ArenaArgs) -> void:
 
 
 func _run_headless() -> void:
-	reel.run_now()
+	if TapeReel.wants_view():
+		_open_view(false)
+	else:
+		reel.run_now()
 
 
 func _open_view(film: bool) -> void:
