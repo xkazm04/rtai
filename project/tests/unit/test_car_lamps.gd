@@ -34,7 +34,7 @@ func test_the_driven_car_is_dark_by_day_and_lit_at_dusk() -> void:
 	layer.set_grade(&"dusk")
 	c.follow(car)
 	assert_eq(c.held.size(), c.lamps.size())
-	var first: Transform2D = layer._pool.xf[c.held[0]]
+	var first: Transform2D = layer.pool.xf[c.held[0]]
 	var want: Vector2 = (Transform2D(PI * 0.5, car.pos) * c.lamps[0]) * SimConst.PX_PER_M
 	assert_almost_eq(first.origin, want, Vector2(0.01, 0.01), "at the nose corner, in px")
 	assert_almost_eq(first.get_rotation(), PI * 0.5, 0.001, "pointing where the car points")
@@ -50,7 +50,7 @@ func test_the_lamps_follow_the_car_and_go_out_when_he_leaves_or_it_wrecks() -> v
 	car.pos = Vector2(30.0, 0.0)
 	c.follow(car)
 	assert_eq(c.held[0], h, "moved, not re-made")
-	assert_gt(layer._pool.xf[h].origin.x, 30.0 * SimConst.PX_PER_M)
+	assert_gt(layer.pool.xf[h].origin.x, 30.0 * SimConst.PX_PER_M)
 	c.follow(null)
 	assert_eq(c.held.size(), 0, "he got out")
 	c.follow(car)

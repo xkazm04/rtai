@@ -187,6 +187,54 @@
       "radius_m": 4.5,
       "steps": 3,
       "token": "paper"
+    },
+    {
+      "cone_deg": 0,
+      "doc": "n43 light (--light-n43): stands in for lamp_disc and lamp_pool - the same bright core under the head, and light that carries across the road in faint outer bands, so a body anywhere near the lamp stands on lit ground its shadow can be cut out of",
+      "flicker_hz": 0,
+      "id": "lamp_far",
+      "intensity": 0.72,
+      "life_ticks": 0,
+      "n43_of": "lamp_disc",
+      "radius_m": 7,
+      "steps": 5,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 66,
+      "doc": "n43 light: stands in for shop_spill - the shopfront fan carried to the middle of the road in faint outer bands",
+      "flicker_hz": 0,
+      "id": "shop_far",
+      "intensity": 0.7,
+      "life_ticks": 0,
+      "n43_of": "shop_spill",
+      "radius_m": 10.5,
+      "steps": 6,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 26,
+      "doc": "n43 light: stands in for headlight - the n40 beam with a longer faint reach, so a car driving past people throws their shadows ahead of it",
+      "flicker_hz": 0,
+      "id": "headlight_far",
+      "intensity": 0.55,
+      "life_ticks": 0,
+      "n43_of": "headlight",
+      "radius_m": 11,
+      "steps": 5,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 130,
+      "doc": "n43 light: stands in for every muzzle light - a shot lights the ground some metres round the gun for its few ticks (still one a second at most: FlashBudget), and everyone in it throws a shadow",
+      "flicker_hz": 0,
+      "id": "muzzle_far",
+      "intensity": 0.6,
+      "life_ticks": 7,
+      "n43_of": "muzzle_flash",
+      "radius_m": 6,
+      "steps": 4,
+      "token": "paper"
     }
   ],
   "max_flash_hz": 3,

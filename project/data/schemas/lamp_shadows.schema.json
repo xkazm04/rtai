@@ -1,0 +1,84 @@
+{
+  "$id": "gtai.lamp_shadows/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "ease_ticks": {
+      "maximum": 60,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "keep_k": {
+      "maximum": 4,
+      "minimum": 1,
+      "type": "number"
+    },
+    "kinds": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "gain": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "h_m": {
+            "maximum": 12,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "reach_m": {
+            "maximum": 32,
+            "minimum": 0.5,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "h_m",
+          "reach_m",
+          "gain"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "len_max": {
+      "maximum": 2,
+      "minimum": 0.1,
+      "type": "number"
+    },
+    "len_min": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "max_bodies": {
+      "maximum": 8,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "gtai.lamp_shadows/1"
+    }
+  },
+  "required": [
+    "schema",
+    "doc",
+    "max_bodies",
+    "len_min",
+    "len_max",
+    "keep_k",
+    "ease_ticks",
+    "kinds"
+  ],
+  "type": "object"
+}

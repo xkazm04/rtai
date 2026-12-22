@@ -170,6 +170,10 @@
             "pattern": "^[a-z][a-z0-9_]*$",
             "type": "string"
           },
+          "n43_of": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
           "radius_m": {
             "maximum": 64,
             "minimum": 0.1,

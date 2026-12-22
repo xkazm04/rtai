@@ -28,8 +28,7 @@ const HEAD_AT: float = 0.9
 ## n11 (owner note "no long cast shadows"): a view row below this cast_k draws a soft contact shadow
 ## under the feet instead of a figure along the ground.
 const CONTACT_BELOW_K: float = 0.6
-## The contact ellipse: radius in hip heights, flattened on the ground, slid along the cast.
-const CONTACT_R_HIPS: float = 0.62  # n31: was 0.5
+const CONTACT_R_HIPS: float = 0.62  # the contact ellipse: hip heights, flattened, slid (n31: 0.5)
 const CONTACT_FLAT: float = 0.62
 const CONTACT_SLIDE_HIPS: float = 0.08  # was 0.05
 const CONTACT_POINTS: int = 20
@@ -56,6 +55,7 @@ static func attach(layer: Node) -> void:
 	s.process_priority = 100  # after the rigs have posed this frame
 	s.material = ContactHatch.material()  # n39 gfx: pen strokes under --look-n39, else null
 	layer.add_child(s)
+	LampShadows.attach(layer)  # n43 light: the lamps' own figure shadows (--light-n43)
 
 
 func _process(_delta: float) -> void:

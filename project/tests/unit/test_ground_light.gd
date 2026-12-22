@@ -18,7 +18,7 @@ func test_a_live_light_becomes_one_row_in_metres() -> void:
 	var layer: LightLayer = _layer()
 	var h: int = layer.add(&"headlight", Vector2(320.0, 64.0), PI * 0.5, 0)
 	assert_gt(h, -1)
-	var rows: Array[PackedVector4Array] = GroundLight.rows(layer._pool, layer.kinds, 0)
+	var rows: Array[PackedVector4Array] = GroundLight.rows(layer.pool, layer.kinds, 0)
 	assert_eq(rows[0].size(), 1)
 	var k: Dictionary = layer.kinds[&"headlight"]
 	var radius: float = k["radius_m"]
@@ -39,11 +39,11 @@ func test_a_timed_light_fades_and_then_leaves_the_rows() -> void:
 	var k: Dictionary = layer.kinds[&"muzzle_flash"]
 	var life_ticks: float = k["life_ticks"]
 	var life: int = int(life_ticks)
-	var first: float = GroundLight.rows(layer._pool, layer.kinds, 10)[0][0].w
-	var later: float = GroundLight.rows(layer._pool, layer.kinds, 10 + life - 1)[0][0].w
+	var first: float = GroundLight.rows(layer.pool, layer.kinds, 10)[0][0].w
+	var later: float = GroundLight.rows(layer.pool, layer.kinds, 10 + life - 1)[0][0].w
 	assert_gt(first, later)
 	assert_gt(later, 0.0)
-	assert_eq(GroundLight.rows(layer._pool, layer.kinds, 10 + life)[0].size(), 0)
+	assert_eq(GroundLight.rows(layer.pool, layer.kinds, 10 + life)[0].size(), 0)
 
 
 func test_the_rows_are_padded_to_the_shader_array() -> void:

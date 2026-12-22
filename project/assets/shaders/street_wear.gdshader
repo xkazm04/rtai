@@ -71,6 +71,7 @@ uniform float pool_k = 0.6;      // a puddle inside a light catches it: the ligh
 uniform int splash_n = 0;
 uniform vec4 splash[16];
 uniform float splash_k = 0.85;
+uniform float ink_keep = 0.0;    // n43 light: 1 = a light lifts the ground's tone and leaves its drawn ink lines ink
 uniform float streak_k = 1.0;    // every light lays a broken streak down the wet road (ground_light: streak())
 
 float vnoise(vec2 p) {
@@ -195,6 +196,7 @@ float wake(vec2 m, float px) {
 // own ink in world-anchored rows: the reflection as a printed shape, not a gloss.
 vec3 lit(vec3 o, vec2 fw, float sheen, float pud) {
 	float keep = 1.0 - smoothstep(0.26, 0.36, max(o.r, max(o.g, o.b)) - min(o.r, min(o.g, o.b)));
+	keep *= 1.0 - ink_keep * (1.0 - smoothstep(0.12, 0.3, dot(o, vec3(0.299, 0.587, 0.114))));
 	if (keep <= 0.0) {
 		return o;
 	}

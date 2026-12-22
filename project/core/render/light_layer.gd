@@ -26,15 +26,14 @@ var max_lights: int = 64
 var active: int = 0
 var dropped: int = 0
 var last_us: int = 0
+var pool: LightPool = null  # the slots and the tick last written (LampShadows reads both)
+var last_tick: int = -1
 
 var _mm: MultiMesh = MultiMesh.new()
 var _node: MultiMeshInstance2D = MultiMeshInstance2D.new()
 var _grade: ColorRect = ColorRect.new()
 var _mat: ShaderMaterial = ShaderMaterial.new()
-var _pool: LightPool = null
-var _last_tick: int = -1
-## A light was added, moved or removed since the last write.
-var _dirty: bool = true
+var _dirty: bool = true  # a light was added, moved or removed since the last write
 var _rain: RainLayer = null
 var _fade: GradeFade = null  # n39 gfx round 4: a place's sky falling (fade_grade)
 
@@ -42,7 +41,7 @@ var _fade: GradeFade = null  # n39 gfx round 4: a place's sky falling (fade_grad
 func _init() -> void:
 	layer = RenderLayers.canvas(&"light")
 	_load(FileAccess.get_file_as_string(TABLE))
-	_pool = LightPool.new(max_lights)
+	pool = LightPool.new(max_lights)
 	_grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_grade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_grade.z_index = RenderLayers.z(&"grade")
@@ -131,23 +130,23 @@ func add(kind: StringName, pos_px: Vector2, angle: float, tick: int) -> int:
 	if not kinds.has(kind):
 		return -1
 	var life: float = kinds[kind]["life_ticks"]
-	var h: int = _pool.take(int(life) > 0)
+	var h: int = pool.take(int(life) > 0)
 	if h < 0:
 		dropped += 1
 		return -1
-	_pool.set_light(h, kind, Transform2D(angle, pos_px), tick, int(life))
+	pool.set_light(h, kind, Transform2D(angle, pos_px), tick, int(life))
 	_dirty = true
 	return h
 
 
 func remove(handle: int) -> void:
-	_pool.free_light(handle)
+	pool.free_light(handle)
 	_dirty = true
 
 
 ## Moves a held light (headlights follow their car).
 func move(handle: int, pos_px: Vector2, angle: float) -> void:
-	_pool.move(handle, Transform2D(angle, pos_px))
+	pool.move(handle, Transform2D(angle, pos_px))
 	_dirty = true
 
 
@@ -161,13 +160,13 @@ func step(tick: int, world_px: Vector2) -> void:
 		_rain.step(tick, world_px)
 	if _fade != null and _fade.advance(self, tick):
 		_fade = null
-	if tick != _last_tick or _dirty:
-		active = _pool.write(_mm, kinds, tick)
+	if tick != last_tick or _dirty:
+		active = pool.write(_mm, kinds, tick)
 		if StreetWear.live != null:  # n39 gfx: under the look the lights lie on the ground print
 			var grade_mat: ShaderMaterial = _grade.material
-			StreetWear.live.set_lights(GroundLight.rows(_pool, kinds, tick), grade_mat)
+			StreetWear.live.set_lights(GroundLight.rows(pool, kinds, tick), grade_mat)
 			_mm.visible_instance_count = 0
-		_last_tick = tick
+		last_tick = tick
 		_dirty = false
 	last_us = Time.get_ticks_usec() - t0
 
@@ -195,6 +194,7 @@ func _load(text: String) -> void:
 		var kid: String = row["id"]
 		kinds[StringName(kid)] = k
 	LookN40.swap_kinds(kinds)  # n40 gfx: the headlight's softer beam under --look-n40
+	LightN43.swap_kinds(kinds)  # n43 light: lights that carry far enough to throw shadows
 	for row: Dictionary in d.get("grades", []):
 		var gid: String = row["id"]
 		grades[StringName(gid)] = row
