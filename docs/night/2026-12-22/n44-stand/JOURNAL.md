@@ -82,3 +82,27 @@ and `RivetLevel` draws it in his one metal: helmet median r g b (164, 109, 81) i
   swelled into every parry.
 - Boss pitch, claw on the run up-left: the upper body turns up to 18 degrees about the collar, so the
   pelvis sits over the thighs. First try also turned his legs (child of the card): fixed, tested.
+
+## Cycle 2 (11:05): two blind readers, and a correction for `roll` and `slide`
+
+Two helpers, each shown one unlabelled set (eight facings, standing and running, both pitches) and
+told nothing about a change. "Same robot, build, material and light?"
+
+| | off | on |
+|---|---|---|
+| street | 1 yes, 7 nearly | 3 yes, 5 nearly |
+| boss | 0 yes, 4 nearly, 4 no | 0 yes, 5 nearly, 3 no |
+
+- Street holds. At the boss pitch metal and head size are no longer named, but the build is: my stand
+  is a heavy block beside a lean runner.
+- **`roll`, `slide`: my boss-pitch wording above is wrong.** "He is stocky, sturdy barrel chest, big heavy
+  boots, thick arms" made him too fat. At p55 say: helmet WIDER than the chest; a small tapered chest
+  that narrows to a waist with a separate pelvis; LONG jointed arms with small fists; LONG jointed
+  legs, over a third of his height, with a gap between them; lean, not stocky; seams, small rivets on
+  chest, arms, thighs and boots, dark gaps at the joints. Give the run sheet as a third reference.
+  The p70 wording (chibi) stands.
+- `--act=none` in the course keeps the pistol in his hand; the bare course is `--act=none:claw`.
+  Seen that way, the armed stands have the fault this lane repairs for the bare one.
+- Up-right run (p55): the plain run's legs were red/green 1.68 where the other facings are near 1.5;
+  levelled 1.49. The reader still calls it pinker, with greenish ear disc and hand: one factor for a
+  row cannot cool the plates without greening the pale parts.
