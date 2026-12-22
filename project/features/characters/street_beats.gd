@@ -3,6 +3,9 @@ extends RefCounted
 ## Timing study. In the two four-row sheets the second row has a painted
 ## release. Keep the first row during the tell, then show contact and recovery.
 
+## The claw sheet's row with the hand closed at the shoulder.
+const FOLD: int = 3
+
 
 static func sequence(card: Sprite2D, beat: StreetPerformancePose) -> void:
 	var file: String = card.texture.resource_path.get_file()
@@ -49,11 +52,15 @@ static func claw_age(h: Fighter, agent: EnemyAgent, tick: int) -> int:
 	return -1
 
 
+static func folds(h: Fighter) -> bool:
+	return absf(h.facing.x) > 0.42
+
+
 static func claw(h: Fighter, agent: EnemyAgent, tick: int) -> int:
 	if h.swing_left > 0:
 		# In profile the arc crosses the entire body. Pass through the folded
 		# hand for 50 ms. The reach and contact still wait for the real strike.
-		return 3 if h.swing_left <= 3 and absf(h.facing.x) > 0.42 else 0
+		return FOLD if h.swing_left <= 3 and folds(h) else 0
 	var age: int = claw_age(h, agent, tick)
 	if age < 0:
 		return -1

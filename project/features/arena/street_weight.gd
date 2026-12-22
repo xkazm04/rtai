@@ -58,12 +58,23 @@ func _carry(h: Fighter) -> void:
 	else:
 		d.stepping = d.path.contains("walk")
 		kind = _thug_beat(h)
-		if h.swing_left > 0 and h.swing_left <= PoseBeat.SET_OUT and d.path.contains("attack"):
-			var acted: bool = StreetPerformance.showing(h, arena, "timing")
-			ahead = d.other(Vector2i(d.cell.x, 1 if acted else 2))
+		ahead = _thug_ahead(h, d)
 	if arena.tick - h.hurt_tick < HIT_TICKS and h.hurt_tick >= 0 and ahead == null:
 		kind = PoseBeat.Kind.HURT
 	_bodies[h].step(card, d, arena.tick, kind, ahead)
+
+
+## His hand sets out in two steps: from behind his back to the fold (StreetBeats.claw shows it on
+## the last ticks, in profile), and from the fold to the reach.
+func _thug_ahead(h: Fighter, d: PoseDrawing) -> PoseDrawing:
+	if h.swing_left <= 0 or h.swing_left > 2 * PoseBeat.SET_OUT or not d.path.contains("attack"):
+		return null
+	if not StreetPerformance.showing(h, arena, "timing"):
+		return d.other(Vector2i(d.cell.x, 2)) if h.swing_left <= PoseBeat.SET_OUT else null
+	if h.swing_left <= PoseBeat.SET_OUT:
+		return d.other(Vector2i(d.cell.x, 1))
+	var folds: bool = StreetBeats.folds(h)
+	return d.other(Vector2i(d.cell.x, StreetBeats.FOLD)) if folds else null
 
 
 func _thug_beat(h: Fighter) -> PoseBeat.Kind:

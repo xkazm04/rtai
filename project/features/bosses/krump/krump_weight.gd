@@ -23,6 +23,7 @@ static func make(body: StringName, host: Node2D, walk: String) -> KrumpWeight:
 		return null
 	var w: KrumpWeight = KrumpWeight.new()
 	w._carry = PoseCarry.new(body)
+	w._carry.rim_ink = BossView.INK_INK
 	w._host = host
 	w._walk = walk
 	return w
@@ -40,6 +41,8 @@ func read(f: BossFight, hurt: bool, goal: Texture2D, line: int) -> void:
 	_ground = KrumpDraw.px(f.body.pos)
 	_goal = goal if PoseBeat.sets_out(f) else null
 	_goal_line = line
+	var rimmed: bool = hurt and _carry.body == &"general"  # the rim his own draw gives those rows
+	_carry.rim = KrumpGeneral.RIM_PX if rimmed and BossPoseFlag.on() else 0.0
 
 
 ## Follows the cell `src` of `sheet`, whose pixels land on the host by `place`, and draws it bent.

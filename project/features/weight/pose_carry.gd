@@ -14,6 +14,9 @@ const STILL: float = 0.6
 const SUB: int = 2
 
 var body: StringName = &""
+## An ink rim this wide (px of the host) under the drawing, or none.
+var rim: float = 0.0
+var rim_ink: Color = Color.BLACK
 var _now: PoseDrawing = null
 var _old: PoseDrawing = null
 var _ahead: PoseDrawing = null
@@ -24,6 +27,8 @@ var _vel: PackedVector2Array = []
 var _kind: PoseBeat.Kind = PoseBeat.Kind.REST
 var _age: int = 0
 var _live: bool = false
+## Ticks since the limbs set out for the blow ahead.
+var _out: int = 0
 
 
 func _init(p_body: StringName) -> void:
@@ -41,7 +46,9 @@ func follow(d: PoseDrawing, kind: PoseBeat.Kind, ticks: int, ahead: PoseDrawing 
 		_change(d, rest, kind)
 	_now = d
 	_rest = rest
-	_ahead = ahead if ahead != null and ahead.marks() != null else null
+	ahead = ahead if ahead != null and ahead.marks() != null else null
+	_out = _out if ahead != null and ahead.same(_ahead) else 0
+	_ahead = ahead
 	_live = _live or _ahead != null
 	for i: int in mini(ticks, 8) if _live else 0:
 		_step()
@@ -121,8 +128,10 @@ func _step() -> void:
 	var goal: PackedVector2Array = _ahead.rest() if set_out else PackedVector2Array()
 	var far: float = FAR_K * _now.marks().box(_now.cell).size.y * absf(_now.place.y.length())
 	var moving: bool = set_out
+	_out += int(set_out)
+	var gone: float = PoseBeat.SET_OUT_K * minf(float(_out) / PoseBeat.SET_OUT, 1.0)
 	for i: int in _off.size():
-		var home: Vector2 = (goal[i] - _rest[i]) * PoseBeat.SET_OUT_K if set_out else Vector2.ZERO
+		var home: Vector2 = (goal[i] - _rest[i]) * gone if set_out else Vector2.ZERO
 		var k: float = pull * (pace[i] if not set_out else 1.0)
 		var off: Vector2 = _off[i]
 		var vel: Vector2 = _vel[i]
@@ -164,6 +173,10 @@ func draw(item: RID, into: Transform2D, tint: PackedColorArray = []) -> bool:
 		to.append_array([back * (_rest[i] + _off[i])])
 	var mesh: PoseMesh = m.mesh(d.cell)
 	PoseSettle.bend(mesh, m.points(d.cell), to, PoseSettle.Leash.new(m, d.cell))
+	for i: int in 8 if rim > 0.0 else 0:
+		var off: Vector2 = Vector2.from_angle(TAU * float(i) / 8.0) * rim
+		var out: Transform2D = Transform2D(0.0, off) * into * d.place
+		mesh.draw(item, d.tex, out, PackedColorArray([rim_ink]))
 	mesh.draw(item, d.tex, into * d.place, tint)
 	return true
 

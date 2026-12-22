@@ -48,3 +48,29 @@ machines are wired and their in-betweens looked at offline, not yet in the game.
 size cap and committed on a green lint while the unit run was still in the queue. Lint does not
 compile scripts. The next commit repairs it (25 tests green on the exact files). From here on the
 unit run comes back before a commit, not after.
+
+## Cycle 2 (01:50 - 02:15): the rivals measured, the street machines seen
+
+Rival A (the card carried as one stiff piece) against the kept one (stiff piece plus limbs on a
+leash), offline on every facing of five bodies, the same drawings and ticks, mean of the largest
+one-tick outline change:
+
+| body | change | today | A, whole card | kept |
+|---|---|---|---|---|
+| King | strike | 0.401 | 0.373 | 0.320 |
+| Torque | strike | 0.467 | 0.400 | 0.364 |
+| suit | strike | 0.427 | 0.372 | 0.328 |
+| suit | thrown | 0.388 | 0.397 | 0.299 |
+| machines | recovery | 0.437 | 0.342 | 0.287 |
+
+A loses because a fist that crosses the body is not a move of the body: the card slides and the
+fist still jumps. The free form of B (no stiff piece) measures a little better than the kept one
+and looks worse: it is the one that drew the King as a sliver.
+
+In the game (acting lab, 70 degrees, 13 bodies, strike on frame 76 in both arms): the strike
+drawing is up on the same frame with the flag on and off. The winch, lobber, snapper, pouncer and
+thug set out, land and settle without a torn drawing. Worst thing seen: the thug's hand still
+jumped from behind his back to the fold, because the fold and the setting out began on the same
+tick; and the setting out itself was over in one tick and then stood. Fixed: he sets out for the
+fold three ticks earlier (the raised claw is up for all but the last six ticks), and the setting
+out grows over its three ticks.
