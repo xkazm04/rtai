@@ -7,10 +7,12 @@ extends Control
 
 const INK: Color = HudArt.INK
 const TOP: float = 18.0
-const PLATE: Vector2 = Vector2(392, 62)
+const PLATE: float = 68.0
+const LINE: float = 38.0
+const TITLE_PX: int = 24
+const SMALL_PX: int = 20
 const EDGE: float = 46.0
-const GROW_TICKS: int = 100
-const SAY_TICKS: int = 90
+const SAY_TICKS: int = 130
 
 var waves: RouteWaves
 var arena: CombatArena
@@ -54,34 +56,47 @@ func _draw() -> void:
 				_point(foe.pos)
 
 
+## Large with the goal's name while the wave comes in and when it is met or missed; in between only
+## the sign and what is left.
 func _plate(wave: RouteLiveWave, goal: RouteGoal) -> void:
-	var age: int = arena.tick - wave.start_tick
-	var said: int = arena.tick - _said_tick
-	var k: float = 1.0
-	if age < GROW_TICKS:
-		k = 1.0 + 0.3 * smoothstep(GROW_TICKS, GROW_TICKS - 24, age)
-	elif said < SAY_TICKS:
-		k = 1.0 + 0.22 * smoothstep(SAY_TICKS, SAY_TICKS - 24, said)
-	draw_set_transform(Vector2(size.x * 0.5, TOP), 0.0, Vector2.ONE * k)
-	var plate: Rect2 = Rect2(Vector2(-PLATE.x * 0.5, 0), PLATE)
-	var met: bool = goal.state == RouteGoal.State.MET
-	var paper: Color = INK if goal.state == RouteGoal.State.LATE else UiTheme.PAPER
-	var ink: Color = UiTheme.PAPER if goal.state == RouteGoal.State.LATE else INK
+	var tall: float = _call_out(wave)
+	var late: bool = goal.state == RouteGoal.State.LATE
+	var ink: Color = UiTheme.PAPER if late else INK
+	var words: String = status(wave, arena.tick)
+	var key: String = "BOSS" if goal.block.boss else String(goal.rule().id).to_upper()
+	var title: String = tr("ROUTE__GOAL__%s" % key)
+	var small: float = 64.0 + _width(words, SMALL_PX)
+	var wide: float = maxf(small, 82.0 + _width(title, TITLE_PX))
+	var box: Vector2 = Vector2(lerpf(small, wide, tall), lerpf(LINE, PLATE, tall))
+	draw_set_transform(Vector2(size.x * 0.5, TOP), 0.0, Vector2.ONE * (1.0 + 0.22 * tall))
+	var plate: Rect2 = Rect2(Vector2(-box.x * 0.5, 0), box)
 	draw_rect(plate.grow(3.0), INK)
-	draw_rect(plate, paper)
+	draw_rect(plate, INK if late else UiTheme.PAPER)
 	var sign_id: StringName = RouteBlock.BOSS if goal.block.boss else goal.rule().id
-	RouteGlyph.goal(self, sign_id, plate.position + Vector2(33, 31), 17.0, ink)
-	var left: float = plate.position.x + 64.0
-	var name_key: String = "BOSS" if goal.block.boss else String(goal.rule().id).to_upper()
-	_say(Vector2(left, 27), tr("ROUTE__GOAL__%s" % name_key), 23, ink)
-	_say(Vector2(left, 50), status(wave, arena.tick), 19, ink)
+	RouteGlyph.goal(
+		self, sign_id, plate.position + Vector2(27, box.y * 0.5), 13.0 + 4.0 * tall, ink
+	)
+	if tall > 0.5:
+		_say(plate.position + Vector2(56, 29), title, TITLE_PX, ink)
+	_say(plate.position + Vector2(50 + 6 * tall, box.y - 12), words, SMALL_PX, ink)
 	var share: float = _share(wave, goal)
-	if share >= 0.0 and not met:
-		var bar: Rect2 = Rect2(
-			plate.position + Vector2(0, PLATE.y - 6), Vector2(PLATE.x * share, 6)
+	if share >= 0.0 and goal.state == RouteGoal.State.OPEN:
+		var bar: Vector2 = Vector2(box.x * share, 5)
+		draw_rect(
+			Rect2(plate.position + Vector2(0, box.y - 5), bar),
+			PaletteTokens.shared().color(&"vermilion")
 		)
-		draw_rect(bar, PaletteTokens.shared().color(&"vermilion"))
 	draw_set_transform(Vector2.ZERO)
+
+
+## 1 while the slip calls out (the wave's start, the goal met or missed), then down to 0.
+func _call_out(wave: RouteLiveWave) -> float:
+	var since: int = mini(arena.tick - wave.start_tick, arena.tick - _said_tick)
+	return 1.0 - smoothstep(SAY_TICKS - 20, SAY_TICKS, since)
+
+
+func _width(words: String, px: int) -> float:
+	return ThemeDB.fallback_font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 
 
 ## What is left of the goal, in words.
@@ -110,7 +125,7 @@ func _share(wave: RouteLiveWave, goal: RouteGoal) -> float:
 
 
 func _say(at: Vector2, words: String, px: int, ink: Color) -> void:
-	draw_string(ThemeDB.fallback_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, PLATE.x - 72, px, ink)
+	draw_string(ThemeDB.fallback_font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
 
 
 ## The arrow on the edge of the picture toward a mark that stands outside it.

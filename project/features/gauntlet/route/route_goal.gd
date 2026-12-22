@@ -47,9 +47,9 @@ func over() -> bool:
 	return state == State.MET and block.goal.group > 0
 
 
-## True while a held block fills up again as fast as it is emptied.
+## True while the block fills up again however many fall: a held one, and one with a caller on it.
 func endless() -> bool:
-	return state == State.OPEN and block.goal.id == HOLD
+	return state == State.OPEN and (block.goal.id == HOLD or block.goal.id == CALLER)
 
 
 ## A cleared wave pays unless its clock ran out.
