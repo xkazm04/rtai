@@ -22,12 +22,16 @@ func test_a_throw_into_a_wall_stops_at_its_near_face() -> void:
 	var settle: BodySettle = BodySettle.new()
 	var foe: Fighter = _foe(Vector2(4.4, 0.0))
 	settle.begin([foe])
-	foe.pos += Vector2(1.6, 0.4)
+	foe.pos += Vector2(1.2, 0.4)
 	var before: Vector2 = _walls().push_out(foe.pos, RADIUS)
 	assert_gt(before.x, WALL.end.x, "the old rule takes the shortest way out: the far side")
-	var after: Vector2 = settle.place(foe, _walls())
-	assert_almost_eq(after.x, WALL.position.x - RADIUS, 0.001)
-	assert_almost_eq(after.y, 0.4, 0.001, "and he still slides along it")
+	foe.pos = settle.place(foe, _walls())
+	for i: int in 20:
+		settle.begin([foe])
+		settle.slide([foe])
+		foe.pos = settle.place(foe, _walls())
+	assert_almost_eq(foe.pos.x, WALL.position.x - RADIUS, 0.001)
+	assert_almost_eq(foe.pos.y, 0.4, 0.001, "and he still slides along it")
 
 
 func test_an_ordinary_step_is_the_old_rule() -> void:
@@ -43,7 +47,7 @@ func test_a_tackle_is_slid_to_its_whole_length_and_eases_out() -> void:
 	var foe: Fighter = _foe(Vector2.ZERO)
 	settle.throw(foe, Vector2(1.6, 0.0))
 	var last: float = INF
-	for i: int in BodySettle.SLIDE_TICKS:
+	for i: int in 10:
 		var from: Vector2 = foe.pos
 		settle.slide([foe])
 		var step: float = foe.pos.distance_to(from)
@@ -53,6 +57,22 @@ func test_a_tackle_is_slid_to_its_whole_length_and_eases_out() -> void:
 	assert_almost_eq(foe.pos.x, 1.6, 0.001)
 	settle.slide([foe])
 	assert_almost_eq(foe.pos.x, 1.6, 0.001, "and then it is over")
+
+
+func test_a_shove_from_anywhere_is_slid_and_not_jumped() -> void:
+	var settle: BodySettle = BodySettle.new()
+	var foe: Fighter = _foe(Vector2(-20.0, 0.0))
+	settle.begin([foe])
+	foe.pos += Vector2(0.0, 2.6)
+	foe.pos = settle.place(foe, _walls())
+	assert_lt(foe.pos.y, BodySettle.STEP_M + 0.01, "the first tick of it")
+	for i: int in 30:
+		var from: float = foe.pos.y
+		settle.begin([foe])
+		settle.slide([foe])
+		foe.pos = settle.place(foe, _walls())
+		assert_lt(foe.pos.y - from, BodySettle.STEP_M + 0.01)
+	assert_almost_eq(foe.pos.y, 2.6, 0.001, "the whole length of it")
 
 
 func test_nothing_is_built_with_the_flag_off() -> void:

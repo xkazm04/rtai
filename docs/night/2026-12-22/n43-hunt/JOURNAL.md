@@ -29,3 +29,18 @@
 - **First real fault on main: a knocked man goes through a wall.** Survival seed 3, tick 1408: Rivet dashes into a cop who stands against the yard wall (x = 21.55). The tackle adds its whole 1.6 m to his position in one tick, which puts him inside the 1 m wall, and `push_out` then takes the shortest way out, which is the far side (x = 23.45): he stands outside the yard. The same rule sends knocked foes across every thin prop. `bodies.json` calls that knockback a slide.
 - **Second: a man stuck inside a prop at the street's edge** (gauntlet seed 7, 0.75 m deep). The walls put him out, then `GauntletStreet.step` clamps him to the street's edge, back inside.
 - Fix behind `--hunt-n43` (`features/bodies/body_settle.gd`): the way from where he stood is walked in 0.3 m steps, each taken out of the walls, so he stops at the near face; the tackle's knockback is slid over 10 ticks; the street's clamp looks for a free spot.
+
+## Cycle 2 (01:55): monkey against mutant, and the dead that jump
+
+Same 40 seeds, at most 3600 ticks each, main's defaults, on 225978681:
+
+| player | runs | ticks | waves | rules broken | rule:kind pairs |
+|---|---|---|---|---|---|
+| monkey (random hands) | 40 | 115435 | 43 | 4 | 23 |
+| mutant (sabotaged bot) | 40 | 109547 | 75 | 6 | 27 |
+
+**The mutant stays, the monkey loses its place as the explorer.** It dies in the second wave, so the war machine, the late cards and the ghosts never meet it; the two rules it missed (`in_wall`, `rivet_deaf`) both need a longer fight. It keeps one job: the other hands when a tape is cut (every second replay), where dying early is what one wants.
+
+Rules that were wrong and are fixed: a turret that waits 25 m away is not idle; Kerf's blink is not a jump; a bot that dithers with the stick is not a deaf Rivet (now the stick must hold one direction for 1.5 s).
+
+**Third fault on main, the most common of all: the dead jump.** 28 of 40 runs: `GauntletRest.place` moves a foe killed near a wall to where the whole drawn body has room, up to 4.5 m, in the tick he falls. With `--hunt-n43` he goes there at 9 m/s, inside his fall. The living had the same fault: a dozen places add a blow's whole length to a position in one tick (2.6 m for a stomp). `BodySettle` now slides every one of them over some ticks, the same length and the same way.

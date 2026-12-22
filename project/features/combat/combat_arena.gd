@@ -229,12 +229,12 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(tazer_hits)
 	if tazer != null:
 		tazer.write_state(out)
+	if settle != null:
+		settle.write_state(out)
 	if areas != null:
 		areas.write_state(out)
 	if duel != null:
 		duel.write_state(out)
-	if settle != null:
-		settle.write_state(out)
 
 
 func _step_hostile(h: Fighter) -> void:
