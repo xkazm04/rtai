@@ -67,6 +67,7 @@ func step(heading: float, age: int, fresh: bool) -> void:
 	var arena: CombatArena = _session.stage.arena
 	if fresh:
 		arena.rivet.pos = _home
+		arena.rivet.hp = arena.rivet.max_hp  # well before the hit: his view reads the drop
 	var dir: Vector2 = Vector2.from_angle(heading)
 	hands.move = dir * speed
 	hands.aim = dir.rotated(turn)
@@ -82,7 +83,6 @@ func step(heading: float, age: int, fresh: bool) -> void:
 			hands.press = &"fire" if age >= 0 and age % 16 < 2 else &""
 		"hit":
 			if age == 0:
-				arena.rivet.hp = arena.rivet.max_hp
 				arena.hit_dir = dir.rotated(PI * 0.75)
 				var hp: float = HIT_HP if arena.gun != null else HEAVY_HP
 				arena.damage(arena.rivet, hp, 0, &"pistol")

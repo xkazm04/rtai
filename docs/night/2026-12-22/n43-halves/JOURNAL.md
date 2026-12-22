@@ -143,3 +143,9 @@ beside the helmet had pulled the measuring circle wide, 1.26 measured, 1.13 by o
 size per facing, not per cell, and the street claw's eight values checked against the cells by eye.
 Reload next to his own armed run: metal medians within 4 % (helmet, boss pitch). Rust ink painted on
 the reload sheet still reads a little more orange at a distance; that is the drawing.
+
+## Cycle 10 (05:05): the hit course measured nothing after its first heading
+
+My course refilled his health on the tick of the blow, so his view saw health fall only once a take:
+seven of eight rows in every hit sheet so far, main's too, show a plain run. The sheets of 03:55 and
+04:52 prove the heavy hit in the first heading only. Course fixed (refilled at the start line).
