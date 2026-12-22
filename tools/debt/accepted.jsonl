@@ -1094,3 +1094,4 @@
 {"branch":"n43-hunt","date":"2026-12-22","file":"project/tests/unit/test_body_settle.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":207}
 {"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz/fuzz_body_rules.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":235}
 {"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":1860}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":1862}

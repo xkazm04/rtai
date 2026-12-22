@@ -68,7 +68,9 @@ func _physics_process(_delta: float) -> void:
 			_verdict = deck.verdict()
 			_session.world.loop().set_input(FuzzTape.new(PackedInt64Array()))  # hands off
 		_after += 1
-		_session.world.loop().frame(SimClock.TICK_DT)  # what became of it
+		var waves: GauntletWaves = get_parent().get(&"waves")
+		if not waves.done:  # a run that is over does not step in the game either
+			_session.world.loop().frame(SimClock.TICK_DT)  # what became of it
 	if _after > END_FRAMES and not _stay:
 		_end()
 

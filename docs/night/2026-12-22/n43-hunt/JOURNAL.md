@@ -103,3 +103,9 @@ Round 3 on heads of 05:07: 13 mixed runs without a fault; 9 boss waves, all of w
 The director passed on a warning from street: a view that is never built has no faults. I looked for the same in my rules and found it. The tell rule reads the foe's squad mind; a boss has none, so a boss's blow was never judged, and my first report's "no blow without a tell" held for foes only. Every rule now counts what it had to look at, the table prints NOT COVERED for a count of nothing, and bosses have a tell rule of their own. `views` counts the canvas items that ran their `_draw` and fails when none did.
 
 The car fix stands: the stage, the city and its cars are systems of the sim, not of the view. The same headless scene moves Rivet 79 m without the fix and 8 m (knocked down) with it, and the test's own control carries him 37 m. Not covered headless: how the knock-down looks, and an officer stepping aside in the real city (only a unit test).
+
+## Cycle 10 (05:58): round 4 is clean, and what the films say
+
+- Round 4 on the ten heads of 05:34: 12 mixed runs and 8 boss waves, no fault, every run replays, the bosses' tells judged for the first time.
+- `views` on two of its tapes: one clean with 1205 of 3214 canvas items drawn; one with script errors from a rocket trooper. Mine: the tape scene played 2.5 s on after Rivet's death, over the point where the game stops. It stops there now.
+- Films, same tape or seed, fix off and on. Torque: off, Rivet stands on a roof; on, he stands at the wall. City: it is a police cruiser that carries him; with the fix it hits him and stops. The film shows what the numbers did not: he slides on his feet. The lying pose belongs to the city's own Rivet figure, which this mode does not use. Not fixed.
