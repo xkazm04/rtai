@@ -169,7 +169,7 @@ func _open_view(film: bool) -> void:
 
 ## --gauntlet-boss: the boss wave's tells, body and bar join the view as the boss is mounted.
 func _boss_views() -> void:
-	road_view = RouteChoiceView.mount(hud, view.fx_view, session.stage.arena, waves, pilot)
+	road_view = RouteChoiceView.mount(hud, view.fx_view, cast, waves, pilot)
 	if waves.bosses != null:
 		@warning_ignore("return_value_discarded")
 		waves.bosses.mounted.connect(func(hook: BossHook) -> void: hook.attach_view(view))

@@ -106,3 +106,22 @@ taken out), hp lost against a caller block: hold +16, guns +22, quick +23, clear
 - 70 % of a caller's men are there at once instead of half: clear costs +12 now, not +28 (b6, 293 blocks, +-4).
 - Ratings follow the measure at about 10 hp a point: caller 0, hold, clear and quick 1, guns 3; riot line and
   rifle team 0, machine crew and double shift 2.
+
+## Cycle 6 (04:41 to 04:55): the director's notes on the screen and the caller
+
+Cards and map: pay and risk stand on a paper label of their own (the hatching ran through the marks); the map's
+numbers are solid keys like the cards'; a number on any card is who stands there on the way in, and the crowd line
+adds "more coming" where a goal brings groups; "Short shift" and the rest became plain words ("Fewer police",
+"Mostly SWAT rifles", "From both ends").
+Caller, readable from his body: always a patrol officer; at his post he holds the first drawing of the strike sheet
+(a fist with a black handle beside his face, where the others aim); he carries a pale radio pack with a whip antenna
+and a pennant over every head. One hook in `characters/riot_attack_card.gd`: a strike clip with a wind-up over 60 s
+is a held pose.
+Reach: he stops 13 m from Rivet, not at the far end, and calls every 7 s, not 5.
+
+| caller waves, bots | before (b6, n 79) | after (b7, first 38) |
+|---|---|---|
+| he falls after: median, 90 %, longest | 10.0, 19.4, 45.9 s | 10.9, 16.7, 26.8 s |
+| groups he brings, bodies in the wave | 1.9, 16.7 | 1.2, 13.2 |
+
+The risk on a card now rises with the cost: 13, 17, 24, 37, 49 hp for risk 0 to 4 (b7, 158 blocks; only 3 at risk 5).

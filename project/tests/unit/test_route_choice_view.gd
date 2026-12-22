@@ -90,7 +90,8 @@ func test_a_card_shows_who_is_there_and_reads_itself_out() -> void:
 	assert_true(waves.choose(0))
 	for i: int in waves.ways.size():
 		var card: RouteCard = view._cards.get_child(i)
-		assert_eq(card.roster, waves.roster_of(waves.ways[i]))
+		var there: Array[StringName] = waves.roster_of(waves.ways[i])
+		assert_eq(card.roster, RouteRoster.at_first(waves.ways[i], there))
 		assert_false(card.accessibility_name.contains("ROUTE__"), card.accessibility_name)
 		assert_false(card.accessibility_name.contains("{"), card.accessibility_name)
 

@@ -5,6 +5,8 @@ extends Node2D
 
 const HEAD_M: float = 2.25
 const GUN_M: float = 2.1
+## Over a caller's antenna.
+const CALLER_M: float = 3.2
 const CALL_TICKS: int = 50
 
 var waves: RouteWaves
@@ -37,6 +39,8 @@ func _draw() -> void:
 		var age: int = arena.tick - goal.last_call
 		if goal.rule().id == RouteGoal.CALLER and goal.last_call >= 0 and age < CALL_TICKS:
 			SquadMarksView._shout(self, at, float(age) / CALL_TICKS, SquadMarksView.SHOUT_R_N40)
+		if goal.rule().id == RouteGoal.CALLER:
+			at.y = FoeStunView.px(foe.pos + Vector2.UP * CALLER_M).y
 		_pointer(at + Vector2(0, -8 + 3.0 * sin(arena.tick * 0.12)))
 
 

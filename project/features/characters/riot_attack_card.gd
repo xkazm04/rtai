@@ -35,6 +35,10 @@ const FILLS: Dictionary[String, float] = {
 ## Half of 04 AI-02's 18-tick wind-up (alt_telegraph_ticks).
 const FAR_HALF_TICKS: int = 9
 
+## A wind-up longer than this is a held pose, not a blow: a route caller's fist and radio by his
+## mouth (n43 RouteCallerKit). It draws the strike sheet with `strikes` off, too.
+const HELD_S: float = 60.0
+
 static var on: bool = not OS.get_cmdline_user_args().has("--riot-tell=off")
 static var strikes: bool = false
 
@@ -48,7 +52,11 @@ static func strip(rig: CutRig, art: String, row_key: String) -> String:
 	var path: String = StreetWalkerCards.DIR + art + "/" + SHEETS[row_key]
 	if row_key == ROW_KEY:
 		return path if on else ""
-	return path if strikes and ResourceLoader.exists(path) else ""
+	return path if (strikes or held(rig)) and ResourceLoader.exists(path) else ""
+
+
+static func held(rig: CutRig) -> bool:
+	return rig.clips.strike_t >= 0.0 and rig.clips.strike_ph.x >= HELD_S
 
 
 static func is_sheet(path: String) -> bool:

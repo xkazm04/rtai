@@ -928,6 +928,9 @@ msgstr "Second card: {price} scrap"
 msgid "ROUTE__HEADING"
 msgstr "Wave {wave}: which way?"
 
+msgid "ROUTE__MORE"
+msgstr "{crowd}, more coming"
+
 msgid "ROUTE__END_GOALS"
 msgstr "Road: {won} of {all} goals met"
 
@@ -965,28 +968,28 @@ msgid "ROUTE__PLACE__MARKET_STALLS"
 msgstr "Market stalls"
 
 msgid "ROUTE__CROWD__BEAT"
-msgstr "The usual beat"
+msgstr "The usual police"
 
 msgid "ROUTE__CROWD__BOTH_ENDS"
 msgstr "From both ends"
 
 msgid "ROUTE__CROWD__DOUBLE_SHIFT"
-msgstr "Double shift"
+msgstr "A third more police"
 
 msgid "ROUTE__CROWD__MACHINE_CREW"
-msgstr "Machine crew"
+msgstr "Mostly robots"
 
 msgid "ROUTE__CROWD__NIGHT_PACK"
-msgstr "Pouncer pack"
+msgstr "Mostly pouncers"
 
 msgid "ROUTE__CROWD__RIFLE_TEAM"
-msgstr "Rifle team"
+msgstr "Mostly SWAT rifles"
 
 msgid "ROUTE__CROWD__RIOT_LINE"
-msgstr "Riot line"
+msgstr "Mostly riot shields"
 
 msgid "ROUTE__CROWD__SHORT_SHIFT"
-msgstr "Short shift"
+msgstr "Fewer police"
 
 msgid "ROUTE__CROWD__BOSS"
 msgstr "The boss"

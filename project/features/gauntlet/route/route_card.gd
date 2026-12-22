@@ -14,6 +14,9 @@ const FIGURE_PX: float = 74.0
 const FIGURES: int = 4
 ## Room for "x12" right of a figure.
 const COUNT_PX: float = 34.0
+## Pay and risk stand on a label of their own: the paper's hatching would run through the marks.
+const LABEL: Rect2 = Rect2(PAD - 7, 356, 372 - PAD * 2 + 14, 36)
+const LABEL_INK: Color = Color("#f4e9d4")
 
 var block: RouteBlock
 var roster: Array[StringName] = []
@@ -37,6 +40,8 @@ func _ready() -> void:
 	_ask = ask_of(block)
 	_pay = tr("ROUTE__PAY__%s" % String(block.reward_id()).to_upper())
 	_crowd = tr("ROUTE__CROWD__%s" % String(block.crowd_id()).to_upper())
+	if block.goal.group > 0 and not block.boss:
+		_crowd = tr("ROUTE__MORE").format({"crowd": _crowd})
 	accessibility_name = tr("ROUTE__CARD_NAME").format(
 		{"place": _place, "crowd": _crowd, "goal": _goal, "pay": _pay, "risk": block.risk()}
 	)
@@ -63,10 +68,11 @@ func _draw() -> void:
 	RouteGlyph.goal(self, block.goal.id, Vector2(PAD + 15, 299), 15.0, INK)
 	_say(Vector2(PAD + 42, 308), _goal, size.x - PAD * 2 - 42, 27)
 	_say(Vector2(PAD, 338), _ask, size.x - PAD * 2, 22)
-	draw_line(Vector2(PAD, 350), Vector2(size.x - PAD, 350), Color(INK, 0.4), 1.0)
-	RouteGlyph.pay(self, block.reward_id(), Vector2(PAD + 13, 374), 12.0, INK)
-	_say(Vector2(PAD + 38, 382), _pay, 168, 23)
-	RouteGlyph.risk(self, block.risk(), Vector2(size.x - PAD - 10, 374), 7.5, INK)
+	draw_rect(LABEL.grow(1.5), INK)
+	draw_rect(LABEL, LABEL_INK)
+	RouteGlyph.pay(self, block.reward_id(), Vector2(PAD + 11, 374), 12.0, INK)
+	_say(Vector2(PAD + 32, 382), _pay, 164, 23)
+	RouteGlyph.risk(self, block.risk(), Vector2(size.x - PAD - 2, 374), 8.5, INK)
 	draw_set_transform(Vector2.ZERO)
 	if has_focus() or is_hovered():
 		draw_rect(Rect2(Vector2(8, 9), size - Vector2(16, 17)), INK, false, 3.0)
@@ -136,7 +142,5 @@ func _draw_figures() -> void:
 			var box: Vector2 = tex.get_size() * k
 			draw_texture_rect(tex, Rect2(Vector2(x, FEET_Y - box.y), box), false)
 			x += box.x + 2.0
-		if block.goal.id == RouteGoal.HOLD:
-			continue  # nobody counts those who keep coming
 		var count: int = roster.count(line[i])
 		_say(Vector2(x, FEET_Y), tr("ROUTE__TIMES").format({"count": count}), COUNT_PX, 22)

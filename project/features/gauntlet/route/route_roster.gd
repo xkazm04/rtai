@@ -5,8 +5,8 @@ extends RefCounted
 ## always holds them. A boss wave is the composer's own.
 
 const GUN: StringName = &"sentry_turret"
-## Who makes the call: the best gunman the wave has unlocked.
-const CALLERS: Array[StringName] = [&"swat", &"patrol_cop"]
+## Who makes the call: always a patrol officer, so he looks the same in every wave.
+const CALLER: StringName = &"patrol_cop"
 ## New kinds one crowd may field (NewFoeWaves meets them two at a time, too).
 const PACK: int = 2
 const PACK_LATE: int = 4
@@ -22,7 +22,7 @@ static func compose(composer: GauntletComposer, block: RouteBlock) -> Array[Stri
 	for i: int in block.goal.guns:
 		first.append(GUN)
 	if block.goal.id == RouteGoal.CALLER:
-		first.append(caller(composer, wave))
+		first.append(CALLER)
 	for id: StringName in first:
 		budget -= composer.price(id)
 	var skip: Array[StringName] = []
@@ -38,11 +38,12 @@ static func compose(composer: GauntletComposer, block: RouteBlock) -> Array[Stri
 	return first
 
 
-static func caller(composer: GauntletComposer, wave: int) -> StringName:
-	for id: StringName in CALLERS:
-		if composer.unlocked(id, wave):
-			return id
-	return CALLERS[-1]
+## Those who stand there when Rivet walks in: what a card counts. The rest come later.
+static func at_first(block: RouteBlock, roster: Array[StringName]) -> Array[StringName]:
+	if block.boss or block.goal.group == 0:
+		return roster
+	var from: int = 1 if block.goal.id == RouteGoal.CALLER else 0  # he is not there yet
+	return roster.slice(from, from + RouteGoal.new(block).first_group(roster.size()))
 
 
 static func _weights(block: RouteBlock) -> Dictionary[StringName, int]:

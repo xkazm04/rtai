@@ -121,12 +121,16 @@ func _node(block: RouteBlock, taken: Array[RouteBlock]) -> void:
 	RouteGlyph.goal(self, RouteBlock.BOSS if block.boss else block.goal.id, p, r * 0.56, ink)
 	if open:
 		var digit: String = tr("GAUNTLET__SLOT").format({"slot": ways.find(block) + 1})
+		# The card's own key: solid, so no line and no ring runs through the number.
+		var key: Rect2 = Rect2(p + Vector2(r + 9, -11), Vector2(20, 22))
+		draw_rect(key.grow(2.0), UiTheme.PAPER)
+		draw_rect(key, INK)
 		draw_string(
 			ThemeDB.fallback_font,
-			p + Vector2(r + 13, 7),
+			key.position + Vector2(0, 17),
 			digit,
-			HORIZONTAL_ALIGNMENT_LEFT,
-			-1,
-			20,
-			INK
+			HORIZONTAL_ALIGNMENT_CENTER,
+			key.size.x,
+			17,
+			Color.WHITE
 		)

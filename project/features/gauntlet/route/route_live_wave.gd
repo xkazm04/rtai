@@ -12,6 +12,8 @@ const GUN_SIDE_M: float = 2.6
 const POST_IN_M: float = 1.8
 ## A caller stands this close behind the cover he hides in.
 const HIDE_M: float = 0.9
+## A caller stops about this far from Rivet: back from the fight, in the picture.
+const REACH_M: float = 13.0
 ## Two of the first group stay with him, a step nearer the fight.
 const GUARDS: int = 2
 const GUARD_AT: Vector2 = Vector2(-2.0, 1.3)
@@ -100,7 +102,10 @@ func _caller(stage: ArenaStage, block: GauntletSegment, i: int) -> Fighter:
 	var n: int = i - _first
 	var at: Vector2 = _entry(stage, 0)
 	var east: bool = at.x > stage.arena.rivet.pos.x
-	var post: Vector2 = _hideout(block) if east else Vector2(block.start_x + POST_IN_M, 0.0)
+	var rivet_x: float = stage.arena.rivet.pos.x
+	var post: Vector2 = Vector2(maxf(block.start_x + POST_IN_M, rivet_x - REACH_M), 0.0)
+	if east:
+		post = _hideout(block, rivet_x)
 	if n > 0:
 		var side: float = 1.0 if n == 1 else -1.0
 		post += GUARD_AT * Vector2(1.0 if east else -1.0, side)
@@ -122,16 +127,20 @@ func _post(block: GauntletSegment, i: int) -> Vector2:
 	return Vector2.INF
 
 
-## Behind the farthest tall cover of the block, out of the line of the street: a shot from where
-## Rivet comes in does not find him. An open block leaves him at the far seam.
-static func _hideout(block: GauntletSegment) -> Vector2:
-	var out: Vector2 = Vector2(block.end_x() - POST_IN_M, 0.0)
-	var best: float = -INF
+## Behind the tall cover nearest to REACH_M past Rivet: near enough to be fetched, and a shot from
+## where Rivet comes in does not find him. An open block leaves him standing that far off.
+static func _hideout(block: GauntletSegment, rivet_x: float) -> Vector2:
+	var want: float = clampf(
+		rivet_x + REACH_M, block.start_x + POST_IN_M, block.end_x() - POST_IN_M
+	)
+	var out: Vector2 = Vector2(want, 0.0)
+	var best: float = REACH_M * 0.6
 	for prop: ArenaStation.Prop in block.station.props:
 		var tall: bool = prop.kind == "cover_high" or prop.kind == "wall_high"
-		if not tall or prop.size.x >= block.length_m or prop.at.x < best:
+		var off: float = absf(prop.at.x - want)
+		if not tall or prop.size.x >= block.length_m or off > best:
 			continue
-		best = prop.at.x
+		best = off
 		out = Vector2(prop.at.x + prop.size.x * 0.5 + HIDE_M, prop.at.y)
 	return out
 

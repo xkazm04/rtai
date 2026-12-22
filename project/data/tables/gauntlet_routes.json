@@ -87,7 +87,7 @@
     {
       "first_share": 0.7,
       "from_wave": 2,
-      "gap_s": 5,
+      "gap_s": 7,
       "group": 3,
       "guns": 0,
       "id": "caller",

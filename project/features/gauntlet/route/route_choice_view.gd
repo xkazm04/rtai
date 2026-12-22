@@ -23,11 +23,13 @@ var _choice: int = -1
 ## The road's screens over a windowed gauntlet: the goal slip, the marks and, with manual picks,
 ## this one. null when the run has no map (the flag is off).
 static func mount(
-	hud: CanvasLayer, fx: Node2D, arena: CombatArena, w: GauntletWaves, p_pilot: GauntletPilot
+	hud: CanvasLayer, fx: Node2D, cast: ArenaRigs, w: GauntletWaves, p_pilot: GauntletPilot
 ) -> RouteChoiceView:
 	if not w is RouteWaves:
 		return null
 	@warning_ignore_start("return_value_discarded")
+	var arena: CombatArena = cast.stage.arena
+	RouteCallerKit.mount(fx, w as RouteWaves, cast)
 	RouteGoalHud.mount(hud, w, arena).marks = RouteMarks.mount(fx, w, arena)
 	@warning_ignore_restore("return_value_discarded")
 	if not w.manual_picks:
@@ -89,7 +91,7 @@ func _card(block: RouteBlock, i: int) -> RouteCard:
 	card.block = block
 	card.slot = i
 	card.art = _art
-	card.roster = waves.roster_of(block)
+	card.roster = RouteRoster.at_first(block, waves.roster_of(block))
 	card.plan = waves.plan_of(block)
 	if pilot != null:
 		card.focus_mode = Control.FOCUS_NONE
