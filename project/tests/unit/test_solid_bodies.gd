@@ -60,6 +60,22 @@ func test_a_man_in_his_way_is_shouldered_aside_and_never_inside_him() -> void:
 	assert_gt(absf(man.pos.y), 0.8, "out of his way")
 
 
+func _after_a_lunge(swings: bool) -> float:
+	var arena: CombatArena = _arena()
+	var man: Fighter = _foe(arena, Vector2(1.1, 0.15))
+	var read: RivetRead = RivetRead.new()
+	read.swinging = swings
+	arena.rivet.set_meta(RivetRead.META, read)
+	for i: int in 16:
+		_tick(arena, Vector2(0.6 / 16.0, 0.0))
+	return Vector2.RIGHT.dot(arena.rivet.pos.direction_to(man.pos))
+
+
+func test_a_swing_keeps_the_man_in_front_of_the_blade() -> void:
+	assert_gt(_after_a_lunge(true), 0.95, "pushed straight back")
+	assert_lt(_after_a_lunge(false), 0.92, "a walk shoulders him aside")
+
+
 func test_a_robot_in_his_way_is_walked_round_and_does_not_move() -> void:
 	var arena: CombatArena = _arena()
 	var robot: Fighter = _foe(arena, Vector2(2.0, 0.0), true)

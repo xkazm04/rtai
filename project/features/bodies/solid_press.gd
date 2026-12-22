@@ -87,7 +87,8 @@ func _swings() -> bool:
 	return _read != null and _read.swinging
 
 
-## A man gives way: back by his share of the overlap, and out of Rivet's line by the side he is on.
+## A man gives way: back by his share of the overlap, and out of Rivet's line by the side he is on
+## (not while Rivet swings: straight back, so he stays in front of the blow).
 func _shove(h: Fighter, n: Vector2, back: float) -> void:
 	var line: Vector2 = _piece.normalized()
 	var off: float = line.cross(n)
@@ -95,6 +96,8 @@ func _shove(h: Fighter, n: Vector2, back: float) -> void:
 		off = 1.0 if h.id % 2 == 0 else -1.0
 	var out: Vector2 = line.orthogonal() * -signf(off)
 	var aside: float = _piece.length() * _own.rules.aside_k * (0.5 if h.machine else 1.0)
+	if _swings():  # his lunge would put the man out of his own blade's way
+		aside = 0.0
 	h.pos = SolidBodies.off_walls(_arena, h, h.pos + n * back + out * aside)
 
 

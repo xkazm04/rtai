@@ -19,7 +19,8 @@ func sample(tick: int) -> TickInput:
 		if not h.alive() or h.machine or not SolidBodies.covers(h):
 			continue
 		var areas: FightAreas = _stage.arena.areas
-		if areas != null and areas.effect(h).down_ticks > 0:
+		var fx: FighterFx = areas.effect(h) if areas != null else null
+		if fx != null and fx.down_ticks > 0:
 			continue
 		if man == null or at.distance_to(h.pos) < at.distance_to(man.pos):
 			man = h
