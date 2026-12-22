@@ -51,3 +51,15 @@ men staggered per finisher over several seeds; a count of roof overlaps over man
   met somebody in 6 of 46 throws; followed until the release, 16 of 48. In the rest nobody stood in front of him.
 - Unit: `test_claw_throw` (4). `claw_yard` off and on, same case: he leaves the claw toward the next one and the burst
   is on that body as it lands. The yard's extras are held still, so the reel itself does not show there.
+
+## 11:30 Item 4, the parked car on a roof
+
+- Cause: the car stood on the alley's ground, flush to the house south of it. Under the tilt that house's roof is
+  drawn over the strip along its wall (2.2 m for a 12 m house, the car is 2.15 m wide) and parked cars are drawn over
+  roofs. `OpeningPainter` put every second alley prop on that wall.
+- Fix: an alley car always goes to the north wall. `GENERATOR_VERSION` 40, re-baked, hashes in
+  `city_chunks.sha256`. No flag: the bake is one map for everybody. Other alley props keep both walls.
+- `test_city_cars_off_roofs`: 24 seeds, 775 parked cars: 26 under a drawn roof before, 0 after. Parity gate: bit for
+  bit over 1200 steps, planted mutation caught.
+- Seen on seed 1, same tick and camera: the burnt wreck is off the roof and stands in the alley.
+- Rival, not built: hide the car behind the roof in the drawing. It would leave a solid car nobody can see.
