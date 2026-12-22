@@ -220,3 +220,9 @@ not cover the fight or the stance bar.
 
 *Said and kept* (King phase 3, seeds 1-8, 60 s): always rolls left, 17 deaths, 12 lines, 12 kept, 0 released. Mixed, 7
 deaths, no line. hunt.md rounds 4 and 5: clean, nothing for this lane.
+
+## Cycle 11 (07:10): last measurement, on the code handed over (42a12488f)
+
+Late blows that got through, off > on (phase 1, seeds 1-4, 90 s): see the table in REPORT.md. One-sided rolls against the King do
+not gain (.62 > .62). Lines over all bosses and plans: 76 said, 72 kept, 2 released, 2 open when the run ended; a mixed player
+died 52 times and heard none. Gates on the same code: lint 23 of 23, unit 4482 passed, scenarios 66 passed.
