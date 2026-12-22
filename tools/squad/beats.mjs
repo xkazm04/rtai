@@ -27,7 +27,13 @@ export function arrivals(log) {
   const blows = log.attacks
     .filter((a) => a[COL.arrived] && a[COL.near])
     .map((a) => ({ tick: a[COL.end], deg: a[COL.deg], kind: a[COL.kind], id: a[COL.id], told: a[COL.start] }));
-  const heavy = log.rounds.filter((r) => r[3]).map((r) => ({ tick: r[0], deg: r[2], kind: r[1], id: -1 }));
+  const heavy = [];
+  let last = -Infinity;
+  for (const r of log.rounds.filter((x) => x[3])) {
+    // A burst of shells is one attack: he answers its first.
+    if (r[0] - last >= REARM) heavy.push({ tick: r[0], deg: r[2], kind: r[1], id: -1 });
+    last = r[0];
+  }
   return [...blows, ...heavy].sort((a, b) => a.tick - b.tick);
 }
 

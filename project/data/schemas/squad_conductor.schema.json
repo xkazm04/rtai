@@ -42,9 +42,19 @@
     "rules": {
       "additionalProperties": false,
       "properties": {
+        "balk_s": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
         "beat_s": {
           "maximum": 2,
           "minimum": 0.1,
+          "type": "number"
+        },
+        "cue_s": {
+          "maximum": 4,
+          "minimum": 0,
           "type": "number"
         },
         "earned_s": {
@@ -96,10 +106,17 @@
           "maximum": 3.1,
           "minimum": 0,
           "type": "number"
+        },
+        "wait_m": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
         }
       },
       "required": [
+        "balk_s",
         "beat_s",
+        "cue_s",
         "earned_s",
         "few",
         "hush_s",
@@ -109,7 +126,8 @@
         "recoil_m",
         "recoil_s",
         "rest_s",
-        "side_rad"
+        "side_rad",
+        "wait_m"
       ],
       "type": "object"
     },

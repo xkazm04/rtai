@@ -45,8 +45,14 @@ static func close_ready(
 		brain.close_since = tick
 	if tick - brain.close_since < e.arch.reaction_ticks:
 		return false
-	var c: SquadConductor = arena.squad_ai.pit.conductor if arena != null else null
-	return c == null or c.may_answer(e, tick + e.arch.alt_telegraph_ticks)
+	return arena == null or answers(arena, e, tick + e.arch.alt_telegraph_ticks)
+
+
+## n43: a blow he drew on himself may land then: not on another one's beat, not in the gap a
+## parry earned. True with no conductor.
+static func answers(arena: CombatArena, e: EnemyAgent, lands: int) -> bool:
+	var c: SquadConductor = arena.squad_ai.pit.conductor
+	return c == null or c.may_answer(e, lands)
 
 
 ## Rivet inside `reach` of a kind between its attacks: it plants and faces him (the beat a
@@ -90,6 +96,9 @@ static func pair_holds(brain: PouncerBrain, e: EnemyAgent, h: Fighter, arena: Co
 	if absf(gap) >= row().num("pair_rad"):
 		return false
 	e.strafe_sign = 1.0 if gap >= 0.0 else -1.0
+	var c: SquadConductor = arena.squad_ai.pit.conductor
+	if c != null and c.part_of(e) == SquadConductor.Part.LEAD:
+		return false  # n43: it opens; its mate is the one that comes from another side
 	if brain.pair_since < 0:
 		brain.pair_since = arena.tick
 	return arena.tick - brain.pair_since <= row().ticks("pair_wait_s")

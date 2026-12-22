@@ -33,6 +33,10 @@ var _launches: int = 0
 var _arena: CombatArena
 var _blocked: int = 0
 var _wave: int = 0
+## Ticks of fight spent in each phase of the conductor (SquadConductor.Phase).
+var _phases: Array[int] = [0, 0, 0, 0, 0]
+## Why nothing is told: "<phase>/<kind>/<why>" -> ticks, for every attacker near Rivet.
+var _stalls: Dictionary[String, int] = {}
 
 
 func watch(arena: CombatArena) -> void:
@@ -73,10 +77,26 @@ func _note_fight(arena: CombatArena) -> void:
 		on = on or (e.alive() and e.sees and e.pos.distance_to(arena.rivet.pos) <= NEAR_M)
 	if not on:
 		return
+	var c: SquadConductor = arena.squad_ai.pit.conductor
+	if c != null:
+		_phases[c.phase] += 1
+		_note_stalls(arena, c)
 	if not _fight.is_empty() and _fight[-1][1] == arena.tick - 1:
 		_fight[-1][1] = arena.tick
 	else:
 		_fight.append([arena.tick, arena.tick])
+
+
+func _note_stalls(arena: CombatArena, c: SquadConductor) -> void:
+	for e: EnemyAgent in arena.squad_ai.pit.agents:
+		var d: float = e.pos.distance_to(arena.rivet.pos)
+		if not e.alive() or not SquadConductor.commits(e) or d > NEAR_M or _open.has(e.id):
+			continue
+		var why: String = "far" if d > e.arch.attack_m + c.rules.ready_m else "ring"
+		why = "blind" if not e.sees else ("in" if d <= e.arch.attack_m else why)
+		var part: String = "wait" if c.part_of(e) == SquadConductor.Part.WAIT else "cast"
+		var key: String = "%d/%s/%s/%s" % [c.phase, part, e.arch.id, why]
+		_stalls[key] = _stalls.get(key, 0) + 1
 
 
 func _note_guard(arena: CombatArena) -> void:
@@ -179,4 +199,6 @@ func to_dict() -> Dictionary:
 		"blocks": _blocks,
 		"hits": _hits,
 		"fight": _fight,
+		"phases": _phases,
+		"stalls": _stalls,
 	}
