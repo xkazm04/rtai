@@ -3,6 +3,9 @@ extends RefCounted
 ## A prone body occupies a square footprint. Project its centre into the road and outside the
 ## grown solid rectangles. The closest free centre lies on a projected face or two faces' corner.
 
+## A body this far into a prop still stands clear of it to the eye.
+const SLACK_M: float = 0.1
+
 ## How far place() moves a body in one call. INF: a man shot at a wall is where he will lie (up to
 ## 4.5 m away) on the tick he falls; --hunt-n43 lets him fall there.
 var ease_m: float = INF
@@ -48,11 +51,22 @@ func body_at(foe: Fighter, at: Vector2) -> Vector2:
 	return nearest(at, radius)
 
 
-## Between the kerbs and out of the props (a point behind or ahead of the laid blocks counts as
-## open: only the kerbs are asked here).
+## `at` taken back over the kerb (not along the street: the road behind and ahead is not laid).
+func kerbed(at: Vector2, radius: float) -> Vector2:
+	return Vector2(at.x, clampf(at.y, _road.position.y + radius, _road.end.y - radius))
+
+
+## Is a round body at `at` out of the props? One that touches a face or rounds a corner is.
 func open_at(at: Vector2, radius: float) -> bool:
-	var road: Rect2 = _road.grow(-radius)
-	return at.y >= road.position.y and at.y <= road.end.y and _free(at, radius)
+	for box: Rect2 in _boxes:
+		if ArenaWalls.eject_circle(at, box, radius).distance_to(at) > SLACK_M:
+			return false
+	return true
+
+
+## The same way toward the middle of the street.
+func inward(at: Vector2, by: float) -> Vector2:
+	return Vector2(at.x, move_toward(at.y, _road.get_center().y, by))
 
 
 func nearest(at: Vector2, radius: float) -> Vector2:

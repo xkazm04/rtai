@@ -129,6 +129,19 @@ func test_a_blow_nobody_could_see_coming_breaks_two_rules() -> void:
 	assert_not_null(again.fault(first.signature()), "a fault told by a signal has its own tick")
 
 
+func test_a_run_knows_nothing_of_the_runs_before_it() -> void:
+	RunMemory.keep("fuzz_test", {"n": 1})
+	var trial: FuzzTrial = _trial(6, null)
+	trial.live(_bot(6), 60)
+	assert_eq(RunMemory.of("fuzz_test"), {}, "each trial starts like a new launch")
+	trial.carried = {"fuzz_test": {"n": 2}}
+	var tape: Dictionary = trial.to_log().to_dict()
+	var had: Dictionary = tape.get("carried", {})
+	assert_eq(had, trial.carried, "a tape says what it had")
+	assert_eq(RunMemory.of("fuzz_test"), {"n": 2})
+	RunMemory.restore({})
+
+
 func test_watching_a_run_does_not_change_it() -> void:
 	var trial: FuzzTrial = _trial(5, null)
 	trial.live(_bot(5), 600)

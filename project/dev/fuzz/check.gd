@@ -36,14 +36,9 @@ func _check(path: String, tries: int) -> bool:
 	var kept: Dictionary = options.get("fault", {})
 	var want: String = "%s:%s" % [kept.get("rule", ""), kept.get("subject", "")]
 	var tape: FuzzTrial = FuzzTrial.new(case, _errors)
+	tape.carried = log.get_meta(RunMemory.META, {})
 	tape.taped(FuzzTape.of_log(log), log.choices, true, want)
-	var again: int = 0
-	for i: int in tries:
-		var hands: FuzzMutant = FuzzMutant.new()
-		hands.configure(&"average", &"random", case.seed * 1000 + i)
-		var trial: FuzzTrial = FuzzTrial.new(case, _errors)
-		trial.live(hands, log.ticks + SPARE_TICKS, want)
-		again += int(trial.fault(want) != null)
+	var again: int = _others(tape, want, log.ticks + SPARE_TICKS, tries)
 	var broke: bool = tape.fault(want) != null
 	var said: String = "breaks" if broke else "quiet"
 	var others: Array[String] = []
@@ -65,3 +60,16 @@ func _check(path: String, tries: int) -> bool:
 		)
 	)
 	return broke or again > 0
+
+
+## How many of `tries` other hands break the rule on the same street.
+func _others(tape: FuzzTrial, want: String, limit: int, tries: int) -> int:
+	var again: int = 0
+	for i: int in tries:
+		var hands: FuzzMutant = FuzzMutant.new()
+		hands.configure(&"average", &"random", tape.case.seed * 1000 + i)
+		var trial: FuzzTrial = FuzzTrial.new(tape.case, _errors)
+		trial.carried = tape.carried
+		trial.live(hands, limit, want)
+		again += int(trial.fault(want) != null)
+	return again

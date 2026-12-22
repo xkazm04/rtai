@@ -83,6 +83,7 @@ func step() -> void:
 ## Re-runs `log` from its inputs on this (freshly seeded) world and records the result.
 ## Compare with log.first_divergence(result). The world must use log.master_seed.
 func replay(log: ReplayLog) -> ReplayLog:
+	RunMemory.play(log)
 	replay_started.emit(log)
 	set_input(ReplayInput.new(log))
 	choices.play(log.choices)

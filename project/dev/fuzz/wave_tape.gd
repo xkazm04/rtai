@@ -12,6 +12,8 @@ var _case: WaveCase
 var _session: GauntletSession
 var _path: String = ""
 var _full: bool = false
+## What earlier runs of this launch had left when the run began.
+var _carried: Dictionary = {}
 
 
 ## Starts keeping `session`'s run; null when nobody asked and no person plays.
@@ -25,6 +27,7 @@ static func attach(
 	var t: WaveTape = WaveTape.new()
 	t._case = case
 	t._session = session
+	t._carried = RunMemory.snapshot()
 	case.tag(session.world.loop(), session.actions)
 	t._full = not asked.is_empty()
 	t._path = asked if t._full else _next_path(case.mode)
@@ -55,6 +58,7 @@ func _on_offer(_ids: Array[StringName]) -> void:
 func _sketch() -> ReplayLog:
 	var loop: SimLoop = _session.world.loop()
 	var log: ReplayLog = ReplayLog.new(_case.seed)
+	log.set_meta(RunMemory.META, _carried)
 	var tape: InputTape = _session.tape
 	for i: int in tape.change_ticks.size():
 		log.record_input(tape.change_ticks[i], TickInput.unpack(tape.change_inputs[i]))

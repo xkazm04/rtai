@@ -29,6 +29,7 @@ static func open(args: ArenaArgs) -> TapeDeck:
 
 func start(session: GauntletSession, run: GauntletRun) -> void:
 	_session = session
+	RunMemory.play(log)
 	run.profile = case.profile
 	case.skip_waves(session.stage, run)
 	session.world.loop().set_input(ReplayInput.new(log))

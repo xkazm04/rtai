@@ -147,8 +147,9 @@ func step(stage: ArenaStage, _tick: int) -> void:
 			rest.place(foe)
 		elif is_finite(forward_limit) and arena.squad_ai.owns(foe):
 			foe.pos = foe.pos.clamp(limits.position, limits.end)
-			if arena.settle != null and not foe.brain_owned:  # n43 hunt: not into the wall there
-				foe.pos = rest.nearest(foe.pos, foe.radius_m)
+			var held: bool = arena.settle != null and not foe.brain_owned  # n43 hunt
+			if held and not rest.open_at(foe.pos, foe.radius_m):
+				foe.pos = rest.nearest(foe.pos, foe.radius_m)  # the clamp put him in a prop
 	if advance_to(stage.arena.rivet.pos.x):
 		_install(stage)
 		window_changed.emit()

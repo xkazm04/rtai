@@ -14,6 +14,9 @@ var final_hash: String = ""
 ## Actions that reached the sim at least once.
 var used: int = 0
 
+## What earlier runs of the launch had left when this one began (RunMemory): nothing, for a hunt's
+## own runs, or a tape's.
+var carried: Dictionary = {}
 var _errors: FuzzErrors
 
 
@@ -76,7 +79,7 @@ func to_log(loose: bool = false) -> ReplayLog:
 	play.loop().choices.loose = loose
 	play.loop().choices.play(choices)
 	play.loop().start_recording()
-	while play.session.tick() < words.size():
+	while play.session.tick() < words.size() and not play.over():
 		play.step()
 	var log: ReplayLog = play.loop().finish_recording()
 	play.close()
@@ -85,6 +88,7 @@ func to_log(loose: bool = false) -> ReplayLog:
 
 func _open(pilot: GauntletPilot) -> WavePlay:
 	var log_errors: Array[Array] = _errors.drain()
+	RunMemory.restore(carried)
 	var events: EventBus = EventBus.new()
 	var data: DataStore = DataStore.new()
 	var play: WavePlay = case.open(events, data, pilot)

@@ -16,7 +16,7 @@ func _init(p_deck: TapeDeck, p_session: GauntletSession) -> void:
 
 
 func _ready() -> void:
-	_label.position = Vector2(24, 16)
+	_label.position = Vector2(480, 16)
 	_label.add_theme_font_size_override(&"font_size", SIZE_PX)
 	_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override(&"outline_size", 8)

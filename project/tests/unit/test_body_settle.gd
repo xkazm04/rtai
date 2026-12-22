@@ -166,5 +166,24 @@ func test_a_prop_on_the_kerb_never_puts_a_man_out_of_the_street() -> void:
 	assert_lt(foe.pos.distance_to(at), 0.5, "and is not carried across the prop")
 
 
+func test_a_man_keeps_walking_along_the_kerb_and_round_a_prop() -> void:
+	var walls: ArenaWalls = ArenaWalls.new()
+	walls.boxes.append(Rect2(4.0, 3.0, 2.0, 2.0))
+	walls.kinds.append("wall_high")
+	var settle: BodySettle = BodySettle.new()
+	settle.ground = GauntletRest.new(Rect2(-30.0, -6.0, 60.0, 12.0), walls.boxes)
+	var along: Fighter = _foe(Vector2(-4.0, -5.5))
+	var corner: Fighter = _foe(Vector2(0.0, 2.7))
+	corner.id = along.id + 1
+	for i: int in 120:
+		settle.begin([along, corner])
+		along.pos += Vector2(0.05, -0.02)  # leaning on the kerb
+		corner.pos += Vector2(0.05, 0.0)  # clipping the prop's corner
+		along.pos = settle.place(along, walls)
+		corner.pos = settle.place(corner, walls)
+	assert_almost_eq(along.pos.x, 2.0, 0.01, "the kerb does not hold him")
+	assert_gt(corner.pos.x, 5.0, "nor the prop's corner")
+
+
 func test_nothing_is_built_with_the_flag_off() -> void:
 	assert_null(BodySettle.make())

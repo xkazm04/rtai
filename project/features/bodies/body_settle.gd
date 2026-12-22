@@ -15,6 +15,8 @@ const SNAP_M: float = 0.5
 const EASE_M: float = 0.3
 ## A dying body leaves the wall it was killed at this fast (9 m/s, inside its fall).
 const LAY_M: float = 0.15
+## A man wedged between a prop and the kerb works himself free at least this fast (1.2 m/s).
+const CREEP_M: float = 0.02
 
 
 class Slide:
@@ -49,10 +51,15 @@ func place(h: Fighter, walls: ArenaWalls) -> Vector2:
 		h.pos = from
 		_ease(h)
 	var at: Vector2 = walk(from, h.pos, h.radius_m, walls)
-	if ground == null or h.brain_owned or ground.open_at(at, h.radius_m):
+	if ground == null or h.brain_owned:
 		return at
-	# A prop on the kerb puts him out on its far side, where the street does not go.
-	return from if ground.open_at(from, h.radius_m) else ground.nearest(at, h.radius_m)
+	at = ground.kerbed(at, h.radius_m)
+	if ground.open_at(at, h.radius_m):
+		return at
+	# Wedged between a prop and the kerb: round the prop on the street's side, never over the kerb.
+	at = walk(from, ground.inward(from, maxf(from.distance_to(h.pos), CREEP_M)), h.radius_m, walls)
+	at = ground.kerbed(at, h.radius_m)
+	return at if ground.open_at(at, h.radius_m) else ground.nearest(from, h.radius_m)
 
 
 ## The free spot for a man who joins the fight at `at`.
