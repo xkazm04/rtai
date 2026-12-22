@@ -4,10 +4,13 @@ extends Node
 ## (the overcast page main shows). The arena scene runs as always (its flags after `--`:
 ## --boss=king --bot=boss ...); past its last shot a phase is ended through the fight's own hurt().
 ##   GTAI_SHEET_OUT=<abs dir>  p<phase>_<n>_<state>_{lit,flat}.png and shots.json go there
+## Without it nothing is shot: every phase lasts FILM_TICKS, for a clip of the room's phases
+## (tools/film/take.mjs, --light-n43=on and off give the same fight).
 
 const ARENA: String = "res://dev/arena/arena.tscn"
 const NEEDS_WINDOW: bool = true
 const SETTLE: int = 100
+const FILM_TICKS: int = 270
 const WINDUPS: int = 2
 ## The tell's last ticks: the pose a player reads.
 const TELL_LEFT: int = 5
@@ -28,7 +31,7 @@ func _ready() -> void:
 	process_priority = 200
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	@warning_ignore("return_value_discarded")
-	DirAccess.make_dir_recursive_absolute(out_dir)
+	DirAccess.make_dir_recursive_absolute(out_dir if not out_dir.is_empty() else "user://")
 	game = (load(ARENA) as PackedScene).instantiate() as ArenaGame
 	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(game)
@@ -50,6 +53,10 @@ func _process(_delta: float) -> void:
 		_windups = 0
 		_strikes = 0
 	_since += 1
+	if out_dir.is_empty():
+		if _since > FILM_TICKS and f.phase + 1 < f.spec.phases.size():
+			_next(f)
+		return
 	if f.state == BossFight.State.TRANSITION or _since < SETTLE:
 		return
 	if f.state == BossFight.State.WINDUP and f.tell_left() == TELL_LEFT and _windups < WINDUPS:

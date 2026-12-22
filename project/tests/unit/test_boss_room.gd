@@ -45,6 +45,17 @@ func test_no_phase_leaves_the_fight_in_the_dark() -> void:
 
 
 ## The photosensitivity limit (WCAG 2.3.1): three flashes in any second; a muzzle light is one.
+func test_every_phase_has_one_high_light_that_throws_the_shadows() -> void:
+	for id: StringName in [&"king", &"kronk", &"torque", &"krump", &"servo"]:
+		for phase: Dictionary in BossRoom.phases_of(BossSpec.shipped(id).arena.id):
+			var kinds: PackedStringArray = PackedStringArray()
+			var lights: Array = phase["lights"]
+			for row: Dictionary in lights:
+				@warning_ignore("return_value_discarded")
+				kinds.append(str(row["kind"]))
+			assert_true("room_source" in kinds, "%s %s" % [id, phase["id"]])
+
+
 func test_no_room_flashes_more_than_once_a_second() -> void:
 	var layer: LightLayer = autofree(LightLayer.new())
 	for id: StringName in [&"king", &"kronk", &"torque", &"krump", &"servo"]:

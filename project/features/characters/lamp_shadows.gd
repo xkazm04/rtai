@@ -155,10 +155,21 @@ func _boldest() -> Array[LampShadowBody]:
 	return out.slice(0, cast.max_bodies)
 
 
+## 1 on the ground, 0 balled up in a roll or half a body's height in the air: there the contact
+## shadow under him says where he is, and a thrown figure would lie apart from him.
+static func grounded(body: Node2D) -> float:
+	var rig: CutRig = body as CutRig
+	if rig == null:
+		return 1.0
+	var lift: float = rig.get_meta(RigCastShadows.CAST_LIFT, 0.0)
+	var up: float = absf(lift) / maxf(RigCastShadows.hip_px(rig), 1.0)
+	return (1.0 - smoothstep(0.15, 0.5, rig.c_tuck)) * (1.0 - smoothstep(0.35, 1.0, up))
+
+
 func _draw() -> void:
 	thrown = 0
 	for b: LampShadowBody in _drawn:
 		var h: Held = _held.get(b.id)
 		if h != null and h.k > 0.02 and b.stands():
-			b.throw_on(self, h.dir, h.len_k, minf(h.k * INK_GAIN, 1.0))
+			b.throw_on(self, h.dir, h.len_k, minf(h.k * INK_GAIN, 1.0) * grounded(b.node))
 			thrown += 1

@@ -110,3 +110,14 @@ func test_with_the_flag_off_nothing_is_mounted() -> void:
 	LightN43.forced = 1
 	LampShadows.attach(layer)
 	assert_eq(layer.get_child_count(), 1)
+
+
+func test_a_roll_and_a_leap_leave_the_contact_shadow_alone() -> void:
+	var rig: CutRig = autofree(CutRig.new())
+	rig.plan = BodyPlan.new()
+	assert_eq(LampShadows.grounded(rig), 1.0, "standing")
+	rig.c_tuck = 1.0
+	assert_eq(LampShadows.grounded(rig), 0.0, "balled up")
+	rig.c_tuck = 0.0
+	rig.set_meta(RigCastShadows.CAST_LIFT, -400.0)
+	assert_eq(LampShadows.grounded(rig), 0.0, "in the air")

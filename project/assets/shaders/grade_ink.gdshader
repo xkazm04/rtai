@@ -44,6 +44,12 @@ float figure_keep(vec2 m, float hatch) {
 	return k <= 0.0 ? 0.0 : (k >= 1.0 ? 1.0 : step(hatch, k * 0.98));
 }
 
+// The street's own print (neutral, mid grey): the lift is for the bodies, so no pale column stands on the floor.
+float floor_like(vec3 c, float l) {
+	float chroma = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+	return (1.0 - smoothstep(0.05, 0.12, chroma)) * smoothstep(0.12, 0.22, l) * (1.0 - smoothstep(0.7, 0.85, l));
+}
+
 void fragment() {
 	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
 	c = page_age(c);
@@ -66,8 +72,9 @@ void fragment() {
 			cover = max(cover * (1.0 - wet_pool * streak_on * road), streak_cover(m) * streak_on * road);
 		}
 		float figure = figure_keep(m, hatch);
-		f = mix(f, 1.0, max(cover * light_relief, figure));
-		lean *= 1.0 - max(0.7 * cover, figure);
+		float bare = figure * floor_like(c, l);
+		f = mix(f, 1.0, max(cover * light_relief, figure - 0.5 * bare));
+		lean *= 1.0 - max(0.7 * cover, figure - bare);
 	}
 	c *= mix(vec3(1.0), lean > 0.0 ? vec3(1.05, 0.95, 0.78) : vec3(0.84, 0.94, 1.08), abs(lean));
 	COLOR = vec4(min(c * min(f, 1.0), vec3(1.0)), 1.0);

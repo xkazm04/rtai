@@ -1070,3 +1070,4 @@
 {"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"lane_named_dev_dirs","reason":"n43 light: dev/light holds the boss-room contrast sheet and the lamp turntable, the lane's proof scenes","to":1}
 {"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light grows by the car-past-a-crowd film scene","to":227}
 {"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light grows by the exact mattes of the contrast sheet and the crowd of the film scene","to":300}
+{"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light grows by the three-phase film mode of the room sheet","to":307}

@@ -82,3 +82,21 @@ on main.
   bosses 31.6 -> 37.1, Rivet 29.5 -> 37.6. Kronk, Torque, Servo, Krump: no pose under main. King: 4 under, Rivet: 5 under.
 - King: his pool (7 m) was smaller than he and his car, and on foot he shared one lamp with Rivet. He now has the 11 m
   light in every phase and Rivet his own; Rivet also has one in the depot at overtime. Re-measured next cycle.
+
+## Cycle 6 (04:50-05:35): a blind reader, five unlabelled pairs
+
+- He would rather play the lit version in 2 of 5 pairs (Torque, the car past the crowd), the flat one in 3 (Kronk, the King,
+  the dusk street), each narrowly. His reasons, checked on the frames, all true:
+  1. Pools near white swallow the pale swing arcs, which are part of a tell. Key light 0.6 -> 0.5, a fighter's own 0.7 -> 0.42.
+  2. A leaping or rolling Rivet's shadow lay apart from him "like a second body". The silhouette now starts 9 px back under
+     the body, and a roll or a lift fades it: the contact ellipse says where he is.
+  3. The King on foot threw no shadow: that phase had no high side lamp. Added, and a test asks for one in every phase.
+  4. A pale column stood on the floor behind Kronk: the figure lift also lifted the street. It now skips neutral mid greys.
+  5. A parked car's beam began in front of its bumper: moved back 0.4 m.
+- A boss on the street (`--gauntlet-boss=on`, seed 6, wave 5): the light follows Torque and Rivet, the road round them stays dark.
+- The first dimming went too far: Kronk's storm wind-ups fell under main (28.9 -> 27.2, 28.9 -> 27.7), so did Rivet in three
+  poses. Settled between: key 0.56, a fighter's own 0.5; a body's neutral parts keep half the lift; the King's light keeps up
+  with his charge (22 m/s).
+- 37 poses at 70 degrees, seed 1, light off -> on (median): bosses 31.6 -> 36.9, Rivet 29.5 -> 36.8. More than 3 % under main:
+  the King's drawing 3 times, because his empty car goes dark behind him (his own body: 42.5 -> 43.8, one pose of five 4 %
+  under); Rivet 3 times, each behind a magnet or behind Torque. He now has his own light in Torque's second phase.

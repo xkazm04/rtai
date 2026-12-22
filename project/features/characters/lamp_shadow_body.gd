@@ -20,6 +20,8 @@ const LONGEST_PX: float = 96.0
 const HULL_REACH_K: float = 1.5
 const HULL_TOP_K: float = 0.72
 const HULL_ARC: int = 9
+## The silhouette starts this far (px) back under the body: a leap's would else lie apart from it.
+const TUCK_PX: float = 9.0
 
 static var _index: PackedInt32Array = PackedInt32Array()
 
@@ -119,7 +121,8 @@ func throw_on(ci: CanvasItem, dir: Vector2, len_k: float, k: float) -> void:
 	var r: Rect2 = s.get_rect()
 	var xf: Transform2D = s.get_global_transform()
 	var tall: float = maxf(at.y - (xf * r).position.y, 1.0)
-	var basis: Transform2D = ground_basis(dir, minf(len_k, LONGEST_PX / tall), at)
+	var foot: Vector2 = at - dir * TUCK_PX
+	var basis: Transform2D = ground_basis(dir, minf(len_k, LONGEST_PX / tall), foot)
 	var pts: PackedVector2Array = PackedVector2Array()
 	var uvs: PackedVector2Array = PackedVector2Array()
 	var cols: PackedColorArray = PackedColorArray()
