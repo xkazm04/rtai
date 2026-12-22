@@ -172,3 +172,10 @@ eight seconds later.
   (SquadAside); a test compares him step for step with the flag off.
 - A trial that sent the winch round cars was dropped: with the flag off he gets Rivet over a car
   anyway, and the seed it was for ended before he was alone.
+
+## 06:38 The last winch on main's rules: no better
+
+Kite bot, 4 waves, longest stretch without a hit (60 ticks = 1 s), code of d2e007d1e against main:
+43021 20.1 s (main 45.6), 43022 51.0 s (main 11.9, but main's bot died in wave 2), 43023 9.4 s
+(main 6.7). The switch to main's rules did not cure 43022. It stays, as agreed, and the seed is
+reported as a known fault. Long stretches are not only ours: main has one of 45.6 s on 43021.
