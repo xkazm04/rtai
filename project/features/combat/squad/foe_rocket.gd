@@ -4,6 +4,7 @@ extends RefCounted
 
 const MIN_RANGE_M: float = 8.0
 const NEW_SITE_M: float = 3.0
+const MOVE_MOST: int = 4 * SimClock.TICK_RATE
 const SITE_ANGLES: Array[float] = [0.36, -0.36, 0.72, -0.72, 1.3, -1.3]
 
 var locked_point: Vector2 = Vector2.INF
@@ -13,6 +14,8 @@ var _site: Vector2 = Vector2.INF
 var _empty_since: int = -1
 var _empty_tick: int = -2
 var _shots_here: int = 0
+var _move_since: int = 0
+var _move_tick: int = -2
 var _site_origin: Vector2 = Vector2.INF
 var _observed_tick: int = -2
 var _observed_target: Vector2
@@ -152,6 +155,7 @@ func _track(e: EnemyAgent, pit: EnemyPit) -> void:
 
 func _reposition(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap, search: bool = false) -> void:
 	e.enter(EnemyAgent.State.ENGAGE)
+	_settle_for_here(e, pit)
 	if (
 		not _site.is_finite()
 		or _site.distance_to(pit.rivet_pos) < MIN_RANGE_M
@@ -159,7 +163,6 @@ func _reposition(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap, search: bool 
 	):
 		_site = _firing_site(e, pit, map)
 	if not _site.is_finite():
-		_shots_here *= int(not e.sees or SquadMemory.of(pit) == null)  # n43: cornered: fire from here
 		if not search or e.sees or not _inward(e, pit, map):
 			e.vel = Vector2.ZERO
 		return
@@ -167,6 +170,23 @@ func _reposition(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap, search: bool 
 	EnemyMotor.steer(e, walk, pit.rivet_pos, pit)
 	if e.pos.distance_to(_site) < 0.4:
 		_site = Vector2.INF
+
+
+## n43: in a block's corner the next site can be the one he stands on, and he walked to it for the
+## rest of the fight. After MOVE_MOST ticks of moving with Rivet in sight, here will do; with
+## Rivet too near to fire at, he runs out of the corner past him.
+func _settle_for_here(e: EnemyAgent, pit: EnemyPit) -> void:
+	if pit.tick != _move_tick + 1 or not e.sees:
+		_move_since = pit.tick
+	_move_tick = pit.tick
+	if SquadMemory.of(pit) == null or pit.tick - _move_since <= MOVE_MOST:
+		return
+	_shots_here = 0
+	var off: Vector2 = pit.rivet_pos - e.pos
+	if off.length() < MIN_RANGE_M:
+		var past: float = pit.rivet_pos.x + signf(off.x) * e.arch.preferred_m
+		_site = Vector2(past, e.pos.y).clamp(pit.bounds.position, pit.bounds.end)
+		_move_since = pit.tick
 
 
 func _firing_site(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> Vector2:

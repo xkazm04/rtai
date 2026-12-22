@@ -3,8 +3,9 @@ extends Node
 ## flag on and off can be filmed from the same first tick and the same camera. Rivet's moves are
 ## staged; every move of the squad is the game's.
 ##   --case=hide|away|camp|turtle|kite   --ticks=<n>   --ppm=<n>   --trace
+##   --guns: contractors and swat, men with a move of their own
 
-const KNOWN_FLAGS: PackedStringArray = ["--case", "--ppm", "--ticks", "--trace"]
+const KNOWN_FLAGS: PackedStringArray = ["--case", "--guns", "--ppm", "--ticks", "--trace"]
 const Pad = preload("res://dev/squad_belief/show_pad.gd")
 ## x, y and whether he carries the riot shield.
 const CAST: Array[Vector3] = [
@@ -40,7 +41,7 @@ func _ready() -> void:
 	add_child(session.world)
 	session.world.set_process(false)
 	input.stage = session.stage
-	_cast()
+	_cast(args.has("--guns"))
 	street = GauntletView.new(session.street)
 	street.px_per_m = args.text("--ppm", "44").to_int()
 	street.focus = Vector2(13.0, 0.0)
@@ -53,7 +54,7 @@ func _ready() -> void:
 		get_tree().quit(2)
 
 
-func _cast() -> void:
+func _cast(guns: bool) -> void:
 	var arena: CombatArena = session.stage.arena
 	for p: ArenaStation.Prop in session.street.current().station.props:
 		if p.kind == "cover_high":
@@ -66,6 +67,8 @@ func _cast() -> void:
 		var at: Vector2 = Vector2(row.x, row.y)
 		at.x = 2.0 * Pad.MIDDLE_X - at.x if input.west else at.x
 		var kind: StringName = &"riot_cop" if row.z > 0.0 else &"patrol_cop"
+		if guns:
+			kind = &"contractor" if row.z > 0.0 or row.y > 1.0 else &"swat"
 		var h: Fighter = arena.squad_ai.spawn_member(arena, at, kind)
 		h.pos = at
 		h.hp = 2000.0

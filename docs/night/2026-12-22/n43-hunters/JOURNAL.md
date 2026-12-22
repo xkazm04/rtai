@@ -106,3 +106,28 @@ fight. Main has the same code. With the flag a cornered trooper fires again from
 
 Together with the conductor (seeds 43003-4, attacks a minute): brawl 97 -> 99, camp 64 -> 67,
 turtle 109 -> 123, slip 134 -> 88, kite 87 -> 63 (one of the two stood in the stall above).
+
+## 04:15 Two of my own claims were wrong
+
+- **The stall was not fixed by d4f9d0927**, whatever its message says. Kite 43003 ran again to the
+  same tick (16266, 3599 quiet). The unit test I wrote passed, but I had never seen it fail without
+  the fix. The trooper does find a "next site": the corner he already stands on, clamped there by
+  the block's edge. He arrives, picks it again, and so on. Now four seconds of moving with Rivet in
+  sight end the search, and the test first shows the stall with the flag off.
+- **The orders were mostly words.** For a turtling bot "Get behind him!" stood 71 % of the time, yet
+  somebody was at his back 59 % of it (main: 64 %). SquadTurtle only sends men with no signature
+  move, and most kinds have one. The plan now also shapes the slots: two groups on opposite sides,
+  the far one at his back (turtle), his open side (camp) or ahead of him (kite). Still to measure.
+- Films: the paper plate reads. `away` shows no difference (on both sides a man follows him into the
+  gap) and is thrown out. In `kite` he runs into the end wall, so nobody can cut him off: the scene
+  is wrong, not only the squad.
+- Free roam, chase take, 90 s: 35 kills with the flag, 34 without, no error, the fight ends.
+- Mid-run switch, 2 seeds: turtle then kite gives behind .33, flush .33, ring .32; turtle alone
+  behind .76; kite alone flush .75. The plan follows the change.
+
+## 04:45 The rocket man, by trace this time
+
+Two dead ends, not one: he keeps arriving at the corner he stands on (now four seconds of moving
+with Rivet in sight and he fires from here), and with Rivet inside his 8 m minimum he can neither
+fire nor back off (now he runs out of the corner past him). The test holds its own control: over
+three places it shows more than 20 s without a rocket with the flag off, under 10 s with it on.

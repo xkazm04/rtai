@@ -178,16 +178,29 @@ func test_a_claw_man_who_sees_him_over_a_car_walks_round_it() -> void:
 
 
 ## Found by the kiting bot: the wave's last trooper stood in the block's corner for a minute.
+## The longest stretch without a rocket over a sweep of places Rivet dances round.
+func _longest_wait(flags: PackedStringArray) -> int:
+	LaunchArgs.parse(flags)
+	var longest: int = 0
+	for k: int in 3:
+		var arena: CombatArena = _arena([])
+		arena.squad_ai.pit.bounds = Rect2(-28, -5.55, 55.4, 11.1)
+		var home: Vector2 = Vector2(22.6 + 0.4 * k, -2.4)
+		arena.rivet.pos = home
+		var foe: Fighter = arena.squad_ai.spawn_member(arena, Vector2(27.2, 5.4), &"rocket_trooper")
+		foe.pos = Vector2(27.2, 5.4)
+		var last: int = 0
+		for tick: int in range(1, 2401):
+			_step(arena, tick)
+			arena.rivet.pos = home + Vector2.from_angle(tick * 0.05) * 0.3
+			if arena.squad_ai.minds[foe.id].agent.shot_tick == tick:
+				last = tick
+			longest = maxi(longest, tick - last)
+	return longest
+
+
 func test_a_cornered_rocket_man_goes_on_firing() -> void:
-	LaunchArgs.parse(ON)
-	var arena: CombatArena = _arena([])
-	arena.squad_ai.pit.bounds = Rect2(-28, -6, 56, 12)
-	arena.rivet.pos = Vector2(23.5, -2.5)
-	var foe: Fighter = arena.squad_ai.spawn_member(arena, Vector2(27.8, 5.8), &"rocket_trooper")
-	foe.pos = Vector2(27.8, 5.8)
-	var last: int = 0
-	for tick: int in range(1, 1801):
-		_step(arena, tick)
-		if arena.squad_ai.minds[foe.id].agent.shot_tick == tick:
-			last = tick
-	assert_gt(last, 1200, "his last rocket is a recent one")
+	var before: int = _longest_wait(["--n42=on", "--n41=on", "--n40=on", "--n39=on"])
+	var after: int = _longest_wait(ON)
+	assert_gt(before, 1200, "the fixture: without the flag he stands and looks")
+	assert_lt(after, 600, "with it he settles for the corner")

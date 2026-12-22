@@ -3,10 +3,10 @@ extends RefCounted
 ## n43 hunters: which of the squad's own tactics it fights with, picked from how he plays
 ## (SquadHabits). Every plan is one of the things the squad could already do, held on to:
 ##   RING     no habit: the slots round him, as before
-##   BEHIND   he turtles: two gunmen at a time run round to his back (SquadTurtle)
-##   FLUSH    he camps: the same run, to the side his cover leaves open; the others keep him there
-##   CUT_OFF  he kites: the same run, to where he is running to; the slots close ahead of him and
-##            behind, not beside him
+##   BEHIND   he turtles: the slots split into two groups on opposite sides of him, so whichever
+##            way he turns the guard somebody is at his back; two gunmen run there (SquadTurtle)
+##   FLUSH    he camps: the same, one group on the side his cover leaves open
+##   CUT_OFF  he kites: the same, one group where he is running to, the other behind
 ##   GIVE     he rushes: the gunman he runs at gives ground, his mates stay where they were
 ## A plan never changes how many may attack, how hard or how often: the tokens are EnemySquad's.
 ## It is told: one man turns to the others and calls it (SquadCall), with a word over his head
@@ -36,7 +36,8 @@ const CALL_WAIT: int = 45
 ## How much further off the hunted gunman wants to be, and within what reach he is hunted.
 const GIVE_K: float = 1.6
 const HUNTED_M: float = 9.0
-## Half widths of the two arcs a kiter is held between: ahead of his run, and behind it.
+## Half widths of the two arcs he is held between: the far one (his back, his open side, ahead of
+## his run) and the one opposite.
 const AHEAD_RAD: float = 1.2
 const TAIL_RAD: float = 0.7
 const RUN_FADE: float = 30.0
@@ -52,6 +53,9 @@ var changes: int = 0
 var ticks: Dictionary[StringName, int] = {}
 var _uncalled: bool = false
 var _run: Vector2 = Vector2.ZERO
+## The bearing of his back when BEHIND was called, and the open side found last (NAN: none).
+var _back: float = NAN
+var _side: float = NAN
 
 
 ## Once per tick from SquadTactics.plan, on what the squad knows.
@@ -77,6 +81,8 @@ func note(arena: CombatArena, pit: EnemyPit, knows: SquadMemory) -> void:
 		return
 	plan = next
 	since = pit.tick
+	_back = (-arena.rivet.facing).angle()
+	_side = NAN
 	changes += 1
 	_uncalled = plan != RING
 
@@ -122,7 +128,22 @@ func aims() -> bool:
 
 ## The bearing from him the runners make for (NAN: there is none).
 func run_to(pit: EnemyPit, map: GuardRouteMap, ring_m: float) -> float:
-	return _run.angle() if plan == CUT_OFF else open_side(pit, map, ring_m)
+	if plan == CUT_OFF:
+		return _run.angle()
+	_side = open_side(pit, map, ring_m)
+	return _side
+
+
+## The middle of the far group's arc under the plan that stands (NAN: no such plan).
+func far_side() -> float:
+	match plan:
+		BEHIND:
+			return _back
+		FLUSH:
+			return _side
+		CUT_OFF:
+			return _run.angle() if _run.length() >= RUN_MPS else NAN
+	return NAN
 
 
 ## The ring a gunman holds, given the one his own brain asked for.
@@ -139,14 +160,15 @@ static func narrowed(
 	return play.bearings(open, members.size()) if play != null else open
 
 
-## The open bearings round him the slots may use: under CUT_OFF only those ahead of his run and
-## behind it, when that leaves enough for `men`.
+## The open bearings round him the slots may use: under a plan with a far side only the two arcs
+## there and opposite, when that leaves enough for `men`.
 func bearings(open: PackedFloat32Array, men: int) -> PackedFloat32Array:
-	if plan != CUT_OFF or _run.length() < RUN_MPS:
+	var far: float = far_side()
+	if is_nan(far):
 		return open
 	var out: PackedFloat32Array = PackedFloat32Array()
 	for a: float in open:
-		var off: float = absf(angle_difference(a, _run.angle()))
+		var off: float = absf(angle_difference(a, far))
 		if off <= AHEAD_RAD or off >= PI - TAIL_RAD:
 			@warning_ignore("return_value_discarded")
 			out.append(a)

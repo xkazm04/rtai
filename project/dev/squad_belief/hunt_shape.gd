@@ -15,6 +15,8 @@ var _ahead: int = 0
 var _guns: int = 0
 var _gun_m: float = 0.0
 var _busy: int = 0
+var _men: int = 0
+var _men_back: int = 0
 var _busy_max: int = 0
 
 
@@ -28,7 +30,10 @@ func observe(arena: CombatArena, squad: ArenaSquad) -> void:
 		var to: Vector2 = e.pos - at
 		if to.length() > NEAR_M:
 			continue
-		back = back or absf(arena.rivet.facing.angle_to(to)) > BACK_RAD
+		var behind: bool = absf(arena.rivet.facing.angle_to(to)) > BACK_RAD
+		back = back or behind
+		_men += 1
+		_men_back += int(behind)
 		ahead = ahead or absf(vel.angle_to(to)) < AHEAD_RAD
 		if not e.melee():
 			_guns += 1
@@ -47,6 +52,7 @@ func observe(arena: CombatArena, squad: ArenaSquad) -> void:
 func to_dict() -> Dictionary:
 	return {
 		"back_share": snappedf(float(_back) / maxi(_ticks, 1), 0.001),
+		"men_back": snappedf(float(_men_back) / maxi(_men, 1), 0.001),
 		"ahead_share": snappedf(float(_ahead) / maxi(_runs, 1), 0.001),
 		"gun_m": snappedf(_gun_m / maxi(_guns, 1), 0.01),
 		"busy_mean": snappedf(float(_busy) / maxi(_ticks, 1), 0.001),

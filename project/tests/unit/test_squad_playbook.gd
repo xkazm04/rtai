@@ -127,3 +127,19 @@ func test_a_lone_man_has_no_plan() -> void:
 	var arena: CombatArena = _arena([Vector2(10, 0)])
 	_play(arena, 900, _stand)
 	assert_eq(_book(arena).plan, SquadPlaybook.RING)
+
+
+## Men with a signature move of their own never took SquadTurtle's run: the slots move them.
+func test_a_plan_with_a_far_side_stands_men_on_both_sides() -> void:
+	var arena: CombatArena = _arena([])
+	var book: SquadPlaybook = _book(arena)
+	book.plan = SquadPlaybook.BEHIND
+	book._back = PI
+	var open: PackedFloat32Array = SquadSlots.open_bearings(arena.squad_ai.pit, arena.guard_map)
+	var kept: PackedFloat32Array = book.bearings(open, 4)
+	var far: int = 0
+	for k: int in 4:
+		far += int(absf(angle_difference(SquadSlots._pick(kept, 0, k, 4), PI)) < PI * 0.5)
+	assert_between(far, 1, 3)
+	for a: float in kept:
+		assert_gt(absf(cos(a)), 0.3, "nobody stands beside him")
