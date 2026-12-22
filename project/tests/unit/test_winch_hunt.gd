@@ -1,0 +1,149 @@
+extends GutTest
+## n44 --turns-n44: the winch against a man who runs. A runner who ignores it is hooked and struck;
+## whoever reads the locked arm still gets away.
+
+const RUNS: Array[float] = [6.75, 9.3]  # Rivet's walk and his sprint
+const PASSES: Array[float] = [3.5, 5.0, 6.5]  # metres off it as he runs past
+const LEADS: Array[float] = [0.6, 1.0, 1.4]  # seconds of his run before he is level with it
+const ACCEL: float = 30.0
+## Ticks from the arm's lock to a person's answer.
+const REACTION: int = 15
+
+var arena: CombatArena
+var foe: Fighter
+var row: NewFoeTable.Row = NewFoeTable.shipped().row(NewFoes.WINCH)
+var now: int
+var vel: Vector2
+
+
+func after_each() -> void:
+	LaunchArgs.parse()
+
+
+func _open(on: bool, at: Vector2) -> void:
+	LaunchArgs.parse(["--turns-n44=" + ("on" if on else "off")])
+	var bus: EventBus = autofree(EventBus.new())
+	arena = CombatArena.new(CombatTuning.shipped(), bus, RngRegistry.new(22).stream(&"combat"))
+	arena.guard_map = GuardRouteMap.new(Rect2(-90, -90, 180, 180), [], null, 0.45)
+	arena.squad_ai = ArenaSquad.new(arena.guard_map)
+	arena.guard = PlayerGuard.new()
+	foe = arena.squad_ai.spawn_member(arena, Vector2.ZERO, NewFoes.WINCH)
+	foe.pos = Vector2.ZERO
+	arena.rivet.pos = at
+	arena.rivet.hp = 1000.0
+	vel = Vector2.ZERO
+	now = 0
+
+
+func _brain() -> WinchBrain:
+	return NewFoes.brain_for(arena, foe) as WinchBrain
+
+
+## Rivet runs at `want`, turning and stopping as fast as his legs let him.
+func _tick(want: Vector2) -> void:
+	now += 1
+	vel = vel.move_toward(want, ACCEL * SimClock.TICK_DT)
+	arena.rivet.pos += vel * SimClock.TICK_DT
+	arena.guard.step(false, true)
+	arena.step(now)
+
+
+func _until(phase: int, want: Vector2, limit: int) -> bool:
+	for i: int in limit:
+		_tick(want)
+		if _brain().phase == phase:
+			return true
+	return false
+
+
+## A man runs past it, and what he does once he has read the arm. 1: caught, 0: missed, -1: it
+## never threw.
+func _thrown(on: bool, pass_m: float, lead_s: float, speed: float, answer: String) -> int:
+	_open(on, Vector2(pass_m, -speed * lead_s))
+	var run: Vector2 = Vector2(0, speed)
+	vel = run
+	if not _until(WinchBrain.P_WINDUP, run, 150):
+		return -1
+	var locks: int = _brain().until - row.ticks("lock_s") - _brain().lock_more
+	while _brain().phase in [WinchBrain.P_WINDUP, WinchBrain.P_THROW]:
+		var read: bool = now >= locks + REACTION
+		var want: Vector2 = run
+		if read and answer == "stop":
+			want = Vector2.ZERO
+		elif read and answer == "back":
+			want = -run
+		elif answer == "roll" and _brain().hook_out:
+			arena.rivet.exposed = _brain().hook_at.distance_to(arena.rivet.pos) > 2.5
+		_tick(want)
+	return int(_brain().phase == WinchBrain.P_REEL)
+
+
+## The share of its throws at runners that catch one who gives `answer`.
+func _share(on: bool, answer: String) -> float:
+	var caught: int = 0
+	var thrown: int = 0
+	for pass_m: float in PASSES:
+		for lead_s: float in LEADS:
+			for speed: float in RUNS:
+				var got: int = _thrown(on, pass_m, lead_s, speed, answer)
+				thrown += int(got >= 0)
+				caught += int(got == 1)
+	gut.p("%s, %s: %d of %d" % ["on" if on else "off", answer, caught, thrown])
+	assert_gt(thrown, 5, "it does throw")
+	return float(caught) / maxi(thrown, 1)
+
+
+func test_it_leads_a_runner_and_whoever_reads_the_arm_still_gets_away() -> void:
+	assert_gt(_share(true, "run on"), _share(false, "run on") + 0.5, "he runs into the hook")
+	for answer: String in ["stop", "back", "roll"]:
+		assert_lte(_share(true, answer), _share(false, answer) + 0.1, "%s is an answer" % answer)
+
+
+## Rivet sprints off with the hook in him: seconds of sprint until he is hurt (-1: never).
+func _hooked(on: bool, away: Vector2) -> int:
+	_open(on, Vector2(6, 0))
+	assert_true(_until(WinchBrain.P_REEL, Vector2.ZERO, 600), "hooked standing")
+	var hp: float = arena.rivet.hp
+	for i: int in 200:
+		_tick(away)
+		if arena.rivet.hp < hp:
+			return i
+	return -1
+
+
+func test_a_hooked_man_no_longer_sprints_away_on_the_cable() -> void:
+	assert_eq(_hooked(false, Vector2(9.3, 0)), -1, "before: faster than the reel, never struck")
+	var foe_from: Vector2 = Vector2.ZERO
+	var at: int = _hooked(true, Vector2(9.3, 0))
+	assert_between(at, 20, row.ticks("reel_max_s"), "now the cable only gets shorter")
+	assert_gt(foe.pos.x, foe_from.x + 0.5, "he drags the winch after him")
+	assert_false(_brain().hook_out, "and the blow lets him go")
+
+
+func test_the_cable_never_gets_longer_and_a_roll_or_a_hit_still_ends_it() -> void:
+	for way: String in ["roll", "hit"]:
+		_open(true, Vector2(6, 0))
+		assert_true(_until(WinchBrain.P_REEL, Vector2.ZERO, 600), "hooked standing")
+		assert_true(_until(WinchBrain.P_PUNCH, Vector2(9.3, 0), 120), "drawn in to the fist")
+		assert_true(_brain().latched, "held until it lands")
+		var hp: float = arena.rivet.hp
+		if way == "roll":
+			arena.rivet.exposed = false
+		else:
+			arena.hit_dir = Vector2.LEFT
+			arena.damage(foe, 0.5, arena.rivet.id, &"pistol", &"shot")
+		_tick(Vector2(9.3, 0))
+		assert_false(_brain().latched, way)
+		for i: int in row.ticks("haul_tell_s") + 2:
+			_tick(Vector2(9.3, 0))
+		assert_eq(arena.rivet.hp, hp, "%s: no blow" % way)
+
+
+func test_no_throw_at_a_man_it_cannot_reach() -> void:
+	_open(true, Vector2(5.0, 0))
+	_tick(Vector2.ZERO)
+	_brain().cooldown_until = 30
+	for i: int in 240:
+		_tick(Vector2(6.75, 0) if arena.rivet.pos.x < 60.0 else Vector2.ZERO)
+		assert_ne(_brain().phase, WinchBrain.P_THROW, "he is running out of reach")
+	assert_gt(foe.pos.x, 1.0, "it comes after him instead")

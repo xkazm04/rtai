@@ -14,6 +14,7 @@ const P_PUNCH: int = 14
 const HAND_M: float = 0.7  # metres ahead of the body the hook leaves the arm
 ## Ticks at the end of the punch's wind-up with the aim locked.
 const PUNCH_LOCK: int = 8
+const SLACK_M: float = 0.0001
 ## The hook's head in metres while `hook_out` (the cable view draws from the arm to here).
 var hook_at: Vector2 = Vector2.ZERO
 var hook_out: bool = false
@@ -22,9 +23,18 @@ var _flown_m: float = 0.0
 var _hurt_at_latch: int = 0
 ## The punch being wound follows a reel: Rivet's guard arm was on the hook.
 var _hauled: bool = false
+## n44: how he hunts a runner (null = --turns-n44 off), and how long the cable may still be.
+var _hunt: WinchHunt = WinchHunt.new() if WinchHunt.on() else null
+var _cable_m: float = 0.0
+
+
+func _init() -> void:
+	lock_more = WinchHunt.LOCK_MORE if _hunt != null else 0
 
 
 func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
+	if _hunt != null:
+		_hunt.watch(arena.squad_ai.pit)
 	match phase:
 		P_STALK:
 			_stalk(mind, h, arena, map)
@@ -56,6 +66,8 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 		pass
 	elif spot.is_finite():
 		walk(mind, h, arena, map, NewFoeGround.to_spot(e, pit, spot))
+	elif _hunt != null and _hunt.chases(e, pit.rivet_pos, row):
+		walk(mind, h, arena, map, _hunt.cut_off(e, pit.rivet_pos))
 	else:
 		roam(mind, h, arena, map, row.num("ring_m"))
 	if not e.sees or not arena.rivet.alive():
@@ -69,6 +81,7 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 			row.ticks("windup_s") + ceili(dist / (row.num("hook_mps") * SimClock.TICK_DT))
 		)
 		var in_range: bool = dist >= row.num("throw_min_m") and dist <= row.num("throw_max_m")
+		in_range = in_range and (_hunt == null or _hunt.worth(h.pos, arena.rivet.pos, row))
 		if in_range and book(arena, h, eta):
 			wind_up(P_WINDUP, row.ticks("windup_s"), mind, h, arena)
 			pose = TELL_A
@@ -83,7 +96,16 @@ func _rear_back(ticks: int, mind: SquadMind, h: Fighter, arena: CombatArena) -> 
 
 func _windup(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 	var e: EnemyAgent = mind.agent
-	if winding(TELL_A, row.ticks("lock_s"), mind, h, arena):
+	var kept: Vector2 = aim
+	var lock: int = row.ticks("lock_s") + lock_more
+	if winding(TELL_A, lock, mind, h, arena):
+		if _hunt != null:  # n44: the arm points where he will run into the hook, until the lock
+			var left: int = until - arena.tick
+			if left > lock:
+				kept = _hunt.leads(h.pos, SquadMemory.target(arena), left, row)
+			aim = kept
+			h.facing = aim
+			e.facing = aim
 		return
 	var step_m: float = row.num("hook_mps") * SimClock.TICK_DT
 	begin(P_THROW, arena.tick, ceili(row.num("hook_reach_m") / step_m))
@@ -118,6 +140,7 @@ func _throw(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 		NewFoeStrike.Result.HIT:
 			latched = true
 			_hurt_at_latch = h.hurt_tick
+			_cable_m = h.pos.distance_to(arena.rivet.pos)
 			begin(P_REEL, arena.tick, row.ticks("reel_max_s"))
 
 
@@ -129,27 +152,44 @@ func _reel(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) 
 	aim = h.pos.direction_to(rivet.pos)
 	h.facing = aim
 	mind.agent.facing = aim
+	if _cable_off(mind, h, arena, map):
+		return
+	_pull(mind, h, arena, map)
+	hook_at = rivet.pos
+	if h.pos.distance_to(rivet.pos) <= row.num("reel_stop_m") + SLACK_M:
+		latched = _hunt != null  # n44: the cable holds him until the fist lands
+		hook_out = latched
+		_rear_back(row.ticks("haul_tell_s"), mind, h, arena)
+		_hauled = true
+
+
+## What ends the cable early: a hit on the winch cuts it, a roll slips it, a prop snags it.
+func _cable_off(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> bool:
+	var rivet: Fighter = arena.rivet
 	if h.hurt_tick != _hurt_at_latch:
 		latched = false
 		hook_out = false
 		rest(P_STAGGER, STAGGER, row.ticks("cut_stagger_s"), mind, h)
 		cooldown_until = until + mind.agent.arch.weapon.cooldown_ticks
-		return
+		return true
 	var slipped: bool = not rivet.exposed or not rivet.alive()
 	if slipped or arena.tick >= until or blocked(arena, map, h.pos, rivet.pos):
 		_miss(mind, h)
+		return true
+	return false
+
+
+## One tick of the reel.
+func _pull(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
+	var rivet: Fighter = arena.rivet
+	var step_m: float = row.num("reel_mps") * SimClock.TICK_DT
+	if _hunt != null:
+		_cable_m = maxf(_cable_m - step_m, row.num("reel_stop_m"))
+		WinchHunt.tow(mind.agent, h, arena, map, _cable_m)
 		return
-	var pull: Vector2 = (
-		rivet.pos + rivet.pos.direction_to(h.pos) * row.num("reel_mps") * SimClock.TICK_DT
-	)
+	var pull: Vector2 = rivet.pos + rivet.pos.direction_to(h.pos) * step_m
 	if not blocked(arena, map, rivet.pos, pull):
 		rivet.pos = pull
-	hook_at = rivet.pos
-	if h.pos.distance_to(rivet.pos) <= row.num("reel_stop_m"):
-		latched = false
-		hook_out = false
-		_rear_back(row.ticks("haul_tell_s"), mind, h, arena)
-		_hauled = true
 
 
 ## The hook caught nothing: the winch stands reeling its cable in, open.
@@ -176,8 +216,15 @@ func _retract(mind: SquadMind, h: Fighter, tick: int) -> void:
 ## Reared back (the haul's lean is the same drawing), then the piston fist along the aim.
 func _punch(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -> void:
 	var e: EnemyAgent = mind.agent
+	if latched and arena.tick < until:  # n44
+		if _cable_off(mind, h, arena, map):
+			return
+		_pull(mind, h, arena, map)
+		hook_at = arena.rivet.pos
 	if winding(TELL_B, PUNCH_LOCK, mind, h, arena):
 		return
+	latched = false
+	hook_out = false
 	e.aim = aim
 	e.shot_tick = arena.tick
 	struck_pose = STRIKE_B
