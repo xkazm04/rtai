@@ -163,6 +163,14 @@
             "minimum": 1,
             "type": "integer"
           },
+          "size": {
+            "items": {
+              "maximum": 2,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            "type": "array"
+          },
           "to": {
             "items": {
               "items": {
@@ -183,7 +191,8 @@
           "bronze",
           "cells",
           "cols",
-          "rows"
+          "rows",
+          "size"
         ],
         "type": "object"
       },

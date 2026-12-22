@@ -20,6 +20,7 @@ extends RefCounted
 const FLAG: String = "--halves-n43"
 const HIT: StringName = &"rivet_hit_index"
 const SHIFT: StringName = &"rivet_halves_shift"
+const SIZE: StringName = &"rivet_halves_size"
 const LEGS: NodePath = ^"halves_legs"
 const POSE: NodePath = ^"guard_pose"
 
@@ -56,6 +57,7 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 	var top: RivetHips.Cut = null
 	var free: bool = not rig.dead and not rig.clips.rolling() and not _covered(card)
 	if on() and free:
+		card.global_scale *= fit(card, path)
 		top = RivetHips.cut(RivetHips.UPPER, path, card.frame)
 	var legs: Sprite2D = _legs(card, top != null)
 	var low: RivetHips.Cut = _stride(rig, card, legs, s) if top != null else null
@@ -74,6 +76,19 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 	_draw(rig, card, top, low)
 
 
+## The action sheets are painted larger than his run (a claw strike to the left by a quarter):
+## the factor that brings `item`'s cell of `path` to his running size. 1 for any other sheet.
+static func fit(item: Sprite2D, path: String) -> float:
+	if not RivetHips.has(RivetHips.UPPER, path):
+		return 1.0
+	var grid: bool = item.vframes == RivetWalk.ROWS
+	return 1.0 / (RivetHips.size(path, item.frame) * (1.0 if grid else RivetFit.of(_art())))
+
+
+static func _art() -> String:
+	return ViewMode.shared().art
+
+
 ## A heavy hit's drawn cell stands in for his card (PlayerGuardPose): on the move it loses its own
 ## legs too and rides the running ones. After the pose is shown (PlayerGuardView).
 static func ride(rig: CutRig) -> void:
@@ -87,8 +102,12 @@ static func ride(rig: CutRig) -> void:
 	var top: RivetHips.Cut = null
 	if on() and pose.visible and not rig.dead:
 		top = RivetHips.cut(RivetHips.UPPER, pose.texture.resource_path, pose.frame)
+	var size: float = fit(pose, pose.texture.resource_path) if top != null else 1.0
+	var had: float = pose.get_meta(SIZE, 1.0)
+	pose.global_scale *= size / had
+	pose.set_meta(SIZE, size)  # PlayerGuardPose places it by this until the next pose
 	var legs: Sprite2D = _legs(card, top != null)
-	var s: float = RivetFrames.scale_of(ViewMode.shared().art)
+	var s: float = RivetFrames.scale_of(_art())
 	var low: RivetHips.Cut = _stride(rig, card, legs, s) if top != null else null
 	if low == null:
 		RivetHalfSheet.release(pose)
@@ -122,7 +141,7 @@ static func _draw(rig: CutRig, upper: Sprite2D, top: RivetHips.Cut, low: RivetHi
 ## Poses `legs` on the bare walk or run cell of this stride; null when he stands or the cell has
 ## no cut.
 static func _stride(rig: CutRig, card: Sprite2D, legs: Sprite2D, s: float) -> RivetHips.Cut:
-	var art: String = ViewMode.shared().art
+	var art: String = _art()
 	var path: String = RivetWalk.bare_path(rig, art) if RivetWalk.moving(rig) else ""
 	if path.is_empty():
 		return null

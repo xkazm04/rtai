@@ -18,6 +18,7 @@ Boxes are [x0, y0, x1, y1] in cell texels; the key is "row,col". `at` overrules 
 collar centre: the point both halves share. `ink` overrules INK where two parts touch.
 `cut_rows`, `cut_cols`: only these of the sheet (the others are drawn whole). A legs sheet's
 `chest`: how far under the collar his chest reaches; what is painted beside it is an arm.
+`size`: see sizes().
 --check writes the cut cells beside each other. Deterministic.
 """
 
@@ -40,6 +41,10 @@ UNDER = {"p70": 14, "p55": 6}  # legs: a part's centre this far under the collar
 COLLAR = {"p70": (66, 30, 65, 112), "p55": (56, 26, 52, 90)}  # window w, h, search from, to
 STANCE = 46  # an upper sheet's `hem`: a boot stands no further off the collar's centre
 BLADES = ("chainsaw", "electro_baton", "katana", "plasma_sword")  # steel in the running grid
+RES = ROOT / "project/features/characters/rivet_res.gd"
+VENT = 0.24  # the vent box on his crown, of his helmet's least width
+SURE = 0.35  # the share of the outline a helmet's circle has to follow
+RUNS = {}  # art: his helmet in the bare run (run_girths)
 HEAD = 45  # half his helmet, texels
 DOME = 52  # from his crown down to the visor, texels
 PLUG = 26  # half his width at the hips, texels
@@ -54,7 +59,8 @@ DOC = (
     "the metal of the half in the sheet (r g b per row, 0 = not measured): a legs sheet's "
     "own legs, an action sheet's helmet; head = the helmet of a legs sheet: "
     "both halves are drawn in the metal of the run they interrupt; to = the armed run's legs and "
-    "helmet, for a reload or a blade."
+    "helmet, for a reload or a blade; size = how "
+    "much larger than his run each cell of an action sheet is painted (helmet against helmet)."
 )
 
 
@@ -105,6 +111,75 @@ def dome(a: np.ndarray) -> int:
     top = int(np.nonzero((a[..., 3] > 100).any(axis=1))[0].min())
     xs = [np.nonzero(line > 100)[0] for line in a[top + 14 : top + 34, :, 3]]
     return round(float(np.mean([(x.min() + x.max()) / 2 for x in xs])))
+
+
+def girth(a: np.ndarray, lo: float, hi: float) -> tuple:
+    """His helmet's width in texels and how much of the outline agrees: the circle (width between
+    lo and hi) most points of the outline round his crown lie on, its own top just under the crown
+    (the vent box) and in the middle: arms, ear discs and a blade overhead do not qualify."""
+    solid = a[..., 3] > 110
+    top, x = int(np.nonzero(solid.any(axis=1))[0].min()), dome(a)
+    p = []
+    for y in range(top + 8, min(top + 80, a.shape[0])):
+        if solid[y, x]:
+            gaps = np.nonzero(~solid[y])[0]
+            left, right = gaps[gaps < x], gaps[gaps > x]
+            p.append((left.max() + 1 if len(left) else 0, y))
+            p.append((right.min() - 1 if len(right) else a.shape[1] - 1, y))
+    p = np.array(p, float)
+    best, rng = (0.0, 0.0), np.random.default_rng(1)
+    for _ in range(1500):
+        q = p[rng.choice(len(p), 3, replace=False)]
+        m = np.c_[2 * q, np.ones(3)]
+        if abs(np.linalg.det(m)) < 1:
+            continue
+        cx, cy, k = np.linalg.solve(m, (q**2).sum(axis=1))
+        rad = np.sqrt(max(k + cx * cx + cy * cy, 0))
+        under = cy - rad - top
+        if lo < 2 * rad < hi and -2 < under < VENT * lo and abs(cx - x) < 0.3 * lo:
+            on = (np.abs(np.hypot(p[:, 0] - cx, p[:, 1] - cy) - rad) < 1.5).mean()
+            best = max(best, (float(on), float(2 * rad)))
+    return best[1], best[0]
+
+
+def density(name: str, rows: int) -> float:
+    """The sheet's texels per 110-space px (RivetWalk.RES for a grid, RivetRes for a strip)."""
+    return 1.5 if rows == 8 or f'"{name}.png"' in RES.read_text(encoding="utf-8") else 1.0
+
+
+def run_girths(art: str) -> list:
+    """His helmet's width in each facing of the bare run, 110-space px: the size he is."""
+    if art not in RUNS:
+        grid = cells(ART / art / "rivet_run8.png", 8, 8)
+        RUNS[art] = [float(np.median([girth(a, 48, 132)[0] for a in row])) / 1.5 for row in grid]
+    return RUNS[art]
+
+
+def sizes(name: str, grid: list, told) -> list:
+    """How much larger than the run each cell of an action sheet is painted. A grid's row is one
+    facing: a cell whose outline is sure (0 and 4 show his ear discs) has its own, else the row's.
+    A strip or a beat row is one size, the median over its cells of the known facings (0 to 4 from
+    the left, or 5 to 7 on a `_left` sheet). `told` (the spec's `size`, one a sheet or a row)
+    overrules it where a blade or a pack hides the helmet."""
+    run = run_girths(name.split("/")[0])
+    res, out = density(name, len(grid)), []
+    for r, row in enumerate(grid):
+        if told is not None:
+            out += [told[r] if isinstance(told, list) else told] * len(row)
+            continue
+        if len(grid) == 8:
+            want = [run[r]] * len(row)
+        elif "_left" in name:
+            want = run[5:] if len(row) == 3 else [float(np.median(run[5:]))] * len(row)
+        else:
+            want = run[:5] if len(row) >= 5 else [float(np.median(run[:5]))] * len(row)
+        near = [(girth(a, 0.75 * w * res, 1.6 * w * res), w * res) for a, w in zip(row, want)]
+        sure = [wide / w for (wide, on), w in near if on > SURE]
+        mid = float(np.median(sure)) if len(sure) * 2 >= len(row) else 1.0
+        own = len(grid) == 8 and r % 4 != 0
+        near += [((0, 0), 1)] * (len(row) - len(near))
+        out += [round(wide / w if own and on > SURE else mid, 3) for (wide, on), w in near]
+    return [int(v) if v == int(v) else v for v in out]
 
 
 def inside(box: list, x: float, y: float) -> bool:
@@ -317,6 +392,8 @@ def build(spec: dict, only: str) -> tuple:
         tones[name] = np.array(sums if half == "legs" else tops)
         heads[name] = np.array(tops)
         table[half][name] = {"cells": out, "cols": row["cols"], "rows": row["rows"]}
+        if half == "upper":
+            table[half][name]["size"] = sizes(name, grid, row.get("size"))
         shown[name] = masks
     for name, mean in tones.items():
         half = spec["sheets"][name]["half"]

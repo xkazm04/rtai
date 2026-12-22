@@ -5,7 +5,7 @@ extends Node
 ## --halves-n43 off, then on, with `--rival` also HalvesRival. `--turn=<deg>` the aim off the
 ## heading, `--speed=<0..1>` of the stick, `--sprint`. `--sheets=<abs dir>` saves one contact sheet
 ## a take: crops of him every `--every` ticks over `--span` ticks from the press, a row per heading
-## (`--rows`), and quits. Without it the first take goes round for a film.
+## (`--rows`), and quits. Without it (a film) the takes play one by one and the last goes round.
 ## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
 ##   --view=tilt70,tilt --pair --sheets=<dir>
 
@@ -68,6 +68,8 @@ func _process(_delta: float) -> void:
 			_row = 0
 			if _dir != "":
 				_save()
+			if _dir != "" or _takes.size() > 1:
+				_next()
 				return
 	_run.step(_rows[_row] * PI * 0.25, _age, _age == -LEAD)
 	_age += 1
@@ -119,11 +121,14 @@ func _save() -> void:
 		var cell: Vector2i = Vector2i(i % cols, i / cols) * CROP
 		out.blit_rect(_strips[i], Rect2i(Vector2i.ZERO, CROP), cell)
 	_strips.clear()
-	var take: PackedStringArray = _takes.pop_front()
-	var file: String = "_".join(take).replace(":", "-") + ".png"
+	var file: String = "_".join(_takes[0]).replace(":", "-") + ".png"
 	@warning_ignore("return_value_discarded")
 	DirAccess.make_dir_recursive_absolute(_dir)
 	Log.info("halves", "%s (%s)" % [file, error_string(out.save_png(_dir.path_join(file)))])
+
+
+func _next() -> void:
+	_takes.remove_at(0)
 	_run.close()
 	_run.free()
 	_run = null

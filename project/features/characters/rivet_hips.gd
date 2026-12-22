@@ -31,6 +31,13 @@ static func has(half: String, path: String) -> bool:
 	return _sheets.has(half + ":" + path)
 
 
+## How much larger than his run the action cell is painted; 1 for a sheet without a row.
+static func size(path: String, frame: int) -> float:
+	warm()
+	var sheet: Sheet = _sheets.get(UPPER + ":" + path)
+	return sheet.sizes[frame] if sheet != null and frame < sheet.sizes.size() else 1.0
+
+
 ## Reads the table once (a carried weapon's warm-up, RivetStripWarm, or the first cut asked for).
 static func warm() -> void:
 	if _loaded:
@@ -48,6 +55,9 @@ static func warm() -> void:
 			sheet.bronze = t.array(row, "bronze")
 			sheet.head = t.array(row, "head") if row.has("head") else []
 			sheet.to = t.array(row, "to") if row.has("to") else []
+			for k: Variant in t.array(row, "size") if row.has("size") else []:
+				@warning_ignore("return_value_discarded")
+				sheet.sizes.append(float(str(k)))
 			_sheets["%s:%s%s.png" % [half, RivetStrips.DIR, name]] = sheet
 
 
@@ -66,6 +76,7 @@ class Sheet:
 	var bronze: Array = []
 	var head: Array = []
 	var to: Array = []
+	var sizes: PackedFloat32Array = []
 	var _cuts: Dictionary[int, Cut] = {}
 
 	func cut(frame: int) -> Cut:

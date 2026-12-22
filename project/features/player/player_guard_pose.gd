@@ -78,7 +78,10 @@ func _process(_delta: float) -> void:
 
 func _place(card: Sprite2D) -> void:
 	var by: Vector2 = get_meta(RivetHalves.SHIFT, Vector2.ZERO)  # n43: a hit rides his legs
-	global_transform = Transform2D(0.0, Vector2.ONE * _size_k, 0.0, card.global_position + by)
+	var size: float = get_meta(RivetHalves.SIZE, 1.0)  # n43: at his running size
+	global_transform = Transform2D(
+		0.0, Vector2.ONE * _size_k * size, 0.0, card.global_position + by
+	)
 
 
 func _set_strip(art: String, strip: String) -> void:
