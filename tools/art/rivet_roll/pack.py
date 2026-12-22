@@ -8,7 +8,7 @@ Every sheet was painted over the dummy's pose guide (guide.py), so each figure i
 silhouette (the shift with the best overlap; one size for the whole sheet) and takes the dummy's ground point: the
 spot under his centre of mass at road level. That point is the cell's bottom middle, FOOT px above its edge
 (rivet_dodge.json foot_px). `redraw` holds the second round's cells (poses.REDRAWN). Each sheet's bronze is brought to
-the walk's and run's, dark, middle and light alike, and his collar is repainted as the run's flat band (collar.py).
+the walk's and run's of the same facing, dark, middle and light alike, each row's helmet to the run's (AS_RUN), and his collar is repainted as the run's flat band (collar.py).
 Rows as in the run grid (RivetFrames.BASE_OCT); down-left and up-left are the right-hand sheets mirrored.
 """
 import os
@@ -33,6 +33,9 @@ SCALE = 0.5  # generated px to sheet px (the run's 165 px standing height)
 W, H = 1536, 1024
 PAD = 44
 STEPS = (2, 10, 25, 50, 75, 90, 98)
+# Each row's size, his helmet against the run's of that facing (tools/art/rivet_hips.py girth()): the run grids are not
+# painted at one size, and a dodge that starts and ends in them must not swell.
+AS_RUN = {'70': (.97, .92, .97, .90, .95, .88, .96, .89), '55': (.90, .99, 1.0, .90, .90, .95, .95, .87)}
 INK = 1.035  # the brush outline round a figure of the dummy's exact size
 VIEW = os.path.join(os.path.dirname(__file__), '../../../project/features/characters/art/view')
 # The grids whose bronze he wears, and how the game darkens them (RivetBeatsDraw.GRADE).
@@ -99,13 +102,15 @@ def spread(rgb):
     return np.percentile(rgb[bronze(rgb) > .9], STEPS, axis=0)
 
 
-def worn(pitch):
-    """The colours of the walk's and run's metal as the game shows them, dark to light."""
+def worn(pitch, row):
+    """The colours of his metal in the walk and (twice as heavy) the run of one facing as the game shows them."""
     out = []
     for name, grade in WORN[pitch]:
         a = np.asarray(Image.open(os.path.join(VIEW, 'p' + pitch, name + '.png')).convert('RGBA')).astype(np.float32)
-        out.append(a[a[..., 3] > 250][:, :3] * np.array(grade))
-    return spread(np.concatenate(out))
+        h = a.shape[0] // len(WAYS)
+        a = a[row * h:(row + 1) * h]
+        out.append(spread(a[a[..., 3] > 250][:, :3] * np.array(grade)))
+    return (out[0] + 2 * out[1]) / 3
 
 
 def grade(fig, have, want):
@@ -133,39 +138,38 @@ def cell(fig, at, size):
     return out
 
 
-def sheet_cells(path, pitch, cells, cols, want):
-    """The packed cells of one generated sheet, in its order."""
+def sheet_cells(path, pitch, cells, cols, rows):
+    """The packed cells of one generated sheet, in its order; `rows` = the row each is drawn for."""
     figs, fit = figures(path, pitch, cells, cols)
     have = spread(np.concatenate([f[f[..., 3] > 250][:, :3] for f, *_ in figs]))
     print(os.path.basename(path), 'overlap', [round(f[2], 2) for f in figs], 'metal', have[len(STEPS) // 2].round(), 'size', round(fit, 3), flush=True)
     out = []
-    for f, at, _, p, o in figs:
-        f = grade(f, have, want)
+    for (f, at, _, p, o), row in zip(figs, rows):
+        f = grade(f, have, worn(pitch, row))
         flat = os.path.basename(path).split('_')[0] in FLAT
         f = harden(f, 'p' + pitch) if flat else repaint(f, at, p, o, 'p' + pitch, 1 / fit)
-        out.append(cell(f, at, SCALE * fit))
+        out.append(cell(f, at, SCALE * fit * AS_RUN[pitch][row]))
     return out
+
+
+def drawn(src, pitch, row, of_row):
+    """The eight cells of `row`, from the drawings of `of_row` (itself, or the row it mirrors)."""
+    way, o = WAYS[of_row]
+    path = lambda name: os.path.join(src, '%s_%s.png' % (name, pitch))
+    out = sheet_cells(path(way), pitch, [(p, o) for p in of(o)], 4, [row] * COLS)
+    again = sheet_cells(path('redraw'), pitch, [(of(a)[i], a) for i, a in REDRAWN], 5, [row] * len(REDRAWN))
+    for (i, a), c in zip(REDRAWN, again):
+        if a == o:
+            out[i] = c
+    return out if row == of_row else [c.transpose(Image.FLIP_LEFT_RIGHT) for c in out]
 
 
 def pack(src, pitch):
     cw, ch = CELL
-    path = lambda way: os.path.join(src, '%s_%s.png' % (way, pitch))
-    want = worn(pitch)
-    grid = {}
-    for row, (way, o) in enumerate(WAYS):
-        if way:
-            for col, c in enumerate(sheet_cells(path(way), pitch, [(p, o) for p in of(o)], 4, want)):
-                grid[row, col] = c
-    rows = {o: row for row, (_, o) in enumerate(WAYS)}
-    redrawn = sheet_cells(path('redraw'), pitch, [(of(o)[i], o) for i, o in REDRAWN], 5, want)
-    for (i, o), c in zip(REDRAWN, redrawn):
-        grid[rows[o], i] = c
-    for row, of_row in MIRROR.items():
-        for col in range(COLS):
-            grid[row, col] = grid[of_row, col].transpose(Image.FLIP_LEFT_RIGHT)
     sheet = Image.new('RGBA', (cw * COLS, ch * len(WAYS)), (0, 0, 0, 0))
-    for (row, col), c in grid.items():
-        sheet.paste(c, (col * cw, row * ch))
+    for row in range(len(WAYS)):
+        for col, c in enumerate(drawn(src, pitch, row, MIRROR.get(row, row))):
+            sheet.paste(c, (col * cw, row * ch))
     sheet.save(os.path.join(VIEW, 'p' + pitch, 'rivet_roll.png'))
 
 

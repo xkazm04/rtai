@@ -10,7 +10,11 @@ extends RefCounted
 
 const TABLE: String = "res://data/tables/rivet_dodge.json"
 const SCHEMA: String = "gtai.rivet-dodge/1"
+const ROLL_FLAG: String = "--roll-n44"  ## As the tables name it: the launchers look for it here.
 const META: StringName = &"rivet_dodge"
+const OUT: StringName = &"rivet_dodge_out"
+const OUT_TICKS: int = 12
+const OUT_CYCLES_S: float = 2.5  ## His stride at least, out of a dodge: he drives off, not wades.
 
 static var _moves: Array[RivetDodgeMove] = []
 
@@ -65,12 +69,42 @@ func tick(rig: CutRig) -> int:
 static func path_or(rig: CutRig, art: String, path: String) -> String:
 	var d: RivetDodge = of(rig)
 	if d == null or path.is_empty():
-		return path
+		return _stride(rig, path)
 	if d._over(rig):
 		rig.remove_meta(META)
-		return path
+		d._leave(rig, art)
+		return _stride(rig, path)
 	var strip: String = d.move.path(art)
 	return strip if RivetStrips.has_file(strip) else path
+
+
+## His stride goes on from the last drawing: the run's column whose legs match it.
+func _leave(rig: CutRig, art: String) -> void:
+	var col: int = move.exit_col(art, RivetFrames.oct_of(rig))
+	if col < 0 or tick(rig) < move.ticks:  # a blow or a shot cut it short
+		return
+	var from: float = (col + 0.1) / RivetWalk.ROWS
+	rig.set_meta(RivetWalk.META_PH, from)
+	rig.set_meta(OUT, [rig.t_alive, from] as Array[float])
+
+
+## The run's grid for the walk's just after a dodge: the recovery holds him to a walk's speed for a
+## few ticks, and the walk would stand him up between the last drawing and his run.
+static func _stride(rig: CutRig, path: String) -> String:
+	var out: Array[float] = [-INF, 0.0]
+	out = rig.get_meta(OUT, out)
+	var since: float = rig.t_alive - out[0]
+	if since < 0.0 or since > OUT_TICKS * SimClock.TICK_DT or not RivetWalk.run:
+		return path
+	var running: String = path.replace(RivetWalk.STRIP, RivetWalk.RUN)
+	running = running.replace(RivetWalk.ARMED, RivetWalk.ARMED_RUN)
+	if not RivetWalk.is_run(running) or not RivetStrips.has_file(running):
+		return path
+	var least: float = out[1] + since * OUT_CYCLES_S
+	var now: float = rig.get_meta(RivetWalk.META_PH, 0.0)
+	if fposmod(least - now, 1.0) < 0.5:
+		rig.set_meta(RivetWalk.META_PH, fposmod(least, 1.0))
+	return running
 
 
 ## The move ran out, or he does something else: the roll itself yields only to death and a vault.

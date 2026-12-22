@@ -29,6 +29,7 @@ var _lift: PackedFloat32Array = []
 var _shadow: PackedFloat32Array = []
 var _along: PackedVector2Array = []
 var _size: Dictionary
+var _exits: Dictionary = {}
 
 
 static func read(t: DataTable, row: Dictionary) -> RivetDodgeMove:
@@ -40,6 +41,8 @@ static func read(t: DataTable, row: Dictionary) -> RivetDodgeMove:
 	m.rows = t.integer(row, "rows")
 	m.foot_px = t.num(row, "foot_px")
 	m._size = t.object(row, "size")
+	if row.has("exit_cols"):
+		m._exits = t.object(row, "exit_cols")
 	for n: float in t.array(row, "hold_ticks"):
 		@warning_ignore("return_value_discarded")
 		m._holds.append(int(n))
@@ -55,7 +58,7 @@ static func read(t: DataTable, row: Dictionary) -> RivetDodgeMove:
 		var to: float = pair[1]
 		@warning_ignore("return_value_discarded")
 		m._along.append(Vector2(from, to))
-	for at: Dictionary in t.array(row, "touches"):
+	for at: Dictionary in t.array(row, "touches") if row.has("touches") else []:
 		var touch: Touch = Touch.new()
 		touch.tick = t.integer(at, "tick")
 		touch.dust = t.num(at, "dust")
@@ -85,6 +88,14 @@ func owns(sheet: String) -> bool:
 
 func size_of(art: String) -> float:
 	return _size.get(art, 1.0)
+
+
+## The run's column that goes on from the last drawing facing octant `o`, -1 where none is named.
+func exit_col(art: String, o: int) -> int:
+	if not _exits.has(art):
+		return -1
+	var by_row: Array = _exits[art]
+	return int(str(by_row[RivetFrames.BASE_OCT[o]]))
 
 
 ## The pose at `tick`.

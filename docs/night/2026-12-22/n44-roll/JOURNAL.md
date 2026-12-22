@@ -73,10 +73,50 @@ good. Toward us and away it stands on its head on the spot for three poses, the 
 helmet: at play size a ball that changes its spots, which is what we have today.
 (`gtai-art/n44-roll/work/rival_vs_own.png`)
 
-**The picture to judge (13:30):** `C:\Users\kazda\kiro\gtai-masters\n44\roll\strip.png`. Images stay out of
-git (LFS), so it lives with the takes. Real frames, play size, today's roll over the new one: right, toward
+**The picture to judge (13:30):** `C:\Users\kazda\kiro\gtai-masters\n44\roll\strip.png`. A small copy is
+`strip.png` beside this file. Real frames, play size, today's roll over the new one: right, toward
 us, away; then the boss pitch.
 
 Bots, gauntlet, 20 seeds, average bot, four waves (`dev/rivet_motion/dodge_bots.tscn`), off to on: hits
 taken 688 to 710, damage 1671 to 1716, deaths 0 and 0. A run differs by +1.1 hits, standard error 1.5:
 no difference to be seen.
+
+## Cycle 4 (11:45 to 12:15): the way in and the way out
+
+A second reader who was told nothing saw the new drawings at play size: "dives into a forward roll, comes up in a
+crouch and runs on"; "tumbles over his head"; "somersaults and keeps running"; "rolls, gets up". So the shape is
+right. What he disliked was the seam: where the run takes over he turned redder and his helmet shrank, and the last two
+poses "stutter". Measured, he was right:
+
+- The run grids are not painted at one size. With tools/art/rivet_hips.py's helmet circle, the roll's helmet was
+  1.03 to 1.14 of the run's at p70 and 0.95 to 1.17 at p55, by facing. Each row is now packed at the run's size of
+  its own facing (`AS_RUN` in pack.py).
+- The run's metal differs by facing too (red to green 1.42 toward us, 1.67 to the right). Each row now takes the
+  metal of its own facing's run (two parts) and walk (one part), not one mean for all.
+- The last two poses hold 4 ticks each, not 5 and 6: 27 ticks from the press, then the run. While they hold he still
+  covers about 0.27 and 0.2 m, so the planted boot now moves back under him (`along_m`) instead of sliding along.
+
+The course started him so near the kerb that he ran into it after rolling toward or away, and stood there; he now
+starts 2.5 m further back. Exits filmed (p70): a shot, a claw blow and a raised guard on tick 24 or 32 end the roll on
+that tick, the pistol is gone for the roll and is back in his hand in the frame that fires; letting go of the stick
+ends in his stand. No pop in any of them. The one jump left is to the standing drawing, which is greyer and broader
+than run and roll alike; lane `stand` repaints it.
+
+King, `--mode=boss --boss=king`: 40 fights an arm, 20 seeds for each of two bots (rolls every blow to his left, to
+his right; neither ever swings), 90 s a fight, reborn where he dies. A hit = a tick in which his hp fell, so two
+blows on one tick count once and a combo counts per blow. Off to on: left bot hits 625 to 620, damage 9166 to 9016,
+deaths 82 to 80; right bot 623 to 628, 9194 to 8980, 82 to 80.
+
+The director asked why the sum is 1248 both times. By chance: -5 and +5. The files differ in all 40 fights (state hash
+of every fight, and the hit counts of 27 of them; seed 6 right goes 44 to 51, seed 16 left 29 to 40). It is also a blunt gauge: a bot
+that never leaves King's reach takes what King's rhythm gives, about 31 hits a fight in either arm. The gauntlet
+column is the better one: average bot, 20 runs an arm, four waves, he fights back.
+
+## Cycle 5 (12:15 to 12:40): out of the lunge into the stride (the director's note)
+
+After the lunge came a nearly upright figure with his legs together: the recovery holds him to 35 % speed for ten ticks,
+below the run's threshold, so for five ticks the WALK's grid drew him. Now the roll's row names, for each facing and
+pitch, the column of the run whose legs match the last drawing (`exit_cols`: the push-off, rear leg long, the same knee
+up), his run starts there, and for 12 ticks out of a dodge the run's grid is drawn instead of the walk's, with at least 2.5
+strides a second so he drives off rather than hangs in one cell. Tick by tick, all eight ways, both pitches: lunge,
+push-off (3 ticks), flight (3), contact. No upright cell left. It is render only.

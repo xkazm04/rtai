@@ -61,7 +61,6 @@ static func path_of(
 static func _drawn(rig: CutRig, art: String, weapon: StringName, fallback: StringName) -> String:
 	var dir: String = RivetStrips.DIR + art + "/"
 	var fast: bool = run and frames == 8 and rig.speed_now > RUN_FROM_MPS * CharacterRigs.PX_PER_M
-	fast = fast or RivetSlideSettle.runs_out(rig)  # n44: out of a slide he is running
 	var own: String = ""
 	if not RivetFramesGrids.held_only(weapon, art):
 		own = _grid(dir, WeaponArtKey.of(weapon), fast)

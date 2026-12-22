@@ -23,6 +23,8 @@ TOLD['redraw']=("The ten figures. Top row: (1) the push-off seen from the FRONT:
 "(3) a long low DIVE head first onto his claw arm and right shoulder, straight TOWARD the viewer: helmet lowest and leading, trunk above and behind it, both boots trailing off the ground at the top; (4) the same dive toward the LOWER RIGHT; (5) the same dive to the RIGHT edge. "
 "Bottom row: (6) the same dive toward the UPPER RIGHT, away from us, boots nearest to us; (7) the same dive straight AWAY from us, boots nearest to us, helmet beyond the trunk; (8) upside down on helmet and right shoulder, trunk and both boots above, rolling TOWARD the viewer; (9) the same toward the LOWER RIGHT; "
 "(10) seen from BEHIND, sitting up off his back: the back of the helmet nearest to us, beyond it both bent legs with the boots in the air, claw arm on the right, hose arm on the left.")
+# These are the words as sent (the record of what the sheets were made from). Another time leave out "steel pipe": the
+# model draws the noun, and a pipe is a tube; say a flat wide band only.
 def job(n,p):
     deg='about 70 degrees' if p=='70' else 'about 55 to 60 degrees'
     return dict(name=f'{n}_{p}',track=f'n44 roll: shoulder roll, {n} (p{p})',refs=[f'walk_{p}.png',f'pose_{n}_{p}.png',f'camera_guide_{p}.png'],prompt=

@@ -21,6 +21,7 @@ from PIL import Image
 from scipy import ndimage
 
 import rivet_slide_guide as guide
+from rivet_slide_collar import squeezed
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEW = ROOT / "project/features/characters/art/view"
@@ -143,6 +144,8 @@ def main() -> None:
             for pose in range(4):
                 a = resized(sheet_of(octant, pose), scale[half])
                 a[..., :3] = np.clip(a[..., :3] * (want / have), 0, 255).astype(np.uint8)
+                if half == 1 and args.art == "p55":
+                    a = squeezed(a)
                 x, y, share = ground_point(a, args.art, pose, octant * 45)
                 worst = min(worst, share)
                 under = a.shape[0] - y - SOLE

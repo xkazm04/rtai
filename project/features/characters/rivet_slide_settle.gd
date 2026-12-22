@@ -17,30 +17,15 @@ const TIP_TO: float = 0.05
 const YAW: float = 0.7
 const STRETCH: float = 0.06
 const RATTLE_PX: float = 1.0
-## He unfolds through the rise, and his stride takes over on its lowest cell (hose arm back, claw
-## forward, as in the last drawing), so his head does not jump.
+## He unfolds through the rise, and his stride takes over on its lowest cell (the row's exit_cols:
+## hose arm back as in the last drawing), so his head does not jump.
 const GROW: float = 0.12
-const OUT_PHASE: float = 0.38
-const OUT: StringName = &"rivet_slide_out"
-const OUT_TICKS: int = 12
 
 
 static func apply(rig: CutRig, dodge: RivetDodge, card: Sprite2D) -> void:
 	if dodge.move.id != MOVE:
 		return
-	var tick: int = dodge.tick(rig)
-	settle(card, dodge.move, tick, dodge.along)
-	if dodge.move.col(tick) == dodge.move.cols - 1:
-		rig.set_meta(RivetWalk.META_PH, OUT_PHASE)
-		rig.set_meta(OUT, rig.t_alive)
-
-
-## True just after a slide: he comes out of it running, though the recovery holds him to a walk's
-## speed for a few ticks (RivetWalk would stand him up in between).
-static func runs_out(rig: CutRig) -> bool:
-	var left: float = rig.get_meta(OUT, -INF)
-	var age: float = rig.t_alive - left
-	return age >= 0.0 and age <= OUT_TICKS * SimClock.TICK_DT
+	settle(card, dodge.move, dodge.tick(rig), dodge.along)
 
 
 ## The card at `tick` of a slide along the unit way `along`.
