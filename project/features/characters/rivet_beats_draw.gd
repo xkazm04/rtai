@@ -86,6 +86,8 @@ static func shape(rig: CutRig) -> Vector3:
 	if feel == null or (rig.dead and feel.beat != RivetBeats.Beat.DEATH):
 		return NO_SHAPE
 	var size: Vector2 = RivetBeatPose.scale(feel)
+	if RivetClawSheet.shows(rig.head_card, RivetClawSheet.GRAB):
+		size = Vector2.ONE  # n43 claw: he keeps his size while he grips a man
 	if rig.clips.rolling():  # the roll ball only pops: a shear would bend its spin
 		return Vector3(0.0, size.x, size.x)
 	var push: Vector2 = RivetBeatPose.push(feel)

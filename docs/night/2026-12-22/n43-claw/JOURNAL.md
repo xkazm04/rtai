@@ -47,3 +47,32 @@ by the dome against the strike grid of the same pitch.
   the first "before" take was wrong. The yard now marks its wave as an ordinary one.
 - `RivetBlow`: backhand and slam have their own drawings by the chain's hit; the street's one rake
   alternates jab and backhand (picture only). Not filmed yet.
+
+## Cycle 2 - the backhand's own contact picture, and blows on running legs
+
+- Worst thing (found by the director on `poses_p55.png`, true at p70 too): the backhand went through
+  the target on the strike grid's own cell, so the frame hit-stop holds was the jab's.
+- Fix: a fifth row, HIT, in both `rivet_blows.png` (drawings 4 and 5 of 6, first try each). He stands
+  tall and side-on, the back of the shut claw leads, the hose goes straight out behind: one line from
+  drill to fist, against the jab's low lunge with open jaws. It shows for 2.5 ticks from the contact
+  tick (longer under hit-stop), then the claw ends flung wide.
+- Cost, to judge in motion: the claw is a closed fist for those ticks.
+- Merged `n43-halves`: coil, hit, wide and raise, and the hold's hoist and overhead, have leg cuts, so
+  they ride his stride. Seize, hurl and slam-down stay whole and planted.
+- The thrown body lands with the game's own thud (`body_fall`, machines `impact_wreck_thud`).
+
+## Cycle 3 (02:35) - rivals judged on the same seed and camera; the throw
+
+- **A kept, B lost.** `finish_rival_b.mp4` against the eight-facing take of A. B's numbers are as good
+  (body 0.06 m from the claw for 8 ticks), but nobody holds anything: Rivet is bowed over the strike
+  cell and the man floats before him under the flash. A shows a grip, a lift and a throw in all eight.
+- A, claw to body per tick: 0.21 m on the contact tick, 0.06 m seize and hoist, 0.12 m overhead at
+  most (main: 0.21 m, then 0.63 m, the man never leaves his spot).
+- Faults found on A and fixed: (1) on the first throw tick the claw was already forward and the body
+  still overhead (2.0 m apart): the body now rides the claw down for 3 ticks and leaves from it;
+  (2) the impact beat's 14 % pop made him grow while he gripped: he keeps his size in the grab
+  poses; (3) one tick of the slam drawing flashed after the throw: the throw's pose outlasts the clip.
+- Rake: jab and backhand alternate with opposite swooshes; swing count and ticks as on main.
+- Boss chain (`--duel-kit=on`, p55): on main its three hits play the same three cells. Now jab,
+  backhand and slam have their own wind-up, contact and end on the same ticks. Fault fixed: the
+  street's alternation leaked into the chain's first hit; a chain always opens on the jab.

@@ -11,7 +11,8 @@ const SHORT_M: float = 0.9
 const MIN_M: float = 1.2
 const RING_M: float = 3.6
 const FAN: float = 0.35  # cos of the widest throw off his facing
-const FLIGHT: int = 13
+const WHIP: int = 3  # the throw's first ticks: the body still rides the claw, over and down
+const FLIGHT: int = 14
 const SETTLE: int = 10
 const CLAW_PX: float = 26.0
 
@@ -19,11 +20,14 @@ var hold: ClawHold
 var rig: CutRig
 var end: Vector2
 var landed: int = -1
+var machine: bool = false
 var _neck: Vector2 = Vector2(0.0, -34.0)
 var _middle: Vector2 = Vector2(0.0, -24.0)
 var _ground: Vector2
 var _side: float
 var _from: Vector2
+var _over: Vector2
+var _let_go: int = 0
 var _from_turn: float
 var _grip: Vector2
 var _fingers: Polygon2D
@@ -45,6 +49,7 @@ static func make(h: Fighter, e: KillEvent, host: ArenaRigs, stage: ArenaStage) -
 	var f: FinaleHold = FinaleHold.new()
 	var to: Vector2 = target(arena, h)
 	f.rig = rivet
+	f.machine = FinaleCue.MACHINES.has(h.archetype)
 	f.hold = ClawHold.begin(rivet, arena, melee, arena.rivet.pos.direction_to(to))
 	f._ground = h.pos * SimConst.PX_PER_M
 	f.end = (to - h.pos) * SimConst.PX_PER_M
@@ -104,21 +109,52 @@ func _carry(m: FinaleMotion, age: int) -> void:
 	m.shift = hang_at.lerp(lie_at, over) * smoothstep(-2.0, 1.0, float(age))
 	m.lift = maxf(0.0, rig.global_position.y - _ground.y - m.shift.y)
 	_from = m.shift
+	_over = m.shift
 	_from_turn = m.turn
 
 
+## The whip: from overhead to the drawn claw of the throw, which opens on its last tick.
+func _whip(m: FinaleMotion, t: int) -> bool:
+	var card: Sprite2D = rig.head_card
+	if t >= WHIP or not RivetClawSheet.shows(card, RivetClawSheet.GRAB):
+		return false
+	var u: float = (t + 1) / float(WHIP)
+	var claw: Vector2 = RivetClawSheet.grip(card) - _ground
+	m.turn = _from_turn * (1.0 - u * 0.4)
+	m.shift = _over.lerp(claw - _middle.rotated(m.turn), u * u)
+	m.shift.y -= sin(u * PI) * 10.0
+	m.lift = maxf(0.0, rig.global_position.y - _ground.y - m.shift.y)
+	_from = m.shift
+	_let_go = t + 1
+	return true
+
+
 func _fly(m: FinaleMotion, t: int) -> void:
-	var u: float = clampf(t / float(FLIGHT), 0.0, 1.0)
+	if _whip(m, t):
+		return
+	var u: float = clampf((t - _let_go) / float(FLIGHT - _let_go), 0.0, 1.0)
 	var rest: float = clampf((t - FLIGHT) / float(SETTLE), 0.0, 1.0)
 	m.shift = _from.lerp(end, u * 0.86 + 0.14 * smoothstep(0.0, 1.0, rest))
 	m.lift = sin(u * PI) * 16.0
 	m.shift.y -= m.lift
-	m.turn = _from_turn - _side * u * 0.7
+	m.turn = _from_turn * 0.6 - _side * u * 1.1
 	if t >= FLIGHT:
+		if landed < 0:
+			_thud(m.shift)
 		landed = hold.released + FLIGHT
 		m.landed = landed
 		m.turn = 0.0
 		m.fold = lerpf(0.72, 1.0, rest)
+
+
+## The body meets the pavement: its own dull thud, where it lands (the kill's sounds are over).
+func _thud(shift: Vector2) -> void:
+	if not hold.arena.has_meta(ImpactSound.KEY):
+		return
+	var play: Callable = hold.arena.get_meta(ImpactSound.KEY)
+	if play.is_valid():
+		var at: Vector2 = (_ground + shift) / SimConst.PX_PER_M
+		play.call(&"impact_wreck_thud" if machine else &"body_fall", at, hold.arena.tick)
 
 
 ## The claw again over the neck it holds, and the body over Rivet unless he faces up the screen.

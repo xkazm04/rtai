@@ -115,10 +115,10 @@ static func placed(rig: CutRig, card: Sprite2D, s: float) -> bool:
 
 static func pose(rig: CutRig, card: Sprite2D, s: float, row: int, oct: int) -> void:
 	card.hframes = COLS
-	card.vframes = ROWS
+	card.vframes = RivetBlow.Row.size() if shows(card, RivetBlow.FILE) else ROWS
 	card.frame_coords = Vector2i(RigHeadCard.OCT_FRAME[oct], row)
 	card.flip_h = RigHeadCard.OCT_FLIP[oct] == 1
-	var cell: Vector2 = card.texture.get_size() / Vector2(COLS, ROWS)
+	var cell: Vector2 = card.texture.get_size() / Vector2(COLS, card.vframes)
 	card.offset = Vector2(-cell.x * 0.5, FOOT - cell.y)
 	card.global_rotation = 0.0
 	card.global_scale = Vector2(s, s) / RivetWalk.RES

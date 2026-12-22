@@ -56,7 +56,9 @@ func shown(rig: CutRig) -> bool:
 	)
 	if released < 0 and (busy or age() >= THROW_AT):
 		released = age()
-	return not busy and (released < 0 or age() - released < HURL_TICKS)
+	# The blow's own clip may outlast the throw by a tick: its slam must not show again.
+	var still: bool = released >= 0 and rig.clips.strike_t >= 0.0
+	return not busy and (released < 0 or still or age() - released < HURL_TICKS)
 
 
 func row() -> int:

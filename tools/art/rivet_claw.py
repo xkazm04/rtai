@@ -1,7 +1,7 @@
 """Cut a generated 5x4 sheet of Rivet (chroma green) into a claw sheet (n43 claw: RivetClawSheet).
 
 usage: py -3 tools/art/rivet_claw.py <generated.png> <rivet_strike.png of the pitch> <out.png>
-         --rows=<anchor>:<dx>:<dy>,... (four) [--scale=k]
+         --rows=<anchor>:<dx>:<dy>,... (four) [--scale=k] [--more=<generated2.png>:<dx>:<dy>]
 
 Five facings in the guard sheet's order (front .. back), four pose rows. The soles sit on the foot
 line; the x of the cell's centre is his dome (`dome`, for the rows whose arms stay down) or the
@@ -10,6 +10,7 @@ The hazard collar, which the strike grid registers on, is half hidden by the fol
 moves the figure toward its facing, dy down (px of the sheet). One scale for the whole sheet: the
 dome (the widest chord of the top 28 % of row 1's figures) levelled with the strike grid's.
 Colours are levelled to the strike grid's mean. Prints cell, foot and scale.
+--more: the first row of a second generated sheet (its own scale by the dome) becomes a fifth row.
 """
 import argparse
 import statistics
@@ -45,7 +46,7 @@ def feet(a):
     return (xs[0] + xs[-1]) / 2.0
 
 
-def key(path):
+def key(path, rows=0):
     im = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     green = g - np.maximum(r, b)
@@ -60,10 +61,11 @@ def key(path):
         if size > 1500:
             sl = ndimage.find_objects(labels)[i]
             figs.append((sl, i + 1))
-    assert len(figs) == FACINGS * ROWS, "found %d figures" % len(figs)
+    rows = rows or len(figs) // FACINGS
+    assert len(figs) == FACINGS * rows, "found %d figures" % len(figs)
     figs.sort(key=lambda f: f[0][0].start + f[0][0].stop)
     out = []
-    for k in range(ROWS):
+    for k in range(rows):
         for sl, i in sorted(figs[k * FACINGS:(k + 1) * FACINGS], key=lambda f: f[0][1].start):
             grown = ndimage.binary_dilation(labels == i, iterations=2)
             part = rgba[sl[0].start - 2:sl[0].stop + 2, sl[1].start - 2:sl[1].stop + 2].copy()
@@ -80,18 +82,26 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--rows", required=True)
     ap.add_argument("--scale", type=float, default=0.0)
+    ap.add_argument("--more", default="")
     args = ap.parse_args()
     rows = [(r.split(":")[0], float(r.split(":")[1]), float(r.split(":")[2])) for r in args.rows.split(",")]
     strike = np.asarray(Image.open(args.strike).convert("RGBA"))
     sw, sh = strike.shape[1] // 3, strike.shape[0] // 8
-    figs = key(args.src)
-    ratios = [
-        dome(strike[k * sh:(k + 1) * sh, sw:2 * sw])[0] / dome(np.asarray(f))[0]
-        for k, f in enumerate(figs[:FACINGS])
-    ]
+    figs = key(args.src, ROWS)
+    want = [dome(strike[k * sh:(k + 1) * sh, sw:2 * sw])[0] for k in range(FACINGS)]
+    ratios = [want[k] / dome(np.asarray(f))[0] for k, f in enumerate(figs[:FACINGS])]
     scale = args.scale or statistics.median(ratios)
+    scales = [scale] * len(figs)
+    if args.more:
+        path, dx, dy = args.more.rsplit(":", 2)
+        extra = key(path)[:FACINGS]
+        rows.append(("dome", float(dx), float(dy)))
+        figs += extra
+        levels = [want[k] / dome(np.asarray(f))[0] for k, f in enumerate(extra)]
+        scales += [statistics.median(levels)] * FACINGS
     cells = []
     for k, f in enumerate(figs):
+        scale = scales[k]
         c = f.resize((max(1, round(f.width * scale)), max(1, round(f.height * scale))), Image.LANCZOS)
         a = np.asarray(c)
         row, face = divmod(k, FACINGS)
@@ -101,7 +111,7 @@ def main():
     half = max(max(x, c.width - x) for c, x, _ in cells)
     ncw = (int(half * 2) + PAD * 2 + 3) // 4 * 4
     nch = (int(max(c.height - y for c, _, y in cells)) + FOOT + PAD + 3) // 4 * 4
-    sheet = Image.new("RGBA", (ncw * FACINGS, nch * ROWS), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (ncw * FACINGS, nch * len(rows)), (0, 0, 0, 0))
     for k, (c, x, y) in enumerate(cells):
         row, face = divmod(k, FACINGS)
         at = (round(face * ncw + ncw / 2 - x), round((row + 1) * nch - FOOT - c.height + y))

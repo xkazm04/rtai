@@ -63,9 +63,38 @@ func test_the_held_body_stays_on_the_drawn_claw() -> void:
 			assert_almost_eq(neck.distance_to(claw), 0.0, 0.5, "octant %d age %d" % [oct, age])
 
 
+## The throw's first ticks: the body rides the claw from overhead down to where it opens.
+func test_the_whip_carries_the_body_to_the_opening_claw() -> void:
+	var rig: CutRig = _rig()
+	add_child(rig)
+	rig.head_card.texture = load(RivetStrips.DIR + "p70/" + RivetClawSheet.GRAB)
+	rig.head_card.set_meta(RivetFrames.ON, RivetStrips.DIR + "p70/" + RivetClawSheet.GRAB)
+	var held: FinaleHold = FinaleHold.new()
+	held.rig = rig
+	held.hold = _hold(rig)
+	held._side = 1.0
+	held.hold.released = ClawHold.THROW_AT
+	held._from_turn = -1.4
+	held._over = Vector2(0.0, -70.0)
+	assert_true(RivetClawSheet.placed(rig, rig.head_card, 0.72))
+	var m: FinaleMotion = FinaleMotion.new()
+	for t: int in FinaleHold.WHIP:
+		held._fly(m, t)
+	var middle: Vector2 = m.shift + held._middle.rotated(m.turn)
+	assert_almost_eq(middle.distance_to(RivetClawSheet.grip(rig.head_card)), 0.0, 0.5)
+	var at: Vector2 = m.shift
+	held._fly(m, FinaleHold.WHIP)
+	assert_lt(m.shift.distance_to(at), 12.0, "it leaves the claw from the claw")
+
+
 func test_the_thrown_body_comes_down_where_it_was_thrown() -> void:
 	var held: FinaleHold = FinaleHold.new()
-	held.hold = _hold(_rig())
+	held.rig = _rig()
+	held.hold = _hold(held.rig)
+	var heard: Array[StringName] = []
+	held.hold.arena.set_meta(
+		ImpactSound.KEY, func(id: StringName, _at: Vector2, _tick: int) -> void: heard.append(id)
+	)
 	held.hold.released = 16
 	held.end = Vector2(60.0, 10.0)
 	var m: FinaleMotion = FinaleMotion.new()
@@ -73,6 +102,8 @@ func test_the_thrown_body_comes_down_where_it_was_thrown() -> void:
 	assert_almost_eq(m.shift, held.end, Vector2(0.1, 0.1))
 	assert_eq(m.fold, 1.0)
 	assert_eq(held.landed, 16 + FinaleHold.FLIGHT)
+	held._fly(m, FinaleHold.FLIGHT + FinaleHold.SETTLE)
+	assert_eq(heard, [&"body_fall"] as Array[StringName], "one thud")
 
 
 func test_each_hit_of_the_chain_has_its_own_drawing() -> void:
@@ -84,11 +115,28 @@ func test_each_hit_of_the_chain_has_its_own_drawing() -> void:
 		rig.clips.strike_t = 0.0
 		RivetBlow.watch(rig)
 		rows.append(RivetBlow.row(rig))
-		rig.clips.strike_t = 0.14
-		RivetBlow.watch(rig)
-		rows.append(RivetBlow.row(rig))
+		for t: float in [0.101, 0.2]:
+			rig.clips.strike_t = t
+			RivetBlow.watch(rig)
+			rows.append(RivetBlow.row(rig))
 	RivetBlow._on = -1
-	assert_eq(rows, [-1, -1, 0, 1, 2, 3] as Array[int])
+	assert_eq(rows, [-1, -1, -1, 0, 4, 1, 2, 3, 3] as Array[int], "wind, contact, end of each hit")
+
+
+func test_a_chain_always_opens_on_the_jab() -> void:
+	RivetBlow._on = 1
+	var was: bool = MeleeHit.duel
+	MeleeHit.duel = true
+	var rig: CutRig = _rig()
+	for i: int in 3:
+		rig.clips.strike(rig, 0.05, 0.05, 0.1, 0)
+		rig.clips.strike_t = 0.0
+		RivetBlow.watch(rig)
+		assert_eq(RivetBlow.of(rig), RivetBlow.Kind.JAB, "bout %d" % i)
+		rig.clips.strike_t = 0.15
+		RivetBlow.watch(rig)
+	MeleeHit.duel = was
+	RivetBlow._on = -1
 
 
 func test_the_streets_rake_alternates_and_its_swoosh_with_it() -> void:
