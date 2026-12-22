@@ -172,8 +172,8 @@ func _spark(at: Vector2, along: Vector2, i: int) -> void:
 	b.hot = true
 	b.at = at
 	b.vel = along.rotated(PI + (_rnd(3 + i) - 0.5) * 1.5) * (1.5 + 3.5 * _rnd(5 + i))
-	b.rise = 0.02 + 0.035 * _rnd(7 + i)
-	b.life = 8 + roundi(8.0 * _rnd(9 + i))
+	b.rise = 0.012 + 0.025 * _rnd(7 + i)
+	b.life = 6 + roundi(6.0 * _rnd(9 + i))
 	b.size = 0.7 + 0.6 * _rnd(11 + i)
 	_add(b)
 
@@ -206,10 +206,10 @@ func _draw() -> void:
 	for line: Scratch in _lines:
 		if line.points.size() > 1:
 			_draw_scratch(line)
-	for edge: bool in [true, false]:  # all the ink, then all the dust: puffs that meet are one cloud
+	for layer: int in 3:  # the thin old dust, all the ink, all the fresh dust: one cloud, one outline
 		for b: Bit in _bits:
 			if not b.hot:
-				_draw_puff(b, edge)
+				_draw_puff(b, layer)
 	for b: Bit in _bits:
 		if b.hot:
 			_draw_spark(b)
@@ -229,12 +229,16 @@ func _draw_scratch(line: Scratch) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Opaque, so the cloud has one outline: a puff swells and then shrinks away.
-func _draw_puff(b: Bit, edge: bool) -> void:
+## Fresh dust is opaque and inked; past half its life a puff thins out where it hangs, as the
+## game's other dust does.
+func _draw_puff(b: Bit, layer: int) -> void:
 	var t: float = float(b.age) / b.life
-	var r: float = 7.0 * b.size * minf(0.45 + t * 1.6, 1.0) * (1.0 - t * t)
-	if r > 3.0:  # a last bead would read as a pebble
-		draw_circle(b.at, r + 0.9 if edge else r, INK if edge else DUST)
+	var r: float = 6.0 * b.size * (0.6 + 0.6 * t)
+	if t > 0.5:
+		if layer == 0:
+			draw_circle(b.at, r, Color(DUST, 0.7 * (1.0 - t)))
+	elif layer > 0:
+		draw_circle(b.at, r + 0.9 if layer == 1 else r, INK if layer == 1 else DUST)
 
 
 func _draw_spark(b: Bit) -> void:

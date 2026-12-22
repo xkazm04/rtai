@@ -22,6 +22,14 @@ func test_the_slide_is_chosen_before_the_roll_and_fits_the_recovery() -> void:
 	assert_gte(_slide().starts(2), motion.iframe_to, "and stays down while it cannot hit him")
 
 
+func test_its_sheet_is_loaded_before_the_first_slide() -> void:
+	var none: Array[StringName] = []
+	var sheet: String = _slide().path("p70")
+	assert_false(sheet in RivetStripWarm.paths("p70", none), "nothing more with the flag off")
+	LaunchArgs.parse(PackedStringArray(["--slide-n44=on"]))
+	assert_true(sheet in RivetStripWarm.paths("p70", none))
+
+
 func test_every_facing_has_its_touch_points() -> void:
 	for art: String in ["p55", "p70"]:
 		for part: StringName in [&"claw", &"boot"] as Array[StringName]:
@@ -38,10 +46,10 @@ func test_a_held_pose_settles_and_stays_in_bounds() -> void:
 	var card: Sprite2D = add_child_autofree(Sprite2D.new())
 	for tick: int in move.ticks:
 		card.transform = Transform2D.IDENTITY
-		RivetSlideSettle.settle(card, move, tick, 1.0)
+		RivetSlideSettle.settle(card, move, tick, Vector2.RIGHT)
 		assert_between(card.scale.y, 0.88, 1.12, "tick %d" % tick)
-		assert_lt(absf(card.rotation), 0.08)
-		assert_lt(card.position.length(), 1.0)
+		assert_lt(absf(card.rotation), 0.12)
+		assert_lt(card.position.length(), 1.1)
 
 
 func test_marks_exist_only_with_the_flag() -> void:

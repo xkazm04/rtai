@@ -71,7 +71,8 @@ The mannequin sheets are also the pose guides for the drawings (Ref 2), his run 
   run takes over on its lowest step with the same arm back. Head height no longer jumps.
 - Looked at frame by frame: out of a run, from a stand, with a pistol (gone while he slides, back in his
   hand on the first step), a shot fired two ticks after the slide (the rise is cut, the gun is there on the
-  same frame). A claw press that early did nothing in the film (not yet compared with the flag off).
+  same frame). A claw press on the recovery's last tick starts on the same frame as today, and his body runs
+  straight into it.
 - Against Torque with a bot that dodges every blow to the left (`dev/boss_mind/mind_take.tscn`,
   `GTAI_MIND_PLAN=left`): he goes out flat from under the cannon arm while it swings over him. This is the
   picture the brief asked for.
@@ -80,3 +81,18 @@ The mannequin sheets are also the pose guides for the drawings (Ref 2), his run 
 every second tick from the press; today's roll over the slide, going right, toward us and away; the street
 first, then the boss pitch. One line: *today a ball with stripes, now a robot going under a blow feet first;
 plainest sideways, weakest straight away, where his helmet hides the leg.*
+
+## Cycle 4 (12:25): the blind reader
+
+One helper, the street strip (right, toward us, away), told nothing: "a low, feet-first slide on his side, one
+hand dragging and sparking behind him, then starts to get up"; "drops into a slide with one boot out in front";
+"drops low and slides away from us". Three of three say slide: pass. Sure sideways, fairly sure for the others.
+What it called wrong, and what I did:
+
+- "Frozen, like a sticker being dragged": he now rocks 8 degrees from his back toward his boot over the
+  slide, is drawn out 6 % while he is fast, and rattles.
+- "The shadow all but disappears": it now stays as long as he lies.
+- "Two styles of dust, a column like smoke": fresh dust keeps its ink, old dust thins out as the game's does.
+- "Sparks hang like straw": lower and shorter.
+- Not fixed: straight away from us the leading leg is a stub behind his shoulder. That is the drawing, and my
+  eight image calls are spent.
