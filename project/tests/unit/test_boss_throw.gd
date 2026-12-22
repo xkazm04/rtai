@@ -73,6 +73,26 @@ func test_a_tell_is_read_where_he_stands() -> void:
 	assert_eq(BossThrow.bend(f, _stance), Transform2D.IDENTITY)
 
 
+## His rig, and the press plates on their rods, are laid from the same thrown place.
+func test_the_king_takes_his_plates_with_him() -> void:
+	var spec: BossSpec = BossSpec.shipped(&"king")
+	var f: BossFight = BossFight.new(spec, RngRegistry.new(4).stream(spec.rng), Vector2.ZERO)
+	f.start()
+	@warning_ignore("return_value_discarded")
+	f.step(AT + 14, Vector2(30, 0), 0.6)
+	f.state = BossFight.State.RECOVER
+	_stance = BossStance.new()
+	_stance.parry_tick = AT
+	_stance.parry_at = f.body.pos - Vector2(2.0, 0.0)
+	BossHurt.note(f, _stance)
+	f.phase = 0
+	assert_eq(KingBeats.stands_m(f), f.body.pos, "on the throne he is thrown in his seat")
+	f.phase = KingBeats.foot(f)
+	assert_gt(KingBeats.stands_m(f).x, f.body.pos.x + 0.2)
+	var laid: Vector2 = KingBeats.king_px(f, Vector2.ZERO)
+	assert_almost_eq(laid, BossView.ink_px(KingBeats.stands_m(f)), Vector2(0.01, 0.01))
+
+
 func test_flag_off_is_the_n39_recoil() -> void:
 	WeightFlag.forced = 0
 	var f: BossFight = _parried(5)

@@ -74,7 +74,7 @@ static func throw_m(style: StringName, s: BossFight.State, k: float, reach: floa
 func _draw() -> void:
 	if fight == null or fight.state == BossFight.State.DEFEATED:
 		return
-	var at: Vector2 = BossView.ink_px(fight.body.pos) + ViewMode.shared().lift_px(hop_m)
+	var at: Vector2 = BossView.ink_px(KingBeats.stands_m(fight)) + ViewMode.shared().lift_px(hop_m)
 	_stars(at)
 	if riding or fight.state == BossFight.State.DOWN:
 		return

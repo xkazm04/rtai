@@ -202,3 +202,17 @@ egg; the King's bust now turns over his heels as one stiff piece. Torque's and t
 have their feet in them, so they keep the (smaller) shear.
 Sim, seed 3, off against on: identical over 824 (King), 440 (Krump) and 428 (Torque) ticks.
 A street take of the arena hub was useless (no wave starts there) and is deleted.
+
+Re-filmed with the stiff turn (05:42): the crown keeps its shape, the King tips back over his heels
+and there is open street between him and Rivet for about 25 frames where main has none. Krump comes
+down further away; Torque folds a step from Rivet instead of under his feet. In all three the bot
+counters within a few ticks of the parry, so much of the hang is the counter's throw. Page clips
+and strips remade. A second street take also missed the pit (the bot never left the armoury);
+deleted, the third uses `foe_film`, which is made for the pile driver.
+
+## Cycle 11 (05:49 - 05:56): his plates go with him
+
+Fresh look at the King's strip: his press plates' rods were laid from the sim's place, so while he
+was thrown back they hung in the air beside him (frames 273 and 280). They now start where his feet
+are drawn, tested. His contact shadow already followed. Krump's shield, sparks and blade marks were
+checked in the films: nothing hangs loose.
