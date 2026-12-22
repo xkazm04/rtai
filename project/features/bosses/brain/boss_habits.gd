@@ -18,6 +18,8 @@ const IDS: Array[StringName] = [KITE, ORBIT, TURTLE, HIDE, ROLL_SPAM, HUG, RUSH,
 ## The boss's body radius (BossHook hands it in each tick): hug is measured to his skin.
 var body_r: float = 0.0
 var table: BossBrainTable
+## n43: a floor under a level the lasting record vouches for (BossMind); empty = none.
+var lasting: Dictionary[StringName, float] = {}
 var _level: Dictionary[StringName, float] = {}
 var _peak: Dictionary[StringName, float] = {}
 
@@ -59,7 +61,9 @@ func holds(id: StringName, read: BossRead) -> bool:
 
 
 func level(id: StringName) -> float:
-	return _level.get(id, 0.0)
+	var now: float = _level.get(id, 0.0)
+	var known: float = lasting.get(id, 0.0)
+	return maxf(now, known)
 
 
 ## The strongest habit, or &"" while none has reached the floor.

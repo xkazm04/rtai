@@ -1166,3 +1166,13 @@
 {"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light grows by the car-past-a-crowd film scene","to":227}
 {"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light grows by the exact mattes of the contrast sheet and the crowd of the film scene","to":300}
 {"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light grows by the three-phase film mode of the room sheet","to":307}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/features/bosses/brain/boss_brain.gd","from":204,"metric":"files_past_soft_cap","reason":"n43 bossmind: BossBrain mounts and hashes the shared player model; dev/boss_mind is the habit-bot lab that measures it","to":220}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/dev/boss_mind","from":0,"metric":"dev_loc","reason":"n43 bossmind: BossBrain mounts and hashes the shared player model; dev/boss_mind is the habit-bot lab that measures it","to":258}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/dev/boss_mind","from":0,"metric":"dev_loc","reason":"n43 bossmind: a scene that films the habit bot in the arena","to":278}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/dev/boss_mind/mind_take.gd","from":0,"metric":"unused_class_names","reason":"n43 bossmind: a scene that films the habit bot in the arena","to":1}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/dev/boss_mind","from":0,"metric":"dev_loc","reason":"n43 bossmind: a habit bot with a human reaction","to":294}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/features/bosses/brain/mind/boss_mind.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 bossmind: the greeting after a death, and the lab's death ticks","to":205}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/dev/boss_mind","from":0,"metric":"dev_loc","reason":"n43 bossmind: the greeting after a death, and the lab's death ticks","to":298}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/features/bosses/brain/mind/boss_mind.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 bossmind: greeting on evidence only, one fade a loss","to":209}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/features/bosses/brain/mind/boss_mind.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 bossmind: the line he says to a Rivet who comes back","to":211}
+{"branch":"n43-bossmind","date":"2026-12-22","file":"project/tests/integration/test_boss_mind.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 bossmind: the line he says to a Rivet who comes back","to":201}

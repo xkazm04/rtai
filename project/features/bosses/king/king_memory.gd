@@ -21,6 +21,8 @@ var most: float = 1.0
 var swap: Dictionary = {}
 var score: Dictionary[StringName, float] = {}
 var tally: Dictionary[StringName, int] = {LANDED: 0, BLOCKED: 0, PARRIED: 0, MISSED: 0}
+## n43: the model every boss shares keeps the scores instead (BossMind); null = his own.
+var mind: BossMind = null
 var _base: Dictionary[StringName, float] = {}
 
 
@@ -52,6 +54,8 @@ func note(spec: BossSpec, a: BossAttack, how: StringName) -> void:
 	if not on() or a.damage <= 0.0:
 		return
 	tally[how] = tally.get(how, 0) + 1
+	if mind != null:
+		return  # n43: the shared record scores the blow, the picker asks it
 	for id: StringName in score:
 		score[id] *= keep
 	var was: float = score.get(a.id, 0.0)
@@ -67,6 +71,8 @@ func note(spec: BossSpec, a: BossAttack, how: StringName) -> void:
 
 ## The pick-weight factor of row `id` now.
 func factor(id: StringName) -> float:
+	if mind != null:
+		return mind.sees.id_k(id)
 	var s: float = score.get(id, 0.0)
 	return clampf(1.0 + k * s, least, most)
 

@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "03",
+  "purpose": "The boss's model of the player (--bossmind-n43): bots with one habit, a switch in mid-fight and retries, headless; and the same bots to film.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/bosses/mind.mjs"
+  ]
+}

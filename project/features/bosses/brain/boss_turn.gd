@@ -50,7 +50,7 @@ static func aim(f: BossFight, want: Vector2) -> Vector2:
 static func track(f: BossFight, target: Vector2) -> void:
 	if f.track != null and f.track.begin(f, target):
 		return
-	var d: Vector2 = target - f.body.pos
+	var d: Vector2 = target + BossMind.aside(f, target) - f.body.pos
 	if d.length() > 0.01:
 		f.aim = aim(f, d.normalized())
 		f.body.facing = f.aim

@@ -33,7 +33,7 @@ static func pick(
 		why = NONE
 		if fight.t >= gap(fight):
 			pool = _ready(fight, read.dist)
-	var a: BossAttack = _roll(pool, habits, rng, fight.moves)
+	var a: BossAttack = _roll(pool, habits, rng, fight.moves, BossMind.of(fight))
 	if a != null and brain != null:
 		brain.why = credit(a, habits) if why == NONE else why
 	return a
@@ -92,16 +92,26 @@ static func _chain(fight: BossFight, dist: float) -> Array[BossAttack]:
 
 ## `moves` (may be null) scales each row by its pick_k (1 for every boss but one that learns).
 static func _roll(
-	pool: Array[BossAttack], habits: BossHabits, rng: RandomNumberGenerator, moves: BossMoves = null
+	pool: Array[BossAttack],
+	habits: BossHabits,
+	rng: RandomNumberGenerator,
+	moves: BossMoves = null,
+	mind: BossMind = null
 ) -> BossAttack:
 	var total: float = 0.0
 	for a: BossAttack in pool:
-		total += weight(a, habits) * (moves.pick_k(a.id) if moves != null else 1.0)
+		total += weight(a, habits) * _own_k(a, moves, mind)
 	if total <= 0.0:
 		return null
 	var roll: float = rng.randf() * total
 	for a: BossAttack in pool:
-		roll -= weight(a, habits) * (moves.pick_k(a.id) if moves != null else 1.0)
+		roll -= weight(a, habits) * _own_k(a, moves, mind)
 		if roll <= 0.0:
 			return a
 	return pool.back()
+
+
+## The boss script's own factor on a row and, under n43, the record's: what works on this Rivet.
+static func _own_k(a: BossAttack, moves: BossMoves, mind: BossMind) -> float:
+	var k: float = moves.pick_k(a.id) if moves != null else 1.0
+	return k * mind.sees.row_k(a) if mind != null else k
