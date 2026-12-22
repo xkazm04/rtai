@@ -3,6 +3,7 @@ extends GutTest
 const SHIPPED_N43: Array[String] = [
 	"bossmind", "claw", "conductor", "halves", "hunt", "hunters", "run", "street", "weight"
 ]
+const SHIPPED_N44: Array[String] = ["impact", "roll", "seen", "solid", "stand", "turns"]
 
 
 func test_n40_on_implies_n39() -> void:
@@ -83,9 +84,16 @@ func test_shipped_defaults_equal_the_reviewed_profile_and_preserve_switches() ->
 	assert_true(SquadCarBreak.enabled())
 	var defaults: Array[String] = ReplayLog.launch_flags()
 	_assert_default_lanes(defaults)
-	LaunchArgs.parse(["--n43=on"])
+	LaunchArgs.parse(["--n44=on"])
 	assert_eq(ReplayLog.launch_flags(), defaults)
+	LaunchArgs.parse(["--n44=off"])
+	assert_true(LaunchArgs.on("--conductor-n43"))
+	assert_false(LaunchArgs.on("--solid-n44"))
+	var night: Array[String] = ReplayLog.launch_flags()
+	LaunchArgs.parse(["--n43=on"])
+	assert_eq(ReplayLog.launch_flags(), night)
 	LaunchArgs.parse(["--n43=off"])
+	assert_false(LaunchArgs.on("--solid-n44"))
 	assert_true(LaunchArgs.on("--mind-n42"))
 	assert_false(LaunchArgs.on("--conductor-n43"))
 	var before: Array[String] = ReplayLog.launch_flags()
@@ -132,9 +140,7 @@ func test_n43_builds_on_n42_and_leaves_the_held_light_off() -> void:
 	assert_eq(NightUmbrella.expand(out), out)
 
 
-func test_n44_is_opt_in_and_builds_on_n43() -> void:
-	for arg: String in NightUmbrella.expand(PackedStringArray([])):
-		assert_false(arg.contains("n44"), arg)
+func test_n44_builds_on_n43_and_leaves_the_slide_off() -> void:
 	var out: PackedStringArray = NightUmbrella.expand(
 		PackedStringArray(["--n44=on", "--turns-n44=off"])
 	)
@@ -142,11 +148,16 @@ func test_n44_is_opt_in_and_builds_on_n43() -> void:
 		assert_has(out, want)
 	for held: String in ["--light-n43=off", "--slide-n44=off"]:
 		assert_has(out, held)
+	assert_has(NightUmbrella.expand(PackedStringArray(["--slide-n44=on"])), "--slide-n44=on")
+	assert_eq(NightUmbrella.expand(out), out)
 
 
 func _assert_default_lanes(defaults: Array[String]) -> void:
 	for id: String in SHIPPED_N43:
 		assert_eq(LaunchArgs.value("--%s-n43" % id), "on", id)
+	for id: String in SHIPPED_N44:
+		assert_eq(LaunchArgs.value("--%s-n44" % id), "on", id)
+	assert_false(LaunchArgs.on("--slide-n44"))
 	assert_false(LightN43.on())
 	assert_false(LaunchArgs.on("--hunters-plans"))
 	for id: String in ["acting", "contact", "mind", "finales"]:

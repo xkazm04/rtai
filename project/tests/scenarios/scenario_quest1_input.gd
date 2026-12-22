@@ -6,7 +6,7 @@ extends Scenario
 ## replays bit-identically on a fresh session (SIM-05). Leaves quest1-input.json.
 
 const BEFORE: String = "1111b382a4df6c875c9e75718faa4c281cbd340b947ab5905982691691f8bbb2"
-const PROMOTED: String = "dcb2e76a37860eb0241dc4873a8c5758017df2edc8863daed2d652e20e11bdea"
+const PROMOTED: String = "1eefa04ff62a1d52913dc85708479f99b84657e05ecdfc335cafc7a1d17b2f95"
 const EVIDENCE_FILE: String = "quest1-input.json"
 const TIMEOUT_TICKS: int = 25 * 60 * SimClock.TICK_RATE
 const LOAD_BEAT: String = "b4-dock"

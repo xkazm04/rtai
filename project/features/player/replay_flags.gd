@@ -31,8 +31,10 @@ static func restore(header: Dictionary, controls: PackedStringArray) -> bool:
 	)
 	# Header-bearing tapes predating promotion omitted the disabled night.
 	var previous: PackedStringArray = []
+	if has_flags and not flags.has("--n44") and not flags.has("--n44=on"):
+		previous = PackedStringArray(["--n44=off"])
 	if has_flags and not flags.has("--n43") and not flags.has("--n43=on"):
-		previous = PackedStringArray(["--n43=off"])
+		previous += PackedStringArray(["--n43=off"])
 	if has_flags and not flags.has("--n42") and not flags.has("--n42=on"):
 		previous += PackedStringArray(["--n42=off"])
 		if not flags.has("--n41") and not flags.has("--n41=on"):

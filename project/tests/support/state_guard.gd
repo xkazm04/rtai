@@ -22,14 +22,18 @@ static func comparison_flags(extra: Array[String] = []) -> Array[String]:
 		"--conductor-n43=off",
 		"--hunt-n43=off",
 		"--hunters-n43=off",
+		"--impact-n44=off",
 		"--meter-n41=off",
 		"--mind-n42=off",
 		"--n41=off",
 		"--n42=off",
 		"--n43=off",
+		"--n44=off",
 		"--relay-n41=off",
 		"--run-n43=off",
-		"--squad-n41=off"
+		"--solid-n44=off",
+		"--squad-n41=off",
+		"--turns-n44=off"
 	]
 	flags.append_array(extra)
 	flags.sort()

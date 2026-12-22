@@ -23,7 +23,11 @@ static func expand(args: PackedStringArray) -> PackedStringArray:
 	# Explicit earlier profiles keep their original defaults. Disabling only the newest
 	# night leaves the promoted one before it active on a normal launch.
 	var older: bool = _given(out, "--n40") != "" or _given(out, "--n39") != ""
-	# Run 44 is opt-in and builds on the promoted night 43.
+	if _given(out, "--n44") == "" and registry.on("--n44", false, ""):
+		var earlier: bool = older or comparison
+		for night: String in ["--n43", "--n42", "--n41"]:
+			earlier = earlier or _given(out, night) != ""
+		out += PackedStringArray(["--n44=off" if earlier else "--n44=on"])
 	if _given(out, "--n44") == "on" and _given(out, "--n43") == "":
 		out += PackedStringArray(["--n43=on"])
 	if _given(out, "--n43") == "" and registry.on("--n43", false, ""):
@@ -44,8 +48,7 @@ static func expand(args: PackedStringArray) -> PackedStringArray:
 	_set_lanes(out, registry, _given(out, "--n41"), "-n41")
 	_set_lanes(out, registry, _given(out, "--n42"), "-n42")
 	_set_lanes(out, registry, _given(out, "--n43"), "-n43")
-	if _given(out, "--n44") != "":
-		_set_lanes(out, registry, _given(out, "--n44"), "-n44")
+	_set_lanes(out, registry, _given(out, "--n44"), "-n44")
 	return out
 
 
