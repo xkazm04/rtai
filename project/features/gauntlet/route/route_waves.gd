@@ -51,8 +51,8 @@ func step(stage: ArenaStage, tick: int) -> void:
 	for wave: GauntletLiveWave in _live:
 		var live: RouteLiveWave = wave as RouteLiveWave
 		if live.goal.step(live, tick):
-			live.break_off(stage, tick)
 			RouteStreet.open_seam(_street, stage.arena)
+			live.break_off(stage, tick)
 			_next_wave_tick = -1  # it is won: nobody walks in on the rout
 			Log.info("gauntlet", "goal %s met, tick %d" % [live.goal.rule().id, tick])
 	var gone: Array[Fighter] = _orders.gone(stage.arena)

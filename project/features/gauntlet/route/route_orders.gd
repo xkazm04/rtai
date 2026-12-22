@@ -20,7 +20,7 @@ const EDGE_M: float = 1.2
 
 ## How much a bot is drawn to a caller or a gun, and to a man who is running off.
 const WANTED_PULL: float = 4.0
-const RUNNER_PULL: float = 0.2
+const RUNNER_PULL: float = 0.0
 
 ## Ids of those the goal is about.
 var wanted: Array[int] = []
@@ -28,6 +28,8 @@ var wanted: Array[int] = []
 var posts: Dictionary[int, Vector2] = {}
 ## runner id -> the tick he broke.
 var runners: Dictionary[int, int] = {}
+## runner id -> the way he runs (-1 or 1), chosen once: away from Rivet if that road is long enough.
+var heading: Dictionary[int, float] = {}
 
 
 static func of(arena: CombatArena) -> RouteOrders:
@@ -54,17 +56,23 @@ static func can_run(squad: ArenaSquad, foe: Fighter) -> bool:
 	return foe.alive() and squad.owns(foe) and squad.mind_for(foe).agent.arch.speed_mps > 0.0
 
 
-func break_off(foe: Fighter, tick: int) -> void:
+func break_off(foe: Fighter, tick: int, rivet_x: float, road: Rect2) -> void:
 	@warning_ignore("return_value_discarded")
 	posts.erase(foe.id)
 	if not runners.has(foe.id):
 		runners[foe.id] = tick
+		var east: bool = foe.pos.x >= rivet_x
+		var room: float = road.end.x - rivet_x if east else rivet_x - road.position.x
+		if room < OUT_M + EDGE_M * 2.0:
+			east = not east  # his end of the street is still in the picture: he runs past
+		heading[foe.id] = 1.0 if east else -1.0
 
 
 func clear() -> void:
 	wanted.clear()
 	posts.clear()
 	runners.clear()
+	heading.clear()
 
 
 ## True when the order drove `h` this tick (his own brain stays out).
@@ -76,7 +84,7 @@ func step(h: Fighter, arena: CombatArena, squad: ArenaSquad, map: GuardRouteMap)
 		return false
 	if runners.has(h.id):
 		_quiet(mind, h)
-		_run(mind, h, squad, map)
+		_run(mind, h, squad, map, heading[h.id])
 		return true
 	if not posts.has(h.id) or h.pos.distance_to(arena.rivet.pos) < FIGHT_M:
 		return false
@@ -114,11 +122,12 @@ static func _quiet(mind: SquadMind, h: Fighter) -> void:
 	h.cooldown = maxi(h.cooldown, SimClock.TICK_RATE)
 
 
-static func _run(mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRouteMap) -> void:
+static func _run(
+	mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRouteMap, side: float
+) -> void:
 	var pit: EnemyPit = squad.pit
 	var region: Rect2 = map.region()
-	var east: bool = h.pos.x >= pit.rivet_pos.x
-	var end_x: float = region.end.x - EDGE_M if east else region.position.x + EDGE_M
+	var end_x: float = region.end.x - EDGE_M if side > 0.0 else region.position.x + EDGE_M
 	mind.motion = EnemyAgent.State.PANIC
 	mind.agent.state = EnemyAgent.State.PANIC
 	var want: Vector2 = mind.walk_to(Vector2(end_x, h.pos.y), map)

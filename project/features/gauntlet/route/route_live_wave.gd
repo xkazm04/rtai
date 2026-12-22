@@ -60,7 +60,7 @@ func break_off(stage: ArenaStage, tick: int) -> void:
 	var orders: RouteOrders = RouteOrders.of(stage.arena)
 	for foe: Fighter in members:
 		if RouteOrders.can_run(stage.arena.squad_ai, foe):
-			orders.break_off(foe, tick)
+			orders.break_off(foe, tick, stage.arena.rivet.pos.x, stage.arena.squad_ai.pit.bounds)
 
 
 ## Drops the members that have run off the street; they were never beaten and pay nothing.
