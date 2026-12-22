@@ -171,6 +171,14 @@
       "z": 400
     },
     {
+      "canvas": "actors",
+      "doc": "Rivet's own drawing printed once more over everything on this canvas, not at full strength (n44 seen): what passes in front of him is thinned over his outline",
+      "drawn_by": "RivetSeen (features/characters, --seen-n44)",
+      "id": "hero_over",
+      "status": "live",
+      "z": 500
+    },
+    {
       "canvas": "light",
       "doc": "the time-of-day grade (multiply; day = white)",
       "drawn_by": "LightLayer grade rect",

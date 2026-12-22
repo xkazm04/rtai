@@ -119,7 +119,7 @@ func _draw() -> void:
 			done[h.prop] = true
 			_floor._prop(self, base + h.prop.at, h.prop)
 	for h: Hit in _hits:
-		if CoverUpperCard.draw_hidden(self, h):
+		if RivetSeen.shows_through(h.rig) or CoverUpperCard.draw_hidden(self, h):  # n44
 			continue
 		for cut: PackedVector2Array in h.cut:
 			for part: PackedVector2Array in Geometry2D.intersect_polygons(
