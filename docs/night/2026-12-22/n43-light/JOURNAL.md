@@ -100,3 +100,14 @@ on main.
 - 37 poses at 70 degrees, seed 1, light off -> on (median): bosses 31.6 -> 36.9, Rivet 29.5 -> 36.8. More than 3 % under main:
   the King's drawing 3 times, because his empty car goes dark behind him (his own body: 42.5 -> 43.8, one pose of five 4 %
   under); Rivet 3 times, each behind a magnet or behind Torque. He now has his own light in Torque's second phase.
+
+## Cycle 7 (05:31-05:53, closed 07:15)
+
+- A rolling Rivet still threw a detached oval on the street: the fade asked `c_tuck`, which is low at both ends of a roll,
+  and my test asked the same thing. Both now ask `rig.clips.rolling()`. Seen on the retaken street clip: the ball has only
+  its contact shadow.
+- Final sheets, seed 1, 37 poses a pitch, light off -> on (median): 70 degrees bosses 31.6 -> 36.9, Rivet 29.5 -> 36.8;
+  55 degrees bosses 31.5 -> 35.4, Rivet 29.7 -> 36.9.
+- Rivet behind Torque in phase 2 is still 7 to 10 % under main at 70 degrees (16 to 21 % at 55): his own light did not
+  help, because the ground round his legs is the thrown shadow. Thinner ink under the feet was the next step; not applied.
+- A second blind read was prepared and did not run: the session hung from 05:53 to 07:12.

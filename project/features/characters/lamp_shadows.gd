@@ -161,9 +161,11 @@ static func grounded(body: Node2D) -> float:
 	var rig: CutRig = body as CutRig
 	if rig == null:
 		return 1.0
+	if rig.clips.rolling():
+		return 0.0
 	var lift: float = rig.get_meta(RigCastShadows.CAST_LIFT, 0.0)
 	var up: float = absf(lift) / maxf(RigCastShadows.hip_px(rig), 1.0)
-	return (1.0 - smoothstep(0.15, 0.5, rig.c_tuck)) * (1.0 - smoothstep(0.35, 1.0, up))
+	return 1.0 - smoothstep(0.35, 1.0, up)
 
 
 func _draw() -> void:
