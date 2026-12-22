@@ -38,7 +38,9 @@ func test_a_clear_wave_comes_at_once() -> void:
 func test_a_group_comes_on_its_clock() -> void:
 	var wave: RouteLiveWave = _wave(&"caller", 12)
 	var gap: int = wave.goal.rule().gap_ticks
-	assert_eq(_enter(wave, 100, 6), 6)
+	var first: int = wave.goal.first_group(12)
+	assert_between(first, 6, 11, "some of them come later")
+	assert_eq(_enter(wave, 100, first), first)
 	assert_eq(wave.goal.release(wave, 100 + gap - 1), 0)
 	assert_eq(wave.goal.release(wave, 100 + gap), wave.goal.rule().group)
 	assert_eq(wave.goal.groups, 1)
@@ -47,7 +49,7 @@ func test_a_group_comes_on_its_clock() -> void:
 
 func test_a_lull_calls_the_next_group_early() -> void:
 	var wave: RouteLiveWave = _wave(&"caller", 12)
-	assert_eq(_enter(wave, 100, RouteGoal.LULL), 6)
+	assert_eq(_enter(wave, 100, RouteGoal.LULL), wave.goal.first_group(12))
 	assert_eq(wave.goal.release(wave, 110), wave.goal.rule().group)
 	assert_eq(wave.goal.release(wave, 111), 0, "one breath between two groups")
 
@@ -73,3 +75,14 @@ func test_the_guns_are_silent_when_both_are_wrecks() -> void:
 	assert_false(wave.goal.step(wave, 5))
 	wave.goal.marked[1].hp = 0.0
 	assert_true(wave.goal.step(wave, 6))
+
+
+func test_the_slip_leaves_the_top_to_a_real_boss() -> void:
+	var waves: RouteWaves = RouteWaves.new()
+	var goal: RouteGoal = _wave(&"clear", 1).goal
+	goal.block.boss = true
+	assert_false(RouteGoalHud.under_boss_bar(waves, goal), "the war machine has no bar")
+	waves.bosses = GauntletBoss.new()
+	assert_true(RouteGoalHud.under_boss_bar(waves, goal))
+	goal.block.boss = false
+	assert_false(RouteGoalHud.under_boss_bar(waves, goal))

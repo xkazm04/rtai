@@ -123,7 +123,7 @@ func _node(block: RouteBlock, taken: Array[RouteBlock]) -> void:
 		var digit: String = tr("GAUNTLET__SLOT").format({"slot": ways.find(block) + 1})
 		draw_string(
 			ThemeDB.fallback_font,
-			p + Vector2(r + 7, 7),
+			p + Vector2(r + 13, 7),
 			digit,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,

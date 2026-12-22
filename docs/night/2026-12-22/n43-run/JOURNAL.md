@@ -90,3 +90,19 @@ Run-end card: "Road: 2 of 4 goals met" and the loudest block won. Card words 22 
 
 Merged n43-hunt again (its replay line moved): `combat_arena.gd` keeps hunt's place for `settle` and hunters'
 `SquadMemory` after the duel.
+
+## Cycle 5 (04:05 to 04:35): what the film and the numbers showed
+
+Film: caller wave, seed 3, loud, expert, tick 1640, 20 s.
+- Worst: nobody could tell who the caller was. His pointer and his call arcs were drawn with 32 px a metre while
+  the fight draws at 48, so they stood a third of the street away, off the picture. They go through the view's own
+  transform now, and so does the arrow at the edge. A test holds the pointer over the man.
+- "Scrap 20" ran out of the status panel: it moved to the health row, where there is room.
+- On the cards one wide officer shrank alone: all of a card's figures share one scale now.
+- With `--gauntlet-boss` the goal slip sat on the boss's bar: it stays away there.
+
+Numbers: does the risk on a card tell the truth? Least squares over 423 blocks (b5, all, long; wave, bot and road
+taken out), hp lost against a caller block: hold +16, guns +22, quick +23, clear +28. The table rated them 2, 2, 1, 0.
+- 70 % of a caller's men are there at once instead of half: clear costs +12 now, not +28 (b6, 293 blocks, +-4).
+- Ratings follow the measure at about 10 hp a point: caller 0, hold, clear and quick 1, guns 3; riot line and
+  rifle team 0, machine crew and double shift 2.

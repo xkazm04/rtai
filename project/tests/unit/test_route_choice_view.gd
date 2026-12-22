@@ -125,3 +125,19 @@ func test_the_slip_counts_down_a_held_block() -> void:
 	assert_eq(RouteGoalHud.status(wave, entry.session.tick()), "25 s to hold")
 	wave.goal.state = RouteGoal.State.MET
 	assert_eq(RouteGoalHud.status(wave, entry.session.tick()), "They run!")
+
+
+## The fight draws at Ink's 48 px a metre; the marks once used the city's 32 and pointed at nobody.
+func test_the_pointer_stands_over_the_man() -> void:
+	var foe: Fighter = Fighter.new()
+	foe.pos = Vector2(40.0, 3.0)
+	assert_almost_eq(RouteMarks.over(foe).x, FoeStunView.px(foe.pos).x, 0.01)
+	var fight: Node2D = Node2D.new()
+	fight.scale = Vector2(0.5, 0.5)
+	fight.position = Vector2(100, 20)
+	add_child_autofree(fight)
+	var marks: RouteMarks = RouteMarks.new()
+	fight.add_child(marks)
+	marks.set_process(false)
+	var at: Vector2 = fight.position + FoeStunView.px(foe.pos) * 0.5
+	assert_almost_eq(marks.on_screen(foe), at, Vector2.ONE * 0.1)

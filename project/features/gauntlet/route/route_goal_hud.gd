@@ -16,6 +16,7 @@ const SAY_TICKS: int = 130
 
 var waves: RouteWaves
 var arena: CombatArena
+var marks: RouteMarks  # knows the fight's camera
 var _said_tick: int = -10000
 var _seen: RouteGoal = null
 var _state: RouteGoal.State = RouteGoal.State.OPEN
@@ -49,11 +50,17 @@ func _draw() -> void:
 	if goal.state != _state:
 		_state = goal.state
 		_said_tick = arena.tick
-	_plate(wave, goal)
+	if not under_boss_bar(waves, goal):
+		_plate(wave, goal)
 	if goal.state == RouteGoal.State.OPEN:
 		for foe: Fighter in goal.marked:
 			if foe.alive():
-				_point(foe.pos)
+				_point(marks.on_screen(foe))
+
+
+## A real boss (--gauntlet-boss) hangs his own bar where the slip would be: it says enough.
+static func under_boss_bar(w: RouteWaves, goal: RouteGoal) -> bool:
+	return goal.block.boss and w.bosses != null
 
 
 ## Large with the goal's name while the wave comes in and when it is met or missed; in between only
@@ -129,8 +136,7 @@ func _say(at: Vector2, words: String, px: int, ink: Color) -> void:
 
 
 ## The arrow on the edge of the picture toward a mark that stands outside it.
-func _point(at_m: Vector2) -> void:
-	var at: Vector2 = get_viewport().get_canvas_transform() * (at_m * SimConst.PX_PER_M)
+func _point(at: Vector2) -> void:
 	var frame: Rect2 = Rect2(Vector2.ZERO, size).grow(-EDGE)
 	frame = frame.grow_side(SIDE_TOP, -70.0)
 	if frame.has_point(at):

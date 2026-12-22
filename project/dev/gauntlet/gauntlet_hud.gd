@@ -68,12 +68,12 @@ func _process(_delta: float) -> void:
 	var tick: int = session.stage.tick
 	var left: float = waves.seconds_left(tick)
 	_time.text = tr("GAUNTLET__TIMER").format({"seconds": "%.1f" % waves.wave_seconds(tick)})
-	if run.purse != null:  # wk 02 CL-09: the run's scrap beside the wave clock
-		_time.text += "   " + tr("GAUNTLET__SCRAP").format({"scrap": run.purse.left()})
 	_time.self_modulate = PlayerGuardView.AMBER if left >= 0.0 and left <= 10.0 else PAPER
 	_health.text = tr("GAUNTLET__HEALTH").format(
 		{"hp": mini(ceili(rivet.hp), roundi(rivet.max_hp)), "max_hp": roundi(rivet.max_hp)}
 	)
+	if run.purse != null:  # wk 02 CL-09: the run's scrap, on the row with room for it
+		_health.text += "      " + tr("GAUNTLET__SCRAP").format({"scrap": run.purse.left()})
 	_hp.value = clampf(rivet.hp / rivet.max_hp, 0.0, 1.0)
 	var clock: Overclock = Overclock.of(session.stage.arena)
 	_hp.tail = clock.reclaim.pool / rivet.max_hp if clock != null else 0.0

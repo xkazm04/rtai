@@ -33,17 +33,26 @@ func _draw() -> void:
 	for foe: Fighter in goal.marked:
 		if not foe.alive():
 			continue
-		var up: float = GUN_M if foe.machine else HEAD_M
-		var at: Vector2 = (foe.pos + Vector2.UP * up) * SimConst.PX_PER_M
+		var at: Vector2 = over(foe)
 		var age: int = arena.tick - goal.last_call
 		if goal.rule().id == RouteGoal.CALLER and goal.last_call >= 0 and age < CALL_TICKS:
 			SquadMarksView._shout(self, at, float(age) / CALL_TICKS, SquadMarksView.SHOUT_R_N40)
 		_pointer(at + Vector2(0, -8 + 3.0 * sin(arena.tick * 0.12)))
 
 
+## The point over a man's or a gun's head, in this layer's px (the fight's own scale).
+static func over(foe: Fighter) -> Vector2:
+	return FoeStunView.px(foe.pos + Vector2.UP * (GUN_M if foe.machine else HEAD_M))
+
+
+## Where `foe` stands on the screen.
+func on_screen(foe: Fighter) -> Vector2:
+	return get_global_transform_with_canvas() * FoeStunView.px(foe.pos)
+
+
 func _pointer(tip: Vector2) -> void:
-	var body: PackedVector2Array = [tip, tip + Vector2(-12, -17), tip + Vector2(12, -17)]
+	var body: PackedVector2Array = [tip, tip + Vector2(-17, -25), tip + Vector2(17, -25)]
 	draw_colored_polygon(body, PaletteTokens.shared().color(&"vermilion"))
 	@warning_ignore("return_value_discarded")
 	body.append(tip)
-	draw_polyline(body, PaletteTokens.shared().color(&"ink"), 3.0, true)
+	draw_polyline(body, PaletteTokens.shared().color(&"ink"), 4.0, true)

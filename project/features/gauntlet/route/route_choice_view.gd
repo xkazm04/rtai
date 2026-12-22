@@ -28,8 +28,7 @@ static func mount(
 	if not w is RouteWaves:
 		return null
 	@warning_ignore_start("return_value_discarded")
-	RouteGoalHud.mount(hud, w, arena)
-	RouteMarks.mount(fx, w, arena)
+	RouteGoalHud.mount(hud, w, arena).marks = RouteMarks.mount(fx, w, arena)
 	@warning_ignore_restore("return_value_discarded")
 	if not w.manual_picks:
 		return null

@@ -66,7 +66,7 @@ func _draw() -> void:
 	draw_line(Vector2(PAD, 350), Vector2(size.x - PAD, 350), Color(INK, 0.4), 1.0)
 	RouteGlyph.pay(self, block.reward_id(), Vector2(PAD + 13, 374), 12.0, INK)
 	_say(Vector2(PAD + 38, 382), _pay, 168, 23)
-	RouteGlyph.risk(self, block.risk(), Vector2(size.x - PAD, 374), 7.5, INK)
+	RouteGlyph.risk(self, block.risk(), Vector2(size.x - PAD - 10, 374), 7.5, INK)
 	draw_set_transform(Vector2.ZERO)
 	if has_focus() or is_hovered():
 		draw_rect(Rect2(Vector2(8, 9), size - Vector2(16, 17)), INK, false, 3.0)
@@ -124,11 +124,15 @@ func _draw_figures() -> void:
 	if line.is_empty():
 		return
 	var step: float = (size.x - PAD * 2) / line.size()
+	var k: float = 10.0  # one scale for all of them, so a big man looks big
+	for kind: StringName in line:
+		var seen: Texture2D = RouteFigures.of(kind)
+		if seen != null:
+			k = minf(k, minf(FIGURE_PX / seen.get_height(), (step - COUNT_PX) / seen.get_width()))
 	for i: int in line.size():
 		var tex: Texture2D = RouteFigures.of(line[i])
 		var x: float = PAD + step * i
 		if tex != null:
-			var k: float = minf(FIGURE_PX / tex.get_height(), (step - COUNT_PX) / tex.get_width())
 			var box: Vector2 = tex.get_size() * k
 			draw_texture_rect(tex, Rect2(Vector2(x, FEET_Y - box.y), box), false)
 			x += box.x + 2.0
