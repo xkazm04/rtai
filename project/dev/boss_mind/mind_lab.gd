@@ -52,8 +52,11 @@ func _fight(plan: String, salt: int, retry: int) -> Dictionary:
 	watch.boss = bot.hook
 	s.stage.hooks.append(watch)
 	s.world.loop().set_input(bot)
+	var died: Array[int] = []
 	for tick: int in _whole("s", 120) * 60:
 		s.step()
+		if s.stage.deaths > died.size():
+			died.append(s.tick())
 		if bot.hook.defeated_tick >= 0:
 			break
 	var out: Dictionary = {
@@ -62,6 +65,7 @@ func _fight(plan: String, salt: int, retry: int) -> Dictionary:
 		"retry": retry,
 		"ticks": s.tick(),
 		"deaths": s.stage.deaths,
+		"died": died,
 		"hp": bot.hook.fight.hp_frac(),
 		"hash": s.world.loop().state_hash(),
 		"log": watch.lines,

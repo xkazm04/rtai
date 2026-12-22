@@ -176,3 +176,18 @@ against the parry on the count: bets that got through from 47 % to 100 %, with f
 *The bad clip explained.* The film scene and the lab play the same fight blow for blow (checked on 21 exchanges). The
 clip was off because the reacting bot, added between planning and filming, draws one more number per blow. Both Krump
 clips are being filmed again on this commit.
+
+## Cycle 8 (05:15): a death or a retry, and he shows that he remembers
+
+The owner named this one. The memory was there, but after a death he still rolled the dice on using it, so a player could
+miss it. Now the first blow that can answer a known habit always does, after a death and after a retry (12 of 12 dice
+seeds in the test). King phase 3, rolls left, seeds 1-8, 90 s: of 28 first blows after a death 19 were the answer; most
+of the other nine follow a first death that came before he had a read, or are blows that cannot lean to a side.
+
+*He falls back when the habit changes* (Krump phase 3, seeds 1-5, count to waiting at 45 s): blows that got through .67 in
+the last three exchanges before the switch, .13 in the first three after; every held cut from there on lost.
+
+*Frames looked at.* `krump-switch-on`, 1.0 s: the sabre stays cocked over his shoulder while Rivet's guard comes down
+again, then falls and lands. 11.3 s: the held cut is parried and he is thrown back, arms open. Both read from the body.
+
+hunt.md rounds 1 and 2: nothing to fix here; ten boss waves replay once the hunter starts each run with no memory.

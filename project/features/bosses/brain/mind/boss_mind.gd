@@ -11,6 +11,8 @@ extends RefCounted
 const FLAG: String = "--bossmind-n43"
 const STREAM: StringName = &"boss_mind"
 const KEY: String = "boss_mind/%s"
+## A read this sure is always the first one played on a Rivet who comes back.
+const SURE: float = 0.25
 
 ## Dev only (the lab's rival arm): false = the record weighs the picks and no bet is placed.
 static var betting: bool = true
@@ -25,6 +27,8 @@ var _key: String = ""
 var _rng: RandomNumberGenerator
 var _open: bool = false
 var _rest: bool = false
+## Rivet is back after a death or a retry: the first blow that can answer a known habit does.
+var _greet: bool = false
 
 
 func _init(boss: StringName, rng: RandomNumberGenerator, t: BossMindTable = null) -> void:
@@ -78,8 +82,9 @@ func step(f: BossFight, target: Vector2, target_r: float) -> void:
 	bet.step(f, target)
 
 
-## Rivet was destroyed: the boss remembers him, a little fainter.
+## Rivet was destroyed: the boss remembers him, a little fainter, and shows it.
 func died() -> void:
+	_greet = true
 	sees.memory.fade(table.retry_keep)
 	RunMemory.keep(_key, sees.memory.pack())
 
@@ -87,7 +92,7 @@ func died() -> void:
 func write_state(out: StreamPeerBuffer) -> void:
 	sees.memory.write_state(out)
 	bet.write_state(out)
-	out.put_8(int(_open) | int(_rest) << 1)
+	out.put_8(int(_open) | int(_rest) << 1 | int(_greet) << 2)
 
 
 func telemetry() -> Dictionary:
@@ -100,6 +105,7 @@ func _wake(f: BossFight) -> void:
 	if not kept.is_empty():
 		sees.memory = BossMemory.unpack(kept)
 		sees.memory.fade(table.retry_keep)
+		_greet = true
 		Log.info("bosses", "%s remembers: %s %s" % [f.spec.id, sees.answer(), sees.side()])
 	_share(f)
 
@@ -109,7 +115,7 @@ func _wake(f: BossFight) -> void:
 func _on_tell(_id: StringName, f: BossFight) -> void:
 	x = BossExchange.open(f)
 	bet.clear()
-	if _rest or not betting:
+	if (_rest and not _greet) or not betting:
 		_rest = false
 		return
 	var kind: StringName = _choose(f)
@@ -120,6 +126,7 @@ func _on_tell(_id: StringName, f: BossFight) -> void:
 		hold = table.cut_late if BossBet.can_hold(f.attack) else 0
 	bet.place(kind, 1.0 if sees.side() == BossMemory.RIGHT else -1.0, hold)
 	_rest = true
+	_greet = false
 	book.place(kind)
 
 
@@ -140,6 +147,8 @@ func _choose(f: BossFight) -> StringName:
 
 
 func _rolls(sure: float) -> bool:
+	if _greet and sure > SURE:
+		return true
 	return _rng.randf() < table.bet_max * clampf(sure, 0.0, 1.0)
 
 

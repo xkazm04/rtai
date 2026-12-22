@@ -137,3 +137,21 @@ func test_he_does_not_hold_a_blow_for_a_rivet_who_rolls_straight_back() -> void:
 			kinds[m._choose(f)] = true
 		assert_eq(kinds.has(BossBet.CUT), side == BossMemory.LEFT)
 		assert_false(kinds.has(BossBet.HOLD), String(side))
+
+
+func test_the_first_blow_after_a_death_answers_the_habit() -> void:
+	for salt: int in 12:
+		var spec: BossSpec = BossSpec.shipped(&"king")
+		var f: BossFight = BossFight.new(
+			spec, RngRegistry.new(salt).stream(&"fight_test"), Vector2.ZERO
+		)
+		f.start()
+		f.brain = BossBrain.mount(f, RngRegistry.new(salt), true)
+		var m: BossMind = f.brain.mind
+		for i: int in 8:
+			BossMemory.add(m.sees.memory.answers, BossMemory.ROLL, m.table.keep)
+			BossMemory.add(m.sees.memory.sides, BossMemory.LEFT, m.table.keep)
+		m.died()
+		f.begin(spec.attacks[&"press_jab"], Vector2(2.6, 0.0))
+		assert_eq(m.bet.kind, BossBet.CUT)
+		assert_lt(m.bet.side, 0.0, "to his left")

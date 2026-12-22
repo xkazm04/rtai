@@ -133,6 +133,7 @@ the brain, so with `--boss-brain=off` there is none.
 - `BossBet` plays a read on one blow: HOLD stops the tell about when the aim locks, CUT steps across and aims where the
   roll will end, before the lock. From the lock nothing moves. The blow after a bet is always an honest one.
 - A bet lost to a changed habit costs him: his recovery is held open, he goes on past Rivet, and half of the read is gone.
+- After a death or a retry the first blow that can answer a known habit always does, so a player sees he is remembered.
 - `RunMemory` (core/replay) keeps the record by boss id for the launch: it fades by `retry_keep` at a death and at a
   retry, and a win drops it. A tape's header carries what its run began with (`carried`), so it replays exactly.
 - The learners of King, Kronk and Torque ask this record for their row factors when it is there; Krump's held punch
