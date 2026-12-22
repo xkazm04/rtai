@@ -83,12 +83,15 @@ export function playArgs(tape, file, { windowed = false, from = null, stay = fal
   return { args: [`res://dev/fuzz/tape_${run.mode}.tscn`, '--', ...args] };
 }
 
+// What every headless run with a view prints: no shader compiler, and the engine's own count at exit.
+const HEADLESS_NOISE = /custom_samplers|still in use at exit|Pages in use exist|ObjectDB instances leaked/;
+
 /** Script errors of an engine log, {"file.gd:12 what": times}. */
 export function scriptErrors(text) {
   const seen = {};
   const lines = text.split('\n');
   lines.forEach((l, i) => {
-    if (!/SCRIPT ERROR|^ERROR: /.test(l)) return;
+    if (!/SCRIPT ERROR|^ERROR: /.test(l) || HEADLESS_NOISE.test(l)) return;
     const next = lines.slice(i + 1, i + 8);
     const end = next.findIndex((x) => /ERROR: /.test(x));
     const at = next.slice(0, end < 0 ? next.length : end).map((x) => /\((res:\/\/[^)]+\.gd:\d+)\)/.exec(x)?.[1]).find(Boolean) ?? 'engine';

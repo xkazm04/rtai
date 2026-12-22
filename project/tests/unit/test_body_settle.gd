@@ -106,5 +106,29 @@ func test_a_street_blow_slides_rivet_as_far_as_it_used_to_jump_him() -> void:
 	assert_almost_eq(arena.rivet.pos.x, 1.6, 0.001)
 
 
+func test_a_boss_never_presses_rivet_through_the_wall_behind_him() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var arena: CombatArena = CombatArena.new(
+		CombatTuning.shipped(), bus, RngRegistry.new(3).stream(&"combat")
+	)
+	arena.walls = _walls()
+	arena.rivet.pos = Vector2(WALL.position.x - arena.rivet.radius_m, 0.0)
+	var boss: Fighter = Fighter.make(Fighter.Kind.GUARD, 9000, arena.rivet.pos, 100.0)
+	boss.body_class = &"boss"
+	boss.pos.x -= 0.1
+	arena.hostiles.append(boss)
+	@warning_ignore("return_value_discarded")
+	ArenaBodies.resolve(arena, Vector2.ZERO)
+	var old: Vector2 = arena.walls.push_out(arena.rivet.pos, arena.rivet.radius_m)
+	assert_gt(old.x, WALL.end.x, "the fault: out by the shortest way is the far side")
+	arena.rivet.pos = Vector2(WALL.position.x - arena.rivet.radius_m, 0.0)
+	arena.settle = BodySettle.new()
+	for i: int in 30:
+		@warning_ignore("return_value_discarded")
+		ArenaBodies.resolve(arena, Vector2.ZERO)
+		arena.rivet.pos = arena.walls.push_out(arena.rivet.pos, arena.rivet.radius_m)
+		assert_lt(arena.rivet.pos.x, WALL.position.x)
+
+
 func test_nothing_is_built_with_the_flag_off() -> void:
 	assert_null(BodySettle.make())

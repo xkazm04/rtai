@@ -52,5 +52,7 @@ func _body(foe: Fighter) -> String:
 	var mind: SquadMind = arena.squad_ai.minds.get(foe.id)
 	if mind != null:
 		var state: String = EnemyAgent.State.keys()[mind.motion]
-		text += " %s vel %s goal %s" % [state, mind.agent.vel, mind._destination]
+		var e: EnemyAgent = mind.agent
+		text += " %s vel %s goal %s" % [state, e.vel, mind._destination]
+		text += " sees %s token %s cooldown %d shot %d" % [e.sees, e.token, e.cooldown, e.shot_tick]
 	return text

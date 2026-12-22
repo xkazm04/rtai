@@ -42,7 +42,8 @@ static func resolve(arena: CombatArena, rivet_vel: Vector2) -> int:
 		if c.result == &"":
 			continue
 		n += 1
-		arena.rivet.pos = c.a_pos
+		var settle: BodySettle = arena.settle  # n43 hunt: never through a wall
+		arena.rivet.pos = settle.clear_of(arena, c.a_pos, rivet_vel) if settle else c.a_pos
 		h.pos = c.b_pos
 		if c.knockback_m > 0.0:
 			var by: Vector2 = (c.b_pos - c.a_pos).normalized() * c.knockback_m

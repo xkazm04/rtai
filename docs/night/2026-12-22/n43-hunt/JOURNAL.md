@@ -60,3 +60,10 @@ Runs (of 40, mutant, 3600 ticks) in which the rule broke; main's defaults agains
 The six left were men killed by the same blow that throws them; they are now thrown like the living. The hunt also showed that **Rivet himself is moved 0.8 to 2 m in one tick by every street melee blow** (`FoeAttacks.strike_hit`), camera and all, while a boss's blow has always slid him over ten ticks. With the flag a street blow slides him the same way and just as far. New rule for it: `snap`, a blow may not move anyone over 0.75 m in a tick.
 
 `fuzz.mjs check <tape>...` answers "is it fixed?": the tape under the rules with this launch's flags, then the same street under eight other hands, because a fix changes the fight and one quiet tape proves little.
+
+## Cycle 4 (02:45): 73 quiet minutes, and a boss that presses Rivet out of the street
+
+- With the flag on, 80 fresh runs (seeds 100 to 179, 262 000 ticks = 73 min of play, 164 waves) broke two rules, and both were the rule's fault: a turret counted as idle while Rivet was 25 m away most of the time, and Rivet's own dash (0.85 m a tick) counted as a throw. Fixed.
+- **Bosses on the street** (`--gauntlet-boss=on`, wave 5, 34 runs of 38 min): in 7 of 34 runs **Rivet goes through the street's wall** and in 5 he stays out there, where nobody can reach him and he can reach nobody: the run is dead. Seed 208, tick 450: he rolls into Torque beside the wall; when the roll ends the bodies are parted by moving Rivet 2.2 m in one tick, into the wall, and the walls put him out on the far side. The same contact code runs in the arena. With `--hunt-n43` he is carried out of the boss over some ticks and stops at the wall.
+- New rules: `no_tell` (a melee blow that hurts comes from a foe who wound up for at least 10 ticks) and `far_blow` (and who stands near enough to touch him).
+- `views`: five of those tapes in the real scenes with every view open: all came out identical, no script error.

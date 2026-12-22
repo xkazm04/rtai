@@ -12,6 +12,7 @@ const FLAG: String = "--hunt-n43"
 const STEP_M: float = 0.3
 ## No walk, leap or dash of a foe moves this far in one tick (the fastest leaps at 15 m/s).
 const SNAP_M: float = 0.5
+const EASE_M: float = 0.3
 ## A dying body leaves the wall it was killed at this fast (9 m/s, inside its fall).
 const LAY_M: float = 0.15
 
@@ -38,21 +39,33 @@ func begin(hostiles: Array[Fighter]) -> void:
 			_from[h.id] = h.pos
 
 
-## `h` out of the walls, on the side it came from. A boss keeps his own rules (he leaps).
+## `h` out of the walls, on the side it came from. A boss's own leaps come after this, in his hook.
 func place(h: Fighter, walls: ArenaWalls) -> Vector2:
 	var from: Vector2 = _from.get(h.id, h.pos)
-	if from.distance_to(h.pos) > SNAP_M and not h.brain_owned:
+	if from.distance_to(h.pos) > SNAP_M:
 		throw(h, h.pos - from)
 		h.pos = from
 		_ease(h)
-	var steps: int = ceili(from.distance_to(h.pos) / STEP_M)
-	if steps < 2 or h.brain_owned:
-		return walls.push_out(h.pos, h.radius_m)
+	return walk(from, h.pos, h.radius_m, walls)
+
+
+## Where a body going `from` - `to` ends: against the first wall on its way, slid along it.
+static func walk(from: Vector2, to: Vector2, radius: float, walls: ArenaWalls) -> Vector2:
+	var steps: int = maxi(1, ceili(from.distance_to(to) / STEP_M))
 	var at: Vector2 = from
-	var stride: Vector2 = (h.pos - from) / steps
 	for i: int in steps:
-		at = walls.push_out(at + stride, h.radius_m)
+		at = walls.push_out(at + (to - from) / steps, radius)
 	return at
+
+
+## Rivet out of a body that blocks him: as far as he came in this tick and EASE_M more, so a roll
+## that ends inside a boss is carried out of him over some ticks; never through a wall.
+func clear_of(arena: CombatArena, out: Vector2, rivet_vel: Vector2) -> Vector2:
+	var at: Vector2 = arena.rivet.pos
+	var to: Vector2 = at + (out - at).limit_length(rivet_vel.length() * SimClock.TICK_DT + EASE_M)
+	if arena.walls == null or not arena.walls.blocks(at, to):
+		return to
+	return walk(at, to, arena.rivet.radius_m, arena.walls)
 
 
 ## A man the blow killed is thrown like a living one, for as long as the throw lasts.

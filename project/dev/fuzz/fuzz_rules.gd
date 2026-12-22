@@ -13,6 +13,7 @@ const FIGHT_DEAD_TICKS: int = 45 * SimClock.TICK_RATE
 var faults: Array[FuzzFault] = []
 var _play: WavePlay
 var _bodies: FuzzBodyRules
+var _fair: FuzzFairRules
 var _errors: FuzzErrors
 var _seen: Dictionary[String, bool] = {}
 var _killed: Dictionary[int, bool] = {}
@@ -29,6 +30,7 @@ func _init(play: WavePlay, errors: FuzzErrors) -> void:
 	_play = play
 	_errors = errors
 	_bodies = FuzzBodyRules.new(play, note)
+	_fair = FuzzFairRules.new(play, note)
 	@warning_ignore("return_value_discarded")
 	play.session.world.context().events.actor_killed.connect(_on_killed)
 	@warning_ignore("return_value_discarded")

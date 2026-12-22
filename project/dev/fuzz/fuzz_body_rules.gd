@@ -11,6 +11,7 @@ const JUMP_M: float = 1.6
 const STEP_M: float = 0.3
 ## A blow may throw a body, but not further than this in one tick: more is seen as a jump.
 const SNAP_M: float = 0.75
+const DASH_M: float = 1.1  # his own dash is 0.85 m a tick at its fastest
 const CORPSE_M: float = 0.8
 const IDLE_TICKS: int = 25 * SimClock.TICK_RATE
 const IDLE_M: float = 0.6
@@ -118,7 +119,10 @@ func _step(f: Fighter, kind: String, t: Track, tick: int) -> void:
 	var path: String = "%s to %s in one tick" % [t.pos, f.pos]
 	if f.hurt_tick >= tick - 1:  # a ghost's blow lands before the arena's own tick turns over
 		path += ", thrown by a hit"
-		if step_m > SNAP_M and not (kind == "rivet" and _ghosting()):
+		if (
+			step_m > (DASH_M if kind == "rivet" else SNAP_M)
+			and not (kind == "rivet" and _ghosting())
+		):
 			_note.call(&"snap", kind, path)
 	elif step_m > JUMP_M and not (kind == "rivet" and _ghosting()):
 		_note.call(&"jump", kind, path)
@@ -159,13 +163,13 @@ func _idle(f: Fighter, kind: String, t: Track, tick: int) -> void:
 	var acting: bool = f.brain_owned or f.swing_left > 0 or f.burst_left > 0 or f.hurt_tick == tick
 	if mind != null:
 		acting = acting or mind.agent.shot_tick >= t.anchor_tick or mind.stun_until > tick
-	if acting or f.pos.distance_to(t.anchor) > IDLE_M or not arena.rivet.alive():
+	var away: float = f.pos.distance_to(arena.rivet.pos)
+	# A turret waits for him to come: its time counts only while he is near.
+	var waits: bool = mind != null and mind.agent.arch.speed_mps < 0.1 and away > POST_REACH_M
+	if acting or waits or f.pos.distance_to(t.anchor) > IDLE_M or not arena.rivet.alive():
 		t.anchor = f.pos
 		t.anchor_tick = tick
 	elif tick - t.anchor_tick > IDLE_TICKS:
-		var away: float = f.pos.distance_to(arena.rivet.pos)
-		if mind != null and mind.agent.arch.speed_mps < 0.1 and away > POST_REACH_M:
-			return  # a turret waits for him to come
 		_note.call(&"foe_idle", kind, "at %s, Rivet %.1f m away" % [f.pos, away])
 
 
