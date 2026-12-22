@@ -2,6 +2,8 @@ class_name MotionRigPose
 extends RefCounted
 ## Last movement-specific poses on the ordinary rig feed. The sim and depth sorter keep the feet.
 
+const PLACED: StringName = &"motion_placed"
+
 static var _missing: Dictionary[String, bool] = {}
 
 
@@ -10,6 +12,20 @@ static func place(rig: Node2D, projection: Transform2D) -> void:
 	var projected: Transform2D = rig.transform.scaled_local(projection.get_scale())
 	projected.origin += projection.origin
 	RenderingServer.canvas_item_set_transform(rig.get_canvas_item(), projected)
+	rig.set_meta(PLACED, [Engine.get_process_frames(), projected])
+
+
+## n44 seen: where place() put `rig` on the canvas this frame, over its node's own transform (a
+## crouch, a vault): a second drawing of him goes through it too. IDENTITY when it did not.
+static func placed(rig: Node2D) -> Transform2D:
+	if not rig.has_meta(PLACED):
+		return Transform2D.IDENTITY
+	var at: Array = rig.get_meta(PLACED)
+	var projected: Transform2D = at[1]
+	if at[0] != Engine.get_process_frames():
+		return Transform2D.IDENTITY
+	var up: Transform2D = rig.global_transform * rig.transform.affine_inverse()
+	return up * projected * rig.global_transform.affine_inverse()
 
 
 ## The views publish before the rig is driven. A release clears only its own phase.

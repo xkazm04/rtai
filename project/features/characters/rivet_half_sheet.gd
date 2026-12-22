@@ -86,6 +86,13 @@ static func echo(card: Sprite2D, ghost: Sprite2D) -> void:
 		_twin(legs, low)
 
 
+## n44 seen: `ghost` draws what `item` draws now, this frame's bend included.
+static func mirror(item: Sprite2D, ghost: Sprite2D) -> void:
+	_twin(item, ghost)
+	if on(ghost):
+		ghost.queue_redraw()
+
+
 static func _twin(item: Sprite2D, ghost: Sprite2D) -> void:
 	if not on(item):
 		release(ghost)

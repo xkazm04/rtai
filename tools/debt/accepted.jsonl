@@ -1231,3 +1231,5 @@
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/tests/unit/test_squad_memory.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":270}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/tests/unit/test_squad_playbook.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":213}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":635}
+{"branch":"n44-seen","date":"2026-12-22","file":"project/dev/seen","from":0,"metric":"dev_loc","reason":"n44 seen: the meter that measures how much of Rivet shows in a fight","to":238}
+{"branch":"n44-seen","date":"2026-12-22","file":"project/dev/seen","from":0,"metric":"lane_named_dev_dirs","reason":"n44 seen: the meter that measures how much of Rivet shows in a fight","to":1}
