@@ -131,6 +131,8 @@ func _reset(phase: int, o: int) -> void:
 	_f.brain.defence.earned = -HOLD
 	_f.body.pos = Vector2.ZERO
 	_f.start(phase)
+	if _f.moves is TorqueMoves:
+		(_f.moves as TorqueMoves).squared_at = -1  # the opening pose, on a clock set back
 	var target: Vector2 = STAND + _face(o) * REACH_M
 	while _f.state == BossFight.State.TRANSITION and _tick < 900:
 		_step(target)

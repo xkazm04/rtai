@@ -43,3 +43,14 @@ func test_a_held_tell_coils_away_from_the_blow_and_then_sets_out() -> void:
 	for i: int in rest.size():
 		on = maxf(on, c.offsets()[i].dot((way[i] - rest[i]).normalized()))
 	assert_gt(on, 2.0, "on the last tick a limb is on its way")
+
+
+func test_a_blow_with_no_drawing_of_its_own_lands_with_the_limbs_home() -> void:
+	var tell: PoseDrawing = _winch(Vector2i(1, 3))
+	var c: PoseCarry = PoseCarry.new(&"machine")
+	c.follow(tell, PoseBeat.Kind.TELL, 1)
+	for due: int in range(PoseBeat.SET_OUT, 0, -1):
+		c.follow(tell, PoseBeat.Kind.TELL, 1, tell.blow(5, due))
+	c.follow(tell, PoseBeat.Kind.STRIKE, 0)
+	for v: Vector2 in c.offsets():
+		assert_lt(v.length(), 4.5)

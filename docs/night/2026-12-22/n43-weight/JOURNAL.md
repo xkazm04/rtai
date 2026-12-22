@@ -90,3 +90,28 @@ to 0.14 a tick, his own load poses). A street machine's did not move at all: one
 then the blow. Now it draws back from the blow it is about to land (an eighth of the way, growing
 over 14 ticks) and sets out from there on the last three ticks. The outline is still that tell's
 own drawing. Once the load is held the body is not drawn again. To be judged in the film.
+
+## Cycle 5 (02:50 - 03:05): the King and Torque looked at tick by tick
+
+The travel lab, 5 King blows, facings south and east, normal and parried, the largest one-tick
+outline change (mean), off, then rival A in the game, then the kept one:
+
+| King | off | A, whole card | kept |
+|---|---|---|---|
+| into a tell | 0.299 | 0.086 | 0.102 |
+| the strike | 0.426 | 0.401 | 0.396 |
+| into the recovery | 0.334 | 0.247 | 0.240 |
+| back to the stand | 0.289 | 0.229 | 0.135 |
+| a parry | 0.483 | 0.409 | 0.399 |
+
+So on the King in the game A and the kept one are close, except on the way back to the stand; the
+gap measured offline was larger (0.373 against 0.320 on the strike). His plates, ring and coins are
+in these pictures and dilute it. The prediction ("at least half") holds for the tell and the stand
+and fails for the strike, as noted in the design: the strike's drawing is up on its own tick.
+
+Worst thing seen on the King: after a parry the contact pose stayed up four ticks, on top of the
+held frame. Now it is thrown on the next tick, coming up from where he stood.
+Worst thing on Torque: his arm set out for a strike drawing that never came. The cause was the lab
+(his opening pose outlived its reset, so this run's Torque tells do not count), but any blow whose
+drawing does not change now lands with the limbs home, and he does not set out while squaring up.
+Krump's run was stopped at the slot's ten minutes, waiting for memory; both are in the queue again.

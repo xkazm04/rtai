@@ -25,4 +25,7 @@ func follow(card: TorqueCard, f: BossFight) -> void:
 static func _ahead(card: TorqueCard, d: PoseDrawing, f: BossFight) -> PoseDrawing:
 	if not PoseBeat.sets_out(f) or f.attack.damage <= 0.0 or d.path != card.pose.sheets.attack:
 		return null
+	var moves: TorqueMoves = f.moves as TorqueMoves
+	if moves != null and moves.squaring_up(f):
+		return null  # he shows the rear pose until he has squared up, blow or no blow
 	return d.other(Vector2i(d.cell.x, TorqueCard.REACH))

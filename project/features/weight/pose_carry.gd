@@ -49,6 +49,8 @@ func follow(d: PoseDrawing, kind: PoseBeat.Kind, ticks: int, ahead: PoseDrawing 
 		return
 	if not d.same(_now):
 		_change(d, rest, kind)
+	elif kind == PoseBeat.Kind.STRIKE and _out > 0 and ahead == null:
+		_land(rest)  # the blow has no drawing of its own: the limbs that set out are home
 	_now = d
 	_rest = rest
 	ahead = ahead if ahead != null and ahead.marks() != null else null
@@ -104,31 +106,25 @@ func _change(d: PoseDrawing, rest: PackedVector2Array, kind: PoseBeat.Kind) -> v
 	_age = 0
 	_live = true
 	if turned:
-		_trade(d, rest)
+		var order: PackedInt32Array = d.marks().traded(_rest, rest)
+		var was: PackedVector2Array = _rest.duplicate()
+		var off: PackedVector2Array = _off.duplicate()
+		for i: int in order.size():
+			_rest[i] = was[order[i]]
+			_off[i] = off[order[i]]
 	for i: int in rest.size():
 		_off[i] += _rest[i] - rest[i]
 	if turned:
 		_vel.fill(Vector2.ZERO)
 	if _kind == PoseBeat.Kind.STRIKE:
-		for i: int in rest.size():
-			_off[i] = _off[i].limit_length(PoseBeat.LAND_K * _rest[i].distance_to(rest[i]) + 4.0)
+		_land(rest)
 
 
-## Mirrored, his left hand is drawn where his right was: carry whichever is the shorter way.
-func _trade(d: PoseDrawing, rest: PackedVector2Array) -> void:
-	var pairs: PackedInt32Array = d.marks().pairs
-	for i: int in range(0, pairs.size(), 2):
-		var a: int = pairs[i]
-		var b: int = pairs[i + 1]
-		var own: float = _rest[a].distance_to(rest[a]) + _rest[b].distance_to(rest[b])
-		var other: float = _rest[a].distance_to(rest[b]) + _rest[b].distance_to(rest[a])
-		if other < own:
-			var at: Vector2 = _rest[a]
-			var off: Vector2 = _off[a]
-			_rest[a] = _rest[b]
-			_rest[b] = at
-			_off[a] = _off[b]
-			_off[b] = off
+## The blow lands on this tick: what is left of the way is next to nothing.
+func _land(rest: PackedVector2Array) -> void:
+	_stirs = true
+	for i: int in rest.size():
+		_off[i] = _off[i].limit_length(PoseBeat.LAND_K * _rest[i].distance_to(rest[i]) + 4.0)
 
 
 func _step() -> void:

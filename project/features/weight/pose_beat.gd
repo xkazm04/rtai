@@ -35,7 +35,7 @@ const LINGER: Dictionary[Kind, int] = {
 	Kind.STRIKE: 0,
 	Kind.SPENT: 5,
 	Kind.REST: 6,
-	Kind.HURT: 2,
+	Kind.HURT: 0,
 	Kind.TURN: 1,
 	Kind.STEP: 2,
 }

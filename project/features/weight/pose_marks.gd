@@ -94,3 +94,17 @@ func mesh(at: Vector2i) -> PoseMesh:
 			_boxes[i], _points[i], Vector2(at) * cell, cell * Vector2(cols, lines)
 		)
 	return _meshes[i]
+
+
+## Mirrored, his left hand is drawn where his right was: which mark of `was` each mark of `now`
+## carries on from, whichever is the shorter way for the pair.
+func traded(was: PackedVector2Array, now: PackedVector2Array) -> PackedInt32Array:
+	var order: PackedInt32Array = PackedInt32Array(range(now.size()))
+	for i: int in range(0, pairs.size(), 2):
+		var a: int = pairs[i]
+		var b: int = pairs[i + 1]
+		var own: float = was[a].distance_to(now[a]) + was[b].distance_to(now[b])
+		if was[a].distance_to(now[b]) + was[b].distance_to(now[a]) < own:
+			order[a] = b
+			order[b] = a
+	return order
