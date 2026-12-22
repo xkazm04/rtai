@@ -139,3 +139,37 @@ them sets out for its blow. At tick 9 they are as today (0.402, 0.398; 0.359, 0.
 sets out 0.3 of the way instead of 0.5; offline that costs 0.02 to 0.03 on the strike. Machines
 keep 0.5. To be measured again in the next run.
 The lab switch for rival A is gone from the code.
+
+## Cycle 8 (04:12 - 04:27): the King in a real fight, Krump and Torque tick by tick
+
+King, phase 3, seed 3, 900 ticks, both arms: positions, states, health and facings are identical on
+all 824 ticks. Two perfect parries. The held frame shows him crumpled at the contact, and on
+release he is flung up and back over five ticks; today the finished pose stands there at once.
+
+Worst thing seen: he was drawn twice. After a change from the standing bust to a pose card the bust
+came back at full size behind him, a second crown over his shoulder (frames 708 to 736). The game
+hides the bust with a scale of zero, which Godot keeps as a very small one, and a bent drawing is
+laid out through the inverse. Now only the card that shows him is ever bent, and the card he leaves
+is drawn again; tested.
+Second: the raised wind-up came up three to four ticks after its beat began. The old drawing may
+now linger two ticks, not three, and the tell's spring is faster (0.58 from 0.5).
+Krump: the thrown suit was not taken for a hurt body, lingered three ticks in the blow and floated
+back; now it is thrown like the others. The general's two sabre wind-ups came closer on the last
+tick (0.280 to 0.204), so the set-out is now per body: general 0.08, suit 0.15, King 0.2, Torque
+0.3 (his wind-ups got further apart with it: cross and hook 0.091 to 0.204), machines 0.5.
+Torque: on the tick he comes back to the stand today's build flashes one wrong drawing (tick 63 of
+the hook); with the lane it does not show.
+
+| travel lab, largest one-tick change | off | on |
+|---|---|---|
+| Krump, strike | 0.330 | 0.317 |
+| Krump, into the recovery | 0.366 | 0.243 |
+| Krump, back to the stand | 0.329 | 0.283 |
+| Krump, a parry | 0.551 | 0.439 |
+| Torque, strike | 0.397 | 0.405 |
+| Torque, into the recovery | 0.414 | 0.285 |
+| Torque, back to the stand | 0.530 | 0.377 |
+| Torque, a parry | 0.705 | 0.580 |
+
+The lab's first picture is taken one tick after the tell begins, so today's jump into the tell is
+not in Krump's and Torque's numbers; the tell row is left out for them.

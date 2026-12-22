@@ -73,3 +73,21 @@ func test_a_machine_that_stops_short_tips_on_over_its_feet() -> void:
 				assert_lt(c.offsets()[i].length(), 0.01, "a foot stays where it is")
 	assert_between(most, 1.5, 16.0, "his head goes on")
 	assert_false(c.live(), "and he is upright again")
+
+
+func test_only_the_card_that_shows_him_is_bent() -> void:
+	var cards: Array[Sprite2D] = []
+	for i: int in 2:
+		var s: Sprite2D = Sprite2D.new()
+		s.texture = load(NewFoeCard.ART % "winch") as Texture2D
+		s.hframes = PoseMarks.of(NewFoeCard.ART % "winch").cols
+		s.vframes = PoseMarks.of(NewFoeCard.ART % "winch").lines
+		s.frame_coords = Vector2i(1, 3 + 2 * i)
+		add_child_autofree(s)
+		cards.append(s)
+	var body: WeightedCard = WeightedCard.new(&"king")
+	for i: int in 2:
+		var d: PoseDrawing = PoseDrawing.of_sprite(cards[i], Vector2.ZERO)
+		body.step(cards[i], d, i, PoseBeat.Kind.SPENT)
+	assert_true(body.bends(cards[1]), "his limbs travel on the card he changed to")
+	assert_false(body.bends(cards[0]), "the card he left stays hidden")

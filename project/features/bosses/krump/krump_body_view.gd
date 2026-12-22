@@ -114,7 +114,7 @@ func _draw_body() -> void:
 		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
 	var parried: bool = BossHurt.parried(fight, stance)  # n39: a turned blow staggers him
 	var cell: Vector2i = KrumpSuitSheet.cell(fight, m.gait.frame(), parried)
-	_suit.weigh(fight, parried)  # n43
+	_suit.weigh(fight, parried or KrumpWeight.thrown(cell))  # n43
 	_suit.bend = BossRecoilPose.bend(fight, stance)  # n39 r2: thrown back, folded by the counter
 	_suit.draw(_body, b.pos + BossRecoilPose.shove_m(fight, stance), b.facing, cell, _tint)
 	if b.facing.y >= 0.0:

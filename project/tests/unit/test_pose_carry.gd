@@ -86,7 +86,10 @@ func test_a_blow_lands_on_its_own_tick() -> void:
 	for i: int in PoseBeat.SET_OUT:
 		c.follow(a, PoseBeat.Kind.TELL, 1, b)
 	assert_true(c.shows(a), "the strike's drawing waits for the strike")
-	assert_gt(_left(c), 0.2 * _gap(a, b), "the limbs have set out")
+	var share: float = PoseBeat.SET_OUT_K[&"suit"] * _gap(a, b)
+	assert_between(
+		_left(c), 0.4 * share, share, "the limbs have set out, no further than his share"
+	)
 	c.follow(b, PoseBeat.Kind.STRIKE, 1)
 	assert_true(c.shows(b), "his strike is drawn on the tick it lands")
 	assert_lt(_left(c), PoseBeat.LAND_K * _gap(a, b) * 1.6 + 6.0, "and is all but there")

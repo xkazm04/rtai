@@ -29,6 +29,13 @@ static func make(body: StringName, host: Node2D, walk: String) -> KrumpWeight:
 	return w
 
 
+## Is `cell` (sheet, line) one of the suit's drawings of a blow taken?
+static func thrown(cell: Vector2i) -> bool:
+	if cell.x == KrumpSuitSheet.Sheet.REELS:
+		return true
+	return cell == Vector2i(KrumpSuitSheet.Sheet.HURT, KrumpSuitSheet.Hurt.STAGGER)
+
+
 ## A cell's pixel to where `draw_texture_rect_region` would put it.
 static func fit(dest: Rect2, src: Rect2) -> Transform2D:
 	return Transform2D(0.0, dest.size / src.size, 0.0, dest.position)

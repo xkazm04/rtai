@@ -7,6 +7,9 @@ extends RefCounted
 var carry: PoseCarry = null
 ## He tips on over his feet when he stops short (the bosses' own bodies lean by themselves).
 var tips: bool = false
+## The sprite that shows him now. The King's other card is hidden by a scale of nothing, which a
+## bent drawing, laid out through the inverse, would undo: only this one is ever bent.
+var _on: Sprite2D = null
 var _tick: int = -1
 var _ground: Vector2 = Vector2.ZERO
 var _speed: Vector2 = Vector2.ZERO
@@ -34,15 +37,25 @@ func step(
 		_heard[card.get_instance_id()] = true
 		var err: Error = card.draw.connect(_draw.bind(card)) as Error
 		assert(err == OK)
+	if card != _on:
+		if is_instance_valid(_on):
+			_on.queue_redraw()
+		_on = card
+		card.queue_redraw()
 	carry.follow(d, kind, ticks, ahead)
 	if carry.stirs or carry.live() != _bent:
 		card.queue_redraw()
 	_bent = carry.live()
 
 
+## Is `card` drawn bent now?
+func bends(card: Sprite2D) -> bool:
+	return card == _on and card.texture != null and carry.live()
+
+
 ## The sprite's own command is replaced (material, tint and instance values stay).
 func _draw(card: Sprite2D) -> void:
-	if card.texture == null or not carry.live():
+	if not bends(card):
 		return
 	var item: RID = card.get_canvas_item()
 	RenderingServer.canvas_item_clear(item)

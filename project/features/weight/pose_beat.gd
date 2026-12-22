@@ -13,7 +13,7 @@ const MASS: Dictionary[StringName, float] = {
 	&"king": 1.15, &"torque": 0.9, &"suit": 1.4, &"general": 0.85, &"machine": 0.8
 }
 const PULL: Dictionary[Kind, float] = {
-	Kind.TELL: 0.5,
+	Kind.TELL: 0.58,
 	Kind.STRIKE: 1.05,
 	Kind.SPENT: 0.42,
 	Kind.REST: 0.34,
@@ -31,7 +31,7 @@ const DAMP: Dictionary[Kind, float] = {
 	Kind.STEP: 0.9,
 }
 const LINGER: Dictionary[Kind, int] = {
-	Kind.TELL: 3,
+	Kind.TELL: 2,
 	Kind.STRIKE: 0,
 	Kind.SPENT: 5,
 	Kind.REST: 6,
@@ -41,9 +41,11 @@ const LINGER: Dictionary[Kind, int] = {
 }
 ## Ticks before a blow lands in which the limbs already set out, and how far they may get.
 const SET_OUT: int = 3
-## A boss's blows are told apart by his outline: he gives away less of it than a machine does.
-const SET_OUT_K: float = 0.3
-const SET_OUT_MACHINE_K: float = 0.5
+## A boss's blows are told apart by his outline: the nearer two of his wind-ups are to each other
+## (the general's sabre), the less of it he gives away. A machine has two tells at the most.
+const SET_OUT_K: Dictionary[StringName, float] = {
+	&"king": 0.2, &"torque": 0.3, &"suit": 0.15, &"general": 0.08, &"machine": 0.5
+}
 const LAND_K: float = 0.14
 
 ## A machine whose tell is one held drawing coils away from the blow meanwhile: this share of the
@@ -72,8 +74,7 @@ static func lost(was: Vector2, now: Vector2) -> Vector2:
 static func gone(ticks: int, loads: bool, body: StringName) -> float:
 	if loads:
 		return -COIL_K * smoothstep(0.0, 1.0, float(ticks) / COIL_TICKS)
-	var most: float = SET_OUT_MACHINE_K if body == &"machine" else SET_OUT_K
-	return most * minf(float(ticks) / SET_OUT, 1.0)
+	return SET_OUT_K.get(body, 0.2) * minf(float(ticks) / SET_OUT, 1.0)
 
 
 ## The beat of a boss whose drawing changes on this tick of fight `f`.
