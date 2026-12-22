@@ -141,3 +141,7 @@ After it: seeds 217 to 233, 17 runs without a fault, 220 among them; seeds 200 t
 Capping that step at 0.23 m was too tight: Torque stood 0.22 m in a prop again in 3 of 17 runs. At 0.38 m nobody does (seeds 200 to 216, 07:19). Left in those 17: seed 207, where Torque's kick dart (`torque_moves.gd`, 2.04 m a tick) takes him through a prop of 4 m. That is his own attack, not a push, and it is not fixed.
 
 What I take from it: twenty clean runs on fresh seeds say little about a fault that comes in one run of thirty. The seeds that once failed have to be run again at the end.
+
+## Close (07:50)
+
+On the final code (c0ebfcb6e): seeds 1 to 40, 40 runs, 103256 ticks, no fault (34 of 40 runs broke a rule with the flag off). Boss seeds 200 to 233, 34 runs, 125638 ticks: one run with a fault, Torque's own wall kick through a prop. Unit 5424 passed, scenarios 66 passed. The throwaway worktrees are gone.
