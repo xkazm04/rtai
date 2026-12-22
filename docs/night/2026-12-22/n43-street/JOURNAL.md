@@ -35,3 +35,19 @@
   first front opens at 25 s, all open at 27 s, 13 out at 28 s, 20 at 31 s.
 - City: fronts are cut from the buildings ChunkLift stands up; the openings come from the same bay
   picks FacadeStrips draws. Not seen on film yet: the capture slot has five lanes waiting.
+
+## Cycle 3, 02:06: the city was empty, and why
+
+- Film of the city (seed 1, toner room) with the flag on: nobody. A `Callable` to a RefCounted keeps
+  nothing alive, so the object that brings places in was freed on the line that made it. It is held now.
+- Counted besides: only 20 south fronts a chunk and half of them empty. Share raised, north
+  pavements added clear of the lifted roofs, passers-by added: 38 -> 125 people over four chunks.
+- The pavement test caught the first passer-by walking through a street prop; the lane is now the
+  widest stretch with nothing standing in it.
+- MISTAKE: 8ecb91e90 was committed with a cast that does not parse (a trim after the last test run;
+  the hook lints but does not compile). 1b5e406cb repairs it. Every commit now runs a parse
+  check and my tests first.
+- Gauntlet arc on film: flinch, papers, bolt, shut, a face peeking, return: it reads. Faults seen and
+  changed, not filmed yet: shutters nearly black (now pale plate), papers in one heap (spread
+  further, fewer, gone in 9 s), three groups on one payphone (wider spacing), steam as a white lump
+  (one ink outline, thins as it climbs).

@@ -21,8 +21,9 @@ var air: StreetAir = StreetAir.new()
 var tick_of: Callable = Callable()
 var rivet_of: Callable = Callable()
 var snap_of: Callable = Callable()
-## Called before each step to bring in and drop places (the city's StreetChunks).
-var keep: Callable = Callable()
+## Brings places in and drops them round the city's focus; held here (a Callable holds nothing).
+var chunks: StreetChunks = null
+var blocks: StreetBlocks = null
 var _walls: Dictionary[StreetPlace, StreetWallArt] = {}
 var _wall_root: Node2D = Node2D.new()
 var _last: int = -1
@@ -44,8 +45,7 @@ static func mount_street(
 	life.ears.listen(fight.arena)
 	stage.add_child(life)
 	life._actors(stage.actor_layer())
-	var blocks: StreetBlocks = StreetBlocks.new(life, street)
-	life.set_meta(&"blocks", blocks)
+	life.blocks = StreetBlocks.new(life, street)
 	return life
 
 
@@ -61,7 +61,7 @@ static func mount_city(view: CityView, city: CitySystem) -> StreetLife:
 	life.tick_of = func() -> int: return view.clock.tick() if view.clock != null else 0
 	life.rivet_of = func() -> Vector2: return city.focus * PX
 	life.snap_of = func() -> PackedFloat64Array: return view.fx_feed.last_snap
-	life.keep = StreetChunks.new(life, view, city).sync
+	life.chunks = StreetChunks.new(life, view, city)
 	view.add_child(life)
 	life._actors(view.actor_layer())
 	return life
@@ -144,8 +144,8 @@ func _notice(tick: int) -> void:
 	if snap_of.is_valid():
 		snap = snap_of.call()
 	ears.gather(snap, env.rivet)
-	if keep.is_valid():
-		keep.call()
+	if chunks != null:
+		chunks.sync()
 
 
 func _show() -> void:

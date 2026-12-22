@@ -15,7 +15,7 @@ const HEIGHT_PX: float = 1.7 * SimConst.PX_PER_M
 const FOOT_Y: float = 0.985
 const CARD: String = "res://features/characters/art/view/p55/ped_%s_card.png"
 const CARDS: Dictionary[String, String] = {"suit": "hair", "elder": "bald"}
-const FACE_PX: float = 27.0
+const FACE_PX: float = 31.0
 ## Somebody behind glass, in a dark room.
 const GLASS: Color = Color(0.62, 0.58, 0.58)
 const TINT: Color = Color(0.80, 0.77, 0.74)

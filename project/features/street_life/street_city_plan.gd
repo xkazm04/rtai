@@ -2,16 +2,19 @@ class_name StreetCityPlan
 extends RefCounted
 ## The places along the city's south faces (n43 street): each building ChunkLift stands up over an
 ## open pavement is cut into fronts about SPAN_M wide, with the openings its wall strip really
-## draws there (StreetCityWalls). Feet keep to the two metres at the wall,
-## clear of props, corners and the crossings, which start at the kerb four metres further out.
+## draws there (StreetCityWalls). Feet keep to the two metres at the wall, clear of props and the
+## crossings, which start at the kerb four metres further out. The pavement north of a building
+## gets people too, clear of its lifted roof: there the front faces away from the camera.
 
 const PX: float = SimConst.PX_PER_M
 const SPAN_M: float = 9.0
-const EDGE_M: float = 1.0
+const EDGE_M: float = 0.5
 const WALL_M: float = 0.45
 const DEEP_M: float = 1.7
 ## Of the fronts, how many hold a scene.
-const SHARE: float = 0.62
+const SHARE: float = 0.85
+const NORTH_DEEP_M: float = 1.1
+const NORTH_SHARE: float = 0.55
 const PROP_HALF_PX: float = 26.0
 
 var _t: StreetLifeTable
@@ -54,7 +57,8 @@ func _building(out: Array[StreetPlace], t: int, body: Rect2) -> void:
 		var x: float = left + w * i
 		var feet: Rect2 = Rect2(x, base + WALL_M * PX, w, (DEEP_M - WALL_M) * PX)
 		feet = feet.grow_individual(-EDGE_M * PX, 0.0, -EDGE_M * PX, 0.0)
-		if feet.size.x < 2.0 * PX or not _open_ground(feet):
+		_north(out, x, w, at.y - body.size.y * 0.5 + _lift.lift_of(t).y)
+		if feet.size.x < 2.0 * PX or not _open_ground(feet, feet.end.y + PX):
 			continue
 		var key: int = roundi(x) * 31 + roundi(base)
 		var place: StreetPlace = StreetPlace.new(_t, key, feet.get_center(), feet)
@@ -63,15 +67,34 @@ func _building(out: Array[StreetPlace], t: int, body: Rect2) -> void:
 			if c >= x and c < x + w and not _blocked(o.rect, base):
 				place.open_wall(o.kind, o.rect)
 		_props(place, feet)
-		_people(place)
+		_people(place, SHARE)
+		place.breathe(0.12)
+		place.pass_by(0.3)
 		out.append(place)
 
 
-## Pavement along the whole strip and a metre beyond it: no yard, no road.
-func _open_ground(feet: Rect2) -> bool:
+## The strip above a lifted roof whose top edge is at `edge`, x .. x + w (px).
+func _north(out: Array[StreetPlace], x: float, w: float, edge: float) -> void:
+	var feet: Rect2 = Rect2(x + 16.0, edge - (NORTH_DEEP_M + 0.2) * PX, w - 32.0, NORTH_DEEP_M * PX)
+	if feet.size.x < 2.0 * PX or not _open_ground(feet, feet.position.y - 0.3 * PX):
+		return
+	if not _open_ground(feet, feet.end.y):
+		return
+	var place: StreetPlace = StreetPlace.new(
+		_t, roundi(x) * 37 + roundi(edge), feet.get_center(), feet
+	)
+	place.south = true
+	_props(place, feet)
+	_people(place, NORTH_SHARE)
+	if not place.people.is_empty():
+		out.append(place)
+
+
+## Pavement along the strip's width at `y`: no yard, no road.
+func _open_ground(feet: Rect2, y: float) -> bool:
 	for fx: float in [0.02, 0.35, 0.65, 0.98]:
 		var x: float = feet.position.x + feet.size.x * fx
-		var code: int = cell(Vector2(x, feet.end.y + PX) / PX)
+		var code: int = cell(Vector2(x, y) / PX)
 		if code != SimConst.C_WALK and code != SimConst.C_PROP:
 			return false
 	return true
@@ -97,14 +120,16 @@ func _props(place: StreetPlace, feet: Rect2) -> void:
 				break
 
 
-func _people(place: StreetPlace) -> void:
-	if StreetEnv.unit(place.key, 31) > SHARE:
+func _people(place: StreetPlace, share: float) -> void:
+	if StreetEnv.unit(place.key, 31) > share:
 		return
 	var front: StreetLifeTable.Front = _t.fronts[&"city"]
 	var first: int = int(StreetEnv.unit(place.key, 30) * front.scenes.size())
 	for n: int in front.scenes.size():
-		var id: StringName = front.scenes[(first + n) % front.scenes.size()]
-		if place.stage(_t.scenes[id], n):
+		var s: StreetLifeTable.Scene = _t.scenes[front.scenes[(first + n) % front.scenes.size()]]
+		if place.south and s.needs_wall():
+			continue
+		if place.stage(s, n):
 			return
 
 

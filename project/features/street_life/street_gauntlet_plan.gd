@@ -31,6 +31,7 @@ static func places(table: StreetLifeTable, block: GauntletSegment) -> Array[Stre
 		_furniture(place, table, block, true)
 		_people(place, table, front, 2 if walk > 2.2 else 1)
 		place.breathe(0.5)
+		place.pass_by(0.5 if walk > 2.2 else 0.0)
 		out.append(place)
 		var low: Rect2 = Rect2(x + 0.3, road.end.y + PARAPET_M + 0.2, span - 0.6, 0.0)
 		low.size.y = maxf(road.end.y + walk - 0.1 - low.position.y, 0.0)
@@ -39,6 +40,7 @@ static func places(table: StreetLifeTable, block: GauntletSegment) -> Array[Stre
 			south.south = true
 			_furniture(south, table, block, false)
 			_people(south, table, front, 1)
+			south.pass_by(0.35)
 			out.append(south)
 	return out
 
@@ -90,7 +92,7 @@ static func _people(
 		if placed >= count:
 			return
 		var s: StreetLifeTable.Scene = table.scenes[front.scenes[(first + n) % front.scenes.size()]]
-		if place.south and (s.shelter or s.id == &"window_shop" or s.prop != &""):
+		if place.south and s.needs_wall():
 			continue
 		if s.prop != &"" and place.strip.size.y < 1.2 * PX:
 			continue

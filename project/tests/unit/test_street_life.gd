@@ -40,7 +40,7 @@ func _run(watched: bool, counts: Dictionary) -> ReplayLog:
 		life.tick_of = func() -> int: return session.tick()
 		life.rivet_of = func() -> Vector2: return session.stage.arena.rivet.pos * 32.0
 		life.ears.listen(session.stage.arena)
-		life.set_meta(&"blocks", StreetBlocks.new(life, session.street))
+		life.blocks = StreetBlocks.new(life, session.street)
 	for tick: int in TICKS:
 		session.step()
 		if life != null:

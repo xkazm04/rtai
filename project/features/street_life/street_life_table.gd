@@ -80,6 +80,10 @@ class Scene:
 	var shelter: bool = false
 	var roles: Array[Role] = []
 
+	## It makes no sense with the front out of sight.
+	func needs_wall() -> bool:
+		return shelter or prop != &"" or id == &"window_shop"
+
 
 class Front:
 	extends RefCounted

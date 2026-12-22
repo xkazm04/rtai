@@ -6,9 +6,8 @@ extends RefCounted
 
 const PX: float = SimConst.PX_PER_M
 const MAX_FACES: int = 5
-const CAST: PackedStringArray = [
-	"suit", "elder", "hat", "hood", "cap", "punk", "shopper", "jogger", "worker"
-]
+## Whose head card shows a face over a sill (the punk's and the jogger's are cut too low).
+const CAST: PackedStringArray = ["suit", "elder", "hat", "hood", "cap", "shopper", "worker"]
 
 
 class Prop:
@@ -43,6 +42,8 @@ var struck: bool = false
 var _loop0: int
 var _t: StreetLifeTable
 var _taken: Array[Vector2] = []
+## Spans nobody walks through either: props, fixtures.
+var _fixed: Array[Vector2] = []
 
 
 func _init(table: StreetLifeTable, p_key: int, at: Vector2, feet: Rect2) -> void:
@@ -56,7 +57,8 @@ func _init(table: StreetLifeTable, p_key: int, at: Vector2, feet: Rect2) -> void
 
 ## Keeps an x span (world px) clear of people: a payphone, a lamp, a doorway.
 func block(x: float, half: float) -> void:
-	_taken.append(Vector2(x - half, x + half))
+	_fixed.append(Vector2(x - half, x + half))
+	_taken.append(_fixed[-1])
 
 
 ## Adds the wall's openings (already in world px) and somebody behind some of the glass.
@@ -85,7 +87,7 @@ func stage(s: StreetLifeTable.Scene, salt: int, at_x: float = INF) -> bool:
 	var x: float = at_x if at_x != INF else _slot(half, salt)
 	if x == INF:
 		return false
-	block(x, half)
+	_taken.append(Vector2(x - half, x + half))
 	var sheltered: bool = s.shelter and not south
 	for i: int in s.roles.size():
 		var role: StreetLifeTable.Role = s.roles[i]
@@ -105,6 +107,24 @@ func stage(s: StreetLifeTable.Scene, salt: int, at_x: float = INF) -> bool:
 		p.foot = Vector2(x - 0.55 * PX, strip.position.y + minf(strip.size.y, 0.9 * PX))
 		props.append(p)
 	return true
+
+
+## Somebody on the way somewhere, in the lane by the kerb, on about `share` of the places: back
+## and forth over the widest stretch with nothing standing in it.
+func pass_by(share: float) -> void:
+	if StreetEnv.unit(key, 13) >= share:
+		return
+	var from: float = strip.position.x
+	var best: Vector2 = Vector2.ZERO
+	_fixed.sort()
+	for f: Vector2 in _fixed + ([Vector2(strip.end.x, strip.end.x)] as Array[Vector2]):
+		if f.x - from > best.y - best.x:
+			best = Vector2(from, f.x)
+		from = maxf(from, f.y)
+	if best.y - best.x < 4.0 * PX:
+		return
+	if stage(_t.scenes[&"errand"], 50, (best.x + best.y) * 0.5):
+		people[-1].keep_to(Rect2(best.x, strip.position.y, best.y - best.x, strip.size.y))
 
 
 ## A grate in the pavement here, on about `share` of the places.

@@ -2,11 +2,17 @@ extends Node
 ## n43 street (dev): one gauntlet block, the camera nailed down. Rivet stands in the road; at
 ## `--street-foes-at` seconds a squad walks in and opens fire, he answers from where he stands, and
 ## the block is left alone afterwards. The same seed gives the same fight with --street-n43 on and
-## off. `--street-block=<n>` starts n blocks down the street, `--street-sound=off` sends nobody.
+## off. `--street-block=<n>` starts n blocks down the street, `--street-foes=0` sends nobody,
+## `--street-rain-at=<s>` (with --sky-n39=rain) holds the rain back until then.
 ## Usage: node tools/dev/run.mjs project/dev/n43_street/street_fixed.tscn -- --street-n43=on
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--street-seed", "--street-block", "--street-foes-at", "--street-foes", "--street-zoom"
+	"--street-seed",
+	"--street-block",
+	"--street-foes-at",
+	"--street-foes",
+	"--street-zoom",
+	"--street-rain-at"
 ]
 const FOE_AT_M: Array[Vector2] = [
 	Vector2(10.0, -2.0), Vector2(11.5, 1.6), Vector2(9.4, 3.4), Vector2(12.6, -3.6)
@@ -74,6 +80,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _args.text("--street-rain-at", "") != "":
+		var begun: float = session.tick() * SimClock.TICK_DT - _args.number("--street-rain-at", 0.0)
+		StreetWear.rain_amt = clampf(begun / 2.5, 0.0, 1.0)
+		StreetWear.wet = clampf(begun / 8.0, 0.0, 1.0)
 	var at: int = roundi(_args.number("--street-foes-at", 4.0) * SimClock.TICK_RATE)
 	if _sent or session.tick() < at:
 		return

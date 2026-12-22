@@ -5,9 +5,11 @@ extends Node2D
 ## Redrawn only when the place says so.
 
 const INK: Color = Color("#1B1517")
-const SLAT: Color = Color("#8F867E")
-const SLAT_LIT: Color = Color("#B9AEA0")
-const SLAT_PX: float = 4.0
+## Pale enough to stay paper under the print: shut reads as a light plate, open as dark glass.
+const SLAT: Color = Color("#E9DFCB")
+const SLAT_LIT: Color = Color("#F6EEDC")
+const SLAT_SHADE: Color = Color("#B9AEA0")
+const SLAT_PX: float = 5.5
 const HOUSING_PX: float = 4.0
 
 var place: StreetPlace
@@ -54,8 +56,8 @@ func _shutter(r: Rect2, i: int) -> void:
 	draw_rect(Rect2(top, Vector2(r.size.x, drop)), SLAT)
 	var y: float = drop - SLAT_PX
 	while y > 0.0:  # the slats hang from the bar: they travel with it
-		draw_rect(Rect2(top + Vector2(0.0, y - 1.6), Vector2(r.size.x, 1.4)), SLAT_LIT)
-		draw_rect(Rect2(top + Vector2(0.0, y), Vector2(r.size.x, 1.0)), INK)
+		draw_rect(Rect2(top + Vector2(0.0, y - 1.2), Vector2(r.size.x, 1.2)), SLAT_SHADE)
+		draw_rect(Rect2(top + Vector2(0.0, y), Vector2(r.size.x, 0.8)), INK)
 		y -= SLAT_PX
 	draw_rect(Rect2(top + Vector2(0.0, drop - 2.5), Vector2(r.size.x, 2.5)), INK)
 	draw_rect(Rect2(top, Vector2(r.size.x, drop)), INK, false, 1.6)

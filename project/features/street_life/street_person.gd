@@ -80,6 +80,12 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 	_shade(env)
 
 
+## Walks inside `lane` (px) only.
+func keep_to(lane: Rect2) -> void:
+	_strip = lane
+	pos = pos.clamp(lane.position, lane.end)
+
+
 func hidden() -> bool:
 	return state == State.INSIDE and seen <= 0.0
 
@@ -100,7 +106,7 @@ func _live(env: StreetEnv, loop: int) -> void:
 	var beat: StreetLifeTable.Beat = _sample.beat
 	var depth: float = _strip.size.y
 	var goal: Vector2 = _home + Vector2(_sample.offset.x * PX, _sample.offset.y * depth)
-	goal = _aside(goal, env)
+	goal = _aside(goal.clamp(_strip.position, _strip.end), env)
 	item = beat.item
 	if not _walk(goal, _t.num(&"walk_mps")):
 		return

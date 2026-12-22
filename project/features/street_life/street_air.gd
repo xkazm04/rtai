@@ -7,9 +7,9 @@ extends Node2D
 const PX: float = SimConst.PX_PER_M
 const DRIFTING: int = 7
 const DROPPED: int = 26
-const PUFFS: int = 6
+const PUFFS: int = 8
 const PUFF_TICKS: float = 190.0
-const LIE_TICKS: int = 60 * 14
+const LIE_TICKS: int = 60 * 9
 const PAPER: Color = Color("#F2E8D5")
 const INK: Color = Color("#1B1517")
 const SHADE: Color = Color("#A89C8E")
@@ -100,15 +100,16 @@ func _burst(place: StreetPlace) -> void:
 	for p: StreetPerson in place.people:
 		if not view.has_point(p.pos):
 			continue
-		var n: int = 6 if stand else (4 if p.item == &"read" or p.item == &"paper" else 1)
+		var n: int = 5 if stand else (3 if p.item == &"read" or p.item == &"paper" else 0)
 		for i: int in n:
 			var s: Scrap = _drop[_next]
+			var far: float = StreetEnv.unit(_next * 7 + env.tick, 66)
 			_next = (_next + 1) % _drop.size()
 			var a: float = TAU * StreetEnv.unit(place.key + i * 13 + int(p.pos.x), env.tick)
 			s.pos = p.pos + Vector2(0.0, -2.0)
-			s.vel = Vector2(cos(a), sin(a) * 0.35) * (26.0 + 46.0 * s.salt)
+			s.vel = Vector2(cos(a), sin(a) * 0.35) * (30.0 + 95.0 * far)
 			s.z = 22.0
-			s.vz = 34.0 + 30.0 * s.salt
+			s.vz = 30.0 + 44.0 * far
 			s.born = env.tick
 			s.live = true
 
@@ -139,19 +140,22 @@ func _scrap(s: Scrap, k: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## A grate and its plume: paper puffs with a broken pen line on their lee side.
+## A grate and its plume: paper puffs that thin out as they climb and lean with the wind.
 func _steam(at: Vector2, salt: float) -> void:
 	draw_rect(Rect2(at - Vector2(13.0, 5.0), Vector2(26.0, 10.0)), INK)
 	for i: int in 5:
 		draw_rect(Rect2(at + Vector2(-11.0 + i * 5.0, -3.5), Vector2(2.0, 7.0)), SHADE)
 	var lean: float = 10.0 + 34.0 * gust(env.tick)
+	var puffs: Array[Vector3] = []
 	for i: int in range(PUFFS, 0, -1):
 		var t: float = fposmod(env.tick / PUFF_TICKS + float(i) / PUFFS + salt, 1.0)
-		var r: float = (3.0 + 12.0 * sqrt(t)) * (1.0 - smoothstep(0.7, 1.0, t))
-		if r < 1.0:
-			continue
-		var sway: float = sin(t * 8.0 + salt * 30.0 + i) * 4.0 * t
-		var c: Vector2 = at + Vector2(lean * t * t + sway, -62.0 * t)
-		draw_circle(c, r, PAPER)
-		draw_arc(c, r, 0.5, 2.9, 12, INK, 1.4, true)
-		draw_arc(c, r * 0.62, 0.9, 2.2, 7, SHADE, 1.4, true)
+		var r: float = (2.5 + 9.5 * sqrt(t)) * (1.0 - smoothstep(0.62, 1.0, t))
+		var sway: float = sin(t * 8.0 + salt * 30.0 + i) * 5.0 * t
+		if r >= 1.0:
+			puffs.append(Vector3(at.x + lean * t * t + sway, at.y - 74.0 * t, r))
+	for p: Vector3 in puffs:  # one ink line round the whole plume, not round each puff
+		draw_circle(Vector2(p.x, p.y), p.z + 1.3, INK)
+	for p: Vector3 in puffs:
+		draw_circle(Vector2(p.x, p.y), p.z, PAPER)
+	for p: Vector3 in puffs:
+		draw_arc(Vector2(p.x, p.y), p.z * 0.6, 0.4, 2.3, 8, SHADE, 1.3, true)
