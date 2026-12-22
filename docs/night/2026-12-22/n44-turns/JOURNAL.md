@@ -114,3 +114,43 @@ reading found after the result, so it does not count as a pass.
 **Second set, fixed before running it:** crowd seeds 81 to 100 (20 fights an arm), same bot, same three clauses, reported
 whatever it says, next to the failed set and never in place of it. If blows a minute is again more than 10 % under, A
 goes to the owner as "calmer, by this much" and not as level.
+
+## 12:46 Ordinary waves, and what the takes show
+
+Ordinary waves (nine waves, average bot, `--rivet-floor=1`), seeds 61 to 69, main -> turns: 25.5 -> 26.7 minutes; blows
+a minute 10.8 -> 11.2; cannon salvos 2.3 -> 2.2 a minute (96 %); unanswerable pairs 3 of 276 -> 2 of 299, with a cannon
+in them 3 -> **1** (seed 63: a baton at 13934, the salvo at 13951, 17 ticks apart); HP lost 2471 -> 2415; longest
+stretch with nobody hurt 37.7 -> 10.8 s. The rule asked for no cannon pair at all, so on waves that clause fails by one.
+The other pair left is the winch's haul punch 12 ticks before a claw (seed 67): his punch comes when the cable is
+short, and that moment is not booked in the calendar before the hook has caught. The batch hit its 20 minutes on the
+twentieth fight (seed 70, turns), so seed 70 is out of both arms.
+
+Takes looked at frame by frame. Winch, seed 62: the hook flies, the cable goes straight, he is dragged leaning back on
+his heels, the ring for the punch, the blow; on main the same catch and then the cable getting longer for two seconds.
+Gunner, seed 59: on main the salvo crosses the leap twice (529 and 531, 830 and 839), now they are 65 ticks apart.
+**What I do not like:** the gunner's wind-up barely shows. He stops walking and holds the gun level as he does when he
+walks; nothing rises or leans in those 54 ticks. This lane did not change it, and it was so on main, but now that his
+salvo is a turn in the phrase it is the one turn the body hardly announces.
+
+Not measured for lack of machine time: natural waves with the kite bot (`hunt_batch`), the unseen winch seeds 71 to 80,
+and deaths over 20 seeds with a bot that can die.
+
+## 12:58 The second crowd set says the same: the gunner's turn makes the crowd calmer
+
+Seeds 81 to 100, 20 fights an arm, rule fixed beforehand:
+
+| | main | turns | rule | |
+|---|---|---|---|---|
+| unanswerable pairs | 5 of 212 (all with a cannon) | 0 of 167 | 0 with the cannon in it | holds |
+| cannon salvos a minute | 12.4 | 12.7 (102 %) | at least 75 % | holds |
+| blows a minute, cannon included | 17.9 | 13.9 (-22 %) | not over 10 % under | **fails again** |
+| HP lost a minute (expert bot) | 109 | 88 | no rule | |
+
+And the explanation I had for the first set is wrong: here every group by foes alive is lower with the lane (8.2 -> 6.7,
+6.4 -> 4.6, 11.8 -> 9.4, 19.3 -> 18.2, 31.5 -> 30.2, 44.0 -> 23.6). The gunner fires as often as before; the others strike
+less, because his salvo with its tail now takes a place that a claw or a leap used to have on top of it. The rise on
+the tuning seeds 51 to 59 (15.1 -> 16.4) was luck. In ordinary waves, where there is seldom more than one gunner, it
+does not show (10.8 -> 11.2).
+
+Not tuned further: it is 12:58, and a change now would need a third set of seeds. The next thing to try is that a
+salvo counts as a part only while a third part is still free, so that it is added to the phrase and not swapped in.
