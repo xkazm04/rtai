@@ -65,6 +65,8 @@ static func attach(view: Node, hook: BossHook, p_arena: CombatArena = null) -> v
 
 
 static func _attach_bars(v: CollectCallView, hook: BossHook) -> void:
+	# n43 light: the room's own light per phase (--light-n43)
+	BossRoom.mount(v.stage_view, v.print_stage, v.stage_view.stage as ArenaStage, hook)
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = RenderLayers.canvas(&"hud")
 	v.add_child(layer)

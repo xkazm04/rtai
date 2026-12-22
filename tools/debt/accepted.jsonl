@@ -1161,3 +1161,8 @@
 {"branch":"n43-halves","date":"2026-12-22","file":"project/tests/unit/test_rivet_halves.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 halves: one test file for the split figure","to":294}
 {"branch":"n43-claw","date":"2026-12-22","file":"project/tests/unit/test_rivet_halves.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 claw: the halves' cut and size test also knows the two claw sheets","to":265}
 {"branch":"n43-halves","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n43 halves: the course shows a start and a stop inside a strike (--change), the one case only a unit test had covered","to":3284}
+{"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light holds the boss-room contrast sheet and the lamp turntable, the lane's proof scenes","to":182}
+{"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"lane_named_dev_dirs","reason":"n43 light: dev/light holds the boss-room contrast sheet and the lamp turntable, the lane's proof scenes","to":1}
+{"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light grows by the car-past-a-crowd film scene","to":227}
+{"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light grows by the exact mattes of the contrast sheet and the crowd of the film scene","to":300}
+{"branch":"n43-light","date":"2026-12-22","file":"project/dev/light","from":0,"metric":"dev_loc","reason":"n43 light: dev/light grows by the three-phase film mode of the room sheet","to":307}

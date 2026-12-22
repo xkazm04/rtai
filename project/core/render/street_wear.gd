@@ -67,6 +67,7 @@ func _build() -> void:
 	_mat.set_shader_parameter(&"paper_tone", Vector3(paper.r, paper.g, paper.b))
 	_mat.set_shader_parameter(&"road_tint", ROAD_TINT)
 	_mat.set_shader_parameter(&"n40", 1.0 if LookN40.on() else 0.0)  # n40 gfx: wet reflections
+	_mat.set_shader_parameter(&"ink_keep", 1.0 if LightN43.on() else 0.0)  # n43 light
 	rect.material = _mat
 	add_child(rect)
 

@@ -116,6 +116,11 @@
             "maximum": 1,
             "minimum": 0.05,
             "type": "number"
+          },
+          "warmth": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
           }
         },
         "required": [
@@ -167,6 +172,10 @@
             "type": "integer"
           },
           "n40_of": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "n43_of": {
             "pattern": "^[a-z][a-z0-9_]*$",
             "type": "string"
           },

@@ -1,0 +1,107 @@
+{
+  "doc": "n43 light (--light-n43): figure shadows thrown by the light model's own lights (LampShadows, LightCast). A body on a lamp-lit page (any grade but day) throws its drawn silhouette away from ONE light, the strongest at its feet; at most max_bodies bodies, the best lit in view. kinds: the light kinds of lights.json that throw (any other lights without a shadow). h_m = how high the lamp hangs: the shadow is as long as the body x distance / h_m, held between len_min and len_max body heights (owner: no long cast shadows). reach_m = how far from the lamp a body still throws, past the printed pool. gain = the ink's strength; over 1 = a passing headlight, a shot or a blast takes the shadow over from a street lamp the body already stands by (past keep_k), and its bodies come first of the max_bodies. keep_k: a body stays with its lamp until another is this many times stronger, so a shadow never flickers between two. ease_ticks: a shadow comes and goes over this many 60 Hz ticks; a timed light (a shot, a blast) snaps.",
+  "ease_ticks": 8,
+  "keep_k": 1.35,
+  "kinds": [
+    {
+      "gain": 1.5,
+      "h_m": 1.7,
+      "id": "enemy_muzzle_flash",
+      "reach_m": 6.5
+    },
+    {
+      "gain": 1.6,
+      "h_m": 2,
+      "id": "explosion",
+      "reach_m": 9
+    },
+    {
+      "gain": 0.7,
+      "h_m": 1.6,
+      "id": "fire",
+      "reach_m": 6
+    },
+    {
+      "gain": 1.6,
+      "h_m": 1.3,
+      "id": "headlight",
+      "reach_m": 11
+    },
+    {
+      "gain": 1,
+      "h_m": 3.4,
+      "id": "lamp_disc",
+      "reach_m": 9
+    },
+    {
+      "gain": 1,
+      "h_m": 3.4,
+      "id": "lamp_pool",
+      "reach_m": 9
+    },
+    {
+      "gain": 1.5,
+      "h_m": 1.7,
+      "id": "muzzle_flash",
+      "reach_m": 6.5
+    },
+    {
+      "gain": 1.5,
+      "h_m": 1.7,
+      "id": "rivet_muzzle_pool",
+      "reach_m": 6.5
+    },
+    {
+      "gain": 1,
+      "h_m": 4,
+      "id": "room_bay",
+      "reach_m": 18
+    },
+    {
+      "gain": 1,
+      "h_m": 5,
+      "id": "room_beam",
+      "reach_m": 26
+    },
+    {
+      "gain": 1,
+      "h_m": 1.8,
+      "id": "room_fire",
+      "reach_m": 11
+    },
+    {
+      "gain": 1,
+      "h_m": 1.5,
+      "id": "room_head",
+      "reach_m": 20
+    },
+    {
+      "gain": 0.75,
+      "h_m": 9,
+      "id": "room_source",
+      "reach_m": 60
+    },
+    {
+      "gain": 1,
+      "h_m": 3.6,
+      "id": "shop_spill",
+      "reach_m": 12
+    },
+    {
+      "gain": 0.6,
+      "h_m": 1.8,
+      "id": "siren",
+      "reach_m": 6
+    },
+    {
+      "gain": 1,
+      "h_m": 3.4,
+      "id": "street_lamp",
+      "reach_m": 9
+    }
+  ],
+  "len_max": 1.15,
+  "len_min": 0.3,
+  "max_bodies": 8,
+  "schema": "gtai.lamp_shadows/1"
+}

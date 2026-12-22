@@ -4,10 +4,12 @@ extends RefCounted
 ## `grades`) over a number of sim ticks, for a place whose sky changes inside a run
 ## (sky_places.json: the gauntlet's later blocks). LightLayer.fade_grade makes one; LightLayer.step
 ## feeds it the tick. The shader keys are LightLayer.GRADE_KEYS; a key a row lacks reads as the
-## identity (1, accent_keep 0). Render only.
+## identity (1; NIL_KEYS 0). Render only.
 
 ## The share of the fall at which the lamps come on (LightLayer.grade_changed).
 const LAMPS_AT: float = 0.5
+## The keys whose identity is 0 (the others' is 1).
+const NIL_KEYS: Array[StringName] = [&"accent_keep", &"warmth"]
 
 var to_id: StringName = &"day"
 var from_row: Dictionary = {}
@@ -74,4 +76,4 @@ func write(mat: ShaderMaterial, t: float) -> void:
 
 
 static func value(row: Dictionary, key: StringName) -> float:
-	return row.get(String(key), 1.0 if key != &"accent_keep" else 0.0)
+	return row.get(String(key), 0.0 if key in NIL_KEYS else 1.0)

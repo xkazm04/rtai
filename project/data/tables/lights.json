@@ -4,7 +4,11 @@
     "grades": [
       "dusk",
       "night",
-      "rain"
+      "rain",
+      "room_dusk",
+      "room_cold",
+      "room_ember",
+      "room_night"
     ],
     "lamps_m": [
       [
@@ -59,6 +63,38 @@
       "gamma": 1.5,
       "id": "night",
       "paper_level": 0.58
+    },
+    {
+      "accent_keep": 0.92,
+      "doc": "n43 light: a boss room's first light - the lamps are on, the floor between them still reads",
+      "gamma": 1.25,
+      "id": "room_dusk",
+      "paper_level": 0.74,
+      "warmth": 0.2
+    },
+    {
+      "accent_keep": 0.92,
+      "doc": "n43 light: a cold work-lit room (the depot, the parade ground)",
+      "gamma": 1.25,
+      "id": "room_cold",
+      "paper_level": 0.72,
+      "warmth": -0.55
+    },
+    {
+      "accent_keep": 0.92,
+      "doc": "n43 light: the room at its darkest, lit by fire (King on foot, Kronk's storm, Torque's fever)",
+      "gamma": 1.4,
+      "id": "room_ember",
+      "paper_level": 0.64,
+      "warmth": 0.6
+    },
+    {
+      "accent_keep": 0.92,
+      "doc": "n43 light: the room with its house lights out (Krump's barrage, the depot at overtime)",
+      "gamma": 1.42,
+      "id": "room_night",
+      "paper_level": 0.64,
+      "warmth": -0.7
     }
   ],
   "kinds": [
@@ -187,6 +223,142 @@
       "radius_m": 4.5,
       "steps": 3,
       "token": "paper"
+    },
+    {
+      "cone_deg": 0,
+      "doc": "n43 light (--light-n43): stands in for lamp_disc and lamp_pool - the same bright core under the head, and light that carries across the road in faint outer bands, so a body anywhere near the lamp stands on lit ground its shadow can be cut out of",
+      "flicker_hz": 0,
+      "id": "lamp_far",
+      "intensity": 0.72,
+      "life_ticks": 0,
+      "n43_of": "lamp_disc",
+      "radius_m": 7,
+      "steps": 5,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 66,
+      "doc": "n43 light: stands in for shop_spill - the shopfront fan carried to the middle of the road in faint outer bands",
+      "flicker_hz": 0,
+      "id": "shop_far",
+      "intensity": 0.7,
+      "life_ticks": 0,
+      "n43_of": "shop_spill",
+      "radius_m": 10.5,
+      "steps": 6,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 26,
+      "doc": "n43 light: stands in for headlight - the n40 beam with a longer faint reach, so a car driving past people throws their shadows ahead of it",
+      "flicker_hz": 0,
+      "id": "headlight_far",
+      "intensity": 0.55,
+      "life_ticks": 0,
+      "n43_of": "headlight",
+      "radius_m": 11,
+      "steps": 5,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 130,
+      "doc": "n43 light: stands in for every muzzle light - a shot lights the ground some metres round the gun for its few ticks (still one a second at most: FlashBudget), and everyone in it throws a shadow",
+      "flicker_hz": 0,
+      "id": "muzzle_far",
+      "intensity": 0.6,
+      "life_ticks": 7,
+      "n43_of": "muzzle_flash",
+      "radius_m": 6,
+      "steps": 4,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 0,
+      "doc": "n43 light: a boss room's hanging lamp - a wide soft pool that keeps the fight lit whatever the room does round it",
+      "flicker_hz": 0,
+      "id": "room_key",
+      "intensity": 0.56,
+      "life_ticks": 0,
+      "radius_m": 11,
+      "steps": 4,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 0,
+      "doc": "n43 light: a follow-spot's disc on the floor - a crisp full-paper core and one hatched rim",
+      "flicker_hz": 0,
+      "id": "room_spot",
+      "intensity": 0.5,
+      "life_ticks": 0,
+      "radius_m": 7,
+      "steps": 3,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 11,
+      "doc": "n43 light: a searchlight or a spot thrown across the floor from the edge of the room",
+      "flicker_hz": 0,
+      "id": "room_beam",
+      "intensity": 0.62,
+      "life_ticks": 0,
+      "radius_m": 24,
+      "steps": 6,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 0,
+      "doc": "n43 light: prints nothing - the lamp high on one side of a boss room that its shadows fall away from (the light on the fight follows the pair, so it cannot throw them)",
+      "flicker_hz": 0,
+      "id": "room_source",
+      "intensity": 0,
+      "life_ticks": 0,
+      "radius_m": 1,
+      "steps": 1,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 0,
+      "doc": "n43 light: a scrap fire - amber, wider than `fire`, breathing",
+      "flicker_hz": 0,
+      "id": "room_fire",
+      "intensity": 0.55,
+      "life_ticks": 0,
+      "radius_m": 6,
+      "steps": 4,
+      "token": "amber"
+    },
+    {
+      "cone_deg": 30,
+      "doc": "n43 light: daylight through an open loading door - a wide fan over the depot floor",
+      "flicker_hz": 0,
+      "id": "room_bay",
+      "intensity": 0.6,
+      "life_ticks": 0,
+      "radius_m": 13,
+      "steps": 5,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 20,
+      "doc": "n43 light: a parked car left with its headlights on, across a boss room",
+      "flicker_hz": 0,
+      "id": "room_head",
+      "intensity": 0.62,
+      "life_ticks": 0,
+      "radius_m": 17,
+      "steps": 6,
+      "token": "paper"
+    },
+    {
+      "cone_deg": 0,
+      "doc": "n43 light: a parked car's hazard lamp - amber; boss_rooms.json `blink_s` switches it (about once a second)",
+      "flicker_hz": 0,
+      "id": "room_hazard",
+      "intensity": 0.5,
+      "life_ticks": 0,
+      "radius_m": 3.6,
+      "steps": 3,
+      "token": "amber"
     }
   ],
   "max_flash_hz": 3,

@@ -41,6 +41,7 @@ static func make(p_arena: CombatArena, p_lights: LightLayer) -> ArenaCombatLight
 		flash["alt_color"] = EnemyRoundLook.MUZZLE
 		p_lights.kinds[ENEMY_MUZZLE] = flash
 		RivetMuzzlePool.install(p_lights.kinds)  # n39 gfx: Rivet's own pool under --look-n39
+		LightN43.swap_muzzles(p_lights.kinds)  # n43 light: a shot lights the ground round it
 	c.read(TABLE)
 	return c
 
