@@ -77,7 +77,7 @@
 
 - Six people in ten now stop a few steps from the door when they come back out, a hand at the
   mouth, looking at where the shots came from, before they go back to what they did.
-- City hash proof, seed 1, `street_city` headless with a real fight (3 officers killed on foot) and
+- [VOID, see cycle 11: no street life existed in either run] City hash proof, seed 1, `street_city` headless with a real fight (3 officers killed on foot) and
   separately a 40 s drive: the sim's state hash at every half second is the same with the life on
   and off, 49 of 49 and 81 of 81; final 66d82406ee3189ed. A second run with it off gives the same.
 - The old man no longer sweeps with a broom and his cane at once; no window face right behind a head.
@@ -110,7 +110,7 @@
   about a second of the officer turning on Rivet, before the claw lands. For that second he
   still stands among them. The clip ended as the first came out, so it is queued with a longer tail.
 - The dead man by the bench in the city clip is in the film with the life off too: the crowd sim's.
-- Hashes at this commit with --n43=on, city fight, seed 1: 40 of 40 the same with the life on and
+- [VOID, see cycle 11] Hashes at this commit with --n43=on, city fight, seed 1: 40 of 40 the same with the life on and
   off, final b6256b2d3e8c2804. The other lanes' code is not in this tree, so this is not a
   test of the ten together.
 - Gates so far: unit --changed=int-n43 1451 passed, 0 failed, 1 skipped; scenarios 36 passed (at
@@ -157,3 +157,28 @@
 - In its place: the next film runs the city windowed with the life on and off and keeps both logs,
   with the state hash each half second and the count of people within 2 m of a foe or on the line.
 - The cower has its test (size, spot, duck; flag off still shrinks twice, as on main).
+
+## Cycle 12, 05:35: the city's proof made so it cannot pass empty
+
+- The director: correct the claim wherever it stands, accept the crossing exception with a named
+  distance, city life off tonight if the windowed pair differs, no new features from here on.
+- The void claim stands in this journal as committed by 671dba290 (49 of 49, 81 of 81) and
+  8aeeb7cb0 (40 of 40); marked above. Not in decisions.md, frames.json or any commit message.
+- test_street_life_city_replay: the real CityView with the life mounted by its own hook against
+  the same world with nothing drawn, ten seconds, police called at four. It fails when no
+  StreetLife was built, nobody was out or nobody ran. The gauntlet's test asserts its people first.
+- street_city logs an error when the flag is on and no StreetLife exists.
+- StreetRoute.CROSS_PX, 2.4 m: how far from Rivet and the foe the line may be crossed; tested.
+
+## Cycle 13, 05:50: the windowed pair, and a man on the wall
+
+- Film of 05:33, 71e24a8ea, seed 1, windowed with the life on and off, kept logs: 42 of 42 state
+  hashes at every half second the same through the fight (2 officers killed). This time the life
+  was there: its counters read 146 person-ticks in the on run.
+- The group now leaves along the kerb, clear of the officer: 6 person-ticks within 2 m of a foe and
+  140 on the line, all between 3.0 and 4.5 s, while the officer walks up to people who are
+  already going. The startled walkers keep their size and stand on their shadow.
+- New fault, mine: a man who fled round the corner came back slantwise over the shop's front. Ways
+  out are now entered and left by the pavement straight before them. One more test.
+- The city replay test did its job on its first run: it refused to pass because nobody had run
+  (its shot was wiped before anyone heard it). It now reports a landed blow, as a fight does.

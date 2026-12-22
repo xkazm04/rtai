@@ -77,9 +77,9 @@ func test_a_replay_is_the_same_with_the_street_alive() -> void:
 	var counts: Dictionary = {}
 	var with_life: ReplayLog = _run(true, counts)
 	var without: ReplayLog = _run(false, {})
-	assert_eq(with_life.first_divergence(without), "")
 	var out: int = counts.get("most_out", 0)
-	assert_gt(out, 6, "people were out")
+	assert_gt(out, 6, "people were out: without them the two runs agree for nothing")
+	assert_eq(with_life.first_divergence(without), "")
 	var shut: int = counts.get("most_shut", 0)
 	assert_gt(shut, 0, "a front shut during the fight")
 	var back: int = counts["out"]

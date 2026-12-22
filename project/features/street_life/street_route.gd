@@ -7,18 +7,21 @@ extends RefCounted
 const PX: float = SimConst.PX_PER_M
 ## How far a way keeps from everybody in the fight.
 const CLEAR_PX: float = 3.0 * PX
+## Somebody shut in between a wall and the line of fire may cross that line, this far from both
+## Rivet and the foe or not at all while any other way is open.
+const CROSS_PX: float = 2.4 * PX
 ## One broken rule outweighs any detour on one street.
 const BROKEN: float = 10000.0
 
 
 ## The way from `from` to the best of `ways`, corner by corner; `kerb_y` = the outer lane.
 static func pick(
-	from: Vector2, ways: Array[Vector2], kerb_y: float, env: StreetEnv
+	from: Vector2, ways: Array[Vector2], strip: Rect2, kerb_y: float, env: StreetEnv
 ) -> PackedVector2Array:
 	var best: PackedVector2Array = PackedVector2Array()
 	var least: float = INF
 	for way: Vector2 in ways:
-		var straight: PackedVector2Array = [way]
+		var straight: PackedVector2Array = [mouth(way, strip), way]
 		var round_it: PackedVector2Array = [Vector2(from.x, kerb_y), Vector2(way.x, kerb_y), way]
 		for path: PackedVector2Array in [straight, round_it] as Array[PackedVector2Array]:
 			var cost: float = price(from, path, env)
@@ -26,6 +29,12 @@ static func pick(
 				least = cost
 				best = path
 	return best
+
+
+## The pavement right before `way`: everybody goes in and comes out by it, never slantwise over
+## the wall (a corner's way lies behind the front).
+static func mouth(way: Vector2, strip: Rect2) -> Vector2:
+	return Vector2(way.x, clampf(way.y, strip.position.y, strip.end.y))
 
 
 ## Its length, plus the rules it breaks: passing close to a fighter (worst), crossing their line
@@ -48,7 +57,7 @@ static func price(from: Vector2, path: PackedVector2Array, env: StreetEnv) -> fl
 			if over is Vector2:
 				var at: Vector2 = over
 				var gap: float = minf(at.distance_to(env.rivet), at.distance_to(foe))
-				cost += BROKEN * (0.5 if gap > CLEAR_PX * 0.8 else 2.0)
+				cost += BROKEN * (0.5 if gap > CROSS_PX else 2.0)
 		a = b
 	if _closest(a, danger) < minf(_closest(from, danger), CLEAR_PX * 2.0):
 		cost += BROKEN

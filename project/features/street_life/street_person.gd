@@ -68,6 +68,9 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 			if alarm.phase == StreetAlarm.Phase.FLEE or alarm.phase == StreetAlarm.Phase.SHUT:
 				_enter(State.FLINCH, env.tick)
 				face = StreetEnv.octant(alarm.from - pos)
+			elif not _path.is_empty():  # out of the door or round the corner first
+				if _walk(_path[0], _t.num(&"walk_mps")):
+					_path.remove_at(0)
 			elif state == State.GAPE:
 				_gape(env, alarm)
 			else:
@@ -77,7 +80,8 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 			var frozen: int = _t.ticks(&"flinch_s") + roundi(16.0 * salt)
 			if env.tick - _since > frozen or env.foe_near(pos, FOE_M):
 				_enter(State.RUN if door != StreetEnv.NOWHERE else State.COWER, env.tick)
-				_flee(env)
+				if state == State.RUN:
+					_flee(env)
 		State.RUN:
 			if env.open_street and env.tick % REROUTE == 0 and env.foe_near(pos, FOE_M):
 				_flee(env)
@@ -89,6 +93,8 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 			var late: float = 320.0 if env.open_street else 140.0  # a row there shares its doors
 			if alarm.calm() and alarm.age(env.tick) > roundi(late * salt):
 				_enter(State.GAPE if salt < GAPERS else State.LOOP, env.tick)
+				if env.open_street:
+					_path = [StreetRoute.mouth(door, _strip)]
 		State.COWER:
 			_hold(&"brace")
 			if alarm.calm() and alarm.age(env.tick) > roundi(90.0 * salt):
@@ -100,7 +106,7 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 func _flee(env: StreetEnv) -> void:
 	_path = [door]
 	if env.open_street and exits != null and not exits.ways.is_empty():
-		_path = StreetRoute.pick(pos, exits.ways, exits.kerb_y, env)
+		_path = StreetRoute.pick(pos, exits.ways, _strip, exits.kerb_y, env)
 		door = _path[-1]
 
 
@@ -129,7 +135,7 @@ func _hold(with: StringName) -> void:
 ## the shots were.
 func _gape(env: StreetEnv, alarm: StreetAlarm) -> void:
 	item = &""
-	if not _walk(_aside(_home, env), _t.num(&"walk_mps")):
+	if not _walk(env.aside(_home, _strip), _t.num(&"walk_mps")):
 		_since = env.tick
 		return
 	_hold(&"hush" if (env.tick - _since) % 90 < 60 else &"stand")
@@ -142,7 +148,7 @@ func _live(env: StreetEnv, loop: int) -> void:
 	_role.sample(loop, _sample)
 	var beat: StreetLifeTable.Beat = _sample.beat
 	var goal: Vector2 = _home + _sample.offset * Vector2(PX, _strip.size.y)
-	goal = _aside(goal.clamp(_strip.position, _strip.end), env)
+	goal = env.aside(goal.clamp(_strip.position, _strip.end), _strip)
 	item = beat.item
 	if not _walk(goal, _t.num(&"walk_mps")):
 		return
@@ -163,16 +169,6 @@ func _notices(env: StreetEnv) -> bool:
 	if env.rivet == StreetEnv.NOWHERE or salt > 0.75:
 		return false
 	return env.rivet.distance_to(pos) < _t.num(&"look_m") * PX
-
-
-## `goal` moved out of Rivet's way, along the pavement and never off it.
-func _aside(goal: Vector2, env: StreetEnv) -> Vector2:
-	var room: float = _t.num(&"step_aside_m") * PX
-	if env.rivet == StreetEnv.NOWHERE or env.rivet.distance_to(goal) > room:
-		return goal
-	var side: float = 1.0 if goal.x >= env.rivet.x else -1.0
-	var out: Vector2 = Vector2(env.rivet.x + side * room, goal.y)
-	return out.clamp(_strip.position, _strip.end)
 
 
 ## One tick toward `goal`; true when there. A goal that drifts with a walking beat is followed.

@@ -57,7 +57,7 @@ func _process(_delta: float) -> void:
 
 ## Who is where he should not be this frame, against the fight's living foes.
 func _count_bystanders() -> void:
-	var life: StreetLife = _view.find_child("StreetLife", true, false) if _view != null else null
+	var life: StreetLife = find_child("StreetLife", true, false) as StreetLife
 	if life == null or life.env.foes.is_empty():
 		return
 	var rivet: Vector2 = life.env.rivet
@@ -75,6 +75,10 @@ func _count_bystanders() -> void:
 func _line() -> Dictionary:
 	var out: Dictionary = super._line()
 	out["hash"] = _world.loop().state_hash().left(16)
+	var life: Node = find_child("StreetLife", true, false)
+	if life == null and StreetLife.on():
+		Log.error("street", "--street-n43 is on and no StreetLife was built (headless?): no proof")
+	out["life"] = life != null
 	out["beside"] = _beside
 	out["on_line"] = _on_line
 	return out

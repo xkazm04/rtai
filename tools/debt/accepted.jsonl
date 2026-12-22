@@ -1075,3 +1075,4 @@
 {"branch":"n43-street","date":"2026-12-22","file":"project/dev/n43_street","from":0,"metric":"dev_loc","reason":"n43 street: a second dev scene films the city corner through calm, shots and recovery with the camera held still","to":143}
 {"branch":"n43-street","date":"2026-12-22","file":"project/dev/n43_street","from":0,"metric":"dev_loc","reason":"n43 street: a second dev scene films the city corner with the camera held still and logs the sim's hash","to":152}
 {"branch":"n43-street","date":"2026-12-22","file":"project/dev/n43_street","from":0,"metric":"dev_loc","reason":"n43 street: the dev scene counts bystanders beside a foe and on the line of fire","to":176}
+{"branch":"n43-street","date":"2026-12-22","file":"project/dev/n43_street","from":0,"metric":"dev_loc","reason":"n43 street: the city dev scene reports an error when no street life was built","to":180}

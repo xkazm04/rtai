@@ -24,6 +24,15 @@ func foe_near(at: Vector2, m: float) -> bool:
 	return false
 
 
+## `goal` moved out of Rivet's way, along the pavement `strip` and never off it.
+func aside(goal: Vector2, strip: Rect2) -> Vector2:
+	var room: float = StreetLifeTable.shared().num(&"step_aside_m") * SimConst.PX_PER_M
+	if rivet == NOWHERE or rivet.distance_to(goal) > room:
+		return goal
+	var side: float = 1.0 if goal.x >= rivet.x else -1.0
+	return Vector2(rivet.x + side * room, goal.y).clamp(strip.position, strip.end)
+
+
 ## A stable value in [0, 1) for a place: no RNG stream is drawn, so nothing the sim draws moves.
 static func unit(key: int, salt: int) -> float:
 	var h: int = (key * 73856093) ^ (salt * 19349663 + 83492791)
