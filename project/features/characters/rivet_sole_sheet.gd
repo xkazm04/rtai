@@ -19,7 +19,6 @@ var _sole: float
 var _run: bool
 var _band: PackedFloat32Array = BAND
 var _sheet: Texture2D
-var _observer: int = 0
 var _quads: PackedInt32Array = []
 var _corners: PackedVector2Array = []
 var _uvs: PackedVector2Array = []
@@ -39,8 +38,7 @@ func _init() -> void:
 ## for a matching contact. A late hold or sheet swap leaves the sprite intact.
 func pose(card: Sprite2D, shift: Vector2, sole: float, running: bool, armed: bool = false) -> void:
 	_band = BAND_ARMED if armed else BAND
-	if _observer != card.get_instance_id():
-		_observer = card.get_instance_id()
+	if not card.draw.is_connected(_draw.bind(card)):  # n43: his card, or his legs under an action
 		var status: Error = card.draw.connect(_draw.bind(card))
 		assert(status == OK)
 	_shift = shift

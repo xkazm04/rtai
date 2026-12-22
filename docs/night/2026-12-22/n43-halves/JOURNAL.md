@@ -71,3 +71,14 @@ Two approaches:
 - Mistakes that cost capture slots: `tilt55` is a view without drawn cards, the boss pitch is
   `tilt`; and the course had a type error no test loaded. A unit test loads the course now.
 - Seen only in composites made outside the engine so far; the engine sheets are queued.
+
+## Cycle 5 (03:05): the rival, and the boot that switched sprites
+
+- Rival B filmed on the street, same seed and course as the splice's "off" sheet: the strike's own
+  legs bent by a mesh. It LOST: the crotch tears open between the two legs in six facings, the hose
+  and glove hanging over a thigh stretch with it, and he still never takes a step, because one
+  drawn stance is all there is to bend. The splice stays.
+- The run stopped at the first "on" take: the planted boot moves from his card to the legs under a
+  strike and back, and `RivetSoleSheet` connected its draw signal twice. Fixed, with a test that
+  goes back and forth. The same test found that a boot under an armed action was never planted (an
+  edit of cycle 2 had not been applied, though that cycle's entry did not say so).

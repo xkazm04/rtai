@@ -193,3 +193,20 @@ func test_the_course_loads() -> void:
 	for file: String in ["halves_course", "halves_run", "halves_rival"]:
 		var script: GDScript = load("res://dev/rivet_motion/%s.gd" % file)
 		assert_true(script != null and script.can_instantiate(), file)
+
+
+## The held boot goes from his card to the legs under a strike and back, with and without a gun.
+func test_the_boot_stays_planted_through_a_strike() -> void:
+	LaunchArgs.parse(PackedStringArray(["--halves-n43=on", RivetPlant.FLAG + "=on"]))
+	for gun: String in ["", "katana"]:
+		var rig: CutRig = _rig(0, 200.0)
+		rig.gun_out = gun != ""
+		rig.set_meta(RivetFrames.WEAPON, gun)
+		var held: int = 0
+		for i: int in 60:
+			rig.clips.strike_t = 0.1 if i % 20 < 10 else -1.0
+			rig.t_alive += SimClock.TICK_DT
+			rig.global_position.x += 4.0
+			RivetFrames.step(rig)
+			held += int(RivetHalves.split(rig) and RivetPlant.bend(rig) != null)
+		assert_gt(held, 12, "of 30 struck ticks, with '%s'" % gun)
