@@ -121,6 +121,29 @@ swinging Rivet (`torque_moves.gd`, `_wants_hop`). They answer with a MOVEMENT in
 dodge step, a hop), not with a pick, and live in per-boss scripts outside this lot's write set; the shared
 layer answers by choosing the next blow. Different answers, both stay.
 
+## The boss's model of the player (`brain.mind`, `--bossmind-n43`)
+
+One record of the player for all five bosses, in `features/bosses/brain/mind/`; null without the flag. It needs
+the brain, so with `--boss-brain=off` there is none.
+
+- `BossExchange` follows one blow from its tell and judges it once the strike is over: answer (parry, block, roll,
+  step, took), the side he left by (his own left or right, facing the boss) and, on a held beat, whether he pressed
+  on the count of the tell or waited for the release. Nothing is read while the blow can still be changed.
+- `BossMemory` keeps those as faded counts in whole thousandths; `BossInsight` says what they mean. A half is no read.
+- `BossBet` plays a read on one blow: HOLD stops the tell just after the lock, CUT steps across and aims where the
+  roll will end, before the lock. From the lock nothing moves. The blow after a bet is always an honest one.
+- A bet lost to a changed habit costs him: his recovery is held open, he goes on past Rivet, and half of the read is gone.
+- `RunMemory` (core/replay) keeps the record by boss id for the launch: it fades by `retry_keep` at a death and at a
+  retry, and a win drops it. A tape's header carries what its run began with (`carried`), so it replays exactly.
+- The learners of King, Kronk and Torque ask this record for their row factors when it is there; Krump's held punch
+  takes its chance from `on_count()`.
+
+Values: `boss_brain.json` `mind`. To measure it (habit bots with a switch in mid-fight, off against on):
+
+```
+node tools/bosses/mind.mjs --boss=torque --plans="count>release@60;left>right@60;mixed" --seeds=1-3 --soft
+```
+
 ## Measuring
 
 `--bot=boss --bot-style=kite|orbit|turtle|hug|duel` (`BossBotStyle`) plays one way of exploiting a fight.

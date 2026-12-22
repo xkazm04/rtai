@@ -84,3 +84,22 @@ with the flag off.
 
 Not better: over a whole fight the rate for King and Servo moves only a few points against the flag off,
 because most rows still land or miss for other reasons and he bets on a quarter of his blows.
+
+## Cycle 3 (02:48): retries and a player who fights back (measurement only, cut at 2.0 m)
+
+*Retries carry the read.* King phase 3, seeds 1-4, three tries of 45 s each, first six blows of each try that got
+through (24 blows a cell):
+
+| | try 1 | try 2 | try 3 |
+|---|---|---|---|
+| rolls left, off | .50 | .63 | .42 |
+| rolls left, on | .46 | .75 | .83 |
+| parries on the count, off | .17 | .17 | .17 |
+| parries on the count, on | .17 | .25 | .46 |
+
+*A Rivet who swings* (Torque from phase 1, seeds 1-3, 90 s): late blows that got through, off to on: mixed .24 to
+.29 with 2 % bets and the boss at 94 % and 93 % hp; on the count .01 to .24, the boss left at 67 % and 87 %; rolls
+left .13 to .19. The habit costs the player, the mixed player's fight is about the same length and danger.
+
+Not done: no clip yet. The first take ended without a frame because my own time limit also counted the wait for
+the shared capture slot; it is queued again without that limit.
