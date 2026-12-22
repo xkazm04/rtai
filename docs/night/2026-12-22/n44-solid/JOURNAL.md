@@ -107,14 +107,19 @@ fights (170 went from 1 death to 6), so near starts stay.
 
 `rivet_city_melee` fails with the contact on because on its one seed the saw is drawn while nobody is near
 (2 ticks within 2 m of a man; 85 on main). Over 36 seeds of that fight the saw kills as many (123 -> 122).
-But it took longer: 36 ticks near a man per kill against 26, and 2.8 landed swings per kill against 1.8.
+But it took longer: 36 ticks near a man per kill against 26.
 Men did not stand off its reach. His own lunge shouldered the man sideways, out of the teeth.
 
 Now a swing pushes a man straight back and never aside, as a robot already stood still for one. Same 24
-fresh seeds, main / before / after: landed swings per kill 1.8 / 2.8 / 2.2, ticks near a man per kill
-26 / 36 / 30. Better, not equal: he stands at a man's edge now, where he used to stand in him.
+fresh seeds, main / before / after: ticks near a man per kill 26 / 36 / 30, hits he takes 260 / 313 / 298. Better, not equal: he stands at a man's edge now, where he used to stand in him.
 
 **Sprint as a weapon.** The wave bot floors 0.4 men a minute (15 in 39 minutes), men are down 0.1 % of
 their time. A bot that does nothing but sprint at the nearest man (`--solid-ram`) floors 9.8 a minute; men
 are down 2.6 % of their time, somebody is down 12 % of the fight. It clears 70 waves against 65 and dies
 7 times against 8, over 12 fights.
+
+**After the swing change**, run again: wave bot, seeds 51-74: inside 0.17 %, longest stay 33 ticks, held
+2.7 %, 28.4 hits a minute, 14 deaths. Prologue bot with `=all`, 120 seeds: only 131 never ends (the bot's
+jam), 17 runs with a death against 8 with the flag off. Scenarios with the row really on: 50 of 52 pass;
+`rivet_city_melee` (its seed) and `quest1_input` (its hash; same length, kills and pay) do not.
+A count of landed swings per kill stood here first and was wrong: the counter restarts with each weapon.
