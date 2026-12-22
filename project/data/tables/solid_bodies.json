@@ -1,0 +1,24 @@
+{
+  "doc": "n44 solid (--solid-n44): how street enemies fill the ground in front of Rivet. Metres, seconds, metres a second. The sizes are the fight's own (combat.json: what walls, rounds and blows already take a body for), not the city crowd's circles of bodies.json; kinds names the machines whose feet stand wider than their class. What a contact does is still the matrix of bodies.json: a walk shoves a man, a sprint knocks him down, a robot blocks. aside_k: how far a shoved man also steps out of the way, as a share of Rivet's own step. slide_k: Rivet pushing straight at a robot goes round it at no less than this share of his pace. lean_s: a robot he has pushed at for this long without getting on gives ground by the mass split, so nothing pens him in. ease_mps: how fast an enemy that ends up on top of him is moved off. carry_mps, carry_s: a roll passes through bodies while it cannot be hit; if it would stop inside one he is carried on at this pace, for this long at most.",
+  "motion": {
+    "aside_k": 0.7,
+    "carry_mps": 7,
+    "carry_s": 0.3,
+    "ease_mps": 6,
+    "lean_s": 0.35,
+    "slide_k": 0.55
+  },
+  "schema": "gtai.solid_bodies/1",
+  "sizes": {
+    "kinds": {
+      "robot_thug": 0.65,
+      "sentry_turret": 0.7,
+      "shield_robot": 0.6,
+      "war_machine": 0.7,
+      "winch": 0.7
+    },
+    "person_m": 0.45,
+    "rivet_m": 0.6,
+    "robot_m": 0.5
+  }
+}

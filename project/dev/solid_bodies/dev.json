@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "02",
+  "purpose": "n44 solid: the gauntlet with a read-only count of how Rivet and the enemies share the ground: inside a body, walked through one, held in place, hits taken.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}

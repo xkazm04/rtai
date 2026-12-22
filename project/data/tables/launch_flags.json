@@ -4362,13 +4362,14 @@
       "flag": "--solid-n44",
       "kind": "experiment",
       "lane": "n44-solid",
-      "note": "Street enemies are solid to Rivet: he shoves, slides round or tackles, and never stops inside one.",
+      "note": "Street enemies are solid to Rivet: he shoves, slides round or tackles, and never stops inside one. The prologue's stages keep the old contact unless =all.",
       "retire": "owner verdict",
       "sim": true,
       "status": "live",
       "values": [
         "off",
-        "on"
+        "on",
+        "all"
       ]
     },
     "souls_n39": {
