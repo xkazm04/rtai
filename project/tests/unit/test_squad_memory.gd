@@ -91,6 +91,13 @@ func test_no_blind_member_reads_where_he_really_is() -> void:
 	assert_eq(_differs(here, there), "", "an unseen, silent Rivet moved and a body answered it")
 
 
+func test_nor_with_the_conductor_saying_when() -> void:
+	LaunchArgs.parse(ON + PackedStringArray(["--conductor-n43=on"]))
+	var here: Array[PackedVector2Array] = _hunt(Vector2(-3, -3), 300)
+	var there: Array[PackedVector2Array] = _hunt(Vector2(3, 3), 300)
+	assert_eq(_differs(here, there), "", "the phrases read a Rivet nobody sees")
+
+
 func test_the_same_check_catches_the_squad_of_before() -> void:
 	LaunchArgs.parse(["--n42=on", "--n41=on", "--n40=on", "--n39=on"])
 	var here: Array[PackedVector2Array] = _hunt(Vector2(-3, -3), 200)
