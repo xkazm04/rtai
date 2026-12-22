@@ -145,3 +145,8 @@ radio. A trace said why: his post was a fixed spot chosen as he came in, Rivet m
 Rivet or in the next block, so he walked through the fight and never stood. He has a distance now, no spot: he stops
 12 m from Rivet, his two guards at 10, and follows only when Rivet is 3.5 m farther. Tall cover as a hideout is gone
 with the spot. 05:15 to 07:12 lost: the tool call hung, nothing ran.
+
+## Closing (07:38 to 07:55)
+
+Unit gate red for one reason: conductor's beat gauge does not parse beside hunt's `_arrange(args)`. Renamed the
+gauge's helper (`c9bf1a44e`), guard green. Scenarios 67 of 67 in three runs, lint green, takes replaced, report written.
