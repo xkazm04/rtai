@@ -110,9 +110,9 @@ func offer(h: Fighter, event: KillEvent, host: RigHost) -> void:
 		_street.rest if _street != null else null,
 		_view.kills.table
 	)
+	if cue.hold != null:
+		cue.hold.bind(shot.body)
 	if shot.body != null:
-		if cue.hold != null:
-			cue.hold.bind(shot.body)
 		add_child(shot.body)
 		_active.append(shot)
 

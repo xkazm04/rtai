@@ -76,3 +76,19 @@ by the dome against the strike grid of the same pitch.
 - Boss chain (`--duel-kit=on`, p55): on main its three hits play the same three cells. Now jab,
   backhand and slam have their own wind-up, contact and end on the same ticks. Fault fixed: the
   street's alternation leaked into the chain's first hit; a chain always opens on the jab.
+
+## Cycle 4 (03:10) - out of the yard: the hold in ordinary play
+
+- `--yard=play`: the real gauntlet waves with the duelling bot, nothing staged, traced the same way.
+- Worst thing: a winch hung 1.9 m above the claw, a contractor 0.37 m beside it. Cause: the body was
+  hung from the fighter's sim position; its drawing stood elsewhere (a stagger shoves the card, a
+  winch's card has its origin higher). Fix: it hangs from where the drawing stood. In the grip now
+  0.09 m and 0.07 m, same seed.
+- Also fixed: a victim whose drawing cannot be carried no longer leaves Rivet miming a hold; a hold
+  dropped because he was hit could come back 20 ticks later (my own bug from cycle 3).
+- Seeds 7, 11, 23, six waves each: 25 finishers, 24 gripped, the largest gap in the grip 0.14 m; one
+  dropped on its first tick (he was hit). Ten kinds of enemy. In a herd he finishes one every 14
+  ticks or so (seed 23: nine in 140 ticks): each new swing lets the last man fly.
+- The throw looked like a drop (0.4 m in six ticks): now fastest off the claw, 2.8 m instead of 2.0.
+- Slip of mine: the two backhand drawings were made without sourcing `gov/env.sh`, so they did not
+  take the shared image lock. Both came out; no other lane reported a clash.

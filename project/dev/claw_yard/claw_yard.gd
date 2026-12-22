@@ -2,9 +2,10 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## n43 claw: one staged case after another on the real gauntlet street (dev only).
 ##   node tools/film/take.mjs claw_yard --unit=tick --from=60 --seconds=16 --out=<mp4>
 ##     -- --pick-view --yard=finish --kinds=patrol_cop,robot_thug --claw-n43=on
-## --yard=finish|rake|chain|parry; --kinds=<archetypes, cycled>; --octs=<0..7, cycled: 0 right, 2
-## toward the camera>; --dist=<m>; --crowd=<n> stands n more foes behind the first;
-## --walk=1 walks on after the blow; --pitch=55|70; --trace=<abs csv>; --zoom-ppm=<n>.
+## --yard=finish|rake|chain|parry, or play: the real waves and the bot (--bot-style=duel), nothing
+## staged, the trace follows whoever he finishes; --kinds=<archetypes, cycled>; --octs=<0..7,
+## cycled: 0 right, 2 toward the camera>; --dist=<m>; --crowd=<n> stands n more foes behind the
+## first; --walk=1 walks on after the blow; --pitch=55|70; --trace=<abs csv>; --zoom-ppm=<n>.
 
 const KNOWN: PackedStringArray = [
 	"--seed",
@@ -48,7 +49,7 @@ var _home: Vector2 = Vector2.ZERO
 
 
 func _invalid_arg(args: ArenaArgs) -> String:
-	args.values["--bot"] = "average"
+	args.values["--bot"] = args.text("--bot", "average")
 	var rest: ArenaArgs = ArenaArgs.new()
 	for flag: String in args.values:
 		var own: int = KNOWN.find(flag)
@@ -68,7 +69,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 
 
 func _bot() -> GauntletPilot:
-	return ClawYardPilot.new()
+	return super._bot() if _yard == "play" else ClawYardPilot.new() as GauntletPilot
 
 
 func _run_headless() -> void:
@@ -76,8 +77,9 @@ func _run_headless() -> void:
 
 
 func _open_view(_film: bool) -> void:
-	waves._composer = FoeLabComposer.make(session.world.context().rng, "pouncer")
-	(waves._composer as FoeLabComposer).roster.assign([&"patrol_cop"])
+	if _yard != "play":
+		waves._composer = FoeLabComposer.make(session.world.context().rng, "pouncer")
+		(waves._composer as FoeLabComposer).roster.assign([&"patrol_cop"])
 	super._open_view(true)
 	if _pitch == 55:
 		ViewMode.select("tilt")
@@ -87,7 +89,7 @@ func _open_view(_film: bool) -> void:
 
 
 func _physics_process(_frame: float) -> void:
-	if session != null and session.tick() != _last:
+	if session != null and session.tick() != _last and _yard != "play":
 		_last = session.tick()
 		_stage_tick(_last)
 	super._physics_process(0.0)  # the base steps the session, not the frame

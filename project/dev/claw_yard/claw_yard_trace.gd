@@ -9,6 +9,7 @@ var _file: FileAccess
 var _arena: CombatArena
 var _cast: ArenaRigs
 var _n: int = 0
+var _finished: Fighter = null
 
 
 static func open(path: String, arena: CombatArena, cast: ArenaRigs) -> ClawYardTrace:
@@ -50,7 +51,10 @@ func _foe() -> Fighter:
 		var h: Fighter = _arena.hostiles[i]
 		if h.has_meta(&"yard"):
 			return h
-	return null
+	var finish: StanceFinish = _cast.stage.pilot.melee.finish
+	if finish != null and finish.victim() != null:
+		_finished = finish.victim()
+	return _finished
 
 
 ## The drawn claw (px): the strike grid's measured claw, else his chest.

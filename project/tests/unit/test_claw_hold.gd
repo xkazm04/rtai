@@ -39,6 +39,9 @@ func test_a_new_swing_lets_go_at_once() -> void:
 	hold.melee.starts += 1
 	assert_false(hold.shown(rig))
 	assert_eq(hold.released, 5)
+	hold.melee.starts -= 1
+	rig.clips.strike_t = 0.1
+	assert_false(hold.shown(rig), "a dropped hold stays dropped, the blow's clip still running")
 
 
 ## The body hangs from the drawn claw in all eight facings, tick by tick, until it is thrown.
@@ -61,6 +64,18 @@ func test_the_held_body_stays_on_the_drawn_claw() -> void:
 			var neck: Vector2 = held._ground + m.shift + held._neck.rotated(m.turn)
 			var claw: Vector2 = RivetClawSheet.grip(rig.head_card)
 			assert_almost_eq(neck.distance_to(claw), 0.0, 0.5, "octant %d age %d" % [oct, age])
+
+
+func test_he_hangs_from_where_his_drawing_stood_and_no_body_is_no_hold() -> void:
+	var held: FinaleHold = FinaleHold.new()
+	held.rig = _rig()
+	held.hold = _hold(held.rig)
+	var body: FinaleBody = autofree(FinaleBody.new())
+	body.ground = Vector2(12.0, -60.0)
+	held.bind(body)
+	assert_eq(held._ground, body.ground)
+	held.bind(null)
+	assert_null(ClawHold.of(held.rig), "nothing to hold: he does not mime it")
 
 
 ## The throw's first ticks: the body rides the claw from overhead down to where it opens.

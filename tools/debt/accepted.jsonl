@@ -1084,3 +1084,5 @@
 {"branch":"n43-halves","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n43 halves: hits ride the running legs, and the rival mesh kept in the dev course for the comparison","to":3265}
 {"branch":"n43-claw","date":"2026-12-22","file":"project/features/combat/kills/finale_hold.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 claw: the whip and the landing thud in finale_hold.gd (the body rides the claw until it opens)","to":212}
 {"branch":"n43-halves","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n43 halves: one more line in the course for a typed file name","to":3266}
+{"branch":"n43-claw","date":"2026-12-22","file":"project/features/combat/kills/finale_hold.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 claw: the hold's anchor and early let-go in finale_hold.gd; the yard's real-play trace (--yard=play)","to":218}
+{"branch":"n43-claw","date":"2026-12-22","file":"project/dev/claw_yard","from":0,"metric":"dev_loc","reason":"n43 claw: the hold's anchor and early let-go in finale_hold.gd; the yard's real-play trace (--yard=play)","to":300}

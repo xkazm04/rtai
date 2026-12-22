@@ -6,7 +6,7 @@ extends RefCounted
 
 ## Bodies too big or bolted down: they keep their own finale.
 const TOO_BIG: Array[StringName] = [&"sentry_turret", &"war_machine"]
-const REACH_M: float = 2.0
+const REACH_M: float = 2.8
 const SHORT_M: float = 0.9
 const MIN_M: float = 1.2
 const RING_M: float = 3.6
@@ -77,8 +77,13 @@ static func target(arena: CombatArena, h: Fighter) -> Vector2:
 	return h.pos + line * maxf(run, 0.0)
 
 
-## The body's own grip points, once its last drawing is known.
+## The body's own grip points, once its last drawing is known. It hangs from where that drawing
+## stood (a stagger shoves it, a winch's card has its origin higher). No body: no hold to mime.
 func bind(body: FinaleBody) -> void:
+	if body == null:
+		rig.remove_meta(ClawHold.META)
+		return
+	_ground = body.ground
 	if body._reg != null:
 		_middle = body._reg._standing
 		_neck = _middle * Vector2(1.0, 1.12)
@@ -134,8 +139,9 @@ func _fly(m: FinaleMotion, t: int) -> void:
 		return
 	var u: float = clampf((t - _let_go) / float(FLIGHT - _let_go), 0.0, 1.0)
 	var rest: float = clampf((t - FLIGHT) / float(SETTLE), 0.0, 1.0)
-	m.shift = _from.lerp(end, u * 0.86 + 0.14 * smoothstep(0.0, 1.0, rest))
-	m.lift = sin(u * PI) * 16.0
+	var gone: float = 1.0 - pow(1.0 - u, 1.7)  # fastest off the claw
+	m.shift = _from.lerp(end, gone * 0.88 + 0.12 * smoothstep(0.0, 1.0, rest))
+	m.lift = sin(u * PI) * 12.0
 	m.shift.y -= m.lift
 	m.turn = _from_turn * 0.6 - _side * u * 1.1
 	if t >= FLIGHT:

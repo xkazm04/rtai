@@ -17,6 +17,7 @@ var melee: PlayerMelee
 var at_tick: int
 var released: int = -1
 var _starts: int
+var _done: bool = false  # dropped or thrown out: a hold never comes back
 var _seize: Vector2
 var _throw: Vector2
 
@@ -57,8 +58,11 @@ func shown(rig: CutRig) -> bool:
 	if released < 0 and (busy or age() >= THROW_AT):
 		released = age()
 	# The blow's own clip may outlast the throw by a tick: its slam must not show again.
-	var still: bool = released >= 0 and rig.clips.strike_t >= 0.0
-	return not busy and (released < 0 or still or age() - released < HURL_TICKS)
+	var still: bool = rig.clips.strike_t >= 0.0
+	_done = _done or busy
+	if released >= 0 and age() - released >= HURL_TICKS and not still:
+		_done = true
+	return not _done
 
 
 func row() -> int:
