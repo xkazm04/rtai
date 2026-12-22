@@ -1,8 +1,8 @@
 class_name StreetAir
 extends Node2D
 ## What the wind has (n43 street): old newspapers sliding along the pavement in gusts, the sheets
-## people drop when they bolt, and steam from the grates. World canvas, so it prints as ink on the
-## page. Papers keep to the pavements; one fixed pool, seeded by index and tick.
+## people drop when they bolt, steam from the grates, and the pigeons. World canvas, so it prints
+## as ink on the page and stays under every fighter. One fixed pool, seeded by index and tick.
 
 const PX: float = SimConst.PX_PER_M
 const DRIFTING: int = 7
@@ -100,7 +100,7 @@ func _burst(place: StreetPlace) -> void:
 	for p: StreetPerson in place.people:
 		if not view.has_point(p.pos):
 			continue
-		var n: int = 5 if stand else (3 if p.item == &"read" or p.item == &"paper" else 0)
+		var n: int = 4 if stand else (2 if p.item == &"read" or p.item == &"paper" else 0)
 		for i: int in n:
 			var s: Scrap = _drop[_next]
 			var far: float = StreetEnv.unit(_next * 7 + env.tick, 66)
@@ -118,6 +118,10 @@ func _draw() -> void:
 	for place: StreetPlace in places:
 		if place.vent != StreetEnv.NOWHERE and view.grow(60.0).has_point(place.vent):
 			_steam(place.vent, StreetEnv.unit(place.key, 65))
+		if place.flock != null and view.grow(200.0).has_point(place.centre):
+			for b: StreetFlock.Bird in place.flock.birds:
+				StreetFlock.draw(self, b, PAPER, INK, SHADE)
+			draw_set_transform(Vector2.ZERO)
 	for s: Scrap in _drift:
 		_scrap(s, 1.0)
 	for s: Scrap in _drop:
@@ -134,9 +138,11 @@ func _scrap(s: Scrap, k: float) -> void:
 		draw_rect(Rect2(-half * 0.8, half * 1.6), Color(INK, 0.35))
 	draw_set_transform(s.pos - Vector2(0.0, s.z), s.spin + s.salt * TAU)
 	draw_rect(Rect2(-half, half * 2.0), PAPER)
-	draw_rect(Rect2(-half * 0.7, Vector2(half.x * 1.4, 1.6)), INK)
-	draw_line(Vector2(0.0, 0.0), Vector2(0.0, half.y * 0.8), SHADE, 0.8)
-	draw_rect(Rect2(-half, half * 2.0), INK, false, 0.9)
+	draw_rect(Rect2(-half * 0.7, Vector2(half.x * 1.4, 1.2)), SHADE)
+	var edge: PackedVector2Array = [Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)]
+	draw_polyline(edge, INK, 1.0)  # lit from one side: no box round it
+	if s.z > 0.0:
+		draw_rect(Rect2(-half, half * 2.0), INK, false, 0.9)
 	draw_set_transform(Vector2.ZERO)
 
 

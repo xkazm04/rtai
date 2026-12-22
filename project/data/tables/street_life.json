@@ -696,7 +696,7 @@
         {
           "at": [
             -0.4,
-            0.15
+            0.6
           ],
           "beats": [
             {
@@ -734,7 +734,7 @@
         {
           "at": [
             0.42,
-            0.2
+            0.66
           ],
           "beats": [
             {
@@ -843,6 +843,54 @@
             "hood",
             "elder",
             "worker"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 0.4,
+      "id": "doorway",
+      "roles": [
+        {
+          "at": [
+            0,
+            0
+          ],
+          "beats": [
+            {
+              "face": "s",
+              "pose": "stand",
+              "s": 3.4
+            },
+            {
+              "face": "sw",
+              "pose": "stand",
+              "s": 1.8
+            },
+            {
+              "face": "s",
+              "item": "smoke",
+              "pose": "hush",
+              "s": 0.8
+            },
+            {
+              "face": "se",
+              "item": "smoke",
+              "pose": "stand",
+              "s": 2.4
+            },
+            {
+              "face": "s",
+              "pose": "stand",
+              "s": 2.2
+            }
+          ],
+          "who": [
+            "worker",
+            "cap",
+            "elder",
+            "shopper",
+            "hood"
           ]
         }
       ]

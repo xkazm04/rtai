@@ -51,3 +51,24 @@
   changed, not filmed yet: shutters nearly black (now pale plate), papers in one heap (spread
   further, fewer, gone in 9 s), three groups on one payphone (wider spacing), steam as a white lump
   (one ink outline, thins as it climbs).
+
+## Cycle 4, 02:20: doorways and pigeons (headless only; nine captures are waiting for one slot)
+
+- Somebody leans in a doorway on about half the wide fronts and is inside at the first shot.
+- Pigeons peck on some pavements and go up together at the first shot or when Rivet walks into them:
+  the earliest warning the street gives. Drawn in code on the world canvas, so they pass under
+  every fighter. They land about 6 s after the calm.
+- Seed 1: 29 people out in the calm, 10 in the fight, 25 back at 31 s. Replay still identical.
+
+## Cycle 5, 02:40: the first full contact sheet
+
+- The city, same seed and place as the empty film: groups, a man leaning in a door, a passer-by,
+  awnings. Block types in the gauntlet each look different, with faces in the office windows.
+- Rain: umbrellas go up one after another over 1.5 s as it sets in; half are pale now so they show at
+  night. The city's own crowd gets them too (about two walkers in three), read from the
+  snapshot, closed near Rivet and dropped by anyone who runs.
+- Faults found on film and changed: my awnings covered the heads of the people under them; people
+  stood in back yards (now a road must run past); in the city's fight those without a door
+  crouched at the wall throughout and read as casualties (now a front borrows a door of its row,
+  or nobody stands there); pigeons and lying papers too heavy under the print.
+- The pavement test caught a doorman behind a street prop.

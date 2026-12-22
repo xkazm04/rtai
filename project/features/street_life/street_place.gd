@@ -29,6 +29,7 @@ var awnings: Array[Rect2] = []
 var faces: Array[StreetFace] = []
 var people: Array[StreetPerson] = []
 var props: Array[Prop] = []
+var flock: StreetFlock = null
 ## A steaming grate in the pavement, or NOWHERE.
 var vent: Vector2 = StreetEnv.NOWHERE
 var alarm: StreetAlarm
@@ -38,12 +39,13 @@ var awning_k: float = 1.0
 var dirty: bool = true
 ## True on the tick the alarm took hold (papers fly).
 var struck: bool = false
+## Spans nobody walks through: props, fixtures.
+var fixed: Array[Vector2] = []
 
 var _loop0: int
 var _t: StreetLifeTable
 var _taken: Array[Vector2] = []
-## Spans nobody walks through either: props, fixtures.
-var _fixed: Array[Vector2] = []
+var _ways: Array[Vector2] = []
 
 
 func _init(table: StreetLifeTable, p_key: int, at: Vector2, feet: Rect2) -> void:
@@ -57,8 +59,8 @@ func _init(table: StreetLifeTable, p_key: int, at: Vector2, feet: Rect2) -> void
 
 ## Keeps an x span (world px) clear of people: a payphone, a lamp, a doorway.
 func block(x: float, half: float) -> void:
-	_fixed.append(Vector2(x - half, x + half))
-	_taken.append(_fixed[-1])
+	fixed.append(Vector2(x - half, x + half))
+	_taken.append(fixed[-1])
 
 
 ## Adds the wall's openings (already in world px) and somebody behind some of the glass.
@@ -84,7 +86,7 @@ func _face(r: Rect2, upper: bool) -> void:
 ## Puts scene `s` on the pavement at a free spot (or at `at_x`); false when there is no room.
 func stage(s: StreetLifeTable.Scene, salt: int, at_x: float = INF) -> bool:
 	var half: float = s.half_m * PX
-	var x: float = at_x if at_x != INF else _slot(half, salt)
+	var x: float = at_x if at_x != INF else slot(half, salt)
 	if x == INF:
 		return false
 	_taken.append(Vector2(x - half, x + half))
@@ -100,7 +102,7 @@ func stage(s: StreetLifeTable.Scene, salt: int, at_x: float = INF) -> bool:
 		if i > 0 and people[-1].who == people[-2].who:
 			people[-1].who = role.who[(role.who.find(people[-1].who) + 1) % role.who.size()]
 	if sheltered:
-		awnings.append(Rect2(x - half, strip.position.y - 50.0, half * 2.0, 22.0))
+		awnings.append(Rect2(x - half, strip.position.y - 50.0, half * 2.0, 17.0))
 	if s.prop != &"":
 		var p: Prop = Prop.new()
 		p.art = String(s.prop)
@@ -109,51 +111,38 @@ func stage(s: StreetLifeTable.Scene, salt: int, at_x: float = INF) -> bool:
 	return true
 
 
-## Somebody on the way somewhere, in the lane by the kerb, on about `share` of the places: back
-## and forth over the widest stretch with nothing standing in it.
-func pass_by(share: float) -> void:
-	if StreetEnv.unit(key, 13) >= share:
-		return
-	var from: float = strip.position.x
-	var best: Vector2 = Vector2.ZERO
-	_fixed.sort()
-	for f: Vector2 in _fixed + ([Vector2(strip.end.x, strip.end.x)] as Array[Vector2]):
-		if f.x - from > best.y - best.x:
-			best = Vector2(from, f.x)
-		from = maxf(from, f.y)
-	if best.y - best.x < 4.0 * PX:
-		return
-	if stage(_t.scenes[&"errand"], 50, (best.x + best.y) * 0.5):
-		people[-1].keep_to(Rect2(best.x, strip.position.y, best.y - best.x, strip.size.y))
-
-
-## A grate in the pavement here, on about `share` of the places.
-func breathe(share: float) -> void:
-	var x: float = _slot(20.0, 77)
-	if StreetEnv.unit(key, 12) < share and x != INF:
-		vent = Vector2(x, strip.position.y + strip.size.y * 0.6)
-		block(x, 24.0)
-
-
 func join(p: StreetPerson) -> void:
-	p.door = _exit_near(p.pos)
+	p.door = exit_near(p.pos)
 	people.append(p)
 
 
+## Doors of `other`, a front in the same row, that somebody from here could reach in `far` px.
+func lend_doors(other: StreetPlace, far: float) -> void:
+	for d: Rect2 in other.doors:
+		var foot: Vector2 = Vector2(d.get_center().x, d.end.y + 1.0)
+		if absf(foot.x - centre.x) < far and not _ways.has(foot):
+			_ways.append(foot)
+
+
+func has_exit() -> bool:
+	return south or not doors.is_empty() or not _ways.is_empty()
+
+
 ## The nearest way in from `at`: a drawn door, or on the south side the wall we look over.
-func _exit_near(at: Vector2) -> Vector2:
+func exit_near(at: Vector2) -> Vector2:
 	if south:
 		var side: float = 40.0 * (StreetEnv.unit(int(at.x), 3) - 0.5)
 		return Vector2(at.x + side, strip.end.y + 4.0)
+	lend_doors(self, INF)
 	var best: Vector2 = StreetEnv.NOWHERE
-	for d: Rect2 in doors:
-		var foot: Vector2 = Vector2(d.get_center().x, d.end.y + 1.0)
+	for foot: Vector2 in _ways:
 		if best == StreetEnv.NOWHERE or absf(foot.x - at.x) < absf(best.x - at.x):
 			best = foot
 	return best
 
 
-func _slot(half: float, salt: int) -> float:
+## The middle of a free stretch `half` px to either side, picked by `salt`; INF when full.
+func slot(half: float, salt: int) -> float:
 	var room: float = strip.size.x - half * 2.0
 	if room < 0.0:
 		return INF
@@ -183,6 +172,8 @@ func step(env: StreetEnv) -> void:
 		var before: float = p.seen
 		p.step(env, alarm, env.tick + _loop0)
 		dirty = dirty or p.seen != before
+	if flock != null:
+		flock.step(env, alarm)
 	for f: StreetFace in faces:
 		dirty = f.step(env, alarm) or dirty
 	var out: float = 1.0 if alarm.calm() else 0.0

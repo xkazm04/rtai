@@ -7,8 +7,10 @@ extends RefCounted
 const INK: Color = Color("#1B1517")
 const PAPER: Color = Color("#E9DFCB")
 const STONE: Color = Color("#A89C8E")
-const CLOTHS: Array[Color] = [
-	Color("#4A4346"), Color("#7C6A55"), Color("#5B6152"), Color("#8E8577"), Color("#3A3337")
+const CLOTHS: Array[Color] = [Color("#4A4346"), Color("#7C6A55"), Color("#5B6152")]
+## Half of them pale: a dark one is lost under a night sky.
+const UMBRELLAS: Array[Color] = [
+	Color("#C9BBA2"), Color("#5B6152"), Color("#D8CBB4"), Color("#8E8577"), Color("#4A4346")
 ]
 const RIBS: int = 8
 
@@ -16,7 +18,7 @@ const RIBS: int = 8
 static func umbrella(ci: CanvasItem, at: Vector2, k: float, salt: float) -> void:
 	var pop: float = k + 0.18 * sin(k * PI)
 	var r: Vector2 = Vector2(18.0 * maxf(pop, 0.12), 14.5 * maxf(pop, 0.3))
-	var cloth: Color = CLOTHS[int(salt * 97.0) % CLOTHS.size()]
+	var cloth: Color = UMBRELLAS[int(salt * 97.0) % UMBRELLAS.size()]
 	var rim: PackedVector2Array = PackedVector2Array()
 	var turn: float = salt * TAU
 	for i: int in RIBS * 2:  # points at the ribs, the cloth sagging in between
@@ -41,7 +43,7 @@ static func umbrella(ci: CanvasItem, at: Vector2, k: float, salt: float) -> void
 static func awning(ci: CanvasItem, r: Rect2, k: float, key: int) -> void:
 	var drop: float = r.size.y * maxf(k, 0.16)
 	var flare: float = 4.0 * k
-	var cloth: Color = CLOTHS[key % 3]
+	var cloth: Color = CLOTHS[absi(key) % CLOTHS.size()]
 	var n: int = maxi(4, roundi(r.size.x / 9.0))
 	var y0: float = r.position.y
 	for i: int in n:

@@ -24,9 +24,13 @@ var snap_of: Callable = Callable()
 ## Brings places in and drops them round the city's focus; held here (a Callable holds nothing).
 var chunks: StreetChunks = null
 var blocks: StreetBlocks = null
+## Over the city's own crowd; null in the gauntlet, which has none.
+var umbrellas: StreetUmbrellas = null
 var _walls: Dictionary[StreetPlace, StreetWallArt] = {}
 var _wall_root: Node2D = Node2D.new()
 var _last: int = -1
+var _steps: int = 0
+var _snap: PackedFloat64Array = PackedFloat64Array()
 
 
 static func on() -> bool:
@@ -64,6 +68,9 @@ static func mount_city(view: CityView, city: CitySystem) -> StreetLife:
 	life.chunks = StreetChunks.new(life, view, city)
 	view.add_child(life)
 	life._actors(view.actor_layer())
+	life.umbrellas = StreetUmbrellas.new()
+	life.umbrellas.z_index = RenderLayers.z(&"actors") + 1
+	view.actor_layer().add_child(life.umbrellas)
 	return life
 
 
@@ -113,6 +120,7 @@ func advance() -> bool:
 	var now: int = tick_of.call()
 	var steps: int = clampi(now - _last, 0, MAX_STEPS) if _last >= 0 else 1
 	_last = now
+	_steps = steps
 	if steps == 0:
 		return false
 	_notice(now)
@@ -140,10 +148,9 @@ func _notice(tick: int) -> void:
 	env.tick = tick
 	env.rain = StreetWear.rain_now()
 	env.rivet = rivet_of.call() if rivet_of.is_valid() else StreetEnv.NOWHERE
-	var snap: PackedFloat64Array = PackedFloat64Array()
 	if snap_of.is_valid():
-		snap = snap_of.call()
-	ears.gather(snap, env.rivet)
+		_snap = snap_of.call()
+	ears.gather(_snap, env.rivet)
 	if chunks != null:
 		chunks.sync()
 
@@ -160,3 +167,5 @@ func _show() -> void:
 		_walls[p].refresh()
 	cast.queue_redraw()
 	air.queue_redraw()
+	if umbrellas != null:
+		umbrellas.step(_snap, env, on_screen, _steps)

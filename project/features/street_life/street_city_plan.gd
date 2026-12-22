@@ -13,8 +13,11 @@ const WALL_M: float = 0.45
 const DEEP_M: float = 1.7
 ## Of the fronts, how many hold a scene.
 const SHARE: float = 0.85
+const KERB_M: Array[float] = [6.6, 7.6, 9.0, 11.0]
 const NORTH_DEEP_M: float = 1.1
 const NORTH_SHARE: float = 0.55
+## How far somebody runs to a door that is not his own front's.
+const REACH_M: float = 16.0
 const PROP_HALF_PX: float = 26.0
 
 var _t: StreetLifeTable
@@ -42,7 +45,25 @@ func places(chunk: CityChunk) -> Array[StreetPlace]:
 			continue
 		var at: Vector2 = Vector2(chunk.xf[o], chunk.xf[o + 1]) * PX
 		_building(out, t, Rect2(at, _lift.extent(t, chunk.xf[o + 2])))
+	for place: StreetPlace in out:
+		_fill(place, out)
 	return out
+
+
+## The people and the small things, once every door of the row is known.
+func _fill(place: StreetPlace, row: Array[StreetPlace]) -> void:
+	if place.south:
+		_people(place, NORTH_SHARE)
+		return
+	for other: StreetPlace in row:
+		if absf(other.strip.position.y - place.strip.position.y) < PX:
+			place.lend_doors(other, REACH_M * PX)
+	if place.has_exit():
+		_people(place, SHARE)
+		StreetExtras.doorman(place, 0.25)
+		StreetExtras.pass_by(place, 0.3)
+	StreetExtras.breathe(place, 0.12)
+	StreetExtras.roost(place, 0.25)
 
 
 ## `body`: position = the ground centre, size = the footprint (px).
@@ -57,19 +78,19 @@ func _building(out: Array[StreetPlace], t: int, body: Rect2) -> void:
 		var x: float = left + w * i
 		var feet: Rect2 = Rect2(x, base + WALL_M * PX, w, (DEEP_M - WALL_M) * PX)
 		feet = feet.grow_individual(-EDGE_M * PX, 0.0, -EDGE_M * PX, 0.0)
-		_north(out, x, w, at.y - body.size.y * 0.5 + _lift.lift_of(t).y)
+		if _kerb(x + w * 0.5, at.y - body.size.y * 0.5, -1.0):
+			_north(out, x, w, at.y - body.size.y * 0.5 + _lift.lift_of(t).y)
 		if feet.size.x < 2.0 * PX or not _open_ground(feet, feet.end.y + PX):
+			continue
+		if not _kerb(x + w * 0.5, base, 1.0):
 			continue
 		var key: int = roundi(x) * 31 + roundi(base)
 		var place: StreetPlace = StreetPlace.new(_t, key, feet.get_center(), feet)
 		for o: StreetLifeTable.Opening in bays:
 			var c: float = o.rect.get_center().x
-			if c >= x and c < x + w and not _blocked(o.rect, base):
+			if c >= x and c < x + w:
 				place.open_wall(o.kind, o.rect)
 		_props(place, feet)
-		_people(place, SHARE)
-		place.breathe(0.12)
-		place.pass_by(0.3)
 		out.append(place)
 
 
@@ -85,9 +106,17 @@ func _north(out: Array[StreetPlace], x: float, w: float, edge: float) -> void:
 	)
 	place.south = true
 	_props(place, feet)
-	_people(place, NORTH_SHARE)
-	if not place.people.is_empty():
-		out.append(place)
+	out.append(place)
+
+
+## A road runs past at `side` (1 south, -1 north) of the wall at (x, y): a street, not a yard,
+## whose asphalt the cell map codes as walkway.
+func _kerb(x: float, y: float, side: float) -> bool:
+	for m: float in KERB_M:
+		var code: int = cell(Vector2(x / PX, y / PX + side * m))
+		if code == SimConst.C_LANE or code == SimConst.C_PARK:
+			return true
+	return false
 
 
 ## Pavement along the strip's width at `y`: no yard, no road.
@@ -98,16 +127,6 @@ func _open_ground(feet: Rect2, y: float) -> bool:
 		if code != SimConst.C_WALK and code != SimConst.C_PROP:
 			return false
 	return true
-
-
-## A prop stands right before an opening: what is behind it stays as it is.
-func _blocked(r: Rect2, base: float) -> bool:
-	var spots: Array = [0.1, 0.5, 0.9]
-	return spots.any(
-		func(fx: float) -> bool:
-			var at: Vector2 = Vector2(r.position.x + r.size.x * fx, base + 0.6 * PX)
-			return cell(at / PX) == SimConst.C_PROP
-	)
 
 
 func _props(place: StreetPlace, feet: Rect2) -> void:

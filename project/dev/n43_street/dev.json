@@ -1,7 +1,7 @@
 {
   "keep": "until 2027-01-31",
   "owner_area": "06",
-  "purpose": "n43 street: one gauntlet block under a camera that does not move, calm, then a fight Rivet wins standing still, then calm again (street_fixed): what the pavement does about it.",
+  "purpose": "n43 street: the pavement under a camera that does not move, calm, then a fight, then calm again: street_fixed is a gauntlet block, street_city a city corner the police come to.",
   "schema": "gtai.dev-manifest/1",
   "users": []
 }

@@ -45,6 +45,8 @@ func test_people_stand_on_the_pavement() -> void:
 		for r: Rect2 in place.shutters:
 			assert_lt(r.end.y, place.strip.position.y, "an opening is above the pavement")
 		people += place.people.size()
+		for p: StreetPerson in place.people:
+			assert_ne(p.door, StreetEnv.NOWHERE, "everybody has somewhere to run to")
 		for tick: int in range(0, 900, 9):
 			env.tick = tick
 			place.step(env)
@@ -56,3 +58,38 @@ func test_people_stand_on_the_pavement() -> void:
 	assert_gt(people, 30, "a district has people in it")
 	assert_gt(walls, 20, "its fronts have shutters to drop")
 	Log.info("street_life", "%d people, %d fronts with shutters in 4 chunks" % [people, walls])
+
+
+## `n` crowd records in the snapshot's layout, a metre apart, all in mode `mode`.
+static func _crowd(n: int, mode: int) -> PackedFloat64Array:
+	var snap: PackedFloat64Array = PackedFloat64Array()
+	for i: int in n:
+		var row: PackedFloat64Array = PackedFloat64Array()
+		@warning_ignore("return_value_discarded")
+		row.resize(SimConst.SNAP_STRIDE)
+		row[0] = i
+		row[1] = SimConst.K_PED
+		row[2] = mode
+		row[4] = float(i)
+		snap.append_array(row)
+	return snap
+
+
+func test_the_crowd_opens_umbrellas_in_the_rain_and_drops_them_to_run() -> void:
+	var over: StreetUmbrellas = autofree(StreetUmbrellas.new())
+	var env: StreetEnv = StreetEnv.new()
+	var view: Rect2 = Rect2(-100.0, -100.0, 4000.0, 400.0)
+	over.step(_crowd(60, SimConst.M_WALK), env, view, 1)
+	assert_eq(over.open.size(), 0, "dry")
+	env.rain = 1.0
+	for i: int in 40:
+		over.step(_crowd(60, SimConst.M_WALK), env, view, 1)
+	assert_between(over.open.size(), 24, 54)
+	env.rivet = Vector2(320.0, 0.0)
+	for i: int in 10:
+		over.step(_crowd(60, SimConst.M_WALK), env, view, 1)
+	for slot: int in over.open:
+		assert_gt(absf(slot * 32.0 - 320.0), StreetUmbrellas.CLEAR_PX, "none by Rivet")
+	for i: int in 10:
+		over.step(_crowd(60, SimConst.M_FLEE), env, view, 1)
+	assert_eq(over.open.size(), 0, "nobody runs with one up")
