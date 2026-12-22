@@ -30,6 +30,7 @@ var forward: Vector2
 var side: float
 var velocity: Vector2
 var at_tick: int
+var hold: FinaleHold  ## n43 claw: this body is held and thrown
 
 
 static func family_of(source: StringName) -> StringName:
