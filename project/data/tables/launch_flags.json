@@ -2347,6 +2347,24 @@
         "on"
       ]
     },
+    "impact_n44": {
+      "added": "2026-12-22",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night 43 promotion",
+      "default": "off",
+      "flag": "--impact-n44",
+      "kind": "experiment",
+      "lane": "n44-impact",
+      "note": "A car hit costs health at the price in bodies.json, a thrown enemy knocks others off balance, crushed enemies fall.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "ink_sparks": {
       "added": "2026-12-01",
       "area": "05",
@@ -2829,6 +2847,24 @@
       "lane": "n43",
       "note": "Night 43 profile, the default: every -n43 lane but --light-n43 over night 42. Off keeps night 42. An explicit lane value wins.",
       "retire": "when previous-build comparisons and replay review are complete",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "n44": {
+      "added": "2026-12-22",
+      "area": "tools",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night 43 promotion",
+      "default": "off",
+      "flag": "--n44",
+      "kind": "experiment",
+      "lane": "n44",
+      "note": "Day run 44: turns on every -n44 lane over the promoted night 43; an explicit lane value wins.",
+      "retire": "owner verdict",
       "sim": true,
       "status": "live",
       "values": [
@@ -4020,6 +4056,24 @@
       "sim": false,
       "status": "live"
     },
+    "seen_n44": {
+      "added": "2026-12-22",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night 43 promotion",
+      "default": "off",
+      "flag": "--seen-n44",
+      "kind": "experiment",
+      "lane": "n44-seen",
+      "note": "Rivet stays readable under effects and bodies in a close fight.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "servo_ghost": {
       "added": "2026-12-02",
       "area": "03",
@@ -4263,6 +4317,24 @@
       "sim": false,
       "status": "live"
     },
+    "solid_n44": {
+      "added": "2026-12-22",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night 43 promotion",
+      "default": "off",
+      "flag": "--solid-n44",
+      "kind": "experiment",
+      "lane": "n44-solid",
+      "note": "Street enemies are solid to Rivet: he shoves, slides round or tackles, and never stops inside one.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "souls_n39": {
       "added": "2026-12-12",
       "area": "03",
@@ -4450,6 +4522,24 @@
         "off",
         "reload",
         "only"
+      ]
+    },
+    "stand_n44": {
+      "added": "2026-12-22",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night 43 promotion",
+      "default": "off",
+      "flag": "--stand-n44",
+      "kind": "experiment",
+      "lane": "n44-stand",
+      "note": "Rivet's bare stand is repainted to match his run.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
       ]
     },
     "start_loadout": {
@@ -4702,6 +4792,24 @@
       "note": "05 (07 VC-14 ask): =on a faction's turf (turf_a) shows hand-painted territory marks on 35 % of its street, kerb and plaza tiles; view only, the bake untouched; off = the before",
       "retire": "7 days after default ON",
       "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "turns_n44": {
+      "added": "2026-12-22",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night 43 promotion",
+      "default": "off",
+      "flag": "--turns-n44",
+      "kind": "experiment",
+      "lane": "n44-turns",
+      "note": "The robot gunner's cannon waits its turn in the attack phrase, and a hook thrower alone is a threat to a runner.",
+      "retire": "owner verdict",
+      "sim": true,
       "status": "live",
       "values": [
         "off",
