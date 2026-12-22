@@ -1080,3 +1080,4 @@
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the gauge measures the squad's shape, so a plan can be told from none","to":322}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the gauge runs a batch in one engine, so the lane holds one of the night's three","to":373}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the staged scene the before and after are filmed in","to":555}
+{"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the staged scene and the gauge's trace, dev only","to":572}

@@ -83,3 +83,14 @@ Staged scene `dev/squad_belief/show.tscn` (loading bay, five cops, a scripted Ri
 Rivet standing still behind the first cargo block, says more than the tables: on **main** two men
 leave the group at tick 380 and walk along the back wall straight to his other side, which nobody
 has seen. With the flag they all go to where he went out of sight.
+
+## 03:10 First look at the films
+
+- The word over a head was 12 px of grey on grey at play zoom: unreadable. It is now a scrap of
+  cream paper, 24 px ink letters, a tail down to the man who says it.
+- `hide` pair (same seed, camera, script): both sides look alike for the first two seconds because
+  Rivet stands close behind the box they lost him at. A second case (`away`) walks him off behind
+  the cargo so the wrong belief is something you see.
+- Tried and taken back: a gunman who has just lost him pours the rest of his burst into the corner
+  he went round. In the tests no round ever came: every rifle and pistol man has his own signature
+  move that decides when he fires, so the hook was dead code.

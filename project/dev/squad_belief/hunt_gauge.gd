@@ -69,11 +69,20 @@ func _trace_line(arena: CombatArena) -> void:
 	for e: EnemyAgent in arena.squad_ai.pit.agents:
 		var mark: String = "%s%d%s" % [String(e.arch.id).left(2), e.id, "+" if e.sees else "-"]
 		@warning_ignore("return_value_discarded")
-		parts.append("%s%.1f,%.1f" % [mark, e.pos.x, e.pos.y])
+		parts.append("%s%.1f,%.1f%s" % [mark, e.pos.x, e.pos.y, _doing(arena, e)])
 	var at: Vector2 = arena.rivet.pos
 	var spot: Vector2 = Tally.believed(arena.squad_ai)
 	var head: Array = [arena.tick, at.x, at.y, spot.x, spot.y, " ".join(parts)]
 	Log.info("hunt", "%d R%.1f,%.1f B%.1f,%.1f %s" % head)
+
+
+## /state, T with a token, S with a clear line for the round, C when he may fire.
+func _doing(arena: CombatArena, e: EnemyAgent) -> String:
+	var squad: ArenaSquad = arena.squad_ai
+	var open: bool = squad.gaits.may_fire(squad.minds[e.id], squad.pit.tick)
+	open = open and squad.pit.tactics.may_fire(e, squad.pit)
+	var line: bool = SquadBonnet.sees(squad._map, squad.pit, e.pos)
+	return "/%d%s%s%s" % [e.state, "T" if e.token else "", "S" if line else "", "C" if open else ""]
 
 
 func _write() -> void:

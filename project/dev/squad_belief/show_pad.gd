@@ -5,6 +5,7 @@ extends InputSource
 const THERE_M: float = 0.02
 ## He slows into a mark over this much: the way behind the cargo is a decimetre wider than he is.
 const EASE_M: float = 0.35
+const MIDDLE_X: float = 12.0
 const CASES: Dictionary[String, Array] = {
 	"hide":
 	[
@@ -19,25 +20,32 @@ const CASES: Dictionary[String, Array] = {
 	"camp": [[900, Vector2(7.0, -2.2), &"fire"]],
 	"turtle": [[900, Vector2(9.0, -0.5), &"guard"]],
 	"kite": [[900, Vector2(9.0, -0.5), &"kite"]],
-	"loop":  # into the gap where they see him go, round the back of the cargo, out at the far end
+	"away":  # into a gap where they see him go, along behind the cargo, and he waits far off
 	[
-		[150, Vector2(9.0, -0.5), &"fire"],
-		[185, Vector2(11.6, -2.0), &"sprint"],
-		[225, Vector2(11.4, -5.4), &""],
-		[330, Vector2(5.0, -5.4), &""],
-		[640, Vector2(5.0, -3.6), &""],
-		[900, Vector2.INF, &"melee"],
+		[130, Vector2(12.5, -0.3), &"fire"],
+		[165, Vector2(11.6, -2.0), &"sprint"],
+		[205, Vector2(11.6, -5.4), &""],
+		[900, Vector2(24.7, -4.4), &""],
+		[1200, Vector2.INF, &"melee"],
 	],
 }
 
 var stage: ArenaStage
+## The squad comes from the west end instead (the cast mirrored about MIDDLE_X).
+var west: bool = false
 var _rows: Array = []
 var _was_fire: bool = false
 
 
 func choose(case: String) -> bool:
 	_rows = CASES.get(case, [])
+	west = case == "away"
 	return not _rows.is_empty()
+
+
+## Where he stands at first: his first mark.
+func start() -> Vector2:
+	return _rows[0][1]
 
 
 func sample(tick: int) -> TickInput:

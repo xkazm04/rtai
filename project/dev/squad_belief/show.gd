@@ -2,11 +2,10 @@ extends Node
 ## n43 hunters film: the loading bay, one squad and one Rivet who walks a fixed script, so the
 ## flag on and off can be filmed from the same first tick and the same camera. Rivet's moves are
 ## staged; every move of the squad is the game's.
-##   --case=hide|camp|turtle|kite|decoy   --ticks=<n>   --ppm=<n>   --trace
+##   --case=hide|away|camp|turtle|kite   --ticks=<n>   --ppm=<n>   --trace
 
 const KNOWN_FLAGS: PackedStringArray = ["--case", "--ppm", "--ticks", "--trace"]
 const Pad = preload("res://dev/squad_belief/show_pad.gd")
-const START: Vector2 = Vector2(9.0, -0.5)
 ## x, y and whether he carries the riot shield.
 const CAST: Array[Vector3] = [
 	Vector3(17, 0.5, 0),
@@ -60,11 +59,12 @@ func _cast() -> void:
 		if p.kind == "cover_high":
 			p.at.y += 0.6  # room for Rivet between the cargo and the wall
 	session.street.rebuild(session.stage)
-	arena.rivet.pos = START
+	arena.rivet.pos = input.start()
 	arena.rivet.max_hp = 2000.0
 	arena.rivet.hp = 2000.0
 	for row: Vector3 in CAST:
 		var at: Vector2 = Vector2(row.x, row.y)
+		at.x = 2.0 * Pad.MIDDLE_X - at.x if input.west else at.x
 		var kind: StringName = &"riot_cop" if row.z > 0.0 else &"patrol_cop"
 		var h: Fighter = arena.squad_ai.spawn_member(arena, at, kind)
 		h.pos = at
