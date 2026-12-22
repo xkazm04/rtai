@@ -107,8 +107,7 @@ func _change(d: PoseDrawing, rest: PackedVector2Array, kind: PoseBeat.Kind) -> v
 	if d.stepping and _now.stepping:
 		return
 	var turned: bool = d.mirrored != _now.mirrored
-	var same_row: bool = d.path == _now.path and d.cell.y == _now.cell.y
-	_kind = PoseBeat.Kind.TURN if same_row else kind
+	_kind = PoseBeat.Kind.TURN if d.path == _now.path and d.cell.y == _now.cell.y else kind
 	stirs = true
 	_old = null if turned or _kind == PoseBeat.Kind.STRIKE else _now
 	_age = 0
@@ -117,13 +116,14 @@ func _change(d: PoseDrawing, rest: PackedVector2Array, kind: PoseBeat.Kind) -> v
 		var order: PackedInt32Array = d.marks().traded(_rest, rest)
 		var was: PackedVector2Array = _rest.duplicate()
 		var off: PackedVector2Array = _off.duplicate()
+		_vel.fill(Vector2.ZERO)
 		for i: int in order.size():
 			_rest[i] = was[order[i]]
 			_off[i] = off[order[i]]
+	var left: float = PoseBeat.caught(_kind, body)
 	for i: int in rest.size():
-		_off[i] += _rest[i] - rest[i]
-	if turned:
-		_vel.fill(Vector2.ZERO)
+		_off[i] = (_off[i] + _rest[i] - rest[i]) * left
+		_vel[i] -= _off[i] * (1.0 - left)  # what the contact took of his way he has as speed
 	if _kind == PoseBeat.Kind.STRIKE:
 		_land(rest)
 

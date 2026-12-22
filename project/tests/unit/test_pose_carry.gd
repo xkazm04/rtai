@@ -144,7 +144,8 @@ func test_a_parry_goes_past_and_comes_back() -> void:
 		c.follow(b, PoseBeat.Kind.HURT, 1)
 		var now: PackedVector2Array = c.offsets()
 		for k: int in now.size():
-			past = past or (from[k].length() > 20.0 and now[k].dot(from[k]) < -20.0)
+			var far: bool = from[k].length() > 20.0 * PoseBeat.CAUGHT_K
+			past = past or (far and now[k].dot(from[k].normalized()) < -1.0)
 	assert_true(past, "his weight carries him through the pose")
 
 

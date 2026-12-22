@@ -92,15 +92,15 @@ func _place_card(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	if moves.reeling():
 		gait.lean = REEL_LEAN * sin(float(f.now()) * REEL_RATE)
 	var bend: Vector2 = Vector2(2.0 - gait.squash, gait.squash * sag)
-	var thrown: Vector2 = BossRecoilPose.shove_m(f, null) * SimConst.PX_PER_M  # n39 r2
+	var thrown: Vector2 = BossThrow.shove_m(f, null) * SimConst.PX_PER_M  # n39 r2
 	transform = (
 		Transform2D(gait.lean + _topple.angle_now(down), bend, 0.0, ground + up + thrown)
 		* tell.bend()
-		* BossRecoilPose.bend(f, null, 2.0)
+		* BossThrow.bend(f, null, 2.0)
 		* Transform2D(0.0, -ground)
 		* transform
 	)
-	_shadow.follow(self, ground)
+	_shadow.follow(self, ground + BossThrow.feet_m(f, null) * SimConst.PX_PER_M)
 	var top: float = TorqueGait.LIFT_M[TorqueGait.Kind.HOP]
 	_shadow.scale *= lerpf(1.0, SHADOW_MIN, clampf(gait.lift_m / top, 0.0, 1.0))
 

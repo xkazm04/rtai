@@ -7,9 +7,23 @@ extends RefCounted
 var _body: WeightedCard = null
 
 
+## He goes back on his feet, a boot at a time, until a heel catches and his weight comes down.
+static func _stagger(rig: CutRig, f: BossFight) -> void:
+	var on: Node = rig.head_card.get_parent()
+	var legs: Sprite2D = on.get_node_or_null(NodePath(KingLegsCard.NAME)) as Sprite2D
+	var foot: int = BossThrow.foot(f, null)
+	if legs != null and foot >= 0:
+		legs.frame = (1 + 2 * foot) * KingLegsCard.COLS + rig.head_card.frame
+	var motion: KingMotion = rig.get_meta(KingFooting.META, null)
+	if motion != null and BossThrow.catches(f, null):
+		motion.land(f.body.pos + BossThrow.shove_m(f, null))
+
+
 func follow(rig: CutRig, f: BossFight, riding: bool) -> void:
 	if not WeightFlag.on() or rig.head_card == null or not rig.head_card.visible:
 		return
+	if not riding:
+		_stagger(rig, f)
 	if _body == null:
 		_body = WeightedCard.new(&"king")
 	var bust: Sprite2D = rig.head_card

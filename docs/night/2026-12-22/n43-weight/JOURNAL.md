@@ -183,3 +183,22 @@ that was turned, and arms and boots fly out over five ticks on release. The King
 gone from the film (frames 707 to 736).
 A machine that dies is now let go: its sprite is drawn as painted from then on, tested.
 Unit `--changed=int-n43`: 401 passed. Hunt rounds 1 and 2 name nothing of this lane.
+
+## Cycle 10 (05:05 - 05:24): the parry has to pay (the director's note)
+
+The director compared the King's strip and found on and off too close: a player would not notice.
+Cause, in the code and not in the sheets: BossRecoilPose is at its full on the tick of the parry
+and only fades, so through the whole stagger he slid back TOWARDS Rivet; the slide moved the bust
+and not the legs, so his feet never left their place; and what was held through the hit-stop was a
+half crumpled in-between.
+Now (`features/bosses/poses/boss_throw.gd`, King, Torque and Krump, flag on only): caught off
+balance on the contact, 55 % of the way into the recoil's drawing, and that is what is held; then
+his feet go back 0.75 m, two steps for the King, legs and shadow with him; after ten ticks a heel
+catches (dust and a squash) and what is over it goes on; he hangs there to two thirds of the read
+and steps home. The counter adds its own throw. It lasts as long as before (36 and 42 ticks), a
+tell ends it within 5 ticks, and nothing in the fight reads it: hp, damage and stagger untouched.
+First film: he is plainly thrown, but a shear that large smeared him and drew the crown out into an
+egg; the King's bust now turns over his heels as one stiff piece. Torque's and the suit's drawings
+have their feet in them, so they keep the (smaller) shear.
+Sim, seed 3, off against on: identical over 824 (King), 440 (Krump) and 428 (Torque) ticks.
+A street take of the arena hub was useless (no wave starts there) and is deleted.

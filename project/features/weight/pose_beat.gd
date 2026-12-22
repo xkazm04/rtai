@@ -47,6 +47,9 @@ const SET_OUT_K: Dictionary[StringName, float] = {
 	&"king": 0.2, &"torque": 0.3, &"suit": 0.15, &"general": 0.08, &"machine": 0.5
 }
 const LAND_K: float = 0.14
+## A boss is caught off balance on the very tick of the contact (the frame that is held): this
+## share of the way into the drawing of it is still to go.
+const CAUGHT_K: float = 0.45
 
 ## A machine whose tell is one held drawing coils away from the blow meanwhile: this share of the
 ## way, over this many ticks. The bosses' own bodies already load through a tell.
@@ -61,6 +64,10 @@ const TIP_MOST: float = 12.0
 
 static func pull(kind: Kind, body: StringName) -> float:
 	return PULL[kind] / MASS.get(body, 1.0)
+
+
+static func caught(kind: Kind, body: StringName) -> float:
+	return CAUGHT_K if kind == Kind.HURT and body != &"machine" else 1.0
 
 
 ## The speed a body has just lost, or nothing: `was` and `now` in px a tick.

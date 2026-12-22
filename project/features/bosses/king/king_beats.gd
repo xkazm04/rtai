@@ -25,7 +25,7 @@ static func king_px(f: BossFight, windup_px: Vector2) -> Vector2:
 	var b: Fighter = f.body
 	var at: Vector2 = Ink.px(b.pos) + windup_px
 	if f.phase >= foot(f):
-		return at
+		return at + Ink.px(BossThrow.feet_m(f, null))  # n43: thrown, he goes with his feet
 	var dir: Vector2 = car_dir(f)
 	var throne: Vector2 = at + dir * KingRigs.THRONE_M * Ink.PX_PER_M
 	var s: float = step_k(f)

@@ -105,14 +105,17 @@ static func _recoil(rig: CutRig, f: BossFight, riding: bool) -> void:
 	spr.skew = 0.0
 	if not spr.visible or not BossRecoilPose.on(f, null):
 		return
-	var bend: Transform2D = BossRecoilPose.bend(f, null, RECOIL_GAIN)
+	var bend: Transform2D = BossThrow.bend(f, null, RECOIL_GAIN)
 	var card_scale: Vector2 = card.get_meta(META, card.scale)
 	var hem: float = (card.texture.get_height() + card.offset.y) * card_scale.y
 	spr.skew = atan2(-bend.y.x, bend.y.y)
+	if WeightFlag.on():  # n43: he tips over his heels as one stiff body
+		spr.rotation += spr.skew
+		spr.skew = 0.0
 	spr.scale *= Vector2(bend.x.x, bend.y.length())
 	var held: Vector2 = Vector2(-bend.y.x, 1.0 - bend.y.y) * hem  # the hem stays where it was
 	var slide: Vector2 = BossView.ink_px(BossRecoilPose.shove_m(f, null))
-	slide = Vector2.ZERO if riding else slide  # on the throne he is thrown in his seat
+	slide = Vector2.ZERO if riding or WeightFlag.on() else slide  # n43: his feet go with him
 	var from: Node2D = rig.get_parent() as Node2D
 	var into: Node2D = spr.get_parent() as Node2D
 	if from != null and into != null:
