@@ -179,3 +179,14 @@ Kite bot, 4 waves, longest stretch without a hit (60 ticks = 1 s), code of d2e00
 43021 20.1 s (main 45.6), 43022 51.0 s (main 11.9, but main's bot died in wave 2), 43023 9.4 s
 (main 6.7). The switch to main's rules did not cure 43022. It stays, as agreed, and the seed is
 reported as a known fault. Long stretches are not only ours: main has one of 45.6 s on 43021.
+
+## 06:50 The repair that did not hold
+
+43022 traced: a cop frozen at 4 m by my stand-off rule, and a winch who misses. Letting the cop go
+inside 5 m (c6f8f96c7): 43022 51.0 -> 60.0 s, 43003 6.8 s both times. The cop moved and died, and the
+winch alone, on main's rules, threw at a runner for nearly a minute. Reverted (ccfa8427c).
+
+"Get behind him!" with a flag-off control (seeds 43001-2): share of the men near him on the far side,
+at the order and 8 s later: 24 -> 59 % with the flag, 48 -> 45 % at the same moment without. The count
+rises in 9 of 13 cases without any order, so my "7 of 8" from 06:00 proved little. A hint, not proof.
+The turtle bot dies sooner with the flag on both seeds (104 and 90 s against 190 and 177 s).
