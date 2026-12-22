@@ -12,7 +12,8 @@ extends RefCounted
 const PACE_K: float = 0.12
 ## His throws lock this many ticks sooner now that they are led (the glint with it): a runner who
 ## sees it has the time to change course that his own legs need, even one sprinting straight at
-## him. From the lock on the arm follows nobody: a step across its line is out.
+## him. From the lock on the arm follows nobody. Open: whoever comes at a slant of
+## 15 to 30 degrees and steps across the line is still caught at times.
 const LOCK_MORE: int = 12
 ## Metres short of the hook's reach at which a throw is still worth it.
 const SPARE_M: float = 0.5

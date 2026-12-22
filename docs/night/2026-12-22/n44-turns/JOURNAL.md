@@ -188,3 +188,13 @@ came too late to get off the line. Ten steps across (five directions, walk and s
 line), 18: 0. So 12, and it is a narrow place: the slanting sprinter has to do the right one of two things from 13 on.
 
 **3. The halves.** `--turns-n44=gunner`, `=winch`, `=on` for both.
+
+## 15:24 The step across does not hold on headings I had not tuned on
+The 12 ticks were picked on ten cases and only one value in a row of seven was clean, which smelled. So 32 other cases (15,
+30, 60, 75, 105, 120, 150, 165 degrees; 5 and 7 m; walk and sprint): main 0 caught, lock 9: 8, **12: 7**, 13: 4, 15: 3. All seven
+at 15 and 30 degrees. The claim above ("12: 0") is true of those ten and of nothing more. No time left to change the lead
+and run everything again; next to try: no lead on a man who is coming at him. The sentence above that the five of 18 were
+men who turned along his line was my guess and was not measured.
+
+Kite on 71-80 and 101-110 with the final code: longest unhurt 4.6 to 4.8 s, 20 of 20 falls (main 22 to 58 s, 0). Unit 8620
+passed. 16 scenarios flag off passed. The 20 unseen crowd seeds were dropped for the scenarios.
