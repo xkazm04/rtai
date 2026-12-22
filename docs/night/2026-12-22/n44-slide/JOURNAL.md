@@ -113,3 +113,18 @@ What it called wrong, and what I did:
   standard error 2.07), damage 1671 to 1566, deaths 0 and 0. King, 20 seeds for each of two bots that dodge left or right:
   hits 1248 to 1252 (+0.10, 0.24), damage 18360 to 18082, deaths 164 to 162. All 60 fights differ in their state hash,
   so the flag was on. No difference to be seen: the speed curve costs and gives nothing.
+
+## Cycle 6 (14:00 to 14:20): main's way over the ground after all
+
+With the flag as the default (`default` on and `kind` arm) three scenarios went red under my softer speed curve: `moves_fuzz`
+(its random tape no longer reached a vault), `prologue_pilot` (every pinned run moved) and `prologue_handover` (seed 7
+ran out of its 300 s). Lane roll had found the same: a softer curve has covered less when the safe ticks end. Mine
+81 %, main 90 %, so he stood 0.3 m nearer to the blow. Shipped yard, seeds 100 to 139, main to the softer curve: deaths
+3 to 6, runs with a death 2 to 4, all runs end. Few deaths, so not proven, but it points the wrong way and
+buys only looks.
+
+So the curve is gone and the poses are timed to main's: 3 ticks drop, 11 slide, 5 brake, 9 rise. It costs nothing: main's
+ease-out is an even braking, which is what a skid does. He is down for the safe ticks, his boot bites at 6 m/s,
+and he gets up as he stops. The flag now only draws (`sim` is false in its row).
+
+The bots' table in cycle 5 belongs to the retired curve.

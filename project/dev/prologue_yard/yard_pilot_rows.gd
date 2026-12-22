@@ -3,8 +3,9 @@ extends Node
 ## and write one row each: ticks, deaths, lowest health, stuck marks, result bytes.
 ## godot --headless --path project res://dev/prologue_yard/yard_pilot_rows.tscn -- \
 ##   --dressings=line_fire,raised_line --seeds=7,3,11,21,42 --out=<abs json>
+## Each run parses its own flags: the game's go in --with=--roll-n44=on,--hunt-n43=off
 
-const KNOWN_FLAGS: PackedStringArray = ["--dressings", "--seeds", "--out"]
+const KNOWN_FLAGS: PackedStringArray = ["--dressings", "--seeds", "--out", "--with"]
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
 const PILOT: GDScript = preload("res://dev/bots/prologue_bot.gd")
 const Watch = preload("res://dev/prologue_yard/yard_motion_watch.gd")
@@ -24,9 +25,10 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	var rows: Array[Dictionary] = []
+	var with: PackedStringArray = args.text("--with").split(",", false)
 	for dressing: String in args.text("--dressings").split(","):
 		for seed_text: String in args.text("--seeds").split(","):
-			LaunchArgs.parse(["--seed=" + seed_text, "--yard-dressing=" + dressing])
+			LaunchArgs.parse(["--seed=" + seed_text, "--yard-dressing=" + dressing] + Array(with))
 			rows.append(_run(seed_text.to_int(), dressing))
 	var file: FileAccess = FileAccess.open(out, FileAccess.WRITE)
 	var ok: bool = (

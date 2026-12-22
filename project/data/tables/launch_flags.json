@@ -4320,9 +4320,9 @@
       "flag": "--slide-n44",
       "kind": "experiment",
       "lane": "n44-slide",
-      "note": "The fallback for the roll: Rivet's dodge is a low slide. Not part of --n44=on; given with the roll, the slide is drawn.",
+      "note": "The fallback for the roll: Rivet's dodge is a low slide, drawn only (the roll's own ticks and way over the ground). Not part of --n44=on; given with the roll, the slide is drawn.",
       "retire": "owner verdict",
-      "sim": true,
+      "sim": false,
       "status": "live",
       "values": [
         "off",
