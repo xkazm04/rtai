@@ -49,6 +49,24 @@ func test_roll_covers_roll_m_with_an_iframe_window() -> void:
 	assert_eq(motion.phase, PlayerMotion.Phase.RECOVER)
 
 
+## n44: the redesigned dodge spends the same distance and the same safe ticks another way.
+func test_the_paced_roll_keeps_its_distance_and_its_window() -> void:
+	var before: float = _first_step()
+	LaunchArgs.parse(PackedStringArray(["--roll-n44=on"]))
+	motion = PlayerMotion.shipped()
+	LaunchArgs.parse(PackedStringArray())
+	assert_not_null(motion.pace, "the flag picks its pace")
+	test_roll_covers_roll_m_with_an_iframe_window()
+	motion.pace = RollPace.new([1.0, 2.0, 1.0])
+	assert_almost_eq(motion.pace.share(1), 0.5, 0.0001)
+	assert_gt(before, 0.25, "the old roll was at full speed on its first tick")
+
+
+func _first_step() -> float:
+	var dodge: Array[String] = ["roll"]
+	return motion.step(_cmd(Vector2.UP, Vector2.ZERO, dodge, 0), 0.0, actions).length()
+
+
 func test_roll_cannot_chain_until_the_cooldown() -> void:
 	var dodge: Array[String] = ["roll"]
 	var mash: int = motion.roll_ticks + motion.recovery_ticks + motion.cooldown_ticks - 1

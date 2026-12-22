@@ -1,0 +1,26 @@
+"""The prompts of the ten roll sheets: python prompts.py <round dir> writes jobs.json for gen.mjs (n44, 2026-12-22).
+Refs in <round dir>/refs: walk_70/55.png (his walk, eight facings, the model sheet of lane stand), pose_*.png (guide.py)
+and camera_guide_70/55.png."""
+import os,sys
+import json
+STYLE=("Exactly the hand-inked sprite style of Ref 1: thick black brush-ink outline, flat muted fills, light hatching, the same metal. Background is flat pure chroma green #00B140 everywhere outside the figures, also between his arms and body and between his legs. "
+"No text, no letters, no numbers, no grid lines, no frames, no shadows on the ground, no dust, no motion lines, no effects.")
+BUILD={'70':"above all its CHIBI PROPORTIONS, an enormous dome helmet about half of his whole height and wider than his torso, on a short barrel body with short stubby legs, big boots and thick short arms (measure Ref 1; do not draw a smaller head or longer limbs)",
+'55':"the same stocky proportions as Ref 1, a big round dome helmet a good third of his height, a sturdy barrel chest, thick plated legs with big heavy boots and thick arms (measure Ref 1; do not draw a smaller head or thinner limbs)"}
+WAY={'right':"to the RIGHT edge of the picture (we see him from his right side)",'fright':"toward the LOWER RIGHT of the picture (toward us and to the right)",'front':"straight TOWARD the viewer (down the picture)",'bright':"toward the UPPER RIGHT of the picture (away from us and to the right; at the start and at the end we see his back)",'back':"straight AWAY from the viewer (up the picture; at the start and at the end we see his back)"}
+P=["(1) PUSH-OFF: a deep lunge, body pitched far forward, claw arm reaching down to the ground ahead, the rear boot shoving off, hose arm swung up behind.",
+"(2) SHOULDER DOWN: he is tipping over head first, claw hand and right shoulder going to the ground, helmet tucked aside, both boots leaving the ground behind and above him.",
+"(3) OVER THE SHOULDER: upside down, lying on his right shoulder blade and the side of the helmet, hips above him, knees folding in, boots up.",
+"(4) ON HIS BACK: a tight ball on his back, knees to his chest, boots in the air over his belly, visor looking up.",
+"(5) OVER THE HIP: he rocks up from his back, sitting low on the ground, legs bent, boots swinging down ahead of him.",
+"(6) BOOTS DOWN: a tight squat on both boots, trunk bent forward.",
+"(7) ON ONE KNEE: right boot planted ahead, left knee on the ground behind, trunk driving forward.",
+"(8) RISING: up out of it into the first running stride, right leg pushing behind, left knee swinging forward."]
+def job(n,p):
+    deg='about 70 degrees' if p=='70' else 'about 55 to 60 degrees'
+    return dict(name=f'{n}_{p}',track=f'n44 roll: shoulder roll, {n} (p{p})',refs=[f'walk_{p}.png',f'pose_{n}_{p}.png',f'camera_guide_{p}.png'],prompt=
+f"Ref 1 is the MODEL SHEET of the game's hero robot RIVET (eight facings of one robot, walking): it says how he looks. Ref 2 is the POSE GUIDE: a plain jointed dummy of the same robot doing one shoulder roll, eight moments in a grid of 4 columns by 2 rows, read left to right, top row first. Ref 3 is only a camera guide: a high top-down game view from {deg} above the floor. Draw ONE new sheet: the robot of Ref 1 painted over the dummy of Ref 2. Same grid of 4 by 2, same eight poses in the same order; every figure in the same place, of the same size, at the same angle and with the same outline of limbs as the dummy there: the helmet covers the dummy's ball, turned the same way (the dummy's small dark square of four studs is the riveted cap on the crown of the helmet, its yellow band is the visor slit, its two knobs are the round ear discs, its orange ring is the collar). Follow the dummy even where the pose looks odd: he is upside down in the middle of the roll. "
+f"The dummy's parts by colour: the LIGHT SAND arm with the pale ball is his RIGHT arm, the plated arm with the metal claw hand; the DARK GREY arm with the white cone is his LEFT arm, the dark ribbed HOSE ending in a pale drill-spike; the ORANGE-BROWN leg is his right leg, the DARK BROWN leg his left leg: both are the same plated metal legs with big boots in the painting. Do not keep the dummy's colours. He has exactly two arms, two legs, one helmet in every figure; what the dummy hides stays hidden. "
+f"The robot must match Ref 1 exactly: {BUILD[p]}. The same smooth red-brown bronze plates as Ref 1, with the same few thin rust seams and small rivets (no halftone dots, no bright orange crack network), the same brightness and the same colour of metal in ALL eight figures; dome helmet with a square riveted cap on the crown, round ear discs, a slit visor glowing yellow, and the same RIGID hazard collar round his neck: a hard metal ring painted in orange and black diagonal stripes, rigid like a pipe flange; never cloth, never a scarf, no loose ends, no folds. He holds no weapon. "
+f"In all eight figures he rolls {WAY[n]}. The eight moments: {' '.join(P)} Keep clear green space round every figure, nothing cropped, no figure touches another.")
+json.dump(dict(style=STYLE,jobs=[job(n,p) for p in('70','55') for n in('right','front','back','fright','bright')]),open(os.path.join(sys.argv[1],'jobs.json'),'w'),indent=1)

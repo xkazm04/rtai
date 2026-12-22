@@ -33,6 +33,7 @@ func _move() -> RivetDodgeMove:
 		"shadow_k": [1.0, 0.5, 0.5, 0.5, 1.0],
 		"along_m": [[0.0, -0.2], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]],
 		"size": {"p70": 1.0},
+		"touches": [{"cue": "roll_thud", "dust": 0.3, "tick": 6.0, "ways_deg": [70.0, -70.0]}],
 	}
 	return RivetDodgeMove.read(DataTable.parse("{}", "", "test"), row)
 
@@ -109,6 +110,23 @@ func test_a_strike_ends_the_rise_but_not_the_roll() -> void:
 	assert_ne(_pose(rig, 5), "old", "a swing he rolled out of does not come back")
 	rig.clips.roll_t = 0.0
 	assert_eq(_pose(rig, 24), "old", "a strike out of the recovery is drawn at once")
+
+
+func test_he_touches_the_road_once_with_one_thud() -> void:
+	var rig: CutRig = _rig()
+	var bus: EventBus = autofree(EventBus.new())
+	var rng: RandomNumberGenerator = RngRegistry.new(3).stream(&"combat")
+	var arena: CombatArena = CombatArena.new(CombatTuning.shipped(), bus, rng)
+	var heard: Array[StringName] = []
+	var play: Callable = func(id: StringName, _at: Vector2, _t: int) -> void: heard.append(id)
+	arena.set_meta(ImpactSound.KEY, play)
+	var touch: RivetDodgeTouch = RivetDodgeTouch.new()
+	assert_false(touch.step(rig, arena, null), "no dodge")
+	RivetDodge.begin(rig, Vector2.UP)
+	for t: int in [0, 4, 8, 12]:  # a frame may skip the touch's own tick
+		rig.t_alive = (t + 1) * SimClock.TICK_DT
+		assert_true(touch.step(rig, arena, null))
+	assert_eq(heard, [&"roll_thud"] as Array[StringName])
 
 
 func test_without_a_flag_or_a_strip_the_old_roll_draws() -> void:

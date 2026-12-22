@@ -10,7 +10,8 @@ extends Node
 ## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
 ##   --view=tilt70,tilt --pair --sheets=<dir>
 ## n44: `--act=roll` presses the dodge (`--change=press`: out of standing); `--flag=<--name>` is the
-## flag --pair switches instead of --halves-n43.
+## flag --pair switches instead of --halves-n43;
+## `--still` holds the camera from the press on (larger crops, for the way he covers the ground).
 
 const NEEDS_WINDOW: bool = true
 const RUN_TICKS: int = 216000
@@ -29,10 +30,12 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pair",
 	"--rival",
 	"--flag",
+	"--still",
 ]
 const LEAD: int = 26
 const CHANGE_AT: int = 6  ## Inside the first claw strike, after its wind-up.
 const CROP: Vector2i = Vector2i(200, 200)
+const STILL_CROP: Vector2i = Vector2i(440, 400)
 
 var _args: ArenaArgs
 var _takes: Array[PackedStringArray] = []
@@ -111,6 +114,7 @@ func _open() -> bool:
 	_run.rival = HalvesRival.new() if take[2] == "rival" else null
 	_run.turn = deg_to_rad(_args.number("--turn", 0.0))
 	_run.hands.sprint = _args.has("--sprint")
+	_run.still = _args.has("--still")
 	add_child(_run)
 	if not _run.open(take[0], int(_args.number("--ppm", 64.0))):
 		Log.error("halves", "no street, or no weapon for %s" % take[0])
@@ -124,18 +128,22 @@ func _crop() -> void:
 	if _run == null or n < 0 or n > _span or n % _every != 0:
 		return
 	var from: Vector2i = Vector2i(_run.on_screen()) - Vector2i(CROP.x >> 1, CROP.y - 70)
-	_strips.append(get_viewport().get_texture().get_image().get_region(Rect2i(from, CROP)))
+	if _run.still:
+		from = (Vector2i(get_viewport().get_visible_rect().size) - STILL_CROP) / 2
+	var size: Vector2i = STILL_CROP if _run.still else CROP
+	_strips.append(get_viewport().get_texture().get_image().get_region(Rect2i(from, size)))
 
 
 func _save() -> void:
 	@warning_ignore("integer_division")
 	var cols: int = _span / _every + 1
-	var size: Vector2i = Vector2i(CROP.x * cols, CROP.y * _rows.size())
+	var crop: Vector2i = _strips[0].get_size()
+	var size: Vector2i = Vector2i(crop.x * cols, crop.y * _rows.size())
 	var out: Image = Image.create(size.x, size.y, false, _strips[0].get_format())
 	for i: int in _strips.size():
 		@warning_ignore("integer_division")
-		var cell: Vector2i = Vector2i(i % cols, i / cols) * CROP
-		out.blit_rect(_strips[i], Rect2i(Vector2i.ZERO, CROP), cell)
+		var cell: Vector2i = Vector2i(i % cols, i / cols) * crop
+		out.blit_rect(_strips[i], Rect2i(Vector2i.ZERO, crop), cell)
 	_strips.clear()
 	var file: String = "_".join(_takes[0]).replace(":", "-") + ".png"
 	@warning_ignore("return_value_discarded")

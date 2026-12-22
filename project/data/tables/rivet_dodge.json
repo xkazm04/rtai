@@ -1,5 +1,5 @@
 {
-  "doc": "n44 roll: Rivet's drawn dodges, played by RivetDodge. moves is a list in order of choice: the first one whose flag is on and whose strip exists for the view's art (features/characters/art/view/<art>/<strip>) is drawn; with none, the old roll cell. A strip is cols poses by rows facings: 5 rows = front, front right, right, back right, back (mirrored for the left), 8 rows = RivetFrames.BASE_OCT's order (front, front right, right, back right, back, front left, left, back left: no mirror). Every cell is packed with the point he touches the ground with at its bottom middle, foot_px above the cell's bottom edge (sheet px, 1.5 to a 110-space px as the walk grids). Per pose: hold_ticks (60 Hz, from the press; past the roll's own ticks the last poses play over its recovery, and a strike, a shot or a raised guard ends them), lift_m (how high the lowest point is off the ground: the figure goes up, its contact shadow shrinks), shadow_k (the shadow's size in standing figures), along_m (from, to: how far the drawing is moved along his way off the simulated spot, eased over the hold; so a planted hand or boot can stay where it touched). size: a factor per art on the whole strip.",
+  "doc": "n44 roll: Rivet's drawn dodges, played by RivetDodge. moves is a list in order of choice: the first one whose flag is on and whose strip exists for the view's art (features/characters/art/view/<art>/<strip>) is drawn; with none, the old roll cell. A strip is cols poses by rows facings: 5 rows = front, front right, right, back right, back (mirrored for the left), 8 rows = RivetFrames.BASE_OCT's order (front, front right, right, back right, back, front left, left, back left: no mirror). Every cell is packed with the point he touches the ground with at its bottom middle, foot_px above the cell's bottom edge (sheet px, 1.5 to a 110-space px as the walk grids). Per pose: hold_ticks (60 Hz, from the press; past the roll's own ticks the last poses play over its recovery, and a strike, a shot or a raised guard ends them), lift_m (how high the lowest point is off the ground: the figure goes up, its contact shadow shrinks), shadow_k (the shadow's size in standing figures), along_m (from, to: how far the drawing is moved along his way off the simulated spot, eased over the hold; so a planted hand or boot can stay where it touched). touches: the moments he meets the road: tick, dust (0..1, RivetDust), ways_deg (the ways it flies, degrees off his path: 0 on along it, 180 behind him), cue (audio_cues.json id, \"\" none). size: a factor per art on the whole strip.",
   "moves": [
     {
       "along_m": [
@@ -38,7 +38,7 @@
       ],
       "cols": 8,
       "flag": "--roll-n44",
-      "foot_px": 72,
+      "foot_px": 76,
       "hold_ticks": [
         3,
         3,
@@ -75,7 +75,34 @@
         "p55": 1,
         "p70": 1
       },
-      "strip": "rivet_roll.png"
+      "strip": "rivet_roll.png",
+      "touches": [
+        {
+          "cue": "",
+          "dust": 0.5,
+          "tick": 0,
+          "ways_deg": [
+            180
+          ]
+        },
+        {
+          "cue": "roll_thud",
+          "dust": 0.3,
+          "tick": 6,
+          "ways_deg": [
+            70,
+            -70
+          ]
+        },
+        {
+          "cue": "",
+          "dust": 0.4,
+          "tick": 15,
+          "ways_deg": [
+            0
+          ]
+        }
+      ]
     }
   ],
   "schema": "gtai.rivet-dodge/1"

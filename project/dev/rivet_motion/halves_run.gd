@@ -10,6 +10,7 @@ var hands: HalvesInput = HalvesInput.new()
 var turn: float = 0.0
 var speed: float = 1.0
 var rival: HalvesRival
+var still: bool = false  ## The camera waits where he pressed.
 var _act: String
 var _session: GauntletSession
 var _view: GauntletView
@@ -89,7 +90,8 @@ func step(heading: float, age: int, fresh: bool) -> void:
 				var hp: float = HIT_HP if arena.gun != null else HEAVY_HP
 				arena.damage(arena.rivet, hp, 0, &"pistol")
 	_session.step()
-	_view.focus = arena.rivet.pos
+	if not still or age < 0:
+		_view.focus = arena.rivet.pos + (dir * 1.6 if still else Vector2.ZERO)
 
 
 func _process(_delta: float) -> void:
