@@ -140,7 +140,8 @@ func test_n44_is_opt_in_and_builds_on_n43() -> void:
 	)
 	for want: String in ["--n43=on", "--conductor-n43=on", "--solid-n44=on", "--turns-n44=off"]:
 		assert_has(out, want)
-	assert_has(out, "--light-n43=off")
+	for held: String in ["--light-n43=off", "--slide-n44=off"]:
+		assert_has(out, held)
 
 
 func _assert_default_lanes(defaults: Array[String]) -> void:

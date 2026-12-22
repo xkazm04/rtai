@@ -3991,6 +3991,24 @@
         "on"
       ]
     },
+    "roll_n44": {
+      "added": "2026-12-22",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night 43 promotion",
+      "default": "off",
+      "flag": "--roll-n44",
+      "kind": "experiment",
+      "lane": "n44-roll",
+      "note": "Rivet's dodge is a drawn shoulder roll from push-off to rising (it was one drawn ball, spun once).",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "run_n43": {
       "added": "2026-12-22",
       "area": "02",
@@ -4291,6 +4309,24 @@
         "dusk",
         "rain",
         "place"
+      ]
+    },
+    "slide_n44": {
+      "added": "2026-12-22",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-22 DECISION night 43 promotion",
+      "default": "off",
+      "flag": "--slide-n44",
+      "kind": "experiment",
+      "lane": "n44-slide",
+      "note": "The fallback for the roll: Rivet's dodge is a low slide. Not part of --n44=on; given with the roll, the slide is drawn.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
       ]
     },
     "soft_shock": {
