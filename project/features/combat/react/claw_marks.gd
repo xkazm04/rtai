@@ -145,7 +145,7 @@ func draw(ci: CanvasItem, tick: int) -> void:
 		var w: StringName = _weapon[i]
 		var age: int = tick - int(m.w)
 		var life: int = ticks_of(w)
-		if age < 0 or age >= life:
+		if age < 0 or age >= life or HoldMarks.covers(arena, int(m.w), Vector2(m.x, m.y)):
 			continue
 		if w == WEAPON:
 			_rakes(ci, Vector2(m.x, m.y), m.z, float(age) / float(life))

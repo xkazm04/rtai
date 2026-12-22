@@ -17,6 +17,7 @@ var _at: Vector2
 var _top: Vector2
 var _tick: int = -1000
 var _was: bool = false
+var _chop: bool = true  # not across a man he has just seized
 var _ground: Node2D
 var _dust: RobotDeathArt
 
@@ -50,6 +51,7 @@ func _process(_delta: float) -> void:
 		_tick = _rigs.ticks_stepped
 	_was = down
 	visible = age() < CRACK_TICKS
+	_chop = rig != null and not RivetClawSheet.shows(rig.head_card, RivetClawSheet.GRAB)
 	if visible:
 		queue_redraw()
 		_ground.queue_redraw()
@@ -61,7 +63,7 @@ func age() -> int:
 
 ## The chop: a blade of cream from the dome's top to the claw, thin at the top, gone in 5 ticks.
 func _draw() -> void:
-	if age() >= CHOP_TICKS:
+	if age() >= CHOP_TICKS or not _chop:
 		return
 	var a: Vector2 = to_local(_top.lerp(_at, age() / float(CHOP_TICKS) * 0.8))
 	var b: Vector2 = to_local(_at)

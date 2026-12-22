@@ -37,6 +37,13 @@ static func front(arena: CombatArena, all: Array[ClashBurst]) -> Array[ClashBurs
 	return all.filter(func(b: ClashBurst) -> bool: return not takes(arena, b))
 
 
+## True for a mark at `at` (m) born on `tick` while he holds a man there (the claw's three rakes,
+## ClawMarks, are left out: they mark a spot the man has already left).
+static func covers(arena: CombatArena, tick: int, at: Vector2) -> bool:
+	var m: HoldMarks = _of(arena)
+	return m != null and m._born_in_hold(tick, at)
+
+
 ## How far a stance mark has run, 0..1 (StanceMarks' own clock).
 static func share(b: StanceMarks.Burst, now: int) -> float:
 	return (now - b.tick) / float(StanceMarks.RING_TICKS if b.wave else StanceMarks.BURST_TICKS)

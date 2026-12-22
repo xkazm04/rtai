@@ -138,6 +138,21 @@ func test_each_hit_of_the_chain_has_its_own_drawing() -> void:
 	assert_eq(rows, [-1, -1, -1, 0, 4, 1, 2, 3, 3] as Array[int], "wind, contact, end of each hit")
 
 
+## The sim's rake (5 + 3 ticks) lands on tick 5; hit-stop freezes the picture one tick later.
+func test_the_backhand_still_touches_on_the_frame_the_hit_stop_holds() -> void:
+	RivetBlow._on = 1
+	var rig: CutRig = _rig()
+	var dt: float = SimClock.TICK_DT
+	rig.clips.strike(rig, 5.0 * dt, 3.0 * dt, 18.0 * dt, 1)
+	rig.clips.strike_t = 0.0
+	RivetBlow.watch(rig)
+	rig.clips.strike_t = 5.0 * dt + 3.0 * dt
+	assert_eq(RivetBlow.row(rig), RivetBlow.Row.HIT)
+	rig.clips.strike_t += dt
+	assert_eq(RivetBlow.row(rig), RivetBlow.Row.WIDE)
+	RivetBlow._on = -1
+
+
 func test_a_chain_always_opens_on_the_jab() -> void:
 	RivetBlow._on = 1
 	var was: bool = MeleeHit.duel
