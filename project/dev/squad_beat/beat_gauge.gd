@@ -15,6 +15,7 @@ const RIVAL_FLAG: String = "--beat-rival"
 const CROWD_FLAG: String = "--beat-crowd"
 ## Where everybody stood goes into the log too (beat_trace.gd).
 const TRACE_FLAG: String = "--beat-trace"
+const PPM_FLAG: String = "--beat-ppm"  # pixels per metre, for a film
 const JOBS_FLAG: String = "--beat-jobs"
 const ARMS_FLAG: String = "--beat-arms"
 
@@ -80,11 +81,12 @@ func _invalid_arg(args: ArenaArgs) -> String:
 		_crowd.append(StringName(kind))
 	if args.has(OUT_FLAG) and not _out_path.is_absolute_path():
 		return "%s=%s" % [OUT_FLAG, _out_path]
+	camera_ppm = args.text(PPM_FLAG, str(camera_ppm)).to_float()
 	_rival = args.has(RIVAL_FLAG)
 	_trace = Trace43.new() if args.has(TRACE_FLAG) else null
 	var rest: ArenaArgs = ArenaArgs.new()
 	for flag: String in args.values:
-		if flag not in [OUT_FLAG, RIVAL_FLAG, CROWD_FLAG, TRACE_FLAG]:
+		if flag not in [OUT_FLAG, RIVAL_FLAG, CROWD_FLAG, TRACE_FLAG, PPM_FLAG]:
 			rest.values[flag] = args.values[flag]
 	return super._invalid_arg(rest)
 

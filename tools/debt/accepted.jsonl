@@ -1073,3 +1073,5 @@
 {"branch":"n43-conductor","date":"2026-12-22","file":"project/dev/squad_beat","from":0,"metric":"dev_loc","reason":"n43 conductor: the gauge plays a batch of fights in one process and says why an attacker waits","to":368}
 {"branch":"n43-conductor","date":"2026-12-22","file":"project/tests/unit/test_squad_conductor.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 conductor: the gauge records where everybody stood, for a plan drawing of a fight","to":213}
 {"branch":"n43-conductor","date":"2026-12-22","file":"project/dev/squad_beat","from":0,"metric":"dev_loc","reason":"n43 conductor: the gauge records where everybody stood, for a plan drawing of a fight","to":397}
+{"branch":"n43-conductor","date":"2026-12-22","file":"project/tests/unit/test_squad_conductor.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 conductor: the test of the perfect dodge, and a zoom for the films","to":244}
+{"branch":"n43-conductor","date":"2026-12-22","file":"project/dev/squad_beat","from":0,"metric":"dev_loc","reason":"n43 conductor: the test of the perfect dodge, and a zoom for the films","to":399}

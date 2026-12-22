@@ -12,6 +12,7 @@ static var _shipped: ConductorRules = null
 var beat: int = 39
 var rest: int = 60
 var earned: int = 108
+var dodged: int = 72
 var hush: int = 42
 var recoil: int = 24
 var pin: int = 30
@@ -45,6 +46,7 @@ static func from_table(t: DataTable) -> ConductorRules:
 	r.beat = CombatTuning.ticks(t.num(row, "beat_s"))
 	r.rest = CombatTuning.ticks(t.num(row, "rest_s"))
 	r.earned = CombatTuning.ticks(t.num(row, "earned_s"))
+	r.dodged = CombatTuning.ticks(t.num(row, "dodged_s"))
 	r.hush = CombatTuning.ticks(t.num(row, "hush_s"))
 	r.recoil = CombatTuning.ticks(t.num(row, "recoil_s"))
 	r.pin = CombatTuning.ticks(t.num(row, "pin_s"))

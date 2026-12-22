@@ -57,6 +57,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "dodged_s": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
         "earned_s": {
           "maximum": 5,
           "minimum": 0,
@@ -117,6 +122,7 @@
         "balk_s",
         "beat_s",
         "cue_s",
+        "dodged_s",
         "earned_s",
         "few",
         "hush_s",

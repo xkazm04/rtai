@@ -95,3 +95,22 @@ rush only on a free beat, and not in the gap a parry earned.
 
 In a crowd made of attackers (3 thugs, a riot cop, a pouncer, 2 patrols; 2 fights, expert bot) the
 rate is above main: 23.0 to 26.0 a minute. The loss is in the mixed waves, where few can attack.
+
+## 03:35 Cycle 3: a perfect dodge breaks the phrase too
+
+**Worst thing:** only the parry paid. A roll through a blow in its first frames (`Perfect`, the one
+definition) was untouched and bought nothing on the street, while the next blow was on its way.
+
+**Fix.** The calendar knows which blow arrives this tick and whether he stood in its reach, and the
+roll shows on `rivet.exposed`; when both meet inside the perfect frames the phrase breaks for 1.2 s:
+the raised arms come down, but nobody steps back and the guns go on. A roll begun early is as before.
+
+**Gates on the state of 02:52** (flag off, `--changed=int-n43`): unit 2545 passed, scenarios 23 of 23,
+no digest moved.
+
+| expert bot, duel, seeds 11 to 14 | main | now |
+|---|---|---|
+| attacks a minute | 11.2 | 9.9 |
+| unanswerable | 13 of 118 | 2 of 114 |
+| ticks from a parry to the next, p25 / p50 | 21 / 112 | 113 / 166 |
+| HP lost a minute | 92 | 93 |

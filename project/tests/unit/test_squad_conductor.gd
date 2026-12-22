@@ -116,6 +116,37 @@ func test_a_parry_calls_the_rest_off_and_earns_the_gap() -> void:
 	assert_gte(landed[0] - parried, conductor.rules.earned, "not before the gap is over")
 
 
+func _dodge_one(before: int) -> bool:
+	for i: int in 600:
+		var due: int = 1000000
+		for h: Fighter in arena.hostiles:
+			if conductor.calendar.has(h.id):
+				due = mini(due, conductor.calendar.due(h.id))
+		arena.rivet.exposed = due - now > before
+		_tick()
+		if conductor.broken > 0:
+			return true
+		if conductor.calendar.arrived > 0:
+			return false
+	return false
+
+
+func test_a_perfect_dodge_breaks_the_phrase_and_an_early_roll_does_not() -> void:
+	_ring(&"robot_thug", 6)
+	assert_true(_dodge_one(3), "the blow went through the first frames of the roll")
+	arena.rivet.exposed = true
+	assert_eq(conductor.gap_until, now + conductor.rules.dodged)
+	assert_false(conductor.hushed(now), "the guns do not fall silent for a dodge")
+	var dodged: int = now
+	landed.clear()
+	for i: int in 400:
+		_tick()
+	assert_gte(landed[0] - dodged, conductor.rules.dodged - 1)
+	before_each()
+	_ring(&"robot_thug", 6)
+	assert_false(_dodge_one(12), "rolled too early: untouched, but it bought nothing")
+
+
 func test_the_ring_steps_back_from_a_parry_and_the_guns_fall_silent() -> void:
 	_ring(&"robot_thug", 4)
 	var gun: Fighter = _foe(&"patrol_cop", Vector2(9, 0))
@@ -199,7 +230,7 @@ func test_a_blow_he_drew_on_himself_keeps_the_beat_and_the_gap() -> void:
 	conductor.calendar.book(99, 200, 200)
 	assert_false(conductor.may_answer(e, 210), "not onto another one's beat")
 	assert_true(conductor.may_answer(e, 200 + conductor.rules.beat))
-	conductor.broke_at = 100
+	conductor.gap_until = 100 + conductor.rules.earned
 	conductor.calendar.wipe()
 	assert_false(conductor.may_answer(e, 100 + conductor.rules.earned - 1), "he earned this gap")
 	assert_true(conductor.may_answer(e, 100 + conductor.rules.earned))
