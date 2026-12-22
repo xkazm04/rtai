@@ -3,7 +3,8 @@ extends Node
 ## way. Every `--act` (claw, reload, fire, hit; a comma list; `reload:gatling` names the weapon) is
 ## played under every `--view` (tilt70 the street, tilt the boss pitch), with `--pair` first with
 ## --halves-n43 off, then on, with `--rival` also HalvesRival. `--turn=<deg>` the aim off the
-## heading, `--speed=<0..1>` of the stick, `--sprint`. `--sheets=<abs dir>` saves one contact sheet
+## heading, `--speed=<0..1>` of the stick, `--change=start|stop` (he starts or stops walking
+## CHANGE_AT ticks into the act), `--sprint`. `--sheets=<abs dir>` saves one contact sheet
 ## a take: crops of him every `--every` ticks over `--span` ticks from the press, a row per heading
 ## (`--rows`), and quits. Without it (a film) the takes play one by one and the last goes round.
 ## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
@@ -15,6 +16,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--act",
 	"--turn",
 	"--speed",
+	"--change",
 	"--sprint",
 	"--sheets",
 	"--every",
@@ -26,6 +28,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--rival",
 ]
 const LEAD: int = 26
+const CHANGE_AT: int = 6  ## Inside the first claw strike, after its wind-up.
 const CROP: Vector2i = Vector2i(200, 200)
 
 var _args: ArenaArgs
@@ -71,8 +74,16 @@ func _process(_delta: float) -> void:
 			if _dir != "" or _takes.size() > 1:
 				_next()
 				return
+	_run.speed = _stick()
 	_run.step(_rows[_row] * PI * 0.25, _age, _age == -LEAD)
 	_age += 1
+
+
+## The stick this tick: `--speed`, or none before (after) the change.
+func _stick() -> float:
+	var change: String = _args.text("--change")
+	var still: bool = _age < CHANGE_AT if change == "start" else _age >= CHANGE_AT
+	return 0.0 if change != "" and still else _args.number("--speed", 1.0)
 
 
 func _arms() -> PackedStringArray:
@@ -93,7 +104,6 @@ func _open() -> bool:
 	_run = HalvesRun.new()
 	_run.rival = HalvesRival.new() if take[2] == "rival" else null
 	_run.turn = deg_to_rad(_args.number("--turn", 0.0))
-	_run.speed = _args.number("--speed", 1.0)
 	_run.hands.sprint = _args.has("--sprint")
 	add_child(_run)
 	if not _run.open(take[0], int(_args.number("--ppm", 64.0))):
