@@ -7,6 +7,7 @@ const HIT_HP: float = 8.0
 var hands: HalvesInput = HalvesInput.new()
 var turn: float = 0.0
 var speed: float = 1.0
+var rival: HalvesRival
 var _act: String
 var _session: GauntletSession
 var _view: GauntletView
@@ -17,6 +18,7 @@ var _home: Vector2
 
 ## `act` is the act, or act:weapon (a claw for claw, else a pistol).
 func open(act: String, ppm: int) -> bool:
+	process_priority = 2000  # the rival bends what every pose of the frame left
 	_act = act.get_slice(":", 0)
 	var weapon: StringName = MeleeTable.CLAW if _act == "claw" else &"pistol"
 	if act.contains(":"):
@@ -85,6 +87,11 @@ func step(heading: float, age: int, fresh: bool) -> void:
 	_view.focus = arena.rivet.pos
 
 
+func _process(_delta: float) -> void:
+	if rival != null and _session != null:
+		rival.apply(_cast.rigs.rig_for(_session.stage.arena.rivet.id))
+
+
 ## His rig on the screen (px).
 func on_screen() -> Vector2:
 	var rig: CutRig = _cast.rigs.rig_for(_session.stage.arena.rivet.id)
@@ -93,3 +100,4 @@ func on_screen() -> Vector2:
 
 func close() -> void:
 	_session.close()
+	_session = null

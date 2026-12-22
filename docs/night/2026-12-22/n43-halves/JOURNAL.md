@@ -41,3 +41,22 @@ Two approaches:
 - Fix: approach A for the street's strike and run sheets; the legs are a child of the card.
 - Seen on the sheet: legs run under the claw in seven headings; the eighth stood against the
   street's edge in my course (fixed by starting further in).
+
+## Cycle 2 (01:20): the boss pitch, reloads, recoil, armed boots
+
+- Cuts for both view arts: strike, run, walk and the nine drawn reloads. An arm painted across a
+  thigh stays as dark metal, so no hole shows where it was.
+- A reload now wins over the walking grid when it has cuts (`RivetReload.over_walk`).
+- The arm's kick is drawn on the armed walk and run grids too (`RivetRecoilDraw.warp_of`).
+- Armed boots plant on the run: `rivet_soles.json` holds the measured soles of the armed run grids.
+  The bend starts under his hands so the barrel stays put. Armed WALKS (four cells) do not plant.
+- Unit tests only at this point; not yet looked at in the engine for these four.
+
+## Cycle 3 (01:30): hits on the move
+
+- A light hit, and any hit with a gun out, no longer drops the running grid for 0.18 s.
+- A heavy bare hit has its own drawn cell on a second sprite; it is cut too and rides the legs.
+  SHARED EDITS: one line in `player/player_guard_view.gd`, one in `player/player_guard_pose.gd`.
+- Rival B is built (`dev/rivet_motion/halves_rival.gd`, `--rival`), not yet compared.
+- Lost a capture slot: the run started while `rivet_halves.gd` had a wrong name in it. From now on
+  the unit tests pass before a capture is queued and the scripts rest until it is over.

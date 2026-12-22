@@ -46,7 +46,9 @@ static func path_of(
 ) -> String:
 	if not enabled or not moving(rig):
 		return ""
-	if rig.dead or rig.clips.rolling() or rig.clips.hit_t > 0.0 or rig.clips.strike_t >= 0.0:
+	if rig.dead or rig.clips.rolling() or rig.clips.strike_t >= 0.0:
+		return ""
+	if rig.clips.hit_t > 0.0 and not RivetHalves.on():  # n43: a hit rocks him, his legs run on
 		return ""
 	if rig.clips.active() == RigClips.Clip.PUNCH or (weapon != &"" and not armed):
 		return ""

@@ -2,10 +2,10 @@ extends Node
 ## n43 halves (dev): on an empty gauntlet street Rivet runs each of eight headings and acts on the
 ## way. Every `--act` (claw, reload, fire, hit; a comma list; `reload:gatling` names the weapon) is
 ## played under every `--view` (tilt70 the street, tilt55 the boss pitch), with `--pair` first with
-## --halves-n43 off, then on. `--turn=<deg>` the aim off the heading, `--speed=<0..1>` of the
-## stick, `--sprint`. `--sheets=<abs dir>` saves one contact sheet a take: crops of him every
-## `--every` ticks over `--span` ticks from the press, a row per heading (`--rows`), and quits.
-## Without it the first take goes round for a film.
+## --halves-n43 off, then on, with `--rival` also HalvesRival. `--turn=<deg>` the aim off the
+## heading, `--speed=<0..1>` of the stick, `--sprint`. `--sheets=<abs dir>` saves one contact sheet
+## a take: crops of him every `--every` ticks over `--span` ticks from the press, a row per heading
+## (`--rows`), and quits. Without it the first take goes round for a film.
 ## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
 ##   --view=tilt70,tilt55 --pair --sheets=<dir>
 
@@ -23,6 +23,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--rows",
 	"--view",
 	"--pair",
+	"--rival",
 ]
 const LEAD: int = 26
 const CROP: Vector2i = Vector2i(200, 200)
@@ -49,7 +50,7 @@ func _ready() -> void:
 		_rows.append(int(r))
 	for view: String in _args.text("--view", "tilt70").split(","):
 		for act: String in _args.text("--act", "claw").split(","):
-			for on: String in ["off", "on"] if _args.has("--pair") else ["as launched"]:
+			for on: String in _arms():
 				_takes.append(PackedStringArray([act, view, on]))
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	if _dir != "":
@@ -72,15 +73,23 @@ func _process(_delta: float) -> void:
 	_age += 1
 
 
+func _arms() -> PackedStringArray:
+	if _args.has("--rival"):
+		return PackedStringArray(["off", "rival", "on"])
+	return PackedStringArray(["off", "on"] if _args.has("--pair") else [""])
+
+
 func _open() -> bool:
 	if _takes.is_empty():
 		get_tree().quit(0)
 		return false
 	var take: PackedStringArray = _takes[0]
-	if take[2] in ["off", "on"]:
-		LaunchArgs.parse(PackedStringArray([RivetHalves.FLAG + "=" + take[2]]))
+	if take[2] != "":
+		var to: String = "on" if take[2] == "on" else "off"
+		LaunchArgs.parse(PackedStringArray([RivetHalves.FLAG + "=" + to]))
 	ViewMode.select(take[1])
 	_run = HalvesRun.new()
+	_run.rival = HalvesRival.new() if take[2] == "rival" else null
 	_run.turn = deg_to_rad(_args.number("--turn", 0.0))
 	_run.speed = _args.number("--speed", 1.0)
 	_run.hands.sprint = _args.has("--sprint")
@@ -110,7 +119,7 @@ func _save() -> void:
 		var cell: Vector2i = Vector2i(i % cols, i / cols) * CROP
 		out.blit_rect(_strips[i], Rect2i(Vector2i.ZERO, CROP), cell)
 	_strips.clear()
-	var file: String = "_".join(_takes.pop_front()).replace(" ", "-").replace(":", "-") + ".png"
+	var file: String = "_".join(_takes.pop_front()).replace(":", "-") + ".png"
 	@warning_ignore("return_value_discarded")
 	DirAccess.make_dir_recursive_absolute(_dir)
 	Log.info("halves", "%s (%s)" % [file, error_string(out.save_png(_dir.path_join(file)))])

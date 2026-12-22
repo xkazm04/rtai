@@ -21,6 +21,7 @@ const FLAG: String = "--halves-n43"
 const HIT: StringName = &"rivet_hit_index"
 const SHIFT: StringName = &"rivet_halves_shift"
 const LEGS: NodePath = ^"halves_legs"
+const POSE: NodePath = ^"guard_pose"
 
 
 static func on() -> bool:
@@ -75,6 +76,35 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 	legs.show()
 
 
+## A heavy hit's drawn cell stands in for his card (PlayerGuardPose): on the move it loses its own
+## legs too and rides the running ones. After the pose is shown (PlayerGuardView).
+static func ride(rig: CutRig) -> void:
+	var card: Sprite2D = rig.head_card
+	var pose: Sprite2D = card.get_node_or_null(POSE) as Sprite2D
+	if pose == null:
+		return
+	var was: Vector2 = pose.get_meta(SHIFT, Vector2.ZERO)
+	pose.set_meta(SHIFT, Vector2.ZERO)
+	pose.global_position -= was
+	var top: RivetHips.Cut = null
+	if on() and pose.visible and not rig.dead:
+		top = RivetHips.cut(RivetHips.UPPER, pose.texture.resource_path, pose.frame)
+	var legs: Sprite2D = _legs(card, top != null)
+	var s: float = RivetFrames.scale_of(ViewMode.shared().art)
+	var low: RivetHips.Cut = _stride(rig, card, legs, s) if top != null else null
+	if low == null:
+		RivetHalfSheet.release(pose)
+		return
+	var by: Vector2 = legs.to_global(legs.offset + low.at)
+	by -= pose.to_global(pose.offset + _seen(pose, top.at))
+	pose.set_meta(SHIFT, by)
+	pose.global_position += by
+	legs.self_modulate = pose.self_modulate
+	RivetHalfSheet.show(pose, top)
+	RivetHalfSheet.show(legs, low, RivetPlant.bend(rig))
+	legs.show()
+
+
 ## Poses `legs` on the bare walk or run cell of this stride; null when he stands or the cell has
 ## no cut.
 static func _stride(rig: CutRig, card: Sprite2D, legs: Sprite2D, s: float) -> RivetHips.Cut:
@@ -108,7 +138,7 @@ static func _hold(rig: CutRig, card: Sprite2D) -> void:
 
 ## True while the guard pose (a block, a hit, a fall) stands in for the card.
 static func _covered(card: Sprite2D) -> bool:
-	var pose: Sprite2D = card.get_node_or_null(^"guard_pose") as Sprite2D
+	var pose: Sprite2D = card.get_node_or_null(POSE) as Sprite2D
 	return pose != null and pose.visible
 
 

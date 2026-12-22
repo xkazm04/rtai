@@ -47,7 +47,11 @@ func test_every_cut_cell_draws() -> void:
 		assert_gt(sheets.size(), 1, half)
 		for sheet: String in sheets:
 			var row: Dictionary = t.object(sheets, sheet)
-			for frame: int in t.integer(row, "cols") * t.integer(row, "rows"):
+			var cells: Dictionary = t.object(row, "cells")
+			var all: int = t.integer(row, "cols") * t.integer(row, "rows")
+			assert_eq(cells.size(), 5 if sheet.ends_with("rivet_beat") else all, sheet)
+			for key: String in cells:
+				var frame: int = key.to_int()
 				var cut: RivetHips.Cut = RivetHips.cut(
 					half, RivetStrips.DIR + sheet + ".png", frame
 				)
@@ -118,3 +122,31 @@ func test_a_reload_plays_on_running_legs() -> void:
 	LaunchArgs.parse(PackedStringArray(["--halves-n43=off"]))
 	RivetFrames.step(rig)
 	assert_false(RivetReload.shows(rig.head_card), "off: the armed grid wins, as before")
+
+
+## A heavy hit's own cell (PlayerGuardPose) loses its legs on the move, and is whole again after.
+func test_a_heavy_hit_rides_his_running_legs() -> void:
+	var rig: CutRig = _rig(0, 200.0)
+	rig.clips.strike_t = -1.0
+	rig.clips.hit_t = 0.18
+	RivetFrames.step(rig)
+	assert_eq(str(rig.head_card.get_meta(RivetFrames.ON)), P70 + "rivet_run8.png", "a light hit")
+	PlayerGuardPose.apply(rig.head_card, "p70", PlayerGuardPose.Phase.HIT, 0)
+	RivetHalves.ride(rig)
+	var pose: Sprite2D = rig.head_card.get_node(RivetHalves.POSE)
+	var legs: Sprite2D = rig.head_card.get_node(RivetHalves.LEGS)
+	assert_true(RivetHalfSheet.on(pose) and legs.visible)
+	assert_eq(legs.self_modulate.a, 1.0, "the card under the pose is clear, his legs are not")
+	var top: RivetHips.Cut = RivetHips.cut(RivetHips.UPPER, pose.texture.resource_path, pose.frame)
+	var low: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, P70 + "rivet_run8.png", legs.frame)
+	var gap: Vector2 = pose.to_global(pose.offset + top.at) - legs.to_global(legs.offset + low.at)
+	assert_lt(gap.length(), 1.0)
+	RivetHalves.ride(rig)
+	assert_lt(
+		(pose.to_global(pose.offset + top.at) - legs.to_global(legs.offset + low.at)).length(), 1.0
+	)
+	rig.vel_in = Vector2.ZERO
+	rig.speed_now = 0.0
+	rig.t_alive += 1.0  # past the reversal's grace (RivetWalk.moving)
+	RivetHalves.ride(rig)
+	assert_false(RivetHalfSheet.on(pose), "standing: the whole drawn hit")

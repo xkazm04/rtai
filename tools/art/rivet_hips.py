@@ -15,9 +15,10 @@ Spec: tools/art/rivet_hips.json. For each sheet ("<art>/<file>"): cols, rows, `h
         (a standing pose: a reload) lower than the sheet's `hem` under the collar and in no
         `arms` box. `collar_y`: a long gun hides the collar, take the helmet's middle and this.
 Boxes are [x0, y0, x1, y1] in cell texels; the key is "row,col". `at` overrules the measured
-collar centre: the point both halves share. `ink` overrules INK where two parts touch. A legs sheet's
-`chest`: how far under the collar his chest reaches; what is painted beside it is an arm. --check writes the cut cells beside each other.
-Deterministic.
+collar centre: the point both halves share. `ink` overrules INK where two parts touch.
+`cut_rows`: only these rows of the sheet (the others are drawn whole). A legs sheet's
+`chest`: how far under the collar his chest reaches; what is painted beside it is an arm.
+--check writes the cut cells beside each other. Deterministic.
 """
 
 import json
@@ -235,7 +236,7 @@ def build(spec: dict, only: str) -> tuple:
         art, half = name.split("/")[0], row["half"]
         grid = cells(ART / (name + ".png"), row["cols"], row["rows"])
         out, masks, sums = {}, {}, []
-        for r in range(row["rows"]):
+        for r in row.get("cut_rows", range(row["rows"])):
             total, count = np.zeros(3), 0
             for c in range(row["cols"]):
                 own = row["cells"].get(f"{r},{c}", {})
