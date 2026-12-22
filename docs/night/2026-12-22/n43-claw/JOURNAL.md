@@ -92,3 +92,19 @@ by the dome against the strike grid of the same pitch.
 - The throw looked like a drop (0.4 m in six ticks): now fastest off the claw, 2.8 m instead of 2.0.
 - Slip of mine: the two backhand drawings were made without sourcing `gov/env.sh`, so they did not
   take the shared image lock. Both came out; no other lane reported a clash.
+
+## Cycle 5 (04:20) - the grab's own effects hid the grab
+
+- Worst thing (the director's finding on `crowd_after.mp4`, and plain in my strips): for the first
+  six ticks the finisher's ring, stars, flare and sparks lay over the claw and the man in it.
+- Fix: marks born while he holds, within 4.5 m, are drawn on the street under the bodies
+  (`HoldMarks`; one changed line each in `StanceMarks` and `ImpactFx`). The other way, starting them
+  at the throw, was not built: the ring would show 16 ticks after it took its stance from the crowd.
+- The throw's whip takes one tick instead of two (body to claw 2.1 and 1.5 m before, one tick of
+  1.4 m now), then he is back in the claw as it opens.
+- Merged halves 6793e30f7 (one size for every action sheet). Its tool misread my raised-arm cells
+  (0.83 to 1.59), so the spec states them: street sheets 1.14, boss sheet 0.99 to 1.17 a row. Its
+  correction also took the boss pitch's 1.15 strip factor off my sheet, which never had it: fixed.
+- With him smaller the hold still closes: largest gap in the grip 0.14 m in eight facings.
+- Honest limit of that number: the code puts the neck on the drawn grip point, so it proves the two
+  are drawn together, not that it looks held. The films are the test of that.

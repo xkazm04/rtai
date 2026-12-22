@@ -81,7 +81,7 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 static func fit(item: Sprite2D, path: String) -> float:
 	if not RivetHips.has(RivetHips.UPPER, path):
 		return 1.0
-	var grid: bool = item.vframes == RivetWalk.ROWS
+	var grid: bool = item.vframes == RivetWalk.ROWS or path.ends_with(RivetBlow.FILE)
 	return 1.0 / (RivetHips.size(path, item.frame) * (1.0 if grid else RivetFit.of(_art())))
 
 
