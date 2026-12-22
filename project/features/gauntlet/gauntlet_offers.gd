@@ -52,6 +52,11 @@ func _clear_block() -> void:
 			break
 
 
+## True while the run waits for a choice (a hand; with --run-n43 also the road).
+func choosing() -> bool:
+	return not pending.is_empty()
+
+
 func pick_wave() -> int:
 	return _pick_wave
 

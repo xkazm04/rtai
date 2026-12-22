@@ -32,10 +32,15 @@ func register(kind: StringName, apply: Callable) -> void:
 
 ## Takes a decision now and records it; false when its handler refuses it or a tape is playing.
 func take(kind: StringName, value: int = 0) -> bool:
-	if playing or not _apply(kind, value):
+	if playing:
 		return false
+	# Noted first: a card's handler may open the next question, which a bot answers on the spot.
+	var at: int = _entries.size()
 	_entries.append([_tick, int(_inside), String(kind), value])
-	return true
+	if _apply(kind, value):
+		return true
+	_entries.remove_at(at)
+	return false
 
 
 ## Plays `raw` (a log's `choices`) from the start instead of listening.

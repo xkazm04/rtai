@@ -14,6 +14,7 @@ var boss_every: int
 var boss_rotation: Array[StringName] = []
 var _base: int
 var _per_wave: int
+var _unit: int
 var _stream_seed: int
 
 
@@ -29,6 +30,7 @@ func _init(registry: RngRegistry, rules: DataTable, rows: Array) -> void:
 	_base = rules.integer(budget_row, "base")
 	_per_wave = rules.integer(budget_row, "per_wave")
 	var unit: int = rules.integer(budget_row, "unit")
+	_unit = unit
 	var overrides: Dictionary = rules.raw.get("cost", {})
 	boss_every = rules.integer(rules.raw, "boss_every")
 	for first_wave: float in rules.array(rules.raw, "tier_unlock_wave"):
@@ -99,3 +101,57 @@ func compose(wave: int) -> Array[StringName]:
 		selected.append(id)
 		remaining -= costs[id]
 	return NewFoeWaves.mix(selected, wave)  # n39 foes: --new-foes; off = selected
+
+
+## n43 run: what one `id` costs a wave (a newer kind, never composed here, by its own tier).
+func price(id: StringName) -> int:
+	if costs.has(id):
+		return costs[id]
+	var tier: int = NewFoeWaves.kill_tiers().get(id, 1)
+	return tier * _unit
+
+
+func unlocked(id: StringName, wave: int) -> bool:
+	if tiers.has(id):
+		return wave >= unlocks[tiers[id] - 1]
+	return NewFoes.is_kind(id)
+
+
+## n43 run: a route block's members for `budget`: the unlocked kinds of `weights` (empty: every
+## ordinary kind alike) without `skip`. `salt` names the block, so two blocks of one wave differ.
+func fill(
+	wave: int,
+	budget_left: int,
+	weights: Dictionary[StringName, int],
+	skip: Array[StringName],
+	salt: String
+) -> Array[StringName]:
+	var pool: Dictionary[StringName, int] = {}
+	for id: StringName in weights if not weights.is_empty() else tiers:
+		if id != BOSS and not skip.has(id) and unlocked(id, wave):
+			pool[id] = weights.get(id, 1)
+	var fill_seed: int = RngRegistry.fnv1a32("%d:%d:%s" % [_stream_seed, wave, salt])
+	var rng: RandomNumberGenerator = RngRegistry.new(fill_seed).stream(&"gauntlet_waves")
+	var out: Array[StringName] = []
+	while true:
+		var total: int = 0
+		for id: StringName in pool.keys():
+			if price(id) > budget_left:
+				@warning_ignore("return_value_discarded")
+				pool.erase(id)
+			else:
+				total += pool[id]
+		if total == 0:
+			return out
+		var id: StringName = _ticket(pool, rng.randi_range(1, total))
+		out.append(id)
+		budget_left -= price(id)
+	return out
+
+
+static func _ticket(pool: Dictionary[StringName, int], ticket: int) -> StringName:
+	for id: StringName in pool:
+		ticket -= pool[id]
+		if ticket <= 0:
+			return id
+	return pool.keys()[-1]

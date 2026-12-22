@@ -20,6 +20,8 @@ var death_by: StringName = &"unknown"
 var loadout: Array[StringName] = []
 ## wk 02 CL-09: the run's scrap (null with --purse off).
 var purse: RunPurse = null
+## n43 run: the blocks taken, in order (RouteBlock.to_dict, with the open lanes); empty = no map.
+var route: Array[Dictionary] = []
 
 
 func begin_wave(enemies: Dictionary) -> void:
@@ -47,6 +49,8 @@ func to_result() -> Dictionary:
 		result["loadout"] = ids
 	if purse != null:
 		result["purse"] = purse.to_dict()
+	if not route.is_empty():
+		result["route"] = route.duplicate(true)
 	if capped:
 		result["capped"] = true
 	if not alive:

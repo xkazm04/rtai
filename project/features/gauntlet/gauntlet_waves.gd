@@ -20,7 +20,7 @@ static func attach(
 	w: GauntletWaves = null
 ) -> GauntletWaves:
 	if w == null:
-		w = GauntletWaves.new()
+		w = RouteWaves.shipped()
 	w._run = run
 	w._bonuses = session.bonuses
 	w._street = session.street
