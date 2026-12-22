@@ -2,7 +2,7 @@
   "doc": "n43 light (--light-n43, BossRoom): each boss arena's own light, per phase of the fight in the boss's phase order (id names the phase for the reader). grade: a lights.json grade row. hull_m = the boss's half-width and height for his lamp shadow when he is drawn by hand (no single cell to lay down). lights: at most twelve; kind = a lights.json kind, at = metres from the arena's centre (from the car's or the followed fighter's own point), deg = heading (0 east, 90 south), follow / aim = boss, rivet or mid with a lag (speed_mps, turn_dps), sway_m over sway_s = a lamp on its cable, sweep_deg over sweep_s = a searchlight, car = the arena row's parked car that carries it, after_s = it comes on this long after the phase begins, blink_s = on half the time over this period (an alarm; never under 1 s, one period a phase, so an alarm and a muzzle light stay under three flashes a second). With reduced motion on, nothing blinks, sways or sweeps. prop = what stands there and casts it (lamp, drum = an oil drum with a fire, flame = a fire on something already there), its foot prop_at from the light. room_source prints nothing: it is where the shadows come from, high on one side of the room. Every phase keeps one light on the fight, so an attack never starts in the dark. Render only.",
   "rooms": [
     {
-      "doc": "The coronation after dark. procession: a follow-spot on the King from the north roofs, the boulevard's lamps lit. court: the lamps die, a second spot picks Rivet out. on_foot: the spots are gone, he fights by the braziers along both kerbs.",
+      "doc": "The coronation after dark. procession: a wide follow-spot on the King and his car from the north roofs, a small one on Rivet, the boulevard's lamps lit. court: the lamps die, only the two spots are left. on_foot: he fights by the braziers along both kerbs.",
       "id": "king_boulevard",
       "phases": [
         {
@@ -15,7 +15,7 @@
                 0
               ],
               "follow": "boss",
-              "kind": "room_spot",
+              "kind": "room_key",
               "speed_mps": 14
             },
             {
@@ -72,6 +72,15 @@
                 -0.45,
                 -0.9
               ]
+            },
+            {
+              "at": [
+                0,
+                0.2
+              ],
+              "follow": "rivet",
+              "kind": "room_spot",
+              "speed_mps": 9
             }
           ]
         },
@@ -85,7 +94,7 @@
                 0
               ],
               "follow": "boss",
-              "kind": "room_spot",
+              "kind": "room_key",
               "speed_mps": 14
             },
             {
@@ -124,9 +133,9 @@
                 0,
                 0
               ],
-              "follow": "mid",
+              "follow": "boss",
               "kind": "room_key",
-              "speed_mps": 6
+              "speed_mps": 14
             },
             {
               "after_s": 0,
@@ -163,6 +172,15 @@
               ],
               "kind": "room_fire",
               "prop": "drum"
+            },
+            {
+              "at": [
+                0,
+                0.2
+              ],
+              "follow": "rivet",
+              "kind": "room_spot",
+              "speed_mps": 9
             }
           ]
         }
@@ -860,6 +878,15 @@
                 0.8
               ],
               "sway_s": 3.4
+            },
+            {
+              "at": [
+                0,
+                0.2
+              ],
+              "follow": "rivet",
+              "kind": "room_spot",
+              "speed_mps": 9
             }
           ]
         }

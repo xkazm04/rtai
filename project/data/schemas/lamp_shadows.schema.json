@@ -21,7 +21,7 @@
         "additionalProperties": false,
         "properties": {
           "gain": {
-            "maximum": 1,
+            "maximum": 2,
             "minimum": 0,
             "type": "number"
           },

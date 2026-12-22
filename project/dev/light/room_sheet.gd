@@ -30,6 +30,7 @@ func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	game = (load(ARENA) as PackedScene).instantiate() as ArenaGame
+	game.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(game)
 	for h: ArenaHook in game.session.stage.hooks:
 		if h is BossHook:
@@ -95,6 +96,8 @@ func _shoot(what: String) -> void:
 		c.hide()
 	await get_tree().process_frame
 	await _save(stem + "_flat")
+	await _matte(stem + "_noboss", _boss_views(layer))
+	await _matte(stem + "_norivet", _rivet_rig(layer))
 	lights.pool.used = used
 	lights.set_grade(grade)
 	lights._dirty = true
@@ -113,6 +116,43 @@ func _night(layer: CanvasLayer) -> Array[CanvasItem]:
 	for n: Node in game.find_children("*", "RoomProps", true, false):
 		out.append(n as CanvasItem)
 		out.append((n as RoomProps)._fires)
+	return out
+
+
+## The flat page again without `who`: what differs from it is exactly his visible drawing.
+func _matte(stem: String, who: Array[CanvasItem]) -> void:
+	var seen: Array[CanvasItem] = who.filter(func(c: CanvasItem) -> bool: return c.visible)
+	for c: CanvasItem in seen:
+		c.hide()
+	await get_tree().process_frame
+	await _save(stem)
+	for c: CanvasItem in seen:
+		c.show()
+
+
+func _boss_views(layer: CanvasLayer) -> Array[CanvasItem]:
+	var out: Array[CanvasItem] = []
+	for n: Node in layer.get_children():
+		if n is BossView:
+			out.append(n as CanvasItem)
+	return out
+
+
+func _rivet_rig(layer: CanvasLayer) -> Array[CanvasItem]:
+	var at: Vector2 = game.session.stage.arena.rivet.pos * SimConst.PX_PER_M
+	var best: CutRig = null
+	for n: Node in layer.find_children("*", "CutRig", true, false):
+		var rig: CutRig = n as CutRig
+		if not rig.visible or rig.get_parent() is BossView:
+			continue
+		if (
+			best == null
+			or rig.global_position.distance_to(at) < best.global_position.distance_to(at)
+		):
+			best = rig
+	var out: Array[CanvasItem] = []
+	if best != null:
+		out.append(best)
 	return out
 
 

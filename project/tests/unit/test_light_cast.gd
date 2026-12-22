@@ -50,6 +50,20 @@ func test_a_body_keeps_its_lamp_until_another_is_clearly_stronger() -> void:
 	assert_null(cast.pick(both, Vector2(0, 30), -1), "out of every lamp's reach")
 
 
+func test_a_passing_headlight_and_a_shot_take_over_from_the_street_lamp() -> void:
+	var cast: LightCast = LightCast.shipped()
+	var layer: LightLayer = autofree(LightLayer.new())
+	var lamp: int = layer.add(&"street_lamp", Vector2(0, -64), 0.0, 0)
+	var at: Vector2 = Vector2.ZERO
+	var alone: Array[LightCast.Lamp] = cast.lamps(layer.pool, layer.kinds, 0)
+	assert_eq(cast.pick(alone, at, -1).key, lamp)
+	for kind: StringName in [&"headlight", &"muzzle_flash", &"explosion"]:
+		var i: int = layer.add(kind, Vector2(-96, 0), 0.0, 0)
+		var both: Array[LightCast.Lamp] = cast.lamps(layer.pool, layer.kinds, 0)
+		assert_eq(cast.pick(both, at, lamp).at, Vector2(-3, 0), "%s wins" % kind)
+		layer.pool.used[i] = 0
+
+
 func test_a_shadow_grows_with_the_distance_and_stays_short() -> void:
 	var cast: LightCast = LightCast.shipped()
 	assert_lt(cast.length_k(1.0, 3.4), cast.length_k(3.0, 3.4))

@@ -32,7 +32,6 @@ uniform float light_relief = 0.85;
 uniform int figure_n = 0;
 uniform vec4 figures[2];
 const float FIGURE_EDGE = 1.2;  // the hatched fringe round a figure, m
-const float FIGURE_RELIEF = 0.95;
 
 float figure_keep(vec2 m, float hatch) {
 	float k = 0.0;
@@ -42,7 +41,7 @@ float figure_keep(vec2 m, float hatch) {
 		d.y += clamp(-d.y, 0.0, a.w);
 		k = max(k, 1.0 - smoothstep(a.z, a.z + FIGURE_EDGE, length(d)));
 	}
-	return k >= 1.0 ? 1.0 : step(hatch, k * 0.98);
+	return k <= 0.0 ? 0.0 : (k >= 1.0 ? 1.0 : step(hatch, k * 0.98));
 }
 
 void fragment() {
@@ -66,8 +65,9 @@ void fragment() {
 			// n40: on the soaked road (the dark print) a pool mirrors less and its streak keeps paper
 			cover = max(cover * (1.0 - wet_pool * streak_on * road), streak_cover(m) * streak_on * road);
 		}
-		f = mix(f, 1.0, max(cover * light_relief, figure_keep(m, hatch) * FIGURE_RELIEF));
-		lean *= 1.0 - 0.7 * cover;
+		float figure = figure_keep(m, hatch);
+		f = mix(f, 1.0, max(cover * light_relief, figure));
+		lean *= 1.0 - max(0.7 * cover, figure);
 	}
 	c *= mix(vec3(1.0), lean > 0.0 ? vec3(1.05, 0.95, 0.78) : vec3(0.84, 0.94, 1.08), abs(lean));
 	COLOR = vec4(min(c * min(f, 1.0), vec3(1.0)), 1.0);

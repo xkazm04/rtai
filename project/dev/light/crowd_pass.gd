@@ -5,7 +5,12 @@ extends Node
 
 const WORLD: String = "res://boot/main.tscn"
 const PEOPLE: int = 420
-const SPEED: float = 7.0
+const SPEED: float = 6.0
+const KERB_SIDE_M: float = 1.7
+const CROWD: int = 80
+const CROWD_STEP_M: float = 0.8
+## Where they walk, from the car's lane: along the kerb and, on his other side, down the road.
+const ROWS_M: Array[float] = [-3.4, 1.0, -3.9, -3.5, 1.5, -4.4]
 const NEEDS_WINDOW: bool = true
 
 var _input: CarReelInput = null
@@ -25,9 +30,34 @@ func _ready() -> void:
 	var car: VehicleBody = svc.cars.back()
 	@warning_ignore("return_value_discarded")
 	svc.try_enter(car.pos)
-	var kerb: Vector2 = Vector2(700, car.pos.y - 2.0)
-	_input = CarReelInput.new(svc, [{"aim": kerb, "mps": SPEED, "until": ["never"]}])
+	_queue(world, car.pos)
+	var kerb: float = car.pos.y - KERB_SIDE_M
+	var out: Vector2 = Vector2(car.pos.x - 22.0, kerb)
+	_input = (
+		CarReelInput
+		. new(
+			svc,
+			[
+				{"aim": out, "mps": SPEED, "until": ["x_lt", out.x + 4.0]},
+				{"aim": Vector2(car.pos.x - 400.0, kerb), "mps": SPEED, "until": ["never"]},
+			]
+		)
+	)
 	world.loop().set_input(_input)
+
+
+## A crowd along the kerb the car is about to pass, two deep, walking both ways.
+func _queue(world: World, from: Vector2) -> void:
+	for sys: WorldSystem in world.loop()._systems:
+		if not sys is CitySystem:
+			continue
+		for i: int in CROWD:
+			var at: Vector2 = from + Vector2(-16.0 - i * CROWD_STEP_M, ROWS_M[i % ROWS_M.size()])
+			var way: int = 0 if i % 2 == 0 else 2
+			var head: float = 1.0 if way == 0 else -1.0
+			var spec: Array = [SimConst.K_PED, at.x, at.y, head, 0.0, i % 7, 0]
+			@warning_ignore("return_value_discarded")
+			(sys as CitySystem).spawner._spawn(spec + [0.7 + (i % 4) * 0.15, 0.0, way])
 
 
 func _exit_tree() -> void:

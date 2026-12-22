@@ -63,3 +63,22 @@ on main.
 - Kronk in the storm wound up at the edge of a lamp that hung between them: his lamp now follows him, Rivet has his own.
 - A lamp between two fighters throws shadows apart from its own middle. Each room now has one high lamp to one side that
   prints nothing and throws them all one way; Torque's kick lies on the ground as a hatched silhouette.
+
+## Cycle 4 (03:00-04:00): a fair measure
+
+- Contrast is now read from exact mattes: `room_sheet` saves the flat page again without the boss and without Rivet, so the
+  mask is his visible drawing and nothing else. The earlier Rivet rows measured crates and the King's car as often as him.
+- Krump on foot: the old mask measured the empty suit he had climbed out of. On himself: 32 -> 43 to 46 (mean colour distance).
+- The figure lift now also drops the grade's colour lean on the two bodies, so they keep main's own colours.
+- The capture queue was broken until 03:53 (director's fix); one slot between 02:43 and 03:53.
+
+## Cycle 5 (04:20-04:35): the headlight that never won
+
+- Worst thing: a car drove past 60 people and no shadow moved. Cause: a street lamp and a headlight both had strength 1,
+  and a body keeps its lamp until another is 1.35 times stronger, so beside any lamp a headlight, a shot or a blast could
+  never take over. Fix: their gain in `lamp_shadows.json` is 1.5 to 1.6 (test: each takes a body from a lamp 2 m away).
+- Also the film: people stood just outside the beam. The dev scene now walks them along the kerb and down the road.
+- Exact mattes, play pitch, 37 poses, floor against body, light off -> on (median of the mean colour distance):
+  bosses 31.6 -> 37.1, Rivet 29.5 -> 37.6. Kronk, Torque, Servo, Krump: no pose under main. King: 4 under, Rivet: 5 under.
+- King: his pool (7 m) was smaller than he and his car, and on foot he shared one lamp with Rivet. He now has the 11 m
+  light in every phase and Rivet his own; Rivet also has one in the depot at overtime. Re-measured next cycle.
