@@ -17,6 +17,7 @@ import sys
 
 import numpy as np
 
+import rivet_armed as armed
 import rivet_grade as grade
 import rivet_hips as hips
 
@@ -49,7 +50,7 @@ DOC = (
     "One metal and one size for the bare Rivet (tools/art/rivet_level.py): metal = his helmet's median colour "
     "per pitch, r g b 0-255; gain = the factor per channel that brings a sheet to it, one a row, "
     "or one a cell where `by` is 1 (else the columns of a row); size = how much larger than his run "
-    "the row is drawn; turn = degrees a cell's upper body turns about the collar on running legs."
+    "the row is drawn; turn = degrees a cell's upper body turns about the collar on running legs. The armed sheets come from tools/art/rivet_armed.py."
 )
 
 
@@ -128,6 +129,12 @@ def main() -> None:
             if name in TURN:
                 row["turn"] = [v for r in range(rows) for v in TURN[name].get(r, [0] * cols)]
             out["sheets"][name] = row
+        name = f"{art}/stand/rivet_frames"
+        gains = out["sheets"][name]["gain"][:8]
+        bare = np.mean([armed.metal(c) * g for c, g in zip(groups(name), gains)], axis=0)
+        print(art, "bare stand as drawn", np.round(bare))
+        for key, rows in armed.factors(art, bare).items():
+            out["sheets"][key] = {"by": armed.layout(key.split("/")[1])[0], "gain": rows}
     if "--report" not in sys.argv:
         text = json.dumps(hips.canonical(out), indent=2) + "\n"
         TABLE.write_text(text, encoding="utf-8", newline="\n")

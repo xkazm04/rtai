@@ -149,3 +149,20 @@ func test_the_bent_strike_turns_over_legs_that_stay() -> void:
 		legs.append(low.global_transform)
 	assert_almost_eq(legs[0].origin, legs[1].origin, Vector2(0.01, 0.01))
 	assert_almost_eq(legs[0].get_rotation(), legs[1].get_rotation(), 0.0001)
+
+
+## Every armed sheet has its factor to the bare stand's metal: one a facing on a walk or run grid,
+## one for all the cells of a strip, so he does not flicker when he fires. Off, nothing changes.
+func test_the_armed_sheets_take_the_bare_metal() -> void:
+	var dir: String = RivetStrips.DIR + "p55/rivet_"
+	var strip: String = dir + "eq_pistol.png"
+	_flags("off")
+	assert_eq(RivetLevel.gain(strip, 0), Color.WHITE)
+	assert_false(RivetLevel.knows(strip))
+	_flags("on")
+	for file: String in ["eq_pistol", "eq_pistol_left", "eq_pistol_diag", "reload_pistol"]:
+		assert_true(RivetLevel.knows(dir + file + ".png"), file)
+	assert_eq(RivetLevel.gain(strip, 0), RivetLevel.gain(strip, 6), "the fire cell")
+	var run: String = dir + "run8_eq_pistol.png"
+	assert_eq(RivetLevel.gain(run, 8), RivetLevel.gain(run, 15), "one facing")
+	assert_ne(RivetLevel.gain(run, 0), RivetLevel.gain(run, 8), "two facings")

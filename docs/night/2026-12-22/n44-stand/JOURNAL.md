@@ -134,3 +134,21 @@ told nothing about a change. "Same robot, build, material and light?"
   0.97 to 1.02 (heads matched drawing to drawing, `reg.py` in the lane's scratch).
 - The prediction asked for 1.00 and one robot. Width and metal hold within 5 %. "One robot" holds as
   "nearly": no reader says no any more, and most say nearly.
+
+## Cycle 5 (12:30, the director's follow-up): the collar as a plate, the gun in the same metal
+
+- Collar: calls 4 and 5 of 6 paint the two finished sheets again with only the collar corrected, beside an
+  enlarged reference of the run's collar. Flat, straight cut, broad stripes at once, but wider than his neck: the
+  corners hung over his shoulders like a cape. The packer cuts the plate to the outline of the first
+  painting's collar and inks the cut. A reader still called the boss row a rolled scarf: black stripes
+  that ran into the ink notched the edge. Now an unbroken orange edge runs inside the ink.
+- The shipped street walk and run still wear the round, twisted collar; only the stand is a plate.
+- Gun and bare claw: four measures before one held on screen. Helmet only: the pistol's body went further
+  off. One factor a weapon: a third of the street seam left. Median over the body with a fixed brightness
+  limit: matched on the sheets, and in captured frames the street pistol was at 18 (main 4), worse than
+  doing nothing. The limit let darker pixels in as the factor rose. By hue, against the drawing's own
+  highlights and with the game's downscale in it, the tool is within 1.6 % of the frames.
+- Every weapon captured in both views, eight facings, and looked at beside main. Boss view: the mini-nuke's and
+  the chainsaw's stand moved further from their run (8 to 13, 9 to 13), so both keep main's metal there.
+- By this measure the bare stand against the bare run in the street is 17 on main and 11 now, not
+  the 14 and 4 of cycle 4: that one had the fixed limit too.

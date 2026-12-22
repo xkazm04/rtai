@@ -122,7 +122,7 @@ static func _draw(rig: CutRig, upper: Sprite2D, top: RivetHips.Cut, low: RivetHi
 	var legs: Sprite2D = _legs(rig.head_card, false)
 	var head: Color = top.to_head
 	var metal: Color = top.to
-	if metal == Color.BLACK:
+	if metal == Color.BLACK or RivetLevel.knows(upper.texture.resource_path):  # n44: bare legs too
 		var name: String = str(legs.get_meta(RivetFrames.ON)).trim_prefix(RivetStrips.DIR)
 		var grade: Color = Color.WHITE
 		if RivetBeatsDraw.of(rig) != null:

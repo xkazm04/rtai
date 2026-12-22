@@ -1,5 +1,5 @@
 {
-  "doc": "One metal and one size for the bare Rivet (tools/art/rivet_level.py): metal = his helmet's median colour per pitch, r g b 0-255; gain = the factor per channel that brings a sheet to it, one a row, or one a cell where `by` is 1 (else the columns of a row); size = how much larger than his run the row is drawn; turn = degrees a cell's upper body turns about the collar on running legs.",
+  "doc": "One metal and one size for the bare Rivet (tools/art/rivet_level.py): metal = his helmet's median colour per pitch, r g b 0-255; gain = the factor per channel that brings a sheet to it, one a row, or one a cell where `by` is 1 (else the columns of a row); size = how much larger than his run the row is drawn; turn = degrees a cell's upper body turns about the collar on running legs. The armed sheets come from tools/art/rivet_armed.py.",
   "metal": {
     "p55": [
       133.8,
@@ -75,6 +75,596 @@
         ]
       ]
     },
+    "p55/rivet_eq_assault_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          0.853,
+          0.878,
+          0.892
+        ]
+      ]
+    },
+    "p55/rivet_eq_assault_rifle_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.779,
+          0.835,
+          0.854
+        ]
+      ]
+    },
+    "p55/rivet_eq_assault_rifle_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.784,
+          0.796,
+          0.818
+        ]
+      ]
+    },
+    "p55/rivet_eq_electro_baton": {
+      "by": 8,
+      "gain": [
+        [
+          0.907,
+          0.885,
+          0.854
+        ]
+      ]
+    },
+    "p55/rivet_eq_electro_baton_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.812,
+          0.803,
+          0.865
+        ]
+      ]
+    },
+    "p55/rivet_eq_electro_baton_left_strike": {
+      "by": 1,
+      "gain": [
+        [
+          0.798,
+          0.808,
+          0.956
+        ]
+      ]
+    },
+    "p55/rivet_eq_electro_baton_left_windup": {
+      "by": 1,
+      "gain": [
+        [
+          0.812,
+          0.796,
+          0.882
+        ]
+      ]
+    },
+    "p55/rivet_eq_electro_baton_windup": {
+      "by": 2,
+      "gain": [
+        [
+          0.902,
+          0.906,
+          0.894
+        ]
+      ]
+    },
+    "p55/rivet_eq_electro_gun": {
+      "by": 8,
+      "gain": [
+        [
+          0.866,
+          0.891,
+          0.866
+        ]
+      ]
+    },
+    "p55/rivet_eq_electro_gun_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.817,
+          0.844,
+          0.853
+        ]
+      ]
+    },
+    "p55/rivet_eq_electro_gun_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.909,
+          0.897,
+          0.905
+        ]
+      ]
+    },
+    "p55/rivet_eq_flamethrower": {
+      "by": 8,
+      "gain": [
+        [
+          0.86,
+          0.833,
+          0.829
+        ]
+      ]
+    },
+    "p55/rivet_eq_flamethrower_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.91,
+          0.864,
+          0.849
+        ]
+      ]
+    },
+    "p55/rivet_eq_flamethrower_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.863,
+          0.836,
+          0.83
+        ]
+      ]
+    },
+    "p55/rivet_eq_flamethrower_left_fire": {
+      "by": 1,
+      "gain": [
+        [
+          0.858,
+          0.833,
+          0.837
+        ]
+      ]
+    },
+    "p55/rivet_eq_gatling": {
+      "by": 8,
+      "gain": [
+        [
+          0.86,
+          0.844,
+          0.845
+        ]
+      ]
+    },
+    "p55/rivet_eq_gatling_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.806,
+          0.844,
+          0.889
+        ]
+      ]
+    },
+    "p55/rivet_eq_gatling_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.871,
+          0.858,
+          0.856
+        ]
+      ]
+    },
+    "p55/rivet_eq_gatling_left_fire": {
+      "by": 1,
+      "gain": [
+        [
+          0.848,
+          0.827,
+          0.838
+        ]
+      ]
+    },
+    "p55/rivet_eq_gloria": {
+      "by": 8,
+      "gain": [
+        [
+          0.93,
+          0.942,
+          0.89
+        ]
+      ]
+    },
+    "p55/rivet_eq_gloria_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.905,
+          0.959,
+          0.947
+        ]
+      ]
+    },
+    "p55/rivet_eq_gloria_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.923,
+          0.924,
+          0.963
+        ]
+      ]
+    },
+    "p55/rivet_eq_hand_cannon": {
+      "by": 8,
+      "gain": [
+        [
+          0.952,
+          0.944,
+          0.906
+        ]
+      ]
+    },
+    "p55/rivet_eq_hand_cannon_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.89,
+          0.925,
+          0.894
+        ]
+      ]
+    },
+    "p55/rivet_eq_hand_cannon_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.915,
+          0.922,
+          0.977
+        ]
+      ]
+    },
+    "p55/rivet_eq_homing_shard": {
+      "by": 8,
+      "gain": [
+        [
+          0.915,
+          0.929,
+          0.923
+        ]
+      ]
+    },
+    "p55/rivet_eq_homing_shard_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.798,
+          0.876,
+          0.908
+        ]
+      ]
+    },
+    "p55/rivet_eq_homing_shard_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.829,
+          0.838,
+          0.916
+        ]
+      ]
+    },
+    "p55/rivet_eq_katana": {
+      "by": 8,
+      "gain": [
+        [
+          0.957,
+          0.932,
+          0.902
+        ]
+      ]
+    },
+    "p55/rivet_eq_katana_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.984,
+          0.985,
+          1.04
+        ]
+      ]
+    },
+    "p55/rivet_eq_katana_left_strike": {
+      "by": 1,
+      "gain": [
+        [
+          0.864,
+          0.898,
+          1.019
+        ]
+      ]
+    },
+    "p55/rivet_eq_katana_left_windup": {
+      "by": 1,
+      "gain": [
+        [
+          0.836,
+          0.894,
+          1.036
+        ]
+      ]
+    },
+    "p55/rivet_eq_katana_thrust": {
+      "by": 3,
+      "gain": [
+        [
+          0.936,
+          0.891,
+          0.86
+        ]
+      ]
+    },
+    "p55/rivet_eq_katana_thrust_recover": {
+      "by": 3,
+      "gain": [
+        [
+          0.909,
+          0.888,
+          0.889
+        ]
+      ]
+    },
+    "p55/rivet_eq_katana_windup": {
+      "by": 2,
+      "gain": [
+        [
+          0.981,
+          0.971,
+          0.986
+        ]
+      ]
+    },
+    "p55/rivet_eq_machine_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          0.904,
+          0.902,
+          0.876
+        ]
+      ]
+    },
+    "p55/rivet_eq_machine_pistol_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.852,
+          0.855,
+          0.861
+        ]
+      ]
+    },
+    "p55/rivet_eq_machine_pistol_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.956,
+          0.941,
+          0.982
+        ]
+      ]
+    },
+    "p55/rivet_eq_molotov": {
+      "by": 8,
+      "gain": [
+        [
+          0.911,
+          0.907,
+          0.874
+        ]
+      ]
+    },
+    "p55/rivet_eq_molotov_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.797,
+          0.816,
+          0.917
+        ]
+      ]
+    },
+    "p55/rivet_eq_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          0.901,
+          0.897,
+          0.863
+        ]
+      ]
+    },
+    "p55/rivet_eq_pistol_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.863,
+          0.906,
+          0.907
+        ]
+      ]
+    },
+    "p55/rivet_eq_pistol_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.895,
+          0.886,
+          0.929
+        ]
+      ]
+    },
+    "p55/rivet_eq_plasma_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          0.87,
+          0.865,
+          0.85
+        ]
+      ]
+    },
+    "p55/rivet_eq_plasma_rifle_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.857,
+          0.884,
+          0.875
+        ]
+      ]
+    },
+    "p55/rivet_eq_plasma_rifle_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.892,
+          0.893,
+          0.873
+        ]
+      ]
+    },
+    "p55/rivet_eq_plasma_rifle_left_fire": {
+      "by": 1,
+      "gain": [
+        [
+          0.848,
+          0.836,
+          0.832
+        ]
+      ]
+    },
+    "p55/rivet_eq_plasma_sword": {
+      "by": 8,
+      "gain": [
+        [
+          0.925,
+          0.907,
+          0.841
+        ]
+      ]
+    },
+    "p55/rivet_eq_plasma_sword_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.963,
+          0.961,
+          1.007
+        ]
+      ]
+    },
+    "p55/rivet_eq_plasma_sword_left_strike": {
+      "by": 1,
+      "gain": [
+        [
+          0.918,
+          0.916,
+          0.971
+        ]
+      ]
+    },
+    "p55/rivet_eq_plasma_sword_left_windup": {
+      "by": 1,
+      "gain": [
+        [
+          0.83,
+          0.869,
+          0.95
+        ]
+      ]
+    },
+    "p55/rivet_eq_plasma_sword_windup": {
+      "by": 2,
+      "gain": [
+        [
+          0.95,
+          0.938,
+          0.91
+        ]
+      ]
+    },
+    "p55/rivet_eq_ray_gun": {
+      "by": 8,
+      "gain": [
+        [
+          0.929,
+          0.929,
+          0.907
+        ]
+      ]
+    },
+    "p55/rivet_eq_ray_gun_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.731,
+          0.806,
+          0.847
+        ]
+      ]
+    },
+    "p55/rivet_eq_ray_gun_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.919,
+          0.916,
+          0.971
+        ]
+      ]
+    },
+    "p55/rivet_eq_rocket_launcher": {
+      "by": 8,
+      "gain": [
+        [
+          0.865,
+          0.848,
+          0.838
+        ]
+      ]
+    },
+    "p55/rivet_eq_rocket_launcher_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.799,
+          0.827,
+          0.874
+        ]
+      ]
+    },
+    "p55/rivet_eq_rocket_launcher_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.869,
+          0.855,
+          0.843
+        ]
+      ]
+    },
+    "p55/rivet_eq_rocket_launcher_left_fire": {
+      "by": 1,
+      "gain": [
+        [
+          0.812,
+          0.784,
+          0.784
+        ]
+      ]
+    },
     "p55/rivet_guard": {
       "by": 5,
       "gain": [
@@ -104,6 +694,186 @@
         1.007,
         1.007,
         1.007
+      ]
+    },
+    "p55/rivet_reload_assault_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          0.71,
+          0.75,
+          0.775
+        ]
+      ]
+    },
+    "p55/rivet_reload_assault_rifle_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.742,
+          0.771,
+          0.822
+        ]
+      ]
+    },
+    "p55/rivet_reload_electro_gun": {
+      "by": 8,
+      "gain": [
+        [
+          0.764,
+          0.791,
+          0.804
+        ]
+      ]
+    },
+    "p55/rivet_reload_electro_gun_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.757,
+          0.758,
+          0.885
+        ]
+      ]
+    },
+    "p55/rivet_reload_gatling": {
+      "by": 8,
+      "gain": [
+        [
+          0.776,
+          0.782,
+          0.826
+        ]
+      ]
+    },
+    "p55/rivet_reload_gatling_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.862,
+          0.854,
+          0.881
+        ]
+      ]
+    },
+    "p55/rivet_reload_hand_cannon": {
+      "by": 8,
+      "gain": [
+        [
+          0.734,
+          0.749,
+          0.752
+        ]
+      ]
+    },
+    "p55/rivet_reload_hand_cannon_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.799,
+          0.797,
+          0.887
+        ]
+      ]
+    },
+    "p55/rivet_reload_homing_shard": {
+      "by": 8,
+      "gain": [
+        [
+          0.7,
+          0.7,
+          0.753
+        ]
+      ]
+    },
+    "p55/rivet_reload_homing_shard_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.732,
+          0.735,
+          0.877
+        ]
+      ]
+    },
+    "p55/rivet_reload_machine_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          0.735,
+          0.749,
+          0.751
+        ]
+      ]
+    },
+    "p55/rivet_reload_machine_pistol_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.801,
+          0.798,
+          0.886
+        ]
+      ]
+    },
+    "p55/rivet_reload_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          0.725,
+          0.738,
+          0.743
+        ]
+      ]
+    },
+    "p55/rivet_reload_pistol_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.784,
+          0.779,
+          0.869
+        ]
+      ]
+    },
+    "p55/rivet_reload_plasma_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          0.745,
+          0.775,
+          0.78
+        ]
+      ]
+    },
+    "p55/rivet_reload_plasma_rifle_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.742,
+          0.749,
+          0.869
+        ]
+      ]
+    },
+    "p55/rivet_reload_ray_gun": {
+      "by": 8,
+      "gain": [
+        [
+          0.7,
+          0.707,
+          0.708
+        ]
+      ]
+    },
+    "p55/rivet_reload_ray_gun_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.704,
+          0.733,
+          0.884
+        ]
       ]
     },
     "p55/rivet_run8": {
@@ -148,6 +918,231 @@
           0.792,
           0.851,
           0.759
+        ]
+      ]
+    },
+    "p55/rivet_run8_eq_flamethrower": {
+      "by": 8,
+      "gain": [
+        [
+          0.781,
+          0.741,
+          0.849
+        ],
+        [
+          0.791,
+          0.741,
+          0.848
+        ],
+        [
+          0.812,
+          0.762,
+          0.859
+        ],
+        [
+          0.758,
+          0.772,
+          0.865
+        ],
+        [
+          0.84,
+          0.775,
+          0.93
+        ],
+        [
+          0.788,
+          0.766,
+          0.926
+        ],
+        [
+          0.791,
+          0.761,
+          0.924
+        ],
+        [
+          0.784,
+          0.773,
+          0.892
+        ]
+      ]
+    },
+    "p55/rivet_run8_eq_gatling": {
+      "by": 8,
+      "gain": [
+        [
+          0.852,
+          0.84,
+          0.829
+        ],
+        [
+          0.88,
+          0.839,
+          0.854
+        ],
+        [
+          0.864,
+          0.851,
+          0.843
+        ],
+        [
+          0.846,
+          0.865,
+          0.894
+        ],
+        [
+          0.848,
+          0.82,
+          0.835
+        ],
+        [
+          0.859,
+          0.881,
+          0.926
+        ],
+        [
+          0.849,
+          0.864,
+          0.882
+        ],
+        [
+          0.879,
+          0.896,
+          0.883
+        ]
+      ]
+    },
+    "p55/rivet_run8_eq_katana": {
+      "by": 8,
+      "gain": [
+        [
+          0.832,
+          0.775,
+          0.754
+        ],
+        [
+          0.866,
+          0.795,
+          0.74
+        ],
+        [
+          0.845,
+          0.792,
+          0.718
+        ],
+        [
+          0.756,
+          0.759,
+          0.7
+        ],
+        [
+          0.827,
+          0.765,
+          0.734
+        ],
+        [
+          0.766,
+          0.716,
+          0.7
+        ],
+        [
+          0.85,
+          0.793,
+          0.725
+        ],
+        [
+          0.8,
+          0.774,
+          0.748
+        ]
+      ]
+    },
+    "p55/rivet_run8_eq_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          0.872,
+          0.902,
+          0.853
+        ],
+        [
+          0.896,
+          0.904,
+          0.891
+        ],
+        [
+          0.884,
+          0.884,
+          0.838
+        ],
+        [
+          0.867,
+          0.904,
+          0.87
+        ],
+        [
+          0.874,
+          0.876,
+          0.856
+        ],
+        [
+          0.883,
+          0.916,
+          0.937
+        ],
+        [
+          0.874,
+          0.881,
+          0.887
+        ],
+        [
+          0.875,
+          0.923,
+          0.911
+        ]
+      ]
+    },
+    "p55/rivet_run8_eq_plasma_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          0.878,
+          0.869,
+          0.83
+        ],
+        [
+          0.873,
+          0.846,
+          0.796
+        ],
+        [
+          0.877,
+          0.882,
+          0.854
+        ],
+        [
+          0.811,
+          0.869,
+          0.816
+        ],
+        [
+          0.877,
+          0.87,
+          0.887
+        ],
+        [
+          0.844,
+          0.891,
+          0.898
+        ],
+        [
+          0.853,
+          0.862,
+          0.902
+        ],
+        [
+          0.865,
+          0.883,
+          0.858
         ]
       ]
     },
@@ -277,48 +1272,273 @@
         ]
       ]
     },
+    "p55/rivet_walk_eq_flamethrower": {
+      "by": 4,
+      "gain": [
+        [
+          0.807,
+          0.761,
+          0.878
+        ],
+        [
+          0.791,
+          0.748,
+          0.861
+        ],
+        [
+          0.798,
+          0.755,
+          0.871
+        ],
+        [
+          0.787,
+          0.743,
+          0.858
+        ],
+        [
+          0.817,
+          0.767,
+          0.885
+        ],
+        [
+          0.791,
+          0.747,
+          0.861
+        ],
+        [
+          0.797,
+          0.754,
+          0.87
+        ],
+        [
+          0.787,
+          0.743,
+          0.858
+        ]
+      ]
+    },
+    "p55/rivet_walk_eq_gatling": {
+      "by": 4,
+      "gain": [
+        [
+          0.85,
+          0.834,
+          0.841
+        ],
+        [
+          0.838,
+          0.827,
+          0.835
+        ],
+        [
+          0.846,
+          0.836,
+          0.845
+        ],
+        [
+          0.852,
+          0.851,
+          0.87
+        ],
+        [
+          0.843,
+          0.83,
+          0.836
+        ],
+        [
+          0.835,
+          0.824,
+          0.832
+        ],
+        [
+          0.845,
+          0.835,
+          0.844
+        ],
+        [
+          0.85,
+          0.849,
+          0.868
+        ]
+      ]
+    },
+    "p55/rivet_walk_eq_katana": {
+      "by": 4,
+      "gain": [
+        [
+          0.886,
+          0.826,
+          0.749
+        ],
+        [
+          0.898,
+          0.839,
+          0.755
+        ],
+        [
+          0.889,
+          0.829,
+          0.746
+        ],
+        [
+          0.889,
+          0.838,
+          0.759
+        ],
+        [
+          0.872,
+          0.815,
+          0.736
+        ],
+        [
+          0.76,
+          0.721,
+          0.752
+        ],
+        [
+          0.771,
+          0.74,
+          0.783
+        ],
+        [
+          0.762,
+          0.725,
+          0.767
+        ]
+      ]
+    },
+    "p55/rivet_walk_eq_pistol": {
+      "by": 4,
+      "gain": [
+        [
+          0.885,
+          0.893,
+          0.835
+        ],
+        [
+          0.886,
+          0.893,
+          0.833
+        ],
+        [
+          0.862,
+          0.868,
+          0.808
+        ],
+        [
+          0.873,
+          0.891,
+          0.835
+        ],
+        [
+          0.875,
+          0.885,
+          0.823
+        ],
+        [
+          0.89,
+          0.903,
+          0.942
+        ],
+        [
+          0.878,
+          0.89,
+          0.932
+        ],
+        [
+          0.883,
+          0.897,
+          0.944
+        ]
+      ]
+    },
+    "p55/rivet_walk_eq_plasma_rifle": {
+      "by": 4,
+      "gain": [
+        [
+          0.882,
+          0.869,
+          0.803
+        ],
+        [
+          0.88,
+          0.873,
+          0.809
+        ],
+        [
+          0.877,
+          0.873,
+          0.809
+        ],
+        [
+          0.889,
+          0.892,
+          0.825
+        ],
+        [
+          0.905,
+          0.896,
+          0.817
+        ],
+        [
+          0.793,
+          0.788,
+          0.826
+        ],
+        [
+          0.84,
+          0.84,
+          0.884
+        ],
+        [
+          0.835,
+          0.836,
+          0.886
+        ]
+      ]
+    },
     "p55/stand/rivet_frames": {
       "by": 1,
       "gain": [
         [
-          0.923,
-          0.883,
-          0.899
+          0.858,
+          0.829,
+          0.823
         ],
         [
-          0.949,
-          0.917,
-          0.923
+          0.88,
+          0.859,
+          0.854
         ],
         [
-          0.949,
+          0.872,
+          0.843,
+          0.833
+        ],
+        [
+          0.907,
+          0.9,
+          0.887
+        ],
+        [
+          0.916,
           0.908,
           0.899
         ],
         [
-          0.97,
-          0.954,
-          0.949
+          0.869,
+          0.843,
+          0.843
         ],
         [
-          0.991,
-          0.974,
-          0.962
+          0.904,
+          0.871,
+          0.854
         ],
         [
-          0.916,
+          0.91,
           0.891,
-          0.911
-        ],
-        [
-          0.956,
-          0.926,
-          0.911
-        ],
-        [
-          0.97,
-          0.935,
-          0.936
+          0.887
         ],
         [
           1.029,
@@ -413,6 +1633,686 @@
         ]
       ]
     },
+    "p70/rivet_eq_assault_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          0.969,
+          0.908,
+          0.974
+        ]
+      ]
+    },
+    "p70/rivet_eq_assault_rifle_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.878,
+          0.895,
+          0.953
+        ]
+      ]
+    },
+    "p70/rivet_eq_assault_rifle_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.887,
+          0.836,
+          0.894
+        ]
+      ]
+    },
+    "p70/rivet_eq_chainsaw": {
+      "by": 8,
+      "gain": [
+        [
+          0.976,
+          0.862,
+          0.858
+        ]
+      ]
+    },
+    "p70/rivet_eq_chainsaw_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.006,
+          0.92,
+          0.896
+        ]
+      ]
+    },
+    "p70/rivet_eq_chainsaw_left_strike": {
+      "by": 1,
+      "gain": [
+        [
+          1.005,
+          0.938,
+          0.994
+        ]
+      ]
+    },
+    "p70/rivet_eq_chainsaw_left_windup": {
+      "by": 1,
+      "gain": [
+        [
+          0.977,
+          0.946,
+          1.024
+        ]
+      ]
+    },
+    "p70/rivet_eq_chainsaw_windup": {
+      "by": 2,
+      "gain": [
+        [
+          0.942,
+          0.87,
+          0.922
+        ]
+      ]
+    },
+    "p70/rivet_eq_electro_baton": {
+      "by": 8,
+      "gain": [
+        [
+          0.926,
+          0.829,
+          0.799
+        ]
+      ]
+    },
+    "p70/rivet_eq_electro_baton_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.002,
+          0.967,
+          0.906
+        ]
+      ]
+    },
+    "p70/rivet_eq_electro_baton_left_strike": {
+      "by": 1,
+      "gain": [
+        [
+          0.986,
+          0.96,
+          0.964
+        ]
+      ]
+    },
+    "p70/rivet_eq_electro_baton_left_windup": {
+      "by": 1,
+      "gain": [
+        [
+          1.026,
+          0.993,
+          0.98
+        ]
+      ]
+    },
+    "p70/rivet_eq_electro_baton_windup": {
+      "by": 2,
+      "gain": [
+        [
+          0.928,
+          0.854,
+          0.85
+        ]
+      ]
+    },
+    "p70/rivet_eq_electro_gun": {
+      "by": 8,
+      "gain": [
+        [
+          0.918,
+          0.831,
+          0.833
+        ]
+      ]
+    },
+    "p70/rivet_eq_electro_gun_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.906,
+          0.827,
+          0.912
+        ]
+      ]
+    },
+    "p70/rivet_eq_electro_gun_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.011,
+          0.881,
+          0.933
+        ]
+      ]
+    },
+    "p70/rivet_eq_flamethrower": {
+      "by": 8,
+      "gain": [
+        [
+          0.964,
+          0.859,
+          0.86
+        ]
+      ]
+    },
+    "p70/rivet_eq_flamethrower_diag": {
+      "by": 4,
+      "gain": [
+        [
+          1.012,
+          0.898,
+          0.914
+        ]
+      ]
+    },
+    "p70/rivet_eq_flamethrower_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.984,
+          0.879,
+          0.875
+        ]
+      ]
+    },
+    "p70/rivet_eq_flamethrower_left_fire": {
+      "by": 1,
+      "gain": [
+        [
+          0.941,
+          0.836,
+          0.851
+        ]
+      ]
+    },
+    "p70/rivet_eq_gatling": {
+      "by": 8,
+      "gain": [
+        [
+          0.999,
+          0.895,
+          0.891
+        ]
+      ]
+    },
+    "p70/rivet_eq_gatling_diag": {
+      "by": 4,
+      "gain": [
+        [
+          1.029,
+          0.953,
+          0.961
+        ]
+      ]
+    },
+    "p70/rivet_eq_gatling_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.009,
+          0.906,
+          0.899
+        ]
+      ]
+    },
+    "p70/rivet_eq_gatling_left_fire": {
+      "by": 1,
+      "gain": [
+        [
+          0.964,
+          0.865,
+          0.877
+        ]
+      ]
+    },
+    "p70/rivet_eq_gloria": {
+      "by": 8,
+      "gain": [
+        [
+          1.074,
+          0.97,
+          0.927
+        ]
+      ]
+    },
+    "p70/rivet_eq_gloria_diag": {
+      "by": 4,
+      "gain": [
+        [
+          1.051,
+          0.996,
+          0.934
+        ]
+      ]
+    },
+    "p70/rivet_eq_gloria_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.045,
+          0.976,
+          0.937
+        ]
+      ]
+    },
+    "p70/rivet_eq_hand_cannon": {
+      "by": 8,
+      "gain": [
+        [
+          1.061,
+          0.956,
+          0.915
+        ]
+      ]
+    },
+    "p70/rivet_eq_hand_cannon_diag": {
+      "by": 4,
+      "gain": [
+        [
+          1.03,
+          0.958,
+          0.926
+        ]
+      ]
+    },
+    "p70/rivet_eq_hand_cannon_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.082,
+          1.031,
+          0.978
+        ]
+      ]
+    },
+    "p70/rivet_eq_homing_shard": {
+      "by": 8,
+      "gain": [
+        [
+          1.019,
+          0.938,
+          0.955
+        ]
+      ]
+    },
+    "p70/rivet_eq_homing_shard_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.899,
+          0.881,
+          0.991
+        ]
+      ]
+    },
+    "p70/rivet_eq_homing_shard_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.005,
+          0.947,
+          0.947
+        ]
+      ]
+    },
+    "p70/rivet_eq_katana": {
+      "by": 8,
+      "gain": [
+        [
+          1.054,
+          0.932,
+          0.896
+        ]
+      ]
+    },
+    "p70/rivet_eq_katana_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.035,
+          0.945,
+          0.887
+        ]
+      ]
+    },
+    "p70/rivet_eq_katana_left_strike": {
+      "by": 1,
+      "gain": [
+        [
+          0.946,
+          0.896,
+          0.899
+        ]
+      ]
+    },
+    "p70/rivet_eq_katana_left_windup": {
+      "by": 1,
+      "gain": [
+        [
+          0.893,
+          0.893,
+          0.959
+        ]
+      ]
+    },
+    "p70/rivet_eq_katana_thrust": {
+      "by": 3,
+      "gain": [
+        [
+          1.003,
+          0.878,
+          0.825
+        ]
+      ]
+    },
+    "p70/rivet_eq_katana_thrust_recover": {
+      "by": 3,
+      "gain": [
+        [
+          0.988,
+          0.89,
+          0.881
+        ]
+      ]
+    },
+    "p70/rivet_eq_katana_windup": {
+      "by": 2,
+      "gain": [
+        [
+          1.068,
+          0.997,
+          1.011
+        ]
+      ]
+    },
+    "p70/rivet_eq_machine_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          1.065,
+          0.969,
+          0.95
+        ]
+      ]
+    },
+    "p70/rivet_eq_machine_pistol_diag": {
+      "by": 4,
+      "gain": [
+        [
+          1.036,
+          0.974,
+          1.004
+        ]
+      ]
+    },
+    "p70/rivet_eq_machine_pistol_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.04,
+          0.965,
+          0.926
+        ]
+      ]
+    },
+    "p70/rivet_eq_mini_nuke": {
+      "by": 8,
+      "gain": [
+        [
+          1.05,
+          0.968,
+          0.949
+        ]
+      ]
+    },
+    "p70/rivet_eq_mini_nuke_diag": {
+      "by": 4,
+      "gain": [
+        [
+          1.009,
+          0.985,
+          1.002
+        ]
+      ]
+    },
+    "p70/rivet_eq_mini_nuke_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.055,
+          0.973,
+          0.956
+        ]
+      ]
+    },
+    "p70/rivet_eq_mini_nuke_left_fire": {
+      "by": 1,
+      "gain": [
+        [
+          1.03,
+          0.947,
+          0.937
+        ]
+      ]
+    },
+    "p70/rivet_eq_molotov": {
+      "by": 8,
+      "gain": [
+        [
+          1.016,
+          0.907,
+          0.923
+        ]
+      ]
+    },
+    "p70/rivet_eq_molotov_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.99,
+          0.911,
+          0.91
+        ]
+      ]
+    },
+    "p70/rivet_eq_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          1.055,
+          0.948,
+          0.91
+        ]
+      ]
+    },
+    "p70/rivet_eq_pistol_diag": {
+      "by": 4,
+      "gain": [
+        [
+          1.027,
+          0.971,
+          0.927
+        ]
+      ]
+    },
+    "p70/rivet_eq_pistol_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.013,
+          0.945,
+          0.923
+        ]
+      ]
+    },
+    "p70/rivet_eq_plasma_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          1.012,
+          0.928,
+          0.975
+        ]
+      ]
+    },
+    "p70/rivet_eq_plasma_rifle_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.989,
+          0.953,
+          1.001
+        ]
+      ]
+    },
+    "p70/rivet_eq_plasma_rifle_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.028,
+          0.945,
+          0.986
+        ]
+      ]
+    },
+    "p70/rivet_eq_plasma_rifle_left_fire": {
+      "by": 1,
+      "gain": [
+        [
+          0.987,
+          0.903,
+          0.964
+        ]
+      ]
+    },
+    "p70/rivet_eq_plasma_sword": {
+      "by": 8,
+      "gain": [
+        [
+          1.047,
+          0.962,
+          0.941
+        ]
+      ]
+    },
+    "p70/rivet_eq_plasma_sword_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.054,
+          0.999,
+          0.951
+        ]
+      ]
+    },
+    "p70/rivet_eq_plasma_sword_left_strike": {
+      "by": 1,
+      "gain": [
+        [
+          1.01,
+          1.008,
+          1.055
+        ]
+      ]
+    },
+    "p70/rivet_eq_plasma_sword_left_windup": {
+      "by": 1,
+      "gain": [
+        [
+          0.96,
+          0.964,
+          1.039
+        ]
+      ]
+    },
+    "p70/rivet_eq_plasma_sword_windup": {
+      "by": 2,
+      "gain": [
+        [
+          1.078,
+          1.066,
+          1.14
+        ]
+      ]
+    },
+    "p70/rivet_eq_ray_gun": {
+      "by": 8,
+      "gain": [
+        [
+          1.025,
+          0.913,
+          0.907
+        ]
+      ]
+    },
+    "p70/rivet_eq_ray_gun_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.865,
+          0.85,
+          0.953
+        ]
+      ]
+    },
+    "p70/rivet_eq_ray_gun_left": {
+      "by": 3,
+      "gain": [
+        [
+          1.028,
+          0.945,
+          0.893
+        ]
+      ]
+    },
+    "p70/rivet_eq_rocket_launcher": {
+      "by": 8,
+      "gain": [
+        [
+          0.971,
+          0.87,
+          0.868
+        ]
+      ]
+    },
+    "p70/rivet_eq_rocket_launcher_diag": {
+      "by": 4,
+      "gain": [
+        [
+          0.896,
+          0.822,
+          0.842
+        ]
+      ]
+    },
+    "p70/rivet_eq_rocket_launcher_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.983,
+          0.885,
+          0.882
+        ]
+      ]
+    },
+    "p70/rivet_eq_rocket_launcher_left_fire": {
+      "by": 1,
+      "gain": [
+        [
+          0.906,
+          0.805,
+          0.808
+        ]
+      ]
+    },
     "p70/rivet_grab": {
       "by": 5,
       "gain": [
@@ -469,6 +2369,186 @@
         1.075
       ]
     },
+    "p70/rivet_reload_assault_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          0.881,
+          0.853,
+          0.937
+        ]
+      ]
+    },
+    "p70/rivet_reload_assault_rifle_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.86,
+          0.851,
+          0.901
+        ]
+      ]
+    },
+    "p70/rivet_reload_electro_gun": {
+      "by": 8,
+      "gain": [
+        [
+          0.935,
+          0.867,
+          0.94
+        ]
+      ]
+    },
+    "p70/rivet_reload_electro_gun_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.926,
+          0.879,
+          0.896
+        ]
+      ]
+    },
+    "p70/rivet_reload_gatling": {
+      "by": 8,
+      "gain": [
+        [
+          0.899,
+          0.815,
+          0.83
+        ]
+      ]
+    },
+    "p70/rivet_reload_gatling_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.903,
+          0.854,
+          0.856
+        ]
+      ]
+    },
+    "p70/rivet_reload_hand_cannon": {
+      "by": 8,
+      "gain": [
+        [
+          0.91,
+          0.847,
+          0.848
+        ]
+      ]
+    },
+    "p70/rivet_reload_hand_cannon_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.896,
+          0.908,
+          0.908
+        ]
+      ]
+    },
+    "p70/rivet_reload_homing_shard": {
+      "by": 8,
+      "gain": [
+        [
+          0.843,
+          0.819,
+          0.897
+        ]
+      ]
+    },
+    "p70/rivet_reload_homing_shard_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.799,
+          0.864,
+          0.918
+        ]
+      ]
+    },
+    "p70/rivet_reload_machine_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          0.909,
+          0.844,
+          0.845
+        ]
+      ]
+    },
+    "p70/rivet_reload_machine_pistol_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.895,
+          0.899,
+          0.9
+        ]
+      ]
+    },
+    "p70/rivet_reload_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          0.897,
+          0.831,
+          0.831
+        ]
+      ]
+    },
+    "p70/rivet_reload_pistol_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.876,
+          0.883,
+          0.891
+        ]
+      ]
+    },
+    "p70/rivet_reload_plasma_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          0.911,
+          0.851,
+          0.924
+        ]
+      ]
+    },
+    "p70/rivet_reload_plasma_rifle_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.896,
+          0.858,
+          0.877
+        ]
+      ]
+    },
+    "p70/rivet_reload_ray_gun": {
+      "by": 8,
+      "gain": [
+        [
+          0.83,
+          0.808,
+          0.856
+        ]
+      ]
+    },
+    "p70/rivet_reload_ray_gun_left": {
+      "by": 3,
+      "gain": [
+        [
+          0.823,
+          0.852,
+          0.885
+        ]
+      ]
+    },
     "p70/rivet_run8": {
       "by": 8,
       "gain": [
@@ -511,6 +2591,816 @@
           1.056,
           1.047,
           1.025
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_assault_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          0.958,
+          0.849,
+          0.933
+        ],
+        [
+          0.913,
+          0.833,
+          0.909
+        ],
+        [
+          0.986,
+          0.914,
+          0.997
+        ],
+        [
+          0.961,
+          0.899,
+          1.007
+        ],
+        [
+          0.933,
+          0.871,
+          0.963
+        ],
+        [
+          0.915,
+          0.835,
+          0.918
+        ],
+        [
+          0.891,
+          0.832,
+          0.904
+        ],
+        [
+          0.884,
+          0.822,
+          0.897
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_chainsaw": {
+      "by": 8,
+      "gain": [
+        [
+          0.928,
+          0.803,
+          0.805
+        ],
+        [
+          0.916,
+          0.819,
+          0.832
+        ],
+        [
+          0.944,
+          0.841,
+          0.827
+        ],
+        [
+          1,
+          0.877,
+          0.869
+        ],
+        [
+          0.995,
+          0.887,
+          0.88
+        ],
+        [
+          0.978,
+          0.857,
+          0.847
+        ],
+        [
+          0.984,
+          0.89,
+          0.88
+        ],
+        [
+          0.975,
+          0.882,
+          0.869
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_electro_baton": {
+      "by": 8,
+      "gain": [
+        [
+          0.862,
+          0.849,
+          0.833
+        ],
+        [
+          0.897,
+          0.794,
+          0.76
+        ],
+        [
+          0.86,
+          0.793,
+          0.787
+        ],
+        [
+          0.907,
+          0.823,
+          0.806
+        ],
+        [
+          0.905,
+          0.891,
+          0.858
+        ],
+        [
+          0.886,
+          0.804,
+          0.764
+        ],
+        [
+          0.911,
+          0.838,
+          0.793
+        ],
+        [
+          0.873,
+          0.807,
+          0.751
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_electro_gun": {
+      "by": 8,
+      "gain": [
+        [
+          0.894,
+          0.819,
+          0.871
+        ],
+        [
+          0.913,
+          0.84,
+          0.884
+        ],
+        [
+          0.9,
+          0.852,
+          0.881
+        ],
+        [
+          0.95,
+          0.879,
+          0.896
+        ],
+        [
+          0.918,
+          0.842,
+          0.822
+        ],
+        [
+          0.936,
+          0.827,
+          0.927
+        ],
+        [
+          0.98,
+          0.876,
+          0.943
+        ],
+        [
+          0.995,
+          0.883,
+          0.959
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_flamethrower": {
+      "by": 8,
+      "gain": [
+        [
+          0.888,
+          0.766,
+          0.834
+        ],
+        [
+          0.852,
+          0.785,
+          0.881
+        ],
+        [
+          0.862,
+          0.836,
+          0.957
+        ],
+        [
+          0.926,
+          0.843,
+          0.961
+        ],
+        [
+          0.874,
+          0.805,
+          0.906
+        ],
+        [
+          0.925,
+          0.83,
+          0.932
+        ],
+        [
+          0.892,
+          0.855,
+          0.962
+        ],
+        [
+          0.894,
+          0.827,
+          0.95
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_gatling": {
+      "by": 8,
+      "gain": [
+        [
+          1.033,
+          0.91,
+          0.899
+        ],
+        [
+          0.974,
+          0.898,
+          0.913
+        ],
+        [
+          1.003,
+          0.966,
+          0.952
+        ],
+        [
+          1.054,
+          0.97,
+          0.994
+        ],
+        [
+          0.99,
+          0.916,
+          0.917
+        ],
+        [
+          1.063,
+          0.972,
+          1.002
+        ],
+        [
+          1.003,
+          0.981,
+          0.989
+        ],
+        [
+          1.052,
+          0.975,
+          1.002
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_gloria": {
+      "by": 8,
+      "gain": [
+        [
+          1.038,
+          0.955,
+          0.948
+        ],
+        [
+          1.027,
+          0.947,
+          0.942
+        ],
+        [
+          1.075,
+          1.019,
+          1.025
+        ],
+        [
+          1.164,
+          1.07,
+          1.033
+        ],
+        [
+          1.118,
+          1.032,
+          0.967
+        ],
+        [
+          1.02,
+          0.971,
+          0.962
+        ],
+        [
+          1.008,
+          0.955,
+          0.902
+        ],
+        [
+          1.064,
+          1.012,
+          0.965
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_hand_cannon": {
+      "by": 8,
+      "gain": [
+        [
+          1.005,
+          0.9,
+          0.868
+        ],
+        [
+          0.903,
+          0.829,
+          0.802
+        ],
+        [
+          1.002,
+          0.95,
+          0.942
+        ],
+        [
+          1.095,
+          1.001,
+          1.01
+        ],
+        [
+          1.05,
+          0.941,
+          0.916
+        ],
+        [
+          1.012,
+          0.945,
+          0.933
+        ],
+        [
+          0.999,
+          0.928,
+          0.886
+        ],
+        [
+          1.058,
+          0.985,
+          0.951
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_homing_shard": {
+      "by": 8,
+      "gain": [
+        [
+          1.018,
+          0.935,
+          0.966
+        ],
+        [
+          1.036,
+          0.95,
+          0.991
+        ],
+        [
+          1.047,
+          0.974,
+          0.996
+        ],
+        [
+          1.127,
+          1.05,
+          1.078
+        ],
+        [
+          1.057,
+          0.963,
+          1.009
+        ],
+        [
+          1.032,
+          0.976,
+          1.048
+        ],
+        [
+          1.018,
+          0.966,
+          1.019
+        ],
+        [
+          1.039,
+          1,
+          1.028
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_katana": {
+      "by": 8,
+      "gain": [
+        [
+          0.992,
+          0.823,
+          0.792
+        ],
+        [
+          0.954,
+          0.828,
+          0.791
+        ],
+        [
+          0.962,
+          0.874,
+          0.876
+        ],
+        [
+          1.02,
+          0.906,
+          0.867
+        ],
+        [
+          0.954,
+          0.836,
+          0.815
+        ],
+        [
+          0.96,
+          0.855,
+          0.843
+        ],
+        [
+          0.949,
+          0.879,
+          0.831
+        ],
+        [
+          1.057,
+          0.891,
+          0.864
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_machine_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          1.035,
+          0.959,
+          0.965
+        ],
+        [
+          0.967,
+          0.902,
+          0.906
+        ],
+        [
+          1.032,
+          0.965,
+          0.957
+        ],
+        [
+          1.103,
+          1.025,
+          1.017
+        ],
+        [
+          1.087,
+          1.005,
+          0.976
+        ],
+        [
+          0.978,
+          0.924,
+          0.919
+        ],
+        [
+          1.049,
+          0.998,
+          0.97
+        ],
+        [
+          1.019,
+          0.958,
+          0.933
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_mini_nuke": {
+      "by": 8,
+      "gain": [
+        [
+          1.015,
+          0.951,
+          1.035
+        ],
+        [
+          1.003,
+          0.951,
+          1.042
+        ],
+        [
+          1.007,
+          0.988,
+          1.048
+        ],
+        [
+          1.103,
+          1.05,
+          1.071
+        ],
+        [
+          1.066,
+          0.988,
+          0.993
+        ],
+        [
+          1.04,
+          0.984,
+          1.083
+        ],
+        [
+          1.015,
+          0.979,
+          1.042
+        ],
+        [
+          1.1,
+          1.038,
+          1.045
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_molotov": {
+      "by": 8,
+      "gain": [
+        [
+          0.998,
+          0.904,
+          0.971
+        ],
+        [
+          1.019,
+          0.931,
+          1.004
+        ],
+        [
+          0.972,
+          0.906,
+          0.928
+        ],
+        [
+          1.101,
+          1.013,
+          1.045
+        ],
+        [
+          1.056,
+          0.975,
+          0.992
+        ],
+        [
+          1.008,
+          0.946,
+          1.027
+        ],
+        [
+          0.985,
+          0.935,
+          0.994
+        ],
+        [
+          1.012,
+          0.958,
+          0.989
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_pistol": {
+      "by": 8,
+      "gain": [
+        [
+          1.076,
+          0.955,
+          0.918
+        ],
+        [
+          0.972,
+          0.912,
+          0.877
+        ],
+        [
+          0.992,
+          1,
+          1.057
+        ],
+        [
+          1.04,
+          0.992,
+          0.988
+        ],
+        [
+          1.056,
+          0.939,
+          0.886
+        ],
+        [
+          1.059,
+          1.005,
+          1.025
+        ],
+        [
+          1.045,
+          0.999,
+          0.967
+        ],
+        [
+          1.065,
+          1.019,
+          1.007
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_plasma_rifle": {
+      "by": 8,
+      "gain": [
+        [
+          1.013,
+          0.869,
+          0.898
+        ],
+        [
+          0.984,
+          0.88,
+          0.936
+        ],
+        [
+          0.939,
+          0.934,
+          1.051
+        ],
+        [
+          1.036,
+          0.961,
+          1.03
+        ],
+        [
+          0.978,
+          0.939,
+          0.994
+        ],
+        [
+          1.041,
+          0.948,
+          1.071
+        ],
+        [
+          0.976,
+          0.941,
+          1.018
+        ],
+        [
+          0.999,
+          0.945,
+          1.02
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_plasma_sword": {
+      "by": 8,
+      "gain": [
+        [
+          0.939,
+          0.837,
+          0.851
+        ],
+        [
+          0.945,
+          0.843,
+          0.86
+        ],
+        [
+          1.011,
+          0.933,
+          0.937
+        ],
+        [
+          1.074,
+          0.983,
+          0.973
+        ],
+        [
+          0.997,
+          0.899,
+          0.883
+        ],
+        [
+          0.942,
+          0.874,
+          0.923
+        ],
+        [
+          0.938,
+          0.89,
+          0.898
+        ],
+        [
+          0.964,
+          0.889,
+          0.902
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_ray_gun": {
+      "by": 8,
+      "gain": [
+        [
+          1.069,
+          0.966,
+          1.001
+        ],
+        [
+          1.025,
+          0.943,
+          1.006
+        ],
+        [
+          1.035,
+          0.977,
+          1.018
+        ],
+        [
+          1.115,
+          1.035,
+          1.069
+        ],
+        [
+          1.067,
+          0.974,
+          0.998
+        ],
+        [
+          1.05,
+          0.986,
+          1.001
+        ],
+        [
+          1.011,
+          0.96,
+          0.958
+        ],
+        [
+          1.046,
+          0.984,
+          0.977
+        ]
+      ]
+    },
+    "p70/rivet_run8_eq_rocket_launcher": {
+      "by": 8,
+      "gain": [
+        [
+          0.912,
+          0.799,
+          0.804
+        ],
+        [
+          0.921,
+          0.833,
+          0.853
+        ],
+        [
+          0.938,
+          0.874,
+          0.887
+        ],
+        [
+          0.968,
+          0.894,
+          0.92
+        ],
+        [
+          0.972,
+          0.916,
+          0.92
+        ],
+        [
+          0.946,
+          0.857,
+          0.875
+        ],
+        [
+          0.933,
+          0.855,
+          0.847
+        ],
+        [
+          0.949,
+          0.882,
+          0.893
         ]
       ]
     },
@@ -614,48 +3504,858 @@
         ]
       ]
     },
+    "p70/rivet_walk_eq_assault_rifle": {
+      "by": 4,
+      "gain": [
+        [
+          0.926,
+          0.823,
+          0.883
+        ],
+        [
+          0.906,
+          0.807,
+          0.893
+        ],
+        [
+          0.98,
+          0.895,
+          0.952
+        ],
+        [
+          0.982,
+          0.894,
+          0.951
+        ],
+        [
+          0.978,
+          0.87,
+          0.944
+        ],
+        [
+          0.898,
+          0.836,
+          0.932
+        ],
+        [
+          0.873,
+          0.803,
+          0.886
+        ],
+        [
+          0.907,
+          0.832,
+          0.901
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_chainsaw": {
+      "by": 4,
+      "gain": [
+        [
+          0.932,
+          0.802,
+          0.807
+        ],
+        [
+          0.964,
+          0.822,
+          0.813
+        ],
+        [
+          0.945,
+          0.815,
+          0.8
+        ],
+        [
+          1.018,
+          0.884,
+          0.882
+        ],
+        [
+          1.085,
+          0.939,
+          0.925
+        ],
+        [
+          0.959,
+          0.853,
+          0.841
+        ],
+        [
+          1.007,
+          0.903,
+          0.877
+        ],
+        [
+          0.951,
+          0.846,
+          0.831
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_electro_baton": {
+      "by": 4,
+      "gain": [
+        [
+          0.876,
+          0.85,
+          0.827
+        ],
+        [
+          0.892,
+          0.879,
+          0.853
+        ],
+        [
+          0.879,
+          0.846,
+          0.813
+        ],
+        [
+          0.896,
+          0.859,
+          0.867
+        ],
+        [
+          0.906,
+          0.897,
+          0.88
+        ],
+        [
+          0.961,
+          0.873,
+          0.847
+        ],
+        [
+          0.926,
+          0.908,
+          0.876
+        ],
+        [
+          0.903,
+          0.84,
+          0.82
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_electro_gun": {
+      "by": 4,
+      "gain": [
+        [
+          0.867,
+          0.78,
+          0.798
+        ],
+        [
+          0.89,
+          0.812,
+          0.851
+        ],
+        [
+          0.904,
+          0.818,
+          0.838
+        ],
+        [
+          0.911,
+          0.835,
+          0.847
+        ],
+        [
+          0.956,
+          0.879,
+          0.877
+        ],
+        [
+          0.996,
+          0.874,
+          0.965
+        ],
+        [
+          1.014,
+          0.895,
+          0.958
+        ],
+        [
+          1.031,
+          0.916,
+          1.021
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_flamethrower": {
+      "by": 4,
+      "gain": [
+        [
+          0.862,
+          0.778,
+          0.864
+        ],
+        [
+          0.865,
+          0.781,
+          0.871
+        ],
+        [
+          0.874,
+          0.789,
+          0.88
+        ],
+        [
+          0.873,
+          0.79,
+          0.883
+        ],
+        [
+          0.875,
+          0.786,
+          0.871
+        ],
+        [
+          0.865,
+          0.781,
+          0.871
+        ],
+        [
+          0.874,
+          0.789,
+          0.88
+        ],
+        [
+          0.873,
+          0.79,
+          0.883
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_gatling": {
+      "by": 4,
+      "gain": [
+        [
+          1.015,
+          0.895,
+          0.872
+        ],
+        [
+          1.011,
+          0.89,
+          0.867
+        ],
+        [
+          1.004,
+          0.891,
+          0.873
+        ],
+        [
+          1.027,
+          0.907,
+          0.884
+        ],
+        [
+          1.041,
+          0.916,
+          0.89
+        ],
+        [
+          1.006,
+          0.963,
+          1.01
+        ],
+        [
+          1.03,
+          0.969,
+          0.997
+        ],
+        [
+          1.015,
+          0.953,
+          0.983
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_gloria": {
+      "by": 4,
+      "gain": [
+        [
+          1.047,
+          0.952,
+          0.925
+        ],
+        [
+          1.041,
+          0.946,
+          0.925
+        ],
+        [
+          1.043,
+          0.953,
+          0.922
+        ],
+        [
+          1.124,
+          1.047,
+          0.992
+        ],
+        [
+          1.105,
+          1.019,
+          0.953
+        ],
+        [
+          1.023,
+          0.97,
+          0.927
+        ],
+        [
+          1.022,
+          0.959,
+          0.895
+        ],
+        [
+          1.065,
+          1.008,
+          0.933
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_hand_cannon": {
+      "by": 4,
+      "gain": [
+        [
+          1.001,
+          0.874,
+          0.851
+        ],
+        [
+          1.06,
+          0.924,
+          0.899
+        ],
+        [
+          1.014,
+          0.932,
+          0.918
+        ],
+        [
+          1.075,
+          0.962,
+          0.966
+        ],
+        [
+          1.045,
+          0.912,
+          0.877
+        ],
+        [
+          1.069,
+          0.983,
+          0.959
+        ],
+        [
+          1.101,
+          1.051,
+          1.011
+        ],
+        [
+          1.081,
+          1.031,
+          0.981
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_homing_shard": {
+      "by": 4,
+      "gain": [
+        [
+          0.961,
+          0.895,
+          0.935
+        ],
+        [
+          0.97,
+          0.906,
+          0.942
+        ],
+        [
+          0.973,
+          0.919,
+          0.936
+        ],
+        [
+          1.021,
+          0.955,
+          0.998
+        ],
+        [
+          1.039,
+          0.974,
+          0.993
+        ],
+        [
+          1,
+          0.961,
+          0.999
+        ],
+        [
+          0.992,
+          0.958,
+          0.984
+        ],
+        [
+          1.043,
+          1.007,
+          1.026
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_katana": {
+      "by": 4,
+      "gain": [
+        [
+          0.963,
+          0.795,
+          0.743
+        ],
+        [
+          0.955,
+          0.788,
+          0.74
+        ],
+        [
+          0.957,
+          0.796,
+          0.746
+        ],
+        [
+          0.979,
+          0.812,
+          0.763
+        ],
+        [
+          0.97,
+          0.802,
+          0.75
+        ],
+        [
+          0.985,
+          0.893,
+          0.891
+        ],
+        [
+          0.977,
+          0.887,
+          0.88
+        ],
+        [
+          1.008,
+          0.916,
+          0.907
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_machine_pistol": {
+      "by": 4,
+      "gain": [
+        [
+          1.065,
+          0.982,
+          0.978
+        ],
+        [
+          1.024,
+          0.969,
+          0.969
+        ],
+        [
+          1.024,
+          0.925,
+          0.899
+        ],
+        [
+          1.051,
+          0.952,
+          0.919
+        ],
+        [
+          1.113,
+          1.048,
+          1.022
+        ],
+        [
+          1.015,
+          0.953,
+          0.95
+        ],
+        [
+          1.092,
+          1.019,
+          0.974
+        ],
+        [
+          1.067,
+          1.016,
+          0.978
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_mini_nuke": {
+      "by": 4,
+      "gain": [
+        [
+          0.974,
+          0.911,
+          0.946
+        ],
+        [
+          0.972,
+          0.915,
+          0.965
+        ],
+        [
+          0.973,
+          0.927,
+          0.985
+        ],
+        [
+          1.032,
+          0.973,
+          0.988
+        ],
+        [
+          1.059,
+          0.998,
+          1.022
+        ],
+        [
+          1.035,
+          0.971,
+          1.029
+        ],
+        [
+          1.035,
+          0.992,
+          1.039
+        ],
+        [
+          1.123,
+          1.058,
+          1.055
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_molotov": {
+      "by": 4,
+      "gain": [
+        [
+          0.99,
+          0.9,
+          0.938
+        ],
+        [
+          1.013,
+          0.919,
+          0.945
+        ],
+        [
+          0.988,
+          0.906,
+          0.931
+        ],
+        [
+          1.053,
+          0.971,
+          0.991
+        ],
+        [
+          1.067,
+          0.978,
+          0.983
+        ],
+        [
+          1.006,
+          0.947,
+          0.99
+        ],
+        [
+          0.99,
+          0.937,
+          0.967
+        ],
+        [
+          1.043,
+          0.991,
+          1.003
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_pistol": {
+      "by": 4,
+      "gain": [
+        [
+          1.05,
+          0.929,
+          0.891
+        ],
+        [
+          1.046,
+          0.929,
+          0.891
+        ],
+        [
+          1.037,
+          0.925,
+          0.892
+        ],
+        [
+          1.051,
+          0.942,
+          0.912
+        ],
+        [
+          1.049,
+          0.935,
+          0.899
+        ],
+        [
+          1.063,
+          1.058,
+          1.059
+        ],
+        [
+          1.024,
+          0.995,
+          0.966
+        ],
+        [
+          1.048,
+          1.022,
+          0.988
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_plasma_rifle": {
+      "by": 4,
+      "gain": [
+        [
+          0.962,
+          0.848,
+          0.883
+        ],
+        [
+          0.959,
+          0.851,
+          0.893
+        ],
+        [
+          0.971,
+          0.868,
+          0.915
+        ],
+        [
+          0.998,
+          0.89,
+          0.934
+        ],
+        [
+          1.018,
+          0.91,
+          0.937
+        ],
+        [
+          1.002,
+          0.948,
+          1.086
+        ],
+        [
+          1.023,
+          0.964,
+          1.091
+        ],
+        [
+          1.059,
+          1.002,
+          1.12
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_plasma_sword": {
+      "by": 4,
+      "gain": [
+        [
+          0.964,
+          0.857,
+          0.85
+        ],
+        [
+          0.958,
+          0.851,
+          0.834
+        ],
+        [
+          0.98,
+          0.877,
+          0.845
+        ],
+        [
+          1.015,
+          0.917,
+          0.899
+        ],
+        [
+          1.021,
+          0.921,
+          0.897
+        ],
+        [
+          0.97,
+          0.897,
+          0.894
+        ],
+        [
+          0.948,
+          0.885,
+          0.883
+        ],
+        [
+          0.96,
+          0.891,
+          0.919
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_ray_gun": {
+      "by": 4,
+      "gain": [
+        [
+          1.017,
+          0.914,
+          0.941
+        ],
+        [
+          0.999,
+          0.909,
+          0.958
+        ],
+        [
+          1.019,
+          0.934,
+          0.973
+        ],
+        [
+          1.07,
+          0.978,
+          0.997
+        ],
+        [
+          1.07,
+          0.973,
+          0.964
+        ],
+        [
+          1.046,
+          0.965,
+          0.947
+        ],
+        [
+          1.05,
+          0.976,
+          0.948
+        ],
+        [
+          1.081,
+          1.01,
+          0.968
+        ]
+      ]
+    },
+    "p70/rivet_walk_eq_rocket_launcher": {
+      "by": 4,
+      "gain": [
+        [
+          0.888,
+          0.797,
+          0.813
+        ],
+        [
+          0.954,
+          0.855,
+          0.864
+        ],
+        [
+          0.964,
+          0.869,
+          0.866
+        ],
+        [
+          0.969,
+          0.869,
+          0.889
+        ],
+        [
+          0.996,
+          0.881,
+          0.893
+        ],
+        [
+          0.918,
+          0.837,
+          0.843
+        ],
+        [
+          0.981,
+          0.897,
+          0.899
+        ],
+        [
+          0.962,
+          0.884,
+          0.881
+        ]
+      ]
+    },
     "p70/stand/rivet_frames": {
       "by": 1,
       "gain": [
         [
-          0.99,
-          0.936,
-          0.902
+          0.932,
+          0.892,
+          0.856
         ],
         [
-          0.973,
-          0.921,
-          0.902
+          0.937,
+          0.886,
+          0.856
         ],
         [
-          0.957,
-          0.936,
-          0.933
+          0.917,
+          0.899,
+          0.874
         ],
         [
-          0.968,
-          0.951,
-          0.954
+          0.903,
+          0.872,
+          0.847
         ],
         [
-          0.979,
-          0.921,
-          0.902
+          0.922,
+          0.866,
+          0.83
         ],
         [
-          0.963,
-          0.959,
-          0.943
+          0.908,
+          0.886,
+          0.856
         ],
         [
-          1.007,
-          0.967,
-          0.933
+          0.927,
+          0.899,
+          0.865
         ],
         [
-          0.982,
-          0.944,
-          0.922
+          0.912,
+          0.879,
+          0.838
         ],
         [
           1.082,

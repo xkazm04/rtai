@@ -1,8 +1,9 @@
 class_name RivetLevel
 extends RefCounted
-## n44 stand: one metal and one size for the bare Rivet (data/tables/rivet_level.json, measured on
-## his helmet by tools/art/rivet_level.py). His sheets were painted in different bronzes, the walk
-## and run even in one per facing, so he changed colour as he turned, stopped or struck.
+## n44 stand: one metal for Rivet, bare and armed, and one size for the bare one
+## (data/tables/rivet_level.json, by tools/art/rivet_level.py and rivet_armed.py). His sheets were
+## painted in different bronzes, the walk and run even in one per facing, so he changed colour as he
+## turned, stopped, struck or drew a gun.
 
 const TABLE: String = "res://data/tables/rivet_level.json"
 const SCHEMA: String = "gtai.rivet-level/1"
@@ -28,6 +29,11 @@ static func size(path: String, frame: int, plain: float = 1.0) -> float:
 		return plain
 	@warning_ignore("integer_division")
 	return sheet.size[mini(frame / sheet.by, sheet.size.size() - 1)]
+
+
+## True for a sheet drawn in his one metal.
+static func knows(path: String) -> bool:
+	return _sheet(path) != null
 
 
 ## Radians the upper body of a cell turns about the collar on running legs (RivetHalves.join).
