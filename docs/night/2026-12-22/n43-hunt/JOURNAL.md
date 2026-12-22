@@ -29,3 +29,47 @@
 - **First real fault on main: a knocked man goes through a wall.** Survival seed 3, tick 1408: Rivet dashes into a cop who stands against the yard wall (x = 21.55). The tackle adds its whole 1.6 m to his position in one tick, which puts him inside the 1 m wall, and `push_out` then takes the shortest way out, which is the far side (x = 23.45): he stands outside the yard. The same rule sends knocked foes across every thin prop. `bodies.json` calls that knockback a slide.
 - **Second: a man stuck inside a prop at the street's edge** (gauntlet seed 7, 0.75 m deep). The walls put him out, then `GauntletStreet.step` clamps him to the street's edge, back inside.
 - Fix behind `--hunt-n43` (`features/bodies/body_settle.gd`): the way from where he stood is walked in 0.3 m steps, each taken out of the walls, so he stops at the near face; the tackle's knockback is slid over 10 ticks; the street's clamp looks for a free spot.
+
+## Cycle 2 (01:55): monkey against mutant, and the dead that jump
+
+Same 40 seeds, at most 3600 ticks each, main's defaults, on 225978681:
+
+| player | runs | ticks | waves | rules broken | rule:kind pairs |
+|---|---|---|---|---|---|
+| monkey (random hands) | 40 | 115435 | 43 | 4 | 23 |
+| mutant (sabotaged bot) | 40 | 109547 | 75 | 6 | 27 |
+
+**The mutant stays, the monkey loses its place as the explorer.** It dies in the second wave, so the war machine, the late cards and the ghosts never meet it; the two rules it missed (`in_wall`, `rivet_deaf`) both need a longer fight. It keeps one job: the other hands when a tape is cut (every second replay), where dying early is what one wants.
+
+Rules that were wrong and are fixed: a turret that waits 25 m away is not idle; Kerf's blink is not a jump; a bot that dithers with the stick is not a deaf Rivet (now the stick must hold one direction for 1.5 s).
+
+**Third fault on main, the most common of all: the dead jump.** 24 of 40 mutant runs (counted with `build/rules.py` over `hunt.jsonl`): `GauntletRest.place` moves a foe killed near a wall to where the whole drawn body has room, up to 4.5 m, in the tick he falls. With `--hunt-n43` he goes there at 9 m/s, inside his fall. The living had the same fault: a dozen places add a blow's whole length to a position in one tick (2.6 m the furthest seen, a shield robot). `BodySettle` now slides every one of them over some ticks, the same length and the same way.
+
+## Cycle 3 (02:15): before and after on the same 40 seeds
+
+Runs (of 40, mutant, 3600 ticks) in which the rule broke; main's defaults against `--hunt-n43=on` at 5ae72c2c9:
+
+| rule | off | on |
+|---|---|---|
+| a body crosses a wall | 3 | 0 |
+| a body stuck inside a prop | 2 | 0 |
+| a living body jumps over 1.6 m in a tick | 18 | 0 |
+| a dead body jumps over 0.8 m in a tick | 24 | 6 |
+| rule:kind pairs in all | 27 | 6 |
+
+The six left were men killed by the same blow that throws them; they are now thrown like the living. The hunt also showed that **Rivet himself is moved 0.8 to 2 m in one tick by every street melee blow** (`FoeAttacks.strike_hit`), camera and all, while a boss's blow has always slid him over ten ticks. With the flag a street blow slides him the same way and just as far. New rule for it: `snap`, a blow may not move anyone over 0.75 m in a tick.
+
+`fuzz.mjs check <tape>...` answers "is it fixed?": the tape under the rules with this launch's flags, then the same street under eight other hands, because a fix changes the fight and one quiet tape proves little.
+
+## Cycle 4 (02:45): 73 quiet minutes, and a boss that presses Rivet out of the street
+
+- With the flag on, 80 fresh runs (seeds 100 to 179, 262 000 ticks = 73 min of play, 164 waves) broke two rules, and both were the rule's fault: a turret counted as idle while Rivet was 25 m away most of the time, and Rivet's own dash (0.85 m a tick) counted as a throw. Fixed.
+- **Bosses on the street** (`--gauntlet-boss=on`, wave 5, 34 runs of 38 min): in 7 of 34 runs **Rivet goes through the street's wall** and in 5 he stays out there, where nobody can reach him and he can reach nobody: the run is dead. Seed 208, tick 450: he rolls into Torque beside the wall; when the roll ends the bodies are parted by moving Rivet 2.2 m in one tick, into the wall, and the walls put him out on the far side. The same contact code runs in the arena. With `--hunt-n43` he is carried out of the boss over some ticks and stops at the wall.
+- New rules: `no_tell` (a melee blow that hurts comes from a foe who wound up for at least 10 ticks) and `far_blow` (and who stands near enough to touch him).
+- `views`: five of those tapes in the real scenes with every view open: all came out identical, no script error.
+
+## Cycle 5 (03:20): the boss wave after the fix, and room for `run`
+
+`--gauntlet-boss=on --hunt-n43=on`, the same 34 seeds (200 to 233) before and after f4fd1093a: Rivet through the wall 7 runs to 0, Rivet left outside 5 to 0, dead fights 5 to 0, rule:kind pairs 15 to 2. Left: Torque stands up to 0.45 m inside a prop at the street's edge (his own mover clamps him to the street and not to the props: 6 of 34 runs, only seen with the flag for street bosses, left to the owner's list), and a rocket trooper who waits where he is while Rivet is 43 m behind him (the rule was too strict: two screens away is not idle).
+
+The easing of the dead moved from `GauntletStreet` into `GauntletRest.place`, because `run` adds a line at the same spot and the two did not merge.

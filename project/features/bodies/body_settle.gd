@@ -3,13 +3,18 @@ extends RefCounted
 ## --hunt-n43: where a pushed body comes to rest (found by tools/fuzz). Without it a body is moved
 ## first and taken out of the walls after, by the shortest way: a man run down against the yard
 ## wall, or thrown by a ghost, came out on its far side. Here the way from where he stood is walked
-## in short steps, each taken out of the walls, so he stops at the near face. And a tackle's
-## knockback, which the body table calls a slide, is slid over SLIDE_TICKS and not jumped in one.
+## in short steps, each taken out of the walls, so he stops at the near face. And a blow that moves
+## a body more than SNAP_M in one tick (a tackle, a stomp, a ghost's shove: each of a dozen places
+## adds its whole length at once) is slid over some ticks, with the same length and way.
 
 const FLAG: String = "--hunt-n43"
 ## Shorter than a body's radius, so no step can put its centre past a wall's middle.
 const STEP_M: float = 0.3
-const SLIDE_TICKS: int = 10
+## No walk, leap or dash of a foe moves this far in one tick (the fastest leaps at 15 m/s).
+const SNAP_M: float = 0.5
+const EASE_M: float = 0.3
+## A dying body leaves the wall it was killed at this fast (9 m/s, inside its fall).
+const LAY_M: float = 0.15
 
 
 class Slide:
@@ -17,7 +22,7 @@ class Slide:
 	var ticks: int
 
 
-## Where every live hostile stood when the tick began, by id.
+## Where every live or still sliding hostile was when the tick began, by id.
 var _from: Dictionary[int, Vector2] = {}
 var _slides: Dictionary[int, Slide] = {}
 
@@ -30,46 +35,72 @@ static func make() -> BodySettle:
 func begin(hostiles: Array[Fighter]) -> void:
 	_from.clear()
 	for h: Fighter in hostiles:
-		if h.alive():
+		if h.alive() or _slides.has(h.id):
 			_from[h.id] = h.pos
 
 
-## `h` out of the walls, on the side it came from. A boss keeps his own rules (he leaps).
+## `h` out of the walls, on the side it came from. A boss's own leaps come after this, in his hook.
 func place(h: Fighter, walls: ArenaWalls) -> Vector2:
 	var from: Vector2 = _from.get(h.id, h.pos)
-	var steps: int = ceili(from.distance_to(h.pos) / STEP_M)
-	if steps < 2 or h.brain_owned:
-		return walls.push_out(h.pos, h.radius_m)
+	if from.distance_to(h.pos) > SNAP_M:
+		throw(h, h.pos - from)
+		h.pos = from
+		_ease(h)
+	return walk(from, h.pos, h.radius_m, walls)
+
+
+## Where a body going `from` - `to` ends: against the first wall on its way, slid along it.
+static func walk(from: Vector2, to: Vector2, radius: float, walls: ArenaWalls) -> Vector2:
+	var steps: int = maxi(1, ceili(from.distance_to(to) / STEP_M))
 	var at: Vector2 = from
-	var stride: Vector2 = (h.pos - from) / steps
 	for i: int in steps:
-		at = walls.push_out(at + stride, h.radius_m)
+		at = walls.push_out(at + (to - from) / steps, radius)
 	return at
 
 
-## A tackle throws `h` along `by`; a second tackle on the way starts the slide again.
+## Rivet out of a body that blocks him: as far as he came in this tick and EASE_M more, so a roll
+## that ends inside a boss is carried out of him over some ticks; never through a wall.
+func clear_of(arena: CombatArena, out: Vector2, rivet_vel: Vector2) -> Vector2:
+	var at: Vector2 = arena.rivet.pos
+	var to: Vector2 = at + (out - at).limit_length(rivet_vel.length() * SimClock.TICK_DT + EASE_M)
+	if arena.walls == null or not arena.walls.blocks(at, to):
+		return to
+	return walk(at, to, arena.rivet.radius_m, arena.walls)
+
+
+## A man the blow killed is thrown like a living one, for as long as the throw lasts.
+func fall(h: Fighter, walls: ArenaWalls) -> void:
+	if _from.has(h.id):
+		h.pos = place(h, walls)
+
+
+## A blow throws `h` along `by`; a second one on the way starts the slide again. The first tick of
+## a slide is its longest and is never over STEP_M.
 func throw(h: Fighter, by: Vector2) -> void:
 	var thrown: Slide = Slide.new()
 	thrown.left = by
-	thrown.ticks = SLIDE_TICKS
+	thrown.ticks = maxi(1, ceili(2.0 * by.length() / STEP_M) - 1)
 	_slides[h.id] = thrown
 
 
-## One tick of every slide, fastest first and easing out.
+## One tick of every slide, before the bodies meet.
 func slide(hostiles: Array[Fighter]) -> void:
 	if _slides.is_empty():
 		return
 	for h: Fighter in hostiles:
-		var s: Slide = _slides.get(h.id)
-		if s == null:
-			continue
-		var by: Vector2 = s.left * (2.0 / (s.ticks + 1))
-		h.pos += by
-		s.left -= by
-		s.ticks -= 1
-		if s.ticks == 0 or not h.alive():
-			@warning_ignore("return_value_discarded")
-			_slides.erase(h.id)
+		if _slides.has(h.id):
+			_ease(h)
+
+
+func _ease(h: Fighter) -> void:
+	var s: Slide = _slides[h.id]
+	var by: Vector2 = s.left * (2.0 / (s.ticks + 1))
+	h.pos += by
+	s.left -= by
+	s.ticks -= 1
+	if s.ticks == 0:
+		@warning_ignore("return_value_discarded")
+		_slides.erase(h.id)
 
 
 func write_state(out: StreamPeerBuffer) -> void:

@@ -60,7 +60,10 @@ static func strike_hit(
 	if w.knockback_m > 0.0 and not DuelParry.turned(arena, e.id):
 		var end: Vector2 = arena.rivet.pos + e.aim * w.knockback_m
 		if map.region().has_point(end) and map.clear_line(arena.rivet.pos, end):
-			arena.rivet.pos = end
+			if arena.settle != null:  # n43 hunt: slid, as a boss's blow slides him
+				arena.settle.throw(arena.rivet, e.aim * w.knockback_m)
+			else:
+				arena.rivet.pos = end
 
 
 ## n39 --squad-tactics: no new swing into the guard that just parried (SquadParry).

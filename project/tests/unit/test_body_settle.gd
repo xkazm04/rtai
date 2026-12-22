@@ -22,12 +22,16 @@ func test_a_throw_into_a_wall_stops_at_its_near_face() -> void:
 	var settle: BodySettle = BodySettle.new()
 	var foe: Fighter = _foe(Vector2(4.4, 0.0))
 	settle.begin([foe])
-	foe.pos += Vector2(1.6, 0.4)
+	foe.pos += Vector2(1.2, 0.4)
 	var before: Vector2 = _walls().push_out(foe.pos, RADIUS)
 	assert_gt(before.x, WALL.end.x, "the old rule takes the shortest way out: the far side")
-	var after: Vector2 = settle.place(foe, _walls())
-	assert_almost_eq(after.x, WALL.position.x - RADIUS, 0.001)
-	assert_almost_eq(after.y, 0.4, 0.001, "and he still slides along it")
+	foe.pos = settle.place(foe, _walls())
+	for i: int in 20:
+		settle.begin([foe])
+		settle.slide([foe])
+		foe.pos = settle.place(foe, _walls())
+	assert_almost_eq(foe.pos.x, WALL.position.x - RADIUS, 0.001)
+	assert_almost_eq(foe.pos.y, 0.4, 0.001, "and he still slides along it")
 
 
 func test_an_ordinary_step_is_the_old_rule() -> void:
@@ -43,7 +47,7 @@ func test_a_tackle_is_slid_to_its_whole_length_and_eases_out() -> void:
 	var foe: Fighter = _foe(Vector2.ZERO)
 	settle.throw(foe, Vector2(1.6, 0.0))
 	var last: float = INF
-	for i: int in BodySettle.SLIDE_TICKS:
+	for i: int in 10:
 		var from: Vector2 = foe.pos
 		settle.slide([foe])
 		var step: float = foe.pos.distance_to(from)
@@ -53,6 +57,95 @@ func test_a_tackle_is_slid_to_its_whole_length_and_eases_out() -> void:
 	assert_almost_eq(foe.pos.x, 1.6, 0.001)
 	settle.slide([foe])
 	assert_almost_eq(foe.pos.x, 1.6, 0.001, "and then it is over")
+
+
+func test_a_shove_from_anywhere_is_slid_and_not_jumped() -> void:
+	var settle: BodySettle = BodySettle.new()
+	var foe: Fighter = _foe(Vector2(-20.0, 0.0))
+	settle.begin([foe])
+	foe.pos += Vector2(0.0, 2.6)
+	foe.pos = settle.place(foe, _walls())
+	assert_lt(foe.pos.y, BodySettle.STEP_M + 0.01, "the first tick of it")
+	for i: int in 30:
+		var from: float = foe.pos.y
+		settle.begin([foe])
+		settle.slide([foe])
+		foe.pos = settle.place(foe, _walls())
+		assert_lt(foe.pos.y - from, BodySettle.STEP_M + 0.01)
+	assert_almost_eq(foe.pos.y, 2.6, 0.001, "the whole length of it")
+
+
+func test_a_man_killed_by_the_blow_is_thrown_like_a_living_one() -> void:
+	var settle: BodySettle = BodySettle.new()
+	var foe: Fighter = _foe(Vector2(-20.0, 0.0))
+	settle.begin([foe])
+	foe.pos += Vector2(0.0, 2.0)
+	foe.hp = 0.0
+	settle.fall(foe, _walls())
+	assert_lt(foe.pos.y, BodySettle.STEP_M + 0.01)
+	for i: int in 30:
+		settle.begin([foe])
+		settle.slide([foe])
+		settle.fall(foe, _walls())
+	assert_almost_eq(foe.pos.y, 2.0, 0.001)
+
+
+func test_a_street_blow_slides_rivet_as_far_as_it_used_to_jump_him() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var arena: CombatArena = CombatArena.new(
+		CombatTuning.shipped(), bus, RngRegistry.new(3).stream(&"combat")
+	)
+	arena.settle = BodySettle.new()
+	arena.settle.throw(arena.rivet, Vector2(1.6, 0.0))
+	@warning_ignore("return_value_discarded")
+	ArenaBodies.resolve(arena, Vector2.ZERO)
+	assert_almost_eq(arena.rivet.pos.x, 0.29, 0.01)
+	for i: int in 20:
+		@warning_ignore("return_value_discarded")
+		ArenaBodies.resolve(arena, Vector2.ZERO)
+	assert_almost_eq(arena.rivet.pos.x, 1.6, 0.001)
+
+
+func test_a_boss_never_presses_rivet_through_the_wall_behind_him() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var arena: CombatArena = CombatArena.new(
+		CombatTuning.shipped(), bus, RngRegistry.new(3).stream(&"combat")
+	)
+	arena.walls = _walls()
+	arena.rivet.pos = Vector2(WALL.position.x - arena.rivet.radius_m, 0.0)
+	var boss: Fighter = Fighter.make(Fighter.Kind.GUARD, 9000, arena.rivet.pos, 100.0)
+	boss.body_class = &"boss"
+	boss.pos.x -= 0.1
+	arena.hostiles.append(boss)
+	@warning_ignore("return_value_discarded")
+	ArenaBodies.resolve(arena, Vector2.ZERO)
+	var old: Vector2 = arena.walls.push_out(arena.rivet.pos, arena.rivet.radius_m)
+	assert_gt(old.x, WALL.end.x, "the fault: out by the shortest way is the far side")
+	arena.rivet.pos = Vector2(WALL.position.x - arena.rivet.radius_m, 0.0)
+	arena.settle = BodySettle.new()
+	for i: int in 30:
+		@warning_ignore("return_value_discarded")
+		ArenaBodies.resolve(arena, Vector2.ZERO)
+		arena.rivet.pos = arena.walls.push_out(arena.rivet.pos, arena.rivet.radius_m)
+		assert_lt(arena.rivet.pos.x, WALL.position.x)
+
+
+func test_a_man_shot_at_a_wall_falls_away_from_it_and_is_not_put_there() -> void:
+	var solids: Array[Rect2] = [WALL]
+	var rest: GauntletRest = GauntletRest.new(Rect2(-30.0, -30.0, 60.0, 60.0), solids)
+	var foe: Fighter = _foe(Vector2(WALL.position.x - RADIUS, 0.0))
+	var lie: Vector2 = rest.body_position(foe)
+	assert_gt(lie.distance_to(foe.pos), 1.0)
+	rest.ease_m = BodySettle.LAY_M
+	rest.place(foe)
+	assert_almost_eq(foe.pos.distance_to(lie), WALL.position.x - RADIUS - lie.x - 0.15, 0.001)
+	for i: int in 20:
+		rest.place(foe)
+	assert_almost_eq(foe.pos.distance_to(lie), 0.0, 0.001)
+	foe.pos = Vector2(WALL.position.x - RADIUS, 0.0)
+	rest.ease_m = INF
+	rest.place(foe)
+	assert_eq(foe.pos, lie, "the flag off: there at once, as before")
 
 
 func test_nothing_is_built_with_the_flag_off() -> void:

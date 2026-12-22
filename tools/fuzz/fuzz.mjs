@@ -6,6 +6,8 @@
 //   node tools/fuzz/fuzz.mjs table <hunt dir>       the distinct faults of a hunt, most often first
 //   node tools/fuzz/fuzz.mjs play <tape.json> [--windowed] [--from=<tick>] [--stay] [--dry-run]
 //   node tools/fuzz/fuzz.mjs why <tape.json> [--trace=20]      the last ticks in words: Rivet, and the bodies of the broken kind
+//   node tools/fuzz/fuzz.mjs check <tape.json>... [--tries=8] [game flags]    is the fault still there? The tape under the rules, then
+//        the same street under other hands; a flag given here replaces the tape's own (--hunt-n43=on)
 //   node tools/fuzz/fuzz.mjs views <hunt dir> [--limit=<n>]    plays the run_*.json of `hunt --keep=<n>` with the game's
 //        views open and undrawn, and lists the script errors: the rules above only see the simulation
 // `play` opens the tape's own scene with the tape's own flags. Headless it says whether the run comes out as
@@ -18,7 +20,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT } from '../lib/repo.mjs';
 import { describe, runGodot } from '../lib/godot.mjs';
 
-const USAGE = 'usage: node tools/fuzz/fuzz.mjs hunt [--minutes=<m>] [--seed=<n>] [--out=<dir>] [flags] | table <dir> | play <tape.json> [--windowed] [--from=<tick>] [--stay] [--dry-run] | why <tape.json> [--trace=<ticks>] | views <dir> [--limit=<n>]';
+const USAGE = 'usage: node tools/fuzz/fuzz.mjs hunt [--minutes=<m>] [--seed=<n>] [--out=<dir>] [flags] | table <dir> | play <tape.json> [--windowed] [--from=<tick>] [--stay] [--dry-run] | why <tape.json> [--trace=<ticks>] | check <tape.json>... [--tries=<n>] [game flags] | views <dir> [--limit=<n>]';
 const SHRINK_MIN = 15; // minutes the shrinking may take after the hunt's own time
 const LEAD_TICKS = 360;
 const value = (args, key) => args.find((a) => a.startsWith(`${key}=`))?.slice(key.length + 1) ?? null;
@@ -81,12 +83,15 @@ export function playArgs(tape, file, { windowed = false, from = null, stay = fal
   return { args: [`res://dev/fuzz/tape_${run.mode}.tscn`, '--', ...args] };
 }
 
+// What every headless run with a view prints: no shader compiler, and the engine's own count at exit.
+const HEADLESS_NOISE = /custom_samplers|still in use at exit|Pages in use exist|ObjectDB instances leaked/;
+
 /** Script errors of an engine log, {"file.gd:12 what": times}. */
 export function scriptErrors(text) {
   const seen = {};
   const lines = text.split('\n');
   lines.forEach((l, i) => {
-    if (!/SCRIPT ERROR|^ERROR: /.test(l)) return;
+    if (!/SCRIPT ERROR|^ERROR: /.test(l) || HEADLESS_NOISE.test(l)) return;
     const next = lines.slice(i + 1, i + 8);
     const end = next.findIndex((x) => /ERROR: /.test(x));
     const at = next.slice(0, end < 0 ? next.length : end).map((x) => /\((res:\/\/[^)]+\.gd:\d+)\)/.exec(x)?.[1]).find(Boolean) ?? 'engine';
@@ -94,6 +99,31 @@ export function scriptErrors(text) {
     seen[key] = (seen[key] ?? 0) + 1;
   });
   return seen;
+}
+
+/** `flags` with each of `over` in place of the flag of the same name. */
+export function overlay(flags, over) {
+  const names = over.map((a) => a.split('=')[0]);
+  return [...flags.filter((a) => !names.includes(a.split('=')[0])), ...over];
+}
+
+async function check(rest, { runner, out }) {
+  const names = rest.filter((a) => !a.startsWith('-'));
+  const over = without(rest.filter((a) => a.startsWith('--')), ['--tries']);
+  if (!names.length || names.some((n) => !existsSync(n))) { out(names.length ? `fuzz: no tape ${names.find((n) => !existsSync(n))}` : USAGE); return 2; }
+  const groups = new Map(); // one launch for the tapes with the same flags
+  for (const name of names) {
+    const flags = overlay(JSON.parse(readFileSync(name, 'utf8')).flags ?? [], over);
+    const key = flags.join(' ');
+    groups.set(key, { flags, tapes: [...(groups.get(key)?.tapes ?? []), resolve(name).replace(/\\/g, '/')] });
+  }
+  let worst = 0;
+  for (const { flags, tapes } of groups.values()) {
+    const res = await runner(['res://dev/fuzz/check.tscn', '--', `--tapes=${tapes.join(',')}`, `--tries=${value(rest, '--tries') ?? 8}`, ...flags], { name: 'fuzz-check', timeoutMs: 20 * 60000 });
+    out(res.out.split('\n').filter((l) => /\] (check|fuzz): |SCRIPT ERROR/.test(l)).map((l) => l.replace('[INFO] check: ', '')).join('\n') || describe(res));
+    worst = Math.max(worst, res.status === 0 ? 0 : res.status === 2 ? 2 : 1);
+  }
+  return worst;
 }
 
 async function views(rest, { runner, out }) {
@@ -154,6 +184,7 @@ export async function main(argv, { runner = runGodot, out = console.log } = {}) 
   const [command, ...rest] = argv;
   if (command === 'hunt') return hunt(rest, { runner, out });
   if (command === 'play') return play(rest, { runner, out });
+  if (command === 'check') return check(rest, { runner, out });
   if (command === 'views') return views(rest, { runner, out });
   if (command === 'why') return play(rest, { runner, out, trace: Number(value(rest, '--trace') ?? 20) });
   const file = rest[0] ? join(rest[0], 'hunt.jsonl') : null;

@@ -80,3 +80,13 @@ both profiles, no script error, no freeze. Scenarios `--changed`: 66 passed, no 
 `features/combat/combat_arena.gd`: hunt's `settle.write_state` and hunters' `SquadMemory.write` both stay in
 `write_state`, at the places those lanes' own tips have them. n43-conductor came with it. 67 unit tests over the road, the tape, the squad memory
 and the conductor pass on the merged tree.
+
+## Cycle 4 (03:20 to 04:00): past the first act map, all ten flags on
+
+`random` road, seeds 21 and 22, average and expert, `--n43=on`, Rivet kept at 1 hp or more so the run goes on: all
+four runs reach wave 22 with every goal cleared, no script error, no freeze. 6 runners
+let go in 88 waves; b5, before the fix, had 88 in 379 waves (different seeds, so a rough comparison).
+Run-end card: "Road: 2 of 4 goals met" and the loudest block won. Card words 22 to 24 px instead of 19 to 21.
+
+Merged n43-hunt again (its replay line moved): `combat_arena.gd` keeps hunt's place for `settle` and hunters'
+`SquadMemory` after the duel.

@@ -1107,3 +1107,14 @@
 {"branch":"n43-conductor","date":"2026-12-22","file":"project/dev/squad_beat","from":0,"metric":"dev_loc","reason":"n43 conductor: the gauge records where everybody stood, for a plan drawing of a fight","to":397}
 {"branch":"n43-run","date":"2026-12-22","file":"project/features/combat/combat_arena.gd","from":277,"metric":"files_near_cap","reason":"n43 run: merge of n43-hunters over n43-hunt, both lanes' lines in the arena's replay hash","to":281}
 {"branch":"n43-run","date":"2026-12-22","file":"project/features/combat/combat_arena.gd","from":277,"metric":"files_past_soft_cap","reason":"n43 run: merge of n43-hunters over n43-hunt, both lanes' lines in the arena's replay hash","to":281}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz/fuzz_body_rules.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":211}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/features/gauntlet/gauntlet_street.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":214}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":1552}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz/fuzz_body_rules.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":215}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/features/arena/arena_stage.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":204}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":1623}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz/fuzz_body_rules.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":219}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":1681}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz/fuzz_body_rules.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":221}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: fuzzer dev tool and hook lines of --hunt-n43","to":1691}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":1702}

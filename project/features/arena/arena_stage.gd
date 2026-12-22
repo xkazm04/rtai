@@ -136,9 +136,11 @@ func _collide(p: Vector2) -> Vector2:
 
 
 func _collide_hostiles() -> void:
+	var settle: BodySettle = arena.settle  # n43 hunt
 	for h: Fighter in arena.hostiles:
+		if settle != null and not h.alive():
+			settle.fall(h, walls)
 		if h.alive():
-			var settle: BodySettle = arena.settle  # n43 hunt
 			h.pos = settle.place(h, walls) if settle else walls.push_out(h.pos, h.radius_m)
 			h.pos = cells.push_out(h.pos, h.radius_m) if cells != null else h.pos
 

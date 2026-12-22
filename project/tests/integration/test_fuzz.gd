@@ -35,6 +35,20 @@ class BadBodies:
 		foes[1].hp = INF
 
 
+## A blow with no wind-up, from across the street.
+class SuckerPunch:
+	extends ArenaHook
+
+	func step(stage: ArenaStage, _tick: int) -> void:
+		var arena: CombatArena = stage.arena
+		for foe: Fighter in arena.hostiles:
+			var mind: SquadMind = arena.squad_ai.minds.get(foe.id)
+			if mind == null or not mind.agent.arch.weapon.melee or foe.swing_tick >= 0:
+				continue
+			if foe.pos.distance_to(arena.rivet.pos) > 6.0:
+				arena.damage(arena.rivet, 1.0, foe.id, mind.agent.arch.weapon.id, &"melee")
+
+
 func before_all() -> void:
 	_guard = TestStateGuard.snapshot(get_tree())
 	_errors = FuzzErrors.new()
@@ -97,6 +111,22 @@ func test_the_rules_name_what_broke_once_a_run() -> void:
 	for f: FuzzFault in trial.faults:
 		assert_false(signatures.has(f.signature()), "%s told twice" % f.signature())
 		signatures[f.signature()] = true
+
+
+func test_a_blow_nobody_could_see_coming_breaks_two_rules() -> void:
+	var trial: FuzzTrial = _trial(4, SuckerPunch.new())
+	trial.case.start_wave = 9  # robots with fists
+	trial.live(_bot(4), 600)
+	var rules: Array[StringName] = []
+	for f: FuzzFault in trial.faults:
+		rules.append(f.rule)
+	assert_has(rules, &"no_tell")
+	assert_has(rules, &"far_blow")
+	var first: FuzzFault = trial.faults[0]
+	var again: FuzzTrial = _trial(4, SuckerPunch.new())
+	again.case.start_wave = 9
+	again.taped(trial.words.slice(0, first.tick + 1), trial.choices, true, "")
+	assert_not_null(again.fault(first.signature()), "a fault told by a signal has its own tick")
 
 
 func test_watching_a_run_does_not_change_it() -> void:
