@@ -25,12 +25,15 @@ static func able(arena: CombatArena, ready: Array[EnemyAgent]) -> Array[EnemyAge
 		if brain != null:
 			if brain.attacking() or arena.tick < brain.cooldown_until:
 				continue
-			if not _spans(brain, e, arena.rivet.pos):
+			if not _spans(brain, e, SquadMemory.target(arena)):
 				continue
 		elif SquadConductor.commits(e) and not e.melee():
 			if loading.get(e.id, false) or not SquadTactics.lane_open(e, arena.squad_ai.pit):
 				continue
-			if mind.rocket != null and mind.rocket.needs_relocation(e, arena.rivet.pos, e.sees):
+			if (
+				mind.rocket != null
+				and mind.rocket.needs_relocation(e, SquadMemory.target(arena), e.sees)
+			):
 				continue
 		out.append(e)
 	return out

@@ -172,7 +172,7 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 		)
 		if decision == null or not decision.prefers(self, pit, next):
 			_set_goal(next, map)
-	elif e.sees:
+	elif e.sees and not SquadSight.walled(e, pit, map):
 		strafing = true
 		_destination = Vector2.INF
 		route_pending = false

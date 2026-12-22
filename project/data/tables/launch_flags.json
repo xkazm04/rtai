@@ -2260,7 +2260,25 @@
       "flag": "--hunters-n43",
       "kind": "experiment",
       "lane": "n43-hunters",
-      "note": "The squad believes only what it saw or heard, and picks its tactic from how Rivet plays.",
+      "note": "The squad's senses: it believes only what it saw or heard, and searches for a lost Rivet.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "hunters_plans": {
+      "added": "2026-12-22",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-22 DECISION n43 hunters split",
+      "default": "off",
+      "flag": "--hunters-plans",
+      "kind": "experiment",
+      "lane": "n43-hunters",
+      "note": "The squad picks and shouts a tactic from how Rivet plays. Needs --hunters-n43=on; --n43=on leaves it off.",
       "retire": "owner verdict",
       "sim": true,
       "status": "live",

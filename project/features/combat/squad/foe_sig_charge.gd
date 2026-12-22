@@ -10,7 +10,7 @@ const RING_SPEED: float = 0.6
 func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
 	e.state = mind.motion
-	if not e.sees:
+	if not e.sees or SquadSight.walled(e, pit, map):  # n43: round the car, not at it
 		return mind.walk_to(SquadSight.where(e, pit), map)  # n39: the last seen spot
 	if mind.destination().is_finite():
 		mind.forget_route()

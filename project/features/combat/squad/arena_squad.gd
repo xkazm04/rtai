@@ -99,10 +99,12 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 			mind.agent.token = false
 	minds = active
 	_schedule()
+	SquadMemory.begin_for(arena, _map)  # n43 --hunters-n43 (null = off)
 	EnemySquad.hand_out(arena, shooters)
 	_update_morale()
 	if pit.tactics != null:
 		pit.tactics.plan(pit, _map, arena)
+	SquadMemory.end_for(pit)
 	ordered.append_array(others)
 	return ordered
 
@@ -138,6 +140,17 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 	var e: EnemyAgent = mind.agent
 	e.pos = h.pos
 	e.sees = SquadBonnet.sees(_map, pit, e.pos)  # n40: over its car
+	var knows: SquadMemory = SquadMemory.of(pit)
+	if knows == null:
+		return _act(mind, h, arena, rng)
+	knows.show(e, pit)  # n43: his true position only to a member that sees him
+	var shot: Shot = _act(mind, h, arena, rng)
+	knows.restore(pit)
+	return shot
+
+
+func _act(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
+	var e: EnemyAgent = mind.agent
 	if mind.walker != null:
 		return mind.walker.step(mind, h, arena, _map)
 	if mind.turret != null:

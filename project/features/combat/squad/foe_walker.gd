@@ -25,7 +25,7 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 			if h.cooldown == 0:
 				e.enter(EnemyAgent.State.ENGAGE)
 			return null
-	var target: Vector2 = arena.rivet.pos
+	var target: Vector2 = SquadMemory.target(arena)
 	var distance: float = h.pos.distance_to(target)
 	var stomp: bool = distance <= e.arch.alt_weapon.reach_m
 	var error: float = distance - e.arch.preferred_m

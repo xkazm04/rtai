@@ -81,7 +81,7 @@ func begin(next: int, tick: int, ticks: int) -> void:
 func wind_up(next: int, ticks: int, mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 	begin(next, arena.tick, ticks)
 	attack_no += 1
-	aim = h.pos.direction_to(arena.rivet.pos)
+	aim = h.pos.direction_to(SquadMemory.target(arena))
 	mind.agent.vel = Vector2.ZERO
 	mind.agent.enter(EnemyAgent.State.WINDUP, ticks)
 	h.swing_tick = arena.tick
@@ -99,8 +99,9 @@ func winding(
 	h.swing_left = maxi(left, 0)
 	mind.agent.state = EnemyAgent.State.WINDUP
 	mind.agent.timer = left
-	if left > lock and h.pos.distance_to(arena.rivet.pos) > 0.01:
-		aim = h.pos.direction_to(arena.rivet.pos)
+	var at: Vector2 = SquadMemory.target(arena)
+	if left > lock and h.pos.distance_to(at) > 0.01:
+		aim = h.pos.direction_to(at)
 	h.facing = aim
 	mind.agent.facing = aim
 	return left > 0
@@ -151,7 +152,7 @@ func stand(mind: SquadMind, h: Fighter, arena: CombatArena) -> void:
 	pose = WALK
 	mind.agent.vel = Vector2.ZERO
 	mind.agent.state = EnemyAgent.State.ENGAGE
-	h.facing = h.pos.direction_to(arena.rivet.pos)
+	h.facing = h.pos.direction_to(SquadMemory.target(arena))
 
 
 ## One tick of walking at velocity `want` (kept off its mates and out of the props).

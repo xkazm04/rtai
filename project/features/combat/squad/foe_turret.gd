@@ -52,7 +52,7 @@ func _watch(e: EnemyAgent, h: Fighter, arena: CombatArena) -> bool:
 		var squad: ArenaSquad = arena.squad_ai
 		if squad != null and FoeSigScan.active(e.arch, squad.pit.roster):
 			_scan = FoeSigScan.new()
-	return _scan == null or _scan.watch(e, h, arena.rivet.pos, e.arch.sig)
+	return _scan == null or _scan.watch(e, h, SquadMemory.target(arena), e.arch.sig)
 
 
 func _aim(e: EnemyAgent, h: Fighter) -> void:

@@ -144,7 +144,9 @@ static func starts(arena: CombatArena, e: EnemyAgent, told: int, flight: int = 0
 ## The same for a shell or a rocket: its tell, then its flight to where Rivet stands now.
 static func launches(arena: CombatArena, e: EnemyAgent) -> bool:
 	var speed: float = maxf(1.0, e.arch.weapon.speed_mps)
-	var flight: int = ceili(e.pos.distance_to(arena.rivet.pos) / speed * SimClock.TICK_RATE)
+	var flight: int = ceili(
+		e.pos.distance_to(SquadMemory.target(arena)) / speed * SimClock.TICK_RATE
+	)
 	return starts(arena, e, e.arch.telegraph_ticks, flight)
 
 
