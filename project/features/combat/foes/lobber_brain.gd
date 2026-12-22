@@ -76,7 +76,7 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 			stand(mind, h, arena)
 	if not arena.rivet.alive():
 		return
-	if NewFoePace.close_ready(self, e, arena.tick, e.sees and dist <= row.num("swat_m")):
+	if NewFoePace.close_ready(self, e, arena.tick, e.sees and dist <= row.num("swat_m"), arena):
 		wind_up(P_SWAT, row.ticks("swat_tell_s"), mind, h, arena)
 		pose = TELL_B
 		arena.announce_tell(e.arch.alt_weapon.id)

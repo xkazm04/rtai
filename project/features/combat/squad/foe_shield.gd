@@ -37,6 +37,8 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 		return
 	if absf(h.facing.angle_to(to)) > e.arch.turn_rad_per_tick:
 		return
+	if not SquadConductor.starts(arena, e, e.arch.telegraph_ticks + LUNGE_TICKS):  # n43
+		return
 	e.vel = Vector2.ZERO
 	e.aim = h.facing
 	h.swing_tick = arena.tick

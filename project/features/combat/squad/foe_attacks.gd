@@ -84,6 +84,8 @@ static func swing(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRou
 		var reach: float = e.arch.weapon.reach_m + arena.rivet.radius_m
 		if not e.sees or to.length() > reach or e.cooldown > 0 or _wary(e, arena):
 			return
+		if not SquadConductor.starts(arena, e, e.arch.telegraph_ticks):  # n43: not its beat
+			return
 		h.swing_tick = arena.tick
 		h.swing_left = e.arch.telegraph_ticks
 		e.aim = to.normalized()

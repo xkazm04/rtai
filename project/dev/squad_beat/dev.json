@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "04",
+  "purpose": "n43 conductor: the gauntlet with a read-only log of when each enemy attack was told, due and arrived, for the beat of group fights before and after.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}

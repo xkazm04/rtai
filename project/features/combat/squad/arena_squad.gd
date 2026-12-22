@@ -25,6 +25,7 @@ var _fallen: float = 0.0
 func _init(map: GuardRouteMap) -> void:
 	set_route_map(map)
 	pit.tactics = SquadTactics.shipped()  # n39 --squad-tactics (null = off)
+	pit.conductor = SquadConductor.shipped()  # n43 --conductor-n43 (null = off)
 
 
 func set_route_map(map: GuardRouteMap) -> void:
@@ -98,7 +99,7 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 			mind.agent.token = false
 	minds = active
 	_schedule()
-	EnemySquad.assign(shooters, pit.rivet_pos, pit.roster, EnemySquad.ranged(pit.agents))
+	EnemySquad.hand_out(arena, shooters)
 	_update_morale()
 	if pit.tactics != null:
 		pit.tactics.plan(pit, _map, arena)
@@ -154,9 +155,9 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 		shot = (mind.sig as FoeSigPlant).step(mind, h, self, _map)
 	elif not gaits.close.step(mind, h, arena, _map, pit):
 		var desired: Vector2 = shield_cover.velocity(mind, self, _map, _fallen)
-		desired = SquadEntry.paced(pit, e, desired)  # n39: an entry flanker's closing run
+		desired = ConductorCheck.steer(e, pit, SquadEntry.paced(pit, e, desired))  # n43, n39
 		if h.swing_left > 0:
-			desired = Vector2.ZERO
+			desired = ConductorCheck.draw_back(e, pit)  # n43: zero but on top of him
 		if not plant_no_separation and not mind.mobile_goal.is_finite():
 			var gap: float = EnemyMotor.SEPARATION_GAP_M if e.melee() else SquadMind.SPACING_GAP_M
 			var push: Vector2 = EnemyMotor.separation(e, pit.agents, pit, gap, true)
