@@ -35,13 +35,9 @@ static func apply(rig: CutRig, card: Sprite2D) -> void:
 	if MotionPolicy.reduced() or rig.dead:
 		return
 	var path: String = card.get_meta(RivetFrames.ON, "")
-	var armed: PackedVector4Array = (
-		RivetSoles.of(path) if rig.gun_out and RivetHalves.on() else NO_GUN
-	)
-	if (
-		armed.is_empty()
-		and (rig.gun_out or path.get_file() not in [RivetWalk.STRIP, RivetWalk.RUN])
-	):
+	var gun: bool = rig.gun_out and card == rig.head_card  # n43: an action's own legs carry none
+	var armed: PackedVector4Array = RivetSoles.of(path) if gun and RivetHalves.on() else NO_GUN
+	if armed.is_empty() and (gun or path.get_file() not in [RivetWalk.STRIP, RivetWalk.RUN]):
 		return
 	if plant == null:
 		plant = RivetPlant.new()

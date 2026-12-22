@@ -2,7 +2,9 @@ class_name HalvesRun
 extends Node
 ## One take of the halves course: an empty street, a weapon in hand, one act on the run.
 
+## A hit on the claw is a heavy one (his drawn hit, RivetBeatRows.HEAVY), with a gun a light one.
 const HIT_HP: float = 8.0
+const HEAVY_HP: float = 40.0
 
 var hands: HalvesInput = HalvesInput.new()
 var turn: float = 0.0
@@ -82,7 +84,8 @@ func step(heading: float, age: int, fresh: bool) -> void:
 			if age == 0:
 				arena.rivet.hp = arena.rivet.max_hp
 				arena.hit_dir = dir.rotated(PI * 0.75)
-				arena.damage(arena.rivet, HIT_HP, 0, &"pistol")
+				var hp: float = HIT_HP if arena.gun != null else HEAVY_HP
+				arena.damage(arena.rivet, hp, 0, &"pistol")
 	_session.step()
 	_view.focus = arena.rivet.pos
 
