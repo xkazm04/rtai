@@ -28,17 +28,23 @@ var _from_s: float
 ## His dodge begins, along ground direction `dir`: `rig` draws it from its next pose on.
 static func begin(rig: CutRig, dir: Vector2) -> void:
 	rig.remove_meta(META)
-	var art: String = ViewMode.shared().art
-	for m: RivetDodgeMove in moves():
-		if not LaunchArgs.on(m.flag) or not RivetStrips.has_file(m.path(art)):
-			continue
-		var d: RivetDodge = RivetDodge.new()
-		d.move = m
-		d.along = dir.normalized()
-		d.octant = posmod(roundi(d.along.angle() / (PI * 0.25)), 8)
-		d._from_s = rig.t_alive
-		rig.set_meta(META, d)
+	var m: RivetDodgeMove = drawn(ViewMode.shared().art)
+	if m == null:
 		return
+	var d: RivetDodge = RivetDodge.new()
+	d.move = m
+	d.along = dir.normalized()
+	d.octant = posmod(roundi(d.along.angle() / (PI * 0.25)), 8)
+	d._from_s = rig.t_alive
+	rig.set_meta(META, d)
+
+
+## The dodge the launch flags ask for under `art`, null = the old roll cell.
+static func drawn(art: String) -> RivetDodgeMove:
+	for m: RivetDodgeMove in moves():
+		if LaunchArgs.on(m.flag) and RivetStrips.has_file(m.path(art)):
+			return m
+	return null
 
 
 ## The dodge `rig` draws now, null outside one.

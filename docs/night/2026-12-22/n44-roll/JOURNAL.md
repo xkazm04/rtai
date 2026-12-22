@@ -120,3 +120,8 @@ pitch, the column of the run whose legs match the last drawing (`exit_cols`: the
 up), his run starts there, and for 12 ticks out of a dodge the run's grid is drawn instead of the walk's, with at least 2.5
 strides a second so he drives off rather than hangs in one cell. Tick by tick, all eight ways, both pitches: lunge,
 push-off (3 ticks), flight (3), contact. No upright cell left. It is render only.
+
+The rival also went through the game (same street, seed, camera and player, both as the clay dummy, p70):
+`C:\Users\kazda\kiro\gtai-masters\n44\roll\rival_over_own.png`, the somersault in rows 1, 3, 5, the shoulder roll under it.
+It loses where I said: toward us and away it is a round thing with everything on one axis, while the shoulder roll's
+legs come over to one side and say which way he turns.
