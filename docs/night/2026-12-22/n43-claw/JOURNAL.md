@@ -108,3 +108,16 @@ by the dome against the strike grid of the same pitch.
 - With him smaller the hold still closes: largest gap in the grip 0.14 m in eight facings.
 - Honest limit of that number: the code puts the neck on the drawn grip point, so it proves the two
   are drawn together, not that it looks held. The films are the test of that.
+
+## Cycle 6 (05:15) - what the hit-stop really froze
+
+- Worst thing (looking for the director's question, does the claw still reach): facing the camera the
+  backhand did not touch the man in front of him. The trace: the sim's hit lands on tick 5 of the
+  swing and the hit-stop holds the *next* picture (tick 199, seven frames of film), where the fist
+  had already given way to the flung-open follow-through. My "2.5 ticks" of cycle 2 was one short.
+- Fix: 3.5 ticks, as long as the jab's own contact cell; a test pins the frozen frame.
+- The slam's chop line and the three claw rakes no longer cross a man he has just seized.
+- Found for halves, not touched here: its size correction matches strikes to his run, but his
+  standing strip is painted larger than his run, so he shrank into every blow thrown standing.
+- Correction to my own numbers: the yard's 1.72 m is not the end of the reach. A body is 0.45 m, the
+  claw 1.4 m: the edge is 1.85 m.
