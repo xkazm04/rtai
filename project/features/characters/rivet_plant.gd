@@ -13,6 +13,9 @@ const KEEP: float = 0.73
 const RUN_REACH: float = 28.5
 const WALK_REACH: float = 13.0
 const TURN_REACH: float = 34.5
+## n43: an armed boot running down a diagonal. Under a gun there is less leg to bend: further, the
+## planted leg is squashed.
+const ARMED_TURN_REACH: float = 13.0
 const NO_GUN: PackedVector4Array = []
 const PAIR_FROM: PackedInt32Array = [-1, 0, 2, -1, -1, 4, 6, -1]
 
@@ -128,6 +131,9 @@ func _place(rig: CutRig, card: Sprite2D, cell: Vector2i, armed: PackedVector4Arr
 	var ink: Vector3 = contact(cell, running, ph, step, art, armed)
 	var shift: Vector2 = Vector2(ink.x, ink.y) * pixel
 	var limit: float = RUN_REACH if running else (TURN_REACH if cell.y % 4 == 1 else WALK_REACH)
+	if not armed.is_empty() and cell.y % 4 == 1:
+		limit = ARMED_TURN_REACH
+		shift = shift.limit_length(pixel * limit)
 	shift = _follow(card, shift, pixel * limit, rig.t_alive, ink.z)
 	if not shift.is_zero_approx():
 		_legs.pose(card, shift, ink.z, running, not armed.is_empty())
