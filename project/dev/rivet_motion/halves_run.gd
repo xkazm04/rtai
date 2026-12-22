@@ -22,7 +22,7 @@ var _home: Vector2
 func open(act: String, ppm: int) -> bool:
 	process_priority = 2000  # the rival bends what every pose of the frame left
 	_act = act.get_slice(":", 0)
-	var weapon: StringName = MeleeTable.CLAW if _act == "claw" else &"pistol"
+	var weapon: StringName = MeleeTable.CLAW if _act in ["claw", "roll"] else &"pistol"
 	if act.contains(":"):
 		weapon = StringName(act.get_slice(":", 1))
 	var run: GauntletRun = GauntletRun.new()
@@ -81,6 +81,8 @@ func step(heading: float, age: int, fresh: bool) -> void:
 			hands.press = &"reload" if age == 0 else &""
 		"fire":
 			hands.press = &"fire" if age >= 0 and age % 16 < 2 else &""
+		"roll":
+			hands.press = &"roll" if age == 0 else &""
 		"hit":
 			if age == 0:
 				arena.hit_dir = dir.rotated(PI * 0.75)
