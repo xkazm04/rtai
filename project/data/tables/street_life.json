@@ -1,0 +1,1710 @@
+{
+  "doc": "n43 street (--street-n43): the life on the pavements, draw only. sheets: where the windows, doors, gates, drawn awnings and upper panes sit in each facade sheet (px in the file; cells = its bays, ground_y = where the ground storey starts), so shutters, awnings, faces and people going in and out meet the drawn wall. scenes: small loops people play; each role picks one of `who` by a hash of its place, stands at `at` (x m from the scene's middle, y 0..1 from the wall to the kerb) and repeats its beats (pose, facing, seconds; `to` = walk to this offset in m / share). errand: the passer-by every front may add in the lane by the kerb. mixes: the scenes a gauntlet front may hold, the city's under `city`. timing: seconds and metres of the alarm (CALM, FLEE, SHUT, PEEK).",
+  "fronts": [
+    {
+      "id": "retail",
+      "scenes": [
+        "vendor",
+        "argument",
+        "window_shop",
+        "awning",
+        "chat",
+        "sweep"
+      ],
+      "sheet": "shop_half"
+    },
+    {
+      "id": "arcade",
+      "scenes": [
+        "chat",
+        "argument",
+        "awning",
+        "reader",
+        "vendor",
+        "window_shop"
+      ],
+      "sheet": "shop_storeys"
+    },
+    {
+      "id": "glass",
+      "scenes": [
+        "chat",
+        "phone",
+        "reader",
+        "argument",
+        "smoke"
+      ],
+      "sheet": "glass_storeys"
+    },
+    {
+      "id": "office",
+      "scenes": [
+        "smoke",
+        "argument",
+        "reader",
+        "chat",
+        "phone"
+      ],
+      "sheet": "office_storeys"
+    },
+    {
+      "id": "depot",
+      "scenes": [
+        "smoke",
+        "argument",
+        "sweep",
+        "chat"
+      ],
+      "sheet": "dock_b_storeys"
+    },
+    {
+      "id": "masonry",
+      "scenes": [
+        "smoke",
+        "reader",
+        "argument",
+        "chat"
+      ],
+      "sheet": "tall"
+    },
+    {
+      "id": "city",
+      "scenes": [
+        "argument",
+        "window_shop",
+        "chat",
+        "reader",
+        "smoke",
+        "sweep",
+        "awning",
+        "vendor"
+      ],
+      "sheet": "shop_half"
+    }
+  ],
+  "scenes": [
+    {
+      "half_m": 1.8,
+      "id": "argument",
+      "roles": [
+        {
+          "at": [
+            -0.52,
+            0.5
+          ],
+          "beats": [
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 1.1
+            },
+            {
+              "face": "e",
+              "mark": "rant",
+              "pose": "fling",
+              "s": 0.8
+            },
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 0.45
+            },
+            {
+              "face": "e",
+              "mark": "rant",
+              "pose": "fling",
+              "s": 0.65
+            },
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 1.7
+            },
+            {
+              "face": "w",
+              "pose": "walk",
+              "s": 0.7,
+              "to": [
+                -0.6,
+                0
+              ]
+            },
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 0.9
+            },
+            {
+              "face": "e",
+              "pose": "walk",
+              "s": 0.6,
+              "to": [
+                0,
+                0
+              ]
+            },
+            {
+              "face": "e",
+              "mark": "rant",
+              "pose": "fling",
+              "s": 1
+            },
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 1.4
+            }
+          ],
+          "who": [
+            "punk",
+            "suit",
+            "cap"
+          ]
+        },
+        {
+          "at": [
+            0.52,
+            0.5
+          ],
+          "beats": [
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 2.1
+            },
+            {
+              "face": "w",
+              "mark": "rant",
+              "pose": "fling",
+              "s": 0.7
+            },
+            {
+              "face": "w",
+              "pose": "hush",
+              "s": 1.1
+            },
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 0.9
+            },
+            {
+              "face": "w",
+              "mark": "rant",
+              "pose": "fling",
+              "s": 0.6
+            },
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 1.8
+            },
+            {
+              "face": "sw",
+              "pose": "stand",
+              "s": 0.8
+            },
+            {
+              "face": "w",
+              "mark": "rant",
+              "pose": "fling",
+              "s": 0.8
+            },
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 0.9
+            }
+          ],
+          "who": [
+            "worker",
+            "shopper",
+            "elder"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 2.4,
+      "id": "vendor",
+      "prop": "newsstand",
+      "roles": [
+        {
+          "at": [
+            0.95,
+            0.75
+          ],
+          "beats": [
+            {
+              "face": "s",
+              "item": "paper",
+              "mark": "call",
+              "pose": "fling",
+              "s": 0.9
+            },
+            {
+              "face": "s",
+              "item": "paper",
+              "pose": "stand",
+              "s": 1.4
+            },
+            {
+              "face": "sw",
+              "item": "paper",
+              "mark": "call",
+              "pose": "fling",
+              "s": 0.8
+            },
+            {
+              "face": "w",
+              "item": "paper",
+              "pose": "stand",
+              "s": 1.9
+            },
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 1.2
+            },
+            {
+              "face": "s",
+              "item": "paper",
+              "pose": "stand",
+              "s": 0.8
+            },
+            {
+              "face": "se",
+              "item": "paper",
+              "mark": "call",
+              "pose": "fling",
+              "s": 0.8
+            },
+            {
+              "face": "s",
+              "item": "paper",
+              "pose": "stand",
+              "s": 1.8
+            }
+          ],
+          "who": [
+            "cap"
+          ]
+        },
+        {
+          "at": [
+            1.75,
+            0.7
+          ],
+          "beats": [
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 1.6
+            },
+            {
+              "face": "w",
+              "pose": "hush",
+              "s": 0.8
+            },
+            {
+              "face": "w",
+              "item": "paper",
+              "pose": "stand",
+              "s": 1.4
+            },
+            {
+              "face": "s",
+              "item": "read",
+              "pose": "stand",
+              "s": 6.4
+            },
+            {
+              "face": "sw",
+              "item": "read",
+              "pose": "stand",
+              "s": 1.2
+            }
+          ],
+          "who": [
+            "hat",
+            "suit",
+            "shopper"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 1.3,
+      "id": "chat",
+      "roles": [
+        {
+          "at": [
+            -0.42,
+            0.45
+          ],
+          "beats": [
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 2.4
+            },
+            {
+              "face": "e",
+              "pose": "hush",
+              "s": 0.9
+            },
+            {
+              "face": "se",
+              "pose": "stand",
+              "s": 1.8
+            },
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 2
+            },
+            {
+              "face": "e",
+              "pose": "fling",
+              "s": 0.45
+            },
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 1.6
+            }
+          ],
+          "who": [
+            "shopper",
+            "jogger",
+            "hood"
+          ]
+        },
+        {
+          "at": [
+            0.42,
+            0.5
+          ],
+          "beats": [
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 1.3
+            },
+            {
+              "face": "w",
+              "pose": "fling",
+              "s": 0.4
+            },
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 2.6
+            },
+            {
+              "face": "sw",
+              "pose": "stand",
+              "s": 1.5
+            },
+            {
+              "face": "w",
+              "pose": "hush",
+              "s": 0.8
+            },
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 2.2
+            }
+          ],
+          "who": [
+            "elder",
+            "hat",
+            "worker"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 1.6,
+      "id": "window_shop",
+      "roles": [
+        {
+          "at": [
+            -0.5,
+            0.1
+          ],
+          "beats": [
+            {
+              "face": "n",
+              "pose": "stand",
+              "s": 3.4
+            },
+            {
+              "face": "n",
+              "pose": "hush",
+              "s": 1.2
+            },
+            {
+              "face": "e",
+              "pose": "walk",
+              "s": 0.9,
+              "to": [
+                0.95,
+                0
+              ]
+            },
+            {
+              "face": "n",
+              "pose": "stand",
+              "s": 3
+            },
+            {
+              "face": "ne",
+              "pose": "stand",
+              "s": 1.2
+            },
+            {
+              "face": "n",
+              "pose": "stand",
+              "s": 1
+            },
+            {
+              "face": "w",
+              "pose": "walk",
+              "s": 0.9,
+              "to": [
+                0,
+                0
+              ]
+            }
+          ],
+          "who": [
+            "shopper",
+            "suit",
+            "jogger"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 1.4,
+      "id": "phone",
+      "roles": [
+        {
+          "at": [
+            -0.55,
+            0.6
+          ],
+          "beats": [
+            {
+              "face": "se",
+              "pose": "hush",
+              "s": 3.6
+            },
+            {
+              "face": "se",
+              "mark": "rant",
+              "pose": "fling",
+              "s": 0.5
+            },
+            {
+              "face": "se",
+              "pose": "hush",
+              "s": 2.8
+            },
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 0.9
+            },
+            {
+              "face": "sw",
+              "pose": "hush",
+              "s": 3.2
+            }
+          ],
+          "who": [
+            "suit",
+            "jogger",
+            "punk"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 0.7,
+      "id": "reader",
+      "roles": [
+        {
+          "at": [
+            0,
+            0.25
+          ],
+          "beats": [
+            {
+              "face": "s",
+              "item": "read",
+              "pose": "stand",
+              "s": 5.5
+            },
+            {
+              "face": "sw",
+              "item": "paper",
+              "pose": "stand",
+              "s": 1.2
+            },
+            {
+              "face": "s",
+              "item": "read",
+              "pose": "stand",
+              "s": 4.5
+            },
+            {
+              "face": "se",
+              "item": "read",
+              "pose": "stand",
+              "s": 1
+            }
+          ],
+          "who": [
+            "hat",
+            "elder",
+            "suit"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 0.7,
+      "id": "smoke",
+      "roles": [
+        {
+          "at": [
+            0,
+            0.15
+          ],
+          "beats": [
+            {
+              "face": "s",
+              "item": "smoke",
+              "pose": "hush",
+              "s": 0.8
+            },
+            {
+              "face": "s",
+              "item": "smoke",
+              "pose": "stand",
+              "s": 2.6
+            },
+            {
+              "face": "se",
+              "pose": "stand",
+              "s": 1.8
+            },
+            {
+              "face": "s",
+              "item": "smoke",
+              "pose": "hush",
+              "s": 0.7
+            },
+            {
+              "face": "sw",
+              "item": "smoke",
+              "pose": "stand",
+              "s": 2.7
+            }
+          ],
+          "who": [
+            "worker",
+            "punk",
+            "hood"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 1.4,
+      "id": "sweep",
+      "roles": [
+        {
+          "at": [
+            -0.6,
+            0.35
+          ],
+          "beats": [
+            {
+              "face": "e",
+              "item": "broom",
+              "pose": "walk",
+              "s": 1.5,
+              "to": [
+                0.55,
+                0.15
+              ]
+            },
+            {
+              "face": "se",
+              "item": "broom",
+              "pose": "stand",
+              "s": 0.8
+            },
+            {
+              "face": "e",
+              "item": "broom",
+              "pose": "walk",
+              "s": 1.4,
+              "to": [
+                1.1,
+                0
+              ]
+            },
+            {
+              "face": "s",
+              "item": "broom",
+              "pose": "stand",
+              "s": 1.7
+            },
+            {
+              "face": "w",
+              "item": "broom",
+              "pose": "walk",
+              "s": 2.6,
+              "to": [
+                0,
+                0
+              ]
+            },
+            {
+              "face": "s",
+              "item": "broom",
+              "pose": "stand",
+              "s": 1.6
+            }
+          ],
+          "who": [
+            "worker",
+            "cap"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 1.3,
+      "id": "awning",
+      "roles": [
+        {
+          "at": [
+            -0.4,
+            0.6
+          ],
+          "beats": [
+            {
+              "face": "s",
+              "pose": "stand",
+              "s": 3
+            },
+            {
+              "face": "se",
+              "pose": "stand",
+              "s": 1.6
+            },
+            {
+              "face": "s",
+              "pose": "stand",
+              "s": 2.2
+            },
+            {
+              "face": "s",
+              "pose": "hush",
+              "s": 0.9
+            },
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 1.6
+            }
+          ],
+          "who": [
+            "hood",
+            "shopper",
+            "cap"
+          ]
+        },
+        {
+          "at": [
+            0.42,
+            0.66
+          ],
+          "beats": [
+            {
+              "face": "sw",
+              "pose": "stand",
+              "s": 2.2
+            },
+            {
+              "face": "s",
+              "pose": "stand",
+              "s": 3.2
+            },
+            {
+              "face": "w",
+              "pose": "stand",
+              "s": 1.7
+            },
+            {
+              "face": "s",
+              "pose": "stand",
+              "s": 2.6
+            }
+          ],
+          "who": [
+            "suit",
+            "jogger",
+            "hat"
+          ]
+        }
+      ],
+      "shelter": true
+    },
+    {
+      "half_m": 0.4,
+      "id": "errand",
+      "roles": [
+        {
+          "at": [
+            0,
+            0.95
+          ],
+          "beats": [
+            {
+              "face": "e",
+              "pose": "walk",
+              "s": 2.7,
+              "to": [
+                3.3,
+                0
+              ]
+            },
+            {
+              "face": "ne",
+              "pose": "stand",
+              "s": 1.8
+            },
+            {
+              "face": "e",
+              "pose": "stand",
+              "s": 0.7
+            },
+            {
+              "face": "w",
+              "pose": "walk",
+              "s": 5.3,
+              "to": [
+                -3.3,
+                0
+              ]
+            },
+            {
+              "face": "sw",
+              "pose": "stand",
+              "s": 1.5
+            },
+            {
+              "face": "s",
+              "pose": "hush",
+              "s": 1.1
+            },
+            {
+              "face": "nw",
+              "pose": "stand",
+              "s": 1.2
+            },
+            {
+              "face": "e",
+              "pose": "walk",
+              "s": 2.7,
+              "to": [
+                0,
+                0
+              ]
+            },
+            {
+              "face": "n",
+              "pose": "stand",
+              "s": 1.4
+            }
+          ],
+          "who": [
+            "jogger",
+            "suit",
+            "cap",
+            "shopper",
+            "hood",
+            "elder",
+            "worker"
+          ]
+        }
+      ]
+    },
+    {
+      "half_m": 0.4,
+      "id": "doorway",
+      "roles": [
+        {
+          "at": [
+            0,
+            0
+          ],
+          "beats": [
+            {
+              "face": "s",
+              "pose": "stand",
+              "s": 3.4
+            },
+            {
+              "face": "sw",
+              "pose": "stand",
+              "s": 1.8
+            },
+            {
+              "face": "s",
+              "item": "smoke",
+              "pose": "hush",
+              "s": 0.8
+            },
+            {
+              "face": "se",
+              "item": "smoke",
+              "pose": "stand",
+              "s": 2.4
+            },
+            {
+              "face": "s",
+              "pose": "stand",
+              "s": 2.2
+            }
+          ],
+          "who": [
+            "worker",
+            "cap",
+            "elder",
+            "shopper",
+            "hood"
+          ]
+        }
+      ]
+    }
+  ],
+  "schema": "gtai.street_life/1",
+  "sheets": [
+    {
+      "art": "res://features/city/art/view/p70/facade_shop_half.png",
+      "cells": 3,
+      "ground_y": 0,
+      "id": "shop_half",
+      "openings": [
+        {
+          "kind": "window",
+          "rect": [
+            22,
+            27,
+            232,
+            79
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            277,
+            27,
+            412,
+            79
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            424,
+            28,
+            490,
+            98
+          ]
+        },
+        {
+          "kind": "awning",
+          "rect": [
+            522,
+            25,
+            758,
+            43
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            537,
+            42,
+            668,
+            79
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            682,
+            43,
+            746,
+            98
+          ]
+        }
+      ]
+    },
+    {
+      "art": "res://features/city/art/view/p70/facade_shop_storeys.png",
+      "cells": 3,
+      "ground_y": 0,
+      "id": "shop_storeys",
+      "openings": [
+        {
+          "kind": "window",
+          "rect": [
+            22,
+            66,
+            232,
+            152
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            277,
+            66,
+            410,
+            152
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            424,
+            66,
+            486,
+            204
+          ]
+        },
+        {
+          "kind": "awning",
+          "rect": [
+            522,
+            60,
+            762,
+            106
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            536,
+            106,
+            668,
+            152
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            682,
+            106,
+            746,
+            204
+          ]
+        }
+      ]
+    },
+    {
+      "art": "res://features/city/art/view/p70/facade_glass_storeys.png",
+      "cells": 4,
+      "ground_y": 72,
+      "id": "glass_storeys",
+      "openings": [
+        {
+          "kind": "pane",
+          "rect": [
+            58,
+            30,
+            104,
+            70
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            140,
+            30,
+            186,
+            70
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            250,
+            2,
+            296,
+            30
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            332,
+            30,
+            378,
+            70
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            444,
+            30,
+            490,
+            70
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            526,
+            2,
+            572,
+            30
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            606,
+            30,
+            652,
+            70
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            688,
+            30,
+            734,
+            70
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            26,
+            102,
+            180,
+            200
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            248,
+            104,
+            336,
+            200
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            402,
+            102,
+            558,
+            200
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            590,
+            102,
+            744,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "art": "res://features/city/art/view/p70/facade_office_storeys.png",
+      "cells": 4,
+      "ground_y": 112,
+      "id": "office_storeys",
+      "openings": [
+        {
+          "kind": "pane",
+          "rect": [
+            54,
+            8,
+            96,
+            46
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            244,
+            8,
+            288,
+            46
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            434,
+            8,
+            478,
+            46
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            674,
+            8,
+            716,
+            46
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            102,
+            62,
+            144,
+            100
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            292,
+            62,
+            336,
+            100
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            482,
+            62,
+            528,
+            100
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            626,
+            62,
+            670,
+            100
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            32,
+            152,
+            172,
+            240
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            222,
+            152,
+            360,
+            240
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            448,
+            160,
+            518,
+            250
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            606,
+            152,
+            740,
+            240
+          ]
+        }
+      ]
+    },
+    {
+      "art": "res://features/city/art/view/p70/facade_dock_b_storeys.png",
+      "cells": 4,
+      "ground_y": 106,
+      "id": "dock_b_storeys",
+      "openings": [
+        {
+          "kind": "pane",
+          "rect": [
+            46,
+            12,
+            74,
+            72
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            90,
+            12,
+            118,
+            72
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            136,
+            12,
+            164,
+            72
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            420,
+            12,
+            448,
+            72
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            518,
+            12,
+            548,
+            72
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            606,
+            12,
+            634,
+            72
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            712,
+            12,
+            740,
+            72
+          ]
+        },
+        {
+          "kind": "gate",
+          "rect": [
+            30,
+            130,
+            172,
+            254
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            646,
+            138,
+            702,
+            254
+          ]
+        }
+      ]
+    },
+    {
+      "art": "res://features/city/art/view/p70/facade_dock_storeys.png",
+      "cells": 4,
+      "ground_y": 80,
+      "id": "dock_storeys",
+      "openings": [
+        {
+          "kind": "pane",
+          "rect": [
+            72,
+            12,
+            122,
+            40
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            240,
+            12,
+            290,
+            40
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            456,
+            12,
+            506,
+            40
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            648,
+            12,
+            698,
+            40
+          ]
+        },
+        {
+          "kind": "gate",
+          "rect": [
+            400,
+            142,
+            560,
+            204
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            652,
+            112,
+            704,
+            204
+          ]
+        }
+      ]
+    },
+    {
+      "art": "res://features/city/art/view/p70/facade_tall.png",
+      "cells": 3,
+      "ground_y": 256,
+      "id": "tall",
+      "openings": [
+        {
+          "kind": "pane",
+          "rect": [
+            108,
+            40,
+            158,
+            68
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            108,
+            84,
+            158,
+            112
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            108,
+            130,
+            158,
+            158
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            108,
+            174,
+            158,
+            202
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            108,
+            218,
+            158,
+            246
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            360,
+            40,
+            410,
+            68
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            360,
+            84,
+            410,
+            112
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            360,
+            130,
+            410,
+            158
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            360,
+            174,
+            410,
+            202
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            360,
+            218,
+            410,
+            246
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            610,
+            40,
+            660,
+            68
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            610,
+            84,
+            660,
+            112
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            610,
+            130,
+            660,
+            158
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            610,
+            174,
+            660,
+            202
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            610,
+            218,
+            660,
+            246
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            36,
+            286,
+            232,
+            346
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            336,
+            296,
+            430,
+            350
+          ]
+        }
+      ]
+    },
+    {
+      "art": "res://features/city/art/view/p70/facade_tall_storeys.png",
+      "cells": 3,
+      "ground_y": 72,
+      "id": "tall_storeys",
+      "openings": [
+        {
+          "kind": "pane",
+          "rect": [
+            108,
+            12,
+            160,
+            58
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            360,
+            12,
+            410,
+            58
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            612,
+            12,
+            664,
+            58
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            36,
+            90,
+            232,
+            188
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            336,
+            106,
+            432,
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "art": "res://features/city/art/view/p70/facade_tenement_storeys.png",
+      "cells": 3,
+      "ground_y": 132,
+      "id": "tenement_storeys",
+      "openings": [
+        {
+          "kind": "pane",
+          "rect": [
+            100,
+            30,
+            162,
+            104
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            352,
+            30,
+            416,
+            104
+          ]
+        },
+        {
+          "kind": "pane",
+          "rect": [
+            604,
+            30,
+            666,
+            104
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            94,
+            158,
+            164,
+            234
+          ]
+        },
+        {
+          "kind": "door",
+          "rect": [
+            346,
+            154,
+            420,
+            256
+          ]
+        },
+        {
+          "kind": "awning",
+          "rect": [
+            550,
+            136,
+            730,
+            184
+          ]
+        },
+        {
+          "kind": "window",
+          "rect": [
+            570,
+            190,
+            712,
+            236
+          ]
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "flinch_s": 0.28,
+    "hear_m": 24,
+    "lift_s": 1.1,
+    "look_m": 6,
+    "news_mps": 45,
+    "peek_open": 0.34,
+    "peek_s": 1.3,
+    "quiet_s": 1.9,
+    "run_mps": 4.6,
+    "shut_after_s": 0.7,
+    "shut_s": 0.3,
+    "stagger_s": 1.3,
+    "step_aside_m": 2.4,
+    "walk_mps": 1.25
+  }
+}

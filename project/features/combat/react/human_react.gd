@@ -135,6 +135,7 @@ func post(rig: CutRig) -> void:
 	var bracing: bool = kind == &"shield" and StreetWalkerCards.hides_parts(rig)
 	var keep_pose: bool = (
 		bracing
+		or StreetCower.keeps(rig, kind)
 		or (kind == &"flinch" and hold_s > 0.0 and StreetWalkerCards.hides_parts(rig))
 		or (
 			kind in [&"flinch", &"stagger"]
@@ -147,6 +148,8 @@ func post(rig: CutRig) -> void:
 		placed = StreetWalkerHit.shield_pose(rig, placed.get_scale())
 	elif kind == &"flinch" and hold_s > 0.0 and card != null:
 		placed = GunKnock.place_card(rig, placed)
+	elif StreetCower.KINDS.has(kind) and keep_pose:
+		placed = StreetCower.ducked(self, rig, placed)
 	var b: Transform2D = Transform2D(rot, scl, 0.0, off)
 	rig.body.transform = b * rig.body.transform
 	var h: Transform2D = (
