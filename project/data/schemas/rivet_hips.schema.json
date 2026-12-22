@@ -117,6 +117,18 @@
       "const": "gtai.rivet-hips/1",
       "type": "string"
     },
+    "starts": {
+      "additionalProperties": {
+        "items": {
+          "maximum": 1.5,
+          "minimum": 0.6,
+          "type": "number"
+        },
+        "minItems": 1,
+        "type": "array"
+      },
+      "type": "object"
+    },
     "upper": {
       "additionalProperties": {
         "additionalProperties": false,
@@ -214,9 +226,10 @@
     }
   },
   "required": [
-    "schema",
     "doc",
     "legs",
+    "schema",
+    "starts",
     "upper"
   ],
   "type": "object"

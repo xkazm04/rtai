@@ -15,6 +15,7 @@ const SHADE: float = 0.7
 const TONE: float = 0.3
 
 static var _sheets: Dictionary[String, Sheet] = {}
+static var _starts: Dictionary[String, PackedFloat32Array] = {}
 static var _loaded: bool = false
 
 
@@ -38,12 +39,23 @@ static func size(path: String, frame: int) -> float:
 	return sheet.sizes[frame] if sheet != null and frame < sheet.sizes.size() else 1.0
 
 
+## How much larger than his run the strip `path` is painted where an action can start from it,
+## facing octant `o`; 0 for any other sheet.
+static func starts(path: String, o: int) -> float:
+	warm()
+	var by_oct: PackedFloat32Array = _starts.get(path, PackedFloat32Array())
+	return 0.0 if by_oct.is_empty() else by_oct[o if by_oct.size() > 1 else 0]
+
+
 ## Reads the table once (a carried weapon's warm-up, RivetStripWarm, or the first cut asked for).
 static func warm() -> void:
 	if _loaded:
 		return
 	_loaded = true
 	var t: DataTable = DataTable.open(TABLE, SCHEMA)
+	var from: Dictionary = t.object(t.raw, "starts")
+	for name: String in from:
+		_starts["%s%s.png" % [RivetStrips.DIR, name]] = _numbers(t.array(from, name))
 	for half: String in [LEGS, UPPER]:
 		var rows: Dictionary = t.object(t.raw, half)
 		for name: String in rows:
@@ -55,14 +67,20 @@ static func warm() -> void:
 			sheet.bronze = t.array(row, "bronze")
 			sheet.head = t.array(row, "head") if row.has("head") else []
 			sheet.to = t.array(row, "to") if row.has("to") else []
-			for k: Variant in t.array(row, "size") if row.has("size") else []:
-				@warning_ignore("return_value_discarded")
-				sheet.sizes.append(float(str(k)))
+			sheet.sizes = _numbers(t.array(row, "size") if row.has("size") else [])
 			for at: String in sheet.cells:  # a borrowed cell's grid is loaded here, not mid-stride
 				if t.object(sheet.cells, at).has("sheet"):
 					@warning_ignore("return_value_discarded")
 					sheet.cut(int(at))
 			_sheets["%s:%s%s.png" % [half, RivetStrips.DIR, name]] = sheet
+
+
+static func _numbers(from: Array) -> PackedFloat32Array:
+	var out: PackedFloat32Array = []
+	for k: Variant in from:
+		@warning_ignore("return_value_discarded")
+		out.append(float(str(k)))
+	return out
 
 
 static func _metal(rows: Array, at: int) -> Color:

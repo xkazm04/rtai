@@ -162,3 +162,29 @@ metal levelled to his run like every other half). No new art.
 A dash begun mid-reload or mid-swing left a ghost of the uncut cell: planted legs beside the running
 ones. The ghost now copies both halves (one flag-gated line in `player_motion_dash_view.gd`). Proved
 by unit test, not yet seen in a take.
+
+## Cycle 13 (05:21): his size is the size he started the blow at
+
+Claw found it, the director relayed it: cycle 8 sized every action to the RUN, but he stands larger
+than he runs, so a standing Rivet shrank into his blow. I had written "standing and running agree";
+true of the pistol, wrong for the bare claw. Standing helmet against the run's, by octant from right,
+clockwise:
+
+| pitch | r | dr | d | dl | l | ul | u | ur |
+|---|---|---|---|---|---|---|---|---|
+| street | 1.05 | 1.10 | 1.12 | 1.06 | 1.08 | 1.07 | 1.01 | 1.17 |
+| boss (with the strips' x1.15) | 0.92 | 1.01 | 1.04 | 1.06 | 1.11 | 1.11 | 1.11 | 1.04 |
+
+- `RivetSize` (new, 43 lines): remembers the strip he is on while no action plays; an action is drawn
+  at that strip's size and keeps it to its end. Starting or stopping to walk mid-blow changes his
+  legs, not his size. The next blow takes the size of what he does then.
+- The table's `starts` holds every strip an action can start from, armed ones too: the electro gun's
+  run is 0.85 of the bare run, the assault rifle's 0.89, so their reloads are now smaller, not larger.
+- Merged n43-claw first; its blows count as a grid (its change), its three stated sizes are kept.
+- Tests: stand, run, stand to run, run to stand, eight facings, both pitches: within 0.2 %.
+- Blades: swings were levelled to the pistol run's metal and flashed orange against the greyer blade
+  run; now to that blade's own run.
+- Looked at the lunge at the boss pitch because it seems huge: helmet 145 px against 142 in the run.
+  It is the wide stance. Left alone.
+- The sheets of 05:33 (tree of this cycle): the heavy hit now shows in all eight headings on running
+  legs, the claw holds one size in the street.
