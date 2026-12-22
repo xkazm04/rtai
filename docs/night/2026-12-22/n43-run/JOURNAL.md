@@ -150,3 +150,6 @@ with the spot. 05:15 to 07:12 lost: the tool call hung, nothing ran.
 
 Unit gate red for one reason: conductor's beat gauge does not parse beside hunt's `_arrange(args)`. Renamed the
 gauge's helper (`c9bf1a44e`), guard green. Scenarios 67 of 67 in three runs, lint green, takes replaced, report written.
+
+One batch on the final code (seeds 1 to 4, 16 runs, two pieces under 4 minutes): quiet mean wave 6.9, scrap 70, 5 of 8
+end at the first boss; loud 8.5, 54, 0 of 8. Same end waves and scrap as b7 on those seeds. The roads pay in different things.

@@ -6,8 +6,8 @@
    from two or three cards on a map: who stands there, the goal, the pay, the risk, and where that way can lead.
 2. A wave is no longer always "kill everyone". Five goals: clear the street, clear it in 22 s, drop the caller who
    keeps bringing groups, hold out 25 s, take the guns. When the goal is met, the rest run off the street unpaid.
-3. Five waves are an act with its boss in sight at the end. Quiet roads pay less, loud roads pay more, and the
-   run-end card names the road you took. Flag off: the gauntlet is as on main.
+3. Five waves are an act with its boss in sight at the end. Quiet roads pay scrap and repairs, loud roads pay
+   upgrade cards and arms, and the run-end card names the road you took. Flag off: the gauntlet is as on main.
 
 See it (PLAY by hand; opens on the second screen):
 `node tools/dev/run.mjs gauntlet --windowed --run-n43=on --pick-view --seed=3`
@@ -45,26 +45,32 @@ behind cover (it ended up behind Rivet).
 
 ## Measurements
 
-Bots, headless, reach is capped at wave 10. **No depth batch exists on the final code.** The last caller change
-(`176b3e26b`) came after all of them; only 5 caller waves were run on it.
+Bots, headless, all n43 flags on; a run stops at wave 10. Scrap is what the road paid over the run.
 
-| Batch | Road | Reached wave 10 | Mean wave | Scrap |
-|---|---|---|---|---|
-| all n43 flags, seeds 1 to 4, average and expert bot, old risk table | flag off | 3 of 8 | 7.4 | not compared |
-| | safest | 7 of 8 | 9.5 | 75 |
-| | loudest | 3 of 8 | 7.9 | 108 |
-| b7, near-final table, seeds 1 to 8, stopped early | safest | 10 of 16 | 8.1 | 71 |
-| | loudest | 6 of 13 | 8.4 | 60 |
+| Batch | Road | Reached wave 10 | Mean wave | Scrap | Ended at the first boss (wave 5) |
+|---|---|---|---|---|---|
+| **final code**, seeds 1 to 4, average and expert bot | quiet | 3 of 8 | 6.9 | 70 | 5 of 8 |
+| | loud | 4 of 8 | 8.5 | 54 | 0 of 8 |
+| b7 (before `176b3e26b`), seeds 1 to 8, stopped early | quiet | 10 of 16 | 8.1 | 71 | 6 of 16 |
+| | loud | 6 of 13 | 8.4 | 60 | 1 of 13 |
+| early (old risk table), seeds 1 to 4 | flag off | 3 of 8 | 7.4 | - | not counted |
+| | quiet | 7 of 8 | 9.5 | 75 | not counted |
+| | loud | 3 of 8 | 7.9 | 108 | not counted |
 
-The batches are small and use different tables, so do not read the two as a before and after.
-In b7 the loud road no longer earned more scrap than the safe one.
+- **The two roads pay in different things.** Quiet: scrap and repairs. Loud: second upgrade cards and early arms. The
+  quiet run is richer but more often ends at the first boss. Why is a guess (arms and better cards): the number of
+  cards per wave is nearly the same, 1.25 quiet and 1.34 loud.
+- All 16 final-code runs end on the same wave with the same scrap as their b7 twins. The last caller change altered 9 of
+  them in detail and left 7 byte for byte the same (those checked, seeds 1 and 2, had no caller wave).
+- Flag off was not run again on the final code, so there is no fair before and after for depth. The batches are small.
 
-| Caller waves | b6, n 79 | b7, first 38 | final code, n 5 |
+| Caller waves | b6, n 79 | b7, n 38 | final code, n 14 |
 |---|---|---|---|
-| he falls after, median | 10.0 s | 10.9 s | 12.1 s |
-| longest | 45.9 s | 26.8 s | 15.3 s |
-| groups he brings | 1.9 | 1.2 | not taken |
-| bodies in the wave | 16.7 | 13.2 | not taken |
+| he falls after, median | 10.0 s | 10.9 s | 11.9 s |
+| longest | 45.9 s | 26.8 s | 19.2 s |
+| groups he brings | 1.9 | 1.2 | 1.5 |
+| bodies in the wave | 16.7 | 13.2 | 14.1 |
+| health lost | not taken | 15 | 16 |
 
 - Health lost per block in b7, for risk 0 to 4: 13, 17, 24, 37, 49 hp. Risk 5 came up 3 times (13 hp): unknown.
 - Long run, seeds 21 and 22, all n43 flags, random road, health held up: 4 of 4 runs reached wave 22, no script
@@ -103,8 +109,9 @@ On `c9bf1a44e`, or on `176b3e26b` where noted (the only code between them is the
 
 ## Calls for the owner
 
-1. **Should the loud road pay clearly more?** In the last batch it did not. Recommendation: yes, raise the pay of
-   risk 3 and up after one full batch on the final code; leave the fights alone.
+1. **Is it right that the quiet road ends more runs at the first boss?** 5 of 8 quiet bot runs ended there, no loud one.
+   Recommendation: keep it for now, it is what makes the choice matter. If it feels like a trap by hand, put one
+   upgrade card on the quiet road before the boss; do not touch the boss.
 2. **Two stops after a wave (upgrade card, then road) or one?** Recommendation: keep two; they are different
    questions, and the road is one key.
 3. **Make the road the default gauntlet?** Recommendation: play one run by hand first, then yes. Bots cannot say
@@ -115,8 +122,8 @@ On `c9bf1a44e`, or on `176b3e26b` where noted (the only code between them is the
 - **The caller without his pointer:** in a still I can find him by pennant, antenna and pale pack, and because he stands
   with no gun raised. The radio at his mouth does **not** read: in profile his own pack hides the fist. I knew where to
   look, so this is not a fresh pair of eyes.
-- Safe against loud is not yet a real trade (see call 1).
+- The cards do not say that quiet runs tend to end at the first boss; a player learns it by dying there.
 - "Clear in 22 s" is the goal bots miss most; "take the guns" is the one that kills them most.
 - On cards with a wide figure (the rocketeer at the bus stop) the whole crowd is drawn small.
 - Not played by a human tonight; every number here is a bot's.
-- About two hours were lost to two hung tool calls (05:15 and 07:21), which is why the final code has no batch.
+- About two hours were lost to two hung tool calls (05:15 and 07:21).
