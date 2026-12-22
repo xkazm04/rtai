@@ -28,10 +28,11 @@ static func class_of(f: Fighter) -> StringName:
 static func resolve(arena: CombatArena, rivet_vel: Vector2) -> int:
 	var t: BodyTable = table()
 	var n: int = 0
+	if arena.settle != null:  # n43 hunt
+		arena.settle.slide([arena.rivet])
+		arena.settle.slide(arena.hostiles)
 	if not arena.rivet.alive():
 		return 0
-	if arena.settle != null:  # n43 hunt
-		arena.settle.slide(arena.hostiles)
 	for h: Fighter in arena.hostiles:
 		if not h.alive():
 			continue

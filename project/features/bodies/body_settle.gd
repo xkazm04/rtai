@@ -21,7 +21,7 @@ class Slide:
 	var ticks: int
 
 
-## Where every live hostile stood when the tick began, by id.
+## Where every live or still sliding hostile was when the tick began, by id.
 var _from: Dictionary[int, Vector2] = {}
 var _slides: Dictionary[int, Slide] = {}
 
@@ -34,7 +34,7 @@ static func make() -> BodySettle:
 func begin(hostiles: Array[Fighter]) -> void:
 	_from.clear()
 	for h: Fighter in hostiles:
-		if h.alive():
+		if h.alive() or _slides.has(h.id):
 			_from[h.id] = h.pos
 
 
@@ -53,6 +53,12 @@ func place(h: Fighter, walls: ArenaWalls) -> Vector2:
 	for i: int in steps:
 		at = walls.push_out(at + stride, h.radius_m)
 	return at
+
+
+## A man the blow killed is thrown like a living one, for as long as the throw lasts.
+func fall(h: Fighter, walls: ArenaWalls) -> void:
+	if _from.has(h.id):
+		h.pos = place(h, walls)
 
 
 ## A blow throws `h` along `by`; a second one on the way starts the slide again. The first tick of
@@ -79,7 +85,7 @@ func _ease(h: Fighter) -> void:
 	h.pos += by
 	s.left -= by
 	s.ticks -= 1
-	if s.ticks == 0 or not h.alive():
+	if s.ticks == 0:
 		@warning_ignore("return_value_discarded")
 		_slides.erase(h.id)
 

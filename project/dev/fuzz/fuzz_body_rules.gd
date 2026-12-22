@@ -9,10 +9,12 @@ const OUTSIDE_M: float = 1.0
 const OUTSIDE_TICKS: int = 180
 const JUMP_M: float = 1.6
 const STEP_M: float = 0.3
+## A blow may throw a body, but not further than this in one tick: more is seen as a jump.
+const SNAP_M: float = 0.75
 const CORPSE_M: float = 0.8
 const IDLE_TICKS: int = 25 * SimClock.TICK_RATE
 const IDLE_M: float = 0.6
-const POST_REACH_M: float = 12.0
+const POST_REACH_M: float = 8.0
 const DEAF_TICKS: int = 90
 const DEAF_M: float = 0.15
 
@@ -116,6 +118,8 @@ func _step(f: Fighter, kind: String, t: Track, tick: int) -> void:
 	var path: String = "%s to %s in one tick" % [t.pos, f.pos]
 	if f.hurt_tick >= tick - 1:  # a ghost's blow lands before the arena's own tick turns over
 		path += ", thrown by a hit"
+		if step_m > SNAP_M and not (kind == "rivet" and _ghosting()):
+			_note.call(&"snap", kind, path)
 	elif step_m > JUMP_M and not (kind == "rivet" and _ghosting()):
 		_note.call(&"jump", kind, path)
 	var stage: ArenaStage = _play.session.stage

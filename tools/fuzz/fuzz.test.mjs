@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { main, playArgs, rowsOf, scriptErrors, summarise, table } from './fuzz.mjs';
+import { main, overlay, playArgs, rowsOf, scriptErrors, summarise, table } from './fuzz.mjs';
 
 const RUN = { mode: 'survival', seed: 7, waves: 0, controls: 'wheel', profile: 'fuzz', wave_timeout_s: 0, breather: false, loadout: '' };
 const TAPE = { schema: 'gtai.replay/1', run: RUN, flags: ['--n42=on'], fault: { tick: 900 } };
@@ -38,7 +38,11 @@ test('script errors are counted by the first script line they name', () => {
   assert.deepEqual(scriptErrors(log), { 'a/b.gd:12 SCRIPT ERROR: Bad call': 2, 'engine ERROR: engine thing': 1 });
 });
 
+test('a flag given to check replaces the tape\'s own', () => {
+  assert.deepEqual(overlay(['--n42=on', '--hunt-n43=off'], ['--hunt-n43=on']), ['--n42=on', '--hunt-n43=on']);
+});
+
 test('usage errors exit 2 and launch nothing', async () => {
   const runner = () => assert.fail('launched');
-  for (const argv of [[], ['table'], ['play'], ['play', 'no-such.json'], ['hunt', '--minutes=x']]) assert.equal(await main(argv, { runner, out: () => {} }), 2);
+  for (const argv of [[], ['table'], ['play'], ['play', 'no-such.json'], ['check'], ['hunt', '--minutes=x']]) assert.equal(await main(argv, { runner, out: () => {} }), 2);
 });

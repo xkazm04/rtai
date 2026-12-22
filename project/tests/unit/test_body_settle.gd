@@ -75,5 +75,36 @@ func test_a_shove_from_anywhere_is_slid_and_not_jumped() -> void:
 	assert_almost_eq(foe.pos.y, 2.6, 0.001, "the whole length of it")
 
 
+func test_a_man_killed_by_the_blow_is_thrown_like_a_living_one() -> void:
+	var settle: BodySettle = BodySettle.new()
+	var foe: Fighter = _foe(Vector2(-20.0, 0.0))
+	settle.begin([foe])
+	foe.pos += Vector2(0.0, 2.0)
+	foe.hp = 0.0
+	settle.fall(foe, _walls())
+	assert_lt(foe.pos.y, BodySettle.STEP_M + 0.01)
+	for i: int in 30:
+		settle.begin([foe])
+		settle.slide([foe])
+		settle.fall(foe, _walls())
+	assert_almost_eq(foe.pos.y, 2.0, 0.001)
+
+
+func test_a_street_blow_slides_rivet_as_far_as_it_used_to_jump_him() -> void:
+	var bus: EventBus = autofree(EventBus.new())
+	var arena: CombatArena = CombatArena.new(
+		CombatTuning.shipped(), bus, RngRegistry.new(3).stream(&"combat")
+	)
+	arena.settle = BodySettle.new()
+	arena.settle.throw(arena.rivet, Vector2(1.6, 0.0))
+	@warning_ignore("return_value_discarded")
+	ArenaBodies.resolve(arena, Vector2.ZERO)
+	assert_almost_eq(arena.rivet.pos.x, 0.29, 0.01)
+	for i: int in 20:
+		@warning_ignore("return_value_discarded")
+		ArenaBodies.resolve(arena, Vector2.ZERO)
+	assert_almost_eq(arena.rivet.pos.x, 1.6, 0.001)
+
+
 func test_nothing_is_built_with_the_flag_off() -> void:
 	assert_null(BodySettle.make())

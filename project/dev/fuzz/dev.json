@@ -4,6 +4,7 @@
   "purpose": "The hunt: random but plausible gauntlet and survival runs under invariants, each failure shrunk to a short tape that replays (tools/fuzz).",
   "schema": "gtai.dev-manifest/1",
   "users": [
+    "test project/tests/integration/test_fuzz.gd",
     "test project/tests/integration/test_waves_replay.gd",
     "tool tools/fuzz/fuzz.mjs"
   ]

@@ -43,4 +43,20 @@ Same 40 seeds, at most 3600 ticks each, main's defaults, on 225978681:
 
 Rules that were wrong and are fixed: a turret that waits 25 m away is not idle; Kerf's blink is not a jump; a bot that dithers with the stick is not a deaf Rivet (now the stick must hold one direction for 1.5 s).
 
-**Third fault on main, the most common of all: the dead jump.** 28 of 40 runs: `GauntletRest.place` moves a foe killed near a wall to where the whole drawn body has room, up to 4.5 m, in the tick he falls. With `--hunt-n43` he goes there at 9 m/s, inside his fall. The living had the same fault: a dozen places add a blow's whole length to a position in one tick (2.6 m for a stomp). `BodySettle` now slides every one of them over some ticks, the same length and the same way.
+**Third fault on main, the most common of all: the dead jump.** 24 of 40 mutant runs (counted with `build/rules.py` over `hunt.jsonl`): `GauntletRest.place` moves a foe killed near a wall to where the whole drawn body has room, up to 4.5 m, in the tick he falls. With `--hunt-n43` he goes there at 9 m/s, inside his fall. The living had the same fault: a dozen places add a blow's whole length to a position in one tick (2.6 m the furthest seen, a shield robot). `BodySettle` now slides every one of them over some ticks, the same length and the same way.
+
+## Cycle 3 (02:15): before and after on the same 40 seeds
+
+Runs (of 40, mutant, 3600 ticks) in which the rule broke; main's defaults against `--hunt-n43=on` at 5ae72c2c9:
+
+| rule | off | on |
+|---|---|---|
+| a body crosses a wall | 3 | 0 |
+| a body stuck inside a prop | 2 | 0 |
+| a living body jumps over 1.6 m in a tick | 18 | 0 |
+| a dead body jumps over 0.8 m in a tick | 24 | 6 |
+| rule:kind pairs in all | 27 | 6 |
+
+The six left were men killed by the same blow that throws them; they are now thrown like the living. The hunt also showed that **Rivet himself is moved 0.8 to 2 m in one tick by every street melee blow** (`FoeAttacks.strike_hit`), camera and all, while a boss's blow has always slid him over ten ticks. With the flag a street blow slides him the same way and just as far. New rule for it: `snap`, a blow may not move anyone over 0.75 m in a tick.
+
+`fuzz.mjs check <tape>...` answers "is it fixed?": the tape under the rules with this launch's flags, then the same street under eight other hands, because a fix changes the fight and one quiet tape proves little.
