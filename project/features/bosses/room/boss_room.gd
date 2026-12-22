@@ -72,7 +72,10 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_dark(lamps)
 	hull.drop()
-	if is_instance_valid(lights) and shown >= 0 and not _left:
+	if not is_instance_valid(lights):
+		return
+	RoomFigures.clear(lights)
+	if shown >= 0 and not _left:
 		lights.set_grade(_before)
 
 
@@ -100,6 +103,7 @@ func _process(_delta: float) -> void:
 		elif l.handle >= 0:
 			_dark([l])
 	hull.move_to(fight.body.pos)
+	RoomFigures.show_on(lights, fight, hook.rivet_pos())
 	if props != null:
 		props.show_at(lamps, tick)
 
@@ -122,6 +126,8 @@ func _show(index: int, fight: BossFight) -> void:
 	var rows: Array = row["lights"]
 	for r: Dictionary in rows.slice(0, MAX_LAMPS):
 		var l: RoomLamp = RoomLamp.of(r)
+		if MotionPolicy.reduced():
+			l.hold()
 		if hook.embedded and l.follow == &"":
 			continue
 		for o: RoomLamp in old:
@@ -142,6 +148,7 @@ func _show(index: int, fight: BossFight) -> void:
 func _leave() -> void:
 	_left = true
 	hull.drop()
+	RoomFigures.clear(lights)
 	_dark(lamps)
 	lights.fade_grade(_before, roundi(FALL_S / SimClock.TICK_DT))
 	set_process(false)

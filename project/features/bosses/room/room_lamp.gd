@@ -61,6 +61,13 @@ static func of(row: Dictionary) -> RoomLamp:
 	return l
 
 
+## Reduced motion: the lamp hangs still, points one way and never blinks.
+func hold() -> void:
+	sway_m = Vector2.ZERO
+	sweep = 0.0
+	blink_s = 0.0
+
+
 ## A light that stood here a phase ago goes on from where it was (the same follow light).
 func take_over(from: RoomLamp) -> void:
 	_pos = from._pos

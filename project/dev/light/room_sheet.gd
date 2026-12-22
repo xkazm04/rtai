@@ -76,15 +76,18 @@ func _shoot(what: String) -> void:
 	var at: Vector2 = hook.fight.body.pos * SimConst.PX_PER_M
 	var layer: CanvasLayer = game.view.print_stage.actor_layer()
 	at = layer.get_final_transform() * at
+	var him: Vector2 = game.session.stage.arena.rivet.pos * SimConst.PX_PER_M
+	him = layer.get_final_transform() * him
 	var id: String = String(hook.fight.attack.id)
-	shots.append({"stem": stem, "tick": _tick, "attack": id, "at": [at.x, at.y]})
+	var row: Dictionary = {"stem": stem, "tick": _tick, "attack": id}
+	shots.append(row.merged({"at": [at.x, at.y], "rivet": [him.x, him.y]}))
 	await _save(stem + "_lit")
 	get_tree().paused = true
 	var lights: LightLayer = game.view.print_stage.lights
 	var grade: StringName = lights.grade
 	var used: PackedByteArray = lights.pool.used.duplicate()
 	var shown: Array[CanvasItem] = _night(layer)
-	lights.set_grade(&"day")
+	lights.set_grade(&"day")  # an identity grade: its rect (and the figures' lift) is hidden
 	lights.pool.used.fill(0)
 	lights._dirty = true
 	lights.step(lights.last_tick, Vector2.ZERO)

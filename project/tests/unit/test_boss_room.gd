@@ -44,6 +44,35 @@ func test_no_phase_leaves_the_fight_in_the_dark() -> void:
 			assert_gt(on_them, 0, "%s %s: a light stays on the fight" % [id, phase["id"]])
 
 
+## The photosensitivity limit (WCAG 2.3.1): three flashes in any second; a muzzle light is one.
+func test_no_room_flashes_more_than_once_a_second() -> void:
+	var layer: LightLayer = autofree(LightLayer.new())
+	for id: StringName in [&"king", &"kronk", &"torque", &"krump", &"servo"]:
+		for phase: Dictionary in BossRoom.phases_of(BossSpec.shipped(id).arena.id):
+			var periods: Dictionary[float, bool] = {}
+			for row: Dictionary in phase["lights"]:
+				var l: RoomLamp = RoomLamp.of(row)
+				var hz: float = layer.kinds[l.kind]["flicker_hz"]
+				assert_eq(hz, 0.0, "%s: %s does not strobe" % [id, l.kind])
+				if l.blink_s > 0.0:
+					periods[l.blink_s] = true
+			assert_lte(periods.size(), 1, "%s %s: one alarm, all in step" % [id, phase["id"]])
+			for s: float in periods:
+				assert_gte(s, 1.0, "%s %s" % [id, phase["id"]])
+
+
+func test_reduced_motion_holds_every_light_steady() -> void:
+	var l: RoomLamp = RoomLamp.of(
+		{"kind": "room_hazard", "at": [1.0, 0.0], "blink_s": 1.2, "sway_m": [3.0, 1.0]}
+	)
+	assert_false(l.lit(50), "an alarm goes off half the time")
+	l.hold()
+	for i: int in 120:
+		l.step(1, Vector2.ZERO, {})
+		assert_true(l.lit(i))
+	assert_eq(l.spot(), Vector2(1, 0))
+
+
 func test_a_following_light_lags_and_then_arrives() -> void:
 	var l: RoomLamp = RoomLamp.of(
 		{"kind": "room_key", "at": [0.0, 0.0], "follow": "boss", "speed_mps": 6.0}

@@ -27,6 +27,23 @@ uniform vec2 inv_x = vec2(1.0, 0.0);
 uniform vec2 inv_y = vec2(0.0, 1.0);
 uniform vec2 world_px = vec2(0.0);
 uniform float light_relief = 0.85;
+// n43 light: the two fighters of a boss room (foot x m, foot y m, half-width m, height m up the page). A tall body
+// stands out of the pool at its feet, so its upper half sank with the unlit floor behind it: the grade lifts over it.
+uniform int figure_n = 0;
+uniform vec4 figures[2];
+const float FIGURE_EDGE = 1.2;  // the hatched fringe round a figure, m
+const float FIGURE_RELIEF = 0.95;
+
+float figure_keep(vec2 m, float hatch) {
+	float k = 0.0;
+	for (int i = 0; i < figure_n; i++) {
+		vec4 a = figures[i];
+		vec2 d = m - a.xy;
+		d.y += clamp(-d.y, 0.0, a.w);
+		k = max(k, 1.0 - smoothstep(a.z, a.z + FIGURE_EDGE, length(d)));
+	}
+	return k >= 1.0 ? 1.0 : step(hatch, k * 0.98);
+}
 
 void fragment() {
 	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
@@ -42,13 +59,14 @@ void fragment() {
 	if (light_n > 0) {
 		vec2 fw = FRAGCOORD.xy + world_px;
 		vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
-		float cover = light_cover(m, light_hatch(fw));
+		float hatch = light_hatch(fw);
+		float cover = light_cover(m, hatch);
 		float road = streak_on > 0.0 ? 1.0 - smoothstep(0.3, 0.5, l) : 0.0;
 		if (road > 0.0) {
 			// n40: on the soaked road (the dark print) a pool mirrors less and its streak keeps paper
 			cover = max(cover * (1.0 - wet_pool * streak_on * road), streak_cover(m) * streak_on * road);
 		}
-		f = mix(f, 1.0, cover * light_relief);
+		f = mix(f, 1.0, max(cover * light_relief, figure_keep(m, hatch) * FIGURE_RELIEF));
 		lean *= 1.0 - 0.7 * cover;
 	}
 	c *= mix(vec3(1.0), lean > 0.0 ? vec3(1.05, 0.95, 0.78) : vec3(0.84, 0.94, 1.08), abs(lean));

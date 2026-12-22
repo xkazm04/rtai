@@ -67,7 +67,7 @@
                       },
                       "blink_s": {
                         "maximum": 10,
-                        "minimum": 0.7,
+                        "minimum": 1,
                         "type": "number"
                       },
                       "car": {

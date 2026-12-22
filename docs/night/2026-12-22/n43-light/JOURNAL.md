@@ -48,3 +48,18 @@ on main.
   with it, and three seconds after his fall the street gets its own sky back.
 - Tooling: `dev/light/room_sheet.tscn` takes every phase of a fight in one run, each still with a twin at the same
   tick and camera with the room's light off, so contrast is measured on the same pose with the same mask.
+
+## Cycle 3 (02:18-03:00): flashes, reduced motion, contrast (director's two limits)
+
+- Flashes: no room light strobes; Torque's alarms blink in step, one flash every 1.2 s (tested: at most one alarm period
+  a phase, never under 1 s). Muzzle light is unchanged: at most one a second, off under reduced motion. Kronk's lamp
+  swings, it never switches.
+- Reduced motion on: no blink, no sway, no sweep, flames hold a frame (tested).
+- Contrast measured with `dev/light/room_sheet` (same tick, same mask, light off against on). First sheet, 29 wind-ups
+  and strikes: the floor round a boss got lighter but his own body went darker, and 11 of 29 stood out less than main by
+  the mean colour distance (King 43 -> 38). Cause: the dusk grade lifts inside a light on the ground, and a body taller
+  than its pool sticks out of it. Fix: the grade is told where the two fighters stand (`figures`, two capsules) and lifts
+  over their whole bodies.
+- Kronk in the storm wound up at the edge of a lamp that hung between them: his lamp now follows him, Rivet has his own.
+- A lamp between two fighters throws shadows apart from its own middle. Each room now has one high lamp to one side that
+  prints nothing and throws them all one way; Torque's kick lies on the ground as a hatched silhouette.

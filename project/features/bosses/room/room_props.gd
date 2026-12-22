@@ -8,7 +8,7 @@ extends Node2D
 
 const LAMP: String = "res://features/city/art/view/<art>/prop_lamp_post.png"
 const DRUM: String = "res://features/city/art/view/<art>/prop_dock_oil_drums.png"
-const FALLBACK: Dictionary = {"p70": "p55"}
+const FALLBACK: Dictionary = {"p55": "p70", "p70": "p55"}
 ## A strip's five facings; the lamp leans over the floor (facing 0), the drum shows its front.
 const FACINGS: int = 5
 ## Card widths (m), one facing.
@@ -52,7 +52,7 @@ func show_at(now: Array[RoomLamp], tick: int) -> void:
 		lamps = now
 		queue_redraw()
 		_fires.queue_redraw()
-	var frame: int = tick * FPS / SimClock.TICK_RATE
+	var frame: int = 0 if MotionPolicy.reduced() else tick * FPS / SimClock.TICK_RATE
 	if frame != _frame:
 		_frame = frame
 		if lamps.any(func(l: RoomLamp) -> bool: return l.burns()):
