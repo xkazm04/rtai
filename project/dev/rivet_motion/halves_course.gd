@@ -1,13 +1,13 @@
 extends Node
 ## n43 halves (dev): on an empty gauntlet street Rivet runs each of eight headings and acts on the
 ## way. Every `--act` (claw, reload, fire, hit; a comma list; `reload:gatling` names the weapon) is
-## played under every `--view` (tilt70 the street, tilt55 the boss pitch), with `--pair` first with
+## played under every `--view` (tilt70 the street, tilt the boss pitch), with `--pair` first with
 ## --halves-n43 off, then on, with `--rival` also HalvesRival. `--turn=<deg>` the aim off the
 ## heading, `--speed=<0..1>` of the stick, `--sprint`. `--sheets=<abs dir>` saves one contact sheet
 ## a take: crops of him every `--every` ticks over `--span` ticks from the press, a row per heading
 ## (`--rows`), and quits. Without it the first take goes round for a film.
 ## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
-##   --view=tilt70,tilt55 --pair --sheets=<dir>
+##   --view=tilt70,tilt --pair --sheets=<dir>
 
 const NEEDS_WINDOW: bool = true
 const RUN_TICKS: int = 216000
@@ -119,7 +119,8 @@ func _save() -> void:
 		var cell: Vector2i = Vector2i(i % cols, i / cols) * CROP
 		out.blit_rect(_strips[i], Rect2i(Vector2i.ZERO, CROP), cell)
 	_strips.clear()
-	var file: String = "_".join(_takes.pop_front()).replace(":", "-") + ".png"
+	var take: PackedStringArray = _takes.pop_front()
+	var file: String = "_".join(take).replace(":", "-") + ".png"
 	@warning_ignore("return_value_discarded")
 	DirAccess.make_dir_recursive_absolute(_dir)
 	Log.info("halves", "%s (%s)" % [file, error_string(out.save_png(_dir.path_join(file)))])
