@@ -198,3 +198,24 @@ size, read off a grid. (b) The plasma sword's wind-up went purple on my branch o
 sampled at the top of the picture, which there is the glowing blade, and the level pushed blue up.
 Blades are now sampled over the collar.
 Checked and left: the plasma-rifle reload looks large, his helmet is 158 px against 158.
+
+## Cycle 15 (06:00): the look the director asked for, and a loose boot
+
+Sheets at 831a2f44c, 8 facings, both pitches, flag off and on: claw, reload and plasma sword from a
+stand; claw, katana, plasma sword and claw-under-a-hit on the run. 0 SCRIPT ERROR. The claw keeps
+his size out of a stand and out of a run; the wind-ups no longer shrink him; the plasma sword is
+bronze again.
+Found in the zoom: in the street's passing step to the right a dark scrap of the far boot hung
+loose behind his shin (the bottle hand covers the rest of it in the sheet the step is borrowed
+from). Three versions composited: as it was; the scrap dropped; the plasma-sword run's cell (whole
+boot, but a hole at the hips where the fist was, or a flat dark block if filled). Kept: the scrap
+dropped. All 64 street steps composited under the wind-up after it: no other scrap.
+
+## Closing look (06:12): he starts, or stops, in the middle of a strike
+
+New course flag `--change=start|stop` (the stick flips six ticks into the act). Claw, right and
+down-left, both pitches, every 2 ticks: the legs change under him within the strike, his helmet keeps
+its size to the strike's end, the waist holds, no boot is left behind. Not fixed: in the street his
+metal turns redder on the tick he starts walking, because the run sheet is painted redder than the
+stand and the action follows the sheet its legs come from. Between stand and run without a strike
+the same jump is on main.
