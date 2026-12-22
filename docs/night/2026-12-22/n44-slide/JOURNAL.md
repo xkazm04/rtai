@@ -128,3 +128,17 @@ ease-out is an even braking, which is what a skid does. He is down for the safe 
 and he gets up as he stops. The flag now only draws (`sim` is false in its row).
 
 The bots' table in cycle 5 belongs to the retired curve.
+
+## Cycle 7 (14:24 to 14:35): the second blind reader
+
+A second helper, told nothing, six clips (street and boss pitch; sideways, toward us, away): "runs, drops into a low
+feet-first slide with one hand scraping sparks and grooves, pushes up and runs on", for all six. Sure for the boss
+pitch sideways and toward us, fairly sure for the street sideways and toward us and the boss pitch away, "fairly to guess" for the street
+away. The collar in the slide: "a stiff ring" from the side and behind; toward us at the boss pitch it still reads
+as folded cloth to him, in the run as well as in the braking pose.
+
+- "Flips from leaning back to lunging forward": the brake now tips on over the boot and the rise starts tipped back
+  (6 degrees each), so one leads into the other. Still two drawings.
+- "The long shadow barely changes when he lies down": at the boss pitch it is now half as long.
+- Not fixed, drawings: straight toward us on the street the rise is a head on one leg; the slide's metal and build differ from the
+  run's, most of all away from us at the boss pitch, where the run itself is olive (lane stand evens the runs out).
