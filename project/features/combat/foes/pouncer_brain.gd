@@ -68,6 +68,7 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 		var step_m: float = row.num("leap_mps") * SimClock.TICK_DT
 		var eta: int = row.ticks("crouch_s") + ceili(_gap(arena, dist) / step_m)
 		var provoked: bool = provoked_at >= 0 and tick >= provoked_at
+		provoked = provoked and NewFoePace.answers(arena, e, tick + eta)  # n43
 		var holds: bool = NewFoePace.pair_holds(self, e, h, arena)
 		if provoked or (e.token and not holds and book(arena, h, eta)):
 			provoked_at = -1

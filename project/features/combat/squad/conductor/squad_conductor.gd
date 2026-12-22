@@ -21,10 +21,11 @@ const LEAPS: Array[StringName] = [&"pounce", &"hook", &"snap"]
 
 var rules: ConductorRules = ConductorRules.shipped()
 var phase: Phase = Phase.OPEN
-## The tick the phase began.
-var since: int = 0
+var since: int = 0  # the tick the phase began
+var broke_at: int = -100000
 ## No commit lands before this tick (the rest after a phrase, or what a parry earned).
 var free_from: int = 0
+var parts: int = 0  # how many attacks this phrase holds
 var calendar: ConductorCalendar = ConductorCalendar.new()
 var phrases: int = 0
 var broken: int = 0
@@ -36,7 +37,7 @@ var _parries: int = 0
 var _tick: int = 0
 
 
-## Null when the flag is off: every hook is `if conductor != null`.
+## Null when the flag is off.
 static func shipped() -> SquadConductor:
 	return SquadConductor.new() if LaunchArgs.on(FLAG) else null
 
@@ -55,7 +56,6 @@ func plan() -> StringName:
 	return _plan
 
 
-## The row of the plan in force.
 func row() -> ConductorRules.Plan:
 	return rules.plans[_plan]
 
@@ -71,9 +71,14 @@ func part_of(e: EnemyAgent) -> Part:
 	if not commits(e):
 		return Part.FREE
 	var at: int = _cast.index(e.id)
-	if at < 0:
+	if at < 0 and not calendar.has(e.id):
 		return Part.WAIT
 	return Part.LEAD if at == 0 else Part.FOLLOW
+
+
+## True for an attacker that keeps to the waiting ring: no part, or the one before it has not begun.
+func holds_back(e: EnemyAgent) -> bool:
+	return commits(e) and not calendar.has(e.id) and not _cast.on_cue(e.id)
 
 
 ## True for a member whose attack Rivet has to answer by itself (not a burst of small rounds).
@@ -81,9 +86,9 @@ static func commits(e: EnemyAgent) -> bool:
 	return e.melee() or e.arch.weapon.id in HEAVY
 
 
-## True for `ticks` after his parry: the ring recoils, the guns are silent.
+## For `ticks` after his parry: the ring recoils, the guns are silent.
 func earned(tick: int, ticks: int) -> bool:
-	return phase == Phase.EARNED and tick - since < ticks
+	return tick - broke_at < ticks
 
 
 func hushed(tick: int) -> bool:
@@ -100,13 +105,13 @@ func step(arena: CombatArena, ready: Array[EnemyAgent]) -> void:
 		_break(arena)
 	_parries = parries
 	if phase == Phase.REST or phase == Phase.EARNED:
-		if _tick < free_from - rules.beat:
+		if _tick < free_from - rules.cue or hushed(_tick):  # the next steps up while the rest runs
 			return
 		_enter(Phase.OPEN)
 	_fill(pit, ConductorCheck.able(arena, ready))
-	if phase == Phase.PIN and _pinned(pit):
+	if phase == Phase.PIN and (_tick - since >= rules.pin or _cast.pinned(pit, _pinner, since)):
 		_enter(Phase.COMMIT)
-	if phase == Phase.COMMIT and _cast.spent(calendar):
+	if phase == Phase.COMMIT and _cast.spent(self, _tick):
 		phrases += 1
 		_cast.clear()
 		free_from = calendar.latest() + rules.rest
@@ -125,8 +130,7 @@ func keeps(e: EnemyAgent, attacking: bool) -> bool:
 	return admits(e) or (attacking and commits(e))
 
 
-## The start gate of an attacker's own step: a tell of `told` ticks begun now, then `flight` ticks
-## in the air. True with the flag off.
+## The start gate of an attacker's own step: a tell of `told` ticks, then `flight` in the air.
 static func starts(arena: CombatArena, e: EnemyAgent, told: int, flight: int = 0) -> bool:
 	var c: SquadConductor = arena.squad_ai.pit.conductor if arena.squad_ai != null else null
 	return c == null or c.may_commit(e, arena.tick, arena.tick + told + flight, told)
@@ -144,9 +148,10 @@ static func launches(arena: CombatArena, e: EnemyAgent) -> bool:
 ## The one question before a tell: may `e` start an attack that reaches Rivet at `lands`? True
 ## books it. `told`: the ticks its body winds up (-1: all the way to the blow).
 func may_commit(e: EnemyAgent, tick: int, lands: int, told: int = -1) -> bool:
-	if phase != Phase.COMMIT or not _cast.waits(e.id) or lands < free_from:
+	if phase != Phase.COMMIT or not _cast.waits(e.id):
 		return false
-	if not calendar.clear(e.id, lands, rules.beat):
+	_cast.asks(e.id, tick)
+	if lands < free_from or not calendar.clear(e.id, lands, rules.beat):
 		return false
 	calendar.book(e.id, lands, tick + told if told >= 0 else lands)
 	_cast.begun(e.id, tick)
@@ -156,7 +161,7 @@ func may_commit(e: EnemyAgent, tick: int, lands: int, told: int = -1) -> bool:
 ## The same for a blow Rivet asked for by walking up (a rake, a punch, a swat): no part needed,
 ## only a beat of its own and not in the gap a parry earned.
 func may_answer(e: EnemyAgent, lands: int) -> bool:
-	if phase == Phase.EARNED and lands < free_from:
+	if earned(lands, rules.earned):
 		return false
 	return calendar.clear(e.id, lands, rules.beat)
 
@@ -167,13 +172,12 @@ func _enter(next: Phase) -> void:
 
 
 func _fill(pit: EnemyPit, ready: Array[EnemyAgent]) -> void:
-	_cast.drop_late(_tick, rules.patience, calendar)
+	_cast.drop_late(_tick, phase == Phase.COMMIT, self, pit.rivet_pos)
 	var attackers: int = 0
 	for e: EnemyAgent in pit.agents:
 		attackers += int(e.alive() and commits(e))
-	var room: int = rules.size(attackers) - _cast.size()
-	if room > 0 and not _cast.closed(calendar):
-		_cast.take(room, ready, pit, self)
+	parts = rules.size(attackers)
+	_cast.take(parts - _cast.size(), ready, pit, self)
 	if phase == Phase.OPEN and _cast.size() > 0:
 		_pinner = ConductorCast.pinner(ready, pit, self)
 		_enter(Phase.PIN)
@@ -181,19 +185,10 @@ func _fill(pit: EnemyPit, ready: Array[EnemyAgent]) -> void:
 		_enter(Phase.OPEN)
 
 
-## A gun has fired since the pin began, there is none to fire, or it took too long.
-func _pinned(pit: EnemyPit) -> bool:
-	if _pinner < 0 or _tick - since >= rules.pin:
-		return true
-	for e: EnemyAgent in pit.agents:
-		if e.id == _pinner:
-			return e.shot_tick >= since
-	return true
-
-
 func _break(arena: CombatArena) -> void:
 	broken += 1
 	_enter(Phase.EARNED)
+	broke_at = _tick
 	free_from = _tick + rules.earned
 	_cast.clear()
 	_pinner = -1

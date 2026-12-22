@@ -133,6 +133,46 @@ func test_the_ring_steps_back_from_a_parry_and_the_guns_fall_silent() -> void:
 	assert_false(arena.squad_ai.minds[gun.id].agent.token, "no gun holds a token in the hush")
 
 
+func test_whoever_has_no_part_waits_outside_its_own_reach() -> void:
+	_ring(&"robot_thug", 6)
+	var waiting: float = 0.0
+	var seen: int = 0
+	var struck: float = 0.0
+	for i: int in 900:
+		_tick()
+		for h: Fighter in arena.hostiles:
+			var e: EnemyAgent = arena.squad_ai.minds[h.id].agent
+			if now > 120 and conductor.part_of(e) == SquadConductor.Part.WAIT:
+				waiting += h.pos.length()
+				seen += 1
+			elif h.swing_left == 1:
+				struck = maxf(struck, h.pos.length())
+	var reach: float = arena.squad_ai.pit.roster.archetype(&"robot_thug").attack_m
+	assert_gt(waiting / seen, reach + 0.6, "the ring stands off")
+	assert_between(struck, 0.1, reach + 0.5, "the one with the part has stepped in")
+
+
+func test_the_one_that_follows_steps_up_only_when_the_first_has_begun() -> void:
+	_ring(&"robot_thug", 4)
+	var early: int = 0
+	var opened: int = 0
+	for i: int in 900:
+		_tick()
+		for h: Fighter in arena.hostiles:
+			var e: EnemyAgent = arena.squad_ai.minds[h.id].agent
+			if conductor.part_of(e) != SquadConductor.Part.LEAD or conductor.calendar.has(h.id):
+				continue
+			opened += 1
+			for o: Fighter in arena.hostiles:
+				var other: EnemyAgent = arena.squad_ai.minds[o.id].agent
+				if conductor.part_of(other) == SquadConductor.Part.FOLLOW and o != h:
+					early += int(
+						not conductor.calendar.has(o.id) and not conductor.holds_back(other)
+					)
+	assert_gt(opened, 0)
+	assert_eq(early, 0, "while the opener walks in, its follower keeps to the ring")
+
+
 func test_a_lone_attacker_is_not_made_to_wait_for_a_partner() -> void:
 	@warning_ignore("return_value_discarded")
 	_foe(&"robot_thug", Vector2(2.5, 0))
@@ -152,6 +192,17 @@ func test_a_plan_and_a_hint_choose_who_opens_and_never_how_many() -> void:
 	assert_eq(conductor.part_of(agent), SquadConductor.Part.LEAD)
 	conductor.set_plan(&"no_such_plan")
 	assert_eq(conductor.plan(), &"cage", "an unknown plan changes nothing")
+
+
+func test_a_blow_he_drew_on_himself_keeps_the_beat_and_the_gap() -> void:
+	var e: EnemyAgent = arena.squad_ai.mind_for(_foe(&"robot_thug", Vector2(2, 0))).agent
+	conductor.calendar.book(99, 200, 200)
+	assert_false(conductor.may_answer(e, 210), "not onto another one's beat")
+	assert_true(conductor.may_answer(e, 200 + conductor.rules.beat))
+	conductor.broke_at = 100
+	conductor.calendar.wipe()
+	assert_false(conductor.may_answer(e, 100 + conductor.rules.earned - 1), "he earned this gap")
+	assert_true(conductor.may_answer(e, 100 + conductor.rules.earned))
 
 
 func test_the_table_loads_with_every_plan() -> void:

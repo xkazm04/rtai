@@ -108,6 +108,14 @@ static func reads(arena: CombatArena, h: Fighter) -> int:
 	if brain != null:
 		if brain.lands_at >= arena.tick:  # a canister in the air outlives the arm that threw it
 			return brain.lands_at
+		if brain is WinchBrain and brain.phase == WinchBrain.P_REEL:
+			return arena.tick + _haul(brain.row, h.pos.distance_to(arena.rivet.pos))
 		return arena.tick + h.swing_left - 1 if brain.attacking() and h.swing_left > 0 else -1
 	var tell: StanceTell = StanceTell.of(arena, h)
 	return arena.tick + tell.left - 1 if tell != null else -1
+
+
+## The ticks until the punch that ends a haul: he cannot dodge on the cable, so its beat is kept.
+static func _haul(row: NewFoeTable.Row, dist: float) -> int:
+	var pull: float = maxf(dist - row.num("reel_stop_m"), 0.0) / row.num("reel_mps")
+	return ceili(pull * SimClock.TICK_RATE) + row.ticks("haul_tell_s")
