@@ -94,3 +94,15 @@ has seen. With the flag they all go to where he went out of sight.
 - Tried and taken back: a gunman who has just lost him pours the rest of his burst into the corner
   he went round. In the tests no round ever came: every rifle and pistol man has his own signature
   move that decides when he fires, so the hook was dead code.
+
+## 03:40 The kiting bot found a minute of nothing
+
+Kite, seed 43003, wave 4: 3600 ticks without a hit, so the run failed ("combat freeze"). First guess
+wrong: I took `ro34` for a robot thug leaning on a parked car and made claw men walk round a car
+they see him over. That is a real hole and has its test, but the fight played out to the same tick.
+A dump of the man said rocket trooper: after two rockets he must move 3 m, he stood in the block's
+corner, every other site was too near his last launch, so he stood and looked for the rest of the
+fight. Main has the same code. With the flag a cornered trooper fires again from where he stands.
+
+Together with the conductor (seeds 43003-4, attacks a minute): brawl 97 -> 99, camp 64 -> 67,
+turtle 109 -> 123, slip 134 -> 88, kite 87 -> 63 (one of the two stood in the stall above).

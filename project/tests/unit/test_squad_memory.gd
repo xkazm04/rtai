@@ -175,3 +175,19 @@ func test_a_claw_man_who_sees_him_over_a_car_walks_round_it() -> void:
 		_step(arena, tick)
 		nearest = minf(nearest, thug.pos.distance_to(arena.rivet.pos))
 	assert_lt(nearest, 2.6, "he gets to him")
+
+
+## Found by the kiting bot: the wave's last trooper stood in the block's corner for a minute.
+func test_a_cornered_rocket_man_goes_on_firing() -> void:
+	LaunchArgs.parse(ON)
+	var arena: CombatArena = _arena([])
+	arena.squad_ai.pit.bounds = Rect2(-28, -6, 56, 12)
+	arena.rivet.pos = Vector2(23.5, -2.5)
+	var foe: Fighter = arena.squad_ai.spawn_member(arena, Vector2(27.8, 5.8), &"rocket_trooper")
+	foe.pos = Vector2(27.8, 5.8)
+	var last: int = 0
+	for tick: int in range(1, 1801):
+		_step(arena, tick)
+		if arena.squad_ai.minds[foe.id].agent.shot_tick == tick:
+			last = tick
+	assert_gt(last, 1200, "his last rocket is a recent one")

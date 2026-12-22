@@ -159,6 +159,7 @@ func _reposition(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap, search: bool 
 	):
 		_site = _firing_site(e, pit, map)
 	if not _site.is_finite():
+		_shots_here *= int(not e.sees or SquadMemory.of(pit) == null)  # n43: cornered: fire from here
 		if not search or e.sees or not _inward(e, pit, map):
 			e.vel = Vector2.ZERO
 		return
@@ -185,8 +186,7 @@ func _firing_site(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	return fallback
 
 
-## After one full search leg with no route and no sight, take a clear step
-## off the kerb. Resume ordinary walking as soon as a destination returns.
+## After a search leg with no route and no sight: a clear step off the kerb, until there is one.
 func _inward(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
 	if pit.tick != _empty_tick + 1:
 		_empty_since = pit.tick
