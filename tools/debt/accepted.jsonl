@@ -1067,3 +1067,9 @@
 {"branch":"main","date":"2026-12-19","file":"project/dev/field","from":0,"metric":"dev_loc","reason":"Guard the shared field host against nested ticks, cancellation during a score, and focus on a discarded board. Recheck when moving the session boundary into campaign code.","to":47794}
 {"branch":"poof-survey","date":"2026-12-21","file":"project/dev/survey","from":0,"metric":"dev_loc","reason":"poof-survey: new dev tool project/dev/survey (survey captures for the Floor Plan, B3)","to":360}
 {"branch":"n43-hunt","date":"2026-12-21","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":131}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/gauntlet/gauntlet.gd","from":237,"metric":"files_past_soft_cap","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":248}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/survival/survival.gd","from":216,"metric":"files_past_soft_cap","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":226}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":1493}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/gauntlet","from":3290,"metric":"dev_loc","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":3301}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/survival","from":332,"metric":"dev_loc","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":342}
+{"branch":"n43-hunt","date":"2026-12-22","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n43 hunt: the fuzzer is a dev tool (project/dev/fuzz)","to":1506}
