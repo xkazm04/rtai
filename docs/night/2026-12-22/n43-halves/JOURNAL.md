@@ -60,3 +60,14 @@ Two approaches:
 - Rival B is built (`dev/rivet_motion/halves_rival.gd`, `--rival`), not yet compared.
 - Lost a capture slot: the run started while `rivet_halves.gd` had a wrong name in it. From now on
   the unit tests pass before a capture is queued and the scripts rest until it is over.
+
+## Cycle 4 (02:20): blades, and one metal
+
+- Found with a unit test over eight facings and both pitches: a blade swung on the run plants him
+  too, and on the diagonals it shows a standing facing cell. 96 blade cells are cut now (katana,
+  plasma sword, chainsaw, baton; street and boss pitch).
+- Both halves are drawn in the metal of the running grid he is in (measured on the same body part,
+  his legs), so his colour does not jump when a strike or a reload starts or ends.
+- Mistakes that cost capture slots: `tilt55` is a view without drawn cards, the boss pitch is
+  `tilt`; and the course had a type error no test loaded. A unit test loads the course now.
+- Seen only in composites made outside the engine so far; the engine sheets are queued.

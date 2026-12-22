@@ -49,7 +49,10 @@ func test_every_cut_cell_draws() -> void:
 			var row: Dictionary = t.object(sheets, sheet)
 			var cells: Dictionary = t.object(row, "cells")
 			var all: int = t.integer(row, "cols") * t.integer(row, "rows")
-			assert_eq(cells.size(), 5 if sheet.ends_with("rivet_beat") else all, sheet)
+			if sheet.ends_with("rivet_beat"):  # the hit's row only
+				all = 5
+			if not sheet.contains("rivet_eq_"):  # a blade's: test_a_blade_swings_on_running_legs
+				assert_eq(cells.size(), all, sheet)
 			for key: String in cells:
 				var frame: int = key.to_int()
 				var cut: RivetHips.Cut = RivetHips.cut(
@@ -162,3 +165,31 @@ func test_the_halves_share_their_metal() -> void:
 	assert_almost_eq(top.bronze.r * tint.r, low.bronze.r, 0.1)
 	assert_almost_eq(top.bronze.g * tint.g, low.bronze.g, 0.1)
 	assert_almost_eq(top.bronze.b * tint.b, low.bronze.b, 0.1)
+
+
+func test_a_blade_swings_on_running_legs() -> void:
+	for view: String in ["tilt70", "tilt"]:
+		ViewMode._shared = ViewMode.of(view)
+		for weapon: StringName in [&"katana", &"plasma_sword", &"chainsaw", &"electro_baton"]:
+			for o: int in 8:
+				_assert_swings(weapon, o)
+
+
+## The wind-up, the strike and the recovery each on running legs.
+func _assert_swings(weapon: StringName, o: int) -> void:
+	var rig: CutRig = _rig(o, 200.0)
+	rig.gun_out = true
+	rig.set_meta(RivetFrames.WEAPON, String(weapon))
+	for t: float in [0.02, 0.1, 0.3]:
+		rig.clips.strike_t = t
+		RivetFrames.step(rig)
+		var card: Sprite2D = rig.head_card
+		var on: String = str(card.get_meta(RivetFrames.ON)).trim_prefix(RivetStrips.DIR)
+		assert_true(RivetHalves.split(rig), "%s %d t %.2f octant %d" % [on, card.frame, t, o])
+
+
+## The course films need a window: a script error in it is found here first.
+func test_the_course_loads() -> void:
+	for file: String in ["halves_course", "halves_run", "halves_rival"]:
+		var script: GDScript = load("res://dev/rivet_motion/%s.gd" % file)
+		assert_true(script != null and script.can_instantiate(), file)

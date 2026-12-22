@@ -16,12 +16,13 @@ Spec: tools/art/rivet_hips.json. For each sheet ("<art>/<file>"): cols, rows, `h
         `arms` box. `collar_y`: a long gun hides the collar, take the helmet's middle and this.
 Boxes are [x0, y0, x1, y1] in cell texels; the key is "row,col". `at` overrules the measured
 collar centre: the point both halves share. `ink` overrules INK where two parts touch.
-`cut_rows`: only these rows of the sheet (the others are drawn whole). A legs sheet's
+`cut_rows`, `cut_cols`: only these of the sheet (the others are drawn whole). A legs sheet's
 `chest`: how far under the collar his chest reaches; what is painted beside it is an arm.
 --check writes the cut cells beside each other. Deterministic.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -38,6 +39,7 @@ SPECK = 14  # smaller islands are print grain
 UNDER = {"p70": 14, "p55": 6}  # legs: a part's centre this far under the collar's
 COLLAR = {"p70": (66, 30, 65, 112), "p55": (56, 26, 52, 90)}  # window w, h, search from, to
 STANCE = 46  # an upper sheet's `hem`: a boot stands no further off the collar's centre
+BLADES = ("chainsaw", "electro_baton", "katana", "plasma_sword")  # steel in the running grid
 PLUG = 26  # half his width at the hips, texels
 CROSSED = 0.8  # an arm this much inside the legs' outline is kept as shade
 GRAIN = 1.0  # outline simplification, texels
@@ -48,7 +50,7 @@ DOC = (
     "outlines, x y pairs in cell texels; shade = the arms drawn across the legs, kept as dark "
     "metal so no hole shows; from = the cell the legs are drawn from; bronze = "
     "the mean metal of the sheet's own legs (r g b per row, 0 = not measured), so both halves "
-    "are drawn in one; to = the armed run's, for a reload."
+    "are drawn in one; to = the armed run's, for a reload or a blade."
 )
 
 
@@ -136,7 +138,18 @@ def mask_of(a: np.ndarray, half: str, row: dict, at: tuple, under: int, chest: i
             part = (lab == i) & solid
             if hull[part].mean() > CROSSED:
                 plug |= part.astype(np.uint8)
-    return m & near, plug
+    return filled(m & near, a), plug
+
+
+def filled(m: np.ndarray, a: np.ndarray) -> np.ndarray:
+    """A hole that is clear in the drawing too (inside a hose's loop) belongs to the half."""
+    m = np.pad(m, 1)
+    ink = np.pad(a[..., 3] > 120, 1)
+    n, lab = cv2.connectedComponents((m == 0).astype(np.uint8), connectivity=4)
+    for i in range(1, n):
+        if i != lab[0, 0] and ink[lab == i].mean() < 0.3:
+            m[lab == i] = 1
+    return m[1:-1, 1:-1]
 
 
 def slit(m: np.ndarray) -> np.ndarray:
@@ -224,12 +237,12 @@ def traced(m: np.ndarray):
 def bronze(a: np.ndarray, m: np.ndarray) -> np.ndarray:
     rgb = a[..., :3].astype(float)
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    ok = (m > 0) & (a[..., 3] > 200) & (rgb.max(axis=2) > 80) & (r - g < 110) & (r > b)
+    ok = (m > 0) & (a[..., 3] > 200) & (rgb.max(axis=2) > 80) & (r - g < 110) & (r - g > 25)
     return rgb[ok].sum(axis=0), int(ok.sum())
 
 
 def armed(art: str, gun: str) -> list:
-    """The legs' mean metal in the gun's own running grid: what a reload on the run is drawn in."""
+    """The legs' mean metal in the gun's own running grid: what a reload or a blade on the run is drawn in."""
     path = ART / art / f"rivet_run8_eq_{gun}.png"
     if not path.exists():
         path = ART / art / "rivet_run8_eq_pistol.png"
@@ -254,7 +267,7 @@ def build(spec: dict, only: str) -> tuple:
         out, masks, sums = {}, {}, [np.zeros(3)] * row["rows"]
         for r in row.get("cut_rows", range(row["rows"])):
             total, count = np.zeros(3), 0
-            for c in range(row["cols"]):
+            for c in row.get("cut_cols", range(row["cols"])):
                 own = row["cells"].get(f"{r},{c}", {})
                 fr, fc = own.get("from", [r, c])
                 src = row["cells"].get(f"{fr},{fc}", {}) if "from" in own else own
@@ -281,9 +294,9 @@ def build(spec: dict, only: str) -> tuple:
         table[spec["sheets"][name]["half"]][name]["bronze"] = [
             [int(v) if v == int(v) else v for v in row] for row in np.round(mean, 1).tolist()
         ]
-        if "/rivet_reload_" in name:
-            gun = name.split("/rivet_reload_")[1].removesuffix("_left")
-            to = armed(name.split("/")[0], gun)
+        gun = re.sub(".*/rivet_(reload|eq)_|_left|_windup|_strike", "", name)
+        if "/rivet_reload_" in name or "/rivet_eq_" in name:
+            to = armed(name.split("/")[0], "pistol" if gun in BLADES else gun)
             table["upper"][name]["to"] = [int(v) if v == int(v) else v for v in to]
     return table, shown
 
