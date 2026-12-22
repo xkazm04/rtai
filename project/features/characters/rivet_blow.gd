@@ -12,7 +12,7 @@ enum Row { COIL, WIDE, RAISE, DOWN, HIT }
 
 const FILE: String = "rivet_blows.png"
 const META: StringName = &"rivet_blow"
-const HIT_TICKS: float = 2.5
+const HIT_TICKS: float = 3.5  # as long as the jab's own contact cell
 
 static var _on: int = -1
 

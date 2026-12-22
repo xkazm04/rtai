@@ -33,6 +33,7 @@ func _ring(tick: int, off_m: float) -> StanceMarks.Burst:
 func test_a_mark_of_the_grab_goes_under_the_bodies() -> void:
 	assert_true(HoldMarks.takes(_hold.arena, _ring(200, 1.0)))
 	var marks: HoldMarks = _hold.arena.get_meta(HoldMarks.KEY)
+	assert_true(HoldMarks.covers(_hold.arena, 200, _hold.arena.rivet.pos), "no rakes either")
 	assert_false(marks.z_as_relative)
 	assert_lt(marks.z_index, RenderLayers.z(&"actors"))
 
