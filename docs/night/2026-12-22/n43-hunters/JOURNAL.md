@@ -210,3 +210,12 @@ Question: is the fight harder for a turtle with the senses alone, or with senses
 - If time runs out, only seeds with all three fights count, and the count is given.
 - Nothing is tuned on the result. No seed is dropped or replaced.
 - What I expect: both HARDER, senses alone not shown harder.
+
+## 07:51 The turtle lab: neither setting is shown harder
+
+All 30 fights ran, no seed dropped. Median life: main 164 s, senses 156 s (5 % below, earlier on 4 of 10),
+both 148 s (10 % below, earlier on 6 of 10). My expectation for "both" was wrong. Table in the REPORT.
+
+A traced replay of 43104 with the senses alone (same last tick, 15169) shows why he lived 253 s there: he
+stands in the strip between a box and the wall, and men 0.7 m away do not see him. Their eyes use the
+walking line test, with boxes grown by a body. Reported as fault 2, not touched.

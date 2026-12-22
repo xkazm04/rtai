@@ -19,18 +19,14 @@ Two flags, both off by default, so each half can be judged by playing it:
    back (ccfa8427c). So a lone winch cannot catch a runner under main's rules either (one run).
    With the senses alone the longest stretch there is 9.5 s, but that bot died in wave 2 and never met
    the winch alone: not proof that the senses are free of it.
-2. **The turtle bot can die much sooner, and which half does it is not settled.** Time of death:
-
-   | seed | main | senses alone | both |
-   |---|---|---|---|
-   | 43001 | 190 s, wave 3 | 113 s, wave 2 | 104 s, wave 2 |
-   | 43002 | 177 s, wave 3 | 188 s, wave 4 | 90 s, wave 2 |
-
-   On 43002 the early death needs the plans; on 43001 the senses alone bring it. One fight a cell.
-   Attacks per minute: main 152 and 141, senses 171 and 122, both 147 and 93. With both flags he guards
-   as much as on main (56 % and 58 % of the time, main 53 % and 58 %) and dies after 238 and 129
-   attacks, on main after 420 and 358. The logs do not record where a hit came from, so whether it is
-   from behind or outside the arm is **not known**. This is the "hidden difficulty" risk of the brief.
+2. **Senses: men can stand next to him and not see him.** Turtle bot, seed 43104, senses alone: for about
+   94 s (ticks 5830 to 11450, one short sighting between) he stands in the narrow strip between a box and
+   the wall, with up to nine men searching round him. In 68 of 187 samples a man who does not see him is
+   in the same strip within 2.5 m, the nearest at 0.7 m. The longest stretch without a hit is 31.2 s. From
+   reading the code: their eyes use the line test made for walking (`GuardRouteMap.sight_line`), in which
+   a box is grown by a man's body radius on every side. Main has the same test, but there they know where he
+   is anyway. Not fixed, and the cause is not proven by a test. With both flags seed 43109 has a similar
+   stretch (lost for 28 s, no hit for 27.1 s), not traced. The other 18 fights: lost for 6 s at most.
 3. **Plans: "Cut him off!" hardly ever comes.** In the four final kite fights that plan stood for no tick:
    the kite bot is read as a camper (flush) or as nothing (ring).
 
@@ -49,8 +45,8 @@ Two flags, both off by default, so each half can be judged by playing it:
 fails it). (b) The spot they work from is metres off while you are lost: held in part (median 1.2 to
 2.4 m in the search lab, 0 to 3.5 m on main in the few cases it loses him). (c) Plan shares differ per
 style and swap after a change: held for turtle, rush and duel, not for kite (fault 3); the swap was
-measured before the last changes. (d) Attacks per minute within ten percent of main: did not hold for
-turtle, brawl (127 -> 109) and slip (129 -> 109).
+measured before the last changes. (d) Attacks per minute within ten percent of main: held for turtle on
+the ten new seeds (121 -> 115 senses, 121 both), not for brawl (127 -> 109) and slip (129 -> 109, older code).
 
 ## What landed
 
@@ -99,6 +95,37 @@ Longest stretch without a hit, kite bot, main -> flag, final code:
 
 "Both" was measured before the split; kite 43003 run again after it ends on the same tick. The senses
 alone and the main bot died in wave 2 on 43003 and 43022, with both flags later.
+
+### Is it harder for a turtle? Not shown
+
+Ten new seeds, turtle bot, average skill, four waves, code of e64c6f7d6. The rule was committed before the
+first fight (JOURNAL, 07:37): harder = median life more than 20 % below main AND an earlier death than on
+main on at least 7 of 10 seeds. Time of death:
+
+| seed | main | senses alone | both |
+|---|---|---|---|
+| 43101 | 140 s, wave 2 | 143 s, wave 3 | 82 s, wave 2 |
+| 43102 | 173 s, wave 3 | 192 s, wave 3 | 111 s, wave 2 |
+| 43103 | 162 s, wave 3 | 170 s, wave 3 | 199 s, wave 3 |
+| 43104 | 112 s, wave 2 | 253 s, wave 3 (fault 2) | 156 s, wave 3 |
+| 43105 | 123 s, wave 2 | 168 s, wave 3 | 139 s, wave 2 |
+| 43106 | 260 s, wave 4 | 90 s, wave 2 | 168 s, wave 3 |
+| 43107 | 174 s, wave 3 | 129 s, wave 3 | 212 s, wave 3 |
+| 43108 | 166 s, wave 3 | 101 s, wave 2 | 119 s, wave 2 |
+| 43109 | alive, all four waves done, 200 s | 119 s, wave 2 | 260 s, wave 4 |
+| 43110 | 161 s, wave 3 | 224 s, wave 3 | 140 s, wave 3 |
+| **median** | **164 s** | **156 s (5 % below)** | **148 s (10 % below)** |
+| earlier than main | | 4 of 10 | 6 of 10 |
+| attacks per minute | 121 | 115 | 121 |
+| at his back | 0.59 | 0.56 | 0.66 |
+
+- By the rule neither setting is harder. I had expected "both" to be; that was wrong.
+- This is not "equal": lives run from 82 to 260 s, so ten fights cannot show a small difference.
+- Fault 2 helped him in two fights. Had he died first of all in both, the rule would still say no
+  (senses 17 % below and 5 of 10, both 15 % and 6 of 10).
+- The two older seeds that raised the question are not in the count: 43001 main 190 s, senses 113 s, both
+  104 s; 43002 main 177 s, senses 188 s, both 90 s. Added afterwards they give senses 8 % below and 5 of
+  12, both 18 % below and 8 of 12: still under the rule, but "both" leans to harder.
 
 Turtle bot, seeds 43001 and 43002, both flags (senses alone: at his back 0.63):
 
@@ -150,9 +177,9 @@ turtle on/off and hide on/off, with stills and `frames.json`.
 ## Calls for the owner
 
 1. Keep the senses (`--hunters-n43`)? Recommendation: yes, play them first and alone. It is the part you
-   feel. Watch whether a raised guard still holds as long as you expect (fault 2).
-2. Turn on the plans (`--hunters-plans`) as well? Recommendation: not yet. Fault 1 is theirs, and the
-   turtle needs about ten seeds for each setting (main, senses, both) before anybody can say who costs what.
+   feel. Before they are on for everybody, men must see him at arm's length (fault 2): a small job.
+2. Turn on the plans (`--hunters-plans`) as well? Recommendation: not yet, because of faults 1 and 3. The
+   turtle is no longer a reason against them: ten seeds do not show a harder fight.
 3. The winch against a player who runs. Recommendation: a small piece of work on the winch himself, with
    or without this flag.
 
