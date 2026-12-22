@@ -62,6 +62,8 @@ static func warm(slots: Array[StringName], arsenal: ArsenalTable, art: WeaponArt
 	var view: ViewMode = ViewMode.shared()
 	if not view.cards or not StreetStrips.enabled():
 		return
+	if RivetHalves.on():
+		RivetHips.warm()  # n43: the hip cuts, before the first claw on the run
 	var list: PackedStringArray = paths(view.art, slots)
 	for path: String in list:
 		StreetStrips.prefetch(path)

@@ -1,0 +1,164 @@
+extends GutTest
+## n43 halves: an action cell keeps its upper body and the stride he is in draws the legs.
+
+const P70: String = "res://features/characters/art/view/p70/"
+const STRIKE: String = P70 + "rivet_strike.png"
+
+var _was: ViewMode
+
+
+func before_each() -> void:
+	_was = ViewMode._shared
+	ViewMode._shared = ViewMode.of("tilt70")
+	LaunchArgs.parse(PackedStringArray(["--halves-n43=on"]))
+
+
+func after_each() -> void:
+	ViewMode._shared = _was
+	LaunchArgs.parse()
+
+
+## A drawn Rivet at octant `o` striking `t` seconds into a claw hit, moving at `speed` px/s.
+func _rig(o: int, speed: float, t: float = 0.1) -> CutRig:
+	var rig: CutRig = add_child_autofree(CutRig.new())
+	rig.plan = RivetPlan.build()
+	for n: StringName in [&"head", &"body"]:
+		var node: Node2D = Node2D.new()
+		rig.add_child(node)
+		rig.set(n, node)
+	var card: Sprite2D = Sprite2D.new()
+	card.centered = false
+	rig.head.add_child(card)
+	rig.head_card = card
+	rig.face_to = o * PI * 0.25
+	rig.vel_in = Vector2.from_angle(rig.face_to) * speed
+	rig.speed_now = speed
+	rig.clips.strike(rig, 0.05, 0.1, 0.2, BodyPlan.L)
+	rig.clips.strike_t = t
+	RivetFrames.step(rig)
+	return rig
+
+
+## Every cell of every sheet in the table is an outline the game can fill.
+func test_every_cut_cell_draws() -> void:
+	var t: DataTable = DataTable.open(RivetHips.TABLE, RivetHips.SCHEMA)
+	for half: String in [RivetHips.LEGS, RivetHips.UPPER]:
+		var sheets: Dictionary = t.object(t.raw, half)
+		assert_gt(sheets.size(), 1, half)
+		for sheet: String in sheets:
+			var row: Dictionary = t.object(sheets, sheet)
+			var cells: Dictionary = t.object(row, "cells")
+			var all: int = t.integer(row, "cols") * t.integer(row, "rows")
+			assert_eq(cells.size(), 5 if sheet.ends_with("rivet_beat") else all, sheet)
+			for key: String in cells:
+				var frame: int = key.to_int()
+				var cut: RivetHips.Cut = RivetHips.cut(
+					half, RivetStrips.DIR + sheet + ".png", frame
+				)
+				assert_not_null(cut, "%s %d" % [sheet, frame])
+				if cut != null:
+					assert_eq(cut.colors(Color.WHITE).size(), cut.points.size())
+					assert_gt(cut.bronze.r, 100.0, "%s %d has its metal measured" % [sheet, frame])
+					assert_gt(cut.triangles.size(), 20, "%s %d" % [sheet, frame])
+
+
+func test_a_running_claw_keeps_his_legs() -> void:
+	for o: int in 8:
+		var rig: CutRig = _rig(o, 200.0)
+		assert_eq(str(rig.head_card.get_meta(RivetFrames.ON)), STRIKE)
+		assert_true(RivetHalves.split(rig), "octant %d" % o)
+		var legs: Sprite2D = rig.head_card.get_node(RivetHalves.LEGS)
+		assert_true(legs.visible)
+		assert_eq(legs.texture.resource_path, P70 + "rivet_run8.png")
+
+
+func test_the_two_halves_share_the_collar() -> void:
+	var rig: CutRig = _rig(1, 200.0)
+	var card: Sprite2D = rig.head_card
+	var legs: Sprite2D = card.get_node(RivetHalves.LEGS)
+	var top: RivetHips.Cut = RivetHips.cut(RivetHips.UPPER, STRIKE, card.frame)
+	var low: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, P70 + "rivet_run8.png", legs.frame)
+	var gap: Vector2 = card.to_global(card.offset + top.at) - legs.to_global(legs.offset + low.at)
+	assert_lt(gap.length(), 3.0, "the strike's lean may shear the card, no more")
+
+
+func test_his_legs_step_on_under_one_strike_cell() -> void:
+	var rig: CutRig = _rig(0, 200.0)
+	var legs: Sprite2D = rig.head_card.get_node(RivetHalves.LEGS)
+	var seen: Dictionary[int, bool] = {}
+	for i: int in 80:
+		rig.global_position.x += 4.0
+		rig.clips.strike_t = 0.1
+		RivetFrames.step(rig)
+		seen[legs.frame] = true
+	assert_eq(seen.size(), 8, "a whole stride")
+
+
+func test_standing_or_switched_off_is_the_whole_figure() -> void:
+	var stood: CutRig = _rig(0, 0.0)
+	assert_false(RivetHalves.split(stood))
+	LaunchArgs.parse(PackedStringArray(["--halves-n43=off"]))
+	var off: CutRig = _rig(0, 200.0)
+	assert_false(RivetHalves.split(off))
+	assert_null(off.head_card.get_node_or_null(RivetHalves.LEGS))
+
+
+func test_the_hit_is_named_only_while_it_plays() -> void:
+	var rig: CutRig = _rig(0, 200.0)
+	RivetHalves.tell_hit(rig, 3)
+	assert_eq(RivetHalves.hit_index(rig), 3)
+	rig.clips.strike_t = -1.0
+	assert_eq(RivetHalves.hit_index(rig), 0)
+
+
+func test_a_reload_plays_on_running_legs() -> void:
+	var rig: CutRig = _rig(1, 200.0)
+	rig.clips.strike_t = -1.0
+	rig.gun_out = true
+	rig.set_meta(RivetFrames.WEAPON, "pistol")
+	rig.reload_k = 0.5
+	RivetFrames.step(rig)
+	assert_true(RivetReload.shows(rig.head_card))
+	assert_true(RivetHalves.split(rig))
+	LaunchArgs.parse(PackedStringArray(["--halves-n43=off"]))
+	RivetFrames.step(rig)
+	assert_false(RivetReload.shows(rig.head_card), "off: the armed grid wins, as before")
+
+
+## A heavy hit's own cell (PlayerGuardPose) loses its legs on the move, and is whole again after.
+func test_a_heavy_hit_rides_his_running_legs() -> void:
+	var rig: CutRig = _rig(0, 200.0)
+	rig.clips.strike_t = -1.0
+	rig.clips.hit_t = 0.18
+	RivetFrames.step(rig)
+	assert_eq(str(rig.head_card.get_meta(RivetFrames.ON)), P70 + "rivet_run8.png", "a light hit")
+	PlayerGuardPose.apply(rig.head_card, "p70", PlayerGuardPose.Phase.HIT, 0)
+	RivetHalves.ride(rig)
+	var pose: Sprite2D = rig.head_card.get_node(RivetHalves.POSE)
+	var legs: Sprite2D = rig.head_card.get_node(RivetHalves.LEGS)
+	assert_true(RivetHalfSheet.on(pose) and legs.visible)
+	assert_eq(legs.self_modulate.a, 1.0, "the card under the pose is clear, his legs are not")
+	var top: RivetHips.Cut = RivetHips.cut(RivetHips.UPPER, pose.texture.resource_path, pose.frame)
+	var low: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, P70 + "rivet_run8.png", legs.frame)
+	var gap: Vector2 = pose.to_global(pose.offset + top.at) - legs.to_global(legs.offset + low.at)
+	assert_lt(gap.length(), 1.0)
+	RivetHalves.ride(rig)
+	assert_lt(
+		(pose.to_global(pose.offset + top.at) - legs.to_global(legs.offset + low.at)).length(), 1.0
+	)
+	rig.vel_in = Vector2.ZERO
+	rig.speed_now = 0.0
+	rig.t_alive += 1.0  # past the reversal's grace (RivetWalk.moving)
+	RivetHalves.ride(rig)
+	assert_false(RivetHalfSheet.on(pose), "standing: the whole drawn hit")
+
+
+## Both halves end in one metal, the running grid's: nothing flashes when he acts.
+func test_the_halves_share_their_metal() -> void:
+	var low: RivetHips.Cut = RivetHips.cut(RivetHips.LEGS, P70 + "rivet_run8.png", 16)
+	var top: RivetHips.Cut = RivetHips.cut(RivetHips.UPPER, STRIKE, 6)
+	assert_eq(low.tone(low.bronze), Color.WHITE, "his running legs are drawn as they are")
+	var tint: Color = top.tone(low.bronze)
+	assert_almost_eq(top.bronze.r * tint.r, low.bronze.r, 0.1)
+	assert_almost_eq(top.bronze.g * tint.g, low.bronze.g, 0.1)
+	assert_almost_eq(top.bronze.b * tint.b, low.bronze.b, 0.1)

@@ -46,7 +46,10 @@ static func step(rig: CutRig) -> void:
 	var walk: String = RivetWalk.motion_path(rig, art, weapon) if path != "" else ""
 	if path != "" and LEFT[oct_of(rig)] == 1 and RivetWindup.left_drawn(weapon):
 		path = RivetStrips.left_of(art, weapon)
-	path = walk if walk != "" else RivetReload.held_or(rig, art, weapon, path)
+	if walk != "":
+		path = RivetReload.over_walk(rig, art, weapon, walk)
+	else:
+		path = RivetReload.held_or(rig, art, weapon, path)
 	path = MoveCells.path_or(rig, art, RivetWindup.path_or(rig, art, weapon, path))
 	path = RivetKnock.path_or(rig, art, RivetStrike.path_or(rig, art, weapon, path))
 	if not ENABLED or path.is_empty():
@@ -58,6 +61,7 @@ static func step(rig: CutRig) -> void:
 	var hid: Array[CanvasItem] = rig.body.get_meta(HID)
 	StreetView.hide_all(hid)
 	place(rig, card)
+	RivetHalves.join(rig, card, scale_of(art))  # n43: an action's upper body on running legs
 	RivetBeatsDraw.finish(rig, card)  # n34 R1: the round bends his arm and gun; n39: the beat
 
 
@@ -124,10 +128,16 @@ static func oct_of(rig: CutRig) -> int:
 	return RivetStride.oct_of(rig)
 
 
+## World px per 110-space px of the drawn figure under view art `art`.
+static func scale_of(art: String) -> float:
+	var h: float = HEIGHT_BY_ART.get(art, HEIGHT_M) * height_k * PlayerScale.k()
+	return h * CharacterRigs.PX_PER_M / FIG_PX
+
+
 static func place(rig: CutRig, card: Sprite2D) -> void:
 	var art: String = ViewMode.shared().art
 	var h: float = HEIGHT_BY_ART.get(art, HEIGHT_M) * height_k * PlayerScale.k()
-	var s: float = h * CharacterRigs.PX_PER_M / FIG_PX
+	var s: float = scale_of(art)
 	rig.set_meta(RigCastShadows.CAST_LIFT, 0.0)  # a pose or a strike places the card itself
 	card.skew = 0.0  # n33 04c: only a fire cell's snap shears it (RivetLean.snap_card below)
 	if MotionRigPose.draw(rig, s) or RivetStrike.placed(rig, card, s, h * CharacterRigs.PX_PER_M):
@@ -174,7 +184,7 @@ static func release(rig: CutRig) -> void:
 
 
 static func _build(rig: CutRig, card: Sprite2D, path: String) -> void:
-	_set_strip(card, path)
+	set_strip(card, path)
 	if rig.body.has_meta(HID):
 		return
 	var hid: Array[CanvasItem] = []
@@ -187,7 +197,7 @@ static func _build(rig: CutRig, card: Sprite2D, path: String) -> void:
 	rig.body.set_meta(WAS, was)
 
 
-static func _set_strip(card: Sprite2D, path: String) -> void:
+static func set_strip(card: Sprite2D, path: String) -> void:
 	if str(card.get_meta(ON, "")) == path:
 		return
 	card.texture = StreetStrips.get_tex(path)  # n12 RivetStripWarm; hero warns if empty

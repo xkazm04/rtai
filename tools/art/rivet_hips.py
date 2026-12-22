@@ -1,0 +1,328 @@
+"""n43 halves: cut Rivet's drawn cells at the hips (project/data/tables/rivet_hips.json).
+
+usage: python tools/art/rivet_hips.py [--check=<dir>] [--only=<text>]
+
+RivetHalves draws one action cell's upper body on the legs of the walk or run cell he is in. Both
+halves are the existing drawings: this tool only says which texels belong to which half. A painted
+part (a boot, a thigh ring, a glove) is an island between ink lines, so the cell is split into
+those islands first and every ink texel goes to its nearest one; the cut then runs along the ink.
+
+Spec: tools/art/rivet_hips.json. For each sheet ("<art>/<file>"): cols, rows, `half` and `cells`:
+  legs  (a walk or run grid)  every part whose centre lies under the hazard collar, less the parts
+        whose centre is in one of the cell's `arms` boxes. `from` borrows another cell's legs
+        (the two half-strides draw the same legs, one with an arm over them).
+  upper (an action sheet)     the whole figure less the parts whose centre is in a `legs` box, or
+        (a standing pose: a reload) lower than the sheet's `hem` under the collar and in no
+        `arms` box. `collar_y`: a long gun hides the collar, take the helmet's middle and this.
+Boxes are [x0, y0, x1, y1] in cell texels; the key is "row,col". `at` overrules the measured
+collar centre: the point both halves share. `ink` overrules INK where two parts touch.
+`cut_rows`: only these rows of the sheet (the others are drawn whole). A legs sheet's
+`chest`: how far under the collar his chest reaches; what is painted beside it is an arm.
+--check writes the cut cells beside each other. Deterministic.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+ART = ROOT / "project/features/characters/art/view"
+SPEC = ROOT / "tools/art/rivet_hips.json"
+TABLE = ROOT / "project/data/tables/rivet_hips.json"
+INK = 62  # a texel whose brightest channel is under this is ink
+SPECK = 14  # smaller islands are print grain
+UNDER = {"p70": 14, "p55": 6}  # legs: a part's centre this far under the collar's
+COLLAR = {"p70": (66, 30, 65, 112), "p55": (56, 26, 52, 90)}  # window w, h, search from, to
+STANCE = 46  # an upper sheet's `hem`: a boot stands no further off the collar's centre
+PLUG = 26  # half his width at the hips, texels
+CROSSED = 0.8  # an arm this much inside the legs' outline is kept as shade
+GRAIN = 1.0  # outline simplification, texels
+DOC = (
+    "Where Rivet's drawn cells part at the hips (tools/art/rivet_hips.py from "
+    "tools/art/rivet_hips.json). legs: the walk and run grids; upper: the action sheets. A cell: "
+    "at = the hazard collar's centre in cell texels, the point both halves share; cut = the half's "
+    "outlines, x y pairs in cell texels; shade = the arms drawn across the legs, kept as dark "
+    "metal so no hole shows; from = the cell the legs are drawn from; bronze = "
+    "the mean metal of the sheet's own legs (r g b per row, 0 = not measured), so both halves "
+    "are drawn in one; to = the armed run's, for a reload."
+)
+
+
+def cells(path: Path, cols: int, rows: int) -> list:
+    im = np.asarray(Image.open(path).convert("RGBA"))
+    h, w = im.shape[0] // rows, im.shape[1] // cols
+    return [[im[r * h : (r + 1) * h, c * w : (c + 1) * w] for c in range(cols)] for r in range(rows)]
+
+
+def parts(a: np.ndarray, ink: int) -> np.ndarray:
+    """Every texel's painted part: 1.. by nearest island (the clear ground too)."""
+    body = ((a[..., 3] > 120) & (a[..., :3].max(axis=2) > ink)).astype(np.uint8)
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(body, connectivity=4)
+    small = np.isin(lab, [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] < SPECK])
+    lab[small] = 0
+    _, near = cv2.distanceTransformWithLabels(
+        (lab == 0).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL
+    )
+    of_pixel = np.zeros(near.max() + 1, np.int32)
+    of_pixel[near[lab > 0]] = lab[lab > 0]
+    return of_pixel[near]
+
+
+def collar(a: np.ndarray, art: str) -> tuple:
+    """The centre of the orange-striped collar: the fullest window of its orange, then its edges."""
+    r, g, b, al = [a[..., i].astype(int) for i in range(4)]
+    m = ((al > 200) & (r > 195) & (g > 55) & (g < 150) & (b < 75) & (r - g > 75)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(np.float32)
+    w, h, lo, hi = COLLAR[art]
+    top = int(np.nonzero((al > 100).any(axis=1))[0].min())
+    k = cv2.boxFilter(m, -1, (w, h), borderType=cv2.BORDER_CONSTANT)
+    k[: top + lo] = 0
+    k[top + hi :] = 0
+    cy, cx = np.unravel_index(int(np.argmax(k)), k.shape)
+    for _ in range(4):
+        y0, x0 = max(0, int(cy - h / 2 - 3)), max(0, int(cx - w / 2 - 4))
+        s = m[y0 : int(cy + h / 2 + 4), x0 : int(cx + w / 2 + 5)]
+        ys, xs = np.nonzero(s)
+        if len(xs) < 20:
+            break
+        cy = y0 + ys.mean()
+        cx = x0 + (np.percentile(xs, 4) + np.percentile(xs, 96)) / 2
+    return round(float(cx)), round(float(cy))
+
+
+def dome(a: np.ndarray) -> int:
+    """The middle of his helmet: where the collar is when a long gun hides half of it."""
+    top = int(np.nonzero((a[..., 3] > 100).any(axis=1))[0].min())
+    xs = [np.nonzero(line > 100)[0] for line in a[top + 14 : top + 34, :, 3]]
+    return round(float(np.mean([(x.min() + x.max()) / 2 for x in xs])))
+
+
+def inside(box: list, x: float, y: float) -> bool:
+    return box[0] <= x <= box[2] and box[1] <= y <= box[3]
+
+
+def mask_of(a: np.ndarray, half: str, row: dict, at: tuple, under: int, chest: int = 0) -> tuple:
+    """The half's texels, and (legs) the arms drawn across them: a dark plug, never a hole."""
+    lab = parts(a, row.get("ink", INK))
+    solid = a[..., 3] > 120
+    keep, arms = [], []
+    for i in np.unique(lab):
+        ys, xs = np.nonzero((lab == i) & solid)
+        if i == 0 or not len(xs):
+            continue
+        x, y = xs.mean(), ys.mean()
+        if half == "upper":
+            low = under > 0 and y > at[1] + under and abs(x - at[0]) < STANCE
+            low = low and not any(inside(b, x, y) for b in row.get("arms", []))
+            if not low and not any(inside(b, x, y) for b in row.get("legs", [])):
+                keep.append(i)
+        elif y > at[1] + under:
+            arm = any(inside(b, x, y) for b in row.get("arms", []))
+            arm = arm or (y < at[1] + chest and abs(x - at[0]) > PLUG)
+            (arms if arm else keep).append(i)
+    m = np.isin(lab, keep).astype(np.uint8)
+    near = cv2.dilate((a[..., 3] > 8).astype(np.uint8), np.ones((5, 5), np.uint8))
+    plug = np.zeros_like(m)
+    if arms and m.any():
+        ys, xs = np.nonzero(m & solid)
+        hips = [[at[0] - PLUG, at[1]], [at[0] + PLUG, at[1]]]
+        hull = cv2.convexHull(np.concatenate([np.stack([xs, ys], 1), hips]).astype(np.int32))
+        hull = cv2.fillConvexPoly(np.zeros_like(m), hull, 1)
+        for i in arms:
+            part = (lab == i) & solid
+            if hull[part].mean() > CROSSED:
+                plug |= part.astype(np.uint8)
+    return m & near, plug
+
+
+def slit(m: np.ndarray) -> np.ndarray:
+    """A hole (an arm drawn across a thigh) opened to the outside, so every outline is simple."""
+    m = np.pad(m, 1)
+    while True:
+        n, lab = cv2.connectedComponents((m == 0).astype(np.uint8), connectivity=4)
+        if n <= 2:
+            return m[1:-1, 1:-1]
+        hole = lab == next(i for i in range(1, n) if i != lab[0, 0])
+        ys, xs = np.nonzero(hole)
+        out = np.argwhere(lab == lab[0, 0])
+        d = ((out[:, None, :] - np.stack([ys, xs], 1)[None, ::7, :]) ** 2).sum(-1)
+        o, i = np.unravel_index(int(np.argmin(d)), d.shape)
+        a, b = out[o], (ys[::7][i], xs[::7][i])
+        cv2.line(m, (int(a[1]), int(a[0])), (int(b[1]), int(b[0])), 0, 3)
+
+
+def crosses(p: np.ndarray) -> bool:
+    """True when the outline touches or crosses itself (the game could not fill it)."""
+    n = len(p)
+    if len({(int(x), int(y)) for x, y in p}) < n:
+        return True
+    a, b = p.astype(float), np.roll(p, -1, axis=0).astype(float)
+
+    def side(o, q, r):
+        return np.sign((q[0] - o[0]) * (r[1] - o[1]) - (q[1] - o[1]) * (r[0] - o[0]))
+
+    for i in range(n):
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue
+            s = [side(a[i], b[i], a[j]), side(a[i], b[i], b[j])]
+            t = [side(a[j], b[j], a[i]), side(a[j], b[j], b[i])]
+            if s[0] * s[1] < 0 and t[0] * t[1] < 0:
+                return True
+            touch = [(s[0], a[i], b[i], a[j]), (s[1], a[i], b[i], b[j])]
+            touch += [(t[0], a[j], b[j], a[i]), (t[1], a[j], b[j], b[i])]
+            if any(k == 0 and (np.minimum(o, q) <= r).all() and (r <= np.maximum(o, q)).all() for k, o, q, r in touch):
+                return True
+    return False
+
+
+def outlines(m: np.ndarray) -> list:
+    """Simple outlines of `m`; necks too thin to fill are opened a little wider until all are."""
+    whole = slit(m)
+    for k in (3, 4, 5, 7):
+        square = np.ones((k, k), np.uint8)
+        m = cv2.morphologyEx(whole, cv2.MORPH_OPEN, square)
+        out = traced(cv2.morphologyEx(slit(m), cv2.MORPH_OPEN, square))
+        if out is not None:
+            return out
+    raise SystemExit("an outline crosses itself at every grain")
+
+
+def joined(m: np.ndarray) -> np.ndarray:
+    """No two texels that touch by a corner only (an outline through them meets itself)."""
+    m = m.copy()
+    while True:
+        a, b, c, d = m[:-1, :-1], m[:-1, 1:], m[1:, :-1], m[1:, 1:]
+        down = (a & d & (1 - b) & (1 - c)) > 0
+        up = (b & c & (1 - a) & (1 - d)) > 0
+        if not down.any() and not up.any():
+            return m
+        b[down] = 1
+        a[up] = 1
+
+
+def traced(m: np.ndarray):
+    out = []
+    found, _ = cv2.findContours(joined(m), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    for c in sorted(found, key=cv2.contourArea, reverse=True):
+        if cv2.contourArea(c) < 40:
+            continue
+        for grain in (GRAIN, GRAIN * 0.6, GRAIN * 0.3, 0.0):
+            p = cv2.approxPolyDP(c, grain, True)[:, 0, :]
+            if len(p) >= 3 and not crosses(p):
+                break
+        else:
+            return None
+        out.append(" ".join(f"{x} {y}" for x, y in p))
+    return out
+
+
+def bronze(a: np.ndarray, m: np.ndarray) -> np.ndarray:
+    rgb = a[..., :3].astype(float)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    ok = (m > 0) & (a[..., 3] > 200) & (rgb.max(axis=2) > 80) & (r - g < 110) & (r > b)
+    return rgb[ok].sum(axis=0), int(ok.sum())
+
+
+def armed(art: str, gun: str) -> list:
+    """The legs' mean metal in the gun's own running grid: what a reload on the run is drawn in."""
+    path = ART / art / f"rivet_run8_eq_{gun}.png"
+    if not path.exists():
+        path = ART / art / "rivet_run8_eq_pistol.png"
+    total, count = np.zeros(3), 0
+    for a in [a for row in cells(path, 8, 8) for a in row]:
+        ys = np.nonzero((a[..., 3] > 100).any(axis=1))[0]
+        m = np.zeros(a.shape[:2])
+        m[int(ys.min() + 0.7 * (ys.max() - ys.min())) :] = 1
+        s, n = bronze(a, m)
+        total, count = total + s, count + n
+    return np.round(total / count, 1).tolist()
+
+
+def build(spec: dict, only: str) -> tuple:
+    table = {"legs": {}, "upper": {}}
+    shown, tones = {}, {}
+    for name, row in spec["sheets"].items():
+        if only not in name:
+            continue
+        art, half = name.split("/")[0], row["half"]
+        grid = cells(ART / (name + ".png"), row["cols"], row["rows"])
+        out, masks, sums = {}, {}, [np.zeros(3)] * row["rows"]
+        for r in row.get("cut_rows", range(row["rows"])):
+            total, count = np.zeros(3), 0
+            for c in range(row["cols"]):
+                own = row["cells"].get(f"{r},{c}", {})
+                fr, fc = own.get("from", [r, c])
+                src = row["cells"].get(f"{fr},{fc}", {}) if "from" in own else own
+                a = grid[fr][fc]
+                at = tuple(src.get("at", collar(a, art)))
+                if "collar_y" in row:
+                    at = (dome(a), row["collar_y"])
+                under = UNDER[art] if half == "legs" else row.get("hem", 0)
+                m, plug = mask_of(a, half, src, at, under, row.get("chest", 0))
+                cell = {"at": list(at), "cut": outlines(m)}
+                if plug.any() and outlines(plug):
+                    cell["shade"] = outlines(plug)
+                if (fr, fc) != (r, c):
+                    cell["from"] = fr * row["cols"] + fc
+                out[str(r * row["cols"] + c)] = cell
+                masks[(r, c)] = (a, m, at)
+                s, n = bronze(a, m if half == "legs" else 1 - m)  # like with like: his legs
+                total, count = total + s, count + n
+            sums[r] = total / max(count, 1)
+        tones[name] = np.array(sums)
+        table[half][name] = {"cells": out, "cols": row["cols"], "rows": row["rows"]}
+        shown[name] = masks
+    for name, mean in tones.items():
+        table[spec["sheets"][name]["half"]][name]["bronze"] = [
+            [int(v) if v == int(v) else v for v in row] for row in np.round(mean, 1).tolist()
+        ]
+        if "/rivet_reload_" in name:
+            gun = name.split("/rivet_reload_")[1].removesuffix("_left")
+            to = armed(name.split("/")[0], gun)
+            table["upper"][name]["to"] = [int(v) if v == int(v) else v for v in to]
+    return table, shown
+
+
+def sheet(masks: dict, cols: int, rows: int, z: int = 2) -> Image.Image:
+    h, w = next(iter(masks.values()))[0].shape[:2]
+    im = Image.new("RGB", (w * cols * z, h * rows * z))
+    for (r, c), (a, m, at) in masks.items():
+        al = a[..., 3:4] / 255.0
+        rgb = np.full((h, w, 3), (200, 196, 186), float) * (1 - al) + a[..., :3] * al
+        rgb = np.where(m[..., None] > 0, rgb, rgb * 0.35 + np.array([150, 160, 255]) * 0.65)
+        t = Image.fromarray(rgb.astype(np.uint8))
+        t.putpixel(at, (0, 0, 255))
+        im.paste(t.resize((w * z, h * z), Image.NEAREST), (c * w * z, r * h * z))
+    return im
+
+
+def canonical(v):
+    """Keys as tools/lib/canonical_json.mjs sorts them: numbers by value, then names."""
+    if isinstance(v, dict):
+        keys = sorted(v, key=lambda k: (0, int(k), "") if k.isdigit() else (1, 0, k))
+        return {k: canonical(v[k]) for k in keys}
+    return [canonical(x) for x in v] if isinstance(v, list) else v
+
+
+def main() -> None:
+    args = dict(a.lstrip("-").split("=", 1) for a in sys.argv[1:])
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
+    table, shown = build(spec, args.get("only", ""))
+    if "check" in args:
+        for name, masks in shown.items():
+            row = spec["sheets"][name]
+            sheet(masks, row["cols"], row["rows"]).save(
+                Path(args["check"]) / (name.replace("/", "_") + "_cut.png")
+            )
+        return
+    out = {"doc": DOC, **table, "schema": "gtai.rivet-hips/1"}
+    TABLE.write_text(json.dumps(canonical(out), indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()
