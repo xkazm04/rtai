@@ -41,7 +41,9 @@ const LINGER: Dictionary[Kind, int] = {
 }
 ## Ticks before a blow lands in which the limbs already set out, and how far they may get.
 const SET_OUT: int = 3
-const SET_OUT_K: float = 0.5
+## A boss's blows are told apart by his outline: he gives away less of it than a machine does.
+const SET_OUT_K: float = 0.3
+const SET_OUT_MACHINE_K: float = 0.5
 const LAND_K: float = 0.14
 
 ## A machine whose tell is one held drawing coils away from the blow meanwhile: this share of the
@@ -67,10 +69,11 @@ static func lost(was: Vector2, now: Vector2) -> Vector2:
 
 
 ## How much of the way to the blow a body is asked to be, `ticks` into its load or its setting out.
-static func gone(ticks: int, loads: bool) -> float:
+static func gone(ticks: int, loads: bool, body: StringName) -> float:
 	if loads:
 		return -COIL_K * smoothstep(0.0, 1.0, float(ticks) / COIL_TICKS)
-	return SET_OUT_K * minf(float(ticks) / SET_OUT, 1.0)
+	var most: float = SET_OUT_MACHINE_K if body == &"machine" else SET_OUT_K
+	return most * minf(float(ticks) / SET_OUT, 1.0)
 
 
 ## The beat of a boss whose drawing changes on this tick of fight `f`.

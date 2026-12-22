@@ -124,3 +124,18 @@ over its feet goes on: 0.6 of the lost speed goes into the upper marks, by heigh
 the bosses: King and Torque already lean when they brake. Not seen in film yet.
 
 The machine runs three engines at a time for ten lanes tonight; a capture waits 20 to 60 minutes.
+
+## Cycle 7 (03:27 - 03:57): the machines filmed, the tells kept apart
+
+Acting lab, 70 degrees, same script in both arms, one cycle (tell, strike on frame 76, recovery,
+hit on 121). Mean of the six largest one-tick outline changes, off then on:
+thug 0.572, 0.467; door carrier 0.432, 0.349; winch 0.390, 0.312; lobber 0.485, 0.470;
+snapper 0.640, 0.535; pouncer 0.592, 0.535. Largest single one: thug 0.720, 0.644; snapper 0.866,
+0.612. The lobber hardly gains. The pile driver is not in that lab: still unseen in the game.
+
+Worst thing found: on the last tick of the tell the King's five wind-ups were 6 to 9 % less far
+apart than today (0.551 to 0.517 facing south, 0.459 to 0.418 facing east), because every one of
+them sets out for its blow. At tick 9 they are as today (0.402, 0.398; 0.359, 0.346). A boss now
+sets out 0.3 of the way instead of 0.5; offline that costs 0.02 to 0.03 on the strike. Machines
+keep 0.5. To be measured again in the next run.
+The lab switch for rival A is gone from the code.

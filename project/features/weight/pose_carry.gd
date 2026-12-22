@@ -146,7 +146,7 @@ func _step() -> void:
 	var far: float = FAR_K * _now.marks().box(_now.cell).size.y * absf(_now.place.y.length())
 	var moving: bool = set_out
 	_out += int(set_out)
-	var gone: float = PoseBeat.gone(_out, _loads)
+	var gone: float = PoseBeat.gone(_out, _loads, body)
 	for i: int in _off.size():
 		var home: Vector2 = (goal[i] - _rest[i]) * gone if set_out else Vector2.ZERO
 		var k: float = pull * (pace[i] if kind != PoseBeat.Kind.STRIKE else 1.0)

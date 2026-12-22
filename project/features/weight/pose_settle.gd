@@ -15,9 +15,6 @@ const SCALE_MIN: float = 0.6
 const SCALE_MAX: float = 1.45
 const EASE: Array[float] = [1.0, 0.6, 0.3, 0.0]
 
-## The lab's other arm: the card carried as one stiff piece, no limb of its own.
-static var whole: bool = OS.get_environment("GTAI_WEIGHT_WHOLE") == "1"
-
 
 ## Bends `mesh`, whose marks rest at `from`, as near to `to` as it may go (px of the cell).
 static func bend(
@@ -25,7 +22,7 @@ static func bend(
 ) -> void:
 	var stiff: PackedVector2Array = fit(from, to) * from
 	var at: PackedVector2Array = stiff.duplicate()
-	for ease_k: float in [0.0] if whole else EASE:
+	for ease_k: float in EASE:
 		for i: int in to.size():
 			var pull: Vector2 = to[i] - stiff[i]
 			var far: float = pull.length()
