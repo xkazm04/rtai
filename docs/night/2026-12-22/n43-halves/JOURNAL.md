@@ -188,3 +188,13 @@ clockwise:
   It is the wide stance. Left alone.
 - The sheets of 05:33 (tree of this cycle): the heavy hit now shows in all eight headings on running
   legs, the claw holds one size in the street.
+
+## Cycle 14 (05:50): he shrinks when he raises a blade, and I had painted him purple
+
+Read off the 05:33 sheets. (a) The blade wind-ups are painted 0.79 to 0.93 of his run at both
+pitches (the baton's left one 1.05), so he shrinks as the blade goes up and pops back on the cut; on
+main too. My fit found no helmet circle there and had quietly said "1": the table now states each
+size, read off a grid. (b) The plasma sword's wind-up went purple on my branch only: the metal was
+sampled at the top of the picture, which there is the glowing blade, and the level pushed blue up.
+Blades are now sampled over the collar.
+Checked and left: the plasma-rifle reload looks large, his helmet is 158 px against 158.

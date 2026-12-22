@@ -4926,7 +4926,8 @@
     5,
     6,
     7
-   ]
+   ],
+   "size": 0.92
   },
   "p70/rivet_eq_electro_baton_windup": {
    "half": "upper",
@@ -4973,7 +4974,8 @@
       127
      ]
     }
-   }
+   },
+   "size": 0.84
   },
   "p70/rivet_eq_electro_baton_left_windup": {
    "half": "upper",
@@ -5000,7 +5002,8 @@
       104
      ]
     }
-   }
+   },
+   "size": 1.05
   },
   "p70/rivet_eq_electro_baton_left_strike": {
    "half": "upper",
@@ -5027,7 +5030,8 @@
       104
      ]
     }
-   }
+   },
+   "size": 1.1
   },
   "p70/rivet_eq_katana": {
    "half": "upper",
@@ -5191,7 +5195,8 @@
       140
      ]
     }
-   }
+   },
+   "size": 0.83
   },
   "p70/rivet_eq_katana_left_windup": {
    "half": "upper",
@@ -5218,7 +5223,8 @@
       130
      ]
     }
-   }
+   },
+   "size": 0.88
   },
   "p70/rivet_eq_katana_left_strike": {
    "half": "upper",
@@ -5396,7 +5402,8 @@
       123
      ]
     }
-   }
+   },
+   "size": 0.8
   },
   "p70/rivet_eq_plasma_sword_left_windup": {
    "half": "upper",
@@ -5423,7 +5430,8 @@
       91
      ]
     }
-   }
+   },
+   "size": 0.86
   },
   "p70/rivet_eq_plasma_sword_left_strike": {
    "half": "upper",
@@ -5608,7 +5616,8 @@
       107
      ]
     }
-   }
+   },
+   "size": 0.81
   },
   "p70/rivet_eq_chainsaw_left_windup": {
    "half": "upper",
@@ -5635,7 +5644,8 @@
       107
      ]
     }
-   }
+   },
+   "size": 0.86
   },
   "p70/rivet_eq_chainsaw_left_strike": {
    "half": "upper",
@@ -5779,7 +5789,8 @@
     5,
     6,
     7
-   ]
+   ],
+   "size": 0.83
   },
   "p55/rivet_eq_electro_baton_windup": {
    "half": "upper",
@@ -5826,7 +5837,8 @@
       86
      ]
     }
-   }
+   },
+   "size": 0.88
   },
   "p55/rivet_eq_electro_baton_left_windup": {
    "half": "upper",
@@ -5853,7 +5865,8 @@
       66
      ]
     }
-   }
+   },
+   "size": 0.92
   },
   "p55/rivet_eq_electro_baton_left_strike": {
    "half": "upper",
@@ -5881,7 +5894,7 @@
      ]
     }
    },
-   "size": 1
+   "size": 0.85
   },
   "p55/rivet_eq_katana": {
    "half": "upper",
@@ -5998,7 +6011,8 @@
     5,
     6,
     7
-   ]
+   ],
+   "size": 0.835
   },
   "p55/rivet_eq_katana_windup": {
    "half": "upper",
@@ -6045,7 +6059,8 @@
       102
      ]
     }
-   }
+   },
+   "size": 0.87
   },
   "p55/rivet_eq_katana_left_windup": {
    "half": "upper",
@@ -6072,7 +6087,8 @@
       64
      ]
     }
-   }
+   },
+   "size": 0.81
   },
   "p55/rivet_eq_katana_left_strike": {
    "half": "upper",
@@ -6100,7 +6116,7 @@
      ]
     }
    },
-   "size": 1
+   "size": 0.86
   },
   "p55/rivet_eq_plasma_sword": {
    "half": "upper",
@@ -6217,7 +6233,8 @@
     5,
     6,
     7
-   ]
+   ],
+   "size": 0.845
   },
   "p55/rivet_eq_plasma_sword_windup": {
    "half": "upper",
@@ -6264,7 +6281,8 @@
       110
      ]
     }
-   }
+   },
+   "size": 0.85
   },
   "p55/rivet_eq_plasma_sword_left_windup": {
    "half": "upper",
@@ -6291,7 +6309,8 @@
       69
      ]
     }
-   }
+   },
+   "size": 0.81
   },
   "p55/rivet_eq_plasma_sword_left_strike": {
    "half": "upper",
@@ -6318,7 +6337,8 @@
       56
      ]
     }
-   }
+   },
+   "size": 0.81
   },
   "p55/rivet_eq_chainsaw": {
    "half": "upper",
@@ -6429,7 +6449,8 @@
     5,
     6,
     7
-   ]
+   ],
+   "size": 0.87
   },
   "p55/rivet_eq_chainsaw_windup": {
    "half": "upper",
@@ -6476,7 +6497,8 @@
       68
      ]
     }
-   }
+   },
+   "size": 0.82
   },
   "p55/rivet_eq_chainsaw_left_windup": {
    "half": "upper",
@@ -6504,7 +6526,7 @@
      ]
     }
    },
-   "size": 1
+   "size": 0.82
   },
   "p55/rivet_eq_chainsaw_left_strike": {
    "half": "upper",
@@ -6531,7 +6553,8 @@
       59
      ]
     }
-   }
+   },
+   "size": 0.8
   },
   "p70/rivet_eq_electro_baton_left": {
    "half": "upper",
