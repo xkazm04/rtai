@@ -312,7 +312,7 @@
         },
         "route": {
           "additionalProperties": false,
-          "description": "n43 run (--run-n43): what this wave asked and how it was answered. won is false once a clock ran out; groups counts the groups called in after the first, ran_off those who fled after the goal was met.",
+          "description": "n43 run (--run-n43): what this wave asked and how it was answered. won is false once a clock ran out; groups counts the groups called in after the first, ran_off those who fled after the goal was met; met_s is when it was met, seconds into the wave (-1: it was not, or everyone fell first).",
           "properties": {
             "crowd": {
               "minLength": 1,
@@ -331,6 +331,10 @@
               "minimum": 0,
               "type": "integer"
             },
+            "met_s": {
+              "minimum": -1,
+              "type": "number"
+            },
             "ran_off": {
               "minimum": 0,
               "type": "integer"
@@ -343,6 +347,7 @@
             "crowd",
             "goal",
             "groups",
+            "met_s",
             "ran_off",
             "won"
           ],

@@ -160,4 +160,4 @@ static func _hurry(stage: ArenaStage, foe: Fighter) -> void:
 
 func finish(stage: ArenaStage, pilot: GauntletPilot, tick: int, was_cleared: bool) -> void:
 	super.finish(stage, pilot, tick, was_cleared)
-	row["route"] = goal.to_row()
+	row["route"] = goal.to_row(start_tick)

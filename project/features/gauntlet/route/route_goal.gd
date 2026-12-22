@@ -120,8 +120,10 @@ func _meet(tick: int) -> void:
 	met_tick = tick
 
 
-func to_row() -> Dictionary:
+func to_row(start_tick: int) -> Dictionary:
+	var met_s: float = (met_tick - start_tick) * SimClock.TICK_DT if met_tick >= 0 else -1.0
 	return {
+		"met_s": snappedf(met_s, 0.01),
 		"goal": String(block.goal.id),
 		"crowd": String(block.crowd_id()),
 		"won": won(),
