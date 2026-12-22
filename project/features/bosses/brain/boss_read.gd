@@ -17,6 +17,8 @@ var guarding: bool = false
 var rolling: bool = false
 ## A roll began this tick (BossHabits' roll_spam).
 var rolled: bool = false
+## The way the last roll went (n43: BossMind reads its side).
+var roll_dir: Vector2 = Vector2.ZERO
 var sprinting: bool = false
 var los_blocked: bool = false
 ## A gun shot left Rivet's hand this tick.

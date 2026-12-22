@@ -21,6 +21,7 @@ var _unbound_flags: Array[String] = launch_flags()
 func _init(p_master_seed: int = 0, p_build: String = build_id()) -> void:
 	master_seed = p_master_seed
 	build = p_build
+	RunMemory.stamp(self)
 
 
 ## Snapshot the launch at record time for worlds with no player-controls binding (e.g. city).
@@ -60,6 +61,7 @@ static func load_file(path: String) -> ReplayLog:
 		return null
 	var log: ReplayLog = ReplayLog.new(_int(d.get("master_seed")), str(d.get("build", "")))
 	log._unbound_flags.clear()
+	RunMemory.read(log, d)
 	var options: Dictionary = {"controls": d.controls} if d.has("controls") else {}
 	if d.has("flags"):
 		var flags: Array = d.flags if d.flags is Array else []
@@ -169,7 +171,7 @@ func to_dict() -> Dictionary:
 	var options: Dictionary = get_meta(&"record_options", {})
 	if options.is_empty() and not _unbound_flags.is_empty():
 		tape["flags"] = _unbound_flags
-	return tape.merged(options)
+	return RunMemory.write(self, tape.merged(options))
 
 
 func save(path: String) -> Error:

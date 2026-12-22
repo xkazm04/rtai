@@ -64,6 +64,7 @@ func watch(f: BossFight) -> void:
 		var parried: bool = _was_state == BossFight.State.ACTIVE and _was_t < a.active
 		var blocked: bool = brain != null and brain.blocked > _blocked
 		met = KingMemory.outcome(f.landed, parried, blocked)
+		memory.mind = BossMind.of(f)
 		memory.note(f.spec, a, met)
 		if met == KingMemory.LANDED or met == KingMemory.BLOCKED:
 			rhythm.landed()  # n38: he presses on a Rivet who did not parry or dodge

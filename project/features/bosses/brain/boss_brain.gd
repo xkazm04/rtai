@@ -17,6 +17,8 @@ var habits: BossHabits
 var mover: BossBrainMoves = BossBrainMoves.new()
 var finish: BossFinish = BossFinish.new()
 var defence: BossDefence = null
+## n43: what he knows of this player, across retries (--bossmind-n43); null = off.
+var mind: BossMind = null
 ## The instant layer (bosses.json `brain.reactions`); no rows = inert.
 var reactions: BossReactions
 ## Rivet's hands, read in this brain's own tick order (the squad has its own RivetRead).
@@ -60,6 +62,16 @@ static func enrol(f: BossFight, rng: RandomNumberGenerator) -> BossBrain:
 		return null
 	f.track = BossTrack.enrol(f.spec.id)
 	return BossBrain.new(f, rng)
+
+
+## BossHook.engage: the fight's brain (always on an `embedded` one, a wave's) and its mind.
+static func mount(f: BossFight, rng: RngRegistry, embedded: bool) -> BossBrain:
+	var b: BossBrain = enrol(f, rng.stream(f.spec.rng))
+	if b == null and embedded:
+		b = BossBrain.new(f, rng.stream(f.spec.rng))
+	if b != null:
+		b.mind = BossMind.enrol(f, rng)
+	return b
 
 
 ## BossHook, once per tick before the fight steps: the meter always, the read and the finisher
@@ -166,6 +178,7 @@ func telemetry() -> Dictionary:
 		"reactions": reactions.telemetry(),
 		"respawns_near": respawn.moved,
 		"shots_seen": shots_seen,
+		"mind": mind.telemetry() if mind != null else {},
 	}
 
 
@@ -173,6 +186,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	if defence != null:
 		defence.write_state(out)
 	habits.write_state(out)
+	if mind != null:
+		mind.write_state(out)
 	mover.write_state(out)
 	finish.write_state(out)
 	reactions.write_state(out)
@@ -195,6 +210,7 @@ func _hands(arena: CombatArena, motion: PlayerMotion, melee: PlayerMelee) -> voi
 	seen.guarding = hands.guarding
 	seen.rolling = hands.rolling
 	seen.rolled = hands.rolled
+	seen.roll_dir = motion.roll_dir
 	seen.sprinting = hands.sprinting
 	seen.shooting = hands.shooting
 	seen.swinging = hands.swinging

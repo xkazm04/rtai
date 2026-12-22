@@ -114,6 +114,7 @@ func reach_spot(f: BossFight, target: Vector2, lead: int = -1) -> Vector2:
 	var led: Vector2 = target
 	if f.brain != null:
 		led += f.brain.seen.vel * ((f.attack.lead if lead < 0 else lead) * SimClock.TICK_DT)
+		led += BossMind.aside(f, target)  # n43: the cut to his usual side
 	return clamp_reach(f, led)
 
 

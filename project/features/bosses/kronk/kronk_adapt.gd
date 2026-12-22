@@ -24,8 +24,8 @@ func _init(p_tuning: KronkTuning = KronkTuning.shipped()) -> void:
 ## The blow `id` of `f` is over (its recovery ended): `f.landed` says whether it reached Rivet.
 func note(id: StringName, f: BossFight) -> void:
 	var a: BossAttack = f.spec.attacks.get(id)
-	if f.brain == null or a == null:
-		return
+	if f.brain == null or a == null or f.brain.mind != null:
+		return  # n43: with a mind the shared record weighs his rows (BossPicker)
 	used = true
 	if not _base.has(id):
 		_base[id] = a.weight

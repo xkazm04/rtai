@@ -37,6 +37,14 @@ func on() -> bool:
 func step(f: BossFight, rivet_hp: float) -> void:
 	if not on():
 		return
+	var mind: BossMind = BossMind.of(f)
+	if mind != null:  # n43: how often he holds follows the shared read of the player's count
+		var often: Vector2 = _pair("p", 0.0)
+		p = lerpf(often.x, often.y, mind.sees.on_count())
+		if mind.bet.kind == BossBet.HOLD:  # this blow's beat is held by the bet: he shows it
+			left = mind.bet.left
+			_decided = true
+			return
 	if f.state != BossFight.State.WINDUP or f.attack == null:
 		if _holding and f.state == BossFight.State.RECOVER:
 			_judge(rivet_hp)
@@ -79,7 +87,7 @@ func _judge(rivet_hp: float) -> void:
 	var k: float = BossAttack.opt(_cfg, "learn", 0.0)
 	var hit: bool = rivet_hp < _hp_at - 0.001
 	worked += int(hit)
-	p = clampf(p + (k if hit else -k), range_p.x, range_p.y)
+	p = clampf(p + (k if hit else -k), range_p.x, range_p.y)  # step() overrides it under n43
 
 
 func _ids() -> Array:

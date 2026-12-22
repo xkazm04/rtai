@@ -90,6 +90,8 @@ func step(tick: int, target: Vector2, target_r: float, open: bool = true) -> flo
 		_call(_adds.step(spec.phases[phase]))
 	var extra: float = BossTrack.moves_tick(self, target, target_r)
 	late_hit = extra
+	if brain != null and brain.mind != null:
+		brain.mind.step(self, target, target_r)  # n43: his read of the player, played on this blow
 	if dazed > 0:
 		dazed -= 1
 		return extra

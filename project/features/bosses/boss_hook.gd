@@ -85,9 +85,7 @@ func engage(
 	fight.body.id = 9000
 	_arena.hostiles.append(fight.body)
 	fight.moves.bind(fight, rng)
-	fight.brain = BossBrain.enrol(fight, rng.stream(spec.rng))
-	if fight.brain == null and embedded:
-		fight.brain = BossBrain.new(fight, rng.stream(spec.rng))
+	fight.brain = BossBrain.mount(fight, rng, embedded)
 	stance = BossStance.enrol(_arena, fight)
 	adds.stance = stance
 	_connect()

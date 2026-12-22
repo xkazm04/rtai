@@ -1,0 +1,121 @@
+extends GutTest
+## The boss's model of the player in a real fight (--bossmind-n43): one habit is answered, a mixed
+## player is not, a death and a retry keep the read, and a run that began with a memory replays.
+
+const TICKS: int = 60 * 30
+
+var _known: Array[StringName] = []
+
+
+func before_all() -> void:
+	_known = InputMap.get_actions()
+
+
+func after_all() -> void:
+	for id: StringName in InputMap.get_actions():
+		if not _known.has(id):
+			InputMap.erase_action(id)
+
+
+func before_each() -> void:
+	RunMemory.restore({})
+	LaunchArgs.parse(["--boss=king", "--duel-stack=on", "--bossmind-n43=on"])
+
+
+func after_each() -> void:
+	RunMemory.restore({})
+	LaunchArgs.parse()
+
+
+## A habit bot's fight; the caller closes it.
+func _open(plan: String, salt: int) -> ArenaSession:
+	var s: ArenaSession = ArenaSession.open(Events, Data, salt)
+	_stand(s)
+	var bot: HabitBot = HabitBot.new(s.stage, s.actions, plan, salt)
+	bot.swings = false
+	bot.hook = _hook(s)
+	s.world.loop().set_input(bot)
+	return s
+
+
+## The king against Rivet, as BossHook.setup does it from the command line.
+func _stand(s: ArenaSession) -> void:
+	var spec: BossSpec = BossSpec.shipped(&"king")
+	BossFloor.clear(s.stage)
+	var ground: Rect2 = s.stage.plan.area(String(spec.arena.area)).rect
+	var at: Vector2 = ground.get_center()
+	s.stage.arena.rivet.pos = at + spec.arena.rivet_at
+	var hook: BossHook = _hook(s)
+	hook.engage(s.stage, s.world.context().rng, spec, at + spec.arena.boss_at, ground)
+	hook.fight.start(2)
+
+
+func _hook(s: ArenaSession) -> BossHook:
+	for h: ArenaHook in s.stage.hooks:
+		if h is BossHook:
+			return h
+	return null
+
+
+func _mind(s: ArenaSession) -> BossMind:
+	return _hook(s).fight.brain.mind
+
+
+func test_without_the_flag_there_is_no_mind() -> void:
+	LaunchArgs.parse(["--boss=king", "--duel-stack=on"])
+	var s: ArenaSession = _open("left", 1)
+	assert_null(_mind(s))
+	s.close()
+
+
+func test_he_cuts_off_a_rivet_who_always_leaves_by_one_side() -> void:
+	var s: ArenaSession = _open("left", 1)
+	for i: int in TICKS:
+		s.step()
+	assert_eq(_mind(s).sees.side(), BossMemory.LEFT)
+	assert_gt(_mind(s).book.bets(), 0)
+	assert_true(_mind(s).book.placed.has(BossBet.CUT))
+	assert_lt(_mind(s).bet.side, 0.0, "to that side")
+	s.close()
+
+
+func test_a_mixed_player_shows_him_no_habit() -> void:
+	var s: ArenaSession = _open("mixed", 1)
+	for i: int in TICKS:
+		s.step()
+	assert_gt(_mind(s).book.lines.size(), 8, "blows were met")
+	assert_lt(_mind(s).book.bets(), 2)
+	s.close()
+
+
+func test_a_retry_starts_with_the_read_and_a_win_forgets_it() -> void:
+	var s: ArenaSession = _open("left", 1)
+	for i: int in TICKS:
+		s.step()
+	s.close()
+	s = _open("left", 2)
+	s.step()
+	assert_eq(_mind(s).sees.side(), BossMemory.LEFT)
+	_hook(s).fight.defeated.emit()
+	assert_eq(RunMemory.of("boss_mind/king"), {})
+	s.close()
+
+
+func test_a_run_that_began_with_a_memory_replays_exactly() -> void:
+	var s: ArenaSession = _open("left", 1)
+	for i: int in TICKS:
+		s.step()
+	s.close()
+	s = _open("left", 2)
+	s.world.loop().start_recording()
+	for i: int in TICKS:
+		s.step()
+	var tape: ReplayLog = s.world.loop().finish_recording()
+	s.close()
+	assert_true(tape.to_dict().has("carried"))
+	var path: String = TestTmp.dir("boss_mind").path_join("tape.json")
+	assert_eq(tape.save(path), OK)
+	s = _open("left", 2)
+	var again: ReplayLog = s.world.loop().replay(ReplayLog.load_file(path))
+	s.close()
+	assert_eq(tape.first_divergence(again), "")

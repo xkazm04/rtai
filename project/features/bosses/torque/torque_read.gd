@@ -25,6 +25,8 @@ var lands: Dictionary[StringName, int] = {}
 var opened: Dictionary[StringName, int] = {}
 ## Why the last opener was chosen (&"" = none).
 var why: StringName = &""
+## n43: the model every boss shares keeps the record instead (BossMind); null = his own.
+var shared: BossMind = null
 var _rest: bool = false
 
 
@@ -52,7 +54,14 @@ func share(answer: StringName) -> float:
 
 ## The share of `id`'s blows that got through, smoothed (no tries = a half).
 func record(id: StringName) -> float:
+	if shared != null:
+		return shared.sees.memory.record(id)
 	return float(_n(lands, id) + 1) / float(_n(tries, id) + 2)
+
+
+## Blows of row `id` behind that record.
+func tried(id: StringName) -> float:
+	return shared.sees.memory.tried(id) if shared != null else float(_n(tries, id))
 
 
 ## The picker's weight factor for row `id` (BossMoves.pick_k): once `id` has read.fade.tries
@@ -61,13 +70,15 @@ func record(id: StringName) -> float:
 ## all of it. What worked on this Rivet comes back, what he beat is dropped. No dice.
 func fade(id: StringName) -> float:
 	var f: Vector3 = tuning.read_fade
-	if f.x >= 1.0 or _n(tries, id) < roundi(f.y):
+	if shared != null or f.x >= 1.0 or _n(tries, id) < roundi(f.y):
 		return 1.0
 	return lerpf(f.x, 1.0, clampf(record(id) / maxf(f.z, 0.01), 0.0, 1.0))
 
 
 ## His habit: the answer with read.floor of the window or more, or &"".
 func top() -> StringName:
+	if shared != null:  # its answer ids are his; a walk out or a blow taken opens nothing
+		return shared.sees.answer() if shared.sees.answer() in ANSWERS else &""
 	var best: StringName = &""
 	var most: float = tuning.read_floor
 	for id: StringName in ANSWERS:
@@ -93,7 +104,7 @@ func opener(ready: Array[StringName]) -> StringName:
 	var best: StringName = &""
 	var most: float = tuning.read_proven
 	for id: StringName in ready:
-		if _n(tries, id) >= tuning.read_proven_tries and record(id) > most:
+		if tried(id) >= tuning.read_proven_tries and record(id) > most:
 			best = id
 			most = record(id)
 	if best != &"":

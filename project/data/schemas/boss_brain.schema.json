@@ -253,6 +253,164 @@
       ],
       "type": "object"
     },
+    "mind": {
+      "additionalProperties": false,
+      "properties": {
+        "answer_floor": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "bet_max": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "caught": {
+          "additionalProperties": false,
+          "properties": {
+            "m": {
+              "maximum": 3,
+              "minimum": 0,
+              "type": "number"
+            },
+            "s": {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "m",
+            "s"
+          ],
+          "type": "object"
+        },
+        "cut": {
+          "additionalProperties": false,
+          "properties": {
+            "late_s": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "m": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "step_mps": {
+              "maximum": 10,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "late_s",
+            "m",
+            "step_mps"
+          ],
+          "type": "object"
+        },
+        "hold": {
+          "additionalProperties": false,
+          "properties": {
+            "at_s": {
+              "maximum": 0.5,
+              "minimum": 0,
+              "type": "number"
+            },
+            "max_s": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "min_s": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "at_s",
+            "max_s",
+            "min_s"
+          ],
+          "type": "object"
+        },
+        "keep": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "lasting_k": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "least": {
+          "maximum": 20,
+          "minimum": 1,
+          "type": "number"
+        },
+        "lost_keep": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "prior": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "retry_keep": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "row_k": {
+          "additionalProperties": false,
+          "properties": {
+            "max": {
+              "maximum": 3,
+              "minimum": 1,
+              "type": "number"
+            },
+            "min": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "max",
+            "min"
+          ],
+          "type": "object"
+        },
+        "side_floor": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "answer_floor",
+        "bet_max",
+        "caught",
+        "cut",
+        "hold",
+        "keep",
+        "lasting_k",
+        "least",
+        "lost_keep",
+        "prior",
+        "retry_keep",
+        "row_k",
+        "side_floor"
+      ],
+      "type": "object"
+    },
     "moves": {
       "additionalProperties": false,
       "properties": {
@@ -345,6 +503,7 @@
     "guard",
     "habits",
     "meter",
+    "mind",
     "moves",
     "opening_s",
     "schema",

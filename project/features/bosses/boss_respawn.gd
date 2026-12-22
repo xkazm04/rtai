@@ -27,6 +27,8 @@ func step(stage: ArenaStage, hook: BossHook) -> void:
 	if stage.deaths == _deaths:
 		return
 	_deaths = stage.deaths
+	if hook.fight.brain.mind != null:
+		hook.fight.brain.mind.died()
 	@warning_ignore("return_value_discarded")
 	back.apply(hook.fight)
 	if hook.embedded or not stage.arena.rivet.alive():
