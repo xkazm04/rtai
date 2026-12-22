@@ -12,6 +12,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pick-view",
 	"--wave-timeout",
 	"--pick-hold",
+	"--tape",
 	"--route",
 ]
 ## Ticks the world keeps running after a wave's last kill before the pick cards open: -1 = as long
@@ -36,6 +37,7 @@ var road_view: RouteChoiceView  # n43 run
 var cast: ArenaRigs
 var _rockets: GauntletRocketProbe = GauntletRocketProbe.new()
 var _result_path: String = ""
+var _tape: WaveTape
 
 
 func _ready() -> void:
@@ -66,6 +68,8 @@ func _ready() -> void:
 	picker.bind(run, session)
 	waves = GauntletWaves.attach(session, run, picker, args.text("--waves", "0").to_int())
 	RunMeta.open_run(session, run, waves, args.text("--start-loadout"))  # wk 02
+	_arrange(args)
+	_tape = WaveTape.attach(WaveCase.from_args(&"gauntlet", run, args), session, waves, args)
 	_result_path = args.text("--result")
 	if not _result_path.is_empty():
 		_rockets.attach(session, waves)
@@ -74,6 +78,11 @@ func _ready() -> void:
 	else:
 		_open_view(args.has("--pick-view"))
 		FightFrames.attach(self, args, session.world)  # PF-03: --frames, --spans, --perf-hud
+
+
+## A dev entry built on this one changes the run here, before the first tick.
+func _arrange(_args: ArenaArgs) -> void:
+	pass
 
 
 func _open_street(args: ArenaArgs) -> GauntletSession:
@@ -182,6 +191,8 @@ func _finish() -> bool:
 	run.capped = not waves.done and maxi(session.tick(), Engine.get_process_frames()) >= RUN_TICKS
 	var ok: bool = _result_path.is_empty() or _write_result(_result_path)
 	RunMeta.close(run, &"gauntlet", waves.done)  # wk 02 CL-11/CL-14
+	if _tape != null:
+		ok = _tape.close() != "" and ok
 	if hud != null and is_instance_valid(hud):
 		hud.set_process(false)
 	session.close()

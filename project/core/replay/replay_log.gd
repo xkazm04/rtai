@@ -88,8 +88,9 @@ static func load_file(path: String) -> ReplayLog:
 static func _outside(d: Dictionary, options: Dictionary) -> void:
 	if d.get("externals") is Array:  # inputs from outside the game, by tick (--ringside)
 		options["externals"] = d.externals
-	if d.get("run") is Dictionary:  # the waves run the tape opens (dev/fuzz WaveCase)
-		options["run"] = d.run
+	for key: String in ["run", "fault"]:  # dev/fuzz: the waves run it opens, the rule it breaks
+		if d.get(key) is Dictionary:
+			options[key] = d[key]
 	if d.get("start_cash") is float or d.get("start_cash") is int:  # the run's starting cash
 		options["start_cash"] = _int(d.start_cash)
 

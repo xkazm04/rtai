@@ -12,10 +12,29 @@ var seed: int = 0
 ## Waves until the run ends (0 = until Rivet falls).
 var waves: int = 0
 var controls: StringName = &"wheel"
+## Who played: "human" keeps a player's trigger rules (GauntletBonusApply), anything else a bot's.
+var profile: StringName = &"fuzz"
 var wave_timeout_s: int = 0
 var breather: bool = true
 ## RunLoadout ids granted before the first wave ("weapon_katana,ghost_ohm").
 var loadout: String = ""
+## The first wave fought (1 = from the start). A later one is dealt every card the skipped waves
+## would have paid, on tick 0, so a tape of wave 8 is a minute long and not twenty.
+var start_wave: int = 1
+## A fault put in on purpose (tests only; it is not in the tape). Stateless: every replay shares it.
+var planted: ArenaHook = null
+
+
+## Deals the skipped waves' cards inside tick 0, before the waves' own first step.
+class SkippedWaves:
+	extends ArenaHook
+
+	func step(stage: ArenaStage, tick: int) -> void:
+		if tick != 0:
+			return
+		for hook: ArenaHook in stage.hooks:
+			if hook is GauntletWaves:
+				(hook as GauntletWaves)._clear_block()
 
 
 static func from_dict(d: Dictionary) -> WaveCase:
@@ -27,6 +46,8 @@ static func from_dict(d: Dictionary) -> WaveCase:
 	c.wave_timeout_s = str(d.get("wave_timeout_s", 0)).to_int()
 	c.breather = d.get("breather", true) == true
 	c.loadout = str(d.get("loadout", ""))
+	c.profile = StringName(str(d.get("profile", "fuzz")))
+	c.start_wave = maxi(1, str(d.get("start_wave", 1)).to_int())
 	return c if c.mode in MODES else null
 
 
@@ -37,6 +58,7 @@ static func from_args(p_mode: StringName, run: GauntletRun, args: ArenaArgs) -> 
 	c.seed = run.seed
 	c.waves = args.text("--waves", "0").to_int()
 	c.controls = run.controls
+	c.profile = run.profile
 	c.wave_timeout_s = run.wave_timeout_s
 	c.breather = args.text("--breather", "on") == "on"
 	c.loadout = args.text("--start-loadout")
@@ -52,6 +74,8 @@ func to_dict() -> Dictionary:
 		"wave_timeout_s": wave_timeout_s,
 		"breather": breather,
 		"loadout": loadout,
+		"profile": String(profile),
+		"start_wave": start_wave,
 	}
 
 
@@ -62,7 +86,7 @@ func open(events: EventBus, data: DataStore, pilot: GauntletPilot = null) -> Wav
 	w.run.seed = seed
 	w.run.controls = controls
 	w.run.wave_timeout_s = wave_timeout_s
-	w.run.profile = pilot.profile() if pilot != null else &"tape"
+	w.run.profile = profile
 	var yard: SurvivalYard = null
 	if mode == &"survival":
 		yard = SurvivalYard.create(events, data, w.run, pilot)
@@ -79,8 +103,18 @@ func open(events: EventBus, data: DataStore, pilot: GauntletPilot = null) -> Wav
 	var own: SurvivalWaves = SurvivalWaves.new(yard, breather) if yard != null else null
 	w.waves = GauntletWaves.attach(w.session, w.run, picker, waves, own)
 	RunMeta.open_run(w.session, w.run, w.waves, loadout)
+	skip_waves(w.session.stage, w.run)
+	if planted != null:
+		w.session.stage.hooks.append(planted)
 	tag(w.session.world.loop(), w.session.actions)
 	return w
+
+
+## Starts `run` at start_wave; before the first step of a stage that already has its waves.
+func skip_waves(stage: ArenaStage, run: GauntletRun) -> void:
+	if start_wave > 1:
+		run.wave = start_wave - 1
+		stage.hooks.push_front(SkippedWaves.new())
 
 
 ## Puts the case, the controls and the sim flags in the header of what `loop` records.

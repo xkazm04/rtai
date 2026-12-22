@@ -5,6 +5,8 @@ extends RefCounted
 var run: GauntletRun = GauntletRun.new()
 var session: GauntletSession
 var waves: GauntletWaves
+## Nodes this run made for itself (its event bus, its data store), freed with it.
+var owned: Array[Node] = []
 
 
 func step() -> void:
@@ -29,3 +31,6 @@ func verify(log: ReplayLog) -> String:
 func close() -> void:
 	RunMeta.close(run, &"fuzz", false)
 	session.close()
+	for node: Node in owned:
+		node.free()
+	owned.clear()

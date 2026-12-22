@@ -19,6 +19,8 @@ var playing: bool = false
 var loose: bool = false
 ## The first decision playback could not repeat ("" = none): the run is not the recorded one.
 var refused: String = ""
+## What a playing tape answers with, and every decision that was applied, live or played.
+var _script: Array[Array] = []
 var _entries: Array[Array] = []
 var _handlers: Dictionary[StringName, Callable] = {}
 var _next: int = 0
@@ -32,25 +34,19 @@ func register(kind: StringName, apply: Callable) -> void:
 
 ## Takes a decision now and records it; false when its handler refuses it or a tape is playing.
 func take(kind: StringName, value: int = 0) -> bool:
-	if playing:
-		return false
-	# Noted first: a card's handler may open the next question, which a bot answers on the spot.
-	var at: int = _entries.size()
-	_entries.append([_tick, int(_inside), String(kind), value])
-	if _apply(kind, value):
-		return true
-	_entries.remove_at(at)
-	return false
+	return not playing and _apply(kind, value)
 
 
 ## Plays `raw` (a log's `choices`) from the start instead of listening.
 func play(raw: Array) -> void:
-	_entries = normalised(raw)
+	_script = normalised(raw)
+	_entries = []
 	_next = 0
 	refused = ""
 	playing = true
 
 
+## Every decision applied so far, stamped where it landed.
 func entries() -> Array[Array]:
 	return _entries.duplicate(true)
 
@@ -81,7 +77,7 @@ func settle(kind: StringName, is_open: Callable) -> void:
 		_play_due(true)
 		return
 	while is_open.call():
-		if _next < _entries.size():
+		if _next < _script.size():
 			_advance()
 		elif not _apply(kind, 0):
 			return
@@ -103,16 +99,16 @@ static func _int(value: Variant) -> int:
 
 
 func _play_due(inside: bool) -> void:
-	while _next < _entries.size():
-		var tick: int = _entries[_next][0]
-		var was_inside: bool = _entries[_next][1] == 1
+	while _next < _script.size():
+		var tick: int = _script[_next][0]
+		var was_inside: bool = _script[_next][1] == 1
 		if tick > _tick or (tick == _tick and was_inside != inside):
 			return
 		_advance()
 
 
 func _advance() -> void:
-	var row: Array = _entries[_next]
+	var row: Array = _script[_next]
 	_next += 1
 	var kind: String = row[2]
 	var value: int = row[3]
@@ -123,5 +119,10 @@ func _advance() -> void:
 func _apply(kind: StringName, value: int) -> bool:
 	if not _handlers.has(kind):
 		return false
+	# Noted first: a card's handler may open the next question, which a bot answers on the spot.
+	var at: int = _entries.size()
+	_entries.append([_tick, int(_inside), String(kind), value])
 	var ok: bool = _handlers[kind].call(value)
+	if not ok:
+		_entries.remove_at(at)
 	return ok
