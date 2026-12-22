@@ -21,6 +21,8 @@ var air: StreetAir = StreetAir.new()
 var tick_of: Callable = Callable()
 var rivet_of: Callable = Callable()
 var snap_of: Callable = Callable()
+## Called before each step to bring in and drop places (the city's StreetChunks).
+var keep: Callable = Callable()
 var _walls: Dictionary[StreetPlace, StreetWallArt] = {}
 var _wall_root: Node2D = Node2D.new()
 var _last: int = -1
@@ -45,6 +47,31 @@ static func mount_street(
 	var blocks: StreetBlocks = StreetBlocks.new(life, street)
 	life.set_meta(&"blocks", blocks)
 	return life
+
+
+## The city's hook (CityView.setup): null with the flag off.
+static func mount_city(view: CityView, city: CitySystem) -> StreetLife:
+	if not on():
+		return null
+	var life: StreetLife = StreetLife.new()
+	life.name = "StreetLife"
+	life.z_index = RenderLayers.z(&"ground_decals")
+	life._wall_root.z_as_relative = false
+	life._wall_root.z_index = RenderLayers.z(&"roofs") + 1
+	life.tick_of = func() -> int: return view.clock.tick() if view.clock != null else 0
+	life.rivet_of = func() -> Vector2: return city.focus * PX
+	life.snap_of = func() -> PackedFloat64Array: return view.fx_feed.last_snap
+	life.keep = StreetChunks.new(life, view, city).sync
+	view.add_child(life)
+	life._actors(view.actor_layer())
+	return life
+
+
+## The fight on the city's streets (quest 1, roam): its shots are heard too.
+static func hear_fight(view: CityView, arena: CombatArena) -> void:
+	var life: StreetLife = view.get_node_or_null(^"StreetLife") as StreetLife
+	if life != null:
+		life.ears.listen(arena)
 
 
 func _init() -> void:
@@ -117,6 +144,8 @@ func _notice(tick: int) -> void:
 	if snap_of.is_valid():
 		snap = snap_of.call()
 	ears.gather(snap, env.rivet)
+	if keep.is_valid():
+		keep.call()
 
 
 func _show() -> void:

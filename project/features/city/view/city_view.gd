@@ -84,6 +84,8 @@ func setup(city: CitySystem) -> void:
 	city.sim.set_render(crowd.rids(), CrowdLayers.placeholder_clips())
 	set_look_enabled(look_enabled)
 	set_noir(NoirLook.requested())
+	@warning_ignore("return_value_discarded")
+	StreetLife.mount_city(self, city)  # n43 street
 
 
 ## Switches the D-Noir pass on or off (render only; A/B against D4).

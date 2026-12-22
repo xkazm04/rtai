@@ -129,6 +129,7 @@ func _ready_on_city() -> void:
 		v.scale = k
 		city_view.actor_layer().add_child(v)
 	_ready_blood(city_view.actor_layer())
+	StreetLife.hear_fight(city_view, _stage.arena)  # n43 street
 	# pipelines warmed with the camera where Rivet stands now (a Continue or Retry starts
 	# mid-street), and that street drawn at once instead of over many budgeted frames
 	@warning_ignore("return_value_discarded")

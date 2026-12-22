@@ -2,7 +2,7 @@ extends GutTest
 ## n43 street: the pavement's life. The sim cannot tell it is there, places hold people clear of
 ## walls and road, shots empty them behind shutters, quiet brings them back.
 
-const TICKS: int = 1500
+const TICKS: int = 1900
 
 var _actions: Array[StringName] = []
 
@@ -70,6 +70,8 @@ static func _count(life: StreetLife, counts: Dictionary) -> void:
 	counts["most_out"] = maxi(most, out)
 	var shuts: int = counts.get("most_shut", 0)
 	counts["most_shut"] = maxi(shuts, shut)
+	counts["out"] = out
+	counts["shut"] = shut
 	var line: Array = counts.get_or_add("line", [])
 	if life.env.tick % 60 == 0:
 		line.append("%d:%d/%d" % [life.env.tick / 60, out, shut])
@@ -84,6 +86,10 @@ func test_a_replay_is_the_same_with_the_street_alive() -> void:
 	assert_gt(out, 6, "people were out")
 	var shut: int = counts.get("most_shut", 0)
 	assert_gt(shut, 0, "a front shut during the fight")
+	var back: int = counts["out"]
+	assert_gt(back * 2, out, "they came back after the last kill")
+	var still_shut: int = counts["shut"]
+	assert_eq(still_shut, 0, "and the fronts opened")
 	Log.info("street_life", str(counts))
 
 

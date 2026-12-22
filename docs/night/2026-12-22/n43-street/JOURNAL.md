@@ -22,3 +22,16 @@
   24/0 for six seconds of calm, 16/4 one second after the first round, 10/6 a second later, 9/6 held.
 - Replay of 1500 ticks with a real wave (13 kills): no divergence with the street alive or absent.
 - Known: nobody has come back 25 s in; to be looked at on film.
+
+## Cycle 2, 01:25: rivals compared, the city mounted, recovery measured
+
+- A (colour, behind the fighters) against B (the same people under the page's print), gauntlet seed 1,
+  ticks 60 to 419, same camera. B lost: the print's grain and black fills turn a 50 px body into
+  noise; an argument and a man with a paper look the same. A stays readable, and since only
+  fighters carry the paper rim nobody takes them for targets. A kept.
+- Window faces had B's fault, so they moved to the colour canvas behind dim glass.
+- The recovery "missing" in cycle 1 was the test ending too early: the fight runs to tick 1403.
+  Seed 1, people out / fronts shut by second: 24/0 calm, 9/6 in the fight, last kill at 23.4 s,
+  first front opens at 25 s, all open at 27 s, 13 out at 28 s, 20 at 31 s.
+- City: fronts are cut from the buildings ChunkLift stands up; the openings come from the same bay
+  picks FacadeStrips draws. Not seen on film yet: the capture slot has five lanes waiting.

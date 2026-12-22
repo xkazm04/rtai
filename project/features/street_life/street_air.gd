@@ -126,16 +126,16 @@ func _draw() -> void:
 func _scrap(s: Scrap, k: float) -> void:
 	if not s.live or k <= 0.0:
 		return
-	var half: Vector2 = Vector2(6.0, 4.4) * k
+	var half: Vector2 = Vector2(8.0, 5.6) * k
 	if s.z > 0.0:  # tumbling: it turns its edge to us
 		half.y *= maxf(absf(cos(s.spin * 5.0)), 0.25)
 		draw_set_transform(s.pos, s.spin)
 		draw_rect(Rect2(-half * 0.8, half * 1.6), Color(INK, 0.35))
 	draw_set_transform(s.pos - Vector2(0.0, s.z), s.spin + s.salt * TAU)
 	draw_rect(Rect2(-half, half * 2.0), PAPER)
-	draw_rect(Rect2(-half * 0.7, Vector2(half.x * 1.4, 1.2)), INK)
-	draw_rect(Rect2(Vector2(-half.x * 0.7, 0.4), Vector2(half.x * 0.9, 1.0)), SHADE)
-	draw_rect(Rect2(-half, half * 2.0), INK, false, 1.3)
+	draw_rect(Rect2(-half * 0.7, Vector2(half.x * 1.4, 1.6)), INK)
+	draw_line(Vector2(0.0, 0.0), Vector2(0.0, half.y * 0.8), SHADE, 0.8)
+	draw_rect(Rect2(-half, half * 2.0), INK, false, 0.9)
 	draw_set_transform(Vector2.ZERO)
 
 

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/n43_street/street_fixed.gd" id="1"]
+
+[node name="StreetFixed" type="Node"]
+script = ExtResource("1")

@@ -1570,12 +1570,12 @@
     "look_m": 6,
     "news_mps": 45,
     "peek_open": 0.34,
-    "peek_s": 1.7,
-    "quiet_s": 3,
+    "peek_s": 1.3,
+    "quiet_s": 1.9,
     "run_mps": 4.6,
     "shut_after_s": 0.7,
     "shut_s": 0.3,
-    "stagger_s": 1.6,
+    "stagger_s": 1.3,
     "step_aside_m": 1.35,
     "walk_mps": 1.25
   }

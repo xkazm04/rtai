@@ -1,7 +1,8 @@
 class_name StreetCast
 extends Node2D
 ## Draws the bystanders (n43 street) from the crowd's own walk and reaction sheets: one node, one
-## _draw, sorted by their feet. No keyline and a greyed tint: the fighters' paper rim stays theirs.
+## _draw, sorted by their feet, over the faces at the windows. No keyline and a greyed tint:
+## the fighters' paper rim stays theirs.
 
 const DIR: String = "res://features/characters/art/view/p70/ped_%s_%s.png"
 const WALK: String = "walk"
@@ -12,6 +13,11 @@ const POSES: Dictionary[StringName, String] = {
 ## The figure's height on the ground plane (px) and the reaction sheets' taller cells against it.
 const HEIGHT_PX: float = 1.7 * SimConst.PX_PER_M
 const FOOT_Y: float = 0.985
+const CARD: String = "res://features/characters/art/view/p55/ped_%s_card.png"
+const CARDS: Dictionary[String, String] = {"suit": "hair", "elder": "bald"}
+const FACE_PX: float = 27.0
+## Somebody behind glass, in a dark room.
+const GLASS: Color = Color(0.62, 0.58, 0.58)
 const TINT: Color = Color(0.80, 0.77, 0.74)
 const INKED: Color = Color(0.16, 0.13, 0.15)
 
@@ -37,6 +43,11 @@ static func warm(who: String) -> void:
 
 func _draw() -> void:
 	drawn = 0
+	for place: StreetPlace in places:
+		for f: StreetFace in place.faces:
+			if f.up > 0.0 and view.has_point(f.rect.end):
+				_face(f)
+	draw_set_transform(Vector2.ZERO)
 	var out: Array[StreetPerson] = []
 	for place: StreetPlace in places:
 		for p: StreetPerson in place.people:
@@ -80,6 +91,21 @@ func _person(p: StreetPerson) -> void:
 	if p.umbrella > 0.0:
 		StreetPropArt.umbrella(self, Vector2(2.0 * flip, -h * 0.9), p.umbrella, p.salt)
 	StreetPropArt.mark(self, p, h, flip)
+
+
+## The head card, cut by the sill it stands behind.
+func _face(f: StreetFace) -> void:
+	var tex: Texture2D = _sheet(CARD % CARDS.get(f.who, f.who))
+	if tex == null:
+		return
+	var cell: Vector2 = Vector2(tex.get_width() / float(RigHeadCard.FRAMES), tex.get_height())
+	var h: float = minf(f.rect.size.y * 0.92, FACE_PX)
+	var w: float = h * cell.x / cell.y
+	var x: float = lerpf(f.rect.position.x + w * 0.5, f.rect.end.x - w * 0.5, f.salt)
+	var at: Vector2 = Vector2(x, f.rect.end.y - f.up * h)
+	draw_set_transform(at, 0.0, Vector2(-1.0 if f.flip else 1.0, 1.0))
+	var src: Rect2 = Rect2(f.turn * cell.x, 0.0, cell.x, cell.y * f.up)
+	draw_texture_rect_region(tex, Rect2(-w * 0.5, 0.0, w, f.up * h), src, GLASS)
 
 
 func _contact() -> void:
