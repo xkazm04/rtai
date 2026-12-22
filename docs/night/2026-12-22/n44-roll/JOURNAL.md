@@ -140,3 +140,7 @@ out unless the seeds clear it plainly; between main's and B the picture decides.
 about the same way per pose as before) the frames of main's pace and of B side by side, camera still, right, toward and away, both
 pitches, look the same: knee and boots stay on their spot. So main's pace is back, the pace code is gone and the flag no longer
 moves the sim. B was stopped before its seeds ran, because it had lost on the picture.
+
+15:10. The finished build, flag on: seeds 100-139 give the same bytes as flag off, 40 of 40. Seeds 200-319 on main's pace: 25 deaths,
+10 runs with a death, none endless; pace A had 28, 10, none. So the 3 to 11 of the first 40 seeds was mostly luck, and I had
+called it too early: A is not shown to be harder. It stays out because main's pace looks the same and moves nothing.
