@@ -12,9 +12,10 @@ extends RefCounted
 const PACE_K: float = 0.12
 ## His throws lock this many ticks sooner now that they are led (the glint with it): a runner who
 ## sees it has the time to change course that his own legs need, even one sprinting straight at
-## him. From the lock on the arm follows nobody. Open: whoever comes at a slant of
-## 15 to 30 degrees and steps across the line is still caught at times.
+## him. From the lock on the arm follows nobody.
 const LOCK_MORE: int = 12
+## Whoever closes in on the winch at this many metres a second or more is not led at all.
+const CLOSE_MPS: float = 3.0
 ## Metres short of the hook's reach at which a throw is still worth it.
 const SPARE_M: float = 0.5
 const FIST_SPARE_M: float = 0.1
@@ -34,16 +35,26 @@ func watch(pit: EnemyPit) -> void:
 
 
 ## Where the hook meets him if it leaves `from` in `wait_s` and he keeps running as he does.
-func meets(from: Vector2, at: Vector2, wait_s: float, row: NewFoeTable.Row) -> Vector2:
+func meets(
+	from: Vector2, at: Vector2, wait_s: float, row: NewFoeTable.Row, pace: Vector2 = _pace
+) -> Vector2:
 	var to: Vector2 = at
 	for _i: int in 3:
-		to = at + _pace * (wait_s + from.distance_to(to) / row.num("hook_mps"))
+		to = at + pace * (wait_s + from.distance_to(to) / row.num("hook_mps"))
 	return to
+
+
+## The part of his run the arm leads: what carries him away or across, and the less of it the
+## faster he closes in. Whoever comes at the winch is aimed at where he is.
+func _led(from: Vector2, at: Vector2) -> Vector2:
+	var inward: Vector2 = at.direction_to(from)
+	var closing: float = maxf(_pace.dot(inward), 0.0)
+	return (_pace - inward * closing) * (1.0 - smoothstep(0.0, CLOSE_MPS, closing))
 
 
 ## The line of a throw that leaves in `left` ticks.
 func leads(from: Vector2, at: Vector2, left: int, row: NewFoeTable.Row) -> Vector2:
-	return from.direction_to(meets(from, at, left * SimClock.TICK_DT, row))
+	return from.direction_to(meets(from, at, left * SimClock.TICK_DT, row, _led(from, at)))
 
 
 ## A throw begun now could reach him.

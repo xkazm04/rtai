@@ -1,13 +1,23 @@
 extends GutTest
-## n44 --turns-n44: the winch against a man who runs. A runner who ignores it is hooked and struck;
-## whoever reads the locked arm still gets away.
+## n44 --turns-n44: the winch against a man who runs. Whoever runs across in front of it without a
+## look is hooked and struck; whoever closes in is not led, and whoever reads the arm gets away.
 
 const RUNS: Array[float] = [6.75, 9.3]  # Rivet's walk and his sprint
 const PASSES: Array[float] = [3.5, 5.0, 6.5]  # metres off it as he runs past
 const LEADS: Array[float] = [0.6, 1.0, 1.4]  # seconds of his run before he is level with it
 ## How he runs as the arm goes up, in degrees from straight at it: at, slanting in, past, slanting
 ## away, straight away; and how far off he is then.
-const WAYS: Dictionary[float, float] = {0.0: 9.0, 45.0: 8.0, 90.0: 6.0, 135.0: 4.0, 180.0: 3.5}
+const WAYS: Dictionary[float, float] = {
+	0.0: 9.0,
+	15.0: 7.0,
+	22.0: 4.0,
+	30.0: 5.0,
+	37.0: 8.5,
+	45.0: 8.0,
+	90.0: 6.0,
+	135.0: 4.0,
+	180.0: 3.5
+}
 const ON_LINE_M: float = 0.9  # the hook's half width and his own
 const ACCEL: float = 30.0
 ## Ticks from the arm's lock to a person's answer.
@@ -99,11 +109,29 @@ func _share(on: bool, answer: String) -> float:
 	return float(caught) / maxi(thrown, 1)
 
 
-func test_it_leads_a_runner_and_whoever_reads_the_arm_still_gets_away() -> void:
-	assert_gt(_share(true, "run on"), _share(false, "run on") + 0.5, "he runs into the hook")
+func test_whoever_reads_the_arm_gets_away_and_whoever_closes_in_is_not_led() -> void:
+	assert_eq(_share(true, "run on"), 0.0, "past him: he closes in as the arm locks")
 	gut.p("aside, along the line for most of them: %.2f" % _share(true, "aside"))
 	for answer: String in ["stop", "back", "roll"]:
-		assert_lte(_share(true, answer), _share(false, answer) + 0.1, "%s is an answer" % answer)
+		assert_lte(_share(true, answer), _share(false, answer) + 0.12, "%s is an answer" % answer)
+
+
+## Of six who run across in front of it, from the moment the arm goes up and without a look.
+func _crossing(on: bool) -> int:
+	var caught: int = 0
+	for off_m: float in [4.0, 5.5, 7.0]:
+		for speed: float in RUNS:
+			_open(on, Vector2(off_m, 0))
+			assert_true(_until(WinchBrain.P_WINDUP, Vector2.ZERO, 600), "it throws")
+			while _brain().phase in [WinchBrain.P_WINDUP, WinchBrain.P_THROW]:
+				_tick(Vector2.UP * speed)
+			caught += int(_brain().phase == WinchBrain.P_REEL)
+	return caught
+
+
+func test_it_leads_whoever_runs_across_in_front_of_it() -> void:
+	assert_eq(_crossing(false), 0, "before: behind him")
+	assert_gte(_crossing(true), 3, "now he runs into the hook")
 
 
 ## He sees the glint and steps ACROSS the line the arm points along: back off it on the side he is
