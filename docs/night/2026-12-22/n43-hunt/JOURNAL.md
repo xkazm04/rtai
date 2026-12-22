@@ -91,3 +91,9 @@ Round 2 on the ten merged heads: 15 mixed runs without a fault, then ten boss wa
 From the street lane: in the city a car carries a standing Rivet 80 m, unhurt. From the code: `RoamCars` pushes him out of a 3.2 m half-length box, the sim's hull is 2.3 m, so a moving car shoves him along and never touches him. Run on plain `int-n43` with no lane on (seed 1): he stands at (1000, 1038) and is 79 m further on 4.5 s later, the same end hash as the street lane's run. So it is on main.
 
 My first fix left only a car at knock-down speed to the sim; a car at 4 m/s would still have carried him. The one kept: the drawn box stops Rivet's own steps and never moves him, so a car that reaches him brakes or knocks him down, as the sim has it. One that comes to rest over him: he steps out by its side at 1.2 m/s. Officers have no body in the sim and step aside. Measured on the real sim, car at 12 m/s: carried 37 m before, 0.3 m and one knock-down after; car at 3 m/s: 0.4 m, no knock-down. He still cannot walk into a car, and leaning on one does not move him.
+
+## Cycle 8 (05:28): the car in the street lane's own scene, and Torque in the hoarding
+
+Street's scene (seed 1) with `--n43=on` in my tree: the car knocks Rivet down, he slides from (1000.3, 1037.8) to (1008.2, 1037.8) and stays there; before, he ended at (1078.9, 1037.8). Seen on the way: the knock costs no health, because nothing in the game listens to `rivet_knocked`, though `bodies.json` gives it a price. That is balance, so it goes to the owner.
+
+Round 3 on heads of 05:07: 13 mixed runs without a fault; 9 boss waves, all of which replay, with one fault: Torque stands 0.45 m inside a prop on the kerb (seed 600). It is what the foes had in cycle 6: the prop pushes him over the kerb and his floor's edge puts him back into it. He now walks out at 4.5 m/s, never during a blow.

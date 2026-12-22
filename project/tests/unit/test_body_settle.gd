@@ -166,6 +166,24 @@ func test_a_prop_on_the_kerb_never_puts_a_man_out_of_the_street() -> void:
 	assert_lt(foe.pos.distance_to(at), 0.5, "and is not carried across the prop")
 
 
+func test_a_boss_does_not_stay_in_a_prop_on_the_kerb() -> void:
+	var walls: ArenaWalls = ArenaWalls.new()
+	walls.boxes.append(Rect2(4.4, -5.85, 4.6, 1.9))
+	walls.kinds.append("wall_high")
+	var settle: BodySettle = BodySettle.new()
+	settle.ground = GauntletRest.new(Rect2(-30.0, -6.0, 60.0, 12.0), walls.boxes)
+	var boss: Fighter = _foe(Vector2(6.7, -5.05))
+	boss.radius_m = 0.95
+	var most: float = 0.0
+	for i: int in 60:
+		var was: Vector2 = boss.pos
+		boss.pos = settle.unwedge(boss)
+		most = maxf(most, was.distance_to(boss.pos))
+	assert_true(settle.ground.open_at(boss.pos, boss.radius_m), "he stands on the street")
+	assert_lt(most, 0.08, "and walked there")
+	assert_eq(settle.unwedge(boss), boss.pos)
+
+
 func test_a_man_keeps_walking_along_the_kerb_and_round_a_prop() -> void:
 	var walls: ArenaWalls = ArenaWalls.new()
 	walls.boxes.append(Rect2(4.0, 3.0, 2.0, 2.0))

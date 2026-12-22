@@ -199,7 +199,7 @@ func _sync_solids(walls: ArenaWalls) -> void:
 ## A body stays on the fight's floor (a ram or a charge stops at its edge).
 func _keep_in(f: BossFight) -> void:
 	var inner: Rect2 = bounds.grow(-f.body.radius_m)
-	f.body.pos = f.body.pos.clamp(inner.position, inner.end)
+	f.body.pos = BodySettle.kept_in(_arena.settle, f, inner)
 
 
 func write_state(out: StreamPeerBuffer) -> void:

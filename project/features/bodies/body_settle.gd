@@ -17,6 +17,8 @@ const EASE_M: float = 0.3
 const LAY_M: float = 0.15
 ## A man wedged between a prop and the kerb works himself free at least this fast (1.2 m/s).
 const CREEP_M: float = 0.02
+## A boss walks out of a prop at 4.5 m/s, his own pace.
+const UNWEDGE_M: float = 0.075
 
 
 class Slide:
@@ -65,6 +67,22 @@ func place(h: Fighter, walls: ArenaWalls) -> Vector2:
 ## The free spot for a man who joins the fight at `at`.
 func entry(at: Vector2, radius: float, walls: ArenaWalls) -> Vector2:
 	return ground.nearest(at, radius) if ground != null else walls.push_out(at, radius)
+
+
+## A boss on his fight's floor; `settle` null (the flag off) is the clamp alone.
+static func kept_in(settle: BodySettle, f: BossFight, inner: Rect2) -> Vector2:
+	f.body.pos = f.body.pos.clamp(inner.position, inner.end)
+	if settle == null or f.state == BossFight.State.ACTIVE:
+		return f.body.pos
+	return settle.unwedge(f.body)
+
+
+## A boss a prop has pushed against the kerb stands in it (his floor's edge holds him there): a
+## step of his way out, to the nearest free spot of the street.
+func unwedge(h: Fighter) -> Vector2:
+	if ground == null or ground.open_at(h.pos, h.radius_m):
+		return h.pos
+	return h.pos.move_toward(ground.nearest(h.pos, h.radius_m), UNWEDGE_M)
 
 
 ## Where a body going `from` - `to` ends: against the first wall on its way, slid along it.
