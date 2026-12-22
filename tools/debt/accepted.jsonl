@@ -1271,3 +1271,4 @@
 {"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: the bots that weigh a dodge, and the course films its exits","to":3391}
 {"branch":"n44-roll","date":"2026-12-22","file":"project/dev/prologue_yard","from":819,"metric":"dev_loc","reason":"n44 roll: the prologue pilot runner passes game flags to each run (--with)","to":821}
 {"branch":"int-n44","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 merge: lanes stand and roll both grew the dev course project/dev/rivet_motion; each accepted its own part, this is the sum","to":3393}
+{"branch":"n44-turns","date":"2026-12-22","file":"project/tests/unit/test_winch_hunt.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 turns: the winch's test holds the crossing runner and the slants","to":228}

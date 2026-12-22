@@ -198,3 +198,10 @@ men who turned along his line was my guess and was not measured.
 
 Kite on 71-80 and 101-110 with the final code: longest unhurt 4.6 to 4.8 s, 20 of 20 falls (main 22 to 58 s, 0). Unit 8620
 passed. 16 scenarios flag off passed. The 20 unseen crowd seeds were dropped for the scenarios.
+
+## 16:00 The last try: nobody who closes in is led
+Four values of the closing speed at which the lead is gone (3, 5, 7 m/s, never) on the 32 cases of 15:22: 0, 1, 2, 2 caught, main 0.
+Took 3, then read the 32 held back: 0, main 2, the version before 5. Kite unchanged, 20 of 20. The price: runs past him 18 of 18
+-> 0, all runners who never look 19 -> 10 of 48 (main 3), turned back in time 0 -> 2 of 18. At the lock the man who runs past at
+3.5 m and the man who slants in at 20 degrees are the same man, so no lead can catch the one and spare the other.
+Gunner on 101-120: +1 % blows, 3 -> 0 pairs, 85 % of the salvos.
