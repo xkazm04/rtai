@@ -74,3 +74,9 @@ card's handler, so the tape noted road before card and playback refused it. The 
 
 Batch b5 (`safe`, `loud`, `random`, seeds 1 to 8, average and expert, 10 waves, 48 runs): every goal finished by
 both profiles, no script error, no freeze. Scenarios `--changed`: 66 passed, no digest moved.
+
+## 03:40: merged n43-hunters (director's request)
+
+`features/combat/combat_arena.gd`: hunt's `settle.write_state` and hunters' `SquadMemory.write` both stay in
+`write_state`, at the places those lanes' own tips have them. n43-conductor came with it. 67 unit tests over the road, the tape, the squad memory
+and the conductor pass on the merged tree.

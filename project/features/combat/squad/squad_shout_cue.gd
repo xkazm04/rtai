@@ -21,7 +21,7 @@ func step(arena: CombatArena, play: Callable) -> void:
 	var tactics: SquadTactics = squad.pit.tactics if squad != null else null
 	if tactics == null:
 		return
-	for call: SquadCall in [tactics.rally.call, tactics.rally.push.call]:
+	for call: SquadCall in SquadCall.all(tactics):
 		var before: int = _seen.get(call, 0)
 		_seen[call] = call.calls
 		if call.calls > before:

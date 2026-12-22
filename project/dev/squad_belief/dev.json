@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "03",
+  "purpose": "n43 hunters: the gauntlet with a read-only observer of what the squad believes (how often it loses Rivet, how far its belief is off, how he is found again) and which plan it picks per bot style.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}

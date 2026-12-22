@@ -4266,3 +4266,24 @@ msgstr "[move] {brake} for {one} / Pass for {two}"
 
 msgid "METER__PAD_BACK_LAST"
 msgstr "[move] {brake} to brake for {two}"
+
+msgid "SQUAD__LOST"
+msgstr "Where'd he go?"
+
+msgid "SQUAD__FOUND"
+msgstr "There he is!"
+
+msgid "SQUAD__HEARD"
+msgstr "Over there!"
+
+msgid "SQUAD__BEHIND"
+msgstr "Get behind him!"
+
+msgid "SQUAD__FLUSH"
+msgstr "Flush him out!"
+
+msgid "SQUAD__CUT_OFF"
+msgstr "Cut him off!"
+
+msgid "SQUAD__GIVE"
+msgstr "Back off him!"

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "plans": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "follow": {
+            "enum": [
+              "any",
+              "apart",
+              "same"
+            ]
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "lead": {
+            "enum": [
+              "any",
+              "heavy",
+              "leap",
+              "melee"
+            ]
+          }
+        },
+        "required": [
+          "follow",
+          "id",
+          "lead"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "rules": {
+      "additionalProperties": false,
+      "properties": {
+        "balk_s": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "beat_s": {
+          "maximum": 2,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "cue_s": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "earned_s": {
+          "maximum": 5,
+          "minimum": 0,
+          "type": "number"
+        },
+        "few": {
+          "maximum": 12,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "hush_s": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        },
+        "patience_s": {
+          "maximum": 6,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "pin_s": {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "number"
+        },
+        "ready_m": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "recoil_m": {
+          "maximum": 12,
+          "minimum": 0,
+          "type": "number"
+        },
+        "recoil_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "rest_s": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "side_rad": {
+          "maximum": 3.1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "wait_m": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "balk_s",
+        "beat_s",
+        "cue_s",
+        "earned_s",
+        "few",
+        "hush_s",
+        "patience_s",
+        "pin_s",
+        "ready_m",
+        "recoil_m",
+        "recoil_s",
+        "rest_s",
+        "side_rad",
+        "wait_m"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.squad_conductor/1"
+    }
+  },
+  "required": [
+    "doc",
+    "plans",
+    "rules",
+    "schema"
+  ],
+  "title": "gtai.squad_conductor/1",
+  "type": "object"
+}

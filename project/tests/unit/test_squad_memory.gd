@@ -1,0 +1,177 @@
+extends GutTest
+## n43 --hunters-n43: the squad believes only what it saw or heard. The first test is the rule
+## itself: two fights that differ only in where an UNSEEN Rivet stands must play out the same,
+## body for body, whatever kind is looking for him.
+
+## A closed court: four walls with Rivet inside; nobody outside can ever have a line to him.
+const COURT: Array[Rect2] = [
+	Rect2(-6, -6, 12, 1), Rect2(-6, 5, 12, 1), Rect2(-6, -5, 1, 10), Rect2(5, -5, 1, 10)
+]
+const KINDS: Array[StringName] = [
+	&"patrol_cop",
+	&"riot_cop",
+	&"swat",
+	&"swat",
+	&"robot_thug",
+	&"robot_gunner",
+	&"contractor",
+	&"rocket_trooper",
+	&"sentry_turret",
+	&"shield_robot",
+	&"war_machine",
+	&"pouncer",
+	&"winch",
+	&"lobber",
+	&"snapper"
+]
+const ON: PackedStringArray = ["--n42=on", "--n41=on", "--n40=on", "--n39=on", "--hunters-n43=on"]
+
+
+func after_each() -> void:
+	LaunchArgs.parse()
+
+
+func _arena(boxes: Array[Rect2]) -> CombatArena:
+	var rng: RandomNumberGenerator = RngRegistry.new(12).stream(&"combat")
+	var arena: CombatArena = CombatArena.new(CombatTuning.shipped(), Events, rng)
+	arena.guard_map = GuardRouteMap.new(Rect2(-30, -20, 60, 40), boxes, null, 0.45)
+	arena.walls = ArenaWalls.new()
+	arena.walls.boxes.assign(boxes)
+	arena.squad_ai = ArenaSquad.new(arena.guard_map)
+	arena.squad_ai.pit.bounds = Rect2(-28, -18, 56, 36)
+	FoeRocket.enable_lines(arena, arena.squad_ai.pit.roster)
+	arena.rivet.hp = 10000
+	arena.rivet.max_hp = 10000
+	return arena
+
+
+## One tick, then the stage's push out of the props (ArenaStage does it for every body).
+func _step(arena: CombatArena, tick: int) -> void:
+	arena.step(tick)
+	for foe: Fighter in arena.hostiles:
+		foe.pos = arena.walls.push_out(foe.pos, foe.radius_m)
+
+
+## Every kind round the court, one tick with Rivet at its middle, then he stands at `at`.
+func _hunt(at: Vector2, ticks: int) -> Array[PackedVector2Array]:
+	var arena: CombatArena = _arena(COURT)
+	for i: int in KINDS.size():
+		var a: float = TAU * i / KINDS.size()
+		var foe: Fighter = arena.squad_ai.spawn_member(
+			arena, Vector2(cos(a) * 16.0, sin(a) * 12.0), KINDS[i]
+		)
+		foe.pos = Vector2(cos(a) * 16.0, sin(a) * 12.0)
+	_step(arena, 1)
+	arena.rivet.pos = at
+	var out: Array[PackedVector2Array] = []
+	for tick: int in range(2, ticks + 2):
+		_step(arena, tick)
+		var row: PackedVector2Array = PackedVector2Array()
+		for foe: Fighter in arena.hostiles:
+			row.append_array([foe.pos, foe.facing, Vector2(foe.tell_left, foe.swing_left)])
+		out.append(row)
+	return out
+
+
+## The first tick and body that differ between two hunts ("" = none).
+func _differs(a: Array[PackedVector2Array], b: Array[PackedVector2Array]) -> String:
+	for tick: int in a.size():
+		for i: int in a[tick].size():
+			if a[tick][i] != b[tick][i]:
+				@warning_ignore("integer_division")
+				return "%s at tick %d" % [KINDS[i / 3], tick]
+	return ""
+
+
+func test_no_blind_member_reads_where_he_really_is() -> void:
+	LaunchArgs.parse(ON)
+	var quiet: int = SquadEars.HUM_AFTER - 5
+	var here: Array[PackedVector2Array] = _hunt(Vector2(-3, -3), quiet)
+	var there: Array[PackedVector2Array] = _hunt(Vector2(3, 3), quiet)
+	assert_eq(_differs(here, there), "", "an unseen, silent Rivet moved and a body answered it")
+
+
+func test_nor_with_the_conductor_saying_when() -> void:
+	LaunchArgs.parse(ON + PackedStringArray(["--conductor-n43=on"]))
+	var here: Array[PackedVector2Array] = _hunt(Vector2(-3, -3), 300)
+	var there: Array[PackedVector2Array] = _hunt(Vector2(3, 3), 300)
+	assert_eq(_differs(here, there), "", "the phrases read a Rivet nobody sees")
+
+
+func test_the_same_check_catches_the_squad_of_before() -> void:
+	LaunchArgs.parse(["--n42=on", "--n41=on", "--n40=on", "--n39=on"])
+	var here: Array[PackedVector2Array] = _hunt(Vector2(-3, -3), 200)
+	var there: Array[PackedVector2Array] = _hunt(Vector2(3, 3), 200)
+	assert_ne(_differs(here, there), "", "with the flag off the blind squad knows")
+
+
+func test_his_true_position_is_back_after_every_step() -> void:
+	LaunchArgs.parse(ON)
+	var arena: CombatArena = _arena(COURT)
+	@warning_ignore("return_value_discarded")
+	arena.squad_ai.spawn_member(arena, Vector2(15, 0), &"patrol_cop")
+	for tick: int in range(1, 90):
+		arena.rivet.pos += Vector2(0.01, 0.0)
+		_step(arena, tick)
+		assert_eq(arena.squad_ai.pit.rivet_pos, arena.rivet.pos)
+	assert_true(arena.squad_ai.pit.tactics.sight.searching())
+
+
+func test_flag_off_has_no_memory() -> void:
+	LaunchArgs.parse(["--n42=on", "--n41=on", "--n40=on", "--n39=on"])
+	assert_null(SquadMemory.of(_arena(COURT).squad_ai.pit))
+
+
+func test_a_shot_draws_them_and_a_longer_silence_only_a_guess() -> void:
+	LaunchArgs.parse(ON)
+	var arena: CombatArena = _arena(COURT)
+	@warning_ignore("return_value_discarded")
+	arena.squad_ai.spawn_member(arena, Vector2(15, 0), &"patrol_cop")
+	_step(arena, 1)
+	arena.rivet.pos = Vector2(-4, 4)
+	var knows: SquadMemory = SquadMemory.of(arena.squad_ai.pit)
+	for tick: int in range(2, 80):
+		_step(arena, tick)
+	assert_eq(knows.spot, Vector2.ZERO, "silent: they still think he is where he was")
+	var read: RivetRead = RivetRead.new()
+	read.shooting = true
+	arena.rivet.set_meta(RivetRead.META, read)
+	_step(arena, 80)
+	assert_eq(knows.how, SquadMemory.How.HEARD)
+	assert_lt(knows.spot.distance_to(arena.rivet.pos), 4.0, "near where the shot came from")
+	assert_gt(knows.spot.distance_to(arena.rivet.pos), 0.5, "but not on him")
+	read.shooting = false
+	for tick: int in range(81, 81 + SquadEars.HUM_AFTER + 2):
+		_step(arena, tick)
+	assert_eq(knows.how, SquadMemory.How.GUESS)
+
+
+func test_the_guesses_close_in_so_no_fight_stalls() -> void:
+	LaunchArgs.parse(ON)
+	var arena: CombatArena = _arena([Rect2(-2, -6, 4, 12)])
+	arena.rivet.pos = Vector2(-12, 0)
+	var foe: Fighter = arena.squad_ai.spawn_member(arena, Vector2(14, 0), &"riot_cop")
+	_step(arena, 1)
+	arena.rivet.pos = Vector2(-26, 16)
+	var seen_at: int = -1
+	for tick: int in range(2, 40 * SimClock.TICK_RATE):
+		_step(arena, tick)
+		if arena.squad_ai.minds[foe.id].agent.sees:
+			seen_at = tick
+			break
+	assert_gt(seen_at, 0, "a silent Rivet in a far corner is found in the end")
+
+
+func test_a_claw_man_who_sees_him_over_a_car_walks_round_it() -> void:
+	LaunchArgs.parse(ON)
+	var car: Rect2 = Rect2(-2.2, 1.0, 4.4, 1.8)
+	var arena: CombatArena = _arena([car])
+	arena.squad_ai.pit.tactics.n40.cars.boxes = [car]
+	arena.rivet.pos = Vector2(0, -4)
+	var thug: Fighter = arena.squad_ai.spawn_member(arena, Vector2(0, 3.5), &"robot_thug")
+	thug.pos = Vector2(0, 3.5)
+	var nearest: float = INF
+	for tick: int in range(1, 601):
+		_step(arena, tick)
+		nearest = minf(nearest, thug.pos.distance_to(arena.rivet.pos))
+	assert_lt(nearest, 2.6, "he gets to him")

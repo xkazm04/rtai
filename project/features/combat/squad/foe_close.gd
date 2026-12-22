@@ -66,6 +66,8 @@ func wants(mind: SquadMind, h: Fighter, arena: CombatArena, roster: EnemyRoster)
 	var to: Vector2 = arena.rivet.pos - h.pos
 	if to.length() >= e.arch.danger_m or arena.tick < _ready_at.get(h.id, 0):
 		return false
+	if not NewFoePace.answers(arena, e, arena.tick + e.arch.alt_telegraph_ticks):  # n43
+		return false
 	return to.length() < 1e-6 or e.facing.dot(to.normalized()) >= FACE_COS
 
 
