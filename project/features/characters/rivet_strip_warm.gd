@@ -38,6 +38,8 @@ static func paths(art: String, weapons: Array[StringName]) -> PackedStringArray:
 	if art.is_empty():
 		return out
 	var dir: String = RivetStrips.DIR + art + "/"
+	if RivetStand.on():
+		_add(out, RivetStand.base(art))
 	for file: String in BASE_FILES:
 		_add(out, dir + file)
 	for weapon: StringName in weapons:

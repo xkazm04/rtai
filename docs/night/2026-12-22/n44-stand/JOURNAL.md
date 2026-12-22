@@ -65,3 +65,20 @@ run's helmet. Do not level it in the PNG: give the sheet a row in `tools/art/riv
 and `RivetLevel` draws it in his one metal: helmet median r g b (164, 109, 81) in the street,
 (126, 90, 65) at the boss pitch. That holds while `--stand-n44` is on. Packing: `tools/art/rivet_stand.py`
 (`figures` keys and cuts, `larger` measures his head against the walk and the run).
+
+## Cycle 1 (10:45): the new stand is in, and one metal for every bare sheet
+
+- Worst thing: at the boss pitch he changes build when he stops; in the street he changes colour.
+- Rival B (the walk's passing step as the stand) compared on a sheet beside A, both pitches: right
+  metal and size for free, but the boots are together, and in the side and back facings he stands on
+  one leg with the other foot in the air. A stands with weight. A kept.
+- A alone would have moved the jump: strike, guard and hit sheets are in the old stand's bronze. So
+  every row of every bare sheet gets a measured factor (`rivet_level.py`, `RivetLevel`).
+- Two readings of n43 were wrong and are corrected behind this flag: facing straight away the ear
+  discs had passed for the helmet (his run "wider" by a fifth, so an away strike was 10 % too large in
+  the street and 10 % too small at the boss pitch), and the salmon run up-right had most of its
+  helmet left out of the colour reading.
+- The guard and hit rows (5 to 24 % larger than his run) are drawn at his size too, or he would have
+  swelled into every parry.
+- Boss pitch, claw on the run up-left: the upper body turns up to 18 degrees about the collar, so the
+  pelvis sits over the thighs. First try also turned his legs (child of the card): fixed, tested.

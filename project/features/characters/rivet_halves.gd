@@ -68,9 +68,10 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 		if legs != null:
 			legs.hide()
 		return
-	var from: Vector2 = card.to_global(card.offset + _seen(card, top.at))
 	var to: Vector2 = legs.to_global(legs.offset + low.at)
 	var at: Transform2D = legs.global_transform
+	card.global_rotation += RivetLevel.turn(path, card.frame)  # n44: his hips over the run's
+	var from: Vector2 = card.to_global(card.offset + _seen(card, top.at))
 	card.global_position += to - from
 	legs.global_transform = at
 	rig.set_meta(SHIFT, to - from)
@@ -94,7 +95,9 @@ static func ride(rig: CutRig) -> void:
 	var top: RivetHips.Cut = null
 	if on() and pose.visible and not rig.dead:
 		top = RivetHips.cut(RivetHips.UPPER, pose.texture.resource_path, pose.frame)
-	var size: float = RivetSize.fit(rig, pose, pose.texture.resource_path) if top != null else 1.0
+	var size: float = 1.0
+	if top != null and not RivetStand.on():  # n44: PlayerGuardPose draws it at that size already
+		size = RivetSize.fit(rig, pose, pose.texture.resource_path)
 	var had: float = pose.get_meta(SIZE, 1.0)
 	pose.global_scale *= size / had
 	pose.set_meta(SIZE, size)  # PlayerGuardPose places it by this until the next pose
@@ -108,6 +111,7 @@ static func ride(rig: CutRig) -> void:
 	by -= pose.to_global(pose.offset + _seen(pose, top.at))
 	pose.set_meta(SHIFT, by)
 	pose.global_position += by
+	pose.self_modulate = Color(1.0, 1.0, 1.0, pose.self_modulate.a)
 	legs.self_modulate = pose.self_modulate
 	_draw(rig, pose, top, low)
 
@@ -123,9 +127,12 @@ static func _draw(rig: CutRig, upper: Sprite2D, top: RivetHips.Cut, low: RivetHi
 		var grade: Color = Color.WHITE
 		if RivetBeatsDraw.of(rig) != null:
 			grade = RivetBeatsDraw.GRADE.get(name, Color.WHITE)
+			grade = RivetLevel.gain(RivetStrips.DIR + name, legs.frame, grade)  # n44
 		head = low.head * grade
 		metal = low.bronze * grade
-	RivetHalfSheet.show(upper, top, top.tone(head))
+	var tint: Color = top.tone(head)  # n44: the level the whole cell has when he stands
+	tint = RivetLevel.gain(upper.texture.resource_path, upper.frame, tint)
+	RivetHalfSheet.show(upper, top, tint)
 	RivetHalfSheet.show(legs, low, low.tone(metal), RivetPlant.bend(rig))
 	legs.show()
 

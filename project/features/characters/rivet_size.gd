@@ -23,7 +23,8 @@ static func fit(rig: CutRig, item: Sprite2D, path: String) -> float:
 	if from == path or not _acts(item, path):
 		return 1.0
 	var want: float = RivetHips.starts(from, RivetFrames.oct_of(rig)) * _strip(from)
-	return (want if want > 0.0 else 1.0) / (RivetHips.size(path, item.frame) * _strip(path))
+	var painted: float = RivetLevel.size(path, item.frame, RivetHips.size(path, item.frame))
+	return (want if want > 0.0 else 1.0) / (painted * _strip(path))
 
 
 ## An action sheet's cell; a blade's strip holds its stand too, and only its swing cells are cut.
