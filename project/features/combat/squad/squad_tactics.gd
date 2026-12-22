@@ -111,6 +111,8 @@ func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 		return playbook.call.hold(mind)
 	var out: Vector2 = car.scatter(mind.agent, pit)
 	out = out if out.is_finite() else rally.velocity(mind, map)
+	if playbook != null and not out.is_finite() and not (n40 != null and n40.turtle.sent_to(mind)):
+		out = playbook.standoff.velocity(mind, pit, map)
 	if n40 != null:
 		out = n40.order(mind, pit, map, out)  # n40: a parked car as cover
 	if mind.decision != null and not out.is_finite():

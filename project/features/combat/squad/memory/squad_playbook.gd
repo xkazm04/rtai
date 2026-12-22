@@ -46,6 +46,7 @@ const RUN_MPS: float = 0.6
 var habits: SquadHabits = SquadHabits.new()
 var call: SquadCall = SquadCall.new()
 var shout: SquadShout = SquadShout.new()
+var standoff: SquadStandoff = SquadStandoff.new()
 var plan: StringName = RING
 var since: int = 0
 var changes: int = 0
@@ -64,6 +65,7 @@ func note(arena: CombatArena, pit: EnemyPit, knows: SquadMemory) -> void:
 	if _uncalled:
 		_call(pit)
 	shout.note(pit, knows)
+	standoff.note(arena, pit, knows.blind)
 	if knows.blind > 0:
 		habits.missed()
 		return
@@ -196,4 +198,4 @@ func open_side(pit: EnemyPit, map: GuardRouteMap, ring_m: float) -> float:
 
 
 func counts() -> Dictionary:
-	return {"plan_changes": changes, "plan_ticks": ticks.duplicate()}
+	return {"plan_changes": changes, "plan_ticks": ticks.duplicate(), "standoffs": standoff.calls}

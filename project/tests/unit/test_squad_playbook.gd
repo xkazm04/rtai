@@ -143,3 +143,39 @@ func test_a_plan_with_a_far_side_stands_men_on_both_sides() -> void:
 	assert_between(far, 1, 3)
 	for a: float in kept:
 		assert_gt(absf(cos(a)), 0.3, "nobody stands beside him")
+
+
+## SWAT have a signature move; the called run takes them all the same, and half of them stay.
+func test_a_called_run_sends_men_with_a_move_of_their_own() -> void:
+	var arena: CombatArena = _arena([])
+	for p: Vector2 in [Vector2(9, 1), Vector2(10, -2), Vector2(11, 3), Vector2(11, -4)]:
+		var foe: Fighter = arena.squad_ai.spawn_member(arena, p, &"swat")
+		foe.pos = p
+		foe.hp = 100000
+	_play(arena, 900, _stand)
+	assert_eq(_book(arena).plan, SquadPlaybook.FLUSH)
+	_play(arena, 600, _stand)
+	var far: int = 0
+	for h: Fighter in arena.hostiles:
+		far += int(h.pos.x < 0.0)
+	assert_between(far, 1, 3, "one group each side of him")
+
+
+func test_a_stand_off_ends_with_the_gunman_coming_in() -> void:
+	var arena: CombatArena = _arena([Vector2(9, 0)])
+	_play(arena, 1, _stand)
+	var pit: EnemyPit = arena.squad_ai.pit
+	var mind: SquadMind = arena.squad_ai.minds[arena.hostiles[0].id]
+	var end: SquadStandoff = SquadStandoff.new()
+	pit.rivet_pos = arena.rivet.pos
+	for tick: int in range(2, SquadStandoff.WAIT_TICKS + 2):
+		pit.tick = tick
+		end.note(arena, pit, 0)
+	assert_false(end.velocity(mind, pit, arena.guard_map).is_finite(), "not before the wait")
+	pit.tick += 5
+	end.note(arena, pit, 0)
+	assert_lt(end.velocity(mind, pit, arena.guard_map).x, 0.0, "he walks in")
+	arena.rivet.hurt_tick = pit.tick
+	pit.tick += 1
+	end.note(arena, pit, 0)
+	assert_false(end.velocity(mind, pit, arena.guard_map).is_finite(), "the first hit ends it")

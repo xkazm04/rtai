@@ -131,3 +131,15 @@ Two dead ends, not one: he keeps arriving at the corner he stands on (now four s
 with Rivet in sight and he fires from here), and with Rivet inside his 8 m minimum he can neither
 fire nor back off (now he runs out of the corner past him). The test holds its own control: over
 three places it shows more than 20 s without a rocket with the flag off, under 10 s with it on.
+
+## 05:25 The split of 302b16328 did nothing; the order now sends men
+
+- Turtle, seeds 43001-2, share of ticks with somebody at his back: main .64, first plan .59,
+  302b16328 .54. Films with SWAT and contractors: off and on are the same but for the paper plate.
+  Cause: SWAT take no slot, contractors walk by their own signature, and SquadTurtle refused every
+  man with a signature, patrol cops too. The order now takes any gunman (it outranks a signature)
+  until half of them are on the far side.
+- The quiet stretch, by trace (kite 43003): nobody is idle. The last patrol cop fires over his car
+  from tick 7500 to 10700 and misses; Rivet has no gun and keeps 9 m off. Later the last winch
+  throws his hook from (85.1, -5.55), right on the kerb, where the wall's edge stops it.
+  New: eight seconds with nobody hurt and the gunmen leave cover and walk in to 5 m (SquadStandoff).
