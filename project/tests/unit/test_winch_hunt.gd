@@ -147,3 +147,16 @@ func test_no_throw_at_a_man_it_cannot_reach() -> void:
 		_tick(Vector2(6.75, 0) if arena.rivet.pos.x < 60.0 else Vector2.ZERO)
 		assert_ne(_brain().phase, WinchBrain.P_THROW, "he is running out of reach")
 	assert_gt(foe.pos.x, 1.0, "it comes after him instead")
+
+
+func test_a_man_who_stands_just_past_its_fist_is_walked_up_to_and_struck() -> void:
+	for on: bool in [false, true]:
+		_open(on, Vector2(2.4, 0))
+		_tick(Vector2.ZERO)
+		_brain().cooldown_until = 100000  # no hook: the fist alone
+		var hp: float = arena.rivet.hp
+		var low: float = hp  # he mends again before the count is over
+		for i: int in 300:
+			_tick(Vector2.ZERO)
+			low = minf(low, arena.rivet.hp)
+		assert_eq(low < hp, on, "punches the air before, lands now")

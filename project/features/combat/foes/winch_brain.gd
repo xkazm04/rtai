@@ -62,7 +62,10 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 	var e: EnemyAgent = mind.agent
 	var pit: EnemyPit = arena.squad_ai.pit
 	var spot: Vector2 = NewFoeGround.behind_line(e, pit, row)  # the reel drags him into the line
-	if NewFoePace.faces(self, mind, h, arena, row.num("punch_m")):
+	var punch_m: float = row.num("punch_m")
+	if _hunt != null:
+		punch_m = minf(punch_m, WinchHunt.fist_m(e, arena.rivet))
+	if NewFoePace.faces(self, mind, h, arena, punch_m):
 		pass
 	elif spot.is_finite():
 		walk(mind, h, arena, map, NewFoeGround.to_spot(e, pit, spot))
@@ -73,7 +76,7 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 	if not e.sees or not arena.rivet.alive():
 		return
 	var dist: float = h.pos.distance_to(arena.rivet.pos)
-	if NewFoePace.close_ready(self, e, arena.tick, dist <= row.num("punch_m"), arena):
+	if NewFoePace.close_ready(self, e, arena.tick, dist <= punch_m, arena):
 		_rear_back(row.ticks("punch_tell_s"), mind, h, arena)
 		_hauled = false
 	elif arena.tick >= cooldown_until and e.token:

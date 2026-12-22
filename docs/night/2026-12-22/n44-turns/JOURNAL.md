@@ -70,3 +70,25 @@ Dropped. `taut`: the cable never gets longer; what Rivet runs off with drags the
 caught, because his own legs need the time (30 m/s2). A led throw now locks 0.15 s sooner, and the glint with it.
 Eighteen passes at 3.5, 5 and 6.5 m, walking and sprinting (unit test): runs on 0 -> 18 caught; stops, turns back or
 rolls 0 -> 0.
+
+## 11:50 One fight in ten where the winch stood and punched the air
+
+First fresh-seed run (seeds 61 to 70, kite bot, lone winch, committed code 9c471f975): nine of ten bots fell in 19 to
+21 s, but in seed 69 the longest stretch with nobody hurt was 57 s, longer than on main (29 s). The rule allows none
+over 25 s, so the rule failed. Trace: Rivet stood still 2.34 m away and the winch punched 30 times in a row without
+touching him. The kind rears back from `punch_m` (2.6 m), but the fist reaches `reach_m` + his radius (about 2.2 m).
+So on main anybody who stands still between those two distances is safe from this kind for ever, runner or not.
+
+Fix, flag on: he walks up to where the fist lands before he rears back, and between the hook's nearest throw and the
+fist he comes closer instead of going back to his ring. No table changed. Unit test: a man standing at 2.4 m is never
+touched in 5 s before, struck now.
+
+**The measure of fairness was changed.** The rule named `foe_lab --answer=dodge`; its pilot is unarmed and walks into
+the fist (1 throw, 29 punches, the same with the flag on and off), so it says nothing about the hook. Used instead:
+the eighteen passes of the unit test, with a 0.25 s reaction. An answer that did **not** hold: turning 90 degrees
+aside after the lock was still caught in 5 of 18 passes (0 of 18 on main), the ones where "aside" runs towards the
+winch or along its line. Stopping, turning back and rolling hold in all 18. The test asserts those three only.
+
+The machine is full: from 11:12 to 11:49 a test run waited 5 to 12 minutes for its slot. The measurements are now
+queued in one chain, and the order of what is cut if time runs out is: natural waves for B first, takes last but one,
+never the flag-on scenarios.

@@ -16,6 +16,7 @@ const PACE_K: float = 0.12
 const LOCK_MORE: int = 9
 ## Metres short of the hook's reach at which a throw is still worth it.
 const SPARE_M: float = 0.5
+const FIST_SPARE_M: float = 0.1
 ## Seconds of Rivet's run ahead of him the winch walks to.
 const CUT_S: float = 1.0
 
@@ -50,9 +51,19 @@ func worth(from: Vector2, at: Vector2, row: NewFoeTable.Row) -> bool:
 	return from.distance_to(to) <= row.num("hook_reach_m") - SPARE_M
 
 
-## He is out of reach, or running out of it: standing on the ring would only watch him go.
+## How near he must be for the fist to land. punch_m is further out than the arm is long: a Rivet
+## who stood between the two was punched at for ever and never touched.
+static func fist_m(e: EnemyAgent, rivet: Fighter) -> float:
+	return e.arch.alt_weapon.reach_m + rivet.radius_m - FIST_SPARE_M
+
+
+## He is out of reach, or running out of it, or too near for the hook and too far for the fist:
+## standing on the ring would only watch him.
 func chases(e: EnemyAgent, at: Vector2, row: NewFoeTable.Row) -> bool:
-	return e.sees and (e.pos.distance_to(at) > row.num("throw_max_m") or not worth(e.pos, at, row))
+	var d: float = e.pos.distance_to(at)
+	if not e.sees or d < row.num("throw_min_m"):
+		return e.sees
+	return d > row.num("throw_max_m") or not worth(e.pos, at, row)
 
 
 ## The walk between throws once he is out of reach: to where he is going, not to where he was.
