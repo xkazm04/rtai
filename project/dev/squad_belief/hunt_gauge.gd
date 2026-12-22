@@ -67,7 +67,7 @@ func _run_headless() -> void:
 func _trace_line(arena: CombatArena) -> void:
 	var parts: PackedStringArray = PackedStringArray()
 	for e: EnemyAgent in arena.squad_ai.pit.agents:
-		var mark: String = "%s%d%s" % [String(e.arch.id).left(2), e.id, "+" if e.sees else "-"]
+		var mark: String = "%s%d%s" % [String(e.arch.id), e.id, "+" if e.sees else "-"]
 		@warning_ignore("return_value_discarded")
 		parts.append("%s%.1f,%.1f%s" % [mark, e.pos.x, e.pos.y, _doing(arena, e)])
 	var at: Vector2 = arena.rivet.pos

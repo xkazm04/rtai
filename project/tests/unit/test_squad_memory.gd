@@ -162,19 +162,25 @@ func test_the_guesses_close_in_so_no_fight_stalls() -> void:
 	assert_gt(seen_at, 0, "a silent Rivet in a far corner is found in the end")
 
 
-func test_a_claw_man_who_sees_him_over_a_car_walks_round_it() -> void:
-	LaunchArgs.parse(ON)
-	var car: Rect2 = Rect2(-2.2, 1.0, 4.4, 1.8)
+## A real parked car (its footprint and kind: the squad sees over no other box) between Rivet and
+## a foe of `kind`; what the foe takes off him in fifteen seconds.
+func _over_a_car(flags: PackedStringArray, kind: StringName) -> float:
+	LaunchArgs.parse(flags)
+	var car: Rect2 = Rect2(-GauntletCars.FOOT * 0.5, GauntletCars.FOOT)
 	var arena: CombatArena = _arena([car])
-	arena.squad_ai.pit.tactics.n40.cars.boxes = [car]
+	arena.walls.kinds.assign(["cover_low"])
 	arena.rivet.pos = Vector2(0, -4)
-	var thug: Fighter = arena.squad_ai.spawn_member(arena, Vector2(0, 3.5), &"robot_thug")
-	thug.pos = Vector2(0, 3.5)
-	var nearest: float = INF
-	for tick: int in range(1, 601):
+	var foe: Fighter = arena.squad_ai.spawn_member(arena, Vector2(0, 1.6), kind)
+	foe.pos = Vector2(0, 1.6)
+	for tick: int in range(1, 901):
 		_step(arena, tick)
-		nearest = minf(nearest, thug.pos.distance_to(arena.rivet.pos))
-	assert_lt(nearest, 2.6, "he gets to him")
+	return arena.rivet.max_hp - arena.rivet.hp
+
+
+func test_a_claw_man_who_sees_him_over_a_car_walks_round_it() -> void:
+	var off: PackedStringArray = ["--n42=on", "--n41=on", "--n40=on", "--n39=on"]
+	assert_eq(_over_a_car(off, &"robot_thug"), 0.0, "the fixture: he leans on the car")
+	assert_gt(_over_a_car(ON, &"robot_thug"), 0.0, "he gets to him")
 
 
 ## Found by the kiting bot: the wave's last trooper stood in the block's corner for a minute.
