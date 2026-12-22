@@ -37,6 +37,8 @@ func engages(mind: SquadMind, h: Fighter, squad: ArenaSquad) -> bool:
 			_side_dir = SquadLanes.sidestep(e, pit).normalized()
 			_side_left = e.arch.sig.side_step_m
 	if not _can_arm:
+		if _planted and h.tell_left > 0:
+			ConductorShells.broken_off(e, pit)  # n44
 		_planted = false
 		h.tell_left = 0
 		h.burst_left = 0
@@ -64,6 +66,9 @@ func step(mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRouteMap) ->
 		_recover(e, h, pit, map)
 		return null
 	if not _planted or h.burst_left == 0:
+		if not ConductorShells.starts(e, pit):  # n44 --turns-n44: not his turn
+			_recover(e, h, pit, map)
+			return null
 		_planted = true
 		h.tell_left = row.plant_ticks
 		h.burst_left = row.burst_rounds

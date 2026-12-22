@@ -30,6 +30,8 @@ static func able(arena: CombatArena, ready: Array[EnemyAgent]) -> Array[EnemyAge
 		elif SquadConductor.commits(e) and not e.melee():
 			if loading.get(e.id, false) or not SquadTactics.lane_open(e, arena.squad_ai.pit):
 				continue
+			if not ConductorShells.reaches(e, SquadMemory.target(arena)):
+				continue
 			if (
 				mind.rocket != null
 				and mind.rocket.needs_relocation(e, SquadMemory.target(arena), e.sees)
@@ -51,11 +53,11 @@ static func _spans(brain: NewFoeBrain, e: EnemyAgent, target: Vector2) -> bool:
 ## Calls off the attack `h` is winding up. False when it has already left the body (a leap in the
 ## air, a hook or a rocket on its way): that one still arrives.
 static func off(arena: CombatArena, h: Fighter) -> bool:
-	if h.swing_left <= 0 and h.tell_left <= 0:
-		return false
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id, null)
 	if mind == null:
 		return false
+	if h.swing_left <= 0 and h.tell_left <= 0:
+		return ConductorShells.cut(mind.agent, h)
 	var brain: NewFoeBrain = NewFoes.brain_of(mind)
 	if brain != null:
 		brain.interrupt(arena.tick, h, mind)
@@ -89,6 +91,8 @@ static func steer(e: EnemyAgent, pit: EnemyPit, want: Vector2) -> Vector2:
 	if c.earned(pit.tick, c.rules.recoil) and dist <= c.rules.recoil_m:
 		return out * e.arch.speed_mps
 	if not e.sees or not SquadConductor.commits(e) or c.calendar.has(e.id):
+		return want
+	if ConductorShells.takes_turn(e):  # n44: he keeps his own range, not the claws' ring
 		return want
 	if dist < _room(e, pit):
 		return out * e.arch.speed_mps

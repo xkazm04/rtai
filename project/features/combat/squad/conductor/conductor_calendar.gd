@@ -13,6 +13,8 @@ class Due:
 	var promised: int
 	## Until this tick the body is winding up: if it stops before, the attack is off.
 	var told_until: int
+	## The ticks a salvo goes on landing after `lands` (0: one blow).
+	var tail: int = 0
 	## Rivet stood in its reach when its body was last seen.
 	var near: bool = false
 
@@ -28,11 +30,12 @@ var _rolled: int = -1  # ticks since a roll made him untouchable, -1 while he ca
 var _due: Dictionary[int, Due] = {}
 
 
-func book(id: int, lands: int, told_until: int) -> void:
+func book(id: int, lands: int, told_until: int, tail: int = 0) -> void:
 	var d: Due = Due.new()
 	d.lands = lands
 	d.promised = lands
 	d.told_until = told_until
+	d.tail = tail
 	_due[id] = d
 
 
@@ -64,12 +67,13 @@ func size() -> int:
 	return _due.size()
 
 
-## True when an attack landing at `lands` keeps `beat` ticks from every other one.
-func clear(id: int, lands: int, beat: int) -> bool:
+## True when an attack landing from `lands` to `lands` + `tail` keeps `beat` ticks from every other.
+func clear(id: int, lands: int, beat: int, tail: int = 0) -> bool:
 	if absi(lands - last) < beat:
 		return false
 	for other: int in _due:
-		if other != id and absi(_due[other].lands - lands) < beat:
+		var d: Due = _due[other]
+		if other != id and lands - d.lands - d.tail < beat and d.lands - lands - tail < beat:
 			return false
 	return true
 
@@ -78,7 +82,7 @@ func clear(id: int, lands: int, beat: int) -> bool:
 func latest() -> int:
 	var out: int = last
 	for id: int in _due:
-		out = maxi(out, _due[id].lands)
+		out = maxi(out, _due[id].lands + _due[id].tail)
 	return out
 
 
@@ -101,8 +105,8 @@ func sync(arena: CombatArena) -> void:
 			drop(h.id)
 	for id: int in ids():
 		var d: Due = _due[id]
-		if d.lands < arena.tick:
-			last = maxi(last, d.lands)
+		if d.lands + d.tail < arena.tick:
+			last = maxi(last, d.lands + d.tail)
 			arrived += 1
 			slip += absi(d.lands - d.promised)
 			slipped = slipped or (d.near and Perfect.timed(Perfect.DODGE, _rolled))
@@ -130,7 +134,7 @@ static func reads(arena: CombatArena, h: Fighter) -> int:
 			return arena.tick + _haul(brain.row, h.pos.distance_to(arena.rivet.pos))
 		return arena.tick + h.swing_left - 1 if brain.attacking() and h.swing_left > 0 else -1
 	var tell: StanceTell = StanceTell.of(arena, h)
-	return arena.tick + tell.left - 1 if tell != null else -1
+	return arena.tick + tell.left - 1 if tell != null else ConductorShells.reads(arena, h)
 
 
 ## The ticks until the punch that ends a haul: he cannot dodge on the cable, so its beat is kept.

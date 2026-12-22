@@ -8,6 +8,8 @@
 //   after_parry ticks from a parry to the next attack that arrives in reach (median, quartile)
 //   on_him      share of the ticks with foes about in which one's body overlaps Rivet's; on_him_idle:
 //               one that is not winding up (both need a log made with --beat-trace)
+//   longest_unhurt_s the longest stretch of a fight in which nobody lost health, either side
+//   salvos_per_min   bursts fired, by weapon, near him or not; hooks: throws and catches of the winches
 //   quiet       share of the fight with no attack told, under way or in the air
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -83,7 +85,29 @@ export function onHim(log) {
   return { all: all.size, any: any.size, idle: idle.size };
 }
 
+/** The longest run of fight ticks in which nobody lost health, on either side. */
+export function longestUnhurt(log) {
+  const hurt = [...log.hits.map((h) => h[0]), ...(log.foe_hits ?? [])].sort((a, b) => a - b);
+  let longest = 0;
+  for (const [from, to] of log.fight) {
+    let last = from;
+    for (const t of hurt.filter((x) => x >= from && x <= to)) {
+      longest = Math.max(longest, t - last);
+      last = t;
+    }
+    longest = Math.max(longest, to - last);
+  }
+  return longest;
+}
+
+const add = (into, from) => {
+  for (const k of Object.keys(from ?? {})) into[k] = (into[k] ?? 0) + from[k];
+};
+
 export function measure(logs) {
+  const salvos = {};
+  const hooks = {};
+  let unhurt = 0;
   const out = { files: logs.length, minutes: 0, arrived: 0, broken_off: 0, overlaps: 0, rounds: 0, parries: 0, hits: 0, hp: 0 };
   const after = [];
   const roundsAfter = [];
@@ -95,6 +119,9 @@ export function measure(logs) {
   for (const log of logs) {
     const list = arrivals(log);
     const q = quietShare(log);
+    add(salvos, log.salvos);
+    add(hooks, log.hooks);
+    unhurt = Math.max(unhurt, longestUnhurt(log));
     quiet += q.quiet;
     fight += q.all;
     longest = Math.max(longest, q.longest);
@@ -134,6 +161,9 @@ export function measure(logs) {
     slip_p50_p90: [quantile(slip, 0.5), quantile(slip, 0.9)],
     quiet: n(quiet / Math.max(1, fight), 3),
     longest_quiet: longest,
+    longest_unhurt_s: n(unhurt / 60),
+    salvos_per_min: Object.fromEntries(Object.entries(salvos).map(([k, v]) => [k, n(v / out.minutes)])),
+    hooks,
     on_him: body.all ? n(body.any / body.all, 3) : null,
     on_him_idle: body.all ? n(body.idle / body.all, 3) : null,
   };
