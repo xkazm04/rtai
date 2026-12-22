@@ -21,6 +21,9 @@ var rounds: RoamRounds = RoamRounds.new()
 var home: Vector2 = Vector2.ZERO
 ## This tick's sim cars near him (RoamCars): solid to him and to the pocket's officers.
 var sim_cars: Array[Vector4] = []
+## n43 hunt: those of them that drive, and those that stand.
+var driving_cars: Array[Vector4] = []
+var standing_cars: Array[Vector4] = []
 
 
 ## Binds the stage to `city` (Rivet where the city stands him now), seated by `p_service`. The
@@ -51,7 +54,7 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	arena.rivet.set_meta(ArenaCarSeat.SEATED, seat != null)
 	if seat == null:
 		follow.steer_by_input = false
-		sim_cars = RoamCars.near(follow.sim.snapshot(), arena.rivet.pos)
+		_see_cars(follow.sim.snapshot())
 		super.step(p_tick, tick_input)
 		return
 	tick = p_tick
@@ -65,11 +68,25 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	intent.clear()
 
 
+func _see_cars(snap: PackedFloat64Array) -> void:
+	var at: Vector2 = arena.rivet.pos
+	sim_cars = RoamCars.near(snap, at)
+	if arena.settle != null:  # n43 hunt
+		var rest: float = RoamCars.REST_MPS
+		driving_cars = RoamCars.near(snap, at, RoamCars.NEAR_M, Vector2(rest, INF))
+		standing_cars = RoamCars.near(snap, at, RoamCars.NEAR_M, Vector2(0.0, rest))
+
+
 ## The arena's walls and the city's cells, and the sim's cars round him (then the cells again, so a
 ## car never pushes a body into a building).
 func _collide(p: Vector2) -> Vector2:
 	var r: float = arena.tuning.rivet["radius_m"]
-	var out: Vector2 = RoamCars.push_out(sim_cars, super._collide(p), r)
+	var free: Vector2 = super._collide(p)
+	var out: Vector2 = RoamCars.push_out(sim_cars, free, r)
+	if arena.settle != null:  # n43 hunt: a car stops him, it never carries him
+		out = RoamCars.block(sim_cars, arena.rivet.pos, free, r)
+		# One that came to rest over him: he steps out by its side.
+		out = out.move_toward(RoamCars.aside(standing_cars, out, r), BodySettle.CREEP_M)
 	return cells.push_out(out, r) if cells != null else out
 
 
@@ -77,7 +94,12 @@ func _collide_hostiles() -> void:
 	super._collide_hostiles()
 	for h: Fighter in arena.hostiles:
 		if h.alive():
-			h.pos = RoamCars.push_out(sim_cars, h.pos, h.radius_m)
+			if arena.settle != null:  # n43 hunt
+				var out: Vector2 = RoamCars.push_out(standing_cars, h.pos, h.radius_m)
+				out = RoamCars.aside(driving_cars, out, h.radius_m)
+				h.pos = h.pos.move_toward(out, BodySettle.EASE_M)
+			else:
+				h.pos = RoamCars.push_out(sim_cars, h.pos, h.radius_m)
 			h.pos = cells.push_out(h.pos, h.radius_m) if cells != null else h.pos
 
 
