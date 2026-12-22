@@ -41,6 +41,8 @@ var _last_round: Dictionary[int, int] = {}
 var _foe_hits: Array[int] = []
 var _hooks: Dictionary[String, int] = {"thrown": 0, "caught": 0}
 var _winch: Dictionary[int, int] = {}
+var _rests: Array[Array] = []
+var _phrases: int = 0
 
 
 func watch(arena: CombatArena) -> void:
@@ -87,11 +89,22 @@ func _note_fight(arena: CombatArena) -> void:
 	var c: SquadConductor = arena.squad_ai.pit.conductor
 	if c != null:
 		_phases[c.phase] += 1
+		_note_rest(c)
 		_note_stalls(arena, c)
 	if not _fight.is_empty() and _fight[-1][1] == arena.tick - 1:
 		_fight[-1][1] = arena.tick
 	else:
 		_fight.append([arena.tick, arena.tick])
+
+
+## The rest each phrase promised: from its last blow to the first one that may follow.
+func _note_rest(c: SquadConductor) -> void:
+	if c.phase != SquadConductor.Phase.REST:
+		return
+	if c.phrases != _phrases:
+		_rests.append([c.free_from - c.rules.rest, c.free_from])
+	_phrases = c.phrases
+	_rests[-1] = [c.free_from - c.rules.rest, c.free_from]
 
 
 func _note_stalls(arena: CombatArena, c: SquadConductor) -> void:
@@ -233,4 +246,5 @@ func to_dict() -> Dictionary:
 		"salvos": _salvos,
 		"foe_hits": _foe_hits,
 		"hooks": _hooks,
+		"rests": _rests,
 	}

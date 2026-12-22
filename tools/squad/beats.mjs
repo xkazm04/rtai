@@ -10,6 +10,7 @@
 //               one that is not winding up (both need a log made with --beat-trace)
 //   longest_unhurt_s the longest stretch of a fight in which nobody lost health, either side
 //   salvos_per_min   bursts fired, by weapon, near him or not; hooks: throws and catches of the winches
+//   rests       rests the phrases promised, and those in which a heavy round or a blow landed
 //   quiet       share of the fight with no attack told, under way or in the air
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -100,6 +101,19 @@ export function longestUnhurt(log) {
   return longest;
 }
 
+/** The rests the phrases promised, and in how many of them a shell or a blow landed all the same. */
+export function rests(log) {
+  const out = { promised: 0, shelled: 0, struck: 0 };
+  const list = arrivals(log);
+  for (const [from, to] of log.rests ?? []) {
+    const inside = list.filter((a) => a.tick > from + JOIN && a.tick < to - JOIN);
+    out.promised += 1;
+    out.shelled += inside.some((a) => a.id < 0) ? 1 : 0;
+    out.struck += inside.some((a) => a.id >= 0) ? 1 : 0;
+  }
+  return out;
+}
+
 const add = (into, from) => {
   for (const k of Object.keys(from ?? {})) into[k] = (into[k] ?? 0) + from[k];
 };
@@ -107,6 +121,7 @@ const add = (into, from) => {
 export function measure(logs) {
   const salvos = {};
   const hooks = {};
+  const rest = {};
   let unhurt = 0;
   const out = { files: logs.length, minutes: 0, arrived: 0, broken_off: 0, overlaps: 0, rounds: 0, parries: 0, hits: 0, hp: 0 };
   const after = [];
@@ -121,6 +136,7 @@ export function measure(logs) {
     const q = quietShare(log);
     add(salvos, log.salvos);
     add(hooks, log.hooks);
+    add(rest, rests(log));
     unhurt = Math.max(unhurt, longestUnhurt(log));
     quiet += q.quiet;
     fight += q.all;
@@ -164,6 +180,7 @@ export function measure(logs) {
     longest_unhurt_s: n(unhurt / 60),
     salvos_per_min: Object.fromEntries(Object.entries(salvos).map(([k, v]) => [k, n(v / out.minutes)])),
     hooks,
+    rests: rest,
     on_him: body.all ? n(body.any / body.all, 3) : null,
     on_him_idle: body.all ? n(body.idle / body.all, 3) : null,
   };

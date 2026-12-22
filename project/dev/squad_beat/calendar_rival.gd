@@ -23,13 +23,13 @@ func admits(e: EnemyAgent) -> bool:
 	return commits(e) or not hushed(_tick)
 
 
-func may_commit(e: EnemyAgent, tick: int, lands: int, told: int = -1, tail: int = 0) -> bool:
-	if lands < free_from or not calendar.clear(e.id, lands, rules.beat, tail):
+func may_commit(e: EnemyAgent, tick: int, lands: int, told: int = -1) -> bool:
+	if lands < free_from or not calendar.clear(e.id, lands, rules.beat):
 		return false
-	calendar.book(e.id, lands, tick + told if told >= 0 else lands, tail)
+	calendar.book(e.id, lands, tick + told if told >= 0 else lands)
 	_count += 1
 	if _count >= 3:
 		_count = 0
 		phrases += 1
-		free_from = calendar.latest() + rules.rest
+		free_from = calendar.closes(rules.rest) + rules.rest
 	return true

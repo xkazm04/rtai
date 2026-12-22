@@ -8,12 +8,12 @@ extends RefCounted
 ## when the arm locks, parry the hook, hit the winch, roll off the cable, parry the punch. Speeds,
 ## ranges, times and damage are the rows of new_foes.json.
 
-const FLAG: String = "--turns-n44"
 ## How fast the read of his run follows him, a tick: a zigzag stays hard to lead.
 const PACE_K: float = 0.12
 ## His throws lock this many ticks sooner now that they are led (the glint with it): a runner who
-## sees it has the time to change course that his own legs need.
-const LOCK_MORE: int = 9
+## sees it has the time to change course that his own legs need, even one sprinting straight at
+## him. From the lock on the arm follows nobody: a step across its line is out.
+const LOCK_MORE: int = 12
 ## Metres short of the hook's reach at which a throw is still worth it.
 const SPARE_M: float = 0.5
 const FIST_SPARE_M: float = 0.1
@@ -24,7 +24,7 @@ var _pace: Vector2 = Vector2.ZERO
 
 
 static func on() -> bool:
-	return LaunchArgs.on(FLAG)
+	return ConductorShells.plays(ConductorShells.WINCH)
 
 
 ## Once a tick: how he runs, smoothed.

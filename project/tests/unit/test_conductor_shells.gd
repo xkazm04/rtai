@@ -1,5 +1,6 @@
 extends GutTest
-## n44 --turns-n44: the robot gunner's cannon waits its turn in the phrase, and is not silenced.
+## n44 --turns-n44: the robot gunner's cannon is added to the phrase on a beat of
+## its own: it is not silenced, the claws keep their parts, and the rest stays a rest.
 
 var arena: CombatArena
 var guard: PlayerGuard
@@ -14,7 +15,7 @@ func after_each() -> void:
 
 
 func _open(on: bool) -> void:
-	LaunchArgs.parse(["--turns-n44=" + ("on" if on else "off")])
+	_flag("on" if on else "off")
 	var bus: EventBus = autofree(EventBus.new())
 	arena = CombatArena.new(CombatTuning.shipped(), bus, RngRegistry.new(5).stream(&"combat"))
 	arena.duel = Duel.make(true, false)
@@ -35,6 +36,10 @@ func _open(on: bool) -> void:
 			if who == arena.rivet:
 				landed.append(Vector2i(arena.tick, int(not EnemyRounds.is_melee(weapon))))
 	)
+
+
+func _flag(to: String) -> void:
+	LaunchArgs.parse(["--turns-n44=" + to])
 
 
 func _foe(id: StringName, at: Vector2) -> Fighter:
@@ -87,6 +92,42 @@ func test_a_salvo_never_lands_on_a_claws_beat_and_the_gun_keeps_firing() -> void
 	assert_gte(float(after), before * 0.6, "%d salvos before, %d now" % [before, after])
 
 
+## The claws have less time than with the gunner firing across them, but never the rest's.
+func test_the_claws_keep_their_parts_and_the_rest_stays_free() -> void:
+	var claws: Array[int] = []
+	for on: bool in [false, true]:
+		_open(on)
+		@warning_ignore("return_value_discarded")
+		_foe(&"robot_gunner", Vector2(0, -9))
+		for i: int in 3:
+			@warning_ignore("return_value_discarded")
+			_foe(&"robot_thug", Vector2.from_angle(TAU * i / 3.0) * 3.0)
+		var rests: Dictionary[int, int] = {}  # its last tick -> its first
+		for i: int in 3600:
+			_tick()
+			if conductor.phase == SquadConductor.Phase.REST:
+				rests[conductor.free_from] = conductor.free_from - conductor.rules.rest
+		claws.append(landed.filter(func(v: Vector2i) -> bool: return v.y == 0).size())
+		var inside: int = 0
+		for to: int in rests:
+			for v: Vector2i in landed:
+				inside += int(v.y == 1 and v.x > rests[to] + 2 and v.x < to - 2)
+		gut.p("%s: %d claws, %d shells in %d rests" % [on, claws[-1], inside, rests.size()])
+		if on:
+			assert_eq(inside, 0, "no shell in a rest")
+	assert_gte(claws[1], roundi(claws[0] * 0.7), "%d before, %d now" % [claws[0], claws[1]])
+
+
+func test_each_half_of_the_lane_can_be_played_alone() -> void:
+	for to: String in ["on", ConductorShells.GUNNER, ConductorShells.WINCH]:
+		_flag(to)
+		assert_eq(ConductorShells.plays(ConductorShells.GUNNER), to != "winch", to)
+		assert_eq(WinchHunt.on(), to != "gunner", to)
+		assert_eq(LaunchArgs.invalid("--turns-n44", to), "", "a value of the row")
+	_flag("off")
+	assert_false(ConductorShells.plays(ConductorShells.GUNNER) or WinchHunt.on(), "off is off")
+
+
 func test_a_gunner_alone_fires_as_often_as_before() -> void:
 	_open(false)
 	var before: int = _salvos(_foe(&"robot_gunner", Vector2(0, -9)), 2400)
@@ -128,4 +169,4 @@ func test_a_wind_up_broken_by_a_hit_starts_over() -> void:
 	arena.squad_ai.minds[gunner.id].stun_until = now + 15
 	for i: int in 40:
 		_tick()
-	assert_gt(gunner.tell_left, 0, "he kept his place in the phrase")
+	assert_gt(gunner.tell_left, 0, "he is at it again")

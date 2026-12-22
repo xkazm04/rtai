@@ -50,14 +50,6 @@ func begun(id: int, tick: int) -> void:
 		s.since = tick if s.began < 0 else s.since
 
 
-## Its attack was broken off before it left the body: it waits again.
-func again(id: int, tick: int) -> void:
-	var i: int = index(id)
-	if i >= 0:
-		_seats[i].began = -1
-		_seats[i].since = tick
-
-
 ## True for the one that should be stepping up now: everyone cast before it has begun.
 func on_cue(id: int) -> bool:
 	for s: Seat in _seats:

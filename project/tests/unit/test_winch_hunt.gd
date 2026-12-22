@@ -5,6 +5,10 @@ extends GutTest
 const RUNS: Array[float] = [6.75, 9.3]  # Rivet's walk and his sprint
 const PASSES: Array[float] = [3.5, 5.0, 6.5]  # metres off it as he runs past
 const LEADS: Array[float] = [0.6, 1.0, 1.4]  # seconds of his run before he is level with it
+## How he runs as the arm goes up, in degrees from straight at it: at, slanting in, past, slanting
+## away, straight away; and how far off he is then.
+const WAYS: Dictionary[float, float] = {0.0: 9.0, 45.0: 8.0, 90.0: 6.0, 135.0: 4.0, 180.0: 3.5}
+const ON_LINE_M: float = 0.9  # the hook's half width and his own
 const ACCEL: float = 30.0
 ## Ticks from the arm's lock to a person's answer.
 const REACTION: int = 15
@@ -72,6 +76,8 @@ func _thrown(on: bool, pass_m: float, lead_s: float, speed: float, answer: Strin
 			want = Vector2.ZERO
 		elif read and answer == "back":
 			want = -run
+		elif read and answer == "aside":
+			want = run.orthogonal()
 		elif answer == "roll" and _brain().hook_out:
 			arena.rivet.exposed = _brain().hook_at.distance_to(arena.rivet.pos) > 2.5
 		_tick(want)
@@ -95,8 +101,40 @@ func _share(on: bool, answer: String) -> float:
 
 func test_it_leads_a_runner_and_whoever_reads_the_arm_still_gets_away() -> void:
 	assert_gt(_share(true, "run on"), _share(false, "run on") + 0.5, "he runs into the hook")
+	gut.p("aside, along the line for most of them: %.2f" % _share(true, "aside"))
 	for answer: String in ["stop", "back", "roll"]:
 		assert_lte(_share(true, answer), _share(false, answer) + 0.1, "%s is an answer" % answer)
+
+
+## He sees the glint and steps ACROSS the line the arm points along: back off it on the side he is
+## on, or, with the line already on him, over it the way he is moving. 1: caught, 0: missed.
+func _stepped(on: bool, way: float, speed: float) -> int:
+	_open(on, Vector2(WAYS[way], 0))
+	assert_true(_until(WinchBrain.P_WINDUP, Vector2.ZERO, 600), "it throws")
+	var want: Vector2 = Vector2.LEFT.rotated(deg_to_rad(way)) * speed
+	var locks: int = _brain().until - row.ticks("lock_s") - _brain().lock_more
+	var held: Vector2 = Vector2.ZERO
+	while _brain().phase in [WinchBrain.P_WINDUP, WinchBrain.P_THROW]:
+		if now == locks + 1:
+			held = _brain().aim
+		if now == locks + REACTION:
+			var off: float = held.cross(arena.rivet.pos - foe.pos)
+			var side: float = signf(off) if absf(off) > ON_LINE_M else signf(held.cross(vel))
+			want = held.rotated(PI / 2.0) * (side if side != 0.0 else 1.0) * speed
+		if on and now > locks and _brain().phase == WinchBrain.P_WINDUP:
+			assert_almost_eq(_brain().aim, held, Vector2(0.001, 0.001), "locked is locked")
+		_tick(want)
+	return int(_brain().phase == WinchBrain.P_REEL)
+
+
+func test_a_step_across_the_line_gets_him_out() -> void:
+	var caught: Dictionary[bool, int] = {false: 0, true: 0}
+	for way: float in WAYS:
+		for speed: float in RUNS:
+			for on: bool in caught:
+				caught[on] += _stepped(on, way, speed)
+	gut.p("across: %d of %d before, %d now" % [caught[false], WAYS.size() * 2, caught[true]])
+	assert_eq(caught[true], 0, "whoever steps across is out")
 
 
 ## Rivet sprints off with the hook in him: seconds of sprint until he is hurt (-1: never).

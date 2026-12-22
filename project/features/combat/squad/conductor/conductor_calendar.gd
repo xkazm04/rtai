@@ -13,14 +13,18 @@ class Due:
 	var promised: int
 	## Until this tick the body is winding up: if it stops before, the attack is off.
 	var told_until: int
-	## The ticks a salvo goes on landing after `lands` (0: one blow).
+	## A salvo's place is longer than a blow's: ticks added to the beat after it, and the ticks from
+	## its first shell to its last (both 0 for one blow).
 	var tail: int = 0
+	var span: int = 0
 	## Rivet stood in its reach when its body was last seen.
 	var near: bool = false
 
 
 ## The last tick an attack arrived (-100000: none yet).
 var last: int = -100000
+## The last tick anything of it still landed: later than `last` after a salvo.
+var over: int = -100000
 ## Of the attacks that arrived: how many, and the ticks they came off their first promise.
 var arrived: int = 0
 var slip: int = 0
@@ -30,12 +34,13 @@ var _rolled: int = -1  # ticks since a roll made him untouchable, -1 while he ca
 var _due: Dictionary[int, Due] = {}
 
 
-func book(id: int, lands: int, told_until: int, tail: int = 0) -> void:
+func book(id: int, lands: int, told_until: int, tail: int = 0, span: int = 0) -> void:
 	var d: Due = Due.new()
 	d.lands = lands
 	d.promised = lands
 	d.told_until = told_until
 	d.tail = tail
+	d.span = span
 	_due[id] = d
 
 
@@ -78,11 +83,20 @@ func clear(id: int, lands: int, beat: int, tail: int = 0) -> bool:
 	return true
 
 
-## The latest arrival booked, or the last one that came.
-func latest() -> int:
-	var out: int = last
+## The end of the phrase under way: its latest blow, or the last one that came. A salvo that comes
+## a whole `rest` after that is none of its own, it opens the next one.
+func closes(rest: int) -> int:
+	var out: int = maxi(last, over)
+	var salvos: Array[Due] = []
 	for id: int in _due:
-		out = maxi(out, _due[id].lands + _due[id].tail)
+		if _due[id].span > 0:
+			salvos.append(_due[id])
+		else:
+			out = maxi(out, _due[id].lands)
+	salvos.sort_custom(func(a: Due, b: Due) -> bool: return a.lands < b.lands)
+	for d: Due in salvos:
+		if d.lands - out < rest:
+			out = maxi(out, d.lands + d.span)
 	return out
 
 
@@ -107,6 +121,7 @@ func sync(arena: CombatArena) -> void:
 		var d: Due = _due[id]
 		if d.lands + d.tail < arena.tick:
 			last = maxi(last, d.lands + d.tail)
+			over = maxi(over, d.lands + d.span)
 			arrived += 1
 			slip += absi(d.lands - d.promised)
 			slipped = slipped or (d.near and Perfect.timed(Perfect.DODGE, _rolled))

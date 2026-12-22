@@ -30,8 +30,6 @@ static func able(arena: CombatArena, ready: Array[EnemyAgent]) -> Array[EnemyAge
 		elif SquadConductor.commits(e) and not e.melee():
 			if loading.get(e.id, false) or not SquadTactics.lane_open(e, arena.squad_ai.pit):
 				continue
-			if not ConductorShells.reaches(e, SquadMemory.target(arena)):
-				continue
 			if (
 				mind.rocket != null
 				and mind.rocket.needs_relocation(e, SquadMemory.target(arena), e.sees)
@@ -91,8 +89,6 @@ static func steer(e: EnemyAgent, pit: EnemyPit, want: Vector2) -> Vector2:
 	if c.earned(pit.tick, c.rules.recoil) and dist <= c.rules.recoil_m:
 		return out * e.arch.speed_mps
 	if not e.sees or not SquadConductor.commits(e) or c.calendar.has(e.id):
-		return want
-	if ConductorShells.takes_turn(e):  # n44: he keeps his own range, not the claws' ring
 		return want
 	if dist < _room(e, pit):
 		return out * e.arch.speed_mps

@@ -162,3 +162,29 @@ salvo counts as a part only while a third part is still free, so that it is adde
 - Deaths, ordinary waves 1 to 6, average bot without a floor, seeds 71 to 91: 9 of 21 -> 9 of 21, HP lost +6 %.
 - Unit `--changed=int-n44` 3300 passed. Sixteen scenarios passed with the flag off and again with the row at
   `default` on and `kind` arm (set back); only the evidence of `arena_squad` moved. The other 29 of `--changed` not run.
+
+## 14:55 Second round: the salvo added, a step across the hook's line, the halves apart
+
+**1. The salvo is added.** The director's four conditions, on the gunner crowd (expert bot), main against each try:
+
+| | seeds 61-70: blows/min | seeds 81-100: blows/min | salvos kept | unanswerable | rests with a shell in them |
+|---|---|---|---|---|---|
+| main | 18.1 | 17.9 | | 6 of 312 | 11 of 251 |
+| this morning: a part like a claw's | 14.4 (-20 %) | 13.9 (-22 %) | 92, 102 % | 0 | not logged |
+| outside the cast, own place in the calendar | 15.6 (-14 %) | 15.6 (-13 %) | 88, 79 % | 0 | 0 of 204 |
+| z: and only 28 ticks after a claw | 15.3 (-15 %) | 16.6 (-11 %, 15 of 20 fights) | 88, 76 % | **1** | 0 of 179 |
+| **x: and one attack more in a phrase with a salvo** | 17.2 (-5 %) | 16.3 (-9 %) | 94, 77 % | 0 | 0 of 211 |
+| x and z | 18.2 (+1 %) | 15.6 (-13 %) | 100, 88 % | 0 | 0 of 222 |
+
+`x` is the only one that meets all four on both sets. It was picked out of four on these very seeds, so it has to be
+measured again on seeds nobody has seen (101 to 120). Two faults found on the way: the rest was counted from the
+moment the guard is up again and not from the last shell, so five shells of a minute fell into rests; and a salvo booked
+far ahead stretched the phrase it followed. Now a salvo that comes a whole rest later opens the next phrase.
+
+**2. A step across.** The lead does not follow anybody after the lock (asserted in the test now). The five of 18 were
+men who turned away from him, along his line. What did not work was another case: sprinting straight at him, the lock
+came too late to get off the line. Ten steps across (five directions, walk and sprint, 0.25 s to react): main catches 2,
+9 ticks sooner 1, 10 and 11: 1, **12: 0**, 13 to 16: 1 (a sprint slanting in, who turns back and does not run on over the
+line), 18: 0. So 12, and it is a narrow place: the slanting sprinter has to do the right one of two things from 13 on.
+
+**3. The halves.** `--turns-n44=gunner`, `=winch`, `=on` for both.

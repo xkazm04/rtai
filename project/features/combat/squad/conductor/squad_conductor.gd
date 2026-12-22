@@ -6,8 +6,8 @@ extends RefCounted
 ## commits, the next lands a beat later from another side, then nothing lands for a rest. A timed
 ## parry breaks the phrase: what is still being wound up is called off, the ring steps back and
 ## Rivet has `earned` ticks; a perfect dodge breaks it too, for `dodged` ticks and no step back.
-## Gunfire is not in the phrase; it only falls silent after a parry. The robot gunner's cannon is
-## no gunfire but an attack with n44's `--turns-n44` (ConductorShells).
+## Gunfire is not in the phrase; it only falls silent after a parry. With n44's `--turns-n44` the
+## robot gunner's cannon comes on top of the phrase's parts, on a beat of its own (may_add).
 ##
 ## For a tactics layer: `set_plan` names a plan of squad_conductor.json and may hint who opens,
 ## follows or pins. The plan decides who and from where, the conductor when; a hint that cannot
@@ -38,6 +38,7 @@ var _cast: ConductorCast = ConductorCast.new()
 var _pinner: int = -1
 var _parries: int = 0
 var _tick: int = 0
+var _added: int = 0  # n44: the attack a salvo brings to its phrase, over and above its size
 
 
 ## Null when the flag is off.
@@ -86,7 +87,7 @@ func holds_back(e: EnemyAgent) -> bool:
 
 ## True for a member whose attack Rivet has to answer by itself (not a burst of small rounds).
 static func commits(e: EnemyAgent) -> bool:
-	return e.melee() or e.arch.weapon.id in HEAVY or ConductorShells.takes_turn(e)
+	return e.melee() or e.arch.weapon.id in HEAVY
 
 
 ## For `ticks` after his parry: the ring recoils, the guns are silent.
@@ -119,8 +120,9 @@ func step(arena: CombatArena, ready: Array[EnemyAgent]) -> void:
 		_enter(Phase.COMMIT)
 	if phase == Phase.COMMIT and _cast.spent(self, _tick):
 		phrases += 1
+		_added = 0
 		_cast.clear()
-		free_from = calendar.latest() + rules.rest
+		free_from = calendar.closes(rules.rest) + rules.rest
 		_enter(Phase.REST)
 
 
@@ -152,15 +154,14 @@ static func launches(arena: CombatArena, e: EnemyAgent) -> bool:
 
 
 ## The one question before a tell: may `e` start an attack that reaches Rivet at `lands`? True
-## books it. `told`: the ticks its body winds up (-1: all the way to the blow). `tail`: the ticks
-## a salvo goes on landing after its first shell.
-func may_commit(e: EnemyAgent, tick: int, lands: int, told: int = -1, tail: int = 0) -> bool:
-	if (phase != Phase.COMMIT and not _opens_with_gun(e)) or not _cast.waits(e.id):
+## books it. `told`: the ticks its body winds up (-1: all the way to the blow).
+func may_commit(e: EnemyAgent, tick: int, lands: int, told: int = -1) -> bool:
+	if phase != Phase.COMMIT or not _cast.waits(e.id):
 		return false
 	_cast.asks(e.id, tick)
-	if lands < free_from or not calendar.clear(e.id, lands, rules.beat, tail):
+	if lands < free_from or not calendar.clear(e.id, lands, rules.beat):
 		return false
-	calendar.book(e.id, lands, tick + told if told >= 0 else lands, tail)
+	calendar.book(e.id, lands, tick + told if told >= 0 else lands)
 	_cast.begun(e.id, tick)
 	return true
 
@@ -173,18 +174,25 @@ func may_answer(e: EnemyAgent, lands: int) -> bool:
 	return calendar.clear(e.id, lands, rules.beat)
 
 
-## n44: a gunner is a gun as well, so he may wind up while another one pins.
-func _opens_with_gun(e: EnemyAgent) -> bool:
-	return phase == Phase.PIN and ConductorShells.takes_turn(e)
+## n44: a salvo on top of the phrase's parts. It has a beat of its own on both sides, it never
+## lands in the rest after a phrase, and one that lands in the phrase counts for where that rest
+## begins. For the time it takes, the phrase holds one attack more, if somebody is free to make it.
+## `span`: the ticks from its first shell to its last.
+func may_add(e: EnemyAgent, lands: int, told: int, span: int) -> bool:
+	var tail: int = ConductorShells.tail(span, rules.beat)
+	if hushed(_tick) or lands < free_from or not calendar.clear(e.id, lands, rules.beat, tail):
+		return false
+	calendar.book(e.id, lands, _tick + told, tail, span)
+	_added = 1
+	return true
 
 
-## `e`'s wind-up was broken off by no parry: its part waits for it again, or, when the phrase was
-## over with it, the rest is counted from the blow before.
-func start_over(e: EnemyAgent) -> void:
+## That salvo was broken off by no parry: if it was the last of the phrase, the rest begins with
+## the blow before it.
+func call_off(e: EnemyAgent) -> void:
 	calendar.drop(e.id)
-	_cast.again(e.id, _tick)
 	if phase == Phase.REST:
-		free_from = calendar.latest() + rules.rest
+		free_from = mini(free_from, calendar.closes(rules.rest) + rules.rest)
 
 
 func _enter(next: Phase) -> void:
@@ -198,6 +206,7 @@ func _fill(pit: EnemyPit, ready: Array[EnemyAgent]) -> void:
 	for e: EnemyAgent in pit.agents:
 		attackers += int(e.alive() and commits(e))
 	parts = rules.size(attackers)
+	parts = mini(parts + _added, maxi(parts, attackers))
 	_cast.take(parts - _cast.size(), ready, pit, self)
 	if phase == Phase.OPEN and _cast.size() > 0:
 		_pinner = ConductorCast.pinner(ready, pit, self)
@@ -208,6 +217,7 @@ func _fill(pit: EnemyPit, ready: Array[EnemyAgent]) -> void:
 
 func _break(arena: CombatArena, gap: int) -> void:
 	broken += 1
+	_added = 0
 	_enter(Phase.EARNED)
 	gap_until = _tick + gap
 	free_from = gap_until
