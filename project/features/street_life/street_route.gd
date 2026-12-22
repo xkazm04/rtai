@@ -28,8 +28,9 @@ static func pick(
 	return best
 
 
-## Its length, plus BROKEN for each leg that passes close to a fighter or crosses their line, and
-## for an end that is nearer to the fight than the start.
+## Its length, plus the rules it breaks: passing close to a fighter (worst), crossing their line
+## (half as bad well away from both: there is no other way out from between the wall and the line),
+## and an end that is nearer to the fight than the start.
 static func price(from: Vector2, path: PackedVector2Array, env: StreetEnv) -> float:
 	var danger: PackedVector2Array = env.foes.duplicate()
 	if env.rivet != StreetEnv.NOWHERE:
@@ -41,16 +42,26 @@ static func price(from: Vector2, path: PackedVector2Array, env: StreetEnv) -> fl
 	for b: Vector2 in path:
 		cost += a.distance_to(b)
 		for d: Vector2 in danger:
-			var near: Vector2 = Geometry2D.get_closest_point_to_segment(d, a, b)
-			if near.distance_to(d) < minf(CLEAR_PX, a.distance_to(d) - 1.0):
-				cost += BROKEN
+			cost += _brush(d, a, b)
 		if foe != StreetEnv.NOWHERE and a != b:
-			if Geometry2D.segment_intersects_segment(a, b, env.rivet, foe) != null:
-				cost += BROKEN
+			var over: Variant = Geometry2D.segment_intersects_segment(a, b, env.rivet, foe)
+			if over is Vector2:
+				var at: Vector2 = over
+				var gap: float = minf(at.distance_to(env.rivet), at.distance_to(foe))
+				cost += BROKEN * (0.5 if gap > CLEAR_PX * 0.8 else 2.0)
 		a = b
 	if _closest(a, danger) < minf(_closest(from, danger), CLEAR_PX * 2.0):
 		cost += BROKEN
 	return cost
+
+
+## What the leg a..b costs for coming close to `d`: the closer the dearer, up to three broken
+## rules at arm's length. Somebody who starts out close pays only for getting closer.
+static func _brush(d: Vector2, a: Vector2, b: Vector2) -> float:
+	var near: float = Geometry2D.get_closest_point_to_segment(d, a, b).distance_to(d)
+	if near >= minf(CLEAR_PX, a.distance_to(d) - 1.0):
+		return 0.0
+	return BROKEN * (1.0 + 2.0 * (1.0 - near / CLEAR_PX))
 
 
 static func _nearest(at: Vector2, foes: PackedVector2Array) -> Vector2:

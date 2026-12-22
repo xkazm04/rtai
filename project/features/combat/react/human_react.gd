@@ -149,7 +149,7 @@ func post(rig: CutRig) -> void:
 	elif kind == &"flinch" and hold_s > 0.0 and card != null:
 		placed = GunKnock.place_card(rig, placed)
 	elif StreetCower.KINDS.has(kind) and keep_pose:
-		placed = StreetCower.ducked(self, placed)
+		placed = StreetCower.ducked(self, rig, placed)
 	var b: Transform2D = Transform2D(rot, scl, 0.0, off)
 	rig.body.transform = b * rig.body.transform
 	var h: Transform2D = (

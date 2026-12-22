@@ -37,3 +37,15 @@ func test_nothing_crosses_the_line_when_another_way_is_open() -> void:
 	var ways: Array[Vector2] = [Vector2(0.0, 6.0) * PX, Vector2(0.0, -9.0) * PX]
 	var path: PackedVector2Array = StreetRoute.pick(Vector2.ZERO, ways, KERB, env)
 	assert_eq(path[-1], ways[1])
+
+
+func test_from_behind_the_line_people_cross_it_rather_than_brush_past_the_gun() -> void:
+	var env: StreetEnv = _env(Vector2(-7.0, 0.5), Vector2(4.0, 0.5))
+	var ways: Array[Vector2] = [Vector2(9.0, -0.5) * PX]
+	var path: PackedVector2Array = StreetRoute.pick(Vector2.ZERO, ways, KERB, env)
+	assert_eq(path.size(), 3)
+	var a: Vector2 = Vector2.ZERO
+	for b: Vector2 in path:
+		var near: Vector2 = Geometry2D.get_closest_point_to_segment(env.foes[0], a, b)
+		assert_gt(near.distance_to(env.foes[0]), 2.5 * PX)
+		a = b

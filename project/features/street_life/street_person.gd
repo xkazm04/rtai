@@ -12,7 +12,7 @@ const PX: float = SimConst.PX_PER_M
 const STRIDE_PX: float = 1.45 * PX
 const NEAR_PX: float = 5.0
 ## A foe this close: no freezing, run.
-const FOE_M: float = 3.0
+const FOE_M: float = 5.0
 const REROUTE: int = 12
 const FADE: float = 1.0 / 7.0
 ## The share of people who stop and look when they come back out.
@@ -79,14 +79,15 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 				_enter(State.RUN if door != StreetEnv.NOWHERE else State.COWER, env.tick)
 				_flee(env)
 		State.RUN:
-			if env.open_street and env.tick % REROUTE == 0 and env.foe_near(pos, FOE_M * 1.5):
+			if env.open_street and env.tick % REROUTE == 0 and env.foe_near(pos, FOE_M):
 				_flee(env)
 			if _walk(_path[0], _t.num(&"run_mps") * (0.9 + 0.2 * salt)):
 				_path.remove_at(0)
 				if _path.is_empty():
 					_enter(State.INSIDE, env.tick)
 		State.INSIDE:
-			if alarm.calm() and alarm.age(env.tick) > roundi(140.0 * salt):
+			var late: float = 320.0 if env.open_street else 140.0  # a row there shares its doors
+			if alarm.calm() and alarm.age(env.tick) > roundi(late * salt):
 				_enter(State.GAPE if salt < GAPERS else State.LOOP, env.tick)
 		State.COWER:
 			_hold(&"brace")
@@ -140,8 +141,7 @@ func _gape(env: StreetEnv, alarm: StreetAlarm) -> void:
 func _live(env: StreetEnv, loop: int) -> void:
 	_role.sample(loop, _sample)
 	var beat: StreetLifeTable.Beat = _sample.beat
-	var depth: float = _strip.size.y
-	var goal: Vector2 = _home + Vector2(_sample.offset.x * PX, _sample.offset.y * depth)
+	var goal: Vector2 = _home + _sample.offset * Vector2(PX, _strip.size.y)
 	goal = _aside(goal.clamp(_strip.position, _strip.end), env)
 	item = beat.item
 	if not _walk(goal, _t.num(&"walk_mps")):

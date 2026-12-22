@@ -131,3 +131,18 @@
   With this lane's flag the card keeps its place and ducks a little about the boots, for the cower
   and the trip. Not filmed yet; whether the walker drawn lying down was the trip is open.
 - hunt has the 80 m push (features/roam_fight, their flag).
+
+## Cycle 10, 05:00: the film of cycle 9 says neither fault was gone
+
+- City, seed 1, ticks 90 to 1277, on and off. Good: the man at the stand leaves round the hydrant,
+  away from both; the shutters are down for the fight; life is back on the pavement by the end.
+- Still wrong: the arguing pair runs along the wall to the shop door, right behind the officer.
+  Every way out broke one rule for them (they stand between the wall and the line of fire), all
+  broken rules cost the same, so the shortest won. Now coming close to a fighter costs most, and
+  crossing the line well away from both costs half: out by the kerb. This departs from the
+  director's "never cross the line": for somebody shut in between wall and line it is the
+  only other way out. One more test.
+- Still wrong: the startled walker has his size back but stands off his shadow. The hop moved the
+  figure and not the shadow; the card now stays on the walker's own spot.
+- Too many came back at the same moment out of one door: in the city the times are spread wider.
+- None of these four edits is filmed yet.
