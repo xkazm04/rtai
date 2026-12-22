@@ -81,8 +81,9 @@ on the same tick.
 
 - `run_unit.mjs --changed=int-n43`: 445 passed, 0 failed (4 allowlisted leak scripts).
 - `run_scenarios.mjs --changed=int-n43`: 5 passed, no digest moved. The flag row stays `sim: false`.
-- `lint.mjs`: green (see the last commit's hook; the debt lines below are accepted ones).
-- Hunt rounds 1 to 3: nothing for this lane. They ran on heads before the throw (20fed9252).
+- `lint.mjs`: all 23 checks pass, with the accepted debt lines below.
+- Hunt rounds 1 to 4: nothing for this lane. Round 4 had the throw in it (20fed9252), with bosses.
+  Round 5 was still running when this was written. The hunt judges play, not looks.
 
 Shared edits: `features/combat/squad/foe_cast_view.gd`, one line that attaches the street pass and
 does nothing with the flag off. Debt lines signed: 7, for the travel lab (`dev/boss_poses`) and
