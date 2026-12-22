@@ -1,11 +1,13 @@
 extends "res://dev/n40_roam/roam_probe.gd"
 ## n43 street (dev): a city corner under a camera that does not move. Rivet stands on the pavement;
-## at `--street-heat-at` seconds the police want him and come, the bot fights them where he is, and
-## at `--street-peace-at` they stop looking and those left go home. n40's probe (its log too), held
+## at HEAT_S the police want him and come, the bot fights them where he is, and
+## at PEACE_S they stop looking and those left go home. n40's probe (its log too), held
 ## still. Needs --n40=on (the fight on foot).
 ## Usage: node tools/dev/run.mjs project/dev/n43_street/street_city.tscn -- --n40=on
 ##   --street-n43=on --roam-take=stand --roam-seconds=22
 
+const HEAT_S: float = 3.0
+const PEACE_S: float = 9.5
 const LEAN_M: Vector2 = Vector2(0.0, -1.0)
 
 var _lock: Vector2 = Vector2.INF
@@ -32,8 +34,8 @@ func _process(_delta: float) -> void:
 	if _stage == null or _tick < 0:
 		return
 	var s: float = _tick * SimClock.TICK_DT
-	var calm: float = _args.number("--street-peace-at", 14.0)
-	if not _wanted and s >= _args.number("--street-heat-at", 6.0):
+	var calm: float = PEACE_S
+	if not _wanted and s >= HEAT_S:
 		_wanted = true
 		_raise()
 	if s > calm:

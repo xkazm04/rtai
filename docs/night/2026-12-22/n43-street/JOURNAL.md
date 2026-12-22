@@ -101,3 +101,19 @@
   one within 3 m nobody freezes first); everybody who came back looked from the same door in one
   brown pile (now from his own spot); papers drawn with two edges read as broken black letters.
 - Reverted: the two-edge papers. The closed outline of the first version is back.
+
+## Cycle 8, 04:40: both pairs filmed at 4b72dca18
+
+- The capture queue was repaired at 03:53; the three films took under a minute each.
+- Gauntlet, before and after on one seed and camera: calm, flinch, shutters, peek, people out and
+  spread along the pavement. City, the same fight before and after: the pavement clears within
+  about a second of the officer turning on Rivet, before the claw lands. For that second he
+  still stands among them. The clip ended as the first came out, so it is queued with a longer tail.
+- The dead man by the bench in the city clip is in the film with the life off too: the crowd sim's.
+- Hashes at this commit with --n43=on, city fight, seed 1: 40 of 40 the same with the life on and
+  off, final b6256b2d3e8c2804. The other lanes' code is not in this tree, so this is not a
+  test of the ten together.
+- Gates so far: unit --changed=int-n43 1451 passed, 0 failed, 1 skipped; scenarios 36 passed (at
+  671dba290, before the last commit).
+- Seen, not this lane's: a pedestrian the sim walks at 1.4 m/s is drawn lying on the pavement, with
+  the life off as well; my umbrella floats over him in the rain still.
