@@ -74,3 +74,11 @@ jumped from behind his back to the fold, because the fold and the setting out be
 tick; and the setting out itself was over in one tick and then stood. Fixed: he sets out for the
 fold three ticks earlier (the raised claw is up for all but the last six ticks), and the setting
 out grows over its three ticks.
+
+## Cycle 3 (02:15 - 02:32): the door carrier and the pile driver
+
+The two street machines that still snapped are in: 85 more drawings marked by hand. They keep
+their own ticks (the door's lunge, the walker's shot and stomp). Seen offline only so far: the
+pile driver's in-betweens are whole; the door carrier's steel door bent at its lower edge when the
+feet pulled on it, so his drawings give a tenth of what a thug's do (`give` in the table) and he
+turns and shifts as one piece. The film is waiting for the capture slot.

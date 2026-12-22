@@ -38,3 +38,37 @@ func test_every_drawing_a_carried_machine_can_show_is_marked() -> void:
 		for file: String in ["attack", "hit", "planted8_armed_walk"]:
 			var path: String = "res://features/characters/art/view/%s/robot_thug_%s.png"
 			assert_not_null(PoseMarks.of(path % [view, file]), "%s %s" % [view, file])
+	var street: String = "res://features/characters/art/view/p70/%s.png"
+	for file: String in [
+		"shield_robot_attack",
+		"shield_robot_hit",
+		"shield_robot_armed_walk",
+		"war_machine_attack",
+		"war_machine_stomp",
+		"war_machine_hit",
+		"war_machine_planted8_armed_walk",
+	]:
+		assert_not_null(PoseMarks.of(street % file), file)
+
+
+func test_the_door_and_the_walker_set_out_on_their_own_last_ticks() -> void:
+	var h: Fighter = Fighter.new()
+	h.swing_left = PoseBeat.SET_OUT + 1
+	assert_eq(StreetWeight.door_ahead(h), -1, "still loading")
+	h.swing_left = PoseBeat.SET_OUT
+	assert_eq(StreetWeight.door_ahead(h), StreetWeight.LUNGE_ROW)
+	h.swing_left = 0
+	assert_eq(StreetWeight.door_ahead(h), -1, "the lunge is its own drawing")
+	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
+	var mind: SquadMind = SquadMind.new(h, roster.archetype(StreetWeight.WALKER))
+	mind.agent.state = EnemyAgent.State.WINDUP
+	mind.agent.timer = PoseBeat.SET_OUT + 1
+	assert_eq(StreetWeight.walker_ahead(mind), -1)
+	mind.agent.timer = 1
+	assert_eq(StreetWeight.walker_ahead(mind), StreetWeight.SHOT_ROW)
+	assert_eq(StreetWeight.walker_beat(mind.agent, 50), PoseBeat.Kind.TELL)
+	mind.agent.state = EnemyAgent.State.RECOVER
+	mind.agent.shot_tick = 50
+	assert_eq(StreetWeight.walker_beat(mind.agent, 50), PoseBeat.Kind.STRIKE)
+	assert_eq(StreetWeight.walker_beat(mind.agent, 53), PoseBeat.Kind.SPENT)
+	assert_eq(StreetWeight.walker_ahead(mind), -1)

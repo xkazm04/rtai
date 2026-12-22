@@ -77,7 +77,7 @@ class Leash:
 
 	func _init(marks: PoseMarks, cell: Vector2i) -> void:
 		_pace = marks.pace
-		_long = LEASH_K * marks.box(cell).size.y
+		_long = LEASH_K * marks.give * marks.box(cell).size.y
 
 	func of(i: int) -> float:
 		return _long * (FOOT_K if _pace[i] >= FOOT_PACE else 1.0)

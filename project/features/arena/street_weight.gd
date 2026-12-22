@@ -2,10 +2,18 @@ class_name StreetWeight
 extends Node
 ## n43 weight (render only, --weight-n43): the street's machines carry their limbs from one
 ## drawing to the next (PoseCarry): the thug's hand travels the swing it used to jump, and the
-## winch, the lobber, the snapper and the pouncer load and let go as one body. The last pass over
+## winch, the lobber, the snapper, the pouncer, the door carrier and the pile driver load and let
+## go as one body. The last pass over
 ## their cards, after the acting pass; a dead machine keeps its last drawing as it was painted.
 
-const KINDS: Array[StringName] = [&"robot_thug"]
+const THUG: StringName = &"robot_thug"
+const DOOR: StringName = &"shield_robot"
+const WALKER: StringName = &"war_machine"
+const KINDS: Array[StringName] = [THUG, DOOR, WALKER]
+## The row each drives home in: the door's lunge, the walker's shot and its stomp.
+const LUNGE_ROW: int = 2
+const SHOT_ROW: int = 2
+const STOMP_ROW: int = 1
 ## A hit's own drawing is thrown, not eased into, this long after the blow.
 const HIT_TICKS: int = 12
 
@@ -57,8 +65,16 @@ func _carry(h: Fighter) -> void:
 			ahead = d.other(Vector2i(d.cell.x, row))
 	else:
 		d.stepping = d.path.contains("walk")
-		kind = _thug_beat(h)
-		ahead = _thug_ahead(h, d)
+		var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
+		if h.archetype == THUG:
+			kind = _thug_beat(h, mind)
+			ahead = _thug_ahead(h, d)
+		elif mind != null and not d.stepping:
+			kind = (
+				door_beat(h, mind) if h.archetype == DOOR else walker_beat(mind.agent, arena.tick)
+			)
+			var row: int = door_ahead(h) if h.archetype == DOOR else walker_ahead(mind)
+			ahead = d.other(Vector2i(d.cell.x, row)) if row >= 0 else null
 	if arena.tick - h.hurt_tick < HIT_TICKS and h.hurt_tick >= 0 and ahead == null:
 		kind = PoseBeat.Kind.HURT
 	_bodies[h].step(card, d, arena.tick, kind, ahead)
@@ -77,14 +93,39 @@ func _thug_ahead(h: Fighter, d: PoseDrawing) -> PoseDrawing:
 	return d.other(Vector2i(d.cell.x, StreetBeats.FOLD)) if folds else null
 
 
-func _thug_beat(h: Fighter) -> PoseBeat.Kind:
+func _thug_beat(h: Fighter, mind: SquadMind) -> PoseBeat.Kind:
 	if h.swing_left > 0:
 		return PoseBeat.Kind.TELL
-	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
 	var age: int = StreetBeats.claw_age(h, mind.agent, arena.tick) if mind != null else -1
 	if age < 0:
 		return PoseBeat.Kind.REST
 	return PoseBeat.Kind.STRIKE if age <= 1 else PoseBeat.Kind.SPENT
+
+
+static func door_beat(h: Fighter, mind: SquadMind) -> PoseBeat.Kind:
+	if mind.shield != null and mind.shield.lunge_left > 0:
+		return PoseBeat.Kind.STRIKE
+	return PoseBeat.Kind.TELL if h.swing_left > 0 else PoseBeat.Kind.SPENT
+
+
+static func door_ahead(h: Fighter) -> int:
+	return LUNGE_ROW if h.swing_left > 0 and h.swing_left <= PoseBeat.SET_OUT else -1
+
+
+static func walker_beat(e: EnemyAgent, tick: int) -> PoseBeat.Kind:
+	if e.state == EnemyAgent.State.WINDUP:
+		return PoseBeat.Kind.TELL
+	return PoseBeat.Kind.STRIKE if tick - e.shot_tick <= 1 else PoseBeat.Kind.SPENT
+
+
+static func walker_ahead(mind: SquadMind) -> int:
+	var e: EnemyAgent = mind.agent
+	if e.state != EnemyAgent.State.WINDUP or e.timer <= 0 or e.timer > PoseBeat.SET_OUT:
+		return -1
+	var stomps: bool = (
+		mind.walker != null and mind.walker.attack != null and mind.walker.attack.melee
+	)
+	return STOMP_ROW if stomps else SHOT_ROW
 
 
 static func foe_beat(brain: NewFoeBrain) -> PoseBeat.Kind:

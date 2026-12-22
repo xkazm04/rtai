@@ -17,6 +17,8 @@ var lines: int = 1
 var cell: Vector2 = Vector2.ZERO
 ## How fast each mark follows the body (1 = with it; under 1 it trails: a cape, a muzzle).
 var pace: PackedFloat32Array = []
+## How far a limb may leave the stiff piece, as a share of PoseSettle.LEASH_K: a door does not bend.
+var give: float = 1.0
 ## Marks that change places when the drawing is mirrored: [left, right, left, right, ...].
 var pairs: PackedInt32Array = []
 var _boxes: Array[Rect2] = []
@@ -47,6 +49,7 @@ static func _load(table: DataTable) -> void:
 		var size: PackedFloat32Array = _floats(row, "cell")
 		m.cell = Vector2(size[0], size[1])
 		m.pace = _floats(row, "pace")
+		m.give = float(str(row.get("give", 1.0)))
 		for i: float in _floats(row, "pairs"):
 			m.pairs.append_array([int(i)])
 		var cells: Array = row.get("cells", [])
