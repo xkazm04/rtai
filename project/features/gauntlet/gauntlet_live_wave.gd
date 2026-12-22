@@ -89,6 +89,9 @@ func _foe(stage: ArenaStage, block: GauntletSegment, i: int, at: Vector2) -> Fig
 		else Vector2.ZERO
 	)
 	foe.pos = stage.walls.push_out(at + offset, foe.radius_m)
+	var settle: BodySettle = stage.arena.settle
+	if settle != null:  # n43 hunt: never behind a prop on the kerb
+		foe.pos = settle.entry(at + offset, foe.radius_m, stage.walls)
 	return foe
 
 

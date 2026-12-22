@@ -148,5 +148,23 @@ func test_a_man_shot_at_a_wall_falls_away_from_it_and_is_not_put_there() -> void
 	assert_eq(foe.pos, lie, "the flag off: there at once, as before")
 
 
+func test_a_prop_on_the_kerb_never_puts_a_man_out_of_the_street() -> void:
+	var walls: ArenaWalls = ArenaWalls.new()
+	walls.boxes.append(Rect2(2.7, -5.85, 4.6, 1.9))
+	walls.kinds.append("wall_high")
+	var settle: BodySettle = BodySettle.new()
+	settle.ground = GauntletRest.new(Rect2(-30.0, -6.0, 60.0, 12.0), walls.boxes)
+	var spot: Vector2 = Vector2(5.6, -5.4)
+	assert_lt(walls.push_out(spot, RADIUS).y, -6.0, "the fault: behind the prop, off the street")
+	var at: Vector2 = settle.entry(spot, RADIUS, walls)
+	assert_true(settle.ground.open_at(at, RADIUS), "he joins the fight on the street")
+	var foe: Fighter = _foe(at)
+	settle.begin([foe])
+	foe.pos += Vector2(0.0, -0.4 if at.y < 0.0 else 0.4)
+	foe.pos = settle.place(foe, walls)
+	assert_true(settle.ground.open_at(foe.pos, RADIUS))
+	assert_lt(foe.pos.distance_to(at), 0.5, "and is not carried across the prop")
+
+
 func test_nothing_is_built_with_the_flag_off() -> void:
 	assert_null(BodySettle.make())

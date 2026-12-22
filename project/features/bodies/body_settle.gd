@@ -22,6 +22,8 @@ class Slide:
 	var ticks: int
 
 
+## The street between its kerbs (GauntletStreet), or null: a yard or a room is all walls.
+var ground: GauntletRest = null
 ## Where every live or still sliding hostile was when the tick began, by id.
 var _from: Dictionary[int, Vector2] = {}
 var _slides: Dictionary[int, Slide] = {}
@@ -46,7 +48,16 @@ func place(h: Fighter, walls: ArenaWalls) -> Vector2:
 		throw(h, h.pos - from)
 		h.pos = from
 		_ease(h)
-	return walk(from, h.pos, h.radius_m, walls)
+	var at: Vector2 = walk(from, h.pos, h.radius_m, walls)
+	if ground == null or h.brain_owned or ground.open_at(at, h.radius_m):
+		return at
+	# A prop on the kerb puts him out on its far side, where the street does not go.
+	return from if ground.open_at(from, h.radius_m) else ground.nearest(at, h.radius_m)
+
+
+## The free spot for a man who joins the fight at `at`.
+func entry(at: Vector2, radius: float, walls: ArenaWalls) -> Vector2:
+	return ground.nearest(at, radius) if ground != null else walls.push_out(at, radius)
 
 
 ## Where a body going `from` - `to` ends: against the first wall on its way, slid along it.

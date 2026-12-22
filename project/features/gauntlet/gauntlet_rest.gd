@@ -48,6 +48,13 @@ func body_at(foe: Fighter, at: Vector2) -> Vector2:
 	return nearest(at, radius)
 
 
+## Between the kerbs and out of the props (a point behind or ahead of the laid blocks counts as
+## open: only the kerbs are asked here).
+func open_at(at: Vector2, radius: float) -> bool:
+	var road: Rect2 = _road.grow(-radius)
+	return at.y >= road.position.y and at.y <= road.end.y and _free(at, radius)
+
+
 func nearest(at: Vector2, radius: float) -> Vector2:
 	var road: Rect2 = _road.grow(-radius)
 	var p: Vector2 = at.clamp(road.position, road.end)

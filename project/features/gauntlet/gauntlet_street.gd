@@ -179,7 +179,9 @@ func _install(stage: ArenaStage) -> void:
 	stage.walls.kinds.assign(solids.kinds)
 	var road: Rect2 = window[0].road_bounds(0.0).merge(window[-1].road_bounds(0.0))
 	rest = GauntletRest.new(road, stage.walls.boxes)
-	rest.ease_m = BodySettle.LAY_M if stage.arena.settle != null else INF  # n43 hunt
+	if stage.arena.settle != null:  # n43 hunt
+		rest.ease_m = BodySettle.LAY_M
+		stage.arena.settle.ground = rest
 	var arena: CombatArena = stage.arena
 	var map: GuardRouteMap = GuardRouteMap.new(
 		bounds, stage.walls.boxes, null, arena.tuning.human["radius_m"]

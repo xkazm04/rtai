@@ -73,3 +73,9 @@ The six left were men killed by the same blow that throws them; they are now thr
 `--gauntlet-boss=on --hunt-n43=on`, the same 34 seeds (200 to 233) before and after f4fd1093a: Rivet through the wall 7 runs to 0, Rivet left outside 5 to 0, dead fights 5 to 0, rule:kind pairs 15 to 2. Left: Torque stands up to 0.45 m inside a prop at the street's edge (his own mover clamps him to the street and not to the props: 6 of 34 runs, only seen with the flag for street bosses, left to the owner's list), and a rocket trooper who waits where he is while Rivet is 43 m behind him (the rule was too strict: two screens away is not idle).
 
 The easing of the dead moved from `GauntletStreet` into `GauntletRest.place`, because `run` adds a line at the same spot and the two did not merge.
+
+## Cycle 6 (03:58): the first hunt over all ten lanes
+
+All ten heads merge without a conflict (a throwaway worktree, `../n43-hunt-int`). 35 runs with `--n43=on` (seeds 400 to 434, 37 min of play): no script error, no dead fight, every run replays bit for bit with the road choices in the tape. 7 runs broke a rule, all of them one fault, and half of it mine: a prop on the kerb puts a body out on its far side, off the street. On main the street's clamp then pins the man inside the prop (the `in_wall` of cycle 1); with my fix he hopped 2.8 m across it. Now nobody is put there: he joins the fight at the nearest free spot of the street, and a man pushed into the prop stays on his side of it. Findings go to `gtai-n43/reports/hunt.md` from now on (the director asked for them early).
+
+A mistake of mine worth keeping: two new rules listened to signals inside a tick, where the clock is still one behind, so their tapes were cut one tick short and "did not fail again". It looked like a sim that does not replay; `--verify=on` on the same seeds showed that it does.
