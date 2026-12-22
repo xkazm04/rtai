@@ -210,3 +210,45 @@ func test_a_cornered_rocket_man_goes_on_firing() -> void:
 	var after: int = _longest_wait(ON)
 	assert_gt(before, 1200, "the fixture: without the flag he stands and looks")
 	assert_lt(after, 600, "with it he settles for the corner")
+
+
+## Bodies of a winch (and `mate`, if any) round the court while Rivet runs a lap out of it.
+func _winch_track(flags: PackedStringArray, mate: StringName) -> PackedVector2Array:
+	LaunchArgs.parse(flags)
+	var arena: CombatArena = _arena(COURT)
+	var foe: Fighter = arena.squad_ai.spawn_member(arena, Vector2(12, 0), &"winch")
+	if mate != &"":
+		@warning_ignore("return_value_discarded")
+		arena.squad_ai.spawn_member(arena, Vector2(13, 4), mate)
+	var out: PackedVector2Array = PackedVector2Array()
+	for tick: int in range(1, 901):
+		arena.rivet.pos = Vector2.from_angle(tick * 0.008) * 11.0
+		_step(arena, tick)
+		if tick % 10 == 0:
+			@warning_ignore("return_value_discarded")
+			out.append(foe.pos)
+	return out
+
+
+func test_the_last_winch_fights_by_the_rules_before_n43() -> void:
+	var off: PackedStringArray = ["--n42=on", "--n41=on", "--n40=on", "--n39=on"]
+	assert_eq(_winch_track(ON, &""), _winch_track(off, &""), "alone: step for step as before")
+	assert_ne(
+		_winch_track(ON, &"patrol_cop"), _winch_track(off, &"patrol_cop"), "with a mate he hunts"
+	)
+
+
+func test_the_memory_comes_back_with_the_next_foe() -> void:
+	LaunchArgs.parse(ON)
+	var arena: CombatArena = _arena([])
+	@warning_ignore("return_value_discarded")
+	arena.squad_ai.spawn_member(arena, Vector2(12, 0), &"winch")
+	_step(arena, 1)
+	var tactics: SquadTactics = arena.squad_ai.pit.tactics
+	assert_null(tactics.memory, "alone")
+	assert_null(tactics.playbook, "alone")
+	@warning_ignore("return_value_discarded")
+	arena.squad_ai.spawn_member(arena, Vector2(13, 4), &"patrol_cop")
+	_step(arena, 2)
+	assert_not_null(tactics.memory, "a mate came")
+	assert_not_null(tactics.playbook, "a mate came")

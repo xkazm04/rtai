@@ -1092,3 +1092,5 @@
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/features/combat/squad/memory/squad_playbook.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the called run and the stand-off, in the squad's own files","to":201}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/tests/unit/test_squad_memory.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the gauge counts whether men obey a shouted order","to":212}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the gauge counts whether men obey a shouted order","to":619}
+{"branch":"n43-hunters","date":"2026-12-22","file":"project/tests/unit/test_squad_memory.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: tests of the last winch on main's rules; the gauge's flag-off control for a shouted order","to":254}
+{"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: tests of the last winch on main's rules; the gauge's flag-off control for a shouted order","to":633}

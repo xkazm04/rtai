@@ -19,6 +19,9 @@ var _busy: int = 0
 ## One row per shouted order: plan, tick, men near, men on the far side then and FAR_AFTER later.
 var _orders: Array[Dictionary] = []
 var _side: float = NAN
+## Flag off: a playbook that only watches, for the tick the order would have come.
+var _ghost: SquadPlaybook = null
+var _ghost_eyes: SquadMemory = null
 var _men: int = 0
 var _men_back: int = 0
 var _busy_max: int = 0
@@ -57,9 +60,9 @@ func observe(arena: CombatArena, squad: ArenaSquad) -> void:
 ## Whether what was shouted happens: the far side is fixed at the shout.
 func _follow(arena: CombatArena, squad: ArenaSquad) -> void:
 	var tactics: SquadTactics = squad.pit.tactics
-	if tactics == null or tactics.playbook == null:
+	var book: SquadPlaybook = _book(arena, squad.pit)
+	if tactics == null or book == null:
 		return
-	var book: SquadPlaybook = tactics.playbook
 	if book.shout.since == arena.tick and book.shout.key == SquadShout.PLANS.get(book.plan, &""):
 		_side = book.far_side()
 		if not is_nan(_side):
@@ -73,6 +76,17 @@ func _follow(arena: CombatArena, squad: ArenaSquad) -> void:
 		var now: Vector2i = _far(arena, squad)
 		row["later"] = now.y
 		row["men_later"] = now.x
+
+
+func _book(arena: CombatArena, pit: EnemyPit) -> SquadPlaybook:
+	if LaunchArgs.on(SquadMemory.FLAG):
+		return pit.tactics.playbook
+	if _ghost == null:
+		_ghost = SquadPlaybook.new()
+		_ghost_eyes = SquadMemory.new()
+	_ghost_eyes.blind = pit.tactics.sight.blind
+	_ghost.note(arena, pit, _ghost_eyes)
+	return _ghost
 
 
 func _far(arena: CombatArena, squad: ArenaSquad) -> Vector2i:

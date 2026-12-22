@@ -4129,9 +4129,6 @@ msgstr "Over there!"
 msgid "SQUAD__BEHIND"
 msgstr "Get behind him!"
 
-msgid "SQUAD__FLUSH"
-msgstr "Flush him out!"
-
 msgid "SQUAD__CUT_OFF"
 msgstr "Cut him off!"
 

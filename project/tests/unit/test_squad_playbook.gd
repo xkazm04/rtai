@@ -80,8 +80,8 @@ func test_standing_still_is_answered_by_a_flush() -> void:
 	var arena: CombatArena = _arena([Vector2(10, 0), Vector2(11, 3), Vector2(11, -3)])
 	_play(arena, 900, _stand)
 	assert_eq(_book(arena).plan, SquadPlaybook.FLUSH)
-	assert_gt(_book(arena).call.calls, 0, "the order is called")
-	assert_eq(_book(arena).shout.key, &"SQUAD__FLUSH")
+	assert_eq(_book(arena).call.calls, 0, "nobody goes, so nobody calls it")
+	assert_eq(_book(arena).shout.said, 0)
 
 
 func test_a_kiter_is_cut_off() -> void:
@@ -89,6 +89,8 @@ func test_a_kiter_is_cut_off() -> void:
 	_play(arena, 700, _circle)
 	assert_eq(_book(arena).habits.now, SquadHabits.KITE, str(_book(arena).habits.share))
 	assert_eq(_book(arena).plan, SquadPlaybook.CUT_OFF)
+	assert_gt(_book(arena).call.calls, 0, "the order is called")
+	assert_eq(_book(arena).shout.key, &"SQUAD__CUT_OFF")
 
 
 func test_a_rusher_is_given_ground() -> void:

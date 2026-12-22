@@ -86,7 +86,7 @@ func note(arena: CombatArena, pit: EnemyPit, knows: SquadMemory) -> void:
 	_back = (-arena.rivet.facing).angle()
 	_side = NAN
 	changes += 1
-	_uncalled = plan != RING
+	_uncalled = SquadShout.PLANS.has(plan)
 
 
 ## With --conductor-n43: the plan by its name there, and whoever ran round him strikes second.

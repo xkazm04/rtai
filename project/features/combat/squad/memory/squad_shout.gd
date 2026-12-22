@@ -10,9 +10,9 @@ const GAP_TICKS: int = 150
 const LOST: StringName = &"SQUAD__LOST"
 const FOUND: StringName = &"SQUAD__FOUND"
 const HEARD: StringName = &"SQUAD__HEARD"
+## FLUSH is not here: nobody went when it was called (n43 journal 06:00), so nobody calls it.
 const PLANS: Dictionary[StringName, StringName] = {
 	&"behind": &"SQUAD__BEHIND",
-	&"flush": &"SQUAD__FLUSH",
 	&"cut_off": &"SQUAD__CUT_OFF",
 	&"give": &"SQUAD__GIVE",
 }

@@ -143,3 +143,32 @@ three places it shows more than 20 s without a rocket with the flag off, under 1
   from tick 7500 to 10700 and misses; Rivet has no gun and keeps 9 m off. Later the last winch
   throws his hook from (85.1, -5.55), right on the kerb, where the wall's edge stops it.
   New: eight seconds with nobody hurt and the gunmen leave cover and walk in to 5 m (SquadStandoff).
+
+## 06:00 What the shout promises, counted; three of my own claims corrected
+
+New count in the gauge (`orders`): men near Rivet who are on the far side of him at the shout, and
+eight seconds later.
+
+- "Get behind him!" (turtle, seeds 43001-2, code of fefbb3451): 1.0 of 4.3 at the shout, 4.3 of 8.4
+  later, up in 7 of 8 orders. Film pair: off, all five stay on his right to the end; on, a
+  contractor and a SWAT man are at his left and rear within six seconds.
+- "Flush him out!" (camp, same seeds): 1.3 -> 1.3, up in 2 of 7. The shout was empty. I had read the
+  camp clip as working: the SWAT man who crosses there does the same with the flag off.
+  Cause: a side counted only with nine clear metres inside an eleven metre street, so the "open"
+  side was often the one the squad stood on. Now 4.5 m are enough, the side must be 60 degrees off
+  the squad, and without one there is no plan and no shout (SquadWayRound).
+- a393caeff said the claw man walks round a car. With a car of the real size and kind he still
+  leaned on it for 900 ticks: his signature steers him and never asked. One line in
+  `foe_sig_charge.gd`; the test now uses the real car and has a flag-off control.
+- d4f9d0927 said the rocket man's stall was fixed; it was not until 302b16328.
+
+## 06:25 Two things taken back
+
+- "Flush him out!" is gone. The rule that would have shouted it only with a side open failed its own
+  test (a side opens as the men shift, and it was shouted in a full corner), so by agreement with
+  the director the shout goes. The plan itself stays, unspoken.
+- The last winch. Seed 43022: 47 s without a hit with the flag, 12 s on main. While he is the only
+  foe left the squad's memory and playbook are put aside, so he fights by main's rules
+  (SquadAside); a test compares him step for step with the flag off.
+- A trial that sent the winch round cars was dropped: with the flag off he gets Rivet over a car
+  anyway, and the seed it was for ended before he was alone.

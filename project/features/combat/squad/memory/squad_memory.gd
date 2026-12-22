@@ -62,6 +62,8 @@ static func target(arena: CombatArena) -> Vector2:
 
 ## ArenaSquad.assign's two hooks: nothing with the flag off.
 static func begin_for(arena: CombatArena, map: GuardRouteMap) -> void:
+	if arena.squad_ai.pit.tactics != null:
+		arena.squad_ai.pit.tactics.aside.note(arena.squad_ai.pit)
 	var knows: SquadMemory = of(arena.squad_ai.pit)
 	if knows != null:
 		knows.begin(arena, arena.squad_ai.pit, map)
@@ -78,7 +80,7 @@ func begin(arena: CombatArena, pit: EnemyPit, map: GuardRouteMap) -> void:
 	_truth = pit.rivet_pos
 	_truth_vel = pit.rivet_vel
 	if pit.agents.is_empty():
-		_forget()
+		forget()
 		return
 	if not spot.is_finite():
 		_learn(_truth, How.NONE, pit.tick)  # the dispatcher sent them to where he was
@@ -116,7 +118,8 @@ func _view(pit: EnemyPit, at: Vector2, true_pace: bool) -> void:
 	pit.rivet_vel = _truth_vel if true_pace else heading * GUESS_MPS
 
 
-func _forget() -> void:
+## Everything it knew is stale: it starts again as with a new squad.
+func forget() -> void:
 	spot = Vector2.INF
 	how = How.NONE
 	blind = 0

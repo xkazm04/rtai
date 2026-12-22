@@ -29,6 +29,7 @@ var car: SquadCar = SquadCar.new()
 var n40: SquadN40 = SquadN40.shipped()  # n40 --squad-n40 (null = off)
 var memory: SquadMemory = SquadMemory.shipped()  # n43 --hunters-n43 (null = off)
 var playbook: SquadPlaybook = SquadPlaybook.new() if memory != null else null  # n43
+var aside: SquadAside = SquadAside.new()  # n43: a last winch fights by the rules before n43
 
 
 ## Null when the flag is off: every hook is `if tactics != null`.
