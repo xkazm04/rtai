@@ -11,8 +11,8 @@ extends RefCounted
 const FLAG: String = "--turns-n44"
 ## How fast the read of his run follows him, a tick: a zigzag stays hard to lead.
 const PACE_K: float = 0.12
-## A led throw is locked this many ticks sooner (the glint with it): a runner who sees it has the
-## time to change course that his own legs need. A throw at where he stood needed no such time.
+## His throws lock this many ticks sooner now that they are led (the glint with it): a runner who
+## sees it has the time to change course that his own legs need.
 const LOCK_MORE: int = 9
 ## Metres short of the hook's reach at which a throw is still worth it.
 const SPARE_M: float = 0.5

@@ -92,3 +92,25 @@ winch or along its line. Stopping, turning back and rolling hold in all 18. The 
 The machine is full: from 11:12 to 11:49 a test run waited 5 to 12 minutes for its slot. The measurements are now
 queued in one chain, and the order of what is cut if time runs out is: natural waves for B first, takes last but one,
 never the flag-on scenarios.
+
+## 12:02 Fresh seeds: B holds, A fails one of its three clauses
+
+**B**, kite bot, lone winch, seeds 61 to 70 again after the fix (so no longer unseen; 71 to 80 are queued as the unseen
+set): longest unhurt 29 to 58 s -> 4.6 to 4.8 s, the bot falls in 10 of 10 (0 of 10 before), 19 to 21 s a fight.
+
+**A**, gunner crowd, expert bot, seeds 61 to 70, one run, nothing tuned on them:
+
+| | main | turns | rule | |
+|---|---|---|---|---|
+| unanswerable pairs | 1 of 100 | 0 of 86 | 0 with the cannon in it | holds |
+| cannon salvos a minute | 11.8 | 10.9 (92 %) | at least 75 % | holds |
+| blows a minute, cannon included | 18.1 | 14.4 (-20 %) | not over 10 % under | **fails** |
+
+On the tuning seeds 51 to 59 the last row was 15.1 -> 16.4. Looking for a reason afterwards: split by how many foes are
+still alive, the two arms are level (4 alive 20.4 -> 17.9, 5 alive 29.9 -> 30.8, 2 alive 1.7 -> 8.8 a minute); weighted to
+the same mix the lane is 8 % above main. That would make it the mix of the fights and not the conductor, but it is a
+reading found after the result, so it does not count as a pass.
+
+**Second set, fixed before running it:** crowd seeds 81 to 100 (20 fights an arm), same bot, same three clauses, reported
+whatever it says, next to the failed set and never in place of it. If blows a minute is again more than 10 % under, A
+goes to the owner as "calmer, by this much" and not as level.

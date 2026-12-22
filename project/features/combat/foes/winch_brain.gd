@@ -14,7 +14,6 @@ const P_PUNCH: int = 14
 const HAND_M: float = 0.7  # metres ahead of the body the hook leaves the arm
 ## Ticks at the end of the punch's wind-up with the aim locked.
 const PUNCH_LOCK: int = 8
-const SLACK_M: float = 0.0001
 ## The hook's head in metres while `hook_out` (the cable view draws from the arm to here).
 var hook_at: Vector2 = Vector2.ZERO
 var hook_out: bool = false
@@ -26,6 +25,7 @@ var _hauled: bool = false
 ## n44: how he hunts a runner (null = --turns-n44 off), and how long the cable may still be.
 var _hunt: WinchHunt = WinchHunt.new() if WinchHunt.on() else null
 var _cable_m: float = 0.0
+var _slack_m: float = 0.0001 if _hunt != null else 0.0
 
 
 func _init() -> void:
@@ -159,7 +159,7 @@ func _reel(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) 
 		return
 	_pull(mind, h, arena, map)
 	hook_at = rivet.pos
-	if h.pos.distance_to(rivet.pos) <= row.num("reel_stop_m") + SLACK_M:
+	if h.pos.distance_to(rivet.pos) <= row.num("reel_stop_m") + _slack_m:
 		latched = _hunt != null  # n44: the cable holds him until the fist lands
 		hook_out = latched
 		_rear_back(row.ticks("haul_tell_s"), mind, h, arena)
