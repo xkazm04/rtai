@@ -136,6 +136,8 @@ Before the report I ran the 34 boss seeds (200 to 233, no other lane on) on the 
 - Torque: my way out was 4.5 m/s, and he walked back in at his own pace while Rivet stood beyond the prop. The step out is now longer than his own step in.
 - Rivet: he dashed into the corner of a prop and the wall, was put out of the prop into the wall, and out of the wall on its far side. A walked step that would end behind a wall is now not taken, and Rivet's own steps are walked too (`BodySettle.step_of`). A question about a far spot (cover, a vault's landing) is answered as before.
 
-After it: seeds 217 to 233, 17 runs without a fault, 220 among them; seeds 200 to 216, no body in a prop or through a wall, one step out of a prop that was too long after a hit (0.79 m, now capped at 0.23 m).
+After it: seeds 217 to 233, 17 runs without a fault, 220 among them; seeds 200 to 216, no body in a prop or through a wall, one step out of a prop that was too long after a hit (0.79 m).
+
+Capping that step at 0.23 m was too tight: Torque stood 0.22 m in a prop again in 3 of 17 runs. At 0.38 m nobody does (seeds 200 to 216, 07:19). Left in those 17: seed 207, where Torque's kick dart (`torque_moves.gd`, 2.04 m a tick) takes him through a prop of 4 m. That is his own attack, not a push, and it is not fixed.
 
 What I take from it: twenty clean runs on fresh seeds say little about a fault that comes in one run of thirty. The seeds that once failed have to be run again at the end.

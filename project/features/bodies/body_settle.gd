@@ -85,7 +85,7 @@ func unwedge(h: Fighter) -> Vector2:
 	if ground == null or ground.open_at(h.pos, h.radius_m):
 		return h.pos
 	var from: Vector2 = _from.get(h.id, h.pos)
-	var own: float = minf(h.pos.distance_to(from), LAY_M)
+	var own: float = minf(h.pos.distance_to(from), STEP_M)
 	return h.pos.move_toward(ground.nearest(h.pos, h.radius_m), own + UNWEDGE_M)
 
 
