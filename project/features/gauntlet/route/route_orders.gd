@@ -1,13 +1,14 @@
 class_name RouteOrders
 extends RefCounted
 ## n43 run: the two things a goal asks of a squad member that no brain does by itself. A caller
-## keeps to his post at the back of the block and faces the fight; once Rivet is on him he fights
+## comes no nearer than his distance and faces the fight from there; once Rivet is on him he fights
 ## like any other. When the goal is met the living break: they drop the fight, run for the end of
 ## the street away from Rivet and are gone once they are out of the picture. They can still be
 ## caught on the way.
 
 const FIGHT_M: float = 7.5
-const POST_M: float = 0.6
+## Once he has stopped, Rivet may go this much farther before he follows.
+const STAY_M: float = 3.5
 ## Past this from Rivet a runner has left the picture (the view is 20 m a side).
 const OUT_M: float = 21.5
 ## A runner that is boxed in for this long is let go where he stands.
@@ -27,12 +28,14 @@ var wanted: Array[int] = []
 ## Groups a caller has brought, and where he stood at the last one (the sound of it).
 var calls: int = 0
 var call_at: Vector2 = Vector2.ZERO
-## caller id -> his post.
-var posts: Dictionary[int, Vector2] = {}
+## caller's or guard's id -> how far from Rivet he stops. A distance, no spot: the fight moves on,
+## and a spot chosen on the way in had him walk through it.
+var posts: Dictionary[int, float] = {}
 ## runner id -> the tick he broke.
 var runners: Dictionary[int, int] = {}
 ## runner id -> the point he runs for, chosen once: away from Rivet if that road is long enough.
 var exits: Dictionary[int, Vector2] = {}
+var _stopped: Dictionary[int, bool] = {}
 
 
 static func of(arena: CombatArena) -> RouteOrders:
@@ -76,6 +79,7 @@ func break_off(foe: Fighter, tick: int, rivet_x: float, road: Rect2) -> void:
 func clear() -> void:
 	wanted.clear()
 	posts.clear()
+	_stopped.clear()
 	runners.clear()
 	exits.clear()
 
@@ -151,10 +155,15 @@ static func _run(
 	h.facing = e.facing
 
 
-static func _stand(mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRouteMap) -> void:
-	var post: Vector2 = (squad as GauntletStreet.StreetSquad).orders.posts[h.id]
-	if h.pos.distance_to(post) > POST_M:
-		_walk(mind, h, squad, mind.walk_to(post, map))
+## True once he is near enough to call from: he stops, and follows only when left behind.
+func stops(id: int, off: float) -> bool:
+	_stopped[id] = off <= posts[id] + (STAY_M if _stopped.get(id, false) else 0.0)
+	return _stopped[id]
+
+
+func _stand(mind: SquadMind, h: Fighter, squad: ArenaSquad, map: GuardRouteMap) -> void:
+	if not stops(h.id, h.pos.distance_to(squad.pit.rivet_pos)):
+		_walk(mind, h, squad, mind.walk_to(squad.pit.rivet_pos, map))
 		return
 	var e: EnemyAgent = mind.agent
 	e.vel = Vector2.ZERO

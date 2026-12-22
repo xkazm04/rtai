@@ -6,17 +6,14 @@ extends GauntletLiveWave
 const ENTRY_M: float = 22.5
 const ROW_M: float = 1.4
 const KERB_M: float = 1.4
-## The guns stand this far inside the far seam; the caller behind them.
+## The guns stand this far inside the far seam.
 const GUN_IN_M: float = 7.0
 const GUN_SIDE_M: float = 2.6
-const POST_IN_M: float = 1.8
-## A caller stands this close behind the cover he hides in.
-const HIDE_M: float = 0.9
-## A caller stops about this far from Rivet: back from the fight, in the picture.
-const REACH_M: float = 13.0
-## Two of the first group stay with him, a step nearer the fight.
+## A caller stops this far from Rivet, back from the fight and in the picture; two of his group
+## stop with him, a step nearer.
+const CALLER_M: float = 12.0
+const GUARD_M: float = 10.0
 const GUARDS: int = 2
-const GUARD_AT: Vector2 = Vector2(-2.0, 1.3)
 
 var goal: RouteGoal
 var _size: int
@@ -97,20 +94,11 @@ func _foe(stage: ArenaStage, block: GauntletSegment, i: int, at: Vector2) -> Fig
 	return foe
 
 
-## The caller and his two walk in from out of the picture, to the end of the block they came by.
+## The caller and his two walk in from out of the picture, they a step nearer the fight than he.
 func _caller(stage: ArenaStage, block: GauntletSegment, i: int) -> Fighter:
 	var n: int = i - _first
-	var at: Vector2 = _entry(stage, 0)
-	var east: bool = at.x > stage.arena.rivet.pos.x
-	var rivet_x: float = stage.arena.rivet.pos.x
-	var post: Vector2 = Vector2(maxf(block.start_x + POST_IN_M, rivet_x - REACH_M), 0.0)
-	if east:
-		post = _hideout(block, rivet_x)
-	if n > 0:
-		var side: float = 1.0 if n == 1 else -1.0
-		post += GUARD_AT * Vector2(1.0 if east else -1.0, side)
-	var foe: Fighter = super._foe(stage, block, i, at + Vector2(0.0, ROW_M * n))
-	RouteOrders.of(stage.arena).posts[foe.id] = stage.walls.push_out(post, foe.radius_m)
+	var foe: Fighter = super._foe(stage, block, i, _entry(stage, 0) + Vector2(0.0, ROW_M * n))
+	RouteOrders.of(stage.arena).posts[foe.id] = CALLER_M if n == 0 else GUARD_M
 	if n == 0:
 		_mark(stage, foe)
 	return foe
@@ -125,24 +113,6 @@ func _post(block: GauntletSegment, i: int) -> Vector2:
 	if i < goal.block.goal.guns:
 		return Vector2(block.end_x() - GUN_IN_M, GUN_SIDE_M * (1.0 if i % 2 == 0 else -1.0))
 	return Vector2.INF
-
-
-## Behind the tall cover nearest to REACH_M past Rivet: near enough to be fetched, and a shot from
-## where Rivet comes in does not find him. An open block leaves him standing that far off.
-static func _hideout(block: GauntletSegment, rivet_x: float) -> Vector2:
-	var want: float = clampf(
-		rivet_x + REACH_M, block.start_x + POST_IN_M, block.end_x() - POST_IN_M
-	)
-	var out: Vector2 = Vector2(want, 0.0)
-	var best: float = REACH_M * 0.6
-	for prop: ArenaStation.Prop in block.station.props:
-		var tall: bool = prop.kind == "cover_high" or prop.kind == "wall_high"
-		var off: float = absf(prop.at.x - want)
-		if not tall or prop.size.x >= block.length_m or off > best:
-			continue
-		best = off
-		out = Vector2(prop.at.x + prop.size.x * 0.5 + HIDE_M, prop.at.y)
-	return out
 
 
 ## Out of the picture along the two kerbs. The street behind Rivet is always long enough when

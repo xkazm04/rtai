@@ -125,3 +125,23 @@ Reach: he stops 13 m from Rivet, not at the far end, and calls every 7 s, not 5.
 | groups he brings, bodies in the wave | 1.9, 16.7 | 1.2, 13.2 |
 
 The risk on a card now rises with the cost: 13, 17, 24, 37, 49 hp for risk 0 to 4 (b7, 158 blocks; only 3 at risk 5).
+
+## The rival approaches, side by side (05:08)
+
+Same seed (3), same bot, films of the first choice. **A, the map screen, stays; B, walk through a sign, goes.**
+- B has no pause and no extra key: the signs hang over the road and the lane you cross in is your choice.
+- But three signs of 100 px pass in about a second, half the width of the picture; nothing shows what a way leads
+  to, so there is no plan to make; and running to dodge the last man already chooses.
+- A costs one more press per wave and gives the act in one look: who, what, pay, risk, and where it can lead.
+B was a throwaway commit (3d83fbb48), nothing of it is in the tree.
+
+Hunt's rounds 1 and 2 (03:55 and 04:42): 50 runs over mixed waves, roads included, nothing for this lane to fix;
+every run with a road replays bit for bit.
+
+## Cycle 7 (05:00 to 05:15, committed 07:15): a caller who really stops to call
+
+First film of the kit (seed 3, wave 2): pack, antenna and pennant find him without the pointer, but he never held the
+radio. A trace said why: his post was a fixed spot chosen as he came in, Rivet moved on, and the spot was behind
+Rivet or in the next block, so he walked through the fight and never stood. He has a distance now, no spot: he stops
+12 m from Rivet, his two guards at 10, and follows only when Rivet is 3.5 m farther. Tall cover as a hideout is gone
+with the spot. 05:15 to 07:12 lost: the tool call hung, nothing ran.
