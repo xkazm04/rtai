@@ -77,8 +77,16 @@ out grows over its three ticks.
 
 ## Cycle 3 (02:15 - 02:32): the door carrier and the pile driver
 
-The two street machines that still snapped are in: 85 more drawings marked by hand. They keep
+The two street machines that still snapped are in: 130 more drawings marked by hand (85 of the walker, 45 of the door carrier). They keep
 their own ticks (the door's lunge, the walker's shot and stomp). Seen offline only so far: the
 pile driver's in-betweens are whole; the door carrier's steel door bent at its lower edge when the
 feet pulled on it, so his drawings give a tenth of what a thug's do (`give` in the table) and he
 turns and shifts as one piece. The film is waiting for the capture slot.
+
+## Cycle 4 (02:36 - 02:42): a held tell loads
+
+Measured on the first King run: a boss's outline moves a little every tick of a held wind-up (0.03
+to 0.14 a tick, his own load poses). A street machine's did not move at all: one drawing, still,
+then the blow. Now it draws back from the blow it is about to land (an eighth of the way, growing
+over 14 ticks) and sets out from there on the last three ticks. The outline is still that tell's
+own drawing. Once the load is held the body is not drawn again. To be judged in the film.

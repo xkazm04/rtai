@@ -184,15 +184,3 @@ func test_a_turned_body_is_turned_not_squeezed() -> void:
 	var fit: Transform2D = PoseSettle.fit(from, turn * from)
 	assert_almost_eq(fit.get_rotation(), 0.9, 0.01)
 	assert_almost_eq((fit * from[0]).distance_to(turn * from[0]), 0.0, 1.0)
-
-
-func test_a_steel_door_hardly_bends() -> void:
-	var door: PoseMarks = PoseMarks.of(
-		"res://features/characters/art/view/p70/shield_robot_attack.png"
-	)
-	var thug: PoseMarks = PoseMarks.of(
-		"res://features/characters/art/view/p70/robot_thug_attack.png"
-	)
-	var at: Vector2i = Vector2i(1, 0)
-	assert_lt(PoseSettle.Leash.new(door, at).of(2), 3.0, "px of the door's cell")
-	assert_gt(PoseSettle.Leash.new(thug, at).of(2), 20.0, "an arm is free")

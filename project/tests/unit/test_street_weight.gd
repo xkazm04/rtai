@@ -20,15 +20,10 @@ func test_the_beats_follow_the_brains_own_poses() -> void:
 	assert_eq(StreetWeight.foe_beat(_brain(NewFoeBrain.STAGGER, 9)), PoseBeat.Kind.HURT)
 
 
-func test_a_machine_sets_out_only_on_its_last_ticks() -> void:
-	var b: NewFoeBrain = _brain(NewFoeBrain.TELL_A, 100)
-	assert_eq(StreetWeight.foe_strike_row(b, 100 - PoseBeat.SET_OUT - 1), -1, "still loading")
-	assert_eq(StreetWeight.foe_strike_row(b, 100 - PoseBeat.SET_OUT), 5, "the first strike's row")
-	assert_eq(StreetWeight.foe_strike_row(b, 100), -1, "the strike is its own drawing")
-	b.pose = NewFoeBrain.TELL_B
-	assert_eq(StreetWeight.foe_strike_row(b, 98), 7)
-	b.pose = NewFoeBrain.WALK
-	assert_eq(StreetWeight.foe_strike_row(b, 98), -1)
+func test_a_tell_knows_the_row_it_strikes_in() -> void:
+	assert_eq(StreetWeight.foe_strike_row(_brain(NewFoeBrain.TELL_A, 100)), 5)
+	assert_eq(StreetWeight.foe_strike_row(_brain(NewFoeBrain.TELL_B, 100)), 7)
+	assert_eq(StreetWeight.foe_strike_row(_brain(NewFoeBrain.WALK, 100)), -1)
 
 
 func test_every_drawing_a_carried_machine_can_show_is_marked() -> void:
@@ -51,24 +46,18 @@ func test_every_drawing_a_carried_machine_can_show_is_marked() -> void:
 		assert_not_null(PoseMarks.of(street % file), file)
 
 
-func test_the_door_and_the_walker_set_out_on_their_own_last_ticks() -> void:
+func test_the_door_and_the_walker_keep_their_own_beats() -> void:
 	var h: Fighter = Fighter.new()
-	h.swing_left = PoseBeat.SET_OUT + 1
-	assert_eq(StreetWeight.door_ahead(h), -1, "still loading")
-	h.swing_left = PoseBeat.SET_OUT
-	assert_eq(StreetWeight.door_ahead(h), StreetWeight.LUNGE_ROW)
-	h.swing_left = 0
-	assert_eq(StreetWeight.door_ahead(h), -1, "the lunge is its own drawing")
 	var roster: EnemyRoster = EnemyRoster.shipped(EnemyRoster.TABLE, true)
 	var mind: SquadMind = SquadMind.new(h, roster.archetype(StreetWeight.WALKER))
+	h.swing_left = 4
+	assert_eq(StreetWeight.door_beat(h, mind), PoseBeat.Kind.TELL)
+	h.swing_left = 0
+	assert_eq(StreetWeight.door_beat(h, mind), PoseBeat.Kind.SPENT)
+	assert_eq(StreetWeight.walker_row(mind), StreetWeight.SHOT_ROW)
 	mind.agent.state = EnemyAgent.State.WINDUP
-	mind.agent.timer = PoseBeat.SET_OUT + 1
-	assert_eq(StreetWeight.walker_ahead(mind), -1)
-	mind.agent.timer = 1
-	assert_eq(StreetWeight.walker_ahead(mind), StreetWeight.SHOT_ROW)
 	assert_eq(StreetWeight.walker_beat(mind.agent, 50), PoseBeat.Kind.TELL)
 	mind.agent.state = EnemyAgent.State.RECOVER
 	mind.agent.shot_tick = 50
 	assert_eq(StreetWeight.walker_beat(mind.agent, 50), PoseBeat.Kind.STRIKE)
 	assert_eq(StreetWeight.walker_beat(mind.agent, 53), PoseBeat.Kind.SPENT)
-	assert_eq(StreetWeight.walker_ahead(mind), -1)

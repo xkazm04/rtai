@@ -27,11 +27,17 @@ func step(
 		var err: Error = card.draw.connect(_draw.bind(card)) as Error
 		assert(err == OK)
 	carry.follow(d, kind, ticks, ahead)
-	if carry.live() or _bent:
+	if carry.stirs() or carry.live() != _bent:
 		card.queue_redraw()
 	_bent = carry.live()
 
 
+## The sprite's own command is replaced (material, tint and instance values stay).
 func _draw(card: Sprite2D) -> void:
-	if card.texture != null:
-		carry.draw_sprite(card, _ground)
+	if card.texture == null or not carry.live():
+		return
+	var item: RID = card.get_canvas_item()
+	RenderingServer.canvas_item_clear(item)
+	var into: Transform2D = card.global_transform.affine_inverse() * Transform2D(0.0, _ground)
+	@warning_ignore("return_value_discarded")
+	carry.draw(item, into)

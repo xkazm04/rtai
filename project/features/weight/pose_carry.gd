@@ -12,6 +12,8 @@ const FAR_K: float = 0.62
 ## Under these (px, px a tick) a spring is at rest.
 const STILL: float = 0.6
 const SUB: int = 2
+## A mark slower than this (px a tick) does not have the drawing made again.
+const CREEP: float = 0.08
 
 var body: StringName = &""
 ## An ink rim this wide (px of the host) under the drawing, or none.
@@ -27,8 +29,10 @@ var _vel: PackedVector2Array = []
 var _kind: PoseBeat.Kind = PoseBeat.Kind.REST
 var _age: int = 0
 var _live: bool = false
-## Ticks since the limbs set out for the blow ahead.
+## Ticks since the limbs set out for the blow ahead, or began to load for it.
 var _out: int = 0
+var _loads: bool = false
+var _stirs: bool = false
 
 
 func _init(p_body: StringName) -> void:
@@ -38,6 +42,7 @@ func _init(p_body: StringName) -> void:
 ## The drawing the body shows now, `ticks` sim ticks after the last call (0: a held frame).
 ## `kind`: the beat, should this be a new drawing. `ahead`: the blow about to land, or null.
 func follow(d: PoseDrawing, kind: PoseBeat.Kind, ticks: int, ahead: PoseDrawing = null) -> void:
+	_stirs = _stirs and ticks == 0
 	var rest: PackedVector2Array = d.rest()
 	if rest.is_empty() or _now == null or rest.size() != _rest.size():
 		_forget(d, rest)
@@ -47,8 +52,10 @@ func follow(d: PoseDrawing, kind: PoseBeat.Kind, ticks: int, ahead: PoseDrawing 
 	_now = d
 	_rest = rest
 	ahead = ahead if ahead != null and ahead.marks() != null else null
-	_out = _out if ahead != null and ahead.same(_ahead) else 0
+	var loads: bool = ahead != null and ahead.due > PoseBeat.SET_OUT
+	_out = _out if ahead != null and ahead.same(_ahead) and loads == _loads else 0
 	_ahead = ahead
+	_loads = loads
 	_live = _live or _ahead != null
 	for i: int in mini(ticks, 8) if _live else 0:
 		_step()
@@ -57,6 +64,11 @@ func follow(d: PoseDrawing, kind: PoseBeat.Kind, ticks: int, ahead: PoseDrawing 
 ## True while the drawing is bent (the host asks its sprite to draw itself again, once more after).
 func live() -> bool:
 	return _live
+
+
+## Has the bend changed since the last call? A body that holds its load need not draw again.
+func stirs() -> bool:
+	return _stirs
 
 
 ## How far each mark still is from its place in the drawing (px).
@@ -87,6 +99,7 @@ func _change(d: PoseDrawing, rest: PackedVector2Array, kind: PoseBeat.Kind) -> v
 	var turned: bool = d.mirrored != _now.mirrored
 	var same_row: bool = d.path == _now.path and d.cell.y == _now.cell.y
 	_kind = PoseBeat.Kind.TURN if same_row else kind
+	_stirs = true
 	_old = null if turned or _kind == PoseBeat.Kind.STRIKE else _now
 	_age = 0
 	_live = true
@@ -121,7 +134,7 @@ func _trade(d: PoseDrawing, rest: PackedVector2Array) -> void:
 func _step() -> void:
 	_age += 1
 	var set_out: bool = _ahead != null
-	var kind: PoseBeat.Kind = PoseBeat.Kind.STRIKE if set_out else _kind
+	var kind: PoseBeat.Kind = PoseBeat.Kind.STRIKE if set_out and not _loads else _kind
 	var pull: float = PoseBeat.pull(kind, body) / float(SUB)
 	var drag: float = 2.0 * PoseBeat.DAMP[kind] * pull
 	var pace: PackedFloat32Array = _now.marks().pace
@@ -129,10 +142,10 @@ func _step() -> void:
 	var far: float = FAR_K * _now.marks().box(_now.cell).size.y * absf(_now.place.y.length())
 	var moving: bool = set_out
 	_out += int(set_out)
-	var gone: float = PoseBeat.SET_OUT_K * minf(float(_out) / PoseBeat.SET_OUT, 1.0)
+	var gone: float = PoseBeat.gone(_out, _loads)
 	for i: int in _off.size():
 		var home: Vector2 = (goal[i] - _rest[i]) * gone if set_out else Vector2.ZERO
-		var k: float = pull * (pace[i] if not set_out else 1.0)
+		var k: float = pull * (pace[i] if kind != PoseBeat.Kind.STRIKE else 1.0)
 		var off: Vector2 = _off[i]
 		var vel: Vector2 = _vel[i]
 		for _s: int in SUB:
@@ -141,12 +154,14 @@ func _step() -> void:
 		_off[i] = off.limit_length(far) if _old == null else off
 		_vel[i] = vel
 		moving = moving or off.length() > STILL or vel.length() > STILL
+		_stirs = _stirs or vel.length() > CREEP
 	_live = moving
 	if not moving:
 		_off.fill(Vector2.ZERO)
 		_vel.fill(Vector2.ZERO)
 	if _old != null and (_age > PoseBeat.LINGER[_kind] or _nearer_new()):
 		_old = null
+		_stirs = true
 
 
 ## Are the limbs nearer to the new drawing than to the one it took over from?
@@ -179,15 +194,3 @@ func draw(item: RID, into: Transform2D, tint: PackedColorArray = []) -> bool:
 		mesh.draw(item, d.tex, out, PackedColorArray([rim_ink]))
 	mesh.draw(item, d.tex, into * d.place, tint)
 	return true
-
-
-## A sprite draws through the carry: its own command is replaced (material, tint and instance
-## values stay). `ground`: the global point the drawings were measured about.
-func draw_sprite(card: Sprite2D, ground: Vector2) -> void:
-	if not _live:
-		return
-	var item: RID = card.get_canvas_item()
-	RenderingServer.canvas_item_clear(item)
-	var into: Transform2D = card.global_transform.affine_inverse() * Transform2D(0.0, ground)
-	@warning_ignore("return_value_discarded")
-	draw(item, into)

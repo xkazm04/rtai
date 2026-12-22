@@ -11,6 +11,8 @@ var place: Transform2D = Transform2D.IDENTITY
 var mirrored: bool = false
 ## A walk or stand cell the gait has placed: changes among these are the gait's own business.
 var stepping: bool = false
+## As the drawing ahead: the ticks until it is shown (over SET_OUT, the body still loads for it).
+var due: int = 0
 ## The global point (px) the body stands on: `place` is about it.
 var ground: Vector2 = Vector2.ZERO
 
@@ -45,6 +47,15 @@ static func local(card: Sprite2D) -> Transform2D:
 ## This drawing with another cell (of another sheet, if given) laid on the same place.
 func other(p_cell: Vector2i, p_tex: Texture2D = null) -> PoseDrawing:
 	return make(tex if p_tex == null else p_tex, p_cell, place)
+
+
+## The row of this sheet he will strike in, `ticks` from now; null for no row.
+func blow(row: int, ticks: int) -> PoseDrawing:
+	if row < 0 or ticks <= 0:
+		return null
+	var d: PoseDrawing = other(Vector2i(cell.x, row))
+	d.due = ticks
+	return d
 
 
 func same(d: PoseDrawing) -> bool:

@@ -44,9 +44,21 @@ const SET_OUT: int = 3
 const SET_OUT_K: float = 0.5
 const LAND_K: float = 0.14
 
+## A machine whose tell is one held drawing coils away from the blow meanwhile: this share of the
+## way, over this many ticks. The bosses' own bodies already load through a tell.
+const COIL_K: float = 0.12
+const COIL_TICKS: int = 14
+
 
 static func pull(kind: Kind, body: StringName) -> float:
 	return PULL[kind] / MASS.get(body, 1.0)
+
+
+## How much of the way to the blow a body is asked to be, `ticks` into its load or its setting out.
+static func gone(ticks: int, loads: bool) -> float:
+	if loads:
+		return -COIL_K * smoothstep(0.0, 1.0, float(ticks) / COIL_TICKS)
+	return SET_OUT_K * minf(float(ticks) / SET_OUT, 1.0)
 
 
 ## The beat of a boss whose drawing changes on this tick of fight `f`.
