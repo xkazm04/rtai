@@ -1242,3 +1242,4 @@
 {"branch":"n44-slide","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 slide: the two dodge lanes' course options together","to":3395}
 {"branch":"n44-slide","date":"2026-12-22","file":"project/features/player/rivet_slide_marks.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 slide: the slide's marks on the road","to":251}
 {"branch":"n44-slide","date":"2026-12-22","file":"project/dev/prologue_yard","from":819,"metric":"dev_loc","reason":"n44 slide: the prologue pilot rows take the game's own flags (lane roll's --with)","to":821}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/dev/prologue_yard","from":819,"metric":"dev_loc","reason":"n44 roll: the prologue pilot runner passes game flags to each run (--with)","to":821}

@@ -68,14 +68,14 @@ func test_marks_are_bounded_and_die_out() -> void:
 	assert_eq(marks.count(), 0)
 
 
-## The slide is only drawn: the roll's own ease-out is a body braking on the road, and the poses are
-## timed to it (up once he is slower than a walk).
-func test_the_slide_keeps_the_roll_s_own_way_over_the_ground() -> void:
-	LaunchArgs.parse(PackedStringArray(["--slide-n44=on"]))
+## The slide is only drawn: the roll's own ease-out, 1 - (1 - u)^2, is a body braking on the road,
+## and the poses are timed to it (he gets up once he has all but stopped).
+func test_the_poses_fit_the_roll_s_own_way_over_the_ground() -> void:
 	var motion: PlayerMotion = PlayerMotion.shipped()
-	LaunchArgs.parse(PackedStringArray())
-	assert_null(motion.pace, "no pace of its own")
-	var brake: float = RollPace.share_of(null, _slide().starts(2), motion.roll_ticks)
-	var rise: float = RollPace.share_of(null, _slide().starts(3), motion.roll_ticks)
-	assert_between(brake * motion.roll_m / SimClock.TICK_DT, 4.0, 7.0, "the boot bites")
-	assert_lt(rise * motion.roll_m / SimClock.TICK_DT, 3.0, "he gets up as he stops")
+	assert_between(_mps(motion, _slide().starts(2)), 4.0, 7.0, "the boot bites")
+	assert_lt(_mps(motion, _slide().starts(3)), 3.0, "he gets up as he stops")
+
+
+func _mps(motion: PlayerMotion, tick: int) -> float:
+	var left: float = 1.0 - (tick + 0.5) / motion.roll_ticks
+	return 2.0 * left * motion.roll_m / (motion.roll_ticks * SimClock.TICK_DT)

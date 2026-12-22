@@ -120,3 +120,23 @@ pitch, the column of the run whose legs match the last drawing (`exit_cols`: the
 up), his run starts there, and for 12 ticks out of a dodge the run's grid is drawn instead of the walk's, with at least 2.5
 strides a second so he drives off rather than hangs in one cell. Tick by tick, all eight ways, both pitches: lunge,
 push-off (3 ticks), flight (3), contact. No upright cell left. It is render only.
+
+The rival also went through the game (same street, seed, camera and player, both as the clay dummy, p70):
+`C:\Users\kazda\kiro\gtai-masters\n44\roll\rival_over_own.png`, the somersault in rows 1, 3, 5, the shoulder roll under it.
+It loses where I said: toward us and away it is a round thing with everything on one axis, while the shoulder roll's
+legs come over to one side and say which way he turns.
+
+## Cycle 6 (14:05): the prologue says the pace may cost him
+
+With the row really on (`arm` + `on`; `default` alone does nothing) 46 of 47 scenarios pass and `prologue_pilot` moves.
+Shipped yard, seeds 100-139, main to roll: deaths 3 to 11 (runs with a death 2 to 4, all 40 end). Six of the 11 are one
+seed, so it is weak evidence, but it points the wrong way, and there is a reason for it: when his untouchable ticks end he has
+covered 80 % of the way, on main 90 %, so he stands 0.3 m nearer to what he rolled from.
+Rule set before the next numbers: fresh seeds 200-319, three arms (main, this pace A, a pace B that pushes off softer but
+is back on main's curve from tick 5). A goes if it is worse. B stays only if it is not worse than main. Else main's pace.
+
+14:35. Pace A on the fresh seeds 200-319: 28 deaths in 120 runs, 10 runs with a death, none endless. The director's rule: mine is
+out unless the seeds clear it plainly; between main's and B the picture decides. With the poses timed again (2, 2, 3, 3, 3, 4, 4, 4,
+about the same way per pose as before) the frames of main's pace and of B side by side, camera still, right, toward and away, both
+pitches, look the same: knee and boots stay on their spot. So main's pace is back, the pace code is gone and the flag no longer
+moves the sim. B was stopped before its seeds ran, because it had lost on the picture.

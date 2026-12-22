@@ -359,31 +359,6 @@
           "minimum": 0,
           "type": "integer"
         },
-        "pace": {
-          "items": {
-            "additionalProperties": false,
-            "properties": {
-              "flag": {
-                "pattern": "^--",
-                "type": "string"
-              },
-              "weights": {
-                "items": {
-                  "exclusiveMinimum": 0,
-                  "type": "number"
-                },
-                "minItems": 4,
-                "type": "array"
-              }
-            },
-            "required": [
-              "flag",
-              "weights"
-            ],
-            "type": "object"
-          },
-          "type": "array"
-        },
         "recovery_move_scale": {
           "maximum": 1,
           "minimum": 0,

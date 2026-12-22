@@ -19,7 +19,6 @@ static func read(t: DataTable) -> PlayerMotion:
 	m.recovery_move_scale = t.num(r, "recovery_move_scale")
 	m.cooldown_ticks = t.integer(r, "cooldown_ticks")
 	m.exit_speed_k = t.num(r, "exit_speed_k")
-	m.pace = RollPace.of(t, r, m.roll_ticks)
 	m.face_aim = t.raw.get("face_aim", true) == true
 	m.dash.configure(t)
 	m.cover.configure(t)
