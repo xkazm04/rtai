@@ -53,4 +53,4 @@ Not picked: people keeping their distance from a body; officers ignoring a still
 - Offered as next: the flat collar on the street walk and run, Rivet's body with a gun redrawn to match, a wind-up you can read on the gunner, a health bar in free roam, a drawn stumble.
 
 ## Known when it shipped
-- Nobody had played it by hand. The frame cost is unclear: one Servo fight had 3 to 135 slow frames over four runs on a busy machine, none in the one run without the day.
+- Nobody had played it by hand. Frame cost: one Servo fight had 3 to 135 slow frames over four runs on a busy machine; the shipped build on a quieter one had none, with the same typical frame as without the day (8.3 ms).
