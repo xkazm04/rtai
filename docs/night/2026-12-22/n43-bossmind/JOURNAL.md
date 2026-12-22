@@ -217,3 +217,6 @@ when he faces down.
 
 *Looked at* (`king-remembers-on`, seed 800): line from 5.0 s to 7.9 s, the charge lands where he rolls at 7.0 s. It does
 not cover the fight or the stance bar.
+
+*Said and kept* (King phase 3, seeds 1-8, 60 s): always rolls left, 17 deaths, 12 lines, 12 kept, 0 released. Mixed, 7
+deaths, no line. hunt.md rounds 4 and 5: clean, nothing for this lane.
