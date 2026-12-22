@@ -3,6 +3,8 @@ extends GutTest
 
 const P70: String = "res://features/characters/art/view/p70/"
 const STRIKE: String = P70 + "rivet_strike.png"
+## The sheets with rows drawn whole (planted): how many cells are cut.
+const SOME_ROWS: Dictionary[String, int] = {"rivet_beat": 5, "rivet_blows": 20, "rivet_grab": 10}
 
 var _was: ViewMode
 
@@ -49,8 +51,7 @@ func test_every_cut_cell_draws() -> void:
 			var row: Dictionary = t.object(sheets, sheet)
 			var cells: Dictionary = t.object(row, "cells")
 			var all: int = t.integer(row, "cols") * t.integer(row, "rows")
-			if sheet.ends_with("rivet_beat"):  # the hit's row only
-				all = 5
+			all = SOME_ROWS.get(sheet.get_file(), all)
 			if not sheet.contains("rivet_eq_"):  # a blade's: test_a_blade_swings_on_running_legs
 				assert_eq(cells.size(), all, sheet)
 			for key: String in cells:

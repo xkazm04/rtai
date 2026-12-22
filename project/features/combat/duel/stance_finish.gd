@@ -37,6 +37,11 @@ func playing(combo: MeleeCombo) -> bool:
 	return _foe != null and combo.hit_index != 0
 
 
+## The broken enemy this swing's finisher is on, null outside one (n43 claw: views).
+func victim() -> Fighter:
+	return _foe
+
+
 ## Once per tick, every tick, before the swing resolves: makes `melee.finish` in a stance fight,
 ## keeps the cover a finisher gives him, and starts one when a new swing has a broken foe in reach.
 static func watch(melee: PlayerMelee, arena: CombatArena, facing: Vector2) -> void:

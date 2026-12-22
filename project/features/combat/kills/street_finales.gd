@@ -15,6 +15,7 @@ class Take:
 
 
 var _arena: CombatArena
+var _stage: ArenaStage
 var _cars: VehicleService
 var _screen: Node
 var _street: GauntletStreet
@@ -35,6 +36,7 @@ static func attach(stage: ArenaStage, view: KillView, screen: Node) -> StreetFin
 			pass_node._street = hook
 			break
 	pass_node._arena = arena
+	pass_node._stage = stage
 	pass_node._cars = stage.vehicles
 	pass_node._view = view
 	pass_node._screen = screen
@@ -100,6 +102,7 @@ func offer(h: Fighter, event: KillEvent, host: RigHost) -> void:
 	if shot.serial < 0 and not cue.machine:
 		return
 	_host = host as ArenaRigs
+	cue.hold = FinaleHold.make(h, event, _host, _stage)
 	var rig: CutRig = RobotShutdownFx.rig_for(_host, cue.victim)
 	shot.body = FinaleBody.snapshot(
 		_card(_host, rig, cue.victim),
@@ -107,6 +110,8 @@ func offer(h: Fighter, event: KillEvent, host: RigHost) -> void:
 		_street.rest if _street != null else null,
 		_view.kills.table
 	)
+	if cue.hold != null:
+		cue.hold.bind(shot.body)
 	if shot.body != null:
 		add_child(shot.body)
 		_active.append(shot)
@@ -143,6 +148,10 @@ func _step(shot: Take) -> bool:
 	var sink: float = _view.body_sink(shot.serial) if shot.serial >= 0 else 1.0
 	if not shot.settled:
 		shot.body.step(FinaleMotion.sample(cue, age), age, sink)
+		if cue.hold != null:
+			cue.hold.layer(shot.body)
+			if _view._grounds.has(shot.serial):
+				cue.hold.bleed(shot.body, _view._grounds[shot.serial], _view.ppm)
 		if age >= FinaleMotion.SPAN:
 			shot.settled = true
 	else:
