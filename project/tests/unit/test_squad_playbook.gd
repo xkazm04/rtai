@@ -1,0 +1,129 @@
+extends GutTest
+## n43 --hunters-n43: the squad reads how he fights (SquadHabits) and picks another of its own
+## tactics (SquadPlaybook), tells it, drops it when he changes, and never attacks in greater number.
+
+const ON: PackedStringArray = ["--n42=on", "--n41=on", "--n40=on", "--n39=on", "--hunters-n43=on"]
+const STREET: Rect2 = Rect2(-30, -20, 60, 40)
+
+
+func before_each() -> void:
+	LaunchArgs.parse(ON)
+
+
+func after_each() -> void:
+	LaunchArgs.parse()
+
+
+func _arena(at: PackedVector2Array) -> CombatArena:
+	var rng: RandomNumberGenerator = RngRegistry.new(12).stream(&"combat")
+	var arena: CombatArena = CombatArena.new(CombatTuning.shipped(), Events, rng)
+	var none: Array[Rect2] = []
+	arena.guard_map = GuardRouteMap.new(STREET, none, null, 0.45)
+	arena.squad_ai = ArenaSquad.new(arena.guard_map)
+	arena.squad_ai.pit.bounds = STREET.grow(-2.0)
+	arena.rivet.hp = 100000
+	arena.rivet.max_hp = 100000
+	for p: Vector2 in at:
+		var foe: Fighter = arena.squad_ai.spawn_member(arena, p, &"patrol_cop")
+		foe.pos = p
+		foe.hp = 100000
+	return arena
+
+
+## Runs `ticks` more; `move` returns his next position from (arena, tick).
+func _play(arena: CombatArena, ticks: int, move: Callable) -> void:
+	var from: int = arena.tick + 1
+	for tick: int in range(from, from + ticks):
+		var next: Vector2 = move.call(arena, tick)
+		arena.rivet.pos = next
+		arena.step(tick)
+
+
+func _stand(arena: CombatArena, _tick: int) -> Vector2:
+	return arena.rivet.pos
+
+
+## Always moving, and never nearer than nine metres: the men are kept behind him.
+func _circle(arena: CombatArena, tick: int) -> Vector2:
+	var next: Vector2 = Vector2.from_angle(tick * 4.0 * SimClock.TICK_DT / 8.0) * 8.0
+	var run: Vector2 = arena.rivet.pos.direction_to(next)
+	for i: int in arena.hostiles.size():
+		arena.hostiles[i].pos = next - run.rotated(0.4 * (i - 1)) * 9.0
+	return next
+
+
+func _nearest(arena: CombatArena) -> Fighter:
+	var near: Fighter = arena.hostiles[0]
+	for h: Fighter in arena.hostiles:
+		if h.pos.distance_to(arena.rivet.pos) < near.pos.distance_to(arena.rivet.pos):
+			near = h
+	return near
+
+
+func _charge(arena: CombatArena, _tick: int) -> Vector2:
+	var near: Fighter = _nearest(arena)
+	if near.pos.distance_to(arena.rivet.pos) < 1.4:
+		return arena.rivet.pos
+	return arena.rivet.pos.move_toward(near.pos, 6.0 * SimClock.TICK_DT)
+
+
+func _book(arena: CombatArena) -> SquadPlaybook:
+	return arena.squad_ai.pit.tactics.playbook
+
+
+func test_flag_off_has_no_playbook() -> void:
+	LaunchArgs.parse(["--n42=on", "--n41=on", "--n40=on", "--n39=on"])
+	assert_null(_arena([Vector2(9, 0)]).squad_ai.pit.tactics.playbook)
+
+
+func test_standing_still_is_answered_by_a_flush() -> void:
+	var arena: CombatArena = _arena([Vector2(10, 0), Vector2(11, 3), Vector2(11, -3)])
+	_play(arena, 900, _stand)
+	assert_eq(_book(arena).plan, SquadPlaybook.FLUSH)
+	assert_gt(_book(arena).call.calls, 0, "the order is called")
+	assert_eq(_book(arena).shout.key, &"SQUAD__FLUSH")
+
+
+func test_a_kiter_is_cut_off() -> void:
+	var arena: CombatArena = _arena([Vector2(12, 0), Vector2(12, 4), Vector2(12, -4)])
+	_play(arena, 700, _circle)
+	assert_eq(_book(arena).habits.now, SquadHabits.KITE, str(_book(arena).habits.share))
+	assert_eq(_book(arena).plan, SquadPlaybook.CUT_OFF)
+
+
+func test_a_rusher_is_given_ground() -> void:
+	var arena: CombatArena = _arena([Vector2(14, 0), Vector2(-14, 4), Vector2(0, -14)])
+	_play(arena, 900, _charge)
+	assert_eq(_book(arena).habits.now, SquadHabits.RUSH, str(_book(arena).habits.share))
+	assert_eq(_book(arena).plan, SquadPlaybook.GIVE)
+
+
+func test_a_changed_habit_drops_the_plan() -> void:
+	var arena: CombatArena = _arena([Vector2(12, 0), Vector2(12, 4), Vector2(12, -4)])
+	_play(arena, 900, _stand)
+	assert_eq(_book(arena).plan, SquadPlaybook.FLUSH)
+	_play(arena, 900, _circle)
+	assert_ne(_book(arena).plan, SquadPlaybook.FLUSH, str(_book(arena).habits.share))
+
+
+func test_a_plan_never_adds_an_attacker() -> void:
+	var posts: PackedVector2Array = []
+	for i: int in 9:
+		@warning_ignore("return_value_discarded")
+		posts.append(Vector2.from_angle(TAU * i / 9.0) * 10.0)
+	var arena: CombatArena = _arena(posts)
+	var most: int = 0
+	for _n: int in 900:
+		_play(arena, 1, _stand)
+		var held: int = 0
+		for e: EnemyAgent in arena.squad_ai.pit.agents:
+			held += int(e.token and not e.melee())
+		most = maxi(most, held)
+	assert_ne(_book(arena).plan, SquadPlaybook.RING)
+	assert_lte(most, EnemySquad.shooter_slots(arena.squad_ai.pit.roster, 9))
+
+
+func test_a_lone_man_has_no_plan() -> void:
+	var arena: CombatArena = _arena([Vector2(10, 0)])
+	_play(arena, 900, _stand)
+	assert_eq(_book(arena).plan, SquadPlaybook.RING)

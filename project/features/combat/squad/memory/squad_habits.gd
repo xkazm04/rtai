@@ -25,6 +25,8 @@ const CHARGE_TICKS: int = 90
 const KITE_M: float = 6.0
 const MOVES_MPS: float = 1.2
 const CLOSING_MPS: float = 3.5
+## This much of his pace goes straight at the man: circling past one is no charge.
+const STRAIGHT: float = 0.88
 ## A habit is named over ENTER and dropped under LEAVE; a rival has to beat it by LEAD.
 const ENTER: float = 0.5
 const LEAVE: float = 0.3
@@ -64,7 +66,7 @@ func _doing(arena: CombatArena, pit: EnemyPit, nearest: EnemyAgent) -> StringNam
 		return TURTLE
 	var d: float = _dist(nearest, pit)
 	var closing: float = pit.rivet_vel.dot(at.direction_to(nearest.pos))
-	if closing >= CLOSING_MPS:
+	if closing >= maxf(CLOSING_MPS, pit.rivet_vel.length() * STRAIGHT):
 		_charged = pit.tick
 	if pit.tick == _charged or (d <= RUSH_M and pit.tick - _charged <= CHARGE_TICKS):
 		return RUSH

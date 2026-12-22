@@ -61,7 +61,7 @@ func _stalk(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap)
 	if not e.sees or not arena.rivet.alive():
 		return
 	var dist: float = h.pos.distance_to(arena.rivet.pos)
-	if NewFoePace.close_ready(self, e, arena.tick, dist <= row.num("punch_m")):
+	if NewFoePace.close_ready(self, e, arena.tick, dist <= row.num("punch_m"), arena):
 		_rear_back(row.ticks("punch_tell_s"), mind, h, arena)
 		_hauled = false
 	elif arena.tick >= cooldown_until and e.token:

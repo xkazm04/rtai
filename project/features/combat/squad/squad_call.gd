@@ -23,6 +23,14 @@ var face: Vector2 = Vector2.INF
 var calls: int = 0
 
 
+## Every call the squad can give: the fallback, the push and (n43) a plan.
+static func all(tactics: SquadTactics) -> Array[SquadCall]:
+	var out: Array[SquadCall] = [tactics.rally.call, tactics.rally.push.call]
+	if tactics.playbook != null:
+		out.append(tactics.playbook.call)
+	return out
+
+
 ## A call by the member of `who` farthest from Rivet (the one with time to stand a beat), who
 ## turns toward `face_to`. n40 (`--squad-n40`): the one nearest CALL_M off him instead, so the
 ## caller stands on screen beside the fight, not at its edge (n39: he was often off screen).

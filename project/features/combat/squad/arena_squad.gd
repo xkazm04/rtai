@@ -25,6 +25,7 @@ var _fallen: float = 0.0
 func _init(map: GuardRouteMap) -> void:
 	set_route_map(map)
 	pit.tactics = SquadTactics.shipped()  # n39 --squad-tactics (null = off)
+	pit.conductor = SquadConductor.shipped()  # n43 --conductor-n43 (null = off)
 
 
 func set_route_map(map: GuardRouteMap) -> void:
@@ -99,7 +100,7 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 	minds = active
 	_schedule()
 	SquadMemory.begin_for(arena, _map)  # n43 --hunters-n43 (null = off)
-	EnemySquad.assign(shooters, pit.rivet_pos, pit.roster, EnemySquad.ranged(pit.agents))
+	EnemySquad.hand_out(arena, shooters)
 	_update_morale()
 	if pit.tactics != null:
 		pit.tactics.plan(pit, _map, arena)
@@ -167,7 +168,7 @@ func _act(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberGene
 		shot = (mind.sig as FoeSigPlant).step(mind, h, self, _map)
 	elif not gaits.close.step(mind, h, arena, _map, pit):
 		var desired: Vector2 = shield_cover.velocity(mind, self, _map, _fallen)
-		desired = SquadEntry.paced(pit, e, desired)  # n39: an entry flanker's closing run
+		desired = ConductorCheck.steer(e, pit, SquadEntry.paced(pit, e, desired))  # n43, n39
 		if h.swing_left > 0:
 			desired = Vector2.ZERO
 		if not plant_no_separation and not mind.mobile_goal.is_finite():

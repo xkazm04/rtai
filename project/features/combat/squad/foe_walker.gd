@@ -50,7 +50,7 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 	if siege != null:
 		settled = siege.may_fire()
 	var aligned: bool = absf(h.facing.angle_to(target - h.pos)) <= e.arch.turn_rad_per_tick
-	if stomp or (settled and aligned):
+	if (stomp or (settled and aligned)) and _on_beat(e, arena, stomp):
 		_start(e, h, arena, stomp)
 	return null
 
@@ -62,6 +62,13 @@ func _siege_of(arch: EnemyRoster.Archetype, arena: CombatArena) -> FoeSigSiege:
 		if FoeSigSiege.active(arch, arena.squad_ai.pit.roster):
 			_siege = FoeSigSiege.new()
 	return _siege
+
+
+## n43: its shell and its foot take their turn in the squad's phrase like any other attack.
+func _on_beat(e: EnemyAgent, arena: CombatArena, stomp: bool) -> bool:
+	if stomp:
+		return SquadConductor.starts(arena, e, e.arch.alt_telegraph_ticks)
+	return SquadConductor.launches(arena, e)
 
 
 func _start(e: EnemyAgent, h: Fighter, arena: CombatArena, stomp: bool) -> void:

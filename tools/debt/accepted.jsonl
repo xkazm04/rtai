@@ -1073,3 +1073,6 @@
 {"branch":"n43-hunters","date":"2026-12-21","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the squad memory layer, its gauge and tests","to":212}
 {"branch":"n43-hunters","date":"2026-12-21","file":"project/dev/squad_belief","from":0,"metric":"lane_named_dev_dirs","reason":"n43 hunters: the squad memory layer, its gauge and tests","to":1}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the squad_belief gauge grows its habit and plan log; it is the proof the lane is asked for","to":255}
+{"branch":"n43-conductor","date":"2026-12-21","file":"project/dev/squad_beat","from":0,"metric":"dev_loc","reason":"n43 conductor: the beat gauge (read-only log of enemy attacks) that proves the before and after","to":270}
+{"branch":"n43-conductor","date":"2026-12-21","file":"project/dev/squad_beat","from":0,"metric":"lane_named_dev_dirs","reason":"n43 conductor: the beat gauge (read-only log of enemy attacks) that proves the before and after","to":1}
+{"branch":"n43-hunters","date":"2026-12-22","file":"project/features/combat/squad/conductor/squad_conductor.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: squad_conductor.gd came over 200 lines with the merge of n43-conductor","to":202}

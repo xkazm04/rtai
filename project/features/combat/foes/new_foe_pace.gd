@@ -18,6 +18,9 @@ static func row() -> NewFoeTable.Row:
 ## True when a first attack of `h` arriving at tick `lands` keeps the gap from every other new
 ## kind's first attack that is on its way.
 static func clear(arena: CombatArena, h: Fighter, lands: int) -> bool:
+	var c: SquadConductor = arena.squad_ai.pit.conductor
+	if c != null:  # n43: one beat for every kind, not only these four
+		return c.may_commit(arena.squad_ai.minds[h.id].agent, arena.tick, lands)
 	var gap: int = row().ticks("gap_s")
 	for o: Fighter in arena.hostiles:
 		if o == h or not o.alive() or not NewFoes.is_kind(o.archetype):
@@ -31,13 +34,19 @@ static func clear(arena: CombatArena, h: Fighter, lands: int) -> bool:
 ## True when `brain` may wind up its close answer (rake, punch, swat) on a Rivet `inside` its
 ## close range: he has stood there for the kind's reaction beat, as with the cast's melee robots
 ## (the beat starts again after each of its attacks), so walking up to it is not a blow at once.
-static func close_ready(brain: NewFoeBrain, e: EnemyAgent, tick: int, inside: bool) -> bool:
+## n43: with a conductor (`arena` given) also not onto another blow's beat.
+static func close_ready(
+	brain: NewFoeBrain, e: EnemyAgent, tick: int, inside: bool, arena: CombatArena = null
+) -> bool:
 	if not inside:
 		brain.close_since = -1
 		return false
 	if brain.close_since < 0:
 		brain.close_since = tick
-	return tick - brain.close_since >= e.arch.reaction_ticks
+	if tick - brain.close_since < e.arch.reaction_ticks:
+		return false
+	var c: SquadConductor = arena.squad_ai.pit.conductor if arena != null else null
+	return c == null or c.may_answer(e, tick + e.arch.alt_telegraph_ticks)
 
 
 ## Rivet inside `reach` of a kind between its attacks: it plants and faces him (the beat a

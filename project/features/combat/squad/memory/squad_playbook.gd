@@ -9,7 +9,7 @@ extends RefCounted
 ##   GIVE     he rushes: the gunmen give ground, the shields hold the street
 ## A plan never changes how many may attack, how hard or how often: the tokens are EnemySquad's.
 ## It is told: one man turns to the others and calls it (SquadCall), with a word over his head
-## (SquadShoutView). It ends when the habit does.
+## (SquadShout). It ends when the habit does.
 
 const RING: StringName = &"ring"
 const BEHIND: StringName = &"behind"
@@ -23,9 +23,15 @@ const ANSWERS: Dictionary[StringName, StringName] = {
 	SquadHabits.KITE: CUT_OFF,
 	SquadHabits.RUSH: GIVE,
 }
+## The same plans in the conductor's words (squad_conductor.json): it says when, this says which.
+const BRIEFS: Dictionary[StringName, StringName] = {
+	RING: &"press", BEHIND: &"cage", FLUSH: &"flush", CUT_OFF: &"cut_off", GIVE: &"meet"
+}
 ## A plan stands at least this long: an order every second is no order.
 const HOLD_TICKS: int = 4 * SimClock.TICK_RATE
 const MIN_MEN: int = 2
+## An order waits this long for a man who is not attacking; then whoever is not mid-swing calls.
+const CALL_WAIT: int = 45
 ## The gunmen's ring while they give ground.
 const GIVE_K: float = 1.4
 ## Half widths of the two arcs a kiter is held between: ahead of his run, and behind it.
@@ -36,16 +42,22 @@ const RUN_MPS: float = 0.6
 
 var habits: SquadHabits = SquadHabits.new()
 var call: SquadCall = SquadCall.new()
+var shout: SquadShout = SquadShout.new()
 var plan: StringName = RING
 var since: int = 0
 var changes: int = 0
 ## Ticks each plan stood while the squad saw him (the gauge and the run's result read it).
 var ticks: Dictionary[StringName, int] = {}
+var _uncalled: bool = false
 var _run: Vector2 = Vector2.ZERO
 
 
 ## Once per tick from SquadTactics.plan, on what the squad knows.
 func note(arena: CombatArena, pit: EnemyPit, knows: SquadMemory) -> void:
+	_brief(pit)
+	if _uncalled:
+		_call(pit)
+	shout.note(pit, knows)
 	if knows.blind > 0:
 		return
 	ticks[plan] = ticks.get(plan, 0) + 1
@@ -63,8 +75,18 @@ func note(arena: CombatArena, pit: EnemyPit, knows: SquadMemory) -> void:
 	plan = next
 	since = pit.tick
 	changes += 1
-	if plan != RING:
-		_call(pit)
+	_uncalled = plan != RING
+
+
+## With --conductor-n43: the plan by its name there, and whoever ran round him strikes second.
+func _brief(pit: EnemyPit) -> void:
+	if pit.conductor == null:
+		return
+	var hints: Dictionary[int, SquadConductor.Part] = {}
+	if pit.tactics.n40 != null:
+		for id: int in pit.tactics.n40.turtle.runs:
+			hints[id] = SquadConductor.Part.FOLLOW
+	pit.conductor.set_plan(BRIEFS[plan], hints)
 
 
 ## The order: a man who is not attacking turns to the others and calls it.
@@ -73,12 +95,15 @@ func _call(pit: EnemyPit) -> void:
 	var mid: Vector2 = Vector2.ZERO
 	for e: EnemyAgent in pit.agents:
 		mid += e.pos / pit.agents.size()
-		var free: bool = not e.token and e.state != EnemyAgent.State.WINDUP
-		if free and e.sees and e.arch.body == &"human" and e.state != EnemyAgent.State.PANIC:
+		var free: bool = e.state != EnemyAgent.State.WINDUP and e.state != EnemyAgent.State.PANIC
+		free = free and (not e.token or pit.tick - since > CALL_WAIT)
+		if free and e.sees and SquadShout.talks(e):
 			who.append(e)
 	if who.is_empty():
 		return
+	_uncalled = false
 	call.give(who, pit.rivet_pos, mid, pit.tick)
+	shout.say(call.caller, SquadShout.PLANS[plan], pit.tick, true)
 	Log.info("squad", "plan %s at tick %d (he plays %s)" % [plan, pit.tick, habits.now])
 
 

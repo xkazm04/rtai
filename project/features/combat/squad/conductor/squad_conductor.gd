@@ -1,0 +1,202 @@
+class_name SquadConductor
+extends RefCounted
+## n43 (`--conductor-n43`): says WHEN a squad's attacks may arrive. Before, a token said only how
+## many: two blows could land four ticks apart from two sides, and a parry bought nothing because
+## the next blow was already on its way. Now attacks come as a phrase: a gun pins, one attacker
+## commits, the next lands a beat later from another side, then nothing lands for a rest. A timed
+## parry breaks the phrase: what is still being wound up is called off, the ring steps back and
+## Rivet has `earned` ticks. Gunfire is not in the phrase; it only falls silent after a parry.
+##
+## For a tactics layer: `set_plan` names a plan of squad_conductor.json and may hint who opens,
+## follows or pins. The plan decides who and from where, the conductor when; a hint that cannot
+## be met (dead, out of reach) is passed over, so a plan never stalls a fight. Lives on `EnemyPit`.
+
+enum Phase { OPEN, PIN, COMMIT, REST, EARNED }
+## What a member is to the phrase: FREE = a gun, outside it; WAIT = an attacker not cast.
+enum Part { FREE, PIN, LEAD, FOLLOW, WAIT }
+
+const FLAG: String = "--conductor-n43"
+const HEAVY: Array[StringName] = [&"rocket", &"war_cannon", &"lob"]
+const LEAPS: Array[StringName] = [&"pounce", &"hook", &"snap"]
+
+var rules: ConductorRules = ConductorRules.shipped()
+var phase: Phase = Phase.OPEN
+## The tick the phase began.
+var since: int = 0
+## No commit lands before this tick (the rest after a phrase, or what a parry earned).
+var free_from: int = 0
+var calendar: ConductorCalendar = ConductorCalendar.new()
+var phrases: int = 0
+var broken: int = 0
+var _plan: StringName = ConductorRules.PRESS
+var _hints: Dictionary[int, Part] = {}
+var _cast: ConductorCast = ConductorCast.new()
+var _pinner: int = -1
+var _parries: int = 0
+var _tick: int = 0
+
+
+## Null when the flag is off: every hook is `if conductor != null`.
+static func shipped() -> SquadConductor:
+	return SquadConductor.new() if LaunchArgs.on(FLAG) else null
+
+
+## The plan from now on. `hints`: member id -> Part (LEAD, FOLLOW or PIN) for whoever the tactic
+## wants there; the others are cast by the plan's row. An unknown name keeps the plan in force.
+func set_plan(named: StringName, hints: Dictionary[int, Part] = {}) -> void:
+	if not rules.plans.has(named):
+		Log.warn("conductor", "unknown plan %s" % named)
+		return
+	_plan = named
+	_hints = hints
+
+
+func plan() -> StringName:
+	return _plan
+
+
+## The row of the plan in force.
+func row() -> ConductorRules.Plan:
+	return rules.plans[_plan]
+
+
+func hint(id: int) -> Part:
+	return _hints.get(id, Part.FREE)
+
+
+## What `e` is to the phrase now.
+func part_of(e: EnemyAgent) -> Part:
+	if e.id == _pinner:
+		return Part.PIN
+	if not commits(e):
+		return Part.FREE
+	var at: int = _cast.index(e.id)
+	if at < 0:
+		return Part.WAIT
+	return Part.LEAD if at == 0 else Part.FOLLOW
+
+
+## True for a member whose attack Rivet has to answer by itself (not a burst of small rounds).
+static func commits(e: EnemyAgent) -> bool:
+	return e.melee() or e.arch.weapon.id in HEAVY
+
+
+## True for `ticks` after his parry: the ring recoils, the guns are silent.
+func earned(tick: int, ticks: int) -> bool:
+	return phase == Phase.EARNED and tick - since < ticks
+
+
+func hushed(tick: int) -> bool:
+	return earned(tick, rules.hush)
+
+
+## Once a tick, before tokens are given out. `ready`: the members free to attack this tick.
+func step(arena: CombatArena, ready: Array[EnemyAgent]) -> void:
+	_tick = arena.tick
+	calendar.sync(arena)
+	var pit: EnemyPit = arena.squad_ai.pit
+	var parries: int = ConductorCheck.parried(arena)
+	if parries > _parries:
+		_break(arena)
+	_parries = parries
+	if phase == Phase.REST or phase == Phase.EARNED:
+		if _tick < free_from - rules.beat:
+			return
+		_enter(Phase.OPEN)
+	_fill(pit, ConductorCheck.able(arena, ready))
+	if phase == Phase.PIN and _pinned(pit):
+		_enter(Phase.COMMIT)
+	if phase == Phase.COMMIT and _cast.spent(calendar):
+		phrases += 1
+		_cast.clear()
+		free_from = calendar.latest() + rules.rest
+		_enter(Phase.REST)
+
+
+## True when `e` may hold an attack token now.
+func admits(e: EnemyAgent) -> bool:
+	if not commits(e):
+		return not hushed(_tick)
+	return _cast.waits(e.id)
+
+
+## True when a member that holds a token may keep it: a blow under way ends, a silenced gun stops.
+func keeps(e: EnemyAgent, attacking: bool) -> bool:
+	return admits(e) or (attacking and commits(e))
+
+
+## The start gate of an attacker's own step: a tell of `told` ticks begun now, then `flight` ticks
+## in the air. True with the flag off.
+static func starts(arena: CombatArena, e: EnemyAgent, told: int, flight: int = 0) -> bool:
+	var c: SquadConductor = arena.squad_ai.pit.conductor if arena.squad_ai != null else null
+	return c == null or c.may_commit(e, arena.tick, arena.tick + told + flight, told)
+
+
+## The same for a shell or a rocket: its tell, then its flight to where Rivet stands now.
+static func launches(arena: CombatArena, e: EnemyAgent) -> bool:
+	var speed: float = maxf(1.0, e.arch.weapon.speed_mps)
+	var flight: int = ceili(
+		e.pos.distance_to(SquadMemory.target(arena)) / speed * SimClock.TICK_RATE
+	)
+	return starts(arena, e, e.arch.telegraph_ticks, flight)
+
+
+## The one question before a tell: may `e` start an attack that reaches Rivet at `lands`? True
+## books it. `told`: the ticks its body winds up (-1: all the way to the blow).
+func may_commit(e: EnemyAgent, tick: int, lands: int, told: int = -1) -> bool:
+	if phase != Phase.COMMIT or not _cast.waits(e.id) or lands < free_from:
+		return false
+	if not calendar.clear(e.id, lands, rules.beat):
+		return false
+	calendar.book(e.id, lands, tick + told if told >= 0 else lands)
+	_cast.begun(e.id, tick)
+	return true
+
+
+## The same for a blow Rivet asked for by walking up (a rake, a punch, a swat): no part needed,
+## only a beat of its own and not in the gap a parry earned.
+func may_answer(e: EnemyAgent, lands: int) -> bool:
+	if phase == Phase.EARNED and lands < free_from:
+		return false
+	return calendar.clear(e.id, lands, rules.beat)
+
+
+func _enter(next: Phase) -> void:
+	phase = next
+	since = _tick
+
+
+func _fill(pit: EnemyPit, ready: Array[EnemyAgent]) -> void:
+	_cast.drop_late(_tick, rules.patience, calendar)
+	var attackers: int = 0
+	for e: EnemyAgent in pit.agents:
+		attackers += int(e.alive() and commits(e))
+	var room: int = rules.size(attackers) - _cast.size()
+	if room > 0 and not _cast.closed(calendar):
+		_cast.take(room, ready, pit, self)
+	if phase == Phase.OPEN and _cast.size() > 0:
+		_pinner = ConductorCast.pinner(ready, pit, self)
+		_enter(Phase.PIN)
+	elif phase == Phase.COMMIT and _cast.size() == 0:
+		_enter(Phase.OPEN)
+
+
+## A gun has fired since the pin began, there is none to fire, or it took too long.
+func _pinned(pit: EnemyPit) -> bool:
+	if _pinner < 0 or _tick - since >= rules.pin:
+		return true
+	for e: EnemyAgent in pit.agents:
+		if e.id == _pinner:
+			return e.shot_tick >= since
+	return true
+
+
+func _break(arena: CombatArena) -> void:
+	broken += 1
+	_enter(Phase.EARNED)
+	free_from = _tick + rules.earned
+	_cast.clear()
+	_pinner = -1
+	for h: Fighter in arena.hostiles:
+		if calendar.has(h.id) and ConductorCheck.off(arena, h):
+			calendar.drop(h.id)

@@ -34,6 +34,7 @@ const HOOK: PackedVector2Array = [
 static func paint(view: Node2D, arena: CombatArena) -> void:
 	var squad: ArenaSquad = arena.squad_ai
 	var tactics: SquadTactics = squad.pit.tactics if squad != null else null
+	SquadShoutView.paint(view, arena)  # n43: the line called out, over the caller
 	for h: Fighter in arena.hostiles:
 		if not h.alive():
 			continue
@@ -59,7 +60,7 @@ static func ordered(rally: SquadRally, id: int, tick: int) -> bool:
 static func shouting(tactics: SquadTactics, id: int, tick: int) -> float:
 	if tactics == null:
 		return -1.0
-	for call: SquadCall in [tactics.rally.call, tactics.rally.push.call]:
+	for call: SquadCall in SquadCall.all(tactics):
 		var age: int = tick - call.since
 		if call.caller == id and call.since >= 0 and age >= 0 and age < SHOUT_TICKS:
 			return float(age) / SHOUT_TICKS
