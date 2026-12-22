@@ -111,9 +111,13 @@ func stage(s: StreetLifeTable.Scene, salt: int, at_x: float = INF) -> bool:
 	return true
 
 
+## Nobody looks out of the glass right behind somebody's head.
 func join(p: StreetPerson) -> void:
 	p.door = exit_near(p.pos)
 	people.append(p)
+	for f: StreetFace in faces.duplicate():
+		if not f.upper and absf(f.rect.get_center().x - p.pos.x) < 28.0:
+			faces.erase(f)
 
 
 ## Doors of `other`, a front in the same row, that somebody from here could reach in `far` px.

@@ -2,16 +2,19 @@ class_name StreetPerson
 extends RefCounted
 ## One bystander (n43 street): plays its role's loop at its spot, glances at Rivet when he is
 ## near and steps out of his way; on the place's alarm it flinches, bolts through the door it
-## belongs to (or drops against the wall with none near) and walks back out once it is calm.
+## belongs to (or drops against the wall with none near) and comes back out once it is calm, some
+## with a long look at where it happened first.
 ## A drawing with a memory: no fighter, no collider, nothing in the replay state.
 
-enum State { LOOP, FLINCH, RUN, INSIDE, COWER }
+enum State { LOOP, FLINCH, RUN, INSIDE, COWER, GAPE }
 
 const PX: float = SimConst.PX_PER_M
 ## Two steps, in px: how far a body travels for one turn of the walk sheet.
 const STRIDE_PX: float = 1.45 * PX
 const NEAR_PX: float = 5.0
 const FADE: float = 1.0 / 7.0
+## The share of people who stop and look when they come back out.
+const GAPERS: float = 0.6
 
 var who: String
 var salt: float
@@ -57,10 +60,12 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 	seen = move_toward(seen, 0.0 if state == State.INSIDE else 1.0, FADE)
 	mark = &""
 	match state:
-		State.LOOP:
+		State.LOOP, State.GAPE:
 			if alarm.phase == StreetAlarm.Phase.FLEE or alarm.phase == StreetAlarm.Phase.SHUT:
 				_enter(State.FLINCH, env.tick)
 				face = StreetEnv.octant(alarm.from - pos)
+			elif state == State.GAPE:
+				_gape(env, alarm)
 			else:
 				_live(env, loop)
 		State.FLINCH:
@@ -72,7 +77,7 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 				_enter(State.INSIDE, env.tick)
 		State.INSIDE:
 			if alarm.calm() and alarm.age(env.tick) > roundi(140.0 * salt):
-				_enter(State.LOOP, env.tick)
+				_enter(State.GAPE if salt < GAPERS else State.LOOP, env.tick)
 		State.COWER:
 			_hold(&"brace")
 			if alarm.calm() and alarm.age(env.tick) > roundi(90.0 * salt):
@@ -99,6 +104,19 @@ func _hold(with: StringName) -> void:
 	pose = with
 	frame = 1
 	item = &""
+
+
+## A few steps out of the door, then a hand at the mouth and a look at where the shots were.
+func _gape(env: StreetEnv, alarm: StreetAlarm) -> void:
+	item = &""
+	var spot: Vector2 = Vector2(door.x + 120.0 * (salt - 0.5 * GAPERS), _home.y)
+	if not _walk(spot.clamp(_strip.position, _strip.end), _t.num(&"walk_mps")):
+		_since = env.tick
+		return
+	_hold(&"hush" if (env.tick - _since) % 90 < 60 else &"stand")
+	face = StreetEnv.octant(alarm.from - pos)
+	if env.tick - _since > 70 + roundi(130.0 * salt):
+		_enter(State.LOOP, env.tick)
 
 
 func _live(env: StreetEnv, loop: int) -> void:

@@ -3,7 +3,8 @@ extends "res://dev/n40_roam/roam_probe.gd"
 ## at `--street-heat-at` seconds the police want him and come, the bot fights them where he is, and
 ## at `--street-peace-at` they stop looking and those left go home. n40's probe (its log too), held
 ## still. Needs --n40=on (the fight on foot).
-## Usage: node tools/dev/run.mjs project/dev/n43_street/street_city.tscn -- --n40=on --street-n43=on
+## Usage: node tools/dev/run.mjs project/dev/n43_street/street_city.tscn -- --n40=on
+##   --street-n43=on --roam-take=stand --roam-seconds=22
 
 const LEAN_M: Vector2 = Vector2(0.0, -1.0)
 
@@ -14,8 +15,6 @@ var _wanted: bool = false
 
 func _ready() -> void:
 	super._ready()
-	if _input != null:
-		_input.take = "stand"
 	_view = _find(self)
 
 
@@ -41,9 +40,8 @@ func _process(_delta: float) -> void:
 		for sys: WorldSystem in _world.loop()._systems:
 			if sys is CityHeat and _heat_level() > 0:
 				(sys as CityHeat).meter.set_level(0)
-		for h: Fighter in _stage.arena.hostiles.duplicate():
-			if h.alive():
-				_stage.arena.hostiles.erase(h)
+		if _stage.pocket.open:
+			_stage.pocket._close(_stage, &"escaped")
 	if _view != null:
 		_lock = _stage.arena.rivet.pos + LEAN_M if _lock == Vector2.INF else _lock
 		_view.city_lean_m = _lock - _stage.arena.rivet.pos

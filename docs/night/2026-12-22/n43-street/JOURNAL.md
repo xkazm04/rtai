@@ -72,3 +72,15 @@
   crouched at the wall throughout and read as casualties (now a front borrows a door of its row,
   or nobody stands there); pigeons and lying papers too heavy under the print.
 - The pavement test caught a doorman behind a street prop.
+
+## Cycle 6, 03:25: coming back is not a loop resuming
+
+- Six people in ten now stop a few steps from the door when they come back out, a hand at the
+  mouth, looking at where the shots came from, before they go back to what they did.
+- City hash proof, seed 1, `street_city` headless with a real fight (3 officers killed on foot) and
+  separately a 40 s drive: the sim's state hash at every half second is the same with the life on
+  and off, 49 of 49 and 81 of 81; final 66d82406ee3189ed. A second run with it off gives the same.
+- The old man no longer sweeps with a broom and his cane at once; no window face right behind a head.
+- Seen in that run, the same with the life off, so not this lane's: Rivet stands in the road after
+  the fight and at 19.5 s is pushed east at 17 m/s for 80 m with no damage.
+- The capture queue: 50 minutes of waiting for one slot so far.

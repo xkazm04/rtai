@@ -73,6 +73,29 @@ func test_people_run_in_and_come_back() -> void:
 		assert_eq(p.state, StreetPerson.State.LOOP)
 
 
+func test_some_stop_to_look_where_it_happened() -> void:
+	var lookers: int = 0
+	for key: int in 6:
+		var place: StreetPlace = StreetPlace.new(
+			_table(), 41 + key * 7, Vector2(200.0, 20.0), Rect2(0.0, 0.0, 400.0, 40.0)
+		)
+		place.open_wall(&"door", Rect2(200.0, -60.0, 24.0, 60.0))
+		assert_true(place.stage(_table().scenes[&"argument"], 1))
+		var env: StreetEnv = StreetEnv.new()
+		var looked: Dictionary[StreetPerson, bool] = {}
+		for tick: int in 1500:
+			env.tick = tick
+			if tick == 100:
+				place.hear(tick, Vector2(200.0, 500.0))
+			place.step(env)
+			for p: StreetPerson in place.people:
+				if p.state == StreetPerson.State.GAPE and p.pose == &"hush":
+					looked[p] = p.face == 2
+		assert_false(looked.values().has(false), "toward the shots, south")
+		lookers += looked.size()
+	assert_between(lookers, 3, 11)
+
+
 func test_pigeons_go_up_at_a_shot_and_come_down_after() -> void:
 	var alarm: StreetAlarm = StreetAlarm.new(_table(), 0.5)
 	var flock: StreetFlock = StreetFlock.new(Vector2(100.0, 100.0), 7)
