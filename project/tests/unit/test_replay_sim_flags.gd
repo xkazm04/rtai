@@ -82,6 +82,19 @@ func test_pre_promotion_header_keeps_the_old_profile_and_explicit_lane() -> void
 	assert_true(LaunchArgs.on("--squad-n41"))
 
 
+func test_n43_rules_follow_the_header_across_promotion() -> void:
+	for mode: String in ["on", "off"]:
+		var tape: ReplayLog = _record(["--n43=on", "--conductor-n43=" + mode])
+		assert_eq(tape.save(_path), OK)
+		LaunchArgs.parse(["--n43=off" if mode == "on" else "--n43=on"])
+		assert_not_null(ControlsReplay.load_for_playback(_path))
+		assert_eq(LaunchArgs.value("--conductor-n43"), mode)
+	LaunchArgs.parse(["--n43=on"])
+	assert_true(ReplayFlags.restore({"flags": ["--n42=on"]}, []))
+	assert_false(LaunchArgs.on("--conductor-n43"))
+	assert_true(LaunchArgs.on("--mind-n42"))
+
+
 func test_n42_decisions_follow_the_header_across_promotion() -> void:
 	for mode: String in ["on", "off"]:
 		var tape: ReplayLog = _record(["--n42=on", "--mind-n42=" + mode])

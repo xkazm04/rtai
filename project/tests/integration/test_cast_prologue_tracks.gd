@@ -4,7 +4,13 @@ const Probe = preload("res://dev/cast/cast_prologue_tracks.gd")
 const ScenarioPilot = preload("res://tests/scenarios/scenario_prologue_pilot.gd")
 
 
+## The pilot is pinned on the game as it ships, so the capture runs on that too.
+func before_each() -> void:
+	NightUmbrella.comparison = false
+
+
 func after_each() -> void:
+	NightUmbrella.comparison = true
 	LaunchArgs.parse()
 	PlayerActions.shipped().install()
 

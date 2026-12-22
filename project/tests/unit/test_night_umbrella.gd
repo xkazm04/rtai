@@ -1,5 +1,9 @@
 extends GutTest
 
+const SHIPPED_N43: Array[String] = [
+	"bossmind", "claw", "conductor", "halves", "hunt", "hunters", "run", "street", "weight"
+]
+
 
 func test_n40_on_implies_n39() -> void:
 	var out: PackedStringArray = NightUmbrella.expand(PackedStringArray(["--n40=on"]))
@@ -79,8 +83,14 @@ func test_shipped_defaults_equal_the_reviewed_profile_and_preserve_switches() ->
 	assert_true(SquadCarBreak.enabled())
 	var defaults: Array[String] = ReplayLog.launch_flags()
 	_assert_default_lanes(defaults)
-	LaunchArgs.parse(["--n42=on"])
+	LaunchArgs.parse(["--n43=on"])
 	assert_eq(ReplayLog.launch_flags(), defaults)
+	LaunchArgs.parse(["--n43=off"])
+	assert_true(LaunchArgs.on("--mind-n42"))
+	assert_false(LaunchArgs.on("--conductor-n43"))
+	var before: Array[String] = ReplayLog.launch_flags()
+	LaunchArgs.parse(["--n42=on"])
+	assert_eq(ReplayLog.launch_flags(), before)
 	LaunchArgs.parse(["--n42=off"])
 	assert_true(LaunchArgs.on("--n41"))
 	assert_false(LaunchArgs.on("--mind-n42"))
@@ -108,10 +118,7 @@ func test_n42_inherits_and_preserves_individual_overrides() -> void:
 	assert_eq(NightUmbrella.expand(out), out)
 
 
-func test_n43_is_opt_in_and_builds_on_n42() -> void:
-	var plain: PackedStringArray = NightUmbrella.expand(PackedStringArray([]))
-	for arg: String in plain:
-		assert_false(arg.contains("n43"), arg)
+func test_n43_builds_on_n42_and_leaves_the_held_light_off() -> void:
 	var out: PackedStringArray = NightUmbrella.expand(
 		PackedStringArray(["--n43=on", "--claw-n43=off"])
 	)
@@ -120,10 +127,16 @@ func test_n43_is_opt_in_and_builds_on_n42() -> void:
 	assert_has(out, "--conductor-n43=on")
 	assert_has(out, "--claw-n43=off")
 	assert_false(out.has("--claw-n43=on"))
+	assert_has(out, "--light-n43=off")
+	assert_has(NightUmbrella.expand(PackedStringArray(["--light-n43=on"])), "--light-n43=on")
 	assert_eq(NightUmbrella.expand(out), out)
 
 
 func _assert_default_lanes(defaults: Array[String]) -> void:
+	for id: String in SHIPPED_N43:
+		assert_eq(LaunchArgs.value("--%s-n43" % id), "on", id)
+	assert_false(LightN43.on())
+	assert_false(LaunchArgs.on("--hunters-plans"))
 	for id: String in ["acting", "contact", "mind", "finales"]:
 		assert_eq(LaunchArgs.value("--%s-n42" % id), "on", id)
 		if id != "mind":

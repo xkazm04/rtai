@@ -43,7 +43,7 @@
     "recoil_s": 0.4,
     "rest_s": 1.1,
     "side_rad": 1.05,
-    "wait_m": 1.5
+    "wait_m": 1
   },
   "schema": "gtai.squad_conductor/1"
 }

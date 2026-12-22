@@ -2,6 +2,8 @@ extends Scenario
 ## The same scene, input source and 60 Hz loop as --bot, stepped without rendering
 ## or sleeping between ticks. A missing gate, answer or accept times out in its phase.
 
+## The retired yards keep the rules they were pinned with: they are only there to compare with.
+const RETIRED_RULES: String = "--hunt-n43=off"
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
 const PILOT: GDScript = preload("res://dev/bots/prologue_bot.gd")
 const Watch = preload("res://dev/prologue_yard/yard_motion_watch.gd")
@@ -26,8 +28,10 @@ const COVER_SEED_7: String = "6b5bdb4c555f41dc7cd73aa72d288dc1cccfa0caf0b26844e5
 const LINE_FIRE_SEED_7: String = "6b5bdb4c555f41dc7cd73aa72d288dc1cccfa0caf0b26844e59dd000f8083c9d"
 ## arched_line since n31-19: its conveyor boxes on the drawn machines' base, 12 solid arch supports;
 ## re-measured in n32 ground g05b (item 2's trimmed press/forklift + item 3's FIGHT/TRAVEL patrol).
-const ARCHED_LINE_TICKS: Dictionary[int, int] = {7: 9916, 3: 8619, 11: 8437, 21: 10748, 42: 8984}
-const ARCHED_SEED_7: String = "19b276925cd0708be9d741a3497adced1fd4e06447067467c279a4c5c9f117b6"
+## Re-pinned at the night 43 promotion: bodies stay out of walls (--hunt-n43), so the fights run
+## otherwise. Over seeds 100-139 no harder: 3 deaths with it, 9 without, every run ends.
+const ARCHED_LINE_TICKS: Dictionary[int, int] = {7: 10069, 3: 9494, 11: 9566, 21: 10413, 42: 9724}
+const ARCHED_SEED_7: String = "eb1fd3e144c9d948b3f7d13fbeb8687133ef49102e455603e1302f1adce969d4"
 
 
 func run(tree: SceneTree) -> String:
@@ -37,8 +41,7 @@ func run(tree: SceneTree) -> String:
 		for seed_value: int in LINE_FIRE_TICKS:
 			var flags: PackedStringArray = ["--seed=%d" % seed_value]
 			if not dressing.is_empty():
-				@warning_ignore("return_value_discarded")
-				flags.append("--yard-dressing=" + dressing)
+				flags.append_array(["--yard-dressing=" + dressing, RETIRED_RULES])
 			LaunchArgs.parse(flags)
 			var reason: String = _run_seed(tree, measurements)
 			if not reason.is_empty():

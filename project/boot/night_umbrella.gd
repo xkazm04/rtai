@@ -6,6 +6,9 @@ const IMPLIES: Dictionary[String, String] = {
 	"--n43": "--n42", "--n42": "--n41", "--n41": "--n40", "--n40": "--n39"
 }
 
+## Kept by the owner, not shipped: a night leaves them off, only their own flag starts them.
+const HELD: Array[String] = ["--light-n43"]
+
 ## Override the implicit profile for historical fixtures. Explicit profiles still win.
 static var comparison: bool = false
 
@@ -13,12 +16,14 @@ static var comparison: bool = false
 static func expand(args: PackedStringArray) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray(args)
 	var registry: FlagRegistry = FlagRegistry.shared()
-	# Night 43 is opt-in and builds on the promoted night 42.
+	# Explicit earlier profiles keep their original defaults. Disabling only the newest
+	# night leaves the promoted one before it active on a normal launch.
+	var older: bool = _given(out, "--n40") != "" or _given(out, "--n39") != ""
+	if _given(out, "--n43") == "" and registry.on("--n43", false, ""):
+		var named: bool = _given(out, "--n42") != "" or _given(out, "--n41") != ""
+		out += PackedStringArray(["--n43=off" if older or comparison or named else "--n43=on"])
 	if _given(out, "--n43") == "on" and _given(out, "--n42") == "":
 		out += PackedStringArray(["--n42=on"])
-	# Explicit earlier profiles keep their original defaults. Disabling only n42
-	# leaves the promoted n41 profile active on a normal launch.
-	var older: bool = _given(out, "--n40") != "" or _given(out, "--n39") != ""
 	if _given(out, "--n42") == "" and registry.on("--n42", false, ""):
 		var prior: bool = older or comparison or _given(out, "--n41") != ""
 		out += PackedStringArray(["--n42=off" if prior else "--n42=on"])
@@ -31,8 +36,7 @@ static func expand(args: PackedStringArray) -> PackedStringArray:
 			out += PackedStringArray([implied + "=on"])
 	_set_lanes(out, registry, _given(out, "--n41"), "-n41")
 	_set_lanes(out, registry, _given(out, "--n42"), "-n42")
-	if _given(out, "--n43") != "":
-		_set_lanes(out, registry, _given(out, "--n43"), "-n43")
+	_set_lanes(out, registry, _given(out, "--n43"), "-n43")
 	return out
 
 
@@ -45,7 +49,7 @@ static func _set_lanes(
 			continue
 		if _given(args, flag) == "":
 			@warning_ignore("return_value_discarded")
-			args.append(flag + "=" + mode)
+			args.append(flag + "=" + ("off" if flag in HELD else mode))
 
 
 ## "" when `flag` is absent, "on" for the bare flag, else its value.

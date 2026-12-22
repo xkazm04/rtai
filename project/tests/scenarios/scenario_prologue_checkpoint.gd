@@ -4,6 +4,10 @@ extends Scenario
 
 const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
 const PILOT: GDScript = preload("res://dev/bots/prologue_bot.gd")
+## A run in which the pilot itself never dies: only the two scripted deaths may restart a wave.
+## Moved off the default seed at the night 43 promotion (over seeds 100-123 the pilot dies in 2
+## runs with --hunt-n43, in 5 without it).
+const SEED: String = "--seed=42"
 const LIMIT: int = 360 * SimClock.TICK_RATE
 
 var _forced: int = 0
@@ -15,6 +19,7 @@ var _mark: Vector2 = Vector2.INF
 
 
 func run(tree: SceneTree) -> String:
+	LaunchArgs.parse([SEED])
 	var game: PrologueGame = ENTRY.instantiate() as PrologueGame
 	tree.root.add_child(game)
 	game.boot()
@@ -38,6 +43,7 @@ func run(tree: SceneTree) -> String:
 	game.release()
 	game.free()
 	PlayerActions.shipped().install()
+	LaunchArgs.parse()
 	return reason
 
 

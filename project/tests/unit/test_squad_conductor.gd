@@ -215,9 +215,9 @@ func test_whoever_has_no_part_waits_outside_its_own_reach() -> void:
 				seen += 1
 			elif h.swing_left == 1:
 				struck = maxf(struck, h.pos.length())
-	var reach: float = arena.squad_ai.pit.roster.archetype(&"robot_thug").attack_m
-	assert_gt(waiting / seen, reach + 0.6, "the ring stands off")
-	assert_between(struck, 0.1, reach + 0.5, "the one with the part has stepped in")
+	var arch: EnemyRoster.Archetype = arena.squad_ai.pit.roster.archetype(&"robot_thug")
+	assert_gt(waiting / seen, arch.attack_m + 0.6, "the ring stands off")
+	assert_between(struck, 0.1, arch.weapon.reach_m + arena.rivet.radius_m, "its blow connects")
 
 
 func test_the_one_that_follows_steps_up_only_when_the_first_has_begun() -> void:
