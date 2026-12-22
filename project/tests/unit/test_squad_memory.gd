@@ -153,3 +153,18 @@ func test_the_guesses_close_in_so_no_fight_stalls() -> void:
 			seen_at = tick
 			break
 	assert_gt(seen_at, 0, "a silent Rivet in a far corner is found in the end")
+
+
+func test_a_claw_man_who_sees_him_over_a_car_walks_round_it() -> void:
+	LaunchArgs.parse(ON)
+	var car: Rect2 = Rect2(-2.2, 1.0, 4.4, 1.8)
+	var arena: CombatArena = _arena([car])
+	arena.squad_ai.pit.tactics.n40.cars.boxes = [car]
+	arena.rivet.pos = Vector2(0, -4)
+	var thug: Fighter = arena.squad_ai.spawn_member(arena, Vector2(0, 3.5), &"robot_thug")
+	thug.pos = Vector2(0, 3.5)
+	var nearest: float = INF
+	for tick: int in range(1, 601):
+		_step(arena, tick)
+		nearest = minf(nearest, thug.pos.distance_to(arena.rivet.pos))
+	assert_lt(nearest, 2.6, "he gets to him")

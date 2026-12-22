@@ -12,6 +12,8 @@ const LOST_TICKS: int = 45
 const GIVE_UP_TICKS: int = 8 * SimClock.TICK_RATE
 const LEG_TICKS: int = 2 * SimClock.TICK_RATE
 const FAN_M: float = 5.0
+## Nearer than this he is in reach, whatever stands beside them.
+const ROUND_M: float = 2.5
 
 var last: Vector2 = Vector2.INF
 var heading: Vector2 = Vector2.ZERO
@@ -42,6 +44,14 @@ func note(pit: EnemyPit, memory: SquadMemory = null) -> void:
 		heading = last.direction_to(pit.rivet_pos)
 	last = pit.rivet_pos
 	blind = 0
+
+
+## n43: a club or claw man who sees Rivet over a parked car walks round it. Straight at him he
+## stood pressed against the car for the rest of the fight. False with --hunters-n43 off.
+static func walled(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> bool:
+	if SquadMemory.of(pit) == null or not e.melee():
+		return false
+	return e.pos.distance_to(pit.rivet_pos) > ROUND_M and not map.clear_line(e.pos, pit.rivet_pos)
 
 
 ## Where a member with no line walks; Rivet himself with the flag off.
