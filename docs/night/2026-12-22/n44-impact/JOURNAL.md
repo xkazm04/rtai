@@ -63,3 +63,19 @@ men staggered per finisher over several seeds; a count of roof overlaps over man
   bit over 1200 steps, planted mutation caught.
 - Seen on seed 1, same tick and camera: the burnt wreck is off the roof and stands in the alley.
 - Rival, not built: hide the car behind the roof in the drawing. It would leave a solid car nobody can see.
+
+## 12:10 Gates
+
+- Item 3 in a real wave (gauntlet seed 1, wave 4, tick 3930 on, off against on): before, the body lands at the feet
+  of the gunner by the kerb and he goes on aiming; now the burst is on him, he bends, and Rivet's next blow finds him.
+- Unit `--changed=int-n44`: 4363 passed, 0 failed, 3 skipped. Scenarios `--changed=int-n44`: 60 of 60, flag off.
+- Every line the scenarios print (digests, deaths, ticks) equals the integration tree's own run of 11:19, but for
+  temp paths and timings: the new map moved no digest either, only the 256 chunk hashes.
+
+## 13:41 Flag on, and is it harder
+
+- Gauntlet seeds 1 to 20, waves 1 to 5, novice duelling bot, off and on: 14 deaths against 13, damage taken 3373
+  against 3281, 44 of 168 throws met somebody.
+- First flag-on pass void: the row was only `default: on`, which an `experiment` row ignores. Again with `kind: arm`
+  and a control (a car costs 18.7 with no flag given): 22 of 22 pass, none moved. No scenario has traffic round
+  a stage or a gauntlet wave, so this shows no side effect, not that the new rules are right.
