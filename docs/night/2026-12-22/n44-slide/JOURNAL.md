@@ -96,3 +96,20 @@ What it called wrong, and what I did:
 - "Sparks hang like straw": lower and shorter.
 - Not fixed: straight away from us the leading leg is a stub behind his shoulder. That is the drawing, and my
   eight image calls are spent.
+
+## Cycle 5 (12:50 to 13:15): the collar from behind, the exit, the bots
+
+- Judged at 1.4 times play size, the boss pitch's collar from behind was a cape with a pointed corner. No calls left, so
+  the packer draws the picture together round the band (0.80 of its width, 0.66 of its height, the back and
+  the arms follow) and cuts the trailing corner square: `tools/art/rivet_slide_collar.py`. It is a rigid ring now.
+  Only the four back facings at the boss pitch needed it.
+- Helmet against the run of the same facing (rivet_hips' circle): street 0.94 to 1.09, boss pitch 0.95 to 1.06. One facing
+  (street, left) measured 0.83; there the circle fits the run's helmet badly, and laid side by side they are alike.
+- Lane roll's exit (`exit_cols`: the run's column that goes on from the last drawing, and the run instead of the walk
+  for 12 ticks) does what my own two lines did; mine are gone, `rivet_walk.gd` is as on main again. The slide leaves
+  into the low flight cell with the same arm back, not into roll's tall push-off: his head does not jump.
+- His sheet is loaded with his other strips before the first dodge, not on it.
+- Bots, off (lane roll's runs, same base and seeds) to on. Gauntlet, 20 seeds: hits taken 688 to 675 (a run -0.65,
+  standard error 2.07), damage 1671 to 1566, deaths 0 and 0. King, 20 seeds for each of two bots that dodge left or right:
+  hits 1248 to 1252 (+0.10, 0.24), damage 18360 to 18082, deaths 164 to 162. All 60 fights differ in their state hash,
+  so the flag was on. No difference to be seen: the speed curve costs and gives nothing.
