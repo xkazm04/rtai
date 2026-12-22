@@ -32,6 +32,18 @@ func on_count() -> float:
 	return BossMemory.share(memory.beats, BossMemory.COUNT, 2.0)
 
 
+## How sure he may be of `id` in `group`, 0..1: a coin's toss (a half) is no read at all.
+func sure(group: Dictionary[StringName, int], id: StringName) -> float:
+	return clampf(BossMemory.share(group, id, 2.0) * 2.0 - 1.0, 0.0, 1.0)
+
+
+## The same for the count. Whether Rivet presses on it only shows on a held beat, so he tries one
+## now and then: `probe.x` while he has never seen it, `probe.y` once he has seen him wait.
+func count_sure() -> float:
+	var seen: bool = BossMemory.total(memory.beats) >= BossMemory.ONE / 2
+	return maxf(sure(memory.beats, BossMemory.COUNT), table.probe.y if seen else table.probe.x)
+
+
 ## The picker's factor on `a`'s weight: what gets through comes back, what he beats comes less.
 func row_k(a: BossAttack) -> float:
 	return id_k(a.id)

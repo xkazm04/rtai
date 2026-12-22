@@ -363,6 +363,26 @@
           "minimum": 0,
           "type": "number"
         },
+        "probe": {
+          "additionalProperties": false,
+          "properties": {
+            "first": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "known": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "first",
+            "known"
+          ],
+          "type": "object"
+        },
         "retry_keep": {
           "maximum": 1,
           "minimum": 0,
@@ -405,6 +425,7 @@
         "least",
         "lost_keep",
         "prior",
+        "probe",
         "retry_keep",
         "row_k",
         "side_floor"

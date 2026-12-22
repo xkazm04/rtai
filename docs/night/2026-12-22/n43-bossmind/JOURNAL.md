@@ -64,3 +64,23 @@ Last change, not measured yet: the blow after any bet is an honest one, `bet_max
 Checks: learner tests, replay test and the new tests pass, including an exact replay of a fight that
 began with a memory. `test_boss_bet` is not in this commit (two wrong signs in the test, being re-run). The
 `--changed` unit and scenario runs have not been done yet.
+
+## Cycle 2 (02:20): no bet on a guess, and the cut commits
+
+Full `--changed=int-n43` run on commit 3853bb03a: 4470 unit tests and 66 scenarios pass, so nothing moves
+with the flag off.
+
+1. *A mixed player was bet against on 18 % of King's blows.* Cause: with nothing known about his timing the
+   share is a half, and a half was bet on. Now a half is no read; the boss tries a held beat now and then
+   and leans on it only once he has seen the press come early. The mixed bot now mixes its timing as well
+   (before, it always rolled on the count, which is a habit), so the two rates are not on the same player.
+   Mixed, phase 1, seeds 1-3: King 6 %, Torque 1 %, Servo 5 % of blows.
+2. *Held beats are right or wrong for the right reason* (Torque, phase 1): every held jab and punch caught the
+   player who parries on the count (5 of 5); every one was parried by the player who waits (5 of 5).
+3. *The cut aimed at his side but missed him.* It was limited so that a Rivet who stands is still hit. Now he
+   commits to where the roll ends, and a Rivet who stays or goes the other way is simply not there.
+   Phase 3, seeds 1-4, bets against the left roller that got through: Torque .26 to .50, King 1.0 to .81 with
+   the cut at 2.4 m. Set to 2.0 m between the two; 2.0 itself is NOT measured yet.
+
+Not better: over a whole fight the rate for King and Servo moves only a few points against the flag off,
+because most rows still land or miss for other reasons and he bets on a quarter of his blows.

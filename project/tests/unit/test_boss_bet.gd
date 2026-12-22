@@ -42,7 +42,7 @@ func test_a_held_beat_falls_exactly_that_much_later() -> void:
 	assert_eq(_tell(&"press_jab"), plain + 18)
 
 
-func test_a_cut_still_reaches_a_rivet_who_stands() -> void:
+func test_a_cut_looks_where_the_roll_ends_never_behind_him() -> void:
 	for id: StringName in _f.spec.attacks:
 		var a: BossAttack = _row(id)
 		if a.damage <= 0.0 or a.shape == BossAttack.Shape.NONE:
@@ -52,8 +52,7 @@ func test_a_cut_still_reaches_a_rivet_who_stands() -> void:
 		var at: Vector2 = Vector2(maxf(minf(a.max_m, a.range_m) * 0.7, 1.5), 0.0)
 		var aim: Vector2 = (at + _bet.aside(_f, at)).normalized()
 		assert_gt(aim.y, 0.0, "%s looks to the side" % id)
-		if a.shape != BossAttack.Shape.CIRCLE:
-			assert_true(BossZone.hits(a, Vector2.ZERO, aim, at, RIVET_R), String(id))
+		assert_gt(aim.x, 0.6, "%s: within about 50 degrees of Rivet" % id)
 
 
 func test_the_step_across_ends_at_the_lock() -> void:

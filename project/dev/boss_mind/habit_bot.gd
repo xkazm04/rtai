@@ -7,7 +7,7 @@ extends InputSource
 ##            straight back from
 ##   release  parries (or rolls) on the real release
 ##   left / right   rolls every blow to one side (the boss's), on the count
-##   mixed    parry, block, roll left, roll right, by the dice
+##   mixed    parry, block, roll left, roll right, on the count or on the release, by the dice
 ##   block    the guard up through every tell
 
 const COUNT: StringName = &"count"
@@ -107,6 +107,8 @@ func _read(f: BossFight, tick: int) -> void:
 		_off = _rng.randi_range(-HAND, HAND)
 		_answer = _pick(f, habit(tick))
 		_waits = habit(tick) == RELEASE
+		if habit(tick) == MIXED:  # his timing is mixed too, not only what he does
+			_waits = _rng.randi_range(0, 1) == 1
 	_seen_t = f.t
 
 

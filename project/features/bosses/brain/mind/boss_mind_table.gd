@@ -16,7 +16,9 @@ var answer_floor: float = 0.6
 var side_floor: float = 0.75
 var least: float = 4.0
 ## The most often a read is bet on (0..1).
-var bet_max: float = 0.65
+var bet_max: float = 0.8
+## The try at a held beat: before he has seen Rivet's timing, and after (BossInsight.count_sure).
+var probe: Vector2 = Vector2(0.4, 0.1)
 ## The held beat: the tell stops with `hold_at` ticks left, for hold_ticks (least, most).
 var hold_at: int = 16
 var hold_ticks: Vector2i = Vector2i(15, 24)
@@ -52,6 +54,8 @@ static func from_table(t: DataTable) -> BossMindTable:
 	m.least = t.num(row, "least")
 	m.bet_max = t.num(row, "bet_max")
 	m.lasting_k = t.num(row, "lasting_k")
+	var probe_row: Dictionary = t.object(row, "probe")
+	m.probe = Vector2(t.num(probe_row, "first"), t.num(probe_row, "known"))
 	var hold: Dictionary = t.object(row, "hold")
 	m.hold_at = BossAttack.ticks(t.num(hold, "at_s"))
 	m.hold_ticks = Vector2i(

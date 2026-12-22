@@ -13,8 +13,8 @@ const CUT: StringName = &"cut"
 const NONE: StringName = &""
 ## Ticks the over-step of a lost bet takes.
 const SLIP_TICKS: int = 16
-## A cone's edge keeps this much of a standing Rivet inside (rad).
-const EDGE_RAD: float = 0.2
+## The cut never looks further aside than this many times Rivet's distance (about 50 degrees).
+const WIDEST: float = 1.2
 
 var table: BossMindTable
 var kind: StringName = NONE
@@ -65,8 +65,8 @@ func clear() -> void:
 	_hold = 0
 
 
-## BossTurn.track (and Kronk's ring): how far to the side of `target` the tell looks, so that a
-## Rivet who stands still is still inside the blow.
+## BossTurn.track (and Kronk's ring): how far to the side of `target` the tell looks: where the
+## roll he expects ends. He commits: a Rivet who stays, or goes the other way, is not there.
 func aside(f: BossFight, target: Vector2) -> Vector2:
 	if kind != CUT or f.attack == null:
 		return Vector2.ZERO
@@ -74,16 +74,7 @@ func aside(f: BossFight, target: Vector2) -> Vector2:
 	var dist: float = d.length()
 	if dist < 0.01:
 		return Vector2.ZERO
-	var a: BossAttack = f.attack
-	var m: float = table.cut_m
-	match a.shape:
-		BossAttack.Shape.CONE:
-			var most: float = maxf(deg_to_rad(a.arc_deg) * 0.5 - EDGE_RAD, 0.0)
-			m = minf(m, dist * tan(minf(most, 1.2)))
-		BossAttack.Shape.CIRCLE:
-			m = minf(m, a.radius_m * 0.6)
-		_:
-			m = minf(m, a.width_m * 0.5)
+	var m: float = minf(table.cut_m, dist * WIDEST)
 	return d.orthogonal() / dist * side * m
 
 

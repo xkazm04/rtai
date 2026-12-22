@@ -11,8 +11,6 @@ extends RefCounted
 const FLAG: String = "--bossmind-n43"
 const STREAM: StringName = &"boss_mind"
 const KEY: String = "boss_mind/%s"
-## A read no surer than this is never bet on.
-const DOUBT: float = 0.3
 
 ## Dev only (the lab's rival arm): false = the record weighs the picks and no bet is placed.
 static var betting: bool = true
@@ -133,15 +131,15 @@ func _choose(f: BossFight) -> StringName:
 	var by: StringName = sees.side()
 	var leaves: bool = does == BossMemory.ROLL or does == BossMemory.STEP
 	if leaves and by != &"" and BossBet.can_cut(f, a):
-		return BossBet.CUT if _rolls(BossMemory.share(sees.memory.sides, by, table.prior)) else &""
+		return BossBet.CUT if _rolls(sees.sure(sees.memory.sides, by)) else &""
 	var presses: bool = (does == BossMemory.PARRY and a.parryable) or does == BossMemory.ROLL
 	if presses and BossBet.can_hold(a):
-		return BossBet.HOLD if _rolls(sees.on_count()) else &""
+		return BossBet.HOLD if _rolls(sees.count_sure()) else &""
 	return BossBet.NONE
 
 
 func _rolls(sure: float) -> bool:
-	return _rng.randf() < table.bet_max * clampf(inverse_lerp(DOUBT, 1.0, sure), 0.0, 1.0)
+	return _rng.randf() < table.bet_max * clampf(sure, 0.0, 1.0)
 
 
 ## The strike is over: what the bet was worth, then what the exchange teaches.
