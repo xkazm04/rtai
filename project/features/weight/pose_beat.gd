@@ -44,7 +44,7 @@ const SET_OUT: int = 3
 ## A boss's blows are told apart by his outline: the nearer two of his wind-ups are to each other
 ## (the general's sabre), the less of it he gives away. A machine has two tells at the most.
 const SET_OUT_K: Dictionary[StringName, float] = {
-	&"king": 0.2, &"torque": 0.3, &"suit": 0.15, &"general": 0.08, &"machine": 0.5
+	&"king": 0.1, &"torque": 0.3, &"suit": 0.07, &"general": 0.04, &"machine": 0.5
 }
 const LAND_K: float = 0.14
 ## A boss is caught off balance on the very tick of the contact (the frame that is held): this

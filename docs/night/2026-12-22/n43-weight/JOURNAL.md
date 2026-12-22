@@ -216,3 +216,15 @@ Fresh look at the King's strip: his press plates' rods were laid from the sim's 
 was thrown back they hung in the air beside him (frames 273 and 280). They now start where his feet
 are drawn, tested. His contact shadow already followed. Krump's shield, sparks and blade marks were
 checked in the films: nothing hangs loose.
+
+## Cycle 12 (05:57 - 06:20): the last measurements
+
+Pile driver, in the pit with a door carrier and a thug (`foe_film`, seed 3, `--n43` off and on): his
+17 beats fall on the same ticks in both arms, no script error, no torn drawing. The lane hardly
+shows on him: the raised foot is a little lower before the stomp and the burst hides the landing.
+Set-out halved (King 0.1, suit 0.07, general 0.04): the wind-ups had moved closer on their last
+tick. Pairs under 0.25 there, main against lane: Krump 0 and 1 (it was 0 and 8 with 0.3), King 1
+and 1, Torque 4 and 3. At tick 9 a few are still settling: Krump 1 and 5, King 2 and 3, Torque 0.
+What it cost: the King's strike 0.406 to 0.413 (main 0.426).
+The page clips were filmed before this halving; it changes only the three ticks before a blow.
+The director has seen the new King parry and closed the lane at 06:20: gates, report, trim.
