@@ -77,3 +77,15 @@ func test_scrap_comes_from_the_road_alone() -> void:
 	_fell_all()
 	assert_eq(run.purse.earned, 45)
 	assert_true(waves.spend.can_buy_extra(run.purse, waves.pending.size()), "one more card")
+
+
+func test_the_run_end_card_names_the_road() -> void:
+	assert_true(RouteSummary.rows({}).is_empty())
+	var road: Array = [
+		{"place": "crosswalk", "risk": 4, "won": true},
+		{"place": "underpass", "risk": 5, "won": false},
+		{"place": "alley_neck", "risk": 1, "won": true},
+		{"place": "alley_neck", "risk": 2},
+	]
+	var lines: Array = RouteSummary.rows({"route": road})
+	assert_eq(lines, ["Road: 2 of 4 goals met", "Loudest block won: Crossing, risk 4"])

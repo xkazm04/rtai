@@ -12,6 +12,8 @@ const PLAN: Rect2 = Rect2(34, 66, 304, 84)
 const FEET_Y: float = 236.0
 const FIGURE_PX: float = 74.0
 const FIGURES: int = 4
+## Room for "x12" right of a figure.
+const COUNT_PX: float = 34.0
 
 var block: RouteBlock
 var roster: Array[StringName] = []
@@ -51,19 +53,19 @@ func _draw() -> void:
 	var paper: Texture2D = art.texture(art.memo_art)
 	HudView.nine(self, paper, Rect2(Vector2.ZERO, size), art.memo_margin_px, art.memo_scale)
 	draw_set_transform(Vector2(0, HEAD))
-	_say(Vector2(PAD, 54), _place, size.x - PAD * 2 - 40, 22)
+	_say(Vector2(PAD, 54), _place, size.x - PAD * 2 - 40, 24)
 	_draw_key()
 	if plan != null:
 		_draw_plan()
 	_draw_figures()
-	_say(Vector2(PAD, 262), _crowd, size.x - PAD * 2, 20)
+	_say(Vector2(PAD, 262), _crowd, size.x - PAD * 2, 22)
 	draw_line(Vector2(PAD, 273), Vector2(size.x - PAD, 273), Color(INK, 0.4), 1.0)
 	RouteGlyph.goal(self, block.goal.id, Vector2(PAD + 15, 299), 15.0, INK)
 	_say(Vector2(PAD + 42, 308), _goal, size.x - PAD * 2 - 42, 27)
-	_say(Vector2(PAD, 336), _ask, size.x - PAD * 2, 19)
+	_say(Vector2(PAD, 338), _ask, size.x - PAD * 2, 22)
 	draw_line(Vector2(PAD, 350), Vector2(size.x - PAD, 350), Color(INK, 0.4), 1.0)
 	RouteGlyph.pay(self, block.reward_id(), Vector2(PAD + 13, 374), 12.0, INK)
-	_say(Vector2(PAD + 38, 382), _pay, 160, 21)
+	_say(Vector2(PAD + 38, 382), _pay, 168, 23)
 	RouteGlyph.risk(self, block.risk(), Vector2(size.x - PAD, 374), 7.5, INK)
 	draw_set_transform(Vector2.ZERO)
 	if has_focus() or is_hovered():
@@ -126,11 +128,11 @@ func _draw_figures() -> void:
 		var tex: Texture2D = RouteFigures.of(line[i])
 		var x: float = PAD + step * i
 		if tex != null:
-			var k: float = FIGURE_PX / maxf(tex.get_height(), tex.get_width() * 1.05)
+			var k: float = minf(FIGURE_PX / tex.get_height(), (step - COUNT_PX) / tex.get_width())
 			var box: Vector2 = tex.get_size() * k
 			draw_texture_rect(tex, Rect2(Vector2(x, FEET_Y - box.y), box), false)
 			x += box.x + 2.0
 		if block.goal.id == RouteGoal.HOLD:
 			continue  # nobody counts those who keep coming
 		var count: int = roster.count(line[i])
-		_say(Vector2(x, FEET_Y), tr("ROUTE__TIMES").format({"count": count}), 40, 20)
+		_say(Vector2(x, FEET_Y), tr("ROUTE__TIMES").format({"count": count}), COUNT_PX, 22)

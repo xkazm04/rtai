@@ -13,7 +13,7 @@ static func install() -> void:
 
 ## The lines for a finished run's `result`.
 static func rows(result: Dictionary) -> Array:
-	var out: Array = []
+	var out: Array = RouteSummary.rows(result)  # n43 run
 	var purse: Dictionary = result.get("purse", {}) if result.get("purse") is Dictionary else {}
 	if not purse.is_empty():
 		var args: Dictionary = {"earned": purse.get("earned", 0), "spent": purse.get("spent", 0)}

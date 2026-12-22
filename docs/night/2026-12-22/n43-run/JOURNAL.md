@@ -59,3 +59,18 @@ card's handler, so the tape noted road before card and playback refused it. The 
   with stat cards only and 8 of 16 died there. Now 20, 30 and 45: a re-roll, a re-roll and a half, a card.
 - Bots treated a caller as one more cop. They now see who the goal is about (`pull`) and stop chasing runners.
 - The rout took up to 12 s because a snapper or a winch walks: everybody runs at 5.4 m/s or more now.
+
+## Cycle 3 (02:20 to 03:20): goals that hold up, a rout that leaves
+
+- Caller waves cost bots 8 hp where a clear costs 26: half a roster at a time and it ran out. A caller now brings
+  group after group until he falls (the card says so), and is heard: the street's `squad_call` whoop at him.
+- The goal slip was a 390 px plate over the whole fight. It calls out at the start and when the goal is met or
+  missed (2 s), then shrinks to the sign and what is left.
+- Half the routs ran to the 7 s give-up. Three causes, each found from the runner's log line: he re-chose his
+  side every tick (turned back when Rivet passed), the end of his road was inside the picture, and with no path
+  search left he followed the old route back into the fight. Now one exit, chosen once. 88 let go in 48 runs before
+  (b5), 1 in 2 runs after; the full count is in cycle 4.
+- Bots no longer chase runners.
+
+Batch b5 (`safe`, `loud`, `random`, seeds 1 to 8, average and expert, 10 waves, 48 runs): every goal finished by
+both profiles, no script error, no freeze. Scenarios `--changed`: 66 passed, no digest moved.
