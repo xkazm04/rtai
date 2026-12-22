@@ -60,8 +60,7 @@ func _walk(waves: RouteWaves, run: GauntletRun, shot: Vector3i) -> void:
 
 
 func _save(stem: String) -> void:
-	for i: int in 24:
-		await get_tree().process_frame
+	await get_tree().create_timer(0.6).timeout  # the cards rise in 0.26 s
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
 	var path: String = _out.path_join("%s_%dx%d.png" % [stem, img.get_width(), img.get_height()])
