@@ -182,3 +182,17 @@
   out are now entered and left by the pavement straight before them. One more test.
 - The city replay test did its job on its first run: it refused to pass because nobody had run
   (its shot was wiped before anyone heard it). It now reports a landed blow, as a fight does.
+
+## Cycle 14, 06:15: the last city take, and the gates
+
+- The proof goes red when the city view does not mount the life (mount line taken out for one run:
+  "a StreetLife was built and stepped with the sim", 0 against 300), then put back.
+- Film of 2339991e2, city, seed 1: the man comes round the corner, down beside the wall and along the
+  pavement. The group leaves by the kerb. 42 of 42 state hashes equal to the run with the life
+  off, a StreetLife present on every line. 6 person-ticks within 2 m of a foe, 140 on the line.
+- Seen and left: people come back to stand beside the dead officer as if he were not there.
+- hunt, round 4 (05:47), with 71e24a8ea among the ten lanes' heads: nothing for this lane.
+- Scenarios --changed=int-n43 on 2339991e2: 39 passed.
+- Unit --changed=int-n43 on 2339991e2: 2597 passed, 0 failed, 1 skipped. Lint: all 23 checks.
+- The gauntlet block filmed again at 2339991e2 against the approved clip, six moments side by side: the
+  same arc; one bystander is indoors a little sooner. The approved clip stays in the owner's folder.
