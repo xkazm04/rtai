@@ -124,7 +124,7 @@ func _draw() -> void:
 		if bursts[i].done(now - bursts[i].tick):
 			bursts.remove_at(i)
 			_chips_dirty = true
-	for b: ClashBurst in bursts:
+	for b: ClashBurst in HoldMarks.front(arena, bursts):  # n43 claw: not over a held man
 		spray.seat(b, now - b.tick)
 		ClashArt.draw(self, b, px, now)
 	meter.close()

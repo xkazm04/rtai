@@ -118,7 +118,7 @@ func _draw_bursts() -> void:
 	for i: int in range(_bursts.size() - 1, -1, -1):
 		var b: Burst = _bursts[i]
 		var t: float = float(now - b.tick) / float(RING_TICKS if b.wave else BURST_TICKS)
-		if t >= 1.0 or t < 0.0:
+		if t >= 1.0 or t < 0.0 or HoldMarks.takes(arena, b):  # n43 claw: under a held man
 			_bursts.remove_at(i)
 		elif b.wave:
 			var ring: PackedVector2Array = _circle(b.at, b.size_m * (1.0 - pow(1.0 - t, 3.0)))

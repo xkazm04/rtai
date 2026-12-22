@@ -11,10 +11,9 @@ const SHORT_M: float = 0.9
 const MIN_M: float = 1.2
 const RING_M: float = 3.6
 const FAN: float = 0.35  # cos of the widest throw off his facing
-const WHIP: int = 3  # the throw's first ticks: the body still rides the claw, over and down
-const FLIGHT: int = 14
+const WHIP: int = 2  # the throw's first ticks: the body still rides the claw, over and down
+const FLIGHT: int = 13
 const SETTLE: int = 10
-const CLAW_PX: float = 26.0
 
 var hold: ClawHold
 var rig: CutRig
@@ -30,7 +29,7 @@ var _over: Vector2
 var _let_go: int = 0
 var _from_turn: float
 var _grip: Vector2
-var _fingers: Polygon2D
+var _claw: FinaleGrip
 
 
 ## A hold for the finisher that just killed `h`, or null when this kill is not one to hold.
@@ -49,8 +48,10 @@ static func make(h: Fighter, e: KillEvent, host: ArenaRigs, stage: ArenaStage) -
 	var f: FinaleHold = FinaleHold.new()
 	var to: Vector2 = target(arena, h)
 	f.rig = rivet
+	f._claw = FinaleGrip.new(rivet)
 	f.machine = FinaleCue.MACHINES.has(h.archetype)
 	f.hold = ClawHold.begin(rivet, arena, melee, arena.rivet.pos.direction_to(to))
+	HoldMarks.open(f.hold, rivet)
 	f._ground = h.pos * SimConst.PX_PER_M
 	f.end = (to - h.pos) * SimConst.PX_PER_M
 	f._side = 1.0 if to.x >= arena.rivet.pos.x else -1.0
@@ -126,7 +127,7 @@ func _whip(m: FinaleMotion, t: int) -> bool:
 	var u: float = (t + 1) / float(WHIP)
 	var claw: Vector2 = RivetClawSheet.grip(card) - _ground
 	m.turn = _from_turn * (1.0 - u * 0.4)
-	m.shift = _over.lerp(claw - _middle.rotated(m.turn), u * u)
+	m.shift = _over.lerp(claw - _middle.rotated(m.turn), u)
 	m.shift.y -= sin(u * PI) * 10.0
 	m.lift = maxf(0.0, rig.global_position.y - _ground.y - m.shift.y)
 	_from = m.shift
@@ -163,56 +164,11 @@ func _thud(shift: Vector2) -> void:
 		play.call(&"impact_wreck_thud" if machine else &"body_fall", at, hold.arena.tick)
 
 
-## The claw again over the neck it holds, and the body over Rivet unless he faces up the screen.
 func layer(body: FinaleBody) -> void:
-	var card: Sprite2D = rig.head_card
-	var held: bool = hold.released < 0 and RivetClawSheet.shows(card, RivetClawSheet.GRAB)
-	var flying: bool = landed < 0
-	body.z_as_relative = not flying
-	body.z_index = 0
-	if flying:
-		body.z_index = _z_of(card) + (-1 if hold.octant() in [5, 6, 7] and held else 1)
-	if _fingers == null:
-		_fingers = Polygon2D.new()
-		_fingers.z_as_relative = false
-		body.add_sibling(_fingers)
-	_fingers.visible = held
-	if held:
-		_overlay(card)
-
-
-func _overlay(card: Sprite2D) -> void:
-	var cell: Vector2 = card.texture.get_size() / Vector2(card.hframes, card.vframes)
-	var fist: Vector2 = RivetClawSheet.fist_px(card.frame_coords)
-	var ring: PackedVector2Array = PackedVector2Array()
-	var texels: PackedVector2Array = PackedVector2Array()
-	for i: int in 20:
-		var p: Vector2 = fist + Vector2.from_angle(TAU * i / 20.0) * CLAW_PX
-		p = p.clamp(Vector2.ZERO, cell)
-		@warning_ignore_start("return_value_discarded")
-		texels.append(p + Vector2(card.frame_coords) * cell)
-		ring.append(card.offset + (Vector2(cell.x - p.x, p.y) if card.flip_h else p))
-		@warning_ignore_restore("return_value_discarded")
-	_fingers.texture = card.texture
-	_fingers.polygon = ring
-	_fingers.uv = texels
-	_fingers.global_transform = card.global_transform
-	_fingers.z_index = _z_of(card) + 2
-	_fingers.self_modulate = card.self_modulate
+	_claw.layer(body, hold, landed < 0)
 
 
 ## A thrown body bleeds where it comes down, not where it was seized.
 func bleed(body: FinaleBody, ground: KillGround, ppm: float) -> void:
 	ground.visible = landed >= 0
 	ground.position = body.ground + end - ground.mark.at * ppm
-
-
-static func _z_of(item: CanvasItem) -> int:
-	var z: int = 0
-	var at: CanvasItem = item
-	while at != null:
-		z += at.z_index
-		if not at.z_as_relative:
-			break
-		at = at.get_parent() as CanvasItem
-	return z
