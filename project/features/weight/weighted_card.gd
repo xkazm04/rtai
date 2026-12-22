@@ -1,0 +1,37 @@
+class_name WeightedCard
+extends RefCounted
+## n43 weight (render only): PoseCarry on a body that is drawn by Sprite2Ds (King's bust and pose
+## cards, Torque's card, a street machine's). Call `step` once the host has placed its sprite for
+## the frame; while the limbs travel the sprite draws the bent drawing, else its own.
+
+var carry: PoseCarry = null
+var _tick: int = -1
+var _ground: Vector2 = Vector2.ZERO
+var _bent: bool = false
+var _heard: Dictionary[int, bool] = {}
+
+
+func _init(body: StringName) -> void:
+	carry = PoseCarry.new(body)
+
+
+## `card` shows the drawing `d` of the body at sim tick `now`.
+func step(
+	card: Sprite2D, d: PoseDrawing, now: int, kind: PoseBeat.Kind, ahead: PoseDrawing = null
+) -> void:
+	var ticks: int = 0 if _tick < 0 else maxi(now - _tick, 0)
+	_tick = now
+	_ground = d.ground
+	if not _heard.has(card.get_instance_id()):
+		_heard[card.get_instance_id()] = true
+		var err: Error = card.draw.connect(_draw.bind(card)) as Error
+		assert(err == OK)
+	carry.follow(d, kind, ticks, ahead)
+	if carry.live() or _bent:
+		card.queue_redraw()
+	_bent = carry.live()
+
+
+func _draw(card: Sprite2D) -> void:
+	if card.texture != null:
+		carry.draw_sprite(card, _ground)

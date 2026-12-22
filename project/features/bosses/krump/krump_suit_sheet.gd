@@ -45,6 +45,8 @@ const SPENDS: Array[StringName] = [&"fist_jab", &"fist_cross", &"backhand"]
 ## n39 r2: the next draw's shear about the feet (BossRecoilPose.bend: thrown by a parry, folded
 ## by the counter-strike); the body view sets it each frame.
 var bend: Transform2D = Transform2D.IDENTITY
+## n43 weight: the live suit's limbs from one cell to the next (null: the wreck, or flag off).
+var weight: KrumpWeight = null
 var _sheets: Array[Texture2D] = []
 
 
@@ -119,6 +121,26 @@ static func _own(f: BossFight, a: BossAttack) -> Vector2i:
 	return NO_CELL
 
 
+## n43 weight: the cell this tell strikes in, or NO_CELL (it has none of its own).
+static func strike_cell(f: BossFight) -> Vector2i:
+	if f.state != BossFight.State.WINDUP or f.attack == null or not BossPoseFlag.on():
+		return NO_CELL
+	if f.attack.id in FISTS:
+		return Vector2i(Sheet.MOVES, Move.PUNCH)
+	if KrumpPose.stomps(f.attack):
+		return Vector2i(Sheet.ACTS, Act.STOMP_DOWN)
+	return Vector2i(Sheet.ACTS, Act.CHARGE) if KrumpPose.charges(f.attack) else NO_CELL
+
+
+## n43 weight: his beat, and the cell he is about to strike in.
+func weigh(f: BossFight, parried: bool) -> void:
+	if weight == null:
+		return
+	var goal: Vector2i = strike_cell(f)
+	var tex: Texture2D = _sheets[goal.x] if goal.x >= 0 else null
+	weight.read(f, parried or BossHurt.counter_age(f) >= 0, tex, goal.y)
+
+
 ## One cell standing on `at` (m) facing `facing`.
 func draw(ci: CanvasItem, at: Vector2, facing: Vector2, of: Vector2i, tint: Color) -> void:
 	var sheet: Texture2D = _sheets[of.x]
@@ -135,13 +157,14 @@ func draw(ci: CanvasItem, at: Vector2, facing: Vector2, of: Vector2i, tint: Colo
 	var w: float = h * cell_px.x / cell_px.y
 	var src: Rect2 = Rect2(Vector2(KrumpBodyView.column(facing), of.y) * cell_px, cell_px)
 	var flip: float = -1.0 if facing.x < 0.0 else 1.0
-	ci.draw_set_transform_matrix(
-		(
-			Transform2D(0.0, KrumpDraw.px(at))
-			* bend
-			* Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
-		)
+	var stand: Transform2D = (
+		Transform2D(0.0, KrumpDraw.px(at))
+		* bend
+		* Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
 	)
 	var dest: Rect2 = Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h))
+	if weight != null and weight.draw(ci, sheet, src, stand * KrumpWeight.fit(dest, src), tint):
+		return
+	ci.draw_set_transform_matrix(stand)
 	ci.draw_texture_rect_region(sheet, dest, src, tint)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

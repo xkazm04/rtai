@@ -1,0 +1,68 @@
+class_name PoseBeat
+extends RefCounted
+## n43 weight (render only): how a body travels into its next drawing. `pull` is the spring's rate
+## (radians a tick: a body is most of the way there in about 2.5 / pull ticks), `damp` its
+## damping (under 1 it goes past and comes back: momentum), `linger` how many ticks the old
+## drawing may stay on screen while the limbs are still nearer to it than to the new one, and
+## `reach` the most of the way a blow still has to go on the tick it lands.
+
+enum Kind { TELL, STRIKE, SPENT, REST, HURT, TURN, STEP }
+
+## How heavy a body is: its rates are the table's divided by this.
+const MASS: Dictionary[StringName, float] = {
+	&"king": 1.15, &"torque": 0.9, &"suit": 1.4, &"general": 0.85, &"machine": 0.8
+}
+const PULL: Dictionary[Kind, float] = {
+	Kind.TELL: 0.5,
+	Kind.STRIKE: 1.05,
+	Kind.SPENT: 0.42,
+	Kind.REST: 0.34,
+	Kind.HURT: 0.62,
+	Kind.TURN: 0.8,
+	Kind.STEP: 0.55,
+}
+const DAMP: Dictionary[Kind, float] = {
+	Kind.TELL: 0.8,
+	Kind.STRIKE: 0.5,
+	Kind.SPENT: 0.75,
+	Kind.REST: 0.95,
+	Kind.HURT: 0.45,
+	Kind.TURN: 0.9,
+	Kind.STEP: 0.9,
+}
+const LINGER: Dictionary[Kind, int] = {
+	Kind.TELL: 3,
+	Kind.STRIKE: 0,
+	Kind.SPENT: 5,
+	Kind.REST: 6,
+	Kind.HURT: 2,
+	Kind.TURN: 1,
+	Kind.STEP: 2,
+}
+## Ticks before a blow lands in which the limbs already set out, and how far they may get.
+const SET_OUT: int = 3
+const SET_OUT_K: float = 0.5
+const LAND_K: float = 0.14
+
+
+static func pull(kind: Kind, body: StringName) -> float:
+	return PULL[kind] / MASS.get(body, 1.0)
+
+
+## The beat of a boss whose drawing changes on this tick of fight `f`.
+static func of(f: BossFight, hurt: bool) -> Kind:
+	if hurt or f.state == BossFight.State.DOWN:
+		return Kind.HURT
+	match f.state:
+		BossFight.State.WINDUP:
+			return Kind.TELL
+		BossFight.State.ACTIVE:
+			return Kind.STRIKE
+		BossFight.State.RECOVER:
+			return Kind.SPENT
+	return Kind.REST
+
+
+## A blow is about to land: the limbs may set out for it.
+static func sets_out(f: BossFight) -> bool:
+	return f.state == BossFight.State.WINDUP and f.locked and f.tell_left() <= SET_OUT

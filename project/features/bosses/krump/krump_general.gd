@@ -59,10 +59,16 @@ const NO_ROW: int = -1
 ## sparks and rings at game zoom; and the cells it rims.
 const RIM_PX: float = 4.0
 const RIM_ROWS: Array[int] = [Row.REEL, Row.STRUCK, Row.KNEEL, Row.COVER]
+## n43 weight: the tell's pose -> the pose it strikes in, on a sheet of the same cells.
+const STRIKES: Dictionary[int, int] = {
+	Row.WIND_CUT: Row.CUT, Row.WIND_LUNGE: Row.LUNGE, Row.WIND_BACK: Row.CUT_BACK
+}
 
 ## n39 r2: the next draw's shear about the feet (BossRecoilPose.bend: thrown by a parry, folded
 ## by the counter-strike); the body view sets it each frame.
 var bend: Transform2D = Transform2D.IDENTITY
+## n43 weight: his limbs from one cell to the next (null: flag off).
+var weight: KrumpWeight = null
 var _walk: Texture2D = null
 var _fence: Texture2D = null
 var _tells: Texture2D = null
@@ -132,6 +138,15 @@ static func hurt_row(f: BossFight, stance: BossStance, pose: int) -> int:
 	return Row.REEL if BossHurt.parried(f, stance) or open else pose
 
 
+## n43 weight: his beat, and the sheet and line `pose` is about to strike in.
+func weigh(f: BossFight, pose: int) -> void:
+	if weight == null:
+		return
+	var goal: Array = _sheet_of(STRIKES[pose]) if STRIKES.has(pose) else [null, 0, 0]
+	var tex: Texture2D = goal[0]
+	weight.read(f, pose in RIM_ROWS, tex, goal[1])
+
+
 ## The sheet and its line for fence pose `pose` (a missing later sheet falls back a sheet).
 func _sheet_of(pose: int) -> Array:
 	if pose >= FIRST_REEL and _reels != null:
@@ -161,14 +176,15 @@ func draw(ci: CanvasItem, at: Vector2, facing: Vector2, cell_of: Vector2i, tint:
 	var w: float = h * cell.x / cell.y
 	var src: Rect2 = Rect2(Vector2(KrumpBodyView.column(facing), line) * cell, cell)
 	var flip: float = -1.0 if facing.x < 0.0 else 1.0
-	ci.draw_set_transform_matrix(
-		(
-			Transform2D(0.0, KrumpDraw.px(at))
-			* bend
-			* Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
-		)
+	var stand: Transform2D = (
+		Transform2D(0.0, KrumpDraw.px(at))
+		* bend
+		* Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
 	)
 	var dst: Rect2 = Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h))
+	if weight != null and weight.draw(ci, sheet, src, stand * KrumpWeight.fit(dst, src), tint):
+		return
+	ci.draw_set_transform_matrix(stand)
 	if pose in RIM_ROWS and BossPoseFlag.on():
 		_rim(ci, sheet, dst, src, tint.a)
 	ci.draw_texture_rect_region(sheet, dst, src, tint)

@@ -36,6 +36,7 @@ const SHOULDER_PX: float = 128.0
 var size_k: float = 1.0
 var gait: TorqueGait = TorqueGait.new()
 var tell: TorquePose = TorquePose.new()
+var weight: TorqueWeight = TorqueWeight.new()
 var _stand_in: Fighter = Fighter.new()
 var _tick: int = -1
 var _at: Vector2 = Vector2.INF
@@ -61,6 +62,7 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	if air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
 		frame_coords.y = STRIDES[gait.bounds % STRIDES.size()]
 	_place_card(f, moves, down)
+	weight.follow(self, f)  # n43: his limbs travel from the last drawing to this one
 
 
 func _select_pose(f: BossFight, moves: TorqueMoves, down: int) -> void:

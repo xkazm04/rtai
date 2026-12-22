@@ -1,0 +1,45 @@
+# n43 weight: journal
+
+## Design note (00:40)
+
+**What is there now.** Every boss and machine is a small book of finished drawings. Night 39 gave each blow its own wind-up,
+strike and recovery, so the tells are easy to tell apart. But the change from one drawing to the next happens inside one tick.
+King goes from "arms straight up" to "bent double with the arms in the floor" in 16 ms, and Torque's gun arm crosses his body with no travel.
+A parry is the same: the recoil is at its full distance on the tick it happens and then only fades.
+
+**The worst things a player notices**
+1. A blow has no path. The fist is up, then it is down; there is nothing to follow, so the hit has no mass.
+2. A parried boss is teleported back and slides home. He is not thrown.
+3. The robot thug's claw jumps about 70 px across his body in one tick (night 42 measured it).
+
+**Prediction.** By morning the largest change of outline in one tick falls by at least half on King, Torque and Krump, while the
+wind-ups stay as far apart as today and every tell and strike begins on the same tick. One can tell by stepping a parried slam
+frame by frame: the arms have a path, the body goes past its rest and comes back.
+
+**Two rivals.**
+- A, *carry the card*: at a change of drawing, fit the new card (move, turn, stretch, shear) to the outline of the old one and let that fit decay.
+- B, *carry the limbs*: nine to eleven marks per drawing (head, hands, shoulders, hem, feet). At a change every mark keeps its place and speed and is
+  pulled to its place in the new drawing by a damped spring, and one drawing at a time is bent through the marks.
+
+## Cycle 1 (00:45 - 01:25): the King, and what the first picture taught
+
+First run in the game (travel lab, King, 5 blows, facings east and south): into a tell 0.29 -> 0.10
+of the outline a tick, back to rest 0.29 -> 0.14. The worst thing was the parry: carried mark by
+mark from bent double to thrown back, his marks changed order on the way and he was drawn as a
+sliver for three ticks. Cause: a big turn of the whole body cannot be made out of eleven points
+that each go straight.
+
+Fix, and the end of the "two rivals" question in the form it was asked: the body now turns as
+ONE stiff piece (rival A, the best fit of turn, shift and part of the scale), and each limb pulls
+away from that piece on a leash (rival B), the feet on a longer one. A bend that would fold the
+paper is eased back to the stiff piece. An arm swung across the body hardly counts in the fit, or
+the winch fell over backwards after its own claw. `tests/unit/test_pose_carry.gd` proves that no
+change between any two drawings of the King's blows or the suit's acts folds.
+
+Marks are now on every drawing of the King, Torque, the suit, the general, the thug (55 degree
+view), the winch, the lobber, the snapper and the pouncer: 26 sheets, read off by hand on a ruled
+view and checked by drawing them back on the sheets.
+
+State at this commit: 25 unit tests green over the carry, the suit's sheet and the King's footing.
+Seen in the game: the King only, with the first version of the bend. Torque, Krump and the street
+machines are wired and their in-betweens looked at offline, not yet in the game.
