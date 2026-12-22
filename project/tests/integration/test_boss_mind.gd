@@ -119,3 +119,21 @@ func test_a_run_that_began_with_a_memory_replays_exactly() -> void:
 	var again: ReplayLog = s.world.loop().replay(ReplayLog.load_file(path))
 	s.close()
 	assert_eq(tape.first_divergence(again), "")
+
+
+func test_he_does_not_hold_a_blow_for_a_rivet_who_rolls_straight_back() -> void:
+	var m: BossMind = BossMind.new(&"king", RngRegistry.new(1).stream(&"mind_test"))
+	var f: BossFight = BossFight.new(
+		BossSpec.shipped(&"king"), RngRegistry.new(1).stream(&"fight_test"), Vector2.ZERO
+	)
+	for side: StringName in [BossMemory.AWAY, BossMemory.LEFT]:
+		m.sees.memory = BossMemory.new()
+		for i: int in 8:
+			BossMemory.add(m.sees.memory.answers, BossMemory.ROLL, m.table.keep)
+			BossMemory.add(m.sees.memory.sides, side, m.table.keep)
+		var kinds: Dictionary[StringName, bool] = {}
+		f.attack = f.spec.attacks[&"press_jab"]
+		for i: int in 40:
+			kinds[m._choose(f)] = true
+		assert_eq(kinds.has(BossBet.CUT), side == BossMemory.LEFT)
+		assert_false(kinds.has(BossBet.HOLD), String(side))

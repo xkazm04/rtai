@@ -130,7 +130,7 @@ the brain, so with `--boss-brain=off` there is none.
   step, took), the side he left by (his own left or right, facing the boss) and, on a held beat, whether he pressed
   on the count of the tell or waited for the release. Nothing is read while the blow can still be changed.
 - `BossMemory` keeps those as faded counts in whole thousandths; `BossInsight` says what they mean. A half is no read.
-- `BossBet` plays a read on one blow: HOLD stops the tell just after the lock, CUT steps across and aims where the
+- `BossBet` plays a read on one blow: HOLD stops the tell about when the aim locks, CUT steps across and aims where the
   roll will end, before the lock. From the lock nothing moves. The blow after a bet is always an honest one.
 - A bet lost to a changed habit costs him: his recovery is held open, he goes on past Rivet, and half of the read is gone.
 - `RunMemory` (core/replay) keeps the record by boss id for the launch: it fades by `retry_keep` at a death and at a

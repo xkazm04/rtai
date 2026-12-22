@@ -32,6 +32,11 @@ func on_count() -> float:
 	return BossMemory.share(memory.beats, BossMemory.COUNT, 2.0)
 
 
+## He rolls straight back: a blow held for him falls where he no longer is.
+func retreats() -> bool:
+	return _habit(memory.sides, table.side_floor) == BossMemory.AWAY
+
+
 ## How sure he may be of `id` in `group`, 0..1: a coin's toss (a half) is no read at all.
 func sure(group: Dictionary[StringName, int], id: StringName) -> float:
 	return clampf(BossMemory.share(group, id, 2.0) * 2.0 - 1.0, 0.0, 1.0)

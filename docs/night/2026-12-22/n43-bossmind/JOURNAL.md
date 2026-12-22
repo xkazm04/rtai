@@ -161,3 +161,18 @@ Seen in the same runs, to fix next: Torque holds his cross against a player who 
 
 Clips `krump-switch-on/off` are NOT usable yet: the film shows Krump down and being hit at a moment where the lab's run
 of the same seed has him swinging. Being compared.
+
+## Cycle 7 (04:35): 21 ticks was wrong, 19 is right; no bet on a player who is already gone
+
+*Correction to cycle 6.* I set the hold to 21 ticks on reasoning. Torque's runs then showed it was worse for the
+reacting player. The parry window is 8 ticks wide, so the setting only chooses which reactions fit: 16 failed the slow
+ones, 21 the quick ones. 19 ticks (.32 s) takes a press 183 to 317 ms after the release. Held blows on Krump (phase 3)
+and Torque (phase 1), parried by the reacting player: 18 of 21 at 16 ticks, 12 of 19 at 21, 24 of 27 at 19 (seeds 1-4,
+1-4 and 1-5). The player deaf to the hold was hit by every one at each setting (76 of 76 at 19).
+
+*The wasted bet is gone.* A player who rolls straight back is no longer held against (`BossInsight.retreats`). Torque
+against the parry on the count: bets that got through from 47 % to 100 %, with fewer bets (22 % to 10 % of blows).
+
+*The bad clip explained.* The film scene and the lab play the same fight blow for blow (checked on 21 exchanges). The
+clip was off because the reacting bot, added between planning and filming, draws one more number per blow. Both Krump
+clips are being filmed again on this commit.

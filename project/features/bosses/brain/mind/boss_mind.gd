@@ -132,7 +132,8 @@ func _choose(f: BossFight) -> StringName:
 	var leaves: bool = does == BossMemory.ROLL or does == BossMemory.STEP
 	if leaves and by != &"" and BossBet.can_cut(f, a):
 		return BossBet.CUT if _rolls(sees.sure(sees.memory.sides, by)) else &""
-	var presses: bool = (does == BossMemory.PARRY and a.parryable) or does == BossMemory.ROLL
+	var rolls: bool = does == BossMemory.ROLL and not sees.retreats()
+	var presses: bool = (does == BossMemory.PARRY and a.parryable) or rolls
 	if presses and BossBet.can_hold(a):
 		return BossBet.HOLD if _rolls(sees.count_sure()) else &""
 	return BossBet.NONE
