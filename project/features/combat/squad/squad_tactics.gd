@@ -28,7 +28,7 @@ var sight: SquadSight = SquadSight.new()
 var car: SquadCar = SquadCar.new()
 var n40: SquadN40 = SquadN40.shipped()  # n40 --squad-n40 (null = off)
 var memory: SquadMemory = SquadMemory.shipped()  # n43 --hunters-n43 (null = off)
-var playbook: SquadPlaybook = SquadPlaybook.new() if memory != null else null  # n43
+var playbook: SquadPlaybook = SquadPlaybook.shipped(memory)  # n43 --hunters-plans (null = off)
 var aside: SquadAside = SquadAside.new()  # n43: a last winch fights by the rules before n43
 
 
@@ -51,6 +51,8 @@ func plan(pit: EnemyPit, map: GuardRouteMap, arena: CombatArena) -> void:
 	sight.note(pit, memory)
 	if playbook != null:
 		playbook.note(arena, pit, memory)
+	if memory != null:
+		memory.shout.note(pit, memory)
 	var squad: ArenaSquad = arena.squad_ai
 	if reconsider:
 		SquadDecision.observe(arena)

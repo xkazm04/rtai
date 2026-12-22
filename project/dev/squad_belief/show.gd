@@ -96,7 +96,9 @@ func _trace_line(arena: CombatArena) -> void:
 	var tactics: SquadTactics = arena.squad_ai.pit.tactics
 	var knows: SquadMemory = tactics.memory if tactics != null else null
 	var spot: Vector2 = knows.spot if knows != null else at
-	var plan: String = String(tactics.playbook.plan) if knows != null else "-"
+	var plan: String = "-"
+	if tactics != null and tactics.playbook != null:
+		plan = String(tactics.playbook.plan)
 	var head: Array = [arena.tick, at.x, at.y, spot.x, spot.y, plan, " ".join(parts)]
 	Log.info("show", "%d R%.1f,%.1f B%.1f,%.1f %s %s" % head)
 

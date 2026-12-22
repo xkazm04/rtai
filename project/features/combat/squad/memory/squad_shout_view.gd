@@ -15,9 +15,9 @@ const LEAN: float = -0.06
 
 static func paint(view: Node2D, arena: CombatArena) -> void:
 	var tactics: SquadTactics = arena.squad_ai.pit.tactics if arena.squad_ai != null else null
-	if tactics == null or tactics.playbook == null:
+	if tactics == null or tactics.memory == null:
 		return
-	var shout: SquadShout = tactics.playbook.shout
+	var shout: SquadShout = tactics.memory.shout
 	if not shout.live(arena.tick):
 		return
 	for h: Fighter in arena.hostiles:

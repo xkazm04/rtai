@@ -24,6 +24,7 @@ const GUESS_MPS: float = 2.0
 
 var ears: SquadEars = SquadEars.new()
 var search: SquadSearch = SquadSearch.new()
+var shout: SquadShout = SquadShout.new()
 ## The last place he was seen or heard, how the squad knows it, and the tick it learned that.
 var spot: Vector2 = Vector2.INF
 var how: How = How.NONE

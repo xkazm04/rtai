@@ -25,6 +25,9 @@ const KINDS: Array[StringName] = [
 	&"snapper"
 ]
 const ON: PackedStringArray = ["--n42=on", "--n41=on", "--n40=on", "--n39=on", "--hunters-n43=on"]
+const PLANS: PackedStringArray = [
+	"--n42=on", "--n41=on", "--n40=on", "--n39=on", "--hunters-n43=on", "--hunters-plans=on"
+]
 
 
 func after_each() -> void:
@@ -232,14 +235,14 @@ func _winch_track(flags: PackedStringArray, mate: StringName) -> PackedVector2Ar
 
 func test_the_last_winch_fights_by_the_rules_before_n43() -> void:
 	var off: PackedStringArray = ["--n42=on", "--n41=on", "--n40=on", "--n39=on"]
-	assert_eq(_winch_track(ON, &""), _winch_track(off, &""), "alone: step for step as before")
+	assert_eq(_winch_track(PLANS, &""), _winch_track(off, &""), "alone: step for step as before")
 	assert_ne(
-		_winch_track(ON, &"patrol_cop"), _winch_track(off, &"patrol_cop"), "with a mate he hunts"
+		_winch_track(PLANS, &"patrol_cop"), _winch_track(off, &"patrol_cop"), "with a mate he hunts"
 	)
 
 
 func test_the_memory_comes_back_with_the_next_foe() -> void:
-	LaunchArgs.parse(ON)
+	LaunchArgs.parse(PLANS)
 	var arena: CombatArena = _arena([])
 	@warning_ignore("return_value_discarded")
 	arena.squad_ai.spawn_member(arena, Vector2(12, 0), &"winch")
@@ -252,3 +255,16 @@ func test_the_memory_comes_back_with_the_next_foe() -> void:
 	_step(arena, 2)
 	assert_not_null(tactics.memory, "a mate came")
 	assert_not_null(tactics.playbook, "a mate came")
+
+
+func test_a_lost_squad_says_so_with_the_plans_off() -> void:
+	LaunchArgs.parse(ON)
+	var arena: CombatArena = _arena([Rect2(-2, -6, 4, 12)])
+	arena.rivet.pos = Vector2(-8, 0)
+	var cop: Fighter = arena.squad_ai.spawn_member(arena, Vector2(12, 0), &"patrol_cop")
+	for tick: int in range(1, 121):
+		_step(arena, tick)
+	var tactics: SquadTactics = arena.squad_ai.pit.tactics
+	assert_null(tactics.playbook)
+	assert_eq(tactics.memory.shout.key, SquadShout.LOST)
+	assert_eq(tactics.memory.shout.who, cop.id)

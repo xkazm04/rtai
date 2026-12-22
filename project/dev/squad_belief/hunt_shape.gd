@@ -79,7 +79,7 @@ func _follow(arena: CombatArena, squad: ArenaSquad) -> void:
 
 
 func _book(arena: CombatArena, pit: EnemyPit) -> SquadPlaybook:
-	if LaunchArgs.on(SquadMemory.FLAG):
+	if LaunchArgs.on(SquadMemory.FLAG) and LaunchArgs.on(SquadPlaybook.FLAG):
 		return pit.tactics.playbook
 	if _ghost == null:
 		_ghost = SquadPlaybook.new()

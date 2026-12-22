@@ -1,7 +1,8 @@
 class_name SquadPlaybook
 extends RefCounted
-## n43 hunters: which of the squad's own tactics it fights with, picked from how he plays
-## (SquadHabits). Every plan is one of the things the squad could already do, held on to:
+## n43 `--hunters-plans` (needs `--hunters-n43`; null when off): which of the squad's own tactics
+## it fights with, picked from how he plays (SquadHabits). Every plan is one of the things the
+## squad could already do, held on to:
 ##   RING     no habit: the slots round him, as before
 ##   BEHIND   he turtles: the slots split into two groups on opposite sides of him, so whichever
 ##            way he turns the guard somebody is at his back; two gunmen run there (SquadTurtle)
@@ -12,6 +13,7 @@ extends RefCounted
 ## It is told: one man turns to the others and calls it (SquadCall), with a word over his head
 ## (SquadShout). It ends when the habit does.
 
+const FLAG: String = "--hunters-plans"
 const RING: StringName = &"ring"
 const BEHIND: StringName = &"behind"
 const FLUSH: StringName = &"flush"
@@ -45,6 +47,7 @@ const RUN_MPS: float = 0.6
 
 var habits: SquadHabits = SquadHabits.new()
 var call: SquadCall = SquadCall.new()
+## The squad's one line at a time: the memory's, which says what it lost and found (`shipped`).
 var shout: SquadShout = SquadShout.new()
 var standoff: SquadStandoff = SquadStandoff.new()
 var plan: StringName = RING
@@ -59,12 +62,20 @@ var _back: float = NAN
 var _side: float = NAN
 
 
+## The plans over what `knows` holds; null with either flag off.
+static func shipped(knows: SquadMemory) -> SquadPlaybook:
+	if knows == null or not LaunchArgs.on(FLAG):
+		return null
+	var book: SquadPlaybook = SquadPlaybook.new()
+	book.shout = knows.shout
+	return book
+
+
 ## Once per tick from SquadTactics.plan, on what the squad knows.
 func note(arena: CombatArena, pit: EnemyPit, knows: SquadMemory) -> void:
 	_brief(pit)
 	if _uncalled:
 		_call(pit)
-	shout.note(pit, knows)
 	standoff.note(arena, pit, knows.blind)
 	if knows.blind > 0:
 		habits.missed()

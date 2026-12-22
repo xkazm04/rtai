@@ -41,7 +41,7 @@ func note(arena: CombatArena, pit: EnemyPit, busy: Callable, map: GuardRouteMap 
 	var up: bool = arena.guard != null and arena.guard.up()
 	var play: SquadPlaybook = pit.tactics.playbook if pit.tactics != null else null
 	var called: bool = play != null and play.goes_round() and pit.tactics.memory.blind == 0
-	if play != null:
+	if SquadMemory.of(pit) != null:
 		up = up and pit.tactics.memory.blind == 0  # n43: nobody sees the guard: nobody answers it
 	_called = called
 	_open = play.run_to(pit, map, RING_M) if called and play.aims() else NAN

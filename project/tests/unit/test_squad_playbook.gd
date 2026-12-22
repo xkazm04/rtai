@@ -2,7 +2,12 @@ extends GutTest
 ## n43 --hunters-n43: the squad reads how he fights (SquadHabits) and picks another of its own
 ## tactics (SquadPlaybook), tells it, drops it when he changes, and never attacks in greater number.
 
-const ON: PackedStringArray = ["--n42=on", "--n41=on", "--n40=on", "--n39=on", "--hunters-n43=on"]
+const SENSES: PackedStringArray = [
+	"--n42=on", "--n41=on", "--n40=on", "--n39=on", "--hunters-n43=on"
+]
+const ON: PackedStringArray = [
+	"--n42=on", "--n41=on", "--n40=on", "--n39=on", "--hunters-n43=on", "--hunters-plans=on"
+]
 const STREET: Rect2 = Rect2(-30, -20, 60, 40)
 
 
@@ -181,3 +186,28 @@ func test_a_stand_off_ends_with_the_gunman_coming_in() -> void:
 	pit.tick += 1
 	end.note(arena, pit, 0)
 	assert_false(end.velocity(mind, pit, arena.guard_map).is_finite(), "the first hit ends it")
+
+
+## `--n43=on` is every lane's -n43 flag. The plans are the owner's own choice on top of it.
+func test_the_night_umbrella_leaves_the_plans_off() -> void:
+	LaunchArgs.parse(PackedStringArray(["--n43=on"]))
+	assert_true(LaunchArgs.on(SquadMemory.FLAG), "the senses come with the night")
+	assert_false(LaunchArgs.on(SquadPlaybook.FLAG), "the plans do not")
+	var tactics: SquadTactics = _arena([Vector2(9, 0)]).squad_ai.pit.tactics
+	assert_not_null(tactics.memory)
+	assert_null(tactics.playbook)
+	LaunchArgs.parse(PackedStringArray(["--n43=on", "--hunters-plans=on"]))
+	assert_not_null(_arena([Vector2(9, 0)]).squad_ai.pit.tactics.playbook, "asked for by name")
+
+
+func test_plans_without_senses_are_no_plans() -> void:
+	LaunchArgs.parse(["--n42=on", "--n41=on", "--n40=on", "--n39=on", "--hunters-plans=on"])
+	assert_null(_arena([Vector2(9, 0)]).squad_ai.pit.tactics.playbook)
+
+
+func test_senses_alone_name_no_plan_to_the_conductor() -> void:
+	LaunchArgs.parse(SENSES + PackedStringArray(["--conductor-n43=on"]))
+	var arena: CombatArena = _arena([Vector2(10, 0), Vector2(11, 3), Vector2(11, -3)])
+	var before: StringName = arena.squad_ai.pit.conductor.plan()
+	_play(arena, 900, _stand)
+	assert_eq(arena.squad_ai.pit.conductor.plan(), before)
