@@ -15,31 +15,35 @@ const BUST_PX: float = 14.0
 const HEAD_INK: float = 0.55
 ## The longest shadow (px): a boss's stays inside the room's middle.
 const LONGEST_PX: float = 96.0
+## A hull's shadow may be this much longer (it starts under a body metres wide), and narrows to
+## HULL_TOP_K of its foot.
+const HULL_REACH_K: float = 1.5
+const HULL_TOP_K: float = 0.72
+const HULL_ARC: int = 9
 
 static var _index: PackedInt32Array = PackedInt32Array()
 
 var node: Node2D = null
 var id: int = 0
-
-
-static func of(n: Node2D) -> LampShadowBody:
-	var b: LampShadowBody = LampShadowBody.new()
-	b.node = n
-	b.id = n.get_instance_id()
-	return b
+## A body drawn by hand (Kronk, Krump's suit, Servo's rack) throws its hull instead of a cell: its
+## half-width and height (px) and where it stands; BossRoom keeps them. ZERO = a drawn cell.
+var hull: Vector2 = Vector2.ZERO
+var hull_at: Vector2 = Vector2.ZERO
 
 
 ## Every body on actor layer `layer`: rigs and whole-figure cards up to four levels down.
 static func collect(layer: Node) -> Array[LampShadowBody]:
 	var out: Array[LampShadowBody] = []
-	for c: Node in layer.get_children():
-		_walk(c, 0, out)
+	_walk(layer, -1, out)
 	return out
 
 
 static func _walk(n: Node, depth: int, out: Array[LampShadowBody]) -> void:
 	if n is CutRig or n is CastFarCard:
-		out.append(LampShadowBody.of(n as Node2D))
+		var b: LampShadowBody = LampShadowBody.new()
+		b.node = n as Node2D
+		b.id = n.get_instance_id()
+		out.append(b)
 		return
 	if depth >= 3:
 		return
@@ -49,6 +53,8 @@ static func _walk(n: Node, depth: int, out: Array[LampShadowBody]) -> void:
 
 ## True while the body is on screen and upright (a dead rig has a corpse's own shadow).
 func stands() -> bool:
+	if hull != Vector2.ZERO:
+		return true
 	if not is_instance_valid(node) or not node.is_visible_in_tree():
 		return false
 	var rig: CutRig = node as CutRig
@@ -57,6 +63,8 @@ func stands() -> bool:
 
 ## The ground point under the body (the actor canvas's px).
 func feet() -> Vector2:
+	if hull != Vector2.ZERO:
+		return hull_at
 	var rig: CutRig = node as CutRig
 	if rig != null:
 		return rig.global_position + RigCastShadows.card_push(rig)
@@ -76,14 +84,31 @@ func feet_m() -> Vector2:
 func figure() -> Sprite2D:
 	var rig: CutRig = node as CutRig
 	var s: Sprite2D = rig.head_card if rig != null else node as Sprite2D
+	if s != null and rig != null and s.scale == Vector2.ZERO:
+		s = _stand_in(s)  # the King's pose card draws in the bust's place
 	if s == null or s.texture == null or not s.is_visible_in_tree():
 		return null
 	var r: Rect2 = s.get_global_transform() * s.get_rect()
 	return s if r.end.y > feet().y - BUST_PX else null
 
 
+## The card shown in the place of `card` (shrunk to nothing): the tallest one beside it, or null.
+static func _stand_in(card: Sprite2D) -> Sprite2D:
+	var best: Sprite2D = null
+	for c: Node in card.get_parent().get_children():
+		var s: Sprite2D = c as Sprite2D
+		if s == null or s == card or not s.visible or s.texture == null:
+			continue
+		if best == null or s.get_rect().size.y * s.scale.y > best.get_rect().size.y * best.scale.y:
+			best = s
+	return best
+
+
 ## Draws the shadow on `ci`: away along `dir`, `len_k` body heights long, `k` strong.
 func throw_on(ci: CanvasItem, dir: Vector2, len_k: float, k: float) -> void:
+	if hull != Vector2.ZERO:
+		_throw_hull(ci, dir, minf(len_k * hull.y, LONGEST_PX * HULL_REACH_K), k)
+		return
 	var s: Sprite2D = figure()
 	var at: Vector2 = feet()
 	if s == null:
@@ -153,4 +178,20 @@ func _throw_parts(ci: CanvasItem, at: Vector2, dir: Vector2, hip: float, k: floa
 		out.append(at + p)
 		@warning_ignore("return_value_discarded")
 		cols.append(Color(up, 0.0, 0.0, k * lerpf(1.0, HEAD_INK, up)))
+	ci.draw_polygon(out, cols)
+
+
+## The hull's shadow: from half round its foot to half round its narrower top, `reach` px away.
+func _throw_hull(ci: CanvasItem, dir: Vector2, reach: float, k: float) -> void:
+	var out: PackedVector2Array = PackedVector2Array()
+	var cols: PackedColorArray = PackedColorArray()
+	for end: int in 2:
+		for i: int in HULL_ARC:
+			var a: float = PI * (0.5 + float(i) / (HULL_ARC - 1)) + PI * end
+			var r: float = hull.x * (HULL_TOP_K if end == 1 else 1.0)
+			var p: Vector2 = Vector2.from_angle(dir.angle() + a) * r + dir * reach * end
+			@warning_ignore("return_value_discarded")
+			out.append(hull_at + p)
+			@warning_ignore("return_value_discarded")
+			cols.append(Color(float(end), 0.0, 0.0, k * (HEAD_INK if end == 1 else 1.0)))
 	ci.draw_polygon(out, cols)

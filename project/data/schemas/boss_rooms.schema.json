@@ -1,0 +1,187 @@
+{
+  "$id": "gtai.boss_rooms/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "rooms": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "doc": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "phases": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "grade": {
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                },
+                "hull_m": {
+                  "items": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 8,
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "id": {
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                },
+                "lights": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "after_s": {
+                        "maximum": 5,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "aim": {
+                        "enum": [
+                          "boss",
+                          "rivet",
+                          "mid"
+                        ],
+                        "type": "string"
+                      },
+                      "at": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "blink_s": {
+                        "maximum": 10,
+                        "minimum": 0.7,
+                        "type": "number"
+                      },
+                      "car": {
+                        "maximum": 8,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "deg": {
+                        "maximum": 360,
+                        "minimum": -360,
+                        "type": "number"
+                      },
+                      "follow": {
+                        "enum": [
+                          "boss",
+                          "rivet",
+                          "mid"
+                        ],
+                        "type": "string"
+                      },
+                      "kind": {
+                        "pattern": "^[a-z][a-z0-9_]*$",
+                        "type": "string"
+                      },
+                      "prop": {
+                        "enum": [
+                          "drum",
+                          "flame",
+                          "lamp"
+                        ],
+                        "type": "string"
+                      },
+                      "prop_at": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "speed_mps": {
+                        "maximum": 40,
+                        "minimum": 0.1,
+                        "type": "number"
+                      },
+                      "sway_m": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "maxItems": 2,
+                        "minItems": 2,
+                        "type": "array"
+                      },
+                      "sway_s": {
+                        "maximum": 60,
+                        "minimum": 0.4,
+                        "type": "number"
+                      },
+                      "sweep_deg": {
+                        "maximum": 180,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "sweep_s": {
+                        "maximum": 60,
+                        "minimum": 0.5,
+                        "type": "number"
+                      },
+                      "turn_dps": {
+                        "maximum": 360,
+                        "minimum": 1,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "at"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 12,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "id",
+                "grade",
+                "lights"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "doc",
+          "phases"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.boss_rooms/1"
+    }
+  },
+  "required": [
+    "schema",
+    "doc",
+    "rooms"
+  ],
+  "type": "object"
+}

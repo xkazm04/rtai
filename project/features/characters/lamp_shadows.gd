@@ -31,6 +31,8 @@ static var _mat: ShaderMaterial = null
 var cast: LightCast = LightCast.shipped()
 ## Bodies that throw a shadow this frame (tests and the journal's counts read it).
 var thrown: int = 0
+## Bodies no walk of the layer can find (a boss drawn by hand): BossRoom adds and moves them.
+var extra: Array[LampShadowBody] = []
 var _layer: Node = null
 var _lights: LightLayer = null
 var _bodies: Array[LampShadowBody] = []
@@ -50,6 +52,14 @@ static func attach(layer: Node) -> void:
 	s.process_priority = 101  # after the rigs and the depth sort have posed this frame
 	s.material = shared_material()
 	layer.add_child(s)
+
+
+## The shadows on actor `layer`, or null (the flag off).
+static func on_layer(layer: Node) -> LampShadows:
+	for c: Node in layer.get_children():
+		if c is LampShadows:
+			return c as LampShadows
+	return null
 
 
 static func shared_material() -> ShaderMaterial:
@@ -82,6 +92,7 @@ func _process(_delta: float) -> void:
 	if absi(tick - _looked) >= LOOK_EVERY:
 		_looked = tick
 		_bodies = LampShadowBody.collect(_layer)
+		_bodies.append_array(extra)
 	if tick != _tick:
 		_step(lights, tick, maxi(tick - _tick, 1) if _tick >= 0 else 1)
 		_tick = tick

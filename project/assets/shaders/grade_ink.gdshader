@@ -13,6 +13,7 @@ shader_type canvas_item;
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform float paper_level = 1.0;  // luminance the paper (l = 1) prints at
 uniform float gamma = 1.0;        // > 1 sinks the mids and darks faster than the paper
+uniform float warmth = 0.0;       // n43 light: -1..1, the print leans cool or warm; accents and lit ground keep their own hue
 uniform float accent_keep = 0.0;  // 0..1: how much of an accent pixel escapes the grade
 uniform float verm_gate = 0.31;   // palette.json gates (PaletteTokens.classify)
 uniform float teal_gate = 0.26;
@@ -37,6 +38,7 @@ void fragment() {
 	float blue = (c.b - max(c.r, c.g)) / blue_gate;
 	float accent = smoothstep(0.6, 1.0, max(max(verm, teal), blue));
 	f = mix(f, 1.0, accent * accent_keep);
+	float lean = warmth * (1.0 - accent);
 	if (light_n > 0) {
 		vec2 fw = FRAGCOORD.xy + world_px;
 		vec2 m = (inv_x * fw.x + inv_y * fw.y) / 32.0;
@@ -47,6 +49,8 @@ void fragment() {
 			cover = max(cover * (1.0 - wet_pool * streak_on * road), streak_cover(m) * streak_on * road);
 		}
 		f = mix(f, 1.0, cover * light_relief);
+		lean *= 1.0 - 0.7 * cover;
 	}
-	COLOR = vec4(c * min(f, 1.0), 1.0);
+	c *= mix(vec3(1.0), lean > 0.0 ? vec3(1.05, 0.95, 0.78) : vec3(0.84, 0.94, 1.08), abs(lean));
+	COLOR = vec4(min(c * min(f, 1.0), vec3(1.0)), 1.0);
 }

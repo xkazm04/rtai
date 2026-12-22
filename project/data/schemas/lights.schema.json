@@ -116,6 +116,11 @@
             "maximum": 1,
             "minimum": 0.05,
             "type": "number"
+          },
+          "warmth": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
           }
         },
         "required": [

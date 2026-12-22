@@ -53,6 +53,36 @@
     },
     {
       "gain": 1,
+      "h_m": 4,
+      "id": "room_bay",
+      "reach_m": 18
+    },
+    {
+      "gain": 1,
+      "h_m": 5,
+      "id": "room_beam",
+      "reach_m": 26
+    },
+    {
+      "gain": 1,
+      "h_m": 1.8,
+      "id": "room_fire",
+      "reach_m": 11
+    },
+    {
+      "gain": 1,
+      "h_m": 1.5,
+      "id": "room_head",
+      "reach_m": 20
+    },
+    {
+      "gain": 0.75,
+      "h_m": 9,
+      "id": "room_source",
+      "reach_m": 60
+    },
+    {
+      "gain": 1,
       "h_m": 3.6,
       "id": "shop_spill",
       "reach_m": 12

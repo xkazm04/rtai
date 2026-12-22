@@ -14,7 +14,7 @@ const GRADE_SHADER: String = "res://assets/shaders/grade_ink.gdshader"
 ## Photosensitivity: at most 3 flashes a second (WCAG 2.3.1, Harding), whatever the table says.
 const MAX_FLASH_HZ: float = 3.0
 ## A grade row's shader uniforms (lights.json `grades`).
-const GRADE_KEYS: Array[StringName] = [&"paper_level", &"gamma", &"accent_keep"]
+const GRADE_KEYS: Array[StringName] = [&"paper_level", &"gamma", &"accent_keep", &"warmth"]
 const AGE_EPS: float = 0.004  # below this page age the grade rect does not draw for it
 
 var kinds: Dictionary[StringName, Dictionary] = {}
@@ -78,7 +78,7 @@ func set_grade(id: StringName) -> void:
 	var row: Dictionary = grades.get(grade, {})
 	var mat: ShaderMaterial = _grade.material
 	for key: StringName in GRADE_KEYS:
-		mat.set_shader_parameter(key, row.get(String(key), 1.0 if key != &"accent_keep" else 0.0))
+		mat.set_shader_parameter(key, GradeFade.value(row, key))
 	_grade.visible = _grade_draws()
 
 
