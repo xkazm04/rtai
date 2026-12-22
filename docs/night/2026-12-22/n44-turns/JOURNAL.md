@@ -76,7 +76,7 @@ rolls 0 -> 0.
 First fresh-seed run (seeds 61 to 70, kite bot, lone winch, committed code 9c471f975): nine of ten bots fell in 19 to
 21 s, but in seed 69 the longest stretch with nobody hurt was 57 s, longer than on main (29 s). The rule allows none
 over 25 s, so the rule failed. Trace: Rivet stood still 2.34 m away and the winch punched 30 times in a row without
-touching him. The kind rears back from `punch_m` (2.6 m), but the fist reaches `reach_m` + his radius (about 2.2 m).
+touching him. The kind rears back from `punch_m` (2.6 m), but the fist reaches `reach_m` + his radius (2.3 m).
 So on main anybody who stands still between those two distances is safe from this kind for ever, runner or not.
 
 Fix, flag on: he walks up to where the fist lands before he rears back, and between the hook's nearest throw and the
@@ -154,3 +154,11 @@ does not show (10.8 -> 11.2).
 
 Not tuned further: it is 12:58, and a change now would need a third set of seeds. The next thing to try is that a
 salvo counts as a part only while a third part is still free, so that it is added to the phrase and not swapped in.
+
+## 14:01 Closing checks
+
+- Winch, seeds 71 to 80, never seen before, final code: longest unhurt 22 to 50 s -> 4.6 to 4.8 s, the bot falls in
+  10 of 10 (0 of 10 on main).
+- Deaths, ordinary waves 1 to 6, average bot without a floor, seeds 71 to 91: 9 of 21 -> 9 of 21, HP lost +6 %.
+- Unit `--changed=int-n44` 3300 passed. Sixteen scenarios passed with the flag off and again with the row at
+  `default` on and `kind` arm (set back); only the evidence of `arena_squad` moved. The other 29 of `--changed` not run.
