@@ -33,15 +33,17 @@ class Track:
 
 var _play: WavePlay
 var _note: Callable
+var _saw: Callable
 var _tracks: Dictionary[int, Track] = {}
 var _push_from: Vector2
 var _push_dir: Vector2
 var _push_ticks: int = 0
 
 
-func _init(play: WavePlay, note: Callable) -> void:
+func _init(play: WavePlay, note: Callable, saw: Callable) -> void:
 	_play = play
 	_note = note
+	_saw = saw
 
 
 func check(word: int) -> void:
@@ -104,8 +106,11 @@ func _body(f: Fighter, kind: String, tick: int) -> void:
 
 ## The dead do not jump as they fall, and do not come to rest inside a wall.
 func _corpse(f: Fighter, kind: String, t: Track) -> void:
+	_saw.call(&"corpse_jump")
 	if t.pos.distance_to(f.pos) > CORPSE_M:
 		_note.call(&"corpse_jump", kind, "%s to %s as it fell" % [t.pos, f.pos])
+	if not _play.session.stage.walls.boxes.is_empty():
+		_saw.call(&"corpse_in_wall")
 	var depth: float = _play.session.stage.walls.push_out(f.pos, 0.0).distance_to(f.pos)
 	t.walled = t.walled + 1 if depth > IN_WALL_M else 0
 	if t.walled > IN_WALL_TICKS:
@@ -120,6 +125,7 @@ func _step(f: Fighter, kind: String, t: Track, tick: int) -> void:
 	var path: String = "%s to %s in one tick" % [t.pos, f.pos]
 	if f.hurt_tick >= tick - 1:  # a ghost's blow lands before the arena's own tick turns over
 		path += ", thrown by a hit"
+		_saw.call(&"snap")
 		if (
 			step_m > (DASH_M if kind == "rivet" else SNAP_M)
 			and not (kind == "rivet" and _ghosting())
@@ -130,6 +136,8 @@ func _step(f: Fighter, kind: String, t: Track, tick: int) -> void:
 	var stage: ArenaStage = _play.session.stage
 	if kind == "rivet" and stage.pilot.motion.vault.owns_move:
 		return
+	if not stage.walls.boxes.is_empty():
+		_saw.call(&"through_wall")
 	for box: Rect2 in stage.walls.boxes:
 		var core: Rect2 = box.grow(-0.1)
 		if core.has_area() and not core.has_point(t.pos) and not core.has_point(f.pos):
@@ -147,11 +155,14 @@ func _ghosting() -> bool:
 func _place(f: Fighter, kind: String, t: Track) -> void:
 	var stage: ArenaStage = _play.session.stage
 	var over: bool = kind == "rivet" and stage.pilot.motion.vault.owns_move
+	if not stage.walls.boxes.is_empty():
+		_saw.call(&"in_wall")
 	var depth: float = stage.walls.push_out(f.pos, f.radius_m).distance_to(f.pos)
 	t.walled = t.walled + 1 if depth > IN_WALL_M and not over else 0
 	if t.walled > IN_WALL_TICKS:
 		_note.call(&"in_wall", kind, "%.2f m deep at %s for %d ticks" % [depth, f.pos, t.walled])
 	var floor_rect: Rect2 = stage.arena.guard_map.region().grow(OUTSIDE_M)
+	_saw.call(&"outside")
 	t.outside = t.outside + 1 if not floor_rect.has_point(f.pos) else 0
 	if t.outside > OUTSIDE_TICKS:
 		_note.call(&"outside", kind, "%s, the floor is %s" % [f.pos, floor_rect])
@@ -171,7 +182,9 @@ func _idle(f: Fighter, kind: String, t: Track, tick: int) -> void:
 	if acting or waits or f.pos.distance_to(t.anchor) > IDLE_M or not arena.rivet.alive():
 		t.anchor = f.pos
 		t.anchor_tick = tick
-	elif tick - t.anchor_tick > IDLE_TICKS:
+		return
+	_saw.call(&"foe_idle")
+	if tick - t.anchor_tick > IDLE_TICKS:
 		_note.call(&"foe_idle", kind, "at %s, Rivet %.1f m away" % [f.pos, away])
 
 
@@ -195,6 +208,7 @@ func _deaf(rivet: Fighter, input: TickInput) -> void:
 		_push_ticks = 0
 		return
 	_push_ticks += 1
+	_saw.call(&"rivet_deaf")
 	if _push_ticks > DEAF_TICKS:
 		_note.call(&"rivet_deaf", _doing(stage.pilot), "stick %s at %s" % [stick, rivet.pos])
 

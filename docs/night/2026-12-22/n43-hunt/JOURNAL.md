@@ -97,3 +97,9 @@ My first fix left only a car at knock-down speed to the sim; a car at 4 m/s woul
 Street's scene (seed 1) with `--n43=on` in my tree: the car knocks Rivet down, he slides from (1000.3, 1037.8) to (1008.2, 1037.8) and stays there; before, he ended at (1078.9, 1037.8). Seen on the way: the knock costs no health, because nothing in the game listens to `rivet_knocked`, though `bodies.json` gives it a price. That is balance, so it goes to the owner.
 
 Round 3 on heads of 05:07: 13 mixed runs without a fault; 9 boss waves, all of which replay, with one fault: Torque stands 0.45 m inside a prop on the kerb (seed 600). It is what the foes had in cycle 6: the prop pushes him over the kerb and his floor's edge puts him back into it. He now walks out at 4.5 m/s, never during a blow.
+
+## Cycle 9 (05:35): a rule with nothing to look at said "fine"
+
+The director passed on a warning from street: a view that is never built has no faults. I looked for the same in my rules and found it. The tell rule reads the foe's squad mind; a boss has none, so a boss's blow was never judged, and my first report's "no blow without a tell" held for foes only. Every rule now counts what it had to look at, the table prints NOT COVERED for a count of nothing, and bosses have a tell rule of their own. `views` counts the canvas items that ran their `_draw` and fails when none did.
+
+The car fix stands: the stage, the city and its cars are systems of the sim, not of the view. The same headless scene moves Rivet 79 m without the fix and 8 m (knocked down) with it, and the test's own control carries him 37 m. Not covered headless: how the knock-down looks, and an officer stepping aside in the real city (only a unit test).

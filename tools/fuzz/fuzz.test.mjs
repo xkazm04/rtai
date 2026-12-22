@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { main, overlay, playArgs, rowsOf, scriptErrors, summarise, table } from './fuzz.mjs';
+import { main, overlay, playArgs, rowsOf, scriptErrors, sight, summarise, table } from './fuzz.mjs';
 
 const RUN = { mode: 'survival', seed: 7, waves: 0, controls: 'wheel', profile: 'fuzz', wave_timeout_s: 0, breather: false, loadout: '' };
 const TAPE = { schema: 'gtai.replay/1', run: RUN, flags: ['--n42=on'], fault: { tick: 900 } };
@@ -45,4 +45,16 @@ test('a flag given to check replaces the tape\'s own', () => {
 test('usage errors exit 2 and launch nothing', async () => {
   const runner = () => assert.fail('launched');
   for (const argv of [[], ['table'], ['play'], ['play', 'no-such.json'], ['check'], ['hunt', '--minutes=x']]) assert.equal(await main(argv, { runner, out: () => {} }), 2);
+});
+
+test('a rule that had nothing to look at is not covered, not quiet', () => {
+  const row = (looks) => ({ seed: 1, ticks: 10, wave: 1, faults: [], looks });
+  const text = table(summarise([row({ no_tell: 0, in_wall: 5 }), row({ no_tell: 0, in_wall: 0 })]));
+  assert.match(text, /NOT COVERED .*: no_tell$/m);
+  assert.doesNotMatch(table(summarise([row({ no_tell: 2 })])), /NOT COVERED/);
+});
+
+test('a view that drew nothing is told from one without errors', () => {
+  assert.deepEqual(sight('[INFO] sight: 12 of 30 canvas items drawn: ArenaView Label\n'), { drawn: 12, items: 30, kinds: ['ArenaView', 'Label'] });
+  assert.equal(sight('[INFO] tape: identical').drawn, 0);
 });

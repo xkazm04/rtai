@@ -142,6 +142,14 @@ func test_a_run_knows_nothing_of_the_runs_before_it() -> void:
 	RunMemory.restore({})
 
 
+func test_a_rule_says_when_it_had_nothing_to_look_at() -> void:
+	var trial: FuzzTrial = _trial(7, null)
+	trial.live(_bot(7), 60)
+	assert_eq(trial.looks[&"boss_no_tell"], 0, "no boss, so nothing is proved of his tells")
+	assert_gt(trial.looks[&"in_wall"], 0)
+	assert_eq(trial.looks.size(), FuzzCoverage.RULES.size())
+
+
 func test_watching_a_run_does_not_change_it() -> void:
 	var trial: FuzzTrial = _trial(5, null)
 	trial.live(_bot(5), 600)

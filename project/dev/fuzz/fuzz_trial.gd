@@ -17,6 +17,8 @@ var used: int = 0
 ## What earlier runs of the launch had left when this one began (RunMemory): nothing, for a hunt's
 ## own runs, or a tape's.
 var carried: Dictionary = {}
+## How often each rule had something to look at (FuzzCoverage).
+var looks: Dictionary[StringName, int] = {}
 var _errors: FuzzErrors
 
 
@@ -112,6 +114,7 @@ func _steps(play: WavePlay, pilot: GauntletPilot, limit: int, want: String) -> v
 		if want != "" and not rules.faults.is_empty() and rules.faults[-1].signature() == want:
 			break
 	faults.append_array(rules.faults)
+	looks = rules.coverage.looks
 	words = tap.words
 	used = tap.used
 	ticks = play.session.tick()

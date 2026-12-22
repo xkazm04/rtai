@@ -33,7 +33,7 @@ export function rowsOf(text) {
 
 /** {cases, ticks, waves, replayBad, faults: [{signature, times, seeds, tick, detail, tape, tapeTicks, reproduced}]} */
 export function summarise(rows) {
-  const s = { cases: 0, ticks: 0, waves: 0, replayBad: [], faults: [] };
+  const s = { cases: 0, ticks: 0, waves: 0, replayBad: [], faults: [], looks: {} };
   const by = new Map();
   for (const r of rows) {
     if (r.found) {
@@ -44,6 +44,7 @@ export function summarise(rows) {
     s.cases += 1;
     s.ticks += r.ticks ?? 0;
     s.waves += Math.max(0, (r.wave ?? 0) - (r.case?.start_wave ?? 1) + 1);
+    for (const [rule, n] of Object.entries(r.looks ?? {})) s.looks[rule] = (s.looks[rule] ?? 0) + n;
     if (r.replay) s.replayBad.push(`seed ${r.seed}: ${r.replay}`);
     for (const f of r.faults ?? []) {
       const signature = `${f.rule}:${f.subject}`;
@@ -64,7 +65,15 @@ export function table(s) {
     const tape = f.tape ? `${(f.tapeTicks / 60).toFixed(1)} s tape${f.reproduced ? '' : ' (NOT cut: did not fail again)'}` : 'no tape';
     lines.push(`  ${String(f.times).padStart(3)}x ${f.signature}  [seeds ${f.seeds.join(' ')}; ${tape}]`, `       ${f.detail}`);
   }
+  const blind = Object.entries(s.looks ?? {}).filter(([, n]) => n === 0).map(([rule]) => rule).sort();
+  if (blind.length) lines.push(`  NOT COVERED (the rule had nothing to look at in any run): ${blind.join(', ')}`);
   return lines.join('\n');
+}
+
+/** What the views of a headless run drew, from its log: {drawn, items, kinds} (0 when it says nothing). */
+export function sight(text) {
+  const m = /\] sight: (\d+) of (\d+) canvas items drawn: ?(.*)/.exec(text);
+  return { drawn: Number(m?.[1] ?? 0), items: Number(m?.[2] ?? 0), kinds: m?.[3].trim().split(' ').filter(Boolean) ?? [] };
 }
 
 /** The scene and arguments that open `tape`, or {error}. */
@@ -132,6 +141,7 @@ async function views(rest, { runner, out }) {
   const tapes = dir && existsSync(dir) ? readdirSync(dir).filter((f) => /^run_\d+\.json$/.test(f)).slice(0, limit) : [];
   if (!tapes.length) { out(dir ? `fuzz: no run_*.json in ${dir} (hunt --keep=<n>)` : USAGE); return 2; }
   const all = {};
+  const kinds = new Set();
   let bad = 0;
   for (const name of tapes) {
     const file = resolve(dir, name).replace(/\\/g, '/');
@@ -142,10 +152,13 @@ async function views(rest, { runner, out }) {
     const verdict = /\] tape: (.*)/.exec(res.out)?.[1] ?? describe(res);
     const errors = scriptErrors(res.out);
     for (const [k, n] of Object.entries(errors)) (all[k] ??= []).push(`${tape.run.seed} (${n}x)`);
-    bad += Number(verdict.trim() !== 'identical' || Object.keys(errors).length > 0);
-    out(`  ${name}: ${tape.run.mode} from wave ${tape.run.start_wave}, ${tape.ticks} ticks, ${verdict.trim()}, ${Object.keys(errors).length} kinds of error`);
+    const seen = sight(res.out);
+    seen.kinds.forEach((k) => kinds.add(k));
+    bad += Number(verdict.trim() !== 'identical' || Object.keys(errors).length > 0 || seen.drawn === 0);
+    out(`  ${name}: ${tape.run.mode} from wave ${tape.run.start_wave}, ${tape.ticks} ticks, ${verdict.trim()}, ${Object.keys(errors).length} kinds of error, ${seen.drawn ? `${seen.drawn} of ${seen.items} canvas items drawn` : 'NOT COVERED: nothing was drawn'}`);
   }
   for (const [k, seeds] of Object.entries(all).sort((a, b) => b[1].length - a[1].length)) out(`  ${k}\n       seeds ${seeds.slice(0, 6).join(' ')}`);
+  out(`  drawn at least once: ${[...kinds].sort().join(' ') || 'nothing'}`);
   return bad ? 1 : 0;
 }
 

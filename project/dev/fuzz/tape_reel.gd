@@ -14,6 +14,7 @@ var _from: int = 0
 var _stay: bool = false
 var _after: int = 0
 var _verdict: String = ""
+var _sight: TapeSight = null
 var _trace: int = 0  # the last ticks told line by line (TapeTrace)
 
 
@@ -48,6 +49,9 @@ func run_now() -> void:
 func _ready() -> void:
 	if deck != null:
 		add_child(TapeBanner.new(deck, _session))
+	if wants_view():
+		_sight = TapeSight.new()
+		add_child(_sight)
 
 
 func _physics_process(_delta: float) -> void:
@@ -74,5 +78,7 @@ func _end() -> void:
 	var verdict: String = "no tape"
 	if deck != null:
 		verdict = deck.verdict() if _after == 0 else _verdict
+	if _sight != null:
+		Log.info("sight", _sight.line())
 	Log.info("tape", "identical" if verdict.is_empty() else "DIVERGED: " + verdict)
 	(Engine.get_main_loop() as SceneTree).quit(0 if verdict.is_empty() else 1)

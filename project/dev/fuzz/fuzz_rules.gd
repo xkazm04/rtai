@@ -11,6 +11,7 @@ const SPAWN_STALL_TICKS: int = 900
 const FIGHT_DEAD_TICKS: int = 45 * SimClock.TICK_RATE
 
 var faults: Array[FuzzFault] = []
+var coverage: FuzzCoverage = FuzzCoverage.new()
 var _play: WavePlay
 var _bodies: FuzzBodyRules
 var _fair: FuzzFairRules
@@ -30,8 +31,8 @@ var _dead_since: int = -1
 func _init(play: WavePlay, errors: FuzzErrors) -> void:
 	_play = play
 	_errors = errors
-	_bodies = FuzzBodyRules.new(play, note)
-	_fair = FuzzFairRules.new(play, hold)
+	_bodies = FuzzBodyRules.new(play, note, coverage.saw)
+	_fair = FuzzFairRules.new(play, hold, coverage.saw)
 	@warning_ignore("return_value_discarded")
 	play.session.world.context().events.actor_killed.connect(_on_killed)
 	@warning_ignore("return_value_discarded")
@@ -58,6 +59,7 @@ func check(word: int) -> void:
 	for row: Array in _errors.drain():
 		note(&"error", str(row[0]), str(row[1]))
 	_bodies.check(word)
+	_fair.check()
 	_check_rivet()
 	_check_run()
 	_check_picks()
@@ -72,6 +74,7 @@ func _on_damaged() -> void:
 
 
 func _on_killed(_killer: int, victim: int, kind: StringName) -> void:
+	coverage.saw(&"killed_twice")
 	if _killed.has(victim):
 		hold(&"killed_twice", String(kind), "fighter %d died again" % victim)
 	_killed[victim] = true
@@ -86,7 +89,11 @@ func _check_rivet() -> void:
 	elif tick - _phase_since > ROLL_STUCK_TICKS:
 		var name: String = PlayerMotion.Phase.keys()[_phase]
 		note(&"rivet_stuck", name.to_lower(), "in one move for %d ticks" % (tick - _phase_since))
+	if _phase != PlayerMotion.Phase.FREE:
+		coverage.saw(&"rivet_stuck")
 	var forms: GhostForms = pilot.ghosts.forms
+	if not forms.settled():
+		coverage.saw(&"form_stuck")
 	if forms.settled():
 		_form_since = tick
 	elif tick - _form_since > FORM_STUCK_TICKS:
@@ -97,6 +104,7 @@ func _check_rivet() -> void:
 		note(&"form_state", String(forms.to_id), text)
 	var gun: GunHand = _play.session.stage.arena.gun
 	if gun != null:
+		coverage.saw(&"ammo")
 		var full: int = maxi(gun.trigger.spec.magazine, 0)
 		if gun.trigger.ammo < 0 or gun.trigger.ammo > full:
 			var id: String = String(gun.trigger.spec.id)
@@ -118,10 +126,14 @@ func _check_run() -> void:
 		_empty_since = tick
 	elif tick - _empty_since > SPAWN_STALL_TICKS:
 		note(&"spawn_stall", String(_play.waves.encounter), "wave %d has nobody" % _play.run.wave)
+	if arena.wave_live and alive > 0:
+		coverage.saw(&"fight_dead")
 	if not arena.wave_live or alive == 0:
 		_last_damage = tick
 	elif tick - _last_damage > FIGHT_DEAD_TICKS:
 		note(&"fight_dead", _bodies.kinds_alive(), "no hit by anyone for 45 s")
+	if _play.run.purse != null:
+		coverage.saw(&"purse")
 	if _play.run.purse != null and _play.run.purse.left() < 0:
 		note(&"purse", "negative", str(_play.run.purse.left()))
 
@@ -131,6 +143,8 @@ func _check_picks() -> void:
 	while _picks < picks.size():
 		var row: Dictionary = picks[_picks]
 		var taken: StringName = row["taken"]
+		if _picks > 0:
+			coverage.saw(&"pick_twice")
 		for i: int in _picks:
 			if picks[i]["taken"] == taken:
 				note(&"pick_twice", String(taken), "taken at picks %d and %d" % [i, _picks])
