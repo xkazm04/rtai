@@ -182,6 +182,12 @@ def sizes(name: str, grid: list, told) -> list:
     return [int(v) if v == int(v) else v for v in out]
 
 
+def width_of(name: str, row: dict) -> float:
+    """A one-row sheet's helmet, texels: the run's median at the sheet's density and size."""
+    run, size = run_girths(name.split("/")[0]), row.get("size", 1)
+    return float(np.median(run)) * density(name, row["rows"]) * size
+
+
 def starts(art: str) -> dict:
     """The strips an action can start from, against his run as in sizes(): the bare stand per
     octant (0 = right, 2 = to the camera), a weapon's stand or run one number."""
@@ -348,10 +354,16 @@ def traced(m: np.ndarray):
     return out
 
 
-def helmet(a: np.ndarray) -> np.ndarray:
-    """The metal of his helmet, the one part every drawing shows whole: its texels."""
-    top, x = int(np.nonzero((a[..., 3] > 100).any(axis=1))[0].min()), dome(a)
-    b = a[top : top + DOME, max(0, x - HEAD) : x + HEAD]
+def helmet(a: np.ndarray, at=None, wide: float = 0) -> np.ndarray:
+    """The metal of his helmet, the one part every drawing shows whole: its texels. With the
+    collar's centre and the helmet's width it is looked for over the collar: a blade's wind-up
+    holds an arm or the blade above his crown."""
+    if at is None:
+        top, x = int(np.nonzero((a[..., 3] > 100).any(axis=1))[0].min()), dome(a)
+        b = a[top : top + DOME, max(0, x - HEAD) : x + HEAD]
+    else:
+        (x, y), r = at, round(0.4 * wide)
+        b = a[max(0, round(y - 1.1 * wide)) : round(y - 0.4 * wide), max(0, x - r) : x + r]
     rgb = b[..., :3].astype(float)
     warm = rgb[..., 0] - rgb[..., 1]
     return rgb[(b[..., 3] > 200) & (rgb.max(axis=2) > 60) & (warm > 12) & (warm < 70)]
@@ -424,7 +436,8 @@ def build(spec: dict, only: str) -> tuple:
                     cell["sheet"], cell["bronze"] = own["sheet"], whole(np.array([s / n]))[0]
                     continue
                 total, count = total + s, count + n
-                head.append(helmet(a))
+                blade = half == "upper" and "/rivet_eq_" in name
+                head.append(helmet(a, at, width_of(name, row)) if blade else helmet(a))
             sums[r] = total / max(count, 1)
             tops[r] = np.median(np.concatenate(head), axis=0)
         tones[name] = np.array(sums if half == "legs" else tops)
