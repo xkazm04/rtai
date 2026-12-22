@@ -1,6 +1,6 @@
 extends Node
 ## n43 halves (dev): on an empty gauntlet street Rivet runs each of eight headings and acts on the
-## way. Every `--act` (claw, dodge, reload, fire, hit; comma list; `reload:gatling` = the weapon) is
+## way. Every `--act` (claw, roll, reload, fire, hit; comma list; `reload:gatling` = the weapon) is
 ## played under every `--view` (tilt70 the street, tilt the boss pitch), with `--pair` first with
 ## --halves-n43 off, then on, with `--rival` also HalvesRival. `--turn=<deg>` the aim off the
 ## heading, `--speed=<0..1>` of the stick, `--change=start|stop` (he starts or stops walking
@@ -9,6 +9,8 @@ extends Node
 ## (`--rows`), and quits. Without it (a film) the takes play one by one and the last goes round.
 ## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
 ##   --view=tilt70,tilt --pair --sheets=<dir>
+## n44: `--act=roll` presses the dodge (`--change=press`: out of standing); `--flag=<--name>` is the
+## flag --pair switches instead of --halves-n43.
 
 const NEEDS_WINDOW: bool = true
 const RUN_TICKS: int = 216000
@@ -26,6 +28,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--view",
 	"--pair",
 	"--rival",
+	"--flag",
 ]
 const LEAD: int = 26
 const CHANGE_AT: int = 6  ## Inside the first claw strike, after its wind-up.
@@ -82,6 +85,8 @@ func _process(_delta: float) -> void:
 ## The stick this tick: `--speed`, or none before (after) the change.
 func _stick() -> float:
 	var change: String = _args.text("--change")
+	if change == "press":
+		return 1.0 if _age >= 0 else 0.0
 	var still: bool = _age < CHANGE_AT if change == "start" else _age >= CHANGE_AT
 	return 0.0 if change != "" and still else _args.number("--speed", 1.0)
 
@@ -99,7 +104,8 @@ func _open() -> bool:
 	var take: PackedStringArray = _takes[0]
 	if take[2] != "":
 		var to: String = "on" if take[2] == "on" else "off"
-		LaunchArgs.parse(PackedStringArray([RivetHalves.FLAG + "=" + to]))
+		var flag: String = _args.text("--flag", RivetHalves.FLAG)
+		LaunchArgs.parse(PackedStringArray(["--n43=on", flag + "=" + to]))
 	ViewMode.select(take[1])
 	_run = HalvesRun.new()
 	_run.rival = HalvesRival.new() if take[2] == "rival" else null
@@ -117,7 +123,7 @@ func _crop() -> void:
 	var n: int = _age - 1
 	if _run == null or n < 0 or n > _span or n % _every != 0:
 		return
-	var from: Vector2i = Vector2i(_run.on_screen()) - Vector2i(CROP.x >> 1, CROP.y - 36)
+	var from: Vector2i = Vector2i(_run.on_screen()) - Vector2i(CROP.x >> 1, CROP.y - 70)
 	_strips.append(get_viewport().get_texture().get_image().get_region(Rect2i(from, CROP)))
 
 

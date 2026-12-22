@@ -1232,3 +1232,5 @@
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/tests/unit/test_squad_playbook.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":213}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":635}
 {"branch":"n44-slide","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 slide: a dodge act on the halves course","to":3286}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/features/characters/rivet_frames.gd","from":203,"metric":"files_past_soft_cap","reason":"n44 roll: hooks of the drawn dodge in rivet_frames, its action in the halves course","to":218}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: hooks of the drawn dodge in rivet_frames, its action in the halves course","to":3292}

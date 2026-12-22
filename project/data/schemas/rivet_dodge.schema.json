@@ -1,0 +1,112 @@
+{
+  "$id": "gtai.rivet-dodge/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "moves": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "along_m": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "cols": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "flag": {
+            "pattern": "^--",
+            "type": "string"
+          },
+          "foot_px": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "hold_ticks": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "lift_m": {
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "rows": {
+            "enum": [
+              5,
+              8
+            ]
+          },
+          "shadow_k": {
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "size": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "strip": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "along_m",
+          "cols",
+          "flag",
+          "foot_px",
+          "hold_ticks",
+          "id",
+          "lift_m",
+          "rows",
+          "shadow_k",
+          "size",
+          "strip"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schema": {
+      "const": "gtai.rivet-dodge/1",
+      "type": "string"
+    }
+  },
+  "required": [
+    "doc",
+    "moves",
+    "schema"
+  ],
+  "type": "object"
+}
