@@ -200,7 +200,7 @@ static func _build(rig: CutRig, card: Sprite2D, path: String) -> void:
 static func set_strip(card: Sprite2D, path: String) -> void:
 	if str(card.get_meta(ON, "")) == path:
 		return
-	card.texture = StreetStrips.get_tex(path)  # n12 RivetStripWarm; hero warns if empty
+	card.texture = StreetStrips.get_tex(RivetStand.sheet(path))  # n12 RivetStripWarm, n44 stand
 	if card.texture == null or card.texture.get_width() == 0:
 		Log.warn("view", "strip %s loaded empty" % path)
 	card.frame = 0  # the walk grid's 32 frames vs a strip's 3-14: never out of range mid-swap

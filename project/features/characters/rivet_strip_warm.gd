@@ -41,7 +41,7 @@ static func paths(art: String, weapons: Array[StringName]) -> PackedStringArray:
 	if RivetStand.on():
 		_add(out, RivetStand.base(art))
 	for file: String in BASE_FILES:
-		_add(out, dir + file)
+		_add(out, RivetStand.sheet(dir + file))
 	for weapon: StringName in weapons:
 		if weapon == &"":
 			continue

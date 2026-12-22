@@ -108,6 +108,21 @@ func test_he_stands_at_his_running_size() -> void:
 		assert_almost_eq(RivetHips.starts(path, 0) * RivetFit.of(ARTS[i]), 1.0, 0.002)
 
 
+## The graded run is only another texture: strip, cut, stride and level keep the shipped path.
+func test_the_graded_run_is_the_same_grid() -> void:
+	var run: String = RivetStrips.DIR + RivetStand.RUN
+	_flags("off")
+	assert_eq(RivetStand.sheet(run), run)
+	_flags("on")
+	var street: String = run.replace("p55", "p70")
+	assert_eq(RivetStand.sheet(street), street)
+	var graded: String = RivetStand.sheet(run)
+	assert_ne(graded, run)
+	var shipped: Texture2D = load(run)
+	var drawn: Texture2D = load(graded)
+	assert_eq(drawn.get_size(), shipped.get_size())
+
+
 ## Up-left at the boss pitch the strike's body turns about the collar; his running legs do not.
 func test_the_bent_strike_turns_over_legs_that_stay() -> void:
 	ViewMode._shared = ViewMode.of("tilt")

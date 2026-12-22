@@ -17,6 +17,7 @@ import sys
 
 import numpy as np
 
+import rivet_grade as grade
 import rivet_hips as hips
 
 TABLE = hips.ROOT / "project/data/tables/rivet_level.json"
@@ -63,7 +64,11 @@ def groups(name: str) -> list:
     """The sheet's cells that share a gain. The base strip: its eight stands one by one; the roll,
     the sprawl and the other old cells hide the helmet, so they share the old stands' reading."""
     cols, rows = SHEETS[name.split("/", 1)[1]]
-    grid = hips.cells(hips.ART / f"{name}.png", cols, rows)
+    graded = hips.ART / name.replace("/", "/stand/")  # the row rivet_grade.py brings to his metal
+    drawn = graded if rows > 1 and graded.with_suffix(".png").exists() else hips.ART / name
+    grid = hips.cells(drawn.with_suffix(".png"), cols, rows)
+    if drawn == graded:
+        grid[grade.WRONG] = grid[grade.MODEL]  # it has that row's spread, so it takes its factor
     if rows > 1:
         return grid
     old = hips.cells(hips.ART / f"{name.replace('stand/', '')}.png", cols, 1)[0][:8]

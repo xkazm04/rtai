@@ -7,6 +7,8 @@ extends RefCounted
 
 const FLAG: String = "--stand-n44"
 const FILE: String = "stand/" + RivetStrips.BASE
+const RUN: String = "p55/" + RivetWalk.RUN
+const GRADED: String = "p55/stand/" + RivetWalk.RUN
 
 
 static func on() -> bool:
@@ -19,3 +21,9 @@ static func base(art: String) -> String:
 	if on() and RivetStrips.has_file(path):
 		return path
 	return RivetStrips.DIR + art + "/" + RivetStrips.BASE
+
+
+## The file drawn for the strip `path`: the boss pitch's run with its salmon row (up and to the
+## right) graded to his metal (tools/art/rivet_grade.py). Everything else stays keyed by `path`.
+static func sheet(path: String) -> String:
+	return RivetStrips.DIR + GRADED if on() and path == RivetStrips.DIR + RUN else path

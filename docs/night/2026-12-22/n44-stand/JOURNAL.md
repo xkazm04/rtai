@@ -106,3 +106,16 @@ told nothing about a change. "Same robot, build, material and light?"
 - Up-right run (p55): the plain run's legs were red/green 1.68 where the other facings are near 1.5;
   levelled 1.49. The reader still calls it pinker, with greenish ear disc and hand: one factor for a
   row cannot cool the plates without greening the pale parts.
+
+## Cycle 3 (11:30): a leaner boss stand, and the up-right run out of its salmon
+
+- Call 3 of 6: the boss stand drawn again with the corrected wording. Waist, long jointed arms and
+  legs, small rivets; head and metal as before. First stand and A2 captured on the same course.
+- Rival B in the engine too (same course, seed and view): it stands with boots together, and up-left it balances
+  on one leg with the other foot behind. (It was drawn with A's levels, so its colour there says nothing.)
+- Up-right run (p55): row 3 of the run grid is graded onto the spread of row 7 (`rivet_grade.py`),
+  shown from a second file behind the flag. First with a factor of its own: too bright (the helmet
+  crop is the row's dark part); now with row 7's factor.
+- Two fresh blind readers, boss pitch only: A2 alone 2 yes, 5 nearly, 1 no (the salmon run); A2 and the graded
+  run 1 yes, 7 nearly, 0 no. On main: 0 yes, 4 nearly, 4 no. What they still name: runs have more
+  contrast than the calm stand, and the down-left run shrinks its body under the head (pair 4).
