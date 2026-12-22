@@ -10,6 +10,8 @@ var hands: HalvesInput = HalvesInput.new()
 var turn: float = 0.0
 var speed: float = 1.0
 var rival: HalvesRival
+var then: StringName = &""  ## What he presses `then_at` ticks after the roll's press.
+var then_at: int = 0
 var still: bool = false  ## The camera waits where he pressed.
 var _act: String
 var _session: GauntletSession
@@ -83,7 +85,7 @@ func step(heading: float, age: int, fresh: bool) -> void:
 		"fire":
 			hands.press = &"fire" if age >= 0 and age % 16 < 2 else &""
 		"roll":
-			hands.press = &"roll" if age == 0 else &""
+			hands.press = &"roll" if age == 0 else then if age in [then_at, then_at + 1] else &""
 		"hit":
 			if age == 0:
 				arena.hit_dir = dir.rotated(PI * 0.75)

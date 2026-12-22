@@ -1234,3 +1234,4 @@
 {"branch":"n44-roll","date":"2026-12-22","file":"project/features/characters/rivet_frames.gd","from":203,"metric":"files_past_soft_cap","reason":"n44 roll: hooks of the drawn dodge in rivet_frames, its action in the halves course","to":218}
 {"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: hooks of the drawn dodge in rivet_frames, its action in the halves course","to":3292}
 {"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: the course films the dodge","to":3302}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: the bots that weigh a dodge, and the course films its exits","to":3391}

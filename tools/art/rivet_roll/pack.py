@@ -1,15 +1,15 @@
-"""Cut the generated roll sheets (chroma green, 4 x 2 poses a direction) into rivet_roll.png.
+"""Cut the generated roll sheets (chroma green, a grid of poses) into rivet_roll.png.
 
-usage: python tools/art/rivet_roll/pack.py <dir of generated sheets> [--proof=<png>]
-       (reads <dir>/<way>_<pitch>.png, ways right fright front bright back, pitches 70 55; writes
+usage: python tools/art/rivet_roll/pack.py <dir of generated sheets> [70] [55]
+       (reads <dir>/<way>_<pitch>.png, ways right fright front bright back left redraw, pitches 70 55; writes
         project/features/characters/art/view/p70|p55/rivet_roll.png)
 
-Every sheet was painted over the dummy's pose guide (guide.py), so each figure is laid back over the
-dummy's own silhouette (the shift with the best overlap; one size for the whole sheet) and takes the
-dummy's ground point: the spot under his centre of mass at road level. That point is the cell's
-bottom middle, FOOT px above its edge (rivet_dodge.json foot_px). Rows front, front right, right,
-back right, back; columns the poses in order. Each sheet's size
-is brought to the dummy's and its bronze to the run's.
+Every sheet was painted over the dummy's pose guide (guide.py), so each figure is laid back over the dummy's own
+silhouette (the shift with the best overlap; one size for the whole sheet) and takes the dummy's ground point: the
+spot under his centre of mass at road level. That point is the cell's bottom middle, FOOT px above its edge
+(rivet_dodge.json foot_px). `redraw` holds the second round's cells (poses.REDRAWN). Each sheet's bronze is brought to
+the walk's and run's, dark, middle and light alike, and his collar is repainted as the run's flat band (collar.py).
+Rows as in the run grid (RivetFrames.BASE_OCT); down-left and up-left are the right-hand sheets mirrored.
 """
 import os
 import sys
@@ -20,20 +20,28 @@ from scipy import ndimage
 
 sys.path.insert(0, os.path.dirname(__file__))
 from dummy import ART, PX, body, render  # noqa: E402
-from poses import P  # noqa: E402
+from collar import harden, repaint  # noqa: E402
+from poses import REDRAWN, of  # noqa: E402
 
-WAYS = [('front', 2), ('fright', 1), ('right', 0), ('bright', 7), ('back', 6)]
+WAYS = [('front', 2), ('fright', 1), ('right', 0), ('bright', 7), ('back', 6), (None, 3), ('left', 4), (None, 5)]
+MIRROR = {5: 1, 7: 3}  # row: the row it mirrors
+COLS = 8
+FLAT = ('left', 'redraw')  # the second round's sheets: their collar was painted flat
 FOOT = 76
 CELL = (260, 276)
 SCALE = 0.5  # generated px to sheet px (the run's 165 px standing height)
-W, H = 384, 512
+W, H = 1536, 1024
+PAD = 44
+STEPS = (2, 10, 25, 50, 75, 90, 98)
 INK = 1.035  # the brush outline round a figure of the dummy's exact size
-METAL = {'70': (160, 105, 77), '55': (125, 88, 64)}  # the run's bronze by metal(), as the game draws it
-OUT = os.path.join(os.path.dirname(__file__), '../../../project/features/characters/art/view/p%s/rivet_roll.png')
+VIEW = os.path.join(os.path.dirname(__file__), '../../../project/features/characters/art/view')
+# The grids whose bronze he wears, and how the game darkens them (RivetBeatsDraw.GRADE).
+WORN = {'70': (('rivet_walk8', (1, 1, 1)), ('rivet_run8', (1, 1, 1))),
+        '55': (('rivet_walk8', (.79, .83, .75)), ('rivet_run8', (.78, .83, .75)))}
 
 
 def key(path):
-    im = np.asarray(Image.open(path).convert('RGB').resize((W * 4, H * 2), Image.LANCZOS)).astype(np.float32)
+    im = np.asarray(Image.open(path).convert('RGB').resize((W, H), Image.LANCZOS)).astype(np.float32)
     r, g, b = im[..., 0], im[..., 1], im[..., 2]
     green = g - np.maximum(r, b)
     alpha = np.clip(1.0 - (green - 20.0) / 50.0, 0.0, 1.0)
@@ -51,67 +59,117 @@ def best_shift(a, b):
     return int(x), int(y), float(inter / (a.sum() + b.sum() - inter))
 
 
-def figures(path, pitch, octant):
-    """One (rgba crop, ground point in it, overlap) a pose, and the factor to the dummy's size."""
+def figures(path, pitch, cells, cols):
+    """One (rgba crop, ground point in it, overlap, pose, heading) a cell, and the factor to the dummy's size."""
     im = key(path)
+    w, h = W / cols, H / 2
     solid = ndimage.binary_opening(im[..., 3] > 128, iterations=1)
     labels, n = ndimage.label(solid)
     mid = ndimage.center_of_mass(solid, labels, range(1, n + 1))
     area = ndimage.sum(solid, labels, range(1, n + 1))
     out, sizes = [], []
-    for i, p in enumerate(P):
-        own = [k + 1 for k in range(n) if area[k] > 150 and int(mid[k][0] // H) * 4 + int(mid[k][1] // W) == i]
+    for i, (p, o) in enumerate(cells):
+        own = [k + 1 for k in range(n) if area[k] > 150 and int(mid[k][0] // h) * cols + int(mid[k][1] // w) == i]
         mask = np.isin(labels, own)
         near = ndimage.binary_dilation(mask, iterations=3)
         fig = im.copy()
         fig[..., 3] = np.where(near, fig[..., 3], 0)
         ys, xs = np.where(near)
-        y0, x0 = ys.min(), xs.min()
-        fig, mask = fig[y0:ys.max() + 1, x0:xs.max() + 1], mask[y0:ys.max() + 1, x0:xs.max() + 1]
+        y0, y1, x0, x1 = max(ys.min() - PAD, 0), ys.max() + PAD, max(xs.min() - PAD, 0), xs.max() + PAD
+        fig, mask = fig[y0:y1, x0:x1], mask[y0:y1, x0:x1]
         spheres, _ = body(p, 'p' + pitch)
-        guide = np.asarray(render(spheres, octant * pi / 4, ART['p' + pitch], PX['p' + pitch], (700, 700), (350, 420)))[..., 3] > 0
-        dx, dy, over = best_shift(mask, guide)
-        sizes.append(float(np.sqrt(mask.sum() / guide.sum())))
-        out.append((fig, (350 - dx, 420 - dy), over))
-    return out, INK / float(np.median(sizes))
+        guide = np.asarray(render(spheres, o * pi / 4, ART['p' + pitch], PX['p' + pitch], (700, 700), (350, 420)))[..., 3] > 0
+        size = float(np.sqrt(mask.sum() / guide.sum())) / INK
+        small = guide if abs(size - 1) < .1 else np.asarray(render(
+            spheres, o * pi / 4, ART['p' + pitch], PX['p' + pitch] * size, (700, 700), (350, 420)))[..., 3] > 0
+        dx, dy, over = best_shift(mask, small)
+        sizes.append(size)
+        out.append((fig, (350 - dx, 420 - dy), over, p, o))
+    return out, 1 / float(np.median(sizes))
 
 
-def metal(fig):
-    """The figure's lit bronze: the median of its mid-bright, warm, not orange pixels."""
-    rgb = fig[fig[..., 3] > 250][:, :3]
-    v = rgb.max(axis=1)
-    sat = 1 - rgb.min(axis=1) / np.maximum(v, 1)
-    return rgb[(v > 95) & (v < 215) & (sat > .25) & (sat < .62)]
+def bronze(rgb):
+    """0..1: how much a colour is his metal (not the hazard orange, the visor, the hose or the ink)."""
+    v, lo = rgb.max(axis=-1), rgb.min(axis=-1)
+    sat = 1 - lo / np.maximum(v, 1)
+    return np.clip((sat - .12) / .08, 0, 1) * np.clip((.68 - sat) / .06, 0, 1) * np.clip((v - 45) / 20, 0, 1)
+
+
+def spread(rgb):
+    return np.percentile(rgb[bronze(rgb) > .9], STEPS, axis=0)
+
+
+def worn(pitch):
+    """The colours of the walk's and run's metal as the game shows them, dark to light."""
+    out = []
+    for name, grade in WORN[pitch]:
+        a = np.asarray(Image.open(os.path.join(VIEW, 'p' + pitch, name + '.png')).convert('RGBA')).astype(np.float32)
+        out.append(a[a[..., 3] > 250][:, :3] * np.array(grade))
+    return spread(np.concatenate(out))
+
+
+def grade(fig, have, want):
+    rgb = fig[..., :3]
+    k = bronze(rgb)[..., None]
+    new = np.stack([np.interp(rgb[..., c], np.r_[0, have[:, c], 255], np.r_[0, want[:, c], max(255, want[-1, c])]) for c in range(3)], -1)
+    return np.dstack([rgb * (1 - k) + new * k, fig[..., 3]])
+
+
+def cell(fig, at, size):
+    """The figure at sheet scale in its cell, ground point at the bottom middle."""
+    cw, ch = CELL
+    pre = fig.copy()
+    pre[..., :3] *= pre[..., 3:] / 255.0
+    img = Image.fromarray(np.clip(pre, 0, 255).astype(np.uint8), 'RGBA')
+    w, h = round(img.width * size), round(img.height * size)
+    a = np.asarray(img.resize((w, h), Image.LANCZOS)).astype(np.float32)
+    a[..., :3] = np.where(a[..., 3:] > 0, a[..., :3] * 255.0 / np.maximum(a[..., 3:], 1), 0)
+    small = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+    out = Image.new('RGBA', CELL, (0, 0, 0, 0))
+    x, y = round(cw / 2 - at[0] * size), round(ch - FOOT - at[1] * size)
+    l, t, r, b = small.getbbox()
+    assert x + l >= 0 and y + t >= 0 and x + r <= cw and y + b <= ch, (x + l, y + t, x + r, y + b)
+    out.paste(small, (x, y))
+    return out
+
+
+def sheet_cells(path, pitch, cells, cols, want):
+    """The packed cells of one generated sheet, in its order."""
+    figs, fit = figures(path, pitch, cells, cols)
+    have = spread(np.concatenate([f[f[..., 3] > 250][:, :3] for f, *_ in figs]))
+    print(os.path.basename(path), 'overlap', [round(f[2], 2) for f in figs], 'metal', have[len(STEPS) // 2].round(), 'size', round(fit, 3), flush=True)
+    out = []
+    for f, at, _, p, o in figs:
+        f = grade(f, have, want)
+        flat = os.path.basename(path).split('_')[0] in FLAT
+        f = harden(f, 'p' + pitch) if flat else repaint(f, at, p, o, 'p' + pitch, 1 / fit)
+        out.append(cell(f, at, SCALE * fit))
+    return out
 
 
 def pack(src, pitch):
     cw, ch = CELL
-    sheet = Image.new('RGBA', (cw * len(P), ch * len(WAYS)), (0, 0, 0, 0))
-    for row, (way, octant) in enumerate(WAYS):
-        figs, fit = figures(os.path.join(src, '%s_%s.png' % (way, pitch)), pitch, octant)
-        tone = np.median(np.concatenate([metal(f) for f, _, _ in figs]), axis=0)
-        k = np.clip(np.array(METAL[pitch]) / tone, .75, 1.3)
-        print(way, pitch, 'overlap', [round(o, 2) for _, _, o in figs], 'metal', tone.round(), 'k', k.round(2), 'size', round(fit, 3))
-        size = SCALE * fit
-        for col, (fig, at, _) in enumerate(figs):
-            fig = fig.copy()
-            fig[..., :3] = np.clip(fig[..., :3] * k, 0, 255)
-            pre = fig.copy()
-            pre[..., :3] *= pre[..., 3:] / 255.0
-            img = Image.fromarray(pre.astype(np.uint8), 'RGBA')
-            w, h = round(img.width * size), round(img.height * size)
-            a = np.asarray(img.resize((w, h), Image.LANCZOS)).astype(np.float32)
-            a[..., :3] = np.where(a[..., 3:] > 0, a[..., :3] * 255.0 / np.maximum(a[..., 3:], 1), 0)
-            small = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
-            x = round(cw / 2 - at[0] * size)
-            y = round(ch - FOOT - at[1] * size)
-            assert x >= 0 and y >= 0 and x + w <= cw and y + h <= ch, (way, pitch, col, x, y, w, h)
-            sheet.paste(small, (col * cw + x, row * ch + y))
-    sheet.save(OUT % pitch)
-    return sheet
+    path = lambda way: os.path.join(src, '%s_%s.png' % (way, pitch))
+    want = worn(pitch)
+    grid = {}
+    for row, (way, o) in enumerate(WAYS):
+        if way:
+            for col, c in enumerate(sheet_cells(path(way), pitch, [(p, o) for p in of(o)], 4, want)):
+                grid[row, col] = c
+    rows = {o: row for row, (_, o) in enumerate(WAYS)}
+    redrawn = sheet_cells(path('redraw'), pitch, [(of(o)[i], o) for i, o in REDRAWN], 5, want)
+    for (i, o), c in zip(REDRAWN, redrawn):
+        grid[rows[o], i] = c
+    for row, of_row in MIRROR.items():
+        for col in range(COLS):
+            grid[row, col] = grid[of_row, col].transpose(Image.FLIP_LEFT_RIGHT)
+    sheet = Image.new('RGBA', (cw * COLS, ch * len(WAYS)), (0, 0, 0, 0))
+    for (row, col), c in grid.items():
+        sheet.paste(c, (col * cw, row * ch))
+    sheet.save(os.path.join(VIEW, 'p' + pitch, 'rivet_roll.png'))
 
 
 if __name__ == '__main__':
-    pitches = [p for p in ('70', '55') if all(os.path.exists(os.path.join(sys.argv[1], '%s_%s.png' % (w, p))) for w, _ in WAYS)]
-    for pitch in pitches:
-        pack(sys.argv[1], pitch)
+    for pitch in ('70', '55'):
+        if len(sys.argv) < 3 or pitch in sys.argv[2:]:
+            pack(sys.argv[1], pitch)

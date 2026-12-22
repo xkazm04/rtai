@@ -11,6 +11,7 @@ extends Node
 ##   --view=tilt70,tilt --pair --sheets=<dir>
 ## n44: `--act=roll` presses the dodge (`--change=press`: out of standing); `--flag=<--name>` is the
 ## flag --pair switches instead of --halves-n43;
+## `--then=<action>@<tick>` presses again after the dodge (melee, fire, guard);
 ## `--still` holds the camera from the press on (larger crops, for the way he covers the ground).
 
 const NEEDS_WINDOW: bool = true
@@ -31,6 +32,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--rival",
 	"--flag",
 	"--still",
+	"--then",
 ]
 const LEAD: int = 26
 const CHANGE_AT: int = 6  ## Inside the first claw strike, after its wind-up.
@@ -115,6 +117,8 @@ func _open() -> bool:
 	_run.turn = deg_to_rad(_args.number("--turn", 0.0))
 	_run.hands.sprint = _args.has("--sprint")
 	_run.still = _args.has("--still")
+	_run.then = StringName(_args.text("--then").get_slice("@", 0))
+	_run.then_at = _args.text("--then").get_slice("@", 1).to_int()
 	add_child(_run)
 	if not _run.open(take[0], int(_args.number("--ppm", 64.0))):
 		Log.error("halves", "no street, or no weapon for %s" % take[0])

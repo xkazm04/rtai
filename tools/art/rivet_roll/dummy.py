@@ -27,7 +27,7 @@ def ik(a,b,l1,l2,hint):
     p=hint-e*np.dot(hint,e); m=np.linalg.norm(p); p=p/m if m>1e-6 else V(0,0,1)
     return a+e*k+p*h, b
 
-def body(p,build):
+def body(p,build,neck=False):
     """p: pose dict in the frame of travel (+x forward, +y his RIGHT hand side, z up). Returns spheres [(c,r,name)]."""
     B=BUILD[build]
     R=rz(radians(p.get('yaw',0)))@ry(radians(p['pitch']))@rx(radians(p.get('lean',0)))
@@ -68,9 +68,13 @@ def body(p,build):
     low=min(c[2]-r for c,r,_ in S); dz=-low+p.get('lift',0)
     m=sum(MASS.get(n,0)*c for c,r,n in S)/sum(MASS.get(n,0) for c,r,n in S)
     ox=-m[0]*p.get('com',1)+p.get('dx',0); oy=-m[1]*p.get('com',1)
+    if neck: return nk+V(ox,oy,dz),Rh
     return [(c+V(ox,oy,dz),r,n) for c,r,n in S], V(m[0]+ox,m[1]+oy,m[2]+dz)
 
-def render(S,heading,pitch,px,size,at,img=None):
+def render(S,heading,pitch,px,size,at):
+    return paint(S,heading,pitch,px,size,at)[0]
+
+def paint(S,heading,pitch,px,size,at):
     """heading: radians on the ground (0 right, pi/2 toward the camera). at: the pixel of ground point (0,0)."""
     H,W=size; col=np.zeros((H,W,3),np.float32); z=np.full((H,W),-9e9,np.float32); idm=np.zeros((H,W),np.int32)
     P=radians(pitch); names=list(COL)
@@ -90,4 +94,4 @@ def render(S,heading,pitch,px,size,at,img=None):
     for ax in(0,1):
         q=np.roll(idm,1,ax)!=idm; dd=np.abs(np.roll(z,1,ax)-z)>px*.05; e|=q&(dd|(np.roll(idm,1,ax)==0)|(idm==0))
     e|=np.roll(e,1,0)|np.roll(e,1,1)
-    out[e]=(18,14,20,255); return Image.fromarray(out,'RGBA')
+    out[e]=(18,14,20,255); return Image.fromarray(out,'RGBA'),z
