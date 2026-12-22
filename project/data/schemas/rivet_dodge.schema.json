@@ -26,6 +26,19 @@
             "minimum": 1,
             "type": "integer"
           },
+          "exit_cols": {
+            "additionalProperties": {
+              "items": {
+                "maximum": 7,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 8,
+              "minItems": 8,
+              "type": "array"
+            },
+            "type": "object"
+          },
           "flag": {
             "pattern": "^--",
             "type": "string"
@@ -125,8 +138,7 @@
           "rows",
           "shadow_k",
           "size",
-          "strip",
-          "touches"
+          "strip"
         ],
         "type": "object"
       },

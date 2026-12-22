@@ -33,6 +33,7 @@ func _move() -> RivetDodgeMove:
 		"shadow_k": [1.0, 0.5, 0.5, 0.5, 1.0],
 		"along_m": [[0.0, -0.2], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]],
 		"size": {"p70": 1.0},
+		"exit_cols": {"p70": [2.0, 2.0, 6.0, 2.0, 2.0, 2.0, 2.0, 2.0]},
 		"touches": [{"cue": "roll_thud", "dust": 0.3, "tick": 6.0, "ways_deg": [70.0, -70.0]}],
 	}
 	return RivetDodgeMove.read(DataTable.parse("{}", "", "test"), row)
@@ -78,6 +79,18 @@ func test_poses_follow_their_holds_and_the_move_ends() -> void:
 	assert_eq(seen.count(4), 8)
 	assert_eq(_pose(rig, 30), "old", "over")
 	assert_eq(RivetDodge.age(rig), -1)
+
+
+func test_his_run_goes_on_from_the_last_drawing() -> void:
+	var rig: CutRig = _rig()
+	var walk: String = RivetStrips.DIR + "p70/" + RivetWalk.STRIP
+	RivetDodge.begin(rig, Vector2.RIGHT)
+	rig.t_alive = 31 * SimClock.TICK_DT
+	assert_eq(RivetDodge.path_or(rig, "p70", walk).get_file(), RivetWalk.RUN, "no walk between")
+	var phase: float = rig.get_meta(RivetWalk.META_PH, 0.0)
+	assert_eq(RivetWalk.frame_of(RivetFrames.oct_of(rig), phase, 8) % 8, 6, "the matching legs")
+	rig.t_alive += (RivetDodge.OUT_TICKS + 1) * SimClock.TICK_DT
+	assert_eq(RivetDodge.path_or(rig, "p70", walk), walk, "then the walk is a walk again")
 
 
 func test_the_contact_point_lies_on_his_spot_lifted_and_moved_as_the_row_says() -> void:

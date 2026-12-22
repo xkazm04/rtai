@@ -65,11 +65,11 @@ func _equip(weapon: StringName) -> bool:
 	return _session.bonuses.apply({"kind": "weapon", "ref": weapon})
 
 
-## One tick on `heading` (radians), `age` ticks from the act; `fresh` puts him back at the start.
+## One tick on `heading` (radians), `age` ticks from the act; `fresh` = back (a roll 2.5 m short).
 func step(heading: float, age: int, fresh: bool) -> void:
 	var arena: CombatArena = _session.stage.arena
 	if fresh:
-		arena.rivet.pos = _home
+		arena.rivet.pos = _home - Vector2(0.0, sin(heading) * (2.5 if _act == "roll" else 0.0))
 		arena.rivet.hp = arena.rivet.max_hp  # well before the hit: his view reads the drop
 	var dir: Vector2 = Vector2.from_angle(heading)
 	hands.move = dir * speed

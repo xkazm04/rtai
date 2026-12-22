@@ -1,5 +1,5 @@
 {
-  "doc": "n44 roll: Rivet's drawn dodges, played by RivetDodge. moves is a list in order of choice: the first one whose flag is on and whose strip exists for the view's art (features/characters/art/view/<art>/<strip>) is drawn; with none, the old roll cell. A strip is cols poses by rows facings: 5 rows = front, front right, right, back right, back (mirrored for the left), 8 rows = RivetFrames.BASE_OCT's order (front, front right, right, back right, back, front left, left, back left: no mirror). Every cell is packed with the point he touches the ground with at its bottom middle, foot_px above the cell's bottom edge (sheet px, 1.5 to a 110-space px as the walk grids). Per pose: hold_ticks (60 Hz, from the press; past the roll's own ticks the last poses play over its recovery, and a strike, a shot or a raised guard ends them), lift_m (how high the lowest point is off the ground: the figure goes up, its contact shadow shrinks), shadow_k (the shadow's size in standing figures), along_m (from, to: how far the drawing is moved along his way off the simulated spot, eased over the hold; so a planted hand or boot can stay where it touched). touches: the moments he meets the road: tick, dust (0..1, RivetDust), ways_deg (the ways it flies, degrees off his path: 0 on along it, 180 behind him), cue (audio_cues.json id, \"\" none). size: a factor per art on the whole strip.",
+  "doc": "n44 roll: Rivet's drawn dodges, played by RivetDodge. moves is a list in order of choice: the first one whose flag is on and whose strip exists for the view's art (features/characters/art/view/<art>/<strip>) is drawn; with none, the old roll cell. A strip is cols poses by rows facings: 5 rows = front, front right, right, back right, back (mirrored for the left), 8 rows = RivetFrames.BASE_OCT's order (front, front right, right, back right, back, front left, left, back left: no mirror). Every cell is packed with the point he touches the ground with at its bottom middle, foot_px above the cell's bottom edge (sheet px, 1.5 to a 110-space px as the walk grids). Per pose: hold_ticks (60 Hz, from the press; past the roll's own ticks the last poses play over its recovery, and a strike, a shot or a raised guard ends them), lift_m (how high the lowest point is off the ground: the figure goes up, its contact shadow shrinks), shadow_k (the shadow's size in standing figures), along_m (from, to: how far the drawing is moved along his way off the simulated spot, eased over the hold; so a planted hand or boot can stay where it touched). touches: the moments he meets the road: tick, dust (0..1, RivetDust), ways_deg (the ways it flies, degrees off his path: 0 on along it, 180 behind him), cue (audio_cues.json id, \"\" none). size: a factor per art on the whole strip. exit_cols (optional): per art and row of the run grid, the column whose legs match the last drawing; his run starts there, also through the recovery's slow ticks.",
   "moves": [
     {
       "along_m": [
@@ -28,15 +28,37 @@
           -0.08
         ],
         [
-          -0.04,
-          -0.04
+          0.1,
+          -0.12
         ],
         [
-          0,
-          0
+          0.04,
+          -0.06
         ]
       ],
       "cols": 8,
+      "exit_cols": {
+        "p55": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "p70": [
+          6,
+          6,
+          6,
+          2,
+          6,
+          2,
+          6,
+          2
+        ]
+      },
       "flag": "--roll-n44",
       "foot_px": 76,
       "hold_ticks": [
@@ -46,8 +68,8 @@
         3,
         3,
         4,
-        5,
-        6
+        4,
+        4
       ],
       "id": "roll",
       "lift_m": [
