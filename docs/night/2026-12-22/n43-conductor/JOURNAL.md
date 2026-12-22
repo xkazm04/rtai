@@ -197,3 +197,27 @@ Ordinary waves on cycle 4 (six fights, seeds 31 to 36, nine waves, average bot):
 13.3 (paired -1.4, standard error 2.4), unanswerable 11 of 225 to 2 of 230, a body over his 13.8 to 16.0 %.
 That rise is one fight (seed 33, 20.1 to 28.5 %), which spent most of its time beside a war machine; a war
 machine stands on him in 21.6 % of its ticks both off and on.
+
+**05:50, checked on seeds 41 to 46, which no choice was made on** (crowd, expert bot, final code):
+
+| | main | now |
+|---|---|---|
+| a foe's body over Rivet's | 12.0 % | 13.8 % (paired +1.2, standard error 0.8) |
+| unanswerable | 17 of 120 | 0 of 103 |
+| ticks from a parry to the next, p25 / p50 | 20 / 101 | 121 / 155 |
+| attacks a minute | 32.1 | 25.7 (paired -6.3, standard error 1.3) |
+| HP lost a minute | 196 | 164 |
+
+So "less crowded than main" (12.6 against 14.6 %) was the luck of seeds 31 to 36, which I had looked at four
+times. What holds: the crowding the phrases had added is mostly gone, and he is about as crowded as on main.
+Most of the rest is Rivet himself: he walks through bodies at 6.75 m/s, and the duel bot stands in them
+(20 % of its ticks, 7 % for brawl), off and on alike. The rate is a fifth lower in a crowd of attackers.
+
+## 06:25 The closing numbers
+
+Free roam with the flag on: one 45 s fight, no error. Ordinary waves on the final code, seeds 41 to 46, not
+used before: attacks a minute 13.4 to 9.9, down on all six (paired -3.3, standard error 0.6); unanswerable 19 of
+223 to 4 of 157. That is worse on both counts than seeds 31 to 36 had shown, and replaces them in the report.
+All four collisions left are a gunner's cannon round beside a pouncer's leap. After a timed parry no blow came
+inside 1.8 s in 24 of 24 (on main 21 of 32 did); the early ones the gauge shows follow untimed blocks.
+Gates on `602a82127`: unit 2549 passed, scenarios 23 of 23, no digest moved.
