@@ -10,6 +10,7 @@ extends RefCounted
 
 const TABLE: String = "res://data/tables/rivet_dodge.json"
 const SCHEMA: String = "gtai.rivet-dodge/1"
+const ROLL_FLAG: String = "--roll-n44"  ## As the tables name it: the launchers look for it here.
 const META: StringName = &"rivet_dodge"
 const OUT: StringName = &"rivet_dodge_out"
 const OUT_TICKS: int = 12

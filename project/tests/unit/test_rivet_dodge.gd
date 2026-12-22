@@ -2,7 +2,7 @@ extends GutTest
 ## n44 roll: the drawn dodge (RivetDodge, rivet_dodge.json): which pose at which tick, where its
 ## contact point lies, what ends it.
 
-const FLAG: String = "--roll-n44"
+const FLAG: String = RivetDodge.ROLL_FLAG
 
 var _was: Array[RivetDodgeMove] = []
 
