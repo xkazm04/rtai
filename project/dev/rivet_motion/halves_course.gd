@@ -1,6 +1,6 @@
 extends Node
 ## n43 halves (dev): on an empty gauntlet street Rivet runs each of eight headings and acts on the
-## way. Every `--act` (claw, reload, fire, hit, none; a comma list; `reload:gatling` names the
+## way. Every `--act` (claw, roll, reload, fire, hit, none; comma list; `reload:gatling` names the
 ## weapon) is played under every `--view` (tilt70 the street, tilt the boss pitch), with `--pair`
 ## first with --halves-n43 (or the flag `--lane` names) off, then on, with `--rival` also
 ## HalvesRival. `--turn=<deg>` the aim off the heading, `--speed=<0..1>` of the stick,
@@ -11,7 +11,7 @@ extends Node
 ## node tools/dev/run.mjs res://dev/rivet_motion/halves_course.tscn --windowed --act=claw,reload
 ##   --view=tilt70,tilt --pair --sheets=<dir>
 ## n44: `--act=roll` presses the dodge (`--change=press`: out of standing); `--flag=<--name>` is the
-## flag --pair switches instead of --halves-n43;
+## flag --pair switches (as `--lane`). `--from=<x>,<y>`: his start (clear of a bench);
 ## `--then=<action>@<tick>` presses again after the dodge (melee, fire, guard);
 ## `--still` holds the camera from the press on (larger crops, for the way he covers the ground).
 
@@ -32,6 +32,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--pair",
 	"--rival",
 	"--flag",
+	"--from",
 	"--still",
 	"--then",
 	"--lane",
@@ -117,6 +118,8 @@ func _open() -> bool:
 	_run = HalvesRun.new()
 	_run.rival = HalvesRival.new() if take[2] == "rival" else null
 	_run.turn = deg_to_rad(_args.number("--turn", 0.0))
+	var from: PackedStringArray = _args.text("--from", "7,0").split(",")
+	_run.from = Vector2(from[0].to_float(), from[1].to_float())
 	_run.hands.sprint = _args.has("--sprint")
 	_run.still = _args.has("--still")
 	_run.then = StringName(_args.text("--then").get_slice("@", 0))

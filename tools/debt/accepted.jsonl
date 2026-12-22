@@ -1231,6 +1231,18 @@
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/tests/unit/test_squad_memory.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":270}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/tests/unit/test_squad_playbook.gd","from":0,"metric":"files_past_soft_cap","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":213}
 {"branch":"n43-hunters","date":"2026-12-22","file":"project/dev/squad_belief","from":0,"metric":"dev_loc","reason":"n43 hunters: the senses and the plans on two flags, with tests of the split","to":635}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 slide: a dodge act on the halves course","to":3286}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/features/characters/rivet_frames.gd","from":203,"metric":"files_past_soft_cap","reason":"n44 roll: hooks of the drawn dodge in rivet_frames, its action in the halves course","to":218}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: hooks of the drawn dodge in rivet_frames, its action in the halves course","to":3292}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/features/characters/rivet_walk.gd","from":203,"metric":"files_past_soft_cap","reason":"n44 slide: the slide's marks on the road, and a start offset for the dodge course","to":223}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/features/player/rivet_slide_marks.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 slide: the slide's marks on the road, and a start offset for the dodge course","to":247}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 slide: the slide's marks on the road, and a start offset for the dodge course","to":3296}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: the course films the dodge","to":3302}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 roll: the bots that weigh a dodge, and the course films its exits","to":3391}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 slide: the two dodge lanes' course options together","to":3395}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/features/player/rivet_slide_marks.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 slide: the slide's marks on the road","to":251}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/dev/prologue_yard","from":819,"metric":"dev_loc","reason":"n44 slide: the prologue pilot rows take the game's own flags (lane roll's --with)","to":821}
+{"branch":"n44-roll","date":"2026-12-22","file":"project/dev/prologue_yard","from":819,"metric":"dev_loc","reason":"n44 roll: the prologue pilot runner passes game flags to each run (--with)","to":821}
 {"branch":"n44-seen","date":"2026-12-22","file":"project/dev/seen","from":0,"metric":"dev_loc","reason":"n44 seen: the meter that measures how much of Rivet shows in a fight","to":238}
 {"branch":"n44-seen","date":"2026-12-22","file":"project/dev/seen","from":0,"metric":"lane_named_dev_dirs","reason":"n44 seen: the meter that measures how much of Rivet shows in a fight","to":1}
 {"branch":"n44-seen","date":"2026-12-22","file":"project/dev/seen","from":0,"metric":"dev_loc","reason":"n44 seen: the meter draws main's own marks for a fair before","to":273}
@@ -1272,3 +1284,4 @@
 {"branch":"n44-roll","date":"2026-12-22","file":"project/dev/prologue_yard","from":819,"metric":"dev_loc","reason":"n44 roll: the prologue pilot runner passes game flags to each run (--with)","to":821}
 {"branch":"int-n44","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 merge: lanes stand and roll both grew the dev course project/dev/rivet_motion; each accepted its own part, this is the sum","to":3393}
 {"branch":"n44-turns","date":"2026-12-22","file":"project/tests/unit/test_winch_hunt.gd","from":0,"metric":"files_past_soft_cap","reason":"n44 turns: the winch's test holds the crossing runner and the slants","to":228}
+{"branch":"n44-slide","date":"2026-12-22","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n44 slide: merge of int-n44; roll's, stand's and slide's course options in rivet_motion add up","to":3397}
