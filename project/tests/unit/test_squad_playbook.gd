@@ -181,3 +181,20 @@ func test_a_stand_off_ends_with_the_gunman_coming_in() -> void:
 	pit.tick += 1
 	end.note(arena, pit, 0)
 	assert_false(end.velocity(mind, pit, arena.guard_map).is_finite(), "the first hit ends it")
+
+
+## Held at five metres, a cop with no clear shot stood on one spot for 36 s (kite bot, seed 43022).
+func test_a_stand_off_lets_go_of_a_man_who_is_near() -> void:
+	var arena: CombatArena = _arena([Vector2(9, 0)])
+	_play(arena, 1, _stand)
+	var pit: EnemyPit = arena.squad_ai.pit
+	var mind: SquadMind = arena.squad_ai.minds[arena.hostiles[0].id]
+	var end: SquadStandoff = SquadStandoff.new()
+	pit.rivet_pos = arena.rivet.pos
+	for tick: int in range(2, SquadStandoff.WAIT_TICKS + 8):
+		pit.tick = tick
+		end.note(arena, pit, 0)
+	mind.agent.sees = true
+	assert_true(end.velocity(mind, pit, arena.guard_map).is_finite(), "far off: he walks in")
+	mind.agent.pos = pit.rivet_pos + Vector2(SquadStandoff.NEAR_M - 0.5, 0)
+	assert_false(end.velocity(mind, pit, arena.guard_map).is_finite(), "near: his own brain moves")

@@ -3,7 +3,9 @@ extends RefCounted
 ## n43 hunters: the end of a stand-off. The last cop of a wave took a car and fired over it at a
 ## Rivet who kept his distance; nobody hit anybody for a minute. After WAIT_TICKS in which nobody
 ## on either side was hurt, with Rivet in sight and his guard down, the gunmen leave their cover
-## and walk in to NEAR_M; the first hit ends it. It moves them only: the tokens are EnemySquad's.
+## and walk in to NEAR_M, where their own brain takes over (held there, a cop with no clear shot
+## stood on one spot for 36 s); the first hit ends it. It moves them only: the tokens are
+## EnemySquad's.
 
 const WAIT_TICKS: int = 8 * SimClock.TICK_RATE
 const NEAR_M: float = 5.0
@@ -30,9 +32,8 @@ func velocity(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
 	var e: EnemyAgent = mind.agent
 	if not _on or e.melee() or e.arch.speed_mps <= 0.0:
 		return Vector2.INF
+	if e.sees and e.pos.distance_to(pit.rivet_pos) <= NEAR_M:
+		return Vector2.INF
 	mind.motion = EnemyAgent.State.ENGAGE
 	e.state = EnemyAgent.State.ENGAGE
-	if e.sees and e.pos.distance_to(pit.rivet_pos) <= NEAR_M:
-		e.facing = e.pos.direction_to(pit.rivet_pos)
-		return Vector2.ZERO
 	return mind.walk_to(pit.rivet_pos, map)
