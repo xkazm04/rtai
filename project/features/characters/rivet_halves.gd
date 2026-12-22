@@ -57,7 +57,8 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 	var top: RivetHips.Cut = null
 	var free: bool = not rig.dead and not rig.clips.rolling() and not _covered(card)
 	if on() and free:
-		card.global_scale *= fit(card, path)
+		RivetSize.note(rig, card, path)
+		card.global_scale *= RivetSize.fit(rig, card, path)
 		top = RivetHips.cut(RivetHips.UPPER, path, card.frame)
 	var legs: Sprite2D = _legs(card, top != null)
 	var low: RivetHips.Cut = _stride(rig, card, legs, s) if top != null else null
@@ -74,15 +75,6 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 	legs.global_transform = at
 	rig.set_meta(SHIFT, to - from)
 	_draw(rig, card, top, low)
-
-
-## The action sheets are painted larger than his run (a claw strike to the left by a quarter):
-## the factor that brings `item`'s cell of `path` to his running size. 1 for any other sheet.
-static func fit(item: Sprite2D, path: String) -> float:
-	if not RivetHips.has(RivetHips.UPPER, path):
-		return 1.0
-	var grid: bool = item.vframes == RivetWalk.ROWS or path.ends_with(RivetBlow.FILE)
-	return 1.0 / (RivetHips.size(path, item.frame) * (1.0 if grid else RivetFit.of(_art())))
 
 
 static func _art() -> String:
@@ -102,7 +94,7 @@ static func ride(rig: CutRig) -> void:
 	var top: RivetHips.Cut = null
 	if on() and pose.visible and not rig.dead:
 		top = RivetHips.cut(RivetHips.UPPER, pose.texture.resource_path, pose.frame)
-	var size: float = fit(pose, pose.texture.resource_path) if top != null else 1.0
+	var size: float = RivetSize.fit(rig, pose, pose.texture.resource_path) if top != null else 1.0
 	var had: float = pose.get_meta(SIZE, 1.0)
 	pose.global_scale *= size / had
 	pose.set_meta(SIZE, size)  # PlayerGuardPose places it by this until the next pose

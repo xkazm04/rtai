@@ -1,5 +1,5 @@
 {
-  "doc": "Where Rivet's drawn cells part at the hips (tools/art/rivet_hips.py from tools/art/rivet_hips.json). legs: the walk and run grids; upper: the action sheets. A cell: at = the hazard collar's centre in cell texels, the point both halves share; cut = the half's outlines, x y pairs in cell texels; shade = the arms drawn across the legs, kept as dark metal so no hole shows; from = the cell the legs are drawn from; bronze = the metal of the half in the sheet (r g b per row, 0 = not measured): a legs sheet's own legs, an action sheet's helmet; head = the helmet of a legs sheet: both halves are drawn in the metal of the run they interrupt; to = the armed run's legs and helmet, for a reload or a blade; size = how much larger than his run each cell of an action sheet is painted (helmet against helmet).",
+  "doc": "Where Rivet's drawn cells part at the hips (tools/art/rivet_hips.py from tools/art/rivet_hips.json). legs: the walk and run grids; upper: the action sheets. A cell: at = the hazard collar's centre in cell texels, the point both halves share; cut = the half's outlines, x y pairs in cell texels; shade = the arms drawn across the legs, kept as dark metal so no hole shows; from = the cell the legs are drawn from; bronze = the metal of the half in the sheet (r g b per row, 0 = not measured): a legs sheet's own legs, an action sheet's helmet; head = the helmet of a legs sheet: both halves are drawn in the metal of the run they interrupt; to = the armed run's legs and helmet, for a reload or a blade; size = how much larger than his run each cell of an action sheet is painted (helmet against helmet); starts = the same for the strips an action can start from: it is drawn at that size.",
   "legs": {
     "p55/rivet_run8": {
       "bronze": [
@@ -2787,6 +2787,325 @@
     }
   },
   "schema": "gtai.rivet-hips/1",
+  "starts": {
+    "p55/rivet_eq_assault_rifle": [
+      0.872
+    ],
+    "p55/rivet_eq_assault_rifle_left": [
+      0.891
+    ],
+    "p55/rivet_eq_chainsaw": [
+      0.888
+    ],
+    "p55/rivet_eq_chainsaw_left": [
+      0.959
+    ],
+    "p55/rivet_eq_electro_baton": [
+      0.828
+    ],
+    "p55/rivet_eq_electro_baton_left": [
+      0.965
+    ],
+    "p55/rivet_eq_electro_gun": [
+      0.895
+    ],
+    "p55/rivet_eq_electro_gun_left": [
+      0.887
+    ],
+    "p55/rivet_eq_flamethrower": [
+      0.966
+    ],
+    "p55/rivet_eq_flamethrower_left": [
+      0.99
+    ],
+    "p55/rivet_eq_gatling": [
+      0.952
+    ],
+    "p55/rivet_eq_gatling_left": [
+      0.97
+    ],
+    "p55/rivet_eq_gloria": [
+      0.879
+    ],
+    "p55/rivet_eq_gloria_left": [
+      0.95
+    ],
+    "p55/rivet_eq_hand_cannon": [
+      0.888
+    ],
+    "p55/rivet_eq_hand_cannon_left": [
+      0.952
+    ],
+    "p55/rivet_eq_homing_shard": [
+      0.857
+    ],
+    "p55/rivet_eq_homing_shard_left": [
+      0.928
+    ],
+    "p55/rivet_eq_katana": [
+      0.835
+    ],
+    "p55/rivet_eq_katana_left": [
+      0.932
+    ],
+    "p55/rivet_eq_machine_pistol": [
+      0.932
+    ],
+    "p55/rivet_eq_machine_pistol_left": [
+      0.96
+    ],
+    "p55/rivet_eq_mini_nuke": [
+      0.861
+    ],
+    "p55/rivet_eq_mini_nuke_left": [
+      0.927
+    ],
+    "p55/rivet_eq_molotov": [
+      0.934
+    ],
+    "p55/rivet_eq_molotov_left": [
+      0.955
+    ],
+    "p55/rivet_eq_pistol": [
+      0.909
+    ],
+    "p55/rivet_eq_pistol_left": [
+      0.951
+    ],
+    "p55/rivet_eq_plasma_rifle": [
+      0.882
+    ],
+    "p55/rivet_eq_plasma_rifle_left": [
+      0.952
+    ],
+    "p55/rivet_eq_plasma_sword": [
+      0.847
+    ],
+    "p55/rivet_eq_plasma_sword_left": [
+      0.938
+    ],
+    "p55/rivet_eq_ray_gun": [
+      0.862
+    ],
+    "p55/rivet_eq_ray_gun_left": [
+      0.951
+    ],
+    "p55/rivet_eq_rocket_launcher": [
+      0.875
+    ],
+    "p55/rivet_eq_rocket_launcher_left": [
+      0.949
+    ],
+    "p55/rivet_frames": [
+      0.804,
+      0.876,
+      0.902,
+      0.92,
+      0.969,
+      0.964,
+      0.961,
+      0.9
+    ],
+    "p55/rivet_run8": [
+      1
+    ],
+    "p55/rivet_run8_eq_flamethrower": [
+      1.013
+    ],
+    "p55/rivet_run8_eq_gatling": [
+      0.986
+    ],
+    "p55/rivet_run8_eq_katana": [
+      1.007
+    ],
+    "p55/rivet_run8_eq_pistol": [
+      0.998
+    ],
+    "p55/rivet_run8_eq_plasma_rifle": [
+      0.994
+    ],
+    "p55/rivet_walk8": [
+      1
+    ],
+    "p70/rivet_eq_assault_rifle": [
+      0.986
+    ],
+    "p70/rivet_eq_assault_rifle_left": [
+      1.02
+    ],
+    "p70/rivet_eq_chainsaw": [
+      0.945
+    ],
+    "p70/rivet_eq_chainsaw_left": [
+      0.943
+    ],
+    "p70/rivet_eq_electro_baton": [
+      0.947
+    ],
+    "p70/rivet_eq_electro_baton_left": [
+      1.063
+    ],
+    "p70/rivet_eq_electro_gun": [
+      0.946
+    ],
+    "p70/rivet_eq_electro_gun_left": [
+      1.055
+    ],
+    "p70/rivet_eq_flamethrower": [
+      1.043
+    ],
+    "p70/rivet_eq_flamethrower_left": [
+      1.036
+    ],
+    "p70/rivet_eq_gatling": [
+      1.073
+    ],
+    "p70/rivet_eq_gatling_left": [
+      1.015
+    ],
+    "p70/rivet_eq_gloria": [
+      1.042
+    ],
+    "p70/rivet_eq_gloria_left": [
+      1.063
+    ],
+    "p70/rivet_eq_hand_cannon": [
+      0.959
+    ],
+    "p70/rivet_eq_hand_cannon_left": [
+      1.045
+    ],
+    "p70/rivet_eq_homing_shard": [
+      0.94
+    ],
+    "p70/rivet_eq_homing_shard_left": [
+      1.111
+    ],
+    "p70/rivet_eq_katana": [
+      1.012
+    ],
+    "p70/rivet_eq_katana_left": [
+      1.062
+    ],
+    "p70/rivet_eq_machine_pistol": [
+      0.941
+    ],
+    "p70/rivet_eq_machine_pistol_left": [
+      1.095
+    ],
+    "p70/rivet_eq_mini_nuke": [
+      0.982
+    ],
+    "p70/rivet_eq_mini_nuke_left": [
+      1.077
+    ],
+    "p70/rivet_eq_molotov": [
+      1.11
+    ],
+    "p70/rivet_eq_molotov_left": [
+      1.048
+    ],
+    "p70/rivet_eq_pistol": [
+      1.049
+    ],
+    "p70/rivet_eq_pistol_left": [
+      1.081
+    ],
+    "p70/rivet_eq_plasma_rifle": [
+      0.991
+    ],
+    "p70/rivet_eq_plasma_rifle_left": [
+      1.079
+    ],
+    "p70/rivet_eq_plasma_sword": [
+      0.851
+    ],
+    "p70/rivet_eq_plasma_sword_left": [
+      1.084
+    ],
+    "p70/rivet_eq_ray_gun": [
+      0.975
+    ],
+    "p70/rivet_eq_ray_gun_left": [
+      1.101
+    ],
+    "p70/rivet_eq_rocket_launcher": [
+      0.898
+    ],
+    "p70/rivet_eq_rocket_launcher_left": [
+      0.969
+    ],
+    "p70/rivet_frames": [
+      1.053,
+      1.095,
+      1.119,
+      1.056,
+      1.08,
+      1.069,
+      1.012,
+      1.169
+    ],
+    "p70/rivet_run8": [
+      1
+    ],
+    "p70/rivet_run8_eq_assault_rifle": [
+      0.892
+    ],
+    "p70/rivet_run8_eq_chainsaw": [
+      0.909
+    ],
+    "p70/rivet_run8_eq_electro_baton": [
+      0.962
+    ],
+    "p70/rivet_run8_eq_electro_gun": [
+      0.852
+    ],
+    "p70/rivet_run8_eq_flamethrower": [
+      0.978
+    ],
+    "p70/rivet_run8_eq_gatling": [
+      0.975
+    ],
+    "p70/rivet_run8_eq_gloria": [
+      0.993
+    ],
+    "p70/rivet_run8_eq_hand_cannon": [
+      0.946
+    ],
+    "p70/rivet_run8_eq_homing_shard": [
+      0.988
+    ],
+    "p70/rivet_run8_eq_katana": [
+      1.001
+    ],
+    "p70/rivet_run8_eq_machine_pistol": [
+      0.954
+    ],
+    "p70/rivet_run8_eq_mini_nuke": [
+      0.981
+    ],
+    "p70/rivet_run8_eq_molotov": [
+      0.997
+    ],
+    "p70/rivet_run8_eq_pistol": [
+      0.998
+    ],
+    "p70/rivet_run8_eq_plasma_rifle": [
+      0.994
+    ],
+    "p70/rivet_run8_eq_plasma_sword": [
+      0.999
+    ],
+    "p70/rivet_run8_eq_ray_gun": [
+      1.002
+    ],
+    "p70/rivet_run8_eq_rocket_launcher": [
+      0.931
+    ],
+    "p70/rivet_walk8": [
+      1
+    ]
+  },
   "upper": {
     "p55/rivet_beat": {
       "bronze": [
@@ -3718,14 +4037,14 @@
       ],
       "to": [
         [
-          148,
-          99.5,
-          71.2
+          162.2,
+          119.8,
+          91
         ],
         [
-          146,
-          98,
-          72
+          160,
+          118,
+          92
         ]
       ]
     },
@@ -3766,14 +4085,14 @@
       ],
       "to": [
         [
-          148,
-          99.5,
-          71.2
+          162.2,
+          119.8,
+          91
         ],
         [
-          146,
-          98,
-          72
+          160,
+          118,
+          92
         ]
       ]
     },
@@ -3803,14 +4122,14 @@
       ],
       "to": [
         [
-          148,
-          99.5,
-          71.2
+          162.2,
+          119.8,
+          91
         ],
         [
-          146,
-          98,
-          72
+          160,
+          118,
+          92
         ]
       ]
     },
@@ -3840,14 +4159,14 @@
       ],
       "to": [
         [
-          148,
-          99.5,
-          71.2
+          162.2,
+          119.8,
+          91
         ],
         [
-          146,
-          98,
-          72
+          160,
+          118,
+          92
         ]
       ]
     },
@@ -3887,14 +4206,14 @@
       ],
       "to": [
         [
-          148,
-          99.5,
-          71.2
+          162.2,
+          119.8,
+          91
         ],
         [
-          146,
-          98,
-          72
+          160,
+          118,
+          92
         ]
       ]
     },
@@ -6337,14 +6656,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          138.9,
+          100.2,
+          72.9
         ],
         [
-          156,
-          106,
-          78
+          147,
+          108,
+          81
         ]
       ]
     },
@@ -6385,14 +6704,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          138.9,
+          100.2,
+          72.9
         ],
         [
-          156,
-          106,
-          78
+          147,
+          108,
+          81
         ]
       ]
     },
@@ -6422,14 +6741,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          138.9,
+          100.2,
+          72.9
         ],
         [
-          156,
-          106,
-          78
+          147,
+          108,
+          81
         ]
       ]
     },
@@ -6459,14 +6778,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          138.9,
+          100.2,
+          72.9
         ],
         [
-          156,
-          106,
-          78
+          147,
+          108,
+          81
         ]
       ]
     },
@@ -6506,14 +6825,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          138.9,
+          100.2,
+          72.9
         ],
         [
-          156,
-          106,
-          78
+          147,
+          108,
+          81
         ]
       ]
     },
@@ -6595,14 +6914,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          169.1,
+          116.8,
+          88.2
         ],
         [
-          156,
-          106,
-          78
+          179,
+          126,
+          98
         ]
       ]
     },
@@ -6643,14 +6962,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          169.1,
+          116.8,
+          88.2
         ],
         [
-          156,
-          106,
-          78
+          179,
+          126,
+          98
         ]
       ]
     },
@@ -6680,14 +6999,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          169.1,
+          116.8,
+          88.2
         ],
         [
-          156,
-          106,
-          78
+          179,
+          126,
+          98
         ]
       ]
     },
@@ -6717,14 +7036,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          169.1,
+          116.8,
+          88.2
         ],
         [
-          156,
-          106,
-          78
+          179,
+          126,
+          98
         ]
       ]
     },
@@ -6764,14 +7083,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          169.1,
+          116.8,
+          88.2
         ],
         [
-          156,
-          106,
-          78
+          179,
+          126,
+          98
         ]
       ]
     },
@@ -6853,14 +7172,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          157.8,
+          115,
+          85.5
         ],
         [
-          156,
-          106,
-          78
+          167,
+          124,
+          95
         ]
       ]
     },
@@ -6901,14 +7220,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          157.8,
+          115,
+          85.5
         ],
         [
-          156,
-          106,
-          78
+          167,
+          124,
+          95
         ]
       ]
     },
@@ -6938,14 +7257,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          157.8,
+          115,
+          85.5
         ],
         [
-          156,
-          106,
-          78
+          167,
+          124,
+          95
         ]
       ]
     },
@@ -6975,14 +7294,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          157.8,
+          115,
+          85.5
         ],
         [
-          156,
-          106,
-          78
+          167,
+          124,
+          95
         ]
       ]
     },
@@ -7022,14 +7341,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          157.8,
+          115,
+          85.5
         ],
         [
-          156,
-          106,
-          78
+          167,
+          124,
+          95
         ]
       ]
     },
@@ -7111,14 +7430,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          155,
+          106.6,
+          74.7
         ],
         [
-          156,
-          106,
-          78
+          164,
+          115,
+          83
         ]
       ]
     },
@@ -7159,14 +7478,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          155,
+          106.6,
+          74.7
         ],
         [
-          156,
-          106,
-          78
+          164,
+          115,
+          83
         ]
       ]
     },
@@ -7196,14 +7515,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          155,
+          106.6,
+          74.7
         ],
         [
-          156,
-          106,
-          78
+          164,
+          115,
+          83
         ]
       ]
     },
@@ -7233,14 +7552,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          155,
+          106.6,
+          74.7
         ],
         [
-          156,
-          106,
-          78
+          164,
+          115,
+          83
         ]
       ]
     },
@@ -7280,14 +7599,14 @@
       ],
       "to": [
         [
-          147.4,
-          98.3,
-          70.2
+          155,
+          106.6,
+          74.7
         ],
         [
-          156,
-          106,
-          78
+          164,
+          115,
+          83
         ]
       ]
     },

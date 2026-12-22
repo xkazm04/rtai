@@ -45,6 +45,7 @@ BLADES = ("chainsaw", "electro_baton", "katana", "plasma_sword")  # steel in the
 RES = ROOT / "project/features/characters/rivet_res.gd"
 VENT = 0.24  # the vent box on his crown, of his helmet's least width
 SURE = 0.35  # the share of the outline a helmet's circle has to follow
+OCT = (2, 1, 0, 5, 6, 7, 4, 3)  # RivetFrames.BASE_OCT, and the run grid's row of each octant
 RUNS = {}  # art: his helmet in the bare run (run_girths)
 HEAD = 45  # half his helmet, texels
 DOME = 52  # from his crown down to the visor, texels
@@ -61,7 +62,8 @@ DOC = (
     "own legs, an action sheet's helmet; head = the helmet of a legs sheet: "
     "both halves are drawn in the metal of the run they interrupt; to = the armed run's legs and "
     "helmet, for a reload or a blade; size = how "
-    "much larger than his run each cell of an action sheet is painted (helmet against helmet)."
+    "much larger than his run each cell of an action sheet is painted (helmet against helmet); "
+    "starts = the same for the strips an action can start from: it is drawn at that size."
 )
 
 
@@ -178,6 +180,36 @@ def sizes(name: str, grid: list, told) -> list:
         mid = float(np.median(sure)) if len(sure) * 2 >= len(row) else 1.0
         out += [round(mid, 3)] * len(row)
     return [int(v) if v == int(v) else v for v in out]
+
+
+def starts(art: str) -> dict:
+    """The strips an action can start from, against his run as in sizes(): the bare stand per
+    octant (0 = right, 2 = to the camera), a weapon's stand or run one number."""
+    run, out = run_girths(art), {}
+    stand = cells(ART / art / "rivet_frames.png", 14, 1)[0]
+    res = density(f"{art}/rivet_frames", 1)
+    wide = [girth(stand[c], 0.75 * run[r] * res, 1.6 * run[r] * res)[0] for c, r in zip(OCT, OCT)]
+    out[f"{art}/rivet_frames"] = [w / (run[r] * res) for w, r in zip(wide, OCT)]
+    for path in sorted((ART / art).glob("rivet_*eq_*.png")):
+        name = f"{art}/{path.stem}"
+        if re.search("diag|_fire|windup|strike|noflash|thrust", name):
+            continue
+        if "run8" in name:
+            pairs = [(row[c], w) for row, w in zip(cells(path, 8, 8), run) for c in (0, 4)]
+            res = density(name, 8)
+        elif "rivet_eq_" in name:
+            left = name.endswith("_left")
+            mid = float(np.median(run[5:] if left else run[:5]))
+            pairs = [(a, mid) for a in cells(path, 3 if left else 8, 1)[0][:5]]
+            res = density(name, 1)
+        else:
+            continue
+        got = [(girth(a, 0.75 * w * res, 1.6 * w * res), w * res) for a, w in pairs]
+        sure = [wide / w for (wide, on), w in got if on > SURE]
+        out[name] = [float(np.median(sure)) if len(sure) > 1 else 1.0]
+    for grid in ("rivet_run8", "rivet_walk8"):
+        out[f"{art}/{grid}"] = [1.0]
+    return {k: [int(x) if x == int(x) else round(x, 3) for x in v] for k, v in out.items()}
 
 
 def inside(box: list, x: float, y: float) -> bool:
@@ -408,8 +440,12 @@ def build(spec: dict, only: str) -> tuple:
             table[half][name]["head"] = whole(heads[name])
         gun = re.sub(".*/rivet_(reload|eq)_|_left|_windup|_strike", "", name)
         if "/rivet_reload_" in name or "/rivet_eq_" in name:
-            to = armed(name.split("/")[0], "pistol" if gun in BLADES else gun)
-            table["upper"][name]["to"] = whole(np.array(to))
+            art = name.split("/")[0]
+            to = np.array(armed(art, "pistol" if gun in BLADES else gun))
+            if gun in BLADES:  # its grid's legs have steel over them: the pistol's, by the helmets
+                own = np.array(armed(art, gun)[1])
+                to = np.array([to[0] * own / to[1], own])
+            table["upper"][name]["to"] = whole(to)
     return table, shown
 
 
@@ -445,6 +481,7 @@ def main() -> None:
                 Path(args["check"]) / (name.replace("/", "_") + "_cut.png")
             )
         return
+    table["starts"] = {**starts("p70"), **starts("p55")}
     out = {"doc": DOC, **table, "schema": "gtai.rivet-hips/1"}
     TABLE.write_text(json.dumps(canonical(out), indent=2) + "\n", encoding="utf-8", newline="\n")
 
