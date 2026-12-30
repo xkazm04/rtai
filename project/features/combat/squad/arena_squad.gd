@@ -92,6 +92,7 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 			h.swing_left = 0
 			continue
 		mind.agent.pos = h.pos
+		FoeWay.know(mind, pit.bounds, _map)
 		pit.agents.append(mind.agent)
 		if FoeFallen.may_act(mind, arena.tick) and mind.available(h, arena):
 			shooters.append(mind.agent)
@@ -176,7 +177,9 @@ func _act(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberGene
 			var gap: float = EnemyMotor.SEPARATION_GAP_M if e.melee() else SquadMind.SPACING_GAP_M
 			var push: Vector2 = EnemyMotor.separation(e, pit.agents, pit, gap, true)
 			desired += mind.sig.separation(push, pit.rivet_pos - e.pos) if mind.sig else push
-		gaits.steer(mind, FoeKerb.way(mind, desired, pit, _map), pit)
+		if h.swing_left == 0:
+			desired = FoeKerb.way(mind, desired, pit, _map)  # n45: not on the spot
+		gaits.steer(mind, desired, pit)
 		h.pos = e.pos
 		h.facing = e.facing
 		if e.melee():

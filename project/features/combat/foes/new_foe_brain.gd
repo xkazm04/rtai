@@ -143,7 +143,7 @@ func roam(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap, r
 		want = pit.tactics.strafe(e, pit, ring)  # n39 squad: its slot round Rivet
 	else:
 		want = EnemyBrain.strafe(e, pit.rivet_pos, ring)
-	walk(mind, h, arena, map, want)
+	walk(mind, h, arena, map, FoeWay.past(mind, want))  # n45: not against a prop
 
 
 ## Between attacks, with nowhere to go: stands and faces Rivet.

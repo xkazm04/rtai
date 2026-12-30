@@ -141,3 +141,92 @@ func test_off_nobody_has_a_kerb_and_his_way_is_his_own() -> void:
 	assert_null(mind.kerb)
 	var want: Vector2 = Vector2(0, 30)
 	assert_eq(FoeKerb.way(mind, want, _arena.squad_ai.pit, _arena.guard_map), want)
+
+
+## The war machine at a van's corner that lies a hair across the line to its next bend: the ticks
+## of 600 it means to walk and gets nowhere, and where it ends.
+func _at_the_corner(flags: PackedStringArray) -> Vector2:
+	_open(flags, [Rect2(8, -1, 4, 2)])
+	var h: Fighter = _man(&"war_machine", Vector2(12.5, -1.42))
+	var squad: ArenaSquad = _arena.squad_ai
+	var mind: SquadMind = squad.mind_for(h)
+	var bend: Vector2 = Vector2(6, -1.5)
+	var held: int = 0
+	for tick: int in 600:
+		FoeWay.know(mind, squad.pit.bounds, _arena.guard_map)
+		mind._route = PackedVector2Array([bend])
+		mind.agent.goal = bend
+		var was: Vector2 = h.pos
+		EnemyMotor.steer(mind.agent, mind._walk(), bend, squad.pit)
+		h.pos = FoeWay.step(mind, h.pos, _arena.guard_map)
+		mind.agent.pos = h.pos
+		held += int(mind.agent.vel.length() > 0.6 and h.pos.distance_to(was) < 0.005)
+	return Vector2(held, h.pos.x)
+
+
+func test_the_war_machine_goes_round_the_corner_and_off_it_does_not() -> void:
+	var off: Vector2 = _at_the_corner(["--foe-press=on"])
+	assert_gt(off.x, 500.0, "the fault is still there with the switch off")
+	assert_gt(off.y, 12.0)
+	var on: Vector2 = _at_the_corner(ON)
+	assert_lt(on.x, 45.0, "it does not walk against the van")
+	assert_lt(on.y, 6.5, "it has come to the bend")
+
+
+func test_a_bend_past_the_end_of_the_street_is_held_inside() -> void:
+	_open(ON)
+	var way: FoeWay = FoeWay.new()
+	assert_eq(way.within(Vector2(99, 0)), Vector2(99, 0), "no street known yet")
+	way.street = Rect2(0, -5, 20, 10)
+	assert_almost_eq(way.within(Vector2(20.5, 4)), Vector2(19.95, 4), Vector2(0.001, 0.001))
+
+
+func test_a_goal_inside_a_prop_gets_a_spot_beside_it() -> void:
+	var van: Rect2 = Rect2(8, -1, 4, 2)
+	_open(ON, [van])
+	var way: FoeWay = FoeWay.new()
+	way.street = _arena.squad_ai.pit.bounds
+	way.map = _arena.guard_map
+	var none: PackedVector2Array = PackedVector2Array()
+	var found: PackedVector2Array = way.route(Vector2(0, 0.5), Vector2(10, 0), none)
+	assert_false(found.is_empty(), "there is a way")
+	assert_true(way.instead.is_finite())
+	assert_false(van.has_point(way.instead))
+	found = way.route(Vector2.ZERO, Vector2(4, 0), PackedVector2Array([Vector2(4, 0)]))
+	assert_false(way.instead.is_finite(), "a goal he can reach stays his goal")
+
+
+func test_a_runner_whose_exit_lies_in_a_prop_gets_away() -> void:
+	_open(ON, [Rect2(8, -1, 4, 2), Rect2(20, -1, 4, 2)])
+	var h: Fighter = _man(&"patrol_cop", Vector2(6, 0))
+	var squad: ArenaSquad = _arena.squad_ai
+	var mind: SquadMind = squad.mind_for(h)
+	for tick: int in range(1, 400):
+		@warning_ignore("return_value_discarded")
+		squad.assign(_arena)
+		_arena.tick = tick
+		RouteOrders._run(mind, h, squad, _arena.guard_map, Vector2(22, 0))
+	assert_gt(h.pos.x, 17.0, "he ran round the first van, he is at %s" % h.pos)
+
+
+func test_a_riot_cop_at_the_kerb_beside_rivet_stands() -> void:
+	_open(ON)
+	var pit: EnemyPit = _arena.squad_ai.pit
+	var h: Fighter = _man(&"riot_cop", Vector2(1, pit.bounds.end.y))
+	var mind: SquadMind = _arena.squad_ai.mind_for(h)
+	mind.agent.pos = h.pos
+	mind.agent.sees = true
+	pit.rivet_pos = h.pos - Vector2(0, 1)
+	pit.agents.assign([mind.agent])
+	for tick: int in FoeKerb.WAIT_TICKS * 3:
+		pit.tick += 1
+		var out: Vector2 = FoeKerb.way(mind, Vector2(0, 3), pit, _arena.guard_map)
+		assert_eq(out, Vector2.ZERO)
+
+
+func test_off_nobody_has_a_way_of_his_own() -> void:
+	_open([])
+	for id: StringName in [&"war_machine", &"riot_cop", &"shield_robot"]:
+		var mind: SquadMind = _arena.squad_ai.mind_for(_man(id, Vector2(6, 0)))
+		assert_null(mind.way)
+		assert_null(mind.kerb)
