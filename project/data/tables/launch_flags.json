@@ -1144,7 +1144,7 @@
       "lane": "n45-cop-low",
       "note": "The patrol cop carries his pistol low and raises it only to shoot; a ground slam he survives makes him stagger instead of drawing him flat while he walks on and fires.",
       "retire": "owner verdict",
-      "sim": false,
+      "sim": true,
       "status": "live",
       "values": [
         "off",
@@ -4701,6 +4701,24 @@
       "note": "The fallback for the roll: Rivet's dodge is a low slide, drawn only (the roll's own ticks and way over the ground). Not part of --n44=on; given with the roll, the slide is drawn.",
       "retire": "owner verdict",
       "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "small_faults_n45": {
+      "added": "2026-12-30",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 small-faults",
+      "default": "off",
+      "flag": "--small-faults-n45",
+      "kind": "experiment",
+      "lane": "n45-small-faults",
+      "note": "Small mends: whoever a ground slam threw flat neither shoots nor strikes before he is up; a rocket trooper without a firing spot walks to where he sees Rivet; a gunman who gets nowhere at the kerb stands and shoots, or turns round.",
+      "retire": "owner verdict",
+      "sim": true,
       "status": "live",
       "values": [
         "off",

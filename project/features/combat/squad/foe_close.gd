@@ -33,6 +33,10 @@ func step(
 	mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap, pit: EnemyPit
 ) -> bool:
 	_roster = pit.roster
+	if arena.tick < mind.fallen_until:  # n45: thrown flat
+		@warning_ignore("return_value_discarded")
+		_strikes.erase(h.id)
+		return false
 	var s: Strike = _strikes.get(h.id, null)
 	if s == null:
 		if not wants(mind, h, arena, pit.roster):
