@@ -29,6 +29,7 @@ GREEN, SLOT, COLS = (0, 177, 64), (384, 256), 4
 ARTS = {"p70": (1.85, 128), "p55": (2.3, 102)}  # pixels a texel, rows of a bust from the crown down
 BELOW = {"p70": 9, "p55": 7}  # texels of the chest under the band that are painted anew too
 INK = 3  # texels of an outline
+BRIGHT = 1.05  # the paint over the band's orange: there is less of it to find him by
 DIM = 85  # red of the band's orange in the helmet's shadow
 
 
@@ -167,6 +168,7 @@ def toned(new: np.ndarray, old: np.ndarray, hole: np.ndarray) -> np.ndarray:
     top = np.maximum(new[..., 0], 1)
     lit = hole & (new[..., 3] > 250) & (top > 150) & ((new[..., 0] - new[..., 2]) / top > 0.7)
     paint = np.median(old[band(old) & orange(old)][:, :3], axis=0) / np.median(new[lit][:, :3], axis=0)
+    paint *= BRIGHT
     paint[2] = max(paint[2], 0.7)  # the band had no blue at all: without it chips and edges go yellow
     r, b = new[..., 0], new[..., 2]
     vivid = np.clip(((r - b) / np.maximum(r, 1) - 0.5) / 0.25, 0, 1)[..., None]
@@ -185,6 +187,10 @@ def leftover(old: np.ndarray, new: np.ndarray, hole: np.ndarray) -> np.ndarray:
     near = ndimage.binary_dilation(hole, disc(9)) & (old[..., 3] > 0)
     unlike = np.abs(cv2.blur(old[..., :3].astype(np.float32), (2, 2)) - cv2.blur(new[..., :3], (2, 2))).max(axis=2) > 50
     gone = ndimage.binary_opening(near & unlike & (new[..., 3] > 128), np.ones((2, 2)))
+    under = np.cumsum(hole, axis=0) == hole.sum(axis=0)  # his riveted plates, under the gap, stay
+    smear = (old[..., :3].max(axis=2) < 75) & (old[..., 3] > 128)  # but not the band's shadow on them
+    smear = ndimage.binary_dilation(ndimage.binary_opening(smear, np.ones((3, 3))), disc(2))
+    gone &= ~(under & hole.any(axis=0) & ~hole & ~smear)
     red, green, blue = [old[..., k].astype(int) for k in range(3)]
     warm = near & (red > 70) & (green * 100 < red * 55) & (blue * 100 < red * 35)  # orange in any light
     gone |= ndimage.binary_dilation(warm & ~head, disc(1)) & near
