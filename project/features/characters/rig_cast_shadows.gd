@@ -81,7 +81,7 @@ func _draw() -> void:
 func _contact(at: Vector2, hip: float, k: Vector2) -> void:
 	var r: float = hip * CONTACT_R_HIPS * k.x  # x 1.0 when not lifted: the same bytes as before
 	_place(at)  # triangulate near zero even when the actor layer spans thousands of pixels
-	ContactPrint.draw(self, r, k.y)
+	_print(r, k.y)
 	_place(Vector2.ZERO)
 
 
@@ -89,6 +89,11 @@ func _contact(at: Vector2, hip: float, k: Vector2) -> void:
 static func lift_answer(rig: CutRig, hip: float) -> Vector2:
 	var lift: float = rig.get_meta(CAST_LIFT, 0.0) if rig.has_meta(CAST_HIP) else 0.0
 	return (Vector2.ONE - LIFT_ANSWER * (lift / maxf(hip, 1.0))).clamp(LIFT_FLOOR, Vector2.ONE)
+
+
+## Every ring of a contact shadow at once.
+func _print(r: float, alpha: float) -> void:
+	ContactPrint.draw(self, r, alpha)
 
 
 func _place(at: Vector2) -> void:

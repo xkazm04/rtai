@@ -67,6 +67,12 @@ func test_a_wall_that_changed_out_of_sight_is_drawn_when_it_comes_into_view() ->
 	art.refresh(VIEW)
 	await wait_process_frames(2)
 	assert_eq(_draws, 1, "drawn as it is now")
+	assert_eq(art._shut, 0.4)
+	place.alarm.shut = 0.6  # the place did not call for a drawing: the wall shows what it showed
+	art.refresh(Rect2(5000.0, 0.0, 1000.0, 600.0))
+	art.refresh(VIEW)
+	await wait_process_frames(2)
+	assert_eq(art._shut, 0.4)
 
 
 func test_a_pigeon_on_the_ground_is_moved_and_drawn_only_to_peck() -> void:

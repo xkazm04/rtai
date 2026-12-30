@@ -18,8 +18,12 @@ const MARGIN_PX: float = 4.0 * SimConst.PX_PER_M
 
 var place: StreetPlace
 var _box: Rect2
-## Shutters, their shake, and which doors stand open, as last drawn.
-var _drawn: Vector3 = Vector3.INF
+## How far the shutters were down, their shake and the doors that stood open when the place last
+## called for a drawing. Drawn from these, not from the place: a wall that comes into view shows
+## what it would have shown had it been drawn all along.
+var _shut: float = 0.0
+var _rattle: int = 0
+var _ajar: int = 0
 
 
 static func mount(parent: Node, of: StreetPlace) -> StreetWallArt:
@@ -40,23 +44,26 @@ func refresh(view: Rect2) -> void:
 	visible = view.intersects(_box)
 	if place.dirty:
 		place.dirty = false
-		if visible and _look() != _drawn:
-			queue_redraw()
+		_note()
 
 
-func _look() -> Vector3:
+func _note() -> void:
 	var ajar: int = 0
 	for i: int in place.doors.size():
 		ajar |= int(place.open_at(place.doors[i])) << i
-	return Vector3(place.alarm.shut, place.alarm.rattle, ajar)
+	if _shut == place.alarm.shut and _rattle == place.alarm.rattle and _ajar == ajar:
+		return
+	_shut = place.alarm.shut
+	_rattle = place.alarm.rattle
+	_ajar = ajar
+	queue_redraw()
 
 
 func _draw() -> void:
-	_drawn = _look()
-	for d: Rect2 in place.doors:
-		if place.open_at(d):
-			draw_rect(d, INK)
-	if place.alarm.shut > 0.0:
+	for i: int in place.doors.size():
+		if _ajar & (1 << i) != 0:
+			draw_rect(place.doors[i], INK)
+	if _shut > 0.0:
 		for i: int in place.shutters.size():
 			_shutter(place.shutters[i], i)
 	var cards: PropCards = PropCards.named()
@@ -68,13 +75,13 @@ func _draw() -> void:
 
 ## Rolling steel: a housing over the opening, slats, a heavy bottom bar.
 func _shutter(r: Rect2, i: int) -> void:
-	var own: float = clampf(place.alarm.shut * 1.25 - 0.25 * StreetEnv.unit(place.key + i, 8), 0, 1)
+	var own: float = clampf(_shut * 1.25 - 0.25 * StreetEnv.unit(place.key + i, 8), 0, 1)
 	var drop: float = r.size.y * own
 	if drop < 1.0:
 		return
 	var shake: float = 0.0
-	if place.alarm.rattle > 0:
-		shake = 1.2 * (1.0 if (place.alarm.rattle + i) % 2 == 0 else -1.0)
+	if _rattle > 0:
+		shake = 1.2 * (1.0 if (_rattle + i) % 2 == 0 else -1.0)
 	var top: Vector2 = r.position + Vector2(shake, 0.0)
 	draw_rect(Rect2(top, Vector2(r.size.x, drop)), SLAT)
 	var y: float = drop - SLAT_PX

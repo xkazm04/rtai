@@ -1,9 +1,9 @@
 extends "res://dev/gauntlet/gauntlet.gd"
-## The gauntlet's street for comparing two builds. Headless it opens the whole view all the same:
-## every node's _process and _draw runs, nothing is printed, no window and no capture slot is
-## needed, so --spans=<json> gives the script side of a street fight's frame on one tape even on a
-## busy machine (the graphics card's side is missing). In a window --shots=<dir> keeps a still
-## every --shots-every ticks.
+## The gauntlet's street for comparing two builds (tools/perf/street_ab.mjs). Headless it opens the
+## whole view all the same: every node's _process and _draw runs, nothing is printed, no window and
+## no capture slot is needed, so --spans=<json> gives the script side of a street fight's frame on
+## one tape even on a busy machine (the graphics card's side is missing). In a window --shots=<dir>
+## keeps a still every --shots-every ticks.
 ## Usage: node tools/dev/run.mjs street_frames -- --bot=average --seed=7 --waves=2 --spans=<json>
 
 const OWN_FLAGS: PackedStringArray = ["--shots", "--shots-every"]

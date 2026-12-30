@@ -1,7 +1,7 @@
 class_name StreetShots
 extends Node
 ## Stills of a run at fixed ticks, to lay two builds' pictures over one another
-## (tools/perf/same_shots.mjs). A still costs a tenth of a second, a filmed frame costs three.
+## (tools/perf/street_ab.mjs). A still costs a tenth of a second, a filmed frame costs three.
 
 var dir: String = ""
 var every: int = 40

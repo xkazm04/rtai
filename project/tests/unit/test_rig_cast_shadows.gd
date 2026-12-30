@@ -122,6 +122,13 @@ class CityShadowProbe:
 		offsets.append(offset)
 		polys.append(points)
 
+	## The one shape, taken apart into its rings.
+	func _print(r: float, _alpha: float) -> void:
+		var n: int = RigCastShadows.CONTACT_POINTS
+		for first: int in range(0, ContactPrint.rings(r).size(), n):
+			offsets.append(offset)
+			polys.append(ContactPrint.rings(r).slice(first, first + n))
+
 
 func test_city_contact_draws_every_ink_ring_complete_at_tick_634() -> void:
 	var probe: CityShadowProbe = autofree(CityShadowProbe.new())
@@ -134,7 +141,13 @@ func test_city_contact_draws_every_ink_ring_complete_at_tick_634() -> void:
 		radii.append(hip * RigCastShadows.CONTACT_R_HIPS * ring_def.x)
 	for i: int in probe.polys.size():
 		var ring: PackedVector2Array = probe.polys[i]
-		assert_eq(Geometry2D.triangulate_polygon(ring).size(), 54, "18 triangles per ring")
+		var own: Array = Array(ContactPrint.cuts()).slice(i * 54, i * 54 + 54)
+		var first: int = i * RigCastShadows.CONTACT_POINTS
+		var want: Array = Array(Geometry2D.triangulate_polygon(ring)).map(
+			func(k: int) -> int: return k + first
+		)
+		assert_eq(want.size(), 54, "18 triangles per ring")
+		assert_eq(own, want, "and the shape has them all")
 		var box: Rect2 = Rect2(ring[0], Vector2.ZERO)
 		for vertex: Vector2 in ring:
 			box = box.expand(vertex)
