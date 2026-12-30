@@ -43,7 +43,7 @@ The cut-outs I looked at show only the body the switch is about.
 ## State of the checks (at `7b99e9192`; only this report came after)
 - **Unit**, full suite in three parts: 2948, 3138 and 2964 passed, 0 failed, 3 skipped.
 - **Scenarios**, all 73: 0 failed. The first half ran into my own time limit after 30 of 37; the missing 7 were run by themselves and passed; the second half 36 of 36.
-- **Lint:** 22 of 23 checks pass in the one full run. The 23rd, the tool tests, was red: I had cut that run short after 280 s, and `night_rehearse.test.mjs` was reported failed without a failing test in it. By itself that file passes (8 of 8), and the fast tier passes. The slow tier of the tool tests, started again by itself, had not finished when the hour was up. This change touches no tool. **So I have no full lint that is green from end to end.**
+- **Lint:** 22 of 23 checks pass in the one full run. The 23rd, the tool tests, was red: I had cut that run short after 280 s, and `night_rehearse.test.mjs` was reported failed without a failing test in it. By itself that file passes (8 of 8), and the fast tier passes. The slow tier, run again by itself, passes too (320 of 320). So every check is green, but not in one single run.
 - `int-n45` has moved on (small-faults is in). I did not merge it or test against it.
 
 ## Written outside my own folders
