@@ -12,3 +12,10 @@
 | caught | 0 | 1 | 1 |
 | longest time without a police car in 25 m, mean | 4.8 s | 8.1 s | 3.9 s |
 | rams | 24 | 37 | 28 |
+
+Neither way alone did much: with "lead" there was hardly ever anybody ahead of him to lead (0.5 s a chase), with "cut" a car came out ahead and he drove past it. "Cut" won, because it brings the cars; "lead" stayed as what a car does once it is ahead. By itself it lost.
+
+## What went wrong on the way
+- Officers who were already aiming when the crew got out fired into his moment: seven rounds, and the car burned. Rounds do not count now while they hold him.
+- The leading cruiser braked into his nose (cruisers took 26 to 48 of his health a chase). It gives way now when he closes fast.
+- He climbed out with nobody near. An officer now runs to his door, and is sent again near the end, because the block's officers leap away from a car that rocks.

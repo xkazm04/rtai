@@ -9,6 +9,7 @@ extends RefCounted
 
 const HALT_TICKS: int = 160
 const FETCH_FROM: int = 30  ## from here one runs to his door, as soon as one can
+const LAST_CALL: int = 108  ## one is sent again if the first had to leap from the car meanwhile
 const FETCH_M: float = 0.9
 const ROUND_TICKS: int = 48  ## round a corner of the car first: this long before the next leg
 const CORNER: Vector2 = Vector2(3.1, 1.7)
@@ -44,6 +45,7 @@ func step(pu: VehiclePursuit, svc: VehicleService) -> void:
 		halts += 1
 	_ticks += 1
 	holding = true
+	_sent = _sent and _ticks != LAST_CALL
 	if not _sent and _ticks >= _next and _ticks % AGAIN_TICKS == 0:
 		_fetch(svc, p)
 	if _ticks >= HALT_TICKS and (_ticks - HALT_TICKS) % AGAIN_TICKS == 0:
