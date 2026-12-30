@@ -27,11 +27,12 @@ const PAPER_TOP: float = -40.0
 const COUNT_PX: int = 16
 const COUNT_PX_COMPACT: int = 18
 ## n45 bar-clear: the strip he shrinks to on the top edge while somebody stands where the paper
-## hangs: the bar's top and height, the paper under it (its torn edge takes 14 px of that), how far
-## the crest goes up with it.
-const STRIP_TOP: float = 3.0
-const STRIP_H: float = 8.0
-const STRIP_PAPER: float = 16.0
+## hangs: the bar's top and height, the paper under it, its torn edge's size against the whole
+## paper's, how far the crest goes up with it. 20 px in all: a boss is 200 px high, a tenth of him.
+const STRIP_TOP: float = 2.0
+const STRIP_H: float = 7.0
+const STRIP_PAPER: float = 7.0
+const STRIP_TORN: float = 0.4
 const CREST_UP: float = 110.0
 
 var fight: BossFight = null
@@ -104,8 +105,8 @@ func _draw() -> void:
 	var r: Rect2 = bar_rect(size, k)
 	var w: float = r.size.x
 	if PAPER:
-		HudPaper.draw(self, paper_at(r, deeper, k))
-	draw_rect(r.grow(lerpf(3.0, 2.0, k)), Ink.INK)
+		HudPaper.draw(self, paper_at(r, deeper, k), lerpf(1.0, STRIP_TORN, k))
+	draw_rect(r.grow(lerpf(3.0, 1.0, k)), Ink.INK)
 	draw_rect(r, Color(Ink.CREAM, 0.25))
 	draw_rect(Rect2(r.position, Vector2(w * _trail, r.size.y)), Color(Ink.CREAM, 0.7))
 	var fill: Color = Ink.CREAM if fight.state == BossFight.State.TRANSITION else Ink.VERMILION

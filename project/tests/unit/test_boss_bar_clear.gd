@@ -29,12 +29,16 @@ func test_whole_bar_and_stance_stand_where_they_always_stood() -> void:
 func test_the_strip_is_thin_and_holds_both_bars() -> void:
 	var r: Rect2 = BossBar.bar_rect(SCREEN, 1.0)
 	var paper: Rect2 = BossBar.paper_at(r, 18.0, 1.0)
-	assert_lt(paper.end.y, 36.0, "about a third of the depth of the banner")
+	assert_lt(paper.end.y, 22.0, "a fifth of the banner's depth")
 	assert_almost_eq(
 		r.size.x, SCREEN.x * BossBar.WIDTH_K, 0.01, "as long as ever: read at a glance"
 	)
 	assert_gt(r.position.y, 0.0)
-	assert_lt(BossStanceBar.frame(SCREEN, 1.0).end.y, paper.end.y - 14.0, "over the torn edge")
+	assert_lt(
+		BossStanceBar.frame(SCREEN, 1.0).end.y,
+		paper.end.y - 14.0 * BossBar.STRIP_TORN,
+		"over the torn edge"
+	)
 
 
 func test_it_goes_up_at_once_and_comes_down_when_the_place_is_free() -> void:

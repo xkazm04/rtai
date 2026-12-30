@@ -6,9 +6,10 @@ extends RefCounted
 static var _art: HudArt = null
 
 
-static func draw(ci: CanvasItem, r: Rect2) -> void:
+## `torn`: the size of its torn edge against the usual (n45: the boss bar's thin strip).
+static func draw(ci: CanvasItem, r: Rect2, torn: float = 1.0) -> void:
 	var a: HudArt = art()
-	HudView.nine(ci, a.texture(a.memo_art), r, a.memo_margin_px, a.memo_scale)
+	HudView.nine(ci, a.texture(a.memo_art), r, a.memo_margin_px, a.memo_scale * torn)
 
 
 ## The shared HudArt (n45 roam-health: the city's vitals card draws its numerals from it).

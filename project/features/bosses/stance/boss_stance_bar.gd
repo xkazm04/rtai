@@ -8,8 +8,8 @@ const GAP: float = 8.0
 const HEIGHT: float = 10.0
 const PULSE_TICKS: float = 5.0
 ## n45 bar-clear: its gap and height while the boss bar is a strip on the top edge.
-const STRIP_GAP: float = 3.0
-const STRIP_H: float = 4.0
+const STRIP_GAP: float = 2.0
+const STRIP_H: float = 3.0
 
 var stance: BossStance
 var fight: BossFight

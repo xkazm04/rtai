@@ -17,9 +17,11 @@ const DOWN_TICKS: float = 20.0
 ## A helper's and Rivet's height (m), and half the width of any body as a share of its height.
 const MAN_M: float = 2.2
 const WIDE_K: float = 0.5
-## A raised arm or crane, or King's place on his car, reaches this far over the table's height (m),
-## and no boss is narrower than this to each side (the throne car, Servo's rack).
+## A raised arm or crane reaches this far over the table's height (m). King's card is taller than
+## his line says (7 m, KingBeats.STEP_HOP_M) and rides on a roof of 1.45 m.
 const RAISED_M: float = 2.0
+const KING_M: float = 7.5
+## No boss is narrower than this to each side (the throne car, Servo's rack).
 const BOSS_WIDE_M: float = 4.0
 
 static var forced: int = -1
@@ -74,7 +76,7 @@ func bodies(world: Transform2D) -> Array[Rect2]:
 	var tall: float = BossBody.shipped().drawn_h_m(
 		f.spec.id, BossBody.phase_of(f), BossCam.BOSS_TOP_M
 	)
-	tall += RAISED_M
+	tall = maxf(tall, KING_M if f.spec.id == &"king" else 0.0) + RAISED_M
 	var wide: float = maxf(tall * WIDE_K, BOSS_WIDE_M)
 	var out: Array[Rect2] = [body_rect(world, f.body.pos, tall, wide)]
 	out.append(body_rect(world, hook.rivet_pos(), MAN_M, MAN_M * WIDE_K))
