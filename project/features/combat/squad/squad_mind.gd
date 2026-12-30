@@ -17,6 +17,7 @@ var mobile_goal: Vector2 = Vector2.INF
 var rocket: FoeRocket
 var agent: EnemyAgent
 var stun_until: int = 0
+var fallen_until: int = 0  # n45 FoeFallen: drawn lying on the ground till then
 var immune_until: int = 0
 ## Rounds remaining when a token, range or sight interrupted the production trigger.
 var paused_rounds: int = 0

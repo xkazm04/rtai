@@ -93,7 +93,7 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 			continue
 		mind.agent.pos = h.pos
 		pit.agents.append(mind.agent)
-		if arena.tick >= mind.stun_until and mind.available(h, arena):
+		if FoeFallen.may_act(mind, arena.tick) and mind.available(h, arena):
 			shooters.append(mind.agent)
 		else:
 			mind.agent.token = false
@@ -137,6 +137,7 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 	var mind: SquadMind = minds[h.id]
 	if arena.tick < mind.stun_until:
 		return null
+	FoeFallen.rest(mind, h, arena.tick)  # n45: no blow and no round from the ground
 	var e: EnemyAgent = mind.agent
 	e.pos = h.pos
 	e.sees = SquadBonnet.sees(_map, pit, e.pos)  # n40: over its car
