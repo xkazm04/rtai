@@ -45,7 +45,7 @@ static func apply(rig: CutRig, card: Sprite2D) -> void:
 	var armed: PackedVector4Array = _soles_of(card, path) if gun and RivetHalves.on() else NO_GUN
 	if armed.is_empty() and (gun or path.get_file() not in [RivetWalk.STRIP, RivetWalk.RUN]):
 		return
-	# A four-drawing walk is planted sideways only: its diagonals were not seen planted.
+	# A four-drawing walk is planted sideways only: on a diagonal its legs were crushed (n45).
 	if card.hframes != 8 and (armed.is_empty() or card.frame_coords.y % 4 != 2):
 		return
 	if plant == null:
