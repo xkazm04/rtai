@@ -1,7 +1,7 @@
 # n45 spread-in: report
 
 **Now against before.** With `--walk-in-n45=on`, three men of a wave stood within 2 m of each other in 50 % of the 3 s after the
-first of them was seen; now it is 20 % (switch off: 32 %). They come in at both ends of the street, each on his own line.
+first of them was seen; now it is 20 % (switch off: 32 %). They start at both ends of the street and run in on their own lines.
 Still nobody appears in the picture, and the wave is about as hard. Off, nothing changes.
 
 **Expected, and whether it held.** I expected the shared spawn points to be the cause: a block has three to five for fifteen men.
@@ -21,6 +21,8 @@ behind him makes a wave open late: Rivet runs at those he sees, and whoever is b
 
 **See it**
 `node tools/dev/run.mjs gauntlet --windowed --seed=1 --walk-in-n45=on`
+
+Takes: `C:/Users/kazda/kiro/gtai-masters/n45/spread-in/` (seed 1 before and after, a slow wave after).
 
 ## Measured (average bot, seeds 1 to 10; "before" is the walk-in as merged)
 | | Waves 1-3 off | before | now | Waves 6-8 off | before | now |
@@ -57,6 +59,8 @@ behind him makes a wave open late: Rivet runs at those he sees, and whoever is b
 **For the owner.** Nothing new; I recommend turning `--walk-in-n45` on, now more than before.
 
 **Still weak**
+- **In the first 3 s one still sees them come from one side.** In both films the men from behind reach the picture 3 to 4 s in,
+  because Rivet runs away from them. What one sees at once is loose files instead of a clump, not a wave from two sides.
 - Late waves are at half of before, not under it, counted from first seen (26.0 against 50.7 %). A good part is riot cops, who
   form a rank on purpose.
 - Slow men have no shorter way than before: they start 26.0 m out on average in waves 6 to 8 (25.3 before), because they no
