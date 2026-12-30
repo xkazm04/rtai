@@ -1436,3 +1436,4 @@
 {"branch":"n45-crowd-upright","date":"2026-12-30","file":"project/dev/showcase","from":7273,"metric":"dev_loc","reason":"n45 crowd-upright: the near/far sheet and the count of lying figures are the proof of the switch; dev only","to":7451}
 {"branch":"n45-crowd-upright","date":"2026-12-30","file":"project/dev/bench","from":2353,"metric":"dev_loc","reason":"n45 crowd-upright: the near/far sheet and the count of lying figures are the proof of the switch; dev only","to":2980}
 {"branch":"n45-cruiser-loose","date":"2026-12-30","file":"project/dev/chase_clean","from":0,"metric":"dev_loc","reason":"n45 cruiser-loose: a dev film scene that holds the camera on a cruiser's crash, off and on","to":983}
+{"branch":"n45-cult-apart","date":"2026-12-30","file":"project/dev/boss_beat","from":0,"metric":"dev_loc","reason":"n45 cult-apart: the lab counts helpers drawn in one another and before the boss; dev only","to":493}

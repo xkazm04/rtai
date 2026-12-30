@@ -29,6 +29,8 @@ static var forced: int = -1
 var view: KronkBodyView = null
 var men: Dictionary[int, KronkCultFigure] = {}
 var gleam: float = GLEAM
+## n45 --cult-apart-n45: a pale edge on him who stands before something as dark. Null with it off.
+var edge: KronkCultEdge = KronkCultEdge.make()
 var _thin: float = 0.0
 var _layers: Array[Node2D] = []
 
@@ -66,6 +68,8 @@ func step(ticks: int) -> void:
 		if not men.has(f.body.id):
 			men[f.body.id] = KronkCultFigure.new()
 		men[f.body.id].step(f, view.fight.now(), ticks)
+	if edge != null:
+		edge.step(view.fight, view.adds.fights, ticks)
 	_thin = move_toward(_thin, _struck_over(), THIN_STEP * float(ticks))
 	for n: Node2D in _layers:
 		n.queue_redraw()
@@ -97,6 +101,8 @@ func _draw_side(ci: Node2D, behind: bool) -> void:
 				list.append(f)
 	list.sort_custom(func(a: BossFight, b: BossFight) -> bool: return a.body.pos.y < b.body.pos.y)
 	for f: BossFight in list:
+		if edge != null:
+			edge.draw(ci, men[f.body.id], f)
 		draw(ci, men[f.body.id], f, gleam)
 
 
@@ -105,15 +111,22 @@ static func draw(ci: CanvasItem, man: KronkCultFigure, f: BossFight, shine: floa
 	var see: float = man.alpha()
 	var r: float = f.body.radius_m * KronkDraw.PX * (1.1 if man.down < 0 else 1.4)
 	ci.draw_circle(KronkDraw.px(f.body.pos), r, Color(SHADE, SHADE.a * see))
-	var size: float = KronkCultFigure.TALL / KronkCultMarks.TALL
 	for p: KronkCultFigure.Part in man.parts(f.body.pos):
-		var k: float = size * (CHAIN_K if p.piece == &"chain" else 1.0)
-		var box: Rect2 = KronkCultMarks.BOX[p.piece]
-		ci.draw_set_transform_matrix(p.xf.scaled_local(Vector2(k, k)))
-		var at: Rect2 = Rect2(-KronkCultMarks.PIVOT[p.piece], box.size)
 		var lit: float = shine if p.piece == &"hook" else 1.0
-		ci.draw_texture_rect_region(tex, at, box, Color(lit, lit, lit, see))
+		piece(ci, tex, p, Vector2.ZERO, Color(lit, lit, lit, see))
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## One part from `tex`, laid out as the sheet is, `off` px beside its place. Leaves its transform.
+static func piece(
+	ci: CanvasItem, tex: Texture2D, p: KronkCultFigure.Part, off: Vector2, tint: Color
+) -> void:
+	var k: float = KronkCultFigure.TALL / KronkCultMarks.TALL
+	k *= CHAIN_K if p.piece == &"chain" else 1.0
+	var box: Rect2 = KronkCultMarks.BOX[p.piece]
+	ci.draw_set_transform_matrix(p.xf.scaled_local(Vector2(k, k)).translated(off))
+	var at: Rect2 = Rect2(-KronkCultMarks.PIVOT[p.piece], box.size)
+	ci.draw_texture_rect_region(tex, at, box, tint)
 
 
 ## The drawing cultist `id` is in as one number (the scene doctor's question); 0 = not drawn here.
