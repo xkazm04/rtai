@@ -9,6 +9,11 @@ extends Node
 
 const FLAG: String = "--kronk-seen-n45"
 const SHADER: String = "res://features/bosses/kronk/kronk_seen.gdshader"
+## The body's soot, and the same under the brace (BossBraceSkin darkens the whole body: on soot
+## that would only be blacker, so the paint goes to bare cold iron) and at a glance's ring.
+const BODY: Dictionary[StringName, float] = {&"lum_k": 0.5, &"rust": 0.62}
+const BRACED: Vector2 = Vector2(1.0, 0.1)
+const RUNG: Vector2 = Vector2(0.6, 0.1)
 ## The scrap: a dull grey near the floor's own, its stripes dulled with it.
 const SCRAP: Dictionary[StringName, float] = {&"lum_k": 0.62, &"rust": 0.3, &"stripes": 0.0}
 ## The magnet: pale worn steel, its stripes as painted; what it throws is as pale, less rusty.
@@ -24,6 +29,7 @@ const PIN: Color = Color("#322D2C")
 static var forced: int = -1
 
 var view: KronkBodyView = null
+var body: ShaderMaterial = null
 var soot: ShaderMaterial = null
 var dull: ShaderMaterial = null
 var steel: ShaderMaterial = null
@@ -45,12 +51,14 @@ static func attach(to: KronkBodyView, ground: Node2D, air: Node2D) -> KronkSeen:
 	s.name = &"kronk_seen"
 	s.view = to
 	to.paint.soot()
-	s.soot = _paint({})
+	s.body = _paint(BODY)
+	s.soot = _paint(BODY)
 	s.dull = _paint(SCRAP)
 	s.steel = _paint(STEEL)
 	s.flung = _paint(FLUNG)
-	for ci: CanvasItem in [to, ground, air] as Array[CanvasItem]:
-		ci.material = s.soot
+	to.material = s.body
+	ground.material = s.soot
+	air.material = s.soot
 	s._layer(ground, s.dull, s._draw_low)
 	s.layers[0].show_behind_parent = true
 	s._layer(ground, s.dull, s._draw_far)
@@ -84,6 +92,19 @@ func _layer(under: Node2D, paint: Material, draw: Callable) -> void:
 func _process(_delta: float) -> void:
 	for n: Node2D in layers:
 		n.queue_redraw()
+	if view != null:
+		var now: Vector2 = paint_for(view.self_modulate.r)
+		body.set_shader_parameter(&"lum_k", now.x)
+		body.set_shader_parameter(&"rust", now.y)
+
+
+## The body's lum_k and rust while BossBraceSkin multiplies it by `skin` (1 = no brace).
+static func paint_for(skin: float) -> Vector2:
+	var free: Vector2 = Vector2(BODY[&"lum_k"], BODY[&"rust"])
+	if skin > 1.0:
+		return free.lerp(RUNG, clampf(inverse_lerp(1.0, BossBraceSkin.RING.r, skin), 0.0, 1.0))
+	var iron: float = BossBraceSkin.tint(1.0, 0.0).r
+	return free.lerp(BRACED, clampf(inverse_lerp(1.0, iron, skin), 0.0, 1.0))
 
 
 func _ready_to_draw() -> bool:

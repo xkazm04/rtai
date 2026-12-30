@@ -97,6 +97,7 @@ func _dress(view: KronkBodyView, body: bool, scrap: bool) -> void:
 	for ci: CanvasItem in [view, view._ground, view._air] as Array[CanvasItem]:
 		ci.material = seen.soot if body else null
 		ci.queue_redraw()
+	view.material = seen.body if body else null
 	for i: int in seen.layers.size():
 		var shown: bool = scrap if seen.paints[i] == seen.dull else body
 		seen.layers[i].material = seen.paints[i] if shown else null
@@ -127,5 +128,4 @@ func _finish() -> void:
 	var file: FileAccess = FileAccess.open(_out.path_join("rows.json"), FileAccess.WRITE)
 	if not file.store_string(JSON.stringify(_rows)):
 		Log.error("kronk_meter", "cannot write rows.json")
-	Log.info("kronk_meter", "%d frames" % _rows.size())
 	get_tree().quit(0)
