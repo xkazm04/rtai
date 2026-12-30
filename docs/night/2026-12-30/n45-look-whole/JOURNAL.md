@@ -24,3 +24,4 @@
 - 22:55 The throwaway scenes are out of the project. Servo, Krump, Kronk and one more chase at wanted 3 are being filmed in a normal launch, because until now I had seen three of the bosses only with everything on.
 - 22:57 A look by somebody who knows nothing of the game (four stills, only "what goes on, what looks odd"): named the car over the King, the tangle of officers, the rounds without an owner, the burnt cars and Rivet on the roof by themselves.
 - **22:58 Servo in a normal launch (seed 5):** he goes into the hut after Rivet and stays there for the last 24 s; and Rivet walks over the edge of the yard on to blank paper. Both on the list (7 and 18). The numbers after them moved once more.
+- 22:59 Krump in a normal launch (seed 5): three deaths in a minute without a word, and Rivet outside the yard here too. So walking out of the world is in both films of that yard; it went up to place eight.
