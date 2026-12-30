@@ -20,6 +20,8 @@ var cue: int = 72
 var patience: int = 90
 var balk: int = 18
 var few: int = 4
+var boss_beat: int = 30  # n45: BossBeat
+var boss_cue: int = 24
 var ready_m: float = 2.5
 var recoil_m: float = 5.0
 var wait_m: float = 1.5
@@ -55,6 +57,8 @@ static func from_table(t: DataTable) -> ConductorRules:
 	r.patience = CombatTuning.ticks(t.num(row, "patience_s"))
 	r.balk = CombatTuning.ticks(t.num(row, "balk_s"))
 	r.few = t.integer(row, "few")
+	r.boss_beat = CombatTuning.ticks(t.num(row, "boss_beat_s"))
+	r.boss_cue = CombatTuning.ticks(t.num(row, "boss_cue_s"))
 	r.ready_m = t.num(row, "ready_m")
 	r.recoil_m = t.num(row, "recoil_m")
 	r.wait_m = t.num(row, "wait_m")

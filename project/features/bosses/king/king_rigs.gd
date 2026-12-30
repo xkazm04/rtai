@@ -81,6 +81,8 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 		var g: CutRig = _rig(f.body.id, false, Ink.px(f.body.pos), f.body.facing)
 		_place(g, f.body.id, Ink.px(f.body.pos), f.body.facing, Vector2.INF)
 		_react(g, f.body, f)
+		if adds.beat != null and f.state == BossFight.State.WINDUP:  # n45: the arm waits as he does
+			g.clips.strike_t = minf(g.clips.strike_t, f.t * SimClock.TICK_DT)
 		_fade_down(g, f, fight.now())  # a downed add is no longer stepped: the boss's clock
 	if not ViewMode.shared().is_flat():  # view lab: far-side bodies behind the car
 		KingCarStack.sort_rigs(_rigs, b.id, fight)
