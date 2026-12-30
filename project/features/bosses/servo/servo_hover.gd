@@ -98,7 +98,7 @@ func _reel(f: BossFight) -> void:
 static func wants(f: BossFight, body_mps: float) -> bool:
 	if f.state in [BossFight.State.DOWN, BossFight.State.DEFEATED]:
 		return false
-	if body_mps >= FLY_MPS:
+	if body_mps >= FLY_MPS or ServoSwing.flip(f) > 0.0:  # n45: all of the vault is flown
 		return true
 	# A locked tell that still has ground to cover (a hop to its ring, a swipe's long lunge).
 	var locked: bool = (

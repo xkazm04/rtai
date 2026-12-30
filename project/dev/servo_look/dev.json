@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "03",
+  "purpose": "n45 servo-duel: Servo's fight with a bot, many seeds in one engine without a window, and what his rig draws each tick (body, pads, feet, facing) written down, so jumps, slides and idle seconds can be counted (tools/bosses/servo_look.mjs).",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/bosses/servo_look.mjs"
+  ]
+}

@@ -71,7 +71,7 @@ static func sweep(f: BossFight, s: float) -> float:
 	elif id == ServoStrike.SPIN:
 		tell = SPIN_TWIST * s
 	if f.state == BossFight.State.WINDUP:
-		return tell * ServoStrike.tell_k(f)
+		return lerpf(tell * ServoStrike.tell_k(f), hit, ServoStrike.hit_k(f))
 	return hit * ServoStrike.hit_k(f)
 
 

@@ -18,6 +18,8 @@ var kinds: Dictionary[StringName, StringName] = {}
 var metres: Dictionary[StringName, float] = {}
 var near: Dictionary[StringName, float] = {}
 var spit_drones: int = 0
+## The row flies him this tick (ServoFlight).
+var flying: bool = false
 ## Tells placed, by row (telemetry).
 var placed: Dictionary[StringName, int] = {}
 ## The tick the tell that is placed began on.
@@ -49,6 +51,7 @@ func kind(id: StringName) -> StringName:
 
 ## Every tick (ServoDuel.step, before the fight's own state step).
 func step(f: BossFight, target: Vector2) -> void:
+	flying = false
 	if f.attack == null or not kinds.has(f.attack.id):
 		return
 	var k: StringName = kinds[f.attack.id]
@@ -59,6 +62,7 @@ func step(f: BossFight, target: Vector2) -> void:
 			f.origin = spot(f, target)
 			placed[f.attack.id] = placed.get(f.attack.id, 0) + 1
 		var flies: bool = k == BACK or (k == VAULT and f.t >= roundi(f.attack.windup * VAULT_FROM))
+		flying = flies
 		if flies:
 			f.body.pos += (f.origin - f.body.pos) / float(maxi(f.attack.windup - f.t, 1))
 	elif f.state == BossFight.State.ACTIVE and f.t == 1 and k == VAULT:

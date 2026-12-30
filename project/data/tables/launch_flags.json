@@ -4660,6 +4660,24 @@
       "sim": false,
       "status": "live"
     },
+    "servo_look_n45": {
+      "added": "2026-12-30",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 servo-duel",
+      "default": "off",
+      "flag": "--servo-look-n45",
+      "kind": "experiment",
+      "lane": "n45-servo-duel",
+      "note": "Servo's blows travel: a pad swings to Rivet over the last ticks of its wind-up instead of being there from one picture to the next, his backhand is drawn where it hits, he turns round in the air over Rivet and dashes with both pads in front (ServoSwing, drawing only). A crate in his way no longer holds him up in the air until he jumps metres in one tick (ServoFlight).",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "settings": {
       "added": "2026-12-02",
       "area": "06",

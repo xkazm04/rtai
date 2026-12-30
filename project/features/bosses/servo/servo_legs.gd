@@ -101,6 +101,8 @@ func _fly(i: int, at: Vector2, fwd: Vector2, hv: Vector2) -> void:
 	var s: float = -1.0 if i == 0 else 1.0
 	var tuck: Vector2 = at + fwd.orthogonal() * s * TUCK_OUT_M + fwd * TUCK_AHEAD_M
 	pos[i] = tuck if t[i] == FLYING else (pos[i] + hv).lerp(tuck, 0.4)
+	if ServoSwing.on():
+		_from[i] = pos[i]  # n45: down again before it is tucked, it steps from here, not from the start
 	if pos[i].distance_to(tuck) < 0.05:
 		pos[i] = tuck
 		t[i] = FLYING
