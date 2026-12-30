@@ -40,7 +40,8 @@ KEYS = {"assault-rifle": "assault_rifle"}
 
 @cache
 def sheet(name: str) -> np.ndarray:
-    return np.asarray(Image.open(hips.ART / name).convert("RGBA"))
+    at = hips.ROOT / name.replace("res:/", "project", 1) if name.startswith("res:") else hips.ART / name
+    return np.asarray(Image.open(at).convert("RGBA"))
 
 
 def cell(name: str, frame: int, cols: int, rows: int) -> np.ndarray:
@@ -53,7 +54,7 @@ def cell(name: str, frame: int, cols: int, rows: int) -> np.ndarray:
 def read(job: tuple) -> tuple:
     """Middle, width (0 = not to be read) and top of the helmet, texels."""
     name, frame, cols, rows = job
-    a, art = cell(name, frame, cols, rows), name[:3]
+    a, art = cell(name, frame, cols, rows), "p55" if "p55/" in name else "p70"
     x, wide, top = band.helmet(a, art)
     stem = name.removesuffix(".png").removesuffix("_paint").removesuffix("_noflash")
     row = next((sizes.SHEETS[n] for n in (stem, stem.replace("stand/", "")) if n in sizes.SHEETS), {})

@@ -2344,7 +2344,7 @@
       "flag": "--guns-all-n45",
       "kind": "experiment",
       "lane": "n45-guns-all",
-      "note": "Every weapon as steady in Rivet's hand as the pistol: a blow or a reload that goes from standing to running no longer makes him hop, and with the ten other weapons the planted boot of a sideways walk stays where it stepped; the kick of a shot runs out along the line it was fired on when he turns; the gatling's, the plasma rifle's, the hand cannon's and the rocket launcher's flash starts at the drawn muzzle. Drawing only.",
+      "note": "Every weapon as steady in Rivet's hand as the pistol: a blow or a reload that goes from standing to running no longer makes him hop, and with the ten other weapons the planted boot of a sideways walk stays where it stepped; the kick of a shot runs out along the line it was fired on when he turns; the gatling's, the plasma rifle's, the hand cannon's and the rocket launcher's flash starts at the drawn muzzle; with the flamethrower fired at the camera he stands on his boots, not on the flame's tip. Drawing only.",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",

@@ -19,8 +19,7 @@ const WALKS: Dictionary[String, Array] = {
 	],
 }
 const CM: float = CharacterRigs.PX_PER_M * 0.01
-## Where the boot slips further, the weapon's short steps meet the gait's cap of two strides a
-## second at this pace (1.8 m/s): what is left is held here.
+## At this pace (1.8 m/s) the short steps meet the gait's cap of two strides a second: held here.
 const STILL_CM: float = 4.0
 const SHORT: Dictionary[String, float] = {
 	"tilt gatling left": 9.0,
@@ -31,7 +30,6 @@ const SHORT: Dictionary[String, float] = {
 }
 
 var _guard: TestStateGuard
-
 var _saved: PackedStringArray
 var _was: ViewMode
 
@@ -181,3 +179,22 @@ func test_a_wrong_muzzle_point_is_mended_with_the_switch_only() -> void:
 	LaunchArgs.parse(["--guns-all-n45=on"])
 	assert_eq(RivetMuzzle.point(path, RivetFrames.Eq.FIRE_CAM), Vector2(86.0, 78.0))
 	assert_eq(RivetMuzzle.point(path, RivetFrames.Eq.FIRE_SIDE), side, "a right one stays")
+
+
+func test_the_flame_thrown_at_the_camera_does_not_lift_him() -> void:
+	var lifts: Dictionary[String, float] = {"p70": 141.0, "p55": 97.0}
+	for art: String in lifts:
+		var path: String = RivetStrips.DIR + art + "/rivet_eq_flamethrower.png"
+		var card: Sprite2D = autofree(Sprite2D.new())
+		RivetFrames.set_strip(card, path)
+		var foot: float = card.offset.y
+		card.frame = RivetFrames.Eq.FIRE_CAM
+		LaunchArgs.parse(["--guns-all-n45=off"])
+		RivetGlide.land(card)
+		assert_eq(card.offset.y, foot, "off: as it was")
+		LaunchArgs.parse(["--guns-all-n45=on"])
+		RivetGlide.land(card)
+		assert_eq(card.offset.y, foot + lifts[art], "his boots on the ground")
+		card.frame = 0
+		RivetGlide.land(card)
+		assert_eq(card.offset.y, foot, "the standing cell keeps its line")

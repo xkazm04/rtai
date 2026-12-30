@@ -21,6 +21,7 @@ VIEW = hips.ROOT / "project/features/characters/art/view"
 ACTS = ("stand", "walk", "run", "strike")
 NAMES = ("right", "right down", "down", "left down", "left", "left up", "up", "right up")
 VIEWS = {"p70": "street camera", "p55": "boss camera"}
+sheet.CELL = (270, 230)  # room for a blade's reach
 GREY, W, H, LEFT = (122, 116, 112), sheet.CELL[0], sheet.CELL[1], 110
 
 

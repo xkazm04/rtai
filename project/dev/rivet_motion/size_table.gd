@@ -37,7 +37,7 @@ func _ready() -> void:
 func _run() -> void:
 	var path: String = ArenaArgs.parse().text("--table")
 	for arm: String in ["off", "on"]:
-		LaunchArgs.parse(PackedStringArray([FLAG + arm]))
+		LaunchArgs.parse(PackedStringArray([FLAG + arm, RivetGlide.FLAG + "=" + arm]))
 		for art: String in VIEWS:
 			ViewMode.select(VIEWS[art])
 			for gun: StringName in GUNS:

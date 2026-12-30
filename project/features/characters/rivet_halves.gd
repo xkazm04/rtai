@@ -53,6 +53,7 @@ static func split(rig: CutRig) -> bool:
 ## RivetFrames.step, between the placed card and its beats. `s`: figure scale per 110-space px.
 static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 	_hold(rig, card)
+	RivetGlide.land(card)  # n45: on his boots, not on his flame
 	var path: String = str(card.get_meta(RivetFrames.ON, ""))
 	var top: RivetHips.Cut = null
 	var free: bool = not rig.dead and not rig.clips.rolling() and not _covered(card)
