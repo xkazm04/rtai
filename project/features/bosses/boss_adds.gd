@@ -14,6 +14,8 @@ var cap: int = 6
 var stance: BossStance = null
 ## n45 --boss-beat-n45: they and the boss take turns. Null with it off.
 var beat: BossBeat = null
+## n45 --guard-room-n45: they stand round Rivet, not in one heap. Null with it off.
+var room: GuardRoom = null
 var tries: int = 0
 var landed: int = 0
 ## The boss's buff on its standing adds (an attack's `buff_adds`) and the tick it ends.
@@ -39,6 +41,8 @@ func spawn(
 		var f: BossFight = BossFight.new(spec, rng, at)
 		f.body.id = _next_id + i
 		f.body.brain_owned = true
+		if room != null:
+			room.walk_for(f)
 		f.start()
 		arena.hostiles.append(f.body)
 		fights.append(f)
@@ -73,6 +77,8 @@ func step(arena: CombatArena, tick: int) -> void:
 		speed_k = 1.0
 	if beat != null and r.alive():
 		beat.step(fights, tick, r)
+	if room != null and r.alive():
+		room.step(fights, tick, r, arena.walls)
 	for f: BossFight in fights:
 		if f.state == BossFight.State.DEFEATED:
 			continue
@@ -127,6 +133,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		f.write_state(out)
 	if beat != null:
 		beat.write_state(out)
+	if room != null:
+		room.write_state(out)
 
 
 ## The hp the arena's chokepoint took from `f`'s body since `last_hp` goes back through

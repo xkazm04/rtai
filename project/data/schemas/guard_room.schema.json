@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "type": "string"
+    },
+    "rules": {
+      "additionalProperties": false,
+      "properties": {
+        "behind_m": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "body_x_m": {
+          "maximum": 4,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "body_y_m": {
+          "maximum": 4,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "boss_back_m": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "boss_deg": {
+          "maximum": 180,
+          "minimum": 0,
+          "type": "number"
+        },
+        "boss_near_m": {
+          "maximum": 20,
+          "minimum": 0,
+          "type": "number"
+        },
+        "boss_x_m": {
+          "maximum": 6,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "boss_y_m": {
+          "maximum": 6,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "hurry_k": {
+          "maximum": 1.5,
+          "minimum": 1,
+          "type": "number"
+        },
+        "lean_k": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "place_m": {
+          "maximum": 3.4,
+          "minimum": 0.8,
+          "type": "number"
+        },
+        "plan_s": {
+          "maximum": 2,
+          "minimum": 0.02,
+          "type": "number"
+        },
+        "reach_m": {
+          "maximum": 6,
+          "minimum": 0,
+          "type": "number"
+        },
+        "side_deg": {
+          "maximum": 180,
+          "minimum": 0,
+          "type": "number"
+        },
+        "sidestep_mps": {
+          "maximum": 4,
+          "minimum": 0,
+          "type": "number"
+        },
+        "trail_k": {
+          "maximum": 1.5,
+          "minimum": 1,
+          "type": "number"
+        },
+        "turn_deg": {
+          "maximum": 180,
+          "minimum": 5,
+          "type": "number"
+        }
+      },
+      "required": [
+        "behind_m",
+        "body_x_m",
+        "body_y_m",
+        "boss_back_m",
+        "boss_deg",
+        "boss_near_m",
+        "boss_x_m",
+        "boss_y_m",
+        "hurry_k",
+        "lean_k",
+        "place_m",
+        "plan_s",
+        "reach_m",
+        "side_deg",
+        "sidestep_mps",
+        "trail_k",
+        "turn_deg"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "gtai.guard_room/1"
+    }
+  },
+  "required": [
+    "doc",
+    "rules",
+    "schema"
+  ],
+  "type": "object"
+}

@@ -2,10 +2,12 @@
 // n45 boss-beat: do a boss and his helpers strike together? The boss bot (dev/boss_beat/blow_lab.gd), headless, many
 // seeds in one process, the flag off against on.
 // node tools/bosses/beat.mjs --boss=king|kronk [--phase=2] [--seeds=1-20] [--s=60] [--bots=human,humanduel]
-//   [--arms=off,on] [--flag=--boss-beat-n45] [--out=<dir>] [--reuse]
+//   [--arms=off,on] [--flag=--boss-beat-n45] [--game-flag=<flag for both arms>] [--alone] [--out=<dir>] [--reuse]
 // human = the average player's reads, humanduel = the same player who parries. Prints per bot and arm: pairs of blows
 // from two sources that reach Rivet within PAIR ticks (told: he was in or beside both; felt: both touched him), blows
 // that reached him a minute from the boss and from the helpers (over the ticks a helper stood), and what he lost.
+// n45 guard-room: `room` = how the helpers stand as drawn, in % (dev/boss_beat/room_watch.gd says of what); --alone ends a
+// fight when the helpers are down, so every rate is over the time they stood.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -25,6 +27,7 @@ export function parseArgs(argv) {
     boss: one('boss', 'king'), phase: one('phase', ''), bots, arms: one('arms', 'off,on').split(','), s: Number(one('s', '60')),
     seeds: seeds.includes('-') ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : seeds.split(',').map(Number),
     flag: one('flag', '--boss-beat-n45'), out: resolve(one('out', join('build', 'boss-beat', one('boss', 'king')))), reuse: argv.includes('--reuse'),
+    alone: argv.includes('--alone'), game: argv.filter((x) => x.startsWith('--game-flag=')).map((x) => x.slice('--game-flag='.length)),
   };
 }
 
@@ -42,6 +45,15 @@ export function pairs(blows, within = PAIR, touched = false, who = 'any') {
 const sum = (xs) => xs.reduce((a, c) => a + c, 0);
 const r1 = (x) => +x.toFixed(1);
 
+/** Each count of the room watch over what it is a share of. */
+const OF = { heap: 'pair', near_heap: 'near', cocked_hid: 'cocked', cocked_king: 'cocked', sides: 'near', idle_reach: 'stand', on_king: 'stand', in_wall: 'stand', jump: 'stand' };
+
+/** How the helpers stood, % (null without the log). */
+export function room(fights) {
+  const total = (k) => sum(fights.map((f) => f.room?.[k] ?? 0));
+  return total('stand') ? Object.fromEntries(Object.entries(OF).map(([k, of]) => [k, +(100 * total(k) / Math.max(total(of), 1)).toFixed(2)])) : null;
+}
+
 /** One arm's fights as one row. */
 export function summarize(fights) {
   const per = (f) => fights.map(f);
@@ -57,6 +69,7 @@ export function summarize(fights) {
     helper_min: rate((x) => x[ID] > 0 && reached(x)), helper_tells_min: rate((x) => x[ID] > 0),
     adds: per((f) => f.adds).reduce((a, c) => a.map((v, i) => v + c[i]), [0, 0, 0]), taken: Math.round(sum(per((f) => f.taken))),
     deaths: sum(per((f) => f.deaths)), won: per((f) => f.won).filter(Boolean).length,
+    lost_min: r1(sum(per((f) => f.room?.lost ?? 0)) / Math.max(sum(per((f) => f.ticks)) / 3600, 1e-9)), room: room(fights),
   };
 }
 
@@ -64,8 +77,8 @@ async function run(opt, bot, arm) {
   const out = join(opt.out, `${bot}-${arm}.json`).replaceAll('\\', '/');
   if (opt.reuse && existsSync(out)) return JSON.parse(readFileSync(out, 'utf8'));
   const args = ['res://dev/boss_beat/blow_lab.tscn', '--', `--boss=${opt.boss}`, '--boss-brain=on', '--duel-kit=on', '--stance=on',
-    `${opt.flag}=${arm}`, ...BOTS[bot], ...(opt.phase ? [`--phase=${opt.phase}`] : [])];
-  const env = { ...process.env, GTAI_BLOW_LAB: JSON.stringify({ seeds: opt.seeds, s: opt.s, out }) };
+    `${opt.flag}=${arm}`, ...opt.game, ...BOTS[bot], ...(opt.phase ? [`--phase=${opt.phase}`] : [])];
+  const env = { ...process.env, GTAI_BLOW_LAB: JSON.stringify({ seeds: opt.seeds, s: opt.s, out, alone: opt.alone }) };
   const res = await runGodot(args, { env, name: 'boss-beat', timeoutMs: 1500000, stopOn: SCRIPT_ERROR });
   writeFileSync(join(opt.out, `${bot}-${arm}.log`), res.out);
   if (res.status || res.timedOut || SCRIPT_ERROR.test(res.out)) throw Error(`${describe(res)}\n${res.out.slice(-2500)}`);

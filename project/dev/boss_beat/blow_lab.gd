@@ -2,7 +2,8 @@ extends Node
 ## n45 boss-beat, headless: the boss bot against one boss, many seeds in one process, every blow of
 ## the boss and his helpers logged (BlowWatch). The arena's own args pick the boss and the bot
 ## (--boss, --phase, --bot-human, --bot-style); GTAI_BLOW_LAB is a JSON object: seeds, s (seconds a
-## fight at most), out (a JSON file). Run by tools/bosses/beat.mjs.
+## fight at most), out (a JSON file), alone (end a fight when his helpers are down). Run by
+## tools/bosses/beat.mjs.
 
 var _cfg: Dictionary = {}
 
@@ -28,14 +29,17 @@ func _run() -> void:
 func _fight(salt: int) -> Dictionary:
 	var s: ArenaSession = ArenaSession.open(Events, Data, salt)
 	var watch: BlowWatch = BlowWatch.new()
+	var room: RoomWatch = RoomWatch.new()
 	for h: ArenaHook in s.stage.hooks:
 		if h is BossHook:
 			watch.boss = h
+			room.boss = h
 	s.stage.hooks.append(watch)
+	s.stage.hooks.append(room)
 	s.world.loop().set_input(BossBot.new(s.stage, s.actions))
 	for tick: int in int(str(_cfg.get("s", 120))) * 60:
 		s.step()
-		if watch.boss.defeated_tick >= 0:
+		if watch.boss.defeated_tick >= 0 or (_cfg.get("alone", false) and _alone(watch.boss)):
 			break
 	var told: Dictionary = watch.boss.telemetry()
 	var out: Dictionary = {
@@ -51,6 +55,13 @@ func _fight(salt: int) -> Dictionary:
 		"adds": [told["adds_spawned"], told["adds_tries"], told["adds_landed"]],
 		"hash": s.world.loop().state_hash(),
 		"blows": watch.rows,
+		"room": room.out,
+		"why": room.why,
 	}
 	s.close()
 	return out
+
+
+## His helpers came and are all down.
+static func _alone(boss: BossHook) -> bool:
+	return not boss.adds.fights.is_empty() and boss.adds.standing() == 0

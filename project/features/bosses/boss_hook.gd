@@ -89,6 +89,7 @@ func engage(
 	stance = BossStance.enrol(_arena, fight)
 	adds.stance = stance
 	adds.beat = BossBeat.enrol(fight)
+	adds.room = GuardRoom.enrol(fight, ground)
 	_connect()
 
 
