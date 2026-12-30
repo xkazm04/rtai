@@ -52,3 +52,6 @@ So the bar is met, but the old orange line did more on a still than I had though
 
 **08:40 the pair of films** (turtle bot, seed 11): he walks, waits with the hook at his shoulder, raises it, strikes. Sharp at play size.
 Unit (89) and scenarios (5) run once more on the committed code: all pass.
+
+**08:58 the doctor's off side again**, now with only cult-walk off: seeds 1 to 3 run the same course as the on side; two glides a seed off,
+none on. The cars in walls stay. End.

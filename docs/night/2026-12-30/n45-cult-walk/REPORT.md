@@ -61,8 +61,15 @@ Those three ran on the first version of the drawing. On the final one, five more
 **The fight does not change:** in those three fights Kronk's place, state, attack and health, Rivet's place and health, and every
 cultist's place and state are equal on every tick, off against on.
 
-**The doctor** (`arena_kronk`, seeds 1 to 3, 20 s): 6 "glides" off, 0 on, nothing new. The off side of that run also lacked the three other
-switches, so its fights took another course. What stays on both sides is not mine: `car_in_car` 1, `car_in_wall` 3.
+**The doctor** (`arena_kronk`, 20 s, the three other switches on in both, the same course to the byte):
+
+| seed | off | on |
+|---|---|---|
+| 1 | 2 glides, 1 car in a wall | 1 car in a wall |
+| 2 | 2 glides, 1 car in a car, 1 car in a wall | 1 car in a car, 1 car in a wall |
+| 3 | 2 glides, 1 car in a wall | 1 car in a wall |
+
+The on side ran on the first version of the drawing, before size and paint were changed.
 
 **The blind reader**: twenty stills by lot, fixed before I saw any of them, 14 with a striker (14 different blows, nine fights by nine
 bots), 6 without. Same ticks and camera off and on, 480x390 px blurred by 0.9 px. "Who is about to throw his blow, or nobody?"
