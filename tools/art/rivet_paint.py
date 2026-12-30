@@ -165,9 +165,9 @@ def vivid(a: np.ndarray) -> np.ndarray:
     return np.clip(((r - b) / np.maximum(r, 1) - 0.5) / 0.25, 0, 1)[..., None]
 
 
-def gains(new: np.ndarray, old: np.ndarray, hole: np.ndarray, orange_: np.ndarray = None) -> np.ndarray:
+def gains(new: np.ndarray, old: np.ndarray, hole: np.ndarray, orange_: np.ndarray = None, strip: float = 0.7) -> np.ndarray:
     """What the painting is multiplied by: its metal, for the shade the cell has right beside the gap, and
-    its paint, for the band's orange or `orange_`."""
+    its paint, for the band's orange or `orange_`. `strip`: how far the metal in the gap is drawn to that shade."""
     solid = (new[..., 3] > 250) & (old[..., 3] > 250) & (old[..., :3].max(axis=2) > 90)
     ring = ndimage.binary_dilation(hole, iterations=14) & ~ndimage.binary_dilation(hole, iterations=1) & solid
     ring &= ~orange(old, DIM) & ~(old[..., 1] > 150)
@@ -179,7 +179,7 @@ def gains(new: np.ndarray, old: np.ndarray, hole: np.ndarray, orange_: np.ndarra
     paint[2] = max(paint[2], 0.7)  # the band had no blue at all: without it chips and edges go yellow
     bare = hole & (new[..., 3] > 250) & (vivid(new)[..., 0] == 0) & (top > 90)
     under = np.median(new[bare][:, :3], axis=0) * metal  # the strip under the paint came greyer than his chest
-    return np.stack([metal * (np.median(old[ring][:, :3], axis=0) / under) ** 0.7, paint])
+    return np.stack([metal * (np.median(old[ring][:, :3], axis=0) / under) ** strip, paint])
 
 
 def toned(new: np.ndarray, metal: np.ndarray, paint: np.ndarray) -> np.ndarray:
