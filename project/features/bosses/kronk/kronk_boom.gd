@@ -27,6 +27,9 @@ const RING_UP: float = 1.05
 const HAND_M: float = 1.9
 
 var ink: Color = Color.BLACK
+## The code-drawn iron (n45 seen darkens it with the painted parts).
+var arm: Color = ARM
+var pin: Color = PIN
 ## Px per metre.
 var p: float = 48.0
 
@@ -95,8 +98,8 @@ func claw(ci: CanvasItem, shoulder: Vector2, tip: Vector2, open: float) -> void:
 	if side.y > 0.0:
 		side = -side  # the elbow rides up the screen
 	var elbow: Vector2 = shoulder + span * 0.5 + side * 0.9 * p
-	beam(ci, shoulder, elbow, Vector2(0.62, 0.5) * p, ARM)
-	beam(ci, elbow, tip, Vector2(0.48, 0.34) * p, ARM.darkened(0.18))
+	beam(ci, shoulder, elbow, Vector2(0.62, 0.5) * p, arm)
+	beam(ci, elbow, tip, Vector2(0.48, 0.34) * p, arm.darkened(0.18))
 	joint(ci, shoulder, 0.44 * p)
 	joint(ci, elbow, 0.36 * p)
 	var grip: Vector2 = (tip - elbow).normalized()
@@ -148,8 +151,8 @@ func beam(ci: CanvasItem, a: Vector2, b: Vector2, w: Vector2, fill: Color) -> vo
 ## A pivot: an inked steel pin.
 func joint(ci: CanvasItem, at: Vector2, r: float) -> void:
 	ci.draw_circle(at, r, ink)
-	ci.draw_circle(at, r - 3.5, PIN)
-	ci.draw_arc(at, r * 0.62, 0.0, TAU, 20, PIN.lightened(0.25), 2.5)
+	ci.draw_circle(at, r - 3.5, pin)
+	ci.draw_arc(at, r * 0.62, 0.0, TAU, 20, pin.lightened(0.25), 2.5)
 	ci.draw_circle(at, r * 0.3, ink)
 
 

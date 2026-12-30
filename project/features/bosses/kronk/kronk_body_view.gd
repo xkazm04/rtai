@@ -24,13 +24,13 @@ const LEAN_MAX: float = 36.0
 const LEAN_FOLLOW: float = 0.1
 const DUST: Color = Color("#B9AD98")
 const SEE_THROUGH: float = KronkCarriage.SEE_THROUGH
-## The shadow he stands on: its half-size round the feet (m).
-const SHADOW_M: Vector2 = Vector2(2.3, 1.3)
 
+var paint: KronkDraw = KronkDraw.new()
+var sway: KronkSway = KronkSway.new()
+var plates: KronkPlates = KronkPlates.new()
 var _sheet: Texture2D = null
 var _ground: Node2D = Node2D.new()
 var _air: Node2D = Node2D.new()
-var _paint: KronkDraw = KronkDraw.new()
 var _gait: KronkGait = KronkGait.new()
 var _steps: KronkSteps = KronkSteps.new()
 var _transfer: KronkTransfer
@@ -39,8 +39,7 @@ var _vel: Vector2 = Vector2.ZERO
 var _tick: int = -1
 var _hop: float = 0.0
 var _beats: KronkBeats = KronkBeats.new()
-var _plates: KronkPlates = KronkPlates.new()
-var _sway: KronkSway = KronkSway.new()
+var _seen: KronkSeen = null
 
 
 func _ready() -> void:
@@ -59,6 +58,7 @@ func _ready() -> void:
 	_air.z_index = 2
 	add_child(_ground)
 	add_child(_air)
+	_seen = KronkSeen.attach(self, _ground, _air)
 	var errs: Array[Error] = [_ground.draw.connect(_draw_ground), _air.draw.connect(_draw_air)]
 	assert(errs.all(func(e: Error) -> bool: return e == OK))
 
@@ -100,11 +100,11 @@ func _walk(ticks: int) -> void:
 	var from: Vector2 = Vector2.RIGHT
 	if arena != null:
 		from = (fight.body.pos - arena.rivet.pos).normalized()
-	if _plates.watch(fight.hp_frac(), fight.body.pos, from, fight.now()) > 0:
+	if plates.watch(fight.hp_frac(), fight.body.pos, from, fight.now()) > 0:
 		_beats.sound.play(KronkSound.CLANG, fight.body.pos, fight.now())
 	var carry: Vector3 = carriage()
-	_sway.lean_px = lean_px() + Vector2(carry.x, carry.y + carry.z - HOP_PX * _hop)
-	_sway.follow(fight, moves().magnet if moves() != null else null, ticks)
+	sway.lean_px = lean_px() + Vector2(carry.x, carry.y + carry.z - HOP_PX * _hop)
+	sway.follow(fight, moves().magnet if moves() != null else null, ticks)
 
 
 func _draw() -> void:
@@ -135,8 +135,8 @@ func _draw() -> void:
 			src.position.y = _transfer.frame(_gait.frame()) * CELL
 			_transfer.apply(_trunk, fight)
 		_trunk.draw(self, _sheet, src, Rect2(top_left, size))
-		_paint.pins = _trunk.pins
-	_paint.cultists(self, standing_adds(), fight.body.pos.y, false)
+		paint.pins = _trunk.pins
+	paint.cultists(self, standing_adds(), fight.body.pos.y, false)
 
 
 ## 0..1: Rivet stands behind the drawn body (KronkCarriage.hides): it is drawn see-through.
@@ -177,23 +177,24 @@ static func column(facing: Vector2) -> int:
 func _draw_ground() -> void:
 	if fight == null or moves() == null:
 		return
-	_paint.heaps(_ground, moves().solids())
-	_paint.quake(_ground, moves().stride, moves().tuning)
-	_plates.draw(_ground, fight.now(), KronkDraw.PX, false)
-	_paint.cultists(_ground, standing_adds(), fight.body.pos.y, true)
+	if _seen == null:
+		paint.heaps(_ground, moves().solids())
+	paint.quake(_ground, moves().stride, moves().tuning)
+	if _seen == null:
+		plates.draw(_ground, fight.now(), KronkDraw.PX, false)
+	paint.cultists(_ground, standing_adds(), fight.body.pos.y, true)
 	_steps.draw(_ground, fight.now(), KronkDraw.PX, KronkDraw.INK, DUST)
-	var squash: Vector2 = Vector2(1.0, SHADOW_M.y / SHADOW_M.x)
-	_ground.draw_set_transform(KronkDraw.px(fight.body.pos), 0.0, squash)
-	var shadow_r: float = SHADOW_M.x * KronkDraw.PX * (1.0 - 0.22 * _hop)
-	_ground.draw_circle(Vector2.ZERO, shadow_r, Color(KronkDraw.INK, 0.44 - 0.08 * _hop))
-	_ground.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	_paint.halo(_ground, fight, moves().halo, true)  # the chunks passing behind him
-	_paint.pull(_ground, fight, moves(), arena.rivet.pos if arena != null else Vector2.INF)
+	paint.shadow(_ground, fight.body.pos, _hop)
+	if _seen == null:
+		KronkRing.draw(_ground, fight, moves().halo, true)  # the chunks passing behind him
+	paint.pull(_ground, fight, moves(), arena.rivet.pos if arena != null else Vector2.INF)
 
 
 func _draw_air() -> void:
 	if fight == null or moves() == null:
 		return
-	_plates.draw(_air, fight.now(), KronkDraw.PX, true)
-	_paint.arms(_air, fight, _sway)
-	_paint.halo(_air, fight, moves().halo, false)
+	plates.draw(_air, fight.now(), KronkDraw.PX, true)
+	if _seen != null:  # the rest is on layers of its own
+		return paint.crane(_air, fight, sway)
+	paint.arms(_air, fight, sway)
+	KronkRing.draw(_air, fight, moves().halo, false)
