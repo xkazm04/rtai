@@ -18,8 +18,8 @@ const ARENA_KIND: Dictionary[String, String] = {
 const ARENA_SHADOW: Color = Color(0.090, 0.075, 0.106, 0.35)
 
 ## The by-name set for drawers outside the streamed city (the arena's cover, quest 1's stage).
-static var _named: PropCards = null
-static var _named_art: String = "-"
+static var _named: Dictionary[String, PropCards] = {}
+static var _table: Dictionary = {}
 
 var _strip: Dictionary[int, Texture2D] = {}
 ## optional (`print_art`): the strip pre-printed the world's way (tools/art/print_twin.py) for a
@@ -64,24 +64,26 @@ static func make(
 	return out
 
 
-## The table's props by name for this run's view (its art key), built once per art; null under a
-## flat view or a perspective top_lift (those keep their own prop drawing).
+## The table's props by name for this run's view; null under a flat view or a perspective top_lift.
 static func named() -> PropCards:
 	var view: ViewMode = ViewMode.shared()
-	if view.is_flat() or view.eye_h_m > 0.0:
-		return null
-	if _named_art != view.art:
-		var parser: JSON = JSON.new()
-		if parser.parse(FileAccess.get_file_as_string(TABLE)) != OK:
-			return null
-		var d: Dictionary = parser.data
-		var props: Dictionary = d.get("props", {})
-		var names: Array[String] = []
-		names.assign(props.keys())
-		var fb: Dictionary = d["art_fallback"]
-		_named = make(props, names, view.art, fb)
-		_named_art = view.art
-	return _named
+	return null if view.is_flat() or view.eye_h_m > 0.0 else of_art(view.art)
+
+
+## The by-name set of `art`, built once and kept (n45: the swap to the boss pitch built it anew).
+static func of_art(art: String) -> PropCards:
+	if not _named.has(art) and not table().is_empty():
+		var props: Dictionary = table().get("props", {})
+		var fb: Dictionary = table().get("art_fallback", {})
+		_named[art] = make(props, Array(props.keys(), TYPE_STRING, &"", null), art, fb)
+	return _named.get(art)
+
+
+static func table() -> Dictionary:
+	var parser: JSON = JSON.new()
+	if _table.is_empty() and parser.parse(FileAccess.get_file_as_string(TABLE)) == OK:
+		_table = parser.data
+	return _table
 
 
 ## Draws the card of the prop called `name` facing the camera on `ci` (from its _draw), its foot at
