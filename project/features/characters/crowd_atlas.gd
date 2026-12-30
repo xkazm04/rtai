@@ -33,6 +33,10 @@ const SHADER_PATH: String = "res://features/characters/crowd_atlas.gdshader"
 var texture: Texture2D = null
 var baked: bool = false
 var bake_view: ViewMode
+## n45: `texture` is CrowdUpright's sheet, whose people stand on their feet under the tilted camera.
+var upright: bool = false
+## With it: how far the blow that felled the baked dead threw them (world px).
+var carried: float = 0.0
 
 
 static func cols() -> int:
@@ -100,7 +104,7 @@ static func clip_of(feed: RigFeed, i: int) -> Clip:
 
 func crowd_material() -> ShaderMaterial:
 	var m: ShaderMaterial = ShaderMaterial.new()
-	m.shader = load(SHADER_PATH) as Shader
+	m.shader = load(CrowdUpright.shader_path() if upright else SHADER_PATH) as Shader
 	configure_material(m)
 	return m
 
@@ -126,3 +130,5 @@ func configure_material(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("body_scales", scales)
 	m.set_shader_parameter("head_even", StreetDeadHeading.HEAD_DEG)
 	m.set_shader_parameter("head_odd", StreetDeadHeading.HEAD_DEG_ODD)
+	if upright:
+		CrowdUpright.configure(m, carried)

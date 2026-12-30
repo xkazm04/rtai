@@ -21,6 +21,8 @@ uniform float body_scales[512];
 uniform float head_even[8];
 uniform float head_odd[8];
 
+#include "crowd_upright_vertex.gdshaderinc"
+
 const float DEAD_FROM = 20.0;  // CrowdAtlas.CLIP_FIRST[DEATH] + 1: the drawn corpse cells
 const float DEAD_TO = 22.0;
 const float POSES = 5.0;  // StreetDeadPlan.POSES
@@ -40,35 +42,77 @@ vec2 laid(vec2 v, vec2 blow, float pose) {
 	return vec2(cos(d) * p.x - sin(d) * p.y, sin(d) * p.x + cos(d) * p.y);
 }
 
+// A drawn fall lies on StreetDeadHeading's screen headings, mirrored for a blow to the left.
+vec2 laid_drawn(vec2 v, vec2 blow) {
+	float at = atan(blow.y, blow.x);
+	float heading = radians(head_even[int(mod(round(at / (PI * 0.25)), 8.0))]);
+	vec2 p = v;
+	if (blow.x < 0.0) {
+		p.x = -p.x;
+		heading -= PI;
+	}
+	return up_turned(p, heading - at);
+}
+
+// n45: CrowdUpright's atlas: every card turned back upright, as the near people's are.
+void stand(inout vec2 vertex, inout vec2 uv, inout vec4 color, vec2 along, float c, float r, float bits) {
+	int person = up_person(r, bits);
+	float at = atan(along.y, along.x);
+	int octant = int(mod(round(at / (PI * 0.25)), 8.0));
+	vec2 px;
+	if (c >= 17.0 && c <= DEAD_TO) {
+		int tile = up_fallen(c, octant);
+		float n = float(person) * UP_FALLS + float(tile);
+		px = vec2(mod(n, UP_FALL_COLS), floor(n / UP_FALL_COLS)) * up_fall_tile + vec2(0.0, up_fall_row);
+		vec2 feet = up_fall_feet[tile] + (c < 18.5 ? up_thrown : vec2(0.0));
+		vertex = (uv * up_fall_tile - feet) / vec2(fall_x, ground_k) / UP_CELL;
+		uv = (px + uv * up_fall_tile) / up_size;
+	} else {
+		px = vec2(UP_FACING[octant] * 5.0 + up_pose(c), float(person)) * up_tile;
+		vertex = (uv * up_tile - up_feet) / vec2(1.0, ground_k) / UP_CELL;
+		uv = (px + uv * up_tile) / up_size;
+		color.rgb *= up_value(bits, person);
+	}
+	vertex *= up_build(bits, person);
+	vertex.x *= UP_SIDE[octant];
+	vertex = up_turned(vertex, -at);
+}
+
+// The atlas of the figures seen from straight above, turned as the sim turned them.
+void turn(inout vec2 vertex, inout vec2 uv, float c, float r) {
+	bool fall = c >= DEAD_FROM - 1.0 && c <= DEAD_TO;
+	vertex += fall ? fall_shift : standing_shift;
+	if (fall) {
+		vertex.x /= fall_x;
+	}
+	if (!fall || drawn_fall || !snap_dead) {
+		vertex.y /= ground_k;
+	}
+	uv = (uv + vec2(c, r)) / vec2(float(cols), float(rows));
+}
+
 void vertex() {
 	float cell = floor(INSTANCE_CUSTOM.x + 0.5);
 	float c = mod(cell, float(cols));
 	float r = floor(cell / float(cols));
-	bool fall = c >= DEAD_FROM - 1.0 && c <= DEAD_TO;
-	VERTEX += fall ? fall_shift : standing_shift;
-	if (fall) {
-		VERTEX.x /= fall_x;
-	}
-	if (!fall || drawn_fall || !snap_dead) {
-		VERTEX.y /= ground_k;
-	}
 	int slot = int(INSTANCE_CUSTOM.y) - 1;
-	if (slot_sizes && slot >= 0 && slot < body_scales.length()) {
-		VERTEX *= body_scales[slot];
+	float size = upright ? UP_NOBODY : 1.0;
+	if ((slot_sizes || upright) && slot >= 0 && slot < body_scales.length()) {
+		size = body_scales[slot];
 	}
-	if (snap_dead && !drawn_fall && c >= DEAD_FROM && c <= DEAD_TO) {
-		VERTEX = laid(VERTEX, normalize(MODEL_MATRIX[0].xy), mod(r, POSES));
-	} else if (drawn_fall && c >= DEAD_FROM && c <= DEAD_TO) {
-		vec2 blow = normalize(MODEL_MATRIX[0].xy);
-		float at = atan(blow.y, blow.x);
-		float heading = radians(head_even[int(mod(round(at / (PI * 0.25)), 8.0))]);
-		vec2 p = VERTEX;
-		if (blow.x < 0.0) {
-			p.x = -p.x;
-			heading -= PI;
+	vec2 along = normalize(MODEL_MATRIX[0].xy);
+	if (upright) {
+		stand(VERTEX, UV, COLOR, along, c, r, size);
+	} else {
+		turn(VERTEX, UV, c, r);
+		VERTEX *= size;
+		if (snap_dead && !drawn_fall && c >= DEAD_FROM && c <= DEAD_TO) {
+			VERTEX = laid(VERTEX, along, mod(r, POSES));
+		} else if (drawn_fall && c >= DEAD_FROM && c <= DEAD_TO) {
+			VERTEX = laid_drawn(VERTEX, along);
 		}
-		float d = heading - at;
-		VERTEX = vec2(cos(d) * p.x - sin(d) * p.y, sin(d) * p.x + cos(d) * p.y);
 	}
-	UV = (UV + vec2(c, r)) / vec2(float(cols), float(rows));
+#ifdef UP_KEYLINE
+	up_modulate = COLOR;
+#endif
 }

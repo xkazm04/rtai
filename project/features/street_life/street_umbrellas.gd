@@ -4,8 +4,8 @@ extends Node2D
 ## rain starts, each at his own moment, and lose it when they run or fall. The crowd sim is only
 ## read (its last snapshot); an umbrella near Rivet closes so it never covers a fight.
 ## n45: each lies over its walker as he is drawn: at head height and over the parts of a full rig,
-## which stands upright; along the figure of the crowd layer, which turns with his heading; and
-## shut while a building hides him.
+## which stands upright; along the figure of the crowd layer, which turns with his heading (upright
+## too under --crowd-upright-n45); and shut while a building hides him.
 
 const PX: float = SimConst.PX_PER_M
 const SHARE: float = 0.65
@@ -26,6 +26,8 @@ var open: Dictionary[int, float] = {}
 var rig_of: Callable = Callable()
 ## (feet, point) -> a building hides what is drawn there. Unset: nothing is hidden.
 var roofed: Callable = Callable()
+## n45: the crowd layer's figures stand upright too.
+var upright: bool = CrowdUpright.on()
 var _heading: Dictionary[int, Vector2] = {}
 var _at: Dictionary[int, Vector2] = {}
 var _art: Dictionary[int, StreetUmbrellaArt] = {}
@@ -88,7 +90,8 @@ func _show() -> void:
 
 ## Where the umbrella of the walker with his feet at `at` lies.
 func over(slot: int, at: Vector2) -> Vector2:
-	if rig_of.is_valid() and ViewMode.shared().cards and rig_of.call(slot) == null:
+	var turned: bool = ViewMode.shared().cards and not upright
+	if turned and rig_of.is_valid() and rig_of.call(slot) == null:
 		var h: Vector2 = _heading.get(slot, Vector2.RIGHT)
 		return at + Vector2(h.y, -h.x) * CROWD_HEAD_PX
 	return at - Vector2(0.0, HEAD_PX)
