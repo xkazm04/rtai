@@ -51,9 +51,8 @@ The median hip-to-hip is not a gap: the two halves are cut at different heights 
 
 **Checks**
 - Lint: all 23 checks pass (the commit hook, on the committed code).
-- Unit: **the changed-set run did not finish.** A table change selects nearly the whole suite, and it hit my 570 s
-  timeout with one failure by then (below). What did finish: the 93 Rivet, guard and motion test files, 621 passed,
-  0 failed.
+- Unit, `--changed=779b804c2`: 8741 passed, 0 failed, 3 skipped (440 s). It ran the full suite, because no test
+  names the new `rivet_hip_cut.gd`. A first try hit my 570 s timeout with one failure in it (below).
 - Scenarios, `--changed=779b804c2`: 5 passed. No digest moved.
 - Not `--changed=int-n45` as the rules say: `int-n45` is nine commits on, with native code, so it means the full
   suites. I used my branch point.
@@ -64,7 +63,7 @@ The median hip-to-hip is not a gap: the two halves are cut at different heights 
 
 **Found, not mine**
 - `test_rivet_strip_warm` (`test_a_flat_view_fetches_no_strip`) raised the engine error `Parameter "t" is null` from
-  `weapon_art.gd:160` once, in the long run; it passes in the shorter one.
+  `weapon_art.gd:160` once, in the unfinished run; it passed both times after.
 - The halves course's claw act only plays jab and backhand, and its crop cuts off a raised claw. That is likely why
   this was not seen.
 - `run_scenarios --changed` calls the new, present test file a "deleted test".
