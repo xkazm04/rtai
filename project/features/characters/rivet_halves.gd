@@ -121,7 +121,8 @@ static func ride(rig: CutRig) -> void:
 static func _draw(rig: CutRig, upper: Sprite2D, top: RivetHips.Cut, low: RivetHips.Cut) -> void:
 	var legs: Sprite2D = _legs(rig.head_card, false)
 	var head: Color = top.to_head
-	var sheet: String = RivetArmedBody.strip(upper.texture.resource_path)  # n45
+	var sheet: String = RivetPaint.strip(upper.texture.resource_path)  # n45
+	sheet = RivetArmedBody.strip(sheet)
 	var metal: Color = top.to
 	if metal == Color.BLACK or RivetLevel.knows(sheet):  # n44: bare legs too
 		var name: String = str(legs.get_meta(RivetFrames.ON)).trim_prefix(RivetStrips.DIR)

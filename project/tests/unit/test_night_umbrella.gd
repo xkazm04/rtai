@@ -161,6 +161,7 @@ func test_n45_is_opt_in_and_builds_on_n44() -> void:
 	for want: String in ["--n44=on", "--n43=on", "--boss-beat-n45=on", "--traffic-n45=off"]:
 		assert_has(out, want)
 	assert_has(out, "--slide-n44=off")
+	assert_has(out, "--painted-neck-n45=off")
 	assert_eq(NightUmbrella.expand(out), out)
 
 
