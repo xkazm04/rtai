@@ -152,6 +152,18 @@ func test_n44_builds_on_n43_and_leaves_the_slide_off() -> void:
 	assert_eq(NightUmbrella.expand(out), out)
 
 
+func test_n45_is_opt_in_and_builds_on_n44() -> void:
+	for arg: String in NightUmbrella.expand(PackedStringArray([])):
+		assert_false(arg.contains("n45"), arg)
+	var out: PackedStringArray = NightUmbrella.expand(
+		PackedStringArray(["--n45=on", "--traffic-n45=off"])
+	)
+	for want: String in ["--n44=on", "--n43=on", "--boss-beat-n45=on", "--traffic-n45=off"]:
+		assert_has(out, want)
+	assert_has(out, "--slide-n44=off")
+	assert_eq(NightUmbrella.expand(out), out)
+
+
 func _assert_default_lanes(defaults: Array[String]) -> void:
 	for id: String in SHIPPED_N43:
 		assert_eq(LaunchArgs.value("--%s-n43" % id), "on", id)

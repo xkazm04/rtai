@@ -3,6 +3,7 @@ extends RefCounted
 ## Expand newest first so each enabled night inherits earlier defaults. Each earlier
 ## umbrella and each lane can be disabled independently for comparison.
 const IMPLIES: Dictionary[String, String] = {
+	"--n45": "--n44",
 	"--n44": "--n43",
 	"--n43": "--n42",
 	"--n42": "--n41",
@@ -23,6 +24,9 @@ static func expand(args: PackedStringArray) -> PackedStringArray:
 	# Explicit earlier profiles keep their original defaults. Disabling only the newest
 	# night leaves the promoted one before it active on a normal launch.
 	var older: bool = _given(out, "--n40") != "" or _given(out, "--n39") != ""
+	# Run 45 is opt-in and builds on the shipped day 44.
+	if _given(out, "--n45") == "on" and _given(out, "--n44") == "":
+		out += PackedStringArray(["--n44=on"])
 	if _given(out, "--n44") == "" and registry.on("--n44", false, ""):
 		var earlier: bool = older or comparison
 		for night: String in ["--n43", "--n42", "--n41"]:
@@ -49,6 +53,8 @@ static func expand(args: PackedStringArray) -> PackedStringArray:
 	_set_lanes(out, registry, _given(out, "--n42"), "-n42")
 	_set_lanes(out, registry, _given(out, "--n43"), "-n43")
 	_set_lanes(out, registry, _given(out, "--n44"), "-n44")
+	if _given(out, "--n45") != "":
+		_set_lanes(out, registry, _given(out, "--n45"), "-n45")
 	return out
 
 
