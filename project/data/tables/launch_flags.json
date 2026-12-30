@@ -80,6 +80,24 @@
       "sim": false,
       "status": "live"
     },
+    "arena_edge_n45": {
+      "added": "2026-12-30",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 arena-edge",
+      "default": "off",
+      "flag": "--arena-edge-n45",
+      "kind": "experiment",
+      "lane": "n45-arena-edge",
+      "note": "Beside a boss's floor lie a kerb, slabs and a row of houses instead of blank paper; drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "armed_body_n45": {
       "added": "2026-12-30",
       "area": "05",

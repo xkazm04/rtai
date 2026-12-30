@@ -1,0 +1,100 @@
+{
+  "$id": "gtai.arena_edge/1",
+  "additionalProperties": false,
+  "properties": {
+    "depth_m": {
+      "exclusiveMinimum": 0,
+      "maximum": 64,
+      "type": "number"
+    },
+    "doc": {
+      "type": "string"
+    },
+    "kerb_tone": {
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "type": "number"
+    },
+    "lot_m": {
+      "maximum": 32,
+      "minimum": 4,
+      "type": "number"
+    },
+    "roof_tone": {
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "type": "number"
+    },
+    "schema": {
+      "const": "gtai.arena_edge/1"
+    },
+    "slab_tone": {
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "type": "number"
+    },
+    "yards": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 4,
+              "minItems": 4,
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "fronts": {
+            "items": {
+              "enum": [
+                "retail",
+                "glass",
+                "office",
+                "depot",
+                "masonry",
+                "arcade"
+              ]
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "rect": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "rect",
+          "blocks",
+          "fronts"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "doc",
+    "depth_m",
+    "lot_m",
+    "slab_tone",
+    "yards",
+    "kerb_tone",
+    "roof_tone"
+  ],
+  "type": "object"
+}

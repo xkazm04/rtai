@@ -1,0 +1,48 @@
+{
+  "depth_m": 32,
+  "doc": "What lies beside a boss's floor (n45, --arena-edge-n45; ArenaEdge). yards: per arena area (arena.json areas id) the slabbed ground round it, as x, y, width, height in m from the hub; every area inside it gets a kerb. Rivet can walk off the floor and nothing stops him: in 24 bot fights he went 5.9 m at most, so the houses stand 8 m off. fronts: the houses, from west to east (GauntletFrontage's names). blocks: houses inside the yard, on a solid box of another area (the alley's north-east wall touches the boulevard). lot_m a house's width, depth_m how far the roofs go on, slab_tone, kerb_tone, roof_tone the greys they are drawn in (the print turns a grey into a wash step).",
+  "kerb_tone": 0.7,
+  "lot_m": 12,
+  "roof_tone": 0.62,
+  "schema": "gtai.arena_edge/1",
+  "slab_tone": 0.95,
+  "yards": [
+    {
+      "blocks": [
+        [
+          52,
+          -38,
+          8,
+          15
+        ]
+      ],
+      "fronts": [
+        "masonry",
+        "office",
+        "depot",
+        "glass"
+      ],
+      "id": "boulevard",
+      "rect": [
+        52,
+        -38,
+        96,
+        46
+      ]
+    },
+    {
+      "blocks": [],
+      "fronts": [
+        "depot",
+        "masonry"
+      ],
+      "id": "pit",
+      "rect": [
+        -50,
+        -23,
+        91,
+        63
+      ]
+    }
+  ]
+}

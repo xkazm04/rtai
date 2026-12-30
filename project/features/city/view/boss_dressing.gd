@@ -27,6 +27,7 @@ var _tex: Dictionary[String, Texture2D] = {}
 static func attach(floor: Node2D, arena_id: String, origin: Vector2) -> void:
 	@warning_ignore("return_value_discarded")
 	add(floor, arena_id, origin)
+	ArenaEdge.attach(floor, origin)  # n45: the city beside the floor
 
 
 ## Adds the dressing of the boss's arena beside `floor` (the arena floor view); null when the
