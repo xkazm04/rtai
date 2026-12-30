@@ -94,10 +94,12 @@ def numbers(name: str, row: int) -> list:
 
 def centre(a: np.ndarray, art: str, name: str) -> tuple:
     """Where most of the band's stripes are; None where his neck is not to be seen."""
-    n, least = (4, 60) if name in LYING else (3, 40)
-    core = ndimage.binary_opening(bare.orange(a) & ~eyes(a, name), np.ones((n, n))).astype(np.float32)
-    if core.sum() < least:
-        return None
+    warm = bare.orange(a) & ~eyes(a, name)
+    core = ndimage.binary_opening(warm, np.ones((4, 4))).astype(np.float32)
+    if core.sum() < 60:
+        core = ndimage.binary_opening(warm, np.ones((3, 3))).astype(np.float32)
+        if name in LYING or core.sum() < 40:
+            return None
     seen = cv2.blur(core, (WIDE[art][0] - 14, WIDE[art][1] - 14), borderType=cv2.BORDER_CONSTANT)
     y, x = np.nonzero(seen > seen.max() * 0.985)
     return round(float(x.mean())), round(float(y.mean()))
@@ -182,7 +184,7 @@ def upright_band(a: np.ndarray, found: np.ndarray, core: np.ndarray, main: np.nd
     low = (at >= top - 4) & (at <= foot + 5)
     main = lumps(main, low | rim, 1)
     beside = ndimage.binary_dilation(main, paint.disc(10)) & low
-    behind = ndimage.binary_dilation(main, paint.disc(30)) & rim & (at >= top - 24) & (at <= foot)
+    behind = ndimage.binary_dilation(main, paint.disc(30)) & rim & (at >= top - 13) & (at <= foot)
     return main | lumps(core, beside, 12) | lumps(found, behind, 14)
 
 

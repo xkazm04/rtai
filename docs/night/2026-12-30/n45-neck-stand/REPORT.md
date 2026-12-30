@@ -85,46 +85,99 @@ the six older cells to the shipped pixels.
 
 He turns through all eight sides. Only standing bare-handed has the new neck; walking, running and with a gun he has the old band.
 
-## What is left, sheet by sheet
+## After a yes: only the painting is left (second task, 13:26 to 14:20)
 
-Sixteen busts an image came out clean. For the close-ups I plan 32 an image for walk and run, where one sees him longest, and up to 64 for the rest.
-The numbers are my plan, not measured.
+No image was made and no pose is painted. Everything lies ready twice, for the short paint and for the longer one, in
+`C:/Users/kazda/kiro/gtai-art/n45-neck-poses/short` and `.../longer`: 17 pictures with the old band cut out (`refs`), what the script takes
+back in blue (`masks`), and `jobs.json` with the prompts, in the order below.
 
-| Sheets | Cells | Images |
-|---|---|---|
-| Walk | 128 | 4 |
-| Run | 128 | 4 |
-| Claw strikes and heavy blows | 98 | 2 |
-| Guard; hit, deflect and fall | 80 | 2 |
-| Roll | 128 | 2 |
-| Knock-down and hold | 60 | 1 |
-| Katana cut | 60 | 1 |
-| HUD face and the three card sheets | about 17 | 1 |
-| **Together** | | **17, and about 4 retries** |
+| Order | Images | Cells | What one has then |
+|---|---|---|---|
+| 1, 2 | `run_70a`, `run_70b` | 64 | he runs on the street, also with pistol, Gloria and machine pistol |
+| 3, 4 | `run_55a`, `run_55b` | 64 | the same in boss fights |
+| 5, 6 | `walk_70a`, `walk_70b` | 64 | he walks on the street, armed too, and reloads |
+| 7, 8 | `walk_55a`, `walk_55b` | 64 | the same in boss fights. **From here it is worth switching on** |
+| 9, 10 | `strikes_70`, `strikes_55` | 98 | claw strikes and heavy blows |
+| 11, 12 | `guards_70`, `guards_55` | 80 | guard, deflect, hit and fall |
+| 13, 14 | `katana_70`, `katana_55` | 60 | the katana's cut |
+| 15, 16 | `roll_70`, `roll_55` | 105 | the roll; in 23 more cells his neck is hidden |
+| 17 | `falls` | 60 | knock-down and hold |
 
-- Pistol, Gloria and machine pistol on the bare body need no image: they are made again from the bare sheets by one command.
-- All other weapons keep the old band (3255 cells). The dialogue faces are quest art and stay.
-- Guard, hits and falls are drawn by `PlayerGuardPose`, which sets its own texture: there one more line of code is needed, not only a file.
+- Run and walk need both images, a and b, before they are packed. Switched on after image 2 he would change his neck between running and walking.
+- The katana takes two images, not one: in one, the slots were too flat. The HUD face and the cards (about 17 cells) are **not** prepared.
+- Allow about 4 retries on top; that number is a guess.
+
+The three commands, for the short paint (for the longer: folder `longer`; first pack the longer stand with `out/stand_b.png`):
+
+1. `node C:/Users/kazda/kiro/gtai-art/gen.mjs C:/Users/kazda/kiro/gtai-art/n45-neck-poses/short run_70a,run_70b`
+2. `python -W ignore tools/art/rivet_paint_poses.py pack C:/Users/kazda/kiro/gtai-art/n45-neck-poses/short run_70a run_70b`
+3. `python -W ignore tools/art/rivet_paint_armed.py`, then the import run
+
+**The trial with no image.** I laid the stand's own neck into every hole, a little shifted, blurred and tinted, and packed all pictures.
+No orange of the old band was left in any cell. It showed nine faults, eight in the script and one in my prompt; all are mended:
+
+- the chest was pulled towards orange, because his rust is warm too;
+- arms: highlights on the black stripes were taken for an arm and left specks; a real arm, hose or claw now stays in front;
+- tears: a hose link broke off beside the neck, and small crumbs hung loose;
+- the band's far end stayed behind his ear, rust on the helmet was taken for the band, and in some strides an eye was cut out;
+- clear texels lost their colour;
+- the prompt said the neck is as wide as the hole. The old band was wider than his neck, so there the background has to stay.
+
+**Guard, hit and fall:** done. They take a painted sheet as soon as it exists.
+**Found with it:** his foot travel is looked up by the drawn picture's path. A painted walk would have missed that table without an error, and his
+feet would have slid. That table, tint, size, cut and the weapon in his guard now all ask for the shipped sheet's name.
+
+**The armed sheets:** the command of armed-walk would *not* have worked. It looks for his neck above the stripes' lower edge; the paint is shorter than the
+band, so the lower half of the old one would have stayed. `rivet_paint_armed.py` needs neither that command nor the painted arms: the armed
+sheets hold his bare cells texel for texel, so it puts the new neck in wherever the old bare texel still shows. All 50 sheets were dressed in
+the trial. All other weapons keep the old band (3255 cells).
+**The katana:** `rivet_cut_neck.py` would stretch the short paint to the old band's height. So its cut is painted like the other poses.
+
+**Open, before `walk_70b` is painted:** in the left view of the street walk (cells 48, 49, 51 and 55, perhaps 54) the cut still takes the eye at the
+helmet's edge for the end of the old band. Seen at 14:23, no time left to mend it. The place is `behind` in `upright_band`, `rivet_paint_poses.py`.
+
+**How far this is proven:**
+
+- At 14:20 I put the neck search back to its earlier, measured form (a keener one had moved the neck up in side views) and made the
+  pictures again. The eight run and walk pictures are done for both paints. The other nine were still being made when I wrote this;
+  `... rivet_paint_poses.py sheets <folder> strikes_70 ...` makes them again.
+- So the way back has run on every picture, but not once more after that last change.
+- A stand-in is not a painting. How well the painter keeps 36 small figures in place is not known; the stand had 16 larger ones.
+- No painted pose has run in the game, because there is none.
 
 **What I would do differently:** give the finished stand as the reference and ask for the short, chipped paint in the first prompt; that would have
 saved both retries. Cut the band out with the packer's final mask, so no scrap is ever shown to the painter. Queue the film before the art is done.
 
 ## Checks
 
+First task:
+
 - Lint: all checks pass.
 - Unit, `--changed=int-n45` (it chose the full suite): 8946 passed, 0 failed, 3 skipped.
 - Scenarios, `--changed=int-n45`: 59 passed, 0 failed. No digest moved.
+
+Second task:
+
+- Lint: all 23 checks passed at 14:15; after that only `rivet_paint_poses.py` and documents changed. The stand packs byte for byte as before.
+- Unit, `--changed=int-n45`: no result. The run waited for memory on the shared computer from 14:16 until I had to stop. The tests of the changed
+  lookups did run: `test_rivet_paint` 6 passed; stride, guard weapon and walk files 20 passed (that run was red only because
+  `test_rivet_paint` did not parse then).
+- Scenarios: not run again. The change only looks up which sheet's numbers count for a drawn picture; no sim or combat code moved.
 
 ## Written outside my own folders
 
 `project/boot/night_umbrella.gd` (held), `project/data/tables/launch_flags.json` (one row: the switch was not there yet),
 `project/features/characters/rivet_strip_warm.gd` (one line: load the painted stand early), `project/tests/unit/test_night_umbrella.gd`,
-`project/tests/unit/test_rivet_paint.gd`, `docs/decisions.md`, `steam/ai-provenance/2026-12.jsonl`.
+`project/tests/unit/test_rivet_paint.gd`, `docs/decisions.md`. Second task: `rivet_halves.gd`, `rivet_guard_prop.gd`, `rivet_stride.gd`,
+`player_guard_pose.gd` and `stride_match.gd` (one or two lookups each), `tools/art/rivet_armed_reload.py` (it keeps where it laid him), `steam/ai-provenance/2026-12.jsonl`.
 
 ## Found, not mine
 
 - Today's street stand has thin grey scraps beside the band and a piece of the band behind the chin on the front diagonal. The new cells do not.
 - In Kronk's fight Rivet's stripes and the magnet's hazard stripes look alike when he stands in front of it, with the switch off as well.
+
+- The boss camera's bare run has been drawn from `stand/rivet_run8.png` since n44, and `StrideMatch` has no row for that path. So running
+  sideways there he uses the general step length, not the measured one. Read in the code, not looked at in the game.
 
 ## For the owner
 
