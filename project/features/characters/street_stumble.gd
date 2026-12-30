@@ -8,7 +8,7 @@ extends RefCounted
 enum Beat { JOLT, STEP, CATCH, RISE }
 
 ## Ticks each drawing is held.
-const HOLD: Array[int] = [5, 6, 10, 7]
+const HOLD: Array[int] = [5, 6, 9, 6]
 ## He leaves the jolt this late at the latest, however long the shove lasts.
 const JOLT_MAX: int = 9
 ## The body may be this far (m) from where the man really is before the next boot comes down.
@@ -17,6 +17,13 @@ const REACH_M: float = 0.3
 const KEEP_M: float = 0.24
 ## The most a drawing is sheared over its boot (share of its scale: across, along).
 const LEAN: Vector2 = Vector2(0.24, 0.12)
+## In the catch the shove still carries his shoulders on (m) and they swing back, ever less
+## (radians and share a tick), while the knees give by DIP of his height. Held still, the wide
+## stance read as a man who ducks.
+const SWAY_M: float = 0.16
+const SWING: float = 0.42
+const CALM: float = 0.9
+const DIP: float = 0.13
 ## He turns no further than this from the way he faced to meet the shove.
 const TURN: float = PI * 0.5
 const PPM: float = SimConst.PX_PER_M
@@ -29,6 +36,8 @@ var face: Vector2i
 var looks: Vector2
 ## The boot that carries him: on the ground (world px), and in the drawing (texels, mirrored).
 var shoe: Vector2 = Vector2.INF
+var _way: Vector2
+var _caught: int
 var _mark: Vector2
 var _former: Vector2 = Vector2.INF
 var _born: int
@@ -40,6 +49,7 @@ var _pushed: int
 static func start(way: Vector2, facing: Vector2, tick: int) -> StreetStumble:
 	var s: StreetStumble = StreetStumble.new()
 	s.looks = facing
+	s._way = way.normalized()
 	s.face = RigHeadCard.frame_of(turned(way, facing).angle())
 	s._born = tick
 	s._since = tick
@@ -73,10 +83,25 @@ func place(at: Vector2, size: Vector2, tick: int) -> Transform2D:
 	var root: Vector2 = shoe - _mark * size
 	var up: float = StreetStumbleMarks.CROWN[index()].y - _mark.y
 	var most: Vector2 = LEAN * size
-	var lean: Vector2 = ((at - root) / up).clamp(-most, most)
-	var axis_y: Vector2 = Vector2(0.0, size.y) + lean
+	var lean: Vector2 = ((at + _sway(tick) - root) / up).clamp(-most, most)
+	var axis_y: Vector2 = Vector2(0.0, size.y * _bend(tick)) + lean
 	var axis_x: Vector2 = Vector2(size.x, 0.0)
 	return Transform2D(axis_x, axis_y, shoe - axis_x * _mark.x - axis_y * _mark.y)
+
+
+## Where his shoulders are carried past his feet (world px).
+func _sway(tick: int) -> Vector2:
+	if beat < Beat.CATCH or MotionPolicy.reduced():
+		return Vector2.ZERO
+	var t: float = tick - _caught
+	return _way * SWAY_M * PPM * cos(SWING * t) * pow(CALM, t)
+
+
+## His height in the catch: the knees take the weight and push it up again.
+func _bend(tick: int) -> float:
+	if beat != Beat.CATCH or MotionPolicy.reduced():
+		return 1.0
+	return 1.0 - DIP * sin(PI * clampf(float(tick - _caught) / HOLD[Beat.CATCH], 0.0, 1.0))
 
 
 func index() -> int:
@@ -104,6 +129,8 @@ func _enter(next: Beat, tick: int) -> void:
 	_since = tick
 	_former = shoe
 	shoe = Vector2.INF
+	if next == Beat.CATCH:
+		_caught = tick
 	if next == Beat.RISE:
 		face = RigHeadCard.frame_of(looks.angle())
 

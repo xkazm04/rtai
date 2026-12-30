@@ -48,6 +48,23 @@ func test_the_body_stays_near_the_man() -> void:
 		assert_lt(root.distance_to(at) / PPM, most, "tick %d" % tick)
 
 
+func test_the_catch_sinks_and_sways_over_a_still_boot() -> void:
+	var s: StreetStumble = StreetStumble.start(Vector2.RIGHT, Vector2.LEFT, 0)
+	var heads: Array[Vector2] = []
+	var boots: Array[Vector2] = []
+	for tick: int in 40:
+		var xf: Transform2D = s.place(Vector2.ZERO, SIZE, tick)
+		if s.beat == StreetStumble.Beat.CATCH and not s.over:
+			heads.append(xf * StreetStumbleMarks.CROWN[s.index()])
+			boots.append(_sole(s, xf))
+	assert_eq(heads.size(), StreetStumble.HOLD[StreetStumble.Beat.CATCH])
+	var middle: Vector2 = heads[heads.size() >> 1]
+	assert_gt(middle.y - heads[0].y, 1.0, "his cap sinks as the knees give")
+	assert_lt(middle.x, heads[0].x, "his shoulders swing back from the way he was shoved")
+	for boot: Vector2 in boots:
+		assert_almost_eq(boot.distance_to(boots[0]), 0.0, 0.01)
+
+
 func test_he_faces_the_shove_but_turns_no_further_than_a_quarter() -> void:
 	var front: Vector2 = StreetStumble.turned(Vector2.RIGHT, Vector2.LEFT)
 	assert_almost_eq(front.angle_to(Vector2.LEFT), 0.0, 0.001, "shoved from the front: no turn")

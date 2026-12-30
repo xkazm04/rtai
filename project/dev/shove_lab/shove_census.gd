@@ -1,24 +1,63 @@
 extends "res://dev/solid_bodies/solid_gauge.gd"
 ## n45 stumble: which men are shouldered aside in a street fight, how far, for how long, and from
 ## which side of their own body. Flags of solid_gauge.gd; one "shoves" log line a fight.
+## Windowed, --census-out=<file> writes a running hash of the whole stage's state: the same with the
+## stumble off and on, as long as it is only drawn.
 
+const OUT: String = "--census-out"
 const GAP: int = 6  # ticks between two pushes of one shove
 
 var _open: Dictionary[int, Array] = {}  # id -> [kind, first tick, last tick, way, facing, state]
 var _rows: Array[String] = []
 var _sum: Dictionary[int, Vector2] = {}
+var _file: String = ""
+var _state: int = 0
+var _hashed: int = -1
+
+
+func _invalid_arg(args: ArenaArgs) -> String:
+	_file = args.text(OUT)
+	@warning_ignore("return_value_discarded")
+	args.values.erase(OUT)
+	return super._invalid_arg(args)
+
+
+func _physics_process(_delta: float) -> void:
+	super._physics_process(SimClock.TICK_DT)
+	if _file.is_empty() or session == null or session.tick() == _hashed:
+		return
+	_hashed = session.tick()
+	var out: StreamPeerBuffer = StreamPeerBuffer.new()
+	session.stage.write_state(out)
+	_state = hash([_state, out.data_array])
+	if _hashed % 20 != 0:
+		return
+	var view: StumbleView = find_child("StumbleView", true, false) as StumbleView
+	var drawn: int = view.drawn if view != null else 0
+	var file: FileAccess = FileAccess.open(_file, FileAccess.WRITE)
+	if file == null or not file.store_string("%d %d stumbles %d\n" % [_hashed, _state, drawn]):
+		Log.error("stumble", "cannot write %s" % _file)
 
 
 func _run_headless() -> void:
 	_set_crowd()
+	var arena: CombatArena = session.stage.arena
+	if arena.duel != null and arena.duel.stance != null:
+		@warning_ignore("return_value_discarded")
+		arena.duel.stance.tally.knocked.connect(_on_knocked)
 	while not waves.done and session.tick() < RUN_TICKS:
 		session.step()
-		_watch(session.stage.arena)
+		_watch(arena)
 	for id: int in _open:
 		_close(id)
 	var line: String = "shoves %s %d ticks %d: %s"
 	Log.info("stumble", line % [job, run.wave, session.tick(), ";".join(_rows)])
 	waves.done = true
+
+
+func _on_knocked(h: Fighter, line: Vector2) -> void:
+	var told: Array = [session.tick(), run.wave, h.archetype, snappedf(line.angle(), 0.1)]
+	_rows.append("thrown body at tick %d wave %d met %s, way %s" % told)
 
 
 func _watch(arena: CombatArena) -> void:

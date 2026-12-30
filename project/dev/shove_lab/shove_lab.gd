@@ -9,6 +9,9 @@ const SIDE_FLAG: String = "--lab-side"
 const OUT_FLAG: String = "--lab-out"
 ## The way that lost: the wound's own thrown-back cells (HumanReact stagger) played on the shove.
 const RIVAL_WAY: String = "--lab-rival"
+## Rivet stands still; each man is met by a thrown body (ClawThrow._reel) from another side.
+const THROWN: String = "--lab-thrown"
+const THROWN_TICK: int = 20
 const LOOKS: Array[Vector2] = [Vector2.LEFT, Vector2.UP, Vector2.DOWN, Vector2.RIGHT]
 const FIRST_M: float = 3.0
 const APART_M: float = 3.4
@@ -17,6 +20,7 @@ const WALK_TICKS: int = 170
 var _side: float = 0.25
 var _out: String = ""
 var _rival: bool = false
+var _thrown: bool = false
 var _homes: Array[Vector2] = []
 var _boots: Dictionary[int, Vector2] = {}
 var _beats: Dictionary[int, int] = {}
@@ -30,7 +34,8 @@ func _invalid_arg(args: ArenaArgs) -> String:
 	args.values[LAB_FLAG] = "walk_man"
 	_out = args.text(OUT_FLAG)
 	_rival = args.has(RIVAL_WAY)
-	for own: String in [SIDE_FLAG, OUT_FLAG, RIVAL_WAY]:
+	_thrown = args.has(THROWN)
+	for own: String in [SIDE_FLAG, OUT_FLAG, RIVAL_WAY, THROWN]:
 		@warning_ignore("return_value_discarded")
 		args.values.erase(own)
 	return super._invalid_arg(args)
@@ -41,17 +46,18 @@ func hold(stage: ArenaStage, tick: int) -> void:
 	if arena.hostiles.size() < LOOKS.size():
 		return
 	if _start < 0:
-		_start = tick
-		_stick.from = tick + LEAD_TICKS
-		_origin = Vector2(arena.rivet.pos.x + 6.0, 0.0)
-		arena.rivet.pos = _origin
-		for i: int in LOOKS.size():
-			var off: float = _side if i % 2 == 0 else -_side
-			_homes.append(_origin + Vector2(FIRST_M + APART_M * i, off))
+		_line_up(arena, tick)
 	for i: int in arena.hostiles.size():
 		var foe: Fighter = arena.hostiles[i]
 		if i >= LOOKS.size():  # the rest of the wave is not in the picture
 			foe.pos = _origin + Vector2(60.0, 0.0)
+			continue
+		if _thrown and tick >= _start + THROWN_TICK:
+			if tick == _start + THROWN_TICK:
+				var body: ClawThrow = ClawThrow.new()
+				body.line = LOOKS[i].rotated(PI * 0.75)
+				body._reel(arena, foe)
+			_went[i] = foe.pos - _homes[i]
 			continue
 		foe.pos = _homes[i] + arena.solid.shoved.get(foe.id, Vector2.ZERO)
 		foe.facing = LOOKS[i]
@@ -69,6 +75,18 @@ func hold(stage: ArenaStage, tick: int) -> void:
 	if tick == _stick.from + WALK_TICKS:
 		_report(arena)
 		waves.done = true
+
+
+func _line_up(arena: CombatArena, tick: int) -> void:
+	_start = tick
+	_stick.from = tick + LEAD_TICKS
+	_origin = Vector2(arena.rivet.pos.x + 6.0, 0.0)
+	arena.rivet.pos = _origin
+	if _thrown:
+		_stick.go = Vector2.ZERO
+	for i: int in LOOKS.size():
+		var off: float = _side if i % 2 == 0 else -_side
+		_homes.append(_origin + Vector2(FIRST_M + APART_M * i * (0.6 if _thrown else 1.0), off))
 
 
 func _report(arena: CombatArena) -> void:
