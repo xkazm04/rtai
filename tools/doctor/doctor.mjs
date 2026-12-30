@@ -131,5 +131,6 @@ export async function main(argv, { runner = runGodot, out = console.log } = {}) 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exit(await main(process.argv.slice(2)));
+  // Not a top-level await: compare.mjs imports this module back, and it has to have finished loading.
+  main(process.argv.slice(2)).then((code) => process.exit(code));
 }

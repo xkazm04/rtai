@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { comparePage, judge, pair, parseCompare, sameCourse, seeds, text } from './compare.mjs';
 import { main } from './doctor.mjs';
 
@@ -68,4 +70,11 @@ test('compare runs both arms, lists what is gone, and --reuse runs nothing again
     assert.equal(JSON.parse(readFileSync(join(dir, 'compare.json'), 'utf8')).kinds.car_in_car.gone, 1);
     assert.equal(await main(['compare', 'city_dock', `--out=${dir}`, '--reuse', '--', '--n45=on'], { runner, out: () => {} }), 2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the command itself reaches compare (it imports doctor.mjs back)', () => {
+  const doctor = fileURLToPath(new URL('./doctor.mjs', import.meta.url));
+  const r = spawnSync(process.execPath, [doctor, 'compare', 'city_dock', '--dry-run', '--', '--traffic-n45=on'], { encoding: 'utf8', timeout: 60000 });
+  assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
+  assert.match(r.stdout, /city_dock x seeds 1, without and with --traffic-n45=on: 2 runs/);
 });
