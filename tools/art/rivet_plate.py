@@ -90,10 +90,12 @@ def eyes(a: np.ndarray) -> np.ndarray:
 
 def patches(a: np.ndarray, art: str, at: tuple = None) -> np.ndarray:
     """The thick patches of orange where a cell can have its collar: its stripes, and rust on his helmet.
-    `at`: the collar's centre, for a cell whose crown is not his highest texel (a raised claw)."""
+    `at`: the collar's centre, for a cell whose crown is not his highest texel (a raised claw), and how far
+    round it to look (60 texels to a side and 30 up and down, unless it says)."""
     zone = np.zeros(a.shape[:2], np.uint8)
     if at:
-        zone[max(0, at[1] - 30) : at[1] + 30, max(0, at[0] - 60) : at[0] + 60] = 1
+        x, y, wide, high = (*at, 60, 30)[:4] if len(at) == 2 else at
+        zone[max(0, y - high) : y + high, max(0, x - wide) : x + wide] = 1
     else:
         top, cx = crown(a)
         zone[top + LO[art] : top + HI[art], max(0, cx - 68) : cx + 68] = 1

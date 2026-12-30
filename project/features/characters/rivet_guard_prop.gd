@@ -172,7 +172,7 @@ static func row_of(pose: Sprite2D) -> StringName:
 		return &""
 	@warning_ignore("integer_division")
 	var row: int = pose.frame / RigHeadCard.FRAMES
-	if pose.texture.resource_path.ends_with(PlayerGuardPose.BEAT_STRIP):
+	if RivetCollar.strip(pose.texture.resource_path).ends_with(PlayerGuardPose.BEAT_STRIP):
 		return &"deflect" if row == 0 else &""
 	return ROWS[row] if row < ROWS.size() else &""
 

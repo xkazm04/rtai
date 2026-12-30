@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/rivet_motion/collar_census.gd" id="1_census"]
+
+[node name="CollarCensus" type="Node"]
+script = ExtResource("1_census")
