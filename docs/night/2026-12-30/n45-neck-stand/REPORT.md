@@ -139,8 +139,7 @@ helmet's edge for the end of the old band. Seen at 14:23, no time left to mend i
 **How far this is proven:**
 
 - At 14:20 I put the neck search back to its earlier, measured form (a keener one had moved the neck up in side views) and made the
-  pictures again. The eight run and walk pictures are done for both paints. The other nine were still being made when I wrote this;
-  `... rivet_paint_poses.py sheets <folder> strikes_70 ...` makes them again.
+  pictures again. All 17 are done for both paints: 659 cells each. Of these I looked at `walk_70a` and `walk_70b` only.
 - So the way back has run on every picture, but not once more after that last change.
 - A stand-in is not a painting. How well the painter keeps 36 small figures in place is not known; the stand had 16 larger ones.
 - No painted pose has run in the game, because there is none.
