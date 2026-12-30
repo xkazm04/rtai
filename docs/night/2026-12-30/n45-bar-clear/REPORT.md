@@ -14,23 +14,26 @@ than a tenth of what is drawn of him. Ticks of 3600, off -> on:
 | fight | covered | covered in a wind-up |
 |---|---|---|
 | king, seed 1 | 810 -> **0** | 240 -> **0** |
-| king, seed 2 | 550 -> not run | 280 -> not run |
+| king, seed 2 | 550 -> **30** | 280 -> **0** |
 | kronk, seed 1 | 790 -> **0** | 470 -> **0** |
-| kronk, seed 2 | 370 -> not run | 170 -> not run |
-| servo, seed 1 | not counted | not counted |
-| servo, seed 2 | not counted | not counted |
+| kronk, seed 2 | 370 -> **10** | 170 -> **0** |
+| servo, seed 1 | 130 -> **20** | 10 -> **0** |
+| servo, seed 2 | 0 -> **0** | 0 -> **0** |
 | torque, seed 1 | 0 -> not run | 0 -> not run |
 | torque, seed 2 | 0 -> not run | 0 -> not run |
-| all pairs | 1600 -> **0** | 710 -> **0** |
+| all pairs | 2650 -> **60** | 1170 -> **0** |
 
+- The brief's stop (a wind-up covered in less than a tenth of today's ticks) is reached.
+- What is left, 60 ticks and none of them a wind-up: the strip itself over 10 to 22 % of what is seen of King or Servo (50), the paper on its way up over Kronk (10).
+- Torque was never covered with the switch off, so I did not shoot him with it on.
 - Rivet was never covered, in no fight: the camera keeps him in the middle.
-- **The sim does not move:** the state hash, once a second for 60 s, is the same off and on in every pair above.
+- **The sim does not move:** the state hash, once a second for 60 s, is the same off and on in all six pairs.
 - **Calm:** in Kronk's minute (seed 1) the paper goes up three times. It is a strip for 69 % of that minute.
 
 ## What I expected, and whether it held
 - That the camera would be the cheapest way: **no.** The mouse aims from the middle of the screen (`LiveInput.origin_px`), where Rivet stands. A camera off
   Rivet would bend the shots of everybody who plays with a mouse. So the camera was not touched.
-- That a strip is thin enough by itself: **not at 26 px**, it still took 11 % of King. At 20 px it does not.
+- That a strip is thin enough by itself: **not at 26 px**, it still took 11 % of King. At 20 px hardly ever (King seed 2, 30 ticks).
 - That `boss_body.json` knows how tall a boss is drawn: **not for King.** It says 4 m; his card stands 7 m tall, on a car roof of 1.45 m.
 
 ## Earlier work found and used
@@ -51,11 +54,11 @@ Takes in `gtai-masters/n45/bar-clear/`: `kronk_s1_pair.png` and `king_s1_pair.pn
 (Kronk seed 1, 14 s, ticks 1280 to 2120; King seed 1, 10 s, ticks 1840 to 2440).
 
 ## State
-- **Lint:** all 23 checks pass on 836ba54c2, the last commit with code or tools.
-- **Unit** `--changed=int-n45`, in four parts: 8942 passed, 0 failed, 3 skipped, before the last edits (strip 26 to 20 px, King's height). On the last code
-  the bar's own tests pass (8 of 8); the wide run on it had not finished when this was written.
-- **Scenarios** `--changed=int-n45`, in two parts on the last game code: 40 ran, 0 failed. No digest moved.
+- **Lint:** all 23 checks pass on 836ba54c2, the last commit with code or tools; after it only this page.
+- **Unit** `--changed=int-n45`, in four parts: parts 1 to 3 on the last code: 6836 passed, 0 failed, 3 skipped. Part 4 had not come back from the load gate when this was written; before the last edits (strip 26 to 20 px, King's height) it passed whole, 2106 of 2106.
+- **Scenarios** `--changed=int-n45`, in two parts on the last game code: 40 ran, 0 failed.
 - **Merge:** a trial merge with `int-n45` at 0bc816cfd has no conflict. The tests were not run on the merged tree.
+- No image was generated.
 
 ## What I wrote outside my own folders
 - `boss_view.gd` (two lines that give the bar its eyes), `stance/boss_stance_bar.gd`, `brain/mind/boss_recall_view.gd` (his words after a defeat move up with
