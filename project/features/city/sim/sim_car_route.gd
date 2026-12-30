@@ -12,6 +12,8 @@ const WEIGHTS: Array[float] = [0.25, 0.5, 0.25]
 var d: int = 0
 var ddx: float = 0.0
 var ddy: float = 0.0
+## How far ahead plan() looks (n45: CitySimCarCross.may_plan sets a tidy car's).
+var ahead: float = SimConst.CAR_PLAN_AHEAD
 var _s: CitySimState
 var _flow: CitySimFlow
 
@@ -23,11 +25,12 @@ func _init(state: CitySimState, flow: CitySimFlow) -> void:
 
 func begin(i: int) -> void:
 	_set_dir(_s.dir[i])
+	ahead = SimConst.CAR_PLAN_AHEAD
 
 
 func plan(i: int, x: float, y: float, tgx: float, tgy: float) -> void:
-	var ax: float = x + ddx * SimConst.CAR_PLAN_AHEAD
-	var ay: float = y + ddy * SimConst.CAR_PLAN_AHEAD
+	var ax: float = x + ddx * ahead
+	var ay: float = y + ddy * ahead
 	var tc: int = _s.tile_at(ax, ay)
 	if tc == SimConst.T_INTER:
 		var icx: float = floorf(ax / 8.0) * 8.0 + 4.0
@@ -36,6 +39,10 @@ func plan(i: int, x: float, y: float, tgx: float, tgy: float) -> void:
 		_s.ndir[i] = pick
 		_s.jx[i] = icx
 		_s.jy[i] = icy
+		if _s.tidy:  # n45: CitySimCarCross's use of a car's t1, t2 and sx
+			_s.t1[i] = float(d)
+			_s.t2[i] = 0.0
+			_s.sx[i] = 0.0
 		var axis: float = icy if pick == 0 or pick == 2 else icx
 		_s.nlane[i] = axis + CitySimState.LANE_OFF[pick]
 	elif dead_end(tc):
@@ -86,6 +93,7 @@ func reserve(i: int) -> bool:
 func _pick(i: int, icx: float, icy: float, tgx: float, tgy: float) -> int:
 	var cand: Array[int] = [(d + 1) % 4, d, (d + 3) % 4]
 	var ok: Array[bool] = [false, false, false]
+	var wts: Array[float] = WEIGHTS.duplicate()
 	var sumw: float = 0.0
 	for c: int in 3:
 		var nd: int = cand[c]
@@ -94,7 +102,9 @@ func _pick(i: int, icx: float, icy: float, tgx: float, tgy: float) -> int:
 		var t: int = _s.tile_at(icx + dx, icy + dy)
 		if t == road_of(nd):
 			ok[c] = true
-			sumw += WEIGHTS[c]
+			if _s.tidy and CitySimCarCross.blind(_s, icx, icy, nd):
+				wts[c] *= 0.25
+			sumw += wts[c]
 	var pick: int = -1
 	if CitySimPoliceCars.pursuer(_s, i):
 		pick = _nearest(cand, ok, [icx, icy, tgx, tgy])
@@ -103,7 +113,7 @@ func _pick(i: int, icx: float, icy: float, tgx: float, tgy: float) -> int:
 		for c: int in 3:
 			if ok[c]:
 				pick = cand[c]
-				r -= WEIGHTS[c]
+				r -= wts[c]
 				if r < 0.0:
 					break
 	return pick if pick >= 0 else (d + 2) % 4

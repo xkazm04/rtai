@@ -30,6 +30,9 @@ extends RefCounted
 ## n18 police: the wanted level (0-3; -1 = pre-n18 police, the default) and the point a cop last
 ## saw Rivet. A sim input set before step() and kept until the next call.
 @abstract func set_heat(level: int, x: float, y: float) -> void
+## n45 tidy traffic: 1 = cars keep a gap in every tier and enter a junction only with room behind it
+## (CitySimCarTidy, CitySimCarCross), 0 = before. init() sets 0: call it after.
+@abstract func set_traffic(mode: int) -> void
 ## The level set_heat() last stored (clamped to -1..3).
 @abstract func heat_level() -> int
 ## n18 police: the heat ladder's tune (SimConst.PT_LEN floats, PT_FOOT0..PT_WALK_V; the heat

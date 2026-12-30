@@ -8,6 +8,7 @@ var _s: CitySimState
 var _h: CitySimHash
 var _r: CitySimCarRoute
 var _pass: CitySimCarPass
+var _tidy: CitySimCarTidy  # n45: set_traffic(1)
 var _police: CitySimPolice
 var _x: float = 0.0
 var _y: float = 0.0
@@ -25,6 +26,7 @@ func _init(
 	_police = police
 	_r = CitySimCarRoute.new(state, flow)
 	_pass = CitySimCarPass.new(state, hash_grid)
+	_tidy = CitySimCarTidy.new(state, hash_grid, _r)
 
 
 func car(i: int, dt: float, tgx: float, tgy: float) -> void:
@@ -32,25 +34,37 @@ func car(i: int, dt: float, tgx: float, tgy: float) -> void:
 	var y: float = _s.py[i]
 	_bike = CitySimCarPush.is_bike(_s, i)
 	_r.begin(i)
-	if _s.ndir[i] < 0:
+	var tidy: bool = _tidy.begin(i)
+	if _s.ndir[i] < 0 and (not tidy or _tidy.cross.may_plan(i, x, y)):
 		_r.plan(i, x, y, tgx, tgy)
 	if _s.ndir[i] >= 0:
 		_r.turn(i, x, y)
 	var waiting: bool = false
-	if _s.ndir[i] >= 0 and _s.tier[i] == 0 and _s.res[i] < 0:
-		waiting = _r.reserve(i)
-	_steer(i, x, y, _pass.lane_line(i, x, y, _r), dt)
-	var vdes: float = _police.cars.car_speed(i, x, y, _desired_speed(i, x, y, waiting))
+	_x = x
+	_y = y
+	var vdes: float = 0.0
+	if tidy:
+		_steer(i, _tidy.steer_line(i, x, y, _pass, dt), dt, true)
+		vdes = _tidy.speed(i, _x, _y, _hx, _hy)
+		waiting = _tidy.cross.waiting or _tidy.queued
+	else:
+		if _s.ndir[i] >= 0 and _s.tier[i] == 0 and _s.res[i] < 0:
+			waiting = _r.reserve(i)
+		_steer(i, _pass.lane_line(i, x, y, _r), dt, false)
+		vdes = _desired_speed(i, x, y, waiting)
+	vdes = _police.cars.car_speed(i, _x, _y, vdes)
 	_vv = _accelerate(_s.v[i], vdes, dt)
-	_x = x + _hx * _vv * dt
-	_y = y + _hy * _vv * dt
+	_x += _hx * _vv * dt
+	_y += _hy * _vv * dt
 	if _s.tier[i] == 0:
 		_contacts(i)
 		_hull()
 	_finish(i, dt, waiting)
 
 
-func _steer(i: int, x: float, y: float, ln: float, dt: float) -> void:
+func _steer(i: int, ln: float, dt: float, tidy: bool) -> void:
+	var x: float = _x
+	var y: float = _y
 	var tx: float = 0.0
 	var ty: float = 0.0
 	if _r.d == 0 or _r.d == 2:
@@ -65,12 +79,15 @@ func _steer(i: int, x: float, y: float, ln: float, dt: float) -> void:
 	_hx = _s.hx[i]
 	_hy = _s.hy[i]
 	if l > 1e-6:
-		var kk: float = minf(1.0, (1.5 + _s.v[i] * 0.25) * dt)
+		var kk: float = minf(1.0, _tidy.turn_rate(i, tidy, _hx, _hy) * dt)
 		_hx += (ax / l - _hx) * kk
 		_hy += (ay / l - _hy) * kk
 		var hl: float = sqrt(_hx * _hx + _hy * _hy)
 		_hx /= hl
 		_hy /= hl
+		if tidy:  # about its rear axle
+			_x += (_hx - _s.hx[i]) * SimConst.CAR_AXLE_M
+			_y += (_hy - _s.hy[i]) * SimConst.CAR_AXLE_M
 
 
 func _desired_speed(i: int, x: float, y: float, waiting: bool) -> float:
@@ -121,32 +138,12 @@ func _contacts(i: int) -> void:
 		var ry: float = _s.py[j] - _y
 		if kj == SimConst.K_PED or kj == SimConst.K_COP:
 			if _s.mode[j] != SimConst.M_DEAD:
-				_hit_person(j, rx, ry)
+				CitySimCarPush.hit_person(_s, _bike, j, PackedFloat64Array([rx, ry, _hx, _hy, _vv]))
 			continue
 		var o: PackedFloat64Array = CitySimCarPush.push(_s, _bike, j, rx, ry)
 		_x -= o[0]
 		_y -= o[1]
 		_vv *= o[2]
-
-
-## A person inside the car's footprint: killed above 4 m/s, else shoved sideways.
-func _hit_person(j: int, rx: float, ry: float) -> void:
-	var f: float = rx * _hx + ry * _hy
-	var s: float = -rx * _hy + ry * _hx
-	if absf(f) >= (SimConst.BIKE_HIT_F if _bike else 2.6) or absf(s) >= CitySimCarPush.hit_s(_bike):
-		return
-	if _vv > 4.0:
-		_s.mode[j] = SimConst.M_DEAD
-		_s.t2[j] = 0.0
-		_s.v[j] = _vv * 0.5
-		_s.hx[j] = _hx
-		_s.hy[j] = _hy
-		_s.counters[SimConst.CN_KILLED] += 1
-		return
-	var sg: float = 1.0 if s >= 0.0 else -1.0
-	var push: float = (0.675 if _bike else 1.35) - absf(s)
-	_s.px[j] += -_hy * sg * push
-	_s.py[j] += _hx * sg * push
 
 
 ## Six hull sample points against solid cells: push out along the shallowest axis.

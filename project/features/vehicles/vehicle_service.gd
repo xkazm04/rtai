@@ -51,6 +51,8 @@ func spawn_parked(kind: StringName, at: Vector2, head: Vector2, art: int = 0) ->
 	b.art = art
 	_next_id += 1
 	cars.append(b)
+	if LaunchArgs.on("--traffic-n45"):  # the city must not put a car on it before the first step
+		world.set_obstacles(VehicleContacts.hull_points(cars))
 	return b
 
 

@@ -21,11 +21,21 @@ void CityCore::car_steer(Car &c, double dt) {
 	c.hhy = hy_[i];
 	if (l > 1e-6) {
 		double kk = minf(1.0, (1.5 + v_[i] * 0.25) * dt);
+		// n45: a tidy car turns as it rolls, not on the spot (its tail swept the kerb), and a U-turn
+		// is tight; one that is wedged or pulls out may still turn on the spot
+		if (c.tidy && (flags_[i] & F_PASSING) == 0 && stuck_[i] < 1.0) {
+			bool back = ndir_[i] < 0 && c.hhx * c.ddx + c.hhy * c.ddy < 0.7;
+			kk = minf(1.0, (0.6 + v_[i] * (back ? 0.9 : 0.5)) * dt);
+		}
 		c.hhx += (ax / l - c.hhx) * kk;
 		c.hhy += (ay / l - c.hhy) * kk;
 		double hl = std::sqrt(c.hhx * c.hhx + c.hhy * c.hhy);
 		c.hhx /= hl;
 		c.hhy /= hl;
+		if (c.tidy) {  // and about its rear axle
+			c.x += (c.hhx - hx_[i]) * CAR_AXLE_M;
+			c.y += (c.hhy - hy_[i]) * CAR_AXLE_M;
+		}
 	}
 }
 

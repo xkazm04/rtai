@@ -87,6 +87,10 @@ func set_heat(level: int, x: float, y: float) -> void:
 	_police.set_heat(level, x, y)
 
 
+func set_traffic(mode: int) -> void:
+	_s.tidy = mode == 1
+
+
 func heat_level() -> int:
 	return _police.level
 
@@ -125,7 +129,7 @@ func step(dt: float, camx: float, camy: float, tgx: float, tgy: float) -> void:
 			_cars.car(i, dt, gx, gy)  # police cars route to the field's goal
 	_body.resolve()
 	_shots.step(dt)
-	_count()
+	SimArrays.count(_s)
 
 
 func get_counters() -> PackedInt32Array:
@@ -182,19 +186,3 @@ func sight(x0: float, y0: float, x1: float, y1: float) -> bool:
 
 func cop_sees(x: float, y: float, r: float) -> bool:
 	return _flow.cop_sees(x, y, r)
-
-
-func _count() -> void:
-	var c: PackedInt32Array = SimArrays.i32(8, 0)
-	for i: int in SimConst.CAP:
-		if _s.alive[i] == 0:
-			continue
-		c[_s.kind[i]] += 1
-		c[SimConst.CN_TIER_A + _s.tier[i]] += 1
-		var person: bool = _s.kind[i] == SimConst.K_PED or _s.kind[i] == SimConst.K_COP
-		if _s.mode[i] == SimConst.M_DEAD and person:
-			c[SimConst.CN_DEAD] += 1
-	for k: int in SimConst.PCAP:
-		c[SimConst.CN_PROJ] += _s.qalive[k]
-	for j: int in 8:
-		_s.counters[j] = c[j]

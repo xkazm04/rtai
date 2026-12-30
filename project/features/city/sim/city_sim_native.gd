@@ -101,6 +101,12 @@ func set_heat(level: int, x: float, y: float) -> void:
 	_call(&"set_heat", [level, x, y])
 
 
+func set_traffic(mode: int) -> void:
+	# A DLL built before the entry keeps the old traffic; the parity gate catches the drift.
+	if _o != null and _o.has_method(&"set_traffic"):
+		_call(&"set_traffic", [mode])
+
+
 func heat_level() -> int:
 	var h: Variant = _call(&"heat_level", [])
 	return h if h is int else -1

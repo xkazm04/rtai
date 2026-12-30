@@ -48,7 +48,8 @@ var rb: float = 160.0
 var riot_r: float = 14.0
 var time: float = 0.0
 var heat: int = -1  # n18: the wanted level (CitySimPolice.set_heat; -1 = pre-n18 police)
-var rs: int = 1
+var tidy: bool = false  # n45: set_traffic(1), CitySimCarTidy
+var rs: int = 1  # the shared 32-bit LCG, the same sequence in GDScript and C++ (rnd)
 var dir16x: PackedFloat64Array
 var dir16y: PackedFloat64Array
 # actors
@@ -98,6 +99,7 @@ var map_version: int = 0
 func init(seed_value: int) -> void:
 	rs = seed_value & 0xFFFFFFFF
 	time = 0.0
+	tidy = false
 	obst = PackedFloat64Array()
 	map_version = 0
 	dir16x = SimArrays.f64(16)
@@ -115,7 +117,6 @@ func init(seed_value: int) -> void:
 	counters = SimArrays.i32(SimConst.CN_COUNT, 0)
 
 
-## The shared 32-bit LCG: identical sequence in GDScript and C++.
 func rnd() -> float:
 	rs = (rs * SimConst.LCG_MUL + SimConst.LCG_ADD) & 0xFFFFFFFF
 	return float(rs >> 8) / 16777216.0

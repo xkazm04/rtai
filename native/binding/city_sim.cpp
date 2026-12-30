@@ -83,6 +83,8 @@ void CitySim::set_car_state(int i, int state) { core_->set_car_state(i, state); 
 
 void CitySim::set_heat(int level, double x, double y) { core_->set_heat(level, x, y); }
 
+void CitySim::set_traffic(int mode) { core_->set_traffic(mode); }
+
 int CitySim::heat_level() const { return core_->heat_level(); }
 
 void CitySim::set_police(const PackedFloat64Array &tune) {
@@ -263,6 +265,7 @@ void CitySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_car_state", "i", "state"), &CitySim::set_car_state);
 	ClassDB::bind_method(D_METHOD("set_obstacles", "xy"), &CitySim::set_obstacles);
 	ClassDB::bind_method(D_METHOD("set_heat", "level", "x", "y"), &CitySim::set_heat);
+	ClassDB::bind_method(D_METHOD("set_traffic", "mode"), &CitySim::set_traffic);
 	ClassDB::bind_method(D_METHOD("heat_level"), &CitySim::heat_level);
 	ClassDB::bind_method(D_METHOD("set_police", "tune"), &CitySim::set_police);
 	ClassDB::bind_method(D_METHOD("fire", "x", "y", "vx", "vy", "ttl"), &CitySim::fire);

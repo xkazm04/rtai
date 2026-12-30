@@ -958,6 +958,18 @@
           "value": 18.0
         },
         {
+          "doc": "n45 set_traffic(1): that look ahead, room to stop gently",
+          "name": "CAR_TIDY_AHEAD",
+          "type": "float",
+          "value": 26.0
+        },
+        {
+          "doc": "n45 set_traffic(1): m from centre back to the turning axle",
+          "name": "CAR_AXLE_M",
+          "type": "float",
+          "value": 1.25
+        },
+        {
           "doc": "m before the new lane's line a turning car swings",
           "name": "CAR_TURN_LEAD",
           "type": "float",

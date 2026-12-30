@@ -51,9 +51,12 @@ func setup(ctx: WorldContext) -> void:
 	sim = CitySimNative.best() if _prefer_native else CitySimRef.new()
 	sim.init(ctx.rng.stream(SIM_STREAM).randi())
 	sim.set_radii(RA, RB, RIOT_R)
+	var tidy: bool = LaunchArgs.on("--traffic-n45")
+	sim.set_traffic(1 if tidy else 0)
 	residency = CityResidency.new(source, sim, SimConst.CITY_CHUNKS)
 	spawner = CitySpawner.new(sim, residency, ctx.rng.stream(SPAWN_STREAM), gen.zones)
 	spawner.rb = RB
+	spawner.spots = CitySpawnSpots.new(sim) if tidy else null
 	var share: float = bike_share if bike_share >= 0.0 else CitySpawner.table_bike_share()
 	spawner.set_bikes(share, ctx.rng.stream(BIKE_STREAM))  # d9: its own stream, cars never move
 	spawner.targets = CityTargets.street(270, 120, 10)
