@@ -7,6 +7,7 @@
   },
   "schema": "gtai.tool-tiers/1",
   "slow": {
+    "tools/debt/sum.test.mjs": "real git histories with lanes and merges for the ledger's sum (14 s)",
     "tools/film/kill_reel.test.mjs": "spawns reel steps (8 s)",
     "tools/film/kill_reel_scout.break.test.mjs": "spawns the reel scout end to end (26 s, 2026-12-02 census)",
     "tools/film/live_tree.break.test.mjs": "real git trees (2 s)",
