@@ -6,6 +6,7 @@ extends Node
 ##   GTAI_TELLS_SCENE  res:// path       GTAI_TELLS_KIND   a foe's or a boss's id
 ##   GTAI_TELLS_OUT    absolute folder   GTAI_TELLS_PHASE  a boss's phase from 1 (0 = any)
 ##   GTAI_TELLS_TICKS  the longest run   GTAI_TELLS_BLOWS  enough once so many blows came
+## Every still is taken twice: as the player sees it, and in bare/ without red gun tips and rings.
 ## Rivet's hp and the boss's are topped up every tick and the kind's foes are tougher, so the fight
 ## stays in the phase asked for and gives enough blows.
 
@@ -53,7 +54,8 @@ func _ready() -> void:
 	if OS.has_environment("GTAI_TELLS_BLOWS"):
 		_blows = OS.get_environment("GTAI_TELLS_BLOWS").to_int()
 	var packed: PackedScene = load(scene) as PackedScene if ResourceLoader.exists(scene) else null
-	var made: bool = _out.is_absolute_path() and DirAccess.make_dir_recursive_absolute(_out) == OK
+	var bare: String = _out.path_join("bare")
+	var made: bool = _out.is_absolute_path() and DirAccess.make_dir_recursive_absolute(bare) == OK
 	if packed == null or _kind == &"" or not made:
 		Log.error("tells", "needs GTAI_TELLS_SCENE, GTAI_TELLS_KIND and GTAI_TELLS_OUT (abs dir)")
 		get_tree().quit(2)
@@ -170,7 +172,17 @@ func _drawn() -> void:
 		return
 	var image: Image = get_viewport().get_texture().get_image()
 	_set.add(_keep, image, _out)
+	_draw_bare.call_deferred(str(_keep["file"]))
 	_keep = {}
+
+
+## The same moment once more, before anything moves: only the bodies speak.
+func _draw_bare(file: String) -> void:
+	var marks: Array[Node2D] = TellState.hide_marks(self)
+	RenderingServer.force_draw(false)
+	_set.add_bare(get_viewport().get_texture().get_image(), _out.path_join("bare"), file)
+	for mark: Node2D in marks:
+		mark.show()
 
 
 func _enough() -> bool:

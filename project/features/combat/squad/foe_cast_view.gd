@@ -31,6 +31,7 @@ static func attach(host: RigHost, arena: CombatArena) -> FoeCastView:
 	StreetPerformance.attach(host, arena)
 	StreetWeight.attach(host, arena)  # n43: after the acting pass
 	StumbleView.attach(host, arena)  # n45: over whatever the two drew
+	CopGunLow.attach(host, arena)  # n45: the same card with the gun at his leg
 	@warning_ignore_start("return_value_discarded")
 	arena.wounded.connect(layer._wounded)
 	arena.kill_landed.connect(layer._killed)

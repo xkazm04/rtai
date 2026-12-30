@@ -17,6 +17,10 @@ test('arguments', () => {
   assert.match(parseArgv(['shoot', '--sed=3']).error, /--sed=3/);
   const w = parseArgv(['shoot', 'king:1', '--with=--b=on,--c=off']).o;
   assert.deepEqual(launch('king:1', CASES, w, 'C:/x').flags.slice(-3), ['--a=on', '--b=on', '--c=off']);
+  assert.equal(parseArgv(['sheet', 'x', '--marks=off']).o.marks, 'off');
+  assert.ok(parseArgv(['sheet', 'x', '--marks=no']).error);
+  const { o } = parseArgv(['shoot', 'x', '--with=cop-low-n45=on']);
+  assert.ok(launch('x', CASES, o, 'C:/x').flags.includes('--cop-low-n45=on'));
 });
 
 test('a foe comes as a crowd of his kind, a boss in his phase', () => {

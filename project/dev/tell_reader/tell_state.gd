@@ -71,6 +71,18 @@ static func keep_boss(stage: ArenaStage, most: float) -> float:
 	return boss.fight.body.hp
 
 
+## Takes the marks a wind-up is told by out of the picture (red gun tips, parry rings): those that
+## were showing, to be shown again.
+static func hide_marks(root: Node) -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	for n: Node in root.find_children("*", "Node2D", true, false):
+		var mark: Node2D = n as Node2D
+		if (mark is CopAimGlint or mark is StanceMarks) and mark.visible:
+			mark.hide()
+			out.append(mark)
+	return out
+
+
 static func of_boss(f: BossFight) -> TellState:
 	var s: TellState = TellState.new()
 	s.id = f.body.id

@@ -77,5 +77,8 @@ func test_a_blow_counts_once_it_came_and_its_last_still_is_there() -> void:
 	assert_eq(kept.blows({1: true, 2: true, 3: false}), 1)
 
 
-func test_the_host_parses() -> void:
-	assert_true((load("res://dev/tell_reader/tell_reader.gd") as GDScript).can_instantiate())
+func test_the_hosts_parse() -> void:
+	for host: String in ["tell_reader", "flat_census"]:
+		assert_true(
+			(load("res://dev/tell_reader/%s.gd" % host) as GDScript).can_instantiate(), host
+		)
