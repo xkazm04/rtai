@@ -75,11 +75,7 @@ func _process(_frame: float) -> void:
 	_root = band_root(self, rig)
 	_r = radius_m(_reach_m()) * SimConst.PX_PER_M
 	if on:
-		if _angles.is_empty():
-			_from = NAN
-		if _after > 0:
-			_peak = Vector3.ZERO
-		_after = 0
+		_restart(rig)
 		_drawn_tip(rig.head_card)
 		var sweep: float = MeleeSweep.span(c, h).y if claw else _sweep(rig)
 		var a: float = rig.face_to + sweep * RivetCut.way(rig) - global_rotation
@@ -95,6 +91,17 @@ func _process(_frame: float) -> void:
 		if _after > LINGER:
 			_angles.clear()
 	queue_redraw()
+
+
+## A cut after a pause draws a new arc.
+func _restart(rig: CutRig) -> void:
+	if _after > 0:
+		_peak = Vector3.ZERO
+		if RivetCut.shows(rig.head_card):  # n45: a chain's next cut trails from its own start
+			_angles.clear()
+	if _angles.is_empty():
+		_from = NAN
+	_after = 0
 
 
 func _draw() -> void:

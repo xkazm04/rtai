@@ -8,6 +8,7 @@ extends Node
 ##   --blade-swing-n45=on
 ## With GTAI_CUT_SCENE=<res path> it plays that scene instead (a gauntlet, an arena; their flags)
 ## and writes to GTAI_CUT_OUT as it goes: film it with tools/film/take.mjs for a take and its table.
+## GTAI_CUT_HAND=1: the bot swings the blade he holds (BladeHand).
 
 const KNOWN_FLAGS: PackedStringArray = [
 	"--out", "--speed", "--view", "--weapon", "--waves", "--boss-blade"
@@ -30,7 +31,11 @@ func _ready() -> void:
 	process_priority = 900  # after the scene posed this frame, before a take keeps it
 	_scene = OS.get_environment("GTAI_CUT_SCENE")
 	if _scene != "":
-		add_child((load(_scene) as PackedScene).instantiate())
+		var played: Node = (load(_scene) as PackedScene).instantiate()
+		add_child(played)
+		if OS.has_environment("GTAI_CUT_HAND"):
+			var session: ArenaSession = played.get("session")
+			BladeHand.wrap(session)
 		return
 	_views = _args.text("--view", "tilt70,tilt").split(",")
 
