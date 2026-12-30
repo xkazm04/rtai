@@ -1,0 +1,65 @@
+{
+  "$id": "gtai.vehicle_tails/1",
+  "additionalProperties": false,
+  "properties": {
+    "arts": {
+      "additionalProperties": {
+        "items": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "edge": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "lamps": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 5,
+                  "minItems": 5,
+                  "type": "array"
+                },
+                "maxItems": 2,
+                "type": "array"
+              }
+            },
+            "required": [
+              "edge",
+              "lamps"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "maxItems": 9,
+        "minItems": 9,
+        "type": "array"
+      },
+      "type": "object"
+    },
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.vehicle_tails/1"
+    },
+    "side_px": {
+      "minimum": 1,
+      "type": "number"
+    }
+  },
+  "required": [
+    "arts",
+    "doc",
+    "schema",
+    "side_px"
+  ],
+  "type": "object"
+}

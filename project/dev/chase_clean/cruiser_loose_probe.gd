@@ -14,6 +14,7 @@ const SCHEMA: String = "gtai.cruiser-loose/1"
 
 var _args: ArenaArgs = null
 var _way: PackedStringArray = []
+var _outs: PackedStringArray = []  ## every way out a cruiser took
 
 
 func _ready() -> void:
@@ -40,6 +41,7 @@ func _one(seed_value: int) -> Dictionary:
 	tally.own = _args.text("--loose-own", "off") == "on"
 	var course: PackedStringArray = []
 	_way.clear()
+	_outs.clear()
 	var us: int = 0
 	var played: int = 0
 	for tick: int in roundi(_args.number("--loose-seconds", 62.0) * SimClock.TICK_RATE):
@@ -48,6 +50,7 @@ func _one(seed_value: int) -> Dictionary:
 		played += 1
 		tally.see(chase, tick)
 		_watch(chase, seed_value, tick)
+		_look(chase, tick)
 		if tick % 60 == 0:
 			@warning_ignore("return_value_discarded")
 			course.append(chase.world.loop().state_hash())
@@ -68,8 +71,8 @@ func _one(seed_value: int) -> Dictionary:
 	res["stalls"] = chase.cars.night.pursuit.stalls
 	res["cars_us"] = roundi(us / maxf(played, 1.0))
 	res["course"] = course
-	if not _way.is_empty():
-		res["way"] = _way.duplicate()
+	res["outs"] = _outs.duplicate()
+	res["way"] = _way.duplicate()
 	chase.close()
 	return res
 
@@ -91,5 +94,42 @@ func _watch(chase: CarChase, seed_value: int, tick: int) -> void:
 		line.append_array([to.x, to.y, i, str(pu.stalled(b.id)), str(pu.cursor.has(b.id))])
 		@warning_ignore("return_value_discarded")
 		_way.append(
-			"%d at %.1f,%.1f head %.2f,%.2f v %.1f w %.2f to %.1f,%.1f i %d st %s h %s" % line
+			(
+				"%d at %.1f,%.1f head %.2f,%.2f v %.1f w %.2f to %.1f,%.1f i %d st %s h %s" % line
+				+ _police(chase, b)
+			)
 		)
+
+
+## The police cars near `b`: the air to each (m), how fast it is, and whose it is.
+static func _police(chase: CarChase, b: VehicleBody) -> String:
+	var out: String = ""
+	var recs: PackedFloat64Array = chase.cars.world.cars_near(b.pos, 9.0)
+	for r: int in range(0, recs.size(), VehicleWorld.CAR_STRIDE):
+		if recs[r + 1] > 0.5:
+			var at: Vector2 = Vector2(recs[r + 2], recs[r + 3])
+			var head: Vector2 = Vector2(recs[r + 4], recs[r + 5])
+			var air: float = VehiclePursuitRoom.air(b.pos, b.head, at, head)
+			out += " | street %d air %.2f v %.1f" % [recs[r], air, recs[r + 6]]
+	for o: VehicleBody in chase.cars.cars:
+		if o != b and o.art == VehiclePursuit.ART and o.pos.distance_to(b.pos) < 9.0:
+			var air: float = VehiclePursuitRoom.air(b.pos, b.head, o.pos, o.head)
+			out += " | own %d air %.2f v %.1f" % [o.id, air, o.speed()]
+	return out
+
+
+## Each way out a cruiser begins: when, where, how far straight back, the stick, how far off he is.
+func _look(chase: CarChase, tick: int) -> void:
+	var pu: VehiclePursuit = chase.cars.night.pursuit
+	if pu.way_back == null or chase.own() == null:
+		return
+	for id: int in pu.way_back._legs:
+		var leg: VehiclePursuitBack.Leg = pu.way_back._legs[id]
+		var b: VehicleBody = VehiclePursuit.body(chase.cars, id)
+		if b == null or leg.ticks != 1 or leg.round_it or (leg.way.back > 0.0 and not leg.straight):
+			continue
+		var way: Array = [tick, id, b.pos.x, b.pos.y, leg.way.back, leg.way.gear, leg.way.wheel]
+		way.append_array([leg.way.length, str(leg.way.found), b.pos.distance_to(chase.own().pos)])
+		var line: String = "%d car %d at %.1f,%.1f back %.1f gear %d wheel %.2f len %.1f"
+		@warning_ignore("return_value_discarded")
+		_outs.append((line + " found %s him %.1f") % way)

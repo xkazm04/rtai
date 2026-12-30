@@ -36,3 +36,16 @@ by the same count: 0 held, and stays hardly longer than the stall.
 - Seen: it turns nearly on the spot (radius 2.3 m), and the drawn view swaps in one tick (1225 to 1226).
 - Tried 45 % of the lock first: a better arc on film (radius 4.2 m), 0 held on seeds 1 to 30, but my own unit test went red (two tries, not past the block). Taken back.
 - Cruisers in each other: traced seeds 8 and 14. Both go in forwards, beside a standing police car. Not the reversing.
+
+## Round three, 18:57 to 20:07
+- The worst thing: all pairs of police cars in each other but the street's own are a hunter and one of the STREET's cars; the hunters' distance rule never saw those.
+- Straight back, then 45 % of the wheel: my test red until the open line was made as much longer as the car had gone back; then green, first try.
+- Standing cars only: 9 pairs to 3, but 27 s (seed 10, both drove into one place). With the street's slow ones and a look straight ahead when close: 1 pair, 1.4 s.
+- Along a kerb a car does not go where its wheel says (seed 15): the arc alone called it free.
+- Seed 2 has another course now; seeds 5 and 21 are the crashes both sides share.
+
+## Round four, 21:10 to 21:45
+- The old lamps sat at one distance behind `b.pos`; the drawing is a tilted card whose tail lies elsewhere at every heading. The lenses are amber in the art, so they are measured there.
+- The taxi's paint is amber too, and an ambulance side marker was first taken for a lamp: rules tightened, looked at on an overlay.
+- The glow is only drawn behind the drawing's end; the pair sits 22 px either side of the axis (30 put one glow on the flank in slanted views).
+- Seed 21 did not come to the house front any more after the merge; with tonight's three new simulation switches off the hashes are round three's again.
