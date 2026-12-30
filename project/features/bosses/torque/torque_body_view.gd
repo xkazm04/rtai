@@ -46,6 +46,7 @@ func moves() -> TorqueMoves:
 
 
 func _ready() -> void:
+	SheetsAhead.attach(self, TorqueActs.sheets(WarmArts.arts()))  # n45
 	_base_z = z_index
 	_cast.scale = Vector2.ONE * (BossView.INK_PX_PER_M / SimConst.PX_PER_M)
 	add_child(_cast)
@@ -105,7 +106,6 @@ static func depth(at: Vector2, hero: Vector2, walls: ArenaWalls) -> int:
 func _pose_card(sheets: CastCards.Sheets) -> void:
 	if _card == null:
 		_card = TorqueCard.new()
-		TorqueTells.warm()
 		_card.size_k = moves().tuning.card_k
 		_cast.add_child(_card)
 	var heat: TorqueHeat = moves().heat

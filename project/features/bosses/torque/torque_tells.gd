@@ -30,18 +30,12 @@ const BEHIND: int = 4
 const MUZZLE: int = 4
 
 static var _tex: Texture2D = null
-static var _asked: bool = false
 
 
-## A worker reads the sheet as soon as he stands there: read at his first jab it would cost a frame.
-static func warm() -> void:
-	if TorqueLowFists.on() and _tex == null and not _asked:
-		_asked = ResourceLoader.load_threaded_request(SHEET) == OK
-
-
+## Read ahead by TorqueActs.sheets: at his first jab it would cost a frame.
 static func sheet() -> Texture2D:
 	if _tex == null:
-		_tex = (ResourceLoader.load_threaded_get(SHEET) if _asked else load(SHEET)) as Texture2D
+		_tex = load(SHEET) as Texture2D
 	return _tex
 
 

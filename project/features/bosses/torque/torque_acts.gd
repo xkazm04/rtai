@@ -86,6 +86,23 @@ static func hurt_row(f: BossFight, row: int) -> int:
 	return TorqueCard.TUCK if BossHurt.guarding(f) else row
 
 
+## n45: every sheet he is drawn from at the pitches `arts`, for SheetsAhead. Beaten he topples in
+## his own drawing, so the fall sheet is not among them.
+static func sheets(arts: PackedStringArray) -> PackedStringArray:
+	var out: Dictionary[String, bool] = {}
+	for art: String in arts:
+		var base: CastCards.Sheets = CastCards.shipped().lookup(TorqueCard.ID, art)
+		if base != null:
+			var own: CastCards.Sheets = TorqueWardrobe.dressed(base)
+			for path: String in [own.attack, own.walk, own.hit]:
+				out[path] = true
+	if BossPoseFlag.on() and not out.is_empty():
+		out[SHEET] = true
+	if TorqueLowFists.on() and not out.is_empty():
+		out[TorqueTells.SHEET] = true
+	return PackedStringArray(out.keys())
+
+
 static func sheet() -> Texture2D:
 	if not _asked:
 		_asked = true
