@@ -110,6 +110,8 @@ func counts() -> Dictionary:
 ## A squad order that overrides a member's own brain this tick: out of the line of a car Rivet
 ## drives, then the fallback. INF: none.
 func order(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	if not entry.beyond.is_empty() and entry.beyond.has(mind.agent.id):
+		return entry.over_seam(mind, pit, map)  # n45: he starts past the block's seam
 	if playbook != null and playbook.call.holds(mind.agent.id, pit.tick):
 		return playbook.call.hold(mind)
 	var out: Vector2 = car.scatter(mind.agent, pit)

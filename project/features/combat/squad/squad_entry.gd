@@ -19,8 +19,8 @@ const KERB_IN_M: float = 1.3
 const CLOSE_M: float = 9.0
 const RUN_K: float = 1.4
 const ROW_M: float = 1.4
-## n45 spread-in: slower than this, nobody is sent the long way round.
-const ROUND_MPS: float = 2.8
+## n45 spread-in: a kind no faster than this starts in front and is never sent the long way round.
+const SLOW_MPS: float = 2.8
 const SEEN: StringName = &"squad_entry_seen"
 const SENT: StringName = &"squad_entry_sent"
 const TAKERS: StringName = &"squad_entry_takers"
@@ -65,13 +65,20 @@ static func _runs_in(mind: SquadMind) -> bool:
 ## ranks of shields, carriers and rooted guns come the way their block has them.
 static func goes_round(mind: SquadMind) -> bool:
 	var e: EnemyAgent = mind.agent
-	return _runs_in(mind) and not e.melee() and e.arch.speed_mps >= ROUND_MPS
+	return _runs_in(mind) and not e.melee() and e.arch.speed_mps > SLOW_MPS
 
 
 ## True while `foe` is on his way to the block from past its seam: the street does not hold him.
 static func past_seam(arena: CombatArena, foe: Fighter) -> bool:
 	var tactics: SquadTactics = arena.squad_ai.pit.tactics
 	return tactics != null and tactics.entry.beyond.has(foe.id)
+
+
+## The way over the seam for a man past it, before anything else he may want: Rivet cannot follow
+## him there, so he neither stops at gun reach nor takes cover. He makes for Rivet himself: any
+## other spot could lie in a prop, and no way leads there.
+func over_seam(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> Vector2:
+	return mind.walk_to(pit.rivet_pos, map)
 
 
 ## Who has crossed the seam (or died) is held by the street again, and so is the squad after him.
@@ -96,7 +103,8 @@ func note(pit: EnemyPit) -> void:
 	for e: EnemyAgent in pit.agents:
 		if not inbound.has(e.id):
 			continue
-		if e.pos.distance_to(pit.rivet_pos) > close.get(e.id, CLOSE_M):
+		var far: bool = e.pos.distance_to(pit.rivet_pos) > close.get(e.id, CLOSE_M)
+		if far or beyond.has(e.id):
 			still[e.id] = true
 			e.run_k = RUN_K
 		else:

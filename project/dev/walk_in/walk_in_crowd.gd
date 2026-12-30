@@ -64,7 +64,7 @@ var near_s: Array[float] = []
 ## Members hit by Rivet's first blow by hand (-1: none yet).
 var blow: int = -1
 ## Fighter id -> his kind, where he started from Rivet, and the seconds he came, was first within
-## his own reach and fell (-1: not yet).
+## his own reach and fell (-1: not yet); `last` is where on the street he stood last.
 var men: Dictionary[int, Dictionary] = {}
 var _blow_tick: int = -1
 var _hit: Dictionary[int, bool] = {}
@@ -95,6 +95,8 @@ func _note(foe: Fighter, off: Vector2, reach_m: float, age: int) -> void:
 		var kind: String = String(foe.archetype)
 		men[foe.id] = {"kind": kind, "at": at, "came": now, "reach": -1.0, "fell": -1.0}
 	var man: Dictionary = men[foe.id]
+	if foe.alive():
+		man["last"] = [snappedf(foe.pos.x, 0.1), snappedf(foe.pos.y, 0.1)]
 	if man["reach"] < 0.0 and off.length() <= reach_m:
 		man["reach"] = now
 	if man["fell"] < 0.0 and not foe.alive():

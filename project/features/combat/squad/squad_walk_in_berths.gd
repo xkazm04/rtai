@@ -17,23 +17,37 @@ const LINE_K: float = 0.25
 const BEHIND: float = 0.4
 const SECOND: float = 0.2
 
+## How far back from the edge the next man looks for a place: a row, while the wave has slow men.
+var back_m: float = 0.0
+var _slow: bool = false
 ## Those of this wave who could go round, and who did.
 var _able: int = 0
 var _behind: int = 0
 
 
-func begin() -> void:
+## A new wave of `kinds`: its slow ones get the front row, or they would come last of all.
+func begin(kinds: Array[StringName], roster: EnemyRoster) -> void:
 	_able = 0
 	_behind = 0
+	_slow = false
+	for kind: StringName in kinds:
+		_slow = _slow or slow(roster.archetype(kind))
+
+
+static func slow(a: EnemyRoster.Archetype) -> bool:
+	return a.speed_mps > 0.0 and a.speed_mps <= SquadEntry.SLOW_MPS
 
 
 ## Which way out of the picture the next man of a street wave starts: `asked`, or the other end.
-func way(asked: Vector2, goes_round: bool, open_behind: bool) -> Vector2:
-	if not goes_round:
+func way(asked: Vector2, foe: Fighter, squad: ArenaSquad, open_behind: bool) -> Vector2:
+	var mind: SquadMind = squad.mind_for(foe)
+	back_m = ROW_M if _slow and not slow(mind.agent.arch) else 0.0
+	if not SquadEntry.goes_round(mind):
 		return asked
 	_able += 1
 	if open_behind and _behind < floori(_able * BEHIND + SECOND):
 		_behind += 1
+		back_m = 0.0
 		return -asked
 	return asked
 

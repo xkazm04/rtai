@@ -143,6 +143,9 @@ func test_a_window_wider_than_the_block_lets_him_in_past_the_seam() -> void:
 	agent.pos = Vector2(30.5, 0)
 	pit.tactics.entry.note(pit)
 	assert_true(SquadEntry.past_seam(arena, foe), "not over it yet")
+	var mind: SquadMind = arena.squad_ai.minds[foe.id]
+	pit.rivet_pos = Vector2(28, 0)
+	assert_lt(pit.tactics.order(mind, pit, map).x, 0.0, "and near enough to shoot he runs on")
 	agent.pos = Vector2(29.5, 0)
 	pit.tactics.entry.note(pit)
 	assert_false(SquadEntry.past_seam(arena, foe))

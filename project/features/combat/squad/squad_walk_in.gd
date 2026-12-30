@@ -113,6 +113,7 @@ func enter(
 func _way(foe: Fighter, asked: Vector2, arena: CombatArena, of_block: bool) -> Vector2:
 	var pit: EnemyPit = arena.squad_ai.pit
 	var rivet: Vector2 = arena.rivet.pos
+	berths.back_m = 0.0
 	var off: Vector2 = spot(foe.pos, rivet, pit.bounds) - rivet
 	if SquadApproach.street(pit):
 		off = Vector2(asked.x - rivet.x if of_block else off.x, 0.0)
@@ -125,7 +126,7 @@ func _way(foe: Fighter, asked: Vector2, arena: CombatArena, of_block: bool) -> V
 		return out
 	var behind: Vector2 = rivet - out * (reach().x + SquadWalkInBerths.ROW_M)
 	var open: bool = pit.bounds.has_point(Vector2(behind.x, pit.bounds.get_center().y))
-	return berths.way(out, SquadEntry.goes_round(arena.squad_ai.mind_for(foe)), open)
+	return berths.way(out, foe, arena.squad_ai, open)
 
 
 ## The first place on that side with nobody near it; INF when there is none.
@@ -134,10 +135,13 @@ func _berth(
 ) -> Vector2:
 	var rivet: Vector2 = arena.rivet.pos
 	var edge: Vector2 = reach() + Vector2.ONE * SLACK_M
-	for at: Vector2 in SquadWalkInBerths.places(out, edge, foe.pos, rivet, ground):
-		var found: Vector2 = free.call(at)
-		if outside(found, rivet) and SquadWalkInBerths.alone(found, foe, arena):
-			return found
+	for back: float in [berths.back_m, 0.0]:
+		var from: Vector2 = edge + Vector2.ONE * back
+		for at: Vector2 in SquadWalkInBerths.places(out, from, foe.pos, rivet, ground):
+			# A place he is pushed out of is a prop's: the gap beside it may have no way out.
+			var found: Vector2 = free.call(at)
+			if found.distance_to(at) < SLACK_M and SquadWalkInBerths.alone(at, foe, arena):
+				return at
 	return Vector2.INF
 
 

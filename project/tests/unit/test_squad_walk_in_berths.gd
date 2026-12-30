@@ -27,18 +27,25 @@ func _arena(ground: Rect2 = STREET) -> CombatArena:
 
 
 ## A block's wave: every man at one of its few points, as GauntletLiveWave puts them.
-func _wave(arena: CombatArena, kind: StringName, count: int) -> Array[Fighter]:
+func _wave(arena: CombatArena, kinds: Array[StringName]) -> Array[Fighter]:
 	var walk: SquadWalkIn = SquadWalkIn.new()
-	walk.berths.begin()
+	walk.berths.begin(kinds, arena.squad_ai.pit.roster)
 	var men: Array[Fighter] = []
-	for i: int in count:
+	for i: int in kinds.size():
 		var at: Vector2 = POINTS[i % POINTS.size()]
-		var foe: Fighter = arena.squad_ai.spawn_member(arena, at, kind)
+		var foe: Fighter = arena.squad_ai.spawn_member(arena, at, kinds[i])
 		foe.pos = at
 		walk.enter(foe, at, arena, func(p: Vector2) -> Vector2: return p, true)
 		assert_true(walk.outside(foe.pos, arena.rivet.pos), "%s is in the picture" % foe.pos)
 		men.append(foe)
 	return men
+
+
+func _of(kind: StringName, count: int) -> Array[StringName]:
+	var kinds: Array[StringName] = []
+	for i: int in count:
+		kinds.append(kind)
+	return kinds
 
 
 func _nearest(men: Array[Fighter]) -> float:
@@ -54,36 +61,44 @@ func _behind(men: Array[Fighter]) -> int:
 
 
 func test_a_wave_starts_apart_and_from_both_ends_of_the_street() -> void:
-	var men: Array[Fighter] = _wave(_arena(), &"patrol_cop", 15)
+	var men: Array[Fighter] = _wave(_arena(), _of(&"patrol_cop", 15))
 	assert_gte(_nearest(men), SquadWalkInBerths.GAP_M - 0.02)
 	assert_eq(_behind(men), 6, "two in five")
 
 
 func test_with_no_street_behind_him_all_come_from_ahead_still_apart() -> void:
-	var men: Array[Fighter] = _wave(_arena(Rect2(-10, -5.55, 45, 11.1)), &"patrol_cop", 12)
+	var men: Array[Fighter] = _wave(_arena(Rect2(-10, -5.55, 45, 11.1)), _of(&"patrol_cop", 12))
 	assert_gte(_nearest(men), SquadWalkInBerths.GAP_M - 0.02)
 	assert_eq(_behind(men), 0)
 
 
 func test_the_first_gun_comes_from_ahead() -> void:
-	assert_eq(_behind(_wave(_arena(), &"contractor", 1)), 0)
-	assert_eq(_behind(_wave(_arena(), &"contractor", 2)), 1)
+	assert_eq(_behind(_wave(_arena(), _of(&"contractor", 1))), 0)
+	assert_eq(_behind(_wave(_arena(), _of(&"contractor", 2))), 1)
 
 
 func test_slow_kinds_fists_and_rooted_guns_are_not_sent_round() -> void:
 	for kind: StringName in [&"shield_robot", &"robot_thug", &"riot_cop", &"sentry_turret"]:
-		assert_eq(_behind(_wave(_arena(), kind, 5)), 0, kind)
+		assert_eq(_behind(_wave(_arena(), _of(kind, 5))), 0, kind)
 
 
-func test_a_slow_kind_has_the_shortest_way() -> void:
-	var men: Array[Fighter] = _wave(_arena(), &"shield_robot", 3)
+func test_slow_men_start_in_front_of_quick_ones_wherever_the_roster_has_them() -> void:
+	var kinds: Array[StringName] = _of(&"patrol_cop", 4)
+	kinds.append_array(_of(&"robot_thug", 3))
+	var men: Array[Fighter] = _wave(_arena(), kinds)
+	assert_gte(_nearest(men), SquadWalkInBerths.GAP_M - 0.02)
+	var edge: float = SquadWalkIn.new().reach().x
 	for foe: Fighter in men:
-		assert_lt(foe.pos.x, SquadWalkIn.new().reach().x + SquadWalkInBerths.ROW_M)
+		var back: float = foe.pos.x - edge
+		if foe.archetype == &"robot_thug":
+			assert_lt(back, SquadWalkInBerths.ROW_M, "in the front row")
+		elif back > 0.0:
+			assert_gte(back, SquadWalkInBerths.ROW_M)
 
 
 func test_each_runner_keeps_his_own_line_until_he_is_near() -> void:
 	var arena: CombatArena = _arena()
-	var men: Array[Fighter] = _wave(arena, &"patrol_cop", 6)
+	var men: Array[Fighter] = _wave(arena, _of(&"patrol_cop", 6))
 	var entry: SquadEntry = arena.squad_ai.pit.tactics.entry
 	for foe: Fighter in men:
 		var agent: EnemyAgent = arena.squad_ai.minds[foe.id].agent
