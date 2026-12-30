@@ -159,9 +159,7 @@ First task:
 Second task:
 
 - Lint: all 23 checks passed at 14:15; after that only `rivet_paint_poses.py` and documents changed. The stand packs byte for byte as before.
-- Unit, `--changed=int-n45`: no result. The run waited for memory on the shared computer from 14:16 until I had to stop. The tests of the changed
-  lookups did run: `test_rivet_paint` 6 passed; stride, guard weapon and walk files 20 passed (that run was red only because
-  `test_rivet_paint` did not parse then).
+- Unit, `--changed=int-n45`: 8965 passed, 0 failed, 3 skipped.
 - Scenarios: not run again. The change only looks up which sheet's numbers count for a drawn picture; no sim or combat code moved.
 
 ## Written outside my own folders
