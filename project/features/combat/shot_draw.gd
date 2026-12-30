@@ -102,7 +102,9 @@ static func smoke_to(ci: DrawSink, s: Shot, dir: Vector2, went: float, tick: int
 
 
 static func bare(ci: CanvasItem, s: Shot, tail: Vector2) -> void:
-	if s.from_rivet:
+	if s.from_rivet and RoundsSeen.on():
+		RoundsSeen.turned(ci, tail, s.pos)
+	elif s.from_rivet:
 		ci.draw_line(Ink.px(tail), Ink.px(s.pos), Ink.INK, 4.0)
 	else:
 		tracer(ci, s, tail, s.pos, Vector2(9.0, 4.0))
@@ -158,6 +160,8 @@ static func tracer(ci: CanvasItem, s: Shot, tail: Vector2, head: Vector2, widths
 		ci.draw_circle(Ink.px(p.head), p.dot_r, p.fill)
 		return
 	var rid: RID = for_canvas(ci)._rid
+	if RoundsSeen.on():
+		RoundsSeen.edge(rid, p)
 	RenderingServer.canvas_item_add_line(rid, Ink.px(p.tail), Ink.px(p.head), p.rim, p.widths.x)
 	RenderingServer.canvas_item_add_line(
 		rid, Ink.px(p.core_from), Ink.px(p.head), p.fill, p.widths.y
