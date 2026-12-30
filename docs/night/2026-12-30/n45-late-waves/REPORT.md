@@ -3,14 +3,14 @@
 ## How it is now against before
 - **Seed 1, before:** 66 and 125 frames over 25 ms in two runs of 90 s, of them 53 and 65 in waves 3 to 5.
 - **Seed 1, now:** 16 and 16, of them 4 and 4 in waves 3 to 5. The picture and the fight are the same.
-- **Seed 7 is not better:** 19 before, 22 now, in one pair. It had only 3 in waves 3 to 5 to begin with; its slow frames are in wave 2 and I have not mended those.
+- **Seed 7 is not proven better:** 19 and 42 before, 22 and 23 now; in waves 3 to 5, 3 and 10 before, 5 and 1 now. Its slow frames are mostly in wave 2, and I have not mended those.
 
-**The proof is short of what the brief asked:** two pairs on seed 1 and one on seed 7, not three each. The wait for the window slot was 20 to 35 minutes a turn.
+**The proof is short of what the brief asked:** two pairs a seed, not three. The wait for the window slot was 20 to 35 minutes a turn.
 
 ## What I expected, and whether it held
 - **I expected** one thing that grows from wave to wave. **It did not hold:** the slow frames bunch where a wave walks in, and nothing single causes them.
 - **I expected** the dead to be the dearest. They do grow, but the soul on the street cost far more: up to 2.9 ms in a slow frame.
-- **The goal**, slow frames in waves 3 to 5 halved on both seeds, is met on seed 1 and not on seed 7.
+- **The goal**, slow frames in waves 3 to 5 halved on both seeds, is met on seed 1. On seed 7 the two pairs disagree, so I do not claim it.
 
 ## Where the 28 ms go
 Old code in a window, seed 1, five waves: 113 slow frames against 5434 others. A slow frame has 12.6 ms of script (5.2 in the others), 11.9 of redrawing (4.1) and 4.1 of rendering (2.0). They bunch in the first four seconds of waves 2, 3 and 4. What is dearer in them:
@@ -56,10 +56,11 @@ There is no single culprit, and part of it is the machine: rows with nothing to 
 | seed 1, pair 1 | 66 / 53 | 16 / 4 | cpu 69 %, 4 engines | cpu 64 %, 5 engines |
 | seed 1, pair 2 | 125 / 65 | 16 / 4 | cpu 72 %, 7 engines | cpu 56 %, 2 engines |
 | seed 7, pair 1 | 19 / 3 | 22 / 5 | cpu 65 %, 4 engines | cpu 70 %, 2 engines |
+| seed 7, pair 2 | 42 / 10 | 23 / 1 | cpu 68 %, 3 engines | cpu 72 %, 3 engines |
 
 - **Pair 2 of seed 1 flatters the new code:** the old run had seven engines beside it. Pair 1 is the fair one.
-- **The middle of the road:** a frame took 11.9 ms on average before and 9.4 now on seed 1 (pair 1), 9.9 and 10.5 on seed 7.
-- **These runs are older than the last two steps** (the next block worked out ahead, the exact debris). I have no window timing of the code as it is now.
+- **A frame on average:** seed 1 (pair 1) 11.9 ms before, 9.4 now; seed 7 9.9 and 12.0 before, 10.5 and 10.0 now.
+- **Only seed 7's pair 2 ran on the code as it is now.** The other three are older than the last two steps (the next block worked out ahead, the exact debris).
 
 **The same game:** a state hash every second is equal in old and new: seed 1, 123 of 123 to the end of the run in wave 6; seed 7, 128 of 128, all in waves 1 to 5; final hashes and inputs too.
 **The same picture:** stills every 40 ticks in a window, waves 1 to 6: seed 1, 182 of 182 equal to the last pixel; seed 7, 227 of 227 (taken just before the debris was redone, and not again). An earlier form of the debris differed by a shade on up to eight pixels in 21 stills of seed 1; it was redone, and the 182 are from the code as it is now. (Taken with `street_ab.mjs run --shots=40` from two trees: `pixel_ab.mjs` tells its two arms apart by launch flags, and here there is none.)
@@ -97,7 +98,7 @@ All on the last code commit, `94084c1d3`, against my base `caf308fa8` (`int-n45`
 Nothing to decide.
 
 ## Still weak
-- **Wave 2 still stutters:** about 10 slow frames on seed 1 and 15 on seed 7. In them it is the fight's own step and the bodies walking in, mostly not drawing.
+- **Wave 2 still stutters:** about 10 slow frames on seed 1 and 15 to 21 on seed 7. In them it is the fight's own step and the bodies walking in, mostly not drawing.
 - **Wave 6 has no window timing:** the 90 s end in wave 5. Its redraws are down by a third.
 - **Single hitches remain:** a robot kind's first rig 11 to 14 ms, `foe_ordnance_view` 9 to 12, the first damage numbers 6.
 - **A road chosen on the route map** is still worked out as it comes in, in the pause between two waves.
