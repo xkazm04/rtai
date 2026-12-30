@@ -52,7 +52,7 @@ the street's foes, 13 December), `n45-kronk-seen` (white passes his soot untouch
 (against `--cult-apart-n45=off` added)
 
 Takes: `C:/Users/kazda/kiro/gtai-masters/n45/cult-apart/`: 10 s of Kronk off and on, a close pair at tick 520, the edge three ways.
-I looked at 15 frames of each film, not at every frame and not at full speed. **There is no still pair and no film of King**: my time was up.
+I looked at 15 frames of each film, not at every frame and not at full speed. King was filmed later the same evening, see below.
 
 ## Checks
 - **Lint:** 23 of 23 in the commit hook.
@@ -74,9 +74,23 @@ I looked at 15 frames of each film, not at every frame and not at full speed. **
 - A cultist who stands on a crate pile, or behind Rivet, is still hard to make out (`kronk_s4_on.mp4`, seconds 3 and 9).
 
 ## For the owner
-**On?** *Recommendation: yes, after one look at King.* The edge is what one sees with Kronk; the walk is what one sees with King.
+**On?** *Recommendation: yes.* I have looked at King now (below): it helps, a little. The edge is what one sees with Kronk; the walk is what one sees with King.
 
 ## Still weak
 - A lunge that ends in a mate: both men are fixed then, up to 40 ticks. Only bending the lunge or choosing another striker would mend it.
 - The fresh seeds give King a much smaller gain, on 20 fights.
 - Judged by me alone: no blind reader, nobody with a stick.
+
+## Added at 21:00: King on film
+Seed 9, average bot, phase 2, everything else of n45 on. In the same folder: `king_pair_t675_off.png` and `_on.png` (same tick, same crop), `king_s9_off.mp4` and
+`_on.mp4` (9 s from tick 430, 720p).
+
+- **The still shows a clear gain.** Off, two guards left of King are two heads on one body. On, three guards stand in three places. King still covers half of one.
+- **The film shows a small one.** Off, two guards share a place four times, for 21, 19, 24 and 5 ticks: a third of a second each. On, never. At play zoom a guard is
+  small and one has to look for it. I would put the still on the card, not the film.
+- The fights part soon after the first step aside, so the later seconds of the two films are not the same situation.
+- **Looked at and not used:** seed 6 has the longest overlap of all (100 ticks, with an arm up), but King stands in front of both guards, off and on, and nobody would see
+  it. Seed 20 (48 and 56 ticks) proves nothing: with the switch on, guards are already beaten by then.
+- **What that says:** King's own body hides his guards at least as badly as they hide each other, and this switch does nothing about that.
+- The stills ran again through the filming scene. Its probe finds the counted overlaps at the same places to within 2 ticks.
+- I looked at 20 frames of each film and six of each close, not at full speed. No game code was changed.
