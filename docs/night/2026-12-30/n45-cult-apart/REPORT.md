@@ -56,10 +56,9 @@ I looked at 15 frames of each film, not at every frame and not at full speed. **
 
 ## Checks
 - **Lint:** 23 of 23 in the commit hook.
-- **Unit:** the new file 6 of 6 (`test_guard_apart`). `test_helper_seen`, `test_guard_room` and `test_cult_walk` passed with the game code in place; after that
-  only argument order and comments changed. Tool test `beat.test.mjs` 9 of 9.
-- **NOT RUN: `test_crowd_readback`**, which the rules ask for always, and the other boss files. Two tries ended after 7 and 3 minutes at the shared gate; a third
-  was waiting when I wrote this. Please run it at the merge.
+- **Unit:** 37 passed, 0 failed, on the final code: `test_guard_apart` (new, 6 tests), `test_guard_room`, `test_helper_seen`, `test_cult_walk`, `test_boss_beat`,
+  `test_crowd_readback`. Tool test `beat.test.mjs` 9 of 9.
+- **NOT RUN:** the other boss, Kronk and launch flag unit files. Two tries with them ended after 7 and 3 minutes at the shared gate.
 - **NOT RUN: scenarios.** None plays a boss with helpers (`n45-seen-helper` says the same).
 - **Switch off changes nothing:** 24 of 24 fights (both bosses, seeds 1-6, both bots) end in the same state hash as before my game code.
 
@@ -68,7 +67,7 @@ I looked at 15 frames of each film, not at every frame and not at full speed. **
 - `project/data/tables/launch_flags.json`: the row `cult_apart_n45`. It was said to be there; it was not.
 - `project/dev/boss_beat/`, `tools/bosses/beat.mjs` and its test, one line each in `docs/decisions.md` and `tools/debt/accepted.jsonl`.
 - **The commit hook warns of a merge conflict with `n45-king-cars` in `project/dev/boss_beat/blow_lab.gd`.** Both add a watch: keep both.
-- `test_guard_apart.gd.uid` was written by hand, because the import never got through the gate. The id is valid and used nowhere else.
+- `test_guard_apart.gd.uid` was written by hand, because the import did not get through the gate in time. The id is used nowhere else, and a later import left it as it is.
 
 ## Found, not mine
 - Kronk's circling scrap passes over the cultists, as dark as they are; the edge helps there only while they stand before him.
