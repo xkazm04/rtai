@@ -30,12 +30,15 @@ func _fight(salt: int) -> Dictionary:
 	var s: ArenaSession = ArenaSession.open(Events, Data, salt)
 	var watch: BlowWatch = BlowWatch.new()
 	var room: RoomWatch = RoomWatch.new()
+	var seen: SeenWatch = SeenWatch.new()
 	for h: ArenaHook in s.stage.hooks:
 		if h is BossHook:
 			watch.boss = h
 			room.boss = h
+			seen.boss = h
 	s.stage.hooks.append(watch)
 	s.stage.hooks.append(room)
+	s.stage.hooks.append(seen)
 	s.world.loop().set_input(BossBot.new(s.stage, s.actions))
 	for tick: int in int(str(_cfg.get("s", 120))) * 60:
 		s.step()
@@ -57,6 +60,7 @@ func _fight(salt: int) -> Dictionary:
 		"blows": watch.rows,
 		"room": room.out,
 		"why": room.why,
+		"seen": seen.rows,
 	}
 	s.close()
 	return out

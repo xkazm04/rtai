@@ -1,0 +1,78 @@
+diff --git a/project/features/bosses/boss_floor.gd b/project/features/bosses/boss_floor.gd
+index 79499cde5..1d87dd1de 100644
+--- a/project/features/bosses/boss_floor.gd
++++ b/project/features/bosses/boss_floor.gd
+@@ -32,9 +32,14 @@ static func park(stage: ArenaStage, a: BossSpec.Arena, origin: Vector2) -> void:
+ 		return
+ 	for pk: BossSpec.Parked in a.parked:
+ 		@warning_ignore("return_value_discarded")
+-		stage.vehicles.spawn_parked(
+-			pk.kind, clear_of(stage.walls, origin + pk.at, pk.head), pk.head, pk.art
+-		)
++		stage.vehicles.spawn_parked(pk.kind, origin + pk.at, pk.head, pk.art)
++
++
++## Once, before anybody reads the record: each parked car's own place on this floor. The drawn car,
++## Torque's solid boxes (TorqueLot) and the room's lamps (BossRoom) all take it from the record.
++static func settle(stage: ArenaStage, a: BossSpec.Arena, origin: Vector2) -> void:
++	for pk: BossSpec.Parked in a.parked:
++		pk.at = clear_of(stage.walls, origin + pk.at, pk.head) - origin
+ 
+ 
+ ## n45 (--free-spot-n45): `at`, or the nearest place along `head` where a parked car stands in none
+diff --git a/project/features/bosses/boss_hook.gd b/project/features/bosses/boss_hook.gd
+index 6c3ee6a6b..f2f4442fc 100644
+--- a/project/features/bosses/boss_hook.gd
++++ b/project/features/bosses/boss_hook.gd
+@@ -63,6 +63,7 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
+ 	var at: Vector2 = area.rect.get_center() if area != null else stage.arena.rivet.pos
+ 	var ground: Rect2 = area.rect if area != null else Rect2(at - Vector2(20, 20), Vector2(40, 40))
+ 	stage.arena.rivet.pos = at + spec.arena.rivet_at
++	BossFloor.settle(stage, spec.arena, at)
+ 	engage(stage, ctx.rng, spec, at + spec.arena.boss_at, ground)
+ 	fight.start(maxi(int(_arg(args, "--phase", "1")) - 1, 0))
+ 	_last_hp = fight.body.hp
+diff --git a/project/tests/unit/test_parked_car_n45.gd b/project/tests/unit/test_parked_car_n45.gd
+new file mode 100644
+index 000000000..3702e85d3
+--- /dev/null
++++ b/project/tests/unit/test_parked_car_n45.gd
+@@ -0,0 +1,31 @@
++extends GutTest
++## n45 (--free-spot-n45): where a boss's parked car is drawn, there is its solid box.
++
++
++func after_each() -> void:
++	LaunchArgs.parse()
++
++
++func test_torques_cars_are_solid_where_they_are_drawn() -> void:
++	LaunchArgs.parse(["--boss=torque", "--free-spot-n45=on"])
++	var s: ArenaSession = ArenaSession.open(Events, Data, 1)
++	var spec: BossSpec = BossSpec.shipped(&"torque")
++	var ground: Rect2 = s.stage.plan.area(String(spec.arena.area)).rect
++	var at: Vector2 = ground.get_center()
++	var hook: BossHook = _hook(s)
++	BossFloor.settle(s.stage, spec.arena, at)
++	hook.engage(s.stage, s.world.context().rng, spec, at + spec.arena.boss_at, ground)
++	var lot: TorqueLot = (hook.fight.moves as TorqueMoves).lot
++	assert_eq(lot.cars.size(), spec.arena.parked.size())
++	for i: int in lot.cars.size():
++		var pk: BossSpec.Parked = spec.arena.parked[i]
++		var drawn: Vector2 = BossFloor.clear_of(s.stage.walls, at + pk.at, pk.head)
++		assert_almost_eq(lot.cars[i].get_center(), drawn, Vector2(0.01, 0.01), "car %d" % i)
++	s.close()
++
++
++func _hook(s: ArenaSession) -> BossHook:
++	for h: ArenaHook in s.stage.hooks:
++		if h is BossHook:
++			return h
++	return null
+diff --git a/project/tests/unit/test_parked_car_n45.gd.uid b/project/tests/unit/test_parked_car_n45.gd.uid
+new file mode 100644
+index 000000000..0ffebd0ce
+--- /dev/null
++++ b/project/tests/unit/test_parked_car_n45.gd.uid
+@@ -0,0 +1 @@
++uid://jrow6a2en5gh

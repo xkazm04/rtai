@@ -3,6 +3,8 @@ extends Node
 ## gauntlet's: free roam as it launches, Rivet seated in the parked sedan at the start and driven
 ## by the seeded escape driver (dev/n39_vehicles). `--drive=chase` raises the wanted level at
 ## second 1 and holds it there while the chase runs. Headless the whole view is open all the same.
+## `--drive=foot` leaves him on foot, walking a block's square. --seen=<json> counts who of the
+## crowd in the picture is drawn (walker_seen.gd).
 ## --spans / --frames / --shots as in street_frames, from the first second on; --hashes=<file>
 ## writes the state hash of every second; --systems=<json> times the sim system by system.
 ## Usage: node tools/dev/run.mjs project/dev/bench/city_frames.tscn -- --drive=chase --seed=1
@@ -17,7 +19,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--shots-every",
 	"--series",
 	"--hashes",
-	"--systems"
+	"--systems",
+	"--seen"
 ]
 const MAIN: String = "res://boot/main.tscn"
 const BENCH_WORLD: Script = preload("res://dev/bench/bench_world.gd")
@@ -44,7 +47,10 @@ func _ready() -> void:
 	add_child(main)
 	_world = main.get_node("World") as BENCH_WORLD
 	_end = roundi(_args.number("--drive-seconds", 60.0) * SimClock.TICK_RATE)
-	_seat()
+	if _args.text("--drive") == "foot":
+		_world.loop().set_input(FootStroll.new())
+	else:
+		_seat()
 	if _args.has("--systems"):
 		_world.time_systems()
 
@@ -72,7 +78,12 @@ func _process(_delta: float) -> void:
 	if now >= FROM_TICK and not _probed:
 		_probed = true
 		_probe()
-	if _args.text("--drive") == "chase" and now >= FROM_TICK and _driver.tally.outcome == "running":
+	if (
+		_args.text("--drive") == "chase"
+		and now >= FROM_TICK
+		and _driver != null
+		and _driver.tally.outcome == "running"
+	):
 		_chase()
 	if _args.has("--hashes") and now % SimClock.TICK_RATE == 0:
 		@warning_ignore("return_value_discarded")
@@ -103,6 +114,11 @@ func _probe() -> void:
 		probe.out_path = _args.text("--frames")
 		probe.world = _world
 		add_child(probe)
+	if _args.has("--seen"):
+		var seen: WalkerSeen = WalkerSeen.new()
+		seen.out_path = _args.text("--seen")
+		seen.world = _world
+		add_child(seen)
 	if _args.has("--shots"):
 		var shots: StreetShots = StreetShots.new()
 		shots.dir = _args.text("--shots")
@@ -113,6 +129,10 @@ func _probe() -> void:
 
 func _finish() -> void:
 	set_process(false)
+	if _driver == null:  # on foot
+		_write("--hashes", "\n".join(_hashes) + "\n")
+		get_tree().quit(0)
+		return
 	var car: VehicleBody = _world.vehicles.driving
 	var night: VehicleNight = _world.vehicles.night
 	var said: Array = [
@@ -137,3 +157,15 @@ func _write(flag: String, text: String) -> void:
 
 func _exit_tree() -> void:
 	DriveStart.place_override = ""
+
+
+## On foot: east, south, west and north by turns, four seconds each.
+class FootStroll:
+	extends InputSource
+	const LEGS: Array[Vector2i] = [
+		Vector2i(127, 0), Vector2i(0, 127), Vector2i(-127, 0), Vector2i(0, -127)
+	]
+
+	func sample(tick: int) -> TickInput:
+		var leg: Vector2i = LEGS[floori(tick / 240.0) % LEGS.size()]
+		return TickInput.new(0, leg.x, leg.y)

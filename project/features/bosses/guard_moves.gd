@@ -11,6 +11,12 @@ var way: Vector2 = Vector2.INF
 var hurry: float = 1.0
 
 
+static func give(f: BossFight) -> void:
+	var m: GuardMoves = GuardMoves.new()
+	m.keep_m = f.moves.keep_m
+	f.moves = m
+
+
 func idle_step(f: BossFight, target: Vector2) -> void:
 	if way == Vector2.INF:
 		super.idle_step(f, target)

@@ -38,9 +38,7 @@ static func enrol(boss: BossFight, ground: Rect2) -> GuardRoom:
 
 ## The walk of a new helper, in place of the straight one.
 func walk_for(f: BossFight) -> void:
-	var m: GuardMoves = GuardMoves.new()
-	m.keep_m = f.moves.keep_m
-	f.moves = m
+	GuardMoves.give(f)
 
 
 ## Before the helpers step: who goes where.

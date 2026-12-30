@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-02-28",
+  "owner_area": "02",
+  "purpose": "n45 small-faults: whole street fights without a picture, counting foes who walk on the spot, stand about or shoot while they are drawn lying down.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}
