@@ -3322,6 +3322,24 @@
         "on"
       ]
     },
+    "no_boards_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 no-boards",
+      "default": "off",
+      "flag": "--no-boards-n45",
+      "kind": "experiment",
+      "lane": "n45-no-boards",
+      "note": "The dead no longer lie stretched stiff: a man shot with the pistol curls up, one who falls the ordinary way keeps a leg bent and is as long as he stood; a broken robot's oil has no pale rim. Drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "no_cover": {
       "added": "2026-12-01",
       "area": "03",

@@ -106,7 +106,7 @@ static func wrap(body: Node2D, plank: Node2D = null) -> Node2D:
 
 func _lie(s: Shock, k: float) -> void:
 	var lay: Node2D = s.body.get_child(0) as Node2D if s.body.get_child_count() > 0 else null
-	if lay == null or lay.name != &"lay":
+	if lay == null or lay.name != &"lay" or LooseLie.drops(s.body, lay, k):  # n45 no-boards
 		return
 	var axis: Vector2 = s.dir.normalized() if s.dir != Vector2.ZERO else Vector2.RIGHT
 	axis = axis.rotated(-s.body.rotation)

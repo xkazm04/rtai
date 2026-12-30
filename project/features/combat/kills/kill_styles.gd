@@ -97,7 +97,9 @@ func parts(
 		groups[SignatureKill.BODY] = KillDissolveMask.wrap(groups[SignatureKill.BODY], _ppm)
 		KillXray.tag(groups[SignatureKill.BODY], rig)  # n16: the remains' cloth colour (A7)
 	elif row.style == &"shock" and rig != null and groups[SignatureKill.BODY] != null:
-		var plank: Node2D = KillSprawlCut.cut(rig)
+		var plank: Node2D = LooseLie.shocked(rig, groups[SignatureKill.BODY], dir)  # n45 no-boards
+		if plank == null:
+			plank = KillSprawlCut.cut(rig)
 		groups[SignatureKill.BODY] = KillShockFx.wrap(groups[SignatureKill.BODY], plank)
 		KillXray.tag(groups[SignatureKill.BODY], rig)  # n16: the kind's drawn X-ray
 	elif row.style == &"burn":

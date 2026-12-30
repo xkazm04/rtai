@@ -25,7 +25,9 @@ static func attach(
 	var card: String = KillCardFall.path_of(rig)
 	var cells_row: String = KillCardFall.cells_row(card, row)
 	var own: String = KillDeathCells.path_of(extra, art, cells_row) if extra != null else ""
-	var path: String = own if not own.is_empty() else KillCardFall.grid(card, art, row)
+	var path: String = (
+		LooseLie.own_fall(own) if not own.is_empty() else KillCardFall.grid(card, art, row)
+	)
 	if path.is_empty():
 		return null
 	var tex: Texture2D = StreetStrips.get_tex(StreetWalkerCards.DIR + path)
