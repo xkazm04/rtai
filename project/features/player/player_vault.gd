@@ -171,6 +171,8 @@ func guard_move(stage: CollectCallStage) -> void:
 	if resolved == p:
 		return
 	bind_solids(stage)
+	if stage is ArenaStage and TorquePin.wedged(probe, stage.arena.rivet):
+		return
 	if not probe.clear_at(stage.collide_preview(resolved), stage.arena.rivet.radius_m):
 		stage.intent.move_by = Vector2.ZERO
 
