@@ -48,6 +48,8 @@ func _init(city: CitySystem, view: CityView, ctx: WorldContext) -> void:
 	rigs.set_process(false)
 	StreetLife.bind_rigs(view, rigs.rig_for)  # n45: an umbrella knows how its walker is drawn
 	rigs.corpse_hold_ticks = RigSelect.CORPSE_HOLD_TICKS  # the crowd atlas takes the corpse after
+	if CrowdUpright.on():
+		rigs.rest.follow(rigs.rig_for, _dead)
 	view.before_render = _before_render
 	blood = CityBlood.attach(city, view)
 	blood.follow(rigs.feed)
@@ -66,6 +68,9 @@ func bake() -> void:
 	if CrowdRemains.on():
 		remains = CrowdRemains.new()
 		remains.mount(rigs, people)
+		var roofs: CityOcclusion = PropCrowdOccluders.find(_view.actor_layer())
+		if roofs != null and CrowdUpright.on():
+			roofs.kept_rows = remains.rows
 
 
 ## The rigs only move on a sim tick: on a frame where no tick passed (a display faster than
@@ -130,3 +135,15 @@ func _mark_knock() -> void:
 			rig.set_meta(KNOCK_META, Vector3(h.x, h.y, float(_clock.tick())))
 	elif rig.has_meta(KNOCK_META):
 		rig.remove_meta(KNOCK_META)
+
+
+## Every slot now dead in the sim.
+func _dead() -> Dictionary[int, bool]:
+	var out: Dictionary[int, bool] = {}
+	var snap: PackedFloat64Array = _city.sim.snapshot()
+	var r: int = 0
+	while r + SimConst.SNAP_STRIDE <= snap.size() and snap[r] < SimConst.SNAP_PROJ_BASE:
+		if int(snap[r + 2]) == SimConst.M_DEAD:
+			out[int(snap[r])] = true
+		r += SimConst.SNAP_STRIDE
+	return out
