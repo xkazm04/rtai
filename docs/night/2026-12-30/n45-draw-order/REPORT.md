@@ -67,8 +67,9 @@ chase-clean's escape by car, n7's rule that draw order is measured and not eyeba
 The game warns that it does not know the probe's three flags, so the runner's verdict line says FAIL with exit 0 and no script error.
 
 ## State of the checks
-- Lint, full: 22 of 23 checks passed. `tool-tests` failed on one test of `tools/night/night_rehearse.test.mjs`, which has nothing to do with this piece: it passed in
-  both earlier full runs tonight and twice alone right after.
+- Lint, full: all 23 checks passed in the commit hook. In the run before it and the run after it `tool-tests` failed, each time on another
+  file (`tools/night/night_rehearse.test.mjs`, then `tools/night/night_merge.test.mjs`); this piece touches neither. Run alone, the failed
+  test of the first passed twice; for the second see the last message of this lane.
 - Unit: `test_crowd_readback`, `test_vehicle_cards`, `test_vehicle_stage_cards`, `test_scene_doctor`: 35 passed, 0 failed.
 - Scenarios: `city_chase` and `crowd_react` ok. No quest scenario was run: no game code changed.
 - The full suites were not run, as the rules ask.
@@ -81,7 +82,7 @@ One line in `docs/decisions.md`, two in `tools/debt/accepted.jsonl` (the probe's
   `C:/Users/kazda/kiro/gtai-masters/n45/draw-order/`.
 
 ## Found, not mine
-Nothing beyond the gap above.
+Nothing a player sees beyond the gap above. For the tools: the two night tests named under the checks fail now and then on a busy computer.
 
 ## For the owner
 Nothing to decide. I recommend giving the rule to whoever has the vehicles folder next, as a small piece: it is rare in play.
