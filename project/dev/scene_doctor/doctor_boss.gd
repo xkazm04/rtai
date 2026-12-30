@@ -61,6 +61,8 @@ func riders() -> Array[DoctorThing]:
 		var at: Vector2 = rig.position / BossView.INK_PX_PER_M
 		var t: DoctorThing = DoctorThing.person("rider %d" % i, "king's rider", at)
 		t.busy = true
+		t.alive = not rig.dead  # n45: shaken off, he lies and sinks away like a beaten guard
+		t.fades = rig.dead
 		t.pose = DoctorPose.of_rig(rig)
 		out.append(t)
 	return out

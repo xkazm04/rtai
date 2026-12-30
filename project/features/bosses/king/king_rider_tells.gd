@@ -58,15 +58,18 @@ var _king: bool = false
 var _swinging: Array[Vector2] = []
 
 
+## Before the first rider of a frame.
+func begin(f: BossFight) -> void:
+	_swinging.clear()
+	_king = false
+	_fight = f
+	z_index = KingAccents.OVER_RIG_Z
+	queue_redraw()
+
+
 ## Rider `i` (KingRigs.RIDERS) on `rig`, placed at `at` (px) this frame; `out` = the unit vector
 ## from the car's middle out through his side. Nothing with the flag off.
 func pose(rig: CutRig, f: BossFight, i: int, at: Vector2, out: Vector2) -> void:
-	if i == 0:
-		_swinging.clear()
-		_king = false
-		_fight = f
-		z_index = KingAccents.OVER_RIG_Z
-		queue_redraw()
 	if not BossPoseFlag.on():
 		return
 	var riding: bool = KingRigs.RIDING[i]

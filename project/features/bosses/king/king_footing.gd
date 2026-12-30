@@ -27,6 +27,7 @@ var car: KingCarSway = KingCarSway.new()
 var plates: KingPlates = null
 ## n43 weight: his limbs from one drawing to the next.
 var weight: KingWeight = KingWeight.new()
+var men: KingMen = null  # n45: who rides the car; null with --kings-men-n45 off
 var _hurt_seen: int = -1
 var _down: bool = false
 var _rode: bool = false
@@ -82,6 +83,13 @@ func drive(host: Node2D, king: CutRig, fight: BossFight, riding: bool, steps: in
 	_spin(king, fight)
 	_dress(king, fight, false)
 	fx.take(motion.marks, fight.now())
+
+
+## n45: what the feet of his men leave on the street.
+func leave(marks: Array[Array], now: int) -> void:
+	if fx != null and not marks.is_empty():
+		fx.take(marks, now)
+	marks.clear()
 
 
 ## n38: his body tells the blow; n39: each blow its own; n43: and travels from one to the next.
@@ -179,6 +187,8 @@ func fallen(body: Fighter, f: BossFight) -> bool:
 ## n37: a rider shaken off the worn car goes with a spill of coins and dust where he stood.
 func _shed(fight: BossFight, km: KingMoves) -> void:
 	var now: int = KingBeats.riders(fight)
+	if men != null:  # n45: who jumped was not shaken off
+		now = KingRigs.RIDERS.size() - men.shaken(fight)
 	if _riders > now:
 		var at: Vector2 = fight.body.pos + km.drive.heading.orthogonal() * KingCarSway.HALF_W_M
 		car.marks.append([&"purse", at, km.drive.heading.orthogonal()])
