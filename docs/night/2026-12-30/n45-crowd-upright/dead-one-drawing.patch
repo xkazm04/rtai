@@ -1,0 +1,160 @@
+diff --git a/project/boot/city_characters.gd b/project/boot/city_characters.gd
+index e8e13ef80..0b73d77ef 100644
+--- a/project/boot/city_characters.gd
++++ b/project/boot/city_characters.gd
+@@ -48,6 +48,8 @@ func _init(city: CitySystem, view: CityView, ctx: WorldContext) -> void:
+ 	rigs.set_process(false)
+ 	StreetLife.bind_rigs(view, rigs.rig_for)  # n45: an umbrella knows how its walker is drawn
+ 	rigs.corpse_hold_ticks = RigSelect.CORPSE_HOLD_TICKS  # the crowd atlas takes the corpse after
++	if CrowdUpright.on():
++		rigs.rest.follow(rigs.rig_for, _dead)
+ 	view.before_render = _before_render
+ 	blood = CityBlood.attach(city, view)
+ 	blood.follow(rigs.feed)
+@@ -130,3 +132,15 @@ func _mark_knock() -> void:
+ 			rig.set_meta(KNOCK_META, Vector3(h.x, h.y, float(_clock.tick())))
+ 	elif rig.has_meta(KNOCK_META):
+ 		rig.remove_meta(KNOCK_META)
++
++
++## Every slot now dead in the sim.
++func _dead() -> Dictionary[int, bool]:
++	var out: Dictionary[int, bool] = {}
++	var snap: PackedFloat64Array = _city.sim.snapshot()
++	var r: int = 0
++	while r + SimConst.SNAP_STRIDE <= snap.size() and snap[r] < SimConst.SNAP_PROJ_BASE:
++		if int(snap[r + 2]) == SimConst.M_DEAD:
++			out[int(snap[r])] = true
++		r += SimConst.SNAP_STRIDE
++	return out
+diff --git a/project/features/characters/street_dead_rest.gd b/project/features/characters/street_dead_rest.gd
+index 47bf07507..0cc74e1e6 100644
+--- a/project/features/characters/street_dead_rest.gd
++++ b/project/features/characters/street_dead_rest.gd
+@@ -18,12 +18,22 @@ const PARTS: Array[String] = [
+ ]
+ 
+ var _kept: Dictionary[int, Array] = {}
++## n45 crowd-upright: the actor's rig, and every slot now dead in the sim (follow()).
++var _rig_of: Callable = Callable()
++var _dead_now: Callable = Callable()
+ 
+ 
+ func _init() -> void:
+ 	z_index = UNDER_ACTORS
+ 
+ 
++## n45 (--crowd-upright-n45): one body, one drawing. A body kept here stays while the sim has it
++## dead, however far Rivet goes; one the crowd layer drew keeps that drawing when he comes near.
++func follow(rig_of: Callable, dead_now: Callable) -> void:
++	_rig_of = rig_of
++	_dead_now = dead_now
++
++
+ ## Keeps `rig`'s plan pose as it comes off its rig, settled at the end of its fall. Nothing for a
+ ## body not lying yet (no plan pose: the atlas draws its fall) or no longer a dead row of `feed`.
+ func adopt(rig: CutRig, feed: RigFeed) -> void:
+@@ -71,16 +81,23 @@ func take(actor: int, rig: CutRig) -> Array[Node2D]:
+ ## `chosen` (feed rows) without the bodies kept here: one kept body never takes a rig again (a new
+ ## rig has no blow to read, so the body would turn on it).
+ func free_of(chosen: PackedInt32Array, feed: RigFeed) -> PackedInt32Array:
+-	if _kept.is_empty():
++	if _kept.is_empty() and not _rig_of.is_valid():
+ 		return chosen
+ 	var out: PackedInt32Array = PackedInt32Array()
+ 	for i: int in chosen:
+-		if not _kept.has(feed.ids[i]):
++		if not _kept.has(feed.ids[i]) and not _drawn_far(feed, i):
+ 			@warning_ignore("return_value_discarded")
+ 			out.append(i)
+ 	return out
+ 
+ 
++## A dead row no rig draws: the crowd layer has him.
++func _drawn_far(feed: RigFeed, i: int) -> bool:
++	if not _rig_of.is_valid() or not feed.has_flag(i, RigFeed.Flag.DEAD):
++		return false
++	return _rig_of.call(feed.ids[i]) == null
++
++
+ ## Lets go of the bodies whose row left `feed` or got up.
+ func sync(feed: RigFeed) -> void:
+ 	if _kept.is_empty():
+@@ -89,6 +106,8 @@ func sync(feed: RigFeed) -> void:
+ 	for i: int in feed.count:
+ 		if feed.has_flag(i, RigFeed.Flag.DEAD):
+ 			dead[feed.ids[i]] = true
++	if _dead_now.is_valid() and not dead.has_all(_kept.keys()):
++		dead = _dead_now.call()
+ 	for actor: int in _kept.keys():
+ 		if not dead.has(actor):
+ 			drop(actor)
+diff --git a/project/tests/unit/test_street_dead_far.gd b/project/tests/unit/test_street_dead_far.gd
+new file mode 100644
+index 000000000..356071351
+--- /dev/null
++++ b/project/tests/unit/test_street_dead_far.gd
+@@ -0,0 +1,63 @@
++extends GutTest
++## n45 crowd-upright: a dead body keeps the drawing it fell in, whoever walks up to it or away.
++
++var _rigs: Dictionary[int, Node] = {}
++var _dead: Dictionary[int, bool] = {}
++
++
++func _rest() -> StreetDeadRest:
++	var rest: StreetDeadRest = StreetDeadRest.new()
++	add_child_autofree(rest)
++	return rest
++
++
++func _feed(dead: Array[int]) -> RigFeed:
++	var feed: RigFeed = RigFeed.new()
++	feed.count = 0
++	for id: int in dead:
++		var i: int = feed.put(feed.count, id, BodyPlan.Kind.PED, Vector2.ZERO, Vector2.ZERO)
++		feed.flags[i] = RigFeed.Flag.DEAD
++	return feed
++
++
++func _follow(rest: StreetDeadRest) -> void:
++	rest.follow(
++		func(id: int) -> Node: return _rigs.get(id), func() -> Dictionary[int, bool]: return _dead
++	)
++
++
++func _keep(rest: StreetDeadRest, id: int) -> void:
++	var card: Sprite2D = Sprite2D.new()
++	add_child_autofree(card)
++	var body: Sprite2D = Sprite2D.new()
++	body.name = StreetDeadPlan.NODE
++	card.add_child(body)
++	rest.keep(id, card)
++
++
++func test_a_far_dead_body_takes_no_rig() -> void:
++	var rest: StreetDeadRest = _rest()
++	var feed: RigFeed = _feed([4, 5])
++	assert_eq(rest.free_of(PackedInt32Array([0, 1]), feed).size(), 2, "switch off")
++	_follow(rest)
++	_rigs[5] = self
++	assert_eq(rest.free_of(PackedInt32Array([0, 1]), feed), PackedInt32Array([1]))
++
++
++func test_a_kept_body_stays_while_the_sim_has_it_dead() -> void:
++	var rest: StreetDeadRest = _rest()
++	_follow(rest)
++	_keep(rest, 7)
++	_dead[7] = true
++	rest.sync(_feed([]))
++	assert_eq(rest.ids(), PackedInt32Array([7]), "Rivet is far off")
++	_dead.clear()
++	rest.sync(_feed([]))
++	assert_eq(rest.ids().size(), 0, "the sim dropped it")
++
++
++func test_with_the_switch_off_it_goes_when_it_leaves_the_feed() -> void:
++	var rest: StreetDeadRest = _rest()
++	_keep(rest, 7)
++	rest.sync(_feed([]))
++	assert_eq(rest.ids().size(), 0)

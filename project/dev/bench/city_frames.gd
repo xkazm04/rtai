@@ -4,7 +4,9 @@ extends Node
 ## by the seeded escape driver (dev/n39_vehicles). `--drive=chase` raises the wanted level at
 ## second 1 and holds it there while the chase runs. Headless the whole view is open all the same.
 ## `--drive=foot` leaves him on foot, walking a block's square. --seen=<json> counts who of the
-## crowd in the picture is drawn (walker_seen.gd).
+## crowd in the picture is drawn (walker_seen.gd), --lie=<json> how the far
+## ones lie (crowd_lie.gd), --swaps=<dir> who changes his drawing (crowd_swap.gd). On foot,
+## --strike=<tick>,.. fells the people round him and sends him into a crowd (street_stroll.gd).
 ## --spans / --frames / --shots as in street_frames, from the first second on; --hashes=<file>
 ## writes the state hash of every second; --systems=<json> times the sim system by system.
 ## Usage: node tools/dev/run.mjs project/dev/bench/city_frames.tscn -- --drive=chase --seed=1
@@ -20,7 +22,10 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--series",
 	"--hashes",
 	"--systems",
-	"--seen"
+	"--seen",
+	"--lie",
+	"--swaps",
+	"--strike"
 ]
 const MAIN: String = "res://boot/main.tscn"
 const BENCH_WORLD: Script = preload("res://dev/bench/bench_world.gd")
@@ -48,11 +53,20 @@ func _ready() -> void:
 	_world = main.get_node("World") as BENCH_WORLD
 	_end = roundi(_args.number("--drive-seconds", 60.0) * SimClock.TICK_RATE)
 	if _args.text("--drive") == "foot":
-		_world.loop().set_input(FootStroll.new())
+		_world.loop().set_input(_stroll())
 	else:
 		_seat()
 	if _args.has("--systems"):
 		_world.time_systems()
+
+
+func _stroll() -> StreetStroll:
+	var walk: StreetStroll = StreetStroll.new()
+	for t: String in _args.text("--strike").split(",", false):
+		walk.strikes.append(t.to_int())
+	for sys: WorldSystem in _world.loop()._systems:
+		walk.city = sys as CitySystem if sys is CitySystem else walk.city
+	return walk
 
 
 func _seat() -> void:
@@ -119,6 +133,16 @@ func _probe() -> void:
 		seen.out_path = _args.text("--seen")
 		seen.world = _world
 		add_child(seen)
+	if _args.has("--lie"):
+		var lie: CrowdLie = CrowdLie.new()
+		lie.out_path = _args.text("--lie")
+		lie.world = _world
+		add_child(lie)
+	if _args.has("--swaps"):
+		var swap: CrowdSwap = CrowdSwap.new()
+		swap.dir = _args.text("--swaps")
+		swap.world = _world
+		add_child(swap)
 	if _args.has("--shots"):
 		var shots: StreetShots = StreetShots.new()
 		shots.dir = _args.text("--shots")
@@ -157,15 +181,3 @@ func _write(flag: String, text: String) -> void:
 
 func _exit_tree() -> void:
 	DriveStart.place_override = ""
-
-
-## On foot: east, south, west and north by turns, four seconds each.
-class FootStroll:
-	extends InputSource
-	const LEGS: Array[Vector2i] = [
-		Vector2i(127, 0), Vector2i(0, 127), Vector2i(-127, 0), Vector2i(0, -127)
-	]
-
-	func sample(tick: int) -> TickInput:
-		var leg: Vector2i = LEGS[floori(tick / 240.0) % LEGS.size()]
-		return TickInput.new(0, leg.x, leg.y)

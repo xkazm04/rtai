@@ -107,7 +107,7 @@ func _lie(slot: int, at: Vector2, heading: Vector2, crowd: Dictionary) -> void:
 	if rig == null and not crowd.has(slot):
 		return
 	var top: Vector2 = at - Vector2(0.0, RIG_TALL_PX)
-	if rig == null:
+	if rig == null and not CrowdUpright.on():
 		top = at + Vector2(heading.y, -heading.x) * CROWD_TALL_PX
 	var art: Node2D = _umbrellas._art[slot]
 	var near: Vector2 = Geometry2D.get_closest_point_to_segment(art.position, at, top)
