@@ -11,14 +11,23 @@ static func places(street: GauntletStreet) -> Array[StringName]:
 
 
 ## The block ahead becomes `id` (the road the player chose). The seeded sequence has already
-## drawn the block it replaces, so the blocks after it never move.
-static func lay_next(street: GauntletStreet, stage: ArenaStage, id: StringName) -> void:
+## drawn the block it replaces, so the blocks after it never move. With `sight`
+## what of that block is in the picture stays before it (RouteTail).
+static func lay_next(
+	street: GauntletStreet, stage: ArenaStage, id: StringName, sight: SquadWalkIn = null
+) -> void:
 	var ahead: GauntletSegment = street.window[-1]
 	if id == &"" or ahead.id == id:
 		return
 	for row: Dictionary in street._rows:
 		if str(row["id"]) == String(id):
-			street.window[-1] = GauntletSegment.new(street._table, row, ahead.start_x)
+			var x: float = ahead.start_x
+			if sight != null and stage.arena.rivet.pos.x + sight.reach().x > x:
+				x = RouteTail.cut(street.current(), ahead, stage.arena.rivet.pos.x, sight)
+			else:
+				@warning_ignore("return_value_discarded")
+				street.window.pop_back()
+			street.window.append(GauntletSegment.new(street._table, row, x))
 			street._install(stage)
 			street.window_changed.emit()
 			return

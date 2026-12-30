@@ -73,10 +73,10 @@ static func furniture(ci: CanvasItem, block: GauntletSegment) -> void:
 			continue
 		var r: Rect2 = Rect2(p.at - p.size * 0.5, p.size)
 		if p.kind == "wall_high":
-			if p.size.x < block.length_m:
-				_wing(ci, r)
-			else:
+			if block.side_wall(p):
 				_edge(ci, r)
+			else:
+				_wing(ci, r)
 			continue
 		var entry: String = "high" if p.kind == "cover_high" else "low"
 		var art: String = deck[entry]
