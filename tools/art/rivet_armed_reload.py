@@ -79,7 +79,8 @@ class Strip:
             if best is None or bad < best[0]:
                 best = bad, out, low
         y = max(at[1] - k * neck[1] + best[2], 1 - k * crown)
-        self.chest = lay(him, np.float32([[k, 0, x], [0, k, y]]), a.shape)
+        self.laid = np.float32([[k, 0, x], [0, k, y]])  # rivet_paint_armed.py lays his painted neck so too
+        self.chest = lay(him, self.laid, a.shape)
         self.said = f"{cell}: lowered {best[2]}, its own neck beside the new one {best[0] - 8 * abs(best[2])}"
         return best[1]
 

@@ -17,3 +17,17 @@ somebody who does not know: "separate object or part of the body?"
   paint was 0.24 helmet widths long; in the picture the owner saw it was 0.27. That is not "less far down".
 - Image 3 (retry 2, an edit of image 2): the paint about half as long, on the neck and the slope of the shoulders, the chest bare. Kept.
 - The price is less orange. The script lifts what is left by 5 %; 12 % clipped the red and it went amber.
+
+## Second task, 13:26: everything a yes needs, but no image
+
+- `rivet_paint.py` split into parts; the stand still packs byte for byte the same.
+- `rivet_paint_poses.py` finds the neck in 682 cells by its stripes, cuts it out and sets each row of steps behind his finished stand of
+  the same facing. 23 cells, all of the roll, have no neck to be seen.
+- The trial with the stand's own neck as a stand-in found, and I mended: chest pulled to orange (rust is warm too); black specks where a
+  stripe's highlight was taken for an arm; the band's far end left behind his ear (its glint was taken for an eye); rust on the helmet
+  taken for the band; a hose link torn off; clear texels losing their colour; orange eyes cut out in some strides; and a wrong line in my prompt: the hole
+  is wider than his neck, because the old band was.
+- A rule for orange eyes cost a stripe in two other cells. It now holds for run and walk only; the other 426 cells are cut as before it.
+- The armed sheets need none of their four packers: they hold his bare cells texel for texel, so the painted neck goes in where the bare
+  texel still shows. Their packers would have left the old neck's lower half standing: they look for him above the stripes' lower edge.
+- Found on the way: foot travel is looked up by the drawn picture's path. A painted walk would have missed the table and slid.

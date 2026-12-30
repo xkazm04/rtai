@@ -29,3 +29,8 @@ static func strip(path: String) -> String:
 		return path
 	var own: String = path.trim_suffix(END) + ".png"
 	return own if RivetStrips.has_file(own) else own.replace("/" + DIR, "/")
+
+
+## The sheet whose tables count for what `item` draws (it has a texture).
+static func sheet_of(item: Sprite2D) -> String:
+	return strip(item.texture.resource_path)

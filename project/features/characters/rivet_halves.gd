@@ -94,10 +94,10 @@ static func ride(rig: CutRig) -> void:
 	pose.global_position -= was
 	var top: RivetHips.Cut = null
 	if on() and pose.visible and not rig.dead:
-		top = RivetHips.cut(RivetHips.UPPER, pose.texture.resource_path, pose.frame)
+		top = RivetHips.cut(RivetHips.UPPER, RivetPaint.sheet_of(pose), pose.frame)
 	var size: float = 1.0
 	if top != null and not RivetStand.on():  # n44: PlayerGuardPose draws it at that size already
-		size = RivetSize.fit(rig, pose, pose.texture.resource_path)
+		size = RivetSize.fit(rig, pose, RivetPaint.sheet_of(pose))
 	var had: float = pose.get_meta(SIZE, 1.0)
 	pose.global_scale *= size / had
 	pose.set_meta(SIZE, size)  # PlayerGuardPose places it by this until the next pose
@@ -121,7 +121,7 @@ static func ride(rig: CutRig) -> void:
 static func _draw(rig: CutRig, upper: Sprite2D, top: RivetHips.Cut, low: RivetHips.Cut) -> void:
 	var legs: Sprite2D = _legs(rig.head_card, false)
 	var head: Color = top.to_head
-	var sheet: String = RivetPaint.strip(upper.texture.resource_path)  # n45
+	var sheet: String = RivetPaint.sheet_of(upper)  # n45
 	sheet = RivetArmedBody.strip(sheet)
 	var metal: Color = top.to
 	if metal == Color.BLACK or RivetLevel.knows(sheet):  # n44: bare legs too
