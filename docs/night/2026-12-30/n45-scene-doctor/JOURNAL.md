@@ -23,3 +23,7 @@
 - Two ways compared for where the rules live: in the hunt (`project/dev/fuzz`, headless, thousands of waves) or on the list
   of what is drawn (a window, half a minute). The hunt never builds a view, and the overlapping cars come from different
   books, each right by itself. The list of drawn things was taken.
+- 03:41 Two more chase findings settled by film: officers walk through a parked sedan, a passer-by moves on one frozen step.
+- 03:49 Seed 3, never tuned on, all eight cases: 24 findings, 21 real by eye, 3 not settled (cut off by the picture's
+  edge, under the ghost strip, a glide not filmed), none seen to be false.
+- 03:52 Unit 8702 passed, 0 failed, 3 skipped; scenarios 44 of 44. Report written.
