@@ -34,10 +34,10 @@ The scene doctor, 25 s each, `--traffic-n45=on` on both sides, findings off -> o
 | | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
 | city_toner | 0 -> 0 | 0 -> 1 (Rivet in his own car) | 0 -> 0 |
-| city_dock | not run -> 4 (bystanders slide) | not run -> 5 (the same) | 6 -> 4 (the same) |
-| city_turf | 0 -> 0 | not run -> 0 | 1 -> 1 (other ones) |
+| city_dock | 6 -> 4 (bystanders slide) | 5 -> 5 (the same) | 6 -> 4 (the same) |
+| city_turf | 0 -> 0 | 0 -> 0 | 1 -> 1 (other ones) |
 | city_chase | 11 -> 4 | 0 -> 1 (an officer in Rivet's car) | 1 -> 1 (two cruisers, the same) |
-| arena_kronk | not run -> 1 (a van on a small car, a later crash) | not run -> not run | 1 (sedan in the planter) -> 0 |
+| arena_kronk | 2 (that crash, sedan in the planter) -> 1 (the crash: a van on a small car) | 2 (the same) -> 1 (the crash) | 1 (sedan in the planter) -> 0 |
 | city_downtown | 1 (sedan in a planter) -> 0 | not run | not run |
 
 The brief's findings by name:
