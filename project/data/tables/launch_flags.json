@@ -1258,6 +1258,24 @@
         "on"
       ]
     },
+    "cult_apart_n45": {
+      "added": "2026-12-30",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 cult-apart",
+      "default": "off",
+      "flag": "--cult-apart-n45",
+      "kind": "experiment",
+      "lane": "n45-cult-apart",
+      "note": "Two helpers of a boss do not stand in one another, and one who walks in front of Kronk stands out from him; the places need --boss-beat-n45.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "cult_walk_n45": {
       "added": "2026-12-30",
       "area": "05",

@@ -2,6 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "apart": {
+      "additionalProperties": false,
+      "properties": {
+        "look_m": {
+          "maximum": 2,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "near": {
+          "maximum": 1.5,
+          "minimum": 0.1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "look_m",
+        "near"
+      ],
+      "type": "object"
+    },
     "doc": {
       "type": "string"
     },
@@ -176,6 +196,7 @@
     }
   },
   "required": [
+    "apart",
     "doc",
     "rules",
     "schema",
