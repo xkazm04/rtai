@@ -2,7 +2,7 @@
 // Unit + integration tests headless (TST-01 layers 1-2): import, load every script, then GUT.
 //   node tools/tests/run_unit.mjs [--select=<name|glob>[,..]]... [--test=<test function>]
 //                                 [--changed[=<git ref>]] [--fast] [--all] [--no-rerun] | --failed
-//                                 [--controls=wheel|legacy]
+//                                 [--controls=wheel|legacy] [--parts=<n> | --part=<i>/<n>]
 // No args = EVERYTHING (the gate). --fast skips the slow tier (tools/tests/tiers.json). --select
 // takes test file basenames (test_x, x or a glob); a name that matches nothing is said with the
 // nearest stem, the rest still run, and a green run exits 3 UNVERIFIABLE, never 0 (none matched:
@@ -16,6 +16,9 @@
 // A red run prints one triage block per failure (tools/tests/triage.mjs: cause, REACHED / FULL /
 // UNMAPPED / UNREACHED verdict against your diff, flake history, rerun command) and writes
 // build/test-results/unit-triage.json (gtai.unit-triage/1); a green run removes it. Selections write a temp gutconfig under build/test-results/ (dirs emptied, tests = the files).
+// --parts=<n> splits the GUT pass over n engines side by side (parts.mjs: evenly by each file's last
+// time), one report at the end; a file no part reported is named and the run is red. --part=<i>/<n>
+// runs one of those parts alone (split by the committed times only, so machines agree).
 // Guards GUT's silent-green hazard (a test file that fails to parse is skipped and GUT exits 0):
 // any SCRIPT ERROR / Parse Error line, or zero tests run, is a failure.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -32,6 +35,8 @@ import { changedFiles, mapChanges, realIndex } from './test_map.mjs';
 import { TRIAGE_NAME, blockLines, triage, writeTriage } from './triage.mjs';
 import { didYouMean } from '../dev/entries.mjs';
 import { staleNote } from '../native/stamp.mjs';
+import { parsePart, parseParts } from './parts.mjs';
+import { gutParts } from './unit_parts.mjs';
 
 export const JUNIT_NAME = 'unit-tests.junit.xml';
 export const LOG_NAME = 'unit-tests.log';
@@ -54,6 +59,8 @@ export function parseArgs(argv) {
     else if (k === '--test' && v) o.test = v;
     else if (k === '--controls' && ['wheel', 'legacy'].includes(v)) o.controls = v;
     else if (k === '--changed') o.changed = v || true;
+    else if (k === '--parts' && parseParts(v)) o.parts = parseParts(v);
+    else if (k === '--part' && parsePart(v)) o.part = parsePart(v);
     else if (a === '--no-rerun') o.rerun = false;
     else if (a === '--failed') o.failed = true;
     else if (a === '--import') o.import = true;
@@ -61,6 +68,7 @@ export function parseArgs(argv) {
     else unknown.push(a);
   }
   if (unknown.length) throw new UsageError(`unknown or malformed argument(s): ${unknown.join(' ')}`);
+  if (o.parts && o.part) throw new UsageError('--parts and --part exclude each other');
   return o;
 }
 
@@ -140,12 +148,12 @@ export function selectMiss(g, all) {
 }
 
 /** A temp gutconfig (dirs emptied, tests = the res:// files) under outDir; returns its path. */
-function writeConfig(outDir, files, testName) {
+function writeConfig(outDir, files, testName, name = CONFIG_NAME) {
   const cfg = readJson(join(PROJECT, '.gutconfig.json'));
   cfg.dirs = [];
   cfg.tests = files.map((f) => `res://${f}`);
   if (testName) cfg.unit_test_name = testName;
-  const path = join(outDir, CONFIG_NAME);
+  const path = join(outDir, name);
   writeFileSync(path, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8');
   return path.replace(/\\/g, '/');
 }
@@ -170,12 +178,12 @@ export function gutEnv(controls) {
 }
 
 /** One GUT pass over `files` (null = the config's own dirs). */
-async function gutPass(outDir, files, testName, junitName, controls) {
+async function gutPass(outDir, files, testName, junitName, controls, { configName, env, onLine, name = 'gut' } = {}) {
   const junit = join(outDir, junitName).replace(/\\/g, '/');
   removeStale(join(outDir, junitName)); // never read a previous run's tally
-  const config = files ? writeConfig(outDir, files, testName) : 'res://.gutconfig.json';
+  const config = files ? writeConfig(outDir, files, testName, configName) : 'res://.gutconfig.json';
   const args = ['-s', 'res://addons/gut/gut_cmdln.gd', `-gconfig=${config}`, `-gjunit_xml_file=${junit}`];
-  const r = await godot('gut', args, { env: gutEnv(controls) });
+  const r = await godot(name, args, { env: env ?? gutEnv(controls), onLine });
   let parsed = { counts: NONE, cases: [] };
   let missing = false;
   try { parsed = parseJunit(readFileSync(junit, 'utf8')); } catch { missing = true; }
@@ -209,7 +217,10 @@ export async function runUnit(outDir, opts = {}) {
     steps.push(['import', imp]);
     if (imp.status === 0 && !imp.timedOut) importStamp.save(outDir);
   }
-  if (!plan.targeted) steps.push(['load_all', await godot('load_all', ['-s', 'res://tests/load_all.gd'])]);
+  const split = o.parts || o.part;
+  const loadAll = !plan.targeted && !(o.part?.i > 1); // of separate --part runs, part 1 alone compiles everything
+  const compileAll = (opts) => godot('load_all', ['-s', 'res://tests/load_all.gd'], opts);
+  if (loadAll && !split) steps.push(['load_all', await compileAll()]);
   else if (o.changed) {
     // 09 CH-08 compile guard: the dev/ scripts naming a changed class or res:// path must still compile
     const list = guardList(changedFiles(o.changed === true ? null : o.changed), devSources(), index.classNames);
@@ -220,24 +231,33 @@ export async function runUnit(outDir, opts = {}) {
       steps.push(['compile guard', await godot('load_all', ['-s', 'res://tests/load_all.gd', '--', `--only=${file}`])]);
     }
   }
-  const gut = await gutPass(outDir, plan.files, plan.testName, JUNIT_NAME, o.controls);
-  steps.push(['gut', gut.r]);
+  const t0 = Date.now();
+  const pass = (files, junitName, opts) => gutPass(outDir, files, plan.testName, junitName, o.controls, opts);
+  const parted = split ? await gutParts({ outDir, files: plan.files ?? Object.keys(index.tests).sort(), o, index, pass,
+    env: gutEnv(o.controls), junitName: JUNIT_NAME, beside: loadAll ? compileAll : null }) : null;
+  const gutMs = Date.now() - t0;
+  const gut = parted ? parted.gut : await pass(plan.files, JUNIT_NAME);
+  if (parted) steps.push(...parted.steps);
+  else steps.push(['gut', gut.r]);
+  if (parted) plan.notes.push(...parted.notes);
   const failed = gut.cases.filter((c) => c.status === 'fail');
   const flake = failed.length && opts.rerun !== false ? await rerunFailures(outDir, failed, o.controls) : { flaky: [], failing: failed, log: '', notes: [] };
   if (flake.rerun) steps.push(['gut rerun', flake.rerun]);
   const log = steps.map(([name, r]) => `===== ${name} (${describe(r)})\n${r.out}`).join('\n');
   writeFileSync(join(outDir, LOG_NAME), log, 'utf8');
   const explained = failed.length > 0 && flake.failing.length === 0; // every failure passed on re-run
-  const problems = [];
-  for (const [name, r] of steps) {
+  const problems = [...(parted?.problems ?? [])];
+  for (const [name, r, fails] of steps) {
+    // GUT exits non-zero for a failing test; excused when all of them passed on re-run (a part must have had one)
+    const excused = explained && (name === 'gut' || fails > 0);
     if (r.timedOut) problems.push(timeoutNote(name, r));
-    else if (r.status !== 0 && !(name === 'gut' && explained)) problems.push(`${name} exit ${r.status}`);
+    else if (r.status !== 0 && !excused) problems.push(`${name} exit ${r.status}`);
     if (SCRIPT_ERROR.test(r.out)) problems.push(`${name} reported script errors`);
   }
   if (gut.missing) problems.push('no JUnit report');
   const n = flake.flaky.length;
   const counts = { ...gut.counts, passed: gut.counts.passed + n, failed: gut.counts.failed - n };
-  if (counts.passed + counts.failed === 0) problems.push('zero tests ran');
+  if (counts.passed + counts.failed === 0 && !parted?.empty) problems.push('zero tests ran');
   if (counts.failed > 0) problems.push(`${counts.failed} failing`);
   if (n) problems.push(`FLAKY ${n}`);
   // 09 CH-04 phase 2: a script that leaves shared state behind fails unless tools/tests/leak_allow.json lists it
@@ -250,12 +270,15 @@ export async function runUnit(outDir, opts = {}) {
   const ok = green && !unverifiable;
   const tally = `${counts.passed} passed, ${counts.failed} failed, ${counts.skipped} skipped`;
   const leakScripts = new Set(leaks.map((l) => l.script)).size;
-  const scope = (plan.skipped ? `, slow tier skipped (${plan.skipped} file)` : '') + (n ? `, FLAKY ${n}` : '')
+  const partScope = o.part ? `, PART ${o.part.i} of ${o.part.n} only` : o.parts ? `, ${parted.count} part(s)` : '';
+  const scope = partScope + (plan.skipped ? `, slow tier skipped (${plan.skipped} file)` : '') + (n ? `, FLAKY ${n}` : '')
     + (leakScripts ? `, LEAK ${leakScripts} allowlisted script(s)` : '');
   const summary = ok ? `unit-tests: ${tally} (GUT, headless${scope})` : unverifiable
     ? `unit-tests: UNVERIFIABLE: --select=${plan.unmatched.join(',')} matched no test file and never ran (${tally} in the rest)`
     : `unit-tests: ${problems.join('; ')} (${tally})`;
-  const durationMs = steps.reduce((a, [, r]) => a + r.durationMs, 0);
+  // parts (and load_all beside them) run side by side: their wall time counts, not their sum
+  const together = (name) => parted && (name === 'load_all' || name.startsWith('gut part'));
+  const durationMs = steps.reduce((a, [name, r]) => a + (together(name) ? 0 : r.durationMs), parted ? gutMs : 0);
   const errs = steps.flatMap(([, r]) => scriptErrors(r.out));
   const flakyLines = flake.flaky.map((c) => `FLAKY: ${c.file} ${c.name}`);
   const tri = triageFor(outDir, green, { failing: flake.failing, gut, steps, o, index });
