@@ -8,6 +8,9 @@ const PX: float = SimConst.PX_PER_M
 ## Half the box of live fronts round the focus, m: a screen at walking zoom and a margin.
 const NEAR_M: Vector2 = Vector2(34.0, 24.0)
 const PLAN_M: float = 40.0
+## n45: a block this near is worked out ahead, a building a frame. The sim holds every chunk within
+## CityResidency.R_SIM (190 m), so its neighbours' cells are there already.
+const AHEAD_M: float = 60.0
 const REPICK_M: float = 3.0
 
 var _life: StreetLife
@@ -15,6 +18,7 @@ var _city: CitySystem
 var _view: CityView
 var _plan: StreetCityPlan
 var _by_chunk: Dictionary[Vector2i, Array] = {}
+var _drafts: Dictionary[Vector2i, StreetCityDraft] = {}
 var _picked: Vector2 = Vector2.INF
 var _drawn_pitch: float = 0.0
 
@@ -34,6 +38,8 @@ func sync() -> void:
 		_drawn_pitch = _view.chunks.lift.drawn_pitch
 		_forget()
 	var fresh: bool = _plan_one()
+	if not fresh:
+		_work_ahead()
 	if fresh or _city.focus.distance_to(_picked) > REPICK_M:
 		_picked = _city.focus
 		_swap()
@@ -42,6 +48,7 @@ func sync() -> void:
 func _forget() -> void:
 	_life.drop_places(_life.places.duplicate())
 	_by_chunk.clear()
+	_drafts.clear()
 
 
 func _plan_one() -> bool:
@@ -54,9 +61,37 @@ func _plan_one() -> bool:
 	for key: Vector2i in res.resident_keys():
 		if _by_chunk.has(key) or CityResidency.rect_dist(key, _city.focus) > PLAN_M:
 			continue
-		_by_chunk[key] = _plan.places(res.chunk_at(key))
+		_by_chunk[key] = _planned(key, res.chunk_at(key))
 		return true
 	return false
+
+
+## The fronts of `chunk`, from its draft if it has one (what is left of it is done now).
+func _planned(key: Vector2i, chunk: CityChunk) -> Array[StreetPlace]:
+	var draft: StreetCityDraft = _drafts.get(key)
+	@warning_ignore("return_value_discarded")
+	_drafts.erase(key)
+	if draft == null or draft.chunk != chunk:
+		return _plan.places(chunk)
+	return _plan.finish(draft)
+
+
+## One piece of work on the first block that comes near and is not worked out yet.
+func _work_ahead() -> void:
+	var res: CityResidency = _city.residency
+	for key: Vector2i in _drafts.keys():
+		if CityResidency.rect_dist(key, _city.focus) > AHEAD_M:
+			@warning_ignore("return_value_discarded")
+			_drafts.erase(key)
+	for key: Vector2i in res.resident_keys():
+		if _by_chunk.has(key) or CityResidency.rect_dist(key, _city.focus) > AHEAD_M:
+			continue
+		if not _drafts.has(key):
+			_drafts[key] = _plan.begin(res.chunk_at(key))
+		var draft: StreetCityDraft = _drafts[key]
+		if draft != null and not draft.done():
+			_plan.work(draft)
+			return
 
 
 func _swap() -> void:
