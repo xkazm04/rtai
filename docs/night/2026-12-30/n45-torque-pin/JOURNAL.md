@@ -14,3 +14,12 @@ second, his blows a minute the same.
 - His spin landed in the gap: it lands beside it. His quick step-in shut the way: not taken then.
 - The counts in one engine depended on the fight before (`RunMemory`): each fight now starts without a memory. The old
   `pocket_probe --part=fights` has that fault; its seed 210 is another fight than a lone seed 210.
+
+**Second round: seen on film.** The first form gave way in the tell and through the whole recovery. Enlarged frames of seeds 206
+and 210: in the tell he drifts on one attack drawing, half turned from Rivet; doubled over after a blow he drifts 0.8 m on one drawing.
+- Taken back: any step in a tell, and any step while he is doubled over (the first 76 % of a recovery). What stays: between blows,
+  and the end of a recovery, both on his walking drawings.
+- Giving way in the whole recovery was counted too: 255 ticks without a way in ten fights, against 234 with the upright end only.
+  So the slide bought nothing.
+- `wedged()` was Torque's class named in Rivet's walk: it is `PlayerGap` now, the same switch, the same counts to the tick.
+- A film of seed 213 from tick 1840 showed Tonnage standing over him: thrown away, tick 2076 taken instead.

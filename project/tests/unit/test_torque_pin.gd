@@ -111,6 +111,23 @@ func test_he_stays_in_reach_while_he_gives_way() -> void:
 	assert_lt(far, 3.0)
 
 
+func test_in_a_tell_and_doubled_over_he_stands_and_upright_he_steps() -> void:
+	var at: Vector2 = CORNER + Vector2(1.2, 1.3)
+	var f: BossFight = _fight(ON, at, CORNER, [KERB, CAR])
+	f.attack = f.spec.attacks[&"jab"]
+	f.state = BossFight.State.WINDUP
+	f.t = 1
+	_pin(f).step(f, CORNER, RIVET_R)
+	assert_ne(_pin(f).goal, Vector2.INF, "he knows where he ought to stand")
+	assert_eq(f.body.pos, at, "in a tell he does not slide there")
+	f.state = BossFight.State.RECOVER
+	_pin(f).step(f, CORNER, RIVET_R)
+	assert_eq(f.body.pos, at, "nor doubled over")
+	f.t = f.attack.recovery
+	_pin(f).step(f, CORNER, RIVET_R)
+	assert_ne(f.body.pos, at)
+
+
 func test_off_it_neither_moves_nor_writes() -> void:
 	var at: Vector2 = CORNER + Vector2(1.2, 1.3)
 	var f: BossFight = _fight(OFF, at, CORNER, [KERB, CAR])
@@ -128,8 +145,8 @@ func test_the_gap_behind_a_prop_lets_his_feet_go() -> void:
 	var me: Fighter = Fighter.make(Fighter.Kind.RIVET, 0, Vector2(6.0, 0.5), 100.0)
 	me.radius_m = RIVET_R
 	LaunchArgs.parse(PackedStringArray([OFF]))
-	assert_false(TorquePin.wedged(probe, me))
+	assert_false(PlayerGap.wedged(probe, me))
 	LaunchArgs.parse(PackedStringArray([ON]))
-	assert_true(TorquePin.wedged(probe, me))
+	assert_true(PlayerGap.wedged(probe, me))
 	me.pos = Vector2(12.0, 5.0)
-	assert_false(TorquePin.wedged(probe, me), "on free floor the guard stays")
+	assert_false(PlayerGap.wedged(probe, me), "on free floor the guard stays")

@@ -5,11 +5,12 @@ extends Node
 ## with --n45=on --torque-pin-n45=off (or on).
 ## Every EVERY ticks PinRoom looks for a way on foot, by dodge or by vault. One line a fight, one
 ## for each time without a way (`none`) and each longer time without one on foot.
+##   ... --tapes=<dir> : each street fight as a tape for tools/film/take.mjs dev/fuzz/tape_gauntlet.
 ##   ... --part=street --first=206 --try=2100 : that fight again up to tick 2100 for each PinEscape
 ## plan; prints how far each got from there in TRY_TICKS, and when he had a way on foot again.
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--part", "--first", "--seeds", "--ticks", "--try", "--plans", "--trace"
+	"--part", "--first", "--seeds", "--ticks", "--try", "--plans", "--trace", "--tapes"
 ]
 const EVERY: int = 5
 const LONG: int = 30
@@ -54,14 +55,28 @@ func _count(seed_value: int) -> void:
 	_way = PinRoom.Way.FOOT
 	_since = 0
 	var up: int = 0
+	var steps: PinSteps = PinSteps.new()
+	var tapes: String = _args.text("--tapes")
+	if tapes != "":
+		fight.session.world.loop().start_recording()
 	while fight.session.tick() < limit and not fight.over():
 		fight.step()
 		var boss: BossHook = fight.boss
 		up += 1 if boss != null and boss.defeated_tick < 0 else 0
+		steps.watch(fight)
 		_trace(fight)
 		if fight.session.tick() % EVERY == 0 and fight.session.stage.arena.rivet.alive():
 			_look(seed_value, fight)
 	_turn(seed_value, fight.session.tick(), PinRoom.Way.FOOT)
+	_say(seed_value, fight, up)
+	Log.info("pin", "seed %d: %s" % [seed_value, steps.said()])
+	if tapes != "":
+		var path: String = tapes.path_join("seed_%d.json" % seed_value)
+		Log.info("pin", "%s: %d" % [path, fight.session.world.loop().finish_recording().save(path)])
+	fight.close()
+
+
+func _say(seed_value: int, fight: PinFight, up: int) -> void:
 	var blows: int = 0
 	if fight.boss != null:
 		for id: StringName in fight.boss.tries:
@@ -84,7 +99,6 @@ func _count(seed_value: int) -> void:
 			)
 		)
 	)
-	fight.close()
 
 
 func _look(seed_value: int, fight: PinFight) -> void:

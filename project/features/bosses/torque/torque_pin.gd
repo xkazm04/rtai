@@ -3,9 +3,9 @@ extends RefCounted
 ## --torque-pin-n45: Torque leaves Rivet a side. Beside a car, a crate or the kerb his own body can
 ## be the last wall of a corner. He looks which ways the walls leave open from Rivet's spot to the
 ## middle of the street (TorqueWaysOut). If he stands across all of them he walks, at his prowl and
-## facing Rivet, to the nearest spot that frees one, in his tell too until he plants, and as he
-## recovers. A step of his own that would shut the last way is not taken, and his spin lands beside
-## the way. His blows, reach and speeds stay.
+## facing Rivet, to the nearest spot that frees one: between blows, and once he has straightened up
+## after one, never in a tell. A step of his own that would shut the last way is not taken, and his
+## spin lands beside the way. His blows, reach and speeds stay.
 
 const FLAG: String = "--torque-pin-n45"
 const RAYS: int = 16
@@ -36,7 +36,7 @@ func _init(tuning: TorqueTuning) -> void:
 	_tuning = tuning
 
 
-## Every tick before he acts: looks, and in a tell or a recovery takes the step.
+## Every tick before he acts: looks, and at the end of a recovery takes the step.
 func step(f: BossFight, rivet: Vector2, rivet_r: float) -> void:
 	var was: Vector2 = goal
 	goal = Vector2.INF
@@ -96,13 +96,6 @@ static func touch_m() -> float:
 	return t.radius(RivetBody.CLASS) + t.radius(&"boss")
 
 
-## A blow pushed Rivet into a gap narrower than he is (a prop a metre off the kerb). The guard of
-## his walk (PlayerVault.guard_move) would hold his feet there for good, since no step in it ends
-## clear: in there he walks as the walls let him.
-static func wedged(probe: VaultProbe, me: Fighter) -> bool:
-	return LaunchArgs.on(FLAG) and not probe.clear_at(me.pos, me.radius_m)
-
-
 func write_state(out: StreamPeerBuffer) -> void:
 	if on:
 		out.put_32(given)
@@ -137,26 +130,23 @@ func _fits(f: BossFight, at: Vector2) -> bool:
 	return TorqueGround.room(f, at) and not TorqueGround.walls_of(f).blocks(f.body.pos, at)
 
 
-## A tick of the walk there, round Rivet and never into him; in a tell never out of his reach.
+## A tick of the walk there, round Rivet and never into him.
 func _toward(f: BossFight) -> Vector2:
 	var from: Vector2 = f.body.pos
-	var had: float = from.distance_to(_rivet)
 	var pace: float = _tuning.prowl_mps * SimClock.TICK_DT
 	var off: Vector2 = from.move_toward(goal, pace) - _rivet
 	if off.length() < 0.01:
 		return from
-	var least: float = minf(touch_m(), had + pace)
-	var most: float = INF
-	if f.state == BossFight.State.WINDUP:
-		most = maxf(f.attack.range_m - REACH_SPARE_M, had)
-	var next: Vector2 = _rivet + off.normalized() * clampf(off.length(), least, maxf(least, most))
+	var least: float = minf(touch_m(), from.distance_to(_rivet) + pace)
+	var next: Vector2 = _rivet + off.normalized() * maxf(off.length(), least)
 	return f.track.walk.route().legal(f, from, next)
 
 
-## A tell of a hand he has not planted yet, or the way out of a blow. Leaps keep their own feet.
+## Straightened up after a blow, on his walking legs. In a tell and while he is doubled over he is
+## one drawing, and a step there would be a slide.
 func _on_his_feet(f: BossFight) -> bool:
-	if f.state in [BossFight.State.RECOVER, BossFight.State.CHECK]:
+	if f.state == BossFight.State.CHECK:
 		return true
-	if f.state != BossFight.State.WINDUP or f.locked:
+	if f.state != BossFight.State.RECOVER:
 		return false
-	return f.attack.shape in [BossAttack.Shape.CONE, BossAttack.Shape.LINE]
+	return float(f.t) >= TorqueLowFists.SPENT_SHARE * float(f.attack.recovery)
