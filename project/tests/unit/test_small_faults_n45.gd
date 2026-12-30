@@ -1,5 +1,6 @@
 extends GutTest
-## n45 (--small-faults-n45): who was thrown flat does not attack before he is up.
+## n45 (--small-faults-n45): who was thrown flat does not attack before he is up, a rocket trooper
+## without a firing spot looks for Rivet, a gunman does not walk on the spot at the kerb.
 
 const ON: PackedStringArray = ["--small-faults-n45=on", "--foe-press=on"]
 
@@ -94,3 +95,49 @@ func test_the_next_wound_has_him_upright_again() -> void:
 	assert_gt(_arena.squad_ai.mind_for(h).fallen_until, _arena.tick, "fire leaves him down")
 	_arena.damage(h, 1.0, _arena.rivet.id, &"pistol")
 	assert_eq(_arena.squad_ai.mind_for(h).fallen_until, _arena.tick)
+
+
+## A pen round him, open at the back only: no firing spot he can walk to, Rivet out of sight.
+func _penned() -> Fighter:
+	var pen: Array[Rect2] = [Rect2(12, -3, 0.6, 6), Rect2(12, -3, 4, 0.6), Rect2(12, 2.4, 4, 0.6)]
+	_open(ON, pen)
+	return _man(&"rocket_trooper", Vector2(14, 0))
+
+
+func test_a_trooper_without_a_spot_walks_until_he_sees_rivet() -> void:
+	var h: Fighter = _penned()
+	_arena.rivet.pos = Vector2(-8, 0)
+	var mind: SquadMind = _arena.squad_ai.mind_for(h)
+	var saw: bool = false
+	for tick: int in range(1, 900):
+		_arena.step(tick)
+		saw = saw or mind.agent.sees
+	assert_true(saw, "he found a place that sees Rivet, he is at %s" % h.pos)
+
+
+func test_at_the_kerb_the_legs_stop_or_he_goes_another_way() -> void:
+	_open(ON)
+	var pit: EnemyPit = _arena.squad_ai.pit
+	var h: Fighter = _man(&"swat", Vector2(4, pit.bounds.end.y))
+	var mind: SquadMind = _arena.squad_ai.mind_for(h)
+	mind.agent.pos = h.pos
+	mind.agent.sees = true
+	pit.agents.assign([mind.agent])
+	var out: Vector2 = FoeKerb.way(mind, Vector2(0, 3), pit, _arena.guard_map)
+	assert_eq(out, Vector2.ZERO, "nothing of his way leads through the kerb")
+	assert_eq(FoeKerb.way(mind, Vector2(2, 3), pit, _arena.guard_map), Vector2(2, 0))
+	mind.agent.sees = false
+	for tick: int in FoeKerb.WAIT_TICKS + 2:
+		pit.tick += 1
+		out = FoeKerb.way(mind, Vector2(0, 3), pit, _arena.guard_map)
+	assert_gt(out.length(), 1.0, "without a shot from here he goes another way")
+	assert_lte(out.y, 0.01, "and not into the kerb")
+
+
+func test_off_nobody_has_a_kerb_and_his_way_is_his_own() -> void:
+	_open([])
+	var h: Fighter = _man(&"swat", Vector2(4, 0))
+	var mind: SquadMind = _arena.squad_ai.mind_for(h)
+	assert_null(mind.kerb)
+	var want: Vector2 = Vector2(0, 30)
+	assert_eq(FoeKerb.way(mind, want, _arena.squad_ai.pit, _arena.guard_map), want)

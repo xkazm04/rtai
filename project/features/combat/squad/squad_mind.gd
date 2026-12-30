@@ -15,6 +15,7 @@ var turret: FoeTurret
 var shield: FoeShield
 var mobile_goal: Vector2 = Vector2.INF
 var rocket: FoeRocket
+var kerb: FoeKerb  # n45: null = off
 var agent: EnemyAgent
 var stun_until: int = 0
 var fallen_until: int = 0  # n45 FoeFallen: drawn lying on the ground till then
@@ -46,6 +47,7 @@ func _init(h: Fighter, arch: EnemyRoster.Archetype, roster: EnemyRoster = null) 
 	shield = FoeShield.new() if arch.id == &"shield_robot" else null
 	turret = FoeTurret.new() if arch.weapon.id == &"turret_gun" else null
 	rocket = FoeRocket.new() if arch.weapon.id == &"rocket" else null
+	kerb = FoeKerb.make(arch)
 	agent = EnemyAgent.make(h.id, arch, h.pos)
 	agent.facing = h.facing
 	agent.enter(S.ENGAGE)

@@ -176,7 +176,7 @@ func _act(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberGene
 			var gap: float = EnemyMotor.SEPARATION_GAP_M if e.melee() else SquadMind.SPACING_GAP_M
 			var push: Vector2 = EnemyMotor.separation(e, pit.agents, pit, gap, true)
 			desired += mind.sig.separation(push, pit.rivet_pos - e.pos) if mind.sig else push
-		gaits.steer(mind, desired, pit)
+		gaits.steer(mind, FoeKerb.way(mind, desired, pit, _map), pit)
 		h.pos = e.pos
 		h.facing = e.facing
 		if e.melee():
