@@ -3375,6 +3375,24 @@
         "on"
       ]
     },
+    "painted_neck_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 neck-stand",
+      "default": "off",
+      "flag": "--painted-neck-n45",
+      "kind": "experiment",
+      "lane": "n45-neck-stand",
+      "note": "Rivet stands with the hazard stripes painted on his bare neck; held out of --n45 until his other poses have it.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "perf_hud": {
       "added": "2026-12-01",
       "area": "08",
@@ -5147,6 +5165,24 @@
       "retired": "2026-12-01",
       "sim": false,
       "status": "retired"
+    },
+    "torque_pin_n45": {
+      "added": "2026-12-30",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 torque-pin",
+      "default": "off",
+      "flag": "--torque-pin-n45",
+      "kind": "experiment",
+      "lane": "n45-torque-pin",
+      "note": "Torque leaves Rivet a side in a corner; Rivet walks out of a gap narrower than he is.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "torque_walk_n45": {
       "added": "2026-12-30",

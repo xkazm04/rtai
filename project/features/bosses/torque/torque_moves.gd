@@ -1,7 +1,6 @@
 class_name TorqueMoves
 extends BossMoves
-## Torque's duel (docs/bosses/torque.md). His attack rows live in bosses.json, his own
-## moves in torque.json. Under the brain his feet, aim and breath follow the phrase.
+## Torque's duel (docs/bosses/torque.md): attack rows in bosses.json, his own moves in torque.json.
 
 const WALL_KICK: StringName = &"wall_kick"
 const BURST: StringName = &"rivet_burst"
@@ -18,17 +17,15 @@ var phrase: TorquePhrase = null
 var feet: TorqueFootwork = TorqueFootwork.new(tuning)
 var ward: TorqueWard = TorqueWard.new(tuning)
 var mind: TorqueRead = TorqueRead.new(tuning)
-## The phrase (TorquePhrase.phrases) whose opener was already tried.
-var opened_at: int = -1
+var opened_at: int = -1  # the phrase (TorquePhrase.phrases) whose opener was already tried
 var squared_at: int = -1
-## The tick of Rivet's last blow already counted (TorqueDuel.watch).
-var hurt_seen: int = -1000000
-## The kick-off point of the wall-kick being told (INF: no car in reach, a plain leap).
-var kick_at: Vector2 = Vector2.INF
+var hurt_seen: int = -1000000  # Rivet's last blow already counted (TorqueDuel.watch)
+var kick_at: Vector2 = Vector2.INF  # the told wall-kick's kick-off point (INF: a plain leap)
 var lot: TorqueLot = TorqueLot.new()
 var reel: TorqueReel = TorqueReel.new()
 var shove: TorqueShove = TorqueShove.from_flags()  # n40 duel: off unless DuelN40
 var way: TorqueWay = TorqueWay.new(tuning)  # n45: inert unless --torque-walls-n45
+var pin: TorquePin = TorquePin.new(tuning)  # n45: inert unless --torque-pin-n45
 var _kick_from: Vector2 = Vector2.ZERO
 var _dashes_seen: int = 0
 var _reg: RngRegistry = null
@@ -59,6 +56,7 @@ func phase_entered(f: BossFight, _phase: int) -> void:
 func track_windup(f: BossFight, target: Vector2) -> void:
 	sight.follow(f, target, tuning.spin_short_m)
 	way.follow(f, kick_at)
+	pin.land(f)
 
 
 func tick(f: BossFight, target: Vector2, target_r: float) -> float:
@@ -68,19 +66,20 @@ func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 		_active_t = f.t
 	if phrase != null:
 		TorqueDuel.watch(self, f)
+	pin.step(f, target, target_r)
 	way.run_up(f, _kick_from, kick_at)
 	return 0.0
 
 
 func brain_step(f: BossFight, brain: BossBrain) -> void:
 	var read: BossRead = brain.seen
-	if phrase == null:  # unbound (a bare fight in a test): a registry of its own
+	if phrase == null:  # unbound (a bare fight in a test)
 		_reg = _reg if _reg != null else RngRegistry.new(0)
 		phrase = TorquePhrase.new(tuning, _reg.stream(PHRASE_STREAM))
 		squared_at = f.now() + tuning.intro_ticks  # the fight opens on a beat: he squares up
 		f.dazed = tuning.intro_ticks
-	if hop.hopping():
-		phrase.step(true, false)  # the breath's clock runs through a hop
+	if hop.hopping():  # the breath's clock runs through it
+		phrase.step(true, false)
 		hop.fly(f, read)
 		return
 	if hop.wants(f, read, reeling() or reel.winded):
@@ -92,6 +91,7 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	var from: Vector2 = f.body.pos
 	super.brain_step(f, brain)
 	feet.unstick(f, brain, from, keep_m)
+	pin.hold(f, from)
 	way.look(f)
 	_began = f.now() if TorqueDuel.opens(self, f, brain) else _began
 	if brain.mover.dashes != _dashes_seen:
@@ -132,8 +132,7 @@ func hopping() -> bool:
 	return hop.hopping()
 
 
-## The wall-kick's second half (with no car the whole tell): in the air.
-func kick_leaping(f: BossFight) -> bool:
+func kick_leaping(f: BossFight) -> bool:  # in the air: its second half, or all with no car
 	if f.state != BossFight.State.WINDUP or f.attack.id != WALL_KICK:
 		return false
 	var dart: int = maxi(roundi(float(f.attack.windup) * tuning.kick_share), 1)
@@ -173,10 +172,10 @@ func write_state(out: StreamPeerBuffer) -> void:
 		reel.write_state(out)
 		shove.write_state(out)
 		way.write_state(out)
+	pin.write_state(out)
 
 
-## A blow recovered: it counts in the phrase (a parried one was cut short of its window).
-func _on_recovered(attack: StringName, f: BossFight) -> void:
+func _on_recovered(attack: StringName, f: BossFight) -> void:  # a parried one was cut short
 	if phrase == null or f.attack == null:
 		return
 	var parried: bool = f.attack.damage > 0.0 and _active_t < f.attack.active
@@ -193,6 +192,7 @@ func _on_windup(attack: StringName, f: BossFight) -> void:
 	kick_at = Vector2.INF
 	if attack == SPIN:
 		TorqueAim.land_short(f, tuning.spin_short_m)
+		pin.land(f)
 	if attack != WALL_KICK:
 		return
 	_kick_from = f.body.pos

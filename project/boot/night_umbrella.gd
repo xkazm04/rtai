@@ -11,8 +11,9 @@ const IMPLIES: Dictionary[String, String] = {
 	"--n40": "--n39",
 }
 
-## Kept by the owner but not shipped, or a fallback: only their own flag starts them.
-const HELD: Array[String] = ["--light-n43", "--slide-n44"]
+## Kept by the owner but not shipped, a fallback, or unfinished art (n45: only the stand has the
+## painted neck): only their own flag starts them.
+const HELD: Array[String] = ["--light-n43", "--slide-n44", "--painted-neck-n45"]
 
 ## Override the implicit profile for historical fixtures. Explicit profiles still win.
 static var comparison: bool = false
