@@ -17,7 +17,7 @@ const LUNGE_M: float = 1.7
 ## How high each boot is carried (m).
 const LIFT_M: Array[float] = [0.05, 0.16]
 ## Half the width he stands on (m), and a boot this far from its place is put right (m).
-const TRACK_M: float = 0.19
+const TRACK_M: float = 0.24
 const OFF_M: float = 0.14
 ## Ticks a step takes at most, so he does not stand on one leg.
 const STEP_TICKS: int = 16

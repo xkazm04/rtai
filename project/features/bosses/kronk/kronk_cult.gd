@@ -8,8 +8,10 @@ extends Node
 
 const FLAG: String = "--cult-walk-n45"
 const SHEET: StringName = &"cultist_parts"
-const PAINT: Dictionary[StringName, float] = {&"lum_k": 0.72, &"rust": 0.7, &"edge": 0.15}
+const PAINT: Dictionary[StringName, float] = {&"lum_k": 0.7, &"rust": 0.9, &"edge": 0.12}
 const CHAIN_K: float = 0.75
+## The hook is the brightest thing on him: it tells the blow.
+const GLEAM: float = 1.22
 const SHADE: Color = Color(KronkDraw.INK, 0.28)
 
 ## A test or a dev scene pins the answer here: 1 on, 0 off, -1 = read the launch flags.
@@ -39,7 +41,6 @@ static func attach(to: KronkBodyView, ground: Node2D) -> KronkCult:
 
 func _layer(under: Node2D, behind: bool) -> void:
 	var n: Node2D = Node2D.new()
-	n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	n.material = KronkSeen._paint(PAINT) if KronkSeen.on() else null
 	under.add_child(n)
 	var err: Error = n.draw.connect(_draw_side.bind(n, behind))
@@ -83,7 +84,8 @@ static func draw(ci: CanvasItem, man: KronkCultFigure, f: BossFight) -> void:
 		var box: Rect2 = KronkCultMarks.BOX[p.piece]
 		ci.draw_set_transform_matrix(p.xf.scaled_local(Vector2(k, k)))
 		var at: Rect2 = Rect2(-KronkCultMarks.PIVOT[p.piece], box.size)
-		ci.draw_texture_rect_region(tex, at, box, Color(1.0, 1.0, 1.0, see))
+		var lit: float = GLEAM if p.piece == &"hook" else 1.0
+		ci.draw_texture_rect_region(tex, at, box, Color(lit, lit, lit, see))
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

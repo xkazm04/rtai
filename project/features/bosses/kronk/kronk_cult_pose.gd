@@ -66,20 +66,20 @@ static func want(
 	var x: float = way.x
 	match mood(f):
 		Mood.WAIT:  # the hook beside his hood, trembling; his weight goes from boot to boot
-			var up: Vector2 = Vector2(side.x * 0.6 - x * 0.35, -0.42)
+			var up: Vector2 = Vector2(side.x * 0.6 - x * 0.35, -0.16)
 			up += Vector2(sin(beat * 1.9), cos(beat * 2.3)) * 0.05
 			var sway: float = sin(beat * 0.16) * 0.06
 			var low: float = 0.1 + sin(beat * 0.32) * 0.03
 			return _of([sway, low, 0.0, up.x, up.y, -side.x * 0.35 + x * 0.2, 0.5])
 		Mood.TELL:  # up and back as far as it goes, the fist at Rivet, dead still
-			var far: Vector2 = Vector2(clampf(side.x * 0.7 - x * 0.75, -0.8, 0.8), -1.05)
-			return _of([-x * 0.26, 0.16, -0.1, far.x, far.y, x * 0.95, way.y * 0.9 + 0.1])
+			var far: Vector2 = Vector2(clampf(side.x * 0.6 - x * 0.7, -0.7, 0.7), -1.18)
+			return _of([-x * 0.26, 0.12, -0.04, far.x, far.y, x * 0.95, way.y * 0.9 + 0.1])
 		Mood.BLOW:  # one line at Rivet
 			var line: Vector2 = way * 1.25
 			return _of([x * 0.42, 0.14, 0.12, line.x, line.y, -x * 0.6, 0.35 - way.y * 0.3])
 		Mood.SPENT:  # folded over, both arms to the ground, panting
 			var heave: float = sin(beat * 0.17) * 0.025
-			return _of([x * 0.3, 0.3 + heave, 0.06, x * 0.25, 0.72, x * 0.05 - side.x * 0.2, 0.74])
+			return _of([x * 0.3, 0.38 + heave, 0.06, x * 0.25, 0.72, x * 0.05 - side.x * 0.2, 0.74])
 		Mood.DOWN:
 			return _of([0.0, 0.3, 0.0, side.x * 0.8, 0.2, -side.x * 0.8, 0.2])
 	return _walk(way, side, gait)

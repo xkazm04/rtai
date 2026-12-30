@@ -7,7 +7,7 @@ extends RefCounted
 ## drawn. Upright things are laid out in screen px, freed of the camera's squash of the ground.
 
 ## His height on the screen (px at Ink.PX_PER_M), and his joints in shares of it.
-const TALL: float = 80.0
+const TALL: float = 104.0
 const HEM: float = 0.13
 const SHOULDER: Vector3 = Vector3(0.21, 0.5, 0.05)  # out, up, down the screen when it is nearer
 ## He turns at most this far a tick, and looks this far off Rivet to where he goes (rad).

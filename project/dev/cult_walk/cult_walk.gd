@@ -38,7 +38,6 @@ var _tick: int = 0
 
 func _ready() -> void:
 	ViewMode.select("tilt")
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var cam: Camera2D = Camera2D.new()
 	cam.zoom = ViewMode.shared().zoom_of(PPM / Ink.PX_PER_M)
 	add_child(cam)

@@ -33,3 +33,11 @@ own rust he is too close to Rivet's bronze; kept the middle one (72 % of his lig
 
 **07:52 the slide, same fight off and on** (stand bot, seed 7, the log's hash equal): the two walk 38.7 m; the old card's foot slides
 38.7 m, a standing boot now 0.00 m. Seeds 4 and 5 of one bot are the same fight, so the reader's lot is drawn over different bots.
+
+**08:03 first film in the game: not good enough.** He walked, but blurred (mipmaps on a sheet seven times too large), grey as the street
+and two thirds of Rivet's height. Taken back: the mipmaps and the big sheet. Now: packed at two texels a px like the rest of the cast,
+an ink contour grown round every piece, 104 px tall (a little under Rivet), a warmer and darker brown than Rivet's, the hook a touch
+brighter.
+
+**08:08 the test of the outlines** found that a waiting man seen from behind holds his hook nearly as high as one who strikes (the very
+thing that misled the guards' first reader). The waiting hook is at the shoulder now, the striking one a head higher.

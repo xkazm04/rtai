@@ -4,7 +4,8 @@ usage: python tools/art/cultist_parts.py <round folder>/out/parts.png
 
 Writes project/features/bosses/kronk/art/cultist_parts.png and kronk_cult_marks.gd: where every
 piece lies on it and its pivot (a robe's hem, a boot's sole, an arm's shoulder, a chain's first end).
-The paint is not touched, only keyed and scaled.
+The paint is only keyed, given a bolder contour (`inked`: at the camera of play he is some 50 px tall and
+the painted line would be thinner than a pixel) and scaled.
 """
 
 import sys
@@ -18,8 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rivet_stand import keyed, scaled  # noqa: E402
 
 HOME = Path(__file__).resolve().parents[2] / "project/features/bosses/kronk"
-K = 0.7  # sheet texels per texel of the painting
-WIDE, GAP = 1024, 4
+K = 0.49  # sheet texels per texel of the painting: two a px of KronkCultFigure.TALL
+INK, LINE = (20, 15, 16), 6  # the contour, texels of the painting
+WIDE, GAP = 768, 4
 # The painting's pieces in reading order: name, pivot (in its pixels, by eye). A robe's pivot is under
 # the middle of its hood.
 PIECES = [
@@ -45,6 +47,16 @@ def figures(rgba: np.ndarray) -> list:
     return out
 
 
+def inked(part: np.ndarray) -> np.ndarray:
+    """The piece with LINE texels of ink round it."""
+    wide = np.pad(part, ((LINE, LINE), (LINE, LINE), (0, 0)))
+    solid = wide[..., 3] > 128
+    grown = np.clip(LINE + 0.5 - ndimage.distance_transform_edt(~solid), 0, 1)
+    a = wide[..., 3:4] / 255.0
+    rgb = np.where(grown[..., None] > 0, wide[..., :3] * a + np.array(INK) * (1 - a), wide[..., :3])
+    return np.dstack([rgb, np.maximum(grown * 255, wide[..., 3])]).round().astype(np.uint8)
+
+
 def main() -> None:
     painting = keyed(Path(sys.argv[1]))
     figs = figures(painting)
@@ -55,6 +67,7 @@ def main() -> None:
     sheet, x, y, tall, rows = Image.new("RGBA", (WIDE, WIDE)), GAP, GAP, 0, []
     for (name, pivot), ((x0, y0), part) in zip([*PIECES, ("leg", (x0, (y0 + y1) / 2))], figs):
         part = part[:, :CHAIN] if name == "chain" else part
+        part, x0, y0 = inked(part), x0 - LINE, y0 - LINE
         small = Image.fromarray(scaled(Image.fromarray(part), K))
         if x + small.width + GAP > WIDE:
             x, y, tall = GAP, y + tall + GAP, 0

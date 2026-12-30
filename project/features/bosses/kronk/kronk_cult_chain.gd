@@ -4,8 +4,8 @@ extends RefCounted
 ## his robe: each link follows the one before.
 
 ## A link's length on the ground (m) and how many trail.
-const LINK_M: float = 0.36
-const LINKS: int = 3
+const LINK_M: float = 0.47
+const LINKS: int = 2
 
 var _tail: Array[Vector2] = []
 

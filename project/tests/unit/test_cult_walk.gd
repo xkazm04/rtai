@@ -87,12 +87,13 @@ func test_a_standing_boot_does_not_slide_at_any_pace_or_side() -> void:
 func test_he_stays_over_his_boots() -> void:
 	var f: BossFight = _fight(BossFight.State.IDLE, 0, Vector2.RIGHT)
 	var man: KronkCultFigure = KronkCultFigure.new()
+	var most: float = KronkCultFigure.TALL * 0.45 / BossView.INK_PX_PER_M  # under half his height
 	for beat: int in 400:
 		f.body.pos += Vector2.from_angle(float(beat) * 0.02) * 3.4 * SimClock.TICK_DT
 		f.body.facing = Vector2.from_angle(float(beat) * 0.02)
 		man.step(f, beat, 1)
 		for at: Vector2 in man.feet.at:
-			assert_lt(at.distance_to(f.body.pos), 0.85)
+			assert_lt(at.distance_to(f.body.pos), most)
 
 
 func test_he_shows_the_side_he_goes_to() -> void:
