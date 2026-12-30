@@ -92,9 +92,7 @@ func _scan() -> void:
 	_patches.clear()
 	_hits.clear()
 	_hit_area.clear()
-	var rigs: Array[CutRig] = []
-	for c: Node in _layer.get_children():
-		RigCastShadows.collect(c, 0, rigs)
+	var rigs: Array[CutRig] = RigDepthSort.seen_on(_layer)
 	var front: Dictionary[CutRig, Rect2] = {}
 	for rig: CutRig in rigs:
 		var feet: Vector2 = rig.global_position
