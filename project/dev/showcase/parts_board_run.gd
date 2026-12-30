@@ -15,7 +15,7 @@ const HALO_SCALE: float = 1.22
 const PICKUP_DIR: String = "res://assets/pickups/"
 const PICKUP_M: float = 1.2
 const ITEM_SHADER: String = "res://assets/shaders/look_d4_item.gdshader"
-const LOOKS: Array[PackedStringArray] = [
+static var _looks: Array[PackedStringArray] = [
 	["torso", "head_hat"],
 	["torso_jacket", "head_hair"],
 	["torso", "head_hood"],
@@ -54,9 +54,9 @@ func _ready() -> void:
 	if page == "fx":
 		_fx()
 		return
-	for k: int in LOOKS.size():
+	for k: int in _looks.size():
 		for y: float in [-1.6, 1.6]:
-			_person(LOOKS.get(k), Vector2(-7.0 + k * 2.0, y) * PX)
+			_person(_looks[k], Vector2(-7.0 + k * 2.0, y) * PX)
 
 
 ## The FX atlas: all 32 cells (8 x 4, 256 px = 3.2 m) in the item pass, rows 0-1 on pavement,
