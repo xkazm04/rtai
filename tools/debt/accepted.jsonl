@@ -1449,3 +1449,4 @@
 {"branch":"n45-crowd-upright","date":"2026-12-30","file":"project/dev/bench","from":2353,"metric":"dev_loc","reason":"n45 crowd-upright: the probe's walks away from and up to a body, its before arm and its asked-for cuts","to":3343}
 {"branch":"n45-card-steady","date":"2026-12-30","file":"project/dev/n40_roam","from":248,"metric":"dev_loc","reason":"n45 card-steady: card_probe, the dev scene that counts the health card's changes on foot chases","to":456}
 {"branch":"n45-cult-apart","date":"2026-12-30","file":"project/dev/boss_beat","from":0,"metric":"dev_loc","reason":"n45 cult-apart: the lab counts helpers drawn in one another and before the boss; dev only","to":493}
+{"branch":"n45-stop-turn","date":"2026-12-30","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n45 stop-turn: the scenes that count and film how Rivet stops (stop_count, stop_course), kept to judge the switch","to":3965}

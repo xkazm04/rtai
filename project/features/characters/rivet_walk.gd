@@ -44,7 +44,7 @@ static func motion_path(rig: CutRig, art: String, weapon: StringName) -> String:
 static func path_of(
 	rig: CutRig, art: String, weapon: StringName, fallback: StringName = &""
 ) -> String:
-	if not enabled or not moving(rig):
+	if not enabled or not (moving(rig) or RivetStop.turning(rig)):
 		return ""
 	if rig.dead or rig.clips.rolling() or rig.clips.strike_t >= 0.0:
 		return ""
