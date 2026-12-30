@@ -14,7 +14,7 @@
 //           lane changed (a lane that touched tools/ gets every file), `full` the whole lint, `off` none.
 //           A lint whose only red check is the debt ratchet does not stop: the debt step folds it once.
 //   native  DLLs that are not this tree's are synced from a worktree that has them fresh, else built.
-//   gates   the tool tests (`run_tools.mjs --all`), `run_unit.mjs`, `run_scenarios.mjs`: each once. Each is
+//   gates   the tool tests (`run_tools.mjs --all`), `run_unit.mjs`, `run_scenarios.mjs` (both `--parts=3`): each once. Each is
 //           also a step of its own (`--steps=tool-tests`, `unit`, `scenarios`), so one gate can be run alone.
 //   debt    the ratchet; a rise needs --debt-reason (09 CH-06: the merge step folds and tightens).
 // Every step and every gate is recorded in <int>/build/merge-state.json as it goes green: --resume skips what
@@ -37,8 +37,8 @@ const USAGE = 'usage: node tools/night/night.mjs merge --night=<name> [--lanes=<
 const SPEC = { night: 'value', lanes: 'value', int: 'value', lint: 'value', steps: 'value', 'debt-reason': 'value', date: 'value', timeout: 'value', resume: 'switch', 'dry-run': 'switch' };
 export const STEPS = ['merge', 'native', 'gates', 'debt'];
 /** The gates, each also a step of its own: [name, script, args, how to re-run the red ones]. */
-export const GATES = [['tool-tests', 'tools/tests/run_tools.mjs', ['--all'], 'node --test <the file named>'], ['unit', 'tools/tests/run_unit.mjs', [], 'node tools/tests/run_unit.mjs --failed'],
-  ['scenarios', 'tools/tests/run_scenarios.mjs', [], 'node tools/tests/run_scenarios.mjs --only=<names>']];
+export const GATES = [['tool-tests', 'tools/tests/run_tools.mjs', ['--all'], 'node --test <the file named>'], ['unit', 'tools/tests/run_unit.mjs', ['--parts=3'], 'node tools/tests/run_unit.mjs --failed'],
+  ['scenarios', 'tools/tests/run_scenarios.mjs', ['--parts=3'], 'node tools/tests/run_scenarios.mjs --only=<names>']];
 const ALL_STEPS = [...STEPS, ...GATES.map((g) => g[0])];
 const LINT = ['scoped', 'full', 'off'];
 const red = (text, re) => String(text).split(/\r?\n/).filter((l) => re.test(l)).slice(0, 12);
