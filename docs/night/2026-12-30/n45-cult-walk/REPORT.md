@@ -55,21 +55,20 @@ or closer, the three other switches on in both:
 | orbit bot, seed 2, 766 ticks | 30.4 m | 30.4 m | 0.00 m |
 | stand bot, seed 7, 756 ticks | 38.7 m | 38.7 m | 0.00 m |
 
-Those three ran on the first version of the drawing. On the final one, five more bots (turtle, human, parry, press, duel, seed 11,
-11 s each, on only): 218.6 m walked, 0.00 m slid.
+Those three ran on the first version of the drawing. On the final one, the nine fights of the reader's lot: 316 m walked, 0.00 m slid
+(off: every metre slid).
 
-**The fight does not change:** in those three fights Kronk's place, state, attack and health, Rivet's place and health, and every
-cultist's place and state are equal on every tick, off against on.
+**The fight does not change:** in those three fights, and in the nine on the final drawing (3753 ticks), Kronk's place, state, attack and
+health, Rivet's place and health, and every cultist's place and state are equal on every tick, off against on. That is the takes' log; the
+game's own replay file was not compared off against on.
 
-**The doctor** (`arena_kronk`, 20 s, the three other switches on in both, the same course to the byte):
+**The doctor** (`arena_kronk`, 20 s, the three other switches on in both, the same course by its hashes):
 
 | seed | off | on |
 |---|---|---|
 | 1 | 2 glides, 1 car in a wall | 1 car in a wall |
 | 2 | 2 glides, 1 car in a car, 1 car in a wall | 1 car in a car, 1 car in a wall |
 | 3 | 2 glides, 1 car in a wall | 1 car in a wall |
-
-The on side ran on the first version of the drawing, before size and paint were changed.
 
 **The blind reader**: twenty stills by lot, fixed before I saw any of them, 14 with a striker (14 different blows, nine fights by nine
 bots), 6 without. Same ticks and camera off and on, 480x390 px blurred by 0.9 px. "Who is about to throw his blow, or nobody?"
