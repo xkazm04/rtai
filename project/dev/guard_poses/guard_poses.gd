@@ -23,6 +23,8 @@ var _rows: Array[KingRigs] = []
 var _parts: Dictionary[String, Array] = {}
 var _guards: Array[BossFight] = []
 var _tick: int = 0
+## Microseconds either row took to pose its guards, over the round.
+var _cost: Array[int] = [0, 0]
 
 
 func _ready() -> void:
@@ -53,13 +55,20 @@ func _process(_delta: float) -> void:
 	for f: BossFight in _guards:
 		_script(f)
 	var out: String = OS.get_environment("GTAI_BOARD_OUT")
-	for row: KingRigs in _rows:
-		row.gang(_guards, true, _tick, 1)
+	for i: int in 2:
+		var from: int = Time.get_ticks_usec()
+		_rows[i].gang(_guards, true, _tick, 1)
+		_cost[i] += Time.get_ticks_usec() - from
 	if SHOTS.has(_tick):
 		for i: int in 2:
 			_parts["%s/%d" % [SHOTS[_tick], i]] = _sprites(_rows[i])
 	if _tick >= LAST:
 		_tick = 0
+		var each: float = 1.0 / (LAST * SIDES)
+		Log.info(
+			"guard_poses", "us a guard a tick: %.0f, %.0f" % [_cost[0] * each, _cost[1] * each]
+		)
+		_cost = [0, 0]
 		if out != "":
 			_save(out.path_join("parts.json"))
 

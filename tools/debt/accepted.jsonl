@@ -1310,3 +1310,4 @@
 {"branch":"n45-guard-room","date":"2026-12-30","file":"project/dev/n37_torque","from":170,"metric":"dev_loc","reason":"n45 guard-room: a read-only room watch in the dev lab (boss_beat) and the guards' feet in the take probe","to":183}
 {"branch":"n45-guard-poses","date":"2026-12-30","file":"project/dev/guard_poses","from":0,"metric":"dev_loc","reason":"n45 guard-poses: the dev board that shows a King's guard from all eight sides, off above on","to":109}
 {"branch":"n45-guard-poses","date":"2026-12-30","file":"project/dev/guard_poses","from":0,"metric":"lane_named_dev_dirs","reason":"n45 guard-poses: the dev board that shows a King's guard from all eight sides, off above on","to":1}
+{"branch":"n45-guard-poses","date":"2026-12-30","file":"project/dev/guard_poses","from":0,"metric":"dev_loc","reason":"n45 guard-poses: the board also times what a guard costs a tick, the number the report gives","to":118}
