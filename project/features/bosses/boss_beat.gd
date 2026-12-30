@@ -7,6 +7,8 @@ extends RefCounted
 ## can be read. What he waits comes off the idle end of his own cooldown: he strikes as often.
 
 const FLAG: String = "--boss-beat-n45"
+## A helper's lunge that ends this far short of Rivet strikes the air: it needs no turn, takes none.
+const SHORT_M: float = 1.0
 
 var calendar: ConductorCalendar = ConductorCalendar.new()
 var rules: ConductorRules = ConductorRules.shipped()
@@ -32,11 +34,11 @@ func step(helpers: Array[BossFight], tick: int, r: Fighter) -> void:
 	for f: BossFight in helpers:
 		if f.state == BossFight.State.WINDUP:
 			asking.append(f)
-		elif f.state != BossFight.State.DEFEATED:
+		elif f.state == BossFight.State.ACTIVE and not short(f, r):
 			_book(f, tick, r)
 	asking.sort_custom(_began_first)
 	for f: BossFight in asking:
-		if f.tell_left() > rules.boss_cue:
+		if f.tell_left() > rules.boss_cue or short(f, r):
 			continue
 		var at: int = lands(f, tick, r)
 		if calendar.clear(f.body.id, at, rules.boss_beat):
@@ -62,6 +64,14 @@ static func lands(f: BossFight, tick: int, r: Fighter) -> int:
 		gap = maxf(gap - a.width_m * 0.5, 0.0)
 		run = mini(ceili(gap / (a.move_mps * SimClock.TICK_DT)), a.active)
 	return tick + maxi(f.tell_left() - 1, 0) + run
+
+
+## Rivet is well out of the lunge `f` is making.
+static func short(f: BossFight, r: Fighter) -> bool:
+	var a: BossAttack = f.attack
+	var from: Vector2 = f.body.pos if f.state == BossFight.State.WINDUP else f.origin
+	var most: float = a.range_m + f.body.radius_m + a.width_m * 0.5 + r.radius_m + SHORT_M
+	return a.shape == BossAttack.Shape.CHARGE and from.distance_to(r.pos) > most
 
 
 ## A blow under way has its place; one that has struck, or whose window just closed, was the last.

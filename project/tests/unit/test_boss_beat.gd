@@ -143,3 +143,18 @@ func test_the_wait_does_not_push_his_next_blow_back() -> void:
 	var swipe: BossAttack = adds.fights[0].attack
 	var began: int = adds.fights[0].ready_at[swipe.id] - swipe.length() - swipe.cooldown
 	assert_lt(began, 50, "his cooldown still runs from the tick he raised his arm")
+
+
+func test_a_lunge_that_cannot_reach_rivet_waits_for_nobody() -> void:
+	var arena: CombatArena = _arena()
+	var king: BossFight = _king()
+	var adds: BossAdds = _gang(arena, [Vector2.ZERO] as Array[Vector2])
+	adds.beat = _beat_for(king)
+	for tick: int in 60:
+		if tick == 50:
+			arena.rivet.pos = Vector2(9.0, 0.0)
+			king.begin(king.spec.attacks[&"press_jab"], arena.rivet.pos)
+		adds.step(arena, tick)
+	assert_eq(adds.beat.held, 0, "a swing at the air")
+	assert_true(adds.beat.calendar.has(king.body.id), "his blow has its place")
+	assert_false(adds.beat.calendar.has(adds.fights[0].body.id), "and the helper takes none")

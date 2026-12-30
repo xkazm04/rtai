@@ -15,3 +15,11 @@ after King. King waits for nobody. One can tell by the log (pairs within 0.35 s)
 - *hold* (raise it as today, wait with it raised): 1 pair, 13.3 a minute. The wait comes off the idle end of his cooldown. Kept.
 
 Then the spacing went from 0.43 to 0.5 s (Rivet stepping in makes the gap a little shorter than asked for): 0 pairs.
+
+**On 20 unseen seeds (11 to 30)** 38 pairs became 0, but the helpers swung 12 % less often (noise -18 to -5). The log showed why:
+three guards queue for the few gaps King leaves, and many of the blows they queue for end more than a metre short of Rivet.
+So a lunge that cannot reach him now needs no turn and takes none. Judged on 20 other unseen seeds (31 to 50): 36 pairs to 1,
+helper swings -1 %, boss blows -2 % (noise -4 to +1).
+
+**On film** (King, seed 7, average bot): before, a guard lunges into Rivet while King's bar sweeps both; now he stands with his arm
+cocked through the sweep and steps in after it.
