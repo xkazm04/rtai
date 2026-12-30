@@ -20,3 +20,5 @@ bound in the air: false, fixed.
 the duel chain, `--duel-kit=on`). Then 31 px of air was measured and still nothing told: the raise lasts two
 samples and the rule waited for three. Joined halves read up to 2.9 px, so the line went to 4.
 **05:50.** Traffic, seed 1: cars in cars 7 -> 0.
+**06:36.** `--whole-body-n45=on` (files borrowed from `int-n45`, then put back): `torn` 2 -> 0, the rest paired by place.
+**06:51.** The close's doctor step run on the four bosses with `--n45=on`: 6 findings, three stills, exit 0.
