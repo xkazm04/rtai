@@ -14,8 +14,13 @@
         "additionalProperties": false,
         "properties": {
           "foot": {
-            "minimum": 0,
-            "type": "number"
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 5,
+            "minItems": 5,
+            "type": "array"
           },
           "tips": {
             "items": {
@@ -29,11 +34,27 @@
             "maxItems": 5,
             "minItems": 5,
             "type": "array"
+          },
+          "turns": {
+            "items": {
+              "items": {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              "maxItems": 5,
+              "minItems": 5,
+              "type": "array"
+            },
+            "maxItems": 5,
+            "minItems": 5,
+            "type": "array"
           }
         },
         "required": [
           "foot",
-          "tips"
+          "tips",
+          "turns"
         ],
         "type": "object"
       },

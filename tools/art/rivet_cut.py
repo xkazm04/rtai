@@ -29,11 +29,15 @@ LEVEL = guide.ROOT / "project/data/tables/rivet_level.json"
 FILE = "rivet_cut_katana.png"
 COLS, ROWS = len(guide.STATIONS) + 1, len(guide.FACINGS)
 PAD = 4
+# How far each facing is lifted (sheet px, front to back) so its guard's boots stand on the line of the
+# armed standing sheet, which the boss pitch draws above his ground point.
+LIFT = {"p70": (2, 2, 2, 2, 2), "p55": (10, 10, 18, 12, 10)}
 DOC = (
-    "Rivet's drawn katana cut (tools/art/rivet_cut.py). Per pitch: foot = his boot line over a "
-    "cell's lower edge, sheet px; tips = the blade's tip off his ground point (x, y, sheet px), a "
+    "Rivet's drawn katana cut (tools/art/rivet_cut.py). Per pitch: foot = his ground point over a "
+    "cell's lower edge, sheet px, a facing each, front to back; tips = the blade's tip off his ground point (x, y, sheet px), a "
     "row per facing front to back, a column per station: coiled, unwinding, contact, through, wide, "
-    "guard. The left facings are these mirrored."
+    "guard; turns = the first five blades' angle off his facing about the arc's centre, degrees, + to "
+    "his right. The left facings are these mirrored."
 )
 
 
@@ -108,6 +112,17 @@ def figures(src: Path, art: str, want: np.ndarray) -> dict:
     return out
 
 
+# The arc's centre over his ground point (sheet px): his body at gun height, where RivetSwipeView draws
+# the arc about. Fitted to the tips dev/rivet_motion/cut_probe.gd reads in the game (0.7 deg mean error).
+CENTRE = {"p70": 24, "p55": 40}
+
+
+def turns(art: str, r: int, tips: list) -> list:
+    """How far off his facing each swinging blade of row `r` is seen, degrees, + to his right."""
+    seen = [math.degrees(math.atan2(tips[2 * c + 1] + CENTRE[art], tips[2 * c])) for c in range(COLS - 1)]
+    return [round((a - 90 + 45 * r + 180) % 360 - 180) for a in seen]
+
+
 def pack(art: str, figs: dict) -> dict:
     half = max(max(at[0], im.width - at[0]) for im, at, _ in figs.values())
     up = max(at[1] for _, at, _ in figs.values())
@@ -120,8 +135,10 @@ def pack(art: str, figs: dict) -> dict:
         sheet.alpha_composite(im, (round((col + 0.5) * w - at[0]), round((row + 1) * h - foot - at[1])))
     sheet.save(guide.VIEW / art / FILE, optimize=True)
     print(art, "cell", w, h, "foot", foot, "sheet", sheet.size)
-    tips = [[round(v) for c in range(COLS) for v in figs[(r, c)][2]] for r in range(ROWS)]
-    return {"foot": foot, "tips": tips}
+    lift = LIFT[art]
+    tips = [[round(v) for c in range(COLS) for v in (figs[(r, c)][2][0], figs[(r, c)][2][1] - lift[r])] for r in range(ROWS)]
+    seen = [turns(art, r, row) for r, row in enumerate(tips)]
+    return {"foot": [foot - up for up in lift], "tips": tips, "turns": seen}
 
 
 def main() -> None:

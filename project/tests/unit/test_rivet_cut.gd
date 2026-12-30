@@ -3,15 +3,21 @@ extends GutTest
 
 const DT: float = SimClock.TICK_DT
 const KATANA: StringName = &"katana"
+const CENTRE: Dictionary[String, float] = {"p70": 24.0, "p55": 40.0}  ## tools/art/rivet_cut.py
 const HOLD: float = 0.5  ## Radians a drawn blade may lie off the sim's on a tick that cuts.
+
+var _view_was: String
 
 
 func before_each() -> void:
+	_view_was = ViewMode.shared().id
+	_view("p70")
 	_flag("on")
 
 
 func after_each() -> void:
 	LaunchArgs.parse(PackedStringArray())
+	ViewMode.select(_view_was)
 
 
 func _flag(to: String) -> void:
@@ -47,6 +53,10 @@ func _rig(o: int, h: MeleeHit, index: int, tick: int) -> CutRig:
 	rig.clips.strike_ph = Vector3(h.windup, h.active, h.recovery) * DT
 	rig.clips.strike_t = (tick + RivetCut.LEAD) * DT
 	return rig
+
+
+func _view(art: String) -> void:
+	ViewMode.select("tilt70" if art == "p70" else "tilt")
 
 
 func _pose(rig: CutRig, art: String) -> void:
@@ -87,50 +97,64 @@ func test_the_half_arc_is_the_rows() -> void:
 		assert_almost_eq(RivetCut.ARC, acos(h.cone_dot), 0.02, h.id)
 
 
-## What he is drawn hitting with is what the sim tests: on every cutting tick, in every facing.
+## What he is drawn hitting with is what the sim tests: on every cutting tick, in every facing,
+## at both pitches, for a cut from either side.
 func test_the_drawn_blade_lies_on_the_sims_sweep() -> void:
-	var hits: Array[MeleeHit] = _hits()
-	var row: PackedInt32Array = [0, 1, 2]
-	for i: int in row:
-		var h: MeleeHit = hits[i]
-		var index: int = maxi(i, 1)
-		var window: Vector2i = MeleeSweep.window(h)
-		for tick: int in range(window.x, window.y + 1):
-			var want: float = RivetCut.sweep(
-				tick * DT, Vector3(h.windup, h.active, h.recovery) * DT, 1.0
-			)
-			want *= -1.0 if index == 2 else 1.0
-			for o: int in 8:
-				var rig: CutRig = _rig(o, h, index, tick)
-				var lies: float = RivetCut.lies(RivetCut.station(rig, o), o)
-				var off: float = absf(angle_difference(lies, rig.face_to + want))
-				assert_lt(off, HOLD, "%s tick %d octant %d" % [h.id, tick, o])
+	for art: String in ["p70", "p55"]:
+		_view(art)
+		for h: MeleeHit in _hits().slice(0, 3):
+			for turn: float in [1.0, -1.0]:
+				_check_sweep(h, turn, art)
+
+
+func _check_sweep(h: MeleeHit, turn: float, art: String) -> void:
+	var window: Vector2i = MeleeSweep.window(h)
+	var ph: Vector3 = Vector3(h.windup, h.active, h.recovery) * DT
+	for tick: int in range(window.x, window.y + 1):
+		var want: float = RivetCut.sweep(tick * DT, ph, turn)
+		for o: int in 8:
+			var rig: CutRig = _rig(o, h, 1, tick)
+			rig.set_meta(RivetCut.SIDE, turn)
+			var lies: float = RivetCut.lies(RivetCut.station(rig, o), o)
+			var off: float = absf(angle_difference(lies, rig.face_to + want))
+			assert_lt(off, HOLD, "%s %s tick %d octant %d" % [art, h.id, tick, o])
 
 
 ## The painted tip lies where the station says, mirrored facings too, and he stands on one spot.
 func test_the_painted_tip_lies_where_its_station_says() -> void:
 	for art: String in ["p70", "p55"]:
+		_view(art)
 		for o: int in 8:
 			for tick: int in [5, 7, 11]:
 				var rig: CutRig = _rig(o, _hits()[0], 1, tick)
 				rig.position = Vector2(300.0, 200.0)
 				_pose(rig, art)
-				var chest: Vector2 = rig.global_position - Vector2(0.0, 110.0 * 0.45)
+				var chest: Vector2 = rig.global_position - Vector2(0.0, CENTRE[art] / RivetWalk.RES)
 				var to: Vector2 = RivetCut.tip(rig.head_card) - chest
 				var lies: float = RivetCut.lies(RivetCut.station(rig, o), o)
 				assert_almost_eq(
-					angle_difference(to.angle(), lies), 0.0, 0.14, "%s %d %d" % [art, o, tick]
+					angle_difference(to.angle(), lies), 0.0, 0.02, "%s %d %d" % [art, o, tick]
 				)
 				assert_eq(rig.head_card.global_position, rig.global_position)
 
 
-func test_the_return_cut_runs_the_other_way() -> void:
-	var h: MeleeHit = _hits()[2]
+## The sim's own side: a first swing (nothing finished before it) runs from his left to his right.
+func test_a_cut_from_his_left_runs_the_other_way() -> void:
+	var h: MeleeHit = _hits()[0]
+	var combo: MeleeCombo = MeleeCombo.new(MeleeTable.weapon(KATANA))
+	combo.press()
 	for o: int in 8:
-		var coil: float = RivetCut.lies(RivetCut.station(_rig(o, h, 2, 1), o), o)
-		var wide: float = RivetCut.lies(RivetCut.station(_rig(o, h, 2, 8), o), o)
-		assert_lt(angle_difference(o * PI * 0.25, coil), -1.0, "drawn back on his left %d" % o)
-		assert_gt(angle_difference(o * PI * 0.25, wide), 1.0, "ends on his right %d" % o)
+		var coil: CutRig = _rig(o, h, 1, 1)
+		var wide: CutRig = _rig(o, h, 1, 11)
+		for rig: CutRig in [coil, wide]:
+			RivetCut.tell(rig, combo)
+			assert_eq(RivetCut.side(rig), MeleeSweep.side(combo))
+		combo.tick_in = 1
+		var from: float = RivetCut.lies(RivetCut.station(coil, o), o)
+		combo.tick_in = 11  # the sim's own tick, not the clip's
+		var to: float = RivetCut.lies(RivetCut.station(wide, o), o)
+		assert_lt(angle_difference(o * PI * 0.25, from), -1.0, "drawn back on his left %d" % o)
+		assert_gt(angle_difference(o * PI * 0.25, to), 1.0, "ends on his right %d" % o)
 
 
 func test_the_boss_chains_third_goes_straight_in_without_an_arc() -> void:

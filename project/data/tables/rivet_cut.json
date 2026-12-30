@@ -1,154 +1,240 @@
 {
-  "doc": "Rivet's drawn katana cut (tools/art/rivet_cut.py). Per pitch: foot = his boot line over a cell's lower edge, sheet px; tips = the blade's tip off his ground point (x, y, sheet px), a row per facing front to back, a column per station: coiled, unwinding, contact, through, wide, guard. The left facings are these mirrored.",
+  "doc": "Rivet's drawn katana cut (tools/art/rivet_cut.py). Per pitch: foot = his ground point over a cell's lower edge, sheet px, a facing each, front to back; tips = the blade's tip off his ground point (x, y, sheet px), a row per facing front to back, a column per station: coiled, unwinding, contact, through, wide, guard; turns = the first five blades' angle off his facing about the arc's centre, degrees, + to his right. The left facings are these mirrored.",
   "schema": "gtai.rivet-cut/1",
   "sheets": {
     "p55": {
-      "foot": 116,
+      "foot": [
+        106,
+        106,
+        98,
+        104,
+        106
+      ],
       "tips": [
         [
           -190,
-          -80,
+          -90,
           -141,
-          50,
+          40,
           -1,
-          107,
+          97,
           136,
-          53,
+          43,
           191,
-          -95,
+          -105,
           -32,
-          79
+          69
         ],
         [
           -157,
-          55,
+          45,
           -17,
-          105,
+          95,
           130,
-          49,
+          39,
           197,
-          -75,
+          -85,
           118,
-          -216,
+          -226,
           102,
-          47
+          37
         ],
         [
           -7,
-          110,
+          92,
           133,
-          55,
+          37,
           204,
-          -78,
+          -96,
           143,
-          -212,
+          -230,
           -26,
-          -284,
+          -302,
           174,
-          -57
+          -75
         ],
         [
           136,
-          56,
+          44,
           190,
-          -77,
+          -89,
           137,
-          -200,
+          -212,
           -9,
-          -265,
+          -277,
           -164,
-          -187,
+          -199,
           138,
-          -170
+          -182
         ],
         [
           192,
-          -72,
+          -82,
           137,
-          -201,
+          -211,
           -6,
-          -259,
+          -269,
           -140,
-          -198,
+          -208,
           -195,
-          -50,
+          -60,
           15,
-          -230
+          -240
+        ]
+      ],
+      "turns": [
+        [
+          105,
+          60,
+          0,
+          -59,
+          -109
+        ],
+        [
+          107,
+          52,
+          -14,
+          -58,
+          -103
+        ],
+        [
+          93,
+          30,
+          -15,
+          -53,
+          -96
+        ],
+        [
+          77,
+          31,
+          -6,
+          -47,
+          -91
+        ],
+        [
+          78,
+          39,
+          -2,
+          -40,
+          -84
         ]
       ]
     },
     "p70": {
-      "foot": 126,
+      "foot": [
+        124,
+        124,
+        124,
+        124,
+        124
+      ],
       "tips": [
         [
           -201,
-          -75,
+          -77,
           -147,
-          51,
+          49,
           -2,
-          112,
+          110,
           139,
-          52,
+          50,
           204,
-          -100,
+          -102,
           -25,
-          90
+          88
         ],
         [
           -161,
-          48,
+          46,
           -16,
-          118,
+          116,
           148,
-          53,
+          51,
           211,
-          -81,
+          -83,
           128,
-          -228,
+          -230,
           120,
-          53
+          51
         ],
         [
           -7,
-          120,
+          118,
           149,
-          53,
+          51,
           214,
-          -76,
+          -78,
           150,
-          -212,
+          -214,
           -29,
-          -275,
+          -277,
           192,
-          -60
+          -62
         ],
         [
           138,
-          60,
+          58,
           189,
-          -75,
+          -77,
           136,
-          -207,
+          -209,
           -6,
-          -266,
+          -268,
           -162,
-          -189,
+          -191,
           128,
-          -170
+          -172
         ],
         [
           212,
-          -73,
+          -75,
           155,
-          -221,
+          -223,
           -4,
-          -282,
+          -284,
           -154,
-          -216,
+          -218,
           -222,
-          -47,
+          -49,
           24,
-          -247
+          -249
+        ]
+      ],
+      "turns": [
+        [
+          105,
+          64,
+          1,
+          -62,
+          -111
+        ],
+        [
+          112,
+          52,
+          -18,
+          -61,
+          -103
+        ],
+        [
+          93,
+          27,
+          -14,
+          -52,
+          -97
+        ],
+        [
+          76,
+          29,
+          -9,
+          -46,
+          -89
+        ],
+        [
+          76,
+          38,
+          -1,
+          -38,
+          -84
         ]
       ]
     }
