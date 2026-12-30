@@ -86,6 +86,6 @@ static func _put_person(
 	if cop and mode != SimConst.M_DEAD and mode != SimConst.M_DOWN:
 		fl |= RigFeed.Flag.GUN_OUT
 		feed.aim[i] = aim
-		if a[r + 10] > 0.0:
+		if a[r + 10] > 0.0 or mode == SimConst.M_AIM:
 			fl |= RigFeed.Flag.AIMING
 	feed.flags[i] = fl

@@ -18,6 +18,8 @@ var patrol: CityPatrol = null
 var dispatch: CityDispatch = null
 ## Heat 3: cruisers parked across the road ahead of Rivet.
 var roadblock: CityRoadblock = null
+## n45 (--block-men-n45): what a roadblock's officers do when he comes; null = off, and on quest 1.
+var block_men: BlockMen = null
 ## A sim cop sees Rivet this tick.
 var seen: bool = false
 ## Where a cop last saw Rivet (the investigate point); valid once `ever_seen`.
@@ -85,6 +87,9 @@ func setup(ctx: WorldContext) -> void:
 	if quest_meter == null and CruiserRoom.on():  # n45; quest 1's blocks stay as they are
 		roadblock.apart_m = CityRoadblock.APART_M
 		dispatch.clear_m = CityDispatch.CLEAR_M
+	if quest_meter == null and roadblock.follow != null and BlockMen.on():
+		block_men = BlockMen.new(tune.sim_tune, tune.aim_s)
+		roadblock.follow.men = block_men
 	@warning_ignore("return_value_discarded")
 	ctx.events.pedestrian_struck.connect(_on_struck)
 	@warning_ignore("return_value_discarded")
@@ -125,6 +130,9 @@ func _step(tick: int) -> void:
 		roadblock.follow.note(lv, roadblock.heading(), seen)
 	@warning_ignore("return_value_discarded")
 	dispatch.step(city.sim, tick, lv, last_seen, city.focus)
+	if block_men != null:
+		roadblock.follow.seated = city.body != null and not city.body.on
+		block_men.step(city.sim, lv, city.target)
 	@warning_ignore("return_value_discarded")
 	roadblock.step(city.sim, tick, lv, city.target)
 
@@ -183,6 +191,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_double(last_seen.y)
 	if ladder != null:
 		ladder.write_state(out)
+	if block_men != null:
+		block_men.write_state(out)
 
 
 func _on_struck(victim_id: int, killed: bool) -> void:

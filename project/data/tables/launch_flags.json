@@ -278,6 +278,24 @@
       "sim": false,
       "status": "live"
     },
+    "block_men_n45": {
+      "added": "2026-12-30",
+      "area": "04",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 block-men",
+      "default": "off",
+      "flag": "--block-men-n45",
+      "kind": "experiment",
+      "lane": "n45-block-men",
+      "note": "Officers at a roadblock act when Rivet comes by car: they turn to him, aim and fire, get out of his car's way and run after him, instead of strolling off along the pavement.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "block_weight": {
       "added": "2026-12-01",
       "area": "03",
