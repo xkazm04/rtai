@@ -19,7 +19,7 @@ Same scene, seed and flags: the same findings. Findings do not fail the run.
 | `car_in_wall`, `car_in_prop` | the body, 0.45 m smaller all round, stands in a building or a solid prop | the kerb's parked cars |
 | `person_in_car`, `person_in_wall` | his feet are 0.3 m (0.4 m) inside | the dead, the thrown, a vault |
 | `painted_over` | a car's card is drawn over somebody who stands in front of it | somebody behind it |
-| `glides` | a body goes 1 m or more on one drawing at 0.5 m/s or faster | a roll, a blow, a throw |
+| `glides` | a body goes 1 m or more on one drawing at 0.5 m/s or faster | a roll, a blow, a throw, a leap |
 | `pops` | somebody or something is there or gone from one tick to the next, or jumps, inside the picture | a change of hands (crowd to fighter), a door, a corpse |
 
 A new rule goes into `project/dev/scene_doctor/doctor_solid_rules.gd` (one tick) or `doctor_motion_rules.gd` (over

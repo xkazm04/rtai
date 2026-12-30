@@ -130,7 +130,7 @@ func _fighters(s: DoctorSample) -> void:
 		t.alive = h.alive() and not (cast != null and cast.hidden.has(h.id))
 		t.fades = not t.alive
 		var swings: bool = h.tell_left > 0 or h.swing_left > 0
-		t.busy = h.brain_owned or swings or _thrown(h, arena)
+		t.busy = h.brain_owned or swings or _thrown(h, arena) or _leaps(h, arena)
 		t.pose = _pose_of(h)
 		s.people.append(t)
 
@@ -146,7 +146,16 @@ func _pose_of(h: Fighter) -> int:
 		return 0
 	if cast.robots != null and ArenaRobotRigs.takes(h):
 		return DoctorPose.of_rig(cast.robots.rig_for(h.id))
+	var far: Sprite2D = cast.wave_cards.card_for(h.id) if cast.wave_cards != null else null
+	if far != null and far.is_visible_in_tree():
+		return DoctorPose.of_sprite(far)
 	return DoctorPose.of_rig(cast.rigs.rig_for(h.id))
+
+
+## A pouncer in the air, a winch on its line: an attack's one drawing carries the body.
+static func _leaps(h: Fighter, arena: CombatArena) -> bool:
+	var brain: NewFoeBrain = NewFoes.brain_for(arena, h) if h.alive() else null
+	return brain != null and brain.phase != NewFoeBrain.P_STALK
 
 
 static func _thrown(h: Fighter, arena: CombatArena) -> bool:
