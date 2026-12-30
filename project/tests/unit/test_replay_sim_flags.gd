@@ -95,6 +95,19 @@ func test_n44_rules_follow_the_header_across_promotion() -> void:
 	assert_true(LaunchArgs.on("--conductor-n43"))
 
 
+func test_n45_mends_follow_the_header_across_promotion() -> void:
+	for mode: String in ["on", "off"]:
+		var tape: ReplayLog = _record(["--n44=on", "--walk-in-n45=" + mode])
+		assert_eq(tape.save(_path), OK)
+		LaunchArgs.parse(["--n45=off" if mode == "on" else "--n45=on"])
+		assert_not_null(ControlsReplay.load_for_playback(_path))
+		assert_eq(LaunchArgs.value("--walk-in-n45"), mode)
+	assert_true(ReplayFlags.restore({"flags": ["--n44=on", "--n43=on", "--solid-n44=on"]}, []))
+	assert_true(LaunchArgs.on("--solid-n44"))
+	for flag: String in ["--street-wrecks-n45", "--torque-walls-n45", "--walk-in-n45"]:
+		assert_false(LaunchArgs.on(flag), "a tape from before plays without " + flag)
+
+
 func test_n43_rules_follow_the_header_across_promotion() -> void:
 	for mode: String in ["on", "off"]:
 		var tape: ReplayLog = _record(["--n43=on", "--conductor-n43=" + mode])
