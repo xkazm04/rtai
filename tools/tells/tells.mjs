@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Which foes can one not read? Stills of one kind out of a real fight, twenty of them chosen by rule and mixed for a
 // reader who is told nothing, and his answers against the truth.
-//   node tools/tells/tells.mjs shoot <kind>... [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--timeout=<s>] [--dry-run]
+//   node tools/tells/tells.mjs shoot <kind>... [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--with=<flag>[,<flag>]] [--timeout=<s>] [--dry-run]
 //        a kind is an enemies.json id, or a boss and his phase: kronk:1. Needs a window. One engine after the other.
 //   node tools/tells/tells.mjs sheet <kind>... [--seed=1] [--out=build/tells] [--blur=<px>]
 //        the twenty: <out>/read/<set>/01.jpg ... for the reader, <out>/truth/<kind>.json for nobody but the score
@@ -16,7 +16,7 @@ import { ROOT } from '../lib/repo.mjs';
 import { describe, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
 import { resolve as resolveEntry } from '../dev/entries.mjs';
 
-const USAGE = 'usage: node tools/tells/tells.mjs shoot|sheet <kind>... | score [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--blur=<px>] [--timeout=<s>] [--dry-run]';
+const USAGE = 'usage: node tools/tells/tells.mjs shoot|sheet <kind>... | score [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--with=<flag>] [--blur=<px>] [--timeout=<s>] [--dry-run]';
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const HOST = 'res://dev/tell_reader/tell_reader.tscn';
 export const TELLS = ['early', 'mid', 'late'];
@@ -26,13 +26,14 @@ export const WANT = { tell: 10, recovery: 5, walk: 5, blows: 8 };
 export const CALM = 10;
 
 export function parseArgv(argv) {
-  const o = { seed: 1, out: join(ROOT, 'build', 'tells'), seconds: 100, blows: 12, blur: 1.6, timeout: 200, 'dry-run': false };
+  const o = { seed: 1, out: join(ROOT, 'build', 'tells'), seconds: 100, blows: 12, blur: 1.6, timeout: 200, with: [], 'dry-run': false };
   const names = [];
   for (const a of argv) {
     const m = /^--([a-z-]+)(?:=(.+))?$/.exec(a);
     if (!m && !a.startsWith('-')) names.push(a);
     else if (m?.[1] === 'dry-run' && m[2] === undefined) o['dry-run'] = true;
     else if (m?.[1] === 'out' && m[2]) o.out = resolvePath(m[2]);
+    else if (m?.[1] === 'with' && m[2]) o.with = m[2].split(',');
     else if (['seed', 'seconds', 'blows', 'blur', 'timeout'].includes(m?.[1]) && Number(m[2]) >= 0) o[m[1]] = Number(m[2]);
     else return { error: `tells: bad argument ${a}` };
   }
@@ -49,7 +50,7 @@ export function launch(kind, cases, o, dir) {
   const own = boss ? [`--boss=${id}`, `--phase=${phase ?? 1}`] : [`--beat-crowd=${Array(c.crowd).fill(id).join('+')}`];
   return {
     scene: c.scene,
-    flags: [...c.flags, ...own, `--seed=${o.seed}`, ...cases.switches],
+    flags: [...c.flags, ...own, `--seed=${o.seed}`, ...cases.switches, ...(o.with ?? [])],
     env: { GTAI_TELLS_SCENE: c.scene, GTAI_TELLS_KIND: id, GTAI_TELLS_OUT: dir.replace(/\\/g, '/'), GTAI_TELLS_PHASE: boss ? phase ?? '1' : '0', GTAI_TELLS_TICKS: String(o.seconds * 60), GTAI_TELLS_BLOWS: String(o.blows) },
   };
 }

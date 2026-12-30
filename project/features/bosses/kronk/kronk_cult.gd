@@ -4,14 +4,23 @@ extends Node
 ## in place of KronkCultistView's one sliding card: they hobble in with their boots on the ground,
 ## raise the hook, strike, fold, and lie where they were beaten. They are drawn on two layers of
 ## their own, behind Kronk and before him, so his soot (KronkSeen) is not on them: theirs is
-## thinner, or they are one more heap of scrap.
+## thinner, or they are one more heap of scrap. Bronze is Rivet's alone, so beside a Kronk of soot
+## they are dirty cloth and iron with a pale steel hook. While one strikes from behind Kronk, the
+## giant is drawn thin over him (veil()).
 
 const FLAG: String = "--cult-walk-n45"
 const SHEET: StringName = &"cultist_parts"
-const PAINT: Dictionary[StringName, float] = {&"lum_k": 0.7, &"rust": 0.9, &"edge": 0.12}
+const PAINT: Dictionary[StringName, float] = {
+	&"lum_k": 0.64, &"rust": 0.2, &"edge": 0.2, &"warm_lo": 0.72, &"warm_hi": 0.85
+}
 const CHAIN_K: float = 0.75
 ## The hook is the brightest thing on him: it tells the blow.
 const GLEAM: float = 1.22
+const GLEAM_STEEL: float = 1.7
+## How thin Kronk is drawn over one who strikes behind him (the share of KronkCarriage.SEE_THROUGH),
+## and how fast it comes and goes (a tick).
+const THIN: float = 2.0
+const THIN_STEP: float = 0.12
 const SHADE: Color = Color(KronkDraw.INK, 0.28)
 
 ## A test or a dev scene pins the answer here: 1 on, 0 off, -1 = read the launch flags.
@@ -19,6 +28,8 @@ static var forced: int = -1
 
 var view: KronkBodyView = null
 var men: Dictionary[int, KronkCultFigure] = {}
+var gleam: float = GLEAM
+var _thin: float = 0.0
 var _layers: Array[Node2D] = []
 
 
@@ -33,6 +44,7 @@ static func attach(to: KronkBodyView, ground: Node2D) -> KronkCult:
 	var c: KronkCult = KronkCult.new()
 	c.name = &"kronk_cult"
 	c.view = to
+	c.gleam = GLEAM_STEEL if KronkSeen.on() else GLEAM
 	c._layer(ground, true)
 	c._layer(to, false)
 	to.add_child(c)
@@ -54,8 +66,23 @@ func step(ticks: int) -> void:
 		if not men.has(f.body.id):
 			men[f.body.id] = KronkCultFigure.new()
 		men[f.body.id].step(f, view.fight.now(), ticks)
+	_thin = move_toward(_thin, _struck_over(), THIN_STEP * float(ticks))
 	for n: Node2D in _layers:
 		n.queue_redraw()
+
+
+## 0 .. THIN: how much Kronk is drawn see-through, 1 for a Rivet behind him, more for a striker.
+static func veil(of: KronkBodyView) -> float:
+	return maxf(of.hides_rivet(), of._cult._thin * THIN if of._cult != null else 0.0)
+
+
+## 0..1: how much of a cultist who strikes now stands behind Kronk's drawing.
+func _struck_over() -> float:
+	var most: float = 0.0
+	for f: BossFight in view.adds.fights if view.adds != null else []:
+		if KronkCultPose.mood(f) in [KronkCultPose.Mood.TELL, KronkCultPose.Mood.BLOW]:
+			most = maxf(most, KronkCarriage.hides(view.fight, f.body.pos))
+	return most
 
 
 ## Those farther up the floor than Kronk, or the others, the farthest first.
@@ -70,10 +97,10 @@ func _draw_side(ci: Node2D, behind: bool) -> void:
 				list.append(f)
 	list.sort_custom(func(a: BossFight, b: BossFight) -> bool: return a.body.pos.y < b.body.pos.y)
 	for f: BossFight in list:
-		draw(ci, men[f.body.id], f)
+		draw(ci, men[f.body.id], f, gleam)
 
 
-static func draw(ci: CanvasItem, man: KronkCultFigure, f: BossFight) -> void:
+static func draw(ci: CanvasItem, man: KronkCultFigure, f: BossFight, shine: float = GLEAM) -> void:
 	var tex: Texture2D = KronkArt.tex(SHEET)
 	var see: float = man.alpha()
 	var r: float = f.body.radius_m * KronkDraw.PX * (1.1 if man.down < 0 else 1.4)
@@ -84,7 +111,7 @@ static func draw(ci: CanvasItem, man: KronkCultFigure, f: BossFight) -> void:
 		var box: Rect2 = KronkCultMarks.BOX[p.piece]
 		ci.draw_set_transform_matrix(p.xf.scaled_local(Vector2(k, k)))
 		var at: Rect2 = Rect2(-KronkCultMarks.PIVOT[p.piece], box.size)
-		var lit: float = GLEAM if p.piece == &"hook" else 1.0
+		var lit: float = shine if p.piece == &"hook" else 1.0
 		ci.draw_texture_rect_region(tex, at, box, Color(lit, lit, lit, see))
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 

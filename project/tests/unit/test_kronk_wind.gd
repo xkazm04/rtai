@@ -1,0 +1,96 @@
+extends GutTest
+## n45 kronk-sweep: off nothing is moved; on, the sweep winds the magnet up behind him, the backhand
+## lifts the claw, the swing is drawn where the sim hits, and what is over lies on the ground.
+
+const AT: Vector2 = Vector2(4.0, 0.0)
+
+var _fight: BossFight
+var _tick: int = 0
+
+
+func before_each() -> void:
+	KronkWind.forced = 1
+	var spec: BossSpec = BossSpec.shipped(&"kronk")
+	var reg: RngRegistry = RngRegistry.new(4)
+	_fight = BossFight.new(spec, reg.stream(spec.rng), Vector2.ZERO)
+	_fight.moves.bind(_fight, reg)
+	_fight.start()
+	_fight.body.facing = Vector2.RIGHT
+	_tick = 0
+
+
+func after_each() -> void:
+	KronkWind.forced = -1
+
+
+func _to(id: StringName, state: BossFight.State, t: int) -> void:
+	_fight.begin(_fight.spec.attacks[id], AT)
+	while _fight.state != state or _fight.t < t:
+		_tick += 1
+		@warning_ignore("return_value_discarded")
+		_fight.step(_tick, AT, 0.6)
+
+
+func _magnet() -> Vector3:
+	return KronkPoses.magnet(_fight)
+
+
+## Where the magnet is round from the aim (rad).
+func _round() -> float:
+	return _fight.aim.angle_to(Vector2(_magnet().x, _magnet().y) - _fight.body.pos)
+
+
+func test_the_sweep_winds_the_magnet_up_behind_him() -> void:
+	_to(KronkWind.SWEEP, BossFight.State.WINDUP, _fight.spec.attacks[KronkWind.SWEEP].windup / 2)
+	assert_gt(_magnet().z, KronkPoses.REST_H_M + 1.0, "off the ground, higher than he carries it")
+	assert_gt(absf(_round()), deg_to_rad(120.0), "behind him")
+	assert_lt(KronkCarriage.of(_fight, Vector2.LEFT).x, -20.0, "his trunk is thrown back too")
+	assert_eq(KronkTrunk.pose_of(_fight), &"wind" if BossPoseFlag.on() else &"")
+
+
+func test_the_swing_starts_and_runs_where_the_sim_hits() -> void:
+	var a: BossAttack = _fight.spec.attacks[KronkWind.SWEEP]
+	_to(KronkWind.SWEEP, BossFight.State.ACTIVE, 0)
+	for i: int in a.active:
+		var out: float = Vector2(_magnet().x, _magnet().y).distance_to(_fight.body.pos)
+		assert_almost_eq(out + KronkPoses.DISC_M, a.range_m, 0.01, "out to its reach")
+		assert_almost_eq(_magnet().z, KronkWind.LOW_M, 0.01, "low")
+		assert_lte(absf(_round()), deg_to_rad(a.arc_deg) * 0.5 + 0.01, "inside its fan")
+		_tick += 1
+		@warning_ignore("return_value_discarded")
+		_fight.step(_tick, AT, 0.6)
+
+
+func test_the_drawn_swing_never_jumps_from_the_last_tick_of_the_tell() -> void:
+	var a: BossAttack = _fight.spec.attacks[KronkWind.SWEEP]
+	_to(KronkWind.SWEEP, BossFight.State.WINDUP, a.windup - 1)
+	var before: Vector3 = _magnet()
+	_to(KronkWind.SWEEP, BossFight.State.ACTIVE, 0)
+	assert_lt(before.distance_to(_magnet()), 5.0)
+
+
+func test_after_a_blow_the_magnet_lies_and_he_hangs_over_it() -> void:
+	for id: StringName in [KronkWind.SWEEP, &"scrap_hurl"]:
+		_to(id, BossFight.State.RECOVER, 20)
+		assert_lt(_magnet().z, 1.0, "%s: on the ground" % id)
+		assert_gt(KronkCarriage.of(_fight, Vector2.LEFT).z, 25.0, "%s: sunk" % id)
+		_fight.state = BossFight.State.IDLE
+
+
+func test_the_backhand_lifts_the_claw_and_leaves_the_magnet() -> void:
+	var a: BossAttack = _fight.spec.attacks[KronkWind.BACKHAND]
+	_to(KronkWind.BACKHAND, BossFight.State.WINDUP, a.windup / 2)
+	assert_gt(KronkPoses.claw(_fight).z, 5.0, "over his head")
+	assert_almost_eq(_magnet().z, KronkPoses.REST_H_M, 0.01)
+	_to(KronkWind.BACKHAND, BossFight.State.ACTIVE, 0)
+	assert_almost_eq(KronkPoses.claw(_fight).z, KronkPoses.CLAW_H_M, 0.01, "it strikes low")
+
+
+func test_off_every_pose_is_the_old_one() -> void:
+	KronkWind.forced = 0
+	var a: BossAttack = _fight.spec.attacks[KronkWind.SWEEP]
+	_to(KronkWind.SWEEP, BossFight.State.WINDUP, a.windup - 1)
+	assert_lt(_magnet().z, 1.0, "the old tell: down on the ground")
+	assert_almost_eq(KronkPoses.claw(_fight).z, KronkPoses.CLAW_H_M, 0.001)
+	assert_false(KronkWind.rigid(_fight))
+	assert_eq(KronkWind.sag(_fight), 0.0)
