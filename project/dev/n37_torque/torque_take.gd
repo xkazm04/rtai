@@ -97,7 +97,20 @@ func _row(tick: int) -> Dictionary:
 		}
 	var ground: Vector2 = get_viewport().get_canvas_transform() * Vector2.ZERO
 	row["cam"] = [ground.x, ground.y]
+	row["adds"] = _adds()
 	return row
+
+
+## n45 guard-room: each standing helper: [id, state, ticks in it, his feet on the screen x, y].
+func _adds() -> Array[Array]:
+	var out: Array[Array] = []
+	for a: BossFight in hook.adds.fights:
+		if a.state != BossFight.State.DEFEATED:
+			var at: Vector2 = (
+				get_viewport().get_canvas_transform() * (a.body.pos * SimConst.PX_PER_M)
+			)
+			out.append([a.body.id, a.state, a.t, roundi(at.x), roundi(at.y)])
+	return out
 
 
 ## n39 unify: the duel's state this tick as the views read it (BossDuelState), for the takes.

@@ -1,0 +1,23 @@
+{
+  "doc": "n45 guard-room (--guard-room-n45): how a boss's helpers (King's guards, Kronk's cultists) stand round Rivet, features/bosses/guard_room.gd. Metres on the ground, degrees round Rivet. place_m: how far from him a helper's place is. side_deg: two helpers' places are at least this far apart round him; boss_deg: and this far from the boss's own side while the boss is within boss_near_m. behind_m: a helper with no side left comes in this far behind. body_x_m, body_y_m: the ground a helper needs so that his drawing stays clear of the next one (east-west, north-south: a body is drawn taller than wide, and the camera shortens the ground); boss_x_m, boss_y_m: half the ground the boss hides from the camera, whose middle lies boss_back_m north of his feet: nobody waits behind his drawing. turn_deg: he aims his walk at most this far ahead on the way round, so he goes round Rivet and not through him. reach_m: farther than this from Rivet he comes straight in, only lean_k metres toward his side for each metre forward, so he is in reach as soon as he ever was. hurry_k: a step aside on the way in comes on top of his pace towards Rivet, so he loses none of it, and whoever is not the nearest walks trail_k times his pace, because an outer lane is the longer way; both together at most hurry_k times. sidestep_mps: while he waits his turn with his arm up (BossBeat) he steps aside this fast when another body, or the boss's drawing, is in the way. plan_s: how often places are dealt.",
+  "rules": {
+    "behind_m": 1.4,
+    "body_x_m": 1.35,
+    "body_y_m": 1.95,
+    "boss_back_m": 1.1,
+    "boss_deg": 50,
+    "boss_near_m": 6,
+    "boss_x_m": 1.8,
+    "boss_y_m": 2.2,
+    "hurry_k": 1.3,
+    "lean_k": 0,
+    "place_m": 1.6,
+    "plan_s": 0.2,
+    "reach_m": 2.6,
+    "side_deg": 80,
+    "sidestep_mps": 2.4,
+    "trail_k": 1.1,
+    "turn_deg": 45
+  },
+  "schema": "gtai.guard_room/1"
+}
