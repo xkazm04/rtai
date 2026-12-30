@@ -52,7 +52,7 @@ The normal gauntlet shows no difference: in ten seeds only one cop was thrown fl
 
 ## Checks
 - **Lint:** all 23 checks pass at the commit of the final version.
-- **Unit:** the full suite on the first version: 8861 passed, 0 failed, 3 skipped; the run was still red, because the compile guard refused `flat_census.gd`. That is fixed and checked. On the final version: my own three files, 28 passed, 0 failed. The run of everything the fix reaches (`run_unit --changed=3296a7654`) got no engine from the machine's gate before the end: **not run**.
+- **Unit:** the full suite on the first version: 8861 passed, 0 failed, 3 skipped; the run was still red, because the compile guard refused `flat_census.gd`. That is fixed and checked. On the final version: everything the fix reaches (`run_unit --changed=3296a7654`), 190 passed, 0 failed. The full suite was not run again after the fix.
 - **Scenarios:** 54 of 54 that the branch reaches on the first version; the one the fix reaches (`react_line`) again on the final one.
 
 ## Outside my own folders
