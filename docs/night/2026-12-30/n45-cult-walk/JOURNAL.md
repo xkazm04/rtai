@@ -41,3 +41,14 @@ brighter.
 
 **08:08 the test of the outlines** found that a waiting man seen from behind holds his hook nearly as high as one who strikes (the very
 thing that misled the guards' first reader). The waiting hook is at the shoulder now, the striking one a head higher.
+
+**08:26 the stills.** The marks of the probe lay 60 px beside the men. Not his drawing: the window is 1600x900 over an 800-line picture,
+the probe counts in the latter. Times 1.125, and every mark lies at his feet.
+
+**08:33 the readers, twice.** The first two were right in 18 and 16 of 20. The third, on the old card, said that it was not blind: a
+sub-agent of the general kind sees the git log, and my last commit's title gives the answer away. All three set aside; three new ones
+of a kind that does not get the log, each asked first what it knew: 18 and 16 on, 15 off. Every miss on "on" stands behind Kronk.
+So the bar is met, but the old orange line did more on a still than I had thought.
+
+**08:40 the pair of films** (turtle bot, seed 11): he walks, waits with the hook at his shoulder, raises it, strikes. Sharp at play size.
+Unit (89) and scenarios (5) run once more on the committed code: all pass.
