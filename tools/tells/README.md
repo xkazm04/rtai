@@ -21,7 +21,10 @@ blows; nothing else is touched. Because tough foes live through blows that would
 kill them, a still counts only when its foe was not hit for 30 ticks (without that the robot gunner fell to 9 of 20, under dust). A walk is only asked about as near to Rivet as wind-ups begin, or distance alone would tell.
 
 **The reader** is a fresh agent for each kind. Give it `question.md` with the folder's name and nothing else: not the kind,
-not the truth's folder, not what the last one answered. It writes `answers.json` beside its pictures.
+not the truth's folder, not what the last one answered. Its answers go into `answers.json` beside its pictures.
+
+**The reader must be an `Explore` agent.** A general agent is shown the last commit titles and answers from them (n45 torque-walk threw away 18
+readings for it). It cannot write files: let it reply with the JSON list and save that as `answers.json` yourself.
 
 **What the number carries.** One reader a kind is one reading. A guesser gets about ten; 15 of 20 is the first number chance
 seldom reaches (one in fifty), and two kinds three points apart are equal. A still is not a fight: motion, sound and rhythm
