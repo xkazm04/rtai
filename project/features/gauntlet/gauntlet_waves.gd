@@ -163,6 +163,8 @@ func _fill(stage: ArenaStage, tick: int) -> void:
 		wave.walk_in = walk_in
 		if walk_in != null and _street != null:
 			walk_in.far_x = _street.window[-1].end_x()
+			if starting:
+				walk_in.berths.begin()
 		slots -= wave.spawn(stage, block, slots, tick, _run)
 		SquadEntry.flank(wave, stage.arena)  # n39 --squad-tactics: some come up behind him
 		if starting:

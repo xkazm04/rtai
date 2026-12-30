@@ -19,6 +19,8 @@ const KERB_IN_M: float = 1.3
 const CLOSE_M: float = 9.0
 const RUN_K: float = 1.4
 const ROW_M: float = 1.4
+## n45 spread-in: slower than this, nobody is sent the long way round.
+const ROUND_MPS: float = 2.8
 const SEEN: StringName = &"squad_entry_seen"
 const SENT: StringName = &"squad_entry_sent"
 const TAKERS: StringName = &"squad_entry_takers"
@@ -27,6 +29,8 @@ const TAKERS: StringName = &"squad_entry_takers"
 var inbound: Dictionary[int, bool] = {}
 ## n45 walk-in: the runners who stop elsewhere than CLOSE_M from him, and where.
 var close: Dictionary[int, float] = {}
+## n45 spread-in: the runners who keep their own line of the street on the way in, and which.
+var lines: Dictionary[int, float] = {}
 ## n45 walk-in: those still past the block's seam (a window wider than the block), and the seam.
 var beyond: Dictionary[int, bool] = {}
 var seam_x: float = INF
@@ -41,7 +45,10 @@ func send(foe: Fighter, stop_m: float, squad: ArenaSquad) -> void:
 	if _runs_in(squad.mind_for(foe)):
 		inbound[foe.id] = true
 		close[foe.id] = maxf(CLOSE_M, stop_m)
-	if foe.pos.x > pit.bounds.end.x or beyond.has(foe.id):
+		if SquadApproach.street(pit):
+			lines[foe.id] = foe.pos.y
+	# The first man out there has moved the bounds: the next is measured against the seam itself.
+	if foe.pos.x > minf(pit.bounds.end.x, seam_x) or beyond.has(foe.id):
 		if beyond.is_empty():
 			seam_x = pit.bounds.end.x
 		beyond[foe.id] = true
@@ -52,6 +59,13 @@ static func _runs_in(mind: SquadMind) -> bool:
 	var own: bool = mind.walker != null or mind.turret != null
 	own = own or mind.rocket != null or mind.shield != null
 	return not own and not NewFoes.is_kind(mind.agent.arch.id) and mind.agent.arch.speed_mps > 0.0
+
+
+## n45 spread-in: a kind that may come up the far end of the street: a gunman on quick feet. Fists,
+## ranks of shields, carriers and rooted guns come the way their block has them.
+static func goes_round(mind: SquadMind) -> bool:
+	var e: EnemyAgent = mind.agent
+	return _runs_in(mind) and not e.melee() and e.arch.speed_mps >= ROUND_MPS
 
 
 ## True while `foe` is on his way to the block from past its seam: the street does not hold him.
@@ -87,8 +101,10 @@ func note(pit: EnemyPit) -> void:
 			e.run_k = RUN_K
 		else:
 			e.run_k = 1.0
-			@warning_ignore("return_value_discarded")
+			@warning_ignore_start("return_value_discarded")
 			close.erase(e.id)
+			lines.erase(e.id)
+			@warning_ignore_restore("return_value_discarded")
 	inbound = still
 
 
@@ -100,8 +116,15 @@ static func paced(pit: EnemyPit, e: EnemyAgent, wanted: Vector2) -> Vector2:
 	return wanted * RUN_K
 
 
-## Where an inbound flanker runs: the spot CLOSE_M behind Rivet on its own bearing.
+## Where an inbound flanker runs: the spot CLOSE_M behind Rivet on its own bearing. A man with a
+## line of his own (n45) runs down it: straight at Rivet, all of them would meet on the way.
 func waypoint(e: EnemyAgent, pit: EnemyPit) -> Vector2:
+	if lines.has(e.id):
+		var near: float = close.get(e.id, CLOSE_M) - 1.0
+		var across: float = clampf(lines[e.id] - pit.rivet_pos.y, -near, near)
+		var ahead: float = sqrt(near * near - across * across)
+		var from: float = 1.0 if e.pos.x >= pit.rivet_pos.x else -1.0
+		return pit.rivet_pos + Vector2(from * ahead, across)
 	return pit.rivet_pos + pit.rivet_pos.direction_to(e.pos) * (CLOSE_M - 1.0)
 
 
@@ -112,6 +135,8 @@ static func flank(wave: GauntletLiveWave, arena: CombatArena) -> void:
 		return
 	if wave.spawn_point.is_valid() or not SquadApproach.street(squad.pit):
 		return  # a mode with its own spawn ring (survival), an arena: no street behind him
+	if wave.walk_in != null:
+		return  # n45: SquadWalkInBerths sends them round
 	var seen: int = wave.get_meta(SEEN, 0)
 	var sent: int = wave.get_meta(SENT, 0)
 	var takers: int = wave.get_meta(TAKERS, 0)
@@ -123,17 +148,12 @@ static func flank(wave: GauntletLiveWave, arena: CombatArena) -> void:
 		takers += 1
 		if takers % SHARE != 0 or sent + went >= MAX:
 			continue
-		var back: float = BACK_M if wave.walk_in == null else wave.walk_in.reach().x
-		var at: Vector2 = spot(squad.pit, arena.rivet.pos, sent + went, back)
+		var at: Vector2 = spot(squad.pit, arena.rivet.pos, sent + went)
 		if not at.is_finite():
 			continue
 		foe.pos = arena.walls.push_out(at, foe.radius_m) if arena.walls != null else at
 		foe.facing = foe.pos.direction_to(arena.rivet.pos)
 		squad.pit.tactics.entry.inbound[foe.id] = true
-		@warning_ignore_start("return_value_discarded")
-		squad.pit.tactics.entry.close.erase(foe.id)
-		squad.pit.tactics.entry.beyond.erase(foe.id)
-		@warning_ignore_restore("return_value_discarded")
 		squad.pit.tactics.entry.total += 1
 		went += 1
 	if went > 0:

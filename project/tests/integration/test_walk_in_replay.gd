@@ -49,12 +49,21 @@ func _record(mode: StringName) -> ReplayLog:
 				seen[foe.id] = true
 				var off: Vector2 = (foe.pos - w.session.stage.arena.rivet.pos).abs()
 				popped += int(off.x < HALF_M.x and off.y < HALF_M.y)
-	assert_true(w.over(), "%s: the wave can be won" % mode)
+	assert_true(w.over(), "%s: the wave can be won, left: %s" % [mode, _left(w)])
 	assert_gt(seen.size(), 5)
 	assert_eq(popped, 0, "%s: nobody is suddenly in the picture" % mode)
 	var log: ReplayLog = w.loop().finish_recording()
 	w.close()
 	return log
+
+
+func _left(w: WavePlay) -> PackedStringArray:
+	var left: PackedStringArray = []
+	for foe: Fighter in w.session.stage.arena.hostiles:
+		if foe.alive():
+			@warning_ignore("return_value_discarded")
+			left.append("%s %s" % [foe.archetype, foe.pos.snappedf(0.1)])
+	return left
 
 
 func _check(mode: StringName) -> void:
