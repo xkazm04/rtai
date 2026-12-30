@@ -30,3 +30,9 @@ by the same count: 0 held, and stays hardly longer than the stall.
 - "0 held": on seeds 1 to 30 yes, on 31 to 60 two were left (34, 45), both between his stopped car, a wall and the second cruiser.
 - "Stays hardly longer than the stall": mostly. The longest is 5.8 s (before: 12.6 s); some crash a second time and stall again.
 - The film scene with its camera on the cruiser never left Rivet. It is taken out; there is no film.
+
+## Round two, 17:58 to 18:43
+- The film scene works now: `CollectCallView.city_lean_m` moves the camera; `kick_px` is rewritten every frame.
+- Seen: it turns nearly on the spot (radius 2.3 m), and the drawn view swaps in one tick (1225 to 1226).
+- Tried 45 % of the lock first: a better arc on film (radius 4.2 m), 0 held on seeds 1 to 30, but my own unit test went red (two tries, not past the block). Taken back.
+- Cruisers in each other: traced seeds 8 and 14. Both go in forwards, beside a standing police car. Not the reversing.

@@ -1,7 +1,24 @@
 # n45 cruiser-loose: report
 
 Switch `--cruiser-loose-n45`, off by default, on under `--n45=on`; it needs `--car-loose-n45`. Worked 16:02 to 17:30 on 30 December 2026.
-**Not finished: there is no film or still pair, the scenarios did not run, and the wide unit run timed out at its end (see Checks).**
+Second round 17:58 to 18:43. The code is the form merged in `ff56b8aca`; round two adds a film scene and this text, no change of the game.
+
+## Round two: seen on film
+1. **Does it back out like a driver? Half.** Seed 2, one crash, looked at every 3rd to 12th tick, off and on. It rams the parked cars, steams, stands about 0.6 s,
+   then goes backwards out of the gap and drives on. But it **turns nearly on the spot**: 52 degrees over 2.1 m in 0.6 s, a radius of about
+   2.3 m for a car 4.6 m long. I saw no sideways slide. There is **one jerk**: between ticks 1225 and 1226 the drawn car changes from its front view to
+   its side view and the picture jumps by some 20 degrees. The view is chosen in the drawing, which I did not touch. No reversing lamps light.
+2. **Cruisers standing in each other: worse in time, not in number.** chase-clean's count, by car, seeds 1 to 30, final form: 7 pairs off, 7 on; 12.2 s off,
+   **24.3 s on**, 12.1 s of that seed 14 alone. In the two cases I traced (seeds 8 and 14) it is not the reversing: a cruiser drives *forwards* into the gap between
+   Rivet's stopped car and a standing police car and stays there. The other five pairs were not traced. Nothing mended.
+   The same count: cruisers sunk in kerb cars 6 off, 1 on; people in cars 12 cases off, 15 on (not looked into).
+3. **Quest 1 is not reached** because of `project/features/vehicles/vehicle_night.gd:36`, `if not svc.world.open_city(): return`: it stands before
+   `pursuit.track(svc)`, the only place that sends a cruiser. `open_city()` is false in `project/features/vehicles/vehicle_world.gd:107` and true only in
+   `project/boot/city_vehicle_world.gd:177`, the free roam. (Quest 1 does have a car service, through `ArenaCars`; it has no hunting cruiser.) Read, not run.
+4. **Tried and taken back: a gentler wheel** (45 % of the lock first). On film it is the better arc: 33 degrees over 2.4 m, radius about 4.2 m. But it failed
+   `test_it_backs_out_goes_round_and_hunts_on`: two tries instead of one, and it did not get past the block. Police cars in each other rose to 31.6 s.
+
+Film and stills, same seed, tick and camera: `seed2_on.mp4`, `seed2_off.mp4` (720p, 9 s), `seed2_still_on.jpg`, `seed2_still_off.jpg`, `frames.json` in the masters folder.
 
 ## Now against before
 1. A cruiser that has driven into parked cars steams for its 1.8 s, backs out, goes round them and hunts on. Before, it stood on the gas until
@@ -27,11 +44,11 @@ Switch `--cruiser-loose-n45`, off by default, on under `--n45=on`; it needs `--c
 
 ## Taken back
 - Reversing blindly until the road ahead is open: it hit the same parked cars again.
-- A film scene with the camera on the cruiser: the camera stayed on Rivet and I did not find out why.
+- Round two: the gentler wheel (above). Round one's film camera stayed on Rivet because the kick is rewritten every frame; the new scene leans the city camera instead.
 
 ## See it
 `node tools/dev/run.mjs project/dev/n39_vehicles/chase_probe.tscn --windowed --seed=2 --n45=on` (a cruiser crashes near him 17 s in; before: add
-`--cruiser-loose-n45=off`). I have not watched this myself.
+`--cruiser-loose-n45=off`). The film is `project/dev/chase_clean/cruiser_loose_film.tscn` with `--chase-film-at=953:901 --chase-film-from=975`.
 The count: `node tools/dev/run.mjs cruiser_loose_probe --loose-out=<abs .json> --loose-seeds=1-15 --n45=on`.
 
 ## Measured
@@ -52,8 +69,8 @@ Bot chases by car, wanted 3, 62 s, `--n45=on` on both sides. A stay is 2.5 s or 
 - On 31 to 60 the standing time hardly fell (167 to 155 s). Much of what is left is the 1.8 s stall plus backing out, now more often.
 - The two halves disagree on whether he gets further or less far, so I read no change in difficulty from them.
 - **Cruisers in each other: not proven clean.** My count rose from 27 to 37 over sixty chases (9.1 to 13.6 s). Most are touches of under half a second; 7.5 s
-  is one pair at the end of seed 15, bumper to bumper behind the caught Rivet. chase-clean's own count (seeds 1 to 30) gave 6 police pairs off and 6 on, and
-  cruisers sunk in kerb cars 6 off and 1 on, but with an earlier form of the switch; I did not repeat it with the last one.
+  is one pair at the end of seed 15, bumper to bumper behind the caught Rivet. chase-clean's own count (seeds 1 to 30) gave 6 police pairs off and 6 on,
+  but with an earlier form of the switch; round two repeated it with the last one (above).
 - Simulation of all cars, mean a tick, headless, up to two hunters: 1.02 ms off, 1.00 ms on (45 chases a side); no difference beyond noise. **Six cruisers were not measured**: the
   pursuit never sends more than two at once. Nor did I time the one look after a crash by itself.
 - Off: the state hash of every second equals the one from before my change on seeds 1 to 15, in the last form.
@@ -64,18 +81,24 @@ Bot chases by car, wanted 3, 62 s, `--n45=on` on both sides. A stay is 2.5 s or 
 - Unit, `--changed=int-n45`: every test ran and GUT's own summary says 9012 passed, 4 pending, none failed. But the runner hit its 600 s limit while GUT was
   closing and wrote no result file, so by the runner this is no pass. The seven car test files alone, afterwards: 45 passed, 0 failed.
 - Lint: all 23 checks pass (the commit hook, full).
-- **Scenarios: not run**, quest 1 included. That quest 1 is not reached rests on reading only: the pursuit acts only where `open_city()` is true.
+- Athena's gate over this same code at the merge: 9075 units, 73 scenarios with quest 1's, lint, all green.
+- Round two, after taking the wheel back: `test_cruiser_loose_n45` 6 of 6; `city_chase`, `vehicle_carnage`, `vehicle_drive` 3 of 3; **`test_crowd_readback` is red on this tree**, not from me (next section).
+  I did not run the quest scenarios again.
 
 ## Written outside my own folders
 - `project/data/tables/launch_flags.json` (the switch's row, which was missing), `docs/decisions.md` (one line), `tools/debt/accepted.jsonl` (4 lines),
   `project/tests/unit/test_cruiser_loose_n45.gd` (6 tests). Nothing was needed in `police/` or `roam_fight/`.
 
 ## Found, not mine
+- `test_no_shipped_script_reads_a_viewport_back_synchronously` fails since `n45-crowd-upright` was merged: `project/features/characters/crowd_upright_baker.gd` calls
+  `get_texture().get_image()`, which only `crowd_readback.gd` may.
 - Two cruisers stop bumper to bumper when they reach a stopped Rivet, partly in each other (seed 15, tick 1960): `project/features/vehicles/vehicle_pursuit_gap.gd` eases off only while closing.
 
 ## For the owner
-- Turn it on? **Not yet.** First the scenarios, chase-clean's count with the last form, and a look at it in the window. If those are clean, yes.
+- Turn it on? **Yes, I would.** A police car that frees itself beats one that spins its wheels until he is gone, and that is what the film shows. The price is a
+  turn that is too tight, and cruisers that stand in each other longer beside his stopped car.
 
 ## Still weak
 - Some cruisers crash again after getting out and stall a second time (seeds 4, 14, 19).
-- Nobody has seen it move: everything here is numbers.
+- The tight turn. The gentler wheel is the way, but it then needs a longer way back before it goes forward, or it does not get past a wide block.
+- One crash of one seed was filmed; the others are numbers.
