@@ -23,8 +23,7 @@ func _run() -> void:
 	var now: String = "on" if LaunchArgs.on("--block-men-n45") else "off"
 	var given: PackedStringArray = OS.get_cmdline_user_args()
 	var runs: Array[Dictionary] = []
-	var span: PackedStringArray = _args.text("--block-seeds", "1-20").split("-")
-	for s: int in range(int(span[0]), int(span[-1]) + 1):
+	for s: int in _seeds(_args.text("--block-seeds", "1-20")):
 		for arm: String in _args.text("--block-arms", now).split(","):
 			LaunchArgs.parse(given + PackedStringArray(["--block-men-n45=" + arm]))
 			runs.append(_one(s))
@@ -33,6 +32,15 @@ func _run() -> void:
 	var f: FileAccess = FileAccess.open(_args.text("--block-out"), FileAccess.WRITE)
 	var ok: bool = f != null and f.store_string(JSON.stringify(out, " ", false) + "\n")
 	get_tree().quit(0 if ok else 1)
+
+
+## `1-20`, or `3,5,8`.
+static func _seeds(text: String) -> PackedInt32Array:
+	var out: PackedInt32Array = []
+	for part: String in text.split(","):
+		var span: PackedStringArray = part.split("-")
+		out.append_array(range(int(span[0]), int(span[-1]) + 1))
+	return out
 
 
 func _one(seed_value: int) -> Dictionary:

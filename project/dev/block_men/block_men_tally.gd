@@ -29,6 +29,8 @@ var _ticks: int = 0
 var _in_mps: float = 0.0
 var _slowest: float = 0.0
 var _hp: float = 0.0
+## The car as last seen, and what it had lost by then: a wreck is no longer driven.
+var _car: VehicleBody = null
 
 
 func see(tick: int, city: CitySystem, block: CityRoadblock, svc: VehicleService) -> void:
@@ -45,6 +47,7 @@ func see(tick: int, city: CitySystem, block: CityRoadblock, svc: VehicleService)
 	if _open < 0:
 		return
 	_ticks += 1
+	_car = car
 	_slowest = minf(_slowest, car.speed())
 	for slot: int in cops:
 		var r: PackedFloat64Array = cops[slot]
@@ -66,7 +69,8 @@ func close(car: VehicleBody) -> void:
 		_shut(slot)
 	var row: Dictionary = {"tick": _tick, "block": _open, "ticks": _ticks}
 	row.merge({"at": [_at[_open].x, _at[_open].y], "v": snappedf(_in_mps, 0.1)})
-	row["hp"] = snappedf(car.hp_lost - _hp, 0.1) if car != null else -1.0
+	row["hp"] = snappedf(_car.hp_lost - _hp, 0.1)
+	row["ended"] = car == null
 	row["slowest"] = snappedf(_slowest, 0.1)
 	row["men"] = _done
 	passages.append(row)

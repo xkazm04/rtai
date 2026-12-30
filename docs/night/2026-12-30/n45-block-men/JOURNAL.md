@@ -18,3 +18,8 @@ Quest 1 mounts the same `CityHeat` with `quest_meter` set (`CityHeat.mount_quest
   officers who neither face, aim nor fire go to none, and nobody is run over on a straight line without having leapt.
 - Rejected on paper: giving the officers on the pavement the engaged order from the start. The sim sends an engaged officer to the last-seen point at a run,
   so he leaves the block at once, and on the road, in front of the car. Holding him with orders every tick makes him tremble by 6 cm a tick.
+- 19:48 first form (in the cruisers, out on the far side, aim, fire): nobody idle any more on seeds 1 to 10. Five officers still run over.
+- 20:01 the leap covers every officer near his car, and keeps its side: two men had jittered between left and right until the car had them.
+- 20:04 on film they stayed at the block when he left (the heat's sight ends at 10 m): they get strides after him by order.
+- 20:14 split into `BlockMen` and `BlockSteps`; seed 10 has the same hash before and after the split.
+- 20:20 the tally left out the health of a car wrecked at a block; mended, the seven seeds played again, same hashes. From here only proof.
