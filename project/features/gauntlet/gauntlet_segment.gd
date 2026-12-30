@@ -10,6 +10,10 @@ var crossing: Rect2
 var dressing: Dictionary
 var station: ArenaStation = ArenaStation.new()
 var spawns: Array[Vector2] = []
+## n45 road-ahead (RouteTail): only what lies west of this x is left of the block (INF = all of it),
+## and the metres of such a rest between this block and the next one.
+var cut_x: float = INF
+var rest_m: float = 0.0
 
 
 func _init(table: DataTable, row: Dictionary, x: float) -> void:
@@ -40,7 +44,7 @@ func road_bounds(radius: float) -> Rect2:
 	var top: float = bounds.position.y
 	var bottom: float = bounds.end.y
 	for prop: ArenaStation.Prop in station.props:
-		if prop.kind != "wall_high" or prop.size.x < length_m:
+		if not side_wall(prop):
 			continue
 		if prop.at.y < bounds.get_center().y:
 			top = maxf(top, prop.at.y + prop.size.y * 0.5)
@@ -49,5 +53,11 @@ func road_bounds(radius: float) -> Rect2:
 	return Rect2(start_x, top + radius, length_m, bottom - top - 2 * radius)
 
 
+## Where the next block begins.
 func end_x() -> float:
-	return start_x + length_m
+	return start_x + length_m + rest_m
+
+
+## A wall along the whole block: the street's edge.
+func side_wall(prop: ArenaStation.Prop) -> bool:
+	return prop.kind == "wall_high" and prop.size.x >= minf(length_m, cut_x - start_x)

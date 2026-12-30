@@ -10,6 +10,7 @@ extends RefCounted
 ## before. The same calls in the same order: the print is unchanged.
 
 const LAYERS: int = 3
+const CUT: StringName = &"cut"
 
 ## Block layer items drawn since the start (tests, the journal's count).
 var drawn: int = 0
@@ -44,9 +45,12 @@ func sync(parent: Node2D, window: Array[GauntletSegment], of: Object) -> void:
 			_items[block] = _make(block)
 		var items: Array[Node2D] = []
 		items.assign(_items[block])
+		var cut: bool = RouteTail.is_rest(block) and not items[0].has_meta(CUT)
+		if cut:  # n45 road-ahead: the block after it paints over its ground
+			items[0].set_meta(CUT, true)
 		for k: int in LAYERS:
 			_layers[k].move_child(items[k], i)
-			if all:
+			if all or cut:
 				items[k].queue_redraw()
 
 

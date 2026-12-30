@@ -1,6 +1,7 @@
 extends SceneTree
 ## Parity gate runner (NAT-06, TST-03): native CitySim vs the GDScript reference, then the same
-## run under the n45 tidy traffic, then with a planted mutation, which must be caught. Exits 0
+## run under the n45 tidy traffic and the n45 free-spot rules, then with a planted mutation, which
+## must be caught. Exits 0
 ## only when both real runs are exact AND the planted one fails; 2 when the native
 ## library is not loaded, or on an unknown argument.
 ## Usage: godot --headless --path project -s res://tests/parity/run_parity.gd
@@ -37,6 +38,11 @@ func _run(steps: int, out: String) -> int:
 	var tidy: Object = parity_script.new()  # n45: the tidy traffic's own rules
 	tidy.set("traffic", 1)
 	var tidy_exact: bool = tidy.call("run", ref_script.new(), native_script.new(), steps, -1)
+	var crews: Object = parity_script.new()  # n45: the free-spot rules over the tidy traffic
+	crews.set("traffic", 1)
+	crews.set("free_spot", 1)
+	var crews_exact: bool = crews.call("run", ref_script.new(), native_script.new(), steps, -1)
+	crews_exact = crews_exact and crews.get("got_out") > 0
 	var planted: Object = parity_script.new()
 	var caught: bool = not planted.call(
 		"run", ref_script.new(), native_script.new(), steps, steps >> 1
@@ -44,13 +50,17 @@ func _run(steps: int, out: String) -> int:
 	var res: Dictionary = real.get("result")
 	res["planted_mutation_caught"] = caught
 	res["tidy_traffic_exact"] = tidy_exact
+	res["free_spot_exact"] = crews_exact
+	res["free_spot_out_ticks"] = crews.get("got_out")
+	var crews_res: Dictionary = crews.get("result")
+	res["free_spot_first_mismatch_step"] = crews_res.get("first_mismatch_step", -1)
 	var tidy_res: Dictionary = tidy.get("result")
 	res["tidy_first_mismatch_step"] = tidy_res.get("first_mismatch_step", -1)
 	var planted_res: Dictionary = planted.get("result")
 	res["planted_first_mismatch_step"] = planted_res.get("first_mismatch_step", -1)
 	printerr("run_parity: %s" % JSON.stringify(res))
 	_write(out, res)
-	return 0 if exact and tidy_exact and caught else 1
+	return 0 if exact and tidy_exact and crews_exact and caught else 1
 
 
 func _write(out: String, res: Dictionary) -> void:

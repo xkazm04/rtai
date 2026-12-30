@@ -184,9 +184,10 @@ func forget(id: int) -> void:
 
 func _put(i: int, who: Fighter, kind: BodyPlan.Kind) -> void:
 	var at: Vector2 = who.pos * SimConst.PX_PER_M
+	rigs.meet(_last.has(who.id))
+	var f: RigFeed = rigs.feed
 	var vel: Vector2 = (at - _last.get(who.id, at)) * float(SimClock.TICK_RATE)
 	_last[who.id] = at
-	var f: RigFeed = rigs.feed
 	@warning_ignore("return_value_discarded")
 	f.put(i, who.id, kind, at, vel)
 	f.face[i] = who.facing.angle()
@@ -255,7 +256,7 @@ func _rivet_clips(f: RigFeed) -> void:
 		var arm: int = STRIKE_ARMS[mini(m.hit_index - 1, STRIKE_ARMS.size() - 1)]
 		f.clip[0] = RigClips.Clip.STRIKE
 		f.clip_arg[0] = RigInput.pack_hit(h, arm, m.tick_in)
-		RivetHalves.tell_hit(rigs.rig_for(stage.arena.rivet.id), m.hit_index)  # n43
+		RivetCut.tell(rigs.rig_for(stage.arena.rivet.id), m)  # n43 halves, n45 the side
 	_strikes_seen = m.starts
 	if pilot.shock.discharges != _shocks_seen:  # the discharge: both claws thrust
 		f.clip[0] = RigClips.Clip.STRIKE

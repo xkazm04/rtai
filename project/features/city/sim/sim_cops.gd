@@ -25,6 +25,8 @@ func _init(state: CitySimState, flow: CitySimFlow, police: CitySimPolice) -> voi
 ## One live, standing cop's step (CityCore::cop after its dead/down checks).
 func step(people: CitySimPeople, i: int, dt: float, tgx: float, tgy: float) -> void:
 	if _police.level >= 0:
+		if _s.mode[i] == SimConst.M_OUT and CitySimCarCrew.out(_s, people, i, dt):
+			return  # n45: still getting out of his car
 		if (_s.flags[i] & SimConst.F_ENGAGED) == 0:
 			if _s.mode[i] == SimConst.M_AIM:
 				_s.mode[i] = SimConst.M_WALK  # released mid-tell (wk 04 AI-08)

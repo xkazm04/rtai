@@ -147,3 +147,76 @@ func test_init_is_the_old_traffic() -> void:
 	var sim: CitySimRef = _sim(1)
 	sim.init(7)
 	assert_false(sim._s.tidy)
+
+
+func _person(sim: CitySimRef, at: Vector2, way: Vector2) -> int:
+	var spec: Array = [SimConst.K_PED, at.x, at.y, way.x, way.y, 0, SimConst.F_CROSSING, 1.3]
+	return sim.spawn(PackedFloat64Array(spec + [0.0, 0]))
+
+
+## no-standoff: the jam at Turf A. Somebody who crossed the road walked on the spot against the side
+## of a waiting car, and the car took him for somebody before its nose: neither ever moved again.
+func test_a_man_at_a_cars_side_does_not_hold_it() -> void:
+	var sim: CitySimRef = _sim(1)
+	_car(sim, CAM.x)
+	var man: int = _person(sim, Vector2(CAM.x + 0.1, LANE + 1.36), Vector2.UP)
+	for i: int in 240:
+		sim.step(SimClock.TICK_DT, CAM.x, CAM.y, CAM.x, CAM.y)
+	assert_gt(sim._s.px[0], CAM.x + 15.0, "the car drove off")
+	assert_ne(sim._s.mode[man], SimConst.M_DEAD, "past him, not over him")
+
+
+## The car cannot move (an obstacle before it): he stops short of it and goes back to his kerb.
+func test_a_man_held_by_a_standing_car_turns_back() -> void:
+	var sim: CitySimRef = _sim(1)
+	sim.set_obstacles(PackedFloat64Array([CAM.x + 6.0, LANE, CAM.x + 6.0, LANE - 4.0]))
+	_car(sim, CAM.x)
+	var man: int = _person(sim, Vector2(CAM.x, LANE + 3.0), Vector2.UP)
+	var nearest: float = INF
+	assert_almost_eq(CitySimPeopleYield.WAIT_S, 3.0, 2.0, "a few seconds, not a moment, not a jam")
+	for i: int in 600:
+		sim.step(SimClock.TICK_DT, CAM.x, CAM.y, CAM.x, CAM.y)
+		nearest = minf(nearest, sim._s.py[man] - sim._s.py[0])
+	assert_gt(nearest, 1.35, "never against its side")
+	assert_gt(sim._s.py[man], LANE + 3.0, "back the way he came")
+
+
+## Let in and then held before the junction, it lets the others go first after 3 s.
+func test_a_car_held_outside_the_junction_gives_its_turn_back() -> void:
+	var sim: CitySimRef = _sim(1)
+	_car(sim, CAM.x)
+	sim._s.ndir[0] = E
+	sim._s.jx[0] = CAM.x + 10.0
+	sim._s.jy[0] = ROAD_Y
+	sim._s.res[0] = 5
+	sim._s.sx[0] = 0.0
+	sim.set_obstacles(PackedFloat64Array([CAM.x + 6.0, LANE, CAM.x + 6.0, LANE - 4.0]))
+	var gave: int = -1
+	for i: int in 240:
+		sim.step(SimClock.TICK_DT, CAM.x, CAM.y, CAM.x, CAM.y)
+		if gave < 0 and sim._s.res[0] == -1:
+			gave = i
+	assert_between(gave, 179, 183)
+
+
+## A full exit for a moment, or another way at the same junction, does not send it to the back.
+func test_the_wait_at_a_junction_is_kept() -> void:
+	var sim: CitySimRef = _sim(1)
+	var cross: CitySimCarCross = sim._cars._tidy.cross
+	var j: Vector2 = Vector2(460.0, ROAD_Y)
+	_car(sim, j.x - 14.0)
+	var spec: Array = [SimConst.K_CAR, j.x - 2.0, j.y - 14.0, 0.0, 1.0, 0, 0, 12.0, j.x - 2.0, S]
+	assert_eq(sim.spawn(PackedFloat64Array(spec)), 1)
+	for i: int in 2:
+		sim._s.ndir[i] = sim._s.dir[i]
+		sim._s.t1[i] = sim._s.dir[i]
+		sim._s.jx[i] = j.x
+		sim._s.jy[i] = j.y
+		sim._s.sx[i] = 0.0
+	sim._s.t2[1] = 9.0
+	sim._h.build(j.x, j.y)
+	cross._r.begin(0)
+	assert_true(cross.taken(0), "the other has waited longer")
+	sim._s.sx[1] = 1.0
+	assert_false(cross.taken(0), "but its exit is full: this one goes")
+	assert_eq(sim._s.t2[1], 9.0)

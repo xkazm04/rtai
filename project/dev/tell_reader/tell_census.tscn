@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/tell_reader/tell_census.gd" id="1_census"]
+
+[node name="TellCensus" type="Node"]
+script = ExtResource("1_census")

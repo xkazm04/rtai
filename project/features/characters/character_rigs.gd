@@ -16,6 +16,9 @@ const HALF_RATE: int = 8
 ## At arena zoom (64 px/m) the rigs are large and few: no quarter tier (past HALF_RATE: half rate).
 const ARENA_ZOOM: float = 1.9
 const RADIUS_M: float = 14.0
+## n45 (--free-spot-n45): who has a rig keeps it this far. At RADIUS_M, inside the picture, an
+## officer on the line turned into the crowd's small flat drawing and back.
+const HOLD_M: float = 17.5
 ## The nearest-N selection (a GDScript scan of the whole feed, ~0.1 ms in a riot) runs every
 ## SELECT_EVERY calls; between, the kept rigs only find their rows again (a native find).
 const SELECT_EVERY: int = 4
@@ -41,6 +44,10 @@ var ticks_stepped: int = 0
 var corpse_hold_ticks: int = RigSelect.HOLD_NO_ATLAS
 var rest: StreetDeadRest = StreetDeadRest.new()
 
+## Actors who get a rig out to HOLD_M though they have none yet (officers getting out of a car).
+var wanted: Dictionary[int, bool] = {}
+
+var _hold: bool = LaunchArgs.on("--free-spot-n45")
 var _clock: SimClock = null
 var _last_tick: int = 0
 var _pool: RigPool = RigPool.new()
@@ -106,6 +113,13 @@ static func rate_of(r: int, view_zoom: float = 1.0) -> int:
 	return 2 if r < HALF_RATE or view_zoom >= ARENA_ZOOM else 4
 
 
+## A row the host is about to put. n45 (--free-spot-n45): somebody new, whom no crowd draws, is
+## picked at once (an officer turning from crowd into fighter was gone until the next pick).
+func meet(known: bool) -> void:
+	if not known and _hold:
+		_select_in = 0
+
+
 func full_row(i: int) -> bool:
 	return i < _full.size() and _full[i] == 1
 
@@ -147,7 +161,12 @@ func _assign() -> void:
 	if not ViewMode.shared().cards:  # top's atlas corpse is a drawn body: flat views stay as they were
 		pins.clear()
 	var chosen: PackedInt32Array = rest.free_of(
-		RigSelect.nearest(feed, focus, RADIUS_M * PX_PER_M, MAX_FULL, pins), feed
+		(
+			_held(pins)
+			if _hold
+			else RigSelect.nearest(feed, focus, RADIUS_M * PX_PER_M, MAX_FULL, pins)
+		),
+		feed
 	)
 	@warning_ignore("return_value_discarded")
 	_full.resize(feed.count)
@@ -171,6 +190,18 @@ func _assign() -> void:
 		if not _by_actor.has(actor):
 			_by_actor[actor] = _acquire(i)
 		RigInput.apply(_by_actor[actor], feed, i)
+
+
+## The nearest within HOLD_M, less those past RADIUS_M who neither have a rig nor are wanted.
+func _held(pins: Dictionary[int, int]) -> PackedInt32Array:
+	var out: PackedInt32Array = PackedInt32Array()
+	var near: float = RADIUS_M * PX_PER_M
+	for i: int in RigSelect.nearest(feed, focus, HOLD_M * PX_PER_M, MAX_FULL, pins):
+		var known: bool = _by_actor.has(feed.ids[i]) or wanted.has(feed.ids[i])
+		if known or feed.pos[i].distance_to(focus) <= near or feed.kinds[i] == BodyPlan.Kind.RIVET:
+			@warning_ignore("return_value_discarded")
+			out.append(i)
+	return out
 
 
 ## Between selections the feed is rebuilt (rows move): each kept rig finds its row by actor id

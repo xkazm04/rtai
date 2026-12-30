@@ -82,7 +82,7 @@ func wave_timeout_ticks(wave: int) -> int:
 
 
 func current() -> GauntletSegment:
-	return window[0 if index == 0 else 1]
+	return window[0 if index == 0 else 1 + int(RouteTail.is_rest(window[1]))]
 
 
 func _append(x: float) -> void:
@@ -94,8 +94,8 @@ func _append(x: float) -> void:
 func advance_to(x: float) -> bool:
 	var before: int = index
 	while x >= current().end_x():
-		if window.size() == 3:
-			window.remove_at(0)
+		if index > 0:
+			RouteTail.retire(window)
 		index += 1
 		_append(window[-1].end_x())
 	return index != before

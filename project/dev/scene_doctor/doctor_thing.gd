@@ -49,6 +49,9 @@ var busy: bool = false
 var fades: bool = false
 ## A car drawn over the people (else under them).
 var over_people: bool = false
+## Drawn parts that have to hang together (1 = one drawing) and the air (px) between them.
+var parts: int = 1
+var gap_px: float = 0.0
 ## Never moves: parked at the kerb by the city's map.
 var fixed: bool = false
 

@@ -1168,6 +1168,24 @@
       "sim": false,
       "status": "live"
     },
+    "cult_walk_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 switches",
+      "default": "off",
+      "flag": "--cult-walk-n45",
+      "kind": "experiment",
+      "lane": "n45-cult-walk",
+      "note": "Kronk's cultists walk, strike and fall with bodies of their own instead of one sliding card; drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "cut_face": {
       "added": "2026-12-02",
       "area": "03",
@@ -2651,6 +2669,24 @@
       "status": "live",
       "values": [
         "",
+        "off",
+        "on"
+      ]
+    },
+    "kings_men_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 switches",
+      "default": "off",
+      "flag": "--kings-men-n45",
+      "kind": "experiment",
+      "lane": "n45-kings-men",
+      "note": "King's gang leap off his car and leave their places empty, the riders look at Rivet, the decree's buff shows on their bodies; drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
         "off",
         "on"
       ]

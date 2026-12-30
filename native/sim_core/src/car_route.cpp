@@ -41,6 +41,8 @@ void CityCore::car(int i, double dt, double tgx, double tgy) {
 	v_[i] = c.vv;
 	phase_[i] += c.vv * dt;
 	if (heat_level_ >= 0 && kind_[i] == K_PCAR) car_unload(c);
+	if (crew_[i] > 0) crew_step(c, dt);
+	if (free_spot_ && in_picture(i)) return;  // n45: it goes when nobody sees it go
 	if ((stuck_[i] > 8.0 && tier_[i] == 1) || stuck_[i] > 20.0) {
 		// n18: under heat an idle police car is traffic; promoted or not, a jam must clear
 		bool idle_p = heat_level_ >= 0 && kind_[i] == K_PCAR && (flags_[i] & (F_ENGAGED | F_PARKED)) == 0;
@@ -67,12 +69,13 @@ void CityCore::car_plan(Car &c, double tgx, double tgy) {
 		double icy = std::floor(ay / 8.0) * 8.0 + 4.0;
 		int pick = car_pick(c, icx, icy, tgx, tgy);
 		ndir_[i] = pick;
-		jx_[i] = icx;
-		jy_[i] = icy;
 		if (tidy_) {
 			t1_[i] = (double)c.d;
-			t2_[i] = sx_[i] = 0.0;
+			if (jx_[i] != icx || jy_[i] != icy) t2_[i] = 0.0;  // another way at the same one keeps its wait
+			sx_[i] = 0.0;
 		}
+		jx_[i] = icx;
+		jy_[i] = icy;
 		nlane_[i] = ((pick == 0 || pick == 2) ? icy : icx) + LANE_OFF[pick];
 	} else if (dead_end(tc) && (!c.tidy || tidy_turn_back(c))) {
 		double centre = lane_[i] - LANE_OFF[c.d];

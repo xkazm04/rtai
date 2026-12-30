@@ -11,6 +11,11 @@ import { anomalies, laneOf, line, markBase, offCase, report, spansTop } from './
 
 const CFG = JSON.parse(readFileSync(join(ROOT, 'tools/night/play_pass.json'), 'utf8'));
 const LANES = { foeLanes: CFG.foe_lanes, modeLanes: CFG.mode_lanes };
+// The night the smoke's arms name and the flag of the line before it, read, so that a new night breaks no test here.
+const SMOKE = JSON.parse(readFileSync(join(ROOT, 'tools/night/smoke.json'), 'utf8'));
+const ON = `--${SMOKE.night}=on`;
+const OFF = `--${SMOKE.night}=off`;
+const BEFORE = SMOKE.arms.off[0];
 const ok = (more = {}) => ({ id: 'gauntlet', key: 'gauntlet@on', state: 'ok', seconds: 90, errors: [], errorAt: {}, hitches: { settled: 0, foreign: 0, count: 0, worst: null }, ...more });
 const ep = (kind, more = {}) => ({ kind, tick: 600, ticks: 240, ...more });
 
@@ -79,7 +84,7 @@ test('the CLI: plays each case windowed with a watch file, reads it, writes the 
   const code = await main(['--only=gauntlet,arena:king', '--frames=300', `--out=${join(dir, 'o')}`, `--report=${join(dir, 'pp.md')}`], say);
   assert.equal(code, 0);
   assert.equal(calls.length, 2);
-  assert.ok(calls.every((c) => c.opts.headless === false && c.args.includes('--n44=on') && c.args.some((a) => a.startsWith('--play-watch='))));
+  assert.ok(calls.every((c) => c.opts.headless === false && c.args.includes(ON) && c.args.some((a) => a.startsWith('--play-watch='))));
   assert.ok(calls[0].args.includes('--waves=5'), 'the soak\'s swaps: the gauntlet plays on');
   assert.match(lines.at(-1), /^play-pass: DONE: 2 run\(s\), 0 failed; idle-in-reach 1/);
   assert.match(readFileSync(join(dir, 'pp.md'), 'utf8'), /- \*\*foes\*\*: gauntlet@on: a lobber stood idle/);
@@ -87,13 +92,13 @@ test('the CLI: plays each case windowed with a watch file, reads it, writes the 
   calls.length = 0;
   assert.equal(await main(['--only=gauntlet,arena:king', '--frames=300', '--recheck-off', `--out=${join(dir, 'o2')}`, `--report=${join(dir, 'pp2.md')}`], say), 0);
   assert.equal(calls.length, 3, 'only the case with an anomaly plays again');
-  assert.ok(calls[2].args.includes('--n44=off') && calls[2].args.includes('--n43=on') && !calls[2].args.includes('--n44=on'));
+  assert.ok(calls[2].args.includes(OFF) && calls[2].args.includes(BEFORE) && !calls[2].args.includes(ON));
   assert.ok(calls[2].args.some((a) => /gauntlet_on\.off\.watch\.json$/.test(a)), 'its own watch file');
   assert.match(readFileSync(join(dir, 'pp2.md'), 'utf8'), /a lobber stood idle .*\(also with the night off: not the night's\)/);
   writeFileSync(join(dir, 'cases.json'), JSON.stringify([{ id: 'roam-take', entry: 'res://dev/arena/arena.tscn', flags: ['--bot=pit'] }]));
   lines.length = 0;
   assert.equal(await main(['--list', `--cases=${join(dir, 'cases.json')}`], say), 0);
-  assert.ok(lines.some((l) => /^roam-take@on\s+res:\/\/dev\/arena\/arena\.tscn -- --bot=pit --n44=on$/.test(l)), 'a lane\'s scene from --cases, the night on');
+  assert.ok(lines.some((l) => /^roam-take@on\s+res:\/\/dev\/arena\/arena\.tscn -- --bot=pit /.test(l) && l.endsWith(` ${ON}`)), 'a lane\'s scene from --cases, the night on');
   assert.equal(await main(['--cases=nope.json'], say), 2);
   calls.length = 0;
   assert.equal(await main(['--list'], say), 0);

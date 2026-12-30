@@ -29,6 +29,10 @@ node tools/dev/run.mjs dev/arena/arena.tscn --windowed --timeout=900 -- --rigs -
 - **The cult** (`kronk_cultist`, phase adds). Hooded scrap-robots walk in from the yard's
   corners. Each standing cultist adds two chunks to the halo (up to 10) and makes it regrow
   faster. Cutting them down is part of the duel: it is how the halo thins.
+  Under `--cult-walk-n45` (view only) they are bodies of their own (`KronkCult`, painted parts in
+  `art/cultist_parts.png`): boots that stand while he passes over them, the hook high and back for the
+  last 22 ticks before the blow, low after it, a heap where he was beaten. All sides at once:
+  `node tools/dev/run.mjs project/dev/cult_walk/cult_walk.tscn --windowed`.
 - **The pull** (`KronkHook.drag`, `kronk.json pull`). The magnet turns on across a fan; a Rivet
   caught in it is dragged toward Kronk at 20 m/s until he is 5.2 m from Kronk's centre, where a
   blow follows. A roll during the drag breaks the grip; solid cover (the scrap heaps) stops it.

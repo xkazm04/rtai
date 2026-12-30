@@ -28,6 +28,7 @@ const KINDS: Dictionary[StringName, Array] = {
 	&"stop": [6, 1.0, 20.0, 7.0],
 	&"skid": [2, 0.7, 10.0, 5.0],
 	&"land": [12, TAU, 30.0, 7.5],
+	&"drop": [9, TAU, 26.0, 6.5],
 	&"tyre_dust": [1, 1.1, 16.0, 6.0],
 	&"steam": [2, 0.9, 26.0, 6.0],
 }
@@ -46,6 +47,7 @@ const CUES: Dictionary[StringName, StringName] = {
 	&"push": &"footstep",
 	&"stop": &"footstep",
 	&"land": &"ghost_press_land",
+	&"drop": &"footstep",
 	&"tyre": &"tyre_screech",
 	&"clang": &"hit_metal",
 }

@@ -89,6 +89,12 @@ public:
 	int heat_level() const { return heat_level_; }
 	// n45 tidy traffic (car_tidy.cpp, car_cross.cpp): 0 = before (init's value), 1 = on.
 	void set_traffic(int mode) { tidy_ = mode == 1; }
+	// n45 free spot (car_crew.cpp): 1 = a stuck car leaves only out of the picture and a police
+	// car's crew gets out at its doors, one after the other; 0 = before (init's value).
+	void set_free_spot(int mode) { free_spot_ = mode == 1; }
+	// Officer i, just spawned in a car, walks to (x, y) before anything else (M_OUT); `late` s of
+	// his first round's delay are already over. car_crew.cpp.
+	void get_out(int i, double x, double y, double late);
 	// The heat ladder's tune (PT_LEN doubles, PT_FOOT0..PT_WALK_V; data/tables/heat.json `city`),
 	// a sim input kept across init(). police.cpp.
 	void set_police(const double *tune, int n);
@@ -169,6 +175,9 @@ private:
 	int32_t ff_stats_[FS_LEN] = {};
 	int heat_level_ = -1;
 	bool tidy_ = false;
+	bool free_spot_ = false;
+	double camx_ = 0.0, camy_ = 0.0;  // the bubble's centre of this step
+	uint8_t crew_[CAP];  // officers still in a parked police car (sy_: s to the next one)
 	double heat_x_ = 0.0, heat_y_ = 0.0;
 	// n18 living police (police.cpp): the ladder's tune and the search at the last-seen point
 	double pol_[PT_LEN] = {0.0, 3.0, 4.0, 6.0, 10.0, 3.0, 1.4, 2.0, 12.0, 4.0, 4.0, 6.0, 8.0};
@@ -203,6 +212,8 @@ private:
 	int query(double x, double y, int r, int *out) const;  // hash.cpp
 	void ped(int i, double dt);                       // people.cpp
 	void ped_walk(int i, double x, double y, double &dx, double &dy, double &spd);
+	void ped_yield(int i, double dt, double &dx, double &dy, double &spd);  // people_yield.cpp
+	bool ped_car_ahead(int i, double dx, double dy);  // people_yield.cpp
 	void ped_flee(int i, double dt, double x, double y, double &dx, double &dy);
 	void ped_riot(int i, double dt, double x, double y, double &dx, double &dy);
 	void cop(int i, double dt, double tgx, double tgy);
@@ -212,6 +223,9 @@ private:
 	void police_release();                            // police.cpp
 	double car_police_speed(const Car &c, double vdes) const;  // police.cpp (heat 2)
 	void car_unload(const Car &c);                    // police.cpp (heat 2)
+	bool in_picture(int i) const;                     // car_crew.cpp (n45 free spot)
+	void crew_step(const Car &c, double dt);          // car_crew.cpp
+	bool cop_out(int i, double dt);                   // car_crew.cpp
 	void cop_heat(int i, double dt, double tgx, double tgy);  // police.cpp
 	void cop_aim(int i, double dt, double tgx, double tgy);   // police.cpp (wk 04 AI-08)
 	void cop_shot(int i, double x, double y, double ax, double ay);  // police.cpp
@@ -246,6 +260,7 @@ private:
 	double tidy_ahead(const Car &c) const;            // car_cross.cpp
 	bool tidy_turn_back(Car &c);                      // car_cross.cpp
 	void cross_admit(Car &c, double dt);              // car_cross.cpp
+	void cross_give_back(Car &c, double dist, double dt);  // car_cross.cpp
 	bool cross_first(const Car &c, double dist);      // car_cross.cpp
 	bool cross_room(const Car &c);                    // car_cross.cpp
 	bool cross_taken(const Car &c);                   // car_cross.cpp

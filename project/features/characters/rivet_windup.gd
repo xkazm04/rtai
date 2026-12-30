@@ -62,6 +62,9 @@ static func left_drawn(weapon: StringName) -> bool:
 ## left strip (`path`; a walk grid, a reload or a knock keeps its own) and the weapon has one, else
 ## `path`.
 static func path_or(rig: CutRig, art: String, weapon: StringName, path: String) -> String:
+	var cut: String = RivetCut.path_of(rig, art, weapon)  # n45: the katana's drawn cut
+	if cut != "":
+		return cut
 	if LEFT_LONG_GUNS.has(weapon) and not RivetReload.on(rig) and RivetFrames.oct_of(rig) == 4:
 		if (
 			path.ends_with("_left.png")

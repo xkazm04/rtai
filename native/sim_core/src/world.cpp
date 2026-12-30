@@ -25,6 +25,7 @@ void CityCore::init(int64_t seed) {
 	std::memset(mode_, 0, sizeof(mode_));
 	std::memset(variant_, 0, sizeof(variant_));
 	std::memset(flags_, 0, sizeof(flags_));
+	std::memset(crew_, 0, sizeof(crew_));
 	for (int i = 0; i < CAP; i++) {
 		px_[i] = py_[i] = hx_[i] = hy_[i] = v_[i] = vmax_[i] = phase_[i] = 0.0;
 		t1_[i] = t2_[i] = sx_[i] = sy_[i] = lane_[i] = nlane_[i] = 0.0;
@@ -45,6 +46,7 @@ void CityCore::init(int64_t seed) {
 	ff_ticks_ = 0;
 	heat_level_ = -1;
 	tidy_ = false;
+	free_spot_ = false;
 	heat_x_ = heat_y_ = 0.0;
 	pol_cx_ = pol_cy_ = 0;
 	pol_level_ = -1;

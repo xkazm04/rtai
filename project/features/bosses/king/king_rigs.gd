@@ -32,19 +32,17 @@ const HORN_TURN: float = 0.35
 const HORN_K: float = 2.2
 const HORN_Z: int = 40
 const RAISE_IN_TELL: Array[StringName] = KingPoses.RAISE_IN_TELL
-## A downed add lies this long, then inks out and sinks into its oil over ADD_FADE_S (the
-## arena's CorpseFade look: never alpha, the part print discards it), then leaves the floor.
-const ADD_LINGER_S: float = 6.0
-const ADD_FADE_S: float = 1.5
 const MAX_STEPS: int = 4  # pose steps caught up in one frame at most
 
 var footing: KingFooting = KingFooting.new()  # n37: his lean, hop, skid and dust on foot
+var poses: GangPoses = GangPoses.enrol()  # n45: the guards' own bodies; null with the flag off
+var men: KingMen = KingMen.enrol()  # n45: his riders are his guards; null with the flag off
 var _riders: KingRiderTells = KingRiderTells.new()
 var _rigs: Dictionary[int, CutRig] = {}
 var _last: Dictionary[int, Vector2] = {}
 var _hurt_seen: Dictionary[int, int] = {}
 var _was: Dictionary[int, int] = {}
-var _down_at: Dictionary[int, int] = {}
+var _fade: GangFade = GangFade.new()
 var _tick: int = -1
 var _steps: int = 0
 
@@ -53,6 +51,7 @@ var _steps: int = 0
 func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 	if _riders.get_parent() == null:
 		add_child(_riders)  # n39 r2: it draws the swat's chains over the rigs
+		footing.men = men
 	_steps = 0 if _tick < 0 else clampi(fight.now() - _tick, 0, MAX_STEPS)
 	_tick = fight.now()
 	var b: Fighter = fight.body
@@ -65,27 +64,77 @@ func pose(fight: BossFight, adds: BossAdds, windup_px: Vector2) -> void:
 	_place(king, b.id, at, b.facing, Vector2.ZERO if on_car else Vector2.INF)
 	_react(king, b, fight)
 	footing.drive(self, king, fight, riding, _steps)
+	if men != null:
+		men.watch(fight, adds, _rigs)
+		men.temper.step(adds != null and adds.buffed(fight.now()), _steps)
+	_ride(fight, windup_px)
+	_riders.king_swings(fight, at)  # n39 r3: the boards stripped, King swings the swat himself
+	if adds != null:
+		gang(adds.fights, adds.beat != null, fight.now(), _steps)
+	if men != null:
+		men.shed.step(men.body, _rigs, fight.now(), _steps, men.marks)
+		footing.leave(men.marks, fight.now())
+	if not ViewMode.shared().is_flat():  # view lab: far-side bodies behind the car
+		KingCarStack.sort_rigs(_rigs, b.id, fight)
+
+
+## The four on the car, each in his place.
+func _ride(fight: BossFight, windup_px: Vector2) -> void:
 	var nose: Vector2 = KingBeats.car_dir(fight)  # n37: the car's own heading, not his aim
+	_riders.begin(fight)
 	for i: int in RIDERS.size():
+		if men != null and men.away(i):
+			continue
 		var id: int = RIDER_ID + i
-		var ride: Vector2 = nose * RIDERS[i].x + nose.orthogonal() * RIDERS[i].y
-		var r_at: Vector2 = Ink.px(b.pos + ride) + windup_px
+		var r_at: Vector2 = Ink.px(fight.body.pos + ride_m(fight, i)) + windup_px
 		var out: Vector2 = nose.orthogonal() * signf(RIDERS[i].y)
 		var r_face: Vector2 = out if RIDING[i] else nose
+		if men != null:
+			r_face = men.look(fight, r_at)
 		var r: CutRig = _rig(id, false, r_at, r_face)
+		if men != null and _steps > 0:
+			men.body.before(r)
 		r.visible = KingBeats.rider_on(fight, i)
 		_place(r, id, r_at, r_face, Vector2.ZERO if RIDING[i] else Vector2.INF)
 		_riders.pose(r, fight, i, r_at, out)  # n39 r2: the gang tells the car's blow
-	_riders.king_swings(fight, at)  # n39 r3: the boards stripped, King swings the swat himself
-	for f: BossFight in adds.fights if adds != null else []:
+		if men != null:
+			men.ride(r, fight, i, r_at, _steps)
+
+
+## The guards on foot: `waits` = BossBeat may hold an arm raised, `steps` ticks since last time.
+func gang(guards: Array[BossFight], waits: bool, now: int, steps: int) -> void:
+	_steps = steps
+	for f: BossFight in guards:
+		if men != null and not _rigs.has(f.body.id):
+			men.take(_rigs, f, now)
 		var g: CutRig = _rig(f.body.id, false, Ink.px(f.body.pos), f.body.facing)
+		if men != null and poses == null and steps > 0:
+			men.before(g, f.body.id, now)
+		elif poses != null and steps > 0:
+			poses.before(g, f)
 		_place(g, f.body.id, Ink.px(f.body.pos), f.body.facing, Vector2.INF)
+		if poses != null:  # n45: his own body for each moment
+			_flinch(g, f.body)
+			if steps > 0:
+				_fade.step(g, f, now)
+				poses.lay(g, f, now, steps)
+				if men != null:
+					men.settle(g, f, now, steps, false)
+					men.temper.wear(g, f, now)
+			continue
 		_react(g, f.body, f)
-		if adds.beat != null and f.state == BossFight.State.WINDUP:  # n45: the arm waits as he does
+		if waits and f.state == BossFight.State.WINDUP:  # n45: the arm waits as he does
 			g.clips.strike_t = minf(g.clips.strike_t, f.t * SimClock.TICK_DT)
-		_fade_down(g, f, fight.now())  # a downed add is no longer stepped: the boss's clock
-	if not ViewMode.shared().is_flat():  # view lab: far-side bodies behind the car
-		KingCarStack.sort_rigs(_rigs, b.id, fight)
+		_fade.step(g, f, now)  # a downed add is no longer stepped: the boss's clock
+		if men != null and steps > 0:
+			men.settle(g, f, now, steps, true)
+			men.temper.wear(g, f, now)
+
+
+## n45: rider `i`'s place on the car, metres from the boss's body.
+static func ride_m(fight: BossFight, i: int) -> Vector2:
+	var nose: Vector2 = KingBeats.car_dir(fight)
+	return nose * RIDERS[i].x + nose.orthogonal() * RIDERS[i].y
 
 
 ## The visible car riders' places for the accents: (x px, y px, facing angle).
@@ -93,7 +142,7 @@ func rider_marks() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for i: int in RIDERS.size():
 		var rig: CutRig = _rigs.get(RIDER_ID + i)
-		if rig != null and rig.visible:
+		if rig != null and rig.visible and not (men != null and men.in_air(i)):
 			out.append(Vector3(rig.position.x, rig.position.y, rig.face_to))
 	return out
 
@@ -108,27 +157,12 @@ func _rig(id: int, is_king: bool, at: Vector2, facing: Vector2) -> CutRig:
 		elif not is_king:
 			GangShades.dress(rig)
 		rig.actor_id = id
+		GangPuppet.remember(rig)
 		rig.position = at
 		rig.snap_facing(facing.angle())
 		_rigs[id] = rig
 		_last[id] = at
 	return _rigs[id]
-
-
-## A downed add inks out and sinks after ADD_LINGER_S, then hides.
-func _fade_down(rig: CutRig, f: BossFight, now: int) -> void:
-	if f.state != BossFight.State.DEFEATED:
-		return
-	var at: int = _down_at.get(f.body.id, -1)
-	if at < 0:
-		_down_at[f.body.id] = now
-		return
-	var k: float = (float(now - at) * SimClock.TICK_DT - ADD_LINGER_S) / ADD_FADE_S
-	if k <= 0.0:
-		return
-	rig.visible = k < 1.0
-	rig.modulate = Color.WHITE.lerp(Ink.INK, clampf(k, 0.0, 1.0))
-	rig.scale = Vector2.ONE * CutRig.SC * rig.plan.size_k * lerpf(1.0, 0.45, clampf(k, 0.0, 1.0))
 
 
 ## King's boss plan: KingPlan at boss size with the gold leaf (KingPlan stays the thug's base).
@@ -180,14 +214,18 @@ func _place(rig: CutRig, id: int, at: Vector2, facing: Vector2, vel: Vector2) ->
 	RigDetail.sync(rig)
 
 
-## A new hurt tick shoves the frame (never cancels the attack); each attack plays on the rig from
-## its windup: the arm twists back through the tell, strikes on the active window and eases back
-## over the recovery (RigClips.strike on the attack's own timing); the slam raises both press
-## plates over the head through its tell; death powers down.
-func _react(rig: CutRig, body: Fighter, f: BossFight) -> void:
+## A new hurt tick shoves the frame (never cancels the attack).
+func _flinch(rig: CutRig, body: Fighter) -> void:
 	if body.hurt_tick > _hurt_seen.get(body.id, body.hurt_tick) and body.alive():
 		rig.hit(-body.facing, HIT_SHOVE)
 	_hurt_seen[body.id] = body.hurt_tick
+
+
+## Each attack plays on the rig from its windup: the arm twists back through the tell, strikes on
+## the active window and eases back over the recovery (RigClips.strike on the attack's own timing);
+## the slam raises both press plates over the head through its tell; death powers down.
+func _react(rig: CutRig, body: Fighter, f: BossFight) -> void:
+	_flinch(rig, body)
 	if f.state == BossFight.State.WINDUP and _was.get(body.id, -1) != BossFight.State.WINDUP:
 		var a: BossAttack = f.attack
 		var dt: float = SimClock.TICK_DT

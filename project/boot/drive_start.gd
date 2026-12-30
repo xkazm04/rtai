@@ -56,5 +56,8 @@ static func place_at(city: CitySystem, svc: VehicleService, place: String) -> Ve
 	if city.body != null:
 		city.body.pos = at
 	var spot: Array[Vector2] = car_spot(place, at)
+	if LaunchArgs.on("--free-spot-n45"):  # not on planters, kerb cars or the street's traffic
+		city.residency.update(at)
+		spot[0] = CitySpawnSpots.new(city.sim).free_near(spot[0], spot[1], at)
 	Log.info("drive-start", "%s: Rivet at %s, sedan at %s" % [place, at, spot[0]])
 	return svc.spawn_parked(&"sedan", spot[0], spot[1])

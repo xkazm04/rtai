@@ -146,6 +146,7 @@ func _draw_cards() -> void:
 	var me: Vector2 = service.world.player_pos()
 	cards.front.clear()
 	cards.front.add_people(service.world.people_near(me, VehicleFront.NEAR_M))
+	cards.front.add_fighters(service.world.fighters)
 	if door_view.walking():
 		cards.front.add(door_view.drawn_foot)
 	elif service.driving == null:

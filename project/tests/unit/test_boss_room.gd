@@ -179,3 +179,16 @@ func _run(room: BossRoom, ticks: int) -> void:
 		room.hook.fight._tick += 1
 		room._process(0.0)
 		room.lights.step(room.hook.fight.now(), Vector2.ZERO)
+
+
+func test_kronks_sedan_stands_in_no_planter() -> void:
+	var walls: ArenaWalls = ArenaWalls.new()
+	walls.boxes = [Rect2(78.8, -27.4, 2.4, 0.8)]
+	var at: Vector2 = Vector2(80.0, -26.0)
+	assert_eq(BossFloor.clear_of(walls, at, Vector2.RIGHT), at, "off: where the table says")
+	LaunchArgs.parse(PackedStringArray(["--free-spot-n45=on"]))
+	var got: Vector2 = BossFloor.clear_of(walls, at, Vector2.RIGHT)
+	assert_eq(got.y, at.y)
+	assert_between(absf(got.x - at.x), 4.0, 5.0)
+	assert_eq(BossFloor.clear_of(walls, Vector2(90.0, -26.0), Vector2.RIGHT), Vector2(90.0, -26.0))
+	LaunchArgs.parse()

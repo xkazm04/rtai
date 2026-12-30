@@ -21,12 +21,15 @@ var _city: CitySystem
 var _snap: PackedFloat64Array = PackedFloat64Array()
 var _stale: bool = true
 var _recs: Array[int] = []
+var _car_cells: CityCarCells = null  # n45 (--free-spot-n45): the cars he left are solid
 var _thin_base: int = -1  # night n39: the city's car target while the chase thins it
 
 
 func _init(city: CitySystem) -> void:
 	_city = city
+	crew = CityCrewExit.new(city)
 	props_break = LaunchArgs.value("--props-break") == "on"
+	_car_cells = CityCarCells.new() if LaunchArgs.on("--free-spot-n45") else null
 
 
 ## Marks the cached snapshot stale; the next query takes one (a tick with no query takes none).
@@ -85,6 +88,8 @@ func rounds_near(at: Vector2, radius: float) -> PackedFloat64Array:
 
 func solid(x: float, y: float) -> bool:
 	var c: int = _city.sim.cell_at(x, y)
+	if _car_cells != null and _car_cells.has(x, y):
+		return false  # cars meet a standing car as a car (VehicleContacts)
 	return c == SimConst.C_VOID or c >= SimConst.C_BUILD
 
 
@@ -134,6 +139,8 @@ func set_obstacles(xy: PackedFloat64Array) -> void:
 	if _city.spawner.spots != null:
 		_city.spawner.spots.outside = xy  # n45: no car appears on a service car
 	_city.sim.set_obstacles(with_rivet(xy, _city.target, yield_to_rivet))
+	if _car_cells != null:
+		_car_cells.update(standing, _city)
 
 
 ## The service cars' hull points `xy`, with Rivet's ground point `at` first when `on` (the sim keeps

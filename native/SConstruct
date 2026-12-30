@@ -9,8 +9,8 @@
 import os
 
 CORE = [
-    "world", "spawn", "step", "hash", "people", "contact",
-    "car_route", "car_drive", "car_hit", "car_pass", "car_tidy", "car_cross", "projectiles", "render", "snapshot", "flow", "body",
+    "world", "spawn", "step", "hash", "people", "people_yield", "contact",
+    "car_route", "car_drive", "car_hit", "car_pass", "car_tidy", "car_cross", "car_crew", "projectiles", "render", "snapshot", "flow", "body",
     "police",
 ]
 

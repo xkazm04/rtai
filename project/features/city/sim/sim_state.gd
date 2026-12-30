@@ -49,6 +49,9 @@ var riot_r: float = 14.0
 var time: float = 0.0
 var heat: int = -1  # n18: the wanted level (CitySimPolice.set_heat; -1 = pre-n18 police)
 var tidy: bool = false  # n45: set_traffic(1), CitySimCarTidy
+var free_spot: bool = false  # n45: set_free_spot(1), CitySimCarCrew
+var camx: float = 0.0  # the bubble's centre of this step
+var camy: float = 0.0
 var rs: int = 1  # the shared 32-bit LCG, the same sequence in GDScript and C++ (rnd)
 var dir16x: PackedFloat64Array
 var dir16y: PackedFloat64Array
@@ -59,6 +62,7 @@ var tier: PackedByteArray
 var mode: PackedByteArray
 var variant: PackedByteArray
 var flags: PackedByteArray
+var crew: PackedByteArray  # n45: officers still in a parked police car (sy: s to the next one)
 var px: PackedFloat64Array
 var py: PackedFloat64Array
 var hx: PackedFloat64Array
@@ -100,6 +104,7 @@ func init(seed_value: int) -> void:
 	rs = seed_value & 0xFFFFFFFF
 	time = 0.0
 	tidy = false
+	free_spot = false
 	obst = PackedFloat64Array()
 	map_version = 0
 	dir16x = SimArrays.f64(16)
@@ -145,6 +150,7 @@ func spawn(spec: PackedFloat64Array) -> int:
 		var k: int = int(spec[SimConst.SP_KIND])
 		var fl: int = int(spec[SimConst.SP_FLAGS])
 		alive[i] = 1
+		crew[i] = 0
 		kind[i] = k
 		tier[i] = 1
 		variant[i] = int(spec[SimConst.SP_VARIANT])

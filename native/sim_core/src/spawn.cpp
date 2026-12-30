@@ -13,6 +13,7 @@ int CityCore::spawn(const double *spec) {
 		if (alive_[i] != 0) continue;
 		alive_[i] = 1;
 		cstate_[i] = 0;
+		crew_[i] = 0;
 		kind_[i] = (uint8_t)k;
 		tier_[i] = 1;
 		variant_[i] = (uint8_t)(int)spec[SP_VARIANT];

@@ -46,7 +46,7 @@ static func _sheet(path: String) -> Sheet:
 	if not RivetStand.on():
 		return null
 	_load()
-	return _sheets.get(path)
+	return _sheets.get(RivetArmedBody.drawn(path))
 
 
 static func _load() -> void:

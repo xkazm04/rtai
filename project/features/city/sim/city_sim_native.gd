@@ -7,6 +7,7 @@ extends CitySimBackend
 
 const CLASS_NAME: StringName = &"CitySim"
 
+static var reference: bool = false  ## a dev probe reads the twin's own state: best() is it then
 var _o: Object = null
 
 
@@ -16,7 +17,7 @@ static func available() -> bool:
 
 ## The native backend when the library loaded, else the GDScript reference.
 static func best() -> CitySimBackend:
-	return CitySimNative.new() if available() else CitySimRef.new()
+	return CitySimNative.new() if available() and not reference else CitySimRef.new()
 
 
 func _init() -> void:
@@ -105,6 +106,16 @@ func set_traffic(mode: int) -> void:
 	# A DLL built before the entry keeps the old traffic; the parity gate catches the drift.
 	if _o != null and _o.has_method(&"set_traffic"):
 		_call(&"set_traffic", [mode])
+
+
+func set_free_spot(mode: int) -> void:
+	if _o != null and _o.has_method(&"set_free_spot"):  # as set_traffic
+		_call(&"set_free_spot", [mode])
+
+
+func get_out(i: int, x: float, y: float, late: float) -> void:
+	if _o != null and _o.has_method(&"get_out"):
+		_call(&"get_out", [i, x, y, late])
 
 
 func heat_level() -> int:

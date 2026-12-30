@@ -97,6 +97,7 @@ void CityCore::police_fill(int want) {
 }
 
 void CityCore::cop_heat(int i, double dt, double tgx, double tgy) {
+	if (mode_[i] == M_OUT && cop_out(i, dt)) return;  // n45: still getting out of his car
 	if ((flags_[i] & F_ENGAGED) == 0) {
 		if (mode_[i] == M_AIM) mode_[i] = M_WALK;  // released mid-tell (wk 04 AI-08)
 		cop_walk(i, dt);
@@ -204,6 +205,7 @@ void CityCore::cop_walk(int i, double dt) {
 	if (cell_at(x, y) != C_WALK) flags_[i] = flags_[i] | F_CROSSING;
 	ped_walk(i, x, y, dx, dy, spd);
 	if (spd > 0.0) spd = pol_[PT_WALK_V];
+	if (tidy_) ped_yield(i, dt, dx, dy, spd);
 	person_move(i, x, y, dx, dy, spd, dt);
 }
 
@@ -229,6 +231,11 @@ void CityCore::car_unload(const Car &c) {
 	flags_[i] = (uint8_t)((flags_[i] & ~F_ENGAGED) | F_PARKED);
 	bool squad = heat_level_ >= 3;  // heat 3: a riot / SWAT squad (the look alternates)
 	int n = (int)pol_[squad ? PT_SQUAD : PT_CREW];
+	if (free_spot_) {  // n45: one after the other, crew_step
+		crew_[i] = (uint8_t)n;
+		sy_[i] = 0.0;
+		return;
+	}
 	double sx = -c.hhy, sy = c.hhx;
 	if (sx * (heat_x_ - c.x) + sy * (heat_y_ - c.y) < 0.0) {
 		sx = -sx;

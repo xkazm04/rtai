@@ -37,12 +37,13 @@ func plan(i: int, x: float, y: float, tgx: float, tgy: float) -> void:
 		var icy: float = floorf(ay / 8.0) * 8.0 + 4.0
 		var pick: int = _pick(i, icx, icy, tgx, tgy)
 		_s.ndir[i] = pick
-		_s.jx[i] = icx
-		_s.jy[i] = icy
 		if _s.tidy:  # n45: CitySimCarCross's use of a car's t1, t2 and sx
 			_s.t1[i] = float(d)
-			_s.t2[i] = 0.0
+			if _s.jx[i] != icx or _s.jy[i] != icy:  # another way at the same one keeps its wait
+				_s.t2[i] = 0.0
 			_s.sx[i] = 0.0
+		_s.jx[i] = icx
+		_s.jy[i] = icy
 		var axis: float = icy if pick == 0 or pick == 2 else icx
 		_s.nlane[i] = axis + CitySimState.LANE_OFF[pick]
 	elif dead_end(tc):

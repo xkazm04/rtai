@@ -14,6 +14,14 @@ const BREAK_STRIDE: int = 6
 ## Night n39 rounds_near() record: the round's id (a slot: reused once it is spent), x, y.
 const ROUND_STRIDE: int = 3
 
+## n45 (--free-spot-n45): who sits in a stopped cruiser and how he gets out. Base: nobody.
+var crew: VehicleCrewExit = VehicleCrewExit.new()
+## n45: the ground points (m) of the people a fight has taken out of the crowd, so no car is
+## drawn over one who stands in front of it. () -> PackedVector2Array; unset = there is no fight.
+var fighters: Callable = Callable()
+## n45: the service's cars somebody left standing on the street (VehicleStanding), every tick.
+var standing: Array[VehicleBody] = []
+
 
 ## Called once per tick before any query (a subclass drops its cached snapshot here).
 func refresh() -> void:

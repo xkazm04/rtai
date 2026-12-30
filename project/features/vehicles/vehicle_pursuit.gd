@@ -142,7 +142,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 	for n: int in counts:
 		out.put_32(n)
 	out.put_32(drive_by.pits)
-	out.put_32(crew.out)
+	crew.write_state(out)
 	out.put_8(1 if sees else 0)
 	for id: int in cars:
 		out.put_32(id)

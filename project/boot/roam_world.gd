@@ -29,6 +29,8 @@ static func mount(
 	r.actions = PlayerActions.shipped(true)  # wheel controls: the guard and its timed parry
 	r.actions.install()
 	r.stage = stage_for(city, service)
+	if LaunchArgs.on("--free-spot-n45"):
+		service.world.fighters = r.foes
 	r.stage.vehicles = service  # he collides with the cars; the souls' powers find them
 	r.pilot = StagePilot.new(r.actions)
 	r.stage.pilot = r.pilot
@@ -56,6 +58,18 @@ static func stage_for(city: CitySystem, service: VehicleService) -> RoamStage:
 	options.values["--enemy-brain"] = "guard"
 	var s: RoamStage = RoamStage.new(plan, ArenaStations.new(), options)
 	return s.bind(city, service)
+
+
+## n45: where the living hostiles of the roam fight stand, m (VehicleWorld.fighters).
+func foes() -> PackedVector2Array:
+	var out: PackedVector2Array = PackedVector2Array()
+	if stage.arena == null:
+		return out
+	for f: Fighter in stage.arena.hostiles:
+		if f.alive():
+			@warning_ignore("return_value_discarded")
+			out.append(f.pos)
+	return out
 
 
 ## The World's city view: plain (`r` null), or under quest 1's CollectCallView with the cast rigs.

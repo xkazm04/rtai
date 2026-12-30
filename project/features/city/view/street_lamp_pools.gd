@@ -58,9 +58,12 @@ func _relay() -> void:
 	var all: Array[Array] = []
 	var presses: Array[Array] = []
 	for block: GauntletSegment in _street.window:
-		all.append_array(
-			block_lights(block.dressing, block.start_x, block.length_m, block.road_bounds(0.0))
-		)
+		for row: Array in block_lights(
+			block.dressing, block.start_x, block.length_m, block.road_bounds(0.0)
+		):
+			var at: Vector2 = row[1]
+			if at.x < block.cut_x:  # n45 road-ahead
+				all.append(row)
 		if block.id == &"loading_bay" and LaunchArgs.on(GauntletPrintworks.FLAG):
 			GauntletPrintworks.install(lights)
 			presses.append(GauntletPrintworks.work_lamp(block, true))
