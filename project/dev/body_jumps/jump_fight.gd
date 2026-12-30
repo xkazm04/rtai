@@ -6,6 +6,8 @@ extends "res://dev/gauntlet/gauntlet.gd"
 var seed_value: int = 1
 var first_wave: int = 1
 var loadout: String = ""
+## n45 dead-stand: he holds the overkill-carry card from the start (its kills report no hit).
+var carry: bool = false
 
 
 func _invalid_arg(_args: ArenaArgs) -> String:
@@ -24,6 +26,9 @@ func _arrange(_args: ArenaArgs) -> void:
 	var start: WaveCase = WaveCase.new()
 	start.start_wave = first_wave
 	start.skip_waves(session.stage, run)
+	var squad: ArenaSquad = session.stage.arena.squad_ai
+	if carry and squad.carry == null and not MoveCarry.grant(session.stage, 1):
+		Log.warn("jumps", "no overkill carry")
 	session.stage.arena.rivet.hp_floor = 1.0  # he stands to the end: every seed as many seconds
 
 

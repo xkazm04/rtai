@@ -24,6 +24,7 @@ class Death:
 	var born: int = 0
 	var dir: Vector2 = Vector2.RIGHT
 	var fall: Vector2 = Vector2.RIGHT
+	var lies: Vector2 = Vector2.ZERO  # n45: KillLying
 	## Body-local px: the feet the figure pivots on, and its standing height.
 	var feet: Vector2 = Vector2.ZERO
 	var height: float = 0.0
@@ -71,6 +72,7 @@ func parts(
 		rig, body, KillTrack.fall_vec(d, extra.fall, _side(serial)), extra
 	)
 	KillLooseArt.attach(rig, body, extra)
+	KillLying.tag(rig, body)
 	var hat: Node2D = groups[SignatureKill.HAT]
 	if cells != null and hat != null:  # on a card the "cap" copy is the whole drawn figure
 		hat.free()
@@ -98,6 +100,7 @@ func add(serial: int, root: Node2D, row: SignatureKill, at: Vector2, dir: Vector
 	d.fall = KillTrack.fall_vec(d.dir, d.extra.fall, _side(serial))
 	d.body = d.lay.get_child(0) as Node2D if d.lay.get_child_count() > 0 else null
 	d.cells = KillFallCells.of(d.body)
+	d.lies = KillLying.of(d.body)
 	d.loose = KillLooseArt.of(d.body)
 	var m: Array = KillTrack.measure(d.lay, ppm)
 	d.feet = d.body.get_meta(FEET, m[0]) if d.body != null else m[0]
@@ -124,6 +127,9 @@ func pose() -> void:
 	_shred.pose(kills.tick, ppm, reduced_motion)
 	for d: Death in _deaths:
 		var age: int = kills.tick - d.born
+		if d.lies != Vector2.ZERO:
+			KillLying.pose(d, age, ppm)
+			continue
 		var p: Vector3 = KillTrack.sample(d.extra.track, age)
 		if d.row.style == &"pin":
 			p.x += KillPinArt.writhe(d, age)

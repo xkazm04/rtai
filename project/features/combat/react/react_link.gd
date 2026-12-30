@@ -50,6 +50,7 @@ var _corpses: Dictionary[int, Array] = {}
 var _kill_kind: Dictionary[int, StringName] = {}
 ## The state family each fighter held last frame (released when its state ends).
 var _held: Dictionary[int, StringName] = {}
+var _owed: DeathOwed = DeathOwed.new()  # n45: the kills that no hit tells of
 var _ghost_blow: bool = false
 var _hit_weapon: StringName = &""  # the hit being played: the shield block is weighed by it
 
@@ -57,6 +58,7 @@ var _hit_weapon: StringName = &""  # the hit being played: the shield block is w
 static func make(arena: CombatArena, p_pipe: DeathPipe = null) -> ReactLink:
 	var link: ReactLink = ReactLink.new()
 	link._arena = arena
+	link._owed.rivet = arena.rivet
 	link._weapons = WeaponTable.shipped()
 	link.pipe = p_pipe if p_pipe != null else DeathPipe.make(ReactTable.shipped())
 	@warning_ignore("return_value_discarded")
@@ -99,7 +101,7 @@ func graze(f: Fighter, dir: Vector2) -> void:
 ## Plays every hit since the last call on its victim's rig (skipped when it has no full rig).
 func apply(rigs: CharacterRigs) -> void:
 	card_shield.rigs = rigs
-	for h: Array in _pending:
+	for h: Array in _owed.settle(_pending, _arena.hostiles):
 		var id: int = h[0]
 		var rig: CutRig = rigs.rig_for(id)
 		if rig == null:
@@ -113,7 +115,7 @@ func apply(rigs: CharacterRigs) -> void:
 		InkHit.hit(rig, hit_class, _arena.tick)  # n12: the struck figure's ink line, by class
 		if lethal:
 			r.carry = DEATH_CARRY
-			var kind: StringName = pipe.kill(rig, hit_class, dir, weapon)
+			var kind: StringName = DeathOwed.from_seen(pipe, rig, hit_class, dir, weapon)
 			signatures += 1 if kind == &"signature" else 0
 			deaths += 0 if kind == &"signature" else 1
 			if kind != &"signature":
@@ -192,18 +194,15 @@ func state_family(h: Fighter) -> StringName:
 
 func _hold_states(rigs: CharacterRigs) -> void:
 	for h: Fighter in _arena.hostiles:
-		var fam: StringName = state_family(h) if h.alive() else &""
 		var rig: CutRig = rigs.rig_for(h.id)
 		var was: StringName = _held.get(h.id, &"")
-		if rig == null or (rig.react != null and rig.react.dying):
-			@warning_ignore("return_value_discarded")
-			_held.erase(h.id)
+		@warning_ignore("return_value_discarded")
+		_held.erase(h.id)
+		if rig == null or not h.alive() or (rig.react != null and rig.react.dying):
 			continue
+		var fam: StringName = state_family(h)
 		if fam != &"":
 			_held[h.id] = fam
-		else:
-			@warning_ignore("return_value_discarded")
-			_held.erase(h.id)
 		hold(rig, fam, was, -h.facing)
 
 
@@ -240,11 +239,13 @@ func _relay(rigs: CharacterRigs) -> void:
 
 
 func _on_kill(
-	victim: Fighter, weapon: StringName, _dir: Vector2, _at: Vector2, kind: StringName
+	victim: Fighter, weapon: StringName, dir: Vector2, _at: Vector2, kind: StringName
 ) -> void:
 	if weapon in MELEE_IDS and melee_deaths:
 		_melee_kill(victim, weapon)
 		return
+	if not weapon in MELEE_IDS:
+		_owed.book(self, victim, weapon, dir, kind)
 	_kill_kind[victim.id] = kind
 
 
@@ -287,6 +288,8 @@ func _on_struck(victim: Fighter, dir: Vector2, lethal: bool, weapon: StringName)
 		card_shield.brace(victim.id, _arena, dir)
 		blocked.emit(victim.id, dir)
 		return
+	if lethal:
+		_owed.paid(victim.id)
 	var d: Vector2 = dir if dir != Vector2.ZERO else -victim.facing
 	var hit_class: StringName = hit_class_of(weapon)
 	if lethal and _kill_kind.has(victim.id):

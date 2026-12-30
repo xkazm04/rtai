@@ -36,6 +36,8 @@ var carry: float = 1.0
 ## n11: what the last pose step added to the rig's position (world px): CharacterRigs puts it back
 ## on a tick that does not pose this rig, so a corpse does not hop back to its sim point.
 var last_carry: Vector2 = Vector2.ZERO
+## n45: where the body already lay off its sim point when it died (world px): it dies there.
+var lain: Vector2 = Vector2.ZERO
 ## What post() draws: body offset (part px), body turn, body scale, head turn/offset/scale.
 var off: Vector2 = Vector2.ZERO
 var rot: float = 0.0
@@ -68,6 +70,7 @@ func play(rig: CutRig, p_kind: StringName, world_dir: Vector2, table: ReactTable
 	blow = &""
 	dying = p_kind.begins_with("death_")
 	t = 0.0
+	lain = Vector2.ZERO
 	length = maxf(table.length(p_kind), 0.05)
 	travel = table.travel(p_kind) * PX_M
 	snap_px = table.snap(p_kind) * PX_M
@@ -101,6 +104,7 @@ func clear() -> void:
 	dying = false
 	t = 0.0
 	last_carry = Vector2.ZERO
+	lain = Vector2.ZERO
 	_rest()
 
 
@@ -123,6 +127,7 @@ func pre(rig: CutRig, dt: float) -> void:
 		if slide != Vector2.ZERO
 		else Vector2.ZERO
 	)
+	last_carry += lain
 	rig.position += last_carry
 
 

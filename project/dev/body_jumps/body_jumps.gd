@@ -5,7 +5,8 @@ extends Node
 ## seen, and the sim's hash each second, so that two runs can be told to have gone the same way.
 ## Usage: node tools/dev/run.mjs body_jumps --fixed-fps=60 -- --jumps-out=<abs .json>
 ##   [--jumps-take=fight|chase] [--jumps-seeds=1,2] [--jumps-seconds=30] [--jumps-wave=6]
-##   [--jumps-loadout=weapon_rocket_launcher]
+##   [--jumps-loadout=weapon_rocket_launcher] [--jumps-carry]
+## n45 dead-stand: `rises` are the dead whose drawing went back up (RiseWatch).
 
 const KNOWN_FLAGS: PackedStringArray = [
 	"--jumps-out",
@@ -14,6 +15,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--jumps-seconds",
 	"--jumps-wave",
 	"--jumps-loadout",
+	"--jumps-carry",
 ]
 const SCHEMA: String = "gtai.body-jumps/1"
 const FIGHT: String = "res://dev/body_jumps/jump_fight.gd"
@@ -53,12 +55,14 @@ func _open_fight(seed_value: int) -> void:
 	fight.set(&"seed_value", seed_value)
 	fight.set(&"first_wave", _args.text("--jumps-wave", "6").to_int())
 	fight.set(&"loadout", _args.text("--jumps-loadout", "weapon_rocket_launcher"))
+	fight.set(&"carry", _args.has("--jumps-carry"))
 	_host = fight
 	add_child(fight)
 	var session: GauntletSession = fight.get(&"session")
 	var cast: ArenaRigs = fight.get(&"cast")
 	_loop = session.world.loop()
 	_scene = JumpScene.new(JumpWatch.new(), session.stage, cast)
+	_scene.kill_view = session.kills_hook.view if session.kills_hook != null else null
 
 
 func _open_chase(seed_value: int) -> void:
@@ -97,9 +101,16 @@ func _close() -> void:
 	run["looks"] = watch.looks
 	run["course"] = _course
 	run["rows"] = watch.rows
+	run["dead"] = _scene.rise.dead
+	run["dropped"] = _scene.rise.dropped
+	run["copies"] = _scene.rise.copies
+	run["deaths"] = _scene.rise.deaths
+	run["rises"] = _scene.rise.rows
 	_runs.append(run)
 	var told: Array = [run["seed"], watch.bodies, watch.rows.size()]
 	Log.info("jumps", "seed %d: %d bodies, %d jumps and slides" % told)
+	var up: Array = [_scene.rise.dead, _scene.rise.copies, _scene.rise.rows.size()]
+	Log.info("jumps", "%d dead and %d copies, %d back up" % up)
 	_scene = null
 	_loop = null
 	_host.queue_free()
