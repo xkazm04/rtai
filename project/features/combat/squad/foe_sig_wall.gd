@@ -12,6 +12,7 @@ class Line:
 	var kept: Array[int] = []
 	## n34 F3: the paced rank (centre, facing), empty when it must be re-formed.
 	var rank: Array[Vector2] = []
+	var march: FoeSigWallMarch = FoeSigWallMarch.shipped()  # n45: null = off
 
 	func update(pit: EnemyPit, arch: EnemyRoster.Archetype, map: GuardRouteMap = null) -> void:
 		if pit.tick != tick + 1:
@@ -26,6 +27,11 @@ class Line:
 				members.append(e)
 				centre += e.pos
 				farthest = maxf(farthest, e.pos.distance_to(pit.rivet_pos))
+		if march != null:
+			slots = march.places(members, pit, arch)
+			for id: int in slots:
+				slots[id] = FoeSigWallHold.nudge(slots[id], pit.rivet_pos, map)
+			return
 		if members.size() < 2:
 			rank = []
 			return

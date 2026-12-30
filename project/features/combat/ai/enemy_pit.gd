@@ -28,6 +28,7 @@ var plant_no_lock: bool = false
 var plant_no_flinch: bool = false
 var tactics: SquadTactics = null  # n39 --squad-tactics (null = off); ArenaSquad plans it
 var conductor: SquadConductor = null  # n43 --conductor-n43 (null = off); ArenaSquad steps it
+var apart: FoeApart = null  # n45 --riot-mill-n45 (null = off)
 var _rng: RandomNumberGenerator
 var _events: EventBus
 var _next_id: int = 1
