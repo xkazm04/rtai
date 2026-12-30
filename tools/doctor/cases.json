@@ -5,8 +5,12 @@
     { "flags": ["--drive-start=downtown_court"], "id": "city_downtown", "scene": "res://dev/sim/city_drive.tscn", "walk": true },
     { "flags": ["--drive-start=turf_a"], "id": "city_turf", "scene": "res://dev/sim/city_drive.tscn", "walk": true },
     { "flags": ["--roam-take=chase", "--roam-seconds=60"], "id": "city_chase", "scene": "res://dev/n40_roam/roam_probe.tscn", "walk": false },
+    { "flags": ["--duel-kit=on"], "id": "rivet_claw", "scene": "res://dev/arena/arena.tscn", "walk": "brawl" },
     { "flags": ["--bot=average"], "id": "gauntlet", "scene": "res://dev/gauntlet/gauntlet.tscn", "walk": false },
     { "flags": ["--bot=average"], "id": "survival", "scene": "res://dev/survival/survival.tscn", "walk": false },
+    { "flags": ["--boss=king", "--bot=boss", "--boss-brain=on", "--duel-kit=on", "--stance=on"], "id": "arena_king", "scene": "res://dev/arena/arena.tscn", "walk": false },
+    { "flags": ["--boss=krump", "--bot=boss", "--boss-brain=on", "--duel-kit=on", "--stance=on"], "id": "arena_krump", "scene": "res://dev/arena/arena.tscn", "walk": false },
+    { "flags": ["--boss=torque", "--bot=boss", "--boss-brain=on", "--duel-kit=on", "--stance=on"], "id": "arena_torque", "scene": "res://dev/arena/arena.tscn", "walk": false },
     { "flags": ["--boss=kronk", "--bot=boss", "--boss-brain=on", "--duel-kit=on", "--stance=on"], "id": "arena_kronk", "scene": "res://dev/arena/arena.tscn", "walk": false }
   ],
   "schema": "gtai.doctor-cases/1"

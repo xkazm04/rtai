@@ -66,10 +66,11 @@ test('close: waits for nothing when every lane has closed, merges in order with 
   assert.equal(s.seen[7], `page --night=n7 --out=${join(out, 'page')} (30 min)`);
   assert.ok(existsSync(join(r.int, 'project/a.gd')) && existsSync(join(r.int, 'tools/x.mjs')));
   assert.equal(git(r.main, 'rev-parse', 'main'), git(r.main, 'rev-parse', 'HEAD'), 'main is untouched');
-  assert.deepEqual(JSON.parse(readFileSync(join(r.int, 'build/close-state.json'), 'utf8')).done, ['wait', 'merge', 'smoke', 'page']);
+  assert.deepEqual(JSON.parse(readFileSync(join(r.int, 'build/close-state.json'), 'utf8')).done, ['wait', 'merge', 'smoke', 'doctor', 'page']);
   const md = readFileSync(join(out, 'close.md'), 'utf8');
   assert.match(md, /\| smoke \| green \| \d+ \| smoke: PASS: 4 run\(s\) \| smoke\.log \|/);
-  assert.match(log.lines.at(-1), /^close: OK: n7: wait, merge, smoke, page green; int-n7 at [0-9a-f]+; summary .*close\.md\. Nothing was pushed; main was not touched\.$/);
+  assert.match(md, /\| doctor \| green \| \d+ \| doctor: not in this tree \|/);
+  assert.match(log.lines.at(-1), /^close: OK: n7: wait, merge, smoke, doctor, page green; int-n7 at [0-9a-f]+; summary .*close\.md\. Nothing was pushed; main was not touched\.$/);
 });
 
 test('close: a lane that has not closed stops the wait with its name and why; --wait looks again until it has', async (t) => {
@@ -162,7 +163,7 @@ test('close --dry-run changes and waits for nothing: the lanes not finished, the
   assert.match(text, /merge: DRY RUN into int-n7/);
   assert.match(text, /same\.gd/, 'the conflict git merge-tree sees is named');
   assert.match(text, /close: smoke: node \S*smoke\.mjs --tree=\S+ --quick --report=\S+smoke\.md/);
-  assert.match(text, /close: estimate on a quiet machine: merge ~27 min, smoke \(quick\) ~20 min, page ~5 min: ~52 min, within the hour/);
+  assert.match(text, /close: estimate on a quiet machine: merge ~27 min, smoke \(quick\) ~20 min, doctor ~8 min, page ~5 min: ~60 min, within the hour/);
   assert.match(text, /close: page: node \S*page\.mjs --night=n7 --out=/);
   assert.match(log.lines.at(-1), /^close: DRY RUN: 2 step\(s\) would stop \(named above\); nothing was changed$/);
   assert.equal(napped, false);

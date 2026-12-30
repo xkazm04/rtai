@@ -15,6 +15,7 @@ var stage: ArenaStage = null
 var life: StreetLife = null
 var cast: ArenaRigs = null
 var view: CityView = null
+var boss: DoctorBoss = DoctorBoss.new()
 ## The cards the cars are drawn on, whichever view owns them.
 var cards: Array[VehicleCards] = []
 var crowd: DoctorCrowd = DoctorCrowd.new()
@@ -73,6 +74,7 @@ func sample(root: Node) -> DoctorSample:
 	if stage != null:
 		_walls.read(stage, s.cars)
 		_fighters(s)
+		s.people.append_array(boss.riders())
 	return s
 
 
@@ -118,7 +120,9 @@ func _fighters(s: DoctorSample) -> void:
 		var t: DoctorThing = DoctorThing.person("rivet", "rivet", arena.rivet.pos)
 		t.alive = arena.rivet.alive()
 		t.busy = _thrown(arena.rivet, arena) or (pilot != null and _acting(pilot))
-		t.pose = DoctorPose.of_rig(cast.rigs.rig_for(arena.rivet.id)) if cast != null else 0
+		var rig: CutRig = cast.rigs.rig_for(arena.rivet.id) if cast != null else null
+		t.pose = DoctorPose.of_rig(rig)
+		DoctorTorn.read(t, rig)
 		s.people.append(t)
 	for h: Fighter in arena.hostiles:
 		if _is_part(h) or (cast != null and cast.gone.has(h.id)):
@@ -131,8 +135,17 @@ func _fighters(s: DoctorSample) -> void:
 		t.fades = not t.alive
 		var swings: bool = h.tell_left > 0 or h.swing_left > 0
 		t.busy = h.brain_owned or swings or _thrown(h, arena) or _leaps(h, arena)
-		t.pose = _pose_of(h)
+		if boss.fight_of(h.id) != null:
+			_boss(t, h, arena.tick)
+		else:
+			t.pose = _pose_of(h)
 		s.people.append(t)
+
+
+func _boss(t: DoctorThing, h: Fighter, now: int) -> void:
+	t.who = "%s (%s)" % [boss.name_of(h.id), t.id]
+	t.busy = boss.busy(h, now)
+	t.pose = boss.pose(h.id)
 
 
 ## A boss's loose pieces (Kronk's scrap halo, Servo's drones) are hostiles without a kind: no
@@ -187,6 +200,8 @@ func _find(node: Node) -> void:
 		view = node
 	elif node is ArenaRigs:
 		cast = node
+	elif node is BossView:
+		boss.view = node
 	elif node is StreetLife:
 		life = node
 	elif node is VehicleCards:
