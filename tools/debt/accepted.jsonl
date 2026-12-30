@@ -1304,3 +1304,4 @@
 {"branch":"n45-scene-doctor","date":"2026-12-30","file":"project/dev/scene_doctor","from":0,"metric":"dev_loc","reason":"n45 scene-doctor: a still taken again when the fault is farther inside the picture","to":1107}
 {"branch":"n45-scene-doctor","date":"2026-12-30","file":"project/dev/scene_doctor","from":0,"metric":"dev_loc","reason":"n45 scene-doctor: the eyes read far officers' cards and know a leap (dev only, 9 lines)","to":1116}
 {"branch":"n45-traffic","date":"2026-12-30","file":"project/dev/sim","from":2884,"metric":"dev_loc","reason":"n45 traffic: the overlap probe and its tally, the ruler for the owner's verdict on --traffic-n45","to":3155}
+{"branch":"n45-collar-rest","date":"2026-12-30","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n45 collar-rest: dev/rivet_motion/collar_census counts which of Rivet's sheets is on screen in a fight; it is the measure of this piece","to":3474}

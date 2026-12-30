@@ -21,6 +21,13 @@
   "max_gpu_mb": 32,
   "exceptions": [
     {
+      "path": "features/characters/art/view/p70/stand/rivet_knock_plate.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 collar-rest: the street pitch's knock-down twin is imported lossless like the sheet it stands in for (1485 px wide: BC7 stretches it to 1488)"
+    },
+    {
       "path": "features/characters/art/view/p55/stand/rivet_strike_plate.png",
       "rules": [
         "bc7"
