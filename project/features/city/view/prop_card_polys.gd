@@ -56,27 +56,36 @@ static func outlines(strip: Texture2D, f: Vector2i, rect: Rect2) -> Array[Packed
 
 
 static func _unit(strip: Texture2D, idx: int) -> Array:
-	var key: String = "%d:%d" % [strip.get_instance_id(), idx]
-	if _unit_cache.has(key):
-		return _unit_cache[key]
+	var key: String = key_of(strip, idx)
+	if not _unit_cache.has(key):
+		_unit_cache[key] = traced(strip.get_image(), idx)
+	return _unit_cache[key]
+
+
+static func key_of(strip: Texture2D, idx: int) -> String:
+	return "%d:%d" % [strip.get_instance_id(), idx]
+
+
+## Cell `idx` of the strip picture `img` traced, in the cell's unit square. Touches no node and no
+## texture, so a worker thread may do it (n45, PropAhead).
+static func traced(img: Image, idx: int) -> Array[PackedVector2Array]:
 	var got: Array[PackedVector2Array] = []
-	var img: Image = strip.get_image()
-	if img != null and not img.is_empty():
-		if img.is_compressed():
+	if img == null or img.is_empty():
+		return got
+	if img.is_compressed():
+		@warning_ignore("return_value_discarded")
+		img.decompress()
+	var cw: int = floori(img.get_width() / float(PropCards.FACINGS))
+	var cell: Image = img.get_region(Rect2i(cw * idx, 0, cw, img.get_height()))
+	var bits: BitMap = BitMap.new()
+	bits.create_from_image_alpha(cell, ALPHA)
+	var size: Vector2 = Vector2(cell.get_size())
+	var area: Rect2i = Rect2i(Vector2i.ZERO, cell.get_size())
+	for poly: PackedVector2Array in bits.opaque_to_polygons(area, EPSILON):
+		var pts: PackedVector2Array = PackedVector2Array()
+		for p: Vector2 in poly:
 			@warning_ignore("return_value_discarded")
-			img.decompress()
-		var cw: int = floori(img.get_width() / float(PropCards.FACINGS))
-		var cell: Image = img.get_region(Rect2i(cw * idx, 0, cw, img.get_height()))
-		var bits: BitMap = BitMap.new()
-		bits.create_from_image_alpha(cell, ALPHA)
-		var size: Vector2 = Vector2(cell.get_size())
-		var area: Rect2i = Rect2i(Vector2i.ZERO, cell.get_size())
-		for poly: PackedVector2Array in bits.opaque_to_polygons(area, EPSILON):
-			var pts: PackedVector2Array = PackedVector2Array()
-			for p: Vector2 in poly:
-				@warning_ignore("return_value_discarded")
-				pts.append(p / size)
-			if pts.size() >= 3:
-				got.append(pts)
-	_unit_cache[key] = got
+			pts.append(p / size)
+		if pts.size() >= 3:
+			got.append(pts)
 	return got

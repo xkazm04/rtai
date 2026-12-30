@@ -20,17 +20,27 @@ func test_the_outlines_are_traced_ahead_for_each_pitch() -> void:
 	var stations: ArenaStations = ArenaStations.new()
 	var arena: ArenaStage = ArenaStage.new(ArenaPlan.shipped(), stations)
 	var station: ArenaStation = ArenaStation.new()
-	for kind: String in ["cover_low", "cover_high", "cone"]:
+	for kind: String in ["cover_low", "cover_high", "cone", "cover_low"]:
 		var p: ArenaStation.Prop = ArenaStation.Prop.new()
 		p.kind = kind
 		p.size = Vector2(3.0, 1.0)
 		station.props.append(p)
 	stations.stations.append(station)
-	for art: String in WarmArts.arts():
-		PropAhead.trace(PropAhead.tall(arena), art)
-	assert_eq(
-		PropCardPolys._unit_cache.size(), 2 * WarmArts.arts().size(), "a crate row and a dumpster"
-	)
+	var ahead: PropOutlines = PropOutlines.of(PropAhead.tall(arena), WarmArts.arts())
+	assert_eq(ahead.jobs.size(), 2 * WarmArts.arts().size(), "a crate row and a dumpster, once")
+	ahead.run()
+	assert_eq(ahead.keep(), ahead.jobs.size(), "every one could be read from its file")
+	for job: PropOutlines.Job in ahead.jobs:
+		var asked: Array[PackedVector2Array] = PropCardPolys.traced(job.strip.get_image(), job.cell)
+		assert_eq(job.shape, asked, "the shape a first use traces: " + job.strip.resource_path)
+		assert_true(
+			PropCardPolys._unit_cache.has(PropCardPolys.key_of(job.strip, job.cell)), job.path
+		)
+
+
+func test_a_picture_that_is_not_raw_blocks_is_left_to_the_first_use() -> void:
+	assert_null(PropOutlines.picture(null))
+	assert_null(PropOutlines.picture(ImageTexture.new()))
 
 
 func test_the_sets_are_made_while_the_play_pitch_holds() -> void:
