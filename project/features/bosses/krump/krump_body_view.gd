@@ -30,6 +30,8 @@ var _body: Node2D = Node2D.new()
 var _paint: KrumpDraw = KrumpDraw.new()
 var _tells: KrumpTells = KrumpTells.new()  # n38: zones on, or the body tells
 var _floor: KrumpFloor = KrumpFloor.new()
+var _look: KrumpLook = KrumpLook.new()  # n45: the side he shows, his feet after a blow
+var _arm: KrumpMedalArm = KrumpMedalArm.new()  # the medal shield on his fist
 var _tint: Color = Color.WHITE
 var _tick: int = -1
 var _stomped: bool = false
@@ -39,6 +41,7 @@ var _eject: int = -1  # frames since he ejected (-1 in the suit)
 func _ready() -> void:
 	_suit = KrumpSuitSheet.new()
 	_man = KrumpGeneral.new()
+	_suit.medal = _arm
 	_suit.weight = KrumpWeight.make(&"suit", _body, KrumpSuitSheet.WALK)  # n43 (null: off)
 	_man.weight = KrumpWeight.make(&"general", _body, KrumpGeneral.WALK)
 	_ground.z_index = -1
@@ -68,6 +71,8 @@ func _process(_delta: float) -> void:
 			_floor.add(m.gait.events[i], at, m.gait.heading, fight.body.radius_m * 2.0)
 	_floor.age()
 	var pose: KrumpPose = KrumpPose.of(fight, MAN_POSE_K if m.ejected else 1.0)
+	_look.step(fight, m.gait.speed)
+	_look.amend(pose, fight, m.ejected)
 	_stomp_dust(pose)
 	_body.transform = _stance(m.gait, SUIT_RIDE if not m.ejected else MAN_RIDE, pose)
 	var far: float = fight.body.pos.y - fight.body.radius_m  # n38: clearly behind the suit
@@ -99,7 +104,7 @@ func _draw_body() -> void:
 		return
 	var b: Fighter = fight.body
 	var down: bool = fight.state == BossFight.State.DOWN
-	_tint = KrumpDraw.DOWN if down and m.ejected else Color.WHITE  # the suit's own colours
+	_tint = KrumpLook.beaten() if down and m.ejected else Color.WHITE  # the suit's own colours
 	if fight.now() - b.hurt_tick < HURT_FLASH:  # a hit shows on him
 		_tint = _tint.lerp(KrumpDraw.CREAM, 0.65)
 	if m.ejected:
@@ -110,17 +115,14 @@ func _draw_body() -> void:
 		b = KrumpEject.shaken(fight)
 	var up: bool = KrumpShield.up(fight, false)
 	var flash: bool = fight.now() - m.shield.last_tick <= FLASH_FRAMES
-	if b.facing.y < 0.0:  # his back to the camera: the shield is behind the body
-		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
+	_arm.hold(b, _look.facing, fight.now(), up, flash)
 	var parried: bool = BossHurt.parried(fight, stance)  # n39: a turned blow staggers him
-	var cell: Vector2i = KrumpSuitSheet.cell(fight, m.gait.frame(), parried)
+	var cell: Vector2i = KrumpSuitSheet.cell(fight, m.gait.frame(), parried, _look.going)
 	_suit.weigh(fight, parried or KrumpWeight.thrown(cell))  # n43
 	_suit.bend = BossThrow.bend(fight, stance)  # n39 r2: thrown back, folded by the counter
-	_suit.draw(_body, b.pos + BossThrow.shove_m(fight, stance), b.facing, cell, _tint)
-	if b.facing.y >= 0.0:
-		_paint.shield(_body, b, SUIT_CELL_M, up, flash)
+	_suit.draw(_body, b.pos + BossThrow.shove_m(fight, stance), _look.facing, cell, _tint)
 	if flash:
-		_paint.spark(_body, m.shield.last_at, SUIT_CELL_M)
+		_paint.spark(_body, _arm.met(m.shield.last_at))
 	_paint.swing(_body, fight, SUIT_CELL_M)
 	_tells.body(_body, fight, m, SUIT_CELL_M)
 	if ejecting:
@@ -138,11 +140,13 @@ func _draw_general(m: KrumpMoves, b: Fighter) -> void:
 	var moving: bool = m.gait.pose != KrumpGait.Pose.STAND
 	var near: float = fight.brain.seen.dist if fight.brain != null else INF
 	var pose: int = KrumpGeneral.row(fight, m.fence, near, moving)
+	if _look.going and pose == KrumpGeneral.Row.GUARD:
+		pose = KrumpGeneral.NO_ROW  # n45: he walks out of his cut, he does not glide en garde
 	pose = KrumpGeneral.hurt_row(fight, stance, pose)  # n39: a turned blow knocks him back
 	var cell: Vector2i = Vector2i(pose if fly == Vector2.ZERO else -1, m.gait.frame())
 	_man.weigh(fight, pose)  # n43
-	_man.bend = BossThrow.bend(fight, stance)
-	_man.draw(_body, b.pos + fly + BossThrow.shove_m(fight, stance), b.facing, cell, _tint)
+	_man.bend = KrumpLook.bend(BossThrow.bend(fight, stance))
+	_man.draw(_body, b.pos + fly + BossThrow.shove_m(fight, stance), _look.facing, cell, _tint)
 	if _eject >= KrumpEject.FRAMES:
 		_paint.sabre(_body, fight, m.fence)
 	if m.tempo.left > 0 and m.tempo.gloating:

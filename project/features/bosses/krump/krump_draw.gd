@@ -30,38 +30,8 @@ static func px(m: Vector2) -> Vector2:
 	return BossView.ink_px(m)
 
 
-func shield(ci: CanvasItem, b: Fighter, cell_m: float, up: bool, flash: bool) -> void:
-	# on his shield arm, clear of the legs (n37: the disc hid his feet); dropped, at his side
-	var side: Vector2 = b.facing.orthogonal() * b.radius_m * (0.5 if up else 0.9)
-	var out: float = b.radius_m + SHIELD_OUT_M if up else b.radius_m * 0.2
-	var at: Vector2 = px(b.pos + b.facing * out + side) + Vector2(0.0, -SHIELD_UP_K * cell_m * PX)
-	var r: float = SHIELD_R_K * cell_m * PX * (1.0 if up else 0.7)
-	var squash: float = lerpf(0.45, 1.0, absf(b.facing.y))  # edge-on when he faces sideways
-	ci.draw_set_transform(at, 0.0, Vector2(squash, 1.0))
-	for k: int in [-1, 1]:  # the ribbon tails
-		var tail: PackedVector2Array = PackedVector2Array(
-			[
-				Vector2(k * r * 0.15, r * 0.5),
-				Vector2(k * r * 0.6, r * 1.7),
-				Vector2(k * r * 0.05, r * 1.4)
-			]
-		)
-		ci.draw_colored_polygon(tail, RIBBON if up else RIBBON.darkened(0.4))
-	var rays: Array[Vector2] = []
-	for i: int in RAYS * 2:
-		var len: float = r * (1.0 if i % 2 == 0 else 0.78)
-		rays.append(Vector2.from_angle(TAU * float(i) / float(RAYS * 2)) * len)
-	ci.draw_colored_polygon(PackedVector2Array(rays), INK)
-	var face: Color = CREAM if flash else (BRASS if up else BRASS_DARK)
-	ci.draw_circle(Vector2.ZERO, r * 0.74, face)
-	ci.draw_arc(Vector2.ZERO, r * 0.45, 0.0, TAU, 24, INK, 3.0)
-	ci.draw_circle(Vector2.ZERO, r * 0.2, BRASS_DARK)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
 ## A round turned back: a brass burst where it met the medal.
-func spark(ci: CanvasItem, at: Vector2, cell_m: float) -> void:
-	var c: Vector2 = px(at) + Vector2(0.0, -SHIELD_UP_K * cell_m * PX)
+func spark(ci: CanvasItem, c: Vector2) -> void:
 	for i: int in 6:
 		var d: Vector2 = Vector2.from_angle(TAU * float(i) / 6.0 + 0.3)
 		ci.draw_line(c + d * 10.0, c + d * 34.0, CREAM, 4.0)

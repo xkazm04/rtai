@@ -55,8 +55,18 @@ func read(f: BossFight, hurt: bool, goal: Texture2D, line: int) -> void:
 ## Follows the cell `src` of `sheet`, whose pixels land on the host by `place`, and draws it bent.
 ## False: nothing travels, the caller draws the cell as it is.
 func draw(ci: CanvasItem, sheet: Texture2D, src: Rect2, place: Transform2D, tint: Color) -> bool:
-	if ci != _host:  # the empty suit, left where it stood
+	if not hosts(ci):
 		return false
+	follow(sheet, src, place)
+	return paint(ci, tint)
+
+
+## False: the empty suit, left where it stood.
+func hosts(ci: CanvasItem) -> bool:
+	return ci == _host
+
+
+func follow(sheet: Texture2D, src: Rect2, place: Transform2D) -> void:
 	var seen: Transform2D = Transform2D(0.0, -_ground) * _host.transform * place
 	var cell: Vector2i = Vector2i((src.position / src.size).round())
 	var d: PoseDrawing = PoseDrawing.make(sheet, cell, seen)
@@ -66,5 +76,16 @@ func draw(ci: CanvasItem, sheet: Texture2D, src: Rect2, place: Transform2D, tint
 	var strides: bool = d.path == _walk and _was == _walk  # four drawings a stride: flow them
 	_was = d.path
 	_carry.follow(d, PoseBeat.Kind.STEP if strides else _kind, ticks, ahead)
+
+
+## How far limb `mark` still is from its place in the drawing (px of the host).
+func off(mark: int) -> Vector2:
+	var all: PackedVector2Array = _carry.offsets()
+	if mark >= all.size():
+		return Vector2.ZERO
+	return _host.transform.affine_inverse().basis_xform(all[mark])
+
+
+func paint(ci: CanvasItem, tint: Color) -> bool:
 	var back: Transform2D = _host.transform.affine_inverse() * Transform2D(0.0, _ground)
 	return _carry.draw(ci.get_canvas_item(), back, PackedColorArray([tint]))

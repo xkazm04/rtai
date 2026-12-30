@@ -47,6 +47,8 @@ const SPENDS: Array[StringName] = [&"fist_jab", &"fist_cross", &"backhand"]
 var bend: Transform2D = Transform2D.IDENTITY
 ## n43 weight: the live suit's limbs from one cell to the next (null: the wreck, or flag off).
 var weight: KrumpWeight = null
+## The medal on his left fist, laid under or over the drawing (the live suit's only).
+var medal: KrumpMedalArm = null
 var _sheets: Array[Texture2D] = []
 
 
@@ -56,8 +58,9 @@ func _init() -> void:
 
 
 ## The (sheet, row) the suit of fight `f` is drawn in now; `frame` = the gait's walk frame.
-## `parried` (n39): Rivet has just turned a blow of his (BossHurt): he staggers.
-static func cell(f: BossFight, frame: int, parried: bool = false) -> Vector2i:
+## `parried` (n39): Rivet has just turned a blow of his (BossHurt): he staggers. `going` (n45): he
+## has set off out of his recovery (KrumpLook).
+static func cell(f: BossFight, frame: int, parried: bool = false, going: bool = false) -> Vector2i:
 	var walk: Vector2i = Vector2i(Sheet.WALK, frame)
 	var reel: Vector2i = _reel(f) if BossPoseFlag.on() else NO_CELL
 	if reel != NO_CELL:
@@ -65,7 +68,7 @@ static func cell(f: BossFight, frame: int, parried: bool = false) -> Vector2i:
 	if f.state == BossFight.State.DOWN or parried:
 		return Vector2i(Sheet.HURT, Hurt.STAGGER)
 	var a: BossAttack = f.attack
-	if a == null:
+	if a == null or going:
 		return walk
 	var own: Vector2i = _own(f, a) if BossPoseFlag.on() else NO_CELL
 	if own != NO_CELL:
@@ -141,14 +144,9 @@ func weigh(f: BossFight, parried: bool) -> void:
 	weight.read(f, parried or BossHurt.counter_age(f) >= 0, tex, goal.y)
 
 
-## One cell standing on `at` (m) facing `facing`.
-func draw(ci: CanvasItem, at: Vector2, facing: Vector2, of: Vector2i, tint: Color) -> void:
+## The cell's rect about his feet, not mirrored, and the rect of the sheet it shows.
+func _rects(facing: Vector2, of: Vector2i) -> Array[Rect2]:
 	var sheet: Texture2D = _sheets[of.x]
-	if sheet == null and of.x == Sheet.REELS:  # no reels sheet: the n38 stagger
-		of = Vector2i(Sheet.HURT, Hurt.STAGGER)
-		sheet = _sheets[of.x]
-	if sheet == null:
-		return
 	var rows: int = 4 if of.x in [Sheet.WALK, Sheet.MOVES] else 3
 	var cell_px: Vector2 = Vector2(
 		sheet.get_width() / float(COLS), sheet.get_height() / float(rows)
@@ -156,15 +154,46 @@ func draw(ci: CanvasItem, at: Vector2, facing: Vector2, of: Vector2i, tint: Colo
 	var h: float = CELL_M * KrumpDraw.PX
 	var w: float = h * cell_px.x / cell_px.y
 	var src: Rect2 = Rect2(Vector2(KrumpBodyView.column(facing), of.y) * cell_px, cell_px)
+	return [Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h)), src]
+
+
+## Where limb `mark` of cell `of` is drawn (px, `at` in m), or `at` itself: the sheet has no marks.
+func mark(at: Vector2, facing: Vector2, of: Vector2i, limb: int) -> Vector2:
+	var marks: PoseMarks = PoseMarks.of(_sheets[of.x].resource_path) if _sheets[of.x] else null
+	var cell_of: Vector2i = Vector2i(KrumpBodyView.column(facing), of.y)
+	if marks == null or not marks.has(cell_of):
+		return KrumpDraw.px(at)
+	var dest: Rect2 = _rects(facing, of)[0]
+	var p: Vector2 = dest.position + marks.points(cell_of)[limb] * dest.size / marks.cell
+	return _stand(at, facing) * p
+
+
+func _stand(at: Vector2, facing: Vector2) -> Transform2D:
 	var flip: float = -1.0 if facing.x < 0.0 else 1.0
-	var stand: Transform2D = (
-		Transform2D(0.0, KrumpDraw.px(at))
-		* bend
-		* Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
-	)
-	var dest: Rect2 = Rect2(Vector2(-w * 0.5, -h * FEET_K), Vector2(w, h))
-	if weight != null and weight.draw(ci, sheet, src, stand * KrumpWeight.fit(dest, src), tint):
+	var mirror: Transform2D = Transform2D(Vector2(flip, 0.0), Vector2.DOWN, Vector2.ZERO)
+	return Transform2D(0.0, KrumpDraw.px(at)) * bend * mirror
+
+
+## One cell standing on `at` (m) facing `facing`.
+func draw(ci: CanvasItem, at: Vector2, facing: Vector2, of: Vector2i, tint: Color) -> void:
+	if _sheets[of.x] == null and of.x == Sheet.REELS:  # no reels sheet: the n38 stagger
+		of = Vector2i(Sheet.HURT, Hurt.STAGGER)
+	var sheet: Texture2D = _sheets[of.x]
+	if sheet == null:
 		return
-	ci.draw_set_transform_matrix(stand)
-	ci.draw_texture_rect_region(sheet, dest, src, tint)
-	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var rects: Array[Rect2] = _rects(facing, of)
+	var stand: Transform2D = _stand(at, facing)
+	var live: bool = medal != null and of != Vector2i(Sheet.HURT, Hurt.WRECK)
+	var fist: Vector2 = KrumpMedalArm.strap(self, at, facing, of) if live else Vector2.ZERO
+	var bent: bool = weight != null and weight.hosts(ci)
+	if bent:
+		weight.follow(sheet, rects[1], stand * KrumpWeight.fit(rects[0], rects[1]))
+		fist += weight.off(KrumpMedalArm.FIST)
+	if live:
+		medal.lay(ci, fist, false)
+	if not (bent and weight.paint(ci, tint)):
+		ci.draw_set_transform_matrix(stand)
+		ci.draw_texture_rect_region(sheet, rects[0], rects[1], tint)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if live:
+		medal.lay(ci, fist, true)
