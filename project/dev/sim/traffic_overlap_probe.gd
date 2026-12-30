@@ -4,7 +4,8 @@ extends Node
 ## beside his parked sedan, nobody steering) for --probe-seconds a seed, every car within 80 m
 ## read off positions by TrafficOverlapTally: all of them (`near`) and those round Rivet a player
 ## sees (`seen`). Flow beside it: mean speed, junctions entered, cars that vanished standing.
-## `gone_seen`: cars that vanished in his view, standing or not.
+## `gone_seen`: cars that vanished in his view, standing or not. `in_his_car`: who stood 0.3 m or
+## more inside a car that somebody left on the street, and for how long (s).
 ## Usage: node tools/dev/run.mjs traffic_overlap_probe --probe-out=<abs .json>
 ##   [--probe-place=toner_room] [--probe-seeds=1,2,3,4,5] [--probe-seconds=60] [--probe-sedan=off]
 ##   [--traffic-n45=on] [--probe-waits=on: TrafficWaitTally, on the GDScript twin]
@@ -47,6 +48,7 @@ var _still: Dictionary[int, int] = {}
 var _inter: Dictionary[int, bool] = {}
 var _was_at: Dictionary[int, Vector2] = {}
 var _flow: Dictionary[String, float] = {}
+var _in_car: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
@@ -88,6 +90,8 @@ func _one(seed_value: int) -> Dictionary:
 	_kerb.clear()
 	_flow = {"car_s": 0.0, "metres": 0.0, "junctions": 0.0, "gone_standing": 0.0}
 	_flow["gone_seen"] = 0.0
+	_flow["in_car_s"] = 0.0
+	_in_car.clear()
 	_was_at.clear()
 	for tick: int in roundi(_args.number("--probe-seconds", 60.0) * SimClock.TICK_RATE):
 		world.loop().step()
@@ -111,6 +115,7 @@ func _result() -> Dictionary:
 		"junctions": int(_flow["junctions"]),
 		"gone_standing": int(_flow["gone_standing"]),
 		"gone_seen": int(_flow["gone_seen"]),
+		"in_his_car": [_in_car.size(), snappedf(_flow["in_car_s"], 0.1)],
 		"backend": String(_city.sim.backend_name()),
 	}
 	if _waits != null:
@@ -135,11 +140,30 @@ func _sample(world: World, tick: int) -> void:
 	var rows: Array[PackedFloat64Array] = _sim_cars()
 	for b: VehicleBody in world.vehicles.cars:
 		rows.append(_row(-b.id, b.pos, b.head, b.speed(), HALF[b.art], TrafficOverlapTally.SERVICE))
+	_people_in(VehicleStanding.of(world.vehicles))
 	rows.append_array(_kerb)
 	_near.sample(rows, tick)
 	_seen.sample(rows.filter(_in_view), tick)
 	if _waits != null:
 		_waits.sample(_city.focus, tick)
+
+
+func _people_in(cars: Array[VehicleBody]) -> void:
+	var snap: PackedFloat64Array = _city.sim.snapshot()
+	var in_by: Vector2 = Vector2.ONE * 0.3
+	for k: int in range(0, snap.size() - SimConst.SNAP_STRIDE + 1, SimConst.SNAP_STRIDE):
+		if snap[k] >= SimConst.SNAP_PROJ_BASE:
+			return
+		var kind: int = int(snap[k + 1])
+		var alive: bool = int(snap[k + 2]) != SimConst.M_DEAD
+		if not alive or (kind != SimConst.K_PED and kind != SimConst.K_COP):
+			continue
+		for b: VehicleBody in cars:
+			var d: Vector2 = Vector2(snap[k + 4], snap[k + 5]) - b.pos
+			var half: Vector2 = HALF[b.art] - in_by
+			if absf(d.dot(b.head)) < half.x and absf(d.dot(b.head.orthogonal())) < half.y:
+				_in_car[int(snap[k])] = true
+				_flow["in_car_s"] += TrafficOverlapTally.SAMPLE_TICKS * SimClock.TICK_DT
 
 
 func _in_view(r: PackedFloat64Array) -> bool:

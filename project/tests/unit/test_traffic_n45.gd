@@ -173,6 +173,7 @@ func test_a_man_held_by_a_standing_car_turns_back() -> void:
 	_car(sim, CAM.x)
 	var man: int = _person(sim, Vector2(CAM.x, LANE + 3.0), Vector2.UP)
 	var nearest: float = INF
+	assert_almost_eq(CitySimPeopleYield.WAIT_S, 3.0, 2.0, "a few seconds, not a moment, not a jam")
 	for i: int in 600:
 		sim.step(SimClock.TICK_DT, CAM.x, CAM.y, CAM.x, CAM.y)
 		nearest = minf(nearest, sim._s.py[man] - sim._s.py[0])
