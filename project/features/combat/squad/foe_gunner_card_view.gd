@@ -70,6 +70,8 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 
 ## n45: from the first tick of the wind-up to the last shell's kick he is drawn at the cannon.
 func _man_cannon(h: Fighter, arena: CombatArena) -> void:
+	var braced: CastCards.Sheets = FoeGunnerBrace.sheets_of(pose.sheets)
+	StreetStrips.prefetch(braced.attack)  # a worker reads it while he walks up, once
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
 	if mind == null:
 		return
@@ -79,7 +81,7 @@ func _man_cannon(h: Fighter, arena: CombatArena) -> void:
 	_brace.pos = h.pos
 	_brace.read(arena.tick, h.tell_left, told, h.burst_left, age)
 	if _brace.row >= 0:
-		pose.sheets = FoeGunnerBrace.sheets_of(pose.sheets)
+		pose.sheets = braced
 		pose.attack = _brace.row
 
 

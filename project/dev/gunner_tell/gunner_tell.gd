@@ -112,7 +112,7 @@ func _process(_delta: float) -> void:
 	arena.rivet.hp = arena.rivet.max_hp
 	gunner.hp = gunner.max_hp
 	if into < WALK:
-		gunner.cooldown = 2
+		gunner.cooldown = maxi(WALK - into, 2)
 		_place(gunner, mind, _mark - way * PACE_M * maxi(WALK - into, 0))
 		gunner.facing = way
 		mind.agent.facing = way
