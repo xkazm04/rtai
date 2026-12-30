@@ -13,7 +13,7 @@ const FROM: StringName = &"rivet_size_from"
 ## from while no action plays.
 static func note(rig: CutRig, card: Sprite2D, path: String) -> void:
 	if RivetHips.starts(path, 0) > 0.0 and not _acts(card, path):
-		rig.set_meta(FROM, path)
+		rig.set_meta(FROM, RivetArmedBody.stand(path))  # n45
 
 
 ## The factor that brings `item`'s cell of `path` to the size he started the action at; 1 when the
