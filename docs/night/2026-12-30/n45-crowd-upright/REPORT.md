@@ -47,7 +47,9 @@ These were measured before the outline was added to the shader.
 
 **Memory of the sheet:** 4000 x 1280 = 20.5 MB before, 3200 x 2288 = 29.3 MB on. **Load:** the bake took 0.9 to 1.2 s with it on; I did not time the old one.
 
-**State hashes, off against on:** equal every second in drive 1 and foot 2 (41 of 41) and in the first 9 s of foot 1. Drive 2 was not run with it on.
+**State hashes, off against on:** none differs. Drive 1 and foot 2: 41 of 41 seconds equal. Foot 1: 40 of 40 seconds that both
+sides wrote (over two "off" runs; the log leaves a second out when one frame covers several ticks, so a plain file compare says "differ").
+Drive 2 was not run with it on.
 
 ## Checks
 - Lint: all 23 checks pass.
