@@ -10,3 +10,13 @@ halves (walk-collar's `torn_legs_off_above_on.png`) pass it silently.
 **Different, and how to tell.** `doctor.mjs compare` gives new / gone / still there with stills side by side (tell:
 `--traffic-n45=on` in the city shows the cars in cars gone). Bosses are read (tell: NOT READ empties). A `torn` rule
 finds Rivet's halves apart on the build without `--whole-body-n45`, and not with it.
+
+**05:20.** `compare` in. Its first run from the command line hung on a circular import my tests walked around;
+fixed, with a test that starts the command.
+**05:25.** Bosses read. "King's gang appears from nothing" looked false (they ride the car as rigs before they
+fight); logged the positions: the four riders stay and two more appear beside them. Real. Torque's one glide was a
+bound in the air: false, fixed.
+**05:35.** `torn` found nothing although it looked 401 times: the case's claw never left the jab (the slam needs
+the duel chain, `--duel-kit=on`). Then 31 px of air was measured and still nothing told: the raise lasts two
+samples and the rule waited for three. Joined halves read up to 2.9 px, so the line went to 4.
+**05:50.** Traffic, seed 1: cars in cars 7 -> 0.
