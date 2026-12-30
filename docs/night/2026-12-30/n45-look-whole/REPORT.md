@@ -4,7 +4,7 @@ Nothing was built and nothing in the game was changed. This is a list for others
 
 ## In three lines
 - **Before:** each piece of this run had looked at its own corner; nobody had looked at all of it in one evening.
-- **Now:** Thirty runs with a window, sheets of all of them, 33 findings, each with a close still.
+- **Now:** Thirty runs with a window, sheets of all of them, 33 findings, nearly all with a close still.
 - **The worst is not a drawing.** It is what the game does not tell or does not do: the police leave a wanted man standing in the road, a boss fight does not say that you died, and the city does not show that you are wanted.
 
 ## One command to see it
@@ -34,7 +34,7 @@ U, V. Stills `35_the_title_card.jpg`, `36_the_start_without_a_word.jpg`. Every s
 Q, 45.3 to 46.8 s (tick ~2750 to 2840). Still `33_car_over_the_king_as_he_strikes.jpg`. Once, in one of the two King films. Normal. Folders `project/features/arena/`, `project/features/bosses/king/`. **Cause read, not proven:** `rig_depth_sort.gd` orders bodies among themselves, and all its levels stay below the layer of the vehicles, so a car always wins over a boss. draw-order found nothing to mend in the city; it did not look at the arena. For king-walls or near-far.
 
 **7. Servo follows Rivet into the black hut and stays in it.** Rivet dies in there, starts again on the other side of the yard, and from then on Servo stands in the hut, turns and throws parcels at him, to the end of the film. The boss fight has become a turret in a corner.
-X, 34 s to the end (tick ~2070 to 3600). Still `38_servo_cannot_leave_the_hut.jpg`. In one of two Servo films, a normal launch. Measured (headless, twice a second): seed 5, 25.5 s in the hut without a break. Krump and the same hut are further down the list. `--play-watch` did not notice, because he throws. Folder `project/features/bosses/servo/`, the hut in the arena's plan. **Cause read in the tables:** the hut's door is 2 m wide (`project/data/tables/arena_stations/arena.json`, station "pit", x 27 to 29 at y 24), Servo is 3.2 m wide and Krump 3 m (`radius_m` 1.6 and 1.5 in `project/data/tables/bosses.json`). On foot neither fits through. How Servo got in I did not find (**guess:** a dash or a push carries him through the corner). A door of 4 m, or no hut where a wide boss fights, mends this and number 17. For servo-duel and boss-servo.
+X, 34 s to the end (tick ~2070 to 3600). Still `38_servo_cannot_leave_the_hut.jpg`. **Measured** (normal launch, headless, twice a second, the first minute): in three of four seeds: seed 5 for 25.5 s without a break, seed 7 for the last 14.5 s of the minute; seed 8 for 22.5 and again 8.5 s; not in seed 6. Krump and the same hut are further down the list. `--play-watch` did not notice, because he throws. Folder `project/features/bosses/servo/`, the hut in the arena's plan. **Cause read in the tables:** the hut's door is 2 m wide (`project/data/tables/arena_stations/arena.json`, station "pit", x 27 to 29 at y 24), Servo is 3.2 m wide and Krump 3 m (`radius_m` 1.6 and 1.5 in `project/data/tables/bosses.json`). On foot neither fits through. How Servo got in I did not find (**guess:** a dash carries him through the wall). A door of 4 m, or no hut where a wide boss fights, mends this and number 17. For servo-duel and boss-servo.
 
 **8. Rivet can walk out of the world.** In the bosses' yard he steps over the lower edge (Servo) or rolls through the gap in the upper wall (Krump) and fights on from blank paper; nothing stops him.
 X, 50.8 to 52.8 s (tick ~3080 to 3200); Y, 57.4 to 58.9 s (tick ~3470 to 3560). Stills `37_rivet_off_the_edge_of_the_world.jpg`, `39_rivet_outside_with_krump_too.jpg`. In both films of that yard in a normal launch, two seconds each. The yard ends at 32 m; the measuring run had him at 35.7 m. Folder `project/features/arena/`. parked-solid has it on its list for `--arena-edge-n45` only and says "with it off nothing changes": the normal launch needs it as much.
@@ -186,7 +186,7 @@ They were asked only what goes on and what looks odd. Without a hint they named:
 - **Unit** (`run_unit.mjs --select=test_crowd_readback`): 4 passed, 0 failed.
 - **Scenarios:** not run, none is needed: only two documents changed. The full suites were not run.
 - The game's code and data are byte for byte what they were at 97eaabcd1. My loggers were throwaway scenes and are gone from the project.
-- `--play-watch` ran in the twelve street, survival and boss films A to R: 0 episodes. My ten headless measuring runs had 0 script errors. The film tool does not count script errors, so I cannot say it for the films.
+- `--play-watch` ran in the twelve street, survival and boss films A to R: 0 episodes. My fourteen headless measuring runs had 0 script errors. The film tool does not count script errors, so I cannot say it for the films.
 
 ## Written outside my own folder
 Nothing in the repository. Films and stills in `C:/Users/kazda/kiro/gtai-masters/n45/look-whole/` with `frames.json`.

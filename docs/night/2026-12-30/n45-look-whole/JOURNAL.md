@@ -27,3 +27,5 @@
 - 22:59 Krump in a normal launch (seed 5): three deaths in a minute without a word, and Rivet outside the yard here too. So walking out of the world is in both films of that yard; it went up to place eight.
 - 23:03 The last chase (seed 8, wanted 3, normal launch) shows how it should be: three police cars pin him, shields get out, he falls, a strip says so. The boss fights have none of that. The health card there reads the wrong way round: black is whole.
 - 23:03 Lint: 23 of 23. A throwaway logger measures how often Servo stays in the hut (seeds 5 to 9).
+- **23:10 Servo in the hut, counted:** three of four seeds (5, 7, 8; not 6), 14 to 25 s at a stretch. The tables say why: the door is 2 m wide, Servo 3.2 m, Krump 3 m.
+- 23:10 Loggers out of the project again, none of my processes left. Last: lint once more on the clean tree.
