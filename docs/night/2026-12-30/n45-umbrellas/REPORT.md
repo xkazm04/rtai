@@ -40,8 +40,8 @@ One pair back to back, windowed 1080p, seed 1, 30 s of rain driving (before firs
 median 6.33 -> 6.56 ms, 95th of 100 10.88 -> 10.36, redraw 1.52 -> 1.56, draw calls 617 -> 617, over 12 ms 35 -> 15, over 16.7 ms 0 -> 0.
 
 ## Checks
-- Unit: not finished at this commit.
-- Scenarios: not finished at this commit.
+- Unit, `--changed=int-n45` (ran the full suite), on the code of bdb894a6f: 8982 passed, 0 failed, 3 skipped.
+- Scenarios, `--changed=int-n45` chose 57: **31 passed, 0 failed, 26 not run** (out of time; load gate full). Run: the city, traffic, vehicle and city-fight ones among them. Not run: quest1_*, prologue_pilot, quest_*, rig_stress, rifle_rack, vehicle_carnage, the other rivet_*, showcase_*, test_mode_pause.
 - Lint: all 23 checks pass (full), at bdb894a6f.
 
 ## Outside my folders
