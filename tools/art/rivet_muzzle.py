@@ -83,7 +83,13 @@ STRIKE_TIP = ("electro_baton",)
 FIRE_PINNED = {("p70", "rivet_eq_assault_rifle", 5): [290, 102],
                ("p70", "rivet_eq_assault_rifle", 6): [171, 185],
                ("p55", "rivet_eq_assault_rifle", 5): [202, 79],
-               ("p55", "rivet_eq_assault_rifle", 6): [103, 125]}
+               ("p55", "rivet_eq_assault_rifle", 6): [103, 125],
+               # n45: measured on the drawn barrel; the search took texels, or the empty claw
+               ("p70", "rivet_eq_gloria", 1): [93, 100],
+               ("p70", "rivet_eq_gloria", 3): [165, 59],
+               ("p70", "rivet_eq_gloria", 4): [171, 59],
+               ("p70", "rivet_eq_gloria", 5): [175, 78],
+               ("p70", "rivet_eq_gloria", 6): [85, 85]}
 LEFT_PINNED = {
     ("p70", "rivet_eq_mini_nuke_left_fire", 0): [34, 110],
     ("p55", "rivet_eq_mini_nuke_left_fire", 0): [43, 58],
@@ -167,7 +173,7 @@ DIAG_PINNED = {
         "0": [107, 109], "1": [123, 48], "2": [47, 109], "3": [68, 46]
     },
     ("p70", "rivet_eq_gloria_diag"): {
-        "0": [149, 135], "1": [138, 55], "2": [60, 131], "3": [77, 57]
+        "0": [171, 101], "1": [143, 41], "2": [20, 103], "3": [47, 40]
     },
     ("p70", "rivet_eq_electro_gun_diag"): {
         "0": [119, 102], "1": [103, 37], "2": [29, 105], "3": [45, 36]
@@ -315,10 +321,12 @@ def measure(out_dir, strips):
                 cell = im[:, c * w : (c + 1) * w]
                 if left:
                     p = LEFT_PINNED.get((art, name, c)) or left_point(cell)
+                elif (art, name, c) in FIRE_PINNED:
+                    p = FIRE_PINNED[(art, name, c)]
                 elif c in face:
                     p = shape_point(cell, 5, FACE_BAND if flamer else ARM_BAND)  # the nozzle
                 else:
-                    p = FIRE_PINNED.get((art, name, c)) or fire_point(cell, c) or shape_point(cell, c)
+                    p = fire_point(cell, c) or shape_point(cell, c)
                 if p is not None:
                     if name.startswith("rivet_eq_assault_rifle"):
                         p = [round(v / 1.5) for v in p]
