@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 VIEW = ROOT / "project/features/characters/art/view"
 OUT = ROOT / "project/data/tables/fall_middles.json"
 COLS = 5
-MACHINES = ("robot_", "sentry_", "shield_robot", "war_machine", "appliance_", "rocket_trooper")
+MACHINES = ("robot_", "sentry_", "shield_robot", "war_machine")
 DOC = (
     "The middle of the ink in every cell of the sheets a fallen person shows "
     "(tools/art/fall_middles.py): per view art and sheet, the rows of the grid, each cell's x and y "

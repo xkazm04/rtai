@@ -1462,3 +1462,4 @@
 {"branch":"n45-block-men","date":"2026-12-30","file":"project/dev/block_men","from":0,"metric":"dev_loc","reason":"n45 block-men: the probe also counts the health of a car wrecked at a block and takes a list of seeds","to":298}
 {"branch":"n45-body-jumps","date":"2026-12-30","file":"project/dev/body_jumps","from":0,"metric":"dev_loc","reason":"n45 body-jumps: the count that found and proves the piece (many seeds in one engine, no window); goes with the lab on 2027-01-31","to":468}
 {"branch":"n45-body-jumps","date":"2026-12-30","file":"project/dev/body_jumps","from":0,"metric":"lane_named_dev_dirs","reason":"n45 body-jumps: the count that found and proves the piece (many seeds in one engine, no window); goes with the lab on 2027-01-31","to":1}
+{"branch":"n45-body-jumps","date":"2026-12-30","file":"project/dev/body_jumps","from":0,"metric":"dev_loc","reason":"n45 body-jumps: the counting lab, now naming the weapon that struck","to":472}

@@ -337,9 +337,9 @@
       "flag": "--body-jumps-n45",
       "kind": "experiment",
       "lane": "n45-body-jumps",
-      "note": "The fallen do not jump: a dying man pitches from one drawing of his fall to the next instead of being a body's length further on in one tick, and a body that lies stays where it is seen when its sprites change hands (BodyPath); a wedged body steps out of a prop instead of leaping (BodySettle).",
+      "note": "The fallen do not jump: a dying man pitches from one drawing of his fall to the next instead of being a body's length further on in one tick, and a body that lies stays where it is seen when its sprites change hands (BodyPath). Only the drawing.",
       "retire": "owner verdict",
-      "sim": true,
+      "sim": false,
       "status": "live",
       "values": [
         "off",

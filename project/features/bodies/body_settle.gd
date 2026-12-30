@@ -33,7 +33,6 @@ var ground: GauntletRest = null
 ## Where every live or still sliding hostile was when the tick began, by id.
 var _from: Dictionary[int, Vector2] = {}
 var _slides: Dictionary[int, Slide] = {}
-var _steps_out: bool = LaunchArgs.on(BodyPath.FLAG)
 
 
 ## null with the flag off: nothing is built, stepped or hashed.
@@ -64,16 +63,7 @@ func place(h: Fighter, walls: ArenaWalls) -> Vector2:
 	# Wedged between a prop and the kerb: round the prop on the street's side, never over the kerb.
 	at = walk(from, ground.inward(from, maxf(from.distance_to(h.pos), CREEP_M)), h.radius_m, walls)
 	at = ground.kerbed(at, h.radius_m)
-	return at if ground.open_at(at, h.radius_m) else freed(h, ground.nearest(from, h.radius_m))
-
-
-## n45 (--body-jumps-n45): a wedged body goes to its free spot, up to 4.5 m off, in steps no longer
-## than a slide's; before, it was there on the next tick.
-func freed(h: Fighter, free: Vector2) -> Vector2:
-	if not _steps_out:
-		return free
-	var from: Vector2 = _from.get(h.id, h.pos)
-	return from.move_toward(free, EASE_M)
+	return at if ground.open_at(at, h.radius_m) else ground.nearest(from, h.radius_m)
 
 
 ## The free spot for a man who joins the fight at `at`.

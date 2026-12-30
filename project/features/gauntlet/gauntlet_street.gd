@@ -157,7 +157,7 @@ func step(stage: ArenaStage, _tick: int) -> void:
 			foe.pos = foe.pos.clamp(limits.position, limits.end)
 			var held: bool = arena.settle != null and not foe.brain_owned  # n43 hunt
 			if held and not rest.open_at(foe.pos, foe.radius_m):
-				foe.pos = arena.settle.freed(foe, rest.nearest(foe.pos, foe.radius_m))
+				foe.pos = rest.nearest(foe.pos, foe.radius_m)  # the clamp put him in a prop
 	if advance_to(stage.arena.rivet.pos.x):
 		_install(stage)
 		window_changed.emit()

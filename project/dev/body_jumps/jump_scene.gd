@@ -20,13 +20,17 @@ func _init(p_watch: JumpWatch, p_stage: ArenaStage, p_cast: ArenaRigs) -> void:
 	service = p_stage.vehicles
 	@warning_ignore("return_value_discarded")
 	stage.arena.struck.connect(_on_struck)
+	@warning_ignore("return_value_discarded")
+	stage.arena.damaged.connect(_on_damaged)
 
 
-func _on_struck(victim: Fighter, _dir: Vector2, lethal: bool, weapon: StringName) -> void:
+func _on_damaged(h: Fighter, _hp: float, weapon: StringName, _at: Vector2, _k: float) -> void:
+	h.set_meta(&"jump_hurt", "%s at %d" % [weapon, stage.tick])
+
+
+func _on_struck(victim: Fighter, _dir: Vector2, _lethal: bool, _weapon: StringName) -> void:
 	var id: String = "foe %d" % victim.id
 	watch.throw(id, "blow", stage.tick)
-	if lethal:
-		victim.set_meta(&"jump_weapon", String(weapon))
 
 
 func see(tick: int) -> void:
@@ -42,7 +46,7 @@ func see(tick: int) -> void:
 		var kind: String = String(h.archetype) + ("" if not h.alive() else " (down)")
 		var t: JumpWatch.Track = watch.see(id, kind, h.pos, DrawnBody.of_foe(cast, h), tick)
 		t.kind = kind
-		t.weapon = h.get_meta(&"jump_weapon", "")
+		t.weapon = h.get_meta(&"jump_hurt", "")
 		_thrown(id, h.pos, cars, tick)
 	if city != null:
 		_crowd(cars, tick)

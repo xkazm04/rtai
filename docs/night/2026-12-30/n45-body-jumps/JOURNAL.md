@@ -9,3 +9,7 @@
 - What will be different: the body in the new drawing starts where the body in the old one was and pitches
   forward to its place over the next ticks; a body that lies does not move again. One can tell by the count
   (a drawn middle over 0.4 m in a tick) and by six pictures of one death.
+- 22:05 Taken back: a second part that let a body in a wall step out of it instead of leaping (`BodySettle`,
+  `GauntletStreet`). The turret it was written for leaps 4.48 m with it as without it (fight seed 3, tick
+  1495), and it moved the sim in two of fifteen fights. The switch is the drawing only.
+- 22:05 Riot officers, SWAT and rocket men's falls are in the table; machines' own fall drawings are not.
