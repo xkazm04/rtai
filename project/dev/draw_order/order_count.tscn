@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/draw_order/order_count.gd" id="1_probe"]
+
+[node name="OrderCount" type="Node"]
+script = ExtResource("1_probe")
