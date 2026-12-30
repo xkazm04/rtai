@@ -8,3 +8,9 @@
   to where they used to appear. One can tell by looking at the cruiser: there is a moment with one, then two, then four.
 - The chase's cruisers are the simulation's own cars (`car_unload`); the ones that hunt a driven car
   (`VehiclePursuitCrew`) have the same fault and a path of their own.
+- 04:58 The film of the crew is right: one, two, three, four, no crooked figure, nobody missing at the turn into a fighter.
+- 05:16 Nobody vanishes in view any more (19 -> 0), but the street is a quarter slower. Looked at who heads the jam: a car
+  8.7 m behind Rivet's sedan, which I had left in the lane. The first "free place" was the wrong question; a free place is one
+  where nobody has to wait for you. The sedan goes to the kerb, and the flow is back.
+- 05:38 The ambulance painted over an officer: the list of people in front of a car did not know the fight's foes.
+- 06:19 The slowest run left is a four-way standoff at a junction, not the sedan. Left for the traffic rules, written down.
