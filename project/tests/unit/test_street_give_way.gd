@@ -76,6 +76,42 @@ func test_they_step_out_of_his_line_and_go_back() -> void:
 		assert_lt(place.people[i].pos.distance_to(home[i]), 0.7 * PX, "back at what he did")
 
 
+## Wherever across the pavement Rivet runs: who ends beside him was run into, never walked there.
+func test_nobody_walks_in_under_him() -> void:
+	for line: float in [2.0, 8.0, 14.0, 20.0, 26.0, 32.0, 38.0]:
+		var place: StreetPlace = _place()
+		var env: StreetEnv = StreetEnv.new()
+		env.give_way = true
+		var x: float = 100.0
+		for tick: int in 400:
+			env.tick = tick
+			x += RUN_PX
+			env.see_rivet(Vector2(x, line), 1)
+			var before: Array[Vector2] = []
+			for p: StreetPerson in place.people:
+				before.append(p.pos)
+			place.step(env)
+			for i: int in place.people.size():
+				var p: StreetPerson = place.people[i]
+				if p.pos.distance_to(env.rivet) < 0.6 * PX:
+					assert_lt(before[i].distance_to(env.rivet), 0.6 * PX + 0.5, "line %s" % line)
+
+
+func test_with_no_ground_to_give_he_stands_and_looks() -> void:
+	var place: StreetPlace = _place()
+	var env: StreetEnv = StreetEnv.new()
+	env.give_way = true
+	var p: StreetPerson = place.people[0]
+	p.pos = Vector2(p.pos.x, STRIP.end.y)
+	env.see_rivet(Vector2(p.pos.x - 64.0, STRIP.end.y - 6.0), 1)
+	env.see_rivet(env.rivet + Vector2(RUN_PX, 0.0), 1)
+	var was: Vector2 = p.pos
+	place.step(env)
+	assert_eq(p.pos, was, "against the kerb, he does not cross in front of him")
+	assert_eq(p.pose, &"stand")
+	assert_eq(p.face, StreetEnv.octant(env.rivet - p.pos))
+
+
 func test_he_waits_turned_to_rivet_while_rivet_stands() -> void:
 	var place: StreetPlace = _place()
 	var env: StreetEnv = StreetEnv.new()
