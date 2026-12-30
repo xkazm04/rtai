@@ -31,10 +31,10 @@ static func sheet(path: String) -> Sheet:
 	return _sheets.get(RivetArmedBody.drawn(path))
 
 
-## What a card showing `path` is drawn by to be his size, `plain` without a row.
-static func fit(path: String, plain: float) -> float:
+## What a card showing cell `cell` of `path` is drawn by to be his size, `plain` without a row.
+static func fit(path: String, plain: float, cell: int = -1) -> float:
 	var row: Sheet = sheet(path)
-	return row.by.x if row != null else plain
+	return row.by.x / row.own_of(cell) if row != null else plain
 
 
 ## What is left of that factor in the height of a walk or run (RivetBob.stretch).
@@ -76,6 +76,8 @@ static func _load() -> void:
 		if row.has("press"):
 			out.press = _numbers(t.array(row, "press"))
 			out.neck = _numbers(t.array(row, "neck"))
+		if row.has("own"):
+			out.own = _numbers(t.array(row, "own"))
 		_sheets["%s%s.png" % [RivetStrips.DIR, name]] = out
 
 
@@ -95,3 +97,8 @@ class Sheet:
 	## A cell's height factor under its neck line (texels from the cell's top); empty: as painted.
 	var press: PackedFloat32Array = []
 	var neck: PackedFloat32Array = []
+	## How much wider than the sheet's helmet a cell's is; empty: they are all alike.
+	var own: PackedFloat32Array = []
+
+	func own_of(cell: int) -> float:
+		return own[cell] if cell >= 0 and cell < own.size() else 1.0

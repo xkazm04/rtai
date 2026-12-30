@@ -31,6 +31,15 @@
             "minItems": 1,
             "type": "array"
           },
+          "own": {
+            "items": {
+              "maximum": 1.25,
+              "minimum": 0.8,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
           "press": {
             "items": {
               "maximum": 1,
