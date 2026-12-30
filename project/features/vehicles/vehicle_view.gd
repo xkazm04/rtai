@@ -4,8 +4,7 @@ extends Node2D
 ## layer's quad mesh and look material, one MultiMesh per body texture (intact, d1, d2, hijacked,
 ## wreck; without the burnt atlas a wreck draws d2 darkened), an ink shadow, tyre marks
 ## (VehicleSkids) and burning wrecks (VehicleFire); under a tilt with card art, VehicleCards. Render
-## only: reads the service, never writes sim state. Sim traffic rammed to D1 or soul-hijacked keeps
-## driving in the sim: the view lays the D1 / hijacked cell over it at the same transform.
+## only. Sim traffic rammed to D1 or soul-hijacked drives on: its cell is laid over it.
 
 const CAR_L: float = VehicleBody.PARKED_HALF.x * 2.0 * SimConst.PX_PER_M
 const CAR_W: float = VehicleBody.PARKED_HALF.y * 2.0 * SimConst.PX_PER_M
@@ -138,8 +137,7 @@ func _draw_cards() -> void:
 		_crowd_car.visible = not on
 		for m: Array in _mirrors:
 			var mine: MultiMeshInstance2D = m[0]
-			if m[1] == _crowd_car:
-				mine.visible = not on
+			mine.visible = not on if m[1] == _crowd_car else mine.visible
 	if not on:
 		return
 	cards.begin(tex)
@@ -152,22 +150,23 @@ func _draw_cards() -> void:
 	elif service.driving == null:
 		cards.front.add(me)
 	for b: VehicleBody in service.cars:
-		var wear: int = VehicleBurnLook.wear(b)
-		var ink: Color = VehicleFuseLook.fade(service.wrecks, b)  # wk 05 GA-21: the wreck ink-out
 		var at: Vector2 = door_view.car_position(b)
+		var head: Vector2 = b.head
 		if _attitude != null:  # n39: the card leans into its corner and dives under the brake
 			at += _attitude.shift_for(b)
-		cards.put(b.art, at, _attitude.drawn(b) if _attitude != null else b.head, ink, wear)
+			head = _attitude.drawn(b)
+			motion.placed(b.id, at, head)
+		var ink: Color = VehicleFuseLook.fade(service.wrecks, b)  # wk 05 GA-21: the wreck ink-out
+		cards.put(b.art, at, head, ink, VehicleBurnLook.wear(b))
 	var book: Dictionary[int, int] = service.traffic.state if service.traffic != null else {}
 	var recs: PackedFloat64Array = service.world.cars_near(me, VehicleCull.reach_m(cards.seen, me))
 	for r: int in range(0, recs.size(), VehicleWorld.CAR_STRIDE):
 		var id: int = int(recs[r])
 		var st: int = book.get(id, VehicleBody.State.INTACT)
 		var at: Vector2 = Vector2(recs[r + 2], recs[r + 3])
-		var head: Vector2 = Vector2(recs[r + 4], recs[r + 5])
 		var art: int = int(recs[r + 7])
 		var worn: int = VehicleCards.wear(st, id) + VehicleCards.duty(art, recs[r + 6])
-		cards.put(art, at, head, Color.WHITE, worn)
+		cards.put(art, at, Vector2(recs[r + 4], recs[r + 5]), Color.WHITE, worn)
 	VehicleParked.put_near(cards, me, PARKED_M)
 	cards.finish()
 

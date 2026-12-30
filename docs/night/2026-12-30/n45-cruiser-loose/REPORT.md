@@ -1,7 +1,19 @@
 # n45 cruiser-loose: report
 
-Switch `--cruiser-loose-n45`, off by default, on under `--n45=on`; it needs `--car-loose-n45`. 30 December 2026, three rounds: 16:02, 17:58, 18:57 to 20:07.
-Rounds one and two are merged (`ff56b8aca`, `20a8eccbc`). This is round three; the older rounds stand below.
+Switch `--cruiser-loose-n45`, off by default, on under `--n45=on`; it needs `--car-loose-n45`. 30 December 2026, four rounds: 16:02, 17:58, 18:57 to 20:07, 21:10 to 21:45.
+Rounds one and two are merged (`ff56b8aca`, `20a8eccbc`). Round four (the lamps) comes first, then round three; the older rounds stand below.
+
+## Round four: the lamps lie on the car
+1. Brake lamps and reversing lamps now lie on the lenses the drawing has, at every heading; before, they hung behind it on the road at most headings.
+2. Where the car's back is turned away from us, only the glow on the road behind it is left.
+
+- **Where the place comes from:** `tools/art/vehicle_tails.py` measures the amber lenses and the drawing's end in every cell of both car atlases and writes `project/data/tables/vehicle_tails.json`; `--check` says when the art has changed. No number is set by eye per car. `VehicleTails` (new) reads it, and follows the card's lean and brake dive.
+- All nine car rows are measured, so pickup and ambulance are mended too. The taxi seen exactly from the side shows only its glow: its lens cannot be told from its paint.
+- Brake lamps: no switch. Reversing lamps: still only with `--cruiser-loose-n45`.
+- **Only the drawing changes:** the state hash of every second is round three's on seeds 1 and 2 (89 s), with tonight's three newer simulation switches off.
+- **Seed 21 is another chase on the merged tree.** With `--n45=on` alone the police car never comes to that house: something under `--block-men-n45`, `--king-cars-n45` or `--cult-apart-n45` changes the course (I did not try them one by one). The new `seed21_on.mp4` and still are filmed with those three off, same tick, camera and crop.
+- Proof: `tail_lamps_sheet.jpg` in the masters folder: eight headings, before and after, police car braking and reversing, sedan, taxi, van and pickup braking. The scene is `project/dev/chase_clean/tail_lamps_sheet.tscn`.
+- Checks: 8 unit files with `test_crowd_readback`, 48 passed; `city_chase`, `vehicle_carnage`, `vehicle_drive` pass; lint by the commit hook. New: `test_vehicle_tails` (2 tests).
 
 ## Now against before (round three)
 1. A police car that has rammed something goes **straight back about a car's length** with its reversing lamps lit, turns with less than half the wheel, and drives on. Before, it turned nearly on the spot.
@@ -40,7 +52,7 @@ Bot chases by car, wanted 3, 62 s, `--n45=on` on both sides, off = `--cruiser-lo
 ## Seen on film
 - **Seed 21**: off, its nose stays in a house front; on, it backs straight out over the kerb, turns and goes on. **Seed 5**: off, stuck behind a parked car; on, back a car's length (4.6 m at 4.5 m/s, 6 degrees of turn) and past it. I saw no turn on the spot and no slide.
 - **Seed 2, the crash you asked for, is no longer the same crash.** The chase runs differently with the new rule: the cruiser stops beside Rivet's stopped car and has nothing to back out of. Its film is there, but it does not show the reversing; that is why I took 5 and 21.
-- When a car points up the picture its reversing lamps float a little behind the drawn tail. They use the place of the brake lamps, which have the same fault.
+- The reversing lamps floated behind the drawn tail when a car points up the picture. Mended in round four.
 
 ## See it
 `node tools/dev/run.mjs project/dev/chase_clean/cruiser_loose_film.tscn --windowed --seed=21 --chase-film-at=925:898 --chase-film-from=985 --n45=on` (before: add `--cruiser-loose-n45=off`; it crashes about 16 s in).
@@ -57,7 +69,6 @@ Takes in `C:/Users/kazda/kiro/gtai-masters/n45/cruiser-loose/`, listed in its `f
 - `project/tests/unit/test_cruiser_room_n45.gd`, one line in `docs/decisions.md`, one in `tools/debt/accepted.jsonl` (dev lines). Nothing in `police/` or `roam_fight/`.
 
 ## Found, not mine
-- The brake lamps' place on a car that points up the picture (above): `LAMP_AT` in `project/features/vehicles/vehicle_motion.gd`.
 - Two of the street's own police cars stand 28 % in each other in seed 20, tick 399, off and on alike.
 
 ## For the owner

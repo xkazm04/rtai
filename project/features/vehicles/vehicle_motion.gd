@@ -30,16 +30,10 @@ const LAMP: Color = Color(0.91, 0.314, 0.165, 1.0)
 const LAMP_GLOW: Color = Color(0.91, 0.314, 0.165, 0.3)
 ## The lamp's glow prints as two flat discs behind it (inner, outer radius in m; no gradient).
 const GLOW_R_M: Vector2 = Vector2(0.3, 0.62)
-const GLOW_BACK_M: float = 0.26
 ## A stalled cruiser steams off its bonnet: a pair of puffs every STEAM_EVERY frames.
 const STEAM_EVERY: int = 5
-## The tail lamps in the car frame (m, nose along +x) and their size.
-const LAMP_AT: Vector2 = Vector2(-2.22, 0.62)
-const LAMP_SIZE_M: Vector2 = Vector2(0.16, 0.42)
 ## n45 (--cruiser-loose-n45): a hunting cruiser that backs out lights its reversing lamps, paper
-## white, inside the brake lamps.
-const BACK_AT_M: float = 0.5
-const BACK_SIZE_M: Vector2 = Vector2(0.2, 0.36)
+## white.
 const BACK_GLOW_R_M: Vector2 = Vector2(0.24, 0.34)
 const BACK_LAMP: Color = Color(0.949, 0.91, 0.835, 1.0)
 const BACK_GLOW: Color = Color(0.949, 0.91, 0.835, 0.3)
@@ -55,6 +49,8 @@ var _frame: int = 0
 ## Per car id: where its rear axle last stamped a puff (world m).
 var _last: Dictionary[int, Vector2] = {}
 var _was_v: Dictionary[int, float] = {}
+## Where each service car was drawn last, and facing where (VehicleView: its lean and dive).
+var _drawn: Dictionary[int, PackedVector2Array] = {}
 var _shown: bool = false  # n45: something was drawn last time, so it must be cleared
 
 
@@ -164,26 +160,20 @@ func _draw() -> void:
 		return
 	for b: VehicleBody in service.cars:
 		if b.braking and b.state != VehicleBody.State.WRECK:
-			_lamps(b, LAMP_AT.y, LAMP_SIZE_M, GLOW_R_M, [LAMP, LAMP_GLOW])
+			_lamps(b, [LAMP, LAMP_GLOW], GLOW_R_M)
 		elif _backs(b):
-			_lamps(b, BACK_AT_M, BACK_SIZE_M, BACK_GLOW_R_M, [BACK_LAMP, BACK_GLOW])
+			_lamps(b, [BACK_LAMP, BACK_GLOW], BACK_GLOW_R_M)
 
 
 func _backs(b: VehicleBody) -> bool:
 	return service.night != null and VehiclePursuitBack.reverses(service.night.pursuit, b)
 
 
-## Two tail lamps `side_m` off the middle, `size` big, their glow `glow_m`, in `ink` (lamp, glow).
-func _lamps(
-	b: VehicleBody, side_m: float, size: Vector2, glow_m: Vector2, ink: Array[Color]
-) -> void:
-	var ppm: float = SimConst.PX_PER_M
-	var right: Vector2 = Vector2(-b.head.y, b.head.x)
-	draw_set_transform_matrix(Transform2D(b.head, right, b.pos * ppm))
-	for side: float in [-1.0, 1.0]:
-		var c: Vector2 = Vector2(LAMP_AT.x, side_m * side) * ppm
-		var half: Vector2 = size * ppm * 0.5
-		draw_circle(c - Vector2(GLOW_BACK_M, 0.0) * ppm, glow_m.y * ppm, ink[1])
-		draw_circle(c - Vector2(GLOW_BACK_M * 0.5, 0.0) * ppm, glow_m.x * ppm, ink[1])
-		draw_rect(Rect2(c - half, half * 2.0), ink[0])
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+func _lamps(b: VehicleBody, ink: PackedColorArray, glow_m: Vector2) -> void:
+	var at: PackedVector2Array = _drawn.get(b.id, PackedVector2Array([b.pos, b.head]))
+	VehicleTails.draw(self, b.art, at, ink, glow_m)
+
+
+## Car `id` is drawn at `pos` (m) facing `head` this frame: its lamps go there.
+func placed(id: int, pos: Vector2, head: Vector2) -> void:
+	_drawn[id] = PackedVector2Array([pos, head])
