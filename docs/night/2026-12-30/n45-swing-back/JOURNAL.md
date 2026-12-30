@@ -23,3 +23,5 @@ on ten streets, and by a counter that tells a pass in two lanes from a scrape th
   other by, and one that comes stops 24 m off. The lab: 16 stand-offs to 0, no touch, no scrape.
 - 21:54 Ten streets, seeds 1 to 3: 8 stand-offs to 0, 94 cars past and 95.
 - 22:08 The trial's mode is out of both twins again; the library is built anew and everything below is run on that form.
+- 22:13 Switch off against the library from before this work: 6 of 6 runs give the same hash. Final form against the measured one: 12 of 12.
+- 22:18 Unit 46, scenarios 19, parity and the full lint are green.
