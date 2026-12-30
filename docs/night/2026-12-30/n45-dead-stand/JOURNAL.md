@@ -14,3 +14,4 @@
   The unit test fails on the old code (3 of 5) and passes on the new. Same seeds: no rises, no man flat without a fall, hashes equal.
 - 23:00 `KillLying`: the kill's own copy of a man who lay keeps his lying card, no standing cells. In `features/combat/kills/`, not my
   folder; the brief counts those kills in, and no other builder's brief that I know of names it.
+- 23:29 After, same seeds: 0 up again, 0 without a fall, all 39 paired runs with equal hashes. Report written; the turret not looked at.
