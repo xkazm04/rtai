@@ -62,6 +62,12 @@ func _ready() -> void:
 	Log.info("roam", "take %s, roam fight %s" % [take, RoamFight.on()])
 	if take == "chase":
 		_raise.call_deferred()
+	_listen()
+
+
+func _listen() -> void:
+	if _args.has("--frames"):  # n45 dead-stay: the frame log of a chase
+		FightFrames.attach(self, _args, _world)
 	if _stage != null:
 		@warning_ignore("return_value_discarded")
 		_stage.arena.kill_landed.connect(_on_kill)

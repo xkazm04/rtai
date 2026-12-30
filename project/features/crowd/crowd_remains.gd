@@ -1,10 +1,10 @@
 class_name CrowdRemains
 extends Node2D
-## A dead passer-by stays where he lies (n45, `--bystander-steps-n45`). The city sim drops every
-## body after 8 s, between one frame and the next, while his blood stays; the fight's own dead lie
-## until Rivet is far off (RoamPocket.PRUNE_M), and these now do too. View only: it reads the
-## crowd's snapshot, and draws what was drawn: the rig's lying sprites where a rig had them, else
-## one copy of the atlas instance the sim wrote.
+## A dead passer-by stays where he lies (n45; `--bystander-steps-n45=off` is the before).
+## The city sim drops every body after 8 s, between one frame and the next, while his blood
+## stays; the fight's own dead lie until Rivet is far off (RoamPocket.PRUNE_M), and these now
+## do too. View only: it reads the crowd's snapshot, and draws what was drawn: the rig's lying
+## sprites where a rig had them, else one copy of the atlas instance the sim wrote.
 
 const FLAG: String = "--bystander-steps-n45"
 const PX: float = SimConst.PX_PER_M
@@ -30,7 +30,7 @@ var _clips: PackedInt32Array = PackedInt32Array()
 
 
 static func on() -> bool:
-	return LaunchArgs.on(FLAG)
+	return LaunchArgs.value(FLAG) != "off"  # it only draws, so it needs no switch of its own
 
 
 ## Under the living of `rigs` and of the crowd `people`, whose sheet and material it shares.
@@ -77,15 +77,23 @@ func observe(
 			_keep(_dead[slot], rest.take(slot, rig))
 			changed = true
 	_dead = now
-	while not left.is_empty() and (left.size() > CAP or left[0].at.distance_to(near) > FAR_M):
-		_drop(0)
-		changed = true
 	for i: int in range(left.size() - 1, -1, -1):
 		if left[i].at.distance_to(near) > FAR_M:
 			_drop(i)
 			changed = true
+	while left.size() > CAP:
+		_drop(_furthest(near))
 	if changed:
 		_redraw()
+
+
+## The body to let go when there are too many: the one furthest from Rivet, so nobody sees it go.
+func _furthest(near: Vector2) -> int:
+	var at: int = 0
+	for i: int in left.size():
+		if left[i].at.distance_squared_to(near) > left[at].at.distance_squared_to(near):
+			at = i
+	return at
 
 
 static func _person(kind: int) -> bool:

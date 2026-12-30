@@ -8,7 +8,8 @@ extends Node2D
 ## ENABLED false = the swap (before).
 
 const ENABLED: bool = true
-## The kept bodies at most: past it the oldest goes back to the atlas.
+## The kept bodies at most: past it the one furthest from the new body goes (to the atlas in the
+## city; the fight's dead have none, so the oldest vanished though it lay in the picture).
 const CAP: int = 48
 ## Under the actors band's rigs and baked crowd (relative z): the living walk over the dead.
 const UNDER_ACTORS: int = -1
@@ -41,8 +42,7 @@ func adopt(rig: CutRig, feed: RigFeed) -> void:
 ## Moves the lying sprites off `card` to this layer, where they lie, and restores the card.
 func keep(actor: int, card: Sprite2D) -> void:
 	if _kept.size() >= CAP:
-		var oldest: int = _kept.keys()[0]
-		drop(oldest)
+		drop(_furthest(card.global_position))
 	var parts: Array = []
 	for part: String in PARTS:
 		var sprite: Node2D = card.get_node_or_null(part) as Node2D
@@ -52,6 +52,18 @@ func keep(actor: int, card: Sprite2D) -> void:
 	_kept[actor] = parts
 	card.self_modulate.a = 1.0
 	card.remove_meta(StreetDeadPlan.FREE)
+
+
+func _furthest(from: Vector2) -> int:
+	var out: int = _kept.keys()[0]
+	var most: float = -1.0
+	for actor: int in _kept:
+		var top: Sprite2D = top_sprite(actor)
+		var d: float = top.global_position.distance_to(from) if top != null else INF
+		if d > most:
+			most = d
+			out = actor
+	return out
 
 
 ## n45: `actor`'s body leaves the sim (CrowdRemains keeps it): its lying sprites, off this layer's

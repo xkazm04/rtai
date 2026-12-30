@@ -113,6 +113,7 @@ func _play(world: World) -> Dictionary:
 	var eyes: ChaseCleanEyes = ChaseCleanEyes.new()
 	eyes.bind(world)
 	var tally: ChaseCleanTally = ChaseCleanTally.new(_args.text("--clean-watch", ""))
+	var stay: DeadStayTally = DeadStayTally.new(ChaseCleanEyes.HALF_M)
 	var course: PackedStringArray = []
 	for tick: int in roundi(_args.number("--clean-seconds", 22.0) * SimClock.TICK_RATE):
 		var t0: int = Time.get_ticks_usec()
@@ -121,6 +122,7 @@ func _play(world: World) -> Dictionary:
 		tally.see(_city, tick)
 		tally.watch_own(world.vehicles.cars, tick)
 		tally.hands(_stage, _city, tick)
+		stay.see(_city, _stage, world.vehicles.cars, tick)
 		if tick % 2 == 0:
 			var s: DoctorSample = eyes.sample(self)
 			solid.check(s)
@@ -128,6 +130,7 @@ func _play(world: World) -> Dictionary:
 		if tick % 60 == 0:
 			@warning_ignore("return_value_discarded")
 			course.append(world.loop().state_hash())
+	stay.close(tally.ticks)
 	var faults: Array[String] = []
 	for f: DoctorFinding in found.worst_first():
 		faults.append(
@@ -136,6 +139,7 @@ func _play(world: World) -> Dictionary:
 	var res: Dictionary = {"faults": faults, "course": course, "police": _sent(tally)}
 	res["step_us"] = roundi(tally.step_us / maxf(tally.ticks, 1.0))
 	res["joined"] = tally.joined
+	res["stay"] = stay.to_dict()
 	if not tally.lines.is_empty():
 		res["watch"] = tally.lines
 	if _driver != null:
