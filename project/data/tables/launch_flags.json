@@ -994,6 +994,24 @@
       "sim": false,
       "status": "live"
     },
+    "collar_rest_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 switches",
+      "default": "off",
+      "flag": "--collar-rest-n45",
+      "kind": "experiment",
+      "lane": "n45-collar-rest",
+      "note": "The steel collar of --walk-collar-n45 on his guard, hit, grab, roll and knock-down too; needs that switch.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "conductor_n43": {
       "added": "2026-12-22",
       "area": "03",
@@ -5325,6 +5343,24 @@
       "retire": "keep: dev",
       "sim": false,
       "status": "live"
+    },
+    "whole_body_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 switches",
+      "default": "off",
+      "flag": "--whole-body-n45",
+      "kind": "experiment",
+      "lane": "n45-whole-body",
+      "note": "Rivet's upper body stays on his legs through every claw blow.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "witness": {
       "added": "2026-12-01",
