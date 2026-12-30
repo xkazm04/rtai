@@ -1422,3 +1422,4 @@
 {"branch":"n45-small-faults","date":"2026-12-30","file":"project/dev/small_faults","from":0,"metric":"lane_named_dev_dirs","reason":"n45 small-faults: a gauge that counts men who walk on the spot, stand about or fire lying down (dev only)","to":1}
 {"branch":"n45-small-faults","date":"2026-12-30","file":"project/features/combat/squad/foe_rocket.gd","from":0,"metric":"files_past_soft_cap","reason":"n45 small-faults: the trooper's search for Rivet sits beside the search for a firing spot it belongs to","to":239}
 {"branch":"n45-small-faults","date":"2026-12-30","file":"project/dev/small_faults","from":0,"metric":"dev_loc","reason":"n45 small-faults: slam_look names the tick a man fires lying down, so a film can be pointed at it","to":250}
+{"branch":"n45-all-on","date":"2026-12-30","file":"project/dev/together","from":0,"metric":"dev_loc","reason":"n45 all-on: the quest_street probe in dev/together, never shipped","to":981}
