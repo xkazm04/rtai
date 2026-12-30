@@ -17,7 +17,8 @@ The left profile took the general step length, not the drawn one. `rivet_stride.
 The one 3.2 (Gloria, street camera) is two screen pixels, the meter's step being 1.6 cm.
 
 ## Diagonals: planted, filmed, taken back
-- The jump fell from 28 to 53 cm to 3 to 4 cm, but only in some half-strides, and the "planted" boot still dragged 22 to 36 cm.
+- In the planted half-strides the jump fell from 9 to 41 cm to 3 to 4 cm, but the "planted" boot still dragged 22 to
+  36 cm. The other half-strides kept their jumps (up to 53 cm, down-right at the street camera).
 - The passing drawings crushed the legs up under the body. Worse than the jump, so they are unbent again.
   See `diagonals_tried_and_taken_back.png`.
 - The art is part of it: in three of the four camera and direction pairs one half-stride draws the carrying boot going
