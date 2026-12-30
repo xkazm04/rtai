@@ -53,7 +53,7 @@ static func opens(m: TorqueMoves, f: BossFight, brain: BossBrain) -> bool:
 		return false
 	if brain.mover.dashing() or f.t < BossPicker.gap(f):
 		return false
-	var ready: Array[StringName] = ready_rows(f, brain.seen.dist)
+	var ready: Array[StringName] = m.way.open_rows(ready_rows(f, brain.seen.dist))
 	if ready.is_empty():
 		return false
 	m.opened_at = m.phrase.phrases

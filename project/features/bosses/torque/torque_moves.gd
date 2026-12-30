@@ -28,6 +28,7 @@ var kick_at: Vector2 = Vector2.INF
 var lot: TorqueLot = TorqueLot.new()
 var reel: TorqueReel = TorqueReel.new()
 var shove: TorqueShove = TorqueShove.from_flags()  # n40 duel: off unless DuelN40
+var way: TorqueWay = TorqueWay.new(tuning)  # n45: inert unless --torque-walls-n45
 var _kick_from: Vector2 = Vector2.ZERO
 var _dashes_seen: int = 0
 var _reg: RngRegistry = null
@@ -57,20 +58,17 @@ func phase_entered(f: BossFight, _phase: int) -> void:
 
 func track_windup(f: BossFight, target: Vector2) -> void:
 	sight.follow(f, target, tuning.spin_short_m)
+	way.follow(f, kick_at)
 
 
 func tick(f: BossFight, target: Vector2, target_r: float) -> float:
-	TorqueCover.pull(f, target, target_r)
+	TorqueCover.pull(f, target, target_r, way)
 	heat.step(f)
 	if f.state == BossFight.State.ACTIVE:
 		_active_t = f.t
 	if phrase != null:
 		TorqueDuel.watch(self, f)
-	if f.state != BossFight.State.WINDUP or f.attack.id != WALL_KICK or kick_at == Vector2.INF:
-		return 0.0
-	var dart: int = maxi(roundi(float(f.attack.windup) * tuning.kick_share), 1)
-	if f.t <= dart:  # the fight's own hop takes him from the car to the ring afterwards
-		f.body.pos = _kick_from.lerp(kick_at, float(f.t) / float(dart))
+	way.run_up(f, _kick_from, kick_at)
 	return 0.0
 
 
@@ -94,6 +92,7 @@ func brain_step(f: BossFight, brain: BossBrain) -> void:
 	var from: Vector2 = f.body.pos
 	super.brain_step(f, brain)
 	feet.unstick(f, brain, from, keep_m)
+	way.look(f)
 	_began = f.now() if TorqueDuel.opens(self, f, brain) else _began
 	if brain.mover.dashes != _dashes_seen:
 		_dashes_seen = brain.mover.dashes
@@ -108,7 +107,7 @@ func holds_pick(f: BossFight, _brain: BossBrain) -> bool:
 
 
 func pick_k(id: StringName) -> float:
-	return mind.fade(id)
+	return 0.0 if way.shut(id) else mind.fade(id)
 
 
 func active_step(f: BossFight, target: Vector2, target_r: float) -> bool:
@@ -173,6 +172,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 		mind.write_state(out)
 		reel.write_state(out)
 		shove.write_state(out)
+		way.write_state(out)
 
 
 ## A blow recovered: it counts in the phrase (a parried one was cut short of its window).
@@ -196,5 +196,5 @@ func _on_windup(attack: StringName, f: BossFight) -> void:
 	if attack != WALL_KICK:
 		return
 	_kick_from = f.body.pos
-	kick_at = lot.car_point(f.body.pos, f.body.radius_m, tuning)
+	kick_at = way.begin_kick(f, lot)
 	car_kicks += 1 if kick_at != Vector2.INF else 0

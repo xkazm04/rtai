@@ -53,6 +53,15 @@ func has_room(p: Vector2, radius: float) -> bool:
 	return _walls == null or _walls.push_out(p, radius).is_equal_approx(p)
 
 
+## n45: the walls (null before any) and the floor as last observed, for a boss script that plans.
+func solid_walls() -> ArenaWalls:
+	return _walls
+
+
+func floor_rect() -> Rect2:
+	return _bounds
+
+
 ## The middle of the floor as last observed (`fallback` before it was).
 func middle(fallback: Vector2) -> Vector2:
 	return _bounds.get_center() if _bounds.has_area() else fallback
