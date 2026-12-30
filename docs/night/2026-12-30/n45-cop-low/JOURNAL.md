@@ -23,3 +23,6 @@
   `RangedTell` counts only to the opening round. Counted: 82 of 159 shots came out of a gun that was not up for three ticks.
 - 09:57 Up as long as rounds are left: 11 of 159. The rest: loaded, his turn, standing, only the line to Rivet missing; he fires the tick it clears.
   Up there too: 0 of 159, and the gun is up 21 % of his time instead of 16. Stills, film and flat count with the switch on are taken again.
+- 10:22 **Final version read again:** marks hidden 19 (seed 1) and 15 (seed 2), with marks 20 and 18. Seed 2 lost three: two are men who hold
+  their aim with a round left or the line blocked, one is a reader who named the man who had just shot. Not tuned further on these stills.
+  Flat cops 0 of 163, state hashes the same as off.
