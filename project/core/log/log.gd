@@ -7,7 +7,8 @@ enum Level { DEBUG, INFO, WARN, ERROR }
 const RING_SIZE: int = 256
 const LEVEL_TAGS: PackedStringArray = ["DEBUG", "INFO", "WARN", "ERROR"]
 
-var min_level: Level = Level.INFO
+## DEBUG lines are written under the engine's --verbose only; the ring keeps them all the same.
+var min_level: Level = Level.DEBUG if OS.is_stdout_verbose() else Level.INFO
 var _ring: Array[String] = []
 
 
