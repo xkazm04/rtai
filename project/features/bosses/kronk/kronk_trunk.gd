@@ -94,6 +94,8 @@ static func pose_of(f: BossFight) -> StringName:
 		return &""
 	if f.state == BossFight.State.WINDUP:
 		return TELL_POSE.get(_row(f), &"")
+	if f.state == BossFight.State.ACTIVE and KronkWind.swings(f):
+		return &"reach"  # n45: his shoulder goes with the swing
 	var held: bool = f.state == BossFight.State.RECOVER and f.t >= 0 and f.t <= HOLD_TICKS
 	if f.state == BossFight.State.ACTIVE or held:
 		return BLOW_POSE.get(_row(f), &"")

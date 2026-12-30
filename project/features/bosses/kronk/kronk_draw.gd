@@ -85,6 +85,7 @@ func magnet(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	_boom.ink = Ink.INK
 	_boom.p = p
 	var disc: Vector2 = Ink.px(Vector2(s.at.x, s.at.y)) + Vector2(0.0, -s.at.z * p)
+	_boom.fallen = KronkWind.fallen(f)
 	_boom.magnet(ci, disc, DISC_M * p, s.live, Vector2(1.0 if s.dead else 0.0, s.flash))
 	if s.stuck_k > 0.0:
 		_boom.open_ring(ci, disc, DISC_M * p * 1.25, Vector2(s.stuck_k, s.jam_k), Ink.CREAM)
@@ -97,11 +98,13 @@ func claw(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	var p: float = Ink.PX_PER_M
 	_boom.ink = Ink.INK
 	_boom.p = p
-	var hand: Vector2 = Ink.px(KronkPoses.claw_at(f)) + Vector2(0.0, -1.2 * p)
+	var tip: Vector3 = KronkPoses.claw(f)
+	var hand: Vector2 = Ink.px(Vector2(tip.x, tip.y)) + Vector2(0.0, -tip.z * p)
 	var side: Vector2 = f.body.facing.orthogonal() * ARM_SIDE_M
 	var shoulder: Vector2 = Ink.px(f.body.pos + side) + Vector2(0.0, -ARM_H_M * p) + s.lean_px * 0.6
 	if pins.is_finite():
 		shoulder = Vector2(pins.z, pins.w)
+	_boom.bend = KronkPoses.bend(f)
 	_boom.claw(ci, shoulder, hand, KronkPoses.claw_open(f))
 
 

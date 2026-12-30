@@ -83,7 +83,7 @@ func _process(_delta: float) -> void:
 		_walk(mini(ticks, 6))
 		if _cult != null:
 			_cult.step(ticks)
-	_air.modulate.a = 1.0 - SEE_THROUGH * 0.7 * hides_rivet()
+	_air.modulate.a = 1.0 - SEE_THROUGH * 0.7 * KronkCult.veil(self)
 	_ground.queue_redraw()
 	_air.queue_redraw()
 
@@ -129,7 +129,7 @@ func _draw() -> void:
 		_trunk.broken = KronkTrunk.is_broken(fight, stance)  # n39: he looks broken
 		_trunk.pose = KronkTrunk.pose_of(fight)  # n39 r2: a trunk per blow family
 		var carry: Vector3 = carriage()
-		_trunk.shade = KronkCarriage.shade(fight, hides_rivet())
+		_trunk.shade = KronkCarriage.shade(fight, KronkCult.veil(self))
 		_trunk.tint = RUST * _trunk.shade
 		_trunk.feet_px = KronkDraw.px(_gait.shear_m)
 		_trunk.lean_px = lean_px() + Vector2(carry.x, carry.y)

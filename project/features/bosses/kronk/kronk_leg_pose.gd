@@ -89,6 +89,8 @@ static func _blow(f: BossFight) -> StringName:
 	if f.state == BossFight.State.WINDUP:
 		if id == &"stomp":
 			return LIFT
+		if KronkWind.swings(f):  # n45: he plants himself to wind up
+			return WIDE if KronkWind.wound(f) > 0.5 else &""
 		return WIDE if id in PLANT_ROWS and _locked(f) else &""
 	var spent: bool = f.state == BossFight.State.RECOVER and f.t >= 0
 	if f.state != BossFight.State.ACTIVE and not spent:

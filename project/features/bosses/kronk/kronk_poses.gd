@@ -12,6 +12,7 @@ const DISC_M: float = 1.5
 ## The claw arm's rest reach and side angle.
 const CLAW_REST_M: float = 2.8
 const CLAW_SIDE: float = 0.9
+const CLAW_H_M: float = 1.2
 ## The hunting magnet (KronkPress): how high it hangs over the ring while it follows Rivet, how
 ## far its cable hitches it up at the lock and over how many ticks, and its shudder (m).
 const HUNT_H_M: float = 3.4
@@ -39,6 +40,8 @@ static func magnet(f: BossFight) -> Vector3:
 		return Vector3(over.x, over.y, REST_H_M + 2.2 * up)
 	if a == null or s == BossFight.State.IDLE:
 		return Vector3(rest.x, rest.y, REST_H_M)
+	if KronkWind.swings(f):  # n45: wound up behind him, through, down
+		return KronkWind.magnet(f, Vector3(rest.x, rest.y, REST_H_M))
 	var k: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 	var back: float = clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0)
 	if a.shape == BossAttack.Shape.CIRCLE and f.origin.distance_to(f.body.pos) < 0.5:
@@ -63,7 +66,8 @@ static func magnet(f: BossFight) -> Vector3:
 		var out: Vector2 = f.body.pos + f.aim.rotated(ang) * lerpf(REST_M, a.range_m - DISC_M, k)
 		return Vector3(out.x, out.y, lerpf(REST_H_M, 0.5, k))
 	var fwd: Vector2 = f.body.pos + f.aim * (REST_M + 1.2)  # hurl and pull: held out at Rivet
-	return Vector3(fwd.x, fwd.y, REST_H_M)
+	var held: Vector3 = Vector3(fwd.x, fwd.y, REST_H_M)
+	return KronkWind.at_feet(f, held) if KronkWind.on() else held
 
 
 ## The claw's tip on the floor (m): at rest by his side, drawn back in a quick blow's tell,
@@ -89,6 +93,12 @@ static func claw_at(f: BossFight) -> Vector2:
 	if f.state == BossFight.State.ACTIVE:
 		return out
 	return out.lerp(rest, clampf(float(f.t) / float(maxi(a.recovery, 1)), 0.0, 1.0))
+
+
+## The claw's tip with its height (m): KronkWind lifts it over his head for the backhand.
+static func claw(f: BossFight) -> Vector3:
+	var at: Vector2 = claw_at(f)
+	return KronkWind.claw(f, at) if KronkWind.on() else Vector3(at.x, at.y, CLAW_H_M)
 
 
 ## The stomp (n38): the magnet is hoisted up over his shoulder through the tell and swings
@@ -124,6 +134,13 @@ static func _hunt(f: BossFight, rest: Vector2, k: float, lock: int) -> Vector3:
 static func limp(f: BossFight) -> Vector3:
 	var at: Vector2 = f.body.pos + f.body.facing * (REST_M - 0.6)
 	return Vector3(at.x, at.y, 0.7)
+
+
+## The cocked arm's elbow: x = the side of the screen it stands out to, y = how far it is bent.
+static func bend(f: BossFight) -> Vector2:
+	if not KronkWind.swings(f) or f.attack.id != KronkWind.BACKHAND:
+		return Vector2.ZERO
+	return Vector2(signf(claw(f).x - f.body.pos.x), KronkWind.wound(f))
 
 
 ## How far the claw's fingers are spread: wide in a quick blow's tell, shut as it lands.
