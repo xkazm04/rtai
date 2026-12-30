@@ -41,6 +41,8 @@ var sees: bool = false
 var drive_by: VehiclePursuitDrive = VehiclePursuitDrive.new()
 var crew: VehiclePursuitCrew = VehiclePursuitCrew.new()
 var head_in: VehiclePursuitHeadIn = VehiclePursuitHeadIn.new()  # d40: the flank from a side street
+## n45 (--cruiser-loose-n45): the way out of what a cruiser has driven into (null: off).
+var way_back: VehiclePursuitBack = VehiclePursuitBack.fitted()
 ## The tick each stalled cruiser runs again.
 var stall_until: Dictionary[int, int] = {}
 ## Cruisers sent and stalls so far (evidence and tests).
@@ -103,6 +105,8 @@ func drive(b: VehicleBody, svc: VehicleService) -> bool:
 			VehiclePursuitDrive.Role.FLANK if flank else VehiclePursuitDrive.Role.TAIL
 		)
 		d.stick(self, b, p, role, svc)
+		if way_back != null:
+			way_back.steer(d, b, p, svc)
 	return true
 
 
@@ -127,6 +131,8 @@ func retire(id: int) -> void:
 	drive_by.forget(id)
 	crew.forget(id)
 	head_in.forget(id)
+	if way_back != null:
+		way_back.forget(id)
 
 
 static func body(svc: VehicleService, id: int) -> VehicleBody:
@@ -151,6 +157,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_32(until)
 	if CarsN40.on():
 		head_in.write_state(out)
+	if way_back != null:
+		way_back.write_state(out)
 
 
 ## One cruiser after its step: a nose hit stalls it; a clear line to Rivet is a sighting.

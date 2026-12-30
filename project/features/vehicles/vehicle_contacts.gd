@@ -31,7 +31,7 @@ var _rules: VehicleDamage
 var _lever_a: float = 0.0
 var _lever_b: float = 0.0
 var _profiles: Dictionary[StringName, VehicleProfile]
-var _whole: VehicleHull = VehicleHull.fitted()  ## n45: the driven car's own hull (null: off)
+var _whole: VehicleHull = VehicleHull.fitted()  ## n45: the hull of begin()'s cars (null: off)
 
 
 func _init(rules: VehicleDamage, profiles: Dictionary[StringName, VehicleProfile]) -> void:
@@ -39,9 +39,9 @@ func _init(rules: VehicleDamage, profiles: Dictionary[StringName, VehicleProfile
 	_profiles = profiles
 
 
-func begin(driven: VehicleBody = null) -> void:
+func begin(driven: VehicleBody = null, hunters: Array[VehicleBody] = []) -> void:
 	if _whole != null:
-		_whole.hold(driven)
+		_whole.hold(driven, hunters)
 	struck.clear()
 	traffic_hits.clear()
 	traffic_art.clear()
