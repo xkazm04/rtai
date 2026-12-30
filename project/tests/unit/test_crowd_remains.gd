@@ -1,0 +1,55 @@
+extends GutTest
+## n45 bystander-steps: a dead passer-by lies on after the sim has dropped him, as the fight's dead
+## do, until Rivet is far off.
+
+const SLOT: int = 7
+
+
+static func _snap(mode: int) -> PackedFloat64Array:
+	var row: PackedFloat64Array = PackedFloat64Array()
+	@warning_ignore("return_value_discarded")
+	row.resize(SimConst.SNAP_STRIDE)
+	row[0] = SLOT
+	row[1] = SimConst.K_PED
+	row[2] = mode
+	row[4] = 10.0
+	row[5] = 20.0
+	row[6] = 1.0
+	return row
+
+
+func _observe(remains: CrowdRemains, snap: PackedFloat64Array, near: Vector2) -> void:
+	var looks: PackedByteArray = PackedByteArray()
+	@warning_ignore("return_value_discarded")
+	looks.resize(SimConst.CAP)
+	var rest: StreetDeadRest = autofree(StreetDeadRest.new())
+	remains.observe(snap, looks, near, rest, func(_id: int) -> CutRig: return null)
+
+
+func test_a_body_the_sim_drops_is_kept() -> void:
+	var remains: CrowdRemains = autofree(CrowdRemains.new())
+	_observe(remains, _snap(SimConst.M_DEAD), Vector2.ZERO)
+	assert_eq(remains.left.size(), 0, "the sim still draws it")
+	_observe(remains, PackedFloat64Array(), Vector2.ZERO)
+	assert_eq(remains.left.size(), 1)
+	assert_eq(remains.left[0].at, Vector2(10.0, 20.0))
+
+
+func test_his_slot_taken_by_somebody_new_does_not_take_the_body() -> void:
+	var remains: CrowdRemains = autofree(CrowdRemains.new())
+	_observe(remains, _snap(SimConst.M_DEAD), Vector2.ZERO)
+	_observe(remains, _snap(SimConst.M_WALK), Vector2.ZERO)
+	_observe(remains, _snap(SimConst.M_WALK), Vector2.ZERO)
+	assert_eq(remains.left.size(), 1)
+
+
+func test_it_goes_once_rivet_is_far_off() -> void:
+	var remains: CrowdRemains = autofree(CrowdRemains.new())
+	_observe(remains, _snap(SimConst.M_DEAD), Vector2.ZERO)
+	_observe(remains, PackedFloat64Array(), Vector2.ZERO)
+	_observe(remains, PackedFloat64Array(), Vector2(10.0 + CrowdRemains.FAR_M + 1.0, 20.0))
+	assert_eq(remains.left.size(), 0)
+
+
+func test_the_switch_is_off_by_default() -> void:
+	assert_false(CrowdRemains.on())

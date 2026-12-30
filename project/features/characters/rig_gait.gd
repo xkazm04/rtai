@@ -29,7 +29,7 @@ static func step(rig: CutRig, dt: float) -> void:
 		stride *= 1.0 + p.sprint_stride * smoothstep(CutRig.RUN_SPEED * k, SPRINT_SPEED * k, spd)
 	stride *= backpedal_scale(rig) * RigGrip.walk(rig).x  # d7-held: the held class's stride
 	var moving: bool = spd > 6.0 and not rig.dead and rig.c_tuck < 0.3
-	if moving:
+	if moving or CrowdSteps.keeps_step(rig):  # n45: a ducked runner still steps
 		rig.phase += spd * dt / stride
 	rig.xf = rig.global_transform
 	rig.xf_inv = rig.xf.affine_inverse()

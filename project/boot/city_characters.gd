@@ -22,6 +22,8 @@ var skipped_frames: int = 0
 var blood: CityBlood = null
 ## human-reactions: pedestrians whose flight just began cower first (features/combat/react).
 var crowd: CrowdReact = CrowdReact.make()
+## n45: the dead stay where they lie; null with the switch off.
+var remains: CrowdRemains = null
 var _primed: bool = false
 var _city: CitySystem
 var _view: CityView
@@ -59,6 +61,9 @@ func bake() -> void:
 	people.material = rigs.atlas.crowd_material()
 	CityCrowdContact.setup(_view.crowd, _city.sim)
 	_city.sim.set_person_px(CrowdAtlas.cell_world_px())
+	if CrowdRemains.on():
+		remains = CrowdRemains.new()
+		remains.mount(rigs, people)
 
 
 ## The rigs only move on a sim tick: on a frame where no tick passed (a display faster than
@@ -95,6 +100,9 @@ func _fill_feed(focus: Vector2) -> void:
 	var snap: PackedFloat64Array = _city.sim.snapshot()
 	if _view.fx_feed != null:
 		_view.fx_feed.observe(snap, _clock.tick())
+	if remains != null:
+		var looks: PackedByteArray = _city.sim.get_variants()
+		remains.observe(snap, looks, _city.target, rigs.rest, rigs.rig_for)
 	var feed: RigFeed = rigs.feed
 	_rows.fill(feed, snap, _city.sim.get_variants(), focus, _city.target * SimConst.PX_PER_M)
 	if VehicleDoorView.on_foot(rigs.rig_for, feed.put, feed.count, _clock.tick(), rivet_on_foot):
