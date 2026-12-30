@@ -59,6 +59,8 @@ export function table(id, doc) {
   for (const f of doc.findings) lines.push(`  ${String(f.bad).padStart(3)}  ${f.rule.padEnd(15)} tick ${String(f.tick).padStart(5)} at ${f.place.join(', ')}  ${f.what}${f.times > 1 ? `  (${f.times}x)` : ''}  ${f.still}`);
   const blind = RULES.filter((r) => !doc.looks?.[r]);
   if (blind.length) lines.push(`  NOT COVERED (the rule had nothing to look at): ${blind.join(', ')}`);
+  const unread = Object.keys(doc.unread ?? {}).sort();
+  if (unread.length) lines.push(`  NOT READ (no glide can be found on them): ${unread.join(', ')}`);
   return lines.join('\n');
 }
 export const RULES = ['car_in_car', 'car_in_wall', 'car_in_prop', 'person_in_car', 'person_in_wall', 'painted_over', 'glides', 'pops'];

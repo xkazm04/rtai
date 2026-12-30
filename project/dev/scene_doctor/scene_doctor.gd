@@ -125,6 +125,7 @@ func _write() -> void:
 		"seed": _seed(),
 		"ticks": maxi(_last - _first, 0),
 		"looks": _findings.looks,
+		"unread": _findings.unread,
 		"findings": rows,
 	}
 	var file: FileAccess = FileAccess.open(_out.path_join("findings.json"), FileAccess.WRITE)

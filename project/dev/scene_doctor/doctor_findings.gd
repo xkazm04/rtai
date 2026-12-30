@@ -9,6 +9,8 @@ var all: Array[DoctorFinding] = []
 var fresh: Array[DoctorFinding] = []
 ## How often each rule had something to look at.
 var looks: Dictionary[StringName, int] = {}
+## Bodies in the picture whose drawing could not be read (no glide can be found on them).
+var unread: Dictionary[String, int] = {}
 
 
 func looked(rule: StringName, n: int = 1) -> void:

@@ -69,7 +69,12 @@ func _moved(s: DoctorSample, track: Track, t: DoctorThing, warm: bool) -> void:
 	if step > JUMP_M[t.kind] and s.in_picture(t.pos, 0.5) and not t.busy and not warm:
 		var what: String = "%s jumps %.1f m in one tick" % [t.who, step]
 		_findings.report(&"pops", [t], what, 40.0 + step * 10.0, s.tick).pair = true
-	if t.kind != DoctorThing.PERSON or t.pose == 0:
+	if t.kind != DoctorThing.PERSON:
+		return
+	if t.pose == 0:
+		if t.alive and s.in_picture(t.pos):
+			var who: String = t.who.get_slice(" (", 0)
+			_findings.unread[who] = _findings.unread.get(who, 0) + 1
 		return
 	_findings.looked(&"glides")
 	var fresh: bool = t.pose != track.thing.pose or t.busy or not t.alive or step > 1.0

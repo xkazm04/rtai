@@ -65,7 +65,7 @@ func _car_in_wall(s: DoctorSample, a: DoctorThing) -> void:
 		for at: Vector2 in [points[i], points[i].lerp(points[(i + 1) % 4], 0.5)]:
 			inside += int(s.depth_in_wall(at) > 0.0)
 	if inside > 0:
-		_hold(&"car_in_wall", [a], "%s is in a building" % a.who, s, 40.0 + inside * 10.0)
+		_hold(&"car_in_wall", [a], "%s stands in a wall" % a.who, s, 40.0 + inside * 10.0)
 
 
 func _car_in_prop(s: DoctorSample, a: DoctorThing) -> void:

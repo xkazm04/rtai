@@ -6,6 +6,7 @@ extends RefCounted
 
 const NEAR_M: float = 60.0
 const PROP_NEAR_M: float = 45.0
+const BOSS_ID: int = 9000  # BossHook.engage
 
 var world: World = null
 var city: CitySystem = null
@@ -18,7 +19,7 @@ var view: CityView = null
 var cards: Array[VehicleCards] = []
 var crowd: DoctorCrowd = DoctorCrowd.new()
 var _props: DoctorProps = null
-var _walls: Array[Rect2] = []
+var _walls: DoctorWalls = DoctorWalls.new()
 var _looked: int = -1
 
 
@@ -55,7 +56,8 @@ func sample(root: Node) -> DoctorSample:
 		cards.clear()
 		_find(root)
 	s.seen = VehicleCull.screen_m(_canvas(), 0.0)
-	s.wall_depth = _depth
+	_walls.city = city
+	s.wall_depth = _walls.depth
 	var middle: Vector2 = s.seen.get_center()
 	if service != null:
 		for b: VehicleBody in service.cars:
@@ -69,23 +71,9 @@ func sample(root: Node) -> DoctorSample:
 	if life != null and is_instance_valid(life):
 		_life(s)
 	if stage != null:
-		_walls = _plain_walls(s.cars)
+		_walls.read(stage, s.cars)
 		_fighters(s)
 	return s
-
-
-## The stage's walls without the boxes that are its cars' own cover.
-func _plain_walls(cars: Array[DoctorThing]) -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	if stage.walls == null:
-		return out
-	for box: Rect2 in stage.walls.boxes:
-		var own: bool = false
-		for c: DoctorThing in cars:
-			own = own or (box.has_point(c.pos) and box.size.length() < c.half.length() * 2.6)
-		if not own:
-			out.append(box)
-	return out
 
 
 func _kerb(s: DoctorSample, middle: Vector2) -> void:
@@ -133,9 +121,10 @@ func _fighters(s: DoctorSample) -> void:
 		t.pose = DoctorPose.of_rig(cast.rigs.rig_for(arena.rivet.id)) if cast != null else 0
 		s.people.append(t)
 	for h: Fighter in arena.hostiles:
-		if cast != null and cast.gone.has(h.id):
+		if _is_part(h) or (cast != null and cast.gone.has(h.id)):
 			continue
 		var kind: String = String(h.archetype) if h.archetype != &"" else String(h.body_class)
+		kind = "boss" if h.id == BOSS_ID else kind
 		var t: DoctorThing = DoctorThing.person("foe %d" % h.id, kind, h.pos)
 		# A kill that draws its victim itself hides him first; a corpse decays.
 		t.alive = h.alive() and not (cast != null and cast.hidden.has(h.id))
@@ -144,6 +133,12 @@ func _fighters(s: DoctorSample) -> void:
 		t.busy = h.brain_owned or swings or _thrown(h, arena)
 		t.pose = _pose_of(h)
 		s.people.append(t)
+
+
+## A boss's loose pieces (Kronk's scrap halo, Servo's drones) are hostiles without a kind: no
+## people, and drawn by their boss.
+static func _is_part(h: Fighter) -> bool:
+	return h.brain_owned and h.id >= ServoDroneBodies.FIRST_ID
 
 
 func _pose_of(h: Fighter) -> int:
@@ -166,31 +161,6 @@ static func _acting(pilot: StagePilot) -> bool:
 		or not pilot.ghosts.forms.settled()
 		or pilot.ghosts.forms.form_id() != GhostForms.BASE
 	)
-
-
-## How deep (m) `at` is in a building's cells or an arena's walls.
-func _depth(at: Vector2) -> float:
-	var deep: float = 0.0
-	if city != null:
-		deep = _in_cells(at)
-	for box: Rect2 in _walls:
-		if box.has_point(at):
-			var d: Vector2 = (at - box.position).min(box.end - at)
-			deep = maxf(deep, minf(d.x, d.y))
-	return deep
-
-
-func _in_cells(at: Vector2) -> float:
-	if city.sim.cell_at(at.x, at.y) != SimConst.C_BUILD:
-		return 0.0
-	var best: float = 3.0
-	for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		for k: int in range(1, 30):
-			var p: Vector2 = at + dir * k * 0.1
-			if city.sim.cell_at(p.x, p.y) != SimConst.C_BUILD:
-				best = minf(best, k * 0.1)
-				break
-	return best
 
 
 func _canvas() -> CanvasItem:
