@@ -3,7 +3,15 @@ extends GutTest
 ## names no night, off under any named one; the other lanes wait for --n45=on.
 
 const SHIPPED_N45: Array[String] = [
-	"armed-body", "blade-swing", "street-wrecks", "torque-walls", "walk-in", "whole-body"
+	"armed-body",
+	"blade-swing",
+	"cop-low",
+	"kronk-sweep",
+	"street-wrecks",
+	"torque-walk",
+	"torque-walls",
+	"walk-in",
+	"whole-body"
 ]
 
 
