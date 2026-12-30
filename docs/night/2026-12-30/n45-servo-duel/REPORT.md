@@ -40,7 +40,7 @@ Before and after with the same seeds. "Jump": the whole of him more than 0.6 m i
 - With the boss bot the longest step of his whole body is now 0.68 m; most of the 18 are the vault's own speed (0.62 m a tick).
 - What is left with the duelling bot is nearly all the throw-back at a parry and the fall when his stance breaks.
 - Fight length, duelling bot, all won: 88, 52, 52, 46 s before; 54, 53, 53, 51 s after (the 88 s had a death in it).
-- **Rivet lost 6 to 22 % more health in these three sets.** In a fourth, earlier one (average bot, seeds 1-3) it was
+- **Rivet lost 4 to 22 % more health in these three sets.** In a fourth, earlier one (average bot, seeds 1-3) it was
   8 % less. The fights part ways after the first crate, so this can be chance; I cannot rule out that he is a little harder.
 - Drawing step alone (first commit): state hashes equal off and on, 9 of 9 fights.
 - **Switch off:** state hashes each second and every drawn row equal to the untouched tree, seeds 1 to 3 on the final code
