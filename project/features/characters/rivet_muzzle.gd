@@ -18,7 +18,8 @@ static var _loaded: bool = false
 ## or Vector2(-1, -1) when it has none.
 static func point(path: String, cell: int) -> Vector2:
 	var by_cell: Dictionary = _table().get(path, {})
-	return by_cell.get(cell, Vector2(-1.0, -1.0))
+	var at: Vector2 = by_cell.get(cell, Vector2(-1.0, -1.0))
+	return RivetArmedBody.muzzle(path, cell, at)  # n45
 
 
 ## Publishes the drawn cell's muzzle as this frame's HeldMuzzle (a no-op without a point).

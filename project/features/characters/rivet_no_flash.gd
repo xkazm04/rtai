@@ -43,7 +43,7 @@ static func show(rig: CutRig, card: Sprite2D, cell: int) -> void:
 	if enabled and fire and _past(rig):
 		var twin: String = on.trim_suffix(".png") + SUFFIX
 		if RivetStrips.has_file(twin):
-			want = StreetStrips.get_tex(twin)
+			want = StreetStrips.get_tex(RivetStand.sheet(twin))  # n45: his bare build
 	if card.texture != want:
 		card.texture = want
 

@@ -51,7 +51,7 @@ static func twin(path: String) -> String:
 		return ""
 	var own: String = path.trim_prefix(RivetStrips.DIR)
 	var file: String = TWINS.get(own, REST.get(own, "") if rest_on() else "")
-	return RivetStrips.DIR + file if file != "" else ""
+	return RivetStrips.DIR + file if file != "" else RivetArmedBody.twin(path)
 
 
 ## The strip the texture `path` is drawn for: a twin's own strip, any other path as it is.
@@ -61,7 +61,7 @@ static func strip(path: String) -> String:
 	var file: String = path.trim_prefix(RivetStrips.DIR)
 	var own: Variant = TWINS.find_key(file)
 	own = REST.find_key(file) if own == null else own
-	return RivetStrips.DIR + str(own) if own != null else path
+	return RivetStrips.DIR + str(own) if own != null else RivetArmedBody.strip(path)
 
 
 ## The twins of his bare actions under view art `art`, for RivetStripWarm; none with the lane off.
