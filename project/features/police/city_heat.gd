@@ -83,7 +83,7 @@ func setup(ctx: WorldContext) -> void:
 	roadblock.follow = CityCordon.shipped()  # n39 --squad-tactics (null = off)
 	dispatch.cordon = roadblock.follow
 	if quest_meter == null and CruiserRoom.on():  # n45; quest 1's blocks stay as they are
-		roadblock.stagger_m = CityRoadblock.STAGGER_M
+		roadblock.apart_m = CityRoadblock.APART_M
 		dispatch.clear_m = CityDispatch.CLEAR_M
 	@warning_ignore("return_value_discarded")
 	ctx.events.pedestrian_struck.connect(_on_struck)

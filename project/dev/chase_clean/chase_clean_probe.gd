@@ -5,10 +5,16 @@ extends Node
 ## wanted 3 (CarEscapeDriver, CarChaseTally). One row a seed: the faults, what the police sent, how
 ## it ended, the sim's hash each second (two runs that share them went the same way).
 ## Usage: node tools/dev/run.mjs chase_clean_probe --clean-out=<abs .json> [--clean-take=foot|drive]
-##   [--clean-seeds=1,2,3,4] [--clean-seconds=22] [--clean-watch=<from>,<to>,<slot>,...] [--n45=on]
+##   [--clean-seeds=1,2,3,4] [--clean-seconds=22] [--clean-watch=<from>,<to>,<slot>,...]
+##   [--clean-without=room|block|left] [--n45=on]
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--clean-out", "--clean-take", "--clean-seeds", "--clean-seconds", "--clean-watch"
+	"--clean-out",
+	"--clean-take",
+	"--clean-seeds",
+	"--clean-seconds",
+	"--clean-watch",
+	"--clean-without",
 ]
 const SCHEMA: String = "gtai.chase-clean/1"
 const RAISE_TICK: int = 60
@@ -49,6 +55,7 @@ func _one(seed_value: int) -> Dictionary:
 		_city = sys as CitySystem if sys is CitySystem else _city
 		_heat = sys as CityHeat if sys is CityHeat else _heat
 		_stage = sys as RoamStage if sys is RoamStage else _stage
+	_leave_out(world)
 	_driver = null
 	if _args.text("--clean-take", "foot") == "drive":
 		_at_the_wheel(world)
@@ -60,6 +67,17 @@ func _one(seed_value: int) -> Dictionary:
 	world.free()
 	DriveStart.place_override = ""
 	return res
+
+
+## One part of the switch taken back, to see what it does alone: `room` (the braking), `block` (the
+## roadblock's places), `left` (the solid cars on foot).
+func _leave_out(world: World) -> void:
+	var part: String = _args.text("--clean-without", "")
+	var cars: CityVehicleWorld = world.vehicles.world
+	cars._room = cars._room and part != "room"
+	_stage._solid_left = _stage._solid_left and part != "left"
+	if part == "block":
+		_heat.roadblock.apart_m = 0.0
 
 
 func _on_foot(world: World) -> void:
@@ -138,8 +156,11 @@ func _sent(tally: ChaseCleanTally) -> Dictionary:
 
 static func _short(all: Dictionary, svc: VehicleService) -> Dictionary:
 	var out: Dictionary = {}
-	for k: String in ["outcome", "end_s", "rams", "pins", "dist_m", "hp_lost"]:
-		out[k] = all[k]
+	for k: String in all:
+		if k in ["outcome", "end_s", "rams", "pins", "dist_m", "hp_lost", "hits"]:
+			out[k] = all[k]
+		elif k.begins_with("hp_by_"):
+			out[k] = all[k]
 	out["cruisers_sent"] = svc.night.pursuit.sent if svc.night != null else 0
 	out["crew_out"] = svc.night.pursuit.crew.out if svc.night != null else 0
 	return out

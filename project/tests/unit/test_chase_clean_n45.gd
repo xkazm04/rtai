@@ -48,14 +48,15 @@ func test_the_cruisers_of_a_block_do_not_stand_in_each_other() -> void:
 	assert_gt(
 		_shared(_block(0.0, false)), 0.1, "nose to tail they are longer than the road is wide"
 	)
-	var apart: Array[Vector4] = _block(CityRoadblock.STAGGER_M, false)
+	var apart: Array[Vector4] = _block(CityRoadblock.APART_M, false)
 	assert_eq(apart.size(), 2, "still two")
 	assert_eq(_shared(apart), 0.0)
-	assert_almost_eq(absf(apart[0].y - apart[1].y), 4.0, 0.01, "and still across both lanes")
+	assert_almost_eq(absf(apart[0].y - apart[1].y), CityRoadblock.APART_M, 0.01, "one a lane")
+	assert_almost_eq(apart[0].x, apart[1].x, 0.01, "in one line, with no notch to run into")
 
 
 func test_a_block_waits_until_the_car_on_its_place_is_gone() -> void:
-	assert_eq(_block(CityRoadblock.STAGGER_M, true).size(), 0)
+	assert_eq(_block(CityRoadblock.APART_M, true).size(), 0)
 
 
 func test_a_car_is_sent_only_to_a_free_piece_of_lane() -> void:
@@ -115,7 +116,7 @@ func test_quest_one_keeps_its_blocks() -> void:
 		var heat: CityHeat = CityHeat.new(city)
 		heat.quest_meter = HeatMeter.new(ctx.events) if quest else null
 		heat.setup(ctx)
-		assert_eq(heat.roadblock.stagger_m, 0.0 if quest else CityRoadblock.STAGGER_M)
+		assert_eq(heat.roadblock.apart_m, 0.0 if quest else CityRoadblock.APART_M)
 		assert_eq(heat.dispatch.clear_m, 0.0 if quest else CityDispatch.CLEAR_M)
 
 
@@ -162,7 +163,7 @@ func _step(sim: CitySimRef) -> void:
 	sim.step(SimClock.TICK_DT, CAM.x, CAM.y, POINT.x, POINT.y)
 
 
-func _block(stagger: float, taken: bool) -> Array[Vector4]:
+func _block(gap: float, taken: bool) -> Array[Vector4]:
 	var sim: CitySimRef = CitySimRef.new()
 	CityRoadMap.paint_cross(sim)
 	sim.set_police(TUNE)
@@ -170,7 +171,7 @@ func _block(stagger: float, taken: bool) -> Array[Vector4]:
 	rb.cars = PackedInt32Array([0, 0, 0, 2])
 	rb.delay_ticks = 0
 	rb.ahead_m = Vector2(10.0, 90.0)
-	rb.stagger_m = stagger
+	rb.apart_m = gap
 	if taken:
 		var spec: Array = [SimConst.K_CAR, 302.0, 322.0, 1.0, 0.0, 0, 0, 0.0, 322.0, 0]
 		@warning_ignore("return_value_discarded")

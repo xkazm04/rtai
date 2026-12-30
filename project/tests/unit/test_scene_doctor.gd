@@ -134,6 +134,19 @@ func test_two_men_side_by_side_who_change_hands_do_not_pop() -> void:
 	assert_eq(_watch(200, at), [] as Array[StringName])
 
 
+func test_a_number_given_to_the_next_man_out_of_a_car_is_no_jump() -> void:
+	var at: Callable = func(tick: int) -> DoctorSample:
+		var one: DoctorThing = _man(
+			"crowd 9", Vector2(-9.0, 5.0) if tick < 100 else Vector2(8.0, 0.0)
+		)
+		one.fades = tick >= 100 and tick < 130
+		var men: Array[DoctorThing] = [one]
+		if tick >= 100:
+			men.append(_man("foe 3", Vector2(-9.0, 5.0)))
+		return _picture(tick, [], men)
+	assert_eq(_watch(200, at), [] as Array[StringName])
+
+
 func test_a_fault_first_seen_at_the_edge_gets_a_better_still_later() -> void:
 	var seen: Rect2 = Rect2(-20.0, -11.0, 40.0, 22.0)
 	for x: float in [19.0, 18.8, 12.0, 2.0]:

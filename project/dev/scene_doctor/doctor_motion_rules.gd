@@ -66,6 +66,10 @@ func check(s: DoctorSample) -> void:
 
 func _moved(s: DoctorSample, track: Track, t: DoctorThing, warm: bool) -> void:
 	var step: float = track.thing.pos.distance_to(t.pos)
+	if step > JUMP_M[t.kind] and t.fades and not track.thing.fades:
+		_change(s, track.thing, false, warm)  # the same number, another man: he gets out of a car
+		_change(s, t, true, warm)
+		return
 	if step > JUMP_M[t.kind] and s.in_picture(t.pos, 0.5) and not t.busy and not warm:
 		var what: String = "%s jumps %.1f m in one tick" % [t.who, step]
 		_findings.report(&"pops", [t], what, 40.0 + step * 10.0, s.tick).pair = true
