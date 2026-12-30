@@ -61,6 +61,7 @@ func attach(p_stage: CollectCallStage, view: CollectCallView, ctx: WorldContext)
 	layer.add_child(rigs)
 	RigDepthSort.attach(layer)  # view lab: tilt only, bodies drawn far to near
 	rigs.setup(ctx)
+	BodyPath.attach(rigs)  # n45 body-jumps
 	_add_hand_views(layer, p_stage)
 	view.cast_view.fighters_on_rigs = true  # quest 1 keeps its allies and marks on the cast view
 	view.cast_view.visible = arena_stage == null
@@ -234,9 +235,8 @@ static func focus_m(arena: CombatArena) -> Vector2:
 	return box.get_center()
 
 
-## True when a fighter fired between two frames, from its (cooldown, burst_left): a guard's burst
-## spends a round (burst_left falls), Rivet's trigger re-arms the cooldown with no burst running.
-## A guard starting a burst (cooldown and burst_left both rise) has not fired yet.
+## True when a fighter fired between two frames, by its (cooldown, burst_left): a burst spends a
+## round (burst_left falls; both rise as it starts), Rivet's trigger re-arms the cooldown alone.
 static func fired(before: Vector2i, now: Vector2i) -> bool:
 	if now.y < before.y:
 		return true

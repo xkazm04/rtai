@@ -328,6 +328,24 @@
       "sim": false,
       "status": "live"
     },
+    "body_jumps_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 body-jumps",
+      "default": "off",
+      "flag": "--body-jumps-n45",
+      "kind": "experiment",
+      "lane": "n45-body-jumps",
+      "note": "The fallen do not jump: a dying man pitches from one drawing of his fall to the next instead of being a body's length further on in one tick, and a body that lies stays where it is seen when its sprites change hands (BodyPath); a wedged body steps out of a prop instead of leaping (BodySettle).",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "boss": {
       "added": "2026-12-02",
       "area": "03",
