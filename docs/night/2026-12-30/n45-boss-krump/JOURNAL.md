@@ -10,3 +10,7 @@
 **What will be different, and how one could tell:** the medal is on his left fist in every drawing (distance from the disc to a fist); he walks out of
 a blow (metres moved in a drawing that does not walk); a view he left does not come back within 15 ticks; the struck general is a man bent double.
 Drawing only: the state hash must be the same off and on.
+
+**23:15, first film with the switch on.** The medal sat on the tip of his finger in the airstrike's drawing: moved up the forearm. From the side his chest hid it:
+held further out there. He pointed straight up for a strike to the left: a blow now begins in the nearest view.
+**23:36, blind reading:** 19 of 20 off, 19 of 20 on. The walk out of a blow is read as a walk, not as a wind-up.

@@ -2,6 +2,6 @@
   "switches": ["--gunner-tell-n45=on", "--kronk-seen-n45=on", "--boss-beat-n45=on", "--guard-room-n45=on"],
   "foe": { "flags": ["--bot=average", "--run-n43=off"], "scene": "res://dev/squad_beat/beat_gauge.tscn", "crowd": 3 },
   "boss": { "flags": ["--rigs", "--bot=boss", "--boss-brain=on", "--duel-kit=on", "--stance=on"], "scene": "res://dev/arena/arena.tscn" },
-  "bosses": ["king", "kronk", "torque"],
+  "bosses": ["king", "kronk", "krump", "torque"],
   "schema": "gtai.tell-cases/1"
 }
