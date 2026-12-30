@@ -1,0 +1,16 @@
+# n45 bystander-steps: journal
+
+## Before writing anything (06:50 to 07:00)
+- **Seen** (scene doctor's stills, `city_findings.jpg`, dock): bystanders dragged 1.7 to 2.4 m in their standing drawing,
+  one still reading the paper, as Rivet walks past.
+- **Cause**, read and worked out: `StreetPerson._walk` sets him straight onto a goal within 5 px (`NEAR_PX`), and
+  `StreetEnv.aside` moves that goal with Rivet every tick. Rivet covers about 4.3 px a tick at 8 m/s, so he is never
+  more than 5 px off it: he is carried, and `pose` is never set to walk.
+- **Worst thing about it:** it is the one moment a passer-by notices Rivet, and it reads as ice.
+- **Different:** a spot is chosen once and walked to with the walk drawings; he turns to Rivet there and walks back.
+  Told by the doctor (no glide of a bystander) and by a film of Rivet along a full pavement.
+
+## Earlier work
+- `docs/decisions.md` 2026-12-22: bystanders keep 2.4 m from Rivet (one inside the claw's reach reads as a target). Kept
+  for Rivet standing. A walker cannot keep it from a runner: on the move he steps out of the line instead.
+- n43-street report: draw only, no RNG; its tests. n45 frame-cost: nothing new in `StreetCast._draw`.

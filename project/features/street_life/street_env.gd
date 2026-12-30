@@ -8,12 +8,42 @@ const NOWHERE: Vector2 = Vector2.INF
 var tick: int = 0
 ## Rivet, or NOWHERE.
 var rivet: Vector2 = NOWHERE
+## How fast and which way he is going (px/s).
+var going: Vector2 = Vector2.ZERO
+## People make way for him with real steps (n45, `--bystander-steps-n45`).
+var give_way: bool = false
 ## How hard it rains, 0..1.
 var rain: float = 0.0
 ## Living foes of the fight in the street (world px).
 var foes: PackedVector2Array = PackedVector2Array()
 ## No parapet between the pavement and the fight (the city).
 var open_street: bool = false
+
+
+## Rivet is at `at`, `ticks` after he was last seen; a jump of metres is not running.
+func see_rivet(at: Vector2, ticks: int) -> void:
+	going = Vector2.ZERO
+	if (
+		rivet != NOWHERE
+		and at != NOWHERE
+		and rivet.distance_to(at) < 2.0 * SimConst.PX_PER_M * ticks
+	):
+		going = (at - rivet) / (maxi(ticks, 1) * SimClock.TICK_DT)
+	rivet = at
+
+
+## True when he is close enough to stare at from `at`, and this one is the staring kind.
+func stared_at(at: Vector2, salt: float) -> bool:
+	if rivet == NOWHERE or salt > 0.75:
+		return false
+	return rivet.distance_to(at) < StreetLifeTable.shared().num(&"look_m") * SimConst.PX_PER_M
+
+
+## `p`'s umbrella a tick on (0..1): up as the rain gets to him, standing in the open.
+func umbrella_step(p: StreetPerson) -> float:
+	var up: bool = rain > 0.12 + 0.5 * p.salt and not p.sheltered
+	up = up and p.state == StreetPerson.State.LOOP and p.pose != &"brace"
+	return move_toward(p.umbrella, 1.0 if up else 0.0, 1.0 / 16.0 if up else 1.0 / 6.0)
 
 
 ## An armed foe closer than `m` metres to `at`.
