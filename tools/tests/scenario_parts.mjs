@@ -75,8 +75,9 @@ export function combinedScenarios(done, wallMs) {
   const res = { status: bad ? bad.res.status || 1 : 0, timedOut: done.some((p) => p.res.timedOut),
     notFound: done.some((p) => p.res.notFound), durationMs: wallMs,
     initial: Math.max(0, ...done.map((p) => p.res.initial)), out: done.map((p) => p.res.out).join('\n') };
-  const first = { ran: done.reduce((a, p) => a + p.ran, 0), failed: done.reduce((a, p) => a + p.failed, 0),
-    fails: done.flatMap((p) => p.fails) };
+  // a part that died printed no count line: what it did report before that still counts
+  const first = { ran: done.reduce((a, p) => a + (p.ran || p.reported.size), 0),
+    failed: done.reduce((a, p) => a + (p.ran ? p.failed : p.fails.length), 0), fails: done.flatMap((p) => p.fails) };
   const header = done.map((p) => `===== scenarios part ${p.i}/${p.n}: ${p.names.join(',')}`).join('\n');
   return { res, first, problems, notes, header };
 }

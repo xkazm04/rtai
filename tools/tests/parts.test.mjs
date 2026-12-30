@@ -84,7 +84,7 @@ test('scenario parts: a part that dies names what it never ran and the sum is sh
   const ok = { i: 1, n: 2, names: ['a', 'b'], reported: new Map([['a', 1], ['b', 1]]), res: res(0), ran: 2, failed: 0, fails: [] };
   const dead = { i: 2, n: 2, names: ['c', 'd'], reported: new Map([['c', 1]]), res: res(-1073741819), ran: 0, failed: 0, fails: [] };
   const sum = combinedScenarios([ok, dead], 5000);
-  assert.equal(sum.first.ran, 2);
+  assert.equal(sum.first.ran, 3); // 'c' ran before the part died
   assert.notEqual(sum.res.status, 0);
   assert.match(sum.problems.join('; '), /part 2\/2: 1 scenario\(s\) never reported: d/);
   assert.match(sum.problems.join('; '), /part 2\/2 exit/);
