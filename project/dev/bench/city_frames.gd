@@ -4,7 +4,7 @@ extends Node
 ## by the seeded escape driver (dev/n39_vehicles). `--drive=chase` raises the wanted level at
 ## second 1 and holds it there while the chase runs. Headless the whole view is open all the same.
 ## `--drive=foot` leaves him on foot, walking a block's square. --seen=<json> counts who of the
-## crowd in the picture is drawn (walker_seen.gd).
+## crowd in the picture is drawn (walker_seen.gd), --lie=<json> how the far ones lie (crowd_lie.gd).
 ## --spans / --frames / --shots as in street_frames, from the first second on; --hashes=<file>
 ## writes the state hash of every second; --systems=<json> times the sim system by system.
 ## Usage: node tools/dev/run.mjs project/dev/bench/city_frames.tscn -- --drive=chase --seed=1
@@ -20,7 +20,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--series",
 	"--hashes",
 	"--systems",
-	"--seen"
+	"--seen",
+	"--lie"
 ]
 const MAIN: String = "res://boot/main.tscn"
 const BENCH_WORLD: Script = preload("res://dev/bench/bench_world.gd")
@@ -119,6 +120,11 @@ func _probe() -> void:
 		seen.out_path = _args.text("--seen")
 		seen.world = _world
 		add_child(seen)
+	if _args.has("--lie"):
+		var lie: CrowdLie = CrowdLie.new()
+		lie.out_path = _args.text("--lie")
+		lie.world = _world
+		add_child(lie)
 	if _args.has("--shots"):
 		var shots: StreetShots = StreetShots.new()
 		shots.dir = _args.text("--shots")

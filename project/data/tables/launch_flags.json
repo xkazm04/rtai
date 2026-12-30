@@ -1222,6 +1222,24 @@
       "sim": false,
       "status": "live"
     },
+    "crowd_upright_n45": {
+      "added": "2026-12-30",
+      "area": "09",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 crowd-upright",
+      "default": "off",
+      "flag": "--crowd-upright-n45",
+      "kind": "experiment",
+      "lane": "n45-crowd-upright",
+      "note": "People more than 14 m away walk upright and face the way they go, like the near ones; off: they are drawn turned with their heading, lying down unless they walk east.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "cult_walk_n45": {
       "added": "2026-12-30",
       "area": "05",

@@ -24,6 +24,32 @@ func bake(atlas: CrowdAtlas) -> void:
 		return
 	var saved_zoom: float = PartMaterials.view_px / CutRig.SC
 	PartMaterials.set_view(CrowdAtlas.BAKE_ZOOM)
+	if not CrowdUpright.on() or not await _bake_upright(atlas):
+		await _bake_cells(atlas)
+	atlas.baked = true
+	PartMaterials.set_view(saved_zoom)
+
+
+## n45: the near people's own cards, five facings, on one sheet.
+func _bake_upright(atlas: CrowdAtlas) -> bool:
+	var baker: CrowdUprightBaker = CrowdUprightBaker.new()
+	add_child(baker)
+	var done: bool = await baker.bake(atlas)
+	baker.queue_free()
+	if done:
+		atlas.bake_view = _view_now()
+	return done
+
+
+static func _view_now() -> ViewMode:
+	var view: ViewMode = ViewMode.new()
+	view.cards = ViewMode.shared().cards
+	view.art = ViewMode.shared().art
+	view.pitch_deg = ViewMode.shared().pitch_deg
+	return view
+
+
+func _bake_cells(atlas: CrowdAtlas) -> void:
 	_make_stage()
 	var cell: int = CrowdAtlas.CELL_PX
 	_image = Image.create_empty(
@@ -41,17 +67,12 @@ func bake(atlas: CrowdAtlas) -> void:
 			await RenderingServer.frame_post_draw
 			_capture(CrowdAtlas.CLIP_FIRST[c] + f)
 	await _drain()
-	atlas.bake_view = ViewMode.new()
-	atlas.bake_view.cards = ViewMode.shared().cards
-	atlas.bake_view.art = ViewMode.shared().art
-	atlas.bake_view.pitch_deg = ViewMode.shared().pitch_deg
+	atlas.bake_view = _view_now()
 	if not CrowdAtlas.drawn_fall(atlas.bake_view):
 		StreetCrowdCorpse.stamp(_image, _rigs)
 	atlas.texture = ImageTexture.create_from_image(_image)
-	atlas.baked = true
 	_vp.queue_free()
 	_rigs.clear()
-	PartMaterials.set_view(saved_zoom)
 
 
 ## Waits (rendered frames, at most WAIT_FRAMES) for the readbacks still in flight.
