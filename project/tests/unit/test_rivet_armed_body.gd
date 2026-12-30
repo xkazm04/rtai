@@ -50,7 +50,7 @@ func test_off_or_without_the_steel_collar_nothing_changes() -> void:
 		for own: String in _strips():
 			assert_eq(RivetStand.sheet(own), own)
 			assert_eq(RivetArmedBody.stand(own), own)
-			assert_eq(RivetArmedBody.lift(own), Vector2.ZERO)
+			assert_eq(RivetArmedBody.muzzle(own, 5, Vector2(9.0, 9.0)), Vector2(9.0, 9.0))
 
 
 func test_another_gun_keeps_its_strip() -> void:
@@ -73,9 +73,31 @@ func test_the_round_leaves_from_the_same_place() -> void:
 			if was.x < 0.0:
 				assert_lt(now.x, 0.0)
 				continue
+			if RivetArmedBody.TIPS.has("%s:%d" % [own.trim_prefix(RivetStrips.DIR), cell]):
+				continue
 			var body: String = RivetStand.sheet(own)
 			assert_almost_eq(now.x, was.x, 0.01)
 			assert_almost_eq(_high(body) - now.y, _high(own) - was.y, 3.0, "%s %d" % [own, cell])
+
+
+## Gloria's own tips: metal under the point, none a few texels on along the barrel.
+func test_glorias_round_leaves_from_her_tip() -> void:
+	_flags("on")
+	var ways: Dictionary[String, Vector2] = {
+		"_diag.png:0": Vector2(0.8, 0.6), ".png:4": Vector2(1.0, -0.3), ".png:5": Vector2.RIGHT
+	}
+	for end: String in ways:
+		var own: String = RivetStrips.DIR + "p70/rivet_eq_gloria" + end.get_slice(":", 0)
+		var cell: int = end.get_slice(":", 1).to_int()
+		var at: Vector2 = RivetMuzzle.point(own, cell) * RivetRes.of(own)
+		var calm: String = RivetStand.sheet(own.replace(".png", "_noflash.png"))
+		var image: Image = (load(calm) as Texture2D).get_image()
+		if image.is_compressed():
+			assert_eq(image.decompress(), OK)
+		var cells: int = 4 if end.begins_with("_diag") else 8
+		at.x += cell * image.get_width() / float(cells)
+		assert_gt(image.get_pixelv(at - ways[end] * 8.0).a, 0.5, end)
+		assert_lt(image.get_pixelv(at + ways[end] * 8.0).a, 0.5, end)
 
 
 func test_he_has_the_bare_stands_metal_and_size() -> void:

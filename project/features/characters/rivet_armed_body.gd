@@ -20,6 +20,18 @@ const RISE: Dictionary[String, float] = {
 	"p70/rivet_eq_pistol.png": 32.0,
 	"p70/rivet_eq_pistol_left.png": 2.0,
 }
+## Gloria's gun tips at the street pitch (texels of the shipped cell). The muzzle table has hers in
+## another unit than every other gun's, so her flash and round began 20 to 135 texels off the gun.
+const TIPS: Dictionary[String, Vector2] = {
+	"p70/rivet_eq_gloria.png:3": Vector2(248.0, 89.0),
+	"p70/rivet_eq_gloria.png:4": Vector2(256.0, 88.0),
+	"p70/rivet_eq_gloria.png:5": Vector2(263.0, 117.0),
+	"p70/rivet_eq_gloria.png:6": Vector2(127.0, 128.0),
+	"p70/rivet_eq_gloria_diag.png:0": Vector2(257.0, 152.0),
+	"p70/rivet_eq_gloria_diag.png:1": Vector2(214.0, 61.0),
+	"p70/rivet_eq_gloria_diag.png:2": Vector2(30.0, 154.0),
+	"p70/rivet_eq_gloria_diag.png:3": Vector2(71.0, 60.0),
+}
 
 static var _twins: Dictionary[String, String] = {}
 
@@ -56,12 +68,15 @@ static func stand(path: String) -> String:
 	return RivetStand.base(path.get_base_dir().get_file()) if bare else path
 
 
-## How much lower a point of the strip `path` lies in its twin (px of the muzzle table).
-static func lift(path: String) -> Vector2:
-	if twin(path) == "":
-		return Vector2.ZERO
-	var rows: float = RISE.get(path.trim_prefix(RivetStrips.DIR), 0.0)
-	return Vector2(0.0, rows / RivetRes.of(path))
+## The muzzle `at` of the strip `path`'s cell (px of the muzzle table) as its twin has it: the same
+## place under the added rows, or the tip measured on the twin.
+static func muzzle(path: String, cell: int, at: Vector2) -> Vector2:
+	if at.x < 0.0 or twin(path) == "":
+		return at
+	var own: String = path.trim_prefix(RivetStrips.DIR)
+	var rows: float = RISE.get(own, 0.0)
+	var tip: Vector2 = TIPS.get("%s:%d" % [own, cell], at * RivetRes.of(path))
+	return (tip + Vector2(0.0, rows)) / RivetRes.of(path)
 
 
 static func _fill() -> void:

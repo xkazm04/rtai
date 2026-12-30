@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bc8vaxr7r6pvv"
-path.s3tc="res://.godot/imported/rivet_eq_gloria_diag_noflash_body.png-b1920678f853f972d284ca246875e88f.s3tc.ctex"
+path.bptc="res://.godot/imported/rivet_eq_gloria_diag_noflash_body.png-b1920678f853f972d284ca246875e88f.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,7 +12,7 @@ metadata={
 [deps]
 
 source_file="res://features/characters/art/view/p70/stand/rivet_eq_gloria_diag_noflash_body.png"
-dest_files=["res://.godot/imported/rivet_eq_gloria_diag_noflash_body.png-b1920678f853f972d284ca246875e88f.s3tc.ctex"]
+dest_files=["res://.godot/imported/rivet_eq_gloria_diag_noflash_body.png-b1920678f853f972d284ca246875e88f.bptc.ctex"]
 
 [params]
 
