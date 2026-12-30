@@ -18,3 +18,29 @@ shoulder). The shove is `SolidPress._shove`. A sprint is a tackle and already pl
 - A shove lasts 1 to 7 ticks and moves him 0.03 to 0.66 m. 11 of the 24 are under 0.1 m: a brush, no stumble.
 - He is mostly shoved sideways to where he looks (median turn 97 degrees), so he cannot simply be drawn
   falling back along his own facing.
+
+## What was built, what lost
+
+- **Way 1, kept:** four new drawings a facing (jolt, step, wide catch, way up), 3 images of the 6 allowed, no retry.
+  Each boot that comes down is locked to its spot; the body is sheared after the man's true place.
+- **Way 2, lost:** the wound's own thrown-back cells played on the shove. No new art, but he clutches his belly, the
+  pistol vanishes and comes back, and he slides 136 to 178 cm on his feet (`lab_rival.mp4`).
+- He first came up facing the shove and then popped round to his aim. The last drawing is now in his own facing.
+
+## The staged shove from four sides (`shove_lab`, planted boot, cm slid while one drawing is held)
+
+| he looks | off | on | wound cells |
+|---|---|---|---|
+| left | 12.3 | 0.0 | 136.3 |
+| up | 18.6 | 0.0 | 178.4 |
+| down | 19.0 | 0.0 | 166.1 |
+| right | 17.2 | 0.0 | 166.9 |
+
+The "on" figure is read at the point the drawing is locked to; the unit test checks the drawn sole itself.
+
+## Two readers who were told nothing (stills in a strip)
+
+- Off: "unsure whether he was knocked at all"; no stagger, no flailing arms, no step.
+- On, first version: bumped, drops into a wide low squat with his arms out, "about 75 %" sure he is knocked off
+  balance and catches himself; but the squat stood still for three frames and "could also read as a deliberate
+  crouch". So the knees now give and push up, the shoulders swing on and back, and the hold is shorter.

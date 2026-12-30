@@ -7,8 +7,9 @@ extends RefCounted
 
 enum Beat { JOLT, STEP, CATCH, RISE }
 
-## Ticks each drawing is held.
-const HOLD: Array[int] = [5, 6, 9, 6]
+## Ticks each drawing is held: longest with a leg in the air, short in the wide catch, which reads
+## as a man who ducks when it stands.
+const HOLD: Array[int] = [6, 8, 7, 6]
 ## He leaves the jolt this late at the latest, however long the shove lasts.
 const JOLT_MAX: int = 9
 ## The body may be this far (m) from where the man really is before the next boot comes down.
@@ -18,9 +19,9 @@ const KEEP_M: float = 0.24
 ## The most a drawing is sheared over its boot (share of its scale: across, along).
 const LEAN: Vector2 = Vector2(0.24, 0.12)
 ## In the catch the shove still carries his shoulders on (m) and they swing back, ever less
-## (radians and share a tick), while the knees give by DIP of his height. Held still, the wide
-## stance read as a man who ducks.
-const SWAY_M: float = 0.16
+## (radians and share a tick), while the knees give by DIP of his height. A shove up or down the
+## screen tips them to one side as well: seen from there the catch is as even as a squat.
+const SWAY_M: float = 0.2
 const SWING: float = 0.42
 const CALM: float = 0.9
 const DIP: float = 0.13
@@ -94,7 +95,8 @@ func _sway(tick: int) -> Vector2:
 	if beat < Beat.CATCH or MotionPolicy.reduced():
 		return Vector2.ZERO
 	var t: float = tick - _caught
-	return _way * SWAY_M * PPM * cos(SWING * t) * pow(CALM, t)
+	var tip: Vector2 = Vector2(absf(_way.y) * (1.0 if _way.x >= 0.0 else -1.0), 0.0)
+	return (_way + tip) * SWAY_M * PPM * cos(SWING * t) * pow(CALM, t)
 
 
 ## His height in the catch: the knees take the weight and push it up again.
