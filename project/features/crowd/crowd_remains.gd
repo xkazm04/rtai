@@ -96,6 +96,22 @@ func _furthest(near: Vector2) -> int:
 	return at
 
 
+## The kept bodies as the crowd's snapshot had them: CityOcclusion hides them under a roof as
+## before.
+func rows() -> PackedFloat64Array:
+	var out: PackedFloat64Array = PackedFloat64Array()
+	@warning_ignore("return_value_discarded")
+	out.resize(left.size() * SimConst.SNAP_STRIDE)
+	for i: int in left.size():
+		var r: int = i * SimConst.SNAP_STRIDE
+		out[r] = left[i].slot
+		out[r + 1] = SimConst.K_PED
+		out[r + 2] = SimConst.M_DEAD
+		out[r + 4] = left[i].at.x
+		out[r + 5] = left[i].at.y
+	return out
+
+
 static func _person(kind: int) -> bool:
 	return kind == SimConst.K_PED or kind == SimConst.K_COP
 

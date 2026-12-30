@@ -28,6 +28,7 @@ var crowd_us: int = 0
 ## Tall props outside the streamed chunks (the arena's kerb barriers): view's ArenaFloorView
 ## fills this each frame (ground rect + drawn area at the live pitch); merged into the crowd scan.
 var extra: Array[CityOccluders.Bld] = []
+var kept_rows: Callable = func() -> PackedFloat64Array: return []  # n45: the view's kept dead
 var _city: CitySystem = null
 var _near: CityOccluders = null
 var _view: CityView = null
@@ -131,6 +132,8 @@ func _scan_crowd() -> Array[Rect2]:
 	var areas: Array[Rect2] = []
 	if not blds.is_empty():
 		areas = CityCrowdOcclusion.patches(_snapshot(), blds, view_px, _patches)
+		var kept: PackedFloat64Array = kept_rows.call()
+		areas += CityCrowdOcclusion.patches(kept, blds, view_px, _patches)
 	crowd_patches += _patches.size() - n
 	crowd_us += Time.get_ticks_usec() - t0
 	return areas
