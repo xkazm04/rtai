@@ -97,7 +97,7 @@ def starts(actor, path):
     if actor == "contractor":
         yield path.with_name("contractor_cast_hit.png"), 1
     name = POLICE.get(actor, actor)
-    for suffix, rows in (("attack", 4), ("hit", 1), ("block_hit", 1), ("flinch_hit", 1),
+    for suffix, rows in (("attack", 4), ("brace", 4), ("hit", 1), ("block_hit", 1), ("flinch_hit", 1),
                          ("planted8_armed_walk", 8), ("planted8_armed_run", 8)):
         source = path.with_name(f"{name}_{suffix}.png")
         if source.exists():
