@@ -123,3 +123,33 @@ func test_an_open_umbrella_is_carried_over_its_walker() -> void:
 	over.step(_crowd(30, SimConst.M_WALK), env, view, 1)
 	over.step(_crowd(60, SimConst.M_WALK), env, view, 1)
 	assert_eq(over.get_child_count(), had, "used again")
+
+
+## n45: an umbrella lies over its walker as he is drawn: upright over a full rig and above its
+## parts, along the crowd figure's heading otherwise, and shut behind a building.
+func test_an_umbrella_follows_how_its_walker_is_drawn() -> void:
+	var over: StreetUmbrellas = add_child_autofree(StreetUmbrellas.new())
+	var rig: Node2D = autofree(Node2D.new())
+	rig.z_index = RigDepthSort.STEP
+	over.rig_of = func(slot: int) -> Object: return rig if slot % 2 == 0 else null
+	var env: StreetEnv = StreetEnv.new()
+	env.rain = 1.0
+	var view: Rect2 = Rect2(-100.0, -100.0, 4000.0, 400.0)
+	var snap: PackedFloat64Array = _crowd(60, SimConst.M_WALK)
+	for i: int in 60:
+		snap[i * SimConst.SNAP_STRIDE + 7] = 1.0  # all walking south
+	for i: int in 40:
+		over.step(snap, env, view, 1)
+	for slot: int in over.open:
+		var at: Vector2 = Vector2(slot * 32.0, 0.0)
+		var lies: Vector2 = at + Vector2(StreetUmbrellas.CROWD_HEAD_PX, 0.0)
+		if slot % 2 == 0 or not ViewMode.shared().cards:
+			lies = at - Vector2(0.0, StreetUmbrellas.HEAD_PX)
+		assert_eq(over.over(slot, at), lies)
+	for art: StreetUmbrellaArt in over.get_children():
+		if art.visible and art.position.y < 0.0:
+			assert_eq(art.z_index, rig.z_index + StreetUmbrellas.OVER_PARTS, "over his parts")
+	over.roofed = func(_feet: Vector2, _point: Vector2) -> bool: return true
+	for i: int in 10:
+		over.step(snap, env, view, 1)
+	assert_eq(over.open.size(), 0, "shut behind a building")

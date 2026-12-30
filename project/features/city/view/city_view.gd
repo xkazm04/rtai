@@ -148,7 +148,7 @@ func _process(_delta: float) -> void:
 	chunks.update(focus, _city.residency, zoom)
 	prop_lights.update(_city.residency, focus, clock.tick() if clock != null else 0)
 	var half: Vector2 = get_viewport_rect().size * 0.5 / (zoom * SimConst.PX_PER_M)
-	half += Vector2.ONE * VIEW_MARGIN_M + kick_px.abs() / SimConst.PX_PER_M  # an offset view
+	half += Vector2.ONE * VIEW_MARGIN_M + (camera.position / SimConst.PX_PER_M - focus).abs()
 	half.y /= ViewMode.shared().ground_k()  # --view: a tilt sees more ground north-south
 	if before_render.is_valid():
 		before_render.call(focus)
