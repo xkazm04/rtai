@@ -38,7 +38,7 @@ func test_off_or_without_the_bare_stand_nothing_changes() -> void:
 
 func test_a_sheet_without_a_twin_is_drawn_as_it_is() -> void:
 	_flags("on")
-	for file: String in ["rivet_walk8.png", "rivet_eq_pistol.png"]:
+	for file: String in ["rivet_walk_eq_pistol.png", "rivet_eq_pistol.png"]:
 		var own: String = RivetStrips.DIR + "p70/" + file
 		assert_eq(RivetStand.sheet(own), own)
 		assert_eq(RivetPaint.strip(own), own)

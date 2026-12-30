@@ -3,9 +3,9 @@ extends RefCounted
 ## n45 (--car-loose-n45): the driven car against the 1 m cells that are solid (houses, props, the
 ## kerb's parked cars), as a whole box. The six points of VehicleContacts.hull each took the
 ## shortest way out of their own cell, also into the cell behind it, and saw nothing between them:
-## a nose went through the metre between two parked cars and no gas or reverse brought it back.
-## Here only a side with open ground before it pushes, and a step that would end inside something
-## is not made: the way he came stays open.
+## a nose went in between two parked cars and no gas or reverse brought it back. Here only a side
+## with open ground before it pushes, and a step that would end inside something is not made: the
+## way he came stays open. Also the hunting cruisers' under --cruiser-loose-n45.
 
 const HALF: Vector2 = Vector2(VehicleContacts.HALF_L, VehicleContacts.HALF_W)
 const SIDE: int = 9
@@ -16,8 +16,8 @@ const SKIN_M: float = 0.005
 const OUT_M: float = 0.06
 
 var worst: float = 0.0  ## the hardest normal speed (m/s) of the last settle(): what hurts
-var _mine: VehicleBody = null
-var _from: Transform2D
+## Where each car that has this hull stood before the cars stepped, by its id.
+var _from: Dictionary[int, Transform2D] = {}
 var _solid: PackedByteArray = PackedByteArray()
 var _corner: Vector2i = Vector2i.ZERO
 var _n: Vector2 = Vector2.ZERO
@@ -33,17 +33,20 @@ static func fitted() -> VehicleHull:
 	return VehicleHull.new() if on() else null
 
 
-## Before the cars step: whose hull this is (null: nobody's) and where he stands.
-func hold(b: VehicleBody) -> void:
-	_mine = b
-	_from = pose(b) if b != null else Transform2D()
+## Before the cars step: who has this hull (Rivet's car or null, the hunters), and where it is.
+func hold(driven: VehicleBody, hunters: Array[VehicleBody]) -> void:
+	_from.clear()
+	if driven != null:
+		_from[driven.id] = pose(driven)
+	for b: VehicleBody in hunters:
+		_from[b.id] = pose(b)
 
 
-## Settles `b` and hurts it if it is the car held; else false.
+## Settles `b` and hurts it if it is held; else false.
 func took(b: VehicleBody, world: VehicleWorld, rules: VehicleDamage) -> bool:
-	if b != _mine:
+	if not _from.has(b.id):
 		return false
-	settle(b, _from, world)
+	settle(b, _from[b.id], world)
 	@warning_ignore("return_value_discarded")
 	rules.hurt(b, worst)
 	return true

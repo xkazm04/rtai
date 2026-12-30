@@ -59,3 +59,26 @@ func test_the_barrels_spin_up_on_the_drawn_gun() -> void:
 func test_every_point_names_a_cut_strip() -> void:
 	for path: String in RivetMuzzle._table():
 		assert_true(ResourceLoader.exists(path), path)
+
+
+## n45: Gloria's points were in another unit than every other gun's (or on his empty claw), so her
+## flash began far from her: under every one there is drawn metal or her drawn flash.
+func test_glorias_points_lie_on_the_drawn_gun() -> void:
+	for strip: String in ["rivet_eq_gloria.png", "rivet_eq_gloria_diag.png"]:
+		var path: String = P70 + strip
+		var image: Image = (load(path) as Texture2D).get_image()
+		if image.is_compressed():
+			assert_eq(image.decompress(), OK)
+		var cells: int = 4 if strip.contains("diag") else RivetFrames.EQ_CELLS
+		var wide: int = floori(image.get_width() / float(cells))
+		for cell: int in cells:
+			var p: Vector2 = RivetMuzzle.point(path, cell) * RivetRes.of(path)
+			if p.x < 0.0:
+				continue
+			assert_lt(p.x, float(wide), "%s %d" % [strip, cell])
+			assert_lt(p.y, float(image.get_height()), "%s %d" % [strip, cell])
+			var at: Vector2i = Vector2i(p) + Vector2i(cell * wide, 0)
+			var near: Rect2i = Rect2i(at - Vector2i(5, 5), Vector2i(10, 10))
+			near = near.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+			var drawn: Image = image.get_region(near)
+			assert_gt(drawn.get_used_rect().get_area(), 50, "%s %d" % [strip, cell])

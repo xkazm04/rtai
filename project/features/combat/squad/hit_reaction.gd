@@ -29,6 +29,7 @@ static func on() -> bool:
 static func after_hit(
 	arena: CombatArena, victim: Fighter, dealt: float, weapon: StringName, kind: StringName
 ) -> bool:
+	FoeFallen.after_hit(arena, victim, weapon, kind)  # n45
 	if TypeStagger.after_hit(arena, victim, weapon):
 		return true
 	if not on() or dealt <= 0.0 or not victim.alive() or victim.kind != Fighter.Kind.GUARD:

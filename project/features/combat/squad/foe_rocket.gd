@@ -21,6 +21,7 @@ var _observed_tick: int = -2
 var _observed_target: Vector2
 var _had_pair: bool = false
 var _still: FoeSigStill = FoeSigStill.new()
+var _seeks: bool = LaunchArgs.on(FoeFallen.FLAG)
 
 
 func forget_site() -> void:
@@ -56,7 +57,8 @@ func step(
 		return _windup(e, h, arena, squad, map)
 	if needs_relocation(e, pit.rivet_pos, e.sees):
 		var search: bool = pit.tactics != null and pit.tactics.reconsider
-		_reposition(e, pit, map, search and GauntletCombat.regular_wave(arena))
+		if not _seek(mind, pit, map):
+			_reposition(e, pit, map, search and GauntletCombat.regular_wave(arena))
 	elif not e.has_shot_at(pit.rivet_pos):
 		EnemyMotor.steer(e, mind.velocity(pit, map, 0.0), pit.rivet_pos, pit)
 	elif not SquadTactics.lane_open(e, pit):  # n39: no rocket through a mate's back: step off
@@ -187,6 +189,23 @@ func _settle_for_here(e: EnemyAgent, pit: EnemyPit) -> void:
 		var past: float = pit.rivet_pos.x + signf(off.x) * e.arch.preferred_m
 		_site = Vector2(past, e.pos.y).clamp(pit.bounds.position, pit.bounds.end)
 		_move_since = pit.tick
+
+
+## n45 (--small-faults-n45): no firing spot he can walk to and no sight of Rivet: he stood there for
+## the rest of a boss's wave. He takes the squad's own way to where it believes Rivet is, until he
+## sees him or a spot opens. False: he sees him, or has a spot.
+func _seek(mind: SquadMind, pit: EnemyPit, map: GuardRouteMap) -> bool:
+	var e: EnemyAgent = mind.agent
+	if not _seeks or e.sees or e.pos.distance_to(pit.rivet_pos) < MIN_RANGE_M:
+		return false
+	if _site.is_finite() and map.clear_line(e.pos, _site):
+		return false
+	_site = _firing_site(e, pit, map)
+	if _site.is_finite():
+		return false
+	e.enter(EnemyAgent.State.ENGAGE)
+	EnemyMotor.steer(e, mind.walk_to(SquadSight.where(e, pit), map), pit.rivet_pos, pit)
+	return true
 
 
 func _firing_site(e: EnemyAgent, pit: EnemyPit, map: GuardRouteMap) -> Vector2:

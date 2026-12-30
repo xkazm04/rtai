@@ -72,7 +72,9 @@ static func from_table(on: bool) -> FoeReacts:
 func step(
 	mind: SquadMind, h: Fighter, arena: CombatArena, pit: EnemyPit, map: GuardRouteMap
 ) -> bool:
-	var row: FoeReactRow = rows.get(mind.agent.arch.id) if enabled else null
+	var row: FoeReactRow = (
+		rows.get(mind.agent.arch.id) if enabled and arena.tick >= mind.fallen_until else null
+	)
 	var read: RivetRead = RivetRead.of(arena) if row != null else null
 	if read == null:
 		return false
