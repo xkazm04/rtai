@@ -38,6 +38,8 @@ func step(f: BossFight, mps: float) -> void:
 	if not on():
 		facing = f.body.facing
 		return
+	if f.state == BossFight.State.WINDUP and f.t <= 1:
+		_view = -1  # a blow begins in the view nearest to where it goes
 	_turn(f.body.facing)
 	var after: bool = f.state == BossFight.State.RECOVER and f.t > KrumpSuitSheet.HOLD_TICKS
 	going = after and (going or mps > GOES_MPS)

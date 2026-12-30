@@ -41,6 +41,18 @@ func test_a_sway_on_the_edge_of_two_views_keeps_one() -> void:
 	assert_eq(_changes(0.05), 39, "off: every tick another drawing")
 
 
+func test_a_blow_begins_in_the_view_nearest_to_it() -> void:
+	_f.body.facing = Vector2.RIGHT
+	_look.step(_f, 0.0)
+	_f.body.facing = Vector2.from_angle(TAU / 16.0 + 0.1)
+	_look.step(_f, 0.0)
+	assert_eq(KrumpBodyView.column(_look.facing), 2, "walking he keeps the side view")
+	_f.state = BossFight.State.WINDUP
+	_f.t = 1
+	_look.step(_f, 0.0)
+	assert_eq(KrumpBodyView.column(_look.facing), 1)
+
+
 func test_he_still_turns_all_the_way_round() -> void:
 	var seen: Dictionary[int, bool] = {}
 	for i: int in 80:
@@ -100,7 +112,7 @@ func _furthest() -> float:
 
 
 func test_the_medal_is_on_his_fist() -> void:
-	assert_lt(_furthest(), 0.75)
+	assert_lt(_furthest(), 1.0)
 	KrumpLook.forced = 0
 	assert_gt(_furthest(), 1.5, "off: it hangs in the air before him")
 

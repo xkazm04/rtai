@@ -8,7 +8,9 @@ extends RefCounted
 
 const RAISE_TICKS: float = 7.0
 ## Raised: this far ahead of the arm and up (m). Dropped: this far down, and turned this narrow.
+## On his far side it is held further out, or his own chest hides it.
 const AHEAD_M: float = 0.2
+const FAR_AHEAD_M: float = 0.55
 const UP_M: float = 0.15
 const HANG_M: float = 0.6
 const TURNED: float = 0.72
@@ -72,7 +74,8 @@ static func under(facing: Vector2) -> bool:
 func disc(b: Fighter, up: bool, fist: Vector2) -> Vector3:
 	var full: float = KrumpDraw.SHIELD_R_K * KrumpSuitSheet.CELL_M * KrumpDraw.PX
 	if KrumpLook.on():
-		var ahead: Vector2 = Vector2(_facing.x, _facing.y * KrumpFloor.FLAT) * AHEAD_M
+		var ahead: Vector2 = Vector2(_facing.x, _facing.y * KrumpFloor.FLAT)
+		ahead *= FAR_AHEAD_M if under(_facing) else AHEAD_M
 		var held: Vector2 = Vector2(0.0, HANG_M).lerp(ahead - Vector2(0.0, UP_M), raised)
 		var on_fist: Vector2 = fist + held * KrumpDraw.PX
 		return Vector3(on_fist.x, on_fist.y, full)
