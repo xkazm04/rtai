@@ -9,6 +9,7 @@ const KERB_M: float = 1.4
 ## The guns stand this far inside the far seam.
 const GUN_IN_M: float = 7.0
 const GUN_SIDE_M: float = 2.6
+const GUN_MIN_IN_M: float = 1.5
 ## A caller stops this far from Rivet, back from the fight and in the picture; two of his group
 ## stop with him, a step nearer.
 const CALLER_M: float = 12.0
@@ -87,6 +88,9 @@ func _foe(stage: ArenaStage, block: GauntletSegment, i: int, at: Vector2) -> Fig
 		at = _entry(stage, i)
 	var foe: Fighter = super._foe(stage, block, i, at)
 	if post.is_finite():
+		if walk_in != null:  # n45: he has stood there since before the street came into the picture
+			var least: float = stage.arena.rivet.pos.x + walk_in.reach().x
+			post.x = minf(maxf(post.x, least), block.end_x() - GUN_MIN_IN_M)
 		foe.pos = stage.walls.push_out(post, foe.radius_m)
 		_mark(stage, foe)
 	elif at != block.spawns[i % block.spawns.size()]:
@@ -138,6 +142,8 @@ static func _hurry(stage: ArenaStage, foe: Fighter) -> void:
 	var tactics: SquadTactics = stage.arena.squad_ai.pit.tactics
 	if tactics != null:
 		tactics.entry.inbound[foe.id] = true
+		@warning_ignore("return_value_discarded")
+		tactics.entry.close.erase(foe.id)  # as before n45: all the way in
 
 
 func finish(stage: ArenaStage, pilot: GauntletPilot, tick: int, was_cleared: bool) -> void:

@@ -5,6 +5,8 @@ extends GauntletOffers
 var encounter: StringName = &"gauntlet"  # CL-08 wave_started id, &"survival" in SurvivalWaves
 ## --gauntlet-boss: the real boss wave (null in survival or with the flag off).
 var bosses: GauntletBoss = null
+## n45 --walk-in-n45: arrivals come from outside the picture (null = off).
+var walk_in: SquadWalkIn = SquadWalkIn.shipped()
 var _street: GauntletStreet
 var _block: int = 0
 var _next_wave_tick: int
@@ -38,6 +40,8 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	if _composer == null:
 		_composer = GauntletComposer.shipped(ctx.rng)
 	_rng = ctx.rng
+	if walk_in != null:
+		choices.register(SquadWalkIn.CHOICE, walk_in.set_picture)
 	if encounter == &"gauntlet" and GauntletBoss.on():
 		bosses = GauntletBoss.new()
 		_composer.boss_rotation = GauntletBoss.rotation()
@@ -156,6 +160,9 @@ func _fill(stage: ArenaStage, tick: int) -> void:
 			break
 		var starting: bool = wave.start_tick < 0
 		var block: GauntletSegment = _street.current() if _street != null else null
+		wave.walk_in = walk_in
+		if walk_in != null and _street != null:
+			walk_in.far_x = _street.window[-1].end_x()
 		slots -= wave.spawn(stage, block, slots, tick, _run)
 		SquadEntry.flank(wave, stage.arena)  # n39 --squad-tactics: some come up behind him
 		if starting:

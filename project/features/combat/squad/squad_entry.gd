@@ -25,23 +25,70 @@ const TAKERS: StringName = &"squad_entry_takers"
 
 ## The flankers still running in (SquadTactics.entry).
 var inbound: Dictionary[int, bool] = {}
+## n45 walk-in: the runners who stop elsewhere than CLOSE_M from him, and where.
+var close: Dictionary[int, float] = {}
+## n45 walk-in: those still past the block's seam (a window wider than the block), and the seam.
+var beyond: Dictionary[int, bool] = {}
+var seam_x: float = INF
 ## Flankers sent so far (a run's count).
 var total: int = 0
 
 
+## n45 walk-in: `foe` runs in from out of the picture until he is `stop_m` from Rivet. A kind that
+## moves by its own step comes at its own pace.
+func send(foe: Fighter, stop_m: float, squad: ArenaSquad) -> void:
+	var pit: EnemyPit = squad.pit
+	if _runs_in(squad.mind_for(foe)):
+		inbound[foe.id] = true
+		close[foe.id] = maxf(CLOSE_M, stop_m)
+	if foe.pos.x > pit.bounds.end.x or beyond.has(foe.id):
+		if beyond.is_empty():
+			seam_x = pit.bounds.end.x
+		beyond[foe.id] = true
+		pit.bounds.end.x = maxf(pit.bounds.end.x, foe.pos.x)
+
+
+static func _runs_in(mind: SquadMind) -> bool:
+	var own: bool = mind.walker != null or mind.turret != null
+	own = own or mind.rocket != null or mind.shield != null
+	return not own and not NewFoes.is_kind(mind.agent.arch.id) and mind.agent.arch.speed_mps > 0.0
+
+
+## True while `foe` is on his way to the block from past its seam: the street does not hold him.
+static func past_seam(arena: CombatArena, foe: Fighter) -> bool:
+	var tactics: SquadTactics = arena.squad_ai.pit.tactics
+	return tactics != null and tactics.entry.beyond.has(foe.id)
+
+
+## Who has crossed the seam (or died) is held by the street again, and so is the squad after him.
+func _cross(pit: EnemyPit) -> void:
+	var still: Dictionary[int, bool] = {}
+	for e: EnemyAgent in pit.agents:
+		if beyond.has(e.id) and e.alive() and e.pos.x > seam_x:
+			still[e.id] = true
+	beyond = still
+	if beyond.is_empty():
+		pit.bounds.end.x = minf(pit.bounds.end.x, seam_x)
+		seam_x = INF
+
+
 ## Once per tick: a flanker that has closed (or died) is inbound no more.
 func note(pit: EnemyPit) -> void:
+	if not beyond.is_empty():
+		_cross(pit)
 	if inbound.is_empty():
 		return
 	var still: Dictionary[int, bool] = {}
 	for e: EnemyAgent in pit.agents:
 		if not inbound.has(e.id):
 			continue
-		if e.pos.distance_to(pit.rivet_pos) > CLOSE_M:
+		if e.pos.distance_to(pit.rivet_pos) > close.get(e.id, CLOSE_M):
 			still[e.id] = true
 			e.run_k = RUN_K
 		else:
 			e.run_k = 1.0
+			@warning_ignore("return_value_discarded")
+			close.erase(e.id)
 	inbound = still
 
 
@@ -76,12 +123,17 @@ static func flank(wave: GauntletLiveWave, arena: CombatArena) -> void:
 		takers += 1
 		if takers % SHARE != 0 or sent + went >= MAX:
 			continue
-		var at: Vector2 = spot(squad.pit, arena.rivet.pos, sent + went)
+		var back: float = BACK_M if wave.walk_in == null else wave.walk_in.reach().x
+		var at: Vector2 = spot(squad.pit, arena.rivet.pos, sent + went, back)
 		if not at.is_finite():
 			continue
 		foe.pos = arena.walls.push_out(at, foe.radius_m) if arena.walls != null else at
 		foe.facing = foe.pos.direction_to(arena.rivet.pos)
 		squad.pit.tactics.entry.inbound[foe.id] = true
+		@warning_ignore_start("return_value_discarded")
+		squad.pit.tactics.entry.close.erase(foe.id)
+		squad.pit.tactics.entry.beyond.erase(foe.id)
+		@warning_ignore_restore("return_value_discarded")
 		squad.pit.tactics.entry.total += 1
 		went += 1
 	if went > 0:
@@ -96,12 +148,12 @@ static func count(wave: GauntletLiveWave) -> int:
 	return wave.get_meta(SENT, 0)
 
 
-## Where the k-th flanker enters: BACK_M behind Rivet, the kerbs in turn, a row further back
+## Where the k-th flanker enters: `back` m behind Rivet, the kerbs in turn, a row further back
 ## for every second pair. INF when the street does not reach that far behind him.
-static func spot(pit: EnemyPit, rivet: Vector2, k: int) -> Vector2:
+static func spot(pit: EnemyPit, rivet: Vector2, k: int, back: float = BACK_M) -> Vector2:
 	var bounds: Rect2 = pit.bounds
 	@warning_ignore("integer_division")
-	var x: float = rivet.x - BACK_M - ROW_M * (k / 2)
+	var x: float = rivet.x - back - ROW_M * (k / 2)
 	if x < bounds.position.x + KERB_IN_M:
 		return Vector2.INF
 	var y: float = bounds.position.y + KERB_IN_M if k % 2 == 0 else bounds.end.y - KERB_IN_M

@@ -162,6 +162,8 @@ func _floor(args: ArenaArgs) -> ArenaFloorView:
 
 
 func _open_cards(args: ArenaArgs, hud: GauntletHud, cast: ArenaRigs) -> void:
+	@warning_ignore("return_value_discarded")
+	WalkInPicture.attach(self, waves, camera_ppm)  # n45 walk-in
 	waves.manual_picks = bot == null or args.has("--pick-view")
 	if waves.manual_picks:
 		cards = GauntletPickView.new()

@@ -12,6 +12,8 @@ var spacing_ticks: int = 0
 ## --gauntlet-boss: mounts the real boss a roster names (null = every kind is a squad member).
 var bosses: GauntletBoss = null
 var rng: RngRegistry = null
+## n45 --walk-in-n45: puts every arrival outside the picture (null = off).
+var walk_in: SquadWalkIn = null
 ## The boss fight this wave mounted (its numbers go into the wave's row as `boss`).
 var boss_hook: BossHook = null
 var _roster: Array[StringName]
@@ -92,7 +94,16 @@ func _foe(stage: ArenaStage, block: GauntletSegment, i: int, at: Vector2) -> Fig
 	var settle: BodySettle = stage.arena.settle
 	if settle != null:  # n43 hunt: never behind a prop on the kerb
 		foe.pos = settle.entry(at + offset, foe.radius_m, stage.walls)
+	if walk_in != null:
+		walk_in.enter(foe, at, stage.arena, _free.bind(stage, foe.radius_m))
 	return foe
+
+
+func _free(at: Vector2, stage: ArenaStage, radius: float) -> Vector2:
+	var settle: BodySettle = stage.arena.settle
+	if settle != null:
+		return settle.entry(at, radius, stage.walls)
+	return stage.walls.push_out(at, radius)
 
 
 ## The boss fight's numbers: its hp left, seconds to the kill (-1 = not downed), what it dealt.
