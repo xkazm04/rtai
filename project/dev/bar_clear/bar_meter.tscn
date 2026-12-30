@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/bar_clear/bar_meter.gd" id="1_bar"]
+
+[node name="BarMeter" type="Node"]
+script = ExtResource("1_bar")
