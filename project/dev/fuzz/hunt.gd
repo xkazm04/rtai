@@ -102,6 +102,7 @@ func _case(seed: int, keep: bool) -> int:
 		"ms": Time.get_ticks_msec() - started,
 		"looks": trial.looks,
 		"boss": trial.bosses,
+		"cars": trial.cars,
 		"faults": trial.faults.map(func(f: FuzzFault) -> Dictionary: return f.to_dict()),
 	}
 	if _args.text("--verify", "off") == "on":
