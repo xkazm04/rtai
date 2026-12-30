@@ -8,3 +8,6 @@
 - 22:20 Worst so far: at the wheel Rivet is drawn whole on the roof of his car. The same seed with `--seen-n44=off` hides him: it is the print that keeps him visible behind crates (`RivetSeen`). crowd-upright reported it twice; nobody took it.
 - 22:22 Struck: "a taxi drives through Rivet" (city, seed 3). On the small sheet it looked so; in the close still his feet stand below its wheels, it passes behind him. Struck too: "he does not fall when he dies". He does, small and half behind crates. From here nothing goes on the list without a close still.
 - 22:23 The labels on my overview sheets run up to a second early. Ticks come from the close cuts only.
+- 22:33 Normal launches looked at too (wanted 2 by car, machine pistol, survival, Torque, range): most of the list is there without any switch.
+- 22:36 Found: with his car gone and still wanted nobody comes. Measured with a throwaway logger on the same seed: the only hunting car stands 67 m off on its handbrake.
+- 22:38 Found on foot at wanted 2: the officers stand in a heap 18 m off for 20 s. The same seed in a normal launch is queued.
