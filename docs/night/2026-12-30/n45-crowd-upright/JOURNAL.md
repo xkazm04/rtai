@@ -23,3 +23,8 @@ sheet that sets the near rig and the far figure of one slot side by side.
    from the side, moving sideways like crabs, and would turn round at 14 m. Not built: the atlas sheet shows it plainly.
 2. An atlas of the near people's own cards, five facings (what the near ones have), rendered once at load; the shader turns the card
    back, reads the facing from the turn and the person from the slot. Built.
+
+## Did it hold
+- Yes for the living: same outline, size, facing, clothes and tone near and far. The ground shadow still comes in at 14 m (the owner's choice).
+- Not expected: far bodies lay on other headings than near ones, and officers' planted steps had to be left out (they lurch at the far cadence).
+- Not expected: the near cards' one-pixel paper outline appeared at 14 m; it is now drawn by the far crowd's shader too.
