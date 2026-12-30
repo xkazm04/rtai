@@ -114,3 +114,12 @@ func test_each_runner_keeps_his_own_line_until_he_is_near() -> void:
 	entry.note(arena.squad_ai.pit)
 	assert_true(entry.inbound.is_empty())
 	assert_true(entry.lines.is_empty())
+
+
+## Found with every n45 switch on: the street's boss wave names Torque, who has no roster row.
+func test_a_boss_in_the_wave_is_nobody_who_walks_in() -> void:
+	var arena: CombatArena = _arena()
+	var berths: SquadWalkInBerths = SquadWalkInBerths.new()
+	berths.begin([&"torque"], arena.squad_ai.pit.roster)
+	assert_false(SquadWalkInBerths.slow(arena.squad_ai.pit.roster.archetype(&"torque")))
+	assert_eq(berths.back_m, 0.0)

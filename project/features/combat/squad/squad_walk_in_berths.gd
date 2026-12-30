@@ -34,8 +34,9 @@ func begin(kinds: Array[StringName], roster: EnemyRoster) -> void:
 		_slow = _slow or slow(roster.archetype(kind))
 
 
+## A boss of the wave has no row in the roster (null): he does not walk in, he is mounted.
 static func slow(a: EnemyRoster.Archetype) -> bool:
-	return a.speed_mps > 0.0 and a.speed_mps <= SquadEntry.SLOW_MPS
+	return a != null and a.speed_mps > 0.0 and a.speed_mps <= SquadEntry.SLOW_MPS
 
 
 ## Which way out of the picture the next man of a street wave starts: `asked`, or the other end.
