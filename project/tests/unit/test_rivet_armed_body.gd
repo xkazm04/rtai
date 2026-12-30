@@ -8,10 +8,8 @@ func after_each() -> void:
 	LaunchArgs.parse(PackedStringArray())
 
 
-func _flags(body: String, collar: String = "on") -> void:
-	var args: Array[String] = ["--stand-n44=on", "--walk-collar-n45=" + collar]
-	args.append("--armed-body-n45=" + body)
-	LaunchArgs.parse(PackedStringArray(args))
+func _flags(body: String, stand: String = "on") -> void:
+	LaunchArgs.parse(PackedStringArray(["--stand-n44=" + stand, "--armed-body-n45=" + body]))
 
 
 ## Every strip of the guns that changed, with its lifted rows.
@@ -38,13 +36,13 @@ func test_every_strip_of_a_gun_changes_and_keeps_its_cells() -> void:
 		var body: String = RivetStand.sheet(own)
 		assert_string_ends_with(body, "_body.png")
 		assert_true(RivetStrips.has_file(body), body)
-		assert_eq(RivetCollar.strip(body), own)
+		assert_eq(RivetArmedBody.strip(body), own)
 		var was: int = (load(own) as Texture2D).get_width()
 		assert_eq((load(body) as Texture2D).get_width(), was, own)
 		assert_almost_eq(_high(body) - _high(own), int(strips[own]), 3, own)
 
 
-func test_off_or_without_the_steel_collar_nothing_changes() -> void:
+func test_off_or_without_the_bare_stand_nothing_changes() -> void:
 	for flags: Array in [["off", "on"], ["on", "off"]]:
 		_flags(str(flags[0]), str(flags[1]))
 		for own: String in _strips():
@@ -117,3 +115,9 @@ func test_the_first_shot_does_not_wait_for_its_sheet() -> void:
 	for end: String in RivetArmedBody.ENDS:
 		assert_has(warm, "%sp70/stand/rivet_eq_pistol%s_body.png" % [RivetStrips.DIR, end])
 	assert_does_not_have(warm, "%sp70/rivet_eq_pistol.png" % RivetStrips.DIR)
+
+
+## The sheets still show the steel hoop the owner refused: the night does not turn them on.
+func test_the_night_leaves_it_off_until_its_sheets_are_made_again() -> void:
+	LaunchArgs.parse(PackedStringArray(["--n45=on"]))
+	assert_false(RivetArmedBody.on())

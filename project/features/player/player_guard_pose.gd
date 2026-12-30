@@ -39,7 +39,6 @@ static func apply(card: Sprite2D, art: String, phase: Phase, octant: int) -> voi
 		pose.centered = false
 		pose.hide()
 		card.add_child(pose)
-	RivetCollar.undress(pose)  # n45
 	var strip: String = BEAT_STRIP if phase >= Phase.DEFLECT else STRIP
 	if pose._art != art or pose._strip != strip:
 		pose._set_strip(art, strip)

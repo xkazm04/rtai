@@ -10,7 +10,6 @@ enum State { LOOP, FLINCH, RUN, INSIDE, COWER, GAPE }
 const PX: float = SimConst.PX_PER_M
 ## How far a body travels for one turn of the walk sheet: two steps.
 const STRIDE_PX: float = 1.45 * PX
-const NEAR_PX: float = 5.0
 ## A foe this close: no freezing, run.
 const FOE_M: float = 5.0
 const REROUTE: int = 12
@@ -45,6 +44,7 @@ var _since: int = 0
 var _gait: float = 0.0
 var _path: PackedVector2Array = PackedVector2Array()
 var _sample: StreetLifeTable.Sample = StreetLifeTable.Sample.new()
+var _way: StreetGiveWay = StreetGiveWay.new()
 
 
 func _init(
@@ -99,7 +99,7 @@ func step(env: StreetEnv, alarm: StreetAlarm, loop: int) -> void:
 			_hold(&"brace")
 			if alarm.calm() and alarm.age(env.tick) > roundi(90.0 * salt):
 				_enter(State.LOOP, env.tick)
-	_shade(env)
+	umbrella = env.umbrella_step(self)
 
 
 ## Behind a parapet the nearest door will do; on an open pavement, a way out of the fight.
@@ -110,7 +110,6 @@ func _flee(env: StreetEnv) -> void:
 		door = _path[-1]
 
 
-## Walks inside `lane` (px) only.
 func keep_to(lane: Rect2) -> void:
 	_strip = lane
 	pos = pos.clamp(lane.position, lane.end)
@@ -121,6 +120,7 @@ func hidden() -> bool:
 
 
 func _enter(to: State, tick: int) -> void:
+	_way.reset()
 	state = to
 	_since = tick
 
@@ -135,7 +135,12 @@ func _hold(with: StringName) -> void:
 ## the shots were.
 func _gape(env: StreetEnv, alarm: StreetAlarm) -> void:
 	item = &""
-	if not _walk(env.aside(_home, _strip), _t.num(&"walk_mps")):
+	var to: Vector2 = _way.goal(env, pos, _home, _strip)
+	if _way.active():
+		_stand_aside(env, to)
+		_since = env.tick
+		return
+	if not _walk(to, _t.num(&"walk_mps")):
 		_since = env.tick
 		return
 	_hold(&"hush" if (env.tick - _since) % 90 < 60 else &"stand")
@@ -148,8 +153,11 @@ func _live(env: StreetEnv, loop: int) -> void:
 	_role.sample(loop, _sample)
 	var beat: StreetLifeTable.Beat = _sample.beat
 	var goal: Vector2 = _home + _sample.offset * Vector2(PX, _strip.size.y)
-	goal = env.aside(goal.clamp(_strip.position, _strip.end), _strip)
+	goal = _way.goal(env, pos, goal.clamp(_strip.position, _strip.end), _strip)
 	item = beat.item
+	if _way.active():
+		_stand_aside(env, goal)
+		return
 	if not _walk(goal, _t.num(&"walk_mps")):
 		return
 	pose = beat.pose
@@ -160,15 +168,17 @@ func _live(env: StreetEnv, loop: int) -> void:
 	frame = 1
 	mark = beat.mark
 	mark_k = _sample.k
-	if beat.pose == &"stand" and beat.item != &"read" and _notices(env):
+	if beat.pose == &"stand" and beat.item != &"read" and env.stared_at(pos, salt):
 		face = StreetEnv.octant(env.rivet - pos)
 
 
-## True when he is close enough to stare at, and this one is the staring kind.
-func _notices(env: StreetEnv) -> bool:
-	if env.rivet == StreetEnv.NOWHERE or salt > 0.75:
-		return false
-	return env.rivet.distance_to(pos) < _t.num(&"look_m") * PX
+## A quick step to the spot, hands free; there he turns and watches Rivet go by.
+func _stand_aside(env: StreetEnv, to: Vector2) -> void:
+	item = &""
+	if not _walk(to, _t.num(&"give_way_mps")):
+		return
+	_hold(&"stand")
+	face = StreetEnv.octant(env.rivet - pos)
 
 
 ## One tick toward `goal`; true when there. A goal that drifts with a walking beat is followed.
@@ -176,7 +186,7 @@ func _walk(goal: Vector2, mps: float) -> bool:
 	var d: Vector2 = goal - pos
 	var reach: float = mps * PX * SimClock.TICK_DT
 	_gait += minf(d.length(), reach) / STRIDE_PX
-	if d.length() <= maxf(reach, NEAR_PX if state == State.LOOP and pose != &"walk" else 0.0):
+	if d.length() <= maxf(reach, _way.snap_px if state == State.LOOP and pose != &"walk" else 0.0):
 		pos = goal
 		return true
 	pos += d.normalized() * reach
@@ -188,9 +198,3 @@ func _walk(goal: Vector2, mps: float) -> bool:
 
 func _step_frame() -> int:
 	return posmod(floori(_gait * 4.0), 4)
-
-
-func _shade(env: StreetEnv) -> void:
-	var up: bool = env.rain > 0.12 + 0.5 * salt and not sheltered
-	up = up and (state == State.LOOP) and pose != &"brace"
-	umbrella = move_toward(umbrella, 1.0 if up else 0.0, 1.0 / 16.0 if up else 1.0 / 6.0)
