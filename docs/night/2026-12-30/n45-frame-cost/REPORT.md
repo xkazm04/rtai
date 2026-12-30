@@ -31,7 +31,8 @@ Taken back: nothing committed. Rejected before building: one mesh for the shadow
 ## See it, measure it
 `node tools/perf/street_ab.mjs run --out=build/ab --arm=now --seeds=7`, the same with another `--arm` in another tree or with
 game flags after `--`, then `node tools/perf/street_ab.mjs compare --out=build/ab <armA> <armB>`. `--shots=15` compares stills instead.
-I measured with throwaway scripts that launch the same scene; of the tool, `compare` ran on my stills and its parts have tests, `run` has **not** been started yet.
+The table below comes from throwaway scripts that launch the same scene. The tool itself was run headless (`--street-n43=on` against `off`,
+wave 1) and compared my stills; its windowed run has not been started. Headless it shows no redraw time and no draw calls.
 
 ## Measured (windowed, 1080p, one pair a seed; CPU of the whole machine 44 to 66 %, 3 to 5 other engines)
 
@@ -58,7 +59,8 @@ c231e6f01 came after all three. One pair a seed is few: trust the draw calls and
 - Unit, `--changed=int-n45`: it ran the whole suite, because the log is in every test: 8754 passed, 3 skipped, 1 failed
   (`test_rig_cast_shadows`, which counted eight separate draws). That test now checks the rings inside the one shape; it and its neighbours pass
   (26). The whole suite was not run again after that.
-- Scenarios: 14 chosen by hand (arena, enemies, cars, bodies, moves), 14 passed. `--changed=int-n45` was **not** run: no time left.
+- Scenarios: 25 chosen by hand (arena, enemies, cars, bodies, moves, guns, ghosts, crowd), 25 passed. `--changed=int-n45` was **not** run:
+  no time left. No quest, prologue or city scenario was run.
 
 ## Outside my folders
 `project/features/characters/` (`contact_print.gd` new, `rig_cast_shadows.gd`, `card_contact_shadow.gd`), `project/features/arena/arena_walls.gd`,
