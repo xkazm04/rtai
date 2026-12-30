@@ -28,6 +28,8 @@ const SHEETS: PackedStringArray = ["_walk", "_run", "_hit", "_attack", "_fall", 
 const RIVET: PackedStringArray = [RivetStrike.STRIP, RivetWalk.STRIP, RivetWalk.RUN]
 
 static var _tables: Dictionary = {}
+## Pitch -> the art folder's file names.
+static var _listed: Dictionary[String, PackedStringArray] = {}
 
 var arena: CombatArena = null
 var view_art: String = ""
@@ -161,7 +163,9 @@ static func card_files(kind: StringName, art: String) -> PackedStringArray:
 static func sheet_files(kind: StringName, art: String) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	var prefix: String = prefix_of(kind)
-	for file: String in ResourceLoader.list_directory(StreetWalkerCards.DIR + art):
+	if not _listed.has(art):  # once a pitch, not once a kind
+		_listed[art] = ResourceLoader.list_directory(StreetWalkerCards.DIR + art)
+	for file: String in _listed[art]:
 		if file.begins_with(prefix) and file.ends_with(".png"):
 			for token: String in SHEETS:
 				if file.contains(token):

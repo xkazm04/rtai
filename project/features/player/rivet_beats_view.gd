@@ -69,9 +69,9 @@ func _process(_delta: float) -> void:
 		for i: int in elapsed - int(_fresh):
 			feel.step()
 		_fresh = false
-	if feel.beat != _logged:  # a take's log names the tick of every beat (how the films find them)
-		_logged = feel.beat
-		Log.info("rivet", "beat %s at %d" % [RivetBeats.Beat.find_key(_logged), _tick])
+	if feel.beat != _logged:  # a take's log names the tick of every beat, with --verbose (n45: a
+		_logged = feel.beat  # written line is flushed to disk, 2 to 20 ms of a busy machine's frame)
+		Log.debug("rivet", "beat %s at %d" % [RivetBeats.Beat.find_key(_logged), _tick])
 	feel.swinging = _swinging()
 	var bare: bool = rig != null and (not rig.gun_out or RivetGuardProp.blade_out(rig))  # round 4
 	feel.armed = rig != null and rig.gun_out

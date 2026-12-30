@@ -41,7 +41,7 @@ func kick(at: Vector2, along: Vector2, strength: float) -> void:
 	if along.length_squared() < 0.0001 or strength <= 0.0:
 		return
 	var n: int = maxi(2, roundi(STREAKS * strength))
-	Log.info("rivet", "dust %.2f at %d" % [strength, arena.tick if arena != null else 0])
+	Log.debug("rivet", "dust %.2f at %d" % [strength, arena.tick if arena != null else 0])
 	for i: int in n:
 		var s: Streak = Streak.new()
 		var turn: float = FAN * (float(i) / float(n - 1) - 0.5)

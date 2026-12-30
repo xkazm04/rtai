@@ -58,7 +58,15 @@ func kerbed(at: Vector2, radius: float) -> Vector2:
 
 ## Is a round body at `at` out of the props? One that touches a face or rounds a corner is.
 func open_at(at: Vector2, radius: float) -> bool:
+	var far: float = radius + ArenaWalls.REACH_M
 	for box: Rect2 in _boxes:
+		if (  # clear of it to one side: eject_circle would hand `at` back
+			at.x < box.position.x - far
+			or at.x > box.end.x + far
+			or at.y < box.position.y - far
+			or at.y > box.end.y + far
+		):
+			continue
 		if ArenaWalls.eject_circle(at, box, radius).distance_to(at) > SLACK_M:
 			return false
 	return true

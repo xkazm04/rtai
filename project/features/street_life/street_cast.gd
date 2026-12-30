@@ -2,7 +2,7 @@ class_name StreetCast
 extends Node2D
 ## Draws the bystanders (n43 street) from the crowd's own walk and reaction sheets: one node, one
 ## _draw, sorted by their feet, over the faces at the windows. No keyline and a greyed tint:
-## the fighters' paper rim stays theirs.
+## the fighters' paper rim stays theirs. The awnings hang over them as items of their own (n45).
 
 const DIR: String = "res://features/characters/art/view/p70/ped_%s_%s.png"
 const WALK: String = "walk"
@@ -16,6 +16,7 @@ const FOOT_Y: float = 0.985
 const CARD: String = "res://features/characters/art/view/p55/ped_%s_card.png"
 const CARDS: Dictionary[String, String] = {"suit": "hair", "elder": "bald"}
 const FACE_PX: float = 31.0
+const CONTACT_PX: float = 11.0
 ## Somebody behind glass, in a dark room.
 const GLASS: Color = Color(0.62, 0.58, 0.58)
 const TINT: Color = Color(0.80, 0.77, 0.74)
@@ -27,6 +28,7 @@ var env: StreetEnv
 var view: Rect2 = Rect2()
 ## People drawn this frame (tests and the journal's count).
 var drawn: int = 0
+var _awnings: Dictionary[StreetPlace, StreetAwningArt] = {}
 var _tex: Dictionary[String, Texture2D] = {}
 
 
@@ -35,10 +37,37 @@ func _ready() -> void:
 
 
 ## Every sheet this front's people use, asked of a worker thread before they are first drawn.
-static func warm(who: String) -> void:
+static func warm(place: StreetPlace) -> void:
+	for f: StreetFace in place.faces:
+		StreetStrips.prefetch(CARD % CARDS.get(f.who, f.who))
+	for p: StreetPerson in place.people:
+		_warm_body(p.who)
+
+
+static func _warm_body(who: String) -> void:
 	StreetStrips.prefetch(DIR % [who, WALK])
 	for pose: StringName in POSES:
 		StreetStrips.prefetch(DIR % [who, POSES[pose]])
+
+
+func add_place(p: StreetPlace) -> void:
+	var art: StreetAwningArt = StreetAwningArt.mount(self, p)
+	if art != null:
+		_awnings[p] = art
+
+
+func drop_place(p: StreetPlace) -> void:
+	if _awnings.has(p):
+		_awnings[p].queue_free()
+		@warning_ignore("return_value_discarded")
+		_awnings.erase(p)
+
+
+## Once a drawn tick, after `view` is set.
+func refresh() -> void:
+	for p: StreetPlace in _awnings:
+		_awnings[p].refresh(view)
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -57,12 +86,6 @@ func _draw() -> void:
 	for p: StreetPerson in out:
 		_person(p)
 	drawn = out.size()
-	for place: StreetPlace in places:
-		for a: Rect2 in place.awnings:
-			if view.grow(80.0).has_point(a.get_center()):
-				# From its own corner: at city coordinates a stripe is too thin to triangulate.
-				draw_set_transform(a.position)
-				StreetPropArt.awning(self, Rect2(Vector2.ZERO, a.size), place.awning_k, place.key)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -111,11 +134,7 @@ func _face(f: StreetFace) -> void:
 
 
 func _contact() -> void:
-	for ring: Vector2 in RigCastShadows.CONTACT_RINGS:
-		draw_colored_polygon(
-			RigCastShadows.contact_ellipse(Vector2.ZERO, 11.0 * ring.x),
-			Color(RigCastShadows.SHADOW, ring.y)
-		)
+	ContactPrint.draw(self, CONTACT_PX)
 
 
 static func _fill(who: String, sheet: String) -> float:

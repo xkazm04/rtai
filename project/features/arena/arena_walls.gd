@@ -8,7 +8,8 @@ extends RefCounted
 const SOLID: Array[String] = ["wall_high", "cover_high", "cover_low"]
 
 const FACE_NUDGE_M: float = 0.05
-## Wider than the tolerance of the engine's segment test (1e-5 of the segment's length).
+## Wider than the tolerance of the engine's segment test (1e-5 of the segment's length), and than
+## the rounding of a distance: a box farther off than this to one side is no answer to anything.
 const REACH_M: float = 0.01
 
 var boxes: Array[Rect2] = []
@@ -32,14 +33,32 @@ static func from_stations(stations: ArenaStations, base: Vector2) -> ArenaWalls:
 ## `p` moved out of every box a circle of radius `r` overlaps (the shallowest way out).
 func push_out(p: Vector2, r: float) -> Vector2:
 	var out: Vector2 = p
+	var far: float = r + REACH_M
 	for b: Rect2 in boxes:
+		# Asked here, not in a call: a street has dozens of boxes and every body asks each of them.
+		if (
+			out.x < b.position.x - far
+			or out.x > b.end.x + far
+			or out.y < b.position.y - far
+			or out.y > b.end.y + far
+		):
+			continue
 		out = eject_circle(out, b, r)
 	return moving.push_out(out, r) if not moving.is_empty() else out
 
 
 ## Does the segment a-b pass through any box?
 func blocks(a: Vector2, b: Vector2) -> bool:
+	var low: Vector2 = a.min(b)
+	var high: Vector2 = a.max(b)
 	for box: Rect2 in boxes:
+		if (  # _apart's question, without two calls a box
+			high.x < box.position.x - REACH_M
+			or low.x > box.end.x + REACH_M
+			or high.y < box.position.y - REACH_M
+			or low.y > box.end.y + REACH_M
+		):
+			continue
 		if _crosses(box, a, b):
 			return true
 	return moving.hit(a, b) >= 0
