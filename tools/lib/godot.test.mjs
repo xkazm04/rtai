@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { ROOT as REPO } from './repo.mjs';
 import { candidates, describe, mainCheckout, pinnedVersion, resolveGodot, runProcess, versionMatches } from './godot.mjs';
+import { goneWithin } from './proc_gone.mjs';
 
 const ROOT = '/repo';
 const TOML = '[godot]\nversion = "4.7.2-stable"\nwindows_url = "x"\n\n[gdtoolkit]\nversion = "4.5.0"\n';
@@ -82,8 +83,6 @@ test('nothing found: the one-line message', () => {
   assert.equal(r.message, 'Godot 4.7.2 not found: set GODOT_BIN or tools/local.json {"godot": "<path>"}');
 });
 
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
-
 test('timeout kills the whole tree (child + grandchild) and keeps the partial output', async () => {
   const hang = 'setInterval(()=>{},1000)';
   const parent = `const c=require('node:child_process').spawn(process.execPath,['-e','${hang}'],{stdio:'ignore'});`
@@ -95,8 +94,7 @@ test('timeout kills the whole tree (child + grandchild) and keeps the partial ou
   assert.match(r.out, /killed the process tree/);
   assert.match(describe(r), /^TIMED OUT after/);
   const grandchild = Number(/grandchild=(\d+)/.exec(r.out)[1]);
-  await new Promise((res) => setTimeout(res, 500));
-  assert.equal(alive(grandchild), false, 'grandchild must be gone');
+  assert.equal(await goneWithin(grandchild), true, 'grandchild must be gone');
 });
 
 test('a normal run returns its status, output and duration', async () => {

@@ -1,9 +1,11 @@
 // Node children only. Every real runner/test timeout is >=60 s; child watchdogs
-// exit normally after 4 s so missed stopOn matches fail without a minute's wait.
+// exit normally after 4 s so missed stopOn matches fail without a minute's wait (a grandchild
+// whose kill is judged lives 60 s).
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { test } from 'node:test';
 import { describe, killTree, runProcess, SCRIPT_ERROR } from './godot.mjs';
+import { alive, goneWithin } from './proc_gone.mjs';
 import { verdict } from './dev_verdict.mjs';
 import { PROGRESS } from '../tests/run_scenarios.mjs';
 
@@ -126,20 +128,26 @@ test('onLine delivers empty whole lines once without inventing a line after the 
   assert.equal(r.out, '\n\r\nlast\n');
 });
 
-// A SIGKILLed orphan stays a zombie until init reaps it, and kill(pid, 0) succeeds on a zombie: on Linux the
-// timeout test read a killed grandchild as alive 1 run in 4 (n15, WSL Ubuntu). A zombie runs no code: dead.
-// No wait instead: the watchdog grandchild exits by itself after 4 s, which a wait could mistake for a kill.
-const zombie = (pid) => {
-  if (process.platform !== 'linux') return false;
-  try { return /^\d+ \(.*\) Z/.test(readFileSync(`/proc/${pid}/stat`, 'utf8')); } catch { return false; }
-};
-const alive = (pid) => { try { process.kill(pid, 0); } catch { return false; } return !zombie(pid); };
+// The grandchild outlives every wait here (60 s against 10 s), so gone can only mean killed. With the 4 s
+// watchdog a wait could have mistaken its own exit for the kill, and one look without a wait was too early
+// (CI run 52306317365; proc_gone.mjs has the numbers).
+const LONG_LIFE = 'setTimeout(() => process.exit(0), 60000);';
+
+test('the look at a killed process tells a living one from a dead one', OPTIONS, async () => {
+  const child = spawn(process.execPath, ['-e', LONG_LIFE], { stdio: 'ignore', windowsHide: true });
+  try {
+    assert.equal(await goneWithin(child.pid, 300), false, 'a running process is not gone');
+  } finally {
+    child.kill('SIGKILL');
+  }
+  assert.equal(await goneWithin(child.pid), true);
+});
 
 test('stopOn kills a running grandchild as well as the matching parent', OPTIONS, async () => {
   let descendant;
   try {
     // Grandchild announces readiness through the parent's pipe; no startup race.
-    const grandchild = WATCHDOG + write('grandchild-ready\n');
+    const grandchild = LONG_LIFE + write('grandchild-ready\n');
     const parent = `const { spawn } = require('node:child_process');
       const c = spawn(process.execPath, ['-e', ${JSON.stringify(grandchild)}], {stdio: ['ignore', 'pipe', 'ignore']});
       c.stdout.once('data', () => console.log('SCRIPT ERROR: grandchild=' + c.pid));`;
@@ -149,7 +157,7 @@ test('stopOn kills a running grandchild as well as the matching parent', OPTIONS
     } });
     assert.ok(descendant, 'grandchild reached readiness');
     assertStopped(r, `SCRIPT ERROR: grandchild=${descendant}`);
-    assert.equal(alive(descendant), false, 'a whole-tree stop must leave no running grandchild');
+    assert.equal(await goneWithin(descendant), true, 'a whole-tree stop must leave no running grandchild');
   } finally {
     if (descendant && alive(descendant)) killTree(descendant);
   }
@@ -163,7 +171,7 @@ test('timeout kills the tree, keeps partial output and reports status -1 and TIM
   // This exercises its 60 s timeout without a 60 s wall-clock test.
   t.mock.timers.enable({ apis: ['setTimeout'] });
   try {
-    const grandchild = WATCHDOG + write('ready\n');
+    const grandchild = LONG_LIFE + write('ready\n');
     const script = WATCHDOG + `const c = require('node:child_process').spawn(process.execPath,
       ['-e', ${JSON.stringify(grandchild)}], {stdio: ['ignore', 'pipe', 'ignore']});
       c.stdout.once('data', () => { console.log('PARTIAL grandchild=' + c.pid); });`;
@@ -180,7 +188,7 @@ test('timeout kills the tree, keeps partial output and reports status -1 and TIM
     assert.equal(r.stopped, null);
     assert.ok(r.out.includes(`PARTIAL grandchild=${descendant}`));
     assert.match(describe(r), /^TIMED OUT\b/);
-    assert.equal(alive(descendant), false, 'timeout must kill the grandchild too');
+    assert.equal(await goneWithin(descendant), true, 'timeout must kill the grandchild too');
   } finally {
     t.mock.timers.reset();
     if (descendant && alive(descendant)) killTree(descendant);

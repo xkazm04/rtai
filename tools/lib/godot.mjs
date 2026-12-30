@@ -20,6 +20,9 @@ import { waitForReservation } from './reservation.mjs';
 
 export const SCRIPT_ERROR = /SCRIPT ERROR|Parse Error|Compile Error|Failed to load script/;
 export const HEADLESS_TIMEOUT_MS = 10 * 60 * 1000;
+/** An `--import` has its own limit: a cold one took 343 to 652 s on GitHub's runners (12 green runs, December
+ *  2026: the same work, faster or slower machines), so ten minutes cut off a healthy import on a slow one. */
+export const IMPORT_TIMEOUT_MS = 20 * 60 * 1000;
 const ANSI = /\x1b\[[0-9;]*m/g;
 const KILL_SETTLE_MS = 5000;
 
@@ -188,7 +191,6 @@ export function runProcess(cmd, args, { cwd = ROOT, timeoutMs = HEADLESS_TIMEOUT
   });
 }
 
-const IMPORT_TIMEOUT_MS = 8 * 60 * 1000;
 const importChecks = new Map(); // projectDir -> Promise<{imported, reason, durationMs}>, one check per process
 
 /** Runs `--headless --path <dir> --import` only when the class cache is stale (see class_cache.mjs),
@@ -232,7 +234,7 @@ const kindOf = (args) => {
  *  added, and a windowed run is placed on the second screen (`placed`; `place: false` opts out). `name` is
  *  only a label for callers' logs. `env` replaces the child environment (default: inherit). `ensure` (default: on unless the args contain --import) first refreshes a stale class
  *  cache once per process via ensureImport. */
-export async function runGodot(args, { timeoutMs = HEADLESS_TIMEOUT_MS, cwd = ROOT, name, headless = true, env,
+export async function runGodot(args, { timeoutMs = args.includes('--import') ? IMPORT_TIMEOUT_MS : HEADLESS_TIMEOUT_MS, cwd = ROOT, name, headless = true, env,
   ensure = !args.includes('--import'), stopOn = null, onLine = null, place = true } = {}) {
   const g = resolveGodot();
   if (!g.ok) return { status: -1, out: g.message, timedOut: false, durationMs: 0, notFound: true, name };
