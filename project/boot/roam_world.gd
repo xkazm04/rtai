@@ -105,7 +105,7 @@ static func _as_quest_one(r: RoamWorld, world: World) -> void:
 	if LaunchArgs.on("--roam-health-n45"):  # the city's health card; quest 1's mount stays
 		overlays.vitals.enter_city(
 			overlays.tick_of,
-			func() -> PackedVector2Array: return r.view.hud_view.state.clear_px,
+			HudSeeCalm.watcher(r.stage.arena, r.view.cast_view, Ink.PX_PER_M),
 			overlays.settings.reduced_motion
 		)
 	@warning_ignore("return_value_discarded")
