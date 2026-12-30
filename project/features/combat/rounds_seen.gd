@@ -49,13 +49,13 @@ static func edge(rid: RID, p: ShotDraw.Plan) -> void:
 
 
 ## A round of Rivet's with no gun of the table behind it, most often a foe's that he has turned: it
-## was a short black dash, gone on a dark street. Cream in ink, and longer than any foe's slug.
+## was a short black dash, gone on a dark street. Cream in ink, running out to a
+## point as the nail's streak does.
 static func turned(ci: CanvasItem, tail: Vector2, head: Vector2) -> void:
-	var to: Vector2 = head * PX
-	var from: Vector2 = to + (tail - head) * TURNED_K * PX
-	var out: Vector2 = (to - from).normalized() * EDGE_PX
-	ci.draw_line(from - out, to + out, INK, 4.0 + EDGE_PX * 2.0)
-	ci.draw_line(from, to, CREAM, 4.0)
+	var tip: Vector2 = (head + (tail - head) * TURNED_K) * PX
+	var out: Vector2 = (tail - head).normalized() * EDGE_PX
+	ci.draw_colored_polygon(drop(head * PX, tip + out, STREAK_PX + EDGE_PX), INK)
+	ci.draw_colored_polygon(drop(head * PX, tip, STREAK_PX), CREAM)
 
 
 ## Rivet's plasma bolt with its head at `at` (m), `went` metres out of the gun: the ink of the whole
