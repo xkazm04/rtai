@@ -1,14 +1,14 @@
-"""n45 armed-walk: Rivet changes the magazine in his own helmet and steel collar (stand/rivet_reload_<gun>_body.png).
+"""n45 armed-walk: Rivet changes the magazine in his own helmet (stand/rivet_reload_<gun>_body.png).
 
 usage: python tools/art/rivet_armed_reload.py look <dir> <pitch> <gun> [left]   the cells: shipped, bare, new
        python tools/art/rivet_armed_reload.py pack                              the twins, their metal and their hip cuts
 rivet_hips.py writes its table anew: run `pack` after it.
 
 A reload cell keeps its arms, gun, magazine, chest and boots, in the metal of the bare walk of its facing.
-Its helmet and soft collar go; those of the bare walk's passing step are laid there, as wide as the old helmet was. The game
+Its helmet and painted neck go; those of the bare walk's passing step are laid there, as wide as the old helmet was. The game
 draws the strip by that width (`size` in rivet_level.json), so the helmet has one size walking and reloading.
 Spec: tools/art/rivet_armed_walk.json, <pitch>/reload/<gun>[_left]/<cell> or <pitch>/reload/<cell>[/left]:
-  `keep`: polygons (texels from the cell's collar) of the gun and hands, which stay before his collar.
+  `keep`: polygons (texels from the cell's neck) of the gun and hands, which stay before his neck.
 """
 
 import json
@@ -21,15 +21,16 @@ from PIL import Image
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rivet_armed_bare as bare  # noqa: E402
 import rivet_armed_walk as walk  # noqa: E402
 import rivet_hips as hips  # noqa: E402
-import rivet_plate as plate  # noqa: E402
 
 GUNS = ("pistol", "machine_pistol")
 FACES = {"": (0, 1, 2, 3, 4, 1, 1, 1), "_left": (5, 6, 7)}  # the facing of each cell
-TOP = {"p70": (78, 50), "p55": (56, 40)}  # rows over his collar that hold nothing but his helmet
+TOP = {"p70": (78, 50), "p55": (56, 40)}  # rows over his neck that hold nothing but his helmet
 SIZE = {("p70", ""): 0.987, ("p70", "_left"): 1, ("p55", ""): 0.959, ("p55", "_left"): 0.959}  # the cell's helmet to the walk's
-SHADE = (30, 21, 18)  # under the hoop, where the soft collar hung lower
+SHADE = (30, 21, 18)  # where the strip's painted neck reaches lower and the bare walk has no chest
+THIN = 13  # texels: what is narrower beside his neck is a shoulder
 PASSING = 2  # the bare walk's column with both boots under him
 
 
@@ -40,7 +41,7 @@ class Strip:
         self.art, self.name, self.faces = art, f"rivet_reload_{gun}{end}", FACES[end]
         self.key, self.end = gun + end, end
         self.cells = hips.cells(hips.ART / art / f"{self.name}.png", len(self.faces), 1)[0]
-        self.bare = hips.cells(hips.ART / art / "stand/rivet_walk8_plate.png", 8, 8)
+        self.bare = bare.cells(art, "walk")
         self.spec = json.loads(walk.SPEC.read_text(encoding="utf-8"))[art].get("reload", {})
         level = json.loads(walk.LEVEL.read_text(encoding="utf-8"))["sheets"]
         self.gain = level[f"{art}/rivet_walk8"]["gain"]
@@ -62,7 +63,7 @@ class Strip:
         return walk.scaled(self.cells[cell], self.own / np.array(self.gain[self.faces[cell]]))
 
     def helmet(self, cell: int) -> np.ndarray:
-        """The bare helmet and hoop on the cell's own: as wide, one middle, the hoop over the soft collar."""
+        """The bare helmet and neck on the cell's own: as wide, one middle, neck over neck."""
         a, face, k = self.cells[cell], self.faces[cell], self.size
         him, neck, at = self.bare[face][PASSING], self.neck[face], self.at[cell]
         part = him.copy()
@@ -77,25 +78,28 @@ class Strip:
             bad = int((soft & (out[..., 3] < 128)).sum()) + 8 * abs(low)
             if best is None or bad < best[0]:
                 best = bad, out, low
-        self.said = f"{cell}: lowered {best[2]}, soft collar beside the hoop {best[0] - 8 * abs(best[2])}"
+        y = max(at[1] - k * neck[1] + best[2], 1 - k * crown)
+        self.chest = lay(him, np.float32([[k, 0, x], [0, k, y]]), a.shape)
+        self.said = f"{cell}: lowered {best[2]}, its own neck beside the new one {best[0] - 8 * abs(best[2])}"
         return best[1]
 
     def soft(self, cell: int) -> np.ndarray:
         x, y = self.at[cell]
-        return plate.closed(ndimage.binary_dilation(plate.patches(self.cells[cell], self.art, (x, y)), iterations=2), 9)
+        return bare.closed(ndimage.binary_dilation(bare.patches(self.cells[cell], self.art, (x, y)), iterations=2), 9)
 
     def kept(self, cell: int) -> np.ndarray:
         out = np.zeros(self.cells[cell].shape[:2], np.uint8)
         for points in self.told(cell, "keep"):
             cv2.fillPoly(out, [np.array(points, np.int32) + self.at[cell]], 1)
-        return (out > 0) & ~plate.patches(self.cells[cell], self.art, tuple(self.at[cell]))
+        return (out > 0) & ~bare.patches(self.cells[cell], self.art, tuple(self.at[cell]))
 
     def cell(self, cell: int) -> np.ndarray:
         out, helmet, keep = self.toned(cell), self.helmet(cell), self.kept(cell)
         gone = ndimage.binary_dilation(helmet[..., 3] > 60, iterations=5) & (np.indices(keep.shape)[0] < self.at[cell][1] - 6)
         gone[: self.at[cell][1] - TOP[self.art][1]] = True
         out[gone & ~keep] = 0
-        out[self.soft(cell) & ~keep & (out[..., 3] > 0), :3] = SHADE
+        low = self.soft(cell) & ~keep & (out[..., 3] > 0)
+        out[low, :3] = np.where((self.chest[..., 3] > 200)[..., None], self.chest[..., :3], SHADE)[low]
         over = helmet[..., 3:].astype(np.float32) / 255 * ~(keep & (out[..., 3] > 128))[..., None]
         low = out[..., 3:].astype(np.float32) / 255
         alpha = over + low * (1 - over)
@@ -124,9 +128,9 @@ def lay(part: np.ndarray, m: np.ndarray, shape: tuple) -> np.ndarray:
 
 
 def topped(him: np.ndarray, art: str, at: tuple) -> np.ndarray:
-    """His helmet with its ears, and his collar."""
+    """His helmet with its ears, and his neck."""
     x, y = [round(v) for v in at]
-    paint = plate.patches(him, art, (x, y, 48, 20))
+    paint = bare.patches(him, art, (x, y, 48, 20))
     hull = np.zeros(paint.shape, np.uint8)
     cv2.fillConvexPoly(hull, cv2.convexHull(np.argwhere(paint)[:, ::-1].astype(np.int32)), 1)
     out = ndimage.binary_dilation(hull > 0, iterations=3)
@@ -135,7 +139,9 @@ def topped(him: np.ndarray, art: str, at: tuple) -> np.ndarray:
     out[: min(ends[0], ends[-1]) - low] = True  # his ears and visor; his shoulders are lower
     for col, top in zip(np.nonzero(out.any(axis=0) & (hull.any(axis=0)))[0], ends[3:-3]):
         out[:top, col] = True
-    return out & (him[..., 3] > 0)
+    out &= him[..., 3] > 0
+    whole = cv2.morphologyEx(np.pad(out.astype(np.uint8), 12), cv2.MORPH_OPEN, bare.disc(THIN))[12:-12, 12:-12] > 0
+    return out & ndimage.binary_dilation(whole, iterations=2)  # without the tips of his shoulders
 
 
 def look(folder: Path, art: str, gun: str, end: str = "") -> None:

@@ -6,13 +6,13 @@ usage: python tools/art/rivet_armed_walk.py look <dir> <pitch> <run|walk> <gun> 
 The shipped armed grids were painted from the bare ones: the same step, lean and helmet. A twin has its
 grid's cells. In each the armed cell stays where it is (so the muzzle table holds), the bare cell of the same
 step is laid under it by the helmet, and only the side of the gun arm is taken from the armed one, in the
-bare one's metal; the bare helmet, collar and hose lie over it.
-Spec: tools/art/rivet_armed_walk.json, polygons in texels from the bare cell's collar (rivet_hips.json `at`).
+bare one's metal; the bare helmet, neck and hose lie over it.
+Spec: tools/art/rivet_armed_walk.json, polygons in texels from the bare cell's neck (rivet_hips.json `at`).
   <pitch>/<run|walk>/<row>: `arm`: what comes from the armed cell; `over`: his own texels above it;
-    `lay`: laid over him where the armed cell has metal; `front`: a gun before his collar;
+    `lay`: laid over him where the armed cell has metal; `front`: a gun before his neck;
     `clear`: emptied (the armed cell's claw); `lend`: {"from": bare column, "poly": [...], "by": [x, y]}: put
     there from that bare step, or with "armed": 1 or a gun
-    from the armed one ("under": 1, as from an armed one always: below his own helmet and collar),
+    from the armed one ("under": 1, as from an armed one always: below his own helmet and neck),
     or with "kind": "run" from his run (the bare grid changes fist and hose over in some steps; the gun hand is the fist).
   <pitch>/<run|walk>/<row>/<bare column>, <pitch>/<run|walk>/<gun>/<row>[/<column>]: the same, instead of the row's.
 """
@@ -28,8 +28,8 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rivet_armed_bare as bare  # noqa: E402
 import rivet_hips as hips  # noqa: E402
-import rivet_plate as plate  # noqa: E402
 
 SPEC = hips.ROOT / "tools/art/rivet_armed_walk.json"
 SEATS = hips.ROOT / "build/armed_walk_seats.json"  # where the bare cells lie, kept: finding them is slow
@@ -44,7 +44,7 @@ def seat(a: np.ndarray, b: np.ndarray) -> list:
     """How far (x, y) the bare cell `b` is moved to lie on the armed cell `a`."""
     m = np.eye(2, 3, dtype=np.float32)
     m[:, 2] = (b.shape[1] - a.shape[1]) / 2, b.shape[0] - a.shape[0]
-    _, m = cv2.findTransformECC(plate.grey(a), plate.grey(b), m, cv2.MOTION_TRANSLATION, (3, 200, 1e-5), None, 5)
+    _, m = cv2.findTransformECC(bare.grey(a), bare.grey(b), m, cv2.MOTION_TRANSLATION, (3, 200, 1e-5), None, 5)
     return [-round(float(m[0, 2])), -round(float(m[1, 2]))]
 
 
@@ -61,7 +61,7 @@ class Grid:
         stem, self.cols = KINDS[kind]
         self.art, self.kind, self.gun, self.stem = art, kind, gun, f"{stem}_eq_{gun}"
         self.armed = hips.cells(hips.ART / art / f"{self.stem}.png", self.cols, 8)
-        self.bare = hips.cells(hips.ART / art / f"stand/rivet_{kind}8_plate.png", 8, 8)
+        self.bare = bare.cells(art, kind)
         self.spec = json.loads(SPEC.read_text(encoding="utf-8"))
         level = json.loads(LEVEL.read_text(encoding="utf-8"))["sheets"]
         self.gain = level[f"{art}/rivet_{kind}8"]["gain"]
@@ -97,7 +97,7 @@ class Grid:
         return self.lenders[kind, gun]
 
     def neck(self, row: int, col: int) -> np.ndarray:
-        """His collar's centre in the armed cell."""
+        """His neck's middle in the armed cell."""
         return np.array(self.at[row][col * 8 // self.cols]) + self.seats[row][col]
 
     def mask(self, row: int, col: int, polygons: list) -> np.ndarray:
@@ -107,7 +107,7 @@ class Grid:
         return out > 0
 
     def lent(self, row: int, col: int, layer: dict) -> np.ndarray:
-        """Another bare step of the row with its collar on this one's."""
+        """Another bare step of the row with its neck on this one's."""
         c = layer["from"]
         x, y = self.neck(row, col) - self.at[row][c] + layer.get("by", (0, 0))
         shape = self.armed[row][col].shape
@@ -133,8 +133,8 @@ class Grid:
         return scaled(self.armed[row][col], self.tone[row])
 
     def head(self, him: np.ndarray, x: int, y: int) -> np.ndarray:
-        """His helmet and collar: what is above the hoop's lower edge, between its ends."""
-        paint = plate.closed(plate.patches(him, self.art, (x, y)), 15)
+        """His helmet and neck: what is above the stripes' lower edge, between its ends."""
+        paint = bare.closed(bare.patches(him, self.art, (x, y)), 15)
         lab, n = ndimage.label(paint)
         if n:
             paint = lab == 1 + int(np.argmax(ndimage.sum(paint, lab, range(1, n + 1))))
@@ -148,12 +148,12 @@ class Grid:
     def cell(self, row: int, col: int) -> np.ndarray:
         him, gun = self.under(row, col), self.toned(row, col)
         x, y = self.neck(row, col)
-        hoop = self.head(him, x, y)
+        top = self.head(him, x, y)
         for layer in self.told(row, col, "lend"):
-            there = self.mask(row, col, [layer["poly"]]) & ~(hoop & bool(layer.get("armed") or layer.get("under")))
+            there = self.mask(row, col, [layer["poly"]]) & ~(top & bool(layer.get("armed") or layer.get("under")))
             him = np.where(there[..., None], self.lent(row, col, layer), him)
         mine = self.head(him, x, y)
-        soft = plate.patches(self.armed[row][col], self.art, (x, y + 4))  # the shipped collar
+        soft = bare.patches(self.armed[row][col], self.art, (x, y + 4))  # the armed cell's neck
         band = ndimage.binary_dilation(soft, iterations=2)
         mine |= (self.mask(row, col, self.told(row, col, "over")) | band) & (him[..., 3] > 128)
         out = np.where((self.mask(row, col, self.told(row, col, "arm")) & ~mine)[..., None], gun, him)
@@ -175,7 +175,7 @@ def shown(a: np.ndarray, gain: list, k: int) -> Image.Image:
 
 
 def ruled(picture: Image.Image, neck: np.ndarray, k: int) -> Image.Image:
-    """Lines every 20 texels from his collar, to read the polygons off."""
+    """Lines every 20 texels from his neck, to read the polygons off."""
     pen = ImageDraw.Draw(picture)
     for axis in (0, 1):
         for v in range(-140, 141, 20):

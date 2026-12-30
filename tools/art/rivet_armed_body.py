@@ -5,21 +5,21 @@ usage: python tools/art/rivet_armed_body.py refs <dir>                       the
        python tools/art/rivet_armed_body.py look <dir> <gun> <pitch>     a picture of its cells beside the shipped ones
 
 A twin has its shipped strip's cells, muzzle points and foot line (with `rise` more rows on top where he
-needs them). In every cell stands the bare stand of that facing (rivet_frames_plate.png), texel for texel;
+needs them). In every cell stands the bare stand of that facing (rivet_armed_bare.py), texel for texel;
 only his arm is another one: what the bare arm covered comes from <dir>/out/armless.png, and the arm with
 the gun from the shipped cell, at its own place, in the bare stand's metal. The flash is the shipped one.
 Spec: tools/art/rivet_armed_body.json, polygons in cell texels.
   bare/<pitch>/<facing>: `fore`: round his right arm under the shoulder, `left`: round the hose.
-  hoop/<pitch>/<facing>: points of his collar that its colours do not show.
+  neck/<pitch>/<facing>: points of his neck that its paint does not show.
   guns/<pitch>/<gun>/<cell>: `face` the bare facing; `flip`: 1 mirrored; `drop` the bare arms (or
     polygons) taken off (default fore);
     `arm`: layers, bottom first: {"poly": [...], "from": cell (default its own), "by": [x, y] moved,
-    "over": 1 before the collar too (else his helmet and collar lie over it), "under": 1 behind his body,
-    "whole": 1 on a cell: the painting's whole figure, under the bare stand's helmet and collar; its `arm`
+    "over": 1 before the neck too (else his helmet and neck lie over it), "under": 1 behind his body,
+    "whole": 1 on a cell: the painting's whole figure, under the bare stand's helmet and neck; its `arm`
     then makes only the picture to paint, and a cell without is painted from the shipped one;
     "of": another gun, "but": [...]: all of that gun's finished cell but there (its gun and hand;
     "body": 1: there he is the bare one);
-    `near`: 1: a gun lies at the collar, so only the painted collar itself is taken off; `trim`: polygons emptied on a `whole` one, `patch`: a gun from the other pitch's
+    `near`: 1: a gun lies at the neck, so only the stripes of the painting are taken off; `trim`: polygons emptied on a `whole` one, `patch`: a gun from the other pitch's
     painting; `swap`: polygons of it from another gun's finished cell;
     "new": 1 from the painting <dir>/out/<gun>_<pitch>.png, laid with its gun over the shipped one}.
 Cells 0 to 7 are the strip, 8 to 10 the left strip, 11 to 14 the diagonals.
@@ -38,8 +38,8 @@ from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rivet_armed as armed  # noqa: E402
+import rivet_armed_bare as plain  # noqa: E402
 import rivet_hips as hips  # noqa: E402
-import rivet_plate as plate  # noqa: E402
 import rivet_stand as stand  # noqa: E402
 
 SPEC = hips.ROOT / "tools/art/rivet_armed_body.json"
@@ -58,7 +58,7 @@ PAD = 3  # texels under his boots in a strip (RivetFrames.PAD_PX x RES)
 
 
 def bare(art: str) -> list:
-    return hips.cells(hips.ART / art / "stand/rivet_frames_plate.png", stand.CELLS, 1)[0][:8]
+    return plain.cells(art, "stand")
 
 
 def refs(folder: Path) -> None:
@@ -104,9 +104,9 @@ def polygon(points: list, shape: tuple, lift: int = 0) -> np.ndarray:
 
 
 def headed(a: np.ndarray, art: str, more: list = ()) -> np.ndarray:
-    """His helmet and his collar with its ink: all of him above the collar's lower edge. `more`: places of
-    the collar that its colours do not show."""
-    lab, n = ndimage.label(plate.closed(plate.patches(a, art), 15))
+    """His helmet and his neck with its ink: all of him above the stripes' lower edge. `more`: places of
+    the neck that its paint does not show."""
+    lab, n = ndimage.label(plain.closed(plain.patches(a, art), 15))
     size = ndimage.sum(lab > 0, lab, range(1, n + 1))
     main = ndimage.find_objects(lab)[int(np.argmax(size))][0]
     middle = ndimage.center_of_mass(lab > 0, lab, range(1, n + 1))
@@ -122,9 +122,10 @@ def headed(a: np.ndarray, art: str, more: list = ()) -> np.ndarray:
     return ndimage.binary_dilation(out, iterations=2) & (a[..., 3] > 0)
 
 
-def worn(a: np.ndarray, art: str) -> np.ndarray:
-    """The collar of a painted figure with its ink, rim and bolts."""
-    paint = plate.closed(plate.patches(a, art), 15)
+def striped(a: np.ndarray, art: str) -> np.ndarray:
+    """The striped neck of a painted figure with its ink; the paintings of the arms have a hoop there, which
+    goes with it."""
+    paint = plain.closed(plain.patches(a, art), 15)
     lab, n = ndimage.label(paint)
     if n:
         paint = lab == 1 + int(np.argmax(ndimage.sum(paint, lab, range(1, n + 1))))
@@ -152,7 +153,7 @@ def armless(art: str, folder: Path) -> list:
         look = np.where(headed(cell, art), 255, 0).astype(np.uint8)
         seen = np.round(np.dstack([fig[..., :3] / np.maximum(fig[..., 3:] / 255, 1 / 255), fig[..., 3]]).clip(0, 255)).astype(np.uint8)
         look = cv2.warpAffine(look, m, seen.shape[1::-1])
-        score, m = cv2.findTransformECC(plate.grey(cell), plate.grey(seen), m, cv2.MOTION_AFFINE, (3, 200, 1e-5), look, 5)
+        score, m = cv2.findTransformECC(plain.grey(cell), plain.grey(seen), m, cv2.MOTION_AFFINE, (3, 200, 1e-5), look, 5)
         laid = cv2.warpAffine(cv2.GaussianBlur(fig, (0, 0), 0.4 * k), m, cell.shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
         rgb = laid[..., :3] / np.maximum(laid[..., 3:] / 255, 1 / 255)
         body = ~headed(cell, art) & (laid[..., 3] > 200) & (cell[..., 3] > 200)
@@ -242,9 +243,9 @@ def found(a: np.ndarray, cell: np.ndarray, head: np.ndarray) -> list:
     ys, xs = np.nonzero(head & (cell[..., 3] > 128))
     y0, x0 = ys.min(), xs.min()
     room = (slice(y0, ys.max() + 1), slice(x0, xs.max() + 1))
-    wide = cv2.copyMakeBorder(plate.grey(a), 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=0)
+    wide = cv2.copyMakeBorder(plain.grey(a), 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=0)
     mask = (head & (cell[..., 3] > 128))[room].astype(np.float32)
-    score = cv2.matchTemplate(wide.astype(np.float32), plate.grey(cell)[room].astype(np.float32), cv2.TM_SQDIFF, mask=mask)
+    score = cv2.matchTemplate(wide.astype(np.float32), plain.grey(cell)[room].astype(np.float32), cv2.TM_SQDIFF, mask=mask)
     x, y = cv2.minMaxLoc(score)[2]
     return [int(x - 12 - x0), int(y - 12 - y0)]
 
@@ -258,7 +259,7 @@ class Bench:
         self.spec = json.loads(SPEC.read_text(encoding="utf-8"))
         self.level = json.loads(LEVEL.read_text(encoding="utf-8"))["sheets"]
         self.gain = [np.array(g) for g in self.level[f"{art}/stand/rivet_frames"]["gain"][:8]]
-        self.head = [headed(a, art, self.spec["hoop"].get(f"{art}/{c}", [])) for c, a in enumerate(self.bare)]
+        self.head = [headed(a, art, self.spec["neck"].get(f"{art}/{c}", [])) for c, a in enumerate(self.bare)]
         self.metal = np.mean([armed.metal([a]) * g for a, g in zip(self.bare, self.gain)], axis=0)
         self.tone, self.lent = {}, {}
         self.new = {g: Painting(art, g, folder) for g in self.spec["guns"][art] if (folder / f"out/{g}_{art[1:]}.png").exists()}
@@ -267,12 +268,12 @@ class Bench:
         """The painted figure with its gun over the gun of `old` (`spot`)."""
         new = self.new[gun].figure(n, old.shape)
         m, look = np.eye(2, 3, dtype=np.float32), ndimage.binary_dilation(spot, iterations=3).astype(np.uint8) * 255
-        score, m = cv2.findTransformECC(plate.grey(old.astype(np.uint8)), plate.grey(new.astype(np.uint8)), m, cv2.MOTION_TRANSLATION, (3, 200, 1e-5), look, 5)
+        score, m = cv2.findTransformECC(plain.grey(old.astype(np.uint8)), plain.grey(new.astype(np.uint8)), m, cv2.MOTION_TRANSLATION, (3, 200, 1e-5), look, 5)
         print(f"{self.art} {gun} {n}: painted gun moved by {-m[0, 2]:.1f}, {-m[1, 2]:.1f}, fits {score:.2f}")
         return self.new[gun].figure(n, old.shape, (m[0, 2], m[1, 2]))
 
     def whole(self, gun: str, n: int, row: dict, old: np.ndarray, at: tuple) -> np.ndarray:
-        """The painted figure with the bare stand's own helmet and collar on its neck; `at` is where the
+        """The painted figure with the bare stand's own helmet and neck; `at` is where the
         bare cell would lie, and it does if the painted neck is not more than NECK texels off."""
         gun_at = polygon(row["gun"], old.shape) if "gun" in row else old[..., 3] > 128
         new = self.laid(old.astype(np.float32), gun, n, gun_at)
@@ -280,40 +281,30 @@ class Bench:
         new = np.round(new).clip(0, 255).astype(np.uint8)
         way = -1 if row.get("flip") else 1
         cell, head = self.bare[row["face"]][:, ::way], self.head[row["face"]][:, ::way]
-        hoop, own, shift = worn(new, self.art), worn(cell, self.art), found(new, cell, head)
+        band, own, shift = striped(new, self.art), striped(cell, self.art), found(new, cell, head)
         mid = round(float(np.nonzero(head)[1].mean()))
-        low = [np.nonzero(a[:, max(0, x - 15) : x + 15])[0].max() for a, x in ((hoop, mid + shift[0]), (own, mid))]
+        low = [np.nonzero(a[:, max(0, x - 15) : x + 15])[0].max() for a, x in ((band, mid + shift[0]), (own, mid))]
         shift[1] = int(low[0] - low[1])
-        print(f"{self.art} {gun} {n}: painted collar {shift[0] - at[0]}, {shift[1] - at[1]} off the bare one's")
+        print(f"{self.art} {gun} {n}: painted neck {shift[0] - at[0]}, {shift[1] - at[1]} off the bare one's")
         at = shift if max(abs(shift[0] - at[0]), abs(shift[1] - at[1])) > NECK else at
         put, his = [moved(m[..., None].repeat(4, 2).astype(np.uint8), to, new.shape)[..., 0] > 0 for m, to in ((head, at), (head, shift))]
-        kept = np.zeros(hoop.shape, bool)
-        band, back = hoop.copy(), kept
-        hoop &= ndimage.binary_dilation(his, iterations=10)
-        rows, top, foot = np.arange(new.shape[0])[:, None], np.nonzero(hoop)[0].min(), np.nonzero(hoop)[0].max()
+        band &= ndimage.binary_dilation(his, iterations=10)
+        rows, top, foot = np.arange(new.shape[0])[:, None], np.nonzero(band)[0].min(), np.nonzero(band)[0].max()
         crown = ndimage.binary_dilation(his, np.ones((33, 9))) & (rows < top - 14)
-        if f"{self.art}/{row['face']}" in self.spec["own_collar"]:  # his shoulders hide too much of the bare one
-            lid = np.full(own.shape[1], np.nonzero(own)[0].min())
-            for x in np.nonzero(own.any(axis=0))[0]:
-                lid[x] = np.nonzero(own[:, x])[0].min() + 3
-            under = moved((head & (np.arange(head.shape[0])[:, None] >= lid))[..., None].repeat(4, 2).astype(np.uint8), at, new.shape)[..., 0] > 0
-            put &= ~under
-            his &= rows < top
-            kept, hoop, back = band, kept, under
         gone = crown | (ndimage.binary_dilation(his, iterations=1) & (rows < top))
-        gone &= ~kept
-        soft = ndimage.binary_dilation(hoop, iterations=3) if not row.get("near") else hoop
+        soft = ndimage.binary_dilation(band, iterations=3) if not row.get("near") else band
         hole = (soft | his) & ~put & (rows >= top)
         out = np.where(gone[..., None], 0, new).astype(np.uint8)
         out[..., :3] = cv2.inpaint(out[..., :3], (hole | put).astype(np.uint8), 3, cv2.INPAINT_TELEA)
-        solid = (out[..., 3] > 0) & ~put & ~kept
+        solid = (out[..., 3] > 0) & ~put
         firm = ndimage.binary_dilation(ndimage.binary_opening(solid, np.ones((6, 6))), iterations=2)
         sliver = solid & ~firm & ndimage.binary_dilation(his, iterations=18) & (rows < foot - 3)
         out[sliver] = 0
         for points in row.get("trim", []):
             out[polygon(points, out.shape, row["lift"])] = 0
-        out = over(out, moved(cell, at, new.shape), put)
-        out = over(over(out * 0, moved(cell, at, new.shape), back), out, back | True)
+        bared = moved(cell, at, new.shape)  # beside his neck he is the bare stand, not a guess
+        out = np.where(hole[..., None], bared, out)
+        out = over(out, bared, put)
         for layer in row.get("patch", []):
             part, mask = self.piece(layer, out.shape)
             out = over(out, part, mask)
@@ -411,7 +402,7 @@ class Bench:
                 part = self.laid(part, gun, source, polygon(row.get("gun", layer["poly"]), part.shape))
                 part[..., :3] = np.clip(part[..., :3] * self.toned(gun) / self.gain[face], 0, 255)
             if not layer.get("over"):
-                cut &= ~worn(np.round(part).astype(np.uint8), self.art)
+                cut &= ~striped(np.round(part).astype(np.uint8), self.art)
             x, y = layer.get("by", (0, 0))
             y += rise + (0 if source == n else own.shape[0] - shipped[source].shape[0])
             arm = moved(np.round(part if layer.get("new") else inked(part, cut)).astype(np.uint8), (x, y), out.shape)
