@@ -1,9 +1,8 @@
 class_name FuzzCarWatch
 extends RefCounted
 ## Bodies against the cars one can see, for the hunt's row (`cars` in hunt.jsonl). It asks the drawn
-## hulls (the service's cars), never the walls, so it judges a street whose walls are wrong too:
-## who went through a hull, who hung at one, and how long a car's box stood where no car is drawn.
-## A car Dent holds is in the air or under him and is left out. Reads only, after the rules.
+## hulls, never the walls: who went through one, who hung at one, and how long a car's box stood
+## where no car is drawn. A car Dent holds is left out. Reads only, after the rules.
 
 const IN_M: float = 0.15
 const TOUCH_M: float = 0.12
@@ -20,7 +19,7 @@ class Seen:
 	var car: int = -1
 	var row: Dictionary = {}
 	var anchor: Vector2
-	var held_since: int = -1
+	var held_since: int
 	var hang: Dictionary = {}
 
 
@@ -89,6 +88,7 @@ func _body(stage: ArenaStage, f: Fighter) -> void:
 		s = Seen.new()
 		s.pos = f.pos
 		s.anchor = f.pos
+		s.held_since = tick
 		_bodies[f.id] = s
 	var into: VehicleBody = _through(s.pos, f.pos)
 	var over: bool = f == stage.arena.rivet and stage.pilot.motion.vault.owns_move
