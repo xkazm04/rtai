@@ -1,0 +1,10 @@
+{
+  "keep": "permanent",
+  "owner_area": "04",
+  "purpose": "n45 tell-reader: stills of one kind of foe or one boss out of a real fight, from known ticks of the wind-up, the blow, the recovery and the walk, with the truth beside each, for a reader who is told nothing (tools/tells).",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "test project/tests/unit/test_tell_reader.gd",
+    "tool tools/tells/tells.mjs"
+  ]
+}

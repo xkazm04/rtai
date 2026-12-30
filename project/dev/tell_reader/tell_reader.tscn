@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/tell_reader/tell_reader.gd" id="1_tells"]
+
+[node name="TellReader" type="Node"]
+script = ExtResource("1_tells")
