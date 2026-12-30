@@ -35,3 +35,7 @@ the counts by wave, equal hashes, equal stills, and the slow frames of the same 
   try missed the waves where a road was chosen (the wait began anew); second try has them all: the new block's
   paint on the start frame fell from 4.5 to 6.5 ms to 0.2 to 0.6 at all eleven wave starts of both seeds (headless).
   (Without a window the last row of a frame also holds the time up to the next frame, so whole-flush sums there mislead.)
+- The stills caught the debris: with all sixteen chips in one array 21 of 182 pictures of seed 1 differed, by one or two
+  levels of 255 on up to eight pixels. Nobody would see it, but the rule is the same picture. Turned on the processor the
+  corners round differently than on the graphics card. Now each chip is one shape under the engine's own transform (two
+  buffers a chip instead of five): 0 of 182 differ, and 0 of 227 on seed 7.

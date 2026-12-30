@@ -32,23 +32,28 @@ static func draw(ci: CanvasItem, c: Vector2, age: float, ppm: float, seed: int) 
 		_puffs(ci, c, age / _span_s, ppm, seed)
 	if age < _span_s + LIE_S:
 		var fade: float = 1.0 - clampf((age - _span_s) / LIE_S, 0.0, 1.0)
-		var stack: SlamChips = SlamChips.new(c)  # n45: one shape, not eighty a tick
+		var inks: PackedColorArray = SlamChips.inks(Color(CREAM, fade), Color(INK, fade))
 		for i: int in _chips:
-			_chip(stack, c, age, ppm, _hash(seed, i))
-		stack.draw(ci, Color(INK, 0.3 * fade), Color(CREAM, fade), Color(INK, fade))
+			_chip(ci, c, Vector2(age, ppm), inks, _hash(seed, i))
 
 
 ## One chip: out along its angle, decelerating, lifted in an arc (screen up), shadow on the road.
-static func _chip(stack: SlamChips, c: Vector2, age: float, ppm: float, h: int) -> void:
+## `scale` is the slam's age (s) and the px a metre; `inks` the chip's colours (SlamChips.inks).
+static func _chip(
+	ci: CanvasItem, c: Vector2, scale: Vector2, inks: PackedColorArray, h: int
+) -> void:
+	var ppm: float = scale.y
 	var a: float = TAU * float(h % 1000) / 1000.0
 	var reach_m: float = 1.6 + 2.6 * float((h >> 10) % 100) / 100.0
 	var size_m: float = 0.16 + 0.16 * float((h >> 17) % 100) / 100.0
-	var t: float = clampf(age / _span_s, 0.0, 1.0)
+	var t: float = clampf(scale.x / _span_s, 0.0, 1.0)
+	var fade: float = 1.0 - clampf((scale.x - _span_s) / LIE_S, 0.0, 1.0)
 	var ground: Vector2 = c + Vector2.from_angle(a) * reach_m * ppm * (1.0 - pow(1.0 - t, 2.0))
 	var lift: float = 0.7 * ppm * 4.0 * t * (1.0 - t) * (reach_m / 4.2)
+	ci.draw_circle(ground, size_m * 0.5 * ppm, Color(INK, 0.3 * fade))
 	var spin: float = a + t * (6.0 + float(h % 7))
 	var at: Vector2 = ground - Vector2(0.0, lift)
-	stack.add(ground, size_m * 0.5 * ppm, at, spin, SlamChips.shape_of(size_m * ppm, 2.0))
+	SlamChips.draw(ci, at, spin, SlamChips.shape_of(size_m * ppm, 2.0), inks)
 
 
 ## One paper chip of side `s` px at canvas `at`, turned `spin`, drawn in local space under a draw
