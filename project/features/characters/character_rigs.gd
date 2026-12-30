@@ -69,8 +69,9 @@ func setup(ctx: WorldContext) -> void:
 	Log.info("characters", "prewarmed %d rigs in %.1f ms" % [rig_count(), prewarm_ms])
 
 
-## Bakes the crowd atlas (await at load; a no-op headless).
+## Bakes the crowd atlas (await at load; a no-op headless). A host with a crowd has officers too.
 func bake_crowd() -> void:
+	SheetsAhead.attach(self, SceneSheets.street(ViewMode.shared().art))  # n45
 	var baker: CrowdBaker = CrowdBaker.new()
 	add_child(baker)
 	await baker.bake(atlas)

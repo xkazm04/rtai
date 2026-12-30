@@ -194,4 +194,5 @@ func _die(h: Fighter, rig: CutRig) -> void:
 func _bind_deaths() -> void:
 	if deaths.get_parent() == null:
 		add_child(deaths)
+		SheetsAhead.attach(self, SceneSheets.robots(ViewMode.shared().art))  # n45
 	deaths.bind(arena)

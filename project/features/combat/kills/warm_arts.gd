@@ -36,7 +36,7 @@ static func rivet_paths(files: PackedStringArray) -> PackedStringArray:
 			continue
 		for file: String in files:
 			@warning_ignore("return_value_discarded")
-			out.append(StreetWalkerCards.DIR + art + "/" + file)
+			out.append(RivetStand.sheet(StreetWalkerCards.DIR + art + "/" + file))  # n45: the drawn one
 		out.append_array(RivetStripWarm.paths(art, none))
 	return out
 

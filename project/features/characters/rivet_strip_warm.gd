@@ -42,7 +42,7 @@ static func paths(art: String, weapons: Array[StringName]) -> PackedStringArray:
 	var dir: String = RivetStrips.DIR + art + "/"
 	if RivetStand.on():
 		_add(out, RivetStand.sheet(RivetStand.base(art)))
-	for file: String in BASE_FILES:
+	for file: String in BASE_FILES + claw_files():
 		_add(out, RivetStand.sheet(dir + file))
 	var dodge: RivetDodgeMove = RivetDodge.drawn(art)
 	if dodge != null:  # n44: his first dodge must not wait for its sheet
@@ -53,6 +53,16 @@ static func paths(art: String, weapons: Array[StringName]) -> PackedStringArray:
 		_add(out, RivetCut.sheet(art, weapon))  # n45
 		for file: String in WEAPON_FILES:
 			_add(out, RivetStand.sheet(dir + file % String(weapon)))
+	return out
+
+
+## n45: what his bare claw is drawn with from its first blow on (37 ms from a cold disk).
+static func claw_files() -> PackedStringArray:
+	var out: PackedStringArray = [
+		RivetStrike.STRIP, PlayerGuardPose.STRIP, PlayerGuardPose.BEAT_STRIP
+	]
+	if RivetBlow.on():
+		out.append_array([RivetBlow.FILE, RivetClawSheet.GRAB])
 	return out
 
 
