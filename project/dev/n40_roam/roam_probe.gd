@@ -34,6 +34,7 @@ func _ready() -> void:
 	_args = ArenaArgs.parse()
 	DriveStart.place_override = "toner_room"
 	var main: Node = (load(WORLD) as PackedScene).instantiate()
+	_prepare(main)
 	add_child(main)
 	_world = main.get_node("World") as World
 	for sys: WorldSystem in _world.loop()._systems:
@@ -63,6 +64,11 @@ func _ready() -> void:
 	if take == "chase":
 		_raise.call_deferred()
 	_listen()
+
+
+## A probe's last word on the world before it enters the tree.
+func _prepare(_main: Node) -> void:
+	pass
 
 
 func _listen() -> void:

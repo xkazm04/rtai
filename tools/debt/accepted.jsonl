@@ -1447,3 +1447,4 @@
 {"branch":"n45-dead-stay","date":"2026-12-30","file":"project/dev/scene_doctor","from":0,"metric":"dev_loc","reason":"n45 dead-stay: the count of who goes out of the picture and who sits in a car, the doctor sees a dead foe nobody draws, the roam probe writes a frame log","to":1464}
 {"branch":"n45-dead-stay","date":"2026-12-30","file":"project/dev/n40_roam","from":248,"metric":"dev_loc","reason":"n45 dead-stay: the roam probe writes a frame log of a chase","to":329}
 {"branch":"n45-crowd-upright","date":"2026-12-30","file":"project/dev/bench","from":2353,"metric":"dev_loc","reason":"n45 crowd-upright: the probe's walks away from and up to a body, its before arm and its asked-for cuts","to":3343}
+{"branch":"n45-card-steady","date":"2026-12-30","file":"project/dev/n40_roam","from":248,"metric":"dev_loc","reason":"n45 card-steady: card_probe, the dev scene that counts the health card's changes on foot chases","to":456}
