@@ -1,0 +1,63 @@
+{
+  "$id": "gtai.rivet-same-size/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.rivet-same-size/1"
+    },
+    "sheets": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "items": {
+              "maximum": 1.4,
+              "minimum": 0.7,
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "neck": {
+            "items": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "press": {
+            "items": {
+              "maximum": 1,
+              "minimum": 0.6,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "size": {
+            "maximum": 1.5,
+            "minimum": 0.7,
+            "type": "number"
+          }
+        },
+        "required": [
+          "size"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "doc",
+    "schema",
+    "sheets"
+  ],
+  "type": "object"
+}

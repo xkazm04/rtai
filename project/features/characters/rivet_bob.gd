@@ -73,7 +73,7 @@ static func lift_card(rig: CutRig, card: Sprite2D, s: float, step_px: float) -> 
 static func stretch(card: Sprite2D) -> float:
 	if not RivetWalk.is_grid(card):
 		return 1.0
-	return _fit(card).x
+	return _fit(card).x * RivetSameSize.tall(RivetSameSize.path_of(card))  # n45
 
 
 static func _fit(card: Sprite2D) -> Vector2:

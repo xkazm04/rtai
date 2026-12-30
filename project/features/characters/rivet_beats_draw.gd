@@ -171,6 +171,7 @@ static func glow(src: Sprite2D, amount: float) -> void:
 	twin.frame = src.frame
 	twin.offset = src.offset
 	twin.flip_h = src.flip_h
+	RivetPress.mirror(src, twin)  # n45
 	_material().set_shader_parameter(&"amount", clampf(amount, 0.0, 1.0))
 	twin.show()
 

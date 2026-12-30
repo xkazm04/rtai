@@ -64,6 +64,7 @@ static func on(card: Sprite2D) -> bool:
 ## A dash's ghost (PlayerMotionDashView) of `card`, already placed: both halves, or the whole cell.
 static func echo(card: Sprite2D, ghost: Sprite2D) -> void:
 	_twin(card, ghost)
+	RivetPress.mirror(card, ghost)
 	var legs: Sprite2D = card.get_node_or_null(RivetHalves.LEGS) as Sprite2D
 	var low: Sprite2D = ghost.get_node_or_null(RivetHalves.LEGS) as Sprite2D
 	if low == null and legs != null:

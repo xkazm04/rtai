@@ -127,6 +127,8 @@ static func phase_of(rig: CutRig, art: String, scale: float, legs: Sprite2D = nu
 	rig.set_meta(META_AT, rig.global_position)
 	var card: Sprite2D = legs if legs != null else rig.head_card
 	var running: bool = card != null and is_run(str(card.get_meta(RivetFrames.ON, "")))
+	if is_grid(card):
+		scale *= RivetFit.of_card(card)  # n45: a larger drawing takes longer steps
 	var cycle: float = cycle_cell(card, art, running) * scale * row_k(card, art, rig)
 	if (frames != 8 and not is_armed(card)) or cycle <= 0.0:
 		return rig.phase

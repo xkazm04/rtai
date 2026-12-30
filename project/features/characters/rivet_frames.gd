@@ -62,6 +62,7 @@ static func step(rig: CutRig) -> void:
 	var hid: Array[CanvasItem] = rig.body.get_meta(HID)
 	StreetView.hide_all(hid)
 	place(rig, card)
+	RivetPress.attach(card, path)  # n45: a stand as tall as his walk
 	RivetHalves.join(rig, card, scale_of(art))  # n43: an action's upper body on running legs
 	RivetBeatsDraw.finish(rig, card)  # n34 R1: the round bends his arm and gun; n39: the beat
 

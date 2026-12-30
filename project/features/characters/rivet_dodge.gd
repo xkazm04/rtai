@@ -75,6 +75,8 @@ static func path_or(rig: CutRig, art: String, path: String) -> String:
 		d._leave(rig, art)
 		return _stride(rig, path)
 	var strip: String = d.move.path(art)
+	@warning_ignore("return_value_discarded")
+	RivetSameSize.pace(rig)  # n45
 	return strip if RivetStrips.has_file(strip) else path
 
 
@@ -95,6 +97,9 @@ static func _stride(rig: CutRig, path: String) -> String:
 	out = rig.get_meta(OUT, out)
 	var since: float = rig.t_alive - out[0]
 	if since < 0.0 or since > OUT_TICKS * SimClock.TICK_DT or not RivetWalk.run:
+		return path
+	if RivetSameSize.stops(rig):
+		rig.remove_meta(OUT)  # n45: he stopped; the run does not come back for him
 		return path
 	var running: String = path.replace(RivetWalk.STRIP, RivetWalk.RUN)
 	running = running.replace(RivetWalk.ARMED, RivetWalk.ARMED_RUN)

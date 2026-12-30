@@ -4495,6 +4495,24 @@
         "on"
       ]
     },
+    "same_size_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 same-size",
+      "default": "off",
+      "flag": "--same-size-n45",
+      "kind": "experiment",
+      "lane": "n45-same-size",
+      "note": "Rivet is one size on every sheet a fight hands out: his helmet is as wide standing, walking, running, firing and striking, and at the boss camera he no longer grows as he stops; a dodge's run is not drawn once he has stopped. Drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "save_cross": {
       "added": "2026-12-01",
       "area": "08",

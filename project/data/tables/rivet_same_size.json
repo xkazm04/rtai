@@ -1,0 +1,1439 @@
+{
+  "doc": "size: how much wider than the bare run's a sheet draws his helmet, both in 110-space px (one number a sheet: the median of the circles rivet_hips.girth finds round the crowns; rivet_same_size.json or rivet_hips.json where a blade or a pack hides it). RivetFit draws the sheet that much smaller. press, neck: his standing drawings have longer legs than his walk. A cell whose figure, at the same helmet, stands more than LOW over the mean height of the walk in its facing is pressed below the neck (`neck`, texels from the cell's top) by `press` until it stands REACH over it; the helmet stays round. 1 = as painted (a crouch, a lunge). A walk or run within NEAR of his size is left as it is. Those further off have a small helmet on a body of full height: `by` brings the helmet to NEAR of his and the height to MOVING over the walk (factors x, y). --art writes that pitch's rows and keeps the other's.",
+  "schema": "gtai.rivet-same-size/1",
+  "sheets": {
+    "p55/rivet_cut_katana": {
+      "size": 0.95
+    },
+    "p55/rivet_eq_assault_rifle": {
+      "neck": [
+        71,
+        69,
+        68,
+        68,
+        74,
+        65,
+        66,
+        60
+      ],
+      "press": [
+        0.946,
+        0.887,
+        0.837,
+        0.892,
+        1,
+        0.855,
+        0.903,
+        0.818
+      ],
+      "size": 0.904
+    },
+    "p55/rivet_eq_assault_rifle_diag": {
+      "neck": [
+        65,
+        61,
+        62,
+        59
+      ],
+      "press": [
+        0.981,
+        0.957,
+        1,
+        0.965
+      ],
+      "size": 0.97
+    },
+    "p55/rivet_eq_assault_rifle_left": {
+      "neck": [
+        57,
+        55,
+        54
+      ],
+      "press": [
+        0.885,
+        0.859,
+        0.863
+      ],
+      "size": 0.894
+    },
+    "p55/rivet_eq_chainsaw": {
+      "neck": [
+        48,
+        45,
+        45,
+        44,
+        51,
+        57,
+        41,
+        55
+      ],
+      "press": [
+        0.9,
+        0.833,
+        0.79,
+        0.823,
+        0.955,
+        1,
+        1,
+        0.966
+      ],
+      "size": 0.87
+    },
+    "p55/rivet_eq_chainsaw_left": {
+      "neck": [
+        42,
+        42,
+        41
+      ],
+      "press": [
+        0.968,
+        0.965,
+        0.954
+      ],
+      "size": 0.954
+    },
+    "p55/rivet_eq_chainsaw_left_strike": {
+      "size": 0.8
+    },
+    "p55/rivet_eq_chainsaw_left_windup": {
+      "size": 0.82
+    },
+    "p55/rivet_eq_chainsaw_windup": {
+      "size": 0.82
+    },
+    "p55/rivet_eq_electro_baton": {
+      "neck": [
+        57,
+        52,
+        51,
+        51,
+        57,
+        59,
+        40,
+        52
+      ],
+      "press": [
+        0.862,
+        0.766,
+        0.727,
+        0.769,
+        0.876,
+        0.845,
+        1,
+        0.766
+      ],
+      "size": 0.83
+    },
+    "p55/rivet_eq_electro_baton_left": {
+      "neck": [
+        42,
+        44,
+        42
+      ],
+      "press": [
+        0.971,
+        0.982,
+        0.971
+      ],
+      "size": 0.965
+    },
+    "p55/rivet_eq_electro_baton_left_strike": {
+      "size": 0.85
+    },
+    "p55/rivet_eq_electro_baton_left_windup": {
+      "size": 0.92
+    },
+    "p55/rivet_eq_electro_baton_windup": {
+      "size": 0.88
+    },
+    "p55/rivet_eq_flamethrower": {
+      "neck": [
+        109,
+        103,
+        107,
+        102,
+        109,
+        130,
+        109,
+        114
+      ],
+      "press": [
+        1,
+        0.918,
+        0.909,
+        0.914,
+        1,
+        1,
+        1,
+        1
+      ],
+      "size": 0.947
+    },
+    "p55/rivet_eq_flamethrower_diag": {
+      "size": 0.9
+    },
+    "p55/rivet_eq_flamethrower_left": {
+      "neck": [
+        103,
+        104,
+        101
+      ],
+      "press": [
+        0.982,
+        0.979,
+        0.963
+      ],
+      "size": 0.975
+    },
+    "p55/rivet_eq_flamethrower_left_fire": {
+      "size": 0.84
+    },
+    "p55/rivet_eq_gatling": {
+      "neck": [
+        66,
+        62,
+        63,
+        61,
+        67,
+        80,
+        70,
+        78
+      ],
+      "press": [
+        1,
+        0.937,
+        0.902,
+        0.941,
+        1,
+        1,
+        1,
+        1
+      ],
+      "size": 0.954
+    },
+    "p55/rivet_eq_gatling_diag": {
+      "neck": [
+        68,
+        64,
+        65,
+        62
+      ],
+      "press": [
+        1,
+        0.967,
+        1,
+        0.984
+      ],
+      "size": 0.965
+    },
+    "p55/rivet_eq_gatling_left": {
+      "neck": [
+        62,
+        60,
+        61
+      ],
+      "press": [
+        1,
+        0.979,
+        1
+      ],
+      "size": 0.987
+    },
+    "p55/rivet_eq_gatling_left_fire": {
+      "neck": [
+        68
+      ],
+      "press": [
+        0.874
+      ],
+      "size": 0.8
+    },
+    "p55/rivet_eq_hand_cannon": {
+      "neck": [
+        66,
+        62,
+        65,
+        59,
+        67,
+        72,
+        73,
+        69
+      ],
+      "press": [
+        0.983,
+        0.903,
+        0.885,
+        0.891,
+        1,
+        1,
+        1,
+        0.966
+      ],
+      "size": 0.92
+    },
+    "p55/rivet_eq_hand_cannon_diag": {
+      "size": 0.915
+    },
+    "p55/rivet_eq_hand_cannon_left": {
+      "neck": [
+        62,
+        62,
+        61
+      ],
+      "press": [
+        0.972,
+        0.96,
+        0.963
+      ],
+      "size": 0.957
+    },
+    "p55/rivet_eq_katana": {
+      "neck": [
+        68,
+        65,
+        65,
+        63,
+        70,
+        68,
+        39,
+        68
+      ],
+      "press": [
+        0.858,
+        0.784,
+        0.753,
+        0.776,
+        0.896,
+        0.817,
+        1,
+        0.817
+      ],
+      "size": 0.835
+    },
+    "p55/rivet_eq_katana_left": {
+      "neck": [
+        42,
+        42,
+        40
+      ],
+      "press": [
+        0.948,
+        0.946,
+        0.923
+      ],
+      "size": 0.933
+    },
+    "p55/rivet_eq_katana_left_strike": {
+      "size": 0.86
+    },
+    "p55/rivet_eq_katana_left_windup": {
+      "size": 0.81
+    },
+    "p55/rivet_eq_katana_thrust": {
+      "size": 0.98
+    },
+    "p55/rivet_eq_katana_thrust_recover": {
+      "size": 0.94
+    },
+    "p55/rivet_eq_katana_windup": {
+      "size": 0.87
+    },
+    "p55/rivet_eq_plasma_rifle": {
+      "neck": [
+        66,
+        64,
+        62,
+        64,
+        70,
+        77,
+        70,
+        73
+      ],
+      "press": [
+        1,
+        0.924,
+        0.873,
+        0.938,
+        1,
+        1,
+        1,
+        1
+      ],
+      "size": 0.934
+    },
+    "p55/rivet_eq_plasma_rifle_diag": {
+      "neck": [
+        72,
+        70,
+        71,
+        69
+      ],
+      "press": [
+        0.943,
+        0.939,
+        0.974,
+        0.956
+      ],
+      "size": 0.9
+    },
+    "p55/rivet_eq_plasma_rifle_left": {
+      "neck": [
+        61,
+        57,
+        61
+      ],
+      "press": [
+        0.921,
+        0.878,
+        0.922
+      ],
+      "size": 0.918
+    },
+    "p55/rivet_eq_plasma_rifle_left_fire": {
+      "neck": [
+        70
+      ],
+      "press": [
+        0.929
+      ],
+      "size": 0.85
+    },
+    "p55/rivet_eq_plasma_sword": {
+      "neck": [
+        56,
+        52,
+        52,
+        49,
+        56,
+        53,
+        41,
+        51
+      ],
+      "press": [
+        0.873,
+        0.798,
+        0.756,
+        0.769,
+        0.887,
+        0.808,
+        1,
+        0.787
+      ],
+      "size": 0.845
+    },
+    "p55/rivet_eq_plasma_sword_left": {
+      "neck": [
+        42,
+        43,
+        40
+      ],
+      "press": [
+        0.956,
+        0.954,
+        0.93
+      ],
+      "size": 0.938
+    },
+    "p55/rivet_eq_plasma_sword_left_strike": {
+      "size": 0.81
+    },
+    "p55/rivet_eq_plasma_sword_left_windup": {
+      "size": 0.81
+    },
+    "p55/rivet_eq_plasma_sword_windup": {
+      "size": 0.85
+    },
+    "p55/rivet_eq_rocket_launcher": {
+      "neck": [
+        60,
+        58,
+        60,
+        56,
+        65,
+        92,
+        91,
+        92
+      ],
+      "press": [
+        0.9,
+        0.844,
+        0.827,
+        0.842,
+        0.959,
+        1,
+        1,
+        1
+      ],
+      "size": 0.886
+    },
+    "p55/rivet_eq_rocket_launcher_diag": {
+      "neck": [
+        75,
+        68,
+        73,
+        65
+      ],
+      "press": [
+        1,
+        0.932,
+        1,
+        0.94
+      ],
+      "size": 0.89
+    },
+    "p55/rivet_eq_rocket_launcher_left": {
+      "neck": [
+        60,
+        59,
+        58
+      ],
+      "press": [
+        0.96,
+        0.948,
+        0.942
+      ],
+      "size": 0.949
+    },
+    "p55/rivet_eq_rocket_launcher_left_fire": {
+      "neck": [
+        82
+      ],
+      "press": [
+        0.973
+      ],
+      "size": 0.76
+    },
+    "p55/rivet_reload_assault_rifle": {
+      "size": 1.225
+    },
+    "p55/rivet_reload_assault_rifle_left": {
+      "neck": [
+        57,
+        55,
+        54
+      ],
+      "press": [
+        0.879,
+        0.854,
+        0.857
+      ],
+      "size": 0.89
+    },
+    "p55/rivet_reload_gatling": {
+      "neck": [
+        64,
+        61,
+        60,
+        57,
+        62,
+        58,
+        60,
+        60
+      ],
+      "press": [
+        0.934,
+        0.868,
+        0.819,
+        0.841,
+        0.931,
+        0.844,
+        0.86,
+        0.86
+      ],
+      "size": 0.891
+    },
+    "p55/rivet_reload_gatling_left": {
+      "size": 1.017
+    },
+    "p55/rivet_reload_hand_cannon": {
+      "size": 0.959
+    },
+    "p55/rivet_reload_hand_cannon_left": {
+      "neck": [
+        61,
+        62,
+        60
+      ],
+      "press": [
+        0.971,
+        0.968,
+        0.961
+      ],
+      "size": 0.956
+    },
+    "p55/rivet_reload_plasma_rifle": {
+      "size": 1.092
+    },
+    "p55/rivet_reload_plasma_rifle_left": {
+      "neck": [
+        61,
+        61,
+        60
+      ],
+      "press": [
+        0.977,
+        0.965,
+        0.967
+      ],
+      "size": 0.96
+    },
+    "p55/stand/rivet_eq_gloria_body": {
+      "neck": [
+        73,
+        64,
+        58,
+        64,
+        73,
+        72,
+        79,
+        75
+      ],
+      "press": [
+        1,
+        0.866,
+        0.787,
+        0.88,
+        1,
+        0.938,
+        1,
+        0.968
+      ],
+      "size": 0.868
+    },
+    "p55/stand/rivet_eq_gloria_diag_body": {
+      "size": 0.937
+    },
+    "p55/stand/rivet_eq_gloria_left_body": {
+      "neck": [
+        64,
+        69,
+        63
+      ],
+      "press": [
+        0.887,
+        0.921,
+        0.881
+      ],
+      "size": 0.857
+    },
+    "p55/stand/rivet_eq_machine_pistol_body": {
+      "neck": [
+        72,
+        62,
+        62,
+        63,
+        70,
+        65,
+        72,
+        62
+      ],
+      "press": [
+        1,
+        0.863,
+        0.822,
+        0.877,
+        1,
+        0.888,
+        1,
+        0.863
+      ],
+      "size": 0.866
+    },
+    "p55/stand/rivet_eq_machine_pistol_diag_body": {
+      "neck": [
+        63,
+        56,
+        63,
+        58
+      ],
+      "press": [
+        0.86,
+        0.811,
+        0.898,
+        0.851
+      ],
+      "size": 0.864
+    },
+    "p55/stand/rivet_eq_machine_pistol_left_body": {
+      "neck": [
+        62,
+        67,
+        62
+      ],
+      "press": [
+        0.895,
+        0.93,
+        0.888
+      ],
+      "size": 0.862
+    },
+    "p55/stand/rivet_eq_pistol_body": {
+      "neck": [
+        73,
+        63,
+        58,
+        64,
+        71,
+        72,
+        80,
+        72
+      ],
+      "press": [
+        1,
+        0.863,
+        0.785,
+        0.877,
+        1,
+        0.944,
+        1,
+        0.944
+      ],
+      "size": 0.866
+    },
+    "p55/stand/rivet_eq_pistol_diag_body": {
+      "neck": [
+        70,
+        71,
+        71,
+        70
+      ],
+      "press": [
+        0.912,
+        0.927,
+        0.962,
+        0.945
+      ],
+      "size": 0.864
+    },
+    "p55/stand/rivet_eq_pistol_left_body": {
+      "neck": [
+        64,
+        69,
+        70
+      ],
+      "press": [
+        0.895,
+        0.93,
+        0.942
+      ],
+      "size": 0.862
+    },
+    "p55/stand/rivet_frames": {
+      "neck": [
+        78,
+        68,
+        63,
+        69,
+        76,
+        68,
+        74,
+        74
+      ],
+      "press": [
+        1,
+        0.863,
+        0.785,
+        0.877,
+        1,
+        0.901,
+        0.936,
+        0.948
+      ],
+      "size": 0.866
+    },
+    "p55/stand/rivet_reload_machine_pistol_body": {
+      "size": 0.982
+    },
+    "p55/stand/rivet_reload_machine_pistol_left_body": {
+      "neck": [
+        63,
+        71,
+        64
+      ],
+      "press": [
+        0.981,
+        1,
+        1
+      ],
+      "size": 0.945
+    },
+    "p55/stand/rivet_reload_pistol_body": {
+      "size": 0.982
+    },
+    "p55/stand/rivet_reload_pistol_left_body": {
+      "neck": [
+        63,
+        71,
+        64
+      ],
+      "press": [
+        0.981,
+        1,
+        1
+      ],
+      "size": 0.945
+    },
+    "p70/rivet_cut_katana": {
+      "size": 1.02
+    },
+    "p70/rivet_eq_assault_rifle": {
+      "neck": [
+        111,
+        99,
+        102,
+        94,
+        123,
+        101,
+        117,
+        87
+      ],
+      "press": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.962
+      ],
+      "size": 1.033
+    },
+    "p70/rivet_eq_assault_rifle_diag": {
+      "size": 1.14
+    },
+    "p70/rivet_eq_assault_rifle_left": {
+      "size": 1.002
+    },
+    "p70/rivet_eq_chainsaw": {
+      "neck": [
+        143,
+        130,
+        135,
+        129,
+        157,
+        121,
+        95,
+        100
+      ],
+      "press": [
+        1,
+        1,
+        1,
+        0.948,
+        1,
+        1,
+        1,
+        0.743
+      ],
+      "size": 0.998
+    },
+    "p70/rivet_eq_chainsaw_left": {
+      "neck": [
+        81,
+        82,
+        77
+      ],
+      "press": [
+        1,
+        0.967,
+        0.894
+      ],
+      "size": 0.949
+    },
+    "p70/rivet_eq_chainsaw_left_strike": {
+      "size": 0.946
+    },
+    "p70/rivet_eq_chainsaw_left_windup": {
+      "size": 0.86
+    },
+    "p70/rivet_eq_chainsaw_windup": {
+      "size": 0.81
+    },
+    "p70/rivet_eq_electro_baton": {
+      "neck": [
+        112,
+        99,
+        102,
+        106,
+        115,
+        93,
+        59,
+        99
+      ],
+      "press": [
+        0.923,
+        0.845,
+        0.84,
+        0.893,
+        1,
+        1,
+        0.962,
+        0.845
+      ],
+      "size": 0.92
+    },
+    "p70/rivet_eq_electro_baton_left": {
+      "size": 1.066
+    },
+    "p70/rivet_eq_electro_baton_left_strike": {
+      "size": 1.1
+    },
+    "p70/rivet_eq_electro_baton_left_windup": {
+      "size": 1.05
+    },
+    "p70/rivet_eq_electro_baton_windup": {
+      "size": 0.84
+    },
+    "p70/rivet_eq_flamethrower": {
+      "neck": [
+        202,
+        192,
+        196,
+        187,
+        209,
+        207,
+        202,
+        203
+      ],
+      "press": [
+        0.948,
+        0.959,
+        0.948,
+        0.852,
+        1,
+        1,
+        0.948,
+        1
+      ],
+      "size": 0.955
+    },
+    "p70/rivet_eq_flamethrower_diag": {
+      "size": 0.85
+    },
+    "p70/rivet_eq_flamethrower_left": {
+      "neck": [
+        192,
+        194,
+        189
+      ],
+      "press": [
+        1,
+        1,
+        0.959
+      ],
+      "size": 0.992
+    },
+    "p70/rivet_eq_flamethrower_left_fire": {
+      "size": 0.97
+    },
+    "p70/rivet_eq_gatling": {
+      "neck": [
+        108,
+        97,
+        100,
+        92,
+        117,
+        103,
+        88,
+        110
+      ],
+      "press": [
+        0.908,
+        0.911,
+        0.888,
+        0.812,
+        1,
+        0.979,
+        1,
+        1
+      ],
+      "size": 0.93
+    },
+    "p70/rivet_eq_gatling_diag": {
+      "neck": [
+        101,
+        95,
+        99,
+        95
+      ],
+      "press": [
+        1,
+        0.912,
+        1,
+        0.967
+      ],
+      "size": 1.02
+    },
+    "p70/rivet_eq_gatling_left": {
+      "neck": [
+        99,
+        100,
+        96
+      ],
+      "press": [
+        1,
+        1,
+        0.957
+      ],
+      "size": 0.991
+    },
+    "p70/rivet_eq_gatling_left_fire": {
+      "neck": [
+        94
+      ],
+      "press": [
+        0.887
+      ],
+      "size": 0.85
+    },
+    "p70/rivet_eq_hand_cannon": {
+      "size": 1.013
+    },
+    "p70/rivet_eq_hand_cannon_diag": {
+      "size": 1.08
+    },
+    "p70/rivet_eq_hand_cannon_left": {
+      "size": 1.052
+    },
+    "p70/rivet_eq_katana": {
+      "neck": [
+        182,
+        167,
+        171,
+        165,
+        193,
+        157,
+        91,
+        189
+      ],
+      "press": [
+        1,
+        0.932,
+        0.932,
+        0.868,
+        1,
+        1,
+        1,
+        1
+      ],
+      "size": 0.947
+    },
+    "p70/rivet_eq_katana_left": {
+      "size": 1.062
+    },
+    "p70/rivet_eq_katana_left_strike": {
+      "size": 1.02
+    },
+    "p70/rivet_eq_katana_left_windup": {
+      "size": 0.88
+    },
+    "p70/rivet_eq_katana_thrust": {
+      "size": 1.07
+    },
+    "p70/rivet_eq_katana_thrust_recover": {
+      "size": 1.04
+    },
+    "p70/rivet_eq_katana_windup": {
+      "size": 0.83
+    },
+    "p70/rivet_eq_plasma_rifle": {
+      "size": 1.039
+    },
+    "p70/rivet_eq_plasma_rifle_diag": {
+      "size": 1.08
+    },
+    "p70/rivet_eq_plasma_rifle_left": {
+      "size": 1.079
+    },
+    "p70/rivet_eq_plasma_rifle_left_fire": {
+      "size": 1.05
+    },
+    "p70/rivet_eq_plasma_sword": {
+      "neck": [
+        108,
+        98,
+        99,
+        98,
+        113,
+        98,
+        59,
+        98
+      ],
+      "press": [
+        0.857,
+        0.819,
+        0.799,
+        0.781,
+        1,
+        1,
+        1,
+        0.819
+      ],
+      "size": 0.888
+    },
+    "p70/rivet_eq_plasma_sword_left": {
+      "size": 1.073
+    },
+    "p70/rivet_eq_plasma_sword_left_strike": {
+      "size": 1.02
+    },
+    "p70/rivet_eq_plasma_sword_left_windup": {
+      "size": 0.86
+    },
+    "p70/rivet_eq_plasma_sword_windup": {
+      "size": 0.8
+    },
+    "p70/rivet_eq_rocket_launcher": {
+      "neck": [
+        93,
+        80,
+        85,
+        78,
+        106,
+        107,
+        110,
+        105
+      ],
+      "press": [
+        0.935,
+        0.914,
+        0.923,
+        0.851,
+        1,
+        1,
+        1,
+        1
+      ],
+      "size": 0.937
+    },
+    "p70/rivet_eq_rocket_launcher_diag": {
+      "size": 0.94
+    },
+    "p70/rivet_eq_rocket_launcher_left": {
+      "neck": [
+        79,
+        84,
+        80
+      ],
+      "press": [
+        1,
+        1,
+        0.95
+      ],
+      "size": 0.969
+    },
+    "p70/rivet_eq_rocket_launcher_left_fire": {
+      "size": 0.89
+    },
+    "p70/rivet_reload_assault_rifle": {
+      "size": 1.063
+    },
+    "p70/rivet_reload_assault_rifle_left": {
+      "size": 1.108
+    },
+    "p70/rivet_reload_gatling": {
+      "neck": [
+        92,
+        82,
+        84,
+        76,
+        101,
+        78,
+        82,
+        88
+      ],
+      "press": [
+        0.84,
+        0.851,
+        0.827,
+        0.76,
+        1,
+        0.814,
+        0.851,
+        0.912
+      ],
+      "size": 0.896
+    },
+    "p70/rivet_reload_gatling_left": {
+      "neck": [
+        78,
+        83,
+        80
+      ],
+      "press": [
+        1,
+        1,
+        0.952
+      ],
+      "size": 0.97
+    },
+    "p70/rivet_reload_hand_cannon": {
+      "neck": [
+        94,
+        84,
+        89,
+        80,
+        105,
+        86,
+        86,
+        86
+      ],
+      "press": [
+        0.885,
+        0.902,
+        0.899,
+        0.822,
+        1,
+        0.921,
+        0.921,
+        0.921
+      ],
+      "size": 0.987
+    },
+    "p70/rivet_reload_hand_cannon_left": {
+      "size": 1.07
+    },
+    "p70/rivet_reload_plasma_rifle": {
+      "neck": [
+        98,
+        88,
+        90,
+        83,
+        111,
+        88,
+        87,
+        87
+      ],
+      "press": [
+        1,
+        1,
+        1,
+        0.973,
+        1,
+        1,
+        1,
+        1
+      ],
+      "size": 1.018
+    },
+    "p70/rivet_reload_plasma_rifle_left": {
+      "size": 1.058
+    },
+    "p70/rivet_run8_eq_assault_rifle": {
+      "by": [
+        1.076,
+        1.051
+      ],
+      "size": 0.892
+    },
+    "p70/rivet_run8_eq_chainsaw": {
+      "by": [
+        1.056,
+        1.011
+      ],
+      "size": 0.909
+    },
+    "p70/rivet_run8_eq_hand_cannon": {
+      "by": [
+        1.015,
+        1.015
+      ],
+      "size": 0.946
+    },
+    "p70/rivet_run8_eq_rocket_launcher": {
+      "by": [
+        1.031,
+        0.99
+      ],
+      "size": 0.931
+    },
+    "p70/rivet_walk_eq_assault_rifle": {
+      "by": [
+        1.032,
+        1.016
+      ],
+      "size": 0.93
+    },
+    "p70/rivet_walk_eq_chainsaw": {
+      "by": [
+        1.073,
+        1.027
+      ],
+      "size": 0.895
+    },
+    "p70/rivet_walk_eq_gatling": {
+      "by": [
+        1.016,
+        1.016
+      ],
+      "size": 0.945
+    },
+    "p70/rivet_walk_eq_hand_cannon": {
+      "by": [
+        1.016,
+        1.016
+      ],
+      "size": 0.945
+    },
+    "p70/rivet_walk_eq_rocket_launcher": {
+      "by": [
+        1.006,
+        0.987
+      ],
+      "size": 0.954
+    },
+    "p70/stand/rivet_eq_gloria_body": {
+      "neck": [
+        138,
+        126,
+        127,
+        139,
+        145,
+        122,
+        103,
+        127
+      ],
+      "press": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.981,
+        1,
+        1
+      ],
+      "size": 1.002
+    },
+    "p70/stand/rivet_eq_gloria_diag_body": {
+      "size": 1.021
+    },
+    "p70/stand/rivet_eq_gloria_left_body": {
+      "size": 1.004
+    },
+    "p70/stand/rivet_eq_machine_pistol_body": {
+      "neck": [
+        114,
+        102,
+        103,
+        110,
+        121,
+        98,
+        102,
+        103
+      ],
+      "press": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.981,
+        1,
+        1
+      ],
+      "size": 1.002
+    },
+    "p70/stand/rivet_eq_machine_pistol_diag_body": {
+      "size": 1.029
+    },
+    "p70/stand/rivet_eq_machine_pistol_left_body": {
+      "neck": [
+        83,
+        85,
+        92
+      ],
+      "press": [
+        1,
+        0.976,
+        1
+      ],
+      "size": 0.977
+    },
+    "p70/stand/rivet_eq_pistol_body": {
+      "neck": [
+        137,
+        126,
+        127,
+        133,
+        144,
+        122,
+        102,
+        127
+      ],
+      "press": [
+        1,
+        1,
+        0.979,
+        1,
+        1,
+        0.977,
+        1,
+        1
+      ],
+      "size": 1
+    },
+    "p70/stand/rivet_eq_pistol_diag_body": {
+      "size": 1.023
+    },
+    "p70/stand/rivet_eq_pistol_left_body": {
+      "size": 1.004
+    },
+    "p70/stand/rivet_frames": {
+      "size": 1.003
+    },
+    "p70/stand/rivet_reload_machine_pistol_body": {
+      "neck": [
+        100,
+        86,
+        95,
+        96,
+        115,
+        86,
+        86,
+        86
+      ],
+      "press": [
+        1,
+        0.962,
+        1,
+        1,
+        1,
+        0.962,
+        0.962,
+        0.962
+      ],
+      "size": 1.027
+    },
+    "p70/stand/rivet_reload_machine_pistol_left_body": {
+      "size": 0.997
+    },
+    "p70/stand/rivet_reload_pistol_body": {
+      "neck": [
+        100,
+        86,
+        95,
+        96,
+        115,
+        86,
+        86,
+        86
+      ],
+      "press": [
+        1,
+        0.962,
+        1,
+        1,
+        1,
+        0.962,
+        0.962,
+        0.962
+      ],
+      "size": 1.027
+    },
+    "p70/stand/rivet_reload_pistol_left_body": {
+      "size": 0.997
+    }
+  }
+}
