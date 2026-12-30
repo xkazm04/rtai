@@ -45,6 +45,8 @@ func _process(_delta: float) -> void:
 		accents.z_index = KingAccents.OVER_RIG_Z  # the rig's parts carry their own z
 		add_child(accents)
 	if _rigs != null:
+		if _rigs.men != null and arena != null:
+			_rigs.men.rivet = arena.rivet.pos
 		_rigs.pose(fight, adds, windup_px())
 
 

@@ -16,7 +16,12 @@ func step(rig: CutRig, f: BossFight, now: int) -> void:
 	if at < 0:
 		_down_at[f.body.id] = now
 		return
-	var k: float = (float(now - at) * SimClock.TICK_DT - LINGER_S) / FADE_S
+	sink(rig, now - at)
+
+
+## `since` ticks on the ground.
+static func sink(rig: CutRig, since: int) -> void:
+	var k: float = (float(since) * SimClock.TICK_DT - LINGER_S) / FADE_S
 	if k <= 0.0:
 		return
 	rig.visible = k < 1.0

@@ -62,6 +62,7 @@ func lay(rig: CutRig, f: BossFight, now: int, steps: int) -> void:
 			pose[i] = lerpf(pose[i], goal[i], pace)
 	_now[f.body.id] = pose
 	var near: bool = GangPuppet.fist_side(f.body.facing).y > -0.1
+	GangPuppet.look(rig)
 	_puppet.lay(rig, pose, near and mood(f) in [&"tell", &"blow"])
 	rig.dead = f.state == BossFight.State.DEFEATED
 	if rig.dead:

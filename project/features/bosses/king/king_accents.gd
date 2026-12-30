@@ -3,8 +3,7 @@ extends Node2D
 ## The wealth drawn over the rigs at game zoom (render only): at 32 px/m the rig prints flat
 ## stickers, so the gold in the part art is lost. King's jewelled gold crown sits over his head
 ## (on the throne and on foot); every gang bot, riding the car or brawling, wears a gold chain
-## across its chest.
-## Drawn after KingRigs (a later sibling), in the cast's px like KingBodyView.
+## across its chest. Drawn after KingRigs (a later sibling), in the cast's px like KingBodyView.
 
 const GOLD: Color = Color("#D9A933")
 const GOLD_HI: Color = Color("#F6D678")
@@ -72,7 +71,8 @@ func _draw() -> void:
 		var fall: Vector3 = KingBeats.crown_fall(f, _down_at)
 		_crown(at + Vector2(fall.x, fall.y), CROWN_M * Ink.PX_PER_M, fall.z)
 	_shout(f, at)
-	var buffed: bool = view.adds != null and view.adds.buffed(f.now())
+	var bodies: bool = rigs != null and rigs.men != null  # n45: they say it themselves (KingTemper)
+	var buffed: bool = not bodies and view.adds != null and view.adds.buffed(f.now())
 	# d8: the court's gang card for this view's pitch wears its own gold chain (KingArt)
 	var chains: bool = (
 		KingArt.strip_path(GangPlan.ART_DIR, ViewMode.shared().art_pitch()).is_empty()
