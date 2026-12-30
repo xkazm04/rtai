@@ -1,0 +1,35 @@
+# n45 cult-walk: journal
+
+**What I saw** (Kronk, seed 1, boss bot, tick 60 to 1000, camera of play, kronk-seen, boss-beat and guard-room on).
+- A cultist is a dark clump, as big and as dark as the scrap heaps on the yard. Head, arms and feet cannot be told apart;
+  Kronk's soot (`kronk-seen`) goes over him too, because he is drawn on Kronk's own canvas.
+- Walks: the card slides, always facing the camera. Waits: the same still card. Tell: the same card and a thin orange line
+  that goes up. Blow: the card jumps 0.3 m, the line points. After it: the first card again.
+- Beaten: he is gone on the same tick. Nothing falls.
+
+**The worst of it:** he does not read as a body at all, so nothing he does can be read.
+
+**What will be different:** boots that stand on the ground while he passes over them, a hood that points where he goes, a hook
+that goes up and back before the blow, and a heap that stays. One can tell by the metres his boots slide, and by a reader who
+names the striker.
+
+**Two ways weighed.** (a) Cut his one card into parts and move them: feet and arms can move, but there is one front and no
+side or back, so he would walk backwards up the screen. (b) Whole drawn figures, five sides by nine moments: 45 figures, three
+images with nothing left for a retry, and four walk drawings step in jerks at 3.4 m/s. Kept: the parts of (a), with the robe drawn
+from five sides (one image), so the boots can be planted by code to the pixel at any speed.
+
+**07:28 one image, all thirteen parts usable** (five robes, hook arm, fist arm, three boots, the heap, the kneeling bundle, the chain).
+No retry. The shin is cut from the hook arm's ribbed steel.
+
+**07:33 first board** (one man, eight sides, headless, put together by a script): legs were missing (a boot far ahead stood apart from
+the robe) and the chain hung in the air. Shins added, the chain now comes out from under the robe.
+
+**07:40 the test of the standing boot** holds at 0.8 to 4.4 m/s from all eight sides (under 1 cm in 150 ticks). Two faults found by the
+others: a lifted boot trailed 0.87 m on a tight bend (it now leaves the ground faster), and my measure of the tell counted the empty
+corners of a slanting arm (now measured to the hook's tip).
+
+**07:46 his paint.** On layers of his own he is no longer under Kronk's soot. Three paints tried at play size in a real frame: near his
+own rust he is too close to Rivet's bronze; kept the middle one (72 % of his light, 70 % of his rust, eyes and pale steel as painted).
+
+**07:52 the slide, same fight off and on** (stand bot, seed 7, the log's hash equal): the two walk 38.7 m; the old card's foot slides
+38.7 m, a standing boot now 0.00 m. Seeds 4 and 5 of one bot are the same fight, so the reader's lot is drawn over different bots.

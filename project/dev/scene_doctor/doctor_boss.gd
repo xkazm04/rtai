@@ -101,9 +101,12 @@ static func _king(v: KingBodyView, id: int) -> int:
 	return DoctorPose.of_rig(rig)
 
 
-## Kronk is one walk cell and a trunk over it; a cultist is one painted card for good.
+## Kronk is one walk cell and a trunk over it; a cultist is one painted card for good, or under
+## --cult-walk-n45 a body whose boots step.
 static func _kronk(v: KronkBodyView, id: int) -> int:
 	if id != v.fight.body.id:
+		if v._cult != null:
+			return v._cult.look(id)
 		var art: Texture2D = KronkArt.tex(&"cultist")
 		return maxi(1, hash([art.get_rid().get_id() if art != null else 0, "cultist"]))
 	var shear: Vector2 = (v._gait.shear_m / SHEAR_STEP_M).round()
