@@ -10,6 +10,8 @@ the trailing boot on the third cell, 0 for the flight cell). Deterministic.
 n45 gun-steps: the four-drawing walks of the three guns Rivet holds longest (contact and passing
 for each boot), both as shipped and as redrawn under stand/, and the one redrawn run whose legs
 differ from its strip's (the machine pistol at the street pitch).
+
+n45 guns-all: `walks`, the four-drawing walks of every other weapon, read only behind --guns-all-n45.
 """
 
 import json
@@ -29,6 +31,7 @@ ROWS = (1, 2, 5, 6)  # the facings that stride across the picture (RivetPlant.PA
 COLS = 8
 WALK_COLS = 4
 WALKERS = ("pistol", "gloria", "machine_pistol")
+UNREAD = {f"{art}/{gun}" for art in ("p55", "p70") for gun in WALKERS} | {"p55/flamethrower"}  # a step without a front boot
 REDRAWN_RUNS = {"p70": ("machine_pistol",)}
 DOC = (
     "The supporting sole in Rivet's armed grids (tools/art/rivet_soles.py): per view art "
@@ -38,7 +41,7 @@ DOC = (
 )
 
 
-def soles(path: Path, cols: int = COLS) -> list:
+def soles(path: Path, cols: int = COLS, ahead: bool = False) -> list:
     ink = np.asarray(Image.open(path).convert("RGBA"))[..., 3] >= 64
     h, w = ink.shape[0] // 8, ink.shape[1] // cols
     run = cols == COLS
@@ -50,6 +53,10 @@ def soles(path: Path, cols: int = COLS) -> list:
                 m = ink[r * h : (r + 1) * h, (half + c) * w : (half + c + 1) * w]
                 m = m[:, ::-1] if r > 4 else m
                 x = float(sole_x(m, c == 2)) - w / 2
+                if ahead and c == 0 and x < 0 and r in (2, 6):  # the toe is up: read the front half alone
+                    m = m.copy()
+                    m[:, : w // 2] = False
+                    x = float(sole_x(m)) - w / 2
                 row.append(int(x) if x == int(x) else x)
             out.append(row + [0] * (4 - len(row)))  # a walk has two drawings a half stride
     return out
@@ -68,9 +75,15 @@ def grids_of(art: str) -> dict:
     return out
 
 
+def walks_of(art: str) -> dict:
+    paths = sorted((ART / art).glob("rivet_walk_eq_*.png"))
+    return {p.stem: soles(p, WALK_COLS, True) for p in paths if f"{art}/{p.stem[14:]}" not in UNREAD}
+
+
 def main() -> None:
     grids = {art: grids_of(art) for art in ("p55", "p70")}
-    out = {"doc": DOC, "grids": grids, "schema": "gtai.rivet-soles/1"}
+    walks = {art: walks_of(art) for art in ("p55", "p70")}
+    out = {"doc": DOC, "grids": grids, "schema": "gtai.rivet-soles/1", "walks": walks}
     TABLE.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 

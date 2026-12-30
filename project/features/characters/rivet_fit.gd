@@ -24,7 +24,7 @@ static func of_card(card: Sprite2D) -> float:
 	if card == null:
 		return 1.0
 	var plain: float = 1.0 if RivetWalk.is_grid(card) else of(ViewMode.shared().art)
-	return RivetSameSize.fit(RivetSameSize.path_of(card), plain)  # n45: by the sheet's own size
+	return RivetSameSize.fit(RivetSameSize.path_of(card), plain, card.frame)  # n45: its own size
 
 
 ## Screen px per texel of `card` at figure scale 1 (RivetWalk.res_of with the fit).

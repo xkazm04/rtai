@@ -66,7 +66,7 @@ func _helmet(rig: CutRig) -> float:
 	var card: Sprite2D = rig.head_card
 	var path: String = RivetSameSize.path_of(card)
 	var row: RivetSameSize.Sheet = RivetSameSize.sheet(path)
-	var painted: float = row.size if row != null else 1.0
+	var painted: float = row.size * row.own_of(card.frame) if row != null else 1.0
 	if row == null and RivetWalk.cols_of(path) == 0:
 		painted = RivetLevel.size(path, card.frame, RivetHips.size(path, card.frame))
 	var s: float = RivetFrames.scale_of(ViewMode.shared().art)

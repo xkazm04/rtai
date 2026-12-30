@@ -8,6 +8,8 @@ rivet_hips.json where a blade or a pack hides it). RivetFit draws the sheet that
 press, neck: his standing drawings have longer legs than his walk. A cell whose figure, at the same helmet, stands
 more than LOW over the mean height of the walk in its facing is pressed below the neck (`neck`, texels from the
 cell's top) by `press` until it stands REACH over it; the helmet stays round. 1 = as painted (a crouch, a lunge).
+own: some cells of a sheet are painted smaller or larger than the rest (a gun's fire cells); each has its own factor
+on top of `size`.
 A walk or run within NEAR of his size is left as it is. Those further off have a small helmet on a body
 of full height: `by` brings the helmet to NEAR of his and the height to MOVING over the walk (factors x, y). --art writes that pitch's rows and keeps the other's.
 """
@@ -25,6 +27,7 @@ import rivet_paint_old as old
 
 TABLE = hips.ROOT / "project/data/tables/rivet_same_size.json"
 TOLD = json.loads((hips.ROOT / "tools/art/rivet_same_size.json").read_text(encoding="utf-8"))["sizes"]
+OWN = json.loads((hips.ROOT / "tools/art/rivet_same_size.json").read_text(encoding="utf-8")).get("own", {})
 SPEC = json.loads(hips.SPEC.read_text(encoding="utf-8"))["sheets"]
 GUNS = (
     "gloria", "pistol", "machine_pistol", "assault_rifle", "hand_cannon", "plasma_rifle", "gatling", "flamethrower",
@@ -69,6 +72,11 @@ def size_of(key: str, cells: list, faces: list, res: float, run: list) -> float:
     return round(float(np.median(wide)), 3)
 
 
+def owned(key: str, faces: list) -> list:
+    """How much wider than the sheet's helmet each cell's is (told, see rivet_same_size.json `own`)."""
+    return [OWN.get(f"{key}:{i}", 1) for i in range(len(faces))]
+
+
 def pads() -> dict:
     """The boot lines the game keeps by hand: "<pitch>/<strip>[:cell]", in 110-space px but for a cell's own."""
     out = {}
@@ -97,9 +105,9 @@ def height(a: np.ndarray, art: str, crown) -> tuple:
     return band.helmet(a, art, crown or None)[2], foot
 
 
-def pressed(key: str, art: str, cells: list, faces: list, res: float, size: float, tall: list, run: list) -> tuple:
+def pressed(key: str, art: str, cells: list, faces: list, res: float, sizes: list, tall: list, run: list) -> tuple:
     press, neck, by_face = [], [], {}
-    for i, (a, f) in enumerate(zip(cells, faces)):
+    for i, (a, f, size) in enumerate(zip(cells, faces, sizes)):
         top, foot = height(a, art, band.SPEC["crowns"].get(f"{key}:{i}"))[0], ground(key, i, len(a), res)
         over = (foot - top) / (res * size * tall[f])
         if over > WILD and f in by_face:  # something held over his head
@@ -127,8 +135,11 @@ def row_of(job: tuple) -> tuple:
         by = (1 - NEAR if size < 1 else 1 + NEAR) / size
         high = [np.subtract(*height(a, art, None)[::-1]) / (1.5 * tall[f]) for a, f in zip(cells, faces)]
         row["by"] = [round(by, 3), round(min(by, MOVING / float(np.median(high))), 3)]
+    own = owned(key, faces) if lines == 1 else []
+    if any(k != 1 for k in own):
+        row["own"] = own
     if lines == 1 and not any(word in name for word in CROUCH):
-        press, neck = pressed(key, art, cells[: len(faces)], faces, res, size, tall, run)
+        press, neck = pressed(key, art, cells[: len(faces)], faces, res, [size * k for k in own], tall, run)
         if min(press) < 1:
             row |= {"neck": neck, "press": press}
     return key, row
@@ -141,7 +152,7 @@ def rows(art: str) -> dict:
     with ProcessPoolExecutor(4) as pool:
         found = dict(pool.map(row_of, [(art, name, run, tall) for name in names(art)]))
     for key, row in found.items():
-        print(f"{key:46} {row['size']:.3f} {row.get('press', row.get('by', ''))}" if row else f"{key:46} as it is")
+        print(f"{key:46} {row['size']:.3f} {row.get('press', row.get('by', ''))} {row.get('own', '')}" if row else f"{key:46} as it is")
     return {key: row for key, row in found.items() if row}
 
 

@@ -1,9 +1,9 @@
 {
-  "doc": "size: how much wider than the bare run's a sheet draws his helmet, both in 110-space px (one number a sheet: the median of the circles rivet_hips.girth finds round the crowns; rivet_same_size.json or rivet_hips.json where a blade or a pack hides it). RivetFit draws the sheet that much smaller. press, neck: his standing drawings have longer legs than his walk. A cell whose figure, at the same helmet, stands more than LOW over the mean height of the walk in its facing is pressed below the neck (`neck`, texels from the cell's top) by `press` until it stands REACH over it; the helmet stays round. 1 = as painted (a crouch, a lunge). A walk or run within NEAR of his size is left as it is. Those further off have a small helmet on a body of full height: `by` brings the helmet to NEAR of his and the height to MOVING over the walk (factors x, y). --art writes that pitch's rows and keeps the other's.",
+  "doc": "size: how much wider than the bare run's a sheet draws his helmet, both in 110-space px (one number a sheet: the median of the circles rivet_hips.girth finds round the crowns; rivet_same_size.json or rivet_hips.json where a blade or a pack hides it). RivetFit draws the sheet that much smaller. press, neck: his standing drawings have longer legs than his walk. A cell whose figure, at the same helmet, stands more than LOW over the mean height of the walk in its facing is pressed below the neck (`neck`, texels from the cell's top) by `press` until it stands REACH over it; the helmet stays round. 1 = as painted (a crouch, a lunge). own: some cells of a sheet are painted smaller or larger than the rest (a gun's fire cells); each has its own factor on top of `size`. A walk or run within NEAR of his size is left as it is. Those further off have a small helmet on a body of full height: `by` brings the helmet to NEAR of his and the height to MOVING over the walk (factors x, y). --art writes that pitch's rows and keeps the other's.",
   "schema": "gtai.rivet-same-size/1",
   "sheets": {
     "p55/rivet_cut_katana": {
-      "size": 0.95
+      "size": 1
     },
     "p55/rivet_eq_assault_rifle": {
       "neck": [
@@ -138,7 +138,7 @@
       "size": 0.965
     },
     "p55/rivet_eq_electro_baton_left_strike": {
-      "size": 0.85
+      "size": 0.92
     },
     "p55/rivet_eq_electro_baton_left_windup": {
       "size": 0.92
@@ -250,24 +250,34 @@
     },
     "p55/rivet_eq_hand_cannon": {
       "neck": [
-        66,
+        69,
         62,
-        65,
+        60,
         59,
         67,
-        72,
-        73,
-        69
+        69,
+        70,
+        66
+      ],
+      "own": [
+        1.05,
+        1,
+        0.914,
+        1,
+        1,
+        0.946,
+        0.938,
+        0.953
       ],
       "press": [
-        0.983,
+        1,
         0.903,
-        0.885,
+        0.772,
         0.891,
         1,
-        1,
-        1,
-        0.966
+        0.913,
+        0.952,
+        0.896
       ],
       "size": 0.92
     },
@@ -341,23 +351,33 @@
     "p55/rivet_eq_plasma_rifle": {
       "neck": [
         66,
-        64,
-        62,
+        61,
+        57,
         64,
         70,
-        77,
+        68,
         70,
-        73
+        64
+      ],
+      "own": [
+        1,
+        0.947,
+        0.905,
+        1,
+        1,
+        0.846,
+        1,
+        0.858
       ],
       "press": [
         1,
-        0.924,
-        0.873,
+        0.85,
+        0.75,
         0.938,
         1,
+        0.812,
         1,
-        1,
-        1
+        0.798
       ],
       "size": 0.934
     },
@@ -450,9 +470,19 @@
         60,
         56,
         65,
-        92,
-        91,
-        92
+        81,
+        82,
+        83
+      ],
+      "own": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0.814,
+        0.84,
+        0.847
       ],
       "press": [
         0.9,
@@ -460,9 +490,9 @@
         0.827,
         0.842,
         0.959,
-        1,
-        1,
-        1
+        0.877,
+        0.949,
+        0.933
       ],
       "size": 0.886
     },
@@ -852,24 +882,34 @@
     },
     "p70/rivet_eq_electro_baton": {
       "neck": [
-        112,
-        99,
+        117,
+        103,
         102,
-        106,
+        111,
         115,
-        93,
-        59,
-        99
+        96,
+        62,
+        103
+      ],
+      "own": [
+        1.1,
+        1.07,
+        1,
+        1.1,
+        1,
+        1.05,
+        1.05,
+        1.08
       ],
       "press": [
-        0.923,
-        0.845,
+        1,
+        0.959,
         0.84,
-        0.893,
         1,
         1,
-        0.962,
-        0.845
+        1,
+        1,
+        0.958
       ],
       "size": 0.92
     },
@@ -929,26 +969,26 @@
     },
     "p70/rivet_eq_gatling": {
       "neck": [
-        108,
-        97,
-        100,
-        92,
-        117,
+        112,
+        101,
         103,
-        88,
-        110
+        95,
+        121,
+        107,
+        92,
+        114
       ],
       "press": [
-        0.908,
-        0.911,
-        0.888,
-        0.812,
         1,
-        0.979,
+        1,
+        0.966,
+        0.877,
+        1,
+        1,
         1,
         1
       ],
-      "size": 0.93
+      "size": 0.97
     },
     "p70/rivet_eq_gatling_diag": {
       "neck": [
@@ -979,15 +1019,39 @@
       "size": 0.991
     },
     "p70/rivet_eq_gatling_left_fire": {
-      "neck": [
-        94
-      ],
-      "press": [
-        0.887
-      ],
-      "size": 0.85
+      "size": 0.96
     },
     "p70/rivet_eq_hand_cannon": {
+      "neck": [
+        107,
+        93,
+        96,
+        94,
+        126,
+        116,
+        82,
+        94
+      ],
+      "own": [
+        1,
+        1,
+        0.93,
+        1,
+        1,
+        0.923,
+        0.855,
+        1
+      ],
+      "press": [
+        1,
+        1,
+        0.933,
+        1,
+        1,
+        1,
+        0.932,
+        1
+      ],
       "size": 1.013
     },
     "p70/rivet_eq_hand_cannon_diag": {
@@ -1056,9 +1120,19 @@
         99,
         98,
         113,
-        98,
+        101,
         59,
         98
+      ],
+      "own": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1.06,
+        1,
+        1
       ],
       "press": [
         0.857,
@@ -1088,17 +1162,27 @@
       "neck": [
         93,
         80,
-        85,
+        80,
         78,
         106,
-        107,
+        101,
         110,
-        105
+        100
+      ],
+      "own": [
+        1,
+        1,
+        0.934,
+        1,
+        1,
+        0.919,
+        1,
+        0.939
       ],
       "press": [
         0.935,
         0.914,
-        0.923,
+        0.809,
         0.851,
         1,
         1,
