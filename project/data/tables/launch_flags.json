@@ -5023,6 +5023,24 @@
       "sim": false,
       "status": "live"
     },
+    "stop_turn_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 stop-turn",
+      "default": "off",
+      "flag": "--stop-turn-n45",
+      "kind": "experiment",
+      "lane": "n45-stop-turn",
+      "note": "Rivet brings his feet together as he stops, turns to his aim on them and stands; a strafe turned round no longer flips his body in one frame.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "street_cars": {
       "added": "2026-12-02",
       "area": "07",
