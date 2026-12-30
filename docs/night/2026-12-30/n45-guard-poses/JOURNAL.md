@@ -23,4 +23,9 @@ Three fights (seeds 7, 3, 11, close bot, 1482 ticks each, boss-beat and guard-ro
 
 **What will be different:** the tell is the longest outline (fist high and back, body coiled), the spent one is small, the beaten one
 lies. One can tell by a reader who names the striker. His 20 stills (14 wind-ups, 6 without a striker) were drawn by lot from the
-fights' states, before any fight had been seen with the new poses: `picks` in the report.
+fights' states, before any fight had been seen with the new poses.
+
+**After the first reader** (20 stills, seeds 7, 3, 11): shipped 5 of 20, first version 10 of 20. What he looked at: a guard who only
+waited had his fist as high as the one who struck; and he answered "too far away to hit" for true strikers. So: the high fist belongs
+to the last 22 ticks alone, before that it is cocked beside the head; and the question for the second lot says "about to throw his blow,
+whether or not it reaches". The second lot is three new fights (seeds 5, 9, 13), drawn by lot again before looking.
