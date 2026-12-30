@@ -28,7 +28,7 @@ static func base(art: String) -> String:
 static func sheet(path: String) -> String:
 	if not on():
 		return path
-	var plate: String = RivetCollar.twin(path)  # n45: the same sheet with his steel collar
-	if plate != "":
-		return plate
+	var body: String = RivetArmedBody.twin(path)  # n45: the same gun in his bare build
+	if body != "":
+		return body
 	return RivetStrips.DIR + GRADED if path == RivetStrips.DIR + RUN else path

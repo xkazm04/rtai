@@ -79,7 +79,6 @@ static func pose(rig: CutRig, phase: PlayerGuardPose.Phase) -> void:
 		PlayerGuardPose.apply(rig.head_card, ViewMode.shared().art, phase, oct)
 		RivetBeatsDraw.guard(rig)
 		RivetHalves.ride(rig)  # n43: a heavy hit on the move keeps his legs running
-		RivetCollar.dress(rig.head_card)  # n45: his steel collar, once the rest is placed
 	elif phase != PlayerGuardPose.Phase.REST:
 		_flat(rig, phase)
 

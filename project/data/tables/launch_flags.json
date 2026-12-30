@@ -89,7 +89,7 @@
       "flag": "--armed-body-n45",
       "kind": "experiment",
       "lane": "n45-armed-body",
-      "note": "Rivet with a pistol has the bare Rivet's build and collar.",
+      "note": "Rivet with a pistol has the bare Rivet's build and neck; held until its sheets are made again without the steel hoop.",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",
@@ -1011,24 +1011,6 @@
       "retire": "keep: capture",
       "sim": false,
       "status": "live"
-    },
-    "collar_rest_n45": {
-      "added": "2026-12-30",
-      "area": "05",
-      "before": "off",
-      "decision": "2026-12-30 DECISION n45 switches",
-      "default": "off",
-      "flag": "--collar-rest-n45",
-      "kind": "experiment",
-      "lane": "n45-collar-rest",
-      "note": "The steel collar of --walk-collar-n45 on his guard, hit, grab, roll and knock-down too; needs that switch.",
-      "retire": "owner verdict",
-      "sim": false,
-      "status": "live",
-      "values": [
-        "off",
-        "on"
-      ]
     },
     "conductor_n43": {
       "added": "2026-12-22",
@@ -5240,24 +5222,6 @@
       "retire": "keep: setting",
       "sim": false,
       "status": "live"
-    },
-    "walk_collar_n45": {
-      "added": "2026-12-30",
-      "area": "05",
-      "before": "off",
-      "decision": "2026-12-30 DECISION n45 switches",
-      "default": "off",
-      "flag": "--walk-collar-n45",
-      "kind": "experiment",
-      "lane": "n45-walk-collar",
-      "note": "Rivet's collar is a flat metal plate on the street walk and run too.",
-      "retire": "owner verdict",
-      "sim": false,
-      "status": "live",
-      "values": [
-        "off",
-        "on"
-      ]
     },
     "walk_in_n45": {
       "added": "2026-12-30",

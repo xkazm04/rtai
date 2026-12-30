@@ -35,20 +35,6 @@
       "decision": "[2026-12-30] DECISION n45 armed-body: the two left strips of Gloria are imported lossless like the sheets they stand in for (645 and 483 px wide: BC7 stretches them to 648 and 484)"
     },
     {
-      "path": "features/characters/art/view/p70/stand/rivet_knock_plate.png",
-      "rules": [
-        "bc7"
-      ],
-      "decision": "[2026-12-30] DECISION n45 collar-rest: the street pitch's knock-down twin is imported lossless like the sheet it stands in for (1485 px wide: BC7 stretches it to 1488)"
-    },
-    {
-      "path": "features/characters/art/view/p55/stand/rivet_strike_plate.png",
-      "rules": [
-        "bc7"
-      ],
-      "decision": "[2026-12-30] DECISION n45 walk-collar: the boss pitch's strike twin is imported lossless like the sheet it stands in for (765 px wide: BC7 stretches it to 768 and his body sits 0.4 % off)"
-    },
-    {
       "path": "features/characters/art/variants/melee55/p55/rivet_strike.png",
       "rules": [
         "bc7"
