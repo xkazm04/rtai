@@ -3,6 +3,9 @@ extends RefCounted
 ## The list the rules write to. The same kind at the same place, or with the same bodies, is one.
 
 const SAME_PLACE_M: float = 3.0
+## A still this far (m) inside the picture is good enough; a nearer one is taken again.
+const GOOD_MARGIN_M: float = 5.0
+const BETTER_BY_M: float = 1.0
 
 var all: Array[DoctorFinding] = []
 ## New since the last still was taken.
@@ -42,8 +45,22 @@ func report(
 	elif tick > f.last_tick:
 		f.times += 1
 	f.last_tick = tick
+	f.now = at
 	f.bad = maxi(f.bad, clampi(roundi(bad), 1, 100))
 	return f
+
+
+## Asks for a new still of what was seen again at `tick`, now farther inside the picture `seen`.
+func retake(seen: Rect2, tick: int) -> void:
+	for f: DoctorFinding in all:
+		if f.last_tick != tick or (f.pair and f.tick != tick):
+			continue
+		var d: Vector2 = (f.now - seen.position).min(seen.end - f.now)
+		var margin: float = minf(d.x, d.y)
+		if f.margin_m < GOOD_MARGIN_M and margin > f.margin_m + BETTER_BY_M:
+			f.margin_m = margin
+			if not fresh.has(f):
+				fresh.append(f)
 
 
 ## It was no fault after all.

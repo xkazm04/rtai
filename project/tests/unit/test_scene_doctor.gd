@@ -121,3 +121,15 @@ func test_a_body_that_changes_hands_does_not_pop() -> void:
 		var id: String = "crowd 4" if tick < 100 else "foe 9"
 		return _picture(tick, [], [_man(id, Vector2(5.0, 5.0))])
 	assert_eq(_watch(200, at), [] as Array[StringName])
+
+
+func test_a_fault_first_seen_at_the_edge_gets_a_better_still_later() -> void:
+	var seen: Rect2 = Rect2(-20.0, -11.0, 40.0, 22.0)
+	for x: float in [19.0, 18.8, 12.0, 2.0]:
+		var who: Array[DoctorThing] = [_man("m", Vector2(x, 0.0))]
+		@warning_ignore("return_value_discarded")
+		_findings.report(&"glides", who, "slides", 50.0, int(100.0 - x))
+		_findings.retake(seen, int(100.0 - x))
+		var wants: bool = x == 19.0 or x == 12.0
+		assert_eq(_findings.fresh.size(), int(wants), "at %.1f" % x)
+		_findings.fresh.clear()

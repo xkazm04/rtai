@@ -7,6 +7,9 @@ var rule: StringName = &""
 var key: String = ""
 var what: String = ""
 var place: Vector2 = Vector2.ZERO
+## Where it was seen last, and how far (m) inside the picture's edge its still was taken.
+var now: Vector2 = Vector2.ZERO
+var margin_m: float = -INF
 var tick: int = 0
 var last_tick: int = 0
 var times: int = 1

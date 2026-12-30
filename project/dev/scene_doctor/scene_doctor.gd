@@ -73,6 +73,7 @@ func _process(_delta: float) -> void:
 		var s: DoctorSample = _eyes.sample(self)
 		_solid.check(s)
 		_motion.check(s)
+		_findings.retake(s.seen, s.tick)
 
 
 func _begin() -> void:

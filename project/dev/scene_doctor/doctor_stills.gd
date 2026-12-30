@@ -14,8 +14,8 @@ var _before: Image = null
 func take(now: Image, fresh: Array[DoctorFinding], eyes: DoctorEyes) -> void:
 	for f: DoctorFinding in fresh:
 		var size: Vector2 = Vector2(now.get_size())
-		var at: Vector2 = eyes.to_pixel(f.place, size)
-		var edge: Vector2 = eyes.to_pixel(f.place + Vector2.ONE * f.radius_m, size)
+		var at: Vector2 = eyes.to_pixel(f.now, size)
+		var edge: Vector2 = eyes.to_pixel(f.now + Vector2.ONE * f.radius_m, size)
 		f.still = _cut(now, at, (edge - at).abs())
 		if f.pair and _before != null:
 			f.still = _beside(_cut(_before, at, (edge - at).abs()), f.still)
