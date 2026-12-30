@@ -87,3 +87,28 @@ static func block(cars: Array[Vector4], from: Vector2, to: Vector2, r: float) ->
 		elif out.distance_to(free) > was:
 			out = from
 	return out
+
+
+## n45: the service's cars within NEAR_M of `at` that stand on the street (not the one he drives).
+static func left(service: VehicleService, at: Vector2) -> Array[VehicleBody]:
+	var out: Array[VehicleBody] = []
+	for b: VehicleBody in service.cars:
+		if b != service.driving and b.speed() < REST_MPS and b.pos.distance_to(at) <= NEAR_M:
+			out.append(b)
+	return out
+
+
+## n45: where Rivet's step `from` - `to` ends against the cars somebody left. As block(): one that
+## he is in already (he has just got out, or it was pushed over him) never holds him, he only gets
+## no deeper into it, so he can always walk away from his own car.
+static func past(cars: Array[VehicleBody], from: Vector2, to: Vector2, r: float) -> Vector2:
+	var out: Vector2 = to
+	for b: VehicleBody in cars:
+		var one: Array[VehicleBody] = [b]
+		var was: float = from.distance_to(ArenaCars.push_out(one, from, r))
+		var free: Vector2 = ArenaCars.push_out(one, out, r)
+		if was < 0.001:
+			out = free
+		elif out.distance_to(free) > was:
+			out = from
+	return out

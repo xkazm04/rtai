@@ -13,6 +13,9 @@ const DX: Array[float] = [1.0, 0.0, -1.0, 0.0]
 const DY: Array[float] = [0.0, 1.0, 0.0, -1.0]
 const TILE_M: float = 8.0
 const MOVE_M: float = 3.0
+## n45: a cruiser is 2.1 m wide; the block needs this much road free of cars.
+const STAGGER_M: float = 2.6
+const CLEAR_M: float = 5.5
 
 ## Cars per level (index 0..3), the delay, the junction search window and the gap past it (m).
 var cars: PackedInt32Array = PackedInt32Array([0, 0, 0, 2])
@@ -23,6 +26,10 @@ var past_m: float = 6.0
 var placed: int = 0
 ## Where the block stands (the road centre between its cars); valid once placed > 0.
 var at: Vector2 = Vector2.ZERO
+## n45 (--chase-clean-n45): the block's cars stand this far apart along the road, by turns before
+## and behind its line, and only where no car stands: two cruisers nose to tail are longer than the
+## road is wide, so they stood in each other. 0: all on the line.
+var stagger_m: float = 0.0
 ## n39 --squad-tactics: the unit that gives up a block Rivet got away from (null = one block).
 var follow: CityCordon = null
 var _due: int = -1
@@ -54,7 +61,9 @@ func step(sim: CitySimBackend, tick: int, level: int, rivet: Vector2) -> int:
 	if spot.z < 0.0:
 		return 0
 	at = Vector2(spot.x, spot.y)
-	placed = _park(sim, at, int(spot.z), n)
+	if stagger_m > 0.0 and not _free(sim, int(spot.z)):
+		return 0  # n45: the next tick again
+	placed = _park(sim, at, int(spot.z), n, stagger_m)
 	if follow != null and placed > 0:
 		@warning_ignore("return_value_discarded")
 		follow.stood(sim, at, int(spot.z))
@@ -92,16 +101,28 @@ static func _tile(sim: CitySimBackend, t: Vector2i) -> int:
 	return sim.tile_at((float(t.x) + 0.5) * TILE_M, (float(t.y) + 0.5) * TILE_M)
 
 
-## n cars across the road at `c`, nose across the street (perpendicular to d), F_PARKED.
-static func _park(sim: CitySimBackend, c: Vector2, d: int, n: int) -> int:
+## n45: no car stands, or drives, where the block goes.
+func _free(sim: CitySimBackend, d: int) -> bool:
+	var across: Vector2 = Vector2(absf(DY[d]), absf(DX[d])) * TILE_M * 0.25
+	var snap: PackedFloat64Array = sim.snapshot()
+	return (
+		CruiserRoom.is_open(snap, at - across, CLEAR_M)
+		and CruiserRoom.is_open(snap, at + across, CLEAR_M)
+	)
+
+
+## n cars across the road at `c`, nose across the street (perpendicular to d), F_PARKED; `stagger`
+## metres along the road between one and the next.
+static func _park(sim: CitySimBackend, c: Vector2, d: int, n: int, stagger: float) -> int:
 	var side: int = (d + 1) % 4
 	var gap: float = TILE_M / float(n)
 	var fl: int = SimConst.F_PROMOTED | SimConst.F_PARKED
 	var out: int = 0
 	for k: int in n:
 		var off: float = (float(k) - 0.5 * float(n - 1)) * gap
-		var x: float = c.x + DX[side] * off
-		var y: float = c.y + DY[side] * off
+		var on: float = stagger * (0.5 if k % 2 == 0 else -0.5)
+		var x: float = c.x + DX[side] * off + DX[d] * on
+		var y: float = c.y + DY[side] * off + DY[d] * on
 		var lane: float = x if side % 2 == 1 else y
 		var spec: Array = [SimConst.K_PCAR, x, y, DX[side], DY[side], ART_POLICE_CAR, fl, 17.0]
 		if sim.spawn(PackedFloat64Array(spec + [lane, side])) >= 0:

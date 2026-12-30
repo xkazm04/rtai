@@ -96,16 +96,12 @@ func _moved(s: DoctorSample, track: Track, t: DoctorThing, warm: bool) -> void:
 ## it within a moment is the same body in other hands, and the pair cancels out.
 func _change(s: DoctorSample, t: DoctorThing, came: bool, warm: bool) -> void:
 	_findings.looked(&"pops")
-	for c: Change in _changes:
-		if (
-			c.came != came
-			and c.thing.kind == t.kind
-			and c.thing.pos.distance_to(t.pos) < HANDOVER_M
-		):
-			if c.finding != null:
-				_findings.withdraw(c.finding)
-			_changes.erase(c)
-			return
+	var other: Change = _same_body(t, came)
+	if other != null:
+		if other.finding != null:
+			_findings.withdraw(other.finding)
+		_changes.erase(other)
+		return
 	var change: Change = Change.new()
 	change.thing = t
 	change.tick = s.tick
@@ -116,3 +112,17 @@ func _change(s: DoctorSample, t: DoctorThing, came: bool, warm: bool) -> void:
 		change.finding = _findings.report(&"pops", [t], what, 65.0 if t.alive else 40.0, s.tick)
 		change.finding.pair = true
 	_changes.append(change)
+
+
+## Who went (or came) nearest to where `t` comes (or goes). The nearest, not the first: of two men
+## side by side who change hands in one tick the first took the second's place, and the second was
+## called suddenly there.
+func _same_body(t: DoctorThing, came: bool) -> Change:
+	var best: Change = null
+	var near: float = HANDOVER_M
+	for c: Change in _changes:
+		var d: float = c.thing.pos.distance_to(t.pos)
+		if c.came != came and c.thing.kind == t.kind and d < near:
+			best = c
+			near = d
+	return best

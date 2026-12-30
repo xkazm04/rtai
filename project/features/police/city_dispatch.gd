@@ -15,6 +15,7 @@ const LANE_OFF: Array[float] = [2.0, -2.0, -2.0, 2.0]
 const TRIES: int = 40
 ## The bubble margin a dispatched car keeps (m inside rb), so the tier pass does not drop it.
 const EDGE_M: float = 15.0
+const CLEAR_M: float = 9.0
 
 ## Cars owed per level (index 0..3), the delay and the spawn ring round the point (m).
 var cars: PackedInt32Array = PackedInt32Array([0, 0, 2, 3])
@@ -24,6 +25,8 @@ var ring_m: Vector2 = Vector2(60.0, 110.0)
 var sent: int = 0
 ## n39 --squad-tactics: the unit that picks the cars' bearings (null = any bearing).
 var cordon: CityCordon = null
+## n45 (--chase-clean-n45): a car comes in only where this much of its lane is free (0: anywhere).
+var clear_m: float = 0.0
 var _owed: int = 0
 var _due: int = 0
 var _level: int = 0
@@ -76,6 +79,8 @@ func _try(sim: CitySimBackend, point: Vector2, cam: Vector2) -> bool:
 		d = 1 if point.y > y else 3
 		x = floorf(x / 8.0) * 8.0 + 4.0 + LANE_OFF[d]
 	else:
+		return false
+	if clear_m > 0.0 and not CruiserRoom.is_open(sim.snapshot(), Vector2(x, y), clear_m):
 		return false
 	var lane: float = y if (d == 0 or d == 2) else x
 	var fl: int = SimConst.F_PROMOTED | SimConst.F_ENGAGED
