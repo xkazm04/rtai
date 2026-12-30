@@ -3,7 +3,8 @@ extends RefCounted
 ## n45 (--free-spot-n45, view only): an officer getting out of his car (SimConst.M_OUT) fades in
 ## while he is still inside its body, as Rivet does at his own door (VehicleDoorView). The crowd's
 ## far drawing has no fade: it stays undrawn until he is clear of the car. An officer who stood in
-## the street a tick ago gets out of no car: he leaps aside (BlockMen) and is drawn as he was.
+## the street a tick ago gets out of no car: he leaps aside (BlockMen) or runs to Rivet's door
+## (VehiclePursuitHalt), and is drawn as he was.
 
 ## From where he starts (SimConst.CREW_SEAT_M) to the car's side.
 const CLEAR_M: float = 0.45
@@ -11,7 +12,7 @@ const CLEAR_M: float = 0.45
 var _from: Dictionary[int, Vector2] = {}
 var _rigs: Dictionary[int, CutRig] = {}
 var _stood: Dictionary[int, bool] = {}
-var _leaps: bool = BlockMen.on()
+var _leaps: bool = BlockMen.on() or VehiclePursuitPlan.on()
 
 
 ## After the rigs of this tick are chosen. Returns the slots no crowd drawing may show.

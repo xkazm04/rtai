@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/chase_bites/chase_bites_probe.gd" id="1"]
+
+[node name="ChaseBitesProbe" type="Node"]
+script = ExtResource("1")

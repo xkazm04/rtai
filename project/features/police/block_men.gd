@@ -82,6 +82,11 @@ func step(sim: CitySimBackend, level: int, rivet: Vector2) -> void:
 		_mind(sim, rivet, vel)
 
 
+## The police tune this holds the sim to now.
+func tune_now() -> PackedFloat64Array:
+	return _aim_tune if _aiming else _tune
+
+
 func men() -> Array[int]:
 	return _men.keys()
 

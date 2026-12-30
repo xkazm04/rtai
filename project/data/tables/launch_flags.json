@@ -978,6 +978,24 @@
       "sim": false,
       "status": "live"
     },
+    "chase_bites_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 chase-bites",
+      "default": "off",
+      "flag": "--chase-bites-n45",
+      "kind": "experiment",
+      "lane": "n45-chase-bites",
+      "note": "In a chase by car the police cars cut Rivet off, slow him down and stop round him. Officers get out and aim; he has a moment to drive out before they pull him from the car.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "chase_clean_n45": {
       "added": "2026-12-30",
       "area": "05",

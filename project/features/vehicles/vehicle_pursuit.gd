@@ -43,6 +43,8 @@ var crew: VehiclePursuitCrew = VehiclePursuitCrew.new()
 var head_in: VehiclePursuitHeadIn = VehiclePursuitHeadIn.new()  # d40: the flank from a side street
 ## n45 (--cruiser-loose-n45): the way out of what a cruiser has driven into (null: off).
 var way_back: VehiclePursuitBack = VehiclePursuitBack.fitted()
+## n45 (--chase-bites-n45): the pack's plan: cut him off, lead him, stop round him (null: off).
+var plan: VehiclePursuitPlan = VehiclePursuitPlan.fitted()
 ## The tick each stalled cruiser runs again.
 var stall_until: Dictionary[int, int] = {}
 ## Cruisers sent and stalls so far (evidence and tests).
@@ -84,6 +86,8 @@ func track(svc: VehicleService) -> void:
 		_episode -= head_in.step(self, svc, p)
 	if level >= FROM_LEVEL:
 		crew.step(self, svc, rivet)
+	if plan != null:
+		plan.step(self, svc)
 	var pack: int = cars.size() + crew.holding(svc, rivet)
 	var room: bool = pack < MAX_CARS and _episode < EPISODE_CARS[mini(level, 3)]
 	if p != null and level >= FROM_LEVEL and room and tick >= _next_spawn:
@@ -104,7 +108,8 @@ func drive(b: VehicleBody, svc: VehicleService) -> bool:
 		var role: VehiclePursuitDrive.Role = (
 			VehiclePursuitDrive.Role.FLANK if flank else VehiclePursuitDrive.Role.TAIL
 		)
-		d.stick(self, b, p, role, svc)
+		if plan == null or not plan.steer(d, self, b, p, svc):
+			d.stick(self, b, p, role, svc)
 		if way_back != null:
 			way_back.steer(d, b, p, svc)
 	return true
@@ -124,6 +129,11 @@ func retire(id: int) -> void:
 	cars.erase(id)
 	@warning_ignore("return_value_discarded")
 	cursor.erase(id)
+	fresh(id)
+
+
+## What the pack knew of cruiser `id` (its stall, its strikes, its way round something) is over.
+func fresh(id: int) -> void:
 	@warning_ignore("return_value_discarded")
 	stall_until.erase(id)
 	@warning_ignore("return_value_discarded")
@@ -133,6 +143,8 @@ func retire(id: int) -> void:
 	head_in.forget(id)
 	if way_back != null:
 		way_back.forget(id)
+	if plan != null:
+		plan.forget(id)
 
 
 static func body(svc: VehicleService, id: int) -> VehicleBody:
@@ -159,6 +171,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		head_in.write_state(out)
 	if way_back != null:
 		way_back.write_state(out)
+	if plan != null:
+		plan.write_state(out)
 
 
 ## One cruiser after its step: a nose hit stalls it; a clear line to Rivet is a sighting.

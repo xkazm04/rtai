@@ -3,6 +3,10 @@ extends VehicleCrewExit
 ## n45 (--free-spot-n45): the crew of a cruiser that hunts a driven car, let into the city's sim one
 ## by one (SimConst.M_OUT). The places are CityChase.crew_out's.
 
+## An officer who fetches Rivet comes from no further than this, and clears cars by this much.
+const FETCH_M: float = 9.0
+const FETCH_R: float = 0.25
+
 var _city: CitySystem = null
 
 
@@ -41,3 +45,22 @@ func into(sim: CitySimBackend, car: Array[Vector2], squad: bool, k: int) -> bool
 	var slot: int = sim.spawn(PackedFloat64Array(spec))
 	sim.get_out(slot, to.x, to.y, k * SimConst.CREW_GAP_S)
 	return slot >= 0
+
+
+func fetch(svc: VehicleService, spot: Vector2) -> bool:
+	var snap: PackedFloat64Array = _city.sim.snapshot()
+	var best: int = -1
+	var best_m: float = FETCH_M
+	for r: int in range(0, snap.size() - SimConst.SNAP_STRIDE + 1, SimConst.SNAP_STRIDE):
+		if snap[r] >= SimConst.SNAP_PROJ_BASE:
+			break
+		var stands: bool = int(snap[r + 2]) in [SimConst.M_WALK, SimConst.M_AIM]
+		if int(snap[r + 1]) != SimConst.K_COP or not stands:
+			continue
+		var at: Vector2 = Vector2(snap[r + 4], snap[r + 5])
+		if at.distance_to(spot) < best_m and VehicleDoorPath.clear(svc, at, spot, FETCH_R):
+			best_m = at.distance_to(spot)
+			best = int(snap[r])
+	if best >= 0:
+		_city.sim.get_out(best, spot.x, spot.y, 0.0)
+	return best >= 0
