@@ -4,7 +4,7 @@ Nothing was built and nothing in the game was changed. This is a list for others
 
 ## In three lines
 - **Before:** each piece of this run had looked at its own corner; nobody had looked at all of it in one evening.
-- **Now:** Twenty-eight runs with a window, sheets of all of them, 32 findings, each with a close still.
+- **Now:** Thirty runs with a window, sheets of all of them, 33 findings, each with a close still.
 - **The worst is not a drawing.** It is what the game does not tell or does not do: the police leave a wanted man standing in the road, a boss fight does not say that you died, and the city does not show that you are wanted.
 
 ## One command to see it
@@ -13,16 +13,16 @@ The worst one, from the tree of this branch (Rivet loses his car after 30 s, the
 Or open `hunted2_off.mp4` at 30 s.
 
 ## The list, worst first
-"Normal" is the game as it starts for everybody; "on" is `--n45=on`. For the bosses "normal" means the line of the play page (brain, duel kit and stance on) without tonight's switches. The commands (A to Y) with their seeds stand below the list. Ticks are read from the film and are good to about ten. What is marked **guess** I did not prove.
+"Normal" is the game as it starts for everybody; "on" is `--n45=on`. For the bosses "normal" means the line of the play page (brain, duel kit and stance on) without tonight's switches. The commands (A to Z2) with their seeds stand below the list. Ticks are read from the film and are good to about ten. What is marked **guess** I did not prove.
 
 **1. Wanted, on foot, in the middle of the road, and nobody comes.** His car blows up at 30.5 s, he gets up on the kerb, and 1.5 s later a police car with its lights on drives past him at about 4 m and away. For the other 28 s nothing at all happens.
-B, 32.0 to 60 s (tick ~1980 to 3640). Still `03_cruiser_drives_past_him.jpg`, `03b_nobody_comes.jpg`. **In two of five chases** (seeds 5 to 9, he lost his car in each): seed 5 (28 s, the hunter 67 m off) and seed 6 (20 s to the end at wanted 3, two hunters 42 and 47 m off, both at speed 0). In seeds 7, 8 and 9 a police car stood 7 to 11 m off and left the hunt within seconds, as it does when its crew gets out; those three I only measured, I did not look at them. Normal. Folder `project/features/vehicles/vehicle_pursuit*`, `project/features/police/`. **Cause measured** (same seed again, headless, a line every half second): he stays wanted 2 for 20 s after the crash; the only car that hunts him stands 67 m off at speed 0 from then to the end, and it already stood still at 60 m while he drove. `VehiclePursuit.drive` holds the handbrake of every hunting car as soon as he is on foot, and `VehiclePursuitCrew` lets the crew out only within 40 m, so a car farther off than that neither comes nor sends anybody. The car that drives past him is not one of the hunters; whose it is I did not find (**guess:** the city's own dispatch). For chase-bites.
+B, 32.0 to 60 s (tick ~1980 to 3640). Still `03_cruiser_drives_past_him.jpg`, `03b_nobody_comes.jpg`. **In two of five chases** (seeds 5 to 9, he lost his car in each): seed 5 (28 s, the hunter 67 m off) and seed 6 (20 s to the end at wanted 3, two hunters 42 and 47 m off, both at speed 0). In seeds 7, 8 and 9 a police car stood 7 to 11 m off and left the hunt within seconds, as it does when its crew gets out; those three I only measured. In a film of another chase (Z2, wanted 3) one sees how it should be: three police cars pin him, shields and officers get out and beat him down (14 to 33 s). Normal. Folder `project/features/vehicles/vehicle_pursuit*`, `project/features/police/`. **Cause measured** (same seed again, headless, a line every half second): he stays wanted 2 for 20 s after the crash; the only car that hunts him stands 67 m off at speed 0 from then to the end, and it already stood still at 60 m while he drove. `VehiclePursuit.drive` holds the handbrake of every hunting car as soon as he is on foot, and `VehiclePursuitCrew` lets the crew out only within 40 m, so a car farther off than that neither comes nor sends anybody. The car that drives past him is not one of the hunters; whose it is I did not find (**guess:** the city's own dispatch). For chase-bites.
 
 **2. At the wheel Rivet stands on the roof of his car,** whole, in mid stride, for as long as he drives; he turns with it and burns with it.
 A, B and P, every second at the wheel. Stills `01_on_the_roof.jpg`, `01b_roof_seen_off.jpg`, `01c_on_the_roof_and_inside_same_second.jpg` (T), `32_he_drives_on_in_flames.jpg` (P, 42 to 44 s). Normal and on. **Cause proven:** `RivetSeen` (`project/features/characters/rivet_seen.gd`, `--seen-n44`) prints him over all that covers him, his own car too; with `--seen-n44=off` the same seed hides him. He must not be printed while he drives. crowd-upright said it twice and nobody took it. Small to mend.
 
 **3. In a boss fight you die and are not told.** Rivet's own health is nowhere in the picture. He goes down for 0.8 s, small, often behind crates; the picture is dark for half a second; he stands somewhere else, and the boss's bar is full again. Who plays thinks the game has jumped and that their work was lost by a fault.
-Seen with all five: Torque 57.0 s (I, normal), Krump 23.9 and 50.3 s (F), 20.5, 39.1 and 55.7 s (Y, normal: three times in one minute), King 42.4 s (E) and 46.2 s (Q, normal), Kronk 32.9 s (H), Servo 29.3 s (G) and 38.4 s (X, normal); the times are of the dark picture, measured. Stills `02_death_without_a_word.jpg`, `02b_king_bar_back_to_full.jpg`. Normal and on. Folders `project/features/player/death_beat.gd`, `project/features/hud/hud_vitals.gd` (setting `hud_vitals`, off by default), `project/features/bosses/`. The dying itself and the full bar were decided by the owner; the missing word and the missing health were not.
+Seen with all five: Torque 57.0 s (I, normal), Krump 23.9 and 50.3 s (F), 20.5, 39.1 and 55.7 s (Y, normal: three times in one minute), King 42.4 s (E) and 46.2 s (Q, normal), Kronk 32.9 s (H) and 32.1 s (Z, normal), Servo 29.3 s (G) and 38.4 s (X, normal); the times are of the dark picture, measured. Stills `02_death_without_a_word.jpg`, `02b_king_bar_back_to_full.jpg`. Normal and on. Folders `project/features/player/death_beat.gd`, `project/features/hud/hud_vitals.gd` (setting `hud_vitals`, off by default), `project/features/bosses/`. The city already does it right: his health comes up when he is hurt, and after his fall a strip says "Knocked flat by the police. You come to where you started; the heat is off." (Z2, 24 to 42 s, `40_the_city_says_it_the_arena_does_not.jpg`). The dying itself and the full bar were decided by the owner; the missing word and the missing health were not.
 
 **4. The city never says that you are wanted.** At wanted 3, with police cars ramming him, the only words in the picture, beside the names of the souls, are "$0" and "unarmed".
 A and B, every second. Still `14_parked_cruiser_wanted3.jpg`. Normal and on. **Cause read in the code:** `project/features/hud/hud_view.gd`, `_top_left` ends early when there is no quest headline, and the wanted signs hang below that headline. So free roam has none. Small to mend, outside quest files.
@@ -33,8 +33,8 @@ U, V. Stills `35_the_title_card.jpg`, `36_the_start_without_a_word.jpg`. Every s
 **6. A parked car is painted over the King just as he strikes.** He stands in front of it, nearer to us, but the sedan hides his crown, his face and the raised cannon for more than a second; Rivet is struck and dies in just that second (46.1 s), and one could not have seen it coming.
 Q, 45.3 to 46.8 s (tick ~2750 to 2840). Still `33_car_over_the_king_as_he_strikes.jpg`. Once, in one of the two King films. Normal. Folders `project/features/arena/`, `project/features/bosses/king/`. **Cause read, not proven:** `rig_depth_sort.gd` orders bodies among themselves, and all its levels stay below the layer of the vehicles, so a car always wins over a boss. draw-order found nothing to mend in the city; it did not look at the arena. For king-walls or near-far.
 
-**7. Servo follows Rivet into the black hut and never comes out again.** Rivet dies in there, starts again on the other side of the yard, and from then on Servo stands in the hut, turns and throws parcels at him for the last 24 s of the film. The boss fight has become a turret in a corner.
-X, 34 s to the end (tick ~2070 to 3600). Still `38_servo_cannot_leave_the_hut.jpg`. In one of two Servo films, a normal launch; Krump and the same hut are further down the list. `--play-watch` did not notice, because he throws. Folder `project/features/bosses/servo/`, the hut in the arena's plan. **Guess:** he is as wide as the hut and its door is on one side only: he came in with a leap and finds no way out on foot. For servo-duel and boss-servo.
+**7. Servo follows Rivet into the black hut and stays in it.** Rivet dies in there, starts again on the other side of the yard, and from then on Servo stands in the hut, turns and throws parcels at him, to the end of the film. The boss fight has become a turret in a corner.
+X, 34 s to the end (tick ~2070 to 3600). Still `38_servo_cannot_leave_the_hut.jpg`. In one of two Servo films, a normal launch. Measured (headless, twice a second): seed 5, 25.5 s in the hut without a break. Krump and the same hut are further down the list. `--play-watch` did not notice, because he throws. Folder `project/features/bosses/servo/`, the hut in the arena's plan. **Guess:** he is as wide as the hut and its door is on one side only, so on foot he finds the way out by luck. For servo-duel and boss-servo.
 
 **8. Rivet can walk out of the world.** In the bosses' yard he steps over the lower edge (Servo) or rolls through the gap in the upper wall (Krump) and fights on from blank paper; nothing stops him.
 X, 50.8 to 52.8 s (tick ~3080 to 3200); Y, 57.4 to 58.9 s (tick ~3470 to 3560). Stills `37_rivet_off_the_edge_of_the_world.jpg`, `39_rivet_outside_with_krump_too.jpg`. In both films of that yard in a normal launch, two seconds each. Folder `project/features/arena/`. parked-solid has it on its list for `--arena-edge-n45` only and says "with it off nothing changes": the normal launch needs it as much.
@@ -70,53 +70,56 @@ F, 39 to 50 s (tick ~2370 to 3030). Still `10_krump_at_the_hut.jpg`. Once. On. F
 J, 14.0 to 14.5 s (tick ~870). Still `07_rivet_on_torques_shoulders.jpg`. Normal by its rule, seen with it on. Same cause as 2. Decided in n44 so that one never loses him; **guess:** a line round him without the fill would keep that and put him behind.
 
 **19. The boss arenas are lots with toys on them.** Grey ground, the same pyramid of three crates again and again, black walls without a house; Servo's gates stand free, with paving behind the doorway.
-E to I. Stills `25_bay_number_on_the_van.jpg`, `26_servo_flat_from_above.jpg`. All five. Normal is worse: a third of the picture is blank paper (I, 17 to 24 s), and more than half of it with the King (Q, 28 to 45 s); `--arena-edge-n45` mends that part. Folder `project/features/arena/`.
+E to I, X to Z. Stills `25_bay_number_on_the_van.jpg`, `26_servo_flat_from_above.jpg`. All five. Normal is worse: a third of the picture is blank paper (I, 17 to 24 s), and more than half of it with the King (Q, 28 to 45 s); `--arena-edge-n45` mends that part. Folder `project/features/arena/`.
 
 **20. Krump's shell goes off as a flat cream disc,** larger than the shadow that announced it, lying over ground and crates.
 F, 53.5 s (tick ~3210); Y, 58.0 s. Still `11_krump_shell_disc.jpg`. Once in each film. Normal and on. Folder `project/features/bosses/krump/`. For boss-krump.
 
-**21. The panel of the four souls does not make way.** King with his car fights under it.
+**21. Rivet's health card in the city reads the wrong way round.** Whole is a black bar, what he has lost is white paper. At 100 of 100 it looks empty, at 21 of 100 it looks almost full. The boss's bar is full when it is red, the gauntlet's when it is white.
+Z2, 24 to 37 s (tick ~1500 to 2280). Still `41_the_health_bar_is_black.jpg`. Every time the card comes. Normal. Folder `project/features/hud/` (`hud_vitals.gd`, the city's card). The number beside it saves it. Three bars, three languages: one colour for "still there" everywhere would do. In the strip after his fall the words also sit on the paper's lower edge (`40_the_city_says_it_the_arena_does_not.jpg`).
+
+**22. The panel of the four souls does not make way.** King with his car fights under it.
 E, 43.6 s (tick ~2645). Still `09_king_under_the_soul_panel.jpg`. Once. On. Folder `project/features/hud/`. The boss bar already makes way (bar-clear); the panel could do the same.
 
-**22. A bay's painted number stands on the roof of the van.** The "3" and the bay's line run over the white van.
-G, 43.5 to 44.0 s. Still `25_bay_number_on_the_van.jpg`. Once. On. Folder `project/features/bosses/servo/servo_bays.gd`, `servo_depot_draw.gd`. **Guess:** the lettering is drawn with the actors.
+**23. A bay's painted number stands on the roof of the van.** The "3" and the bay's line run over the white van.
+G, 43.5 to 44.0 s; X, 41 s. Stills `25_bay_number_on_the_van.jpg`, `38_servo_cannot_leave_the_hut.jpg` (left). In both films. Normal and on. Folder `project/features/bosses/servo/servo_bays.gd`, `servo_depot_draw.gd`. **Guess:** the lettering is drawn with the actors.
 
-**23. Three games' worth of panels.** The gauntlet and survival have a black box top left with tiny letters and a second bar without a name; the city has a torn paper card; the boss arena has nothing of Rivet's at all.
+**24. Three games' worth of panels.** The gauntlet and survival have a black box top left with tiny letters and a second bar without a name; the city has a torn paper card; the boss arena has nothing of Rivet's at all.
 C, D, A, E. Normal and on. Folders `project/features/gauntlet/gauntlet_draw.gd`, `project/features/hud/`.
 
-**24. A broken robot leaves a chain of white rings.** It is meant as oil. It looks like a necklace, and is brighter than the men who still stand.
+**25. A broken robot leaves a chain of white rings.** It is meant as oil. It looks like a necklace, and is brighter than the men who still stand.
 C, from 33.3 s to the end of the wave. Still `17_oil_as_a_chain_of_rings.jpg`. Each robot. Normal. Folder `project/features/combat/kills/` (`gib_blob.gd`, **guess**). Black without the pale line would do.
 
-**25. When you break Kronk's guard you hardly notice.** He turns grey-blue and a small shield appears beside him; he stands as he stood.
+**26. When you break Kronk's guard you hardly notice.** He turns grey-blue and a small shield appears beside him; he stands as he stood.
 H, 59.5 s. Still `27_kronk_guard_broken_blue.jpg`. Once. On. Folder `project/features/bosses/kronk/`. It is the moment one has worked for; the body should give way.
 
-**26. At the edge of the survival yard more than half the picture is empty and dark.**
+**27. At the edge of the survival yard more than half the picture is empty and dark.**
 D, 12 to 15 s and 23 to 24 s. The camera keeps him in the middle, the yard ends. Normal. Folder `project/features/survival/`. For survival-look.
 
-**27. One bump and both cars look burnt out.** Sand-coloured before, black with a few flakes of paint a fifth of a second later, both of them. When his then catches fire a few seconds on, the front of it is clean again.
+**28. One bump and both cars look burnt out.** Sand-coloured before, black with a few flakes of paint a fifth of a second later, both of them. When his then catches fire a few seconds on, the front of it is clean again.
 P, 34.4 to 34.6 s (tick ~2130) and 40.6 to 41.0 s. Stills `31_one_bump_two_black_cars.jpg`, `31b_burning_makes_it_clean_again.jpg`. Once in a minute of driving. Normal. Folder `project/features/vehicles/`. **Cause read:** the second damage state's card is that dark (`vehicle_burn_look.gd` says so itself), a hard bump can skip the first state (`vehicle_damage.gd`, `state_for`), and a burning car is drawn with the first state again.
 
-**28. Most rewards are the same card.** "+10 %" and a word: all three of them in survival, eleven of twelve in two street runs. Such a card has no picture and gives nothing to look forward to. The third street run (R) shows how it could be: a pistol, a sword, a flamethrower, Gloria, a gatling, each drawn.
+**29. Most rewards are the same card.** "+10 %" and a word: all three of them in survival, eleven of twelve in two street runs. Such a card has no picture and gives nothing to look forward to. The third street run (R) shows how it could be: a pistol, a sword, a flamethrower, Gloria, a gatling, each drawn.
 C 20 and 42 s, D 28 s, O 30 and 56 s; the good ones R 11.5 and 42 s. Normal and on. Folder `project/features/gauntlet/`.
 
-**29. As soon as 2 is mended he will lose his car.** It is a sand-coloured sedan among four or five of the same in one picture.
+**30. As soon as 2 is mended he will lose his car.** It is a sand-coloured sedan among four or five of the same in one picture.
 A, 15 s. Normal and on. Folder `project/features/vehicles/`. A mark on the roof, a lamp, his stripes: something of his.
 
-**30. An officer changes size between walking and aiming:** the cap and shoulders grow by about a third.
+**31. An officer changes size between walking and aiming:** the cap and shoulders grow by about a third.
 L, 5 to 7 s (tick ~360 to 480). Stills `05_officer_heads.jpg`, `05b_officer_sizes.jpg`. In one run of three; in C I looked for it and found almost none. On. Folder `project/features/characters/`.
 
-**31. Four foes in the range are called `RANGE__KIND__POUNCER`, `RANGE__KIND__WINCH`, `RANGE__KIND__LOBBER` and `RANGE__KIND__SNAPPER`.**
+**32. Four foes in the range are called `RANGE__KIND__POUNCER`, `RANGE__KIND__WINCH`, `RANGE__KIND__LOBBER` and `RANGE__KIND__SNAPPER`.**
 N, the whole run. Still `29_raw_words_in_the_range.jpg`. Normal. **Cause read:** these four keys are missing in `project/data/loc/en.po`. Four lines of text.
 
-**32. Pale rectangles lie in the middle of the road** as if somebody had left paper there: hard edges, no kerb, one with a small flat stall on it and one empty.
-O, 35 to 40 s; C, 52 to 60 s. Still `30_paper_on_the_road.jpg`. Two runs of three. Normal and on. Folder `project/features/gauntlet/`. A kerb line round them would make them islands.
+**33. Pale rectangles lie in the middle of the road** as if somebody had left paper there: hard edges, no kerb, one with a small flat stall on it and one empty.
+O, 35 to 40 s; C, 52 to 60 s; R, 52 s. Still `30_paper_on_the_road.jpg`. Three street runs of four. Normal and on. Folder `project/features/gauntlet/`. A kerb line round them would make them islands.
 
 **Small, seen, not worth a piece of their own:** a sheet of newspaper longer than Rivet tumbles over the houses (C, 15.8 to 18 s, `19_sheet_of_paper.jpg`); a dead man lies on top of the yard's wall (D, 10 to 14 s); the word STRIKE is painted on almost every street; dark motorcycles vanish on the dark road; the soul at the wheel of the King's sedan looks stuck on its side, not sitting in it (Q, `33_car_over_the_king_as_he_strikes.jpg`); in the test menu the panel stands before the painted hero, only his feet show (`23_menu_covers_him.jpg`; a menu for us, not for players).
 
 ## What is good
 1. The street fight reads: many foes, who aims, who calls for help, where the cover is. The caller with the blue waves is understood at once (survival 24 s and 49 s, gauntlet).
-2. King, Kronk and Krump tell their blows with the body. Kronk's magnet is the best of them: raised, glowing, down (C, 13 to 15 s).
-3. A police car overtakes, brakes in front of Rivet and is spun round (A, 34 to 39 s). That is the game's best half minute with a car.
+2. King, Kronk and Krump tell their blows with the body. Kronk's magnet is the best of them: raised, glowing, down (H, 13 to 15 s; Z, 25 to 29 s, a normal launch).
+3. A police car overtakes, brakes in front of Rivet and is spun round (A, 34 to 39 s). And when three police cars pin him to the kerb and shields and officers get out (Z2, 12 to 33 s), one understands at once that it is over. That is the city at its best.
 4. The city looks alive and clean: people, light cones at dusk, smoke from the drains, streets one would like to walk into.
 5. The route cards of the gauntlet: what waits, what it pays, one look.
 
@@ -158,6 +161,8 @@ All windowed, 1280x720, filmed with `node tools/film/take.mjs <scene> --out=<fil
 | W | `survival_sharp` | as D, `--crf=10`, 2 s | 3 | 2600 | normal |
 | X | `servo_off` | `arena --boss=servo $A` | 5 | 30 | normal |
 | Y | `krump_off` | `arena --boss=krump $A` | 5 | 30 | normal |
+| Z | `kronk_off` | `arena --boss=kronk $A` | 5 | 30 | normal |
+| Z2 | `hunted3_off` | `city_frames --drive=chase --drive-heat=3 --drive-seconds=70` | 8 | 60 | normal |
 
 ## What I had expected, and whether it held
 I had expected mostly faults of drawing, because this run mended so many. It half held: about half of the list is drawing. Of the first four only the roof is.
@@ -169,7 +174,7 @@ I had also expected the switches to bring new faults with them. I saw none that 
 - `tools/film/take.mjs`, `tools/play/play.mjs`, `--play-watch`.
 
 ## Four stills shown to somebody who knows nothing of the game
-They were asked only what goes on and what looks odd. Without a hint they named: the car drawn over the King, "I couldn't read his attack" (6); the officers as a tangle, "I can't tell who they are fighting" (9); rounds that "don't show who fired them" (14); both cars burnt-looking after one bump (27); Rivet at full size on top of his car (2). Of the stiff dead (11) they said only that the bodies lie in nearly the same pose and read as one clump: so that one is weaker in a still than in motion.
+They were asked only what goes on and what looks odd. Without a hint they named: the car drawn over the King, "I couldn't read his attack" (6); the officers as a tangle, "I can't tell who they are fighting" (9); rounds that "don't show who fired them" (14); both cars burnt-looking after one bump (28); Rivet at full size on top of his car (2). Of the stiff dead (11) they said only that the bodies lie in nearly the same pose and read as one clump: so that one is weaker in a still than in motion.
 
 ## Struck again after a close still
 - "A taxi drives through Rivet" (city on foot, seed as in the table, 25.5 s): it passes behind him, his feet are below its wheels.
@@ -177,7 +182,7 @@ They were asked only what goes on and what looks odd. Without a hint they named:
 - My first film of Torque counts for the picture only: `--bot=average` puts nobody at the stick in the arena, Rivet stood still for a minute. **Who measures a boss with `--bot=average` measures an idle Rivet.**
 
 ## State
-- **Lint** (`node tools/lint/lint.mjs`, whole): (running)
+- **Lint** (`node tools/lint/lint.mjs`, whole): all 23 checks pass, tool tests included.
 - **Unit** (`run_unit.mjs --select=test_crowd_readback`): 4 passed, 0 failed.
 - **Scenarios:** not run, none is needed: only two documents changed. The full suites were not run.
 - The game's code and data are byte for byte what they were at 97eaabcd1. My loggers were throwaway scenes and are gone from the project.
@@ -187,7 +192,7 @@ They were asked only what goes on and what looks odd. Without a hint they named:
 Nothing in the repository. Films and stills in `C:/Users/kazda/kiro/gtai-masters/n45/look-whole/` with `frames.json`.
 
 ## For the owner to decide
-1. **Shall a boss fight show Rivet's health, and one word when he dies?** I recommend yes: the card that already comes up in the city when he is hurt (roam-health), and nothing else on the screen.
+1. **Shall a boss fight show Rivet's health, and one word when he dies?** I recommend yes: the same health card and the same one-line strip the city already has, and nothing else on the screen.
 2. **Shall the dead stay lying while they are in the picture?** I recommend yes, if the frame time allows it; else let them go only when they are off screen.
 3. **What does the game open with?** I recommend: put the actions in place before the card (the raw "[melee]" goes), and look at the painted title page behind `ux_title` with a view to switching it on. Both touch the start of quest 1, which was closed to this run.
 4. The rest needs no decision; numbers 1, 2, 4 and 6 to 12 of the list are plain faults.
@@ -197,4 +202,4 @@ Nothing in the repository. Films and stills in `C:/Users/kazda/kiro/gtai-masters
 - Bots play, not a person. They do not get lost, do not look about, and do not misread anything. What a player *feels* is my reading of the picture.
 - Films have no sound here; nothing is said about sound.
 - The films are pressed (crf 25). Thin pale things suffer first; the rounds on pale ground were looked at in a film of better quality too: it is the same there, small amber specks on cream which I find only when I search for them (W).
-- What a player will not notice I left out; numbers 22, 25 and 30 are near that line.
+- What a player will not notice I left out; numbers 23, 26 and 31 are near that line.

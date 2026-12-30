@@ -25,3 +25,5 @@
 - 22:57 A look by somebody who knows nothing of the game (four stills, only "what goes on, what looks odd"): named the car over the King, the tangle of officers, the rounds without an owner, the burnt cars and Rivet on the roof by themselves.
 - **22:58 Servo in a normal launch (seed 5):** he goes into the hut after Rivet and stays there for the last 24 s; and Rivet walks over the edge of the yard on to blank paper. Both on the list (7 and 18). The numbers after them moved once more.
 - 22:59 Krump in a normal launch (seed 5): three deaths in a minute without a word, and Rivet outside the yard here too. So walking out of the world is in both films of that yard; it went up to place eight.
+- 23:03 The last chase (seed 8, wanted 3, normal launch) shows how it should be: three police cars pin him, shields get out, he falls, a strip says so. The boss fights have none of that. The health card there reads the wrong way round: black is whole.
+- 23:03 Lint: 23 of 23. A throwaway logger measures how often Servo stays in the hut (seeds 5 to 9).
