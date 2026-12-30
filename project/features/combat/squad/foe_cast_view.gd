@@ -30,6 +30,7 @@ static func attach(host: RigHost, arena: CombatArena) -> FoeCastView:
 	rigs.add_child(layer)
 	StreetPerformance.attach(host, arena)
 	StreetWeight.attach(host, arena)  # n43: after the acting pass
+	StumbleView.attach(host, arena)  # n45: over whatever the two drew
 	@warning_ignore_start("return_value_discarded")
 	arena.wounded.connect(layer._wounded)
 	arena.kill_landed.connect(layer._killed)
