@@ -85,7 +85,9 @@ func fall(rig: CutRig, since: int, from: Vector2, out: Vector2) -> void:
 	rig.dead = u >= 1.0  # after the step: his clips set it anew
 	KingArt.dress(rig)
 	GangPuppet.look(rig)
-	_lay(rig, Vector2(0.7, -0.4 + u), Vector2(-0.7, -0.4 + u), Vector3(0.2, 0.0, 1.0))
+	var right: Vector2 = Vector2(0.7, -0.4).lerp(Vector2(0.05, 0.92), u)  # flung up, then beside him
+	var left: Vector2 = Vector2(-0.7, -0.4).lerp(Vector2(-0.08, 0.88), u)
+	_lay(rig, right, left, Vector3(0.2, 0.0, 1.0))
 	_lift(rig, FLY_UP_M * 4.0 * u * (1.0 - u))
 	var side: float = 1.0 if GangPuppet.on_screen(out).x >= 0.0 else -1.0
 	GangPuppet.topple(rig, side * PI * 0.5 * smoothstep(0.1, 1.0, u))

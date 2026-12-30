@@ -96,6 +96,16 @@ func test_two_riders_become_the_two_guards() -> void:
 	assert_eq(_seen(), 4, "nobody gets back on")
 
 
+func test_who_stays_keeps_his_height() -> void:
+	_leap()
+	for state: BossFight.State in [BossFight.State.WINDUP, BossFight.State.RECOVER]:
+		_fight.state = state
+		_king.pose(_fight, _adds, Vector2.ZERO)
+		for i: int in KingRigs.RIDERS.size():
+			var rig: CutRig = _king._rigs[KingRigs.RIDER_ID + i]
+			assert_almost_eq(rig.scale.x, CutRig.SC * rig.plan.size_k, 0.0001, "rider %d" % i)
+
+
 func test_the_jump_is_in_the_air_and_the_shadow_stays_below() -> void:
 	_leap()
 	var low: float = 0.0

@@ -152,7 +152,7 @@ func ride(rig: CutRig, f: BossFight, i: int, at: Vector2, steps: int) -> void:
 	if not _goal.has(i):
 		_slip[i] = _slip.get(i, Vector2.ZERO) * pow(EASE, steps)
 		rig.position += _slip[i]
-		if _left >= 0:  # only who jumps goes down in the knees
+		if f.attack != null and f.attack.id == KingCarLean.LEAP:  # only who jumps goes down in the knees
 			rig.scale = Vector2.ONE * CutRig.SC * rig.plan.size_k
 		body.stand(rig, KingRigs.RIDING[i], KingBeats.car_dir(f), steps)
 		return
