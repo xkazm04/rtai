@@ -98,7 +98,9 @@ func _shove(h: Fighter, n: Vector2, back: float) -> void:
 	var aside: float = _piece.length() * _own.rules.aside_k * (0.5 if h.machine else 1.0)
 	if _swings():  # his lunge would put the man out of his own blade's way
 		aside = 0.0
+	var had: Vector2 = h.pos
 	h.pos = SolidBodies.off_walls(_arena, h, h.pos + n * back + out * aside)
+	_own.note(h, had)
 
 
 ## A robot stands: he goes round it, by the side he is already on, and no slower than slide_k of

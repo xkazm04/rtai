@@ -34,6 +34,9 @@ var carry_dir: Vector2 = Vector2.ZERO
 ## His speed this tick, and who he has knocked down in it.
 var step_mps: float = 0.0
 var fallen: Dictionary[int, bool] = {}
+## How far each man has given way to him so far (m), summed over his shoves: for the drawing only
+## (StumbleView), so it is not written into the state.
+var shoved: Dictionary[int, Vector2] = {}
 var _was: Dictionary[int, Vector2] = {}
 var _solid: Array[Fighter] = []
 
@@ -166,9 +169,14 @@ func _part(arena: CombatArena, clear: Callable) -> void:
 		var by: float = minf(gap, rules.ease_m)
 		var had: Vector2 = h.pos
 		h.pos = off_walls(arena, h, h.pos + dir * by)
+		note(h, had)
 		var made: float = (h.pos - had).dot(dir)
 		if made < by * GETS_ON:
 			rivet.pos = clear.call(rivet.pos - dir * (by - maxf(made, 0.0)))
+
+
+func note(h: Fighter, had: Vector2) -> void:
+	shoved[h.id] = shoved.get(h.id, Vector2.ZERO) + h.pos - had
 
 
 ## A sprint into a man: thrown by the matrix's length, down for its time, his attack over.

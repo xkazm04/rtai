@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "05",
+  "purpose": "n45 stumble: who gets shouldered in a street fight and from which side (shove_census), and a staged shove from four sides with the planted boot measured (shove_lab).",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}
