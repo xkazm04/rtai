@@ -93,3 +93,33 @@ func test_the_crowd_opens_umbrellas_in_the_rain_and_drops_them_to_run() -> void:
 	for i: int in 10:
 		over.step(_crowd(60, SimConst.M_FLEE), env, view, 1)
 	assert_eq(over.open.size(), 0, "nobody runs with one up")
+
+
+## n45: an open umbrella is carried, not drawn anew: one drawing a walker, over his head, and the
+## drawings of walkers who left are used again.
+func test_an_open_umbrella_is_carried_over_its_walker() -> void:
+	var over: StreetUmbrellas = add_child_autofree(StreetUmbrellas.new())
+	var env: StreetEnv = StreetEnv.new()
+	env.rain = 1.0
+	var view: Rect2 = Rect2(-100.0, -100.0, 4000.0, 400.0)
+	for i: int in 40:
+		over.step(_crowd(60, SimConst.M_WALK), env, view, 1)
+	await wait_process_frames(2)
+	var drawn: Array[int] = [0]
+	for art: StreetUmbrellaArt in over.get_children():
+		@warning_ignore("return_value_discarded")
+		art.draw.connect(func() -> void: drawn[0] += 1)
+	var had: int = over.get_child_count()
+	over.step(_crowd(60, SimConst.M_WALK), env, view, 1)
+	await wait_process_frames(2)
+	assert_eq(drawn[0], 0, "carried")
+	var heads: Array[Vector2] = []
+	for art: StreetUmbrellaArt in over.get_children():
+		if art.visible:
+			heads.append(art.position)
+	assert_eq(heads.size(), over.open.size(), "one each")
+	for slot: int in over.open:
+		assert_has(heads, Vector2(slot * 32.0, -StreetUmbrellas.HEAD_PX))
+	over.step(_crowd(30, SimConst.M_WALK), env, view, 1)
+	over.step(_crowd(60, SimConst.M_WALK), env, view, 1)
+	assert_eq(over.get_child_count(), had, "used again")
