@@ -56,10 +56,18 @@ func update_boss(f: BossFight, moves: TorqueMoves) -> void:
 	pose.travel(h.pos)
 	_select_pose(f, moves, down)
 	draw_pose(pose, h, moved, f.now())
-	_hold_stop(moved, h)
+	var low: bool = own and TorqueLowFists.on()
+	if low and pose.attack < 0 and (air or (not moved and _planted_row < 0)):
+		_stand_low()
+	else:
+		_hold_stop(moved, h)
 	if own:  # n39 r2: a pose the attack sheet never had (TorqueActs), in its own grid
-		TorqueActs.dress(self, pose.sheets.attack, TorqueActs.act_of(f, moves))
-	if air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
+		var act: TorqueActs.Act = TorqueActs.act_of(f, moves)
+		act = TorqueLowFists.act(f, moves, act) if low else act
+		TorqueActs.dress(self, pose.sheets.attack, act)
+	if low:
+		TorqueTells.dress(self, pose.sheets.attack, f)
+	if not low and air and pose.attack < 0 and texture.resource_path == pose.sheets.walk:
 		frame_coords.y = STRIDES[gait.bounds % STRIDES.size()]
 	_place_card(f, moves, down)
 	weight.follow(self, f)  # n43: his limbs travel from the last drawing to this one
@@ -81,6 +89,16 @@ func _select_pose(f: BossFight, moves: TorqueMoves, down: int) -> void:
 	pose.attack = rest_row(f, moves.heat.state == TorqueHeat.State.VENT, pose.attack)
 	if moves.squaring_up(f) or down >= 0:
 		pose.attack = REAR
+	if TorqueLowFists.on() and down < 0:
+		pose.attack = TorqueLowFists.rest(f, moves, tell, pose.attack)
+
+
+## n45: off a walk the walk sheet's drawing stands on the cell's own ground line and goes with him.
+func _stand_low() -> void:
+	if texture.resource_path != pose.sheets.walk:
+		return
+	frame_coords.y = TorqueLowFists.boots(gait.kind, gait.bounds)
+	_planted_row = -1  # a halt after a skip stays on this drawing's own ground, not the walk's
 
 
 func _place_card(f: BossFight, moves: TorqueMoves, down: int) -> void:

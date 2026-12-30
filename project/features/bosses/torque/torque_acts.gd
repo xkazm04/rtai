@@ -97,16 +97,21 @@ static func sheet() -> Texture2D:
 ## path) and the fight is in an act, the act's cell of the same facing takes its place. The
 ## card configures itself afresh for its next pose (CastFarCard.draw_pose).
 static func dress(card: Sprite2D, attack: String, act: Act) -> void:
-	var tex: Texture2D = sheet()
-	if act == Act.NONE or tex == null or card.texture == null:
+	if act != Act.NONE:
+		lay(card, attack, sheet(), ROWS, int(act))
+
+
+## Row `row` of `tex` (`rows` of them, the attack sheet's columns, taller cells) on that cell.
+static func lay(card: Sprite2D, attack: String, tex: Texture2D, rows: int, row: int) -> void:
+	if tex == null or card.texture == null:
 		return
 	if card.texture.resource_path != attack or card.texture.get_width() != tex.get_width():
 		return
 	var col: int = card.frame_coords.x
 	var taller: float = (
-		float(tex.get_height()) / ROWS - float(card.texture.get_height()) / card.vframes
+		float(tex.get_height()) / rows - float(card.texture.get_height()) / card.vframes
 	)
 	card.texture = tex
-	card.vframes = ROWS
-	card.frame_coords = Vector2i(col, int(act))
+	card.vframes = rows
+	card.frame_coords = Vector2i(col, row)
 	card.offset.y -= taller  # the headroom is over his head: the feet stay on the foot point

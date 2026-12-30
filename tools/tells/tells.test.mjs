@@ -15,6 +15,8 @@ test('arguments', () => {
   const p = parseArgv(['shoot', 'riot_cop', 'king:2', '--seed=3']);
   assert.deepEqual([p.verb, p.kinds, p.o.seed], ['shoot', ['riot_cop', 'king:2'], 3]);
   assert.match(parseArgv(['shoot', '--sed=3']).error, /--sed=3/);
+  const w = parseArgv(['shoot', 'king:1', '--with=--b=on,--c=off']).o;
+  assert.deepEqual(launch('king:1', CASES, w, 'C:/x').flags.slice(-3), ['--a=on', '--b=on', '--c=off']);
 });
 
 test('a foe comes as a crowd of his kind, a boss in his phase', () => {
