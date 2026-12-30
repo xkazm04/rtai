@@ -6,15 +6,19 @@ extends Node
 ## went behind a crate row or a dumpster, a boss arena's dressing 8-9 ms at tick 33.
 ## Behind the load: every strip is asked of the loader's threads and the outlines are traced (they
 ## need the picture back from the graphics card, which waits for it in the middle of a fight).
-## Then, while the camera still stands at the play pitch: one strip a frame is collected, and the
-## boss pitch's set is put together from them.
+## Then, before the art turns to the boss pitch: the strips are collected, a little a frame, and
+## that pitch's set is put together from them.
 
 const KEYS: PackedStringArray = ["art", "print_art"]
+
+## Collecting may take this much of a frame: all 80 strips must be in before the turn at tick 32.
+const COLLECT_US: int = 1500
 
 var floor_view: ArenaFloorView = null
 var _asked: PackedStringArray = PackedStringArray()
 ## Collected strips, held until the sets are made (a dressing's: until its own load finds them).
 var _held: Array[Resource] = []
+var _frames: int = 0
 
 
 static func attach(host: Node, floor_now: ArenaFloorView) -> void:
@@ -30,28 +34,35 @@ func _ready() -> void:
 		return
 	var t0: int = Time.get_ticks_usec()
 	var arts: PackedStringArray = WarmArts.arts()
+	var high: Array[ArenaStation.Prop] = tall(arena)
+	for art: String in arts:
+		_ask_props(art, high)  # first in the threads' queue: the load waits for these
+	for art: String in arts:
+		trace(high, art)
 	for art: String in arts:
 		_ask_props(art)
 	_ask_dressing(floor_view.get_parent(), WarmArts.boss_art())
-	for art: String in arts:
-		trace(tall(arena), art)
 	Log.info("arena", "props ahead: %d us" % (Time.get_ticks_usec() - t0))
 
 
 func _process(_delta: float) -> void:
-	for i: int in _asked.size():
+	_frames += 1
+	var until: int = Time.get_ticks_usec() + COLLECT_US
+	for i: int in range(_asked.size() - 1, -1, -1):
 		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(
 			_asked[i]
 		)
 		if status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			_held.append(ResourceLoader.load_threaded_get(_asked[i]))
 			_asked.remove_at(i)
+		if Time.get_ticks_usec() > until:
 			return
 	if not _asked.is_empty():
 		return
 	for art: String in WarmArts.arts():
 		@warning_ignore("return_value_discarded")
 		PropCards.of_art(art)
+	Log.info("arena", "props ahead: both pitches ready at frame %d" % _frames)
 	set_process(false)  # stays in the tree: it holds the dressing's strips
 
 
@@ -84,9 +95,16 @@ static func trace(props: Array[ArenaStation.Prop], art: String) -> void:
 		PropCardPolys.of(cards, card, ground, Rect2(Vector2.ZERO, Vector2.ONE))
 
 
-func _ask_props(art: String) -> void:
+## The strips of `only` these props (empty: of every one) under `art`.
+func _ask_props(art: String, only: Array[ArenaStation.Prop] = []) -> void:
 	var props: Dictionary = PropCards.table().get("props", {})
-	for row: Dictionary in props.values():
+	var cards: Array = props.keys()
+	if not only.is_empty():
+		cards = only.map(
+			func(p: ArenaStation.Prop) -> String: return PropCards.ARENA_KIND.get(p.kind, "")
+		)
+	for card: String in cards:
+		var row: Dictionary = props.get(card, {})
 		for key: String in KEYS:
 			_ask(str(row.get(key, "")).replace("<art>", art))
 
