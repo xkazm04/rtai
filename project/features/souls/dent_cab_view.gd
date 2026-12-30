@@ -42,6 +42,11 @@ static func driver_alpha(since_press: int) -> float:
 	return 1.0 - smoothstep(0.0, GhostDeployBody.APPEAR_TICKS, float(since_press))
 
 
+## The driver's sheet is decoded (GhostDeployWarm waits for it).
+func ready_to_show() -> bool:
+	return _driver.ready_to_show()
+
+
 ## A nearest-car change can precede commitment by only two ticks. Keep
 ## the existing reach and accelerate it into the wheel on the press.
 static func buckle(age: int, pressing: int) -> float:

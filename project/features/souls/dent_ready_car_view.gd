@@ -40,6 +40,22 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
+## GhostDeployWarm's turn: the driver drawn once on a puppet car at Rivet's feet, at a trace of
+## alpha, heading `head` (down: the bent card; up: the rear view with its own arms). False while his
+## sheet is still on its way. The next frame's _process puts him away.
+func warm(head: Vector2) -> bool:
+	if _driver == null or _car != null:
+		return true
+	if not _driver.ready_to_show():
+		return false
+	var at: Vector2 = host.stage.arena.rivet.pos
+	var car: VehicleBody = VehicleBody.new(0, VehicleProfile.new(), at, head)
+	_driver.follow(car, host.stage.pilot.ghosts.deploy, host.stage.tick, true)
+	_driver.modulate.a = GhostDeployWarm.TRACE
+	show()
+	return true
+
+
 ## Dent is Rivet's and his drop would deploy on a press now (his number key works whichever
 ## soul is selected).
 static func ready_for(ghosts: GhostPilot) -> bool:

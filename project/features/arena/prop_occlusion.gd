@@ -58,8 +58,7 @@ static func for_view(view: CollectCallView) -> void:
 		attach(view.city_view.actor_layer(), floor_view, null)
 
 
-## Adds the occluder over the actors on `layer` under a tilted view; else nothing. `print_mat` is
-## the actor layer's per-item print (null on the city's actor layer, which the floor sits on).
+## The occluder over the actors on `layer` under a tilt, else nothing; `print_mat`: their print.
 static func attach(layer: Node, floor_view: ArenaFloorView, print_mat: Material) -> void:
 	if not ViewMode.shared().occlude or floor_view == null:
 		return
@@ -71,6 +70,7 @@ static func attach(layer: Node, floor_view: ArenaFloorView, print_mat: Material)
 	o.z_index = RenderLayers.z(&"roof_occluders")
 	o.process_priority = 101  # after RigDepthSort has set this frame's z: FRONT_DZ goes on top
 	layer.add_child(o)
+	PropAhead.warm(floor_view.stage as ArenaStage)  # n45
 
 
 func _process(_delta: float) -> void:

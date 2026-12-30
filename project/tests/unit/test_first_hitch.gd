@@ -1,0 +1,54 @@
+extends GutTest
+## n45 first-hitch: what the start of a fight makes ahead, so that nothing is made on a first use.
+
+
+func after_each() -> void:
+	TextureThreads.override = -1
+
+
+func test_both_pitches_keep_their_props() -> void:
+	var play: PropCards = PropCards.of_art("p70")
+	var boss: PropCards = PropCards.of_art("p55")
+	assert_not_null(play)
+	assert_ne(play, boss)
+	assert_same(PropCards.of_art("p70"), play, "the swap back builds nothing")
+	assert_same(PropCards.of_art("p55"), boss)
+
+
+func test_the_outlines_are_traced_ahead_for_each_pitch() -> void:
+	PropCardPolys._unit_cache.clear()
+	var stations: ArenaStations = ArenaStations.new()
+	var arena: ArenaStage = ArenaStage.new(ArenaPlan.shipped(), stations)
+	var station: ArenaStation = ArenaStation.new()
+	for kind: String in ["cover_low", "cover_high", "cone"]:
+		var p: ArenaStation.Prop = ArenaStation.Prop.new()
+		p.kind = kind
+		p.size = Vector2(3.0, 1.0)
+		station.props.append(p)
+	stations.stations.append(station)
+	PropAhead.warm(arena)
+	assert_eq(
+		PropCardPolys._unit_cache.size(), 2 * WarmArts.arts().size(), "a crate row and a dumpster"
+	)
+
+
+func test_only_soul_sheets_in_use_get_a_twin() -> void:
+	var dir: String = GhostDrawn.ART_DIR
+	var sheet: Texture2D = load(dir.path_join("p70/dent_sp_act.png"))
+	assert_not_null(sheet)
+	for path: String in GhostSheetsAhead.twins("p70", "p55"):
+		assert_true(ResourceLoader.exists(path))
+		assert_true(ResourceLoader.has_cached(path.replace("/p55/", "/p70/")), path)
+	assert_eq(GhostSheetsAhead.twins("p55", "p55").size(), 0, "already at the boss pitch")
+
+
+func test_nothing_is_asked_before_the_camera_eases() -> void:
+	if WarmArts.boss_art().is_empty():
+		pass_test("this view does not ease")
+		return
+	TextureThreads.override = 1
+	var ahead: GhostSheetsAhead = GhostSheetsAhead.new()
+	assert_false(ahead.step(ViewMode.shared()), "it waits for a boss")
+	assert_false(ahead._asked)
+	TextureThreads.override = 0
+	assert_true(ahead.step(ViewMode.shared()), "no threads: nothing to wait for")

@@ -52,6 +52,11 @@ func _process(_delta: float) -> void:
 		set_process(false)
 
 
+## His sheet is here: showing him decodes nothing.
+func ready_to_show() -> bool:
+	return _pending.is_empty() or StreetStrips.collect_if_ready(_pending)
+
+
 ## The centre of the wheel along the hood axis, in metres from the shadow.
 static func mount_m(art: int) -> float:
 	match VehicleProfile.archetype_of_variant(art, false):
