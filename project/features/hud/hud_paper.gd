@@ -7,6 +7,12 @@ static var _art: HudArt = null
 
 
 static func draw(ci: CanvasItem, r: Rect2) -> void:
+	var a: HudArt = art()
+	HudView.nine(ci, a.texture(a.memo_art), r, a.memo_margin_px, a.memo_scale)
+
+
+## The shared HudArt (n45 roam-health: the city's vitals card draws its numerals from it).
+static func art() -> HudArt:
 	if _art == null:
 		_art = HudArt.new()
-	HudView.nine(ci, _art.texture(_art.memo_art), r, _art.memo_margin_px, _art.memo_scale)
+	return _art
