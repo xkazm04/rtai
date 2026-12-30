@@ -44,3 +44,14 @@ The "on" figure is read at the point the drawing is locked to; the unit test che
 - On, first version: bumped, drops into a wide low squat with his arms out, "about 75 %" sure he is knocked off
   balance and catches himself; but the squat stood still for three frames and "could also read as a deliberate
   crouch". So the knees now give and push up, the shoulders swing on and back, and the hold is shorter.
+- A second reader on that version: a squat "held, symmetrical", only 45 % that it is a stumble. So the jolt and the step
+  now have 14 of the 27 ticks, the catch 7, and a shove up or down the screen tips his shoulders to one side.
+- A third reader on the final version (strip that follows the man): "shoulders him aside, so he stumbles with his arms
+  flung out, catches his balance in a low wide-legged squat, and then gets back into a ready stance", 80 %. The squat
+  is still named as what could mislead. A fourth reader on the same strip with the switch off also guessed "a brief
+  stumble", 70 %, or a duck, because Rivet's legs hide him.
+
+## Only drawn
+
+Gauntlet, rushing bot, seed 60, windowed: a running hash of the stage's state is the same off and on at tick 2160
+(386054887), with 0 and 2 stumbles drawn (`shove_census --census-out`).
