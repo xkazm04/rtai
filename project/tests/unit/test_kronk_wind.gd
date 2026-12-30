@@ -94,3 +94,25 @@ func test_off_every_pose_is_the_old_one() -> void:
 	assert_almost_eq(KronkPoses.claw(_fight).z, KronkPoses.CLAW_H_M, 0.001)
 	assert_false(KronkWind.rigid(_fight))
 	assert_eq(KronkWind.sag(_fight), 0.0)
+
+
+## A cultist who strikes behind him thins the giant out; one who only walks there does not.
+func test_he_is_drawn_thin_over_a_striking_cultist() -> void:
+	var view: KronkBodyView = autofree(KronkBodyView.new())
+	var spec: BossSpec = BossSpec.shipped(&"kronk_cultist")
+	var man: BossFight = BossFight.new(
+		spec, RngRegistry.new(3).stream(spec.rng), Vector2(0.0, -3.0)
+	)
+	man.attack = spec.attacks[&"swipe"]
+	var cult: KronkCult = autofree(KronkCult.new())
+	cult.view = view
+	view.fight = _fight
+	view.adds = BossAdds.new()
+	view.adds.fights.append(man)
+	view._cult = cult
+	cult.step(30)
+	assert_eq(KronkCult.veil(view), 0.0, "he only walks")
+	man.state = BossFight.State.ACTIVE
+	cult.step(30)
+	assert_almost_eq(KronkCult.veil(view), KronkCult.THIN, 0.01)
+	assert_almost_eq(KronkCarriage.shade(_fight, KronkCult.veil(view)).a, 0.5, 0.01)

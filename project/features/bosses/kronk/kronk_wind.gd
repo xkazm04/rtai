@@ -21,6 +21,7 @@ const RELEASE: int = 3
 ## The magnet drags on the ground through the swing and lies there for LIE_K of the recovery.
 const LOW_M: float = 0.45
 const LIE_K: float = 0.62
+const TILT: float = 0.38
 ## The raised claw: round from the aim (rad), out and up (m); hanging spent, and at rest as ever.
 const CLAW_BACK: float = 2.25
 const CLAW_OUT_M: float = 2.9
@@ -91,6 +92,14 @@ static func spent(f: BossFight) -> float:
 ## The same with the switch: how far the magnet of a hurl or a pull has sunk to the ground.
 static func sag(f: BossFight) -> float:
 	return spent(f) if on() else 0.0
+
+
+## A magnet that lies there has fallen over, away from him: nobody holds it ready.
+static func tilt(f: BossFight) -> float:
+	if not on() or f.state != BossFight.State.RECOVER or f.attack == null:
+		return 0.0
+	var side: float = -1.0 if KronkPoses.magnet(f).x < f.body.pos.x else 1.0
+	return side * TILT * smoothstep(0.0, 8.0, float(f.t)) * spent(f)
 
 
 ## Where the magnet is in a swing: ground x, y and height (m).
