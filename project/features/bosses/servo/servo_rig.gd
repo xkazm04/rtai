@@ -56,6 +56,7 @@ var _shift: ServoShift = ServoShift.new()
 var _spine: ServoSpine = ServoSpine.new()
 var _wings: ServoWings = ServoWings.new()
 var _pad: ServoPad = ServoPad.new()
+var _swing: ServoSwing = ServoSwing.new()  # n45: his blows travel (--servo-look-n45)
 
 
 func _ready() -> void:
@@ -81,7 +82,9 @@ func pose(p_tick: int) -> void:
 	if fight.now() != _sim_tick:  # a held frame (hit-stop) moves nothing
 		_sim_tick = fight.now()
 		hover.step(fight, _sim_tick)
-		legs.step(fight.body.pos, fight.body.facing, hover.level, _sim_tick)
+		_swing.step(fight)
+		var faced: Vector2 = fight.body.facing.rotated(ServoSwing.flip(fight))
+		legs.step(fight.body.pos, faced, hover.level, _sim_tick)
 		meter.step(fight.body.pos, fight.body.facing, legs, hover)
 		if meter.ticks % ServoGaitMeter.LOG_TICKS == 0 or _down() == 0:
 			Log.info("bosses", meter.line(legs, hover))
@@ -113,7 +116,7 @@ func _low() -> int:
 
 
 func _draw() -> void:
-	var fwd: Vector2 = ServoKneel.topple(fight, ServoStrike.turn(fight, fight.body.facing))
+	var fwd: Vector2 = ServoKneel.topple(fight, _swing.facing(fight))
 	fwd = ServoRecoil.facing(fight, fwd)  # n39 r2: the counter-strike spins him
 	var dt: int = _down()
 	var low: int = _low()
@@ -145,6 +148,8 @@ func _pads(o: Vector2, fwd: Vector2, low: int) -> void:
 	_pad.tint = _tint_now
 	for s: float in [-1.0, 1.0]:
 		var pad_at: Vector2 = o + ServoStrike.pad(fight, s * pad_w, fwd, side)
+		if _swing.side_of(fight) == s and low < 0:
+			pad_at = _swing.pad(fight, s, o, fwd)
 		pad_at += ServoRecoil.pad(fight, stance, s, fwd)
 		hover.draw_wash(self, pad_at, px, fight, s)
 		var pad: Vector2 = pad_at + up * 0.5 + up1 / ServoArt.STAND_M * high
@@ -173,7 +178,8 @@ func _upper(o: Vector2, fwd: Vector2, dt: int, low: int) -> void:
 		_fall.spill(self, rack, dt, _wings.points(o, fwd))
 		_fall.crashes(self, (fight.moves as ServoMoves).crashes, dt)
 	_part(&"torso", o + fwd * 0.3, fwd.angle() - PI / 2, k, tint)
-	var head_rot: float = (fight.aim if _stage(&"windup", false) else fwd).angle() - PI / 2
+	var ahead: bool = _stage(&"windup", false) and ServoSwing.flip(fight) == 0.0
+	var head_rot: float = (fight.aim if ahead else fwd).angle() - PI / 2
 	if low >= 0:
 		head_rot += ServoFall.head_droop(low)
 	var head_m: float = (1.2 if low < 0 else 1.0) + ServoRecoil.head_m(fight, stance)
@@ -221,7 +227,8 @@ func _lean() -> float:
 		return 0.0
 	var a: BossAttack = fight.attack
 	if fight.state == BossFight.State.WINDUP:
-		return ServoStrike.lean(fight, minf(float(fight.t) / maxi(a.windup, 1), 1.0))
+		var told: float = ServoStrike.lean(fight, minf(float(fight.t) / maxi(a.windup, 1), 1.0))
+		return lerpf(told, 0.3, ServoStrike.hit_k(fight))
 	if fight.state == BossFight.State.ACTIVE:
 		return 0.3
 	if fight.state == BossFight.State.RECOVER:

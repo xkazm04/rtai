@@ -81,12 +81,15 @@ static func reach(f: BossFight, s: float, fwd: Vector2, side: Vector2) -> Vector
 		return side * s * SPIN_OUT_M * maxf(k, hit) - fwd * BACK_M * maxf(k, hit)
 	if f.attack.id == HOP or f.attack.id == VAULT:
 		if BossPoseFlag.on():
-			return (-fwd * VAULT_BACK_M + side * s * VAULT_OUT_M) * k
+			return (-fwd * VAULT_BACK_M + side * s * VAULT_OUT_M) * k * (1.0 - hit)
 		return -side * s * HOP_IN_M * k
 	if f.attack.id == SLAM:
 		return _slam(f, s, fwd, side, k, hit)
 	if f.attack.id == BACKSTEP:
 		return fwd * BLOW_M * maxf(k, hit)
+	if ServoSwing.on() and f.attack.shape == BossAttack.Shape.CHARGE:  # n45: he rams with both pads
+		var ram: Vector2 = fwd * ServoSwing.RAM_AHEAD_M - side * s * ServoSwing.RAM_IN_M
+		return (-side * s * DASH_IN_M * k).lerp(ram, hit)
 	if f.attack.id == DASH and f.state == BossFight.State.WINDUP:
 		return -side * s * DASH_IN_M * k
 	if f.attack.id == LANCE and s > 0.0:
@@ -113,7 +116,7 @@ static func _slam(
 static func lift(f: BossFight) -> float:
 	if f.attack == null or f.attack.id != SLAM or f.state != BossFight.State.WINDUP:
 		return 0.0
-	return SLAM_UP_M * _tell_k(f)
+	return SLAM_UP_M * _tell_k(f) * (1.0 - _hit_k(f))
 
 
 ## The rig's facing: turned once round through the spin's active window and the first ticks of
@@ -141,10 +144,13 @@ static func _tell_k(f: BossFight) -> float:
 	return sqrt(clampf(float(f.t) / float(span), 0.0, 1.0))
 
 
-## 1 in the active window, easing back to 0 over the recovery.
+## 1 in the active window, easing back to 0 over the recovery. n45: rising to it through the last
+## ticks of the tell (ServoSwing.share; 0 there with the switch off).
 static func _hit_k(f: BossFight) -> float:
+	if f.state == BossFight.State.WINDUP:
+		return ServoSwing.share(f)
 	if f.state == BossFight.State.ACTIVE:
-		return 1.0
+		return ServoSwing.share(f) if ServoSwing.on() else 1.0
 	if f.state == BossFight.State.RECOVER:
 		return maxf(1.0 - float(f.t) / float(maxi(f.attack.recovery, 1)), 0.0)
 	return 0.0
