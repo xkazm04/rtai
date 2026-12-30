@@ -59,7 +59,7 @@ func after_each() -> void:
 
 
 func test_off_there_is_no_beat() -> void:
-	LaunchArgs.parse(PackedStringArray())
+	LaunchArgs.parse(PackedStringArray(["--boss-beat-n45=off"]))
 	assert_null(BossBeat.enrol(_king()))
 
 
