@@ -65,8 +65,9 @@ func test_too_many_and_the_furthest_goes_first() -> void:
 	assert_eq(remains.left[0].at.x, 40.5, "the oldest, nearer, still lies there")
 
 
-func test_the_dead_stay_in_every_launch_but_the_before() -> void:
+func test_the_dead_stay_with_the_switch_and_go_with_the_whole_night_off() -> void:
+	LaunchArgs.parse(PackedStringArray(["--bystander-steps-n45=on"]))
 	assert_true(CrowdRemains.on())
-	LaunchArgs.parse(PackedStringArray(["--bystander-steps-n45=off"]))
-	assert_false(CrowdRemains.on())
+	LaunchArgs.parse(PackedStringArray(["--n45=off"]))
+	assert_false(CrowdRemains.on(), "--n45=off is the game as it was")
 	LaunchArgs.parse(PackedStringArray([]))

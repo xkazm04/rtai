@@ -30,7 +30,7 @@ var _clips: PackedInt32Array = PackedInt32Array()
 
 
 static func on() -> bool:
-	return LaunchArgs.value(FLAG) != "off"  # it only draws, so it needs no switch of its own
+	return LaunchArgs.on(FLAG)
 
 
 ## Under the living of `rigs` and of the crowd `people`, whose sheet and material it shares.
