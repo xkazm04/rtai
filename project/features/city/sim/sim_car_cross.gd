@@ -4,8 +4,7 @@ extends RefCounted
 ## car_cross.cpp, op for op). The first car of a lane enters when its exit has room for it and
 ## nobody whose way crosses its own is inside; ways that do not cross share the junction; the
 ## longest waiting goes first. Cars use t1 (the side it came from), t2 (s it could go but others
-## were in) and sx (s its exit was full). Also the look ahead for a junction and
-## the turn back at a dead end.
+## were in) and sx (s its exit was full). Also the turn back at a dead end.
 
 const CLEAR_M: float = 6.5  # this far past the centre its tail is off the crossing lanes
 const TURN_S: float = 4.0  # a car that waited this long is let in before later ones
@@ -19,12 +18,14 @@ var cap: float = NO_CAP
 var _s: CitySimState
 var _h: CitySimHash
 var _r: CitySimCarRoute
+var _pass: CitySimCarPass
 
 
 func _init(state: CitySimState, hash_grid: CitySimHash, route: CitySimCarRoute) -> void:
 	_s = state
 	_h = hash_grid
 	_r = route
+	_pass = CitySimCarPass.new(state, hash_grid)
 
 
 ## Before the route's plan(): how far ahead it looks, and false while the car waits to turn back at
@@ -48,10 +49,11 @@ func _ahead(x: float, y: float) -> float:
 
 ## At a dead end: true once the other lane is free to turn back into; until then it rolls up to it.
 func _turn_back(i: int, x: float, y: float) -> bool:
-	if lane_free([x, y, _s.lane[i] - 2.0 * CitySimState.LANE_OFF[_r.d], -9.0, 26.0], i):
-		return true
-	var near: bool = _s.tile_at(x + _r.ddx * 12.0, y + _r.ddy * 12.0) == SimConst.T_VOID
-	cap = 0.0 if near else 4.0
+	var other: float = _s.lane[i] - 2.0 * CitySimState.LANE_OFF[_r.d]
+	if not _pass.obst_in([x, y, other, -14.0, 8.0], _r):
+		if lane_free([x, y, other, -16.0, 26.0], i):
+			return true
+	cap = 0.0 if _s.tile_at(x + _r.ddx * 12.0, y + _r.ddy * 12.0) == SimConst.T_VOID else 4.0
 	return false
 
 
@@ -111,11 +113,31 @@ func room(i: int) -> bool:
 			continue
 		var e: float = (_s.px[j] - _s.jx[i]) * nx + (_s.py[j] - _s.jy[i]) * ny
 		var lat: float = absf((_s.py[j] if horiz else _s.px[j]) - _s.nlane[i])
+		if _coming(i, j) and (_s.dir[j] != nd or (e < 5.0 and _s.v[j] < 4.0)):
+			return false
 		if lat >= 1.8 or e <= -4.0 or e >= ROOM_M:
 			continue
-		if e > 5.0 if _s.dir[j] != nd else _s.v[j] < (4.0 if e < 13.0 else 1.5):
+		if e > 5.0 if _s.dir[j] != nd else _s.v[j] < (4.0 if e < 13.0 else 3.0):
 			return false
 	return true
+
+
+## Car j is let in for car i's exit: until it is there it takes the room.
+func _coming(i: int, j: int) -> bool:
+	var here: bool = _s.jx[j] == _s.jx[i] and _s.jy[j] == _s.jy[i]
+	return here and _s.res[j] >= 0 and _s.ndir[j] == _s.ndir[i]
+
+
+## The street in direction dir ends at the city's edge before the next junction: few turn into it.
+static func blind(s: CitySimState, icx: float, icy: float, dir: int) -> bool:
+	for k: int in range(2, 18):
+		var dx: float = CitySimState.DX[dir] * 8.0 * k
+		var t: int = s.tile_at(icx + dx, icy + CitySimState.DY[dir] * 8.0 * k)
+		if t == SimConst.T_INTER:
+			return false
+		if t == SimConst.T_VOID:
+			return true
+	return false
 
 
 ## A car whose way crosses this one's is in the junction, or has waited longer for it.

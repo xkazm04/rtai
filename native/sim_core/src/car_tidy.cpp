@@ -68,6 +68,11 @@ double CityCore::tidy_behind(Car &c, int j) {
 			(flags_[j] & F_PASSING) == 0) {
 		return maxf(0.0, lead + (al - GAP_M) * 1.4);
 	}
+	// one that turns back at the dead end ahead: its tail still swings through this lane
+	if (straight && dir_[j] == (c.d + 2) % 4 && ndir_[j] < 0 && turn > -0.97 && lat >= LANE_HALF_M &&
+			lat < 4.5 && al > 0.0 && al < 14.0) {
+		return maxf(0.0, al - 9.0) * 1.4;
+	}
 	if (straight && lat < LANE_HALF_M && turn < -0.5 && al > 0.0 && al < 26.0) {
 		// the one passing has the way until it is back in its lane
 		bool out = std::fabs((c.d == 0 || c.d == 2 ? c.y : c.x) - lane_[c.i]) > 1.0;

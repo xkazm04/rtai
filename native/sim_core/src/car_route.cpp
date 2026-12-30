@@ -89,13 +89,14 @@ void CityCore::car_plan(Car &c, double tgx, double tgy) {
 int CityCore::car_pick(const Car &c, double icx, double icy, double tgx, double tgy) {
 	int d = c.d;
 	int cand[3] = {(d + 1) % 4, d, (d + 3) % 4};
-	const double wts[3] = {0.25, 0.5, 0.25};
+	double wts[3] = {0.25, 0.5, 0.25};
 	bool ok[3] = {false, false, false};
 	double sumw = 0.0;
 	for (int k = 0; k < 3; k++) {
 		int t = tile_at(icx + DX[cand[k]] * CAR_EXIT_PROBE, icy + DY[cand[k]] * CAR_EXIT_PROBE);
 		if (t == road_of(cand[k])) {
 			ok[k] = true;
+			if (c.tidy && cross_blind(icx, icy, cand[k])) wts[k] *= 0.25;
 			sumw += wts[k];
 		}
 	}

@@ -102,6 +102,9 @@ func _behind(i: int, j: int) -> float:
 		return maxf(0.0, maxf(0.0, _s.v[j] * turn) + (al - GAP_M) * 1.4)
 	if _straight and _joins(i, j) and lat < 6.0 and al > 0.0 and al < 20.0:
 		return maxf(0.0, maxf(0.0, _s.v[j] * turn) + (al - GAP_M) * 1.4)
+	if _straight and turn > -0.97 and _turns_back(j) and lat >= LANE_HALF_M and lat < 4.5:
+		if al > 0.0 and al < 14.0:
+			return maxf(0.0, al - 9.0) * 1.4
 	if _straight and lat < LANE_HALF_M and turn < -0.5 and al > 0.0 and al < 26.0:
 		# the one passing has the way until it is back in its lane
 		var at: float = _y if _r.d == 0 or _r.d == 2 else _x
@@ -113,6 +116,11 @@ func _behind(i: int, j: int) -> float:
 func _joins(i: int, j: int) -> bool:
 	var passing: bool = (_s.flags[j] & SimConst.F_PASSING) != 0
 	return _s.dir[j] == _r.d and _s.lane[j] == _s.lane[i] and not passing
+
+
+## Car j turns back at the dead end ahead: its tail still swings through this lane.
+func _turns_back(j: int) -> bool:
+	return _s.dir[j] == (_r.d + 2) % 4 and _s.ndir[j] < 0
 
 
 func _across(i: int, j: int, rx: float, ry: float) -> float:
@@ -133,7 +141,7 @@ func turn_rate(i: int, tidy: bool, hx: float, hy: float) -> float:
 	if not tidy or (_s.flags[i] & SimConst.F_PASSING) != 0 or _s.stuck[i] >= 1.0:
 		return 1.5 + _s.v[i] * 0.25
 	var back: bool = _s.ndir[i] < 0 and hx * _r.ddx + hy * _r.ddy < TURNED
-	return 0.15 + _s.v[i] * (0.9 if back else 0.5)
+	return 0.6 + _s.v[i] * (0.9 if back else 0.5)
 
 
 ## This step's junction and lane: may it enter, and the lane line it steers to.

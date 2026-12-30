@@ -8,6 +8,9 @@ extends RefCounted
 const GAP_M: float = 9.0
 ## Nor so close before a road's dead end that it cannot turn back.
 const EDGE_M: float = 16.0
+## In a street that ends before its next junction cars turn back one at a time: a lane there gets a
+## car only when this much of it is free, or both lanes fill and nobody can turn.
+const BLIND_GAP_M: float = 24.0
 
 var outside: PackedFloat64Array = PackedFloat64Array()
 var _sim: CitySimBackend = null
@@ -30,21 +33,32 @@ func take(at: Vector2, dir: int) -> bool:
 		return false
 	if not _read:
 		_read_cars()
+	var gap: float = BLIND_GAP_M if _blind(at, dir) or _blind(at, (dir + 2) % 4) else GAP_M
 	for car: Vector2 in _cars:
-		if _near(at, car):
+		if _near(at, car, gap):
 			return false
 	for k: int in range(0, outside.size() - 1, 2):
-		if _near(at, Vector2(outside[k], outside[k + 1])):
+		if _near(at, Vector2(outside[k], outside[k + 1]), GAP_M):
 			return false
 	@warning_ignore("return_value_discarded")
 	_cars.append(at)
 	return true
 
 
+## The road runs out of the city in direction dir before it meets a junction.
+func _blind(at: Vector2, dir: int) -> bool:
+	var step: Vector2 = Vector2(CitySpawner.DX[dir], CitySpawner.DY[dir]) * SimConst.TILE_M
+	for k: int in range(0, 16):
+		var t: int = _sim.tile_at(at.x + step.x * k, at.y + step.y * k)
+		if t == SimConst.T_INTER or t == SimConst.T_VOID:
+			return t == SimConst.T_VOID
+	return false
+
+
 ## A lane is 4 m from the next: a car in the oncoming lane is not in the way.
-static func _near(a: Vector2, b: Vector2) -> bool:
+static func _near(a: Vector2, b: Vector2, gap: float) -> bool:
 	var d: Vector2 = (a - b).abs()
-	return maxf(d.x, d.y) < GAP_M and minf(d.x, d.y) < 3.0
+	return maxf(d.x, d.y) < gap and minf(d.x, d.y) < 3.0
 
 
 func _read_cars() -> void:

@@ -249,6 +249,7 @@ private:
 	bool cross_first(const Car &c, double dist);      // car_cross.cpp
 	bool cross_room(const Car &c);                    // car_cross.cpp
 	bool cross_taken(const Car &c);                   // car_cross.cpp
+	bool cross_blind(double icx, double icy, int d) const;  // car_cross.cpp
 	static bool cross_apart(int a, int n, int b, int m);  // car_cross.cpp
 	void projectiles(double dt);                      // projectiles.cpp
 	bool projectile_sub(int k, double &x, double &y, double h);

@@ -25,7 +25,8 @@ double CityCore::tidy_ahead(const Car &c) const {
 
 // At a dead end: true once the other lane is free to turn back into; until then it rolls up to it.
 bool CityCore::tidy_turn_back(Car &c) {
-	if (tidy_free(c, lane_[c.i] - 2.0 * LANE_OFF[c.d], -9.0, 26.0)) return true;
+	double other = lane_[c.i] - 2.0 * LANE_OFF[c.d];
+	if (!car_obst_in(c, other, -14.0, 8.0) && tidy_free(c, other, -16.0, 26.0)) return true;
 	bool near = tile_at(c.x + c.ddx * 12.0, c.y + c.ddy * 12.0) == T_VOID;
 	c.cap = near ? 0.0 : 4.0;
 	return false;
@@ -87,10 +88,26 @@ bool CityCore::cross_room(const Car &c) {
 		if (j == i || alive_[j] == 0 || (kind_[j] != K_CAR && kind_[j] != K_PCAR)) continue;
 		double e = (px_[j] - jx_[i]) * DX[nd] + (py_[j] - jy_[i]) * DY[nd];
 		double lat = std::fabs((horiz ? py_[j] : px_[j]) - nlane_[i]);
+		// one let in for the same exit and not there yet takes the room, unless it is on its way
+		if (res_[j] >= 0 && jx_[j] == jx_[i] && jy_[j] == jy_[i] && ndir_[j] == nd &&
+				(dir_[j] != nd || (e < 5.0 && v_[j] < 4.0))) {
+			return false;
+		}
 		if (lat >= 1.8 || e <= -4.0 || e >= ROOM_M) continue;
-		if (dir_[j] != nd ? e > 5.0 : v_[j] < (e < 13.0 ? 4.0 : 1.5)) return false;
+		if (dir_[j] != nd ? e > 5.0 : v_[j] < (e < 13.0 ? 4.0 : 3.0)) return false;
 	}
 	return true;
+}
+
+// The street out of the junction in direction d ends (the city's edge) before the next junction:
+// few cars turn into it, or it fills up with cars that turn back.
+bool CityCore::cross_blind(double icx, double icy, int d) const {
+	for (int k = 2; k < 18; k++) {
+		int t = tile_at(icx + DX[d] * 8.0 * k, icy + DY[d] * 8.0 * k);
+		if (t == T_INTER) return false;
+		if (t == T_VOID) return true;
+	}
+	return false;
 }
 
 // A car whose way crosses this one's is in the junction, or has waited longer for it.

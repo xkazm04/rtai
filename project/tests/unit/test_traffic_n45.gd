@@ -113,6 +113,33 @@ func test_no_car_appears_on_another_or_on_a_service_car() -> void:
 	assert_false(spots.take(Vector2(CAM.x + 15.0, LANE), E), "on the one just placed")
 
 
+## The test's chunks end at x 512, the last junction is at 460: a street that ends.
+func test_a_street_that_ends_gets_few_cars() -> void:
+	var spots: CitySpawnSpots = CitySpawnSpots.new(_sim(1))
+	spots.begin()
+	assert_true(spots.take(Vector2(CAM.x + 6.0, LANE), E))
+	assert_true(spots.take(Vector2(CAM.x - 9.0, LANE), E), "15 m apart in a through street")
+	assert_true(spots.take(Vector2(490.0, LANE), E))
+	assert_false(spots.take(Vector2(475.0, LANE), E), "15 m apart where the cars turn back")
+
+
+func test_a_car_turns_back_clear_of_what_stands_in_the_other_lane() -> void:
+	var sim: CitySimRef = _sim(1)
+	var parked: Vector2 = Vector2(478.0, LANE - 4.0)
+	sim.set_obstacles(PackedFloat64Array([parked.x, parked.y]))
+	_car(sim, 470.0)
+	var least: float = INF
+	var back: bool = false
+	for i: int in 500:
+		sim.step(SimClock.TICK_DT, 480.0, LANE, 480.0, LANE)
+		var s: PackedFloat64Array = sim.snapshot()
+		if s[6] < -0.9 and not back:
+			back = true
+			least = Vector2(s[4], s[5]).distance_to(parked)
+	assert_true(back, "it turned back")
+	assert_gt(least, 6.0, "and not onto the parked car")
+
+
 func test_init_is_the_old_traffic() -> void:
 	var sim: CitySimRef = _sim(1)
 	sim.init(7)
