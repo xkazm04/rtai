@@ -3,19 +3,44 @@ extends Node2D
 ## Umbrellas over the city's own crowd (n43 street): about two walkers in three put one up as the
 ## rain starts, each at his own moment, and lose it when they run or fall. The crowd sim is only
 ## read (its last snapshot); an umbrella near Rivet closes so it never covers a fight.
+## n45: each lies over its walker as he is drawn: at head height and over the parts of a full rig,
+## which stands upright; along the figure of the crowd layer, which turns with his heading; and
+## shut while a building hides him.
 
 const PX: float = SimConst.PX_PER_M
 const SHARE: float = 0.65
 const CLEAR_PX: float = 2.4 * PX
 const HEAD_PX: float = 50.0
+## Along the flat crowd figure from his spot to his head and shoulders.
+const CROWD_HEAD_PX: float = 30.0
+## A rig's parts take this many z steps over its own (RigDepthSort.STEP).
+const OVER_PARTS: int = RigDepthSort.STEP - 1
+## After RigDepthSort (100) and CityOcclusion's lift (101) have set this frame's z.
+const AFTER_DEPTH: int = 102
 const OPEN_STEP: float = 1.0 / 16.0
 const SHUT_STEP: float = 1.0 / 5.0
 
 ## How open each slot's umbrella is, 0..1; only open ones are kept.
 var open: Dictionary[int, float] = {}
+## slot -> his full rig (a CanvasItem), or null: the crowd layer draws him. Unset: all upright.
+var rig_of: Callable = Callable()
+## (feet, point) -> a building hides what is drawn there. Unset: nothing is hidden.
+var roofed: Callable = Callable()
+var _heading: Dictionary[int, Vector2] = {}
 var _at: Dictionary[int, Vector2] = {}
 var _art: Dictionary[int, StreetUmbrellaArt] = {}
 var _spare: Array[StreetUmbrellaArt] = []
+
+
+func _init() -> void:
+	process_priority = AFTER_DEPTH
+
+
+## The rigs' depth is sorted after the step: each umbrella follows its walker's this frame.
+func _process(_delta: float) -> void:
+	for slot: int in _art:
+		if _at.has(slot):
+			_lay(slot)
 
 
 ## `steps` ticks on, with the crowd's snapshot (SimConst.SNAP_STRIDE a body).
@@ -32,6 +57,8 @@ func step(snap: PackedFloat64Array, env: StreetEnv, view: Rect2, steps: int) -> 
 			var up: bool = int(snap[r + 2]) == SimConst.M_WALK and salt < SHARE
 			up = up and env.rain > 0.1 + 0.8 * salt
 			up = up and (env.rivet == StreetEnv.NOWHERE or env.rivet.distance_to(at) > CLEAR_PX)
+			_heading[slot] = Vector2(snap[r + 6], snap[r + 7])
+			up = up and not (roofed.is_valid() and roofed.call(at, over(slot, at)))
 			var k: float = open.get(slot, 0.0)
 			k = move_toward(k, 1.0 if up else 0.0, (OPEN_STEP if up else SHUT_STEP) * steps)
 			if k > 0.0:
@@ -56,7 +83,23 @@ func _show() -> void:
 	for slot: int in _at:
 		if not _art.has(slot):
 			_art[slot] = _take()
-		_art[slot].carry(slot, _at[slot] - Vector2(0.0, HEAD_PX), open[slot])
+		_lay(slot)
+
+
+## Where the umbrella of the walker with his feet at `at` lies.
+func over(slot: int, at: Vector2) -> Vector2:
+	if rig_of.is_valid() and ViewMode.shared().cards and rig_of.call(slot) == null:
+		var h: Vector2 = _heading.get(slot, Vector2.RIGHT)
+		return at + Vector2(h.y, -h.x) * CROWD_HEAD_PX
+	return at - Vector2(0.0, HEAD_PX)
+
+
+func _lay(slot: int) -> void:
+	var art: StreetUmbrellaArt = _art[slot]
+	art.carry(slot, over(slot, _at[slot]), open[slot])
+	var got: Object = rig_of.call(slot) if rig_of.is_valid() else null
+	var rig: CanvasItem = got as CanvasItem
+	art.z_index = rig.z_index + OVER_PARTS if rig != null else 0
 
 
 func _take() -> StreetUmbrellaArt:

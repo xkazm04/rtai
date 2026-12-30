@@ -78,7 +78,17 @@ static func mount_city(view: CityView, city: CitySystem) -> StreetLife:
 	life.umbrellas = StreetUmbrellas.new()
 	life.umbrellas.z_index = RenderLayers.z(&"actors") + 1
 	view.actor_layer().add_child(life.umbrellas)
+	var roofs: StreetRoofs = StreetRoofs.of(view, city)
+	if roofs != null:
+		life.umbrellas.roofed = roofs.hides
 	return life
+
+
+## The city's full rigs (slot -> rig or null), so each umbrella knows how its walker is drawn.
+static func bind_rigs(view: CityView, rig_of: Callable) -> void:
+	var life: StreetLife = view.get_node_or_null(^"StreetLife") as StreetLife
+	if life != null and life.umbrellas != null:
+		life.umbrellas.rig_of = rig_of
 
 
 ## The fight on the city's streets (quest 1, roam): its shots are heard too.
