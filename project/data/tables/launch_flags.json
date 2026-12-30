@@ -1222,6 +1222,24 @@
       "sim": false,
       "status": "live"
     },
+    "cruiser_loose_n45": {
+      "added": "2026-12-30",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 cruiser-loose",
+      "default": "off",
+      "flag": "--cruiser-loose-n45",
+      "kind": "experiment",
+      "lane": "n45-cruiser-loose",
+      "note": "A police cruiser that has driven into parked cars, a prop or a house backs out, turns and hunts on. It needs --car-loose-n45.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "cult_walk_n45": {
       "added": "2026-12-30",
       "area": "05",

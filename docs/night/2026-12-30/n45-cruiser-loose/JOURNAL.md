@@ -1,0 +1,22 @@
+# n45 cruiser-loose: journal
+
+**Seen first** (`cruiser_loose_probe`, 30 chases by car, `--n45=on`, this switch off): hunting cruisers kept to one spot for 2.5 s and more
+48 times, 246 s of the 1360 s they hunted (18 %). In 15 of them (93 s, **6.8 %**) none of six held sticks took the car 3 m away. That is
+over the brief's two in a hundred, so the work went on.
+
+**The worst thing:** in the other 33 a stick would have freed it, but a cruiser's driver has no reverse at all. With its nose on a parked
+car it stands on the gas until Rivet is 110 m away and it is taken off the street. The hull alone would not have helped much.
+
+**What will be different:** a cruiser that has hit something steams for its 1.8 s as before, backs out, goes round and hunts on. One can tell
+by the same count: 0 held, and stays hardly longer than the stall.
+
+## Errors of mine on the way
+- The first count said 0.2 % held, which would have ended the work. The probe had given the cruiser's copy Rivet's new hull. With the
+  cruisers' own six points it is 6.8 %.
+- I changed scripts while a run was still loading and threw that half of the count away.
+
+## Two ways of backing out, same seeds
+1. *Reverse with the wheel over until the road ahead is open for 9 m.* Seeds 1 to 15: held 6 to 0, stays 116 s to 80 s. It lost: watched
+   tick by tick (seeds 4, 7, 15) it backed out well, aimed at the same point through the same parked cars, hit them at 5 m/s and stalled again.
+2. *Look first* (`VehicleWayOut`): where would each of the six sticks bring the nose onto an open line, and which line is nearest to where it
+   wants to go? Then it drives 7 m down that line before the hunt has the wheel again. Kept.
