@@ -98,6 +98,7 @@ def cut(a: np.ndarray, art: str, name: str, at: tuple, face: int, size: float) -
     """The band and the hole it leaves; None where his neck is not to be seen. at: his helmet's middle and top row,
     size: his helmet against the stand's. Rust, fire and paint elsewhere on him are no band."""
     far, most, other, there = away(a, art, at, face, size)
+    most = SPEC["fars"].get(key_of(art, name, face), most)
     if "assault_rifle" in name:
         other |= wood(a)
     side = SPEC["sides"].get(key_of(art, name, face), 0.6 if "gatling" in name else SIDE)
@@ -105,7 +106,8 @@ def cut(a: np.ndarray, art: str, name: str, at: tuple, face: int, size: float) -
     other |= np.abs(np.indices(a.shape[:2])[1] - at[0]) > side * size * stand(art, face)[2][1]
     found = [cut_in(a, art, name, other | (far > most + more)) for more in FAR]
     best = next((f for f in found if f[0].sum() > SEEN[art]), None)
-    if any(box in name for box in BOXES):  # without the box, unless that takes the band too
+    steps = "gatling" in name and name.startswith(("rivet_run8", "rivet_walk"))  # SIDE is enough, and even
+    if not steps and any(box in name for box in BOXES):  # without the box, unless that takes the band too
         less = cut_in(a, art, name, other | (far > most + FAR[0]) | pale(a, art))
         if best is None or less[0].sum() > max(SEEN[art], BOXED * best[0].sum()):
             best = less

@@ -37,7 +37,7 @@ STRIPS = {
 }
 GRIDS = {"rivet_walk_eq_": 4, "rivet_run8_eq_": 8}
 RIM = {"p70": 3, "p55": 2}  # texels: his outline against the air
-ZOOM = 1.4
+ZOOM, EVEN = 1.4, 0.6
 SIZES = (0.65, 1.3)
 SHADE = (0.5, 0.03, 0.85)  # the metal beside the neck: at the helmet, more a texel away from it, at most
 
@@ -177,6 +177,18 @@ def sized(cells: list, art: str, name: str, faces: list) -> float:
     return float(np.clip(np.median(found), *SIZES))
 
 
+def shares(cells: list, out: list, cols: int) -> np.ndarray:
+    """How many texels of each step changed, against the better steps of its facing."""
+    many = np.array([(a != b).any(axis=2).sum() for a, b in zip(cells, out)], float).reshape(-1, cols)
+    return (many / np.maximum(np.percentile(many, 75, axis=1, keepdims=True), 1)).ravel()
+
+
+def evened(cells: list, out: list, other: list, cols: int) -> list:
+    """Steps of a run in which much less was found than in the rest: the larger scale's, if it found more."""
+    was, now = shares(cells, out, cols), shares(cells, other, cols)
+    return [b if was[i] < now[i] < 1 / EVEN else a for i, (a, b) in enumerate(zip(out, other))]
+
+
 def cells_of(path: Path) -> list:
     return [c for row in hips.cells(path, *layout(path.stem)[:2]) for c in row]
 
@@ -188,6 +200,10 @@ def sheet(path: Path) -> np.ndarray:
     size = old.SPEC["sizes"].get(f"{art}/{name.replace('_noflash', '')}") or sized(cells, art, name, faces)
     out = [seen(a, art, name, i, faces[i], size) for i, a in enumerate(cells)]
     out = [enlarged(a, art, name, i, faces[i], size) if a is b else b for i, (a, b) in enumerate(zip(cells, out))]
+    if rows > 1:
+        few = shares(cells, out, cols) < EVEN
+        big = [enlarged(a, art, name, i, faces[i], size) if few[i] else out[i] for i, a in enumerate(cells)]
+        out = evened(cells, out, big, cols)
     still = [i for i, (a, b) in enumerate(zip(cells, out)) if a is b]
     print(f"{art} {name}: {len(cells)} cells, size {size:.2f}" + (f", as they were: {still}" if still else ""), flush=True)
     return np.concatenate([np.concatenate(out[k * cols : (k + 1) * cols], axis=1) for k in range(rows)])
