@@ -62,5 +62,5 @@ func test_n45_on_adds_the_other_lanes_and_builds_on_n44() -> void:
 		assert_has(out, want)
 	assert_has(out, "--walk-in-n45=on")
 	assert_has(out, "--slide-n44=off")
-	assert_has(out, "--painted-neck-n45=off")
+	assert_has(out, "--painted-neck-n45=on")
 	assert_eq(NightUmbrella.expand(out), out)
