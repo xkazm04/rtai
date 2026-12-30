@@ -12,6 +12,8 @@ var fights: Array[BossFight] = []
 var cap: int = 6
 ## --stance: an add's parryable blow asks Rivet's parry too. Null with it off.
 var stance: BossStance = null
+## n45 --boss-beat-n45: they and the boss take turns. Null with it off.
+var beat: BossBeat = null
 var tries: int = 0
 var landed: int = 0
 ## The boss's buff on its standing adds (an attack's `buff_adds`) and the tick it ends.
@@ -69,6 +71,8 @@ func step(arena: CombatArena, tick: int) -> void:
 	if tick >= buff_until:
 		damage_k = 1.0
 		speed_k = 1.0
+	if beat != null and r.alive():
+		beat.step(fights, tick, r)
 	for f: BossFight in fights:
 		if f.state == BossFight.State.DEFEATED:
 			continue
@@ -121,6 +125,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(fights.size())
 	for f: BossFight in fights:
 		f.write_state(out)
+	if beat != null:
+		beat.write_state(out)
 
 
 ## The hp the arena's chokepoint took from `f`'s body since `last_hp` goes back through

@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+// n45 boss-beat: do a boss and his helpers strike together? The boss bot (dev/boss_beat/blow_lab.gd), headless, many
+// seeds in one process, the flag off against on.
+// node tools/bosses/beat.mjs --boss=king|kronk [--phase=2] [--seeds=1-20] [--s=60] [--bots=human,humanduel]
+//   [--arms=off,on] [--flag=--boss-beat-n45] [--out=<dir>] [--reuse]
+// human = the average player's reads, humanduel = the same player who parries. Prints per bot and arm: pairs of blows
+// from two sources that reach Rivet within PAIR ticks (told: he was in or beside both; felt: both touched him), blows
+// that reached him a minute from the boss and from the helpers (over the ticks a helper stood), and what he lost.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { describe, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
+import { BOTS } from './numbers.mjs';
+
+export const PAIR = 21; // 0.35 s
+const ID = 0; const LANDS = 3; const TOUCHED = 6;
+
+export function parseArgs(argv) {
+  const one = (k, d) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
+  const seeds = one('seeds', '1-20');
+  const [a, b] = seeds.split('-').map(Number);
+  const bots = one('bots', 'human,humanduel').split(',');
+  for (const bot of bots) if (!(bot in BOTS)) throw Error(`unknown bot ${bot}`);
+  return {
+    boss: one('boss', 'king'), phase: one('phase', ''), bots, arms: one('arms', 'off,on').split(','), s: Number(one('s', '60')),
+    seeds: seeds.includes('-') ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : seeds.split(',').map(Number),
+    flag: one('flag', '--boss-beat-n45'), out: resolve(one('out', join('build', 'boss-beat', one('boss', 'king')))), reuse: argv.includes('--reuse'),
+  };
+}
+
+/** Pairs of neighbouring blows from two sources, closer than `within` ticks. `who`: 'boss' (the boss is one), 'helpers', or any. */
+export function pairs(blows, within = PAIR, touched = false, who = 'any') {
+  const b = blows.filter((x) => x[LANDS] >= 0 && (!touched || x[TOUCHED])).sort((x, y) => x[LANDS] - y[LANDS]);
+  let n = 0;
+  for (let i = 1; i < b.length; i++) {
+    const boss = b[i][ID] === 0 || b[i - 1][ID] === 0;
+    if (b[i][ID] !== b[i - 1][ID] && b[i][LANDS] - b[i - 1][LANDS] <= within && (who === 'any' || boss === (who === 'boss'))) n++;
+  }
+  return n;
+}
+
+const sum = (xs) => xs.reduce((a, c) => a + c, 0);
+const r1 = (x) => +x.toFixed(1);
+
+/** One arm's fights as one row. */
+export function summarize(fights) {
+  const per = (f) => fights.map(f);
+  const min = sum(per((f) => f.together)) / 3600;
+  const rate = (pick) => r1(sum(per((f) => f.blows.filter(pick).length)) / Math.max(min, 1e-9));
+  const reached = (x) => x[LANDS] >= 0;
+  return {
+    fights: fights.length, minutes: r1(sum(per((f) => f.ticks)) / 3600), with_helpers: r1(min),
+    pairs: sum(per((f) => pairs(f.blows))), boss_pairs: sum(per((f) => pairs(f.blows, PAIR, false, 'boss'))),
+    helper_pairs: sum(per((f) => pairs(f.blows, PAIR, false, 'helpers'))), felt: sum(per((f) => pairs(f.blows, PAIR, true))),
+    boss_min: r1(sum(per((f) => f.blows.filter((x) => x[ID] === 0 && reached(x)).length)) / (sum(per((f) => f.ticks)) / 3600)),
+    boss_tells_min: r1(sum(per((f) => f.blows.filter((x) => x[ID] === 0).length)) / (sum(per((f) => f.ticks)) / 3600)),
+    helper_min: rate((x) => x[ID] > 0 && reached(x)), helper_tells_min: rate((x) => x[ID] > 0),
+    adds: per((f) => f.adds).reduce((a, c) => a.map((v, i) => v + c[i]), [0, 0, 0]), taken: Math.round(sum(per((f) => f.taken))),
+    deaths: sum(per((f) => f.deaths)), won: per((f) => f.won).filter(Boolean).length,
+  };
+}
+
+async function run(opt, bot, arm) {
+  const out = join(opt.out, `${bot}-${arm}.json`).replaceAll('\\', '/');
+  if (opt.reuse && existsSync(out)) return JSON.parse(readFileSync(out, 'utf8'));
+  const args = ['res://dev/boss_beat/blow_lab.tscn', '--', `--boss=${opt.boss}`, '--boss-brain=on', '--duel-kit=on', '--stance=on',
+    `${opt.flag}=${arm}`, ...BOTS[bot], ...(opt.phase ? [`--phase=${opt.phase}`] : [])];
+  const env = { ...process.env, GTAI_BLOW_LAB: JSON.stringify({ seeds: opt.seeds, s: opt.s, out }) };
+  const res = await runGodot(args, { env, name: 'boss-beat', timeoutMs: 1500000, stopOn: SCRIPT_ERROR });
+  writeFileSync(join(opt.out, `${bot}-${arm}.log`), res.out);
+  if (res.status || res.timedOut || SCRIPT_ERROR.test(res.out)) throw Error(`${describe(res)}\n${res.out.slice(-2500)}`);
+  return JSON.parse(readFileSync(out, 'utf8'));
+}
+
+async function main(argv) {
+  const opt = parseArgs(argv);
+  mkdirSync(opt.out, { recursive: true });
+  for (const bot of opt.bots) for (const arm of opt.arms) console.log(opt.boss, bot, arm, JSON.stringify(summarize(await run(opt, bot, arm))));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exit(1); });

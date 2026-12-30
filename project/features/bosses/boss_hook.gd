@@ -88,6 +88,7 @@ func engage(
 	fight.brain = BossBrain.mount(fight, rng, embedded)
 	stance = BossStance.enrol(_arena, fight)
 	adds.stance = stance
+	adds.beat = BossBeat.enrol(fight)
 	_connect()
 
 

@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "03",
+  "purpose": "n45 boss-beat: a read-only log of when each blow of a boss and of his helpers reaches Rivet, over many seeds in one process.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/bosses/beat.mjs"
+  ]
+}
