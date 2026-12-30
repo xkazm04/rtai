@@ -159,3 +159,41 @@ func _car() -> Vector2:
 		if absf(box.get_center().y) < 5.2 and box.size.x < 8.0 and box.size.x > 3.0:
 			return box.get_center()
 	return Vector2.INF
+
+
+func test_the_people_and_fronts_in_the_picture_stay_too() -> void:
+	var life: StreetLife = StreetLife.new()
+	add_child_autofree(life)
+	life.add_child(life.cast)
+	life.set_process(false)
+	life.blocks = StreetBlocks.new(life, session.street)
+	for place: StringName in RouteStreet.places(session.street):
+		for back: float in [4.0, 12.0, 20.0]:
+			_next_block()
+			for tick: int in range(0, 90):
+				life.env.tick += 1
+				life.step()
+			if session.street.window[-1].id == place:
+				continue
+			var edge: float = (session.street.current().end_x() - back + 22.2) * StreetLife.PX
+			var before: Array[String] = _life_west_of(life, edge)
+			assert_eq(_choose(place, back), [] as Array[String])
+			assert_eq(_life_west_of(life, edge), before, "%s, %.0f m" % [place, back])
+	assert_gt(_life_west_of(life, INF).size(), 0)
+
+
+## Everybody and every opening of the fronts as drawn west of `edge` (world px), sorted.
+func _life_west_of(life: StreetLife, edge: float) -> Array[String]:
+	var out: Array[String] = []
+	for spot: StreetPlace in life.places:
+		for person: StreetPerson in spot.people:
+			if person.pos.x < edge:
+				out.append("%s %s %.2f" % [person.who, person.pos, person.seen])
+		for r: Rect2 in spot.shutters + spot.doors + spot.awnings:
+			if r.position.x < edge:
+				out.append("opening %s to %.2f" % [r.position, minf(r.end.x, edge)])
+		for p: StreetPlace.Prop in spot.props:
+			if p.foot.x < edge:
+				out.append("%s %s" % [p.art, p.foot])
+	out.sort()
+	return out
