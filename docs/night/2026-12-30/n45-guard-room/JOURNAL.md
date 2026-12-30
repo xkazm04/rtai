@@ -20,3 +20,6 @@ overlap, and by a reader who points at the raised arm.
 - The lost swings were real: who steps aside is slower towards Rivet, and in a chase that costs the swing. A step aside now comes on
   top of his pace, and who trails on free ground walks a tenth faster. Hurrying up to a mate's back brought the heap back (-29 %).
 - A guard with his arm up does not move: his aim is fixed from the first tick (owner's d8). Only while `BossBeat` holds him is it free.
+- The blind reader (20 stills) named the striker in 1 of 10 off and 4 of 10 on. It read "arms spread wide" as the threat: a guard who
+  has already struck, or a beaten one. Room does not fix a quiet tell. The nearest-guard score first said 3 of 10 off: two of those
+  were 180 px from any guard still fighting, so they count as misses.
