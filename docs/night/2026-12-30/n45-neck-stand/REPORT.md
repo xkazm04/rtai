@@ -1,188 +1,107 @@
-# n45 neck-stand: Rivet standing, from all sides, with the stripes painted on his neck
+# n45 neck-stand: the stripes are painted on his neck in every pose
+
+The third task of 30 December. The two before it, the stand and the preparation, are in `REPORT-stand.md`.
 
 ## Now and before
 
-- Before: a striped band wider than his chest, with a black outline of its own, lying over shoulders and hose. It looks worn.
-- Now: bare metal runs from under the helmet into the shoulders. Bright stripes are painted on it and end chipped on the slope of the
-  shoulders. The chest is bare rusty metal with its riveted plates. All eight sides, street and boss camera.
-- Only the stand, and only with `--painted-neck-n45=on`. Off, the game draws what it drew.
+- Before: only his stand could show the painted neck. At the first step the striped band was back, lying round his neck like a scarf.
+- Now: running, walking, striking, guarding, cutting with the katana, rolling, knocked down and holding, he has the short paint the owner
+  chose (option a). At both cameras, bare-handed and with pistol, Gloria and machine pistol.
+- `--n45=on` turns it on. The switch is still an experiment and off by default; the owner sees it move first.
 
-**The price: there is less orange to find him by.** On the street about 62 % of today's orange pixels are left, at the boss camera about 39 %.
+**Does the neck stay the same from standing to running to striking? Yes in kind, colour and place; no in how much of it one sees.** Running from the
+front and at the end of a strike the stripes are a shorter patch than when he stands. `strip12.png`: 12 frames in a row, a tenth of a second apart.
+
+**Not everywhere yet: with rifle, katana, chainsaw, baton or launcher in hand he still has the old band.** So with those his neck changes back.
 
 ## Expected, and did it hold
 
-- Expected: one sheet with all sixteen busts keeps size, metal and light alike. It held: no bust moved by a whole pixel.
-- Expected: the prompt of `n45-painted-neck` works again. The kind did, at once. The lower edge did not, and took both retries.
+- Expected: 17 pictures and 4 retries. It took 17 and 2: **19 images used of 22**.
+- Expected: the painter keeps 36 small figures in place. It held; no pose had to be painted again for that.
+- Expected: the script lays every picture back without more work. It did not hold: six faults, all at the edge of what was cut out (below).
 
-## The three images (one, and two retries: none left)
+## Mended on the way
 
-| Image | Asked for | Fault |
+| Seen in | Fault | Mended by |
 |---|---|---|
-| 1 | the empty place painted, all sixteen busts | the stripes stop at a clean inked line above the chest plates: a painted plate |
-| 2 | the lower edge chipped | the paint still runs onto the chest: 0.24 helmet widths under the chin; the picture the owner saw had 0.27 |
-| 3, in the game | the paint about half as long | less orange |
+| street walk to the left | the mask cut out his eye | the script |
+| street run | a hose hung loose behind his back | second image, with a line on hoses |
+| boss run, front | pale mauve metal; a long chin over the stripes | tone measured only where painting and cell agree; the stand's chin |
+| strikes and others | bare metal under the stripes pinker than his chest | a second image did not help; the script brings it to the chest's tone |
+| several | rust on ear, knee and elbow taken for the band | hand-set boxes in `rivet_paint_neck.py` |
+| several | edges without ink, two limbs cut off, nibbled ears and hoses | the script; all bare sheets laid again afterwards |
+
+**The nozzle (seen by feet-grip).** Walking to the right at the boss camera, step 1: it was missing with all three guns, not only the pistol.
+One cell in each sheet is laid again; every other cell is byte for byte as before. The street sheets do not have the fault.
+
+## Seen in the running game
+
+- `street_off.mp4`, `street_on.mp4`: run, guard, claw strikes and walk on the street.
+- `boss_off.mp4`, `boss_on.mp4`: Torque, seed 1: run and dodge with the gun, at the boss camera, with `--boss-cam --duel-zoom=on`, because the usual view
+  is too far off to judge a neck.
+- **Seen only as sheets, not in play:** the katana's cut, knock-down, hold, and the claw strikes and guard at the boss camera.
 
 ## Readers who were told nothing
 
-`Explore` agents, one picture each (the street stand, five times enlarged), neutral file names. Question: "What is orange and black in this
-picture, and is it a separate object or part of the body?"
+Two `Explore` agents, one picture each, neutral file names. Asked what is orange and black below the head, whether it is a separate object or
+part of the body, and whether it is the same in every frame.
 
-Front:
-> The orange and black area is a band of diagonal hazard stripes across the robot's upper chest and shoulders, just below the helmet. It is
-> part of the body, not a separate object: it reads as paint on the torso plating. Its lower edge is ragged, as if the paint has chipped or
-> worn away to the rusty brown metal, and it follows the chest's shape with no outline of its own, unlike a scarf or collar.
-
-Side:
-> The orange and black area is a band of diagonal hazard stripes across the robot's upper chest and shoulders, just under the big round head.
-> It looks like part of the body, not a separate object: it reads as warning paint on the torso plating, with a worn, chipped lower edge that
-> fades into the rusty brown metal. It has no outline or thickness of its own, as a scarf or collar would. The head overlaps its top edge, so I
-> can't see how far up it goes.
-
-Back:
-> The orange and black area is a band of diagonal hazard stripes across the robot's upper chest and shoulders, just below the round head. It
-> reads as part of the body, not a separate object: it looks like worn paint on the torso plating, with a ragged, chipped lower edge that fades
-> into the rusty brown metal and no outline of its own separating it from the torso. Because it fills the whole shoulder area right under the
-> head, it could be mistaken at a glance for a scarf or collar. The only other orange and black detail is the thin zigzag seam or crack running
-> down the middle of the head, which is also part of the robot.
-
-- Three of three: paint, part of the body. The reader of the back adds "could be mistaken at a glance".
-- All three still say "upper chest and shoulders", not "neck". The helmet hides nearly all of the neck; there is little else to paint on.
-- They name "scarf or collar" unasked, so they may see project notes. The three readers of image 2 said the same as these.
+- The 12 frames: "It reads as paint on the body, not a separate object: it has no outline of its own ... It is present in all twelve frames
+  with the same colours and pattern, but its visible size and shape change with the pose." Smallest in frame 12: "only a sliver under the helmet".
+- Sixteen moments of the Torque fight: "It reads as part of the body ... present in all sixteen, with the same colours, stripe pattern and
+  position, and I see no clear odd one out." But also "like a collar", and "I can't rule out a close-fitting neckerchief" from the side.
 
 ## Measured
 
-Bright orange pixels in the drawn cell, today > now, by facing (right, then clockwise from the front diagonal as the sheet has them):
-
-| | cells 0 to 7 | mean colour, today > now |
-|---|---|---|
-| street | 745>465, 639>420, 641>354, 650>486, 777>514, 665>383, 672>358, 656>411 | 240,93,1 > 213,90,10 |
-| boss | 278>107, 267>105, 249>81, 267>93, 305>134, 260>105, 222>87, 212>85 | 248,104,1 > 237,95,3 |
-
-The brief asked for near 226, 93, 13. The changed rows lie between the chin and the top of the chest plates; a test holds every other row and
-the six older cells to the shipped pixels.
-
-## Seen in the game
-
-- Street, both cameras, all eight sides, off and on: `game_all.png`. No scrap, ghost line or cut hose at 100 %.
-- Kronk's fight, seed 1, same tick: `game.png`. He stands at the same place to the centimetre in both runs. **Only one side was seen there**;
-  the other seven at the boss camera were seen on the street. My first take used the boss bot, which never stands still.
+Mean colour of the orange, stand against the other poses: red 212 to 219, green 91 to 109 on the street; 211 to 226 and 89 to 105 at the boss
+camera. No pose jumps out. The orange he loses is the stand's price again: the paint is shorter than the band. Most is lost in the
+katana's cut, least in the guard.
 
 ## Earlier work used
 
-- `n45-painted-neck`: its prompt (only neck, metal, paint) and its warning about dark scraps and the cut hose.
-- `tools/art/rivet_plate.py` before 43342053a: lay the painting over the cell again and take only what was cut out.
-- `n45-armed-body`: its hook, and its dev scene for the street stills.
+`rivet_paint_poses.py` and `rivet_paint_armed.py` from the second task; the mask, seats and tables of `n45-armed-body` and `n45-armed-walk`.
 
 ## Landed, and taken back
 
-- Landed: `rivet_frames_paint.png` for both cameras; `RivetPaint`, which draws any sheet of the bare body that has a twin
-  `stand/<name>_paint.png`; `tools/art/rivet_paint.py`; the switch, held out of `--n45`; a test.
-- Taken back: images 1 and 2. Image 2 is kept as `longer.png` for the owner's choice.
+- Landed: 69 painted sheets (19 bare ones from images, 50 with a gun made by script), `tools/art/rivet_paint_neck.py`, the switch out of
+  `HELD`, three gun sheets with the nozzle.
+- Taken back: the first pictures of the street run and of the street strikes.
 
 ## See it
 
-`node tools/dev/run.mjs res://dev/rivet_motion/rivet_armed_body_strip.tscn --windowed --view=tilt70 --painted-neck-n45=on`
-
-He turns through all eight sides. Only standing bare-handed has the new neck; walking, running and with a gun he has the old band.
-
-## After a yes: only the painting is left (second task, 13:26 to 14:20)
-
-No image was made and no pose is painted. Everything lies ready twice, for the short paint and for the longer one, in
-`C:/Users/kazda/kiro/gtai-art/n45-neck-poses/short` and `.../longer`: 17 pictures with the old band cut out (`refs`), what the script takes
-back in blue (`masks`), and `jobs.json` with the prompts, in the order below.
-
-| Order | Images | Cells | What one has then |
-|---|---|---|---|
-| 1, 2 | `run_70a`, `run_70b` | 64 | he runs on the street, also with pistol, Gloria and machine pistol |
-| 3, 4 | `run_55a`, `run_55b` | 64 | the same in boss fights |
-| 5, 6 | `walk_70a`, `walk_70b` | 64 | he walks on the street, armed too, and reloads |
-| 7, 8 | `walk_55a`, `walk_55b` | 64 | the same in boss fights. **From here it is worth switching on** |
-| 9, 10 | `strikes_70`, `strikes_55` | 98 | claw strikes and heavy blows |
-| 11, 12 | `guards_70`, `guards_55` | 80 | guard, deflect, hit and fall |
-| 13, 14 | `katana_70`, `katana_55` | 60 | the katana's cut |
-| 15, 16 | `roll_70`, `roll_55` | 105 | the roll; in 23 more cells his neck is hidden |
-| 17 | `falls` | 60 | knock-down and hold |
-
-- Run and walk need both images, a and b, before they are packed. Switched on after image 2 he would change his neck between running and walking.
-- The katana takes two images, not one: in one, the slots were too flat. The HUD face and the cards (about 17 cells) are **not** prepared.
-- Allow about 4 retries on top; that number is a guess.
-
-The three commands, for the short paint (for the longer: folder `longer`; first pack the longer stand with `out/stand_b.png`):
-
-1. `node C:/Users/kazda/kiro/gtai-art/gen.mjs C:/Users/kazda/kiro/gtai-art/n45-neck-poses/short run_70a,run_70b`
-2. `python -W ignore tools/art/rivet_paint_poses.py pack C:/Users/kazda/kiro/gtai-art/n45-neck-poses/short run_70a run_70b`
-3. `python -W ignore tools/art/rivet_paint_armed.py`, then the import run
-
-**The trial with no image.** I laid the stand's own neck into every hole, a little shifted, blurred and tinted, and packed all pictures.
-No orange of the old band was left in any cell. It showed nine faults, eight in the script and one in my prompt; all are mended:
-
-- the chest was pulled towards orange, because his rust is warm too;
-- arms: highlights on the black stripes were taken for an arm and left specks; a real arm, hose or claw now stays in front;
-- tears: a hose link broke off beside the neck, and small crumbs hung loose;
-- the band's far end stayed behind his ear, rust on the helmet was taken for the band, and in some strides an eye was cut out;
-- clear texels lost their colour;
-- the prompt said the neck is as wide as the hole. The old band was wider than his neck, so there the background has to stay.
-
-**Guard, hit and fall:** done. They take a painted sheet as soon as it exists.
-**Found with it:** his foot travel is looked up by the drawn picture's path. A painted walk would have missed that table without an error, and his
-feet would have slid. That table, tint, size, cut and the weapon in his guard now all ask for the shipped sheet's name.
-
-**The armed sheets:** the command of armed-walk would *not* have worked. It looks for his neck above the stripes' lower edge; the paint is shorter than the
-band, so the lower half of the old one would have stayed. `rivet_paint_armed.py` needs neither that command nor the painted arms: the armed
-sheets hold his bare cells texel for texel, so it puts the new neck in wherever the old bare texel still shows. All 50 sheets were dressed in
-the trial. All other weapons keep the old band (3255 cells).
-**The katana:** `rivet_cut_neck.py` would stretch the short paint to the old band's height. So its cut is painted like the other poses.
-
-**Open, before `walk_70b` is painted:** in the left view of the street walk (cells 48, 49, 51 and 55, perhaps 54) the cut still takes the eye at the
-helmet's edge for the end of the old band. Seen at 14:23, no time left to mend it. The place is `behind` in `upright_band`, `rivet_paint_poses.py`.
-
-**How far this is proven:**
-
-- At 14:20 I put the neck search back to its earlier, measured form (a keener one had moved the neck up in side views) and made the
-  pictures again. All 17 are done for both paints: 659 cells each. Of these I looked at `walk_70a` and `walk_70b` only.
-- So the way back has run on every picture, but not once more after that last change.
-- A stand-in is not a painting. How well the painter keeps 36 small figures in place is not known; the stand had 16 larger ones.
-- No painted pose has run in the game, because there is none.
-
-**What I would do differently:** give the finished stand as the reference and ask for the short, chipped paint in the first prompt; that would have
-saved both retries. Cut the band out with the packer's final mask, so no scrap is ever shown to the painter. Queue the film before the art is done.
+`node tools/dev/run.mjs claw_yard --windowed --yard=play --bot-style=duel --n45=on`, and with `--painted-neck-n45=off` for the before.
 
 ## Checks
 
-First task:
+- Lint: all 23 checks pass (the commit's own run, 16:58).
+- Unit, the four files that hold this work: 37 passed, 0 failed (16:46), and 18 of them again with the last import settings (16:55).
+- **Unit, `--changed=int-n45`, and scenarios, `--changed=int-n45`: started at 17:03, no result at 17:23.** The run stood in the queue for memory. They
+  have to run before the merge. I expect no digest to move: only pictures, a list of held switches and a note changed; that is not proof.
 
-- Lint: all checks pass.
-- Unit, `--changed=int-n45` (it chose the full suite): 8946 passed, 0 failed, 3 skipped.
-- Scenarios, `--changed=int-n45`: 59 passed, 0 failed. No digest moved.
-
-Second task:
-
-- Lint: all 23 checks passed at 14:15; after that only `rivet_paint_poses.py` and documents changed. The stand packs byte for byte as before.
-- Unit, `--changed=int-n45`: 8965 passed, 0 failed, 3 skipped.
-- Scenarios: not run again. The change only looks up which sheet's numbers count for a drawn picture; no sim or combat code moved.
+The first commit was refused by lint: Godot had imported the new pictures uncompressed. They now have the settings of his other sheets.
 
 ## Written outside my own folders
 
-`project/boot/night_umbrella.gd` (held), `project/data/tables/launch_flags.json` (one row: the switch was not there yet),
-`project/features/characters/rivet_strip_warm.gd` (one line: load the painted stand early), `project/tests/unit/test_night_umbrella.gd`,
-`project/tests/unit/test_rivet_paint.gd`, `docs/decisions.md`. Second task: `rivet_halves.gd`, `rivet_guard_prop.gd`, `rivet_stride.gd`,
-`player_guard_pose.gd` and `stride_match.gd` (one or two lookups each), `tools/art/rivet_armed_reload.py` (it keeps where it laid him), `steam/ai-provenance/2026-12.jsonl`.
+`project/boot/night_umbrella.gd`, `project/data/tables/launch_flags.json` (the note of my row), `project/tests/unit/test_rivet_paint.gd`,
+`tools/art/rivet_armed_walk.json`, the three `rivet_walk_eq_*_body.png` of armed-walk at the boss camera, `docs/decisions.md`,
+`steam/ai-provenance/2026-12.jsonl`. My first picture was started without the shared image lock; nobody else was painting then.
 
 ## Found, not mine
 
-- Today's street stand has thin grey scraps beside the band and a piece of the band behind the chin on the front diagonal. The new cells do not.
-- In Kronk's fight Rivet's stripes and the magnet's hazard stripes look alike when he stands in front of it, with the switch off as well.
-
-- The boss camera's bare run has been drawn from `stand/rivet_run8.png` since n44, and `StrideMatch` has no row for that path. So running
-  sideways there he uses the general step length, not the measured one. Read in the code, not looked at in the game.
+- The cracks and the ear on his helmet glow orange when he stands or guards and are dull when he runs. Now that the neck keeps still, this is
+  the next thing that changes with the pose. It is in the shipped sheets.
 
 ## For the owner
 
-1. **Is this the neck?** I recommend yes, for all other poses.
-2. **How long may the paint be?** `now.png` keeps to "less far down". `longer.png` has 92 % of today's orange on the street, but runs onto the
-   chest. I recommend `now.png`; if he gets lost in fights, make the paint brighter before making it longer.
+1. **Shall this be how he looks?** I recommend yes, after the two film pairs.
+2. **The other weapons.** I recommend dressing them too before this becomes the default; else his neck changes with the weapon. They hold an older
+   drawing of his body, so the gun script does not fit them, and I have not measured how many images they need.
+3. **Size.** Both sets together mean 53 MB more pictures. After a yes the painted ones can replace the old ones and that is gone.
 
 ## Still weak
 
-- At the boss camera the stripes are only a few pixels tall. That is where one could lose him.
-- The strip between paint and chest plates is a little smoother than the rest of his metal.
+- Street roll, one cell upside down: the stripes are missing.
+- Boss camera: slightly ragged shoulder in two front strikes; a few bits of old orange in the katana's cut from behind; a scrap behind the
+  ear in two roll cells.
+- The stripes are small at the boss camera's usual distance.
+- The slide (`--slide-n44`, off) has the old band.

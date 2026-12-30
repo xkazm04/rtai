@@ -31,3 +31,17 @@ somebody who does not know: "separate object or part of the body?"
 - The armed sheets need none of their four packers: they hold his bare cells texel for texel, so the painted neck goes in where the bare
   texel still shows. Their packers would have left the old neck's lower half standing: they look for him above the stripes' lower edge.
 - Found on the way: foot travel is looked up by the drawn picture's path. A painted walk would have missed the table and slid.
+
+## Third task, 15:50: the owner said yes to the short paint; every pose
+
+- The first picture was started without `env.sh`, so without the shared image lock. Nobody else held it at that moment.
+- run_70a, first try: a hose hung loose behind his back. A line about hoses in the prompt, second try good.
+- run_55a: pale mauve metal, because the tone was measured over the chin that gets replaced; and the boss run's long chin covered the
+  stripes. Tone is now measured only where painting and cell agree, and that one row takes the stand's short chin.
+- strikes_70: the bare metal under the stripes read as a pinker bib. A second image changed next to nothing. Mended in the script:
+  bare metal is brought to the lit chest of the same facing.
+- Scraps, all mended by script: rust on ears, knee and elbow taken for the band; edges without ink; two limbs cut off under him; ears, arms
+  and hoses nibbled where a slot of the picture ended.
+- The nozzle: the same step (boss camera, to the right, step 1) had lost it with all three guns. One cell in each, laid again from the bare cell.
+- 16:39 the commit was refused: Godot had imported the new pictures uncompressed. They now have the settings of the other figures.
+- The first boss film was taken from too far to judge a neck; the second camera left him. `--boss-cam --duel-zoom=on` shows him.
