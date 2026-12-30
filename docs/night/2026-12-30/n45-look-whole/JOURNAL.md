@@ -20,3 +20,5 @@
 - The heap of officers is in one of three seeds (2, not 3 and 4), so it went from place two to place six.
 - **Plasma rifle (seed 13):** its rounds are the police's rounds. Nearly everybody it hits lies like a plank.
 - The list was put into a new order once, with every number changed; the numbers of the interim commit do not hold any more.
+- **22:54 The struck title card is true after all.** Without any driver of mine the slice opens with "[melee]: quick claw": `launch_args.gd` installs the actions before the card only on a handheld. Put in at place five. The numbers after it moved by one.
+- 22:55 The throwaway scenes are out of the project. Servo, Krump, Kronk and one more chase at wanted 3 are being filmed in a normal launch, because until now I had seen three of the bosses only with everything on.
