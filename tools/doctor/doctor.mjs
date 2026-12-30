@@ -6,6 +6,7 @@
 //        [--timeout=<s>] [--dry-run] [-- <game flags>]
 //   node tools/doctor/doctor.mjs all            every case of tools/doctor/cases.json, one after the other
 //   node tools/doctor/doctor.mjs page <dir>     writes <dir>/index.html again from the reports in it
+//   node tools/doctor/doctor.mjs compare <case>... --seed=1..3 -- <flags>   without against with (compare.mjs)
 // A case names a scene, its flags and whether Rivet walks. Any other res:// scene or dev entry works too.
 // Each scene leaves <out>/<case>/findings.json and its stills; <out>/index.html shows them, worst first.
 // It needs a window (the views are not built headless). It only reads: the run is the one a player gets.
@@ -17,7 +18,7 @@ import { ROOT } from '../lib/repo.mjs';
 import { describe, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
 import { resolve as resolveEntry } from '../dev/entries.mjs';
 
-const USAGE = 'usage: node tools/doctor/doctor.mjs <case|scene>...|all [--seed=1] [--seconds=30] [--out=<dir>] [--walk=on|off] [--timeout=<s>] [--dry-run] [-- <game flags>] | page <dir>';
+const USAGE = 'usage: node tools/doctor/doctor.mjs <case|scene>...|all [--seed=1] [--seconds=30] [--out=<dir>] [--walk=on|off] [--timeout=<s>] [--dry-run] [-- <game flags>] | page <dir> | compare <case>... -- <flags>';
 const CASES = fileURLToPath(new URL('./cases.json', import.meta.url));
 const HOST = 'res://dev/scene_doctor/scene_doctor.tscn';
 const FPS = 60;
@@ -63,7 +64,7 @@ export function table(id, doc) {
   if (unread.length) lines.push(`  NOT READ (no glide can be found on them): ${unread.join(', ')}`);
   return lines.join('\n');
 }
-export const RULES = ['car_in_car', 'car_in_wall', 'car_in_prop', 'person_in_car', 'person_in_wall', 'painted_over', 'glides', 'pops'];
+export const RULES = ['car_in_car', 'car_in_wall', 'car_in_prop', 'person_in_car', 'person_in_wall', 'painted_over', 'glides', 'pops', 'torn'];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -81,7 +82,28 @@ function writePage(dir) {
   return reports.length;
 }
 
+export const cases = (names) => plan(names, JSON.parse(readFileSync(CASES, 'utf8')).cases);
+
+/** The launch of case `c` with the flags `game` more, or why it cannot run. */
+export function prepare(c, o, game, dir) {
+  const r = resolveEntry(c.scene, [...c.flags, `--seed=${o.seed}`, ...game]);
+  if (!r.ok || r.kind !== 'scene' || r.problems.length) return { error: `${c.id}: ${r.error ?? r.problems.map((x) => `${r.path} does not take ${x.arg}`).join('; ') ?? 'not a scene'}` };
+  return { launch: launch(c, r.path, r.userArgs, o, dir) };
+}
+
+/** Plays one launch into `dir`: {doc, res}, or {error} with the script error or how it died. */
+export async function play(l, o, dir, runner) {
+  mkdirSync(dir, { recursive: true });
+  const res = await runner(l.args, { headless: false, timeoutMs: o.timeout * 1000, name: 'doctor', env: { ...process.env, ...l.env }, stopOn: SCRIPT_ERROR });
+  writeFileSync(join(dir, 'run.log'), res.out);
+  const file = join(dir, 'findings.json');
+  const error = res.out.split(/\r?\n/).find((x) => SCRIPT_ERROR.test(x));
+  if (error || !existsSync(file)) return { error: `${error?.trim() ?? describe(res)}; ${join(dir, 'run.log')}` };
+  return { doc: JSON.parse(readFileSync(file, 'utf8')), res };
+}
+
 export async function main(argv, { runner = runGodot, out = console.log } = {}) {
+  if (argv[0] === 'compare') return (await import('./compare.mjs')).compareMain(argv.slice(1), { runner, out });
   if (argv[0] === 'page') {
     if (!argv[1] || !existsSync(argv[1])) { out(USAGE); return 2; }
     out(`doctor: ${writePage(argv[1])} report(s) in ${join(argv[1], 'index.html')}`);
@@ -91,22 +113,18 @@ export async function main(argv, { runner = runGodot, out = console.log } = {}) 
   if (p.error) { out(`${p.error}\n${USAGE}`); return 2; }
   const base = resolvePath(p.o.out ?? join(ROOT, 'build', 'doctor', new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')));
   const runs = [];
-  for (const c of plan(p.names, JSON.parse(readFileSync(CASES, 'utf8')).cases)) {
-    const r = resolveEntry(c.scene, [...c.flags, `--seed=${p.o.seed}`, ...p.game]);
-    if (!r.ok || r.kind !== 'scene' || r.problems.length) { out(`doctor: ${c.id}: ${r.error ?? r.problems.map((x) => `${r.path} does not take ${x.arg}`).join('; ') ?? 'not a scene'}`); return 2; }
-    runs.push({ c, l: launch(c, r.path, r.userArgs, p.o, join(base, c.id)) });
+  for (const c of cases(p.names)) {
+    const run = prepare(c, p.o, p.game, join(base, c.id));
+    if (run.error) { out(`doctor: ${run.error}`); return 2; }
+    runs.push({ c, l: run.launch });
   }
   let bad = 0;
   for (const { c, l } of runs) {
     const dir = join(base, c.id);
     if (p.o['dry-run']) { out(`${c.id}: godot --path project ${l.args.join(' ')}  (${l.env.GTAI_DOCTOR_SCENE}, walk ${l.env.GTAI_DOCTOR_WALK})`); continue; }
-    mkdirSync(dir, { recursive: true });
-    const res = await runner(l.args, { headless: false, timeoutMs: p.o.timeout * 1000, name: 'doctor', env: { ...process.env, ...l.env }, stopOn: SCRIPT_ERROR });
-    writeFileSync(join(dir, 'run.log'), res.out);
-    const file = join(dir, 'findings.json');
-    const error = res.out.split(/\r?\n/).find((x) => SCRIPT_ERROR.test(x));
-    if (error || !existsSync(file)) { out(`doctor: ${c.id} FAILED: ${error?.trim() ?? describe(res)}; ${join(dir, 'run.log')}`); bad += 1; continue; }
-    out(`${table(c.id, JSON.parse(readFileSync(file, 'utf8')))}\n  ${describe(res)}`);
+    const got = await play(l, p.o, dir, runner);
+    if (got.error) { out(`doctor: ${c.id} FAILED: ${got.error}`); bad += 1; continue; }
+    out(`${table(c.id, got.doc)}\n  ${describe(got.res)}`);
   }
   if (!p.o['dry-run'] && bad < runs.length) { writePage(base); out(`doctor: ${join(base, 'index.html')}`); }
   return bad ? 1 : 0;
