@@ -20,3 +20,6 @@
 - 17:26 The same ten chases with `--n45=off`: stuck for good 2 times, 25 s. Tonight's set 3 times, 19 s. Not worse: no stop file for chase-clean.
 - 17:30 Quest 1 played by its own scripted pad (`quest_street`), off, everything on, tonight's set: all six beats at the same ticks, done at tick 19109.
   The end states differ, so the switches do reach it; that driver plays one route.
+- 17:32 Doctor, fights, seed 1, off -> tonight's set: King 2 -> 0, Kronk 3 -> 0, Torque 1 -> 1, gauntlet 2 -> 0. Merged `int-n45` at 4b4e93b50.
+- 17:43 Frame times, three pairs each: no cost to speak of in the street and with King; the city's median 0.2 to 2.9 ms higher.
+- 18:03 Seed 2: 8 -> 1. A launch without flags: street 0, but Kronk 3, Torque 1, chase 7, as with the night off, until yes-live is merged.
