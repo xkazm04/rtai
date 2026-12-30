@@ -259,6 +259,11 @@
           "minimum": 0,
           "type": "number"
         },
+        "give_way_mps": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
         "hear_m": {
           "maximum": 100,
           "minimum": 0,
@@ -327,6 +332,7 @@
       },
       "required": [
         "flinch_s",
+        "give_way_mps",
         "hear_m",
         "lift_s",
         "look_m",

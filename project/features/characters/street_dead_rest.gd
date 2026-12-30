@@ -54,6 +54,20 @@ func keep(actor: int, card: Sprite2D) -> void:
 	card.remove_meta(StreetDeadPlan.FREE)
 
 
+## n45: `actor`'s body leaves the sim (CrowdRemains keeps it): its lying sprites, off this layer's
+## books. A `rig` still showing them gives them up first. Empty = the atlas drew the body.
+func take(actor: int, rig: CutRig) -> Array[Node2D]:
+	var card: Sprite2D = rig.head_card if rig != null else null
+	if not _kept.has(actor) and card != null and card.get_node_or_null(StreetDeadPlan.NODE) != null:
+		keep(actor, card)
+	var held: Array = _kept.get(actor, [])
+	var parts: Array[Node2D] = []
+	parts.assign(held)
+	@warning_ignore("return_value_discarded")
+	_kept.erase(actor)
+	return parts
+
+
 ## `chosen` (feed rows) without the bodies kept here: one kept body never takes a rig again (a new
 ## rig has no blow to read, so the body would turn on it).
 func free_of(chosen: PackedInt32Array, feed: RigFeed) -> PackedInt32Array:

@@ -28,6 +28,25 @@ func read(s: DoctorSample, city: CitySystem, view: CityView, world: World, middl
 			s.cars.append(t)
 		else:
 			s.people.append(_person(snap, r, rigs))
+	_remains(s, rigs, middle)
+
+
+## n45: the dead the view keeps after the sim has dropped them: still in the picture.
+static func _remains(s: DoctorSample, rigs: CharacterRigs, middle: Vector2) -> void:
+	if rigs == null:
+		return
+	for child: Node in rigs.get_children():
+		var kept: CrowdRemains = child as CrowdRemains
+		if kept == null:
+			continue
+		for b: CrowdRemains.Body in kept.left:
+			if b.at.distance_to(middle) <= NEAR_M:
+				var id: String = "remains %d" % b.get_instance_id()
+				var t: DoctorThing = DoctorThing.person(id, "passer-by", b.at)
+				t.alive = false
+				t.busy = true
+				t.pose = maxi(1, b.cell)
+				s.people.append(t)
 
 
 static func _person(snap: PackedFloat64Array, r: int, rigs: CharacterRigs) -> DoctorThing:

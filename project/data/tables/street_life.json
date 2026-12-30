@@ -1693,6 +1693,7 @@
   ],
   "timing": {
     "flinch_s": 0.28,
+    "give_way_mps": 2.2,
     "hear_m": 24,
     "lift_s": 1.1,
     "look_m": 6,

@@ -7,6 +7,7 @@ extends Node2D
 ## headless, so a replay cannot tell whether it was there.
 
 const FLAG: String = "--street-n43"
+const STEPS_FLAG: String = "--bystander-steps-n45"
 const PX: float = SimConst.PX_PER_M
 const MAX_STEPS: int = 4
 ## A living foe this near keeps a frightened place shut (px).
@@ -89,6 +90,7 @@ static func hear_fight(view: CityView, arena: CombatArena) -> void:
 
 func _init() -> void:
 	z_index = RenderLayers.z(&"props")
+	env.give_way = LaunchArgs.on(STEPS_FLAG)
 	air.env = env
 	cast.env = env
 	add_child(_wall_root)
@@ -161,7 +163,8 @@ func step() -> void:
 func _notice(tick: int) -> void:
 	env.tick = tick
 	env.rain = StreetWear.rain_now()
-	env.rivet = rivet_of.call() if rivet_of.is_valid() else StreetEnv.NOWHERE
+	var at: Vector2 = rivet_of.call() if rivet_of.is_valid() else StreetEnv.NOWHERE
+	env.see_rivet(at, _steps)
 	if snap_of.is_valid():
 		_snap = snap_of.call()
 	var wanted: bool = wanted_of.call() if wanted_of.is_valid() else false
