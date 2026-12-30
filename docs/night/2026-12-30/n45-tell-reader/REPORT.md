@@ -55,12 +55,12 @@ The gunner repeats `gunner-tell`'s blurred result: 19 of 20 here in a real fight
 - Foes kept alive for good: they played their deaths and then struck.
 
 ## Missing
-- **Riot cop**, the second most met: in 100 s only 5 of the 8 blows the rule asks for came (the bot keeps away from batons). He needs several seeds in one set.
-- **Pouncer:** no clean round, the capture slot came too late. In the spoiled round he had 20 of 20, every wind-up named by a ring drawn round him.
+- **Riot cop**, the second most met: in 100 s only 5 of the 8 blows the rule asks for came (probably because the bot keeps its distance). He needs several seeds in one set.
+- **Pouncer:** no clean round: he was hit so often after his leaps that only 1 of 5 recoveries counted, 16 of 20 stills in all. In the spoiled round he had 20 of 20, every wind-up named by a ring drawn round him.
 - **The free city itself:** no stills from there.
 
 ## Earlier work found and used
-The blur and the "why" question of `n45-gunner-tell`; the loud recovery found by `n45-guard-room`; the scene doctor's way of hosting any scene and finding a
+The blurred stills (my blur is my own setting) of `n45-gunner-tell`; the loud recovery found by `n45-guard-room`; the scene doctor's way of hosting any scene and finding a
 figure's pixel; the chosen crowd of `project/dev/squad_beat/beat_gauge.gd`; `tools/dev/entries.mjs`.
 
 ## Which kinds
