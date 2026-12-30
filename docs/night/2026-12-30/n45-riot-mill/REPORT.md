@@ -34,10 +34,10 @@ nine or more abreast the outer place is no nearer than he already is, so the ran
 - **Length of a wave:** 30.5 s -> 30.2 s over the 22 fights that can be compared.
 - **Two in one another for over half a second:** 8 pairs, 199 ticks -> 3 pairs, 46 ticks in 40 fights. The SWAT man and the war machine did not meet in any of them; that pair is proven by a unit test only.
 - **Walking on the spot:** 0 ticks in 10 street and 6 slam fights with the switch on.
-- **Switch off:** the 20 fights of seeds 300 to 309 end on the hashes they had before my game code. The tape with the switch on replays identically.
+- **Switch off:** the 20 fights of seeds 300 to 309 end on the hashes they had before my game code (two of them checked again on the final form). The tape with the switch on replays identically.
 
 ## Checks
-- **Lint:** all 23 checks passed before the first commit; after the two-line map fix only the commit hook's lint ran, not the full one.
+- **Lint:** all 23 checks pass on the final commit (one debt rise is inherited, mine are declared).
 - **Unit, on the final form:** 21 files beside the change, `test_crowd_readback` among them: 169 passed, 0 failed. Not the full suite.
 - **Scenarios:** `arena_squad`, `enemy_waves`, `street_wave` and all ten that name a quest: 13 passed, before the map fix. The first three again after it: 3 passed (headless).
 
