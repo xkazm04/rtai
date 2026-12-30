@@ -1374,3 +1374,4 @@
 {"branch":"n45-together","date":"2026-12-30","file":"project/dev/together","from":0,"metric":"dev_loc","reason":"n45 together: the pocket probe (dev only, until 2027-01-31) and the vault asking a turned hull","to":290}
 {"branch":"n45-together","date":"2026-12-30","file":"project/dev/together","from":0,"metric":"lane_named_dev_dirs","reason":"n45 together: the pocket probe (dev only, until 2027-01-31) and the vault asking a turned hull","to":1}
 {"branch":"n45-bystander-steps","date":"2026-12-30","file":"project/dev/scene_doctor","from":0,"metric":"dev_loc","reason":"n45 bystander-steps after merging int-n45: dev/scene_doctor is counted whole because this lane added about 20 lines to it; the rest came with int-n45","to":1440}
+{"branch":"n45-together","date":"2026-12-30","file":"project/dev/together","from":0,"metric":"dev_loc","reason":"n45 together: the watcher that looks for slams on the run in real fights (dev only, until 2027-01-31)","to":384}
