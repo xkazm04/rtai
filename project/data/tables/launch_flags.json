@@ -646,6 +646,24 @@
       "sim": false,
       "status": "live"
     },
+    "bystander_steps_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 switches",
+      "default": "off",
+      "flag": "--bystander-steps-n45",
+      "kind": "experiment",
+      "lane": "n45-bystander-steps",
+      "note": "Passers-by who make way for Rivet lift their feet.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "cam": {
       "added": "2026-12-02",
       "area": "03",
@@ -1393,24 +1411,6 @@
       "sim": false,
       "status": "live"
     },
-    "electro_react_n45": {
-      "added": "2026-12-30",
-      "area": "05",
-      "before": "off",
-      "decision": "2026-12-30 DECISION n45 switches",
-      "default": "off",
-      "flag": "--electro-react-n45",
-      "kind": "experiment",
-      "lane": "n45-electro-react",
-      "note": "A man hit by the electro gun or the plasma rifle reacts to that weapon.",
-      "retire": "owner verdict",
-      "sim": false,
-      "status": "live",
-      "values": [
-        "off",
-        "on"
-      ]
-    },
     "end_cue": {
       "added": "2026-12-01",
       "area": "10",
@@ -1843,6 +1843,24 @@
       "retire": "keep: the fight frame log (FightFrames)",
       "sim": false,
       "status": "live"
+    },
+    "free_spot_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 switches",
+      "default": "off",
+      "flag": "--free-spot-n45",
+      "kind": "experiment",
+      "lane": "n45-free-spot",
+      "note": "A car is only put, or taken away, where nobody sees another car in it or sees it go.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     },
     "fx_colour": {
       "added": "2026-12-02",
@@ -5145,6 +5163,24 @@
       "note": "Rivet's collar is a flat metal plate on the street walk and run too.",
       "retire": "owner verdict",
       "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "walk_in_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 switches",
+      "default": "off",
+      "flag": "--walk-in-n45",
+      "kind": "experiment",
+      "lane": "n45-walk-in",
+      "note": "Officers of a wave come into the picture on their own legs instead of being there from one frame to the next.",
+      "retire": "owner verdict",
+      "sim": true,
       "status": "live",
       "values": [
         "off",
