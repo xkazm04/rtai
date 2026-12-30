@@ -29,6 +29,7 @@ test('lib: flags, table, ago, and a night\'s lanes and integration worktree by b
   assert.deepEqual(parseFlags(['--night=n1', '--json'], { night: 'value', json: 'switch' }, 'x'), { flags: { night: 'n1', json: true } });
   assert.equal(parseFlags(['--json=1'], { json: 'switch' }, 'x').error, 'x: bad argument --json=1');
   assert.equal(parseFlags(['--night'], { night: 'value' }, 'x').error, 'x: bad argument --night');
+  assert.equal(parseFlags(['--message=one\n\ntwo'], { message: 'value' }, 'x').flags.message, 'one\n\ntwo', 'a commit message has lines');
   assert.deepEqual(table(['a', 'bb'], [['ccc', 'd']]), ['a    bb', 'ccc  d']);
   assert.deepEqual([ago(0), ago(89 * 60000), ago(150 * 60000), ago(3 * 86400000)], ['0 min', '89 min', '2.5 h', '3 d']);
   assert.equal(reportOf(a, 'n1-gfx'), null);

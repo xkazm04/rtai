@@ -50,7 +50,7 @@ export function nightTrees(root, night, run = git) {
 export function parseFlags(argv, spec, name) {
   const flags = {};
   for (const a of argv) {
-    const m = /^--([a-z-]+)(?:=(.*))?$/.exec(a);
+    const m = /^--([a-z-]+)(?:=(.*))?$/s.exec(a);
     const kind = m && spec[m[1]];
     if (kind === 'switch' && m[2] === undefined) flags[m[1]] = true;
     else if (kind === 'value' && m[2]) flags[m[1]] = m[2];
