@@ -19,6 +19,8 @@ var street: GauntletStreet = null
 var stage: ArenaStage = null
 ## "segment id@start x#row" -> the parked car.
 var parked: Dictionary[String, VehicleBody] = {}
+## car id -> the box it was parked with, and where (StreetCarSolids).
+var _feet: Dictionary[int, Foot] = {}
 var _rows: Dictionary = VehicleCombatRules.shipped().street_rows(CarsN40.on())  # d40: n40 more
 
 
@@ -26,6 +28,12 @@ var _rows: Dictionary = VehicleCombatRules.shipped().street_rows(CarsN40.on())  
 ## would leave a crate and its ink shadow on the held floor when Dent takes the car.
 class CarFootprint:
 	extends ArenaStation.Prop
+
+
+class Foot:
+	var station: ArenaStation
+	var prop: ArenaStation.Prop
+	var at: Vector2
 
 
 static func on() -> bool:
@@ -46,8 +54,7 @@ static func attach(world: World, p_stage: ArenaStage, p_street: GauntletStreet) 
 	p_stage.vehicles = svc
 	if SquadCarBreak.enabled() or LaunchArgs.on(SquadDecision.FLAG):
 		p_stage.arena.set_meta(SquadCarBoxes.STREET, svc)
-	@warning_ignore("return_value_discarded")
-	ArenaCarCombat.attach(world, p_stage.arena, svc)
+	var combat: ArenaCarCombat = ArenaCarCombat.attach(world, p_stage.arena, svc)
 	var g: GauntletCars = GauntletCars.new()
 	g.service = svc
 	g.street = p_street
@@ -55,7 +62,45 @@ static func attach(world: World, p_stage: ArenaStage, p_street: GauntletStreet) 
 	@warning_ignore("return_value_discarded")
 	p_street.window_changed.connect(g.sync)
 	g.sync()
+	if StreetCarSolids.on():
+		var solids: StreetCarSolids = StreetCarSolids.new()
+		solids.cars = g
+		solids.combat = combat
+		world.add_system(solids)
 	return g
+
+
+## `b` stands where it was parked and its box is still there.
+func at_kerb(b: VehicleBody) -> bool:
+	var foot: Foot = _feet.get(b.id)
+	return foot != null and _stands(b, foot) and foot.prop in foot.station.props
+
+
+## Takes the boxes whose car has gone off their stations. True when one went: the street's lists
+## must be built again.
+func drop_empty() -> bool:
+	var standing: Dictionary[int, bool] = {}
+	for b: VehicleBody in service.cars:
+		if _feet.has(b.id) and _stands(b, _feet[b.id]):
+			standing[b.id] = true
+	var dropped: bool = false
+	for id: int in _feet.keys():
+		if standing.has(id):
+			continue
+		var foot: Foot = _feet[id]
+		if foot.prop in foot.station.props:
+			foot.station.props.erase(foot.prop)
+			dropped = dropped or foot.station in stage.stations.stations
+		@warning_ignore("return_value_discarded")
+		_feet.erase(id)
+	return dropped
+
+
+static func _stands(b: VehicleBody, foot: Foot) -> bool:
+	return (
+		b.pos.distance_to(foot.at) < StreetCarSolids.AT_KERB_M
+		and absf(b.head.x) > StreetCarSolids.STRAIGHT
+	)
 
 
 ## Parks the window's cars, drops the ones whose segment left, and rebuilds the walls and route
@@ -94,4 +139,11 @@ func _park(seg: GauntletSegment, row: Dictionary) -> VehicleBody:
 	prop.size = FOOT
 	seg.station.props.append(prop)
 	var kind: StringName = StringName(str(row.get("kind", "sedan")))
-	return service.spawn_parked(kind, stage.plan.base + at, Vector2.RIGHT, parked.size() % 8)
+	var at_m: Vector2 = stage.plan.base + at
+	var car: VehicleBody = service.spawn_parked(kind, at_m, Vector2.RIGHT, parked.size() % 8)
+	var foot: Foot = Foot.new()
+	foot.station = seg.station
+	foot.prop = prop
+	foot.at = at_m
+	_feet[car.id] = foot
+	return car

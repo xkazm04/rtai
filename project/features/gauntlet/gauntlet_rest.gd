@@ -18,6 +18,11 @@ func _init(road: Rect2, boxes: Array[Rect2]) -> void:
 	_boxes = boxes
 
 
+## Solids that are none of the street's props (StreetCarSolids).
+func add_solids(boxes: Array[Rect2]) -> void:
+	_boxes = _boxes + boxes
+
+
 func solid_px(px: Vector2) -> bool:
 	return _outside(px / SimConst.PX_PER_M, 0.0)
 

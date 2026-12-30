@@ -21,6 +21,8 @@ var carried: Dictionary = {}
 var looks: Dictionary[StringName, int] = {}
 ## What each boss did (FuzzBossWatch); empty without one.
 var bosses: Array[Dictionary] = []
+## Who went through a car's hull or hung at one (FuzzCarWatch).
+var cars: Dictionary = {}
 var _errors: FuzzErrors
 
 
@@ -109,17 +111,20 @@ func _open(pilot: GauntletPilot) -> WavePlay:
 func _steps(play: WavePlay, pilot: GauntletPilot, limit: int, want: String) -> void:
 	var rules: FuzzRules = FuzzRules.new(play, _errors)
 	var watch: FuzzBossWatch = FuzzBossWatch.new(play)
+	var hulls: FuzzCarWatch = FuzzCarWatch.new(play)
 	var tap: Tap = Tap.new(pilot)
 	play.loop().set_input(tap)
 	while play.session.tick() < limit and not play.over():
 		play.step()
 		rules.check(tap.words[-1])
 		watch.step()
+		hulls.step()
 		if want != "" and not rules.faults.is_empty() and rules.faults[-1].signature() == want:
 			break
 	faults.append_array(rules.faults)
 	looks = rules.coverage.looks
 	bosses = watch.to_rows()
+	cars = hulls.to_dict()
 	words = tap.words
 	used = tap.used
 	ticks = play.session.tick()
