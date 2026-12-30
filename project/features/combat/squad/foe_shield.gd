@@ -27,9 +27,9 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 		return
 	e.cooldown = maxi(0, e.cooldown - 1)
 	var pit: EnemyPit = arena.squad_ai.pit
-	EnemyMotor.steer(e, _walk(mind, arena.squad_ai, map), pit.rivet_pos, pit)
-	if map.clear_line(h.pos, e.pos):
-		h.pos = e.pos
+	var walk: Vector2 = FoeWay.past(mind, _walk(mind, arena.squad_ai, map))  # n45: not against a prop
+	EnemyMotor.steer(e, walk, pit.rivet_pos, pit)
+	h.pos = FoeWay.step(mind, h.pos, map)
 	e.pos = h.pos
 	h.facing = e.facing
 	var to: Vector2 = pit.rivet_pos - h.pos

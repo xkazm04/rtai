@@ -89,13 +89,17 @@ func _tell(s: int, play: WavePlay, w: FootWatch) -> void:
 	var row: Dictionary[String, int] = {
 		"ticks": play.session.tick(),
 		"shots": w.shots,
+		"blows": w.blows,
 		"shots_lying": w.shots_flat,
 		"thrown": w.thrown,
 		"gun_ticks": w.gun_ticks,
 		"on_the_spot": w.spots.size(),
 		"spot_ticks": w.spot_ticks,
 		"idle": w.idles.size(),
+		"paces": w.pacers.size(),
 	}
+	for kind: String in w.by_kind:
+		row["spot_" + kind] = w.by_kind[kind]
 	for key: String in row:
 		_sum[key] = _sum.get(key, 0) + row[key]
 	var hash_now: String = play.loop().state_hash()
@@ -104,3 +108,5 @@ func _tell(s: int, play: WavePlay, w: FootWatch) -> void:
 		Log.info("gauge", "  on the spot: " + line)
 	for line: String in w.idles:
 		Log.info("gauge", "  stands: " + line)
+	for line: String in w.pacers:
+		Log.info("gauge", "  paces: " + line)

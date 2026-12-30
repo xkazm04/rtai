@@ -16,6 +16,7 @@ var shield: FoeShield
 var mobile_goal: Vector2 = Vector2.INF
 var rocket: FoeRocket
 var kerb: FoeKerb  # n45: null = off
+var way: FoeWay  # n45: null = off
 var agent: EnemyAgent
 var stun_until: int = 0
 var fallen_until: int = 0  # n45 FoeFallen: drawn lying on the ground till then
@@ -48,6 +49,7 @@ func _init(h: Fighter, arch: EnemyRoster.Archetype, roster: EnemyRoster = null) 
 	turret = FoeTurret.new() if arch.weapon.id == &"turret_gun" else null
 	rocket = FoeRocket.new() if arch.weapon.id == &"rocket" else null
 	kerb = FoeKerb.make(arch)
+	way = FoeWay.make(arch)
 	agent = EnemyAgent.make(h.id, arch, h.pos)
 	agent.facing = h.facing
 	agent.enter(S.ENGAGE)
@@ -212,6 +214,8 @@ func _set_goal(goal: Vector2, map: GuardRouteMap, known_blocked: bool = false) -
 	)
 	if not route_pending:
 		_route.clear()
+		if way != null:
+			way.instead = Vector2.INF
 	retry_route(map)
 
 
@@ -219,6 +223,8 @@ func retry_route(map: GuardRouteMap) -> void:
 	if route_pending and map.searches < search_ceiling:
 		_next = 0
 		_route = map.route(agent.pos, agent.goal)
+		if way != null:
+			_route = way.route(agent.pos, agent.goal, _route)
 		route_pending = false
 
 
@@ -228,6 +234,9 @@ func walk_to(target: Vector2, map: GuardRouteMap) -> Vector2:
 
 
 func _walk() -> Vector2:
+	if way != null:
+		_next = way.passed(agent.pos, _route, _next)
+		return way.along(agent, _route, _next)
 	if _next < _route.size() and agent.pos.distance_to(_route[_next]) < 0.4:
 		_next += 1
 	if _next < _route.size():
