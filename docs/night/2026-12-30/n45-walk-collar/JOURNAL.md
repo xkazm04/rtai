@@ -49,3 +49,9 @@ Two ways:
   New: "a hazard collar", painted metal, stiff, twice. All four said the word "collar" was in the folder
   name they saw, so the new picture's word is not blind; the old picture's readers said scarf against it.
 - `--act=none` holds a pistol, `none:claw` is bare; at 0.45 of the stick he already runs, 0.28 is his walk.
+
+## Cycle 4 (03:16 to 03:30): a real fight
+
+- The bot against wave 1, bare-clawed, off and on: running and striking hold the hoop; guard, parry, roll and hold
+  show the old collar, roughly a quarter of 48 sampled moments.
+- His body leaves his running legs for a moment at the same tick with the switch off and on: not this lane's.
