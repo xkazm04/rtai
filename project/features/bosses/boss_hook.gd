@@ -7,8 +7,7 @@ extends ArenaHook
 ## hostiles (brain_owned), so every weapon, the claw and the four ghosts hit it as they hit
 ## anyone; the hp they take is routed back through BossFight.hurt() (punish window, phase floors,
 ## the invulnerable transition). The fight's beats go out as Events through CombatArena
-## (announce_boss, announce_tell): features/combat is their declared emitter. Without --boss
-## this hook does nothing, so no other station and no golden moves.
+## (announce_boss, announce_tell): features/combat emits them. No --boss: nothing here runs.
 
 var fight: BossFight = null
 ## The adds the boss called in (each a one-phase bosses.json row on its own BossFight).
@@ -90,6 +89,7 @@ func engage(
 	adds.stance = stance
 	adds.beat = BossBeat.enrol(fight, ground)
 	adds.room = GuardRoom.enrol(fight, ground)
+	KingCars.enrol(stage, self)
 	_connect()
 
 
