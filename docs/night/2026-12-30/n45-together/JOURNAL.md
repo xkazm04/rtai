@@ -11,3 +11,6 @@ Different afterwards: Rivet goes over a thrown wreck as he goes over a parked ca
   its own fault: he walked 5 m meanwhile. It now takes the game's own step.
 - 09:40 the vault: 18 of 18 staged pockets left in 0.55 s, turned or square, Torque in the mouth or not.
 - 09:52 the hoop is void (owner, 09:38). Everything above was seen on 4e787f6f6 with the hoop on; none of it concerns the hoop.
+- 10:14 merged int-n45 ("the hoop is taken back"); everything after this is on that tree, with `--armed-body-n45=off`.
+- 10:43 no slam on the run in 45 s of gauntlet nor of King; against King and Torque he is never drawn as two halves by the bots.
+- 10:53 frame time, 10:58 doctor on Kronk, city, chase, survival. The capture slot was the limit: two turns in 100 minutes.
