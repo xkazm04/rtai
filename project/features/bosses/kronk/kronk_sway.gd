@@ -46,6 +46,7 @@ func step(pose: Vector3, ticks: int, rigid: bool, pinned: bool = false) -> void:
 func follow(f: BossFight, m: KronkMagnet, ticks: int) -> void:
 	dead = m != null and m.jammed(f.now())
 	var rigid: bool = f.state == BossFight.State.ACTIVE or (m != null and m.stuck)
+	rigid = rigid or KronkWind.rigid(f)
 	var hunting: bool = f.state == BossFight.State.WINDUP and KronkPoses.hitch_at(f) > 0
 	step(KronkPoses.limp(f) if dead else KronkPoses.magnet(f), ticks, rigid, hunting and not dead)
 	flash = 0.0
@@ -64,3 +65,4 @@ func follow(f: BossFight, m: KronkMagnet, ticks: int) -> void:
 			live = float(f.t) / float(maxi(a.windup, 1))
 		elif f.state == BossFight.State.ACTIVE:
 			live = 1.0
+	live = KronkWind.lit(f, live, dead)

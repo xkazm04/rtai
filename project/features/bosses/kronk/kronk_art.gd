@@ -16,9 +16,14 @@ static func tex(name: StringName) -> Texture2D:
 	return _cache[name]
 
 
-## Draws `t` centred on `at`, `w` px wide (its own aspect); `turn.x` radians, `turn.y` alpha.
-static func stamp(ci: CanvasItem, t: Texture2D, at: Vector2, w: float, turn: Vector2) -> void:
+## Draws `t` centred on `at`, `w` px wide (its own aspect); `turn.x` radians, `turn.y` alpha; `dark`
+## 0..1.
+static func stamp(
+	ci: CanvasItem, t: Texture2D, at: Vector2, w: float, turn: Vector2, dark: float = 0.0
+) -> void:
 	var size: Vector2 = Vector2(w, w * t.get_size().y / t.get_size().x)
 	ci.draw_set_transform(at, turn.x, Vector2.ONE)
-	ci.draw_texture_rect(t, Rect2(-size * 0.5, size), false, Color(1.0, 1.0, 1.0, turn.y))
+	ci.draw_texture_rect(
+		t, Rect2(-size * 0.5, size), false, Color(1.0 - dark, 1.0 - dark, 1.0 - dark, turn.y)
+	)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

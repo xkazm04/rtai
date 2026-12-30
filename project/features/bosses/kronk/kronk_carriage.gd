@@ -118,6 +118,10 @@ static func _state(f: BossFight) -> Vector3:
 	if f.state == BossFight.State.RECOVER and f.t < 0:  # parried: he reels back off his blow
 		var shake: float = sin(float(f.t) * 1.7) * 9.0
 		return _v(-f.aim * REEL_PX + f.aim.orthogonal() * shake, REEL_SINK_PX)
+	if KronkWind.swings(f):
+		return KronkWind.carry(f)
+	if f.state == BossFight.State.RECOVER and KronkWind.on():
+		return KronkWind.hang(f)
 	var tell: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 	var back: float = 1.0 - clampf(float(f.t) / float(maxi(a.recovery, 1)) * 2.5, 0.0, 1.0)
 	if a.shape == BossAttack.Shape.CIRCLE and f.origin.distance_to(f.body.pos) < 0.5:

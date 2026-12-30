@@ -30,6 +30,10 @@ var ink: Color = Color.BLACK
 ## The code-drawn iron (n45 seen darkens it with the painted parts).
 var arm: Color = ARM
 var pin: Color = PIN
+## The magnet lies: tipped over by x (rad) and darker by y (KronkWind.fallen).
+var fallen: Vector2 = Vector2.ZERO
+## The claw's elbow is cocked: to this side of the screen (x), this far of the way (y).
+var bend: Vector2 = Vector2.ZERO
 ## Px per metre.
 var p: float = 48.0
 
@@ -70,7 +74,9 @@ func magnet(ci: CanvasItem, disc: Vector2, r: float, live: float, state: Vector2
 	var art: Texture2D = KronkArt.tex(&"magnet_dead" if dead else which)
 	if art != null:  # the painted magnet over its live ring
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		KronkArt.stamp(ci, art, disc + Vector2(0.0, -r * ART_UP), r * ART_W, Vector2(0.0, 1.0))
+		KronkArt.stamp(
+			ci, art, disc + Vector2(0.0, -r * ART_UP), r * ART_W, Vector2(fallen.x, 1.0), fallen.y
+		)
 		if state.y > 0.0:  # a hit on it: a white flash over the paint
 			ci.draw_set_transform(disc + Vector2(0.0, wall * 0.5), 0.0, Vector2(1.0, FLAT))
 			ci.draw_circle(Vector2.ZERO, r, Color(1.0, 1.0, 1.0, 0.45 * state.y))
@@ -97,7 +103,11 @@ func claw(ci: CanvasItem, shoulder: Vector2, tip: Vector2, open: float) -> void:
 	var side: Vector2 = span.orthogonal().normalized()
 	if side.y > 0.0:
 		side = -side  # the elbow rides up the screen
-	var elbow: Vector2 = shoulder + span * 0.5 + side * 0.9 * p
+	var out: Vector2 = side * 0.9
+	if bend.y > 0.0:
+		var cocked: Vector2 = side if side.x * bend.x >= 0.0 else -side
+		out = out.lerp(cocked * KronkWind.CLAW_BEND_M, bend.y)
+	var elbow: Vector2 = shoulder + span * 0.5 + out * p
 	beam(ci, shoulder, elbow, Vector2(0.62, 0.5) * p, arm)
 	beam(ci, elbow, tip, Vector2(0.48, 0.34) * p, arm.darkened(0.18))
 	joint(ci, shoulder, 0.44 * p)
