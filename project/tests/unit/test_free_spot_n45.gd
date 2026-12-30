@@ -165,3 +165,29 @@ func test_alone_it_keeps_only_service_cars_clear() -> void:
 	assert_false(spots.take(Vector2(CAM.x + 4.0, LANE), 0))
 	assert_true(spots.take(Vector2(CAM.x + 30.0, LANE), 0))
 	assert_true(spots.take(Vector2(CAM.x + 31.0, LANE), 0), "the old street, one on the other")
+
+
+## The tick of each of the squad's four first rounds, in order.
+func _first_rounds(mode: int, seed_value: int) -> Array[int]:
+	var sim: CitySimRef = _sim(mode)
+	sim._s.rs = seed_value * 7919
+	_police_car(sim)
+	var fired: Dictionary[int, int] = {}
+	for i: int in 400:
+		sim.step(SimClock.TICK_DT, CAM.x, CAM.y, CAM.x, LANE - 9.0)
+		for k: int in range(1, 5):
+			if sim._s.kind[k] == SimConst.K_COP and sim._s.t1[k] > 0.24 and not fired.has(k):
+				fired[k] = i
+	var out: Array[int] = []
+	out.assign(fired.values())
+	return out
+
+
+func test_the_squad_fights_at_most_a_second_later() -> void:
+	for seed_value: int in range(1, 7):
+		var off: Array[int] = _first_rounds(0, seed_value)
+		var on: Array[int] = _first_rounds(1, seed_value)
+		gut.p("seed %d: first rounds off %s, on %s" % [seed_value, off, on])
+		assert_eq([off.size(), on.size()], [4, 4])
+		for k: int in mini(off.size(), on.size()):
+			assert_lte(on[k] - off[k], 60)

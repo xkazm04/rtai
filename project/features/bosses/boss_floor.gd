@@ -3,6 +3,10 @@ extends RefCounted
 ## The stage's floor made the boss's: other stations' bodies leave it, its own waves never start,
 ## and the arena record's vehicles park on it. Called by BossHook once each.
 
+## Half a parked van with a little room, and how far (in 0.5 m steps) a car moves for one.
+const CAR_HALF: Vector2 = Vector2(3.0, 1.4)
+const SHIFT_STEPS: int = 16
+
 
 ## The stations' dummies leave and the pit's own waves never start.
 static func clear(stage: ArenaStage) -> void:
@@ -28,4 +32,21 @@ static func park(stage: ArenaStage, a: BossSpec.Arena, origin: Vector2) -> void:
 		return
 	for pk: BossSpec.Parked in a.parked:
 		@warning_ignore("return_value_discarded")
-		stage.vehicles.spawn_parked(pk.kind, origin + pk.at, pk.head, pk.art)
+		stage.vehicles.spawn_parked(
+			pk.kind, clear_of(stage.walls, origin + pk.at, pk.head), pk.head, pk.art
+		)
+
+
+## n45 (--free-spot-n45): `at`, or the nearest place along `head` where a parked car stands in none
+## of the floor's boxes (another fight's planters share the boulevard with Kronk's yard).
+static func clear_of(walls: ArenaWalls, at: Vector2, head: Vector2) -> Vector2:
+	if walls == null or not LaunchArgs.on("--free-spot-n45"):
+		return at
+	var half: Vector2 = (head * CAR_HALF.x).abs() + (head.orthogonal() * CAR_HALF.y).abs()
+	for k: int in 2 * SHIFT_STEPS + 1:
+		@warning_ignore("integer_division")
+		var to: Vector2 = at + head * (0.5 * ((k + 1) / 2) * (1 - 2 * (k % 2)))
+		var body: Rect2 = Rect2(to - half, half * 2.0)
+		if not walls.boxes.any(func(b: Rect2) -> bool: return b.intersects(body)):
+			return to
+	return at

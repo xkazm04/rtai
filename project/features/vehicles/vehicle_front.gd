@@ -40,6 +40,13 @@ func add_people(recs: PackedFloat64Array) -> void:
 			add(Vector2(recs[r + 1], recs[r + 2]))
 
 
+## n45: everyone a fight has taken out of the crowd (VehicleWorld.fighters; unset = nobody).
+func add_fighters(points: Callable) -> void:
+	if points.is_valid():
+		for p: Vector2 in points.call():
+			add(p)
+
+
 ## True when someone stands in front of a car at ground point `at` (m).
 func blocks(at: Vector2) -> bool:
 	if off or _cells.is_empty():
