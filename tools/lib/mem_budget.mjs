@@ -1,7 +1,10 @@
 // Soft memory budget: when an outer wrapper caps the whole run (a Windows Job Object that writes a
 // status JSON every 5 s, path in GTAI_CAP_STATUS), wait until a new heavy launch fits before starting it.
 // No status file, a finished run or a stale file means no cap is in force and nothing waits.
+// Room is not enough: runs that look at the same instant all see it, so they pass one at a time
+// (mem_ticket.mjs), and the next one only on a status written after the last one started.
 import { readFileSync } from 'node:fs';
+import { gateDir, joinQueue, lastPass, takePass } from './mem_ticket.mjs';
 
 const STALE_MS = 60_000;
 const num = (v, d) => (Number.isFinite(Number(v)) && v !== undefined && v !== '' ? Number(v) : d);
@@ -23,27 +26,75 @@ export function readStatus(env = process.env, now = Date.now()) {
 
 export const godotEstMB = (env = process.env) => num(env.GTAI_GODOT_EST_MB, 1200);
 
-/** Waits until usedMB + estMB fits the budget (GTAI_MEM_BUDGET_MB, default 80 % of capMB). Gives up
- *  after GTAI_MEM_WAIT_MAX_S (default 1800) and starts anyway. Resolves { waitedS }. */
+/** A status counts for the run after a pass when written this long after it: the governor reads the
+ *  process list before it stamps the time, and a new engine takes a moment to be there. */
+const SETTLE_MS = 3000;
+/** The distance between two starts when no status can vouch for one (cap gone mid-wait, or given up). */
+const GAP_MS = 8000;
+/** Looks without a status before a waiting run believes the cap is gone (a file being replaced reads as none). */
+const GONE_LOOKS = 3;
+
+/** One look by the run that is next. -> true when it may start (and has stamped its pass). */
+function tryPass(dir, s, { fits, env, now }) {
+  const last = lastPass(dir);
+  if (last.pid) {
+    const free = s && fits
+      ? Date.parse(s.ts) > last.time + num(env.GTAI_GATE_SETTLE_MS, SETTLE_MS)
+      : now >= last.time + num(env.GTAI_GATE_GAP_MS, GAP_MS);
+    if (!free) return false;
+  }
+  return takePass(dir, last, now);
+}
+
+/** Waits for a turn and for room: usedMB + estMB within GTAI_MEM_BUDGET_MB (default 80 % of capMB).
+ *  After GTAI_MEM_WAIT_MAX_S (default 1800) room no longer counts, only the distance between starts.
+ *  Resolves { waitedS }. */
 export async function waitForBudget({ estMB, label = 'launch', log = console.error, env = process.env,
-  pollMs = 10_000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clock = Date.now } = {}) {
-  const maxMs = num(env.GTAI_MEM_WAIT_MAX_S, 1800) * 1000;
+  pollMs = 1000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clock = Date.now } = {}) {
+  if (!env.GTAI_CAP_STATUS) return { waitedS: 0 };
+  // twice: a file caught while it is being replaced reads as none
+  if (!readStatus(env, clock()) && !(await sleep(50), readStatus(env, clock()))) return { waitedS: 0 };
   const t0 = clock();
+  const waitedS = () => Math.round((clock() - t0) / 1000);
+  const dir = gateDir(env.GTAI_CAP_STATUS);
+  let ticket = null;
+  try {
+    ticket = joinQueue(dir, t0);
+    await waitTurn({ ticket, dir, t0, estMB, label, log, env, pollMs, sleep, clock });
+  } catch (e) {
+    log(`mem-budget: no gate beside the status file (${e.code ?? e.message}), starting`);
+  } finally {
+    ticket?.leave();
+  }
+  return { waitedS: waitedS() };
+}
+
+/** What one look says: { fits, budget }; without a status nothing fits. */
+function room(s, estMB, env) {
+  const budget = s ? num(env.GTAI_MEM_BUDGET_MB, s.capMB * 0.8) : 0;
+  return { fits: !!s && s.usedMB + estMB <= budget, budget };
+}
+
+async function waitTurn({ ticket, dir, t0, estMB, label, log, env, pollMs, sleep, clock }) {
+  const maxMs = num(env.GTAI_MEM_WAIT_MAX_S, 1800) * 1000;
   let announced = false;
-  for (;;) {
+  let gaveUp = false;
+  for (let gone = 0; ;) {
     const s = readStatus(env, clock());
-    if (!s) break;
-    const budget = num(env.GTAI_MEM_BUDGET_MB, s.capMB * 0.8);
-    if (s.usedMB + estMB <= budget) break;
-    if (clock() - t0 >= maxMs) {
-      log(`mem-budget: waited ${Math.round((clock() - t0) / 1000)} s, starting anyway`);
-      break;
-    }
-    if (!announced) {
-      log(`mem-budget: waiting for ${estMB} MB (${s.usedMB}/${Math.round(budget)} MB used) before ${label}`);
+    gone = s ? 0 : gone + 1;
+    const { fits, budget } = room(s, estMB, env);
+    const over = clock() - t0 >= maxMs;
+    if (over && !gaveUp) log(`mem-budget: waited ${Math.round((clock() - t0) / 1000)} s, starting anyway`);
+    gaveUp ||= over;
+    const next = ticket.isNext(); // also keeps the ticket fresh
+    // whoever has given up no longer queues: an older run with a longer limit must not hold it
+    const may = over || (next && (fits || gone >= GONE_LOOKS));
+    if (may && tryPass(dir, s, { fits: fits && !over, env, now: clock() })) return;
+    if (!announced && !over) {
+      const why = fits || !s ? 'its turn' : `${estMB} MB (${s.usedMB}/${Math.round(budget)} MB used)`;
+      log(`mem-budget: waiting for ${why} before ${label}`);
       announced = true;
     }
-    await sleep(pollMs);
+    await sleep(Math.round(pollMs * (0.7 + 0.6 * Math.random()))); // not all at once
   }
-  return { waitedS: Math.round((clock() - t0) / 1000) };
 }

@@ -16,6 +16,7 @@
     "tools/gauntlet/night_death.test.mjs": "spawns gauntlet nights (3 s)",
     "tools/lib/godot.test.mjs": "spawns process trees for the Godot launcher (7 s)",
     "tools/lib/godot_stop.break.test.mjs": "kills spawned process trees (7 s)",
+    "tools/lib/mem_ticket.test.mjs": "spawns up to 12 node processes waiting at the load gate (19 s)",
     "tools/lib/snapshot.test.mjs": "real git worktrees and child processes that exit or are killed holding a snapshot (5 s)",
     "tools/merge/clash.test.mjs": "real git worktrees; failed on an inherited env var in hooks (5 s)",
     "tools/merge/morning_run.break.test.mjs": "timing-bound adversarial test (a 0.04-minute step budget, morning_run.break.test.mjs:134); failed in hooks under load",
