@@ -31,10 +31,12 @@ static func breathes(m: TorqueMoves, f: BossFight, brain: BossBrain) -> bool:
 	if m.shove.step(f, m.ward, read):
 		return true
 	var was: bool = m.phrase.breathing()
+	var from: Vector2 = f.body.pos
 	m.phrase.step(m.phrase.in_duel(brain), read.opening != &"")
 	if m.phrase.breathing():  # rebuffed he holds his ground (Rivet's reach), else he breaks off
 		var far: float = m.tuning.breath_keep_m
 		m.feet.prowl(f, brain, m.phrase.side, minf(read.dist, far) if m.phrase.rebuffed else far)
+		m.pin.hold(f, from)
 		return true
 	var dash: Dictionary = BossAttack.opt_object(f.spec.brain, "dash")
 	var dash_m: float = BossAttack.opt(dash, "when_m", INF)
@@ -42,6 +44,7 @@ static func breathes(m: TorqueMoves, f: BossFight, brain: BossBrain) -> bool:
 		m.heat.add(m.tuning.heat_per_dash, f.phase)
 	if m.feet.stepping():
 		m.feet.step_in(f, brain, m.keep_m)
+		m.pin.hold(f, from)
 		return true
 	return false
 
