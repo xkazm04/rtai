@@ -20,3 +20,7 @@ that is cleared away (a wreck after 45 s) leaves its kerb box standing with noth
 2. Kept: the exact turned hull in `walls.moving` for steps, leaps and rounds, and small upright pieces inside the hull
    only for those who plan (route map, resting ground, vault test).
 Turning `--car-combat` on instead was not an option: it brings damage and fuses, which is tuning.
+
+## Afterwards (05:41 to 06:40)
+With the wrecks solid, the hangs at parked cars were left, off and on alike: a man who circles Rivet has a direction and no
+route, and a car's flat end holds him. `StreetCarSlip` takes him along the hull to the nearer free corner.
