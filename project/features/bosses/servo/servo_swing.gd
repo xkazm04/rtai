@@ -26,6 +26,12 @@ const BODY_MOST: float = 0.4
 ## The fastest his drawn body turns (radians a tick): a blow at a Rivet behind him turns him 130
 ## degrees in one tick, which is over long before that blow lands.
 const TURN: float = 0.3
+## He comes down on a crate and the arena puts him beside it, up to 1.8 m away, on the tick his blow
+## bites. More than SHOVED_M in a tick (no move of his own is that fast) he slides there instead:
+## this share of the way is left after each tick. Past MOVED_M it is no push.
+const SHOVED_M: float = 0.55
+const MOVED_M: float = 4.0
+const SLIDE_K: float = 0.8
 ## Both pads of a dash: tucked in the tell, together in front of him as he flies.
 const RAM_IN_M: float = 1.35
 const RAM_AHEAD_M: float = 0.9
@@ -35,6 +41,9 @@ static var forced: int = -1
 ## Where the pad is about him: radians off his aim, metres from his middle.
 var bearing: float = 0.0
 var out_m: float = NEAR_M
+## How far from his own place he is drawn (m).
+var slip: Vector2 = Vector2.ZERO
+var _last: Vector2 = Vector2.INF
 var _on: bool = on()
 var _face: Vector2 = Vector2.ZERO
 
@@ -77,12 +86,16 @@ func side_of(f: BossFight) -> float:
 ## One sim tick: which way he is drawn, and where the pad has to be. On its way it heads for
 ## Rivet; from the first tick that bites it can only rake after him.
 func step(f: BossFight) -> void:
+	if not _on:
+		return
+	_slide(f.body.pos)
 	var faced: Vector2 = f.body.facing.rotated(flip(f))
 	var off: float = _face.angle_to(faced) if _face != Vector2.ZERO else 0.0
 	_face = faced.rotated(clampf(off, -TURN, TURN) - off)
 	if side_of(f) == 0.0 or f.state == BossFight.State.RECOVER:
 		return
 	var rel: Vector2 = f.brain.seen.rel if f.brain != null else f.aim * f.attack.range_m
+	rel -= slip
 	var half: float = deg_to_rad(f.attack.arc_deg) * 0.5
 	var to: float = clampf(f.aim.angle_to(rel), -half, half)
 	var far: float = clampf(rel.length() - SHORT_M, NEAR_M, f.attack.range_m)
@@ -119,4 +132,12 @@ func pad(f: BossFight, s: float, o: Vector2, fwd: Vector2) -> Vector2:
 	if a0 * s > 0.0 and absf(a0) > PI * 0.5:
 		a0 -= TAU * signf(a0)  # wound past his back: it still comes round its own side
 	var at: Vector2 = f.aim.rotated(lerpf(a0, bearing, k)) * lerpf(from.length(), out_m, k)
-	return o.lerp(f.body.pos, k) + at
+	return o.lerp(f.body.pos + slip, k) + at
+
+
+func _slide(at: Vector2) -> void:
+	slip *= SLIDE_K
+	var by: Vector2 = at - _last if _last.is_finite() else Vector2.ZERO
+	_last = at
+	if by.length() > SHOVED_M and by.length() < MOVED_M:
+		slip -= by * SLIDE_K

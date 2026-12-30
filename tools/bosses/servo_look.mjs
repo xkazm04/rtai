@@ -2,7 +2,7 @@
 // n45 servo-duel: what a player sees of Servo, counted from what his rig drew each tick (dev/servo_look, no window).
 // node tools/bosses/servo_look.mjs [--arms=off,on] [--seeds=1-10] [--s=60] [--bot=boss|human|humanduel] [--phase=2]
 //   [--flag=--servo-look-n45] [--game-flag=<flag for both arms>]... [--out=build/servo-look] [--reuse]
-// Per arm: jumps of a pad, the body and its facing in one tick (by blow and moment), seconds he stands still with Rivet
+// Per arm: jumps of the whole of him, of a pad, the body and its facing in one tick (by blow and moment), seconds he stands still with Rivet
 // in reach, hits that no drawn part was near, seconds inside a box, blows a minute, fight length, the state hashes.
 // Two engines at most, the second after the first is up.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,6 +20,7 @@ const [TICK, STATE, BLOW, , , BX, BY, RX, RY, OX, OY, FACE, PLX, PLY, PRX, PRY] 
 const [LFX, LFT, RFX, RFT, DEALT, BOXED] = [16, 18, 19, 21, 24, 25];
 export const PAD_M = 1.4; // a pad's own width: a step longer than that leaves a gap between two pictures of it
 export const BODY_M = 0.3;
+export const LEAP_M = 0.6; // the whole of him, as drawn, in one tick: 36 m/s, his dash is 22
 export const FACE_DEG = 25;
 export const NEAR_M = 1.6; // a pad's 0.7 m, Rivet's 0.4 and half a metre of grace
 export const REACH_M = 4.5;
@@ -48,7 +49,7 @@ const bump = (o, k, n = 1) => { o[k] = (o[k] ?? 0) + n; };
 
 /** One fight's rows -> what was seen. */
 export function look(rows) {
-  const out = { pad: {}, body: {}, face: {}, far_hits: {}, hits: 0, slide_m: 0, still: 0, still_long: 0, boxed: 0, blows: {}, worst: [] };
+  const out = { leap: {}, pad: {}, body: {}, face: {}, far_hits: {}, hits: 0, slide_m: 0, still: 0, still_long: 0, boxed: 0, blows: {}, worst: [] };
   let still = 0; // the first row is the drawing before he took his place
   for (let i = 2; i < rows.length; i++) {
     const a = rows[i - 1]; const b = rows[i];
@@ -56,10 +57,13 @@ export function look(rows) {
     const at = a[STATE] === b[STATE] ? STATES[b[STATE]] : `${STATES[a[STATE]]}>${STATES[b[STATE]]}`;
     const key = `${b[STATE] ? b[BLOW] : a[BLOW]} ${at}`;
     const note = (kind, size) => { bump(out[kind], key); out.worst.push([kind, +size.toFixed(2), b[TICK], key]); };
-    const pads = [[PLX, PLY], [PRX, PRY]].map(([x, y]) => Math.hypot((b[x] - b[BX]) - (a[x] - a[BX]), (b[y] - b[BY]) - (a[y] - a[BY])));
+    const pads = [[PLX, PLY], [PRX, PRY]].map(([x, y]) => Math.hypot((b[x] - b[OX]) - (a[x] - a[OX]), (b[y] - b[OY]) - (a[y] - a[OY])));
     if (Math.max(...pads) > PAD_M) note('pad', Math.max(...pads));
     const body = Math.hypot((b[OX] - b[BX]) - (a[OX] - a[BX]), (b[OY] - b[BY]) - (a[OY] - a[BY]));
-    if (body > BODY_M) note('body', body);
+    const leap = Math.hypot(b[OX] - a[OX], b[OY] - a[OY]);
+    const own = Math.hypot(b[BX] - a[BX], b[BY] - a[BY]);
+    if (leap > LEAP_M) note('leap', leap);
+    else if (body > BODY_M && own < LEAP_M) note('body', body); // a push he is slid out of is no lurch
     if (turn(a[FACE], b[FACE]) > FACE_DEG) note('face', turn(a[FACE], b[FACE]));
     for (const [x, t] of [[LFX, LFT], [RFX, RFT]]) if (a[t] === -1 && b[t] === -1) out.slide_m += Math.hypot(b[x] - a[x], b[x + 1] - a[x + 1]);
     if (a[STATE] !== 1 && b[STATE] === 1) bump(out.blows, b[BLOW]);
@@ -85,12 +89,12 @@ const sorted = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1] -
 export function summarize(runs) {
   const seen = runs.map((r) => look(r.rows));
   const min = runs.reduce((a, r) => a + r.ticks, 0) / (60 * TPS);
-  const sums = Object.fromEntries(['pad', 'body', 'face', 'far_hits', 'blows'].map((k) => [k, sorted(seen.reduce((a, s) => add(a, s[k]), {}))]));
+  const sums = Object.fromEntries(['leap', 'pad', 'body', 'face', 'far_hits', 'blows'].map((k) => [k, sorted(seen.reduce((a, s) => add(a, s[k]), {}))]));
   const n = (k) => seen.reduce((a, s) => a + s[k], 0);
   return {
     row: {
       fights: runs.length, minutes: +min.toFixed(1), won: runs.filter((r) => r.won).length, deaths: runs.reduce((a, r) => a + r.deaths, 0), taken: Math.round(runs.reduce((a, r) => a + r.told.dealt, 0)),
-      blows_min: +(total(sums.blows) / min).toFixed(1), pad_jumps: total(sums.pad), body_jumps: total(sums.body), face_jumps: total(sums.face), hits: n('hits'), far_hits: total(sums.far_hits),
+      blows_min: +(total(sums.blows) / min).toFixed(1), leaps: total(sums.leap), pad_jumps: total(sums.pad), body_jumps: total(sums.body), face_jumps: total(sums.face), hits: n('hits'), far_hits: total(sums.far_hits),
       still_s_min: +(n('still') / TPS / min).toFixed(2), still_long_s: +(Math.max(...seen.map((s) => s.still_long)) / TPS).toFixed(2), slide_m_min: +(n('slide_m') / min).toFixed(2), boxed_pct: +(100 * n('boxed') / (min * 3600)).toFixed(1),
     },
     sums, worst: seen.flatMap((s, i) => s.worst.map((w) => [runs[i].seed, ...w])).sort((a, b) => b[2] - a[2]).slice(0, 400),
@@ -114,7 +118,7 @@ export async function main(argv) {
   const arms = await sideBySide(opt.arms.map((arm) => (started) => run(opt, arm, started)));
   const told = Object.fromEntries(opt.arms.map((arm, i) => [arm, summarize(arms[i])]));
   console.table(Object.fromEntries(Object.keys(told[opt.arms[0]].row).map((k) => [k, Object.fromEntries(opt.arms.map((a) => [a, told[a].row[k]]))])));
-  for (const arm of opt.arms) for (const k of ['pad', 'body', 'face', 'far_hits']) console.log(arm, k, JSON.stringify(told[arm].sums[k]));
+  for (const arm of opt.arms) for (const k of ['leap', 'pad', 'body', 'face', 'far_hits']) console.log(arm, k, JSON.stringify(told[arm].sums[k]));
   if (arms.length === 2) {
     const same = arms[0].filter((r, i) => JSON.stringify(r.course) === JSON.stringify(arms[1][i].course)).length;
     console.log(`state hashes equal, second by second: ${same} of ${arms[0].length} fights`);

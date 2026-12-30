@@ -37,6 +37,8 @@ var crashes: Array[Vector2] = []
 var windups: Array[String] = []
 ## --boss-brain: the duel (ServoDuel); null with the flag off (today's fight).
 var duel: ServoDuel = null
+## n45: a crate does not hold up a flight (null with --servo-look-n45 off).
+var flight: ServoFlight = ServoFlight.make()
 var _hop_locked: bool = false
 var _hop_r: float = 0.0
 var _armed: bool = false
@@ -96,7 +98,11 @@ func setup_swarm(rng: RandomNumberGenerator, tuning: ServoTuning = null) -> void
 ## the swarm flies, and each bomb that lands on the target returns its damage.
 func tick(f: BossFight, target: Vector2, target_r: float) -> float:
 	if duel != null:
+		if flight != null:
+			flight.resume(f)
 		duel.step(f, target)
+		if flight != null:
+			flight.note(f, duel)
 	if f.state == BossFight.State.WINDUP and (not f.locked or f.t == 1):
 		mark = target + ServoDuel.lead(f)  # a led call (--boss-brain) locks as it starts
 	_hop_locked = f.state == BossFight.State.WINDUP and f.locked and f.attack.id == &"bay_hop"
@@ -236,3 +242,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 		swarm.write_state(out)
 	if duel != null:
 		duel.write_state(out)
+	if flight != null:
+		flight.write_state(out)
