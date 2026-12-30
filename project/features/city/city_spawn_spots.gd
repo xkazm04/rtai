@@ -16,6 +16,7 @@ const BLIND_GAP_M: float = 24.0
 const BLIND_M: float = 100.0
 ## free_near(): half a parked car with room to open a door, and how far it looks (along, across).
 const HALF: Vector2 = Vector2(2.9, 1.4)
+const KERB_HALF: Vector2 = Vector2(2.9, 0.95)
 const REACH: Vector2 = Vector2(14.0, 10.0)
 const STEP_M: float = 0.5
 ## A roof is drawn this far north of its wall: a car nearer to one seems to stand on it.
@@ -62,37 +63,71 @@ func take(at: Vector2, dir: int) -> bool:
 
 
 ## The free place nearest `want` for a parked car heading `head` (an axis): no building, prop or
-## kerb car under it, no car of the sim on it, `man` not in it, and all on the road when `want` is.
-## Sideways costs three times as much as along: a car in a lane stays in it. `want` when none is.
-## The chunks round `want` must be resident.
+## kerb car under it, no car of the sim on it and `man` not in it. In a street it is a piece of the
+## kerb strip, out of the lane (a car left in a lane held up the whole street behind it); with none
+## in reach, or off the street, the nearest place of the kind `want` is on. Sideways costs three
+## times as much as along. `want` when nothing is free. The chunks round `want` must be resident.
 func free_near(want: Vector2, head: Vector2, man: Vector2) -> Vector2:
 	_read_cars()
 	var road: bool = _sim.cell_at(want.x, want.y) in [SimConst.C_LANE, SimConst.C_PARK]
-	var best: Vector2 = want
+	var at: Vector2 = _nearest(want, head, man, _at_kerb) if road else Vector2.INF
+	if at == Vector2.INF:
+		at = _nearest(want, head, man, _stands.bind(road))
+	return at if at != Vector2.INF else want
+
+
+func _nearest(want: Vector2, head: Vector2, man: Vector2, fits: Callable) -> Vector2:
+	var best: Vector2 = Vector2.INF
 	var cost: float = INF
 	for i: int in range(-roundi(REACH.x / STEP_M), roundi(REACH.x / STEP_M) + 1):
 		for k: int in range(-roundi(REACH.y / STEP_M), roundi(REACH.y / STEP_M) + 1):
 			var c: float = absf(i) + 3.0 * absf(k)
 			var at: Vector2 = want + (head * i + head.orthogonal() * k) * STEP_M
-			if c < cost and _stands(at, head, road) and not _in_hull(man - at, head):
+			if c < cost and not _in_hull(man - at, head) and fits.call(at, head):
 				best = at
 				cost = c
 	return best
 
 
+## The strip between sidewalk and lane, where the city's own kerb cars stand: nothing but
+## kerb-side asphalt under it and the lane along one side (not a corner).
+func _at_kerb(at: Vector2, head: Vector2) -> bool:
+	if not _clear_of_cars(at) or not _on(at, head, KERB_HALF, [SimConst.C_PARK]):
+		return false
+	var side: Vector2 = head.orthogonal() * (KERB_HALF.y + 0.5)
+	for way: Vector2 in [side, -side]:
+		if _on(at + way, head, Vector2(KERB_HALF.x, 0.4), [SimConst.C_LANE]):
+			return true
+	return false
+
+
 func _stands(at: Vector2, head: Vector2, road: bool) -> bool:
-	for car: Vector2 in _cars:
-		if _near(at, car, GAP_M):
-			return false
+	var codes: Array[int] = [SimConst.C_LANE, SimConst.C_PARK]
+	if not road:
+		codes.append(SimConst.C_WALK)
+	if not _clear_of_cars(at) or not _on(at, head, HALF, codes):
+		return false
 	var half: Vector2 = (head * HALF.x).abs() + (head.orthogonal() * HALF.y).abs()
-	for y: int in range(floori(at.y - half.y), ceili(at.y + half.y)):
-		for x: int in range(floori(at.x - half.x), ceili(at.x + half.x)):
-			var c: int = _sim.cell_at(x + 0.5, y + 0.5)
-			if c == SimConst.C_VOID or c > (SimConst.C_PARK if road else SimConst.C_WALK):
-				return false
 	for x: int in range(floori(at.x - half.x), ceili(at.x + half.x)):
 		for y: int in range(floori(at.y + half.y), ceili(at.y + half.y + ROOF_M)):
 			if _sim.cell_at(x + 0.5, y + 0.5) == SimConst.C_BUILD:
+				return false
+	return true
+
+
+func _clear_of_cars(at: Vector2) -> bool:
+	for car: Vector2 in _cars:
+		if _near(at, car, GAP_M):
+			return false
+	return true
+
+
+## Every 1 m cell under a box of half size `size` (along `head`, across it) is one of `codes`.
+func _on(at: Vector2, head: Vector2, size: Vector2, codes: Array[int]) -> bool:
+	var half: Vector2 = (head * size.x).abs() + (head.orthogonal() * size.y).abs()
+	for y: int in range(floori(at.y - half.y), ceili(at.y + half.y)):
+		for x: int in range(floori(at.x - half.x), ceili(at.x + half.x)):
+			if not _sim.cell_at(x + 0.5, y + 0.5) in codes:
 				return false
 	return true
 

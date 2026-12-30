@@ -112,16 +112,30 @@ func test_a_stuck_car_goes_only_out_of_the_picture() -> void:
 	assert_eq(left, [1, 0] as Array[int])
 
 
-func test_the_parked_car_moves_along_its_lane_off_another_car() -> void:
+func test_the_parked_car_stands_at_the_kerb_out_of_the_lane() -> void:
 	var sim: CitySimRef = _sim(1)
 	var want: Vector2 = Vector2(CAM.x, LANE)
 	var spots: CitySpawnSpots = CitySpawnSpots.new(sim)
-	var man: Vector2 = want + Vector2(0.0, 9.0)
-	assert_eq(spots.free_near(want, Vector2.LEFT, man), want, "a free place is kept")
+	var at: Vector2 = spots.free_near(want, Vector2.LEFT, want + Vector2(0.0, 9.0))
+	assert_almost_eq(at.y, LANE + 3.0, 0.01, "the kerb strip's middle")
+	assert_lt(absf(at.x - want.x), CitySpawnSpots.REACH.x + 0.1)
+	for x: float in [-2.5, 0.0, 2.5]:
+		assert_eq(sim.cell_at(at.x + x, at.y), SimConst.C_PARK)
+
+
+func test_with_no_kerb_free_it_moves_along_its_lane_off_another_car() -> void:
+	var sim: CitySimRef = _sim(1)
+	var want: Vector2 = Vector2(CAM.x, LANE)
+	var spots: CitySpawnSpots = CitySpawnSpots.new(sim)
+	for x: int in range(-20, 21):
+		for y: float in [-7.0, 3.0]:
+			for dy: float in [-0.5, 0.5]:
+				var c: Vector2 = want + Vector2(x, y + dy)
+				sim._s.cells[floori(c.y) * SimConst.W + floori(c.x)] = SimConst.C_PROP
 	var spec: Array = [SimConst.K_CAR, CAM.x + 2.0, LANE, 1.0, 0.0, 0, 0, 12.0, LANE, 0]
 	@warning_ignore("return_value_discarded")
 	sim.spawn(PackedFloat64Array(spec))
-	var at: Vector2 = spots.free_near(want, Vector2.LEFT, man)
+	var at: Vector2 = spots.free_near(want, Vector2.LEFT, want + Vector2(0.0, 9.0))
 	assert_almost_eq(at.y, LANE, 0.01, "in its lane")
 	assert_gte(absf(at.x - CAM.x - 2.0), CitySpawnSpots.GAP_M)
 
