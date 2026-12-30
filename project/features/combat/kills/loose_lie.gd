@@ -6,7 +6,8 @@ extends RefCounted
 ## same man's curled lying from the machine pistol's death (bareheaded as he is, laid on the same
 ## spot, his head at the same end: LooseLieTable), the second stays in its own chest-down picture,
 ## one leg bent, drawn at the length he stood. Who dies, when and how far he is thrown is not asked.
-## A shocked man did not fall at all: his standing card was pulled long. He falls now (shocked).
+## Two did not fall at all: a shocked man's standing card was pulled long, and so was, with the
+## hole in it, that of a man the plasma kills outside a street finale. Both fall now (shocked).
 
 const FLAG: String = "--no-boards-n45"
 ## The stiff lying row's sheet -> the same man's sheet whose last row lies loose.
@@ -24,6 +25,11 @@ const HIS_OWN: String = "/contractor_cast_fall.png"
 const CHEST_DOWN: int = 3
 const LENGTH_K: float = 0.86
 const FALL: String = "_between_fall.png"
+## The middle of his back in that row, by column (cell px from the feet), and the ring's size there.
+const MARK: PackedVector2Array = [
+	Vector2(33, 102), Vector2(108, 75), Vector2(140, 7), Vector2(124, -45), Vector2(110, -72)
+]
+const MARK_K: float = 0.7
 const BASE: StringName = &"loose_lie_base"
 const DONE: StringName = &"loose_lie_done"
 const SHOCKED: StringName = &"loose_lie_shocked"
@@ -123,6 +129,7 @@ static func shocked(rig: CutRig, body: Node2D, dir: Vector2) -> Node2D:
 		return null
 	body.remove_child(cells)
 	cells.position += body.position
+	cells.material = null  # the white outline is for the living
 	cells.visible = true
 	var out: Node2D = Node2D.new()
 	out.add_child(cells)
@@ -140,6 +147,36 @@ static func drops(body: Node2D, bend: Node2D, k: float) -> bool:
 	fall.visible = k > 0.0
 	var cells: Sprite2D = fall.get_meta(SHOCKED)
 	KillFallCells.step(cells, k * StreetWalkerFall.FALL_AT[-1])
+	return true
+
+
+## The plasma kill outside a street finale (KillHoleFx.punch's `root`, the body stood at `was`):
+## his own fall waits beside the holed standing card, which was tipped and pulled long before.
+static func hang(root: Node2D, fall: Node2D, was: Vector2) -> Node2D:
+	if fall != null:
+		fall.position = -was
+		fall.visible = false
+		root.get_child(0).add_child(fall)
+	return root
+
+
+## Steps that fall under the topple's node `bend`, `k` 0 to 1, slid by `slide`; the burnt ring
+## goes along on his back. False: not ours, or he still stands with the hole in him.
+static func topples(body: Node2D, bend: Node2D, k: float, slide: Vector2) -> bool:
+	if k <= 0.0 or bend.get_child_count() < 3 or not bend.get_child(2).has_meta(SHOCKED):
+		return false
+	var fall: Node2D = bend.get_child(2)
+	var cells: Sprite2D = fall.get_meta(SHOCKED)
+	var ring: Node2D = bend.get_child(1)
+	(bend.get_child(0) as Node2D).visible = false
+	fall.visible = true
+	KillFallCells.step(cells, k * StreetWalkerFall.FALL_AT[-1])
+	bend.transform = Transform2D(-body.rotation, slide)
+	var mark: Vector2 = MARK[cells.frame_coords.x] * k
+	mark.x *= -1.0 if cells.flip_h else 1.0
+	ring.position = fall.position + cells.position + mark * cells.scale
+	ring.scale = Vector2.ONE * MARK_K
+	ring.visible = cells.texture.resource_path.ends_with(FALL)
 	return true
 
 

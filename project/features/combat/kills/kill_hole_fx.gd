@@ -24,13 +24,11 @@ const LIE_TWIST: float = 0.35
 ## The kick: the hit snaps the body KICK_M back, stretched KICK_STRETCH (off: --no-plasma-heat).
 const KICK_M: float = 0.3
 const KICK_STRETCH: float = 0.14
-## Smoke out of the hole (owner 2026-11-04 "hot and heavy"): SMOKE_PUFFS puffs, each SMOKE_CYCLE
-## ticks, for SMOKE_TICKS after the hit (0 = none).
+## Smoke out of the hole (owner 2026-11-04 "hot and heavy"), SMOKE_TICKS from the hit (0 = none).
 const SMOKE_TICKS: int = 300
 const SMOKE_PUFFS: int = 5
 const SMOKE_CYCLE: int = 48
-## n16 kills-polish: a warm ink-grey smoke, smaller (SMOKE_R): the n12 cream puffs washed the
-## standing victim pale (rank film, 64 and 32 px/m).
+## n16 kills-polish: warm ink-grey and smaller (SMOKE_R): the n12 cream puffs washed him pale.
 const SMOKE: Color = Color(0.36, 0.32, 0.3, 0.6)
 const SMOKE_R: Vector2 = Vector2(0.45, 0.8)
 
@@ -116,6 +114,8 @@ class Topple:
 		if inner == null:  # no rig was cut (the city block at 32 px/m): nothing to topple
 			return
 		var fall: float = FALL_M if KillHoleFx.heat else OLD_FALL_M
+		if LooseLie.topples(body, inner, k, axis * fall * k * ppm):  # n45 no-boards
+			return
 		inner.transform = t2.translated(axis * (fall * k + KICK_M * kick) * ppm)
 
 

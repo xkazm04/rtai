@@ -90,9 +90,11 @@ func parts(
 	elif row.style == &"split":
 		split_fx.add(serial, at, dir, row, groups)
 	elif row.style == &"hole" and rig != null:
-		groups[SignatureKill.BODY] = KillHoleFx.punch(
-			groups[SignatureKill.BODY], _kills, _ppm, row.hole_up_m
-		)
+		var whole: Node2D = groups[SignatureKill.BODY]
+		var was: Vector2 = whole.position
+		var fall: Node2D = LooseLie.shocked(rig, whole, dir)  # n45 no-boards
+		whole = KillHoleFx.punch(whole, _kills, _ppm, row.hole_up_m)
+		groups[SignatureKill.BODY] = LooseLie.hang(whole, fall, was)
 	elif row.style == &"dissolve" and rig != null:
 		groups[SignatureKill.BODY] = KillDissolveMask.wrap(groups[SignatureKill.BODY], _ppm)
 		KillXray.tag(groups[SignatureKill.BODY], rig)  # n16: the remains' cloth colour (A7)

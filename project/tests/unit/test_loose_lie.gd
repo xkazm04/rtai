@@ -111,3 +111,50 @@ func test_the_claw_leaves_a_contractor_his_clothes() -> void:
 func test_oil_has_no_pale_line() -> void:
 	LooseLie.set_on(1)
 	assert_eq(LooseLie.rim(0.16), 0.0)
+
+
+func _fall_node() -> Node2D:
+	var fall: Node2D = Node2D.new()
+	var c: Sprite2D = Sprite2D.new()
+	c.texture = StreetStrips.get_tex(DIR + "p70/cop_patrol_between_fall.png")
+	c.hframes = RigHeadCard.FRAMES
+	c.vframes = 5
+	c.frame_coords = Vector2i(2, 0)
+	fall.add_child(c)
+	fall.set_meta(LooseLie.SHOCKED, c)
+	return fall
+
+
+func test_a_man_with_the_plasma_hole_falls_and_does_not_lie_in_his_standing_card() -> void:
+	LooseLie.set_on(1)
+	var root: Node2D = Node2D.new()
+	add_child_autofree(root)
+	var bend: Node2D = Node2D.new()
+	root.add_child(bend)
+	var card: Node2D = Node2D.new()
+	bend.add_child(card)
+	bend.add_child(Node2D.new())
+	var fall: Node2D = _fall_node()
+	assert_eq(LooseLie.hang(root, fall, Vector2(3, 4)), root)
+	assert_false(LooseLie.topples(root, bend, 0.0, Vector2.ZERO), "he stands with the hole in him")
+	assert_true(card.visible)
+	root.rotation = 0.4
+	assert_true(LooseLie.topples(root, bend, 1.0, Vector2(9, 0)))
+	assert_false(card.visible)
+	assert_true(fall.visible)
+	assert_almost_eq(bend.global_rotation, 0.0, 0.001, "his own fall is not turned")
+	var cells: Sprite2D = fall.get_meta(LooseLie.SHOCKED)
+	assert_eq(cells.frame_coords.y, LooseLie.CHEST_DOWN)
+	assert_eq(KillCellShadow.lying_row(cells), LooseLie.CHEST_DOWN, "no standing shadow there")
+	LooseLie.set_on(0)
+	assert_eq(KillCellShadow.lying_row(cells), 4)
+
+
+func test_without_a_fall_of_his_own_the_topple_stays_as_it_was() -> void:
+	var root: Node2D = Node2D.new()
+	add_child_autofree(root)
+	var bend: Node2D = Node2D.new()
+	root.add_child(bend)
+	assert_eq(LooseLie.hang(root, null, Vector2.ZERO), root)
+	assert_false(LooseLie.topples(root, bend, 1.0, Vector2.ZERO))
+	assert_eq(bend.transform, Transform2D.IDENTITY)
