@@ -73,11 +73,18 @@ static func _attach_bars(v: CollectCallView, hook: BossHook) -> void:
 	var bar: BossBar = BossBar.new()
 	bar.fight = hook.fight
 	bar.crest = PortraitBook.new().face(String(hook.fight.spec.id))
+	bar.clear = BossBarClear.of(hook)  # n45: the paper gives way to who stands under it
+	bar.world = func() -> Transform2D: return _world_px(v)
 	layer.add_child(bar)
 	if hook.stance != null and hook.stance.breakable():
 		bar.deeper = BossStanceBar.HEIGHT + BossStanceBar.GAP
 		bar.add_child(BossStanceBar.of(hook.stance, hook.fight))
 	BossRecallView.mount(bar)  # n43: what he says to a Rivet who comes back (flagged inside)
+
+
+## Sim metres to screen px where the cast is drawn.
+static func _world_px(v: CollectCallView) -> Transform2D:
+	return v.cast_view.get_global_transform_with_canvas().scaled_local(Vector2.ONE * Ink.PX_PER_M)
 
 
 ## The boss's own body view, or the base disc.

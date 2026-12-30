@@ -50,16 +50,21 @@ static func patches(
 ## The snapshot offsets of the people whose feet are in `union` (px), in record order.
 ## CitySim.scan_crowd_in_rect does it in C++; a DLL built before that entry keeps the script loop.
 static func candidates(snap: PackedFloat64Array, union: Rect2) -> PackedInt32Array:
+	return people_in(snap, union, SimConst.PX_PER_M)
+
+
+## The same for a rect of any scale: `px` units a metre (1.0 = the rect is in metres).
+static func people_in(snap: PackedFloat64Array, box: Rect2, px: float) -> PackedInt32Array:
 	if _native_scan:
-		var v: Variant = ClassDB.class_call_static(
-			NATIVE_CLASS, NATIVE_SCAN, snap, union, SimConst.PX_PER_M
-		)
+		var v: Variant = ClassDB.class_call_static(NATIVE_CLASS, NATIVE_SCAN, snap, box, px)
 		return v
-	return candidates_script(snap, union)
+	return candidates_script(snap, box, px)
 
 
 ## The native scan in GDScript: the fallback, and what the unit test holds the C++ to.
-static func candidates_script(snap: PackedFloat64Array, union: Rect2) -> PackedInt32Array:
+static func candidates_script(
+	snap: PackedFloat64Array, union: Rect2, px: float = SimConst.PX_PER_M
+) -> PackedInt32Array:
 	var out: PackedInt32Array = PackedInt32Array()
 	for r: int in range(0, snap.size() - SimConst.SNAP_STRIDE + 1, SimConst.SNAP_STRIDE):
 		if snap[r] >= SimConst.SNAP_PROJ_BASE:
@@ -67,7 +72,7 @@ static func candidates_script(snap: PackedFloat64Array, union: Rect2) -> PackedI
 		var kind: int = int(snap[r + 1])
 		if kind != SimConst.K_PED and kind != SimConst.K_COP:
 			continue
-		if union.has_point(Vector2(snap[r + 4], snap[r + 5]) * SimConst.PX_PER_M):
+		if union.has_point(Vector2(snap[r + 4], snap[r + 5]) * px):
 			@warning_ignore("return_value_discarded")
 			out.append(r)
 	return out

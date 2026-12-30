@@ -59,15 +59,40 @@ func _dying_rig() -> CutRig:
 
 
 func test_dying_body_holds_until_ten_ticks_after_its_last_pose() -> void:
-	var rig: CutRig = _dying_rig()
+	_dying_rig().react.length = 80 * SimClock.TICK_DT
 	_clear()
-	_steps(80)
+	_steps(80 + LastKillHold.GRACE_TICKS - 1)  # the clear step already advanced the clock once
 	assert_false(view.visible)
-	rig.react.settle()
-	_steps(10)
-	assert_false(view.visible)
-	_steps(1)
+	_steps(2)
 	assert_true(view.visible)
+
+
+## n45 same-fight: the bodies are posed once a drawn frame, up to four ticks at a time. The cards
+## come on the same tick all the same, or a slow machine fights the next wave from another tick.
+func test_the_cards_come_on_the_same_tick_at_any_frame_rate() -> void:
+	var shown: Array[int] = []
+	for ticks_a_frame: int in [1, 3, 4]:
+		shown.append(_shown_at(ticks_a_frame))
+		after_each()
+		before_each()
+	assert_eq(shown[1], shown[0], "20 frames a second against 60")
+	assert_eq(shown[2], shown[0], "15 frames a second against 60")
+
+
+func _shown_at(ticks_a_frame: int) -> int:
+	var rig: CutRig = _dying_rig()
+	rig.react.length = 0.9
+	_clear()
+	var due: int = 1  # the frame of the kill has posed the body once
+	for i: int in LastKillHold.CAP_TICKS:
+		if i % ticks_a_frame == 0:
+			rig.react.t += due * SimClock.TICK_DT
+			due = 0
+		_steps(1)
+		due += 1
+		if view.visible:
+			return entry.session.tick()
+	return -1
 
 
 func test_settled_body_shows_at_floor_even_if_authored_clip_is_longer() -> void:

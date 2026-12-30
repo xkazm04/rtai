@@ -48,6 +48,11 @@ func _ready() -> void:
 		get_tree().quit(0 if divergence == "" else 1)
 
 
+## True when this run draws (dev/bench/bench_world.gd opens the view headless too, to time it).
+func _draws() -> bool:
+	return DisplayServer.get_name() != "headless"
+
+
 ## Every feature system, in a fixed order, before any replay runs. Views only when drawing.
 func _register_features(with_views: bool) -> void:
 	var city: CitySystem = CitySystem.new()
@@ -64,7 +69,7 @@ func _register_features(with_views: bool) -> void:
 	DriveStart.apply(city, vehicles)  # w07 VC-18: --drive-start
 	_roam = RoamWorld.mount(self, city, vehicles, heat)
 	vworld.rivet_on_stage = _roam != null
-	if with_views and DisplayServer.get_name() != "headless":
+	if with_views and _draws():
 		var view: CityView = CityView.new()
 		if LaunchArgs.has("--look"):
 			view.look_id = StringName(LaunchArgs.value("--look"))

@@ -18,6 +18,7 @@
     "tool tools/melee/feed_cost.mjs",
     "tool tools/perf/ab.mjs",
     "tool tools/perf/polish_ghost_cost.mjs",
+    "tool tools/perf/street_ab.mjs",
     "tool tools/tests/test_map.test.mjs"
   ]
 }

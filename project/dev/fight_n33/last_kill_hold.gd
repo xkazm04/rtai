@@ -59,13 +59,20 @@ func _playing(now: int) -> bool:
 		if r.serial < 0 and rig_lookup.is_valid():
 			var rig: CutRig = rig_lookup.call(r.victim)
 			if rig != null and rig.react != null and rig.react.dying:
-				if rig.react.progress() < 1.0:
+				if now - r.tick <= death_ticks(rig.react):
 					return true
 				continue
 		# Signature tracks and bodies without a full rig only expose their authored duration.
 		if now - r.tick < r.table:
 			return true
 	return false
+
+
+## The ticks a body takes to fall, from its kill. Counted on the sim's clock, never read off the
+## drawn body: that one is posed once a frame, so on a slow machine it lags and the next wave would
+## start a tick or more later (n45 same-fight).
+static func death_ticks(react: HumanReact) -> int:
+	return ceili(react.length * SimClock.TICK_RATE - 0.001)
 
 
 func _killed(v: int, serial: int, row: SignatureKill, _at: Vector2, _dir: Vector2) -> void:
