@@ -12,3 +12,9 @@
 
 **What will be different, and how one can tell:** both pitches are made behind the load, and the outlines too; the driver is shown once at the start.
 The named rows at those ticks go below 2 ms, on the same seeds. State hashes and stills stay equal.
+
+**12:03, the worst first use was in no list.** The boss bot never takes a soul's shape. Made to do it (`--servo-ghost=`, King, seed 1), one frame cost
+46 ms (Tonnage), 56 (Kerf) and 112 (Ohm): same reason, the boss angle's sheets. With them asked as the camera eases: 6, 5 and under 3 ms.
+
+**Two ways for the load.** First everything was made behind the load: 92 to 131 ms, most of it spent waiting for fifty strips of which the fight's
+outlines need two. Now the load waits for those two only and the rest is collected one a frame before the camera reaches the swap.

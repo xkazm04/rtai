@@ -35,7 +35,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _put_away or host.stage.pilot.ghosts.deploy.phase == GhostDeploy.Phase.ACTIVE:
 		_put_away = true  # done, or a deploy already owns the body
-		if _cab() and _ahead.step(ViewMode.shared()):
+		var shown: bool = _cab()
+		if _ahead.step(ViewMode.shared()) and shown:
 			queue_free()
 		return
 	var all: Array[StringName] = forms(host.stage.pilot.ghosts.forms)

@@ -44,7 +44,7 @@ func _process(_delta: float) -> void:
 ## alpha, heading `head` (down: the bent card; up: the rear view with its own arms). False while his
 ## sheet is still on its way. The next frame's _process puts him away.
 func warm(head: Vector2) -> bool:
-	if _driver == null or _car != null:
+	if _driver == null or _driver.visible:  # none, or he sits in a real car already
 		return true
 	if not _driver.ready_to_show():
 		return false

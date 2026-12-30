@@ -66,3 +66,14 @@ func test_nothing_is_asked_before_the_camera_eases() -> void:
 	assert_false(ahead._asked)
 	TextureThreads.override = 0
 	assert_true(ahead.step(ViewMode.shared()), "no threads: nothing to wait for")
+
+
+func test_the_warm_up_leaves_a_driver_in_a_real_car_alone() -> void:
+	LaunchArgs.parse(["--n40=on", "--dent-n41=on"])
+	var view: DentReadyCarView = DentReadyCarView.new()
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child_autofree(view)
+	view._driver.show()
+	assert_true(view.warm(Vector2.DOWN), "nothing left to warm")
+	assert_null(view._driver._target, "and no puppet car took his place")
+	LaunchArgs.parse()
