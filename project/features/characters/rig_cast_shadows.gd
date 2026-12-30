@@ -81,8 +81,7 @@ func _draw() -> void:
 func _contact(at: Vector2, hip: float, k: Vector2) -> void:
 	var r: float = hip * CONTACT_R_HIPS * k.x  # x 1.0 when not lifted: the same bytes as before
 	_place(at)  # triangulate near zero even when the actor layer spans thousands of pixels
-	for ring: Vector2 in CONTACT_RINGS:
-		_fill(contact_ellipse(Vector2.ZERO, r * ring.x), Color(SHADOW, ring.y * k.y))
+	ContactPrint.draw(self, r, k.y)
 	_place(Vector2.ZERO)
 
 

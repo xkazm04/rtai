@@ -3,12 +3,11 @@ extends Node2D
 ## What the wind has (n43 street): old newspapers sliding along the pavement in gusts, the sheets
 ## people drop when they bolt, steam from the grates, and the pigeons. World canvas, so it prints
 ## as ink on the page and stays under every fighter. One fixed pool, seeded by index and tick.
+## The grates and the pigeons are items of their own under the papers (n45).
 
 const PX: float = SimConst.PX_PER_M
 const DRIFTING: int = 7
 const DROPPED: int = 26
-const PUFFS: int = 8
-const PUFF_TICKS: float = 190.0
 const LIE_TICKS: int = 60 * 9
 const PAPER: Color = Color("#F2E8D5")
 const INK: Color = Color("#1B1517")
@@ -31,6 +30,9 @@ class Scrap:
 var places: Array[StreetPlace] = []
 var view: Rect2 = Rect2()
 var env: StreetEnv
+var _under: Node2D = Node2D.new()
+var _steam: Dictionary[StreetPlace, StreetSteam] = {}
+var _birds: Dictionary[StreetPlace, Array] = {}
 var _drift: Array[Scrap] = []
 var _drop: Array[Scrap] = []
 var _next: int = 0
@@ -38,6 +40,8 @@ var _spawned: int = 0
 
 
 func _init() -> void:
+	_under.show_behind_parent = true
+	add_child(_under)
 	for i: int in DRIFTING + DROPPED:
 		var s: Scrap = Scrap.new()
 		s.salt = StreetEnv.unit(i, 60)
@@ -45,6 +49,39 @@ func _init() -> void:
 			_drift.append(s)
 		else:
 			_drop.append(s)
+
+
+func add_place(p: StreetPlace) -> void:
+	if p.vent != StreetEnv.NOWHERE:
+		_steam[p] = StreetSteam.mount(_under, p, env)
+	if p.flock != null:
+		var birds: Array[StreetBirdArt] = []
+		for b: StreetFlock.Bird in p.flock.birds:
+			birds.append(StreetBirdArt.mount(_under, b))
+		_birds[p] = birds
+
+
+func drop_place(p: StreetPlace) -> void:
+	if _steam.has(p):
+		_steam[p].queue_free()
+		@warning_ignore("return_value_discarded")
+		_steam.erase(p)
+	if _birds.has(p):
+		for art: StreetBirdArt in _birds[p]:
+			art.queue_free()
+		@warning_ignore("return_value_discarded")
+		_birds.erase(p)
+
+
+## Once a drawn tick, after `view` is set.
+func refresh() -> void:
+	for p: StreetPlace in _steam:
+		_steam[p].refresh(view)
+	for p: StreetPlace in _birds:
+		var near: bool = view.grow(200.0).has_point(p.centre)
+		for art: StreetBirdArt in _birds[p]:
+			art.refresh(view, near)
+	queue_redraw()
 
 
 ## The wind along the street now, -1..1 of its strength, in slow breaths with a sharp gust on top.
@@ -115,13 +152,6 @@ func _burst(place: StreetPlace) -> void:
 
 
 func _draw() -> void:
-	for place: StreetPlace in places:
-		if place.vent != StreetEnv.NOWHERE and view.grow(60.0).has_point(place.vent):
-			_steam(place.vent, StreetEnv.unit(place.key, 65))
-		if place.flock != null and view.grow(200.0).has_point(place.centre):
-			for b: StreetFlock.Bird in place.flock.birds:
-				StreetFlock.draw(self, b, PAPER, INK, SHADE)
-			draw_set_transform(Vector2.ZERO)
 	for s: Scrap in _drift:
 		_scrap(s, 1.0)
 	for s: Scrap in _drop:
@@ -141,24 +171,3 @@ func _scrap(s: Scrap, k: float) -> void:
 	draw_rect(Rect2(-half * 0.7, Vector2(half.x * 1.4, 1.2)), SHADE)
 	draw_rect(Rect2(-half, half * 2.0), INK, false, 0.9)
 	draw_set_transform(Vector2.ZERO)
-
-
-## A grate and its plume: paper puffs that thin out as they climb and lean with the wind.
-func _steam(at: Vector2, salt: float) -> void:
-	draw_rect(Rect2(at - Vector2(13.0, 5.0), Vector2(26.0, 10.0)), INK)
-	for i: int in 5:
-		draw_rect(Rect2(at + Vector2(-11.0 + i * 5.0, -3.5), Vector2(2.0, 7.0)), SHADE)
-	var lean: float = 10.0 + 34.0 * gust(env.tick)
-	var puffs: Array[Vector3] = []
-	for i: int in range(PUFFS, 0, -1):
-		var t: float = fposmod(env.tick / PUFF_TICKS + float(i) / PUFFS + salt, 1.0)
-		var r: float = (2.5 + 9.5 * sqrt(t)) * (1.0 - smoothstep(0.62, 1.0, t))
-		var sway: float = sin(t * 8.0 + salt * 30.0 + i) * 5.0 * t
-		if r >= 1.0:
-			puffs.append(Vector3(at.x + lean * t * t + sway, at.y - 74.0 * t, r))
-	for p: Vector3 in puffs:  # one ink line round the whole plume, not round each puff
-		draw_circle(Vector2(p.x, p.y), p.z + 1.3, INK)
-	for p: Vector3 in puffs:
-		draw_circle(Vector2(p.x, p.y), p.z, PAPER)
-	for p: Vector3 in puffs:
-		draw_arc(Vector2(p.x, p.y), p.z * 0.6, 0.4, 2.3, 8, SHADE, 1.3, true)

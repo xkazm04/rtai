@@ -13,8 +13,10 @@ func test_an_awning_a_kilometre_out_draws_without_an_error() -> void:
 	cast.places = [place]
 	cast.view = strip.grow(400.0)
 	add_child_autofree(cast)
+	cast.add_place(place)
 	for k: float in [1.0, 0.4, 0.0]:
 		place.awning_k = k
-		cast.queue_redraw()
+		cast.refresh()
 		await wait_process_frames(2)
 	assert_engine_error_count(0)
+	assert_eq((cast.get_child(0) as StreetAwningArt).drawn_k, 0.0, "it was drawn at every step")

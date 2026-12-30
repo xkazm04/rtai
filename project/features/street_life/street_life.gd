@@ -104,8 +104,9 @@ func add_places(more: Array[StreetPlace]) -> void:
 	for p: StreetPlace in more:
 		places.append(p)
 		_walls[p] = StreetWallArt.mount(_wall_root, p)
-		for person: StreetPerson in p.people:
-			StreetCast.warm(person.who)
+		cast.add_place(p)
+		air.add_place(p)
+		StreetCast.warm(p)
 
 
 func drop_places(gone: Array[StreetPlace]) -> void:
@@ -114,6 +115,8 @@ func drop_places(gone: Array[StreetPlace]) -> void:
 		_walls[p].queue_free()
 		@warning_ignore("return_value_discarded")
 		_walls.erase(p)
+		cast.drop_place(p)
+		air.drop_place(p)
 
 
 func _process(_delta: float) -> void:
@@ -177,8 +180,8 @@ func _show() -> void:
 	cast.view = on_screen
 	air.view = on_screen
 	for p: StreetPlace in places:
-		_walls[p].refresh()
-	cast.queue_redraw()
-	air.queue_redraw()
+		_walls[p].refresh(on_screen)
+	cast.refresh()
+	air.refresh()
 	if umbrellas != null:
 		umbrellas.step(_snap, env, on_screen, _steps)

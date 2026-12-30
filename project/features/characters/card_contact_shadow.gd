@@ -44,8 +44,4 @@ func follow(card: Sprite2D, ground: Vector2) -> void:
 
 
 func _draw() -> void:
-	for ring: Vector2 in RigCastShadows.CONTACT_RINGS:
-		draw_colored_polygon(
-			RigCastShadows.contact_ellipse(Vector2.ZERO, radius * ring.x),
-			Color(RigCastShadows.SHADOW, ring.y)
-		)
+	ContactPrint.draw(self, radius)

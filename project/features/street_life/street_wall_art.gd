@@ -2,7 +2,8 @@ class_name StreetWallArt
 extends Node2D
 ## One place's wall on the world canvas, under the page's print (n43 street): doors that stand
 ## open while somebody goes through, shutters, and its street furniture.
-## Redrawn only when the place says so.
+## Redrawn only when the place says so and something on the wall itself changed; hidden while it is
+## off the screen, so shutters that fall out of sight cost nothing until it comes into view.
 
 const INK: Color = Color("#1B1517")
 ## Pale enough to stay paper under the print: shut reads as a light plate, open as dark glass.
@@ -12,24 +13,46 @@ const SLAT_SHADE: Color = Color("#B9AEA0")
 const SLAT_PX: float = 5.5
 const HOUSING_PX: float = 4.0
 
+## Paint past the openings and the furniture's feet, px: a stand is taller than its foot.
+const MARGIN_PX: float = 4.0 * SimConst.PX_PER_M
+
 var place: StreetPlace
+var _box: Rect2
+## Shutters, their shake, and which doors stand open, as last drawn.
+var _drawn: Vector3 = Vector3.INF
 
 
 static func mount(parent: Node, of: StreetPlace) -> StreetWallArt:
 	var art: StreetWallArt = StreetWallArt.new()
 	art.place = of
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art._box = Rect2(of.strip.position, Vector2.ZERO)
+	for r: Rect2 in of.shutters + of.doors:
+		art._box = art._box.merge(r)
+	for p: StreetPlace.Prop in of.props:
+		art._box = art._box.expand(p.foot)
+	art._box = art._box.grow(MARGIN_PX)
 	parent.add_child(art)
 	return art
 
 
-func refresh() -> void:
+func refresh(view: Rect2) -> void:
+	visible = view.intersects(_box)
 	if place.dirty:
 		place.dirty = false
-		queue_redraw()
+		if visible and _look() != _drawn:
+			queue_redraw()
+
+
+func _look() -> Vector3:
+	var ajar: int = 0
+	for i: int in place.doors.size():
+		ajar |= int(place.open_at(place.doors[i])) << i
+	return Vector3(place.alarm.shut, place.alarm.rattle, ajar)
 
 
 func _draw() -> void:
+	_drawn = _look()
 	for d: Rect2 in place.doors:
 		if place.open_at(d):
 			draw_rect(d, INK)
