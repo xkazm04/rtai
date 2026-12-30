@@ -91,6 +91,14 @@ func set_traffic(mode: int) -> void:
 	_s.tidy = mode == 1
 
 
+func set_free_spot(mode: int) -> void:
+	_s.free_spot = mode == 1
+
+
+func get_out(i: int, x: float, y: float, late: float) -> void:
+	CitySimCarCrew.get_out(_s, i, x, y, late)
+
+
 func heat_level() -> int:
 	return _police.level
 
@@ -106,6 +114,8 @@ func set_car_state(i: int, state: int) -> void:
 
 func step(dt: float, camx: float, camy: float, tgx: float, tgy: float) -> void:
 	_s.time += dt
+	_s.camx = camx
+	_s.camy = camy
 	_body.clear_step()
 	CitySimTier.tier(_s, dt, camx, camy)
 	_h.build(camx, camy)

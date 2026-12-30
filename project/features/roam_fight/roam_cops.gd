@@ -50,7 +50,8 @@ static func give_back(sim: CitySimBackend, h: Fighter, art: int) -> bool:
 
 
 static func _cop(snap: PackedFloat64Array, i: int) -> bool:
-	return int(snap[i + 1]) == SimConst.K_COP and int(snap[i + 2]) != SimConst.M_DEAD
+	var mode: int = int(snap[i + 2])  # n45: one getting out of his car is not in the fight yet
+	return int(snap[i + 1]) == SimConst.K_COP and mode not in [SimConst.M_DEAD, SimConst.M_OUT]
 
 
 ## The squad's route map for a pocket: a square of `half_m` round `at` over the city's walk cells,

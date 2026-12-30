@@ -38,6 +38,7 @@ static func _person(snap: PackedFloat64Array, r: int, rigs: CharacterRigs) -> Do
 	var t: DoctorThing = DoctorThing.person("crowd %d" % slot, who, at)
 	t.alive = mode != SimConst.M_DEAD
 	t.busy = mode == SimConst.M_DOWN or not t.alive
+	t.fades = mode == SimConst.M_OUT  # n45: through a car's door, as a bystander through a house's
 	var rig: CutRig = rigs.rig_for(slot) if rigs != null else null
 	t.pose = DoctorPose.of_rig(rig) if rig != null else _cell(snap, r, mode)
 	return t

@@ -90,6 +90,14 @@ func test_a_card_with_someone_in_front_drops_under_the_actors() -> void:
 	assert_eq(cards.count_under(), 1)
 
 
+func test_a_foe_of_the_fight_counts_as_someone_in_front() -> void:
+	var f: VehicleFront = VehicleFront.new()
+	f.add_fighters(Callable())
+	assert_false(f.blocks(Vector2.ZERO), "no fight")
+	f.add_fighters(func() -> PackedVector2Array: return PackedVector2Array([Vector2(0.8, 0.9)]))
+	assert_true(f.blocks(Vector2.ZERO))
+
+
 func test_only_a_moving_police_card_flashes_its_bar() -> void:
 	assert_eq(VehicleCards.duty(VehicleCards.POLICE_ART, 8.0), VehicleCards.SIREN)
 	assert_eq(VehicleCards.duty(VehicleCards.POLICE_ART, 0.0), 0, "a parked cruiser stays dark")

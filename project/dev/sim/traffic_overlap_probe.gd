@@ -4,6 +4,7 @@ extends Node
 ## beside his parked sedan, nobody steering) for --probe-seconds a seed, every car within 80 m
 ## read off positions by TrafficOverlapTally: all of them (`near`) and those round Rivet a player
 ## sees (`seen`). Flow beside it: mean speed, junctions entered, cars that vanished standing.
+## `gone_seen`: cars that vanished in his view, standing or not.
 ## Usage: node tools/dev/run.mjs traffic_overlap_probe --probe-out=<abs .json>
 ##   [--probe-place=toner_room] [--probe-seeds=1,2,3,4,5] [--probe-seconds=60] [--probe-sedan=off]
 ##   [--traffic-n45=on]
@@ -36,6 +37,7 @@ var _near: TrafficOverlapTally = null
 var _seen: TrafficOverlapTally = null
 var _still: Dictionary[int, int] = {}
 var _inter: Dictionary[int, bool] = {}
+var _was_at: Dictionary[int, Vector2] = {}
 var _flow: Dictionary[String, float] = {}
 
 
@@ -75,6 +77,8 @@ func _one(seed_value: int) -> Dictionary:
 	_inter.clear()
 	_kerb.clear()
 	_flow = {"car_s": 0.0, "metres": 0.0, "junctions": 0.0, "gone_standing": 0.0}
+	_flow["gone_seen"] = 0.0
+	_was_at.clear()
 	for tick: int in roundi(_args.number("--probe-seconds", 60.0) * SimClock.TICK_RATE):
 		world.loop().step()
 		if tick % TrafficOverlapTally.SAMPLE_TICKS == 0:
@@ -88,6 +92,7 @@ func _one(seed_value: int) -> Dictionary:
 		"cars_mean": snappedf(car_s / _args.number("--probe-seconds", 60.0), 0.1),
 		"junctions": int(_flow["junctions"]),
 		"gone_standing": int(_flow["gone_standing"]),
+		"gone_seen": int(_flow["gone_seen"]),
 		"backend": String(_city.sim.backend_name()),
 	}
 	remove_child(world)
@@ -128,6 +133,7 @@ func _sim_cars() -> Array[PackedFloat64Array]:
 			continue
 		var slot: int = int(snap[k])
 		live[slot] = true
+		_was_at[slot] = at
 		var head: Vector2 = Vector2(snap[k + 6], snap[k + 7])
 		out.append(_row(slot, at, head, snap[k + 8], HALF[arts[slot]], TrafficOverlapTally.SIM))
 		_flow["car_s"] += dt
@@ -142,6 +148,8 @@ func _sim_cars() -> Array[PackedFloat64Array]:
 			continue
 		if _still[slot] * dt >= STILL_GONE_S:
 			_flow["gone_standing"] += 1.0
+		var off: Vector2 = (_was_at[slot] - _city.focus).abs()
+		_flow["gone_seen"] += 1.0 if off.x < SEEN.x and off.y < SEEN.y else 0.0
 		@warning_ignore("return_value_discarded")
 		_still.erase(slot)
 	return out

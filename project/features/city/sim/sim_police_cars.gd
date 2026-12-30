@@ -49,6 +49,10 @@ func car_unload(i: int, x: float, y: float, hv: PackedFloat64Array) -> void:
 	_s.flags[i] = (_s.flags[i] & ~SimConst.F_ENGAGED) | SimConst.F_PARKED
 	var squad: bool = _s.heat >= 3  # heat 3: a riot / SWAT squad (the look alternates)
 	var n: int = int(_p.tune[SimConst.PT_SQUAD if squad else SimConst.PT_CREW])
+	if _s.free_spot:  # n45: one after the other, CitySimCarCrew.step
+		_s.crew[i] = n
+		_s.sy[i] = 0.0
+		return
 	var sx: float = -hv[1]
 	var sy: float = hv[0]
 	if sx * (_p.heat_x - x) + sy * (_p.heat_y - y) < 0.0:

@@ -65,6 +65,7 @@ static func alloc_actors(s: CitySimState) -> void:
 	s.mode = SimArrays.u8(n)
 	s.variant = SimArrays.u8(n)
 	s.flags = SimArrays.u8(n)
+	s.crew = SimArrays.u8(n)
 	for f: String in SimArrays.ACTOR_F64:
 		s.set(f, SimArrays.f64(n))
 	s.dir = SimArrays.i32(n, -1)

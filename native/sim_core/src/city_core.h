@@ -89,6 +89,12 @@ public:
 	int heat_level() const { return heat_level_; }
 	// n45 tidy traffic (car_tidy.cpp, car_cross.cpp): 0 = before (init's value), 1 = on.
 	void set_traffic(int mode) { tidy_ = mode == 1; }
+	// n45 free spot (car_crew.cpp): 1 = a stuck car leaves only out of the picture and a police
+	// car's crew gets out at its doors, one after the other; 0 = before (init's value).
+	void set_free_spot(int mode) { free_spot_ = mode == 1; }
+	// Officer i, just spawned in a car, walks to (x, y) before anything else (M_OUT); `late` s of
+	// his first round's delay are already over. car_crew.cpp.
+	void get_out(int i, double x, double y, double late);
 	// The heat ladder's tune (PT_LEN doubles, PT_FOOT0..PT_WALK_V; data/tables/heat.json `city`),
 	// a sim input kept across init(). police.cpp.
 	void set_police(const double *tune, int n);
@@ -169,6 +175,9 @@ private:
 	int32_t ff_stats_[FS_LEN] = {};
 	int heat_level_ = -1;
 	bool tidy_ = false;
+	bool free_spot_ = false;
+	double camx_ = 0.0, camy_ = 0.0;  // the bubble's centre of this step
+	uint8_t crew_[CAP];  // officers still in a parked police car (sy_: s to the next one)
 	double heat_x_ = 0.0, heat_y_ = 0.0;
 	// n18 living police (police.cpp): the ladder's tune and the search at the last-seen point
 	double pol_[PT_LEN] = {0.0, 3.0, 4.0, 6.0, 10.0, 3.0, 1.4, 2.0, 12.0, 4.0, 4.0, 6.0, 8.0};
@@ -212,6 +221,9 @@ private:
 	void police_release();                            // police.cpp
 	double car_police_speed(const Car &c, double vdes) const;  // police.cpp (heat 2)
 	void car_unload(const Car &c);                    // police.cpp (heat 2)
+	bool in_picture(int i) const;                     // car_crew.cpp (n45 free spot)
+	void crew_step(const Car &c, double dt);          // car_crew.cpp
+	bool cop_out(int i, double dt);                   // car_crew.cpp
 	void cop_heat(int i, double dt, double tgx, double tgy);  // police.cpp
 	void cop_aim(int i, double dt, double tgx, double tgy);   // police.cpp (wk 04 AI-08)
 	void cop_shot(int i, double x, double y, double ax, double ay);  // police.cpp

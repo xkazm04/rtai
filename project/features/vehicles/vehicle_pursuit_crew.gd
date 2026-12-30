@@ -24,6 +24,8 @@ const HULL_W: float = 1.7
 var out: int = 0
 var parked: Dictionary[int, bool] = {}
 var _stood: Dictionary[int, int] = {}
+## n45 (--free-spot-n45): they get out at the doors, one after the other; null = all at once.
+var _doors: VehicleCrewDoors = VehicleCrewDoors.new() if LaunchArgs.on("--free-spot-n45") else null
 
 
 func step(pu: VehiclePursuit, svc: VehicleService, rivet: Vector2) -> void:
@@ -39,9 +41,20 @@ func step(pu: VehiclePursuit, svc: VehicleService, rivet: Vector2) -> void:
 		_stood[id] = _stood.get(id, 0) + 1
 		if _stood[id] < WAIT_TICKS:
 			continue
-		out += svc.world.crew_out(door(b, svc, rivet), b.head, rivet, pu.level >= 3)
+		if _doors != null:
+			_doors.open(b, door(b, svc, rivet), svc, pu.level >= 3)
+		else:
+			out += svc.world.crew_out(door(b, svc, rivet), b.head, rivet, pu.level >= 3)
 		pu.retire(id)
 		parked[id] = true
+	if _doors != null:
+		out += _doors.step(svc, rivet, pu.level >= 3)
+
+
+func write_state(to: StreamPeerBuffer) -> void:
+	to.put_32(out)
+	if _doors != null:
+		_doors.write_state(to)
 
 
 ## Where the crew of `b` gets out: beside the car on Rivet's side, else the far side, else

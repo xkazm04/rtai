@@ -13,7 +13,7 @@ void CityCore::car_contacts(Car &c) {
 		int kj = kind_[j];
 		double rx = px_[j] - c.x, ry = py_[j] - c.y;
 		if (kj == K_PED || kj == K_COP) {
-			if (mode_[j] == M_DEAD) continue;
+			if (mode_[j] == M_DEAD || (mode_[j] == M_OUT && c.vv <= 4.0)) continue;
 			double f = rx * c.hhx + ry * c.hhy;
 			double s = -rx * c.hhy + ry * c.hhx;
 			double hf = c.bike ? BIKE_HIT_F : 2.6, hs = c.bike ? BIKE_HIT_S : 1.3;
