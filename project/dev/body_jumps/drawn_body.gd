@@ -11,38 +11,40 @@ var at: Vector2 = Vector2.INF
 ## "rig", "fall", "lying", "kept", "far", "machine".
 var by: String = ""
 var cell: int = -1
+var rows: int = 1
 var sheet: String = ""
 
 
 static func of_foe(cast: ArenaRigs, h: Fighter) -> DrawnBody:
 	if cast.robots != null and ArenaRobotRigs.takes(h):
 		var rig: CutRig = cast.robots.rig_for(h.id)
-		return _of(RobotDeaths.card_of(rig) if rig != null else null, "machine")
+		return of_sprite(RobotDeaths.card_of(rig) if rig != null else null, "machine")
 	var far: Sprite2D = cast.wave_cards.card_for(h.id) if cast.wave_cards != null else null
 	if far != null and far.is_visible_in_tree():
-		return _of(far, "far")
+		return of_sprite(far, "far")
 	return of_person(cast.rigs, h.id)
 
 
 static func of_person(rigs: CharacterRigs, actor: int) -> DrawnBody:
 	var kept: Sprite2D = rigs.rest.top_sprite(actor)
 	if kept != null:
-		return _of(kept, "kept")
+		return of_sprite(kept, "kept")
 	var rig: CutRig = rigs.rig_for(actor)
 	if rig == null or rig.head_card == null or not rig.head_card.is_visible_in_tree():
 		return null
 	var lying: Sprite2D = rig.head_card.get_node_or_null(StreetDeadPlan.NODE) as Sprite2D
 	if lying != null:
-		return _of(lying, "lying")
-	return _of(rig.head_card, "fall" if StreetWalkerFall.down(rig) else "rig")
+		return of_sprite(lying, "lying")
+	return of_sprite(rig.head_card, "fall" if StreetWalkerFall.down(rig) else "rig")
 
 
-static func _of(s: Sprite2D, how: String) -> DrawnBody:
+static func of_sprite(s: Sprite2D, how: String) -> DrawnBody:
 	if s == null or s.texture == null or not s.is_visible_in_tree():
 		return null
 	var b: DrawnBody = DrawnBody.new()
 	b.by = how
 	b.cell = s.frame
+	b.rows = s.vframes
 	b.sheet = s.texture.resource_path.get_file().get_basename()
 	b.at = s.global_transform * _middle(s) / SimConst.PX_PER_M
 	return b

@@ -4,9 +4,12 @@ extends RefCounted
 ## once a tick: the arena's fighters and, in the city, the crowd of the sim. It reads, never writes.
 
 var watch: JumpWatch
+var rise: RiseWatch = RiseWatch.new()
 var stage: ArenaStage
 var cast: ArenaRigs
 var service: VehicleService
+## The kills' own copies (null: a fight without them).
+var kill_view: KillView
 ## The city only: its crowd and its rigs.
 var city: CitySystem
 var people: CharacterRigs
@@ -39,6 +42,7 @@ func see(tick: int) -> void:
 		var id: String = "foe %d" % h.id
 		if h.brain_owned or cast.hidden.has(h.id) or cast.gone.has(h.id):
 			continue
+		_rise(h, id, tick)
 		var fx: FighterFx = stage.arena.areas.effect(h) if stage.arena.areas != null else null
 		if h.alive() and (fx == null or fx.down_ticks <= 0):
 			watch.forget(id)
@@ -48,8 +52,22 @@ func see(tick: int) -> void:
 		t.kind = kind
 		t.weapon = h.get_meta(&"jump_hurt", "")
 		_thrown(id, h.pos, cars, tick)
+	if kill_view != null:
+		rise.see_copies(kill_view, tick)
 	if city != null:
 		_crowd(cars, tick)
+
+
+## n45 dead-stand: the dead stay down.
+func _rise(h: Fighter, id: String, tick: int) -> void:
+	var drawn: DrawnBody = DrawnBody.of_foe(cast, h)
+	var rig: CutRig = cast.rigs.rig_for(h.id)
+	if h.alive():
+		rise.alive(id, cast.react.state_family(h), rig, drawn)
+	elif not h.machine:
+		var hurt: String = h.get_meta(&"jump_hurt", "")
+		rise.see(id, String(h.archetype), hurt, drawn, tick)
+		rise.plays(id, rig)
 
 
 func _crowd(cars: Array[Vector2], tick: int) -> void:
@@ -66,8 +84,12 @@ func _crowd(cars: Array[Vector2], tick: int) -> void:
 			var at: Vector2 = Vector2(snap[r + 4], snap[r + 5])
 			var who: String = "officer" if kind == SimConst.K_COP else "passer-by"
 			who += "" if mode == SimConst.M_DEAD else " (down)"
-			var t: JumpWatch.Track = watch.see(id, who, at, DrawnBody.of_person(people, slot), tick)
+			var drawn: DrawnBody = DrawnBody.of_person(people, slot)
+			var t: JumpWatch.Track = watch.see(id, who, at, drawn, tick)
 			t.kind = who
+			if mode == SimConst.M_DEAD:
+				rise.see(id, who, "city", drawn, tick)
+				rise.plays(id, people.rig_for(slot))
 			_thrown(id, at, cars, tick)
 			here[id] = true
 		r += SimConst.SNAP_STRIDE
