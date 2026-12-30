@@ -145,7 +145,7 @@ func _step(input: TickInput) -> void:
 			@warning_ignore("return_value_discarded")
 			exit()
 	_use_was = use
-	_contacts.begin()
+	_contacts.begin(driving)
 	if night != null:
 		night.begin(self)
 	for b: VehicleBody in cars:
