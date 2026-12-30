@@ -16,7 +16,10 @@ Spec: tools/art/rivet_hips.json. For each sheet ("<art>/<file>"): cols, rows, `h
         (a standing pose: a reload) lower than the sheet's `hem` under the collar and in no
         `arms` box. `collar_y`: a long gun hides the collar, take the helmet's middle and this.
 Boxes are [x0, y0, x1, y1] in cell texels; the key is "row,col". `at` overrules the measured
-collar centre: the point both halves share. `ink` overrules INK where two parts touch.
+collar centre: the point both halves share. A cell without `at` whose two readings of the collar
+disagree (AGREE) stops the run and is named: nothing is written. `shipped`: the point the game used
+before n45, which it still uses with --whole-body-n45 off. A sheet's `mend`: the cells ("row,col")
+whose waist shows a slit on the run; see waist(). `ink` overrules INK where two parts touch.
 `cut_rows`, `cut_cols`: only these of the sheet (the others are drawn whole). A legs sheet's
 `chest`: how far under the collar his chest reaches; what is painted beside it is an arm.
 `size`: see sizes().
@@ -40,6 +43,9 @@ INK = 62  # a texel whose brightest channel is under this is ink
 SPECK = 14  # smaller islands are print grain
 UNDER = {"p70": 14, "p55": 6}  # legs: a part's centre this far under the collar's
 COLLAR = {"p70": (66, 30, 65, 112), "p55": (56, 26, 52, 90)}  # window w, h, search from, to
+AGREE = 8  # texels the window's collar and the whole cell's may differ by (|dx| + |dy|)
+WAIST = {"p70": (26, 28), "p55": (22, 24)}  # a legs mend: half width and depth, texels
+WAIST_UPPER = (17, 15)  # an upper mend: the same in 110-space units (cells differ in density)
 STANCE = 46  # an upper sheet's `hem`: a boot stands no further off the collar's centre
 BLADES = ("chainsaw", "electro_baton", "katana", "plasma_sword")  # steel in the running grid
 RES = ROOT / "project/features/characters/rivet_res.gd"
@@ -56,9 +62,11 @@ GRAIN = 1.0  # outline simplification, texels
 DOC = (
     "Where Rivet's drawn cells part at the hips (tools/art/rivet_hips.py from "
     "tools/art/rivet_hips.json). legs: the walk and run grids; upper: the action sheets. A cell: "
-    "at = the hazard collar's centre in cell texels, the point both halves share; cut = the half's "
+    "at = the hazard collar's centre in cell texels, the point both halves share (shipped = the "
+    "point before n45, used with --whole-body-n45 off); cut = the half's "
     "outlines, x y pairs in cell texels; shade = the arms drawn across the legs, kept as dark "
-    "metal so no hole shows; from = the cell the legs are drawn from; bronze = "
+    "metal so no hole shows; mend = hips added with --whole-body-n45 (dark under legs, painted on "
+    "an upper half); from = the cell the legs are drawn from; bronze = "
     "the metal of the half in the sheet (r g b per row, 0 = not measured): a legs sheet's "
     "own legs, an action sheet's helmet; head = the helmet of a legs sheet: "
     "both halves are drawn in the metal of the run they interrupt; to = the armed run's legs and "
@@ -88,26 +96,41 @@ def parts(a: np.ndarray, ink: int) -> np.ndarray:
     return of_pixel[near]
 
 
-def collar(a: np.ndarray, art: str) -> tuple:
-    """The centre of the orange-striped collar: the fullest window of its orange, then its edges."""
+def collar(a: np.ndarray, art: str, anywhere: bool = False):
+    """The centre of the orange-striped collar: the fullest window of its orange, then its edges.
+    Looked for in a band under the figure's top, or `anywhere` in the cell; None when not there."""
     r, g, b, al = [a[..., i].astype(int) for i in range(4)]
     m = ((al > 200) & (r > 195) & (g > 55) & (g < 150) & (b < 75) & (r - g > 75)).astype(np.uint8)
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(np.float32)
     w, h, lo, hi = COLLAR[art]
     top = int(np.nonzero((al > 100).any(axis=1))[0].min())
     k = cv2.boxFilter(m, -1, (w, h), borderType=cv2.BORDER_CONSTANT)
-    k[: top + lo] = 0
-    k[top + hi :] = 0
+    if not anywhere:
+        k[: top + lo] = 0
+        k[top + hi :] = 0
     cy, cx = np.unravel_index(int(np.argmax(k)), k.shape)
     for _ in range(4):
         y0, x0 = max(0, int(cy - h / 2 - 3)), max(0, int(cx - w / 2 - 4))
         s = m[y0 : int(cy + h / 2 + 4), x0 : int(cx + w / 2 + 5)]
         ys, xs = np.nonzero(s)
         if len(xs) < 20:
-            break
+            return None
         cy = y0 + ys.mean()
         cx = x0 + (np.percentile(xs, 4) + np.percentile(xs, 96)) / 2
     return round(float(cx)), round(float(cy))
+
+
+def point_of(a: np.ndarray, art: str, row: dict, src: dict) -> tuple:
+    """(the join point, "") or (None, why): given by the spec, or the collar read twice. A raised
+    claw moves the figure's top, the band with it, and the band then holds nothing or a claw."""
+    if "collar_y" in row:
+        return (dome(a), row["collar_y"]), ""
+    if "at" in src:
+        return tuple(src["at"]), ""
+    near, far = collar(a, art), collar(a, art, True)
+    if near is None or far is None or abs(near[0] - far[0]) + abs(near[1] - far[1]) > AGREE:
+        return None, f"under the crown {near}, in the whole cell {far}"
+    return near, ""
 
 
 def dome(a: np.ndarray) -> int:
@@ -270,6 +293,25 @@ def mask_of(a: np.ndarray, half: str, row: dict, at: tuple, under: int, chest: i
     return filled(m & near, a), plug
 
 
+def waist(a: np.ndarray, m: np.ndarray, at: tuple, art: str, half: str, texels: float) -> list:
+    """Outlines of the cell's own painted texels in a rounded patch under the collar that this half
+    does not hold: the hips a crossing arm (legs) or a low `legs` box (upper) took with it. Legs:
+    only inside their outline with the hips' two corners, drawn dark under them; upper: as
+    painted, from the collar down, WAIST_UPPER in figure units (`texels` of this cell each)."""
+    wide, deep = WAIST[art] if half == "legs" else (round(v * texels) for v in WAIST_UPPER)
+    top = at[1] + (UNDER[art] if half == "legs" else 0)
+    patch = np.zeros_like(m)
+    out = cv2.ellipse(patch, (at[0], top), (wide, deep), 0, 0, 180, 1, -1)
+    out &= (a[..., 3] > 120).astype(np.uint8) & (1 - m)
+    if half == "legs" and m.any():
+        ys, xs = np.nonzero(m)
+        hips = [[at[0] - wide, top], [at[0] + wide, top]]
+        hull = cv2.convexHull(np.concatenate([np.stack([xs, ys], 1), hips]).astype(np.int32))
+        out &= cv2.fillConvexPoly(np.zeros_like(m), hull, 1)
+    out = cv2.morphologyEx(out, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    return outlines(out) if out.any() else []
+
+
 def filled(m: np.ndarray, a: np.ndarray) -> np.ndarray:
     """A hole that is clear in the drawing too (inside a hose's loop) belongs to the half."""
     m = np.pad(m, 1)
@@ -408,13 +450,14 @@ def whole(mean: np.ndarray) -> list:
 
 def build(spec: dict, only: str) -> tuple:
     table = {"legs": {}, "upper": {}}
-    shown, tones, heads = {}, {}, {}
+    shown, tones, heads, lost = {}, {}, {}, []
     for name, row in spec["sheets"].items():
         if only not in name:
             continue
         art, half = name.split("/")[0], row["half"]
         grid = cells(ART / (name + ".png"), row["cols"], row["rows"])
         out, masks, sums = {}, {}, [np.zeros(3)] * row["rows"]
+        grown = sizes(name, grid, row.get("size")) if half == "upper" else []
         tops = [np.zeros(3)] * row["rows"]
         for r in row.get("cut_rows", range(row["rows"])):
             total, count, head = np.zeros(3), 0, []
@@ -428,14 +471,22 @@ def build(spec: dict, only: str) -> tuple:
                     y, x = a.shape[0] - b.shape[0], (a.shape[1] - b.shape[1]) // 2
                     a, src = np.zeros_like(a), own  # both stand on the cell's lower edge, centred
                     a[y:, x : x + b.shape[1]] = b
-                at = tuple(src.get("at", collar(a, art)))
-                if "collar_y" in row:
-                    at = (dome(a), row["collar_y"])
+                at, why = point_of(a, art, row, src)
+                if at is None:
+                    lost.append(f"  {name} {r},{c}: {why}")
+                    continue
                 under = UNDER[art] if half == "legs" else row.get("hem", 0)
                 m, plug = mask_of(a, half, src, at, under, row.get("chest", 0))
                 cell = {"at": list(at), "cut": outlines(m)}
                 if plug.any() and outlines(plug):
                     cell["shade"] = outlines(plug)
+                if f"{r},{c}" in row.get("mend", []):
+                    claw = name.endswith(("rivet_blows", "rivet_grab"))  # drawn at the run's density
+                    res = 1.5 if claw else density(name, row["rows"])
+                    texels = res * grown[r * row["cols"] + c] if grown else 1.0
+                    cell["mend"] = waist(a, m, at, art, half, texels)
+                if "shipped" in own:
+                    cell["shipped"] = own["shipped"]
                 if (fr, fc) != (r, c):
                     cell["from"] = fr * row["cols"] + fc
                 out[str(r * row["cols"] + c)] = cell
@@ -448,13 +499,15 @@ def build(spec: dict, only: str) -> tuple:
                 blade = half == "upper" and "/rivet_eq_" in name
                 head.append(helmet(a, at, width_of(name, row)) if blade else helmet(a))
             sums[r] = total / max(count, 1)
-            tops[r] = np.median(np.concatenate(head), axis=0)
+            tops[r] = np.median(np.concatenate(head), axis=0) if head else tops[r]  # a row all lost
         tones[name] = np.array(sums if half == "legs" else tops)
         heads[name] = np.array(tops)
         table[half][name] = {"cells": out, "cols": row["cols"], "rows": row["rows"]}
         if half == "upper":
-            table[half][name]["size"] = sizes(name, grid, row.get("size"))
+            table[half][name]["size"] = grown
         shown[name] = masks
+    if lost:
+        raise SystemExit("no collar measured, give `at` in tools/art/rivet_hips.json:\n" + "\n".join(lost))
     for name, mean in tones.items():
         half = spec["sheets"][name]["half"]
         table[half][name]["bronze"] = whole(mean)

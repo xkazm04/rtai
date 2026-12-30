@@ -59,6 +59,13 @@
                   "minimum": 0,
                   "type": "integer"
                 },
+                "mend": {
+                  "items": {
+                    "pattern": "^[0-9]+( [0-9]+)+$",
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
                 "shade": {
                   "items": {
                     "pattern": "^[0-9]+( [0-9]+)+$",
@@ -171,6 +178,23 @@
                 "from": {
                   "minimum": 0,
                   "type": "integer"
+                },
+                "mend": {
+                  "items": {
+                    "pattern": "^[0-9]+( [0-9]+)+$",
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "shipped": {
+                  "items": {
+                    "maximum": 1024,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
                 }
               },
               "required": [

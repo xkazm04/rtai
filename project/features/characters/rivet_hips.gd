@@ -4,15 +4,17 @@ extends RefCounted
 ## tools/art/rivet_hips.py along the ink between his painted parts). A walk or run cell gives its
 ## legs, an action cell everything above them. Both name the hazard collar's centre: the point the
 ## two halves share. Read once; an outline is triangulated the first time it is drawn.
+## n45 whole-body (`--whole-body-n45`): the eight raised-claw cells whose point the tool had missed
+## join at the collar (off: the row's `shipped` point, as before), and a cell without a measured
+## point is never cut: the whole drawn figure shows. A row's `mend` outlines put back hips the
+## cut had taken, where a stride would show a slit at the waist.
 
 const TABLE: String = "res://data/tables/rivet_hips.json"
 const SCHEMA: String = "gtai.rivet-hips/1"
 const LEGS: String = "legs"
 const UPPER: String = "upper"
-## How dark an arm across the thighs is drawn: a shape in the shadow, not an arm.
-const SHADE: float = 0.7
-## A sheet's metal is moved this far at most.
-const TONE: float = 0.3
+const FLAG: String = "--whole-body-n45"
+const Cut = preload("rivet_hip_cut.gd")  ## One half of one cell.
 
 static var _sheets: Dictionary[String, Sheet] = {}
 static var _starts: Dictionary[String, PackedFloat32Array] = {}
@@ -23,7 +25,12 @@ static var _loaded: bool = false
 static func cut(half: String, path: String, frame: int) -> Cut:
 	warm()
 	var sheet: Sheet = _sheets.get(half + ":" + path)
-	return sheet.cut(frame) if sheet != null else null
+	var out: Cut = sheet.cut(frame) if sheet != null else null
+	if out == null or (out.measured() and out.mended == null) or not LaunchArgs.on(FLAG):
+		return out
+	if not out.measured():
+		return null
+	return out.mended as Cut
 
 
 ## True when `path` has cuts for `half`.
@@ -62,6 +69,7 @@ static func warm() -> void:
 			var sheet: Sheet = Sheet.new()
 			var row: Dictionary = t.object(rows, name)
 			sheet.table = t
+			sheet.upper = half == UPPER
 			sheet.cells = t.object(row, "cells")
 			sheet.cols = t.integer(row, "cols")
 			sheet.bronze = t.array(row, "bronze")
@@ -93,6 +101,7 @@ static func _metal(rows: Array, at: int) -> Color:
 class Sheet:
 	extends RefCounted
 	var table: DataTable
+	var upper: bool = false
 	var cells: Dictionary
 	var cols: int = 1
 	var bronze: Array = []
@@ -108,8 +117,17 @@ class Sheet:
 
 	func _read(frame: int) -> Cut:
 		var row: Dictionary = table.object(cells, str(frame))
+		var out: Cut = _outline(_base(row, frame), row, false)
+		if row.has("mend"):
+			out.mended = _outline(_base(row, frame), row, true)
+		return out
+
+	## The cell's point and metals, no outline yet.
+	func _base(row: Dictionary, frame: int) -> Cut:
 		var out: Cut = Cut.new()
-		out.at = table.vec(row, "at")
+		if row.has("at"):
+			out.true_at = table.vec(row, "at")
+		out.shipped = table.vec(row, "shipped") if row.has("shipped") else out.true_at
 		out.frame = table.integer(row, "from") if row.has("from") else frame
 		@warning_ignore("integer_division")
 		var r: int = frame / cols
@@ -120,58 +138,21 @@ class Sheet:
 		if row.has("sheet"):
 			out.bronze = RivetHips._metal([row["bronze"]], 0)
 			out.sheet = load("%s%s.png" % [RivetStrips.DIR, table.text(row, "sheet")])
-		if row.has("shade"):  # under the rest: the arm that hid his thighs, as dark metal
-			for line: String in table.array(row, "shade"):
-				out.add(line.split_floats(" "))
-			out.dark = out.points.size()
-		for line: String in table.array(row, "cut"):
+		return out
+
+	## Drawn in this order: the dark under-parts (an arm that hid his thighs, mended hips under
+	## legs), the cut itself, the mended waist of an upper half.
+	func _outline(out: Cut, row: Dictionary, mend: bool) -> Cut:
+		if mend and not upper:
+			_add(out, row, "mend")
+		if row.has("shade"):
+			_add(out, row, "shade")
+		out.dark = out.points.size()
+		_add(out, row, "cut")
+		if mend and upper:
+			_add(out, row, "mend")
+		return out
+
+	func _add(out: Cut, row: Dictionary, key: String) -> void:
+		for line: String in table.array(row, key):
 			out.add(line.split_floats(" "))
-		return out
-
-
-## One half of one cell, in the cell's texels.
-class Cut:
-	extends RefCounted
-	## The collar's centre.
-	var at: Vector2
-	## The cell the texels come from (a legs cell may borrow its twin's).
-	var frame: int
-	## The grid the texels come from when it is not the card's own (a sibling of the same layout).
-	var sheet: Texture2D
-	var points: PackedVector2Array = []
-	var triangles: PackedInt32Array = []
-	## The first `dark` points are an arm kept as shade.
-	var dark: int = 0
-	## The metal of this half in this row (0-255), and of a legs sheet's helmet.
-	var bronze: Color
-	var head: Color
-	## The armed run's legs and helmet, for a reload or a blade (black: none).
-	var to: Color
-	var to_head: Color
-
-	## The factor that brings this half's metal to `metal`.
-	func tone(metal: Color) -> Color:
-		return Color(
-			_level(metal.r, bronze.r), _level(metal.g, bronze.g), _level(metal.b, bronze.b)
-		)
-
-	static func _level(want: float, have: float) -> float:
-		return clampf(want / maxf(have, 1.0), 1.0 - TONE, 1.0 + TONE)
-
-	func colors(tint: Color) -> PackedColorArray:
-		var out: PackedColorArray = []
-		for i: int in points.size():
-			@warning_ignore("return_value_discarded")
-			out.append(tint.darkened(SHADE) if i < dark else tint)
-		return out
-
-	func add(flat: PackedFloat64Array) -> void:
-		var line: PackedVector2Array = []
-		for i: int in range(0, flat.size() - 1, 2):
-			@warning_ignore("return_value_discarded")
-			line.append(Vector2(flat[i], flat[i + 1]) + Vector2(0.5, 0.5))
-		var from: int = points.size()
-		for i: int in Geometry2D.triangulate_polygon(line):
-			@warning_ignore("return_value_discarded")
-			triangles.append(from + i)
-		points.append_array(line)
