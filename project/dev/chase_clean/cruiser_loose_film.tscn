@@ -1,6 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://dev/chase_clean/cruiser_loose_film.gd" id="1"]
-
-[node name="CruiserLooseFilm" type="Node"]
-script = ExtResource("1")

@@ -20,3 +20,13 @@ by the same count: 0 held, and stays hardly longer than the stall.
    tick by tick (seeds 4, 7, 15) it backed out well, aimed at the same point through the same parked cars, hit them at 5 m/s and stalled again.
 2. *Look first* (`VehicleWayOut`): where would each of the six sticks bring the nose onto an open line, and which line is nearest to where it
    wants to go? Then it drives 7 m down that line before the hunt has the wheel again. Kept.
+
+## Mended on the way (each seen in a cruiser watched tick by tick)
+- "Stuck" was judged by speed; one ground at 1.2 m/s against another cruiser for 5 s. Now by ground covered.
+- The look ahead sampled wider than a post is thick and called a shut way open. Now under a metre.
+- It sometimes tried gas with its nose still on the thing. Now reverse always comes first.
+
+## Did it hold
+- "0 held": on seeds 1 to 30 yes, on 31 to 60 two were left (34, 45), both between his stopped car, a wall and the second cruiser.
+- "Stays hardly longer than the stall": mostly. The longest is 5.8 s (before: 12.6 s); some crash a second time and stall again.
+- The film scene with its camera on the cruiser never left Rivet. It is taken out; there is no film.
