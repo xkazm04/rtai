@@ -1,0 +1,10 @@
+# n45-look-whole: journal
+
+- 22:12 Read the two briefs, `day.md`, `plan.json` and the briefs still to be given out, so that the list leaves out what is known.
+- Films: `tools/film/take.mjs` at 1280x720, 60 s a run, one at a time through the capture slot; a sheet of 15 to 20 pictures of each and the liveliest seconds at 6 a second.
+- What one looks for: what somebody who plays sees or feels at normal speed. A fault counts only after it was looked at in a close still.
+- The menus are pressed by a throwaway scene (`project/dev/look_tmp/`, not committed, removed at the end).
+- 22:19 `--bot=average` puts nobody at the stick in the arena: Rivet stood still for a minute (`torque_on.mp4`). What that film says about the fight does not count; what it shows of the picture does. The other bosses run with `--bot=boss --bot-human`.
+- 22:20 Worst so far: at the wheel Rivet is drawn whole on the roof of his car. The same seed with `--seen-n44=off` hides him: it is the print that keeps him visible behind crates (`RivetSeen`). crowd-upright reported it twice; nobody took it.
+- 22:22 Struck: "a taxi drives through Rivet" (city, seed 3). On the small sheet it looked so; in the close still his feet stand below its wheels, it passes behind him. Struck too: "he does not fall when he dies". He does, small and half behind crates. From here nothing goes on the list without a close still.
+- 22:23 The labels on my overview sheets run up to a second early. Ticks come from the close cuts only.
