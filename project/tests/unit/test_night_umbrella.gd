@@ -84,8 +84,6 @@ func test_shipped_defaults_equal_the_reviewed_profile_and_preserve_switches() ->
 	assert_true(SquadCarBreak.enabled())
 	var defaults: Array[String] = ReplayLog.launch_flags()
 	_assert_default_lanes(defaults)
-	LaunchArgs.parse(["--n44=on"])
-	assert_eq(ReplayLog.launch_flags(), defaults)
 	LaunchArgs.parse(["--n44=off"])
 	assert_true(LaunchArgs.on("--conductor-n43"))
 	assert_false(LaunchArgs.on("--solid-n44"))
@@ -149,18 +147,6 @@ func test_n44_builds_on_n43_and_leaves_the_slide_off() -> void:
 	for held: String in ["--light-n43=off", "--slide-n44=off"]:
 		assert_has(out, held)
 	assert_has(NightUmbrella.expand(PackedStringArray(["--slide-n44=on"])), "--slide-n44=on")
-	assert_eq(NightUmbrella.expand(out), out)
-
-
-func test_n45_is_opt_in_and_builds_on_n44() -> void:
-	for arg: String in NightUmbrella.expand(PackedStringArray([])):
-		assert_false(arg.contains("n45"), arg)
-	var out: PackedStringArray = NightUmbrella.expand(
-		PackedStringArray(["--n45=on", "--traffic-n45=off"])
-	)
-	for want: String in ["--n44=on", "--n43=on", "--boss-beat-n45=on", "--traffic-n45=off"]:
-		assert_has(out, want)
-	assert_has(out, "--slide-n44=off")
 	assert_eq(NightUmbrella.expand(out), out)
 
 

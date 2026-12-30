@@ -24,6 +24,7 @@ static func expand(args: PackedStringArray) -> PackedStringArray:
 	# Explicit earlier profiles keep their original defaults. Disabling only the newest
 	# night leaves the promoted one before it active on a normal launch.
 	var older: bool = _given(out, "--n40") != "" or _given(out, "--n39") != ""
+	var mends: bool = _unnamed(out)
 	# Run 45 is opt-in and builds on the shipped day 44.
 	if _given(out, "--n45") == "on" and _given(out, "--n44") == "":
 		out += PackedStringArray(["--n44=on"])
@@ -55,15 +56,28 @@ static func expand(args: PackedStringArray) -> PackedStringArray:
 	_set_lanes(out, registry, _given(out, "--n44"), "-n44")
 	if _given(out, "--n45") != "":
 		_set_lanes(out, registry, _given(out, "--n45"), "-n45")
+	_set_lanes(out, registry, "on" if mends else "off", "-n45", ["arm"])
 	return out
+
+
+## No night is named: the launch is the shipped game, with the mends of run 45 that are arms.
+static func _unnamed(args: PackedStringArray) -> bool:
+	for night: String in IMPLIES:
+		if _given(args, IMPLIES[night]) != "":
+			return false
+	return not comparison
 
 
 ## Materialize both arms so a new tape records even the implicit simulation choices.
 static func _set_lanes(
-	args: PackedStringArray, registry: FlagRegistry, mode: String, suffix: String
+	args: PackedStringArray,
+	registry: FlagRegistry,
+	mode: String,
+	suffix: String,
+	kinds: Array[String] = ["arm", "experiment"]
 ) -> void:
 	for flag: String in registry.known():
-		if not flag.ends_with(suffix) or registry.row(flag).kind not in ["arm", "experiment"]:
+		if not flag.ends_with(suffix) or registry.row(flag).kind not in kinds:
 			continue
 		if _given(args, flag) == "":
 			@warning_ignore("return_value_discarded")
