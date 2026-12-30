@@ -14,6 +14,8 @@ const SHUT_STEP: float = 1.0 / 5.0
 ## How open each slot's umbrella is, 0..1; only open ones are kept.
 var open: Dictionary[int, float] = {}
 var _at: Dictionary[int, Vector2] = {}
+var _art: Dictionary[int, StreetUmbrellaArt] = {}
+var _spare: Array[StreetUmbrellaArt] = []
 
 
 ## `steps` ticks on, with the crowd's snapshot (SimConst.SNAP_STRIDE a body).
@@ -40,10 +42,26 @@ func step(snap: PackedFloat64Array, env: StreetEnv, view: Rect2, steps: int) -> 
 		if not _at.has(slot):
 			@warning_ignore("return_value_discarded")
 			open.erase(slot)
-	queue_redraw()
+	_show()
 
 
-func _draw() -> void:
+## Each walker keeps his own drawing while he is in view; those of the others wait for the next.
+func _show() -> void:
+	for slot: int in _art.keys():
+		if not _at.has(slot):
+			_art[slot].visible = false
+			_spare.append(_art[slot])
+			@warning_ignore("return_value_discarded")
+			_art.erase(slot)
 	for slot: int in _at:
-		var head: Vector2 = _at[slot] - Vector2(0.0, HEAD_PX)
-		StreetPropArt.umbrella(self, head, open[slot], StreetEnv.unit(slot, 81))
+		if not _art.has(slot):
+			_art[slot] = _take()
+		_art[slot].carry(slot, _at[slot] - Vector2(0.0, HEAD_PX), open[slot])
+
+
+func _take() -> StreetUmbrellaArt:
+	if not _spare.is_empty():
+		return _spare.pop_back()
+	var art: StreetUmbrellaArt = StreetUmbrellaArt.new()
+	add_child(art)
+	return art
