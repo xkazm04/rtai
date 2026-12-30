@@ -1,7 +1,7 @@
 # n45 strip-race: report
 
 **Before:** `test_a_flat_view_fetches_no_strip` went red now and then with `Parameter "t" is null`, because the test
-before it had 14 worker threads decoding textures under the headless renderer.
+before it had 14 strips decoding on worker threads under the headless renderer.
 **Now:** no worker decodes there, and the strip test also goes red when the warm misses any shipped gun strip.
 It found two that were missing.
 
