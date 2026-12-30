@@ -24,3 +24,6 @@ the counts by wave, equal hashes, equal stills, and the slow frames of the same 
 - And a surprise: one frame of 5 to 16 ms two ticks into every wave. A block of street comes in a whole block ahead of
   Rivet; that frame paid for some six hundred pen strokes under its kerbs and fronts, and for its furniture's art read
   back from the graphics card. Nobody can see that block yet. Now it is worked out a piece a frame, hidden, then drawn.
+- Looked at the stills and saw my mistake: the soul in these fights is Tonnage, not Ohm. The row I had put down to Ohm's
+  bolt is the debris of Tonnage's landing: sixteen paper chips, each five shapes, and seven puffs, sent anew every tick for
+  1.75 s after each drop. Now one shape. The change to Ohm's bolt is right too, but no fight measured here shows it.

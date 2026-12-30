@@ -46,10 +46,18 @@ static func draw(
 		edge /= zoom
 	ci.draw_polyline(pts, Color(INK, 1.0 - k), width)
 	ci.draw_polyline(pts, Color(TEAL, 0.8 * (1.0 - k)), edge)
+	var grit: PackedVector3Array = PackedVector3Array()
+	var inks: PackedColorArray = PackedColorArray()
+	@warning_ignore("return_value_discarded")
+	inks.resize(GRIT)
+	inks.fill(Color(INK, 1.0 - k))
 	for g: int in GRIT:
 		var a: float = TAU * g / GRIT + 0.4 * sin(g * 2.1)
 		var d: float = r * (0.55 + 0.5 * absf(sin(g * 3.7)))
-		ci.draw_circle(c + Vector2.from_angle(a) * d, lerpf(3.0, 1.0, k), Color(INK, 1.0 - k))
+		var at: Vector2 = c + Vector2.from_angle(a) * d
+		@warning_ignore("return_value_discarded")
+		grit.append(Vector3(at.x, at.y, lerpf(3.0, 1.0, k)))
+	FlatDiscs.draw(ci, grit, inks)  # n45: one shape
 
 
 ## The wind-up circumference catches the impact light over the existing planted-fist pose.

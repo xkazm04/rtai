@@ -39,3 +39,40 @@ func test_a_chip_is_drawn_around_its_own_origin() -> void:
 		for p: Vector2 in pts:
 			assert_lte(p.length(), s + 0.001, "the quad sits on the origin")
 		assert_eq(Geometry2D.triangulate_polygon(pts).size(), 6, "two triangles, never empty")
+
+
+## n45 late-waves: SlamChips sends every chip as one shape; its outline is the engine's own.
+func test_a_chips_outline_runs_beside_its_edges() -> void:
+	for s: float in [3.8, 5.0, 10.0]:
+		var quad: PackedVector2Array = SlamDebris.chip_points(s)
+		var shape: PackedVector2Array = SlamChips.shape_of(s, 2.0)
+		assert_eq(shape.size(), SlamChips.SHAPE)
+		assert_eq(shape.slice(0, 4), quad, "the paper is the same quad")
+		var line: PackedVector2Array = shape.slice(4, 4 + SlamChips.STRIP)
+		assert_almost_eq(line[8], line[0], Vector2(0.0001, 0.0001), "the line closes on itself")
+		for i: int in 4:
+			var along: Vector2 = (quad[(i + 1) % 4] - quad[i]).normalized()
+			for side: int in 2:  # half the core (0.5 px) off each edge, inside and outside
+				var off: float = absf(along.cross(line[2 * i + side] - quad[i]))
+				assert_almost_eq(off, 0.5, 0.001)
+			var rim: Vector2 = shape[4 + SlamChips.STRIP + 2 * i + 1]
+			assert_almost_eq(absf(along.cross(rim - quad[i])), 0.5 + 1.25, 0.001, "and its feather")
+
+
+func test_the_chips_stand_about_the_slam_in_order() -> void:
+	var c: Vector2 = Vector2(16000.0, 300.0)
+	var stack: SlamChips = SlamChips.new(c)
+	var shape: PackedVector2Array = SlamChips.shape_of(5.0, 2.0)
+	stack.add(c + Vector2(10.0, 0.0), 2.5, c + Vector2(10.0, -4.0), 0.0, shape)
+	stack.add(c, 2.5, c, PI, shape)
+	var pts: PackedVector2Array = stack.points()
+	assert_eq(pts.size(), 2 * SlamChips.POINTS)
+	assert_eq(pts[FlatDiscs.POINTS - 1], Vector2(10.0, 0.0), "the first shadow's centre")
+	assert_eq(pts[FlatDiscs.POINTS], Vector2(15.0, -4.0), "its paper's first corner")
+	var cuts: PackedInt32Array = SlamChips.cuts(2)
+	assert_eq(cuts.size(), 2 * 3 * (FlatDiscs.SEGMENTS + 2 + 3 * (SlamChips.STRIP - 2)))
+	var half: int = floori(cuts.size() / 2.0)
+	for i: int in cuts.size():
+		if (cuts[i] >= SlamChips.POINTS) != (i >= half):
+			fail_test("corner %d belongs to another chip" % i)
+			return
