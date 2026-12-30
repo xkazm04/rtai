@@ -11,6 +11,9 @@ const EDGE_M: float = 16.0
 ## In a street that ends before its next junction cars turn back one at a time: a lane there gets a
 ## car only when this much of it is free, or both lanes fill and nobody can turn.
 const BLIND_GAP_M: float = 24.0
+## With a car parked in one of its lanes such a street gets none (some still turn into it): those
+## behind the parked car and those that turn back would wait for each other's lane.
+const BLIND_M: float = 100.0
 
 var outside: PackedFloat64Array = PackedFloat64Array()
 var _sim: CitySimBackend = null
@@ -33,7 +36,10 @@ func take(at: Vector2, dir: int) -> bool:
 		return false
 	if not _read:
 		_read_cars()
-	var gap: float = BLIND_GAP_M if _blind(at, dir) or _blind(at, (dir + 2) % 4) else GAP_M
+	var ends: bool = _blind(at, dir) or _blind(at, (dir + 2) % 4)
+	if ends and _held(at, dir):
+		return false
+	var gap: float = BLIND_GAP_M if ends else GAP_M
 	for car: Vector2 in _cars:
 		if _near(at, car, gap):
 			return false
@@ -43,6 +49,17 @@ func take(at: Vector2, dir: int) -> bool:
 	@warning_ignore("return_value_discarded")
 	_cars.append(at)
 	return true
+
+
+## A car outside the sim stands in either lane of this street.
+func _held(at: Vector2, dir: int) -> bool:
+	for k: int in range(0, outside.size() - 1, 2):
+		var d: Vector2 = (Vector2(outside[k], outside[k + 1]) - at).abs()
+		if dir % 2 == 1:
+			d = Vector2(d.y, d.x)
+		if d.x < BLIND_M and d.y < 5.5:
+			return true
+	return false
 
 
 ## The road runs out of the city in direction dir before it meets a junction.

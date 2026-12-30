@@ -121,6 +121,9 @@ func test_a_street_that_ends_gets_few_cars() -> void:
 	assert_true(spots.take(Vector2(CAM.x - 9.0, LANE), E), "15 m apart in a through street")
 	assert_true(spots.take(Vector2(490.0, LANE), E))
 	assert_false(spots.take(Vector2(475.0, LANE), E), "15 m apart where the cars turn back")
+	spots.outside = PackedFloat64Array([484.0, LANE])
+	assert_false(spots.take(Vector2(470.0, LANE - 4.0), W), "none where a car is parked in a lane")
+	assert_true(spots.take(Vector2(CAM.x + 24.0, LANE), E), "the through street is as before")
 
 
 func test_a_car_turns_back_clear_of_what_stands_in_the_other_lane() -> void:
