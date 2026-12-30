@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-02-28",
+  "owner_area": "02",
+  "purpose": "n45 unseen-blow: whole fights without a picture; each time Rivet loses health, whether a player could have seen who did it, and why not.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}
