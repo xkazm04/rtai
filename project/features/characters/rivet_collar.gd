@@ -94,7 +94,7 @@ static func put(rig: CutRig, card: Sprite2D, path: String) -> void:
 static func _armed(card: Sprite2D) -> bool:
 	var own: String = str(card.get_meta(RivetFrames.ON, ""))
 	if own.contains("_eq_") or own.contains("_reload_"):
-		return true
+		return RivetArmedBody.twin(own) == ""  # a gun's twin has the steel collar already
 	var kept: bool = REST.has(own.trim_prefix(RivetStrips.DIR)) and card.texture != null
 	return kept and card.texture.resource_path == own
 

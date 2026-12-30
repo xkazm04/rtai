@@ -5,10 +5,15 @@ extends RefCounted
 ## rivet_armed_body.py). Each strip of theirs has a twin with the gun and its muzzle in the same
 ## cells; only the texture drawn changes, so every table stays keyed by the strip's own path.
 ## Needs `--walk-collar-n45`, whose bare stand the twins are made from. Off, his shipped strips.
+## n45 armed-walk: walking and running too (tools/art/rivet_armed_walk.py): the bare stride in steel
+## with the gun arm of the armed grid, in the armed grid's cells, so his gun and its muzzle stay.
+## A magazine is changed in his own helmet and hoop (tools/art/rivet_armed_reload.py).
 ## Render only.
 
 const FLAG: String = "--armed-body-n45"
+const ARTS: PackedStringArray = ["p70", "p55"]
 const GUNS: PackedStringArray = ["gloria", "machine_pistol", "pistol"]
+const RELOADS: PackedStringArray = ["machine_pistol", "pistol"]  ## Gloria has no reload sheet.
 const ENDS: PackedStringArray = ["", "_noflash", "_left", "_diag", "_diag_noflash"]
 ## Rows a twin has more than its strip, on top, where the bare helmet stands higher (texels; the
 ## sheets are a multiple of 4 high, which BC7 keeps as it is).
@@ -22,6 +27,7 @@ const RISE: Dictionary[String, float] = {
 }
 ## Gloria's gun tips at the street pitch (texels of the shipped cell). The muzzle table has hers in
 ## another unit than every other gun's, so her flash and round began 20 to 135 texels off the gun.
+## Three of the machine pistol's diagonals, whose twin holds the barrel some 8 texels elsewhere.
 const TIPS: Dictionary[String, Vector2] = {
 	"p70/rivet_eq_gloria.png:3": Vector2(248.0, 89.0),
 	"p70/rivet_eq_gloria.png:4": Vector2(256.0, 88.0),
@@ -31,6 +37,9 @@ const TIPS: Dictionary[String, Vector2] = {
 	"p70/rivet_eq_gloria_diag.png:1": Vector2(214.0, 61.0),
 	"p70/rivet_eq_gloria_diag.png:2": Vector2(30.0, 154.0),
 	"p70/rivet_eq_gloria_diag.png:3": Vector2(71.0, 60.0),
+	"p70/rivet_eq_machine_pistol_diag.png:0": Vector2(176.0, 153.0),
+	"p70/rivet_eq_machine_pistol_diag.png:1": Vector2(180.0, 30.0),
+	"p70/rivet_eq_machine_pistol_diag.png:3": Vector2(73.0, 31.0),
 }
 
 static var _twins: Dictionary[String, String] = {}
@@ -62,10 +71,14 @@ static func strip(path: String) -> String:
 	return path.replace("/stand/", "/").replace("_body.png", ".png")
 
 
-## The stand he has the size of on the strip `path`: the bare one's under a twin.
+## The sheet he has the size of on the strip `path`: under a twin the bare stand's or stride's.
 static func stand(path: String) -> String:
-	var bare: bool = twin(path) != ""
-	return RivetStand.base(path.get_base_dir().get_file()) if bare else path
+	if twin(path) == "":
+		return path
+	if RivetWalk.cols_of(path) == 0:
+		return RivetStand.base(path.get_base_dir().get_file())
+	var stride: String = RivetWalk.RUN if RivetWalk.is_run(path) else RivetWalk.STRIP
+	return path.get_base_dir().path_join(stride)
 
 
 ## The muzzle `at` of the strip `path`'s cell (px of the muzzle table) as its twin has it: the same
@@ -79,10 +92,25 @@ static func muzzle(path: String, cell: int, at: Vector2) -> Vector2:
 	return (tip + Vector2(0.0, rows)) / RivetRes.of(path)
 
 
+## The guns with walk and run grids of their own under view art `art`; the others move on the bare
+## grids already.
+static func grids(art: String) -> PackedStringArray:
+	return GUNS if art == "p70" else PackedStringArray(["pistol"])
+
+
 static func _fill() -> void:
-	for art: String in ["p70", "p55"]:
+	for art: String in ARTS:
 		for gun: String in GUNS:
 			for end: String in ENDS:
-				var name: String = "rivet_eq_%s%s" % [gun, end]
-				var body: String = "%s%s/stand/%s_body.png" % [RivetStrips.DIR, art, name]
-				_twins["%s%s/%s.png" % [RivetStrips.DIR, art, name]] = body
+				_pair(art, "rivet_eq_%s%s" % [gun, end])
+		for gun: String in RELOADS:
+			_pair(art, RivetReload.PREFIX + gun)
+			_pair(art, RivetReload.PREFIX + gun + "_left")
+		for gun: String in grids(art):
+			_pair(art, RivetWalk.ARMED + gun)
+			_pair(art, RivetWalk.ARMED_RUN + gun)
+
+
+static func _pair(art: String, name: String) -> void:
+	var body: String = "%s%s/stand/%s_body.png" % [RivetStrips.DIR, art, name]
+	_twins["%s%s/%s.png" % [RivetStrips.DIR, art, name]] = body

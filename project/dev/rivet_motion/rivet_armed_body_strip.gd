@@ -1,6 +1,6 @@
 extends Node
-## n45 armed-body (dev): Rivet stands bare-handed, draws his gun, fires twice, runs, stops and puts
-## it away, once for every heading of `--rows` (eighths of a turn) under every `--view`.
+## n45 armed-body (dev): Rivet stands bare-handed, draws his gun, fires twice, runs, reloads
+## (first running, then standing), puts it away, for each heading of `--rows` under each `--view`.
 ## `--gun=<pistol|gloria|machine_pistol>`. `--sheets=<abs dir>` saves one picture a view (a row a
 ## heading, a column a moment of SHOTS) and quits; without it (a film) the last view goes round.
 ## node tools/dev/run.mjs res://dev/rivet_motion/rivet_armed_body_strip.tscn --windowed
@@ -11,11 +11,11 @@ const RUN_TICKS: int = 216000
 const KNOWN_FLAGS: PackedStringArray = ["--gun", "--view", "--rows", "--sheets", "--ppm"]
 const DRAWS: int = 40
 const FIRES: PackedInt32Array = [80, 100]
-const RUNS: Vector2i = Vector2i(118, 160)  ## First and last tick of the run.
-const AWAY: int = 188
-const END: int = 215
-const SHOTS: PackedInt32Array = [36, 70, 81, 90, 140, 180, 208]
-const CROP: Vector2i = Vector2i(230, 230)
+const RUNS: Vector2i = Vector2i(118, 172)  ## First and last tick of the run.
+const RELOADS: int = 148
+const AWAY: int = 250  ## He puts it away; 25 ticks later the heading is over.
+const SHOTS: PackedInt32Array = [36, 70, 81, 132, 140, 156, 166, 186, 200, 270]
+const CROP: Vector2i = Vector2i(200, 215)
 const FOOT: int = 45  ## Pixels of a crop under the ground he stands on.
 
 var _args: ArenaArgs
@@ -30,7 +30,7 @@ var _strips: Array[Image] = []
 func _ready() -> void:
 	_args = ArenaArgs.parse()
 	_views = _args.text("--view", "tilt70,tilt").split(",")
-	_rows = _args.text("--rows", "1,2,3,4,7").split(",")
+	_rows = _args.text("--rows", "0,1,2,3,4,5,6,7").split(",")
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	if _args.has("--sheets"):
 		@warning_ignore("return_value_discarded")
@@ -40,7 +40,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _take == null and not _open():
 		return
-	if _tick > END:
+	if _tick > AWAY + 25:
 		_tick = 0
 		_row += 1
 		if _row == _rows.size():
@@ -58,15 +58,12 @@ func _open() -> bool:
 	ViewMode.select(_views[0])
 	_take = Take.new()
 	add_child(_take)
-	var ok: bool = _take.open("none:" + _args.text("--gun", "pistol"), _ppm())
+	var act: String = "none:" + _args.text("--gun", "pistol")
+	var ok: bool = _take.open(act, int(_args.number("--ppm", 64.0)))
 	if not ok:
 		Log.error("armed-body", "no street, or no such gun")
 		get_tree().quit(1)
 	return ok
-
-
-func _ppm() -> int:
-	return int(_args.number("--ppm", 64.0))
 
 
 ## Saves the view's picture and goes to the next view; false when it closed this one.
@@ -120,6 +117,9 @@ class Take:
 			var armed: bool = arena.gun != null
 			if armed != (tick == DRAWS):
 				hands.press = &"weapon_next"
+		elif tick == RELOADS and arena.gun != null:
+			arena.gun.trigger.ammo = 1
+			hands.press = &"reload"
 		elif FIRES.has(tick) or FIRES.has(tick - 1):
 			hands.press = &"fire"
 		_session.step()
