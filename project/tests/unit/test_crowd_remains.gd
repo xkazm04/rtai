@@ -51,5 +51,22 @@ func test_it_goes_once_rivet_is_far_off() -> void:
 	assert_eq(remains.left.size(), 0)
 
 
-func test_the_switch_is_off_by_default() -> void:
+func test_too_many_and_the_furthest_goes_first() -> void:
+	var remains: CrowdRemains = autofree(CrowdRemains.new())
+	for k: int in CrowdRemains.CAP + 1:
+		var snap: PackedFloat64Array = _snap(SimConst.M_DEAD)
+		snap[4] = 1.0 + (k if k > 0 else 80)
+		snap[4] = 70.0 if k == 5 else snap[4] * 0.5
+		_observe(remains, snap, Vector2(0.0, 20.0))
+		_observe(remains, PackedFloat64Array(), Vector2(0.0, 20.0))
+	assert_eq(remains.left.size(), CrowdRemains.CAP)
+	var far: Array = remains.left.filter(func(b: CrowdRemains.Body) -> bool: return b.at.x > 60.0)
+	assert_eq(far.size(), 0, "the one furthest off is gone")
+	assert_eq(remains.left[0].at.x, 40.5, "the oldest, nearer, still lies there")
+
+
+func test_the_dead_stay_in_every_launch_but_the_before() -> void:
+	assert_true(CrowdRemains.on())
+	LaunchArgs.parse(PackedStringArray(["--bystander-steps-n45=off"]))
 	assert_false(CrowdRemains.on())
+	LaunchArgs.parse(PackedStringArray([]))

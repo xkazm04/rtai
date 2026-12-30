@@ -125,14 +125,15 @@ func _fighters(s: DoctorSample) -> void:
 		DoctorTorn.read(t, rig)
 		s.people.append(t)
 	for h: Fighter in arena.hostiles:
-		if _is_part(h) or (cast != null and cast.gone.has(h.id)):
+		if _is_part(h) or (cast != null and cast.gone.has(h.id)) or _body_lost(h):
 			continue
 		var kind: String = String(h.archetype) if h.archetype != &"" else String(h.body_class)
 		kind = "boss" if h.id == BOSS_ID else kind
 		var t: DoctorThing = DoctorThing.person("foe %d" % h.id, kind, h.pos)
-		# A kill that draws its victim itself hides him first; a corpse decays.
-		t.alive = h.alive() and not (cast != null and cast.hidden.has(h.id))
-		t.fades = not t.alive
+		# A kill that draws its victim itself hides him first; a corpse decays where it may.
+		var hidden: bool = cast != null and cast.hidden.has(h.id)
+		t.alive = h.alive() and not hidden
+		t.fades = not t.alive and (cast == null or cast.decay != null or hidden)
 		var swings: bool = h.tell_left > 0 or h.swing_left > 0
 		t.busy = h.brain_owned or swings or _thrown(h, arena) or _leaps(h, arena)
 		if boss.fight_of(h.id) != null:
@@ -146,6 +147,15 @@ func _boss(t: DoctorThing, h: Fighter, now: int) -> void:
 	t.who = "%s (%s)" % [boss.name_of(h.id), t.id]
 	t.busy = boss.busy(h, now)
 	t.pose = boss.pose(h.id)
+
+
+## A dead man of the squad whom nothing draws any more: no rig, no sprites kept where he lay.
+func _body_lost(h: Fighter) -> bool:
+	if h.alive() or cast == null or cast.hidden.has(h.id) or cast.decay != null:
+		return false
+	if cast.robots != null and ArenaRobotRigs.takes(h):
+		return false
+	return cast.rigs.rig_for(h.id) == null and cast.rigs.rest.top_sprite(h.id) == null
 
 
 ## A boss's loose pieces (Kronk's scrap halo, Servo's drones) are hostiles without a kind: no
