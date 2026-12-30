@@ -61,8 +61,8 @@ Pistol, helmet width by facing (front, front right, right, back right, back, fro
 
 - Lint: all 23 checks pass (commit 18d7e95d9).
 - Unit, `--changed=int-n45` (it chose the full suite): 8,779 passed, 0 failed, 3 skipped.
-- Scenarios, `--changed=int-n45`, 65 chosen: **not finished.** The first run hit my own time limit after 31, all ok; the
-  other 34 waited for memory and 34 of them were ok, 0 not ok, when this was committed. 0 had not run. The merge gate has to run them.
+- Scenarios, `--changed=int-n45`, all 65 chosen passed, in two runs: 31 before my own time limit
+  stopped the first, the other 34 in a second (exit 0).
 
 ## Written outside my own folders
 
