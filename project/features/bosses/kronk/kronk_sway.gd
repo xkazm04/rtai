@@ -65,3 +65,4 @@ func follow(f: BossFight, m: KronkMagnet, ticks: int) -> void:
 			live = float(f.t) / float(maxi(a.windup, 1))
 		elif f.state == BossFight.State.ACTIVE:
 			live = 1.0
+	live = KronkWind.lit(f, live, dead)

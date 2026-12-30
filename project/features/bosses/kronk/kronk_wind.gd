@@ -10,11 +10,13 @@ extends RefCounted
 const FLAG: String = "--kronk-sweep-n45"
 const SWEEP: StringName = &"crane_sweep"
 const BACKHAND: StringName = &"claw_back"
-## The wound magnet: this far round from the aim past the fan's first edge (rad), this far out and
-## this high (m); `SET_K` of the tell is the way there, then it only creeps and shudders.
+## The wound magnet: this far round from the aim past the fan's first edge (rad) and out (m), at
+## least SIDE_M beside him, UP_M over his soles on the screen; `SET_K` of the tell is the way there,
+## then it only creeps and shudders.
 const PAST: float = 0.62
 const OUT_M: float = 5.0
-const UP_M: float = 5.6
+const SIDE_M: float = 4.4
+const UP_M: float = 5.2
 const SET_K: float = 0.2
 const CREEP: float = 0.16
 const RELEASE: int = 3
@@ -22,10 +24,18 @@ const RELEASE: int = 3
 const LOW_M: float = 0.45
 const LIE_K: float = 0.62
 const TILT: float = 0.38
+const DARK: float = 0.45
+## He hauls it to his feet, this far before him (m), over HAUL ticks; a rim lights over LIT_K.
+const FEET_M: float = 2.9
+const HAUL: float = 14.0
+const LIT_K: float = 0.2
 ## The raised claw: round from the aim (rad), out and up (m); hanging spent, and at rest as ever.
-const CLAW_BACK: float = 2.25
-const CLAW_OUT_M: float = 2.9
-const CLAW_UP_M: float = 7.2
+const CLAW_BACK: float = 1.8
+const CLAW_OUT_M: float = 4.4
+const CLAW_SIDE_M: float = 4.0
+const CLAW_UP_M: float = 6.8
+## While the claw is up the magnet sinks to this share of its carrying height, out of its way.
+const CLAW_DROP_K: float = 0.4
 const CLAW_SET_K: float = 0.3
 const CLAW_SPENT_H_M: float = 0.35
 ## The trunk: thrown this far (px) toward what he has wound up, down into his knees for the sweep
@@ -37,6 +47,9 @@ const THROW_PX: float = 46.0
 const SPENT_PX: float = 26.0
 const SPENT_SINK_PX: float = 40.0
 const SWING_ROWS: Array[StringName] = [SWEEP, BACKHAND]
+const BUSY: Array[BossFight.State] = [
+	BossFight.State.WINDUP, BossFight.State.ACTIVE, BossFight.State.RECOVER
+]
 
 ## A test or a dev scene pins the answer here: 1 on, 0 off, -1 = read the launch flags.
 static var forced: int = -1
@@ -48,15 +61,7 @@ static func on() -> bool:
 
 ## He swings now (from the tell to the end of the recovery) and the switch is on.
 static func swings(f: BossFight) -> bool:
-	return f.attack != null and f.attack.id in SWING_ROWS and _busy(f) and on()
-
-
-static func _busy(f: BossFight) -> bool:
-	return (
-		f.state == BossFight.State.WINDUP
-		or f.state == BossFight.State.ACTIVE
-		or f.state == BossFight.State.RECOVER
-	)
+	return f.attack != null and f.attack.id in SWING_ROWS and f.state in BUSY and on()
 
 
 ## 0 upright .. 1 wound up as far as he goes, and back to 0 as the swing is let go.
@@ -89,45 +94,63 @@ static func spent(f: BossFight) -> float:
 	return 1.0 - smoothstep(LIE_K, 1.0, gone)
 
 
-## The same with the switch: how far the magnet of a hurl or a pull has sunk to the ground.
-static func sag(f: BossFight) -> float:
-	return spent(f) if on() else 0.0
-
-
-## A magnet that lies there has fallen over, away from him: nobody holds it ready.
-static func tilt(f: BossFight) -> float:
+## A magnet that lies there has fallen over and gone dark: nobody holds it ready. x = how far it is
+## tipped (rad), y = how dark it is.
+static func fallen(f: BossFight) -> Vector2:
 	if not on() or f.state != BossFight.State.RECOVER or f.attack == null:
-		return 0.0
-	var side: float = -1.0 if KronkPoses.magnet(f).x < f.body.pos.x else 1.0
-	return side * TILT * smoothstep(0.0, 8.0, float(f.t)) * spent(f)
+		return Vector2.ZERO
+	var k: float = smoothstep(0.0, 8.0, float(f.t)) * spent(f)
+	return Vector2(TILT if KronkPoses.magnet(f).x > f.body.pos.x else -TILT, DARK) * k
 
 
 ## Where the magnet is in a swing: ground x, y and height (m).
 static func magnet(f: BossFight, rest: Vector3) -> Vector3:
 	if f.attack.id == BACKHAND:
-		return Vector3(rest.x, rest.y, lerpf(rest.z, LOW_M, spent(f)))
+		var low: Vector3 = Vector3(rest.x, rest.y, rest.z * CLAW_DROP_K)
+		return rest.lerp(low, wound(f)) if spent(f) <= 0.0 else at_feet(f, rest)
 	var half: float = deg_to_rad(f.attack.arc_deg) * 0.5
 	var far: float = f.attack.range_m - KronkPoses.DISC_M
 	match f.state:
 		BossFight.State.WINDUP:
 			var k: float = smoothstep(0.0, SET_K, _tell(f))
-			var creep: float = CREEP * _tell(f) + sin(float(f.t) * 2.1) * 0.012 * k
-			var back: Vector3 = Vector3(-(half + PAST) * k - creep * k, OUT_M, UP_M)
-			back.y = lerpf(KronkPoses.REST_M, OUT_M, k)
-			back.z = lerpf(KronkPoses.REST_H_M, UP_M, k)
-			var at: Vector3 = _round(f, back.lerp(Vector3(-half, far, LOW_M), released(f)))
-			return Vector3(at.x, at.y, at.z + _clear(f, at) * k * (1.0 - released(f)))
+			var creep: float = CREEP * _tell(f) + sin(float(f.t) * 2.1) * 0.012
+			var back: Vector3 = _aside(f, -(half + PAST) - creep, Vector3(OUT_M, SIDE_M, UP_M))
+			var first: Vector3 = _round(f, Vector3(-half, far, LOW_M))
+			return rest.lerp(back, k).lerp(first, released(f))
 		BossFight.State.ACTIVE:
 			var k: float = float(f.t) / float(maxi(f.attack.active, 1))
 			return _round(f, Vector3(lerpf(-half, half, k), far, LOW_M))
-	var over: float = spent(f)
-	var lies: Vector3 = _round(f, Vector3(half, lerpf(OUT_M, far, over), LOW_M))
-	return rest.lerp(lies, over)
+	var end: Vector3 = _round(f, Vector3(half, far, LOW_M))
+	return end.lerp(at_feet(f, rest), smoothstep(0.0, HAUL, float(f.t)))
 
 
-## What is wound up toward the camera would hang in front of his own body: it goes up by as much.
-static func _clear(f: BossFight, at: Vector3) -> float:
-	return maxf(at.y - f.body.pos.y, 0.0)
+## Spent, whatever he threw: the magnet lies before his feet, dragged there, and is picked up late.
+static func at_feet(f: BossFight, rest: Vector3) -> Vector3:
+	var p: Vector2 = f.body.pos + f.body.facing * FEET_M
+	return rest.lerp(Vector3(p.x, p.y, LOW_M), spent(f))
+
+
+## With the switch the rim of a magnet that is about to strike lights at once and stays lit, the
+## sweep's too: lit and lifted it comes, dark and down it is over. `plain` = the slow ramp.
+static func lit(f: BossFight, plain: float, dead: bool) -> float:
+	if dead or f.attack == null or not on():
+		return plain
+	if f.attack.id == SWEEP and f.state == BossFight.State.ACTIVE:
+		return 1.0
+	if f.state != BossFight.State.WINDUP or (plain <= 0.0 and f.attack.id != SWEEP):
+		return plain
+	return smoothstep(0.0, LIT_K, _tell(f))
+
+
+## A wound-up arm, seen from any side: round from the aim (rad) and `how.x` out (m), but at least
+## `how.y` beside him on the side away from Rivet, and drawn `how.z` over his soles on the screen:
+## behind his back it would hide, over his head the top of the picture cuts it off.
+static func _aside(f: BossFight, ang: float, how: Vector3) -> Vector3:
+	var d: Vector2 = f.aim.rotated(ang) * how.x
+	var away: float = -signf(f.aim.x) if absf(f.aim.x) > 0.3 else signf(d.x)
+	if d.x * away < how.y:
+		d.x = away * how.y
+	return Vector3(f.body.pos.x + d.x, f.body.pos.y + d.y, maxf(how.z + d.y, 1.0))
 
 
 ## `at`: round from the aim (rad), out from him and up (m).
@@ -143,11 +166,10 @@ static func claw(f: BossFight, plain: Vector2) -> Vector3:
 		return Vector3(plain.x, plain.y, h)
 	var half: float = deg_to_rad(f.attack.arc_deg) * 0.5
 	var rest: Vector2 = f.body.facing.rotated(-KronkPoses.CLAW_SIDE) * KronkPoses.CLAW_REST_M
-	var up: Vector2 = f.aim.rotated(CLAW_BACK) * CLAW_OUT_M
 	var k: float = smoothstep(0.0, CLAW_SET_K, _tell(f))
-	var at: Vector2 = f.body.pos + rest.lerp(up, k)
-	var from: Vector3 = Vector3(at.x, at.y, lerpf(KronkPoses.CLAW_H_M, CLAW_UP_M, k))
-	from.z += _clear(f, from) * k
+	var hangs: Vector2 = f.body.pos + rest
+	var up: Vector3 = _aside(f, CLAW_BACK, Vector3(CLAW_OUT_M, CLAW_SIDE_M, CLAW_UP_M))
+	var from: Vector3 = Vector3(hangs.x, hangs.y, KronkPoses.CLAW_H_M).lerp(up, k)
 	var hit: Vector2 = f.body.pos + f.aim.rotated(half) * (f.attack.range_m - 0.4)
 	return from.lerp(Vector3(hit.x, hit.y, KronkPoses.CLAW_H_M), released(f))
 
@@ -158,7 +180,10 @@ static func carry(f: BossFight) -> Vector3:
 	var side: float = -1.0 if sweeps else 1.0
 	var k: float = wound(f)
 	if f.state == BossFight.State.WINDUP:
-		var to: Vector2 = f.aim.rotated(side * 2.2) * WIND_PX * k
+		var what: Vector3 = claw(f, f.body.pos)
+		if sweeps:
+			what = magnet(f, Vector3(f.body.pos.x, f.body.pos.y, KronkPoses.REST_H_M))
+		var to: Vector2 = (Vector2(what.x, what.y) - f.body.pos).normalized() * WIND_PX * k
 		return Vector3(to.x, to.y, (COIL_PX if sweeps else -REACH_UP_PX) * k)
 	if f.state == BossFight.State.ACTIVE:
 		var at: float = float(f.t) / float(maxi(f.attack.active, 1))

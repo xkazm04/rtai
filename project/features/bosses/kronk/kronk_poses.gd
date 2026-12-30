@@ -66,7 +66,8 @@ static func magnet(f: BossFight) -> Vector3:
 		var out: Vector2 = f.body.pos + f.aim.rotated(ang) * lerpf(REST_M, a.range_m - DISC_M, k)
 		return Vector3(out.x, out.y, lerpf(REST_H_M, 0.5, k))
 	var fwd: Vector2 = f.body.pos + f.aim * (REST_M + 1.2)  # hurl and pull: held out at Rivet
-	return Vector3(fwd.x, fwd.y, lerpf(REST_H_M, KronkWind.LOW_M, KronkWind.sag(f)))
+	var held: Vector3 = Vector3(fwd.x, fwd.y, REST_H_M)
+	return KronkWind.at_feet(f, held) if KronkWind.on() else held
 
 
 ## The claw's tip on the floor (m): at rest by his side, drawn back in a quick blow's tell,

@@ -85,7 +85,7 @@ func magnet(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	_boom.ink = Ink.INK
 	_boom.p = p
 	var disc: Vector2 = Ink.px(Vector2(s.at.x, s.at.y)) + Vector2(0.0, -s.at.z * p)
-	_boom.tilt = KronkWind.tilt(f)
+	_boom.fallen = KronkWind.fallen(f)
 	_boom.magnet(ci, disc, DISC_M * p, s.live, Vector2(1.0 if s.dead else 0.0, s.flash))
 	if s.stuck_k > 0.0:
 		_boom.open_ring(ci, disc, DISC_M * p * 1.25, Vector2(s.stuck_k, s.jam_k), Ink.CREAM)

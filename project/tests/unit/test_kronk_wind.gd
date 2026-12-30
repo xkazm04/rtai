@@ -42,7 +42,7 @@ func _round() -> float:
 
 func test_the_sweep_winds_the_magnet_up_behind_him() -> void:
 	_to(KronkWind.SWEEP, BossFight.State.WINDUP, _fight.spec.attacks[KronkWind.SWEEP].windup / 2)
-	assert_gt(_magnet().z, KronkPoses.REST_H_M + 1.0, "off the ground, higher than he carries it")
+	assert_gte(_magnet().z, 1.0, "off the ground")
 	assert_gt(absf(_round()), deg_to_rad(120.0), "behind him")
 	assert_lt(KronkCarriage.of(_fight, Vector2.LEFT).x, -20.0, "his trunk is thrown back too")
 	assert_eq(KronkTrunk.pose_of(_fight), &"wind" if BossPoseFlag.on() else &"")
@@ -77,11 +77,11 @@ func test_after_a_blow_the_magnet_lies_and_he_hangs_over_it() -> void:
 		_fight.state = BossFight.State.IDLE
 
 
-func test_the_backhand_lifts_the_claw_and_leaves_the_magnet() -> void:
+func test_the_backhand_lifts_the_claw_and_the_magnet_makes_room() -> void:
 	var a: BossAttack = _fight.spec.attacks[KronkWind.BACKHAND]
 	_to(KronkWind.BACKHAND, BossFight.State.WINDUP, a.windup / 2)
-	assert_gt(KronkPoses.claw(_fight).z, 5.0, "over his head")
-	assert_almost_eq(_magnet().z, KronkPoses.REST_H_M, 0.01)
+	assert_gt(KronkPoses.claw(_fight).z, 3.0, "up")
+	assert_between(_magnet().z, 1.0, KronkPoses.REST_H_M - 1.0, "the magnet makes room for it")
 	_to(KronkWind.BACKHAND, BossFight.State.ACTIVE, 0)
 	assert_almost_eq(KronkPoses.claw(_fight).z, KronkPoses.CLAW_H_M, 0.01, "it strikes low")
 
@@ -93,7 +93,8 @@ func test_off_every_pose_is_the_old_one() -> void:
 	assert_lt(_magnet().z, 1.0, "the old tell: down on the ground")
 	assert_almost_eq(KronkPoses.claw(_fight).z, KronkPoses.CLAW_H_M, 0.001)
 	assert_false(KronkWind.rigid(_fight))
-	assert_eq(KronkWind.sag(_fight), 0.0)
+	assert_eq(KronkWind.lit(_fight, 0.3, false), 0.3)
+	assert_eq(KronkWind.fallen(_fight), Vector2.ZERO)
 
 
 ## A cultist who strikes behind him thins the giant out; one who only walks there does not.
@@ -116,3 +117,30 @@ func test_he_is_drawn_thin_over_a_striking_cultist() -> void:
 	cult.step(30)
 	assert_almost_eq(KronkCult.veil(view), KronkCult.THIN, 0.01)
 	assert_almost_eq(KronkCarriage.shade(_fight, KronkCult.veil(view)).a, 0.5, 0.01)
+
+
+func test_a_magnet_about_to_strike_is_lit_and_a_spent_one_is_not() -> void:
+	_to(KronkWind.SWEEP, BossFight.State.WINDUP, _fight.spec.attacks[KronkWind.SWEEP].windup / 4)
+	assert_gt(KronkWind.lit(_fight, 0.0, false), 0.9)
+	assert_eq(KronkWind.lit(_fight, 0.0, true), 0.0, "a jammed magnet stays dark")
+	_to(KronkWind.SWEEP, BossFight.State.RECOVER, 20)
+	assert_eq(KronkWind.lit(_fight, 0.0, false), 0.0)
+	assert_lt(Vector2(_magnet().x, _magnet().y).distance_to(_fight.body.pos), 3.5, "at his feet")
+
+
+## Whichever way he faces, the wound arm stands out beside him, away from Rivet, on the screen.
+func test_from_every_side_the_wound_arm_is_clear_of_his_body() -> void:
+	for i: int in 16:
+		var way: Vector2 = Vector2.from_angle(TAU * i / 16.0)
+		for id: StringName in KronkWind.SWING_ROWS:
+			_fight.attack = _fight.spec.attacks[id]
+			_fight.state = BossFight.State.WINDUP
+			_fight.t = _fight.attack.windup / 2
+			_fight.aim = way
+			_fight.body.facing = way
+			var at: Vector3 = _magnet() if id == KronkWind.SWEEP else KronkPoses.claw(_fight)
+			var up: float = at.z - (at.y - _fight.body.pos.y)
+			assert_gte(absf(at.x - _fight.body.pos.x), 3.9, "%s side %d: beside him" % [id, i])
+			assert_between(up, 4.5, 8.0, "%s side %d: shoulder high" % [id, i])
+			if absf(way.x) > 0.3:
+				assert_lt((at.x - _fight.body.pos.x) * way.x, 0.0, "%s side %d: away" % [id, i])

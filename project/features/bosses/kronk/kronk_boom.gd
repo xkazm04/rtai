@@ -30,8 +30,8 @@ var ink: Color = Color.BLACK
 ## The code-drawn iron (n45 seen darkens it with the painted parts).
 var arm: Color = ARM
 var pin: Color = PIN
-## The magnet lies tipped over by this much (rad): it is spent (KronkWind.tilt).
-var tilt: float = 0.0
+## The magnet lies: tipped over by x (rad) and darker by y (KronkWind.fallen).
+var fallen: Vector2 = Vector2.ZERO
 ## Px per metre.
 var p: float = 48.0
 
@@ -72,7 +72,9 @@ func magnet(ci: CanvasItem, disc: Vector2, r: float, live: float, state: Vector2
 	var art: Texture2D = KronkArt.tex(&"magnet_dead" if dead else which)
 	if art != null:  # the painted magnet over its live ring
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		KronkArt.stamp(ci, art, disc + Vector2(0.0, -r * ART_UP), r * ART_W, Vector2(tilt, 1.0))
+		KronkArt.stamp(
+			ci, art, disc + Vector2(0.0, -r * ART_UP), r * ART_W, Vector2(fallen.x, 1.0), fallen.y
+		)
 		if state.y > 0.0:  # a hit on it: a white flash over the paint
 			ci.draw_set_transform(disc + Vector2(0.0, wall * 0.5), 0.0, Vector2(1.0, FLAT))
 			ci.draw_circle(Vector2.ZERO, r, Color(1.0, 1.0, 1.0, 0.45 * state.y))
