@@ -1333,3 +1333,4 @@
 {"branch":"n45-guard-poses","date":"2026-12-30","file":"project/dev/guard_poses","from":0,"metric":"dev_loc","reason":"n45 guard-poses: the dev board that shows a King's guard from all eight sides, off above on","to":109}
 {"branch":"n45-guard-poses","date":"2026-12-30","file":"project/dev/guard_poses","from":0,"metric":"lane_named_dev_dirs","reason":"n45 guard-poses: the dev board that shows a King's guard from all eight sides, off above on","to":1}
 {"branch":"n45-guard-poses","date":"2026-12-30","file":"project/dev/guard_poses","from":0,"metric":"dev_loc","reason":"n45 guard-poses: the board also times what a guard costs a tick, the number the report gives","to":118}
+{"branch":"int-n45","date":"2026-12-30","file":"project/dev/scene_doctor","from":0,"metric":"dev_loc","reason":"n45 doctor-more: the merged scene doctor has 1416 lines, one more than the lane signed for; dev-only tooling","to":1416}
