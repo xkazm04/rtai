@@ -74,13 +74,18 @@ func _process(_delta: float) -> void:
 				_lower(card)
 
 
-## True while his gun is up: a wind-up, the shot, a moment after it. Men no squad leads (a scripted
-## formation) keep the drawing they had.
+## True while his gun is up: a wind-up, the volley to its last round, a moment after it, and while
+## he stands loaded with the turn his and waits for a clear line (the wind-up clock knows only an
+## opening round with the line clear). Men no squad leads (a scripted formation) keep the
+## drawing they had.
 func raised(h: Fighter) -> bool:
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
 	if mind == null or h.has_meta(RangedTell.SCRIPT_DUE):
 		return true
-	if RangedTell.left(h, arena) > 0 or mind.agent.shot_tick == arena.tick:
+	var next: bool = h.burst_left > 0
+	if not next and not FoeGaitDrive.gun_down(arena, h):  # he stands: rounds left, or only the line
+		next = mind.paused_rounds > 0 or (mind.agent.token and h.cooldown == 0)
+	if next or RangedTell.left(h, arena) > 0 or mind.agent.shot_tick == arena.tick:
 		_aimed[h.id] = arena.tick
 	var shot: int = mind.agent.shot_tick
 	if shot >= 0 and arena.tick - shot <= AFTER_SHOT:

@@ -59,6 +59,34 @@ func test_a_wind_up_he_gives_up_lets_the_gun_sink_without_a_flicker() -> void:
 	assert_false(_view.raised(_h))
 
 
+func test_it_stays_up_from_round_to_round_of_a_volley() -> void:
+	_mind.agent.shot_tick = _arena.tick - CopGunLow.AFTER_SHOT - 1
+	assert_false(_view.raised(_h), "the volley is over")
+	_h.burst_left = 1
+	assert_eq(RangedTell.left(_h, _arena), 0, "the wind-up clock is silent between rounds")
+	assert_true(_view.raised(_h))
+
+
+func test_a_paused_round_keeps_it_up_while_he_stands_and_not_while_he_runs() -> void:
+	_mind.paused_rounds = 1
+	assert_true(_view.raised(_h))
+	_view._aimed.clear()
+	_mind.agent.gait.mode = FoeGait.Mode.TRAVEL
+	_mind.agent.gait.run_aim_tick = _arena.tick - 10
+	assert_true(FoeGaitDrive.gun_down(_arena, _h), "he runs")
+	assert_false(_view.raised(_h))
+
+
+func test_loaded_with_the_turn_his_he_waits_for_the_line_with_the_gun_up() -> void:
+	_mind.agent.sees = false
+	_h.cooldown = 0
+	assert_eq(RangedTell.left(_h, _arena), 0)
+	assert_true(_view.raised(_h))
+	_view._aimed.clear()
+	_mind.agent.token = false
+	assert_false(_view.raised(_h), "not his turn")
+
+
 func test_a_scripted_man_keeps_the_drawing_he_had() -> void:
 	_h.set_meta(RangedTell.SCRIPT_DUE, 400)
 	assert_true(_view.raised(_h))

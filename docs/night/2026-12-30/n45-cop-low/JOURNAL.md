@@ -15,3 +15,11 @@
   whole-figure sheets of the walk and the run both aim. `cop_patrol_walk.png` has empty hands, four steps and a broader man.
 - 08:20 First plate (40 figures, only the arms redrawn, the way n35 gave SWAT his kit): good at once. Two cells of the eighth step had the gun in the
   wrong hand; that row goes on the next plate as extra figures.
+- 09:16 **First readers, seed 1:** marks hidden 8 of 20 off, 18 on; with marks 14 off, 20 on. Seed 2 (09:33): hidden 4 off, 18 on; with marks 18 and 18.
+  All four misses with the marks hidden have the gun up; in two he is seen from behind, where the shipped aiming drawing hides both arms.
+- 09:31 **Flat cops, ten seeds of the normal gauntlet:** 0 of 405 shots lying down, off as well as on. The slam kills the men it throws there, so this proves
+  nothing. With cops that live through it: 4 of 163 off (all in seed 1), 0 on. State hashes equal in all twenty pairs.
+- 09:47 **A fault the readers could not see.** In the film the gun drops between two rounds of a volley and the second round leaves on the tick it comes up again.
+  `RangedTell` counts only to the opening round. Counted: 82 of 159 shots came out of a gun that was not up for three ticks.
+- 09:57 Up as long as rounds are left: 11 of 159. The rest: loaded, his turn, standing, only the line to Rivet missing; he fires the tick it clears.
+  Up there too: 0 of 159, and the gun is up 21 % of his time instead of 16. Stills, film and flat count with the switch on are taken again.

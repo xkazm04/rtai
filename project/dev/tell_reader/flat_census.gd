@@ -1,22 +1,24 @@
 extends "res://dev/squad_beat/beat_gauge.gd"
 ## n45 cop-low: how often does a patrol cop shoot while he is drawn lying on his face? Plays the
 ## gauntlet of several seeds one after the other in one engine (with a window: the drawing is what
-## is counted) and logs one line a seed. The fight itself is not touched.
+## is counted); one line a seed, with the state hash the fight ended on. The fight is not touched.
+## Headless it counts by --cop-low-n45's own rule the shots out of a gun that was not up for
+## three ticks, and how much of his time the gun is up.
 ##   node tools/dev/run.mjs project/dev/tell_reader/flat_census.tscn --windowed --bot=average
 ##     --flat-seeds=1-10 [--flat-ticks=1800] [--flat-tough=on] [--cop-low-n45=on]
 ## --flat-tough=on: Rivet is kept whole and the cops take eight times as much, as in the tell
 ## reader, so more of them live through a slam.
 
-const NEEDS_WINDOW: bool = true
 const SEEDS: String = "--flat-seeds"
 const TICKS: String = "--flat-ticks"
 const TOUGH: String = "--flat-tough"
 const KIND: StringName = &"patrol_cop"
+const SEEN_TICKS: int = 3  # a gun up for less has not been seen going up
 
 static var _seed: int = 0  # the fight being played, 0 = the one who plays them
 static var _sum: Vector3i = Vector3i.ZERO  # shots, shots lying down, men thrown flat
 
-var _todo: PackedInt32Array = []
+var _todo: Array[int] = []
 var _limit: int = 1800
 var _tough: bool = false
 var _fight: Node = null
@@ -61,7 +63,6 @@ func _process(_delta: float) -> void:
 	_todo.remove_at(0)
 	_fight = (load(scene_file_path) as PackedScene).instantiate()
 	add_child(_fight)
-	_seed = _fight.get("run").seed
 
 
 static func _row(v: Vector3i) -> Array:
@@ -80,7 +81,8 @@ func _count() -> void:
 			continue
 		var rig: CutRig = cast.rigs.rig_for(h.id)
 		var flat: bool = rig != null and StreetWalkerFall.down(rig)
-		_shots.z += int(flat and not _was_flat.get(h.id, false))
+		var was: bool = _was_flat.get(h.id, false)
+		_shots.z += int(flat and not was)
 		_was_flat[h.id] = flat
 		var mind: SquadMind = arena.squad_ai.minds.get(h.id)
 		if mind != null and mind.agent.shot_tick == arena.tick:
@@ -88,9 +90,34 @@ func _count() -> void:
 			_shots.y += int(flat)
 	if waves.done or arena.tick >= _limit or not arena.rivet.alive():
 		_sum += _shots
+		var told: Array = [_seed] + _row(_shots) + [_last, session.world.loop().state_hash()]
 		Log.info(
-			"flat", "seed %d: %d shots, %d lying down, %d thrown flat" % ([_seed] + _row(_shots))
+			"flat", "seed %d: %d shots, %d lying down, %d thrown flat; tick %d, state %s" % told
 		)
 		_seed = 0
 		set_process(false)
 		queue_free()
+
+
+func _run_headless() -> void:
+	_set_crowd()
+	var arena: CombatArena = session.stage.arena
+	var gun: CopGunLow = CopGunLow.new()
+	gun.arena = arena
+	var up: Dictionary[int, int] = {}  # fighter -> ticks his gun has been up
+	var n: Vector4i = Vector4i.ZERO  # shots, shots unseen, ticks up, ticks
+	while not waves.done and arena.tick < _limit and arena.rivet.alive():
+		session.step()
+		for h: Fighter in arena.hostiles:
+			var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
+			if h.archetype != KIND or not h.alive() or mind == null:
+				continue
+			var before: int = up.get(h.id, 0)
+			up[h.id] = before + 1 if gun.raised(h) else 0
+			var fired: bool = mind.agent.shot_tick == arena.tick
+			n += Vector4i(int(fired), int(fired and before < SEEN_TICKS), int(up[h.id] > 0), 1)
+	gun.free()
+	var told: Array = [_seed, n.x, n.y, 100.0 * n.z / maxi(1, n.w), n.w]
+	Log.info("flat", "seed %d: %d shots, %d unseen; gun up %.0f %% of %d ticks" % told)
+	_seed = 0
+	queue_free()
