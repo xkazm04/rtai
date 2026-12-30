@@ -2,7 +2,8 @@ class_name RivetPlant
 extends RefCounted
 ## Only the printed figure changes. The world, stance clock, guard and collar overlay
 ## keep their ordinary transforms. A frame's boot cancels the mover during support,
-## including the uneven displacement between consecutive drawings.
+## including the uneven displacement between consecutive drawings. A walk with a gun out has
+## four drawings (contact, passing, then the other boot), every other grid eight.
 
 const FLAG: String = "--rivet-n41"
 const META: StringName = &"rivet_plant"
@@ -16,6 +17,8 @@ const TURN_REACH: float = 34.5
 ## n43: an armed boot running down a diagonal. Under a gun there is less leg to bend: further, the
 ## planted leg is squashed.
 const ARMED_TURN_REACH: float = 13.0
+## The four-drawing gun walk steps twice as far between drawings as an eight-drawing one.
+const ARMED_WALK_REACH: float = 14.0
 const NO_GUN: PackedVector4Array = []
 const PAIR_FROM: PackedInt32Array = [-1, 0, 2, -1, -1, 4, 6, -1]
 
@@ -33,14 +36,17 @@ static func apply(rig: CutRig, card: Sprite2D) -> void:
 	var plant: RivetPlant = rig.get_meta(META) if rig.has_meta(META) else null
 	if plant != null:
 		plant._legs.release(card)
-	if not RivetWalk.is_grid(card) or card.hframes != 8 or not LaunchArgs.on(FLAG):
+	if not RivetWalk.is_grid(card) or not LaunchArgs.on(FLAG):
 		return
 	if MotionPolicy.reduced() or rig.dead:
 		return
 	var path: String = card.get_meta(RivetFrames.ON, "")
 	var gun: bool = rig.gun_out and card == rig.head_card  # n43: an action's own legs carry none
-	var armed: PackedVector4Array = RivetSoles.of(path) if gun and RivetHalves.on() else NO_GUN
+	var armed: PackedVector4Array = _soles_of(card, path) if gun and RivetHalves.on() else NO_GUN
 	if armed.is_empty() and (gun or path.get_file() not in [RivetWalk.STRIP, RivetWalk.RUN]):
+		return
+	# A four-drawing walk is planted sideways only: its diagonals were not seen planted.
+	if card.hframes != 8 and (armed.is_empty() or card.frame_coords.y % 4 != 2):
 		return
 	if plant == null:
 		plant = RivetPlant.new()
@@ -57,6 +63,12 @@ static func apply(rig: CutRig, card: Sprite2D) -> void:
 	plant._place(rig, card, cell, armed)
 
 
+## The boots of the sheet that is drawn; a repaint nobody measured keeps its strip's.
+static func _soles_of(card: Sprite2D, path: String) -> PackedVector4Array:
+	var drawn: PackedVector4Array = RivetSoles.of(RivetPaint.sheet_of(card))
+	return drawn if not drawn.is_empty() else RivetSoles.of(path)
+
+
 ## The bend holding this rig's boot now, null when none is posed (RivetHalves draws it cut).
 static func bend(rig: CutRig) -> RivetSoleSheet:
 	var plant: RivetPlant = rig.get_meta(META) if rig.has_meta(META) else null
@@ -71,20 +83,26 @@ static func contact(
 	ph: float,
 	advance: Vector2,
 	art: String,
-	armed: PackedVector4Array = NO_GUN
+	armed: PackedVector4Array = NO_GUN,
+	cols: int = 8
 ) -> Vector3:
 	var first: int = PAIR_FROM[cell.y]
 	if first < 0 or (running and cell.x % 4 == 3):
 		return Vector3.ZERO
-	var pair: int = first + (0 if running else 8) + (1 if cell.x >= 4 else 0)
-	var ink: Vector4 = RivetSoles.P55[pair] if art == "p55" else RivetSoles.P70[pair]
+	@warning_ignore("integer_division")
+	var per: int = cols / 2
+	var pair: int = first + (1 if cell.x >= per else 0)
+	var ink: Vector4
 	if not armed.is_empty():
 		ink = armed[pair]
+	else:
+		pair += 0 if running else 8
+		ink = RivetSoles.P55[pair] if art == "p55" else RivetSoles.P70[pair]
 	var side: float = -1.0 if cell.y > 4 else 1.0
-	var sole: float = ink[cell.x % 4]
-	var last: int = 2 if running else 3
+	var sole: float = ink[cell.x % per]
+	var last: int = 2 if running else per - 1
 	var mid: Vector2 = _centre(ink, last, advance, side)
-	var through: float = fposmod(ph * 8.0, 4.0)
+	var through: float = fposmod(ph * cols, per)
 	var planted: Vector2 = mid - Vector2.RIGHT * sole * side - advance * through
 	var facing: Vector2 = Vector2(side, 1.0 if cell.y % 4 == 1 else 0.0).normalized()
 	var match_k: float = smoothstep(0.82, 0.99, advance.normalized().dot(facing))
@@ -98,7 +116,8 @@ static func contact(
 		amount = hold + (amount - hold).limit_length(room)
 		amount.y = lerpf(hold.y, amount.y, 0.85)
 	else:
-		amount = amount.limit_length(RUN_REACH if running else WALK_REACH)
+		var walk: float = WALK_REACH if cols == 8 else ARMED_WALK_REACH
+		amount = amount.limit_length(RUN_REACH if running else walk)
 	return Vector3(amount.x, amount.y, sole)
 
 
@@ -123,14 +142,21 @@ func _place(rig: CutRig, card: Sprite2D, cell: Vector2i, armed: PackedVector4Arr
 		return
 	var lengths: Vector2 = RivetWalk._bare_cycles(card, art, rig, pixel * RivetWalk.RES)
 	if not armed.is_empty():
-		lengths = Vector2.ONE * RivetWalk.armed_run_cycle(card, art, rig, pixel * RivetWalk.RES)
+		var scale: float = pixel * RivetWalk.RES
+		var own: float = (
+			RivetWalk.armed_run_cycle(card, art, rig, scale)
+			if running
+			else _walk_cycle(card, art, rig, scale)
+		)
+		lengths = Vector2.ONE * own
 	var cycle: float = lengths.x if ph < 0.5 else lengths.y
 	var sign_k: float = RivetStride.direction(rig, RivetFrames.oct_of(rig))
 	var dir: Vector2 = rig.vel_in.normalized() * sign_k
-	var step: Vector2 = dir * (cycle / (8.0 * pixel))
-	var ink: Vector3 = contact(cell, running, ph, step, art, armed)
+	var step: Vector2 = dir * (cycle / (card.hframes * pixel))
+	var ink: Vector3 = contact(cell, running, ph, step, art, armed, card.hframes)
 	var shift: Vector2 = Vector2(ink.x, ink.y) * pixel
-	var limit: float = RUN_REACH if running else (TURN_REACH if cell.y % 4 == 1 else WALK_REACH)
+	var walk: float = WALK_REACH if card.hframes == 8 else ARMED_WALK_REACH
+	var limit: float = RUN_REACH if running else (TURN_REACH if cell.y % 4 == 1 else walk)
 	if not armed.is_empty() and cell.y % 4 == 1:
 		limit = ARMED_TURN_REACH
 		shift = shift.limit_length(pixel * limit)
@@ -148,8 +174,9 @@ func _follow(card: Sprite2D, offset: Vector2, reach: float, time: float, sole: f
 	var rid: RID = card.texture.get_rid()
 	var side: float = -1.0 if card.frame_coords.y > 4 else 1.0
 	var point: Vector2 = card.global_transform * Vector2(sole * side, 0.0)
-	# Four consecutive drawings belong to the same leg in the same row.
-	var leg: int = card.frame >> 2
+	# Half a row of consecutive drawings belongs to the same leg.
+	@warning_ignore("integer_division")
+	var leg: int = card.frame / (card.hframes / 2)
 	var ticks: int = roundi((time - _when) / SimClock.TICK_DT)
 	if _sheet == rid and _support == leg and ticks >= 0 and ticks <= 1:
 		var carry: Vector2 = _ground - point
@@ -165,6 +192,13 @@ func _follow(card: Sprite2D, offset: Vector2, reach: float, time: float, sole: f
 	_when = time
 	_ground = point + chosen
 	return chosen
+
+
+## The ground a gun walk's stride covers now, as RivetWalk.phase_of steps it (by the boot shown).
+static func _walk_cycle(card: Sprite2D, art: String, rig: CutRig, scale: float) -> float:
+	var cycle: float = RivetWalk.cycle_cell(card, art, false) * scale
+	cycle = RivetStride.profile_cycle(card, scale / RivetWalk.RES, cycle)
+	return maxf(cycle, rig.speed_now / RivetWalk.MAX_CYCLES_S)
 
 
 ## The two farthest observed placements bound the support interval. Their

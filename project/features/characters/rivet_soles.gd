@@ -1,9 +1,9 @@
 class_name RivetSoles
 extends RefCounted
-## n43 halves: the supporting sole of Rivet's armed running grids (data/tables/rivet_soles.json,
+## n43 halves: the supporting sole of Rivet's armed grids (data/tables/rivet_soles.json,
 ## tools/art/rivet_soles.py), so RivetPlant holds a boot still with a gun out as it does with the
-## claw. P55 and P70: the bare
-## grids'. Rows: facing rows 1, 2, 5, 6, two half-strides each.
+## claw. P55 and P70: the bare grids'. Rows: facing rows 1, 2, 5, 6, two half-strides each; four
+## cells a half stride on a run, two on a gun walk.
 
 const TABLE: String = "res://data/tables/rivet_soles.json"
 const SCHEMA: String = "gtai.rivet-soles/1"
@@ -51,7 +51,7 @@ static var _grids: Dictionary[String, PackedVector4Array] = {}
 static var _loaded: bool = false
 
 
-## The eight rows of grid `path`; empty when it is not an armed run that was measured.
+## The eight rows of grid `path`; empty when it is not an armed grid that was measured.
 static func of(path: String) -> PackedVector4Array:
 	if not _loaded:
 		_load()

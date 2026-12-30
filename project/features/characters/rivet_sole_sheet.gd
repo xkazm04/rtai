@@ -15,6 +15,7 @@ const VERTICES: int = 24
 
 var _shift: Vector2
 var _cell: Vector2i
+var _grid: Vector2 = Vector2(8, 8)  ## the sheet's columns and rows: a gun walk has four
 var _sole: float
 var _run: bool
 var _band: PackedFloat32Array = BAND
@@ -43,6 +44,7 @@ func pose(card: Sprite2D, shift: Vector2, sole: float, running: bool, armed: boo
 		assert(status == OK)
 	_shift = shift
 	_cell = card.frame_coords
+	_grid = Vector2(card.hframes, card.vframes)
 	_sole = sole
 	_run = running
 	_sheet = card.texture
@@ -90,7 +92,7 @@ func moved(card: Sprite2D, at: PackedVector2Array) -> PackedVector2Array:
 
 
 func _source(row: int, col: int) -> Vector2:
-	return _uvs[row * 4 + col] * 8.0 - Vector2(_cell)
+	return _uvs[row * 4 + col] * _grid - Vector2(_cell)
 
 
 func _draw(card: Sprite2D) -> void:
@@ -149,7 +151,7 @@ func _layout(box: Rect2, shift: Vector2) -> void:
 				pull.y *= 0.70
 				pull += tuck * LOAD[i]
 			_corners[i * 4 + j] = box.position + box.size * at + pull
-			_uvs[i * 4 + j] = (Vector2(_cell) + at) / 8.0
+			_uvs[i * 4 + j] = (Vector2(_cell) + at) / _grid
 
 
 ## As the weight reaches the front boot, the free heel begins to tuck
