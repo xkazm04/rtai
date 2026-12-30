@@ -45,3 +45,4 @@ somebody who does not know: "separate object or part of the body?"
 - The nozzle: the same step (boss camera, to the right, step 1) had lost it with all three guns. One cell in each, laid again from the bare cell.
 - 16:39 the commit was refused: Godot had imported the new pictures uncompressed. They now have the settings of the other figures.
 - The first boss film was taken from too far to judge a neck; the second camera left him. `--boss-cam --duel-zoom=on` shows him.
+- The full unit run hit its 600 s limit with one red test: the umbrella test of n45 still wanted the neck held back. Mended. Scenarios: 12 of 55 ran.
