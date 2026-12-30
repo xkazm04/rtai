@@ -14,12 +14,16 @@ const MASS_KG: float = 4000.0
 const STEP_M: float = 1.0
 const SKIN_M: float = 0.005
 const BOUNCE: float = VehicleContacts.WALL_E
+## Off him for this long, a car he meets again takes a new blow; sooner, he is only pushing it.
+const APART_TICKS: int = 12
 
 var boss: BossHook = null
 var _ram: VehicleBody = null
 ## His car's frame when the last tick ended; no frame yet (or he is on foot): _seen is false.
 var _was: Transform2D = Transform2D()
 var _seen: bool = false
+## Car id -> the last tick he touched it.
+var _touched: Dictionary[int, int] = {}
 ## Telemetry: blows that moved a car, and the ticks a car that could not move stopped him.
 var _hits: int = 0
 var _stops: int = 0
@@ -78,25 +82,33 @@ func _meet(stage: ArenaStage, f: BossFight, b: VehicleBody) -> void:
 	var way: Vector2 = KingHull.out_of(king, KingHull.CAR, _pose(b), KingHull.PARKED)
 	if way == Vector2.ZERO:
 		return
-	_strike(stage.vehicles.rules, king, b, way.normalized())
+	var fresh: bool = f.now() - _touched.get(b.id, -APART_TICKS) >= APART_TICKS
+	_touched[b.id] = f.now()
+	_strike(stage.vehicles.rules if fresh else null, king, b, way.normalized())
 	b.pos += way + way.normalized() * SKIN_M
 	_settle(stage.walls, b)
 	way = KingHull.out_of(_pose(b), KingHull.PARKED, king, KingHull.CAR)
 	if way == Vector2.ZERO:
 		return
 	_stops += 1  # it is against a planter or the kerb: now he is the one who stops
+	b.vel = Vector2.ZERO
+	b.spin = 0.0
 	f.body.pos += way
 	(f.moves as KingMoves).drive.halt()
 
 
 ## The blow along `n` (from him to the car) at the point of his hull that touched it: his speed
-## there, so the end of a turning car strikes too.
+## there, so the end of a turning car strikes too. `rules` null: he pushes it, no blow. It gets his
+## speed; nothing turns or dents it.
 func _strike(rules: VehicleDamage, king: Transform2D, b: VehicleBody, n: Vector2) -> void:
 	var near: Vector2 = king.affine_inverse() * b.pos
 	near = near.clamp(-KingHull.CAR, KingHull.CAR)
 	var at: Vector2 = king * near
 	var moved: Vector2 = at - _was * near if _seen else Vector2.ZERO
 	_ram.vel = moved / SimClock.TICK_DT if moved.length() < STEP_M else Vector2.ZERO
+	if rules == null:
+		b.vel += n * maxf((_ram.vel - b.vel).dot(n), 0.0)
+		return
 	var dv: float = rules.collide(_ram, b.vel, b.profile.mass, n, b).y
 	if dv <= 0.0:
 		return
@@ -141,3 +153,6 @@ func write_state(out: StreamPeerBuffer) -> void:
 		out.put_float(v.y)
 	out.put_32(_hits)
 	out.put_32(_stops)
+	for id: int in _touched:
+		out.put_32(id)
+		out.put_32(_touched[id])

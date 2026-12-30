@@ -1447,3 +1447,4 @@
 {"branch":"n45-dead-stay","date":"2026-12-30","file":"project/dev/scene_doctor","from":0,"metric":"dev_loc","reason":"n45 dead-stay: the count of who goes out of the picture and who sits in a car, the doctor sees a dead foe nobody draws, the roam probe writes a frame log","to":1464}
 {"branch":"n45-dead-stay","date":"2026-12-30","file":"project/dev/n40_roam","from":248,"metric":"dev_loc","reason":"n45 dead-stay: the roam probe writes a frame log of a chase","to":329}
 {"branch":"n45-king-cars","date":"2026-12-30","file":"project/dev/boss_beat","from":0,"metric":"dev_loc","reason":"n45 king-cars: the count of King's car against the parked cars, in the boss log that already runs his fights","to":541}
+{"branch":"n45-king-cars","date":"2026-12-30","file":"project/dev/boss_beat","from":0,"metric":"dev_loc","reason":"n45 king-cars: the count of King's car against the parked cars, in the boss log that already runs his fights","to":550}

@@ -63,6 +63,8 @@ func test_the_car_stops_at_a_planter_and_he_stops_at_the_car() -> void:
 	assert_lt(_sedan.pos.x, planter.position.x)
 	assert_lt(_hook.fight.body.pos.x, _sedan.pos.x)
 	assert_gt(int(str(_cars.telemetry()["king_car_stops"])), 0)
+	assert_eq(int(str(_cars.telemetry()["king_car_hits"])), 1, "one blow, then he pushes")
+	assert_eq(_sedan.spin, 0.0, "wedged, it does not turn")
 
 
 func test_the_car_stays_on_the_floor() -> void:

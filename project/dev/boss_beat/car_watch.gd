@@ -8,6 +8,7 @@ const IN_M: float = 0.05
 ## King is held: he has more than SPARE_M to go to his keep distance and makes less than HELD_M in
 ## HELD_TICKS ticks of walking.
 const HELD_TICKS: int = 60
+const SWING: float = 0.2
 const HELD_M: float = 0.5
 const SPARE_M: float = 3.0
 
@@ -27,9 +28,12 @@ var out: Dictionary[String, float] = {
 	"king_jump": 0.0,
 	"car_jump": 0.0,
 	"shoved_m": 0.0,
+	"swings": 0.0,
 }
 ## Runs of ticks in which a car that had nowhere to go stopped him: [first tick, ticks].
 var stops: Array[Vector2i] = []
+## Car id -> its heading last tick, how far it has turned one way since it last turned the other.
+var _turning: Dictionary[int, Vector2] = {}
 var _open: Dictionary[int, Array] = {}
 var _were: Dictionary[int, Vector2] = {}
 var _was_state: BossFight.State = BossFight.State.IDLE
@@ -95,6 +99,12 @@ func _car(stage: ArenaStage, b: VehicleBody, car: Transform2D) -> void:
 		out["shoved_m"] += _were[b.id].distance_to(b.pos)
 		out["car_jump"] = maxf(out["car_jump"], _were[b.id].distance_to(b.pos))
 	_were[b.id] = b.pos
+	var was: Vector2 = _turning.get(b.id, Vector2(b.head.angle(), 0.0))
+	var by: float = angle_difference(was.x, b.head.angle())
+	if by * was.y < 0.0:  # it swings back: seen from SWING on
+		out["swings"] += float(absf(was.y) > SWING)
+		was.y = 0.0
+	_turning[b.id] = Vector2(b.head.angle(), was.y + by)
 	out["car_in_wall"] += float(_walled(stage.walls, car, KingHull.PARKED))
 	out["car_off_floor"] += float(not boss.bounds.has_point(b.pos))
 
