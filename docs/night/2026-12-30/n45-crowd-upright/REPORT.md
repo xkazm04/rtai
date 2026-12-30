@@ -84,7 +84,7 @@ It draws its crowd with the same code, so its far people stand up too when the s
 int-n45 merged (`c0824d464`). Merge fault mended on its own (`c04259b75`): the sheet is read back through `CrowdReadback`. All runs below with `--n45=on`.
 
 **Rain.** Seeds 1 and 2: every umbrella I saw is over its walker's head, near, far and at the change. Middle 50 px over the feet and 0 px aside
-in every count (seeds 1 to 4, 40 s headless each: 7208 far, 14828 near); that is where the code puts it, the pictures are the proof. At 14 m the umbrella stays;
+in every count (seeds 1 to 4, 40 s headless each: 7204 far, 14828 near); that is where the code puts it, the pictures are the proof. At 14 m the umbrella stays;
 the step and the ground shadow jump. Seed 1 has 8 changes cut out as pictures (one off the screen's edge), seed 2 had none in its 14 s window. On seed 2 I looked at two stills.
 
 **The dead: not clean.** Struck as a car strikes (9 m/s, by script; no real car), seed 1, day:
@@ -110,7 +110,7 @@ the step and the ground shadow jump. Seed 1 has 8 changes cut out as pictures (o
 Two short cases in 160 s: rare on foot. In a crowd set in his way it is common (276 of 882 pair-ticks in 18 s).
 
 **Checks.** Unit: `test_crowd_readback`, `test_crowd_upright` 11 passed. Scenarios `city_scare`, `crowd_react` passed (with the trial patch in the tree). Full lint: passed at the merge; the
-next one, at 18:10, was red on two long lines, the debt ratchet and `night_rehearse.test.mjs`. Lines and debt mended, that test passes alone (8 of 8), but **no full lint since**; the commit hook's lint is what I have.
+next one, at 18:10, was red on two long lines, the debt ratchet and `night_rehearse.test.mjs`. Lines and debt mended, that test passes alone (8 of 8), and the full lint at the commit `0bb19b7b7` passes all 23 checks.
 The sheet after the readback change: the fallen half is equal to the pixel; the standing half cannot be compared (my old copy is from before the outline moved to the shader). By default it is the same call as before.
 Near against far with the outline in the shader: standing 0.99, walking 0.99, officers walking 0.75 as before.
 
