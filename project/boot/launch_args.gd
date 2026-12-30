@@ -52,12 +52,12 @@ static func _auto_device() -> String:
 func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	PlayerActions.install_menu_pad()  # every run: a pad presses the cards' buttons (A) too
+	PlayerActions.shipped().install()  # n45: every first page names the bound keys, not "[melee]"
 	if _device_on:
 		var profile: DeviceProfile = DeviceProfile.shared()
 		profile.apply(get_window())
 		if profile.is_handheld():
 			add_child(HandheldFocusPause.new())
-			PlayerActions.shipped().install()  # the title card names the pad's buttons
 		if profile.rumble > 0.0:
 			add_child(HandheldRumble.new(profile.rumble))
 

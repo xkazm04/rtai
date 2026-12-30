@@ -8,6 +8,8 @@ extends VBoxContainer
 
 signal rebound(action: StringName)
 
+const UNBOUND: String = "-"
+
 var store: SettingsStore = null
 var model: RebindModel = null
 var handheld: bool = false
@@ -48,7 +50,7 @@ func _row(action: StringName) -> Control:
 	name.custom_minimum_size.x = 240
 	row.add_child(name)
 	for on_pad: bool in [false, true]:
-		var text: String = "[%s]" % ActionLabels.name_of(action, on_pad)
+		var text: String = binding_text(action, on_pad)
 		if handheld or not model.can_rebind(action, on_pad):
 			row.add_child(UiTheme.label(text, UiTheme.SMALL_PX))
 			continue
@@ -57,6 +59,12 @@ func _row(action: StringName) -> Control:
 		b.pressed.connect(begin.bind(action, on_pad, b))
 		row.add_child(b)
 	return row
+
+
+## "[Shift]", or "[-]" when nothing is bound (ActionLabels answers with the bare action id then).
+static func binding_text(action: StringName, on_pad: bool) -> String:
+	var label: String = ActionLabels.name_of(action, on_pad)
+	return "[%s]" % (UNBOUND if label == String(action) else label)
 
 
 func begin(action: StringName, on_pad: bool, button: Button) -> void:

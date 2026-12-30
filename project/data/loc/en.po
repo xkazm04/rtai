@@ -144,6 +144,18 @@ msgstr "Shield robot"
 msgid "RANGE__KIND__WAR_MACHINE"
 msgstr "War machine"
 
+msgid "RANGE__KIND__POUNCER"
+msgstr "Pouncer"
+
+msgid "RANGE__KIND__WINCH"
+msgstr "Winch"
+
+msgid "RANGE__KIND__LOBBER"
+msgstr "Lobber"
+
+msgid "RANGE__KIND__SNAPPER"
+msgstr "Snapper"
+
 msgid "GAUNTLET__CARD_NAME"
 msgstr "{kind}, {title}"
 
@@ -928,6 +940,7 @@ msgstr "It's burning. Get out: [car]"
 
 msgid "HINT__DRIVEBY_REFUSED"
 msgstr "Only one-hand guns fire from a car. Switch: [weapon_next]"
+
 msgid "GAUNTLET__NEXT_BOSS"
 msgstr "Next: {boss}"
 
