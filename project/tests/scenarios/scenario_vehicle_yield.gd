@@ -1,7 +1,7 @@
 extends Scenario
 ## Traffic yields to the service cars (set_obstacles) on the real World: a sedan parked in a
 ## straight east-bound lane with three sim cars behind it in that lane (12 m/s) and civilian
-## traffic around (no police: cops ram on purpose), 40 s. Arm
+## traffic around (no police: cops ram on purpose), 60 s. Arm
 ## `yield` is the game; arm `blind` hands the sim no obstacles (the behaviour before). Counts the
 ## rear-ends (ticks the parked car is shoved from rest) and its hp lost, the queued time (seconds
 ## the three lane cars stand behind it, summed) and how many of them got past it (CitySimCarPass:
@@ -11,7 +11,7 @@ extends Scenario
 
 const Drive: GDScript = preload("res://tests/scenarios/scenario_vehicle_drive.gd")
 const MASTER_SEED: int = 53
-const TICKS: int = 40 * SimClock.TICK_RATE
+const TICKS: int = 60 * SimClock.TICK_RATE
 const PARK_AHEAD_M: float = 32.0  # int-day: 24 m left the queue in the junction (decisions.md)
 const MIN_PASSED: int = 2
 ## n9: Rivet waits on the far pavement, clear of the cars pulling out round the parked one (at
@@ -26,6 +26,7 @@ class LaneWatch:
 	var queued: int = 0
 	var passed: Array[int] = []
 	var first_pass: int = -1
+	var passes: Array[float] = []
 	var _slots: Array[int]
 
 	func _init(slots: Array[int]) -> void:
@@ -41,6 +42,7 @@ class LaneWatch:
 				queued += 1
 			if dx > 8.0 and not passed.has(slot):
 				passed.append(slot)
+				passes.append(snappedf(float(t) / SimClock.TICK_RATE, 0.1))
 				if first_pass < 0:
 					first_pass = t
 
@@ -49,6 +51,7 @@ class LaneWatch:
 		out["horns"] = cues.fired.get(&"horn", 0)
 		out["queued_s"] = float(queued) / SimClock.TICK_RATE
 		out["passed"] = passed.size()
+		out["passes_s"] = passes
 		out["first_pass_s"] = float(first_pass) / SimClock.TICK_RATE
 
 
@@ -122,10 +125,12 @@ static func _arm(blind: bool) -> Dictionary:
 	return out
 
 
-## Three sim cars in the parked car's lane, 20 / 34 / 48 m behind it at 12 m/s: their slots.
+## Three sim cars in the parked car's lane, 13 / 20 / 27 m behind it at 12 m/s: their slots. (n45:
+## at 34 and 48 m they stood before the junction, and with a car waiting ahead they turn off there.
+## They pull out only with 56 m of free road against them: passed after 14.3, 45.0 and 58.2 s.)
 static func _lane_cars(city: CitySystem, parked: Vector2) -> Array[int]:
 	var slots: Array[int] = []
-	for back: float in [20.0, 34.0, 48.0]:
+	for back: float in [13.0, 20.0, 27.0]:
 		var at: Vector2 = parked - Vector2(back, 0.0)
 		var spec: Array = [SimConst.K_CAR, at.x, at.y, 1.0, 0.0, 0, 0, 12.0, at.y, 0]
 		slots.append(city.sim.spawn(PackedFloat64Array(spec)))
