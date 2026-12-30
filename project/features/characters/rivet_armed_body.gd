@@ -41,6 +41,30 @@ const TIPS: Dictionary[String, Vector2] = {
 	"p70/rivet_eq_machine_pistol_diag.png:1": Vector2(180.0, 30.0),
 	"p70/rivet_eq_machine_pistol_diag.png:3": Vector2(73.0, 31.0),
 }
+## Guns nobody painted walking or running at the boss pitch: they are carried on the pistol's grids,
+## laid into the same arm (tools/art/rivet_armed_gun.py). By gun and grid row, how far the barrel's
+## end lies from the pistol's muzzle (texels), and what their walk's cells are wider at each side.
+const LENT_ART: String = "p55"
+const LENDER: StringName = &"pistol"
+const WIDER: float = 18.0
+const LENT: Dictionary[String, Vector2] = {
+	"gloria:0": Vector2(-13.0, 9.0),
+	"gloria:1": Vector2(-12.0, 14.0),
+	"gloria:2": Vector2(16.0, -5.0),
+	"gloria:3": Vector2(8.0, -14.0),
+	"gloria:4": Vector2(12.0, -16.0),
+	"gloria:5": Vector2(-17.0, -5.0),
+	"gloria:6": Vector2(-17.0, -4.0),
+	"gloria:7": Vector2(-18.0, -5.0),
+	"machine_pistol:0": Vector2(-16.0, 19.0),
+	"machine_pistol:1": Vector2(-15.0, 23.0),
+	"machine_pistol:2": Vector2(5.0, 0.0),
+	"machine_pistol:3": Vector2(13.0, -2.0),
+	"machine_pistol:4": Vector2(0.0, -3.0),
+	"machine_pistol:5": Vector2(-8.0, -2.0),
+	"machine_pistol:6": Vector2(-7.0, -2.0),
+	"machine_pistol:7": Vector2(-5.0, -3.0),
+}
 
 static var _twins: Dictionary[String, String] = {}
 
@@ -92,10 +116,34 @@ static func muzzle(path: String, cell: int, at: Vector2) -> Vector2:
 	return (tip + Vector2(0.0, rows)) / RivetRes.of(path)
 
 
-## The guns with walk and run grids of their own under view art `art`; the others move on the bare
-## grids already.
-static func grids(art: String) -> PackedStringArray:
-	return GUNS if art == "p70" else PackedStringArray(["pistol"])
+## The gun on whose walk and run grid the gun `key` is carried under view art `art`: itself, or the
+## pistol where nobody painted it in motion (LENT). Step, soles and size are the pistol's then.
+static func carrier(art: String, key: StringName) -> StringName:
+	return LENDER if art == LENT_ART and on() and LENT.has("%s:0" % key) else key
+
+
+## The sheet drawn for `sheet` with the gun `rig` holds: a lent grid's own picture of it.
+static func held(rig: CutRig, sheet: String) -> String:
+	var gun: StringName = _lent(rig)
+	if gun == &"" or not sheet.contains("/%s/stand/" % LENT_ART):
+		return sheet
+	return sheet.replace("_eq_%s_body" % LENDER, "_eq_%s_body" % gun)
+
+
+## The muzzle `at` measured on grid `path`'s frame, on the barrel of the gun `rig` holds there.
+static func barrel(rig: CutRig, path: String, frame: int, at: Vector2) -> Vector2:
+	var gun: StringName = _lent(rig)
+	if at.x < 0.0 or gun == &"" or not path.contains("/%s/" % LENT_ART):
+		return at
+	@warning_ignore("integer_division")
+	var row: int = frame / RivetWalk.cols_of(path)
+	var pad: float = 0.0 if RivetWalk.is_run(path) else WIDER
+	return at + LENT["%s:%d" % [gun, row]] + Vector2(pad, 0.0)
+
+
+static func _lent(rig: CutRig) -> StringName:
+	var gun: StringName = WeaponArtKey.of(RivetFrames.weapon_of(rig))
+	return gun if carrier(LENT_ART, gun) != gun else &""
 
 
 static func _fill() -> void:
@@ -106,7 +154,7 @@ static func _fill() -> void:
 		for gun: String in RELOADS:
 			_pair(art, RivetReload.PREFIX + gun)
 			_pair(art, RivetReload.PREFIX + gun + "_left")
-		for gun: String in grids(art):
+		for gun: String in GUNS:
 			_pair(art, RivetWalk.ARMED + gun)
 			_pair(art, RivetWalk.ARMED_RUN + gun)
 

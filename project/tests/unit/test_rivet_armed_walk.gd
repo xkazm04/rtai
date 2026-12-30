@@ -18,10 +18,12 @@ func _flags(body: String) -> void:
 func _grids() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for art: String in CAMERAS:
-		for gun: String in RivetArmedBody.grids(art):
+		for gun: String in RivetArmedBody.GUNS:
 			for kind: String in [RivetWalk.ARMED, RivetWalk.ARMED_RUN]:
-				@warning_ignore("return_value_discarded")
-				out.append("%s%s/%s%s.png" % [RivetStrips.DIR, art, kind, gun])
+				var own: String = "%s%s/%s%s.png" % [RivetStrips.DIR, art, kind, gun]
+				if RivetStrips.has_file(own):
+					@warning_ignore("return_value_discarded")
+					out.append(own)
 	return out
 
 
@@ -59,6 +61,44 @@ func test_the_grids_keep_the_gun_under_its_muzzle() -> void:
 			var near: Rect2i = Rect2i(Vector2i(from + at) - Vector2i(6, 6), Vector2i(12, 12))
 			var had: int = _metal(was.get_region(near))
 			assert_gt(_metal(now.get_region(near)), had * 0.7, "%s %d" % [own, frame])
+
+
+## Gloria and the machine pistol, never painted in motion at the boss pitch, are laid into the arm
+## of the pistol's grids: its step and tables, their own picture, the round at their own barrel.
+func test_a_gun_without_a_stride_is_carried_on_the_pistols() -> void:
+	for gun: StringName in [&"gloria", &"machine_pistol"]:
+		_flags("off")
+		assert_eq(RivetArmedBody.carrier("p55", gun), gun)
+		_flags("on")
+		assert_eq(RivetArmedBody.carrier("p70", gun), gun)
+		assert_eq(RivetArmedBody.carrier("p55", gun), &"pistol")
+		for kind: String in [RivetWalk.ARMED, RivetWalk.ARMED_RUN]:
+			_carried(gun, RivetStrips.DIR + "p55/" + kind + "pistol.png")
+
+
+func _carried(gun: StringName, own: String) -> void:
+	var rig: CutRig = add_child_autofree(CutRig.new())
+	rig.gun_out = true
+	var card: Sprite2D = add_child_autofree(Sprite2D.new())
+	RivetFrames.set_strip(card, own)
+	RivetNoFlash.show(rig, card, 0)
+	var middle: float = card.offset.x + card.texture.get_width() * 0.5 / card.hframes
+	assert_string_ends_with(card.texture.resource_path, "_eq_pistol_body.png")
+	rig.set_meta(RivetFrames.WEAPON, gun)
+	RivetNoFlash.show(rig, card, 0)
+	assert_string_ends_with(card.texture.resource_path, "_eq_%s_body.png" % gun)
+	var wide: float = float(card.texture.get_width()) / card.hframes
+	assert_almost_eq(card.offset.x + wide * 0.5, middle, 0.01, "about the same middle")
+	var now: Image = _pixels(card.texture.resource_path)
+	@warning_ignore("integer_division")
+	var high: int = now.get_height() / card.vframes
+	for frame: int in card.hframes * card.vframes:
+		var at: Vector2 = RivetArmedRun.point(own, frame)
+		var tip: Vector2 = RivetArmedBody.barrel(rig, own, frame, at)
+		@warning_ignore("integer_division")
+		var from: Vector2 = Vector2(frame % card.hframes * wide, frame / card.hframes * high)
+		var near: Rect2i = Rect2i(Vector2i(from + tip) - Vector2i(6, 6), Vector2i(12, 12))
+		assert_between(_metal(now.get_region(near)), 20, 130, "%s %s %d" % [gun, own, frame])
 
 
 ## Reloading he keeps his cells, his size in one strip and the point his legs join at.

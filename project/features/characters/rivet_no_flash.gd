@@ -36,7 +36,7 @@ static func show(rig: CutRig, card: Sprite2D, cell: int) -> void:
 	var on: String = str(card.get_meta(RivetFrames.ON, ""))
 	if on.is_empty() or card.texture == null:
 		return
-	var want: Texture2D = StreetStrips.get_tex(RivetStand.sheet(on))
+	var want: Texture2D = StreetStrips.get_tex(RivetArmedBody.held(rig, RivetStand.sheet(on)))
 	var fire: bool = cell == RivetFrames.Eq.FIRE_SIDE or cell == RivetFrames.Eq.FIRE_CAM
 	fire = fire and card.hframes == RivetFrames.EQ_CELLS or RivetGunDiag.owns(on)  # n17: diag cells
 	fire = fire or on.ends_with(RivetWindup.LEFT_FIRE_FILE)
@@ -45,6 +45,8 @@ static func show(rig: CutRig, card: Sprite2D, cell: int) -> void:
 		if RivetStrips.has_file(twin):
 			want = StreetStrips.get_tex(RivetStand.sheet(twin))  # n45: his bare build
 	if card.texture != want:
+		# n45: a longer gun has wider cells about the same middle
+		card.offset.x += (card.texture.get_width() - want.get_width()) * 0.5 / card.hframes
 		card.texture = want
 
 

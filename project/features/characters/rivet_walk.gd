@@ -63,7 +63,7 @@ static func _drawn(rig: CutRig, art: String, weapon: StringName, fallback: Strin
 	var fast: bool = run and frames == 8 and rig.speed_now > RUN_FROM_MPS * CharacterRigs.PX_PER_M
 	var own: String = ""
 	if not RivetFramesGrids.held_only(weapon, art):
-		own = _grid(dir, WeaponArtKey.of(weapon), fast)
+		own = _grid(dir, RivetArmedBody.carrier(art, WeaponArtKey.of(weapon)), fast)  # n45
 	if fast and own != "" and not is_run(own) and fallback != &"" and fallback != weapon:
 		var borrowed: String = _grid(dir, fallback, true)  ## walk sheet only: sprint borrows
 		return borrowed if is_run(borrowed) else own
