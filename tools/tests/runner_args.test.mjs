@@ -87,3 +87,10 @@ test('run_unit --select: an unmatched name is said with the nearest stem, the re
   assert.equal(selectMiss('zzzz_unrelated', all), '--select=zzzz_unrelated matches no test file', 'nothing near: no guess');
   assert.equal(selectMiss('ghost_*x', all), '--select=ghost_*x matches no test file', 'a glob gets no substring guess');
 });
+
+test('run_unit: a step that ran out of time says how long it had and the last thing it did', async () => {
+  const { timeoutNote } = await import('./run_unit.mjs');
+  const out = '[  96% ] reimport | a.png\n[  97% ] reimport | b.png\n\n[timeout: killed the process tree after 600000 ms]\n';
+  assert.equal(timeoutNote('import', { out, durationMs: 600_140 }), 'import timed out after 600 s at "[  97% ] reimport | b.png"');
+  assert.equal(timeoutNote('import', { out: '', durationMs: 1000 }), 'import timed out after 1 s');
+});

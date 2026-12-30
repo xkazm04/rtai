@@ -1,6 +1,12 @@
 # STANDARDS TST-04: lint, import, tests, native matrix, Windows export + PCK audit, on every push.
 # Never needs a Steam client, never writes steam_appid.txt, never sees the publisher key (TST-07).
-# Not yet run remotely: the repo has no GitHub remote at bootstrap (2026-11-02).
+#
+# The import cache. A cold --import is 6 to 11 minutes of texture compression, the same work on every push
+# (measured 2026-12-30 over 12 finished imports: 343 to 652 s, by how fast the runner is). The `import` job always
+# does it cold, so that proof stays whole, and on main it saves .godot/imported once it is green and clean.
+# `tests` and `evidence` start from the newest one: Godot compares the MD5 of every source and imported file
+# and imports only what differs. No cache (first run, evicted): they import cold, slower and as valid.
+# versions.toml is in the key's prefix, so another engine never starts from an old import.
 name: ci
 
 on:
@@ -26,16 +32,32 @@ jobs:
 
   import:
     runs-on: ubuntu-latest
+    # A hang goes red here; the slowest healthy job so far took 15 minutes.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
       - uses: ./.github/actions/setup-godot
+      - name: is this art's import saved already (a look, nothing is restored)
+        id: saved
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/restore@v4
+        with:
+          path: project/.godot/imported
+          key: imported-${{ runner.os }}-${{ hashFiles('versions.toml') }}-${{ hashFiles('project/**/*.import', 'project/**/*.png', 'project/**/*.svg', 'project/**/*.ogg', 'project/**/*.wav', 'project/**/*.ttf', 'project/**/*.glb') }}
+          lookup-only: true
       - run: '"$GODOT_BIN" --headless --path project --import'
       - name: load every script (import exits 0 even when scripts fail to compile)
         run: '"$GODOT_BIN" --headless --path project -s res://tests/load_all.gd'
       - name: reimport-clean check
         run: test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
+      - name: save the import for the other jobs
+        if: github.ref == 'refs/heads/main' && steps.saved.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: project/.godot/imported
+          key: ${{ steps.saved.outputs.cache-primary-key }}
 
   tests:
     runs-on: ubuntu-latest
@@ -47,7 +69,19 @@ jobs:
         with:
           node-version: "24"
       - uses: ./.github/actions/setup-godot
+      - name: start from the last saved import (top of this file)
+        uses: actions/cache/restore@v4
+        with:
+          path: project/.godot/imported
+          key: imported-${{ runner.os }}-${{ hashFiles('versions.toml') }}-${{ hashFiles('project/**/*.import', 'project/**/*.png', 'project/**/*.svg', 'project/**/*.ogg', 'project/**/*.wav', 'project/**/*.ttf', 'project/**/*.glb') }}
+          restore-keys: imported-${{ runner.os }}-${{ hashFiles('versions.toml') }}-
       - run: node tools/tests/run_unit.mjs
+      - name: keep the logs of a red run (what the import or a test last did)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-logs-${{ github.sha }}
+          path: build/test-results/
       - run: '"$GODOT_BIN" --headless --path project -s res://tests/run_scenarios.gd'
 
   native:
@@ -130,6 +164,12 @@ jobs:
           node-version: "24"
       - run: pip install "gdtoolkit==$(sed -n '/^\[gdtoolkit\]/,/^\[/s/^version = "\(.*\)"/\1/p' versions.toml)"
       - uses: ./.github/actions/setup-godot
+      - name: start from the last saved import (top of this file)
+        uses: actions/cache/restore@v4
+        with:
+          path: project/.godot/imported
+          key: imported-${{ runner.os }}-${{ hashFiles('versions.toml') }}-${{ hashFiles('project/**/*.import', 'project/**/*.png', 'project/**/*.svg', 'project/**/*.ogg', 'project/**/*.wav', 'project/**/*.ttf', 'project/**/*.glb') }}
+          restore-keys: imported-${{ runner.os }}-${{ hashFiles('versions.toml') }}-
       # Parity runs in the Windows native job and the bench needs Windows + a display, so this
       # Linux job writes lint, unit-tests and scenario-tests only (the others stay stale, not faked);
       # the render selftest needs a display.

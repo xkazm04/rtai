@@ -1084,7 +1084,7 @@ Moved from AGENTS.md on 2026-12-02 (09 CH-11) to keep AGENTS.md short; the rows 
 | (stub) | `just export`, `just audit` | land with the first export ticket |
 
 Godot launcher extras (`tools/lib/godot.mjs`): when `GTAI_CAP_STATUS` names a live RAM-cap status file, every `runGodot` first waits until its `GTAI_GODOT_EST_MB` (1200) fits under `GTAI_MEM_BUDGET_MB` (80 % of the cap), giving up after `GTAI_MEM_WAIT_MAX_S` (1800; `tools/lib/mem_budget.mjs`); every `runGodot` first runs `--import` when the class
-cache is stale (`tools/lib/class_cache.mjs`; once per process, logged, not for `--import` itself), so a
+cache is stale (`tools/lib/class_cache.mjs`; once per process, logged, not for `--import` itself; an import may take 20 min, any other run 10), so a
 merge no longer leaves scenarios/parity/bench on a stale cache. `node tools/godot/check.mjs <res://path|file>...`
 is the safe parse check (`--check-only` for `.gd`, a throwaway load for `.tscn/.tres`; 60 s tree-kill;
 exit 0 ok, 1 errors, 2 usage). Every run registers in a machine-wide ledger (`%LOCALAPPDATA%/gtai/runs`,

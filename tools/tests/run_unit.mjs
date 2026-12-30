@@ -157,6 +157,12 @@ export function scriptErrors(out) {
     ? [l.trim(), ...(/^\s*at:/.test(lines[i + 1] ?? '') ? [lines[i + 1].trim()] : [])] : []));
 }
 
+/** `import timed out after 600 s at "[ 97% ] reimport | x.png"`: how far it came tells slow from hung. */
+export function timeoutNote(name, r) {
+  const last = r.out.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('[timeout:')).at(-1);
+  return `${name} timed out after ${Math.round(r.durationMs / 1000)} s${last ? ` at "${last.slice(0, 120)}"` : ''}`;
+}
+
 const NONE = { passed: 0, failed: 0, skipped: 0 };
 
 export function gutEnv(controls) {
@@ -224,7 +230,7 @@ export async function runUnit(outDir, opts = {}) {
   const explained = failed.length > 0 && flake.failing.length === 0; // every failure passed on re-run
   const problems = [];
   for (const [name, r] of steps) {
-    if (r.timedOut) problems.push(`${name} timed out`);
+    if (r.timedOut) problems.push(timeoutNote(name, r));
     else if (r.status !== 0 && !(name === 'gut' && explained)) problems.push(`${name} exit ${r.status}`);
     if (SCRIPT_ERROR.test(r.out)) problems.push(`${name} reported script errors`);
   }
