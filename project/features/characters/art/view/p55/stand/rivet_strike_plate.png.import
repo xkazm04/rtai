@@ -3,21 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfh6lxymdw47a"
-path.bptc="res://.godot/imported/rivet_strike_plate.png-43014ea15ee627d0f4a826ff4033ddc9.bptc.ctex"
+path="res://.godot/imported/rivet_strike_plate.png-43014ea15ee627d0f4a826ff4033ddc9.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://features/characters/art/view/p55/stand/rivet_strike_plate.png"
-dest_files=["res://.godot/imported/rivet_strike_plate.png-43014ea15ee627d0f4a826ff4033ddc9.bptc.ctex"]
+dest_files=["res://.godot/imported/rivet_strike_plate.png-43014ea15ee627d0f4a826ff4033ddc9.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

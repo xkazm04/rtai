@@ -98,3 +98,11 @@ func test_the_plasma_cut_keeps_the_collar_of_its_armed_sheets() -> void:
 	rig.set_meta(RivetFrames.WEAPON, "plasma_sword")
 	RivetCollar.put(rig, card, path)
 	assert_eq(card.texture.resource_path, path)
+
+
+## BC7 works in blocks of four: a sheet of another size is stretched on import, its cells too.
+func test_a_twin_is_stretched_no_other_way_than_its_sheet() -> void:
+	for own: String in RivetCollar.TWINS:
+		var was: Image = (load(RivetStrips.DIR + own) as Texture2D).get_image()
+		var now: Image = (load(RivetStrips.DIR + RivetCollar.TWINS[own]) as Texture2D).get_image()
+		assert_eq(now.get_size(), was.get_size(), own)

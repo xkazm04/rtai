@@ -38,3 +38,14 @@ Two ways:
   there the grid keeps it too.
 - Taken as it is: a scrap of the old collar (up to about 130 texels) under his chin in slam cells (blows
   row 3, facings front right and right), outside the close-up that was painted.
+
+## Cycle 3 (02:42 to 03:00): proof
+
+- Off and on, same ticks: stop, start, walk and a claw on the run, eight directions, both pitches. The boss
+  pitch's claw take differed beyond the neck: the strike sheet is 765 px wide and BC7 stretches it to 768,
+  so his body sat 0.4 % off. The twin is now lossless like the sheet it stands in for (an exception in
+  `tools/lint/texture_policy.json`, as its variant has), and a test compares the imported sizes.
+- Four readers, each shown one picture of six stills. Old: "a scarf, or thick rolled neck wrap", soft, twice.
+  New: "a hazard collar", painted metal, stiff, twice. All four said the word "collar" was in the folder
+  name they saw, so the new picture's word is not blind; the old picture's readers said scarf against it.
+- `--act=none` holds a pistol, `none:claw` is bare; at 0.45 of the stick he already runs, 0.28 is his walk.
