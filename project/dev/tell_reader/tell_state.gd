@@ -7,6 +7,8 @@ enum Doing { QUIET, TELL, BLOW, OTHER }
 ## A shot or swing this recent is still the blow (a salvo's rounds lie closer than this).
 const BLOW_TICKS: int = 10
 
+## A foe hit less than this long ago stands in dust and sparks: no still is about him.
+const CLEAR: int = 30
 const TOUGH_K: float = 8.0
 const TOUGH: StringName = &"tell_reader_tough"
 
@@ -15,6 +17,7 @@ var pos: Vector2 = Vector2.ZERO
 var doing: Doing = Doing.QUIET
 var left: int = 0  # ticks until the blow (TELL only)
 var what: StringName = &""  # the blow's id
+var unhurt: int = 0  # ticks since he was last hit
 
 
 ## Every living foe of `kind`; the boss alone when `kind` is a boss's id.
@@ -72,6 +75,7 @@ static func of_boss(f: BossFight) -> TellState:
 	var s: TellState = TellState.new()
 	s.id = f.body.id
 	s.pos = f.body.pos
+	s.unhurt = CLEAR  # a boss shrugs a hit off: it never covers his body
 	match f.state:
 		BossFight.State.WINDUP:
 			s.doing = Doing.TELL if f.attack.damage > 0.0 else Doing.OTHER
@@ -91,6 +95,7 @@ static func of_foe(h: Fighter, arena: CombatArena) -> TellState:
 	var s: TellState = TellState.new()
 	s.id = h.id
 	s.pos = h.pos
+	s.unhurt = arena.tick - h.hurt_tick
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
 	if mind == null:
 		s.doing = Doing.OTHER

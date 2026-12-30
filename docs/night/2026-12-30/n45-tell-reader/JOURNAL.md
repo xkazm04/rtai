@@ -21,3 +21,10 @@ have been the right answer for a reader who sees no body at all.
 ## 06:56 Undying foes play their deaths
 Held alive by `hp_floor` they still showed the kill and then struck: those stills would have lied. Now a foe takes eight times as much
 and dies when he dies.
+
+## 07:33 The first street round is thrown away: my own rule spoiled it
+Nine kinds read. The six boss rounds stand. Of the street foes the gunner came out at 9 of 20, where gunner-tell's reader had 20 of 20 on
+blurred stills. The truth was right (every one of his blows came on the tick its clock said), the stills were not: foes that take eight
+times as much live through a ghost's ground slam that would leave them dead or nearly so, so half his wind-ups show him in dust and cracks.
+New rule for all street foes, new takes, new readers: a still counts only when its foe was not hit for 30 ticks. The first round's
+numbers (gunner 9, contractor 14, pouncer 20) are reported beside the new ones.

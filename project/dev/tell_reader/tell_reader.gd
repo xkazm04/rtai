@@ -127,6 +127,8 @@ func _watch(tick: int) -> void:
 
 
 func _in_picture(s: TellState) -> bool:
+	if s.unhurt < TellState.CLEAR:
+		return false
 	var size: Vector2 = Vector2(get_window().size)
 	var open: Rect2 = Rect2(Vector2.ZERO, size).grow_individual(
 		-EDGE_PX, -TOP_PX, -EDGE_PX, -EDGE_PX
@@ -146,7 +148,7 @@ func _note(part: StringName, whose: TellState, seen: Array[TellState], tick: int
 	var foes: Array[Dictionary] = []
 	for s: TellState in seen:
 		var at: Vector2 = _eyes.to_pixel(s.pos, size)
-		foes.append({"id": s.id, "x": at.x, "y": at.y, "tells": s.left})
+		foes.append({"id": s.id, "x": at.x, "y": at.y, "tells": s.left, "unhurt": s.unhurt})
 	var rivet: Vector2 = _eyes.to_pixel(_eyes.stage.arena.rivet.pos, size)
 	var track: TellTrack = _tracks[whose.id]
 	_keep = {

@@ -15,7 +15,8 @@ really came; five in the recovery, 20 ticks after a blow; five walking or waitin
 up, strikes or begins within ten ticks. The blow itself is taken (`blow_*.jpg`) but never asked. The seed fixes choice and order.
 A foe comes as three of his kind, a boss alone with whatever helpers he calls; only the kind asked about gets letters.
 Rivet's health and the boss's are topped up and the kind's foes take eight times as much, so a fight stays in its phase and gives enough
-blows; nothing else is touched. A walk is only asked about as near to Rivet as wind-ups begin, or distance alone would tell.
+blows; nothing else is touched. Because tough foes live through blows that would
+kill them, a still counts only when its foe was not hit for 30 ticks (without that the robot gunner fell to 9 of 20, under dust). A walk is only asked about as near to Rivet as wind-ups begin, or distance alone would tell.
 
 **The reader** is a fresh agent for each kind. Give it `question.md` with the folder's name and nothing else: not the kind,
 not the truth's folder, not what the last one answered. It writes `answers.json` beside its pictures.
