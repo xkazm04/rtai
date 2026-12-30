@@ -17,3 +17,6 @@
 - Rivet's car: the 1 m cells under a car left on the street count as a prop, like the kerb's own cars. Rejected:
   the hull points as circles for people in both twins, because officers' route map and the walkers' look ahead read the
   cells, and they would have walked on the spot against it.
+- 08:12 One doctor run of the chase fell into the minutes when I had the solid cells off for a comparison, and I first read only
+  its last lines and took it for clean. It still had the officer in the car. Counted again, headless, with the cells off and on.
+- 08:52 All nine runs measured: no car waits over 11 s with a free exit. Stopped here; the two cruisers were not begun.
