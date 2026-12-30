@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PAIR, pairs, parseArgs, room, summarize } from './beat.mjs';
+import { PAIR, pairs, parseArgs, room, seen, summarize } from './beat.mjs';
 
 // [source, row, told, lands, opens, parryable, touched]
 const blow = (id, lands, touched = 1) => [id, id ? 'swipe' : 'press_jab', lands - 40, lands, lands, 1, touched];
@@ -52,4 +52,11 @@ test('a flag for both arms and the short fight are passed on', () => {
   assert.equal(o.alone, true);
   assert.deepEqual(o.game, ['--boss-beat-n45=on']);
   assert.equal(parseArgs([]).alone, false);
+});
+
+test('a covered wind-up is one the boss hides for most of its ticks; a tell that came to no blow is left out', () => {
+  // [helper, ticks, covered, covered of the last 22, came, began, ready before it, rivet hidden, places]
+  const rows = [[1, 54, 54, 22, 1, 10, 0, 0, []], [2, 54, 27, 5, 1, 90, 3, 0, []], [1, 60, 12, 12, 1, 300, 42, 0, []], [2, 30, 30, 22, 0, 400, 0, 0, []]];
+  assert.deepEqual(seen([{ seen: rows }]), { windups: 3, covered: 1, cue_covered: 2, ticks: 168, covered_ticks: 93, ready_wait: 15, ready_most: 42, longest: 102 });
+  assert.equal(seen([{}]), null);
 });

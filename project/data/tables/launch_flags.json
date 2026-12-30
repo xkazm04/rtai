@@ -4398,6 +4398,24 @@
       "sim": false,
       "status": "live"
     },
+    "seen_helper_n45": {
+      "added": "2026-12-30",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 seen-helper",
+      "default": "off",
+      "flag": "--seen-helper-n45",
+      "kind": "experiment",
+      "lane": "n45-seen-helper",
+      "note": "A boss's helper strikes from where he can be seen, not from behind his boss; needs --boss-beat-n45.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "seen_n44": {
       "added": "2026-12-22",
       "area": "05",
