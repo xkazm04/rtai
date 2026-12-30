@@ -5,6 +5,10 @@
 // (quest-selftest.json, quest-collect-call.json) becomes an artifact of the scenario-tests
 // envelope plus its metrics (quest*, collectCall*).
 //   node tools/tests/run_scenarios.mjs [--quiet-wait=<minutes, default 5>] [--only=<name>[,<name>]] [--changed[=<ref>]]
+//                                      [--parts=<n> | --part=<i>/<n>]
+// --parts=<n> splits the scenarios over n engines side by side (parts.mjs: evenly by each one's last
+// time) and adds the results up; a name no part reported is named and the run is red. --part=<i>/<n>
+// runs one of those parts alone (split by the committed times only, so machines agree).
 // --changed (09 CH-08): only the scenarios the change reaches (tools/tests/scenario_map.mjs), printed with
 // the why; FULL reasons (autoloads, tests/support, schemas, project.godot) run all of them.
 //
@@ -22,6 +26,8 @@ import { ROOT } from '../lib/repo.mjs';
 import { describe, removeStale, runGodot } from '../lib/godot.mjs';
 import { contention, parseContended, settleContended } from '../lib/run_ledger.mjs';
 import { staleNote } from '../native/stamp.mjs';
+import { parsePart, parseParts } from './parts.mjs';
+import { scenarioParts } from './scenario_parts.mjs';
 
 export const LOG_NAME = 'scenario-tests.log';
 // the suite takes ~8 min on a loaded machine; a hang past this is a parse error or a deadlock
@@ -57,23 +63,24 @@ const NL = String.fromCharCode(10);
 /** Live progress to stderr, one line per scenario and per failure, so a ten-minute run shows where
  *  it is (combat n11). The verdict still comes from the whole log afterwards. */
 export const PROGRESS = /^(run_scenarios: \[\d+\/\d+\]|FAIL scenario_)/;
-const progress = (line) => { if (PROGRESS.test(line)) console.error(line); };
+const progress = (line, prefix = '') => { if (PROGRESS.test(line)) console.error(prefix + line); };
 
 /** One Godot scenario pass. The live contention file is refreshed while it runs, so a lane that
  *  starts mid-suite still turns a later budget miss into CONTENDED. `only` re-runs named scenarios. */
-async function godotPass(outDir, { only = null, strict = false, name = 'scenarios' } = {}) {
-  const file = join(ROOT, 'build', `scenario-contention-${process.pid}.txt`);
-  const sample = () => contention().count;
+async function godotPass(outDir, { only = null, strict = false, name = 'scenarios', tag = '', env: base = process.env,
+  onLine = progress, siblings = () => 0, launched = 0 } = {}) {
+  const file = join(ROOT, 'build', `scenario-contention-${process.pid}${tag}.txt`);
+  const sample = () => contention().count + siblings(); // the other parts of this run count too
   removeStale(file);
-  const initial = strict ? 0 : sample();
+  const initial = strict ? 0 : contention().count + launched;
   writeFileSync(file, String(initial));
   const timer = setInterval(() => { try { writeFileSync(file, String(sample())); } catch { /* advisory */ } }, CONTENTION_POLL_MS);
   timer.unref();
   const evidenceDir = `--evidence-dir=${resolve(outDir).split(sep).join('/')}`;
   const args = ['-s', 'res://tests/run_scenarios.gd', '--', evidenceDir, ...(only ? [`--only=${only.join(',')}`] : [])];
-  const env = { ...process.env, GTAI_CONTENTION: String(initial), GTAI_CONTENTION_FILE: file.split(sep).join('/') };
+  const env = { ...base, GTAI_CONTENTION: String(initial), GTAI_CONTENTION_FILE: file.split(sep).join('/') };
   try {
-    return { ...(await runGodot(args, { name, timeoutMs: SCENARIOS_TIMEOUT_MS, env, onLine: progress })), initial };
+    return { ...(await runGodot(args, { name, timeoutMs: SCENARIOS_TIMEOUT_MS, env, onLine })), initial };
   } finally {
     clearInterval(timer);
     removeStale(file);
@@ -85,12 +92,18 @@ const tally = (out) => {
   return { ran: m ? Number(m[1]) : 0, failed: m ? Number(m[2]) : 0, fails: [...out.matchAll(/^FAIL (\S+):/gm)].map((f) => f[1]) };
 };
 
-export async function runScenarios(outDir, { quietWaitMs = 5 * 60 * 1000, pollMs = CONTENTION_POLL_MS, only = null } = {}) {
+export async function runScenarios(outDir, { quietWaitMs = 5 * 60 * 1000, pollMs = CONTENTION_POLL_MS, only = null,
+  parts = null, part = null } = {}) {
   mkdirSync(outDir, { recursive: true });
   removeStale(...QUEST_EVIDENCE.map(([name]) => join(outDir, name)));
-  const res = await godotPass(outDir, { only });
-  let log = `===== scenarios (${describe(res)}, ${res.initial} other runs at launch)${NL}${res.out}`;
-  const first = tally(res.out);
+  const split = parts || part ? await scenarioParts({ outDir, o: { parts, part, only }, tally, progress,
+    pass: (p) => godotPass(outDir, p) }) : null;
+  const res = split ? split.res : await godotPass(outDir, { only });
+  const head = split ? `${split.header}${NL}` : '';
+  let log = `${head}===== scenarios (${describe(res)}, ${res.initial} other runs at launch)${NL}${res.out}`;
+  const first = split ? split.first : tally(res.out);
+  const problems = split?.problems ?? [];
+  for (const n of split?.notes ?? []) console.log(`run_scenarios: note: ${n}`);
   const contended = parseContended(res.out);
   const settled = await settleContended({
     contended,
@@ -110,9 +123,11 @@ export async function runScenarios(outDir, { quietWaitMs = 5 * 60 * 1000, pollMs
   const failed = first.failed + rejudgeFails.length;
   const counts = { passed: first.ran - failed, failed, skipped: 0 };
   const fails = [...first.fails, ...rejudgeFails];
-  const ok = res.status === 0 && !res.timedOut && first.ran > 0 && failed === 0 && settled.state !== 'failed';
+  const ok = res.status === 0 && !res.timedOut && (first.ran > 0 || split?.empty) && failed === 0
+    && !problems.length && settled.state !== 'failed';
+  const partScope = part ? `, PART ${part.i} of ${part.n} only` : parts ? `, ${parts} parts` : '';
   let summary = ok
-    ? `scenario-tests: ${first.ran} passed (headless)`
+    ? `scenario-tests: ${first.ran} passed (headless${partScope})`
     : res.notFound ? `scenario-tests: ${res.out}`
     : `scenario-tests: ${describe(res)},${failed} of ${first.ran} failed${fails.length ? ` (${fails.join(', ')})` : ''}`;
   if (settled.state === 'passed') summary += `; ${contended.map((c) => c.scenario).join(', ')} missed under contention, re-judged alone: within budget`;
@@ -120,6 +135,7 @@ export async function runScenarios(outDir, { quietWaitMs = 5 * 60 * 1000, pollMs
   if (settled.state === 'contended') {
     summary = `scenario-tests: ${first.ran} ran${ok ? '' : `, ${failed} failed`}, CONTENDED: ${settled.contended.map((c) => c.text).join('; ')}; budget not judged, ${settled.why}`;
   }
+  if (problems.length) summary += `; ${problems.join('; ')}`;
   const metrics = { scenarioContended: settled.state === 'contended' ? settled.contended.length : 0 };
   const artifacts = [LOG_NAME];
   for (const [name, prefix] of QUEST_EVIDENCE) {
@@ -142,8 +158,11 @@ export function parseArgs(argv) {
     if (k === '--quiet-wait' && v !== null && v.trim() !== '' && Number(v) >= 0) o.quietWaitMs = Number(v) * 60000;
     else if (k === '--only' && v && v.split(',').every(Boolean)) o.only = v.split(',');
     else if (k === '--changed') o.changed = v ?? true;
-    else throw new UsageError(`unknown or malformed argument: ${a} (usage: [--quiet-wait=<minutes>] [--only=<name>[,<name>]] [--changed[=<ref>]])`);
+    else if (k === '--parts' && parseParts(v)) o.parts = parseParts(v);
+    else if (k === '--part' && parsePart(v)) o.part = parsePart(v);
+    else throw new UsageError(`unknown or malformed argument: ${a} (usage: [--quiet-wait=<minutes>] [--only=<name>[,<name>]] [--changed[=<ref>]] [--parts=<n> | --part=<i>/<n>])`);
   }
+  if (o.parts && o.part) throw new UsageError('--parts and --part exclude each other');
   return o;
 }
 

@@ -720,6 +720,23 @@ when you run Godot directly, so a ten-minute run on a shared machine shows where
 to a file rather than through `tail`: the verdict is the last `run_scenarios: N ran, M failed` line.
 `--only` takes exact names; an unknown name exits 2 before anything runs.
 
+## The full suites in parts (`--parts`, `tools/tests/parts.mjs`)
+
+```bash
+node tools/tests/run_unit.mjs --parts=3          # also with --select, --changed, --failed
+node tools/tests/run_scenarios.mjs --parts=3     # also with --only, --changed
+node tools/tests/run_unit.mjs --part=2/3         # one part alone (a GitHub job); run_scenarios too
+```
+
+n engines side by side, the files split evenly by each one's last wall time (`tools/tests/part_times.json`
+committed, `build/test-results/part-times.json` this checkout's, a new file the median), and one report at
+the end: counts, JUnit, log, leaks, triage, flaky re-run. Every file must report; a part that crashes, times
+out or writes nothing names its missing files and the run is red. Each part has a private `user://` under
+the temp dir. `load_all` runs beside the parts. Each engine passes the memory budget by itself, started one
+after another, so with no room they run one by one. A unit part keeps the 10 min step limit. `--part` splits
+by the committed times only, so separate machines agree; `load_all` runs in part 1 alone. A scenario budget
+missed beside the other parts is CONTENDED and re-judged alone. Without these flags nothing changes.
+
 ## Reel progress (`tools/reel/run_reels.mjs`)
 
 ```

@@ -1,0 +1,6 @@
+{
+  "note": "Test files (unit: paths under project/) and scenarios (short names) that must share a part under --parts, as [{\"files\": [...], \"why\": \"...\"}]. Empty on 2026-12-30: each part has its own user://, scratch goes through TestTmp, no test writes res:// or a fixed temp path, the one TCPServer takes an ephemeral port. A test that needs what another left behind is a bug to fix, not a group to add.",
+  "scenarios": [],
+  "schema": "gtai.part-together/1",
+  "unit": []
+}
