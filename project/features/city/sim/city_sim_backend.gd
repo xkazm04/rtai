@@ -36,6 +36,9 @@ extends RefCounted
 ## n45 free spot: 1 = a stuck car leaves only out of the picture and a police car's crew gets out at
 ## its doors, one after the other (CitySimCarCrew), 0 = before. init() sets 0: call it after.
 @abstract func set_free_spot(mode: int) -> void
+## n45 swing back: 1 = a tidy car on its way back into its lane rolls on past one that waits for it
+## (CitySimCarBack), 0 = before. init() sets 0: call it after.
+@abstract func set_swing_back(mode: int) -> void
 ## Officer i, just spawned in a car, walks to (x, y) before anything else (M_OUT); `late` s of his
 ## first round's delay are already over.
 @abstract func get_out(i: int, x: float, y: float, late: float) -> void

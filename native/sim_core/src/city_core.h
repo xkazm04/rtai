@@ -92,6 +92,8 @@ public:
 	// n45 free spot (car_crew.cpp): 1 = a stuck car leaves only out of the picture and a police
 	// car's crew gets out at its doors, one after the other; 0 = before (init's value).
 	void set_free_spot(int mode) { free_spot_ = mode == 1; }
+	// n45 swing back (car_back.cpp), over the tidy traffic: 0 = before (init's value), 1 = on.
+	void set_swing_back(int mode) { swing_back_ = mode == 1; }
 	// Officer i, just spawned in a car, walks to (x, y) before anything else (M_OUT); `late` s of
 	// his first round's delay are already over. car_crew.cpp.
 	void get_out(int i, double x, double y, double late);
@@ -176,6 +178,7 @@ private:
 	int heat_level_ = -1;
 	bool tidy_ = false;
 	bool free_spot_ = false;
+	bool swing_back_ = false;
 	double camx_ = 0.0, camy_ = 0.0;  // the bubble's centre of this step
 	uint8_t crew_[CAP];  // officers still in a parked police car (sy_: s to the next one)
 	double heat_x_ = 0.0, heat_y_ = 0.0;
@@ -203,6 +206,7 @@ private:
 		bool bike;  // d9: a K_CAR with art ART_BIKE (smaller hull, lighter body)
 		bool tidy, queued;  // n45: drives by car_tidy.cpp; stands behind another car
 		double cap;  // n45: m/s it may do at a dead end while the oncoming lane is not free
+		bool back;  // n45 swing back: on its way into its own, free lane
 	};
 
 	double rnd();                                     // world.cpp
@@ -257,6 +261,16 @@ private:
 	double tidy_behind(Car &c, int j);                // car_tidy.cpp
 	void tidy_pass(Car &c);                           // car_tidy.cpp
 	bool tidy_free(const Car &c, double ln, double a, double b);  // car_tidy.cpp
+	bool back_out(int i, int d) const;                // car_back.cpp
+	bool back_begin(Car &c);                          // car_back.cpp
+	double back_aim(const Car &c) const;              // car_back.cpp
+	double back_past(double was) const;               // car_back.cpp
+	bool back_comes(const Car &c, int j) const;       // car_back.cpp
+	double back_hold(const Car &c, int j) const;      // car_back.cpp
+	double back_see(const Car &c, int j) const;       // car_back.cpp
+	bool back_yield(const Car &c, double other);      // car_back.cpp
+	double back_meet(const Car &c, int j, double al) const;  // car_back.cpp
+	double back_lat(const Car &c, int j, double lane_half) const;  // car_back.cpp
 	double tidy_ahead(const Car &c) const;            // car_cross.cpp
 	bool tidy_turn_back(Car &c);                      // car_cross.cpp
 	void cross_admit(Car &c, double dt);              // car_cross.cpp

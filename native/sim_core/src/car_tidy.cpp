@@ -30,7 +30,8 @@ double CityCore::tidy_speed(Car &c) {
 		double dist = (jx_[i] - c.x) * c.ddx + (jy_[i] - c.y) * c.ddy - 14.0;
 		vdes = minf(vdes, maxf(0.0, dist));
 	}
-	int n = query(c.x + c.hhx * 8.0, c.y + c.hhy * 8.0, 4, qbuf_);
+	c.back = back_begin(c);
+	int n = query(c.x + c.hhx * 8.0, c.y + c.hhy * 8.0, swing_back_ ? 7 : 4, qbuf_);
 	for (int q = 0; q < n; q++) {
 		int j = qbuf_[q];
 		if (j == i || alive_[j] == 0) continue;
@@ -74,10 +75,12 @@ double CityCore::tidy_behind(Car &c, int j) {
 			lat < 4.5 && al > 0.0 && al < 14.0) {
 		return maxf(0.0, al - 9.0) * 1.4;
 	}
-	if (straight && lat < LANE_HALF_M && turn < -0.5 && al > 0.0 && al < 26.0) {
+	bool faces = turn < -0.5 && al > 0.0 && al < back_see(c, j);
+	if (c.back && faces) return back_meet(c, j, al);
+	if (straight && faces && lat < back_lat(c, j, LANE_HALF_M)) {
 		// the one passing has the way until it is back in its lane
 		bool out = std::fabs((c.d == 0 || c.d == 2 ? c.y : c.x) - lane_[c.i]) > 1.0;
-		return maxf(0.0, al - (out ? 8.0 : 16.0)) * 0.8;
+		return maxf(0.0, al - (out ? 8.0 : back_hold(c, j))) * 0.8;
 	}
 	double f = rx * c.hhx + ry * c.hhy, s = std::fabs(rx * c.hhy - ry * c.hhx);
 	if (!(f > 0.0 && f < 9.0 && s < 1.9)) return vmax_[c.i];
@@ -95,8 +98,8 @@ void CityCore::tidy_pass(Car &c) {
 	bool passing = (flags_[i] & F_PASSING) != 0;
 	if (tier_[i] != 0) passing = false;
 	else if (passing) {
-		passing = car_obst_in(c, lane_[i], -PASS_BACK_M, 14.0) ||
-				!tidy_free(c, lane_[i], -7.0, 9.0);
+		passing = (car_obst_in(c, lane_[i], -back_past(PASS_BACK_M), 14.0) ||
+				!tidy_free(c, lane_[i], -7.0, 9.0)) && !back_yield(c, other);
 	} else if (stuck_[i] > PASS_WAIT_S && car_obst_in(c, lane_[i], 0.0, 12.0) &&
 			!car_obst_in(c, other, -6.0, 22.0) && tidy_free(c, other, -8.0, PASS_CLEAR_M) &&
 			tidy_free(c, lane_[i], 2.0, 36.0)) {

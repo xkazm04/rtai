@@ -113,6 +113,11 @@ func set_free_spot(mode: int) -> void:
 		_call(&"set_free_spot", [mode])
 
 
+func set_swing_back(mode: int) -> void:
+	if _o != null and _o.has_method(&"set_swing_back"):  # as set_traffic
+		_call(&"set_swing_back", [mode])
+
+
 func get_out(i: int, x: float, y: float, late: float) -> void:
 	if _o != null and _o.has_method(&"get_out"):
 		_call(&"get_out", [i, x, y, late])

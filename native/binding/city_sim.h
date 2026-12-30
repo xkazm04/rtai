@@ -42,6 +42,7 @@ public:
 	void set_police(const PackedFloat64Array &tune);
 	void set_traffic(int mode);
 	void set_free_spot(int mode);
+	void set_swing_back(int mode);
 	void get_out(int i, double x, double y, double late);
 	int heat_level() const;
 	void fire(double x, double y, double vx, double vy, double ttl);
