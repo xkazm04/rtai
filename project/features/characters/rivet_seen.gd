@@ -127,6 +127,7 @@ func _lay(rig: CutRig, from: Sprite2D, i: int) -> void:
 	twin.self_modulate = Color(from.self_modulate, a if plain else a * FILL)
 	twin.global_transform = MotionRigPose.placed(rig) * from.global_transform
 	RivetHalfSheet.mirror(from, twin)
+	RivetPress.mirror(from, twin)
 	var bend: RivetSoleSheet = RivetPlant.bend(rig)
 	if bend != null:
 		bend.mirror(from, twin, _soles[i])

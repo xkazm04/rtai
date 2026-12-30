@@ -96,6 +96,9 @@ static func _stride(rig: CutRig, path: String) -> String:
 	var since: float = rig.t_alive - out[0]
 	if since < 0.0 or since > OUT_TICKS * SimClock.TICK_DT or not RivetWalk.run:
 		return path
+	if RivetSameSize.stopped(rig):
+		rig.remove_meta(OUT)  # n45: he stopped; the run does not come back for him
+		return path
 	var running: String = path.replace(RivetWalk.STRIP, RivetWalk.RUN)
 	running = running.replace(RivetWalk.ARMED, RivetWalk.ARMED_RUN)
 	if not RivetWalk.is_run(running) or not RivetStrips.has_file(running):

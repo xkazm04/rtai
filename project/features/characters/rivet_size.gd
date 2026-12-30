@@ -22,9 +22,20 @@ static func fit(rig: CutRig, item: Sprite2D, path: String) -> float:
 	var from: String = rig.get_meta(FROM, "")
 	if from == path or not _acts(item, path):
 		return 1.0
+	if RivetSameSize.on():
+		return _same(item, path)
 	var want: float = RivetHips.starts(from, RivetFrames.oct_of(rig)) * _strip(from)
 	var painted: float = RivetLevel.size(path, item.frame, RivetHips.size(path, item.frame))
 	return (want if want > 0.0 else 1.0) / (painted * _strip(path))
+
+
+## n45 same-size: he is one size on every strip, so an action is brought to that one. A strip's
+## cell was placed at it already (RivetFit.of_card).
+static func _same(item: Sprite2D, path: String) -> float:
+	if RivetSameSize.sheet(path) != null:
+		return 1.0 if not RivetCut.shows(item) else RivetSameSize.fit(path, 1.0)
+	var painted: float = RivetLevel.size(path, item.frame, RivetHips.size(path, item.frame))
+	return 1.0 / (painted * _strip(path))
 
 
 ## An action sheet's cell; a blade's strip holds its stand too, and only its swing cells are cut.

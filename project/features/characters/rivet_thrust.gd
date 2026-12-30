@@ -176,6 +176,6 @@ static func place(rig: CutRig, card: Sprite2D, s: float, h_px: float) -> void:
 	var foot: float = cam.get(art, 0.0) if cell == CAM else RivetStrips.foot_px(path)
 	card.offset = Vector2(-size.x * 0.5, foot - size.y)
 	card.global_rotation = 0.0
-	card.global_scale = Vector2(s, s) / RivetRes.of(path) * RivetFit.of(art)
+	card.global_scale = Vector2(s, s) / RivetRes.of(path) * RivetFit.of_card(card)
 	card.global_position = rig.global_position
 	rig.set_meta(RigCastShadows.CAST_HIP, h_px / RigCastShadows.BODY_IN_HIPS)

@@ -35,7 +35,8 @@ static func publish(rig: CutRig) -> void:
 		return
 	p += RivetRecoilDraw.muzzle_push(card)  # n34 R1: the flash rides the drawn recoil
 	var w: float = card.texture.get_width() / float(card.hframes)
-	HeldMuzzle.publish(card, card.offset + Vector2(w - p.x if card.flip_h else p.x, p.y))
+	var at: Vector2 = card.offset + Vector2(w - p.x if card.flip_h else p.x, p.y)
+	HeldMuzzle.publish(card, RivetPress.moved(card, at))
 
 
 ## d9 it20: feeds RivetHeldView's smear from `held` (the held part, hidden under a drawn figure)
