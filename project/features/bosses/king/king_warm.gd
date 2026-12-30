@@ -51,7 +51,8 @@ static func boss_pitch() -> int:
 
 ## Requests every png under his art folder for `pitch` (once per pitch), the bust sheets first.
 static func start(pitch: int) -> void:
-	if not on() or _started.has(pitch):
+	# Headless (TextureThreads): the dummy renderer is not thread-safe, his art loads on first use.
+	if not on() or not TextureThreads.allowed() or _started.has(pitch):
 		return
 	_started[pitch] = true
 	for path: String in queue_of(pitch):

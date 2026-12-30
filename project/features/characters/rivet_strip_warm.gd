@@ -20,6 +20,8 @@ const WEAPON_FILES: PackedStringArray = [
 	"rivet_eq_%s" + RivetWindup.FILE,
 	"rivet_eq_%s" + RivetWindup.LEFT_FILE,
 	"rivet_eq_%s" + RivetWindup.LEFT_STRIKE_FILE,
+	"rivet_eq_%s" + RivetWindup.LEFT_FIRE_FILE,  # a long gun firing left (RivetWindup.path_or)
+	"rivet_eq_%s_left_fire" + RivetNoFlash.SUFFIX,
 	"rivet_eq_%s" + RivetNoFlash.SUFFIX,  # n17: the flashless fire cells, the thrust's cells
 	"rivet_eq_%s_diag" + RivetNoFlash.SUFFIX,
 	"rivet_eq_%s" + RivetThrust.FILE,

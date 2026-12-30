@@ -74,14 +74,51 @@ func _warm(view: String, weapon: StringName) -> void:
 	RivetStripWarm.warm(slots, ArsenalTable.shipped(), WeaponArt.new())
 
 
+## The gun's strips as they lie on disk: a list the warm's own list has no say in.
+func _shipped_strips(weapon: StringName) -> Array[String]:
+	var out: Array[String] = []
+	for file: String in ResourceLoader.list_directory(DIR):
+		if file.begins_with("rivet_") and file.contains(String(weapon)) and file.ends_with(".png"):
+			out.append(DIR + file)
+	return out
+
+
+## StreetStrips keeps what an earlier test fetched: forget these, or known() proves nothing.
+func _forget(paths: Array[String]) -> void:
+	for p: String in paths:
+		if StreetStrips.known(p):
+			@warning_ignore("return_value_discarded")
+			StreetStrips.get_tex(p)
+		@warning_ignore("return_value_discarded")
+		StreetStrips._tex.erase(p)
+
+
+## Loads here, on the main thread, all the warm will ask for, and hands it back to be held: a
+## threaded request for a cached texture is done at once, so no worker decodes under the headless
+## renderer, which is not thread-safe (TextureThreads).
+func _cached(view: String, weapon: StringName) -> Array[Resource]:
+	ViewMode.select(view)
+	var held: Array[Resource] = []
+	for p: String in RivetStripWarm.paths(ViewMode.shared().art, [weapon] as Array[StringName]):
+		held.append(load(p))
+	return held
+
+
 func test_warm_asks_a_worker_for_every_strip_of_the_carried_gun() -> void:
 	LaunchArgs.parse(PackedStringArray())
+	var shipped: Array[String] = _shipped_strips(&"gatling")
+	assert_has(shipped, DIR + "rivet_reload_gatling_left.png")
+	_forget(shipped)
+	var held: Array[Resource] = _cached("combo", &"gatling")
 	TextureThreads.override = 1  # a real renderer's path (headless never asks a worker)
 	_warm("combo", &"gatling")
-	var paths: PackedStringArray = RivetStripWarm.paths("p70", [&"gatling"] as Array[StringName])
-	assert_true(paths.has(DIR + "rivet_reload_gatling_left.png"))
-	for p: String in paths:
+	for p: String in shipped:
 		assert_true(StreetStrips.known(p), p)
+		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(p)
+		assert_eq(status, ResourceLoader.THREAD_LOAD_LOADED, "no worker decodes " + p)
+		@warning_ignore("return_value_discarded")
+		StreetStrips.get_tex(p)
+	assert_gt(held.size(), shipped.size(), "the bare-clawed strips were held as well")
 
 
 func test_a_flat_view_fetches_no_strip() -> void:
