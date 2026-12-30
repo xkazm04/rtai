@@ -9,7 +9,8 @@ back by six stations: coiled, unwinding, contact, through, wide, guard) and data
 
 A figure is cut out by its place on the guide, never by what the painting holds there, so all six stand
 on one spot; each is brought to the standing sheet's size and, a painted row at a time, his helmet to the
-game's one metal (rivet_level.json). Prints how far a blade lies off its guide line, and each cell's reach.
+game's one metal (rivet_level.json). The paintings have a steel hoop round his neck; the bare stand's painted
+neck goes over it (rivet_cut_neck.py). Prints how far a blade lies off its guide line, and each cell's reach.
 """
 
 import json
@@ -22,6 +23,7 @@ from PIL import Image
 from scipy import ndimage
 
 import rivet_cut_guide as guide
+import rivet_cut_neck as painted
 import rivet_hips as hips
 
 TABLE = guide.ROOT / "project/data/tables/rivet_cut.json"
@@ -108,7 +110,9 @@ def figures(src: Path, art: str, want: np.ndarray) -> dict:
         im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
         col = COLS - 1 if turn == guide.GUARD else guide.STATIONS.index(turn)
         at = ((x - x0) * k - off, (foot - y0) * k)
-        out[(guide.FACINGS.index(face), col)] = (im, at, (tx * k + off, ty * k))
+        row = guide.FACINGS.index(face)
+        im = Image.fromarray(painted.neck(np.asarray(im), art, row, col, at))
+        out[(row, col)] = (im, at, (tx * k + off, ty * k))
     return out
 
 

@@ -15,6 +15,10 @@ extends RefCounted
 ## Card strips that draw the King's megaphone themselves (cut from the 70 sheet with the bell).
 const OWN_HORN: Array[String] = ["res://features/characters/art/view/p70/king_bust_card.png"]
 
+## n45: art folder -> the shared strips the court replaces -> [the court's row, its width factor],
+## a pure function of the folder, which dress() worked out anew for every card in every frame.
+static var _swaps: Dictionary[String, Dictionary] = {}
+
 
 ## The pitch a card folder was cut for ("p55" -> 55; 90 for none: no court strip).
 static func pitch_of(art: String) -> float:
@@ -55,16 +59,25 @@ static func dress(card: Sprite2D) -> void:
 	if OWN_HORN.has(card.texture.resource_path):
 		_hide_horn(card)
 	var art: String = str(card.get_meta(&"art", ""))
+	if not _swaps.has(art):
+		_swaps[art] = _swaps_of(art)
+	var swap: Array = _swaps[art].get(card.texture.resource_path, [])
+	if not swap.is_empty():
+		var row: Array = swap[0]
+		var width_k: float = swap[1]
+		_swap(card, row, width_k)
+
+
+static func _swaps_of(art: String) -> Dictionary[String, Array]:
+	var out: Dictionary[String, Array] = {}
 	for key: String in KingArt.STRIPS:
 		var row: Array = court_row(key, art)
-		if row.is_empty() or str(row[0]) == card.texture.resource_path:
+		if row.is_empty():
 			continue
-		var base: Array = RigHeadCard.rows_of(art).get(key, [])
-		if str(base[0]) != card.texture.resource_path:
-			continue
-		var width_k: float = KingArt.STRIPS[key][2]
-		_swap(card, row, width_k)
-		return
+		var from: String = RigHeadCard.rows_of(art)[key][0]
+		if from != str(row[0]) and not out.has(from):
+			out[from] = [row, KingArt.STRIPS[key][2]]
+	return out
 
 
 static func _swap(card: Sprite2D, row: Array, width_k: float) -> void:

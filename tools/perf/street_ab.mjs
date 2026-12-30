@@ -4,6 +4,9 @@
 // ticks, the same bodies, the same street in every run.
 //   node tools/perf/street_ab.mjs run --out=<dir> --arm=<name> [--seeds=7,1,3] [--waves=2]
 //        [--shots=<every n ticks>] [--headless] [--play] [--bare] [--series] [-- <game flags>]
+//   ... run --scene=city|chase [--secs=60]: a drive through free roam instead (n45 city-cost;
+//        project/dev/bench/city_frames.tscn), with the state hash of every second and the sim's
+//        systems timed one by one; `compare` lays the hashes over one another too.
 //   node tools/perf/street_ab.mjs compare --out=<dir> <armA> <armB>
 //   node tools/perf/street_ab.mjs waves --out=<dir> <arm>...
 // `run` times every node (NodeSpans) or, with --shots, keeps stills instead (they cost time, so one
@@ -21,6 +24,8 @@ import { describe, runGodot } from '../lib/godot.mjs';
 import { differing } from './pixel_ab.mjs';
 
 const SCENE = 'res://dev/bench/street_frames.tscn';
+const DRIVE = 'res://dev/bench/city_frames.tscn';
+const SCENES = ['street', 'city', 'chase'];
 /** The opening of wave 2: everybody arrives and the street runs indoors. */
 const RUSH_TICKS = 240;
 const SLOW_MS = 25;
@@ -29,15 +34,16 @@ export function parse(argv) {
   const cut = argv.indexOf('--');
   const own = cut < 0 ? argv : argv.slice(0, cut);
   const o = { cmd: own[0], out: '', arm: '', seeds: '7', waves: '2', shots: '', headless: false,
-    play: false, bare: false, series: false, arms: [], flags: cut < 0 ? [] : argv.slice(cut + 1) };
+    play: false, bare: false, series: false, scene: 'street', secs: '60', arms: [], flags: cut < 0 ? [] : argv.slice(cut + 1) };
   for (const a of own.slice(1)) {
     const [k, ...rest] = a.replace(/^--/, '').split('=');
     if (!a.startsWith('--')) o.arms.push(a);
     else if (['headless', 'play', 'bare', 'series'].includes(k)) o[k] = true;
-    else if (['out', 'arm', 'seeds', 'waves', 'shots'].includes(k)) o[k] = rest.join('=');
+    else if (['out', 'arm', 'seeds', 'waves', 'shots', 'scene', 'secs'].includes(k)) o[k] = rest.join('=');
     else throw new Error(`street_ab: unknown argument ${a}`);
   }
   if (!['run', 'compare', 'waves'].includes(o.cmd)) throw new Error('street_ab: run, compare or waves');
+  if (!SCENES.includes(o.scene)) throw new Error(`street_ab: --scene is one of ${SCENES}`);
   if (!o.out) throw new Error('street_ab: --out=<dir> is missing');
   if (o.cmd === 'run' && !o.arm) throw new Error('street_ab: --arm=<name> is missing');
   if (o.cmd === 'waves' && !o.arms.length) throw new Error('street_ab: waves takes an arm or more');
@@ -68,6 +74,14 @@ export function byWave(frames, opens) {
   return opens.map((at, n) => ({ wave: n + 1, opening: part(at, at + RUSH_TICKS), rest: part(at + RUSH_TICKS, opens[n + 1] ?? Infinity) }));
 }
 
+/** The first tick whose state hash two drives do not share; null when all are equal. */
+export function unlikeHash(a, b) {
+  const [x, y] = [a, b].map((t) => t.trim().split('\n'));
+  const i = x.findIndex((line, n) => line !== y[n]);
+  if (i < 0) return x.length === y.length ? null : Number(y[x.length].split(' ')[0]);
+  return Number(x[i].split(' ')[0]);
+}
+
 function waves(o) {
   const dir = resolve(o.out);
   console.log('run | wave | opening: frames, over 25 ms, middle ms, redraw ms, draw calls | rest: the same');
@@ -93,8 +107,9 @@ async function run(o) {
       : [`--frames=${at}.json`, ...(o.bare ? [] : [`--spans=${at}.spans.json`]), ...(o.series ? ['--series'] : [])];
     const cards = o.play ? [] : ['--pick=greedy', '--pick-view'];
     const engine = ['--position', '0,1440', '--rendering-driver', 'd3d12', '--disable-vsync', '--resolution', o.shots ? '1280x720' : '1920x1080'];
-    const res = await runGodot([...(o.headless ? [] : engine), '--fixed-fps', '60', '--quit-after', '12000', SCENE, '--', '--bot=average',
-      `--seed=${seed}`, ...cards, `--waves=${o.waves}`, ...probe, ...o.flags],
+    const game = o.scene === 'street' ? [SCENE, '--', '--bot=average', ...cards, `--waves=${o.waves}`] : [DRIVE, '--', `--drive=${o.scene}`,
+      `--drive-seconds=${o.secs}`, `--hashes=${at}.hash`, ...(o.shots || o.bare ? [] : [`--systems=${at}.sys.json`])];
+    const res = await runGodot([...(o.headless ? [] : engine), '--fixed-fps', '60', '--quit-after', '12000', ...game, `--seed=${seed}`, ...probe, ...o.flags],
     { headless: o.headless, timeoutMs: 5 * 60 * 1000, name: 'street-ab' });
     writeFileSync(`${at}.log`, res.out);
     console.log(`street_ab: ${o.arm} seed ${seed}: ${describe(res)}`);
@@ -109,7 +124,7 @@ function read(dir, arm, seed) {
   return summary(JSON.parse(readFileSync(`${at}.json`, 'utf8')), JSON.parse(readFileSync(`${at}.spans.json`, 'utf8')), Number(wave2?.[1] ?? Infinity));
 }
 
-function compare(o) {
+export function compare(o) {
   const dir = resolve(o.out);
   const [a, b] = o.arms;
   const seeds = readdirSync(dir).map((n) => n.match(/^(.+)-(\d+)\.log$/)).filter((m) => m?.[1] === a).map((m) => m[2]);
@@ -123,9 +138,15 @@ function compare(o) {
       unlike += diff.length;
       console.log(`seed ${seed}: ${readdirSync(sa).length} stills, ${diff.length} differ ${diff.slice(0, 20).join(',')}`);
     }
+    if (existsSync(`${sa}.hash`) && existsSync(`${sb}.hash`)) {
+      const at = unlikeHash(...[sa, sb].map((x) => readFileSync(`${x}.hash`, 'utf8')));
+      unlike += at === null ? 0 : 1; // two drives may part at tick 0
+      console.log(`seed ${seed}: state hashes ${at === null ? 'equal every second' : `part at tick ${at}`}`);
+    }
     if (!existsSync(`${sa}.spans.json`) || !existsSync(`${sb}.spans.json`)) continue;
     const [ra, rb] = [read(dir, a, seed), read(dir, b, seed)];
     for (const [title, k] of [['whole run', 'all'], ['wave 2 opens', 'rush']]) {
+      if (Number.isNaN(ra[k].wall)) continue;
       console.log(`seed ${seed} ${title}: ${['wall', 'flush', 'calls', 'slow'].map((m) => `${m} ${+ra[k][m].toFixed(2)} -> ${+rb[k][m].toFixed(2)}`).join(', ')}`);
     }
     const labels = [...new Set([...Object.keys(ra.rows), ...Object.keys(rb.rows)])];

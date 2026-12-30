@@ -52,6 +52,21 @@ static func on(layer: Node) -> RigDepthSort:
 	return got as RigDepthSort
 
 
+## The rigs seen on actor `layer`, in tree order: this frame's sort where there is one (ask after
+## its process), else a walk over the layer.
+static func seen_on(layer: Node) -> Array[CutRig]:
+	var out: Array[CutRig] = []
+	var sorter: RigDepthSort = on(layer)
+	if sorter != null:
+		for rig: CutRig in sorter.frame_rigs:
+			if is_instance_valid(rig) and rig.is_visible_in_tree():
+				out.append(rig)
+		return out
+	for c: Node in layer.get_children():
+		RigCastShadows.collect(c, 0, out)
+	return out
+
+
 func _process(_delta: float) -> void:
 	if _cast == null:
 		_cast = LayerCast.new(_layer, get_tree())

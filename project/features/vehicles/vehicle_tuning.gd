@@ -16,6 +16,9 @@ const OPTIONAL: Array[String] = [
 
 ## A menu mode's pick (the DamageResist.mode pattern); "" reads the flag.
 static var override: String = ""
+## n45: true while VehicleService steps its cars: hold() asked the flags once for the whole tick
+## (they, and CarsN39 and CarsN40, were asked some 56 times a tick).
+static var held: bool = false
 static var _active: VehicleTuning = null
 static var _active_id: String = ""
 
@@ -44,6 +47,8 @@ var hb_spin: bool = false
 
 ## The preset in force: the override, else the flag, else shipped (re-read when the pick changes).
 static func active() -> VehicleTuning:
+	if held:
+		return _active
 	var want: String = override if override != "" else LaunchArgs.value(FLAG)
 	if want == "":
 		want = "n39" if CarsN39.on() else "shipped"
@@ -51,6 +56,22 @@ static func active() -> VehicleTuning:
 		_active = load_preset(VehicleProfile.TABLE, want)
 		_active_id = want
 	return _active
+
+
+## Asks every car flag once, for everything until let_go().
+static func hold() -> void:
+	let_go()
+	CarsN39.held = int(CarsN39.on())
+	CarsN40.held = int(CarsN40.on())
+	@warning_ignore("return_value_discarded")
+	active()
+	held = true
+
+
+static func let_go() -> void:
+	held = false
+	CarsN39.held = -1
+	CarsN40.held = -1
 
 
 ## Preset `want` of the table at `path`; shipped (the old constants) when the table has none.

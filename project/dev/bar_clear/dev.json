@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "05",
+  "purpose": "n45 bar-clear: how many ticks the boss bar covers the boss (and Rivet), counted in pixels of the drawn fight (tools/bosses/bar.mjs)",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/bosses/bar.mjs"
+  ]
+}

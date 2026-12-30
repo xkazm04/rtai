@@ -138,10 +138,7 @@ func _rivet() -> CutRig:
 	if _rig != null and is_instance_valid(_rig) and _rig.is_visible_in_tree():
 		return _rig
 	_rig = null
-	var rigs: Array[CutRig] = []
-	for c: Node in _layer.get_children():
-		RigCastShadows.collect(c, 0, rigs)
-	for rig: CutRig in rigs:
+	for rig: CutRig in RigDepthSort.seen_on(_layer):  # n45: in a car he is sought every frame
 		if rig.plan.art_dir == "rivet" and rig.is_visible_in_tree():
 			_rig = rig
 			break

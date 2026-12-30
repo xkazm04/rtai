@@ -1,0 +1,9 @@
+{
+  "keep": "permanent",
+  "owner_area": "05",
+  "purpose": "n40 play-pass: what a fight looked like to a player. n45 same-fight: the whole state of a bot's gauntlet tick by tick, to tell whether two ways of starting it play the same fight.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/night/same_fight.mjs"
+  ]
+}

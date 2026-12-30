@@ -33,7 +33,10 @@ static func comparison_flags(extra: Array[String] = []) -> Array[String]:
 		"--run-n43=off",
 		"--solid-n44=off",
 		"--squad-n41=off",
-		"--turns-n44=off"
+		"--street-wrecks-n45=off",
+		"--torque-walls-n45=off",
+		"--turns-n44=off",
+		"--walk-in-n45=off"
 	]
 	flags.append_array(extra)
 	flags.sort()
