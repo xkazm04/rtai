@@ -44,6 +44,7 @@ void CityCore::init(int64_t seed) {
 	map_version_ = ff_map_version_ = 0;
 	ff_ticks_ = 0;
 	heat_level_ = -1;
+	tidy_ = false;
 	heat_x_ = heat_y_ = 0.0;
 	pol_cx_ = pol_cy_ = 0;
 	pol_level_ = -1;

@@ -1,7 +1,8 @@
 class_name CitySimHash
 extends RefCounted
-## Spatial hash over tier-A actors: HC-metre cells in an HW x HW window centred on the camera,
-## rebuilt every step (counting sort, so a query returns ids in a fixed order).
+## Spatial hash over tier-A actors (n45 tidy traffic: and every car): HC-metre cells in an HW x HW
+## window centred on the camera, rebuilt every step (counting sort, so a query returns ids in a
+## fixed order).
 
 var hcount: PackedInt32Array = SimArrays.i32(SimConst.HW * SimConst.HW, 0)
 var hstart: PackedInt32Array = SimArrays.i32(SimConst.HW * SimConst.HW, 0)
@@ -65,7 +66,9 @@ func query(x: float, y: float, r: int) -> Array[int]:
 
 
 func _cell_of(i: int) -> int:
-	if _s.alive[i] == 0 or _s.tier[i] != 0:
+	if _s.alive[i] == 0:
+		return -1
+	if _s.tier[i] != 0 and not (_s.tidy and _s.kind[i] % 2 == 1):  # K_CAR, K_PCAR
 		return -1
 	var gx: int = floori(_s.px[i] / SimConst.HC) - hgx
 	var gy: int = floori(_s.py[i] / SimConst.HC) - hgy

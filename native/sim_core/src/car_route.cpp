@@ -8,16 +8,21 @@ namespace gtai::sim {
 void CityCore::car(int i, double dt, double tgx, double tgy) {
 	// police: every police car pursues before n18 (heat -1); under heat only a dispatched one
 	bool is_p = kind_[i] == K_PCAR && (heat_level_ < 0 || (flags_[i] & F_ENGAGED) != 0);
-	Car c{i, px_[i], py_[i], dir_[i], 0.0, 0.0, is_p, false, 0.0, 0.0, 0.0, 0.0, is_bike(i)};
+	Car c{i, px_[i], py_[i], dir_[i], 0.0, 0.0, is_p, false, 0.0, 0.0, 0.0, 0.0, is_bike(i), tidy_ && !is_p, false, 99.0};
 	c.ddx = DX[c.d];
 	c.ddy = DY[c.d];
 	if (ndir_[i] < 0) car_plan(c, tgx, tgy);
 	if (ndir_[i] >= 0) car_follow(c);
-	car_reserve(c);
-	car_pass(c);
+	if (c.tidy) {
+		cross_admit(c, dt);
+		tidy_pass(c);
+	} else {
+		car_reserve(c);
+		car_pass(c);
+	}
 	car_steer(c, dt);
 	c.vv = v_[i];
-	double vdes = car_desired_speed(c);
+	double vdes = c.tidy ? tidy_speed(c) : car_desired_speed(c);
 	if (heat_level_ >= 0 && kind_[i] == K_PCAR) vdes = car_police_speed(c, vdes);
 	if (c.vv < vdes) c.vv = minf(vdes, c.vv + 6.0 * dt);
 	else c.vv = maxf(vdes, c.vv - 14.0 * dt);
@@ -27,7 +32,7 @@ void CityCore::car(int i, double dt, double tgx, double tgy) {
 		car_contacts(c);
 		car_hull(c);
 	}
-	if (c.vv < 0.3 && !c.waiting) stuck_[i] += dt;
+	if (c.vv < 0.3 && !c.waiting && !c.queued) stuck_[i] += dt;
 	else stuck_[i] = 0.0;
 	px_[i] = c.x;
 	py_[i] = c.y;
@@ -54,7 +59,8 @@ static bool dead_end(int t) { return t != T_INTER && ((CAR_DEAD_END_TILES >> t) 
 // dead-end tile (dead_end above).
 void CityCore::car_plan(Car &c, double tgx, double tgy) {
 	int i = c.i;
-	double ax = c.x + c.ddx * CAR_PLAN_AHEAD, ay = c.y + c.ddy * CAR_PLAN_AHEAD;
+	double ahead = c.tidy ? tidy_ahead(c) : CAR_PLAN_AHEAD;
+	double ax = c.x + c.ddx * ahead, ay = c.y + c.ddy * ahead;
 	int tc = tile_at(ax, ay);
 	if (tc == T_INTER) {
 		double icx = std::floor(ax / 8.0) * 8.0 + 4.0;
@@ -63,8 +69,12 @@ void CityCore::car_plan(Car &c, double tgx, double tgy) {
 		ndir_[i] = pick;
 		jx_[i] = icx;
 		jy_[i] = icy;
+		if (tidy_) {
+			t1_[i] = (double)c.d;
+			t2_[i] = sx_[i] = 0.0;
+		}
 		nlane_[i] = ((pick == 0 || pick == 2) ? icy : icx) + LANE_OFF[pick];
-	} else if (dead_end(tc)) {
+	} else if (dead_end(tc) && (!c.tidy || tidy_turn_back(c))) {
 		double centre = lane_[i] - LANE_OFF[c.d];
 		c.d = (c.d + 2) % 4;
 		dir_[i] = c.d;

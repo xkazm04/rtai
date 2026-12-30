@@ -131,6 +131,8 @@ func eject_driver(at: Vector2, away: Vector2, art: int) -> void:
 
 
 func set_obstacles(xy: PackedFloat64Array) -> void:
+	if _city.spawner.spots != null:
+		_city.spawner.spots.outside = xy  # n45: no car appears on a service car
 	_city.sim.set_obstacles(with_rivet(xy, _city.target, yield_to_rivet))
 
 

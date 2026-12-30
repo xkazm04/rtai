@@ -1,4 +1,4 @@
-// Spatial hash over tier-A actors: a HW x HW window of HC-metre cells around the camera,
+// Spatial hash over tier-A actors (n45 tidy traffic: and every car): a HW x HW window of HC-metre cells around the camera,
 // counting sort into hitems_ so queries return ids in a fixed order.
 #include <cstring>
 
@@ -17,7 +17,7 @@ void CityCore::build_hash(double camx, double camy) {
 	for (int k = 0; k < htouched_n_; k++) hcount_[htouched_[k]] = 0;
 	htouched_n_ = 0;
 	for (int i = 0; i < CAP; i++) {
-		if (alive_[i] == 0 || tier_[i] != 0) continue;
+		if (alive_[i] == 0 || (tier_[i] != 0 && !(tidy_ && (kind_[i] == K_CAR || kind_[i] == K_PCAR)))) continue;
 		int gx = floori(px_[i] / HC) - hgx_, gy = floori(py_[i] / HC) - hgy_;
 		if (gx < 0 || gy < 0 || gx >= HW || gy >= HW) continue;
 		int c = gy * HW + gx;
@@ -32,7 +32,7 @@ void CityCore::build_hash(double camx, double camy) {
 		hcount_[c] = 0;
 	}
 	for (int i = 0; i < CAP; i++) {
-		if (alive_[i] == 0 || tier_[i] != 0) continue;
+		if (alive_[i] == 0 || (tier_[i] != 0 && !(tidy_ && (kind_[i] == K_CAR || kind_[i] == K_PCAR)))) continue;
 		int gx = floori(px_[i] / HC) - hgx_, gy = floori(py_[i] / HC) - hgy_;
 		if (gx < 0 || gy < 0 || gx >= HW || gy >= HW) continue;
 		int c = gy * HW + gx;

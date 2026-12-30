@@ -124,3 +124,20 @@ static func snapshot(s: CitySimState) -> PackedFloat64Array:
 		if s.qalive[k] != 0:
 			out.append_array([SimConst.SNAP_PROJ_BASE + k, s.qx[k], s.qy[k]])
 	return out
+
+
+## The live actors per kind, tier and state, once a step (CityCore::count).
+static func count(s: CitySimState) -> void:
+	var c: PackedInt32Array = i32(8, 0)
+	for i: int in SimConst.CAP:
+		if s.alive[i] == 0:
+			continue
+		c[s.kind[i]] += 1
+		c[SimConst.CN_TIER_A + s.tier[i]] += 1
+		var person: bool = s.kind[i] == SimConst.K_PED or s.kind[i] == SimConst.K_COP
+		if s.mode[i] == SimConst.M_DEAD and person:
+			c[SimConst.CN_DEAD] += 1
+	for k: int in SimConst.PCAP:
+		c[SimConst.CN_PROJ] += s.qalive[k]
+	for j: int in 8:
+		s.counters[j] = c[j]

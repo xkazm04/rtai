@@ -40,3 +40,24 @@ static func push(s: CitySimState, bike: bool, j: int, rx: float, ry: float) -> P
 ## The person footprint's half width (a car 1.3 m).
 static func hit_s(bike: bool) -> float:
 	return SimConst.BIKE_HIT_S if bike else 1.3
+
+
+## A person inside the car's footprint: killed above 4 m/s, else shoved sideways. c = the person's
+## place from the car (rx, ry), the car's heading (x, y) and speed.
+static func hit_person(s: CitySimState, bike: bool, j: int, c: PackedFloat64Array) -> void:
+	var f: float = c[0] * c[2] + c[1] * c[3]
+	var side: float = -c[0] * c[3] + c[1] * c[2]
+	if absf(f) >= (SimConst.BIKE_HIT_F if bike else 2.6) or absf(side) >= hit_s(bike):
+		return
+	if c[4] > 4.0:
+		s.mode[j] = SimConst.M_DEAD
+		s.t2[j] = 0.0
+		s.v[j] = c[4] * 0.5
+		s.hx[j] = c[2]
+		s.hy[j] = c[3]
+		s.counters[SimConst.CN_KILLED] += 1
+		return
+	var sg: float = 1.0 if side >= 0.0 else -1.0
+	var by: float = (0.675 if bike else 1.35) - absf(side)
+	s.px[j] += -c[3] * sg * by
+	s.py[j] += c[2] * sg * by

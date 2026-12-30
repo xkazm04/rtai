@@ -19,6 +19,9 @@ const ART_BIKE: int = SimConst.ART_BIKE
 var bike_share: float = 0.0
 var bike_rng: RandomNumberGenerator = null
 
+## n45 (--traffic-n45): a car appears only where none stands; null = anywhere on a lane.
+var spots: CitySpawnSpots = null
+
 var targets: CityTargets = CityTargets.new()
 var riot_c: Vector2 = Vector2.ZERO
 var r_min: float = 105.0
@@ -77,6 +80,8 @@ func try_car(cam: Vector2, r0: float, r1: float, police: bool) -> bool:
 		d = 1 if _rng.randf() < 0.5 else 3
 		x = floorf(p.x / 8.0) * 8.0 + 4.0 + LANE_OFF[d]
 	var lane: float = y if (d == 0 or d == 2) else x
+	if spots != null and not spots.take(Vector2(x, y), d):
+		return false
 	if police:
 		var spec: Array = [SimConst.K_PCAR, x, y, DX[d], DY[d], ART_POLICE_CAR]
 		return _spawn(spec + [SimConst.F_PROMOTED, 17.0, lane, d]) >= 0
@@ -110,6 +115,8 @@ func try_riot(centre: Vector2, r0: float, r1: float, cop: bool) -> bool:
 func tick(cam: Vector2, initial: bool) -> int:
 	var have: PackedInt32Array = _sim.get_counters()
 	var plan: CitySpawnPlan = CitySpawnPlan.new(targets, have)
+	if spots != null:
+		spots.begin()
 	var tries: int = 400000 if initial else attempts
 	var budget: int = 100000 if initial else per_tick
 	while tries > 0 and plan.made < budget:

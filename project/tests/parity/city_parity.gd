@@ -20,6 +20,8 @@ const SIM_SEED: int = 4242
 const SPAWN_SEED: int = 99
 const RIOT: Vector2 = Vector2(64.0 * 8 + 12.0, 64.0 * 8 + 12.0)
 
+## n45: 1 = both sides drive the tidy traffic (set_traffic), and halfway the police are called.
+var traffic: int = 0
 var result: Dictionary = {}
 
 
@@ -29,7 +31,6 @@ func run(a: CitySimBackend, b: CitySimBackend, steps: int, plant_at: int) -> boo
 	)
 	var sa: CitySpawner = _side(a, gen)
 	var sb: CitySpawner = _side(b, gen)
-	var dt: float = SimClock.TICK_DT
 	var mismatch: int = -1
 	var checks: int = 0
 	var us: PackedInt64Array = PackedInt64Array([0, 0])
@@ -40,13 +41,14 @@ func run(a: CitySimBackend, b: CitySimBackend, steps: int, plant_at: int) -> boo
 		var tg: Vector2 = RIOT + Vector2(cos(st * 0.01), sin(st * 0.01)) * 5.0
 		CityParityBody.set_bodies(a, b, st, RIOT)
 		var t0: int = Time.get_ticks_usec()
-		a.step(dt, cam.x, cam.y, tg.x, tg.y)
+		a.step(SimClock.TICK_DT, cam.x, cam.y, tg.x, tg.y)
 		var t1: int = Time.get_ticks_usec()
-		b.step(dt, cam.x, cam.y, tg.x, tg.y)
+		b.step(SimClock.TICK_DT, cam.x, cam.y, tg.x, tg.y)
 		us[0] += t1 - t0
 		us[1] += Time.get_ticks_usec() - t1
 		CityParityBody.count(a.body_result(), counts)
 		_vehicle_inputs(a, b, st)
+		_call_police([a, b], st, steps)
 		if st == plant_at:
 			_plant(b)
 		var made_a: int = sa.tick(cam, false)
@@ -68,6 +70,7 @@ func run(a: CitySimBackend, b: CitySimBackend, steps: int, plant_at: int) -> boo
 func _side(sim: CitySimBackend, gen: CityGen) -> CitySpawner:
 	sim.init(SIM_SEED)
 	sim.set_radii(80.0, 160.0, 14.0)
+	sim.set_traffic(traffic)
 	var res: CityResidency = CityResidency.new(ChunkSource.new(gen), sim, SimConst.CITY_CHUNKS)
 	for cy: int in range(2, 9):
 		for cx: int in range(2, 9):
@@ -86,6 +89,13 @@ func _side(sim: CitySimBackend, gen: CityGen) -> CitySpawner:
 		@warning_ignore("return_value_discarded")
 		sp.try_riot(RIOT, 22.0, 34.0, true)
 	return sp
+
+
+## n45: halfway through a tidy run both sides hear heat 2, so idle and dispatched police cars mix.
+func _call_police(sims: Array[CitySimBackend], st: int, steps: int) -> void:
+	if traffic == 1 and st == steps >> 1:
+		for sim: CitySimBackend in sims:
+			sim.set_heat(2, RIOT.x, RIOT.y)
 
 
 ## The same player body spec on both sides before the step (features/bodies).

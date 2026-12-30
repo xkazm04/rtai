@@ -87,6 +87,8 @@ public:
 		heat_y_ = y;
 	}
 	int heat_level() const { return heat_level_; }
+	// n45 tidy traffic (car_tidy.cpp, car_cross.cpp): 0 = before (init's value), 1 = on.
+	void set_traffic(int mode) { tidy_ = mode == 1; }
 	// The heat ladder's tune (PT_LEN doubles, PT_FOOT0..PT_WALK_V; data/tables/heat.json `city`),
 	// a sim input kept across init(). police.cpp.
 	void set_police(const double *tune, int n);
@@ -166,6 +168,7 @@ private:
 	int64_t ff_ticks_ = 0;
 	int32_t ff_stats_[FS_LEN] = {};
 	int heat_level_ = -1;
+	bool tidy_ = false;
 	double heat_x_ = 0.0, heat_y_ = 0.0;
 	// n18 living police (police.cpp): the ladder's tune and the search at the last-seen point
 	double pol_[PT_LEN] = {0.0, 3.0, 4.0, 6.0, 10.0, 3.0, 1.4, 2.0, 12.0, 4.0, 4.0, 6.0, 8.0};
@@ -189,6 +192,8 @@ private:
 		double hhx, hhy, vv;
 		double ln;  // lane line steered to this step (car_pass)
 		bool bike;  // d9: a K_CAR with art ART_BIKE (smaller hull, lighter body)
+		bool tidy, queued;  // n45: drives by car_tidy.cpp; stands behind another car
+		double cap;  // n45: m/s it may do at a dead end while the oncoming lane is not free
 	};
 
 	double rnd();                                     // world.cpp
@@ -234,6 +239,17 @@ private:
 	void car_hull(Car &c);                            // car_hit.cpp
 	bool is_bike(int j) const { return kind_[j] == K_CAR && variant_[j] == ART_BIKE; }
 	void car_push(Car &c, int j, double rx, double ry, double d2);  // car_hit.cpp
+	double tidy_speed(Car &c);                        // car_tidy.cpp
+	double tidy_behind(Car &c, int j);                // car_tidy.cpp
+	void tidy_pass(Car &c);                           // car_tidy.cpp
+	bool tidy_free(const Car &c, double ln, double a, double b);  // car_tidy.cpp
+	double tidy_ahead(const Car &c) const;            // car_cross.cpp
+	bool tidy_turn_back(Car &c);                      // car_cross.cpp
+	void cross_admit(Car &c, double dt);              // car_cross.cpp
+	bool cross_first(const Car &c, double dist);      // car_cross.cpp
+	bool cross_room(const Car &c);                    // car_cross.cpp
+	bool cross_taken(const Car &c);                   // car_cross.cpp
+	static bool cross_apart(int a, int n, int b, int m);  // car_cross.cpp
 	void projectiles(double dt);                      // projectiles.cpp
 	bool projectile_sub(int k, double &x, double &y, double h);
 	int frame_of(int i, int &cell) const;             // render.cpp

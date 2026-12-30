@@ -1,0 +1,119 @@
+extends GutTest
+## n45 (--traffic-n45): city cars that do not stand inside each other, on the GDScript reference
+## (the native twin is held to it by tests/parity, which runs the tidy traffic too).
+
+const ROAD_Y: float = 64.0 * 4 + 12.0
+const CAM: Vector2 = Vector2(64.0 * 4 + 40.0, ROAD_Y)
+const LANE: float = ROAD_Y + 2.0
+const E: int = 0
+const S: int = 1
+const W: int = 2
+const N: int = 3
+
+var _gen: CityGen
+
+
+func before_all() -> void:
+	_gen = CityGen.from_tables(CitySystem.DISTRICT, CitySystem.TEXTURES)
+
+
+func _sim(mode: int) -> CitySimRef:
+	var sim: CitySimRef = CitySimRef.new()
+	sim.init(7)
+	sim.set_radii(80.0, 160.0, 14.0)
+	for cy: int in range(1, 4):
+		for cx: int in range(1, 4):
+			var c: CityChunk = _gen.gen_chunk(cx, cy)
+			sim.stamp_chunk(cx, cy, c.tiles, c.cells)
+	sim.set_traffic(mode)
+	return sim
+
+
+func _car(sim: CitySimRef, x: float, vmax: float = 12.0) -> void:
+	var spec: Array = [SimConst.K_CAR, x, LANE, 1.0, 0.0, 0, 0, vmax, LANE, E]
+	assert_gte(sim.spawn(PackedFloat64Array(spec)), 0)
+
+
+## Steps `ticks` with cam as the bubble's centre; the least distance between the first two cars.
+func _least_gap(sim: CitySimRef, cam: Vector2, ticks: int) -> float:
+	var least: float = INF
+	for i: int in ticks:
+		sim.step(SimClock.TICK_DT, cam.x, cam.y, cam.x, cam.y)
+		var s: PackedFloat64Array = sim.snapshot()
+		var a: Vector2 = Vector2(s[4], s[5])
+		least = minf(least, a.distance_to(Vector2(s[SimConst.SNAP_STRIDE + 4], s[19])))
+	return least
+
+
+## The car ahead stands at an obstacle; the one behind stops a car's length and a gap away.
+func test_a_queue_keeps_its_gap() -> void:
+	var sim: CitySimRef = _sim(1)
+	sim.set_obstacles(PackedFloat64Array([CAM.x + 6.0, LANE, CAM.x + 10.0, LANE - 4.0]))
+	_car(sim, CAM.x - 6.0)
+	_car(sim, CAM.x - 26.0)
+	assert_gt(_least_gap(sim, CAM, 400), 6.4)
+
+
+## Past 80 m the old traffic drove through itself: the far tier keeps the gap too.
+func test_far_cars_see_each_other() -> void:
+	var far: Vector2 = CAM + Vector2(0.0, 110.0)
+	var gaps: Array[float] = []
+	for mode: int in 2:
+		var sim: CitySimRef = _sim(mode)
+		_car(sim, CAM.x - 14.0, 2.0)
+		_car(sim, CAM.x - 28.0)
+		gaps.append(_least_gap(sim, far, 300))
+	assert_lt(gaps[0], 6.4, "before: the fast one drives through the slow one")
+	assert_gt(gaps[1], 6.4)
+
+
+func test_a_parked_car_is_passed_and_the_lane_taken_again() -> void:
+	var sim: CitySimRef = _sim(1)
+	sim.set_obstacles(PackedFloat64Array([CAM.x - 6.0, LANE]))
+	_car(sim, CAM.x - 20.0)
+	var least_y: float = LANE
+	var past_y: float = INF
+	for i: int in 900:
+		sim.step(SimClock.TICK_DT, CAM.x, CAM.y, CAM.x, CAM.y)
+		var s: PackedFloat64Array = sim.snapshot()
+		least_y = minf(least_y, s[5])
+		if s[4] > CAM.x + 18.0 and past_y == INF:
+			past_y = s[5]
+	assert_lt(least_y, LANE - 3.0, "pulled out")
+	assert_almost_eq(past_y, LANE, 0.6, "back in its lane")
+
+
+func test_ways_through_a_junction_that_cross() -> void:
+	var cross: PackedInt32Array = PackedInt32Array(
+		[E, E, N, N, E, E, S, S, E, N, W, W, E, S, S, S, E, N, W, S, E, W, N, E]
+	)
+	var apart: PackedInt32Array = PackedInt32Array(
+		[E, E, W, W, E, S, W, W, E, S, N, N, E, S, W, N, E, E, E, N]
+	)
+	for k: int in range(0, cross.size(), 4):
+		var w: PackedInt32Array = cross.slice(k, k + 4)
+		assert_false(CitySimCarCross.apart(w[0], w[1], w[2], w[3]), "cross %s" % [w])
+		assert_false(CitySimCarCross.apart(w[2], w[3], w[0], w[1]), "and the other way %s" % [w])
+	for k: int in range(0, apart.size(), 4):
+		var w: PackedInt32Array = apart.slice(k, k + 4)
+		assert_true(CitySimCarCross.apart(w[0], w[1], w[2], w[3]), "apart %s" % [w])
+	assert_false(CitySimCarCross.apart(E, S, W, S), "a right and a left turn into the same exit")
+
+
+func test_no_car_appears_on_another_or_on_a_service_car() -> void:
+	var sim: CitySimRef = _sim(1)
+	_car(sim, CAM.x)
+	var spots: CitySpawnSpots = CitySpawnSpots.new(sim)
+	spots.outside = PackedFloat64Array([CAM.x - 30.0, LANE])
+	spots.begin()
+	assert_false(spots.take(Vector2(CAM.x + 6.0, LANE), E), "on the sim's car")
+	assert_false(spots.take(Vector2(CAM.x - 28.0, LANE), E), "on Rivet's sedan")
+	assert_true(spots.take(Vector2(CAM.x + 6.0, LANE - 4.0), W), "the other lane is free")
+	assert_true(spots.take(Vector2(CAM.x + 12.0, LANE), E))
+	assert_false(spots.take(Vector2(CAM.x + 15.0, LANE), E), "on the one just placed")
+
+
+func test_init_is_the_old_traffic() -> void:
+	var sim: CitySimRef = _sim(1)
+	sim.init(7)
+	assert_false(sim._s.tidy)

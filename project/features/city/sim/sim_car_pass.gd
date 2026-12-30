@@ -26,14 +26,14 @@ func lane_line(i: int, x: float, y: float, r: CitySimCarRoute) -> float:
 	var other: float = own - 2.0 * CitySimState.LANE_OFF[r.d]
 	var passing: bool = (_s.flags[i] & SimConst.F_PASSING) != 0
 	if passing:
-		if _s.stuck[i] > PASS_ABORT_S or not _obst_in([x, y, own, -PASS_BACK_M, 14.0], r):
+		if _s.stuck[i] > PASS_ABORT_S or not obst_in([x, y, own, -PASS_BACK_M, 14.0], r):
 			_s.flags[i] = _s.flags[i] & ~SimConst.F_PASSING
 			passing = false
 	elif (
 		_s.stuck[i] > PASS_WAIT_S
 		and _s.ndir[i] < 0
-		and _obst_in([x, y, own, 0.0, 12.0], r)
-		and not _obst_in([x, y, other, -6.0, 20.0], r)
+		and obst_in([x, y, own, 0.0, 12.0], r)
+		and not obst_in([x, y, other, -6.0, 20.0], r)
 		and _lane_clear(i, x, y, other, r)
 	):
 		_s.flags[i] = _s.flags[i] | SimConst.F_PASSING
@@ -43,7 +43,7 @@ func lane_line(i: int, x: float, y: float, r: CitySimCarRoute) -> float:
 
 ## An obstacle point within (a, b) metres along the car's direction and 1.8 m of lane line ln.
 ## p = [x, y, ln, a, b].
-func _obst_in(p: Array[float], r: CitySimCarRoute) -> bool:
+func obst_in(p: Array[float], r: CitySimCarRoute) -> bool:
 	var horiz: bool = r.d == 0 or r.d == 2
 	for k: int in range(0, _s.obst.size(), 2):
 		var ox: float = _s.obst[k]

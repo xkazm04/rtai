@@ -1,7 +1,8 @@
 extends SceneTree
 ## Parity gate runner (NAT-06, TST-03): native CitySim vs the GDScript reference, then the same
-## run with a planted mutation, which must be caught. Exits 0 only when the real run is exact AND
-## the planted one fails; 2 when the native library is not loaded, or on an unknown argument.
+## run under the n45 tidy traffic, then with a planted mutation, which must be caught. Exits 0
+## only when both real runs are exact AND the planted one fails; 2 when the native
+## library is not loaded, or on an unknown argument.
 ## Usage: godot --headless --path project -s res://tests/parity/run_parity.gd
 ##        [-- --steps=1200 --out=<json path>]
 
@@ -33,17 +34,23 @@ func _run(steps: int, out: String) -> int:
 		return 2
 	var real: Object = parity_script.new()
 	var exact: bool = real.call("run", ref_script.new(), native_script.new(), steps, -1)
+	var tidy: Object = parity_script.new()  # n45: the tidy traffic's own rules
+	tidy.set("traffic", 1)
+	var tidy_exact: bool = tidy.call("run", ref_script.new(), native_script.new(), steps, -1)
 	var planted: Object = parity_script.new()
 	var caught: bool = not planted.call(
 		"run", ref_script.new(), native_script.new(), steps, steps >> 1
 	)
 	var res: Dictionary = real.get("result")
 	res["planted_mutation_caught"] = caught
+	res["tidy_traffic_exact"] = tidy_exact
+	var tidy_res: Dictionary = tidy.get("result")
+	res["tidy_first_mismatch_step"] = tidy_res.get("first_mismatch_step", -1)
 	var planted_res: Dictionary = planted.get("result")
 	res["planted_first_mismatch_step"] = planted_res.get("first_mismatch_step", -1)
 	printerr("run_parity: %s" % JSON.stringify(res))
 	_write(out, res)
-	return 0 if exact and caught else 1
+	return 0 if exact and tidy_exact and caught else 1
 
 
 func _write(out: String, res: Dictionary) -> void:
