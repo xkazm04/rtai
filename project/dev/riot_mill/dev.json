@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-02-28",
+  "owner_area": "02",
+  "purpose": "n45 riot-mill: whole fights without a picture, counting the foes who stay out of reach and come no nearer, why, and the foes who stand in one another.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}

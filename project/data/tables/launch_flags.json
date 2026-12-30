@@ -3997,6 +3997,24 @@
         "on"
       ]
     },
+    "riot_mill_n45": {
+      "added": "2026-12-30",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 riot-mill",
+      "default": "off",
+      "flag": "--riot-mill-n45",
+      "kind": "experiment",
+      "lane": "n45-riot-mill",
+      "note": "The riot rank comes on in rows of five instead of standing as far off as its farthest man, and two foes of different size do not stand in one another.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "riot_tell": {
       "added": "2026-12-01",
       "area": "03",
