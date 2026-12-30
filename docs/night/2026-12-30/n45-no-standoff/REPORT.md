@@ -46,8 +46,8 @@ People inside Rivet's car (0.3 m or more), chase, 25 s, counted headless every t
 - without the solid cells: seed 1 two officers (ticks 269 to 310), seed 2 one (1218 to 1254);
 - with them: nobody, seeds 1 to 6.
 
-The scene doctor, both switches on: city_toner seed 2 has 0 findings (before 1, Rivet in his own car); city_chase seed 3 has the two
-cruisers, as before. Chase seeds 1 and 2 and Toner Room seeds 1 and 3 have **no valid doctor run**: the capture queue was too
+The scene doctor, both switches on: city_toner seeds 1 and 2 have 0 findings (before, seed 2: Rivet in his own car); city_chase seed 3 has the two
+cruisers, as before. Chase seeds 1 and 2 and Toner Room seed 3 have **no valid doctor run**: the capture queue was too
 long, and one chase run fell into minutes when I had the cells off for a comparison. The headless count stands in for the chase.
 
 ## State of the checks
@@ -70,9 +70,9 @@ long, and one chase run fell into minutes when I had the cells off for a compari
 `node tools/film/take.mjs city_drive --out=<file.mp4> --unit=tick --from=2400 --seconds=15 -- --seed=2 --drive-start=turf_a
 --drive-look=332,1609 --traffic-n45=on --free-spot-n45=on`
 
-Take: `C:/Users/kazda/kiro/gtai-masters/n45/no-standoff/junction_after.mp4` with `frames.json`: that junction, seed 2, seconds 40 to 55.
-**The film of the same junction before is missing:** the capture queue did not get to it in my time. The picture stands a
-little north-east of the junction, so its southern arm is out of sight.
+Takes, same seed, seconds and camera: `junction_before.mp4` and `junction_after.mp4` in
+`C:/Users/kazda/kiro/gtai-masters/n45/no-standoff/`, with `frames.json`. In the first a police car stands on the crossing with the
+passer-by at its side and three arms wait; in the second the same junction flows.
 
 ## Found, not mine
 
