@@ -145,7 +145,8 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 	card.skew = 0.0  # n33 04c: only a fire cell's snap shears it (RivetLean.snap_card below)
 	if MotionRigPose.draw(rig, s) or RivetStrike.placed(rig, card, s, h * CharacterRigs.PX_PER_M):
 		return
-	if RivetDodge.placed(rig, card, s, h * CharacterRigs.PX_PER_M):
+	var px: float = h * CharacterRigs.PX_PER_M
+	if RivetDodge.placed(rig, card, s, px) or RivetCut.placed(rig, card, s, px):  # n45
 		return
 	var drawn_walk: bool = RivetWalk.is_grid(card)
 	var ph: float = RivetWalk.phase_of(rig, art, s)

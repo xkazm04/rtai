@@ -52,6 +52,7 @@ static func paths(art: String, weapons: Array[StringName]) -> PackedStringArray:
 	for weapon: StringName in weapons:
 		if weapon == &"":
 			continue
+		_add(out, RivetCut.sheet(art, weapon))  # n45
 		for file: String in WEAPON_FILES:
 			_add(out, dir + file % String(weapon))
 	return out

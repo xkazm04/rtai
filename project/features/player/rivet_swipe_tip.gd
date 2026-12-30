@@ -45,6 +45,8 @@ const TIPS: Dictionary[String, Dictionary] = {
 
 ## The drawn blade tip of `card`'s cell (global px), or Vector2.INF when its cell has none.
 static func tip_of(card: Sprite2D) -> Vector2:
+	if RivetCut.shows(card):  # n45
+		return RivetCut.tip(card)
 	if card == null or card.texture == null or card.vframes != 1 or card.hframes < 1:
 		return Vector2.INF
 	var path: String = str(card.get_meta(RivetFrames.ON, "")).trim_prefix(RivetStrips.DIR)
