@@ -17,6 +17,7 @@ constexpr double PASS_V = 8.0;
 constexpr double PASS_CLEAR_M = 56.0;  // free oncoming road before it pulls out
 constexpr double TURNED = 0.7;       // heading along the lane: under it the car is still turning
 constexpr double TURN_BACK_V = 3.5;  // a U-turn at a dead end
+constexpr double NOSE_M = 2.6;       // who stands beside the car, not before its nose, does not hold it
 }  // namespace
 
 double CityCore::tidy_speed(Car &c) {
@@ -38,7 +39,7 @@ double CityCore::tidy_speed(Car &c) {
 			double rx = px_[j] - c.x, ry = py_[j] - c.y;
 			double f = rx * c.hhx + ry * c.hhy;
 			double s = std::fabs(rx * c.hhy - ry * c.hhx);
-			if (f > 0.0 && f < 7.0 && s < 1.6) vdes = minf(vdes, maxf(0.0, f - 3.0) * 1.5);
+			if (f > NOSE_M && f < 7.0 && s < 1.6) vdes = minf(vdes, maxf(0.0, f - 3.0) * 1.5);
 		}
 	}
 	for (int k = 0; k < obst_n_; k++) {

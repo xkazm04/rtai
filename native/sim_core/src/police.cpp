@@ -205,6 +205,7 @@ void CityCore::cop_walk(int i, double dt) {
 	if (cell_at(x, y) != C_WALK) flags_[i] = flags_[i] | F_CROSSING;
 	ped_walk(i, x, y, dx, dy, spd);
 	if (spd > 0.0) spd = pol_[PT_WALK_V];
+	if (tidy_) ped_yield(i, dt, dx, dy, spd);
 	person_move(i, x, y, dx, dy, spd, dt);
 }
 

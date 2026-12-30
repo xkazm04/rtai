@@ -3,13 +3,15 @@ extends RefCounted
 ## n45 (--traffic-n45, CitySimBackend.set_traffic(1)): who may enter a junction (twin of native
 ## car_cross.cpp, op for op). The first car of a lane enters when its exit has room for it and
 ## nobody whose way crosses its own is inside; ways that do not cross share the junction; the
-## longest waiting goes first. Cars use t1 (the side it came from), t2 (s it could go but others
-## were in) and sx (s its exit was full). Also the turn back at a dead end.
+## longest waiting goes first, and one that is held outside gives its turn back. Cars use t1 (the
+## side it came from), t2 (s it has waited first at the line of this junction) and sx (s its exit
+## was full; let in: s it was held). Also the turn back at a dead end.
 
 const CLEAR_M: float = 6.5  # this far past the centre its tail is off the crossing lanes
 const TURN_S: float = 4.0  # a car that waited this long is let in before later ones
 const REPLAN_S: float = 5.0  # its exit full this long: another way
 const ROOM_M: float = 22.0  # free road past the centre: the car and its gap
+const HELD_S: float = 3.0  # let in and standing before the junction this long: others may go
 const NO_CAP: float = 99.0
 
 ## This step's car: it waits at the line; the m/s it may do at a dead end.
@@ -62,8 +64,8 @@ func admit(i: int, x: float, y: float, dist: float, dt: float) -> void:
 	waiting = true
 	if not _first(i, x, y, dist):
 		return
+	_s.t2[i] += dt
 	if not room(i):
-		_s.t2[i] = 0.0
 		_s.sx[i] += dt
 		if _s.sx[i] > REPLAN_S:
 			_s.ndir[i] = -1
@@ -71,10 +73,23 @@ func admit(i: int, x: float, y: float, dist: float, dt: float) -> void:
 		return
 	_s.sx[i] = 0.0
 	if taken(i):
-		_s.t2[i] += dt
 		return
+	_s.t2[i] = 0.0
 	_s.res[i] = tile_of(i)
 	waiting = false
+
+
+## Car i is let in, dist metres before the centre: one that something holds outside the junction
+## gives its turn back, or it would shut the junction for every other arm.
+func give_back(i: int, dist: float, dt: float) -> void:
+	if dist < CLEAR_M or _s.v[i] >= 0.3 or (_s.flags[i] & SimConst.F_PASSING) != 0:
+		_s.sx[i] = 0.0
+		return
+	_s.sx[i] += dt
+	if _s.sx[i] > HELD_S:
+		_s.res[i] = -1
+		_s.t2[i] = 0.0
+		_s.sx[i] = 0.0
 
 
 func tile_of(i: int) -> int:
@@ -140,7 +155,7 @@ static func blind(s: CitySimState, icx: float, icy: float, dir: int) -> bool:
 	return false
 
 
-## A car whose way crosses this one's is in the junction, or has waited longer for it.
+## A car whose way crosses this one's is in the junction, or has waited longer for it and has room.
 func taken(i: int) -> bool:
 	var jt: int = tile_of(i)
 	for j: int in _h.query(_s.jx[i], _s.jy[i], 7):
@@ -155,7 +170,10 @@ func taken(i: int) -> bool:
 		var out: float = out_x + (_s.py[j] - _s.jy[j]) * CitySimState.DY[dj]
 		if dj == _s.ndir[j] and out > CLEAR_M:
 			continue
-		if _s.res[j] == jt or (_s.res[j] < 0 and _s.t2[j] > maxf(_s.t2[i], TURN_S)):
+		if _s.res[j] == jt:
+			return true
+		var could_go: bool = _s.res[j] < 0 and _s.sx[j] == 0.0
+		if could_go and _s.t2[j] > maxf(_s.t2[i], TURN_S):
 			return true
 	return false
 

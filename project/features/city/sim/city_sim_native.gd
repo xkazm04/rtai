@@ -7,6 +7,7 @@ extends CitySimBackend
 
 const CLASS_NAME: StringName = &"CitySim"
 
+static var reference: bool = false  ## a dev probe reads the twin's own state: best() is it then
 var _o: Object = null
 
 
@@ -16,7 +17,7 @@ static func available() -> bool:
 
 ## The native backend when the library loaded, else the GDScript reference.
 static func best() -> CitySimBackend:
-	return CitySimNative.new() if available() else CitySimRef.new()
+	return CitySimNative.new() if available() and not reference else CitySimRef.new()
 
 
 func _init() -> void:

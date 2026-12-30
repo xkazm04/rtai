@@ -191,3 +191,27 @@ func test_the_squad_fights_at_most_a_second_later() -> void:
 		assert_eq([off.size(), on.size()], [4, 4])
 		for k: int in mini(off.size(), on.size()):
 			assert_lte(on[k] - off[k], 60)
+
+
+## no-standoff: a sedan left at the kerb is a prop to the city's people, and only while it stands.
+func test_a_car_left_on_the_street_is_solid_until_he_drives_it() -> void:
+	LaunchArgs.parse(PackedStringArray(["--free-spot-n45=on"]))
+	var city: CitySystem = CitySystem.new(false)
+	var ctx: WorldContext = World.build_context(EventBus.new(), Data, 3)
+	city.setup(ctx)
+	city.residency.update(CAM)
+	var svc: VehicleService = VehicleService.new()
+	svc.setup(ctx)
+	svc.world = CityVehicleWorld.new(city)
+	var at: Vector2 = CitySpawnSpots.new(city.sim).free_near(CAM, Vector2.LEFT, CAM)
+	var car: VehicleBody = svc.spawn_parked(&"sedan", at, Vector2.LEFT)
+	assert_eq(city.sim.cell_at(at.x + 0.5, at.y + 0.5), SimConst.C_PROP)
+	assert_false(svc.world.solid(at.x, at.y), "not to itself: it would never drive off")
+	city.sim.set_body(city.body.spec(at + Vector2(0.0, 0.6)))
+	city.sim.step(SimClock.TICK_DT, at.x, at.y, at.x, at.y)
+	city.body.take(city.sim.body_result())
+	assert_gt(city.body.pos.distance_to(at), 1.2, "Rivet does not stand in it")
+	var kerb: Vector2 = at + Vector2(0.0, 2.0)
+	assert_eq(svc.try_enter(kerb), car.id, "he gets in from the pavement")
+	svc.step(1, TickInput.new())
+	assert_eq(city.sim.cell_at(at.x + 0.5, at.y + 0.5), SimConst.C_PARK, "driven, it is no wall")

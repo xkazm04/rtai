@@ -7,10 +7,17 @@ extends Node
 ## `gone_seen`: cars that vanished in his view, standing or not.
 ## Usage: node tools/dev/run.mjs traffic_overlap_probe --probe-out=<abs .json>
 ##   [--probe-place=toner_room] [--probe-seeds=1,2,3,4,5] [--probe-seconds=60] [--probe-sedan=off]
-##   [--traffic-n45=on]
+##   [--traffic-n45=on] [--probe-waits=on: TrafficWaitTally, on the GDScript twin]
+##   [--probe-watch=<x,y>: with it, the cars at that junction, one line a second]
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--probe-out", "--probe-place", "--probe-seeds", "--probe-seconds", "--probe-sedan"
+	"--probe-out",
+	"--probe-place",
+	"--probe-seeds",
+	"--probe-seconds",
+	"--probe-sedan",
+	"--probe-waits",
+	"--probe-watch",
 ]
 const WORLD: String = "res://boot/main.tscn"
 const SCHEMA: String = "gtai.traffic-overlap/1"
@@ -35,6 +42,7 @@ var _city: CitySystem = null
 var _kerb: Array[PackedFloat64Array] = []
 var _near: TrafficOverlapTally = null
 var _seen: TrafficOverlapTally = null
+var _waits: TrafficWaitTally = null
 var _still: Dictionary[int, int] = {}
 var _inter: Dictionary[int, bool] = {}
 var _was_at: Dictionary[int, Vector2] = {}
@@ -43,6 +51,7 @@ var _flow: Dictionary[String, float] = {}
 
 func _ready() -> void:
 	_args = ArenaArgs.parse()
+	CitySimNative.reference = _args.text("--probe-waits", "off") == "on"
 	_run.call_deferred()
 
 
@@ -73,6 +82,7 @@ func _one(seed_value: int) -> Dictionary:
 		world.vehicles.cars.clear()
 	_near = TrafficOverlapTally.new()
 	_seen = TrafficOverlapTally.new()
+	_waits = _wait_tally()
 	_still.clear()
 	_inter.clear()
 	_kerb.clear()
@@ -83,9 +93,17 @@ func _one(seed_value: int) -> Dictionary:
 		world.loop().step()
 		if tick % TrafficOverlapTally.SAMPLE_TICKS == 0:
 			_sample(world, tick)
+	var res: Dictionary = _result()
+	res["seed"] = seed_value
+	remove_child(world)
+	world.free()
+	DriveStart.place_override = ""
+	return res
+
+
+func _result() -> Dictionary:
 	var car_s: float = maxf(_flow["car_s"], 0.001)
 	var res: Dictionary = {
-		"seed": seed_value,
 		"seen": _seen.to_dict(),
 		"near": _near.to_dict(),
 		"mean_mps": snappedf(_flow["metres"] / car_s, 0.01),
@@ -95,10 +113,20 @@ func _one(seed_value: int) -> Dictionary:
 		"gone_seen": int(_flow["gone_seen"]),
 		"backend": String(_city.sim.backend_name()),
 	}
-	remove_child(world)
-	world.free()
-	DriveStart.place_override = ""
+	if _waits != null:
+		res["waits"] = _waits.to_dict()
+		res["watch"] = _waits.lines
 	return res
+
+
+func _wait_tally() -> TrafficWaitTally:
+	if not _city.sim is CitySimRef:
+		return null
+	var out: TrafficWaitTally = TrafficWaitTally.new(_city.sim as CitySimRef)
+	var at: PackedStringArray = _args.text("--probe-watch", "").split(",")
+	if at.size() == 2:
+		out.watch = Vector2(at[0].to_float(), at[1].to_float())
+	return out
 
 
 func _sample(world: World, tick: int) -> void:
@@ -110,6 +138,8 @@ func _sample(world: World, tick: int) -> void:
 	rows.append_array(_kerb)
 	_near.sample(rows, tick)
 	_seen.sample(rows.filter(_in_view), tick)
+	if _waits != null:
+		_waits.sample(_city.focus, tick)
 
 
 func _in_view(r: PackedFloat64Array) -> bool:
