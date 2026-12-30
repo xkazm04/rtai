@@ -9,5 +9,5 @@ the blow not yet out)? Name the letter, or say `nobody` (they walk, wait, or the
 <FOR A BOSS: Letter A always belongs to the large figure.>
 Judge each picture by itself, from what you see in it. If several are about to strike, name the one you are surest of.
 
-Answer with one JSON list and nothing after it, 20 entries:
+Write your answers as `answers.json` into the same folder, one JSON list with 20 entries, and reply only `done`:
 `[{"n": 1, "says": "A" or "nobody", "sure": 0 to 100, "why": "what in the picture made you say so, in a few words"}, ...]`

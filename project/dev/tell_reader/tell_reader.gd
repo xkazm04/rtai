@@ -14,7 +14,7 @@ const WAIT_FRAMES: int = 1200
 const WALK_EVERY: int = 40
 ## Nobody of the kind did anything for so long: a walk, not a recovery.
 const WALK_AFTER: int = 30
-const ENOUGH_QUIET: int = 12
+const ENOUGH_QUIET: int = 9
 const EDGE_PX: float = 60.0
 ## The boss's bar and the wave's box cover what is higher than this.
 const TOP_PX: float = 170.0
@@ -140,8 +140,6 @@ func _far(s: TellState) -> float:
 
 func _note(part: StringName, whose: TellState, seen: Array[TellState], tick: int) -> void:
 	if _quiet.has(part):
-		if _quiet[part] >= ENOUGH_QUIET:
-			return
 		_quiet[part] += 1
 	var size: Vector2 = Vector2(get_window().size)
 	_set.size = get_window().size
@@ -174,10 +172,10 @@ func _drawn() -> void:
 
 
 func _enough() -> bool:
-	var came: int = 0
+	var landed: Dictionary[int, bool] = {}
 	for t: TellTrack in _tracks.values():
-		came += t.landed.values().count(true)
-	return came >= _blows and _quiet[&"walk"] >= 6 and _quiet[&"recovery"] >= 6
+		landed.merge(t.landed)
+	return _set.blows(landed) >= _blows and _quiet.values().min() >= ENOUGH_QUIET
 
 
 ## The scene ended by itself: what was kept is still a set.

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Which foes can one not read? Stills of one kind out of a real fight, twenty of them chosen by rule and mixed for a
 // reader who is told nothing, and his answers against the truth.
-//   node tools/tells/tells.mjs shoot <kind>... [--seed=1] [--out=build/tells] [--seconds=60] [--blows=12] [--timeout=<s>] [--dry-run]
+//   node tools/tells/tells.mjs shoot <kind>... [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--timeout=<s>] [--dry-run]
 //        a kind is an enemies.json id, or a boss and his phase: kronk:1. Needs a window. One engine after the other.
 //   node tools/tells/tells.mjs sheet <kind>... [--seed=1] [--out=build/tells] [--blur=<px>]
 //        the twenty: <out>/read/<set>/01.jpg ... for the reader, <out>/truth/<kind>.json for nobody but the score
 //   node tools/tells/tells.mjs score [--out=build/tells]
-//        reads <out>/answers/<set>.json ([{"n": 1, "says": "A" | "nobody", "sure": 0..100, "why": "..."}]), prints the table
+//        reads <out>/read/<set>/answers.json ([{"n": 1, "says": "A" | "nobody", "sure": 0..100, "why": "..."}]), prints the table
 // Exit: 0 done, 1 a run failed or a kind has too few stills, 2 usage.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -16,7 +16,7 @@ import { ROOT } from '../lib/repo.mjs';
 import { describe, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
 import { resolve as resolveEntry } from '../dev/entries.mjs';
 
-const USAGE = 'usage: node tools/tells/tells.mjs shoot|sheet <kind>... | score [--seed=1] [--out=build/tells] [--seconds=60] [--blows=12] [--blur=<px>] [--timeout=<s>] [--dry-run]';
+const USAGE = 'usage: node tools/tells/tells.mjs shoot|sheet <kind>... | score [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--blur=<px>] [--timeout=<s>] [--dry-run]';
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const HOST = 'res://dev/tell_reader/tell_reader.tscn';
 export const TELLS = ['early', 'mid', 'late'];
@@ -26,7 +26,7 @@ export const WANT = { tell: 10, recovery: 5, walk: 5, blows: 8 };
 export const CALM = 10;
 
 export function parseArgv(argv) {
-  const o = { seed: 1, out: join(ROOT, 'build', 'tells'), seconds: 60, blows: 12, blur: 1.6, timeout: 150, 'dry-run': false };
+  const o = { seed: 1, out: join(ROOT, 'build', 'tells'), seconds: 100, blows: 12, blur: 1.6, timeout: 200, 'dry-run': false };
   const names = [];
   for (const a of argv) {
     const m = /^--([a-z-]+)(?:=(.+))?$/.exec(a);
@@ -162,7 +162,7 @@ function sheet(kinds, o, out) {
       const { foes, right } = lettered(s, box);
       return { n: i + 1, still: s.file, part: s.part, tick: s.tick, blow: s.blow, what: s.what, left: s.left, total: s.total, box, foes, right };
     }) };
-    for (const d of ['truth', 'read', 'answers']) mkdirSync(join(o.out, d), { recursive: true });
+    for (const d of ['truth', 'read']) mkdirSync(join(o.out, d), { recursive: true });
     const plan = join(o.out, 'truth', `${name}.json`);
     writeFileSync(plan, `${JSON.stringify(truth, null, 1)}\n`);
     const res = spawnSync('python', [join(HERE, 'draw.py'), plan, raw, join(o.out, 'read', code)], { encoding: 'utf8' });
@@ -182,8 +182,8 @@ export function frame(s, [w, h]) {
 
 function table(o, out) {
   const all = readdirSync(join(o.out, 'truth')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(o.out, 'truth', f), 'utf8')))
-    .filter((t) => existsSync(join(o.out, 'answers', `${t.set}.json`)))
-    .map((t) => score(t, JSON.parse(readFileSync(join(o.out, 'answers', `${t.set}.json`), 'utf8')))).sort((a, b) => a.right - b.right);
+    .filter((t) => existsSync(join(o.out, 'read', t.set, 'answers.json')))
+    .map((t) => score(t, JSON.parse(readFileSync(join(o.out, 'read', t.set, 'answers.json'), 'utf8')))).sort((a, b) => a.right - b.right);
   out('| kind | right | chance | wind-ups named | quiet called quiet | wind-up, ticks |\n|---|---|---|---|---|---|');
   for (const s of all) {
     const spans = [...new Set(s.rows.filter((r) => r.right.length).map((r) => r.total))].sort((a, b) => a - b);

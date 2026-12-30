@@ -67,3 +67,15 @@ func test_a_second_wind_up_is_a_second_blow() -> void:
 	_wind_up(track, 30, 1, TellState.Doing.BLOW)
 	assert_ne(track.blow, first)
 	assert_eq(track.starts.size(), 2)
+
+
+func test_a_blow_counts_once_it_came_and_its_last_still_is_there() -> void:
+	var kept: TellSet = TellSet.new()
+	kept.rows = [
+		{"part": "late", "blow": 1}, {"part": "mid", "blow": 2}, {"part": "late", "blow": 3}
+	]
+	assert_eq(kept.blows({1: true, 2: true, 3: false}), 1)
+
+
+func test_the_host_parses() -> void:
+	assert_true((load("res://dev/tell_reader/tell_reader.gd") as GDScript).can_instantiate())

@@ -6,7 +6,7 @@ Stills of one kind out of a real fight, twenty chosen by rule, a reader who is t
 source <gov>/env.sh                                                   # on a shared night
 node tools/tells/tells.mjs shoot riot_cop kronk:1 --seed=1            # needs a window; about a minute a kind
 node tools/tells/tells.mjs sheet riot_cop kronk:1 --seed=1            # build/tells/read/<set>/01.jpg ... 20.jpg
-node tools/tells/tells.mjs score                                      # the table, from build/tells/answers/<set>.json
+node tools/tells/tells.mjs score                                      # the table, from build/tells/read/<set>/answers.json
 node tools/dev/run.mjs project/dev/tell_reader/tell_census.tscn       # which foes the gauntlet sends most
 ```
 
@@ -18,7 +18,7 @@ Rivet's health and the boss's are topped up and the kind's foes take eight times
 blows; nothing else is touched. A walk is only asked about as near to Rivet as wind-ups begin, or distance alone would tell.
 
 **The reader** is a fresh agent for each kind. Give it `question.md` with the folder's name and nothing else: not the kind,
-not the truth's folder, not what the last one answered. Save its list as `answers/<set>.json`.
+not the truth's folder, not what the last one answered. It writes `answers.json` beside its pictures.
 
 **What the number carries.** One reader a kind is one reading. A guesser gets about ten; 15 of 20 is the first number chance
 seldom reaches (one in fifty), and two kinds three points apart are equal. A still is not a fight: motion, sound and rhythm

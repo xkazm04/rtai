@@ -22,6 +22,15 @@ static func _save(image: Image, path: String) -> void:
 	image.save_jpg(path, JPEG_QUALITY)
 
 
+## How many blows that came have the last still of their wind-up.
+func blows(landed: Dictionary[int, bool]) -> int:
+	var n: int = 0
+	for row: Dictionary in rows:
+		var blow: int = row["blow"]
+		n += 1 if row["part"] == "late" and landed.get(blow, false) else 0
+	return n
+
+
 func write(
 	folder: String, kind: StringName, phase: int, ticks: int, tracks: Dictionary[int, TellTrack]
 ) -> bool:
