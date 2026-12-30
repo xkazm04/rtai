@@ -25,11 +25,6 @@ test('a foe comes as a crowd of his kind, a boss in his phase', () => {
   assert.deepEqual([b.env.GTAI_TELLS_KIND, b.env.GTAI_TELLS_PHASE], ['king', '2']);
 });
 
-test('--with puts a switch on one take, after the shared ones', () => {
-  const p = parseArgv(['shoot', 'king:1', '--with=--a=off,--b=on']);
-  assert.deepEqual(launch('king:1', CASES, p.o, 'C:/x').flags.slice(-3), ['--a=on', '--a=off', '--b=on']);
-});
-
 test('twenty stills: half wind-ups from different blows, and the same seed gives the same ones', () => {
   const { picked, short } = choose(full(), 1);
   assert.deepEqual(short, []);

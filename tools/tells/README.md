@@ -10,9 +10,6 @@ node tools/tells/tells.mjs score                                      # the tabl
 node tools/dev/run.mjs project/dev/tell_reader/tell_census.tscn       # which foes the gauntlet sends most
 ```
 
-**Off against on.** `shoot ... --with=--kronk-sweep-n45=on --out=build/tells_b` adds a switch to that take only. Give each arm and seed
-its own `--out`, with a name that says nothing: the folder is the first thing the reader sees.
-
 **The twenty.** Ten from wind-ups (a quarter in, half, four ticks or fewer left, in turn) out of at least eight blows that
 really came; five in the recovery, 20 ticks after a blow; five walking or waiting. In those last ten nobody of the kind winds
 up, strikes or begins within ten ticks. The blow itself is taken (`blow_*.jpg`) but never asked. The seed fixes choice and order.
