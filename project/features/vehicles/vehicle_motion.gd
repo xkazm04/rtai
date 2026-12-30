@@ -36,6 +36,12 @@ const STEAM_EVERY: int = 5
 ## The tail lamps in the car frame (m, nose along +x) and their size.
 const LAMP_AT: Vector2 = Vector2(-2.22, 0.62)
 const LAMP_SIZE_M: Vector2 = Vector2(0.16, 0.42)
+## n45 (--cruiser-loose-n45): a hunting cruiser that backs out lights its reversing lamps, paper
+## white, inside the brake lamps.
+const BACK_AT_M: float = 0.24
+const BACK_SIZE_M: Vector2 = Vector2(0.18, 0.26)
+const BACK_LAMP: Color = Color(0.949, 0.91, 0.835, 1.0)
+const BACK_GLOW: Color = Color(0.949, 0.91, 0.835, 0.3)
 
 var service: VehicleService = null
 ## What the cars cast on the light layer (headlights, sirens, the fuse's flicker).
@@ -97,7 +103,7 @@ func _busy() -> bool:
 		if _frame - born < PUFF_LIFE:
 			return true
 	for b: VehicleBody in service.cars:
-		if b.braking and b.state != VehicleBody.State.WRECK:
+		if (b.braking and b.state != VehicleBody.State.WRECK) or _backs(b):
 			return true
 	return false
 
@@ -157,16 +163,24 @@ func _draw() -> void:
 		return
 	for b: VehicleBody in service.cars:
 		if b.braking and b.state != VehicleBody.State.WRECK:
-			_lamps(b, ppm)
+			_lamps(b, LAMP_AT.y, LAMP_SIZE_M, [LAMP, LAMP_GLOW])
+		elif _backs(b):
+			_lamps(b, BACK_AT_M, BACK_SIZE_M, [BACK_LAMP, BACK_GLOW])
 
 
-func _lamps(b: VehicleBody, ppm: float) -> void:
+func _backs(b: VehicleBody) -> bool:
+	return service.night != null and VehiclePursuitBack.reverses(service.night.pursuit, b)
+
+
+## A pair of tail lamps `side_m` off the middle, `size` big, in `ink` (lamp, glow).
+func _lamps(b: VehicleBody, side_m: float, size: Vector2, ink: Array[Color]) -> void:
+	var ppm: float = SimConst.PX_PER_M
 	var right: Vector2 = Vector2(-b.head.y, b.head.x)
 	draw_set_transform_matrix(Transform2D(b.head, right, b.pos * ppm))
 	for side: float in [-1.0, 1.0]:
-		var c: Vector2 = Vector2(LAMP_AT.x, LAMP_AT.y * side) * ppm
-		var half: Vector2 = LAMP_SIZE_M * ppm * 0.5
-		draw_circle(c - Vector2(GLOW_BACK_M, 0.0) * ppm, GLOW_R_M.y * ppm, LAMP_GLOW)
-		draw_circle(c - Vector2(GLOW_BACK_M * 0.5, 0.0) * ppm, GLOW_R_M.x * ppm, LAMP_GLOW)
-		draw_rect(Rect2(c - half, half * 2.0), LAMP)
+		var c: Vector2 = Vector2(LAMP_AT.x, side_m * side) * ppm
+		var half: Vector2 = size * ppm * 0.5
+		draw_circle(c - Vector2(GLOW_BACK_M, 0.0) * ppm, GLOW_R_M.y * ppm, ink[1])
+		draw_circle(c - Vector2(GLOW_BACK_M * 0.5, 0.0) * ppm, GLOW_R_M.x * ppm, ink[1])
+		draw_rect(Rect2(c - half, half * 2.0), ink[0])
 	draw_set_transform_matrix(Transform2D.IDENTITY)

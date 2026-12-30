@@ -3,11 +3,12 @@ extends RefCounted
 ## n45 (sim, --cruiser-loose-n45, with --car-loose-n45): a hunting cruiser that has driven into
 ## something backs out of it and goes round, as a driver would. Its stick knew no reverse: with its
 ## nose on a parked car it stood on the gas until the chase had left it behind. Here one that is on
-## the gas and gets nowhere for STUCK_TICKS looks for a way out (VehicleWayOut), takes it at
-## BACK_MPS or less until its nose is on the open line, drives some ROUND_M down it, and then the
-## pursuit has the wheel again. Stuck again on the same spot, it looks for a longer open line. Not
-## beside a car it has stopped (it stands there, and its crew gets out), and not through the stall
-## after a crash. Sums, products and roots only: a replay reproduces it.
+## the gas and gets nowhere for STUCK_TICKS looks for a way out (VehicleWayOut) and takes it at
+## BACK_MPS or less, straight back first where there is room, until its nose is on the open line.
+## It drives some ROUND_M down that, and then the pursuit has the wheel again. Stuck again on the
+## same spot, it looks for a longer open line. Not beside a car it has stopped (it stands there, and
+## its crew gets out), and not through the stall after a crash. Sums, products and roots only: a
+## replay reproduces it.
 
 const FLAG: String = "--cruiser-loose-n45"
 ## Stuck: on the gas for STUCK_TICKS without getting STUCK_M away (pushing a car it has speed).
@@ -32,6 +33,7 @@ class Leg:
 	var way: VehicleWayOut = null
 	var from: Vector2 = Vector2.ZERO
 	var ticks: int = 0
+	var straight: bool = false  ## on its way straight back, before the wheel comes round
 	var round_it: bool = false  ## on the open line, not yet back in the hunt
 
 
@@ -63,8 +65,22 @@ static func loose(svc: VehicleService) -> Array[VehicleBody]:
 	return out
 
 
-## Takes the stick in `d` over while cruiser `b`, hunting `p`, gets out of something.
+## Cruiser `b` of the hunt is backing out (its reversing lamps; view only).
+static func reverses(pu: VehiclePursuit, b: VehicleBody) -> bool:
+	if pu.way_back == null or not pu.way_back._legs.has(b.id):
+		return false
+	return b.vel.dot(b.head) < -GAS
+
+
+## The stick in `d` for cruiser `b`, hunting `p`: its way out of something, if it stands against it,
+## and never into a police car that stands.
 func steer(d: VehiclePursuitDrive, b: VehicleBody, p: VehicleBody, svc: VehicleService) -> void:
+	_way(d, b, p, svc)
+	VehiclePursuitRoom.ease(d, b, svc)
+
+
+## Takes the stick over while `b` gets out of something.
+func _way(d: VehiclePursuitDrive, b: VehicleBody, p: VehicleBody, svc: VehicleService) -> void:
 	if not _legs.has(b.id):
 		if not _caught(d, b, p):
 			return
@@ -73,6 +89,15 @@ func steer(d: VehiclePursuitDrive, b: VehicleBody, p: VehicleBody, svc: VehicleS
 	leg.ticks += 1
 	var gone: float = b.pos.distance_to(leg.from)
 	var stopped: bool = leg.ticks > STUCK_TICKS and b.speed() < STOPPED_MPS
+	if leg.straight and gone < leg.way.back and not stopped and leg.ticks <= LEG_TICKS:
+		_drive(d, b, -1.0, 0.0, BACK_MPS)
+		return
+	if leg.straight:
+		leg.straight = false
+		leg.from = b.pos
+		leg.ticks = 0
+		stopped = false
+		gone = 0.0
 	if not leg.round_it:
 		var round_yet: bool = leg.way.wheel != 0.0 and b.head.dot(leg.way.line) > ON_LINE
 		var there: bool = gone >= leg.way.length or (round_yet and gone > leg.way.length * 0.6)
@@ -87,7 +112,7 @@ func steer(d: VehiclePursuitDrive, b: VehicleBody, p: VehicleBody, svc: VehicleS
 	if (
 		not leg.way.found
 		or stopped
-		or gone > minf(ROUND_M, leg.way.room_m - 3.0)
+		or gone > minf(ROUND_M, leg.way.room_m - 3.0) + leg.way.over_m
 		or leg.ticks > LEG_TICKS
 	):
 		_drop(b.id)
@@ -150,5 +175,6 @@ func _look(d: VehiclePursuitDrive, b: VehicleBody, svc: VehicleService) -> void:
 	var leg: Leg = Leg.new()
 	leg.from = b.pos
 	leg.way = VehicleWayOut.plan(b, svc, d.wants, minf(ROOM_M + again * MORE_M, MOST_M))
+	leg.straight = leg.way.back > 0.0
 	_legs[b.id] = leg
 	times += 1
