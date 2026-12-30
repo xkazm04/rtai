@@ -79,6 +79,8 @@ def helmet(a: np.ndarray, plate: np.ndarray) -> np.ndarray:
 def gap(a: np.ndarray, art: str, plate: np.ndarray = None) -> np.ndarray:
     """What is painted anew: the band (`plate`), its ink and scraps, and the chest right under it."""
     plate = band(a) if plate is None else plate
+    if not plate.any():
+        return plate
     wide = ndimage.binary_dilation(plate, disc(INK + 1))
     ys, xs = np.nonzero(plate)
     core = plate.copy()  # the chest under it, not the shoulders beside it
