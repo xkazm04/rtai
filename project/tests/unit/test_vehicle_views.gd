@@ -51,6 +51,16 @@ func test_a_five_column_atlas_has_no_fine_rows() -> void:
 	assert_eq(VehicleViews.cols_of(null), VehicleViews.COLS)
 
 
+## n45 crash-trace: a typed const of packed arrays read by a variable key reads foreign memory
+## (Godot 4.7.2): the list came back wrong, and such a read can fell the engine (3221225477).
+func test_the_fine_rows_read_from_the_table_are_the_tables_own() -> void:
+	var cards: PackedInt32Array = VehicleViews.fine_rows(VehicleViews.FINE_COLS, "p70")
+	assert_eq(cards, PackedInt32Array(range(VehicleCards.ROWS)))
+	for row: int in VehicleCards.ROWS:
+		assert_true(cards.has(row), "row %d turns through nine views" % row)
+	assert_false(cards.has(VehicleViews.BIKE_ART), "the bike has five")
+
+
 func test_the_grid_follows_the_atlas_across_a_pitch_swap() -> void:
 	var cards: VehicleCards = VehicleCards.new()
 	var cell: int = VehicleViews.CELL_PX

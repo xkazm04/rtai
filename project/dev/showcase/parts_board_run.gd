@@ -56,7 +56,7 @@ func _ready() -> void:
 		return
 	for k: int in LOOKS.size():
 		for y: float in [-1.6, 1.6]:
-			_person(LOOKS[k], Vector2(-7.0 + k * 2.0, y) * PX)
+			_person(LOOKS.get(k), Vector2(-7.0 + k * 2.0, y) * PX)
 
 
 ## The FX atlas: all 32 cells (8 x 4, 256 px = 3.2 m) in the item pass, rows 0-1 on pavement,
