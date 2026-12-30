@@ -17,6 +17,7 @@ import { isStale } from './class_cache.mjs';
 import { register } from './run_ledger.mjs';
 import { waitForBudget, godotEstMB } from './mem_budget.mjs';
 import { waitForReservation } from './reservation.mjs';
+import { keepCrash } from './crash_log.mjs';
 
 export const SCRIPT_ERROR = /SCRIPT ERROR|Parse Error|Compile Error|Failed to load script/;
 export const HEADLESS_TIMEOUT_MS = 10 * 60 * 1000;
@@ -249,7 +250,9 @@ export async function runGodot(args, { timeoutMs = args.includes('--import') ? I
   await waitForReservation({ kind: name ?? kindOf(args) });
   const entry = register({ kind: name ?? kindOf(args), root: cwd }); // machine-wide run ledger (run_ledger.mjs)
   try {
-    return { ...(await runProcess(g.bin, full, { cwd, timeoutMs, env, stopOn, onLine, onSpawn: (pid) => entry.setChild(pid) })), name };
+    const res = { ...(await runProcess(g.bin, full, { cwd, timeoutMs, env, stopOn, onLine, onSpawn: (pid) => entry.setChild(pid) })), name };
+    keepCrash(res, { args, cwd, headless }); // an engine that died leaves its trace in one place (crash_log.mjs)
+    return res;
   } finally {
     entry.release(); // also on timeout/kill: runProcess resolves after the tree kill
   }

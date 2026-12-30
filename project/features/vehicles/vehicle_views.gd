@@ -57,4 +57,6 @@ static func grid_of(tex: Texture2D, rows: int) -> Vector2i:
 static func fine_rows(cols: int, art: String) -> PackedInt32Array:
 	if cols < FINE_COLS or not FINE.has(art):
 		return PackedInt32Array()
-	return FINE[art]
+	# .get(): FINE[art] on this typed const reads foreign memory (Godot 4.7.2): most cars turned in
+	# 45-degree steps, and such a read can fell the engine (lint const-packed-read)
+	return FINE.get(art, PackedInt32Array())
