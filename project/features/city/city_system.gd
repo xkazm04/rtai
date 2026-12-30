@@ -55,6 +55,7 @@ func setup(ctx: WorldContext) -> void:
 	var free: bool = LaunchArgs.on("--free-spot-n45")
 	sim.set_traffic(1 if tidy else 0)
 	sim.set_free_spot(1 if free else 0)
+	sim.set_swing_back(1 if tidy and LaunchArgs.on("--swing-back-n45") else 0)
 	residency = CityResidency.new(source, sim, SimConst.CITY_CHUNKS)
 	spawner = CitySpawner.new(sim, residency, ctx.rng.stream(SPAWN_STREAM), gen.zones)
 	spawner.rb = RB

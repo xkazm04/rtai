@@ -69,12 +69,13 @@ func _steer(i: int, ln: float, dt: float, tidy: bool) -> void:
 	var y: float = _y
 	var tx: float = 0.0
 	var ty: float = 0.0
+	var aim: float = _tidy.swing.aim(i) if tidy else 6.0
 	if _r.d == 0 or _r.d == 2:
-		tx = x + _r.ddx * 6.0
+		tx = x + _r.ddx * aim
 		ty = ln
 	else:
 		tx = ln
-		ty = y + _r.ddy * 6.0
+		ty = y + _r.ddy * aim
 	var ax: float = tx - x
 	var ay: float = ty - y
 	var l: float = sqrt(ax * ax + ay * ay)

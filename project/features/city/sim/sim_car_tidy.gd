@@ -19,6 +19,7 @@ const NOSE_M: float = 2.6  # who stands beside the car, not before its nose, doe
 ## This step's car: stands behind another one (the stuck clock waits); its place and heading.
 var queued: bool = false
 var cross: CitySimCarCross
+var swing: CitySimCarBack  # n45: set_swing_back(1)
 var _s: CitySimState
 var _h: CitySimHash
 var _r: CitySimCarRoute
@@ -34,6 +35,7 @@ func _init(state: CitySimState, hash_grid: CitySimHash, route: CitySimCarRoute) 
 	_h = hash_grid
 	_r = route
 	cross = CitySimCarCross.new(state, hash_grid, route)
+	swing = CitySimCarBack.new(state, cross, route)
 
 
 ## True when car i drives by these rules: all but a pursuing police car.
@@ -51,7 +53,8 @@ func speed(i: int, x: float, y: float, hx: float, hy: float) -> float:
 	_hy = hy
 	_straight = hx * _r.ddx + hy * _r.ddy >= TURNED
 	var vdes: float = _own_speed(i)
-	for j: int in _h.query(x + hx * 8.0, y + hy * 8.0, 4):
+	swing.begin(i, PackedFloat64Array([x, y, hx, hy]))
+	for j: int in _h.query(x + hx * 8.0, y + hy * 8.0, swing.cells()):
 		if j == i or _s.alive[j] == 0:
 			continue
 		if cross.is_car(j):
@@ -106,11 +109,16 @@ func _behind(i: int, j: int) -> float:
 	if _straight and turn > -0.97 and _turns_back(j) and lat >= LANE_HALF_M and lat < 4.5:
 		if al > 0.0 and al < 14.0:
 			return maxf(0.0, al - 9.0) * 1.4
-	if _straight and lat < LANE_HALF_M and turn < -0.5 and al > 0.0 and al < 26.0:
-		# the one passing has the way until it is back in its lane
-		var at: float = _y if _r.d == 0 or _r.d == 2 else _x
-		return maxf(0.0, al - (8.0 if absf(at - _s.lane[i]) > 1.0 else 16.0)) * 0.8
+	var faces: bool = turn < -0.5 and al > 0.0 and al < swing.see(j)
+	if faces and (swing.on or (_straight and lat < swing.lat_of(j, LANE_HALF_M))):
+		return swing.meet(j, al) if swing.on else _facing(i, j, al)
 	return _across(i, j, rx, ry)
+
+
+## The one passing has the way until it is back in its lane.
+func _facing(i: int, j: int, al: float) -> float:
+	var at: float = _y if _r.d == 0 or _r.d == 2 else _x
+	return maxf(0.0, al - (8.0 if absf(at - _s.lane[i]) > 1.0 else swing.hold(j))) * 0.8
 
 
 ## Car j swings into car i's lane from the side (a U-turn, a turn at the junction).
@@ -168,9 +176,10 @@ func _lane_line(i: int, x: float, y: float, pass_by: CitySimCarPass) -> float:
 		passing = false
 	elif passing:
 		passing = (
-			pass_by.obst_in([x, y, own, -PASS_BACK_M, 14.0], _r)
+			pass_by.obst_in([x, y, own, -swing.past(PASS_BACK_M), 14.0], _r)
 			or not cross.lane_free([x, y, own, -7.0, 9.0], i)
 		)
+		passing = passing and not swing.yields(i, x, y, other)
 	elif (
 		_s.stuck[i] > PASS_WAIT_S
 		and pass_by.obst_in([x, y, own, 0.0, 12.0], _r)

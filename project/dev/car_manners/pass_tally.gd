@@ -25,11 +25,13 @@ const DEEP_M: float = 0.3
 var waits: Array[float] = []
 var meets: Dictionary[String, PackedFloat64Array] = {}
 var face_worst_s: float = 0.0
+var stand_offs: int = 0  # over 5 s
 var vanished: int = 0
 var queue_s: float = 0.0
 var out_s: float = 0.0
 var at: Vector2
 var worst: Array[String] = []
+var near: PassClose = PassClose.new()
 var other_y: float
 var _first: Dictionary[int, int] = {}
 var _speed: Dictionary[int, float] = {}
@@ -45,6 +47,8 @@ func see(snap: PackedFloat64Array, tick: int) -> void:
 	var out: Array[int] = []
 	var coming: Array[int] = []
 	var here: Dictionary[int, bool] = {}
+	var off: Array[int] = []
+	var rows: Array[PackedFloat64Array] = []
 	for k: int in range(0, snap.size() - SimConst.SNAP_STRIDE + 1, SimConst.SNAP_STRIDE):
 		if snap[k] >= SimConst.SNAP_PROJ_BASE:
 			break
@@ -55,16 +59,24 @@ func see(snap: PackedFloat64Array, tick: int) -> void:
 		if absf(dx) > LOOK_M or absf(snap[k + 5] - at.y) > 8.0:
 			continue
 		here[int(snap[k])] = true
+		rows.append(PassClose.row(snap, k))
 		if snap[k + 6] > 0.5:
 			_queue(int(snap[k]), dx, snap[k + 5], snap[k + 8], tick)
 			if absf(snap[k + 5] - at.y) > 1.0 and absf(dx) < 30.0:
 				out.append(k)
+			if absf(snap[k + 5] - at.y) > 0.3 and absf(dx) < 30.0:
+				off.append(k)
 		elif snap[k + 6] < -0.5 and absf(snap[k + 5] - other_y) < 1.8:
 			coming.append(k)
 	out_s += DT if not out.is_empty() else 0.0
 	for a: int in out:
 		for b: int in coming:
 			_meet(snap, a, b, tick)
+	for a: int in off:
+		for b: int in coming:
+			near.meet(PassClose.row(snap, a), PassClose.row(snap, b), tick)
+	rows.append(PackedFloat64Array([-1, at.x, at.y, 1.0, 0.0, 0.0, HALF_L, HALF_W]))
+	near.touch(rows, tick)
 	_gone(here)
 	for b: int in coming:
 		_speed[int(snap[b])] = snap[b + 8]
@@ -120,6 +132,7 @@ func _meet(s: PackedFloat64Array, a: int, b: int, tick: int) -> void:
 	var still: bool = dx < FACE_M and s[a + 8] < STILL_MPS and s[b + 8] < STILL_MPS
 	_face[name] = _face.get(name, 0) + 1 if still else 0
 	if _face[name] == roundi(5.0 / DT):
+		stand_offs += 1
 		worst.append(_line("face", tick, s, a, b))
 	face_worst_s = maxf(face_worst_s, _face[name] * DT)
 
@@ -143,18 +156,26 @@ func to_dict() -> Dictionary:
 		miss += 1 if m[DEEP] <= DEEP_M and (m[TTC] < MISS_S or m[GAP] < MISS_M) else 0
 		hard += 1 if m[BRAKE] > 10.0 else 0
 		least = minf(least, m[GAP])
-	return {
-		"past": waits.size(),
-		"waits": waits,
-		"left": vanished,
-		"still_waiting": _first.size(),
-		"queue_s": snappedf(queue_s, 0.1),
-		"out_s": snappedf(out_s, 0.1),
-		"worst": worst,
-		"meets": meets.size(),
-		"touch": touch,
-		"miss": miss,
-		"hard_brakes": hard,
-		"least_gap_m": snappedf(least, 0.1) if least < INF else -1.0,
-		"face_to_face_s": snappedf(face_worst_s, 0.1),
-	}
+	var out: Dictionary = near.to_dict()
+	(
+		out
+		. merge(
+			{
+				"stand_offs": stand_offs,
+				"past": waits.size(),
+				"waits": waits,
+				"left": vanished,
+				"still_waiting": _first.size(),
+				"queue_s": snappedf(queue_s, 0.1),
+				"out_s": snappedf(out_s, 0.1),
+				"worst": worst,
+				"meets": meets.size(),
+				"touch": touch,
+				"miss": miss,
+				"hard_brakes": hard,
+				"least_gap_m": snappedf(least, 0.1) if least < INF else -1.0,
+				"face_to_face_s": snappedf(face_worst_s, 0.1),
+			}
+		)
+	)
+	return out

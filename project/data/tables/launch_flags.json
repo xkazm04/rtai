@@ -5233,6 +5233,24 @@
       "sim": false,
       "status": "live"
     },
+    "swing_back_n45": {
+      "added": "2026-12-30",
+      "area": "06",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 swing-back",
+      "default": "off",
+      "flag": "--swing-back-n45",
+      "kind": "experiment",
+      "lane": "n45-swing-back",
+      "note": "A city car that has gone round a parked one rolls back into its own lane past the car that waits for it, instead of both standing nose to nose.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "target_rings": {
       "added": "2026-12-02",
       "area": "03",

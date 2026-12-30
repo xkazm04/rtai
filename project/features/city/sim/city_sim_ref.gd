@@ -95,6 +95,10 @@ func set_free_spot(mode: int) -> void:
 	_s.free_spot = mode == 1
 
 
+func set_swing_back(mode: int) -> void:
+	_s.swing_back = mode == 1
+
+
 func get_out(i: int, x: float, y: float, late: float) -> void:
 	CitySimCarCrew.get_out(_s, i, x, y, late)
 

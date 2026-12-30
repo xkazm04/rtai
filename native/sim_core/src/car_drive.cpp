@@ -4,16 +4,16 @@
 
 namespace gtai::sim {
 
-// Steer toward a point 6 m ahead on the lane.
+// Steer toward a point 6 m ahead on the lane (n45 swing back: nearer).
 void CityCore::car_steer(Car &c, double dt) {
 	int i = c.i;
-	double tx = 0.0, ty = 0.0;
+	double tx = 0.0, ty = 0.0, aim = c.tidy ? back_aim(c) : 6.0;
 	if (c.d == 0 || c.d == 2) {
-		tx = c.x + c.ddx * 6.0;
+		tx = c.x + c.ddx * aim;
 		ty = c.ln;
 	} else {
 		tx = c.ln;
-		ty = c.y + c.ddy * 6.0;
+		ty = c.y + c.ddy * aim;
 	}
 	double ax = tx - c.x, ay = ty - c.y;
 	double l = std::sqrt(ax * ax + ay * ay);
