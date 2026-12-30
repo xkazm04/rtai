@@ -1,0 +1,50 @@
+{
+  "$id": "gtai.rivet-cut/1",
+  "additionalProperties": false,
+  "properties": {
+    "doc": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "gtai.rivet-cut/1"
+    },
+    "sheets": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "foot": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "tips": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 12,
+              "minItems": 12,
+              "type": "array"
+            },
+            "maxItems": 5,
+            "minItems": 5,
+            "type": "array"
+          }
+        },
+        "required": [
+          "foot",
+          "tips"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "doc",
+    "schema",
+    "sheets"
+  ],
+  "title": "Rivet's drawn blade cut",
+  "type": "object"
+}

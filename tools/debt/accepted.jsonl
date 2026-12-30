@@ -1308,3 +1308,5 @@
 {"branch":"n45-torque-walls","date":"2026-12-30","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n45 torque-walls: the hunt's boss watch also counts tells inside a car","to":2017}
 {"branch":"n45-guard-room","date":"2026-12-30","file":"project/dev/boss_beat","from":0,"metric":"dev_loc","reason":"n45 guard-room: a read-only room watch in the dev lab (boss_beat) and the guards' feet in the take probe","to":298}
 {"branch":"n45-guard-room","date":"2026-12-30","file":"project/dev/n37_torque","from":170,"metric":"dev_loc","reason":"n45 guard-room: a read-only room watch in the dev lab (boss_beat) and the guards' feet in the take probe","to":183}
+{"branch":"n45-blade-swing","date":"2026-12-30","file":"project/features/characters/rivet_frames.gd","from":203,"metric":"files_past_soft_cap","reason":"n45 blade-swing: the hooks of the drawn katana cut (one placement, one arc rule)","to":219}
+{"branch":"n45-blade-swing","date":"2026-12-30","file":"project/features/player/rivet_swipe_view.gd","from":214,"metric":"files_past_soft_cap","reason":"n45 blade-swing: the hooks of the drawn katana cut (one placement, one arc rule)","to":220}

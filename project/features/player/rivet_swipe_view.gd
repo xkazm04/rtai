@@ -66,7 +66,7 @@ func _process(_frame: float) -> void:
 		_baton = BatonArc.applies(RivetFrames.weapon_of(rig))
 	var c: MeleeCombo = _pilot.melee.combo
 	var h: MeleeHit = c.current()
-	var claw: bool = MeleeSweep.on and c.table.id == MeleeTable.CLAW
+	var claw: bool = MeleeSweep.on and RivetCut.swept(rig, c.table.id)  # n45: the katana too
 	if claw:
 		on = on and MeleeSwing.sharp and h != null and MeleeSweep.cuts(h, c.tick_in)
 	else:
@@ -82,7 +82,7 @@ func _process(_frame: float) -> void:
 		_after = 0
 		_drawn_tip(rig.head_card)
 		var sweep: float = MeleeSweep.span(c, h).y if claw else _sweep(rig)
-		var a: float = rig.face_to + sweep * RivetBlow.swoosh(rig) - global_rotation
+		var a: float = rig.face_to + sweep * RivetCut.way(rig) - global_rotation
 		if not _angles.is_empty():  # one sweep, not the long way round when the aim crosses +-PI
 			a = RivetSwipeTip.unwrap(_angles[_angles.size() - 1], a)
 		@warning_ignore("return_value_discarded")
@@ -177,6 +177,8 @@ func _drawn_tip(card: Sprite2D) -> void:
 static func smears(rig: CutRig, o: int) -> bool:
 	if RivetClawSheet.shows(rig.head_card, RivetClawSheet.GRAB) or RivetBlow.falls(rig):
 		return false  # n43 claw: a grip cuts nothing, a slam comes straight down
+	if RivetCut.thrusts(rig):
+		return false  # n45: nor does a thrust
 	if RivetSwipe.needs_arc(rig, o):
 		return true
 	if not RivetSwipe.enabled or not RivetFrames.drawn(rig) or rig.clips.strike_t < 0.0:
