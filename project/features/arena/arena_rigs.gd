@@ -184,9 +184,10 @@ func forget(id: int) -> void:
 
 func _put(i: int, who: Fighter, kind: BodyPlan.Kind) -> void:
 	var at: Vector2 = who.pos * SimConst.PX_PER_M
+	rigs.meet(_last.has(who.id))
+	var f: RigFeed = rigs.feed
 	var vel: Vector2 = (at - _last.get(who.id, at)) * float(SimClock.TICK_RATE)
 	_last[who.id] = at
-	var f: RigFeed = rigs.feed
 	@warning_ignore("return_value_discarded")
 	f.put(i, who.id, kind, at, vel)
 	f.face[i] = who.facing.angle()

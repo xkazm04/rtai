@@ -26,6 +26,7 @@ var _thin_base: int = -1  # night n39: the city's car target while the chase thi
 
 func _init(city: CitySystem) -> void:
 	_city = city
+	crew = CityCrewExit.new(city)
 	props_break = LaunchArgs.value("--props-break") == "on"
 
 

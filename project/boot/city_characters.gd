@@ -23,6 +23,7 @@ var blood: CityBlood = null
 ## human-reactions: pedestrians whose flight just began cower first (features/combat/react).
 var crowd: CrowdReact = CrowdReact.make()
 var _primed: bool = false
+var _crews: CrewFade = CrewFade.new() if LaunchArgs.on("--free-spot-n45") else null
 var _city: CitySystem
 var _view: CityView
 var _clock: SimClock
@@ -87,6 +88,8 @@ func _before_render(focus: Vector2) -> void:
 			_slots.append(rigs.feed.ids[i])
 	for actor: int in rigs.rest.ids():  # n10: a kept corpse's atlas cell stays undrawn
 		_slots.append(actor)
+	if _crews != null:
+		_slots.append_array(_crews.show(_city.sim.snapshot(), rigs))
 	_city.sim.set_rig_slots(PackedInt32Array(_slots))
 
 

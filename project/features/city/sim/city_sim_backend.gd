@@ -33,6 +33,12 @@ extends RefCounted
 ## n45 tidy traffic: 1 = cars keep a gap in every tier and enter a junction only with room behind it
 ## (CitySimCarTidy, CitySimCarCross), 0 = before. init() sets 0: call it after.
 @abstract func set_traffic(mode: int) -> void
+## n45 free spot: 1 = a stuck car leaves only out of the picture and a police car's crew gets out at
+## its doors, one after the other (CitySimCarCrew), 0 = before. init() sets 0: call it after.
+@abstract func set_free_spot(mode: int) -> void
+## Officer i, just spawned in a car, walks to (x, y) before anything else (M_OUT); `late` s of his
+## first round's delay are already over.
+@abstract func get_out(i: int, x: float, y: float, late: float) -> void
 ## The level set_heat() last stored (clamped to -1..3).
 @abstract func heat_level() -> int
 ## n18 police: the heat ladder's tune (SimConst.PT_LEN floats, PT_FOOT0..PT_WALK_V; the heat

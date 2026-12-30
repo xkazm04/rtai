@@ -6,6 +6,8 @@ namespace gtai::sim {
 
 void CityCore::step(double dt, double camx, double camy, double tgx, double tgy) {
 	time_ += dt;
+	camx_ = camx;
+	camy_ = camy;
 	knocks_.clear();
 	hit_[0] = hit_[1] = hit_[2] = 0.0;
 	for (int i = 0; i < CAP; i++) {

@@ -10,6 +10,7 @@ var _r: CitySimCarRoute
 var _pass: CitySimCarPass
 var _tidy: CitySimCarTidy  # n45: set_traffic(1)
 var _police: CitySimPolice
+var _crew: CitySimCarCrew  # n45: set_free_spot(1)
 var _x: float = 0.0
 var _y: float = 0.0
 var _hx: float = 0.0
@@ -24,6 +25,7 @@ func _init(
 	_s = state
 	_h = hash_grid
 	_police = police
+	_crew = CitySimCarCrew.new(state, police)
 	_r = CitySimCarRoute.new(state, flow)
 	_pass = CitySimCarPass.new(state, hash_grid)
 	_tidy = CitySimCarTidy.new(state, hash_grid, _r)
@@ -137,7 +139,8 @@ func _contacts(i: int) -> void:
 		var rx: float = _s.px[j] - _x
 		var ry: float = _s.py[j] - _y
 		if kj == SimConst.K_PED or kj == SimConst.K_COP:
-			if _s.mode[j] != SimConst.M_DEAD:
+			var getting_out: bool = _s.mode[j] == SimConst.M_OUT and _vv <= 4.0
+			if _s.mode[j] != SimConst.M_DEAD and not getting_out:
 				CitySimCarPush.hit_person(_s, _bike, j, PackedFloat64Array([rx, ry, _hx, _hy, _vv]))
 			continue
 		var o: PackedFloat64Array = CitySimCarPush.push(_s, _bike, j, rx, ry)
@@ -189,7 +192,12 @@ func _finish(i: int, dt: float, waiting: bool) -> void:
 	_s.hy[i] = _hy
 	_s.v[i] = _vv
 	_s.phase[i] += _vv * dt
-	_police.cars.car_unload(i, _x, _y, PackedFloat64Array([_hx, _hy, _vv]))
+	var hv: PackedFloat64Array = PackedFloat64Array([_hx, _hy, _vv])
+	_police.cars.car_unload(i, _x, _y, hv)
+	if _s.crew[i] > 0:
+		_crew.step(i, _x, _y, hv, dt)
+	if _s.free_spot and CitySimCarCrew.in_picture(_s, i):
+		return  # n45: it goes when nobody sees it go
 	var stuck: float = _s.stuck[i]
 	if (stuck > 8.0 and _s.tier[i] == 1) or stuck > 20.0:
 		if (_s.flags[i] & SimConst.F_PROMOTED) == 0 or CitySimPoliceCars.idle_car(_s, i):

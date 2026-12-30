@@ -107,6 +107,16 @@ func set_traffic(mode: int) -> void:
 		_call(&"set_traffic", [mode])
 
 
+func set_free_spot(mode: int) -> void:
+	if _o != null and _o.has_method(&"set_free_spot"):  # as set_traffic
+		_call(&"set_free_spot", [mode])
+
+
+func get_out(i: int, x: float, y: float, late: float) -> void:
+	if _o != null and _o.has_method(&"get_out"):
+		_call(&"get_out", [i, x, y, late])
+
+
 func heat_level() -> int:
 	var h: Variant = _call(&"heat_level", [])
 	return h if h is int else -1

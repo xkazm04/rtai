@@ -146,6 +146,12 @@
           "name": "M_AIM",
           "type": "int",
           "value": 5
+        },
+        {
+          "doc": "n45: an officer getting out of his car (jx, jy his place)",
+          "name": "M_OUT",
+          "type": "int",
+          "value": 6
         }
       ],
       "doc": "Person modes.",
@@ -996,6 +1002,60 @@
       ],
       "doc": "t-4 car routing distances (n15): sim_car_route.gd and car_route.cpp",
       "name": "car_route"
+    },
+    {
+      "constants": [
+        {
+          "doc": "m east or west of the bubble's centre the picture may show",
+          "name": "SEEN_X_M",
+          "type": "float",
+          "value": 50.0
+        },
+        {
+          "doc": "the same north or south",
+          "name": "SEEN_Y_M",
+          "type": "float",
+          "value": 36.0
+        },
+        {
+          "doc": "s from one officer getting out of a car to the next",
+          "name": "CREW_GAP_S",
+          "type": "float",
+          "value": 0.1875
+        },
+        {
+          "doc": "s an officer may take from the door to his place",
+          "name": "CREW_OUT_S",
+          "type": "float",
+          "value": 0.75
+        },
+        {
+          "doc": "m/s from the door to his place",
+          "name": "CREW_OUT_V",
+          "type": "float",
+          "value": 3.5
+        },
+        {
+          "doc": "m off the car's middle line he starts, under its roof",
+          "name": "CREW_SEAT_M",
+          "type": "float",
+          "value": 0.625
+        },
+        {
+          "doc": "m ahead of the car's middle: the front door",
+          "name": "CREW_FRONT_M",
+          "type": "float",
+          "value": 0.375
+        },
+        {
+          "doc": "m ahead of the car's middle: the rear door",
+          "name": "CREW_REAR_M",
+          "type": "float",
+          "value": -0.75
+        }
+      ],
+      "doc": "n45 set_free_spot(1): nothing leaves in the picture, crews get out at the doors.",
+      "name": "free_spot"
     }
   ],
   "schema": "gtai.sim-constants/1"

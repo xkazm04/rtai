@@ -41,6 +41,8 @@ void CityCore::car(int i, double dt, double tgx, double tgy) {
 	v_[i] = c.vv;
 	phase_[i] += c.vv * dt;
 	if (heat_level_ >= 0 && kind_[i] == K_PCAR) car_unload(c);
+	if (crew_[i] > 0) crew_step(c, dt);
+	if (free_spot_ && in_picture(i)) return;  // n45: it goes when nobody sees it go
 	if ((stuck_[i] > 8.0 && tier_[i] == 1) || stuck_[i] > 20.0) {
 		// n18: under heat an idle police car is traffic; promoted or not, a jam must clear
 		bool idle_p = heat_level_ >= 0 && kind_[i] == K_PCAR && (flags_[i] & (F_ENGAGED | F_PARKED)) == 0;

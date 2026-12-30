@@ -19,7 +19,7 @@ const ART_BIKE: int = SimConst.ART_BIKE
 var bike_share: float = 0.0
 var bike_rng: RandomNumberGenerator = null
 
-## n45 (--traffic-n45): a car appears only where none stands; null = anywhere on a lane.
+## n45 (--traffic-n45, --free-spot-n45): where a car may appear; null = anywhere on a lane.
 var spots: CitySpawnSpots = null
 
 var targets: CityTargets = CityTargets.new()

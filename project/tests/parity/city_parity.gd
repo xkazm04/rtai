@@ -22,6 +22,10 @@ const RIOT: Vector2 = Vector2(64.0 * 8 + 12.0, 64.0 * 8 + 12.0)
 
 ## n45: 1 = both sides drive the tidy traffic (set_traffic), and halfway the police are called.
 var traffic: int = 0
+## n45: 1 = both sides under set_free_spot; from halfway six police cars are on their way at heat 3.
+var free_spot: int = 0
+## Officers seen getting out of a car (M_OUT) on side a: a run without one proves nothing.
+var got_out: int = 0
 var result: Dictionary = {}
 
 
@@ -71,6 +75,7 @@ func _side(sim: CitySimBackend, gen: CityGen) -> CitySpawner:
 	sim.init(SIM_SEED)
 	sim.set_radii(80.0, 160.0, 14.0)
 	sim.set_traffic(traffic)
+	sim.set_free_spot(free_spot)
 	var res: CityResidency = CityResidency.new(ChunkSource.new(gen), sim, SimConst.CITY_CHUNKS)
 	for cy: int in range(2, 9):
 		for cx: int in range(2, 9):
@@ -93,9 +98,32 @@ func _side(sim: CitySimBackend, gen: CityGen) -> CitySpawner:
 
 ## n45: halfway through a tidy run both sides hear heat 2, so idle and dispatched police cars mix.
 func _call_police(sims: Array[CitySimBackend], st: int, steps: int) -> void:
+	_send_crews(sims, st, steps)
 	if traffic == 1 and st == steps >> 1:
 		for sim: CitySimBackend in sims:
 			sim.set_heat(2, RIOT.x, RIOT.y)
+
+
+## n45 free spot: from halfway heat 3 stands at the riot and six police cars, one every 40 steps,
+## stop 9 m from it: their squads get out one after the other, some under fire.
+func _send_crews(sims: Array[CitySimBackend], st: int, steps: int) -> void:
+	if free_spot == 0:
+		return
+	var snap: PackedFloat64Array = sims[0].snapshot()
+	for r: int in range(0, snap.size() - SimConst.SNAP_STRIDE + 1, SimConst.SNAP_STRIDE):
+		if snap[r] >= SimConst.SNAP_PROJ_BASE:
+			break
+		got_out += 1 if int(snap[r + 2]) == SimConst.M_OUT else 0
+	var k: int = st - (steps >> 1)
+	if k < 0 or k % 40 != 0 or k >= 240:
+		return
+	var at: Vector2 = RIOT + Vector2(9.0, 0.0).rotated(k / 40.0)
+	var fl: int = SimConst.F_PROMOTED | SimConst.F_ENGAGED
+	var spec: Array = [SimConst.K_PCAR, at.x, at.y, 1.0, 0.0, CitySpawner.ART_POLICE_CAR, fl]
+	for sim: CitySimBackend in sims:
+		sim.set_heat(3, RIOT.x, RIOT.y)
+		@warning_ignore("return_value_discarded")
+		sim.spawn(PackedFloat64Array(spec + [17.0, at.y, 0]))
 
 
 ## The same player body spec on both sides before the step (features/bodies).

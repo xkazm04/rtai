@@ -41,6 +41,8 @@ public:
 	void set_heat(int level, double x, double y);
 	void set_police(const PackedFloat64Array &tune);
 	void set_traffic(int mode);
+	void set_free_spot(int mode);
+	void get_out(int i, double x, double y, double late);
 	int heat_level() const;
 	void fire(double x, double y, double vx, double vy, double ttl);
 	void step(double dt, double camx, double camy, double tgx, double tgy);
