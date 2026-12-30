@@ -117,12 +117,69 @@
     },
     "schema": {
       "const": "gtai.guard_room/1"
+    },
+    "seen": {
+      "additionalProperties": false,
+      "properties": {
+        "air_m": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "hides": {
+          "additionalProperties": {
+            "additionalProperties": false,
+            "properties": {
+              "half_m": {
+                "maximum": 6,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "north_m": {
+                "maximum": 12,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "walk_m": {
+                "maximum": 4,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "half_m",
+              "north_m",
+              "walk_m"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "patience_s": {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "number"
+        },
+        "reach_m": {
+          "maximum": 3.4,
+          "minimum": 0.5,
+          "type": "number"
+        }
+      },
+      "required": [
+        "air_m",
+        "hides",
+        "patience_s",
+        "reach_m"
+      ],
+      "type": "object"
     }
   },
   "required": [
     "doc",
     "rules",
-    "schema"
+    "schema",
+    "seen"
   ],
   "type": "object"
 }

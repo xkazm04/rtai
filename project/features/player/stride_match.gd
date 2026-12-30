@@ -4,6 +4,9 @@ extends RefCounted
 ## Each row holds the boot travel in packed texels for the two stances, then the number of pose
 ## advances between the contact and release samples and the number of columns in the strip.
 ## Right-profile walk8 uses contacts 0/4 through 3/7. Run8 releases at 2/6 before flight.
+## A row is keyed by the sheet that is drawn: a repaint under `stand/` has its own legs and its own
+## row. The game reads walk rows; a run's length is in data/tables/rivet_motion.json, and the run
+## rows here serve the slide meter (dev/rivet_motion/walk_slide).
 
 const ROOT: String = "res://features/characters/art/view/"
 const PROFILE_ROW: int = 2
@@ -16,6 +19,19 @@ const STANCES: Dictionary[String, Vector4] = {
 	ROOT + "p70/rivet_walk_eq_pistol.png": Vector4(21.5, 30.5, 1, 4),
 	ROOT + "p70/rivet_run8.png": Vector4(104.5, 98.0, 2, 8),
 	ROOT + "p70/rivet_run8_eq_pistol.png": Vector4(103.5, 98.0, 2, 8),
+	ROOT + "p55/stand/rivet_run8.png": Vector4(86.0, 84.5, 2, 8),
+	ROOT + "p55/stand/rivet_walk_eq_gloria_body.png": Vector4(22.0, 23.0, 1, 4),
+	ROOT + "p55/stand/rivet_walk_eq_machine_pistol_body.png": Vector4(22.0, 23.0, 1, 4),
+	ROOT + "p55/stand/rivet_walk_eq_pistol_body.png": Vector4(22.0, 23.0, 1, 4),
+	ROOT + "p55/stand/rivet_run8_eq_gloria_body.png": Vector4(86.0, 86.5, 2, 8),
+	ROOT + "p55/stand/rivet_run8_eq_machine_pistol_body.png": Vector4(86.0, 86.5, 2, 8),
+	ROOT + "p55/stand/rivet_run8_eq_pistol_body.png": Vector4(86.0, 86.5, 2, 8),
+	ROOT + "p70/stand/rivet_walk_eq_gloria_body.png": Vector4(21.5, 29.5, 1, 4),
+	ROOT + "p70/stand/rivet_walk_eq_machine_pistol_body.png": Vector4(20.5, 25.0, 1, 4),
+	ROOT + "p70/stand/rivet_walk_eq_pistol_body.png": Vector4(21.0, 27.5, 1, 4),
+	ROOT + "p70/stand/rivet_run8_eq_gloria_body.png": Vector4(105.5, 98.0, 2, 8),
+	ROOT + "p70/stand/rivet_run8_eq_machine_pistol_body.png": Vector4(103.5, 98.0, 2, 8),
+	ROOT + "p70/stand/rivet_run8_eq_pistol_body.png": Vector4(104.5, 99.0, 2, 8),
 }
 
 
