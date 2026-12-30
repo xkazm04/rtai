@@ -2,7 +2,7 @@ class_name KingTemper
 extends RefCounted
 ## n45 (`--kings-men-n45`, render only): King's decree on the bodies of his guards while its buff
 ## lasts, where the shipped fight burns a ring under each: they run hot. The fists are red-hot iron
-## in amber, the visor burns, flames stand up behind the head (KingBlaze), and he walks with his
+## in amber, flames stand up behind the head (KingBlaze), and he walks with his
 ## chest out and both fists low and wide. No arm goes up: a raised fist is the blow's own tell.
 
 const RISE: int = 14
@@ -47,7 +47,7 @@ static func _glow(part: Sprite2D, hot: Color, k: float) -> void:
 		part.self_modulate = Color.WHITE.lerp(hot, k)
 
 
-## The flames and the eyes hang on his head card; a card built anew gets new ones.
+## The flames hang on his head card; a card built anew gets new ones.
 func _burn(rig: CutRig, id: int, now: int, k: float) -> void:
 	var blaze: KingBlaze = _blazes.get(id) if is_instance_valid(_blazes.get(id)) else null
 	if blaze == null and k > 0.0 and rig.head_card != null:
