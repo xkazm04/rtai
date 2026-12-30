@@ -2,7 +2,7 @@
 
 **Before:** `test_a_flat_view_fetches_no_strip` went red now and then with `Parameter "t" is null`, because the test
 before it had 14 strips decoding on worker threads under the headless renderer.
-**Now:** no worker decodes there, and the strip test also goes red when the warm misses any shipped gun strip.
+**Now:** no worker decodes there, and the strip test also goes red when the warm misses any shipped gatling strip.
 It found two that were missing.
 
 **Expected:** your reading (worker decodes beside the next test's `load()`). It held: same error, same line
