@@ -13,3 +13,9 @@ func size(_squad: bool) -> int:
 ## True when he is out.
 func out(_b: VehicleBody, _door: Vector2, _to: Vector2, _squad: bool, _k: int) -> bool:
 	return false
+
+
+## n45 (--chase-bites-n45): the nearest officer on foot who can walk straight to `spot` goes there.
+## True when one does.
+func fetch(_svc: VehicleService, _spot: Vector2) -> bool:
+	return false

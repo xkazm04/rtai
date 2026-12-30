@@ -35,6 +35,7 @@ var stage_seen: bool = false
 var stage_hidden: bool = false
 ## n39 --cars-n39: true when a hunting police car has Rivet in sight (boot wires it; unset = no).
 var also_seen: Callable = Callable()
+var hold_fire: HoldFire = HoldFire.new()  # n45 (--chase-bites-n45), at his stopped car
 ## Wall time this system's steps took, us (item 7's cost probe, dev/sim/heat_cost.gd).
 var cost_us: int = 0
 ## wk 02 CL-15/CL-16 (sandbox only): crime points and the search zone; null when their flag is off.
@@ -133,6 +134,7 @@ func _step(tick: int) -> void:
 	if block_men != null:
 		roadblock.follow.seated = city.body != null and not city.body.on
 		block_men.step(city.sim, lv, city.target)
+	hold_fire.step(city.sim, tune, block_men)
 	@warning_ignore("return_value_discarded")
 	roadblock.step(city.sim, tick, lv, city.target)
 

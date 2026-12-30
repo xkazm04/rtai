@@ -44,6 +44,8 @@ func settle(svc: VehicleService) -> void:
 		return
 	if not crew_at_door(svc, b):
 		return
+	if svc.night.pursuit.plan != null and svc.night.pursuit.plan.halt.holding:
+		return  # n45: they have him in their sights and wait
 	var right: Vector2 = Vector2(-b.head.y, b.head.x)
 	var recs: PackedFloat64Array = svc.world.rounds_near(b.pos, VehicleContacts.HALF_L + 0.5)
 	for r: int in range(0, recs.size(), VehicleWorld.ROUND_STRIDE):

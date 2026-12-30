@@ -14,7 +14,7 @@ var hands: CarLooseHands = null
 var _heat: CityHeat = null
 
 
-static func open(host: Node, seed_value: int) -> CarChase:
+static func open(host: Node, seed_value: int, careful: bool = false) -> CarChase:
 	var c: CarChase = CarChase.new()
 	DriveStart.place_override = "toner_room"
 	c.world = World.new()
@@ -31,6 +31,8 @@ static func open(host: Node, seed_value: int) -> CarChase:
 	c.cars.try_enter(parked.pos)
 	var rng: RandomNumberGenerator = c.world.context().rng.stream(&"escape_driver")
 	var driver: CarEscapeDriver = CarEscapeDriver.new(c.cars, c.city.sim, rng)
+	if careful:
+		driver.careful(BotHand.named(&"average", c.world.context().rng.stream(&"bot_hand")))
 	driver.tally = CarChaseTally.new()
 	driver.tally.heat = func() -> int: return c._heat.meter.level
 	driver.at_tick[RAISE_TICK] = c._raise

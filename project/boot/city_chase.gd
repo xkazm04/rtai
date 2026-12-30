@@ -17,6 +17,10 @@ const COP_MPS: float = 3.4
 static func heat(city: CitySystem, vehicles: VehicleService) -> CityHeat:
 	var h: CityHeat = CityHeat.new(city)
 	h.also_seen = func() -> bool: return vehicles.night != null and vehicles.night.pursuit.sees
+	if VehiclePursuitPlan.on():  # n45: the officers at his stopped car aim and wait
+		h.hold_fire.asked = func() -> bool:
+			var plan: VehiclePursuitPlan = vehicles.night.pursuit.plan if vehicles.night else null
+			return plan != null and plan.halt.holding
 	return h
 
 

@@ -52,11 +52,16 @@ func send(pu: VehiclePursuit, svc: VehicleService, p: VehicleBody) -> int:
 	_waited = 0
 	var b: VehicleBody = svc.spawn_parked(VehiclePursuit.KIND, plan[2], plan[3], VehiclePursuit.ART)
 	b.vel = b.head * VehicleHeadInSpot.START_MPS
-	entering[b.id] = Vector4(plan[0].x, plan[0].y, plan[1].x, plan[1].y)
-	ours[b.id] = true
+	enter(b.id, plan)
 	ids.append(b.id)
 	sent += 1
 	return b.id
+
+
+## Cruiser `id` is on its way in by `plan` (VehicleHeadInSpot.spot).
+func enter(id: int, plan: Array[Vector2]) -> void:
+	entering[id] = Vector4(plan[0].x, plan[0].y, plan[1].x, plan[1].y)
+	ours[id] = true
 
 
 ## The point a cruiser on its way in steers at, with the speed to take it at (z); z < 0: none.
