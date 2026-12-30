@@ -2,8 +2,7 @@ extends Node
 ## n45 bar-clear: how much of the boss and of Rivet the boss bar covers, counted in pixels. Plays
 ## the arena as its child with the launch's own flags and draws every EVERY-th tick four times:
 ## without the bar, without the boss, without Rivet, and as the player sees it. What changes when a
-## body is taken out is that body; what changes when the bar comes back is the bar. It writes
-## nothing to the sim.
+## body is taken out is that body; what changes when the bar comes back is the bar. Reads only.
 ##   GTAI_BAR_OUT    absolute .json    GTAI_BAR_TICKS   how long (default 3600)
 ##   GTAI_BAR_STILLS ticks (a,b,c) whose picture is kept beside the json
 ## tools/bosses/bar.mjs starts it and reads the json.
@@ -12,7 +11,7 @@ const NEEDS_WINDOW: bool = true
 const Pixels = preload("res://dev/bar_clear/bar_pixels.gd")
 const ARENA: String = "res://dev/arena/arena.tscn"
 const EVERY: int = 10
-## Kronk's cultists are drawn by his own view: only this far from his feet (m) is he counted.
+## Kronk's view draws his cultists too: he is counted this far from his feet (m), Servo by his rig.
 const REACH_M: float = 8.0
 ## Rivet's feet lower than this (screen px): no bar at the top reaches him, he is not looked for.
 const FAR_PX: float = 300.0
@@ -77,7 +76,8 @@ func _sample(tick: int, fight: BossFight) -> void:
 		m.hide()
 	bar.hide()
 	var plain: PackedByteArray = _pic.shot(get_viewport())
-	var boss_px: PackedInt32Array = _pic.changed(plain, _without(body), _near(fight.body.pos))
+	var him: CanvasItem = (body as ServoBodyView)._rig if body is ServoBodyView else body
+	var boss_px: PackedInt32Array = _pic.changed(plain, _without(him), _near(fight.body.pos))
 	var rivet_px: PackedInt32Array = PackedInt32Array()
 	if rig.get_global_transform_with_canvas().origin.y < FAR_PX:
 		rivet_px = _pic.changed(plain, _without(rig), _near(rivet.pos))
