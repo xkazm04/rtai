@@ -14,3 +14,5 @@ Drawing only: the state hash must be the same off and on.
 **23:15, first film with the switch on.** The medal sat on the tip of his finger in the airstrike's drawing: moved up the forearm. From the side his chest hid it:
 held further out there. He pointed straight up for a strike to the left: a blow now begins in the nearest view.
 **23:36, blind reading:** 19 of 20 off, 19 of 20 on. The walk out of a blow is read as a walk, not as a wind-up.
+
+**23:46, phase 2 read:** seed 2: 18 off, 15 on; two more readers an arm agree (18, 19 against 17, 16), a stomp from behind is lost. New seeds 3 and 4: 16 and 16 off, 18 and 17 on. All four seeds: 69 of 80 in both. The airstrike's wind-up is missed in both.
