@@ -12,7 +12,7 @@ saved one; the test waits for the death and can only be satisfied by a kill. One
   pause during the reimport 1 s. 2582 imported files in both 67676cef0 and the green e7b52ef32.
 - Cold import step in the `import` job, 12 runs from 16 to 22 December, all finished (seconds): 343, 563, 471,
   367, 652, 598, 464, 602, 467, 590, 598, 602. The script load after it, same job: 12, 18, 16, 15, 26, 25, 18,
-  25, 19, 25, 24, 25. They rise together: it is the speed of the machine. Five of the 12 were within 10 s of
+  25, 19, 25, 24, 25. They rise together: it is the speed of the machine. Six of the 12 were within 10 s of
   the 600 s limit or over it. So it was luck which job drew which runner.
 - The red `tests` job was on a slow one: the fuzz test 24.5 s, against 17.8, 17.9 and 22.5 s in the three green
   runs before it.
@@ -23,4 +23,4 @@ saved one; the test waits for the death and can only be satisfied by a kill. One
 - Linux in Docker (node:24, 4 cores, 8 busy loops), 100 stops: at the moment `runProcess` resolves the grandchild
   is gone 52, zombie 25, still `R` 23 times, each time with SIGKILL pending. All dead within 16.5 ms.
   Without load 0 of 60. `runProcess` resolves on the parent's `close`, which does not wait for the grandchild.
-- So `killTree` is right and stays. The old test file failed 4 of 8 runs under that load.
+- So `killTree` is right and stays. The old test file failed 23 of 50 runs under that load, the new one 0 of 50.

@@ -20,7 +20,7 @@ import { waitForReservation } from './reservation.mjs';
 
 export const SCRIPT_ERROR = /SCRIPT ERROR|Parse Error|Compile Error|Failed to load script/;
 export const HEADLESS_TIMEOUT_MS = 10 * 60 * 1000;
-/** An `--import` has its own limit: a cold one took 343 to 652 s on GitHub's runners (12 green runs, December
+/** An `--import` has its own limit: a cold one took 343 to 652 s on GitHub's runners (12 finished imports, December
  *  2026: the same work, faster or slower machines), so ten minutes cut off a healthy import on a slow one. */
 export const IMPORT_TIMEOUT_MS = 20 * 60 * 1000;
 const ANSI = /\x1b\[[0-9;]*m/g;
