@@ -9,12 +9,17 @@ const MATCH_RAD: float = 0.1
 
 ## The look of the hostile round a flash (GunFx.enemy_flashes: x, y, tick, angle) belongs to.
 static func look_of(shots: Array[Shot], ef: Vector4) -> EnemyRoundLook.Look:
+	var s: Shot = round_of(shots, ef)
+	return EnemyRoundLook.for_weapon(s.weapon) if s != null else null
+
+
+static func round_of(shots: Array[Shot], ef: Vector4) -> Shot:
 	var at: Vector2 = Vector2(ef.x, ef.y)
 	for s: Shot in shots:
 		if s.from_rivet or s.pos.distance_to(at) > MATCH_M:
 			continue
 		if absf(angle_difference(s.vel.angle(), ef.w)) <= MATCH_RAD:
-			return EnemyRoundLook.for_weapon(s.weapon)
+			return s
 	return null
 
 
@@ -46,7 +51,9 @@ static func draw_all(
 	for ef: Vector4 in flashes:
 		var look: EnemyRoundLook.Look = look_of(shots, ef)
 		if look != null:
-			draw(ci, look, ShotLift.star_at(ef), ef.w, tick - int(ef.z))
+			var at: Vector2 = ShotLift.star_at(ef)
+			at += FoeGunnerMuzzle.to_tip(round_of(shots, ef), ShotLift.up_m())  # n45
+			draw(ci, look, at, ef.w, tick - int(ef.z))
 		else:
 			_star(ci, ShotLift.star_at(ef), ef.w, 0.45 - 0.1 * float(tick - int(ef.z)), tick)
 

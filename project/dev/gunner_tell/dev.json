@@ -1,0 +1,7 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "02",
+  "purpose": "n45 gunner tell: the robot gunner walks to one mark and fires a salvo from each of the five drawn facings, camera fixed, for the before/after of --gunner-tell-n45.",
+  "schema": "gtai.dev-manifest/1",
+  "users": []
+}
