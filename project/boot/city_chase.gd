@@ -21,6 +21,9 @@ static func heat(city: CitySystem, vehicles: VehicleService) -> CityHeat:
 		h.hold_fire.asked = func() -> bool:
 			var plan: VehiclePursuitPlan = vehicles.night.pursuit.plan if vehicles.night else null
 			return plan != null and plan.halt.holding
+	if vehicles.night != null and vehicles.night.pursuit.on_foot != null:  # n45: what the street sees
+		vehicles.night.pursuit.on_foot.told = func() -> Vector2:
+			return h.last_seen if h.seen else Vector2.INF
 	return h
 
 

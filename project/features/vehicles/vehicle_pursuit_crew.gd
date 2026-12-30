@@ -35,7 +35,10 @@ func step(pu: VehiclePursuit, svc: VehicleService, rivet: Vector2) -> void:
 	for id: int in pu.cars.duplicate():
 		var b: VehicleBody = VehiclePursuit.body(svc, id)
 		var ready: bool = b.speed() < STOP_MPS and pinned and b.fire_t < 0.0 and not pu.stalled(id)
-		if not ready or b.pos.distance_to(rivet) > reach:
+		var near: bool = b.pos.distance_to(rivet) <= reach
+		if p == null and pu.on_foot != null:  # n45: once it has come as near as it can
+			near = pu.on_foot.lets_out(b)
+		if not ready or not near:
 			_stood[id] = 0
 			continue
 		_stood[id] = _stood.get(id, 0) + 1
