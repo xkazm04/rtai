@@ -32,6 +32,7 @@ Run these from the root of your worktree. Exit codes are shared: `0` pass, `1` f
 | free the disk of old run output: build/<run>/ folders untouched for 7 days, uncited evidence media older than 14 (pin one with a `.keep`) | `node tools/storage/prune.mjs` (`--apply` removes them; `night clean --apply` runs it) |
 | set a night's lanes up, see where they stand | `node tools/night/night.mjs setup --night=<n> --lanes=<a,b> --int`, `... status --night=<n>` |
 | check every lane left a REPORT and a complete frames.json, and get them on one page | `node tools/night/night.mjs collect --night=<n> --out=<file.md>` |
+| judge ONE lane that has come back (what it touches, whether it merges, switches, off/on pictures, smells, the tests to run), then merge it | `node tools/night/judge.mjs <lane>`, `... <lane> --merge --message="<text>" --busy=<gate file>` |
 | know everything the night's merge will hit, before the merge window | `node tools/night/night.mjs rehearse --night=<n> --lanes=<a,b,c>` |
 | do the night's merge (lint per lane, gates once, debt fold) and clean up after | `node tools/night/night.mjs merge --night=<n> --lanes=<a,b,c>`, `... clean --night=<n>` |
 | close a round in one line: wait for the lanes, merge, gates, debt, smoke, page; stop at the first red with `--resume` | `node tools/night/night.mjs close --night=<n> --since=<hh:mm> [--dry-run]` |
