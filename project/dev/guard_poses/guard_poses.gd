@@ -12,7 +12,7 @@ const ROW_M: float = 4.0
 const PPM: float = 52.0
 ## Tick -> what a still there shows.
 const SHOTS: Dictionary[int, String] = {
-	20: "walk", 62: "waits", 106: "locked", 124: "blow", 160: "spent", 196: "falls", 230: "down"
+	20: "walk", 62: "waits", 102: "locked", 124: "blow", 160: "spent", 196: "falls", 230: "down"
 }
 const TELL: int = 30
 const HELD: int = 36

@@ -64,7 +64,7 @@ func test_the_switch_makes_them() -> void:
 
 func test_the_tell_is_taller_than_the_spent_body_from_every_side() -> void:
 	for i: int in AROUND:
-		var tell: Vector2 = _outline(_guard(BossFight.State.WINDUP, 24, _way(i)), 30)
+		var tell: Vector2 = _outline(_guard(BossFight.State.WINDUP, 36, _way(i)), 30)
 		var spent: Vector2 = _outline(_guard(BossFight.State.RECOVER, 24, _way(i)), 30)
 		assert_gt(tell.y, spent.y * 1.3, "side %d" % i)
 
@@ -87,14 +87,16 @@ func test_he_falls_the_way_he_was_hit() -> void:
 	assert_gt(GangPoses.fall(f.body, 60), 0.0, "hit from in front he falls on his back")
 
 
-func test_a_held_arm_is_alive_and_the_last_moment_differs() -> void:
-	var held: BossFight = _guard(BossFight.State.WINDUP, 24, Vector2.RIGHT)
+func test_who_waits_is_not_drawn_as_who_strikes() -> void:
+	var held: BossFight = _guard(BossFight.State.WINDUP, 0, Vector2.RIGHT)
+	held.t = held.attack.windup - ConductorRules.shipped().boss_cue  # BossBeat holds him here
 	var side: Vector2 = GangPuppet.fist_side(Vector2.RIGHT)
 	var a: PackedFloat32Array = GangPoses.want(held, 10, Vector2.RIGHT, side)
 	assert_ne(a, GangPoses.want(held, 11, Vector2.RIGHT, side), "he trembles")
-	held.t = held.attack.windup - GangPoses.SET + 4
+	held.t += 4
 	var b: PackedFloat32Array = GangPoses.want(held, 10, Vector2.RIGHT, side)
 	assert_gt(b[GangPoses.OFF_X], a[GangPoses.OFF_X] + 0.5, "his free arm shoots out at Rivet")
+	assert_lt(b[GangPoses.FIST_Y], a[GangPoses.FIST_Y] - 0.3, "his fist goes far up")
 	assert_gt(b[GangPoses.LOW], a[GangPoses.LOW], "and he sinks")
 
 

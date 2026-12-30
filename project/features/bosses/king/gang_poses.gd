@@ -13,10 +13,11 @@ enum { FIST_X, FIST_Y, OFF_X, OFF_Y, LOW, LEAN, PUSH, NOD, SHARE, COUNT }
 const FLAG: String = "--guard-poses-n45"
 ## Ticks before the window in which the fist already leaves (RigClips.JAB_TICKS: out on the hit).
 const JAB: int = 2
-## This long before the blow his aim is his last (BossBeat holds him earlier, if at all) and he sets
-## himself; the jerk of it lasts LOCK_JERK; the blow's line holds HANG ticks into the recovery; in
-## its last RISE ticks he comes back up.
-const SET: int = 14
+## This long before the blow the tell goes from cocked to full. BossBeat holds a guard at 24 ticks
+## and gives him those to strike once he may: so who waits is never drawn as who strikes. The jerk
+## of it lasts LOCK_JERK; the blow's line holds HANG ticks into the recovery; in its last RISE ticks
+## he comes back up.
+const SET: int = 22
 const LOCK_JERK: int = 7
 const HANG: int = 5
 const RISE: int = 12
@@ -113,26 +114,35 @@ static func want(f: BossFight, now: int, way: Vector2, side: Vector2) -> PackedF
 	return _of([0.0, 0.7, 0.0, 0.7, 0.0, 0.0, 0.0, 0.0, 0.0])
 
 
-## The fist up and back, clear of his own head, the body coiled under it. While he waits for his
-## turn (BossBeat) the arm trembles and his weight goes from foot to foot. SET ticks before the
-## blow all of it jerks deeper, his free arm shoots out at Rivet, and he stands dead still.
+## First the fist is cocked beside his head and the body sinks; while he waits for his turn
+## (BossBeat) it trembles there and his weight goes from foot to foot. SET ticks before the blow it
+## whips up and back as far as it goes, clear of his own head, the free arm shoots out at Rivet, he
+## drops into the crouch and stands dead still.
 static func _tell(f: BossFight, beat: float, way: Vector2, side: Vector2) -> PackedFloat32Array:
 	var x: float = way.x
 	var fist: Vector2 = Vector2(clampf(side.x * 1.4 - x * 0.72, -0.8, 0.8), -0.78)
-	var off: Vector2 = side * 0.42 + Vector2(0.0, 0.12)  # across his chest
-	var low: float = 0.55
-	var lean: float = -x * 0.26
-	if f.tell_left() <= SET:
-		var jerk: float = 1.0 - clampf(float(SET - f.tell_left()) / LOCK_JERK, 0.0, 1.0)
-		fist *= 1.12 + 0.2 * jerk
-		off = way * 0.95
-		low = 0.85 + 0.15 * jerk
-		lean *= 1.35
-	else:
-		fist += Vector2(sin(beat * 1.9), cos(beat * 2.3)) * 0.04
-		low += sin(beat * 0.3) * 0.08
-		lean += sin(beat * 0.15) * 0.05
-	return _of([fist.x, fist.y, off.x, off.y, low, lean, -0.12, x * 0.12, 1.0])
+	if f.tell_left() > SET:
+		fist = fist * 0.55 + Vector2(sin(beat * 1.9), cos(beat * 2.3)) * 0.04
+		var off: Vector2 = side * 0.42 + Vector2(0.0, 0.12)  # across his chest
+		var sway: float = sin(beat * 0.15) * 0.05 - x * 0.12
+		return _of(
+			[fist.x, fist.y, off.x, off.y, 0.4 + sin(beat * 0.3) * 0.08, sway, 0.0, x * 0.1, 1.0]
+		)
+	var jerk: float = 1.0 - clampf(float(SET - f.tell_left()) / LOCK_JERK, 0.0, 1.0)
+	fist *= 1.14 + 0.18 * jerk
+	return _of(
+		[
+			fist.x,
+			fist.y,
+			x * 0.95,
+			way.y * 0.95,
+			0.85 + 0.15 * jerk,
+			-x * 0.35,
+			-0.12,
+			x * 0.12,
+			1.0
+		]
+	)
 
 
 ## How far over he is, `since` ticks after he was beaten (radians on the screen, clockwise), with a
