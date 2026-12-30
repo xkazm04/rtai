@@ -27,6 +27,19 @@
                 "type": "array"
               },
               "type": "object"
+            },
+            "mended": {
+              "additionalProperties": {
+                "items": {
+                  "maximum": 1024,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "type": "object"
             }
           },
           "required": [

@@ -11,6 +11,7 @@ extends RefCounted
 const TABLE: String = "res://data/tables/rivet_muzzle.json"
 const SCHEMA: String = "gtai.rivet-muzzle/1"
 static var _points: Dictionary = {}
+static var _mended: Dictionary[String, Vector2] = {}
 static var _loaded: bool = false
 
 
@@ -19,6 +20,8 @@ static var _loaded: bool = false
 static func point(path: String, cell: int) -> Vector2:
 	var by_cell: Dictionary = _table().get(path, {})
 	var at: Vector2 = by_cell.get(cell, Vector2(-1.0, -1.0))
+	if RivetGlide.on():
+		at = _mended.get("%s:%d" % [path, cell], at)
 	return RivetArmedBody.muzzle(path, cell, at)  # n45
 
 
@@ -80,5 +83,9 @@ static func _table() -> Dictionary:
 			var by_cell: Dictionary = {}
 			for c: String in cells:
 				by_cell[int(c)] = t.vec(cells, c)
-			_points[RivetStrips.DIR + art + "/" + name + ".png"] = by_cell
+			var path: String = RivetStrips.DIR + art + "/" + name + ".png"
+			_points[path] = by_cell
+			var better: Dictionary = t.object(rows, name).get("mended", {})
+			for c: String in better:
+				_mended["%s:%s" % [path, c]] = t.vec(better, c)
 	return _points

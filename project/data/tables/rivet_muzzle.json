@@ -1,5 +1,5 @@
 {
-  "doc": "d9 rivet: the muzzle point of Rivet's drawn strip cells, measured by tools/art/rivet_muzzle.py (px from the cell's top-left, unmirrored). The flamer's facing cells 0-4: the wand's nozzle; a gun's facing cells 1/3/4: its right tip; fire cells 5/6: the drawn flash's root; a one-handed left strip's cells 0-2: the gun's left tip. RivetMuzzle publishes it as HeldMuzzle while the drawn figure carries the weapon; a cell without a point keeps the caller's fallback spot.",
+  "doc": "d9 rivet: the muzzle point of Rivet's drawn strip cells, measured by tools/art/rivet_muzzle.py (px from the cell's top-left, unmirrored). The flamer's facing cells 0-4: the wand's nozzle; a gun's facing cells 1/3/4: its right tip; fire cells 5/6: the drawn flash's root; a one-handed left strip's cells 0-2: the gun's left tip. RivetMuzzle publishes it as HeldMuzzle while the drawn figure carries the weapon; a cell without a point keeps the caller's fallback spot. n45: 'mended' holds the points of a strip that were wrong, read by eye off tools/art/rivet_gun_sheet.py; they stand in for 'cells' with --guns-all-n45.",
   "schema": "gtai.rivet-muzzle/1",
   "strips": {
     "p55": {
@@ -229,6 +229,12 @@
             94,
             92
           ]
+        },
+        "mended": {
+          "6": [
+            95,
+            83
+          ]
         }
       },
       "rivet_eq_gatling_diag": {
@@ -348,6 +354,12 @@
           "6": [
             80,
             58
+          ]
+        },
+        "mended": {
+          "6": [
+            73,
+            62
           ]
         }
       },
@@ -645,6 +657,12 @@
             89,
             92
           ]
+        },
+        "mended": {
+          "6": [
+            86,
+            78
+          ]
         }
       },
       "rivet_eq_plasma_rifle_diag": {
@@ -769,6 +787,20 @@
             50,
             73
           ]
+        },
+        "mended": {
+          "4": [
+            93,
+            32
+          ],
+          "5": [
+            99,
+            62
+          ],
+          "6": [
+            46,
+            79
+          ]
         }
       },
       "rivet_eq_rocket_launcher_diag": {
@@ -804,6 +836,12 @@
           "2": [
             15,
             44
+          ]
+        },
+        "mended": {
+          "0": [
+            35,
+            61
           ]
         }
       },
@@ -1043,6 +1081,12 @@
             96,
             86
           ]
+        },
+        "mended": {
+          "6": [
+            104,
+            112
+          ]
         }
       },
       "rivet_eq_gatling_diag": {
@@ -1166,6 +1210,12 @@
           "6": [
             83,
             82
+          ]
+        },
+        "mended": {
+          "6": [
+            77,
+            83
           ]
         }
       },
@@ -1586,6 +1636,12 @@
           "6": [
             81,
             95
+          ]
+        },
+        "mended": {
+          "6": [
+            79,
+            106
           ]
         }
       },

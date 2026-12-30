@@ -67,6 +67,7 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 		rig.set_meta(SHIFT, Vector2.ZERO)
 		if legs != null:
 			legs.hide()
+		RivetGlide.carry(rig, card, top != null, "", Vector2.ZERO)  # n45
 		return
 	var to: Vector2 = legs.to_global(legs.offset + low.at)
 	var at: Transform2D = legs.global_transform
@@ -75,6 +76,8 @@ static func join(rig: CutRig, card: Sprite2D, s: float) -> void:
 	card.global_position += to - from
 	legs.global_transform = at
 	rig.set_meta(SHIFT, to - from)
+	var on_legs: String = RivetPaint.sheet_of(legs)
+	RivetGlide.carry(rig, card, true, on_legs, to - from)  # n45: no hop as his legs start or stop
 	_draw(rig, card, top, low)
 
 

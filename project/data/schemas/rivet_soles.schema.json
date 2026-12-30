@@ -29,12 +29,34 @@
     },
     "schema": {
       "const": "gtai.rivet-soles/1"
+    },
+    "walks": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "items": {
+            "items": {
+              "maximum": 128,
+              "minimum": -128,
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "maxItems": 8,
+          "minItems": 8,
+          "type": "array"
+        },
+        "type": "object"
+      },
+      "type": "object"
     }
   },
   "required": [
     "doc",
     "grids",
-    "schema"
+    "schema",
+    "walks"
   ],
   "type": "object"
 }

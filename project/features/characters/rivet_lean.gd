@@ -41,6 +41,7 @@ const SNAP: Dictionary[StringName, Vector3] = {
 const REST_MAX: float = 9.0
 const PEAK: StringName = &"rivet_kick_peak"
 const LAST: StringName = &"rivet_kick_last"
+const AIMED: StringName = &"rivet_kick_oct"
 
 static var enabled: bool = true
 static var kick: bool = true
@@ -59,10 +60,11 @@ static func held(rig: CutRig) -> bool:
 
 ## The lean (radians, + = clockwise on screen) of `rig` this frame; 0 outside a weapon strike.
 static func rad(rig: CutRig) -> float:
-	var side: float = cos(RivetFrames.oct_of(rig) * PI * 0.25)
+	var shot: bool = rig.clips.strike_t < 0.0
+	var side: float = cos((_shot_oct(rig) if shot else RivetFrames.oct_of(rig)) * PI * 0.25)
 	if rig.dead or absf(side) < 0.01:
 		return 0.0
-	if rig.clips.strike_t < 0.0:
+	if shot:
 		return deg_to_rad(-KICK_DEG * rig.clips.recoil) * side if kick else 0.0
 	var lean: Vector2 = of(RivetFrames.weapon_of(rig))
 	if not enabled or lean == Vector2.ZERO:
@@ -103,7 +105,7 @@ static func push_m(rig: CutRig) -> Vector2:
 	var w: Vector3 = snap_of(RivetFrames.weapon_of(rig))
 	var end: float = maxf(minf(w.z, REST_MAX), w.y + 0.001)
 	var e: float = 1.0 if age <= w.y else 1.0 - smoothstep(w.y, end, age)
-	var o: int = RivetFrames.oct_of(rig)
+	var o: int = _shot_oct(rig)
 	return Vector2.ZERO if e <= 0.0 else -Vector2.from_angle(o * PI * 0.25) * w.x * e
 
 
@@ -114,12 +116,22 @@ static func age_ticks(rig: CutRig) -> float:
 	var last: float = rig.get_meta(LAST, 0.0)
 	if r > last + 0.01:
 		rig.set_meta(PEAK, r)
+		rig.set_meta(AIMED, RivetFrames.oct_of(rig))
 	rig.set_meta(LAST, r)
 	if r <= 0.0:
 		return INF
 	var peak: float = rig.get_meta(PEAK, r)
 	peak = maxf(peak, r)
 	return (peak - r) / RigClips.RECOIL_DECAY * SimClock.TICK_RATE
+
+
+## The facing the round left in: the recoil runs out along that barrel. By the facing of the tick it
+## turned with him, and he lost or gained a fifth of his height within the kick (n45 guns-all).
+static func _shot_oct(rig: CutRig) -> int:
+	var o: int = RivetFrames.oct_of(rig)
+	var last: float = rig.get_meta(LAST, 0.0)
+	var fresh: bool = rig.clips.recoil <= 0.0 or rig.clips.recoil > last + 0.01
+	return o if fresh or not RivetGlide.on() else rig.get_meta(AIMED, o)
 
 
 ## A weapon's snap (metres, full ticks, rest tick); SNAP_DEFAULT for a gun the table lacks.

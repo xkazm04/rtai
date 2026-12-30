@@ -47,10 +47,14 @@ func sample(tick: int) -> TickInput:
 func _take() -> void:
 	if _taken:
 		return
-	_taken = true
 	var pilot: StagePilot = base.stage.pilot
 	if pilot == null or pilot.carry == null:
-		Log.warn("boss", "blade bot: no carry (run with --loadout=pistol); %s not taken" % weapon)
-		return
-	pilot.carry.take(weapon, base.stage.arena)
-	Log.info("boss", "blade bot: %s taken" % weapon)
+		return  # the wheel makes its carry on the first tick
+	_taken = true
+	var arena: CombatArena = base.stage.arena
+	pilot.carry.take(weapon, arena)
+	# n45: under the wheel take() only stows it
+	if arena.rivet.weapon != weapon and pilot.carry.slot_of(weapon) >= 0:
+		pilot.carry.select(pilot.carry.slot_of(weapon), arena, weapon)
+	var held: bool = arena.rivet.weapon == weapon
+	Log.info("boss", "blade bot: %s %s" % [weapon, "in his hand" if held else "NOT taken"])

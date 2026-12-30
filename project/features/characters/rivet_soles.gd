@@ -3,7 +3,8 @@ extends RefCounted
 ## n43 halves: the supporting sole of Rivet's armed grids (data/tables/rivet_soles.json,
 ## tools/art/rivet_soles.py), so RivetPlant holds a boot still with a gun out as it does with the
 ## claw. P55 and P70: the bare grids'. Rows: facing rows 1, 2, 5, 6, two half-strides each; four
-## cells a half stride on a run, two on a gun walk.
+## cells a half stride on a run, two on a gun walk. `walks`: the other ten weapons' walks, planted
+## behind `--guns-all-n45` (n45).
 
 const TABLE: String = "res://data/tables/rivet_soles.json"
 const SCHEMA: String = "gtai.rivet-soles/1"
@@ -48,6 +49,7 @@ const P70: Array[Vector4] = [
 	Vector4(18.5, 15.5, -2.5, -12.5),
 ]
 static var _grids: Dictionary[String, PackedVector4Array] = {}
+static var _walks: Dictionary[String, PackedVector4Array] = {}  # n45 guns-all
 static var _loaded: bool = false
 
 
@@ -55,13 +57,20 @@ static var _loaded: bool = false
 static func of(path: String) -> PackedVector4Array:
 	if not _loaded:
 		_load()
+	if RivetGlide.on() and _walks.has(path):
+		return _walks[path]
 	return _grids.get(path, PackedVector4Array())
 
 
 static func _load() -> void:
 	_loaded = true
 	var t: DataTable = DataTable.open(TABLE, SCHEMA)
-	var arts: Dictionary = t.object(t.raw, "grids")
+	_read(t, "grids", _grids)
+	_read(t, "walks", _walks)
+
+
+static func _read(t: DataTable, key: String, into: Dictionary[String, PackedVector4Array]) -> void:
+	var arts: Dictionary = t.object(t.raw, key)
 	for art: String in arts:
 		var grids: Dictionary = t.object(arts, art)
 		for grid: String in grids:
@@ -72,4 +81,4 @@ static func _load() -> void:
 					v[i] = float(str(row[i]))
 				@warning_ignore("return_value_discarded")
 				rows.append(v)
-			_grids["%s%s/%s.png" % [RivetStrips.DIR, art, grid]] = rows
+			into["%s%s/%s.png" % [RivetStrips.DIR, art, grid]] = rows

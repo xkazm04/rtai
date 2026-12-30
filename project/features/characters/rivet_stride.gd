@@ -39,6 +39,7 @@ const OCT_AT: StringName = &"rivet_oct_at"
 ## The sheet row facing left, and its first half stride's place in RivetSoles' rows.
 const LEFT_PROFILE_ROW: int = 6
 const LEFT_PROFILE_SOLES: int = 6
+const RIGHT_PROFILE_SOLES: int = 2
 static var enabled: bool = true
 
 
@@ -50,23 +51,27 @@ static func profile_cycle(card: Sprite2D, px_per_texel: float, fallback: float) 
 		if travel != Vector2.ZERO and card.hframes == 4:
 			var sole: float = travel.x if card.frame_coords.x < 2 else travel.y
 			return StrideMatch.cycle_length(sole, 1, card.hframes, px_per_texel)
-	var left: float = _left_travel(card)
-	if left > 0.0:
-		return StrideMatch.cycle_length(left, 1, card.hframes, px_per_texel)
-	return StrideMatch.profile_cycle(card, px_per_texel, fallback)
+	var measured: float = StrideMatch.profile_cycle(card, px_per_texel, -1.0)
+	var own: float = _side_travel(card, measured < 0.0 and RivetGlide.on())
+	if own > 0.0:
+		return StrideMatch.cycle_length(own, 1, card.hframes, px_per_texel)
+	return measured if measured >= 0.0 else fallback
 
 
 ## n45 gun-steps: how far the drawn boot travels on a left-profile gun walk (texels), 0 for any
-## other drawing. The lengths above and StrideMatch's are the right profile's.
-static func _left_travel(card: Sprite2D) -> float:
+## other drawing. The lengths above and StrideMatch's are the right profile's; `right`: they have
+## none for this weapon (n45 guns-all).
+static func _side_travel(card: Sprite2D, right: bool) -> float:
 	if card == null or card.texture == null or card.hframes != 4:
 		return 0.0
-	if card.frame_coords.y != LEFT_PROFILE_ROW:
+	var row_at: int = card.frame_coords.y
+	if row_at != LEFT_PROFILE_ROW and not (right and row_at == StrideMatch.PROFILE_ROW):
 		return 0.0
 	var soles: PackedVector4Array = RivetSoles.of(RivetPaint.sheet_of(card))
 	if soles.is_empty():
 		return 0.0
-	var boot: Vector4 = soles[LEFT_PROFILE_SOLES + (0 if card.frame_coords.x < 2 else 1)]
+	var from: int = LEFT_PROFILE_SOLES if row_at == LEFT_PROFILE_ROW else RIGHT_PROFILE_SOLES
+	var boot: Vector4 = soles[from + (0 if card.frame_coords.x < 2 else 1)]
 	return boot.x - boot.y
 
 

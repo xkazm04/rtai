@@ -393,8 +393,12 @@ def main(argv):
     man = json.load(open(MANIFEST, encoding="utf-8"))
     table = measure(man["out"], man["strips"])
     only = next((arg[7:] for arg in argv if arg.startswith("--only=")), "")
+    existing = json.load(open(OUT, encoding="utf-8"))["strips"]
+    for art, rows in table.items():  # n45: points told by eye outlive a new measurement
+        for name, row in rows.items():
+            if "mended" in existing.get(art, {}).get(name, {}):
+                row["mended"] = existing[art][name]["mended"]
     if only:
-        existing = json.load(open(OUT, encoding="utf-8"))["strips"]
         for art, rows in table.items():
             existing[art].update({name: row for name, row in rows.items() if name.startswith(only)})
         table = existing
@@ -403,7 +407,8 @@ def main(argv):
         "tools/art/rivet_muzzle.py (px from the cell's top-left, unmirrored). The flamer's facing "
         "cells 0-4: the wand's nozzle; a gun's facing cells 1/3/4: its right tip; fire cells 5/6: the drawn flash's root; a one-handed left strip's cells 0-2: the gun's left tip. RivetMuzzle "
         "publishes it as HeldMuzzle while the drawn figure carries the weapon; a cell without a "
-        "point keeps the caller's fallback spot."
+        "point keeps the caller's fallback spot. n45: 'mended' holds the points of a strip that were "
+        "wrong, read by eye off tools/art/rivet_gun_sheet.py; they stand in for 'cells' with --guns-all-n45."
     )
     data = {"doc": doc, "schema": SCHEMA, "strips": table}
     text = json.dumps(data, indent=2, sort_keys=True) + "\n"
