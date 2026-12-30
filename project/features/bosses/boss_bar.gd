@@ -26,12 +26,23 @@ const PAPER_TOP: float = -40.0
 ## 720p (LEDGER section 6). The count's right end stays put as it grows.
 const COUNT_PX: int = 16
 const COUNT_PX_COMPACT: int = 18
+## n45 bar-clear: the strip he shrinks to on the top edge while somebody stands where the paper
+## hangs: the bar's top and height, the paper under it (its torn edge takes 14 px of that), how far
+## the crest goes up with it.
+const STRIP_TOP: float = 3.0
+const STRIP_H: float = 8.0
+const STRIP_PAPER: float = 16.0
+const CREST_UP: float = 110.0
 
 var fight: BossFight = null
 ## n8-hud: the boss's face for the crest (BossView.attach fills it from PortraitBook); null = none.
 var crest: Texture2D = null
 ## More paper under the bar (the stance bar's line).
 var deeper: float = 0.0
+## n45 bar-clear: who stands under the paper; null (off, the prologue) = the bar never moves.
+var clear: BossBarClear = null
+## The world's sim metres to screen px (BossView fills it with `clear`).
+var world: Callable = Callable()
 ## The pale trail (lost hp); below 0 until the first frame sets it to the fight's hp (a
 ## --phase=N start never falls from a full bar).
 var _trail: float = -1.0
@@ -50,32 +61,70 @@ func _process(_delta: float) -> void:
 	var hp: float = fight.hp_frac()
 	_trail = hp if _trail < 0.0 else maxf(hp, _trail - TRAIL_PER_FRAME)
 	size = get_viewport_rect().size
+	if clear != null and world.is_valid():
+		var xf: Transform2D = world.call()
+		clear.watch(whole_of(bar_rect(size, 0.0), deeper, crest != null), xf)
 	queue_redraw()
+
+
+## 0 = the whole paper, 1 = the thin strip (n45 bar-clear).
+func thin() -> float:
+	return clear.eased() if clear != null else 0.0
+
+
+## The health bar on a screen `screen` px large, `k` of the way to the strip.
+static func bar_rect(screen: Vector2, k: float) -> Rect2:
+	var w: float = screen.x * WIDTH_K
+	var at: Vector2 = Vector2((screen.x - w) * 0.5, lerpf(TOP, STRIP_TOP, k))
+	return Rect2(at, Vector2(w, lerpf(BAR_H, STRIP_H, k)))
+
+
+## Everything the whole bar covers: the paper round `r`, `more` px deeper, and the crest beside it.
+static func whole_of(r: Rect2, more: float, crested: bool) -> Rect2:
+	var out: Rect2 = paper_of(r).grow_side(SIDE_BOTTOM, more)
+	if crested:
+		out = out.expand(Vector2(r.position.x - CREST_GAP - CREST_R * 2.0 - 4.0, 0.0))
+	return out
+
+
+## The paper round bar `r`, `more` px deeper, `k` of the way to the strip.
+static func paper_at(r: Rect2, more: float, k: float) -> Rect2:
+	var whole: Rect2 = paper_of(r).grow_side(SIDE_BOTTOM, more)
+	if k <= 0.0:
+		return whole
+	whole.position.y -= PAPER_GROW.z * k
+	whole.end.y = lerpf(whole.end.y, r.end.y + STRIP_PAPER + BossStanceBar.strip_h(more), k)
+	return whole
 
 
 func _draw() -> void:
 	if fight == null:
 		return
-	var w: float = size.x * WIDTH_K
-	var r: Rect2 = Rect2(Vector2((size.x - w) * 0.5, TOP), Vector2(w, BAR_H))
+	var k: float = thin()
+	var r: Rect2 = bar_rect(size, k)
+	var w: float = r.size.x
 	if PAPER:
-		HudPaper.draw(self, paper_of(r).grow_side(SIDE_BOTTOM, deeper))
-	draw_rect(r.grow(3.0), Ink.INK)
+		HudPaper.draw(self, paper_at(r, deeper, k))
+	draw_rect(r.grow(lerpf(3.0, 2.0, k)), Ink.INK)
 	draw_rect(r, Color(Ink.CREAM, 0.25))
-	draw_rect(Rect2(r.position, Vector2(w * _trail, BAR_H)), Color(Ink.CREAM, 0.7))
+	draw_rect(Rect2(r.position, Vector2(w * _trail, r.size.y)), Color(Ink.CREAM, 0.7))
 	var fill: Color = Ink.CREAM if fight.state == BossFight.State.TRANSITION else Ink.VERMILION
-	draw_rect(Rect2(r.position, Vector2(w * fight.hp_frac(), BAR_H)), fill)
+	draw_rect(Rect2(r.position, Vector2(w * fight.hp_frac(), r.size.y)), fill)
 	for p: BossSpec.Phase in fight.spec.phases:
 		if p.hp_below < 1.0:
 			var x: float = r.position.x + w * p.hp_below
-			draw_line(Vector2(x, TOP - 5.0), Vector2(x, TOP + BAR_H + 5.0), Ink.INK, 3.0)
-	if crest != null:
-		_crest(Vector2(r.position.x - CREST_GAP - CREST_R, TOP + BAR_H * 0.5 + 6.0))
+			var over: float = lerpf(5.0, 2.0, k)
+			draw_line(Vector2(x, r.position.y - over), Vector2(x, r.end.y + over), Ink.INK, 3.0)
+	if crest != null and k < 1.0:
+		var mid: float = TOP + BAR_H * 0.5 + 6.0 - CREST_UP * k
+		_crest(Vector2(r.position.x - CREST_GAP - CREST_R, mid))
+	if k >= 1.0:
+		return
 	var title: String = tr(String(fight.spec.id).to_upper())
-	_word(r.position + Vector2(0, -8), title, 20, 6)
+	_word(r.position + Vector2(0, -8 - PAPER_GROW.z * k), title, 20, 6)
 	var mark: String = "%d / %d" % [fight.phase + 1, fight.spec.phases.size()]
 	var shift: float = 2.0 * float(_count_px - COUNT_PX)
-	_word(r.position + Vector2(w - 40.0 - shift, -8), mark, _count_px, 5)
+	_word(r.position + Vector2(w - 40.0 - shift, -8 - PAPER_GROW.z * k), mark, _count_px, 5)
 
 
 ## The phase count's font px under `profile` (the compact HUD = the handheld rows).
