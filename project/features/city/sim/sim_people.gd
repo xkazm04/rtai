@@ -9,6 +9,7 @@ var _solid: CitySimSolid
 var _flow: CitySimFlow
 var _body: CitySimBody
 var _cops: CitySimCops
+var _yield: CitySimPeopleYield  # n45: set_traffic(1)
 var _dx: float = 0.0
 var _dy: float = 0.0
 var _spd: float = 0.0
@@ -29,6 +30,7 @@ func _init(
 	_body = body
 	_cops = CitySimCops.new(state, flow, police)
 	_solid = CitySimSolid.new(state)
+	_yield = CitySimPeopleYield.new(state, hash_grid)
 
 
 func ped(i: int, dt: float) -> void:
@@ -50,6 +52,7 @@ func ped(i: int, dt: float) -> void:
 		_riot(i, x, y, dt)
 	else:
 		_walk(i, x, y)
+		_give_way(i, dt)
 	_move(i, x, y, dt)
 
 
@@ -157,7 +160,20 @@ func cop_walk(i: int, dx: float, dy: float, spd: float, dt: float) -> void:
 	_walk(i, x, y)
 	if _spd > 0.0:
 		_spd = spd
+	_give_way(i, dt)
 	_move(i, x, y, dt)
+
+
+## n45: held by a car or a kerb prop he stands, then turns back (CityCore::ped_yield).
+func _give_way(i: int, dt: float) -> void:
+	if not _s.tidy:
+		return
+	var does: int = _yield.step(i, _dx, _dy, _spd, dt)
+	if does != CitySimPeopleYield.GO:
+		_spd = 0.0
+	if does == CitySimPeopleYield.BACK:
+		_dx = -_dx
+		_dy = -_dy
 
 
 ## Integrate, then (tier A only) separate from people and push out of solid cells.

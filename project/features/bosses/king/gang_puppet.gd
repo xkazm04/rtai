@@ -30,11 +30,16 @@ static func turn(a: float) -> Transform2D:
 	return Transform2D(Vector2(cos(a), sin(a) / k), Vector2(-sin(a) * k, cos(a)), Vector2.ZERO)
 
 
-## `row` = the drawn legs' row (KingLegsCard), -1 = its own choice.
-func before(rig: CutRig, pose: PackedFloat32Array, row: int) -> void:
+## The size and the arms the rig was built with, before anybody bends it.
+static func remember(rig: CutRig) -> void:
 	if not rig.has_meta(SCALE):
 		rig.set_meta(SCALE, rig.scale.x)
 		rig.set_meta(ENDON, rig.plan.endon_below)
+
+
+## `row` = the drawn legs' row (KingLegsCard), -1 = its own choice.
+func before(rig: CutRig, pose: PackedFloat32Array, row: int) -> void:
+	remember(rig)
 	var size: float = rig.get_meta(SCALE)
 	var endon: float = rig.get_meta(ENDON)
 	rig.plan.endon_below = endon if pose[GangPoses.SHARE] < 0.1 else 0.0
@@ -46,7 +51,6 @@ func before(rig: CutRig, pose: PackedFloat32Array, row: int) -> void:
 
 ## `over` = the fist is drawn over his own head: it strikes, and its shoulder is the near one.
 func lay(rig: CutRig, pose: PackedFloat32Array, over: bool) -> void:
-	_look(rig)
 	if pose[GangPoses.SHARE] < 0.02:
 		return
 	_trunk(rig, pose)
@@ -61,7 +65,7 @@ func lay(rig: CutRig, pose: PackedFloat32Array, over: bool) -> void:
 
 ## The guard's head strip is drawn looking LEFT where RigHeadCard takes every strip to look right
 ## (his legs do): as shipped he looks away from whoever he walks at.
-static func _look(rig: CutRig) -> void:
+static func look(rig: CutRig) -> void:
 	if rig.head_card != null:
 		rig.head_card.flip_h = not rig.head_card.flip_h
 

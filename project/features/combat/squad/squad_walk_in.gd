@@ -25,6 +25,7 @@ var picture: Vector2 = PICTURE_M
 ## Where the drawn street ends past the block's seam (INF: nothing there). Only a window too wide
 ## for the block needs it.
 var far_x: float = INF
+var berths: SquadWalkInBerths = SquadWalkInBerths.new()
 
 
 ## null with the flag off: every hook is `if walk_in != null`.
@@ -82,17 +83,71 @@ func spot(at: Vector2, rivet: Vector2, ground: Rect2) -> Vector2:
 
 
 ## Puts a man who has just joined where he comes from. `free` finds the open ground at a spot
-## (Vector2 -> Vector2); `asked` is the spot his mode picked, nothing pushed yet.
-func enter(foe: Fighter, asked: Vector2, arena: CombatArena, free: Callable) -> void:
+## (Vector2 -> Vector2); `asked` is the spot his mode picked, nothing pushed yet. `of_block`: it is
+## one of the few points every man of a block shares, so he may as well come from the other end.
+func enter(
+	foe: Fighter, asked: Vector2, arena: CombatArena, free: Callable, of_block: bool = false
+) -> void:
 	var pit: EnemyPit = arena.squad_ai.pit
 	var rivet: Vector2 = arena.rivet.pos
-	if outside(foe.pos, rivet):
+	var alone: bool = SquadWalkInBerths.alone(foe.pos, foe, arena)
+	if not of_block and alone and outside(foe.pos, rivet):
 		return
 	var ground: Rect2 = pit.bounds
-	var at: Vector2 = spot(foe.pos, rivet, ground)
-	if not outside(at, rivet) and is_finite(far_x) and pit.tactics != null:
+	var out: Vector2 = _way(foe, asked, arena, of_block)
+	var found: Vector2 = _berth(foe, out, arena, ground, free)
+	if not found.is_finite() and is_finite(far_x) and pit.tactics != null:
 		ground.end.x = maxf(ground.end.x, far_x - foe.radius_m)
-		at = spot(foe.pos, rivet, ground)
+		found = _berth(foe, out, arena, ground, free)
+	if not found.is_finite():
+		found = _anywhere(foe, rivet, ground, free)
+	foe.pos = found
+	foe.facing = foe.pos.direction_to(rivet)
+	if pit.tactics != null:
+		var stop: float = minf(asked.distance_to(rivet), _gun_m(arena, foe))
+		pit.tactics.entry.send(foe, stop, arena.squad_ai)
+
+
+## The side of the picture he comes in over: the nearest to the spot his mode picked, or, for a
+## street wave, the other end of the street in turn.
+func _way(foe: Fighter, asked: Vector2, arena: CombatArena, of_block: bool) -> Vector2:
+	var pit: EnemyPit = arena.squad_ai.pit
+	var rivet: Vector2 = arena.rivet.pos
+	berths.back_m = 0.0
+	var off: Vector2 = spot(foe.pos, rivet, pit.bounds) - rivet
+	if SquadApproach.street(pit):
+		off = Vector2(asked.x - rivet.x if of_block else off.x, 0.0)
+	var share: Vector2 = off / reach()
+	var across: bool = absf(share.x) >= absf(share.y)
+	var out: Vector2 = Vector2(signf(off.x), 0) if across else Vector2(0, signf(off.y))
+	if out == Vector2.ZERO:
+		out = Vector2.RIGHT
+	if not of_block or not SquadApproach.street(pit):
+		return out
+	var behind: Vector2 = rivet - out * (reach().x + SquadWalkInBerths.ROW_M)
+	var open: bool = pit.bounds.has_point(Vector2(behind.x, pit.bounds.get_center().y))
+	return berths.way(out, foe, arena.squad_ai, open)
+
+
+## The first place on that side with nobody near it; INF when there is none.
+func _berth(
+	foe: Fighter, out: Vector2, arena: CombatArena, ground: Rect2, free: Callable
+) -> Vector2:
+	var rivet: Vector2 = arena.rivet.pos
+	var edge: Vector2 = reach() + Vector2.ONE * SLACK_M
+	for back: float in [berths.back_m, 0.0]:
+		var from: Vector2 = edge + Vector2.ONE * back
+		for at: Vector2 in SquadWalkInBerths.places(out, from, foe.pos, rivet, ground):
+			# A place he is pushed out of is a prop's: the gap beside it may have no way out.
+			var found: Vector2 = free.call(at)
+			if found.distance_to(at) < SLACK_M and SquadWalkInBerths.alone(at, foe, arena):
+				return at
+	return Vector2.INF
+
+
+## The nearest ground outside the picture, mates or not.
+func _anywhere(foe: Fighter, rivet: Vector2, ground: Rect2, free: Callable) -> Vector2:
+	var at: Vector2 = spot(foe.pos, rivet, ground)
 	var out: Vector2 = foe.pos.direction_to(at)  # along one axis: `spot` moves him on his own line
 	var found: Vector2 = free.call(at)
 	for k: int in TRIES:
@@ -100,11 +155,7 @@ func enter(foe: Fighter, asked: Vector2, arena: CombatArena, free: Callable) -> 
 			break
 		at = (at + out * STEP_M).clamp(ground.position, ground.end)
 		found = free.call(at)
-	foe.pos = found
-	foe.facing = foe.pos.direction_to(rivet)
-	if pit.tactics != null:
-		var stop: float = minf(asked.distance_to(rivet), _gun_m(arena, foe))
-		pit.tactics.entry.send(foe, stop, arena.squad_ai)
+	return found
 
 
 static func _gun_m(arena: CombatArena, foe: Fighter) -> float:

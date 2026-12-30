@@ -2,7 +2,9 @@ extends GutTest
 ## n45 --road-ahead-n45: a run whose roads were chosen with the seam in the picture replays from
 ## its tape to the same state: where the chosen block starts comes from the sim alone.
 
-const SEED: int = 10
+## A seed whose fight cuts a block in the picture. If the way a wave runs in changes, look for
+## another: 1, 3 and 7 of the first seven do today.
+const SEED: int = 7
 
 var _guard: TestStateGuard
 

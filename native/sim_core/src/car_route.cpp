@@ -69,12 +69,13 @@ void CityCore::car_plan(Car &c, double tgx, double tgy) {
 		double icy = std::floor(ay / 8.0) * 8.0 + 4.0;
 		int pick = car_pick(c, icx, icy, tgx, tgy);
 		ndir_[i] = pick;
-		jx_[i] = icx;
-		jy_[i] = icy;
 		if (tidy_) {
 			t1_[i] = (double)c.d;
-			t2_[i] = sx_[i] = 0.0;
+			if (jx_[i] != icx || jy_[i] != icy) t2_[i] = 0.0;  // another way at the same one keeps its wait
+			sx_[i] = 0.0;
 		}
+		jx_[i] = icx;
+		jy_[i] = icy;
 		nlane_[i] = ((pick == 0 || pick == 2) ? icy : icx) + LANE_OFF[pick];
 	} else if (dead_end(tc) && (!c.tidy || tidy_turn_back(c))) {
 		double centre = lane_[i] - LANE_OFF[c.d];

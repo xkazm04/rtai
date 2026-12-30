@@ -9,9 +9,7 @@ func after_each() -> void:
 
 
 func _flags(body: String) -> void:
-	var args: Array[String] = ["--stand-n44=on", "--walk-collar-n45=on", "--collar-rest-n45=on"]
-	args.append("--armed-body-n45=" + body)
-	LaunchArgs.parse(PackedStringArray(args))
+	LaunchArgs.parse(PackedStringArray(["--stand-n44=on", "--armed-body-n45=" + body]))
 
 
 ## Every walk and run grid with the gun painted in that changed.
@@ -33,7 +31,7 @@ func test_his_walk_and_run_with_a_gun_are_his_bare_stride() -> void:
 	for own: String in _grids():
 		var body: String = RivetStand.sheet(own)
 		assert_string_ends_with(body, "_body.png")
-		assert_eq(RivetCollar.strip(body), own)
+		assert_eq(RivetArmedBody.strip(body), own)
 		assert_eq(_size(body), _size(own), own)
 		var fast: bool = RivetWalk.is_run(own)
 		var bare: String = own.get_base_dir().path_join(RivetWalk.RUN if fast else RivetWalk.STRIP)
@@ -120,19 +118,6 @@ func test_he_changes_the_magazine_in_his_own_helmet() -> void:
 				assert_eq(now.at, was.at, own)
 				assert_ne(now.points, was.points, own)
 				assert_eq(RivetLevel.size(own, 0), RivetLevel.size(own, 2), own)
-
-
-## From a gun's twin he goes into a guard with the steel collar he had; from a shipped strip not.
-func test_the_guard_keeps_the_collar_he_came_with() -> void:
-	_flags("on")
-	var rig: CutRig = add_child_autofree(CutRig.new())
-	var guard: String = RivetStrips.DIR + "p70/rivet_guard.png"
-	for gun: String in ["pistol", "gatling"]:
-		var card: Sprite2D = add_child_autofree(Sprite2D.new())
-		RivetCollar.put(rig, card, "%sp70/rivet_eq_%s.png" % [RivetStrips.DIR, gun])
-		RivetCollar.put(rig, card, guard)
-		var steel: bool = card.texture.resource_path != guard
-		assert_eq(steel, gun == "pistol", gun)
 
 
 func _size(path: String) -> Vector2:

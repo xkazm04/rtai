@@ -1,9 +1,12 @@
 extends Node
 ## n45 walk-in: how a wave arrives and how hard it is, over many seeds in one process.
-##   node tools/dev/run.mjs walk_in_probe --mode=gauntlet --seeds=10 --waves=3 --out=<file.json>
-##        [--first=1] [--bot=average] [--picture=22.2x13.3] [--walk-in-n45=on]
+##   node tools/dev/run.mjs walk_in_probe --mode=gauntlet,late,survival --seeds=10 --out=<file.json>
+##        [--waves=3] [--first=1] [--bot=average] [--picture=22.2x13.3] [--walk-in-n45=on]
+## `late` is the gauntlet's waves 6 to 8; `survival` plays two waves.
 ## A row a wave: arrivals, how many of them stood in the picture (`popped`), seconds to the first
-## hostile round and the first hurt, the wave's length, Rivet's health at its end.
+## hostile round and the first hurt, the wave's length, Rivet's health at its end, and how bunched
+## the wave came (`crowd`, WalkInCrowd). `node tools/squad/crowd.mjs <off.json> <on.json>`
+## puts the rows of two runs side by side.
 
 const KNOWN_FLAGS: PackedStringArray = [
 	"--mode", "--seeds", "--first", "--waves", "--out", "--bot", "--picture", "--start-wave"
@@ -13,6 +16,7 @@ const BOT: String = "res://features/gauntlet/bot/gauntlet_bot.gd"
 
 
 class Row:
+	var mode: String
 	var seed: int
 	var wave: int
 	var tick: int
@@ -27,9 +31,11 @@ class Row:
 	var hp: float
 	var hp_end: float = -1.0
 	var kinds: Dictionary[String, int] = {}
+	var crowd: WalkInCrowd = WalkInCrowd.new()
 
 	func to_dict() -> Dictionary:
 		return {
+			"mode": mode,
 			"seed": seed,
 			"wave": wave,
 			"tick": tick,
@@ -44,10 +50,12 @@ class Row:
 			"hp": snappedf(hp, 0.1),
 			"hp_end": snappedf(hp_end, 0.1),
 			"kinds": kinds,
+			"crowd": crowd.to_dict(),
 		}
 
 
 var _half: Vector2
+var _mode: String
 var _rows: Array[Row] = []
 
 
@@ -56,8 +64,9 @@ func _ready() -> void:
 	var size: PackedStringArray = args.text("--picture", "22.2x13.3").split("x")
 	_half = Vector2(size[0].to_float(), size[1].to_float())
 	var first: int = args.text("--first", "1").to_int()
-	for seed_value: int in range(first, first + args.text("--seeds", "10").to_int()):
-		_play(args, seed_value)
+	for mode: String in args.text("--mode", "gauntlet").split(","):
+		for seed_value: int in range(first, first + args.text("--seeds", "10").to_int()):
+			_play(args, mode, seed_value)
 	var out: Array[Dictionary] = []
 	for row: Row in _rows:
 		out.append(row.to_dict())
@@ -66,12 +75,13 @@ func _ready() -> void:
 	get_tree().quit(0 if ok else 1)
 
 
-func _play(args: ArenaArgs, seed_value: int) -> void:
+func _play(args: ArenaArgs, mode: String, seed_value: int) -> void:
+	_mode = mode
 	var c: WaveCase = WaveCase.new()
-	c.mode = StringName(args.text("--mode", "gauntlet"))
+	c.mode = &"survival" if mode == "survival" else &"gauntlet"
 	c.seed = seed_value
-	c.waves = args.text("--waves", "3").to_int()
-	c.start_wave = args.text("--start-wave", "1").to_int()
+	c.waves = args.text("--waves", "2" if mode == "survival" else "3").to_int()
+	c.start_wave = args.text("--start-wave", "6" if mode == "late" else "1").to_int()
 	c.waves += c.start_wave - 1
 	c.profile = StringName(args.text("--bot", "average"))
 	var pilot: GauntletPilot = (load(BOT) as GDScript).new()
@@ -81,6 +91,8 @@ func _play(args: ArenaArgs, seed_value: int) -> void:
 		@warning_ignore("return_value_discarded")
 		play.waves.walk_in.set_picture(SquadWalkIn.packed(_half))
 	var open: Dictionary[int, Row] = {}
+	@warning_ignore("return_value_discarded")
+	(play.session.stage.arena as GauntletCombat).rivet_contact.connect(_blow.bind(play, open))
 	var seen: Dictionary[int, bool] = {}
 	while not play.over() and play.session.tick() < MAX_TICKS:
 		play.step()
@@ -100,13 +112,26 @@ func _watch(play: WavePlay, open: Dictionary[int, Row], seen: Dictionary[int, bo
 			if not seen.has(foe.id):
 				seen[foe.id] = true
 				_came(open[n], foe, arena.rivet.pos)
+		if open[n].seconds < 0.0:
+			var age: int = play.session.tick() - open[n].tick
+			var roster: EnemyRoster = arena.squad_ai.pit.roster
+			open[n].crowd.sample(wave, arena.rivet.pos, _half, age, roster)
 	for n: int in open:
 		if open[n].seconds < 0.0:
 			_note(open[n], play, arena)
 
 
+func _blow(
+	victim: Fighter, counter: StringName, play: WavePlay, open: Dictionary[int, Row]
+) -> void:
+	if counter == &"hits_melee":
+		for n: int in open:
+			open[n].crowd.struck(victim, play.session.tick())
+
+
 func _open_row(play: WavePlay, n: int) -> Row:
 	var row: Row = Row.new()
+	row.mode = _mode
 	row.seed = play.run.seed
 	row.wave = n
 	row.tick = play.session.tick()

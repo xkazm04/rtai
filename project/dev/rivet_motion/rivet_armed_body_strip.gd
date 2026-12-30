@@ -4,7 +4,7 @@ extends Node
 ## `--gun=<pistol|gloria|machine_pistol>`. `--sheets=<abs dir>` saves one picture a view (a row a
 ## heading, a column a moment of SHOTS) and quits; without it (a film) the last view goes round.
 ## node tools/dev/run.mjs res://dev/rivet_motion/rivet_armed_body_strip.tscn --windowed
-##   --view=tilt70,tilt --sheets=<dir> --n44=on --walk-collar-n45=on --armed-body-n45=on
+##   --view=tilt70,tilt --sheets=<dir> --n44=on --armed-body-n45=on
 
 const NEEDS_WINDOW: bool = true
 const RUN_TICKS: int = 216000

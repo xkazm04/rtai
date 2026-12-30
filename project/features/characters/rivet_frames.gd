@@ -190,7 +190,7 @@ static func release(rig: CutRig) -> void:
 
 
 static func _build(rig: CutRig, card: Sprite2D, path: String) -> void:
-	RivetCollar.put(rig, card, path)  # set_strip, n45
+	set_strip(card, path)
 	if rig.body.has_meta(HID):
 		return
 	var hid: Array[CanvasItem] = []

@@ -16,6 +16,8 @@ var dropped: int = 0
 ## Extra solid rects (world m) stamped as C_PROP into every chunk adopted: the arena's walls and
 ## cover on the city block, so the sim's thrown dead stop at the kerb barrier (n9 item 4).
 var solids: Array[Rect2] = []
+## n45: the cells of the cars that stand on the street (boot: CityCarCells), stamped the same way.
+var standing: Array[Rect2] = []
 ## w07 VC-16 (--props-break): knocked props leave the cells (null = off, the cells as baked).
 var edits: CityEdits = null
 var _source: ChunkSource
@@ -76,7 +78,8 @@ func adopt(key: Vector2i, chunk: CityChunk) -> void:
 	if chunk == null:
 		return
 	var cells: PackedByteArray = edits.cells(chunk) if edits != null else chunk.cells
-	_sim.stamp_chunk(key.x, key.y, chunk.tiles, with_solids(key, cells, solids))
+	cells = with_solids(key, with_solids(key, cells, solids), standing)
+	_sim.stamp_chunk(key.x, key.y, chunk.tiles, cells)
 	_resident[key] = chunk
 	_keys_stale = true
 	stamped += 1
@@ -87,6 +90,16 @@ func restamp(key: Vector2i) -> void:
 	if _resident.has(key):
 		adopt(key, _resident[key])
 		stamped -= 1
+
+
+## n45: `rects` stand on the street now, not `standing`: the chunks under both are stamped again.
+func set_standing(rects: Array[Rect2]) -> void:
+	var touched: Dictionary[Vector2i, bool] = {}
+	for r: Rect2 in standing + rects:
+		touched[Vector2i((r.position / SimConst.CHUNK_M).floor())] = true
+	standing = rects
+	for key: Vector2i in touched:
+		restamp(key)
 
 
 ## Forces one chunk out (a bench churn): the next update() stamps it again.

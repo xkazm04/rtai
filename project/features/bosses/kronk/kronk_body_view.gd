@@ -40,6 +40,7 @@ var _tick: int = -1
 var _hop: float = 0.0
 var _beats: KronkBeats = KronkBeats.new()
 var _seen: KronkSeen = null
+var _cult: KronkCult = null
 
 
 func _ready() -> void:
@@ -58,6 +59,7 @@ func _ready() -> void:
 	_air.z_index = 2
 	add_child(_ground)
 	add_child(_air)
+	_cult = KronkCult.attach(self, _ground)
 	_seen = KronkSeen.attach(self, _ground, _air)
 	var errs: Array[Error] = [_ground.draw.connect(_draw_ground), _air.draw.connect(_draw_air)]
 	assert(errs.all(func(e: Error) -> bool: return e == OK))
@@ -79,6 +81,8 @@ func _process(_delta: float) -> void:
 	_tick = fight.now()
 	if ticks > 0:  # a held frame (hit-stop) steps nothing
 		_walk(mini(ticks, 6))
+		if _cult != null:
+			_cult.step(ticks)
 	_air.modulate.a = 1.0 - SEE_THROUGH * 0.7 * hides_rivet()
 	_ground.queue_redraw()
 	_air.queue_redraw()
@@ -136,7 +140,8 @@ func _draw() -> void:
 			_transfer.apply(_trunk, fight)
 		_trunk.draw(self, _sheet, src, Rect2(top_left, size))
 		paint.pins = _trunk.pins
-	paint.cultists(self, standing_adds(), fight.body.pos.y, false)
+	if _cult == null:
+		paint.cultists(self, standing_adds(), fight.body.pos.y, false)
 
 
 ## 0..1: Rivet stands behind the drawn body (KronkCarriage.hides): it is drawn see-through.
@@ -182,7 +187,8 @@ func _draw_ground() -> void:
 	paint.quake(_ground, moves().stride, moves().tuning)
 	if _seen == null:
 		plates.draw(_ground, fight.now(), KronkDraw.PX, false)
-	paint.cultists(_ground, standing_adds(), fight.body.pos.y, true)
+	if _cult == null:
+		paint.cultists(_ground, standing_adds(), fight.body.pos.y, true)
 	_steps.draw(_ground, fight.now(), KronkDraw.PX, KronkDraw.INK, DUST)
 	paint.shadow(_ground, fight.body.pos, _hop)
 	if _seen == null:
@@ -198,3 +204,8 @@ func _draw_air() -> void:
 		return paint.crane(_air, fight, sway)
 	paint.arms(_air, fight, sway)
 	KronkRing.draw(_air, fight, moves().halo, false)
+
+
+## The takes' probe row (project/dev/n37_torque): his cultists and their boots.
+func take_row() -> Dictionary:
+	return {"cult": KronkCult.row(self)}

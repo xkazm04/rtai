@@ -1,14 +1,14 @@
 class_name RivetArmedBody
 extends RefCounted
 ## n45 armed-body (`--armed-body-n45`): Rivet with a gun in his hand is the bare Rivet: his helmet,
-## steel collar and build, standing and firing, for the guns held longest (tools/art/
+## painted neck and build, standing and firing, for the guns held longest (tools/art/
 ## rivet_armed_body.py). Each strip of theirs has a twin with the gun and its muzzle in the same
 ## cells; only the texture drawn changes, so every table stays keyed by the strip's own path.
-## Needs `--walk-collar-n45`, whose bare stand the twins are made from. Off, his shipped strips.
-## n45 armed-walk: walking and running too (tools/art/rivet_armed_walk.py): the bare stride in steel
-## with the gun arm of the armed grid, in the armed grid's cells, so his gun and its muzzle stay.
-## A magazine is changed in his own helmet and hoop (tools/art/rivet_armed_reload.py).
-## Render only.
+## Needs `--stand-n44`, whose bare stand he has. Off, his shipped strips. Render only.
+## n45 armed-walk: walking and running too (tools/art/rivet_armed_walk.py): the bare stride with the
+## gun arm of the armed grid, in the armed grid's cells, so his gun and its muzzle stay. A magazine
+## is changed in his own helmet (tools/art/rivet_armed_reload.py). All of them come from the bare
+## sheets named in tools/art/rivet_armed_bare.py.
 
 const FLAG: String = "--armed-body-n45"
 const ARTS: PackedStringArray = ["p70", "p55"]
@@ -70,7 +70,7 @@ static var _twins: Dictionary[String, String] = {}
 
 
 static func on() -> bool:
-	return LaunchArgs.on(FLAG) and RivetCollar.on()
+	return LaunchArgs.on(FLAG) and RivetStand.on()
 
 
 ## The twin drawn for the strip `path`; empty for a sheet without one or with the lane off.
