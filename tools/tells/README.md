@@ -10,6 +10,8 @@ node tools/tells/tells.mjs score                                      # the tabl
 node tools/dev/run.mjs project/dev/tell_reader/tell_census.tscn       # which foes the gauntlet sends most
 ```
 
+**Off and on.** `--with=--<switch>=on` adds flags to the fight; give each arm and seed its own `--out`.
+
 **The twenty.** Ten from wind-ups (a quarter in, half, four ticks or fewer left, in turn) out of at least eight blows that
 really came; five in the recovery, 20 ticks after a blow; five walking or waiting. In those last ten nobody of the kind winds
 up, strikes or begins within ten ticks. The blow itself is taken (`blow_*.jpg`) but never asked. The seed fixes choice and order.

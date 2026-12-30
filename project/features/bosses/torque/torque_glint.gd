@@ -33,6 +33,9 @@ const FLASH_TICKS: int = 8
 
 
 static func tip(card: TorqueCard, fallback: Vector2) -> Vector2:
+	var drawn: Vector2 = TorqueTells.tip(card)  # n45: a wind-up with a drawing of its own
+	if drawn.is_finite() and card.visible:
+		return drawn
 	if (
 		card == null
 		or not card.visible

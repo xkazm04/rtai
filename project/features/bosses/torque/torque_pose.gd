@@ -20,6 +20,12 @@ var showing_opening: bool = false
 
 
 func read(f: BossFight) -> void:
+	_read(f)
+	if f.brain != null and TorqueLowFists.on():
+		TorqueLowFists.repose(self, f)
+
+
+func _read(f: BossFight) -> void:
 	row = -1
 	showing_opening = false
 	turn = 0.0
@@ -96,9 +102,14 @@ func _wait(f: BossFight, moves: TorqueMoves) -> void:
 
 func _wind(f: BossFight, side: float) -> void:
 	var a: BossAttack = f.attack
+	var low: bool = TorqueLowFists.on() and TorqueTells.LOAD.has(a.id)
 	var set_k: float = smoothstep(0.0, float(SET_TICKS), float(f.t))
 	var tension: float = float(f.t) / float(a.windup)
 	var load_k: float = 0.25 + 0.55 * set_k + 0.2 * tension
+	if low:  # n45: an arm drawn back for each of them
+		var to: Vector2 = TorqueTells.load_of(f, Vector2(0.0, 1.0))
+		_load_weight(TorqueCard.REAR, side, load_k, to.x, to.y)
+		return
 	match a.id:
 		&"jab", TorqueShove.ID:  # small and high, elbow in (n40: the shove too)
 			_load_weight(TorqueCard.TUCK, side, load_k, 0.12, 1.07)

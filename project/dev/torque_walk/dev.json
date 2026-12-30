@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "02",
+  "purpose": "n45 torque-walk: every state of Torque in five facings, off and on, drawn without a window, and how far apart the outlines of his wind-ups are",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "docs/night/2026-12-30/n45-torque-walk/REPORT.md"
+  ]
+}
