@@ -127,7 +127,8 @@ static func _arm(blind: bool) -> Dictionary:
 
 ## Three sim cars in the parked car's lane, 13 / 20 / 27 m behind it at 12 m/s: their slots. (n45:
 ## at 34 and 48 m they stood before the junction, and with a car waiting ahead they turn off there.
-## They pull out only with 56 m of free road against them: passed after 14.3, 45.0 and 58.2 s.)
+## They pull out only with 56 m of free road against them: passed after 14.3, 45.0 and 58.2 s;
+## the traffic before --traffic-n45 needed 8.3 and 14.6 s for two of them, the third stayed.)
 static func _lane_cars(city: CitySystem, parked: Vector2) -> Array[int]:
 	var slots: Array[int] = []
 	for back: float in [13.0, 20.0, 27.0]:

@@ -7,7 +7,8 @@ extends Scenario
 
 const BEFORE: String = "1111b382a4df6c875c9e75718faa4c281cbd340b947ab5905982691691f8bbb2"
 ## n45 yes-live: 1eefa04f with --n45=off. --traffic-n45 moves the passers-by (they wait for a car at
-## the kerb and appear elsewhere); every beat, checkpoint, kill and shot stays on its tick.
+## the kerb and appear elsewhere). Same: the five checkpoints' ticks, the end (19109), the totals of
+## kills, shots and deaths, the pay. Not the same: 1071 changes of the pad's input, before 1057.
 const PROMOTED: String = "1064666491389bcdc56ada3d9c0a5e1a930433c774cd05ee879e3b4f7349afaf"
 const EVIDENCE_FILE: String = "quest1-input.json"
 const TIMEOUT_TICKS: int = 25 * 60 * SimClock.TICK_RATE
