@@ -906,6 +906,24 @@
       "sim": false,
       "status": "live"
     },
+    "chase_clean_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 chase-clean",
+      "default": "off",
+      "flag": "--chase-clean-n45",
+      "kind": "experiment",
+      "lane": "n45-chase-clean",
+      "note": "In a police chase a cruiser stops short of the car before it, a roadblock's cruisers stand apart, and officers walk round a car somebody left.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "chase_probe": {
       "added": "2026-12-13",
       "area": "07",

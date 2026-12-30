@@ -123,6 +123,30 @@ func test_a_body_that_changes_hands_does_not_pop() -> void:
 	assert_eq(_watch(200, at), [] as Array[StringName])
 
 
+func test_two_men_side_by_side_who_change_hands_do_not_pop() -> void:
+	var spots: Array[Vector2] = [Vector2(5.0, 5.0), Vector2(6.4, 5.0), Vector2(7.8, 5.0)]
+	var at: Callable = func(tick: int) -> DoctorSample:
+		var men: Array[DoctorThing] = []
+		for i: int in 3:  # the fight takes them in the other order
+			var k: int = i if tick < 100 else [1, 0, 2][i]
+			men.append(_man("crowd %d" % k if tick < 100 else "foe %d" % k, spots[k]))
+		return _picture(tick, [], men)
+	assert_eq(_watch(200, at), [] as Array[StringName])
+
+
+func test_a_number_given_to_the_next_man_out_of_a_car_is_no_jump() -> void:
+	var at: Callable = func(tick: int) -> DoctorSample:
+		var one: DoctorThing = _man(
+			"crowd 9", Vector2(-9.0, 5.0) if tick < 100 else Vector2(8.0, 0.0)
+		)
+		one.fades = tick >= 100 and tick < 130
+		var men: Array[DoctorThing] = [one]
+		if tick >= 100:
+			men.append(_man("foe 3", Vector2(-9.0, 5.0)))
+		return _picture(tick, [], men)
+	assert_eq(_watch(200, at), [] as Array[StringName])
+
+
 func test_a_fault_first_seen_at_the_edge_gets_a_better_still_later() -> void:
 	var seen: Rect2 = Rect2(-20.0, -11.0, 40.0, 22.0)
 	for x: float in [19.0, 18.8, 12.0, 2.0]:

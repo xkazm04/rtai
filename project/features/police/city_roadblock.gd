@@ -13,6 +13,12 @@ const DX: Array[float] = [1.0, 0.0, -1.0, 0.0]
 const DY: Array[float] = [0.0, 1.0, 0.0, -1.0]
 const TILE_M: float = 8.0
 const MOVE_M: float = 3.0
+## n45: a cruiser is 4.9 m long and 2.1 m wide; the block looks this far on for room, and needs
+## this much road free of cars.
+const APART_M: float = 5.0
+const HALF_WIDTH_M: float = 1.1
+const ROOM_M: int = 24
+const CLEAR_M: float = 5.5
 
 ## Cars per level (index 0..3), the delay, the junction search window and the gap past it (m).
 var cars: PackedInt32Array = PackedInt32Array([0, 0, 0, 2])
@@ -23,6 +29,10 @@ var past_m: float = 6.0
 var placed: int = 0
 ## Where the block stands (the road centre between its cars); valid once placed > 0.
 var at: Vector2 = Vector2.ZERO
+## n45 (--chase-clean-n45): the block's cars stand this far from one another, centre to centre, on
+## the nearest piece of the road with room for both ends and no car on it: two on 8 m of road stood
+## in each other. 0: spread evenly over the road's width, wherever that is.
+var apart_m: float = 0.0
 ## n39 --squad-tactics: the unit that gives up a block Rivet got away from (null = one block).
 var follow: CityCordon = null
 var _due: int = -1
@@ -54,7 +64,12 @@ func step(sim: CitySimBackend, tick: int, level: int, rivet: Vector2) -> int:
 	if spot.z < 0.0:
 		return 0
 	at = Vector2(spot.x, spot.y)
-	placed = _park(sim, at, int(spot.z), n)
+	var gap: float = apart_m if apart_m > 0.0 else TILE_M / float(n)
+	if apart_m > 0.0:
+		at = _roomy(sim, int(spot.z), gap * n * 0.5)
+		if not _nobody_on(sim, int(spot.z)):
+			return 0  # n45: the next tick again
+	placed = _park(sim, at, int(spot.z), n, gap)
 	if follow != null and placed > 0:
 		@warning_ignore("return_value_discarded")
 		follow.stood(sim, at, int(spot.z))
@@ -92,10 +107,37 @@ static func _tile(sim: CitySimBackend, t: Vector2i) -> int:
 	return sim.tile_at((float(t.x) + 0.5) * TILE_M, (float(t.y) + 0.5) * TILE_M)
 
 
-## n cars across the road at `c`, nose across the street (perpendicular to d), F_PARKED.
-static func _park(sim: CitySimBackend, c: Vector2, d: int, n: int) -> int:
+## n45: the first place from `at` on, down the road, where `half` metres to either side of its
+## middle are open ground: at the kerb stand cars and props. `at` itself when there is none.
+func _roomy(sim: CitySimBackend, d: int, half: float) -> Vector2:
+	var along: Vector2 = Vector2(DX[d], DY[d])
+	for m: int in ROOM_M:
+		var c: Vector2 = at + along * m
+		if sim.tile_at(c.x, c.y) != sim.tile_at(at.x, at.y):
+			break
+		var open: bool = true
+		for a: float in [-half, 0.5 - half, half - 0.5, half]:
+			for w: float in [-HALF_WIDTH_M, 0.0, HALF_WIDTH_M]:
+				var q: Vector2 = c + along.orthogonal() * a + along * w
+				var code: int = sim.cell_at(q.x, q.y)
+				open = open and code != SimConst.C_VOID and code < SimConst.C_BUILD
+		if open:
+			return c
+	return at
+
+
+## n45: no car stands, or drives, where the block goes.
+func _nobody_on(sim: CitySimBackend, d: int) -> bool:
+	var across: Vector2 = Vector2(DX[d], DY[d]).orthogonal() * apart_m * 0.5
+	var snap: PackedFloat64Array = sim.snapshot()
+	var one: bool = CruiserRoom.is_open(snap, at - across, CLEAR_M)
+	return one and CruiserRoom.is_open(snap, at + across, CLEAR_M)
+
+
+## n cars across the road at `c`, nose across the street (perpendicular to d), F_PARKED; `gap`
+## metres from one to the next.
+static func _park(sim: CitySimBackend, c: Vector2, d: int, n: int, gap: float) -> int:
 	var side: int = (d + 1) % 4
-	var gap: float = TILE_M / float(n)
 	var fl: int = SimConst.F_PROMOTED | SimConst.F_PARKED
 	var out: int = 0
 	for k: int in n:

@@ -26,6 +26,7 @@ var _stale: bool = true
 var _cars: PackedInt32Array = PackedInt32Array()
 var _cars_at: PackedVector2Array = PackedVector2Array()
 var _car_cells: CityCarCells = null  # n45 (--free-spot-n45): the cars he left are solid
+var _room: bool = CruiserRoom.on()  # n45: a police car stops short of what stands
 var _thin_base: int = -1  # night n39: the city's car target while the chase thins it
 
 
@@ -142,9 +143,19 @@ func eject_driver(at: Vector2, away: Vector2, art: int) -> void:
 func set_obstacles(xy: PackedFloat64Array) -> void:
 	if _city.spawner.spots != null:
 		_city.spawner.spots.outside = xy  # n45: no car appears on a service car
+	if _room:
+		_look()
+		xy = CruiserRoom.points(_snap, _cars, _standing_cars()) + xy
 	_city.sim.set_obstacles(with_rivet(xy, _city.target, yield_to_rivet))
 	if _car_cells != null:
 		_car_cells.update(standing, _city)
+
+
+func _standing_cars() -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	for b: VehicleBody in standing:
+		out.append(Vector4(b.pos.x, b.pos.y, b.head.x, b.head.y))
+	return out
 
 
 ## The service cars' hull points `xy`, with Rivet's ground point `at` first when `on` (the sim keeps

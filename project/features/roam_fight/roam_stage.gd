@@ -24,6 +24,10 @@ var sim_cars: Array[Vector4] = []
 ## n43 hunt: those of them that drive, and those that stand.
 var driving_cars: Array[Vector4] = []
 var standing_cars: Array[Vector4] = []
+## n45 (--chase-clean-n45): the service's cars that stand near him (his own, a cruiser whose crew is
+## out, a wreck) are solid on foot, as a kerb car is; empty with the switch off.
+var left_cars: Array[VehicleBody] = []
+var _solid_left: bool = LaunchArgs.on("--chase-clean-n45")
 
 
 ## Binds the stage to `city` (Rivet where the city stands him now), seated by `p_service`. The
@@ -55,6 +59,8 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	if seat == null:
 		follow.steer_by_input = false
 		_see_cars(follow.sim.snapshot())
+		if _solid_left and service != null:
+			left_cars = RoamCars.left(service, arena.rivet.pos)
 		super.step(p_tick, tick_input)
 		return
 	tick = p_tick
@@ -87,6 +93,8 @@ func _collide(p: Vector2) -> Vector2:
 		out = RoamCars.block(sim_cars, arena.rivet.pos, free, r)
 		# One that came to rest over him: he steps out by its side.
 		out = out.move_toward(RoamCars.aside(standing_cars, out, r), BodySettle.CREEP_M)
+	if not left_cars.is_empty():
+		out = RoamCars.past(left_cars, arena.rivet.pos, out, r)
 	return cells.push_out(out, r) if cells != null else out
 
 
@@ -100,6 +108,9 @@ func _collide_hostiles() -> void:
 				h.pos = h.pos.move_toward(out, BodySettle.EASE_M)
 			else:
 				h.pos = RoamCars.push_out(sim_cars, h.pos, h.radius_m)
+			if not left_cars.is_empty():
+				var free: Vector2 = ArenaCars.push_out(left_cars, h.pos, h.radius_m)
+				h.pos = h.pos.move_toward(free, BodySettle.EASE_M)
 			h.pos = cells.push_out(h.pos, h.radius_m) if cells != null else h.pos
 
 

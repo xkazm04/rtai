@@ -72,11 +72,9 @@ func setup(ctx: WorldContext) -> void:
 		search = HeatZone.new() if ladder != null and HeatZone.on() else null
 	patrol = CityPatrol.new(ctx.rng.stream(CityPatrol.STREAM), cops)
 	dispatch = CityDispatch.new(ctx.rng.stream(CityDispatch.STREAM))
-	dispatch.cars = tune.cars
+	dispatch.cars = tune.quest1_cars if quest_meter != null else tune.cars
 	dispatch.delay_ticks = tune.car_delay_ticks
 	dispatch.ring_m = tune.car_ring_m
-	if quest_meter != null:
-		dispatch.cars = tune.quest1_cars
 	roadblock = CityRoadblock.new()
 	roadblock.cars = tune.roadblock_cars
 	roadblock.delay_ticks = tune.roadblock_delay_ticks
@@ -84,6 +82,9 @@ func setup(ctx: WorldContext) -> void:
 	roadblock.past_m = tune.roadblock_past_m
 	roadblock.follow = CityCordon.shipped()  # n39 --squad-tactics (null = off)
 	dispatch.cordon = roadblock.follow
+	if quest_meter == null and CruiserRoom.on():  # n45; quest 1's blocks stay as they are
+		roadblock.apart_m = CityRoadblock.APART_M
+		dispatch.clear_m = CityDispatch.CLEAR_M
 	@warning_ignore("return_value_discarded")
 	ctx.events.pedestrian_struck.connect(_on_struck)
 	@warning_ignore("return_value_discarded")
