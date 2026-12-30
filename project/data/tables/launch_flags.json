@@ -2763,6 +2763,24 @@
         "on"
       ]
     },
+    "king_cars_n45": {
+      "added": "2026-12-30",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 king-cars",
+      "default": "off",
+      "flag": "--king-cars-n45",
+      "kind": "experiment",
+      "lane": "n45-king-cars",
+      "note": "King's throne-car knocks a parked car out of its way instead of driving into it and standing there.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "kings_men_n45": {
       "added": "2026-12-30",
       "area": "05",
