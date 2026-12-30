@@ -37,7 +37,7 @@ See it: `node --test tools/lib/mem_ticket.test.mjs` (about 20 s, no engine, fake
 
 - The test with the gate's older test file, 17 tests: **20 of 20 runs green** in a row.
 - Killed holder and killed next-in-line: the third passes on the same status. Status gone stale mid-wait and
-  longest wait reached: 4 runs start at least 300 ms apart with a 400 ms gap set. A second launch of one run
+  longest wait reached: the four starts spread over at least 900 ms (400 ms gap set; the test checks the span, not each pair). A second launch of one run
   (the nested `--import` case) and a run beside a living holder both get in at the next status write.
 - On the live gate, through normal use by my own unit run: `mem-budget: waiting for its turn before godot
   --import`, and it got in.
