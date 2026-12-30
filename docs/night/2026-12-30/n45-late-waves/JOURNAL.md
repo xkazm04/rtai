@@ -27,3 +27,11 @@ the counts by wave, equal hashes, equal stills, and the slow frames of the same 
 - Looked at the stills and saw my mistake: the soul in these fights is Tonnage, not Ohm. The row I had put down to Ohm's
   bolt is the debris of Tonnage's landing: sixteen paper chips, each five shapes, and seven puffs, sent anew every tick for
   1.75 s after each drop. Now one shape. The change to Ohm's bolt is right too, but no fight measured here shows it.
+- First pairs on the graphics card: seed 1 much better, seed 7 not. Looking into seed 7 showed that my second commit does
+  nothing: the hitch at each wave's start is still there. The new block comes in exactly at the edge of the picture
+  (59.98 m against 60), so there is no hidden time to prepare it in, and I had not measured it before writing the message.
+- Taken back and done from the other end: the block that comes next can be read off the street's own stream (put back at once), so its
+  strokes and art are worked out during the wave before, a piece a frame, into the keeps the drawing uses anyway. First
+  try missed the waves where a road was chosen (the wait began anew); second try has them all: the new block's
+  paint on the start frame fell from 4.5 to 6.5 ms to 0.2 to 0.6 at all eleven wave starts of both seeds (headless).
+  (Without a window the last row of a frame also holds the time up to the next frame, so whole-flush sums there mislead.)

@@ -15,7 +15,6 @@ const CUT: StringName = &"cut"
 ## Block layer items drawn since the start (tests, the journal's count).
 var drawn: int = 0
 var lights: LightLayer
-var ahead: GauntletBlockAhead = GauntletBlockAhead.new()
 var _layers: Array[Node2D] = []
 var _items: Dictionary[GauntletSegment, Array] = {}
 var _rev: int = -1
@@ -38,7 +37,6 @@ func sync(parent: Node2D, window: Array[GauntletSegment], of: Object) -> void:
 			gone.assign(_items[block])
 			for n: Node2D in gone:
 				n.queue_free()
-			ahead.drop(block)
 			@warning_ignore("return_value_discarded")
 			_items.erase(block)
 	for i: int in window.size():
@@ -68,7 +66,6 @@ func _make(block: GauntletSegment) -> Array[Node2D]:
 		n.draw.connect(_paint.bind(n, block, k))
 		out.append(n)
 	GauntletPrintworks.attach(out[0], block, _of as ArenaStage, lights)
-	ahead.hold(block, out.slice(1))
 	return out
 
 
