@@ -123,12 +123,14 @@ func test_warm_asks_a_worker_for_every_strip_of_the_carried_gun() -> void:
 
 func test_a_flat_view_fetches_no_strip() -> void:
 	LaunchArgs.parse(PackedStringArray())
+	_forget([DIR + "rivet_eq_hand_cannon_left.png"] as Array[String])
 	_warm("top", &"hand_cannon")
 	assert_false(StreetStrips.known(DIR + "rivet_eq_hand_cannon_left.png"), "no cards, no strips")
 
 
 func test_strip_prefetch_off_fetches_no_strip() -> void:
 	LaunchArgs.parse(PackedStringArray(["--strip-prefetch=off"]))
+	_forget([DIR + "rivet_eq_machine_pistol_left.png"] as Array[String])
 	_warm("combo", &"machine_pistol")
 	assert_false(StreetStrips.known(DIR + "rivet_eq_machine_pistol_left.png"), "the before")
 
