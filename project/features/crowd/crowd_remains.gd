@@ -51,6 +51,7 @@ func mount(rigs: Node2D, people: MultiMeshInstance2D) -> void:
 	_flat.z_index = people.z_index
 	_flat.texture = people.texture
 	_flat.material = people.material
+	_flat.texture_filter = people.texture_filter
 
 
 ## One view step, before the rigs move on: a body that was in `snap` and is not now is kept.
