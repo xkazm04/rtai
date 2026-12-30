@@ -21,6 +21,12 @@ func _exit_tree() -> void:
 		StreetDeadPlan.solid = _previous_solid
 
 
+func _draw() -> void:
+	super._draw()
+	blocks.ahead.seen_to_m = _view_m().end.x
+	blocks.ahead.step()
+
+
 func _window_changed() -> void:
 	if _static != null:
 		_static.queue_redraw()

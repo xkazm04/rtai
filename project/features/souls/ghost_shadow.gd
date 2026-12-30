@@ -38,7 +38,7 @@ func _draw() -> void:
 	stack.draw(self)
 
 
-static func _disc(stack: DiscPrint, radius_m: float, colour: Color, alpha: float) -> void:
+func _disc(stack: DiscPrint, radius_m: float, colour: Color, alpha: float) -> void:
 	var coat: Color = Color(colour, 1.0 - pow(1.0 - clampf(alpha, 0.0, 0.99), 1.0 / RINGS))
 	var radii: PackedFloat32Array = PackedFloat32Array()
 	for i: int in range(RINGS, 0, -1):

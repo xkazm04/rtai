@@ -55,6 +55,19 @@ static func _hatch(ci: CanvasItem, rect: Rect2) -> void:
 		x += 2.0
 
 
+## The kinds of furniture `block` stands on its street; true: as cover, fitted to its box.
+static func arts(block: GauntletSegment) -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	for row: Dictionary in block.dressing["fixtures"]:
+		var art: String = row["art"]
+		out[art] = false
+	if block.dressing["landmark"] != "barriers":
+		for entry: String in ["high", "low"]:
+			var art: String = block.dressing[entry]
+			out[art] = true
+	return out
+
+
 static func furniture(ci: CanvasItem, block: GauntletSegment) -> void:
 	var deck: Dictionary = block.dressing
 	var road: Rect2 = block.road_bounds(0.0)
