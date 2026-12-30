@@ -8,3 +8,6 @@ script time per drawn frame: people's drawing (`street_cast` `_draw`) 14 %, pape
 triangles anew, for every body and every bystander, every tick.
 **What will be different:** the same picture from shapes cut once. One can tell by the work counts of a frame, by script
 time on one tape with the old and the new files in turn, and by equal pictures at fixed ticks.
+
+**06:30.** Held: it was redrawing. Two surprises: a log line flushed inside the frame, and a shutter that the new wall drew a pixel
+straighter than the old one (found by the stills of seed 3, not by those of seed 7: one seed is not a proof). Numbers in REPORT.md.
