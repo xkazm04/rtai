@@ -4,12 +4,28 @@ extends GutTest
 
 const SHIPPED_N45: Array[String] = [
 	"armed-body",
+	"bar-clear",
 	"blade-swing",
+	"boss-beat",
+	"bystander-steps",
+	"chase-clean",
 	"cop-low",
+	"cult-walk",
+	"free-spot",
+	"guard-poses",
+	"guard-room",
+	"gunner-tell",
+	"kings-men",
+	"kronk-seen",
 	"kronk-sweep",
+	"road-ahead",
+	"roam-health",
+	"small-faults",
 	"street-wrecks",
+	"torque-pin",
 	"torque-walk",
 	"torque-walls",
+	"traffic",
 	"walk-in",
 	"whole-body"
 ]
@@ -43,7 +59,7 @@ func test_a_launch_reads_the_mends_and_records_them() -> void:
 	LaunchArgs.parse([])
 	for id: String in SHIPPED_N45:
 		assert_true(LaunchArgs.on("--%s-n45" % id), id)
-	assert_false(LaunchArgs.on("--boss-beat-n45"))
+	assert_false(LaunchArgs.on("--stumble-n45"))
 	for flag: String in ["--street-wrecks-n45=on", "--torque-walls-n45=on", "--walk-in-n45=on"]:
 		assert_has(ReplayLog.launch_flags(), flag)
 	for night: String in ["--n45=off", "--n44=on"]:
@@ -58,7 +74,7 @@ func test_n45_on_adds_the_other_lanes_and_builds_on_n44() -> void:
 	var out: PackedStringArray = NightUmbrella.expand(
 		PackedStringArray(["--n45=on", "--traffic-n45=off"])
 	)
-	for want: String in ["--n44=on", "--n43=on", "--boss-beat-n45=on", "--traffic-n45=off"]:
+	for want: String in ["--n44=on", "--n43=on", "--stumble-n45=on", "--traffic-n45=off"]:
 		assert_has(out, want)
 	assert_has(out, "--walk-in-n45=on")
 	assert_has(out, "--slide-n44=off")

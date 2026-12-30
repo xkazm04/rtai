@@ -32,9 +32,14 @@ static func park(stage: ArenaStage, a: BossSpec.Arena, origin: Vector2) -> void:
 		return
 	for pk: BossSpec.Parked in a.parked:
 		@warning_ignore("return_value_discarded")
-		stage.vehicles.spawn_parked(
-			pk.kind, clear_of(stage.walls, origin + pk.at, pk.head), pk.head, pk.art
-		)
+		stage.vehicles.spawn_parked(pk.kind, origin + pk.at, pk.head, pk.art)
+
+
+## Once, before anybody reads the record: each parked car's own place on this floor. The drawn car,
+## Torque's solid boxes (TorqueLot) and the room's lamps (BossRoom) all take it from the record.
+static func settle(stage: ArenaStage, a: BossSpec.Arena, origin: Vector2) -> void:
+	for pk: BossSpec.Parked in a.parked:
+		pk.at = clear_of(stage.walls, origin + pk.at, pk.head) - origin
 
 
 ## n45 (--free-spot-n45): `at`, or the nearest place along `head` where a parked car stands in none

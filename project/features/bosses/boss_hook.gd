@@ -26,9 +26,8 @@ var dealt: float = 0.0
 var rivet_hp_min: float = INF
 ## New stuns on the boss body, and those that dazed it (telemetry: Ohm's bolt on the fight).
 var stuns: int = 0
-## Kerf's blink line on the boss script's bodies (bosses.json kerf_line_m).
-var kerf_line: BossKerfLine = BossKerfLine.new()
 var dazes: int = 0
+var kerf_line: BossKerfLine = BossKerfLine.new()  # Kerf's blink line (bosses.json kerf_line_m)
 ## --stance: his stance and Rivet's parry. Null with it off.
 var stance: BossStance = null
 ## Idle and far-away time, flag on or off (telemetry `brain`).
@@ -63,6 +62,7 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	var at: Vector2 = area.rect.get_center() if area != null else stage.arena.rivet.pos
 	var ground: Rect2 = area.rect if area != null else Rect2(at - Vector2(20, 20), Vector2(40, 40))
 	stage.arena.rivet.pos = at + spec.arena.rivet_at
+	BossFloor.settle(stage, spec.arena, at)
 	engage(stage, ctx.rng, spec, at + spec.arena.boss_at, ground)
 	fight.start(maxi(int(_arg(args, "--phase", "1")) - 1, 0))
 	_last_hp = fight.body.hp
