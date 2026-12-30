@@ -113,7 +113,7 @@ saved both retries. Cut the band out with the packer's final mask, so no scrap i
 
 - Lint: all checks pass.
 - Unit, `--changed=int-n45` (it chose the full suite): 8946 passed, 0 failed, 3 skipped.
-- Scenarios, `--changed=int-n45`: still running when this was written; the final state is in the last message. The change is drawing only.
+- Scenarios, `--changed=int-n45`: 59 passed, 0 failed. No digest moved.
 
 ## Written outside my own folders
 
