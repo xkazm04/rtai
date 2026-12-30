@@ -37,7 +37,7 @@ SHEETS = {
 
 def stand(art: str, face: str) -> tuple:
     """His standing figure, its height in sheet texels and its middle off the cell's."""
-    sheet = Image.open(VIEW / art / "stand/rivet_frames_plate.png").convert("RGBA")
+    sheet = Image.open(VIEW / art / "stand/rivet_frames.png").convert("RGBA")
     w, i = sheet.width // 14, FACINGS.index(face)
     cell = sheet.crop((i * w, 0, (i + 1) * w, sheet.height))
     box = cell.getbbox()

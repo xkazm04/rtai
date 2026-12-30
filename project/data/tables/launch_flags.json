@@ -89,7 +89,7 @@
       "flag": "--armed-body-n45",
       "kind": "experiment",
       "lane": "n45-armed-body",
-      "note": "Rivet with a pistol has the bare Rivet's build and neck; held until its sheets are made again without the steel hoop.",
+      "note": "Rivet with a pistol, Gloria or the machine pistol has the bare Rivet's build and neck, standing, walking and running.",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",
