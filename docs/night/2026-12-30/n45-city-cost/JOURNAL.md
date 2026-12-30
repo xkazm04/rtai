@@ -15,3 +15,4 @@
   the noise (4.06 against 4.12 ms, 4.89 against 5.45 ms) and the pairs were run again; (3) `street_ab.mjs compare` called two drives equal when they
   part at tick 0. Mended with a test; every pair in the report was compared byte for byte as well.
 - **Not a cost of the game:** a 28 ms frame of `city_view` at tick 133 in the first windowed run did not come back in the next ones (cold disk).
+- **Pictures told what hashes could not:** the umbrellas (taken back) and one car in 4 to 5 chase stills (open, see the report).
