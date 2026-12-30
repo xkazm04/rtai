@@ -26,6 +26,8 @@ var traffic: int = 0
 var free_spot: int = 0
 ## n45 swing back: the mode each side (a, b) has; they differ only for a planted fault in that rule.
 var swing_back: Vector2i = Vector2i.ZERO
+## n45 city spell: the mode each side (a, b) has, as swing_back.
+var city_spell: Vector2i = Vector2i.ZERO
 ## Officers seen getting out of a car (M_OUT) on side a: a run without one proves nothing.
 var got_out: int = 0
 var result: Dictionary = {}
@@ -35,8 +37,8 @@ func run(a: CitySimBackend, b: CitySimBackend, steps: int, plant_at: int) -> boo
 	var gen: CityGen = CityGen.from_tables(
 		"res://data/tables/city_district.json", "res://data/tables/city_textures.json"
 	)
-	var sa: CitySpawner = _side(a, gen, swing_back.x)
-	var sb: CitySpawner = _side(b, gen, swing_back.y)
+	var sa: CitySpawner = _side(a, gen, Vector2i(swing_back.x, city_spell.x))
+	var sb: CitySpawner = _side(b, gen, Vector2i(swing_back.y, city_spell.y))
 	var mismatch: int = -1
 	var checks: int = 0
 	var us: PackedInt64Array = PackedInt64Array([0, 0])
@@ -73,12 +75,14 @@ func run(a: CitySimBackend, b: CitySimBackend, steps: int, plant_at: int) -> boo
 	return mismatch < 0
 
 
-func _side(sim: CitySimBackend, gen: CityGen, swing: int) -> CitySpawner:
+## modes = its swing back and city spell.
+func _side(sim: CitySimBackend, gen: CityGen, modes: Vector2i) -> CitySpawner:
 	sim.init(SIM_SEED)
 	sim.set_radii(80.0, 160.0, 14.0)
 	sim.set_traffic(traffic)
 	sim.set_free_spot(free_spot)
-	sim.set_swing_back(swing)
+	sim.set_swing_back(modes.x)
+	sim.set_city_spell(modes.y)
 	var res: CityResidency = CityResidency.new(ChunkSource.new(gen), sim, SimConst.CITY_CHUNKS)
 	for cy: int in range(2, 9):
 		for cx: int in range(2, 9):

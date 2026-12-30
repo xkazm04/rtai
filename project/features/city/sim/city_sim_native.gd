@@ -118,6 +118,11 @@ func set_swing_back(mode: int) -> void:
 		_call(&"set_swing_back", [mode])
 
 
+func set_city_spell(mode: int) -> void:
+	if _o != null and _o.has_method(&"set_city_spell"):  # as set_traffic
+		_call(&"set_city_spell", [mode])
+
+
 func get_out(i: int, x: float, y: float, late: float) -> void:
 	if _o != null and _o.has_method(&"get_out"):
 		_call(&"get_out", [i, x, y, late])

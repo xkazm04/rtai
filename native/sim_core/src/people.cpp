@@ -43,8 +43,9 @@ void CityCore::ped(int i, double dt) {
 	x += dx * spd * dt;
 	y += dy * spd * dt;
 	if (tier_[i] == 0) {
-		cx_ = x;
-		cy_ = y;
+		double by = ped_aside(i, x, y, dx, dy, spd) * dt;
+		cx_ = x - dy * by;
+		cy_ = y + dx * by;
 		crowd(i);
 		body_push(i, dx * spd, dy * spd);
 		solid(0.3);
@@ -113,7 +114,8 @@ void CityCore::ped_walk(int i, double x, double y, double &dx, double &dy, doubl
 		flags_[i] = flags_[i] & ~F_CROSSING;
 		return;
 	}
-	if ((c == C_LANE || c == C_PARK) && ((flags_[i] & F_CROSSING) != 0 || rnd() < 0.04)) {
+	if ((c == C_LANE || c == C_PARK) && ((flags_[i] & F_CROSSING) != 0 ||
+			(rnd() < 0.04 && (!city_spell_ || ped_may_cross(x, y))))) {
 		flags_[i] = flags_[i] | F_CROSSING;
 		return;
 	}
@@ -126,6 +128,7 @@ void CityCore::ped_walk(int i, double x, double y, double &dx, double &dy, doubl
 		bx = rx;
 		by = ry;
 	}
+	if (city_spell_) ped_turn(x, y, dx, dy, ax, ay, bx, by);
 	if (cell_at(x + ax, y + ay) == C_WALK) {
 		dx = ax;
 		dy = ay;
@@ -183,8 +186,9 @@ void CityCore::person_move(int i, double x, double y, double dx, double dy, doub
 	x += dx * spd * dt;
 	y += dy * spd * dt;
 	if (tier_[i] == 0) {
-		cx_ = x;
-		cy_ = y;
+		double by = ped_aside(i, x, y, dx, dy, spd) * dt;
+		cx_ = x - dy * by;
+		cy_ = y + dx * by;
 		crowd(i);
 		body_push(i, dx * spd, dy * spd);
 		solid(0.3);

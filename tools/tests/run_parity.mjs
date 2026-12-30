@@ -25,7 +25,8 @@ export async function runParity(outDir, steps = 1200) {
   }
   const r = JSON.parse(readFileSync(out, 'utf8'));
   const ok = res.status === 0 && r.exact === true && r.tidy_traffic_exact === true && r.free_spot_exact === true
-    && r.swing_back_exact === true && r.swing_back_fault_caught === true && r.planted_mutation_caught === true;
+    && r.swing_back_exact === true && r.swing_back_fault_caught === true
+    && r.city_spell_exact === true && r.city_spell_fault_caught === true && r.planted_mutation_caught === true;
   const metrics = {
     steps: r.steps,
     checks: r.checks,
@@ -37,7 +38,7 @@ export async function runParity(outDir, steps = 1200) {
   const summary = ok
     ? `parity: native == GDScript reference bit for bit over ${r.steps} steps (${r.checks} snapshot checks, `
       + `${r.snapshot_floats} floats); planted mutation caught at step ${r.planted_first_mismatch_step}`
-    : `parity: FAILED (exact=${r.exact}, tidy traffic exact=${r.tidy_traffic_exact} (step ${r.tidy_first_mismatch_step}), free spot exact=${r.free_spot_exact} (step ${r.free_spot_first_mismatch_step}, ${r.free_spot_out_ticks} officer ticks), swing back exact=${r.swing_back_exact}, its fault caught=${r.swing_back_fault_caught} (steps ${r.swing_back_first_mismatch_steps}), first mismatch step ${r.first_mismatch_step}, planted caught=${r.planted_mutation_caught})`;
+    : `parity: FAILED (exact=${r.exact}, tidy traffic exact=${r.tidy_traffic_exact} (step ${r.tidy_first_mismatch_step}), free spot exact=${r.free_spot_exact} (step ${r.free_spot_first_mismatch_step}, ${r.free_spot_out_ticks} officer ticks), swing back exact=${r.swing_back_exact}, its fault caught=${r.swing_back_fault_caught} (steps ${r.swing_back_first_mismatch_steps}), city spell exact=${r.city_spell_exact}, its fault caught=${r.city_spell_fault_caught} (steps ${r.city_spell_first_mismatch_steps}), first mismatch step ${r.first_mismatch_step}, planted caught=${r.planted_mutation_caught})`;
   return { ok, counts: { passed: ok ? 2 : (r.exact ? 1 : 0), failed: ok ? 0 : (r.exact ? 1 : 2), skipped: 0 },
     summary, metrics, artifacts: [RESULT_NAME, LOG_NAME] };
 }

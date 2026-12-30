@@ -47,6 +47,7 @@ void CityCore::init(int64_t seed) {
 	heat_level_ = -1;
 	tidy_ = false;
 	swing_back_ = false;
+	city_spell_ = false;
 	free_spot_ = false;
 	heat_x_ = heat_y_ = 0.0;
 	pol_cx_ = pol_cy_ = 0;
