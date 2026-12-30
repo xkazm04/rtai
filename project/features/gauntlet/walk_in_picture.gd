@@ -1,7 +1,9 @@
 class_name WalkInPicture
 extends Node
 ## Tells a run how much ground its window shows (SquadWalkIn), as a recorded choice between ticks.
-## A 16:9 window or narrower says nothing: that picture is the run's own default.
+## A 16:9 window or narrower says nothing: that picture is the run's own default. A film
+## (--pick-view) shows a metre for every 32 pixels, so one past 1440 across says so too: another
+## fight than a count's.
 
 var waves: GauntletWaves
 var px_per_m: float = 32.0
@@ -25,8 +27,9 @@ func _process(_delta: float) -> void:
 func tell(half: Vector2) -> void:
 	var value: int = SquadWalkIn.packed(half)
 	if value != SquadWalkIn.packed(waves.walk_in.picture):
-		@warning_ignore("return_value_discarded")
-		waves.choices.take(SquadWalkIn.CHOICE, value)
+		if waves.choices.take(SquadWalkIn.CHOICE, value):
+			var m: Vector2 = waves.walk_in.picture
+			Log.info("walk_in", "picture %.1f x %.1f m: not the fight of a count" % [m.x, m.y])
 
 
 static func half_m(size_px: Vector2, ppm: float, ground_k: float) -> Vector2:
