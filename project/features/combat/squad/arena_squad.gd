@@ -113,6 +113,8 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 
 ## Agents are already sorted by id. Drain last tick's requests before admitting new ones.
 func _schedule() -> void:
+	if pit.apart != null:
+		pit.apart.map = _map  # a street changes it without set_route_map
 	var slots: int = ceili(float(pit.agents.size()) / SquadMind.PLAN_TICKS)
 	var cover_ceiling: int = _map.cover_searches + slots
 	var route_ceiling: int = _map.searches + ROUTES_PER_TICK
