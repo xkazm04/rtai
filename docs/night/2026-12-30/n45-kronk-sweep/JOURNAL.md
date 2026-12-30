@@ -32,3 +32,5 @@ The only misses of phase 1 were the back claw, three of three: "arm fully stretc
 
 ## Round 3: the claw is cocked, not stretched
 Elbow out to the side, hand up over his shoulder. On the board it reads from all eight sides; before, it was a straight pole.
+
+Read: phase 1 seed 1 20 and 20, the back claw right every time; phase 2 seed 1 19 and 19 (the miss is the quick jab). Stopped here: the bar is reached.
