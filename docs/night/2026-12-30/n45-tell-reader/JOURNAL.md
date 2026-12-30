@@ -28,3 +28,8 @@ blurred stills. The truth was right (every one of his blows came on the tick its
 times as much live through a ghost's ground slam that would leave them dead or nearly so, so half his wind-ups show him in dust and cracks.
 New rule for all street foes, new takes, new readers: a still counts only when its foe was not hit for 30 ticks. The first round's
 numbers (gunner 9, contractor 14, pouncer 20) are reported beside the new ones.
+
+## 08:07 Twelve kinds read
+Torque (9) and Kronk (12) cannot be told apart from guessing in their first phase; the patrol cop has 14. King is read. On the street most scores
+belong to rings, red tips and aim lines; the gunner (19) and the contractor (15) are read by their bodies. Found on the way: a cop thrown flat
+by the slam goes on shooting while he lies.
