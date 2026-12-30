@@ -76,9 +76,9 @@ def helmet(a: np.ndarray, plate: np.ndarray) -> np.ndarray:
     return (head | (ndimage.binary_dilation(head, disc(INK)) & dark)) & ~plate & ~ndimage.binary_dilation(orange(a, DIM) & ~head)
 
 
-def gap(a: np.ndarray, art: str) -> np.ndarray:
-    """What is painted anew: the band, its ink and scraps, and the chest right under it."""
-    plate = band(a)
+def gap(a: np.ndarray, art: str, plate: np.ndarray = None) -> np.ndarray:
+    """What is painted anew: the band (`plate`), its ink and scraps, and the chest right under it."""
+    plate = band(a) if plate is None else plate
     wide = ndimage.binary_dilation(plate, disc(INK + 1))
     ys, xs = np.nonzero(plate)
     core = plate.copy()  # the chest under it, not the shoulders beside it
@@ -116,7 +116,7 @@ def shown(a: np.ndarray, p: dict) -> np.ndarray:
     low[..., :3] *= low[..., 3:] / 255
     k = p["k"]
     to = np.array([[k, 0, (k - 1) / 2 - p["at"][0] * k], [0, k, (k - 1) / 2 - p["at"][1] * k]])
-    return np.clip(cv2.warpAffine(low, to, SLOT, flags=cv2.INTER_CUBIC), 0, 255)
+    return np.clip(cv2.warpAffine(low, to, tuple(p.get("size", SLOT)), flags=cv2.INTER_CUBIC), 0, 255)
 
 
 def onto(rgb: np.ndarray, green: tuple) -> np.ndarray:
@@ -159,31 +159,39 @@ def back(slot: np.ndarray, m: np.ndarray, p: dict, shape: tuple) -> np.ndarray:
     return cv2.warpAffine(soft, to, shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
 
 
-def toned(new: np.ndarray, old: np.ndarray, hole: np.ndarray) -> np.ndarray:
-    """The painting's metal in the shade the cell has right beside the gap, its paint in the band's orange."""
+def vivid(a: np.ndarray) -> np.ndarray:
+    """How much of a texel is orange paint, 0 to 1."""
+    r, b = a[..., 0], a[..., 2]
+    return np.clip(((r - b) / np.maximum(r, 1) - 0.5) / 0.25, 0, 1)[..., None]
+
+
+def gains(new: np.ndarray, old: np.ndarray, hole: np.ndarray, orange_: np.ndarray = None) -> np.ndarray:
+    """What the painting is multiplied by: its metal, for the shade the cell has right beside the gap, and
+    its paint, for the band's orange or `orange_`."""
     solid = (new[..., 3] > 250) & (old[..., 3] > 250) & (old[..., :3].max(axis=2) > 90)
     ring = ndimage.binary_dilation(hole, iterations=14) & ~ndimage.binary_dilation(hole, iterations=1) & solid
     ring &= ~orange(old, DIM) & ~(old[..., 1] > 150)
     metal = np.median(old[ring][:, :3], axis=0) / np.median(new[ring][:, :3], axis=0)
     top = np.maximum(new[..., 0], 1)
     lit = hole & (new[..., 3] > 250) & (top > 150) & ((new[..., 0] - new[..., 2]) / top > 0.7)
-    paint = np.median(old[band(old) & orange(old)][:, :3], axis=0) / np.median(new[lit][:, :3], axis=0)
-    paint *= BRIGHT
+    want = np.median(old[band(old) & orange(old)][:, :3], axis=0) * BRIGHT if orange_ is None else orange_
+    paint = want / np.median(new[lit][:, :3], axis=0)
     paint[2] = max(paint[2], 0.7)  # the band had no blue at all: without it chips and edges go yellow
-    r, b = new[..., 0], new[..., 2]
-    vivid = np.clip(((r - b) / np.maximum(r, 1) - 0.5) / 0.25, 0, 1)[..., None]
-    bare = hole & (new[..., 3] > 250) & (vivid[..., 0] == 0) & (top > 90)
+    bare = hole & (new[..., 3] > 250) & (vivid(new)[..., 0] == 0) & (top > 90)
     under = np.median(new[bare][:, :3], axis=0) * metal  # the strip under the paint came greyer than his chest
-    metal = metal * (np.median(old[ring][:, :3], axis=0) / under) ** 0.7
-    out = new.copy()
-    out[..., :3] = np.clip(new[..., :3] * (metal * (1 - vivid) + paint * vivid), 0, 255)
+    return np.stack([metal * (np.median(old[ring][:, :3], axis=0) / under) ** 0.7, paint])
+
+
+def toned(new: np.ndarray, metal: np.ndarray, paint: np.ndarray) -> np.ndarray:
+    out, share = new.copy(), vivid(new)
+    out[..., :3] = np.clip(new[..., :3] * (metal * (1 - share) + paint * share), 0, 255)
     return out
 
 
-def leftover(old: np.ndarray, new: np.ndarray, hole: np.ndarray) -> np.ndarray:
+def leftover(old: np.ndarray, new: np.ndarray, hole: np.ndarray, plate: np.ndarray = None) -> np.ndarray:
     """The gap with what is left of the band round it: ink and dim orange on a shoulder or the hose,
     unlike the painting there, and scraps in the open, where the painting has nothing."""
-    head = helmet(old, band(old))
+    head = helmet(old, band(old) if plate is None else plate)
     near = ndimage.binary_dilation(hole, disc(9)) & (old[..., 3] > 0)
     unlike = np.abs(cv2.blur(old[..., :3].astype(np.float32), (2, 2)) - cv2.blur(new[..., :3], (2, 2))).max(axis=2) > 50
     gone = ndimage.binary_opening(near & unlike & (new[..., 3] > 128), np.ones((2, 2)))
@@ -235,7 +243,7 @@ def pack(folder: Path, painting: Path) -> None:
         m = moved(onto(whole[box], GREEN), cut[box], big)
         new = back(whole[box], m, p, old.shape)
         new[..., :3] = np.clip(new[..., :3] / np.maximum(new[..., 3:] / 255, 1 / 255), 0, 255)
-        new, w = toned(new, old, hole), old.shape[1]
+        new, w = toned(new, *gains(new, old, hole)), old.shape[1]
         hole = leftover(old, new, hole)
         out[art][:, p["cell"] * w : (p["cell"] + 1) * w] = worn(old, new, hole)
         print(f"{art} cell {p['cell']}: shift {m[0, 2]:+.2f} {m[1, 2]:+.2f} px, {int(hole.sum())} texels")

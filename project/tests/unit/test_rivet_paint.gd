@@ -58,3 +58,53 @@ func test_only_his_neck_is_painted_anew() -> void:
 		for rows: Vector2i in [Vector2i(0, NECK[art].x), Vector2i(NECK[art].y, under)]:
 			var part: Rect2i = Rect2i(0, rows.x, cell * 8, rows.y)
 			assert_eq(now.get_region(part).get_data(), was.get_region(part).get_data(), art)
+
+
+func _card(path: String, cols: int, rows: int, frame: int) -> Sprite2D:
+	var card: Sprite2D = Sprite2D.new()
+	autofree(card)
+	if ResourceLoader.exists(path):  # painted since
+		card.texture = load(path)
+	else:
+		card.texture = PlaceholderTexture2D.new()
+		card.texture.resource_path = path
+	card.hframes = cols
+	card.vframes = rows
+	card.frame = frame
+	return card
+
+
+## A painted walk that missed these tables would slide, and a painted guard lose tint and weapon.
+func test_a_painted_sheet_keeps_the_numbers_of_its_own() -> void:
+	_flags("on")
+	for art: String in ARTS:
+		var dir: String = RivetStrips.DIR + art
+		var step: int = StrideMatch.PROFILE_ROW * 8 + 1
+		var walk: Sprite2D = _card(dir + "/stand/rivet_walk8" + RivetPaint.END, 8, 8, step)
+		var row: Vector4 = StrideMatch.STANCES[dir + "/rivet_walk8.png"]
+		var cycle: float = StrideMatch.cycle_length(row.x, int(row.z), 8, 1.0)
+		assert_eq(StrideMatch.profile_cycle(walk, 1.0, -1.0), cycle, art)
+		var guard: Sprite2D = _card(dir + "/stand/rivet_guard" + RivetPaint.END, 5, 4, 7)
+		assert_eq(RivetPaint.sheet_of(guard), dir + "/" + PlayerGuardPose.STRIP)
+		assert_true(RivetLevel.knows(RivetPaint.sheet_of(guard)), art)
+		assert_eq(RivetGuardProp.row_of(guard), &"mid")
+		var beat: Sprite2D = _card(dir + "/stand/rivet_beat" + RivetPaint.END, 5, 4, 1)
+		assert_eq(RivetGuardProp.row_of(beat), &"deflect")
+
+
+## Whatever has been painted so far: its own sheet's size, and its own sheet is there.
+func test_every_painted_sheet_has_its_own_beside_it() -> void:
+	_flags("on")
+	for art: String in ARTS:
+		var dir: String = RivetStrips.DIR + art + "/stand"
+		var found: int = 0
+		for file: String in ResourceLoader.list_directory(dir):
+			if not file.ends_with(RivetPaint.END):
+				continue
+			found += 1
+			var painted: Texture2D = load(dir.path_join(file))
+			var own: String = RivetPaint.strip(dir.path_join(file))
+			assert_true(ResourceLoader.exists(own), own)
+			assert_eq(painted.get_size(), (load(own) as Texture2D).get_size(), file)
+			assert_eq(RivetPaint.twin(own), dir.path_join(file))
+		assert_gt(found, 0, art)

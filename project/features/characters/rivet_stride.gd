@@ -42,7 +42,7 @@ static var enabled: bool = true
 static func profile_cycle(card: Sprite2D, px_per_texel: float, fallback: float) -> float:
 	if card != null and card.texture != null and card.frame_coords.y == StrideMatch.PROFILE_ROW:
 		var travel: Vector2 = RivetGridStride.shared().walk_profile_travel.get(
-			card.texture.resource_path, Vector2.ZERO
+			RivetPaint.sheet_of(card), Vector2.ZERO
 		)
 		if travel != Vector2.ZERO and card.hframes == 4:
 			var sole: float = travel.x if card.frame_coords.x < 2 else travel.y

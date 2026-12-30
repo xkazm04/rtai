@@ -35,7 +35,7 @@ static func cadence(speed: float, length: float, cap: float) -> float:
 static func profile_cycle(card: Sprite2D, px_per_texel: float, fallback: float) -> float:
 	if card == null or card.texture == null or card.frame_coords.y != PROFILE_ROW:
 		return fallback
-	var row: Vector4 = STANCES.get(card.texture.resource_path, Vector4.ZERO)
+	var row: Vector4 = STANCES.get(RivetPaint.sheet_of(card), Vector4.ZERO)
 	if int(row.w) != card.hframes or px_per_texel <= 0.0:
 		return fallback
 	var travel: float = row.x if card.frame_coords.x * 2 < card.hframes else row.y
