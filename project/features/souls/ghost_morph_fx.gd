@@ -31,11 +31,14 @@ var _body_at: Vector2
 
 ## Feeds one frame of the running transformation; on = false hides everything.
 func show_progress(on: bool, k: float, stage: int, flash: bool) -> void:
+	if on or _on:  # nothing runs most of the fight: the last picture (an empty one) stands
+		queue_redraw()
+		if _ground != null:
+			_ground.queue_redraw()
 	_on = on
 	_k = k
 	_stage = stage
 	_flash = flash
-	queue_redraw()
 
 
 ## The camera zoom factor for this frame (1.0 when off or under reduced motion).
@@ -62,7 +65,6 @@ func pose_body(drawn: GhostDrawn, ground_at: Vector2) -> void:
 		_ground.draw.connect(_ground_pass)
 	z_index = 1
 	_ground.show()
-	_ground.queue_redraw()
 	_body_at = Vector2.ZERO
 	var vm: ViewMode = ViewMode.shared()
 	if not vm.is_flat():

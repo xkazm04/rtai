@@ -11,7 +11,7 @@ class ShadowDiscs:
 	func _init(row: GhostHoverRow.Shadow) -> void:
 		super(row)
 
-	func _disc(radius_m: float, _colour: Color, alpha: float) -> void:
+	func _disc(_stack: DiscPrint, radius_m: float, _colour: Color, alpha: float) -> void:
 		radii.append(radius_m)
 		alphas.append(alpha)
 

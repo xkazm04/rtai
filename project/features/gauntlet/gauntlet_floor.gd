@@ -6,6 +6,7 @@ extends ArenaFloorView
 var street: GauntletStreet
 var blocks: GauntletFloorBlocks = GauntletFloorBlocks.new()
 var _previous_solid: Callable
+var _ahead: GauntletBlockAhead = GauntletBlockAhead.new()
 
 
 func _ready() -> void:
@@ -19,6 +20,11 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if street != null and StreetDeadPlan.solid == street.pose_solid_px:
 		StreetDeadPlan.solid = _previous_solid
+
+
+func _draw() -> void:
+	super._draw()
+	_ahead.step(street)
 
 
 func _window_changed() -> void:

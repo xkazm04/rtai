@@ -2,6 +2,9 @@ class_name GhostFormHud
 extends Control
 ## Bottom-left soul strip with a number on each chip and a teal rim on the current form.
 
+## Once a synced frame, when everything of that frame is in.
+signal synced
+
 const PAPER: Color = Color("e9dcc3")
 const INK: Color = Color("17131b")
 const TEAL: Color = Color(0.18, 0.77, 0.71)
@@ -35,17 +38,25 @@ var compact: bool = false
 ## n31 ghost 26: a refused press shakes its chip under a fading amber rim.
 var cue: GhostRefusalCue = GhostRefusalCue.new()
 var layout: GhostFormLayout = GhostFormLayout.for_device(DeviceProfile.shared())
+var plate: StyleBoxFlat = StyleBoxFlat.new()
 var _named: StringName = &""
 var _cursor: WeaponCursor = WeaponCursor.new()
-var _plate: StyleBoxFlat = StyleBoxFlat.new()
+## n45: the plate, the avatars, their arcs and the bar, each drawn again only when it changes; and
+## what the texts on screen were drawn from.
+var _strip: GhostFormStrip
+var _shown: Array = []
+
+
+func _init() -> void:
+	_strip = GhostFormStrip.new(self)
 
 
 func _ready() -> void:
 	if layout.gap == GAP:
 		layout.gap = 72.0
 		layout.all_names = true
-	_plate.bg_color = Color(INK, 0.55)
-	_plate.set_corner_radius_all(8)
+	plate.bg_color = Color(INK, 0.55)
+	plate.set_corner_radius_all(8)
 
 
 ## Fills the plain values from the state machine (once per frame); the cursor follows `weapon`.
@@ -72,7 +83,37 @@ func sync(g: GhostForms, weapon: StringName = &"", pilot: GhostPilot = null) -> 
 	cost_k = row.madness_cost / g.powers.table.madness_max if row != null else 0.0
 	cue.sync(pilot.deploy if pilot != null else null)
 	_cursor.show_for(weapon, current)
-	queue_redraw()
+	_look.call_deferred()  # where queue_redraw's own draw would come: all of the frame is in
+
+
+## Asks for a new drawing of whatever is not as it was last drawn.
+func _look() -> void:
+	if not is_inside_tree():
+		return
+	var place: Array = _place()
+	_strip.look(place)
+	var now: Array = place + [selected, key_hint, PadGlyphArt.active()]
+	for id: StringName in shown_chips():
+		now.append_array([id, names.get(id, ""), number_hints.get(id, ""), locked.get(id, false)])
+	if now != _shown:
+		_shown = now
+		queue_redraw()
+	synced.emit()
+
+
+## What moves or sizes every chip.
+func _place() -> Array:
+	return [
+		get_viewport_rect().size.y,
+		layout.get_instance_id(),
+		layout.gap,
+		layout.all_names,
+		current,
+		morph_k,
+		cue.form,
+		cue.frame,
+		cue.cooldown
+	]
 
 
 func _notification(what: int) -> void:
@@ -80,19 +121,34 @@ func _notification(what: int) -> void:
 		_cursor.clear()  # the menus keep the system arrow
 
 
+## The texts; the rest is the strip's (GhostFormStrip).
 func _draw() -> void:
 	var shown: Array[StringName] = shown_chips()
-	var l: GhostFormLayout = layout
+	var view_h: float = get_viewport_rect().size.y
 	_named = named_chip(shown)
-	var w: float = l.card_w(shown.size())
-	var top: Vector2 = Vector2(l.margin, get_viewport_rect().size.y - l.margin - l.card_h)
-	draw_style_box(_plate, Rect2(top, Vector2(w, l.card_h)).grow(GhostChipNumber.STRIP_GROW))
 	for i: int in shown.size():
-		var c: Vector2 = l.chip_center(get_viewport_rect().size.y, i)
-		_chip(shown[i], c)
+		if not locked.get(shown[i], false):
+			_chip_text(shown[i], chip_at(i))
 		var label: String = number_hints.get(shown[i], "")
-		_number(GhostChipNumber.anchor(l, get_viewport_rect().size.y, i, label), label)
-	_madness(Rect2(top + Vector2(4.0, l.bar_y), Vector2(w - 12.0, l.bar_h)))
+		_number(GhostChipNumber.anchor(layout, view_h, i, label), label)
+
+
+## The strip's upper left corner.
+func corner() -> Vector2:
+	var h: float = get_viewport_rect().size.y
+	return Vector2(layout.margin, h - layout.margin - layout.card_h)
+
+
+## Avatar `i`'s centre, shaken by a refusal.
+func chip_at(i: int) -> Vector2:
+	return layout.chip_center(get_viewport_rect().size.y, i) + cue.offset(shown_chips()[i])
+
+
+func chip_r(id: StringName) -> float:
+	if id != current:
+		return layout.chip_r
+	var r: float = layout.chip_r * 1.18
+	return r * (1.0 + 0.12 * sin(morph_k * PI)) if morph_k < 1.0 else r
 
 
 ## The avatars the strip draws: every ghost, or folded (compact) the current form or the selected.
@@ -111,31 +167,11 @@ func named_chip(shown: Array[StringName]) -> StringName:
 	return selected if shown.has(selected) else shown[0]
 
 
-func _chip(id: StringName, at: Vector2) -> void:
-	var font: Font = ThemeDB.fallback_font
-	var c: Vector2 = at + cue.offset(id)
-	if locked.get(id, false):
-		_locked_chip(id, c)
-		return
-	var on: bool = id == current
-	var r: float = layout.chip_r * (1.18 if on else 1.0)
-	if on and morph_k < 1.0:
-		r *= 1.0 + 0.12 * sin(morph_k * PI)
-	var cool: float = cooling.get(id, 0.0)
-	GhostChipFace.rim(self, id, c, r, [INK, RIM_PX + (CURRENT_RIM_PX if on else 0.0)])
-	if on:
-		GhostChipFace.rim(self, id, c, r, [TEAL, CURRENT_RIM_PX])
-	if cue.active(id):
-		GhostChipFace.rim(self, id, c, r, [cue.rim(id), GhostRefusalCue.RIM_PX])
-	var dim: Color = COOL_DIM if cool > 0.0 and not on else Color.WHITE
-	if not GhostChipFace.draw(self, id, c, r, dim):
-		GhostChipGlyph.draw(self, id, c, r * 0.55, PAPER if on else INK)
-	if cool > 0.0:
-		_cool_arc(c, r, cool, cue.arc(id, TEAL))
+func _chip_text(id: StringName, c: Vector2) -> void:
 	if layout.all_names or id == _named:
-		_name(id, c, font)
+		_name(id, c, ThemeDB.fallback_font)
 	if id == selected and key_hint != "":
-		GhostHudHints.label(self, c + Vector2(0.0, r + 8.0), key_hint)
+		GhostHudHints.label(self, c + Vector2(0.0, chip_r(id) + 8.0), key_hint)
 
 
 ## The ghost's name above its avatar, ink on a paper outline (the grown avatar clips none).
@@ -157,37 +193,3 @@ func _text(font: Font, at: Vector2, label: String) -> void:
 	var s: int = TEXT_OUTLINE_PX
 	draw_string_outline(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, s, PAPER)
 	draw_string(font, at, label, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, INK)
-
-
-## A locked ghost: an ink silhouette (no spoiler of its colours) under a padlock of paper and ink.
-func _locked_chip(id: StringName, c: Vector2) -> void:
-	var r: float = layout.chip_r
-	if not GhostChipFace.draw(self, id, c, r, LOCKED_INK):
-		draw_circle(c, r, LOCKED_INK)
-	var s: float = r * 0.42
-	var shackle: Vector2 = c + Vector2(0.0, -s * 0.2)
-	draw_arc(shackle, s * 0.62, PI, TAU, 12, INK, 6.0)
-	draw_arc(shackle, s * 0.62, PI, TAU, 12, PAPER, 3.0)
-	var body: Rect2 = Rect2(c + Vector2(-s, -s * 0.2), Vector2(s * 2.0, s * 1.5))
-	draw_rect(body.grow(1.5), INK)
-	draw_rect(body, PAPER)
-	draw_circle(c + Vector2(0.0, s * 0.45), s * 0.22, INK)
-
-
-## The time left to cool: a teal arc on an ink arc round the dimmed avatar, `k` of the circle.
-func _cool_arc(c: Vector2, r: float, k: float, ink: Color) -> void:
-	var a: float = -PI * 0.5
-	var at: float = r * COOL_ARC_K
-	var steps: int = maxi(4, ceili(32.0 * k))
-	draw_arc(c, at, a, a + TAU * k, steps, INK, COOL_ARC_PX + 3.0, true)
-	draw_arc(c, at, a, a + TAU * k, steps, ink, COOL_ARC_PX, true)
-
-
-func _madness(bar: Rect2) -> void:
-	draw_rect(bar.grow(2.0), INK)
-	draw_rect(bar, PAPER)
-	draw_rect(
-		Rect2(bar.position, Vector2(bar.size.x * clampf(madness_k, 0.0, 1.0), bar.size.y)), INK
-	)
-	var notch: float = bar.position.x + bar.size.x * clampf(madness_k + cost_k, 0.0, 1.0)
-	draw_line(Vector2(notch, bar.position.y - 5.0), Vector2(notch, bar.end.y + 5.0), TEAL, 3.0)

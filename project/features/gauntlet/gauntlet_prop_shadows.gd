@@ -22,11 +22,18 @@ const VIADUCT_M: float = 12.0
 
 
 static func draw(ci: CanvasItem, block: GauntletSegment) -> void:
-	if not LookN39.on():
-		return
-	var viaduct: bool = block.dressing["landmark"] == "viaduct"
 	var boxes: Array[PackedVector2Array] = []  # d40 gfx: all of a block's shadows in two draw calls
+	var offs: PackedVector2Array = casts(boxes, block)
+	@warning_ignore("return_value_discarded")
+	PropShadowInk.sweep_all(ci, boxes, offs)
+
+
+## Every box of `block` that throws a shadow, onto `boxes`; how far each throws it (canvas px).
+static func casts(boxes: Array[PackedVector2Array], block: GauntletSegment) -> PackedVector2Array:
 	var offs: PackedVector2Array = PackedVector2Array()
+	if not LookN39.on():
+		return offs
+	var viaduct: bool = block.dressing["landmark"] == "viaduct"
 	for face: Rect2 in fronts(
 		block.dressing, block.start_x, block.length_m, block.road_bounds(0.0)
 	):
@@ -40,8 +47,7 @@ static func draw(ci: CanvasItem, block: GauntletSegment) -> void:
 		var reach: float = RAIL_M if rail else reach_m(p.kind, viaduct)
 		if reach > 0.0:
 			_throw(boxes, offs, Rect2(p.at - p.size * 0.5, p.size), reach)
-	@warning_ignore("return_value_discarded")
-	PropShadowInk.sweep_all(ci, boxes, offs)
+	return offs
 
 
 ## The shadow of a box standing on `box` (m), thrown `reach` metres down-right, onto the lists.

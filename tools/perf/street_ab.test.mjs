@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { median, parse, summary } from './street_ab.mjs';
+import { byWave, median, parse, summary } from './street_ab.mjs';
 
 test('the game flags stand after the bare --, the arms are bare words', () => {
   const o = parse(['run', '--out=x', '--arm=on', '--seeds=1,3', '--headless', '--', '--bystander-steps-n45=on']);
   assert.deepEqual([o.arm, o.seeds, o.headless, o.flags], ['on', '1,3', true, ['--bystander-steps-n45=on']]);
   assert.deepEqual(parse(['compare', '--out=x', 'off', 'on']).arms, ['off', 'on']);
+  const p = parse(['run', '--out=x', '--arm=on', '--play', '--series']);
+  assert.deepEqual([p.play, p.bare, p.series], [true, false, true]);
 });
 
 test('what is missing or misspelt is refused', () => {
-  for (const bad of [[], ['run', '--out=x'], ['run', '--arm=a'], ['compare', '--out=x', 'a'], ['run', '--out=x', '--arm=a', '--sede=1']]) {
+  for (const bad of [[], ['run', '--out=x'], ['run', '--arm=a'], ['compare', '--out=x', 'a'], ['waves', '--out=x'], ['run', '--out=x', '--arm=a', '--sede=1']]) {
     assert.throws(() => parse(bad), /street_ab/);
   }
 });
@@ -26,4 +28,14 @@ test('only frames that carried a tick count, and wave 2 by its own opening', () 
   assert.equal(s.all.slow, 200);
   assert.deepEqual(s.rows, { 'draw: a.gd': 0.5 });
   assert.ok(Number.isNaN(median([])));
+});
+
+test('a wave is cut into its opening four seconds and the rest', () => {
+  const tick = Array.from({ length: 1000 }, (_, i) => i);
+  const slow = (i) => i >= 500 && i < 550; // fifty slow frames as wave 2 opens
+  const frames = { tick, wall_ms: tick.map((i) => (slow(i) ? 30 : 10)), flush_ms: tick.map(() => 2), draw_calls: tick.map(() => 5) };
+  const [one, two] = byWave(frames, [100, 500]);
+  assert.deepEqual([one.opening.frames, one.opening.slow, one.rest.frames, one.rest.slow], [240, 0, 160, 0]);
+  assert.deepEqual([two.opening.frames, two.opening.slow, two.rest.frames, two.rest.slow], [240, 50, 260, 0]);
+  assert.equal(two.rest.wall, 10);
 });

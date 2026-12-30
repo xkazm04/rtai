@@ -50,11 +50,7 @@ static func _ground(ci: CanvasItem, fx: GunFx, tick: int) -> void:
 static func draw_over(
 	ci: CanvasItem, fx: GunFx, arena: CombatArena, tick: int, muzzle: bool = true
 ) -> void:
-	for sm: Vector4 in fx.smoke:
-		var age: float = float(tick - int(sm.z)) / float(GunFx.SMOKE_TICKS)
-		var at: Vector2 = Vector2(sm.x, sm.y) + Vector2(0.15, -0.6) * age
-		var c: Color = Color(SMOKE, SMOKE.a * (1.0 - age))
-		ci.draw_circle(Ink.px(at), (0.18 + 0.32 * age) * sm.w * Ink.PX_PER_M, c)
+	_smoke(ci, fx.smoke, tick)
 	WeaponFxTrail.draw(ci, fx.trails, tick)
 	var row: Dictionary = fx.look(arena.gun.trigger.spec.id)
 	for i: int in fx.impacts.size():
@@ -78,6 +74,19 @@ static func draw_over(
 		)
 	_claw_state(ci, fx, arena, tick)
 	FightShardArt.stuck(ci, fx, arena)
+
+
+static func _smoke(ci: CanvasItem, puffs: Array[Vector4], tick: int) -> void:
+	var discs: PackedVector3Array = PackedVector3Array()
+	var inks: PackedColorArray = PackedColorArray()
+	for sm: Vector4 in puffs:
+		var age: float = float(tick - int(sm.z)) / float(GunFx.SMOKE_TICKS)
+		var at: Vector2 = Ink.px(Vector2(sm.x, sm.y) + Vector2(0.15, -0.6) * age)
+		@warning_ignore_start("return_value_discarded")
+		discs.append(Vector3(at.x, at.y, (0.18 + 0.32 * age) * sm.w * Ink.PX_PER_M))
+		inks.append(Color(SMOKE, SMOKE.a * (1.0 - age)))
+		@warning_ignore_restore("return_value_discarded")
+	FlatDiscs.draw(ci, discs, inks)
 
 
 ## A table bullet uses its weapon's weight. Hostile rounds have a short tail in their size's ink.

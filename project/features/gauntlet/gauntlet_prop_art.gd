@@ -41,6 +41,14 @@ static func cover(ci: CanvasItem, art: String, box: Rect2, scale_m: float) -> vo
 	)
 
 
+## Reads `art` in ahead of its first drawing, as cover or as a fixture (GauntletBlockAhead).
+static func read_in(art: String, as_cover: bool) -> void:
+	var face: GauntletPropArt = _face(art)
+	if as_cover and face.image != null:
+		@warning_ignore("return_value_discarded")
+		face._cover_face()
+
+
 static func fixture(
 	ci: CanvasItem, art: String, foot: Vector2, scale_m: float, walk: Rect2
 ) -> void:
