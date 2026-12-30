@@ -6,6 +6,8 @@ extends Control
 ## no bar hangs and no boss's words stand. Steps on the stage's tick; view only.
 
 const SHOW_S: float = 4.0
+## Solid for this long whoever stands there, so it is read; then it gives way as the card does.
+const READ_S: float = 2.5
 const IN_S: float = 0.15
 const OUT_S: float = 0.35
 const FONT_PX: int = 24
@@ -77,7 +79,8 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var under: Vector2 = under_of.call(HudView.paper_of(_box()))
-	see.step(under.x, under.y > 0.0, ticks)
+	if _age_s >= READ_S:
+		see.step(under.x, under.y > 0.0, ticks)
 	modulate.a = alpha() * see.alpha
 	queue_redraw()
 
