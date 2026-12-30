@@ -24,7 +24,8 @@ static var _loaded: bool = false
 ## The cut of `path`'s cell `frame` for `half`, null when the sheet or the cell has none.
 static func cut(half: String, path: String, frame: int) -> Cut:
 	warm()
-	var sheet: Sheet = _sheets.get(half + ":" + path)
+	var body: String = half + ":" + RivetArmedBody.drawn(path)  # n45: a reload in his own helmet
+	var sheet: Sheet = _sheets.get(body if _sheets.has(body) else half + ":" + path)
 	var out: Cut = sheet.cut(frame) if sheet != null else null
 	if out == null or (out.measured() and out.mended == null) or not LaunchArgs.on(FLAG):
 		return out

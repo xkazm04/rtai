@@ -21,6 +21,34 @@
   "max_gpu_mb": 32,
   "exceptions": [
     {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_pistol_left_body.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 armed-walk: the left reload twins are imported lossless like the sheets they stand in for (170 and 171 px high: BC7 stretches them to 172, and the hip cuts are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_machine_pistol_left_body.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 armed-walk: the left reload twins are imported lossless like the sheets they stand in for (170 and 171 px high: BC7 stretches them to 172, and the hip cuts are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_pistol_left_body.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 armed-walk: the left reload twins are imported lossless like the sheets they stand in for (170 and 171 px high: BC7 stretches them to 172, and the hip cuts are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_machine_pistol_left_body.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 armed-walk: the left reload twins are imported lossless like the sheets they stand in for (170 and 171 px high: BC7 stretches them to 172, and the hip cuts are in texels)"
+    },
+    {
       "path": "features/characters/art/view/p70/stand/rivet_eq_gloria_left_body.png",
       "rules": [
         "bc7"

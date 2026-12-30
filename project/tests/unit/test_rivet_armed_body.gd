@@ -117,7 +117,7 @@ func test_the_first_shot_does_not_wait_for_its_sheet() -> void:
 	assert_does_not_have(warm, "%sp70/rivet_eq_pistol.png" % RivetStrips.DIR)
 
 
-## The sheets still show the steel hoop the owner refused: the night does not turn them on.
-func test_the_night_leaves_it_off_until_its_sheets_are_made_again() -> void:
+## Held (NightUmbrella.HELD) until somebody lifts it: the night does not turn it on.
+func test_the_night_leaves_it_off() -> void:
 	LaunchArgs.parse(PackedStringArray(["--n45=on"]))
 	assert_false(RivetArmedBody.on())
