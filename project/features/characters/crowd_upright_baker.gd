@@ -11,10 +11,13 @@ const STILL: int = 6
 
 var _rigs: Array[CutRig] = []
 var _sheet: SubViewport = null
+var _image: Image = null
+var _readback: CrowdReadback = CrowdReadback.new()
 var _carried: float = 0.0
 
 
-## False: these rigs draw no whole figures under this view; the plain atlas has to do.
+## False: these rigs draw no whole figures under this view, or the sheet never came back from the
+## graphics card; the plain atlas has to do.
 func bake(atlas: CrowdAtlas) -> bool:
 	_sheet = SubViewport.new()
 	_sheet.size = CrowdUpright.SIZE
@@ -29,12 +32,29 @@ func bake(atlas: CrowdAtlas) -> bool:
 	if not _fill():
 		return false
 	await RenderingServer.frame_post_draw
-	var image: Image = _sheet.get_texture().get_image()
-	image.convert(Image.FORMAT_RGBA8)
-	atlas.texture = ImageTexture.create_from_image(image)
+	_readback.request(_sheet, _take)
+	await _drain()
+	if _image == null or _image.is_empty():
+		return false
+	_image.convert(Image.FORMAT_RGBA8)
+	atlas.texture = ImageTexture.create_from_image(_image)
 	atlas.upright = true
 	atlas.carried = _carried
 	return true
+
+
+func _take(shot: Image) -> void:
+	_image = shot
+
+
+## Waits (rendered frames, at most CrowdBaker.WAIT_FRAMES) for the sheet, as CrowdBaker does.
+func _drain() -> void:
+	var waited: int = 0
+	while _readback.pending > 0 and waited < CrowdBaker.WAIT_FRAMES:
+		await RenderingServer.frame_post_draw
+		waited += 1
+	if _image == null:
+		Log.warn("characters", "crowd sheet: not read back")
 
 
 func _people(stage: Node2D, person: int) -> void:
