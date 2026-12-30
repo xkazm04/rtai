@@ -28,6 +28,8 @@ var roadblock_ahead_m: Vector2 = Vector2(25.0, 90.0)
 var roadblock_past_m: float = 6.0
 ## SimConst.PT_LEN floats for CitySimBackend.set_police.
 var sim_tune: PackedFloat64Array = PackedFloat64Array()
+## n45 block-men: the seconds an officer aims before a round, and the last of them held still.
+var aim_s: Vector2 = Vector2.ZERO
 
 
 static func load_table(path: String = HeatMeter.TABLE) -> CityHeatTune:
@@ -50,6 +52,7 @@ static func load_table(path: String = HeatMeter.TABLE) -> CityHeatTune:
 	out.sim_tune[SimConst.PT_SQUAD_V1] = looks.y
 	_roadblock(out, t, c)
 	_cop_fire(out, t, c)
+	out.aim_s = Vector2(t.num(c, "cop_tell_s"), t.num(c, "cop_lock_s"))
 	var per: Array = t.array(c, "cars")
 	for k: int in mini(4, per.size()):
 		out.cars[k] = t.integer({"n": per[k]}, "n")

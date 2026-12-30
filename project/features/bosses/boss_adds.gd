@@ -43,7 +43,7 @@ func spawn(
 		f.body.brain_owned = true
 		if room != null:
 			room.walk_for(f)
-		elif beat != null and beat.seen != null:
+		elif beat != null and (beat.seen != null or beat.apart != null):
 			GuardMoves.give(f)
 		f.start()
 		arena.hostiles.append(f.body)
@@ -83,6 +83,8 @@ func step(arena: CombatArena, tick: int) -> void:
 		room.step(fights, tick, r, arena.walls)
 	if beat != null and beat.seen != null and r.alive():
 		beat.seen.step(fights, tick, r.pos, arena.walls)
+	if beat != null and beat.apart != null and r.alive():
+		beat.apart.step(fights, r.pos, arena.walls, beat.seen)
 	for f: BossFight in fights:
 		if f.state == BossFight.State.DEFEATED:
 			continue

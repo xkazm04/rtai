@@ -34,6 +34,10 @@ var hides: Dictionary[StringName, Vector3] = {}
 var seen_air_m: float
 var seen_reach_m: float
 var seen_wait: int
+## n45 cult-apart: under this many drawn bodies apart a free man turns aside, and how far ahead of
+## his walk he looks (m).
+var apart_near: float
+var apart_look_m: float
 
 
 static func shipped() -> GuardRules:
@@ -61,6 +65,9 @@ static func from_table(t: DataTable) -> GuardRules:
 	g.sidestep_m = t.num(row, "sidestep_mps") * SimClock.TICK_DT
 	g.plan_ticks = CombatTuning.ticks(t.num(row, "plan_s"))
 	g._seen(t)
+	var free: Dictionary = t.object(t.raw, "apart")
+	g.apart_near = t.num(free, "near")
+	g.apart_look_m = t.num(free, "look_m")
 	if not t.ok():
 		Log.error("bosses", "guard_room.json: %s" % [t.errors()])
 	return g

@@ -34,6 +34,7 @@ func _ready() -> void:
 	_args = ArenaArgs.parse()
 	DriveStart.place_override = "toner_room"
 	var main: Node = (load(WORLD) as PackedScene).instantiate()
+	_prepare(main)
 	add_child(main)
 	_world = main.get_node("World") as World
 	for sys: WorldSystem in _world.loop()._systems:
@@ -62,6 +63,17 @@ func _ready() -> void:
 	Log.info("roam", "take %s, roam fight %s" % [take, RoamFight.on()])
 	if take == "chase":
 		_raise.call_deferred()
+	_listen()
+
+
+## A probe's last word on the world before it enters the tree.
+func _prepare(_main: Node) -> void:
+	pass
+
+
+func _listen() -> void:
+	if _args.has("--frames"):  # n45 dead-stay: the frame log of a chase
+		FightFrames.attach(self, _args, _world)
 	if _stage != null:
 		@warning_ignore("return_value_discarded")
 		_stage.arena.kill_landed.connect(_on_kill)

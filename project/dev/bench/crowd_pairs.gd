@@ -12,6 +12,17 @@ var count: Dictionary[String, int] = {}
 var pairs: Dictionary[String, int] = {}
 
 
+## slot -> its place in the crowd layer's drawing order.
+static func order_of(view: CityView) -> Dictionary[int, int]:
+	var rid: RID = view.crowd.multimeshes[SimConst.RL_PEDS].get_rid()
+	var buf: PackedFloat32Array = RenderingServer.multimesh_get_buffer(rid)
+	var out: Dictionary[int, int] = {}
+	for i: int in view._city.sim.get_render_counts()[SimConst.RL_PEDS]:
+		if i * SimConst.RL_STRIDE + 13 < buf.size():
+			out[roundi(buf[i * SimConst.RL_STRIDE + 13]) - 1] = i
+	return out
+
+
 ## `feet`: slot -> its feet (world px); `far`: slot -> its place in the crowd layer's order;
 ## `rigged`: is the slot drawn by a rig.
 func tick(feet: Dictionary[int, Vector2], far: Dictionary[int, int], rigged: Callable) -> void:

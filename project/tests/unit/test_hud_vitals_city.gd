@@ -13,7 +13,7 @@ func _city(hp: float) -> HudVitals:
 	var v: HudVitals = HudVitals.new()
 	v.rivet_of = func() -> Fighter: return rivet
 	v.store = SettingsStore.open("", "")  # hud_vitals off: the city card ignores it
-	v.enter_city(func() -> int: return 0, func() -> PackedVector2Array: return [], false)
+	v.enter_city(func() -> int: return 0, v.under_of, false)
 	return autofree(v)
 
 

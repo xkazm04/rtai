@@ -8,6 +8,9 @@ extends Scenario
 ## brakes for his ground point like a parked car and never comes within CLEAR_M of him (it may
 ## pull round him in the oncoming lane, CitySimCarPass). The car at speed that does knock him down
 ## is scenario_car_knocks_rivet. Evidence: traffic-yields-rivet.json.
+## n45: arm `n8` names --traffic-n45=off. What it brakes for is another car, jammed on Rivet's
+## place in the old traffic; no car brakes for Rivet himself, old traffic or new: on a clear lane
+## both reach him at 12 m/s and knock him down. Arm `yield` is the game's traffic.
 
 const Drive: GDScript = preload("res://tests/scenarios/scenario_vehicle_drive.gd")
 const MASTER_SEED: int = 53
@@ -24,7 +27,9 @@ const CLEAR_M: float = 1.5
 
 func run(_tree: SceneTree) -> String:
 	var summary: Dictionary = {"ticks": TICKS}
+	LaunchArgs.parse(["--traffic-n45=off"])
 	var n8: Vector2 = _arm(false)
+	LaunchArgs.parse()
 	var yld: Vector2 = _arm(true)
 	summary["n8_closest_m"] = n8.x
 	summary["n8_knocks"] = n8.y

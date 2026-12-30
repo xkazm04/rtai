@@ -117,3 +117,45 @@ Near against far with the outline in the shader: standing 0.99, walking 0.99, of
 **Tools**: `city_frames --swaps=<dir>` (`crowd_swap.gd`, `crowd_pairs.gd`) cuts out every change of drawing; `--strike=<ticks>` (`street_stroll.gd`).
 **Found, not mine**: when the sim drops a body lying under a roof's edge, the kept body is drawn over the roof (`CrowdRemains`, once, tick 726).
 **Recommendation**: take the patch, then turn the switch on. **Takes added**: `rain_before.png`, `rain_after.png`, `rain_on.mp4` (8 s), `rain_14m.png`, `dead_jump_turn.png`.
+
+# Third round (19:11 to 19:51): the dead lie still
+
+int-n45 merged (`3145e5032`, no conflict). All of this is behind `--crowd-upright-n45`.
+
+**Landed**
+- One body, one drawing (`street_dead_rest.gd`, `city_characters.gd`): a near body keeps its sprites while the sim has it dead, however far Rivet goes; one that fell far off
+  keeps the far drawing when he comes near. dead-stay's rule (more than 48: the furthest goes) is untouched. The patch file is gone from this folder.
+- Under a roof (`crowd_remains.gd`, `city_occlusion.gd`): when the city lets its dead go after 8 s, `CityOcclusion` goes on hiding them. Before, it knew only the sim's people.
+
+**Five walks**, seeds 1 to 5, headless, 21 s, `--n45=on`: ten people set out and killed at tick 485 and ten at 965, five round Rivet and five ahead of him, blows of 9 m/s by script.
+Changes of drawing in the picture:
+
+| seed | turns, coming near: without the mend / with | slips, going away: without / with |
+|---|---|---|
+| 1 | 4 / 0 | 3 / 0 |
+| 2 | 8 / 0 | 5 / 0 |
+| 3 | 5 / 0 | 5 / 0 |
+| 4 | 5 / 0 | 3 / 0 |
+| 5 | 9 / 0 | 4 / 0 |
+| all | **31 / 0** | **20 / 0** |
+
+With the whole switch off (the game as it is today), seeds 1 to 4: 3, 8, 5, 5 turns and 3, 5, 5, 3 slips. Off seed 5 has no result: the load gate was shut for long and time ran out.
+In a window, seeds 1 and 2: 3 and 8 turns, 3 and 5 slips without; none with. Eight of these moments laid side by side: with the mend nothing moves.
+
+**Roof**, in a window, seed 2, tick 966, ten bodies at the moment the sim drops them: without the mend three hidden ones jump out onto the roof, with it all ten pictures stay the same. Seed 3 had no such moment in the picture.
+
+**Still weak**
+- A body whose drawing lies more than 0.9 m from its spot sticks out onto the roof from the start, with and without the mend: the hidden square is laid round the spot. Seen on bodies my probe set inside houses.
+- A body that fell far off keeps the far drawing close up: no contact shadow of its own, and all of one person and direction lie alike.
+- No real car and no fight: the blows are scripted. Frame time not measured again.
+
+**Checks**
+- Lint: all 23 checks pass (the commit hook at `612870056`). One inherited debt rise, `chase_clean`, is left for the merge.
+- Unit: 47 passed, 0 failed, nine files beside the change, on the final code.
+- Scenarios on the final code: `city_chase`, `city_scare`, `crowd_react`, `quest_collect_call` passed. `corpse_horde` passed too, before the last two lines of the roof mend were rewritten.
+- State hashes, switch on against off, seed 2: equal in every second both wrote (15 of 15 headless, 15 of 15 in a window).
+- The five walks ran before that rewrite as well; the roof picture was taken again after it, in a window: the same.
+
+**See it**: `node tools/dev/run.mjs project/dev/bench/city_frames.tscn --windowed -- --drive=foot --bodies=485,965 --drive-seconds=21 --seed=2 --sky-n39=day --n45=on` (before: add `--one-drawing=off`; it ends in FAIL because of the scene's own flags).
+**Outside my folders**: `project/features/city/view/city_occlusion.gd`, `project/features/crowd/crowd_remains.gd`, `project/features/characters/street_dead_rest.gd`, `project/boot/city_characters.gd`, `docs/decisions.md`, `tools/debt/accepted.jsonl`.
+**Takes**: `dead_before.png` / `dead_now.png`, `roof_before.png` / `roof_now.png`.

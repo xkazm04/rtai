@@ -1,9 +1,9 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { waitForBudget } from './mem_budget.mjs';
+import { purpose, waitForBudget, whyBlocked } from './mem_budget.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'membudget-'));
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -73,4 +73,57 @@ test('timeout: gives up with the log line', async () => {
   assert.equal(lines.length, 2);
   assert.match(lines[1], /^mem-budget: waited 30 s, starting anyway$/);
   assert.equal(r.waitedS, 30);
+});
+
+/** A launch at a full gate that opens at the second look; the clock moves 10 s a look. */
+async function waited(env, first = { usedMB: 7000 }) {
+  const f = put('log-status.json', status(first));
+  let t = 0;
+  let n = 0;
+  await waitForBudget({ estMB: 1200, label: 'godot --headless -s gut_cmdln.gd', log: quiet,
+    env: { GTAI_CAP_STATUS: f, ...env }, clock: () => Date.now() + t,
+    sleep: async () => { t += 10_000; if (++n === 2) writeFileSync(f, status({ usedMB: 100 })); } });
+}
+const lines = (f) => readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+
+test('a wait is one line: when, tree, what for, seconds, why', async () => {
+  const f = join(dir, 'waits.jsonl');
+  await waited({ GTAI_WAIT_LOG: f });
+  const [row, ...more] = lines(f);
+  assert.equal(more.length, 0);
+  assert.equal(row.schema, 'gtai.wait/1');
+  assert.ok(Number.isFinite(Date.parse(row.at)));
+  assert.ok(row.tree.length > 0);
+  assert.equal(row.for, 'tests');
+  assert.equal(row.why, 'memory');
+  assert.ok(row.s >= 20 && row.s < 21, `${row.s}`);
+});
+
+test('no wait, or no variable: nothing is written', async () => {
+  const f = join(dir, 'none.jsonl');
+  await waitForBudget({ estMB: 1200, env: { GTAI_CAP_STATUS: put('free.json', status()), GTAI_WAIT_LOG: f }, log: quiet });
+  await waited({});
+  assert.equal(existsSync(f), false);
+});
+
+test('a file that cannot be written is ignored', async () => {
+  await waited({ GTAI_WAIT_LOG: dir });
+  await waited({ GTAI_WAIT_LOG: join(dir, 'no', 'such', 'folder.jsonl') });
+});
+
+test('why: processor, memory, turn, window', () => {
+  const s = (cpu, ram) => ({ usedMB: 100000, cpu, ram });
+  assert.equal(whyBlocked(s(80, 50), false, {}), 'processor');
+  assert.equal(whyBlocked(s(30, 80), false, {}), 'memory');
+  assert.equal(whyBlocked(s(30, 40), false, {}), 'turn');
+  assert.equal(whyBlocked(s(80, 80), true, {}), 'turn');
+  assert.equal(whyBlocked({ usedMB: 100000 }, false, {}), 'memory');
+  assert.equal(whyBlocked({ usedMB: 100000 }, false, { GTAI_WIN_STATUS: 'w' }), 'window');
+});
+
+test('what a launch is for', () => {
+  assert.equal(purpose('godot --headless --import', ''), 'import');
+  assert.equal(purpose('godot --path project', 'C:\\x\\tools\\film\\take.mjs'), 'take');
+  assert.equal(purpose('godot --path project', '/x/tools/tests/run_unit.mjs'), 'tests');
+  assert.equal(purpose('godot --path project', '/x/tools/dev/run.mjs'), 'probe');
 });

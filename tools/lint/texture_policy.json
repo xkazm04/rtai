@@ -180,6 +180,762 @@
         "bc7"
       ],
       "decision": "[2026-12-02] DECISION 05 wk GA-10 art variants: a variant PNG imports exactly like the shipped sheet it stands in for (lossless today); the OC-2 BC7 pass (GA-09) converts both together"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_assault_rifle_diag_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_assault_rifle_diag_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_assault_rifle_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_assault_rifle_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_assault_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_chainsaw_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_chainsaw_left_strike_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_chainsaw_left_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_chainsaw_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_electro_baton_left_strike_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_electro_baton_left_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_electro_baton_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_flamethrower_diag_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_flamethrower_left_fire_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_flamethrower_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_gatling_left_fire_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_gatling_left_fire_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_gatling_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_katana_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_katana_left_strike_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_katana_left_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_katana_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_plasma_rifle_left_fire_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_plasma_rifle_left_fire_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_plasma_rifle_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_plasma_sword_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_plasma_sword_left_strike_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_plasma_sword_left_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_plasma_sword_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_rocket_launcher_left_fire_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_rocket_launcher_left_fire_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_eq_rocket_launcher_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_assault_rifle_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_assault_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_gatling_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_gatling_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_hand_cannon_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_hand_cannon_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_plasma_rifle_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_reload_plasma_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_run8_eq_flamethrower_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_run8_eq_gatling_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_run8_eq_katana_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_run8_eq_plasma_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_walk_eq_flamethrower_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_walk_eq_gatling_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_walk_eq_katana_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p55/stand/rivet_walk_eq_plasma_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_assault_rifle_diag_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_assault_rifle_diag_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_assault_rifle_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_assault_rifle_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_assault_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_chainsaw_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_chainsaw_left_strike_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_chainsaw_left_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_chainsaw_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_electro_baton_left_strike_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_electro_baton_left_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_electro_baton_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_flamethrower_diag_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_flamethrower_left_fire_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_flamethrower_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_gatling_left_fire_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_gatling_left_fire_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_gatling_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_katana_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_katana_left_strike_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_katana_left_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_katana_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_plasma_rifle_left_fire_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_plasma_rifle_left_fire_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_plasma_rifle_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_plasma_sword_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_plasma_sword_left_strike_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_plasma_sword_left_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_plasma_sword_windup_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_rocket_launcher_left_fire_noflash_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_rocket_launcher_left_fire_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_eq_rocket_launcher_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_assault_rifle_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_assault_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_gatling_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_gatling_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_hand_cannon_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_hand_cannon_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_plasma_rifle_left_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_reload_plasma_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_assault_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_chainsaw_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_electro_baton_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_flamethrower_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_gatling_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_hand_cannon_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_katana_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_plasma_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_plasma_sword_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_run8_eq_rocket_launcher_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_assault_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_chainsaw_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_electro_baton_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_flamethrower_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_gatling_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_hand_cannon_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_katana_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_plasma_rifle_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_plasma_sword_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
+    },
+    {
+      "path": "features/characters/art/view/p70/stand/rivet_walk_eq_rocket_launcher_paint.png",
+      "rules": [
+        "bc7"
+      ],
+      "decision": "[2026-12-30] DECISION n45 neck-arms: imported lossless like the sheets they stand in for (sizes that are no multiple of 4: BC7 stretches them, and hip, foot and muzzle tables are in texels)"
     }
   ]
 }

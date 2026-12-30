@@ -38,9 +38,9 @@ func step(mind: SquadMind, h: Fighter, arena: CombatArena, map: GuardRouteMap) -
 	var siege: FoeSigSiege = _siege_of(e.arch, arena)
 	if siege != null and e.sees and not stomp:
 		walk = siege.walk(e.arch.sig, h.pos, target, e.arch.speed_mps)
+	walk = FoeWay.past(mind, walk)  # n45: along a prop, not against it
 	EnemyMotor.steer(e, walk, target, arena.squad_ai.pit)
-	if map.clear_line(h.pos, e.pos):
-		h.pos = e.pos
+	h.pos = FoeWay.step(mind, h.pos, map)
 	e.pos = h.pos
 	h.facing = e.facing
 	if not e.token or not e.has_shot_at(target) or h.cooldown > 0:

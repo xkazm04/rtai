@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PAIR, pairs, parseArgs, room, seen, summarize } from './beat.mjs';
+import { apart, PAIR, pairs, parseArgs, room, seen, summarize } from './beat.mjs';
 
 // [source, row, told, lands, opens, parryable, touched]
 const blow = (id, lands, touched = 1) => [id, id ? 'swipe' : 'press_jab', lands - 40, lands, lands, 1, touched];
@@ -59,4 +59,13 @@ test('a covered wind-up is one the boss hides for most of its ticks; a tell that
   const rows = [[1, 54, 54, 22, 1, 10, 0, 0, []], [2, 54, 27, 5, 1, 90, 3, 0, []], [1, 60, 12, 12, 1, 300, 42, 0, []], [2, 30, 30, 22, 0, 400, 0, 0, []]];
   assert.deepEqual(seen([{ seen: rows }]), { windups: 3, covered: 1, cue_covered: 2, ticks: 168, covered_ticks: 93, ready_wait: 15, ready_most: 42, longest: 102 });
   assert.equal(seen([{}]), null);
+});
+
+test('helpers in one another: ticks of the time two stood, the stretches and the longest', () => {
+  const f = { apart: { pair: 200, in_one: 30, in_one_strike: 10, stand: 400, before: 40, before_strike: 5 }, in_one: [[5, 20, 10], [90, 10, 0]] };
+  const a = apart([f, { apart: { pair: 100, in_one: 0, in_one_strike: 0, stand: 100, before: 10, before_strike: 0 }, in_one: [] }]);
+  assert.equal(a.in_one_pct, 10);
+  assert.equal(a.before_pct, 10);
+  assert.deepEqual([a.stretches, a.long, a.longest, a.fights_with], [2, 1, 20, 1]);
+  assert.equal(apart([{}]), null, 'a log from before the watch');
 });

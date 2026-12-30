@@ -45,6 +45,11 @@ const DY: Array[float] = [0.0, 1.0, 0.0, -1.0]
 var blocks: int = 0
 ## The street direction (0..3) Rivet ran when a cop last saw him; -1 until then.
 var heading: int = -1
+## n45 (--block-men-n45): the officers of a block set while he drives wait in its cruisers (null:
+## off).
+var men: BlockMen = null
+## n45: he sits in a car (CityHeat, only with `men`).
+var seated: bool = false
 ## True while Rivet moves at a car's pace (`pace`).
 var drives: bool = false
 var _pace_at: Vector2 = Vector2.INF
@@ -120,6 +125,9 @@ static func origin(sim: CitySimBackend, rivet: Vector2, dir: int) -> Vector2:
 ## on each sidewalk beside it, facing the way Rivet comes. Returns the cops posted.
 func stood(sim: CitySimBackend, at: Vector2, dir: int) -> int:
 	blocks += 1
+	if men != null and seated:
+		men.wait_in(sim, at)
+		return 0
 	var posted: int = 0
 	for side: float in [-1.0, 1.0]:
 		var p: Vector2 = at + Vector2(DY[dir], DX[dir]) * side * POST_M

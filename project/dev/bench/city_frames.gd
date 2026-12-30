@@ -6,7 +6,10 @@ extends Node
 ## `--drive=foot` leaves him on foot, walking a block's square. --seen=<json> counts who of the
 ## crowd in the picture is drawn (walker_seen.gd), --lie=<json> how the far
 ## ones lie (crowd_lie.gd), --swaps=<dir> who changes his drawing (crowd_swap.gd). On foot,
-## --strike=<tick>,.. fells the people round him and sends him into a crowd (street_stroll.gd).
+## --strike=<tick>,.. fells the people round him and sends him into a crowd (street_stroll.gd),
+## --bodies=<tick>,.. fells some to walk away from and some to walk up to; --one-drawing=off lets
+## a body change its drawing at the edge of the near ones, as before StreetDeadRest.follow();
+## --cut=<tick>:<slot>,.. has --swaps cut these out too.
 ## --spans / --frames / --shots as in street_frames, from the first second on; --hashes=<file>
 ## writes the state hash of every second; --systems=<json> times the sim system by system.
 ## Usage: node tools/dev/run.mjs project/dev/bench/city_frames.tscn -- --drive=chase --seed=1
@@ -25,7 +28,10 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--seen",
 	"--lie",
 	"--swaps",
-	"--strike"
+	"--strike",
+	"--bodies",
+	"--one-drawing",
+	"--cut"
 ]
 const MAIN: String = "res://boot/main.tscn"
 const BENCH_WORLD: Script = preload("res://dev/bench/bench_world.gd")
@@ -64,6 +70,9 @@ func _stroll() -> StreetStroll:
 	var walk: StreetStroll = StreetStroll.new()
 	for t: String in _args.text("--strike").split(",", false):
 		walk.strikes.append(t.to_int())
+	for t: String in _args.text("--bodies").split(",", false):
+		walk.bodies.append(t.to_int())
+	walk.turn = _world.context().rng.master_seed()
 	for sys: WorldSystem in _world.loop()._systems:
 		walk.city = sys as CitySystem if sys is CitySystem else walk.city
 	return walk
@@ -118,6 +127,12 @@ func _chase() -> void:
 
 ## The probes join once the game runs, so the loading screen's frames are in no mean.
 func _probe() -> void:
+	if _args.text("--one-drawing") == "off":
+		for node: Node in find_children("*", "Node2D", true, false):
+			if node is StreetDeadRest:
+				(node as StreetDeadRest).follow(Callable(), Callable())
+			if node is CityOcclusion:
+				(node as CityOcclusion).kept_rows = func() -> PackedFloat64Array: return []
 	NodeSpans.keep_series = _args.has("--series")
 	NodeSpans.attach(self, _args)
 	for child: Node in get_children():
@@ -141,6 +156,7 @@ func _probe() -> void:
 	if _args.has("--swaps"):
 		var swap: CrowdSwap = CrowdSwap.new()
 		swap.dir = _args.text("--swaps")
+		swap.asked = _args.text("--cut").split(",", false)
 		swap.world = _world
 		add_child(swap)
 	if _args.has("--shots"):

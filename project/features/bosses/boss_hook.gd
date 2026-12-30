@@ -7,8 +7,7 @@ extends ArenaHook
 ## hostiles (brain_owned), so every weapon, the claw and the four ghosts hit it as they hit
 ## anyone; the hp they take is routed back through BossFight.hurt() (punish window, phase floors,
 ## the invulnerable transition). The fight's beats go out as Events through CombatArena
-## (announce_boss, announce_tell): features/combat is their declared emitter. Without --boss
-## this hook does nothing, so no other station and no golden moves.
+## (announce_boss, announce_tell): features/combat emits them. No --boss: nothing here runs.
 
 var fight: BossFight = null
 ## The adds the boss called in (each a one-phase bosses.json row on its own BossFight).
@@ -26,9 +25,8 @@ var dealt: float = 0.0
 var rivet_hp_min: float = INF
 ## New stuns on the boss body, and those that dazed it (telemetry: Ohm's bolt on the fight).
 var stuns: int = 0
-## Kerf's blink line on the boss script's bodies (bosses.json kerf_line_m).
-var kerf_line: BossKerfLine = BossKerfLine.new()
 var dazes: int = 0
+var kerf_line: BossKerfLine = BossKerfLine.new()  # Kerf's blink line (bosses.json kerf_line_m)
 ## --stance: his stance and Rivet's parry. Null with it off.
 var stance: BossStance = null
 ## Idle and far-away time, flag on or off (telemetry `brain`).
@@ -63,6 +61,7 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	var at: Vector2 = area.rect.get_center() if area != null else stage.arena.rivet.pos
 	var ground: Rect2 = area.rect if area != null else Rect2(at - Vector2(20, 20), Vector2(40, 40))
 	stage.arena.rivet.pos = at + spec.arena.rivet_at
+	BossFloor.settle(stage, spec.arena, at)
 	engage(stage, ctx.rng, spec, at + spec.arena.boss_at, ground)
 	fight.start(maxi(int(_arg(args, "--phase", "1")) - 1, 0))
 	_last_hp = fight.body.hp
@@ -90,6 +89,7 @@ func engage(
 	adds.stance = stance
 	adds.beat = BossBeat.enrol(fight, ground)
 	adds.room = GuardRoom.enrol(fight, ground)
+	KingCars.enrol(stage, self)
 	_connect()
 
 

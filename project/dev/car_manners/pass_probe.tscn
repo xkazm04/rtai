@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/car_manners/pass_probe.gd" id="1_probe"]
+
+[node name="PassProbe" type="Node"]
+script = ExtResource("1_probe")

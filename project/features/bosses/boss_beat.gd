@@ -16,6 +16,8 @@ var rules: ConductorRules = ConductorRules.shipped()
 var held: int = 0
 ## n45 --seen-helper-n45: he who strikes stands where he can be seen. Null with it off.
 var seen: HelperSeen = null
+## n45 --cult-apart-n45: no helper walks into another. Null with it off.
+var apart: GuardApart = null
 var _boss: BossFight
 
 
@@ -26,6 +28,7 @@ static func enrol(boss: BossFight, ground: Rect2 = Rect2()) -> BossBeat:
 	var b: BossBeat = BossBeat.new()
 	b._boss = boss
 	b.seen = HelperSeen.enrol(boss, ground)
+	b.apart = GuardApart.enrol(ground)
 	return b
 
 
@@ -105,3 +108,5 @@ func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(calendar.last)
 	if seen != null:
 		seen.write_state(out)
+	if apart != null:
+		apart.write_state(out)
