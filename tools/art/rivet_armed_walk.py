@@ -38,6 +38,7 @@ CUTS = hips.ROOT / "project/data/tables/rivet_hips.json"
 GUNS = {"p70": ("pistol", "gloria", "machine_pistol"), "p55": ("pistol",)}
 KINDS = {"run": ("rivet_run8", 8), "walk": ("rivet_walk", 4)}  # the armed grid's stem and columns
 GROUND = (105, 97, 105, 255)
+ARM = 600  # texels: his gun arm can stand free of him, what is smaller is left over from the armed cell
 
 
 def seat(a: np.ndarray, b: np.ndarray) -> list:
@@ -163,8 +164,8 @@ class Grid:
         out = np.where((lay | front)[..., None], gun, out)
         out[self.mask(row, col, self.told(row, col, "clear")) & ~mine] = 0
         lab, n = ndimage.label(ndimage.binary_opening(out[..., 3] > 60, np.ones((4, 4))))
-        him = 1 + int(np.argmax(ndimage.sum(lab > 0, lab, range(1, n + 1))))
-        out[~ndimage.binary_dilation(lab == him, np.ones((3, 3)), iterations=3)] = 0
+        him = 1 + np.nonzero(ndimage.sum(lab > 0, lab, range(1, n + 1)) > ARM)[0]
+        out[~ndimage.binary_dilation(np.isin(lab, him), np.ones((3, 3)), iterations=3)] = 0
         return out
 
 
