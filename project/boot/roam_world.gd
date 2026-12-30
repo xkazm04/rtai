@@ -87,8 +87,13 @@ static func add_view(r: RoamWorld, world: World, city_view: CityView, city: City
 ## edge), the tilted view's pitch ease, and the fight's sound (each gun, the hit, the claw).
 static func _as_quest_one(r: RoamWorld, world: World) -> void:
 	var clock: SimClock = world.context().clock
-	@warning_ignore("return_value_discarded")
-	CombatOverlays.attach(r.view, r.stage, r.cast, null)
+	var overlays: CombatOverlays = CombatOverlays.attach(r.view, r.stage, r.cast, null)
+	if LaunchArgs.on("--roam-health-n45"):  # the city's health card; quest 1's mount stays
+		overlays.vitals.enter_city(
+			overlays.tick_of,
+			func() -> PackedVector2Array: return r.view.hud_view.state.clear_px,
+			overlays.settings.reduced_motion
+		)
 	@warning_ignore("return_value_discarded")
 	ViewPitchQuest.attach(r.view, r.stage.arena, clock)
 	if DisplayServer.get_name() != "headless":

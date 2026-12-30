@@ -302,6 +302,15 @@ msgstr "Job done"
 msgid "HUD__UNARMED"
 msgstr "unarmed"
 
+msgid "HUD__VITALS_LOW"
+msgstr "BADLY HURT"
+
+msgid "HUD__VITALS_NAME"
+msgstr "RIVET"
+
+msgid "HUD__VITALS_REPAIR"
+msgstr "REPAIRING"
+
 msgid "PROLOGUE__EXPOSED"
 msgstr "Mulroney is exposed"
 
