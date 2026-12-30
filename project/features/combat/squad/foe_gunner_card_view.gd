@@ -12,6 +12,7 @@ var _shadow: CardContactShadow
 var _planted: Transform2D
 var _planted_row: int = -1
 var _runner: int = -1
+var _brace: FoeGunnerBrace = FoeGunnerBrace.new() if FoeGunnerBrace.on() else null  # n45
 
 
 func _init() -> void:
@@ -52,10 +53,34 @@ func update_fighter(h: Fighter, arena: CombatArena) -> void:
 	pose.hit_hold = HIT_HOLD_S
 	pose.opens_on_hit = false
 	pose.attack = pose.stance(h, arena, FoeCastView.attack_row(h, arena))
+	if _brace != null:
+		_man_cannon(h, arena)
 	draw_pose(pose, h, moved, arena.tick)
 	if not pose.contact_step:
 		_hold_stop(moved)
-	_shadow.follow(self, h.pos * SimConst.PX_PER_M)
+	var ground: Vector2 = h.pos * SimConst.PX_PER_M
+	if _brace != null and _brace.row >= 0 and h.alive():
+		transform = FoeGunnerBrace.sunk(transform, ground, _brace.tall)
+		position += _brace.lag * SimConst.PX_PER_M
+		ground += _brace.lag * SimConst.PX_PER_M
+		if _brace.row != FoeGunnerBrace.DOWN:
+			FoeGunnerMuzzle.publish(self, h)
+	_shadow.follow(self, ground)
+
+
+## n45: from the first tick of the wind-up to the last shell's kick he is drawn at the cannon.
+func _man_cannon(h: Fighter, arena: CombatArena) -> void:
+	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
+	if mind == null:
+		return
+	var arch: EnemyRoster.Archetype = mind.agent.arch
+	var told: int = arch.sig.plant_ticks if arch.sig != null else arch.telegraph_ticks
+	var age: int = arena.tick - mind.agent.shot_tick
+	_brace.pos = h.pos
+	_brace.read(arena.tick, h.tell_left, told, h.burst_left, age)
+	if _brace.row >= 0:
+		pose.sheets = FoeGunnerBrace.sheets_of(pose.sheets)
+		pose.attack = _brace.row
 
 
 ## A halt keeps the last planted drawing and placement, so the body does not jump to the plain

@@ -150,7 +150,8 @@ static func tracer(ci: CanvasItem, s: Shot, tail: Vector2, head: Vector2, widths
 		var fx: FxView = ci
 		FightAreasArt._rocket(ci, s, s.vel.normalized(), s.origin.distance_to(s.pos), fx.stage.tick)
 		return
-	var p: Plan = plan(s, tail, head, widths)
+	var out: Vector2 = FoeGunnerMuzzle.pull(s, head - s.pos)  # n45: ZERO but for his shells
+	var p: Plan = plan(s, tail + out, head + out, widths)
 	if s.from_rivet:
 		ci.draw_line(Ink.px(p.tail), Ink.px(p.head), p.rim, p.widths.x)
 		ci.draw_line(Ink.px(p.core_from), Ink.px(p.head), p.fill, p.widths.y)
