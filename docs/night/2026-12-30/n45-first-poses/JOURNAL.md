@@ -13,3 +13,6 @@ same tables the poses use. The ticks above fall under 20 ms, nothing is loaded l
 
 **15:35, a scare.** In all three street pairs every frame of mine was slower, by 1 to 7 ms, not only first uses. All phases grew by the same factor, the graphics card's too, with the same
 number of draw calls, and the loader is off by then. Four more short pairs in turn: whichever ran first in a pair was the faster one. I take it for the machine; see the report for the numbers.
+
+**17:29, second round.** Asked to settle the street. Twelve timed runs are void: my temporary switch did not compile, and I had not waited for the unit run that said so. The mended one got no capture slot.
+The street's lists are out; Torque and the chase stay. Next time: the red or green of the unit run first, then the slot.

@@ -1,6 +1,6 @@
 class_name SceneSheets
 extends RefCounted
-## n45 first-poses: what SheetsAhead asks for in each kind of scene. The lists are worked out with
+## n45 first-poses: what SheetsAhead asks for in a city. The list is worked out with
 ## the same calls and tables the poses pick their sheets by, so a sheet that is swapped there is
 ## swapped here.
 
@@ -28,17 +28,3 @@ static func street(art: String) -> PackedStringArray:
 		if key.begins_with("cop/") or key.begins_with("ped/"):
 			out[str(heads[key][0])] = true
 	return PackedStringArray(out.keys())
-
-
-## An arena robots can come to: the cut parts every robot rig is built from, and its head.
-static func robots(art: String) -> PackedStringArray:
-	var out: PackedStringArray = PackedStringArray()
-	var folder: String = ThugPlan.ART_DIR
-	for part: String in PartLibrary.of(folder).sizes:
-		@warning_ignore("return_value_discarded")
-		out.append(PartLibrary.ART_ROOT + folder + "/" + part + ".png")
-	var heads: Dictionary[String, Array] = RigHeadCard.rows_of(art)
-	if heads.has(folder):
-		@warning_ignore("return_value_discarded")
-		out.append(str(heads[folder][0]))
-	return out

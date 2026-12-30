@@ -1,4 +1,32 @@
-# n45 first-poses: no jolt when somebody strikes a pose for the first time
+# n45 first-poses, second round: the street is as it was; Torque and the chase keep their gain
+
+**The question "is the street 2 to 6 ms slower?" is not answered.** I have no valid measurement of it, so the street's part is taken out, as the order allowed.
+
+## What is in now
+- **Torque and the police chase** ask for their sheets ahead, as measured in the first round (below).
+- **The gauntlet's street loads exactly as on `int-n45`.** `arena_robot_rigs.gd`, `rivet_strip_warm.gd` and `warm_arts.gd` are that branch's files again, and nothing in the gauntlet asks `SheetsAhead` for anything.
+- So these go back to before: the first robot rig (scripts about 15 ms), and Rivet's blow, guard and grab sheets, which are loaded on first use.
+- The temporary switch is out.
+
+## Why there is no answer: my mistake, then no slot
+- I built the switch (`GTAI_FP_OFF`) and timed twelve street runs with it. **All twelve are void.** The switch put a warning, which counts as an error, into `warm_arts.gd`; it and scripts that need it, `launch_args.gd` among them,
+  did not compile, and the runs carried 2888 script errors each. The unit run beside them was red and I started the timing without waiting for it.
+- With the switch mended, both blocks of A B B A waited for the capture slot until the time was up. No engine started.
+- The void runs say one thing about the machine only: at 52 to 68 % load the middle frame was 11.8 to 14.9 ms in either arm, and 20.6 in a run at 100 %. They say nothing about the change.
+
+## Checks of this round
+- **Unit:** 38 passed, 0 failed, in the five files next to the change. Not the whole reach.
+- **Scenarios, `--parts=3`: not run.** No time was left.
+- **Torque and the chase were not timed again in this exact form.** Their lists are unchanged; around them the robots' and the claw's lists are gone and `int-n45` is merged in.
+
+## To settle it later
+Put the three street files of `823728979` back and run A B B A twice on street seed 7. It needs about eight minutes of the slot.
+
+---
+
+# First round (14:49 to 16:08; what it says about the street, the robot rig and the claw sheets is taken back above)
+
+## n45 first-poses: no jolt when somebody strikes a pose for the first time
 
 ## How it is now against before
 - **Torque's first steps:** the two frames at ticks 64 and 76 took 42 to 48 ms each; now 5 to 12.

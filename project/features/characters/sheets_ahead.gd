@@ -2,7 +2,7 @@ class_name SheetsAhead
 extends Node
 ## n45 first-poses: one place that asks for the sheets a scene can show before one of them is
 ## shown. Loaded in place, a sheet costs the frame a figure first takes that pose: 20-37 ms for an
-## officer's walk or Torque's, 37-57 ms for Rivet's blows read from a cold disk. A worker asks the
+## officer's walk or Torque's. The gauntlet's street asks for nothing here. A worker asks the
 ## loader's threads; what has arrived is collected for COLLECT_US a frame and held, so the later
 ## `load()` finds it in the resource cache. It is a child of the view that needs the sheets and
 ## lets go of them with it. Only WHEN a sheet is read moves, never what is drawn. Which sheets:
