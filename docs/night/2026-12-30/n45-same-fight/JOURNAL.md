@@ -16,3 +16,5 @@ gives a film the fight of the counts. One can tell by a trace of the whole state
 - 11:45 With `--pick-hold=0` the film plays the fight of the counts, tick for tick.
 - 11:46 The hold does read the drawn body (its pose clock). In a real fight (seed 5, four waves, 60 and 20 frames a second) it
   never decided anything, but a test with a body posed every third tick gets its cards at tick 67 instead of 66. Mended.
+- 12:05 With `--n45=on` a second cause: a film window of 1920x1080 parts from the count at tick 273, the first wave. At 1280x720 it does not.
+- 12:43 In a window, `--n45=on`, `--pick-hold=0`, 1280x720: seeds 7 and 1 write the same trace as the count, byte for byte. Seed 3 did not get its turn.
