@@ -10,12 +10,14 @@
 // --accept-regression does not sign for it (--all does). The merge's own check, on the integration branch, is
 // as strict as ever: the fold answers for what nobody accepted. Before this, one open line in a merge
 // (arena_squad.gd 203 -> 211) made the commit hook refuse the first commit of all ten lanes standing on it.
+// On the integration branch (only) the rises merged branches signed also count as a sum (sum.mjs).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { canonicalJson } from '../lib/canonical_json.mjs';
 import { execFileSync } from 'node:child_process';
 import { SPLIT_FROM, SPLIT_MAX_DROP, METRICS, computeMetrics, total } from './metrics.mjs';
 import { LEDGER, SCHEMA_V2, appendLedger, excused, readLedger, toV2 } from './ledger.mjs';
+import { gitText, sumOfSigned } from './sum.mjs';
 
 export const ROOT = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\/]$/, '');
 export const BASELINE = fileURLToPath(new URL('./baseline.json', import.meta.url));
@@ -29,9 +31,10 @@ export function loadBaseline(path = BASELINE) {
 }
 
 /** Per-metric diff of current vs baseline files: regressions name metric + file + old -> new; a file
- *  the ledger accepts at its current value is listed in `accepted` instead. `over` holds the unexcused
+ *  the ledger accepts (at its current value, or as the sum of merged branches' lines) is listed in `accepted`
+ *  instead. `over` holds the unexcused
  *  {metric, file, from, to} (what --accept-regression records). */
-export function compare(baseline, cur, names = METRICS, ledger = [], isOwn = () => true) {
+export function compare(baseline, cur, names = METRICS, ledger = [], isOwn = () => true, summed = () => false) {
   const regressions = [];
   const tighten = [];
   const warnings = [];
@@ -54,6 +57,7 @@ export function compare(baseline, cur, names = METRICS, ledger = [], isOwn = () 
       const line = !(p in bf) ? `  NEW ${p}${name.startsWith('files_') ? ` (${v} lines)` : ` (${v})`}${why ? ` [${why}]` : ''}`
         : `  ${p} grew from ${bf[p]} to ${v} ${unit[name] ?? ''}`.trimEnd();
       if (excused(ledger, name, p, v)) accepted.push(`${name}:${line} (accepted in tools/debt/accepted.jsonl)`);
+      else if (summed({ metric: name, file: p, listed: bf[p], value: v })) accepted.push(`${name}:${line} (accepted as the sum of what merged branches signed; holds on int-* only, --update folds it)`);
       else if (!isOwn(p)) inherited.push(`${name}:${line}`);
       else {
         lines.push(line);
@@ -72,10 +76,6 @@ export function compare(baseline, cur, names = METRICS, ledger = [], isOwn = () 
   }
   return { regressions, tighten, warnings, accepted, inherited, over };
 }
-
-const gitText = (cwd, args) => {
-  try { return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }).trim(); } catch { return null; }
-};
 
 /** The paths this lane changed since it left its night's integration branch, uncommitted work included, as a
  *  predicate over a metric's key (a file, or a folder for dev_loc): `(p) => bool`. null when this is not a
@@ -97,10 +97,12 @@ export function ownChanges(worktree, run = gitText) {
 }
 
 /** The lint-shaped check: {name, ok, issues, warnings, notes}. */
-export function check({ root = ROOT, baselinePath = BASELINE, ledgerPath = LEDGER, own = ownChanges(process.env.GTAI_DEBT_WORKTREE ?? root) } = {}) {
+export function check({ root = ROOT, baselinePath = BASELINE, ledgerPath = LEDGER, worktree = process.env.GTAI_DEBT_WORKTREE ?? root,
+  own = ownChanges(worktree), head = 'HEAD', branch = null } = {}) {
   const baseline = loadBaseline(baselinePath);
   if (!baseline) return { name: 'debt-ratchet', ok: false, issues: ['tools/debt/baseline.json missing: run node tools/debt/debt.mjs --update'], warnings: [], notes: [] };
-  const r = compare(baseline, computeMetrics(root), METRICS, readLedger(ledgerPath), own ?? undefined);
+  const ledger = readLedger(ledgerPath);
+  const r = compare(baseline, computeMetrics(root), METRICS, ledger, own ?? undefined, sumOfSigned({ worktree, ledger, head, branch }));
   const issues = r.regressions.length ? [...r.regressions, 'record a deliberate rise: node tools/debt/debt.mjs --accept-regression="<why>" (appends tools/debt/accepted.jsonl)'] : [];
   const left = r.inherited.map((l) => `inherited, not this lane's (it has not changed that file since the integration branch; the merge's fold answers for it): ${l.replace(/\s+/g, ' ')}`);
   const notes = [...(r.tighten.length ? [`${TIGHTEN} (${r.tighten.join(', ')} improved; the merge step runs it)`] : []), ...left, ...r.accepted];
@@ -122,7 +124,8 @@ export function acceptRegression({ root = ROOT, baselinePath = BASELINE, ledgerP
   const baseline = loadBaseline(baselinePath);
   if (!baseline) return { ok: false, added: 0, issues: ['tools/debt/baseline.json missing'] };
   // A lane signs for its own rises; one it inherited is left for the merge (or --all).
-  const r = compare(baseline, computeMetrics(root), METRICS, readLedger(ledgerPath), own ?? undefined);
+  const ledger = readLedger(ledgerPath);
+  const r = compare(baseline, computeMetrics(root), METRICS, ledger, own ?? undefined, sumOfSigned({ worktree: root, ledger }));
   const who = branch ?? branchName(root);
   const added = appendLedger(r.over.map((o) => ({ ...o, branch: who, date: now, reason })), ledgerPath);
   return { ok: true, added, issues: [...r.over.map((o) => `accepted: ${o.metric} ${o.file} ${o.from} -> ${o.to}`),
@@ -140,7 +143,8 @@ export function update({ root = ROOT, baselinePath = BASELINE, ledgerPath = LEDG
   const { baseline: old, legacy } = toV2(loaded);
   if (legacy.length) appendLedger(legacy, ledgerPath);
   const cur = computeMetrics(root);
-  const r = loaded ? compare(old, cur, METRICS.filter((n) => old.metrics[n]), readLedger(ledgerPath)) : { over: [], regressions: [] };
+  const ledger = readLedger(ledgerPath);
+  const r = loaded ? compare(old, cur, METRICS.filter((n) => old.metrics[n]), ledger, undefined, sumOfSigned({ worktree: root, ledger })) : { over: [], regressions: [] };
   if (r.over.length && !accept) return { ok: false, issues: ['refusing to raise debt; fix it, or record it with --accept-regression="<reason>":', ...r.regressions] };
   if (r.over.length) appendLedger(r.over.map((o) => ({ ...o, branch: branch ?? branchName(root), date: now, reason: accept })), ledgerPath);
   const metrics = {};

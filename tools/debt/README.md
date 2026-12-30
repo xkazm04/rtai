@@ -47,7 +47,7 @@ lines, so two branches that tightened different files merge cleanly (one entry p
 `baseline.json` (`gtai.debt-baseline/2`) holds numbers only. Every accepted increase is one line of
 `tools/debt/accepted.jsonl` `{branch, date, file, from, metric, reason, to}`, which `.gitattributes`
 merges as a union: two lanes that each accept something never conflict. A line accepts that metric and
-file while the measured value is at or under its `to`; once `--update` folds the tree into the baseline
+file while the measured value is at or under its `to` (on `int-*` also as a sum, below); once `--update` folds the tree into the baseline
 the line is spent (kept as the record). Lines with `legacy: true` are the v1 baseline's `accepted`
 strings, moved there on 2026-12-02; they accept nothing.
 
@@ -69,6 +69,18 @@ strings, moved there on 2026-12-02; they accept nothing.
   round-2 commit of every lane standing on that merge, and nine lanes each signed for a file that was not
   theirs. In the commit hook the check asks git through `GTAI_DEBT_WORKTREE` (the hook sets it: lint may be
   running in an export of the index, where there is no git).
+- **Two pieces, one place (n45).** On an integration branch (`int-*`, nowhere else) the rises that different
+  branches signed for one metric and file also count as a sum of what each added to what it started from:
+  baseline 1000, A signs 1200, B signs 1300, merged 1500 is accepted with no new line, 1501 is not. The ledger
+  alone cannot tell this (`from` is the baseline, not where the branch started), so `sum.mjs` walks the
+  integration branch's first-parent history since the last commit that changed `baseline.json`: each rise must
+  have arrived with new lines that cover it. Per branch that is its highest `to` minus the value where it stood
+  when it wrote the line. A rise nobody signed stays red until it is shrunk or signed, and lines taken out again
+  leave no room behind. Only `dev_loc`, `files_near_cap` and `files_past_soft_cap` are summed. The one-line rule
+  (a `to` at or above the measured value accepts it) is unchanged and holds everywhere.
+  A tree green by a sum alone is red on `main` or any other branch until `--update` folds it: run the merge's
+  debt step before `int-*` goes to `main`. No git history (a shallow clone) means no sum. A lane fast-forwarded
+  into `int-*`, or a signature written in another commit than the rise it covers, may get no sum: sign it as before.
 - Merge conflict in `baseline.json` (only a branch that still rewrites it): `node tools/debt/merge_baseline.mjs`
   (inside the conflicted merge) writes the looser of both sides per metric and file as v2, moves a v1
   side's accepted reasons to the ledger, and stages both
