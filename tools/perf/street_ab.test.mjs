@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { byWave, median, parse, summary, unlikeHash } from './street_ab.mjs';
+import { byWave, compare, median, parse, summary, unlikeHash } from './street_ab.mjs';
 
 test('the game flags stand after the bare --, the arms are bare words', () => {
   const o = parse(['run', '--out=x', '--arm=on', '--seeds=1,3', '--headless', '--', '--bystander-steps-n45=on']);
@@ -46,4 +49,15 @@ test('a drive is a scene of its own, and its hashes are compared tick by tick', 
   assert.equal(unlikeHash('0 a\n60 b\n', '0 a\n60 b\n'), null);
   assert.equal(unlikeHash('0 a\n60 b\n', '0 a\n60 c\n'), 60);
   assert.equal(unlikeHash('0 a\n', '0 a\n60 c\n'), 60);
+});
+
+test('two drives that part at the very first tick are not called equal', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'street-ab-'));
+  t.after(() => rmSync(out, { recursive: true, force: true }));
+  const put = (arm, hash) => { writeFileSync(join(out, `${arm}-1.log`), ''); writeFileSync(join(out, `${arm}-1.hash`), hash); };
+  put('off', '0 a\n60 b\n');
+  put('twin', '0 a\n60 b\n');
+  put('on', '0 x\n60 y\n');
+  assert.equal(compare({ out, arms: ['off', 'twin'] }), 0);
+  assert.equal(compare({ out, arms: ['off', 'on'] }), 1);
 });

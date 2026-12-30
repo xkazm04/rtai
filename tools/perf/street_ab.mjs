@@ -124,7 +124,7 @@ function read(dir, arm, seed) {
   return summary(JSON.parse(readFileSync(`${at}.json`, 'utf8')), JSON.parse(readFileSync(`${at}.spans.json`, 'utf8')), Number(wave2?.[1] ?? Infinity));
 }
 
-function compare(o) {
+export function compare(o) {
   const dir = resolve(o.out);
   const [a, b] = o.arms;
   const seeds = readdirSync(dir).map((n) => n.match(/^(.+)-(\d+)\.log$/)).filter((m) => m?.[1] === a).map((m) => m[2]);
@@ -140,8 +140,8 @@ function compare(o) {
     }
     if (existsSync(`${sa}.hash`) && existsSync(`${sb}.hash`)) {
       const at = unlikeHash(...[sa, sb].map((x) => readFileSync(`${x}.hash`, 'utf8')));
-      unlike += at ? 1 : 0;
-      console.log(`seed ${seed}: state hashes ${at ? `part at tick ${at}` : 'equal every second'}`);
+      unlike += at === null ? 0 : 1; // two drives may part at tick 0
+      console.log(`seed ${seed}: state hashes ${at === null ? 'equal every second' : `part at tick ${at}`}`);
     }
     if (!existsSync(`${sa}.spans.json`) || !existsSync(`${sb}.spans.json`)) continue;
     const [ra, rb] = [read(dir, a, seed), read(dir, b, seed)];
