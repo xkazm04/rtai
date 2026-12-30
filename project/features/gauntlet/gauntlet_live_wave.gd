@@ -95,7 +95,8 @@ func _foe(stage: ArenaStage, block: GauntletSegment, i: int, at: Vector2) -> Fig
 	if settle != null:  # n43 hunt: never behind a prop on the kerb
 		foe.pos = settle.entry(at + offset, foe.radius_m, stage.walls)
 	if walk_in != null:
-		walk_in.enter(foe, at, stage.arena, _free.bind(stage, foe.radius_m))
+		var shared: bool = not spawn_point.is_valid() and block.spawns.has(at)
+		walk_in.enter(foe, at, stage.arena, _free.bind(stage, foe.radius_m), shared)
 	return foe
 
 
