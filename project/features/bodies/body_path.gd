@@ -12,7 +12,7 @@ const FLAG: String = "--body-jumps-n45"
 const BEFORE_ALL: int = -4000
 ## After the rigs and the acting passes, before what sorts and hides by the drawn body (101).
 const AFTER_RIGS: int = 90
-## Of what is left a tick, and the least and the most of it (px: 1 m and 5.4 m a second).
+## Of what is left a tick, and the least and the most of it (px: 1 m and 12 m a second).
 const SHARE: float = 0.16
 const LEAST_PX: float = 0.55
 const MOST_PX: float = 6.4

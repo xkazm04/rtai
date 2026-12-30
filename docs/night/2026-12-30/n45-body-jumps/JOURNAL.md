@@ -13,3 +13,5 @@
   `GauntletStreet`). The turret it was written for leaps 4.48 m with it as without it (fight seed 3, tick
   1495), and it moved the sim in two of fifteen fights. The switch is the drawing only.
 - 22:05 Riot officers, SWAT and rocket men's falls are in the table; machines' own fall drawings are not.
+- 22:12 Final: 563 jumps and slides without the switch, 63 with it, in 30 runs (15 chases, 15 fights). Cost 0.04 ms a frame.
+  Seen in the film of fight seed 14: a dead officer stands up again; not mine, in the report.
