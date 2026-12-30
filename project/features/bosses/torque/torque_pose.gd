@@ -23,6 +23,8 @@ func read(f: BossFight) -> void:
 	_read(f)
 	if f.brain != null and TorqueLowFists.on():
 		TorqueLowFists.repose(self, f)
+		if f.state == BossFight.State.IDLE:
+			_rock(f)  # a hit between blows throws his weight: the flinch drawing lifts a fist
 
 
 func _read(f: BossFight) -> void:

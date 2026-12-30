@@ -4,9 +4,9 @@ extends RefCounted
 ## and for nothing else. Off a blow he is drawn only in cells that carry both rivet guns low: his
 ## walk sheet's (walking, circling, hopping, waiting, squaring up, between phases) and TorqueActs'
 ## doubled-over one (spent after a blow, venting, broken). In a wind-up an arm is drawn back until
-## the blow goes (TorqueTells). Two things keep their raised forearms: the guard on the ticks he
-## really turns a hit (TorqueWard, BossHurt.guarding), and the recoil of a perfect parry, thrown
-## over backwards. Drawings only: no clock of a tell, a blow or a recovery is touched.
+## the blow goes (TorqueTells). On the ticks he really turns a hit (TorqueWard, BossHurt.guarding)
+## both guns are barred across his belly. One thing still flings his arms up: the recoil of a
+## perfect parry, over backwards. Drawings only: no clock of a tell, a blow or a recovery moves.
 
 const FLAG: String = "--torque-walk-n45"
 ## The walk sheet's two drawings with both boots under him: skip by skip they change.
@@ -73,7 +73,7 @@ static func spent(f: BossFight, moves: TorqueMoves) -> bool:
 	return f.state == BossFight.State.DOWN
 
 
-## He turns a hit on his forearms right now: the one guard that stays up.
+## He turns a hit on his forearms right now: only then his guard shows.
 static func guards(f: BossFight, moves: TorqueMoves) -> bool:
 	return f.now() - moves.ward.turn_tick < TorqueCard.WARD_TICKS or BossHurt.guarding(f)
 

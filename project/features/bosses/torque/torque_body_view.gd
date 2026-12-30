@@ -1,7 +1,6 @@
 class_name TorqueBodyView
 extends BossView
-## Torque in the arena. Pitched views use TorqueCard, straight down uses the thug rig.
-## TorqueFx handles his pack, steam and dash ghosts. Render only (SIM-03).
+## Torque in the arena: TorqueCard (straight down the thug rig) and TorqueFx. Render only (SIM-03).
 
 const HIT_SHOVE: float = 26.0
 const MAX_STEPS: int = 4
@@ -106,6 +105,7 @@ static func depth(at: Vector2, hero: Vector2, walls: ArenaWalls) -> int:
 func _pose_card(sheets: CastCards.Sheets) -> void:
 	if _card == null:
 		_card = TorqueCard.new()
+		TorqueTells.warm()
 		_card.size_k = moves().tuning.card_k
 		_cast.add_child(_card)
 	var heat: TorqueHeat = moves().heat

@@ -125,8 +125,22 @@ func test_after_a_blow_he_is_spent_and_then_stands() -> void:
 func test_a_hit_he_turns_on_his_forearms_still_shows_the_guard() -> void:
 	_m.ward.turn_tick = _f.now()
 	_show()
-	assert_eq(_sheet(), "robot_thug_attack.png")
-	assert_eq(_card.frame_coords.y, TorqueCard.TUCK)
+	assert_eq(_sheet(), "torque_tells.png")
+	assert_eq(_card.frame_coords.y, int(TorqueTells.Row.GUARD))
+	TorqueLowFists.forced = 0
+	_show()
+	assert_eq(_card.frame_coords.y, TorqueCard.TUCK, "off: the tuck")
+
+
+func test_a_hit_between_blows_throws_him_without_lifting_a_fist() -> void:
+	_f.body.hurt_tick = _f.now()
+	_f.body.hurt_dir = Vector2.RIGHT
+	_show()
+	assert_true(_walks(), "no flinch drawing: it holds an arm up")
+	assert_gt(_card.tell.lean, 0.1, "his weight goes with the hit")
+	TorqueLowFists.forced = 0
+	_show()
+	assert_eq(_sheet(), "robot_thug_hit.png", "off: the flinch as shipped")
 
 
 func test_no_beat_of_the_reel_lifts_an_arm() -> void:
