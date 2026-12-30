@@ -2014,6 +2014,24 @@
       "sim": false,
       "status": "live"
     },
+    "guard_room_n45": {
+      "added": "2026-12-30",
+      "area": "02",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 switches",
+      "default": "off",
+      "flag": "--guard-room-n45",
+      "kind": "experiment",
+      "lane": "n45-guard-room",
+      "note": "A boss's helpers stand round Rivet with room between them, not in one heap.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "gun_cadence": {
       "added": "2026-12-01",
       "area": "03",
