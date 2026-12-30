@@ -5,6 +5,7 @@ extends Node
 ## doctor needs comes by environment, because an entry refuses flags it does not know:
 ##   GTAI_DOCTOR_SCENE  res:// path         GTAI_DOCTOR_OUT   absolute folder
 ##   GTAI_DOCTOR_TICKS  how long (1800)     GTAI_DOCTOR_WALK  "on": Rivet stands, then walks
+##                                          the city; "brawl": he runs and claws in a fight
 ##   GTAI_DOCTOR_SEED   the scene's --seed again: which way he walks, and for the report
 
 const NEEDS_WINDOW: bool = true
@@ -19,6 +20,9 @@ var _eyes: DoctorEyes = DoctorEyes.new()
 var _findings: DoctorFindings = DoctorFindings.new()
 var _solid: DoctorSolidRules = DoctorSolidRules.new(_findings)
 var _motion: DoctorMotionRules = DoctorMotionRules.new(_findings)
+var _torn: DoctorTorn = DoctorTorn.new(_findings)
+## The sim's hash every second: two runs that share it went the same way.
+var _course: PackedStringArray = []
 var _stills: DoctorStills = DoctorStills.new()
 var _open: bool = false
 var _frames: int = 0
@@ -73,13 +77,21 @@ func _process(_delta: float) -> void:
 		var s: DoctorSample = _eyes.sample(self)
 		_solid.check(s)
 		_motion.check(s)
+		_torn.check(s)
+		if s.tick - _first >= _course.size() * 60:
+			@warning_ignore("return_value_discarded")
+			_course.append(_eyes.world.loop().state_hash())
 		_findings.retake(s.seen, s.tick)
 
 
 func _begin() -> void:
 	_first = _eyes.tick()
 	_last = _first
-	if OS.get_environment("GTAI_DOCTOR_WALK") == "on" and _eyes.city != null:
+	var walk: String = OS.get_environment("GTAI_DOCTOR_WALK")
+	if walk == "brawl" and _eyes.stage != null and _eyes.stage.pilot != null:
+		var strike: int = _eyes.stage.pilot.actions.bit(&"melee")
+		_eyes.world.loop().set_input(DoctorBrawl.new(strike))
+	if walk == "on" and _eyes.city != null:
 		var city: CitySystem = _eyes.city
 		var at: Callable = func() -> Vector2: return city.target
 		_eyes.world.loop().set_input(DoctorWalk.new(at, _seed()))
@@ -125,6 +137,7 @@ func _write() -> void:
 		"scene": OS.get_environment("GTAI_DOCTOR_SCENE"),
 		"seed": _seed(),
 		"ticks": maxi(_last - _first, 0),
+		"course": _course,
 		"looks": _findings.looks,
 		"unread": _findings.unread,
 		"findings": rows,

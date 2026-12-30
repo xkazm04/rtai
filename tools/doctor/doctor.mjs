@@ -2,7 +2,7 @@
 // The scene doctor: plays a scene for a set time and seed, reads everything it draws, and lists what a player
 // would call broken: a car in a car, a wall or a prop, somebody in a car or a wall, somebody painted over by a
 // car he stands in front of, somebody who slides without moving his legs, somebody who is there or gone at once.
-//   node tools/doctor/doctor.mjs <case|scene>... [--seed=1] [--seconds=30] [--out=build/doctor/<stamp>] [--walk=on|off]
+//   node tools/doctor/doctor.mjs <case|scene>... [--seed=1] [--seconds=30] [--out=build/doctor/<stamp>] [--walk=on|off|brawl]
 //        [--timeout=<s>] [--dry-run] [-- <game flags>]
 //   node tools/doctor/doctor.mjs all            every case of tools/doctor/cases.json, one after the other
 //   node tools/doctor/doctor.mjs page <dir>     writes <dir>/index.html again from the reports in it
@@ -18,7 +18,7 @@ import { ROOT } from '../lib/repo.mjs';
 import { describe, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
 import { resolve as resolveEntry } from '../dev/entries.mjs';
 
-const USAGE = 'usage: node tools/doctor/doctor.mjs <case|scene>...|all [--seed=1] [--seconds=30] [--out=<dir>] [--walk=on|off] [--timeout=<s>] [--dry-run] [-- <game flags>] | page <dir> | compare <case>... -- <flags>';
+const USAGE = 'usage: node tools/doctor/doctor.mjs <case|scene>...|all [--seed=1] [--seconds=30] [--out=<dir>] [--walk=on|off|brawl] [--timeout=<s>] [--dry-run] [-- <game flags>] | page <dir> | compare <case>... -- <flags>';
 const CASES = fileURLToPath(new URL('./cases.json', import.meta.url));
 const HOST = 'res://dev/scene_doctor/scene_doctor.tscn';
 const FPS = 60;
@@ -33,7 +33,7 @@ export function parseArgv(argv) {
     else if (m?.[1] === 'dry-run' && m[2] === undefined) o['dry-run'] = true;
     else if (['seed', 'seconds', 'timeout'].includes(m?.[1]) && Number(m[2]) >= 0) o[m[1]] = Number(m[2]);
     else if (m?.[1] === 'out' && m[2]) o.out = m[2];
-    else if (m?.[1] === 'walk' && ['on', 'off'].includes(m[2])) o.walk = m[2];
+    else if (m?.[1] === 'walk' && ['on', 'off', 'brawl'].includes(m[2])) o.walk = m[2];
     else return { error: `doctor: bad argument ${a}` };
   }
   return names.length ? { names, o, game: dash >= 0 ? argv.slice(dash + 1) : [] } : { error: 'doctor: which scene?' };
@@ -50,7 +50,7 @@ export function plan(names, table) {
 export function launch(c, scene, flags, o, dir) {
   return {
     args: ['--position', '0,1440', '--resolution', '1280x720', '--fixed-fps', String(FPS), '--disable-vsync', '--audio-driver', 'Dummy', HOST, '--', ...flags],
-    env: { GTAI_DOCTOR_SCENE: scene, GTAI_DOCTOR_OUT: dir.replace(/\\/g, '/'), GTAI_DOCTOR_TICKS: String(Math.round(o.seconds * FPS)), GTAI_DOCTOR_SEED: String(o.seed), GTAI_DOCTOR_WALK: o.walk ?? (c.walk ? 'on' : 'off') },
+    env: { GTAI_DOCTOR_SCENE: scene, GTAI_DOCTOR_OUT: dir.replace(/\\/g, '/'), GTAI_DOCTOR_TICKS: String(Math.round(o.seconds * FPS)), GTAI_DOCTOR_SEED: String(o.seed), GTAI_DOCTOR_WALK: o.walk ?? (c.walk === true ? 'on' : c.walk || 'off') },
   };
 }
 

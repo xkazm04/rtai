@@ -1308,3 +1308,4 @@
 {"branch":"n45-torque-walls","date":"2026-12-30","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n45 torque-walls: the hunt's boss watch also counts tells inside a car","to":2017}
 {"branch":"n45-guard-room","date":"2026-12-30","file":"project/dev/boss_beat","from":0,"metric":"dev_loc","reason":"n45 guard-room: a read-only room watch in the dev lab (boss_beat) and the guards' feet in the take probe","to":298}
 {"branch":"n45-guard-room","date":"2026-12-30","file":"project/dev/n37_torque","from":170,"metric":"dev_loc","reason":"n45 guard-room: a read-only room watch in the dev lab (boss_beat) and the guards' feet in the take probe","to":183}
+{"branch":"n45-doctor-more","date":"2026-12-30","file":"project/dev/scene_doctor","from":0,"metric":"dev_loc","reason":"n45 doctor-more: the scene doctor reads bosses and torn bodies (doctor_boss, doctor_torn, doctor_brawl); dev-only tooling, no game code","to":1415}

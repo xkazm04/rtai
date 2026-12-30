@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // The director's work after a round, as one command: wait until every lane has closed the round, merge the
 // lanes into the integration branch in order (a data table that conflicts only as text is merged row by row),
-// lint after each merge, the gates once, the debt fold, the smoke on the merged tree, the morning page.
+// lint after each merge, the gates once, the debt fold, the smoke on the merged tree, the scene doctor, the morning page.
 //   node tools/night/night.mjs close --night=n39 --since=<HH:MM|ISO> [--lanes=a,b,c] [--int=<worktree>]
-//     [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off]
+//     [--steps=wait,merge,smoke,doctor,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off]
 //     [--merge-steps=merge,native,gates,debt] [--debt-reason="<why>"] [--smoke=quick|headless|both|soak|all|off]
 //     [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--resume] [--dry-run]
 //   wait   `night status --since`: a lane is finished when its REPORT was committed since that time and its
@@ -17,6 +17,8 @@
 //   smoke  `night smoke --tree=<int>` (--smoke: quick 20 min, the default: headless on off/on + 4 windowed cases;
 //          headless 15 min, both 35, soak 20, all 55; off skips it),
 //          report <out>/smoke.md.
+//   doctor the scene doctor over the merged tree with --<night>=on (doctor_step.mjs, needs a window): the count and
+//          the three worst stills go into close.md, all of them to <out>/doctor. It never stops the close.
 //   page   `night page --night=<name> --out=<page>` (default <out>/page): the draft from the lanes' REPORTs and
 //          masters. A lanes.json somebody edited is never written over: the step stops and says how to go on.
 //          --section="Round 4": a later round's page (that section of each REPORT, the takes filmed since --since).
@@ -32,14 +34,15 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { filmedRoot } from '../film/side.mjs';
 import { defaultRun } from '../merge/morning.mjs';
+import { doctorStep } from './doctor_step.mjs';
 import { git, intBranch, laneBranch, nightTrees, parseFlags } from './lib.mjs';
 import { main as mergeMain } from './merge.mjs';
 import { sinceMs, main as statusMain } from './status.mjs';
 
-const USAGE = 'usage: node tools/night/night.mjs close --night=<name> --since=<HH:MM|ISO> [--lanes=<a,b,c>] [--int=<worktree>] [--steps=wait,merge,smoke,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off] [--merge-steps=<list>] [--debt-reason="<why>"] [--smoke=quick|headless|both|soak|all|off] [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--dirty-ok] [--resume] [--dry-run]';
+const USAGE = 'usage: node tools/night/night.mjs close --night=<name> --since=<HH:MM|ISO> [--lanes=<a,b,c>] [--int=<worktree>] [--steps=wait,merge,smoke,doctor,page] [--wait=<min>] [--poll=<min>] [--lint=scoped|full|off] [--merge-steps=<list>] [--debt-reason="<why>"] [--smoke=quick|headless|both|soak|all|off] [--out=<dir>] [--page=<dir>] [--section="Round 4"] [--timeout=<min>] [--dirty-ok] [--resume] [--dry-run]';
 const SPEC = { night: 'value', since: 'value', lanes: 'value', int: 'value', steps: 'value', wait: 'value', poll: 'value', lint: 'value', 'merge-steps': 'value',
   'debt-reason': 'value', smoke: 'value', out: 'value', page: 'value', section: 'value', timeout: 'value', resume: 'switch', 'dry-run': 'switch', 'dirty-ok': 'switch' };
-export const STEPS = ['wait', 'merge', 'smoke', 'page'];
+export const STEPS = ['wait', 'merge', 'smoke', 'doctor', 'page'];
 /** --smoke: the smoke's pass flags and its time limit in minutes (the measured run times, doubled). */
 export const SMOKE = { quick: [['--quick'], 40], headless: [[], 40], both: [['--both'], 80], soak: [['--soak'], 50], all: [['--both', '--soak'], 120], off: [null, 0] };
 const STATE = join('build', 'close-state.json');
@@ -116,6 +119,11 @@ const RUNNERS = {
   wait: waitStep,
   merge: mergeStep,
   smoke: (ctx) => (ctx.smoke === 'off' ? { ok: true, verdict: 'smoke: off (--smoke=off)' } : childStep(ctx, 'smoke', smokeArgs(ctx), ctx.timeout ?? SMOKE[ctx.smoke][1], /^smoke: (PASS|FAIL)/)),
+  doctor: (ctx) => {
+    const r = doctorStep({ tree: ctx.int, night: ctx.night, out: join(ctx.outDir, 'doctor'), exec: ctx.exec });
+    ctx.state.doctor = r.text;
+    return r;
+  },
   page: (ctx) => childStep(ctx, 'page', pageArgs(ctx), ctx.timeout ?? 30, /^page: (OK|FAIL)/),
 };
 
@@ -123,19 +131,20 @@ const RUNNERS = {
 export function summary(state) {
   const rows = STEPS.filter((s) => state.steps[s]).map((s) => { const r = state.steps[s]; return `| ${s} | ${r.state} | ${r.seconds ?? ''} | ${String(r.verdict ?? '').replace(/\|/g, '/')} | ${r.log ?? ''} |`; });
   return [`# night close: ${state.night} (since ${state.since})`, '', `Integration worktree \`${state.int}\`; started ${state.started_at}.`, '',
-    '| step | state | seconds | verdict | log |', '|---|---|---|---|---|', ...rows, ''].join('\n');
+    '| step | state | seconds | verdict | log |', '|---|---|---|---|---|', ...rows, '', ...(state.doctor ? [state.doctor] : [])].join('\n');
 }
 
 /** What each step costs on a quiet machine, in minutes (measured: n39 r3-r4 and n40; the governor's waits come on
  *  top when the lanes still run): a merge's scoped lint a lane (8-30 s measured), the gates once (the tool tests, the unit suite,
  *  the scenarios), the debt fold, each smoke, the page. */
-export const MINUTES = { lint: 0.5, gates: 25, native: 1, smoke: { quick: 20, headless: 15, both: 35, soak: 20, all: 55, off: 0 }, page: 5 };
+export const MINUTES = { lint: 0.5, gates: 25, native: 1, smoke: { quick: 20, headless: 15, both: 35, soak: 20, all: 55, off: 0 }, doctor: 8, page: 5 };
 
 /** The dry run's last line before its verdict: the close's time, step by step, and whether it fits the hour. */
 export function estimate(steps, lanes, smoke) {
   const parts = [];
   if (steps.includes('merge')) parts.push(['merge', Math.round(lanes * MINUTES.lint + MINUTES.native + MINUTES.gates)]);
   if (steps.includes('smoke')) parts.push([`smoke (${smoke})`, MINUTES.smoke[smoke] ?? 0]);
+  if (steps.includes('doctor')) parts.push(['doctor', MINUTES.doctor]);
   if (steps.includes('page')) parts.push(['page', MINUTES.page]);
   const total = parts.reduce((a, [, m]) => a + m, 0);
   return `close: estimate on a quiet machine: ${parts.map(([n, m]) => `${n} ~${m} min`).join(', ')}: ~${total} min${total > 60 ? `: MORE than the hour (--smoke=headless saves ${(MINUTES.smoke[smoke] ?? 0) - MINUTES.smoke.headless} min, --smoke=off ${MINUTES.smoke[smoke] ?? 0})` : ', within the hour'}`;
@@ -154,7 +163,8 @@ function dryRun(ctx, steps) {
     } else if (s === 'merge') {
       const code = ctx.merge(mergeArgs(ctx, ['--dry-run']), { out: ctx.out, err: ctx.err, here: ctx.here, run: ctx.run, env: ctx.env, ...ctx.mergeDeps });
       if (code !== 0) stops++;
-    } else if (s === 'smoke') ctx.out(ctx.smoke === 'off' ? 'close: smoke: off' : `close: smoke: node ${smokeArgs(ctx).map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')} (limit ${ctx.timeout ?? SMOKE[ctx.smoke][1]} min)`);
+    } else if (s === 'doctor') ctx.out(`close: doctor: node tools/doctor/doctor.mjs all --seconds=20 in ${ctx.int}, the night on; it never stops the close`);
+    else if (s === 'smoke') ctx.out(ctx.smoke === 'off' ? 'close: smoke: off' : `close: smoke: node ${smokeArgs(ctx).map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')} (limit ${ctx.timeout ?? SMOKE[ctx.smoke][1]} min)`);
     else ctx.out(`close: page: node ${pageArgs(ctx).map((a) => (a.includes(' ') ? `"${a}"` : a)).join(' ')}`);
   }
   const lanes = (ctx.lanes ?? nightTrees(ctx.here, ctx.night, ctx.run).lanes.map((w) => w.branch)).length;
@@ -199,7 +209,7 @@ export async function main(argv, { out = console.log, err = console.error, here 
   const ctx = { night: f.night, since: f.since, int: o.int, lanes: o.lanes, lint: f.lint ?? 'scoped', mergeSteps: f['merge-steps'], debtReason: f['debt-reason'], smoke: f.smoke ?? 'quick', section: f.section ?? null,
     out, err, here, run, env, now, sleep, merge, mergeDeps, waitMin: o.waitMin, pollMin: o.pollMin, timeout: o.timeout, page: resolve(f.page ?? join(o.out, 'page')),
     done: state.done, started: state.started ?? [], start: (s) => { state.started = [...new Set([...(state.started ?? []), s])]; }, outDir: o.out,
-    statusArgs: { night: f.night, since: f.since, branches: o.lanes, here, run, status, statusDeps, dirtyOk: Boolean(f['dirty-ok']) } };
+    state, statusArgs: { night: f.night, since: f.since, branches: o.lanes, here, run, status, statusDeps, dirtyOk: Boolean(f['dirty-ok']) } };
   if (f['dry-run']) return dryRun(ctx, o.steps);
   ctx.exec = exec ?? ((name, cmd, args, minutes) => defaultRun(here, join(o.out, 'logs'), minutes, out)(name, cmd, args));
   if (!env.GTAI_CAP_STATUS) out('close: note: GTAI_CAP_STATUS is not set: the gates and the smoke run without the governor (source gtai-cap/gov/env.sh first)');
