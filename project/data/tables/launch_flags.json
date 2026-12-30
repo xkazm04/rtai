@@ -1080,6 +1080,24 @@
         "on"
       ]
     },
+    "city_spell_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 city-spell",
+      "default": "off",
+      "flag": "--city-spell-n45",
+      "kind": "experiment",
+      "lane": "n45-city-spell",
+      "note": "People in the street who walk at each other step aside and go on, instead of walking on the spot against each other.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "claw_graze": {
       "added": "2026-12-01",
       "area": "03",

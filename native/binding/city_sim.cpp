@@ -86,6 +86,7 @@ void CitySim::set_heat(int level, double x, double y) { core_->set_heat(level, x
 void CitySim::set_traffic(int mode) { core_->set_traffic(mode); }
 void CitySim::set_free_spot(int mode) { core_->set_free_spot(mode); }
 void CitySim::set_swing_back(int mode) { core_->set_swing_back(mode); }
+void CitySim::set_city_spell(int mode) { core_->set_city_spell(mode); }
 void CitySim::get_out(int i, double x, double y, double late) { core_->get_out(i, x, y, late); }
 
 int CitySim::heat_level() const { return core_->heat_level(); }
@@ -271,6 +272,7 @@ void CitySim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_traffic", "mode"), &CitySim::set_traffic);
 	ClassDB::bind_method(D_METHOD("set_free_spot", "mode"), &CitySim::set_free_spot);
 	ClassDB::bind_method(D_METHOD("set_swing_back", "mode"), &CitySim::set_swing_back);
+	ClassDB::bind_method(D_METHOD("set_city_spell", "mode"), &CitySim::set_city_spell);
 	ClassDB::bind_method(D_METHOD("get_out", "i", "x", "y", "late"), &CitySim::get_out);
 	ClassDB::bind_method(D_METHOD("heat_level"), &CitySim::heat_level);
 	ClassDB::bind_method(D_METHOD("set_police", "tune"), &CitySim::set_police);

@@ -17,7 +17,9 @@ constexpr double HALF_W = 1.35;
 // Walker i, about to step along (dx, dy) at spd: stands or turns round instead when he is held.
 void CityCore::ped_yield(int i, double dt, double &dx, double &dy, double &spd) {
 	bool held = spd <= 0.0 && vmax_[i] > 0.0;
-	if (!held && tier_[i] == 0 && (flags_[i] & F_CROSSING) != 0) held = ped_car_ahead(i, dx, dy);
+	if (!held && tier_[i] == 0 && (flags_[i] & F_CROSSING) != 0) {
+		held = ped_car_ahead(i, dx, dy) || (city_spell_ && ped_car_comes(px_[i], py_[i], dx, dy));
+	}
 	if (!held) {
 		stuck_[i] = 0.0;
 		return;

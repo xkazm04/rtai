@@ -94,6 +94,8 @@ public:
 	void set_free_spot(int mode) { free_spot_ = mode == 1; }
 	// n45 swing back (car_back.cpp), over the tidy traffic: 0 = before (init's value), 1 = on.
 	void set_swing_back(int mode) { swing_back_ = mode == 1; }
+	// n45 city spell (people_aside.cpp, people_look.cpp): 0 = before (init's value), 1 = walkers make way.
+	void set_city_spell(int mode) { city_spell_ = mode == 1; }
 	// Officer i, just spawned in a car, walks to (x, y) before anything else (M_OUT); `late` s of
 	// his first round's delay are already over. car_crew.cpp.
 	void get_out(int i, double x, double y, double late);
@@ -179,6 +181,7 @@ private:
 	bool tidy_ = false;
 	bool free_spot_ = false;
 	bool swing_back_ = false;
+	bool city_spell_ = false;
 	double camx_ = 0.0, camy_ = 0.0;  // the bubble's centre of this step
 	uint8_t crew_[CAP];  // officers still in a parked police car (sy_: s to the next one)
 	double heat_x_ = 0.0, heat_y_ = 0.0;
@@ -218,6 +221,13 @@ private:
 	void ped_walk(int i, double x, double y, double &dx, double &dy, double &spd);
 	void ped_yield(int i, double dt, double &dx, double &dy, double &spd);  // people_yield.cpp
 	bool ped_car_ahead(int i, double dx, double dy);  // people_yield.cpp
+	double ped_aside(int i, double x, double y, double dx, double dy, double spd);  // people_aside.cpp
+	bool aside_free(double x, double y, double dx, double dy) const;  // people_aside.cpp
+	int walk_run(double x, double y, double dx, double dy) const;  // people_look.cpp, as the next 4
+	void ped_turn(double x, double y, double dx, double dy, double &ax, double &ay, double &bx, double &by) const;
+	bool car_drives(int j) const;
+	bool ped_may_cross(double x, double y);
+	bool ped_car_comes(double x, double y, double dx, double dy);
 	void ped_flee(int i, double dt, double x, double y, double &dx, double &dy);
 	void ped_riot(int i, double dt, double x, double y, double &dx, double &dy);
 	void cop(int i, double dt, double tgx, double tgy);

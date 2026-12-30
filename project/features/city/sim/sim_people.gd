@@ -10,6 +10,8 @@ var _flow: CitySimFlow
 var _body: CitySimBody
 var _cops: CitySimCops
 var _yield: CitySimPeopleYield  # n45: set_traffic(1)
+var _aside: CitySimPeopleAside  # n45: set_city_spell(1)
+var _look: CitySimPeopleLook  # n45: set_city_spell(1)
 var _dx: float = 0.0
 var _dy: float = 0.0
 var _spd: float = 0.0
@@ -30,7 +32,9 @@ func _init(
 	_body = body
 	_cops = CitySimCops.new(state, flow, police)
 	_solid = CitySimSolid.new(state)
-	_yield = CitySimPeopleYield.new(state, hash_grid)
+	_look = CitySimPeopleLook.new(state, hash_grid)
+	_yield = CitySimPeopleYield.new(state, hash_grid, _look)
+	_aside = CitySimPeopleAside.new(state, hash_grid, body)
 
 
 func ped(i: int, dt: float) -> void:
@@ -116,7 +120,7 @@ func _walk(i: int, x: float, y: float) -> void:
 		_s.flags[i] = _s.flags[i] & ~SimConst.F_CROSSING
 		return
 	var crossing: bool = (_s.flags[i] & SimConst.F_CROSSING) != 0
-	if (c == SimConst.C_LANE or c == SimConst.C_PARK) and (crossing or _s.rnd() < 0.04):
+	if (c == SimConst.C_LANE or c == SimConst.C_PARK) and (crossing or _starts(x, y)):
 		_s.flags[i] = _s.flags[i] | SimConst.F_CROSSING
 		return
 	_s.flags[i] = _s.flags[i] & ~SimConst.F_CROSSING
@@ -129,6 +133,12 @@ func _walk(i: int, x: float, y: float) -> void:
 		ay = -_dx
 		bx = -_dy
 		by = _dx
+	if _s.city_spell:
+		var to: Array[float] = _look.turn(x, y, _dx, _dy, [ax, ay, bx, by])
+		ax = to[0]
+		ay = to[1]
+		bx = to[2]
+		by = to[3]
 	if _s.cell_at(x + ax, y + ay) == SimConst.C_WALK:
 		_dx = ax
 		_dy = ay
@@ -140,6 +150,11 @@ func _walk(i: int, x: float, y: float) -> void:
 		_dy = -_dy
 	else:
 		_spd = 0.0
+
+
+## He steps off the kerb; under n45 only when no car comes.
+func _starts(x: float, y: float) -> bool:
+	return _s.rnd() < 0.04 and (not _s.city_spell or _look.may_cross(x, y))
 
 
 ## n18 police (CitySimPolice): one cop step along (dx, dy) at spd (CityCore::person_move).
@@ -181,6 +196,9 @@ func _move(i: int, x0: float, y0: float, dt: float) -> void:
 	_x = x0 + _dx * _spd * dt
 	_y = y0 + _dy * _spd * dt
 	if _s.tier[i] == 0:
+		var by: float = _aside.side(i, PackedFloat64Array([_x, _y, _dx, _dy, _spd])) * dt
+		_x -= _dy * by
+		_y += _dx * by
 		_crowd(i)
 		_body.x = _x
 		_body.y = _y

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Parity gate runner (NAT-06, TST-03): native CitySim vs the GDScript reference, then the same
-## run under the n45 tidy traffic, the n45 free-spot and the n45 swing-back rules, then with a
-## planted mutation and with the swing-back rule on one side only, which must both be caught.
+## run under the n45 tidy traffic, the n45 free-spot, swing-back and city-spell rules, then with
+## a planted mutation and with each of the last two on one side only, which must all be caught.
 ## Exits 0 only when the real runs are exact AND the planted ones fail; 2 when the native
 ## library is not loaded, or on an unknown argument.
 ## Usage: godot --headless --path project -s res://tests/parity/run_parity.gd
@@ -51,7 +51,9 @@ func _run(steps: int, out: String) -> int:
 	res["planted_mutation_caught"] = caught
 	res["tidy_traffic_exact"] = tidy_exact
 	res["free_spot_exact"] = crews_exact
-	var swing_ok: bool = _swing([ref_script, native_script, parity_script], steps, res)
+	var scripts: Array[GDScript] = [ref_script, native_script, parity_script]
+	var rules_ok: bool = _rule("swing_back", scripts, steps, res)
+	rules_ok = _rule("city_spell", scripts, steps, res) and rules_ok
 	res["free_spot_out_ticks"] = crews.get("got_out")
 	var crews_res: Dictionary = crews.get("result")
 	res["free_spot_first_mismatch_step"] = crews_res.get("first_mismatch_step", -1)
@@ -61,23 +63,23 @@ func _run(steps: int, out: String) -> int:
 	res["planted_first_mismatch_step"] = planted_res.get("first_mismatch_step", -1)
 	printerr("run_parity: %s" % JSON.stringify(res))
 	_write(out, res)
-	return 0 if exact and tidy_exact and crews_exact and swing_ok and caught else 1
+	return 0 if exact and tidy_exact and crews_exact and rules_ok and caught else 1
 
 
-## n45 swing back: exact with the rule on both sides, and a mismatch with it on one alone.
-func _swing(scripts: Array[GDScript], steps: int, into: Dictionary) -> bool:
+## An n45 rule (swing_back, city_spell): exact with it on both sides, a mismatch with it on one.
+func _rule(name: String, scripts: Array[GDScript], steps: int, into: Dictionary) -> bool:
 	var out: PackedInt32Array = PackedInt32Array()
 	for sides: Vector2i in [Vector2i(1, 1), Vector2i(0, 1)]:
-		var back: Object = scripts[2].new()
-		back.set("traffic", 1)
-		back.set("swing_back", sides)
-		back.call("run", scripts[0].new(), scripts[1].new(), steps, -1)
-		var res: Dictionary = back.get("result")
+		var side: Object = scripts[2].new()
+		side.set("traffic", 1)
+		side.set(name, sides)
+		side.call("run", scripts[0].new(), scripts[1].new(), steps, -1)
+		var res: Dictionary = side.get("result")
 		var step: int = res.get("first_mismatch_step", -1)
 		out += PackedInt32Array([step])
-	into["swing_back_exact"] = out[0] < 0
-	into["swing_back_fault_caught"] = out[1] >= 0
-	into["swing_back_first_mismatch_steps"] = out
+	into[name + "_exact"] = out[0] < 0
+	into[name + "_fault_caught"] = out[1] >= 0
+	into[name + "_first_mismatch_steps"] = out
 	return out[0] < 0 and out[1] >= 0
 
 

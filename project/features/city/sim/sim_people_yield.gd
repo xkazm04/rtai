@@ -14,11 +14,13 @@ const HALF_W: float = 1.35
 
 var _s: CitySimState
 var _h: CitySimHash
+var _look: CitySimPeopleLook
 
 
-func _init(state: CitySimState, hash_grid: CitySimHash) -> void:
+func _init(state: CitySimState, hash_grid: CitySimHash, look: CitySimPeopleLook) -> void:
 	_s = state
 	_h = hash_grid
+	_look = look
 
 
 ## What walker i, about to step along (dx, dy) at spd, does instead.
@@ -26,6 +28,8 @@ func step(i: int, dx: float, dy: float, spd: float, dt: float) -> int:
 	var held: bool = spd <= 0.0 and _s.vmax[i] > 0.0
 	if not held and _s.tier[i] == 0 and (_s.flags[i] & SimConst.F_CROSSING) != 0:
 		held = _car_ahead(i, dx, dy)
+		if not held and _s.city_spell:
+			held = _look.car_comes(_s.px[i], _s.py[i], dx, dy)
 	if not held:
 		_s.stuck[i] = 0.0
 		return GO

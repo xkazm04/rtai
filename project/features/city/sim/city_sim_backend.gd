@@ -39,6 +39,9 @@ extends RefCounted
 ## n45 swing back: 1 = a tidy car on its way back into its lane rolls on past one that waits for it
 ## (CitySimCarBack), 0 = before. init() sets 0: call it after.
 @abstract func set_swing_back(mode: int) -> void
+## n45 city spell: 1 = people who walk at each other step aside (CitySimPeopleAside), 0 = before.
+## init() sets 0: call it after.
+@abstract func set_city_spell(mode: int) -> void
 ## Officer i, just spawned in a car, walks to (x, y) before anything else (M_OUT); `late` s of his
 ## first round's delay are already over.
 @abstract func get_out(i: int, x: float, y: float, late: float) -> void
