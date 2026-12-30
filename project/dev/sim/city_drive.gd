@@ -5,7 +5,7 @@ extends Node
 ## flags never reach LaunchArgs, then adds the free-roam World. Free roam has no guns: it judges
 ## feel, not combat. The menu row itself is area 06's (TestModeLaunch.CITY, MODES, en.po).
 
-const KNOWN_FLAGS: PackedStringArray = ["--seed"]
+const KNOWN_FLAGS: PackedStringArray = ["--seed", "--drive-look"]
 const WORLD: String = "res://boot/main.tscn"
 
 
@@ -14,7 +14,13 @@ func _ready() -> void:
 	DriveStart.place_override = args.text("--drive-start", "toner_room")
 	CarCamera.mode_override = args.text("--car-cam", "")
 	var main: PackedScene = load(WORLD)
-	add_child(main.instantiate())
+	var boot: Node = main.instantiate()
+	add_child(boot)
+	var look: PackedStringArray = args.text("--drive-look", "").split(",")
+	if look.size() == 2:  # filming: the picture stands there, the game stays round Rivet
+		FarLook.mount(
+			boot.get_node("World") as World, Vector2(look[0].to_float(), look[1].to_float())
+		)
 
 
 func _exit_tree() -> void:

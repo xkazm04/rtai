@@ -53,7 +53,7 @@ func spawn_parked(kind: StringName, at: Vector2, head: Vector2, art: int = 0) ->
 	cars.append(b)
 	# n45: the city must not put a car on it before the first step
 	if LaunchArgs.on("--traffic-n45") or LaunchArgs.on("--free-spot-n45"):
-		world.set_obstacles(VehicleContacts.hull_points(cars))
+		VehicleStanding.tell(self)
 	return b
 
 
@@ -156,7 +156,7 @@ func _step(input: TickInput) -> void:
 	if night != null:
 		night.settle(self, _contacts)
 	wrecks.age(cars, driving, rules.wreck_s)
-	world.set_obstacles(VehicleContacts.hull_points(cars))
+	VehicleStanding.tell(self)
 	for slot: int in traffic.settle(_contacts.traffic_hits, _contacts.traffic_art, world):
 		traffic.take(slot, world, self)
 	for k: int in range(0, _contacts.struck.size(), 2):

@@ -212,6 +212,8 @@ private:
 	int query(double x, double y, int r, int *out) const;  // hash.cpp
 	void ped(int i, double dt);                       // people.cpp
 	void ped_walk(int i, double x, double y, double &dx, double &dy, double &spd);
+	void ped_yield(int i, double dt, double &dx, double &dy, double &spd);  // people_yield.cpp
+	bool ped_car_ahead(int i, double dx, double dy);  // people_yield.cpp
 	void ped_flee(int i, double dt, double x, double y, double &dx, double &dy);
 	void ped_riot(int i, double dt, double x, double y, double &dx, double &dy);
 	void cop(int i, double dt, double tgx, double tgy);
@@ -258,6 +260,7 @@ private:
 	double tidy_ahead(const Car &c) const;            // car_cross.cpp
 	bool tidy_turn_back(Car &c);                      // car_cross.cpp
 	void cross_admit(Car &c, double dt);              // car_cross.cpp
+	void cross_give_back(Car &c, double dist, double dt);  // car_cross.cpp
 	bool cross_first(const Car &c, double dist);      // car_cross.cpp
 	bool cross_room(const Car &c);                    // car_cross.cpp
 	bool cross_taken(const Car &c);                   // car_cross.cpp

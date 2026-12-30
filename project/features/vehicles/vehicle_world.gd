@@ -19,6 +19,8 @@ var crew: VehicleCrewExit = VehicleCrewExit.new()
 ## n45: the ground points (m) of the people a fight has taken out of the crowd, so no car is
 ## drawn over one who stands in front of it. () -> PackedVector2Array; unset = there is no fight.
 var fighters: Callable = Callable()
+## n45: the service's cars somebody left standing on the street (VehicleStanding), every tick.
+var standing: Array[VehicleBody] = []
 
 
 ## Called once per tick before any query (a subclass drops its cached snapshot here).

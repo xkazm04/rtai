@@ -38,6 +38,7 @@ void CityCore::ped(int i, double dt) {
 		spd = 2.6;
 	} else {
 		ped_walk(i, x, y, dx, dy, spd);
+		if (tidy_) ped_yield(i, dt, dx, dy, spd);
 	}
 	x += dx * spd * dt;
 	y += dy * spd * dt;

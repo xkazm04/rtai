@@ -1,7 +1,7 @@
 // Cars, part 6 (n45, set_traffic(1)): who may enter a junction. The first car of a lane enters when
 // its exit has room for it and nobody whose way crosses its own is inside; ways that do not cross
 // share the junction; the longest waiting goes first. Cars use t1_ (the side it came from), t2_ (s
-// it could go but others were in) and sx_ (s its exit was full). Mirrored by CitySimCarCross.
+// it has waited first at the line of this junction) and sx_ (s its exit was full; let in: s held). Mirrored by CitySimCarCross.
 #include "city_core.h"
 #include "sim_math.h"
 
@@ -12,6 +12,7 @@ constexpr double CLEAR_M = 6.5;   // this far past the centre its tail is off th
 constexpr double TURN_S = 4.0;    // a car that waited this long is let in before later ones
 constexpr double REPLAN_S = 5.0;  // its exit full this long: another way
 constexpr double ROOM_M = 22.0;   // free road past the centre: the car and its gap
+constexpr double HELD_S = 3.0;    // let in and standing before the junction this long: others may go
 }  // namespace
 
 // How far ahead the car's next junction or dead end is looked for: the nearest within
@@ -34,13 +35,20 @@ bool CityCore::tidy_turn_back(Car &c) {
 
 void CityCore::cross_admit(Car &c, double dt) {
 	int i = c.i;
-	if (ndir_[i] < 0 || res_[i] >= 0) return;
+	if (ndir_[i] < 0) return;
 	double dist = (jx_[i] - c.x) * c.ddx + (jy_[i] - c.y) * c.ddy;
-	if (car_obst_in(c, lane_[i], 0.0, dist - 6.0)) return;  // tidy_pass takes it round
+	if (res_[i] >= 0) {
+		cross_give_back(c, dist, dt);
+		return;
+	}
+	if (car_obst_in(c, lane_[i], 0.0, dist - 6.0)) {  // tidy_pass takes it round
+		t2_[i] = 0.0;
+		return;
+	}
 	c.waiting = true;
 	if (!cross_first(c, dist)) return;
+	t2_[i] += dt;
 	if (!cross_room(c)) {
-		t2_[i] = 0.0;
 		sx_[i] += dt;
 		if (sx_[i] > REPLAN_S) {
 			ndir_[i] = -1;
@@ -49,12 +57,26 @@ void CityCore::cross_admit(Car &c, double dt) {
 		return;
 	}
 	sx_[i] = 0.0;
-	if (cross_taken(c)) {
-		t2_[i] += dt;
-		return;
-	}
+	if (cross_taken(c)) return;
+	t2_[i] = 0.0;
 	res_[i] = floori(jy_[i] / 8.0) * TW + floori(jx_[i] / 8.0);
 	c.waiting = false;
+}
+
+// The car is let in, dist metres before the centre: one that something holds outside the junction
+// gives its turn back, or it would shut the junction for every other arm.
+void CityCore::cross_give_back(Car &c, double dist, double dt) {
+	int i = c.i;
+	if (dist < CLEAR_M || v_[i] >= 0.3 || (flags_[i] & F_PASSING) != 0) {
+		sx_[i] = 0.0;
+		return;
+	}
+	sx_[i] += dt;
+	if (sx_[i] > HELD_S) {
+		res_[i] = -1;
+		t2_[i] = 0.0;
+		sx_[i] = 0.0;
+	}
 }
 
 // No car between this one and the junction centre that is not already let in.
@@ -110,7 +132,7 @@ bool CityCore::cross_blind(double icx, double icy, int d) const {
 	return false;
 }
 
-// A car whose way crosses this one's is in the junction, or has waited longer for it.
+// A car whose way crosses this one's is in the junction, or has waited longer for it and has room.
 bool CityCore::cross_taken(const Car &c) {
 	int i = c.i;
 	int jt = floori(jy_[i] / 8.0) * TW + floori(jx_[i] / 8.0);
@@ -122,7 +144,8 @@ bool CityCore::cross_taken(const Car &c) {
 		if (cross_apart(c.d, ndir_[i], (int)t1_[j], ndir_[j])) continue;
 		double out = (px_[j] - jx_[j]) * DX[dir_[j]] + (py_[j] - jy_[j]) * DY[dir_[j]];
 		if (dir_[j] == ndir_[j] && out > CLEAR_M) continue;
-		if (res_[j] == jt || (res_[j] < 0 && t2_[j] > maxf(t2_[i], TURN_S))) return true;
+		if (res_[j] == jt) return true;
+		if (res_[j] < 0 && sx_[j] == 0.0 && t2_[j] > maxf(t2_[i], TURN_S)) return true;
 	}
 	return false;
 }

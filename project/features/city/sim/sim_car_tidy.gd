@@ -14,6 +14,7 @@ const PASS_V: float = 8.0
 const PASS_CLEAR_M: float = 56.0  # free oncoming road before it pulls out
 const TURNED: float = 0.7  # heading along the lane: under it the car is still turning
 const TURN_BACK_V: float = 3.5  # a U-turn at a dead end
+const NOSE_M: float = 2.6  # who stands beside the car, not before its nose, does not hold it
 
 ## This step's car: stands behind another one (the stuck clock waits); its place and heading.
 var queued: bool = false
@@ -59,7 +60,7 @@ func speed(i: int, x: float, y: float, hx: float, hy: float) -> float:
 			var rx: float = _s.px[j] - x
 			var ry: float = _s.py[j] - y
 			var f: float = rx * hx + ry * hy
-			if f > 0.0 and f < 7.0 and absf(rx * hy - ry * hx) < 1.6:
+			if f > NOSE_M and f < 7.0 and absf(rx * hy - ry * hx) < 1.6:
 				vdes = minf(vdes, maxf(0.0, f - 3.0) * 1.5)
 	for k: int in range(0, _s.obst.size(), 2):
 		var ox: float = _s.obst[k] - x
@@ -146,10 +147,14 @@ func turn_rate(i: int, tidy: bool, hx: float, hy: float) -> float:
 
 ## This step's junction and lane: may it enter, and the lane line it steers to.
 func steer_line(i: int, x: float, y: float, pass_by: CitySimCarPass, dt: float) -> float:
-	if _s.ndir[i] >= 0 and _s.res[i] < 0:
-		var dist: float = (_s.jx[i] - x) * _r.ddx + (_s.jy[i] - y) * _r.ddy
+	var dist: float = (_s.jx[i] - x) * _r.ddx + (_s.jy[i] - y) * _r.ddy
+	if _s.ndir[i] >= 0 and _s.res[i] >= 0:
+		cross.give_back(i, dist, dt)
+	elif _s.ndir[i] >= 0:
 		if not pass_by.obst_in([x, y, _s.lane[i], 0.0, dist - 6.0], _r):  # else _lane_line passes it
 			cross.admit(i, x, y, dist, dt)
+		else:
+			_s.t2[i] = 0.0  # nobody waits for one that is not at the line
 	return _lane_line(i, x, y, pass_by)
 
 
