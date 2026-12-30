@@ -4837,6 +4837,24 @@
       "sim": false,
       "status": "live"
     },
+    "street_wrecks_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 switches",
+      "default": "off",
+      "flag": "--street-wrecks-n45",
+      "kind": "experiment",
+      "lane": "n45-street-wrecks",
+      "note": "A wrecked or moved car on the gauntlet street is solid for everybody, where it is drawn.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "strike_cards": {
       "added": "2026-12-02",
       "area": "05",
