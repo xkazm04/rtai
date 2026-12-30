@@ -74,7 +74,7 @@ func begin_kick(f: BossFight, lot: TorqueLot) -> Vector2:
 func run_up(f: BossFight, from: Vector2, kick_at: Vector2) -> void:
 	if f.state != BossFight.State.WINDUP or f.attack.id != TorqueMoves.WALL_KICK:
 		return
-	var dart: int = maxi(roundi(float(f.attack.windup) * tuning.kick_share), 1)
+	var dart: int = _dart_ticks(f)
 	if kick_at != Vector2.INF and f.t <= dart:
 		f.body.pos = from.lerp(kick_at, float(f.t) / float(dart))
 
@@ -92,9 +92,14 @@ func follow(f: BossFight, kick_at: Vector2) -> void:
 		f.origin = land
 
 
-## The last tracking tick of a spin whose ring can no longer reach Rivet: true = drop the tell.
+## Before he plants: a kick whose run-up is no longer clear, or (on the last tracking tick) a spin
+## whose ring can no longer reach Rivet. True = drop the tell.
 func lost(f: BossFight) -> bool:
-	if _walls(f) == null or f.attack.id != TorqueMoves.SPIN or f.tell_left() != f.attack.lock:
+	if _walls(f) == null:
+		return false
+	if f.attack.id == TorqueMoves.WALL_KICK:  # a car came into the run-up (Dent let go of one)
+		return kick != Vector2.INF and f.t < _dart_ticks(f) and not _open_run(f)
+	if f.attack.id != TorqueMoves.SPIN or f.tell_left() != f.attack.lock:
 		return false
 	return not _strikes(f, TorqueMoves.SPIN, f.origin, f.body.pos + f.brain.seen.rel)
 
@@ -168,6 +173,14 @@ func _due(f: BossFight, id: StringName) -> bool:
 	var a: BossAttack = f.spec.attacks.get(id)
 	var has_row: bool = id in f.spec.phases[f.phase].attacks
 	return has_row and a.fits(f.brain.seen.dist) and f.now() >= f.ready_at.get(id, 0)
+
+
+func _open_run(f: BossFight) -> bool:
+	return TorqueGround.clear(f, f.body.pos, kick)
+
+
+func _dart_ticks(f: BossFight) -> int:
+	return maxi(roundi(float(f.attack.windup) * tuning.kick_share), 1)
 
 
 ## The walls he knows of; null with the switch off.

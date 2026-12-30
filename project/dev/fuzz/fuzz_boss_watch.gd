@@ -17,6 +17,10 @@ class Seen:
 	var struck: Dictionary[StringName, int] = {}
 	var dropped: Dictionary[StringName, int] = {}
 	var crossed: Array[Dictionary] = []
+	## [tick, attack, seized by Dent] of each tell in which his middle was inside a car's hull.
+	var in_car: Array[Array] = []
+	## [tick, attack] of every tell, to film one.
+	var told: Array[Array] = []
 
 
 ## `hunt --boss-phase=<n>`: bosses start in this phase (1-based), to see the later moves often. The
@@ -54,6 +58,8 @@ func to_rows() -> Array[Dictionary]:
 					"begun": s.begun,
 					"struck": s.struck,
 					"dropped": s.dropped,
+					"told": s.told,
+					"in_car": s.in_car,
 					"crossed": s.crossed,
 					"free_in": gaps.free_in,
 					"idle_in": gaps.idle_in,
@@ -87,11 +93,13 @@ func _step(s: Seen, f: BossFight) -> void:
 	if f.state != was and f.attack != null:
 		if f.state == BossFight.State.WINDUP:
 			_add(s.begun, f.attack.id)
+			s.told.append([_play.session.tick() - 1, String(f.attack.id)])
 		elif f.state == BossFight.State.ACTIVE:
 			_add(s.struck, f.attack.id)
 		elif was == BossFight.State.WINDUP:
 			_add(s.dropped, s.attack)
 	_cross(s, f)
+	_cars(s, f)
 	s.state = f.state
 	s.attack = f.attack.id if f.attack != null else &""
 	s.pos = f.body.pos
@@ -117,6 +125,22 @@ func _cross(s: Seen, f: BossFight) -> void:
 					}
 				)
 			)
+
+
+func _cars(s: Seen, f: BossFight) -> void:
+	var service: VehicleService = _play.session.stage.vehicles
+	if service == null or f.state != BossFight.State.WINDUP or s.told.is_empty():
+		return
+	var told_at: int = s.told[-1][0]
+	if not s.in_car.is_empty() and s.in_car[-1][0] == told_at:
+		return
+	for b: VehicleBody in service.cars:
+		var to: Vector2 = f.body.pos - b.pos
+		var along: float = absf(to.dot(b.head))
+		var aside: float = absf(to.dot(b.head.orthogonal()))
+		if along < VehicleCover.HALF.x - IN_M and aside < VehicleCover.HALF.y - IN_M:
+			s.in_car.append([told_at, String(f.attack.id), not VehicleCover.covers(b)])
+			return
 
 
 static func _add(to: Dictionary[StringName, int], id: StringName) -> void:

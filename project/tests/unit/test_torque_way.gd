@@ -98,6 +98,19 @@ func test_a_kick_starts_at_a_wall_and_comes_round_the_planter() -> void:
 	assert_lt(f.body.pos.distance_to(rivet), 2.7, "with Rivet in the ring")
 
 
+func test_a_wall_with_a_run_up_comes_before_the_one_at_his_elbow() -> void:
+	var rivet: Vector2 = Vector2(12.0, 10.0)
+	var near: Rect2 = Rect2(8.0, 11.0, 2.0, 1.0)
+	var far: Rect2 = Rect2(3.0, 4.0, 4.0, 1.0)
+	var f: BossFight = _fight(ON, Vector2(9.0, 10.0), rivet, [near, far])
+	f.begin(f.spec.attacks[TorqueMoves.WALL_KICK], rivet)
+	var kick: Vector2 = (f.moves as TorqueMoves).kick_at
+	assert_almost_eq(kick.distance_to(kick.clamp(far.position, far.end)), 0.8, 0.01)
+	f = _fight(ON, Vector2(9.0, 10.0), rivet, [near])
+	f.begin(f.spec.attacks[TorqueMoves.WALL_KICK], rivet)
+	assert_ne((f.moves as TorqueMoves).kick_at, Vector2.INF, "with only that one he uses it")
+
+
 func test_no_wall_no_kick() -> void:
 	var rivet: Vector2 = Vector2(18.0, 10.0)
 	var f: BossFight = _fight(ON, Vector2(10.0, 10.0), rivet, [])
@@ -106,6 +119,18 @@ func test_no_wall_no_kick() -> void:
 	assert_true(_way(f).shut(TorqueMoves.WALL_KICK))
 	f.begin(f.spec.attacks[TorqueMoves.WALL_KICK], rivet)
 	assert_eq(f.state, BossFight.State.IDLE, "a tell begun all the same is dropped at once")
+
+
+func test_a_car_that_comes_into_the_run_up_ends_the_tell() -> void:
+	var rivet: Vector2 = Vector2(16.0, 10.0)
+	var f: BossFight = _fight(ON, Vector2(9.0, 10.0), rivet, [Rect2(8.0, 2.0, 12.0, 1.0)])
+	f.begin(f.spec.attacks[TorqueMoves.WALL_KICK], rivet)
+	assert_eq(f.state, BossFight.State.WINDUP)
+	_walls.moving.add(Vector2(9.0, 6.5), Vector2.RIGHT, Vector2(2.0, 0.9), 1)
+	_see(f, rivet)
+	@warning_ignore("return_value_discarded")
+	f.step(1, rivet, 0.4)
+	assert_ne(f.state, BossFight.State.WINDUP)
 
 
 func test_once_planted_the_landing_stays() -> void:
