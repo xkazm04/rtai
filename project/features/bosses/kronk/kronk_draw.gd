@@ -19,8 +19,8 @@ const SHOULDER_H_M: float = 6.8
 const ARM_H_M: float = 5.0
 ## The claw arm's shoulder sits this far to his claw side of the centre line (m).
 const ARM_SIDE_M: float = 3.0
-const HURL_TICKS: int = 30
-const HURL_M: float = 30.0
+## The shadow he stands on: its half-size round the feet (m).
+const SHADOW_M: Vector2 = Vector2(2.3, 1.3)
 ## The pull's inward rings: how many, and the share of the fan one runs per tick.
 const PULL_RINGS: int = 5
 const PULL_RUN: float = 0.025
@@ -33,13 +33,35 @@ var _boom: KronkBoom = KronkBoom.new()
 var _zones: bool = BossTellView.zones_shown()
 
 
+## n45 seen: the code-drawn iron goes dark with the painted parts.
+func soot() -> void:
+	_boom.arm = KronkSeen.ARM
+	_boom.pin = KronkSeen.PIN
+
+
 ## Metres to the print's px (the one place Kronk's views name Ink).
 static func px(m: Vector2) -> Vector2:
 	return Ink.px(m)
 
 
-## The crane jib, the magnet where `s` has swung it, and the claw arm (KronkBoom).
+## The shadow he stands on, smaller while he is `hop` (0..1) off the ground.
+func shadow(ci: CanvasItem, at: Vector2, hop: float) -> void:
+	ci.draw_set_transform(px(at), 0.0, Vector2(1.0, SHADOW_M.y / SHADOW_M.x))
+	ci.draw_circle(
+		Vector2.ZERO, SHADOW_M.x * PX * (1.0 - 0.22 * hop), Color(INK, 0.44 - 0.08 * hop)
+	)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The crane, the magnet and the claw arm, one over the other.
 func arms(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
+	crane(ci, f, s)
+	magnet(ci, f, s)
+	claw(ci, f, s)
+
+
+## The crane jib over the magnet's shadow, up to where `s` has swung the magnet (KronkBoom).
+func crane(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	var p: float = Ink.PX_PER_M
 	_boom.ink = Ink.INK
 	_boom.p = p
@@ -55,49 +77,32 @@ func arms(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_boom.jib(ci, root, disc, lerpf(0.5, 1.5, high))
+
+
+## The magnet where `s` has swung it.
+func magnet(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
+	var p: float = Ink.PX_PER_M
+	_boom.ink = Ink.INK
+	_boom.p = p
+	var disc: Vector2 = Ink.px(Vector2(s.at.x, s.at.y)) + Vector2(0.0, -s.at.z * p)
 	_boom.magnet(ci, disc, DISC_M * p, s.live, Vector2(1.0 if s.dead else 0.0, s.flash))
 	if s.stuck_k > 0.0:
 		_boom.open_ring(ci, disc, DISC_M * p * 1.25, Vector2(s.stuck_k, s.jam_k), Ink.CREAM)
 	if s.dead or s.flash > 0.0:
 		_boom.sparks(ci, disc, f.now(), Ink.AMBER)
-	var claw: Vector2 = Ink.px(KronkPoses.claw_at(f)) + Vector2(0.0, -1.2 * p)
+
+
+## The claw arm.
+func claw(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
+	var p: float = Ink.PX_PER_M
+	_boom.ink = Ink.INK
+	_boom.p = p
+	var hand: Vector2 = Ink.px(KronkPoses.claw_at(f)) + Vector2(0.0, -1.2 * p)
 	var side: Vector2 = f.body.facing.orthogonal() * ARM_SIDE_M
 	var shoulder: Vector2 = Ink.px(f.body.pos + side) + Vector2(0.0, -ARM_H_M * p) + s.lean_px * 0.6
 	if pins.is_finite():
 		shoulder = Vector2(pins.z, pins.w)
-	_boom.claw(ci, shoulder, claw, KronkPoses.claw_open(f))
-
-
-## The halo's chunks over their shadows; through the hurl's tell they gather at the magnet, and
-## for HURL_TICKS after it the spent scrap flies down the fan. Called twice a frame: `behind`
-## draws the chunks farther up the floor than his feet (under the body), then the rest over it.
-func halo(ci: CanvasItem, f: BossFight, h: KronkHalo, behind: bool) -> void:
-	var p: float = Ink.PX_PER_M
-	var gather: float = 0.0
-	if (
-		f.attack != null
-		and f.attack.id == h.tuning.hurl_attack
-		and f.state == BossFight.State.WINDUP
-	):
-		gather = float(f.t) / float(maxi(f.attack.windup, 1))
-	var m: Vector3 = KronkPoses.magnet(f)
-	for i: int in h.list().size():
-		var c: Fighter = h.list()[i]
-		var at: Vector2 = c.pos.lerp(Vector2(m.x, m.y), gather * 0.85)
-		if (at.y < f.body.pos.y) != behind:  # each chunk is drawn once: behind him or in front
-			continue
-		ci.draw_circle(Ink.px(at), c.radius_m * p * 0.8, Color(Ink.INK, 0.25))
-		_scrap(ci, Ink.px(at) + Vector2(0.0, -1.6 * p), c.radius_m * p, Vector2(h.angle, c.id))
-	var since: int = f.now() - h.hurl_tick
-	if behind or h.hurl_tick < 0 or since > HURL_TICKS or f.attack == null:
-		return
-	var k: float = float(since) / float(HURL_TICKS)
-	for i: int in h.tuning.halo_max:
-		var spread: float = (
-			deg_to_rad(f.attack.arc_deg) * (float(i) / float(h.tuning.halo_max - 1) - 0.5)
-		)
-		var fly: Vector2 = f.origin + f.aim.rotated(spread * 0.9) * (REST_M + HURL_M * k)
-		_scrap(ci, Ink.px(fly) + Vector2(0.0, -1.2 * p * (1.0 - k)), 0.7 * p, Vector2(k * 9.0, i))
+	_boom.claw(ci, shoulder, hand, KronkPoses.claw_open(f))
 
 
 ## The storm lurch's landing, told on the floor from the crouch's first tick: a vermilion ring
@@ -156,9 +161,3 @@ func cultists(ci: CanvasItem, list: Array[BossFight], line_y: float, behind: boo
 	for c: BossFight in list:
 		if (c.body.pos.y < line_y) == behind:
 			KronkCultistView.draw(ci, c)
-
-
-## One piece of scrap; `turn_kind` is its turn (radians) and which piece it is.
-func _scrap(ci: CanvasItem, at: Vector2, r: float, turn_kind: Vector2) -> void:
-	var kind: int = roundi(turn_kind.y)
-	KronkScrap.piece(ci, at, r, turn_kind.x + float(kind), kind, INK)
