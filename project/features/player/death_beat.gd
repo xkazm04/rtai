@@ -13,6 +13,8 @@ const LONG_AGO: int = 1 << 20
 var beat_ticks: int = 0
 var dead_ticks: int = 0
 var since_respawn: int = LONG_AGO
+## The veil's way in (n45 told-down shortens it in a boss fight: he is seen to fall first).
+var fade_in_s: float = FADE_IN_S
 
 
 static func of(tuning: CombatTuning) -> DeathBeat:
@@ -37,9 +39,9 @@ func holding(alive: bool) -> bool:
 	return false
 
 
-## The ink veil's opacity 0..1: rising over the beat's last FADE_IN_S, falling after the cut.
+## The ink veil's opacity 0..1: rising over the beat's last fade_in_s, falling after the cut.
 func veil() -> float:
 	if dead_ticks > 0:
 		var left: int = beat_ticks - dead_ticks
-		return clampf(1.0 - float(left) / float(CombatTuning.ticks(FADE_IN_S)), 0.0, 1.0)
+		return clampf(1.0 - float(left) / float(CombatTuning.ticks(fade_in_s)), 0.0, 1.0)
 	return clampf(1.0 - float(since_respawn) / float(CombatTuning.ticks(FADE_OUT_S)), 0.0, 1.0)

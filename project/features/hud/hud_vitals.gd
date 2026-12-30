@@ -8,7 +8,10 @@ extends Control
 ## the same vitals are a paper card (VitalsCard) that comes when he is hurt and leaves once he
 ## has been whole for WHOLE_HOLD_S, whatever the setting. It steps on the stage's tick, and turns
 ## see-through by HudSeeCalm's rule, calmer than the HUD corners.
+## n45 told-down (--told-down-n45): a boss fight in the arena has the same card (ToldDown), and in
+## both places its bar reads the right way round (VitalsCard, `strong`).
 
+const TOLD: String = "--told-down-n45"
 const SIZE: Vector2 = Vector2(260, 22)
 ## From the screen's bottom-left: just above the ghost strip (its plate tops out ~152 px up).
 const MARGIN: Vector2 = Vector2(16, 178)
@@ -19,6 +22,8 @@ const NUMBER_PX: int = 18
 const WHOLE_HOLD_S: float = 1.5
 const IN_S: float = 0.12
 const OUT_S: float = 0.35
+## Badly hurt, the card stays readable over whoever is under it (n45 told-down).
+const LOW_A: float = 0.65
 
 ## Rivet now (the arena keeps one fighter; a Callable so a test needs no arena).
 var rivet_of: Callable = func() -> Fighter: return null
@@ -29,6 +34,8 @@ var city: bool = false
 var tick_of: Callable = func() -> int: return 0
 var under_of: Callable = func(_card: Rect2) -> Vector2: return Vector2(INF, 0.0)
 var still: bool = false
+## What he has left is his own metal, what he lost is bare paper (n45 told-down).
+var strong: bool = false
 var see: HudSeeCalm = HudSeeCalm.new()
 ## 0 = gone, 1 = fully in.
 var presence: float = 0.0
@@ -53,6 +60,7 @@ func enter_city(p_tick_of: Callable, p_under_of: Callable, p_still: bool) -> voi
 	tick_of = p_tick_of
 	under_of = p_under_of
 	still = p_still
+	strong = LaunchArgs.on(TOLD)
 
 
 func shown() -> bool:
@@ -85,6 +93,11 @@ func advance_city(dt: float) -> void:
 		_whole_left_s = maxf(0.0, _whole_left_s - dt)
 	var target: float = 1.0 if _whole_left_s > 0.0 else 0.0
 	presence = move_toward(presence, target, dt / (IN_S if target > presence else OUT_S))
+
+
+## How far the card may fade for a body under it.
+func least_alpha() -> float:
+	return LOW_A if strong and fraction() <= VitalsCard.LOW else 0.0
 
 
 func fraction() -> float:
@@ -134,7 +147,7 @@ func _process_city() -> void:
 	visible = shown() and DisplayServer.get_name() != "headless"
 	if not visible:
 		return
-	modulate = Color(1.0, 1.0, 1.0, presence * see.alpha)
+	modulate = Color(1.0, 1.0, 1.0, presence * maxf(see.alpha, least_alpha()))
 	queue_redraw()
 
 
