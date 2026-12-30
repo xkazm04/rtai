@@ -21,3 +21,11 @@
 - Two ways for the dead: a longer despawn in the sim (native code and digests) lost to keeping the drawing in the view.
 - Seen: the same body before and after both ticks; in the dodge, steps where there was a carried stand. Seen too: on a
   1.25 m strip one passer-by ends right beside Rivet.
+
+## Second round (09:12 on), after Athena's look at the dodge stills
+- Fault: a man stepped into Rivet's line and ended under them. Cause: the side with more room was chosen, even across.
+- Counted headless on the real world boot (dock, seeds 1-3, 6.8 m/s): more than 5 ticks under 0.6 m, switch off 6/8/6,
+  first version 4/6/4, now 0/0/0. The unit harness runs pre-night rules: without the shipped defaults Rivet "walks" at 25 m/s.
+- Gauntlet: nobody gives way (3 seeds headless, closest 3.6 m); seed 1's two films are identical to the pixel.
+- Seed 3, dock and chase: passer-by glides 4 and 1 with the switch off, none with it on. Seeds 1-2 keep round one's numbers.
+- Full unit 8943 passed, 0 failed, 3 skipped; scenarios `--changed=int-n45` 27 passed.
