@@ -15,7 +15,8 @@
 // removed or overwritten, and the main worktree and main/master are never touched.
 // Exit: 0 every lane ready, 1 a lane is not ready, 2 usage or a refused plan (nothing changed).
 import { existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { filmedRoot } from '../film/side.mjs';
 import { main as wtInit } from '../dev/wt_init.mjs';
@@ -83,6 +84,17 @@ export function nativeFor(path, donor, { fresh = freshness } = {}) {
   try { copyInto(donor, path, stamp); return 'synced'; } catch (e) { return `${mine} (sync failed: ${e.code ?? e.message})`; }
 }
 
+/** Where a night's new worktrees go: beside the night's own, else in a folder called gtai-wt, else beside any other;
+ *  never beside a copy under the temp folder (a builder's measuring copy, which git lists among the rest), unless the whole clone lies there. */
+export function laneRoot(trees, night, tmp = tmpdir()) {
+  const low = (p) => `${resolve(p)}${sep}`.toLowerCase();
+  const temp = (p) => low(p).startsWith(low(tmp));
+  const homes = trees.filter((w) => !w.main && (temp(trees[0].path) || !temp(w.path)));
+  const near = homes.find((w) => w.branch === `int-${night}` || w.branch?.startsWith(`${night}-`))
+    ?? homes.find((w) => basename(dirname(w.path)) === 'gtai-wt') ?? homes[0];
+  return near ? dirname(near.path) : join(dirname(trees[0].path), 'gtai-wt');
+}
+
 export function main(argv, { out = console.log, err = console.error, here = filmedRoot(), run = git, init = wtInit, native = nativeFor } = {}) {
   const p = parseFlags(argv, SPEC, 'setup');
   const f = p.flags ?? {};
@@ -93,8 +105,7 @@ export function main(argv, { out = console.log, err = console.error, here = film
   const base = f.base ?? 'main';
   if (!run(here, ['rev-parse', '--verify', '-q', `${base}^{commit}`]).ok) { err(`setup: git does not know the base ${base}\n${USAGE}`); return 2; }
   const trees = worktrees(here, run);
-  const sibling = trees.find((w) => !w.main);
-  const root = resolve(f.root ?? (sibling ? dirname(sibling.path) : join(dirname(trees[0].path), 'gtai-wt')));
+  const root = resolve(f.root ?? laneRoot(trees, f.night));
   const rows = plan({ night: f.night, lanes, root, reuse: (f.reuse ?? '').split(',').filter(Boolean), withInt: f.int === true }, trees,
     { dirty: (path) => run(path, ['status', '--porcelain']).stdout.split('\n').filter(Boolean).length });
   const refused = rows.filter((r) => r.action === 'refuse');
