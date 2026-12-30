@@ -15,12 +15,14 @@ const BODY: Dictionary[StringName, float] = {&"lum_k": 0.5, &"rust": 0.62}
 const BRACED: Vector2 = Vector2(1.0, 0.1)
 const RUNG: Vector2 = Vector2(0.6, 0.1)
 ## The scrap: a dull grey near the floor's own, its stripes dulled with it.
-const SCRAP: Dictionary[StringName, float] = {&"lum_k": 0.62, &"rust": 0.3, &"stripes": 0.0}
+const SCRAP: Dictionary[StringName, float] = {
+	&"lum_k": 0.62, &"rust": 0.3, &"stripes": 0.0, &"edge": 0.0
+}
 ## The magnet: pale worn steel, its stripes as painted; what it throws is as pale, less rusty.
 const STEEL: Dictionary[StringName, float] = {
-	&"lum_k": 1.25, &"rust": 0.32, &"warm_lo": 0.34, &"warm_hi": 0.46
+	&"lum_k": 1.25, &"rust": 0.32, &"warm_lo": 0.34, &"warm_hi": 0.46, &"edge": 0.0
 }
-const FLUNG: Dictionary[StringName, float] = {&"lum_k": 1.3, &"rust": 0.14}
+const FLUNG: Dictionary[StringName, float] = {&"lum_k": 1.3, &"rust": 0.14, &"edge": 0.0}
 ## The code-drawn iron (claw arm, pivots, chain) in the soot's own tones.
 const ARM: Color = Color("#3F3530")
 const PIN: Color = Color("#322D2C")

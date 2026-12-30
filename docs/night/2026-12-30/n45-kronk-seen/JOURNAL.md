@@ -29,3 +29,10 @@ Then the hurl: scrap that got its rust back landed on Rivet in Rivet's colour, s
 BossBraceSkin darkens his whole body to say "braced". On soot that was black on black. The paint now goes to bare
 cold iron under it, the stripes dim as before. A glance's ring together with a hit flash made him as pale as Rivet
 for a few ticks: ring toned down.
+
+## Round 4: the blind reading
+One reader told nothing, 12 close moments (seeds 1, 3, 7), each off and on, shuffled, cropped off-centre: Rivet
+found 12 of 12 in both arms, ease 2.25 -> 3.92; magnet 3.25 -> 4.17; Kronk's pose 3.0 -> 3.33. The reader named nine
+stills where Rivet "is the same brown as the machine": all nine are off. The complaint about on: the dark machine,
+claw and cultists "turn into dark shapes with little inner detail". So the paint's own lights (plates, bolts,
+chains) keep a cold edge over the soot.

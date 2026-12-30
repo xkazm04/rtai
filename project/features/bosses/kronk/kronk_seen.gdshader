@@ -7,6 +7,7 @@ shader_type canvas_item;
 uniform float lum_k = 0.5;      // the paint's lightness that is left in the soot
 uniform float rust = 0.62;      // the paint's own hue that is left in it
 uniform vec3 iron = vec3(0.92, 0.98, 1.10);  // the cold it is mixed with
+uniform float edge = 0.2;       // what the paint's own lights keep over the soot: plates, bolts and chains still read
 uniform float stripes = 1.0;    // how much of the hazard orange prints as painted
 uniform vec4 flash = vec4(0.13, 0.13, 0.12, 1.0);  // what a hit adds to it: pale, never orange
 uniform float warm_lo = 0.46;   // red over blue: below this a texel is soot ...
@@ -25,6 +26,7 @@ void fragment() {
 	hot = max(hot, smoothstep(0.97, 1.0, min(c.r, min(c.g, c.b))));
 	float lift = clamp((tint.r - 1.0) * 3.0, 0.0, 1.0);
 	vec3 soot = min(mix(lum * iron, c.rgb, rust) * lum_k, vec3(1.0));
+	soot += iron * edge * smoothstep(0.45, 0.8, lum);
 	soot += flash.rgb * lift * smoothstep(0.08, 0.3, lum);  // the ink stays ink
 	COLOR = vec4(mix(soot, c.rgb, hot), c.a) * tint;
 }
