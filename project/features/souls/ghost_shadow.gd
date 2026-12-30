@@ -26,15 +26,22 @@ func _draw() -> void:
 	var height: float = maxf(0.0, _height)
 	var core: float = clampf(1.0 - height * _row.shrink_k, 0.08, 1.0)
 	var spread: float = 1.0 + height * _row.shrink_k
+	var stack: DiscPrint = DiscPrint.new()  # n45: one shape, not 44 smooth circles a tick
 	if pool_open > 0.0:
 		_disc(
-			_row.pool_m * spread * pool_open, LIGHT, _row.pool_alpha * pool_open / (spread * spread)
+			stack,
+			_row.pool_m * spread * pool_open,
+			LIGHT,
+			_row.pool_alpha * pool_open / (spread * spread)
 		)
-	_disc(_row.radius_m * core, INK, _row.alpha * core)
+	_disc(stack, _row.radius_m * core, INK, _row.alpha * core)
+	stack.draw(self)
 
 
-func _disc(radius_m: float, colour: Color, alpha: float) -> void:
+static func _disc(stack: DiscPrint, radius_m: float, colour: Color, alpha: float) -> void:
 	var coat: Color = Color(colour, 1.0 - pow(1.0 - clampf(alpha, 0.0, 0.99), 1.0 / RINGS))
+	var radii: PackedFloat32Array = PackedFloat32Array()
 	for i: int in range(RINGS, 0, -1):
-		var r: float = radius_m * SimConst.PX_PER_M * i / RINGS
-		draw_circle(Vector2.ZERO, r, coat, true, -1.0, true)
+		@warning_ignore("return_value_discarded")
+		radii.append(radius_m * SimConst.PX_PER_M * i / RINGS)
+	stack.add(radii, coat)

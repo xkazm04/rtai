@@ -21,6 +21,8 @@ var _dent_drop: DentDropMarks = null
 var _kerf_drop: KerfDropMarks = null
 ## Ohm's ground sits under the actors while his bolts stay on the FX band above them.
 var _ground: Node2D = Node2D.new()
+## n45 late-waves: what the faint end of Ohm's bolts was drawn from (empty: something moves).
+var _held: Array = []
 
 
 func _ready() -> void:
@@ -37,8 +39,34 @@ func _ready() -> void:
 
 ## Redraw the FX band and the ground layer under the actors.
 func redraw() -> void:
-	queue_redraw()
+	_look.call_deferred()  # in the flush, where the staff stands as a draw would find it
 	_ground.queue_redraw()
+
+
+## Ohm's bolts hold their faint end for a second and more: they are drawn anew only when it moves.
+func _look() -> void:
+	var held: Array = _faint_end()
+	if held.is_empty() or held != _held:
+		queue_redraw()
+	_held = held
+
+
+func _faint_end() -> Array:
+	var ghost: GhostDeploy = stage.pilot.ghosts.deploy
+	var release: int = ghost.strike.release_tick
+	if ghost.phase != GhostDeploy.Phase.ACTIVE or ghost.form != OhmStage.GHOST:
+		return []
+	if (
+		stage.tick - release <= _glow_ticks()
+		or not shows_hits(_hit_tick, release, ghost.start_tick)
+	):
+		return []
+	var start: Vector2 = body.bolt_tip(body.position + ghost.facing * 0.42 * PPM)
+	return [release, _hits.size(), calm, start, body.self_modulate.a]
+
+
+static func _glow_ticks() -> int:
+	return roundi(OhmView.HANG_S * SimClock.TICK_RATE * 0.8)
 
 
 func _wounded(foe: Fighter, weapon: StringName) -> void:
@@ -179,7 +207,7 @@ func _bolt(ghost: GhostDeploy, target: Vector2, index: int, age: int) -> void:
 	if index == 0 and age < OhmBoltDraw.FLARE_TICKS and not calm:
 		OhmFork.flash(self, start, ghost.facing, (0.22 - 0.035 * age) * PPM)
 	# Hold the faint end of the bolt on its original contact as the staff fades away.
-	var glow_age: int = mini(age, roundi(OhmView.HANG_S * SimClock.TICK_RATE * 0.8))
+	var glow_age: int = mini(age, _glow_ticks())
 	var fade: float = OhmBoltDraw.fade(glow_age, 0, calm)
 	if age > glow_age:
 		fade *= body.self_modulate.a

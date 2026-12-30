@@ -22,7 +22,11 @@ const FLUSH_HEAD: String = "flush: before the first queued call (engine work)"
 const WORST_FRAMES: int = 12
 const WORST_LABELS: int = 6
 
+## n45: keep every row of every frame too (`<out>.series.json`, some MB). Set before attach().
+static var keep_series: bool = false
+
 var out_path: String = ""
+var tick_of: Callable  # whose tick a frame shows, for the series (-1 without)
 var _marks: Array[SpanMark] = []
 var _labels: PackedStringArray = PackedStringArray()
 var _start: SpanMark = SpanMark.new()
@@ -36,6 +40,9 @@ var _hooked: Dictionary[int, bool] = {}
 ## One frame's flush in order (label, ms since the previous stamp): SEQ_FRAME's, in the json.
 var _seq: Array[String] = []
 var _written: bool = false
+var _hits: Dictionary[String, int] = {}  # keep_series: redraws a label sent this frame
+var _series_hits: Dictionary[String, PackedInt32Array] = {}
+var _ticks: PackedInt32Array = PackedInt32Array()
 
 
 static func attach(parent: Node, args: ArenaArgs) -> void:
@@ -86,6 +93,8 @@ func _on_draw(label: String) -> void:
 		_seq.append("%s %.3f" % [_open, (now - _ref_us) / 1000.0])
 	_open = label
 	_ref_us = now
+	if keep_series:
+		_hits[label] = _hits.get(label, 0) + 1
 
 
 func _on_pre_draw() -> void:
@@ -109,11 +118,26 @@ func _collect() -> void:
 			_series[label] = pad
 		@warning_ignore("return_value_discarded")
 		_series[label].append(frame[label])
+	if keep_series:
+		_keep_hits()
 	_frames += 1
 	for label: String in _series:  # labels absent this frame get a zero
 		if _series[label].size() < _frames:
 			@warning_ignore("return_value_discarded")
 			_series[label].append(0.0)
+
+
+func _keep_hits() -> void:
+	var tick: int = tick_of.call() if tick_of.is_valid() else -1
+	@warning_ignore_start("return_value_discarded")
+	_ticks.append(tick)
+	for label: String in _hits:
+		if not _series_hits.has(label):
+			_series_hits[label] = PackedInt32Array()
+		_series_hits[label].resize(_frames)
+		_series_hits[label].append(_hits[label])
+	@warning_ignore_restore("return_value_discarded")
+	_hits.clear()
 
 
 func _rescan() -> void:
@@ -204,6 +228,19 @@ func write() -> void:
 	f.store_string(JSON.stringify(doc, "  "))
 	f.close()
 	Log.info("bench", "node spans -> %s (%d frames, %d rows)" % [out_path, _frames, rows.size()])
+	if keep_series:
+		_write_series()
+
+
+## Rows' microseconds and redraws a frame, and the tick each frame showed.
+func _write_series() -> void:
+	var us: Dictionary[String, Array] = {}
+	for label: String in _series:
+		us[label] = Array(_series[label]).map(func(ms: float) -> int: return roundi(ms * 1000.0))
+	var f: FileAccess = FileAccess.open(out_path + ".series.json", FileAccess.WRITE)
+	var doc: Dictionary = {"redraws": _series_hits, "ticks": _ticks, "us": us}
+	if f == null or not f.store_string(JSON.stringify(doc)):
+		Log.warn("bench", "node spans: no series beside %s" % out_path)
 
 
 ## n12: the `count` frames with the most span time in all, each with its `top` labels, so a

@@ -14,6 +14,9 @@ var radius_px: float = 0.0
 var slide_px: Vector2 = Vector2.ZERO
 ## The first frame row whose figure lies (from it on no shadow).
 var lying_from: int = 1 << 20
+## n45: the scale the ellipse on screen was drawn under (ZERO: none was); drawn again only when
+## that changes, so a street of fallen bodies costs nothing here.
+var _drawn: Vector2 = Vector2(-1.0, -1.0)
 
 
 ## Adds the shadow under `cells` (a death's grid) when the view draws contact shadows; else null.
@@ -58,14 +61,27 @@ func stands() -> bool:
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	_look.call_deferred()  # after every _process: the cell and the scale this frame shows
+
+
+func _look() -> void:
+	var now: Vector2 = _scale_now()
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
+
+
+## The scale the ellipse has to undo; ZERO when there is none to draw.
+func _scale_now() -> Vector2:
+	if not is_inside_tree() or not stands():
+		return Vector2.ZERO
+	var g: Vector2 = global_transform.get_scale().abs()
+	return g if g.x > 0.0 and g.y > 0.0 else Vector2.ZERO
 
 
 func _draw() -> void:
-	if not stands():
-		return
-	var g: Vector2 = global_transform.get_scale().abs()
-	if g.x <= 0.0 or g.y <= 0.0:
+	var g: Vector2 = _scale_now()
+	if g == Vector2.ZERO:
 		return
 	var at: Vector2 = slide_px / g
 	for ring: Vector2 in RigCastShadows.CONTACT_RINGS:

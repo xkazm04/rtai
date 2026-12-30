@@ -143,12 +143,13 @@ func _update_geometry() -> void:
 	_last_up = up
 	var root: Vector2 = _chain[0] + up + _socket
 	var previous_edge: Vector2 = Vector2.ZERO
+	var line: Array[Vector2] = []
+	for i: int in _chain.size():
+		line.append(_centre(i, up))  # once a link: its neighbours ask for it too
 	for i: int in _chain.size():
 		var k: float = float(i) / _row.segments
-		var centre: Vector2 = root.lerp(_centre(i, up), emerge)
-		var before: int = maxi(0, i - 1)
-		var after: int = mini(_row.segments, i + 1)
-		var axis: Vector2 = _centre(after, up) - _centre(before, up)
+		var centre: Vector2 = root.lerp(line[i], emerge)
+		var axis: Vector2 = line[mini(_row.segments, i + 1)] - line[maxi(0, i - 1)]
 		var width: float = (
 			maxf(_socket_width / SimConst.PX_PER_M, _row.width_m) * (1.0 - k + 0.12 * sin(k * PI))
 		)

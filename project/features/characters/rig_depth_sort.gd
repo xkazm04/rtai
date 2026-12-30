@@ -26,6 +26,7 @@ static var far_box: Rect2 = Rect2()
 
 var frame_rigs: Array[CutRig] = []
 var _layer: Node = null
+var _cast: LayerCast = null  # n45: walks the layer only when its cast changes
 ## Rivet's followers (held weapon, magazine) and their own z before any level.
 var _follow_base: Dictionary[CanvasItem, int] = {}
 
@@ -52,20 +53,19 @@ static func on(layer: Node) -> RigDepthSort:
 
 
 func _process(_delta: float) -> void:
-	var found: Array[CutRig] = []
-	var follow: Array[CanvasItem] = []
-	var cards: Array[Sprite2D] = []
-	for c: Node in _layer.get_children():
-		_collect(c, 0, found, follow, cards)
+	if _cast == null:
+		_cast = LayerCast.new(_layer, get_tree())
+	_cast.refresh()
+	var found: Array[CutRig] = _cast.seen()
 	frame_rigs = found
-	var level: Dictionary[CutRig, int] = _with_cards(found, cards)  # levels() when no card
+	var level: Dictionary[CutRig, int] = _with_cards(found, _cast.seen_cards())  # levels() if none
 	for rig: CutRig in found:
 		if rig.get_parent() is CharacterRigs:
 			var far: bool = far_box.has_point(rig.global_position)
 			rig.depth_base = KingCarStack.BEHIND_Z if far else 0
 		var top: int = BEHIND_MAX_LEVEL if rig.depth_base < 0 else MAX_LEVEL
 		rig.z_index = rig.depth_base + mini(level[rig], top) * STEP
-	for f: CanvasItem in follow:
+	for f: CanvasItem in _cast.follow:
 		_follow(f)
 
 
@@ -157,28 +157,6 @@ func _box() -> Vector2:
 	var p: float = SimConst.PX_PER_M
 	var h: float = absf(ViewMode.shared().lift_px(BODY_H_M).y)
 	return Vector2(BODY_W_M * p, maxf(h, BODY_W_M * p))  # as DrawOrderProbe measures
-
-
-## Rigs up to three levels down (layer > CharacterRigs > rig; layer > KingBodyView > KingRigs >
-## rig), and Rivet's held weapon and magazine views.
-func _collect(
-	n: Node, depth: int, rigs: Array[CutRig], follow: Array[CanvasItem], cards: Array[Sprite2D]
-) -> void:
-	if n is Sprite2D and n.name == &"ghost_card":
-		if (n as Sprite2D).is_visible_in_tree():
-			cards.append(n as Sprite2D)
-		return
-	if n is CutRig:
-		if (n as CutRig).is_visible_in_tree():
-			rigs.append(n as CutRig)
-		return
-	if n is RivetHeldView or n is WeaponMagView:
-		follow.append(n as CanvasItem)
-		return
-	if depth >= 2:
-		return
-	for c: Node in n.get_children():
-		_collect(c, depth + 1, rigs, follow, cards)
 
 
 func _follow(f: CanvasItem) -> void:

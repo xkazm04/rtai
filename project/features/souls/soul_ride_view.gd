@@ -49,13 +49,18 @@ func _draw() -> void:
 	var k: float = back_k(tick - _ready_since)
 	var c: Vector2 = host.stage.arena.rivet.pos * ppm
 	var still: bool = host.reduced_motion
+	var discs: PackedVector3Array = PackedVector3Array()
+	var inks: PackedColorArray = PackedColorArray()
+	@warning_ignore_start("return_value_discarded")
 	for i: int in TAIL:
 		var at: Vector2 = c + orbit(0 if still else tick - i * 2) * ppm * (2.0 - k)
-		var fade: float = k * (1.0 - float(i) / TAIL)
-		draw_circle(at, 4.0 - i * 0.4, Color(TEAL, 0.8 * fade))
+		discs.append(Vector3(at.x, at.y, 4.0 - i * 0.4))
+		inks.append(Color(TEAL, 0.8 * k * (1.0 - float(i) / TAIL)))
 		if still:
 			break
 	var head: Vector2 = c + orbit(0 if still else tick) * ppm * (2.0 - k)
-	draw_circle(head, 6.5, Color(INK, 0.5 * k))
-	draw_circle(head, 4.5, Color(TEAL, k))
-	draw_circle(head, 2.0, Color(1.0, 1.0, 1.0, 0.9 * k))
+	for r: float in [6.5, 4.5, 2.0]:
+		discs.append(Vector3(head.x, head.y, r))
+	inks.append_array([Color(INK, 0.5 * k), Color(TEAL, k), Color(1.0, 1.0, 1.0, 0.9 * k)])
+	@warning_ignore_restore("return_value_discarded")
+	FlatDiscs.draw(self, discs, inks)

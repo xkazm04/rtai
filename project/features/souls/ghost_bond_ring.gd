@@ -11,6 +11,8 @@ const STROKE: float = 2.3
 
 var hud: GhostFormHud
 var bond: GhostBond
+## n45: what the arcs on screen were drawn from (plan()'s inputs), as GhostFormHud._shown.
+var _shown: Array = []
 
 
 static func mount(strip: GhostFormHud, progress: GhostBond) -> GhostBondRing:
@@ -19,8 +21,25 @@ static func mount(strip: GhostFormHud, progress: GhostBond) -> GhostBondRing:
 	ring.bond = progress
 	strip.add_child(ring)
 	@warning_ignore("return_value_discarded")
-	strip.draw.connect(ring.queue_redraw)
+	strip.synced.connect(ring._look)
 	return ring
+
+
+## The strip has looked at itself: the arcs are drawn again when a bond or a chip changed.
+func _look() -> void:
+	var now: Array = look()
+	if now != _shown:
+		_shown = now
+		queue_redraw()
+
+
+func look() -> Array:
+	var layout: GhostFormLayout = hud.layout
+	var out: Array = [bond.enabled, hud.get_viewport_rect().size.y]
+	out.append_array([layout.get_instance_id(), layout.gap])
+	for id: StringName in hud.shown_chips():
+		out.append_array([id, hud.locked.get(id, true), fill_fraction(bond, id), bond.ready(id)])
+	return out
 
 
 static func fill_fraction(progress: GhostBond, id: StringName) -> float:

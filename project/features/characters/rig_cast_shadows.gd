@@ -141,9 +141,15 @@ static func figure(feet: Vector2, dir: Vector2, hip: float) -> PackedVector2Arra
 
 
 ## Visible rigs up to three levels down (layer > CharacterRigs > rig; layer > KingBodyView >
-## KingRigs > rig), as RigDepthSort collects them.
+## KingRigs > rig), as RigDepthSort collects them; under a tilt it has just done so (n45).
 func _rigs() -> Array[CutRig]:
 	var out: Array[CutRig] = []
+	var sorter: RigDepthSort = RigDepthSort.on(_layer)
+	if sorter != null:
+		for rig: CutRig in sorter.frame_rigs:
+			if is_instance_valid(rig) and rig.is_visible_in_tree():
+				out.append(rig)
+		return out
 	for c: Node in _layer.get_children():
 		collect(c, 0, out)
 	return out

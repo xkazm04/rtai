@@ -48,6 +48,7 @@ var _grounds: Dictionary[int, KillGround] = {}
 var _holders: Dictionary[int, Node2D] = {}
 var _victim: Dictionary[int, int] = {}
 var _clocked: Dictionary[int, bool] = {}
+var _shadows: KillPartShadows = KillPartShadows.new(self)
 
 
 func bind(p_kills: SignatureKills) -> void:
@@ -82,15 +83,19 @@ func _process(_delta: float) -> void:
 	_frame_tick = kills.tick
 	var t0: int = Time.get_ticks_usec()
 	var g: GibSim = kills.gibs
+	var sinks: Dictionary[int, float] = {}  # one answer a kill, not one a part
 	for i: int in GibSim.CAPACITY:
-		var node: Node2D = _node(i)
+		var serial: int = g.kill_of[i]
+		var node: Node2D = part_at(i) if serial >= 0 else null
 		if node == null:
 			continue
+		if not sinks.has(serial):
+			sinks[serial] = body_sink(serial)
 		node.position = g.pos[i] * ppm
 		node.rotation = g.ang[i] - _ang0[i] + KillRestSpin.left(g, i)  # n17: no creep once down
-		node.scale = Vector2.ONE * (1.0 + g.z[i] * LIFT_SCALE) * body_sink(g.kill_of[i])
+		node.scale = Vector2.ONE * (1.0 + g.z[i] * LIFT_SCALE) * sinks[serial]
 		if g.wait[i] > 0:  # a held body flinches as each homing shard lands (KillShardJolt)
-			var j: Vector3 = styles.burst_fx.jolt(g.kill_of[i], g.piece[i])
+			var j: Vector3 = styles.burst_fx.jolt(serial, g.piece[i])
 			node.position += Vector2(j.x, j.y)
 			node.rotation += j.z
 		_grow_trail(i, node.position, g.smears(i))
@@ -99,7 +104,7 @@ func _process(_delta: float) -> void:
 	for kg: KillGround in _grounds.values():
 		if kg.needs_reprint(kills.tick):
 			kg.queue_redraw()
-	queue_redraw()
+	_look.call_deferred()
 	_frame_us = Time.get_ticks_usec() - t0
 
 
@@ -108,27 +113,23 @@ func add_us(us: int) -> void:
 	_frame_us += us
 
 
-## Every frame: the flying parts' shadows and the kill flash only.
+func _look() -> void:
+	var t0: int = Time.get_ticks_usec()
+	_shadows.look()
+	add_us(Time.get_ticks_usec() - t0)
+
+
+## The parts' shadows and the kill flash only (KillPartShadows).
 func _draw() -> void:
 	if kills == null:
 		return
 	var t0: int = Time.get_ticks_usec()
-	var g: GibSim = kills.gibs
-	for i: int in GibSim.CAPACITY:
-		var n: Node2D = _node(i)  # n16: an empty group (a card victim's cap) casts no shadow
-		if n != null and n.get_child_count() > 0 and _holders.has(g.kill_of[i]):
-			var r: float = 0.22 * ppm / (1.0 + g.z[i] * 0.6) * body_sink(g.kill_of[i])
-			r *= styles.dissolve_fx.left(g.kill_of[i], g.piece[i])
-			draw_circle(KillSplitHalves.shadow_at(n), r, SOOT)  # n16: under a blade half, not its root
-	for m: KillMarks.Mark in kills.marks.marks:
-		var age: int = kills.tick - m.tick
-		var soot: int = 2 if m.flash_scale >= 1.0 else 0
-		if not reduced_motion and age >= 0 and age < m.flash_ticks + soot:
-			KillGround.flash(self, m, age)
+	_shadows.draw()
 	_frame_us += Time.get_ticks_usec() - t0
 
 
-func _node(i: int) -> Node2D:
+## The node of pool slot `i` (null: free, or its part is gone).
+func part_at(i: int) -> Node2D:
 	var g: GibSim = kills.gibs
 	if not g.live(i):
 		return null

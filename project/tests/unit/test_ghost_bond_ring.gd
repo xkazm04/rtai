@@ -28,7 +28,7 @@ func test_partial_arc_uses_only_this_ghosts_bond_and_the_configured_threshold() 
 	assert_almost_eq(ring.angles(&"ohm").x, -PI / 2.0, 0.00001)
 	assert_almost_eq(ring.angles(&"ohm").y, 0.0, 0.00001)
 	assert_same(ring.get_parent(), hud)
-	assert_true(hud.draw.is_connected(ring.queue_redraw))
+	assert_true(hud.synced.is_connected(ring._look))
 
 
 func test_full_bond_opens_the_crown_until_the_mastery_card_closes_it() -> void:

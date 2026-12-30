@@ -43,10 +43,14 @@ static func scuff(ci: CanvasItem, at: Vector2, dir: Vector2, age: int, seed_tick
 	var fade: float = clampf(float(GunFx.SCUFF_TICKS - age) / 60.0, 0.0, 1.0)
 	var c: Color = Color(SCUFF, SCUFF.a * fade)
 	ci.draw_line(Ink.px(at - dir * 0.25), Ink.px(at + dir * 0.1), c, 6.0)
+	var grit: PackedVector3Array = PackedVector3Array()
 	for k: int in 4:
 		var h: float = NoirPack.hash01(seed_tick * 31 + k)
 		var off: Vector2 = dir.rotated(-0.9 + 1.8 * h) * (0.18 + 0.12 * float(k % 2))
-		ci.draw_circle(Ink.px(at + off), 2.0 + 1.5 * float(k % 2), c)
+		var px: Vector2 = Ink.px(at + off)
+		@warning_ignore("return_value_discarded")
+		grit.append(Vector3(px.x, px.y, 2.0 + 1.5 * float(k % 2)))
+	FlatDiscs.draw(ci, grit, PackedColorArray([c, c, c, c]))
 
 
 ## The moment a round stops: dust kicked back along the shot on the ground, cream sparks on
