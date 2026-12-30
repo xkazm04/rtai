@@ -47,10 +47,11 @@ Strip and films: `C:/Users/kazda/kiro/gtai-masters/n45/dead-stand/`; start with 
   has its own copy (seed 3 with the card, tick 671). Nobody who died stunned, burning or behind his shield got up.
 - Ten new fights, seeds 21 to 30, with the card, after only: 27 dead, 0 up again, 0 without a fall. No "before" was run on them.
 - With `--n45=on`, seeds 3, 4 and 14, after only: 14 dead, 0 and 0. In seed 14 nobody died there, so that case is not shown with everything on.
+- Three new chases, seeds 8 to 10, after only: 36 dead, 0 and 0.
 - Before only: 9 fights with Dent's ghost and with the flamethrower, 45 dead, 0 and 0.
 - State hashes, one a second: equal before and after in all 39 paired runs.
 
-**Not done:** three of the ten chases (seeds 8 to 10 were still waiting for room when I stopped). Grenades: Rivet's loadouts have none, so blasts
+**Not done:** a "before" for chases 8 to 10. Grenades: Rivet's loadouts have none, so blasts
 here are rockets. Kills with no fall cells (torn up, cut in halves) are not asked by the count.
 
 ## Checks
