@@ -54,6 +54,18 @@ export function room(fights) {
   return total('stand') ? Object.fromEntries(Object.entries(OF).map(([k, of]) => [k, +(100 * total(k) / Math.max(total(of), 1)).toFixed(2)])) : null;
 }
 
+/** n45 seen-helper: the helpers' wind-ups that came to a blow (dev/boss_beat/seen_watch.gd): how many the boss covered for more
+ * than half of their ticks, for more than half of the last 22, and the share of all their ticks (null without the log). */
+export function seen(fights) {
+  const w = fights.flatMap((f) => f.seen ?? []).filter((x) => x[4]);
+  if (!w.length) return null;
+  return {
+    windups: w.length, covered: w.filter((x) => 2 * x[2] > x[1]).length, cue_covered: w.filter((x) => 2 * x[3] > Math.min(x[1], 22)).length,
+    ticks: sum(w.map((x) => x[1])), covered_ticks: sum(w.map((x) => x[2])), ready_wait: r1(sum(w.map((x) => x[6])) / w.length), ready_most: Math.max(...w.map((x) => x[6])),
+    longest: Math.max(...w.map((x) => x[1] + x[6])),
+  };
+}
+
 /** One arm's fights as one row. */
 export function summarize(fights) {
   const per = (f) => fights.map(f);
@@ -69,7 +81,7 @@ export function summarize(fights) {
     helper_min: rate((x) => x[ID] > 0 && reached(x)), helper_tells_min: rate((x) => x[ID] > 0),
     adds: per((f) => f.adds).reduce((a, c) => a.map((v, i) => v + c[i]), [0, 0, 0]), taken: Math.round(sum(per((f) => f.taken))),
     deaths: sum(per((f) => f.deaths)), won: per((f) => f.won).filter(Boolean).length,
-    lost_min: r1(sum(per((f) => f.room?.lost ?? 0)) / Math.max(sum(per((f) => f.ticks)) / 3600, 1e-9)), room: room(fights),
+    lost_min: r1(sum(per((f) => f.room?.lost ?? 0)) / Math.max(sum(per((f) => f.ticks)) / 3600, 1e-9)), room: room(fights), seen: seen(fights),
   };
 }
 

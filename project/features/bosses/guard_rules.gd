@@ -27,6 +27,13 @@ var boss_back_m: float
 ## Metres a tick.
 var sidestep_m: float
 var plan_ticks: int
+## n45 seen-helper: by boss id, half the width of the floor his drawing hides a helper on and how
+## far north of his feet it goes, and how far he walks at Rivet in a wind-up; the air a striker
+## leaves beside it, his reach, the ticks he may take.
+var hides: Dictionary[StringName, Vector3] = {}
+var seen_air_m: float
+var seen_reach_m: float
+var seen_wait: int
 
 
 static func shipped() -> GuardRules:
@@ -53,9 +60,23 @@ static func from_table(t: DataTable) -> GuardRules:
 	g.boss_back_m = t.num(row, "boss_back_m")
 	g.sidestep_m = t.num(row, "sidestep_mps") * SimClock.TICK_DT
 	g.plan_ticks = CombatTuning.ticks(t.num(row, "plan_s"))
+	g._seen(t)
 	if not t.ok():
 		Log.error("bosses", "guard_room.json: %s" % [t.errors()])
 	return g
+
+
+func _seen(t: DataTable) -> void:
+	var row: Dictionary = t.object(t.raw, "seen")
+	var bosses: Dictionary = t.object(row, "hides")
+	for id: Variant in bosses.keys():
+		var one: Dictionary = t.object(bosses, str(id))
+		hides[StringName(str(id))] = Vector3(
+			t.num(one, "half_m"), t.num(one, "north_m"), t.num(one, "walk_m")
+		)
+	seen_air_m = t.num(row, "air_m")
+	seen_reach_m = t.num(row, "reach_m")
+	seen_wait = CombatTuning.ticks(t.num(row, "patience_s"))
 
 
 ## The middle of the ground `boss` hides from the camera: his drawing stands up north of his feet.
@@ -65,7 +86,11 @@ func shade(boss: BossFight) -> Vector2:
 
 ## How far apart two helpers are, in the room a drawn body needs (under 1: they overlap).
 func apart(f: BossFight, o: BossFight) -> float:
-	return ((o.body.pos - f.body.pos) / body_m).length()
+	return apart_at(f.body.pos, o.body.pos)
+
+
+func apart_at(a: Vector2, b: Vector2) -> float:
+	return ((b - a) / body_m).length()
 
 
 ## The push off a body at `o` that needs `size` metres of room (east-west, north-south).

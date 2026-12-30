@@ -14,20 +14,25 @@ var calendar: ConductorCalendar = ConductorCalendar.new()
 var rules: ConductorRules = ConductorRules.shipped()
 ## Ticks the helpers have waited, over all of them (telemetry of the dev lab).
 var held: int = 0
+## n45 --seen-helper-n45: he who strikes stands where he can be seen. Null with it off.
+var seen: HelperSeen = null
 var _boss: BossFight
 
 
 ## Null with the flag off.
-static func enrol(boss: BossFight) -> BossBeat:
+static func enrol(boss: BossFight, ground: Rect2 = Rect2()) -> BossBeat:
 	if not LaunchArgs.on(FLAG):
 		return null
 	var b: BossBeat = BossBeat.new()
 	b._boss = boss
+	b.seen = HelperSeen.enrol(boss, ground)
 	return b
 
 
 ## Before the helpers step on `tick` (the boss steps after them).
 func step(helpers: Array[BossFight], tick: int, r: Fighter) -> void:
+	if seen != null:
+		seen.look(r.pos)
 	calendar.wipe()
 	_book(_boss, tick, r)
 	var asking: Array[BossFight] = []
@@ -36,7 +41,7 @@ func step(helpers: Array[BossFight], tick: int, r: Fighter) -> void:
 			asking.append(f)
 		elif f.state == BossFight.State.ACTIVE and not short(f, r):
 			_book(f, tick, r)
-	asking.sort_custom(_began_first)
+	asking.sort_custom(_goes_first)
 	for f: BossFight in asking:
 		if f.tell_left() > rules.boss_cue or short(f, r):
 			continue
@@ -47,10 +52,14 @@ func step(helpers: Array[BossFight], tick: int, r: Fighter) -> void:
 			_hold(f)
 
 
-## Whoever raised his arm first strikes first (a blow's cooldown runs from its first tick).
-static func _began_first(a: BossFight, b: BossFight) -> bool:
+## Whoever raised his arm first strikes first (a blow's cooldown runs from its first tick). He who
+## stands behind the boss's drawing lets one who stands free go before him, for his patience.
+func _goes_first(a: BossFight, b: BossFight) -> bool:
 	var since_a: int = a.ready_at[a.attack.id]
 	var since_b: int = b.ready_at[b.attack.id]
+	if seen != null:
+		since_a += int(seen.covered(a.body.pos)) * seen.rules.seen_wait
+		since_b += int(seen.covered(b.body.pos)) * seen.rules.seen_wait
 	return since_a < since_b or (since_a == since_b and a.body.id < b.body.id)
 
 
@@ -94,3 +103,5 @@ func _hold(f: BossFight) -> void:
 
 func write_state(out: StreamPeerBuffer) -> void:
 	out.put_32(calendar.last)
+	if seen != null:
+		seen.write_state(out)
