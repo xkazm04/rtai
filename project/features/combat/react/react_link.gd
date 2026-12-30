@@ -274,7 +274,7 @@ func _queue_melee(victim: Fighter, weapon: StringName, cls: StringName) -> void:
 		blocked.emit(victim.id, swing)
 		return
 	if cls != &"" and melee_deaths:
-		var h: Array = melee_wound.hit(_arena, victim, weapon, cls)
+		var h: Array = melee_wound.hit(_arena, victim, weapon, CopGunLow.felt(victim, _arena, cls))
 		if not h.is_empty():
 			_pending.append(h)
 

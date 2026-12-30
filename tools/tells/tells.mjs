@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Which foes can one not read? Stills of one kind out of a real fight, twenty of them chosen by rule and mixed for a
 // reader who is told nothing, and his answers against the truth.
-//   node tools/tells/tells.mjs shoot <kind>... [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--timeout=<s>] [--dry-run]
+//   node tools/tells/tells.mjs shoot <kind>... [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--timeout=<s>] [--with=<flag=value>]... [--dry-run]
+//        --with=cop-low-n45=on adds a game flag. Every still is taken twice, the second without its marks.
 //        a kind is an enemies.json id, or a boss and his phase: kronk:1. Needs a window. One engine after the other.
-//   node tools/tells/tells.mjs sheet <kind>... [--seed=1] [--out=build/tells] [--blur=<px>]
+//   node tools/tells/tells.mjs sheet <kind>... [--seed=1] [--out=build/tells] [--blur=<px>] [--marks=off]
+//        --marks=off: the same twenty without red gun tips and rings. Does the body say it?
 //        the twenty: <out>/read/<set>/01.jpg ... for the reader, <out>/truth/<kind>.json for nobody but the score
 //   node tools/tells/tells.mjs score [--out=build/tells]
 //        reads <out>/read/<set>/answers.json ([{"n": 1, "says": "A" | "nobody", "sure": 0..100, "why": "..."}]), prints the table
@@ -16,7 +18,7 @@ import { ROOT } from '../lib/repo.mjs';
 import { describe, runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
 import { resolve as resolveEntry } from '../dev/entries.mjs';
 
-const USAGE = 'usage: node tools/tells/tells.mjs shoot|sheet <kind>... | score [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--blur=<px>] [--timeout=<s>] [--dry-run]';
+const USAGE = 'usage: node tools/tells/tells.mjs shoot|sheet <kind>... | score [--seed=1] [--out=build/tells] [--seconds=100] [--blows=12] [--blur=<px>] [--timeout=<s>] [--marks=off] [--with=<flag=value>] [--dry-run]';
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const HOST = 'res://dev/tell_reader/tell_reader.tscn';
 export const TELLS = ['early', 'mid', 'late'];
@@ -26,13 +28,15 @@ export const WANT = { tell: 10, recovery: 5, walk: 5, blows: 8 };
 export const CALM = 10;
 
 export function parseArgv(argv) {
-  const o = { seed: 1, out: join(ROOT, 'build', 'tells'), seconds: 100, blows: 12, blur: 1.6, timeout: 200, 'dry-run': false };
+  const o = { seed: 1, out: join(ROOT, 'build', 'tells'), seconds: 100, blows: 12, blur: 1.6, timeout: 200, 'dry-run': false, marks: 'on', with: [] };
   const names = [];
   for (const a of argv) {
     const m = /^--([a-z-]+)(?:=(.+))?$/.exec(a);
     if (!m && !a.startsWith('-')) names.push(a);
     else if (m?.[1] === 'dry-run' && m[2] === undefined) o['dry-run'] = true;
     else if (m?.[1] === 'out' && m[2]) o.out = resolvePath(m[2]);
+    else if (m?.[1] === 'marks' && ['on', 'off'].includes(m[2])) o.marks = m[2];
+    else if (m?.[1] === 'with' && m[2]) o.with.push(`--${m[2]}`);
     else if (['seed', 'seconds', 'blows', 'blur', 'timeout'].includes(m?.[1]) && Number(m[2]) >= 0) o[m[1]] = Number(m[2]);
     else return { error: `tells: bad argument ${a}` };
   }
@@ -49,7 +53,7 @@ export function launch(kind, cases, o, dir) {
   const own = boss ? [`--boss=${id}`, `--phase=${phase ?? 1}`] : [`--beat-crowd=${Array(c.crowd).fill(id).join('+')}`];
   return {
     scene: c.scene,
-    flags: [...c.flags, ...own, `--seed=${o.seed}`, ...cases.switches],
+    flags: [...c.flags, ...own, `--seed=${o.seed}`, ...cases.switches, ...(o.with ?? [])],
     env: { GTAI_TELLS_SCENE: c.scene, GTAI_TELLS_KIND: id, GTAI_TELLS_OUT: dir.replace(/\\/g, '/'), GTAI_TELLS_PHASE: boss ? phase ?? '1' : '0', GTAI_TELLS_TICKS: String(o.seconds * 60), GTAI_TELLS_BLOWS: String(o.blows) },
   };
 }
@@ -151,13 +155,13 @@ async function shoot(kinds, o, out, runner) {
 function sheet(kinds, o, out) {
   let bad = 0;
   for (const kind of kinds) {
-    const name = setName(kind);
-    const raw = join(o.out, 'raw', `${name}_s${o.seed}`);
+    const raw = join(o.out, 'raw', `${setName(kind)}_s${o.seed}`);
+    const name = `${setName(kind)}${o.marks === 'off' ? '_bare' : ''}`;
     const doc = JSON.parse(readFileSync(join(raw, 'stills.json'), 'utf8'));
     const { picked, short } = choose(doc, o.seed);
     if (short.length) { out(`tells: ${kind} is SHORT: ${short.join(', ')}`); bad += 1; continue; }
     const code = `set_${Math.floor(dice([...name].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261))() * 9000 + 1000)}`;
-    const truth = { schema: 'gtai.tell-truth/1', kind, set: code, seed: o.seed, blur: o.blur, rows: picked.map((s, i) => {
+    const truth = { schema: 'gtai.tell-truth/1', kind: o.marks === 'off' ? `${kind}, marks hidden` : kind, set: code, seed: o.seed, blur: o.blur, rows: picked.map((s, i) => {
       const box = frame(s, doc.size);
       const { foes, right } = lettered(s, box);
       return { n: i + 1, still: s.file, part: s.part, tick: s.tick, blow: s.blow, what: s.what, left: s.left, total: s.total, box, foes, right };
@@ -165,7 +169,7 @@ function sheet(kinds, o, out) {
     for (const d of ['truth', 'read']) mkdirSync(join(o.out, d), { recursive: true });
     const plan = join(o.out, 'truth', `${name}.json`);
     writeFileSync(plan, `${JSON.stringify(truth, null, 1)}\n`);
-    const res = spawnSync('python', [join(HERE, 'draw.py'), plan, raw, join(o.out, 'read', code)], { encoding: 'utf8' });
+    const res = spawnSync('python', [join(HERE, 'draw.py'), plan, o.marks === 'off' ? join(raw, 'bare') : raw, join(o.out, 'read', code)], { encoding: 'utf8' });
     if (res.status !== 0) { out(`tells: ${kind}: ${res.stderr.trim()}`); bad += 1; continue; }
     out(`${kind}: ${join(o.out, 'read', code)}`);
   }

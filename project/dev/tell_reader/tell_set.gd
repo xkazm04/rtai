@@ -17,6 +17,11 @@ func add(row: Dictionary, image: Image, folder: String) -> void:
 	_tasks.append(WorkerThreadPool.add_task(_save.bind(image, path)))
 
 
+func add_bare(image: Image, folder: String, file: String) -> void:
+	@warning_ignore("return_value_discarded")
+	_tasks.append(WorkerThreadPool.add_task(_save.bind(image, folder.path_join(file))))
+
+
 static func _save(image: Image, path: String) -> void:
 	@warning_ignore("return_value_discarded")
 	image.save_jpg(path, JPEG_QUALITY)
