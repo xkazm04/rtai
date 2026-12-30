@@ -70,7 +70,7 @@ static func attach(layer: Node, floor_view: ArenaFloorView, print_mat: Material)
 	o.z_index = RenderLayers.z(&"roof_occluders")
 	o.process_priority = 101  # after RigDepthSort has set this frame's z: FRONT_DZ goes on top
 	layer.add_child(o)
-	PropAhead.warm(floor_view.stage as ArenaStage)  # n45
+	PropAhead.attach(o, floor_view)  # n45
 
 
 func _process(_delta: float) -> void:
