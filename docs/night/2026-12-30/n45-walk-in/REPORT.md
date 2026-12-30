@@ -39,9 +39,8 @@ of mine was found and fixed: rounding pushed some arrivals to the kerb line.
 - Waves 6 to 8, four seeds, also before the fix: arrivals in the picture 60 of 199 off, 0 of 222 on. Median first shot 1.12 to
   1.53 s (gauntlet) and 1.40 to 1.61 s (survival). In three of the eight gauntlet waves, made
   mostly of robot thugs or riot cops, it came 7.5 to 9.8 s in, against 1.7 and 4.0 s before (in the third nobody had fired at all).
-- Doctor, officers suddenly there. Off: gauntlet 3 on seed 1 (my run), 3 on seed 3; survival 0 on seed 1 (my run), 4 on seed 3
-  (seed 3 from the doctor's own report). On: none on seeds 1 to 3 in both modes, and no glides. Survival seed 3 on was run before
-  the rounding fix, the other five on the final code. Seed 2 with the switch off was still waiting for the capture slot.
+- Doctor, 28 to 30 s a run, `pops` of officers, seeds 1, 2, 3. Off: gauntlet 3, 2, 3; survival 0, 6, 4 (seed 3 off is from the
+  doctor's own report). On, committed code: none in all six runs. Glides on: none; off: one (a pouncer, gauntlet seed 2).
 - Biggest picture: both modes stay at 32 px/m. Half width 20 m (16:10), 22.2 (16:9), 29.9 (21:9), 44.4 (32:9); half height 13.3 m,
   15.3 when a boss tilts the camera.
 
@@ -65,5 +64,5 @@ test files, `docs/decisions.md`, the debt ledger.
 - Slow robots walk at their own pace, so a wave of them opens later (above). Letting them run would cost them their weight.
 - Emplaced guns cannot leave the block; in a window wider than about 21:9 they can still appear in the picture.
 - A window taller than it is wide can show more of the yard than there is ground outside it.
-- A real boss's own entrance is untouched. Survival has no film: that take was still waiting for the capture slot.
+- A real boss's own entrance is untouched.
 - Before the rule of 05:05 I ran up to four engines at once for some minutes.
