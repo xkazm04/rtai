@@ -1,0 +1,7 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "05",
+  "purpose": "n45 road-ahead: bots play the gauntlet headless over many seeds; for each choice of a road what changes inside the picture, how far the chosen block is, and where a runner is let go.",
+  "schema": "gtai.dev-manifest/1",
+  "users": []
+}

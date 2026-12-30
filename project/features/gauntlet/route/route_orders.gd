@@ -9,10 +9,12 @@ extends RefCounted
 const FIGHT_M: float = 7.5
 ## Once he has stopped, Rivet may go this much farther before he follows.
 const STAY_M: float = 3.5
-## Past this from Rivet a runner has left the picture (the view is 20 m a side).
+## Past this from Rivet a runner is let go (n45: the picture is 22.2 m a side, see `out_m`).
 const OUT_M: float = 21.5
 ## A runner that is boxed in for this long is let go where he stands.
 const GIVE_UP_TICKS: int = 7 * SimClock.TICK_RATE
+## --road-ahead-n45: long enough to run past Rivet from the other end of the picture and out.
+const PATIENT_TICKS: int = 14 * SimClock.TICK_RATE
 ## Running for his life, everyone is at least this fast (Rivet still catches him).
 const RUN_MPS: float = 5.4
 const RUN_ACCEL: float = 18.0
@@ -35,6 +37,9 @@ var posts: Dictionary[int, float] = {}
 var runners: Dictionary[int, int] = {}
 ## runner id -> the point he runs for, chosen once: away from Rivet if that road is long enough.
 var exits: Dictionary[int, Vector2] = {}
+## OUT_M, or with --road-ahead-n45 where the picture has let him go (RouteWaves).
+var out_m: float = OUT_M
+var patient: bool = false
 var _stopped: Dictionary[int, bool] = {}
 
 
@@ -70,10 +75,16 @@ func break_off(foe: Fighter, tick: int, rivet_x: float, road: Rect2) -> void:
 		var east: bool = foe.pos.x >= rivet_x
 		var ahead: float = road.end.x - rivet_x
 		var behind: float = rivet_x - road.position.x
-		if (ahead if east else behind) < OUT_M + EDGE_M * 2.0:
+		if (ahead if east else behind) < out_m + EDGE_M * 2.0:
 			east = ahead > behind  # his end of the street is still in the picture: he runs past
 		var end_x: float = road.end.x - EDGE_M if east else road.position.x + EDGE_M
 		exits[foe.id] = Vector2(end_x, foe.pos.y)
+
+
+## A spot in a parked car is no way out: then he runs for the middle of the street.
+func open_exit(foe: Fighter, map: GuardRouteMap) -> void:
+	if patient and map.route(foe.pos, exits[foe.id], true).is_empty():
+		exits[foe.id].y = 0.0
 
 
 func clear() -> void:
@@ -114,8 +125,8 @@ func gone(arena: CombatArena) -> Array[Fighter]:
 		var h: Fighter = arena.hostiles[i]
 		if not runners.has(h.id) or not h.alive():
 			continue
-		var far: bool = absf(h.pos.x - arena.rivet.pos.x) > OUT_M
-		if far or arena.tick - runners[h.id] > GIVE_UP_TICKS:
+		var far: bool = absf(h.pos.x - arena.rivet.pos.x) > out_m
+		if far or arena.tick - runners[h.id] > (PATIENT_TICKS if patient else GIVE_UP_TICKS):
 			arena.hostiles.remove_at(i)
 			@warning_ignore_start("return_value_discarded")
 			arena.squad_ai._wave.erase(h)  # no casualty: the squad forgets him

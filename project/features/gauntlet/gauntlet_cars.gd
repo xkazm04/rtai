@@ -112,9 +112,13 @@ func sync() -> void:
 		var rows: Array = _rows.get(String(seg.id), [])
 		for i: int in rows.size():
 			var key: String = "%s@%d#%d" % [seg.id, roundi(seg.start_x), i]
+			var row: Dictionary = rows[i]
+			var at: Array = row["at"]
+			var x: float = at[0]
+			if not RouteTail.keeps_car(seg, x):  # n45 road-ahead
+				continue
 			want[key] = true
 			if not parked.has(key):
-				var row: Dictionary = rows[i]
 				parked[key] = _park(seg, row)
 				dressed = true
 	for key: String in parked.keys():

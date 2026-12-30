@@ -30,11 +30,13 @@ static func draw(ci: CanvasItem, block: GauntletSegment) -> void:
 	for face: Rect2 in fronts(
 		block.dressing, block.start_x, block.length_m, block.road_bounds(0.0)
 	):
-		_throw(boxes, offs, face, front_m(block.dressing))
+		face.end.x = minf(face.end.x, block.cut_x)  # n45 road-ahead
+		if face.size.x > 0.0:
+			_throw(boxes, offs, face, front_m(block.dressing))
 	for p: ArenaStation.Prop in block.station.props:
 		if p is GauntletCars.CarFootprint:
 			continue
-		var rail: bool = p.kind == "wall_high" and p.size.x >= block.length_m
+		var rail: bool = block.side_wall(p)
 		var reach: float = RAIL_M if rail else reach_m(p.kind, viaduct)
 		if reach > 0.0:
 			_throw(boxes, offs, Rect2(p.at - p.size * 0.5, p.size), reach)

@@ -17,6 +17,8 @@ var goal: RouteGoal = null
 var _orders: RouteOrders = RouteOrders.new()
 var _gift: int = 0
 var _stage: ArenaStage
+## --road-ahead-n45: how far the picture reaches (null = off).
+var _sight: SquadWalkIn = null
 
 
 ## The gauntlet's waves: with the map, or as they were.
@@ -32,6 +34,9 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	)
 	here = map.column(1)[0]
 	(stage.arena.squad_ai as GauntletStreet.StreetSquad).orders = _orders
+	if LaunchArgs.on(RouteTail.FLAG):
+		_sight = walk_in if walk_in != null else SquadWalkIn.new()
+		_orders.patient = true
 	if _run.purse == null and LaunchArgs.value(RunPurse.FLAG) != "off":
 		_run.purse = RoutePurse.for_road(Overclock.of(stage.arena))
 
@@ -55,6 +60,8 @@ func step(stage: ArenaStage, tick: int) -> void:
 			live.break_off(stage, tick)
 			_next_wave_tick = -1  # it is won: nobody walks in on the rout
 			Log.info("gauntlet", "goal %s met, tick %d" % [live.goal.rule().id, tick])
+	if _sight != null:
+		_orders.out_m = _sight.reach().x
 	var gone: Array[Fighter] = _orders.gone(stage.arena)
 	if not gone.is_empty():
 		for wave: GauntletLiveWave in _live:
@@ -138,7 +145,7 @@ func _go(block: RouteBlock, open: Array[RouteBlock]) -> void:
 		lanes.append(way.lane)
 	row["open_lanes"] = lanes
 	_run.route.append(row)
-	RouteStreet.lay_next(_street, _stage, block.place)
+	RouteStreet.lay_next(_street, _stage, block.place, _sight)
 	_street.forward_limit = INF
 
 
