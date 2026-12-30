@@ -117,7 +117,8 @@ func _routes() -> void:
 
 
 ## Rivet's vault keeps its own list of the street's props, read once: it is read again with every
-## new map. A wreck has no height there: he runs into it, he does not vault it or land in it.
+## new map. The still wrecks are in it as they lie (VaultHulls): he goes over one as he goes over a
+## parked car, so a ring of them with Torque in its mouth does not hold him.
 func _vault(renewed: bool, fresh: Array[Rect2]) -> void:
 	var stage: ArenaStage = cars.stage
 	var probe: VaultProbe = stage.pilot.motion.vault.probe
@@ -125,6 +126,9 @@ func _vault(renewed: bool, fresh: Array[Rect2]) -> void:
 		probe.stations(stage.stations, stage.plan.base)
 	for box: Rect2 in fresh:
 		probe.boxes[box] = ""
+	probe.hulls = VaultHulls.new()
+	for id: int in _laid:
+		probe.hulls.lay(_laid[id], pieces(_laid[id]))
 
 
 ## A hull as upright boxes that never reach out of it: one when it lies along the street or across

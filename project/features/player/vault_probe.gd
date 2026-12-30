@@ -16,10 +16,15 @@ class Hit:
 	var kind: String = ""
 	var height: float = INF
 	var depth: float = 0.0
+	## Cosine of the way against the face he enters by.
+	var square: float = 0.0
+	var over_hull: bool = false  # a car off its kerb (VaultHulls): `box` is only its outline
+	var hull: Transform2D
 
 
 var boxes: Dictionary[Rect2, String] = {}
 var city: VaultCity
+var hulls: VaultHulls = null  # n45 street-wrecks: the thrown cars
 var max_height: float
 var max_depth: float
 var reach: float
@@ -58,8 +63,10 @@ func clear_at(p: Vector2, r: float) -> bool:
 ## count as the target, even if another cell lies inside its bounding rectangle.
 func contacts(p: Vector2, r: float, hit: Hit = null) -> int:
 	var mask: int = 0
+	if hulls != null:
+		mask = hulls.contacts(p, r, hit)
 	for box: Rect2 in boxes:
-		if _overlaps(p, r, box):
+		if _overlaps(p, r, box) and (hulls == null or not hulls.pieces.has(box)):
 			var target: bool = hit != null and hit.city_prop == null and hit.box == box
 			mask |= Contact.TARGET if target else Contact.OTHER
 	if city == null:
@@ -101,7 +108,9 @@ func find(p: Vector2, r: float, velocity: Vector2, heading: Vector2) -> Hit:
 	var hit: Hit = Hit.new()
 	if dir == Vector2.ZERO:
 		return hit
-	var nearby: Dictionary[Rect2, String] = boxes.duplicate()
+	var nearby: Dictionary[Rect2, String] = (
+		boxes.duplicate() if hulls == null else hulls.others(boxes)
+	)
 	var owners: Dictionary[Rect2, VaultCity.Prop] = {}
 	var span: float = (reach + 2.0 * r + land_clear) / angle_cos + max_depth
 	if city != null:
@@ -113,19 +122,27 @@ func find(p: Vector2, r: float, velocity: Vector2, heading: Vector2) -> Hit:
 		if ray.x < nearest.x and ray.x * ray.z <= reach + r:
 			target = box
 			nearest = ray
+	if hulls != null and hulls.first(p, dir, r, Vector2(nearest.x, reach + r), hit):
+		hit.landing += dir * land_clear
+		return _judged(hit, p, r, velocity.length(), nearby)
 	if nearest.x == INF:
 		return hit
 	hit.entry = p + dir * nearest.x
 	hit.depth = nearest.y - nearest.x
 	hit.kind = nearby[target]
-	hit.height = heights.get(hit.kind, INF)
 	hit.box = target
 	hit.city_prop = owners.get(target)
 	# A diagonal ray can exit through a different face. Growing the box also clears its corners.
 	var far: float = _interval(p, dir, target.grow(r + 0.001)).y
 	hit.landing = p + dir * (far + land_clear)
-	hit.reason = _verdict(hit, velocity.length(), nearest.z)
-	if hit.reason == &"ok" and _blocked(p, r, hit.landing, target, nearby):
+	hit.square = nearest.z
+	return _judged(hit, p, r, velocity.length(), nearby)
+
+
+func _judged(hit: Hit, p: Vector2, r: float, speed: float, nearby: Dictionary) -> Hit:
+	hit.height = heights.get(hit.kind, INF)
+	hit.reason = _verdict(hit, speed, hit.square)
+	if hit.reason == &"ok" and _blocked(p, r, hit, nearby):
 		hit.reason = &"landing_blocked"
 	return hit
 
@@ -142,12 +159,18 @@ func _verdict(hit: Hit, speed: float, alignment: float) -> StringName:
 	return &"ok"
 
 
-func _blocked(p: Vector2, r: float, end: Vector2, target: Rect2, nearby: Dictionary) -> bool:
+func _blocked(p: Vector2, r: float, hit: Hit, nearby: Dictionary) -> bool:
+	var end: Vector2 = hit.landing
 	if not clear_at(p, r) or not clear_at(end, r):
+		return true
+	if hulls != null and hulls.bars(p, r, end, hit):
 		return true
 	var dir: Vector2 = p.direction_to(end)
 	for box: Rect2 in nearby:
-		if box != target and _interval(p, dir, box.grow(r)).x <= p.distance_to(end):
+		if (
+			(hit.over_hull or box != hit.box)
+			and _interval(p, dir, box.grow(r)).x <= p.distance_to(end)
+		):
 			return true
 	return false
 
