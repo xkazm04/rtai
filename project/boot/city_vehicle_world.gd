@@ -7,6 +7,8 @@ extends VehicleWorld
 ## While Rivet drives, the city's bubble and pursuit target follow the car and Rivet's rig hides.
 
 const DRIVER_VMAX: float = 1.4
+## Room (m) round a circle's box, so that rounding never shuts one out.
+const EDGE_M: float = 0.1
 
 var characters: CityCharacters = null
 ## d9 seams (Call 4): true = sim traffic brakes for Rivet on foot as for a car hull and pulls round
@@ -20,7 +22,9 @@ var rivet_on_stage: bool = false
 var _city: CitySystem
 var _snap: PackedFloat64Array = PackedFloat64Array()
 var _stale: bool = true
-var _recs: Array[int] = []
+## n45: the snapshot's cars (record offsets, ground points): one pass a snapshot, not a query.
+var _cars: PackedInt32Array = PackedInt32Array()
+var _cars_at: PackedVector2Array = PackedVector2Array()
 var _car_cells: CityCarCells = null  # n45 (--free-spot-n45): the cars he left are solid
 var _thin_base: int = -1  # night n39: the city's car target while the chase thins it
 
@@ -39,15 +43,16 @@ func refresh() -> void:
 
 func cars_near(at: Vector2, radius: float) -> PackedFloat64Array:
 	var out: PackedFloat64Array = PackedFloat64Array()
-	var variants: PackedByteArray = _city.sim.get_variants()
-	for r: int in _records():
-		var kind: int = int(_snap[r + 1])
-		if kind != SimConst.K_CAR and kind != SimConst.K_PCAR:
+	var variants: PackedByteArray = PackedByteArray()
+	_look()
+	for i: int in _cars.size():
+		if _cars_at[i].distance_squared_to(at) > radius * radius:
 			continue
-		if Vector2(_snap[r + 4], _snap[r + 5]).distance_squared_to(at) > radius * radius:
-			continue
+		if out.is_empty():
+			variants = _city.sim.get_variants()
+		var r: int = _cars[i]
 		var slot: int = int(_snap[r])
-		var police: float = 1.0 if kind == SimConst.K_PCAR else 0.0
+		var police: float = 1.0 if int(_snap[r + 1]) == SimConst.K_PCAR else 0.0
 		var art: int = variants[slot] if slot < variants.size() else 0
 		out.append_array(
 			[
@@ -66,10 +71,9 @@ func cars_near(at: Vector2, radius: float) -> PackedFloat64Array:
 
 func people_near(at: Vector2, radius: float) -> PackedFloat64Array:
 	var out: PackedFloat64Array = PackedFloat64Array()
-	for r: int in _records():
-		var kind: int = int(_snap[r + 1])
-		if kind != SimConst.K_PED and kind != SimConst.K_COP:
-			continue
+	_look()
+	var box: Rect2 = Rect2(at, Vector2.ZERO).grow(radius + EDGE_M)
+	for r: int in CityCrowdOcclusion.people_in(_snap, box, 1.0):  # C++ finds them, the circle picks
 		if Vector2(_snap[r + 4], _snap[r + 5]).distance_squared_to(at) > radius * radius:
 			continue
 		var dead: float = 1.0 if int(_snap[r + 2]) == SimConst.M_DEAD else 0.0
@@ -214,15 +218,20 @@ func player_pos() -> Vector2:
 	return _city.target
 
 
-## Record offsets of every live actor in the cached snapshot (projectiles excluded).
-func _records() -> Array[int]:
+## Takes the tick's snapshot if the last one is stale, and lists its cars.
+func _look() -> void:
 	if not _stale:
-		return _recs
+		return
 	_snap = _city.sim.snapshot()
 	_stale = false
-	_recs.clear()
+	_cars.clear()
+	_cars_at.clear()
 	for r: int in range(0, _snap.size() - SimConst.SNAP_STRIDE + 1, SimConst.SNAP_STRIDE):
 		if _snap[r] >= SimConst.SNAP_PROJ_BASE:
-			break
-		_recs.append(r)
-	return _recs
+			break  # projectiles follow every actor
+		var kind: int = int(_snap[r + 1])
+		if kind == SimConst.K_CAR or kind == SimConst.K_PCAR:
+			@warning_ignore_start("return_value_discarded")
+			_cars.append(r)
+			_cars_at.append(Vector2(_snap[r + 4], _snap[r + 5]))
+			@warning_ignore_restore("return_value_discarded")

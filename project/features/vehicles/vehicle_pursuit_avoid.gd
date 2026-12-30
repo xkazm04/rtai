@@ -35,11 +35,16 @@ static func around(b: VehicleBody, svc: VehicleService, stick: Vector2) -> Vecto
 	var left: float = 0.0
 	var pick: float = 0.0
 	for off: float in LINES:
+		var bonus: float = STRAIGHT_BONUS if off == 0.0 else 0.0
+		if FREE_CAP + bonus <= best:  # n45: nothing on a side line beats a clear road ahead
+			continue
 		var t: float = free_s(b, svc, off, others, kerb)
+		if t + bonus <= best:  # and what stands on the kerb only shortens it
+			continue
 		if kerb and (off != 0.0 or absf(stick.x) < VehiclePursuitSense.STRAIGHT_STEER):
 			t = minf(t, VehiclePursuitSense.open_m(b, svc, off, v * t) / v)
-		if t + (STRAIGHT_BONUS if off == 0.0 else 0.0) > best:
-			best = t + (STRAIGHT_BONUS if off == 0.0 else 0.0)
+		if t + bonus > best:
+			best = t + bonus
 			left = t
 			pick = off
 	if pick != 0.0:

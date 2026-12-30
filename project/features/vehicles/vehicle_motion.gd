@@ -48,6 +48,7 @@ var _frame: int = 0
 ## Per car id: where its rear axle last stamped a puff (world m).
 var _last: Dictionary[int, Vector2] = {}
 var _was_v: Dictionary[int, float] = {}
+var _shown: bool = false  # n45: something was drawn last time, so it must be cleared
 
 
 func _init() -> void:
@@ -84,7 +85,21 @@ func _process(_delta: float) -> void:
 	if lamps.lights == null and get_parent() is VehicleView:
 		lamps.lights = (get_parent() as VehicleView).fire.lights
 	lamps.observe(service)
-	queue_redraw()
+	var shows: bool = _busy()
+	if shows or _shown:
+		queue_redraw()
+	_shown = shows
+
+
+## True when a puff lives or a car's brake lamps burn.
+func _busy() -> bool:
+	for born: int in _born:
+		if _frame - born < PUFF_LIFE:
+			return true
+	for b: VehicleBody in service.cars:
+		if b.braking and b.state != VehicleBody.State.WRECK:
+			return true
+	return false
 
 
 ## One drawn frame: ages the puffs and stamps new ones under every sliding car.

@@ -8,9 +8,13 @@ const FLAG: String = "--cars-n40"
 const UMBRELLA: String = "--n40"
 
 static var override: String = ""
+## n45: 0 or 1 while VehicleService steps its cars (VehicleTuning.hold), -1 = ask the flags.
+static var held: int = -1
 
 
 static func on() -> bool:
+	if held >= 0:
+		return held == 1
 	if override != "":
 		return override == "on"
 	if LaunchArgs.has(FLAG):

@@ -15,6 +15,8 @@ const HARD_HP: float = 12.0
 const GLASS_N: int = 11
 const GLASS_LIFE: int = 300
 const GLASS_FADE: int = 80
+## Frames a shard skids and turns before it lies.
+const FLIGHT: int = 24
 const GROUND_Z: int = -3
 const SPARK_LIFE: int = 12
 const SMOKE_LIFE: int = 46
@@ -45,6 +47,7 @@ var _head: int = 0
 var _frame: int = 0
 var _lost: Dictionary[int, float] = {}
 var _was_vel: Dictionary[int, Vector2] = {}
+var _taken: bool = false  # n45: a new particle took a living one's slot, so both layers changed
 
 
 func _init() -> void:
@@ -93,8 +96,25 @@ func _process(_delta: float) -> void:
 	if service == null:
 		return
 	advance(service.cars)
-	queue_redraw()
-	_ground.queue_redraw()
+	_redraw()
+
+
+## n45: only what moved is drawn again. Sparks and soot move while they live; glass lies still
+## between its flight and its fading.
+func _redraw() -> void:
+	var air: bool = _taken
+	var ground: bool = _taken
+	_taken = false
+	for k: int in CAP:
+		var age: int = _frame - _born[k]
+		if _kind[k] == Kind.GLASS:
+			ground = ground or age <= FLIGHT or age >= GLASS_LIFE - GLASS_FADE and age <= GLASS_LIFE
+		else:
+			air = air or age <= _life(_kind[k])
+	if air:
+		queue_redraw()
+	if ground:
+		_ground.queue_redraw()
 
 
 ## One drawn frame: reads every car for a hard hit, a scrape and a smoking engine.
@@ -126,6 +146,7 @@ func _glass(b: VehicleBody, was: Vector2) -> void:
 
 
 func _emit(kind: Kind, at: Vector2, vel: Vector2) -> void:
+	_taken = _taken or _frame - _born[_head] <= _life(_kind[_head])
 	_at[_head] = at
 	_vel[_head] = vel
 	_born[_head] = _frame
@@ -178,7 +199,7 @@ func _draw_glass() -> void:
 ## tinted glass, and in flight a shard flashes white now and then (the glint). A triangle is
 ## drawn as a primitive: a polygon this far from the origin fails to triangulate.
 func _shard(k: int, age: int, life: int, ppm: float) -> void:
-	var flight: float = minf(age, 24.0)
+	var flight: float = minf(age, FLIGHT)
 	var slid: float = (1.0 - pow(0.86, flight)) / 0.14
 	var h: int = (k * 2654435761) & 0xFFFF
 	var size: float = (0.26 + 0.3 * float(h & 7) / 7.0) * ppm
@@ -190,7 +211,7 @@ func _shard(k: int, age: int, life: int, ppm: float) -> void:
 		@warning_ignore("return_value_discarded")
 		pts.append(p + Vector2.from_angle(turn + TAU * float(j) / 3.0) * r)
 	var fill: Color = GLASS_DARK if h % 3 == 0 else GLASS
-	if age < 24 and (age + h) % 6 == 0:
+	if age < FLIGHT and (age + h) % 6 == 0:
 		fill = Color.WHITE
 	fill.a *= clampf(float(life - age) / float(GLASS_FADE), 0.0, 1.0)
 	_ground.draw_primitive(pts, PackedColorArray([fill, fill, fill]), PackedVector2Array())

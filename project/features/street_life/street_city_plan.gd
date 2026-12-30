@@ -35,19 +35,34 @@ func _init(table: StreetLifeTable, lift: ChunkLift, res: CityResidency) -> void:
 
 ## The fronts of one resident chunk.
 func places(chunk: CityChunk) -> Array[StreetPlace]:
-	var out: Array[StreetPlace] = []
+	return finish(begin(chunk))
+
+
+## An empty draft of `chunk`; null where there is nothing to plan.
+func begin(chunk: CityChunk) -> StreetCityDraft:
 	if chunk == null or _lift == null or ViewMode.shared().art != "p70":
-		return out
-	for k: int in chunk.command_count():
-		var o: int = k * CityChunk.XF_STRIDE
-		var t: int = chunk.tex[k]
-		if not _lift.is_building_tex(t) or chunk.xf[o + 3] > 0.5:
-			continue
-		var at: Vector2 = Vector2(chunk.xf[o], chunk.xf[o + 1]) * PX
-		_building(out, t, Rect2(at, _lift.extent(t, chunk.xf[o + 2])))
-	for place: StreetPlace in out:
-		_fill(place, out)
-	return out
+		return null
+	return StreetCityDraft.new(chunk)
+
+
+func finish(draft: StreetCityDraft) -> Array[StreetPlace]:
+	while draft != null and not draft.done():
+		work(draft)
+	return draft.out if draft != null else ([] as Array[StreetPlace])
+
+
+## The next building of the draft; once all stand, the people of the next few fronts.
+func work(draft: StreetCityDraft) -> void:
+	var k: int = draft.next_building(_lift)
+	if k >= 0:
+		var t: int = draft.chunk.tex[k]
+		var from: int = k * CityChunk.XF_STRIDE
+		var xf: PackedFloat32Array = draft.chunk.xf.slice(from, from + 3)
+		_building(draft.out, t, Rect2(Vector2(xf[0], xf[1]) * PX, _lift.extent(t, xf[2])))
+		return
+	for _i: int in mini(StreetCityDraft.FILL, draft.out.size() - draft.filled):
+		_fill(draft.out[draft.filled], draft.out)
+		draft.filled += 1
 
 
 ## The people and the small things, once every door of the row is known.
