@@ -11,8 +11,9 @@ extends RefCounted
 const FLAG: String = "--same-size-n45"
 const TABLE: String = "res://data/tables/rivet_same_size.json"
 const SCHEMA: String = "gtai.rivet-same-size/1"
-## Slower than this a dodge's running drawing gives way: he has stopped (RivetDodge).
+## Slower than this and losing pace, a dodge's running drawing gives way: he stops (RivetDodge).
 const STOPPED_MPS: float = 1.5
+const PACE: StringName = &"rivet_same_size_pace"
 
 static var _sheets: Dictionary[String, Sheet] = {}
 
@@ -47,9 +48,21 @@ static func path_of(card: Sprite2D) -> String:
 	return str(card.get_meta(RivetFrames.ON, "")) if card != null else ""
 
 
-## True when he hardly moves: a run is not drawn for him any more.
-static func stopped(rig: CutRig) -> bool:
-	return on() and rig.speed_now < STOPPED_MPS * CharacterRigs.PX_PER_M
+## True when he hardly moves and picks up no pace (driving off out of a dodge begins as slow).
+static func stops(rig: CutRig) -> bool:
+	return pace(rig) and rig.speed_now < STOPPED_MPS * CharacterRigs.PX_PER_M
+
+
+## Once a tick, through a dodge and after it: true while he is no faster than the tick before.
+static func pace(rig: CutRig) -> bool:
+	if not on():
+		return false
+	var was: PackedFloat64Array = [-1.0, 0.0, 0.0]  # when, how fast, whether it was faster
+	was = rig.get_meta(PACE, was)
+	if was[0] != rig.t_alive:
+		was = [rig.t_alive, rig.speed_now, 1.0 if rig.speed_now > was[1] else 0.0]
+		rig.set_meta(PACE, was)
+	return was[2] == 0.0
 
 
 static func _load() -> void:

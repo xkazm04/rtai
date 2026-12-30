@@ -153,6 +153,24 @@ func test_the_run_after_a_dodge_ends_when_he_stops() -> void:
 		var rig: CutRig = _rig(&"", 0, 3.0)
 		rig.set_meta(RivetDodge.OUT, [rig.t_alive, 0.1] as Array[float])
 		assert_true(RivetWalk.is_run(RivetDodge._stride(rig, walk)), "he drives off: " + arm)
-		rig.speed_now = 0.5 * CharacterRigs.PX_PER_M
+		_tick(rig, 0.5)
 		var run: bool = RivetWalk.is_run(RivetDodge._stride(rig, walk))
 		assert_eq(run, arm == "off", "he stopped: " + arm)
+
+
+func test_a_dodge_he_drives_off_from_keeps_its_run() -> void:
+	ViewMode._shared = ViewMode.of("tilt70")
+	var walk: String = RivetStrips.DIR + "p70/" + RivetWalk.STRIP
+	var rig: CutRig = _rig(&"", 0, 0.1)
+	@warning_ignore("return_value_discarded")
+	RivetSameSize.pace(rig)
+	rig.set_meta(RivetDodge.OUT, [rig.t_alive, 0.1] as Array[float])
+	for mps: float in [0.4, 0.9, 1.4]:
+		_tick(rig, mps)
+		for again: int in 2:  # a pose drawn twice in a tick
+			assert_true(RivetWalk.is_run(RivetDodge._stride(rig, walk)), "%.1f m/s" % mps)
+
+
+func _tick(rig: CutRig, mps: float) -> void:
+	rig.t_alive += SimClock.TICK_DT
+	rig.speed_now = mps * CharacterRigs.PX_PER_M

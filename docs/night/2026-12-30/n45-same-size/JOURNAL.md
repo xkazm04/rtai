@@ -15,3 +15,7 @@
 ## Walks and runs with a small helmet
 Full factor on the rifle's, rocket launcher's and chainsaw's street walk made him 14 to 16 % too tall: small helmet, body of full
 height. They get the helmet to 4 % and the height to 5 %.
+
+## The run after a dodge
+First rule: no run under 1.5 m/s. It also took the run from a man driving off out of a dodge, who begins as slow. Now: under
+1.5 m/s and no faster than the tick before. Seeds 1 and 2: 4 and 10 such ticks before, none after.
