@@ -19,6 +19,15 @@ func step(rig: CutRig, f: BossFight, now: int) -> void:
 	sink(rig, now - at)
 
 
+## A rig nobody will see again needs no step: a guard who has sunk away, or a rider of
+## the boss `f` (an id not his own) after the car's first phase, for nobody gets back on.
+static func gone(rigs: Dictionary[int, CutRig], id: int, f: BossFight) -> bool:
+	var rig: CutRig = rigs.get(id)
+	if rig == null or rig.visible:
+		return false
+	return f.state == BossFight.State.DEFEATED if id == f.body.id else f.phase > 0
+
+
 ## `since` ticks on the ground.
 static func sink(rig: CutRig, since: int) -> void:
 	var k: float = (float(since) * SimClock.TICK_DT - LINGER_S) / FADE_S

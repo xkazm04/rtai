@@ -121,14 +121,16 @@ static func step_lift(f: BossFight, at_global: Vector2) -> Vector2:
 static func smoke(ci: CanvasItem, at: Vector2, drift: Vector2, now: int, amount: float) -> void:
 	if amount <= 0.0:
 		return
+	var discs: KingDiscs = KingDiscs.new()
 	for i: int in PUFFS:
 		var life: float = fposmod(float(now) * 0.012 + float(i) / float(PUFFS), 1.0)
 		var side: float = (fposmod(float(i) * 0.618034, 1.0) - 0.5) * 18.0
 		var c: Vector2 = at + drift * life * 46.0 + drift.orthogonal() * side * (0.4 + life)
 		var r: float = (5.0 + 13.0 * life) * (0.6 + 0.4 * amount)
 		var a: float = (1.0 - life) * amount
-		ci.draw_circle(c, r + 1.5, Color(Ink.INK, a * 0.8))
-		ci.draw_circle(c, r, Color(SMOKE, a))
+		discs.add(c, r + 1.5, Color(Ink.INK, a * 0.8))
+		discs.add(c, r, Color(SMOKE, a))
+	discs.draw(ci)
 
 
 ## The crown's fall on the defeat: offset (px) and spin from the head over CROWN_FALL_S.
