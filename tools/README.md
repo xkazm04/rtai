@@ -482,7 +482,9 @@ where it opens (`tools/bench/run.mjs`: its baseline was taken there). A tool tha
 
 ## A soft memory budget before every Godot launch (`tools/lib/mem_budget.mjs`)
 
-When a wrapper caps the whole run's RAM (a Job Object that rewrites a status JSON every 5 s), set `GTAI_CAP_STATUS` to that file and `runGodot` waits before spawning until `usedMB + GTAI_GODOT_EST_MB` (default 1200) fits `GTAI_MEM_BUDGET_MB` (default 80 % of `capMB`). It logs one `mem-budget: waiting for ...` line, polls every 10 s, and after `GTAI_MEM_WAIT_MAX_S` (default 1800) logs `mem-budget: waited <n> s, starting anyway` and runs. An unset, missing, finished (`done`) or older-than-60-s status file means no cap: no wait. The class-cache `--import` waits too.
+When a wrapper caps the whole run (a status JSON it keeps rewriting), set `GTAI_CAP_STATUS` to that file and `runGodot` waits before spawning until `usedMB + GTAI_GODOT_EST_MB` (default 1200) fits `GTAI_MEM_BUDGET_MB` (default 80 % of `capMB`). It logs one `mem-budget: waiting for ...` line and after `GTAI_MEM_WAIT_MAX_S` (default 1800) logs `mem-budget: waited <n> s, starting anyway`. An unset, missing, finished (`done`) or older-than-60-s status file means no cap: no wait. The class-cache `--import` waits too.
+
+**One at a time** (`mem_ticket.mjs`, the folder `<status file>.gate/`): runs that look at the same instant all see the same room, so each pass leaves a stamp and the next run passes only on a status written more than `GTAI_GATE_SETTLE_MS` (3000) after it. Waiting runs queue, first come first served, and look about once a second, each at its own moment. A dead run's stamp or ticket blocks nobody, and a ticket left untouched for 30 s is stepped over. Where no status can vouch for a start (the governor gone while runs wait, or the longest wait over) starts are `GTAI_GATE_GAP_MS` (8000) apart. If the folder cannot be made the run starts and says so.
 
 ## tools/gate/run.mjs: the gates on a snapshot, so you can keep editing
 
@@ -1101,7 +1103,7 @@ Moved from AGENTS.md on 2026-12-02 (09 CH-11) to keep AGENTS.md short; the rows 
 | `node tools/tests/run_unit.mjs --failed` | | re-runs only the files that failed in the previous `build/test-results/unit-tests.junit.xml` (exit 2 if there is none). Every red run prints one triage block per failure (cause lines from junit + the ERROR/at:/frame under that test in the log; verdict REACHED by <path> / FULL / UNMAPPED: the map is not exhaustive / UNREACHED (only after an exhaustive referrer walk) / PARSE <file:line>; flake history; paste-ready rerun) and writes `build/test-results/unit-triage.json` (`gtai.unit-triage/1`): read that instead of grepping the log |
 | (stub) | `just export`, `just audit` | land with the first export ticket |
 
-Godot launcher extras (`tools/lib/godot.mjs`): when `GTAI_CAP_STATUS` names a live RAM-cap status file, every `runGodot` first waits until its `GTAI_GODOT_EST_MB` (1200) fits under `GTAI_MEM_BUDGET_MB` (80 % of the cap), giving up after `GTAI_MEM_WAIT_MAX_S` (1800; `tools/lib/mem_budget.mjs`); every `runGodot` first runs `--import` when the class
+Godot launcher extras (`tools/lib/godot.mjs`): when `GTAI_CAP_STATUS` names a live RAM-cap status file, every `runGodot` first waits for its turn and until its `GTAI_GODOT_EST_MB` (1200) fits under `GTAI_MEM_BUDGET_MB` (80 % of the cap), giving up after `GTAI_MEM_WAIT_MAX_S` (1800; `tools/lib/mem_budget.mjs`); every `runGodot` first runs `--import` when the class
 cache is stale (`tools/lib/class_cache.mjs`; once per process, logged, not for `--import` itself; an import may take 20 min, any other run 10), so a
 merge no longer leaves scenarios/parity/bench on a stale cache. `node tools/godot/check.mjs <res://path|file>...`
 is the safe parse check (`--check-only` for `.gd`, a throwaway load for `.tscn/.tres`; 60 s tree-kill;

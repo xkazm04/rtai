@@ -243,6 +243,7 @@ export async function runGodot(args, { timeoutMs = args.includes('--import') ? I
   const full = [...(headless ? ['--headless'] : []), '--path', 'project', ...(headless || !place ? args : placed(args, env ?? process.env))];
   // Soft RAM budget (mem_budget.mjs): a no-op unless GTAI_CAP_STATUS names a live cap status file.
   // The nested --import waits too: nothing holds a lock across it, it only delays its caller.
+  await waitForReservation({ kind: name ?? kindOf(args) }); // first: runs held there must not have passed the gate already
   await waitForBudget({ estMB: godotEstMB(), label: `godot ${args.join(' ')}`.slice(0, 120) });
   // PF-14: a live perf-window reservation holds every non-perf run until it ends (reservation.mjs).
   await waitForReservation({ kind: name ?? kindOf(args) });
