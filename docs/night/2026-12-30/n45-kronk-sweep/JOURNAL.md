@@ -26,3 +26,9 @@ Its rim is lit from the start. What is over is hauled to his feet, tips over and
 Python (3 s), and only the fights went through the slot.
 
 **A reader is a noisy instrument.** The same off sheet of phase 2, seed 1, got 16 from the reader of this morning and 8 from mine.
+
+Read: phase 1 seed 1 19 and 18 (off 12, 12), seed 2 20 and 20 (off 16, 17); phase 2 seed 2 19 and 15 (off 11, 10).
+The only misses of phase 1 were the back claw, three of three: "arm fully stretched, the swing is already out".
+
+## Round 3: the claw is cocked, not stretched
+Elbow out to the side, hand up over his shoulder. On the board it reads from all eight sides; before, it was a straight pole.

@@ -104,6 +104,7 @@ func claw(ci: CanvasItem, f: BossFight, s: KronkSway) -> void:
 	var shoulder: Vector2 = Ink.px(f.body.pos + side) + Vector2(0.0, -ARM_H_M * p) + s.lean_px * 0.6
 	if pins.is_finite():
 		shoulder = Vector2(pins.z, pins.w)
+	_boom.bend = KronkPoses.bend(f)
 	_boom.claw(ci, shoulder, hand, KronkPoses.claw_open(f))
 
 

@@ -136,6 +136,13 @@ static func limp(f: BossFight) -> Vector3:
 	return Vector3(at.x, at.y, 0.7)
 
 
+## The cocked arm's elbow: x = the side of the screen it stands out to, y = how far it is bent.
+static func bend(f: BossFight) -> Vector2:
+	if not KronkWind.swings(f) or f.attack.id != KronkWind.BACKHAND:
+		return Vector2.ZERO
+	return Vector2(signf(claw(f).x - f.body.pos.x), KronkWind.wound(f))
+
+
 ## How far the claw's fingers are spread: wide in a quick blow's tell, shut as it lands.
 static func claw_open(f: BossFight) -> float:
 	var a: BossAttack = f.attack

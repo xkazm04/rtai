@@ -95,6 +95,7 @@ func test_off_every_pose_is_the_old_one() -> void:
 	assert_false(KronkWind.rigid(_fight))
 	assert_eq(KronkWind.lit(_fight, 0.3, false), 0.3)
 	assert_eq(KronkWind.fallen(_fight), Vector2.ZERO)
+	assert_eq(KronkPoses.bend(_fight), Vector2.ZERO)
 
 
 ## A cultist who strikes behind him thins the giant out; one who only walks there does not.
@@ -140,7 +141,12 @@ func test_from_every_side_the_wound_arm_is_clear_of_his_body() -> void:
 			_fight.body.facing = way
 			var at: Vector3 = _magnet() if id == KronkWind.SWEEP else KronkPoses.claw(_fight)
 			var up: float = at.z - (at.y - _fight.body.pos.y)
-			assert_gte(absf(at.x - _fight.body.pos.x), 3.9, "%s side %d: beside him" % [id, i])
-			assert_between(up, 4.5, 8.0, "%s side %d: shoulder high" % [id, i])
+			var sweeps: bool = id == KronkWind.SWEEP
+			var out: float = absf(at.x - _fight.body.pos.x)
+			assert_gte(out, 4.3 if sweeps else 2.5, "%s side %d: beside him" % [id, i])
+			assert_between(up, 4.5, 8.1, "%s side %d: shoulder high" % [id, i])
+			if not sweeps:
+				assert_gt(KronkPoses.bend(_fight).y, 0.9, "side %d: the arm is cocked" % i)
+				assert_eq(KronkPoses.bend(_fight).x, signf(at.x - _fight.body.pos.x))
 			if absf(way.x) > 0.3:
 				assert_lt((at.x - _fight.body.pos.x) * way.x, 0.0, "%s side %d: away" % [id, i])

@@ -1,11 +1,10 @@
 class_name KronkWind
 extends RefCounted
 ## n45 (`--kronk-sweep-n45`, render only): Kronk's two swings are seen coming, and what is over
-## looks over. One rule for the whole crane: the magnet OFF the ground and behind him is a blow to
-## come, the magnet ON the ground is a blow that was. Before the low sweep his trunk winds away from
-## Rivet and drags the magnet up behind his shoulder; before the backhand the claw goes up over his
-## head. Both come round in the last RELEASE ticks, so the swing starts where the sim's fan starts.
-## After a blow he hangs over his feet until most of his recovery is gone. The fight reads nothing.
+## looks over. One rule for the whole crane: lit, lifted and out beside him is a blow to come, dark,
+## tipped and down at his feet is a blow that was. Before the low sweep his trunk winds away from
+## Rivet and drags the magnet up behind him; before the backhand he cocks the claw up high.
+## Both come round in the last RELEASE ticks, so the swing starts where the sim's fan starts.
 
 const FLAG: String = "--kronk-sweep-n45"
 const SWEEP: StringName = &"crane_sweep"
@@ -29,11 +28,13 @@ const DARK: float = 0.45
 const FEET_M: float = 2.9
 const HAUL: float = 14.0
 const LIT_K: float = 0.2
-## The raised claw: round from the aim (rad), out and up (m); hanging spent, and at rest as ever.
+## The cocked claw: round from the aim (rad), out, beside him and up (m), its elbow this far out
+## (m; a straight arm reads as a blow already struck); hanging spent, and at rest as ever.
 const CLAW_BACK: float = 1.8
-const CLAW_OUT_M: float = 4.4
-const CLAW_SIDE_M: float = 4.0
-const CLAW_UP_M: float = 6.8
+const CLAW_OUT_M: float = 2.8
+const CLAW_SIDE_M: float = 2.6
+const CLAW_UP_M: float = 8.0
+const CLAW_BEND_M: float = 2.0
 ## While the claw is up the magnet sinks to this share of its carrying height, out of its way.
 const CLAW_DROP_K: float = 0.4
 const CLAW_SET_K: float = 0.3

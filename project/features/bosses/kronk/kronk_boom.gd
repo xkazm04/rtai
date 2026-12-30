@@ -32,6 +32,8 @@ var arm: Color = ARM
 var pin: Color = PIN
 ## The magnet lies: tipped over by x (rad) and darker by y (KronkWind.fallen).
 var fallen: Vector2 = Vector2.ZERO
+## The claw's elbow is cocked: to this side of the screen (x), this far of the way (y).
+var bend: Vector2 = Vector2.ZERO
 ## Px per metre.
 var p: float = 48.0
 
@@ -101,7 +103,11 @@ func claw(ci: CanvasItem, shoulder: Vector2, tip: Vector2, open: float) -> void:
 	var side: Vector2 = span.orthogonal().normalized()
 	if side.y > 0.0:
 		side = -side  # the elbow rides up the screen
-	var elbow: Vector2 = shoulder + span * 0.5 + side * 0.9 * p
+	var out: Vector2 = side * 0.9
+	if bend.y > 0.0:
+		var cocked: Vector2 = side if side.x * bend.x >= 0.0 else -side
+		out = out.lerp(cocked * KronkWind.CLAW_BEND_M, bend.y)
+	var elbow: Vector2 = shoulder + span * 0.5 + out * p
 	beam(ci, shoulder, elbow, Vector2(0.62, 0.5) * p, arm)
 	beam(ci, elbow, tip, Vector2(0.48, 0.34) * p, arm.darkened(0.18))
 	joint(ci, shoulder, 0.44 * p)
