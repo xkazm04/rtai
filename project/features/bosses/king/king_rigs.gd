@@ -9,8 +9,8 @@ extends Node2D
 ## King's boss scale over Rivet's skeleton (target: about 1.6x Rivet's bulk; KingPlan.SIZE_K 1.3).
 const KING_SIZE_K: float = 1.55
 const HIT_SHOVE: float = 30.0
-## The gang's places on the car in phase 1, metres from its centre along (nose, right): two push
-## from the back corners, two ride the running boards mid-car, still and facing out.
+## The gang's places on the car in phase 1, metres along (nose, right): two push at the back,
+## two ride the running boards.
 const RIDERS: Array[Vector2] = [
 	Vector2(-2.9, -1.55), Vector2(-2.9, 1.55), Vector2(0.7, -1.6), Vector2(0.7, 1.6)
 ]
@@ -18,17 +18,15 @@ const RIDING: Array[bool] = [false, false, true, true]
 ## Where King sits on the car (the throne), metres back from its centre.
 const THRONE_M: float = -0.55
 const RIDER_ID: int = 9190
-## King's gold leaf (print_part swap 5) on his chest and press arms: the target's gold-leafed
-## plates, kept at 32 px/m where the part art's own gold is lost to the flat stickers. -1 = the
-## plain cream-and-steel d5 King (the iteration-2 look).
+## King's gold leaf (print_part swap 5) on his chest and press arms, kept at 32 px/m where the part
+## art's own gold is lost to the flat stickers. -1 = the plain cream-and-steel d5 King.
 const GOLD_SWAP: int = 5
-## The target's flat press plates (tools/art/king_press_parts.py): the left hand cell and the right
-## forearm's end. false = Rivet's claw (left) and the megaphone forearm (right), iterations 1-7.
+## The flat press plates (tools/art/king_press_parts.py): left hand cell, right forearm's end.
 const PRESS_PLATES: bool = true
 ## The shoulder megaphone (cut from the old megaphone forearm): rig px, radians, scale, z.
 const HORN_AT: Vector2 = Vector2(10.0, 215.0)
 const HORN_TURN: float = 0.35
-## n7-king it12: 2.2 (was 1.6, a dark smudge under the plate at 32 px/m; 2.6 covers the plate).
+## it12: 1.6 was a dark smudge under the plate at 32 px/m; 2.6 covers the plate.
 const HORN_K: float = 2.2
 const HORN_Z: int = 40
 const RAISE_IN_TELL: Array[StringName] = KingPoses.RAISE_IN_TELL
@@ -83,9 +81,9 @@ func _ride(fight: BossFight, windup_px: Vector2) -> void:
 	var nose: Vector2 = KingBeats.car_dir(fight)  # n37: the car's own heading, not his aim
 	_riders.begin(fight)
 	for i: int in RIDERS.size():
-		if men != null and men.away(i):
-			continue
 		var id: int = RIDER_ID + i
+		if men != null and men.away(i) or GangFade.gone(_rigs, id, fight):
+			continue
 		var r_at: Vector2 = Ink.px(fight.body.pos + ride_m(fight, i)) + windup_px
 		var out: Vector2 = nose.orthogonal() * signf(RIDERS[i].y)
 		var r_face: Vector2 = out if RIDING[i] else nose
@@ -101,10 +99,12 @@ func _ride(fight: BossFight, windup_px: Vector2) -> void:
 			men.ride(r, fight, i, r_at, _steps)
 
 
-## The guards on foot: `waits` = BossBeat may hold an arm raised, `steps` ticks since last time.
+## The guards on foot: `waits` = BossBeat may hold an arm raised, `steps` = ticks since then.
 func gang(guards: Array[BossFight], waits: bool, now: int, steps: int) -> void:
 	_steps = steps
 	for f: BossFight in guards:
+		if GangFade.gone(_rigs, f.body.id, f):
+			continue
 		if men != null and not _rigs.has(f.body.id):
 			men.take(_rigs, f, now)
 		var g: CutRig = _rig(f.body.id, false, Ink.px(f.body.pos), f.body.facing)

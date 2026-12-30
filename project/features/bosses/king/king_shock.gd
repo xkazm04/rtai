@@ -28,10 +28,12 @@ static func draw(ci: CanvasItem, fight: BossFight) -> void:
 	var fade: float = 1.0 - k
 	ci.draw_arc(at, r, 0.0, TAU, 48, Color(Ink.INK, fade), 7.0 * fade + 2.0)
 	ci.draw_arc(at, r - 3.0, 0.0, TAU, 48, Color(GOLD_HI, fade), 3.0 * fade + 1.0)
+	var discs: KingDiscs = KingDiscs.new()
 	for i: int in COINS:
 		var ang: float = TAU * fposmod(float(i) * 0.618034, 1.0)
 		var far: float = (0.5 + 0.7 * fposmod(float(i) * 0.381966, 1.0)) * a.radius_m
 		var out: float = far * (1.0 - pow(1.0 - minf(k * 1.6, 1.0), 2.0))
 		var c: Vector2 = at + Vector2.from_angle(ang) * out * Ink.PX_PER_M
-		ci.draw_circle(c, 5.0, Ink.INK)
-		ci.draw_circle(c, 3.8, GOLD)
+		discs.add(c, 5.0, Ink.INK)
+		discs.add(c, 3.8, GOLD)
+	discs.draw(ci)

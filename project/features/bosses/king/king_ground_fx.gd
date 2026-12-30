@@ -1,9 +1,8 @@
 class_name KingGroundFx
 extends Node2D
 ## n37 grounding (render only, on the fight's ticks, no RNG): what the King's feet leave on the
-## street. KingMotion reports footfalls of the bounding run, the push-off, the stop, a skid and
-## a landing; each throws dust (cream puffs with an ink edge, the stall smoke's look) low over the
-## ground, and a skid or a hard stop leaves ink scuffs that fade. Drawn under his rig.
+## street. KingMotion reports footfalls, the push-off, the stop, a skid and a landing; each throws
+## dust (cream puffs with an ink edge) low over the ground, a skid or a hard stop ink scuffs too.
 
 const DUST: Color = Color("#EFE6D2")
 const PUFF_TICKS: int = 26
@@ -15,7 +14,7 @@ const TYRE: StringName = &"tyre"
 const TYRE_TICKS: int = 260
 const TYRE_W: float = 5.0
 ## Coins knocked off his chains by a hit (`coins`) and spilled by a stance break (`purse`): they
-## fly out, land, lie a moment and fade. [count, throw px].
+## fly out, land, lie and fade. [count, throw px].
 const COINS: Dictionary[StringName, Array] = {&"coins": [3, 34.0], &"purse": [14, 60.0]}
 const COIN_TICKS: int = 110
 const COIN_FLY: float = 0.25
@@ -165,8 +164,9 @@ func _draw() -> void:
 		var wide: float = s[4]
 		if age < 1.0:
 			draw_line(from, to, Color(BossView.INK_INK, 0.55 * (1.0 - age * age)), wide)
+	var discs: KingDiscs = KingDiscs.new()
 	for c: Array in _coins:
-		_coin(c)
+		_coin(discs, c)
 	for p: Array in _puffs:
 		var born: int = p[2]
 		var life: float = float(_now - born) / float(PUFF_TICKS)
@@ -179,12 +179,13 @@ func _draw() -> void:
 		var c: Vector2 = at + drift * out + Vector2(0.0, -6.0) * life
 		var r: float = size * (0.5 + 0.9 * out)
 		var a: float = 1.0 - life
-		draw_circle(c, r + 1.5, Color(BossView.INK_INK, a * 0.7))
-		draw_circle(c, r, Color(DUST, a * 0.95))
+		discs.add(c, r + 1.5, Color(BossView.INK_INK, a * 0.7))
+		discs.add(c, r, Color(DUST, a * 0.95))
+	discs.draw(self)
 
 
 ## A coin in flight (a low arc for COIN_FLY of its life), then lying where it fell and fading.
-func _coin(c: Array) -> void:
+func _coin(discs: KingDiscs, c: Array) -> void:
 	var born: int = c[2]
 	var life: float = float(_now - born) / float(COIN_TICKS)
 	if life >= 1.0 or life < 0.0:
@@ -194,6 +195,6 @@ func _coin(c: Array) -> void:
 	var fly: float = minf(life / COIN_FLY, 1.0)
 	var at: Vector2 = from.lerp(to, fly) + Vector2(0.0, -26.0 * sin(PI * fly))
 	var a: float = 1.0 - smoothstep(0.7, 1.0, life)
-	draw_circle(at, 4.6, Color(BossView.INK_INK, a))
-	draw_circle(at, 3.4, Color(GOLD, a))
-	draw_circle(at + Vector2(-1.0, -1.0), 1.2, Color(GOLD_HI, a))
+	discs.add(at, 4.6, Color(BossView.INK_INK, a))
+	discs.add(at, 3.4, Color(GOLD, a))
+	discs.add(at + Vector2(-1.0, -1.0), 1.2, Color(GOLD_HI, a))
