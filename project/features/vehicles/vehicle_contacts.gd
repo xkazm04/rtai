@@ -31,6 +31,7 @@ var _rules: VehicleDamage
 var _lever_a: float = 0.0
 var _lever_b: float = 0.0
 var _profiles: Dictionary[StringName, VehicleProfile]
+var _whole: VehicleHull = VehicleHull.fitted()  ## n45: the driven car's own hull (null: off)
 
 
 func _init(rules: VehicleDamage, profiles: Dictionary[StringName, VehicleProfile]) -> void:
@@ -38,15 +39,18 @@ func _init(rules: VehicleDamage, profiles: Dictionary[StringName, VehicleProfile
 	_profiles = profiles
 
 
-func begin() -> void:
+func begin(driven: VehicleBody = null) -> void:
+	if _whole != null:
+		_whole.hold(driven)
 	struck.clear()
 	traffic_hits.clear()
 	traffic_art.clear()
 
 
-## Six hull points against solid cells: push out along the shallowest axis, bounce the normal
-## velocity; the body is hurt once per tick by the worst normal speed it hit with.
+## Six hull points against solid cells: pushed out, bounced, hurt once by the worst speed lost.
 func hull(b: VehicleBody, world: VehicleWorld) -> void:
+	if _whole != null and _whole.took(b, world, _rules):
+		return
 	var right: Vector2 = Vector2(-b.head.y, b.head.x)
 	var worst: float = 0.0
 	for p: int in 6:
@@ -127,18 +131,15 @@ func pair(a: VehicleBody, b: VehicleBody) -> void:
 	_rules.hurt(b, dv.y, true)
 
 
-## People in the footprint (a kill above kill_at, else a knockdown): VehicleContactsPeople.
 func people(b: VehicleBody, world: VehicleWorld) -> void:
 	struck.append_array(VehicleContactsPeople.people(b, world, _rules.kill_at))
 
 
-## People standing in a burning wreck's fire: VehicleContactsPeople.
 func burn(b: VehicleBody, world: VehicleWorld) -> void:
 	struck.append_array(VehicleContactsPeople.burn(b, world))
 
 
-## The three hull circles (nose, waist, tail) of up to OBST_MAX / 3 cars as x, y pairs: what
-## sim traffic brakes for (CitySimBackend.set_obstacles).
+## The three hull circles of up to OBST_MAX / 3 cars as x, y pairs: what sim traffic brakes for.
 static func hull_points(cars: Array[VehicleBody]) -> PackedFloat64Array:
 	var xy: PackedFloat64Array = PackedFloat64Array()
 	for b: VehicleBody in cars.slice(0, floori(SimConst.OBST_MAX / 3.0)):
@@ -149,8 +150,7 @@ static func hull_points(cars: Array[VehicleBody]) -> PackedFloat64Array:
 	return xy
 
 
-## The contact normal (unit, from a to b) of the deepest overlap of the cars' circle chains
-## (nose, waist, tail), else zero.
+## The unit normal (a to b) of the deepest overlap of the cars' circle chains, else zero.
 func _overlap(pa: Vector2, ha: Vector2, pb: Vector2, hb: Vector2) -> Vector2:
 	var best: float = 0.0
 	var n: Vector2 = Vector2.ZERO
