@@ -41,7 +41,7 @@ static func paths(art: String, weapons: Array[StringName]) -> PackedStringArray:
 		return out
 	var dir: String = RivetStrips.DIR + art + "/"
 	if RivetStand.on():
-		_add(out, RivetStand.base(art))
+		_add(out, RivetStand.sheet(RivetStand.base(art)))
 	for file: String in BASE_FILES:
 		_add(out, RivetStand.sheet(dir + file))
 	var dodge: RivetDodgeMove = RivetDodge.drawn(art)

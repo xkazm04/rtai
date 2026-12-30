@@ -30,5 +30,6 @@ static func sheet(path: String) -> String:
 		return path
 	var body: String = RivetArmedBody.twin(path)  # n45: the same gun in his bare build
 	if body != "":
-		return body
-	return RivetStrips.DIR + GRADED if path == RivetStrips.DIR + RUN else path
+		return RivetPaint.twin(body)
+	var own: String = RivetStrips.DIR + GRADED if path == RivetStrips.DIR + RUN else path
+	return RivetPaint.twin(own)  # n45: the same cells with the stripes painted on his neck
