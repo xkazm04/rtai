@@ -121,8 +121,9 @@ static func ride(rig: CutRig) -> void:
 static func _draw(rig: CutRig, upper: Sprite2D, top: RivetHips.Cut, low: RivetHips.Cut) -> void:
 	var legs: Sprite2D = _legs(rig.head_card, false)
 	var head: Color = top.to_head
+	var sheet: String = RivetCollar.strip(upper.texture.resource_path)  # n45
 	var metal: Color = top.to
-	if metal == Color.BLACK or RivetLevel.knows(upper.texture.resource_path):  # n44: bare legs too
+	if metal == Color.BLACK or RivetLevel.knows(sheet):  # n44: bare legs too
 		var name: String = str(legs.get_meta(RivetFrames.ON)).trim_prefix(RivetStrips.DIR)
 		var grade: Color = Color.WHITE
 		if RivetBeatsDraw.of(rig) != null:
@@ -131,7 +132,7 @@ static func _draw(rig: CutRig, upper: Sprite2D, top: RivetHips.Cut, low: RivetHi
 		head = low.head * grade
 		metal = low.bronze * grade
 	var tint: Color = top.tone(head)  # n44: the level the whole cell has when he stands
-	tint = RivetLevel.gain(upper.texture.resource_path, upper.frame, tint)
+	tint = RivetLevel.gain(sheet, upper.frame, tint)
 	RivetHalfSheet.show(upper, top, tint)
 	RivetHalfSheet.show(legs, low, low.tone(metal), RivetPlant.bend(rig))
 	legs.show()

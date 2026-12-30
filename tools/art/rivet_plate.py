@@ -88,11 +88,15 @@ def eyes(a: np.ndarray) -> np.ndarray:
     return ndimage.binary_dilation(np.isin(lab, 1 + np.nonzero(np.asarray(yellow) >= 12)[0]), iterations=4)
 
 
-def patches(a: np.ndarray, art: str) -> np.ndarray:
-    """The thick patches of orange where a cell can have its collar: its stripes, and rust on his helmet."""
-    top, cx = crown(a)
+def patches(a: np.ndarray, art: str, at: tuple = None) -> np.ndarray:
+    """The thick patches of orange where a cell can have its collar: its stripes, and rust on his helmet.
+    `at`: the collar's centre, for a cell whose crown is not his highest texel (a raised claw)."""
     zone = np.zeros(a.shape[:2], np.uint8)
-    zone[top + LO[art] : top + HI[art], max(0, cx - 68) : cx + 68] = 1
+    if at:
+        zone[max(0, at[1] - 30) : at[1] + 30, max(0, at[0] - 60) : at[0] + 60] = 1
+    else:
+        top, cx = crown(a)
+        zone[top + LO[art] : top + HI[art], max(0, cx - 68) : cx + 68] = 1
     paint = (orange(a) & ~eyes(a)).astype(np.uint8) * zone
     core = cv2.morphologyEx(paint, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     n, lab, stats, _ = cv2.connectedComponentsWithStats(cv2.dilate(core, np.ones((3, 3), np.uint8)) & paint)
@@ -173,12 +177,12 @@ def dyed(old: np.ndarray, new: np.ndarray) -> np.ndarray:
     return np.median(new[core[1] & ndimage.binary_dilation(core[0], iterations=12)][:, :3], axis=0)
 
 
-def worn(cell: np.ndarray, new: np.ndarray, inside: np.ndarray, art: str, tone: np.ndarray, dye: np.ndarray) -> np.ndarray:
+def worn(cell: np.ndarray, new: np.ndarray, inside: np.ndarray, art: str, tone: np.ndarray, dye: np.ndarray, at: tuple = None) -> np.ndarray:
     """`cell` with the painting's collar: only where the old one was and where the hoop is. `tone` for its
     steel, `tone` times `dye` for its orange; `inside`: the texels the picture showed."""
     paint = np.round(new).astype(np.uint8)
     other = cv2.blur(np.abs(grey(paint) - grey(cell)), (3, 3)) > OTHER
-    old = closed(changed(patches(cell, art), other), 13)
+    old = closed(changed(patches(cell, art, at), other), 13)
     core = cv2.morphologyEx(orange(paint).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
     hoop = closed(changed(core & ndimage.binary_dilation(old, iterations=2 * REACH), other), 11)
     near = ndimage.binary_dilation(old | hoop, iterations=REACH)

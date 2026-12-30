@@ -70,3 +70,31 @@ func test_the_twins_are_loaded_before_he_needs_them() -> void:
 		var warm: PackedStringArray = RivetStripWarm.paths(art, [])
 		for path: String in _bare(art):
 			assert_has(Array(warm), RivetStand.sheet(path))
+
+
+## A strike on the run is graded by its own strip, not by the twin's file (RivetHalves).
+func test_the_claw_changes_too_and_keeps_its_tables() -> void:
+	_flags("on")
+	for art: String in ARTS:
+		assert_eq(RivetCollar.claws(art).size(), 2, art)
+		for file: String in [RivetStrike.STRIP, RivetBlow.FILE]:
+			var path: String = RivetStrips.DIR + art + "/" + file
+			var drawn: String = RivetStand.sheet(path)
+			assert_string_ends_with(drawn, "_plate.png")
+			assert_eq((load(drawn) as Texture2D).get_size(), (load(path) as Texture2D).get_size())
+			assert_eq(RivetCollar.strip(drawn), path)
+			assert_true(RivetLevel.knows(RivetCollar.strip(drawn)), path)
+			assert_has(Array(RivetStripWarm.paths(art, [])), drawn)
+
+
+func test_the_plasma_cut_keeps_the_collar_of_its_armed_sheets() -> void:
+	_flags("on")
+	var rig: CutRig = add_child_autofree(CutRig.new())
+	var card: Sprite2D = add_child_autofree(Sprite2D.new())
+	var path: String = RivetStrips.DIR + "p70/" + RivetStrike.STRIP
+	RivetCollar.put(rig, card, path)
+	assert_string_ends_with(card.texture.resource_path, "_plate.png", "a bare claw")
+	rig.gun_out = true
+	rig.set_meta(RivetFrames.WEAPON, "plasma_sword")
+	RivetCollar.put(rig, card, path)
+	assert_eq(card.texture.resource_path, path)

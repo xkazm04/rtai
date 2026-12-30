@@ -19,3 +19,22 @@ Two ways:
 - A: every cell of a sheet painted again with the new collar (the way of n44 stand).
 - B: only a key cell or two a facing are painted, and the packer carries that painted plate through the stride,
   fitted to where each cell has its collar, behind the arms and the helmet that cover it.
+
+## Cycle 1 (02:10 to 02:30): walk, run, stand
+
+- Seven images, no retry. Way A won: every cell painted again reads as one hoop in all eight facings at both
+  pitches. Way B left scraps of the old collar at the hoop's ends and was wrong where an arm crosses it.
+- Found on the way: the halves course's `--pair` filmed the build from before 22 December (`--n43=on` turns
+  day 44 off), so off and on were the same picture. It now opens with `--n44=on`.
+- Found on the way: new sheets must be imported as BC7 (the lint's `textures` check).
+
+## Cycle 2 (02:30 to 02:42): the claw
+
+- A punch on the run went steel, scarf, steel: worse than before in that one moment. The last image holds
+  all 98 claw cells of both pitches as close-ups; it came out in register at the first try.
+- A strike on running legs is graded by the path of its texture, so the twin would have lost its metal:
+  `RivetCollar.strip()` gives the shipped path back.
+- The plasma sword's wide cut borrows the claw's grid between armed sheets, which keep the shipped collar;
+  there the grid keeps it too.
+- Taken as it is: a scrap of the old collar (up to about 130 texels) under his chin in slam cells (blows
+  row 3, facings front right and right), outside the close-up that was painted.
