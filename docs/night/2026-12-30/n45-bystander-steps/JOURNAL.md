@@ -14,3 +14,10 @@
 - `docs/decisions.md` 2026-12-22: bystanders keep 2.4 m from Rivet (one inside the claw's reach reads as a target). Kept
   for Rivet standing. A walker cannot keep it from a runner: on the move he steps out of the line instead.
 - n43-street report: draw only, no RNG; its tests. n45 frame-cost: nothing new in `StreetCast._draw`.
+
+## Items 2 and 3 (07:10 to 08:12)
+- Both are the city crowd, not the street's bystanders. Vanishing: the sim's 8 s despawn (ticks 71 -> 552, 437 -> 918).
+  Frozen step: the cower's knee tuck stops the walk phase while the sim runs the person.
+- Two ways for the dead: a longer despawn in the sim (native code and digests) lost to keeping the drawing in the view.
+- Seen: the same body before and after both ticks; in the dodge, steps where there was a carried stand. Seen too: on a
+  1.25 m strip one passer-by ends right beside Rivet.
