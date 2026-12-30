@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { byWave, median, parse, summary } from './street_ab.mjs';
+import { byWave, median, parse, summary, unlikeHash } from './street_ab.mjs';
 
 test('the game flags stand after the bare --, the arms are bare words', () => {
   const o = parse(['run', '--out=x', '--arm=on', '--seeds=1,3', '--headless', '--', '--bystander-steps-n45=on']);
@@ -38,4 +38,12 @@ test('a wave is cut into its opening four seconds and the rest', () => {
   assert.deepEqual([one.opening.frames, one.opening.slow, one.rest.frames, one.rest.slow], [240, 0, 160, 0]);
   assert.deepEqual([two.opening.frames, two.opening.slow, two.rest.frames, two.rest.slow], [240, 50, 260, 0]);
   assert.equal(two.rest.wall, 10);
+});
+
+test('a drive is a scene of its own, and its hashes are compared tick by tick', () => {
+  assert.deepEqual([parse(['run', '--out=x', '--arm=a', '--scene=chase', '--secs=30']).scene, parse(['run', '--out=x', '--arm=a']).scene], ['chase', 'street']);
+  assert.throws(() => parse(['run', '--out=x', '--arm=a', '--scene=moon']), /--scene/);
+  assert.equal(unlikeHash('0 a\n60 b\n', '0 a\n60 b\n'), null);
+  assert.equal(unlikeHash('0 a\n60 b\n', '0 a\n60 c\n'), 60);
+  assert.equal(unlikeHash('0 a\n', '0 a\n60 c\n'), 60);
 });
