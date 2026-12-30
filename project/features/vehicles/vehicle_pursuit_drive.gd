@@ -45,6 +45,7 @@ const BOX_SLOW: float = 3.5
 var throttle: float = 0.0
 var steer: float = 0.0
 var handbrake: bool = false
+var wants: Vector2 = Vector2.RIGHT  ## n45: the way to what it steers at (unit), not state
 ## PIT strikes begun and boxes held (ticks), for the evidence.
 var pits: int = 0
 var box_ticks: int = 0
@@ -67,6 +68,7 @@ func stick(
 	_pilot.reach_m = REACH_M
 	var tick: int = pu.tick
 	var aim: Vector2 = _aim(pu, b, p, role, svc)
+	wants = b.pos.direction_to(aim)
 	var s: Vector2 = _pilot.steer_throttle(b, aim - b.pos, _entry)
 	steer = s.x
 	throttle = s.y

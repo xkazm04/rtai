@@ -20,6 +20,7 @@ static func comparison_flags(extra: Array[String] = []) -> Array[String]:
 	var flags: Array[String] = [
 		"--bossmind-n43=off",
 		"--conductor-n43=off",
+		"--cop-low-n45=off",
 		"--hunt-n43=off",
 		"--hunters-n43=off",
 		"--impact-n44=off",
