@@ -1304,3 +1304,5 @@
 {"branch":"n45-scene-doctor","date":"2026-12-30","file":"project/dev/scene_doctor","from":0,"metric":"dev_loc","reason":"n45 scene-doctor: a still taken again when the fault is farther inside the picture","to":1107}
 {"branch":"n45-scene-doctor","date":"2026-12-30","file":"project/dev/scene_doctor","from":0,"metric":"dev_loc","reason":"n45 scene-doctor: the eyes read far officers' cards and know a leap (dev only, 9 lines)","to":1116}
 {"branch":"n45-traffic","date":"2026-12-30","file":"project/dev/sim","from":2884,"metric":"dev_loc","reason":"n45 traffic: the overlap probe and its tally, the ruler for the owner's verdict on --traffic-n45","to":3155}
+{"branch":"n45-torque-walls","date":"2026-12-30","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n45 torque-walls: the hunt keeps what each boss did (FuzzBossWatch), which is how the crossings and kicks are counted","to":1993}
+{"branch":"n45-torque-walls","date":"2026-12-30","file":"project/dev/fuzz","from":0,"metric":"dev_loc","reason":"n45 torque-walls: the hunt's boss watch also counts tells inside a car","to":2017}

@@ -54,6 +54,8 @@ static func scaled(id: StringName) -> BossSpec:
 	spec.hp *= rules.num(row, "hp_k")
 	for attack: BossAttack in spec.attacks.values():
 		attack.damage *= rules.num(row, "damage_k")
+	if LaunchArgs.on("--torque-walls-n45"):
+		spec.arena.parked.clear()  # his lot's cars are not on the street: nobody draws them there
 	return spec
 
 

@@ -16,7 +16,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--waves-from",
 	"--verify",
 	"--per-rule",
-	"--keep"
+	"--keep",
+	"--boss-phase"
 ]
 const StreetEntry = preload("res://dev/gauntlet/gauntlet.gd")
 const SHRINK_TICKS: int = 40000
@@ -44,6 +45,7 @@ func _ready() -> void:
 	if DirAccess.make_dir_recursive_absolute(_out) != OK:
 		get_tree().quit(1)
 		return
+	FuzzBossWatch.from_phase = _args.text("--boss-phase", "1").to_int()
 	_hunt.call_deferred()
 
 
@@ -99,6 +101,7 @@ func _case(seed: int, keep: bool) -> int:
 		"used": trial.used,
 		"ms": Time.get_ticks_msec() - started,
 		"looks": trial.looks,
+		"boss": trial.bosses,
 		"faults": trial.faults.map(func(f: FuzzFault) -> Dictionary: return f.to_dict()),
 	}
 	if _args.text("--verify", "off") == "on":
