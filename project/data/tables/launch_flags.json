@@ -915,7 +915,7 @@
       "flag": "--chase-clean-n45",
       "kind": "experiment",
       "lane": "n45-chase-clean",
-      "note": "In a police chase no cruiser stops inside another car, people walk round a parked car, and an officer comes out of a car or from outside the picture.",
+      "note": "In a police chase a cruiser stops short of the car before it, a roadblock's cruisers stand apart, and officers walk round a car somebody left.",
       "retire": "owner verdict",
       "sim": true,
       "status": "live",

@@ -20,3 +20,13 @@ mistakes are gone from its list. One can tell by the same command: the list for 
 1. A longer look ahead in the sim itself (both twins). Cleanest, but `native/` is closed to this lane.
 2. A point on the car's own line to brake for, given from outside, as the service's cars already give theirs. Taken: no twin
    changes, parity cannot move, and only a car that could no longer stop gets one.
+
+## Taken back: the staggered roadblock
+The first mend stood the block's cruisers 2.6 m apart along the road. No car stood in another, but thirty car chases showed the
+price: Rivet's car ran into the notch and stuck there (3 faults of 6 s in all became 23 of 125 s), and chases ran longer (38.7 s
+against 31.7 s). Now both stand on one flush line, 5 m from middle to middle, on the first piece of road wide enough, up to 24 m on.
+
+## Did it hold
+- "The list for seeds 1 to 4 is empty": nearly. With the mended doctor 2, 0, 1, 1 (off) and 1, 0, 0, 0 (on); a riot officer slides 1.1 m on seed 1, pushed by Rivet.
+- "No two police cars share ground": on foot yes (4 to 0 over ten seeds). By car not quite (48 to 5 over thirty chases): the hunting
+  cruisers are driven by other code and still touch a waiting one now and then.
