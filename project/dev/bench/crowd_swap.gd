@@ -11,6 +11,8 @@ const PAIRS_A_KIND: int = 14
 const CUT: Vector2i = Vector2i(260, 220)
 
 var dir: String = ""
+## "tick:slot": cut this one out then too, changed or not (to lay beside another arm's change).
+var asked: PackedStringArray = []
 var world: World = null
 var _view: CityView = null
 var _rigs: CharacterRigs = null
@@ -55,7 +57,7 @@ func _process(_delta: float) -> void:
 	var screen: Rect2 = (
 		canvas.affine_inverse() * Rect2(Vector2.ZERO, _rigs.get_viewport_rect().size)
 	)
-	var far: Dictionary[int, int] = _atlas_order()
+	var far: Dictionary[int, int] = CrowdPairs.order_of(_view)
 	var snap: PackedFloat64Array = _view.fx_feed.last_snap
 	var alive: Dictionary[int, Vector2] = {}
 	var r: int = 0
@@ -71,21 +73,15 @@ func _process(_delta: float) -> void:
 		r += SimConst.SNAP_STRIDE
 	_remains(canvas, screen)
 	_pairs.tick(alive, far, _rigs.rig_for)
+	for i: int in range(asked.size() - 1, -1, -1):
+		if now >= asked[i].get_slice(":", 0).to_int():
+			if _at.has(asked[i].get_slice(":", 1).to_int()):
+				_change("asked", asked[i].get_slice(":", 1).to_int())
+			asked.remove_at(i)
 	for slot: int in _how.keys():
 		if not _at.has(slot):
 			@warning_ignore("return_value_discarded")
 			_how.erase(slot)
-
-
-## slot -> its place in the crowd layer's drawing order.
-func _atlas_order() -> Dictionary[int, int]:
-	var rid: RID = _view.crowd.multimeshes[SimConst.RL_PEDS].get_rid()
-	var buf: PackedFloat32Array = RenderingServer.multimesh_get_buffer(rid)
-	var out: Dictionary[int, int] = {}
-	for i: int in _view._city.sim.get_render_counts()[SimConst.RL_PEDS]:
-		if i * SimConst.RL_STRIDE + 13 < buf.size():
-			out[roundi(buf[i * SimConst.RL_STRIDE + 13]) - 1] = i
-	return out
 
 
 func _person(slot: int, mode: int, spot: Vector2, far: Dictionary[int, int]) -> void:
@@ -106,6 +102,8 @@ func _person(slot: int, mode: int, spot: Vector2, far: Dictionary[int, int]) -> 
 		_umbrella(slot, how, spot)
 	_add("ticks_%s_%s" % [state, how])
 	var same: bool = _mode.get(slot, mode) == mode
+	if not same and state == "dead":
+		_add("died_as_%s_then_%s" % [_how.get(slot, "none"), how])
 	if _how.has(slot) and _how[slot] != how and same and (state != "alive" or open):
 		_change("%s_%s_to_%s" % ["umbrella" if state == "alive" else state, _how[slot], how], slot)
 	_how[slot] = how
@@ -145,7 +143,9 @@ func _remains(canvas: Transform2D, screen: Rect2) -> void:
 
 func _change(kind: String, slot: int) -> void:
 	_add(kind)
-	_due.append({"kind": kind, "slot": slot, "tick": _tick})
+	var row: Dictionary = {"kind": kind, "slot": slot, "tick": _tick}
+	_due.append(row)
+	_log.append(row)
 
 
 func _shoot() -> void:
@@ -170,7 +170,6 @@ func _cut(row: Dictionary, image: Image) -> void:
 	out.blit_rect(image, Rect2i(Vector2i((_at[slot] - up).round()), CUT), Vector2i(CUT.x + 4, 0))
 	var file: String = "%s_t%05d_%d.png" % [kind, row["tick"], slot]
 	_saved[kind] = _saved.get(kind, 0) + 1
-	_log.append(row)
 	if out.save_png(dir.path_join(file)) != OK:
 		Log.error("bench", "cannot write %s" % file)
 
@@ -188,7 +187,10 @@ func _exit_tree() -> void:
 		var n: int = list.size()
 		held[key] = [n, list[0], list[n >> 1], list[floori(n * 0.99)], list[n - 1]]
 	var body: Dictionary = {
-		"counts": _count, "umbrella_n_min_median_p99_max": held, "pairs": _pairs.pairs, "cut": _log
+		"counts": _count,
+		"umbrella_n_min_median_p99_max": held,
+		"pairs": _pairs.pairs,
+		"changes": _log
 	}
 	var f: FileAccess = FileAccess.open(dir.path_join("swaps.json"), FileAccess.WRITE)
 	if f == null or not f.store_string(JSON.stringify(body, " ")):

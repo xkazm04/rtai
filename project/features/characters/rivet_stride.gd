@@ -98,6 +98,8 @@ static func row(rig: CutRig, o: int) -> int:
 	var dwelt: bool = rig.t_alive - at >= DWELL_S
 	if dwelt and absf(rows - held) > 0.5 + HOLD_ROWS:
 		var turn: int = clampi(roundi(rows), -TWIST_ROWS, TWIST_ROWS)
+		if RivetStop.on():  # n45: a strafe turned round goes through the aim's own row
+			turn = clampi(turn, held - 1, held + 1)
 		if turn != held:
 			rig.set_meta(META_AT, rig.t_alive)
 		held = turn

@@ -66,6 +66,19 @@ export function seen(fights) {
   };
 }
 
+/** n45 cult-apart: helpers drawn in one another by more than a third (dev/boss_beat/apart_watch.gd), ticks and stretches, and helpers
+ * who stand before the boss's drawing, in % of their ticks (null without the log). */
+export function apart(fights) {
+  const total = (k) => sum(fights.map((f) => f.apart?.[k] ?? 0));
+  if (!total('stand')) return null;
+  const runs = fights.flatMap((f) => f.in_one ?? []);
+  const pct = (a, b) => +(100 * total(a) / Math.max(total(b), 1)).toFixed(2);
+  return {
+    pair: total('pair'), in_one: total('in_one'), in_one_pct: pct('in_one', 'pair'), in_one_strike: total('in_one_strike'), fights_with: fights.filter((f) => f.in_one?.length).length,
+    stretches: runs.length, long: runs.filter((x) => x[1] >= 15).length, longest: Math.max(0, ...runs.map((x) => x[1])), before_pct: pct('before', 'stand'), before: total('before'), before_strike: total('before_strike'),
+  };
+}
+
 /** One arm's fights as one row. */
 export function summarize(fights) {
   const per = (f) => fights.map(f);
@@ -81,7 +94,7 @@ export function summarize(fights) {
     helper_min: rate((x) => x[ID] > 0 && reached(x)), helper_tells_min: rate((x) => x[ID] > 0),
     adds: per((f) => f.adds).reduce((a, c) => a.map((v, i) => v + c[i]), [0, 0, 0]), taken: Math.round(sum(per((f) => f.taken))),
     deaths: sum(per((f) => f.deaths)), won: per((f) => f.won).filter(Boolean).length,
-    lost_min: r1(sum(per((f) => f.room?.lost ?? 0)) / Math.max(sum(per((f) => f.ticks)) / 3600, 1e-9)), room: room(fights), seen: seen(fights),
+    lost_min: r1(sum(per((f) => f.room?.lost ?? 0)) / Math.max(sum(per((f) => f.ticks)) / 3600, 1e-9)), room: room(fights), seen: seen(fights), apart: apart(fights),
   };
 }
 

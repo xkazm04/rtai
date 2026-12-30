@@ -2,7 +2,7 @@
 import { after, afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { waitForBudget } from './mem_budget.mjs';
@@ -44,7 +44,7 @@ function fake(used) {
 function waiter(file, { launches = 1, env = {} } = {}) {
   const gate = new URL('./mem_budget.mjs', import.meta.url).href;
   const proc = spawn(process.execPath, [join(import.meta.dirname, 'mem_ticket_waiter.mjs'), gate, String(launches)], {
-    env: { ...process.env, GTAI_CAP_STATUS: file, GTAI_MEM_BUDGET_MB: '6000', GTAI_MEM_WAIT_MAX_S: '1800',
+    env: { ...process.env, GTAI_WAIT_LOG: '', GTAI_WIN_STATUS: '', GTAI_CAP_STATUS: file, GTAI_MEM_BUDGET_MB: '6000', GTAI_MEM_WAIT_MAX_S: '1800',
       GTAI_GATE_SETTLE_MS: String(SETTLE), GTAI_GATE_GAP_MS: String(GAP), ...env },
   });
   const kid = { proc, waiting: false, passed: [] };
@@ -176,4 +176,19 @@ test('no status file: no gate is made; a gate that cannot be made stops nobody',
   const lines = [];
   await waitForBudget({ estMB: 1200, env: { GTAI_CAP_STATUS: gov.file }, log: (l) => lines.push(l) });
   assert.match(lines[0], /^mem-budget: no gate beside the status file \(EEXIST\), starting$/);
+});
+
+test('ten launches at once: ten whole lines in the wait log', async () => {
+  const gov = fake(FULL);
+  const log = join(root, 'waits.jsonl');
+  for (let i = 0; i < 10; i++) waiter(gov.file, { env: { GTAI_WAIT_LOG: log } });
+  await allWaiting();
+  while (passes().length < 10) await opening(gov);
+  const read = () => (existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : []);
+  await until(() => read().length >= 10, 'ten lines');
+  const rows = read().map((l) => JSON.parse(l));
+  assert.equal(rows.length, 10);
+  assert.ok(rows.every((r) => r.schema === 'gtai.wait/1' && r.s > 0 && r.why && r.tree));
+  const secs = rows.map((r) => r.s);
+  assert.ok(Math.max(...secs) > Math.min(...secs) + 2, `the last waited longer than the first: ${secs}`);
 });

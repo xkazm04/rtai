@@ -19,10 +19,20 @@ const PARTS: Array[String] = [
 ]
 
 var _kept: Dictionary[int, Array] = {}
+## n45 crowd-upright: the actor's rig, and every slot now dead in the sim (follow()).
+var _rig_of: Callable = Callable()
+var _dead_now: Callable = Callable()
 
 
 func _init() -> void:
 	z_index = UNDER_ACTORS
+
+
+## n45 (--crowd-upright-n45): one body, one drawing. A body kept here stays while the sim has it
+## dead, however far Rivet goes; one the crowd layer drew keeps that drawing when he comes near.
+func follow(rig_of: Callable, dead_now: Callable) -> void:
+	_rig_of = rig_of
+	_dead_now = dead_now
 
 
 ## Keeps `rig`'s plan pose as it comes off its rig, settled at the end of its fall. Nothing for a
@@ -83,14 +93,21 @@ func take(actor: int, rig: CutRig) -> Array[Node2D]:
 ## `chosen` (feed rows) without the bodies kept here: one kept body never takes a rig again (a new
 ## rig has no blow to read, so the body would turn on it).
 func free_of(chosen: PackedInt32Array, feed: RigFeed) -> PackedInt32Array:
-	if _kept.is_empty():
+	if _kept.is_empty() and not _rig_of.is_valid():
 		return chosen
 	var out: PackedInt32Array = PackedInt32Array()
 	for i: int in chosen:
-		if not _kept.has(feed.ids[i]):
+		if not _kept.has(feed.ids[i]) and not _drawn_far(feed, i):
 			@warning_ignore("return_value_discarded")
 			out.append(i)
 	return out
+
+
+## A dead row no rig draws: the crowd layer has him.
+func _drawn_far(feed: RigFeed, i: int) -> bool:
+	if not _rig_of.is_valid() or not feed.has_flag(i, RigFeed.Flag.DEAD):
+		return false
+	return _rig_of.call(feed.ids[i]) == null
 
 
 ## Lets go of the bodies whose row left `feed` or got up.
@@ -101,6 +118,8 @@ func sync(feed: RigFeed) -> void:
 	for i: int in feed.count:
 		if feed.has_flag(i, RigFeed.Flag.DEAD):
 			dead[feed.ids[i]] = true
+	if _dead_now.is_valid() and not dead.has_all(_kept.keys()):
+		dead = _dead_now.call()
 	for actor: int in _kept.keys():
 		if not dead.has(actor):
 			drop(actor)

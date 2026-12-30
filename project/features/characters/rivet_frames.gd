@@ -108,7 +108,7 @@ static func cell_of(rig: CutRig, cells: int, walk_ph: float = -1.0) -> Vector2i:
 	if rig.dead or (rig.react != null and rig.react.dying):
 		return Vector2i(Cell.DEATH, 0)
 	if walk_ph >= 0.0:
-		return Vector2i(RivetWalk.frame_of(RivetArmedRun.row(rig, o), walk_ph, cells), 0)
+		return Vector2i(RivetWalk.frame_of(RivetStop.row(rig, o), walk_ph, cells), 0)
 	if RivetReload.shows(rig.head_card):
 		return RivetReload.cell_of(rig, o)
 	if cells == BASE_CELLS:
@@ -149,7 +149,7 @@ static func place(rig: CutRig, card: Sprite2D) -> void:
 	if RivetDodge.placed(rig, card, s, px) or RivetCut.placed(rig, card, s, px):  # n45
 		return
 	var drawn_walk: bool = RivetWalk.is_grid(card)
-	var ph: float = RivetWalk.phase_of(rig, art, s)
+	var ph: float = RivetStop.phase(rig, card, RivetWalk.phase_of(rig, art, s))  # n45
 	var c: Vector2i = cell_of(rig, card.hframes, ph if drawn_walk else -1.0)
 	RivetNoFlash.show(rig, card, c.x)  # n17: the cell on its own boots, flashless past the flare
 	card.flip_h = c.y == 1
