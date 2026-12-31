@@ -52,6 +52,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	add_to_group(&"soul_strip")  # n45: a boss fight finds it (BossSoulsClear)
 	if layout.gap == GAP:
 		layout.gap = 72.0
 		layout.all_names = true

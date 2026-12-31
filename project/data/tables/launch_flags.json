@@ -5871,6 +5871,24 @@
         "on"
       ]
     },
+    "wanted_sign_n45": {
+      "added": "2026-12-31",
+      "area": "06",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 wanted-sign",
+      "default": "off",
+      "flag": "--wanted-sign-n45",
+      "kind": "experiment",
+      "lane": "n45-wanted-sign",
+      "note": "In free roam a small paper top left shows the wanted level while Rivet is wanted, nods when it changes and goes thin while no police see him; the souls' panel sinks for a boss under it; damage numbers are whole.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "war_fatality": {
       "added": "2026-12-01",
       "area": "03",

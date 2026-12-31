@@ -69,6 +69,7 @@ static func mount_beside(node: Node, p_stage: CollectCallStage) -> void:
 	for child: Node in node.get_parent().get_children():
 		if child is CollectCallView:
 			var o: CombatOverlays = attach(child as CollectCallView, p_stage)
+			o.write_whole()
 			@warning_ignore("return_value_discarded")
 			HintLayer.mount(  # UX-09, with 07's car state
 				o,
@@ -77,6 +78,12 @@ static func mount_beside(node: Node, p_stage: CollectCallStage) -> void:
 				func() -> VehicleService: return p_stage.vehicles
 			)
 			return
+
+
+## n45 (--wanted-sign-n45): damage without half points, for a mode that tells no story: quest 1 and
+## the prologue never call it and keep their numbers.
+func write_whole() -> void:
+	numbers.whole = HudWanted.on()
 
 
 ## Hands the arena, the stage clock and the figure finder to the three overlays and listens to

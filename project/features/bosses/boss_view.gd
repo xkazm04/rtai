@@ -79,6 +79,8 @@ static func _attach_bars(v: CollectCallView, hook: BossHook) -> void:
 	if hook.stance != null and hook.stance.breakable():
 		bar.deeper = BossStanceBar.HEIGHT + BossStanceBar.GAP
 		bar.add_child(BossStanceBar.of(hook.stance, hook.fight))
+	if v.city_view == null:  # n45: the souls' panel gives way too (flagged inside)
+		BossSoulsClear.mount(layer, hook, bar.world)
 	BossRecallView.mount(bar)  # n43: what he says to a Rivet who comes back (flagged inside)
 	ToldDown.mount(v, v.stage_view.stage as ArenaStage, hook, bar.world)  # n45 (flagged inside)
 
