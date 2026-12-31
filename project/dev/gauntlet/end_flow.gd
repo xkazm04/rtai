@@ -3,13 +3,13 @@ extends SceneTree
 ## nobody, opened straight or from the test menu, to its end; stills of the end, and with the
 ## switch on real key presses on the card.
 ## GTAI_END_BY=blow (he walks to the first wave; one blow three seconds later, the default) |
-## foes (he stands until they fell him) | limit (every foe falls, a card is taken; --waves=1);
+## foes (he stands until they fell him) | limit (every foe falls, a card is taken; --waves=1) |
+## second (the yard: the first wave falls, a card is taken, he falls in the next);
 ## GTAI_END_FROM=direct | menu; GTAI_END_OUT=<folder for the stills>; GTAI_END_LONG=1 puts twelve
 ## cards and some scrap into the run, for the longest card; GTAI_END_KEY=esc goes back instead;
-## GTAI_END_SIZE=1920x1080 the window's size.
-## Off: says on which tick the window closes. On: exit 0 when he fell first, a key left from the
-## fight did nothing, the panel's clock stood, the card's time was the time he stood and Enter a
-## second later opened the next street (Esc: the menu).
+## GTAI_END_SIZE=1920x1080 the window's size. Off: says on which tick the window closes. On: exit 0
+## when he fell first, a key left from the fight did nothing, the panel's clock stood, the card's
+## time was the time he stood and Enter a second later opened the next street (Esc: the menu).
 ##   node tools/dev/run.mjs project/dev/gauntlet/end_flow.gd --windowed --gauntlet-end-n45=on
 
 const KNOWN_FLAGS: PackedStringArray = ["--waves", "--seed", "--pick-view"]
@@ -131,7 +131,7 @@ func _hurry(by: String) -> void:
 	if arena == null or by == "foes":
 		return
 	var foes: Array = arena.get(&"hostiles")
-	if by != "limit":
+	if by != "limit" and (by != "second" or _part([&"run"]).get(&"wave") >= 2):
 		var foe: Object = foes[0]
 		arena.call(&"damage", arena.get(&"rivet"), 9999.0, foe.get(&"id"), &"pistol", &"shot")
 		return
