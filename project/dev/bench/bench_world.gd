@@ -22,12 +22,15 @@ func time_systems() -> void:
 	_loop._systems = out
 
 
-## Each system's mean and worst step in microseconds since the marks went in.
+## Each system's mean and worst step in microseconds since the marks went in, and the worst's tick.
 func system_rows() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for m: SystemMark in marks.slice(0, -1):
 		var n: float = maxf(m.steps, 1.0)
-		rows.append({"system": m.label, "mean_us": snappedf(m.sum_us / n, 0.1), "max_us": m.max_us})
+		var mean: float = snappedf(m.sum_us / n, 0.1)
+		rows.append(
+			{"system": m.label, "mean_us": mean, "max_us": m.max_us, "max_tick": m.max_tick}
+		)
 	return rows
 
 
@@ -47,15 +50,18 @@ class SystemMark:
 	var at_us: int = 0
 	var sum_us: int = 0
 	var max_us: int = 0
+	var max_tick: int = 0
 	var steps: int = 0
 
 	func setup(_ctx: WorldContext) -> void:
 		pass
 
-	func step(_tick: int, _input: TickInput) -> void:
+	func step(tick: int, _input: TickInput) -> void:
 		at_us = Time.get_ticks_usec()
 		if before != null:
 			var took: int = at_us - before.at_us
 			before.sum_us += took
-			before.max_us = maxi(before.max_us, took)
+			if took > before.max_us:
+				before.max_us = took
+				before.max_tick = tick
 			before.steps += 1
