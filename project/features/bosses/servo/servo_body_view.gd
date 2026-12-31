@@ -78,6 +78,7 @@ func _draw() -> void:
 func _draw_ground() -> void:
 	if moves().swarm.tuning != null:
 		_depot.draw(_ground, moves().swarm.tuning, moves().depot_origin, _belt_s)
+	_rig.slam.draw_floor(_ground, Ink.PX_PER_M, _rig.up1 / ServoArt.STAND_M, fight.now())
 	_paint.parcels(_ground, moves().swarm)
 	_paint.tells(_ground, fight, moves())
 
