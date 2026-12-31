@@ -78,6 +78,8 @@ func _draw() -> void:
 
 func _tell(h: Fighter, tell: StanceTell) -> void:
 	var left: float = clampf(float(tell.left) / float(tell.total), 0.0, 1.0)
+	if WarStomp.on() and tell.weapon == WarStomp.ID:  # n45: its raised leg says get out
+		return
 	if not tell.parryable:
 		_star(h.pos, h.radius_m + 0.75, 0.74, DuelParry.UNPARRYABLE)
 		return

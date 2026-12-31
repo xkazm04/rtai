@@ -88,7 +88,7 @@ func _rubble() -> void:
 		newest = maxi(newest, born)
 		if born <= _blast_seen or b.z < table.rubble_min_m or b.z >= table.rubble_max_m:
 			continue
-		if WeaponFxArt.is_fire_burst(b, areas):
+		if WeaponFxArt.is_fire_burst(b, areas) or areas.stomps.has(b):
 			continue
 		rubbled += 1
 		var d: Due = Due.new()

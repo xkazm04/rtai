@@ -17,9 +17,11 @@ static func draw_machine(view: Node2D, h: Fighter, mind: SquadMind, arena: Comba
 	var walker: FoeWalker = mind.walker
 	var e: EnemyAgent = mind.agent
 	var radius: float = walker.ring_radius(e)
-	if radius > 0.0:
+	var carded: bool = ArenaRobotRigs.takes(h) and CastCards.current(h.archetype) != null
+	var by_leg: bool = carded and WarStomp.on() and WarStomp.stomps(mind)  # n45: the leg tells it
+	if radius > 0.0 and not by_leg:
 		danger_ring(view, walker.landing, radius)
-	if ArenaRobotRigs.takes(h) and CastCards.current(h.archetype) != null:
+	if carded:
 		return
 	var at: Vector2 = Ink.px(h.pos + Vector2.UP * 1.02 * LOOK_SCALE)
 	var row: MoveTable.ArmourCrack = arena.squad_ai.moves.tonnage_armour_crack

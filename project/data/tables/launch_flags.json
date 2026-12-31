@@ -6066,6 +6066,24 @@
         "off"
       ]
     },
+    "war_stomp_n45": {
+      "added": "2026-12-31",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 war-stomp",
+      "default": "off",
+      "flag": "--war-stomp-n45",
+      "kind": "experiment",
+      "lane": "n45-war-stomp",
+      "note": "The war machine's stomp is told by its leg: the foot goes up at once, is held and falls; dust and stones run as far as it hits. No ring on the floor, no violet star, no rocket burst. Drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "warm_kills": {
       "added": "2026-12-02",
       "area": "08",

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/war_stomp/war_stomp.gd" id="1"]
+
+[node name="WarStomp" type="Node"]
+script = ExtResource("1")
