@@ -8,6 +8,8 @@ const FLAT: String = "res://features/city/art/props/%s.png"
 const BASE_BAND_M: float = 0.15
 ## Largest base-fit growth over the row's own scale before the body fits the box instead.
 const MAX_FIT: float = 2.0
+## How coarse the outline that cuts a hidden body may be (px of the strip).
+const OUTLINE_PX: float = 2.0
 static var _table: DataTable
 static var _faces: Dictionary[String, GauntletPropArt] = {}
 
@@ -17,17 +19,25 @@ var _trimmed: Texture2D
 ## The trimmed art's used rect in its sheet (empty when the art is not a strip cell).
 var _used: Rect2i
 var _sheet: Image
+var _lines: Array[PackedVector2Array] = []
 
 
 ## The card stands undistorted on its box: scaled so its drawn base (the lowest BASE_BAND_M of
 ## art) spans the box width and centred on it, so the dark contact base reads as its footing.
 ## A base narrower than 1 / MAX_FIT of the box (wheels, a post) fits the whole body instead.
 static func cover(ci: CanvasItem, art: String, box: Rect2, scale_m: float) -> void:
+	var at: Rect2 = cover_rect(art, box, scale_m)
+	if at.has_area():
+		ci.draw_texture_rect(_face(art)._cover_face(), GauntletFrontage.px(at), false)
+
+
+## Where `cover` draws `art` for the box, metres: it reaches up the picture past the box's far edge
+## by the height of the thing. Empty when there is no such art.
+static func cover_rect(art: String, box: Rect2, scale_m: float) -> Rect2:
 	var face: GauntletPropArt = _face(art)
 	if face.image == null:
-		return
+		return Rect2()
 	var pad: Rect2 = box.grow(-0.04)
-	var texture: Texture2D = face._cover_face()
 	var natural: Vector2 = face._trim_metres() * scale_m
 	var band: Vector2 = face._base_band(natural.y)
 	var fit: float = pad.size.x / (natural.x * (band.y - band.x))
@@ -36,9 +46,7 @@ static func cover(ci: CanvasItem, art: String, box: Rect2, scale_m: float) -> vo
 		band = Vector2(0.0, 1.0)
 	var size: Vector2 = natural * fit
 	var left: float = pad.get_center().x - (band.x + band.y) * 0.5 * size.x
-	ci.draw_texture_rect(
-		texture, GauntletFrontage.px(Rect2(Vector2(left, pad.end.y - size.y), size)), false
-	)
+	return Rect2(Vector2(left, pad.end.y - size.y), size)
 
 
 ## Reads `art` in ahead of its first drawing, as cover or as a fixture (GauntletBlockAhead).
@@ -47,6 +55,18 @@ static func read_in(art: String, as_cover: bool) -> void:
 	if as_cover and face.image != null:
 		@warning_ignore("return_value_discarded")
 		face._cover_face()
+		if GauntletPropFront.on():
+			@warning_ignore("return_value_discarded")
+			face._outline()
+
+
+## The opaque outline(s) of `art` laid on `area`, where `cover` draws it (any unit).
+static func outline(art: String, area: Rect2) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var into: Transform2D = Transform2D(0.0, area.size, 0.0, area.position)
+	for line: PackedVector2Array in _face(art)._outline():
+		out.append(into * line)
+	return out
 
 
 static func fixture(
@@ -86,6 +106,25 @@ func _cover_face() -> Texture2D:
 				_used = Rect2i(used.position + Vector2i(cell.region.position), used.size)
 				_sheet = sheet
 	return _trimmed
+
+
+## The visible art's outline in a unit square; the whole square for a picture that is no strip.
+func _outline() -> Array[PackedVector2Array]:
+	if not _lines.is_empty():
+		return _lines
+	@warning_ignore("return_value_discarded")
+	_cover_face()
+	if _sheet != null and _used.has_area():
+		var bits: BitMap = BitMap.new()
+		bits.create_from_image_alpha(_sheet.get_region(_used), 0.5)
+		var shrink: Transform2D = Transform2D.IDENTITY.scaled(Vector2.ONE / Vector2(_used.size))
+		for line: PackedVector2Array in bits.opaque_to_polygons(
+			Rect2i(Vector2i.ZERO, _used.size), OUTLINE_PX
+		):
+			_lines.append(shrink * line)
+	if _lines.is_empty():
+		_lines.append(PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]))
+	return _lines
 
 
 ## The trimmed art at its own proportions, metres (width from the cell's metres per pixel).

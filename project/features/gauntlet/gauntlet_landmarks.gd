@@ -37,9 +37,24 @@ static func ground(ci: CanvasItem, block: GauntletSegment) -> void:
 		for side: float in [-4.0, 4.0]:
 			var strip: Rect2 = Rect2(block.start_x + 6.0, side - 1.2, block.length_m - 12.0, 2.4)
 			GauntletFrontage.tile(ci, strip, GauntletFrontage.SLABS, 3.0)
+			if GauntletPropFront.on():
+				_kerb(ci, strip)
 	elif use == "bus":
 		var bay: Rect2 = Rect2(block.start_x + 10.0, road.position.y + 0.4, 12.0, 3.5)
 		ci.draw_rect(GauntletFrontage.px(bay), Ink.CREAM, false, 5.0)
+
+
+## An island in the road ends in a kerb, as the pavements do; without one it was a sheet of paper.
+static func _kerb(ci: CanvasItem, island: Rect2) -> void:
+	for y: float in [island.position.y, island.end.y - GauntletFrontage.KERB_M]:
+		GauntletFrontage.kerb(ci, island.position.x, island.end.x, y)
+	for x: float in [
+		island.position.x + GauntletFrontage.KERB_M, island.end.x - GauntletFrontage.KERB_M
+	]:
+		var joint: Vector2 = Vector2(x, island.position.y + GauntletFrontage.KERB_M)
+		var to: Vector2 = Vector2(x, island.end.y - GauntletFrontage.KERB_M)
+		ci.draw_line(Ink.px(joint), Ink.px(to), Ink.INK, 2.0)
+	ci.draw_rect(GauntletFrontage.px(island), Ink.INK, false, 4.0)
 
 
 static func _hatch(ci: CanvasItem, rect: Rect2) -> void:
@@ -91,7 +106,7 @@ static func furniture(ci: CanvasItem, block: GauntletSegment) -> void:
 			else:
 				_wing(ci, r)
 			continue
-		var entry: String = "high" if p.kind == "cover_high" else "low"
+		var entry: String = entry_of(p)
 		var art: String = deck[entry]
 		if deck["landmark"] == "viaduct" and p.kind == "cover_high":
 			_pier(ci, r)
@@ -104,6 +119,25 @@ static func furniture(ci: CanvasItem, block: GauntletSegment) -> void:
 		PropBase.draw(ci, r)
 		var scale_m: float = deck[entry + "_scale"]
 		GauntletPropArt.cover(ci, art, r, scale_m)
+
+
+static func entry_of(p: ArenaStation.Prop) -> String:
+	return "high" if p.kind == "cover_high" else "low"
+
+
+## Where a piece of cover is drawn as a standing card, metres; empty for what lies flat on its box
+## (a wall, a barrier, a pier) and for a parked car.
+static func card_rect(block: GauntletSegment, p: ArenaStation.Prop) -> Rect2:
+	var deck: Dictionary = block.dressing
+	if not p.kind.begins_with("cover") or p is GauntletCars.CarFootprint:
+		return Rect2()
+	var mark: String = deck["landmark"]
+	if mark == "barriers" or (mark == "viaduct" and p.kind == "cover_high"):
+		return Rect2()
+	var entry: String = entry_of(p)
+	var art: String = deck[entry]
+	var scale_m: float = deck[entry + "_scale"]
+	return GauntletPropArt.cover_rect(art, Rect2(p.at - p.size * 0.5, p.size), scale_m)
 
 
 ## The deck is cut away above the playable road. Its two visible ends, abutments and girder

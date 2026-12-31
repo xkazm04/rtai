@@ -5262,6 +5262,24 @@
         "on"
       ]
     },
+    "stall_roof_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 stall-roof",
+      "default": "off",
+      "flag": "--stall-roof-n45",
+      "kind": "experiment",
+      "lane": "n45-stall-roof",
+      "note": "On the gauntlet street who stands behind a stall, a dumpster or a planter is behind it, not on its roof; the market's two pavements in the road have a kerb. Drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "stance": {
       "added": "2026-12-05",
       "area": "03",

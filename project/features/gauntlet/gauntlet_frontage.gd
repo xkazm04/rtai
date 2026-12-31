@@ -6,6 +6,7 @@ extends RefCounted
 const ASPHALT: Texture2D = preload("res://features/city/art/ground/road_box_plain.png")
 const SLABS: Texture2D = preload("res://features/city/art/ground/sidewalk_tone.png")
 const KERB: Texture2D = preload("res://features/city/art/ground/curb12_straight_tone.png")
+const KERB_M: float = 0.28
 const FRONTS: Dictionary[String, Texture2D] = {
 	"retail": preload("res://features/city/art/view/p70/facade_shop_half.png"),
 	"glass": preload("res://features/city/art/view/p70/facade_glass_storeys.png"),
@@ -66,13 +67,16 @@ static func _building(ci: CanvasItem, face: Rect2, front: String, lower: float) 
 
 static func _pavement(ci: CanvasItem, strip: Rect2, south: bool) -> void:
 	tile(ci, strip, SLABS, 4.0)
-	var y: float = strip.position.y if south else strip.end.y - 0.28
-	var x: float = strip.position.x
-	while x < strip.end.x:
-		var width: float = minf(4.0, strip.end.x - x)
+	kerb(ci, strip.position.x, strip.end.x, strip.position.y if south else strip.end.y - KERB_M)
+
+
+## The stones a pavement ends in, along the street from `x` to `to` (m).
+static func kerb(ci: CanvasItem, x: float, to: float, y: float) -> void:
+	while x < to:
+		var width: float = minf(4.0, to - x)
 		var source: Vector2 = KERB.get_size()
 		var rim: Rect2 = Rect2(0.0, 0.69 * source.y, source.x * width / 4.0, 0.09 * source.y)
-		ci.draw_texture_rect_region(KERB, px(Rect2(x, y, width, 0.28)), rim)
+		ci.draw_texture_rect_region(KERB, px(Rect2(x, y, width, KERB_M)), rim)
 		x += 4.0
 
 

@@ -21,7 +21,9 @@ func _ready() -> void:
 	_attach_kills()
 	if print_stage != null:  # n39 gfx: lamp pools under --sky-n39=dusk|rain, nothing by day
 		if stage_view is GauntletFloor:
-			(stage_view as GauntletFloor).blocks.lights = print_stage.lights
+			var ground: GauntletFloor = stage_view as GauntletFloor
+			ground.blocks.lights = print_stage.lights
+			GauntletPropFront.mount(print_stage.actor_layer(), ground)
 		_lamps = StreetLampPools.follow(print_stage.lights, _street)
 		_sky = StreetSky.follow(print_stage.lights, _street, _lamps)  # n39 gfx: dusk by place
 		@warning_ignore("return_value_discarded")
