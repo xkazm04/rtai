@@ -17,10 +17,10 @@ var pit: EnemyPit = EnemyPit.new(EnemyRoster.shipped(EnemyRoster.TABLE, true), n
 var minds: Dictionary[int, SquadMind] = {}
 var gaits: FoeGaitDrive = FoeGaitDrive.new(pit.roster)
 var plant_no_separation: bool = false
+var in_picture: SquadInPicture = null  ## n45 --in-picture-n45; the free city and the arenas set it.
 var _map: GuardRouteMap
 var _wave: Dictionary[Fighter, bool] = {}
 var _fallen: float = 0.0
-var _shown: SquadInPicture = SquadInPicture.shipped()  # n45 --in-picture-n45 (null = off)
 
 
 func _init(map: GuardRouteMap) -> void:
@@ -73,7 +73,7 @@ func mind_for(h: Fighter) -> SquadMind:
 func assign(arena: CombatArena) -> Array[Fighter]:
 	rockets.collect(arena)
 	RivetTrack.feed(pit, arena)
-	pit.shown = null if _shown == null or SquadApproach.street(pit) else _shown
+	pit.shown = null if in_picture == null or SquadApproach.street(pit) else in_picture
 	pit.agents.clear()
 	var shooters: Array[EnemyAgent] = []
 	var active: Dictionary[int, SquadMind] = {}

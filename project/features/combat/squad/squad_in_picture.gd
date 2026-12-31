@@ -5,6 +5,8 @@ extends RefCounted
 ## outside is given no turn unless his arm is up already, and he walks in; whoever circles Rivet
 ## keeps to the part of his ring that is seen. Lives on EnemyPit, null = off, and in a street: its
 ## kerbs are inside the picture, and no gun reaches as far as its sides (0 of 1256 starts outside).
+## The prologue's own squad is not given it: there his foes stand nearer by it, and he falls four
+## times as often (n45 yes-three).
 
 ## Those who circle turn back this far (m) before the edge.
 const EDGE_M: float = 0.6
@@ -19,6 +21,13 @@ var _coming: Dictionary[int, bool] = {}
 
 static func shipped() -> SquadInPicture:
 	return SquadInPicture.new() if LaunchArgs.on(InPicture.FLAG) else null
+
+
+## A squad of the free city or an arena: it has the rule when the flag is on.
+static func squad(map: GuardRouteMap) -> ArenaSquad:
+	var out: ArenaSquad = ArenaSquad.new(map)
+	out.in_picture = shipped()
+	return out
 
 
 ## True for a member who may not begin now: out of the picture, and nothing of his under way.

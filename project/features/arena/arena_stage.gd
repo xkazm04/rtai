@@ -61,7 +61,7 @@ func setup(ctx: WorldContext) -> void:
 		arena.guard_map = GuardRouteMap.new(bounds, walls.boxes, cells, arena.tuning.human.radius_m)
 		var brain: String = _options.text("--enemy-brain", SquadChoice.DEFAULT_BRAIN)
 		if brain in ["squad", "mixed"]:
-			arena.squad_ai = ArenaSquad.new(arena.guard_map)
+			arena.squad_ai = SquadInPicture.squad(arena.guard_map)
 			var roster: EnemyRoster = arena.squad_ai.pit.roster
 			pit.mixed = brain == "mixed"
 			var rules: Dictionary = plan.pit

@@ -6,6 +6,7 @@ extends GutTest
 const ON: String = "--in-picture-n45=on"
 const OFF: String = "--in-picture-n45=off"
 const TICK: float = SimClock.TICK_DT
+const PROLOGUE: PackedScene = preload("res://boot/prologue/prologue.tscn")
 
 var _arena: CombatArena
 
@@ -18,7 +19,7 @@ func _open(flag: String) -> void:
 	LaunchArgs.parse([flag])
 	_arena = CombatArena.new(CombatTuning.shipped(), Events, RngRegistry.new(5).stream(&"combat"))
 	_arena.guard_map = GuardRouteMap.new(Rect2(-40, -40, 80, 80), [], null, 0.45)
-	_arena.squad_ai = ArenaSquad.new(_arena.guard_map)
+	_arena.squad_ai = SquadInPicture.squad(_arena.guard_map)
 	_arena.rivet.hp = 100000.0
 	_arena.rivet.max_hp = 100000.0
 
@@ -98,7 +99,7 @@ func test_who_circles_keeps_to_the_part_that_is_seen() -> void:
 func test_a_street_has_no_such_rule() -> void:
 	_open(ON)
 	_arena.guard_map = GuardRouteMap.new(Rect2(-40, -6, 80, 12), [], null, 0.45)
-	_arena.squad_ai = ArenaSquad.new(_arena.guard_map)
+	_arena.squad_ai = SquadInPicture.squad(_arena.guard_map)
 	@warning_ignore("return_value_discarded")
 	_man(&"patrol_cop", Vector2(20, 0))
 	_arena.step(1)
@@ -139,6 +140,23 @@ func test_in_a_car_the_ground_grows_and_leads() -> void:
 		r = city.shown(at, true)
 	assert_almost_eq(r.get_center().x, 9.8, 0.2, "0.35 m ahead for each m/s")
 	assert_almost_eq(r.size.x, 711.0 * 2.0 / 26.0 - 0.8, 0.2, "26 px/m at 28 m/s")
+
+
+## The arenas have the rule; the prologue keeps the squad it was measured with.
+func test_the_prologue_is_left_alone() -> void:
+	var guard: TestStateGuard = TestStateGuard.snapshot(get_tree())
+	LaunchArgs.parse([ON])
+	var session: ArenaSession = ArenaSession.open(Events, Data, 1)
+	assert_not_null(session.stage.arena.squad_ai.in_picture, "an arena")
+	session.close()
+	var game: PrologueGame = PROLOGUE.instantiate() as PrologueGame
+	add_child(game)
+	game.boot()
+	assert_true(game.stage.arena.squad_ai is PrologueSquad)
+	assert_null(game.stage.arena.squad_ai.in_picture)
+	game.release()
+	game.free()
+	guard.restore(get_tree())
 
 
 func test_off_nobody_asks() -> void:

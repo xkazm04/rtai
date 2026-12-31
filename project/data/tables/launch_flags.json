@@ -2878,7 +2878,7 @@
       "flag": "--in-picture-n45",
       "kind": "arm",
       "lane": "n45-in-picture",
-      "note": "Nobody starts a blow or a shot at Rivet from outside the picture: he comes into it first. Reckoned in the sim from the camera's settings for a 16:9 window.",
+      "note": "Nobody starts a blow or a shot at Rivet from outside the picture: he comes into it first. Reckoned in the sim from the camera's settings for a 16:9 window. Not in the prologue.",
       "retire": "when previous-build comparisons and replay review are complete",
       "sim": true,
       "status": "live",

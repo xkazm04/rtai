@@ -4,7 +4,8 @@ extends Node
 ##   node tools/dev/run.mjs in_picture_probe --pic-out=<abs .json> --pic-mode=<mode>
 ##     [--pic-seeds=1-10] [--pic-arms=off,on] [--pic-seconds=60] [--pic-wave=1]
 ## Modes: gauntlet, survival, foot (the free city on foot, wanted 1 to 3; a seed is a street),
-## chase (by car, wanted 3), boss (needs the arena's own --boss=king --bot-human ... too).
+## chase (by car, wanted 3), boss (needs the arena's own --boss=king --bot-human ... too),
+## prologue (played to its end by its pilot; reads it only).
 
 const KNOWN_FLAGS: PackedStringArray = [
 	"--pic-out",
@@ -17,6 +18,9 @@ const KNOWN_FLAGS: PackedStringArray = [
 const SWITCH: String = "--in-picture-n45"
 const HuntProbe = preload("res://dev/foot_hunt/foot_hunt_probe.gd")
 const UnseenGauge = preload("res://dev/unseen_blow/unseen_gauge.gd")
+const PROLOGUE: PackedScene = preload("res://boot/prologue/prologue.tscn")
+const PrologueBot = preload("res://dev/bots/prologue_bot.gd")
+const PROLOGUE_MOST: int = 300 * SimClock.TICK_RATE
 
 var _args: ArenaArgs = null
 var _limit: int = 3600
@@ -35,7 +39,7 @@ func _run() -> void:
 	for s: int in UnseenGauge.seeds(_args.text("--pic-seeds", "1-10")):
 		for arm: String in _args.text("--pic-arms", "off").split(","):
 			if LaunchArgs.is_known(SWITCH):
-				LaunchArgs.parse(given + PackedStringArray([SWITCH + "=" + arm]))
+				LaunchArgs.parse(given + PackedStringArray([SWITCH + "=" + arm, "--seed=%d" % s]))
 			RunMemory.restore({})
 			var row: Dictionary = _fight(s)
 			row.merge({"seed": s, "arm": arm})
@@ -53,6 +57,8 @@ func _fight(s: int) -> Dictionary:
 			return _foot(s)
 		"chase":
 			return _chase(s)
+		"prologue":
+			return _prologue()
 		var mode:
 			return _waves(s, StringName(mode))
 
@@ -155,4 +161,34 @@ func _chase(s: int) -> Dictionary:
 	out["hp_lost"] = all.get("hp_lost", 0.0)
 	out["hash"] = chase.world.loop().state_hash()
 	chase.close()
+	return out
+
+
+## The arena is a new one after each death: it is bound anew.
+func _prologue() -> Dictionary:
+	var game: PrologueGame = PROLOGUE.instantiate() as PrologueGame
+	add_child(game)
+	game.boot()
+	game.world.set_process(false)
+	var loop: SimLoop = game.world.loop()
+	loop.set_input(PrologueBot.new(game.stage, game.encounter))
+	var watch: PictureWatch = PictureWatch.new()
+	var bound: CombatArena = null
+	var lowest: float = INF
+	while game.encounter.street.end_tick < 0 and game.world.context().clock.tick() < PROLOGUE_MOST:
+		loop.step()
+		var arena: CombatArena = game.stage.arena
+		if arena != bound:
+			bound = arena
+			watch.bind(arena)
+		var boss: BossHook = TellState.boss_of(game.stage)
+		watch.frame.on_foot(arena.rivet.pos, boss != null and boss.defeated_tick < 0)
+		watch.arena_step(arena, boss, game.world.context().clock.tick())
+		lowest = minf(lowest, arena.rivet.hp)
+	var result: Dictionary = game.result()
+	var out: Dictionary = watch.to_dict()
+	out.merge({"ended": result["ended"], "falls": result["deaths"], "min_hp": lowest})
+	out["hash"] = loop.state_hash()
+	game.release()
+	game.free()
 	return out

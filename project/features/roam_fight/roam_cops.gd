@@ -65,7 +65,7 @@ static func route_map(stage: ArenaStage, at: Vector2, half_m: float) -> int:
 	)
 	stage.arena.guard_map = map
 	if stage.arena.squad_ai == null:
-		stage.arena.squad_ai = ArenaSquad.new(map)
+		stage.arena.squad_ai = SquadInPicture.squad(map)
 	else:
 		stage.arena.squad_ai.set_route_map(map)
 	return Time.get_ticks_usec() - t0
