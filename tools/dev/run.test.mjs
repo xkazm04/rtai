@@ -74,6 +74,13 @@ test('a failed run exits non-zero with a FAIL verdict', async () => {
   assert.match(h.lines.out.at(-1), /^FAIL exit 1 \(fail\); SCRIPT ERROR 1 \(first res:\/\/reel.gd:3\)/);
 });
 
+test('city_frames starts the main scene, and boot warning about its own flags does not fail a good run', async () => {
+  const out = '[WARN] boot: unknown launch arg --drive=foot (ignored)\n[WARN] boot: unknown launch arg --drive-seconds=4 (ignored)\n';
+  const h = harness({ status: 0, out, timedOut: false, durationMs: 1 });
+  assert.equal(await main(['city_frames', '--drive=foot', '--drive-seconds=4'], h.opts), 0, h.lines.out.at(-1));
+  assert.match(h.lines.out.at(-1), /^ok exit 0;.*unknown arg 0;/);
+});
+
 test('only an entry that declares --result receives the resolved path; freshness is always checked', async () => {
   const h = harness();
   const path = relative(process.cwd(), join(h.logDir, 'run result.json'));

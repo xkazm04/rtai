@@ -3,11 +3,12 @@
 // SCRIPT ERROR line (with the first one's res:// location), every unknown-arg warning (boot.gd's
 // "unknown launch arg", the dev scripts' "unknown argument") and, when the caller names one,
 // whether the result file was written by THIS run. Used by tools/dev/run.mjs and tools/selftest.
-//   verdict({status, out, timedOut, durationMs}, {resultFile, startedAt, notes}) -> {ok, line, ...}
+//   verdict({status, out, timedOut, durationMs}, {resultFile, startedAt, notes, own}) -> {ok, line, ...}
 import { existsSync, statSync } from 'node:fs';
 import { SCRIPT_ERROR } from './godot.mjs';
 
 const UNKNOWN_ARG = /unknown (?:launch )?arg(?:ument)?\s+(\S+)/i;
+const BOOT_ARG = /unknown launch arg (--[^\s=]+)/;
 const LOCATION = /(res:\/\/[^\s():]+:\d+)/;
 const LABELS = { 1: 'fail', 2: 'usage', [-1]: 'never ran' };
 /** A result file stamped this long before the launch still counts. Linux stamps files from the kernel's
@@ -29,8 +30,11 @@ export function scriptErrors(out) {
   return found;
 }
 
-/** The args named by unknown-arg warnings, in order. */
-export const unknownArgs = (out) => String(out ?? '').split(/\r?\n/)
+/** The args named by unknown-arg warnings, in order. `own` are the flags the entry declares itself: an entry
+ *  that starts the main scene (city_frames) has boot.gd warn about each of them, since they are in no registry
+ *  row, although the entry reads them. Only boot's line is excused, never an entry's own "unknown argument". */
+export const unknownArgs = (out, own = []) => String(out ?? '').split(/\r?\n/)
+  .filter((l) => !own.includes(BOOT_ARG.exec(l)?.[1]))
   .map((l) => UNKNOWN_ARG.exec(l)?.[1]).filter(Boolean);
 
 /** 'fresh' | 'stale' | 'missing' for a result file against the launch time. */
@@ -47,10 +51,10 @@ function head(res, ok) {
 }
 
 /** {ok, line, scriptErrors, unknownArgs, result}. ok = exit 0, no timeout, no SCRIPT ERROR, no
- *  unknown arg and (when `resultFile` is given) a result written after `startedAt`. */
-export function verdict(res, { resultFile = null, startedAt = 0, notes = [] } = {}) {
+ *  unknown arg but the entry's `own` and (when `resultFile` is given) a result written after `startedAt`. */
+export function verdict(res, { resultFile = null, startedAt = 0, notes = [], own = [] } = {}) {
   const errors = scriptErrors(res.out);
-  const unknown = unknownArgs(res.out);
+  const unknown = unknownArgs(res.out, own);
   const result = resultFile ? resultState(resultFile, startedAt) : null;
   const ok = !res.timedOut && !res.stopped && res.status === 0 && !errors.length && !unknown.length && (!result || result === 'fresh');
   const first = errors[0];

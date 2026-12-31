@@ -94,3 +94,14 @@ static func first_wall_m(from: Vector2, dir: Vector2, push_out: Callable) -> flo
 			return m
 		m += WALL_PROBE_M
 	return INF
+
+
+## The lab lunges with it instead of firing it (a split row's weapon is a blade: the plasma sword).
+static func is_blade(table: SignatureKillTable, weapon: StringName) -> bool:
+	var row: SignatureKill = table.for_weapon(weapon)
+	return MeleeTable.weapon_ids().has(weapon) or (row != null and row.style == &"split")
+
+
+## A --sig-gun (not a gun of weapons.json) that is no blade and not the claw's shock either.
+static func is_unknown(table: SignatureKillTable, id: String) -> bool:
+	return not id.is_empty() and id != PlayerShock.WEAPON and not is_blade(table, StringName(id))

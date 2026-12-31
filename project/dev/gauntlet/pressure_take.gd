@@ -43,6 +43,7 @@ func open(id: String, seed_value: int) -> bool:
 	run.seed = seed_value
 	run.controls = &"wheel"
 	run.profile = &"average"
+	RunMemory.restore({})  # what a boss learned in the seed before
 	session = GauntletSession.open_street(Events, Data, run)
 	if session == null:
 		return false

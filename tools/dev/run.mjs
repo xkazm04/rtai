@@ -123,7 +123,7 @@ export async function main(argv, { runner = runGodot, out = console.log, err = c
   const log = join(logDir, `${name.slice(4)}-${stamp(startedAt)}.log`);
   writeFileSync(log, `# ${r.godotArgs.join(' ')}\n# ${describe(res)}\n${res.out}`);
   out(`run: log ${log}`);
-  const v = verdict(res, { resultFile: opts.result, startedAt, notes: [r.specNote] });
+  const v = verdict(res, { resultFile: opts.result, startedAt, notes: [r.specNote], own: r.spec ?? [] });
   out(v.line);
   if (v.ok) return 0;
   return res.status === 2 ? 2 : 1;

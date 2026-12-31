@@ -83,6 +83,7 @@ func _open(walking: bool) -> bool:
 	run.seed = 24
 	_input = DentPathInput.new()
 	_input.foe_kind = foe_kind
+	RunMemory.restore({})  # what a boss learned in the seed before
 	_session = GauntletSession.open_street(Events, Data, run, _input)
 	if _session == null:
 		return false

@@ -42,6 +42,7 @@ func play(seed_id: int, profile: StringName, waves_cap: int) -> Array[Dictionary
 
 
 func _open(seed_id: int, profile: StringName, waves_cap: int) -> Entry:
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var entry: Entry = Entry.new()
 	entry.run.seed = seed_id
 	entry.run.profile = profile

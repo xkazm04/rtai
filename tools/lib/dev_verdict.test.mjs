@@ -23,6 +23,16 @@ test('an unknown launch arg warning fails the run and is named', () => {
   assert.deepEqual(v.unknownArgs, ['--boss=servo']);
 });
 
+test('boot warning about a flag the entry declares itself is no fault; another flag, or the entry refusing its own, is', () => {
+  const boot = (arg) => `[WARN] boot: unknown launch arg ${arg} (ignored)`;
+  const own = ['--drive', '--drive-heat'];
+  const good = verdict({ status: 0, out: `${boot('--drive=chase')}\n${boot('--drive-heat=3')}` }, { own });
+  assert.equal(good.ok, true, good.line);
+  assert.ok(good.line.includes('unknown arg 0'), good.line);
+  assert.deepEqual(verdict({ status: 0, out: `${boot('--drive=chase')}\n${boot('--drivel=1')}` }, { own }).unknownArgs, ['--drivel=1']);
+  assert.equal(verdict({ status: 0, out: 'city_frames: unknown argument --drive=chase' }, { own }).ok, false);
+});
+
 test('a result file older than the launch is stale; a missing one is missing', () => {
   const file = join(tmp, 'old.json');
   writeFileSync(file, '{}');

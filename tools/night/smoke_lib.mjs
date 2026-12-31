@@ -51,9 +51,9 @@ export const crashed = (res) => CRASH.test(res.out ?? '') || (!res.timedOut && !
 
 /** One run judged: {state, first, at, scriptErrors, errors, warnings, unknown}. state: ok | CRASH | TIMEOUT |
  *  SCRIPT ERROR | REFUSED (the game refused a flag on the line) | EXIT <n> (a non-zero end with no script error). */
-export function judge(res, { expectExit = [0] } = {}) {
+export function judge(res, { expectExit = [0], own = [] } = {}) {
   const script = scriptErrors(res.out);
-  const unknown = unknownArgs(res.out);
+  const unknown = unknownArgs(res.out, own); // `own`: the flags the entry declares itself
   const all = pick(res.out, ENGINE_ERROR).filter((l) => !/SCRIPT ERROR/.test(l));
   const allWarnings = pick(res.out, WARNING);
   const machine = [...all, ...allWarnings].filter((l) => machineLine(res.out, l));

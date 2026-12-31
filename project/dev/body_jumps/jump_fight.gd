@@ -15,6 +15,7 @@ func _invalid_arg(_args: ArenaArgs) -> String:
 
 
 func _open_street(args: ArenaArgs) -> GauntletSession:
+	RunMemory.restore({})  # what a boss learned in the seed before
 	run.seed = seed_value
 	run.profile = &"average"
 	pilot = _bot()

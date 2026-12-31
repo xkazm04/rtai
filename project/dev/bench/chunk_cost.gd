@@ -7,6 +7,7 @@ extends SceneTree
 ## godot --path project -s res://dev/bench/chunk_cost.gd -- --arena=city --bot=rivet --view=tilt70
 ##   --out=C:/.../cost_tilt70.json   (wall-clock: label CONTENDED unless bench.lock was held)
 
+const KNOWN_FLAGS: PackedStringArray = ["--frames", "--out"]
 const MAIN: String = "res://boot/main.tscn"
 
 var _frames: int = 1800

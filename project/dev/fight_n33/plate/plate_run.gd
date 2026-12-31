@@ -8,6 +8,7 @@ const Entry = preload("res://dev/gauntlet/gauntlet.gd")
 
 ## The gauntlet's own street, view and cast (as Entry._open_view builds them), bot-driven.
 static func open(host: Node, seed_id: int, profile: StringName) -> Entry:
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var e: Entry = Entry.new()
 	e.run.seed = seed_id
 	e.run.profile = profile
