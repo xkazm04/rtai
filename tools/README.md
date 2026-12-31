@@ -632,6 +632,19 @@ the bake, or `node tools/dev/wt_init.mjs .` to copy one), before Godot starts. *
 alone:** the exe must exist, be non-empty and be written by this run, or it says `wrote no`, `empty`
 or `did not rewrite`.
 
+## tools/export/look.mjs: play the release build, and the editor's build the same way
+
+```
+node tools/export/look.mjs --exe=build/export/windows-test/RTAI-test.exe --out=build/look/a --seconds=40 --keys=2000:5 --shots=9000
+node tools/export/look.mjs --editor --out=build/look/b --scene=res://dev/arena/arena.tscn --take=1500+61 -- --boss=kronk --bot=boss --seed=3
+```
+
+A release template refuses a scene argument and has no `-s` script, but it reads an `override.cfg` beside the exe, as the
+editor's build reads one beside `project.godot`. The tool writes one (the scene, and `look_probe.gd` as one more autoload) and
+removes it afterwards. The probe presses keys, holds the stick of a car, saves pictures and writes when the first frame was drawn
+and the first step made, and every frame's time. `--take` saves the same ticks of both builds as jpg. `windows-test` is the
+preset to export for it: it ships the modes of the test menu. **Refuses:** an `override.cfg` that is there already.
+
 ## Stop at the first script error (`tools/dev/run.mjs`, `tools/film/film.mjs`)
 
 ```
