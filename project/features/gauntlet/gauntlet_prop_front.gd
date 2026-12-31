@@ -34,9 +34,14 @@ static func mount(layer: Node, floor_view: GauntletFloor) -> void:
 	if not on() or not ViewMode.shared().occlude:
 		return
 	var front: GauntletPropFront = GauntletPropFront.new()
+	front._street = floor_view.street
+	put(front, layer, floor_view)
+
+
+## `front` over the bodies on `layer`, and the copy it pastes from under them.
+static func put(front: GauntletPropFront, layer: Node, floor_view: ArenaFloorView) -> void:
 	front._floor = floor_view
 	front._layer = layer
-	front._street = floor_view.street
 	front.name = &"gauntlet_prop_front"
 	front.scale = floor_view.scale
 	var paste: ShaderMaterial = ShaderMaterial.new()
@@ -64,13 +69,22 @@ func _draw() -> void:
 			continue
 		done[h.prop] = true
 		for line: PackedVector2Array in cut_of(h.area, h.prop, h.area):
-			draw_colored_polygon(line, Color(Color.WHITE, COVER))
+			draw_colored_polygon(line, Color(Color.WHITE, strength(h.prop)))
+
+
+## How much of a body behind `_p` it takes away.
+func strength(_p: ArenaStation.Prop) -> float:
+	return COVER
 
 
 func hits() -> Array[Hit]:
-	if _of != _street.window or _view != ViewMode.revision:
+	if _stale():
 		_lay()
 	return super.hits()
+
+
+func _stale() -> bool:
+	return _of != _street.window or _view != ViewMode.revision
 
 
 ## Where the window's pieces are drawn (m).
