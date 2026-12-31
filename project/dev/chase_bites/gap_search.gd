@@ -14,20 +14,9 @@ const GOES_MPS: float = 3.0
 const AIR_M: float = 0.08
 const TURNS: int = 24
 const LAG: float = 1.15  ## the wheel takes a moment to come round
-const EDGE: PackedVector2Array = [
-	Vector2(2.3, 0.95),
-	Vector2(2.3, 0.0),
-	Vector2(2.3, -0.95),
-	Vector2(1.1, 0.95),
-	Vector2(1.1, -0.95),
-	Vector2(0.0, 0.95),
-	Vector2(0.0, -0.95),
-	Vector2(-1.1, 0.95),
-	Vector2(-1.1, -0.95),
-	Vector2(-2.3, 0.95),
-	Vector2(-2.3, 0.0),
-	Vector2(-2.3, -0.95)
-]
+## Where the hull is held against solid cells: along it, and across.
+const ALONG: PackedFloat64Array = [2.3, 1.1, 0.0, -1.1, -2.3]
+const ACROSS: PackedFloat64Array = [0.95, 0.0, -0.95]
 
 
 ## A car near him.
@@ -78,6 +67,34 @@ static func out_of(
 	return g
 
 
+## The one stick that takes `b` furthest, up to OUT_M, before something stops it: gear, wheel, m.
+static func best_stick(b: VehicleBody, svc: VehicleService) -> Vector3:
+	var g: GapSearch = GapSearch.new()
+	g._svc = svc
+	for c: Car in around(b, svc):
+		if c.mps < GOES_MPS:
+			g._cars.append_array([c.at, c.head])
+	var turn: float = b.profile.steer_rate / (VehicleTuning.active().steer_full_v * LAG)
+	var best: Vector3 = Vector3(-1.0, 0.0, -1.0)
+	for gear: float in [1.0, -1.0]:
+		for wheel: float in [0.0, -1.0, 1.0]:
+			g._pos = [b.pos]
+			g._head = [b.head]
+			g._by = [Vector2.ZERO]
+			g._cost = [0]
+			g._from = [-1]
+			g._seen.clear()
+			while g._pos.size() <= int(OUT_M):
+				var at: int = g._pos.size() - 1
+				g._drive(at, Vector2(gear, wheel), turn)
+				if g._pos.size() == at + 1:
+					break
+			if g._pos.size() - 1 > best.z:
+				best = Vector3(gear, wheel, g._pos.size() - 1)
+	g._svc = null
+	return best
+
+
 ## Every car near `b`.
 static func around(b: VehicleBody, svc: VehicleService) -> Array[Car]:
 	var out: Array[Car] = []
@@ -98,11 +115,10 @@ func _search(b: VehicleBody) -> void:
 	_add(b.pos, b.head, Vector2(signf(vf) if absf(vf) > 0.5 else 0.0, 0.0), Vector2i(-1, 0))
 	var f: int = 0
 	while f < _rows.size() and _pos.size() < NODES:
-		var k: int = -1
 		if _rows[f].is_empty():
 			f += 1
 			continue
-		k = _rows[f].pop_back()
+		var k: int = _rows[f].pop_back()
 		if _pos[k].distance_to(b.pos) >= OUT_M:
 			_keep(k)
 			return
@@ -176,8 +192,9 @@ func _air(at: Vector2, head: Vector2) -> float:
 
 func _solid(at: Vector2, head: Vector2) -> bool:
 	var right: Vector2 = Vector2(-head.y, head.x)
-	for e: Vector2 in EDGE:
-		var q: Vector2 = at + head * e.x + right * e.y
-		if _svc.world.solid(q.x, q.y):
-			return true
+	for a: float in ALONG:
+		for s: float in ACROSS:
+			var q: Vector2 = at + head * a + right * s
+			if _svc.world.solid(q.x, q.y):
+				return true
 	return false

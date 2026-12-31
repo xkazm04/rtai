@@ -134,7 +134,7 @@ func _step(tick: int) -> void:
 	if block_men != null:
 		roadblock.follow.seated = city.body != null and not city.body.on
 		block_men.step(city.sim, lv, city.target)
-	hold_fire.step(city.sim, tune, block_men)
+	hold_fire.step(city.sim, tune, block_men, city.target)
 	@warning_ignore("return_value_discarded")
 	roadblock.step(city.sim, tick, lv, city.target)
 

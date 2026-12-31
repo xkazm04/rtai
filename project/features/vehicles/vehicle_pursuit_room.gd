@@ -13,6 +13,7 @@ extends RefCounted
 const HALF: Vector2 = Vector2(2.43, 1.05)
 const AIR_M: float = 0.25
 const STANDS_MPS: float = 2.0
+const REST_MPS: float = 0.5  ## any other car counts only while it stands
 const SLOW_MPS: float = 8.0  ## a street police car slower than this counts too, as it drives
 ## This near it looks straight ahead as well: along a kerb a car does not go where its wheel says.
 const BESIDE_M: float = 0.6
@@ -22,15 +23,18 @@ const STEP_M: float = 0.5
 const CREEP_MPS: float = 0.4
 
 
-## The stick in `d` for cruiser `b`, braked in time for a police car that stands in its way.
-static func ease(d: VehiclePursuitDrive, b: VehicleBody, svc: VehicleService) -> void:
+## The stick in `d` for cruiser `b`, braked in time for a police car that stands in its way; `all`:
+## for any car that does (--chase-bites-n45, on its way to a place round Rivet).
+static func ease(
+	d: VehiclePursuitDrive, b: VehicleBody, svc: VehicleService, all: bool = false
+) -> void:
 	var vf: float = b.vel.dot(b.head)
 	var way: float = signf(vf) if absf(vf) > CREEP_MPS else signf(d.throttle)
 	if way == 0.0 or d.handbrake:
 		return
 	var v: float = absf(vf)
 	var reach: float = v * v / (2.0 * BRAKE_MPS2) + v * LAG_S + STEP_M
-	var near: PackedVector2Array = _near(b, svc, reach + HALF.x * 2.0 + SLOW_MPS)
+	var near: PackedVector2Array = _near(b, svc, reach + HALF.x * 2.0 + SLOW_MPS, all)
 	if near.is_empty():
 		return
 	var turn: float = _yaw(b, d.steer, v) * way
@@ -43,17 +47,20 @@ static func ease(d: VehiclePursuitDrive, b: VehicleBody, svc: VehicleService) ->
 
 
 ## The police cars near `b` that stand, and the street's slow ones: place, heading and velocity,
-## three entries a car.
-static func _near(b: VehicleBody, svc: VehicleService, reach: float) -> PackedVector2Array:
+## three entries a car. `all`: every car that does, but Rivet's.
+static func _near(
+	b: VehicleBody, svc: VehicleService, reach: float, all: bool = false
+) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
 	var recs: PackedFloat64Array = svc.world.cars_near(b.pos, reach)
 	for r: int in range(0, recs.size(), VehicleWorld.CAR_STRIDE):
-		if recs[r + 1] > 0.5 and recs[r + 6] < SLOW_MPS:
+		var least: float = SLOW_MPS if recs[r + 1] > 0.5 else (REST_MPS if all else 0.0)
+		if recs[r + 6] < least:
 			var head: Vector2 = Vector2(recs[r + 4], recs[r + 5])
 			out.append_array([Vector2(recs[r + 2], recs[r + 3]), head, head * recs[r + 6]])
 	for o: VehicleBody in svc.cars:
-		var police: bool = o != b and o != svc.driving and o.art == VehiclePursuit.ART
-		if police and o.speed() < STANDS_MPS and o.pos.distance_to(b.pos) < reach:
+		var counts: bool = o != b and o != svc.driving and (all or o.art == VehiclePursuit.ART)
+		if counts and o.speed() < STANDS_MPS and o.pos.distance_to(b.pos) < reach:
 			out.append_array([o.pos, o.head, Vector2.ZERO])
 	return out
 
