@@ -5565,6 +5565,24 @@
         "on"
       ]
     },
+    "survival_look_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 survival-look",
+      "default": "off",
+      "flag": "--survival-look-n45",
+      "kind": "experiment",
+      "lane": "n45-survival-look",
+      "note": "Survival: the camera stops at the yard's edge, a hand of cards is never three bare percentages, and a run ends with his fall, a card that names what felled him, and Retry.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "sweep_form": {
       "added": "2026-12-02",
       "area": "03",

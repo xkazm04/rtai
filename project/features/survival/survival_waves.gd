@@ -33,6 +33,15 @@ func _init(yard: SurvivalYard, breather: bool = true) -> void:
 	)
 
 
+func setup(stage: ArenaStage, ctx: WorldContext) -> void:
+	var look: bool = LaunchArgs.on(SurvivalCamera.FLAG)  # n45 survival-look
+	if look and walk_in != null:
+		walk_in = SurvivalWalkIn.new(_bounds)
+	super.setup(stage, ctx)
+	if look:
+		draw = SurvivalDraw.new(ctx.rng)
+
+
 func step(stage: ArenaStage, tick: int) -> void:
 	var rivet: Fighter = stage.arena.rivet
 	var inside: Rect2 = _bounds.grow(-rivet.radius_m)
@@ -69,6 +78,16 @@ func write_state(out: StreamPeerBuffer) -> void:
 
 func resting() -> bool:
 	return _rest_left > 0 and not done and pending.is_empty()
+
+
+## Foes of the waves on the field who still stand or have yet to come.
+func foes_left() -> int:
+	var count: int = 0
+	for wave: GauntletLiveWave in _live:
+		count += wave.remaining()
+		for foe: Fighter in wave.members:
+			count += int(foe.alive())
+	return count
 
 
 func _capacity() -> int:
