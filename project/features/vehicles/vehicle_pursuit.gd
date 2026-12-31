@@ -45,6 +45,8 @@ var head_in: VehiclePursuitHeadIn = VehiclePursuitHeadIn.new()  # d40: the flank
 var way_back: VehiclePursuitBack = VehiclePursuitBack.fitted()
 ## n45 (--chase-bites-n45): the pack's plan: cut him off, lead him, stop round him (null: off).
 var plan: VehiclePursuitPlan = VehiclePursuitPlan.fitted()
+## n45 (--they-come-n45): they drive on to him when he is on foot (null: off).
+var on_foot: VehiclePursuitFoot = VehiclePursuitFoot.fitted()
 ## The tick each stalled cruiser runs again.
 var stall_until: Dictionary[int, int] = {}
 ## Cruisers sent and stalls so far (evidence and tests).
@@ -84,7 +86,9 @@ func track(svc: VehicleService) -> void:
 		_read(b, svc, rivet)
 	if p != null:
 		_episode -= head_in.step(self, svc, p)
-	if level >= FROM_LEVEL:
+	if on_foot != null:
+		on_foot.step(self, svc)
+	if level >= FROM_LEVEL or (p == null and on_foot != null and level > 0):
 		crew.step(self, svc, rivet)
 	if plan != null:
 		plan.step(self, svc)
@@ -102,6 +106,9 @@ func drive(b: VehicleBody, svc: VehicleService) -> bool:
 	var d: VehiclePursuitDrive = drive_by
 	d.throttle = 0.0
 	d.steer = 0.0
+	if p == null and on_foot != null:
+		on_foot.steer(d, self, b, svc)
+		return true
 	d.handbrake = p == null or level < FROM_LEVEL or stalled(b.id)
 	if not d.handbrake:
 		var flank: bool = cars.find(b.id) > 0
@@ -145,6 +152,8 @@ func fresh(id: int) -> void:
 		way_back.forget(id)
 	if plan != null:
 		plan.forget(id)
+	if on_foot != null:
+		on_foot.forget(id)
 
 
 static func body(svc: VehicleService, id: int) -> VehicleBody:
@@ -173,6 +182,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		way_back.write_state(out)
 	if plan != null:
 		plan.write_state(out)
+	if on_foot != null:
+		on_foot.write_state(out)
 
 
 ## One cruiser after its step: a nose hit stalls it; a clear line to Rivet is a sighting.
@@ -218,6 +229,11 @@ func _send(svc: VehicleService, p: VehicleBody) -> void:
 	var b: VehicleBody = svc.spawn_parked(KIND, at, trail[back + 1] - at, ART)
 	b.vel = b.head * SPAWN_MPS
 	_join(b.id, dropped + back + 1)
+
+
+## A police car of the street hunts too (n45, VehiclePursuitFoot).
+func join(id: int) -> void:
+	_join(id, trail_end())
 
 
 func _join(id: int, at: int) -> void:

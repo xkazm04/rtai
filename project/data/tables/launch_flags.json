@@ -5501,6 +5501,24 @@
         "on"
       ]
     },
+    "they_come_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 they-come",
+      "default": "off",
+      "flag": "--they-come-n45",
+      "kind": "experiment",
+      "lane": "n45-they-come",
+      "note": "When Rivet is wanted and on foot, police cars that hunt him drive on by the road to where they last saw him, stop and let their officers out; a police car that drives past him and sees him stops.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "throne_n41": {
       "added": "2026-12-16",
       "area": "03",
