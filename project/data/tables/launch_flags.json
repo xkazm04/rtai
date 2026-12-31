@@ -2943,6 +2943,24 @@
         "on"
       ]
     },
+    "king_behind_n45": {
+      "added": "2026-12-31",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 king-behind",
+      "default": "off",
+      "flag": "--king-behind-n45",
+      "kind": "experiment",
+      "lane": "n45-king-behind",
+      "note": "In a boss fight who stands nearer is drawn nearer: no parked car is painted over a boss, his guard or Rivet who stands before it, and nobody behind a car over it; drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "king_cars_n45": {
       "added": "2026-12-30",
       "area": "03",
