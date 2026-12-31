@@ -149,6 +149,9 @@ func test_the_prologue_is_left_alone() -> void:
 	var session: ArenaSession = ArenaSession.open(Events, Data, 1)
 	assert_not_null(session.stage.arena.squad_ai.in_picture, "an arena")
 	session.close()
+	var map: GuardRouteMap = GuardRouteMap.new(Rect2(-40, -40, 80, 80), [], null, 0.45)
+	assert_not_null(GauntletStreet.StreetSquad.new(map).in_picture, "survival, the gauntlet")
+	assert_not_null(SquadInPicture.squad(map).in_picture, "the free city")
 	var game: PrologueGame = PROLOGUE.instantiate() as PrologueGame
 	add_child(game)
 	game.boot()

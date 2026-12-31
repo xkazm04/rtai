@@ -29,6 +29,10 @@ class StreetSquad:
 	var rifle_lead: float = GuardBrain.street_rifle_lead()
 	var orders: RouteOrders = null  # n43 run: a caller holds his post, a broken wave runs off
 
+	func _init(map: GuardRouteMap) -> void:
+		super(map)
+		in_picture = SquadInPicture.shipped()
+
 	func _ranged(
 		mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberGenerator
 	) -> Shot:
