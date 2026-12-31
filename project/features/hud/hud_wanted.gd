@@ -3,8 +3,10 @@ extends Node2D
 ## n45 wanted-sign (--wanted-sign-n45): the free-roam city says that Rivet is wanted. Quest 1 has
 ## its wanted signs under the headline; the city has no headline, so they hang on a small paper of
 ## their own in that corner (mounted by boot/roam_world.gd only). It comes down when he is wanted,
-## nods once when the level changes, goes thin when he is getting away (the level has been cooling
-## for a while: CityHeat.held) and leaves when it is over. It steps on the stage's tick. View only.
+## nods once when the level changes and leaves when it is over. Two looks that must not be mixed up:
+## getting away (the level has been cooling for a while: CityHeat.held) turns the blue of the signs
+## to grey ink on a whole sheet; somebody under the paper makes the sheet alone see-through, word
+## and signs stay whole. It steps on the stage's tick. View only.
 
 const FLAG: String = "--wanted-sign-n45"
 const LABEL_KEY: StringName = &"HUD__WANTED"
@@ -24,13 +26,15 @@ const NOD_TICKS: int = 28
 const NOD_PX: float = 18.0
 const NOD_TILT: float = 0.05
 const POP_K: float = 0.4
-## Hunted by nobody for this long it goes thin; one look at him makes it solid again. A level falls
-## in 10 to 25 s: in a chase by car the police lose him for up to 4.5 s and still come.
+## Hunted by nobody for this long the signs go grey; one look at him makes them blue again. A level
+## falls in 10 to 25 s: in a chase by car the police lose him for up to 4.5 s and still come.
 const UNSEEN_TICKS: int = 300
-## Only the paper goes this thin; the word and the signs on it stay readable.
-const THIN_A: float = 0.45
-const SIGN_A: float = 0.8
-const THIN_WAY_TICKS: float = 12.0
+const GREY_WAY_TICKS: float = 12.0
+## The empty sign's cream times this is the grey one.
+const GREY_INK: Color = Color(0.5, 0.5, 0.52)
+## The edge of paper that the word and the signs keep when the sheet under them goes see-through.
+const EDGE_PX: int = 8
+const EDGE_SIGN_PX: float = 2.0
 
 ## The level now, whether they hunt him, the stage's tick; who is under a rect (HudSeeCalm).
 var level_of: Callable = func() -> int: return 0
@@ -46,7 +50,8 @@ var level: int = 0
 var changed: int = -1
 ## 0 = gone, 1 = hanging.
 var presence: float = 0.0
-var thin: float = 1.0
+## 0 = they hunt him (blue signs), 1 = he is getting away (grey ones).
+var grey: float = 0.0
 var see: HudSeeCalm = HudSeeCalm.new()
 var _nod: int = 0
 var _over: int = 0
@@ -95,17 +100,16 @@ func step(now: int, hunted: bool, ticks: int) -> void:
 		changed = maxi(now, level) - 1
 		_nod = NOD_TICKS
 		_over = OVER_TICKS if now == 0 else 0
+		_unseen = 0 if now > level else _unseen
 		level = now
 	_unseen = 0 if hunted else _unseen + ticks
 	var hang: bool = level > 0 or _over > 0
 	var way: float = float(ticks) / (IN_TICKS if hang else OUT_TICKS)
 	presence = move_toward(presence, 1.0 if hang else 0.0, way)
-	# A change is always told solid, also one that comes because he got away.
-	var faint: bool = _unseen >= UNSEEN_TICKS and _nod == 0 and level > 0
-	var step_a: float = (1.0 - THIN_A) * float(ticks) / THIN_WAY_TICKS
-	thin = move_toward(thin, THIN_A if faint else 1.0, step_a)
+	var away: float = 1.0 if _unseen >= UNSEEN_TICKS else 0.0
+	grey = move_toward(grey, away, float(ticks) / GREY_WAY_TICKS)
 	if not shown():
-		thin = 1.0
+		grey = 0.0
 		changed = -1
 
 
@@ -145,7 +149,7 @@ func _process(_delta: float) -> void:
 	var off: Vector3 = sway()
 	position = rest.get_center() + Vector2(off.x, off.y)
 	rotation = off.z
-	modulate = Color(1.0, 1.0, 1.0, minf(presence * 3.0, 1.0) * see.alpha)
+	modulate = Color(1.0, 1.0, 1.0, minf(presence * 3.0, 1.0))
 	queue_redraw()
 
 
@@ -155,22 +159,39 @@ func _draw() -> void:
 	var art: HudArt = HudPaper.art()
 	var sheet: Texture2D = art.texture(art.memo_art)
 	var paper: Rect2 = HudView.paper_of(words)
-	HudView.nine(self, sheet, paper, art.memo_margin_px, art.memo_scale, Color(Color.WHITE, thin))
-	var a: float = remap(thin, THIN_A, 1.0, SIGN_A, 1.0)
-	var ink: Color = Color(UiTheme.INK, a)
-	var at: Vector2 = Vector2(-_label_w() * 0.5, words.position.y + LABEL_Y)
-	var font: Font = ThemeDB.fallback_font
-	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
-	draw_string_outline(font, at, Loc.t(LABEL_KEY), left, -1, LABEL_PX, 2, ink)  # bold
-	draw_string(font, at, Loc.t(LABEL_KEY), left, -1, LABEL_PX, ink)
+	HudView.nine(
+		self, sheet, paper, art.memo_margin_px, art.memo_scale, Color(Color.WHITE, see.alpha)
+	)
+	# The edge is there only as far as the sheet is not: on a whole sheet it is not seen.
+	var edge: Color = Color(UiTheme.PAPER, (1.0 - see.alpha) / (1.0 - HudSee.SEE_A))
+	_word(Vector2(-_label_w() * 0.5, words.position.y + LABEL_Y), edge)
 	var first: float = -(level_max - 1) * PIP_STEP * 0.5
 	for i: int in level_max:
-		var id: StringName = &"wanted_pip_police" if i < level else &"wanted_pip_empty"
-		var c: Vector2 = Vector2(first + i * PIP_STEP, words.position.y + PIPS_Y + PIP_PX * 0.5)
-		var size: Vector2 = Vector2.ONE * PIP_PX * pip_k(i)
-		draw_texture_rect(
-			art.texture(id), Rect2(c - size * 0.5, size), false, Color(Color.WHITE, a)
-		)
+		_pip(i, Vector2(first + i * PIP_STEP, words.position.y + PIPS_Y + PIP_PX * 0.5), edge)
+
+
+func _word(at: Vector2, edge: Color) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var left: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT
+	var word: String = Loc.t(LABEL_KEY)
+	if edge.a > 0.0:
+		draw_string_outline(font, at, word, left, -1, LABEL_PX, EDGE_PX, edge)
+	draw_string_outline(font, at, word, left, -1, LABEL_PX, 2, UiTheme.INK)  # bold
+	draw_string(font, at, word, left, -1, LABEL_PX, UiTheme.INK)
+
+
+func _pip(i: int, c: Vector2, edge: Color) -> void:
+	var art: HudArt = HudPaper.art()
+	var size: Vector2 = Vector2.ONE * PIP_PX * pip_k(i)
+	var r: Rect2 = Rect2(c - size * 0.5, size)
+	if edge.a > 0.0:
+		draw_circle(c, size.x * 0.5 + EDGE_SIGN_PX, edge, true, -1.0, true)
+	if i >= level:
+		draw_texture_rect(art.texture(&"wanted_pip_empty"), r, false)
+		return
+	draw_texture_rect(art.texture(&"wanted_pip_police"), r, false)
+	if grey > 0.0:
+		draw_texture_rect(art.texture(&"wanted_pip_empty"), r, false, Color(GREY_INK, grey))
 
 
 static func _label_w() -> float:

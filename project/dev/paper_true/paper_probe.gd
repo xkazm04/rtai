@@ -3,10 +3,10 @@ extends Node
 ## chase scene as its child and steps two papers (HudWanted) beside it, tick by tick: `seen` asks
 ## what the paper asked before (CityHeat.seen), `held` what the level itself asks (its cooling
 ## clock stands). Reads, never steers. Counted in ticks while he is wanted:
-##   thin        the paper is less than whole
+##   thin        the signs are less than whole and blue: see-through, or grey (n45 paper-see)
 ##   thin_aimed  of these, an officer fired, or a blow took health, within the last second
 ## `drawn` is the game's own paper, there only in a run with a window (tools/film/take.mjs over this
-## scene films and counts in one run): less than whole for whatever reason, a body under it too.
+## scene films and counts in one run); `sheet` its sheet alone, see-through for a body under it.
 ## `spans`: every thin stretch: [paper, from, to, aimed, in a car, metres to the nearest cruiser].
 ## Usage: node tools/dev/run.mjs paper_probe --fixed-fps=60 --paper-out=<abs .json>
 ##   [--paper-scene=chase|city] [--paper-until=<tick>] [--paper-wall=<s>] -- <the scene's flags>
@@ -57,8 +57,8 @@ func _ready() -> void:
 	_stage.arena.damaged.connect(_on_damaged)
 	for node: Node in _world.find_children("HudWanted", "", true, false):
 		_drawn = node as HudWanted
-	for id: String in ["seen", "held", "drawn"]:
-		if id != "drawn":
+	for id: String in ["seen", "held", "drawn", "sheet"]:
+		if id in ["seen", "held"]:
 			_papers[id] = HudWanted.new()
 		_count["thin " + id] = 0
 		_count["thin_aimed " + id] = 0
@@ -100,10 +100,11 @@ func _look(now: int, ticks: int) -> void:
 	_count["aimed"] += aimed if level > 0 else 0
 	for id: String in _papers:
 		_papers[id].step(level, _heat.seen if id == "seen" else _held(), ticks)
-		_note(id, level > 0 and _papers[id].thin < 1.0, ticks, aimed)
+		_note(id, level > 0 and _papers[id].grey > 0.0, ticks, aimed)
 	if _drawn != null:
-		var whole: float = minf(_drawn.thin, _drawn.modulate.a)
-		_note("drawn", level > 0 and _drawn.visible and whole < 1.0, ticks, aimed)
+		var up: bool = level > 0 and _drawn.visible
+		_note("drawn", up and (_drawn.grey > 0.0 or _drawn.modulate.a < 1.0), ticks, aimed)
+		_note("sheet", up and _drawn.see.alpha < 1.0, ticks, aimed)
 
 
 func _note(id: String, thin: bool, ticks: int, aimed: int) -> void:

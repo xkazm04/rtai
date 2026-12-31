@@ -1,6 +1,6 @@
 extends GutTest
 ## n45 wanted-sign: the free-roam paper with the wanted signs (HudWanted): there only while he is
-## wanted, one nod a change, thin only after a while unseen, and nowhere but in free roam.
+## wanted, one nod a change, grey signs only after a while unseen, and nowhere but in free roam.
 
 
 func _run(w: HudWanted, level: int, seen: bool, ticks: int) -> void:
@@ -57,29 +57,51 @@ func test_reduced_motion_does_not_nod() -> void:
 	assert_eq(w.pip_k(1), 1.0)
 
 
-func test_thin_only_after_a_while_unseen_and_solid_at_a_change() -> void:
+func test_grey_only_after_a_while_unseen_and_blue_at_one_look() -> void:
 	var w: HudWanted = _sign()
 	_run(w, 2, true, 100)
 	for i: int in 20:  # out of sight and in again: it does not flicker
 		_run(w, 2, false, HudWanted.UNSEEN_TICKS - 1)
-		assert_eq(w.thin, 1.0)
+		assert_eq(w.grey, 0.0)
 		_run(w, 2, true, 1)
-	_run(w, 2, false, HudWanted.UNSEEN_TICKS + int(HudWanted.THIN_WAY_TICKS))
-	assert_almost_eq(w.thin, HudWanted.THIN_A, 0.001)
-	_run(w, 1, false, int(HudWanted.THIN_WAY_TICKS))
-	assert_almost_eq(w.thin, 1.0, 0.001, "the drop is told solid")
-	_run(w, 1, false, HudWanted.NOD_TICKS + int(HudWanted.THIN_WAY_TICKS))
-	assert_almost_eq(w.thin, HudWanted.THIN_A, 0.001)
-	_run(w, 1, true, int(HudWanted.THIN_WAY_TICKS))
-	assert_almost_eq(w.thin, 1.0, 0.001)
+	var way: int = int(HudWanted.GREY_WAY_TICKS) + 1
+	_run(w, 2, false, HudWanted.UNSEEN_TICKS + way)
+	assert_almost_eq(w.grey, 1.0, 0.001)
+	_run(w, 1, false, way)
+	assert_almost_eq(w.grey, 1.0, 0.001, "a level that falls is no new look at him")
+	_run(w, 1, true, way)
+	assert_almost_eq(w.grey, 0.0, 0.001)
+
+
+func test_it_comes_blue_after_a_long_quiet() -> void:
+	var w: HudWanted = _sign()
+	_run(w, 0, false, HudWanted.UNSEEN_TICKS * 2)
+	_run(w, 1, false, 30)
+	assert_eq(w.grey, 0.0)
+
+
+func test_an_officer_under_it_thins_the_sheet_and_not_the_signs() -> void:
+	var w: HudWanted = _sign()
+	add_child(w)
+	var at: Array[int] = [0]
+	w.tick_of = func() -> int: return at[0]
+	w.level_of = func() -> int: return 3
+	w.hunted_of = func() -> bool: return true
+	w.under_of = func(_paper: Rect2) -> Vector2: return Vector2(0.0, 1.0)
+	for i: int in 60:
+		at[0] += 1
+		w._process(0.0)
+	assert_almost_eq(w.see.alpha, HudSee.SEE_A, 0.001, "the sheet gives way")
+	assert_eq(w.modulate.a, 1.0, "the word and the signs do not")
+	assert_eq(w.grey, 0.0, "and nothing says that he is getting away")
 
 
 func test_a_gap_in_a_chase_by_car_is_no_escape() -> void:
 	var w: HudWanted = _sign()
 	_run(w, 3, true, 100)
 	_run(w, 3, false, 270)  # the longest one counted, seed 4
-	assert_eq(w.thin, 1.0)
-	assert_lt(HudWanted.UNSEEN_TICKS, 600, "thin before the quickest level falls")
+	assert_eq(w.grey, 0.0)
+	assert_lt(HudWanted.UNSEEN_TICKS, 600, "grey before the quickest level falls")
 
 
 func test_a_held_frame_moves_nothing() -> void:
