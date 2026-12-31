@@ -16,6 +16,8 @@ const AFTER: int = 120  ## no count of a tail before the police had this long to
 var boxes: Array[Dictionary] = []
 var pairs: int = 0
 var pair_ticks: int = 0
+var mixed: int = 0  ## a police car and one that is none, in each other
+var mixed_ticks: int = 0
 var wall_ticks: int = 0
 var run_over: int = 0
 var alone: int = 0
@@ -24,6 +26,7 @@ var _alone: int = 0
 var _met: bool = false
 var _box: Dictionary = {}
 var _at: Vector2 = Vector2.ZERO
+var _in_mixed: Dictionary[Vector2i, bool] = {}
 var _in: Dictionary[Vector2i, bool] = {}
 
 
@@ -43,6 +46,7 @@ func see(chase: CarChase, tick: int) -> void:
 	alone = maxi(alone, _alone)
 	_boxed(car, near, tick)
 	_cars(chase.cars, police)
+	_mixed(chase.cars, police)
 
 
 func close() -> void:
@@ -55,6 +59,8 @@ func to_dict() -> Dictionary:
 		"alone_s": snappedf(alone / 60.0, 0.1),
 		"pairs": pairs,
 		"pair_s": snappedf(pair_ticks / 60.0, 0.1),
+		"mixed": mixed,
+		"mixed_s": snappedf(mixed_ticks / 60.0, 0.1),
 		"wall_s": snappedf(wall_ticks / 60.0, 0.1),
 		"run_over": run_over,
 	}
@@ -118,3 +124,21 @@ func _cars(svc: VehicleService, police: Array[VehicleBody]) -> void:
 		pairs += 0 if _in.has(key) else 1
 	pair_ticks += now.size()
 	_in = now
+
+
+## Police cars standing in cars that are none, his own left out.
+func _mixed(svc: VehicleService, police: Array[VehicleBody]) -> void:
+	var now: Dictionary[Vector2i, bool] = {}
+	if svc.driving == null:
+		return
+	for a: VehicleBody in police:
+		for c: GapSearch.Car in GapSearch.around(a, svc):
+			if c.police or c.id == svc.driving.id:
+				continue
+			var o: VehicleBody = VehicleBody.new(c.id, svc.driving.profile, c.at, c.head)
+			if CruiserLooseTally.inside(a, o):
+				now[Vector2i(a.id, o.id)] = true
+	for key: Vector2i in now:
+		mixed += 0 if _in_mixed.has(key) else 1
+	mixed_ticks += now.size()
+	_in_mixed = now

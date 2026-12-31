@@ -5,6 +5,8 @@ extends RefCounted
 ## taken: a metre against the traffic counts WRONG times, a car that stands in the lane as BLOCK
 ## cells, and a start against the car's nose TURN cells, so it goes round a block rather than turn
 ## on the spot. Whole numbers only: a replay reproduces it.
+## A whole search looks at up to 3,700 cells (4 ms at worst), so it is spread over ticks: `ask`,
+## then `go` with so many cells a tick until it is `done`. `find` does it in one go.
 
 const CELL_M: float = 4.0
 const HALF: int = 30  ## the window: so many cells each way from the car
@@ -14,28 +16,51 @@ const WRONG: int = 5
 const BLOCK: int = 16
 const TURN: int = 24
 const SIDEWAYS: int = 4
+const PASSED_M: float = 4.5
 const GOAL_M: float = 24.0  ## no lane this near the place: there is no way to it
 const STEPS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 
+var done: bool = false
+var found: PackedVector2Array = PackedVector2Array()  ## once done; empty: there is none
+var to: Vector2 = Vector2.INF
 var _svc: VehicleService = null
 var _from: Vector2i = Vector2i.ZERO
+var _goal: Vector2i = Vector2i.ZERO
+var _head: Vector2 = Vector2.RIGHT
+var _cost: Dictionary[Vector2i, int] = {}
+var _back: Dictionary[Vector2i, Vector2i] = {}
+var _rows: Array[Array] = []
+var _row: int = 0
+var _next: int = 0
 var _blocked: Dictionary[Vector2i, bool] = {}
 var _open: Dictionary[Vector2i, bool] = {}
 
 
 ## The lane centres from `b` to the lane nearest to `to`; empty: no way.
-static func find(svc: VehicleService, b: VehicleBody, to: Vector2) -> PackedVector2Array:
+static func find(svc: VehicleService, b: VehicleBody, p_to: Vector2) -> PackedVector2Array:
+	var w: VehiclePursuitWay = ask(svc, b, p_to)
+	w.go(SIDE * SIDE * STEPS.size())
+	return w.found
+
+
+## A search from where `b` is now, not yet begun. `line`: the cars it stops behind (their ids), not
+## goes round.
+static func ask(
+	svc: VehicleService, b: VehicleBody, p_to: Vector2, line: Array[int] = []
+) -> VehiclePursuitWay:
 	var w: VehiclePursuitWay = VehiclePursuitWay.new()
 	w._svc = svc
-	var start: Vector2i = w._nearest(b.pos)
-	var goal: Vector2i = w._nearest(to)
-	if start == Vector2i.MAX or goal == Vector2i.MAX:
-		return PackedVector2Array()
-	w._from = start
+	w.to = p_to
+	w._from = w._nearest(b.pos)
+	w._goal = w._nearest(p_to)
+	w._head = b.head
+	w.done = w._from == Vector2i.MAX or w._goal == Vector2i.MAX
+	w._cost[w._from] = 0
+	w._rows.append([w._from])
 	for o: VehicleBody in svc.cars:
-		if o != b and o.speed() < 1.0:
+		if o != b and o.speed() < 1.0 and not line.has(o.id):
 			w._blocked[cell(o.pos)] = true
-	return w._search(b, start, goal)
+	return w
 
 
 static func cell(at: Vector2) -> Vector2i:
@@ -56,6 +81,26 @@ static func with_traffic(c: Vector2i, d: int) -> bool:
 		2:
 			return posmod(c.y, 2) == 0
 	return posmod(c.x, 2) == 1
+
+
+## `b` has the first place of its `way` behind it.
+static func passed(b: VehicleBody, way: PackedVector2Array) -> bool:
+	var on: Vector2 = way[1] - way[0]
+	return b.pos.distance_to(way[0]) < PASSED_M or (b.pos - way[0]).dot(on) > 0.0
+
+
+## Metres of road to where the `way` ends.
+static func left(b: VehicleBody, way: PackedVector2Array) -> float:
+	return b.pos.distance_to(way[0]) + (way.size() - 1) * CELL_M
+
+
+## Metres until its nose has to come round.
+static func to_bend(b: VehicleBody, way: PackedVector2Array) -> float:
+	for k: int in range(1, way.size()):
+		var on: Vector2 = (way[k] - way[k - 1]) / CELL_M
+		if b.head.dot(on) < 0.7:
+			return maxf(b.pos.distance_to(way[k - 1]) - CELL_M, 0.0)
+	return 100.0
 
 
 func _lane(c: Vector2i) -> bool:
@@ -80,37 +125,45 @@ func _nearest(at: Vector2) -> Vector2i:
 	return best
 
 
-func _search(b: VehicleBody, start: Vector2i, goal: Vector2i) -> PackedVector2Array:
-	var cost: Dictionary[Vector2i, int] = {start: 0}
-	var back: Dictionary[Vector2i, Vector2i] = {}
-	var rows: Array[Array] = [[start]]
-	var k: int = 0
-	while k < rows.size():
-		for c: Vector2i in rows[k]:
-			if cost[c] != k:
-				continue
-			if c == goal:
-				return _path(back, start, goal)
-			for d: int in STEPS.size():
-				var n: Vector2i = c + STEPS[d]
-				if maxi(absi(n.x - _from.x), absi(n.y - _from.y)) > HALF or not _lane(n):
-					continue
-				var sum: int = k + _step(b, c, n, d)
-				if sum < cost.get(n, 1 << 30):
-					cost[n] = sum
-					back[n] = c
-					while rows.size() <= sum:
-						rows.append([])
-					rows[sum].append(n)
-		k += 1
-	return PackedVector2Array()
+## Looks at `cells` more cells at the most.
+func go(cells: int) -> void:
+	while not done and cells > 0:
+		if _next >= _rows[_row].size():
+			_row += 1
+			_next = 0
+			done = _row >= _rows.size()
+			continue
+		var c: Vector2i = _rows[_row][_next]
+		_next += 1
+		if _cost[c] != _row:
+			continue
+		if c == _goal:
+			found = _path(_back, _from, _goal)
+			done = true
+			return
+		_spread(c)
+		cells -= 1
 
 
-func _step(b: VehicleBody, c: Vector2i, n: Vector2i, d: int) -> int:
+func _spread(c: Vector2i) -> void:
+	for d: int in STEPS.size():
+		var n: Vector2i = c + STEPS[d]
+		if maxi(absi(n.x - _from.x), absi(n.y - _from.y)) > HALF or not _lane(n):
+			continue
+		var sum: int = _row + _step(c, n, d)
+		if sum < _cost.get(n, 1 << 30):
+			_cost[n] = sum
+			_back[n] = c
+			while _rows.size() <= sum:
+				_rows.append([])
+			_rows[sum].append(n)
+
+
+func _step(c: Vector2i, n: Vector2i, d: int) -> int:
 	var sum: int = RIGHT_WAY if with_traffic(n, d) else WRONG
 	sum += BLOCK if _blocked.has(n) else 0
 	if c == _from:
-		var ahead: float = b.head.dot(Vector2(STEPS[d]))
+		var ahead: float = _head.dot(Vector2(STEPS[d]))
 		sum += TURN if ahead < -0.5 else (SIDEWAYS if ahead < 0.5 else 0)
 	return sum
 

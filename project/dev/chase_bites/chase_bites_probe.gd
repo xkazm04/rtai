@@ -6,10 +6,19 @@ extends Node
 ## second.
 ## Usage: node tools/dev/run.mjs project/dev/chase_bites/chase_bites_probe.tscn
 ##   --bites-out=<abs .json> [--bites-seeds=1-10] [--bites-driver=escape|careful]
-##   [--bites-seconds=62] [--n45=on]
+##   [--bites-seconds=62] [--n45=on] [--bites-knows=on|sits]
+## --bites-knows: he knows what officers aiming at him mean (KnowingHands: on, out at once; sits, he
+## takes his hands off), and the output has every such moment under "holds".
+## --bites-react: the ticks until he acts (30).
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--bites-out", "--bites-seeds", "--bites-driver", "--bites-seconds", "--bites-watch"
+	"--bites-out",
+	"--bites-seeds",
+	"--bites-driver",
+	"--bites-seconds",
+	"--bites-watch",
+	"--bites-knows",
+	"--bites-react"
 ]
 const SCHEMA: String = "gtai.chase-bites/1"
 
@@ -44,6 +53,7 @@ func _driver() -> String:
 func _one(seed_value: int) -> Dictionary:
 	_chase = CarChase.open(self, seed_value, _driver() == "careful")
 	_tally = ChaseBitesTally.new()
+	var knows: KnowingHands = _knowing()
 	var course: PackedStringArray = []
 	var played: int = 0
 	var us: int = 0
@@ -61,11 +71,26 @@ func _one(seed_value: int) -> Dictionary:
 	_tally.close()
 	var res: Dictionary = {"seed": seed_value}
 	res.merge(_said(played, us))
+	if knows != null:
+		res["holds"] = knows.holds
 	res["course"] = course
 	res["way"] = _tally.ways
 	_chase.close()
 	_chase = null
 	return res
+
+
+func _knowing() -> KnowingHands:
+	var how: String = _args.text("--bites-knows", "off")
+	if how == "off":
+		return null
+	var hands: KnowingHands = KnowingHands.new(_chase.hands.driver)
+	hands.svc = _chase.cars
+	hands.sits = how == "sits"
+	hands.react = roundi(_args.number("--bites-react", 30.0))
+	_chase.hands = hands
+	_chase.world.loop().set_input(hands)
+	return hands
 
 
 func _said(played: int, us: int) -> Dictionary:
