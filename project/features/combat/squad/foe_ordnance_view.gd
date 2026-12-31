@@ -25,11 +25,11 @@ func _draw() -> void:
 	for shot: Shot in arena.shots:
 		if shot is FoeRocketFlight.Round:
 			var shell: FoeRocketFlight.Round = shot
-			if WarStomp.on() and WarShell.is_shell(shell):  # n45: no ring, a shell and its shadow
-				WarShell.fly(self, shell, arena)
-				continue
 			if shell.weapon == &"war_cannon" and not shell.from_rivet:
 				FoeWalkerView.danger_ring(self, shell.target, shell.radius_m)
+				if WarStomp.on():  # n45: a drawn shell for the bare streak
+					WarShell.fly(self, shell, arena)
+					continue
 			FightAreasArt._rocket(
 				self, shot, shot.vel.normalized(), shot.origin.distance_to(shot.pos), arena.tick
 			)

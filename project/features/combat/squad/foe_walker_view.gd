@@ -18,8 +18,8 @@ static func draw_machine(view: Node2D, h: Fighter, mind: SquadMind, arena: Comba
 	var e: EnemyAgent = mind.agent
 	var radius: float = walker.ring_radius(e)
 	var carded: bool = ArenaRobotRigs.takes(h) and CastCards.current(h.archetype) != null
-	var by_body: bool = carded and WarStomp.on()  # n45: its leg or its barrel tells it
-	if radius > 0.0 and not by_body:
+	var by_leg: bool = carded and WarStomp.on() and WarStomp.stomps(mind)  # n45: the leg tells it
+	if radius > 0.0 and not by_leg:
 		danger_ring(view, walker.landing, radius)
 	if carded:
 		return
