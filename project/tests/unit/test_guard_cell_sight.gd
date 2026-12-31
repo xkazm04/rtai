@@ -10,7 +10,7 @@ var tuning: CombatTuning = CombatTuning.shipped()
 
 
 class Wall:
-	extends StageCells
+	extends PlantedCells
 
 	var on: bool = true
 
@@ -125,7 +125,7 @@ func test_the_arena_map_blocks_wherever_first_solid_does() -> void:
 
 
 class Planted:
-	extends StageCells
+	extends PlantedCells
 
 	var grid: Dictionary[Vector2i, bool] = {}
 

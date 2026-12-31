@@ -7,7 +7,7 @@ const WALL: Rect2 = Rect2(-6, -0.3, 12, 0.6)
 
 
 class CityWall:
-	extends StageCells
+	extends PlantedCells
 
 	func solid(x: int, y: int) -> bool:
 		return y == 0 and x >= -6 and x < 6
@@ -73,3 +73,23 @@ func test_an_unreachable_target_is_cached_and_a_clear_new_approach_resumes() -> 
 		direct = not g.pursuit.advance(g, Vector2(3, -4), 3.0)
 	assert_true(direct, "the ordinary rifle brain has control in sight")
 	assert_eq(map.searches, 1)
+
+
+## n45 riot-ready: the city read by whole rows lays the very map it laid cell by cell.
+func test_the_map_from_rows_is_the_map_from_cells() -> void:
+	var gen: CityGen = CityGen.from_tables(CitySystem.DISTRICT, CitySystem.TEXTURES)
+	for at: Vector2 in [Vector2(290.5, 300.5), Vector2(12.0, 380.2), Vector2(384.0, 256.0)]:
+		var field: Rect2 = Rect2(at - Vector2(34, 34), Vector2(68, 68))
+		var by_cell: GuardRouteMap = GuardRouteMap.new(field, [], PlantedCells.new(gen), 0.45)
+		var by_row: GuardRouteMap = GuardRouteMap.new(field, [], StageCells.new(gen), 0.45)
+		assert_gt(by_row._raw_sectors.size(), 0)
+		assert_true(by_row._raw_sectors == by_cell._raw_sectors, "cover at %s" % at)
+		assert_true(by_row._sectors == by_cell._sectors, "walls at %s" % at)
+		var r: Rect2i = by_row._grid.region
+		var other: int = 0
+		for y: int in range(r.position.y, r.end.y):
+			for x: int in range(r.position.x, r.end.x):
+				var p: Vector2i = Vector2i(x, y)
+				if by_row._grid.is_point_solid(p) != by_cell._grid.is_point_solid(p):
+					other += 1
+		assert_eq(other, 0, "walk cells at %s" % at)
