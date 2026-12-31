@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Look at a run of the exported release build, or at the same run in the editor's build (n45 release-look).
 //   node tools/export/look.mjs --exe=<RTAI-test.exe>|--editor --out=<dir> [--scene=res://...] [--seconds=30] [--keys=2000:2,9000:S:800]
-//     [--shots=3000,20000] [--drive=12000-132000] [--res=1280x720] [--take=<from tick>+<frames>] [--headless] [-- <game flags>]
+//     [--shots=3000,20000] [--drive=12000-132000] [--crash=<ms>] [--res=1280x720] [--take=<from tick>+<frames>] [--headless] [-- <game flags>]
 // A release template refuses a scene argument and has no -s script. Both builds do read an override.cfg (beside the
 // exe, beside project.godot): it names the scene and look_probe.gd as one more autoload. It is removed afterwards.
 // The probe presses keys, holds the stick of a car, saves pictures and writes look.json: when the first frame was
 // drawn and the first step of the game was made, and every frame's time. Times count from the first frame.
+// --crash fells the engine on purpose, to see what is left of it.
 // --take: the scene as a child of dev/frames/take.tscn at a fixed step, so both builds save the same ticks (jpg).
 // Prints one verdict line; <out>/run.log is the engine's own text. Exit 0 the run ended well, 1 not, 2 usage.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -16,7 +17,7 @@ import { godotEstMB, waitForBudget } from '../lib/mem_budget.mjs';
 import { register } from '../lib/run_ledger.mjs';
 import { ROOT } from '../lib/repo.mjs';
 
-const USAGE = 'usage: node tools/export/look.mjs --exe=<exe>|--editor --out=<dir> [--scene=res://...] [--seconds=30] [--keys=<ms>:<key>[:<held ms>],...] [--shots=<ms>,...] [--drive=<ms>-<ms>] [--res=1280x720] [--take=<tick>+<frames>] [--headless] [-- <game flags>]';
+const USAGE = 'usage: node tools/export/look.mjs --exe=<exe>|--editor --out=<dir> [--scene=res://...] [--seconds=30] [--keys=<ms>:<key>[:<held ms>],...] [--shots=<ms>,...] [--drive=<ms>-<ms>] [--crash=<ms>] [--res=1280x720] [--take=<tick>+<frames>] [--headless] [-- <game flags>]';
 const PROBE = resolve(dirname(fileURLToPath(import.meta.url)), 'look_probe.gd').replaceAll('\\', '/');
 const TAKE = 'res://dev/frames/take.tscn';
 const NO_PROBE = /Failed to instantiate an autoload/;
@@ -30,7 +31,7 @@ export function parseArgv(argv) {
     const [, k, v] = /^--([a-z]+)(?:=(.+))?$/.exec(a) ?? [];
     if (['editor', 'headless'].includes(k) && v === undefined) o[k] = true;
     else if (['exe', 'out', 'scene', 'res'].includes(k) && v) o[k] = v;
-    else if (k === 'seconds' && Number(v) > 0) o.seconds = Number(v);
+    else if (['seconds', 'crash'].includes(k) && Number(v) > 0) o[k] = Number(v);
     else if (k === 'shots' && /^\d+(,\d+)*$/.test(v)) o.shots = v.split(',').map(Number);
     else if (k === 'keys' && /^\d+:\w+(:\d+)?(,\d+:\w+(:\d+)?)*$/.test(v)) o.keys = v.split(',').map((p) => p.split(':')).map(([ms, key, held]) => [Number(ms), key, Number(held ?? 120)]);
     else if (k === 'drive' && /^\d+-\d+$/.test(v)) o.drive = v.split('-').map(Number);
@@ -85,7 +86,7 @@ async function main(argv) {
   if (existsSync(cfg)) { console.error(`look: ${cfg} is there already: another run, or a leftover; remove it first`); return 2; }
   rmSync(join(out, 'look.json'), { force: true });
   const plan = join(out, 'plan.json');
-  writeFileSync(plan, JSON.stringify({ out: out.replaceAll('\\', '/'), ms: o.take ? 1e9 : o.seconds * 1000, keys: o.keys, shots: o.shots, drive: o.drive }));
+  writeFileSync(plan, JSON.stringify({ out: out.replaceAll('\\', '/'), ms: o.take ? 1e9 : o.seconds * 1000, keys: o.keys, shots: o.shots, drive: o.drive, ...(o.crash && { crash: o.crash }) }));
   const env = { ...process.env, GTAI_LOOK: plan, ...(o.take && { GTAI_TAKE_SCENE: o.scene, GTAI_TAKE_OUT: out.replaceAll('\\', '/'), GTAI_TAKE_FROM: String(o.take[0]), GTAI_TAKE_COUNT: String(o.take[1]), GTAI_TAKE_UNIT: 'tick' }) };
   const args = ['--resolution', o.res, '--audio-driver', 'Dummy', ...(o.take ? ['--fixed-fps', '60', '--disable-vsync'] : []), ...(game.length ? ['--', ...game] : [])];
   let r;

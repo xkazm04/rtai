@@ -3,14 +3,15 @@ extends Node
 ## the project: look.mjs names it as an autoload in an override.cfg beside the exe (or beside
 ## project.godot), so an exported release build runs it as the editor's build does.
 ## Environment: GTAI_LOOK = the absolute path of a plan (JSON): {"out": folder, "ms": end,
-## "keys": [[ms, "1", held ms], ...], "shots": [ms, ...], "drive": [from ms, to ms]}; times count from the
+## "keys": [[ms, "1", held ms], ...], "shots": [ms, ...], "drive": [from ms, to ms], "crash": ms}; times count from the
 ## first frame. It writes look.json (milestones, frame times, cars) and shot_<ms>.png.
 
 @warning_ignore_start("return_value_discarded", "unsafe_method_access", "unsafe_property_access")
 @warning_ignore_start("unsafe_call_argument", "unsafe_cast", "integer_division")
 
-## One leg of the drive, then the wheel turns on by an eighth of a circle.
-const LEG_MS: int = 1500
+## One leg of the drive, then the wheel is turned.
+const LEG_MS: int = 600
+const WHEEL: PackedFloat32Array = [-1, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 1, 1, 0, 0, 0, 0]
 const MOVES: PackedStringArray = ["move_left", "move_right", "move_up", "move_down"]
 
 var _plan: Dictionary = {}
@@ -25,6 +26,8 @@ var _ticked: bool = false
 var _drawn: bool = false
 var _cars: Dictionary = {}
 var _places: Array = []
+var _back_until: int = 0
+var _saves: PackedInt64Array = []
 
 
 func _ready() -> void:
@@ -73,6 +76,10 @@ func _process(_delta: float) -> void:
 	var shots: Array = _plan.get("shots", [])
 	while not shots.is_empty() and _ms() >= int(shots[0]):
 		_shot(int(shots.pop_front()))
+	if _plan.has("crash") and _ms() >= int(_plan["crash"]):  # what does a player get then?
+		_mark("felled on purpose")
+		_write()
+		OS.crash("look.mjs --crash: felled on purpose")
 	if _ms() >= int(_plan["ms"]):
 		get_tree().quit(0)
 
@@ -122,7 +129,20 @@ func _keys() -> void:
 		get_tree().create_timer(int(row[2]) / 1000.0, true, false, true).timeout.connect(
 			_key.bind(code, false)
 		)
-		_mark("key %s" % OS.get_keycode_string(code))
+		_mark("key %s%s" % [OS.get_keycode_string(code), _nearest_car()])
+
+
+## How far the player stands from the nearest car he can get into ("" without a World).
+func _nearest_car() -> String:
+	if _world == null or not is_instance_valid(_world):
+		return ""
+	var service: Object = _world.get(&"vehicles")
+	var at: Vector2 = service.get(&"world").call(&"player_pos")
+	var best: float = INF
+	for body: Object in service.get(&"cars"):
+		var pos: Vector2 = body.get(&"pos")
+		best = minf(best, pos.distance_to(at))
+	return " (he stands at %s, the nearest car is %.1f m off)" % [at.snapped(Vector2(0.1, 0.1)), best]
 
 
 func _key(code: Key, down: bool) -> void:
@@ -133,23 +153,40 @@ func _key(code: Key, down: bool) -> void:
 	Input.parse_input_event(event)
 
 
-## Holds the stick: an eighth of a circle further every leg, so the car turns through every heading.
+## Holds the gas and the wheel: lane changes, now and then a turn; backs out of whatever holds the
+## car. So it goes through every heading.
 func _drive() -> void:
 	var span: Array = _plan.get("drive", [])
 	if span.is_empty() or _ms() < int(span[0]):
 		return
-	var over: bool = _ms() > int(span[1])
-	var dir: Vector2 = Vector2.from_angle(TAU / 8.0 * (_ms() / LEG_MS))
-	var want: PackedFloat32Array = [-dir.x, dir.x, -dir.y, dir.y]
-	for i: int in MOVES.size():
-		if over or want[i] < 0.2:
-			Input.action_release(MOVES[i])
-		else:
-			Input.action_press(MOVES[i], want[i])
-	if over:
+	if _ms() > int(span[1]):
 		_plan["drive"] = []
+		_stick(Vector2.ZERO)
+		return
 	if _frames.size() % 30 == 0:
 		_count_cars(get_tree().root)
+		if _held_fast():
+			_back_until = _ms() + 3 * LEG_MS
+	var wheel: float = WHEEL[_ms() / LEG_MS % WHEEL.size()]
+	_stick(Vector2(-wheel, 1.0) if _ms() < _back_until else Vector2(wheel, -1.0))
+
+
+## True when the car has not got a metre on in the last two seconds.
+func _held_fast() -> bool:
+	if _places.size() < 5 or _ms() < _back_until + 2000:
+		return false
+	var a: Array = _places[-5]
+	var b: Array = _places[-1]
+	return absf(a[1] - b[1]) + absf(a[2] - b[2]) < 1.0
+
+
+func _stick(dir: Vector2) -> void:
+	var want: PackedFloat32Array = [-dir.x, dir.x, -dir.y, dir.y]
+	for i: int in MOVES.size():
+		if want[i] > 0.0:
+			Input.action_press(MOVES[i], want[i])
+		else:
+			Input.action_release(MOVES[i])
 
 
 ## Which rows of the car sheet have in-between drawings (VehicleCards), and where the player's car is.
@@ -164,21 +201,27 @@ func _count_cars(node: Node) -> void:
 		var body: Object = service.get(&"driving")
 		if body != null:
 			var at: Vector2 = body.get(&"pos")
-			_places.append([_ms(), snappedf(at.x, 0.1), snappedf(at.y, 0.1)])
+			var nose: int = roundi(rad_to_deg((body.get(&"head") as Vector2).angle()))
+			_places.append([_ms(), snappedf(at.x, 0.1), snappedf(at.y, 0.1), nose])
 	for child: Node in node.get_children():
 		_count_cars(child)
 
 
 func _shot(ms: int) -> void:
 	await RenderingServer.frame_post_draw
-	var err: Error = get_viewport().get_texture().get_image().save_png(
-		_out.path_join("shot_%06d.png" % ms)
-	)
-	if err != OK:
-		push_error("look: cannot save the picture of %d ms" % ms)
+	var image: Image = get_viewport().get_texture().get_image()
+	# on a worker thread: a png takes a quarter of a second, which would read as the game's own stall
+	_saves.append(WorkerThreadPool.add_task(_save.bind(image, _out.path_join("shot_%06d.png" % ms))))
+
+
+static func _save(image: Image, path: String) -> void:
+	if image.save_png(path) != OK:
+		push_error("look: cannot save %s" % path)
 
 
 func _write() -> void:
+	for id: int in _saves:
+		WorkerThreadPool.wait_for_task_completion(id)
 	var file: FileAccess = FileAccess.open(_out.path_join("look.json"), FileAccess.WRITE)
 	var info: Dictionary = {
 		"schema": "gtai.release-look/1",
