@@ -58,7 +58,7 @@ normal-start fights the backhand was outside in 4 of 14 (up to 2.32 m) and the s
 **Same fight:** the state hashes (every 10 s) and lengths are equal off and on in all 13 Krump fights. Frame time was not measured.
 
 ## Checks
-- **Lint:** the commit hook passed with the final code. The whole lint is still running as this is written.
+- **Lint:** all 24 checks pass with the final code, the tool tests included.
 - **Unit:** 14 files, 106 passed, none failed: the new `test_shell_shadow` (7 tests), `test_crowd_readback`, the flag registry, Rivet's beats, ten of Krump's.
 - **Scenarios:** `arena_pit` and `torque_duel` pass. None plays Krump. The full suites were not run, as told.
 
