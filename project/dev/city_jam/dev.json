@@ -1,0 +1,7 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "07",
+  "purpose": "n45 city-jam: the street of scenario_vehicle_yield (a car parked in a lane, three cars behind it) over many seeds; who still gets past, the longest time nothing there moves, and who stands where when it is stuck.",
+  "schema": "gtai.dev-manifest/1",
+  "users": []
+}

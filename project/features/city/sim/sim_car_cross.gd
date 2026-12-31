@@ -21,6 +21,7 @@ var _s: CitySimState
 var _h: CitySimHash
 var _r: CitySimCarRoute
 var _pass: CitySimCarPass
+var _jam: CitySimCarJam
 
 
 func _init(state: CitySimState, hash_grid: CitySimHash, route: CitySimCarRoute) -> void:
@@ -28,6 +29,7 @@ func _init(state: CitySimState, hash_grid: CitySimHash, route: CitySimCarRoute) 
 	_h = hash_grid
 	_r = route
 	_pass = CitySimCarPass.new(state, hash_grid)
+	_jam = CitySimCarJam.new(state, hash_grid)
 
 
 ## Before the route's plan(): how far ahead it looks, and false while the car waits to turn back at
@@ -65,9 +67,9 @@ func admit(i: int, x: float, y: float, dist: float, dt: float) -> void:
 	if not _first(i, x, y, dist):
 		return
 	_s.t2[i] += dt
-	if not room(i):
+	if not room(i) or _jam.shut(i, _r):
 		_s.sx[i] += dt
-		if _s.sx[i] > REPLAN_S:
+		if _s.sx[i] > REPLAN_S and not _jam.edge(i):
 			_s.ndir[i] = -1
 			waiting = false
 		return
@@ -82,7 +84,8 @@ func admit(i: int, x: float, y: float, dist: float, dt: float) -> void:
 ## Car i is let in, dist metres before the centre: one that something holds outside the junction
 ## gives its turn back, or it would shut the junction for every other arm.
 func give_back(i: int, dist: float, dt: float) -> void:
-	if dist < CLEAR_M or _s.v[i] >= 0.3 or (_s.flags[i] & SimConst.F_PASSING) != 0:
+	var inside: bool = dist < CLEAR_M and not _jam.edge(i)  # n45 city jam: at its edge it does too
+	if inside or _s.v[i] >= 0.3 or (_s.flags[i] & SimConst.F_PASSING) != 0:
 		_s.sx[i] = 0.0
 		return
 	_s.sx[i] += dt
@@ -157,6 +160,8 @@ static func blind(s: CitySimState, icx: float, icy: float, dir: int) -> bool:
 
 ## A car whose way crosses this one's is in the junction, or has waited longer for it and has room.
 func taken(i: int) -> bool:
+	if _s.city_spell:
+		return _jam.taken(i, _r)
 	var jt: int = tile_of(i)
 	for j: int in _h.query(_s.jx[i], _s.jy[i], 7):
 		if j == i or not is_car(j) or _s.ndir[j] < 0:

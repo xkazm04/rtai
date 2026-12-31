@@ -48,9 +48,9 @@ void CityCore::cross_admit(Car &c, double dt) {
 	c.waiting = true;
 	if (!cross_first(c, dist)) return;
 	t2_[i] += dt;
-	if (!cross_room(c)) {
+	if (!cross_room(c) || jam_shut(c)) {
 		sx_[i] += dt;
-		if (sx_[i] > REPLAN_S) {
+		if (sx_[i] > REPLAN_S && !jam_edge(i)) {
 			ndir_[i] = -1;
 			c.waiting = false;
 		}
@@ -67,7 +67,8 @@ void CityCore::cross_admit(Car &c, double dt) {
 // gives its turn back, or it would shut the junction for every other arm.
 void CityCore::cross_give_back(Car &c, double dist, double dt) {
 	int i = c.i;
-	if (dist < CLEAR_M || v_[i] >= 0.3 || (flags_[i] & F_PASSING) != 0) {
+	bool in = dist < CLEAR_M && !jam_edge(i);  // n45 city jam: at its edge it gives the turn back too
+	if (in || v_[i] >= 0.3 || (flags_[i] & F_PASSING) != 0) {
 		sx_[i] = 0.0;
 		return;
 	}
@@ -134,6 +135,7 @@ bool CityCore::cross_blind(double icx, double icy, int d) const {
 
 // A car whose way crosses this one's is in the junction, or has waited longer for it and has room.
 bool CityCore::cross_taken(const Car &c) {
+	if (city_spell_) return jam_taken(c);
 	int i = c.i;
 	int jt = floori(jy_[i] / 8.0) * TW + floori(jx_[i] / 8.0);
 	int n = query(jx_[i], jy_[i], 7, qbuf_);
@@ -152,7 +154,7 @@ bool CityCore::cross_taken(const Car &c) {
 
 // The quarters of the junction a way uses, as bits round it (south-west, south-east, north-east,
 // north-west): the first it enters, then one more each for straight, left and back.
-static int cross_quarters(int a, int n) {
+int CityCore::cross_quarters(int a, int n) {
 	int turn = (n - a + 4) % 4;  // 1 right, 0 straight, 3 left, 2 back
 	int count = turn == 1 ? 1 : (turn == 0 ? 2 : (turn == 3 ? 3 : 4));
 	int bits = 0;

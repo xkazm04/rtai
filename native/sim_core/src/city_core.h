@@ -298,6 +298,13 @@ private:
 	bool cross_first(const Car &c, double dist);      // car_cross.cpp
 	bool cross_room(const Car &c);                    // car_cross.cpp
 	bool cross_taken(const Car &c);                   // car_cross.cpp
+	static int cross_quarters(int a, int n);
+	bool jam_edge(int i) const;                       // car_jam.cpp (n45 city jam)
+	int jam_way(int j) const;
+	bool jam_same(int i, int j) const;
+	bool jam_shut(const Car &c);
+	bool jam_behind(const Car &c);
+	bool jam_taken(const Car &c);
 	bool cross_blind(double icx, double icy, int d) const;  // car_cross.cpp
 	static bool cross_apart(int a, int n, int b, int m);  // car_cross.cpp
 	void projectiles(double dt);                      // projectiles.cpp

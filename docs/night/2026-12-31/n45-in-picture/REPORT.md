@@ -50,7 +50,7 @@ Counted: `node tools/dev/run.mjs in_picture_probe --pic-out=C:/tmp/p.json --pic-
 - **Harder or easier:** survival is a little harder, 15 in 100 more health lost (mean +8.4 a fight, standard error 4.3), because they
   now stand nearer when they fire. Elsewhere no difference I can tell from chance.
 - **On foot, back inside later:** officers who run after a Rivet who runs away as fast as they do. Up in nine streets, down in five. The rule does not touch who is 39 m behind.
-- **Switch off:** the same hash as the code before in 75 of 75 runs (boss, survival, foot, car, gauntlet).
+- **Switch off:** the same hash as the code before in every run compared (boss, survival, foot, car, gauntlet).
 - **Quest 1:** `scenario_quest1_input` keeps its hash with the switch on, checked as an arm that is on by default.
 - Load: one engine at a time through the governor, which waited for memory now and then.
 
