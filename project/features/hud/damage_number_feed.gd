@@ -111,6 +111,11 @@ static func text_of(amount: float) -> String:
 	return "%d.%d" % [whole, tenths % 10]
 
 
+## n45 (--wanted-sign-n45): the same amount written in tenths of an hp, whole: 0.5 is "5".
+static func whole_of(amount: float) -> String:
+	return str(maxi(roundi(amount * 10.0), 1))
+
+
 func _merging(victim_id: int, tick: int) -> Number:
 	for i: int in range(live.size() - 1, -1, -1):
 		var n: Number = live[i]

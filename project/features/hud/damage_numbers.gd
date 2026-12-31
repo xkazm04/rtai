@@ -27,6 +27,8 @@ const GREY: Color = Color("#A39C90")
 var feed: DamageNumberFeed = DamageNumberFeed.new()
 var figures: FigureTop
 var tick_of: Callable = func() -> int: return 0
+## n45: whole numbers only (DamageNumberFeed.whole_of); CombatOverlays.write_whole sets it.
+var whole: bool = false
 
 
 ## One hit on `victim` (hp `amount`, scale `k`); `kill` when it died of it.
@@ -70,7 +72,7 @@ func _draw() -> void:
 		var pulse: float = 1.0 - clampf(since_last / PULSE_TICKS, 0.0, 1.0)
 		var k: float = 1.0 + pulse * (KILL_PULSE_K if n.kill else PULSE_K)
 		var px: int = roundi(DamageNumberFeed.font_px(n.total, n.rate, n.kill) * k)
-		var text: String = DamageNumberFeed.text_of(n.total)
+		var text: String = _words(n.total)
 		var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		var at: Vector2 = xf * n.anchor + throw_px(float(tick - n.born), n.side)
 		var base: Vector2 = at + Vector2(-w * 0.5, px * 0.35)
@@ -78,6 +80,10 @@ func _draw() -> void:
 		var ink: Color = Color(Ink.INK, alpha)
 		draw_string_outline(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, rim, ink)
 		draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, fill_of(n, alpha))
+
+
+func _words(amount: float) -> String:
+	return DamageNumberFeed.whole_of(amount) if whole else DamageNumberFeed.text_of(amount)
 
 
 ## The throw's offset from the chest after `ticks`: up and out, easing into a hover.

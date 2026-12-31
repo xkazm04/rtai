@@ -109,6 +109,7 @@ static func _as_quest_one(r: RoamWorld, world: World) -> void:
 			overlays.settings.reduced_motion
 		)
 	_wanted_sign(r, overlays)
+	overlays.write_whole()
 	@warning_ignore("return_value_discarded")
 	ViewPitchQuest.attach(r.view, r.stage.arena, clock)
 	if DisplayServer.get_name() != "headless":
