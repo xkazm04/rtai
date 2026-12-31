@@ -15,12 +15,29 @@ static func offset(head: Vector2, radius: float) -> Vector2:
 	return head.orthogonal() * width
 
 
-static func clear(svc: VehicleService, a: Vector2, b: Vector2, r: float) -> bool:
+## n45: where he stands when he gets out at once, without the walk: at the driver's door, `off` m
+## from the car's middle, or beside the car's first open side when a wall or a post stands there (it
+## pushed him back into his own car). With no open side: the door, as before.
+static func at_once(svc: VehicleService, car: VehicleBody, off: float, r: float) -> Vector2:
+	var door: Vector2 = car.pos + Vector2(car.head.y, -car.head.x) * off
+	if _open_ground(svc, door, door, r):
+		return door
+	var side: Vector2 = clear_side(svc, car, r)
+	return door if side == Vector2.INF else side
+
+
+static func _open_ground(svc: VehicleService, a: Vector2, b: Vector2, r: float) -> bool:
 	var bounds: Rect2 = Rect2(a, Vector2.ZERO).expand(b).grow(r)
 	for y: int in range(floori(bounds.position.y), floori(bounds.end.y) + 1):
 		for x: int in range(floori(bounds.position.x), floori(bounds.end.x) + 1):
 			if svc.world.solid(x + 0.5, y + 0.5) and _hits(a, b, r, Rect2(x, y, 1, 1)):
 				return false
+	return true
+
+
+static func clear(svc: VehicleService, a: Vector2, b: Vector2, r: float) -> bool:
+	if not _open_ground(svc, a, b, r):
+		return false
 	for car: VehicleBody in svc.cars:
 		if _hull(a, b, r, car.pos, car.head):
 			return false

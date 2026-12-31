@@ -94,7 +94,7 @@ func exit() -> Vector2:
 	if driving == null or doors.car != null:
 		return world.player_pos()
 	var b: VehicleBody = driving
-	var door: Vector2 = b.pos + Vector2(b.head.y, -b.head.x) * DOOR_OFF
+	var door: Vector2 = VehicleDoorPath.at_once(self, b, DOOR_OFF, doors.radius)
 	if doors.enabled:
 		if b.speed() < doors.exit_max_mps and b.state != VehicleBody.State.WRECK:
 			return doors.foot if doors.begin(self, b, door, false) else b.pos

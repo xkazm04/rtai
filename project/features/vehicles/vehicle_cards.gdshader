@@ -33,6 +33,11 @@ uniform float burn_end = -0.2;
 uniform vec3 char = vec3(0.3, 0.25, 0.24);
 uniform float burn_bit = 1024.0;
 uniform float burn_steps = 63.0;
+// custom.w (n45, HisCar; 0 = the before): mark steps 0-7 (the paper line round Rivet's own car) + 8 x
+// hurt steps 0-15 (the share of its hp a car has lost: the dents grow with it, the paint stays).
+// The burn's step then rides in custom.y above the mirror flag, so the wear keeps its low bits.
+uniform vec3 paper = vec3(0.949, 0.910, 0.835);
+uniform float mark_px = 2.6;
 
 varying vec2 local;
 varying vec2 nose;
@@ -41,6 +46,9 @@ varying float seed;
 varying float siren;
 varying float soul;
 varying float burn;
+varying float mark;
+varying float hurt;
+varying float shown;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -87,16 +95,22 @@ void vertex() {
 	float c = mod(cell, float(cols));
 	float r = floor(cell / float(cols));
 	vec2 uv = UV;
-	if (INSTANCE_CUSTOM.y > 0.5) {
+	float flags = floor(INSTANCE_CUSTOM.y + 0.5);
+	bool mirrored = mod(flags, 2.0) > 0.5;
+	if (mirrored) {
 		uv.x = 1.0 - uv.x;
 	}
 	local = uv;
 	// The drawn view's nose in the cell (column 0 nose to the camera = down, 2 = right, 4 = up;
 	// columns 5-8 the in-betweens, 22.5 degrees past columns 0-3).
 	float a = radians(c < 4.5 ? 90.0 - 45.0 * c : 67.5 - 45.0 * (c - 5.0));
-	nose = vec2(cos(a) * (INSTANCE_CUSTOM.y > 0.5 ? -1.0 : 1.0), sin(a));
+	nose = vec2(cos(a) * (mirrored ? -1.0 : 1.0), sin(a));
 	float w = floor(INSTANCE_CUSTOM.z + 0.5);
-	burn = floor(w / burn_bit) / burn_steps;
+	burn = (floor(w / burn_bit) + floor(flags / 2.0)) / burn_steps;
+	float above = floor(INSTANCE_CUSTOM.w + 0.5);
+	mark = mod(above, 8.0) / 7.0;
+	hurt = floor(above / 8.0) / 15.0;
+	shown = COLOR.a;
 	w = mod(w, burn_bit);
 	soul = w >= soul_bit ? 1.0 : 0.0;
 	w = mod(w, soul_bit);
@@ -109,7 +123,7 @@ void vertex() {
 
 void fragment() {
 	vec4 col = texture(TEXTURE, UV) * COLOR;
-	if (level > 0.5 && col.a > 0.0) {
+	if ((level > 0.5 || hurt > 0.0) && col.a > 0.0) {
 		vec2 o = vec2(mod(seed * 7.31, 61.0), mod(seed * 3.17, 53.0));
 		vec2 p = local - 0.5;
 		// The crumple zone: 1 at the nose end of the body, 0 behind the middle.
@@ -123,9 +137,17 @@ void fragment() {
 		float w = mix(front, 1.0, reach);
 		float lo = level > 2.5 ? 0.44 : (level > 1.5 ? 0.5 : 0.56);
 		float k = level > 2.5 ? 0.85 : (level > 1.5 ? 0.82 : 0.7);
+		bool graded = hurt > 0.0 && level < 2.5;
+		if (graded) {
+			w = mix(front, 1.0, 0.5 * hurt * hurt);
+			lo = mix(0.64, 0.53, hurt);
+			k = mix(0.6, 0.74, hurt);
+		}
 		float grey = dot(col.rgb, vec3(0.299, 0.587, 0.114));
 		float dull = level > 2.5 ? 0.85 : (level > 1.5 ? 0.3 : 0.0);
 		float val = level > 2.5 ? 0.56 : (level > 1.5 ? 0.88 : 1.0);
+		dull = graded ? 0.06 * hurt : dull;
+		val = graded ? 1.0 - 0.06 * hurt : val;
 		col.rgb = mix(col.rgb, vec3(grey), dull) * val;
 		float dent = smoothstep(lo, lo + 0.07, n * (0.55 + 0.5 * w)) * k;
 		col.rgb = mix(col.rgb, ink, dent);
@@ -173,6 +195,18 @@ void fragment() {
 		col.rgb = mix(flash(col.rgb, phase), hue, g * 0.6 * col.a);
 		col.rgb = mix(hue, col.rgb, col.a);
 		col.a = max(col.a, g * 0.7 * COLOR.a);
+	}
+	if (mark > 0.0) {
+		vec2 d = fwidth(UV) * mark_px;
+		float near = 0.0;
+		for (int i = 0; i < 8; i++) {
+			float a = float(i) * 0.785398;
+			near = max(near, texture(TEXTURE, UV + vec2(cos(a), sin(a)) * d).a);
+		}
+		float line = smoothstep(0.35, 0.65, near) * (1.0 - smoothstep(0.35, 0.65, col.a));
+		line *= 0.9 * mark * shown;
+		col.rgb = mix(col.rgb, paper, line);
+		col.a = max(col.a, line);
 	}
 	COLOR = col;
 }

@@ -194,7 +194,7 @@ func _one(aw: Vector2i, pos: Vector2, pick: Vector3, turn: float, c: Color) -> v
 	@warning_ignore("return_value_discarded")
 	_cs.append(c)
 	@warning_ignore("return_value_discarded")
-	_cds.append(Color(cell, pick.y, float(aw.y), 0.0))
+	_cds.append(HisCar.custom(cell, pick.y, aw.y))
 	@warning_ignore("return_value_discarded")
 	_below.append(1 if front.blocks(pos) else 0)
 	_n += 1

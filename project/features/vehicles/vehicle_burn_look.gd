@@ -22,10 +22,11 @@ static func share(b: VehicleBody) -> float:
 
 
 ## The card wear of `b`: its state, seed and siren duty as before, and on a fuse the first
-## damage state with the burn's step on top.
-static func wear(b: VehicleBody) -> int:
+## damage state with the burn's step on top (n45 `dented`: its own state, HisCar draws the dents).
+static func wear(b: VehicleBody, dented: bool = false) -> int:
 	var duty: int = VehicleCards.duty(b.art, b.speed())
 	if not CarsN39.on() or b.fire_t < 0.0 or b.state == VehicleBody.State.WRECK:
 		return VehicleCards.wear(b.state, b.id) + duty
 	var step: int = maxi(1, roundi(share(b) * STEPS))
-	return VehicleCards.wear(VehicleBody.State.D1, b.id) + duty + BIT * step
+	var under: VehicleBody.State = b.state if dented else VehicleBody.State.D1
+	return VehicleCards.wear(under, b.id) + duty + BIT * step
