@@ -19,6 +19,8 @@ const PLAY_FLAGS: PackedStringArray = ["--pick-view", "--controls=wheel"]
 static var scene: String = ""
 ## Its flags, in ArenaArgs form (`--flag` or `--flag=value`).
 static var flags: PackedStringArray = []
+## The seed of the round the end card asked for (-1 = none): the command line's gives way to it.
+static var next_seed: int = -1
 static var _leaving: bool = false
 
 
@@ -26,12 +28,14 @@ static var _leaving: bool = false
 static func choose(p_scene: String, seed_value: int) -> void:
 	scene = p_scene
 	flags = PLAY_FLAGS + PackedStringArray(["--seed=%d" % seed_value])
+	next_seed = -1
 	_leaving = false
 
 
 static func clear() -> void:
 	scene = ""
 	flags = PackedStringArray()
+	next_seed = -1
 	_leaving = false
 
 
@@ -47,6 +51,9 @@ static func args_for(
 ) -> ArenaArgs:
 	var merged: PackedStringArray = flags.duplicate() if handed(path) else PackedStringArray()
 	merged.append_array(cmdline)
+	if handed(path) and next_seed >= 0:
+		@warning_ignore("return_value_discarded")
+		merged.append("--seed=%d" % next_seed)
 	return ArenaArgs.parse(merged)
 
 
@@ -75,6 +82,13 @@ static func restart(mode: Node) -> void:
 		_leaving = false
 		tree.paused = false
 		tree.reload_current_scene.call_deferred()
+
+
+## n45: the mode once more as it was opened (its view, its controls), with `seed_value`.
+static func again(mode: Node, seed_value: int) -> void:
+	scene = mode.scene_file_path
+	next_seed = seed_value
+	restart(mode)
 
 
 ## Ends a mode: back to the menu when the menu opened it (once), else `quit(code)`.

@@ -72,7 +72,7 @@ func test_no_hand_is_three_percentages() -> void:
 
 func test_the_end_says_who_and_what_in_words() -> void:
 	var lines: PackedStringArray = (
-		SurvivalEndPage
+		RunEndPage
 		. describe(
 			{
 				"death": {"by": "stomp", "wave": 5},
@@ -84,22 +84,30 @@ func test_the_end_says_who_and_what_in_words() -> void:
 	assert_eq(lines[0], "Felled by: War machine, wave 5")
 	assert_eq(lines[1], "Waves cleared: 2, in 1:15")
 	assert_eq(lines[2], "Taken: +10 % Health repair, Katana")
-	assert_eq(SurvivalEndPage.killer("patrol_cop"), "Patrol cop")
-	assert_eq(SurvivalEndPage.describe({"death": {"by": "unknown", "wave": 2}})[0], "Wave 2")
+	assert_eq(RunEndPage.killer("patrol_cop"), "Patrol cop")
+	assert_eq(RunEndPage.describe({"death": {"by": "unknown", "wave": 2}})[0], "Wave 2")
 
 
 func test_every_foe_of_the_yard_has_a_name() -> void:
 	var roster: DataTable = DataTable.open(EnemyRoster.TABLE, EnemyRoster.SCHEMA)
 	for row: Dictionary in roster.array(roster.raw, "archetypes"):
-		assert_ne(SurvivalEndPage.killer(str(row["id"])), "", str(row["id"]))
-	for blast: StringName in SurvivalEndPage.BLASTS:
-		assert_ne(SurvivalEndPage.killer(String(blast)), "", String(blast))
+		assert_ne(RunEndPage.killer(str(row["id"])), "", str(row["id"]))
+	for blast: StringName in RunEndPage.BLASTS:
+		assert_ne(RunEndPage.killer(String(blast)), "", String(blast))
 
 
 func test_again_keeps_the_view_and_changes_the_seed() -> void:
-	var flags: PackedStringArray = ["--pick-view", "--seed=3"]
-	assert_eq(Array(SurvivalLook.with_seed(flags, 4)), ["--pick-view", "--seed=4"])
-	assert_eq(Array(SurvivalLook.with_seed([], 1)), ["--seed=1"])
+	TestModeLaunch.choose(TestModeLaunch.SURVIVAL, 3)
+	TestModeLaunch.next_seed = 4
+	var typed: PackedStringArray = ["--seed=3", "--waves=2"]
+	var args: ArenaArgs = TestModeLaunch.args_for(TestModeLaunch.SURVIVAL, typed)
+	assert_eq(args.text("--seed"), "4", "also over a seed on the command line")
+	assert_eq(args.text("--waves"), "2")
+	assert_true(args.has("--pick-view"))
+	TestModeLaunch.choose(TestModeLaunch.SURVIVAL, 7)
+	args = TestModeLaunch.args_for(TestModeLaunch.SURVIVAL, [])
+	assert_eq(args.text("--seed"), "7", "a round from the menu starts on its own seed")
+	TestModeLaunch.clear()
 
 
 func _is_stat(id: StringName) -> bool:

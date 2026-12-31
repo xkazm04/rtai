@@ -1,8 +1,8 @@
-class_name SurvivalEndPage
+class_name RunEndPage
 extends MenuPage
-## n45 survival-look: how a run in the yard ended, in a player's words: who brought Rivet down and
-## in which wave, how long he stood, what he had taken; then again with one key. Again brings new
-## waves; the same ones are the second button.
+## n45: how a run in the yard or on the street ended, in a player's words: who brought Rivet down
+## and in which wave, how long he stood, what he had taken; then again with one key. Again brings
+## new waves; the same ones are the second button.
 
 signal again_pressed
 signal same_pressed
@@ -24,7 +24,7 @@ var _open_ms: int = 0
 
 
 func _init(result: Dictionary) -> void:
-	super(&"survival_end")
+	super(&"run_end")
 	@warning_ignore_start("return_value_discarded")
 	add_title(Loc.t(&"RESULTS__DIED" if result.has("death") else &"RESULTS__DONE"))
 	lines = describe(result)
@@ -89,7 +89,10 @@ static func killer(by: String) -> String:
 	var kind: String = Loc.resolve(StringName("RANGE__KIND__" + id.to_upper()), "")
 	if kind != "":
 		return kind
-	return Loc.resolve(StringName("GAUNTLET__WEAPON__" + id.to_upper()), "")
+	var weapon: String = Loc.resolve(StringName("GAUNTLET__WEAPON__" + id.to_upper()), "")
+	if weapon != "":
+		return weapon
+	return Loc.resolve(StringName("GAUNTLET__END_BY__" + id.to_upper()), "")
 
 
 ## A card as its face names it: "Katana", "+10 % Speed".
