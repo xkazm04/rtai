@@ -70,8 +70,8 @@ static func shot(ci: CanvasItem, s: Shot, tick: int) -> bool:
 		WeaponSpec.Kind.BULLET:
 			var fx: StringName = art().projectile_fx(s.spec.id)
 			var k: float = art().round_k.get(s.spec.id, 1.0)
-			var fx_k: Vector2 = Vector2(sqrt(k), k)
-			_cell_v(ci, fx if fx != &"" else &"tracer", 0, at, dir.angle(), fx_k, 1.0)
+			if not RoundsSeen.bullet(ci, s, at, dir, went - CLEAR_M):
+				_cell_v(ci, fx if fx else &"tracer", 0, at, dir.angle(), Vector2(sqrt(k), k), 1.0)
 		WeaponSpec.Kind.ROCKET:
 			_rocket(ci, at, dir, went, tick)
 		WeaponSpec.Kind.CONE:

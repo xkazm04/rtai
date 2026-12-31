@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "05",
+  "purpose": "n45 rounds-seen: any fight stopped every few ticks and drawn with its rounds as before, as --rounds-seen-n45 draws them, and without them: how far a round stands off what is behind it",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}
