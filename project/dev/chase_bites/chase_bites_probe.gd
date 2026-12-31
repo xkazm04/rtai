@@ -25,6 +25,7 @@ const SCHEMA: String = "gtai.chase-bites/1"
 var _args: ArenaArgs = null
 var _chase: CarChase = null
 var _tally: ChaseBitesTally = null
+var _after: AfterHalt = null
 
 
 func _ready() -> void:
@@ -53,6 +54,7 @@ func _driver() -> String:
 func _one(seed_value: int) -> Dictionary:
 	_chase = CarChase.open(self, seed_value, _driver() == "careful")
 	_tally = ChaseBitesTally.new()
+	_after = AfterHalt.new()
 	var knows: KnowingHands = _knowing()
 	var course: PackedStringArray = []
 	var played: int = 0
@@ -62,6 +64,7 @@ func _one(seed_value: int) -> Dictionary:
 		us += _chase.cars.last_us
 		played += 1
 		_tally.see(_chase, tick)
+		_after.see(_chase, tick)
 		_watch(seed_value, tick)
 		if tick % 60 == 0:
 			@warning_ignore("return_value_discarded")
@@ -73,6 +76,7 @@ func _one(seed_value: int) -> Dictionary:
 	res.merge(_said(played, us))
 	if knows != null:
 		res["holds"] = knows.holds
+	res["after"] = _after.rows
 	res["course"] = course
 	res["way"] = _tally.ways
 	_chase.close()
