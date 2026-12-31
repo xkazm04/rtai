@@ -25,6 +25,9 @@ func _draw() -> void:
 	for shot: Shot in arena.shots:
 		if shot is FoeRocketFlight.Round:
 			var shell: FoeRocketFlight.Round = shot
+			if WarStomp.on() and WarShell.is_shell(shell):  # n45: no ring, a shell and its shadow
+				WarShell.fly(self, shell, arena)
+				continue
 			if shell.weapon == &"war_cannon" and not shell.from_rivet:
 				FoeWalkerView.danger_ring(self, shell.target, shell.radius_m)
 			FightAreasArt._rocket(
@@ -40,6 +43,8 @@ func _draw() -> void:
 			var mind: SquadMind = arena.squad_ai.minds.get(h.id)
 			if mind != null:
 				FoeWalkerView.draw_machine(self, h, mind, arena)
+				if WarStomp.on():
+					WarShell.smoke(self, h, mind, arena.tick)
 		elif h.archetype == &"shield_robot" and h.alive():
 			var mind: SquadMind = arena.squad_ai.minds.get(h.id)
 			FoeShieldView.draw_plate(self, h, mind, arena.tick)

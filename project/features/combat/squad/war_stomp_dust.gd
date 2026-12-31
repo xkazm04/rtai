@@ -4,7 +4,8 @@ extends Node2D
 ## While the foot is held up its weight shakes loose stones about the standing leg; as it lands
 ## dust rolls out and stones fly as far as the blow hits (`EnemyWeapon.splash_radius_m`), and the
 ## slab stays cracked for a while. It lies under the bodies, so nobody it hits is hidden. The
-## stomp's rocket burst, soot, rubble and flash are not drawn (`FightAreas.stomps`).
+## stomp's rocket burst, soot, rubble and flash are not drawn (`FightAreas.stomps`). The cannon's
+## shell throws the same dust and stones, under the game's own blast.
 
 const INK: Color = BossView.INK_INK
 const DUST: Color = Color("#cdbfa5")
@@ -13,6 +14,8 @@ const STONE: Color = Color("#a39a9c")
 ## The rolls that run out to the edge, and those that fill the ground behind them.
 const PUFFS: int = 13
 const INNER: int = 9
+## The stomp's reach (m), which these numbers were made for.
+const STOMP_M: float = 3.5
 const LOBES: float = 5.0
 const EDGE: float = 3.0
 const STONES: int = 18
@@ -36,6 +39,7 @@ class Blow:
 	var at: Vector2
 	var reach: float
 	var tick: int
+	var shell: bool
 
 
 var arena: CombatArena
@@ -66,6 +70,11 @@ static func run(at: Vector2, i: int, count: int, reach: float) -> Vector2:
 	return Vector2.from_angle(way) * reach * lerpf(LEAST_K, 1.0, odd(at, i + 50))
 
 
+## `count` things were made for the stomp's reach; a wider blow has more of them.
+static func many(count: int, reach: float) -> int:
+	return roundi(float(count) * maxf(reach / STOMP_M, 1.0))
+
+
 ## Share of its way the dust has come `age` ticks after the blow.
 static func out(age: float) -> float:
 	var k: float = clampf((age + HEAD_START) / (RUN + HEAD_START), 0.0, 1.0)
@@ -73,13 +82,17 @@ static func out(age: float) -> float:
 
 
 func _on_burst(at: Vector2, reach: float, shot: Shot) -> void:
-	if shot.weapon != WarStomp.ID:
+	var shell: bool = WarShell.is_shell(shot)
+	if shot.weapon != WarStomp.ID and not shell:
 		return
 	var b: Blow = Blow.new()
 	b.at = at
 	b.reach = reach
 	b.tick = arena.tick
+	b.shell = shell
 	_blows.append(b)
+	if shell:  # its blast stays the game's own
+		return
 	PlayerShock.areas_of(arena).stomps.append(Vector3(at.x, at.y, reach))
 
 
@@ -89,9 +102,11 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	WarShell.shadows(self, arena)
 	for b: Blow in _blows:
 		var age: float = float(arena.tick - b.tick)
-		_cracks(b, 1.0 - smoothstep(KEEP - FADE, KEEP, age))
+		if not b.shell:
+			_cracks(b, 1.0 - smoothstep(KEEP - FADE, KEEP, age))
 		if age < DUST_TICKS:
 			_dust(b, age)
 		_stones(b, age)
@@ -116,9 +131,9 @@ func _stones(b: Blow, age: float) -> void:
 	var k: float = clampf((age + 2.0) / FLY, 0.0, 1.0)
 	var far: float = 1.0 - (1.0 - k) * (1.0 - k)
 	var fade: float = 1.0 - smoothstep(KEEP - FADE, KEEP, age)
-	for i: int in STONES:
+	for i: int in many(STONES, b.reach):
 		var hop: float = 4.0 * k * (1.0 - k) * HOP_M * lerpf(0.5, 1.0, odd(b.at, i + 30))
-		var way: Vector2 = run(b.at, i, STONES, b.reach)
+		var way: Vector2 = run(b.at, i, many(STONES, b.reach), b.reach)
 		way *= 1.0 if i % 3 == 0 else sqrt(lerpf(0.12, 0.9, odd(b.at, i + 90)))
 		var spot: Vector2 = b.at + way * far
 		_stone(Vector3(spot.x, spot.y, hop), fade, i, b.at, k * 5.0)
@@ -162,21 +177,39 @@ func _dust(b: Blow, age: float) -> void:
 	var fade: float = 1.0 - thin * thin
 	var rolls: Array[PackedVector2Array] = []
 	var lows: Array[PackedVector2Array] = []
-	for i: int in PUFFS + INNER:
-		var fills: bool = i >= PUFFS
-		var way: Vector2 = run(b.at, i, INNER if fills else PUFFS, b.reach)
-		way *= lerpf(0.4, 0.72, odd(b.at, i + 250)) if fills else 1.0
-		var r: float = lerpf(0.5, 0.9, odd(b.at, i + 210)) * (1.0 - 0.7 * thin)
-		var mid: Vector2 = b.at + way.normalized() * maxf(way.length() * out(age) - r, 0.0)
-		rolls.append(_roll(mid, way.normalized() * r, i, b.at))
-		var low: Vector2 = mid + Vector2(0.05, 0.25) * r
-		lows.append(_roll(low, way.normalized() * r * 0.55, i + 3, b.at))
+	for i: int in many(PUFFS, b.reach) + many(INNER, b.reach):
+		var roll: Vector3 = roll_at(b.at, i, b.reach, age)
+		var mid: Vector2 = Vector2(roll.x, roll.y)
+		var front: Vector2 = b.at.direction_to(mid) * roll.z
+		rolls.append(_roll(mid, front, i, b.at))
+		var low: Vector2 = mid + Vector2(0.05, 0.25) * roll.z
+		lows.append(_roll(low, front * 0.55, i + 3, b.at))
 	for roll: PackedVector2Array in rolls:  # all the ink first: one cloud, one outline
 		draw_polyline(roll + PackedVector2Array([roll[0]]), Color(INK, fade), EDGE * 2.0, true)
 	for roll: PackedVector2Array in rolls:
 		draw_colored_polygon(roll, Color(DUST, fade))
 	for low: PackedVector2Array in lows:
 		draw_colored_polygon(low, Color(DUST_DARK, fade * 0.45))
+
+
+## Roll `i` of a blow on `at`, `age` ticks after it: its middle (x, y) and how big it is (m).
+static func roll_at(at: Vector2, i: int, reach: float, age: float) -> Vector3:
+	var outer: int = many(PUFFS, reach)
+	var fills: bool = i >= outer
+	var way: Vector2 = run(at, i, many(INNER, reach) if fills else outer, reach)
+	way *= lerpf(0.4, 0.72, odd(at, i + 250)) if fills else 1.0
+	if reach > STOMP_M and fills:  # the shell's own blast covers the middle
+		way *= 1.25
+	var thin: float = smoothstep(0.25, 1.0, age / DUST_TICKS)
+	var r: float = lerpf(0.5, 0.9, odd(at, i + 210)) * (1.0 - 0.7 * thin)
+	var mid: Vector2 = (
+		at
+		+ (
+			way.normalized()
+			* maxf(way.length() * out(age + (2.0 if reach > STOMP_M else 0.0)) - r, 0.01)
+		)
+	)
+	return Vector3(mid.x, mid.y, r)
 
 
 ## A lobed roll about `mid`, half `front` long the way it runs and three quarters as deep.

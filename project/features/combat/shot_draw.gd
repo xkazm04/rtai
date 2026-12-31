@@ -148,6 +148,8 @@ static func plan(s: Shot, tail: Vector2, head: Vector2, widths: Vector2) -> Plan
 
 
 static func tracer(ci: CanvasItem, s: Shot, tail: Vector2, head: Vector2, widths: Vector2) -> void:
+	if WarStomp.on() and WarShell.is_shell(s):  # n45: FoeOrdnanceView draws the case
+		return
 	if ci is FxView and cased_rocket(s):
 		var fx: FxView = ci
 		FightAreasArt._rocket(ci, s, s.vel.normalized(), s.origin.distance_to(s.pos), fx.stage.tick)
