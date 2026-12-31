@@ -3,7 +3,8 @@ extends Node
 ## fight a gun, all in one engine and drawn as a window draws it. A line a gun: what Rivet did,
 ## rounds / with no weapon in the picture / over 25 cm off the muzzle / weapon without a muzzle.
 ## node tools/dev/run.mjs res://dev/rivet_motion/roll_fire.tscn --rf-out=<file>
-##   [--rf-guns=flamethrower,pistol] [--rf-ticks=1200] [--rf-seed=1] [--rf-roll=off] [--rf-ppm=96]
+##   [--rf-guns=flamethrower,pistol] [--rf-ticks=1200] [--rf-seed=1] [--rf-ppm=96]
+##   [--rf-roll=off] he stands up to be hit; [--rf-knock=60] a car's knock-down every 200 ticks
 
 const KNOWN_FLAGS: PackedStringArray = [
 	"--rf-out",
@@ -12,6 +13,7 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--rf-seed",
 	"--rf-roll",
 	"--rf-ppm",
+	"--rf-knock",
 ]
 const FIXED_FPS: int = 60
 const FIGHT: GDScript = preload("res://dev/rivet_motion/roll_fire_fight.gd")
@@ -31,6 +33,7 @@ func _run() -> void:
 			@warning_ignore("return_value_discarded")
 			guns.append(String(id))
 	RollFireBot.rolls = args.text("--rf-roll") != "off"
+	RollFireBot.knock = int(args.number("--rf-knock", 0.0))
 	for gun: String in guns:
 		await _fight(StringName(gun), args)
 	var file: FileAccess = FileAccess.open(args.text("--rf-out"), FileAccess.WRITE)

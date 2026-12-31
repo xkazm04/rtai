@@ -5,9 +5,12 @@ extends GauntletTestPlayer
 
 const ROLL_EVERY: int = 55
 const SEE_M: float = 30.0
+const KNOCK_EVERY: int = 200
 
 ## Off (--rf-roll=off): he never rolls, so he is hit.
 static var rolls: bool = true
+## Ticks he lies after a car has hit him, every KNOCK_EVERY (--rf-knock=<ticks>); 0: never.
+static var knock: int = 0
 
 var _acts: PlayerActions
 
@@ -18,7 +21,13 @@ func bind(run: GauntletRun, session: ArenaSession) -> void:
 
 
 func sample(tick: int) -> TickInput:
-	return finger(super.sample(tick), tick, _stage, _acts)
+	var was: TickInput = super.sample(tick)
+	return TickInput.new() if lies(tick) else finger(was, tick, _stage, _acts)
+
+
+## As CarKnock does it: while he lies he has no hands and no legs.
+static func lies(tick: int) -> bool:
+	return tick >= KNOCK_EVERY and tick % KNOCK_EVERY < knock
 
 
 ## `was` with the trigger held at the nearest foe, and a roll every ROLL_EVERY ticks.

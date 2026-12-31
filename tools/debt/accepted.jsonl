@@ -1591,3 +1591,4 @@
 {"branch":"n45-tool-truth","date":"2026-12-31","file":"project/dev/bench","from":2353,"metric":"dev_loc","reason":"n45 tool-truth: one line in survival/look_probe, so a boss's memory of the seed before does not reach the next","to":3416}
 {"branch":"n45-tool-truth","date":"2026-12-31","file":"project/dev/survival","from":332,"metric":"dev_loc","reason":"n45 tool-truth: one line in survival/look_probe, so a boss's memory of the seed before does not reach the next","to":851}
 {"branch":"n45-roll-fire","date":"2026-12-31","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n45 roll-fire: a dev scene that counts rounds against the picture, for every gun, on the street and at a boss","to":4595}
+{"branch":"n45-roll-fire","date":"2026-12-31","file":"project/dev/rivet_motion","from":2946,"metric":"dev_loc","reason":"n45 roll-fire: the counting scene also knocks him down and stands him up to be hit","to":4634}

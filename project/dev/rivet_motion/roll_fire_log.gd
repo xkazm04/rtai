@@ -135,7 +135,8 @@ func _off(arena: CombatArena) -> float:
 func _drawn(rig: CutRig) -> bool:
 	if _held != null and _held._sprite != null and _held._sprite.is_visible_in_tree():
 		return true
-	return rig.gun_out and RivetFrames.owns_weapon(rig) and not RivetDodge.shows(rig)
+	var hands: bool = RivetDodge.shows(rig) or RivetKnock.shows(rig.head_card)
+	return rig.gun_out and RivetFrames.owns_weapon(rig) and not hands
 
 
 func _doing(rig: CutRig) -> String:
