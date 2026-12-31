@@ -167,7 +167,7 @@ func _beats(ghost: GhostDeploy, age: int, struck: int) -> void:
 
 func _wash_body(ghost: GhostDeploy, age: int) -> void:
 	var life: int = ghost.strike.attacks.deploy[ghost.form].life_ticks
-	var fade_ticks: int = maxi(2, ceili(life / 3.0))
+	var fade_ticks: int = ghost.early.fade_ticks(life)  # n45: shorter as he makes room
 	var appear: float = maxf(0.0, 1.0 - float(age) / APPEAR_TICKS)
 	var k: float = maxf(appear, 1.0 - float(ghost.ticks_left) / fade_ticks)
 	var mat: ShaderMaterial = _fade if k > 0.0 else _wash

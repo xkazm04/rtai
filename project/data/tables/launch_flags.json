@@ -5020,6 +5020,24 @@
         "all"
       ]
     },
+    "souls_feel_n45": {
+      "added": "2026-12-31",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 souls-feel",
+      "default": "off",
+      "flag": "--souls-feel-n45",
+      "kind": "experiment",
+      "lane": "n45-souls-feel",
+      "note": "A soul key pressed a moment early is kept until its soul can come, and when none comes a ring round Rivet says why.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "souls_n39": {
       "added": "2026-12-12",
       "area": "03",
