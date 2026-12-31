@@ -60,6 +60,9 @@ func _fight(s: int, arm: String) -> void:
 	var stage: ArenaStage = play.session.stage
 	var street: GauntletStreet = play.session.street if case.mode == &"gauntlet" else null
 	var watch: RoofWatch = RoofWatch.new(stage, street)
+	if street != null:
+		var ids: Array = street.window.map(func(b: GauntletSegment) -> StringName: return b.id)
+		Log.info("roof", "seed %d begins in %s" % [s, ids])
 	var limit: int = _args.text("--roof-ticks", "3000").to_int()
 	while play.session.tick() < limit and not play.over() and stage.arena.rivet.alive():
 		play.step()

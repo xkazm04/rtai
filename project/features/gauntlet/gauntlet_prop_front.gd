@@ -10,8 +10,9 @@ extends PropOcclusion
 
 const FLAG: String = "--stall-roof-n45"
 const SHADER: Shader = preload("res://features/gauntlet/gauntlet_prop_front.gdshader")
-## How much of a hidden body the piece takes away.
-const COVER: float = 0.62
+## How much of a hidden body the piece takes away. At 0.62 a rifleman aiming from behind the oil
+## drums could not be read any more.
+const COVER: float = 0.5
 ## Over every body (RigDepthSort's top band ends below) and under the cars, so that a car keeps its
 ## place before or behind the piece when somebody walks behind it.
 const UNDER_CARS: int = 1

@@ -4,8 +4,9 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## end (and the ticks of the first spells) come out with the switch off and on alike.
 ##   node tools/dev/run.mjs project/dev/stall_roof/roof_look.tscn --windowed --fixed-fps=60
 ##     --seed=300 --bot=average --pick-view --pick-hold=0 [--roof-wave=5] [--roof-end=3000]
+##     [--roof-blind=on: count only, nothing is drawn]
 
-const OWN: PackedStringArray = ["--roof-wave", "--roof-end"]
+const OWN: PackedStringArray = ["--roof-wave", "--roof-end", "--roof-blind"]
 ## The least part of a body's box that has to lie on the card to count.
 const PART: float = 0.2
 
@@ -24,6 +25,7 @@ func _arrange(args: ArenaArgs) -> void:
 	from.skip_waves(session.stage, run)
 	_end = args.text("--roof-end", "3000").to_int()
 	process_priority = 200
+	RenderingServer.render_loop_enabled = args.text("--roof-blind") != "on"
 
 
 func _process(_delta: float) -> void:

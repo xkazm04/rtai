@@ -121,6 +121,8 @@ func _behind(f: Fighter, things: Array[Thing]) -> void:
 		_count(on_what, "%s on a %s" % [_who(f), t.name])
 		if not _since.has(f.id):
 			_since[f.id] = stage.arena.tick
+			if not f.alive():
+				spells.append("tick %d: a dead one #%d on a %s" % [stage.arena.tick, f.id, t.name])
 		return
 	if _since.has(f.id):
 		var n: int = stage.arena.tick - _since[f.id]
