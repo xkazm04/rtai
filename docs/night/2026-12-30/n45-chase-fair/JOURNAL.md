@@ -17,3 +17,15 @@ So the "two of fourteen" was the bots' not knowing. The gap is not to be widened
 
 ## Found on the way
 - **Shield officers who turn plain** when the fight on foot opens: an ordinary foot officer is look 7 in the street (`SimConst.ART_COP`), which is no look of an officer, so `RigVariant.look_for` picks patrol or riot **by his number**: half of all foot officers in the city carry a shield they do not have. In the fight he is a patrol officer (`RoamCops.archetype`) and drawn as one.
+
+## Six forms of the places (02:50 to 03:05)
+- **1 to 3: no place where a car stands.** They seemed to cost arrests; nearly all of the difference was one chase (seed 17), so the count went to thirty chases.
+- **5: brake for slow traffic too.** Really cost arrests: 8 chases with a hold became 3 of 20. Taken back.
+- **6: brake only for cars that stand, and go round them.** Kept. Other cars hit less, as many holds as before.
+
+## What stops him when there is a way out
+**His car's health.** At the moment he is stopped it has about a quarter left (median 26 of 100). There is a gap, he takes it, and a touch on the way ends the car. Damage and health were not mine to change.
+**Late is late:** starting after 1.25 s instead of 0.5 s, one of five gets out (seed 30, on film). Sitting still, none of four.
+
+## The hand-over to the fight on foot
+Seed 18 plays differently now: he stays in the car at tick 1985, so there is no hand-over to look at there, before or after my change. The officers who vanish for a tenth of a second are therefore **not checked**.
