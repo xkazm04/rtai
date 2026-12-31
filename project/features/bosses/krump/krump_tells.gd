@@ -19,10 +19,16 @@ const WHIP_FRAMES: int = 5
 var zones: bool = BossTellView.zones_shown()
 ## n45: the shells' real bursts (null with --krump-call-n45 off: the bare disc).
 var bursts: KrumpShellBurst = null
+## n45: the shell as big as what it hits (null with --shell-shadow-n45 off).
+var big: KrumpShellFall = KrumpShellFall.new() if KrumpShellFall.on() else null
 
 
 ## The floor layer: the zone marks with the zones on, else the shells' shadows and the shout.
-func ground(ci: CanvasItem, f: BossFight, m: KrumpMoves, paint: KrumpDraw) -> void:
+func ground(
+	ci: CanvasItem, f: BossFight, m: KrumpMoves, paint: KrumpDraw, arena: CombatArena = null
+) -> void:
+	if big != null:
+		big.listen(f, arena)
 	if zones:
 		paint.strikes(ci, m.strikes)
 		paint.megaphone(ci, f)
@@ -46,9 +52,9 @@ func shells(ci: CanvasItem, s: KrumpStrikes, f: BossFight) -> void:
 	var r: float = s.table.strike_radius_m * KrumpDraw.PX
 	for shell: KrumpStrikes.Shell in s.shells:
 		if shell.wait <= 0:
-			fall(ci, KrumpDraw.px(shell.at), s.progress(shell), r)
+			fall(ci, KrumpDraw.px(shell.at), s.progress(shell), r, f.now())
 	if bursts == null:
-		bursts = KrumpShellBurst.make(ci)
+		bursts = KrumpShellBurst.make(ci, big)
 	if bursts != null:
 		bursts.step(f, s)
 		bursts.draw(ci)
@@ -59,7 +65,7 @@ func shells(ci: CanvasItem, s: KrumpStrikes, f: BossFight) -> void:
 		return
 	if f.state == BossFight.State.WINDUP:
 		var k: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
-		fall(ci, KrumpDraw.px(f.origin), k, a.radius_m * KrumpDraw.PX)
+		fall(ci, KrumpDraw.px(f.origin), k, a.radius_m * KrumpDraw.PX, f.now())
 	elif f.state == BossFight.State.ACTIVE and bursts == null:
 		ci.draw_circle(
 			KrumpDraw.px(f.origin), a.radius_m * KrumpDraw.PX * 0.7, Color(KrumpDraw.CREAM, 0.7)
@@ -67,7 +73,10 @@ func shells(ci: CanvasItem, s: KrumpStrikes, f: BossFight) -> void:
 
 
 ## One shell `k` (0..1) of the way down onto `at` (px), over its shadow for a ring of `r` px.
-func fall(ci: CanvasItem, at: Vector2, k: float, r: float) -> void:
+func fall(ci: CanvasItem, at: Vector2, k: float, r: float, tick: int = 0) -> void:
+	if big != null:
+		big.fall(ci, at, k, r, tick)
+		return
 	ci.draw_set_transform(at, 0.0, Vector2(1.0, KrumpFloor.FLAT))
 	var dark: Color = Color(KrumpDraw.INK, 0.12 + 0.4 * k)
 	ci.draw_circle(Vector2.ZERO, r * SHADOW_K * (0.3 + 0.7 * k), dark)

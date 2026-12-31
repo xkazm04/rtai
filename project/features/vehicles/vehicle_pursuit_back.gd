@@ -39,6 +39,8 @@ class Leg:
 
 ## Times a cruiser looked for a way out (evidence and tests).
 var times: int = 0
+## With --chase-bites-n45 it brakes for any car that stands, not for police cars alone.
+var _any: bool = VehiclePursuitPlan.on()
 var _stuck: Dictionary[int, int] = {}
 var _at: Dictionary[int, Vector2] = {}  ## the place each last got away from
 var _legs: Dictionary[int, Leg] = {}
@@ -73,10 +75,10 @@ static func reverses(pu: VehiclePursuit, b: VehicleBody) -> bool:
 
 
 ## The stick in `d` for cruiser `b`, hunting `p`: its way out of something, if it stands against it,
-## and never into a police car that stands.
+## and never into a police car (`_any`: any car) that stands.
 func steer(d: VehiclePursuitDrive, b: VehicleBody, p: VehicleBody, svc: VehicleService) -> void:
 	_way(d, b, p, svc)
-	VehiclePursuitRoom.ease(d, b, svc)
+	VehiclePursuitRoom.ease(d, b, svc, _any)
 
 
 ## Takes the stick over while `b` gets out of something.

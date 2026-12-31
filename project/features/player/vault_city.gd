@@ -52,7 +52,7 @@ func collect(
 func owner(cell: Vector2i) -> Prop:
 	var key: Vector2i = cell / SimConst.CHUNK_CELLS
 	if not _chunks.has(key):
-		_chunks[key] = _index(cells._gen.gen_chunk(key.x, key.y))
+		_chunks[key] = _index(cells.chunk(key))
 	return _chunks[key].owners.get(cell)
 
 

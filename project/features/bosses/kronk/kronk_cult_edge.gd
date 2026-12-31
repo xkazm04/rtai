@@ -73,7 +73,8 @@ static func flat() -> Texture2D:
 	if _flat == null:
 		var sheet: Image = KronkArt.tex(KronkCult.SHEET).get_image()
 		if sheet.is_compressed():
-			assert(sheet.decompress() == OK)
+			var err: Error = sheet.decompress()
+			assert(err == OK)
 		sheet.clear_mipmaps()
 		sheet.convert(Image.FORMAT_RGBA8)
 		var size: Vector2i = sheet.get_size()

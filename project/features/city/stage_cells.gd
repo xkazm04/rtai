@@ -7,6 +7,8 @@ extends RefCounted
 
 var _gen: CityGen
 var _chunks: Dictionary[Vector2i, PackedByteArray] = {}
+## n45: chunk key -> the CityChunk somebody holds already, or null (borrow).
+var _held: Callable = Callable()
 
 
 func _init(gen: CityGen) -> void:
@@ -15,6 +17,19 @@ func _init(gen: CityGen) -> void:
 
 static func shipped() -> StageCells:
 	return StageCells.new(CityGen.from_tables(CitySystem.DISTRICT, CitySystem.TEXTURES))
+
+
+## n45: takes its chunks from `held` where that has them (free roam: the city's own residency, read
+## ahead on workers). The baked chunks are the generator's bytes, so only the time moves: making
+## one again cost the frame Rivet first stood in it 10 to 20 ms.
+func borrow(held: Callable) -> void:
+	_held = held
+
+
+## Chunk `key` of the city: borrowed, else generated here.
+func chunk(key: Vector2i) -> CityChunk:
+	var there: CityChunk = _held.call(key) if _held.is_valid() else null
+	return there if there != null else _gen.gen_chunk(key.x, key.y)
 
 
 ## Generates every chunk under `points` now (at load), so play never waits on one; returns the
@@ -37,7 +52,7 @@ func code_at(cx: int, cy: int) -> int:
 	var n: int = SimConst.CHUNK_CELLS
 	var key: Vector2i = Vector2i(cx / n, cy / n)
 	if not _chunks.has(key):
-		_chunks[key] = _gen.gen_chunk(key.x, key.y).cells
+		_chunks[key] = chunk(key).cells
 	return _chunks[key][(cy % n) * n + (cx % n)]
 
 

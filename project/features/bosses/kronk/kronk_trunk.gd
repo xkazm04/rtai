@@ -114,7 +114,8 @@ static func is_broken(f: BossFight, stance: BossStance) -> bool:
 	if f == null or not BossPoseFlag.on():
 		return false
 	var reeling: bool = f.state == BossFight.State.RECOVER and f.t < 0
-	return f.state == BossFight.State.DOWN or reeling or BossHurt.parried(f, stance)
+	var fell: bool = KronkGuardDrop.age(f) >= 0  # n45: Rivet worked his guard open
+	return f.state == BossFight.State.DOWN or reeling or fell or BossHurt.parried(f, stance)
 
 
 ## `src` is the cell in the sheet (px), `dst` where it goes.

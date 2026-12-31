@@ -39,6 +39,8 @@ var flung: ShaderMaterial = null
 ## What each layer prints with (a dev scene swaps them).
 var paints: Array[Material] = []
 var layers: Array[Node2D] = []
+## n45 --kronk-scrap-n45: scrap and paint give way to Rivet. Null with it off.
+var way: KronkGiveWay = null
 
 
 static func on() -> bool:
@@ -69,6 +71,7 @@ static func attach(to: KronkBodyView, ground: Node2D, air: Node2D) -> KronkSeen:
 	s._layer(air, s.soot, s._draw_claw)
 	s._layer(air, s.dull, s._draw_near)
 	s._layer(air, s.flung, s._draw_near_hot)
+	s.way = KronkGiveWay.attach(s, ground)
 	to.add_child(s)
 	return s
 
@@ -92,6 +95,8 @@ func _layer(under: Node2D, paint: Material, draw: Callable) -> void:
 
 
 func _process(_delta: float) -> void:
+	if way != null and _ready_to_draw():
+		way.step()
 	for n: Node2D in layers:
 		n.queue_redraw()
 	if view != null:
@@ -122,7 +127,7 @@ func _draw_low(ci: Node2D) -> void:
 
 func _draw_far(ci: Node2D) -> void:
 	if _ready_to_draw():
-		KronkRing.draw(ci, view.fight, view.moves().halo, true)
+		KronkRing.draw(ci, view.fight, view.moves().halo, true, _shares())
 
 
 func _draw_far_hot(ci: Node2D) -> void:
@@ -142,7 +147,11 @@ func _draw_claw(ci: Node2D) -> void:
 
 func _draw_near(ci: Node2D) -> void:
 	if _ready_to_draw():
-		KronkRing.draw(ci, view.fight, view.moves().halo, false)
+		KronkRing.draw(ci, view.fight, view.moves().halo, false, _shares())
+
+
+func _shares() -> PackedFloat32Array:
+	return way.over if way != null else PackedFloat32Array()
 
 
 func _draw_near_hot(ci: Node2D) -> void:

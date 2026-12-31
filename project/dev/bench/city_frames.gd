@@ -13,6 +13,8 @@ extends Node
 ## --spans / --frames / --shots as in street_frames, from the first second on; --hashes=<file>
 ## writes the state hash of every second; --systems=<json> times the sim system by system.
 ## --wanted-at=<tick>:<level>,.. sets the wanted level at these ticks (hud_wanted.gd's film).
+## --say-ticks: every frame and every first says its tick (DriveMarks, for long_frames.mjs).
+## --enter-at=<tick>: he stands beside the car until then, so that getting in is in the frames.
 ## Usage: node tools/dev/run.mjs project/dev/bench/city_frames.tscn -- --drive=chase --seed=1
 ##   --drive-seconds=30 --drive-heat=3 --spans=<json>
 
@@ -33,7 +35,9 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--bodies",
 	"--one-drawing",
 	"--cut",
-	"--wanted-at"
+	"--wanted-at",
+	"--say-ticks",
+	"--enter-at"
 ]
 const MAIN: String = "res://boot/main.tscn"
 const BENCH_WORLD: Script = preload("res://dev/bench/bench_world.gd")
@@ -48,6 +52,7 @@ var _hashes: PackedStringArray = PackedStringArray()
 var _tick: int = -1
 var _probed: bool = false
 var _end: int = 0
+var _marks: DriveMarks = null
 
 
 func _ready() -> void:
@@ -59,10 +64,12 @@ func _ready() -> void:
 	main.get_node("World").set_script(BENCH_WORLD)
 	add_child(main)
 	_world = main.get_node("World") as BENCH_WORLD
+	if _args.has("--say-ticks"):
+		_marks = DriveMarks.new(_world)
 	_end = roundi(_args.number("--drive-seconds", 60.0) * SimClock.TICK_RATE)
 	if _args.text("--drive") == "foot":
 		_world.loop().set_input(_stroll())
-	else:
+	elif not _args.has("--enter-at"):
 		_seat()
 	if _args.has("--systems"):
 		_world.time_systems()
@@ -100,6 +107,10 @@ func _process(_delta: float) -> void:
 	if now == _tick:
 		return  # the loading screen, or a held frame
 	_tick = now
+	if _marks != null:
+		_marks.look(now)
+	if now == int(_args.number("--enter-at", -1.0)):
+		_seat()
 	if now >= FROM_TICK and not _probed:
 		_probed = true
 		_probe()

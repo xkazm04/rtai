@@ -7,8 +7,11 @@ extends Node
 ## --come-watch=<seed> writes him and the police round him twice a second.
 ## Usage: node tools/dev/run.mjs project/dev/chase_bites/they_come_probe.tscn
 ##   --come-out=<abs .json> [--come-seeds=1-10] [--come-watch=5] [--come-heat=2] [--n45=on]
+##   [--come-side=on] (that side only)
 
-const KNOWN_FLAGS: PackedStringArray = ["--come-out", "--come-seeds", "--come-watch", "--come-heat"]
+const KNOWN_FLAGS: PackedStringArray = [
+	"--come-out", "--come-seeds", "--come-watch", "--come-heat", "--come-side"
+]
 const SCHEMA: String = "gtai.they-come/1"
 const LEAVE_S: float = 20.0
 const LAST_S: float = 50.0
@@ -44,10 +47,11 @@ func _ready() -> void:
 func _run() -> void:
 	var runs: Array[Dictionary] = []
 	var both: bool = LaunchArgs.on(VehiclePursuitFoot.FLAG)
+	var sides: String = _args.text("--come-side", "off,on" if both else "as launched")
 	for part: String in _args.text("--come-seeds", "1").split(","):
 		var ends: PackedStringArray = part.split("-")
 		for s: int in range(int(ends[0]), int(ends[-1]) + 1):
-			for side: String in ("off,on" if both else "as launched").split(","):
+			for side: String in sides.split(","):
 				runs.append(_one(s, side))
 	var out: Dictionary = {"schema": SCHEMA, "runs": runs}
 	var f: FileAccess = FileAccess.open(_args.text("--come-out"), FileAccess.WRITE)

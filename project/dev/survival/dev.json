@@ -1,7 +1,7 @@
 {
   "keep": "permanent",
   "owner_area": "02",
-  "purpose": "n36 soften S4 (dev only): the survival take with Rivet holding the light gun GTAI_TAKE_GUN from",
+  "purpose": "n36 soften S4 (dev only): the survival take with Rivet holding the light gun GTAI_TAKE_GUN from; n45 survival-look: look_probe counts rounds headless, again_flow presses the end card.",
   "schema": "gtai.dev-manifest/1",
   "users": [
     "dev project/dev/test_menu/test_mode_launch.gd",

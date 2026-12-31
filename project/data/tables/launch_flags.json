@@ -3015,6 +3015,24 @@
         "on"
       ]
     },
+    "kronk_scrap_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 kronk-scrap",
+      "default": "off",
+      "flag": "--kronk-scrap-n45",
+      "kind": "experiment",
+      "lane": "n45-kronk-scrap",
+      "note": "Kronk's circling scrap does not pass over Rivet and the cultists, and Kronk's paint goes quiet right behind Rivet; drawing only, needs --kronk-seen-n45.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "kronk_seen_n45": {
       "added": "2026-12-30",
       "area": "05",
@@ -4893,6 +4911,24 @@
       "sim": true,
       "status": "live"
     },
+    "shell_shadow_n45": {
+      "added": "2026-12-31",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 shell-shadow",
+      "default": "off",
+      "flag": "--shell-shadow-n45",
+      "kind": "experiment",
+      "lane": "n45-shell-shadow",
+      "note": "The shells of Krump's airstrike look as big as what they hit: a bomb, grit blown out over the floor and earth thrown up as far as it reaches; Rivet staggers away from the shell. Drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "shock_xray": {
       "added": "2026-12-02",
       "area": "03",
@@ -5541,6 +5577,24 @@
       "note": "A man shouldered aside or hit by a thrown body stumbles instead of sliding on his feet.",
       "retire": "owner verdict",
       "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
+    "survival_look_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 survival-look",
+      "default": "off",
+      "flag": "--survival-look-n45",
+      "kind": "experiment",
+      "lane": "n45-survival-look",
+      "note": "Survival: the camera stops at the yard's edge, a hand of cards is never three bare percentages, and a run ends with his fall, a card that names what felled him, and Retry.",
+      "retire": "owner verdict",
+      "sim": true,
       "status": "live",
       "values": [
         "off",

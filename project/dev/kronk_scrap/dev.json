@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "05",
+  "purpose": "n45 kronk-scrap: frozen frames of the Kronk fight with the switch off and on, the masks to measure Rivet against what is behind him, and a count of the ticks he and the cultists are covered, by what",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "by hand: project/dev/kronk_scrap/measure.py reads its frames"
+  ]
+}

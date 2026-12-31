@@ -6,10 +6,19 @@ extends Node
 ## second.
 ## Usage: node tools/dev/run.mjs project/dev/chase_bites/chase_bites_probe.tscn
 ##   --bites-out=<abs .json> [--bites-seeds=1-10] [--bites-driver=escape|careful]
-##   [--bites-seconds=62] [--n45=on]
+##   [--bites-seconds=62] [--n45=on] [--bites-knows=on|plain|sits]
+## --bites-knows: he knows what officers aiming at him mean (KnowingHands: on, out at once by the
+## best way; plain, one stick held; sits, hands off); every such moment is a row of "holds".
+## --bites-react: the ticks until he acts (30).
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--bites-out", "--bites-seeds", "--bites-driver", "--bites-seconds", "--bites-watch"
+	"--bites-out",
+	"--bites-seeds",
+	"--bites-driver",
+	"--bites-seconds",
+	"--bites-watch",
+	"--bites-knows",
+	"--bites-react"
 ]
 const SCHEMA: String = "gtai.chase-bites/1"
 
@@ -44,6 +53,7 @@ func _driver() -> String:
 func _one(seed_value: int) -> Dictionary:
 	_chase = CarChase.open(self, seed_value, _driver() == "careful")
 	_tally = ChaseBitesTally.new()
+	var knows: KnowingHands = _knowing()
 	var course: PackedStringArray = []
 	var played: int = 0
 	var us: int = 0
@@ -61,11 +71,27 @@ func _one(seed_value: int) -> Dictionary:
 	_tally.close()
 	var res: Dictionary = {"seed": seed_value}
 	res.merge(_said(played, us))
+	if knows != null:
+		res["holds"] = knows.holds
 	res["course"] = course
 	res["way"] = _tally.ways
 	_chase.close()
 	_chase = null
 	return res
+
+
+func _knowing() -> KnowingHands:
+	var how: String = _args.text("--bites-knows", "off")
+	if how == "off":
+		return null
+	var hands: KnowingHands = KnowingHands.new(_chase.hands.driver)
+	hands.svc = _chase.cars
+	hands.sits = how == "sits"
+	hands.plain = how == "plain"
+	hands.react = roundi(_args.number("--bites-react", 30.0))
+	_chase.hands = hands
+	_chase.world.loop().set_input(hands)
+	return hands
 
 
 func _said(played: int, us: int) -> Dictionary:
@@ -83,6 +109,7 @@ func _said(played: int, us: int) -> Dictionary:
 		out["halts"] = pu.plan.halt.halts
 		out["broke"] = pu.plan.halt.broke
 		out["fetched"] = pu.plan.halt.fetched
+		out["leaps"] = _chase._heat.hold_fire.leap.leaps
 		out["cuts"] = pu.plan.cut.cuts
 		out["led_s"] = snappedf(pu.plan.lead.held / 60.0, 0.1)
 		if pu.plan.halt.arrests > 0:
@@ -104,7 +131,7 @@ func _on_struck(victim: int, killed: bool) -> void:
 
 
 func _watch(seed_value: int, tick: int) -> void:
-	var w: PackedStringArray = _args.text("--bites-watch", "").split(":", false)
+	var w: PackedStringArray = _args.text("--bites-watch", "").replace("+", ":").split(":", false)
 	if w.size() != 3 or int(w[0]) != seed_value or tick % 6 != 0 or _chase.cars.driving == null:
 		return
 	if tick < int(w[1]) or tick > int(w[2]):
