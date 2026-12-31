@@ -16,3 +16,6 @@
   of 63 on, the damage level in its low bits would be rounded away. With the switch on, step and wear travel apart.
 - **02:41 The bump, off and on** (seed 6, tick 2060 on): both cars keep their paint; the dents reached to the tail, so they were drawn
   back towards the nose once more.
+- **02:46 Last form:** the dents spread to the tail with the square of the loss, so 35, 66 and 95 lost look different. All films and
+  stills were taken again after that.
+- **02:52 A blind reader** (rain, 400 px): off, his car 6 of 10 sure, by the teal dot of the soul and the wake; on, 9 of 10, by the line.
