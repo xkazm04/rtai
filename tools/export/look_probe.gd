@@ -164,7 +164,11 @@ func _drive() -> void:
 		_stick(Vector2.ZERO)
 		return
 	if _frames.size() % 30 == 0:
+		var had: int = _places.size()
 		_count_cars(get_tree().root)
+		if _places.size() == had and _frames.size() % 90 == 0:  # thrown out of a wreck: the next car
+			_key(KEY_1, true)
+			get_tree().create_timer(0.1, true, false, true).timeout.connect(_key.bind(KEY_1, false))
 		if _held_fast():
 			_back_until = _ms() + 3 * LEG_MS
 	var wheel: float = WHEEL[_ms() / LEG_MS % WHEEL.size()]
