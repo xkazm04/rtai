@@ -1,7 +1,7 @@
 {
   "keep": "until 2027-02-28",
   "owner_area": "05",
-  "purpose": "n45 stall-roof: whole fights without a picture; how long anybody's feet are inside a stall, dumpster or crate row and how he came there, and how long somebody behind one is under its drawn roof.",
+  "purpose": "n45 stall-roof: whole fights without a picture; how long anybody's feet are inside a stall, dumpster or crate row and how he came there, and how long somebody behind one is under its drawn roof; n45 survival-roof: roof_look (street) and roof_yard (survival) ask every drawn frame who is on top, behind a piece and before it.",
   "schema": "gtai.dev-manifest/1",
   "users": [
     "tool tools/dev/run.mjs"

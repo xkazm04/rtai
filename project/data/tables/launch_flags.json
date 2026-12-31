@@ -5379,7 +5379,7 @@
       "flag": "--stall-roof-n45",
       "kind": "experiment",
       "lane": "n45-stall-roof",
-      "note": "On the gauntlet street who stands behind a stall, a dumpster or a planter is behind it, not on its roof; the market's two pavements in the road have a kerb. Drawing only.",
+      "note": "On the gauntlet street and in the survival yard who stands behind a stall, a dumpster, crates, a planter or the yard's near wall is behind it, not on its roof; a dead man in the yard lies before its walls, not on them; the market's two pavements in the road have a kerb. Drawing only.",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",

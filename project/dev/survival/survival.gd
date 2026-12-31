@@ -122,6 +122,9 @@ func _open_view(args: ArenaArgs) -> void:
 	view.px_per_m = camera_ppm
 	view.bind(session.stage, CollectCallWorld.new(session.stage), null)
 	add_child(view)
+	if view.print_stage != null:  # n45 survival-roof
+		var ground: ArenaFloorView = view.stage_view as ArenaFloorView
+		SurvivalPropFront.mount_yard(view.print_stage.actor_layer(), ground, session)
 	# n35 audio: the visible view voices foes and guns, as the arena does (headless stays silent).
 	@warning_ignore("return_value_discarded")
 	StageAudio.attach(self, session.stage, null, Events, run.seed)
