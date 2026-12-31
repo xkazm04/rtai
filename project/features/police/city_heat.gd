@@ -20,6 +20,8 @@ var dispatch: CityDispatch = null
 var roadblock: CityRoadblock = null
 ## n45 (--block-men-n45): what a roadblock's officers do when he comes; null = off, and on quest 1.
 var block_men: BlockMen = null
+## n45 (--foot-hunt-n45): the officers after him on foot; null = off, and on quest 1.
+var foot_hunt: FootHunt = null
 ## A sim cop sees Rivet this tick.
 var seen: bool = false
 ## Where a cop last saw Rivet (the investigate point); valid once `ever_seen`.
@@ -91,6 +93,8 @@ func setup(ctx: WorldContext) -> void:
 	if quest_meter == null and roadblock.follow != null and BlockMen.on():
 		block_men = BlockMen.new(tune.sim_tune, tune.aim_s)
 		roadblock.follow.men = block_men
+	if quest_meter == null and FootHunt.on():
+		foot_hunt = FootHunt.new()
 	@warning_ignore("return_value_discarded")
 	ctx.events.pedestrian_struck.connect(_on_struck)
 	@warning_ignore("return_value_discarded")
@@ -111,15 +115,18 @@ func _step(tick: int) -> void:
 	else:
 		seen = cop_sees(city.sim, city.target, meter.sight_m)
 		seen = seen or (also_seen.is_valid() and also_seen.call() == true)
-	if seen:
+	var held: bool = seen
+	if foot_hunt != null and foot_hunt.step(city, meter.level, tick):
+		held = true  # n45: a man they fire at is not out of sight
+	if held:
 		last_seen = city.target
 		ever_seen = true
 	if quest_meter == null and ladder != null:
-		_ladder_step()
+		_ladder_step(held)
 	elif quest_meter == null:
 		if _violence > 0 and seen:
 			meter.raise_by(1)
-		meter.step(seen)
+		meter.step(held)
 	_violence = 0
 	_crimes.clear()
 	var heard: int = 0 if stage_hidden else meter.level
@@ -151,13 +158,13 @@ func zone() -> Dictionary:
 	return search.to_dict() if search != null else {}
 
 
-func _ladder_step() -> void:
+func _ladder_step(held: bool) -> void:
 	if seen:
 		for crime: StringName in _crimes:
 			ladder.report(meter, crime)
 	if search != null and (seen or search.level != meter.level):
 		search.update(last_seen, meter.level, ladder)
-	ladder.step(meter, seen, search != null and search.contains(city.target))
+	ladder.step(meter, held, search != null and search.contains(city.target))
 	if search != null:
 		search.update(search.centre, meter.level, ladder)
 
@@ -195,6 +202,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 		ladder.write_state(out)
 	if block_men != null:
 		block_men.write_state(out)
+	if foot_hunt != null:
+		foot_hunt.write_state(out)
 
 
 func _on_struck(victim_id: int, killed: bool) -> void:

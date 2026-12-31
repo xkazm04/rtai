@@ -37,6 +37,8 @@ static func mount(
 	# the story's ghost locks, as quest 1 (a soul is the act's reward, not a sandbox toy)
 	r.pilot.ghosts.forms.apply_locks(Quest1Session.acts_done.duplicate())
 	r.stage.pocket.heat = heat
+	if heat != null and heat.foot_hunt != null:  # n45: the street's officers keep clear of the fight
+		heat.foot_hunt.fighters = r.foes
 	if heat != null:  # the officers fighting him in the pocket left the sim but still see him
 		var before: Callable = heat.also_seen
 		var pocket: RoamPocket = r.stage.pocket
