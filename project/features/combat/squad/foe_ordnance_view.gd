@@ -27,6 +27,9 @@ func _draw() -> void:
 			var shell: FoeRocketFlight.Round = shot
 			if shell.weapon == &"war_cannon" and not shell.from_rivet:
 				FoeWalkerView.danger_ring(self, shell.target, shell.radius_m)
+				if WarStomp.on():  # n45: a drawn shell for the bare streak
+					WarShell.fly(self, shell, arena)
+					continue
 			FightAreasArt._rocket(
 				self, shot, shot.vel.normalized(), shot.origin.distance_to(shot.pos), arena.tick
 			)
@@ -40,6 +43,8 @@ func _draw() -> void:
 			var mind: SquadMind = arena.squad_ai.minds.get(h.id)
 			if mind != null:
 				FoeWalkerView.draw_machine(self, h, mind, arena)
+				if WarStomp.on():
+					WarShell.smoke(self, h, mind, arena.tick)
 		elif h.archetype == &"shield_robot" and h.alive():
 			var mind: SquadMind = arena.squad_ai.minds.get(h.id)
 			FoeShieldView.draw_plate(self, h, mind, arena.tick)

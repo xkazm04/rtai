@@ -39,6 +39,8 @@ class Pose:
 	var row: int = STAND_ROW
 	var lean: float = 0.0
 	var tall: float = 1.0
+	## Lean to the right on the screen (radians): the cannon's brace and kick.
+	var tilt: float = 0.0
 
 
 static func on() -> bool:
@@ -84,10 +86,13 @@ static func struck(age: int, row: int) -> Pose:
 	return p
 
 
-## The pose of a machine in its stomp, or null (`row` = the row the sheet's own rule gives).
+## The pose of a machine in its stomp or behind its cannon, or null (`row` = the row the sheet's own
+## rule gives).
 static func pose_of(mind: SquadMind, tick: int, row: int) -> Pose:
-	if not on() or not stomps(mind):
+	if not on() or mind.walker == null or mind.walker.attack == null:
 		return null
+	if not stomps(mind):
+		return WarShell.pose(mind, tick, row)
 	var e: EnemyAgent = mind.agent
 	if e.state == EnemyAgent.State.WINDUP:
 		return tell(e.timer, e.arch.alt_telegraph_ticks)
@@ -107,6 +112,6 @@ static func bend(card: Sprite2D, shadow: Node2D, p: Pose) -> void:
 	var sole: Vector2 = level * Vector2(foot, 0.0)
 	var wide: float = lerpf(1.0, 1.0 / p.tall, 0.6)
 	card.scale *= Vector2(wide, p.tall)
-	card.rotation = p.lean * signf(foot)
+	card.rotation = p.lean * signf(foot) + p.tilt
 	card.position += sole - card.transform * Vector2(foot, 0.0)
 	shadow.transform = card.transform.affine_inverse() * level

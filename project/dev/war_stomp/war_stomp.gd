@@ -3,7 +3,7 @@ extends Node
 ## Rivet put beside it from twelve sides. One row a stomp: how many ticks before the blow the
 ## body, as it is drawn, first moved and the foot was first up.
 ##   GTAI_STOMP_OUT=<abs .json> [GTAI_STOMP_STILLS=<abs folder>]
-##   [GTAI_STOMPS=12] [GTAI_STOMP_PPM=32]
+##   [GTAI_STOMPS=12] [GTAI_STOMP_PPM=32] [GTAI_STOMP_SHELLS=1: its cannon, WarShellCount]
 ##   node tools/dev/run.mjs project/dev/war_stomp/war_stomp.tscn --windowed --fixed-fps=60
 ##     --seed=1 [--war-stomp-n45=on]
 ## It is survival's yard; the scene puts the machine there and holds the wave's men out of sight.
@@ -31,11 +31,15 @@ var _wide: int = 12
 var _last: int = -1
 var _keep: String = ""
 var _rest: float = 0.0
+var _shells: WarShellCount = null
 
 
 func _ready() -> void:
 	if OS.has_environment("GTAI_STOMPS"):
 		_wide = OS.get_environment("GTAI_STOMPS").to_int()
+	if OS.has_environment("GTAI_STOMP_SHELLS"):
+		_shells = WarShellCount.new()
+		_rows = _shells.rows
 	process_priority = 1000
 	@warning_ignore("return_value_discarded")
 	RenderingServer.frame_post_draw.connect(_drawn)
@@ -57,7 +61,8 @@ func _process(_delta: float) -> void:
 	arena.rivet.hp = arena.rivet.max_hp
 	if _foe == null:
 		if tick > 30:
-			var at: Vector2 = arena.rivet.pos + Vector2.LEFT * BESIDE_M
+			var beside: float = BESIDE_M if _shells == null else WarShellCount.BAND_M
+			var at: Vector2 = arena.rivet.pos + Vector2.LEFT * beside
 			_foe = arena.squad_ai.spawn_member(arena, at, KIND)
 			Log.info("war_stomp", "a machine at %s, tick %d" % [at, tick])
 		return
@@ -65,7 +70,10 @@ func _process(_delta: float) -> void:
 		if h != _foe and arena.squad_ai.minds.has(h.id):
 			h.pos = _foe.pos + Vector2(0.0, AWAY_M)
 			arena.squad_ai.minds[h.id].stun_until = tick + 30
-	_watch(arena, arena.squad_ai.minds[_foe.id], tick)
+	if _shells == null:
+		_watch(arena, arena.squad_ai.minds[_foe.id], tick)
+	elif _card() != null:
+		_keep = _shells.watch(arena, _foe, arena.squad_ai.minds[_foe.id], _card())
 	if _rows.size() >= _wide or tick > MOST_TICKS:
 		_finish()
 
@@ -119,7 +127,10 @@ func _drawn() -> void:
 		return
 	var image: Image = get_viewport().get_texture().get_image()
 	var at: Vector2i = Vector2i(_eyes.to_pixel(_foe.pos, Vector2(image.get_size())))
-	var cut: Rect2i = Rect2i(at - CUT / 2, CUT).intersection(
+	if _shells != null:
+		at = image.get_size() / 2
+	var size: Vector2i = CUT if _shells == null else image.get_size()
+	var cut: Rect2i = Rect2i(at - size / 2, size).intersection(
 		Rect2i(Vector2i.ZERO, image.get_size())
 	)
 	if image.get_region(cut).save_png(folder.path_join(_keep + ".png")) != OK:
