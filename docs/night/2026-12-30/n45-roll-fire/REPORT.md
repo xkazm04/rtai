@@ -43,30 +43,35 @@ Street, seed 1, 1500 ticks (25 s), 28 rolls a gun. Rounds that left with no weap
 | mini nuke | 3 | 3 | 0 |
 | gatling | 0 (its barrels spin up first) | 0 | 0 |
 | molotov | 0 | 0 | 0 |
+| the contractors' assault rifle (counted after the merge) | 31 | 11 | 0 |
 
 - In the roll itself: 0 rounds with every gun. The molotov's 20 throws count as "empty" in a swing, before and now: the bottle has just left his hand.
 - Torque, seed 3, 2400 ticks: flamethrower 38 > 0, gloria 43 > 0, plasma rifle 38 > 0, machine pistol 35 > 0. The "now" of the plasma rifle and the machine pistol ran with `--n45=on`.
-- Ticks with a flash and no gun: flamethrower 64 > 0, machine pistol 42 > 0 (street). Flames off their place at Torque: 118 ticks > 0.
+- Ticks with a flash and no gun: flamethrower 64 > 0, machine pistol 42 > 0, assault rifle 29 > 0 (street). Flames off their place at Torque: 118 ticks > 0.
 - **Over 25 cm from the drawn muzzle:** 0 where the muzzle is known; there the round is drawn from that point, so this proves little. It is unknown for some
   boss poses seen from behind, see "Found".
 - **Other states:** standing up to every blow (street with four guns, Torque with the flamethrower): 0. Vault: he cannot fire. In a car: he cannot fire (`--drive-by` is off). These two I read in the code, I did not run them.
 - **Getting up after a car:** 7 knock-downs (put on by the counter, no real car): flamethrower 53 rounds, machine pistol 21, plasma rifle 18, **all from the ground**.
-- **Hashes:** 28 of 28 street fights end on the same state hash as before; Torque's flamethrower and gloria too.
+- **Hashes:** 28 of 28 street fights end on the same state hash as before, the rifle's off and on too; Torque's flamethrower and gloria too.
 
 No frame times were taken.
 
 ## Checks
 - Lint: 24 of 24 at each commit.
-- Unit: 19 files beside the change, `test_crowd_readback` with them, 115 of 115. New: `test_roll_fire`, 5 tests.
-- Scenarios: 16 of 16: gunplay_fight, gunplay_fire, moves_replay, and the thirteen that name a quest or the prologue (quest 1 draws Rivet with the same code).
+- Unit, on top of the merged `int-n45`: 22 files beside the change, `test_crowd_readback` with them, 142 of 142. New: `test_roll_fire`, 6 tests.
+- Scenarios, after the merge: 5 of 5 (gunplay_fight, gunplay_fire, moves_replay, quest_collect_call, quest1_keys). Before it, with the first form of the rifle's mend, 16 of 16: gunplay_fight, gunplay_fire, moves_replay, and the thirteen that name a quest or the prologue (quest 1 draws Rivet with the same code).
 - Full suites not run. Debt: the dev scene's lines accepted with a reason.
 
 ## Outside my folders
-`rig_input.gd`, `rivet_muzzle.gd`, `shot_lift.gd`, `weapon_fx_art.gd`, `bare_gun_fx.gd` (a line or two each), the flag's row, `docs/decisions.md`, `tools/debt/accepted.jsonl`.
+`rig_input.gd`, `rivet_muzzle.gd`, `shot_lift.gd`, `weapon_fx_art.gd`, `weapon_art.gd` (a line or two each), the flag's row, `docs/decisions.md`, `tools/debt/accepted.jsonl`.
+No quest file: my line in `bare_gun_fx.gd` is taken back, the file is what `int-n45` has. `WeaponArt.muzzle_fx` now names no flash while a roll has his hands, and
+the rifle's flash asks there. Its other readers (the shared muzzle flash, the dev reader `move_reading.gd`) ask the same thing: is there a flash now.
 
 ## Found, not mine
 - Boss camera, Rivet seen from behind: the flamethrower's walk and run have no muzzle point (rows 4 of `rivet_walk_eq_flamethrower` and `rivet_run8_eq_flamethrower`),
   so 60 of 297 rounds start at a guessed spot. Torque, seed 3, `roll_fire_boss.tscn --weapon=flamethrower`; it prints the drawings as `blind`.
+- The contractors' assault rifle: the drawn line of 88 of 91 rounds starts over 25 cm beside the muzzle, rolling or not, because it is drawn on the ground and not at the
+  height of the gun (street, seed 1). That drawing is in a quest folder (`bare_gun_fx.gd`), so nobody may mend it there in this run.
 
 ## For the owner
 1. Turn `--roll-fire-n45` on for good? **I recommend yes**: it changes no fight.
@@ -75,7 +80,7 @@ No frame times were taken.
    at once on the shot, would pop him from lying to standing in one frame.
 
 ## Still weak
-- The contractors' assault rifle goes another way through the code. It has the same mend, but the count does not cover it and I did not film it.
+- The contractors' assault rifle is counted, not filmed.
 - The two films show the street only; the bigger jump of the flames at the boss is counted, not filmed.
 - In the tick the shot leaves he changes from the bent pose to standing. He did that before too, two frames later.
 

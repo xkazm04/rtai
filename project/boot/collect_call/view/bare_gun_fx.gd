@@ -56,7 +56,7 @@ static func stand_in(s: Shot) -> StringName:
 ## The stand-in's flash cell, frame `age`, on the held gun's bore tip (or the claw-side spot).
 static func _flash(ci: CanvasItem, id: StringName, r: Fighter, aim: Vector2, age: int) -> void:
 	var fx: StringName = WeaponFxArt.art().muzzle_fx(id)
-	if fx == &"" or RollFire.tumbles():  # n45
+	if fx == &"":
 		return
 	var reach: float = r.radius_m + WeaponFxArt.FLASH_AHEAD_M
 	reach += WeaponFxArt.art().muzzle_m(id).x * 0.5

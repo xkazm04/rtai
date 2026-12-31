@@ -95,3 +95,14 @@ func test_a_pose_without_a_muzzle_leaves_none_behind() -> void:
 	assert_false(RollFire.empty(ci))
 	RollFire.note(_rig())
 	assert_eq(RollFire.tip(ci, SPOT), SPOT)
+
+
+func test_no_gun_has_a_flash_while_a_roll_has_his_hands() -> void:
+	var art: WeaponArt = WeaponFxArt.art()
+	for arm: String in ["off", "on"]:
+		_flag(arm)
+		RollFire.reset()
+		assert_eq(art.muzzle_fx(&"assault_rifle"), &"flash_pistol", "armed, %s" % arm)
+		RollFire.note(_rig())
+		var due: StringName = &"" if arm == "on" else &"flash_pistol"
+		assert_eq(art.muzzle_fx(&"assault_rifle"), due, "in the roll, %s" % arm)

@@ -56,22 +56,20 @@ func _process(_delta: float) -> void:
 	_last = arena.tick
 	rolls = _stage.pilot.motion.rolls
 	var gun: GunHand = arena.gun
-	if gun == null or arena.rivet.weapon != want:
-		_shots = gun.shots_fired if gun != null else _shots
+	var fired: int = gun.shots_fired if gun != null else _stage.shots_fired
+	if arena.rivet.weapon != want:
+		_shots = fired
 		return
 	var armed: bool = _drawn(rig)
 	var doing: String = _doing(rig)
-	if gun.shots_fired > _shots:
-		_round(arena, armed, doing, gun.shots_fired - _shots)
-	_shots = gun.shots_fired
+	if fired > _shots:
+		_round(arena, armed, doing, fired - _shots)
+	_shots = fired
 	if armed:
 		_tip = HeldMuzzle.at_m(_fx, Vector2.INF)
 		_ours = arena.shots.duplicate()
 		return
-	var t: Trigger = gun.trigger
-	var age: int = t.spec.interval_ticks - t.cooldown
-	var flash: bool = gun.shots_fired > 0 and age >= 0 and age < WeaponFxArt.FLASH_TICKS
-	flash_bare += int(flash and not RollFire.tumbles())
+	flash_bare += int(_flash(arena))
 	var most: float = 0.0
 	for s: Shot in _ours:
 		if (
@@ -84,6 +82,24 @@ func _process(_delta: float) -> void:
 			most = maxf(most, _jump(s))
 	root_far += int(most > FAR_M)
 	worst = maxf(worst, most)
+
+
+## A flash is drawn in this tick: a table gun's (WeaponFxArt), the rifle's stand-in (BareGunFx).
+func _flash(arena: CombatArena) -> bool:
+	if arena.gun != null:
+		var t: Trigger = arena.gun.trigger
+		var age: int = t.spec.interval_ticks - t.cooldown
+		var young: bool = age >= 0 and age < WeaponFxArt.FLASH_TICKS
+		return arena.gun.shots_fired > 0 and young and not RollFire.tumbles()
+	for s: Shot in arena.shots:
+		var id: StringName = BareGunFx.stand_in(s)
+		if id == &"" or WeaponFxArt.art().muzzle_fx(id) == &"":
+			continue
+		var w: CombatTuning.Weapon = arena.tuning.weapon(s.weapon)
+		var flew: float = maxf(w.range_m - s.left_m, 0.0)
+		if BareGunFx.flashes(s, roundi(flew / maxf(w.speed_mps * SimClock.TICK_DT, 0.001))):
+			return true
+	return false
 
 
 ## How far a flame is drawn from where the muzzle it left would have it, metres.
@@ -123,7 +139,10 @@ func _off(arena: CombatArena) -> float:
 		return INF
 	var tip: Vector2 = HeldMuzzle.at_m(_fx, Vector2.ZERO)
 	var from: Vector2 = s.origin + ShotLift.up_m()
-	if s.spec == null or s.spec.kind == WeaponSpec.Kind.THROWN:
+	if s.spec == null:  # BareGunFx: a line on the ground, beside the aim's
+		var across: Vector2 = s.vel.normalized().orthogonal()
+		return absf((tip - s.origin).dot(across) - WeaponFxArt.GUN_SIDE_M)
+	if s.spec.kind == WeaponSpec.Kind.THROWN:
 		return tip.distance_to(from)
 	if s.spec.kind == WeaponSpec.Kind.CONE:
 		return tip.distance_to(s.origin + ShotLift.jet(_fx, s, 0.0))

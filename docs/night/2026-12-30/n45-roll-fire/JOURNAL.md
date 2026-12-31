@@ -14,3 +14,4 @@
 - **04:56** Film, frame by frame: before, two frames of flash by his leg; now on the gun.
 - **04:59** My stand-in for a car's knock-down did nothing at first (wrong place in the tick) and said 0; then the counter took the lying sheet for an armed one.
   Mended, it says: every round he fires in the 0.4 s of getting up leaves from the ground. Left for the owner: either way changes how he gets up or when he fires.
+- **05:46** Athena: no quest file may change. The rifle's line in `bare_gun_fx.gd` is back; `WeaponArt.muzzle_fx` names no flash in a roll instead. Counted: 11 rounds and 29 flash ticks > 0.
