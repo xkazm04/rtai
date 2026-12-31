@@ -37,6 +37,8 @@ var session: GauntletSession
 var run: GauntletRun
 var waves: GauntletWaves
 var guard_meter: Meter = Meter.new()
+## n45 end card: from his fall the wave and its clock stand as they stood.
+var rests: bool = false
 var _wave: Label
 var _time: Label
 var _hp: Meter = Meter.new()
@@ -62,13 +64,8 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var rivet: Fighter = session.stage.arena.rivet
-	var alive: int = waves.live_wave_count()
-	var label_key: String = "GAUNTLET__WAVE_STACK" if alive > 1 else "GAUNTLET__WAVE"
-	_wave.text = tr(label_key).format({"wave": run.wave, "alive": alive})
-	var tick: int = session.stage.tick
-	var left: float = waves.seconds_left(tick)
-	_time.text = tr("GAUNTLET__TIMER").format({"seconds": "%.1f" % waves.wave_seconds(tick)})
-	_time.self_modulate = PlayerGuardView.AMBER if left >= 0.0 and left <= 10.0 else PAPER
+	if not still():
+		_clock()
 	_health.text = tr("GAUNTLET__HEALTH").format(
 		{"hp": mini(ceili(rivet.hp), roundi(rivet.max_hp)), "max_hp": roundi(rivet.max_hp)}
 	)
@@ -82,6 +79,20 @@ func _process(_delta: float) -> void:
 		set_guard_meter(guard.meter(), guard.broken())
 	else:
 		guard_meter.hide()
+
+
+func still() -> bool:
+	return rests and not run.alive
+
+
+func _clock() -> void:
+	var alive: int = waves.live_wave_count()
+	var label_key: String = "GAUNTLET__WAVE_STACK" if alive > 1 else "GAUNTLET__WAVE"
+	_wave.text = tr(label_key).format({"wave": run.wave, "alive": alive})
+	var tick: int = session.stage.tick
+	var left: float = waves.seconds_left(tick)
+	_time.text = tr("GAUNTLET__TIMER").format({"seconds": "%.1f" % waves.wave_seconds(tick)})
+	_time.self_modulate = PlayerGuardView.AMBER if left >= 0.0 and left <= 10.0 else PAPER
 
 
 func set_guard_meter(fraction: float, broken: bool = false) -> void:

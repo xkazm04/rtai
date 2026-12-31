@@ -77,12 +77,13 @@ func test_the_end_says_who_and_what_in_words() -> void:
 			{
 				"death": {"by": "stomp", "wave": 5},
 				"picks": [{"taken": "stat_regen_10"}, {"taken": "weapon_katana"}],
+				"stood_s": 96.4,
 				"waves": [{"seconds": 40.0}, {"seconds": 35.4}, {}],
 			}
 		)
 	)
 	assert_eq(lines[0], "Felled by: War machine, wave 5")
-	assert_eq(lines[1], "Waves cleared: 2, in 1:15")
+	assert_eq(lines[1], "Stood for 1:36, waves cleared: 2")
 	assert_eq(lines[2], "Taken: +10 % Health repair, Katana")
 	assert_eq(RunEndPage.killer("patrol_cop"), "Patrol cop")
 	assert_eq(RunEndPage.describe({"death": {"by": "unknown", "wave": 2}})[0], "Wave 2")

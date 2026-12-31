@@ -1,14 +1,19 @@
 extends SceneTree
-## n45 gauntlet-end (dev only), windowed: the gauntlet played by nobody, opened straight or from the
-## test menu, to its end; stills of the end, and with the switch on real key presses on the card.
+## n45 gauntlet-end (dev only), windowed: the gauntlet (GTAI_END_MODE=yard: the yard) played by
+## nobody, opened straight or from the test menu, to its end; stills of the end, and with the
+## switch on real key presses on the card.
 ## GTAI_END_BY=blow (he walks to the first wave; one blow three seconds later, the default) |
 ## foes (he stands until they fell him) | limit (every foe falls, a card is taken; --waves=1);
-## GTAI_END_FROM=direct | menu; GTAI_END_OUT=<folder for the stills>.
+## GTAI_END_FROM=direct | menu; GTAI_END_OUT=<folder for the stills>; GTAI_END_LONG=1 puts twelve
+## cards and some scrap into the run, for the longest card; GTAI_END_KEY=esc goes back instead;
+## GTAI_END_SIZE=1920x1080 the window's size.
 ## Off: says on which tick the window closes. On: exit 0 when he fell first, a key left from the
-## fight did nothing and Enter a second later opened the next street.
+## fight did nothing, the panel's clock stood, the card's time was the time he stood and Enter a
+## second later opened the next street (Esc: the menu).
 ##   node tools/dev/run.mjs project/dev/gauntlet/end_flow.gd --windowed --gauntlet-end-n45=on
 
 const KNOWN_FLAGS: PackedStringArray = ["--waves", "--seed", "--pick-view"]
+const YARD: String = "res://dev/survival/survival.tscn"
 const GIVE_UP: int = 60 * 60
 const GIVE_UP_MS: int = 45000
 
@@ -19,14 +24,17 @@ var _over: int = -1
 var _last: int = -1
 var _wave_at: int = -1
 var _seed: int = -1
+var _clock: String = ""
 var _checks: Dictionary[String, bool] = {}
 
 
 func _initialize() -> void:
+	var yard: bool = OS.get_environment("GTAI_END_MODE") == "yard"
+	var scene: String = YARD if yard else TestModeLaunch.WAVES
 	if OS.get_environment("GTAI_END_FROM") == "menu":
-		TestModeLaunch.choose(TestModeLaunch.WAVES, 1)
+		TestModeLaunch.choose(scene, 1)
 	@warning_ignore("return_value_discarded")
-	change_scene_to_file(TestModeLaunch.WAVES)
+	change_scene_to_file(scene)
 
 
 func _process(_delta: float) -> bool:
@@ -37,11 +45,12 @@ func _process(_delta: float) -> bool:
 		&"fall":
 			_fall()
 		&"early":
-			if _frame - _at == 60:
-				_checks["a_key_from_the_fight_is_ignored"] = paused
-				_still("card")
-				_enter()
-				_next(&"again")
+			_early(_frame - _at)
+		&"back":
+			if _frame - _at >= 40:
+				var home: bool = current_scene.scene_file_path == TestModeLaunch.MENU
+				_checks["esc_goes_back"] = home and not paused
+				_finish()
 		&"again":
 			if _frame - _at > 30 and _tick() >= 60:
 				_checks["not_paused"] = not paused
@@ -54,6 +63,17 @@ func _process(_delta: float) -> bool:
 	return false
 
 
+func _early(frames: int) -> void:
+	match frames:
+		60:
+			_checks["a_key_from_the_fight_is_ignored"] = paused
+			_still("card")
+		65:
+			var esc: bool = OS.get_environment("GTAI_END_KEY") == "esc"
+			_press(KEY_ESCAPE if esc else KEY_ENTER)
+			_next(&"back" if esc else &"again")
+
+
 func _finalize() -> void:
 	if _phase != &"over":
 		push_warning("end-flow: closed in %s, tick %d, over at %d" % [_phase, _last, _over])
@@ -63,6 +83,9 @@ func _fight() -> void:
 	var waves: Object = _part([&"waves"])
 	if waves == null:
 		return
+	var wide: PackedStringArray = OS.get_environment("GTAI_END_SIZE").split("x")
+	if _last < 0 and wide.size() == 2:  # the boot has set its own size by now
+		root.size = Vector2i(wide[0].to_int(), wide[1].to_int())
 	_last = maxi(_last, _tick())
 	var wave: int = _part([&"run"]).get(&"wave")
 	var fighting: bool = wave > 0
@@ -79,7 +102,28 @@ func _fight() -> void:
 		if _frame % 40 == 0:
 			_enter()
 	elif fighting and _last >= _wave_at + 180:
+		if OS.get_environment("GTAI_END_LONG") != "":
+			_lengthen()
 		_hurry(OS.get_environment("GTAI_END_BY"))
+
+
+func _lengthen() -> void:
+	var run: Object = _part([&"run"])
+	var picks: Array = run.get(&"picks")
+	if picks.size() >= 12:
+		return
+	while picks.size() < 12:
+		picks.append({"taken": "stat_regen_10" if picks.size() % 2 == 0 else "weapon_katana"})
+	if run.get(&"purse") != null:
+		_part([&"run", &"purse"]).call(&"add", 34, &"wave")
+
+
+## What the panel's clock says ("" = no panel).
+func _panel_clock() -> String:
+	for node: Node in current_scene.find_children("GauntletHud", "CanvasLayer", true, false):
+		var label: Label = node.get(&"_time")
+		return label.text
+	return ""
 
 
 func _hurry(by: String) -> void:
@@ -100,6 +144,8 @@ func _fall() -> void:
 	_last = maxi(_last, _tick())
 	if _frame - _at in [1, 20, 45, 70]:
 		_still("over_%02d" % (_frame - _at))
+	if _frame - _at == 1:
+		_clock = _panel_clock()
 	if not paused:
 		return
 	var card: Node = _card()
@@ -112,7 +158,13 @@ func _fall() -> void:
 		_next(&"wait")
 		return
 	push_warning("end-flow: %s" % [card.get(&"lines")])
-	_checks["he_fell_first"] = _part([&"run"]).get(&"alive") or _last - _over >= 50
+	var alive: bool = _part([&"run"]).get(&"alive")
+	push_warning("end-flow: clock '%s', then '%s'" % [_clock, _panel_clock()])
+	if not alive:
+		_checks["the_clock_stands"] = _clock == _panel_clock() and _clock != "0.0 s"
+		var stood: int = roundi((_over - _wave_at) / 60.0)
+		_checks["the_time_he_stood"] = str(card.get(&"lines")).contains("0:%02d" % stood)
+	_checks["he_fell_first"] = alive or _last - _over >= 50
 	_enter()
 	_next(&"early")
 
@@ -160,10 +212,14 @@ func _next(phase: StringName) -> void:
 
 
 func _enter() -> void:
+	_press(KEY_ENTER)
+
+
+func _press(code: Key) -> void:
 	for down: bool in [true, false]:
 		var key: InputEventKey = InputEventKey.new()
-		key.keycode = KEY_ENTER
-		key.physical_keycode = KEY_ENTER
+		key.keycode = code
+		key.physical_keycode = code
 		key.pressed = down
 		Input.parse_input_event(key)
 

@@ -174,17 +174,29 @@ msgstr "A car"
 msgid "GAUNTLET__END_BY__TORQUE"
 msgstr "Torque"
 
+msgid "GAUNTLET__END_SCRAP"
+msgstr "Scrap earned: {scrap}"
+
 msgid "SURVIVAL__END_AGAIN"
 msgstr "Again"
 
 msgid "SURVIVAL__END_BY"
 msgstr "Felled by: {by}, wave {wave}"
 
+msgid "SURVIVAL__END_BY_ONLY"
+msgstr "Felled by: {by}"
+
 msgid "SURVIVAL__END_CLEARED"
 msgstr "Waves cleared: {waves}, in {time}"
 
 msgid "SURVIVAL__END_SAME"
 msgstr "The same waves again"
+
+msgid "SURVIVAL__END_STOOD"
+msgstr "Stood for {time}"
+
+msgid "SURVIVAL__END_STOOD_CLEARED"
+msgstr "Stood for {time}, waves cleared: {waves}"
 
 msgid "SURVIVAL__END_TAKEN"
 msgstr "Taken: {cards}"
