@@ -643,7 +643,8 @@ A release template refuses a scene argument and has no `-s` script, but it reads
 editor's build reads one beside `project.godot`. The tool writes one (the scene, and `look_probe.gd` as one more autoload) and
 removes it afterwards. The probe presses keys, holds the stick of a car, saves pictures and writes when the first frame was drawn
 and the first step made, and every frame's time. `--take` saves the same ticks of both builds as jpg. `windows-test` is the
-preset to export for it: it ships the modes of the test menu. **Refuses:** an `override.cfg` that is there already.
+preset to export for it: it ships the modes of the test menu. `--maxfps=60` sets the engine's limiter from the
+start, and the summary counts the pictures in which the game made no step (`again`) and two or more (`leftOut`). **Refuses:** an `override.cfg` that is there already.
 
 ## Stop at the first script error (`tools/dev/run.mjs`, `tools/film/film.mjs`)
 

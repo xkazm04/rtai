@@ -777,6 +777,13 @@ lossless vs BC7 (world's item 1 job, `ab.mjs --scenes=riot,drive70`), read from 
 `test_frame_cap`, `test_player_settings`, `test_settings_panel_pad` (the desktop rebind rows moved down one).
 Owed: the steady-vs-efficient A/B on mailbox (L11 measured them on Enabled).
 
+### n45 cap-true (31 December 2026): mailbox does not hold an exported build
+L10 to L16 and the pacing A/Bs were read on the editor's binary, where mailbox blocks at 60 Hz. The release export does
+not block: ~180 pictures a second on the 59.94 Hz screen. `FrameCap` now limits an exported build under mailbox to 60;
+the editor's build is unchanged. A limiter at 60.0 on a 59.94 Hz screen has no picture without a step, but it runs free of
+the screen: on a modelled screen the repeats come in a spell of ~3 s every 16.7 s (29 and 35 in 32 s; without the limiter 91 and 61; the
+editor's build, held by the screen, ~1). Numbers: `docs/night/2026-12-30/n45-cap-true/REPORT.md`.
+
 ## Method (applies to every row)
 - **Runner:** `node tools/perf/ab.mjs --scenes=<..> --arms=<name>:<user args>[^<engine args>],... --pairs=N --out=<dir>`.
   It runs each scene once per arm per round, alternating the arm order every round (A B / B A ...), so a
