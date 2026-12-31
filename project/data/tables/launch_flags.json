@@ -4876,6 +4876,24 @@
         "on"
       ]
     },
+    "servo_slam_n45": {
+      "added": "2026-12-31",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 servo-slam",
+      "default": "off",
+      "flag": "--servo-slam-n45",
+      "kind": "experiment",
+      "lane": "n45-servo-slam",
+      "note": "Servo's pad slam and spin look as big as what they hit: the pads come down further apart and break the floor, the spin's pads reach out, start at Rivet and tear the floor up. Drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "settings": {
       "added": "2026-12-02",
       "area": "06",

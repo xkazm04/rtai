@@ -39,6 +39,7 @@ var tick: int = 0
 var legs: ServoLegs = ServoLegs.new()
 var hover: ServoHover = ServoHover.new()
 var meter: ServoGaitMeter = ServoGaitMeter.new()
+var slam: ServoSlam = ServoSlam.new()  # n45: drawn as far as he hits (--servo-slam-n45)
 ## The upper body's lift over the feet (canvas m; ServoArt.stand): now, and standing. ZERO in top.
 var up: Vector2 = Vector2.ZERO
 var up1: Vector2 = Vector2.ZERO
@@ -83,6 +84,7 @@ func pose(p_tick: int) -> void:
 		_sim_tick = fight.now()
 		hover.step(fight, _sim_tick)
 		_swing.step(fight)
+		slam.step(fight)
 		var faced: Vector2 = fight.body.facing.rotated(ServoSwing.flip(fight))
 		var at: Vector2 = fight.body.pos + _swing.slip
 		legs.step(at, faced, hover.level, _sim_tick)
@@ -117,7 +119,7 @@ func _low() -> int:
 
 
 func _draw() -> void:
-	var fwd: Vector2 = ServoKneel.topple(fight, _swing.facing(fight))
+	var fwd: Vector2 = ServoKneel.topple(fight, _swing.facing(fight).rotated(slam.turn(fight)))
 	fwd = ServoRecoil.facing(fight, fwd)  # n39 r2: the counter-strike spins him
 	var dt: int = _down()
 	var low: int = _low()
@@ -133,6 +135,7 @@ func _draw() -> void:
 	_tint_now = ServoKneel.tint(fight, _tint()) if dt < 0 else ServoFall.tint(dt)
 	var hk: float = hover.height_k(fight, fight.now()) if low < 0 else ServoFall.stand_k(low)
 	hk -= ServoHover.THUD_K * legs.thud(fight.now(), ServoHover.THUD_TICKS) if low < 0 else 0.0
+	hk -= ServoSlam.press_k(fight) if low < 0 else 0.0
 	up1 = ServoArt.stand(self, o, fwd, px, hk, hover.level if low < 0 else 0.0)
 	up = up1 * hk
 	ServoTread.draw(self, legs, o, fwd, _tint_now)
@@ -155,12 +158,18 @@ func _pads(o: Vector2, fwd: Vector2, low: int) -> void:
 			pad_at = _swing.pad(fight, s, o, fwd)
 		pad_at += ServoRecoil.pad(fight, stance, s, fwd)
 		hover.draw_wash(self, pad_at, px, fight, s)
-		var pad: Vector2 = pad_at + up * 0.5 + up1 / ServoArt.STAND_M * high
+		slam.scrape(fight, pad_at, s)
+		var pad: Vector2 = pad_at + pad_up() + up1 / ServoArt.STAND_M * high
 		_pad.read(fight, s)
 		strut(&"arm", o + up + side * s * 0.9 + fwd * 0.2, pad, _tint_now, ARM_W_K)
 		_pad.draw(self, pad, fwd.angle() - PI / 2, s, pad_k)
 		if _stage(&"recovery", false) or ServoBreath.of(fight):
 			_pad.steam(self, pad, tick)
+
+
+## How high over the floor a pad hangs at rest (canvas m), less as it hits the floor (ServoSlam).
+func pad_up() -> Vector2:
+	return up * 0.5 * ServoSlam.hang_k(fight)
 
 
 func _upper(o: Vector2, fwd: Vector2, dt: int, low: int) -> void:
@@ -232,11 +241,13 @@ func _lean() -> float:
 	if fight.state == BossFight.State.WINDUP:
 		var told: float = ServoStrike.lean(fight, minf(float(fight.t) / maxi(a.windup, 1), 1.0))
 		var on: float = maxf(ServoStrike.hit_k(fight), ServoSwing.flip(fight) / PI)
-		return lerpf(told, 0.3, on)  # n45: turning over Rivet he leans back all the way
+		# n45: turning over Rivet he leans back all the way.
+		return lerpf(told, ServoSlam.lunge_m(fight), on)
 	if fight.state == BossFight.State.ACTIVE:
-		return 0.3
+		return ServoSlam.lunge_m(fight)
 	if fight.state == BossFight.State.RECOVER:
-		return 0.3 * maxf(1.0 - float(fight.t) / maxi(a.recovery, 1), 0.0)
+		var left: float = maxf(1.0 - float(fight.t) / maxi(a.recovery, 1), 0.0)
+		return ServoSlam.lunge_m(fight) * left
 	return 0.0
 
 

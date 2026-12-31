@@ -78,7 +78,7 @@ static func reach(f: BossFight, s: float, fwd: Vector2, side: Vector2) -> Vector
 	if ServoWingPose.calling(f):  # n39: a drone call has its own pads (round 2: one per call)
 		return ServoWingPose.call_pad(f, s, fwd, side)
 	if f.attack.id == SPIN:
-		return side * s * SPIN_OUT_M * maxf(k, hit) - fwd * BACK_M * maxf(k, hit)
+		return side * s * ServoSlam.spin_out_m() * maxf(k, hit) - fwd * BACK_M * maxf(k, hit)
 	if f.attack.id == HOP or f.attack.id == VAULT:
 		if BossPoseFlag.on():
 			return (-fwd * VAULT_BACK_M + side * s * VAULT_OUT_M) * k * (1.0 - hit)
@@ -108,7 +108,11 @@ static func _slam(
 ) -> Vector2:
 	var up: Vector2 = (-side * s * SLAM_IN_M - fwd * BACK_M) * k
 	var ahead: float = f.origin.distance_to(f.body.pos) - ServoRig.PAD_AHEAD_M
-	var down: Vector2 = fwd * ahead - side * s * (ServoRig.PAD_OUT_M - SLAM_APART_M)
+	var apart: float = SLAM_APART_M
+	if ServoSlam.on():  # n45: on the ring's middle, whatever he leans, and further apart
+		ahead -= ServoSlam.lunge_m(f)
+		apart = ServoSlam.APART_M
+	var down: Vector2 = fwd * ahead - side * s * (ServoRig.PAD_OUT_M - apart)
 	return up.lerp(down, hit)
 
 
@@ -124,7 +128,7 @@ static func lift(f: BossFight) -> float:
 static func turn(f: BossFight, fwd: Vector2) -> Vector2:
 	if f.attack != null and LEAD.has(f.attack.id):
 		return fwd.rotated(-LEAD[f.attack.id] * TWIST_RAD * _tell_k(f) * _tell_k(f))
-	if f.attack == null or f.attack.id != SPIN:
+	if f.attack == null or f.attack.id != SPIN or ServoSlam.on():  # n45: ServoSlam.turn
 		return fwd
 	var span: float = float(f.attack.active + SPIN_TAIL)
 	if f.state == BossFight.State.ACTIVE:

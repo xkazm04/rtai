@@ -20,5 +20,5 @@ func _pads(o: Vector2, fwd: Vector2, low: int) -> void:
 func strut(n: StringName, a: Vector2, b: Vector2, tint: Color, wk: float) -> void:
 	if n == &"arm":
 		var s: int = 0 if (a - body_at - up).dot(face.orthogonal()) < 0.0 else 1
-		pads_at[s] = b - up * 0.5 - up1 / ServoArt.STAND_M * ServoStrike.lift(fight)
+		pads_at[s] = b - pad_up() - up1 / ServoArt.STAND_M * ServoStrike.lift(fight)
 	super.strut(n, a, b, tint, wk)

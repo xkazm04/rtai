@@ -165,6 +165,9 @@ func drawn() -> void:
 			if fall.z < 0.0:  # the ring of dust where he landed (ServoTread._dust)
 				near = minf(near, o.at.distance_to(Vector2(fall.x, fall.y)) - 1.75)
 		if not o.row.has("tell"):
+			o.row["parts"] = _cm(near - o.r)  # n45 servo-slam: his own parts, without the floor's
+		near = minf(near, FloorWatch.floor_gap(rig.slam, o.at, boss.fight.now()))
+		if not o.row.has("tell"):
 			o.row["tell"] = _cm(near - o.r)
 		o.near = minf(o.near, near - o.r)
 		o.row["burst"] = _cm(o.near)
