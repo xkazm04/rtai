@@ -19,3 +19,11 @@ of a second to a second, as a person does. (`--feel-hand=hasty` keeps the first 
 **What will be different** (`SoulPress`, `SoulPressView`): a press that is a moment early is kept. The soul on the street makes room once his strike has been
 seen; a clock with 0.3 s or less left is waited for; Kerf waits up to 0.75 s for a foe a step outside his reach. And when nobody comes, a ring round Rivet
 says why: how far the clock has run, a padlock, or the border of Kerf's reach. One can tell by the count of presses that bring a soul.
+
+**01:33 to 01:41. Two forms, the same five seeds (300 to 304, from wave 3, 2400 ticks each).** Off: 53 presses, 39 brought a soul (74 %); refused: 8 clock, 4 "no target", 2 busy.
+Every soul that came struck, and 35 of 39 hit the man pointed at. First form (Kerf waits only for a man past his reach): 42 of 54, the four "no target" were still there:
+men 7 to 8 m away behind a wall. Second form (behind a wall too): 48 of 57 (84 %), no "no target", no busy; the nine left are clocks with more than 0.3 s to run.
+Kills 72 and 71: more answers, not more strength. Off, seeds 300 and 301 with the first hand end on the two hashes written down before there was any code.
+Waiting is not free: of four Kerfs who waited, two cut nobody (the man died, or was behind the wall again). That costs him half a second, as before.
+
+**On film** (seed 302, tick 420): Kerf's key goes down while Ohm stands. Off: nothing in the street answers. On: small marks at Rivet's feet, Ohm fades, Kerf cuts.

@@ -11,6 +11,8 @@ enum Say { NOTHING, CLOCK, LOCKED, NOBODY, NEXT }
 const SAY_TICKS: int = 30
 const RING_M: float = 0.95
 const MARK_M: float = 0.24
+## Over Rivet's helmet (px).
+const HEAD_PX: float = 84.0
 const PAPER: Color = Color("e9dcc3")
 
 ## The deploy view this draws under (its stage is the one drawn).
@@ -34,7 +36,7 @@ func _process(_delta: float) -> void:
 	elif ghost.early.form != &"":
 		say = Say.NEXT
 		_at = tick
-		_slot = GhostAttacks.GHOSTS.find(ghost.early.form)
+		_slot = _key_of(ghost.early.form)
 	elif say == Say.NEXT:
 		say = Say.NOTHING
 	visible = say != Say.NOTHING and tick - _at < SAY_TICKS
@@ -44,13 +46,18 @@ func _process(_delta: float) -> void:
 
 func _hear(ghost: GhostDeploy, tick: int) -> void:
 	_at = tick
-	_slot = GhostAttacks.GHOSTS.find(ghost.refused_form)
+	_slot = _key_of(ghost.refused_form)
 	_aim = host.stage.arena.rivet.facing
 	say = reason(ghost.last_refusal)
 	var row: GhostAttacks.DeployRow = ghost.strike.attacks.deploy.get(ghost.refused_form)
 	if say == Say.CLOCK and row != null:
 		var left: int = ghost.cooldowns.get(ghost.refused_form, 0)
 		_share = back_share(left, row.cooldown_ticks)
+
+
+## The number of the soul's key, 1 to 4.
+func _key_of(id: StringName) -> int:
+	return host.stage.pilot.ghosts.forms.table.deploy_slots.find(id) + 1
 
 
 static func reason(why: StringName) -> Say:
@@ -80,22 +87,23 @@ func _draw() -> void:
 		return
 	var r: float = RING_M * ppm
 	draw_arc(at, r, 0.0, TAU, 40, Color(KerfView.INK, 0.6 * fade), 6.0, true)
+	if say != Say.NEXT:
+		draw_arc(at, r, 0.0, TAU, 40, Color(PAPER, 0.5 * fade), 2.5, true)
 	if say == Say.CLOCK:
-		draw_arc(at, r, 0.0, TAU, 40, Color(PAPER, 0.35 * fade), 2.5, true)
 		var end: float = -PI * 0.5 + TAU * _share
 		draw_arc(at, r, -PI * 0.5, end, 40, Color(KerfView.TEAL, fade), 4.0, true)
 	elif say == Say.NEXT:
 		draw_arc(at, r, 0.0, TAU, 40, Color(KerfView.TEAL, 0.8), 2.5, true)
 	elif say == Say.LOCKED:
-		_padlock(at + Vector2(0.0, -r - 13.0), fade)
+		_padlock(at + Vector2(0.0, -HEAD_PX), fade)
 	_marks(at, r, fade)
 
 
-## The soul's slot marks, as SoulReadyView draws them when he is back.
+## As many marks as the soul's key says.
 func _marks(at: Vector2, r: float, fade: float) -> void:
 	var col: Color = KerfView.TEAL if say != Say.LOCKED else PAPER
-	for i: int in _slot + 1:
-		var dir: Vector2 = Vector2.from_angle(PI * 0.5 + (i - _slot * 0.5) * 0.28)
+	for i: int in _slot:
+		var dir: Vector2 = Vector2.from_angle(PI * 0.5 + (i - (_slot - 1) * 0.5) * 0.3)
 		var to: Vector2 = at + dir * (r + MARK_M * SimConst.PX_PER_M)
 		draw_line(at + dir * r, to, Color(KerfView.INK, 0.7 * fade), 7.0, true)
 		draw_line(at + dir * r, to, Color(col, fade), 4.0, true)
@@ -115,7 +123,10 @@ func _reach(at: Vector2, fade: float) -> void:
 
 
 func _padlock(at: Vector2, fade: float) -> void:
-	draw_arc(at + Vector2(0.0, -4.0), 4.5, PI, TAU, 12, Color(KerfView.INK, fade), 5.0, true)
-	draw_arc(at + Vector2(0.0, -4.0), 4.5, PI, TAU, 12, Color(PAPER, fade), 2.0, true)
-	draw_rect(Rect2(at + Vector2(-8.0, -4.0), Vector2(16.0, 12.0)), Color(KerfView.INK, fade))
-	draw_rect(Rect2(at + Vector2(-6.0, -2.0), Vector2(12.0, 8.0)), Color(PAPER, fade))
+	var ink: Color = Color(KerfView.INK, fade)
+	var paper: Color = Color(PAPER, fade)
+	draw_arc(at + Vector2(0.0, -5.0), 7.0, PI, TAU, 14, ink, 7.0, true)
+	draw_arc(at + Vector2(0.0, -5.0), 7.0, PI, TAU, 14, paper, 3.0, true)
+	draw_rect(Rect2(at + Vector2(-12.0, -5.0), Vector2(24.0, 18.0)), ink)
+	draw_rect(Rect2(at + Vector2(-9.5, -2.5), Vector2(19.0, 13.0)), paper)
+	draw_circle(at + Vector2(0.0, 4.0), 2.5, ink)

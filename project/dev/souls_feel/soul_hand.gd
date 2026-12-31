@@ -4,7 +4,6 @@ extends GauntletTestPlayer
 ## like a person's: it points at one foe, now and then presses two souls close together, and now and
 ## then presses one that is not back yet. It has its own dice, so the bot's play is not changed.
 
-const REACH_M: float = 10.0
 const REST: Vector2i = Vector2i(50, 150)
 const SECOND: Vector2i = Vector2i(12, 50)
 const SECOND_CHANCE: float = 0.35
@@ -25,6 +24,8 @@ const OWN_KEYS: Array[StringName] = [
 
 ## The first form of this hand: it pressed the moment a foe came near.
 var hasty: bool = false
+## He points at nobody farther away than this.
+var reach_m: float = 10.0
 var target: Fighter = null
 ## The key pressed on this very tick (&"" = none).
 var pressed: StringName = &""
@@ -107,7 +108,7 @@ func _nearest() -> Fighter:
 	var from: Vector2 = _stage.arena.rivet.pos
 	var best: Fighter = null
 	for foe: Fighter in _stage.arena.hostiles:
-		if not foe.alive() or not foe.exposed or foe.pos.distance_to(from) > REACH_M:
+		if not foe.alive() or not foe.exposed or foe.pos.distance_to(from) > reach_m:
 			continue
 		if best == null or foe.pos.distance_to(from) < best.pos.distance_to(from):
 			best = foe

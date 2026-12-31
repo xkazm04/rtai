@@ -3,8 +3,11 @@ extends "res://dev/gauntlet/gauntlet.gd"
 ## at and to film. Without a picture it lists the ticks of the presses.
 ##   node tools/dev/run.mjs project/dev/souls_feel/souls_look.tscn --bot=average --seed=3 --waves=3
 ##     --start-loadout=ghost_kerf,ghost_ohm,ghost_dent,ghost_tonnage
+##     [--look-far=<m>: he points at men that far away, past every soul's reach]
 
 const PRESS: String = "press t%d %s %s went+%d hits=%d foe %.1fm"
+
+var _far_m: float = 10.0
 
 
 class Listing:
@@ -21,8 +24,18 @@ class Listing:
 			Log.info("souls-feel", PRESS % row)
 
 
+func _invalid_arg(args: ArenaArgs) -> String:
+	if args.has("--look-far"):
+		_far_m = args.number("--look-far", _far_m)
+		@warning_ignore("return_value_discarded")
+		args.values.erase("--look-far")
+	return super._invalid_arg(args)
+
+
 func _bot() -> GauntletPilot:
-	return SoulHand.new()
+	var hand: SoulHand = SoulHand.new()
+	hand.reach_m = _far_m
+	return hand
 
 
 func _open_street(args: ArenaArgs) -> GauntletSession:
