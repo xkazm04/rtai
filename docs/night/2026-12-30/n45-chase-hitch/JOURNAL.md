@@ -16,3 +16,5 @@ and the files read in it, and which ticks come again in another round. If one co
 the sim's step falls from 44 to 14 ms, hashes equal.
 
 **03:20, three pairs in a window, old and new in turn:** 38, 36, 36 ms before; 19, 19, 18 now.
+
+**03:36, last look.** 40 of 40 stills of the drive are equal, old against new. Fourteen officers killed in a fight on foot: no frame over 37 ms. Units and 20 scenarios pass.
