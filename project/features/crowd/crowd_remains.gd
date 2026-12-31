@@ -24,6 +24,8 @@ class Body:
 
 ## The bodies kept, oldest first.
 var left: Array[Body] = []
+## n45: an officer lies in the drawing he stood in (ShieldTrue).
+var shields: bool = false
 var _dead: Dictionary[int, Body] = {}
 var _flat: MultiMeshInstance2D = null
 var _clips: PackedInt32Array = PackedInt32Array()
@@ -124,7 +126,10 @@ func _read(snap: PackedFloat64Array, r: int, variants: PackedByteArray) -> Body:
 	b.slot = int(snap[r])
 	b.at = Vector2(snap[r + 4], snap[r + 5])
 	b.heading = Vector2(snap[r + 6], snap[r + 7])
-	var row: int = CitySimClips.row_of(int(snap[r + 1]), variants[b.slot], b.slot)
+	var look: int = variants[b.slot]
+	if shields and int(snap[r + 1]) == SimConst.K_COP:
+		look = ShieldTrue.look_of(look)
+	var row: int = CitySimClips.row_of(int(snap[r + 1]), look, b.slot)
 	var clip: int = (row * SimConst.CLIPS + CitySimClips.DEATH) * 3
 	b.cell = _clips[clip] + maxi(_clips[clip + 1], 1) - 1 if clip + 1 < _clips.size() else 0
 	return b
@@ -155,6 +160,8 @@ func _redraw() -> void:
 		var x: Vector2 = b.heading * size
 		var y: Vector2 = Vector2(-b.heading.y, b.heading.x) * size
 		_flat.multimesh.set_instance_transform_2d(n, Transform2D(x, y, b.at * PX))
-		_flat.multimesh.set_instance_custom_data(n, Color(b.cell, b.slot + 1, 0.0, 0.0))
+		# z: his drawing is settled, whoever has his slot now (crowd_atlas_vertex.gdshaderinc)
+		var settled: float = 1.0 if shields else 0.0
+		_flat.multimesh.set_instance_custom_data(n, Color(b.cell, b.slot + 1, settled, 0.0))
 		n += 1
 	_flat.multimesh.visible_instance_count = n
