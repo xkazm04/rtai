@@ -162,6 +162,36 @@ msgstr "{kind}, {title}"
 msgid "SURVIVAL__BREATHER"
 msgstr "Repair break"
 
+msgid "SURVIVAL__END_AGAIN"
+msgstr "Again"
+
+msgid "SURVIVAL__END_BY"
+msgstr "Felled by: {by}, wave {wave}"
+
+msgid "SURVIVAL__END_CLEARED"
+msgstr "Waves cleared: {waves}, in {time}"
+
+msgid "SURVIVAL__END_SAME"
+msgstr "The same waves again"
+
+msgid "SURVIVAL__END_TAKEN"
+msgstr "Taken: {cards}"
+
+msgid "SURVIVAL__END_WAVE"
+msgstr "Wave {wave}"
+
+msgid "SURVIVAL__GUARD"
+msgstr "Guard"
+
+msgid "SURVIVAL__HEALTH"
+msgstr "Health"
+
+msgid "SURVIVAL__LEFT"
+msgstr "{count} left"
+
+msgid "SURVIVAL__NEXT_IN"
+msgstr "Next wave in {seconds}"
+
 msgid "GAUNTLET__CHOOSE"
 msgstr "Choose an upgrade"
 

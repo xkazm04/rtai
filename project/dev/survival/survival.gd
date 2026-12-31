@@ -35,6 +35,7 @@ var waves: GauntletWaves
 var bot: GauntletTestPlayer
 var cards: GauntletPickView
 var view: CollectCallView
+var look: SurvivalLook  # n45 survival-look; null with the switch off
 var _path: String
 var _rear: int = 0
 var _directional: int = 0
@@ -133,7 +134,19 @@ func _open_view(args: ArenaArgs) -> void:
 	cast.attach(session.stage, view, session.world.context())
 	@warning_ignore("return_value_discarded")
 	AcidLook.attach(self, view.print_stage, session.stage.arena, session.interior)  # --acid-look
-	var hud: GauntletHud = YardHud.new()
+	var hud: GauntletHud = _open_hud(args)
+	_open_cards(args, hud, cast)
+	session.live.viewport = get_viewport()
+	session.live.origin_px = func() -> Vector2: return get_viewport().get_visible_rect().size * 0.5
+	look = SurvivalLook.attach(self, session, view, bot != null)
+	if look != null:
+		session.live.origin_px = look.origin_px
+	session.live.px_per_m = func() -> float: return view.px_per_m
+
+
+func _open_hud(args: ArenaArgs) -> GauntletHud:
+	var plain: bool = not LaunchArgs.on(SurvivalCamera.FLAG)  # n45 survival-look
+	var hud: GauntletHud = YardHud.new() if plain else SurvivalHud.new()
 	hud.session = session
 	hud.waves = waves
 	hud.run = run
@@ -144,10 +157,7 @@ func _open_view(args: ArenaArgs) -> void:
 		marks.floor_view = view.stage_view
 		hud.add_child(marks)
 		hud.move_child(marks, 0)
-	_open_cards(args, hud, cast)
-	session.live.viewport = get_viewport()
-	session.live.origin_px = func() -> Vector2: return get_viewport().get_visible_rect().size * 0.5
-	session.live.px_per_m = func() -> float: return view.px_per_m
+	return hud
 
 
 func _floor(args: ArenaArgs) -> ArenaFloorView:
@@ -179,7 +189,10 @@ func _physics_process(_delta: float) -> void:
 	if waves == null:
 		return
 	if waves.done:
-		TestModeLaunch.leave(self)
+		if look != null:
+			look.end_step()
+		else:
+			TestModeLaunch.leave(self)
 	elif cards != null and cards.holding():
 		session.world.loop().frame(SimClock.TICK_DT)
 		cards.hold_step()
