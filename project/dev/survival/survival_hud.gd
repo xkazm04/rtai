@@ -13,6 +13,7 @@ var _guard: Label
 
 func _ready() -> void:
 	super()
+	rests = true
 	var panel: Control = _wave.get_parent() as Control
 	panel.size = BOX
 	_place(_wave, Vector2(PAD, 2), 30)
@@ -33,6 +34,8 @@ func _process(_delta: float) -> void:
 	var yard: SurvivalWaves = waves as SurvivalWaves
 	_health.text = tr("SURVIVAL__HEALTH")
 	_guard.visible = guard_meter.visible
+	if still():
+		return
 	var left: float = waves.seconds_left(session.stage.tick)
 	var hurry: bool = left >= 0.0 and left <= HURRY_S
 	if waves.done:

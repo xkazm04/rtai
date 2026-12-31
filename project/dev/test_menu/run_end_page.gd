@@ -60,26 +60,41 @@ static func describe(result: Dictionary) -> PackedStringArray:
 	var death: Dictionary = result.get("death", {})
 	if not death.is_empty():
 		var wave: float = death.get("wave", 0)
-		var words: Dictionary = {"wave": int(wave), "by": killer(str(death.get("by", "")))}
-		var named: bool = words["by"] != ""
-		out.append(Loc.t(&"SURVIVAL__END_BY" if named else &"SURVIVAL__END_WAVE", words))
-	var seconds: float = 0.0
+		out.append(_felled(int(wave), killer(str(death.get("by", "")))))
 	var cleared: int = 0
 	for wave: Dictionary in waves:
-		if wave.has("seconds"):
-			var spent: float = wave["seconds"]
-			seconds += spent
-			cleared += 1
-	var whole: int = roundi(seconds)
-	@warning_ignore("integer_division")
-	var time: String = "%d:%02d" % [whole / 60, whole % 60]
-	out.append(Loc.t(&"SURVIVAL__END_CLEARED", {"waves": cleared, "time": time}))
+		cleared += int(wave.has("seconds"))  # only a cleared wave has them
+	var stood: float = result.get("stood_s", 0.0)
+	out.append(_stood(roundi(stood), cleared, not death.is_empty()))
+	var scrap: int = result.get("scrap", 0)
+	if scrap > 0:
+		out.append(Loc.t(&"GAUNTLET__END_SCRAP", {"scrap": scrap}))
 	var taken: Array[String] = []
 	for pick: Dictionary in result.get("picks", []):
 		taken.append(card(StringName(str(pick.get("taken", "")))))
 	if not taken.is_empty():
 		out.append(Loc.t(&"SURVIVAL__END_TAKEN", {"cards": ", ".join(taken)}))
-	return PackedStringArray(out)
+	return PackedStringArray(out.filter(func(line: String) -> bool: return line != ""))
+
+
+## Before the first wave there is no number to name.
+static func _felled(wave: int, by: String) -> String:
+	if by == "":
+		return Loc.t(&"SURVIVAL__END_WAVE", {"wave": wave}) if wave > 0 else ""
+	var key: StringName = &"SURVIVAL__END_BY" if wave > 0 else &"SURVIVAL__END_BY_ONLY"
+	return Loc.t(key, {"by": by, "wave": wave})
+
+
+## The time runs from the first wave to his fall; "" when it would say nothing.
+static func _stood(seconds: int, cleared: int, fell: bool) -> String:
+	if seconds <= 0:
+		return ""
+	@warning_ignore("integer_division")
+	var time: String = "%d:%02d" % [seconds / 60, seconds % 60]
+	var words: Dictionary = {"waves": cleared, "time": time}
+	if not fell:
+		return Loc.t(&"SURVIVAL__END_CLEARED", words)
+	return Loc.t(&"SURVIVAL__END_STOOD" if cleared == 0 else &"SURVIVAL__END_STOOD_CLEARED", words)
 
 
 ## The name of what felled him; "" when the run does not know.
