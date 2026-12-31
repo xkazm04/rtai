@@ -4,7 +4,7 @@ extends Node
 ## project.godot), so an exported release build runs it as the editor's build does.
 ## Environment: GTAI_LOOK = the absolute path of a plan (JSON): {"out": folder, "ms": end,
 ## "keys": [[ms, "1", held ms], ...], "shots": [ms, ...], "drive": [from ms, to ms], "crash": ms}; times count from the
-## first frame. It writes look.json (milestones, frame times, cars) and shot_<ms>.png.
+## first frame. It writes look.json (milestones, frame times, the steps in each frame, cars) and shot_<ms>.png.
 
 @warning_ignore_start("return_value_discarded", "unsafe_method_access", "unsafe_property_access")
 @warning_ignore_start("unsafe_call_argument", "unsafe_cast", "integer_division")
@@ -18,6 +18,9 @@ var _plan: Dictionary = {}
 var _out: String = ""
 var _marks: Array[Dictionary] = []
 var _frames: PackedFloat32Array = []
+## The steps the game made in each frame: 0 = the same picture again, 2 or more = one left out; -1 = no World yet.
+var _steps: PackedInt32Array = []
+var _tick: int = -1
 var _start_us: int = 0
 var _last_us: int = 0
 var _scene: String = ""
@@ -71,6 +74,7 @@ func _process(_delta: float) -> void:
 		_frames.append((now - _last_us) / 1000.0)
 	_last_us = now
 	_watch()
+	_count_steps()
 	_keys()
 	_drive()
 	var shots: Array = _plan.get("shots", [])
@@ -107,6 +111,14 @@ func _watch() -> void:
 		if int(_world.call(&"context").clock.tick()) > 0:
 			_ticked = true
 			_mark("first step of the game in %s" % path)
+
+
+func _count_steps() -> void:
+	var tick: int = -1
+	if _ticked and is_instance_valid(_world):
+		tick = int(_world.call(&"context").clock.tick())
+	_steps.append(tick - _tick if tick >= 0 and _tick >= 0 else -1)
+	_tick = tick
 
 
 func _find_world(node: Node) -> Node:
@@ -233,6 +245,10 @@ func _write() -> void:
 		"features": ["editor", "template", "release", "test"].filter(OS.has_feature),
 		"marks": _marks,
 		"frames_ms": Array(_frames).map(func(f: float) -> float: return snappedf(f, 0.01)),
+		"steps": Array(_steps),
+		"limiter": Engine.max_fps,
+		"vsync": DisplayServer.window_get_vsync_mode(),
+		"screen_hz": DisplayServer.screen_get_refresh_rate(),
 		"car_rows": _cars,
 		"places": _places,
 		"ram_mb": OS.get_static_memory_usage() / 1048576,

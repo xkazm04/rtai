@@ -1,23 +1,46 @@
 extends GutTest
 
+const PLAIN: DisplayServer.VSyncMode = DisplayServer.VSYNC_ENABLED
+const MAILBOX: DisplayServer.VSyncMode = DisplayServer.VSYNC_MAILBOX
+const NONE: DisplayServer.VSyncMode = DisplayServer.VSYNC_DISABLED
+
 
 func test_a_fast_display_with_vsync_is_capped_at_the_tick_rate() -> void:
-	assert_eq(FrameCap.cap_for(144.0, true, 0, ""), SimClock.TICK_RATE)
-	assert_eq(FrameCap.cap_for(120.0, true, 0, ""), SimClock.TICK_RATE)
-	assert_eq(FrameCap.cap_for(61.5, true, 0, ""), SimClock.TICK_RATE)
+	for vsync: DisplayServer.VSyncMode in [PLAIN, MAILBOX]:
+		for hz: float in [61.5, 120.0, 144.0]:
+			assert_eq(FrameCap.cap_for(hz, vsync, 0, "", false), SimClock.TICK_RATE)
+			assert_eq(FrameCap.cap_for(hz, vsync, 0, "", true), SimClock.TICK_RATE)
 
 
 func test_a_tick_rate_display_keeps_plain_vsync() -> void:
-	assert_eq(FrameCap.cap_for(59.94, true, 0, ""), 0)
-	assert_eq(FrameCap.cap_for(60.0, true, 0, ""), 0)
-	assert_eq(FrameCap.cap_for(61.0, true, 0, ""), 0)
+	for hz: float in [59.94, 60.0, 61.0]:
+		assert_eq(FrameCap.cap_for(hz, PLAIN, 0, "", false), 0)
+		assert_eq(FrameCap.cap_for(hz, PLAIN, 0, "", true), 0, "exported: plain vsync holds it")
+
+
+## n45 cap-true: the exported build under mailbox drew ~180 pictures a second on a 59.94 Hz screen.
+func test_mailbox_limits_an_exported_build_at_every_refresh_rate() -> void:
+	for hz: float in [59.94, 60.0, 144.0, -1.0]:  # -1 = the display server does not know
+		var cap: int = FrameCap.cap_for(hz, MAILBOX, 0, "", true)
+		assert_eq(cap, SimClock.TICK_RATE, "%.2f Hz" % hz)
+
+
+## The screen holds the editor's build under mailbox: a limiter at 60 lets it slide against 59.94.
+func test_mailbox_leaves_the_editor_build_and_a_fixed_step_run_alone() -> void:
+	assert_true(FrameCap.mailbox_is_loose(true, false), "exported")
+	assert_false(FrameCap.mailbox_is_loose(false, false), "the editor's build")
+	assert_false(FrameCap.mailbox_is_loose(true, true), "--fixed-fps")
+	assert_eq(FrameCap.cap_for(59.94, MAILBOX, 0, "", false), 0)
+	assert_eq(FrameCap.cap_for(60.0, MAILBOX, 0, "", false), 0)
 
 
 func test_vsync_off_the_flag_and_an_explicit_cap_are_kept() -> void:
-	assert_eq(FrameCap.cap_for(144.0, false, 0, ""), 0)
-	assert_eq(FrameCap.cap_for(144.0, true, 0, "off"), 0)
-	assert_eq(FrameCap.cap_for(144.0, true, 90, ""), 90)
-	assert_eq(FrameCap.cap_for(144.0, true, 30, "off"), 30)
+	assert_eq(FrameCap.cap_for(144.0, NONE, 0, "", true), 0)
+	for vsync: DisplayServer.VSyncMode in [PLAIN, MAILBOX]:
+		for hz: float in [59.94, 60.0, 144.0]:
+			assert_eq(FrameCap.cap_for(hz, vsync, 0, "off", true), 0)
+			assert_eq(FrameCap.cap_for(hz, vsync, 90, "", true), 90)
+			assert_eq(FrameCap.cap_for(hz, vsync, 30, "off", true), 30)
 
 
 func test_headless_apply_leaves_the_limiter_alone() -> void:
@@ -29,7 +52,7 @@ func test_headless_apply_leaves_the_limiter_alone() -> void:
 func test_the_pacing_option_caps_a_tick_rate_display_only_when_steady() -> void:
 	assert_eq(FrameCap.pacing_cap(0, false), 0, "efficient: no limiter at 60 Hz")
 	assert_eq(FrameCap.pacing_cap(0, true), SimClock.TICK_RATE, "steady: the limiter on top")
-	assert_eq(FrameCap.pacing_cap(60, false), 60, "a fast display keeps its tick-rate cap")
+	assert_eq(FrameCap.pacing_cap(60, false), 60, "a cap from the start is kept")
 	assert_eq(FrameCap.pacing_cap(90, true), 90, "an explicit cap wins")
 
 

@@ -8,11 +8,17 @@ extends RefCounted
 ## explicit engine `--max-fps` or `--write-movie` always wins (filming, the bench). Under
 ## `--fixed-fps` with vsync on a fast display the cap only paces wall time: the frames are the same.
 
+## n45 cap-true: under mailbox vsync, the Windows default, the screen holds the editor's build but
+## not an exported one (~180 pictures a second for 60 images), so an exported build gets the limiter
+## at any refresh rate. The editor's build does not: it is in step with a 59.94 Hz screen, and a
+## limiter at 60 would let it slide against that. A `--fixed-fps` run is left alone too.
+
 ## n9 (Call P-3): the player's frame pacing on top (PlayerSettings.pacing): "efficient" keeps the
 ## cap above, "steady" adds the limiter at the tick rate on a tick-rate display too (smoother
-## presents for ~+0.06..+0.09 of a core, LEDGER L10 / L11).
+## presents for ~+0.06..+0.09 of a core, LEDGER L10 / L11). In an exported build under
+## mailbox both are the same limiter.
 
-## A display up to TICK_RATE + MARGIN_HZ is "the tick rate" already: vsync alone paces it.
+## A display up to TICK_RATE + MARGIN_HZ is "the tick rate" already: plain vsync alone paces it.
 const MARGIN_HZ: float = 1.0
 
 ## The limiter apply() left (the efficient pacing); -1 = not active (headless, filming, the flag
@@ -21,13 +27,23 @@ static var _boot_cap: int = -1
 
 
 ## The limiter for a display of `refresh_hz` (0 = none): `current` is Engine.max_fps now (kept when
-## set), `flag` the --frame-cap value ("off" keeps `current`).
-static func cap_for(refresh_hz: float, vsync_on: bool, current: int, flag: String) -> int:
-	if flag == "off" or current != 0 or not vsync_on:
+## set), `flag` the --frame-cap value ("off" keeps `current`), `loose` = mailbox does not hold this
+## build (mailbox_is_loose).
+static func cap_for(
+	refresh_hz: float, vsync: DisplayServer.VSyncMode, current: int, flag: String, loose: bool
+) -> int:
+	if flag == "off" or current != 0 or vsync == DisplayServer.VSYNC_DISABLED:
 		return current
+	if loose and vsync == DisplayServer.VSYNC_MAILBOX:
+		return SimClock.TICK_RATE
 	if refresh_hz > SimClock.TICK_RATE + MARGIN_HZ:
 		return SimClock.TICK_RATE
 	return current
+
+
+## An exported build that runs on the wall clock.
+static func mailbox_is_loose(exported: bool, fixed_fps: bool) -> bool:
+	return exported and not fixed_fps
 
 
 ## Sets Engine.max_fps for this window (the Game autoload, once at start).
@@ -37,10 +53,12 @@ static func apply(flag: String) -> void:
 		return
 	var screen: int = DisplayServer.window_get_current_screen()
 	var hz: float = DisplayServer.screen_get_refresh_rate(screen)
-	var vsync_on: bool = DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED
-	var cap: int = cap_for(hz, vsync_on, Engine.max_fps, flag)
+	var vsync: DisplayServer.VSyncMode = DisplayServer.window_get_vsync_mode()
+	var loose: bool = mailbox_is_loose(OS.has_feature("template"), LaunchArgs.engine_fixed_fps())
+	var cap: int = cap_for(hz, vsync, Engine.max_fps, flag, loose)
 	if cap != Engine.max_fps:
-		Log.info("frame_cap", "display %.2f Hz, vsync on: frame limiter %d fps" % [hz, cap])
+		var mode: String = "mailbox" if vsync == DisplayServer.VSYNC_MAILBOX else "on"
+		Log.info("frame_cap", "display %.2f Hz, vsync %s: frame limiter %d fps" % [hz, mode, cap])
 		Engine.max_fps = cap
 	if flag != "off":
 		_boot_cap = Engine.max_fps
