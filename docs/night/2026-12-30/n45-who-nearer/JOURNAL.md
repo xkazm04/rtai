@@ -14,3 +14,6 @@
   frames, with the switch 0; same hash. look-again read it right, `KillView` draws it. The covering now asks where the dead lie,
   so it does not matter which of the four drawers has them. A dead man needs no reading: he is covered whole, not by half, and
   the street is copied before the blood, or his oil stayed on the roof.
+- **06:31 Two ways to lay the crates over a boss,** Krump, seed 5, tick 470. Drawing them anew among the actors (what is there):
+  they turn pale and coarse while he stands behind them. Laying their own print back over him, as the street does: they look
+  as they did. The second is kept. The King's long car, seed 2, counted with its own outline: 175 ticks wrong, now 0.

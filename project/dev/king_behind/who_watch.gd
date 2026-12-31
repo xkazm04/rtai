@@ -92,6 +92,8 @@ func _piece(tick: int, solid: Rect2, p: ArenaStation.Prop, again: bool) -> void:
 			_note(tick, "boss before a piece, under it", p.kind)
 		elif feet.y < solid.position.y and over:
 			_note(tick, "boss behind a piece, over it", p.kind)
+	if f.moves is KingMoves and KingBeats.riding(f):
+		_his_car(tick, solid, cut, over)
 	for rig: CutRig in RigDepthSort.seen_on(_view.get_parent()):
 		if rig.actor_id == f.body.id or rig.dead:
 			continue
@@ -104,6 +106,33 @@ func _piece(tick: int, solid: Rect2, p: ArenaStation.Prop, again: bool) -> void:
 			_note(tick, "%s before a piece, under it" % _who(rig), p.kind)
 		elif at.y < solid.position.y and on_top:
 			_note(tick, "%s behind a piece, over it" % _who(rig), p.kind)
+
+
+## The King's car against a piece: a grid over its floor and its roof, the side by its outline on
+## the line through the piece.
+func _his_car(tick: int, solid: Rect2, cut: Array[PackedVector2Array], over: bool) -> void:
+	var f: BossFight = _boss.fight
+	var x: Vector2 = KingBeats.car_dir(f)
+	var up: Vector2 = ViewMode.shared().lift_px(KingCarStack.ROOF_M) / SimConst.PX_PER_M
+	var hit: int = 0
+	for i: int in 90:
+		var k: Vector2 = Vector2((i % 9) / 8.0 - 0.5, (floori(i / 9.0) % 5) / 4.0 - 0.5)
+		var at: Vector2 = k * KingHull.CAR * 1.9
+		var on: Vector2 = f.body.pos + x * at.x + x.orthogonal() * at.y + up * float(i >= 45)
+		for line: PackedVector2Array in cut:
+			if Geometry2D.is_point_in_polygon(on * Ink.PX_PER_M, line):
+				hit += 1
+				break
+	if hit / 90.0 < BehindWatch.CAR_SHARE * 0.5:
+		return
+	var own: DoctorThing = DoctorThing.car("king", 0, f.body.pos, x)
+	own.half = KingHull.CAR
+	var mid: float = clampf(solid.get_center().x, f.body.pos.x - 2.0, f.body.pos.x + 2.0)
+	var edge: Vector2 = OrderTally.edges(own, mid)
+	if edge.x > solid.end.y and not over:
+		_note(tick, "his car before a piece, under it", "")
+	elif edge.y < solid.position.y and over:
+		_note(tick, "his car behind a piece, over it", "")
 
 
 ## Whoever overlaps the boss and stands on the other side of him than he is painted.

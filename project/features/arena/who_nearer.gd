@@ -36,6 +36,7 @@ static func attach_to(pieces: PropOcclusion, layer: Node, floor_view: ArenaFloor
 	order_of._pieces = pieces
 	if ArenaDepth.put(order_of, layer, floor_view):
 		pieces.nearer = order_of
+		PropPaste.put(pieces, layer)
 
 
 ## PropOcclusion's question, asked as it lists who is behind a piece: the boss's things that are go

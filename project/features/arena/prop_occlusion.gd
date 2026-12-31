@@ -30,6 +30,8 @@ var first_hidden: int = -1
 var last_hidden: int = -1
 ## n45: a boss fight's order, which adds the boss's own drawing (null: nobody asks).
 var nearer: WhoNearer = null
+## n45: lays the pieces on as they are printed (null: they are drawn anew here).
+var paste: PropPaste = null
 var _floor: ArenaFloorView = null
 var _layer: Node = null
 ## This frame's hidden bodies.
@@ -79,6 +81,8 @@ static func attach(layer: Node, floor_view: ArenaFloorView, print_mat: Material)
 func _process(_delta: float) -> void:
 	_hits = hits()
 	_lift_front()
+	if paste != null:
+		paste.lay(_hits, (_floor.stage as ArenaStage).plan.base)
 	frames += 1
 	hidden_frames += _hits.size()
 	if not _hits.is_empty():
@@ -118,7 +122,7 @@ func _draw() -> void:
 	)
 	var done: Dictionary[ArenaStation.Prop, bool] = {}
 	for h: Hit in _hits:
-		if not done.has(h.prop):
+		if paste == null and not done.has(h.prop):
 			done[h.prop] = true
 			_floor._prop(self, base + h.prop.at, h.prop)
 	for h: Hit in _hits:
