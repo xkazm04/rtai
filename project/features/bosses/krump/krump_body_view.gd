@@ -169,7 +169,7 @@ func _draw_ground() -> void:
 		)
 		if not m.ejected:
 			_floor.wash(_ground, fight.body.pos, fight.body.radius_m, m.gait.lift)
-	_tells.ground(_ground, fight, m, _paint)
+	_tells.ground(_ground, fight, m, _paint, arena)
 
 
 ## The body's transform about its feet for this frame: up with the step's bob and the lift, turned

@@ -25,13 +25,16 @@ var _now: int = 0
 var _told: Array[KrumpStrikes.Shell] = []
 var _own: Vector2 = Vector2.INF
 var _colour: WeaponFxColour = null
+## The earth it throws up under --shell-shadow-n45 (null: off).
+var _big: KrumpShellFall = null
 
 
-## Null with the switch off. `floor_node`: what he draws his floor on; it owns the colour canvas.
-static func make(floor_node: CanvasItem) -> KrumpShellBurst:
-	if not KrumpCall.on():
+## Null with both switches off. `floor_node`: what he draws his floor on; it owns the colour canvas.
+static func make(floor_node: CanvasItem, big: KrumpShellFall = null) -> KrumpShellBurst:
+	if not KrumpCall.on() and big == null:
 		return null
 	var b: KrumpShellBurst = KrumpShellBurst.new()
+	b._big = big
 	b._colour = WeaponFxColour.attach(floor_node, WeaponFxArt.art().fx_colour_dir)
 	if b._colour != null:
 		var errs: Error = floor_node.tree_exiting.connect(b._colour.release)
@@ -69,6 +72,8 @@ func draw(ci: CanvasItem) -> void:
 	var was: WeaponFxColour = WeaponFxArt.colour
 	WeaponFxArt.colour = _colour
 	for b: Burst in bursts:
+		if _big != null:
+			_big.throw(ci, b, _now - b.tick)
 		_dust(ci, b)
 		@warning_ignore("return_value_discarded")
 		WeaponFxArt.blast(ci, Vector3(b.at.x, b.at.y, core_m(b.reach)), _now - b.tick)
