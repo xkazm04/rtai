@@ -182,11 +182,16 @@ func _hits_of(at: Vector2, p: ArenaStation.Prop, rigs: Array[CutRig], out: Array
 		h.rig = rigs[i]
 		h.prop = p
 		if not (rigs[i].dead and PropLying.ON):  # a corpse needs the prop redraw alone
-			cut = ArenaPropCards.cut_polys(p.kind, r, area) if cut.is_empty() else cut
+			cut = cut_of(r, p, area) if cut.is_empty() else cut
 			h.cut = cut
 			h.feet = feet
 			h.head = _ends[i * 2 + 1]
 		out.append(h)
+
+
+## What of the prop's drawn `area` hides a body (local px).
+func cut_of(r: Rect2, p: ArenaStation.Prop, area: Rect2) -> Array[PackedVector2Array]:
+	return ArenaPropCards.cut_polys(p.kind, r, area)
 
 
 ## The prop's drawn area (local px): city's card (ArenaPropCards.stand_rect), else the box lifted.
