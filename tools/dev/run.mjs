@@ -56,6 +56,10 @@ function refuse(r, err) {
       err(`run: ${p.arg} for ${r.path}: ${p.flag} takes ${p.values.map((v) => v || '(bare)').join('|')} (its row in project/data/tables/launch_flags.json)`);
       continue;
     }
+    if (p.instead) {
+      err(`run: ${p.arg} for ${r.path}: this entry never reads --seed, it takes ${p.instead}`);
+      continue;
+    }
     const hint = p.suggestion ? `did you mean ${p.suggestion}?`
       : r.spec ? `declared: ${r.spec.join(' ')}` : 'no GDScript literal reads it';
     err(`run: unknown flag ${p.flag} for ${r.path} (${hint})`);

@@ -58,6 +58,15 @@ test('a declared spec refuses --bto with exit 2 and a did-you-mean; nothing is s
   assert.match(h.lines.err.join('\n'), /unknown flag --bto .*did you mean --bot\?/);
 });
 
+test('--seed for a lab that plays its own --look-seeds is refused in one line; a lab that reads --seed takes it', async () => {
+  const h = harness();
+  assert.equal(await main(['krump_look', '--boss=krump', '--seed=6'], h.opts), 2);
+  assert.equal(h.calls.length, 0);
+  assert.match(h.lines.err[0], /--seed=6 .*never reads --seed, it takes --look-seeds/);
+  assert.equal(await main(['krump_look', '--boss=krump', '--look-seeds=6'], h.opts), 0, h.lines.err.join('\n'));
+  assert.equal(await main(['city_frames', '--seed=6'], h.opts), 0, h.lines.err.join('\n'));
+});
+
 test('--windowed and --timeout are runner options, not user args', async () => {
   const h = harness();
   await main(['reel.gd', '--windowed', '--timeout=30'], { ...h.opts, projectDir: FIX });
