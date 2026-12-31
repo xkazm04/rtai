@@ -39,6 +39,7 @@ func _ready() -> void:
 
 
 func _play(args: ArenaArgs, seed_value: int) -> Dictionary:
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var c: WaveCase = WaveCase.new()
 	c.mode = &"survival"
 	c.seed = seed_value

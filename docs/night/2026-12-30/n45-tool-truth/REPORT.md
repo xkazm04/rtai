@@ -18,7 +18,7 @@ Tools only: no switch, and nothing in a normal game changes.
 
 ## Landed
 1. **Verdict:** `tools/lib/dev_verdict.mjs` excuses boot's line for flags the entry declares itself; `run.mjs` and the smoke use it. `chunk_cost` declares its flags now.
-2. **Seeds:** 16 dev scripts clear the memory before each seed. `tools/dev/seed_memory.test.mjs` names a lab that does not.
+2. **Seeds:** 17 dev scripts clear the memory before each seed. `tools/dev/seed_memory.test.mjs` names a lab that does not.
 3. **Kill lab:** `--sig-gun` is drawn again after the wheel (`brutality_hook.gd`, `GunplayHook.draw`). An unknown gun is one error line.
 4. **Found by reading, and mended:**
    - A lab with its own flag of seeds took `--seed=6` and played its default. The front door now refuses it and names the right flag.
@@ -47,8 +47,10 @@ and look for `signature_kills`.
 - **Red before:** the tests for the verdict, the seeds, `--seed` and the launch line were each run on the old code and failed. The kill lab's test holds the
   old case inside it (no draw: 0 shots). `street_frames` and `--case` have no test of their own; each was run once.
 - **Lint:** all 24 checks pass in the commit hook, with small accepted debt lines for the labs. One inherited rise (`prop_occlusion.gd`) is not mine.
-- **Unit:** the ten files beside the change with `test_crowd_readback`, 62 passed, 0 failed; `test_crowd_readback` and the new file again at the end.
-- **Scenarios:** `brutality_kills` passes, the only one run. The full suites were not run, as told.
+- **Unit:** the ten files beside the change with `test_crowd_readback`, 62 passed, 0 failed.
+- **After taking `int-n45` in at 04:01** (clean; `survival/look_probe`, merged tonight, needed the line too and has it): the same ten unit files,
+  `brutality_kills` and the Node tests of the front door ran again and pass.
+- **Scenarios:** `brutality_kills` passes, before and after that merge, the only one run. The full suites were not run, as told.
 
 ## Written outside my own folders
 `project/features/combat/kills/` (`brutality_hook.gd`, `kill_lab_turn.gd`) and `combat/weapons/gunplay_hook.gd`, read only with `--sig-gun`, `--sig-lab` or
@@ -61,7 +63,7 @@ and look for `signature_kills`.
 - `project/dev/car_manners/swing_lab.gd:3` speaks of `--lab-from`, which does not exist.
 
 ## Found, not mine
-- **Counts to read with care:** any count of several seeds in one engine that reached a boss, made with one of the 16 scripts before tonight, holds a boss who had
+- **Counts to read with care:** any count of several seeds in one engine that reached a boss, made with one of the 17 scripts before tonight, holds a boss who had
   learned from the seed before. Off and on in the same order stay a fair pair only as long as both fights run alike.
 - `street_ab --play --headless` now measures without the cards, so its numbers do not compare with older ones made that way.
 
@@ -70,6 +72,6 @@ Nothing to decide.
 
 ## Still weak
 - The front door accepts every registry row for every entry. Whether an entry uses it, it cannot tell; only `--seed` is caught.
-- The seeds were played in a row only for `krump_look`. The other 15 have the same line, and were not run twice.
+- The seeds were played in a row only for `krump_look`. The other 16 have the same line, and were not run twice.
 - Five of the six labs that forgot the launch line only parse; `shotgun_tick_probe` was run once.
 - **No takes:** the brief asked for runs without a window, so there is no pair of pictures and no `frames.json`. Nobody has seen the lab's kill on film.
