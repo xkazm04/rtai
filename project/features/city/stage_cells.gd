@@ -61,6 +61,32 @@ func solid(cx: int, cy: int) -> bool:
 	return c == SimConst.C_VOID or c >= SimConst.C_BUILD
 
 
+## Row `cy` from cell `from` up to `to`: 1 where solid() is true. For who reads a whole field: a
+## route map asks for 5776 cells in one frame.
+func solid_row(cy: int, from: int, to: int) -> PackedByteArray:
+	var out: PackedByteArray = PackedByteArray()
+	@warning_ignore("return_value_discarded")
+	out.resize(to - from)
+	out.fill(1)  # off the map
+	if cy < 0 or cy >= SimConst.W:
+		return out
+	var n: int = SimConst.CHUNK_CELLS
+	var x: int = maxi(from, 0)
+	var stop: int = mini(to, SimConst.W)
+	while x < stop:
+		@warning_ignore("return_value_discarded")
+		code_at(x, cy)  # its chunk is there from here on
+		var codes: PackedByteArray = _chunks[Vector2i(x / n, cy / n)]
+		var shift: int = (cy % n) * n - x / n * n
+		var end: int = mini(stop, (x / n + 1) * n)
+		while x < end:
+			var c: int = codes[shift + x]
+			if c != SimConst.C_VOID and c < SimConst.C_BUILD:
+				out[x - from] = 0
+			x += 1
+	return out
+
+
 ## True when a circle of radius r at p overlaps no solid cell.
 func clear(p: Vector2, r: float) -> bool:
 	for cy: int in range(floori(p.y - r), floori(p.y + r) + 1):

@@ -41,18 +41,18 @@ func _index_city(cells: StageCells) -> void:
 	var previous: Dictionary[Vector2i, Rect2] = {}
 	for y: int in range(_grid.region.position.y, _grid.region.end.y):
 		var current: Dictionary[Vector2i, Rect2] = {}
-		var x: int = _grid.region.position.x
-		while x < _grid.region.end.x:
-			var start: int = x
-			while x < _grid.region.end.x and cells.solid(x, y):
-				x += 1
-			if x > start:
-				var row: Rect2 = Rect2(start, y, x - start, 1)
-				_add_box(row)
-				var span: Vector2i = Vector2i(start, x)
-				var above: Rect2 = previous.get(span, row)
-				current[span] = above.merge(row)
-			x += 1
+		var left: int = _grid.region.position.x
+		var solid: PackedByteArray = cells.solid_row(y, left, _grid.region.end.x)
+		var start: int = solid.find(1)
+		while start >= 0:
+			var free: int = solid.find(0, start)
+			var x: int = free if free >= 0 else solid.size()
+			var row: Rect2 = Rect2(left + start, y, x - start, 1)
+			_add_box(row)
+			var span: Vector2i = Vector2i(start, x)
+			var above: Rect2 = previous.get(span, row)
+			current[span] = above.merge(row)
+			start = solid.find(1, x) if x < solid.size() else -1
 		for span: Vector2i in previous:
 			if not current.has(span):
 				_index_shape(_raw_sectors, previous[span], previous[span])

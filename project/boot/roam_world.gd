@@ -91,6 +91,8 @@ static func add_view(r: RoamWorld, world: World, city_view: CityView, city: City
 	_as_quest_one(r, world)
 	@warning_ignore("return_value_discarded")
 	RoamNotice.attach(world, r.stage, r.view.notice)
+	@warning_ignore("return_value_discarded")
+	RoamSquadAhead.attach(r.view, r.stage.pocket)  # n45: the squad's sheets, from wanted 3 on
 	if city_view.rig != null:
 		@warning_ignore("return_value_discarded")
 		RoamCam.attach(world, city_view.rig, r.stage, world.context().clock)

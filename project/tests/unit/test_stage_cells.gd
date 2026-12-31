@@ -56,3 +56,18 @@ func _first_solid_row_north_of(p: Vector2) -> int:
 	while not _cells.solid(floori(p.x), y) and y > 0:
 		y -= 1
 	return y
+
+
+## n45 riot-ready: a route map reads whole rows, over chunk seams and past the map's edge.
+func test_a_row_of_cells_says_what_each_cell_says() -> void:
+	var cells: StageCells = StageCells.shipped()
+	for span: Vector3i in [
+		Vector3i(300, 240, 330), Vector3i(255, 100, 180), Vector3i(5, -6, 40), Vector3i(-1, 10, 20)
+	]:
+		var row: PackedByteArray = cells.solid_row(span.x, span.y, span.z)
+		assert_eq(row.size(), span.z - span.y)
+		for x: int in range(span.y, span.z):
+			if (row[x - span.y] == 1) != cells.solid(x, span.x):
+				fail_test("cell %d,%d" % [x, span.x])
+	var edge: PackedByteArray = cells.solid_row(300, SimConst.W - 3, SimConst.W + 3)
+	assert_eq(edge.slice(3), PackedByteArray([1, 1, 1]), "off the map is solid")
