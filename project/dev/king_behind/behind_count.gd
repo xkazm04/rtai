@@ -4,9 +4,10 @@ extends Node
 ## Usage: node tools/dev/run.mjs project/dev/king_behind/behind_count.tscn --windowed --fixed-fps=60
 ##   -- --boss=king --boss-brain=on --duel-kit=on --stance=on --bot=boss --bot-human
 ##   --behind-seeds=1-5 --behind-arms=off,on --behind-seconds=60 --behind-out=<abs json>
+##   [--behind-switch=who: the arms are --who-nearer-n45, king-behind stays as the flags say]
 
 const KNOWN_FLAGS: PackedStringArray = [
-	"--behind-arms", "--behind-out", "--behind-seconds", "--behind-seeds"
+	"--behind-arms", "--behind-out", "--behind-seconds", "--behind-seeds", "--behind-switch"
 ]
 
 var _args: ArenaArgs = null
@@ -15,6 +16,8 @@ var _left: Array[Vector2i] = []
 var _began: int = 0
 var _game: BehindGame = null
 var _watch: BehindWatch = null
+var _who: WhoWatch = null
+var _arm: int = 0
 var _done: Array[Dictionary] = []
 var _before: Array[Callable] = []
 
@@ -47,12 +50,19 @@ func _next() -> void:
 	_game = BehindGame.new()
 	var one: Vector2i = _left.pop_front()
 	_game.pick = one.x
-	ArenaDepth.forced = one.y
+	_arm = one.y
+	if _args.text("--behind-switch") == "who":
+		WhoNearer.pinned = _arm
+	else:
+		ArenaDepth.forced = _arm
 	_began = Time.get_ticks_msec()
 	add_child(_game)
 	_watch = BehindWatch.new()
 	_watch.game = _game
 	_game.add_child(_watch)
+	_who = WhoWatch.new()
+	_who.game = _game
+	_game.add_child(_who)
 
 
 func _process(_delta: float) -> void:
@@ -60,7 +70,7 @@ func _process(_delta: float) -> void:
 		return
 	var row: Dictionary = {
 		"seed": _game.pick,
-		"arm": "on" if ArenaDepth.forced == 1 else "off",
+		"arm": "on" if _arm == 1 else "off",
 		"real_s": (Time.get_ticks_msec() - _began) / 1000.0,
 		"ticks": _watch.ticks,
 		"out": _watch.out,
@@ -68,10 +78,21 @@ func _process(_delta: float) -> void:
 		"wind_wrong": _watch.wind_wrong,
 		"wind_hidden": _watch.wind_hidden,
 		"hash": _game.session.world.loop().state_hash(),
+		"who": _who.out,
+		"who_rows": _who.rows,
 		"rows": _watch.rows,
 	}
 	_done.append(row)
-	Log.info("behind", "seed %d %s" % [_game.pick, JSON.stringify(row["out"])])
+	Log.info(
+		"behind",
+		(
+			"seed %d %s"
+			% [
+				_game.pick,
+				JSON.stringify([row["arm"], row["out"], row["who"], str(row["hash"]).left(10)])
+			]
+		)
+	)
 	_close.call_deferred()
 	_game.set_process(false)
 	set_process(false)
@@ -79,6 +100,7 @@ func _process(_delta: float) -> void:
 
 func _exit_tree() -> void:
 	ArenaDepth.forced = -1
+	WhoNearer.pinned = -1
 
 
 func _close() -> void:
