@@ -314,6 +314,9 @@ msgstr "Job done"
 msgid "HUD__UNARMED"
 msgstr "unarmed"
 
+msgid "HUD__VITALS_DOWN"
+msgstr "DOWN"
+
 msgid "HUD__VITALS_LOW"
 msgstr "BADLY HURT"
 
@@ -340,6 +343,15 @@ msgstr "Skip line [use]"
 
 msgid "PROLOGUE__SQUAD"
 msgstr "Clear Mulroney's squad"
+
+msgid "ARENA__TOLD_FELL"
+msgstr "You went down."
+
+msgid "ARENA__TOLD_MARK"
+msgstr "You went down. The boss healed up to his last mark."
+
+msgid "ARENA__TOLD_WHOLE"
+msgstr "You went down. The boss is back at full health."
 
 msgid "ROAM__WOKE"
 msgstr "Knocked flat by the police. You come to where you started; the heat is off."

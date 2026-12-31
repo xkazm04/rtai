@@ -96,14 +96,16 @@ func test_without_the_city_the_setting_still_rules() -> void:
 
 
 ## Quest 1, the prologue, the gauntlet and the range mount the same overlays and never call
-## enter_city: with the switch on the command line or not, their bar is the setting's.
+## enter_city (free roam does, and n45 told-down for a boss's own fight in the arena):
+## with the switch on the command line or not, their bar is the setting's.
 func test_the_overlays_alone_never_make_the_city_card() -> void:
 	var overlays: CombatOverlays = autofree(CombatOverlays.new())
 	assert_false(overlays.vitals.city)
 	var callers: PackedStringArray = []
 	for path: String in ["res://boot", "res://features", "res://dev"]:
 		_find_calls(path, callers)
-	assert_eq(callers, PackedStringArray(["res://boot/roam_world.gd"]))
+	var card: PackedStringArray = ["res://boot/roam_world.gd", "res://features/arena/told_down.gd"]
+	assert_eq(callers, card)
 
 
 func _find_calls(dir: String, out: PackedStringArray) -> void:
