@@ -1,0 +1,12 @@
+# n45 who-nearer: journal
+
+- **05:56 Seen** in look-again's stills and in a take of my own (King, seed 5, tick 1310): a stack of crates lies over the
+  King's robe and face although he stands before it. **The worst about it:** he is the one to be read, and a box hides him.
+- **What will be different:** the crates are behind him, the soul at the wheel is behind whoever stands before the car, a
+  wreck behind a stall is behind it. One can tell by a count of the drawn picture, tick by tick, off and on.
+- **06:00 One rule or three mends?** Three, on what is there. The pieces are floor paint that is printed again over the bodies,
+  the cars are two batches of cards, a wreck is drawn by one of four drawers. One rule would mean one sorted list for all of
+  them, that is, drawing them all anew. King-behind's order can take the pieces in; the other two need a place, not a rule.
+- **06:12 Crates, King, seed 5:** 66 ticks under them (1272 to 1337), with the switch 0. Same hash.
+- **06:16 The soul at the wheel:** my first question (who is before the car?) found nothing, because Torque stands half beside
+  it. The fault is plainer: somebody painted over the car and under its driver. Torque 14 ticks, Servo 36, Rivet 37; now 0.

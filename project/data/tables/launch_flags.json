@@ -6280,6 +6280,24 @@
       "sim": false,
       "status": "live"
     },
+    "who_nearer_n45": {
+      "added": "2026-12-31",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 who-nearer",
+      "default": "off",
+      "flag": "--who-nearer-n45",
+      "kind": "experiment",
+      "lane": "n45-who-nearer",
+      "note": "Who stands nearer is drawn nearer, also crates, dumpsters and walls before or behind a boss, the soul at a car's wheel and a dead robot behind a stall; holds the rule of --king-behind-n45; drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "whole_body_n45": {
       "added": "2026-12-30",
       "area": "05",
