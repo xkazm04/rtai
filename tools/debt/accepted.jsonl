@@ -1606,3 +1606,4 @@
 {"branch":"n45-war-stomp","date":"2026-12-31","file":"project/dev/war_stomp","from":0,"metric":"lane_named_dev_dirs","reason":"n45 war-stomp: the switch's few lines sit where the old marks are drawn; a new dev scene counts and films the stomps","to":1}
 {"branch":"n45-war-stomp","date":"2026-12-31","file":"project/dev/war_stomp","from":0,"metric":"dev_loc","reason":"n45 war-stomp: the counting scene places its own machine","to":129}
 {"branch":"n45-war-stomp","date":"2026-12-31","file":"project/dev/war_stomp","from":0,"metric":"dev_loc","reason":"n45 war-stomp: the counting scene works in survival's yard","to":135}
+{"branch":"n45-sound-gaps","date":"2026-12-31","file":"project/dev/sound_count","from":0,"metric":"dev_loc","reason":"n45 sound-gaps: a dev counter of what is seen beside what is heard (dev/sound_count), kept until 2027-01-31","to":409}

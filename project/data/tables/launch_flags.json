@@ -5254,6 +5254,24 @@
         "on"
       ]
     },
+    "sound_gaps_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 sound-gaps",
+      "default": "off",
+      "flag": "--sound-gaps-n45",
+      "kind": "experiment",
+      "lane": "n45-sound-gaps",
+      "note": "Rivet's hits, rounds he bats back, blows on a riot shield and menu presses are heard; Kronk's and the King's sounds reach the player; in free roam steps, engine, siren and radio sound once, not twice.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "spans": {
       "added": "2026-12-02",
       "area": "08",

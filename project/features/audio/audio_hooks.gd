@@ -51,6 +51,7 @@ func attach(p_service: AudioService, bus: EventBus, tick: Callable, at: Callable
 	bus.vehicle_entered.connect(func(_id: int) -> void: _set_driving(true))
 	@warning_ignore("return_value_discarded")
 	bus.vehicle_exited.connect(func(_id: int) -> void: _set_driving(false))
+	SoundGaps.doors(bus, _cue, service.tables.gaps)  # n45
 	@warning_ignore("return_value_discarded")
 	bus.cash_changed.connect(
 		func(_total: int, delta: int) -> void: _flat_if(delta > 0, &"cash_ding")

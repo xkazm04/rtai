@@ -11,7 +11,7 @@ const STAGE_BED_TRIM_DB: float = -3.0
 const RIVET_RIFLE_CUE: StringName = &"shot_rivet_rifle"
 
 var service: AudioService
-var hooks: AudioHooks = StageHooks.new()
+var hooks: StageHooks = StageHooks.new()
 var voice: QuestVoice = QuestVoice.new()
 ## n7-melee: the melee and ghost hits' own sounds (null under `--hit-cues=off`).
 var hit_cues: HitCues = null
@@ -19,21 +19,14 @@ var hit_cues: HitCues = null
 var tell_cues: TellCues = null
 ## n7-ranged: a weapons row's end_cue plays where its round ends (`--end-cue=off` = the before).
 var end_cues: bool = not OS.get_cmdline_user_args().has("--end-cue=off")
+## n45: the moments that were mute (null with --sound-gaps-n45 off).
+var gaps: SoundGaps = null
+var radio: CarRadio = CarRadio.new()
 var _stage: CollectCallStage
 var _shots: Dictionary[Shot, Vector2] = {}
 var _squad_tick: int = -1
 ## n39 foes: the new kinds' tell sounds and the snapper's armed jaw (render side).
 var _foe_tells: NewFoeTells = NewFoeTells.new()
-
-
-class StageHooks:
-	extends AudioHooks
-
-	func _on_telegraph(weapon: StringName) -> void:
-		# The positional wind-up replaces the generic, non-positional servo warning.
-		if weapon in [&"baton", &"war_cannon"] and TellCues.enabled():
-			return
-		super._on_telegraph(weapon)
 
 
 ## Builds it all under `parent`: `bus` is the EventBus of the play (or the Events autoload).
@@ -59,9 +52,9 @@ static func attach(
 	StanceSound.attach(stage.arena, a.service.cue)
 	NewFoeBreakSound.attach(stage.arena, a.service.cue)  # n40 foes: their own break and finish
 	ImpactSound.offer(stage.arena, a.service.cue)  # n39 impact (--impact)
-	var radio: CarRadio = CarRadio.new()
-	a.add_child(radio)
-	radio.listen(bus)
+	a.gaps = SoundGaps.attach(stage.arena, a.service)
+	a.add_child(a.radio)
+	a.radio.listen(bus)
 	a.add_child(a.voice)
 	a.voice.bind(a.service, system)
 	return a
@@ -74,6 +67,8 @@ func _process(_delta: float) -> void:
 	if tell_cues != null:
 		tell_cues.step(_stage)
 	_squad_attacks(_stage.arena)
+	if gaps != null:
+		gaps.step(_stage as ArenaStage)
 	var gun: GunHand = _stage.arena.gun
 	if gun != null and gun.trigger.charge == 1:  # a charge gun starts charging (lane gunplay)
 		@warning_ignore("return_value_discarded")
@@ -87,12 +82,25 @@ func _process(_delta: float) -> void:
 	for s: Shot in _shots:
 		if not live.has(s):
 			var id: StringName = &"hit_flesh" if hooks.kill_pending else &"projectile_end"
+			if gaps != null:
+				id = gaps.round_end(s)
 			@warning_ignore("return_value_discarded")
 			service.cue(id, _shots[s], _stage.tick)
 			if end_cues and s.spec != null and s.spec.end_cue != &"":
 				@warning_ignore("return_value_discarded")
 				service.cue(s.spec.end_cue, _shots[s], _stage.tick)
 	_shots = live
+	if gaps != null:
+		gaps.settle()
+	if hooks.city_speaks:
+		hooks.kill_pending = false
+
+
+## n45: the city's audio is mounted on the same bus: it keeps the beds, the radio and the steps.
+func leave_to_city(bus: EventBus) -> void:
+	hooks.leave_to_city(bus)
+	service.loops.set_on(&"city_ambience", false)
+	radio.queue_free()
 
 
 ## Melee creates no Shot. Read the same release as the fighter animation, including a miss.

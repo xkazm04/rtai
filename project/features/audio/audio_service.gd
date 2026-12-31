@@ -7,6 +7,10 @@ extends Node2D
 ## only: it reads the game (FX cues, Events) and never writes the sim, so replay and parity are
 ## untouched.
 
+## Every cue asked for: why it did not start ("" = it did), the voice it got (null = none) and the
+## cue that voice was cut off for it ("" = the voice was free). Evidence only (dev/sound_count).
+signal asked(id: StringName, why: StringName, voice: AudioStreamPlayer2D, cut: StringName)
+
 const FAR_BUS: StringName = &"sfx_far"
 
 var tables: AudioTables
@@ -46,6 +50,7 @@ func _init(p_tables: AudioTables, master_seed: int) -> void:
 	_m_to_px = tables.mix_float("m_to_px", 32.0)
 	_cap = int(tables.mix_float("voice_cap_per_frame", 4.0))
 	_far_m = tables.mix_float("far_m", 22.0)
+	SoundGaps.even_steps(tables)
 
 
 func _ready() -> void:
@@ -71,6 +76,8 @@ func cue(id: StringName, pos_m: Vector2, tick: int) -> bool:
 	var c: AudioCue = tables.cue(id)
 	if c == null or c.loop:
 		return false
+	if SoundGaps.on() and not listener_fn.is_valid():
+		listener_m = SoundEar.heard_from(self)
 	var why: StringName = _cull(c, pos_m, tick)
 	if why != &"":
 		return _drop(id, why)
@@ -78,7 +85,9 @@ func cue(id: StringName, pos_m: Vector2, tick: int) -> bool:
 	var slot: int = _free_slot(c.priority)
 	if s == null or slot < 0:
 		return _drop(id, &"missing" if s == null else &"pool")
+	var cut: StringName = _pool_cue[slot] if _pool[slot].playing else &""
 	_start(slot, c, s, pos_m)
+	asked.emit(id, &"", _pool[slot], cut)
 	_next_ok[id] = tick + c.cooldown_ticks
 	_frame_starts += 1
 	played[id] = played.get(id, 0) + 1
@@ -90,6 +99,8 @@ func cue(id: StringName, pos_m: Vector2, tick: int) -> bool:
 
 ## Why `c` should not start now ("" = it may).
 func _cull(c: AudioCue, pos_m: Vector2, tick: int) -> StringName:
+	if SoundEar.same_skid(self, c.id, tick):
+		return &"same"
 	if tick < _next_ok.get(c.id, -1):
 		return &"cooldown"
 	if c.max_m > 0.0 and pos_m.distance_to(listener_m) > c.max_m:
@@ -152,6 +163,7 @@ func _free_slot(priority: int) -> int:
 func _drop(id: StringName, reason: StringName) -> bool:
 	var key: StringName = StringName("%s:%s" % [id, reason])
 	dropped[key] = dropped.get(key, 0) + 1
+	asked.emit(id, reason, null, &"")
 	return false
 
 
@@ -162,6 +174,7 @@ func _process(_delta: float) -> void:
 		var at: Variant = listener_fn.call()
 		if at is Vector2:
 			listener_m = at
+	SoundEar.follow(self, _listener)
 	_listener.position = listener_m * _m_to_px
 	frame_s = clock.frame_delta() if clock != null else SimClock.TICK_DT
 	buses.step_duck(voice.playing(), frame_s)
