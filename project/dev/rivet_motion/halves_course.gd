@@ -113,7 +113,8 @@ func _open() -> bool:
 	if take[2] != "":
 		var to: String = "on" if take[2] == "on" else "off"
 		var flag: String = _args.text("--flag", _args.text("--lane", RivetHalves.FLAG))
-		LaunchArgs.parse(PackedStringArray(["--n44=on", flag + "=" + to]))
+		var line: PackedStringArray = ["--n44=on", flag + "=" + to]
+		LaunchArgs.parse(OS.get_cmdline_user_args() + line)
 	ViewMode.select(take[1])
 	_run = HalvesRun.new()
 	_run.rival = HalvesRival.new() if take[2] == "rival" else null

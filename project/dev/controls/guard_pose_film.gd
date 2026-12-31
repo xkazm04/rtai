@@ -41,7 +41,8 @@ func _ready() -> void:
 	if not directory.is_absolute_path() or DirAccess.make_dir_recursive_absolute(directory) != OK:
 		_fail("Expected a writable absolute --out directory")
 		return
-	LaunchArgs.parse(["--controls=wheel"])
+	var line: PackedStringArray = ["--controls=wheel"]
+	LaunchArgs.parse(OS.get_cmdline_user_args() + line)
 	ViewMode.select(args.text("--view", "tilt70"))
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_window().size = capture_size
