@@ -12,6 +12,7 @@ static func attach(parent: Node2D, fight: CombatArena) -> void:
 	var view: FoeOrdnanceView = FoeOrdnanceView.new()
 	view.arena = fight
 	parent.add_child(view)
+	WarStompDust.attach(parent, fight)  # n45
 
 
 func _process(_delta: float) -> void:

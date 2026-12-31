@@ -43,6 +43,8 @@ var chain_arcs: Array[PackedVector2Array] = []
 var arc_ticks: Array[int] = []
 var blasts: Array[Vector3] = []
 var blast_ticks: Array[int] = []
+## n45 (views only): those of `blasts` a war machine's foot made; WarStompDust draws them.
+var stomps: Array[Vector3] = []
 var knockdowns: int = 0
 var ignitions: int = 0
 var chain_hits: int = 0

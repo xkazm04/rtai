@@ -60,6 +60,6 @@ func _blasts(areas: FightAreas, now: Dictionary[Vector2, float]) -> void:
 		if born <= _seen_blast or b.z < MIN_BLAST_M or b.z >= FightNukeArt.NUKE_M:
 			continue
 		newest = maxi(newest, born)
-		if not now.has(Vector2(b.x, b.y)):
+		if not now.has(Vector2(b.x, b.y)) and not areas.stomps.has(b):
 			marks.append(Vector4(b.x, b.y, b.z * BLAST_K, born))
 	_seen_blast = newest
