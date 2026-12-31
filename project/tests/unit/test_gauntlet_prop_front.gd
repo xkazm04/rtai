@@ -73,3 +73,22 @@ func test_off_nothing_is_mounted_and_on_the_copy_lies_under_every_body() -> void
 	assert_true(front.hits().is_empty())
 	LaunchArgs.parse(PackedStringArray())
 	view.occlude = was
+
+
+func test_a_wreck_behind_a_stall_is_behind_it_until_it_stands_again() -> void:
+	var nobody: Array[Fighter] = []
+	var robot: Fighter = Fighter.new()
+	robot.id = 7
+	robot.pos = Vector2(3.0, -1.0)
+	robot.hp = 0
+	var foes: Array[Fighter] = [robot]
+	var fallen: StreetFallen = StreetFallen.new()
+	fallen.step(foes, Vector2.ZERO)
+	var stall: Rect2 = GauntletFrontage.px(Rect2(2.0, -2.0, 2.0, 3.0))
+	assert_true(fallen.behind(0.0, stall))
+	assert_false(fallen.behind(-1.5, stall), "he lies before it")
+	fallen.step(nobody, Vector2.ZERO)
+	assert_true(fallen.behind(0.0, stall), "the fight has let him go, his wreck lies on")
+	robot.hp = 10
+	fallen.step(foes, Vector2.ZERO)
+	assert_false(fallen.behind(0.0, stall))

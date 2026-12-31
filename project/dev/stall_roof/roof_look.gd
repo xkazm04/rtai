@@ -9,6 +9,7 @@ extends "res://dev/gauntlet/gauntlet.gd"
 const OWN: PackedStringArray = ["--roof-wave", "--roof-end", "--roof-blind"]
 
 var _judge: RoofJudge = RoofJudge.new()
+var _wrecks: RoofWrecks = RoofWrecks.new()
 var _end: int = 0
 
 
@@ -39,10 +40,12 @@ func _exit_tree() -> void:
 	var state: String = session.world.loop().state_hash().left(10)
 	var told: Array = [run.seed, session.tick(), state, JSON.stringify(_judge.seen)]
 	Log.info("roof", "look seed %d, %d ticks, state %s: %s" % told)
+	Log.info("roof", "wrecks %s %s" % [JSON.stringify(_wrecks.seen), _wrecks.spells])
 	super._exit_tree()
 
 
 func _look(layer: CanvasLayer) -> void:
+	_wrecks.begin(layer, session)
 	var sorter: RigDepthSort = _judge.begin(layer, view.stage_view, session.tick())
 	if sorter == null:
 		return
@@ -51,3 +54,4 @@ func _look(layer: CanvasLayer) -> void:
 			var card: Rect2 = GauntletFrontage.px(GauntletLandmarks.card_rect(block, p))
 			if card.has_area():
 				_judge.piece(p, card, p.at.y - p.size.y * 0.5, sorter.frame_rigs)
+				_wrecks.piece(p, card)

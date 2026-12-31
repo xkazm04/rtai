@@ -10,3 +10,7 @@
 - **06:12 Crates, King, seed 5:** 66 ticks under them (1272 to 1337), with the switch 0. Same hash.
 - **06:16 The soul at the wheel:** my first question (who is before the car?) found nothing, because Torque stands half beside
   it. The fault is plainer: somebody painted over the car and under its driver. Torque 14 ticks, Servo 36, Rivet 37; now 0.
+- **06:27 The wreck on the stall** (street, seed 11): from tick 2212 the wreck of a pouncer lies with its middle on the stall, 30
+  frames, with the switch 0; same hash. look-again read it right, `KillView` draws it. The covering now asks where the dead lie,
+  so it does not matter which of the four drawers has them. A dead man needs no reading: he is covered whole, not by half, and
+  the street is copied before the blood, or his oil stayed on the roof.
