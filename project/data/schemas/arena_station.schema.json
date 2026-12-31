@@ -71,6 +71,10 @@
                   "minItems": 2,
                   "type": "array"
                 },
+                "boss_kind": {
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "type": "string"
+                },
                 "kind": {
                   "pattern": "^[a-z][a-z0-9_]*$",
                   "type": "string"

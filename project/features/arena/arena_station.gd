@@ -20,6 +20,8 @@ class Prop:
 	var kind: String = ""
 	var at: Vector2 = Vector2.ZERO
 	var size: Vector2 = Vector2.ONE
+	## n45 (YardShut): what stands here while a boss fights: another kind, "none", or "" = the same.
+	var boss_kind: String = ""
 
 
 class Knob:
@@ -66,6 +68,7 @@ static func from_row(t: DataTable, row: Dictionary, p_lane: String) -> ArenaStat
 		p.kind = t.text(d, "kind")
 		p.at = t.vec(d, "at")
 		p.size = t.vec(d, "size")
+		p.boss_kind = t.text(d, "boss_kind") if d.has("boss_kind") else ""
 		s.props.append(p)
 	for v: Variant in _list(t, row, "tuning"):
 		var d: Dictionary = v if v is Dictionary else {}
