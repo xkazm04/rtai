@@ -49,10 +49,7 @@ func _hear(ghost: GhostDeploy, tick: int) -> void:
 	_slot = _key_of(ghost.refused_form)
 	_aim = host.stage.arena.rivet.facing
 	say = reason(ghost.last_refusal)
-	var row: GhostAttacks.DeployRow = ghost.strike.attacks.deploy.get(ghost.refused_form)
-	if say == Say.CLOCK and row != null:
-		var left: int = ghost.cooldowns.get(ghost.refused_form, 0)
-		_share = back_share(left, row.cooldown_ticks)
+	_share = share(ghost, host.stage.pilot.ghosts.forms)
 
 
 ## The number of the soul's key, 1 to 4.
@@ -69,6 +66,16 @@ static func reason(why: StringName) -> Say:
 		&"no_target", &"":  # "" = Kerf set out and the foe was gone (KerfDrop.whiff)
 			return Say.NOBODY
 	return Say.NOTHING
+
+
+## How much of the wait is over, 0 to 1. While Rivet wears a full form no soul can come at all:
+## then it is the form's own time, and not the clock of a soul who may long be back.
+static func share(ghost: GhostDeploy, forms: GhostForms) -> float:
+	if ghost.last_refusal == &"busy" and ghost.phase != GhostDeploy.Phase.ACTIVE:
+		return 1.0 - forms.powers.left_k()
+	var row: GhostAttacks.DeployRow = ghost.strike.attacks.deploy.get(ghost.refused_form)
+	var left: int = ghost.cooldowns.get(ghost.refused_form, 0)
+	return back_share(left, row.cooldown_ticks) if row != null else 0.0
 
 
 ## The part of a soul's clock that has run, 0 to 1.

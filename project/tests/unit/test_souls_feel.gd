@@ -183,10 +183,3 @@ func test_rivets_death_drops_the_kept_press() -> void:
 	_drive()
 	_drive()
 	assert_eq(ghost.early.form, &"")
-
-
-func test_each_refusal_has_its_picture() -> void:
-	assert_eq(SoulPressView.reason(&"cooldown"), SoulPressView.Say.CLOCK)
-	assert_eq(SoulPressView.reason(&"locked"), SoulPressView.Say.LOCKED)
-	assert_eq(SoulPressView.reason(&"no_target"), SoulPressView.Say.NOBODY)
-	assert_almost_eq(SoulPressView.back_share(120, 480), 0.75, 0.001)

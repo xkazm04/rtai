@@ -27,3 +27,12 @@ Kills 72 and 71: more answers, not more strength. Off, seeds 300 and 301 with th
 Waiting is not free: of four Kerfs who waited, two cut nobody (the man died, or was behind the wall again). That costs him half a second, as before.
 
 **On film** (seed 302, tick 420): Kerf's key goes down while Ohm stands. Off: nothing in the street answers. On: small marks at Rivet's feet, Ohm fades, Kerf cuts.
+
+**02:02. Correction, and five new seeds.** The counts above are a little too good on both sides: the counter took a refused press for a good one when the same key was pressed
+again within a second. Mended (`SoulWatch`), all ten fights counted anew: seeds 300 to 304 off 38 of 53, on 47 of 57; new seeds 305 to 309 off 42 of 51, on 43 of 50.
+Together 77 % to 84 %. The new seeds gain almost nothing in the share; what holds on both is that "another soul stands" and "nobody in reach" fell from 12 to 2.
+
+**City.** A normal start locks all four souls, so a key there said nothing at all. Now the padlock stands over Rivet, three times of three. The ring under him is faint on the pale pavement.
+
+**02:05. With every switch of the night on**, seven presses of 37 were still "busy" with nobody on the street: Rivet wore a full form. The rule is old and stays.
+My ring drew a full clock then, which says "ready" and is false. It now shows how much of the form's time has run.

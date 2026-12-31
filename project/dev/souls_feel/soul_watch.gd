@@ -74,7 +74,8 @@ func _refused_now(ghost: GhostDeploy, _p: Press) -> bool:
 
 func _follow(p: Press, ghost: GhostDeploy) -> void:
 	if p.went < 0:
-		if ghost.start_tick >= p.tick and ghost.form == p.form:
+		# a press once refused stays refused: the soul of a second press is not the first one's
+		if p.out == &"" and ghost.start_tick >= p.tick and ghost.form == p.form:
 			p.went = ghost.start_tick
 			p.out = &"went"
 		elif p.out == &"" and ghost.refusals > p.refusals and ghost.refused_form == p.form:
