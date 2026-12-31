@@ -18,6 +18,7 @@ var pit: ArenaPit
 var dodges: ArenaDodges = ArenaDodges.new()
 ## Other lanes' code, from their stations' `script` (ArenaHook), in station-file order.
 var hooks: Array[ArenaHook] = []
+var yard: YardShut = null  # n45: the edge of a boss's floor
 var _options: ArenaArgs
 var _shots_before: int = 0
 
@@ -26,7 +27,7 @@ func _init(p_plan: ArenaPlan, p_stations: ArenaStations, options: ArenaArgs = nu
 	super(cleared_layout(p_plan))
 	_options = options if options != null else ArenaArgs.parse()
 	plan = p_plan
-	stations = p_stations
+	stations = YardShut.dress(p_stations, p_plan, _options.text("--boss"))
 	walls = ArenaWalls.from_stations(p_stations, p_plan.base)
 	pit = ArenaPit.from_plan(p_plan, p_stations)
 
@@ -87,6 +88,7 @@ func setup(ctx: WorldContext) -> void:
 		if hook != null:
 			hooks.append(hook)
 			hook.setup(self, ctx)
+	yard = YardShut.enrol(self)
 
 
 func step(p_tick: int, tick_input: TickInput) -> void:
@@ -116,6 +118,7 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 	_shots_before = shots_fired
 	for hook: ArenaHook in hooks:
 		hook.step(self, p_tick)
+	YardShut.close(self)
 
 
 func write_state(out: StreamPeerBuffer) -> void:
@@ -131,6 +134,7 @@ func write_state(out: StreamPeerBuffer) -> void:
 ## On the city proving block the city's buildings, props and parked cars collide too (cells).
 func _collide(p: Vector2) -> Vector2:
 	var r: float = arena.tuning.rivet["radius_m"]
+	p = yard.inside(p, r) if yard != null else p
 	var out: Vector2 = walls.push_out(p, r)
 	if arena.settle != null and out != p:  # n43 hunt: a dash never ends behind the wall
 		out = BodySettle.step_of(arena.rivet.pos, p, r, walls)

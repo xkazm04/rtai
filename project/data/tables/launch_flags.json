@@ -5947,6 +5947,24 @@
         "dock",
         "yard"
       ]
+    },
+    "yard_shut_n45": {
+      "added": "2026-12-31",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 yard-shut",
+      "default": "off",
+      "flag": "--yard-shut-n45",
+      "kind": "experiment",
+      "lane": "n45-yard-shut",
+      "note": "The edge of a boss's floor holds Rivet as it holds the boss, the gaps in the yard's upper wall are shut, no boss gets through a high wall, and the black hut in the pit is not there (YardShut).",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
     }
   },
   "schema": "gtai.launch_flags/1"
