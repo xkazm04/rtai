@@ -215,8 +215,11 @@ func _drop_unused() -> void:
 	var used: Dictionary[int, bool] = {}
 	for s: int in kills.gibs.kill_of:
 		used[s] = true
+	var clock: CorpseDecay = wreck_clock.decay if wreck_clock != null else decay
 	for serial: int in _groups.keys():
-		if not used.has(serial):
+		if not used.has(serial) and clock != null and clock.stays(_victim_of(serial)):
+			styles.forget(serial)  # n45 dead-linger: he lies as he was last posed
+		elif not used.has(serial):
 			for gr: Variant in _groups[serial]:
 				var dead: Node2D = gr
 				if dead != null:
@@ -274,8 +277,7 @@ func _fade() -> void:
 	if not styles.dissolve_fx.fade.is_valid():
 		styles.dissolve_fx.fade = body_sink
 	for serial: int in _holders:
-		var ink: float = decay.ink_of(_victim_of(serial))  # the part print discards low alpha
-		_holders[serial].modulate = Color.WHITE.lerp(ArtIds.INK, ink)
+		_holders[serial].modulate = decay.tint_of(_victim_of(serial))
 	for serial: int in _grounds:
 		_grounds[serial].modulate.a = decay.stains.alpha(_victim_of(serial))
 

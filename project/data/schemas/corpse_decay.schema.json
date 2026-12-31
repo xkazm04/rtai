@@ -54,6 +54,37 @@
       "minLength": 1,
       "type": "string"
     },
+    "linger": {
+      "additionalProperties": false,
+      "properties": {
+        "beyond_m": {
+          "maximum": 200,
+          "minimum": 0,
+          "type": "number"
+        },
+        "doc": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "fade_s": {
+          "maximum": 60,
+          "minimum": 0.05,
+          "type": "number"
+        },
+        "keep": {
+          "maximum": 256,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "beyond_m",
+        "doc",
+        "fade_s",
+        "keep"
+      ],
+      "type": "object"
+    },
     "schema": {
       "const": "gtai.corpse-decay/1",
       "type": "string"
@@ -98,6 +129,7 @@
   "required": [
     "bodies",
     "doc",
+    "linger",
     "schema",
     "stains"
   ],

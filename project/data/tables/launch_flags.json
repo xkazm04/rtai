@@ -1409,6 +1409,24 @@
       "sim": true,
       "status": "live"
     },
+    "dead_linger_n45": {
+      "added": "2026-12-30",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 dead-linger",
+      "default": "off",
+      "flag": "--dead-linger-n45",
+      "kind": "experiment",
+      "lane": "n45-dead-linger",
+      "note": "The dead lie where they fell for as long as one sees them: a body goes out of the picture or far off, not black and small before one's eyes. Only the drawing.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "defence_pays": {
       "added": "2026-12-12",
       "area": "03",

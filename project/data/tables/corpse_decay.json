@@ -9,6 +9,12 @@
     "sink": 0.95
   },
   "doc": "Corpse decay in the live fight (CorpseDecayHook on the arena, the pit and the city block), so hordes can come without the floor filling up (the owner, 2026-11-04). Two ledgers stepped on the 60 Hz sim tick, keyed by fighter id, no RNG: bodies, and stains (the kill prints under signature kills: spray, scorch, ash heap, drag smears; and the blood decals and pools, whose fade starts after the stains' linger_s and takes their fade_s). Stains outlive the bodies and fade slower. A released body leaves the sim (CombatArena.hostiles) unless it is a reviving dummy, and its rig, soak and gib nodes go back to their pools, so a long fight costs the same as a short one.",
+  "linger": {
+    "beyond_m": 20,
+    "doc": "n45 dead-linger (--dead-linger-n45, LingerDecay): the drawings only, beside the two clocks above, which the sim goes on stepping. Once a body's old time (bodies linger_s + fade_s) is up it goes when it lies beyond_m outside the picture. More than keep bodies: the farthest nobody sees goes first; are all of them in the picture, the farthest fades out over fade_s, without ink and without shrinking.",
+    "fade_s": 4,
+    "keep": 48
+  },
   "schema": "gtai.corpse-decay/1",
   "stains": {
     "cap": 16,
