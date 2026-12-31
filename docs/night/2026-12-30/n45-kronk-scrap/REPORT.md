@@ -57,8 +57,8 @@ I looked at 24 moments of each film as small stills and at the guard's fall fram
 
 ## Checks
 - **Lint:** all 24 checks pass (commit hook).
-- **Unit:** 171 passed, 0 failed: every `test_kronk_*`, `test_launch_*`, `test_crowd_readback`. The runner called that run unverifiable, because I had
-  also asked for `test_boss_poses*`, which does not exist. `test_boss_brace_skin`, `test_cult_walk` and `test_guard_apart` passed in a run before it.
+- **Unit:** 194 passed, 0 failed: every `test_kronk_*`, `test_crowd_readback`, `test_launch_args`, `test_flag_registry`, `test_boss_brace_skin`,
+  `test_cult_walk`, `test_guard_apart`.
 - **Scenarios:** `torque_duel` and `arena_city` pass. None plays Kronk.
 
 ## Written outside my own folder
