@@ -22,8 +22,8 @@ var roadblock: CityRoadblock = null
 var block_men: BlockMen = null
 ## n45 (--foot-hunt-n45): the officers after him on foot; null = off, and on quest 1.
 var foot_hunt: FootHunt = null
-## A sim cop sees Rivet this tick.
-var seen: bool = false
+var seen: bool = false  ## A sim cop sees Rivet this tick.
+var held: bool = false  ## Seen, or foot_hunt's officers keep him in sight: the level does not cool.
 ## Where a cop last saw Rivet (the investigate point); valid once `ever_seen`.
 var last_seen: Vector2 = Vector2.ZERO
 var ever_seen: bool = false
@@ -115,14 +115,14 @@ func _step(tick: int) -> void:
 	else:
 		seen = cop_sees(city.sim, city.target, meter.sight_m)
 		seen = seen or (also_seen.is_valid() and also_seen.call() == true)
-	var held: bool = seen
+	held = seen
 	if foot_hunt != null and foot_hunt.step(city, meter.level, tick):
 		held = true  # n45: a man they fire at is not out of sight
 	if held:
 		last_seen = city.target
 		ever_seen = true
 	if quest_meter == null and ladder != null:
-		_ladder_step(held)
+		_ladder_step()
 	elif quest_meter == null:
 		if _violence > 0 and seen:
 			meter.raise_by(1)
@@ -158,7 +158,7 @@ func zone() -> Dictionary:
 	return search.to_dict() if search != null else {}
 
 
-func _ladder_step(held: bool) -> void:
+func _ladder_step() -> void:
 	if seen:
 		for crime: StringName in _crimes:
 			ladder.report(meter, crime)
