@@ -1705,7 +1705,181 @@
       "takes": 3
     }
   ],
-  "doc": "Sound cues as data (features/audio/README.md). A cue id is an FX trigger id (data/tables/fx_triggers.json: shot, projectile_end, death, player_hit, ...), an F-04 Events signal, or an id a lane fires itself (hit_flesh, horn, crash, tyre_screech). sound/takes: res://assets/audio/sfx/<sound>_<01..takes>.wav (.ogg when longer than 3 s). gain_db trims the cue before the bus. pitch is the base pitch scale, pitch_jitter the +/- fraction drawn per play from the audio dice (seeded from the RNG registry's master seed, never a registry stream: render-side draws must not enter the replay hash). max_m: hearing distance in metres, 0 = not positional. cooldown_ticks: min sim ticks between two plays of the cue. max_voices: simultaneous players for the cue. priority: who may steal a pool voice when it is full (0 lowest). hits: n7-melee, a hit by weapon `id` (CombatArena.wounded or kill_landed: Rivet's melee and the ghost attacks) plays `cue` where the victim stands, on the hit tick (HitCues; `--hit-cues=off` = none, the before). A weapon without a row plays nothing of its own.",
+  "doc": "Sound cues as data (features/audio/README.md). A cue id is an FX trigger id (data/tables/fx_triggers.json: shot, projectile_end, death, player_hit, ...), an F-04 Events signal, or an id a lane fires itself (hit_flesh, horn, crash, tyre_screech). sound/takes: res://assets/audio/sfx/<sound>_<01..takes>.wav (.ogg when longer than 3 s). gain_db trims the cue before the bus. pitch is the base pitch scale, pitch_jitter the +/- fraction drawn per play from the audio dice (seeded from the RNG registry's master seed, never a registry stream: render-side draws must not enter the replay hash). max_m: hearing distance in metres, 0 = not positional. cooldown_ticks: min sim ticks between two plays of the cue. max_voices: simultaneous players for the cue. priority: who may steal a pool voice when it is full (0 lowest). hits: n7-melee, a hit by weapon `id` (CombatArena.wounded or kill_landed: Rivet's melee and the ghost attacks) plays `cue` where the victim stands, on the hit tick (HitCues; `--hit-cues=off` = none, the before). A weapon without a row plays nothing of its own. gaps: a moment that had no sound of its own -> the cue it plays under --sound-gaps-n45 (features/audio/sound_gaps.gd; a boss's attack id = the moment that blow is let go).",
+  "gaps": [
+    {
+      "cue": "bottle_burst",
+      "id": "airstrike"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "backhand"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "claw_back"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "claw_jab"
+    },
+    {
+      "cue": "shotgun",
+      "id": "coin_fan"
+    },
+    {
+      "cue": "shot_shard",
+      "id": "coin_shot"
+    },
+    {
+      "cue": "shot_shard",
+      "id": "coin_shot_b"
+    },
+    {
+      "cue": "shot_shard",
+      "id": "coin_toss"
+    },
+    {
+      "cue": "shotgun",
+      "id": "coin_volley"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "crane_sweep"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "cross"
+    },
+    {
+      "cue": "hit_metal",
+      "id": "deflect"
+    },
+    {
+      "cue": "hit_metal",
+      "id": "door"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "fist_cross"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "fist_jab"
+    },
+    {
+      "cue": "foe_pounce",
+      "id": "gang_leap"
+    },
+    {
+      "cue": "foe_shield",
+      "id": "guard_shove"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "hook"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "jab"
+    },
+    {
+      "cue": "foe_shield",
+      "id": "lunge"
+    },
+    {
+      "cue": "ghost_seize",
+      "id": "magnet_pull"
+    },
+    {
+      "cue": "ghost_press_land",
+      "id": "pad_slam"
+    },
+    {
+      "cue": "player_hit",
+      "id": "rivet_hurt"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "rivet_punch"
+    },
+    {
+      "cue": "foe_baton",
+      "id": "rotor_backhand"
+    },
+    {
+      "cue": "foe_shield",
+      "id": "rotor_dash"
+    },
+    {
+      "cue": "foe_shield",
+      "id": "rotor_dash_hot"
+    },
+    {
+      "cue": "foe_shield",
+      "id": "rotor_dash_lead"
+    },
+    {
+      "cue": "foe_shield",
+      "id": "rotor_dash_vent"
+    },
+    {
+      "cue": "foe_baton",
+      "id": "rotor_lance"
+    },
+    {
+      "cue": "foe_baton",
+      "id": "rotor_spin"
+    },
+    {
+      "cue": "foe_baton",
+      "id": "rotor_swipe"
+    },
+    {
+      "cue": "foe_baton",
+      "id": "rotor_vault"
+    },
+    {
+      "cue": "hit_flesh",
+      "id": "round_on_flesh"
+    },
+    {
+      "cue": "hit_metal",
+      "id": "round_on_metal"
+    },
+    {
+      "cue": "foe_baton",
+      "id": "sabre_back"
+    },
+    {
+      "cue": "foe_baton",
+      "id": "sabre_cut"
+    },
+    {
+      "cue": "foe_baton",
+      "id": "sabre_lunge"
+    },
+    {
+      "cue": "foe_lob",
+      "id": "scrap_hurl"
+    },
+    {
+      "cue": "hit_metal",
+      "id": "shield_block"
+    },
+    {
+      "cue": "foe_shield",
+      "id": "shield_charge"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "spin_kick"
+    },
+    {
+      "cue": "foe_claw",
+      "id": "wall_kick"
+    }
+  ],
   "hits": [
     {
       "cue": "melee_grind",

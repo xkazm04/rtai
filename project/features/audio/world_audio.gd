@@ -25,4 +25,8 @@ static func attach(
 	var radio: CarRadio = CarRadio.new()
 	service.add_child(radio)
 	radio.listen(ctx.events)
+	if SoundGaps.on():
+		for n: Node in world.get_children():
+			if n is StageAudio:  # the free roam's fight: one of the two answers the bus
+				(n as StageAudio).leave_to_city(ctx.events)
 	return service
