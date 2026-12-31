@@ -27,6 +27,7 @@ static func point(path: String, cell: int) -> Vector2:
 
 ## Publishes the drawn cell's muzzle as this frame's HeldMuzzle (a no-op without a point).
 static func publish(rig: CutRig) -> void:
+	RollFire.note(rig)  # n45
 	var card: Sprite2D = rig.head_card
 	if card == null or not card.has_meta(RivetFrames.ON) or card.texture == null:
 		return

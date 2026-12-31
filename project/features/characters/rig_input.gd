@@ -12,6 +12,7 @@ static func apply(rig: CutRig, feed: RigFeed, i: int) -> void:
 	rig.vel_in = feed.vel[i]
 	rig.face_to = feed.face[i]
 	rig.aim_at = feed.aim[i]
+	RollFire.rise(rig, feed, i)  # n45
 	rig.gun_out = feed.has_flag(i, RigFeed.Flag.GUN_OUT) and not rig.clips.rolling()
 	rig.aiming = rig.gun_out and feed.has_flag(i, RigFeed.Flag.AIMING)
 	rig.aim_tell = feed.has_flag(i, RigFeed.Flag.AIM_TELL)

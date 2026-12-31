@@ -4693,6 +4693,24 @@
         "on"
       ]
     },
+    "roll_fire_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 roll-fire",
+      "default": "off",
+      "flag": "--roll-fire-n45",
+      "kind": "experiment",
+      "lane": "n45-roll-fire",
+      "note": "No shot without a gun in the hand: the round that leaves as Rivet comes out of a roll has its gun up in that tick, no flash is drawn beside his empty hands as he goes down, and flames already out do not jump. He still cannot fire in the roll. Drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "roll_n44": {
       "added": "2026-12-22",
       "area": "05",

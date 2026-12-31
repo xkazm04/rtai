@@ -56,7 +56,7 @@ static func round_at(ci: CanvasItem, s: Shot, at: Vector2, flown: float) -> Vect
 static func to_muzzle(ci: CanvasItem, s: Shot, flown: float, up: Vector2) -> Vector2:
 	var line0: Vector2 = s.origin + s.vel.normalized().orthogonal() * WeaponFxArt.GUN_SIDE_M + up
 	var pull: float = clampf(1.0 - flown / WeaponFxArt.CONVERGE_M, 0.0, 1.0)
-	return (HeldMuzzle.at_m(ci, line0) - line0) * pull
+	return (RollFire.tip(ci, line0) - line0) * pull
 
 
 ## Rivet's flame jet `s`, `went` m out: its tongues at gun height. Near the nozzle they are pulled
@@ -67,7 +67,7 @@ static func jet(ci: CanvasItem, s: Shot, went: float) -> Vector2:
 	if up == Vector2.ZERO:
 		return Vector2.ZERO
 	var line0: Vector2 = s.origin + up
-	var tip: Vector2 = HeldMuzzle.at_m(ci, line0)
+	var tip: Vector2 = RollFire.tip(ci, line0)
 	return up + (tip - line0) * clampf(1.0 - went / JET_CONVERGE_M, 0.0, 1.0)
 
 

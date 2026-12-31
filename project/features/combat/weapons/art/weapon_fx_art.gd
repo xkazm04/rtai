@@ -104,7 +104,7 @@ static func muzzle(ci: CanvasItem, r: Fighter, gun: GunHand, tick: int) -> bool:
 	var brass: StringName = art().casing_fx(spec.id) if art().has(spec.id) else &""
 	WeaponCasings.track(r, gun, tick, brass)
 	WeaponCasings.draw(ci, tick, brass)
-	var age: int = spec.interval_ticks - gun.trigger.cooldown
+	var age: int = -1 if RollFire.empty(ci) else spec.interval_ticks - gun.trigger.cooldown  # n45
 	if gun.shots_fired == 0 or age < 0 or age >= FLASH_TICKS or not art().has(spec.id):
 		return true
 	var fx: StringName = art().muzzle_fx(spec.id)
