@@ -34,6 +34,8 @@ func _ready() -> void:
 	@warning_ignore("return_value_discarded")
 	vp.size_changed.connect(fit)
 	fit()
+	@warning_ignore("return_value_discarded")
+	MenuSound.attach(self)  # n45: a press is heard (--sound-gaps-n45)
 
 
 ## UiScale: the layer scales with the window when the mode draws unstretched (UX-01).

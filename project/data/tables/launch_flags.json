@@ -4947,6 +4947,24 @@
         "on"
       ]
     },
+    "shield_true_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-30 DECISION n45 shield-true",
+      "default": "off",
+      "flag": "--shield-true-n45",
+      "kind": "experiment",
+      "lane": "n45-shield-true",
+      "note": "An ordinary street officer is drawn as a patrol officer; only the riot officers of a squad carry a shield.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "shock_xray": {
       "added": "2026-12-02",
       "area": "03",
@@ -5254,6 +5272,24 @@
         "on"
       ]
     },
+    "sound_gaps_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 sound-gaps",
+      "default": "off",
+      "flag": "--sound-gaps-n45",
+      "kind": "experiment",
+      "lane": "n45-sound-gaps",
+      "note": "Rivet's hits, rounds he bats back, blows on a riot shield and menu presses are heard; Kronk's and the King's sounds reach the player; in free roam steps, engine, siren and radio sound once, not twice.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "spans": {
       "added": "2026-12-02",
       "area": "08",
@@ -5379,7 +5415,7 @@
       "flag": "--stall-roof-n45",
       "kind": "experiment",
       "lane": "n45-stall-roof",
-      "note": "On the gauntlet street who stands behind a stall, a dumpster or a planter is behind it, not on its roof; the market's two pavements in the road have a kerb. Drawing only.",
+      "note": "On the gauntlet street and in the survival yard who stands behind a stall, a dumpster, crates, a planter or the yard's near wall is behind it, not on its roof; a dead man in the yard lies before its walls, not on them; the market's two pavements in the road have a kerb. Drawing only.",
       "retire": "owner verdict",
       "sim": false,
       "status": "live",
@@ -6082,6 +6118,24 @@
       "values": [
         "floor",
         "off"
+      ]
+    },
+    "war_stomp_n45": {
+      "added": "2026-12-31",
+      "area": "03",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 war-stomp",
+      "default": "off",
+      "flag": "--war-stomp-n45",
+      "kind": "experiment",
+      "lane": "n45-war-stomp",
+      "note": "The war machine's stomp is told by its leg: the foot goes up at once, is held and falls; dust and stones run as far as it hits. No ring on the floor, no violet star, no rocket burst. Drawing only.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
       ]
     },
     "warm_kills": {

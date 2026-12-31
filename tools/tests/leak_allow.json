@@ -302,6 +302,10 @@
       "area": "02",
       "leaks": "InputMap (census 2026-12-02, restore on)"
     },
+    "res://tests/unit/test_survival_prop_front.gd": {
+      "area": "02",
+      "leaks": "InputMap (census 2026-12-02, restore on)"
+    },
     "res://tests/unit/test_tonnage_spectral_draw.gd": {
       "area": "05",
       "leaks": "ViewMode.revision (census 2026-12-02, restore on)"

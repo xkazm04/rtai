@@ -123,6 +123,8 @@ static func muzzle(ci: CanvasItem, r: Fighter, gun: GunHand, tick: int) -> bool:
 ## A rocket blast `b` (x, y, radius m) `age` ticks old; false = not drawn (the caller's shapes).
 ## `areas` (optional) tells a bottle's fire burst from a rocket's blast by its patch.
 static func blast(ci: CanvasItem, b: Vector3, age: int, areas: FightAreas = null) -> bool:
+	if areas != null and areas.stomps.has(b):  # n45: a foot, not a rocket (WarStompDust)
+		return true
 	if not enabled:
 		return false
 	var bottle: bool = is_fire_burst(b, areas)

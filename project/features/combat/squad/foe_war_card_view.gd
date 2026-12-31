@@ -55,6 +55,7 @@ func sample(h: Fighter, arena: CombatArena, sheets: CastCards.Sheets) -> void:
 	var row: int = _walk_row(rows, cycle_m, motion != Vector2.ZERO)
 	var since: int = arena.tick - h.hurt_tick
 	var heat: float = 0.0
+	var pose: WarStomp.Pose = null
 	var mind: SquadMind = arena.squad_ai.minds.get(h.id) if arena.squad_ai != null else null
 	if not h.alive():
 		path = sheets.fall
@@ -72,12 +73,15 @@ func sample(h: Fighter, arena: CombatArena, sheets: CastCards.Sheets) -> void:
 			path = action
 			rows = StreetWalkerCards.STRIDE_FRAMES
 			row = _attack_row(e, stomp, arena.tick)
+			pose = WarStomp.pose_of(mind, arena.tick, row)  # n45: the leg tells the stomp
+			row = pose.row if pose != null else row
 			if e.state == EnemyAgent.State.RECOVER:
 				heat = float(h.cooldown) / mind.walker.attack.cooldown_ticks
 	var stride: int = floori(_pose.walked * rows / cycle_m)
 	var previous: Vector2 = position
 	_cell(path, rows, row, h)
 	_contact.place(self, stride if path == walk else -1, motion, previous)
+	WarStomp.bend(self, _shadow, pose)
 	_shadow.visible = ViewMode.shared().cast_k > 0.0
 	_louvres(heat, path == sheets.stomp)
 

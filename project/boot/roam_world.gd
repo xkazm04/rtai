@@ -139,6 +139,7 @@ static func bind_characters(r: RoamWorld, characters: CityCharacters) -> void:
 	if r == null:
 		return
 	characters.rivet_on_foot = false
+	characters.shields = ShieldTrue.make()  # n45: drawn as what the pocket makes of him
 	if r.cast != null:
 		r.cast.crowd = characters.crowd
 

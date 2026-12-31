@@ -117,7 +117,8 @@ func step(tick: int) -> void:
 		var bt: int = areas.blast_ticks[i]
 		if bt > _blast_tick and blast:  # the list is pruned from the front: go by its ticks
 			var b: Vector3 = areas.blasts[i]
-			_light(&"explosion", Vector2(b.x, b.y) * SimConst.PX_PER_M, 0.0, tick)
+			if not areas.stomps.has(b):  # n45: a foot makes no flash
+				_light(&"explosion", Vector2(b.x, b.y) * SimConst.PX_PER_M, 0.0, tick)
 		newest = maxi(newest, bt)
 	_blast_tick = newest
 

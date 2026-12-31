@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "05",
+  "purpose": "n45 sound-gaps: what happens in a fight or a chase beside what the audio was asked for and what a player gets of it, so sound can be checked by counting.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/audio/sound_count.mjs"
+  ]
+}
