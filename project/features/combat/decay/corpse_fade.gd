@@ -29,24 +29,25 @@ func _process(_delta: float) -> void:
 		return
 	_wire()
 	var d: CorpseDecay = hook.decay
+	var linger: CorpseLinger = _linger()
 	for id: int in hook.out_bodies:
 		if _rigs != null:
 			_rigs.forget(id)
-		if _kills != null:
+		if _kills != null and linger == null:
 			_kills.release_body(id)
 	for id: int in hook.out_stains:
 		if _kills != null:
 			_kills.release_stain(id)
 	hook.out_bodies.clear()
 	hook.out_stains.clear()
-	if _rigs == null:
+	if _rigs == null or linger != null:
 		return
 	for h: Fighter in stage.arena.hostiles:
 		if h.alive():
 			continue
 		var rig: CutRig = _rigs.rigs.rig_for(h.id)
 		if rig != null and d.bodies.fade_k(h.id) > 0.0:
-			rig.modulate = Color.WHITE.lerp(ArtIds.INK, d.ink_of(h.id))
+			rig.modulate = d.tint_of(h.id)
 			rig.scale = Vector2.ONE * CutRig.SC * rig.plan.size_k * d.sink_of(h.id)
 
 
@@ -67,6 +68,19 @@ func _wire() -> void:
 	if not _bloods_set:
 		_bloods_set = true
 		_set_bloods(get_parent())
+
+
+## n45 dead-linger: the keeper of the bodies, wired to this fight's kills; null = the switch is off.
+func _linger() -> CorpseLinger:
+	var cast: ArenaRigs = _rigs as ArenaRigs
+	if cast == null or cast.robots == null or cast.robots.linger == null:
+		return null
+	var linger: CorpseLinger = cast.robots.linger
+	linger.gone = hook.gone
+	if _kills != null:
+		linger.kills = _kills
+		_kills.decay = linger.decay
+	return linger
 
 
 ## The stains' life on every blood under the game (the print stage's, the city block's).

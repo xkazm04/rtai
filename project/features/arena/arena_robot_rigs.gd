@@ -25,6 +25,8 @@ var consumed: Dictionary[int, bool] = {}
 var gone: Dictionary[int, bool] = {}
 ## n35 deaths: the type deaths (their victims' cards and rigs stay hidden).
 var deaths: RobotDeaths = RobotDeaths.new()
+## n45 dead-linger: who keeps the bodies in the picture (null: the switch is off).
+var linger: CorpseLinger = null
 var _by_id: Dictionary[int, CutRig] = {}
 var _squad_looks: ArenaSquadLooks = ArenaSquadLooks.new()
 var _feed: RigFeed = RigFeed.new(1)
@@ -194,4 +196,5 @@ func _die(h: Fighter, rig: CutRig) -> void:
 func _bind_deaths() -> void:
 	if deaths.get_parent() == null:
 		add_child(deaths)
+		linger = CorpseLinger.attach(self)
 	deaths.bind(arena)

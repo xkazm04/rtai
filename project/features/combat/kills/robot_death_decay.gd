@@ -5,6 +5,8 @@ extends RefCounted
 
 var decay: CorpseDecay
 var local: bool = false
+## The kills' own copies (n45: CorpseLinger frees them); null until the kill layer is there.
+var kills: KillView = null
 var _last_tick: int = -1
 var _shutdowns: BrutalityHook
 
@@ -20,8 +22,11 @@ static func for_stage(stage: ArenaStage) -> RobotDeathDecay:
 	for hook: ArenaHook in stage.hooks:
 		if hook is CorpseDecayHook:
 			clock.decay = (hook as CorpseDecayHook).decay
+			if LingerDecay.on() and hook.get_script() == CorpseDecayHook:  # not a quest's own bodies
+				clock.decay = LingerDecay.beside(clock.decay)
+				clock.local = true
 			return clock if (hook as CorpseDecayHook).on else null
-	clock.decay = CorpseDecay.shipped()
+	clock.decay = LingerDecay.beside() if LingerDecay.on() else CorpseDecay.shipped()
 	clock.local = true
 	for hook: ArenaHook in stage.hooks:
 		if hook is BrutalityHook:
@@ -41,6 +46,7 @@ func step(tick: int) -> void:
 	# to the view even for a shutdown that had no live rig to copy on its kill tick.
 	if _shutdowns != null and _shutdowns.view != null:
 		_shutdowns.view.wreck_clock = self
+		kills = _shutdowns.view
 		_shutdowns = null
 	if local and tick != _last_tick:
 		decay.bodies.step(tick)
@@ -54,7 +60,7 @@ func revive(id: int) -> void:
 
 ## Anchor the shrink at this body's ground point. Always start from the undiminished scale.
 func apply(node: Node2D, id: int, base: Vector2 = Vector2.ONE) -> void:
-	node.modulate = Color.WHITE.lerp(ArtIds.INK, decay.ink_of(id))
+	node.modulate = decay.tint_of(id)
 	node.scale = base * decay.sink_of(id)
 
 
@@ -63,5 +69,5 @@ func tint_shutdown(holder: Node2D, id: int, tick: int) -> bool:
 	step(tick)
 	if not decay.bodies.has(id):
 		return false
-	holder.modulate = Color.WHITE.lerp(ArtIds.INK, decay.ink_of(id))
+	holder.modulate = decay.tint_of(id)
 	return true

@@ -70,6 +70,16 @@ func ink_of(id: int) -> float:
 	return smoothstep(0.0, ink_k, bodies.fade_k(id))
 
 
+## What a view colours the body with: white while it lies, ink once it goes.
+func tint_of(id: int) -> Color:
+	return Color.WHITE.lerp(ArtIds.INK, ink_of(id))
+
+
+## True while the drawing of `id` must not be freed for want of room (LingerDecay).
+func stays(_id: int) -> bool:
+	return false
+
+
 func write_state(out: StreamPeerBuffer) -> void:
 	bodies.write_state(out)
 	stains.write_state(out)
