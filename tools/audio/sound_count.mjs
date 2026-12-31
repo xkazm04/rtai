@@ -2,10 +2,12 @@
 // n45 sound-gaps: what is seen beside what is heard. Plays modes unseen (dev/sound_count/sound_count.tscn) and counts.
 //   node tools/audio/sound_count.mjs run --out=<dir> [--only=<ids>] [--tag=<name>] [--seconds=60] [-- <more game flags>]
 //   node tools/audio/sound_count.mjs table <run.json>...
+//   node tools/audio/sound_count.mjs take --only=<id> --out=<dir> [--tag=<name>] [--from=3] [--seconds=10] [-- <flags>]
+//                                                    a clip with the engine's own mix (Movie Maker), as .mp4 and .wav
 //   node tools/audio/sound_count.mjs levels          each sound file's own level (ffmpeg)
 // A run needs a window (a headless game mounts no audio); the Dummy audio driver mixes, nothing is played aloud.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runGodot, SCRIPT_ERROR } from '../lib/godot.mjs';
@@ -120,11 +122,35 @@ async function run(own, game) {
   return 0;
 }
 
+/** Picture and sound of `seconds` from second `from`; the raw .avi goes in the same step. */
+async function take(own, game) {
+  const o = Object.fromEntries(own.map((a) => /^--([a-z]+)=(.+)$/.exec(a)?.slice(1)).filter(Boolean));
+  const c = CASES[o.only];
+  if (!c || !o.out) { console.error('sound_count: take needs --only=<id> and --out=<dir>'); return 2; }
+  const [from, seconds] = [Number(o.from ?? 3), Number(o.seconds ?? 10)];
+  mkdirSync(o.out, { recursive: true });
+  const stem = resolve(o.out, `${o.only}${o.tag ? '_' + o.tag : ''}`);
+  const avi = `${stem}.avi`;
+  try {
+    const r = await runGodot(['--fixed-fps', '60', '--disable-vsync', '--audio-driver', 'Dummy', '--write-movie', avi, '--quit-after', String((from + seconds) * 60 + 30), c.scene, '--', ...c.flags, ...game],
+      { headless: false, name: 'sound_take ' + o.only, stopOn: SCRIPT_ERROR, timeoutMs: 230000 });
+    if (SCRIPT_ERROR.test(r.out) || r.timedOut) { console.error(r.out.split('\n').slice(-12).join('\n')); return 1; }
+    const cut = ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(from), '-t', String(seconds), '-i', avi];
+    const mp4 = spawnSync('ffmpeg', [...cut, '-vf', 'scale=1152:720', '-c:v', 'libx264', '-crf', '24', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', stem + '.mp4'], { stdio: 'inherit' });
+    const wav = spawnSync('ffmpeg', [...cut, '-vn', '-c:a', 'pcm_s16le', stem + '.wav'], { stdio: 'inherit' });
+    console.log(`take ${stem}: ${mp4.status === 0 && wav.status === 0 ? 'ok' : 'FAILED'}`);
+    return mp4.status || wav.status ? 1 : 0;
+  } finally {
+    rmSync(avi, { force: true });
+  }
+}
+
 async function main([verb, ...rest]) {
   const dash = rest.indexOf('--');
   const own = dash >= 0 ? rest.slice(0, dash) : rest;
   if (verb === 'levels') { levels(); return 0; }
   if (verb === 'run') return run(own, dash >= 0 ? rest.slice(dash + 1) : []);
+  if (verb === 'take') return take(own, dash >= 0 ? rest.slice(dash + 1) : []);
   if (verb === 'table' && own.length) { for (const f of own) console.log(report(JSON.parse(readFileSync(f, 'utf8')), f.replace(/.*[\\/]|\.json$/g, '')) + '\n'); return 0; }
   console.error('usage: node tools/audio/sound_count.mjs run --out=<dir> [--only=..] [--tag=..] [--seconds=60] [-- flags] | table <run.json>... | levels');
   return 2;
