@@ -1631,3 +1631,4 @@
 {"branch":"n45-who-nearer","date":"2026-12-31","file":"project/dev/king_behind/who_watch.gd","from":0,"metric":"files_past_soft_cap","reason":"n45 who-nearer: the pieces laid on as printed hang in PropOcclusion; the King's car in the counter","to":212}
 {"branch":"n45-who-nearer","date":"2026-12-31","file":"project/features/arena/prop_occlusion.gd","from":206,"metric":"files_past_soft_cap","reason":"n45 who-nearer: the pieces laid on as printed hang in PropOcclusion; the King's car in the counter","to":222}
 {"branch":"n45-who-nearer","date":"2026-12-31","file":"project/dev/king_behind","from":0,"metric":"dev_loc","reason":"n45 who-nearer: the pieces laid on as printed hang in PropOcclusion; the King's car in the counter","to":527}
+{"branch":"int-n45","date":"2026-12-31","file":"project/dev/idle_machine","from":0,"metric":"lane_named_dev_dirs","reason":"n45 idle-machine: a dev-only count, run by its entry in dev.json; nothing else names it","to":1}

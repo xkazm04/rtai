@@ -5,6 +5,7 @@ extends GutTest
 var _guard: TestStateGuard = null
 
 var _store: SettingsStore = null
+var _was: SettingsStore = null  # what PlayerSettings.shared() listens to
 
 
 func before_all() -> void:
@@ -16,13 +17,14 @@ func after_all() -> void:
 
 
 func before_each() -> void:
+	_was = SettingsStore.shared()
 	_store = SettingsStore.open("", "")
 	SettingsStore.set_shared(_store)
 	PlayerActions.shipped().install()
 
 
 func after_each() -> void:
-	SettingsStore.set_shared(null)
+	SettingsStore.set_shared(_was)
 	PlayerActions.shipped().install()
 
 

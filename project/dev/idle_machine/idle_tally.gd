@@ -1,4 +1,4 @@
-class_name IdleTally
+class_name StandTally
 extends RefCounted
 ## n45 idle-machine (dev): foes who stand within NEAR_M of Rivet and do nothing. Read off the sim
 ## after each tick. A stand is broken by a step, a tell, a swing, a round, a hurt or a stun; one

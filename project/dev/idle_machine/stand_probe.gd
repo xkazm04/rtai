@@ -1,6 +1,6 @@
 extends Node
 ## n45 idle-machine (dev, headless): who stands near Rivet and does nothing, in fights nobody
-## arranged (IdleTally). Bots play whole waves; the game places every foe itself.
+## arranged (StandTally). Bots play whole waves; the game places every foe itself.
 ##   node tools/dev/run.mjs stand_probe --out=<abs .json> [--mode=gauntlet,survival] [--seeds=3]
 ##     [--first=1] [--wave=5] [--waves=1] [--bot=average|none] [--rivet-floor=1] [--n45=on]
 ##   --place=raw|settled: no wave, but the war machine of the war-stomp scene, 2.3 m to Rivet's
@@ -49,7 +49,7 @@ static func _open(args: ArenaArgs, mode: String, seed_value: int) -> WavePlay:
 
 
 static func _count(play: WavePlay) -> Dictionary:
-	var tally: IdleTally = IdleTally.new()
+	var tally: StandTally = StandTally.new()
 	while not play.over() and play.session.tick() < MAX_TICKS:
 		play.step()
 		tally.see(play.session.stage.arena)
@@ -79,7 +79,7 @@ static func _place(play: WavePlay, args: ArenaArgs) -> Dictionary:
 	row["street"] = str(arena.squad_ai.pit.bounds)
 	var from: Vector2 = foe.pos
 	var far: float = 0.0
-	var tally: IdleTally = IdleTally.new()
+	var tally: StandTally = StandTally.new()
 	for _tick: int in PLACE_TICKS:
 		if play.over() or not foe.alive():
 			break
