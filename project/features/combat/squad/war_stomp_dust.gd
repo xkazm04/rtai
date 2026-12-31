@@ -16,7 +16,7 @@ const INNER: int = 9
 const LOBES: float = 5.0
 const EDGE: float = 3.0
 const STONES: int = 18
-const CRACKS: int = 8
+const CRACKS: int = 11
 ## The shortest puff and stone, as a share of the reach (the longest is all of it).
 const LEAST_K: float = 0.86
 ## The dust's run: most of it is out in its first picture, which the hit's own freeze holds.
@@ -25,8 +25,9 @@ const HEAD_START: float = 5.0
 const DUST_TICKS: float = 34.0
 const FLY: float = 20.0
 const HOP_M: float = 1.0
-const KEEP: int = 170
-const FADE: float = 60.0
+## Stones and cracks are gone before it can stomp again (its cooldown is 72 ticks).
+const KEEP: int = 72
+const FADE: float = 30.0
 const SHAKE_M: float = 0.16
 
 
@@ -128,7 +129,7 @@ func _stones(b: Blow, age: float) -> void:
 func _stone(place: Vector3, size: float, i: int, seed_at: Vector2, turn: float) -> void:
 	if size <= 0.02:
 		return
-	var r: float = lerpf(0.1, 0.28, pow(odd(seed_at, i + 110), 2.0)) * size
+	var r: float = lerpf(0.13, 0.3, pow(odd(seed_at, i + 110), 2.0)) * size
 	var spot: Vector2 = Vector2(place.x, place.y)
 	if place.z > 0.03:
 		draw_circle(_px(spot), r * 0.8 * BossView.INK_PX_PER_M, Color(INK, 0.3))
@@ -140,17 +141,17 @@ func _stone(place: Vector3, size: float, i: int, seed_at: Vector2, turn: float) 
 	_ink(pts, STONE, 2.5)
 
 
-## Jagged cracks from the sole, the longest not past three quarters of the reach.
+## Thin jagged cracks from the sole, the longest half as long as the reach.
 func _cracks(b: Blow, fade: float) -> void:
 	for i: int in CRACKS:
-		var way: Vector2 = run(b.at, i, CRACKS, b.reach) * lerpf(0.4, 0.75, odd(b.at, i + 170))
+		var way: Vector2 = run(b.at, i, CRACKS, b.reach) * lerpf(0.2, 0.5, odd(b.at, i + 170))
 		var side: Vector2 = way.orthogonal() * 0.16
 		var pts: PackedVector2Array = []
 		for s: int in 5:
 			var off: float = (odd(b.at, i * 5 + s + 190) - 0.5) * 2.0 * minf(float(s), 1.0)
 			pts.append_array([_px(b.at + way * (0.12 + 0.22 * float(s)) + side * off)])
 		for s: int in 4:
-			var wide: float = 11.0 - 2.4 * float(s)
+			var wide: float = 5.0 - 1.1 * float(s)
 			draw_line(pts[s], pts[s + 1], Color(INK, 0.8 * fade), wide)
 
 
@@ -158,19 +159,24 @@ func _cracks(b: Blow, fade: float) -> void:
 ## their run; the inner ones fill the ground behind, so it is a cloud and no wreath.
 func _dust(b: Blow, age: float) -> void:
 	var thin: float = smoothstep(0.25, 1.0, age / DUST_TICKS)
+	var fade: float = 1.0 - thin * thin
+	var rolls: Array[PackedVector2Array] = []
+	var lows: Array[PackedVector2Array] = []
 	for i: int in PUFFS + INNER:
 		var fills: bool = i >= PUFFS
 		var way: Vector2 = run(b.at, i, INNER if fills else PUFFS, b.reach)
 		way *= lerpf(0.4, 0.72, odd(b.at, i + 250)) if fills else 1.0
-		var r: float = lerpf(0.45, 0.8, odd(b.at, i + 210)) * (1.0 - 0.7 * thin)
-		var mid: Vector2 = way.normalized() * maxf(way.length() * out(age) - r, 0.0)
-		var fade: float = 1.0 - thin * thin
-		var roll: PackedVector2Array = _roll(b.at + mid, way.normalized() * r, i, b.at)
-		_ink(roll, Color(DUST, fade), EDGE)
-		var low: PackedVector2Array = _roll(
-			b.at + mid + Vector2(0.05, 0.22) * r, way.normalized() * r * 0.66, i + 3, b.at
-		)
-		draw_colored_polygon(low, Color(DUST_DARK, fade * 0.7))
+		var r: float = lerpf(0.5, 0.9, odd(b.at, i + 210)) * (1.0 - 0.7 * thin)
+		var mid: Vector2 = b.at + way.normalized() * maxf(way.length() * out(age) - r, 0.0)
+		rolls.append(_roll(mid, way.normalized() * r, i, b.at))
+		var low: Vector2 = mid + Vector2(0.05, 0.25) * r
+		lows.append(_roll(low, way.normalized() * r * 0.55, i + 3, b.at))
+	for roll: PackedVector2Array in rolls:  # all the ink first: one cloud, one outline
+		draw_polyline(roll + PackedVector2Array([roll[0]]), Color(INK, fade), EDGE * 2.0, true)
+	for roll: PackedVector2Array in rolls:
+		draw_colored_polygon(roll, Color(DUST, fade))
+	for low: PackedVector2Array in lows:
+		draw_colored_polygon(low, Color(DUST_DARK, fade * 0.45))
 
 
 ## A lobed roll about `mid`, half `front` long the way it runs and three quarters as deep.

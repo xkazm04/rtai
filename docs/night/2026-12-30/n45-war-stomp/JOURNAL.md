@@ -9,3 +9,10 @@
   the tell the marks are the only warning.
 - **What will be different:** the leg goes up at once, the machine leans over the other foot, holds, falls; dust and stones run as far as it hits; no
   ring, no star, no rocket burst. To tell: ticks from the first change of the body to the blow, and a blind reader's answers on stills.
+
+## First film with the switch on (`survival`, novice, seed 2, tick 5690)
+- Ring, star and burst are gone, but the stones were heavy black pentagons that all landed at the edge: a ring again. The dust was a wreath, and the picture the
+  hit freezes had almost none of it. Now: thin outlines, stones spread over the ground (every third flies the whole way), dust in two depths and half out at once.
+- In that fight Tonnage's ghost stands on the machine and hides its leg. The ring and the star were drawn over the ghost; a leg cannot be.
+- The counting scene cost three runs: in the gauntlet's street the machine stood behind the kerb wall and never saw Rivet; in the yard, killing the wave's
+  man ended the wave and the game waited for a card. It now holds the wave's men out of sight.

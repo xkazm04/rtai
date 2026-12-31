@@ -2,16 +2,18 @@ extends Node
 ## n45 war-stomp (dev, needs a window): twelve stomps of a war machine out of its own brain, with
 ## Rivet put beside it from twelve sides. One row a stomp: how many ticks before the blow the
 ## body, as it is drawn, first moved and the foot was first up.
-##   GTAI_STOMP_OUT=<abs .json> [GTAI_STOMP_STILLS=<abs folder>] [GTAI_STOMPS=12]
+##   GTAI_STOMP_OUT=<abs .json> [GTAI_STOMP_STILLS=<abs folder>]
+##   [GTAI_STOMPS=12] [GTAI_STOMP_PPM=32]
 ##   node tools/dev/run.mjs project/dev/war_stomp/war_stomp.tscn --windowed --fixed-fps=60
-##     --seed=1 [--beat-ppm=64] [--war-stomp-n45=on]
-## The machine is put there by the scene: a wave does not come to a Rivet who stands still.
+##     --seed=1 [--war-stomp-n45=on]
+## It is survival's yard; the scene puts the machine there and holds the wave's men out of sight.
 ## By environment, because the fight refuses flags it does not know.
 
-const KNOWN_FLAGS: PackedStringArray = ["--beat-ppm", "--seed"]
-const FIGHT: String = "res://dev/squad_beat/beat_gauge.tscn"
+const KNOWN_FLAGS: PackedStringArray = ["--seed"]
+const FIGHT: String = "res://dev/survival/survival.tscn"
 const KIND: StringName = &"war_machine"
 const BESIDE_M: float = 2.3
+const AWAY_M: float = 16.0
 ## Ticks to the blow at which a still is kept, and ticks after it.
 const TELL_AT: PackedInt32Array = [44, 36, 24, 12, 3]
 const AFTER_AT: PackedInt32Array = [0, 3, 8, 30, 60]
@@ -37,7 +39,10 @@ func _ready() -> void:
 	process_priority = 1000
 	@warning_ignore("return_value_discarded")
 	RenderingServer.frame_post_draw.connect(_drawn)
-	add_child((load(FIGHT) as PackedScene).instantiate())
+	var fight: Node = (load(FIGHT) as PackedScene).instantiate()
+	if OS.has_environment("GTAI_STOMP_PPM"):
+		fight.set("camera_ppm", OS.get_environment("GTAI_STOMP_PPM").to_float())
+	add_child(fight)
 
 
 func _process(_delta: float) -> void:
@@ -56,9 +61,10 @@ func _process(_delta: float) -> void:
 			_foe = arena.squad_ai.spawn_member(arena, at, KIND)
 			Log.info("war_stomp", "a machine at %s, tick %d" % [at, tick])
 		return
-	for h: Fighter in arena.hostiles:  # one machine is enough
-		if h != _foe and h.alive():
-			h.hp = 0.0
+	for h: Fighter in arena.hostiles:  # alive, or the wave is won and the game waits for a card
+		if h != _foe and arena.squad_ai.minds.has(h.id):
+			h.pos = _foe.pos + Vector2(0.0, AWAY_M)
+			arena.squad_ai.minds[h.id].stun_until = tick + 30
 	_watch(arena, arena.squad_ai.minds[_foe.id], tick)
 	if _rows.size() >= _wide or tick > MOST_TICKS:
 		_finish()
