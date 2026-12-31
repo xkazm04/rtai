@@ -96,6 +96,14 @@ public:
 	void set_swing_back(int mode) { swing_back_ = mode == 1; }
 	// n45 city spell (people_aside.cpp, people_look.cpp): 0 = before (init's value), 1 = walkers make way.
 	void set_city_spell(int mode) { city_spell_ = mode == 1; }
+	// n45 in picture: the ground the player sees, from the step's target; an engaged cop begins to
+	// fire only from inside it. A sim input kept until the next call; x1 <= x0 = no rule (init's).
+	void set_shown(double x0, double y0, double x1, double y1) {
+		shown_[0] = x0;
+		shown_[1] = y0;
+		shown_[2] = x1;
+		shown_[3] = y1;
+	}
 	// Officer i, just spawned in a car, walks to (x, y) before anything else (M_OUT); `late` s of
 	// his first round's delay are already over. car_crew.cpp.
 	void get_out(int i, double x, double y, double late);
@@ -182,6 +190,7 @@ private:
 	bool free_spot_ = false;
 	bool swing_back_ = false;
 	bool city_spell_ = false;
+	double shown_[4] = {0.0, 0.0, 0.0, 0.0};
 	double camx_ = 0.0, camy_ = 0.0;  // the bubble's centre of this step
 	uint8_t crew_[CAP];  // officers still in a parked police car (sy_: s to the next one)
 	double heat_x_ = 0.0, heat_y_ = 0.0;
@@ -243,6 +252,7 @@ private:
 	void cop_heat(int i, double dt, double tgx, double tgy);  // police.cpp
 	void cop_aim(int i, double dt, double tgx, double tgy);   // police.cpp (wk 04 AI-08)
 	void cop_shot(int i, double x, double y, double ax, double ay);  // police.cpp
+	bool cop_shown(double ox, double oy) const;  // police.cpp (set_shown)
 	void cop_walk(int i, double dt);                  // police.cpp
 	bool cop_search(int i, double x, double y, double &dx, double &dy, double &spd) const;
 	void crowd(int i);                                // contact.cpp

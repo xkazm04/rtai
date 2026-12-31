@@ -22,6 +22,7 @@ var roadblock: CityRoadblock = null
 var block_men: BlockMen = null
 ## n45 (--foot-hunt-n45): the officers after him on foot; null = off, and on quest 1.
 var foot_hunt: FootHunt = null
+var picture: CityPicture = null  ## n45 (--in-picture-n45): what the camera shows; null = off.
 var seen: bool = false  ## A sim cop sees Rivet this tick.
 var held: bool = false  ## Seen, or foot_hunt's officers keep him in sight: the level does not cool.
 ## Where a cop last saw Rivet (the investigate point); valid once `ever_seen`.
@@ -93,6 +94,7 @@ func setup(ctx: WorldContext) -> void:
 	if quest_meter == null and roadblock.follow != null and BlockMen.on():
 		block_men = BlockMen.new(tune.sim_tune, tune.aim_s)
 		roadblock.follow.men = block_men
+	picture = CityPicture.shipped() if quest_meter == null else null
 	if quest_meter == null and FootHunt.on():
 		foot_hunt = FootHunt.new()
 	@warning_ignore("return_value_discarded")
@@ -142,6 +144,8 @@ func _step(tick: int) -> void:
 		roadblock.follow.seated = city.body != null and not city.body.on
 		block_men.step(city.sim, lv, city.target)
 	hold_fire.step(city.sim, tune, block_men, city.target)
+	if picture != null:
+		picture.step(city.sim, city.target, city.body != null and not city.body.on)
 	@warning_ignore("return_value_discarded")
 	roadblock.step(city.sim, tick, lv, city.target)
 
@@ -195,6 +199,8 @@ func write_state(out: StreamPeerBuffer) -> void:
 	meter.write_state(out)
 	dispatch.write_state(out)
 	roadblock.write_state(out)
+	if picture != null:
+		picture.write_state(out)
 	out.put_8(1 if ever_seen else 0)
 	out.put_double(last_seen.x)
 	out.put_double(last_seen.y)

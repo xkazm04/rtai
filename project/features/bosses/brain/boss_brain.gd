@@ -43,6 +43,7 @@ var _fresh: bool = false
 var _at: Vector2 = Vector2.INF
 var _open_left: int = 0
 var _shots: int = -1
+var _in_picture: bool = LaunchArgs.on(InPicture.FLAG)
 
 
 func _init(
@@ -152,7 +153,7 @@ func idle(f: BossFight, target: Vector2) -> void:
 	f.moves.brain_step(f, self)
 	if f.track != null and f.track.owns_between() and f.state == BossFight.State.IDLE:
 		f.track.walk.idle(f, before, target)
-	if mover.dashing() or f.moves.holds_pick(f, self):
+	if mover.dashing() or f.moves.holds_pick(f, self) or _unseen(f):
 		return
 	var a: BossAttack = BossPicker.pick(f, seen, habits, _rng)
 	if a == null:
@@ -163,6 +164,14 @@ func idle(f: BossFight, target: Vector2) -> void:
 	chain_from = &""
 	f.begin(a, target + seen.vel * (a.lead * SimClock.TICK_DT))
 	f.locked = a.lead > 0  # led: the ring is fixed from the tell's first tick
+
+
+## n45 (--in-picture-n45): he is out of the picture; he comes on, and picks once he is in it.
+func _unseen(f: BossFight) -> bool:
+	if not _in_picture:
+		return false
+	var tall: float = BossBody.shipped().drawn_h_m(f.spec.id, BossBody.phase_of(f), 2.0)
+	return not InPicture.shows_boss(-seen.rel, tall)
 
 
 func telemetry() -> Dictionary:

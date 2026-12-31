@@ -9,7 +9,10 @@ const W := SquadDecision.Why
 
 static func best(m: SquadMind, pit: EnemyPit, boxes: Array[Rect2]) -> Vector2:
 	var bounds: Rect2 = pit.bounds if m.decision != null else Rect2()
-	return EnemySenses.best_cover(m.agent, pit.rivet_pos, boxes, claims(m, pit), bounds)
+	var spot: Vector2 = EnemySenses.best_cover(
+		m.agent, pit.rivet_pos, boxes, claims(m, pit), bounds
+	)
+	return Vector2.INF if SquadInPicture.hides(pit, spot) else spot  # n45: in the picture
 
 
 static func claims(m: SquadMind, pit: EnemyPit) -> Array[Vector2]:
@@ -39,7 +42,9 @@ static func occupied(m: SquadMind, pit: EnemyPit, at: Vector2) -> bool:
 
 
 static func returning(m: SquadMind, pit: EnemyPit, hide: Vector2, until: int) -> bool:
-	if pit.tick >= until or not SquadCoverHold.walks_back(pit.roster.cover_sticky, m.agent, hide):
+	if pit.tick >= until or SquadInPicture.hides(pit, hide):
+		return false
+	if not SquadCoverHold.walks_back(pit.roster.cover_sticky, m.agent, hide):
 		return false
 	if m.decision == null:
 		return true

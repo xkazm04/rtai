@@ -125,3 +125,49 @@ func test_every_round_follows_a_full_tell() -> void:
 	)
 	assert_gt(shots[0], 0, "the cops fired")
 	assert_eq(short, [] as Array[String], "every round came after %d aiming ticks" % need)
+
+
+## n45 (--in-picture-n45, set_shown): with a picture of 24 by 24 m nobody begins to aim outside it,
+## and both twins hold the same.
+func test_nobody_aims_from_outside_the_picture() -> void:
+	if not CitySimNative.available():
+		pending("no native library in this build")
+		return
+	var before: Array[int] = _aims(false)
+	assert_gt(before[1], 0, "the fault this mends")
+	var now: Array[int] = _aims(true)
+	assert_gt(now[0], 0, "they still fire")
+	assert_eq(now[1], 0, "never from outside")
+	assert_eq(now[2], 0, "native == reference every tick")
+
+
+## Aims begun inside the picture and outside it, and the ticks the twins were apart.
+func _aims(rule: bool) -> Array[int]:
+	var sims: Array[CitySimBackend] = [CitySimRef.new(), CitySimNative.new()]
+	for sim: CitySimBackend in sims:
+		_setup(sim)
+		if rule:
+			sim.set_shown(-12.0, -12.0, 12.0, 12.0)
+	var shown: Rect2 = Rect2(-12.2, -12.2, 24.4, 24.4)  # he has moved this tick
+	var was: Dictionary[int, bool] = {}
+	var out: Array[int] = [0, 0, 0]
+	_run(
+		sims,
+		func(t: int) -> bool:
+			var snap: PackedFloat64Array = sims[0].snapshot()
+			out[2] += int(snap != sims[1].snapshot())
+			var due: Array[Array] = PLAN.filter(func(r: Array) -> bool: return r[0] <= t)
+			var at: PackedFloat64Array = PackedFloat64Array(due[-1])
+			for k: int in range(0, snap.size() - SimConst.SNAP_STRIDE + 1, SimConst.SNAP_STRIDE):
+				if snap[k] >= SimConst.SNAP_PROJ_BASE:
+					break
+				var slot: int = int(snap[k])
+				var aim: bool = int(snap[k + 2]) == SimConst.M_AIM
+				if aim and not was.get(slot, false):
+					var off: Vector2 = Vector2(snap[k + 4], snap[k + 5]) - Vector2(at[4], at[5])
+					out[0 if shown.has_point(off) else 1] += 1
+				was[slot] = aim
+			return true
+	)
+	gut.p("aims begun inside, outside, ticks apart with rule %s: %s" % [rule, out])
+	return out

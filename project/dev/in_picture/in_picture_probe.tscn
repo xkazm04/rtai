@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/in_picture/in_picture_probe.gd" id="1_probe"]
+
+[node name="InPictureProbe" type="Node"]
+script = ExtResource("1_probe")

@@ -48,6 +48,7 @@ void CityCore::init(int64_t seed) {
 	tidy_ = false;
 	swing_back_ = false;
 	city_spell_ = false;
+	std::memset(shown_, 0, sizeof(shown_));
 	free_spot_ = false;
 	heat_x_ = heat_y_ = 0.0;
 	pol_cx_ = pol_cy_ = 0;

@@ -2869,6 +2869,24 @@
         "on"
       ]
     },
+    "in_picture_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 in-picture",
+      "default": "off",
+      "flag": "--in-picture-n45",
+      "kind": "experiment",
+      "lane": "n45-in-picture",
+      "note": "Nobody starts a blow or a shot at Rivet from outside the picture: he comes into it first. Reckoned in the sim from the camera's settings for a 16:9 window.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "ink_sparks": {
       "added": "2026-12-01",
       "area": "05",

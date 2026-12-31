@@ -82,7 +82,8 @@ func _engaged(people: CitySimPeople, i: int, dt: float, tgx: float, tgy: float) 
 		_to_point(i, x, y)
 	_s.t2[i] -= dt
 	_s.t1[i] -= dt
-	if dr < 20.0 and _s.t2[i] <= 0.0 and _flow.sight(x, y, tgx, tgy):
+	var ready: bool = dr < 20.0 and _s.t2[i] <= 0.0 and _shown(x - tgx, y - tgy)
+	if ready and _flow.sight(x, y, tgx, tgy):
 		if _police.tune[SimConst.PT_TELL_S] > 0.0:  # wk 04 AI-08: stand and aim first
 			_s.mode[i] = SimConst.M_AIM
 			_s.sx[i] = _police.tune[SimConst.PT_TELL_S]
@@ -91,6 +92,12 @@ func _engaged(people: CitySimPeople, i: int, dt: float, tgx: float, tgy: float) 
 			return
 		_shoot(i, x, y, ax, ay)
 	people.cop_move(i, _mx, _my, _spd, dt)
+
+
+## n45 (CityCore::cop_shown): he stands where the player sees him, or nobody asks (set_shown).
+func _shown(ox: float, oy: float) -> bool:
+	var r: PackedFloat64Array = _s.shown
+	return r[2] <= r[0] or (ox >= r[0] and ox <= r[2] and oy >= r[1] and oy <= r[3])
 
 
 ## wk 04 AI-08 (--cop-fire, CityCore::cop_aim): a told shot. The cop stands PT_TELL_S facing

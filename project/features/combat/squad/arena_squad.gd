@@ -20,6 +20,7 @@ var plant_no_separation: bool = false
 var _map: GuardRouteMap
 var _wave: Dictionary[Fighter, bool] = {}
 var _fallen: float = 0.0
+var _shown: SquadInPicture = SquadInPicture.shipped()  # n45 --in-picture-n45 (null = off)
 
 
 func _init(map: GuardRouteMap) -> void:
@@ -72,6 +73,7 @@ func mind_for(h: Fighter) -> SquadMind:
 func assign(arena: CombatArena) -> Array[Fighter]:
 	rockets.collect(arena)
 	RivetTrack.feed(pit, arena)
+	pit.shown = null if _shown == null or SquadApproach.street(pit) else _shown
 	pit.agents.clear()
 	var shooters: Array[EnemyAgent] = []
 	var active: Dictionary[int, SquadMind] = {}
@@ -86,16 +88,12 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 	for h: Fighter in ordered:
 		var mind: SquadMind = mind_for(h)
 		active[h.id] = mind
-		var fx: FighterFx = arena.areas.effect(h) if arena.areas != null else null
-		if fx != null and mind.walker == null and fx.holds():
-			mind.agent.token = false
-			mind.paused_rounds = 0
-			h.swing_left = 0
+		if _held(mind, h, arena):
 			continue
 		mind.agent.pos = h.pos
 		FoeWay.know(mind, pit.bounds, _map)
 		pit.agents.append(mind.agent)
-		if FoeFallen.may_act(mind, arena.tick) and mind.available(h, arena):
+		if _may_begin(mind, h, arena):
 			shooters.append(mind.agent)
 		else:
 			mind.agent.token = false
@@ -109,6 +107,24 @@ func assign(arena: CombatArena) -> Array[Fighter]:
 	SquadMemory.end_for(pit)
 	ordered.append_array(others)
 	return ordered
+
+
+## Something on the ground holds it fast: its turn, its burst and its swing are over.
+func _held(mind: SquadMind, h: Fighter, arena: CombatArena) -> bool:
+	var fx: FighterFx = arena.areas.effect(h) if arena.areas != null else null
+	if fx == null or mind.walker != null or not fx.holds():
+		return false
+	mind.agent.token = false
+	mind.paused_rounds = 0
+	h.swing_left = 0
+	return true
+
+
+## Up from the ground, its weapon ready, and (n45) in the picture.
+func _may_begin(mind: SquadMind, h: Fighter, arena: CombatArena) -> bool:
+	if not FoeFallen.may_act(mind, arena.tick) or not mind.available(h, arena):
+		return false
+	return pit.shown == null or not pit.shown.waits(mind, h, arena)
 
 
 ## Agents are already sorted by id. Drain last tick's requests before admitting new ones.
@@ -145,6 +161,8 @@ func step(h: Fighter, arena: CombatArena, rng: RandomNumberGenerator) -> Shot:
 	var e: EnemyAgent = mind.agent
 	e.pos = h.pos
 	e.sees = SquadBonnet.sees(_map, pit, e.pos)  # n40: over its car
+	if pit.shown != null and pit.shown.comes(mind, h, arena, _map):
+		return null  # n45: into the picture first
 	var knows: SquadMemory = SquadMemory.of(pit)
 	if knows == null:
 		return _act(mind, h, arena, rng)
@@ -182,6 +200,8 @@ func _act(mind: SquadMind, h: Fighter, arena: CombatArena, rng: RandomNumberGene
 			desired += mind.sig.separation(push, pit.rivet_pos - e.pos) if mind.sig else push
 		if h.swing_left == 0:
 			desired = FoeKerb.way(mind, desired, pit, _map)  # n45: not on the spot
+			if pit.shown != null:
+				desired = pit.shown.steer(mind, desired, pit)
 		gaits.steer(mind, desired, pit)
 		h.pos = e.pos
 		h.facing = e.facing

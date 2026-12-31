@@ -103,6 +103,10 @@ func set_city_spell(mode: int) -> void:
 	_s.city_spell = mode == 1
 
 
+func set_shown(x0: float, y0: float, x1: float, y1: float) -> void:
+	_s.shown = PackedFloat64Array([x0, y0, x1, y1])
+
+
 func get_out(i: int, x: float, y: float, late: float) -> void:
 	CitySimCarCrew.get_out(_s, i, x, y, late)
 

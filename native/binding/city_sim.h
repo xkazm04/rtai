@@ -44,6 +44,7 @@ public:
 	void set_free_spot(int mode);
 	void set_swing_back(int mode);
 	void set_city_spell(int mode);
+	void set_shown(double x0, double y0, double x1, double y1);
 	void get_out(int i, double x, double y, double late);
 	int heat_level() const;
 	void fire(double x, double y, double vx, double vy, double ttl);

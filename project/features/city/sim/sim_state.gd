@@ -52,6 +52,7 @@ var tidy: bool = false  # n45: set_traffic(1), CitySimCarTidy
 var free_spot: bool = false  # n45: set_free_spot(1), CitySimCarCrew
 var swing_back: bool = false  # n45: set_swing_back(1), CitySimCarBack
 var city_spell: bool = false  # n45: set_city_spell(1), CitySimPeopleAside
+var shown: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0])  # n45: set_shown
 var camx: float = 0.0  # the bubble's centre of this step
 var camy: float = 0.0
 var rs: int = 1  # the shared 32-bit LCG, the same sequence in GDScript and C++ (rnd)
@@ -109,6 +110,7 @@ func init(seed_value: int) -> void:
 	free_spot = false
 	swing_back = false
 	city_spell = false
+	shown = PackedFloat64Array([0.0, 0.0, 0.0, 0.0])
 	obst = PackedFloat64Array()
 	map_version = 0
 	dir16x = SimArrays.f64(16)

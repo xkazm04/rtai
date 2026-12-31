@@ -96,6 +96,12 @@ void CityCore::police_fill(int want) {
 	ff_stats_[FS_ENGAGED] = n;
 }
 
+// n45: he stands where the player sees him, or nobody asks (set_shown).
+bool CityCore::cop_shown(double ox, double oy) const {
+	return shown_[2] <= shown_[0] ||
+			(ox >= shown_[0] && ox <= shown_[2] && oy >= shown_[1] && oy <= shown_[3]);
+}
+
 void CityCore::cop_heat(int i, double dt, double tgx, double tgy) {
 	if (mode_[i] == M_OUT && cop_out(i, dt)) return;  // n45: still getting out of his car
 	if ((flags_[i] & F_ENGAGED) == 0) {
@@ -130,7 +136,7 @@ void CityCore::cop_heat(int i, double dt, double tgx, double tgy) {
 	}
 	t2_[i] -= dt;
 	t1_[i] -= dt;
-	if (dr < 20.0 && t2_[i] <= 0.0 && sight(x, y, tgx, tgy)) {
+	if (dr < 20.0 && t2_[i] <= 0.0 && cop_shown(x - tgx, y - tgy) && sight(x, y, tgx, tgy)) {
 		if (pol_[PT_TELL_S] > 0.0) {  // wk 04 AI-08: stand and aim first (M_AIM, cop_aim)
 			mode_[i] = M_AIM;
 			sx_[i] = pol_[PT_TELL_S];

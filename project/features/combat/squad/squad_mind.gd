@@ -160,7 +160,7 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 		motion = S.COVER
 		_set_goal(_hide, map)
 		return
-	if seek_cover and pit.tick >= _return_until:
+	if seek_cover and pit.tick >= _return_until and not SquadInPicture.hides(pit, e.pos):
 		var boxes: Array[Rect2] = map.boxes_near(e.pos, COVER_RADIUS_M)
 		var spot: Vector2 = SquadPosts.best(self, pit, boxes)
 		if spot.is_finite() and (decision == null or not decision.prefers(self, pit, spot)):
@@ -176,7 +176,7 @@ func _plan(pit: EnemyPit, map: GuardRouteMap) -> void:
 			EnemyBrain.flank_spot(e, pit) if flanks else pit.tactics.waypoint(e, pit)
 		)
 		if decision == null or not decision.prefers(self, pit, next):
-			_set_goal(next, map)
+			_set_goal(SquadInPicture.inward(pit, next), map)
 	elif e.sees and not SquadSight.walled(e, pit, map):
 		strafing = true
 		_destination = Vector2.INF
@@ -194,6 +194,8 @@ func _flanks(pit: EnemyPit, blind_limit: float) -> bool:
 
 func _keeps(pit: EnemyPit) -> bool:
 	if not _hold.held() or motion != S.COVER or _hide != _hold.spot or pit.tick < _return_until:
+		return false
+	if SquadInPicture.hides(pit, _hide):
 		return false
 	var why: StringName = SquadCoverHold.reason(_hold, agent, pit.rivet_pos, motion == S.PANIC)
 	if why != SquadCoverHold.KEEP:

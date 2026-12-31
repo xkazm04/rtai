@@ -42,6 +42,10 @@ extends RefCounted
 ## n45 city spell: 1 = people who walk at each other step aside (CitySimPeopleAside), 0 = before.
 ## init() sets 0: call it after.
 @abstract func set_city_spell(mode: int) -> void
+
+## n45 in picture: the ground the player sees, from the step's target (m); an engaged cop begins to
+## fire only from inside it. A sim input kept until the next call; x1 <= x0 = no such rule (init's).
+@abstract func set_shown(x0: float, y0: float, x1: float, y1: float) -> void
 ## Officer i, just spawned in a car, walks to (x, y) before anything else (M_OUT); `late` s of his
 ## first round's delay are already over.
 @abstract func get_out(i: int, x: float, y: float, late: float) -> void

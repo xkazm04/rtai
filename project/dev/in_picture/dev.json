@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-02-28",
+  "owner_area": "02",
+  "purpose": "n45 in-picture: whole fights without a window; every blow and round a foe starts, whether he stood in the picture then, and what the foes outside it do.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}
