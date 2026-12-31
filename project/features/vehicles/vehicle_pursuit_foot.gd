@@ -19,7 +19,6 @@ const BEND_MPS: float = 7.0
 const BRAKE_MPS2: float = 7.0
 const MOVED_M: float = 6.0  ## he is elsewhere: a new way
 const AGAIN_TICKS: int = 150
-const PASSED_M: float = 4.5
 const STANDS_MPS: float = 0.5
 const STUCK_TICKS: int = 60  ## it stands so long within a crew's reach: they get out
 const STUCK_FAR_TICKS: int = 210  ## or so long far from him (a queue, a thing it drove into)
@@ -27,17 +26,19 @@ const WALK_M: float = 70.0  ## from further off no crew sets out on foot
 const SEES_M: float = 25.0  ## a street police car that passes him
 const PASS_MPS: float = 3.0
 const LOOK_TICKS: int = 6
+const CELLS: int = 80  ## of a road search a tick, over all cars: under a millisecond
 
 ## Where the police saw him last (INF: he drives), and that as a car's body, for the pack's rules
 ## that ask how near one is.
 var known: Vector2 = Vector2.INF
 var mark: VehicleBody = null
-## Where the street's officers see him this tick, INF: they do not (the city's heat).
+## Where the street's officers see him this tick (INF: they do not).
 var told: Callable = Callable()
 ## Street cars that stopped for him (evidence).
 var joined: int = 0
 var _way: Dictionary[int, PackedVector2Array] = {}
 var _to: Dictionary[int, Vector2] = {}
+var _asked: Dictionary[int, VehiclePursuitWay] = {}  ## searches that run, one at a time
 var _until: Dictionary[int, int] = {}
 var _stood: Dictionary[int, int] = {}
 var _there: Dictionary[int, bool] = {}
@@ -52,11 +53,15 @@ func step(pu: VehiclePursuit, svc: VehicleService) -> void:
 	if svc.driving != null:
 		known = Vector2.INF
 		_there.clear()
+		_asked.clear()
 		return
 	var him: Vector2 = svc.world.player_pos()
 	var seen: Vector2 = told.call() if told.is_valid() else Vector2.INF
 	if known == Vector2.INF or pu.sees or seen != Vector2.INF:
 		known = him
+	for id: int in _asked:  # the first only: the next waits its turn
+		_asked[id].go(CELLS)
+		break
 	mark = VehicleBody.new(0, svc.profiles[VehiclePursuit.KIND], known, Vector2.RIGHT)
 	if pu.level >= FROM_LEVEL and pu.tick % LOOK_TICKS == 0:
 		_passing(pu, svc, him)
@@ -72,11 +77,16 @@ func steer(d: VehiclePursuitDrive, pu: VehiclePursuit, b: VehicleBody, svc: Vehi
 	d.handbrake = true
 	if known == Vector2.INF or pu.level < FROM_LEVEL or pu.stalled(b.id) or b.fire_t >= 0.0:
 		return
-	if _there.has(b.id) or _close(b, svc) or not _plan(pu, b, svc) or _arrived(b):
+	if not _there.has(b.id) and not _close(b, svc):
+		_plan(pu, b, svc)
+		if not _way.has(b.id):  # it does not know the way yet: it rolls on
+			d.handbrake = false
+			return
+	if _there.has(b.id) or _close(b, svc) or _way[b.id].is_empty() or _arrived(b):
 		_there[b.id] = true
 		_halt(d, b)
 		return
-	_drive(d, b, _left(b))
+	_drive(d, b, minf(MPS, VehiclePursuitGap.most_mps(b, pu, svc, known, BRAKE_MPS2)))
 	d.throttle = VehiclePursuitGap.ease(b, pu, svc, d.throttle)
 	var stick: Vector2 = VehiclePursuitAvoid.around(b, svc, Vector2(d.steer, d.throttle))
 	d.steer = stick.x
@@ -91,6 +101,7 @@ func forget(id: int) -> void:
 	@warning_ignore_start("return_value_discarded")
 	_way.erase(id)
 	_to.erase(id)
+	_asked.erase(id)
 	_until.erase(id)
 	_stood.erase(id)
 	_there.erase(id)
@@ -118,42 +129,36 @@ static func _halt(d: VehiclePursuitDrive, b: VehicleBody) -> void:
 	d.throttle = 0.0 if d.handbrake else -1.0
 
 
-## Keeps the way of `b` in order; false: there is none.
-func _plan(pu: VehiclePursuit, b: VehicleBody, svc: VehicleService) -> bool:
+## Keeps the way of `b` in order. While a new one is looked for it goes on by the old one.
+func _plan(pu: VehiclePursuit, b: VehicleBody, svc: VehicleService) -> void:
 	var old: bool = not _way.has(b.id) or pu.tick >= _until[b.id]
-	if old or _to[b.id].distance_to(known) > MOVED_M:
-		_way[b.id] = VehiclePursuitWay.find(svc, b, known)
-		_to[b.id] = known
+	if not _asked.has(b.id) and (old or _to[b.id].distance_to(known) > MOVED_M):
+		var line: Array[int] = VehiclePursuitGap.in_line(pu, svc, known)
+		_asked[b.id] = VehiclePursuitWay.ask(svc, b, known, line)
+	if _asked.has(b.id) and _asked[b.id].done:
+		_way[b.id] = _asked[b.id].found
+		_to[b.id] = _asked[b.id].to
 		_until[b.id] = pu.tick + AGAIN_TICKS
+		@warning_ignore("return_value_discarded")
+		_asked.erase(b.id)
+	if not _way.has(b.id):
+		return
 	var way: PackedVector2Array = _way[b.id]
-	while way.size() > 1 and _passed(b, way):
+	while way.size() > 1 and VehiclePursuitWay.passed(b, way):
 		way.remove_at(0)
 	_way[b.id] = way
-	return not way.is_empty()
-
-
-static func _passed(b: VehicleBody, way: PackedVector2Array) -> bool:
-	var on: Vector2 = way[1] - way[0]
-	return b.pos.distance_to(way[0]) < PASSED_M or (b.pos - way[0]).dot(on) > 0.0
-
-
-## Metres of road to where the way ends.
-func _left(b: VehicleBody) -> float:
-	var way: PackedVector2Array = _way[b.id]
-	return b.pos.distance_to(way[0]) + (way.size() - 1) * VehiclePursuitWay.CELL_M
 
 
 ## It is at the end of its way, or gets no further on it.
 func _arrived(b: VehicleBody) -> bool:
-	var left: float = _left(b)
+	var left: float = VehiclePursuitWay.left(b, _way[b.id])
 	_stood[b.id] = _stood.get(b.id, 0) + 1 if b.speed() < STANDS_MPS else 0
-	var walk: bool = b.pos.distance_to(known) <= VehiclePursuitCrew.FOOT_M  # as before
-	var most: int = STUCK_TICKS if walk else STUCK_FAR_TICKS
-	return left <= STOP_M or _stood[b.id] >= most
+	var far: bool = b.pos.distance_to(known) > VehiclePursuitCrew.FOOT_M
+	return left <= STOP_M or _stood[b.id] >= (STUCK_FAR_TICKS if far else STUCK_TICKS)
 
 
 ## Down its way: slow for the next bend and for the place it stops at.
-func _drive(d: VehiclePursuitDrive, b: VehicleBody, left: float) -> void:
+func _drive(d: VehiclePursuitDrive, b: VehicleBody, most: float) -> void:
 	var way: PackedVector2Array = _way[b.id]
 	var vf: float = b.vel.dot(b.head)
 	var aim: Vector2 = way[mini(roundi(clampf(vf * 0.1, 0.0, 2.0)), way.size() - 1)]
@@ -162,19 +167,14 @@ func _drive(d: VehiclePursuitDrive, b: VehicleBody, left: float) -> void:
 	d.steer = clampf(turn * 3.0, -1.0, 1.0)
 	if b.head.dot(d.wants) < 0.0:
 		d.steer = 1.0 if turn >= 0.0 else -1.0
-	var most: float = minf(MPS, sqrt(2.0 * BRAKE_MPS2 * maxf(left - STOP_M, 0.0)) + 1.0)
-	most = minf(most, sqrt(BEND_MPS * BEND_MPS + 2.0 * BRAKE_MPS2 * _to_bend(b, way)))
+	most = minf(
+		most, sqrt(2.0 * BRAKE_MPS2 * maxf(VehiclePursuitWay.left(b, way) - STOP_M, 0.0)) + 1.0
+	)
+	most = minf(
+		most, sqrt(BEND_MPS * BEND_MPS + 2.0 * BRAKE_MPS2 * VehiclePursuitWay.to_bend(b, way))
+	)
 	d.throttle = clampf((most - vf) * 0.6, -1.0, 1.0)
 	d.handbrake = false
-
-
-## Metres until its nose has to come round.
-static func _to_bend(b: VehicleBody, way: PackedVector2Array) -> float:
-	for k: int in range(1, way.size()):
-		var on: Vector2 = (way[k] - way[k - 1]) / VehiclePursuitWay.CELL_M
-		if b.head.dot(on) < 0.7:
-			return maxf(b.pos.distance_to(way[k - 1]) - VehiclePursuitWay.CELL_M, 0.0)
-	return 100.0
 
 
 ## A police car of the street that drives past him and sees him: it is the next of the pack.

@@ -37,10 +37,12 @@ func steer(
 ) -> bool:
 	if pu.head_in.entering.has(b.id):
 		return false
-	if ring.steer(d, b, p, svc) or lead.steer(d, b, p, svc):
+	var rings: bool = ring.steer(d, b, p, svc)
+	if rings or lead.steer(d, b, p, svc):
 		pu.cursor[b.id] = pu.trail_end()
-		if pu.way_back == null:  # without --cruiser-loose-n45 nobody else asks
-			VehiclePursuitRoom.ease(d, b, svc)
+		if rings or pu.way_back == null:  # without --cruiser-loose-n45 nobody else asks
+			var there: bool = rings and b.pos.distance_to(p.pos) < VehiclePursuitRing.THERE_FROM_M
+			VehiclePursuitRoom.ease(d, b, svc, there)
 		return true
 	return false
 
