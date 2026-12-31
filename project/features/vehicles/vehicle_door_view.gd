@@ -58,8 +58,23 @@ static func on_foot(
 		return standing
 	var v: VehicleDoorView = canvas.get_meta(META)
 	v._rig_for = rig_for
+	if not standing and v._svc.driving == null and v._svc.doors.car == null:
+		v._stay_out()
+		return false
 	v.pose(put_row, row, tick, canvas.get_final_transform())
 	return standing and not v.walking()
+
+
+## n45: a fight's stage draws him on foot, at the door the tick he is out. A walk out of the car
+## beside that figure was a second Rivet for ten ticks.
+func _stay_out() -> void:
+	_car = null
+	_seated = null
+	_timed = false
+	opacity = 1.0
+	_nudge = Vector2.ZERO
+	_last_foot = _svc.world.player_pos()
+	drawn_foot = _last_foot
 
 
 func pose(put_row: Callable, row: int, tick: int, screen: Transform2D) -> void:

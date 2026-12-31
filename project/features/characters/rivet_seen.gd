@@ -14,7 +14,8 @@ const SHADER: String = "res://assets/shaders/rivet_seen.gdshader"
 ## How strongly his flat fills print over what covers them.
 const FILL: float = 0.7
 ## A man he holds by the neck (n43 claw's finisher) is his own picture, not cover: the print rests
-## through the hold and comes back over this many ticks, as the thrown body leaves him.
+## through the hold and comes back over this many ticks, as the thrown body leaves him. So it does
+## while he gets into his car or out of it (n45, VehicleDoorView): the car covers him then.
 const BACK_TICKS: float = 10.0
 ## card_keyline.gdshader's strength.
 const KEYLINE: float = 0.9
@@ -100,10 +101,17 @@ func follow(rig: CutRig) -> void:
 func _hold(rig: CutRig, card: Sprite2D) -> void:
 	var ticks: float = maxf(rig.t_alive - _when, 0.0) / SimClock.TICK_DT
 	_when = rig.t_alive
-	if RivetClawSheet.shows(card, RivetClawSheet.GRAB):
+	if _in_door() or RivetClawSheet.shows(card, RivetClawSheet.GRAB):
 		_rest = 0.0
 	else:
 		_rest = move_toward(_rest, 1.0, ticks / BACK_TICKS)
+
+
+func _in_door() -> bool:
+	if not _layer.has_meta(VehicleDoorView.META):
+		return false
+	var door: VehicleDoorView = _layer.get_meta(VehicleDoorView.META)
+	return door.walking()
 
 
 func _lay(rig: CutRig, from: Sprite2D, i: int) -> void:

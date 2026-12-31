@@ -115,6 +115,7 @@ func _fill_feed(focus: Vector2) -> void:
 		remains.observe(snap, looks, _city.target, rigs.rest, rigs.rig_for)
 	var feed: RigFeed = rigs.feed
 	_rows.fill(feed, snap, _city.sim.get_variants(), focus, _city.target * SimConst.PX_PER_M)
+	var others: int = feed.count
 	if VehicleDoorView.on_foot(rigs.rig_for, feed.put, feed.count, _clock.tick(), rivet_on_foot):
 		var at: Vector2 = _city.target * SimConst.PX_PER_M
 		var vel: Vector2 = (at - _rivet_prev) / SimClock.TICK_DT
@@ -122,6 +123,8 @@ func _fill_feed(focus: Vector2) -> void:
 		var row: int = feed.put(feed.count, RIVET_ID, BodyPlan.Kind.RIVET, at, vel)
 		if _city.body != null and _city.body.knocked():
 			feed.flags[row] |= RigFeed.Flag.DOWN
+	elif feed.count > others:  # n45: the stage's figure is gone, this one walks to the car door
+		rigs.meet(rigs.rig_for(RIVET_ID) != null, true)
 
 
 ## Sets or clears KNOCK_META on Rivet's rig from the city body (read only: the sim owns the knock).

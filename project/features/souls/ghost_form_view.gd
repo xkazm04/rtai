@@ -156,12 +156,14 @@ func _beat(stage: int, with_big: bool) -> void:
 	_last_stage = stage
 
 
-## Rivet's own rig (and the weapon views riding on it) is hidden while the big body stands in.
+## Rivet's own rig (and the weapon views riding on it) is hidden while the big body stands in
+## or he drives: ArenaCarSeat.show_rivet left word on the rig (n45; this view has the last word).
 func _hide_rivet(hide: bool, rivet_id: int) -> void:
 	var rig: CutRig = rigs.rig_for(rivet_id) if rigs != null else null
 	if rig != _hidden_rig and _hidden_rig != null:
 		_hidden_rig.visible = true
 	_hidden_rig = rig
+	hide = hide or (rig != null and rig.get_meta(ArenaCarSeat.SEATED, false))
 	if rig != null:
 		rig.visible = not hide
 	for n: Node in get_parent().get_children():  # the claw's weapon and magazine views
