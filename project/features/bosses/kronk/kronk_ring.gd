@@ -5,15 +5,36 @@ extends RefCounted
 
 const HURL_TICKS: int = 30
 const HURL_M: float = 30.0
+## A chunk hangs this high over its place (m).
+const HANG_M: float = 1.6
 
 
 ## The halo's chunks over their shadows; through the hurl's tell they gather at the magnet, and
 ## for HURL_TICKS after it the spent scrap flies down the fan. Called twice a frame: `behind`
 ## draws the chunks farther up the floor than his feet (under the body), then the rest over it.
-static func draw(ci: CanvasItem, f: BossFight, h: KronkHalo, behind: bool) -> void:
-	_chunks(ci, f, h, Vector2(float(behind), 1.0))
+## `shares`: how strong each chunk prints (KronkGiveWay: the shadows lie elsewhere); empty = whole.
+static func draw(
+	ci: CanvasItem,
+	f: BossFight,
+	h: KronkHalo,
+	behind: bool,
+	shares: PackedFloat32Array = PackedFloat32Array()
+) -> void:
+	_chunks(ci, f, h, Vector2(float(behind), 1.0), shares)
 	if not behind:
 		hurled(ci, f, h)
+
+
+## n45 kronk-scrap: the chunks' shadows, and the chunks that lie on somebody, for the layer under
+## the men.
+static func under(
+	ci: CanvasItem, f: BossFight, h: KronkHalo, behind: bool, shares: PackedFloat32Array
+) -> void:
+	for c: Fighter in h.list():
+		var at: Vector2 = _place(f, h, c)
+		if (at.y < f.body.pos.y) == behind:
+			_shadow(ci, at, c, 1.0)
+	_chunks(ci, f, h, Vector2(float(behind), 1.0), shares)
 
 
 ## n45 seen: the ring once more for the layer that lights it, as strong as the hurl gathered it.
@@ -32,19 +53,40 @@ static func gathered(f: BossFight, h: KronkHalo) -> float:
 	return float(f.t) / float(maxi(f.attack.windup, 1))
 
 
-## The chunks on one side of him (`how.x` 1 = behind) at `how.y` opacity.
-static func _chunks(ci: CanvasItem, f: BossFight, h: KronkHalo, how: Vector2) -> void:
+## The chunks on one side of him (`how.x` 1 = behind) at `how.y` opacity, each times its share.
+static func _chunks(
+	ci: CanvasItem,
+	f: BossFight,
+	h: KronkHalo,
+	how: Vector2,
+	shares: PackedFloat32Array = PackedFloat32Array()
+) -> void:
 	var p: float = KronkDraw.PX
-	var gather: float = gathered(f, h)
-	var m: Vector3 = KronkPoses.magnet(f)
 	for i: int in h.list().size():
 		var c: Fighter = h.list()[i]
-		var at: Vector2 = c.pos.lerp(Vector2(m.x, m.y), gather * 0.85)
+		var at: Vector2 = _place(f, h, c)
 		if (at.y < f.body.pos.y) != (how.x > 0.5):  # each chunk is drawn once: behind him or in front
 			continue
-		ci.draw_circle(KronkDraw.px(at), c.radius_m * p * 0.8, Color(KronkDraw.INK, 0.25 * how.y))
+		var a: float = how.y
+		if shares.is_empty():
+			_shadow(ci, at, c, how.y)
+		else:
+			a *= shares[i] if i < shares.size() else 1.0
+		if a <= 0.0:
+			continue
 		var turn: Vector2 = Vector2(h.angle, c.id)
-		_scrap(ci, KronkDraw.px(at) + Vector2(0.0, -1.6 * p), c.radius_m * p, turn, how.y)
+		_scrap(ci, KronkDraw.px(at) + Vector2(0.0, -HANG_M * p), c.radius_m * p, turn, a)
+
+
+## Where a chunk is drawn over the floor (m): in orbit, or on its way to the magnet.
+static func _place(f: BossFight, h: KronkHalo, c: Fighter) -> Vector2:
+	var m: Vector3 = KronkPoses.magnet(f)
+	return c.pos.lerp(Vector2(m.x, m.y), gathered(f, h) * 0.85)
+
+
+static func _shadow(ci: CanvasItem, at: Vector2, c: Fighter, a: float) -> void:
+	var r: float = c.radius_m * KronkDraw.PX * 0.8
+	ci.draw_circle(KronkDraw.px(at), r, Color(KronkDraw.INK, 0.25 * a))
 
 
 ## The spent scrap flying down the fan for HURL_TICKS.

@@ -154,7 +154,8 @@ func carriage() -> Vector3:
 	var from: Vector2 = Vector2.ZERO
 	if arena != null:
 		from = (fight.body.pos - arena.rivet.pos).normalized()
-	return KronkCarriage.of(fight, from) + KronkCarriage.recoil(fight, stance)
+	var hurt: Vector3 = KronkCarriage.recoil(fight, stance) + KronkGuardDrop.lean(fight, from)
+	return KronkCarriage.of(fight, from) + hurt
 
 
 func lean_px() -> Vector2:
