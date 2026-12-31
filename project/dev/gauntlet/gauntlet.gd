@@ -35,6 +35,7 @@ var hud: GauntletHud
 var pick_view: GauntletPickView
 var road_view: RouteChoiceView  # n43 run
 var cast: ArenaRigs
+var ending: RunEnd  # n45 gauntlet-end
 var _rockets: GauntletRocketProbe = GauntletRocketProbe.new()
 var _result_path: String = ""
 var _tape: WaveTape
@@ -78,6 +79,7 @@ func _ready() -> void:
 	else:
 		_open_view(args.has("--pick-view"))
 		FightFrames.attach(self, args, session.world)  # PF-03: --frames, --spans, --perf-hud
+		ending = RunEnd.on_street(self, session, pilot == null)
 
 
 ## A dev entry built on this one changes the run here, before the first tick.
@@ -107,12 +109,14 @@ func _run_headless() -> void:
 
 
 func _process(_delta: float) -> void:
-	if session != null and waves != null and waves.done:
+	if session != null and waves != null and waves.done and ending == null:
 		TestModeLaunch.leave(self, 0 if _finish() else 1)
 
 
 func _physics_process(_delta: float) -> void:
 	if session == null or waves.done:
+		if session != null and ending != null:
+			ending.step()
 		return
 	var holding: bool = pick_view != null and pick_view.holding()
 	if not waves.choosing() or holding:

@@ -1,0 +1,178 @@
+extends SceneTree
+## n45 gauntlet-end (dev only), windowed: the gauntlet played by nobody, opened straight or from the
+## test menu, to its end; stills of the end, and with the switch on real key presses on the card.
+## GTAI_END_BY=blow (he walks to the first wave; one blow three seconds later, the default) |
+## foes (he stands until they fell him) | limit (every foe falls, a card is taken; --waves=1);
+## GTAI_END_FROM=direct | menu; GTAI_END_OUT=<folder for the stills>.
+## Off: says on which tick the window closes. On: exit 0 when he fell first, a key left from the
+## fight did nothing and Enter a second later opened the next street.
+##   node tools/dev/run.mjs project/dev/gauntlet/end_flow.gd --windowed --gauntlet-end-n45=on
+
+const KNOWN_FLAGS: PackedStringArray = ["--waves", "--seed", "--pick-view"]
+const GIVE_UP: int = 60 * 60
+const GIVE_UP_MS: int = 45000
+
+var _frame: int = 0
+var _phase: StringName = &"fight"
+var _at: int = 0
+var _over: int = -1
+var _last: int = -1
+var _wave_at: int = -1
+var _seed: int = -1
+var _checks: Dictionary[String, bool] = {}
+
+
+func _initialize() -> void:
+	if OS.get_environment("GTAI_END_FROM") == "menu":
+		TestModeLaunch.choose(TestModeLaunch.WAVES, 1)
+	@warning_ignore("return_value_discarded")
+	change_scene_to_file(TestModeLaunch.WAVES)
+
+
+func _process(_delta: float) -> bool:
+	_frame += 1
+	match _phase:
+		&"fight":
+			_fight()
+		&"fall":
+			_fall()
+		&"early":
+			if _frame - _at == 60:
+				_checks["a_key_from_the_fight_is_ignored"] = paused
+				_still("card")
+				_enter()
+				_next(&"again")
+		&"again":
+			if _frame - _at > 30 and _tick() >= 60:
+				_checks["not_paused"] = not paused
+				_checks["another_seed"] = _part([&"run"]).get(&"seed") == _seed + 1
+				_finish()
+	if _frame > GIVE_UP or Time.get_ticks_msec() > GIVE_UP_MS:
+		_still("gave_up")
+		_checks["gave_up_in_%s" % _phase] = false
+		_finish()
+	return false
+
+
+func _finalize() -> void:
+	if _phase != &"over":
+		push_warning("end-flow: closed in %s, tick %d, over at %d" % [_phase, _last, _over])
+
+
+func _fight() -> void:
+	var waves: Object = _part([&"waves"])
+	if waves == null:
+		return
+	_last = maxi(_last, _tick())
+	var wave: int = _part([&"run"]).get(&"wave")
+	var fighting: bool = wave > 0
+	if not fighting and _last >= 5:
+		Input.action_press(&"move_right")
+	if fighting and _wave_at < 0:
+		_wave_at = _last
+		Input.action_release(&"move_right")
+	if waves.get(&"done") == true:
+		_over = _last
+		_seed = _part([&"run"]).get(&"seed")
+		_next(&"fall")
+	elif waves.call(&"choosing"):
+		if _frame % 40 == 0:
+			_enter()
+	elif fighting and _last >= _wave_at + 180:
+		_hurry(OS.get_environment("GTAI_END_BY"))
+
+
+func _hurry(by: String) -> void:
+	var arena: Object = _part([&"session", &"stage", &"arena"])
+	if arena == null or by == "foes":
+		return
+	var foes: Array = arena.get(&"hostiles")
+	if by != "limit":
+		var foe: Object = foes[0]
+		arena.call(&"damage", arena.get(&"rivet"), 9999.0, foe.get(&"id"), &"pistol", &"shot")
+		return
+	for foe: Object in foes.duplicate():
+		if foe.call(&"alive"):
+			arena.call(&"damage", foe, 9999.0, 0, &"pistol", &"shot")
+
+
+func _fall() -> void:
+	_last = maxi(_last, _tick())
+	if _frame - _at in [1, 20, 45, 70]:
+		_still("over_%02d" % (_frame - _at))
+	if not paused:
+		return
+	var card: Node = _card()
+	push_warning("end-flow: over at tick %d, card after tick %d" % [_over, _last])
+	if card == null or card.get(&"page_id") != &"run_end":
+		_still("card_before")
+		_checks["the_old_card"] = card != null
+		@warning_ignore("return_value_discarded")
+		create_timer(0.5).timeout.connect(_finish)
+		_next(&"wait")
+		return
+	push_warning("end-flow: %s" % [card.get(&"lines")])
+	_checks["he_fell_first"] = _part([&"run"]).get(&"alive") or _last - _over >= 50
+	_enter()
+	_next(&"early")
+
+
+func _card() -> Node:
+	for node: Node in current_scene.find_children("*", "PanelContainer", true, false):
+		if node.get(&"page_id") in [&"run_end", &"results"]:
+			return node
+	return null
+
+
+func _part(path: Array[StringName]) -> Object:
+	var found: Object = current_scene
+	for step: StringName in path:
+		if found != null:
+			found = found.get(step)
+	return found
+
+
+func _tick() -> int:
+	var session: Object = _part([&"session"])
+	if session == null:
+		return -1
+	var now: int = session.call(&"tick")
+	return now
+
+
+func _still(title: String) -> void:
+	var folder: String = OS.get_environment("GTAI_END_OUT")
+	if folder.is_empty():
+		return
+	var path: String = folder.path_join(title + ".png")
+	@warning_ignore("return_value_discarded")
+	RenderingServer.frame_post_draw.connect(_save.bind(path), CONNECT_ONE_SHOT)
+
+
+func _save(path: String) -> void:
+	@warning_ignore("return_value_discarded")
+	root.get_texture().get_image().save_png(path)
+
+
+func _next(phase: StringName) -> void:
+	_phase = phase
+	_at = _frame
+
+
+func _enter() -> void:
+	for down: bool in [true, false]:
+		var key: InputEventKey = InputEventKey.new()
+		key.keycode = KEY_ENTER
+		key.physical_keycode = KEY_ENTER
+		key.pressed = down
+		Input.parse_input_event(key)
+
+
+func _finish() -> void:
+	_phase = &"over"
+	var good: bool = not _checks.values().has(false)
+	var told: Array = ["OK" if good else "FAIL", _checks, _last, _wave_at]
+	push_warning("end-flow: %s %s, tick %d, wave from tick %d" % told)
+	await create_timer(0.2).timeout
+	paused = false
+	quit(0 if good else 1)

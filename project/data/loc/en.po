@@ -162,6 +162,18 @@ msgstr "{kind}, {title}"
 msgid "SURVIVAL__BREATHER"
 msgstr "Repair break"
 
+msgid "GAUNTLET__END_BY__BURN"
+msgstr "Fire"
+
+msgid "GAUNTLET__END_BY__CAR_BLAST"
+msgstr "An exploding car"
+
+msgid "GAUNTLET__END_BY__CAR_RAM"
+msgstr "A car"
+
+msgid "GAUNTLET__END_BY__TORQUE"
+msgstr "Torque"
+
 msgid "SURVIVAL__END_AGAIN"
 msgstr "Again"
 

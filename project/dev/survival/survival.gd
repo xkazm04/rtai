@@ -193,7 +193,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if waves.done:
 		if look != null:
-			look.end_step()
+			look.ending.step()
 		else:
 			TestModeLaunch.leave(self)
 	elif cards != null and cards.holding():
