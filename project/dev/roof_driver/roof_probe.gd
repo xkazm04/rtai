@@ -145,9 +145,9 @@ func _look(at: int) -> void:
 	_add("none_on_foot", not seated and figures.is_empty())
 	_add("foot_no_print", not seated and twin == 0.0)
 	var near: bool = absi(at - ENTER_AT - 8) < 14 or absi(at - LEAVE_AT - 12) < 18
-	if _log and near:
-		var said: Array = [_tick, at, seated, twin, twin_at, ", ".join(figures)]
-		Log.info("roof", "tick %d (%d) seated %s print %.2f %s | %s" % said)
+	if _log and near and _car != null:
+		var said: Array = [_tick, at, seated, twin, twin_at, _car.pos, ", ".join(figures)]
+		Log.info("roof", "tick %d (%d) seated %s print %.2f %s car %s | %s" % said)
 
 
 func _is_his(n: Node) -> bool:
