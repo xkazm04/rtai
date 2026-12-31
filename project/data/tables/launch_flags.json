@@ -5103,6 +5103,24 @@
       "sim": false,
       "status": "live"
     },
+    "shoot_standing_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 shoot-standing",
+      "default": "off",
+      "flag": "--shoot-standing-n45",
+      "kind": "experiment",
+      "lane": "n45-shoot-standing",
+      "note": "After a car has knocked Rivet down his trigger waits until he is drawn standing; a trigger still held fires then without a new press.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "shot_lift": {
       "added": "2026-12-01",
       "area": "05",

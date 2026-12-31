@@ -65,6 +65,8 @@ func step(p_tick: int, tick_input: TickInput) -> void:
 		_see_cars(follow.sim.snapshot())
 		if _solid_left and service != null:
 			left_cars = RoamCars.left(service, arena.rivet.pos)
+		if pilot != null and CarKnock.drops_throw(follow.body):  # n45
+			pilot.throw.wound = -1
 		super.step(p_tick, tick_input)
 		return
 	tick = p_tick

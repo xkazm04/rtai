@@ -37,6 +37,8 @@ var knock_heading: Vector2 = Vector2.ZERO
 var knock_speed: float = 0.0
 ## n44: that hit's price in hp, until the stage takes it (CarKnock).
 var knock_cost: float = 0.0
+## n45 (--shoot-standing-n45): the arena tick from which his trigger is his again (CarKnock).
+var hands_from: int = 0
 var _events: EventBus = null
 
 
