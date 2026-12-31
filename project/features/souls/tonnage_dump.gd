@@ -70,9 +70,11 @@ func press(
 	if row.drop_at == &"rivet":
 		ghost.spot = stage.arena.rivet.pos
 	if id == KerfStage.GHOST and not kerf.lock(stage, ghost):
+		ghost.clear()
+		if ghost.early.keep_kerf(ghost, c):
+			return
 		ghost.last_refusal = &"no_target"
 		ghost.refuse(id)
-		ghost.clear()
 		return
 	if id == KerfStage.GHOST and kerf.chain.relay.left > 0:
 		var from: Vector2 = stage.arena.rivet.pos

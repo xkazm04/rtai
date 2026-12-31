@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-02-28",
+  "owner_area": "03",
+  "purpose": "n45 souls-feel: whole fights with a hand that presses the four soul keys as a person does; of each press, what came of it and why nothing did.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/dev/run.mjs"
+  ]
+}

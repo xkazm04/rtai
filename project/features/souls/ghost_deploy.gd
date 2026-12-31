@@ -19,6 +19,8 @@ var strike: GhostDeployStrike
 ## The tick this deployment went ACTIVE (the release, or a drop's press).
 var start_tick: int = -1
 var dump: TonnageDump = TonnageDump.new()
+## n45: a press that came a moment early, kept until its soul can come (nothing with the flag off).
+var early: SoulPress = SoulPress.new()
 var _action: StringName = &""
 var _number_form: StringName = &""
 
@@ -33,11 +35,14 @@ func step(
 	_advance()
 	if GhostNumberKeys.in_car(stage):
 		_cancel_hold()
+		early.drop()
 		if dump.pending():
 			clear()
 		return
 	dump.step(self, stage, forms)
+	early.hurry(self, stage.tick)
 	if _action == &"" and not _begin_hold(stage, c, actions, forms):
+		early.go(self, c, forms)
 		return
 	if not stage.arena.rivet.alive():
 		last_refusal = &"dead"
@@ -56,13 +61,15 @@ func step(
 		return
 	_action = &""
 	_number_form = &""
-	last_refusal = _refusal(forms, id)
+	last_refusal = SoulPress.refusal(self, forms, id)
 	if last_refusal != &"":
-		refuse(id)
-		if phase == Phase.AIMING:
-			clear()
+		if not (drop and early.keep(self, id)):
+			refuse(id)
+			if phase == Phase.AIMING:
+				clear()
 		return
 	if drop:
+		early.drop()
 		dump.press(self, stage, c, id, forms)
 	else:
 		_release(stage, c, id)
@@ -79,6 +86,7 @@ func _begin_hold(
 		return false
 	_number_form = GhostNumberKeys.pressed(c, actions, forms)
 	if _number_form == &"":
+		early.say_locked(self, c, forms)
 		return false
 	_action = GhostNumberKeys.action(forms.table, _number_form)
 	if _action == GhostNumberKeys.ACTIONS[0] and c.was_pressed(actions, &"car"):
@@ -124,6 +132,7 @@ func _release(stage: CollectCallStage, c: PlayerCommand, selected: StringName) -
 ## Stand the ghost at the spot from this tick: its life and the form's cooldown start here.
 func activate(row: GhostAttacks.DeployRow, tick: int) -> void:
 	phase = Phase.ACTIVE
+	early.drop()
 	ticks_left = row.life_ticks
 	cooldowns[form] = row.cooldown_ticks
 	origin = spot
@@ -157,19 +166,6 @@ func aim(stage: CollectCallStage, c: PlayerCommand, selected: StringName) -> voi
 	spot = GhostDeploySpot.clip(stage, rivet.pos, rivet.pos + facing * reach)
 
 
-func _refusal(forms: GhostForms, id: StringName) -> StringName:
-	if forms.table.form(id) == null or not forms.locks.allows(forms.table, id):
-		return GhostLocks.LOCKED
-	var row: GhostAttacks.DeployRow = strike.attacks.deploy.get(id)
-	if row == null or not row.enabled:
-		return &"disabled"
-	if cooldowns.has(id):
-		return &"cooldown"
-	if phase == Phase.ACTIVE or not forms.settled() or forms.current() != GhostForms.BASE:
-		return &"busy"
-	return &""
-
-
 func clear() -> void:
 	phase = Phase.IDLE
 	form = &""
@@ -180,6 +176,7 @@ func clear() -> void:
 
 
 func write_state(out: StreamPeerBuffer) -> void:
+	early.write_state(out)
 	if phase == Phase.IDLE and cooldowns.is_empty() and _action == &"":
 		return
 	out.put_utf8_string("ghost_deploy")

@@ -51,6 +51,11 @@ func _ready() -> void:
 	add_child(_sight)
 	if SoulsN39.on() or SoulsN40.on():  # n40: Dent's thrown car needs the aim and blast views
 		_n39_views()
+	if SoulsFeel.on():
+		var said: SoulPressView = SoulPressView.new()
+		said.host = self
+		said.z_index = KerfSightLine.z_band()
+		add_child(said)
 	process_priority = 23
 
 
