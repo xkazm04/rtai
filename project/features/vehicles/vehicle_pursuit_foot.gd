@@ -76,7 +76,7 @@ func steer(d: VehiclePursuitDrive, pu: VehiclePursuit, b: VehicleBody, svc: Vehi
 		_there[b.id] = true
 		_halt(d, b)
 		return
-	_drive(d, b, _left(b))
+	_drive(d, b, minf(MPS, VehiclePursuitGap.most_mps(b, pu, svc, known, BRAKE_MPS2)))
 	d.throttle = VehiclePursuitGap.ease(b, pu, svc, d.throttle)
 	var stick: Vector2 = VehiclePursuitAvoid.around(b, svc, Vector2(d.steer, d.throttle))
 	d.steer = stick.x
@@ -153,7 +153,7 @@ func _arrived(b: VehicleBody) -> bool:
 
 
 ## Down its way: slow for the next bend and for the place it stops at.
-func _drive(d: VehiclePursuitDrive, b: VehicleBody, left: float) -> void:
+func _drive(d: VehiclePursuitDrive, b: VehicleBody, most: float) -> void:
 	var way: PackedVector2Array = _way[b.id]
 	var vf: float = b.vel.dot(b.head)
 	var aim: Vector2 = way[mini(roundi(clampf(vf * 0.1, 0.0, 2.0)), way.size() - 1)]
@@ -162,7 +162,7 @@ func _drive(d: VehiclePursuitDrive, b: VehicleBody, left: float) -> void:
 	d.steer = clampf(turn * 3.0, -1.0, 1.0)
 	if b.head.dot(d.wants) < 0.0:
 		d.steer = 1.0 if turn >= 0.0 else -1.0
-	var most: float = minf(MPS, sqrt(2.0 * BRAKE_MPS2 * maxf(left - STOP_M, 0.0)) + 1.0)
+	most = minf(most, sqrt(2.0 * BRAKE_MPS2 * maxf(_left(b) - STOP_M, 0.0)) + 1.0)
 	most = minf(most, sqrt(BEND_MPS * BEND_MPS + 2.0 * BRAKE_MPS2 * _to_bend(b, way)))
 	d.throttle = clampf((most - vf) * 0.6, -1.0, 1.0)
 	d.handbrake = false

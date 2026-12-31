@@ -127,6 +127,18 @@ func test_it_comes_round_the_corner_by_the_road() -> void:
 	assert_lt(cop.pos.distance_to(_town.him), 18.0)
 
 
+func test_two_that_come_in_a_line_stop_in_a_line() -> void:
+	_start(["--they-come-n45=on"], Vector2(120, 9))
+	var a: VehicleBody = _cop(Vector2(43, 6), Vector2.RIGHT)
+	var b: VehicleBody = _cop(Vector2(30, 6), Vector2.RIGHT)
+	var least: float = INF
+	for t: int in 600:
+		_play(1)
+		least = minf(least, a.pos.distance_to(b.pos))
+	assert_gt(least, 5.0, "never in each other")
+	assert_eq(_town.crews.size(), 2, "both crews are out")
+
+
 func test_it_goes_where_he_was_seen_last() -> void:
 	_start(["--they-come-n45=on"], Vector2(100, 9))
 	var cop: VehicleBody = _cop(Vector2(30, 6), Vector2.RIGHT)
