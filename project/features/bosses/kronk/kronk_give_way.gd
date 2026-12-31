@@ -21,7 +21,7 @@ const DEPTH_M: float = 0.5
 const RIVET_M: Vector2 = Vector2(0.4, 2.2)
 const CULT_M: Vector2 = Vector2(0.3, 1.8)
 ## Round Rivet's middle line (m): all of the bright paint gone, none of it gone.
-const ROUND_M: Vector2 = Vector2(0.9, 1.9)
+const ROUND_M: Vector2 = Vector2(1.0, 2.3)
 const NOWHERE: Vector4 = Vector4(-1.0e6, -1.0e6, -1.0e6, 1.0)
 
 ## A test or a dev scene pins the answer here: 1 on, 0 off, -1 = read the launch flags.

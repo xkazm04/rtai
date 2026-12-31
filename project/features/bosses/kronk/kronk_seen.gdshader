@@ -16,8 +16,8 @@ uniform float warm_hi = 0.60;   // ... above it hazard paint or a lamp
 // n45 kronk-scrap (kronk_give_way.gd): round Rivet the bright paint goes to plain soot.
 uniform vec4 him = vec4(-1000000.0, -1000000.0, -1000000.0, 1.0);  // his middle line on the canvas: feet end, head end
 uniform vec2 him_px = vec2(1.0, 1.0);  // this near to it all of it gives way, this far none
-uniform float give_lum = 0.42;  // the lightness that is left there, where the paint has more
-uniform float give_hot = 0.7;   // how much of the stripes and lamps goes
+uniform float give_lum = 0.34;  // the lightness that is left there, where the paint has more
+uniform float give_hot = 0.85;  // how much of the stripes and lamps goes
 
 varying vec4 tint;
 varying vec2 place;

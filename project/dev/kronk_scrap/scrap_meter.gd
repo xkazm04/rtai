@@ -9,6 +9,11 @@ const NEEDS_WINDOW: bool = true
 const ARENA: String = "res://dev/arena/arena.tscn"
 const TINT: Color = Color(0.1, 5.0, 0.1)
 const TOP_Z: int = 4000
+## A frame of its own this many ticks after Rivet worked Kronk's guard open (KronkGuardDrop).
+const DROP_AT: int = 6
+## And one, at most every AGAIN ticks, where something of Kronk's lies on Rivet or right behind him.
+const BAD: Array[String] = ["rivet_magnet_behind", "rivet_scrap_wrong"]
+const AGAIN: int = 400
 
 var _out: String = OS.get_environment("GTAI_KS_OUT")
 var _to: int = OS.get_environment("GTAI_KS_TO").to_int()
@@ -19,6 +24,7 @@ var _next: int = OS.get_environment("GTAI_KS_FROM").to_int()
 var _at: Array[int] = []
 var _game: ArenaGame = null
 var _busy: bool = false
+var _bad_from: int = 300
 var _rows: Array[Dictionary] = []
 var _cover: KronkCoverCount = KronkCoverCount.new()
 
@@ -48,9 +54,15 @@ func _process(_delta: float) -> void:
 	var at: int = _game.session.tick()
 	var view: KronkBodyView = _find(_game, KronkBodyView) as KronkBodyView
 	_cover.watch(view)
-	RenderingServer.render_loop_enabled = at >= _next - 30 and _left > 0
+	var fell: int = KronkGuardDrop.age(view.fight) if view != null else -1
+	var due: bool = at >= _next - 30 and _left > 0
+	RenderingServer.render_loop_enabled = due or fell >= 0
 	if at >= _to:
 		_finish()
+	elif fell == DROP_AT or _bad(at):
+		_busy = true
+		await _sample(at, view, "drop" if fell == DROP_AT else "bad")
+		_busy = false
 	elif at >= _next and _left > 0:
 		if view == null or view.arena == null:
 			return
@@ -60,24 +72,35 @@ func _process(_delta: float) -> void:
 		_next = _at.pop_front() if not _at.is_empty() else at + _every
 		_left -= 1
 		_busy = true
-		await _sample(at, view)
+		await _sample(at, view, "plain")
 		_busy = false
 
 
-func _sample(tick: int, view: KronkBodyView) -> void:
+func _bad(at: int) -> bool:
+	if at < _bad_from or not BAD.any(func(b: String) -> bool: return b in _cover.last):
+		return false
+	_bad_from = at + AGAIN
+	return true
+
+
+func _sample(tick: int, view: KronkBodyView, why: String) -> void:
 	var twin: RivetSeen = _find(_game, RivetSeen) as RivetSeen
 	var rig: CutRig = twin._rivet() if twin != null else null
 	if rig == null or not RivetFrames.drawn(rig):
 		return
 	get_tree().paused = true
+	RenderingServer.render_loop_enabled = true
 	var stem: String = _out.path_join("t%05d_" % tick)
 	var way: KronkGiveWay = view._seen.way
 	await _shot(stem + "on")
 	_dress(view, null)
 	await _shot(stem + "off")
+	view._ground.visible = false
+	await _shot(stem + "air")
 	view.modulate = TINT
 	await _shot(stem + "kro")
 	view.modulate = Color.WHITE
+	view._ground.visible = true
 	_tint_scrap(view, TINT)
 	await _shot(stem + "scr")
 	_tint_scrap(view, Color.WHITE)
@@ -88,7 +111,9 @@ func _sample(tick: int, view: KronkBodyView) -> void:
 	var row: Dictionary = {"tick": tick, "x": feet.x, "y": feet.y, "state": f.state, "t": f.t}
 	row["attack"] = String(f.attack.id) if f.attack != null else ""
 	row["gap_m"] = f.body.pos.distance_to(view.arena.rivet.pos)
+	row["why"] = why
 	row["cover"] = _cover.last
+	row["fell"] = KronkGuardDrop.age(f)
 	_rows.append(row)
 	get_tree().paused = false
 
@@ -111,6 +136,8 @@ func _rivet_alone(stem: String, twin: RivetSeen, rig: CutRig) -> void:
 func _dress(view: KronkBodyView, way: KronkGiveWay) -> void:
 	var seen: KronkSeen = view._seen
 	seen.way = way
+	KronkGiveWay.forced = int(way != null)
+	view.queue_redraw()
 	for i: int in 2:
 		seen.layers[-1 - i].visible = way != null
 	for n: Node2D in seen.layers:  # paused, nobody else redraws them

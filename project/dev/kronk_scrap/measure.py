@@ -29,14 +29,14 @@ def grow(mask, r):
 def one(d, row):
     x, y = int(row["x"]), int(row["y"])
     box = (max(x - 200, 0), max(y - 220, 0), min(x + 200, 1280), min(y + 120, 720))
-    pic = {k: Image.open(d / f"t{row['tick']:05d}_{k}.png").convert("RGB").crop(box) for k in ("off", "on", "kro", "scr", "riv_a", "riv_b")}
+    pic = {k: Image.open(d / f"t{row['tick']:05d}_{k}.png").convert("RGB").crop(box) for k in ("off", "on", "air", "kro", "scr", "riv_a", "riv_b")}
     riv = moved(pic["riv_a"], pic["riv_b"])
     ring = grow(riv, 12) & ~grow(riv, 2)
     scr = moved(pic["off"], pic["scr"])
-    kro = moved(pic["off"], pic["kro"]) & ~scr
+    kro = moved(pic["air"], pic["kro"]) & ~scr
     lit = {a: light(pic[a]) for a in ARMS}
     part = {"kronk": ring & kro, "scrap": ring & scr, "street": ring & ~kro & ~scr}
-    out = {"dir": d.name, "tick": row["tick"], "attack": row["attack"], "state": row["state"], "ring": int(ring.sum())}
+    out = {"dir": d.name, "tick": row["tick"], "why": row["why"], "attack": row["attack"], "state": row["state"], "ring": int(ring.sum())}
     for a in ARMS:
         me = np.median(lit[a][riv & (lit[a] > 18)])
         out[f"me_{a}"] = me
@@ -53,13 +53,14 @@ def main(dirs):
     rows = [one(Path(d), r) for d in dirs for r in json.loads((Path(d) / "rows.json").read_text())]
     for r in rows:
         print(" ".join(f"{k}={v:.0f}" if isinstance(v, float) else f"{k}={v}" for k, v in r.items()))
-    print(f"\n{len(rows)} frames; medians [worst tenth]")
-    for k in (*KINDS, "all"):
-        for what, bad in (("step", 10), ("lost", 90)):
-            for a in ARMS:
-                v = [r[f"{k}_{what}_{a}"] for r in rows if f"{k}_{what}_{a}" in r]
-                if v:
-                    print(f"{k} {what} {a}: {np.median(v):.1f} [{np.percentile(v, bad):.1f}] n={len(v)}")
+    for why in ("plain", "bad", "drop"):
+        some = [r for r in rows if r["why"] == why]
+        print(f"\n{why}: {len(some)} frames; medians [worst tenth]")
+        for k in (*KINDS, "all"):
+            for what, bad in (("step", 10), ("lost", 90)):
+                v = {a: [r[f"{k}_{what}_{a}"] for r in some if f"{k}_{what}_{a}" in r] for a in ARMS}
+                if v["off"]:
+                    print(f"{k} {what}: " + " -> ".join(f"{np.median(v[a]):.1f} [{np.percentile(v[a], bad):.1f}]" for a in ARMS) + f" n={len(v['off'])}")
     total = {}
     for d in dirs:
         for k, v in json.loads((Path(d) / "cover.json").read_text()).items():
