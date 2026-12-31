@@ -3,8 +3,8 @@ extends Node2D
 ## n45 wanted-sign (--wanted-sign-n45): the free-roam city says that Rivet is wanted. Quest 1 has
 ## its wanted signs under the headline; the city has no headline, so they hang on a small paper of
 ## their own in that corner (mounted by boot/roam_world.gd only). It comes down when he is wanted,
-## nods once when the level changes, goes thin while no police see him (CityHeat.seen: the time in
-## which the level cools) and leaves when it is over. It steps on the stage's tick. View only.
+## nods once when the level changes, goes thin when he is getting away (the level has been cooling
+## for a while: CityHeat.held) and leaves when it is over. It steps on the stage's tick. View only.
 
 const FLAG: String = "--wanted-sign-n45"
 const LABEL_KEY: StringName = &"HUD__WANTED"
@@ -24,16 +24,17 @@ const NOD_TICKS: int = 28
 const NOD_PX: float = 18.0
 const NOD_TILT: float = 0.05
 const POP_K: float = 0.4
-## Unseen for this long it goes thin; one look at him makes it solid again.
-const UNSEEN_TICKS: int = 45
+## Hunted by nobody for this long it goes thin; one look at him makes it solid again. A level falls
+## in 10 to 25 s: in a chase by car the police lose him for up to 4.5 s and still come.
+const UNSEEN_TICKS: int = 300
 ## Only the paper goes this thin; the word and the signs on it stay readable.
 const THIN_A: float = 0.45
 const SIGN_A: float = 0.8
 const THIN_WAY_TICKS: float = 12.0
 
-## The level now, whether police see him, the stage's tick; who is under a rect (HudSeeCalm).
+## The level now, whether they hunt him, the stage's tick; who is under a rect (HudSeeCalm).
 var level_of: Callable = func() -> int: return 0
-var seen_of: Callable = func() -> bool: return false
+var hunted_of: Callable = func() -> bool: return false
 var tick_of: Callable = func() -> int: return 0
 var under_of: Callable = func(_paper: Rect2) -> Vector2: return Vector2(INF, 0.0)
 ## A headline is up: the signs hang under it, as in quest 1.
@@ -86,8 +87,8 @@ func nodding() -> bool:
 	return _nod > 0
 
 
-## `ticks` of the stage on: the level `now`, and whether police see him.
-func step(now: int, seen: bool, ticks: int) -> void:
+## `ticks` of the stage on: the level `now`, and whether they hunt him.
+func step(now: int, hunted: bool, ticks: int) -> void:
 	_nod = maxi(_nod - ticks, 0)
 	_over = maxi(_over - ticks, 0)
 	if now != level:
@@ -95,11 +96,11 @@ func step(now: int, seen: bool, ticks: int) -> void:
 		_nod = NOD_TICKS
 		_over = OVER_TICKS if now == 0 else 0
 		level = now
-	_unseen = 0 if seen else _unseen + ticks
+	_unseen = 0 if hunted else _unseen + ticks
 	var hang: bool = level > 0 or _over > 0
 	var way: float = float(ticks) / (IN_TICKS if hang else OUT_TICKS)
 	presence = move_toward(presence, 1.0 if hang else 0.0, way)
-	# A change is always told solid, also one that comes because nobody sees him.
+	# A change is always told solid, also one that comes because he got away.
 	var faint: bool = _unseen >= UNSEEN_TICKS and _nod == 0 and level > 0
 	var step_a: float = (1.0 - THIN_A) * float(ticks) / THIN_WAY_TICKS
 	thin = move_toward(thin, THIN_A if faint else 1.0, step_a)
@@ -131,9 +132,9 @@ func _process(_delta: float) -> void:
 	var ticks: int = maxi(now - _tick, 0) if _tick >= 0 else 0
 	_tick = now
 	var level_now: int = level_of.call()
-	var seen: bool = seen_of.call()
+	var hunted: bool = hunted_of.call()
 	var headline: bool = headline_of.call()
-	step(level_now, seen, ticks)
+	step(level_now, hunted, ticks)
 	visible = shown() and not headline
 	if not visible:
 		see.reset()

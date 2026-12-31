@@ -128,10 +128,15 @@ static func _wanted_sign(r: RoamWorld, overlays: CombatOverlays) -> void:
 	var sign_up: HudWanted = HudWanted.mount(r.view.hud_view, heat.meter.max_level, still)
 	if sign_up == null:
 		return
-	sign_up.level_of = func() -> int: return heat.meter.level
-	sign_up.seen_of = func() -> bool: return heat.seen
+	feed_sign(sign_up, heat)
 	sign_up.tick_of = overlays.tick_of
 	sign_up.under_of = HudSeeCalm.watcher(r.stage.arena, r.view.cast_view, Ink.PX_PER_M)
+
+
+## The paper asks what the level itself asks: thin says that the level cools.
+static func feed_sign(sign_up: HudWanted, heat: CityHeat) -> void:
+	sign_up.level_of = func() -> int: return heat.meter.level
+	sign_up.hunted_of = func() -> bool: return heat.held
 
 
 ## The city's characters: the cast draws Rivet, so the city's rig of him stands down.

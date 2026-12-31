@@ -74,6 +74,14 @@ func test_thin_only_after_a_while_unseen_and_solid_at_a_change() -> void:
 	assert_almost_eq(w.thin, 1.0, 0.001)
 
 
+func test_a_gap_in_a_chase_by_car_is_no_escape() -> void:
+	var w: HudWanted = _sign()
+	_run(w, 3, true, 100)
+	_run(w, 3, false, 270)  # the longest one counted, seed 4
+	assert_eq(w.thin, 1.0)
+	assert_lt(HudWanted.UNSEEN_TICKS, 600, "thin before the quickest level falls")
+
+
 func test_a_held_frame_moves_nothing() -> void:
 	var w: HudWanted = _sign()
 	_run(w, 2, true, 14)
