@@ -117,9 +117,11 @@ func _boss_pair(tick: int, k: int) -> Vector2i:
 		if rig.actor_id == f.body.id:
 			feet = _metres(rig)
 			z = RigDepthSort.eff_z(rig)
+	var on_car: bool = f.moves is KingMoves and KingBeats.riding(f)
+	if on_car:  # he is drawn on the roof (measured on film: his crown is 4.7 m over his point)
+		feet.y -= KingCarStack.ROOF_M
 	var box: Rect2 = Rect2(feet - Vector2(size.x * 0.5, size.y), size)
 	var share: float = _cards.share(k, box)
-	var on_car: bool = f.moves is KingMoves and KingBeats.riding(f)
 	var side: int = _side(car, f.body.pos) if not on_car else _side_hull(car, f)
 	if on_car:
 		_throne(tick, k, car, side)
@@ -183,4 +185,5 @@ static func _side_hull(car: DoctorThing, f: BossFight) -> int:
 	x = (x + clampf(own.pos.x, car.pos.x - 2.0, car.pos.x + 2.0)) * 0.5
 	var mine: Vector2 = OrderTally.edges(own, x)
 	var its: Vector2 = OrderTally.edges(car, x)
-	return int(mine.x > its.y - 0.1) - int(mine.y < its.x + 0.1)
+	var side: int = int(mine.x > its.y - 0.1) - int(mine.y < its.x + 0.1)
+	return side if side != 0 else int(signf(own.pos.y - car.pos.y))  # they touch

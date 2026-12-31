@@ -44,7 +44,8 @@ static func thing(id: int, at: Vector2, head: Vector2, half: Vector2, tall: floa
 	return t
 
 
-## True when `a` stands nearer the camera (south) than `b`: by the line that parts them best.
+## True when `a` stands nearer the camera (south) than `b`: by the line that parts them best; two
+## cars that stand in one another (no line does): by their middles.
 static func nearer(a: Thing, b: Thing) -> bool:
 	var d: Vector2 = a.frame.origin - b.frame.origin
 	var most: float = -INF
@@ -56,7 +57,7 @@ static func nearer(a: Thing, b: Thing) -> bool:
 		if gap > most:
 			most = gap
 			south = d.dot(n) * n.y
-	return south > 0.0
+	return south > 0.0 if most > 0.0 else d.y > 0.0
 
 
 func solve(push: bool) -> void:

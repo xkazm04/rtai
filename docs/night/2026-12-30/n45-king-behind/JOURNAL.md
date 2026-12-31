@@ -9,3 +9,10 @@
 - **What will be different:** every car, body and the King's car is ordered by where it stands on the ground, by the
   outline of both, not by a box round the middle. One can tell by a count of the drawn picture: body ticks painted on
   the wrong side of a car, and wind-ups among them.
+- **02:20 The count, King, seed 5:** the stretch of look-whole's film, 156 body ticks, all of them "stands before, is painted
+  under". With the switch 0. Not one wind-up was rightly hidden by a car he truly stands behind, so no see-through arm was built.
+- **02:47 The counter was blind to half of it.** The film showed his face covered from tick 2800, the counter said so from 2863:
+  he is drawn a roof's height above his point. Mended; the numbers before that are not used in the report.
+- **03:01 My first form had a fault of its own.** Where his car stands *in* a sedan, the best parting line picked a side at random:
+  341 ticks "behind but over" and 179 "before but under" in eight fights. Now two that overlap go by their middles: 3 and 10
+  ticks in seven fights. It was measured again in that last form.

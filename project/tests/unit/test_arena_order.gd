@@ -72,8 +72,14 @@ func test_a_boss_with_a_floor_of_his_own_is_lifted_when_rivet_stands_behind_the_
 
 func test_nearer_follows_the_outline_of_a_turned_car() -> void:
 	var car: ArenaOrder.Thing = _king(Vector2.ZERO, Vector2(1.0, 1.0))
-	assert_true(ArenaOrder.nearer(_man(1, Vector2(-2.5, -0.2)), car), "south-west of its flank")
-	assert_false(ArenaOrder.nearer(_man(1, Vector2(2.5, 0.2)), car), "north-east of it")
+	assert_true(ArenaOrder.nearer(_man(1, Vector2(-2.9, -0.3)), car), "south-west of its flank")
+	assert_false(ArenaOrder.nearer(_man(1, Vector2(2.9, 0.3)), car), "north-east of it")
+
+
+func test_two_cars_in_one_another_go_by_their_middles() -> void:
+	var sedan: ArenaOrder.Thing = _car(Vector2.ZERO)
+	assert_true(ArenaOrder.nearer(_king(Vector2(2.4, 0.6), Vector2(1.0, 1.0)), sedan))
+	assert_false(ArenaOrder.nearer(_king(Vector2(2.4, -0.6), Vector2(1.0, 1.0)), sedan))
 
 
 func test_nobody_near_leaves_the_car_over_the_actors() -> void:
@@ -82,3 +88,26 @@ func test_nobody_near_leaves_the_car_over_the_actors() -> void:
 	assert_eq(o.step[1], 0)
 	assert_eq(o.car_at(Vector2(0.2, 0.0)), 0)
 	assert_eq(o.car_at(Vector2(5.0, 0.0)), -1)
+
+
+func test_the_switch_is_off_until_asked_for() -> void:
+	assert_false(ArenaDepth.on())
+	ArenaDepth.forced = 1
+	assert_true(ArenaDepth.on())
+	ArenaDepth.forced = -1
+
+
+func test_a_body_keeps_its_level_when_it_is_moved_past_the_cars() -> void:
+	var depth: ArenaDepth = autofree(ArenaDepth.new())
+	var rig: CutRig = autofree(CutRig.new())
+	rig.z_index = RigDepthSort.STEP
+	var man: ArenaOrder.Thing = _man(1, Vector2.ZERO)
+	depth.order.step[1] = 0
+	assert_eq(depth._rig_z(rig, man), RigDepthSort.STEP, "nothing to do")
+	depth.order.step[1] = 1
+	var over: int = RenderLayers.z(&"actors") + depth._rig_z(rig, man)
+	assert_gt(over, RenderLayers.z(&"vehicles"))
+	assert_lt(over + 2 * RigDepthSort.STEP, RenderLayers.z(&"roof_occluders"))
+	depth.order.step[1] = -1
+	var under: int = RenderLayers.z(&"actors") + depth._rig_z(rig, man) + RigDepthSort.STEP - 1
+	assert_lt(under, RenderLayers.z(&"actors") - 1 + KingCarStack.BEHIND_Z)
