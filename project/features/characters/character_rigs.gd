@@ -115,9 +115,10 @@ static func rate_of(r: int, view_zoom: float = 1.0) -> int:
 
 
 ## A row the host is about to put. n45 (--free-spot-n45): somebody new, whom no crowd draws, is
-## picked at once (an officer turning from crowd into fighter was gone until the next pick).
-func meet(known: bool) -> void:
-	if not known and _hold:
+## picked at once (an officer turning from crowd into fighter was gone until the next pick); so is
+## anybody the host is `sure` nothing else draws.
+func meet(known: bool, sure: bool = false) -> void:
+	if not known and (_hold or sure):
 		_select_in = 0
 
 

@@ -127,6 +127,23 @@ func test_city_foot_pass_replaces_the_standing_row_only_during_the_walk() -> voi
 	assert_false(view.walking())
 
 
+func test_a_figure_drawn_elsewhere_gets_out_without_a_second_one() -> void:
+	var canvas: CanvasLayer = add_child_autofree(CanvasLayer.new())
+	var slot: RigSlot = RigSlot.new()
+	view.attach(slot, svc)
+	canvas.add_child(slot)
+	svc.doors.enabled = false
+	assert_eq(svc.try_enter(svc.world.player_pos()), car.id)
+	assert_false(VehicleDoorView.on_foot(slot.rig_for, _put, 0, 1, false))
+	assert_eq(positions.size(), 1, "he walks in")
+	assert_false(VehicleDoorView.on_foot(slot.rig_for, _put, 0, 40, false))
+	positions.clear()
+	assert_ne(svc.exit(), car.pos)
+	assert_false(VehicleDoorView.on_foot(slot.rig_for, _put, 0, 41, false))
+	assert_true(positions.is_empty(), "the stage's figure stands at the door already")
+	assert_false(view.walking())
+
+
 func test_detaching_an_old_view_leaves_the_new_canvas_owner_attached() -> void:
 	var canvas: CanvasLayer = add_child_autofree(CanvasLayer.new())
 	var first: Node = Node.new()
