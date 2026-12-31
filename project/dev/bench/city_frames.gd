@@ -12,6 +12,7 @@ extends Node
 ## --cut=<tick>:<slot>,.. has --swaps cut these out too.
 ## --spans / --frames / --shots as in street_frames, from the first second on; --hashes=<file>
 ## writes the state hash of every second; --systems=<json> times the sim system by system.
+## --wanted-at=<tick>:<level>,.. sets the wanted level at these ticks (hud_wanted.gd's film).
 ## Usage: node tools/dev/run.mjs project/dev/bench/city_frames.tscn -- --drive=chase --seed=1
 ##   --drive-seconds=30 --drive-heat=3 --spans=<json>
 
@@ -31,7 +32,8 @@ const KNOWN_FLAGS: PackedStringArray = [
 	"--strike",
 	"--bodies",
 	"--one-drawing",
-	"--cut"
+	"--cut",
+	"--wanted-at"
 ]
 const MAIN: String = "res://boot/main.tscn"
 const BENCH_WORLD: Script = preload("res://dev/bench/bench_world.gd")
@@ -108,11 +110,21 @@ func _process(_delta: float) -> void:
 		and _driver.tally.outcome == "running"
 	):
 		_chase()
+	if _args.has("--wanted-at") and _heat != null:
+		_wanted_at(now)
 	if _args.has("--hashes") and now % SimClock.TICK_RATE == 0:
 		@warning_ignore("return_value_discarded")
 		_hashes.append("%d %s" % [now, _world.loop().state_hash()])
 	if now >= _end:
 		_finish()
+
+
+func _wanted_at(now: int) -> void:
+	for pair: String in _args.text("--wanted-at").split(",", false):
+		if pair.get_slice(":", 0).to_int() == now:
+			_heat.last_seen = _world.vehicles.world.player_pos()
+			_heat.ever_seen = true
+			_heat.meter.set_level(pair.get_slice(":", 1).to_int())
 
 
 ## As a witnessed kill does; again whenever it drops, so 30 s are 30 s of chase.

@@ -326,6 +326,9 @@ msgstr "RIVET"
 msgid "HUD__VITALS_REPAIR"
 msgstr "REPAIRING"
 
+msgid "HUD__WANTED"
+msgstr "WANTED"
+
 msgid "PROLOGUE__EXPOSED"
 msgstr "Mulroney is exposed"
 
