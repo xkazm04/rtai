@@ -8,6 +8,8 @@ extends RefCounted
 ## No ring, disc or edge marks the reach. Rivet is thrown away from it, not along Krump's aim.
 
 const FLAG: String = "--shell-shadow-n45"
+## The grit before the shell lands tells by an area: held off by the owner (31 December).
+const GRIT_FLAG: String = "--shell-grit-n45"
 ## The case, as shares of its reach: 1.15 m across and 3.1 m long for the first shell.
 const WIDE_K: float = 0.32
 const LONG_K: float = 0.86
@@ -67,7 +69,7 @@ static func earth(at: Vector2, reach: float, age: float) -> PackedVector2Array:
 func fall(ci: CanvasItem, at: Vector2, k: float, r: float, tick: int) -> void:
 	var dark: Color = Color(KrumpDraw.INK, 0.12 + 0.4 * k)
 	ci.draw_circle(at, r * KrumpTells.SHADOW_K * (0.3 + 0.7 * k), dark)
-	if k > GUST_AT:
+	if k > GUST_AT and LaunchArgs.on(GRIT_FLAG):
 		_gust(ci, at, smoothstep(GUST_AT, 0.75, k), r, tick)
 	_case(ci, at + Vector2(0.0, -KrumpTells.FALL_M * (1.0 - k) * KrumpDraw.PX), r)
 

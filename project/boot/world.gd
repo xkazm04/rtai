@@ -62,7 +62,7 @@ func _register_features(with_views: bool) -> void:
 	vehicles = VehicleService.new()
 	add_system(vehicles)
 	var vworld: CityVehicleWorld = CityVehicleWorld.new(city)
-	vworld.yield_to_rivet = LaunchArgs.has("--traffic-yields")  # d9 seams: Call 4 (dev, filming)
+	vworld.yield_to_rivet = LaunchArgs.on("--cars-brake-n45") or LaunchArgs.has("--traffic-yields")
 	vehicles.world = vworld
 	var heat: CityHeat = HeatZoneCue.track(CityChase.heat(city, vehicles))  # n18 heat
 	add_system(heat)  # after city + vehicles

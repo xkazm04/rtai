@@ -6,27 +6,61 @@ const SHIPPED_N45: Array[String] = [
 	"armed-body",
 	"bar-clear",
 	"blade-swing",
+	"block-men",
+	"body-jumps",
 	"boss-beat",
 	"bystander-steps",
+	"car-loose",
+	"cars-brake",
+	"chase-bites",
 	"chase-clean",
 	"cop-low",
+	"crowd-upright",
+	"cruiser-loose",
 	"cult-walk",
+	"dead-linger",
+	"foot-hunt",
 	"free-spot",
 	"guard-poses",
 	"guard-room",
 	"gunner-tell",
+	"guns-all",
+	"his-car",
+	"hit-felt",
 	"kings-men",
+	"kronk-scrap",
 	"kronk-seen",
 	"kronk-sweep",
+	"krump-call",
+	"krump-look",
+	"no-boards",
+	"painted-neck",
+	"riot-mill",
 	"road-ahead",
 	"roam-health",
+	"roll-fire",
+	"rounds-seen",
+	"same-size",
+	"servo-look",
+	"servo-slam",
+	"shell-shadow",
+	"shield-true",
 	"small-faults",
+	"sound-gaps",
+	"stall-roof",
+	"stop-turn",
 	"street-wrecks",
+	"stumble",
+	"swing-back",
+	"they-come",
+	"told-down",
 	"torque-pin",
 	"torque-walk",
 	"torque-walls",
 	"traffic",
 	"walk-in",
+	"wanted-sign",
+	"war-stomp",
 	"whole-body"
 ]
 
@@ -59,7 +93,8 @@ func test_a_launch_reads_the_mends_and_records_them() -> void:
 	LaunchArgs.parse([])
 	for id: String in SHIPPED_N45:
 		assert_true(LaunchArgs.on("--%s-n45" % id), id)
-	assert_false(LaunchArgs.on("--stumble-n45"))
+	assert_false(LaunchArgs.on("--king-behind-n45"))
+	assert_false(LaunchArgs.on("--shell-grit-n45"))
 	for flag: String in ["--street-wrecks-n45=on", "--torque-walls-n45=on", "--walk-in-n45=on"]:
 		assert_has(ReplayLog.launch_flags(), flag)
 	for night: String in ["--n45=off", "--n44=on"]:
@@ -74,9 +109,10 @@ func test_n45_on_adds_the_other_lanes_and_builds_on_n44() -> void:
 	var out: PackedStringArray = NightUmbrella.expand(
 		PackedStringArray(["--n45=on", "--traffic-n45=off"])
 	)
-	for want: String in ["--n44=on", "--n43=on", "--stumble-n45=on", "--traffic-n45=off"]:
+	for want: String in ["--n44=on", "--n43=on", "--king-behind-n45=on", "--traffic-n45=off"]:
 		assert_has(out, want)
 	assert_has(out, "--walk-in-n45=on")
 	assert_has(out, "--slide-n44=off")
+	assert_has(out, "--shell-grit-n45=off", "held: no area shown before a blow")
 	assert_has(out, "--painted-neck-n45=on")
 	assert_eq(NightUmbrella.expand(out), out)

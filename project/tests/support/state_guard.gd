@@ -5,6 +5,48 @@ extends RefCounted
 ## gut_pre_run takes a baseline after its own setup and diffs it after every script: each
 ## difference is one `LEAK <what>` string. Phase 1 reports only; restore() puts the baseline back.
 
+## What the comparison profile of gut_pre_run writes into a tape's head.
+const COMPARISON: Array[String] = [
+	"--block-men-n45=off",
+	"--boss-beat-n45=off",
+	"--bossmind-n43=off",
+	"--car-loose-n45=off",
+	"--cars-brake-n45=off",
+	"--chase-bites-n45=off",
+	"--chase-clean-n45=off",
+	"--conductor-n43=off",
+	"--cop-low-n45=off",
+	"--cruiser-loose-n45=off",
+	"--foot-hunt-n45=off",
+	"--free-spot-n45=off",
+	"--guard-room-n45=off",
+	"--hunt-n43=off",
+	"--hunters-n43=off",
+	"--impact-n44=off",
+	"--meter-n41=off",
+	"--mind-n42=off",
+	"--n41=off",
+	"--n42=off",
+	"--n43=off",
+	"--n44=off",
+	"--relay-n41=off",
+	"--riot-mill-n45=off",
+	"--road-ahead-n45=off",
+	"--run-n43=off",
+	"--servo-look-n45=off",
+	"--small-faults-n45=off",
+	"--solid-n44=off",
+	"--squad-n41=off",
+	"--street-wrecks-n45=off",
+	"--swing-back-n45=off",
+	"--they-come-n45=off",
+	"--torque-pin-n45=off",
+	"--torque-walls-n45=off",
+	"--traffic-n45=off",
+	"--turns-n44=off",
+	"--walk-in-n45=off"
+]
+
 var actions: Dictionary[StringName, int] = {}
 var view_id: StringName = &""
 var view_revision: int = 0
@@ -17,36 +59,7 @@ var _events: Dictionary[StringName, Array] = {}
 
 ## Expected simulation header for the explicit comparison profile in gut_pre_run.
 static func comparison_flags(extra: Array[String] = []) -> Array[String]:
-	var flags: Array[String] = [
-		"--boss-beat-n45=off",
-		"--bossmind-n43=off",
-		"--chase-clean-n45=off",
-		"--conductor-n43=off",
-		"--cop-low-n45=off",
-		"--free-spot-n45=off",
-		"--guard-room-n45=off",
-		"--hunt-n43=off",
-		"--hunters-n43=off",
-		"--impact-n44=off",
-		"--meter-n41=off",
-		"--mind-n42=off",
-		"--n41=off",
-		"--n42=off",
-		"--n43=off",
-		"--n44=off",
-		"--relay-n41=off",
-		"--road-ahead-n45=off",
-		"--run-n43=off",
-		"--small-faults-n45=off",
-		"--solid-n44=off",
-		"--squad-n41=off",
-		"--street-wrecks-n45=off",
-		"--torque-pin-n45=off",
-		"--torque-walls-n45=off",
-		"--traffic-n45=off",
-		"--turns-n44=off",
-		"--walk-in-n45=off"
-	]
+	var flags: Array[String] = COMPARISON.duplicate()
 	flags.append_array(extra)
 	flags.sort()
 	return flags
