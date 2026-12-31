@@ -121,7 +121,7 @@ func muzzle_m(id: StringName) -> Vector2:
 
 
 func muzzle_fx(id: StringName) -> StringName:
-	return _row(id).muzzle_fx
+	return &"" if RollFire.tumbles() else _row(id).muzzle_fx  # n45: no flash from empty hands
 
 
 func projectile_fx(id: StringName) -> StringName:
