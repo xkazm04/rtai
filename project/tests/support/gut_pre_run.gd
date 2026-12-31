@@ -24,7 +24,17 @@ func run() -> void:
 		var runner: GutMain = gut
 		@warning_ignore("return_value_discarded")
 		runner.end_test.connect(_restore_controls.bind(mode))
+	_no_keys_yet()
 	_watch_leaks()
+
+
+## n45: the game puts its keys into the InputMap at boot (LaunchArgs). A test starts without them,
+## as it always did, and its own session installs them; test_first_word.gd holds the boot.
+func _no_keys_yet() -> void:
+	for row: Dictionary in PlayerActions.shipped().rows:
+		var id: StringName = StringName(str(row["id"]))
+		if InputMap.has_action(id):
+			InputMap.erase_action(id)
 
 
 func _watch_leaks() -> void:

@@ -93,7 +93,7 @@ func step(stage: ArenaStage, tick: int) -> void:
 ## Draws the launch's weapon for a bot; a player is told once where the wheel has put it.
 func _give(stage: ArenaStage, tick: int) -> void:
 	var carry: RivetCarry = stage.pilot.carry if stage.pilot != null else null
-	if carry == null or _arena.rivet.weapon == weapon:
+	if _arena == null or carry == null or _arena.rivet.weapon == weapon:
 		return
 	var slot: int = carry.slot_of(weapon)
 	if _bot and slot >= 0 and tick < GIVEN_TICKS:

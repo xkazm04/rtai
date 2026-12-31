@@ -17,15 +17,19 @@ var _raw: RegEx = RegEx.create_from_string(RAW)
 
 func after_each() -> void:
 	SettingsStore.shared().override(&"ux_title", false)
-	PlayerActions.shipped().install()
+	_no_keys()  # as every test starts (gut_pre_run.gd)
 
 
-## The InputMap as a fresh engine has it, then the boot autoload once more.
-func _boot() -> void:
+func _no_keys() -> void:
 	for row: Dictionary in PlayerActions.shipped().rows:
 		var id: StringName = StringName(str(row["id"]))
 		if InputMap.has_action(id):
 			InputMap.erase_action(id)
+
+
+## The InputMap as a fresh engine has it, then the boot autoload once more.
+func _boot() -> void:
+	_no_keys()
 	assert_false(InputMap.has_action(&"melee"), "a fresh engine has no gameplay action")
 	var script: GDScript = load("res://boot/launch_args.gd")
 	var boot: Node = script.new()
