@@ -1607,3 +1607,4 @@
 {"branch":"n45-war-stomp","date":"2026-12-31","file":"project/dev/war_stomp","from":0,"metric":"dev_loc","reason":"n45 war-stomp: the counting scene places its own machine","to":129}
 {"branch":"n45-war-stomp","date":"2026-12-31","file":"project/dev/war_stomp","from":0,"metric":"dev_loc","reason":"n45 war-stomp: the counting scene works in survival's yard","to":135}
 {"branch":"n45-sound-gaps","date":"2026-12-31","file":"project/dev/sound_count","from":0,"metric":"dev_loc","reason":"n45 sound-gaps: a dev counter of what is seen beside what is heard (dev/sound_count), kept until 2027-01-31","to":409}
+{"branch":"n45-hit-felt","date":"2026-12-31","file":"project/dev/hit_felt","from":0,"metric":"dev_loc","reason":"n45 hit-felt: a dev counter of the hits on Rivet beside what answered them (dev/hit_felt), kept until 2027-01-31, and its line in the arena","to":222}

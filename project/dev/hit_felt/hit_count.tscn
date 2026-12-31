@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://dev/hit_felt/hit_count.gd" id="1_count"]
+
+[node name="HitCount" type="Node"]
+script = ExtResource("1_count")
