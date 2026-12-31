@@ -15,7 +15,7 @@ off        wanted 3 n 13 | near15 med 0.4 never 0 >10s 2 | fight med 2.7 never 1
 - The first form took in every passing police car while the pack had room: 119 officers got out in thirty chases, 77 before. Now one stops only while no crew is with him.
 - A car that already stood 24 m off in plain sight set out again, hit something, and its officers came five seconds later than before. A car that slow and that near stays, as today.
 - The crew's one second of standing began again when he left his car. It goes on counting now.
-- Two cars that came in a line stopped in each other (seed 38, all switches on). The second brakes for the first now.
+- Two cars that came in a line stopped in each other (seed 38, all switches on). A rule that the second brakes for the first cured it (`eed5b229a`), but it was not counted on all seeds in time and went back.
 
 ## Whose the passing car is
 Chase seed 5, wanted 2: a police car of the city's own street traffic, not one of the hunters. It passes him at 8 m (centre to centre) with 17 m/s. The hunting car stands 67 m off, wedged: with the switch on it pushes at 0.1 m/s and gets nowhere, because only `--cruiser-loose-n45` lets a car back out. So in a normal launch it is the passing car that comes, not the hunter.
