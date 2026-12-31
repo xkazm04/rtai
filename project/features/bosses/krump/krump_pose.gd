@@ -65,6 +65,9 @@ static func charges(a: BossAttack) -> bool:
 func _tell(f: BossFight, scale: float) -> void:
 	var k: float = clampf(float(f.t) / float(maxi(f.attack.windup, 1)), 0.0, 1.0)
 	k = k * k * (3.0 - 2.0 * k)
+	if KrumpCall.calling(f):  # n45: he draws himself up on the spot, he does not coil
+		squash = -KrumpCall.STRETCH * k
+		return
 	if stomps(f.attack):
 		up = STOMP_UP_M * scale * k
 		return

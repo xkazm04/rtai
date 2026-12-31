@@ -2,14 +2,12 @@ class_name KrumpBodyView
 extends BossView
 ## General Krump in the arena (found by BossView.make at this path). The SUIT has its own
 ## sheets since n38 (KrumpSuitSheet: walk, attack poses, stagger, wreck; the medal shield is
-## drawn on its arm); the GENERAL has his own since n37 (KrumpGeneral). Both stand on the floor
-## through KrumpGait and throw their blows with KrumpPose; KrumpFloor draws the shadow, dust and
-## marks under him, KrumpEject the eject, KrumpTells his own marks (zones on) or the body tells
-## (zones off). Render only (SIM-03).
+## drawn on its arm); the GENERAL has his own since n37 (KrumpGeneral). KrumpGait stands them on the
+## floor, KrumpPose throws their blows, KrumpFloor draws what lies under him, KrumpEject the eject,
+## KrumpTells his marks (zones on) or the body tells (zones off). Render only (SIM-03).
 
 const COLS: int = 5
-## The suit's drawn height (m, about three Rivets).
-const SUIT_CELL_M: float = KrumpSuitSheet.CELL_M
+const SUIT_CELL_M: float = KrumpSuitSheet.CELL_M  # the suit's drawn height: about three Rivets
 ## How high each body rides mid-step and at full lift (m), and how far it leans (rad).
 const SUIT_RIDE: Vector3 = Vector3(0.16, 0.6, 0.09)
 const MAN_RIDE: Vector3 = Vector3(0.05, 0.4, 0.2)
@@ -32,6 +30,7 @@ var _tells: KrumpTells = KrumpTells.new()  # n38: zones on, or the body tells
 var _floor: KrumpFloor = KrumpFloor.new()
 var _look: KrumpLook = KrumpLook.new()  # n45: the side he shows, his feet after a blow
 var _arm: KrumpMedalArm = KrumpMedalArm.new()  # the medal shield on his fist
+var _call: KrumpCall = KrumpCall.new()  # n45: the flare he calls the shells with
 var _tint: Color = Color.WHITE
 var _tick: int = -1
 var _stomped: bool = false
@@ -120,7 +119,9 @@ func _draw_body() -> void:
 	var cell: Vector2i = KrumpSuitSheet.cell(fight, m.gait.frame(), parried, _look.going)
 	_suit.weigh(fight, parried or KrumpWeight.thrown(cell))  # n43
 	_suit.bend = BossThrow.bend(fight, stance)  # n39 r2: thrown back, folded by the counter
-	_suit.draw(_body, b.pos + BossThrow.shove_m(fight, stance), _look.facing, cell, _tint)
+	var at: Vector2 = b.pos + BossThrow.shove_m(fight, stance)
+	_suit.draw(_body, at, _look.facing, cell, _tint)
+	_call.draw(_body, fight, KrumpCall.hand(_suit, at, _look.facing, cell))
 	if flash:
 		_paint.spark(_body, _arm.met(m.shield.last_at))
 	_paint.swing(_body, fight, SUIT_CELL_M)

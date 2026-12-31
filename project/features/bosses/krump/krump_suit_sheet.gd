@@ -108,7 +108,7 @@ static func _own(f: BossFight, a: BossAttack) -> Vector2i:
 	var held: bool = f.state == BossFight.State.RECOVER and f.t <= HOLD_TICKS
 	var striking: bool = f.state == BossFight.State.ACTIVE or held
 	if a.id == KrumpMoves.AIRSTRIKE and (f.state == BossFight.State.WINDUP or striking):
-		return Vector2i(Sheet.ACTS, Act.POINT)
+		return KrumpCall.cell(f)
 	if f.state == BossFight.State.WINDUP:
 		if KrumpPose.charges(a):
 			return Vector2i(Sheet.TELLS, Tell.BRACE)
@@ -132,7 +132,7 @@ static func strike_cell(f: BossFight) -> Vector2i:
 		return Vector2i(Sheet.MOVES, Move.PUNCH)
 	if KrumpPose.stomps(f.attack):
 		return Vector2i(Sheet.ACTS, Act.STOMP_DOWN)
-	return Vector2i(Sheet.ACTS, Act.CHARGE) if KrumpPose.charges(f.attack) else NO_CELL
+	return Vector2i(Sheet.ACTS, Act.CHARGE) if KrumpPose.charges(f.attack) else KrumpCall.goal(f)
 
 
 ## n43 weight: his beat, and the cell he is about to strike in.
