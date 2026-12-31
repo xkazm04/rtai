@@ -51,7 +51,7 @@ Seed 1, survival's yard, the machine's own brain, Rivet standing 2.3 m beside it
 - The reader **does not** see an improvement in whether a blow comes: he read the ring before and reads the leg now. The gain is that the marks are not needed.
 - The stills are of a clear yard. Nobody was asked about a crowd.
 - "First sign" counts a lean over 0.03 rad, a height changed by 3 %, or the raised-leg drawing. The older weight pass may stir the body a little sooner on both sides.
-- Rivet stood on twelve sides, but the machine hardly turns between stomps, so most of the twelve show it from the same side.
+- Rivet stood on twelve sides, but the machine hardly turns between stomps: the stills I looked at all show it from the same side.
 - Other lanes were running. I measured no frame times.
 
 ## Checks
@@ -59,7 +59,7 @@ All with the final code:
 - **Lint:** all 24 checks pass (commit hook, full). Once, under load, the tool test `kill_reel_scout.break` failed; alone it passes 11 of 11.
 - **Unit:** 60 passed, none failed, over 8 files: the new `test_war_stomp` (6 tests), `test_crowd_readback`, the flag registry, the walker, its card, weight,
   parry, areas. Before the last change to the dust, 99 passed over 15 files.
-- **Scenarios:** `enemy_waves` and `street_wave` pass. No quest scenario: I did not check whether a quest fields a war machine; off, nothing changes for one.
+- **Scenarios:** `enemy_waves` and `street_wave` pass. No quest scenario: no quest, mission, campaign or boot file names the war machine.
 - The full suites were not run, as told.
 
 ## Written outside my own folders
