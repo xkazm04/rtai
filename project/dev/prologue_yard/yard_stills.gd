@@ -35,7 +35,8 @@ func _ready() -> void:
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_window().size = SIZE
 	ViewMode.select("tilt" if args.text("--tilt") == "55" else "tilt70")
-	LaunchArgs.parse(["--seed=7", "--yard-dressing=" + args.text("--dressing")])
+	var line: PackedStringArray = ["--seed=7", "--yard-dressing=" + args.text("--dressing")]
+	LaunchArgs.parse(OS.get_cmdline_user_args() + line)
 	_game = preload("res://boot/prologue/prologue.tscn").instantiate()
 	add_child(_game)
 	_game.world.set_process(false)

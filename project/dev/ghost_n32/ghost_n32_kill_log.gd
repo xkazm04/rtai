@@ -21,6 +21,7 @@ var _ghosts: GhostPilot = null
 func run_seed(seed_id: int, profile: StringName, waves_cap: int, tick_cap: int) -> Dictionary:
 	_kills.clear()
 	_rows.clear()
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var run: GauntletRun = GauntletRun.new()
 	run.seed = seed_id
 	run.profile = profile

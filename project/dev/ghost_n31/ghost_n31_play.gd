@@ -20,6 +20,7 @@ var fit: StringName = &"shipped"
 func run_seed(
 	seed_id: int, profile: StringName, waves_cap: int, geometry: GhostN31Geometry, charge: int
 ) -> Dictionary:
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var run: GauntletRun = GauntletRun.new()
 	run.seed = seed_id
 	run.profile = profile

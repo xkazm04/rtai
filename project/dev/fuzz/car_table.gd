@@ -2,6 +2,7 @@ extends Node
 ## n45 street-wrecks: one car in the middle of the street in every state it can be in, and
 ## everybody sent across it in turn. Prints one line a pair: did he go through the drawn hull, and
 ## was there a wall where no car is drawn. Run it with --street-wrecks-n45 off and on.
+## --case=<state> takes one state only.
 
 const KNOWN_FLAGS: PackedStringArray = ["--case"]
 const CAR: Vector2 = Vector2(15.0, 0.0)
@@ -36,7 +37,10 @@ func _ready() -> void:
 
 
 func _all() -> void:
+	var only: String = ArenaArgs.parse().text("--case")
 	for state: StringName in STATES:
+		if only != "" and only != state:
+			continue
 		var said: Array[String] = []
 		for who: StringName in WHO:
 			said.append("%s=%s" % [who, _run(state, who)])

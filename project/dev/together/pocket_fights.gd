@@ -16,6 +16,7 @@ var _where: String
 
 
 func play(seed_value: int) -> String:
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var case: WaveCase = WaveCase.new()
 	case.seed = seed_value
 	case.mode = &"gauntlet"

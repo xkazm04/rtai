@@ -58,6 +58,15 @@ test('a declared spec refuses --bto with exit 2 and a did-you-mean; nothing is s
   assert.match(h.lines.err.join('\n'), /unknown flag --bto .*did you mean --bot\?/);
 });
 
+test('--seed for a lab that plays its own --look-seeds is refused in one line; a lab that reads --seed takes it', async () => {
+  const h = harness();
+  assert.equal(await main(['krump_look', '--boss=krump', '--seed=6'], h.opts), 2);
+  assert.equal(h.calls.length, 0);
+  assert.match(h.lines.err[0], /--seed=6 .*never reads --seed, it takes --look-seeds/);
+  assert.equal(await main(['krump_look', '--boss=krump', '--look-seeds=6'], h.opts), 0, h.lines.err.join('\n'));
+  assert.equal(await main(['city_frames', '--seed=6'], h.opts), 0, h.lines.err.join('\n'));
+});
+
 test('--windowed and --timeout are runner options, not user args', async () => {
   const h = harness();
   await main(['reel.gd', '--windowed', '--timeout=30'], { ...h.opts, projectDir: FIX });
@@ -72,6 +81,13 @@ test('a failed run exits non-zero with a FAIL verdict', async () => {
   const code = await main(['reel.gd'], { ...h.opts, projectDir: FIX });
   assert.equal(code, 1);
   assert.match(h.lines.out.at(-1), /^FAIL exit 1 \(fail\); SCRIPT ERROR 1 \(first res:\/\/reel.gd:3\)/);
+});
+
+test('city_frames starts the main scene, and boot warning about its own flags does not fail a good run', async () => {
+  const out = '[WARN] boot: unknown launch arg --drive=foot (ignored)\n[WARN] boot: unknown launch arg --drive-seconds=4 (ignored)\n';
+  const h = harness({ status: 0, out, timedOut: false, durationMs: 1 });
+  assert.equal(await main(['city_frames', '--drive=foot', '--drive-seconds=4'], h.opts), 0, h.lines.out.at(-1));
+  assert.match(h.lines.out.at(-1), /^ok exit 0;.*unknown arg 0;/);
 });
 
 test('only an entry that declares --result receives the resolved path; freshness is always checked', async () => {

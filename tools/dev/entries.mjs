@@ -148,6 +148,16 @@ export function badValues(args, own, reg) {
     .map(({ arg, flag, values }) => ({ arg, flag, values }));
 }
 
+const SEEDS = /^--(?:[a-z0-9]+-)*seeds$/;
+
+/** `--seed` given to a lab that declares its own flag of seeds and never reads `--seed`: the registry row makes it
+ *  known everywhere, so the lab took it and played its default seed (n45 tool-truth). [{arg, flag, instead}] */
+export function unusedSeed(args, own, text) {
+  const instead = own.find((f) => SEEDS.test(f));
+  if (!instead || own.includes('--seed') || /"--seed["=]/.test(text)) return [];
+  return args.filter((a) => a.split('=')[0] === '--seed').map((arg) => ({ arg, flag: '--seed', instead }));
+}
+
 /** Resolves `entry` (a bare name searched in project/dev, a res:// path or a file path) with the
  *  args after it. {ok, kind, path, script, spec, specNote, runTicks, userArgs, problems, godotArgs}
  *  or {ok: false, error}. `problems` lists each user flag the declared spec does not have (no spec:
@@ -168,7 +178,7 @@ export function resolve(entry, args = [], { projectDir = PROJECT, literals = tru
     : flags.map((arg) => ({ arg, flag: arg.split('=')[0] }))
       .filter((p) => !declared.flags.includes(p.flag) && !isKnown(reg, p.flag))
       .map((p) => ({ ...p, suggestion: didYouMean(p.flag, [...declared.flags, ...reg.live]) }))
-      .concat(declared ? badValues(flags, declared.flags, reg) : []);
+      .concat(badValues(flags, declared.flags, reg), unusedSeed(flags, declared.flags, text));
   const path = toRes(c.file, projectDir);
   const target = c.kind === 'scene' ? [path] : ['-s', path];
   const tail = user.length ? ['--', ...user] : [];

@@ -75,6 +75,7 @@ test('judge: a crash by its handler line or by an NTSTATUS exit, a timeout, a re
   const refused = judge(run('[ERROR] gauntlet: invalid argument --bot=clever\n', 2));
   assert.deepEqual([refused.state, refused.first], ['REFUSED', '[ERROR] gauntlet: invalid argument --bot=clever']);
   assert.equal(judge(run('[WARN] boot: unknown launch arg --n39x=on\n', 0)).state, 'REFUSED');
+  assert.equal(judge(run('[WARN] boot: unknown launch arg --drive=foot (ignored)\n', 0), { own: ['--drive'] }).state, 'ok', 'its own flag');
   const exit = judge(run('[ERROR] quest1: no city bake\n   at: start (res://boot/quest1_game.gd:80)\n', 1));
   assert.deepEqual([exit.state, exit.first, exit.at], ['EXIT 1', '[ERROR] quest1: no city bake', 'res://boot/quest1_game.gd:80']);
 });

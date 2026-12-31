@@ -16,6 +16,7 @@ var _game: Node = null
 var _lab: KillLab = null
 var _fire: KillFireSource = null
 var _finales: StreetFinales
+var _gun: StringName = &""  # the launch's --sig-gun: drawn again when the wheel has put it away
 
 
 func setup(stage: ArenaStage, ctx: WorldContext) -> void:
@@ -29,8 +30,11 @@ func setup(stage: ArenaStage, ctx: WorldContext) -> void:
 	stage.arena.kill_landed.connect(_on_kill_landed)
 	_fire = KillFireSource.watch(stage.arena)
 	var gun: String = ArenaArgs.parse().text("--sig-gun")
-	if not gun.is_empty():
-		arm(stage, ctx, StringName(gun))
+	if WeaponTable.shipped().weapons.has(StringName(gun)):
+		_gun = StringName(gun)
+		arm(stage, ctx, _gun)
+	elif KillLabTurn.is_unknown(table, gun):
+		Log.error("brutality", "--sig-gun=%s is no weapon of the lab: Rivet fires nothing" % gun)
 	if ArenaArgs.parse().has("--sig-lab"):
 		open_lab(stage, StringName(gun))
 
@@ -48,7 +52,7 @@ func arm(stage: ArenaStage, ctx: WorldContext, weapon: StringName) -> void:
 func open_lab(stage: ArenaStage, weapon: StringName = &"") -> void:
 	_lab = KillLab.new()
 	var row: SignatureKill = kills.table.for_weapon(weapon)
-	var blade: bool = MeleeTable.weapon_ids().has(weapon) or (row != null and row.style == &"split")
+	var blade: bool = KillLabTurn.is_blade(kills.table, weapon)
 	_lab.blade = weapon if blade else &""  # a split row's weapon is a blade (the plasma sword)
 	_lab.hold_ticks = row.hitstop_ticks + row.grind_ticks if row != null else 0
 	_lab.spread = row != null and row.style == &"dissolve"
@@ -68,6 +72,8 @@ func open_lab(stage: ArenaStage, weapon: StringName = &"") -> void:
 
 func step(stage: ArenaStage, tick: int) -> void:
 	kills.step(tick)
+	if not _gun.is_empty():
+		GunplayHook.draw(stage, _gun)
 	if _lab != null:
 		_lab.step(stage, tick)
 	if kills.consumed.is_empty():

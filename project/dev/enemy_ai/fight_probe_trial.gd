@@ -25,6 +25,7 @@ func run(encounter: String, world_seed: int, trace: FileAccess) -> Dictionary:
 	else:
 		bus = EventBus.new()
 		data = DataStore.new()
+		RunMemory.restore({})  # what a boss learned in the seed before
 		session = ArenaSession.open(bus, data, world_seed, null, encounter == "city")
 		stage = session.stage
 		# Match ArenaGame._dev_fight so the horde trace and the film start from the same fight.

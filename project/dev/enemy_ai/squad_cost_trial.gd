@@ -25,6 +25,7 @@ func run(brain: String, workload: String, seed: int, profile: bool = false) -> D
 	var data: DataStore = DataStore.new()
 	var scene: String = "city" if workload == "city_horde" else "pit"
 	var opts: ArenaArgs = ArenaArgs.parse(["--enemy-brain=" + brain, "--arena=" + scene])
+	RunMemory.restore({})  # what a boss learned in the seed before
 	session = ArenaSession.open_with_args(bus, data, seed, null, opts)
 	arena = FightProbeArena.attach(session.stage.arena)
 	if profile:

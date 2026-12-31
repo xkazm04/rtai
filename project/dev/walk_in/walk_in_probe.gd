@@ -77,6 +77,7 @@ func _ready() -> void:
 
 func _play(args: ArenaArgs, mode: String, seed_value: int) -> void:
 	_mode = mode
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var c: WaveCase = WaveCase.new()
 	c.mode = &"survival" if mode == "survival" else &"gauntlet"
 	c.seed = seed_value

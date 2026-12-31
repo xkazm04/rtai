@@ -36,7 +36,8 @@ func _ready() -> void:
 		return
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	get_window().size = RESOLUTION
-	LaunchArgs.parse(["--controls=" + args.text("--controls", "wheel")])
+	var line: PackedStringArray = ["--controls=" + args.text("--controls", "wheel")]
+	LaunchArgs.parse(OS.get_cmdline_user_args() + line)
 	ViewMode.select("combo")
 	RenderingServer.set_default_clear_color(Ink.CREAM)
 	film_set.build(beat)

@@ -118,7 +118,7 @@ export async function runCase(c, { tree, outDir, frames, timeoutMs, windowed, wa
   let cost = null;
   try { if (existsSync(framesFile)) cost = frameCost(JSON.parse(readFileSync(framesFile, 'utf8')), warmup); } catch { /* a torn log prices nothing */ }
   rmSync(framesFile, { force: true }); // twelve series a run: only the summary is kept
-  return { ...c, ...judge(res), command, status: res.status, seconds: Number((res.durationMs / 1000).toFixed(1)), hitches, cost, log };
+  return { ...c, ...judge(res, { own: r.spec ?? [] }), command, status: res.status, seconds: Number((res.durationMs / 1000).toFixed(1)), hitches, cost, log };
 }
 
 const stamp = (d) => d.toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');

@@ -59,6 +59,7 @@ func _process(_delta: float) -> void:
 		Log.info("flat", "all seeds: %d shots, %d lying down, %d thrown flat" % _row(_sum))
 		get_tree().quit(0)
 		return
+	RunMemory.restore({})  # what a boss learned in the seed before
 	_seed = _todo[0]
 	_todo.remove_at(0)
 	_fight = (load(scene_file_path) as PackedScene).instantiate()

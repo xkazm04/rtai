@@ -16,7 +16,7 @@ func _invalid_arg(args: ArenaArgs) -> String:
 
 func _run_headless() -> void:
 	get_window().size = SCREEN  # headless opens a stamp-sized one, and the street culls by it
-	_open_view(true)
+	_open_view(ArenaArgs.parse().has("--pick-view"))
 	FightFrames.attach(self, ArenaArgs.parse(), session.world)
 	_keep_series()
 

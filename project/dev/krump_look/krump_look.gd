@@ -29,6 +29,7 @@ func _run() -> void:
 
 
 func _fight(seed_value: int) -> void:
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var events: EventBus = EventBus.new()
 	add_child(events)
 	var s: ArenaSession = ArenaSession.open(events, Data, seed_value)

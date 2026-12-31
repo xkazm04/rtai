@@ -33,6 +33,7 @@ func _ready() -> void:
 
 
 func _play(args: ArenaArgs) -> void:
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var c: WaveCase = WaveCase.new()
 	c.seed = _seed
 	c.start_wave = args.text("--start-wave", "1").to_int()

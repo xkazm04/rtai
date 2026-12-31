@@ -42,6 +42,7 @@ class Gauge:
 
 
 func measure(wave: int, seed_id: int, arm: String, weapon: String) -> Dictionary:
+	RunMemory.restore({})  # what a boss learned in the seed before
 	var bus: EventBus = EventBus.new()
 	var data: DataStore = DataStore.new()
 	run.seed = seed_id

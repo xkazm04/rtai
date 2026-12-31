@@ -7,7 +7,8 @@ const ENTRY: PackedScene = preload("res://boot/prologue/prologue.tscn")
 
 
 func _ready() -> void:
-	LaunchArgs.parse(["--bot", "--seed=7"])
+	var line: PackedStringArray = ["--bot", "--seed=7"]
+	LaunchArgs.parse(OS.get_cmdline_user_args() + line)
 	var game: PrologueGame = ENTRY.instantiate() as PrologueGame
 	add_child(game)
 	game.world.set_process(false)

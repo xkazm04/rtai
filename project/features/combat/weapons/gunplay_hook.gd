@@ -97,11 +97,20 @@ func _give(stage: ArenaStage, tick: int) -> void:
 		return
 	var slot: int = carry.slot_of(weapon)
 	if _bot and slot >= 0 and tick < GIVEN_TICKS:
-		carry.select(slot, _arena, weapon)
+		draw(stage, weapon)
 	elif tick == GIVEN_TICKS:
 		var line: String = "arena: --weapon=%s is not in his hand (he holds %s): slot key %d"
 		var held: String = "nothing" if _arena.rivet.weapon == &"" else str(_arena.rivet.weapon)
 		Log.warn("gunplay", line % [weapon, held, slot + 1])
+
+
+## Puts the carried `id` in his hand past the wheel, which starts with bare hands and puts a
+## launch's weapon away; nothing while he holds it, or before the wheel has made its carry.
+static func draw(stage: ArenaStage, id: StringName) -> void:
+	var carry: RivetCarry = stage.pilot.carry if stage.pilot != null else null
+	if carry == null or stage.arena.rivet.weapon == id or carry.slot_of(id) < 0:
+		return
+	carry.select(carry.slot_of(id), stage.arena, id)
 
 
 func attach_view(view: Node) -> void:
