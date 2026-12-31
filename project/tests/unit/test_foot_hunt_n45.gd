@@ -72,7 +72,7 @@ func test_who_fires_at_him_comes_and_the_level_holds() -> void:
 	assert_eq(_heat.meter.level, 1)
 
 
-func test_the_wanted_paper_is_whole_while_they_fire_at_him() -> void:
+func test_the_wanted_paper_is_blue_while_they_fire_at_him() -> void:
 	var paper: HudWanted = autofree(HudWanted.new())
 	RoamWorld.feed_sign(paper, _heat)
 	_heat.meter.sight_m = 3.0  # he fires from 7 m and more
@@ -84,9 +84,9 @@ func test_the_wanted_paper_is_whole_while_they_fire_at_him() -> void:
 		var level: int = paper.level_of.call()
 		var hunted: bool = paper.hunted_of.call()
 		paper.step(level, hunted, 1)
-		if paper.thin < 1.0:
+		if paper.grey > 0.0:
 			break
-	assert_eq(paper.thin, 1.0)
+	assert_eq(paper.grey, 0.0)
 
 
 func test_behind_a_wall_nothing_is_new() -> void:
