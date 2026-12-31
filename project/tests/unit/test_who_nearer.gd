@@ -38,6 +38,16 @@ func test_the_crates_know_which_side_his_car_is_on() -> void:
 	assert_false(ArenaOrder.nearer(_king(Vector2(0.0, -4.4)), crates), "behind them")
 
 
+func test_one_who_stands_beside_the_crates_is_not_behind_them() -> void:
+	var half: Vector2 = Vector2(1.5, 1.5)
+	var servo: ArenaOrder.Thing = ArenaOrder.thing(
+		KING, Vector2(2.4, -0.6), Vector2.RIGHT, half, 4.0
+	)
+	assert_false(WhoNearer.is_behind(servo, _crates(Vector2.ZERO)), "beside")
+	assert_true(WhoNearer.is_behind(_king(Vector2(0.0, -4.4)), _crates(Vector2.ZERO)))
+	assert_false(WhoNearer.is_behind(_king(Vector2(0.0, 4.4)), _crates(Vector2.ZERO)))
+
+
 func test_a_thing_moved_twice_goes_back_to_where_it_was() -> void:
 	var order: WhoNearer = autofree(WhoNearer.new())
 	var view: Node2D = autofree(Node2D.new())

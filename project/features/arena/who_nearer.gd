@@ -51,7 +51,7 @@ func settle(out: Array[PropOcclusion.Hit], base: Vector2, props: Array[ArenaStat
 	for p: ArenaStation.Prop in props:
 		var t: ArenaOrder.Thing = _piece(base, p)
 		for h: ArenaOrder.Thing in order.heavies:
-			if meets(h, t) and not ArenaOrder.nearer(h, t):
+			if meets(h, t) and is_behind(h, t):
 				var hit: PropOcclusion.Hit = PropOcclusion.Hit.new()
 				hit.prop = p
 				out.append(hit)
@@ -62,6 +62,16 @@ func settle(out: Array[PropOcclusion.Hit], base: Vector2, props: Array[ArenaStat
 static func meets(h: ArenaOrder.Thing, t: ArenaOrder.Thing) -> bool:
 	var wide: float = maxf(h.box.size.y * WIDE_K - h.box.size.x * 0.5, 0.0)
 	return h.box.grow_individual(wide, 0.0, wide, 0.0).intersects(t.box)
+
+
+## Truly behind the piece `t`: some line that is not upright parts them. One who stands beside it is
+## not: his arm may reach round in front, and the piece would hide the blow.
+static func is_behind(h: ArenaOrder.Thing, t: ArenaOrder.Thing) -> bool:
+	var d: Vector2 = h.frame.origin - t.frame.origin
+	for n: Vector2 in [h.frame.x, h.frame.y, t.frame.x, t.frame.y] as Array[Vector2]:
+		if absf(n.y) >= ArenaOrder.FLAT and absf(d.dot(n)) > h.reach(n) + t.reach(n):
+			return not ArenaOrder.nearer(h, t)
+	return false
 
 
 func _piece(base: Vector2, p: ArenaStation.Prop) -> ArenaOrder.Thing:

@@ -17,3 +17,6 @@
 - **06:31 Two ways to lay the crates over a boss,** Krump, seed 5, tick 470. Drawing them anew among the actors (what is there):
   they turn pale and coarse while he stands behind them. Laying their own print back over him, as the street does: they look
   as they did. The second is kept. The King's long car, seed 2, counted with its own outline: 175 ticks wrong, now 0.
+- **06:38 A fault of my own, seen on film only:** Servo stood *beside* the crates, the middles said "behind", and the crates
+  went over the pad of his slam. Now a piece goes over a boss only when a line that is not upright parts the two. Beside it, all
+  stays as it was. The final numbers and pairs are from after this.
