@@ -20,11 +20,16 @@ uniform float fall_x = 1.0;
 uniform float body_scales[512];
 uniform float head_even[8];
 uniform float head_odd[8];
+// n45 (ShieldTrue): one bit a slot, who really carries a riot shield; the rest of its row is patrol.
+uniform bool shields_true = false;
+uniform int riot_slots[16];
 
 #include "crowd_upright_vertex.gdshaderinc"
 
 const float DEAD_FROM = 20.0;  // CrowdAtlas.CLIP_FIRST[DEATH] + 1: the drawn corpse cells
 const float DEAD_TO = 22.0;
+const float PATROL_ROW = 5.0;
+const float RIOT_ROW = 6.0;
 const float POSES = 5.0;  // StreetDeadPlan.POSES
 const float ACROSS_POSE = 4.0;  // StreetDeadHeading.ACROSS_POSE
 
@@ -96,6 +101,9 @@ void vertex() {
 	float c = mod(cell, float(cols));
 	float r = floor(cell / float(cols));
 	int slot = int(INSTANCE_CUSTOM.y) - 1;
+	if (shields_true && r == RIOT_ROW && slot >= 0 && slot < 512 && INSTANCE_CUSTOM.z < 0.5) {
+		r = ((riot_slots[slot / 32] >> (slot % 32)) & 1) == 1 ? RIOT_ROW : PATROL_ROW;
+	}
 	float size = upright ? UP_NOBODY : 1.0;
 	if ((slot_sizes || upright) && slot >= 0 && slot < body_scales.length()) {
 		size = body_scales[slot];

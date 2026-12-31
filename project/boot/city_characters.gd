@@ -24,6 +24,8 @@ var blood: CityBlood = null
 var crowd: CrowdReact = CrowdReact.make()
 ## n45: the dead stay where they lie; null with the switch off.
 var remains: CrowdRemains = null
+## n45: who carries a shield has one; null with the switch off and in a quest's city.
+var shields: ShieldTrue = null
 var _primed: bool = false
 var _crews: CrewFade = CrewFade.new() if LaunchArgs.on("--free-spot-n45") else null
 var _city: CitySystem
@@ -110,11 +112,16 @@ func _fill_feed(focus: Vector2) -> void:
 	var snap: PackedFloat64Array = _city.sim.snapshot()
 	if _view.fx_feed != null:
 		_view.fx_feed.observe(snap, _clock.tick())
+	var looks: PackedByteArray = _city.sim.get_variants()
 	if remains != null:
-		var looks: PackedByteArray = _city.sim.get_variants()
+		remains.shields = shields != null
 		remains.observe(snap, looks, _city.target, rigs.rest, rigs.rig_for)
 	var feed: RigFeed = rigs.feed
-	_rows.fill(feed, snap, _city.sim.get_variants(), focus, _city.target * SimConst.PX_PER_M)
+	_rows.fill(feed, snap, looks, focus, _city.target * SimConst.PX_PER_M)
+	if shields != null:
+		shields.dress(feed)
+		if rigs.atlas.baked:
+			shields.tell(_view.crowd.nodes[SimConst.RL_PEDS].material as ShaderMaterial, looks)
 	var others: int = feed.count
 	if VehicleDoorView.on_foot(rigs.rig_for, feed.put, feed.count, _clock.tick(), rivet_on_foot):
 		var at: Vector2 = _city.target * SimConst.PX_PER_M
