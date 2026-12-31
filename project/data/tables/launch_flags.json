@@ -2023,6 +2023,24 @@
         "on"
       ]
     },
+    "foot_hunt_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 foot-hunt",
+      "default": "off",
+      "flag": "--foot-hunt-n45",
+      "kind": "experiment",
+      "lane": "n45-foot-hunt",
+      "note": "Officers who shoot at Rivet on foot come for him instead of milling about where he was last seen, the wanted level holds while they do, and those with no room in the fight stand apart from each other.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "frame_cap": {
       "added": "2026-12-01",
       "area": "08",
