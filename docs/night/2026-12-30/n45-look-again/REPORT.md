@@ -4,7 +4,7 @@ I built nothing. All films and stills: `C:/Users/kazda/kiro/gtai-masters/n45/loo
 
 ## In three lines
 - **Before (last evening):** wanted and on foot, 28 seconds of nobody; a hut that swallowed Krump and Servo; half of survival's picture dark ground; the dead gone after a moment.
-- **Now, everything on:** the police come, block the road and get out; all four bosses fight in the open and a fall is told; the yard fills the picture; the dead stay.
+- **Now, everything on:** the police come, block the road and get out; King, Krump, Servo and Kronk fight in the open and a fall is told; the yard fills the picture; the dead stay.
 - **Left:** four faults of one kind (something is painted over somebody who stands nearer) and one sign that says the wrong thing.
 
 **Expected, and whether it held.** I expected clashes between the switches that move the drawing order. There is none I could find. The one real clash is elsewhere: the WANTED paper and the hunt on foot.
@@ -15,21 +15,24 @@ I built nothing. All films and stills: `C:/Users/kazda/kiro/gtai-masters/n45/loo
 | Wanted and on foot | `pair_wanted_before.jpg` | `pair_wanted_after.jpg` |
 | The street fight | `pair_street_before.jpg` | `pair_street_after.jpg` |
 | Survival at the wall | `pair_survival_before.jpg` | `pair_survival_after.jpg` |
-| **For the chase card**, reads at 280 px | `card_chase_off.jpg` | `card_chase_on.jpg` |
+| Servo | `pair_servo_before.jpg` | `pair_servo_after.jpg` |
+| **For the chase card**, 280 px | `card_chase_off.jpg` | `card_chase_on.jpg` |
 
 - **Chase, seed 18:** he squeezes past a roadblock at 23 s, meets a second at 31 s with officers aiming over their bonnets, his car burns out, shields come from both sides, he falls and is told so.
 - **Chase, seed 5, wanted 2:** the 28 empty seconds are gone; six officers come and shoot.
+- **The chase card, two blind readers at 280 px:** off "stands alone, nothing much seems to be happening"; on "probably riot police" facing him, two police cars or taxis.
 - **King, seeds 5 and 2** (`--king-behind-n45`, first time with all the others): he, his car, his guards, the parked cars and Rivet lie right in every still I took. Only crates do not (fault 4).
 - **Krump, Servo, Kronk, seed 5:** no hut, no gaps, nobody outside the yard. Flare, dark ground and burst read at once; Kronk's magnet and scrap lie right.
 
 ## What is worse than before the night
-(normal-start films still running)
+- **In a normal start: nothing, and nothing is better either.** I laid my normal-start films on last evening's, picture on picture: Servo, the street, the wanted chase, Krump, King, survival, same seeds, 8 to 30 s each and deep into the fight. All 5,558 pictures match (36 to 45 dB on average, none under 28; one picture out of step gives 25). So tonight's gain is all behind the switches: without a yes Servo still fights from inside his hut and Rivet still walks out of the yard (`pair_servo_before.jpg`).
+- **With everything on:** I found one fault that was not there before, number 1 below. Two switches also make the fight harder on purpose, not better or worse: `--they-come-n45` and `--riot-mill-n45`. A dead man on the stall now stays there (fault 3), where he used to vanish.
 
 ## Faults left, worst first
 All with `--n45=on`; bosses with `--boss-brain=on --duel-kit=on --stance=on --bot=boss --bot-human`.
 
 1. **The WANTED paper goes thin ("nobody sees you") while officers shoot him.** The only fault that needs two switches on: `--foot-hunt-n45` and `--wanted-sign-n45`. `chase_probe.tscn --seed=18 --chase-driver=careful --chase-calm=60`, tick 2520 to 2820, health 96 to 76. Cause, read in the code: `CityHeat` holds the hunt with `held`, the sign asks only `heat.seen` (`project/boot/roam_world.gd:132`). One line. `fault_wanted_thin_under_fire.jpg`
-2. **The soul at the van's wheel is painted over Servo flying above it.** Seed 5, tick 2145 to 2205. Also with `--king-behind-n45=off`.  `fault_soul_over_servo.jpg`
+2. **The soul at the van's wheel is painted over Servo flying above it.** Seed 5, tick 2145 to 2205. Also with `--king-behind-n45=off`. Older than tonight, read in the code: since 14 December the driver at the wheel is drawn in the effects layer, over everybody (`project/features/souls/ghost_deploy_view.gd:84`). `--krump-call-n45` now lifts Servo over the van, but not over the driver. `fault_soul_over_servo.jpg`
 3. **A dead robot, its oil and rifles lie on the stall's roof.** `gauntlet --bot=average --waves=5 --start-loadout=machine_pistol --seed=11`, tick ~2240. Also with `--dead-linger-n45=off`: `--stall-roof-n45` covers the living only, because a killed robot is drawn by `KillView`. `fault_dead_on_the_stall.jpg`
 4. **Crates are painted over the King in front of them** when Rivet is behind them (seed 5, tick 1290 to 1340), and his car over a nearer crate (seed 2, tick 1200 to 1260). krump-call mended this for Servo only. `fault_crates_over_king.jpg`
 5. **Rivet behind a boss sits on his shoulder.** Krump, seed 5, tick 3240 to 3300. The owner's own choice of n44 (`RivetSeen`); look-whole had it as number 18. `fault_rivet_on_krumps_shoulder.jpg`
@@ -43,10 +46,10 @@ Small: the dead lie half on survival's wall (before too); a step in the arena wa
 - `--chase-bites-n45` without `--car-loose-n45` and `--cruiser-loose-n45`: the good driver is caught in 14 of 30 chases, with them in 5 of 30. *(Counted by chase-bites, not by me.)*
 - `--car-loose-n45` alone: nobody catches him any more, 5 catches became 0. *(Counted by car-loose.)*
 
-`--cruiser-loose-n45` alone does nothing; the other six are safe alone. On foot the chase gets somewhat harder: he loses 75 health instead of 66 on average *(they-come's count)*.
+`--cruiser-loose-n45` alone does nothing; by their lanes' reports the other six are safe alone. On foot the chase gets somewhat harder: he loses 75 health instead of 66 on average *(they-come's count)*.
 
 ## Answer 2: is a boss switch worse with the others on?
-**I found none.** Three belong in pairs: `--arena-edge-n45` with `--yard-shut-n45`; `--krump-call-n45` with `--krump-look-n45` and `--shell-shadow-n45`; `--kronk-scrap-n45` needs `--kronk-seen-n45`, which is on already.
+**I found none** (King, Krump, Servo, Kronk; Torque not filmed). Three belong in pairs: `--arena-edge-n45` with `--yard-shut-n45`; `--krump-call-n45` with `--krump-look-n45` and `--shell-shadow-n45`; `--kronk-scrap-n45` needs `--kronk-seen-n45`, which is on already.
 
 ## Good enough to ask the owner for a yes?
 "Seen" is what I saw myself with everything on; "its own pair" means I only looked at the lane's film.
@@ -114,8 +117,8 @@ Small: the dead lie half on survival's wall (before too); a step in the arena wa
 ## The rest
 - **Used:** look-whole's 33 findings, its films as "before", its scenes and seeds; the reports of the lanes.
 - **Taken back:** two faults I had noted (two cruisers in each other, a cruiser in a taxi): close stills showed an ordinary crash.
-- **Checks:** lint waiting for its turn
-- **Not done:** see the journal
+- **Checks:** full lint: all 24 checks pass (one debt rise in `prop_occlusion.gd` came with the base). Unit `test_crowd_readback`: 4 passed, 0 failed. Scenarios not run: I changed no game file. Every film run ended with exit 0; I did not count error lines.
+- **Not done:** films still running, see the journal
 - **Outside my folders:** nothing.
 - **Weak:** one or two seeds a scene, a bot at the controls, looked at as stills and strips. With this bot no boss lost more than about a fifth of his health before Rivet fell, so the later phases are unseen. Nothing here says how it feels in the hand.
 - **A player will not notice:** the guns in every pose, the stumble, the step in the wall.
