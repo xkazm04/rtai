@@ -43,6 +43,8 @@ func step(pu: VehiclePursuit, svc: VehicleService) -> void:
 			return
 		_at = p.pos
 		halts += 1
+		if svc.night.fuse.one_more != null:
+			svc.night.fuse.one_more.stopped(p, svc.rules.hp - p.hp_lost)
 	_ticks += 1
 	holding = true
 	_sent = _sent and _ticks != LAST_CALL

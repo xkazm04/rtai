@@ -17,6 +17,8 @@ var blast: VehicleBlast = null
 var blast_m: float = 4.5
 ## Blasts so far (evidence and tests).
 var blown: int = 0
+## n45 (--one-more-touch-n45): the hit his car survives after an arrest (null: off).
+var one_more: VehicleOneMore = VehicleOneMore.fitted()
 var _alive: Dictionary[int, bool] = {}
 
 
@@ -55,7 +57,7 @@ func settle(svc: VehicleService, contacts: VehicleContacts) -> void:
 func _light(b: VehicleBody, rules: VehicleDamage, lit: bool = false) -> void:
 	b.hp_lost = rules.hp - 0.01
 	b.state = rules.state_for(b.hp_lost, false)
-	if not lit:
+	if not lit and (one_more == null or not one_more.takes(b)):
 		blast.fuses[b.id] = blast.fuse_ticks
 
 
@@ -91,3 +93,5 @@ func _blow(b: VehicleBody, svc: VehicleService, contacts: VehicleContacts) -> vo
 
 func write_state(out: StreamPeerBuffer) -> void:
 	blast.write_state(out)
+	if one_more != null:
+		one_more.write_state(out)

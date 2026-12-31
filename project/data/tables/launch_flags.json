@@ -3755,6 +3755,24 @@
       "sim": true,
       "status": "live"
     },
+    "one_more_touch_n45": {
+      "added": "2026-12-31",
+      "area": "07",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 one-more-touch",
+      "default": "off",
+      "flag": "--one-more-touch-n45",
+      "kind": "experiment",
+      "lane": "n45-one-more-touch",
+      "note": "Once the officers have stopped Rivet's car and he drives off, the first touch that would wreck it leaves it a sliver of health instead; the next one counts in full. Free roam only.",
+      "retire": "owner verdict",
+      "sim": true,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "open": {
       "added": "2026-12-02",
       "area": "08",

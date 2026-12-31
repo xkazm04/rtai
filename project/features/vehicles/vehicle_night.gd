@@ -22,6 +22,8 @@ func _init(events: EventBus) -> void:
 func begin(svc: VehicleService) -> void:
 	if svc.world.open_city():
 		fuse.begin(svc.cars)
+		if fuse.one_more != null:
+			fuse.one_more.begin(svc.driving)
 
 
 ## A cruiser's stick over the parked-car controls.
