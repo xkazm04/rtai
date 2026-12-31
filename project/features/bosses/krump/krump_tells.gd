@@ -17,6 +17,8 @@ const SHELL: Array[Vector2] = [Vector2(-9, -16), Vector2(-9, -44), Vector2(9, -4
 const WHIP_FRAMES: int = 5
 
 var zones: bool = BossTellView.zones_shown()
+## n45: the shells' real bursts (null with --krump-call-n45 off: the bare disc).
+var bursts: KrumpShellBurst = null
 
 
 ## The floor layer: the zone marks with the zones on, else the shells' shadows and the shout.
@@ -45,7 +47,12 @@ func shells(ci: CanvasItem, s: KrumpStrikes, f: BossFight) -> void:
 	for shell: KrumpStrikes.Shell in s.shells:
 		if shell.wait <= 0:
 			fall(ci, KrumpDraw.px(shell.at), s.progress(shell), r)
-	for at: Vector2 in s.burst:
+	if bursts == null:
+		bursts = KrumpShellBurst.make(ci)
+	if bursts != null:
+		bursts.step(f, s)
+		bursts.draw(ci)
+	for at: Vector2 in s.burst if bursts == null else [] as Array[Vector2]:
 		ci.draw_circle(KrumpDraw.px(at), r * 0.7, Color(KrumpDraw.CREAM, 0.7))
 	var a: BossAttack = f.attack
 	if a == null or a.id != KrumpMoves.AIRSTRIKE:
@@ -53,7 +60,7 @@ func shells(ci: CanvasItem, s: KrumpStrikes, f: BossFight) -> void:
 	if f.state == BossFight.State.WINDUP:
 		var k: float = clampf(float(f.t) / float(maxi(a.windup, 1)), 0.0, 1.0)
 		fall(ci, KrumpDraw.px(f.origin), k, a.radius_m * KrumpDraw.PX)
-	elif f.state == BossFight.State.ACTIVE:
+	elif f.state == BossFight.State.ACTIVE and bursts == null:
 		ci.draw_circle(
 			KrumpDraw.px(f.origin), a.radius_m * KrumpDraw.PX * 0.7, Color(KrumpDraw.CREAM, 0.7)
 		)

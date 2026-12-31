@@ -1,29 +1,32 @@
 extends GutTest
-## d9-seams: a bay's apron mark drops under the bodies while a fighter's body box meets its number.
+## n45 krump-call: Servo in the air is lifted over the props and the van he flies over, on his feet
+## he is not; the bay numbers have no layer of their own over the vehicles any more.
+
+const AIR: float = 1.0
 
 
-func test_body_in_front_of_the_number_meets_it() -> void:
-	var r: Rect2 = ServoDepotDraw.number_m(Vector2.ZERO)
-	var people: Array[Vector3] = [Vector3(0.0, 4.5, 0.45)]  # feet south, head drawn over it
-	assert_true(ServoDepotDraw.meets(r, people))
+func _walls() -> ArenaWalls:
+	var walls: ArenaWalls = ArenaWalls.new()
+	walls.boxes.append(Rect2(10.0, 10.0, 2.0, 1.0))
+	return walls
 
 
-func test_body_far_south_or_aside_does_not() -> void:
-	var r: Rect2 = ServoDepotDraw.number_m(Vector2.ZERO)
-	var people: Array[Vector3] = [Vector3(0.0, 7.0, 0.45), Vector3(4.0, 1.5, 0.45)]
-	assert_false(ServoDepotDraw.meets(r, people))
+func test_in_the_air_he_is_over_the_crate_he_flies_over() -> void:
+	assert_eq(ServoOver.dz(Vector2(11.0, 9.0), AIR, _walls()), ServoOver.LIFT_Z)
+	var lifted: int = RenderLayers.z(&"actors") + ServoOver.LIFT_Z
+	assert_gt(lifted, RenderLayers.z(&"roof_occluders"), "over PropOcclusion's crate")
+	assert_gt(lifted, RenderLayers.z(&"vehicles"), "over the van")
+	assert_lt(lifted + 10, RenderLayers.z(&"fx"), "under the effects")
 
 
-func test_wide_boss_reaches_further() -> void:
-	var r: Rect2 = ServoDepotDraw.number_m(Vector2.ZERO)
-	assert_false(ServoDepotDraw.meets(r, [Vector3(2.6, 1.5, 0.45)] as Array[Vector3]))
-	assert_true(ServoDepotDraw.meets(r, [Vector3(2.6, 1.5, 2.5)] as Array[Vector3]))
+func test_on_his_feet_or_far_from_it_nothing_changes() -> void:
+	assert_eq(ServoOver.dz(Vector2(11.0, 9.0), 0.0, _walls()), 0, "on his feet")
+	assert_eq(ServoOver.dz(Vector2(30.0, 9.0), AIR, _walls()), 0, "nothing under him")
+	assert_eq(ServoOver.dz(Vector2(11.0, 9.0), AIR, null), 0)
 
 
-func test_cover_flags_only_the_met_bay() -> void:
-	var d: ServoDepotDraw = ServoDepotDraw.new()
-	var t: ServoTuning = ServoTuning.new()
-	t.bays = [Vector2(0.0, 0.0), Vector2(10.0, 0.0)] as Array[Vector2]
-	t.bay_w_m = 3.0
-	d.cover(t, Vector2.ZERO, [Vector3(10.0, 3.0, 0.45)] as Array[Vector3])
-	assert_eq(d.under, [false, true] as Array[bool])
+func test_the_parked_van_counts_at_any_heading() -> void:
+	var walls: ArenaWalls = ArenaWalls.new()
+	walls.moving.add(Vector2(20.0, 20.0), Vector2.DOWN, Vector2(2.6, 1.1), 1)
+	assert_eq(ServoOver.dz(Vector2(20.0, 23.0), AIR, walls), ServoOver.LIFT_Z)
+	assert_eq(ServoOver.dz(Vector2(30.0, 20.0), AIR, walls), 0)
