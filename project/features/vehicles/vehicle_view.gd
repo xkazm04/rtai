@@ -23,6 +23,7 @@ var skids: VehicleSkids = VehicleSkids.new()
 var fire: VehicleFire = VehicleFire.new()
 ## n8: every car as a rotation set from art under a tilted view (null until setup).
 var cards: VehicleCards = null
+var his: HisCar = HisCar.new()  # n45: the car he drives stands out
 ## Night n39 (CarsN39.on()): smoke and lamps; glass, sparks and soot. Null = the before.
 var motion: VehicleMotion = null
 var crash_fx: VehicleCrashFx = null
@@ -98,6 +99,7 @@ func _process(_delta: float) -> void:
 	if service == null:
 		return
 	door_view.tint()
+	his.look(service)
 	for m: Array in _mirrors:
 		var mine: MultiMeshInstance2D = m[0]
 		var like: MultiMeshInstance2D = m[1]
@@ -157,7 +159,7 @@ func _draw_cards() -> void:
 			head = _attitude.drawn(b)
 			motion.placed(b.id, at, head)
 		var ink: Color = VehicleFuseLook.fade(service.wrecks, b)  # wk 05 GA-21: the wreck ink-out
-		cards.put(b.art, at, head, ink, VehicleBurnLook.wear(b))
+		cards.put(b.art, at, head, ink, his.wear(b))
 	var book: Dictionary[int, int] = service.traffic.state if service.traffic != null else {}
 	var recs: PackedFloat64Array = service.world.cars_near(me, VehicleCull.reach_m(cards.seen, me))
 	for r: int in range(0, recs.size(), VehicleWorld.CAR_STRIDE):
@@ -165,7 +167,7 @@ func _draw_cards() -> void:
 		var st: int = book.get(id, VehicleBody.State.INTACT)
 		var at: Vector2 = Vector2(recs[r + 2], recs[r + 3])
 		var art: int = int(recs[r + 7])
-		var worn: int = VehicleCards.wear(st, id) + VehicleCards.duty(art, recs[r + 6])
+		var worn: int = his.wear_of(service.traffic, id, st) + VehicleCards.duty(art, recs[r + 6])
 		cards.put(art, at, Vector2(recs[r + 4], recs[r + 5]), Color.WHITE, worn)
 	VehicleParked.put_near(cards, me, PARKED_M)
 	cards.finish()
