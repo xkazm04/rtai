@@ -8,6 +8,8 @@ const HALF: float = 0.5
 ## The magnet's disc and the claw's hand cover a figure whose middle line is this near (m).
 const DISC_M: float = 1.4
 const HAND_M: float = 0.9
+## A chunk whose place is this near a man's hangs right before his body.
+const FULL_M: float = 0.6
 
 var total: Dictionary = {}
 ## This tick's words for Rivet.
@@ -71,6 +73,8 @@ func _scrap(view: KronkBodyView, fig: Vector4, who: String) -> void:
 			continue
 		if KronkGiveWay.covers(at, fig) < HALF:
 			continue
+		if at.distance_to(Vector2(fig.x, fig.y)) < FULL_M:
+			was["%s_scrap_full" % who] = true
 		was["%s_scrap_%s" % [who, "wrong" if fig.y > at.y else "front"]] = true
 		if way != null and i < way.over.size() and way.over[i] >= HALF:
 			was["%s_scrap_left" % who] = true

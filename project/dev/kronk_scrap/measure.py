@@ -49,11 +49,19 @@ def one(d, row):
     return out
 
 
+def tell(d, row):
+    """Kronk in a wind-up: how far his rim (8 px inside) stands off what is 2 to 10 px outside it."""
+    pic = {k: Image.open(d / f"t{row['tick']:05d}_{k}.png").convert("RGB") for k in ("off", "on", "air", "kro")}
+    kro = moved(pic["air"], pic["kro"])
+    inside, outside = kro & grow(~kro, 8), grow(kro, 10) & ~grow(kro, 2)
+    return {a: abs(np.median(light(pic[a])[inside]) - np.median(light(pic[a])[outside])) for a in ARMS}
+
+
 def main(dirs):
     rows = [one(Path(d), r) for d in dirs for r in json.loads((Path(d) / "rows.json").read_text())]
     for r in rows:
         print(" ".join(f"{k}={v:.0f}" if isinstance(v, float) else f"{k}={v}" for k, v in r.items()))
-    for why in ("plain", "bad", "drop"):
+    for why in ("plain", "bad", "scrap", "drop"):
         some = [r for r in rows if r["why"] == why]
         print(f"\n{why}: {len(some)} frames; medians [worst tenth]")
         for k in (*KINDS, "all"):
@@ -61,6 +69,12 @@ def main(dirs):
                 v = {a: [r[f"{k}_{what}_{a}"] for r in some if f"{k}_{what}_{a}" in r] for a in ARMS}
                 if v["off"]:
                     print(f"{k} {what}: " + " -> ".join(f"{np.median(v[a]):.1f} [{np.percentile(v[a], bad):.1f}]" for a in ARMS) + f" n={len(v['off'])}")
+    print("\nwind-ups, Kronk's rim against what is round him:")
+    for d in dirs:
+        for r in json.loads((Path(d) / "rows.json").read_text()):
+            if r["state"] == 1:
+                t = tell(Path(d), r)
+                print(f"{Path(d).name} {r['tick']} {r['attack']} t={r['t']}: {t['off']:.1f} -> {t['on']:.1f}")
     total = {}
     for d in dirs:
         for k, v in json.loads((Path(d) / "cover.json").read_text()).items():

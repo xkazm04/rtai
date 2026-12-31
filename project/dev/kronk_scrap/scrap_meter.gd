@@ -14,6 +14,8 @@ const DROP_AT: int = 6
 ## And one, at most every AGAIN ticks, where something of Kronk's lies on Rivet or right behind him.
 const BAD: Array[String] = ["rivet_magnet_behind", "rivet_scrap_wrong"]
 const AGAIN: int = 400
+## The same for a chunk right before a man.
+const FULL: Array[String] = ["rivet_scrap_full", "cult_scrap_full"]
 
 var _out: String = OS.get_environment("GTAI_KS_OUT")
 var _to: int = OS.get_environment("GTAI_KS_TO").to_int()
@@ -24,7 +26,7 @@ var _next: int = OS.get_environment("GTAI_KS_FROM").to_int()
 var _at: Array[int] = []
 var _game: ArenaGame = null
 var _busy: bool = false
-var _bad_from: int = 300
+var _from: Dictionary[String, int] = {"bad": 300, "scrap": 300}
 var _rows: Array[Dictionary] = []
 var _cover: KronkCoverCount = KronkCoverCount.new()
 
@@ -59,10 +61,12 @@ func _process(_delta: float) -> void:
 	RenderingServer.render_loop_enabled = due or fell >= 0
 	if at >= _to:
 		_finish()
-	elif fell == DROP_AT or _bad(at):
-		_busy = true
-		await _sample(at, view, "drop" if fell == DROP_AT else "bad")
-		_busy = false
+	elif fell == DROP_AT:
+		await _hold(at, view, "drop")
+	elif _due("scrap", FULL, at):
+		await _hold(at, view, "scrap")
+	elif _due("bad", BAD, at):
+		await _hold(at, view, "bad")
 	elif at >= _next and _left > 0:
 		if view == null or view.arena == null:
 			return
@@ -71,15 +75,19 @@ func _process(_delta: float) -> void:
 			return
 		_next = _at.pop_front() if not _at.is_empty() else at + _every
 		_left -= 1
-		_busy = true
-		await _sample(at, view, "plain")
-		_busy = false
+		await _hold(at, view, "plain")
 
 
-func _bad(at: int) -> bool:
-	if at < _bad_from or not BAD.any(func(b: String) -> bool: return b in _cover.last):
+func _hold(at: int, view: KronkBodyView, why: String) -> void:
+	_busy = true
+	await _sample(at, view, why)
+	_busy = false
+
+
+func _due(why: String, words: Array[String], at: int) -> bool:
+	if at < _from[why] or not words.any(func(w: String) -> bool: return w in _cover.last):
 		return false
-	_bad_from = at + AGAIN
+	_from[why] = at + AGAIN
 	return true
 
 
