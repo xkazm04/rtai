@@ -3,7 +3,7 @@ extends RefCounted
 ## n45 war-shell (dev): the same for the machine's cannon (`GTAI_STOMP_SHELLS=1`). Rivet stands in
 ## its band; from the shot on he walks off, each time another way and faster (0 to 5.5 m/s). One
 ## row a shell: the ticks before the landing at which something was first seen, and the clear floor
-## between Rivet's body and what is drawn when it hurts him.
+## between Rivet's body and what is drawn when it hurts him (switch on: the ring is left out).
 
 const BAND_M: float = 10.0
 const WALK_STEP: float = 0.5

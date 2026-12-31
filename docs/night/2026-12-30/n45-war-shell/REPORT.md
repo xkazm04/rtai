@@ -54,7 +54,7 @@ Seed 1, survival's yard, twelve shells from 10 m. From the shot on Rivet walks o
 - Other lanes were running. I measured no frame times.
 
 ## Checks
-- **Lint:** the commit hook runs it on each of my commits; both went through.
+- **Lint:** the commit hook runs it on each of my commits; all went through.
 - **Unit:** 75 passed, none failed, over 12 files, with the final drawing code: the new `test_war_shell` (5 tests), `test_war_stomp`, `test_crowd_readback`, the flag registry, the
   walker, its card, the shots.
 - **Scenarios:** `enemy_waves` and `street_wave` pass. No quest scenario was run: war-stomp found no quest file that names the machine, and I did not check again.

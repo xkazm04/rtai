@@ -1,7 +1,7 @@
 class_name WarShell
 extends RefCounted
-## n45 war-shell (render only, `--war-stomp-n45`): the war machine's cannon without a ring on the
-## floor. The machine leans into the shot while its barrel charges and is thrown back by it, smoke
+## n45 war-shell (render only, `--war-stomp-n45`): what the war machine's cannon shows besides its
+## ring. The machine leans into the shot while its barrel charges and is thrown back by it, smoke
 ## stays at the mouth, the shell is a real case with smoke behind it, and a soft shadow without an
 ## edge grows and darkens where it comes down. WarStompDust throws the ground up as far as it hits.
 ## The simulation bursts the shell on Rivet anywhere on its line, so it never flies above his head.

@@ -1,5 +1,5 @@
 extends GutTest
-## n45 war-shell (`--war-stomp-n45`): the cannon's shell shows where it lands without a ring.
+## n45 war-shell (`--war-stomp-n45`): the cannon's body, its shell and the shadow where it lands.
 
 
 func after_each() -> void:
