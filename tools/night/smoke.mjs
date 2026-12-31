@@ -63,10 +63,10 @@ const SCREEN = ['--position', '0,1440'];
 
 const gitOut = (tree, args) => { try { return execFileSync('git', ['-C', tree, ...args], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return null; } };
 
-/** The subject of the commit that last wrote `file:line` in `tree`, or null. */
+/** The subject of the commit that last wrote `file:line` in `tree`; null when nothing says so, as where a shallow clone (CI) ends: git marks it `boundary`. */
 export function blameSubject(tree, file, line) {
   const text = gitOut(tree, ['blame', '-L', `${line},${line}`, '--porcelain', '--', file]);
-  return /^summary (.*)$/m.exec(text ?? '')?.[1] ?? null;
+  return /^boundary$/m.test(text ?? '') ? null : /^summary (.*)$/m.exec(text ?? '')?.[1] ?? null;
 }
 
 /** What the night's merge would produce now, able to run the game: every lane's committed head merged (tooling
