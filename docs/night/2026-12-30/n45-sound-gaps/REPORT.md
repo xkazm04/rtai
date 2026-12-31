@@ -24,12 +24,13 @@ A sound that merely fell near the event counts as "heard" in the tool's table, s
 | Rivet hit by a round | street 40 s | 15 | 0 (concrete tick) | 15 |
 | Rivet hit by a round | roam | 7 | 0 (concrete tick) | 6 (1 refused, both voices busy) |
 | Rivet hit by a boss | Kronk / King | 3 / 5 | 0 / 0 | 3 / 5 |
-| round batted back | street / roam | 19 / 12 | 0 / 0 | 17 / 12 (2 in the street in the 3-tick cooldown) |
-| claw on a riot shield | roam | 8 | 0 | 8 |
+| round batted back | street | 19 | 0 | 17 (2 refused in the 3-tick cooldown) |
+| round batted back, or claw on a riot shield | roam | 12 + 8 | 0 | 17 of 20 (3 refused in the cooldown) |
 | Kronk's slams and stomp | Kronk | 7 | 0 (refused as "far") | 7 |
 | sweep, pull, hurl let go | Kronk | 10 | 0 | 10 |
 | coins and the gang's leap | King | 15 | 0 | 15 |
-| Rivet's steps refused | street | 28 of 139 (45 s) | | 1 of 123 (40 s) |
+| Rivet's steps refused | street | 139 / 123 | 28 (45 s) | 1 (40 s) |
+| Rivet's steps refused | roam | 194 asked (two a step) / 97 | 33 | 0 |
 | beds sounding at once | chase | 4 kinds | 2 each | 1 each |
 
 - **Events without a sound that stay so:** Rivet's missed swing (no whoosh in the bank), Krump's megaphone, a car's light knock beyond 45 m.
@@ -58,6 +59,8 @@ every tick: once audible they screeched 21 times in 40 s, held to 10.
 - Same state hash off and on after 2400 frames: street, chase, roam, Kronk, King. Torque, Krump and Servo were run at two
   lengths, so their hashes cannot be compared.
 - Load: shared machine; 1 to 10 % of the frames came late, which shifts a voice's end by a frame or two, not the counts.
+- Free roam was counted again in its last form (same hash). Krump was not: his airstrike now asks for `bottle_burst`, and only
+  the test that the cue exists covers it; the recount was cut by the time limit.
 - Take: Kronk, seed 7, seconds 3 to 13, `C:/Users/kazda/kiro/gtai-masters/n45/sound-gaps/`: mean -21.4 dB off, -19.9 on; peak
   0.67 and 0.77 of full scale (no clipping); 3 dB or more louder in 56 of 200 windows of 50 ms.
 
