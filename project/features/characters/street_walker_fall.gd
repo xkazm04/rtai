@@ -126,7 +126,7 @@ static func fall_frame(progress: float, rows: int = FALL_FRAMES) -> int:
 	for i: int in at.size():
 		if progress >= at[i]:
 			f = i
-	return f
+	return LooseLie.row(f, rows)  # n45 no-boards
 
 
 ## Faces, frames and sizes a fall grid card (k: the person's crowd scale; the height is the grid's

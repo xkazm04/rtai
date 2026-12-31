@@ -5,6 +5,7 @@ extends RefCounted
 
 var watch: JumpWatch
 var rise: RiseWatch = RiseWatch.new()
+var boards: BoardWatch = BoardWatch.new()
 var stage: ArenaStage
 var cast: ArenaRigs
 var service: VehicleService
@@ -40,6 +41,8 @@ func see(tick: int) -> void:
 	var cars: Array[Vector2] = _moving_cars()
 	for h: Fighter in stage.arena.hostiles:
 		var id: String = "foe %d" % h.id
+		if not h.alive() and not h.machine and not h.brain_owned:
+			boards.see(h, cast, tick)  # n45 no-boards: also the bodies a kill took over
 		if h.brain_owned or cast.hidden.has(h.id) or cast.gone.has(h.id):
 			continue
 		_rise(h, id, tick)

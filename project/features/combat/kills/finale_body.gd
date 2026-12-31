@@ -180,8 +180,9 @@ func step(m: FinaleMotion, age: int, sink: float) -> void:
 
 
 func _settle(m: FinaleMotion) -> void:
+	LooseLie.undo(_fall)
 	KillFallCells.face(_fall, m.heading if _fixed else _end_heading)
-	var row: int = roundi(m.fold * (_fall.vframes - 1))
+	var row: int = LooseLie.row(roundi(m.fold * (_fall.vframes - 1)), _fall.vframes)
 	if _new:
 		row = NewFoeDown.BROKEN_B if _broken else NewFoeDown.DYING
 		if m.fold >= 0.84:
@@ -193,3 +194,5 @@ func _settle(m: FinaleMotion) -> void:
 		StreetFallFit.fit(_fall)
 	if _reg != null:
 		_reg.register_pose(_fall, m.fold)
+	if _lead != null and _lead.continues:  # n45 no-boards: the weapon's own fall, on the same spot
+		LooseLie.lay(_fall)

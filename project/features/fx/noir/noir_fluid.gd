@@ -26,6 +26,7 @@ static func from(d: Dictionary) -> NoirFluid:
 	f.case_px = d.get("case_px", 0.0)
 	f.trail = d.get("trail", -1.0)
 	f.halo = d.get("halo", 0.0)
+	f.halo = LooseLie.rim(f.halo)  # n45 no-boards
 	if d.has("halo_tone"):
 		f.halo_tone = NoirPack.rgb(d["halo_tone"])
 	return f

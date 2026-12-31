@@ -43,7 +43,7 @@ static func lying_row(cells: Sprite2D) -> int:
 	var last: int = maxi(cells.vframes - 1, 0)
 	var key: String = KillDeathCells.key_of(cells)
 	if not KillDeathCells.FIT_K.has(key):
-		return last
+		return LooseLie.row(last, cells.vframes)  # n45 no-boards
 	var ks: Array = KillDeathCells.FIT_K[key]
 	var at: int = ks.size()
 	while at > 0:

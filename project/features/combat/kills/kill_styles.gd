@@ -90,14 +90,18 @@ func parts(
 	elif row.style == &"split":
 		split_fx.add(serial, at, dir, row, groups)
 	elif row.style == &"hole" and rig != null:
-		groups[SignatureKill.BODY] = KillHoleFx.punch(
-			groups[SignatureKill.BODY], _kills, _ppm, row.hole_up_m
-		)
+		var whole: Node2D = groups[SignatureKill.BODY]
+		var was: Vector2 = whole.position
+		var fall: Node2D = LooseLie.shocked(rig, whole, dir)  # n45 no-boards
+		whole = KillHoleFx.punch(whole, _kills, _ppm, row.hole_up_m)
+		groups[SignatureKill.BODY] = LooseLie.hang(whole, fall, was)
 	elif row.style == &"dissolve" and rig != null:
 		groups[SignatureKill.BODY] = KillDissolveMask.wrap(groups[SignatureKill.BODY], _ppm)
 		KillXray.tag(groups[SignatureKill.BODY], rig)  # n16: the remains' cloth colour (A7)
 	elif row.style == &"shock" and rig != null and groups[SignatureKill.BODY] != null:
-		var plank: Node2D = KillSprawlCut.cut(rig)
+		var plank: Node2D = LooseLie.shocked(rig, groups[SignatureKill.BODY], dir)  # n45 no-boards
+		if plank == null:
+			plank = KillSprawlCut.cut(rig)
 		groups[SignatureKill.BODY] = KillShockFx.wrap(groups[SignatureKill.BODY], plank)
 		KillXray.tag(groups[SignatureKill.BODY], rig)  # n16: the kind's drawn X-ray
 	elif row.style == &"burn":

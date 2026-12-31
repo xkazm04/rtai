@@ -83,6 +83,6 @@ static func lying_sprite(card: Sprite2D, path: String, drawn: String, grid: bool
 ## Shows the lying row of `card`'s column on `plan`, where the card stands, moved by `shift` (px:
 ## the push off the neighbours, the pull back from a wall) and rocked by `turn` (rad).
 static func lie(card: Sprite2D, plan: Sprite2D, shift: Vector2, turn: float) -> void:
-	plan.frame_coords = Vector2i(card.frame_coords.x, FRAMES - 1)
+	plan.frame_coords = Vector2i(card.frame_coords.x, LooseLie.row(FRAMES - 1, FRAMES))
 	plan.flip_h = card.flip_h
 	plan.global_transform = Transform2D(turn, card.global_scale, 0.0, card.global_position + shift)

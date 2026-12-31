@@ -31,10 +31,12 @@ static func k(card: Sprite2D) -> float:
 		return 1.0
 	var path: String = card.texture.resource_path
 	var key: String = path.get_base_dir().get_file() + "/" + path.get_file()
+	var at: int = card.frame_coords.y
 	if not FIT_K.has(key):
-		return 1.0
+		return LooseLie.size(key, at, 1.0)  # n45 no-boards
 	var ks: Array = FIT_K[key]
-	return ks[clampi(card.frame_coords.y, 0, ks.size() - 1)]
+	var fitted: float = ks[clampi(at, 0, ks.size() - 1)]
+	return LooseLie.size(key, at, fitted)
 
 
 ## Draws `cells` (a death copy's fall grid, KillFallCells) at its row's size step: the scale it was

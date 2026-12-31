@@ -143,6 +143,8 @@ static func face_of(d: KillNewStyles.Death, frame: int = -1) -> float:
 ## Shows his own drawn frame this tick (the start ticks; the pin's by its case) facing the shooter
 ## (the stitch: then its whirl), the copy of his standing card hidden. True once a frame shows.
 static func step(d: KillNewStyles.Death, age: int) -> bool:
+	if LooseLie.done(d.cells):  # n45 no-boards
+		return true
 	var f: int = frame_at(d.extra, age)
 	if d.row.style == &"pin":
 		f = KillPinArt.frame(d, age)
@@ -153,6 +155,7 @@ static func step(d: KillNewStyles.Death, age: int) -> bool:
 		look = KillStitchArt.facing(d, age)
 	KillFallCells.face(d.cells, look)
 	fit(d.cells, f)
+	LooseLie.lay(d.cells)
 	return f >= 0
 
 

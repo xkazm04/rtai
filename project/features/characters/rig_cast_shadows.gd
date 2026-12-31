@@ -199,5 +199,7 @@ static func stands_dying(rig: CutRig) -> bool:
 	if c == null or not c.visible:
 		return false
 	var on: String = str(c.get_meta(StreetWalkerCards.ON, ""))
-	var falling: bool = on.ends_with("_fall.png") and c.frame_coords.y < c.vframes - 1
+	var falling: bool = (
+		on.ends_with("_fall.png") and c.frame_coords.y < LooseLie.row(c.vframes - 1, c.vframes)
+	)
 	return falling or StreetWalkerHit.is_grid(on)
