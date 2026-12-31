@@ -47,3 +47,6 @@ project/data/generated/city/
 /evidence/**/*.mp4
 /evidence/**/*.wav
 /evidence/**/*.ogg
+
+# A private study of the owner: it stays on their computer.
+/docs/spike3d/
