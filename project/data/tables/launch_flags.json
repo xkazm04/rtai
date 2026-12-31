@@ -2585,6 +2585,24 @@
       "sim": false,
       "status": "live"
     },
+    "hit_felt_n45": {
+      "added": "2026-12-31",
+      "area": "05",
+      "before": "off",
+      "decision": "2026-12-31 DECISION n45 hit-felt",
+      "default": "off",
+      "flag": "--hit-felt-n45",
+      "kind": "experiment",
+      "lane": "n45-hit-felt",
+      "note": "In a boss arena a blow on Rivet tints the edge of the screen red and pushes the camera, as it does in the street; everywhere a hard blow costs him oil. Only the picture.",
+      "retire": "owner verdict",
+      "sim": false,
+      "status": "live",
+      "values": [
+        "off",
+        "on"
+      ]
+    },
     "hit_reactions": {
       "added": "2026-12-08",
       "area": "04",

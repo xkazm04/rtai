@@ -1,0 +1,9 @@
+{
+  "keep": "until 2027-01-31",
+  "owner_area": "05",
+  "purpose": "n45 hit-felt: every hit that costs Rivet hp beside what answered it (red edge, kick, shake, sparks, flinch, oil, pad), so a mode where a hit is not answered shows as a number.",
+  "schema": "gtai.dev-manifest/1",
+  "users": [
+    "tool tools/hits/hit_count.mjs"
+  ]
+}

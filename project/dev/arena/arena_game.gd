@@ -84,14 +84,14 @@ func _ready() -> void:
 
 
 ## The arena voices its guns like quest 1 (n7-ranged, StageAudio; --silent drops it). --clean is a
-## clip of the game only (the owner's sample); a boss fight hides the HUD too (it covers the boss
-## bar), unless --hud.
+## clip of the game only; a boss fight hides the HUD too (it covers the boss bar), unless --hud.
 func _audio_and_hud(args: ArenaArgs) -> void:
 	if not args.has("--silent"):
 		@warning_ignore("return_value_discarded")
 		StageAudio.attach(self, session.stage, null, Events, ArenaSession.MASTER_SEED)
 	var boss: bool = args.text("--boss") != "" and not args.has("--hud")
 	hud.visible = not args.has("--clean") and not boss
+	CombatOverlays.feel_hits(view, session.stage)  # n45: a blow is felt as in the street
 
 
 ## The session (the dev arena, or the city proving block with --arena=city) and the bot.

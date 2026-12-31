@@ -50,6 +50,7 @@ static func attach(
 		p_view.fx_view.reduced_motion = true
 	o.wire(p_stage.arena, func() -> int: return p_stage.tick, FigureTop.new(p_view, cast))
 	p_view.add_child(o)
+	feel_hits(p_view, p_stage, o)
 	Log.info(
 		"hudfx",
 		(
@@ -58,6 +59,20 @@ static func attach(
 		)
 	)
 	return o
+
+
+## n45 (--hit-felt-n45, HitFelt): a hard blow costs Rivet oil, and a view without these overlays
+## (`mounted` null: the boss arena) gets the red edge and the push they would have given it.
+static func feel_hits(
+	p_view: CollectCallView, p_stage: CollectCallStage, mounted: CombatOverlays = null
+) -> void:
+	var cam_of: Callable = func() -> FeelCam: return p_view.feel_cam
+	var felt: HitFelt = HitFelt.attach(p_view, p_stage.arena, p_view.blood, cam_of)
+	if felt == null:
+		return
+	felt.reacts = mounted == null
+	if felt.settings.reduced_motion:
+		p_view.fx_view.reduced_motion = true
 
 
 ## Mounts the overlays on the CollectCallView among `node`'s siblings, if any (the gauntlet's
