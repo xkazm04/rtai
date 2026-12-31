@@ -1,9 +1,8 @@
 class_name ArenaDepth
 extends Node
 ## n45 king-behind (`--king-behind-n45`, render only): in a boss fight who stands nearer is drawn
-## nearer, the parked and shoved cars, the King's own car, him, his guards and Rivet. ArenaOrder
-## says who; this node hands it the fight and lays the answer on the z of what is drawn, after
-## RigDepthSort and PropOcclusion have set theirs. The bodies' order among themselves stays theirs.
+## nearer, the cars, the King's own car, him, his guards and Rivet. ArenaOrder says who; this node
+## lays the answer on the z of what is drawn, after RigDepthSort and PropOcclusion have set theirs.
 
 const FLAG: String = "--king-behind-n45"
 ## Over the vehicles band, under roof_occluders: two levels of bodies still fit.
@@ -17,7 +16,7 @@ const MAN_TALL_M: float = 2.7
 ## The King on his throne: his crown over the ground, a cannon's length to each side.
 const THRONE_TALL_M: float = 5.5
 
-## A test or a dev scene pins the answer here: 1 on, 0 off, -1 = read the launch flag.
+## A test or a dev scene pins the answer: 1 on, 0 off, -1 = read the launch flag.
 static var forced: int = -1
 
 var order: ArenaOrder = ArenaOrder.new()
@@ -36,19 +35,24 @@ static func on() -> bool:
 	return forced == 1 if forced >= 0 else LaunchArgs.on(FLAG)
 
 
-static func attach(layer: Node, floor_view: ArenaFloorView) -> void:
+static func attach(layer: Node, floor_view: ArenaFloorView) -> bool:
+	return on() and put(ArenaDepth.new(), layer, floor_view)
+
+
+## `d` into the boss fight on `layer`; false: there is none, and `d` is gone.
+static func put(d: ArenaDepth, layer: Node, floor_view: ArenaFloorView) -> bool:
 	var stage: ArenaStage = floor_view.stage as ArenaStage
-	if stage == null or not on():
-		return
-	for h: ArenaHook in stage.hooks:
+	for h: ArenaHook in stage.hooks if stage != null else []:
 		var boss: BossHook = h as BossHook
 		if boss != null and boss.fight != null:
-			var d: ArenaDepth = ArenaDepth.new()
 			d._stage = stage
 			d._layer = layer
 			d._boss = boss
 			d.process_priority = 102  # after RigDepthSort (100) and PropOcclusion (101)
 			layer.add_child(d)
+			return true
+	d.free()
+	return false
 
 
 ## The order of this frame's fight, as the cars are about to be put.
@@ -182,7 +186,8 @@ func _move_view(by: int) -> void:
 
 
 func _give(item: CanvasItem, dz: int) -> void:
-	_moved[item] = Vector2i(item.z_index, item.z_index + dz)
+	var was: int = _moved[item].x if _moved.has(item) else item.z_index
+	_moved[item] = Vector2i(was, item.z_index + dz)
 	item.z_index += dz
 
 

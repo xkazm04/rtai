@@ -16,6 +16,11 @@ const COVER: float = 0.5
 ## Over every body (RigDepthSort's top band ends below) and under the cars, so that a car keeps its
 ## place before or behind the piece when somebody walks behind it.
 const UNDER_CARS: int = 1
+## The copy's z about the blood's: blood on the ground is part of the street, but not a dead one's
+## that ran out behind a piece.
+const COPY_Z: Vector2i = Vector2i(1, -1)
+## n45 who-nearer: how fast a piece over the dead gives way to a living man behind it (a frame).
+const GIVE: float = 0.05
 
 var _street: GauntletStreet
 var _copy: BackBufferCopy = BackBufferCopy.new()
@@ -23,6 +28,11 @@ var _areas: Dictionary[ArenaStation.Prop, Rect2] = {}
 var _arts: Dictionary[ArenaStation.Prop, String] = {}
 var _of: Array[GauntletSegment] = []
 var _view: int = -1
+## n45 who-nearer: where the dead lie (null: the switch is off), the pieces before them, and how
+## strongly each of those is laid on now.
+var _dead: StreetFallen = StreetFallen.new() if WhoNearer.on() else null
+var _over_dead: Dictionary[ArenaStation.Prop, bool] = {}
+var _now: Dictionary[ArenaStation.Prop, float] = {}
 
 
 static func on() -> bool:
@@ -49,13 +59,14 @@ static func put(front: GauntletPropFront, layer: Node, floor_view: ArenaFloorVie
 	front.material = paste
 	front.z_index = RenderLayers.z(&"vehicles") - UNDER_CARS
 	front.process_priority = 101  # after RigDepthSort, as PropOcclusion.attach
-	front._copy.z_index = RenderLayers.z(&"blood") + 1  # blood on the ground is part of the street
+	front._copy.z_index = COPY_Z.x + RenderLayers.z(&"blood")
 	layer.add_child(front._copy)
 	layer.add_child(front)
 
 
 func _process(_delta: float) -> void:
 	super._process(0.0)
+	_ease()
 	_copy.copy_mode = (
 		BackBufferCopy.COPY_MODE_DISABLED if _hits.is_empty() else BackBufferCopy.COPY_MODE_VIEWPORT
 	)
@@ -68,8 +79,9 @@ func _draw() -> void:
 		if done.has(h.prop):
 			continue
 		done[h.prop] = true
+		var k: float = _now.get(h.prop, strength(h.prop))
 		for line: PackedVector2Array in cut_of(h.area, h.prop, h.area):
-			draw_colored_polygon(line, Color(Color.WHITE, strength(h.prop)))
+			draw_colored_polygon(line, Color(Color.WHITE, k))
 
 
 ## How much of a body behind `_p` it takes away.
@@ -80,7 +92,46 @@ func strength(_p: ArenaStation.Prop) -> float:
 func hits() -> Array[Hit]:
 	if _stale():
 		_lay()
-	return super.hits()
+	var out: Array[Hit] = super.hits()
+	if _dead != null:
+		_add_dead(out)
+	return out
+
+
+## The pieces in the picture with a dead one behind them, whoever draws him.
+func _add_dead(out: Array[Hit]) -> void:
+	var arena: ArenaStage = _floor.stage as ArenaStage
+	_dead.step(arena.arena.hostiles, arena.arena.rivet.pos)
+	_over_dead.clear()
+	var seen: Rect2 = get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
+	for p: ArenaStation.Prop in _areas:
+		var mid: float = arena.plan.base.y + p.at.y
+		if _areas[p].intersects(seen) and _dead.behind(mid, _areas[p]):
+			_over_dead[p] = true
+			var h: Hit = Hit.new()
+			h.prop = p
+			h.area = _areas[p]
+			out.append(h)
+
+
+## A dead man needs no reading: the piece covers him whole, until a living one is behind it too.
+func _ease() -> void:
+	if _dead == null:
+		return
+	var alive: Dictionary[ArenaStation.Prop, bool] = {}
+	for h: Hit in _hits:
+		if h.rig != null and not h.rig.dead:
+			alive[h.prop] = true
+	for p: ArenaStation.Prop in _now.keys():
+		if not _over_dead.has(p):
+			@warning_ignore("return_value_discarded")
+			_now.erase(p)
+	for p: ArenaStation.Prop in _over_dead:
+		var want: float = strength(p) if alive.has(p) else 1.0
+		var k: float = _now.get(p, want)
+		_now[p] = move_toward(k, want, GIVE)
+	var under: bool = not _over_dead.is_empty()
+	_copy.z_index = RenderLayers.z(&"blood") + (COPY_Z.y if under else COPY_Z.x)
 
 
 func _stale() -> bool:

@@ -10,6 +10,8 @@ const INK: Color = Color(0.09, 0.08, 0.07)
 const GLOW: Color = Color(0.33, 1.0, 0.87)
 const ARRIVE: int = 12
 
+## Where the card of his car is put (m), up in the air with it.
+var at_m: Vector2 = Vector2.ZERO
 var _driver: DentCabPilot = DentCabPilot.new()
 var _target: VehicleBody = null
 var _since: int = -1
@@ -64,6 +66,7 @@ func follow(car: VehicleBody, ghost: GhostDeploy, tick: int, calm: bool) -> void
 		return
 	var fling: DentCarFling = ghost.dump.fling
 	calm = calm or MotionPolicy.reduced()
+	at_m = body_at(car, fling, tick) if car.soul_hijacked else car.pos
 	var age: int = tick - _since
 	var committed: bool = ghost.form == DentStage.GHOST and ghost.dump.pending()
 	var pressing: int = tick - ghost.start_tick if committed else 0

@@ -21,6 +21,8 @@ func _ready() -> void:
 	if LaunchArgs.on(DentCabView.FLAG):
 		_driver = DentCabView.new()
 		add_child(_driver)
+		if WhoNearer.on():  # n45: he is painted with his car
+			DentCabSeat.attach(_driver, host.get_parent())
 
 
 func _process(_delta: float) -> void:

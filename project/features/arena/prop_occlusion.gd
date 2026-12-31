@@ -28,6 +28,10 @@ var hidden_frames: int = 0
 ## The first and last frame a body was hidden (-1: none), for filming the case.
 var first_hidden: int = -1
 var last_hidden: int = -1
+## n45: a boss fight's order, which adds the boss's own drawing (null: nobody asks).
+var nearer: WhoNearer = null
+## n45: lays the pieces on as they are printed (null: they are drawn anew here).
+var paste: PropPaste = null
 var _floor: ArenaFloorView = null
 var _layer: Node = null
 ## This frame's hidden bodies.
@@ -71,12 +75,14 @@ static func attach(layer: Node, floor_view: ArenaFloorView, print_mat: Material)
 	o.process_priority = 101  # after RigDepthSort has set this frame's z: FRONT_DZ goes on top
 	layer.add_child(o)
 	PropAhead.attach(o, floor_view)  # n45
-	ArenaDepth.attach(layer, floor_view)  # n45 (flagged inside)
+	WhoNearer.attach_to(o, layer, floor_view)  # n45 (flagged inside)
 
 
 func _process(_delta: float) -> void:
 	_hits = hits()
 	_lift_front()
+	if paste != null:
+		paste.lay(_hits, (_floor.stage as ArenaStage).plan.base)
 	frames += 1
 	hidden_frames += _hits.size()
 	if not _hits.is_empty():
@@ -116,7 +122,7 @@ func _draw() -> void:
 	)
 	var done: Dictionary[ArenaStation.Prop, bool] = {}
 	for h: Hit in _hits:
-		if not done.has(h.prop):
+		if paste == null and not done.has(h.prop):
 			done[h.prop] = true
 			_floor._prop(self, base + h.prop.at, h.prop)
 	for h: Hit in _hits:
@@ -159,10 +165,14 @@ func hits() -> Array[Hit]:
 		var hip: float = RigCastShadows.hip_px(rig)
 		var head: Vector2 = rig.global_position + lift * hip / SimConst.PX_PER_M
 		_ends += PackedVector2Array([to_local(rig.global_position), to_local(head)])
+	var tall: Array[ArenaStation.Prop] = []
 	for s: ArenaStation in arena.stations.stations:
 		for p: ArenaStation.Prop in s.props:
 			if ArenaFloorView.PROP_H_M.get(p.kind, 0.0) >= MIN_H_M:
 				_hits_of(arena.plan.base + p.at, p, rigs, out)
+				tall.append(p)
+	if nearer != null:
+		nearer.settle(out, arena.plan.base, tall)
 	return out
 
 
