@@ -36,7 +36,7 @@ Takes in `C:/Users/kazda/kiro/gtai-masters/n45/wanted-sign/` with `frames.json`:
 
 ## State
 - **Lint:** all 24 checks pass. Two debt lines accepted, both for `--wanted-at` in `project/dev/bench/city_frames.gd` (now 211 lines).
-- **Unit:** the files beside the change and `test_crowd_readback`: all pass, 0 failed; 11 new tests in `test_hud_wanted` and `test_boss_souls_clear`.
+- **Unit:** the files beside the change and `test_crowd_readback`: all pass, 0 failed; 12 new tests in `test_hud_wanted` and `test_boss_souls_clear`.
 - **Scenarios:** `city_chase`, `rivet_city_melee`, `quest_collect_call`, `quest1_input`: 4 passed. The full suites were not run.
 - **Quest 1's picture was not filmed.** That it is unchanged rests on the code: only `RoamWorld` mounts the paper, the panel sinks only without a city view, whole
   numbers must be asked for and neither quest 1 nor the prologue asks. Tests hold the first and the last.
