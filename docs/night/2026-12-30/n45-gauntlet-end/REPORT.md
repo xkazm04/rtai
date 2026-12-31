@@ -60,3 +60,4 @@ Should it go on? I recommend yes. It does not touch the fight.
 - The card has no Workshop button and no scrap line, which the tester's card from the menu had. The workshop is still in the test menu.
 - Only a patrol cop's shot was seen on the card. The names for Torque, a car, an exploding car and fire are only unit-tested.
 - With the switch off, both old endings remain.
+- While he lies there, the panel's clock jumps from 3.0 s to 0.0 s, because an uncleared wave has no time. It can be seen beside the health bar in `over_45.png`.
