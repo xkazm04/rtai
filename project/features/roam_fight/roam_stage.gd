@@ -39,6 +39,10 @@ func bind(city: CitySystem, p_service: VehicleService) -> RoamStage:
 	home = city.target
 	follow = city
 	cells = StageCells.shipped()
+	cells.borrow(
+		func(key: Vector2i) -> CityChunk:
+			return city.residency.chunk_at(key) if city.residency != null else null
+	)
 	hooks.append(pocket)
 	hooks.append(rounds)
 	return self
